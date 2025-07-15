@@ -72,10 +72,12 @@ if (!ispreview) {
     ]
 
     include_dirs = [
+      ".",
       "include",
       "${arkui_path}/ace_engine/adapter/preview/external/multimodalinput",
       "${arkui_path}/ace_engine/",
       "mock",
+      "../interfaces/kits/ani/window_runtime/window_stage_ani/include",
       "../utils/include",
       "${ide_previewer_external_path}",
     ]
@@ -99,8 +101,14 @@ if (!ispreview) {
     visibility = [ ":*" ]
 
     include_dirs = [
+        ".",
+    ]
+    include_dirs += [
       "../interfaces/kits/napi/window_runtime/window_napi",
       "../interfaces/kits/napi/window_runtime/window_stage_napi",
+    ]
+    include_dirs += [
+      "../interfaces/kits/ani/window_runtime/window_stage_ani/include",
     ]
   }
 
@@ -126,7 +134,25 @@ if (!ispreview) {
 
       # utils
       "../utils/src/window_manager_hilog.cpp",
+
+      "src/window_option.cpp",
     ]
+
+    external_deps = []
+    if (is_linux) {
+        external_deps += [
+            "runtime_core:ani",
+        ]
+        sources += [
+         "../interfaces/kits/ani/window_runtime/window_stage_ani/src/ani_window.cpp",
+         "../interfaces/kits/ani/window_runtime/window_stage_ani/src/ani_window_stage.cpp",
+         "mock/ani_window_listener.cpp",
+         "mock/ani_window_register_manager.cpp",
+         "mock/ani_window_utils.cpp",
+         "mock/pixel_map_ani.cpp",
+         "mock/window_manager_ani/ani_window_manager.cpp",
+      ]
+    }
 
     include_dirs = [
       ".",
@@ -134,6 +160,8 @@ if (!ispreview) {
       "../utils/include",
       "mock",
       "${ability_runtime_path}/interfaces/inner_api/runtime/include",
+      "${ability_runtime_path}/interfaces/kits/native/ability/ability_runtime",
+      "${ability_runtime_path}/interfaces/kits/native/ability/native",
     ]
 
     deps = [
@@ -142,7 +170,7 @@ if (!ispreview) {
       "${graphic_base_path}/graphic_2d/rosen/modules/platform:utils",
     ]
 
-    external_deps = [
+    external_deps += [
       "ace_engine:ace_uicontent",
       "hilog:libhilog",
       "napi:ace_napi",
@@ -153,6 +181,9 @@ if (!ispreview) {
     }
 
     cflags_cc = [ "-DWINDOW_PREVIEW" ]
+    if (is_linux) {
+      cflags_cc += [ "-DLINUX_PREVIEW" ]
+    }
     cflags = [ "-std=c++11" ]
 
     part_name = "window_manager"
