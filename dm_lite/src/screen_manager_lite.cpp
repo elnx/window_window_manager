@@ -455,4 +455,9 @@ void ScreenManagerLite::OnRemoteDied()
     pImpl_->OnRemoteDied();
 }
 
+DMError ScreenManagerLite::GetPhysicalScreenInfos(std::vector<sptr<ScreenInfo>>& screenInfos)
+{
+    return pImpl_->GetPhysicalScreenInfos(screenInfos);
+}
+
 } // namespace OHOS::Rosen
