@@ -163,6 +163,7 @@ public:
      */
     static napi_value InitUserInfo(napi_env env, napi_callback_info info);
     static napi_value HandleUserSwitch(napi_env env, napi_callback_info info);
+    static napi_value HandlePcAppInPadStatus(napi_env env, napi_callback_info info);
 
     /*
      * Window Pattern
@@ -281,6 +282,7 @@ private:
      */
     napi_value OnInitUserInfo(napi_env env, napi_callback_info info);
     napi_value OnHandleUserSwitch(napi_env env, napi_callback_info info);
+    napi_value OnHandlePcAppInPadStatus(napi_env env, napi_callback_info info);
 
     void OnRootSceneBackEvent();
     void OnStatusBarEnabledUpdate(bool enable, const std::string& bundleName);
