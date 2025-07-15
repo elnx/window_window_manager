@@ -176,5 +176,73 @@ int32_t WindowManagerImpl::ShiftAppWindowFocus(int32_t sourceWindowId,
     }
     return static_cast<int32_t>(ret);
 }
+
+CWindowInfo CreateWindowInfoObject(const sptr<WindowVisibilityInfo>& info)
+{
+    CWindowInfo cWindowInfo;
+    cWindowInfo.rect.posX = info->GetRect().posX_;
+    cWindowInfo.rect.posY = info->GetRect().posY_;
+    cWindowInfo.rect.height = info->GetRect().height_;
+    cWindowInfo.rect.width = info->GetRect().width_;
+    cWindowInfo.globalDisplayRect.posX = info->GetGlobalDisplayRect().posX_;
+    cWindowInfo.globalDisplayRect.posY = info->GetGlobalDisplayRect().posU_;
+    cWindowInfo.globalDisplayRect.height = info->GetGlobalDisplayRect().height_;
+    cWindowInfo.globalDisplayRect.width = info->GetGlobalDisplayRect().width_;
+    cWindowInfo.bundleName = info->GetBundleName().c_str();
+    cWindowInfo.abilityName = info->GetAbilityName().c_str();
+    cWindowInfo.windowId = info->GetWindowId();
+    cWindowInfo.windowStatusType = static_cast<int>(info->GetWindowStatus());
+    cWindowInfo.isFocused = info->IsFocused();
+    return cWindowInfo;
+}
+
+CArrWindowInfo CreateWindowInfoArrayObject(const std::vector<sptr<WindowVisibilityInfo>>& infos)
+{
+    CArrWindowInfo arr = { .head = nullptr, .size = 0 };
+    arr.size = infos.size();
+    arr.head = static_cast<CWindowInfo*>(malloc(sizeof(CWindowInfo) * arr.size));
+    if (arr.head == nullptr) {
+        return arr;
+    }
+
+    uint32_t count = 0;
+    for (size_t i = 0; i < infos.size(); i++) {
+        auto info = infos[i];
+        auto windowType = info->GetWindowType();
+        if(windowType >= WindowType::APP_MAIN_WINDOW_BASE && windowType < WindowType::APP_MAIN_WINDOW_END) {
+            arr.head[count] = CreateWindowInfoObject(info);
+            count++;
+        }
+    }
+    return arr;
+}
+
+CArrWindowInfo WindowManagerImpl::GetVisibleWindowInfo(int32_t* errCode)
+{
+    std::vector<sptr<WindowVisibilityInfo>> infos;
+    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(
+        SingletonContainer::Get<WindowManager>().GetVisibilityWindowInfo(infos));
+    *errCode = static_cast<int32_t>(ret);
+    if (ret != WmErrorCode::WM_OK) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Get visible window infos failed");
+    }
+    return CreateWindowInfoArrayObject(infos);
+}
+
+int32_t WindowManagerImpl::ShiftAppWindowPointerEvent(int32_t sourceWindowId,
+                                                      int32_t targetWindowId)
+{
+    if (sourceWindowId == static_cast<int32_t>(INVALID_WINDOW_ID) ||
+        targetWindowId == static_cast<int32_t>(INVALID_WINDOW_ID)) {
+        TLOGE(WmsLogTag::DEFAULT, "Invalid sourceWindowId or targetWindowId");
+        return static_cast<int32_t>(WmErrorCode::WM_ERROR_INVALID_PARAM);
+    }
+    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(SingletonContainer::Get<WindowManager>().
+        ShiftAppWindowPointerEvent(sourceWindowId, targetWindowId));
+    if (ret != WmErrorCode::WM_OK) {
+        TLOGE(WmsLogTag::WMS_PC, "Shift application window focus failed");
+    }
+    return static_cast<int32_t>(ret);
+}
 }
 }

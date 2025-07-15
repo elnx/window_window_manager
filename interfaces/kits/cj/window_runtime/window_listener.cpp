@@ -302,6 +302,17 @@ void CjWindowListener::OnWaterMarkFlagUpdate(bool showWaterMark)
     thisListener->CallCjMethod(WATER_MARK_FLAG_CHANGE_CB.c_str(), &waterMarkFlag, sizeof(waterMarkFlag));
 }
 
+void CjWindowListener::OnDisplayIdChanged(uint64_t id)
+{
+    auto thisListener = weakRef_.promote();
+    if (thisListener == nullptr) {
+        return;
+    }
+
+    uint64_t displayId = id;
+    thisListener->CallCjMethod(DISPLAY_ID_CHANGE_CB.c_str(), &displayId, sizeof(displayId));
+}
+
 void CjWindowListener::OnWindowVisibilityChangedCallback(const bool isVisible)
 {
     auto thisListener = weakRef_.promote();

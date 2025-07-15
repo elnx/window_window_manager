@@ -39,6 +39,7 @@ public:
     int32_t OffEvent(int64_t funcId);
     int32_t CreateSubWindowWithOptions(int64_t& windowId, const std::string& name,
         const std::string& title, bool decorEnabled, bool isModal);
+    int32_t SetWindowRectAutoSave(bool enabled);
 private:
     std::weak_ptr<Rosen::WindowScene> windowScene_;
     std::unique_ptr<CjWindowRegisterManager> registerManager_ = nullptr;

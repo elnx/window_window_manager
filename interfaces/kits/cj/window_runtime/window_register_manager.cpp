@@ -78,6 +78,9 @@ void CjWindowRegisterManager::InitWindowListeners()
         {WINDOW_TITLE_BUTTON_RECT_CHANGE_CB,
             [this](sptr<CjWindowListener> listener, sptr<Window> window, const RegListenerInfo& info)
             {return this->ProcessWindowTitleButtonRectChangeRegister(listener, window, info); } },
+        {DISPLAY_ID_CHANGE_CB,
+            [this](sptr<CjWindowListener> listener, sptr<Window> window, const RegListenerInfo& info)
+            {return this->ProcessDisplayIdChangeRegister(listener, window, info); } },
         {WINDOW_VISIBILITY_CHANGE_CB,
             [this](sptr<CjWindowListener> listener, sptr<Window> window, const RegListenerInfo& info)
             {return this->ProcessWindowVisibilityChangeRegister(listener, window, info); } },
@@ -281,6 +284,23 @@ WmErrorCode CjWindowRegisterManager::ProcessWindowTitleButtonRectChangeRegister(
         ret = WM_JS_TO_ERROR_CODE_MAP.at(window->RegisterWindowTitleButtonRectChangeListener(thisListener));
     } else {
         ret = WM_JS_TO_ERROR_CODE_MAP.at(window->UnregisterWindowTitleButtonRectChangeListener(thisListener));
+    }
+    return ret;
+}
+
+WmErrorCode CjWindowRegisterManager::ProcessDisplayIdChangeRegister(
+    sptr<CjWindowListener> listener, sptr<Window> window, const RegListenerInfo& info)
+{
+    if (window == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "[WindowRegister] window is nullptr");
+        return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
+    }
+    sptr<IDisplayIdChangeListener> thisListener(listener);
+    WmErrorCode ret;
+    if (info.isRegister) {
+        ret = WM_JS_TO_ERROR_CODE_MAP.at(window->RegisterDisplayIdChangeListener(thisListener));
+    } else {
+        ret = WM_JS_TO_ERROR_CODE_MAP.at(window->UnregisterDisplayIdChangeListener(thisListener));
     }
     return ret;
 }

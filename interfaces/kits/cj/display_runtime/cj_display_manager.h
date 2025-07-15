@@ -28,6 +28,7 @@ namespace Rosen {
 class CJDisplayManager {
 public:
     static RetStruct GetDefaultDisplaySync();
+    static RetStruct GetPrimaryDisplaySync();
     static RetStruct GetAllDisplays();
     static RetStruct HasPrivateWindow(uint32_t displayId);
     static bool IsFoldable();

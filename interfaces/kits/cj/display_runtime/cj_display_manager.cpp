@@ -34,7 +34,7 @@ static void SetDisplayObject(sptr<Display>& obj, RetStruct& ret)
 {
     auto result = DisplayImpl::CreateDisplayImpl(obj);
     if (result == nullptr || ret.data == nullptr) {
-        TLOGE(WmsLogTag::DMS, "[GetDefaultDisplaySync] ERROR Failed to create DisplayImpl.");
+        TLOGE(WmsLogTag::DMS, "[GetDefault/PrimaryDisplaySync] ERROR Failed to create DisplayImpl.");
         ret.code = static_cast<int32_t>(DmErrorCode::DM_ERROR_SYSTEM_INNORMAL);
         return;
     }
@@ -131,6 +131,27 @@ RetStruct CJDisplayManager::GetDefaultDisplaySync()
     int64_t* displayImplId = static_cast<int64_t*>(malloc(sizeof(int64_t)));
     if (displayImplId == nullptr) {
         TLOGE(WmsLogTag::DMS, "[GetDefaultDisplaySync] ERROR Failed to create displayImplId.");
+        ret.code = static_cast<int32_t>(DmErrorCode::DM_ERROR_INVALID_SCREEN);
+        return ret;
+    }
+    ret.data = displayImplId;
+    ret.len = 0;
+    SetDisplayObject(display, ret);
+    return ret;
+}
+
+RetStruct CJDisplayManager::GetPrimaryDisplaySync()
+{
+    RetStruct ret = {.code = static_cast<int32_t>(DmErrorCode::DM_ERROR_SYSTEM_INNORMAL), .len = 0, .data = nullptr};
+    sptr<Display> display = SingletonContainer::Get<DisplayManager>().GetPrimaryDisplaySync();
+    if (display == nullptr) {
+        TLOGE(WmsLogTag::DMS, "[GetPrimaryDisplaySync] Get default display is nullptr.");
+        ret.code = static_cast<int32_t>(DmErrorCode::DM_ERROR_INVALID_SCREEN);
+        return ret;
+    }
+    int64_t* displayImplId = static_cast<int64_t*>(malloc(sizeof(int64_t)));
+    if (displayImplId == nullptr) {
+        TLOGE(WmsLogTag::DMS, "[GetPrimaryDisplaySync] ERROR Failed to create displayImplId.");
         ret.code = static_cast<int32_t>(DmErrorCode::DM_ERROR_INVALID_SCREEN);
         return ret;
     }

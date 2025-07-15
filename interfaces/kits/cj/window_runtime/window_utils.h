@@ -33,6 +33,12 @@ struct SystemBarPropertyFlag {
 };
 
 constexpr int32_t RGB_LENGTH = 6;
+constexpr int32_t DEFAULT_COLOR_MODE = -1;
+constexpr uint32_t DEFAULT_SPACING_BETWEEN_BUTTONS = 12;
+constexpr uint32_t DEFAULT_CLOSE_BUTTON_RIGHT_MARGINS = 28;
+constexpr uint32_t DEFAULT_BUTTON_BACKGROUND_SIZE = 20;
+constexpr uint32_t DEFAULT_BUTTON_ICON_SIZE = 20;
+constexpr uint32_t DEFAULT_BUTTON_BACKGROUND_CORNER_RADIUS = 4;
 
 extern "C" {
 struct RetStruct {
@@ -46,6 +52,30 @@ struct CRect {
     int32_t posY;
     uint32_t width;
     uint32_t height;
+};
+
+struct CWindowInfo {
+    CRect rect;
+    CRect globalDisplayRect;
+    const char* bundleName;
+    const char* abilityName;
+    uint32_t windowId;
+    int32_t windowStatusType;
+    bool isFocused; 
+};
+
+struct CArrWindowInfo {
+    CWindowInfo* head;
+    int64_t size;
+};
+
+struct CDecorButtonStyle {
+    int32_t colorMode = DEFAULT_COLOR_MODE;
+    uint32_t spacingBetweenButtons = DEFAULT_SPACING_BETWEEN_BUTTONS;
+    uint32_t closeButtonRightMargin = DEFAULT_CLOSE_BUTTON_RIGHT_MARGINS;
+    uint32_t buttonBackgroundSize = DEFAULT_BUTTON_BACKGROUND_SIZE;
+    uint32_t buttonIconSize = DEFAULT_BUTTON_ICON_SIZE;
+    uint32_t buttonBackgroundCornerRadius = DEFAULT_BUTTON_BACKGROUND_CORNER_RADIUS;
 };
 
 struct CWindowProperties {
