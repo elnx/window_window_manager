@@ -17,6 +17,7 @@
 #define WINDOW_MANAGER_IMPL_H
  
 #include "window.h"
+#include "window_utils.h"
  
 namespace OHOS {
 namespace Rosen {
@@ -37,6 +38,8 @@ public:
     static int32_t FindWindow(std::string name, int64_t& windowId);
     static int32_t GetLastWindow(OHOS::AbilityRuntime::Context* ctx, int64_t& id);
     static int32_t ShiftAppWindowFocus(int32_t sourceWindowId, int32_t targetWindowId);
+    static CArrWindowInfo GetVisibleWindowInfo(int32_t* errCode);
+    static int32_t ShiftAppWindowPointerEvent(int32_t sourceWindowId, int32_t targetWindowId);
     
 private:
 };
