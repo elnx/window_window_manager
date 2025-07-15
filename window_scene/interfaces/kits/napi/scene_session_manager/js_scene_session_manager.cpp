@@ -1179,7 +1179,7 @@ napi_value JsSceneSessionManager::HandlePcAppInPadStatus(napi_env env, napi_call
 {
     TLOGD(WmsLogTag::WMS_LIFE, "[NAPI]");
     JsSceneSessionManager* me = CheckParamsAndGetThis<JsSceneSessionManager>(env, info);
-    return (me != nullptr) ? me->HandlePcAppInPadStatus(env, info) : nullptr;
+    return (me != nullptr) ? me->OnHandlePcAppInPadStatus(env, info) : nullptr;
 }
 
 napi_value JsSceneSessionManager::SetStatusBarDefaultVisibilityPerDisplay(napi_env env, napi_callback_info info)
@@ -3253,7 +3253,7 @@ napi_value JsSceneSessionManager::OnHandleUserSwitch(napi_env env, napi_callback
     return NapiGetUndefined(env);
 }
 
-napi_value JsSceneSessionManager::OnHandleUserSwitch(napi_env env, napi_callback_info info)
+napi_value JsSceneSessionManager::OnHandlePcAppInPadStatus(napi_env env, napi_callback_info info)
 {
     size_t argc = DEFAULT_ARG_COUNT;
     napi_value argv[DEFAULT_ARG_COUNT] = {nullptr};
