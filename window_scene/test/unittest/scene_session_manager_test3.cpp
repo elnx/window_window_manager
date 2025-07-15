@@ -1902,7 +1902,7 @@ HWTEST_F(SceneSessionManagerTest3, HandlePcAppInPadStatus, TestSize.Level1)
         return;
     }
     sceneSession->GetSessionProperty()->SetIsPcAppInPad(true);
-    ssm->sceneSessionMap_.insert({1, sceneSession});
+    ssm_->sceneSessionMap_.insert({1, sceneSession});
     int ret = 0;
     ssm_->HandlePcAppInPadStatus(true);
     ssm_->HandlePcAppInPadStatus(false);
