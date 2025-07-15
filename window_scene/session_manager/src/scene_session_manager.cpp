@@ -4991,7 +4991,7 @@ WSError SceneSessionManager::StartOrMinimizePcAppInPadUIAbilityBySCB(const sptr<
     }
     auto persistentId = sceneSession->GetPersistentId();
     auto abilitySessionInfo = SetAbilitySessionInfo(sceneSession);
-    if (!isActive) {
+    if (isActive) {
         TLOGI(WmsLogTag::WMS_LIFE,
             "MinimizePcAppInPadUIAbilityBySCB with persistentId: %{public}d, type: %{public}d, state: %{public}d", persistentId,
             sceneSession->GetWindowType(), sceneSession->GetSessionState());
