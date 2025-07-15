@@ -1886,6 +1886,29 @@ HWTEST_F(SceneSessionManagerTest3, NotifySessionTouchOutside02, TestSize.Level1)
     ssm->sceneSessionMap_.erase(1);
     ssm->sceneSessionMap_.erase(2);
 }
+
+/**
+ * @tc.name: HandlePcAppInPadStatus
+ * @tc.desc: SceneSesionManager update the foreground and background status of pc app in pad
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest3, HandlePcAppInPadStatus, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "test1";
+    info.bundleName_ = "test2";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    if (sceneSession == nullptr) {
+        return;
+    }
+    sceneSession->GetSessionProperty()->SetIsPcAppInPad(true);
+    ssm->sceneSessionMap_.insert({1, sceneSession});
+    int ret = 0;
+    ssm_->HandlePcAppInPadStatus(true);
+    ssm_->HandlePcAppInPadStatus(false);
+    ssm_->sceneSessionMap_.erase(1);
+    ASSERT_EQ(ret, 0);
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS
