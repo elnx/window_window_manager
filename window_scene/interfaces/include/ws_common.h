@@ -25,6 +25,7 @@
 #include <iremote_broker.h>
 #include <want.h>
 #include "pixel_map.h"
+#include "wm_animation_common.h"
 
 namespace OHOS::AAFwk {
 class AbilityStartSetting;
@@ -38,6 +39,10 @@ enum class SupportWindowMode;
 
 namespace OHOS::Rosen {
 class RSTransaction;
+
+// Type alias for screen identifier, consistent with ScreenId defined in dm_common.h.
+using ScreenId = uint64_t;
+
 constexpr int32_t ROTATE_ANIMATION_DURATION = 400;
 constexpr int32_t INVALID_SESSION_ID = 0;
 constexpr int32_t WINDOW_SUPPORT_MODE_MAX_SIZE = 4;
@@ -421,6 +426,7 @@ struct SessionInfo {
     bool isAbilityHook_ = false;
     StartWindowType startWindowType_ = StartWindowType::DEFAULT;
     bool isSetStartWindowType_ = false;
+    int32_t scenarios = 0;
 
     /*
      * Keyboard
@@ -480,6 +486,9 @@ struct SessionInfo {
         }
         *want = newWant;
     }
+
+    std::shared_ptr<StartAnimationOptions> startAnimationOptions = nullptr;
+    std::shared_ptr<StartAnimationSystemOptions> startAnimationSystemOptions = nullptr;
 };
 
 enum class SessionFlag : uint32_t {
@@ -528,6 +537,7 @@ enum class SizeChangeReason : uint32_t {
     MAXIMIZE_IN_IMPLICT = 32,
     RECOVER_IN_IMPLICIT = 33,
     OCCUPIED_AREA_CHANGE = 34,
+    SCREEN_RELATIVE_POSITION_CHANGE,
     END,
 };
 
@@ -658,6 +668,28 @@ struct WSRectT {
         return IsEmpty() || LessOrEqual(width_, 0) || LessOrEqual(height_, 0);
     }
 
+    /**
+     * @brief Compute the intersection area with another rectangle.
+     *
+     * @tparam F The result type for intersection area calculation.
+     *           Allows returning higher precision or larger integer to avoid overflow.
+     *           By default, F = T.
+     *
+     * @param other The other rectangle to intersect with.
+     * @return The intersection area as type F.
+     */
+    template<typename F = T>
+    F IntersectionArea(const WSRectT<T>& other) const
+    {
+        const T left = std::max(posX_, other.posX_);
+        const T top = std::max(posY_, other.posY_);
+        const T right = std::min(posX_ + width_, other.posX_ + other.width_);
+        const T bottom = std::min(posY_ + height_, other.posY_ + other.height_);
+        const T interWidth = std::max(static_cast<T>(0), right - left);
+        const T interHeight = std::max(static_cast<T>(0), bottom - top);
+        return static_cast<F>(interWidth) * static_cast<F>(interHeight);
+    }
+
     inline std::string ToString() const
     {
         constexpr int precision = 2;
@@ -674,6 +706,25 @@ inline constexpr WSRectT<T> WSRectT<T>::EMPTY_RECT { 0, 0, 0, 0 };
 
 using WSRect = WSRectT<int32_t>;
 using WSRectF = WSRectT<float>;
+
+/**
+ * @struct WSScreenRelativeRect
+ *
+ * @brief Represent a window rectangle defined relative to a specific screen.
+ */
+struct WSScreenRelativeRect {
+    // The ID of the screen this rectangle is relative to.
+    ScreenId screenId;
+    // The window rectangle relative to the specified screen.
+    WSRect rect;
+
+    inline std::string ToString() const
+    {
+        std::ostringstream oss;
+        oss << screenId << ", " << rect.ToString();
+        return oss.str();
+    }
+};
 
 struct WindowAnimationInfo {
     WSRect beginRect { 0, 0, 0, 0 };
@@ -822,6 +873,7 @@ struct SessionEventParam {
 };
 
 struct BackgroundParams {
+    int32_t persistentId = INVALID_SESSION_ID;
     bool shouldBackToCaller = true;
     AAFwk::WantParams wantParams {};
 };
@@ -906,7 +958,6 @@ enum class SessionUIDirtyFlag {
     AVOID_AREA = 1 << 6,
     DRAG_RECT = 1 << 7,
     GLOBAL_RECT = 1 << 8,
-    KEYBOARD_OCCUPIED_AREA = 1 << 9,
 };
 
 enum class SessionPropertyFlag {
@@ -949,6 +1000,37 @@ enum class SnapshotNodeType : uint32_t {
 
 enum class AsyncTraceTaskId: int32_t {
     THROW_SLIP_ANIMATION = 0,
+};
+
+/**
+ * @brief Recover state
+ */
+enum class RecoverState : uint32_t {
+    RECOVER_INITIAL = 0,
+    RECOVER_ENABLE_INPUT,
+    RECOVER_END,
+};
+
+/**
+ * @brief Client window recover state
+ */
+enum class WindowRecoverState : uint32_t {
+    WINDOW_NOT_RECONNECT = 0,
+    WINDOW_START_RECONNECT,
+    WINDOW_DOING_RECONNECT,
+    WINDOW_FINISH_RECONNECT,
+    WINDOW_RECOVER_STATE_END,
+};
+
+/**
+ * @brief Server session recover state
+ */
+enum class SessionRecoverState : uint32_t {
+    SESSION_NOT_RECONNECT = 0,
+    SESSION_START_RECONNECT,
+    SESSION_DOING_RECONNECT,
+    SESSION_FINISH_RECONNECT,
+    SESSION_RECOVER_STATE_END,
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_WS_COMMON_H

@@ -17,6 +17,8 @@
 
 #include <transaction/rs_transaction.h>
 
+#include "fold_screen_state_internel.h"
+#include "fold_screen_controller/super_fold_state_manager.h"
 #include "rs_adapter.h"
 #include "screen_session_manager.h"
 #include "window_manager_hilog.h"
@@ -77,9 +79,11 @@ void MultiScreenChangeUtils::ScreenExtendPositionChange(sptr<ScreenSession>& inn
         std::shared_ptr<RSDisplayNode> innerNode = innerScreen->GetDisplayNode();
         std::shared_ptr<RSDisplayNode> externalNode = externalScreen->GetDisplayNode();
         if (innerNode && externalNode) {
-            innerNode->SetDisplayOffset(innerScreen->GetScreenProperty().GetStartX(),
+            ScreenSessionManager::GetInstance().SetScreenOffset(innerScreen->GetScreenId(),
+                innerScreen->GetScreenProperty().GetStartX(),
                 innerScreen->GetScreenProperty().GetStartY());
-            externalNode->SetDisplayOffset(externalScreen->GetScreenProperty().GetStartX(),
+            ScreenSessionManager::GetInstance().SetScreenOffset(externalScreen->GetScreenId(),
+                externalScreen->GetScreenProperty().GetStartX(),
                 externalScreen->GetScreenProperty().GetStartY());
         } else {
             TLOGW(WmsLogTag::DMS, "DisplayNode is null");
@@ -126,14 +130,18 @@ void MultiScreenChangeUtils::ScreenMainPositionChange(sptr<ScreenSession>& inner
         std::shared_ptr<RSDisplayNode> innerNode = innerScreen->GetDisplayNode();
         std::shared_ptr<RSDisplayNode> externalNode = externalScreen->GetDisplayNode();
         if (innerNode && externalNode) {
-            innerNode->SetDisplayOffset(0, 0);
-            externalNode->SetDisplayOffset(0, 0);
+            ScreenSessionManager::GetInstance().SetScreenOffset(innerScreen->GetScreenId(), 0, 0);
+            ScreenSessionManager::GetInstance().SetScreenOffset(externalScreen->GetScreenId(), 0, 0);
         } else {
             TLOGW(WmsLogTag::DMS, "DisplayNode is null");
         }
     }
     RSTransactionAdapter::FlushImplicitTransaction(
         {innerScreen->GetRSUIContext(), externalScreen->GetRSUIContext()});
+    ScreenSessionManager::GetInstance().NotifyDisplayChanged(innerScreen->ConvertToDisplayInfo(),
+        DisplayChangeEvent::DISPLAY_SIZE_CHANGED);
+    ScreenSessionManager::GetInstance().NotifyDisplayChanged(externalScreen->ConvertToDisplayInfo(),
+        DisplayChangeEvent::DISPLAY_SIZE_CHANGED);
 }
 
 void MultiScreenChangeUtils::SetExternalScreenOffScreenRendering(sptr<ScreenSession>& innerScreen,
@@ -210,7 +218,7 @@ void MultiScreenChangeUtils::ScreenRSIdChange(sptr<ScreenSession>& innerScreen,
         TLOGE(WmsLogTag::DMS, "screen sessions null.");
         return;
     }
-    
+
     ScreenSessionManager::GetInstance().UpdateScreenIdManager(innerScreen, externalScreen);
 
     ScreenId innerScreenId = innerScreen->GetRSScreenId();
@@ -268,6 +276,30 @@ void MultiScreenChangeUtils::ScreenPropertyChange(sptr<ScreenSession>& innerScre
     externalScreen->SetScreenProperty(innerPhyProperty);
 }
 
+void MultiScreenChangeUtils::ExchangeScreenSupportedRefreshRate(sptr<ScreenSession>& innerScreen,
+    sptr<ScreenSession>& externalScreen)
+{
+    if (innerScreen == nullptr || externalScreen == nullptr) {
+        TLOGE(WmsLogTag::DMS, "screen sessions null.");
+        return;
+    }
+    /* change screen supported refresh rate from physical session */
+    sptr<ScreenSession> innerPhyScreen =
+        ScreenSessionManager::GetInstance().GetPhysicalScreenSession(innerScreen->GetRSScreenId());
+    sptr<ScreenSession> externalPhyScreen =
+        ScreenSessionManager::GetInstance().GetPhysicalScreenSession(externalScreen->GetRSScreenId());
+
+    if (innerPhyScreen == nullptr || externalPhyScreen == nullptr) {
+        TLOGE(WmsLogTag::DMS, "physicalScreen is null!");
+        return;
+    }
+
+    std::vector<uint32_t> innerSupportedRefreshRate = innerPhyScreen->GetSupportedRefreshRate();
+    std::vector<uint32_t> externalSupportedRefreshRate = externalPhyScreen->GetSupportedRefreshRate();
+    innerScreen->SetSupportedRefreshRate(std::move(externalSupportedRefreshRate));
+    externalScreen->SetSupportedRefreshRate(std::move(innerSupportedRefreshRate));
+}
+
 void MultiScreenChangeUtils::SetScreenNotifyFlag(sptr<ScreenSession>& innerScreen,
     sptr<ScreenSession>& externalScreen)
 {
@@ -298,6 +330,9 @@ void MultiScreenChangeUtils::ScreenPhysicalInfoChange(sptr<ScreenSession>& inner
 
     /* change screen property */
     ScreenPropertyChange(innerScreen, externalScreen);
+
+    /* change screen supported refresh rate */
+    ExchangeScreenSupportedRefreshRate(innerScreen, externalScreen);
 
     /* change screen rsId */
     ScreenRSIdChange(innerScreen, externalScreen);
@@ -338,8 +373,16 @@ void MultiScreenChangeUtils::CreateMirrorSession(sptr<ScreenSession>& mainSessio
     }
     screenSession->SetScreenCombination(ScreenCombination::SCREEN_MIRROR);
     screenSession->SetIsExtend(true);
-    RSDisplayNodeConfig config = { screenSession->rsId_, true, displayNode->GetId() };
-    screenSession->ReuseDisplayNode(config);
+#ifdef FOLD_ABILITY_ENABLE
+    if (FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
+        SuperFoldStateManager::GetInstance().RefreshExternalRegion();
+    } else {
+#endif
+        RSDisplayNodeConfig config = { screenSession->rsId_, true, displayNode->GetId() };
+        screenSession->ReuseDisplayNode(config);
+#ifdef FOLD_ABILITY_ENABLE
+    }
+#endif
 }
 
 void MultiScreenChangeUtils::ScreenConnectionChange(sptr<IScreenSessionManagerClient> ssmClient,
@@ -369,6 +412,11 @@ void MultiScreenChangeUtils::CreateExtendSession(sptr<ScreenSession>& screenSess
     screenSession->SetScreenCombination(ScreenCombination::SCREEN_EXTEND);
     RSDisplayNodeConfig config = { screenSession->rsId_, false, INVALID_NODEID };
     screenSession->ReuseDisplayNode(config);
+#ifdef FOLD_ABILITY_ENABLE
+    if (FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
+        SuperFoldStateManager::GetInstance().RefreshExternalRegion();
+    }
+#endif
 }
 
 void MultiScreenChangeUtils::SetMultiScreenModeChangeTracker(std::string changeProc)

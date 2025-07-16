@@ -34,6 +34,7 @@ constexpr uint32_t SLEEP_TIME_IN_US = 100000; // 100ms
 constexpr uint32_t M_STATUS_WIDTH = 1008;
 constexpr uint32_t F_STATUS_WIDTH = 2048;
 constexpr uint32_t G_STATUS_WIDTH = 3184;
+const ScreenId SCREENID = 1000;
 }
 namespace {
     std::string g_errLog;
@@ -228,34 +229,6 @@ HWTEST_F(ScreenSessionManagerTest, RemoveVirtualScreenBlockList, Function | Smal
 }
 
 /**
- * @tc.name: GetCutoutInfoWithRotation01
- * @tc.desc: GetCutoutInfoWithRotation test with controller nullptr
- * @tc.type: FUNC
- */
-HWTEST_F(ScreenSessionManagerTest, GetCutoutInfoWithRotation01, Function | SmallTest | Level3)
-{
-    DisplayId id = 0;
-    int32_t rotation = 0;
-    ScreenSessionManager::GetInstance().screenCutoutController_ = nullptr;
-    auto cutoutInfo = ScreenSessionManager::GetInstance().GetCutoutInfoWithRotation(id, rotation);
-    ASSERT_EQ(cutoutInfo, nullptr);
-}
-
-/**
- * @tc.name: GetCutoutInfoWithRotation02
- * @tc.desc: GetCutoutInfoWithRotation test with controller not nullptr
- * @tc.type: FUNC
- */
-HWTEST_F(ScreenSessionManagerTest, GetCutoutInfoWithRotation02, Function | SmallTest | Level3)
-{
-    DisplayId id = 0;
-    int32_t rotation = 0;
-    auto cutoutInfo = ssm_->GetCutoutInfoWithRotation(id, rotation);
-    ASSERT_NE(cutoutInfo, nullptr);
-}
-
-
-/**
  * @tc.name: DestroyExtendVirtualScreen001
  * @tc.desc: DestroyExtendVirtualScreen test
  * @tc.type: FUNC
@@ -341,51 +314,6 @@ HWTEST_F(ScreenSessionManagerTest, IsPhysicalExtendScreenInUse001, TestSize.Leve
 }
 
 /**
- * @tc.name: GetCutoutInfoWithRotation03
- * @tc.desc: GetCutoutInfoWithRotation test with controller is nullptr
- * @tc.type: FUNC
- */
-HWTEST_F(ScreenSessionManagerTest, GetCutoutInfoWithRotatio03, Function | SmallTest | Level3)
-{
-    DisplayId id = 0;
-    int32_t rotation = 0;
-    MockAccesstokenKit::MockIsSACalling(false);
-    MockAccesstokenKit::MockIsSystemApp(false);
-    auto cutoutInfo = ssm_->GetCutoutInfoWithRotation(id, rotation);
-    EXPECT_EQ(cutoutInfo, nullptr);
-}
- 
-/**
- * @tc.name: GetCutoutInfoWithRotation04
- * @tc.desc: GetCutoutInfoWithRotation test with controller is nullptr
- * @tc.type: FUNC
- */
-HWTEST_F(ScreenSessionManagerTest, GetCutoutInfoWithRotatio04, Function | SmallTest | Level3)
-{
-    DisplayId id = 0;
-    int32_t rotation = 0;
-    MockAccesstokenKit::MockIsSACalling(false);
-    MockAccesstokenKit::MockIsSystemApp(true);
-    auto cutoutInfo = ssm_->GetCutoutInfoWithRotation(id, rotation);
-    EXPECT_NE(cutoutInfo, nullptr);
-}
- 
-/**
- * @tc.name: GetCutoutInfoWithRotation05
- * @tc.desc: GetCutoutInfoWithRotation test with controller is nullptr
- * @tc.type: FUNC
- */
-HWTEST_F(ScreenSessionManagerTest, GetCutoutInfoWithRotatio05, Function | SmallTest | Level3)
-{
-    DisplayId id = 0;
-    int32_t rotation = 0;
-    MockAccesstokenKit::MockIsSACalling(true);
-    MockAccesstokenKit::MockIsSystemApp(true);
-    auto cutoutInfo = ssm_->GetCutoutInfoWithRotation(id, rotation);
-    EXPECT_NE(cutoutInfo, nullptr);
-}
- 
-/**
  * @tc.name: SetForceCloseHdr01
  * @tc.desc: SetForceCloseHdr test
  * @tc.type: FUNC
@@ -401,7 +329,7 @@ HWTEST_F(ScreenSessionManagerTest, SetForceCloseHdr01, Function | SmallTest | Le
     ssm_->SetForceCloseHdr(screenId, isForceCloseHdr);
     EXPECT_TRUE(g_errLog.find("permission denied!") != std::string::npos);
 }
- 
+
 /**
  * @tc.name: SetForceCloseHdr02
  * @tc.desc: SetForceCloseHdr test
@@ -418,7 +346,7 @@ HWTEST_F(ScreenSessionManagerTest, SetForceCloseHdr02, Function | SmallTest | Le
     ssm_->SetForceCloseHdr(screenId, isForceCloseHdr);
     EXPECT_TRUE(g_errLog.find("permission denied!") == std::string::npos);
 }
- 
+
 /**
  * @tc.name: SetForceCloseHdr03
  * @tc.desc: SetForceCloseHdr test
@@ -435,7 +363,7 @@ HWTEST_F(ScreenSessionManagerTest, SetForceCloseHdr03, Function | SmallTest | Le
     ssm_->SetForceCloseHdr(screenId, isForceCloseHdr);
     EXPECT_TRUE(g_errLog.find("permission denied!") == std::string::npos);
 }
- 
+
 /**
  * @tc.name: SetDefaultMultiScreenModeWhenSwitchUser01
  * @tc.desc: SetDefaultMultiScreenModeWhenSwitchUser test
@@ -450,7 +378,7 @@ HWTEST_F(ScreenSessionManagerTest, SetDefaultMultiScreenModeWhenSwitchUser01, Fu
     ssm_->SetDefaultMultiScreenModeWhenSwitchUser();
     EXPECT_TRUE(g_errLog.find("permission denied!") != std::string::npos);
 }
- 
+
 /**
  * @tc.name: SetDefaultMultiScreenModeWhenSwitchUser02
  * @tc.desc: SetDefaultMultiScreenModeWhenSwitchUser test
@@ -465,7 +393,7 @@ HWTEST_F(ScreenSessionManagerTest, SetDefaultMultiScreenModeWhenSwitchUser02, Fu
     ssm_->SetDefaultMultiScreenModeWhenSwitchUser();
     EXPECT_TRUE(g_errLog.find("permission denied!") == std::string::npos);
 }
- 
+
 /**
  * @tc.name: SetDefaultMultiScreenModeWhenSwitchUser03
  * @tc.desc: SetDefaultMultiScreenModeWhenSwitchUser test
@@ -480,7 +408,7 @@ HWTEST_F(ScreenSessionManagerTest, SetDefaultMultiScreenModeWhenSwitchUser03, Fu
     ssm_->SetDefaultMultiScreenModeWhenSwitchUser();
     EXPECT_TRUE(g_errLog.find("permission denied!") == std::string::npos);
 }
- 
+
 /**
  * @tc.name: NotifyExtendScreenCreateFinish01
  * @tc.desc: NotifyExtendScreenCreateFinish test
@@ -495,7 +423,7 @@ HWTEST_F(ScreenSessionManagerTest, NotifyExtendScreenCreateFinish01, Function | 
     ssm_->NotifyExtendScreenCreateFinish();
     EXPECT_TRUE(g_errLog.find("permission denied!") != std::string::npos);
 }
- 
+
 /**
  * @tc.name: NotifyExtendScreenCreateFinish02
  * @tc.desc: NotifyExtendScreenCreateFinish test
@@ -510,7 +438,7 @@ HWTEST_F(ScreenSessionManagerTest, NotifyExtendScreenCreateFinish02, Function | 
     ssm_->NotifyExtendScreenCreateFinish();
     EXPECT_TRUE(g_errLog.find("permission denied!") == std::string::npos);
 }
- 
+
 /**
  * @tc.name: NotifyExtendScreenCreateFinish03
  * @tc.desc: NotifyExtendScreenCreateFinish test
@@ -525,7 +453,7 @@ HWTEST_F(ScreenSessionManagerTest, NotifyExtendScreenCreateFinish03, Function | 
     ssm_->NotifyExtendScreenCreateFinish();
     EXPECT_TRUE(g_errLog.find("permission denied!") == std::string::npos);
 }
- 
+
 /**
  * @tc.name: NotifyExtendScreenDestroyFinish01
  * @tc.desc: NotifyExtendScreenDestroyFinish test
@@ -540,7 +468,7 @@ HWTEST_F(ScreenSessionManagerTest, NotifyExtendScreenDestroyFinish01, Function |
     ssm_->NotifyExtendScreenDestroyFinish();
     EXPECT_TRUE(g_errLog.find("permission denied!") != std::string::npos);
 }
- 
+
 /**
  * @tc.name: NotifyExtendScreenDestroyFinish02
  * @tc.desc: NotifyExtendScreenDestroyFinish test
@@ -555,7 +483,7 @@ HWTEST_F(ScreenSessionManagerTest, NotifyExtendScreenDestroyFinish02, Function |
     ssm_->NotifyExtendScreenDestroyFinish();
     EXPECT_TRUE(g_errLog.find("permission denied!") == std::string::npos);
 }
- 
+
 /**
  * @tc.name: NotifyExtendScreenDestroyFinish03
  * @tc.desc: NotifyExtendScreenDestroyFinish test
@@ -570,7 +498,7 @@ HWTEST_F(ScreenSessionManagerTest, NotifyExtendScreenDestroyFinish03, Function |
     ssm_->NotifyExtendScreenDestroyFinish();
     EXPECT_TRUE(g_errLog.find("permission denied!") == std::string::npos);
 }
- 
+
 /**
  * @tc.name: SetFoldStatusExpandAndLocked01
  * @tc.desc: SetFoldStatusExpandAndLocked test
@@ -586,7 +514,7 @@ HWTEST_F(ScreenSessionManagerTest, SetFoldStatusExpandAndLocked01, Function | Sm
     ssm_->SetFoldStatusExpandAndLocked(isLocked);
     EXPECT_TRUE(g_errLog.find("permission denied!") != std::string::npos);
 }
- 
+
 /**
  * @tc.name: SetFoldStatusExpandAndLocked02
  * @tc.desc: SetFoldStatusExpandAndLocked test
@@ -917,6 +845,189 @@ HWTEST_F(ScreenSessionManagerTest, SetVirtualScreenAutoRotation03, Function | Sm
     MockAccesstokenKit::MockIsSASystemApp(true);
     auto ret = ssm_->SetVirtualScreenAutoRotation(screenId, enable);
     EXPECT_EQ(ret, DMError::DM_ERROR_INVALID_PARAM);
+}
+
+/**
+ * @tc.name: CreateScreenProperty
+ * @tc.desc: CreateScreenProperty test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, CreateScreenProperty, Function | SmallTest | Level3)
+{
+    ASSERT_NE(ssm_, nullptr);
+    ScreenId screenId = 0;
+    ScreenProperty property = ScreenProperty();
+    EXPECT_EQ(DISPLAY_GROUP_ID_INVALID, property.GetDisplayGroupId());
+    EXPECT_EQ(SCREEN_ID_INVALID, property.GetMainDisplayIdOfGroup());
+
+    ssm_->CreateScreenProperty(screenId, property);
+    EXPECT_EQ(DISPLAY_GROUP_ID_DEFAULT, property.GetDisplayGroupId());
+    EXPECT_EQ(MAIN_SCREEN_ID_DEFAULT, property.GetMainDisplayIdOfGroup());
+
+    property.SetDisplayGroupId(1);
+    property.SetMainDisplayIdOfGroup(1);
+    ssm_->CreateScreenProperty(screenId, property);
+    EXPECT_EQ(1, property.GetDisplayGroupId());
+    EXPECT_EQ(1, property.GetMainDisplayIdOfGroup());
+}
+
+/**
+ * @tc.name: InitScreenProperty
+ * @tc.desc: InitScreenProperty test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, InitScreenProperty, Function | SmallTest | Level3)
+{
+    ASSERT_NE(ssm_, nullptr);
+    ScreenId screenId = 0;
+    ScreenProperty property = ScreenProperty();
+    RSScreenModeInfo screenModeInfo = RSScreenModeInfo();
+    screenModeInfo.SetScreenWidth(100);
+    screenModeInfo.SetScreenHeight(200);
+    RSScreenCapability screenCapability = RSScreenCapability();
+
+    ssm_->InitScreenProperty(screenId, screenModeInfo, screenCapability, property);
+    EXPECT_EQ(0, property.GetScreenAreaOffsetX());
+    EXPECT_EQ(0, property.GetScreenAreaOffsetY());
+    EXPECT_EQ(100, property.GetScreenAreaWidth());
+    EXPECT_EQ(200, property.GetScreenAreaHeight());
+}
+
+/**
+ * @tc.name: InitExtendScreenProperty
+ * @tc.desc: InitExtendScreenProperty test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, InitExtendScreenProperty, Function | SmallTest | Level3)
+{
+    ASSERT_NE(ssm_, nullptr);
+    ScreenId screenId = 0;
+    ScreenProperty property = ScreenProperty();
+    property.SetBounds({{0, 0, 4000, 4000}, 0, 0});
+    ScreenSceneConfig::enableConfig_["isSupportOffScreenRendering"] = true;
+    ScreenSceneConfig::offScreenPPIThreshold_ = 100;
+    ScreenSceneConfig::stringConfig_["externalScreenDefaultMode"] = "none";
+
+    ssm_->Init();
+    sptr<ScreenSession> screenSession = ssm_->GetScreenSessionInner(screenId, property);
+    ssm_->InitExtendScreenProperty(screenId, screenSession, property);
+    EXPECT_EQ(3840, screenSession->GetValidWidth());
+
+    property.SetBounds({{0, 0, 1000, 1000}, 0, 0});
+    ssm_->InitExtendScreenProperty(screenId, screenSession, property);
+    EXPECT_EQ(3120, screenSession->GetValidWidth());
+}
+
+/**
+ * @tc.name: GetOrCreateScreenSession
+ * @tc.desc: GetOrCreateScreenSession
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, GetOrCreateScreenSession, Function | SmallTest | Level3)
+{
+    if (FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
+        sptr<ScreenSession> session = ssm_->GetOrCreateScreenSession(SCREENID);
+        EXPECT_NE(session, nullptr);
+    }
+}
+
+/**
+ * @tc.name: SetScreenPrivacyWindowTagSwitch001
+ * @tc.desc: SetScreenPrivacyWindowTagSwitch test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, SetScreenPrivacyWindowTagSwitch001, TestSize.Level1)
+{
+    MockAccesstokenKit::MockIsSACalling(false);
+    MockAccesstokenKit::MockIsSystemApp(false);
+    ScreenId mainScreenId = 0;
+    std::vector<std::string> privacyWindowTag{"test1", "test2"};
+    auto ret = ssm_->SetScreenPrivacyWindowTagSwitch(mainScreenId, privacyWindowTag, true);
+    EXPECT_EQ(ret, DMError::DM_ERROR_NOT_SYSTEM_APP);
+}
+
+/**
+ * @tc.name: SetScreenPrivacyWindowTagSwitch002
+ * @tc.desc: SetScreenPrivacyWindowTagSwitch test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, SetScreenPrivacyWindowTagSwitch002, TestSize.Level1)
+{
+    MockAccesstokenKit::MockIsSACalling(true);
+    MockAccesstokenKit::MockIsSystemApp(true);
+    ScreenId mainScreenId = 0;
+    ScreenId invalidScreenId = -1;
+    std::vector<std::string> privacyWindowTag{"test1", "test2"};
+    auto ret = ssm_->SetScreenPrivacyWindowTagSwitch(invalidScreenId, privacyWindowTag, true);
+    EXPECT_EQ(ret, DMError::DM_ERROR_NULLPTR);
+    ret = ssm_->SetScreenPrivacyWindowTagSwitch(mainScreenId, privacyWindowTag, true);
+    EXPECT_EQ(ret, DMError::DM_OK);
+}
+
+/**
+ * @tc.name: SetLandscapeLockStatus01
+ * @tc.desc: SetLandscapeLockStatus01 test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, SetLandscapeLockStatus01, TestSize.Level1)
+{
+    g_errLog.clear();
+    MockAccesstokenKit::MockIsSACalling(false);
+    MockAccesstokenKit::MockIsSystemApp(false);
+    ssm_->SetLandscapeLockStatus(true);
+    EXPECT_TRUE(g_errLog.find("permission denied!") != std::string::npos);
+}
+
+/**
+ * @tc.name: SynchronizePowerStatusPermissionDenied
+ * @tc.desc: SynchronizePowerStatus test permission denied.
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, SynchronizePowerStatusPermissionDenied, Function | SmallTest | Level3)
+{
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+    MockAccesstokenKit::MockIsSACalling(false);
+    MockAccesstokenKit::MockIsSystemApp(false);
+    ScreenPowerState state = ScreenPowerState::POWER_ON;
+    ssm_->SynchronizePowerStatus(state);
+    EXPECT_TRUE(g_errLog.find("permission denied!") != std::string::npos);
+}
+
+/**
+ * @tc.name: SynchronizePowerStatusNotSupport
+ * @tc.desc: SynchronizePowerStatus not support state.
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, SynchronizePowerStatusNotSupport, Function | SmallTest | Level3)
+{
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+    MockAccesstokenKit::MockIsSACalling(true);
+    MockAccesstokenKit::MockIsSystemApp(true);
+    ScreenPowerState state = ScreenPowerState::INVALID_STATE;
+    ssm_->SynchronizePowerStatus(state);
+    EXPECT_TRUE(g_errLog.find("not support!") != std::string::npos);
+}
+
+/**
+ * @tc.name: SynchronizePowerStatusOk
+ * @tc.desc: SynchronizePowerStatus test ok.
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, SynchronizePowerStatusOk, Function | SmallTest | Level3)
+{
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+    MockAccesstokenKit::MockIsSACalling(true);
+    MockAccesstokenKit::MockIsSystemApp(true);
+    ScreenPowerState state = ScreenPowerState::POWER_ON;
+#define FOLD_ABILITY_ENABLE
+#define POWERMGR_DISPLAY_MANAGER_ENABLE
+    ssm_->SynchronizePowerStatus(state);
+#undef POWERMGR_DISPLAY_MANAGER_ENABLE
+#undef FOLD_ABILITY_ENABLE
+    EXPECT_TRUE(g_errLog.find("notify brightness") != std::string::npos);
 }
 }
 }

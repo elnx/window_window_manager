@@ -30,6 +30,7 @@
 
 #include "dm_common.h"
 #include "securec.h"
+#include "wm_animation_common.h"
 #include "wm_math.h"
 #include "wm_type.h"
 
@@ -88,6 +89,7 @@ constexpr uint32_t SIDEBAR_SNAPSHOT_MASKCOLOR_DARK = 0xff414141;
  * Compatible Mode
  */
 constexpr float COMPACT_SIMULATION_SCALE_DPI = 3.25f;
+constexpr float COMPACT_NORMAL_SCALE = 1.0f;
 }
 
 /**
@@ -181,6 +183,19 @@ struct HookInfo {
     float_t density_;
     uint32_t rotation_;
     bool enableHookRotation_;
+    uint32_t displayOrientation_;
+    bool enableHookDisplayOrientation_;
+
+    std::string ToString() const
+    {
+        std::ostringstream oss;
+        oss << "width: " << width_ << ", height: " << height_ << ", density: " << density_
+            << ", rotation: " << rotation_
+            << ", enableHookRotation: " << (enableHookRotation_ ? "true" : "false")
+            << ", orientation: " << displayOrientation_
+            << ", enableHookOrientation: " << (enableHookDisplayOrientation_ ? "true" : "false");
+        return oss.str();
+    }
 };
 
 /**
@@ -331,7 +346,7 @@ enum class WMError : int32_t {
     WM_ERROR_PIP_INTERNAL_ERROR,
     WM_ERROR_PIP_REPEAT_OPERATION,
     WM_ERROR_ILLEGAL_PARAM,
-    WM_ERROR_FILTER_ERROR,
+    WM_ERROR_UI_EFFECT_ERROR,
     WM_ERROR_TIMEOUT,
     WM_ERROR_FB_PARAM_INVALID,
     WM_ERROR_FB_CREATE_FAILED,
@@ -341,6 +356,8 @@ enum class WMError : int32_t {
     WM_ERROR_FB_STATE_ABNORMALLY,
     WM_ERROR_FB_INVALID_STATE,
     WM_ERROR_FB_RESTORE_MAIN_WINDOW_FAILED,
+    WM_ERROR_FB_UPDATE_TEMPLATE_TYPE_DENIED,
+    WM_ERROR_FB_UPDATE_STATIC_TEMPLATE_DENIED,
 };
 
 /**
@@ -368,7 +385,7 @@ enum class WmErrorCode : int32_t {
     WM_ERROR_PIP_INTERNAL_ERROR = 1300014,
     WM_ERROR_PIP_REPEAT_OPERATION = 1300015,
     WM_ERROR_ILLEGAL_PARAM = 1300016,
-    WM_ERROR_FILTER_ERROR = 1300017,
+    WM_ERROR_UI_EFFECT_ERROR = 1300017,
     WM_ERROR_TIMEOUT = 1300018,
     WM_ERROR_FB_PARAM_INVALID = 1300019,
     WM_ERROR_FB_CREATE_FAILED = 1300020,
@@ -378,6 +395,8 @@ enum class WmErrorCode : int32_t {
     WM_ERROR_FB_STATE_ABNORMALLY = 1300024,
     WM_ERROR_FB_INVALID_STATE = 1300025,
     WM_ERROR_FB_RESTORE_MAIN_WINDOW_FAILED = 1300026,
+    WM_ERROR_FB_UPDATE_TEMPLATE_TYPE_DENIED = 1300027,
+    WM_ERROR_FB_UPDATE_STATIC_TEMPLATE_DENIED = 1300028,
 };
 
 /**
@@ -437,7 +456,7 @@ enum class WindowUIType : uint8_t {
  * @brief Used to map from WMError to WmErrorCode.
  */
 extern const std::map<WMError, WmErrorCode> WM_JS_TO_ERROR_CODE_MAP;
-WmErrorCode FindCodeByError(WMError error);
+WmErrorCode ConvertErrorToCode(WMError error);
 
 /**
  * @brief Enumerates flag of window.
@@ -526,6 +545,7 @@ enum class WindowSizeChangeReason : uint32_t {
     MAXIMIZE_IN_IMPLICT = 32,
     RECOVER_IN_IMPLICIT = 33,
     OCCUPIED_AREA_CHANGE = 34,
+    SCREEN_RELATIVE_POSITION_CHANGE,
     END,
 };
 
@@ -702,14 +722,6 @@ enum class GestureBackType : uint8_t {
 };
 
 /**
- * @brief Crease Region Name
- */
-enum class CreaseRegionName : uint8_t {
-    FIRST_CREASE_REGION = 0,    // posX_ from left to right. Otherwise posY_ from top to bottom.
-    SECOND_CREASE_REGION = 1,
-};
-
-/**
  * @struct PointInfo.
  *
  * @brief point Info.
@@ -813,6 +825,7 @@ constexpr uint32_t INVALID_WINDOW_ID = 0;
 constexpr float UNDEFINED_BRIGHTNESS = -1.0f;
 constexpr float MINIMUM_BRIGHTNESS = 0.0f;
 constexpr float MAXIMUM_BRIGHTNESS = 1.0f;
+constexpr float INVALID_BRIGHTNESS = 999.0f;
 constexpr int32_t INVALID_PID = -1;
 constexpr int32_t INVALID_UID = -1;
 constexpr int32_t INVALID_USER_ID = -1;
@@ -1038,6 +1051,11 @@ struct Rect {
             posX_ + width_ <= a.posX_ + a.width_ && posY_ + height_ <= a.posY_ + a.height_);
     }
 
+    bool IsSamePosition(int32_t x, int32_t y) const
+    {
+        return posX_ == x && posY_ == y;
+    }
+
     inline std::string ToString() const
     {
         std::ostringstream oss;
@@ -1046,6 +1064,22 @@ struct Rect {
     }
 
     static const Rect EMPTY_RECT;
+
+    /**
+     * @brief Checks whether the right-bottom corner of a rectangle stays within the valid range.
+     *
+     * @param x The x-coordinate of the left-top corner.
+     * @param y The y-coordinate of the left-top corner.
+     * @param width The rectangle's width.
+     * @param height The rectangle's height.
+     * @return true if right-bottom corner stays within int32_t range; false if overflow happens.
+     */
+    static bool IsRightBottomValid(int32_t x, int32_t y, uint32_t width, uint32_t height)
+    {
+        int64_t right = static_cast<int64_t>(x) + width;
+        int64_t bottom = static_cast<int64_t>(y) + height;
+        return right <= INT32_MAX && bottom <= INT32_MAX;
+    }
 };
 
 inline constexpr Rect Rect::EMPTY_RECT { 0, 0, 0, 0 };
@@ -1241,6 +1275,17 @@ struct WindowAnchorInfo : public Parcelable {
     WindowAnchorInfo(bool isAnchorEnabled, WindowAnchor windowAnchor, int32_t offsetX,
         int32_t offsetY) : isAnchorEnabled_(isAnchorEnabled),  windowAnchor_(windowAnchor),
         offsetX_(offsetX), offsetY_(offsetY) {}
+
+    bool operator==(const WindowAnchorInfo& other) const
+    {
+        return isAnchorEnabled_ == other.isAnchorEnabled_ && windowAnchor_ == other.windowAnchor_ &&
+            offsetX_ == other.offsetX_ && offsetY_ == other.offsetY_;
+    }
+
+    bool operator!=(const WindowAnchorInfo& other) const
+    {
+        return !(*this == other);
+    }
 
     bool Marshalling(Parcel& parcel) const override
     {
@@ -1674,6 +1719,16 @@ struct WindowLimits {
     bool IsEmpty() const
     {
         return (maxWidth_ == 0 || minWidth_ == 0 || maxHeight_ == 0 || minHeight_ == 0);
+    }
+
+    std::string ToString() const
+    {
+        constexpr int precision = 6;
+        std::ostringstream oss;
+        oss << "[" << maxWidth_ << " " << maxHeight_ << " " << minWidth_ << " " << minHeight_
+            << " " << std::fixed << std::setprecision(precision) << maxRatio_ << " " << minRatio_
+            << " " << vpRatio_ << "]";
+        return oss.str();
     }
 };
 
@@ -2571,157 +2626,6 @@ enum class RotationChangeType : uint32_t {
      * rotate end.
      */
     WINDOW_DID_ROTATE,
-};
-
-/*
- * @brief Enumerates window transition type.
- */
-enum class WindowTransitionType : uint32_t {
-    /**
-     * window destroy.
-     */
-    DESTROY = 0,
-    
-    /**
-     * end type.
-     */
-    END,
-};
-
-/*
- * @brief Enumerates window animation curve type.
- */
-enum class WindowAnimationCurve : uint32_t {
-    /**
-     * animation curve type linear.
-     */
-    LINEAR = 0,
-
-    /**
-     * animation curve type interpolation_spring.
-     */
-    INTERPOLATION_SPRING = 1,
-};
-
-const uint32_t ANIMATION_PARAM_SIZE = 4;
-const uint32_t ANIMATION_MAX_DURATION = 3000;
-
-struct WindowAnimationProperty : public Parcelable {
-    float targetScale = 0.0f;
-
-    bool Marshalling(Parcel& parcel) const override
-    {
-        if (!parcel.WriteFloat(targetScale)) {
-            return false;
-        }
-        return true;
-    }
-
-    static WindowAnimationProperty* Unmarshalling(Parcel& parcel)
-    {
-        WindowAnimationProperty* animationProperty = new WindowAnimationProperty();
-        if (!parcel.ReadFloat(animationProperty->targetScale)) {
-            delete animationProperty;
-            return nullptr;
-        }
-        return animationProperty;
-    }
-};
-
-/*
- * @brief Window transition animation configuration.
- */
-struct WindowAnimationOption : public Parcelable {
-    WindowAnimationCurve curve = WindowAnimationCurve::LINEAR;
-    uint32_t duration = 0;
-    std::array<float, ANIMATION_PARAM_SIZE> param;
-
-    bool Marshalling(Parcel& parcel) const override
-    {
-        if (!(parcel.WriteUint32(static_cast<uint32_t>(curve)) && parcel.WriteUint32(duration))) {
-            return false;
-        }
-        if (param.size() > ANIMATION_PARAM_SIZE) {
-            return false;
-        }
-        for (auto p: param) {
-            if (!parcel.WriteFloat(p)) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    static WindowAnimationOption* Unmarshalling(Parcel& parcel)
-    {
-        WindowAnimationOption* windowAnimationConfig = new WindowAnimationOption();
-        uint32_t curve = 0;
-        if (!parcel.ReadUint32(curve)) {
-            delete windowAnimationConfig;
-            return nullptr;
-        }
-        windowAnimationConfig->curve = static_cast<WindowAnimationCurve>(curve);
-        if (!parcel.ReadUint32(windowAnimationConfig->duration)) {
-            delete windowAnimationConfig;
-            return nullptr;
-        }
-        if (windowAnimationConfig->param.size() > ANIMATION_PARAM_SIZE) {
-            delete windowAnimationConfig;
-            return nullptr;
-        }
-        for (auto& param: windowAnimationConfig->param) {
-            if (!parcel.ReadFloat(param)) {
-                delete windowAnimationConfig;
-                return nullptr;
-            }
-        }
-        return windowAnimationConfig;
-    }
-
-    std::string ToString() const
-    {
-        std::ostringstream oss;
-        oss << "curve: " << std::to_string(static_cast<int32_t>(curve)) << ", duration: " << \
-            std::to_string(static_cast<int32_t>(duration)) << ", param: [ ";
-        for (auto p: param) {
-            oss << std::fixed << std::setprecision(2) << p << ", "; // 2 means print float value length
-        }
-        oss << "]";
-        return oss.str();
-    }
-};
-
-/*
- * @brief Transition animation configuration.
- */
-struct TransitionAnimation : public Parcelable {
-    WindowAnimationOption config;
-    float opacity = 1.0f;
-    
-    bool Marshalling(Parcel& parcel) const override
-    {
-        if (!(parcel.WriteFloat(opacity) && parcel.WriteParcelable(&config))) {
-            return false;
-        }
-        return true;
-    }
-
-    static TransitionAnimation* Unmarshalling(Parcel& parcel)
-    {
-        TransitionAnimation* transitionAnimation = new TransitionAnimation();
-        if (!parcel.ReadFloat(transitionAnimation->opacity)) {
-            delete transitionAnimation;
-            return nullptr;
-        }
-        std::shared_ptr<WindowAnimationOption> animationConfig =
-            std::shared_ptr<WindowAnimationOption>(parcel.ReadParcelable<WindowAnimationOption>());
-        if (animationConfig == nullptr) {
-            delete transitionAnimation;
-            return nullptr;
-        }
-        transitionAnimation->config = *animationConfig;
-        return transitionAnimation;
-    }
 };
 
 /**

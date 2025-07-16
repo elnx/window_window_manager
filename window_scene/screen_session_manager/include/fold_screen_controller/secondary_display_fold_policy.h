@@ -33,24 +33,37 @@ public:
         DisplayModeChangeReason reason = DisplayModeChangeReason::DEFAULT) override;
     void SendSensorResult(FoldStatus foldStatus) override;
     sptr<FoldCreaseRegion> GetCurrentFoldCreaseRegion() override;
+    FoldCreaseRegion GetLiveCreaseRegion() override;
     void SetOnBootAnimation(bool onBootAnimation) override;
     FoldDisplayMode GetModeMatchStatus() override;
     std::vector<uint32_t> GetScreenParams() override;
-    Drawing::Rect GetScreenSnapshotRect() override;
-    void SetMainScreenRegion(DMRect& mainScreenRegion) override;
+    void ExitCoordination() override;
     void SetSecondaryDisplayModeChangeStatus(bool status) override;
+    void AddOrRemoveDisplayNodeToTree(ScreenId screenId, int32_t command) override;
 private:
     void ChangeSuperScreenDisplayMode(sptr<ScreenSession> screenSession,
         FoldDisplayMode displayMode);
+    void CloseCoordinationScreen();
+    void ChangeScreenDisplayModeToCoordination();
+    void UpdateDisplayNodeBasedOnScreenId(ScreenId screenId, std::shared_ptr<RSDisplayNode> displayNode);
     void RecoverWhenBootAnimationExit();
     void ReportFoldDisplayModeChange(FoldDisplayMode displayMode);
     void SendPropertyChangeResult(sptr<ScreenSession> screenSession, ScreenId screenId,
         ScreenPropertyChangeReason reason, FoldDisplayMode displayMode);
-    void SetStatusFullActiveRectAndTpFeature(ScreenProperty &screenProperty);
-    void SetStatusMainActiveRectAndTpFeature(ScreenProperty &screenProperty);
-    void SetStatusGlobalFullActiveRectAndTpFeature(ScreenProperty &screenProperty);
+    void SetStatusConditionalActiveRectAndTpFeature(ScreenProperty &screenProperty);
+    void SetStatusFullActiveRectAndTpFeature(const sptr<ScreenSession>& screenSession, ScreenProperty &screenProperty);
+    void SetStatusMainActiveRectAndTpFeature(const sptr<ScreenSession>& screenSession, ScreenProperty &screenProperty);
+    void SetStatusGlobalFullActiveRectAndTpFeature(const sptr<ScreenSession>& screenSession,
+        ScreenProperty &screenProperty);
     void InitScreenParams();
+    FoldCreaseRegion GetStatusFullFoldCreaseRegion(bool isVertical) const;
+    void GetStatusFullFoldCreaseRect(bool isVertical, const std::vector<int32_t>& foldRect,
+        std::vector<DMRect>& foldCreaseRect) const;
+    FoldCreaseRegion GetStatusGlobalFullFoldCreaseRegion(bool isVertical) const;
+    void GetStatusGlobalFullFoldCreaseRect(bool isVertical, const std::vector<int32_t>& foldRect,
+        std::vector<DMRect>& foldCreaseRect) const;
     std::recursive_mutex& displayInfoMutex_;
+    std::mutex coordinationMutex_;
     std::shared_ptr<TaskScheduler> screenPowerTaskScheduler_;
     std::vector<uint32_t> screenParams_;
     bool isChangeScreenWhenBootCompleted = false;

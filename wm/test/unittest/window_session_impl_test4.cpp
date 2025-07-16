@@ -1495,6 +1495,12 @@ HWTEST_F(WindowSessionImplTest4, NotifyExtensionSecureLimitChange01, TestSize.Le
     window->RegisterExtensionSecureLimitChangeListener(listener);
     WSError res = window->NotifyExtensionSecureLimitChange(false);
     EXPECT_EQ(res, WSError::WS_OK);
+    window->uiContent_ = nullptr;
+    res = window->NotifyExtensionSecureLimitChange(false);
+    EXPECT_EQ(res, WSError::WS_OK);
+    window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    res = window->NotifyExtensionSecureLimitChange(false);
+    EXPECT_EQ(res, WSError::WS_OK);
     window->UnregisterExtensionSecureLimitChangeListener(listener);
 }
 
@@ -1665,84 +1671,6 @@ HWTEST_F(WindowSessionImplTest4, NotifyWindowWillClose, TestSize.Level1)
     EXPECT_EQ(res, WMError::WM_OK);
     res = window->NotifyWindowWillClose(window);
     EXPECT_EQ(res, WMError::WM_ERROR_NULLPTR);
-}
-
-/**
- * @tc.name: SetWindowContainerModalColor01
- * @tc.desc: SetWindowContainerModalColor
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSessionImplTest4, SetWindowContainerModalColor01, TestSize.Level1)
-{
-    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    option->SetWindowName("SetWindowContainerModalColor");
-    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
-    window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
-    std::string activeColor = "#00000000";
-    std::string inactiveColor = "#00000000";
-    WMError res = window->SetWindowContainerModalColor(activeColor, inactiveColor);
-    EXPECT_EQ(res, WMError::WM_ERROR_INVALID_CALLING);
-}
-
-/**
- * @tc.name: SetWindowContainerModalColor02
- * @tc.desc: SetWindowContainerModalColor
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSessionImplTest4, SetWindowContainerModalColor02, TestSize.Level1)
-{
-    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    option->SetWindowName("SetWindowContainerModalColor");
-    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
-    window->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
-    std::string activeColor = "#00000000";
-    std::string inactiveColor = "#00000000";
-    WMError res = window->SetWindowContainerModalColor(activeColor, inactiveColor);
-    EXPECT_EQ(res, WMError::WM_ERROR_INVALID_WINDOW);
-}
-
-/**
- * @tc.name: SetWindowContainerModalColor03
- * @tc.desc: SetWindowContainerModalColor
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSessionImplTest4, SetWindowContainerModalColor03, TestSize.Level1)
-{
-    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    option->SetWindowName("SetWindowContainerModalColor");
-    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
-    window->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
-    window->property_->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
-    window->property_->SetDecorEnable(true);
-    window->windowSystemConfig_.freeMultiWindowSupport_ = true;
-    window->windowSystemConfig_.isSystemDecorEnable_ = true;
-    window->windowSystemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
-    std::string activeColor = "#00000000";
-    std::string inactiveColor = "#00000000";
-    WMError res = window->SetWindowContainerModalColor(activeColor, inactiveColor);
-    EXPECT_EQ(res, WMError::WM_ERROR_INVALID_WINDOW);
-}
-
-/**
- * @tc.name: SetWindowContainerModalColor04
- * @tc.desc: SetWindowContainerModalColor
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSessionImplTest4, SetWindowContainerModalColor04, TestSize.Level1)
-{
-    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    option->SetWindowName("SetWindowContainerModalColor");
-    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
-    window->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
-    window->property_->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
-    window->property_->SetDecorEnable(true);
-    window->windowSystemConfig_.freeMultiWindowSupport_ = true;
-    window->windowSystemConfig_.isSystemDecorEnable_ = true;
-    window->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
-    std::string activeColor = "#00000000";
-    std::string inactiveColor = "#00000000";
-    WMError res = window->SetWindowContainerModalColor(activeColor, inactiveColor);
-    EXPECT_EQ(res, WMError::WM_ERROR_INVALID_WINDOW);
 }
 
 /**

@@ -172,8 +172,8 @@ void AbstractScreen::SetPropertyForDisplayNode(const std::shared_ptr<RSDisplayNo
 {
     rSDisplayNodeConfig_ = config;
     startPoint_ = startPoint;
-    TLOGI(WmsLogTag::DMS, "SetDisplayOffset: posX:%{public}d, posY:%{public}d", startPoint.posX_, startPoint.posY_);
-    rsDisplayNode->SetDisplayOffset(startPoint.posX_, startPoint.posY_);
+    TLOGI(WmsLogTag::DMS, "SetScreenOffset: posX:%{public}d, posY:%{public}d", startPoint.posX_, startPoint.posY_);
+    RSInterfaces::GetInstance().SetScreenOffset(rsId_, startPoint.posX_, startPoint.posY_);
     uint32_t width = 0;
     uint32_t height = 0;
     sptr<SupportedScreenModes> abstractScreenModes = GetActiveScreenMode();
@@ -187,7 +187,7 @@ void AbstractScreen::SetPropertyForDisplayNode(const std::shared_ptr<RSDisplayNo
         rsDisplayNode->SetSecurityDisplay(true);
         TLOGI(WmsLogTag::DMS, "virtualScreen SetSecurityDisplay success");
     }
-    // If setDisplayOffset is not valid for SetFrame/SetBounds
+    // If SetScreenOffset is not valid for SetFrame/SetBounds
     rsDisplayNode->SetFrame(0, 0, width, height);
     rsDisplayNode->SetBounds(0, 0, width, height);
 }
@@ -206,7 +206,7 @@ void AbstractScreen::InitRSDisplayNode(const RSDisplayNodeConfig& config, const 
         }
         RSAdapterUtil::SetSkipCheckInMultiInstance(rsDisplayNode, true);
         rsDisplayNode_ = rsDisplayNode;
-        TLOGD(WmsLogTag::WMS_RS_CLI_MULTI_INST,
+        TLOGD(WmsLogTag::WMS_SCB,
               "Create RSDisplayNode: %{public}s", RSAdapterUtil::RSNodeToStr(rsDisplayNode_).c_str());
     }
     SetPropertyForDisplayNode(rsDisplayNode_, config, startPoint);
@@ -230,7 +230,7 @@ void AbstractScreen::InitRSDefaultDisplayNode(const RSDisplayNodeConfig& config,
     }
     RSAdapterUtil::SetSkipCheckInMultiInstance(rsDisplayNode, true);
     rsDisplayNode_ = rsDisplayNode;
-    TLOGD(WmsLogTag::WMS_RS_CLI_MULTI_INST,
+    TLOGD(WmsLogTag::WMS_SCB,
           "Create RSDisplayNode: %{public}s", RSAdapterUtil::RSNodeToStr(rsDisplayNode_).c_str());
     SetPropertyForDisplayNode(rsDisplayNode_, config, startPoint);
 
@@ -248,7 +248,7 @@ void AbstractScreen::InitRSDefaultDisplayNode(const RSDisplayNodeConfig& config,
     TLOGD(WmsLogTag::DMS, "InitRSDefaultDisplayNode success");
 }
 
-void AbstractScreen::UpdateRSDisplayNode(Point startPoint)
+void AbstractScreen::UpdateRSDisplayNode(Point startPoint, const sptr<AbstractScreen>& absScreen)
 {
     TLOGD(WmsLogTag::DMS, "update display offset from [%{public}d %{public}d] to [%{public}d %{public}d]",
         startPoint_.posX_, startPoint_.posY_, startPoint.posX_, startPoint.posY_);
@@ -258,7 +258,11 @@ void AbstractScreen::UpdateRSDisplayNode(Point startPoint)
     }
     
     startPoint_ = startPoint;
-    rsDisplayNode_->SetDisplayOffset(startPoint.posX_, startPoint.posY_);
+    if (absScreen == nullptr) {
+        TLOGD(WmsLogTag::DMS, "absScreen is nullptr");
+        return;
+    }
+    RSInterfaces::GetInstance().SetScreenOffset(absScreen->rsId_, startPoint.posX_, startPoint.posY_);
 }
 
 ScreenId AbstractScreen::GetScreenGroupId() const
@@ -491,7 +495,7 @@ std::shared_ptr<RSUIContext> AbstractScreen::GetRSUIContext() const
 {
     RETURN_IF_RS_CLIENT_MULTI_INSTANCE_DISABLED(nullptr);
     auto rsUIContext = rsUIDirector_ ? rsUIDirector_->GetRSUIContext() : nullptr;
-    TLOGD(WmsLogTag::WMS_RS_CLI_MULTI_INST, "%{public}s", RSAdapterUtil::RSUIContextToStr(rsUIContext).c_str());
+    TLOGD(WmsLogTag::WMS_SCB, "%{public}s", RSAdapterUtil::RSUIContextToStr(rsUIContext).c_str());
     return rsUIContext;
 }
 
@@ -516,6 +520,7 @@ sptr<ScreenGroupInfo> AbstractScreenGroup::ConvertToScreenGroupInfo() const
     }
     FillScreenInfo(screenGroupInfo);
     screenGroupInfo->combination_ = combination_;
+    std::lock_guard<std::mutex> lock(screenMapMutex_);
     for (auto iter = screenMap_.begin(); iter != screenMap_.end(); iter++) {
         screenGroupInfo->children_.push_back(iter->first);
         screenGroupInfo->position_.push_back(iter->second->startPoint_);
@@ -574,14 +579,17 @@ bool AbstractScreenGroup::AddChild(sptr<AbstractScreen>& dmsScreen, Point& start
     }
     ScreenId screenId = dmsScreen->dmsId_;
     TLOGD(WmsLogTag::DMS, "AbstractScreenGroup AddChild dmsScreenId: %{public}" PRIu64"", screenId);
-    auto iter = screenMap_.find(screenId);
-    if (iter != screenMap_.end()) {
-        if (dmsScreen->rsDisplayNode_ != nullptr && dmsScreen->type_ == ScreenType::REAL &&
-            defaultScreenId_ == screenId) {
-            TLOGD(WmsLogTag::DMS, "Add default screen, id: %{public}" PRIu64"", screenId);
-        } else {
-            TLOGE(WmsLogTag::DMS, "AddChild, screenMap_ has dmsScreen:%{public}" PRIu64"", screenId);
-            return false;
+    {
+        std::lock_guard<std::mutex> lock(screenMapMutex_);
+        auto iter = screenMap_.find(screenId);
+        if (iter != screenMap_.end()) {
+            if (dmsScreen->rsDisplayNode_ != nullptr && dmsScreen->type_ == ScreenType::REAL &&
+                defaultScreenId_ == screenId) {
+                TLOGD(WmsLogTag::DMS, "Add default screen, id: %{public}" PRIu64, screenId);
+            } else {
+                TLOGE(WmsLogTag::DMS, "AddChild, screenMap_ has dmsScreen:%{public}" PRIu64, screenId);
+                return false;
+            }
         }
     }
     struct RSDisplayNodeConfig config;
@@ -596,6 +604,7 @@ bool AbstractScreenGroup::AddChild(sptr<AbstractScreen>& dmsScreen, Point& start
         dmsScreen->InitRSDisplayNode(config, startPoint);
         dmsScreen->lastGroupDmsId_ = dmsScreen->groupDmsId_;
         dmsScreen->groupDmsId_ = dmsId_;
+        std::lock_guard<std::mutex> lock(screenMapMutex_);
         screenMap_.insert(std::make_pair(screenId, dmsScreen));
     }
     return true;
@@ -626,13 +635,14 @@ bool AbstractScreenGroup::RemoveChild(sptr<AbstractScreen>& dmsScreen)
     dmsScreen->groupDmsId_ = SCREEN_ID_INVALID;
     dmsScreen->startPoint_ = Point();
     if (dmsScreen->rsDisplayNode_ != nullptr) {
-        dmsScreen->rsDisplayNode_->SetDisplayOffset(0, 0);
+        RSInterfaces::GetInstance().SetScreenOffset(dmsScreen->rsId_, 0, 0);
         dmsScreen->rsDisplayNode_->RemoveFromTree();
         RSTransactionAdapter::FlushImplicitTransaction(dmsScreen->GetRSUIContext());
         dmsScreen->rsDisplayNode_ = nullptr;
     }
     TLOGD(WmsLogTag::DMS, "groupDmsId:%{public}" PRIu64", screenId:%{public}" PRIu64"",
         dmsScreen->groupDmsId_, screenId);
+    std::lock_guard<std::mutex> lock(screenMapMutex_);
     return screenMap_.erase(screenId);
 }
 
@@ -645,7 +655,7 @@ bool AbstractScreenGroup::RemoveDefaultScreen(const sptr<AbstractScreen>& dmsScr
     ScreenId screenId = dmsScreen->dmsId_;
     dmsScreen->lastGroupDmsId_ = dmsScreen->groupDmsId_;
     if (dmsScreen->rsDisplayNode_ != nullptr) {
-        dmsScreen->rsDisplayNode_->SetDisplayOffset(0, 0);
+        RSInterfaces::GetInstance().SetScreenOffset(dmsScreen->rsId_, 0, 0);
         dmsScreen->rsDisplayNode_->RemoveFromTree();
         RSTransactionAdapter::FlushImplicitTransaction(dmsScreen->GetRSUIContext());
     }
@@ -657,12 +667,14 @@ bool AbstractScreenGroup::RemoveDefaultScreen(const sptr<AbstractScreen>& dmsScr
 
 bool AbstractScreenGroup::HasChild(ScreenId childScreen) const
 {
+    std::lock_guard<std::mutex> lock(screenMapMutex_);
     return screenMap_.find(childScreen) != screenMap_.end();
 }
 
 std::vector<sptr<AbstractScreen>> AbstractScreenGroup::GetChildren() const
 {
     std::vector<sptr<AbstractScreen>> res;
+    std::lock_guard<std::mutex> lock(screenMapMutex_);
     for (auto iter = screenMap_.begin(); iter != screenMap_.end(); iter++) {
         res.push_back(iter->second);
     }
@@ -672,6 +684,7 @@ std::vector<sptr<AbstractScreen>> AbstractScreenGroup::GetChildren() const
 std::vector<Point> AbstractScreenGroup::GetChildrenPosition() const
 {
     std::vector<Point> res;
+    std::lock_guard<std::mutex> lock(screenMapMutex_);
     for (auto iter = screenMap_.begin(); iter != screenMap_.end(); iter++) {
         res.push_back(iter->second->startPoint_);
     }
@@ -681,6 +694,7 @@ std::vector<Point> AbstractScreenGroup::GetChildrenPosition() const
 Point AbstractScreenGroup::GetChildPosition(ScreenId screenId) const
 {
     Point point;
+    std::lock_guard<std::mutex> lock(screenMapMutex_);
     auto iter = screenMap_.find(screenId);
     if (iter != screenMap_.end()) {
         point = iter->second->startPoint_;
@@ -690,6 +704,7 @@ Point AbstractScreenGroup::GetChildPosition(ScreenId screenId) const
 
 size_t AbstractScreenGroup::GetChildCount() const
 {
+    std::lock_guard<std::mutex> lock(screenMapMutex_);
     return screenMap_.size();
 }
 

@@ -122,6 +122,7 @@ private:
     int HandleUpdateSessionScreenLock(MessageParcel& data, MessageParcel& reply);
     int HandleAddSkipSelfWhenShowOnVirtualScreenList(MessageParcel& data, MessageParcel& reply);
     int HandleRemoveSkipSelfWhenShowOnVirtualScreenList(MessageParcel& data, MessageParcel& reply);
+    int HandleSetScreenPrivacyWindowTagSwitch(MessageParcel& data, MessageParcel& reply);
     int HandleIsPcWindow(MessageParcel& data, MessageParcel& reply);
     int HandleIsFreeMultiWindow(MessageParcel& data, MessageParcel& reply);
     int HandleIsPcOrPadFreeMultiWindowMode(MessageParcel& data, MessageParcel& reply);
@@ -142,6 +143,10 @@ private:
     int HandleMinimizeByWindowId(MessageParcel& data, MessageParcel& reply);
     int HandleSetForegroundWindowNum(MessageParcel& data, MessageParcel& reply);
     int HandleUseImplicitAnimation(MessageParcel& data, MessageParcel& reply);
+    int HandleCreateUIEffectController(MessageParcel& data, MessageParcel& reply);
+    int HandleAddSessionBlackList(MessageParcel& data, MessageParcel& reply);
+    int HandleRemoveSessionBlackList(MessageParcel& data, MessageParcel& reply);
+    int HandleGetPiPSettingSwitchStatus(MessageParcel& data, MessageParcel& reply);
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_SESSION_MANAGER_STUB_H

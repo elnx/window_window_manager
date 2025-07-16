@@ -38,6 +38,9 @@ static const int32_t g_screenScanType = system::GetIntParameter<int32_t>("const.
 static const int32_t SCAN_TYPE_VERTICAL = 1;
 static const int32_t ROTATION_90 = 1;
 static const int32_t ROTATION_270 = 3;
+static const int32_t LANDSCAPE_ROTATION_MOD = 2;
+static const int32_t IS_PORTRAIT = 0;
+static const int32_t IS_LANDSCAPE = 1;
 const unsigned int XCOLLIE_TIMEOUT_5S = 5;
 const static uint32_t MAX_INTERVAL_US = 1800000000; //30分钟
 const int32_t MAP_SIZE = 300;
@@ -68,6 +71,7 @@ ScreenSession::ScreenSession(const ScreenSessionConfig& config, ScreenSessionRea
     TLOGI(WmsLogTag::DMS,
         "[DPNODE]Config name: %{public}s, defaultId: %{public}" PRIu64", mirrorNodeId: %{public}" PRIu64"",
         name_.c_str(), defaultScreenId_, config.mirrorNodeId);
+    sessionId_ = sessionIdGenerator_++;
     RSAdapterUtil::InitRSUIDirector(rsUIDirector_, true, true);
     RSAdapterUtil::SetRSUIContext(displayNode_, GetRSUIContext(), true);
     Rosen::RSDisplayNodeConfig rsConfig;
@@ -117,7 +121,7 @@ void ScreenSession::CreateDisplayNode(const Rosen::RSDisplayNodeConfig& config)
     {
         std::unique_lock<std::shared_mutex> displayNodeLock(displayNodeMutex_);
         displayNode_ = Rosen::RSDisplayNode::Create(config, GetRSUIContext());
-        TLOGD(WmsLogTag::WMS_RS_CLI_MULTI_INST,
+        TLOGD(WmsLogTag::WMS_SCB,
               "Create RSDisplayNode: %{public}s", RSAdapterUtil::RSNodeToStr(displayNode_).c_str());
         if (displayNode_) {
             RSAdapterUtil::SetSkipCheckInMultiInstance(displayNode_, true);
@@ -156,6 +160,7 @@ ScreenSession::ScreenSession(ScreenId screenId, ScreenId rsId, const std::string
 {
     TLOGI(WmsLogTag::DMS, "Success to create screenSession in constructor_0, screenid is %{public}" PRIu64"",
         screenId_);
+    sessionId_ = sessionIdGenerator_++;
     property_.SetRsId(rsId_);
     RSAdapterUtil::InitRSUIDirector(rsUIDirector_, true, true);
     RSAdapterUtil::SetRSUIContext(displayNode_, GetRSUIContext(), true);
@@ -164,10 +169,11 @@ ScreenSession::ScreenSession(ScreenId screenId, ScreenId rsId, const std::string
 ScreenSession::ScreenSession(ScreenId screenId, const ScreenProperty& property, ScreenId defaultScreenId)
     : screenId_(screenId), defaultScreenId_(defaultScreenId), property_(property)
 {
+    sessionId_ = sessionIdGenerator_++;
     RSAdapterUtil::InitRSUIDirector(rsUIDirector_, true, true);
     Rosen::RSDisplayNodeConfig config = { .screenId = screenId_ };
     displayNode_ = Rosen::RSDisplayNode::Create(config, GetRSUIContext());
-    TLOGD(WmsLogTag::WMS_RS_CLI_MULTI_INST,
+    TLOGD(WmsLogTag::WMS_SCB,
           "Create RSDisplayNode: %{public}s", RSAdapterUtil::RSNodeToStr(displayNode_).c_str());
     property_.SetRsId(rsId_);
     if (displayNode_) {
@@ -188,13 +194,14 @@ ScreenSession::ScreenSession(ScreenId screenId, const ScreenProperty& property,
     NodeId nodeId, ScreenId defaultScreenId)
     : screenId_(screenId), defaultScreenId_(defaultScreenId), property_(property)
 {
+    sessionId_ = sessionIdGenerator_++;
     rsId_ = screenId;
     property_.SetRsId(rsId_);
     RSAdapterUtil::InitRSUIDirector(rsUIDirector_, true, true);
     Rosen::RSDisplayNodeConfig config = { .screenId = screenId_, .isMirrored = true, .mirrorNodeId = nodeId,
         .isSync = true};
     displayNode_ = Rosen::RSDisplayNode::Create(config, GetRSUIContext());
-    TLOGD(WmsLogTag::WMS_RS_CLI_MULTI_INST,
+    TLOGD(WmsLogTag::WMS_SCB,
           "Create RSDisplayNode: %{public}s", RSAdapterUtil::RSNodeToStr(displayNode_).c_str());
     if (displayNode_) {
         TLOGI(WmsLogTag::DMS, "Success to create displayNode in constructor_2, screenid is %{public}" PRIu64"",
@@ -219,7 +226,7 @@ ScreenSession::ScreenSession(const std::string& name, ScreenId smsId, ScreenId r
     // 虚拟屏的screen id和rs id不一致，displayNode的创建应使用rs id
     Rosen::RSDisplayNodeConfig config = { .screenId = rsId_ };
     displayNode_ = Rosen::RSDisplayNode::Create(config, GetRSUIContext());
-    TLOGD(WmsLogTag::WMS_RS_CLI_MULTI_INST,
+    TLOGD(WmsLogTag::WMS_SCB,
           "Create RSDisplayNode: %{public}s", RSAdapterUtil::RSNodeToStr(displayNode_).c_str());
     if (displayNode_) {
         TLOGI(WmsLogTag::DMS, "Success to create displayNode in constructor_3, rs id is %{public}" PRIu64"", rsId_);
@@ -240,9 +247,6 @@ void ScreenSession::SetDisplayNodeScreenId(ScreenId screenId)
     if (displayNode_ != nullptr) {
         TLOGI(WmsLogTag::DMS, "SetDisplayNodeScreenId %{public}" PRIu64"", screenId);
         displayNode_->SetScreenId(screenId);
-        RunIfRSClientMultiInstanceEnabled([&] {
-            RSTransactionAdapter::FlushImplicitTransaction(displayNode_);
-        });
     }
 }
 
@@ -366,8 +370,8 @@ sptr<DisplayInfo> ScreenSession::ConvertToDisplayInfo()
     displayInfo->SetOrientation(property_.GetOrientation());
     displayInfo->SetOffsetX(property_.GetOffsetX());
     displayInfo->SetOffsetY(property_.GetOffsetY());
-    displayInfo->SetHdrFormats(hdrFormats_);
-    displayInfo->SetColorSpaces(colorSpaces_);
+    displayInfo->SetHdrFormats(GetHdrFormats());
+    displayInfo->SetColorSpaces(GetColorSpaces());
     displayInfo->SetDisplayState(property_.GetDisplayState());
     displayInfo->SetDefaultDeviceRotationOffset(property_.GetDefaultDeviceRotationOffset());
     displayInfo->SetAvailableWidth(property_.GetAvailableArea().width_);
@@ -380,7 +384,7 @@ sptr<DisplayInfo> ScreenSession::ConvertToDisplayInfo()
     displayInfo->SetTranslateY(property_.GetTranslateY());
     displayInfo->SetScreenShape(property_.GetScreenShape());
     displayInfo->SetOriginRotation(property_.GetScreenRotation());
-    displayInfo->SetSupportedRefreshRate(supportedRefreshRate_);
+    displayInfo->SetSupportedRefreshRate(GetSupportedRefreshRate());
     return displayInfo;
 }
 
@@ -417,8 +421,8 @@ sptr<DisplayInfo> ScreenSession::ConvertToRealDisplayInfo()
     displayInfo->SetOrientation(property_.GetOrientation());
     displayInfo->SetOffsetX(property_.GetOffsetX());
     displayInfo->SetOffsetY(property_.GetOffsetY());
-    displayInfo->SetHdrFormats(hdrFormats_);
-    displayInfo->SetColorSpaces(colorSpaces_);
+    displayInfo->SetHdrFormats(GetHdrFormats());
+    displayInfo->SetColorSpaces(GetColorSpaces());
     displayInfo->SetDisplayState(property_.GetDisplayState());
     displayInfo->SetDefaultDeviceRotationOffset(property_.GetDefaultDeviceRotationOffset());
     displayInfo->SetAvailableWidth(property_.GetAvailableArea().width_);
@@ -429,7 +433,7 @@ sptr<DisplayInfo> ScreenSession::ConvertToRealDisplayInfo()
     displayInfo->SetPivotY(property_.GetPivotY());
     displayInfo->SetTranslateX(property_.GetTranslateX());
     displayInfo->SetTranslateY(property_.GetTranslateY());
-    displayInfo->SetSupportedRefreshRate(supportedRefreshRate_);
+    displayInfo->SetSupportedRefreshRate(GetSupportedRefreshRate());
     return displayInfo;
 }
 
@@ -475,6 +479,11 @@ void ScreenSession::SetIsCurrentInUse(bool isInUse)
 bool ScreenSession::GetIsCurrentInUse() const
 {
     return isInUse_;
+}
+
+uint64_t ScreenSession::GetSessionId() const
+{
+    return sessionId_;
 }
 
 void ScreenSession::SetIsExtendVirtual(bool isExtendVirtual)
@@ -526,17 +535,17 @@ void ScreenSession::SetValidHeight(uint32_t validHeight)
 {
     property_.SetValidHeight(validHeight);
 }
- 
+
 void ScreenSession::SetValidWidth(uint32_t validWidth)
 {
     property_.SetValidWidth(validWidth);
 }
- 
+
 uint32_t ScreenSession::GetValidHeight() const
 {
     return property_.GetValidHeight();
 }
- 
+
 uint32_t ScreenSession::GetValidWidth() const
 {
     return property_.GetValidWidth();
@@ -989,7 +998,7 @@ void ScreenSession::UpdateToInputManager(RRect bounds, int rotation, int deviceR
     property_.SetDisplayOrientation(displayOrientation);
     UpdateTouchBoundsAndOffset();
     Rotation targetDeviceRotation = ConvertIntToRotation(deviceRotation);
-    DisplayOrientation deviceOrientation = CalcDeviceOrientation(targetDeviceRotation, foldDisplayMode);
+    auto deviceOrientation = CalcDeviceOrientationWithBounds(targetDeviceRotation, foldDisplayMode, bounds);
     property_.UpdateDeviceRotation(targetDeviceRotation);
     property_.SetDeviceOrientation(deviceOrientation);
     if (needUpdateToInputManager && updateToInputManagerCallback_ != nullptr
@@ -1054,6 +1063,7 @@ void ScreenSession::UpdateDisplayNodeRotation(int rotation)
     std::shared_lock<std::shared_mutex> displayNodeLock(displayNodeMutex_);
     if (displayNode_ != nullptr) {
         displayNode_->SetScreenRotation(static_cast<uint32_t>(targetRotation));
+        TLOGI(WmsLogTag::DMS, "Set RS screen rotation:%{public}d", targetRotation);
     }
 }
 
@@ -1077,10 +1087,10 @@ void ScreenSession::UpdatePropertyOnly(RRect bounds, int rotation, FoldDisplayMo
         rotation, displayOrientation);
 }
 
-void ScreenSession::UpdateRotationOrientation(int rotation, FoldDisplayMode foldDisplayMode)
+void ScreenSession::UpdateRotationOrientation(int rotation, FoldDisplayMode foldDisplayMode, const RRect& bounds)
 {
     Rotation targetRotation = ConvertIntToRotation(rotation);
-    DisplayOrientation deviceOrientation = CalcDeviceOrientation(targetRotation, foldDisplayMode);
+    DisplayOrientation deviceOrientation = CalcDeviceOrientationWithBounds(targetRotation, foldDisplayMode, bounds);
     property_.UpdateDeviceRotation(targetRotation);
     property_.SetDeviceOrientation(deviceOrientation);
     TLOGI(WmsLogTag::DMS, "rotation:%{public}d, orientation:%{public}u", rotation, deviceOrientation);
@@ -1371,6 +1381,51 @@ DisplayOrientation ScreenSession::CalcDeviceOrientation(Rotation rotation,
     if (foldDisplayMode == FoldDisplayMode::GLOBAL_FULL) {
         uint32_t temp = (static_cast<uint32_t>(rotation) + SECONDARY_ROTATION_270) % SECONDARY_ROTATION_MOD;
         rotation = static_cast<Rotation>(temp);
+    }
+    DisplayOrientation displayRotation = DisplayOrientation::UNKNOWN;
+    switch (rotation) {
+        case Rotation::ROTATION_0: {
+            displayRotation = DisplayOrientation::PORTRAIT;
+            break;
+        }
+        case Rotation::ROTATION_90: {
+            displayRotation = DisplayOrientation::LANDSCAPE;
+            break;
+        }
+        case Rotation::ROTATION_180: {
+            displayRotation = DisplayOrientation::PORTRAIT_INVERTED;
+            break;
+        }
+        case Rotation::ROTATION_270: {
+            displayRotation = DisplayOrientation::LANDSCAPE_INVERTED;
+            break;
+        }
+        default: {
+            TLOGE(WmsLogTag::DMS, "unknown rotation %{public}u", rotation);
+        }
+    }
+    return displayRotation;
+}
+
+DisplayOrientation ScreenSession::CalcDeviceOrientationWithBounds(Rotation rotation,
+    FoldDisplayMode foldDisplayMode, const RRect& bounds) const
+{
+    if (foldDisplayMode == FoldDisplayMode::GLOBAL_FULL) {
+        uint32_t temp = (static_cast<uint32_t>(rotation) + SECONDARY_ROTATION_270) % SECONDARY_ROTATION_MOD;
+        rotation = static_cast<Rotation>(temp);
+    } else if (foldDisplayMode == FoldDisplayMode::UNKNOWN) {
+        // deal vision and extend screen orientation
+        bool isLandscapeScreen = bounds.rect_.GetWidth() > bounds.rect_.GetHeight();
+        bool isPortraitScreen = bounds.rect_.GetWidth() < bounds.rect_.GetHeight();
+        uint32_t rotationDirection = static_cast<uint32_t>(rotation) % LANDSCAPE_ROTATION_MOD;
+        TLOGI(WmsLogTag::DMS, "isLandscapeScreen: %{public}d, rotationDirection: %{public}d",
+            isLandscapeScreen, rotationDirection);
+        if ((isLandscapeScreen && rotationDirection == IS_PORTRAIT) ||
+            (isPortraitScreen && rotationDirection == IS_LANDSCAPE)) {
+            uint32_t temp = (static_cast<uint32_t>(rotation) + ROTATION_90) % SECONDARY_ROTATION_MOD;
+            TLOGI(WmsLogTag::DMS, "before: %{public}d, after: %{public}d", rotation, temp);
+            rotation = static_cast<Rotation>(temp);
+        }
     }
     DisplayOrientation displayRotation = DisplayOrientation::UNKNOWN;
     switch (rotation) {
@@ -1750,7 +1805,8 @@ void ScreenSession::SetPrivateSessionForeground(bool hasPrivate)
     hasPrivateWindowForeground_ = hasPrivate;
 }
 
-void ScreenSession::InitRSDisplayNode(RSDisplayNodeConfig& config, Point& startPoint, bool isExtend)
+void ScreenSession::InitRSDisplayNode(RSDisplayNodeConfig& config, Point& startPoint, bool isExtend,
+    float positionX, float positionY)
 {
     std::unique_lock<std::shared_mutex> displayNodeLock(displayNodeMutex_);
     if (displayNode_ != nullptr) {
@@ -1767,11 +1823,15 @@ void ScreenSession::InitRSDisplayNode(RSDisplayNodeConfig& config, Point& startP
         }
         RSAdapterUtil::SetSkipCheckInMultiInstance(rsDisplayNode, true);
         displayNode_ = rsDisplayNode;
-        TLOGD(WmsLogTag::WMS_RS_CLI_MULTI_INST,
+        TLOGD(WmsLogTag::WMS_SCB,
               "Create RSDisplayNode: %{public}s", RSAdapterUtil::RSNodeToStr(displayNode_).c_str());
     }
-    TLOGI(WmsLogTag::DMS, "SetDisplayOffset: posX:%{public}d, posY:%{public}d", startPoint.posX_, startPoint.posY_);
-    displayNode_->SetDisplayOffset(startPoint.posX_, startPoint.posY_);
+    if (startPoint.posX_ < 0 || startPoint.posY_ < 0) {
+        TLOGE(WmsLogTag::DMS, "startPoint invalid!");
+        return;
+    }
+    TLOGI(WmsLogTag::DMS, "posX:%{public}d, posY:%{public}d", startPoint.posX_, startPoint.posY_);
+    RSInterfaces::GetInstance().SetScreenOffset(config.screenId, startPoint.posX_, startPoint.posY_);
     uint32_t width = 0;
     uint32_t height = 0;
     if (isExtend) {
@@ -1791,11 +1851,12 @@ void ScreenSession::InitRSDisplayNode(RSDisplayNodeConfig& config, Point& startP
         displayNode_->SetSecurityDisplay(isSecurity_);
         TLOGI(WmsLogTag::DMS, "virtualScreen SetSecurityDisplay success, isSecurity:%{public}d", isSecurity_);
     }
-    // If setDisplayOffset is not valid for SetFrame/SetBounds
-    TLOGI(WmsLogTag::DMS, "InitRSDisplayNode screenId:%{public}" PRIu64" width:%{public}u height:%{public}u",
-        screenId_, width, height);
-    displayNode_->SetFrame(0, 0, static_cast<float>(width), static_cast<float>(height));
-    displayNode_->SetBounds(0, 0, static_cast<float>(width), static_cast<float>(height));
+    // If SetScreenOffset is not valid for SetFrame/SetBounds
+    TLOGI(WmsLogTag::DMS, "InitRSDisplayNode screenId:%{public}" PRIu64" \
+        width:%{public}u height:%{public}u positionX:%{public}f positionY:%{public}f",
+        screenId_, width, height, positionX, positionY);
+    displayNode_->SetFrame(positionX, positionY, static_cast<float>(width), static_cast<float>(height));
+    displayNode_->SetBounds(positionX, positionY, static_cast<float>(width), static_cast<float>(height));
     if (config.isMirrored) {
         EnableMirrorScreenRegion();
     }
@@ -1909,7 +1970,7 @@ bool ScreenSessionGroup::RemoveChild(sptr<ScreenSession>& smsScreen)
     smsScreen->groupSmsId_ = SCREEN_ID_INVALID;
     std::shared_ptr<RSDisplayNode> displayNode = smsScreen->GetDisplayNode();
     if (displayNode != nullptr) {
-        displayNode->SetDisplayOffset(0, 0);
+        RSInterfaces::GetInstance().SetScreenOffset(smsScreen->rsId_, 0, 0);
         displayNode->RemoveFromTree();
         smsScreen->ReleaseDisplayNode();
     }
@@ -2014,15 +2075,7 @@ void ScreenSession::Resize(uint32_t width, uint32_t height, bool isFreshBoundsSy
 
 void ScreenSession::SetFrameGravity(Gravity gravity)
 {
-    {
-        std::unique_lock<std::shared_mutex> displayNodeLock(displayNodeMutex_);
-        if (displayNode_ == nullptr) {
-            TLOGE(WmsLogTag::DMS, "displayNode_ is null, setFrameGravity failed");
-            return;
-        }
-        displayNode_->SetFrameGravity(gravity);
-    }
-    RSTransactionAdapter::FlushImplicitTransaction(GetRSUIContext());
+    RSInterfaces::GetInstance().SetScreenFrameGravity(rsId_, static_cast<int32_t>(gravity));
 }
 
 bool ScreenSession::UpdateAvailableArea(DMRect area)
@@ -2065,33 +2118,69 @@ void ScreenSession::SetFoldScreen(bool isFold)
     isFold_ = isFold;
 }
 
+std::vector<uint32_t> ScreenSession::GetHdrFormats()
+{
+    std::shared_lock<std::shared_mutex> lock(hdrFormatsMutex_);
+    return hdrFormats_;
+}
+
 void ScreenSession::SetHdrFormats(std::vector<uint32_t>&& hdrFormats)
 {
+    std::unique_lock<std::shared_mutex> lock(hdrFormatsMutex_);
     hdrFormats_ = std::move(hdrFormats);
 }
 
 void ScreenSession::SetColorSpaces(std::vector<uint32_t>&& colorSpaces)
 {
+    std::unique_lock<std::shared_mutex> lock(colorSpacesMutex_);
     colorSpaces_ = std::move(colorSpaces);
+}
+
+std::vector<uint32_t> ScreenSession::GetColorSpaces()
+{
+    std::unique_lock<std::shared_mutex> lock(colorSpacesMutex_);
+    return colorSpaces_;
 }
 
 void ScreenSession::SetSupportedRefreshRate(std::vector<uint32_t>&& supportedRefreshRate)
 {
+    std::unique_lock<std::shared_mutex> lock(supportedRefreshRateMutex_);
     supportedRefreshRate_ = std::move(supportedRefreshRate);
+}
+
+std::vector<uint32_t> ScreenSession::GetSupportedRefreshRate() const
+{
+    std::unique_lock<std::shared_mutex> lock(supportedRefreshRateMutex_);
+    return supportedRefreshRate_;
 }
 
 void ScreenSession::SetForceCloseHdr(bool isForceCloseHdr)
 {
-    std::shared_lock<std::shared_mutex> displayNodeLock(displayNodeMutex_);
+    std::unique_lock<std::shared_mutex> displayNodeLock(displayNodeMutex_);
     if (displayNode_ == nullptr) {
         TLOGE(WmsLogTag::DMS, "displayNode_ is null");
         return;
+    }
+    if (lastCloseHdrStatus_ == isForceCloseHdr) {
+        TLOGD(WmsLogTag::DMS, "lastCloseHdrStatus_ and isForceCloseHdr are the same.");
+        return;
+    }
+    lastCloseHdrStatus_ = isForceCloseHdr;
+    int hdrDuration = DURATION_1000MS;
+    if (isForceCloseHdr == false) {
+        DmsXcollie dmsXcollie("DMS:SetForceCloseHdr:GetScreenHDRStatus", XCOLLIE_TIMEOUT_5S);
+        HdrStatus hdrStatus = HdrStatus::NO_HDR;
+        TLOGI(WmsLogTag::DMS, "Start get screen status.");
+        auto ret = RSInterfaces::GetInstance().GetScreenHDRStatus(rsId_, hdrStatus);
+        if (ret == StatusCode::SUCCESS && hdrStatus == HdrStatus::NO_HDR) {
+            hdrDuration = DURATION_0MS;
+        }
     }
     TLOGI(WmsLogTag::DMS, "ForceCloseHdr is %{public}d", isForceCloseHdr);
     auto rsUIContext = GetRSUIContext();
     RSAnimationTimingProtocol timingProtocol;
     // Duration of the animation
-    timingProtocol.SetDuration(isForceCloseHdr ? DURATION_0MS : DURATION_1000MS);
+    timingProtocol.SetDuration(isForceCloseHdr ? DURATION_0MS : hdrDuration);
     // Increase animation when HDR luminance changes abruptly
     RSNode::OpenImplicitAnimation(rsUIContext, timingProtocol, Rosen::RSAnimationTimingCurve::LINEAR, nullptr);
     displayNode_->SetHDRBrightnessFactor(isForceCloseHdr ? BRIGHTNESS_FACTOR_0 : BRIGHTNESS_FACTOR_1);
@@ -2305,6 +2394,7 @@ int32_t ScreenSession::GetApiVersion()
         TLOGI(WmsLogTag::DMS, "IPC get");
         g_uidVersionMap.Set(currentPid, apiVersion);
     }
+    TLOGI(WmsLogTag::DMS, "pid:%{public}d, apiVersion:%{public}d", apiVersion, apiVersion);
     lastRequestTime = currentTime;
     return apiVersion;
 }
@@ -2319,7 +2409,7 @@ void ScreenSession::SetIsEnableRegionRotation(bool isEnableRegionRotation)
     std::lock_guard<std::mutex> lock(isEnableRegionRotationMutex_);
     isEnableRegionRotation_ = isEnableRegionRotation;
 }
- 
+
 bool ScreenSession::GetIsEnableRegionRotation()
 {
     std::lock_guard<std::mutex> lock(isEnableRegionRotationMutex_);
@@ -2438,7 +2528,7 @@ bool ScreenSession::GetIsAvailableAreaNeedNotify() const
 std::shared_ptr<RSUIDirector> ScreenSession::GetRSUIDirector() const
 {
     RETURN_IF_RS_CLIENT_MULTI_INSTANCE_DISABLED(nullptr);
-    TLOGD(WmsLogTag::WMS_RS_CLI_MULTI_INST, "%{public}s, screenId: %{public}" PRIu64,
+    TLOGD(WmsLogTag::WMS_SCB, "%{public}s, screenId: %{public}" PRIu64,
           RSAdapterUtil::RSUIDirectorToStr(rsUIDirector_).c_str(), screenId_);
     return rsUIDirector_;
 }
@@ -2447,7 +2537,7 @@ std::shared_ptr<RSUIContext> ScreenSession::GetRSUIContext() const
 {
     RETURN_IF_RS_CLIENT_MULTI_INSTANCE_DISABLED(nullptr);
     auto rsUIContext = rsUIDirector_ ? rsUIDirector_->GetRSUIContext() : nullptr;
-    TLOGD(WmsLogTag::WMS_RS_CLI_MULTI_INST, "%{public}s, screenId: %{public}" PRIu64,
+    TLOGD(WmsLogTag::WMS_SCB, "%{public}s, screenId: %{public}" PRIu64,
           RSAdapterUtil::RSUIContextToStr(rsUIContext).c_str(), screenId_);
     return rsUIContext;
 }
@@ -2462,5 +2552,65 @@ bool ScreenSession::GetIsEnableCanvasRotation()
 {
     std::lock_guard<std::mutex> lock(isEnableCanvasRotationMutex_);
     return isEnableCanvasRotation_;
+}
+
+void ScreenSession::SetDisplayGroupId(DisplayGroupId displayGroupId)
+{
+    property_.SetDisplayGroupId(displayGroupId);
+}
+
+DisplayGroupId ScreenSession::GetDisplayGroupId() const
+{
+    return property_.GetDisplayGroupId();
+}
+
+void ScreenSession::SetMainDisplayIdOfGroup(ScreenId screenId)
+{
+    property_.SetMainDisplayIdOfGroup(screenId);
+}
+
+ScreenId ScreenSession::GetMainDisplayIdOfGroup() const
+{
+    return property_.GetMainDisplayIdOfGroup();
+}
+
+void ScreenSession::SetScreenAreaOffsetX(uint32_t screenAreaOffsetX)
+{
+    property_.SetScreenAreaOffsetX(screenAreaOffsetX);
+}
+
+uint32_t ScreenSession::GetScreenAreaOffsetX() const
+{
+    return property_.GetScreenAreaOffsetX();
+}
+
+void ScreenSession::SetScreenAreaOffsetY(uint32_t screenAreaOffsetY)
+{
+    property_.SetScreenAreaOffsetY(screenAreaOffsetY);
+}
+
+uint32_t ScreenSession::GetScreenAreaOffsetY() const
+{
+    return property_.GetScreenAreaOffsetY();
+}
+
+void ScreenSession::SetScreenAreaWidth(uint32_t screenAreaWidth)
+{
+    property_.SetScreenAreaWidth(screenAreaWidth);
+}
+
+uint32_t ScreenSession::GetScreenAreaWidth() const
+{
+    return property_.GetScreenAreaWidth();
+}
+
+void ScreenSession::SetScreenAreaHeight(uint32_t screenAreaHeight)
+{
+    property_.SetScreenAreaHeight(screenAreaHeight);
+}
+
+uint32_t ScreenSession::GetScreenAreaHeight() const
+{
+    return property_.GetScreenAreaHeight();
 }
 } // namespace OHOS::Rosen

@@ -27,6 +27,7 @@
 #include "zidl/window_manager_agent_interface.h"
 #include "pattern_detach_callback.h"
 #include "test/mock/mock_session_stage.h"
+#include "../../session/host/include/ui_effect_controller_client.h"
 
 using namespace testing;
 using namespace testing::ext;
@@ -1155,9 +1156,7 @@ HWTEST_F(SceneSessionManagerStubTest, OnRemoteRequest04, TestSize.Level1)
  */
 HWTEST_F(SceneSessionManagerStubTest, HandleCreateAndConnectSpecificSession, TestSize.Level1)
 {
-    if (stub_ == nullptr) {
-        return;
-    }
+    ASSERT_NE(nullptr, stub_);
 
     MessageParcel data;
     MessageParcel reply;
@@ -1200,9 +1199,7 @@ HWTEST_F(SceneSessionManagerStubTest, HandleCreateAndConnectSpecificSession, Tes
  */
 HWTEST_F(SceneSessionManagerStubTest, HandleRecoverAndConnectSpecificSession, TestSize.Level1)
 {
-    if (stub_ == nullptr) {
-        return;
-    }
+    ASSERT_NE(nullptr, stub_);
 
     MessageParcel data;
     MessageParcel reply;
@@ -1282,9 +1279,7 @@ HWTEST_F(SceneSessionManagerStubTest, HandleDestroyAndDisconnectSpcificSessionWi
  */
 HWTEST_F(SceneSessionManagerStubTest, HandleRequestFocusStatus, TestSize.Level1)
 {
-    if (stub_ == nullptr) {
-        return;
-    }
+    ASSERT_NE(nullptr, stub_);
 
     MessageParcel data;
     MessageParcel reply;
@@ -1305,9 +1300,7 @@ HWTEST_F(SceneSessionManagerStubTest, HandleRequestFocusStatus, TestSize.Level1)
  */
 HWTEST_F(SceneSessionManagerStubTest, HandleRequestFocusStatusBySA, TestSize.Level1)
 {
-    if (stub_ == nullptr) {
-        return;
-    }
+    ASSERT_NE(nullptr, stub_);
 
     MessageParcel data;
     MessageParcel reply;
@@ -1497,9 +1490,7 @@ HWTEST_F(SceneSessionManagerStubTest, HandleSetSessionLabel, TestSize.Level1)
  */
 HWTEST_F(SceneSessionManagerStubTest, HandleSetSessionIcon, TestSize.Level1)
 {
-    if (stub_ == nullptr) {
-        return;
-    }
+    ASSERT_NE(nullptr, stub_);
 
     MessageParcel data;
     MessageParcel reply;
@@ -1534,9 +1525,7 @@ HWTEST_F(SceneSessionManagerStubTest, HandleIsValidSessionIds, TestSize.Level1)
  */
 HWTEST_F(SceneSessionManagerStubTest, HandleGetSessionInfos, TestSize.Level1)
 {
-    if (stub_ == nullptr) {
-        return;
-    }
+    ASSERT_NE(nullptr, stub_);
 
     MessageParcel data;
     MessageParcel reply;
@@ -1553,9 +1542,7 @@ HWTEST_F(SceneSessionManagerStubTest, HandleGetSessionInfos, TestSize.Level1)
  */
 HWTEST_F(SceneSessionManagerStubTest, HandleGetSessionInfo, TestSize.Level1)
 {
-    if (stub_ == nullptr) {
-        return;
-    }
+    ASSERT_NE(nullptr, stub_);
 
     MessageParcel data;
     MessageParcel reply;
@@ -1653,9 +1640,7 @@ HWTEST_F(SceneSessionManagerStubTest, HandleGetFocusSessionToken1, TestSize.Leve
  */
 HWTEST_F(SceneSessionManagerStubTest, HandleCheckWindowId, TestSize.Level1)
 {
-    if (stub_ == nullptr) {
-        return;
-    }
+    ASSERT_NE(nullptr, stub_);
 
     MessageParcel data;
     MessageParcel reply;
@@ -1748,9 +1733,7 @@ HWTEST_F(SceneSessionManagerStubTest, HandleSetSessionContinueState1, TestSize.L
  */
 HWTEST_F(SceneSessionManagerStubTest, HandleGetSessionDump, TestSize.Level1)
 {
-    if (stub_ == nullptr) {
-        return;
-    }
+    ASSERT_NE(nullptr, stub_);
 
     MessageParcel data;
     MessageParcel reply;
@@ -1779,9 +1762,7 @@ HWTEST_F(SceneSessionManagerStubTest, HandleGetSessionDump, TestSize.Level1)
  */
 HWTEST_F(SceneSessionManagerStubTest, HandleUpdateSessionAvoidAreaListener, TestSize.Level1)
 {
-    if (stub_ == nullptr) {
-        return;
-    }
+    ASSERT_NE(nullptr, stub_);
 
     MessageParcel data;
     MessageParcel reply;
@@ -1802,9 +1783,7 @@ HWTEST_F(SceneSessionManagerStubTest, HandleUpdateSessionAvoidAreaListener, Test
  */
 HWTEST_F(SceneSessionManagerStubTest, HandleGetSessionSnapshot, TestSize.Level1)
 {
-    if (stub_ == nullptr) {
-        return;
-    }
+    ASSERT_NE(nullptr, stub_);
 
     MessageParcel data;
     MessageParcel reply;
@@ -1826,9 +1805,7 @@ HWTEST_F(SceneSessionManagerStubTest, HandleGetSessionSnapshot, TestSize.Level1)
  */
 HWTEST_F(SceneSessionManagerStubTest, HandleGetSessionSnapshotById, TestSize.Level1)
 {
-    if (stub_ == nullptr) {
-        return;
-    }
+    ASSERT_NE(nullptr, stub_);
     MessageParcel data;
     MessageParcel reply;
     int32_t persistentId = -1;
@@ -1844,9 +1821,7 @@ HWTEST_F(SceneSessionManagerStubTest, HandleGetSessionSnapshotById, TestSize.Lev
  */
 HWTEST_F(SceneSessionManagerStubTest, HandleBindDialogTarget, TestSize.Level1)
 {
-    if (stub_ == nullptr) {
-        return;
-    }
+    ASSERT_NE(nullptr, stub_);
 
     MessageParcel data;
     MessageParcel reply;
@@ -1867,9 +1842,7 @@ HWTEST_F(SceneSessionManagerStubTest, HandleBindDialogTarget, TestSize.Level1)
  */
 HWTEST_F(SceneSessionManagerStubTest, HandleNotifyDumpInfoResult, TestSize.Level1)
 {
-    if (stub_ == nullptr) {
-        return;
-    }
+    ASSERT_NE(nullptr, stub_);
 
     MessageParcel data;
     MessageParcel reply;
@@ -1902,9 +1875,7 @@ HWTEST_F(SceneSessionManagerStubTest, HandleNotifyDumpInfoResult, TestSize.Level
  */
 HWTEST_F(SceneSessionManagerStubTest, HandleUnregisterCollaborator, TestSize.Level1)
 {
-    if (stub_ == nullptr) {
-        return;
-    }
+    ASSERT_NE(nullptr, stub_);
 
     MessageParcel data;
     MessageParcel reply;
@@ -1925,9 +1896,7 @@ HWTEST_F(SceneSessionManagerStubTest, HandleUnregisterCollaborator, TestSize.Lev
  */
 HWTEST_F(SceneSessionManagerStubTest, HandleUpdateSessionTouchOutsideListener, TestSize.Level1)
 {
-    if (stub_ == nullptr) {
-        return;
-    }
+    ASSERT_NE(nullptr, stub_);
 
     MessageParcel data;
     MessageParcel reply;
@@ -1948,9 +1917,7 @@ HWTEST_F(SceneSessionManagerStubTest, HandleUpdateSessionTouchOutsideListener, T
  */
 HWTEST_F(SceneSessionManagerStubTest, HandleRaiseWindowToTop, TestSize.Level1)
 {
-    if (stub_ == nullptr) {
-        return;
-    }
+    ASSERT_NE(nullptr, stub_);
 
     MessageParcel data;
     MessageParcel reply;
@@ -1969,9 +1936,7 @@ HWTEST_F(SceneSessionManagerStubTest, HandleRaiseWindowToTop, TestSize.Level1)
  */
 HWTEST_F(SceneSessionManagerStubTest, HandleNotifyWindowExtensionVisibilityChange, TestSize.Level1)
 {
-    if (stub_ == nullptr) {
-        return;
-    }
+    ASSERT_NE(nullptr, stub_);
 
     MessageParcel data;
     MessageParcel reply;
@@ -2005,9 +1970,7 @@ HWTEST_F(SceneSessionManagerStubTest, HandleNotifyWindowExtensionVisibilityChang
  */
 HWTEST_F(SceneSessionManagerStubTest, HandleGetTopWindowId, TestSize.Level1)
 {
-    if (stub_ == nullptr) {
-        return;
-    }
+    ASSERT_NE(nullptr, stub_);
 
     MessageParcel data;
     MessageParcel reply;
@@ -2026,9 +1989,7 @@ HWTEST_F(SceneSessionManagerStubTest, HandleGetTopWindowId, TestSize.Level1)
  */
 HWTEST_F(SceneSessionManagerStubTest, HandleShiftAppWindowFocus, TestSize.Level1)
 {
-    if (stub_ == nullptr) {
-        return;
-    }
+    ASSERT_NE(nullptr, stub_);
 
     MessageParcel data;
     MessageParcel reply;
@@ -2276,9 +2237,7 @@ HWTEST_F(SceneSessionManagerStubTest, HandleGetUIContentRemoteObj, TestSize.Leve
  */
 HWTEST_F(SceneSessionManagerStubTest, HandleGetHostWindowRect, TestSize.Level1)
 {
-    if (stub_ == nullptr) {
-        return;
-    }
+    ASSERT_NE(nullptr, stub_);
 
     MessageParcel data;
     MessageParcel reply;
@@ -2297,9 +2256,7 @@ HWTEST_F(SceneSessionManagerStubTest, HandleGetHostWindowRect, TestSize.Level1)
  */
 HWTEST_F(SceneSessionManagerStubTest, HandleGetHostGlobalScaledRect, TestSize.Level1)
 {
-    if (stub_ == nullptr) {
-        return;
-    }
+    ASSERT_NE(nullptr, stub_);
     MessageParcel data;
     MessageParcel reply;
     int32_t hostWindowId = 65535;
@@ -2315,9 +2272,7 @@ HWTEST_F(SceneSessionManagerStubTest, HandleGetHostGlobalScaledRect, TestSize.Le
  */
 HWTEST_F(SceneSessionManagerStubTest, HandleGetCallingWindowWindowStatus, TestSize.Level1)
 {
-    if (stub_ == nullptr) {
-        return;
-    }
+    ASSERT_NE(nullptr, stub_);
 
     MessageParcel data;
     MessageParcel reply;
@@ -2336,9 +2291,7 @@ HWTEST_F(SceneSessionManagerStubTest, HandleGetCallingWindowWindowStatus, TestSi
  */
 HWTEST_F(SceneSessionManagerStubTest, HandleGetCallingWindowRect, TestSize.Level1)
 {
-    if (stub_ == nullptr) {
-        return;
-    }
+    ASSERT_NE(nullptr, stub_);
 
     MessageParcel data;
     MessageParcel reply;
@@ -2758,6 +2711,118 @@ HWTEST_F(SceneSessionManagerStubTest, HandleAnimateTo, Function | SmallTest | Le
     data.WriteParcelable(&animationOption);
 
     int res = stub_->HandleAnimateTo(data, reply);
+    EXPECT_EQ(res, ERR_NONE);
+}
+
+HWTEST_F(SceneSessionManagerStubTest, HandleCreateUIEffectController, Function | SmallTest | Level2)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+    uint32_t code = static_cast<uint32_t>(
+        ISceneSessionManager::SceneSessionManagerMessage::TRANS_ID_CREATE_UI_EFFECT_CONTROLLER);
+    sptr<IUIEffectControllerClient> client = sptr<UIEffectControllerClient>::MakeSptr();
+    stub_->OnRemoteRequest(code, data, reply, option);
+    EXPECT_EQ(stub_->HandleCreateUIEffectController(data, reply), ERR_INVALID_DATA);
+    data.WriteRemoteObject(client->AsObject());
+    stub_->HandleCreateUIEffectController(data, reply);
+}
+
+/**
+ * @tc.name: HandleGetPiPSettingSwitchStatus
+ * @tc.desc: test HandleGetPiPSettingSwitchStatus
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerStubTest, HandleGetPiPSettingSwitchStatus, Function | SmallTest | Level2)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    bool switchStatus = false;
+    data.WriteBool(switchStatus);
+
+    int res = stub_->HandleGetPiPSettingSwitchStatus(data, reply);
+    EXPECT_EQ(res, ERR_NONE);
+}
+
+/**
+ * @tc.name: HandleSetScreenPrivacyWindowTagSwitch01
+ * @tc.desc: test HandleSetScreenPrivacyWindowTagSwitch
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerStubTest, HandleSetScreenPrivacyWindowTagSwitch01, Function | SmallTest | Level2)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    std::vector<std::string> privacyWindowTags = { "test" };
+    uint64_t screenId = INVALID_SCREEN_ID;
+    data.WriteUint64(screenId);
+
+    uint64_t size = privacyWindowTags.size();
+    data.WriteUint64(size);
+    for (auto privacyWindowTag : privacyWindowTags) {
+        data.WriteString(privacyWindowTag);
+    }
+
+    bool enable = false;
+    data.WriteBool(enable);
+
+    int res = stub_->HandleSetScreenPrivacyWindowTagSwitch(data, reply);
+    EXPECT_EQ(res, ERR_NONE);
+}
+
+/**
+ * @tc.name: HandleAddSessionBlackList01
+ * @tc.desc: test HandleAddSessionBlackList
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerStubTest, HandleAddSessionBlackList01, Function | SmallTest | Level2)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    std::unordered_set<std::string> bundleNames = { "test" };
+    std::vector<std::string> privacyWindowTags = { "test" };
+
+    uint64_t size = bundleNames.size();
+    data.WriteUint64(size);
+    for (auto bundleName : bundleNames) {
+        data.WriteString(bundleName);
+    }
+
+    size = privacyWindowTags.size();
+    data.WriteUint64(size);
+    for (auto privacyWindowTag : privacyWindowTags) {
+        data.WriteString(privacyWindowTag);
+    }
+
+    int res = stub_->HandleAddSessionBlackList(data, reply);
+    EXPECT_EQ(res, ERR_NONE);
+}
+
+/**
+ * @tc.name: HandleRemoveSessionBlackList01
+ * @tc.desc: test HandleRemoveSessionBlackList
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerStubTest, HandleRemoveSessionBlackList01, Function | SmallTest | Level2)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    std::unordered_set<std::string> bundleNames = { "test" };
+    std::vector<std::string> privacyWindowTags = { "test" };
+
+    uint64_t size = bundleNames.size();
+    data.WriteUint64(size);
+    for (auto bundleName : bundleNames) {
+        data.WriteString(bundleName);
+    }
+
+    size = privacyWindowTags.size();
+    data.WriteUint64(size);
+    for (auto privacyWindowTag : privacyWindowTags) {
+        data.WriteString(privacyWindowTag);
+    }
+
+    int res = stub_->HandleRemoveSessionBlackList(data, reply);
     EXPECT_EQ(res, ERR_NONE);
 }
 } // namespace

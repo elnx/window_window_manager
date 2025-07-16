@@ -18,6 +18,7 @@
 
 #include "common/include/session_permission.h"
 #include "key_event.h"
+#include "mock/mock_accesstoken_kit.h"
 #include "mock/mock_session.h"
 #include "mock/mock_session_stage.h"
 #include "session/host/include/session.h"
@@ -601,19 +602,20 @@ HWTEST_F(SystemSessionTest, CheckKeyEventDispatch03, TestSize.Level1)
     ASSERT_EQ(ret, false);
 
     sysSession->isRSVisible_ = true;
-    sysSession->winRect_.width_ = 0;
+    WSRect curRect = sysSession->GetSessionRect();
+    sysSession->GetLayoutController()->SetSessionRect({ curRect.posX_, curRect.posY_, 0, curRect.height_ });
     ret = sysSession->CheckKeyEventDispatch(keyEvent);
     ASSERT_EQ(ret, false);
 
     sysSession->isRSVisible_ = true;
-    sysSession->winRect_.width_ = 1;
-    sysSession->winRect_.height_ = 0;
+    curRect = sysSession->GetSessionRect();
+    sysSession->GetLayoutController()->SetSessionRect({ curRect.posX_, curRect.posY_, 1, 0 });
     ret = sysSession->CheckKeyEventDispatch(keyEvent);
     ASSERT_EQ(ret, false);
 
     sysSession->isRSVisible_ = true;
-    sysSession->winRect_.width_ = 1;
-    sysSession->winRect_.height_ = 1;
+    curRect = sysSession->GetSessionRect();
+    sysSession->GetLayoutController()->SetSessionRect({ curRect.posX_, curRect.posY_, 1, 1 });
     ret = sysSession->CheckKeyEventDispatch(keyEvent);
     ASSERT_EQ(ret, false);
 }
@@ -630,8 +632,8 @@ HWTEST_F(SystemSessionTest, CheckKeyEventDispatch04, TestSize.Level1)
     ASSERT_NE(sysSession, nullptr);
     sysSession->persistentId_ = 1;
     sysSession->isRSVisible_ = true;
-    sysSession->winRect_.width_ = 1;
-    sysSession->winRect_.height_ = 1;
+    WSRect curRect = sysSession->GetSessionRect();
+    sysSession->GetLayoutController()->SetSessionRect({ curRect.posX_, curRect.posY_, 1, 1 });
     sysSession->state_ = SessionState::STATE_DISCONNECT;
 
     auto parentSesssion = GetSceneSession("parentSession");
@@ -678,15 +680,15 @@ HWTEST_F(SystemSessionTest, NotifyClientToUpdateRect02, TestSize.Level1)
     sysSession->isKeyboardPanelEnabled_ = true;
 
     sysSession->dirtyFlags_ = 0;
-    sysSession->reason_ = SizeChangeReason::MAXIMIZE;
+    sysSession->Session::UpdateSizeChangeReason(SizeChangeReason::MAXIMIZE);
     sysSession->NotifyClientToUpdateRect("SystemSessionTest", nullptr);
     usleep(WAIT_ASYNC_US);
-    ASSERT_EQ(sysSession->reason_, SizeChangeReason::UNDEFINED);
+    ASSERT_EQ(sysSession->GetSizeChangeReason(), SizeChangeReason::UNDEFINED);
 
-    sysSession->reason_ = SizeChangeReason::DRAG;
+    sysSession->Session::UpdateSizeChangeReason(SizeChangeReason::DRAG);
     sysSession->NotifyClientToUpdateRect("SystemSessionTest", nullptr);
     usleep(WAIT_ASYNC_US);
-    ASSERT_EQ(sysSession->reason_, SizeChangeReason::DRAG);
+    ASSERT_EQ(sysSession->GetSizeChangeReason(), SizeChangeReason::DRAG);
 }
 
 /**
@@ -704,20 +706,21 @@ HWTEST_F(SystemSessionTest, NotifyClientToUpdateRect03, TestSize.Level1)
 
     sysSession->dirtyFlags_ = 0;
     sysSession->isKeyboardPanelEnabled_ = true;
-    sysSession->reason_ = SizeChangeReason::MAXIMIZE;
+    sysSession->Session::UpdateSizeChangeReason(SizeChangeReason::MAXIMIZE);
 
     sptr<SceneSession::SpecificSessionCallback> specificCallback =
         sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     ASSERT_NE(specificCallback, nullptr);
     sysSession->specificCallback_ = specificCallback;
     sysSession->specificCallback_->onUpdateAvoidArea_ = nullptr;
+    sysSession->GetLayoutController()->SetSessionRect({ 0, 0, 800, 800 });
     sysSession->NotifyClientToUpdateRect("SystemSessionTest", nullptr);
     usleep(WAIT_ASYNC_US);
     EXPECT_EQ(sysSession->dirtyFlags_, 0);
 
     sysSession->dirtyFlags_ = 0;
     sysSession->SetScbCoreEnabled(true);
-    sysSession->reason_ = SizeChangeReason::MAXIMIZE;
+    sysSession->Session::UpdateSizeChangeReason(SizeChangeReason::MAXIMIZE);
     sysSession->specificCallback_->onUpdateAvoidArea_ = [](const int32_t& persistentId) {};
     sysSession->NotifyClientToUpdateRect("SystemSessionTest", nullptr);
     usleep(WAIT_ASYNC_US);
@@ -835,7 +838,7 @@ HWTEST_F(SystemSessionTest, SetAndGetFbTemplateInfo, TestSize.Level1)
     info.abilityName_ = "Background01";
     info.bundleName_ = "Background01";
 
-    sptr<SystemSession> systemSession = new (std::nothrow) SystemSession(info, nullptr);
+    sptr<SystemSession> systemSession = sptr<SystemSession>::MakeSptr(info, nullptr);
     ASSERT_NE(systemSession, nullptr);
     systemSession->isActive_ = true;
     FloatingBallTemplateInfo fbTemplateInfo;
@@ -855,7 +858,7 @@ HWTEST_F(SystemSessionTest, GetFbWindowId, TestSize.Level1)
     info.abilityName_ = "SetAndGetFbWindowId";
     info.bundleName_ = "SetAndGetFbWindowId";
 
-    sptr<SystemSession> systemSession = new (std::nothrow) SystemSession(info, nullptr);
+    sptr<SystemSession> systemSession = sptr<SystemSession>::MakeSptr(info, nullptr);
     ASSERT_NE(systemSession, nullptr);
 
     EXPECT_EQ(systemSession->GetFbWindowId(), 0);
@@ -886,14 +889,25 @@ HWTEST_F(SystemSessionTest, UpdateFloatingBall, Function | SmallTest | Level2)
     EXPECT_NE(property, nullptr);
     property->SetWindowType(WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT);
     systemSession->SetSessionProperty(property);
-    EXPECT_EQ(systemSession->UpdateFloatingBall(fbTemplateInfo), WSError::WS_DO_NOTHING);
+    EXPECT_EQ(systemSession->UpdateFloatingBall(fbTemplateInfo), WMError::WM_DO_NOTHING);
 
     property->SetWindowType(WindowType::WINDOW_TYPE_FB);
     systemSession->SetSessionProperty(property);
-    EXPECT_EQ(systemSession->UpdateFloatingBall(fbTemplateInfo), WSError::WS_OK);
+    EXPECT_EQ(systemSession->UpdateFloatingBall(fbTemplateInfo), WMError::WM_OK);
 
     LOCK_GUARD_EXPR(SCENE_GUARD, systemSession->SetCallingPid(IPCSkeleton::GetCallingPid()));
-    EXPECT_EQ(systemSession->UpdateFloatingBall(fbTemplateInfo), WSError::WS_OK);
+    EXPECT_EQ(systemSession->UpdateFloatingBall(fbTemplateInfo), WMError::WM_OK);
+
+    FloatingBallTemplateInfo fbTmpInfo {static_cast<uint32_t>(FloatingBallTemplate::STATIC), "", "", "", nullptr};
+    systemSession->SetFbTemplateInfo(fbTmpInfo);
+    EXPECT_EQ(systemSession->UpdateFloatingBall(fbTemplateInfo), WMError::WM_ERROR_FB_UPDATE_STATIC_TEMPLATE_DENIED);
+
+    fbTmpInfo.template_ = static_cast<uint32_t>(FloatingBallTemplate::NORMAL);
+    systemSession->SetFbTemplateInfo(fbTmpInfo);
+    EXPECT_EQ(systemSession->UpdateFloatingBall(fbTemplateInfo), WMError::WM_ERROR_FB_UPDATE_TEMPLATE_TYPE_DENIED);
+
+    fbTemplateInfo.template_ = static_cast<uint32_t>(FloatingBallTemplate::NORMAL);
+    EXPECT_EQ(systemSession->UpdateFloatingBall(fbTemplateInfo), WMError::WM_OK);
 }
 
 /**
@@ -943,7 +957,12 @@ HWTEST_F(SystemSessionTest, RestoreFbMainWindow, Function | SmallTest | Level2)
 
     property->SetWindowType(WindowType::WINDOW_TYPE_FB);
     systemSession->SetSessionProperty(property);
+
+    MockAccesstokenKit::MockAccessTokenKitRet(-1);
     EXPECT_EQ(systemSession->RestoreFbMainWindow(want), WMError::WM_ERROR_INVALID_PERMISSION);
+
+    MockAccesstokenKit::MockAccessTokenKitRet(0);
+    EXPECT_EQ(systemSession->RestoreFbMainWindow(want), WMError::WM_ERROR_INVALID_CALLING);
 
     LOCK_GUARD_EXPR(SCENE_GUARD, systemSession->SetCallingPid(IPCSkeleton::GetCallingPid()));
     EXPECT_EQ(systemSession->RestoreFbMainWindow(want), WMError::WM_ERROR_FB_RESTORE_MAIN_WINDOW_FAILED);
@@ -979,7 +998,7 @@ HWTEST_F(SystemSessionTest, GetFloatingBallWindowId, Function | SmallTest | Leve
 
     property->SetWindowType(WindowType::WINDOW_TYPE_FB);
     systemSession->SetSessionProperty(property);
-    EXPECT_EQ(systemSession->GetFloatingBallWindowId(windowId), WMError::WM_ERROR_INVALID_PERMISSION);
+    EXPECT_EQ(systemSession->GetFloatingBallWindowId(windowId), WMError::WM_ERROR_INVALID_CALLING);
 
     LOCK_GUARD_EXPR(SCENE_GUARD, systemSession->SetCallingPid(IPCSkeleton::GetCallingPid()));
     EXPECT_EQ(systemSession->GetFloatingBallWindowId(windowId), WMError::WM_OK);

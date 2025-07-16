@@ -18,6 +18,7 @@
 
 #include <map>
 #include <mutex>
+#include <set>
 
 #include <common/rs_rect.h>
 
@@ -73,6 +74,8 @@ public:
     void OnImmersiveStateChanged(ScreenId screenId, bool& immersive) override;
     void OnGetSurfaceNodeIdsFromMissionIdsChanged(std::vector<uint64_t>& missionIds,
         std::vector<uint64_t>& surfaceNodeIds, bool isBlackList = false) override;
+    void OnSetSurfaceNodeIdsChanged(DisplayId displayId, const std::vector<uint64_t>& surfaceNodeIds) override;
+    void OnVirtualScreenDisconnected(DisplayId displayId) override;
     void OnUpdateFoldDisplayMode(FoldDisplayMode displayMode) override;
     void UpdateAvailableArea(ScreenId screenId, DMRect area);
     void UpdateSuperFoldAvailableArea(ScreenId screenId, DMRect bArea, DMRect cArea);
@@ -133,8 +136,8 @@ private:
     void ConnectToServer();
     bool CheckIfNeedConnectScreen(SessionOption option);
     void OnScreenConnectionChanged(SessionOption option, ScreenEvent screenEvent) override;
-    void HandleScreenConnection(SessionOption option);
-    void HandleScreenDisconnection(SessionOption option);
+    bool HandleScreenConnection(SessionOption option);
+    bool HandleScreenDisconnection(SessionOption option);
     void NotifyClientScreenConnect(sptr<ScreenSession>& screenSession);
     void OnPropertyChanged(ScreenId screenId,
         const ScreenProperty& property, ScreenPropertyChangeReason reason) override;
@@ -160,6 +163,9 @@ private:
     void NotifyScreenDisconnect(const sptr<ScreenSession>& screenSession);
     void UpdatePropertyWhenSwitchUser(const sptr <ScreenSession>& screenSession,
         float rotation, RRect bounds, ScreenId screenId);
+    sptr<ScreenSession> CreateTempScreenSession(
+        ScreenId screenId, ScreenId rsId, const std::shared_ptr<RSDisplayNode>& displayNode);
+
     mutable std::mutex screenSessionMapMutex_;
     std::map<ScreenId, sptr<ScreenSession>> screenSessionMap_;
     std::map<ScreenId, sptr<ScreenSession>> extraScreenSessionMap_;
@@ -172,6 +178,9 @@ private:
     sptr<IDisplayChangeListener> displayChangeListener_;
     FoldDisplayMode displayMode_ = FoldDisplayMode::UNKNOWN;
     SuperFoldStatus currentstate_ = SuperFoldStatus::UNKNOWN;
+
+    std::mutex screenEventMutex_;
+    std::unordered_set<ScreenId> connectedScreenSet_;
 };
 } // namespace OHOS::Rosen
 

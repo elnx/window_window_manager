@@ -25,6 +25,7 @@
 #include "session/host/include/scene_session.h"
 #include "session/host/include/main_session.h"
 #include "window_manager_agent.h"
+#include "window_manager_hilog.h"
 #include "session_manager.h"
 #include "zidl/window_manager_agent_interface.h"
 #include "mock/mock_accesstoken_kit.h"
@@ -38,6 +39,14 @@ using namespace testing::ext;
 
 namespace OHOS {
 namespace Rosen {
+namespace {
+    std::string g_logMsg;
+    void MyLogCallback(const LogType type, const LogLevel level, const unsigned int domain, const char *tag,
+        const char *msg)
+    {
+        g_logMsg = msg;
+    }
+}
 namespace {
 const std::string EMPTY_DEVICE_ID = "";
 using ConfigItem = WindowSceneConfig::ConfigItem;
@@ -447,9 +456,7 @@ HWTEST_F(SceneSessionManagerTest3, GetSceneSession002, TestSize.Level1)
     info.abilityName_ = "test1";
     info.bundleName_ = "test2";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    if (sceneSession == nullptr) {
-        return;
-    }
+    ASSERT_NE(sceneSession, nullptr);
     ssm_->sceneSessionMap_.insert({ 65535, sceneSession });
     int32_t persistentId = 65535;
     ASSERT_NE(ssm_->GetSceneSession(persistentId), nullptr);
@@ -468,9 +475,7 @@ HWTEST_F(SceneSessionManagerTest3, GetSceneSessionByIdentityInfo, TestSize.Level
     info.moduleName_ = "test3";
     info.appIndex_ = 10;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    if (sceneSession == nullptr) {
-        return;
-    }
+    ASSERT_NE(sceneSession, nullptr);
     std::string bundleName1 = "test1";
     std::string moduleName1 = "test2";
     std::string abilityName1 = "test3";
@@ -501,7 +506,8 @@ HWTEST_F(SceneSessionManagerTest3, GetSceneSessionByIdentityInfo, TestSize.Level
  */
 HWTEST_F(SceneSessionManagerTest3, GetSceneSessionVectorByTypeAndDisplayId, TestSize.Level1)
 {
-    int ret = 0;
+    g_logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
     uint64_t displayId = -1ULL;
     ssm_->GetSceneSessionVectorByTypeAndDisplayId(WindowType::APP_MAIN_WINDOW_BASE, displayId);
     displayId = 1;
@@ -512,9 +518,7 @@ HWTEST_F(SceneSessionManagerTest3, GetSceneSessionVectorByTypeAndDisplayId, Test
     info.moduleName_ = "test3";
     info.appIndex_ = 10;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    if (sceneSession == nullptr) {
-        return;
-    }
+    ASSERT_NE(sceneSession, nullptr);
     ssm_->sceneSessionMap_.insert({ 1, sceneSession });
     ssm_->GetSceneSessionVectorByTypeAndDisplayId(WindowType::APP_MAIN_WINDOW_BASE, displayId);
     sceneSession->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
@@ -522,7 +526,8 @@ HWTEST_F(SceneSessionManagerTest3, GetSceneSessionVectorByTypeAndDisplayId, Test
     sceneSession->property_->SetDisplayId(1);
     ssm_->GetSceneSessionVectorByTypeAndDisplayId(WindowType::APP_MAIN_WINDOW_BASE, displayId);
     ssm_->sceneSessionMap_.erase(1);
-    ASSERT_EQ(ret, 0);
+    EXPECT_FALSE(g_logMsg.find("displayId is invalid") != std::string::npos);
+    LOG_SetCallback(nullptr);
 }
 
 /**
@@ -550,8 +555,19 @@ HWTEST_F(SceneSessionManagerTest3, GetWindowLimits, TestSize.Level1)
     WindowLimits windowlimits;
     ssm_->sceneSessionMap_.insert({ windowId, sceneSession });
     auto defaultUIType = ssm_->systemConfig_.windowUIType_;
-    ssm_->systemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
+    ssm_->systemConfig_.windowUIType_ = WindowUIType::INVALID_WINDOW;
+    ssm_->systemConfig_.freeMultiWindowEnable_ = false;
+    ssm_->systemConfig_.freeMultiWindowSupport_ = false;
     auto ret = ssm_->GetWindowLimits(windowId, windowlimits);
+    ASSERT_EQ(ret, WMError::WM_ERROR_DEVICE_NOT_SUPPORT);
+
+    ssm_->systemConfig_.freeMultiWindowEnable_ = true;
+    ssm_->systemConfig_.freeMultiWindowSupport_ = true;
+    ret = ssm_->GetWindowLimits(windowId, windowlimits);
+    ASSERT_EQ(ret, WMError::WM_OK);
+
+    ssm_->systemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
+    ret = ssm_->GetWindowLimits(windowId, windowlimits);
     ssm_->sceneSessionMap_.erase(windowId);
     ssm_->systemConfig_.windowUIType_ = defaultUIType;
     ASSERT_EQ(ret, WMError::WM_OK);
@@ -1582,7 +1598,7 @@ HWTEST_F(SceneSessionManagerTest3, ConfigWindowImmersive01, TestSize.Level1)
     ASSERT_NE(ssm_, nullptr);
     ssm_->ConfigWindowImmersive(immersiveConfig);
 
-    ASSERT_EQ(ssm_->SwitchFreeMultiWindow(false), WSError::WS_ERROR_DEVICE_NOT_SUPPORT);
+    ASSERT_EQ(ssm_->SwitchFreeMultiWindow(false), WSError::WS_OK);
     SystemSessionConfig systemConfig;
     systemConfig.freeMultiWindowSupport_ = true;
     ssm_->SwitchFreeMultiWindow(false);
@@ -1833,7 +1849,7 @@ HWTEST_F(SceneSessionManagerTest3, NotifySessionTouchOutside02, TestSize.Level1)
     property->SetDisplayId(DEFAULT_DISPLAY_ID);
     sceneSession->SetSessionProperty(property);
     ssm->sceneSessionMap_.insert({1, sceneSession});
-    ssm->windowFocusController_->virtualScreenDisplayIdSet_.insert(20);
+    ssm->windowFocusController_->displayId2GroupIdMap_[20] = 20;
 
     SessionInfo info02;
     info02.abilityName_ = "test1";

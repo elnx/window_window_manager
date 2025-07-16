@@ -535,43 +535,62 @@ HWTEST_F(SceneSessionTest6, NotifyKeyboardAnimationCompleted, Function | SmallTe
 }
 
 /**
- * @tc.name: UpdateNewSizeForPCWindow
- * @tc.desc: UpdateNewSizeForPCWindow
+ * @tc.name: IsInCompatScaleStatus
+ * @tc.desc: IsInCompatScaleStatus
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest6, UpdateNewSizeForPCWindow, Function | SmallTest | Level1)
+HWTEST_F(SceneSessionTest6, IsInCompatScaleStatus, TestSize.Level1)
 {
-    LOG_SetCallback(ScreenSessionLogCallback);
     SessionInfo info;
-    info.abilityName_ = "UpdateNewSizeForPCWindow";
-    info.bundleName_ = "UpdateNewSizeForPCWindow";
-    info.windowType_ = 1;
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    sceneSession->UpdateNewSizeForPCWindow(true);
-    EXPECT_TRUE(g_errlog.find("dip change do nothing.") != std::string::npos);
+    info.abilityName_ = "IsInCompatScaleStatus";
+    info.bundleName_ = "IsInCompatScaleStatus";
+    info.screenId_ = 0;
+    sptr<SceneSession> session = sptr<MainSession>::MakeSptr(info, nullptr);
+
+    EXPECT_FALSE(session->IsInCompatScaleStatus());
+    session->SetScale(1.0f, 1.0f, 0.5f, 0.5f);
+
+    sptr<CompatibleModeProperty> compatibleModeProperty = sptr<CompatibleModeProperty>::MakeSptr();
+    compatibleModeProperty->SetIsAdaptToProportionalScale(true);
+    session->property_->SetCompatibleModeProperty(compatibleModeProperty);
+    EXPECT_FALSE(session->IsInCompatScaleStatus());
+
+    compatibleModeProperty->SetIsAdaptToProportionalScale(false);
+    compatibleModeProperty->SetIsAdaptToSimulationScale(true);
+    EXPECT_FALSE(session->IsInCompatScaleStatus());
+    compatibleModeProperty->SetIsAdaptToProportionalScale(true);
+    EXPECT_FALSE(session->IsInCompatScaleStatus());
+
+    session->SetScale(2.0f, 1.0f, 0.5f, 0.5f);
+    EXPECT_TRUE(session->IsInCompatScaleStatus());
+    session->SetScale(2.0f, 0.5f, 0.5f, 0.5f);
+    EXPECT_TRUE(session->IsInCompatScaleStatus());
 }
 
 /**
- * @tc.name: CalcNewWindowRectIfNeed
- * @tc.desc: CalcNewWindowRectIfNeed
+ * @tc.name: IsInCompatScaleMode
+ * @tc.desc: IsInCompatScaleMode
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest6, CalcNewWindowRectIfNeed, Function | SmallTest | Level1)
+HWTEST_F(SceneSessionTest6, IsInCompatScaleMode, TestSize.Level1)
 {
     SessionInfo info;
-    info.abilityName_ = "CalcNewWindowRectIfNeed";
-    info.bundleName_ = "CalcNewWindowRectIfNeed";
-    info.windowType_ = 1;
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    property->SetLastLimitsVpr(1.9);
-    sceneSession->property_ = property;
-    DMRect availableArea = { 0, 0, 1920, 1080 };
-    float newVpr = 2.85;
-    WSRect winRect = { 0, 0, 800, 600 };
-    sceneSession->CalcNewWindowRectIfNeed(availableArea, newVpr, winRect);
-    WSRect result = { 0, 0, 1200, 900 };
-    ASSERT_EQ(result, winRect);
+    info.abilityName_ = "IsInCompatScaleMode";
+    info.bundleName_ = "IsInCompatScaleMode";
+    info.screenId_ = 0;
+    sptr<SceneSession> session = sptr<MainSession>::MakeSptr(info, nullptr);
+    EXPECT_FALSE(session->IsInCompatScaleMode());
+
+    sptr<CompatibleModeProperty> compatibleModeProperty = sptr<CompatibleModeProperty>::MakeSptr();
+    compatibleModeProperty->SetIsAdaptToProportionalScale(true);
+    session->property_->SetCompatibleModeProperty(compatibleModeProperty);
+    EXPECT_TRUE(session->IsInCompatScaleMode());
+
+    compatibleModeProperty->SetIsAdaptToProportionalScale(false);
+    compatibleModeProperty->SetIsAdaptToSimulationScale(true);
+    EXPECT_TRUE(session->IsInCompatScaleMode());
+    compatibleModeProperty->SetIsAdaptToProportionalScale(true);
+    EXPECT_TRUE(session->IsInCompatScaleMode());
 }
 
 /**
@@ -605,6 +624,13 @@ HWTEST_F(SceneSessionTest6, GetSystemAvoidArea, Function | SmallTest | Level1)
     session->GetSystemAvoidArea(rect, avoidArea);
     int32_t height = session->GetStatusBarHeight();
     EXPECT_EQ(height, avoidArea.topRect_.height_);
+
+    auto task = [](DisplayId displayId, WSRect& barArea) {
+        barArea.height_ = 100;
+    };
+    session->RegisterGetStatusBarAvoidHeightFunc(std::move(task));
+    session->GetSystemAvoidArea(rect, avoidArea);
+    EXPECT_EQ(0, avoidArea.topRect_.height_);
 }
 
 /**
@@ -1012,33 +1038,6 @@ HWTEST_F(SceneSessionTest6, RegisterUpdateAppUseControlCallback, Function | Smal
 }
 
 /**
- * @tc.name: GetScreenWidthAndHeightFromServer
- * @tc.desc: GetScreenWidthAndHeightFromServer
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionTest6, GetScreenWidthAndHeightFromServer, Function | SmallTest | Level3)
-{
-    SessionInfo info;
-    info.bundleName_ = "GetScreenWidthAndHeightFromServer";
-    info.abilityName_ = "GetScreenWidthAndHeightFromServer";
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    uint32_t screenWidth = 0;
-    uint32_t screenHeight = 0;
-    EXPECT_EQ(sceneSession->GetScreenWidthAndHeightFromServer(nullptr, screenWidth, screenHeight), true);
-
-    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    EXPECT_EQ(sceneSession->GetScreenWidthAndHeightFromServer(property, screenWidth, screenHeight), true);
-
-    property->SetDisplayId(DISPLAY_ID_INVALID);
-    EXPECT_EQ(property->GetDisplayId(), DISPLAY_ID_INVALID);
-    EXPECT_EQ(sceneSession->GetScreenWidthAndHeightFromServer(property, screenWidth, screenHeight), true);
-
-    sceneSession->SetIsSystemKeyboard(true);
-    EXPECT_EQ(sceneSession->IsSystemKeyboard(), true);
-    EXPECT_EQ(sceneSession->GetScreenWidthAndHeightFromServer(property, screenWidth, screenHeight), true);
-}
-
-/**
  * @tc.name: GetScreenWidthAndHeightFromClient
  * @tc.desc: GetScreenWidthAndHeightFromClient
  * @tc.type: FUNC
@@ -1057,34 +1056,6 @@ HWTEST_F(SceneSessionTest6, GetScreenWidthAndHeightFromClient, Function | SmallT
     sceneSession->SetIsSystemKeyboard(true);
     EXPECT_EQ(sceneSession->IsSystemKeyboard(), true);
     EXPECT_EQ(sceneSession->GetScreenWidthAndHeightFromClient(property, screenWidth, screenHeight), true);
-}
-
-/**
- * @tc.name: RecalculateFrameRect
- * @tc.desc: RecalculateFrameRect
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionTest6, RecalculateFrameRect, Function | SmallTest | Level3)
-{
-    SessionInfo info;
-    info.bundleName_ = "RecalculateFrameRect";
-    info.abilityName_ = "RecalculateFrameRect";
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    uint32_t displayWidth = 100; // 100 is display width
-    uint32_t displayHeight = 100; // 100 is display height
-
-    Rect frameRect {10, 10, 10, 10}; // 10 is valid frame rect param
-    Rect res = sceneSession->RecalculateFrameRect(frameRect, 90, displayWidth, displayHeight); // degree 90
-    EXPECT_EQ(res.posX_, frameRect.posY_);
-
-    res = sceneSession->RecalculateFrameRect(frameRect, 180, displayWidth, displayHeight); // degree 180
-    EXPECT_EQ(res.width_, frameRect.width_);
-
-    res = sceneSession->RecalculateFrameRect(frameRect, 270, displayWidth, displayHeight); // degree 270
-    EXPECT_EQ(res.posY_, frameRect.posX_);
-
-    res = sceneSession->RecalculateFrameRect(frameRect, 0, displayWidth, displayHeight); // degree 0
-    EXPECT_EQ(res.posY_, frameRect.posY_);
 }
 
 /**
@@ -1115,49 +1086,15 @@ HWTEST_F(SceneSessionTest6, SetFrameRectForPartialZoomInInner, Function | SmallT
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
 
     Rect frameRect = { 10, 10, 10, 10 };  // 10 is valid frame rect param
-    WSError ret = sceneSession->SetFrameRectForPartialZoomInInner(frameRect, 0); // 0 is window rotate
+    WSError ret = sceneSession->SetFrameRectForPartialZoomInInner(frameRect);
     EXPECT_EQ(ret, WSError::WS_ERROR_INVALID_WINDOW);
 
     struct RSSurfaceNodeConfig config;
     std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Create(config);
     EXPECT_NE(surfaceNode, nullptr);
     sceneSession->surfaceNode_ = surfaceNode;
-    ret = sceneSession->SetFrameRectForPartialZoomInInner(frameRect, 0); // 0 is window rotate
-    EXPECT_EQ(ret, WSError::WS_ERROR_INVALID_DISPLAY);
-
-    sptr<ScreenSession> screenSession = sptr<ScreenSession>::MakeSptr();
-    screenSession->name_ = "SetFrameRectForPartialZoomInInner";
-    screenSession->screenId_ = 100; // screen id 100
-    ScreenProperty screenProperty;
-    screenProperty.bounds_.rect_ = { 0, 0, 100, 100 }; // 0, 100 is valid screen rect param
-    screenSession->SetScreenProperty(screenProperty);
-    ScreenSessionManagerClient::GetInstance().screenSessionMap_.emplace(100, screenSession); // screen id 100
-    EXPECT_NE(sceneSession->GetSessionProperty(), nullptr);
-    sceneSession->GetSessionProperty()->SetDisplayId(100); // screen id 100
-    EXPECT_EQ(sceneSession->GetDisplayId(), 100); // screen id 100
-    ret = sceneSession->SetFrameRectForPartialZoomInInner(frameRect, 0); // 0 is window rotate
+    ret = sceneSession->SetFrameRectForPartialZoomInInner(frameRect);
     EXPECT_EQ(ret, WSError::WS_OK);
-
-    ret = sceneSession->SetFrameRectForPartialZoomInInner(frameRect, 1); // 1 is screen rotate
-    EXPECT_EQ(ret, WSError::WS_OK);
-
-    frameRect.posX_ = -1; // -1 is invalid frame rect param
-    ret = sceneSession->SetFrameRectForPartialZoomInInner(frameRect, 0); // 0 is window rotate
-    EXPECT_EQ(ret, WSError::WS_ERROR_INVALID_PARAM);
-}
-
-/**
- * @tc.name: GetRotatePolicy
- * @tc.desc: GetRotatePolicy
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionTest6, GetRotatePolicy, Function | SmallTest | Level3)
-{
-    SessionInfo info;
-    info.bundleName_ = "GetRotatePolicy";
-    info.abilityName_ = "GetRotatePolicy";
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession->GetRotatePolicy(), 10); // 10: invalid rotate policy
 }
 
 /**
@@ -1178,6 +1115,69 @@ HWTEST_F(SceneSessionTest6, SendPointerEventForHover, Function | SmallTest | Lev
     sceneSession->state_ = SessionState::STATE_FOREGROUND;
     ret = sceneSession->SendPointerEventForHover(pointerEvent);
     EXPECT_EQ(ret, WSError::WS_OK);
+}
+
+/**
+ * @tc.name: TestUpdateGlobalDisplayRectFromClient
+ * @tc.desc: Verify UpdateGlobalDisplayRectFromClient updates rect asynchronously when necessary.
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, TestUpdateGlobalDisplayRectFromClient, Function | SmallTest | Level1)
+{
+    SessionInfo info;
+    sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
+
+    // Case 1: Same rect, should early return and skip update
+    {
+        WSRect rect = session->GetGlobalDisplayRect();
+        auto result = session->UpdateGlobalDisplayRectFromClient(rect, SizeChangeReason::MOVE);
+        EXPECT_EQ(result, WSError::WS_OK);
+    }
+
+    // Case 2: Different rect, update should be posted and processed
+    {
+        WSRect rect = session->GetGlobalDisplayRect();
+        WSRect newRect = { rect.posX_ + 10, rect.posY_ + 20, rect.width_, rect.height_ };
+        auto result = session->UpdateGlobalDisplayRectFromClient(newRect, SizeChangeReason::MOVE);
+        EXPECT_EQ(result, WSError::WS_OK);
+    }
+}
+
+/**
+ * @tc.name: SetWindowTransitionAnimation
+ * @tc.desc: SetWindowTransitionAnimation
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, SetWindowTransitionAnimation, Function | SmallTest | Level1)
+{
+    SessionInfo info;
+    sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
+    WindowTransitionType transitionType = WindowTransitionType::DESTROY;
+    TransitionAnimation animation;
+    session->GetSessionProperty()->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+
+    session->systemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
+    auto ret = session->SetWindowTransitionAnimation(transitionType, animation);
+    ASSERT_EQ(ret, WSError::WS_ERROR_DEVICE_NOT_SUPPORT);
+
+    session->systemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
+    ret = session->SetWindowTransitionAnimation(transitionType, animation);
+    ASSERT_EQ(ret, WSError::WS_OK);
+
+    session->systemConfig_.windowUIType_ = WindowUIType::PAD_WINDOW;
+    session->systemConfig_.freeMultiWindowEnable_ = false;
+    session->systemConfig_.freeMultiWindowSupport_ = false;
+    ret = session->SetWindowTransitionAnimation(transitionType, animation);
+    ASSERT_EQ(ret, WSError::WS_ERROR_DEVICE_NOT_SUPPORT);
+
+    session->systemConfig_.freeMultiWindowEnable_ = true;
+    session->systemConfig_.freeMultiWindowSupport_ = true;
+    ret = session->SetWindowTransitionAnimation(transitionType, animation);
+    ASSERT_EQ(ret, WSError::WS_OK);
+
+    session->GetSessionProperty()->SetWindowType(WindowType::WINDOW_TYPE_FLOAT);
+    ret = session->SetWindowTransitionAnimation(transitionType, animation);
+    ASSERT_EQ(ret, WSError::WS_ERROR_INVALID_CALLING);
 }
 } // namespace
 } // namespace Rosen

@@ -40,6 +40,7 @@ public:
 private:
     sptr<SceneSessionManager> ssm_;
     static constexpr uint32_t WAIT_SYNC_IN_NS = 500000;
+    sptr<SceneSession> CreateSceneSession(const std::string& bundleName, WindowType windowType);
 };
 
 void SceneSessionManagerTest8::SetUpTestCase() {}
@@ -58,6 +59,20 @@ void SceneSessionManagerTest8::TearDown()
     ssm_->sceneSessionMap_.clear();
     usleep(WAIT_SYNC_IN_NS);
     ssm_ = nullptr;
+}
+
+sptr<SceneSession> SceneSessionManagerTest8::CreateSceneSession(const std::string& bundleName, WindowType windowType)
+{
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = bundleName;
+ 
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    property->SetWindowType(windowType);
+    property->SetWindowName(bundleName);
+ 
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    sceneSession->property_ = property;
+    return sceneSession;
 }
 
 namespace {
@@ -339,14 +354,14 @@ HWTEST_F(SceneSessionManagerTest8, SubtractIntersectArea, TestSize.Level1)
     sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
     EXPECT_NE(sceneSession, nullptr);
     WSRect wsRect{ .posX_ = 0, .posY_ = 0, .width_ = 100, .height_ = 100 };
-    sceneSession->winRect_ = wsRect;
+    sceneSession->GetLayoutController()->SetSessionRect(wsRect);
     EXPECT_EQ(ssm_->SubtractIntersectArea(unaccountedSpace, sceneSession), true);
 
     SessionInfo sessionInfo2;
     sptr<SceneSession> sceneSession2 = sptr<SceneSession>::MakeSptr(sessionInfo2, nullptr);
     ASSERT_NE(sceneSession2, nullptr);
     WSRect wsRect2 { .posX_ = 100, .posY_ = 150, .width_ = 100, .height_ = 100 };
-    sceneSession2->winRect_ = wsRect2;
+    sceneSession2->GetLayoutController()->SetSessionRect(wsRect2);
     std::vector<Rect> hotAreas;
     hotAreas.push_back(Rect::EMPTY_RECT);
     hotAreas.push_back({.posX_ = 0, .posY_ = 0, .width_ = 10, .height_ = 10});
@@ -703,18 +718,18 @@ HWTEST_F(SceneSessionManagerTest8, GetHostWindowRect, TestSize.Level1)
     EXPECT_EQ(rect.posY_, 0);
     PcFoldScreenManager::GetInstance().UpdateFoldScreenStatus(
         0, SuperFoldStatus::KEYBOARD, { 0, 0, 2472, 1648 }, { 0, 1648, 2472, 1648 }, { 0, 1624, 2472, 1648 });
-    sceneSession->winRect_ = { 0, 100, 0, 0 };
+    sceneSession->GetLayoutController()->SetSessionRect({ 0, 100, 0, 0 });
     ret = ssm_->GetHostWindowRect(hostWindowId, rect);
     EXPECT_EQ(WSError::WS_OK, ret);
     EXPECT_EQ(rect.posY_, 100);
 
     PcFoldScreenManager::GetInstance().UpdateFoldScreenStatus(
         0, SuperFoldStatus::HALF_FOLDED, { 0, 0, 2472, 1648 }, { 0, 1648, 2472, 1648 }, { 0, 1649, 2472, 40 });
-    sceneSession->winRect_ = { 0, 1000, 100, 100 };
+    sceneSession->GetLayoutController()->SetSessionRect({ 0, 1000, 100, 100 });
     ret = ssm_->GetHostWindowRect(hostWindowId, rect);
     EXPECT_EQ(WSError::WS_OK, ret);
     EXPECT_EQ(rect.posY_, 1000);
-    sceneSession->winRect_ = { 0, 2000, 100, 100 };
+    sceneSession->GetLayoutController()->SetSessionRect({ 0, 2000, 100, 100 });
     ret = ssm_->GetHostWindowRect(hostWindowId, rect);
     WSRect hostRect = { 0, 2000, 100, 100 };
     sceneSession->TransformGlobalRectToRelativeRect(hostRect);
@@ -724,13 +739,13 @@ HWTEST_F(SceneSessionManagerTest8, GetHostWindowRect, TestSize.Level1)
     sceneSession->GetSessionProperty()->SetIsSystemKeyboard(false);
     PcFoldScreenManager::GetInstance().UpdateFoldScreenStatus(
         0, SuperFoldStatus::UNKNOWN, { 0, 0, 2472, 1648 }, { 0, 1648, 2472, 1648 }, { 0, 1624, 2472, 1648 });
-    sceneSession->winRect_ = { 0, 0, 0, 0 };
+    sceneSession->GetLayoutController()->SetSessionRect({ 0, 0, 0, 0 });
     ret = ssm_->GetHostWindowRect(hostWindowId, rect);
     EXPECT_EQ(WSError::WS_OK, ret);
     EXPECT_EQ(rect.posY_, 0);
     PcFoldScreenManager::GetInstance().UpdateFoldScreenStatus(
         0, SuperFoldStatus::FOLDED, { 0, 0, 2472, 1648 }, { 0, 1648, 2472, 1648 }, { 0, 1624, 2472, 1648 });
-    sceneSession->winRect_ = { 0, 100, 0, 0 };
+    sceneSession->GetLayoutController()->SetSessionRect({ 0, 100, 0, 0 });
     ret = ssm_->GetHostWindowRect(hostWindowId, rect);
     EXPECT_EQ(WSError::WS_OK, ret);
     EXPECT_EQ(rect.posY_, 100);
@@ -738,7 +753,7 @@ HWTEST_F(SceneSessionManagerTest8, GetHostWindowRect, TestSize.Level1)
     sceneSession->GetSessionProperty()->SetIsSystemKeyboard(true);
     PcFoldScreenManager::GetInstance().UpdateFoldScreenStatus(
         0, SuperFoldStatus::HALF_FOLDED, { 0, 0, 2472, 1648 }, { 0, 1648, 2472, 1648 }, { 0, 1649, 2472, 40 });
-    sceneSession->winRect_ = { 0, 1000, 100, 100 };
+    sceneSession->GetLayoutController()->SetSessionRect({ 0, 1000, 100, 100 });
     ret = ssm_->GetHostWindowRect(hostWindowId, rect);
     EXPECT_EQ(WSError::WS_OK, ret);
     EXPECT_EQ(rect.posY_, 1000);
@@ -1129,29 +1144,359 @@ HWTEST_F(SceneSessionManagerTest8, GetFbPanelWindowId, TestSize.Level1)
 {
     ASSERT_NE(nullptr, ssm_);
     uint32_t windowId = 0;
-    ASSERT_NE(WMError::WM_ERROR_INVALID_PERMISSION, ssm_->GetFbPanelWindowId(windowId));
+    EXPECT_EQ(WMError::WM_ERROR_FB_INTERNAL_ERROR, ssm_->GetFbPanelWindowId(windowId));
+    ssm_->sceneSessionMap_.insert({0, nullptr});
+    ssm_->sceneSessionMap_.insert({1, CreateSceneSession("", WindowType::WINDOW_TYPE_PIP)});
+    ssm_->sceneSessionMap_.insert({2, CreateSceneSession("SCBGlobalSearch7", WindowType::WINDOW_TYPE_FB)});
+    sptr<SceneSession> sceneSession = CreateSceneSession("Fb_panel8", WindowType::WINDOW_TYPE_FB);
+    ssm_->sceneSessionMap_.insert({3, sceneSession});
 
     MockAccesstokenKit::MockAccessTokenKitRet(0);
-    ASSERT_EQ(WMError::WM_OK, ssm_->GetFbPanelWindowId(windowId));
-    MockAccesstokenKit::MockAccessTokenKitRet(-1);
-
-    SessionInfo sessionInfo;
-    sessionInfo.bundleName_ = "Fb_panel8";
-    sessionInfo.abilityName_ = "Fb_panel8";
-    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    property->SetWindowType(WindowType::WINDOW_TYPE_FB);
-    property->SetWindowName(sessionInfo.bundleName_);
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
-    sceneSession->property_ = property;
-    sceneSession->SetSessionInfoPersistentId(18);
-    ssm_->sceneSessionMap_.insert({1, sceneSession});
-
-    MockAccesstokenKit::MockAccessTokenKitRet(0);
-    ASSERT_EQ(WMError::WM_OK, ssm_->GetFbPanelWindowId(windowId));
-    ASSERT_EQ(sceneSession->GetWindowId(), windowId);
+    EXPECT_EQ(WMError::WM_OK, ssm_->GetFbPanelWindowId(windowId));
+    EXPECT_EQ(sceneSession->GetWindowId(), windowId);
     MockAccesstokenKit::MockAccessTokenKitRet(-1);
 }
 
+/**
+ * @tc.name: SetScreenPrivacyWindowTagSwitch01
+ * @tc.desc: test function : SetScreenPrivacyWindowTagSwitch
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest8, SetScreenPrivacyWindowTagSwitch01, TestSize.Level1)
+{
+    ASSERT_NE(nullptr, ssm_);
+    MockAccesstokenKit::MockIsSACalling(false);
+    uint64_t screenId = 0;
+    std::vector<std::string> privacyWindowTags;
+    bool enable = false;
+    auto ret = ssm_->SetScreenPrivacyWindowTagSwitch(screenId, privacyWindowTags, enable);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, ret);
+
+    MockAccesstokenKit::MockIsSACalling(true);
+    ret = ssm_->SetScreenPrivacyWindowTagSwitch(screenId, privacyWindowTags, enable);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    enable = true;
+    ret = ssm_->SetScreenPrivacyWindowTagSwitch(screenId, privacyWindowTags, enable);
+    EXPECT_EQ(WMError::WM_OK, ret);
+}
+
+/**
+ * @tc.name: AddSessionBlackList01
+ * @tc.desc: test function : AddSessionBlackList
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest8, AddSessionBlackList01, TestSize.Level1)
+{
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->sceneSessionMap_.clear();
+    MockAccesstokenKit::MockIsSACalling(false);
+    std::unordered_set<std::string> bundleNames = { "test" };
+    std::unordered_set<std::string> privacyWindowTags;
+    auto ret = ssm_->AddSessionBlackList(bundleNames, privacyWindowTags);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, ret);
+
+    MockAccesstokenKit::MockIsSACalling(true);
+    ret = ssm_->AddSessionBlackList(bundleNames, privacyWindowTags);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    SessionInfo sessionInfo1;
+    sessionInfo1.bundleName_ = "test";
+    sptr<SceneSession> sceneSession1 = sptr<SceneSession>::MakeSptr(sessionInfo1, nullptr);
+    ssm_->sceneSessionMap_.insert({1, sceneSession1});
+    ret = ssm_->AddSessionBlackList(bundleNames, privacyWindowTags);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    ssm_->sceneSessionMap_.clear();
+}
+
+/**
+ * @tc.name: AddSessionBlackList02
+ * @tc.desc: test function : AddSessionBlackList(sceneSession)
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest8, AddSessionBlackList02, TestSize.Level1)
+{
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->sceneSessionMap_.clear();
+
+    SessionInfo sessionInfo1;
+    sessionInfo1.bundleName_ = "test";
+    sptr<SceneSession> sceneSession1 = sptr<SceneSession>::MakeSptr(sessionInfo1, nullptr);
+    std::vector<sptr<SceneSession>> sceneSessionList;
+    sceneSessionList.emplace_back(sceneSession1);
+    std::unordered_set<std::string> privacyWindowTags;
+    auto ret = ssm_->AddSessionBlackList(sceneSessionList, privacyWindowTags);
+
+    ssm_->sceneSessionMap_.clear();
+}
+
+/**
+ * @tc.name: RemoveSessionBlackList01
+ * @tc.desc: test function : RemoveSessionBlackList
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest8, RemoveSessionBlackList01, TestSize.Level1)
+{
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->sceneSessionMap_.clear();
+    MockAccesstokenKit::MockIsSACalling(false);
+    std::unordered_set<std::string> bundleNames = { "test" };
+    std::unordered_set<std::string> privacyWindowTags;
+    auto ret = ssm_->RemoveSessionBlackList(bundleNames, privacyWindowTags);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, ret);
+
+    MockAccesstokenKit::MockIsSACalling(true);
+    ret = ssm_->RemoveSessionBlackList(bundleNames, privacyWindowTags);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    SessionInfo sessionInfo1;
+    sessionInfo1.bundleName_ = "test";
+    sptr<SceneSession> sceneSession1 = sptr<SceneSession>::MakeSptr(sessionInfo1, nullptr);
+    ssm_->sceneSessionMap_.insert({1, sceneSession1});
+    ret = ssm_->RemoveSessionBlackList(bundleNames, privacyWindowTags);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    ssm_->sceneSessionMap_.clear();
+}
+
+/**
+ * @tc.name: RemoveSessionBlackList02
+ * @tc.desc: test function : RemoveSessionBlackList(sceneSession)
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest8, RemoveSessionBlackList02, TestSize.Level1)
+{
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->sceneSessionMap_.clear();
+
+    SessionInfo sessionInfo1;
+    sessionInfo1.bundleName_ = "test";
+    sptr<SceneSession> sceneSession1 = sptr<SceneSession>::MakeSptr(sessionInfo1, nullptr);
+    std::vector<sptr<SceneSession>> sceneSessionList;
+    sceneSessionList.emplace_back(sceneSession1);
+    std::unordered_set<std::string> privacyWindowTags;
+    auto ret = ssm_->RemoveSessionBlackList(sceneSessionList, privacyWindowTags);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    ssm_->sceneSessionMap_.clear();
+}
+
+/**
+ * @tc.name: FlushSessionBlackListInfoMapWhenAdd01
+ * @tc.desc: test function : FlushSessionBlackListInfoMapWhenAdd()
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest8, FlushSessionBlackListInfoMapWhenAdd01, TestSize.Level1)
+{
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->screenRSBlackListConfigMap_.clear();
+    ssm_->sessionRSBlackListConfigSet_.clear();
+    ssm_->sessionBlackListInfoMap_.clear();
+
+    SceneSessionManager::ScreenBlackListInfoSet info;
+    info.insert({ .privacyWindowTag = "test" });
+    ssm_->screenRSBlackListConfigMap_[0].insert(*info.begin());
+    ssm_->sessionRSBlackListConfigSet_.insert({ .windowId = 0, .privacyWindowTag = "test" });
+
+    auto ret = ssm_->FlushSessionBlackListInfoMapWhenAdd();
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    ssm_->screenRSBlackListConfigMap_.clear();
+    ssm_->sessionRSBlackListConfigSet_.clear();
+    ssm_->sessionBlackListInfoMap_.clear();
+}
+
+/**
+ * @tc.name: FlushSessionBlackListInfoMapWhenAdd02
+ * @tc.desc: test function : FlushSessionBlackListInfoMapWhenAdd(screenId)
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest8, FlushSessionBlackListInfoMapWhenAdd02, TestSize.Level1)
+{
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->screenRSBlackListConfigMap_.clear();
+    ssm_->sessionRSBlackListConfigSet_.clear();
+    ssm_->sessionBlackListInfoMap_.clear();
+
+    SceneSessionManager::ScreenBlackListInfoSet info;
+    info.insert({ .privacyWindowTag = "test" });
+    ssm_->screenRSBlackListConfigMap_[0].insert(*info.begin());
+    ssm_->sessionRSBlackListConfigSet_.insert({ .windowId = 0, .privacyWindowTag = "test" });
+
+    auto ret = ssm_->FlushSessionBlackListInfoMapWhenAdd();
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    ssm_->screenRSBlackListConfigMap_.clear();
+    ssm_->sessionRSBlackListConfigSet_.clear();
+    ssm_->sessionBlackListInfoMap_.clear();
+}
+
+/**
+ * @tc.name: FlushSessionBlackListInfoMapWhenRemove01
+ * @tc.desc: test function : FlushSessionBlackListInfoMapWhenRemove()
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest8, FlushSessionBlackListInfoMapWhenRemove01, TestSize.Level1)
+{
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->screenRSBlackListConfigMap_.clear();
+    ssm_->sessionRSBlackListConfigSet_.clear();
+    ssm_->sessionBlackListInfoMap_.clear();
+
+    SceneSessionManager::ScreenBlackListInfoSet info;
+    info.insert({ .privacyWindowTag = "test" });
+    ssm_->screenRSBlackListConfigMap_[0].insert(*info.begin());
+    ssm_->sessionRSBlackListConfigSet_.insert({ .windowId = 0, .privacyWindowTag = "test" });
+    ssm_->sessionBlackListInfoMap_[0].insert({ .windowId = 0, .privacyWindowTag = "test1" });
+    ssm_->sessionBlackListInfoMap_[0].insert({ .windowId = 1, .privacyWindowTag = "WMS_DEFAULT" });
+
+    auto ret = ssm_->FlushSessionBlackListInfoMapWhenRemove();
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    ssm_->screenRSBlackListConfigMap_.clear();
+    ssm_->sessionRSBlackListConfigSet_.clear();
+    ssm_->sessionBlackListInfoMap_.clear();
+}
+
+/**
+ * @tc.name: FlushSessionBlackListInfoMapWhenRemove02
+ * @tc.desc: test function : FlushSessionBlackListInfoMapWhenRemove(screenId)
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest8, FlushSessionBlackListInfoMapWhenRemove02, TestSize.Level1)
+{
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->screenRSBlackListConfigMap_.clear();
+    ssm_->sessionRSBlackListConfigSet_.clear();
+    ssm_->sessionBlackListInfoMap_.clear();
+
+    SceneSessionManager::ScreenBlackListInfoSet info;
+    info.insert({ .privacyWindowTag = "test" });
+    ssm_->screenRSBlackListConfigMap_[0].insert(*info.begin());
+    ssm_->sessionRSBlackListConfigSet_.insert({ .windowId = 0, .privacyWindowTag = "test" });
+    ssm_->sessionBlackListInfoMap_[0].insert({ .windowId = 0, .privacyWindowTag = "test1" });
+    ssm_->sessionBlackListInfoMap_[0].insert({ .windowId = 1, .privacyWindowTag = "WMS_DEFAULT" });
+
+    auto ret = ssm_->FlushSessionBlackListInfoMapWhenRemove(0);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    ssm_->screenRSBlackListConfigMap_.clear();
+    ssm_->sessionRSBlackListConfigSet_.clear();
+    ssm_->sessionBlackListInfoMap_.clear();
+}
+
+/**
+ * @tc.name: AddskipSurfaceNodeIdSet
+ * @tc.desc: test function : AddskipSurfaceNodeIdSet
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest8, AddskipSurfaceNodeIdSet01, TestSize.Level1)
+{
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->sceneSessionMap_.clear();
+    std::unordered_set<uint64_t> skipSurfaceNodeIdSet;
+
+    ssm_->sceneSessionMap_.insert({1, nullptr });
+    ssm_->AddskipSurfaceNodeIdSet(1, skipSurfaceNodeIdSet);
+    EXPECT_EQ(skipSurfaceNodeIdSet.size(), 0);
+    skipSurfaceNodeIdSet.clear();
+
+    SessionInfo sessionInfo1;
+    sessionInfo1.bundleName_ = "test";
+    sptr<SceneSession> sceneSession1 = sptr<SceneSession>::MakeSptr(sessionInfo1, nullptr);
+    sceneSession1->GetSessionProperty()->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
+    struct RSSurfaceNodeConfig config;
+    std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Create(config);
+    ASSERT_NE(nullptr, surfaceNode);
+    sceneSession1->SetSurfaceNode(surfaceNode);
+    sceneSession1->GetSurfaceNode()->SetId(1001);
+    sceneSession1->SetLeashWinSurfaceNode(surfaceNode);
+    ssm_->sceneSessionMap_.insert({2, sceneSession1 });
+    ssm_->AddskipSurfaceNodeIdSet(2, skipSurfaceNodeIdSet);
+    EXPECT_EQ(skipSurfaceNodeIdSet.size(), 2);
+    skipSurfaceNodeIdSet.clear();
+
+    ssm_->sceneSessionMap_.clear();
+}
+
+/**
+ * @tc.name: NotifyOnAttachToFrameNode01
+ * @tc.desc: test function : NotifyOnAttachToFrameNode
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest8, NotifyOnAttachToFrameNode01, TestSize.Level1)
+{
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->screenRSBlackListConfigMap_.clear();
+    ssm_->sessionRSBlackListConfigSet_.clear();
+    ssm_->sessionBlackListInfoMap_.clear();
+    ssm_->bundleRSBlackListConfigMap_.clear();
+
+    sptr<Session> session = nullptr;
+    ssm_->NotifyOnAttachToFrameNode(session);
+    EXPECT_EQ(ssm_->sessionBlackListInfoMap_.size(), 0);
+    EXPECT_EQ(ssm_->sessionRSBlackListConfigSet_.size(), 0);
+
+    ssm_->screenRSBlackListConfigMap_.clear();
+    ssm_->sessionRSBlackListConfigSet_.clear();
+    ssm_->sessionBlackListInfoMap_.clear();
+    ssm_->bundleRSBlackListConfigMap_.clear();
+}
+
+/**
+ * @tc.name: AddSkipSurfaceNodeWhenAttach01
+ * @tc.desc: test function : AddSkipSurfaceNodeWhenAttach
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest8, AddSkipSurfaceNodeWhenAttach01, TestSize.Level1)
+{
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->screenRSBlackListConfigMap_.clear();
+    ssm_->sessionRSBlackListConfigSet_.clear();
+    ssm_->sessionBlackListInfoMap_.clear();
+    ssm_->bundleRSBlackListConfigMap_.clear();
+
+    int32_t persistentId = 1;
+    ssm_->bundleRSBlackListConfigMap_["test"].insert({ "test" });
+    ssm_->screenRSBlackListConfigMap_[0].insert({ .privacyWindowTag = "test" });
+
+    ssm_->AddSkipSurfaceNodeWhenAttach(persistentId, "test", static_cast<uint64_t>(persistentId));
+    EXPECT_EQ(ssm_->sessionBlackListInfoMap_.size(), 1);
+    EXPECT_EQ(ssm_->sessionRSBlackListConfigSet_.size(), 1);
+
+    ssm_->screenRSBlackListConfigMap_.clear();
+    ssm_->sessionRSBlackListConfigSet_.clear();
+    ssm_->sessionBlackListInfoMap_.clear();
+    ssm_->bundleRSBlackListConfigMap_.clear();
+}
+
+/**
+ * @tc.name: RemoveSessionFromBlackListInfoSet
+ * @tc.desc: test function : RemoveSessionFromBlackListInfoSet
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest8, RemoveSessionFromBlackListInfoSet01, TestSize.Level1)
+{
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->screenRSBlackListConfigMap_.clear();
+    ssm_->sessionRSBlackListConfigSet_.clear();
+    ssm_->sessionBlackListInfoMap_.clear();
+
+    SessionInfo sessionInfo1;
+    sessionInfo1.bundleName_ = "test";
+    sessionInfo1.persistentId_ = 1;
+    sptr<SceneSession> sceneSession1 = sptr<SceneSession>::MakeSptr(sessionInfo1, nullptr);
+    SceneSessionManager::SessionBlackListInfoSet sessionBlackListInfoSet;
+    sessionBlackListInfoSet.insert({ .windowId = 0, .privacyWindowTag = "test" });
+
+    ssm_->RemoveSessionFromBlackListInfoSet(sceneSession1, sessionBlackListInfoSet);
+    EXPECT_EQ(sessionBlackListInfoSet.size(), 1);
+
+    ssm_->screenRSBlackListConfigMap_.clear();
+    ssm_->sessionRSBlackListConfigSet_.clear();
+    ssm_->sessionBlackListInfoMap_.clear();
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS

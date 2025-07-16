@@ -30,7 +30,8 @@
         "window_manager_feature_multi_screen",
         "window_manager_feature_multi_screen_frame_ctl",
         "window_manager_feature_cam_mode",
-        "window_manager_feature_multi_usr"
+        "window_manager_feature_multi_usr",
+        "window_manager_feature_screenless"
       ],
       "adapted_system_type": [ "standard" ],
       "rom": "8000KB",
@@ -495,6 +496,16 @@
                 "oh_window_pip.h"
               ],
               "header_base": "//foundation/window/window_manager/interfaces/kits/ndk/wm"
+            }
+          },
+          {
+            "type": "so",
+            "name": "//foundation/window/window_manager/interfaces/kits/napi/window_animation:window_animation_utils",
+            "header": {
+              "header_files": [
+                "wm_animation_common.h"
+              ],
+              "header_base": "//foundation/window/window_manager/interfaces/innerkits/wm"
             }
           }
         ],

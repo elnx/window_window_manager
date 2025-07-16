@@ -29,7 +29,10 @@ const std::unordered_map<std::string, SurfaceWindowType> surfaceWindowTypeMap = 
     { "SCBWallpaper", SurfaceWindowType::SCB_WALLPAPER },
     { "SCBScreenLock", SurfaceWindowType::SCB_SCREEN_LOCK },
     { "SCBNegativeScreen", SurfaceWindowType::SCB_NEGATIVE_SCREEN },
-    { "SCBDropdownPanel", SurfaceWindowType::SCB_DROPDOWN_PANEL }
+    { "SCBDropdownPanel", SurfaceWindowType::SCB_DROPDOWN_PANEL },
+    { "SCBVolumePanel", SurfaceWindowType::SCB_VOLUME_PANEL },
+    { "SCBBannerNotification", SurfaceWindowType::SCB_BANNER_NOTIFICATION },
+    { "SCBGestureBack", SurfaceWindowType::SCB_GESTURE_BACK }
 };
 } // namespace
 
@@ -51,7 +54,7 @@ SCBSystemSession::SCBSystemSession(const SessionInfo& info, const sptr<SpecificS
         }
         surfaceNode_ = Rosen::RSSurfaceNode::Create(config, Rosen::RSSurfaceNodeType::APP_WINDOW_NODE);
         RSAdapterUtil::SetRSUIContext(surfaceNode_, GetRSUIContext(), true);
-        TLOGD(WmsLogTag::WMS_RS_CLI_MULTI_INST, "Create RSSurfaceNode: %{public}s, name: %{public}s",
+        TLOGD(WmsLogTag::WMS_SCB, "Create RSSurfaceNode: %{public}s, name: %{public}s",
               RSAdapterUtil::RSNodeToStr(surfaceNode_).c_str(), name.c_str());
         SetIsUseControlSession(info.isUseControlSession);
     }
@@ -90,9 +93,6 @@ WSError SCBSystemSession::NotifyClientToUpdateRect(const std::string& updateReas
                 session->specificCallback_->onUpdateAvoidArea_(session->GetPersistentId());
             }
             session->specificCallback_->onClearDisplayStatusBarTemporarilyFlags_();
-        }
-        if (session->GetWindowType() == WindowType::WINDOW_TYPE_KEYBOARD_PANEL && session->GetKeyboardSession()) {
-            session->GetKeyboardSession()->MarkOccupiedAreaAsDirty();
         }
         return ret;
     }, "NotifyClientToUpdateRect");

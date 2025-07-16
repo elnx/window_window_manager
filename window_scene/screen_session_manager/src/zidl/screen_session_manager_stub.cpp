@@ -28,6 +28,8 @@ const static uint32_t MAX_SCREEN_SIZE = 32;
 const static int32_t ERR_INVALID_DATA = -1;
 const static int32_t MAX_BUFF_SIZE = 100;
 const static float INVALID_DEFAULT_DENSITY = 1.0f;
+const static uint32_t PIXMAP_VECTOR_SIZE = 2;
+constexpr uint32_t  MAX_CREASE_REGION_SIZE = 20;
 }
 
 int32_t ScreenSessionManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& data, MessageParcel& reply,
@@ -494,6 +496,37 @@ int32_t ScreenSessionManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& 
             static_cast<void>(reply.WriteInt32(static_cast<int32_t>(errCode)));
             break;
         }
+        case DisplayManagerMessage::TRANS_ID_GET_DISPLAY_HDR_SNAPSHOT: {
+            DisplayId displayId = DISPLAY_ID_INVALID;
+            bool isUseDma = false;
+            bool isCaptureFullOfScreen = false;
+            DmErrorCode errCode = DmErrorCode::DM_OK;
+            if (!data.ReadUint64(displayId)) {
+                TLOGE(WmsLogTag::DMS, "Read displayId failed");
+                return ERR_INVALID_DATA;
+            }
+            if (!data.ReadBool(isUseDma)) {
+                TLOGE(WmsLogTag::DMS, "Read isUseDma failed");
+                return ERR_INVALID_DATA;
+            }
+            if (!data.ReadBool(isCaptureFullOfScreen)) {
+                TLOGE(WmsLogTag::DMS, "Read isCaptureFullOfScreen failed");
+                return ERR_INVALID_DATA;
+            }
+            std::vector<std::shared_ptr<Media::PixelMap>> displaySnapshotVec = GetDisplayHDRSnapshot(
+                displayId, &errCode, isUseDma, isCaptureFullOfScreen);
+            if (displaySnapshotVec.size() != PIXMAP_VECTOR_SIZE) {
+                TLOGE(WmsLogTag::DMS, "Dail to receive displaySnapshotVec in stub.");
+                reply.WriteParcelable(nullptr);
+                reply.WriteParcelable(nullptr);
+            } else {
+                TLOGI(WmsLogTag::DMS, "WriteParcelable to receive displaySnapshotVec in stub.");
+                reply.WriteParcelable(displaySnapshotVec[0] == nullptr ? nullptr : displaySnapshotVec[0].get());
+                reply.WriteParcelable(displaySnapshotVec[1] == nullptr ? nullptr : displaySnapshotVec[1].get());
+            }
+            reply.WriteInt32(static_cast<int32_t>(errCode));
+            break;
+        }
         case DisplayManagerMessage::TRANS_ID_GET_SNAPSHOT_BY_PICKER: {
             ProcGetSnapshotByPicker(reply);
             break;
@@ -703,8 +736,18 @@ int32_t ScreenSessionManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& 
         }
         case DisplayManagerMessage::TRANS_ID_GET_CUTOUT_INFO_WITH_ROTATION: {
             DisplayId displayId = static_cast<DisplayId>(data.ReadUint64());
-            int32_t rotation = data.ReadInt32();
-            sptr<CutoutInfo> cutoutInfo = GetCutoutInfoWithRotation(displayId, rotation);
+            int32_t width = 0;
+            if (!data.ReadInt32(width)) {
+                TLOGE(WmsLogTag::DMS, "Read width failed");
+                return ERR_INVALID_DATA;
+            }
+            int32_t height = 0;
+            if (!data.ReadInt32(height)) {
+                TLOGE(WmsLogTag::DMS, "Read height failed");
+                return ERR_INVALID_DATA;
+            }
+            Rotation rotation = static_cast<Rotation>(data.ReadUint32());
+            sptr<CutoutInfo> cutoutInfo = GetCutoutInfo(displayId, width, height, rotation);
             reply.WriteParcelable(cutoutInfo);
             break;
         }
@@ -821,6 +864,29 @@ int32_t ScreenSessionManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& 
             reply.WriteStrongParcelable(GetCurrentFoldCreaseRegion());
             break;
         }
+        case DisplayManagerMessage::TRANS_ID_SCENE_BOARD_GET_LIVE_CREASE_REGION: {
+            FoldCreaseRegion region;
+            DMError ret = GetLiveCreaseRegion(region);
+            static_cast<void>(reply.WriteInt32(static_cast<int32_t>(ret)));
+            if (ret != DMError::DM_OK) {
+                break;
+            }
+            static_cast<void>(reply.WriteUint64(region.GetDisplayId()));
+            const auto& creaseRects = region.GetCreaseRects();
+            uint32_t size = static_cast<uint32_t>(creaseRects.size());
+            if (size > MAX_CREASE_REGION_SIZE) {
+                TLOGE(WmsLogTag::DMS, "CreaseRects size exceeds max limit");
+                break;
+            }
+            static_cast<void>(reply.WriteUint32(size));
+            for (const auto& rect : creaseRects) {
+                static_cast<void>(reply.WriteInt32(rect.posX_));
+                static_cast<void>(reply.WriteInt32(rect.posY_));
+                static_cast<void>(reply.WriteUint32(rect.width_));
+                static_cast<void>(reply.WriteUint32(rect.height_));
+            }
+            break;
+        }
         case DisplayManagerMessage::TRANS_ID_SCENE_BOARD_MAKE_UNIQUE_SCREEN: {
             std::vector<ScreenId> uniqueScreenIds;
             uint32_t size = data.ReadUint32();
@@ -875,8 +941,16 @@ int32_t ScreenSessionManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& 
             auto rotation = data.ReadFloat();
             auto phyRotation = data.ReadFloat();
             auto screenPropertyChangeType = static_cast<ScreenPropertyChangeType>(data.ReadUint32());
-            UpdateScreenDirectionInfo(screenId, screenComponentRotation, rotation, phyRotation,
-                screenPropertyChangeType);
+            RRect bounds;
+            if (!RSMarshallingHelper::Unmarshalling(data, bounds)) {
+                TLOGE(WmsLogTag::DMS, "Read bounds failed");
+                break;
+            }
+            ScreenDirectionInfo directionInfo;
+            directionInfo.screenRotation_ = screenComponentRotation;
+            directionInfo.rotation_ = rotation;
+            directionInfo.phyRotation_ = phyRotation;
+            UpdateScreenDirectionInfo(screenId, directionInfo, screenPropertyChangeType, bounds);
             break;
         }
         case DisplayManagerMessage::TRANS_ID_UPDATE_SCREEN_ROTATION_PROPERTY: {
@@ -1068,6 +1142,8 @@ int32_t ScreenSessionManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& 
             hookInfo.density_ = data.ReadFloat();
             hookInfo.rotation_ = data.ReadUint32();
             hookInfo.enableHookRotation_ = data.ReadBool();
+            hookInfo.displayOrientation_ = data.ReadUint32();
+            hookInfo.enableHookDisplayOrientation_ = data.ReadBool();
             UpdateDisplayHookInfo(uid, enable, hookInfo);
             break;
         }
@@ -1117,6 +1193,10 @@ int32_t ScreenSessionManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& 
         }
         case DisplayManagerMessage::TRANS_ID_GET_DISPLAY_SNAPSHOT_WITH_OPTION: {
             ProcGetDisplaySnapshotWithOption(data, reply);
+            break;
+        }
+        case DisplayManagerMessage::TRANS_ID_GET_DISPLAY_HDR_SNAPSHOT_WITH_OPTION: {
+            ProcGetDisplayHDRSnapshotWithOption(data, reply);
             break;
         }
         case DisplayManagerMessage::TRANS_ID_SET_CAMERA_STATUS: {
@@ -1210,6 +1290,43 @@ int32_t ScreenSessionManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& 
         }
         case DisplayManagerMessage::TRANS_ID_SET_VIRTUAL_SCREEN_AUTO_ROTATION: {
             ProcSetVirtualScreenAutoRotation(data, reply);
+            break;
+        }
+        case DisplayManagerMessage::TRANS_ID_SET_SCREEN_PRIVACY_WINDOW_TAG_SWITCH: {
+            ScreenId screenId = SCREEN_ID_INVALID;
+            if (!data.ReadUint64(screenId)) {
+                TLOGE(WmsLogTag::DMS, "Read screenId failed");
+                return ERR_INVALID_DATA;
+            }
+            std::vector<std::string> privacyWindowTag;
+            if (!data.ReadStringVector(&privacyWindowTag)) {
+                TLOGE(WmsLogTag::DMS, "Read privacyWindowTag failed");
+                return ERR_INVALID_DATA;
+            }
+            bool enable = false;
+            if (!data.ReadBool(enable)) {
+                TLOGE(WmsLogTag::DMS, "Read enable failed");
+                return ERR_INVALID_DATA;
+            }
+            DMError ret = SetScreenPrivacyWindowTagSwitch(screenId, privacyWindowTag, enable);
+            if (!reply.WriteInt32(static_cast<int32_t>(ret))) {
+                TLOGE(WmsLogTag::DMS, "Write reault failed");
+                return ERR_INVALID_DATA;
+            }
+            break;
+        }
+        case DisplayManagerMessage::TRANS_ID_SYNCHRONIZED_POWER_STATUS: {
+            uint32_t stateTemp = 0;
+            if (!data.ReadUint32(stateTemp)) {
+                TLOGE(WmsLogTag::DMS, "Read state failed");
+                return ERR_INVALID_DATA;
+            }
+            ScreenPowerState state = static_cast<ScreenPowerState>(stateTemp);
+            bool res = SynchronizePowerStatus(state);
+            if (!reply.WriteBool(res)) {
+                TLOGE(WmsLogTag::DMS, "Write res failed");
+                return ERR_INVALID_DATA;
+            }
             break;
         }
         default:
@@ -1331,14 +1448,49 @@ void ScreenSessionManagerStub::ProcGetDisplaySnapshotWithOption(MessageParcel& d
     option.displayId_ = static_cast<DisplayId>(data.ReadUint64());
     option.isNeedNotify_ = static_cast<bool>(data.ReadBool());
     option.isNeedPointer_ = static_cast<bool>(data.ReadBool());
-    if(!data.ReadUInt64Vector(&option.blackList_)) {
-        TLOGE(WmsLogTag::DMS, "Read node blackList failed");
+    if (!data.ReadUInt64Vector(&option.surfaceNodesList_)) {
+        TLOGE(WmsLogTag::DMS, "Read node surfaceNodesList failed");
         return;
     }
     option.isCaptureFullOfScreen_ = static_cast<bool>(data.ReadBool());
     DmErrorCode errCode = DmErrorCode::DM_OK;
     std::shared_ptr<Media::PixelMap> capture = GetDisplaySnapshotWithOption(option, &errCode);
     reply.WriteParcelable(capture == nullptr ? nullptr : capture.get());
+    static_cast<void>(reply.WriteInt32(static_cast<int32_t>(errCode)));
+}
+
+void ScreenSessionManagerStub::ProcGetDisplayHDRSnapshotWithOption(MessageParcel& data, MessageParcel& reply)
+{
+    CaptureOption option;
+    option.displayId_ = DISPLAY_ID_INVALID;
+    option.isNeedNotify_ = false;
+    option.isCaptureFullOfScreen_ = false;
+    if (!data.ReadUint64(option.displayId_)) {
+        TLOGE(WmsLogTag::DMS, "Read displayId failed");
+        return;
+    }
+    if (!data.ReadBool(option.isNeedNotify_)) {
+        TLOGE(WmsLogTag::DMS, "Read isNeedNotify failed");
+        return;
+    }
+    if (!data.ReadBool(option.isCaptureFullOfScreen_)) {
+        TLOGE(WmsLogTag::DMS, "Read isCaptureFullOfScreen failed");
+        return;
+    }
+    if (!data.ReadUInt64Vector(&option.surfaceNodesList_)) {
+        TLOGE(WmsLogTag::DMS, "Read surfaceNodesList failed");
+        return;
+    }
+    DmErrorCode errCode = DmErrorCode::DM_OK;
+    std::vector<std::shared_ptr<Media::PixelMap>> captureVec = GetDisplayHDRSnapshotWithOption(option, &errCode);
+    if (captureVec.size() != PIXMAP_VECTOR_SIZE) {
+        TLOGE(WmsLogTag::DMS, "captureVec size: %{public}u", captureVec.size());
+        reply.WriteParcelable(nullptr);
+        reply.WriteParcelable(nullptr);
+    } else {
+        reply.WriteParcelable(captureVec[0] == nullptr ? nullptr : captureVec[0].get());
+        reply.WriteParcelable(captureVec[1] == nullptr ? nullptr : captureVec[1].get());
+    }
     static_cast<void>(reply.WriteInt32(static_cast<int32_t>(errCode)));
 }
 

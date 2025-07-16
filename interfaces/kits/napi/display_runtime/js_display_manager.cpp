@@ -25,6 +25,7 @@
 #include "js_display_listener.h"
 #include "js_display.h"
 #include "js_display_manager.h"
+#include "scene_board_judgement.h"
 #include "screen.h"
 #include "screen_manager.h"
 #include "surface_utils.h"
@@ -45,7 +46,7 @@ explicit JsDisplayManager(napi_env env) {
 
 static void Finalizer(napi_env env, void* data, void* hint)
 {
-    TLOGI(WmsLogTag::DMS, "Finalizer is called");
+    TLOGD(WmsLogTag::DMS, "Finalizer is called");
     std::unique_ptr<JsDisplayManager>(static_cast<JsDisplayManager*>(data));
 }
 
@@ -948,6 +949,9 @@ napi_value CreateJsCreaseRectsArrayObject(napi_env env, std::vector<DMRect> crea
 napi_value OnCreateVirtualScreen(napi_env env, napi_callback_info info)
 {
     TLOGI(WmsLogTag::DMS, "called");
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        return NapiThrowError(env, DmErrorCode::DM_ERROR_DEVICE_NOT_SUPPORT, "Device not support.");
+    }
     DmErrorCode errCode = DmErrorCode::DM_OK;
     VirtualScreenOption option;
     size_t argc = 4;
@@ -1815,9 +1819,9 @@ napi_value InitDisplaySourceMode(napi_env env)
 
 static void BindCoordinateConvertNativeFunction(napi_env env, napi_value exportObj, const char* moduleName)
 {
-    BindNativeFunction(env, exportObj, "convertRelativeCoordinateToGlobal", moduleName,
+    BindNativeFunction(env, exportObj, "convertRelativeToGlobalCoordinate", moduleName,
         JsDisplayManager::ConvertRelativeCoordinateToGlobal);
-    BindNativeFunction(env, exportObj, "convertGlobalCoordinateToRelative", moduleName,
+    BindNativeFunction(env, exportObj, "convertGlobalToRelativeCoordinate", moduleName,
         JsDisplayManager::ConvertGlobalCoordinateToRelative);
 }
 

@@ -135,6 +135,22 @@ public:
         bool isFromMoveToGlobal = false, const MoveConfiguration& moveConfiguration = {},
         const RectAnimationConfig& rectAnimationConfig = {}) { return WSError::WS_OK; }
     virtual WSError UpdateClientRect(const WSRect& rect) { return WSError::WS_OK; }
+
+    /**
+     * @brief Updates the window's rectangle in global coordinates from client-side state.
+     *
+     * This method is called internally to synchronize the window's position and size in global coordinates
+     * based on the client-side changes (e.g., from the client application or user interactions).
+     *
+     * @param rect The updated rectangle (position and size) in global coordinates.
+     * @param reason The reason for the size or position change.
+     * @return WSError::WS_OK if the update is successful; otherwise, returns the corresponding error code.
+     */
+    virtual WSError UpdateGlobalDisplayRectFromClient(const WSRect& rect, SizeChangeReason reason)
+    {
+        return WSError::WS_DO_NOTHING;
+    }
+
     virtual WMError GetGlobalScaledRect(Rect& globalScaledRect) { return WMError::WM_OK; }
     virtual WSError OnNeedAvoid(bool status) { return WSError::WS_OK; }
     virtual AvoidArea GetAvoidAreaByType(AvoidAreaType type, const WSRect& rect = WSRect::EMPTY_RECT,
@@ -190,12 +206,29 @@ public:
     virtual WSError RaiseAboveTarget(int32_t subWindowId) { return WSError::WS_OK; }
 
     /**
+     * @brief Raise main window above another.
+     *
+     * @param targetId Indicates the {@link int32_t} id of the target main window.
+     * @return Returns WSError::WS_OK if called success, otherwise failed.
+     * @permission Make sure the caller has system permission.
+     */
+    virtual WSError RaiseMainWindowAboveTarget(int32_t targetId) { return WSError::WS_OK; }
+
+    /**
      * @brief Raise the application main window to the top layer of the application.
      *
      * @return Returns WSError::WS_OK if called success, otherwise failed.
      */
     virtual WSError RaiseAppMainWindowToTop() { return WSError::WS_OK; }
     virtual WSError PendingSessionActivation(const sptr<AAFwk::SessionInfo> abilitySessionInfo)
+        { return WSError::WS_OK; }
+
+    /**
+     * @brief Pending session active batch
+     *
+     * @return Returns WSError::WS_OK if called success, otherwise failed.
+     */
+    virtual WSError BatchPendingSessionsActivation(const std::vector<sptr<AAFwk::SessionInfo>>& abilitySessionInfos)
         { return WSError::WS_OK; }
     virtual WSError TerminateSession(const sptr<AAFwk::SessionInfo> abilitySessionInfo) { return WSError::WS_OK; }
     virtual WSError SetLandscapeMultiWindow(bool isLandscapeMultiWindow) { return WSError::WS_OK; }
@@ -379,7 +412,7 @@ public:
      * @return Returns WSError::WS_OK if called success, otherwise failed.
      */
     virtual WSError OnSetImageForRecent(uint32_t imgResourceId, ImageFit ImageFit) { return WSError::WS_OK; }
-    
+
     /**
      * @brief Callback for setting to radius of window.
      *
@@ -493,7 +526,7 @@ public:
     {
         return WSError::WS_OK;
     }
-   
+
     /**
     * @brief Set sub window source
     *
@@ -511,27 +544,27 @@ public:
     virtual WSError SetFrameRectForPartialZoomIn(const Rect& frameRect) { return WSError::WS_OK; }
 
     /**
-     * @brief update the floating-ball window instance (w,h,r).
+     * @brief update the floating-ball window instance.
      *
      * @param fbTemplateInfo the template info of the floating-ball.
      */
-    virtual WSError UpdateFloatingBall(const FloatingBallTemplateInfo& fbTemplateInfo)
+    virtual WMError UpdateFloatingBall(const FloatingBallTemplateInfo& fbTemplateInfo)
     {
-        return WSError::WS_OK;
+        return WMError::WM_OK;
     }
- 
+
     virtual WMError GetFloatingBallWindowId(uint32_t& windowId)
     {
         return WMError::WM_OK;
     }
- 
+
     /**
      * @brief Close flating ball window while stopFb is called.
      *
      * Notify system that flating ball window is stopping and execute animation.
      */
     virtual void NotifyFloatingBallPrepareClose() {}
- 
+
     /**
      * @brief Notify prepare to close window
      */
@@ -539,7 +572,7 @@ public:
     {
         return WSError::WS_OK;
     }
- 
+
     virtual WMError RestoreFbMainWindow(const std::shared_ptr<AAFwk::Want>& want)
     {
         return WMError::WM_OK;

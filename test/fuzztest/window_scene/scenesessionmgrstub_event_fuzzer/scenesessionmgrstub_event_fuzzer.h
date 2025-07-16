@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,27 +13,9 @@
  * limitations under the License.
  */
 
-#include "session_permission.h"
-#include "mock_session_permission.h"
+#ifndef TEST_FUZZTEST_SESSION_STUB_BASE_FUZZER_H
+#define TEST_FUZZTEST_SESSION_STUB_BASE_FUZZER_H
 
-namespace OHOS {
-namespace {
-bool g_isStartedByUIExtensionFlag = false;
-}
-namespace Rosen {
-void MockSessionPermission::ClearAllFlag()
-{
-    g_isStartedByUIExtensionFlag = false;
-}
+#define FUZZ_PROJECT_NAME "scenesessionmgrstub_event_fuzzer"
 
-void MockSessionPermission::SetIsStartedByUIExtensionFlag(const bool isStartedByUIExtensionFlag)
-{
-    g_isStartedByUIExtensionFlag = isStartedByUIExtensionFlag;
-}
-
-bool SessionPermission::IsStartedByUIExtension()
-{
-    return g_isStartedByUIExtensionFlag;
-}
-}
-}
+#endif

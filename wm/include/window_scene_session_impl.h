@@ -17,9 +17,12 @@
 #define OHOS_ROSEN_WINDOW_SCENE_SESSION_IMPL_H
 
 #include "window_session_impl.h"
+#include "window_manager.h"
 
 namespace OHOS {
 namespace Rosen {
+using NotifyWindowRecoverStateChangeFunc = std::function<void(bool isSpecificSession,
+    const WindowRecoverState& state)>;
 
 class WindowSceneSessionImpl : public WindowSessionImpl {
 public:
@@ -29,8 +32,10 @@ public:
         const sptr<Rosen::ISession>& iSession, const std::string& identityToken = "",
         bool isModuleAbilityHookEnd = false) override;
     WMError Show(uint32_t reason = 0, bool withAnimation = false, bool withFocus = true) override;
+    WMError Show(uint32_t reason, bool withAnimation, bool withFocus, bool waitAttach) override;
     WMError ShowKeyboard(KeyboardEffectOption effectOption) override;
     WMError Hide(uint32_t reason, bool withAnimation, bool isFromInnerkits) override;
+    WMError Hide(uint32_t reason, bool withAnimation, bool isFromInnerkits, bool waitDetach) override;
     WMError Destroy(bool needNotifyServer, bool needClearListener = true, uint32_t reason = 0) override;
     WMError DestroyHookWindow();
     WMError NotifyDrawingCompleted() override;
@@ -50,6 +55,7 @@ public:
         MoveConfiguration moveConfiguration = {}) override;
     WMError MoveToAsync(int32_t x, int32_t y, MoveConfiguration moveConfiguration = {}) override;
     WMError MoveWindowToGlobal(int32_t x, int32_t y, MoveConfiguration moveConfiguration = {}) override;
+    WMError MoveWindowToGlobalDisplay(int32_t x, int32_t y, MoveConfiguration moveConfiguration = {}) override;
     WMError GetGlobalScaledRect(Rect& globalScaledRect) override;
     WMError Resize(uint32_t width, uint32_t height,
         const RectAnimationConfig& rectAnimationConfig = {}) override;
@@ -58,7 +64,7 @@ public:
     WMError SetWindowAnchorInfo(const WindowAnchorInfo& windowAnchorInfo) override;
     WMError SetFollowParentWindowLayoutEnabled(bool isFollow) override;
     WSError NotifyLayoutFinishAfterWindowModeChange(WindowMode mode) override;
-    WMError SetFrameRectForParticalZoomIn(const Rect& frameRect) override;
+    WMError SetFrameRectForPartialZoomIn(const Rect& frameRect) override;
     WMError UpdateWindowModeForUITest(int32_t updateMode) override;
 
     /*
@@ -68,6 +74,7 @@ public:
     WMError RaiseAboveTarget(int32_t subWindowId) override;
     WMError SetSubWindowZLevel(int32_t zLevel) override;
     WMError GetSubWindowZLevel(int32_t& zLevel) override;
+    WMError RaiseMainWindowAboveTarget(int32_t targetId) override;
 
     void PerformBack() override;
     WMError SetAspectRatio(float ratio) override;
@@ -137,7 +144,7 @@ public:
     void NotifySessionForeground(uint32_t reason, bool withAnimation) override;
     void NotifySessionBackground(uint32_t reason, bool withAnimation, bool isFromInnerkits) override;
     WMError NotifyPrepareClosePiPWindow() override;
-    void UpdateSubWindowState(const WindowType& type);
+    void UpdateSubWindowState(const WindowType& type, bool waitDetach = false);
     WMError SetSystemBarProperties(const std::map<WindowType, SystemBarProperty>& properties,
         const std::map<WindowType, SystemBarPropertyFlag>& propertyFlags) override;
     WMError GetSystemBarProperties(std::map<WindowType, SystemBarProperty>& properties) override;
@@ -341,6 +348,7 @@ protected:
      */
     WMError RecoverAndConnectSpecificSession();
     WMError RecoverAndReconnectSceneSession();
+    void RegisterWindowRecoverStateChangeListener();
 
 private:
     WMError DestroyInner(bool needNotifyServer);
@@ -380,6 +388,7 @@ private:
     void CalculateNewLimitsByRatio(WindowLimits& newLimits, WindowLimits& customizedLimits);
     void NotifyDisplayInfoChange(const sptr<DisplayInfo>& info = nullptr);
     void UpdateDensityInner(const sptr<DisplayInfo>& info = nullptr);
+    sptr<DisplayInfo> GetDisplayInfo() const;
 
     /*
      * Window Input Event
@@ -390,6 +399,10 @@ private:
      * Window Recover
      */
     void RegisterSessionRecoverListener(bool isSpecificSession);
+    void OnWindowRecoverStateChange(bool isSpecificSession, const WindowRecoverState& state);
+    void UpdateStartRecoverProperty(bool isSpecificSession);
+    void UpdateFinishRecoverProperty(bool isSpecificSession);
+    NotifyWindowRecoverStateChangeFunc windowRecoverStateChangeFunc_;
 
     /*
      * Window Layout
@@ -416,7 +429,7 @@ private:
     uint32_t setSameSystembarPropertyCnt_ = 0;
     std::atomic<bool> isDefaultDensityEnabled_ = false;
     std::atomic<uint32_t> getAvoidAreaCnt_ = 0;
-    bool enableImmersiveMode_ = false;
+    std::atomic<bool> enableImmersiveMode_ = false;
     bool titleHoverShowEnabled_ = true;
     bool dockHoverShowEnabled_ = true;
     void PreLayoutOnShow(WindowType type, const sptr<DisplayInfo>& info = nullptr);
@@ -501,6 +514,7 @@ private:
     void NotifyFreeMultiWindowModeResume();
     std::string TransferLifeCycleEventToString(LifeCycleEvent type) const;
     void RecordLifeCycleExceptionEvent(LifeCycleEvent event, WMError erCode) const;
+    WindowLifeCycleInfo GetWindowLifecycleInfo() const;
 
     /**
      * Window Transition Animation For PC

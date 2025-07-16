@@ -17,17 +17,20 @@
 #include <gmock/gmock.h>
 #include <ipc_types.h>
 #include <pointer_event.h>
-#include "iremote_object_mocker.h"
-#include "mock/mock_session_stub.h"
-#include "session/host/include/zidl/session_stub.h"
+#include <ui/rs_surface_node.h>
 #include "ability_start_setting.h"
+#include "iremote_object_mocker.h"
+#include "mock/mock_session_stage.h"
+#include "mock/mock_session_stub.h"
+#include "mock/mock_window_event_channel.h"
 #include "parcel/accessibility_event_info_parcel.h"
 #include "session/host/include/zidl/session_ipc_interface_code.h"
-#include "want.h"
-#include "ws_common.h"
-#include "wm_common.h"
-#include "ui/rs_canvas_node.h"
+#include "session/host/include/zidl/session_stub.h"
 #include "transaction/rs_transaction.h"
+#include "want.h"
+#include "wm_common.h"
+#include "ws_common.h"
+#include "ui/rs_canvas_node.h"
 
 using namespace testing;
 using namespace testing::ext;
@@ -452,6 +455,10 @@ HWTEST_F(SessionStubTest, ProcessRemoteRequestTest08, TestSize.Level1)
     res = session_->ProcessRemoteRequest(
         static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_GET_FLOATING_BALL_WINDOW_ID), data, reply, option);
     ASSERT_EQ(ERR_NONE, res);
+    data.WriteParcelable(nullptr);
+    res = session_->ProcessRemoteRequest(
+    static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_SET_WINDOW_ANCHOR_INFO), data, reply, option);
+    ASSERT_EQ(ERR_INVALID_DATA, res);
 }
 
 /**
@@ -961,6 +968,24 @@ HWTEST_F(SessionStubTest, HandlePendingSessionActivation, TestSize.Level1)
 }
 
 /**
+ * @tc.name: WindowCreateParams
+ * @tc.desc: sessionStub WindowCreateParams
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStubTest, WindowCreateParams, TestSize.Level1)
+{
+    MessageParcel data;
+    auto windowCreateParams = std::make_shared<WindowCreateParams>();
+    windowCreateParams->animationParams = std::make_shared<StartAnimationOptions>();
+    windowCreateParams->animationParams->animationType = AnimationType::FADE_IN;
+    windowCreateParams->animationSystemParams = std::make_shared<StartAnimationSystemOptions>();
+    data.WriteParcelable(windowCreateParams.get());
+    auto windowCreateParamsRead = std::make_shared<WindowCreateParams>();
+    windowCreateParamsRead.reset(data.ReadParcelable<WindowCreateParams>());
+    EXPECT_EQ(windowCreateParamsRead->animationParams->animationType, AnimationType::FADE_IN);
+}
+
+/**
  * @tc.name: HandleGetGlobalScaledRect
  * @tc.desc: sessionStub HandleGetGlobalScaledRect
  * @tc.type: FUNC
@@ -1451,6 +1476,24 @@ HWTEST_F(SessionStubTest, HandleSetFollowParentWindowLayoutEnabled, Function | S
 }
 
 /**
+ * @tc.name: HandleSetWindowAnchorInfo
+ * @tc.desc: sessionStub HandleSetWindowAnchorInfo
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStubTest, HandleSetWindowAnchorInfo, Function | SmallTest | Level2)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    auto result = session_->HandleSetWindowAnchorInfo(data, reply);
+    ASSERT_EQ(result, ERR_INVALID_DATA);
+
+    WindowAnchorInfo windowAnchor;
+    data.WriteParcelable(&windowAnchor);
+    result = session_->HandleSetWindowAnchorInfo(data, reply);
+    ASSERT_EQ(result, ERR_NONE);
+}
+
+/**
  * @tc.name: HandleSetGestureBackEnabled
  * @tc.desc: sessionStub HandleSetGestureBackEnabled
  * @tc.type: FUNC
@@ -1479,11 +1522,14 @@ HWTEST_F(SessionStubTest, HandleSetSupportedWindowModes, Function | SmallTest | 
                                                                         AppExecFwk::SupportWindowMode::SPLIT,
                                                                         AppExecFwk::SupportWindowMode::FLOATING };
     auto result = session_->HandleSetSupportedWindowModes(data, reply);
-    ASSERT_EQ(result, ERR_INVALID_DATA);
-    data.WriteUint32(supportedWindowModes.size());
-    data.WriteInt32(static_cast<int32_t>(supportedWindowModes[0]));
+    EXPECT_EQ(result, ERR_INVALID_DATA);
+    uint32_t size = supportedWindowModes.size();
+    data.WriteUint32(size);
+    for (int i = 0; i < size; i++) {
+        data.WriteInt32(static_cast<int32_t>(supportedWindowModes[i]));
+    }
     result = session_->HandleSetSupportedWindowModes(data, reply);
-    ASSERT_EQ(result, ERR_NONE);
+    EXPECT_EQ(result, ERR_NONE);
 }
 
 /**
@@ -1728,6 +1774,231 @@ HWTEST_F(SessionStubTest, HandleGetFloatingBallWindowId, Function | SmallTest | 
     data.WriteParcelable(nullptr);
     auto result = session_->HandleGetFloatingBallWindowId(data, reply);
     ASSERT_EQ(result, ERR_NONE);
+}
+
+/**
+ * @tc.name: HandleUpdateGlobalDisplayRectFromClientWithInvalidRect
+ * @tc.desc: Verify HandleUpdateGlobalDisplayRectFromClient with invalid rect
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStubTest, HandleUpdateGlobalDisplayRectFromClientWithInvalidRect, TestSize.Level1)
+{
+    uint32_t code = static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_UPDATE_GLOBAL_DISPLAY_RECT);
+    MessageParcel reply;
+    MessageOption option;
+    MessageParcel data;
+    data.WriteInt32(100); // posX
+    data.WriteInt32(200); // posY
+    data.WriteInt32(300); // width
+    // missing height
+    EXPECT_EQ(ERR_INVALID_DATA, session_->ProcessRemoteRequest(code, data, reply, option));
+}
+
+/**
+ * @tc.name: HandleUpdateGlobalDisplayRectFromClientWithInvalidReason
+ * @tc.desc: Verify that ProcessRemoteRequest rejects missing or invalid reason values
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStubTest, HandleUpdateGlobalDisplayRectFromClientWithInvalidReason, TestSize.Level1)
+{
+    constexpr uint32_t code = static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_UPDATE_GLOBAL_DISPLAY_RECT);
+    MessageOption option;
+
+    auto writeRect = [](MessageParcel& data) {
+        data.WriteInt32(10); // posX
+        data.WriteInt32(20); // posY
+        data.WriteInt32(300); // width
+        data.WriteInt32(400); // height
+    };
+
+    // Case 1: Missing reason field
+    {
+        MessageParcel data;
+        MessageParcel reply;
+        writeRect(data);
+        EXPECT_EQ(session_->ProcessRemoteRequest(code, data, reply, option), ERR_INVALID_DATA);
+    }
+
+    // Case 2: reason < SizeChangeReason::UNDEFINED
+    {
+        MessageParcel data;
+        MessageParcel reply;
+        writeRect(data);
+        data.WriteUint32(static_cast<uint32_t>(SizeChangeReason::UNDEFINED) - 1);
+        EXPECT_EQ(session_->ProcessRemoteRequest(code, data, reply, option), ERR_INVALID_DATA);
+    }
+
+    // Case 3: reason == SizeChangeReason::END (boundary overflow)
+    {
+        MessageParcel data;
+        MessageParcel reply;
+        writeRect(data);
+        data.WriteUint32(static_cast<uint32_t>(SizeChangeReason::END));
+        EXPECT_EQ(session_->ProcessRemoteRequest(code, data, reply, option), ERR_INVALID_DATA);
+    }
+
+    // Case 4: reason > SizeChangeReason::END
+    {
+        MessageParcel data;
+        MessageParcel reply;
+        writeRect(data);
+        data.WriteUint32(static_cast<uint32_t>(SizeChangeReason::END) + 1);
+        EXPECT_EQ(session_->ProcessRemoteRequest(code, data, reply, option), ERR_INVALID_DATA);
+    }
+}
+
+/**
+ * @tc.name: HandleUpdateGlobalDisplayRectFromClientSuccess
+ * @tc.desc: Verify that ProcessRemoteRequest accepts valid rect and reason data
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStubTest, HandleUpdateGlobalDisplayRectFromClientSuccess, TestSize.Level1)
+{
+    constexpr int32_t posX = 100;
+    constexpr int32_t posY = 200;
+    constexpr int32_t width = 300;
+    constexpr int32_t height = 400;
+    constexpr SizeChangeReason reason = SizeChangeReason::RESIZE;
+    constexpr uint32_t code = static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_UPDATE_GLOBAL_DISPLAY_RECT);
+
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+
+    data.WriteInt32(posX);
+    data.WriteInt32(posY);
+    data.WriteInt32(width);
+    data.WriteInt32(height);
+    data.WriteUint32(static_cast<uint32_t>(reason));
+
+    EXPECT_EQ(session_->ProcessRemoteRequest(code, data, reply, option), ERR_NONE);
+}
+
+/**
+ * @tc.name: HandleConnect001
+ * @tc.desc: sessionStub HandleConnect001
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStubTest, HandleConnect001, Function | SmallTest | Level2)
+{
+    MessageParcel data;
+    MessageParcel reply;
+
+    auto result = session_->HandleConnect(data, reply);
+    EXPECT_EQ(result, ERR_INVALID_DATA);
+
+    sptr<ISessionStage> sessionStage = sptr<SessionStageMocker>::MakeSptr();
+    data.WriteRemoteObject(sessionStage->AsObject());
+    result = session_->HandleConnect(data, reply);
+    EXPECT_EQ(result, ERR_INVALID_DATA);
+
+    sptr<IWindowEventChannel> eventChannel = sptr<WindowEventChannelMocker>::MakeSptr(sessionStage);
+    data.WriteRemoteObject(sessionStage->AsObject());
+    data.WriteRemoteObject(eventChannel->AsObject());
+    result = session_->HandleConnect(data, reply);
+    EXPECT_EQ(result, ERR_INVALID_DATA);
+
+    std::string surfaceNodeName = "HandleConnectTest";
+    Rosen::RSSurfaceNodeConfig surfaceNodeConfig = { .SurfaceNodeName = surfaceNodeName};
+    std::shared_ptr<Rosen::RSSurfaceNode> rsSurfaceNode;
+    rsSurfaceNode = std::make_shared<Rosen::RSSurfaceNode>(surfaceNodeConfig, true);
+    data.WriteRemoteObject(sessionStage->AsObject());
+    data.WriteRemoteObject(eventChannel->AsObject());
+    rsSurfaceNode->Marshalling(data);
+    result = session_->HandleConnect(data, reply);
+    EXPECT_EQ(result, ERR_INVALID_DATA);
+
+    data.WriteRemoteObject(sessionStage->AsObject());
+    data.WriteRemoteObject(eventChannel->AsObject());
+    rsSurfaceNode->Marshalling(data);
+    data.WriteBool(false);
+    result = session_->HandleConnect(data, reply);
+    EXPECT_EQ(result, ERR_INVALID_DATA);
+}
+
+/**
+ * @tc.name: HandleConnect002
+ * @tc.desc: sessionStub HandleConnect002
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStubTest, HandleConnect002, Function | SmallTest | Level2)
+{
+    MessageParcel data;
+    MessageParcel reply;
+
+    sptr<ISessionStage> sessionStage = sptr<SessionStageMocker>::MakeSptr();
+    sptr<IWindowEventChannel> eventChannel = sptr<WindowEventChannelMocker>::MakeSptr(sessionStage);
+    Rosen::RSSurfaceNodeConfig surfaceNodeConfig = { .SurfaceNodeName = "HandleConnectTest"};
+    std::shared_ptr<Rosen::RSSurfaceNode> rsSurfaceNode;
+    rsSurfaceNode = std::make_shared<Rosen::RSSurfaceNode>(surfaceNodeConfig, true);
+
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    EXPECT_NE(property, nullptr);
+    property->SetTokenState(true);
+    data.WriteRemoteObject(sessionStage->AsObject());
+    data.WriteRemoteObject(eventChannel->AsObject());
+    rsSurfaceNode->Marshalling(data);
+    data.WriteBool(true);
+    auto result = session_->HandleConnect(data, reply);
+    EXPECT_EQ(result, ERR_INVALID_DATA);
+
+    data.WriteRemoteObject(sessionStage->AsObject());
+    data.WriteRemoteObject(eventChannel->AsObject());
+    rsSurfaceNode->Marshalling(data);
+    data.WriteBool(true);
+    data.WriteParcelable(property.GetRefPtr());
+    result = session_->HandleConnect(data, reply);
+    EXPECT_EQ(result, ERR_INVALID_DATA);
+
+    sptr<IRemoteObject> token = nullptr;
+    data.WriteRemoteObject(sessionStage->AsObject());
+    data.WriteRemoteObject(eventChannel->AsObject());
+    rsSurfaceNode->Marshalling(data);
+    data.WriteBool(true);
+    data.WriteParcelable(property.GetRefPtr());
+    data.WriteRemoteObject(token);
+    result = session_->HandleConnect(data, reply);
+    EXPECT_EQ(result, ERR_INVALID_DATA);
+}
+
+/**
+ * @tc.name: HandleConnect003
+ * @tc.desc: sessionStub HandleConnect003
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStubTest, HandleConnect003, Function | SmallTest | Level2)
+{
+    MessageParcel data;
+    MessageParcel reply;
+
+    sptr<ISessionStage> sessionStage = sptr<SessionStageMocker>::MakeSptr();
+    sptr<IWindowEventChannel> eventChannel = sptr<WindowEventChannelMocker>::MakeSptr(sessionStage);
+    Rosen::RSSurfaceNodeConfig surfaceNodeConfig = { .SurfaceNodeName = "HandleConnectTest"};
+    std::shared_ptr<Rosen::RSSurfaceNode> rsSurfaceNode;
+    rsSurfaceNode = std::make_shared<Rosen::RSSurfaceNode>(surfaceNodeConfig, true);
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    property->SetTokenState(true);
+
+    sptr<IRemoteObject> token = sptr<IRemoteObjectMocker>::MakeSptr();
+    data.WriteRemoteObject(sessionStage->AsObject());
+    data.WriteRemoteObject(eventChannel->AsObject());
+    rsSurfaceNode->Marshalling(data);
+    data.WriteBool(true);
+    data.WriteParcelable(property.GetRefPtr());
+    data.WriteRemoteObject(token);
+    auto result = session_->HandleConnect(data, reply);
+    EXPECT_EQ(result, ERR_INVALID_DATA);
+
+    std::string identityToken = "HandleConnectTest";
+    data.WriteRemoteObject(sessionStage->AsObject());
+    data.WriteRemoteObject(eventChannel->AsObject());
+    rsSurfaceNode->Marshalling(data);
+    data.WriteBool(true);
+    data.WriteParcelable(property.GetRefPtr());
+    data.WriteRemoteObject(token);
+    data.WriteString(identityToken);
+    result = session_->HandleConnect(data, reply);
+    EXPECT_EQ(result, ERR_NONE);
 }
 } // namespace
 } // namespace Rosen

@@ -26,6 +26,13 @@ const std::string WINDOW_RECT_CHANGE_CB = "rectChange";
 const std::string AVOID_AREA_CHANGE_CB = "avoidAreaChange";
 const std::string WINDOW_STAGE_EVENT_CB = "windowStageEvent";
 const std::string WINDOW_EVENT_CB = "windowEvent";
+const std::string WINDOW_DISPLAYID_CHANGE_CB = "displayIdChange";
+const std::string SYSTEM_DENSITY_CHANGE_CB = "systemDensityChange";
+const std::string SCREENSHOT_EVENT_CB = "screenshot";
+const std::string EXTENSION_SECURE_LIMIT_CHANGE_CB = "uiExtensionSecureLimitChange";
+const std::string KEYBOARD_DID_SHOW_CB = "keyboardDidShow";
+const std::string KEYBOARD_DID_HIDE_CB = "keyboardDidHide";
+const std::string KEYBOARD_HEIGHT_CHANGE_CB = "keyboardHeightChange";
 }
 
 JsExtensionWindowRegisterManager::JsExtensionWindowRegisterManager()
@@ -36,6 +43,13 @@ JsExtensionWindowRegisterManager::JsExtensionWindowRegisterManager()
         {WINDOW_RECT_CHANGE_CB, ListenerType::WINDOW_RECT_CHANGE_CB},
         {AVOID_AREA_CHANGE_CB, ListenerType::AVOID_AREA_CHANGE_CB},
         {WINDOW_EVENT_CB, ListenerType::WINDOW_EVENT_CB},
+        {WINDOW_DISPLAYID_CHANGE_CB, ListenerType::WINDOW_DISPLAYID_CHANGE_CB},
+        {SYSTEM_DENSITY_CHANGE_CB, ListenerType::SYSTEM_DENSITY_CHANGE_CB},
+        {SCREENSHOT_EVENT_CB, ListenerType::SCREENSHOT_EVENT_CB},
+        {EXTENSION_SECURE_LIMIT_CHANGE_CB, ListenerType::EXTENSION_SECURE_LIMIT_CHANGE_CB},
+        {KEYBOARD_DID_SHOW_CB, ListenerType::KEYBOARD_DID_SHOW_CB},
+        {KEYBOARD_DID_HIDE_CB, ListenerType::KEYBOARD_DID_HIDE_CB},
+        {KEYBOARD_HEIGHT_CHANGE_CB, ListenerType::KEYBOARD_HEIGHT_CHANGE_CB},
     };
     // white register list for window stage
     listenerCodeMap_[CaseType::CASE_STAGE] = {
@@ -110,6 +124,125 @@ WmErrorCode JsExtensionWindowRegisterManager::ProcessLifeCycleEventRegister(sptr
     return ret;
 }
 
+WmErrorCode JsExtensionWindowRegisterManager::ProcessDisplayIdChangeRegister(
+    const sptr<JsExtensionWindowListener>& listener, const sptr<Window>& window, bool isRegister)
+{
+    if (window == nullptr) {
+        TLOGE(WmsLogTag::WMS_UIEXT, "Window is nullptr");
+        return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
+    }
+    IDisplayIdChangeListenerSptr thisListener(listener);
+    WmErrorCode ret = WmErrorCode::WM_OK;
+    if (isRegister) {
+        ret = WM_JS_TO_ERROR_CODE_MAP.at(window->RegisterDisplayIdChangeListener(thisListener));
+    } else {
+        ret = WM_JS_TO_ERROR_CODE_MAP.at(window->UnregisterDisplayIdChangeListener(thisListener));
+    }
+    return ret;
+}
+
+WmErrorCode JsExtensionWindowRegisterManager::ProcessSystemDensityChangeRegister(
+    const sptr<JsExtensionWindowListener>& listener, const sptr<Window>& window, bool isRegister)
+{
+    if (window == nullptr) {
+        TLOGE(WmsLogTag::WMS_UIEXT, "Window is nullptr");
+        return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
+    }
+    ISystemDensityChangeListenerSptr thisListener(listener);
+    WmErrorCode ret = WmErrorCode::WM_OK;
+    if (isRegister) {
+        ret = WM_JS_TO_ERROR_CODE_MAP.at(window->RegisterSystemDensityChangeListener(thisListener));
+    } else {
+        ret = WM_JS_TO_ERROR_CODE_MAP.at(window->UnregisterSystemDensityChangeListener(thisListener));
+    }
+    return ret;
+}
+
+WmErrorCode JsExtensionWindowRegisterManager::ProcessScreenshotRegister(
+    const sptr<JsExtensionWindowListener>& listener, const sptr<Window>& window, bool isRegister)
+{
+    if (window == nullptr) {
+        TLOGE(WmsLogTag::WMS_UIEXT, "Window is nullptr");
+        return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
+    }
+    sptr<IScreenshotListener> thisListener(listener);
+    WmErrorCode ret = WmErrorCode::WM_OK;
+    if (isRegister) {
+        ret = WM_JS_TO_ERROR_CODE_MAP.at(window->RegisterScreenshotListener(thisListener));
+    } else {
+        ret = WM_JS_TO_ERROR_CODE_MAP.at(window->UnregisterScreenshotListener(thisListener));
+    }
+    return ret;
+}
+
+WmErrorCode JsExtensionWindowRegisterManager::ProcessExtensionSecureLimitChangeRegister(
+    const sptr<JsExtensionWindowListener>& listener, const sptr<Window>& window, bool isRegister)
+{
+    if (window == nullptr) {
+        TLOGE(WmsLogTag::WMS_UIEXT, "Window is nullptr");
+        return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
+    }
+    sptr<IExtensionSecureLimitChangeListener> thisListener(listener);
+    WmErrorCode ret = WmErrorCode::WM_OK;
+    if (isRegister) {
+        ret = WM_JS_TO_ERROR_CODE_MAP.at(window->RegisterExtensionSecureLimitChangeListener(thisListener));
+    } else {
+        ret = WM_JS_TO_ERROR_CODE_MAP.at(window->UnregisterExtensionSecureLimitChangeListener(thisListener));
+    }
+    return ret;
+}
+
+WmErrorCode JsExtensionWindowRegisterManager::ProcessKeyboardDidShowRegister(
+    const sptr<JsExtensionWindowListener>& listener, const sptr<Window>& window, bool isRegister)
+{
+    if (window == nullptr) {
+        TLOGE(WmsLogTag::WMS_UIEXT, "Window is nullptr");
+        return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
+    }
+    sptr<IKeyboardDidShowListener> thisListener(listener);
+    WmErrorCode ret = WmErrorCode::WM_OK;
+    if (isRegister) {
+        ret = WM_JS_TO_ERROR_CODE_MAP.at(window->RegisterKeyboardDidShowListener(thisListener));
+    } else {
+        ret = WM_JS_TO_ERROR_CODE_MAP.at(window->UnregisterKeyboardDidShowListener(thisListener));
+    }
+    return ret;
+}
+
+WmErrorCode JsExtensionWindowRegisterManager::ProcessKeyboardDidHideRegister(
+    const sptr<JsExtensionWindowListener>& listener, const sptr<Window>& window, bool isRegister)
+{
+    if (window == nullptr) {
+        TLOGE(WmsLogTag::WMS_UIEXT, "Window is nullptr");
+        return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
+    }
+    sptr<IKeyboardDidHideListener> thisListener(listener);
+    WmErrorCode ret = WmErrorCode::WM_OK;
+    if (isRegister) {
+        ret = WM_JS_TO_ERROR_CODE_MAP.at(window->RegisterKeyboardDidHideListener(thisListener));
+    } else {
+        ret = WM_JS_TO_ERROR_CODE_MAP.at(window->UnregisterKeyboardDidHideListener(thisListener));
+    }
+    return ret;
+}
+
+WmErrorCode JsExtensionWindowRegisterManager::ProcessOccupiedAreaChangeRegister(
+    const sptr<JsExtensionWindowListener>& listener, const sptr<Window>& window, bool isRegister)
+{
+    if (window == nullptr) {
+        TLOGE(WmsLogTag::WMS_UIEXT, "Window is nullptr");
+        return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
+    }
+    sptr<IOccupiedAreaChangeListener> thisListener(listener);
+    WmErrorCode ret = WmErrorCode::WM_OK;
+    if (isRegister) {
+        ret = WM_JS_TO_ERROR_CODE_MAP.at(window->RegisterOccupiedAreaChangeListener(thisListener));
+    } else {
+        ret = WM_JS_TO_ERROR_CODE_MAP.at(window->UnregisterOccupiedAreaChangeListener(thisListener));
+    }
+    return ret;
+}
+
 bool JsExtensionWindowRegisterManager::IsCallbackRegistered(napi_env env, std::string type, napi_value jsListenerObject)
 {
     if (jsCbMap_.empty() || jsCbMap_.find(type) == jsCbMap_.end()) {
@@ -128,6 +261,16 @@ bool JsExtensionWindowRegisterManager::IsCallbackRegistered(napi_env env, std::s
     return false;
 }
 
+WmErrorCode JsExtensionWindowRegisterManager::AtomicServiceRegisterListener(sptr<Window> window, std::string type,
+    CaseType caseType, napi_env env, napi_value value)
+{
+    std::lock_guard<std::mutex> lock(mtx_);
+    if (IsCallbackRegistered(env, type, value)) {
+        return WmErrorCode::WM_OK;
+    }
+    return RegisterListenerInner(window, type, caseType, env, value);
+}
+
 WmErrorCode JsExtensionWindowRegisterManager::RegisterListener(sptr<Window> window, std::string type,
     CaseType caseType, napi_env env, napi_value value)
 {
@@ -135,6 +278,12 @@ WmErrorCode JsExtensionWindowRegisterManager::RegisterListener(sptr<Window> wind
     if (IsCallbackRegistered(env, type, value)) {
         return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
     }
+    return RegisterListenerInner(window, type, caseType, env, value);
+}
+
+WmErrorCode JsExtensionWindowRegisterManager::RegisterListenerInner(sptr<Window> window, std::string type,
+    CaseType caseType, napi_env env, napi_value value)
+{
     if (listenerCodeMap_[caseType].count(type) == 0) {
         TLOGE(WmsLogTag::WMS_UIEXT, "Type %{public}s is not supported", type.c_str());
         return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
@@ -157,6 +306,59 @@ WmErrorCode JsExtensionWindowRegisterManager::RegisterListener(sptr<Window> wind
     jsCbMap_[type][callbackRef] = extensionWindowListener;
     TLOGI(WmsLogTag::WMS_UIEXT, "Register type %{public}s success! callback map size: %{public}zu", type.c_str(),
           jsCbMap_[type].size());
+    return WmErrorCode::WM_OK;
+}
+
+
+WmErrorCode JsExtensionWindowRegisterManager::AtomicServiceUnregisterListener(sptr<Window> window, std::string type,
+    CaseType caseType, napi_env env, napi_value value)
+{
+    std::lock_guard<std::mutex> lock(mtx_);
+    if (jsCbMap_.empty() || jsCbMap_.find(type) == jsCbMap_.end()) {
+        TLOGE(WmsLogTag::WMS_UIEXT, "Type %{public}s was not registered", type.c_str());
+        return WmErrorCode::WM_OK;
+    }
+    if (listenerCodeMap_[caseType].count(type) == 0) {
+        TLOGE(WmsLogTag::WMS_UIEXT, "Type %{public}s is not supported", type.c_str());
+        return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
+    }
+    if (value == nullptr) {
+        for (auto it = jsCbMap_[type].begin(); it != jsCbMap_[type].end();) {
+            WmErrorCode ret = ProcessRegister(caseType, it->second, window, type, false);
+            if (ret != WmErrorCode::WM_OK) {
+                TLOGE(WmsLogTag::WMS_UIEXT, "Atomic Unregister type %{public}s failed, no value", type.c_str());
+                return ret;
+            }
+            jsCbMap_[type].erase(it++);
+        }
+    } else {
+        bool findFlag = false;
+        for (auto it = jsCbMap_[type].begin(); it != jsCbMap_[type].end(); ++it) {
+            bool isEquals = false;
+            napi_strict_equals(env, value, it->first->GetNapiValue(), &isEquals);
+            if (!isEquals) {
+                continue;
+            }
+            findFlag = true;
+            WmErrorCode ret = ProcessRegister(caseType, it->second, window, type, false);
+            if (ret != WmErrorCode::WM_OK) {
+                TLOGE(WmsLogTag::WMS_UIEXT, "Atomic Unregister type %{public}s failed", type.c_str());
+                return ret;
+            }
+            jsCbMap_[type].erase(it);
+            break;
+        }
+        if (!findFlag) {
+            TLOGW(WmsLogTag::WMS_UIEXT,
+                "Atomic Unregister type %{public}s failed because not found callback!", type.c_str());
+            return WmErrorCode::WM_OK;
+        }
+    }
+    TLOGI(WmsLogTag::WMS_UIEXT, "Atomic Unregister type %{public}s success! callback map size: %{public}zu",
+        type.c_str(), jsCbMap_[type].size());
+    if (jsCbMap_[type].empty()) {
+        jsCbMap_.erase(type);
+    }
     return WmErrorCode::WM_OK;
 }
 
@@ -231,6 +433,27 @@ WmErrorCode JsExtensionWindowRegisterManager::ProcessRegister(CaseType caseType,
                 break;
             case ListenerType::WINDOW_EVENT_CB:
                 ret = ProcessLifeCycleEventRegister(listener, window, isRegister);
+                break;
+            case ListenerType::WINDOW_DISPLAYID_CHANGE_CB:
+                ret = ProcessDisplayIdChangeRegister(listener, window, isRegister);
+                break;
+            case ListenerType::SYSTEM_DENSITY_CHANGE_CB:
+                ret = ProcessSystemDensityChangeRegister(listener, window, isRegister);
+                break;
+            case ListenerType::SCREENSHOT_EVENT_CB:
+                ret = ProcessScreenshotRegister(listener, window, isRegister);
+                break;
+            case ListenerType::EXTENSION_SECURE_LIMIT_CHANGE_CB:
+                ret = ProcessExtensionSecureLimitChangeRegister(listener, window, isRegister);
+                break;
+            case ListenerType::KEYBOARD_DID_SHOW_CB:
+                ret = ProcessKeyboardDidShowRegister(listener, window, isRegister);
+                break;
+            case ListenerType::KEYBOARD_DID_HIDE_CB:
+                ret = ProcessKeyboardDidHideRegister(listener, window, isRegister);
+                break;
+            case ListenerType::KEYBOARD_HEIGHT_CHANGE_CB:
+                ret = ProcessOccupiedAreaChangeRegister(listener, window, isRegister);
                 break;
             default:
                 break;

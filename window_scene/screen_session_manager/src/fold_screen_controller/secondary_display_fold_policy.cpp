@@ -13,10 +13,12 @@
  * limitations under the License.
  */
 #include "fold_screen_controller/secondary_display_fold_policy.h"
+#include "fold_screen_state_internel.h"
 #include <hisysevent.h>
 #include <hitrace_meter.h>
 #include <transaction/rs_interfaces.h>
 #include <parameters.h>
+#include "rs_adapter.h"
 #include "session/screen/include/screen_session.h"
 #include "screen_session_manager.h"
 #include "screen_scene_config.h"
@@ -32,12 +34,21 @@
 namespace OHOS::Rosen {
 namespace {
 const ScreenId SCREEN_ID_FULL = 0;
+const ScreenId SCREEN_ID_MAIN = 5;
+const int32_t REMOVE_DISPLAY_NODE = 0;
+const int32_t ADD_DISPLAY_NODE = 1;
 const int32_t MAIN_STATUS_WIDTH = 0;
 const int32_t FULL_STATUS_WIDTH = 1;
 const int32_t GLOBAL_FULL_STATUS_WIDTH = 2;
 const int32_t SCREEN_HEIGHT = 3;
 const int32_t FULL_STATUS_OFFSET_X = 4;
 constexpr uint32_t HALF_DIVIDER = 2;
+constexpr float MAIN_DISPLAY_ROTATION_DEGREE = 180;
+constexpr float ROTATION_TRANSLATE_X = 612;
+constexpr float ROTATION_TRANSLATE_Y = -612;
+constexpr int32_t FOLD_CREASE_RECT_SIZE = 8; // numbers of parameter on the current device is 8
+const std::string g_FoldScreenRect = system::GetParameter("const.display.foldscreen.crease_region", "");
+const std::string FOLD_CREASE_DELIMITER = ",;";
 #ifdef TP_FEATURE_ENABLE
 const int32_t TP_TYPE = 12;
 const char* STATUS_MAIN = "version:3+main";
@@ -88,6 +99,110 @@ SecondaryDisplayFoldPolicy::SecondaryDisplayFoldPolicy(std::recursive_mutex& dis
     currentFoldCreaseRegion_ = new FoldCreaseRegion(screenIdFull, rect);
 }
 
+FoldCreaseRegion SecondaryDisplayFoldPolicy::GetStatusFullFoldCreaseRegion(bool isVertical) const
+{
+    std::vector<int32_t> foldRect = FoldScreenStateInternel::StringFoldRectSplitToInt(g_FoldScreenRect,
+        FOLD_CREASE_DELIMITER);
+    if (foldRect.size() != FOLD_CREASE_RECT_SIZE) {
+        TLOGE(WmsLogTag::DMS, "foldRect is invalid");
+        return FoldCreaseRegion(0, {});
+    }
+
+    ScreenId screenIdFull = 0;
+    std::vector<DMRect> foldCreaseRect;
+    GetStatusFullFoldCreaseRect(isVertical, foldRect, foldCreaseRect);
+    return FoldCreaseRegion(screenIdFull, foldCreaseRect);
+}
+
+void SecondaryDisplayFoldPolicy::GetStatusFullFoldCreaseRect(bool isVertical,
+    const std::vector<int32_t>& foldRect, std::vector<DMRect>& foldCreaseRect) const
+{
+    int32_t liveCreaseRegionPosX; // live Crease Region PosX
+    int32_t liveCreaseRegionPosY; // live Crease Region PosY
+    uint32_t liveCreaseRegionPosWidth; // live Crease Region PosWidth
+    uint32_t liveCreaseRegionPosHeight; // live Crease Region PosHeight
+    if (isVertical) {
+        TLOGI(WmsLogTag::DMS, "the current FoldCreaseRect is vertical");
+        liveCreaseRegionPosX = foldRect[0];
+        liveCreaseRegionPosY = foldRect[1];
+        liveCreaseRegionPosWidth = static_cast<uint32_t>(foldRect[2]);
+        liveCreaseRegionPosHeight = static_cast<uint32_t>(foldRect[3]);
+    } else {
+        TLOGI(WmsLogTag::DMS, "the current FoldCreaseRect is horizontal");
+        liveCreaseRegionPosX = foldRect[1];
+        liveCreaseRegionPosY = foldRect[0];
+        liveCreaseRegionPosWidth = static_cast<uint32_t>(foldRect[3]);
+        liveCreaseRegionPosHeight = static_cast<uint32_t>(foldRect[2]);
+    }
+    foldCreaseRect = {
+        {
+            liveCreaseRegionPosX, liveCreaseRegionPosY,
+            liveCreaseRegionPosWidth, liveCreaseRegionPosHeight
+        }
+    };
+    return;
+}
+
+FoldCreaseRegion SecondaryDisplayFoldPolicy::GetStatusGlobalFullFoldCreaseRegion(bool isVertical) const
+{
+    std::vector<int32_t> foldRect = FoldScreenStateInternel::StringFoldRectSplitToInt(g_FoldScreenRect,
+        FOLD_CREASE_DELIMITER);
+    if (foldRect.size() != FOLD_CREASE_RECT_SIZE) {
+        TLOGE(WmsLogTag::DMS, "foldRect is invalid");
+        return FoldCreaseRegion(0, {});
+    }
+
+    ScreenId screenIdFull = 0;
+    std::vector<DMRect> foldCreaseRect;
+    GetStatusGlobalFullFoldCreaseRect(isVertical, foldRect, foldCreaseRect);
+    return FoldCreaseRegion(screenIdFull, foldCreaseRect);
+}
+
+void SecondaryDisplayFoldPolicy::GetStatusGlobalFullFoldCreaseRect(bool isVertical,
+    const std::vector<int32_t>& foldRect, std::vector<DMRect>& foldCreaseRect) const
+{
+    int32_t liveCreaseRegionABPosX; // live Crease Region ABPosX
+    int32_t liveCreaseRegionABPosY; // live Crease Region ABPosY
+    uint32_t liveCreaseRegionABPosWidth; // live Crease Region ABPosWidth
+    uint32_t liveCreaseRegionABPosHeight; // live Crease Region ABPosHeight
+    int32_t liveCreaseRegionBCPosX; // live Crease Region BCPosX
+    int32_t liveCreaseRegionBCPosY; // live Crease Region BCPosY
+    uint32_t liveCreaseRegionBCPosWidth; // live Crease Region BCPosWidth
+    uint32_t liveCreaseRegionBCPosHeight; // live Crease Region BCPosHeight
+    if (isVertical) {
+        TLOGI(WmsLogTag::DMS, "the current FoldCreaseRect is vertical");
+        liveCreaseRegionABPosX = foldRect[0];
+        liveCreaseRegionABPosY = foldRect[1];
+        liveCreaseRegionABPosWidth = static_cast<uint32_t>(foldRect[2]);
+        liveCreaseRegionABPosHeight = static_cast<uint32_t>(foldRect[3]);
+        liveCreaseRegionBCPosX = foldRect[4];
+        liveCreaseRegionBCPosY = foldRect[5];
+        liveCreaseRegionBCPosWidth = static_cast<uint32_t>(foldRect[6]);
+        liveCreaseRegionBCPosHeight = static_cast<uint32_t>(foldRect[7]);
+    } else {
+        TLOGI(WmsLogTag::DMS, "the current FoldCreaseRect is horizontal");
+        liveCreaseRegionABPosX = foldRect[1];
+        liveCreaseRegionABPosY = foldRect[0];
+        liveCreaseRegionABPosWidth = static_cast<uint32_t>(foldRect[3]);
+        liveCreaseRegionABPosHeight = static_cast<uint32_t>(foldRect[2]);
+        liveCreaseRegionBCPosX = foldRect[5];
+        liveCreaseRegionBCPosY = foldRect[4];
+        liveCreaseRegionBCPosWidth = static_cast<uint32_t>(foldRect[7]);
+        liveCreaseRegionBCPosHeight = static_cast<uint32_t>(foldRect[6]);
+    }
+    foldCreaseRect = {
+        {
+            liveCreaseRegionABPosX, liveCreaseRegionABPosY,
+            static_cast<uint32_t>(liveCreaseRegionABPosWidth), static_cast<uint32_t>(liveCreaseRegionABPosHeight)
+        },
+        {
+            liveCreaseRegionBCPosX, liveCreaseRegionBCPosY,
+            static_cast<uint32_t>(liveCreaseRegionBCPosWidth), static_cast<uint32_t>(liveCreaseRegionBCPosHeight)
+        }
+    };
+    return;
+}
+
 void SecondaryDisplayFoldPolicy::ChangeScreenDisplayMode(FoldDisplayMode displayMode, DisplayModeChangeReason reason)
 {
     SetLastCacheDisplayMode(displayMode);
@@ -133,6 +248,94 @@ void SecondaryDisplayFoldPolicy::SendSensorResult(FoldStatus foldStatus)
     TLOGW(WmsLogTag::DMS, "FoldStatus: %{public}d", foldStatus);
     FoldDisplayMode displayMode = GetModeMatchStatus();
     ChangeScreenDisplayMode(displayMode);
+}
+
+void SecondaryDisplayFoldPolicy::CloseCoordinationScreen()
+{
+    std::lock_guard<std::mutex> lock(coordinationMutex_);
+    if (!ScreenSessionManager::GetInstance().GetCoordinationFlag()) {
+        TLOGW(WmsLogTag::DMS, "CloseCoordinationScreen skipped, current coordination flag is false");
+        return;
+    }
+    TLOGI(WmsLogTag::DMS, "Close Coordination Screen current mode=%{public}d", currentDisplayMode_);
+    
+    AddOrRemoveDisplayNodeToTree(SCREEN_ID_MAIN, REMOVE_DISPLAY_NODE);
+ 
+    ScreenSessionManager::GetInstance().OnScreenChange(SCREEN_ID_MAIN, ScreenEvent::DISCONNECTED);
+    ScreenSessionManager::GetInstance().SetCoordinationFlag(false);
+}
+ 
+void SecondaryDisplayFoldPolicy::ChangeScreenDisplayModeToCoordination()
+{
+    std::lock_guard<std::mutex> lock(coordinationMutex_);
+    if (ScreenSessionManager::GetInstance().GetCoordinationFlag()) {
+        TLOGW(WmsLogTag::DMS, "change displaymode to coordination skipped, current coordination flag is true");
+        return;
+    }
+    TLOGI(WmsLogTag::DMS, "change displaymode to coordination current mode=%{public}d", currentDisplayMode_);
+    
+    ScreenSessionManager::GetInstance().SetCoordinationFlag(true);
+    ScreenSessionManager::GetInstance().OnScreenChange(SCREEN_ID_MAIN, ScreenEvent::CONNECTED);
+ 
+    AddOrRemoveDisplayNodeToTree(SCREEN_ID_MAIN, ADD_DISPLAY_NODE);
+}
+ 
+void SecondaryDisplayFoldPolicy::AddOrRemoveDisplayNodeToTree(ScreenId screenId, int32_t command)
+{
+    TLOGI(WmsLogTag::DMS, "AddOrRemoveDisplayNodeToTree, screenId: %{public}" PRIu64 ", command: %{public}d",
+        screenId, command);
+    sptr<ScreenSession> screenSession = ScreenSessionManager::GetInstance().GetScreenSession(screenId);
+    if (screenSession == nullptr) {
+        TLOGE(WmsLogTag::DMS, "AddOrRemoveDisplayNodeToTree, screenSession is null");
+        return;
+    }
+    std::shared_ptr<RSDisplayNode> displayNode = screenSession->GetDisplayNode();
+    if (displayNode == nullptr) {
+        TLOGE(WmsLogTag::DMS, "AddOrRemoveDisplayNodeToTree, displayNode is null");
+        return;
+    }
+ 
+    if (command == ADD_DISPLAY_NODE) {
+        UpdateDisplayNodeBasedOnScreenId(screenId, displayNode);
+        displayNode->AddDisplayNodeToTree();
+    } else if (command == REMOVE_DISPLAY_NODE) {
+        displayNode->RemoveDisplayNodeFromTree();
+    }
+    displayNode = nullptr;
+    TLOGI(WmsLogTag::DMS, "add or remove displayNode");
+    RSTransactionAdapter::FlushImplicitTransaction(screenSession->GetRSUIContext());
+}
+ 
+void SecondaryDisplayFoldPolicy::UpdateDisplayNodeBasedOnScreenId(ScreenId screenId,
+    std::shared_ptr<RSDisplayNode> displayNode)
+{
+    if (screenId != SCREEN_ID_MAIN) {
+        return;
+    }
+    TLOGW(WmsLogTag::DMS, "UpdateDisplayNodeBasedOnScreenId: %{public}" PRIu64, screenId);
+    displayNode->SetScreenId(SCREEN_ID_FULL);
+    displayNode->SetRotation(MAIN_DISPLAY_ROTATION_DEGREE);
+    displayNode->SetTranslate({ROTATION_TRANSLATE_X, ROTATION_TRANSLATE_Y});
+    displayNode->SetFrame(0, 0, screenParams_[MAIN_STATUS_WIDTH], screenParams_[SCREEN_HEIGHT]);
+    displayNode->SetBounds(0, 0, screenParams_[MAIN_STATUS_WIDTH], screenParams_[SCREEN_HEIGHT]);
+}
+ 
+void SecondaryDisplayFoldPolicy::ExitCoordination()
+{
+    std::lock_guard<std::mutex> lock(coordinationMutex_);
+    if (!ScreenSessionManager::GetInstance().GetCoordinationFlag()) {
+        TLOGW(WmsLogTag::DMS, "ExitCoordination skipped, current coordination flag is false");
+        return;
+    }
+    ScreenSessionManager::GetInstance().SetKeyguardDrawnDoneFlag(false);
+    AddOrRemoveDisplayNodeToTree(SCREEN_ID_MAIN, REMOVE_DISPLAY_NODE);
+    ScreenSessionManager::GetInstance().OnScreenChange(SCREEN_ID_MAIN, ScreenEvent::DISCONNECTED);
+    ScreenSessionManager::GetInstance().SetCoordinationFlag(false);
+    FoldDisplayMode displayMode = GetModeMatchStatus();
+    currentDisplayMode_ = displayMode;
+    lastDisplayMode_ = displayMode;
+    TLOGI(WmsLogTag::DMS, "Exit coordination, current display mode:%{public}d", displayMode);
+    ScreenSessionManager::GetInstance().NotifyDisplayModeChanged(displayMode);
 }
 
 void SecondaryDisplayFoldPolicy::SetOnBootAnimation(bool onBootAnimation)
@@ -238,31 +441,63 @@ void SecondaryDisplayFoldPolicy::SendPropertyChangeResult(sptr<ScreenSession> sc
 {
     std::lock_guard<std::recursive_mutex> lock_info(displayInfoMutex_);
     screenProperty_ = ScreenSessionManager::GetInstance().GetPhyScreenProperty(screenId);
-    if (displayMode == FoldDisplayMode::FULL) {
-        SetStatusFullActiveRectAndTpFeature(screenProperty_);
-    } else if (displayMode == FoldDisplayMode::MAIN) {
-        reason = ScreenPropertyChangeReason::FOLD_SCREEN_FOLDING;
-        SetStatusMainActiveRectAndTpFeature(screenProperty_);
-    } else if (displayMode == FoldDisplayMode::GLOBAL_FULL) {
-        SetStatusGlobalFullActiveRectAndTpFeature(screenProperty_);
-    } else {
-        TLOGW(WmsLogTag::DMS, "unKnown displayMode");
+    switch (displayMode) {
+        case FoldDisplayMode::FULL: {
+            if (currentDisplayMode_ == FoldDisplayMode::COORDINATION) {
+                CloseCoordinationScreen();
+            }
+            SetStatusFullActiveRectAndTpFeature(screenSession, screenProperty_);
+            break;
+        }
+        case FoldDisplayMode::MAIN: {
+            if (currentDisplayMode_ == FoldDisplayMode::COORDINATION) {
+                CloseCoordinationScreen();
+            }
+            reason = ScreenPropertyChangeReason::FOLD_SCREEN_FOLDING;
+            SetStatusMainActiveRectAndTpFeature(screenSession, screenProperty_);
+            break;
+        }
+        case FoldDisplayMode::GLOBAL_FULL: {
+            if (currentDisplayMode_ == FoldDisplayMode::COORDINATION) {
+                CloseCoordinationScreen();
+            }
+            SetStatusGlobalFullActiveRectAndTpFeature(screenSession, screenProperty_);
+            break;
+        }
+        case FoldDisplayMode::COORDINATION: {
+            if (currentDisplayMode_ == FoldDisplayMode::FULL) {
+                ChangeScreenDisplayModeToCoordination();
+                SetStatusConditionalActiveRectAndTpFeature(screenProperty_);
+            }
+            break;
+        }
+        default: {
+            TLOGW(WmsLogTag::DMS, "unKnown displayMode");
+            break;
+        }
     }
+
     screenSession->UpdatePropertyByFoldControl(screenProperty_, displayMode);
-    screenSession->PropertyChange(screenSession->GetScreenProperty(), reason);
     if (displayMode == FoldDisplayMode::MAIN) {
         screenSession->SetRotationAndScreenRotationOnly(Rotation::ROTATION_0);
     }
+    screenSession->PropertyChange(screenSession->GetScreenProperty(), reason);
     TLOGI(WmsLogTag::DMS, "screenBounds : width_= %{public}f, height_= %{public}f",
-          screenSession->GetScreenProperty().GetBounds().rect_.width_,
-          screenSession->GetScreenProperty().GetBounds().rect_.height_);
+        screenSession->GetScreenProperty().GetBounds().rect_.width_,
+        screenSession->GetScreenProperty().GetBounds().rect_.height_);
 }
 
-void SecondaryDisplayFoldPolicy::SetStatusFullActiveRectAndTpFeature(ScreenProperty &screenProperty)
+void SecondaryDisplayFoldPolicy::SetStatusFullActiveRectAndTpFeature(const sptr<ScreenSession>& screenSession,
+    ScreenProperty &screenProperty)
 {
+    if (screenParams_.size() < FULL_STATUS_OFFSET_X + 1) {
+        return;
+    }
     auto fullStatusScreenBounds = RRect({0, screenParams_[FULL_STATUS_OFFSET_X],
-        screenParams_[FULL_STATUS_WIDTH], screenParams_[SCREEN_HEIGHT]}, 0.0f, 0.0f);
-        screenProperty.SetBounds(fullStatusScreenBounds);
+    screenParams_[FULL_STATUS_WIDTH], screenParams_[SCREEN_HEIGHT]}, 0.0f, 0.0f);
+    screenProperty.SetBounds(fullStatusScreenBounds);
+    screenSession->SetScreenAreaOffsetY(screenParams_[FULL_STATUS_OFFSET_X]);
+    screenSession->SetScreenAreaHeight(screenParams_[FULL_STATUS_WIDTH]);
     OHOS::Rect rectCur{
         .x = 0,
         .y = screenParams_[FULL_STATUS_OFFSET_X],
@@ -280,11 +515,17 @@ void SecondaryDisplayFoldPolicy::SetStatusFullActiveRectAndTpFeature(ScreenPrope
     SetSecondaryDisplayModeChangeStatus(false);
 }
 
-void SecondaryDisplayFoldPolicy::SetStatusMainActiveRectAndTpFeature(ScreenProperty &screenProperty)
+void SecondaryDisplayFoldPolicy::SetStatusMainActiveRectAndTpFeature(const sptr<ScreenSession>& screenSession,
+    ScreenProperty &screenProperty)
 {
+    if (screenParams_.size() < SCREEN_HEIGHT + 1) {
+        return;
+    }
     auto mianStatusScreenBounds =
         RRect({0, 0, screenParams_[MAIN_STATUS_WIDTH], screenParams_[SCREEN_HEIGHT]}, 0.0f, 0.0f);
     screenProperty.SetBounds(mianStatusScreenBounds);
+    screenSession->SetScreenAreaOffsetY(0);
+    screenSession->SetScreenAreaHeight(screenParams_[MAIN_STATUS_WIDTH]);
     OHOS::Rect rectCur{
         .x = 0,
         .y = 0,
@@ -302,11 +543,17 @@ void SecondaryDisplayFoldPolicy::SetStatusMainActiveRectAndTpFeature(ScreenPrope
     SetSecondaryDisplayModeChangeStatus(false);
 }
 
-void SecondaryDisplayFoldPolicy::SetStatusGlobalFullActiveRectAndTpFeature(ScreenProperty &screenProperty)
+void SecondaryDisplayFoldPolicy::SetStatusGlobalFullActiveRectAndTpFeature(const sptr<ScreenSession>& screenSession,
+    ScreenProperty &screenProperty)
 {
+    if (screenParams_.size() < SCREEN_HEIGHT + 1) {
+        return;
+    }
     auto globalFullStatusScreenBounds =
         RRect({0, 0, screenParams_[GLOBAL_FULL_STATUS_WIDTH], screenParams_[SCREEN_HEIGHT]}, 0.0f, 0.0f);
     screenProperty.SetBounds(globalFullStatusScreenBounds);
+    screenSession->SetScreenAreaOffsetY(0);
+    screenSession->SetScreenAreaHeight(screenParams_[GLOBAL_FULL_STATUS_WIDTH]);
     OHOS::Rect rectCur{
         .x = 0,
         .y = 0,
@@ -320,6 +567,28 @@ void SecondaryDisplayFoldPolicy::SetStatusGlobalFullActiveRectAndTpFeature(Scree
     }
 #ifdef TP_FEATURE_ENABLE
     RSInterfaces::GetInstance().SetTpFeatureConfig(TP_TYPE, STATUS_GLOBAL_FULL, TpFeatureConfigType::AFT_TP_FEATURE);
+#endif
+    SetSecondaryDisplayModeChangeStatus(false);
+}
+
+void SecondaryDisplayFoldPolicy::SetStatusConditionalActiveRectAndTpFeature(ScreenProperty &screenProperty)
+{
+    auto globalFullStatusScreenBounds = RRect({0, screenParams_[FULL_STATUS_OFFSET_X],
+        screenParams_[FULL_STATUS_WIDTH], screenParams_[SCREEN_HEIGHT]}, 0.0f, 0.0f);
+    screenProperty.SetBounds(globalFullStatusScreenBounds);
+    OHOS::Rect rectCur {
+        .x = 0,
+        .y = 0,
+        .w = screenParams_[SCREEN_HEIGHT],
+        .h = screenParams_[GLOBAL_FULL_STATUS_WIDTH],
+    };
+    if (!onBootAnimation_) {
+        RSInterfaces::GetInstance().NotifyScreenSwitched();
+        auto response = RSInterfaces::GetInstance().SetScreenActiveRect(0, rectCur);
+        TLOGI(WmsLogTag::DMS, "rs response is %{public}d", static_cast<uint32_t>(response));
+    }
+#ifdef TP_FEATURE_ENABLE
+    RSInterfaces::GetInstance().SetTpFeatureConfig(TP_TYPE, STATUS_FULL, TpFeatureConfigType::AFT_TP_FEATURE);
 #endif
     SetSecondaryDisplayModeChangeStatus(false);
 }
@@ -341,6 +610,57 @@ void SecondaryDisplayFoldPolicy::ReportFoldDisplayModeChange(FoldDisplayMode dis
 sptr<FoldCreaseRegion> SecondaryDisplayFoldPolicy::GetCurrentFoldCreaseRegion()
 {
     return currentFoldCreaseRegion_;
+}
+
+FoldCreaseRegion SecondaryDisplayFoldPolicy::GetLiveCreaseRegion()
+{
+    TLOGI(WmsLogTag::DMS, "enter");
+    std::lock_guard<std::mutex> lock_mode(liveCreaseRegionMutex_);
+    FoldDisplayMode displayMode = GetScreenDisplayMode();
+    if (displayMode == FoldDisplayMode::UNKNOWN || displayMode == FoldDisplayMode::MAIN) {
+        return FoldCreaseRegion(0, {});
+    }
+    sptr<ScreenSession> screenSession = ScreenSessionManager::GetInstance().GetScreenSession(SCREEN_ID_FULL);
+    if (screenSession == nullptr) {
+        TLOGE(WmsLogTag::DMS, "default screenSession is null");
+        return FoldCreaseRegion(0, {});
+    }
+    DisplayOrientation displayOrientation = screenSession->GetScreenProperty().GetDisplayOrientation();
+    if (displayMode == FoldDisplayMode::FULL || displayMode == FoldDisplayMode::COORDINATION) {
+        switch (displayOrientation) {
+            case DisplayOrientation::PORTRAIT:
+            case DisplayOrientation::PORTRAIT_INVERTED: {
+                liveCreaseRegion_ = GetStatusFullFoldCreaseRegion(true);
+                break;
+            }
+            case DisplayOrientation::LANDSCAPE:
+            case DisplayOrientation::LANDSCAPE_INVERTED: {
+                liveCreaseRegion_ = GetStatusFullFoldCreaseRegion(false);
+                break;
+            }
+            default: {
+                TLOGE(WmsLogTag::DMS, "displayOrientation is invalid");
+            }
+        }
+    }
+    if (displayMode == FoldDisplayMode::GLOBAL_FULL) {
+        switch (displayOrientation) {
+            case DisplayOrientation::PORTRAIT:
+            case DisplayOrientation::PORTRAIT_INVERTED: {
+                liveCreaseRegion_ = GetStatusGlobalFullFoldCreaseRegion(false);
+                break;
+            }
+            case DisplayOrientation::LANDSCAPE:
+            case DisplayOrientation::LANDSCAPE_INVERTED: {
+                liveCreaseRegion_ = GetStatusGlobalFullFoldCreaseRegion(true);
+                break;
+            }
+            default: {
+                TLOGE(WmsLogTag::DMS, "displayOrientation is invalid");
+            }
+        }
+    }
+    return liveCreaseRegion_;
 }
 
 void SecondaryDisplayFoldPolicy::InitScreenParams()
@@ -370,48 +690,6 @@ void SecondaryDisplayFoldPolicy::InitScreenParams()
 std::vector<uint32_t> SecondaryDisplayFoldPolicy::GetScreenParams()
 {
     return screenParams_;
-}
-
-Drawing::Rect SecondaryDisplayFoldPolicy::GetScreenSnapshotRect()
-{
-    Drawing::Rect snapshotRect = {0, 0, 0, 0};
-    if (currentDisplayMode_ == FoldDisplayMode::MAIN) {
-        snapshotRect.left_ = 0;
-        snapshotRect.top_ = 0;
-        snapshotRect.right_ = screenParams_[SCREEN_HEIGHT];
-        snapshotRect.bottom_ = screenParams_[MAIN_STATUS_WIDTH];
-    } else if (currentDisplayMode_ == FoldDisplayMode::FULL) {
-        snapshotRect.left_ = 0;
-        snapshotRect.top_ = screenParams_[FULL_STATUS_OFFSET_X];
-        snapshotRect.right_ = screenParams_[SCREEN_HEIGHT];
-        snapshotRect.bottom_ = screenParams_[GLOBAL_FULL_STATUS_WIDTH];
-    } else if (currentDisplayMode_ == FoldDisplayMode::GLOBAL_FULL) {
-        snapshotRect.left_ = 0;
-        snapshotRect.top_ = 0;
-        snapshotRect.right_ = screenParams_[SCREEN_HEIGHT];
-        snapshotRect.bottom_ = screenParams_[GLOBAL_FULL_STATUS_WIDTH];
-    }
-    return snapshotRect;
-}
-
-void SecondaryDisplayFoldPolicy::SetMainScreenRegion(DMRect& mainScreenRegion)
-{
-    if (currentDisplayMode_ == FoldDisplayMode::MAIN) {
-        mainScreenRegion.posX_ = 0;
-        mainScreenRegion.posY_ = 0;
-        mainScreenRegion.width_ = screenParams_[SCREEN_HEIGHT];
-        mainScreenRegion.height_ = screenParams_[MAIN_STATUS_WIDTH];
-    } else if (currentDisplayMode_ == FoldDisplayMode::FULL) {
-        mainScreenRegion.posX_ = 0;
-        mainScreenRegion.posY_ = static_cast<int32_t>(screenParams_[FULL_STATUS_OFFSET_X]);
-        mainScreenRegion.width_ = screenParams_[SCREEN_HEIGHT];
-        mainScreenRegion.height_ = screenParams_[FULL_STATUS_WIDTH];
-    } else if (currentDisplayMode_ == FoldDisplayMode::GLOBAL_FULL) {
-        mainScreenRegion.posX_ = 0;
-        mainScreenRegion.posY_ = 0;
-        mainScreenRegion.width_ = screenParams_[SCREEN_HEIGHT];
-        mainScreenRegion.height_ = screenParams_[GLOBAL_FULL_STATUS_WIDTH];
-    }
 }
 
 void SecondaryDisplayFoldPolicy::SetSecondaryDisplayModeChangeStatus(bool status)

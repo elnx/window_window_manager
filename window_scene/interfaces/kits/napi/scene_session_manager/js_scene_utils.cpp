@@ -21,6 +21,7 @@
 #include <js_runtime_utils.h>
 #include <napi_common_want.h>
 
+#include "js_window_animation_utils.h"
 #include "property/rs_properties_def.h"
 #include "root_scene.h"
 #include "session/host/include/pc_fold_screen_manager.h"
@@ -156,12 +157,16 @@ napi_value ConvertWindowAnimationOptionToJsValue(napi_env env,
             napi_set_named_property(env, configJsValue, "duration", CreateJsValue(env, animationConfig.duration));
             break;
         }
+        case WindowAnimationCurve::CUBIC_BEZIER: {
+            napi_set_named_property(env, configJsValue, "duration", CreateJsValue(env, animationConfig.duration));
+            [[fallthrough]];
+        }
         case WindowAnimationCurve::INTERPOLATION_SPRING: {
             napi_value params = nullptr;
             napi_create_array(env, &params);
             for (uint32_t i = 0; i < ANIMATION_PARAM_SIZE; ++i) {
                 napi_value element;
-                napi_create_double(env, static_cast<double>(animationConfig.param[i]), &element);
+                napi_create_double(env, static_cast<double>(animationConfig.params[i]), &element);
                 napi_set_element(env, params, i, element);
             }
             napi_set_named_property(env, configJsValue, "param", params);
@@ -171,6 +176,18 @@ napi_value ConvertWindowAnimationOptionToJsValue(napi_env env,
             break;
     }
     return configJsValue;
+}
+
+napi_value AnimationTypeInit(napi_env env)
+{
+    CHECK_NAPI_ENV_RETURN_IF_NULL(env);
+    napi_value objValue = nullptr;
+    CHECK_NAPI_CREATE_OBJECT_RETURN_IF_NULL(env, objValue);
+    napi_set_named_property(env, objValue, "FADE_IN_OUT",
+        CreateJsValue(env, static_cast<uint32_t>(AnimationType::FADE_IN_OUT)));
+    napi_set_named_property(env, objValue, "FADE_IN",
+        CreateJsValue(env, static_cast<uint32_t>(AnimationType::FADE_IN)));
+    return objValue;
 }
 
 napi_value WindowTransitionTypeInit(napi_env env)
@@ -751,41 +768,59 @@ bool ConvertHookInfoFromJs(napi_env env, napi_value jsObject, HookInfo& hookInfo
     napi_get_named_property(env, jsObject, "rotation", &jsRotation);
     napi_value jsEnableHookRotation = nullptr;
     napi_get_named_property(env, jsObject, "enableHookRotation", &jsEnableHookRotation);
+    napi_value jsDisplayOrientation = nullptr;
+    napi_get_named_property(env, jsObject, "displayOrientation", &jsDisplayOrientation);
+    napi_value jsEnableHookDisplayOrientation = nullptr;
+    napi_get_named_property(env, jsObject, "enableHookDisplayOrientation", &jsEnableHookDisplayOrientation);
 
     uint32_t width = 0;
     if (!ConvertFromJsValue(env, jsWidth, width)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to convert parameter to width");
+        TLOGE(WmsLogTag::WMS_COMPAT, "Failed to convert parameter to width");
         return false;
     }
     hookInfo.width_ = width;
 
     uint32_t height = 0;
     if (!ConvertFromJsValue(env, jsHeight, height)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to convert parameter to height");
+        TLOGE(WmsLogTag::WMS_COMPAT, "Failed to convert parameter to height");
         return false;
     }
     hookInfo.height_ = height;
 
     double_t density = 1.0;
     if (!ConvertFromJsValue(env, jsDensity, density)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to convert parameter to density");
+        TLOGE(WmsLogTag::WMS_COMPAT, "Failed to convert parameter to density");
         return false;
     }
     hookInfo.density_ = static_cast<float_t>(density);
 
     uint32_t rotation = 0;
     if (!ConvertFromJsValue(env, jsRotation, rotation)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to convert parameter to rotation");
+        TLOGE(WmsLogTag::WMS_COMPAT, "Failed to convert parameter to rotation");
         return false;
     }
     hookInfo.rotation_ = rotation;
 
     bool enableHookRotation = false;
     if (!ConvertFromJsValue(env, jsEnableHookRotation, enableHookRotation)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to convert parameter to enableHookRotation");
+        TLOGE(WmsLogTag::WMS_COMPAT, "Failed to convert parameter to enableHookRotation");
         return false;
     }
     hookInfo.enableHookRotation_ = enableHookRotation;
+
+    uint32_t displayOrientation = 0;
+    if (!ConvertFromJsValue(env, jsDisplayOrientation, displayOrientation)) {
+        TLOGE(WmsLogTag::WMS_COMPAT, "Failed to convert parameter to displayOrientation");
+        return false;
+    }
+    hookInfo.displayOrientation_ = displayOrientation;
+
+    bool enableHookDisplayOrientation = false;
+    if (!ConvertFromJsValue(env, jsEnableHookDisplayOrientation, enableHookDisplayOrientation)) {
+        TLOGE(WmsLogTag::WMS_COMPAT, "Failed to convert parameter to enableHookDisplayOrientation");
+        return false;
+    }
+    hookInfo.enableHookDisplayOrientation_ = enableHookDisplayOrientation;
     return true;
 }
 
@@ -1205,6 +1240,7 @@ bool ConvertCompatibleModePropertyFromJs(napi_env env, napi_value value, Compati
         {"disableDragResize", &CompatibleModeProperty::SetDisableDragResize},
         {"disableResizeWithDpi", &CompatibleModeProperty::SetDisableResizeWithDpi},
         {"disableFullScreen", &CompatibleModeProperty::SetDisableFullScreen},
+        {"disableSplit", &CompatibleModeProperty::SetDisableSplit},
         {"disableWindowLimit", &CompatibleModeProperty::SetDisableWindowLimit},
         {"isSupportRotateFullScreen", &CompatibleModeProperty::SetIsSupportRotateFullScreen},
         {"isAdaptToSubWindow", &CompatibleModeProperty::SetIsAdaptToSubWindow},
@@ -1337,6 +1373,20 @@ napi_value CreateJsSessionInfo(napi_env env, const SessionInfo& sessionInfo)
     if (sessionInfo.want != nullptr) {
         napi_set_named_property(env, objValue, "want", AppExecFwk::WrapWant(env, sessionInfo.GetWantSafely()));
     }
+    if (sessionInfo.startAnimationOptions != nullptr) {
+        napi_status status = napi_set_named_property(env, objValue, "startAnimationOptions",
+            ConvertStartAnimationOptionsToJsValue(env, sessionInfo.startAnimationOptions));
+        if (status != napi_ok) {
+            TLOGE(WmsLogTag::WMS_ANIMATION, "Failed to set startAnimationOptions");
+        }
+    }
+    if (sessionInfo.startAnimationSystemOptions != nullptr) {
+        napi_status status = napi_set_named_property(env, objValue, "startAnimationSystemOptions",
+            ConvertStartAnimationSystemOptionsToJsValue(env, sessionInfo.startAnimationSystemOptions));
+        if (status != napi_ok) {
+            TLOGE(WmsLogTag::WMS_ANIMATION, "Failed to set startAnimationSystemOptions");
+        }
+    }
     return objValue;
 }
 
@@ -1386,6 +1436,8 @@ napi_value CreateJsSessionRecoverInfo(
     napi_set_named_property(env, objValue, "isFullScreenWaterfallMode",
         CreateJsValue(env, property->GetIsFullScreenWaterfallMode()));
     napi_set_named_property(env, objValue, "currentRotation", CreateJsValue(env, sessionInfo.currentRotation_));
+    napi_set_named_property(env, objValue, "supportWindowModes",
+        CreateSupportWindowModes(env, sessionInfo.supportedWindowModes));
 
     napi_value jsTransitionAnimationMapValue = nullptr;
     napi_create_object(env, &jsTransitionAnimationMapValue);
@@ -1398,6 +1450,12 @@ napi_value CreateJsSessionRecoverInfo(
             ConvertTransitionAnimationToJsValue(env, animation));
     }
     napi_set_named_property(env, objValue, "transitionAnimationMap", jsTransitionAnimationMapValue);
+    napi_value jsPropertyArrayObject = CreateJsSystemBarPropertyArrayObject(env, property->GetSystemBarProperty());
+    if (jsPropertyArrayObject == nullptr) {
+        TLOGE(WmsLogTag::WMS_IMMS, "jsPropertyArrayObject is nullptr");
+        return nullptr;
+    }
+    napi_set_named_property(env, objValue, "systemBarProperties", jsPropertyArrayObject);
 
     return objValue;
 }

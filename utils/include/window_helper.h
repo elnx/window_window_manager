@@ -314,6 +314,22 @@ public:
         return windowModeSupportType;
     }
 
+    static std::vector<AppExecFwk::SupportWindowMode> ConvertSupportTypeToSupportModes(uint32_t windowModeSupportType)
+    {
+        std::vector<AppExecFwk::SupportWindowMode> supportModes;
+        if ((windowModeSupportType & WindowModeSupport::WINDOW_MODE_SUPPORT_FULLSCREEN) != 0) {
+            supportModes.push_back(AppExecFwk::SupportWindowMode::FULLSCREEN);
+        }
+        if ((windowModeSupportType & (WindowModeSupport::WINDOW_MODE_SUPPORT_SPLIT_PRIMARY |
+            WindowModeSupport::WINDOW_MODE_SUPPORT_SPLIT_SECONDARY)) != 0) {
+            supportModes.push_back(AppExecFwk::SupportWindowMode::SPLIT);
+        }
+        if ((windowModeSupportType & WindowModeSupport::WINDOW_MODE_SUPPORT_FLOATING) != 0) {
+            supportModes.push_back(AppExecFwk::SupportWindowMode::FLOATING);
+        }
+        return supportModes;
+    }
+
     static bool IsPointInTargetRect(int32_t pointPosX, int32_t pointPosY, const Rect& targetRect)
     {
         if ((pointPosX > targetRect.posX_) &&
@@ -672,6 +688,24 @@ public:
             start = end + delimiter.length();
         }
         container.insert(inputStr.substr(start));
+    }
+
+    /**
+     * @brief Check whether the window has scaling applied.
+     *
+     * This method returns true if scaleX or scaleY is not equal to 1,
+     * meaning the window is currently scaled.
+     *
+     * @param transform The layout transform of the window.
+     * @return true if the window is scaled, false otherwise.
+     */
+    static bool IsScaled(const Transform& transform)
+    {
+        auto IsApproximatelyOne = [](float value) {
+            constexpr float EPSILON = 1e-6f;
+            return std::fabs(value - 1.0f) < EPSILON;
+        };
+        return !IsApproximatelyOne(transform.scaleX_) || !IsApproximatelyOne(transform.scaleY_);
     }
 
 private:

@@ -68,6 +68,7 @@ public:
 
     void RegisterMoveDragCallback(const MoveDragCallback& callBack);
     void SetStartMoveFlag(bool flag);
+    void SetStartDragFlag(bool flag);
     bool GetStartMoveFlag() const;
     bool GetStartDragFlag() const;
     bool HasPointDown();
@@ -149,10 +150,6 @@ public:
     void ClearSpecifyMoveStartDisplay();
     WSRect GetTargetDisplayRectRelatedToStartDisplay(WSRect rect, DisplayId displayId) const;
     void StopMoving();
-    int32_t GetLastMovePointerPosX() const;
-    void SetLastMovePointerPosX(int32_t lastMovePointerPosX);
-    bool IsMoveDragHotAreaCrossDisplay() const;
-    void SetMoveDragHotAreaCrossDisplay(bool isMoveDragHotAreaCrossDisplay);
 
 private:
     struct MoveDragProperty {
@@ -291,6 +288,7 @@ private:
     bool isMovable_ = true;
     bool isDecorEnable_ = true;
     bool hasPointDown_ = false;
+    bool isAdaptToDragScale_ = false;
     float aspectRatio_ = 0.0f;
     float vpr_ = 1.0f;
     int32_t minTranX_ = INT32_MIN;
@@ -360,8 +358,6 @@ private:
     DMRect moveAvailableArea_ = {0, 0, 0, 0};
     DisplayId moveInputBarStartDisplayId_ = DISPLAY_ID_INVALID;
     ScreenSizeProperty screenSizeProperty_;
-    int32_t lastMovePointerPosX_ = -1;
-    bool isMoveDragHotAreaCrossDisplay_ = false;
     // Above guarded by displayIdSetDuringMoveDragMutex_
     std::mutex specifyMoveStartMutex_;
     DisplayId specifyMoveStartDisplayId_ = DISPLAY_ID_INVALID;

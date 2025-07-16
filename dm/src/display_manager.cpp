@@ -35,6 +35,7 @@ const static uint32_t MAX_DISPLAY_SIZE = 32;
 const static uint32_t SCB_GET_DISPLAY_INTERVAL_US = 5000;
 const static uint32_t APP_GET_DISPLAY_INTERVAL_US = 25000;
 const static float INVALID_DEFAULT_DENSITY = 1.0f;
+const static uint32_t PIXMAP_VECTOR_SIZE = 2;
 std::atomic<bool> g_dmIsDestroyed = false;
 std::mutex snapBypickerMutex;
 
@@ -98,6 +99,7 @@ public:
     DMError UnregisterDisplayListener(sptr<IDisplayListener> listener);
     bool SetDisplayState(DisplayState state, DisplayStateCallback callback);
     void SetVirtualDisplayMuteFlag(ScreenId screenId, bool muteFlag);
+    bool SetVirtualScreenAsDefault(ScreenId screenId);
     DMError RegisterDisplayPowerEventListener(sptr<IDisplayPowerEventListener> listener);
     DMError UnregisterDisplayPowerEventListener(sptr<IDisplayPowerEventListener> listener);
     DMError RegisterScreenshotListener(sptr<IScreenshotListener> listener);
@@ -676,6 +678,11 @@ sptr<Display> DisplayManager::Impl::GetDefaultDisplaySync()
     defaultDisplayId_ = displayId;
     return displayMap_[displayId];
 }
+ 
+bool DisplayManager::Impl::SetVirtualScreenAsDefault(ScreenId screenId)
+{
+    return SingletonContainer::Get<DisplayManagerAdapter>().SetVirtualScreenAsDefault(screenId);
+}
 
 sptr<Display> DisplayManager::Impl::GetDisplayById(DisplayId displayId)
 {
@@ -807,6 +814,23 @@ std::shared_ptr<Media::PixelMap> DisplayManager::GetScreenshot(DisplayId display
     }
 
     return screenShot;
+}
+
+std::vector<std::shared_ptr<Media::PixelMap>> DisplayManager::GetScreenHDRshot(DisplayId displayId,
+    DmErrorCode* errorCode, bool isUseDma, bool isCaptureFullOfScreen)
+{
+    if (displayId == DISPLAY_ID_INVALID) {
+        TLOGE(WmsLogTag::DMS, "displayId invalid!");
+        return { nullptr, nullptr };
+    }
+    const std::vector<std::shared_ptr<Media::PixelMap>>& screenShotVec =
+        SingletonContainer::Get<DisplayManagerAdapter>().GetDisplayHDRSnapshot(displayId, errorCode,
+            isUseDma, isCaptureFullOfScreen);
+    if (screenShotVec.size() != PIXMAP_VECTOR_SIZE) {
+        TLOGE(WmsLogTag::DMS, "failed!");
+        return { nullptr, nullptr };
+    }
+    return screenShotVec;
 }
 
 std::shared_ptr<Media::PixelMap> DisplayManager::GetSnapshotByPicker(Media::Rect &rect, DmErrorCode* errorCode)
@@ -1016,6 +1040,15 @@ sptr<Display> DisplayManager::GetDefaultDisplaySync(bool isFromNapi)
         }
     }
     return pImpl_->GetDefaultDisplaySync();
+}
+
+bool DisplayManager::SetVirtualScreenAsDefault(ScreenId screenId)
+{
+    if (pImpl_ == nullptr) {
+        TLOGE(WmsLogTag::DMS, "pImpl_ is null");
+        return false;
+    }
+    return pImpl_->SetVirtualScreenAsDefault(screenId);
 }
 
 std::vector<DisplayId> DisplayManager::GetAllDisplayIds()
@@ -2506,6 +2539,23 @@ std::shared_ptr<Media::PixelMap> DisplayManager::GetScreenshotWithOption(const C
     return dstScreenshot;
 }
 
+std::vector<std::shared_ptr<Media::PixelMap>> DisplayManager::GetScreenHDRshotWithOption(
+    const CaptureOption& captureOption, DmErrorCode* errorCode)
+{
+    TLOGI(WmsLogTag::DMS, "start!");
+    if (captureOption.displayId_ == DISPLAY_ID_INVALID) {
+        TLOGE(WmsLogTag::DMS, "displayId invalid!");
+        return { nullptr, nullptr };
+    }
+    const std::vector<std::shared_ptr<Media::PixelMap>>& screenShotVec =
+        SingletonContainer::Get<DisplayManagerAdapter>().GetDisplayHDRSnapshotWithOption(captureOption, errorCode);
+    if (screenShotVec.size() != PIXMAP_VECTOR_SIZE) {
+        TLOGE(WmsLogTag::DMS, "get snapshot with option failed!");
+        return { nullptr, nullptr };
+    }
+    return screenShotVec;
+}
+
 float DisplayManager::GetPrimaryDisplaySystemDpi() const
 {
     sptr<DisplayInfo> displayInfo = SingletonContainer::Get<DisplayManagerAdapter>().GetPrimaryDisplayInfo();
@@ -2522,13 +2572,12 @@ sptr<CutoutInfo> DisplayManager::GetCutoutInfoWithRotation(Rotation rotation)
 
 sptr<CutoutInfo> DisplayManager::Impl::GetCutoutInfoWithRotation(Rotation rotation)
 {
-    int32_t rotationNum = static_cast<int32_t>(rotation);
     auto displayInfo = SingletonContainer::Get<DisplayManagerAdapter>().GetDefaultDisplayInfo();
     if (displayInfo == nullptr) {
         return nullptr;
     }
-    auto displayId = displayInfo->GetDisplayId();
-    return SingletonContainer::Get<DisplayManagerAdapter>().GetCutoutInfoWithRotation(displayId, rotationNum);
+    return SingletonContainer::Get<DisplayManagerAdapter>().GetCutoutInfo(displayInfo->GetDisplayId(),
+        displayInfo->GetWidth(), displayInfo->GetHeight(), rotation);
 }
 
 DMError DisplayManager::GetScreenAreaOfDisplayArea(DisplayId displayId, const DMRect& displayArea,

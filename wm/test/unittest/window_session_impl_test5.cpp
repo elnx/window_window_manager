@@ -343,7 +343,10 @@ HWTEST_F(WindowSessionImplTest5, IsDeviceFeatureCapableFor, Function | SmallTest
     window->context_ = context;
     context->hapModuleInfo_ = std::make_shared<AppExecFwk::HapModuleInfo>();
     EXPECT_EQ(window->IsDeviceFeatureCapableFor(feature), false);
-    context->hapModuleInfo_->deviceFeatures.push_back(feature);
+    std::string deviceType = system::GetParameter("const.product.devicetype", "");
+    context->hapModuleInfo_->requiredDeviceFeatures = {{deviceType, {}}};
+    EXPECT_EQ(window->IsDeviceFeatureCapableFor(feature), false);
+    context->hapModuleInfo_->requiredDeviceFeatures = {{deviceType, {feature}}};
     EXPECT_EQ(window->IsDeviceFeatureCapableFor(feature), true);
 }
 
@@ -363,7 +366,8 @@ HWTEST_F(WindowSessionImplTest5, IsDeviceFeatureCapableForFreeMultiWindow, Funct
     window->context_ = context;
     context->hapModuleInfo_ = std::make_shared<AppExecFwk::HapModuleInfo>();
     EXPECT_EQ(window->IsDeviceFeatureCapableForFreeMultiWindow(), false);
-    context->hapModuleInfo_->deviceFeatures.push_back(feature);
+    std::string deviceType = system::GetParameter("const.product.devicetype", "");
+    context->hapModuleInfo_->requiredDeviceFeatures = {{deviceType, {feature}}};
     EXPECT_EQ(window->IsDeviceFeatureCapableForFreeMultiWindow(),
         system::GetParameter("const.window.device_feature_support_type", "0") == "1");
 }
@@ -748,8 +752,8 @@ HWTEST_F(WindowSessionImplTest5, GetScaleWindow, Function | SmallTest | Level2)
     sptr<WindowOption> option2 = sptr<WindowOption>::MakeSptr();
     option2->SetWindowName("GetScaleWindow_extensionWindow");
     sptr<WindowSessionImpl> extensionWindow = sptr<WindowSessionImpl>::MakeSptr(option2);
-    WindowSessionImpl::windowExtensionSessionSet_.clear();
-    WindowSessionImpl::windowExtensionSessionSet_.insert(extensionWindow);
+    WindowSessionImpl::GetWindowExtensionSessionSet().clear();
+    WindowSessionImpl::GetWindowExtensionSessionSet().insert(extensionWindow);
     extensionWindow->property_->SetPersistentId(2);
     extensionWindow->isUIExtensionAbilityProcess_ = true;
     int32_t testId = 3;
@@ -770,7 +774,7 @@ HWTEST_F(WindowSessionImplTest5, GetScaleWindow, Function | SmallTest | Level2)
     res = mainWindow->GetScaleWindow(testId);
     EXPECT_EQ(res, nullptr);
     WindowSessionImpl::windowSessionMap_.clear();
-    WindowSessionImpl::windowExtensionSessionSet_.clear();
+    WindowSessionImpl::GetWindowExtensionSessionSet().clear();
 }
 
 /**
@@ -836,8 +840,8 @@ HWTEST_F(WindowSessionImplTest5, GetWindowScaleCoordinate02, Function | SmallTes
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("GetWindowScaleCoordinate02_extensionWindow");
     sptr<WindowSessionImpl> extensionWindow = sptr<WindowSessionImpl>::MakeSptr(option);
-    WindowSessionImpl::windowExtensionSessionSet_.clear();
-    WindowSessionImpl::windowExtensionSessionSet_.insert(extensionWindow);
+    WindowSessionImpl::GetWindowExtensionSessionSet().clear();
+    WindowSessionImpl::GetWindowExtensionSessionSet().insert(extensionWindow);
     extensionWindow->property_->SetPersistentId(2);
     extensionWindow->isUIExtensionAbilityProcess_ = true;
     extensionWindow->property_->SetWindowType(WindowType::WINDOW_TYPE_UI_EXTENSION);
@@ -858,7 +862,7 @@ HWTEST_F(WindowSessionImplTest5, GetWindowScaleCoordinate02, Function | SmallTes
     extensionWindow->compatScaleX_ = 0.5;
     res = extensionWindow->GetWindowScaleCoordinate(x, y, id);
     EXPECT_EQ(res, WMError::WM_OK);
-    WindowSessionImpl::windowExtensionSessionSet_.clear();
+    WindowSessionImpl::GetWindowExtensionSessionSet().clear();
 }
 
 /**
@@ -1037,7 +1041,7 @@ HWTEST_F(WindowSessionImplTest5, GetPropertyByContext, Function | SmallTest | Le
     mainWindow->property_->SetWindowType(WindowType::WINDOW_TYPE_UI_EXTENSION);
     property = window->GetPropertyByContext();
     EXPECT_EQ(property->GetPersistentId(), persistentId);
-    window->windowExtensionSessionSet_.insert(mainWindow);
+    window->GetWindowExtensionSessionSet().insert(mainWindow);
     property = window->GetPropertyByContext();
     EXPECT_EQ(property->GetPersistentId(), mainPersistentId);
 }
@@ -1473,20 +1477,34 @@ HWTEST_F(WindowSessionImplTest5, SendFbActionEvent, TestSize.Level1)
 HWTEST_F(WindowSessionImplTest5, UpdateFloatingBall, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    option->SetWindowName("SendFbActionEvent");
+    option->SetWindowName("UpdateFloatingBall");
     sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
     window->hostSession_ = nullptr;
     FloatingBallTemplateBaseInfo fbTemplateInfo;
     std::shared_ptr<Media::PixelMap> icon = nullptr;
 
     EXPECT_EQ(window->GetHostSession(), nullptr);
-    window->UpdateFloatingBall(fbTemplateInfo, icon);
+    auto error = window->UpdateFloatingBall(fbTemplateInfo, icon);
+    EXPECT_EQ(WMError::WM_ERROR_FB_STATE_ABNORMALLY, error);
 
     auto session = sptr<SessionStubMocker>::MakeSptr();
     window->hostSession_ = session;
     window->property_->persistentId_ = 1234;
+
+    FloatingBallTemplateInfo windowFbTemplateInfo;
+    windowFbTemplateInfo.template_ = static_cast<uint32_t>(FloatingBallTemplate::STATIC);
+    window->GetProperty()->SetFbTemplateInfo(windowFbTemplateInfo);
+    EXPECT_EQ(WMError::WM_ERROR_FB_UPDATE_STATIC_TEMPLATE_DENIED, window->UpdateFloatingBall(fbTemplateInfo, icon));
+
+    windowFbTemplateInfo.template_ = static_cast<uint32_t>(FloatingBallTemplate::NORMAL);
+    window->GetProperty()->SetFbTemplateInfo(windowFbTemplateInfo);
+    fbTemplateInfo.template_ = static_cast<uint32_t>(FloatingBallTemplate::STATIC);
+    EXPECT_EQ(WMError::WM_ERROR_FB_UPDATE_TEMPLATE_TYPE_DENIED, window->UpdateFloatingBall(fbTemplateInfo, icon));
+
+    fbTemplateInfo.template_ = static_cast<uint32_t>(FloatingBallTemplate::NORMAL);
     EXPECT_FALSE(window->IsWindowSessionInvalid());
-    window->UpdateFloatingBall(fbTemplateInfo, icon);
+    error = window->UpdateFloatingBall(fbTemplateInfo, icon);
+    EXPECT_EQ(WMError::WM_OK, error);
 }
 
 /**
@@ -1497,7 +1515,7 @@ HWTEST_F(WindowSessionImplTest5, UpdateFloatingBall, TestSize.Level1)
 HWTEST_F(WindowSessionImplTest5, NotifyPrepareCloseFloatingBall, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    option->SetWindowName("SendFbActionEvent");
+    option->SetWindowName("NotifyPrepareCloseFloatingBall");
     sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
     window->hostSession_ = nullptr;
 
@@ -1522,7 +1540,7 @@ HWTEST_F(WindowSessionImplTest5, NotifyPrepareCloseFloatingBall, TestSize.Level1
 HWTEST_F(WindowSessionImplTest5, RestoreFbMainWindow, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    option->SetWindowName("SendFbActionEvent");
+    option->SetWindowName("RestoreFbMainWindow");
     sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
     window->hostSession_ = nullptr;
 
@@ -1538,6 +1556,255 @@ HWTEST_F(WindowSessionImplTest5, RestoreFbMainWindow, TestSize.Level1)
 
     EXPECT_CALL(*session, RestoreFbMainWindow(_)).Times(1).WillOnce(Return(WMError::WM_OK));
     ASSERT_EQ(WMError::WM_OK, window->RestoreFbMainWindow(want));
+}
+
+/**
+ * @tc.name: TestGetGlobalDisplayRect
+ * @tc.desc: Get global display rect from window property
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest5, TestGetGlobalDisplayRect, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+
+    Rect expected { 100, 200, 300, 400 };
+    window->property_->SetGlobalDisplayRect(expected);
+
+    Rect actual = window->GetGlobalDisplayRect();
+    EXPECT_EQ(actual, expected);
+}
+
+/**
+ * @tc.name: TestClientToGlobalDisplay
+ * @tc.desc: Convert client position to global display position
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest5, TestClientToGlobalDisplay, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+
+    Rect globalRect { 100, 200, 300, 400 };
+    window->property_->SetGlobalDisplayRect(globalRect);
+    Transform layoutTransform;
+    layoutTransform.scaleX_ = 1.0f;
+    layoutTransform.scaleY_ = 1.0f;
+    window->SetLayoutTransform(layoutTransform);
+
+    Position inPosition { 10, 20 };
+    Position outPosition;
+    Position expectedPosition { 110, 220 };
+
+    auto ret = window->ClientToGlobalDisplay(inPosition, outPosition);
+    EXPECT_EQ(ret, WMError::WM_OK);
+    EXPECT_NE(outPosition, inPosition);
+    EXPECT_EQ(outPosition, expectedPosition);
+
+    layoutTransform.scaleX_ = 0.5f;
+    window->SetLayoutTransform(layoutTransform);
+    ret = window->ClientToGlobalDisplay(inPosition, outPosition);
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_OP_IN_CUR_STATUS);
+}
+
+/**
+ * @tc.name: TestGlobalDisplayToClient
+ * @tc.desc: Convert global display position to client position
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest5, TestGlobalDisplayToClient, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+
+    Rect globalRect { 100, 200, 300, 400 };
+    window->property_->SetGlobalDisplayRect(globalRect);
+    Transform layoutTransform;
+    layoutTransform.scaleX_ = 1.0f;
+    layoutTransform.scaleY_ = 1.0f;
+    window->SetLayoutTransform(layoutTransform);
+
+    Position inPosition { 110, 220 };
+    Position outPosition;
+    Position expectedPosition { 10, 20 };
+
+    auto ret = window->GlobalDisplayToClient(inPosition, outPosition);
+    EXPECT_EQ(ret, WMError::WM_OK);
+    EXPECT_NE(outPosition, inPosition);
+    EXPECT_EQ(outPosition, expectedPosition);
+
+    layoutTransform.scaleX_ = 0.5f;
+    window->SetLayoutTransform(layoutTransform);
+    ret = window->GlobalDisplayToClient(inPosition, outPosition);
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_OP_IN_CUR_STATUS);
+}
+
+/**
+ * @tc.name: TestUpdateGlobalDisplayRectFromServer
+ * @tc.desc: Update global display rect if different
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest5, TestUpdateGlobalDisplayRectFromServer, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(1001);
+
+    WSRect rect = { 10, 20, 200, 100 };
+    window->property_->SetGlobalDisplayRect({ 10, 20, 200, 100 });
+    window->globalDisplayRectSizeChangeReason_ = SizeChangeReason::RESIZE;
+
+    Rect expectedRect { 10, 20, 200, 100 };
+    auto ret = window->UpdateGlobalDisplayRectFromServer(rect, SizeChangeReason::RESIZE);
+    EXPECT_EQ(ret, WSError::WS_DO_NOTHING);
+    EXPECT_EQ(window->GetGlobalDisplayRect(), expectedRect);
+    EXPECT_EQ(window->globalDisplayRectSizeChangeReason_, SizeChangeReason::RESIZE);
+
+    ret = window->UpdateGlobalDisplayRectFromServer(rect, SizeChangeReason::MOVE);
+    EXPECT_EQ(ret, WSError::WS_OK);
+    EXPECT_EQ(window->GetGlobalDisplayRect(), expectedRect);
+    EXPECT_EQ(window->globalDisplayRectSizeChangeReason_, SizeChangeReason::MOVE);
+
+    WSRect updated = { 30, 40, 200, 100 };
+    expectedRect = { 30, 40, 200, 100 };
+    ret = window->UpdateGlobalDisplayRectFromServer(updated, SizeChangeReason::MOVE);
+    EXPECT_EQ(ret, WSError::WS_OK);
+    EXPECT_EQ(window->GetGlobalDisplayRect(), expectedRect);
+    EXPECT_EQ(window->globalDisplayRectSizeChangeReason_, SizeChangeReason::MOVE);
+
+    updated = { 0, 0, 200, 100 };
+    expectedRect = { 0, 0, 200, 100 };
+    ret = window->UpdateGlobalDisplayRectFromServer(updated, SizeChangeReason::DRAG);
+    EXPECT_EQ(ret, WSError::WS_OK);
+    EXPECT_EQ(window->GetGlobalDisplayRect(), expectedRect);
+    EXPECT_EQ(window->globalDisplayRectSizeChangeReason_, SizeChangeReason::DRAG);
+}
+
+/**
+ * @tc.name: TestRegisterRectChangeInGlobalDisplayListener
+ * @tc.desc: Register a new listener successfully
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest5, TestRegisterRectChangeInGlobalDisplayListener, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(123);
+
+    auto listener = sptr<MockRectChangeInGlobalDisplayListener>::MakeSptr();
+
+    auto result = window->RegisterRectChangeInGlobalDisplayListener(listener);
+    EXPECT_EQ(result, WMError::WM_OK);
+
+    {
+        std::lock_guard<std::mutex> lock(window->rectChangeInGlobalDisplayListenerMutex_);
+        window->rectChangeInGlobalDisplayListeners_.clear();
+    }
+}
+
+/**
+ * @tc.name: TestUnregisterRectChangeInGlobalDisplayListener
+ * @tc.desc: Unregister an existing listener successfully
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest5, TestUnregisterRectChangeInGlobalDisplayListener, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(123);
+
+    auto listener = sptr<MockRectChangeInGlobalDisplayListener>::MakeSptr();
+    window->RegisterRectChangeInGlobalDisplayListener(listener);
+
+    auto result = window->UnregisterRectChangeInGlobalDisplayListener(listener);
+    EXPECT_EQ(result, WMError::WM_OK);
+
+    {
+        std::lock_guard<std::mutex> lock(window->rectChangeInGlobalDisplayListenerMutex_);
+        window->rectChangeInGlobalDisplayListeners_.clear();
+    }
+}
+
+/**
+ * @tc.name: TestNotifyGlobalDisplayRectChange
+ * @tc.desc: Notify all valid listeners and skip nullptr ones
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest5, TestNotifyGlobalDisplayRectChange, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(1001);
+
+    auto listener1 = sptr<MockRectChangeInGlobalDisplayListener>::MakeSptr();
+    auto listener2 = sptr<MockRectChangeInGlobalDisplayListener>::MakeSptr();
+    sptr<IRectChangeInGlobalDisplayListener> nullListener = nullptr;
+
+    {
+        std::lock_guard<std::mutex> lock(window->rectChangeInGlobalDisplayListenerMutex_);
+        window->rectChangeInGlobalDisplayListeners_[window->GetPersistentId()] = {
+            listener1, nullListener, listener2
+        };
+    }
+
+    Rect rect { 10, 20, 100, 200 };
+    WindowSizeChangeReason reason = WindowSizeChangeReason::UNDEFINED;
+
+    EXPECT_CALL(*listener1, OnRectChangeInGlobalDisplay(rect, reason)).Times(1);
+    EXPECT_CALL(*listener2, OnRectChangeInGlobalDisplay(rect, reason)).Times(1);
+
+    window->NotifyGlobalDisplayRectChange(rect, reason);
+
+    {
+        std::lock_guard<std::mutex> lock(window->rectChangeInGlobalDisplayListenerMutex_);
+        window->rectChangeInGlobalDisplayListeners_.clear();
+    }
+}
+
+/**
+ * @tc.name: GetPiPSettingSwitchStatus
+ * @tc.desc: GetPiPSettingSwitchStatus
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest5, GetPiPSettingSwitchStatus, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("GetPiPSettingSwitchStatus");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    bool switchStatus = false;
+    WMError retCode = window->GetPiPSettingSwitchStatus(switchStatus);
+    ASSERT_EQ(retCode, WMError::WM_ERROR_INVALID_WINDOW);
+    window->property_->SetPersistentId(1);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->hostSession_ = session;
+    window->state_ = WindowState::STATE_CREATED;
+    window->GetPiPSettingSwitchStatus(switchStatus);
+}
+
+/**
+ * @tc.name: OnPointDown
+ * @tc.desc: OnPointDown
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest5, OnPointDown, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("OnPointDown");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+
+    window->property_->SetCollaboratorType(static_cast<int32_t>(CollaboratorType::RESERVE_TYPE));
+    EXPECT_TRUE(window->IsAnco());
+
+    EXPECT_EQ(window->GetHostSession(), nullptr);
+    EXPECT_FALSE(window->OnPointDown(0, 0, 0));
+
+    SessionInfo sessionInfo = {"OnPointDown", "OnPointDown", "OnPointDown"};
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->hostSession_ = session;
+
+    EXPECT_CALL(*(session), ProcessPointDownSession(_, _)).Times(1).WillOnce(Return(WSError::WS_OK));
+    EXPECT_TRUE(window->OnPointDown(0, 0, 0));
 }
 } // namespace
 } // namespace Rosen
