@@ -449,8 +449,8 @@ void SubSession::HandleCrossMoveToSurfaceNode(WSRect& globalRect)
         screenSession->GetDisplayNode()->AddCrossScreenChild(movedSurfaceNode, SUFFIX_INDEX, true);
         cloneNodeCount_++;
         movedSurfaceNode->SetIsCrossNode(true);
-        TLOGI(WmsLogTag::WMS_LAYOUT, "Add sub window to display:%{public}" PRIu64 " persistentId:%{public}d",
-            displayId, GetPersistentId());
+        TLOGI(WmsLogTag::WMS_LAYOUT, "Add sub window to display:%{public}" PRIu64 " persistentId:%{public}d, "
+            "cloneNodeCount:%{public}d", displayId, GetPersistentId(), cloneNodeCount_);
     }
     RSTransactionAdapter::FlushImplicitTransaction(GetRSUIContext());
 }
