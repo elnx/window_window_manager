@@ -15,7 +15,9 @@
 
 #include "window_manager_hilog.h"
 #include "gtest/gtest.h"
+#include "power_mgr_client.h"
 #include "screen_power_utils.h"
+#include "screenlock_manager.h"
 
 using namespace testing;
 using namespace testing::ext;
@@ -23,6 +25,15 @@ using namespace testing::ext;
 
 namespace OHOS {
 namespace Rosen {
+
+namespace {
+    std::string logMsg;
+    void MyLogCallback(const LogType type, const LogLevel level, const unsigned int domain, const char* tag,
+        const char* msg)
+    {
+        logMsg = msg;
+    }
+}
 class ScreenPowerUtilsTest : public testing::Test {
 public:
     static void SetUpTestCase() {}
@@ -52,6 +63,30 @@ HWTEST_F(ScreenPowerUtilsTest, ForceTimingOut_001, TestSize.Level1)
 
     ScreenPowerUtils::DisablePowerForceTimingOut();
     EXPECT_FALSE(ScreenPowerUtils::GetEnablePowerForceTimingOut());
+}
+
+/**
+ * @tc.name: LightAndLockScreen
+ * @tc.desc: LightAndLockScreen function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenPowerUtilsTest, LightAndLockScreen, TestSize.Level1)
+{
+    logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
+    ScreenPowerUtils::LightAndLockScreen();
+    auto& powerMgrClient = PowerMgrClient::GetInstance();
+    auto lockManager = OHOS::ScreenLock::ScreenLockManager::GetInstance();
+    if (lockManager == nullptr) {
+        EXPECT_TRUE(logMsg.find("lockManager is nullptr") != std::string::npos);
+    }
+    bool isScreenLocked = lockManager->IsScreenLocked();
+    bool isScreenOn = powerMgrClient.IsScreenOn();
+    if (!isScreenOn && !isScreenLocked) {
+        EXPECT_TRUE(logMsg.find("wakeupRet:") != std::string::npos);
+    } else {
+        EXPECT_TRUE(logMsg.find("wakeupRet:") == std::string::npos);
+    }
 }
 } // namespace Rosen
 } // namespace OHOS
