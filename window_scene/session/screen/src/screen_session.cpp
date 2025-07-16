@@ -2080,7 +2080,7 @@ void ScreenSession::SetFrameGravity(Gravity gravity)
 
 bool ScreenSession::UpdateAvailableArea(DMRect area)
 {
-    std::unique_lockstd::shared_mutex lock(availableAreaMutex_);
+    std::unique_lock<std::shared_mutex> lock(availableAreaMutex_);
     if (property_.GetAvailableArea() == area && !GetIsAvailableAreaNeedNotify()) {
         return false;
     }
