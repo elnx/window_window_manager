@@ -149,7 +149,7 @@ std::shared_ptr<NativeReference> JsScreenSession::GetJSCallback(const std::strin
     return jsCallBack;
 }
 
-bool JsSceneSession::IsCallbackRegistered(const std::string& callbackType)
+bool JsScreenSession::IsCallbackRegistered(const std::string& callbackType)
 {
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsScreenSession::IsCallbackRegistered[%s]", callbackType.c_str());
     std::shared_lock<std::shared_mutex> lock(jsCbMapMutex_);
