@@ -493,6 +493,8 @@ public:
     /*
      * Window Property
      */
+    WMError SetWindowDefaultDensityEnabled(bool enabled) override;
+    void SetDefaultDensityEnabledValue(bool enabled);
     WSError NotifyDisplayIdChange(DisplayId displayId);
     WSError NotifyScreenshotAppEvent(ScreenshotEventType type) override;
     bool IsDeviceFeatureCapableFor(const std::string& feature) const override;
@@ -792,6 +794,7 @@ protected:
      */
     std::unordered_set<std::string> containerColorList_;
     float lastSystemDensity_ = UNDEFINED_DENSITY;
+    std::atomic<bool> isDefaultDensityEnabled_ = false;
     WSError NotifySystemDensityChange(float density);
     void RegisterWindowInspectorCallback();
     uint32_t GetTargetAPIVersionByApplicationInfo() const;
