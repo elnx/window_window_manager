@@ -1224,6 +1224,38 @@ std::vector<AppExecFwk::SupportWindowMode> WindowSceneSessionImpl::ParseWindowMo
     return updateWindowModes;
 }
 
+uint32_t WindowSceneSessionImpl::GetSupportedWindowModesConfiguration(
+    const std::shared_ptr<AppExecFwk::AbilityInfo>& abilityInfo)
+{
+    uint32_t windowModeSupportType = 0;
+    std::vector<AppExecFwk::SupportWindowMode> supportedWindowModes;
+    property_->GetSupportedWindowModes(supportedWindowModes);
+    auto size = supportedWindowModes.size();
+    if (size > 0 && size <= WINDOW_SUPPORT_MODE_MAX_SIZE) {
+        windowModeSupportType = WindowHelper::ConvertSupportModesToSupportType(supportedWindowModes);
+    } else {
+        std::vector<AppExecFwk::SupportWindowMode> updateWindowModes =
+            ExtractSupportWindowModeFromMetaData(abilityInfo);
+        if (auto hostSession = GetHostSession()) {
+            hostSession->NotifySupportWindowModesChange(updateWindowModes);
+        };
+        windowModeSupportType = WindowHelper::ConvertSupportModesToSupportType(updateWindowModes);
+    }
+    if (windowModeSupportType == 0) {
+        TLOGI(WmsLogTag::WMS_LAYOUT_PC, "mode config param is 0, all modes is supported");
+        windowModeSupportType = WindowModeSupport::WINDOW_MODE_SUPPORT_ALL;
+    } else {
+        TLOGI(WmsLogTag::WMS_LAYOUT_PC, "winId: %{public}u, windowModeSupportType: %{public}u",
+            GetWindowId(), windowModeSupportType);
+    }
+    if (property_->IsSupportRotateFullScreen()) {
+        windowModeSupportType = (WindowModeSupport::WINDOW_MODE_SUPPORT_FULLSCREEN |
+                                    WindowModeSupport::WINDOW_MODE_SUPPORT_FLOATING);
+    }
+    return windowModeSupportType;
+}
+
+
 void WindowSceneSessionImpl::GetConfigurationFromAbilityInfo()
 {
     auto abilityContext = AbilityRuntime::Context::ConvertTo<AbilityRuntime::AbilityContext>(GetContext());
@@ -1246,30 +1278,10 @@ void WindowSceneSessionImpl::GetConfigurationFromAbilityInfo()
         UpdateWindowSizeLimits();
         UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_LIMITS);
         // get support modes configuration
-        uint32_t windowModeSupportType = 0;
-        std::vector<AppExecFwk::SupportWindowMode> supportedWindowModes;
-        property_->GetSupportedWindowModes(supportedWindowModes);
-        auto size = supportedWindowModes.size();
-        if (size > 0 && size <= WINDOW_SUPPORT_MODE_MAX_SIZE) {
-            windowModeSupportType = WindowHelper::ConvertSupportModesToSupportType(supportedWindowModes);
-        } else {
-            std::vector<AppExecFwk::SupportWindowMode> updateWindowModes =
-                ExtractSupportWindowModeFromMetaData(abilityInfo);
-            if (auto hostSession = GetHostSession()) {
-                hostSession->NotifySupportWindowModesChange(updateWindowModes);
-            };
-            windowModeSupportType = WindowHelper::ConvertSupportModesToSupportType(updateWindowModes);
-        }
-        if (windowModeSupportType == 0) {
-            TLOGI(WmsLogTag::WMS_LAYOUT_PC, "mode config param is 0, all modes is supported");
-            windowModeSupportType = WindowModeSupport::WINDOW_MODE_SUPPORT_ALL;
-        } else {
-            TLOGI(WmsLogTag::WMS_LAYOUT_PC, "winId: %{public}u, windowModeSupportType: %{public}u",
-                GetWindowId(), windowModeSupportType);
-        }
-        if (property_->IsSupportRotateFullScreen()) {
-            windowModeSupportType = (WindowModeSupport::WINDOW_MODE_SUPPORT_FULLSCREEN |
-                                     WindowModeSupport::WINDOW_MODE_SUPPORT_FLOATING);
+        uint32_t windowModeSupportType = GetSupportedWindowModesConfiguration(abilityInfo);
+        if (windowSystemConfig_.IsPhoneWindow() ||
+            (windowSystemConfig_.IsPadWindow() && !windowSystemConfig_.IsFreeMultiWindowMode())) {
+                windowModeSupportType |= WindowModeSupport::WINDOW_MODE_SUPPORT_FULLSCREEN;
         }
         property_->SetWindowModeSupportType(windowModeSupportType);
         // update windowModeSupportType to server
@@ -5385,6 +5397,16 @@ WSError WindowSceneSessionImpl::SwitchFreeMultiWindow(bool enable)
         UpdateDecorEnable(true);
     }
 
+    uint32_t windowModeSupportType = property_->GetWindowModeSupportType();
+    TLOGD(WmsLogTag::WMS_LAYOUT, "windowModeSupportType: %{public}u", windowModeSupportType);
+    if (enable) {
+        windowModeSupportType &= ~WindowModeSupport::WINDOW_MODE_SUPPORT_FULLSCREEN;
+    } else {
+        windowModeSupportType |= WindowModeSupport::WINDOW_MODE_SUPPORT_FULLSCREEN;
+    }
+    property_->SetWindowModeSupportType(windowModeSupportType);
+    TLOGI(WmsLogTag::WMS_LAYOUT, "enable: %{public}d, windowModeSupportType: %{public}u",
+        enable, windowModeSupportType);
     return WSError::WS_OK;
 }
 
