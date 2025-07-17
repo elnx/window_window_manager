@@ -271,9 +271,9 @@ export class DisplayImpl implements Display {
             this.getCutoutInfoInternal(res);
             minusRectArray(res.boundingRects);
             return res;
-        }).then((ret: NullishType) => {
+        }).then((ret: Any) => {
             callback(new BusinessError(), ret as CutoutInfo);
-        }).catch((err: NullishType) => {
+        }).catch((err: Any) => {
             callback(err as BusinessError, new CutoutInfoImpl());
         });
     }
@@ -285,9 +285,9 @@ export class DisplayImpl implements Display {
                 this.getCutoutInfoInternal(res);
                 minusRectArray(res.boundingRects);
                 return res;
-            }).then((ret: NullishType) => {
+            }).then((ret: Any) => {
                 resolve(ret as CutoutInfo);
-            }).catch((err: NullishType) => {
+            }).catch((err: Any) => {
                 reject(err as BusinessError);
             });
         });
@@ -296,9 +296,9 @@ export class DisplayImpl implements Display {
     hasImmersiveWindow(callback: AsyncCallback<boolean>): void {
         taskpool.execute((): boolean => {
             return this.hasImmersiveWindowInternal();
-        }).then((ret: NullishType) => {
+        }).then((ret: Any) => {
             callback(new BusinessError(), ret as boolean);
-        }).catch((err: NullishType) => {
+        }).catch((err: Any) => {
             callback(err as BusinessError, false);
         });
     }
@@ -307,9 +307,9 @@ export class DisplayImpl implements Display {
         return new Promise<boolean>((resolve: (value: boolean) => void, reject: (error: BusinessError) => void ) => {
             taskpool.execute((): boolean => {
                 return this.hasImmersiveWindowInternal();
-            }).then((ret: NullishType) => {
+            }).then((ret: Any) => {
                 resolve(ret as boolean);
-            }).catch((err: NullishType) => {
+            }).catch((err: Any) => {
                 reject(err as BusinessError);
             });
         });
@@ -321,9 +321,9 @@ export class DisplayImpl implements Display {
                 let res: Rect = new RectImpl();
                 this.getAvailableAreaInternal(res);
                 return res;
-            }).then((ret: NullishType) => {
+            }).then((ret: Any) => {
                 resolve(ret as Rect);
-            }).catch((err: NullishType) => {
+            }).catch((err: Any) => {
                 reject(err as BusinessError);
             });
         })
@@ -443,9 +443,9 @@ export function getAllDisplays(): Promise<Array<Display>> {
             getAllDisplaysSyncNative(res);
             minusDisplayArray(res)
             return res;
-        }).then((ret: NullishType) => {
+        }).then((ret: Any) => {
             resolve(ret as Array<Display>);
-        }).catch((err: NullishType) => {
+        }).catch((err: Any) => {
             reject(err as BusinessError);
         });
     });
@@ -523,9 +523,9 @@ export function getAllDisplayPhysicalResolution(): Promise<Array<DisplayPhysical
                 getAllDisplayPhysicalResolutionNative(res, displayMgrRef);
                 minusResolutionArray(res);
                 return res;
-            }).then((ret: NullishType) => {
+            }).then((ret: Any) => {
                 resolve(ret as Array<DisplayPhysicalResolution>);
-            }).catch((err: NullishType) => {
+            }).catch((err: Any) => {
                 reject(err as BusinessError);
             });
         });
