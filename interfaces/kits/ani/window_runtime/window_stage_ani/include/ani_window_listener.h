@@ -74,7 +74,9 @@ class AniWindowListener : public IWindowChangeListener,
                         public IWindowRectChangeListener,
                         public IMainWindowCloseListener,
                         public ISubWindowCloseListener,
-                        public IWindowHighlightChangeListener {
+                        public IWindowHighlightChangeListener,
+                        public ISystemDensityChangeListener,
+                        public IDisplayIdChangeListener {
 public:
     AniWindowListener(ani_env* env, ani_ref callback, CaseType caseType)
         : env_(env), aniCallBack_(callback), caseType_(caseType),
@@ -106,6 +108,8 @@ public:
     void OnWaterMarkFlagUpdate(bool showWaterMark) override;
     void SetMainEventHandler();
     void OnWindowVisibilityChangedCallback(const bool isVisible) override;
+    void OnSystemDensityChanged(float density) override;
+    void OnDisplayIdChanged(DisplayId displayId) override;
 
     void OnWindowStatusChange(WindowStatus status) override;
     void OnWindowNoInteractionCallback() override;
