@@ -206,11 +206,7 @@ WMError StartingWindow::DrawStartingWindow(sptr<WindowNode>& node,
         TLOGE(WmsLogTag::WMS_STARTUP_PAGE, "no starting Window SurfaceNode!");
         return WMError::WM_ERROR_NULLPTR;
     }
-    if (LoadCustomStartingWindowInfo(node, GetBundleManager())) {
-        if (DrawStartingWindow(node, rect)  ==  WMError::WM_OK) {
-            return WMError::WM_OK;
-        }
-    }
+    
     // set window effect
     WindowSystemEffect::SetWindowEffect(node);
     if (pixelMap == nullptr) {
