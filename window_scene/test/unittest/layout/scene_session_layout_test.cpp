@@ -26,6 +26,9 @@
 #include "session/host/include/scene_session.h"
 #include "session/host/include/sub_session.h"
 #include "session/host/include/system_session.h"
+#include "session/screen/include/screen_session.h"
+#include "screen_session_manager/include/screen_session_manager.h"
+#include "screen_session_manager_client/include/screen_session_manager_client.h"
 #include "window_helper.h"
 #include "wm_common.h"
 
@@ -51,9 +54,13 @@ void SceneSessionLayoutTest::TearDownTestCase() {}
 void SceneSessionLayoutTest::SetUp()
 {
     mockSessionStage_ = sptr<SessionStageMocker>::MakeSptr();
+    ScreenSessionManagerClient::GetInstance().screenSessionMap_.clear();
 }
 
-void SceneSessionLayoutTest::TearDown() {}
+void SceneSessionLayoutTest::TearDown()
+{
+    ScreenSessionManagerClient::GetInstance().screenSessionMap_.clear();
+}
 
 namespace {
 /**
@@ -982,6 +989,104 @@ HWTEST_F(SceneSessionLayoutTest, UpdateWindowModeForUITest01, TestSize.Level1)
     sceneSession->sessionStage_ = mockSessionStage;
     errCode = sceneSession->UpdateWindowModeForUITest(updateMode);
     EXPECT_EQ(errCode, WMError::WM_OK);
+}
+
+/**
+ * @tc.name: HandleMoveDragSurfaceNode01
+ * @tc.desc: HandleMoveDragSurfaceNode
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionLayoutTest, HandleMoveDragSurfaceNode01, TestSize.Level1)
+{
+    TLOGI(WmsLogTag::WMS_LAYOUT, "HandleMoveDragSurfaceNode01 begin");
+
+    constexpr float MOVE_DRAG_POSITION_Z = 100.5f;
+    const DisplayId startDisplayId = 123;
+    sptr<ScreenSession> startScreenSession = sptr<ScreenSession>::MakeSptr(startDisplayId,
+        ScreenProperty(), startDisplayId);
+    ScreenSessionManagerClient::GetInstance().screenSessionMap_[startDisplayId] = startScreenSession;
+    startScreenSession->property_.startX_ = 100;
+    startScreenSession->property_.startY_ = 200;
+    startScreenSession->property_.bounds_.rect_ = {1, 2, 300, 400};
+
+    const DisplayId endDisplayId = 456;
+    sptr<ScreenSession> endScreenSession = sptr<ScreenSession>::MakeSptr(endDisplayId,
+        ScreenProperty(), endDisplayId);
+    ScreenSessionManagerClient::GetInstance().screenSessionMap_[endDisplayId] = endScreenSession;
+    endScreenSession->property_.startX_ = 150;
+    endScreenSession->property_.startY_ = 250;
+    endScreenSession->property_.bounds_.rect_ = {1, 2, 350, 450};
+
+    std::map<ScreenId, ScreenProperty> screenProperties =
+        ScreenSessionManagerClient::GetInstance().GetAllScreensProperties();
+    TLOGI(WmsLogTag::WMS_LAYOUT, "screenProperties.size()=%{public}lu", screenProperties.size());
+    for (const auto& [screenId, screenProperty] : screenProperties) {
+        WSRect screenRect = {
+            screenProperty.GetStartX(),
+            screenProperty.GetStartY(),
+            screenProperty.GetBounds().rect_.GetWidth(),
+            screenProperty.GetBounds().rect_.GetHeight(),
+        };
+        TLOGI(WmsLogTag::WMS_LAYOUT, "screenRect:%{public}s", screenRect.ToString().c_str());
+        TLOGI(WmsLogTag::WMS_LAYOUT, "screenProperty.GetBounds().rect_:%{public}s",
+            screenProperty.GetBounds().rect_.ToString().c_str());
+
+    }
+
+    SessionInfo info;
+    info.abilityName_ = "HandleMoveDragSurfaceNode";
+    info.bundleName_ = "HandleMoveDragSurfaceNode";
+    sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
+    
+    session->moveDragController_ = sptr<MoveDragController>::MakeSptr(2024, session->GetWindowType());
+
+    session->HandleMoveDragSurfaceNode(SizeChangeReason::DRAG_START);
+    session->HandleMoveDragSurfaceNode(SizeChangeReason::DRAG);
+    session->HandleMoveDragSurfaceNode(SizeChangeReason::DRAG_MOVE);
+    session->HandleMoveDragSurfaceNode(SizeChangeReason::DRAG_END);
+
+    struct RSSurfaceNodeConfig rsSurfaceNodeConfig;
+    rsSurfaceNodeConfig.SurfaceNodeName = "HandleMoveDragSurfaceNode";
+    auto movedSurfaceNode = RSSurfaceNode::Create(rsSurfaceNodeConfig);
+    session->moveDragController_->moveDragStartDisplayId_ = startDisplayId;
+    session->SetSurfaceNode(movedSurfaceNode);
+    session->moveDragController_->moveDragProperty_.targetRect_.posX_ = 130;
+    session->moveDragController_->moveDragProperty_.targetRect_.posY_ = 230;
+    session->moveDragController_->moveDragProperty_.targetRect_.width_ = 500;
+    session->moveDragController_->moveDragProperty_.targetRect_.height_ = 600;
+    WSRect windowRect = session->moveDragController_->GetTargetRect(MoveDragController::TargetRectCoordinate::GLOBAL);
+    TLOGI(WmsLogTag::WMS_LAYOUT, "windowRect:%{public}s", windowRect.ToString().c_str());
+
+    float posZ = movedSurfaceNode->GetStagingProperties().GetPositionZ();
+
+    movedSurfaceNode->SetPositionZ(0);
+    session->moveDragController_->displayIdSetDuringMoveDrag_.clear();
+    session->HandleMoveDragSurfaceNode(SizeChangeReason::DRAG_START);
+    posZ = movedSurfaceNode->GetStagingProperties().GetPositionZ();
+    TLOGI(WmsLogTag::WMS_LAYOUT, "posZ:%{public}f", posZ);
+    EXPECT_EQ(posZ, 0);
+
+    movedSurfaceNode->SetPositionZ(0);
+    session->moveDragController_->displayIdSetDuringMoveDrag_.clear();
+    session->HandleMoveDragSurfaceNode(SizeChangeReason::DRAG_MOVE);
+    posZ = movedSurfaceNode->GetStagingProperties().GetPositionZ();
+    TLOGI(WmsLogTag::WMS_LAYOUT, "posZ:%{public}f", posZ);
+    EXPECT_EQ(posZ, MOVE_DRAG_POSITION_Z);
+
+    movedSurfaceNode->SetPositionZ(0);
+    session->moveDragController_->displayIdSetDuringMoveDrag_.clear();
+    session->HandleMoveDragSurfaceNode(SizeChangeReason::DRAG);
+    posZ = movedSurfaceNode->GetStagingProperties().GetPositionZ();
+    TLOGI(WmsLogTag::WMS_LAYOUT, "posZ:%{public}f", posZ);
+    EXPECT_EQ(posZ, MOVE_DRAG_POSITION_Z);
+
+    movedSurfaceNode->SetPositionZ(0);
+    session->moveDragController_->displayIdSetDuringMoveDrag_.clear();
+    session->HandleMoveDragSurfaceNode(SizeChangeReason::DRAG_END);
+    posZ = movedSurfaceNode->GetStagingProperties().GetPositionZ();
+    TLOGI(WmsLogTag::WMS_LAYOUT, "posZ:%{public}f", posZ);
+    EXPECT_EQ(posZ, 0);
+
 }
 } // namespace
 } // namespace Rosen
