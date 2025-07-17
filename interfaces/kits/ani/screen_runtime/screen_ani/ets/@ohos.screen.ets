@@ -34,9 +34,9 @@ export function makeMirror(mainScreen: number, mirrorScreen: Array<number>, call
     taskpool.execute((): number => {
         let res: number = makeMirrorInternal(mainScreen, mirrorScreen);
         return res;
-    }).then((ret: NullishType) => {
+    }).then((ret: Any) => {
         callback(new BusinessError(), ret as number);
-    }).catch((err: NullishType) => {
+    }).catch((err: Any) => {
         callback(err as BusinessError, -1);
     });
 }
@@ -46,9 +46,9 @@ export function makeMirror(mainScreen: number, mirrorScreen: Array<number>): Pro
         taskpool.execute((): number => {
             let res: number = makeMirrorInternal(mainScreen, mirrorScreen);
             return res;
-        }).then((ret: NullishType) => {
+        }).then((ret: Any) => {
             resolve(ret as number);
-        }).catch((err: NullishType) => {
+        }).catch((err: Any) => {
             reject(err as BusinessError);
         });
     })
@@ -65,9 +65,9 @@ export function getAllScreens(callback: AsyncCallback<Array<Screen>>): void {
         getAllScreensInternal(screens);
         minusScreens(screens);
         return screens;
-    }).then((ret: NullishType) => {
+    }).then((ret: Any) => {
         callback(new BusinessError(), ret as Array<Screen>);
-    }).catch((err: NullishType) => {
+    }).catch((err: Any) => {
         callback(err as BusinessError, new Array<Screen>());
     });
 }
@@ -83,9 +83,9 @@ export function getAllScreens(): Promise<Array<Screen>> {
                 getAllScreensInternal(screens);
                 minusScreens(screens);
                 return screens;
-            }).then((ret: NullishType) => {
+            }).then((ret: Any) => {
                 resolve(ret as Array<Screen>);
-            }).catch((err: NullishType) => {
+            }).catch((err: Any) => {
                 reject(err as BusinessError);
             });
         }
@@ -183,7 +183,7 @@ class ScreenImpl implements Screen {
             this.setDensityDpiInternal(densityDpi);
         }).then(() => {
             callback(new BusinessError(), undefined);
-        }).catch((err: NullishType) => {
+        }).catch((err: Any) => {
             callback(err as BusinessError, undefined);
         });
     }
@@ -194,7 +194,7 @@ class ScreenImpl implements Screen {
                 this.setDensityDpiInternal(densityDpi);
             }).then(() => {
                 resolve(undefined);
-            }).catch((err: NullishType) => {
+            }).catch((err: Any) => {
                 reject(err as BusinessError);
             });
         });
