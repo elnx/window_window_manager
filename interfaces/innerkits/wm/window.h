@@ -274,6 +274,20 @@ public:
 };
 
 /**
+ * @class IWindowCoordinateChangeListener
+ *
+ * @brief IWindowCoordinateChangeListener is used to observe the window coordinate when window coordinate changed
+ *        and layout finished.
+ */
+class IWindowCoordinateChangeListener : virtual public RefBase {
+public:
+    /**
+     * @brief Notify caller when window coordinate changed.
+     */
+    virtual void OnWindowCoordinateChange(WindowSizeChangeReason reason) {}
+};
+
+/**
  * @class IAvoidAreaChangedListener
  *
  * @brief IAvoidAreaChangedListener is used to observe the avoid area when avoid area size changed.
@@ -3094,6 +3108,28 @@ public:
      * @return WM_OK means unregister success, others means unregister failed.
      */
     virtual WMError UnregisterWindowStatusDidChangeListener(const sptr<IWindowStatusDidChangeListener>& listener)
+    {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+
+    /**
+     * @brief Register window coordinate change listener.
+     *
+     * @param listener IWindowCoordinateChangeListener.
+     * @return WM_OK means register success, others means register failed.
+     */
+    virtual WMError RegisterWindowCoordinateChangeListener(const sptr<IWindowCoordinateChangeListener>& listener)
+    {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+
+    /**
+     * @brief Unregister window coordinate change listener.
+     *
+     * @param listener IWindowCoordinateChangeListener.
+     * @return WM_OK means unregister success, others means unregister failed.
+     */
+    virtual WMError UnregisterWindowCoordinateChangeListener(const sptr<IWindowCoordinateChangeListener>& listener)
     {
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
     }

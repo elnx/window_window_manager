@@ -190,6 +190,7 @@ std::recursive_mutex WindowSessionImpl::windowVisibilityChangeListenerMutex_;
 std::recursive_mutex WindowSessionImpl::windowNoInteractionListenerMutex_;
 std::recursive_mutex WindowSessionImpl::windowStatusChangeListenerMutex_;
 std::recursive_mutex WindowSessionImpl::windowStatusDidChangeListenerMutex_;
+std::recursive_mutex WindowSessionImpl::windowCoordinateChangeListenerMutex_;
 std::recursive_mutex WindowSessionImpl::windowTitleButtonRectChangeListenerMutex_;
 std::mutex WindowSessionImpl::displayMoveListenerMutex_;
 std::mutex WindowSessionImpl::windowRectChangeListenerMutex_;
@@ -215,6 +216,7 @@ std::recursive_mutex WindowSessionImpl::subWindowSessionMutex_;
 std::map<int32_t, std::vector<sptr<WindowSessionImpl>>> WindowSessionImpl::subWindowSessionMap_;
 std::map<int32_t, std::vector<sptr<IWindowStatusChangeListener>>> WindowSessionImpl::windowStatusChangeListeners_;
 std::map<int32_t, std::vector<sptr<IWindowStatusDidChangeListener>>> WindowSessionImpl::windowStatusDidChangeListeners_;
+std::map<int32_t, std::vector<sptr<IWindowCoordinateChangeListener>>> WindowSessionImpl::windowCoordinateChangeListeners_;
 bool WindowSessionImpl::isUIExtensionAbilityProcess_ = false;
 
 #define CALL_LIFECYCLE_LISTENER(windowLifecycleCb, listeners) \
@@ -1059,7 +1061,8 @@ WSError WindowSessionImpl::SetActive(bool active)
 
 /** @note @window.layout */
 WSError WindowSessionImpl::UpdateRect(const WSRect& rect, SizeChangeReason reason,
-    const SceneAnimationConfig& config, const std::map<AvoidAreaType, AvoidArea>& avoidAreas)
+    const SceneAnimationConfig& config, const std::map<AvoidAreaType, AvoidArea>& avoidAreas,
+    bool isWindowCoordinateChange)
 {
     // delete after replace ws_common.h with wm_common.h
     auto wmReason = static_cast<WindowSizeChangeReason>(reason);
@@ -1093,6 +1096,9 @@ WSError WindowSessionImpl::UpdateRect(const WSRect& rect, SizeChangeReason reaso
             config.rsTransaction_, avoidAreas);
     } else {
         UpdateRectForOtherReason(wmRect, preRect, wmReason, config.rsTransaction_, avoidAreas);
+    }
+    if (isWindowCoordinateChange) {
+        NotifyWindowCoordinateChange(wmReason);
     }
 
     if (wmReason == WindowSizeChangeReason::MOVE || wmReason == WindowSizeChangeReason::RESIZE ||
@@ -3272,6 +3278,20 @@ WMError WindowSessionImpl::UnregisterWindowStatusDidChangeListener(const sptr<IW
     return UnregisterListener(windowStatusDidChangeListeners_[GetPersistentId()], listener);
 }
 
+WMError WindowSessionImpl::RegisterWindowCoordinateChangeListener(const sptr<IWindowCoordinateChangeListener>& listener)
+{
+    TLOGD(WmsLogTag::WMS_LAYOUT, "in");
+    std::lock_guard<std::recursive_mutex> lockListener(windowCoordinateChangeListenerMutex_);
+    return RegisterListener(windowCoordinateChangeListeners_[GetPersistentId()], listener);
+}
+
+WMError WindowSessionImpl::UnregisterWindowCoordinateChangeListener(const sptr<IWindowCoordinateChangeListener>& listener)
+{
+    TLOGD(WmsLogTag::WMS_LAYOUT, "in");
+    std::lock_guard<std::recursive_mutex> lockListener(windowCoordinateChangeListenerMutex_);
+    return UnregisterListener(windowCoordinateChangeListeners_[GetPersistentId()], listener);
+}
+
 WMError WindowSessionImpl::SetDecorVisible(bool isVisible)
 {
     if (IsWindowSessionInvalid()) {
@@ -4289,6 +4309,16 @@ EnableIfSame<T, IWindowStatusDidChangeListener, std::vector<sptr<IWindowStatusDi
     return windowStatusDidChangeListeners;
 }
 
+template<typename T>
+EnableIfSame<T, IWindowCoordinateChangeListener, std::vector<sptr<IWindowCoordinateChangeListener>>> WindowSessionImpl::GetListeners()
+{
+    std::vector<sptr<IWindowCoordinateChangeListener>> windowCoordinateChangeListeners;
+    for (auto& listener : windowCoordinateChangeListeners_[GetPersistentId()]) {
+        windowCoordinateChangeListeners.push_back(listener);
+    }
+    return windowCoordinateChangeListeners;
+}
+
 void WindowSessionImpl::ClearListenersById(int32_t persistentId)
 {
     TLOGI(WmsLogTag::WMS_LIFE, "Called id: %{public}d.", GetPersistentId());
@@ -4331,6 +4361,10 @@ void WindowSessionImpl::ClearListenersById(int32_t persistentId)
     {
         std::lock_guard<std::recursive_mutex> lockListener(windowStatusDidChangeListenerMutex_);
         ClearUselessListeners(windowStatusDidChangeListeners_, persistentId);
+    }
+    {
+        std::lock_guard<std::recursive_mutex> lockListener(windowCoordinateChangeListenerMutex_);
+        ClearUselessListeners(windowCoordinateChangeListeners_, persistentId);
     }
     {
         std::lock_guard<std::recursive_mutex> lockListener(windowTitleButtonRectChangeListenerMutex_);
@@ -6975,6 +7009,24 @@ void WindowSessionImpl::NotifyWindowStatusDidChange(WindowMode mode)
     for (auto& listener : windowStatusDidChangeListeners) {
         if (listener != nullptr) {
             listener->OnWindowStatusDidChange(windowStatus);
+        }
+    }
+}
+
+/** @note @window.layout */
+void WindowSessionImpl::NotifyWindowCoordinateChange(WindowSizeChangeReason reason)
+{
+    std::vector<sptr<IWindowCoordinateChangeListener>> windowCoordinateChangeListeners;
+    {
+        std::lock_guard<std::recursive_mutex> lockListener(windowCoordinateChangeListenerMutex_);
+        windowCoordinateChangeListeners = GetListeners<IWindowCoordinateChangeListener>();
+    }
+    const auto& windowRect = GetRect();
+    TLOGD(WmsLogTag::WMS_LAYOUT, "Id:%{public}d, listenerSize:%{public}zu, rect:%{public}s",
+        GetPersistentId(), windowCoordinateChangeListeners.size(), windowRect.ToString().c_str());
+    for (auto& listener : windowCoordinateChangeListeners) {
+        if (listener != nullptr) {
+            listener->OnWindowCoordinateChange(reason);
         }
     }
 }
