@@ -404,12 +404,12 @@ namespace window {
     /**
      * Id of display
      *
-     * @type { number }
+     * @type { long }
      * @syscap SystemCapability.WindowManager.WindowManager.Core
      * @systemapi Hide this for inner system use.
      * @since 8
      */
-    displayId: number;
+    displayId: long;
     /**
      * Region tint of systembar
      *
