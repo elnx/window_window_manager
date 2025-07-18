@@ -1194,19 +1194,19 @@ export interface Configuration {
     /**
      * Indicates display ID.
      *
-     * @type { ?number }
+     * @type { ?long }
      * @syscap SystemCapability.WindowManager.WindowManager.Core
      * @since 9
      */
     /**
      * Indicates display ID.
      *
-     * @type { ?number }
+     * @type { ?long }
      * @syscap SystemCapability.WindowManager.WindowManager.Core
      * @atomicservice
      * @since 12
      */
-    displayId?: number;
+    displayId?: long;
 
     /**
      * Indicates Parent window id
@@ -1250,7 +1250,7 @@ export class ConfigurationInternal implements Configuration {
     name: string;
     windowType: WindowType;
     ctx?: BaseContext;
-    displayId?: number;
+    displayId?: long;
     parentId?: int;
     decorEnabled?: boolean;
     title?: string;
