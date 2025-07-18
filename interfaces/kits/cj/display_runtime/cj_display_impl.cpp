@@ -99,7 +99,7 @@ void SetCWaterfallDisplayAreaRects(const WaterfallDisplayAreaRects& area, CCutou
 
 CCutoutInfo* CreateCCutoutInfoObject(sptr<CutoutInfo>& cutoutInfo)
 {
-    CCutoutInfo* info = static_cast<CCutoutInfo*>(malloc(sizeof(CCutoutInfo)));
+    CCutoutInfo* info = new (std::nothrow) CCutoutInfo();
     if (info == nullptr) {
         return nullptr;
     }
@@ -109,7 +109,7 @@ CCutoutInfo* CreateCCutoutInfoObject(sptr<CutoutInfo>& cutoutInfo)
     info->boundingRects = CreateCBoundingRects(boundingRects);
     if (info->boundingRects == nullptr) {
         TLOGE(WmsLogTag::DMS, "[CreateCCutoutInfoObject] memory failed.");
-        free(info);
+        delete info;
         return nullptr;
     }
     SetCWaterfallDisplayAreaRects(waterfallDisplayAreaRects, info);
