@@ -1737,6 +1737,7 @@ export class WindowStageInternal implements WindowStage {
     public native createSubWindowSync(nativeObj: long, name: String): Window;
     native onSync(nativeObj: long, eventType: 'windowStageEvent', callback: Object): void;
     native offSync(nativeObj: long, eventType: 'windowStageEvent', callback?: Object): void;
+    public native getSubWindowSync(nativeObj: long): Array<Window>;
 
     public setWindowRectAutoSave(enabled: boolean, isSaveBySpecifiedFlag: boolean): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
@@ -1881,6 +1882,29 @@ export class WindowStageInternal implements WindowStage {
     public off(eventType: 'windowStageEvent', callback?: Callback<WindowStageEventType>): void {
       this.offSync(this.nativeObj, eventType, callback);
     }
+
+    public getSubWindow(): Promise<Array<Window>> {
+      return new Promise<Array<Window>>((resolve: (value: Array<Window>) => void, reject: (error: BusinessError)
+      => void) => {
+        taskpool.execute((): Array<Window> => {
+          return this.getSubWindowSync(this.nativeObj);
+        }).then((ret: NullishType) => {
+          resolve(ret as Array<Window>);
+        }).catch((err: NullishType) => {
+          reject(err as BusinessError);
+        })
+      })
+    }
+
+    public getSubWindow(callback: AsyncCallback<Array<Window> | undefined>): void {
+      taskpool.execute((): Array<Window> => {
+        return this.getSubWindowSync(this.nativeObj);
+      }).then((ret: NullishType) => {
+        callback(new BusinessError(), ret as Array<Window>);
+      }).catch((err: NullishType) => {
+        callback(err as BusinessError, undefined);
+      })
+    }
 }
 
 export interface WindowStage {
@@ -1900,6 +1924,8 @@ export interface WindowStage {
     setShowOnLockScreen(showOnLockScreen: boolean): void;
     on(eventType: 'windowStageEvent', callback: Callback<WindowStageEventType>): void;
     off(eventType: 'windowStageEvent', callback?: Callback<WindowStageEventType>): void;
+    getSubWindow(callback: AsyncCallback<Array<Window> | undefined>): void;
+    getSubWindow(): Promise<Array<Window>>;
 }
 
 export native function windowDestroyCallback(nativeObj: long): void;
