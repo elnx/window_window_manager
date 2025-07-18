@@ -84,6 +84,7 @@ ohos_shared_library("windowstageani_kit") {
     "ipc:ipc_single",
     "napi:ace_napi",
     "runtime_core:ani",
+    "ipc:rpc_ani",
   ]
 
   innerapi_tags = [ "platformsdk" ]
