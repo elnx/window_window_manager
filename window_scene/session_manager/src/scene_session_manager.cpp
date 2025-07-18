@@ -2428,6 +2428,10 @@ void SceneSessionManager::GetEffectiveDragResizeType(DragResizeType& dragResizeT
     if (dragResizeType != DragResizeType::RESIZE_TYPE_UNDEFINED) {
         return;
     }
+    if (defaultDragResizeType_ != DragResizeType::RESIZE_TYPE_UNDEFINED) {
+        dragResizeType = defaultDragResizeType_;
+        return;
+    }
     if (systemConfig_.freeMultiWindowSupport_) {
         dragResizeType = DragResizeType::RESIZE_WHEN_DRAG_END;
     } else {
@@ -2452,6 +2456,31 @@ WMError SceneSessionManager::SetGlobalDragResizeType(DragResizeType dragResizeTy
                 DragResizeType appDragResizeType = DragResizeType::RESIZE_TYPE_UNDEFINED;
                 GetAppDragResizeType(bundleName, appDragResizeType);
                 TLOGND(WmsLogTag::WMS_LAYOUT, "SetGlobalDragResizeType persistentId: %{public}d, bundleName: %{public}s, "
+                    "dragResizeType: %{public}d", sceneSession->GetPersistentId(), bundleName.c_str(), appDragResizeType);
+                sceneSession->SetAppDragResizeType(appDragResizeType);
+            }
+        }
+    }, __func__);
+    return WMError::WM_OK;
+}
+
+WMError SceneSessionManager::SetDefaultDragResizeTypeInner(DragResizeType dragResizeType)
+{
+    TLOGI(WmsLogTag::WMS_LAYOUT, "dragResizeType: %{public}d", dragResizeType);
+    if (!SessionPermission::IsSACalling() && !SessionPermission::IsShellCall()) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "permission denied!");
+        return WMError::WM_ERROR_INVALID_PERMISSION;
+    }
+    std::lock_guard<std::mutex> lock(dragResizeTypeMutex_);
+    defaultDragResizeType_ = dragResizeType;
+    taskScheduler_->PostAsyncTask([this] {
+        std::shared_lock<std::shared_mutex> lock(sceneSessionMapMutex_);
+        for (const auto& [_, sceneSession] : sceneSessionMap_) {
+            if (sceneSession != nullptr && WindowHelper::IsMainWindow(sceneSession->GetWindowType())) {
+                const std::string& bundleName = sceneSession->GetSessionInfo().bundleName_;
+                DragResizeType appDragResizeType = DragResizeType::RESIZE_TYPE_UNDEFINED;
+                GetAppDragResizeType(bundleName, appDragResizeType);
+                TLOGND(WmsLogTag::WMS_LAYOUT, "SetDefaultDragResizeTypeInner persistentId: %{public}d, bundleName: %{public}s, "
                     "dragResizeType: %{public}d", sceneSession->GetPersistentId(), bundleName.c_str(), appDragResizeType);
                 sceneSession->SetAppDragResizeType(appDragResizeType);
             }
