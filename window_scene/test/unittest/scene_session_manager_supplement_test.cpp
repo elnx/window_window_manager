@@ -243,6 +243,12 @@ HWTEST_F(SceneSessionManagerSupplementTest, RequestSceneSessionActivationInner, 
     ASSERT_EQ(ret, WSError::WS_OK);
     ret = ssm_->RequestSceneSessionActivationInner(sceneSession, false);
     ASSERT_EQ(ret, WSError::WS_OK);
+    ret = ssm_->RequestSceneSessionActivationInner(sceneSession, true, true);
+    ASSERT_EQ(ret, WSError::WS_OK);
+    ssm_->systemConfig_.backgroundswitch = true;
+    sceneSession->GetSessionProperty()->SetIsAppSupportPhoneInPc(false);
+    ret = ssm_->RequestSceneSessionActivationInner(sceneSession, true, true);
+    ASSERT_EQ(ret, WSError::WS_OK);
 }
 
 /**
@@ -265,6 +271,12 @@ HWTEST_F(SceneSessionManagerSupplementTest, RequestSceneSessionActivationInnerTe
     auto ret = ssm_->RequestSceneSessionActivationInner(sceneSession, true);
     ASSERT_EQ(ret, WSError::WS_OK);
     ret = ssm_->RequestSceneSessionActivationInner(sceneSession, false);
+    ASSERT_EQ(ret, WSError::WS_OK);
+    ret = ssm_->RequestSceneSessionActivationInner(sceneSession, true, true);
+    ASSERT_EQ(ret, WSError::WS_OK);
+    ssm_->systemConfig_.backgroundswitch = true;
+    sceneSession->GetSessionProperty()->SetIsAppSupportPhoneInPc(false);
+    ret = ssm_->RequestSceneSessionActivationInner(sceneSession, true, true);
     ASSERT_EQ(ret, WSError::WS_OK);
 }
 
