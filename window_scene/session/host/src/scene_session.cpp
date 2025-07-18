@@ -934,7 +934,11 @@ void SceneSession::HandleSessionDragEvent(SessionEvent event)
         Gravity gravity = moveDragController_->GetGravity();
         SetSessionEventParam({rect.posX_, rect.posY_, rect.width_, rect.height_,
             static_cast<uint32_t>(dragResizeType), static_cast<uint32_t>(gravity)});
-    } else if (event == SessionEvent::EVENT_END_MOVE) {
+    } else if (moveDragController_ && event == SessionEvent::EVENT_END_MOVE) {
+        SetSessionEventParam({lastDragEndRect_.posX_, lastDragEndRect_.posY_,
+            lastDragEndRect_.width_, lastDragEndRect_.height_,
+            static_cast<uint32_t>(GetDragResizeTypeDuringDrag()),
+            static_cast<uint32_t>(moveDragController_->GetGravity())});
         SetDragResizeTypeDuringDrag(dragResizeType);
     }
 }
@@ -3588,6 +3592,7 @@ void SceneSession::HandleMoveDragEnd(WSRect& rect, SizeChangeReason reason)
         NotifySubSessionRectChangeByAnchor(rect, SizeChangeReason::UNDEFINED, endDisplayId);
         CheckSubSessionShouldFollowParent(endDisplayId);
     }
+    lastDragEndRect_ = rect;
     moveDragController_->ResetCrossMoveDragProperty();
     OnSessionEvent(SessionEvent::EVENT_END_MOVE);
 }
