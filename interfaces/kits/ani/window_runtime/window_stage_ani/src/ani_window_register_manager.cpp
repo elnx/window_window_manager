@@ -101,7 +101,7 @@ WmErrorCode AniWindowRegisterManager::ProcessSystemAvoidAreaChangeRegister(sptr<
         return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
     }
     listener->SetIsDeprecatedInterface(true);
-    sptr<ISystemDensityChangeListener> thisListener(listener);
+    sptr<IAvoidAreaChangedListener> thisListener(listener);
     WmErrorCode ret = WmErrorCode::WM_OK;
     if (isRegister) {
         ret = WM_JS_TO_ERROR_CODE_MAP.at(window->RegisterAvoidAreaChangeListener(thisListener));
@@ -118,7 +118,7 @@ WmErrorCode AniWindowRegisterManager::ProcessAvoidAreaChangeRegister(sptr<AniWin
         TLOGE(WmsLogTag::DEFAULT, "[ANI]Window is nullptr");
         return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
     }
-    sptr<IDisplayIdChangeListener> thisListener(listener);
+    sptr<IAvoidAreaChangedListener> thisListener(listener);
     WmErrorCode ret = WmErrorCode::WM_OK;
     if (isRegister) {
         ret = WM_JS_TO_ERROR_CODE_MAP.at(window->RegisterAvoidAreaChangeListener(thisListener));
@@ -135,7 +135,7 @@ WmErrorCode AniWindowRegisterManager::ProcessSystemDensityChangeRegister(sptr<An
         TLOGE(WmsLogTag::DEFAULT, "[ANI]Window is nullptr");
         return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
     }
-    sptr<IAvoidAreaChangedListener> thisListener(listener);
+    sptr<ISystemDensityChangeListener> thisListener(listener);
     WmErrorCode ret = WmErrorCode::WM_OK;
     if (isRegister) {
         ret = WM_JS_TO_ERROR_CODE_MAP.at(window->RegisterSystemDensityChangeListener(thisListener));
@@ -152,7 +152,7 @@ WmErrorCode AniWindowRegisterManager::ProcessDisplayIdChangeRegister(sptr<AniWin
         TLOGE(WmsLogTag::DEFAULT, "[ANI]Window is nullptr");
         return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
     }
-    sptr<IAvoidAreaChangedListener> thisListener(listener);
+    sptr<IDisplayIdChangeListener> thisListener(listener);
     WmErrorCode ret = WmErrorCode::WM_OK;
     if (isRegister) {
         ret = WM_JS_TO_ERROR_CODE_MAP.at(window->RegisterDisplayIdChangeListener(thisListener));
