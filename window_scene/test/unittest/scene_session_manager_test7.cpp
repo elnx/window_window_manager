@@ -1973,6 +1973,46 @@ HWTEST_F(SceneSessionManagerTest7, GetGlobalDragResizeType, TestSize.Level1)
 }
 
 /**
+ * @tc.name: SetDefaultDragResizeTypeInner
+ * @tc.desc: test function : SetDefaultDragResizeTypeInner
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, SetDefaultDragResizeTypeInner, TestSize.Level1)
+{
+    ssm_->sceneSessionMap_.clear();
+    SessionInfo info;
+    info.abilityName_ = "test1";
+    info.bundleName_ = "test1";
+    info.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    SessionInfo info2;
+    info2.abilityName_ = "test2";
+    info2.bundleName_ = "test2";
+    info2.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    sptr<SceneSession> sceneSession2 = sptr<SceneSession>::MakeSptr(info2, nullptr);
+    ssm_->SetGlobalDragResizeType(DragResizeType::RESIZE_TYPE_UNDEFINED);
+    DragResizeType dragResizeType = DragResizeType::RESIZE_WHEN_DRAG_END;
+    DragResizeType dragResizeTypeResult = DragResizeType::RESIZE_TYPE_UNDEFINED;
+    DragResizeType dragResizeTypeResult2 = DragResizeType::RESIZE_TYPE_UNDEFINED;
+
+    ssm_->sceneSessionMap_.insert({ sceneSession->GetPersistentId(), nullptr });
+    ASSERT_EQ(ssm_->SetDefaultDragResizeTypeInner(dragResizeType), WMError::WM_OK);
+
+    ssm_->sceneSessionMap_.insert({ sceneSession->GetPersistentId(), sceneSession });
+    ssm_->SetDefaultDragResizeTypeInner(dragResizeType);
+    ssm_->GetAppDragResizeType(sceneSession->GetSessionInfo().bundleName_, dragResizeTypeResult);
+    ssm_->GetEffectiveDragResizeType(dragResizeTypeResult2);
+    ASSERT_EQ(dragResizeTypeResult, dragResizeTypeResult2);
+
+    ssm_->sceneSessionMap_.insert({ sceneSession2->GetPersistentId(), sceneSession2 });
+    ssm_->SetDefaultDragResizeTypeInner(dragResizeType);
+    ssm_->GetAppDragResizeType(sceneSession2->GetSessionInfo().bundleName_, dragResizeTypeResult);
+    ASSERT_EQ(dragResizeTypeResult, dragResizeType);
+    
+    ssm_->sceneSessionMap_.clear();
+}
+
+/**
  * @tc.name: SetAppDragResizeType
  * @tc.desc: test function : SetAppDragResizeType
  * @tc.type: FUNC
