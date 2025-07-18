@@ -4600,6 +4600,10 @@ void JsSceneSession::PendingSessionActivation(SessionInfo& info)
                 sessionInfo->persistentId_, LifeCycleTaskType::START);
             return;
         }
+        std::shared_ptr<RequestInfoForIPC> requestInfo = std::make_shared<RequestInfoForIPC>();
+        requestInfo->callSource = static_cast<uint32_t>(CallSourceEnum::AMS);
+        requestInfo->startTime = std::chrono::steady_clock::now();
+        SceneSessionManager::GetInstance().SetRequsetInfoForIPC(sessionInfo->requestId, requestInfo);
         jsSceneSession->PendingSessionActivationInner(sessionInfo);
     };
     sceneSession->PostLifeCycleTask(task, "PendingSessionActivation", LifeCycleTaskType::START);
@@ -4644,10 +4648,21 @@ void JsSceneSession::PendingSessionActivationInner(std::shared_ptr<SessionInfo> 
         napi_value argv[] = {jsSessionInfo};
         TLOGNI(WmsLogTag::WMS_LIFE, "%{public}s task success, id:%{public}d, requestId:%{public}d",
             where, sessionInfo->persistentId_, sessionInfo->requestId);
+        napi_value callResult = nullptr;
         napi_call_function(env, NapiGetUndefined(env),
-            jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
+            jsCallBack->GetNapiValue(), ArraySize(argv), argv, &callResult);
         SceneSessionManager::GetInstance().RemoveLifeCycleTaskByPersistentId(
             sessionInfo->persistentId_, LifeCycleTaskType::START);
+        uint32_t resultCode = 0;
+        std::string resultMessage = "";
+        if (!ParseJsValue(env, callResult, "resultCode", resultCode) ||
+            !ParseJsValue(env, callResult, "resultMessage", resultMessage)) {
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s ParseJsValue result fail", where);
+        }
+        if (resultCode >= static_cast<uint32_t>(RequestResultCode::FAIL)) {
+            SceneSessionManager::GetInstance().NotifyAmsPendingSessionWhenFail(resultCode,
+                resultMessage, sessionInfo->requestId);
+        }
     };
     taskScheduler_->PostMainThreadTask(task, "PendingSessionActivationInner");
 }

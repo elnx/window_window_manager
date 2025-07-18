@@ -2902,6 +2902,22 @@ enum class ScreenshotEventType : int32_t {
 
     END,
 };
+
+enum class CallSourceEnum: uint32_t {
+    INIT = 0,
+    AMS = 1,
+};
+
+enum class RequestResultCode: uint32_t {
+    INIT = 0,
+    SUCCESS = 1,
+    FAIL,
+};
+
+struct RequestInfoForIPC {
+    uint32_t callSource;
+    std::chrono::steady_clock::time_point startTime;
+};
 }
 }
 #endif // OHOS_ROSEN_WM_COMMON_H

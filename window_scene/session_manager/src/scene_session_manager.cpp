@@ -152,6 +152,8 @@ constexpr uint64_t START_UI_ABILITY_TIMEOUT = 5000;
 constexpr int32_t FORCE_SPLIT_MODE = 5;
 constexpr int32_t NAV_FORCE_SPLIT_MODE = 6;
 const std::string FB_PANEL_NAME = "Fb_panel";
+constexpr int64_t REQUEST_INFO_TIMEOUT = 5000;
+constexpr const char* IS_CALL_BY_SCB = "isCallBySCB";
 
 const std::map<std::string, OHOS::AppExecFwk::DisplayOrientation> STRING_TO_DISPLAY_ORIENTATION_MAP = {
     {"unspecified",                         OHOS::AppExecFwk::DisplayOrientation::UNSPECIFIED},
@@ -2960,6 +2962,53 @@ WSError SceneSessionManager::RequestSceneSessionActivation(const sptr<SceneSessi
     return WSError::WS_OK;
 }
 
+void SceneSessionManager::SetRequsetInfoForIPC(int32_t reuqestId, std::shared_ptr<RequestInfoForIPC>& reqestInfo) {
+    requestIdToRequestInfoMap_.emplace(reuqestId, reqestInfo);
+}
+
+void SceneSessionManager::NotifyAmsPendingSessionWhenFail(uint32_t resultCode, std::string resultMessage,
+    int32_t requestId)
+{
+    if (resultCode < (uint32_t) RequestResultCode::FAIL ||
+        requestIdToRequestInfoMap_.find(requestId) == requestIdToRequestInfoMap_.end()) {
+        return;
+    }
+    if (requestIdToRequestInfoMap_[requestId]->callSource != static_cast<uint32_t>(CallSourceEnum::AMS)) {
+        return;
+    }
+    ffrtQueueHelper_->SubmitTask([requestId]{
+         AAFwk::AbilityManagerClient::GetInstance()->NotifyStartupExceptionBySCB(requestId);
+    });
+    requestIdToRequestInfoMap_.erase(requestId);
+    clearTimeOutRequestInfo();
+}
+
+void SceneSessionManager::clearTimeOutRequestInfo() {
+    if (requestIdToRequestInfoMap_.empty()) {
+        return;
+    }
+    std::vector<int32_t> keysToDelete;
+    std::chrono::steady_clock::time_point currentTime = std::chrono::steady_clock::now();
+    for (const auto& pair : requestIdToRequestInfoMap_) {
+        bool isExpired =
+            std::chrono::duration_cast<std::chrono::milliseconds>(currentTime - pair.second->startTime)
+            .count() > REQUEST_INFO_TIMEOUT;
+        if (isExpired) {
+            keysToDelete.push_back(pair.first);
+        }
+    }
+    for (auto& key : keysToDelete) {
+        requestIdToRequestInfoMap_.erase(key);
+    }
+}
+
+void SceneSessionManager::refreshAMSCallWant(const sptr<AAFwk::SessionInfo>& abilitySessionInfo) {
+    if (requestIdToRequestInfoMap_.find(abilitySessionInfo->requestId) == requestIdToRequestInfoMap_.end()) {
+        return;
+    }
+    abilitySessionInfo->want.SetParam(IS_CALL_BY_SCB, true);
+}
+
 bool SceneSessionManager::IsKeyboardForeground()
 {
     bool isKeyboardForeground = false;
@@ -2999,6 +3048,7 @@ int32_t SceneSessionManager::StartUIAbilityBySCBTimeoutCheck(const sptr<AAFwk::S
 {
     std::shared_ptr<int32_t> retCode = std::make_shared<int32_t>(0);
     std::shared_ptr<bool> coldStartFlag = std::make_shared<bool>(false);
+    refreshAMSCallWant(abilitySessionInfo);
     bool isTimeout = ffrtQueueHelper_->SubmitTaskAndWait([abilitySessionInfo, coldStartFlag, retCode,
         windowStateChangeReason] {
         int timerId = HiviewDFX::XCollie::GetInstance().SetTimer("WMS:SSM:StartUIAbilityBySCB",
@@ -3076,6 +3126,8 @@ WSError SceneSessionManager::RequestSceneSessionActivationInner(
             ExceptionInfo exceptionInfo;
             exceptionInfo.needRemoveSession = true;
             sceneSession->NotifySessionExceptionInner(SetAbilitySessionInfo(sceneSession), exceptionInfo);
+            NotifyAmsPendingSessionWhenFail(static_cast<uint32_t>(RequestResultCode::FAIL),
+                "", sceneSession->GetSessionInfo().requestId);
             return WSError::WS_ERROR_PRE_HANDLE_COLLABORATOR_FAILED;
         }
     }
@@ -10012,6 +10064,7 @@ WSError SceneSessionManager::RequestSceneSessionByCall(const sptr<SceneSession>&
             where, sessionInfo.callState_, persistentId);
         auto abilitySessionInfo = SetAbilitySessionInfo(sceneSession);
         bool isColdStart = false;
+        refreshAMSCallWant(abilitySessionInfo);
         AAFwk::AbilityManagerClient::GetInstance()->CallUIAbilityBySCB(abilitySessionInfo, isColdStart);
         if (isColdStart) {
             TLOGNI(WmsLogTag::WMS_MAIN, "Cold start, identityToken:%{public}s, bundleName:%{public}s",
