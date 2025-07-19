@@ -2926,6 +2926,18 @@ void Session::SetSessionStateChangeListenser(const NotifySessionStateChangeFunc&
     }, "SetSessionStateChangeListenser");
 }
 
+void Session::SetRemoveSubSessionCacheCallback(const NotifyRemoveSubSessionCacheFunc& func)
+{
+    PostTask([weakThis = wptr(this), func, where = __func__]() {
+        auto session = weakThis.promote();
+        if (session == nullptr) {
+            WLOGFE("session is null");
+            return;
+        }
+        session->removeSubSessionCacheFunc_ = std::move(func);
+    }, __func__);
+}
+
 void Session::SetBufferAvailableChangeListener(const NotifyBufferAvailableChangeFunc& func)
 {
     bufferAvailableChangeFunc_ = func;
@@ -3054,6 +3066,14 @@ void Session::NotifySessionStateChange(const SessionState& state)
             session->sessionStateChangeFunc_(state);
         } else {
             TLOGNI(WmsLogTag::WMS_LIFE, "sessionStateChangeFunc is null");
+        }
+        if (!session->sessionStateChangeFunc_) {
+            auto parentSession = session->GetParentSession();
+            if (parentSession && parentSession->removeSubSessionCacheFunc_) {
+                parentSession->removeSubSessionCacheFunc_(session->GetPersistentId());
+                TLOGNI(WmsLogTag::WMS_LIFE, "notify remove subSessionCache, parentId: %{public}d, "
+                    "persistentId: %{public}d", parentSession->GetPersistentId(), session->GetPersistentId());
+            }
         }
 
         if (session->sessionStateChangeNotifyManagerFunc_) {

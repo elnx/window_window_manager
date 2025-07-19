@@ -514,6 +514,64 @@ HWTEST_F(WindowSessionTest2, SetSessionStateChangeListenser, TestSize.Level1)
 }
 
 /**
+ * @tc.name: SetRemoveSubSessionCacheCallback
+ * @tc.desc: SetRemoveSubSessionCacheCallback Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest2, SetRemoveSubSessionCacheCallback, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "SetRemoveSubSessionCacheCallback";
+    info.moduleName_ = "SetRemoveSubSessionCacheCallback";
+    info.bundleName_ = "SetRemoveSubSessionCacheCallback";
+    sptr session = sptr::MakeSptr(info);
+
+    NotifyRemoveSubSessionCacheFunc func = nullptr;
+    session->SetRemoveSubSessionCacheCallback(func);
+    EXPECT_TRUE(session->removeSubSessionCacheFunc_ == nullptr);
+
+    func = [](const int32_t subPersistentId) {
+    };
+    session->SetRemoveSubSessionCacheCallback(func);
+    EXPECT_FALSE(session->removeSubSessionCacheFunc_ == nullptr);
+}
+
+/**
+ * @tc.name: NotifySessionStateChange
+ * @tc.desc: NotifySessionStateChange Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest2, NotifySessionStateChange, TestSize.Level1)
+{
+    g_logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
+    SessionInfo info;
+    info.abilityName_ = "NotifySessionStateChange";
+    info.moduleName_ = "NotifySessionStateChange";
+    info.bundleName_ = "NotifySessionStateChange";
+    sptr session = sptr::MakeSptr(info);
+
+    session->NotifySessionStateChange(SessionState::STATE_ACTIVE);
+    EXPECT_TRUE(g_logMsg.find("notify remove subSessionCache") == std::string::npos);
+
+    info.abilityName_ = "parentSession";
+    info.moduleName_ = "parentSession";
+    info.bundleName_ = "parentSession";
+    sptr parentSession = sptr::MakeSptr(info);
+    EXPECT_NE(parentSession, nullptr);
+
+    session->SetParentSession(parentSession);
+    session->NotifySessionStateChange(SessionState::STATE_ACTIVE);
+    EXPECT_TRUE(g_logMsg.find("notify remove subSessionCache") == std::string::npos);
+
+    parentSession->removeSubSessionCacheFunc_ = [](const int32_t subPersistentId) {
+    };
+    session->SetParentSession(parentSession);
+    session->NotifySessionStateChange(SessionState::STATE_ACTIVE);
+    EXPECT_TRUE(g_logMsg.find("notify remove subSessionCache") != std::string::npos);
+}
+
+/**
  * @tc.name: SetSessionFocusableChangeListener
  * @tc.desc: SetSessionFocusableChangeListener Test
  * @tc.type: FUNC
