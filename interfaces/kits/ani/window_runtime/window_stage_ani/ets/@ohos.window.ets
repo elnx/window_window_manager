@@ -1098,12 +1098,12 @@ export interface WindowProperties {
     /**
      * display id.
      *
-     * @type { ?number }
+     * @type { ?long }
      * @syscap SystemCapability.WindowManager.WindowManager.Core
      * @atomicservice
      * @since 12
      */
-    displayId: number;
+    displayId: long;
 }
 
 export class WindowPropertiesInternal implements WindowProperties {
@@ -1121,7 +1121,7 @@ export class WindowPropertiesInternal implements WindowProperties {
     isRoundCorner: boolean;
     isTransparent: boolean;
     id: int;
-    displayId: number;
+    displayId: long;
     typeInternal: int;
 }
 
