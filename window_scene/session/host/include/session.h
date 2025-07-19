@@ -82,6 +82,7 @@ using NotifySystemSessionKeyEventFunc = std::function<bool(std::shared_ptr<MMI::
 using NotifyContextTransparentFunc = std::function<void()>;
 using NotifyFrameLayoutFinishFunc = std::function<void()>;
 using AcquireRotateAnimationConfigFunc = std::function<void(RotateAnimationConfig& config)>;
+using NotifyClearSubSessionFunc = std::function<void(const int32_t subPersistentId)>;
 
 class ILifecycleListener {
 public:
@@ -274,6 +275,7 @@ public:
     void SetNotifyUIRequestFocusFunc(const NotifyUIRequestFocusFunc& func);
     void SetNotifyUILostFocusFunc(const NotifyUILostFocusFunc& func);
     void SetGetStateFromManagerListener(const GetStateFromManagerFunc& func);
+    void SetClearSubSessionCallback(const NotifyClearSubSessionFunc& func);
 
     void SetSystemConfig(const SystemSessionConfig& systemConfig);
     void SetSnapshotScale(const float snapshotScale);
@@ -633,6 +635,7 @@ protected:
     NotifyTerminateSessionFuncTotal terminateSessionFuncTotal_;
     NotifySessionExceptionFunc sessionExceptionFunc_;
     NotifySessionExceptionFunc jsSceneSessionExceptionFunc_;
+    NotifyClearSubSessionFunc clearSubSessionFunc_;
 
     AcquireRotateAnimationConfigFunc acquireRotateAnimationConfigFunc_;
     SystemSessionConfig systemConfig_;
