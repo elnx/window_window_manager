@@ -422,7 +422,7 @@ namespace window {
   }
 
   export class SystemBarTintStateInternal implements SystemBarTintState {
-    displayId: number;
+    displayId: long;
     regionTint: Array<SystemBarRegionTint>;
   }
 
