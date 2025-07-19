@@ -49,6 +49,8 @@ enum class RegisterListenerType : uint32_t {
     WINDOW_HIGHLIGHT_CHANGE_CB,
     WINDOW_STAGE_EVENT_CB,
     WINDOW_STAGE_CLOSE_CB,
+    SYSTEM_DENSITY_CHANGE_CB,
+    WINDOW_DISPLAYID_CHANGE_CB,
 };
 
 class AniWindowRegisterManager {
@@ -108,6 +110,10 @@ private:
     WmErrorCode ProcessListener(RegisterListenerType registerListenerType, CaseType caseType,
         const sptr<AniWindowListener>& windowManagerListener, const sptr<Window>& window, bool isRegister,
         ani_env* env, ani_double timeout);
+    WmErrorCode ProcessSystemDensityChangeRegister(sptr<AniWindowListener> listener, sptr<Window> window,
+        bool isRegister, ani_env* env);
+    WmErrorCode ProcessDisplayIdChangeRegister(sptr<AniWindowListener> listener, sptr<Window> window,
+        bool isRegister, ani_env* env);
     std::map<std::string, std::map<ani_ref, sptr<AniWindowListener>>> jsCbMap_;
     std::mutex mtx_;
 };

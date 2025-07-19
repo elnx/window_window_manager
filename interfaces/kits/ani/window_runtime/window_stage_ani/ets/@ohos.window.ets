@@ -404,12 +404,12 @@ namespace window {
     /**
      * Id of display
      *
-     * @type { number }
+     * @type { long }
      * @syscap SystemCapability.WindowManager.WindowManager.Core
      * @systemapi Hide this for inner system use.
      * @since 8
      */
-    displayId: number;
+    displayId: long;
     /**
      * Region tint of systembar
      *
@@ -422,7 +422,7 @@ namespace window {
   }
 
   export class SystemBarTintStateInternal implements SystemBarTintState {
-    displayId: number;
+    displayId: long;
     regionTint: Array<SystemBarRegionTint>;
   }
 
@@ -983,7 +983,7 @@ export interface WindowProperties {
     /**
      * Brightness value of window.
      *
-     * @type { number }
+     * @type { double }
      * @syscap SystemCapability.WindowManager.WindowManager.Core
      * @crossplatform
      * @since 10
@@ -991,13 +991,13 @@ export interface WindowProperties {
     /**
      * Brightness value of window.
      *
-     * @type { number }
+     * @type { double }
      * @syscap SystemCapability.WindowManager.WindowManager.Core
      * @crossplatform
      * @atomicservice
      * @since 11
      */
-    brightness: number;
+    brightness: double;
 
     /**
      * The dimbehind value of window.
@@ -1081,29 +1081,29 @@ export interface WindowProperties {
     /**
      * Window id.
      *
-     * @type { number }
+     * @type { int }
      * @syscap SystemCapability.WindowManager.WindowManager.Core
      * @since 9
      */
     /**
      * Window id.
      *
-     * @type { number }
+     * @type { int }
      * @syscap SystemCapability.WindowManager.WindowManager.Core
      * @atomicservice
      * @since 12
      */
-    id: number;
+    id: int;
 
     /**
      * display id.
      *
-     * @type { ?number }
+     * @type { ?long }
      * @syscap SystemCapability.WindowManager.WindowManager.Core
      * @atomicservice
      * @since 12
      */
-    displayId: number;
+    displayId: long;
 }
 
 export class WindowPropertiesInternal implements WindowProperties {
@@ -1114,14 +1114,14 @@ export class WindowPropertiesInternal implements WindowProperties {
     isLayoutFullScreen: boolean;
     focusable: boolean;
     touchable: boolean;
-    brightness: number;
+    brightness: double;
     dimBehindValue: number;
     isKeepScreenOn: boolean;
     isPrivacyMode: boolean;
     isRoundCorner: boolean;
     isTransparent: boolean;
-    id: number;
-    displayId: number;
+    id: int;
+    displayId: long;
     typeInternal: int;
 }
 
@@ -1194,19 +1194,19 @@ export interface Configuration {
     /**
      * Indicates display ID.
      *
-     * @type { ?number }
+     * @type { ?long }
      * @syscap SystemCapability.WindowManager.WindowManager.Core
      * @since 9
      */
     /**
      * Indicates display ID.
      *
-     * @type { ?number }
+     * @type { ?long }
      * @syscap SystemCapability.WindowManager.WindowManager.Core
      * @atomicservice
      * @since 12
      */
-    displayId?: number;
+    displayId?: long;
 
     /**
      * Indicates Parent window id
@@ -1250,7 +1250,7 @@ export class ConfigurationInternal implements Configuration {
     name: string;
     windowType: WindowType;
     ctx?: BaseContext;
-    displayId?: number;
+    displayId?: long;
     parentId?: int;
     decorEnabled?: boolean;
     title?: string;
@@ -1261,9 +1261,9 @@ export interface MoveConfiguration {
 }
 
 export interface WindowDensityInfo {
-    systemDensity: number;
-    defaultDensity: number;
-    customDensity: number;
+    systemDensity: double;
+    defaultDensity: double;
+    customDensity: double;
 }
 
 export interface AvoidAreaOptions {
@@ -1982,7 +1982,7 @@ export class WindowInternal implements Window {
     private native setWindowFocusableSync(nativeObj: long, isFocusable: boolean): void;
 
     private native setWindowTouchableSync(nativeObj: long, enable: boolean): void;
-    private native onNoInteractionDetected(nativeObj: long, type: string, timeout: number, callback: Object): void;
+    private native onNoInteractionDetected(nativeObj: long, type: string, timeout: long, callback: Object): void;
     private native keepKeyboardOnFocusSync(nativeObj: long, enable: boolean): void;
     private native onSync(nativeObj: long, type: string, callback: object): void;
     private native offSync(nativeObj: long, type: string, callback?: object): void;
@@ -2736,7 +2736,7 @@ export class WindowInternal implements Window {
       this.onSync(this.nativeObj, type, callback);
     }
 
-    public on<T>(type: 'noInteractionDetected', timeout: number, callback: Callback<T>): void {
+    public on<T>(type: 'noInteractionDetected', timeout: long, callback: Callback<T>): void {
       this.onNoInteractionDetected(this.nativeObj, type, timeout, callback as WindowVoidCallback);
     }
 
@@ -2929,7 +2929,7 @@ export interface Window {
     rotate(rotateOptions: RotateOptions): void;
     setShadow(radius: number, color?: string, offsetX?: number, offsetY?: number): void;
     on<T>(type: string, callback: Callback<T>): void;
-    on<T>(type: 'noInteractionDetected', timeout: number, callback: Callback<T>): void;
+    on<T>(type: 'noInteractionDetected', timeout: long, callback: Callback<T>): void;
     off<T>(type: string, callback?: Callback<T>): void;
 }
 
@@ -3141,6 +3141,16 @@ function runWindowStatusCallBack(cb: object, cbArg: int): void {
 function runWindowNoInteractionCallback(cb: object): void {
     const func = cb as () => void;
     func();
+}
+
+function runSystemDensityChangeCallback(cb: Object, density: double): void {
+  const func = cb as (density: double) => void;
+  func(density as double);
+}
+
+function runDisplayIdChangeCallback(cb: Object, displayId: long): void {
+  const func = cb as (displayId: long) => void;
+  func(displayId as long);
 }
 }
 
