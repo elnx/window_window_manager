@@ -413,6 +413,49 @@ ani_ref AniWindowStage::OnCreateSubWindow(ani_env* env, ani_string name)
     }
     return CreateAniWindowObject(env, window);
 }
+
+ani_object CreateSubWindowArrayObject(ani_env* env, std::vector<sptr<Window>>& subWindowVec)
+__attribute__((no_sanitize("cfi")))
+{
+    ani_array_ref arrayValue = nullptr;
+    ani_class cls = nullptr;
+    env->FindClass("Lescompat/Array", &cls);
+    ani_ref element = CreateAniWindowObject(env, subWindowVec[0]);
+    env->Array_New_Ref(cls, subWindowVec.size(), element, &arrayValue);
+    if (arrayValue == nullptr) {
+        TLOGD(WmsLogTag::DEFAULT, "Failed to convert subWinVec to jsArrayObject");
+        return nullptr;
+    }
+    for (size_t i = 0; i < subWindowVec.size(); i++) {
+        env->Array_Set_Ref(arrayValue, i, CreateAniWindowObject(env, subWindowVec[i]));
+    }
+    return static_cast<ani_object>(arrayValue);
+}
+
+ani_object AniWindowStage::GetSubWindow(ani_env* env, ani_object obj, ani_long nativeObj)
+{
+    TLOGD(WmsLogTag::WMS_LIFE, "[ANI]");
+    AniWindowStage* aniWindowStage = reinterpret_cast<AniWindowStage*>(nativeObj);
+    if (aniWindowStage == nullptr || aniWindowStage->GetMainWindow(env) == nullptr) {
+        TLOGE(WmsLogTag::WMS_LIFE, "[ANI] aniWindowStage is nullptr!");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    return aniWindowStage->OnGetSubWindow(env);
+}
+
+ani_object AniWindowStage::OnGetSubWindow(ani_env* env)
+{
+    TLOGI(WmsLogTag::WMS_LIFE, "[ANI]");
+    auto windowScene = GetWindowScene().lock();
+    if (windowScene == nullptr) {
+        TLOGE(WmsLogTag::WMS_LIFE, "[ANI] Window scene is nullptr");
+        return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+    }
+
+    std::vector<sptr<Window>> subWindowVec = windowScene->GetSubWindow();
+    TLOGI(WmsLogTag::WMS_LIFE, "Get sub windows, size = %{public}zu", subWindowVec.size());
+    return CreateSubWindowArrayObject(env, subWindowVec);
+}
 }  // namespace Rosen
 }  // namespace OHOS
 
@@ -518,6 +561,8 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void *>(AniWindowStage::RegisterWindowCallback)},
         ani_native_function {"offSync", nullptr,
             reinterpret_cast<void *>(AniWindowStage::UnregisterWindowCallback)},
+        ani_native_function {"getSubWindowSync", "J:Lescompat/Array",
+            reinterpret_cast<void *>(AniWindowStage::GetSubWindow)},
     };
     for (auto method : methods) {
         if ((ret = env->Class_BindNativeMethods(cls, &method, 1u)) != ANI_OK) {
