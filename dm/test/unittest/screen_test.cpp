@@ -483,6 +483,17 @@ HWTEST_F(ScreenTest, GetSerialNumber, Function | SmallTest | Level2)
     auto res = screen_->GetSerialNumber();
     ASSERT_EQ(res, "");
 }
+
+/**
+ * @tc.name: GetPhysicalId
+ * @tc.desc: GetPhysicalId
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenTest, GetPhysicalId, Function | SmallTest | Level2)
+{
+    auto res = screen_->GetPhysicalId();
+    ASSERT_EQ(res, "");
+}
 }
 } // namespace Rosen
 } // namespace OHOS

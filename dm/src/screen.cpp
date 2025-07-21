@@ -61,6 +61,11 @@ ScreenId Screen::GetId() const
     return pImpl_->GetScreenInfo()->GetScreenId();
 }
 
+ScreenId Screen::GetPhysicalId() const
+{
+    return pImpl_->GetScreenInfo()->GetRsId();
+}
+
 uint32_t Screen::GetWidth() const
 {
     auto modeId = GetModeId();
