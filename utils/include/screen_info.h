@@ -41,6 +41,7 @@ public:
 
     DEFINE_VAR_DEFAULT_FUNC_GET_SET(std::string, Name, name, "");
     DEFINE_VAR_DEFAULT_FUNC_GET_SET(ScreenId, ScreenId, id, SCREEN_ID_INVALID);
+    DEFINE_VAR_DEFAULT_FUNC_GET_SET(ScreenId, PhysicalId, physicalId, SCREEN_ID_INVALID);
     DEFINE_VAR_DEFAULT_FUNC_GET_SET(uint32_t, VirtualWidth, virtualWidth, 0);
     DEFINE_VAR_DEFAULT_FUNC_GET_SET(uint32_t, VirtualHeight, virtualHeight, 0);
     DEFINE_VAR_DEFAULT_FUNC_GET_SET(float, VirtualPixelRatio, virtualPixelRatio, 1.0f);
