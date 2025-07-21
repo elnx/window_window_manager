@@ -63,13 +63,13 @@ export interface ScreenshotOptions {
  
     imageSize: Size;
  
-    rotation: number;
+    rotation: int;
  
-    displayId: number;
+    displayId: long;
  
-    isNotificationNeeded: number;
+    isNotificationNeeded: boolean;
  
-    isCaptureFullOfScreen: number;
+    isCaptureFullOfScreen: boolean;
 }
  
 export class ScreenshotOptionsImpl implements ScreenshotOptions{
@@ -77,45 +77,45 @@ export class ScreenshotOptionsImpl implements ScreenshotOptions{
  
     imageSize: Size;
  
-    rotation: number;
+    rotation: int;
  
-    displayId: number;
+    displayId: long;
  
-    isNotificationNeeded: number;
+    isNotificationNeeded: boolean;
     
-    isCaptureFullOfScreen: number;
+    isCaptureFullOfScreen: boolean;
 }
  
 export interface Size {
-    width: number;
+    width: int;
  
-    height: number;
+    height: int;
 }
  
 export class SizeImpl implements Size {
-    width: number;
+    width: int;
  
-    height: number;
+    height: int;
 }
  
 export interface Rect {
-    left: number;
+    left: int;
  
-    top: number;
+    top: int;
  
-    width: number;
+    width: int;
  
-    height: number;
+    height: int;
 }
  
 export class RectImpl implements Rect {
-    left: number;
+    left: int;
  
-    top: number;
+    top: int;
  
-    width: number;
+    width: int;
  
-    height: number;
+    height: int;
 }
  
 }
