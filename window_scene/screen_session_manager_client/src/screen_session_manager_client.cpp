@@ -30,17 +30,12 @@
 namespace OHOS::Rosen {
 namespace {
 constexpr int LINE_WIDTH = 30;
-std::mutex g_instanceMutex;
 } // namespace
 
 ScreenSessionManagerClient& ScreenSessionManagerClient::GetInstance()
 {
-    std::lock_guard<std::mutex> lock(g_instanceMutex);
-    static sptr<ScreenSessionManagerClient> instance = nullptr;
-    if (instance == nullptr) {
-        instance = new ScreenSessionManagerClient();
-    }
-    return *instance;
+    static ScreenSessionManagerClient instance_;
+    return instance_;
 }
 
 void ScreenSessionManagerClient::ConnectToServer()
@@ -206,9 +201,9 @@ void ScreenSessionManagerClient::ExtraDestroyScreen(ScreenId screenId)
     }
     TLOGI(WmsLogTag::DMS, "ScreenId:%{public}" PRIu64 ", rsId:%{public}" PRIu64,
         screenSession->GetScreenId(), screenSession->GetRSScreenId());
-    screenSession->DestroyScreenScene();
     {
         std::lock_guard<std::mutex> lock(screenSessionMapMutex_);
+        screenSession->DestroyScreenScene();
         extraScreenSessionMap_.erase(screenId);
     }
     TLOGI(WmsLogTag::DMS, "end");
@@ -980,20 +975,24 @@ bool ScreenSessionManagerClient::HandleScreenConnection(SessionOption option)
     TLOGW(WmsLogTag::DMS, "width:%{public}f, height=%{public}f",
         config.property.GetBounds().rect_.GetWidth(), config.property.GetBounds().rect_.GetHeight());
     config.displayNode = screenSessionManager_->GetDisplayNode(option.screenId_);
+
     if (screenSession == nullptr) {
-        screenSession = new ScreenSession(config, ScreenSessionReason::CREATE_SESSION_FOR_CLIENT);
-    } else {
-        screenSession->SetScreenProperty(config.property);
-        screenSession->SetDisplayNode(config.displayNode);
+        screenSession = new(std::nothrow) ScreenSession(config, ScreenSessionReason::CREATE_SESSION_FOR_CLIENT);
     }
+    if (screenSession == nullptr) {
+        TLOGW(WmsLogTag::DMS, "Failed to create screenSession");
+        return false;
+    }
+    screenSession->SetScreenProperty(config.property);
+    screenSession->SetDisplayNode(config.displayNode);
     screenSession->SetScreenCombination(screenSessionManager_->GetScreenCombination(option.screenId_));
+    screenSession->SetIsExtend(option.isExtend_);
+    screenSession->SetIsRealScreen(screenSessionManager_->GetIsRealScreen(option.screenId_));
     {
         std::lock_guard<std::mutex> lock(screenSessionMapMutex_);
         screenSessionMap_[option.screenId_] = screenSession;
         extraScreenSessionMap_[option.screenId_] = screenSession;
     }
-    screenSession->SetIsExtend(option.isExtend_);
-    screenSession->SetIsRealScreen(screenSessionManager_->GetIsRealScreen(option.screenId_));
     NotifyClientScreenConnect(screenSession);
     return true;
 }
@@ -1020,35 +1019,41 @@ bool ScreenSessionManagerClient::OnCreateScreenSessionOnly(ScreenId screenId, Sc
     const std::string& name, bool isExtend)
 {
     sptr<ScreenSession> screenSession = nullptr;
-    auto iter = screenSessionMap_.find(screenId);
-
-    TLOGW(WmsLogTag::DMS, "screenId=%{public}" PRIu64" screen session size:%{public}d",
-        screenId, static_cast<int>(screenSessionMap_.size()));
-
-    if (iter != screenSessionMap_.end() && iter->second != nullptr) {
-        screenSession = iter->second;
-        TLOGW(WmsLogTag::DMS, "screen session has exist.");
-    }
     ScreenSessionConfig config = {
         .screenId = screenId,
         .rsId = rsId,
         .name = name,
     };
+    {
+        std::lock_guard<std::mutex> lock(screenSessionMapMutex_);
+        auto iter = screenSessionMap_.find(screenId);
+        TLOGW(WmsLogTag::DMS, "screenId=%{public}" PRIu64" screen session size:%{public}d",
+            screenId, static_cast<int>(screenSessionMap_.size()));
+
+        if (iter != screenSessionMap_.end() && iter->second != nullptr) {
+            screenSession = iter->second;
+            TLOGW(WmsLogTag::DMS, "screen session has exist.");
+        }
+    }
     config.displayNode = screenSessionManager_->GetDisplayNode(screenId);
     if (screenSession == nullptr) {
         config.property = screenSessionManager_->GetScreenProperty(screenId);
-        screenSession = new ScreenSession(config, ScreenSessionReason::CREATE_SESSION_FOR_CLIENT);
-    } else {
-        screenSession->SetDisplayNode(config.displayNode);
+        screenSession = new(std::nothrow) ScreenSession(config, ScreenSessionReason::CREATE_SESSION_FOR_CLIENT);
     }
+    if (screenSession == nullptr) {
+        TLOGW(WmsLogTag::DMS, "Failed to create screen session");
+        return false;
+    }
+
+    screenSession->SetDisplayNode(config.displayNode);
     screenSession->SetScreenCombination(screenSessionManager_->GetScreenCombination(screenId));
+    screenSession->SetIsExtend(isExtend);
+    screenSession->SetIsRealScreen(true);
     {
         std::lock_guard<std::mutex> lock(screenSessionMapMutex_);
         screenSessionMap_[screenId] = screenSession;
         extraScreenSessionMap_[screenId] = screenSession;
     }
-    screenSession->SetIsExtend(isExtend);
-    screenSession->SetIsRealScreen(true);
     return true;
 }
 
@@ -1176,53 +1181,55 @@ void ScreenSessionManagerClient::SetScreenCombination(ScreenId mainScreenId, Scr
     }
     screenSession->SetScreenCombination(extendCombination);
 }
- 
+
 std::string ScreenSessionManagerClient::OnDumperClientScreenSessions()
 {
     std::ostringstream oss;
-    std::string screenInfos = "";
     oss << "-------------- Client Screen Infos --------------" << std::endl;
-    for (const auto& iter : screenSessionMap_) {
-        if (iter.second == nullptr) {
-            oss << std::left << std::setw(LINE_WIDTH) << "session: " << "nullptr" << std::endl;
-            continue;
+    {
+        std::lock_guard<std::mutex> lock(screenSessionMapMutex_);
+        for (const auto& iter : screenSessionMap_) {
+            if (iter.second == nullptr) {
+                oss << std::left << std::setw(LINE_WIDTH) << "session: " << "nullptr" << std::endl;
+                continue;
+            }
+            ScreenProperty screenProperty = iter.second->GetScreenProperty();
+            oss << std::left << std::setw(LINE_WIDTH) << "Name: " << iter.second->GetName() << std::endl;
+            oss << std::left << std::setw(LINE_WIDTH) << "ScreenId: " << iter.second->GetScreenId() << std::endl;
+            oss << std::left << std::setw(LINE_WIDTH) << "RSScreenId: " << iter.second->GetRSScreenId() << std::endl;
+            if (iter.second->GetDisplayNode() != nullptr) {
+                oss << std::left << std::setw(LINE_WIDTH) << "DisplayNode: "
+                    << iter.second->GetDisplayNode()->GetId() << std::endl;
+            } else {
+                oss << std::left << std::setw(LINE_WIDTH) << "DisplayNode: " << "nullptr" << std::endl;
+            }
+            oss << std::left << std::setw(LINE_WIDTH) << "ScreenCombination: "
+                << static_cast<int32_t>(iter.second->GetScreenCombination()) << std::endl;
+            oss << std::left << std::setw(LINE_WIDTH) << "isExtend: "
+                << (iter.second->GetIsExtend() ? "true" : "false") << std::endl;
+            oss << std::left << std::setw(LINE_WIDTH) << "Orientation: "
+                << static_cast<int32_t>(screenProperty.GetOrientation()) << std::endl;
+            oss << std::left << std::setw(LINE_WIDTH) << "Rotation: "
+                << static_cast<int32_t>(screenProperty.GetRotation()) << std::endl;
+            oss << std::left << std::setw(LINE_WIDTH) << "Bounds<L,T,W,H>: "
+                << screenProperty.GetBounds().rect_.GetLeft() << ", "
+                << screenProperty.GetBounds().rect_.GetTop() << ", "
+                << screenProperty.GetBounds().rect_.GetWidth() << ", "
+                << screenProperty.GetBounds().rect_.GetHeight() << ", " << std::endl;
+            oss << std::left << std::setw(LINE_WIDTH) << "PhyBounds<L,T,W,H>: "
+                << screenProperty.GetPhyBounds().rect_.GetLeft() << ", "
+                << screenProperty.GetPhyBounds().rect_.GetTop() << ", "
+                << screenProperty.GetPhyBounds().rect_.GetWidth() << ", "
+                << screenProperty.GetPhyBounds().rect_.GetHeight() << ", " << std::endl;
+            oss << std::left << std::setw(LINE_WIDTH) << "AvailableArea<X,Y,W,H> "
+                << screenProperty.GetAvailableArea().posX_ << ", "
+                << screenProperty.GetAvailableArea().posY_ << ", "
+                << screenProperty.GetAvailableArea().width_ << ", "
+                << screenProperty.GetAvailableArea().height_ << ", " << std::endl;
+            oss << "------------------------------------------------" << std::endl;
         }
-        ScreenProperty screenProperty = iter.second->GetScreenProperty();
-        oss << std::left << std::setw(LINE_WIDTH) << "Name: " << iter.second->GetName() << std::endl;
-        oss << std::left << std::setw(LINE_WIDTH) << "ScreenId: " << iter.second->GetScreenId() << std::endl;
-        oss << std::left << std::setw(LINE_WIDTH) << "RSScreenId: " << iter.second->GetRSScreenId() << std::endl;
-        if (iter.second->GetDisplayNode() != nullptr) {
-            oss << std::left << std::setw(LINE_WIDTH) << "DisplayNode: "
-                << iter.second->GetDisplayNode()->GetId() << std::endl;
-        } else {
-            oss << std::left << std::setw(LINE_WIDTH) << "DisplayNode: " << "nullptr" << std::endl;
-        }
-        oss << std::left << std::setw(LINE_WIDTH) << "ScreenCombination: "
-            << static_cast<int32_t>(iter.second->GetScreenCombination()) << std::endl;
-        oss << std::left << std::setw(LINE_WIDTH) << "isExtend: "
-            << (iter.second->GetIsExtend() ? "true" : "false") << std::endl;
-        oss << std::left << std::setw(LINE_WIDTH) << "Orientation: "
-            << static_cast<int32_t>(screenProperty.GetOrientation()) << std::endl;
-        oss << std::left << std::setw(LINE_WIDTH) << "Rotation: "
-            << static_cast<int32_t>(screenProperty.GetRotation()) << std::endl;
-        oss << std::left << std::setw(LINE_WIDTH) << "Bounds<L,T,W,H>: "
-            << screenProperty.GetBounds().rect_.GetLeft() << ", "
-            << screenProperty.GetBounds().rect_.GetTop() << ", "
-            << screenProperty.GetBounds().rect_.GetWidth() << ", "
-            << screenProperty.GetBounds().rect_.GetHeight() << ", " << std::endl;
-        oss << std::left << std::setw(LINE_WIDTH) << "PhyBounds<L,T,W,H>: "
-            << screenProperty.GetPhyBounds().rect_.GetLeft() << ", "
-            << screenProperty.GetPhyBounds().rect_.GetTop() << ", "
-            << screenProperty.GetPhyBounds().rect_.GetWidth() << ", "
-            << screenProperty.GetPhyBounds().rect_.GetHeight() << ", " << std::endl;
-        oss << std::left << std::setw(LINE_WIDTH) << "AvailableArea<X,Y,W,H> "
-            << screenProperty.GetAvailableArea().posX_ << ", "
-            << screenProperty.GetAvailableArea().posY_ << ", "
-            << screenProperty.GetAvailableArea().width_ << ", "
-            << screenProperty.GetAvailableArea().height_ << ", " << std::endl;
-        oss << "------------------------------------------------" << std::endl;
     }
-    screenInfos = oss.str();
+    auto screenInfos = oss.str();
     TLOGW(WmsLogTag::DMS, "%{public}s", screenInfos.c_str());
     return screenInfos;
 }

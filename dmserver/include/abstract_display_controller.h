@@ -71,9 +71,10 @@ private:
     DisplayId GetDefaultDisplayId();
     bool SetScreenOffsetInner(ScreenId screenId);
 
-    std::recursive_mutex& mutex_;
     std::atomic<DisplayId> displayCount_ { 0 };
     sptr<AbstractDisplay> dummyDisplay_;
+
+    std::recursive_mutex& mutex_;
     std::map<DisplayId, sptr<AbstractDisplay>> abstractDisplayMap_;
     sptr<AbstractScreenController> abstractScreenController_;
     sptr<AbstractScreenController::AbstractScreenCallback> abstractScreenCallback_;

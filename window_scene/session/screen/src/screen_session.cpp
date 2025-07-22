@@ -75,11 +75,15 @@ ScreenSession::ScreenSession(const ScreenSessionConfig& config, ScreenSessionRea
     RSAdapterUtil::InitRSUIDirector(rsUIDirector_, true, true);
     RSAdapterUtil::SetRSUIContext(displayNode_, GetRSUIContext(), true);
     Rosen::RSDisplayNodeConfig rsConfig;
-    bool isNeedCreateDisplayNode = true;
     property_.SetRsId(rsId_);
+
     switch (reason) {
         case ScreenSessionReason::CREATE_SESSION_FOR_CLIENT: {
             TLOGI(WmsLogTag::DMS, "create screen session for client. noting to do.");
+            return;
+        }
+        case ScreenSessionReason::CREATE_SESSION_WITHOUT_DISPLAY_NODE: {
+            TLOGI(WmsLogTag::DMS, "screen session no need create displayNode.");
             return;
         }
         case ScreenSessionReason::CREATE_SESSION_FOR_VIRTUAL: {
@@ -98,19 +102,12 @@ ScreenSession::ScreenSession(const ScreenSessionConfig& config, ScreenSessionRea
             rsConfig.screenId = screenId_;
             break;
         }
-        case ScreenSessionReason::CREATE_SESSION_WITHOUT_DISPLAY_NODE: {
-            TLOGI(WmsLogTag::DMS, "screen session no need create displayNode.");
-            isNeedCreateDisplayNode = false;
-            break;
-        }
         default : {
             TLOGE(WmsLogTag::DMS, "invalid screen session config.");
             break;
         }
     }
-    if (isNeedCreateDisplayNode) {
-        CreateDisplayNode(rsConfig);
-    }
+    CreateDisplayNode(rsConfig);
 }
 
 void ScreenSession::CreateDisplayNode(const Rosen::RSDisplayNodeConfig& config)
@@ -141,12 +138,13 @@ void ScreenSession::CreateDisplayNode(const Rosen::RSDisplayNodeConfig& config)
 
 void ScreenSession::ReuseDisplayNode(const RSDisplayNodeConfig& config)
 {
-    if (displayNode_) {
+    std::unique_lock<std::shared_mutex> lock(displayNodeMutex_)
+    if (displayNode_ != nullptr) {
         displayNode_->SetDisplayNodeMirrorConfig(config);
         RSTransactionAdapter::FlushImplicitTransaction(displayNode_);
-    } else {
-        CreateDisplayNode(config);
+        return;
     }
+    CreateDisplayNode(config);
 }
 
 ScreenSession::~ScreenSession()
@@ -243,7 +241,7 @@ ScreenSession::ScreenSession(const std::string& name, ScreenId smsId, ScreenId r
 
 void ScreenSession::SetDisplayNodeScreenId(ScreenId screenId)
 {
-    std::shared_lock<std::shared_mutex> displayNodeLock(displayNodeMutex_);
+    std::unique_lock<std::shared_mutex> lock(displayNodeMutex_);
     if (displayNode_ != nullptr) {
         TLOGI(WmsLogTag::DMS, "SetDisplayNodeScreenId %{public}" PRIu64"", screenId);
         displayNode_->SetScreenId(screenId);
@@ -655,6 +653,7 @@ std::string ScreenSession::GetSerialNumber() const
 void ScreenSession::SetScreenScale(float scaleX, float scaleY, float pivotX, float pivotY, float translateX,
                                    float translateY)
 {
+    std::lock_guard<std::mutex> lock(propertyMutex_);
     property_.SetScaleX(scaleX);
     property_.SetScaleY(scaleY);
     property_.SetPivotX(pivotX);
@@ -1135,6 +1134,7 @@ void ScreenSession::UpdateValidRotationToScb()
 
 sptr<SupportedScreenModes> ScreenSession::GetActiveScreenMode() const
 {
+    std::shared_lock<std::shared_mutex> lock(modesMutex_);
     if (activeIdx_ < 0 || activeIdx_ >= static_cast<int32_t>(modes_.size())) {
         TLOGW(WmsLogTag::DMS, "SCB: active mode index is wrong: %{public}d", activeIdx_);
         return nullptr;
@@ -2447,7 +2447,7 @@ void ScreenSession::SetScreenId(ScreenId screenId)
 
 void ScreenSession::SetDisplayNode(std::shared_ptr<RSDisplayNode> displayNode)
 {
-    std::shared_lock<std::shared_mutex> displayNodeLock(displayNodeMutex_);
+    std::unique_lock<std::shared_mutex> lock(displayNodeMutex_);
     displayNode_ = displayNode;
 }
 
@@ -2474,11 +2474,13 @@ void ScreenSession::SetScreenProperty(ScreenProperty property)
 
 std::vector<sptr<SupportedScreenModes>> ScreenSession::GetScreenModes()
 {
+    std::shared_lock<std::shared_mutex> lock(modesMutex_);
     return modes_;
 }
 
 void ScreenSession::SetScreenModes(std::vector<sptr<SupportedScreenModes>> modes)
 {
+    std::unique_lock<std::shared_mutex> lock(modesMutex_);
     modes_ = modes;
 }
 

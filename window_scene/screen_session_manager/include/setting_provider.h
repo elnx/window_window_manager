@@ -47,14 +47,14 @@ public:
     ErrCode GetLongValueMultiUserByTable(const std::string& key, int64_t& value, std::string tableName);
     ErrCode GetStringValueMultiUserByTable(const std::string& key, std::string& value, std::string tableName);
 
-protected:
-    ~SettingProvider() override;
-
 private:
-    static SettingProvider* instance_;
-    static std::mutex mutex_;
-    static sptr<IRemoteObject> remoteObj_;
+    // Singleton
+    SettingProvider() = default;
+    ~SettingProvider() = default;
+    SettingProvider(const SettingProvider &settingProvider) = delete;
+    const SettingProvider &operator=(const SettingProvider &settingProvider) = delete;
 
+    static sptr<IRemoteObject> remoteObj_;
     static void Initialize(int32_t systemAbilityId);
     static std::shared_ptr<DataShare::DataShareHelper> CreateDataShareHelper();
     static std::shared_ptr<DataShare::DataShareHelper> CreateDataShareHelperMultiUser();
