@@ -1307,6 +1307,37 @@ HWTEST_F(SceneSessionManagerTest2, Init, TestSize.Level1)
 }
 
 /**
+ * @tc.name: LoadWindowParameter
+ * @tc.desc: LoadWindowParameter test
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest2, LoadWindowParameter, TestSize.Level1)
+{
+    systemConfig_.windowUIType_ = WindowUIType::INVALID_WINDOW;
+    system::SetParameter("const.window.multiWindowUIType", "ErrorWindow");
+    system::SetBoolParameter("persist.sceneboard.ispcmode", false);
+    ssm_->LoadWindowParameter();
+    ASSERT_EQ(systemConfig_.windowUIType_, WindowUIType::INVALID_WINDOW);
+    ASSERT_EQ(appWindowSceneConfig_.multiWindowUIType_, "ErrorWindow");
+    system::SetParameter("const.window.multiWindowUIType", "HandsetSmartWindow");
+    ssm_->LoadWindowParameter();
+    ASSERT_EQ(systemConfig_.windowUIType_, WindowUIType::PHONE_WINDOW);
+    ASSERT_EQ(appWindowSceneConfig_.multiWindowUIType_, "HandsetSmartWindow");
+    system::SetParameter("const.window.multiWindowUIType", "FreeFormMultiWindow");
+    ssm_->LoadWindowParameter();
+    ASSERT_EQ(systemConfig_.windowUIType_, WindowUIType::PC_WINDOW);
+    ASSERT_EQ(appWindowSceneConfig_.multiWindowUIType_, "FreeFormMultiWindow");
+    system::SetParameter("const.window.multiWindowUIType", "TabletSmartWindow");
+    ssm_->LoadWindowParameter();
+    ASSERT_EQ(systemConfig_.windowUIType_, WindowUIType::PAD_WINDOW);
+    ASSERT_EQ(appWindowSceneConfig_.multiWindowUIType_, "TabletSmartWindow");
+    system::SetBoolParameter("persist.sceneboard.ispcmode", true);
+    ssm_->LoadWindowParameter();
+    ASSERT_EQ(systemConfig_.windowUIType_, WindowUIType::PC_WINDOW);
+    ASSERT_EQ(appWindowSceneConfig_.multiWindowUIType_, "TabletSmartWindow");
+}
+
+/**
  * @tc.name: LoadWindowSceneXml
  * @tc.desc: SceneSesionManager load window scene xml
  * @tc.type: FUNC
