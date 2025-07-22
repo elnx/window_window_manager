@@ -167,42 +167,40 @@ void AbstractDisplayController::OnAbstractScreenConnect(sptr<AbstractScreen> abs
 
 void AbstractDisplayController::OnAbstractScreenDisconnect(sptr<AbstractScreen> absScreen)
 {
-    if (absScreen == nullptr) {
-        TLOGE(WmsLogTag::DMS, "the information of the screen is wrong");
+    if (absScreen == nullptr || absScreen->GetGroup() == nullptr) {
+        TLOGE(WmsLogTag::DMS, "the absScreen or screen group is invalid");
         return;
     }
+
     TLOGI(WmsLogTag::DMS, "disconnect screen. id:%{public}" PRIu64"", absScreen->dmsId_);
-    sptr<AbstractScreenGroup> screenGroup;
     DisplayId absDisplayId = DISPLAY_ID_INVALID;
     sptr<AbstractDisplay> abstractDisplay = nullptr;
-    std::lock_guard<std::recursive_mutex> lock(mutex_);
-    screenGroup = absScreen->GetGroup();
-    if (screenGroup == nullptr) {
-        TLOGE(WmsLogTag::DMS, "the group information of the screen is wrong");
-        return;
+    sptr<AbstractScreenGroup> screenGroup = absScreen->GetGroup();
+
+    auto handleDestroy = [this](DisplayId id) {
+        std::lock_guard<std::recursive_mutex> lock(mutex_);
+        DisplayManagerAgentController::GetInstance().OnDisplayDestroy(id);
+        abstractDisplayMap_.erase(id);
     }
+
     if (screenGroup->combination_ == ScreenCombination::SCREEN_ALONE
         || screenGroup->combination_ == ScreenCombination::SCREEN_MIRROR) {
         absDisplayId = ProcessNormalScreenDisconnected(absScreen, screenGroup, abstractDisplay);
-    } else if (screenGroup->combination_ == ScreenCombination::SCREEN_EXPAND) {
-        absDisplayId = ProcessExpandScreenDisconnected(absScreen, screenGroup, abstractDisplay);
-    } else {
-        TLOGE(WmsLogTag::DMS, "support in future. combination:%{public}u", screenGroup->combination_);
-    }
-    if (absDisplayId == DISPLAY_ID_INVALID) {
-        TLOGE(WmsLogTag::DMS, "the displayId of the disconnected expand screen was not found");
-        return;
-    }
-    if (screenGroup->combination_ == ScreenCombination::SCREEN_ALONE
-        || screenGroup->combination_ == ScreenCombination::SCREEN_MIRROR) {
+        if (absDisplayId == DISPLAY_ID_INVALID) {
+            TLOGE(WmsLogTag::DMS, "the displayId of the disconnected expand screen was not found");
+            return;
+        }
         if (screenGroup->GetChildCount() == 0) {
-            abstractDisplayMap_.erase(absDisplayId);
-            DisplayManagerAgentController::GetInstance().OnDisplayDestroy(absDisplayId);
+            handleDestroy(absDisplayId);
         }
     } else if (screenGroup->combination_ == ScreenCombination::SCREEN_EXPAND) {
+        absDisplayId = ProcessExpandScreenDisconnected(absScreen, screenGroup, abstractDisplay);
+        if (absDisplayId == DISPLAY_ID_INVALID) {
+            TLOGE(WmsLogTag::DMS, "the displayId of the disconnected expand screen was not found");
+            return;
+        }
         SetDisplayStateChangeListener(abstractDisplay, DisplayStateChangeType::DESTROY);
-        DisplayManagerAgentController::GetInstance().OnDisplayDestroy(absDisplayId);
-        abstractDisplayMap_.erase(absDisplayId);
+        handleDestroy(absDisplayId);
     } else {
         TLOGE(WmsLogTag::DMS, "support in future. combination:%{public}u", screenGroup->combination_);
     }
@@ -360,34 +358,40 @@ void AbstractDisplayController::ProcessDisplayCompression(sptr<AbstractScreen> a
 
 sptr<AbstractDisplay> AbstractDisplayController::GetAbstractDisplayByAbsScreen(sptr<AbstractScreen> absScreen)
 {
-    sptr<AbstractDisplay> abstractDisplay = nullptr;
-    std::lock_guard<std::recursive_mutex> lock(mutex_);
-    auto iter = abstractDisplayMap_.begin();
-    for (; iter != abstractDisplayMap_.end(); iter++) {
-        if (iter->second->GetAbstractScreenId() == absScreen->dmsId_) {
-            abstractDisplay = iter->second;
-            TLOGD(WmsLogTag::DMS, "find abstract display of the screen. display %{public}" PRIu64", screen"
-                " %{public}" PRIu64"", abstractDisplay->GetId(), absScreen->dmsId_);
-            break;
-        }
+    if (absScreen == nullptr || absScreen->GetGroup() == nullptr) {
+        TLOGE(WmsLogTag::DMS, "the absScreen or group is invalid");
+        return nullptr;
     }
+
     sptr<AbstractScreenGroup> group = absScreen->GetGroup();
-    if (group == nullptr) {
-        TLOGE(WmsLogTag::DMS, "cannot get screen group");
-        return nullptr;
-    }
-    if (iter == abstractDisplayMap_.end()) {
-        if (group->combination_ == ScreenCombination::SCREEN_ALONE
-            || group->combination_ == ScreenCombination::SCREEN_EXPAND) {
-            TLOGE(WmsLogTag::DMS, "Screen combination is SCREEN_ALONE or SCREEN_EXPAND, cannot find abstract "
-                "display of the screen");
-        } else if (group->combination_ == ScreenCombination::SCREEN_MIRROR) {
-            // If the screen cannot be found in 'abstractDisplayMap_', it means that the screen is the secondary
-            TLOGI(WmsLogTag::DMS, "It's the secondary screen of the mirrored.");
-        } else {
-            TLOGE(WmsLogTag::DMS, "Unknown combination");
+    sptr<AbstractDisplay> abstractDisplay = nullptr;
+    {
+        std::lock_guard<std::recursive_mutex> lock(mutex_);
+        auto iter = abstractDisplayMap_.begin();
+        for (; iter != abstractDisplayMap_.end(); iter++) {
+            if (iter->second->GetAbstractScreenId() == absScreen->dmsId_) {
+                abstractDisplay = iter->second;
+                TLOGD(WmsLogTag::DMS, "find abstract display of the screen. display %{public}" PRIu64", screen"
+                    " %{public}" PRIu64"", abstractDisplay->GetId(), absScreen->dmsId_);
+                break;
+            }
         }
-        return nullptr;
+    }
+    // If cannot find abstractDisplay, throw log and return.
+    if (abstractDisplay == nullptr) {
+        switch (group->combination_) {
+            case ScreenCombination::SCREEN_ALONE:
+            case ScreenCombination::SCREEN_EXPAND:
+                TLOGE(WmsLogTag::DMS, "cannot find abstract display of the screen %{public}" PRIu64"",
+                    absScreen->dmsId_);
+                return nullptr;
+            case ScreenCombination::SCREEN_MIRROR:
+                TLOGI(WmsLogTag::DMS, "It's the secondary screen of the mirrored.");
+                return nullptr;
+            default:
+                TLOGE(WmsLogTag::DMS, "Unknown combination");
+                return nullptr;
+        }
     }
     return abstractDisplay;
 }
@@ -395,39 +399,9 @@ sptr<AbstractDisplay> AbstractDisplayController::GetAbstractDisplayByAbsScreen(s
 void AbstractDisplayController::ProcessDisplayUpdateOrientation(sptr<AbstractScreen> absScreen,
     DisplayStateChangeType type)
 {
-    sptr<AbstractDisplay> abstractDisplay = nullptr;
-    {
-        std::lock_guard<std::recursive_mutex> lock(mutex_);
-        auto iter = abstractDisplayMap_.begin();
-        for (; iter != abstractDisplayMap_.end(); iter++) {
-            abstractDisplay = iter->second;
-            if (abstractDisplay->GetAbstractScreenId() == absScreen->dmsId_) {
-                TLOGD(WmsLogTag::DMS, "find abstract display of the screen. display %{public}" PRIu64", "
-                    "screen %{public}" PRIu64"", abstractDisplay->GetId(), absScreen->dmsId_);
-                break;
-            }
-        }
-
-        sptr<AbstractScreenGroup> group = absScreen->GetGroup();
-        if (group == nullptr) {
-            TLOGE(WmsLogTag::DMS, "cannot get screen group");
-            return;
-        }
-        if (iter == abstractDisplayMap_.end()) {
-            if (group->combination_ == ScreenCombination::SCREEN_ALONE
-                || group->combination_ == ScreenCombination::SCREEN_EXPAND) {
-                TLOGE(WmsLogTag::DMS, "cannot find abstract display of the screen %{public}" PRIu64"",
-                    absScreen->dmsId_);
-                return;
-            } else if (group->combination_ == ScreenCombination::SCREEN_MIRROR) {
-                // If the screen cannot be found in 'abstractDisplayMap_', it means that the screen is the secondary
-                TLOGI(WmsLogTag::DMS, "It's the secondary screen of the mirrored.");
-                return;
-            } else {
-                TLOGE(WmsLogTag::DMS, "Unknown combination");
-                return;
-            }
-        }
+    auto abstractDisplay = GetAbstractDisplayByAbsScreen(absScreen);
+    if (abstractDisplay == nullptr) {
+        return;
     }
     abstractDisplay->SetOrientation(absScreen->orientation_);
     if (abstractDisplay->RequestRotation(absScreen->rotation_)) {

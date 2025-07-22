@@ -28,9 +28,7 @@
 
 namespace OHOS {
 namespace Rosen {
-SettingProvider* SettingProvider::instance_;
-std::mutex SettingProvider::mutex_;
-sptr<IRemoteObject> SettingProvider::remoteObj_;
+sptr<IRemoteObject> SettingProvider::remoteObj_ = nullptr;
 namespace {
 const std::string SETTING_COLUMN_KEYWORD = "KEYWORD";
 const std::string SETTING_COLUMN_VALUE = "VALUE";
@@ -46,22 +44,11 @@ constexpr const char *SETTINGS_DATA_EXT_URI = "datashare:///com.ohos.settingsdat
 constexpr int32_t PARAM_NUM_TEN = 10;
 } // namespace
 
-SettingProvider::~SettingProvider()
-{
-    instance_ = nullptr;
-    remoteObj_ = nullptr;
-}
-
 SettingProvider& SettingProvider::GetInstance(int32_t systemAbilityId)
 {
-    if (instance_ == nullptr) {
-        std::lock_guard<std::mutex> lock(mutex_);
-        if (instance_ == nullptr) {
-            instance_ = new SettingProvider();
-            Initialize(systemAbilityId);
-        }
-    }
-    return *instance_;
+    static SettingProvider instance_;
+    Initialize(systemAbilityId);
+    return instance_;
 }
 
 ErrCode SettingProvider::GetIntValue(const std::string& key, int32_t& value)

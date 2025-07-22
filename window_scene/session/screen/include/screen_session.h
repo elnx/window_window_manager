@@ -277,8 +277,6 @@ public:
     NodeId nodeId_ {};
 
     int32_t activeIdx_ { 0 };
-    std::vector<sptr<SupportedScreenModes>> modes_ = {};
-
     bool isScreenGroup_ { false };
     ScreenId groupSmsId_ { SCREEN_ID_INVALID };
     ScreenId lastGroupSmsId_ { SCREEN_ID_INVALID };
@@ -332,7 +330,7 @@ public:
     DisplayId GetDisplayId();
 
     std::vector<sptr<SupportedScreenModes>> GetScreenModes();
-    void SetScreenModes(std::vector<sptr<SupportedScreenModes>> modes);
+    void SetScreenModes(const std::vector<sptr<SupportedScreenModes>>& modes);
 
     int32_t GetActiveId();
     void SetActiveId(int32_t activeIdx);
@@ -425,6 +423,8 @@ private:
     uint64_t sessionId_;
     bool lastCloseHdrStatus_ = false;
 
+    std::shared_mutex modesMutex_;
+    std::vector<sptr<SupportedScreenModes>> modes_ = {};
     /*
      * RS Client Multi Instance
      */

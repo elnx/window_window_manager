@@ -1484,7 +1484,7 @@ HWTEST_F(ScreenSessionManagerTest, SetResolution, TestSize.Level1)
     sptr<SupportedScreenModes> mode = new SupportedScreenModes();
     mode->width_ = 1;
     mode->height_ = 1;
-    screenSession->modes_ = {mode};
+    screenSession->SetScreenModes({mode});
     ASSERT_EQ(DMError::DM_ERROR_INVALID_PARAM, ssm_->SetResolution(screenId, 100, 100, 0.5));
     ssm_->DestroyVirtualScreen(screenId);
 }

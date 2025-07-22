@@ -2851,10 +2851,6 @@ sptr<ScreenSession> ScreenSessionManager::GetOrCreateScreenSession(ScreenId scre
     InitExtendScreenDensity(session, property);
     InitAbstractScreenModesInfo(session);
     session->groupSmsId_ = 1;
-    {
-        std::lock_guard<std::recursive_mutex> lock(screenSessionMapMutex_);
-        screenSessionMap_[screenId] = session;
-    }
     if (g_isPcDevice) {
         SetMultiScreenFrameControl();
     }
@@ -2866,6 +2862,10 @@ sptr<ScreenSession> ScreenSessionManager::GetOrCreateScreenSession(ScreenId scre
         std::vector<uint32_t> supportedRefreshRateFake = session->GetSupportedRefreshRate();
         sptr<ScreenSession> screenSessionFake = session->GetFakeScreenSession();
         screenSessionFake->SetSupportedRefreshRate(std::move(supportedRefreshRateFake));
+    }
+    {
+        std::lock_guard<std::recursive_mutex> lock(screenSessionMapMutex_);
+        screenSessionMap_[screenId] = session;
     }
     RegisterRefreshRateChangeListener();
     TLOGW(WmsLogTag::DMS, "CreateScreenSession success. ScreenId: %{public}" PRIu64 "", screenId);
@@ -5679,7 +5679,7 @@ sptr<ScreenSession> ScreenSessionManager::InitVirtualScreen(ScreenId smsScreenId
         std::vector<uint32_t> virtualRefreshRateVec = {info->refreshRate_};
         screenSession->SetSupportedRefreshRate(std::move(virtualRefreshRateVec));
     }
-    screenSession->modes_.emplace_back(info);
+    screenSession->SetScreenModes({info});
     screenSession->activeIdx_ = 0;
     screenSession->SetScreenType(ScreenType::VIRTUAL);
     screenSession->SetVirtualPixelRatio(option.density_);
@@ -5704,6 +5704,8 @@ bool ScreenSessionManager::InitAbstractScreenModesInfo(sptr<ScreenSession>& scre
         TLOGE(WmsLogTag::DMS, "allModes.size() == 0, screenId=%{public}" PRIu64"", screenSession->rsId_);
         return false;
     }
+
+    std::vector<sptr<SupportedScreenModes>> infos = {};
     for (const RSScreenModeInfo& rsScreenModeInfo : allModes) {
         sptr<SupportedScreenModes> info = new(std::nothrow) SupportedScreenModes();
         if (info == nullptr) {
@@ -5714,9 +5716,16 @@ bool ScreenSessionManager::InitAbstractScreenModesInfo(sptr<ScreenSession>& scre
         info->width_ = static_cast<uint32_t>(rsScreenModeInfo.GetScreenWidth());
         info->height_ = static_cast<uint32_t>(rsScreenModeInfo.GetScreenHeight());
         info->refreshRate_ = rsScreenModeInfo.GetScreenRefreshRate();
-        screenSession->modes_.push_back(info);
+        infos.push_back(info);
         TLOGW(WmsLogTag::DMS, "fill screen idx:%{public}d w/h:%{public}d/%{public}d",
             rsScreenModeInfo.GetScreenModeId(), info->width_, info->height_);
+    }
+    {
+        // modes_ exists potential concurrency problem, so it needs to be locked.
+        std::lock_guard<std::recursive_mutex> lock(mutex_);
+        auto modes_ = screenSession->GetScreenModes();
+        modes_.insert(modes_.end(), infos.begin(), infos.end());
+        screenSession->SetScreenModes(modes_);
     }
     TLOGW(WmsLogTag::DMS, "Call rsInterface_ GetScreenActiveMode");
     int32_t activeModeId = rsInterface_.GetScreenActiveMode(screenSession->rsId_).GetScreenModeId();
@@ -7127,18 +7136,16 @@ void ScreenSessionManager::SetDisplayScaleInner(ScreenId screenId, const float& 
         TLOGE(WmsLogTag::DMS, "pivotX [%{public}f] and pivotY [%{public}f] should be in [0.0~1.0f]", pivotX, pivotY);
         return;
     }
+
     float translateX = 0.0f;
     float translateY = 0.0f;
-    if (FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()) {
+    auto foldDisplayMode = GetFoldDisplayMode();
+    bool isSingleDisplayPocketFoldDevice = FoldScreenStateInternel::IsSingleDisplayPocketFoldDevice();
+
+    if (FoldScreenStateInternel::IsSecondaryDisplayFoldDevice() ||
+        (isSingleDisplayPocketFoldDevice && FoldDisplayMode::MAIN == GetFoldDisplayMode())) {
         CalcDisplayNodeTranslateOnPocketFoldRotation(session, scaleX, scaleY, pivotX, pivotY,
             translateX, translateY);
-    } else if (FoldScreenStateInternel::IsSingleDisplayPocketFoldDevice()) {
-        if (FoldDisplayMode::MAIN == GetFoldDisplayMode()) {
-            CalcDisplayNodeTranslateOnPocketFoldRotation(session, scaleX, scaleY, pivotX, pivotY,
-                translateX, translateY);
-        } else {
-            CalcDisplayNodeTranslateOnRotation(session, scaleX, scaleY, pivotX, pivotY, translateX, translateY);
-        }
     } else if (ROTATE_POLICY == FOLDABLE_DEVICE && FoldDisplayMode::FULL == GetFoldDisplayMode()) {
         CalcDisplayNodeTranslateOnFoldableRotation(session, scaleX, scaleY, pivotX, pivotY, translateX, translateY);
     } else if (SCREEN_SCAN_TYPE == SCAN_TYPE_VERTICAL) {
