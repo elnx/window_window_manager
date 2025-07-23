@@ -40,6 +40,11 @@ private:
     FoldStatus GetFoldStateUnpower(const std::vector<uint16_t> &halls);
     void ReportSecondaryReflexion(int32_t currentStatus, int32_t nextStatus, bool isSecondaryReflexion);
     void SendReflexionResult(bool isSecondaryReflexion);
+    FoldStatus HandleSecondaryOneStep(FoldStatus currentStatus, FoldStatus nextStatus,
+        const std::vector<float>& previousAngles, const std::vector<uint64_t>& previousHalls) override;
+    FoldStatus CalculateNewABFoldStatus(float previousAngle, uint64_t previousHall, float angle, uint64_t hall);
+    FoldStatus IsExpand(float angle);
+
     int32_t allowUserSensorForLargeFoldDeviceAB = 0;
     int32_t allowUserSensorForLargeFoldDeviceBC = 0;
     bool isHasReflexioned = false;
