@@ -82,6 +82,7 @@ ohos_shared_library("windowstageani_kit") {
     "image_framework:image_native",
     "ipc:ipc_napi",
     "ipc:ipc_single",
+    "ipc:rpc_ani",
     "napi:ace_napi",
     "runtime_core:ani",
   ]
