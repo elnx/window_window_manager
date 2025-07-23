@@ -697,10 +697,11 @@ struct AppForceLandscapeConfig : public Parcelable {
     int32_t mode_ = 0;
     std::string homePage_;
     int32_t supportSplit_ = -1;
+    bool ignoreOrientation_ = false;
 
     AppForceLandscapeConfig() {}
-    AppForceLandscapeConfig(int32_t mode, const std::string& homePage, int32_t supportSplit)
-        : mode_(mode), homePage_(homePage), supportSplit_(supportSplit)
+    AppForceLandscapeConfig(int32_t mode, const std::string& homePage, int32_t supportSplit, bool ignoreOrientation)
+        : mode_(mode), homePage_(homePage), supportSplit_(supportSplit), ignoreOrientation_(ignoreOrientation)
     {
     }
 
@@ -708,7 +709,8 @@ struct AppForceLandscapeConfig : public Parcelable {
     {
         if (!parcel.WriteInt32(mode_) ||
             !parcel.WriteString(homePage_) ||
-            !parcel.WriteInt32(supportSplit_)) {
+            !parcel.WriteInt32(supportSplit_) ||
+            !parcel.WriteBool(ignoreOrientation_)) {
             return false;
         }
         return true;
@@ -722,7 +724,8 @@ struct AppForceLandscapeConfig : public Parcelable {
         }
         if (!parcel.ReadInt32(config->mode_) ||
             !parcel.ReadString(config->homePage_) ||
-            !parcel.ReadInt32(config->supportSplit_)) {
+            !parcel.ReadInt32(config->supportSplit_) ||
+            !parcel.ReadBool(config->ignoreOrientation_)) {
             delete config;
             return nullptr;
         }
