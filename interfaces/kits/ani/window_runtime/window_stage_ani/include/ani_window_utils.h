@@ -318,6 +318,16 @@ public:
     static void GetSpecificBarStatus(sptr<Window>& window, const std::string& name,
         std::map<WindowType, SystemBarProperty>& newSystemBarProperties,
         std::map<WindowType, SystemBarProperty>& systemBarProperties);
+    static ani_status GetPropertyBooleanObject(ani_env* env, ani_object boolean_object,
+        const char* propertyName, bool& result);
+    static int32_t SetRectWidthModule(ani_env* env, ani_object jsObject);
+    static int32_t SetRectHeightModule(ani_env* env, ani_object jsObject);
+    static int32_t SetRectLeftModule(ani_env* env, ani_object jsObject);
+    static int32_t SetRectTopModule(ani_env* env, ani_object jsObject);
+    static bool ParseSubWindowOption(ani_env* env, ani_object jsObject, const sptr<WindowOption>& windowOption);
+    static bool ParseRectParams(ani_env* env, ani_object jsObject, const sptr<WindowOption>& windowOption);
+    static bool ParseModalityParams(ani_env* env, ani_object jsObject, const sptr<WindowOption>& windowOption);
+    static bool ParseZLevelParams(ani_env* env, ani_object jsObject, const sptr<WindowOption>& windowOption);
 
 private:
     static void SetSystemPropertiesWindowRect(ani_env* env, const sptr<Window>& window,
