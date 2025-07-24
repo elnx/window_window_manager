@@ -2664,7 +2664,7 @@ export class WindowInternal implements Window {
       });
     }
 
-    public setWindowFocusable(isFocusable: boolean): Promise<void> {
+    public setWindowFocusableReturnPromise(isFocusable: boolean): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
         taskpool.execute((): void => {
           this.setWindowFocusableSync(this.nativeObj, isFocusable);
@@ -2676,7 +2676,7 @@ export class WindowInternal implements Window {
       });
     }
 
-    public setWindowFocusable(isFocusable: boolean, callback: AsyncCallback<void>): void {
+    public setWindowFocusableWithCallback(isFocusable: boolean, callback: AsyncCallback<void>): void {
       taskpool.execute((): void => {
         this.setWindowFocusableSync(this.nativeObj, isFocusable);
       }).then((ret: NullishType) => {
@@ -2685,6 +2685,8 @@ export class WindowInternal implements Window {
         callback(err as BusinessError, undefined);
       });
     }
+
+    overload setWindowFocusable { setWindowFocusableWithCallback, setWindowFocusableReturnPromise };
 
     public keepKeyboardOnFocus(keepKeyboardFlag: boolean): void {
       this.keepKeyboardOnFocusSync(this.nativeObj, keepKeyboardFlag);
@@ -2952,7 +2954,7 @@ native function offSync(nativeObj: long, type: string, callback?: object): void;
 native function shiftAppWindowFocusSync(nativeObj: long, sourceWindowId: number, targetWindowId: number): void;
 native function createWindowSync(nativeObj: long, config: Configuration): Window;
 
-export function getLastWindow(ctx: BaseContext): Promise<Window> {
+export function getLastWindowReturnPromise(ctx: BaseContext): Promise<Window> {
   return new Promise<Window>((resolve: (value: Window) => void, reject: (error: BusinessError) => void) => {
       taskpool.execute((): Window => {
           hilog.info(DOMAIN, TAG, 'getLastWindow, ctx:' + ctx);
@@ -2965,7 +2967,7 @@ export function getLastWindow(ctx: BaseContext): Promise<Window> {
   }); 
 }
 
-export function getLastWindow(ctx: BaseContext, callback: AsyncCallback<Window>): void {
+export function getLastWindowWithCallback(ctx: BaseContext, callback: AsyncCallback<Window>): void {
     taskpool.execute((): Window => {
         hilog.info(DOMAIN, TAG, 'getLastWindow, ctx:' + ctx);
         return getLastWindowSync(nativeObj, ctx);
@@ -2975,6 +2977,8 @@ export function getLastWindow(ctx: BaseContext, callback: AsyncCallback<Window>)
         callback(err as BusinessError, new WindowInternal());
     });
 }
+
+export overload getLastWindow { getLastWindowWithCallback, getLastWindowReturnPromise };
 
 export function createWindow(config: Configuration): Promise<Window> {
   return new Promise<Window>((resolve: (value: Window) => void, reject: (error: BusinessError) => void ) => {
