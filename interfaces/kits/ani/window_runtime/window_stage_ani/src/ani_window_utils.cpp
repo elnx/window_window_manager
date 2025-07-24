@@ -313,10 +313,10 @@ ani_object AniWindowUtils::CreateAniTitleButtonRect(ani_env* env, const TitleBut
         TLOGE(WmsLogTag::WMS_DECOR, "[ANI] fail to new obj");
         return AniWindowUtils::CreateAniUndefined(env);
     }
-    CallAniMethodVoid(env, aniTitleButtonRect, aniClass, "<set>right", nullptr, ani_double(titleButtonRect.posX_));
-    CallAniMethodVoid(env, aniTitleButtonRect, aniClass, "<set>top", nullptr, ani_double(titleButtonRect.posY_));
-    CallAniMethodVoid(env, aniTitleButtonRect, aniClass, "<set>width", nullptr, ani_double(titleButtonRect.width_));
-    CallAniMethodVoid(env, aniTitleButtonRect, aniClass, "<set>height", nullptr, ani_double(titleButtonRect.height_));
+    CallAniMethodVoid(env, aniTitleButtonRect, aniClass, "<set>right", nullptr, ani_int(titleButtonRect.posX_));
+    CallAniMethodVoid(env, aniTitleButtonRect, aniClass, "<set>top", nullptr, ani_int(titleButtonRect.posY_));
+    CallAniMethodVoid(env, aniTitleButtonRect, aniClass, "<set>width", nullptr, ani_int(titleButtonRect.width_));
+    CallAniMethodVoid(env, aniTitleButtonRect, aniClass, "<set>height", nullptr, ani_int(titleButtonRect.height_));
     return aniTitleButtonRect;
 }
 
