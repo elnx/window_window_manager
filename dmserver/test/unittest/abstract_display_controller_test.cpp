@@ -149,6 +149,11 @@ HWTEST_F(AbstractDisplayControllerTest, OnAbstractScreenConnectAndDisConnect03, 
     group->combination_ = static_cast<ScreenCombination>(100); // 100 is test data
     absDisplayController_->OnAbstractScreenConnect(absScreen_);
     absDisplayController_->OnAbstractScreenDisconnect(absScreen_);
+
+    group->combination_ = ScreenCombination::SCREEN_ALONE;
+    group->screenMap_.clear();
+    absDisplayController_->OnAbstractScreenConnect(absScreen_);
+    absDisplayController_->OnAbstractScreenDisconnect(absScreen_);
 }
 
 /**
@@ -284,6 +289,7 @@ HWTEST_F(AbstractDisplayControllerTest, ProcessDisplayCompression01, TestSize.Le
  */
 HWTEST_F(AbstractDisplayControllerTest, GetAbstractDisplayByAbsScreen01, TestSize.Level1)
 {
+    EXPECT_NE(nullptr, absDisplayController_->GetAbstractDisplayByAbsScreen(nullptr));
     EXPECT_NE(nullptr, absDisplayController_->GetAbstractDisplayByAbsScreen(absScreen_));
 
     auto oriId = absScreen_->groupDmsId_;
