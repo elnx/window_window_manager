@@ -1872,7 +1872,7 @@ export class WindowStageInternal implements WindowStage {
         return ret;
     }
 
-    public getMainWindow(): Promise<Window> {
+    public getMainWindowReturnPromise(): Promise<Window> {
         return new Promise<Window>((resolve: (value: Window) => void, reject: (error: BusinessError) => void) => {
             taskpool.execute((): Window => {
                 let window = this.getMainWindowSync(this.nativeObj);
@@ -1885,7 +1885,7 @@ export class WindowStageInternal implements WindowStage {
         });
     }
 
-    public getMainWindow(callback: AsyncCallback<Window>): void {
+    public getMainWindowWithCallback(callback: AsyncCallback<Window>): void {
         taskpool.execute((): Window => {
             let res = this.getMainWindowSync(this.nativeObj);
             return res;
@@ -1894,6 +1894,8 @@ export class WindowStageInternal implements WindowStage {
         }).catch((err: NullishType) => {
         });
     }
+
+    overload getMainWindow { getMainWindowReturnPromise, getMainWindowWithCallback };
 
     public createSubWindow(name: string): Promise<Window> {
         return new Promise<Window>((resolve: (value: Window) => void, reject: (error: BusinessError) => void) => {
@@ -1936,8 +1938,9 @@ export interface WindowStage {
     loadContent(path: string, storage?: LocalStorage): Promise<void>;
     loadContent(path: string, callback: AsyncCallback<void>): void;
     getMainWindowSync(): Window;
-    getMainWindow(): Promise<Window>;
-    getMainWindow(callback: AsyncCallback<Window>): void;
+    getMainWindowReturnPromise(): Promise<Window>;
+    getMainWindowWithCallback(callback: AsyncCallback<Window>): void;
+    overload getMainWindow { getMainWindowReturnPromise, getMainWindowWithCallback };
     createSubWindow(name: string): Promise<Window>;
     createSubWindow(name: string, callback: AsyncCallback<Window>): void;
     disableWindowDecor(): void;
@@ -1981,7 +1984,7 @@ export class WindowInternal implements Window {
     private native setWindowTitleButtonVisible(nativeObj: long, visibleParam: WindowTitleButtonVisibleParam): void;
     private native setDecorButtonStyle(nativeObj: long, decorStyle: DecorButtonStyle): void;
     private native getWindowStatus(nativeObj: long): int;
-    private native minimize(nativeObj: long): void;
+    private native minimizeNative(nativeObj: long): void;
     private native maximize(nativeObj: long, presentation: int): void;
     private native resize(nativeObj: long, width: int, height: int): void;
     private native moveWindowTo(nativeObj: long, x: int, y: int): void;
@@ -2203,10 +2206,10 @@ export class WindowInternal implements Window {
       return this.getWindowStatus(this.nativeObj) as WindowStatusType;
     }
 
-    public minimize(): Promise<void> {
+    public minimizeReturnPromise(): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ) :void => {
         taskpool.execute((): void => {
-          this.minimize(this.nativeObj);
+          this.minimizeNative(this.nativeObj);
         }).then((ret: NullishType) :void => {
             resolve(undefined);
         }).catch((err: NullishType) :void => {
@@ -2215,15 +2218,17 @@ export class WindowInternal implements Window {
       });
     }
 
-    public minimize(callback: AsyncCallback<void>): void {
+    public minimizeWithCallback(callback: AsyncCallback<void>): void {
       taskpool.execute((): void => {
-          this.minimize(this.nativeObj);
+          this.minimizeNative(this.nativeObj);
       }).then((ret: NullishType) => {
           callback(new BusinessError(), undefined);
       }).catch((err: NullishType) => {
           callback(err as BusinessError, undefined);
       });
     }
+
+    overload minimize { minimizeWithCallback, minimizeReturnPromise };
 
     public maximize(presentation?: MaximizePresentation): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ) :void => {
@@ -2578,7 +2583,7 @@ export class WindowInternal implements Window {
       });
     }
 
-    public setUIContent(path: string): Promise<void> {
+    public setUIContentReturnPromise(path: string): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
         try {
           this.setUIContentSync(this.nativeObj, path);
@@ -2589,7 +2594,7 @@ export class WindowInternal implements Window {
       });
     }
 
-    public setUIContent(path: string, callback: AsyncCallback<void>): void {
+    public setUIContentWithCallback(path: string, callback: AsyncCallback<void>): void {
       try {
         this.setUIContentSync(this.nativeObj, path);
         callback(new BusinessError(), undefined);
@@ -2597,6 +2602,8 @@ export class WindowInternal implements Window {
         callback(err as BusinessError, undefined);
       }
     }
+
+    overload setUIContent { setUIContentWithCallback, setUIContentReturnPromise };
 
     public loadContent(path: string, storage: LocalStorage): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
@@ -2792,7 +2799,7 @@ export class WindowInternal implements Window {
       this.offSync(this.nativeObj, type, callback);
     }
 
-    public showWindow(callback: AsyncCallback<void>): void {
+    public showWindowWithCallback(callback: AsyncCallback<void>): void {
       taskpool.execute((): void => {
         this.showWindowSync(this.nativeObj);
       }).then((ret: NullishType) => {
@@ -2802,7 +2809,7 @@ export class WindowInternal implements Window {
       });
     }
 
-    public showWindow(): Promise<void> {
+    public showWindowReturnPromise(): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
         taskpool.execute((): void => {
           this.showWindowSync(this.nativeObj);
@@ -2814,7 +2821,9 @@ export class WindowInternal implements Window {
       });
     }
 
-    public destroyWindow(callback: AsyncCallback<void>): void {
+    overload showWindow { showWindowWithCallback, showWindowReturnPromise };
+
+    public destroyWindowWithCallback(callback: AsyncCallback<void>): void {
       taskpool.execute((): void => {
         this.destroyWindowSync(this.nativeObj);
       }).then((ret: NullishType) => {
@@ -2824,7 +2833,7 @@ export class WindowInternal implements Window {
       });
     }
 
-    public destroyWindow(): Promise<void> {
+    public destroyWindowReturnPromise(): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
         taskpool.execute((): void => {
           this.destroyWindowSync(this.nativeObj);
@@ -2835,6 +2844,8 @@ export class WindowInternal implements Window {
         });
       });
     }
+
+    overload destroyWindow { destroyWindowWithCallback, destroyWindowReturnPromise };
 
     public isWindowShowing(): boolean {
       return this.isWindowShowingSync(this.nativeObj);
@@ -2907,8 +2918,9 @@ export interface Window {
         isCloseButtonVisible?: boolean): void;
     setDecorButtonStyle(dectorStyle: DecorButtonStyle): void;
     getWindowStatus(): WindowStatusType;
-    minimize(callback: AsyncCallback<void>): void;
-    minimize(): Promise<void>;
+    minimizeWithCallback(callback: AsyncCallback<void>): void;
+    minimizeReturnPromise(): Promise<void>;
+    overload minimize { minimizeWithCallback, minimizeReturnPromise };
     maximize(presentation?: MaximizePresentation): Promise<void>;
     resize(width: int, height: int): Promise<void>;
     moveWindowTo(x: int, y: int): Promise<void>;
@@ -2943,8 +2955,9 @@ export interface Window {
     setWindowPrivacyMode(isPrivacyMode: boolean): Promise<void>;
     setWindowPrivacyMode(isPrivacyMode: boolean, callback: AsyncCallback<void>): void;
     recover(): Promise<void>;
-    setUIContent(path: string): Promise<void>;
-    setUIContent(path: string, callback: AsyncCallback<void>): void;
+    setUIContentReturnPromise(path: string): Promise<void>;
+    setUIContentWithCallback(path: string, callback: AsyncCallback<void>): void;
+    overload setUIContent { setUIContentWithCallback, setUIContentReturnPromise };
     loadContent(path: string, storage: LocalStorage): Promise<void>;
     loadContent(path: string, storage: LocalStorage, callback: AsyncCallback<void>): void;
     loadContent(path: string): Promise<void>;
@@ -2957,10 +2970,12 @@ export interface Window {
     getWindowAvoidArea(type: AvoidAreaType): AvoidArea;
     setWaterMarkFlag(enable: boolean): Promise<void>;
     setWaterMarkFlag(enable: boolean, callback: AsyncCallback<void>): void;
-    showWindow(callback: AsyncCallback<void>): void;
-    showWindow(): Promise<void>;
-    destroyWindow(callback: AsyncCallback<void>): void;
-    destroyWindow(): Promise<void>;
+    showWindowWithCallback(callback: AsyncCallback<void>): void;
+    showWindowReturnPromise(): Promise<void>;
+    overload showWindow { showWindowWithCallback, showWindowReturnPromise };
+    destroyWindowWithCallback(callback: AsyncCallback<void>): void;
+    destroyWindowReturnPromise(): Promise<void>;
+    overload destroyWindow { destroyWindowWithCallback, destroyWindowReturnPromise }
     isWindowShowing(): boolean;
     hideWithAnimation(callback: AsyncCallback<void>): void;
     hideWithAnimation(): Promise<void>;
@@ -3046,7 +3061,7 @@ export function createWindow(config: Configuration, callback: AsyncCallback<Wind
     });
 }
 
-export function minimizeAll(id: long): Promise<void> {
+export function minimizeAllReturnPromise(id: long): Promise<void> {
   return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
       taskpool.execute((): void => {
           minimizeAllSync(nativeObj, id);
@@ -3058,7 +3073,7 @@ export function minimizeAll(id: long): Promise<void> {
   }); 
 }
 
-export function minimizeAll(id: long, callback: AsyncCallback<void>): void {
+export function minimizeAllWithCallback(id: long, callback: AsyncCallback<void>): void {
     taskpool.execute((): void => {
         minimizeAllSync(nativeObj, id);
     }).then((ret: NullishType) => {
@@ -3067,6 +3082,8 @@ export function minimizeAll(id: long, callback: AsyncCallback<void>): void {
         callback(err as BusinessError, undefined);
     });
 }
+
+export overload minimizeAll { minimizeAllWithCallback, minimizeAllReturnPromise };
 
 export function getWindowsByCoordinate(displayId: number, windowNumber?: number,
                                        x?: number, y?: number): Promise<Array<Window>> {
