@@ -20,6 +20,8 @@ import image from '@ohos.multimedia.image';
 import BaseContext from 'application.BaseContext';
 import hilog from '@ohos.hilog';
 import { ColorMetrics } from '@ohos.arkui.node';
+import rpc from '@ohos.rpc';
+import dialogRequest from '@ohos.app.ability.dialogRequest';
 export type AsyncCallbackVoid = (err: BusinessError) => void;
 export type WindowEventCallback = (data: window.WindowEventType) => void;
 export type WindowRectCallback = (data: window.Rect) => void;
@@ -690,6 +692,17 @@ export enum WindowMode {
 export enum ModalityType {
     WINDOW_MODALITY = 0,
     APPLICATION_MODALITY = 1
+}
+
+export interface SubWindowOptions {
+  title: string;
+  decorEnabled: boolean;
+  isModal?: boolean;
+  isTopmost?: boolean;
+  modalityType?: ModalityType;
+  windowRect?: Rect;
+  maximizeSupported?: boolean;
+  zLevel?: number;
 }
 
 export interface SystemBarProperties {
@@ -1748,6 +1761,8 @@ export class WindowStageInternal implements WindowStage {
     public native createSubWindowSync(nativeObj: long, name: String): Window;
     native onSync(nativeObj: long, eventType: 'windowStageEvent', callback: Object): void;
     native offSync(nativeObj: long, eventType: 'windowStageEvent', callback?: Object): void;
+    public native getSubWindowSync(nativeObj: long): Array<Window>;
+    public native createSubWindowWithOptionsSync(nativeObj: long, name: string, options: SubWindowOptions): Window;
 
     public setWindowRectAutoSave(enabled: boolean, isSaveBySpecifiedFlag: boolean): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
@@ -1892,6 +1907,41 @@ export class WindowStageInternal implements WindowStage {
     public off(eventType: 'windowStageEvent', callback?: Callback<WindowStageEventType>): void {
       this.offSync(this.nativeObj, eventType, callback);
     }
+
+    public getSubWindow(): Promise<Array<Window>> {
+      return new Promise<Array<Window>>((resolve: (value: Array<Window>) => void, reject: (error: BusinessError)
+      => void) => {
+        taskpool.execute((): Array<Window> => {
+          return this.getSubWindowSync(this.nativeObj);
+        }).then((ret: NullishType) => {
+          resolve(ret as Array<Window>);
+        }).catch((err: NullishType) => {
+          reject(err as BusinessError);
+        })
+      })
+    }
+
+    public getSubWindow(callback: AsyncCallback<Array<Window> | undefined>): void {
+      taskpool.execute((): Array<Window> => {
+        return this.getSubWindowSync(this.nativeObj);
+      }).then((ret: NullishType) => {
+        callback(new BusinessError(), ret as Array<Window>);
+      }).catch((err: NullishType) => {
+        callback(err as BusinessError, undefined);
+      })
+    }
+
+    public createSubWindowWithOptions(name: string, options: SubWindowOptions): Promise<Window> {
+      return new Promise<Window>((resolve: (value: Window) => void, reject: (error: BusinessError) => void) => {
+        taskpool.execute((): Window => {
+          return this.createSubWindowWithOptionsSync(this.nativeObj, name, options);
+        }).then((ret: NullishType) => {
+          resolve(ret as Window);
+        }).catch((err: NullishType) => {
+          reject(err as BusinessError);
+        })
+      })
+    }
 }
 
 export interface WindowStage {
@@ -1911,6 +1961,9 @@ export interface WindowStage {
     setShowOnLockScreen(showOnLockScreen: boolean): void;
     on(eventType: 'windowStageEvent', callback: Callback<WindowStageEventType>): void;
     off(eventType: 'windowStageEvent', callback?: Callback<WindowStageEventType>): void;
+    getSubWindow(callback: AsyncCallback<Array<Window> | undefined>): void;
+    getSubWindow(): Promise<Array<Window>>;
+    createSubWindowWithOptions(name: string, options: SubWindowOptions): Promise<Window>;
 }
 
 export native function windowDestroyCallback(nativeObj: long): void;
@@ -1997,6 +2050,10 @@ export class WindowInternal implements Window {
     private native keepKeyboardOnFocusSync(nativeObj: long, enable: boolean): void;
     private native onSync(nativeObj: long, type: string, callback: object): void;
     private native offSync(nativeObj: long, type: string, callback?: object): void;
+    private native bindDialogTargetSync(nativeObj: long, token: rpc.RemoteObject, deathCallback: object): void;
+    private native bindDialogTargetSync(nativeObj: long, requestInfo: dialogRequest.RequestInfo,
+      deathCallback: object): void;
+    private native createSubWindowWithOptionsSync(nativeObj: long, name: string, options: SubWindowOptions): Window;
 
     public setFollowParentWindowLayoutEnabled(enabled: boolean): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ): void => {
@@ -2846,6 +2903,64 @@ export class WindowInternal implements Window {
         });
       });
     }
+
+    public bindDialogTarget(token: rpc.RemoteObject, deathCallback: Callback<void>): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+        taskpool.execute((): void => {
+          this.bindDialogTargetSync(this.nativeObj, token, deathCallback);
+        }).then((ret: NullishType) => {
+          resolve(undefined);
+        }).catch((err: NullishType) => {
+          reject(err as BusinessError);
+        });
+      });
+    }
+
+    public bindDialogTarget(token: rpc.RemoteObject, deathCallback: Callback<void>, callback: AsyncCallback<void>): void
+    {
+      taskpool.execute((): void => {
+        this.bindDialogTargetSync(this.nativeObj, token, deathCallback);
+      }).then((ret: NullishType) => {
+        callback(new BusinessError(), undefined);
+      }).catch((err: NullishType) => {
+        callback(err as BusinessError, undefined);
+      });
+    }
+
+    public bindDialogTarget(requestInfo: dialogRequest.RequestInfo, deathCallback: Callback<void>): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+        taskpool.execute((): void => {
+          this.bindDialogTargetSync(this.nativeObj, requestInfo, deathCallback);
+        }).then((ret: NullishType) => {
+          resolve(undefined);
+        }).catch((err: NullishType) => {
+          reject(err as BusinessError);
+        });
+      });
+    }
+
+    public bindDialogTarget(requestInfo: dialogRequest.RequestInfo, deathCallback: Callback<void>, callback: AsyncCallback<void>): void
+    {
+      taskpool.execute((): void => {
+        this.bindDialogTargetSync(this.nativeObj, requestInfo, deathCallback);
+      }).then((ret: NullishType) => {
+        callback(new BusinessError(), undefined);
+      }).catch((err: NullishType) => {
+        callback(err as BusinessError, undefined);
+      });
+    }
+
+    public createSubWindowWithOptions(name: string, options: SubWindowOptions): Promise<Window> {
+      return new Promise<Window>((resolve: (value: Window) => void, reject: (error: BusinessError) => void) => {
+        taskpool.execute((): Window => {
+          return this.createSubWindowWithOptionsSync(this.nativeObj, name, options);
+        }).then((ret: NullishType) => {
+          resolve(ret as Window);
+        }).catch((err: NullishType) => {
+          reject(err as BusinessError);
+        })
+      })
+    }
 }
 
 export interface Window {
@@ -2942,6 +3057,12 @@ export interface Window {
     on<T>(type: string, callback: Callback<T>): void;
     on<T>(type: 'noInteractionDetected', timeout: long, callback: Callback<T>): void;
     off<T>(type: string, callback?: Callback<T>): void;
+    bindDialogTarget(token: rpc.RemoteObject, deathCallback: Callback<void>): Promise<void>;
+    bindDialogTarget(token: rpc.RemoteObject, deathCallback: Callback<void>, callback: AsyncCallback<void>): void;
+    bindDialogTarget(requestInfo: dialogRequest.RequestInfo, deathCallback: Callback<void>): Promise<void>;
+    bindDialogTarget(requestInfo: dialogRequest.RequestInfo, deathCallback: Callback<void>,
+      callback: AsyncCallback<void>): void;
+    createSubWindowWithOptions(name: string, options: SubWindowOptions): Promise<Window>;
 }
 
 export native function CreateWindowStage(scene: long): WindowStageInternal;
