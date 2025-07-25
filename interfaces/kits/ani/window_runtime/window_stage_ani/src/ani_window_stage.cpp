@@ -413,6 +413,55 @@ ani_ref AniWindowStage::OnCreateSubWindow(ani_env* env, ani_string name)
     }
     return CreateAniWindowObject(env, window);
 }
+
+ani_object CreateSubWindowArrayObject(ani_env* env, std::vector<sptr<Window>>& subWindowVec)
+__attribute__((no_sanitize("cfi")))
+{
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    ani_array_ref windowArray = nullptr;
+    ani_class windowCls;
+    if (env->FindClass("L@ohos/window/window/WindowInternal;", &windowCls) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    if (env->Array_New_Ref(windowCls, subWindowVec.size(),
+        AniWindowUtils::CreateAniUndefined(env), &windowArray) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] create array fail");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    for (size_t i = 0; i < subWindowVec.size(); i++) {
+        if (env->Array_Set_Ref(windowArray, i, CreateAniWindowObject(env, subWindowVec[i])) != ANI_OK) {
+            TLOGE(WmsLogTag::DEFAULT, "[ANI] set window array failed");
+            return AniWindowUtils::CreateAniUndefined(env);
+        }
+    }
+    return static_cast<ani_object>(windowArray);
+}
+
+ani_object AniWindowStage::GetSubWindow(ani_env* env, ani_object obj, ani_long nativeObj)
+{
+    TLOGD(WmsLogTag::WMS_LIFE, "[ANI]");
+    AniWindowStage* aniWindowStage = reinterpret_cast<AniWindowStage*>(nativeObj);
+    if (aniWindowStage == nullptr || aniWindowStage->GetMainWindow(env) == nullptr) {
+        TLOGE(WmsLogTag::WMS_LIFE, "[ANI] aniWindowStage is nullptr!");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    return aniWindowStage->OnGetSubWindow(env);
+}
+
+ani_object AniWindowStage::OnGetSubWindow(ani_env* env)
+{
+    TLOGI(WmsLogTag::WMS_LIFE, "[ANI]");
+    auto windowScene = GetWindowScene().lock();
+    if (windowScene == nullptr) {
+        TLOGE(WmsLogTag::WMS_LIFE, "[ANI] Window scene is nullptr");
+        return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+    }
+
+    std::vector<sptr<Window>> subWindowVec = windowScene->GetSubWindow();
+    TLOGI(WmsLogTag::WMS_LIFE, "Get sub windows size");
+    return CreateSubWindowArrayObject(env, subWindowVec);
+}
 }  // namespace Rosen
 }  // namespace OHOS
 
@@ -518,6 +567,8 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void *>(AniWindowStage::RegisterWindowCallback)},
         ani_native_function {"offSync", nullptr,
             reinterpret_cast<void *>(AniWindowStage::UnregisterWindowCallback)},
+        ani_native_function {"getSubWindowSync", "J:Lescompat/Array",
+            reinterpret_cast<void *>(AniWindowStage::GetSubWindow)},
     };
     for (auto method : methods) {
         if ((ret = env->Class_BindNativeMethods(cls, &method, 1u)) != ANI_OK) {
