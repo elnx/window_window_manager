@@ -656,6 +656,12 @@ void KeyboardSession::UseFocusIdIfCallingSessionIdInvalid()
     } else {
         TLOGI(WmsLogTag::WMS_KEYBOARD, "Using focusedSession id: %{public}d", focusedSessionId);
         GetSessionProperty()->SetCallingSessionId(focusedSessionId);
+        if (keyboardCallback_ == nullptr ||
+            keyboardCallback_->onCallingSessionIdChange == nullptr) {
+            TLOGE(WmsLogTag::WMS_KEYBOARD, "KeyboardCallback_, focusedSessionId: %{public}d", focusedSessionId);
+            return;
+        }
+        keyboardCallback_->onCallingSessionIdChange(focusedSessionId);
     }
 }
 
