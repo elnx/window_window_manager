@@ -320,7 +320,7 @@ ani_object AniWindowUtils::CreateAniTitleButtonRect(ani_env* env, const TitleBut
     return aniTitleButtonRect;
 }
 
-ani_object AniWindowUtils::CreateAniWindowArray(ani_env* env, std::vector<ani_ref>& windows)
+ani_object AniWindowUtils::CreateAniWindowArray(ani_env* env, std::vector<sptr<Window>>& windows)
 {
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     ani_array_ref windowArray = nullptr;
