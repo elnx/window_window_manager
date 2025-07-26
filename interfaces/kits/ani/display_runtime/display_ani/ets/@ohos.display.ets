@@ -29,23 +29,23 @@ const DISPLAY_ARRAY_LENGTH = 15;
 const CUTO_ARRAY_LENGTH = 5;  
 
 export interface Rect {
-    left: number;
+    left: long;
 
-    top: number;
+    top: long;
 
-    width: number;
+    width: long;
 
-    height: number;
+    height: long;
 }
 
 export class RectImpl implements Rect {
-    left: number;
+    left: long;
 
-    top: number;
+    top: long;
 
-    width: number;
+    width: long;
 
-    height: number;
+    height: long;
 }
 
 interface WaterfallDisplayAreaRects {
@@ -95,7 +95,7 @@ export class CutoutInfoImpl implements CutoutInfo {
 }
 
 export interface FoldCreaseRegion {
-    readonly displayId: number;
+    readonly displayId: long;
 
     readonly creaseRects: Array<Rect>;
 }
@@ -108,7 +108,7 @@ export class FoldCreaseRegionImpl implements FoldCreaseRegion {
         }
     }
 
-    readonly displayId: number;
+    readonly displayId: long;
 
     readonly creaseRects: Array<Rect>;
 }
@@ -395,7 +395,7 @@ function minusCreaseRects(foldCreaseRegionObj: FoldCreaseRegion): void {
 export native function getCurrentFoldCreaseRegionNative(foldCreaseRegion: object, nativeObj: long): void;
 
 // display sync interfaces
-export function getDisplayByIdSync(displayId: number): Display {
+export function getDisplayByIdSync(displayId: long): Display {
     let display = new DisplayImpl();
     getDisplayByIdSyncNative(display as object, displayId);
     display.state = display.state_ as DisplayState;
@@ -403,7 +403,7 @@ export function getDisplayByIdSync(displayId: number): Display {
     return display;
 }
 
-export native function getDisplayByIdSyncNative(obj: object, displayId: number): void;
+export native function getDisplayByIdSyncNative(obj: object, displayId: long): void;
 
 export function getDefaultDisplaySync(): Display {
     let display = new DisplayImpl();
@@ -496,8 +496,8 @@ export function foldDisplayModeCallback(cb: object, cbArg: int): void {
 }
 
 export function foldAngleChangeCallback(cb: object, cbArg: object): void {
-    const func = cb as (cbArg: Array<number>) => void;
-    func(cbArg as Array<number>);
+    const func = cb as (cbArg: Array<double>) => void;
+    func(cbArg as Array<double>);
 }
 
 export function captureStatusChangedCallback(cb: object, cbArg: boolean): void {
@@ -510,7 +510,7 @@ export function availableAreaChangedCallback(cb: object, cbArg: object): void {
     func(cbArg as Rect);
 }
 
-export native function hasPrivateWindow(displayId: number): boolean;
+export native function hasPrivateWindow(displayId: long): boolean;
 
 export function getAllDisplayPhysicalResolution(): Promise<Array<DisplayPhysicalResolution>> {
     return new Promise<Array<DisplayPhysicalResolution>>((resolve: (value: Array<DisplayPhysicalResolution>) => void,
@@ -548,18 +548,18 @@ export native function getAllDisplayPhysicalResolutionNative(PhysicalResolutions
 export interface DisplayPhysicalResolution {
     foldDisplayMode: FoldDisplayMode;
 
-    physicalWidth: number;
+    physicalWidth: long;
 
-    physicalHeight: number;
+    physicalHeight: long;
 }
 
 export class DisplayPhysicalResolutionImpl implements DisplayPhysicalResolution{
     foldDisplayMode: FoldDisplayMode;
     foldDisplayMode_: int;
 
-    physicalWidth: number;
+    physicalWidth: long;
 
-    physicalHeight: number;
+    physicalHeight: long;
 }
 
 export let displayMgrRef: long;
