@@ -121,6 +121,10 @@ napi_value JsFbController::StartFloatingBallTask(napi_env env, const FbOption& o
         if (errCodePtr == nullptr) {
             return;
         }
+        if (!FloatingBallManager::IsSupportFloatingBall()) {
+            *errCodePtr = WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR;
+            return;
+        }
         if (!Permission::CheckCallingPermission(FLOATING_BALL_PERMISSION)) {
             *errCodePtr = WmErrorCode::WM_ERROR_NO_PERMISSION;
             return;
@@ -180,10 +184,19 @@ napi_value JsFbController::OnUpdateFloatingBall(napi_env env, napi_callback_info
         return NapiGetUndefined(env);
     }
 
+    return UpdateFloatingBallTask(env, option);
+}
+
+napi_value JsFbController::UpdateFloatingBallTask(napi_env env, const FbOption& option)
+{
     wptr<FloatingBallController> weakController(fbController_);
     std::shared_ptr<WmErrorCode> errCodePtr = std::make_shared<WmErrorCode>(WmErrorCode::WM_OK);
     NapiAsyncTask::ExecuteCallback execute = [weakController, option, errCodePtr] {
         if (errCodePtr == nullptr) {
+            return;
+        }
+        if (!FloatingBallManager::IsSupportFloatingBall()) {
+            *errCodePtr = WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR;
             return;
         }
         auto fbController = weakController.promote();
@@ -226,6 +239,10 @@ napi_value JsFbController::OnStopFloatingBall(napi_env env, napi_callback_info i
     std::shared_ptr<WmErrorCode> errCodePtr = std::make_shared<WmErrorCode>(WmErrorCode::WM_OK);
     NapiAsyncTask::ExecuteCallback execute = [weakController, errCodePtr] {
         if (errCodePtr == nullptr) {
+            return;
+        }
+        if (!FloatingBallManager::IsSupportFloatingBall()) {
+            *errCodePtr = WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR;
             return;
         }
         auto fbController = weakController.promote();
@@ -282,11 +299,20 @@ napi_value JsFbController::OnRestoreMainWindow(napi_env env, napi_callback_info 
         return NapiThrowInvalidParam(env, "Incorrect parameter, parameter must be want.");
     }
 
+    return RestoreFloatingBallTask(env, want);
+}
+
+napi_value JsFbController::RestoreFloatingBallTask(napi_env env, const AAFwk::Want& want)
+{
     std::shared_ptr<AAFwk::Want> abilityWant = std::make_shared<AAFwk::Want>(want);
     wptr<FloatingBallController> weakController(fbController_);
     std::shared_ptr<WmErrorCode> errCodePtr = std::make_shared<WmErrorCode>(WmErrorCode::WM_OK);
     NapiAsyncTask::ExecuteCallback execute = [weakController, abilityWant, errCodePtr] {
         if (errCodePtr == nullptr) {
+            return;
+        }
+        if (!FloatingBallManager::IsSupportFloatingBall()) {
+            *errCodePtr = WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR;
             return;
         }
         auto fbController = weakController.promote();
@@ -679,6 +705,10 @@ napi_value JsFbController::OnGetFloatingBallWindowInfo(napi_env env, napi_callba
     std::shared_ptr<uint32_t> windowIdPtr = std::make_shared<uint32_t>(0);
     NapiAsyncTask::ExecuteCallback execute = [weakController, windowIdPtr, errCodePtr] {
         if (errCodePtr == nullptr || windowIdPtr == nullptr) {
+            return;
+        }
+        if (!FloatingBallManager::IsSupportFloatingBall()) {
+            *errCodePtr = WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR;
             return;
         }
         auto fbController = weakController.promote();

@@ -42,8 +42,10 @@ private:
     napi_value OnStartFloatingBall(napi_env env, napi_callback_info info);
     napi_value StartFloatingBallTask(napi_env env, const FbOption& option);
     napi_value OnUpdateFloatingBall(napi_env env, napi_callback_info info);
+    napi_value UpdateFloatingBallTask(napi_env env, const FbOption& option);
     napi_value OnStopFloatingBall(napi_env env, napi_callback_info info);
     napi_value OnRestoreMainWindow(napi_env env, napi_callback_info info);
+    napi_value RestoreFloatingBallTask(napi_env env, const AAFwk::Want& want);
 
     napi_value OnRegisterCallback(napi_env env, napi_callback_info info);
     napi_value OnUnregisterCallback(napi_env env, napi_callback_info info);
