@@ -1652,6 +1652,7 @@ private:
      * Window Pattern
      */
     std::mutex processMapMutex_;
+    std::mutex startupResourceMutex_;
     std::unordered_map<std::string, std::set<int32_t>> processCompareMap_;
     std::unordered_set<std::string> emptyStartupResource_;
     std::atomic<bool> delayRemoveSnapshot_ = false;

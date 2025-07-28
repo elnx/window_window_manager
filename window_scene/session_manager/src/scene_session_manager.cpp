@@ -5228,6 +5228,7 @@ bool SceneSessionManager::GetStartupPageFromResource(const AppExecFwk::AbilityIn
             startingWindowInfo.backgroundColorEarlyVersion_) != Global::Resource::RState::SUCCESS ||
         !GetPathInfoFromResource(resourceMgr, hapPathEmpty,
             abilityInfo.startWindowIconId, startingWindowInfo.iconPathEarlyVersion_)) {
+        std::lock_guard lock(startupResourceMutex_);
         if (!emptyStartupResource_.count(abilityInfo.bundleName)) {
             emptyStartupResource_.insert(abilityInfo.bundleName);
             TLOGE(WmsLogTag::WMS_PATTERN, "failed:%{public}s.", abilityInfo.bundleName.c_str());
@@ -5748,6 +5749,10 @@ void SceneSessionManager::OnBundleUpdated(const std::string& bundleName, int use
         }
     }, __func__);
     taskScheduler_->PostAsyncTask([this, bundleName]() {
+        {
+            std::lock_guard lock(startupResourceMutex_);
+            emptyStartupResource_.erase(bundleName);
+        }
         std::unique_lock<std::shared_mutex> lock(startingWindowMapMutex_);
         if (auto iter = startingWindowMap_.find(bundleName); iter != startingWindowMap_.end()) {
             startingWindowMap_.erase(iter);
