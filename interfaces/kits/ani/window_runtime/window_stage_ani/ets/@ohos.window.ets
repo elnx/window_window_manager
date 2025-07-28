@@ -2884,10 +2884,12 @@ export interface Window {
     minimize(callback: AsyncCallback<void>): void;
     minimize(): Promise<void>;
     maximize(presentation?: MaximizePresentation): Promise<void>;
-    resize(width: int, height: int): Promise<void>;
-    moveWindowTo(x: int, y: int): Promise<void>;
-    resize(width: int, height: int, callback: AsyncCallback<void>): void;
-    moveWindowTo(x: int, y: int, callback: AsyncCallback<void>): void;
+    resizeReturnPromise(width: int, height: int): Promise<void>;
+    moveWindowToReturnPromise(x: int, y: int): Promise<void>;
+    resizeWithCallback(width: int, height: int, callback: AsyncCallback<void>): void;
+    overload resize { resizeReturnPromise, resizeWithCallback };
+    moveWindowToWithCallback(x: int, y: int, callback: AsyncCallback<void>): void;
+    overload moveWindowTo { moveWindowToReturnPromise, moveWindowToWithCallback };
     getGlobalRect(): Rect;
     getWindowDecorHeight(): double;
     setWindowBackgroundColor(color: string | ColorMetrics): void;
