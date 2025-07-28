@@ -2912,8 +2912,9 @@ export interface Window {
     hideNonSystemFloatingWindows(shouldHide: boolean, callback: AsyncCallback<void>): void;
     setWindowColorSpace(colorSpace: ColorSpace): Promise<void>;
     setWindowColorSpace(colorSpace: ColorSpace, callback: AsyncCallback<void>): void;
-    setPreferredOrientation(orientation: Orientation): Promise<void>;
-    setPreferredOrientation(orientation: Orientation, callback: AsyncCallback<void>): void;
+    setPreferredOrientationReturnPromise(orientation: Orientation): Promise<void>;
+    setPreferredOrientationWithCallback(orientation: Orientation, callback: AsyncCallback<void>): void;
+    overload setPreferredOrientation { setPreferredOrientationReturnPromise, setPreferredOrientationWithCallback };
     setWindowPrivacyMode(isPrivacyMode: boolean): Promise<void>;
     setWindowPrivacyMode(isPrivacyMode: boolean, callback: AsyncCallback<void>): void;
     recover(): Promise<void>;
