@@ -297,6 +297,7 @@ public:
     SystemBarProperty GetSystemBarPropertyByType(WindowType type) const override;
     WMError SetSystemBarProperty(WindowType type, const SystemBarProperty& property) override;
     WMError SetLayoutFullScreen(bool status) override;
+    WMError SetIgnoreSafeArea(bool isIgnoreSafeArea) override;
     WMError SetFullScreen(bool status) override;
     WMError UpdateSystemBarProperties(const std::unordered_map<WindowType, SystemBarProperty>& systemBarProperties,
         const std::unordered_map<WindowType, SystemBarPropertyFlag>& systemBarPropertyFlags) override;
@@ -408,7 +409,6 @@ private:
      * Window Layout
      */
     void CheckMoveConfiguration(MoveConfiguration& moveConfiguration);
-    void UpdateEnableDragWhenSwitchMultiWindow(bool enable);
 
     /*
      * PC Window Layout
@@ -427,7 +427,6 @@ private:
     bool enableDefaultAnimation_ = true;
     sptr<IAnimationTransitionController> animationTransitionController_;
     uint32_t setSameSystembarPropertyCnt_ = 0;
-    std::atomic<bool> isDefaultDensityEnabled_ = false;
     std::atomic<uint32_t> getAvoidAreaCnt_ = 0;
     std::atomic<bool> enableImmersiveMode_ = false;
     bool titleHoverShowEnabled_ = true;
@@ -442,6 +441,8 @@ private:
     /*
      * Window Property
      */
+    void RecoverSessionProperty();
+    WMError UpdateColorMode(const std::shared_ptr<AppExecFwk::Configuration>& configuration = nullptr);
     void InitSystemSessionDragEnable();
     bool IsSystemDensityChanged(const sptr<DisplayInfo>& displayInfo);
     bool IsDefaultDensityEnabled();
@@ -449,6 +450,8 @@ private:
     float customDensity_ = UNDEFINED_DENSITY;
     bool isEnableDefaultDensityWhenCreate_ = false;
     std::string specifiedColorMode_;
+    WMError SetPcAppInpadSpecificSystemBarInvisible();
+    WMError SetPcAppInpadOrientationLandscape();
 
     /*
      * Sub Window

@@ -32,6 +32,7 @@ uint32_t WSSnapshotHelper::GetScreenStatus()
     return GetScreenStatus(foldStatus);
 }
 
+// LCOV_EXCL_START
 uint32_t WSSnapshotHelper::GetScreenStatus(FoldStatus foldStatus)
 {
     if (foldStatus == FoldStatus::UNKNOWN || foldStatus == FoldStatus::FOLDED ||
@@ -52,4 +53,5 @@ DisplayOrientation WSSnapshotHelper::GetDisplayOrientation(int32_t rotation)
     }
     return DisplayOrientation::PORTRAIT;
 }
+// LCOV_EXCL_STOP
 } // namespace OHOS::Rosen

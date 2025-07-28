@@ -1372,10 +1372,10 @@ HWTEST_F(WindowSessionPropertyTest, SetIsPcAppInPad, TestSize.Level1)
 {
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     ASSERT_NE(nullptr, property);
-    bool isPcAppInPad = true;
-    property->SetIsPcAppInPad(isPcAppInPad);
+    bool isPcAppInLargeScreenDevice = true;
+    property->SetIsPcAppInPad(isPcAppInLargeScreenDevice);
     auto result = property->GetIsPcAppInPad();
-    ASSERT_EQ(result, isPcAppInPad);
+    ASSERT_EQ(result, isPcAppInLargeScreenDevice);
 }
 
 /**
@@ -1582,6 +1582,48 @@ HWTEST_F(WindowSessionPropertyTest, GetIsAtomicService, TestSize.Level1)
     property->SetIsAtomicService(isAtomicService);
     auto result = property->GetIsAtomicService();
     ASSERT_EQ(result, isAtomicService);
+}
+
+/**
+ * @tc.name: SetPcAppInpadCompatibleMode
+ * @tc.desc: SetPcAppInpadCompatibleMode
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionPropertyTest, SetPcAppInpadCompatibleMode, TestSize.Level1)
+{
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    bool enabled = true;
+    property->SetPcAppInpadCompatibleMode(enabled);
+    auto result = property->GetPcAppInpadCompatibleMode();
+    ASSERT_EQ(result, enabled);
+}
+
+/**
+ * @tc.name: SetPcAppInpadSpecificSystemBarInvisible
+ * @tc.desc: SetPcAppInpadSpecificSystemBarInvisible
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionPropertyTest, SetPcAppInpadSpecificSystemBarInvisible, TestSize.Level1)
+{
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    bool isPcAppInpadSpecificSystemBarInvisible = true;
+    property->SetPcAppInpadSpecificSystemBarInvisible(isPcAppInpadSpecificSystemBarInvisible);
+    auto result = property->GetPcAppInpadSpecificSystemBarInvisible();
+    ASSERT_EQ(result, isPcAppInpadSpecificSystemBarInvisible);
+}
+
+/**
+ * @tc.name: SetPcAppInpadOrientationLandscape
+ * @tc.desc: SetPcAppInpadOrientationLandscape
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionPropertyTest, SetPcAppInpadOrientationLandscape, TestSize.Level1)
+{
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    bool isPcAppInpadOrientationLandscape = true;
+    property->SetPcAppInpadOrientationLandscape(isPcAppInpadOrientationLandscape);
+    auto result = property->GetPcAppInpadOrientationLandscape();
+    ASSERT_EQ(result, isPcAppInpadOrientationLandscape);
 }
 
 /**

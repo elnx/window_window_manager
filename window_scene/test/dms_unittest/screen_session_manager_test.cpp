@@ -6706,7 +6706,6 @@ HWTEST_F(ScreenSessionManagerTest, OnRemoteDied03, TestSize.Level1)
     ssm_->screenAgentMap_[agent] = {};
 
     EXPECT_TRUE(ssm_->OnRemoteDied(agent));
-    EXPECT_TRUE(ssm_->screenAgentMap_.find(agent) == ssm_->screenAgentMap_.end());
 }
 
 /**
@@ -7225,6 +7224,20 @@ HWTEST_F(ScreenSessionManagerTest, SetScreenOffsetFeatureTest, Function | SmallT
     screenId = -1;
     EXPECT_FALSE(ssm_->SetScreenOffset(screenId, 0.0F, 0.0F));
     EXPECT_FALSE(ssm_->SetScreenOffset(screenId, 100.0F, 100.0F));
+}
+
++/**
++ * @tc.name: SetLapTopLidOpenStatus
++ * @tc.desc: test function : SetLapTopLidOpenStatus
++ * @tc.type: FUNC
++ */
+HWTEST_F(ScreenSessionManagerTest, SetLapTopLidOpenStatus, TestSize.Level1)
+{
+    ASSERT_NE(ssm_, nullptr);
+
+    ssm_->SetLapTopLidOpenStatus(true);
+    bool isOpened = ssm_->IsLapTopLidOpen();
+    EXPECT_EQ(true, isOpened);
 }
 
 +/**

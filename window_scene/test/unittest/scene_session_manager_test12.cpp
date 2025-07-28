@@ -545,6 +545,44 @@ HWTEST_F(SceneSessionManagerTest12, TestCheckSystemWindowPermission_014, TestSiz
 }
 
 /**
+ * @tc.name: TestCheckSystemWindowPermission_014
+ * @tc.desc: Test CheckSystemWindowPermission with windowType FLOAT in phone
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest12, TestCheckSystemWindowPermission_015, TestSize.Level1)
+{
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    property->SetWindowType(WindowType::WINDOW_TYPE_FLOAT);
+
+    MockAccesstokenKit::MockIsSACalling(false);
+    WindowUIType oldType = ssm_->systemConfig_.windowUIType_;
+    ssm_->systemConfig_.windowUIType_ = WindowUIType::PAD_WINDOW;
+    MockAccesstokenKit::MockAccessTokenKitRet(0);
+
+    EXPECT_EQ(true, ssm_->CheckSystemWindowPermission(property));
+    ssm_->systemConfig_.windowUIType_ = oldType;
+}
+
+/**
+ * @tc.name: TestCheckSystemWindowPermission_014
+ * @tc.desc: Test CheckSystemWindowPermission with windowType FLOAT in pad
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest12, TestCheckSystemWindowPermission_016, TestSize.Level1)
+{
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    property->SetWindowType(WindowType::WINDOW_TYPE_FLOAT);
+
+    MockAccesstokenKit::MockIsSACalling(false);
+    WindowUIType oldType = ssm_->systemConfig_.windowUIType_;
+    ssm_->systemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
+    MockAccesstokenKit::MockAccessTokenKitRet(0);
+
+    EXPECT_EQ(true, ssm_->CheckSystemWindowPermission(property));
+    ssm_->systemConfig_.windowUIType_ = oldType;
+}
+
+/**
  * @tc.name: CreateAndConnectSpecificSession
  * @tc.desc: CreateAndConnectSpecificSession
  * @tc.type: FUNC
@@ -869,6 +907,12 @@ HWTEST_F(SceneSessionManagerTest12, ShiftAppWindowPointerEvent_01, TestSize.Leve
     EXPECT_EQ(result, WMError::WM_ERROR_INVALID_SESSION);
     result = ssm_->ShiftAppWindowPointerEvent(sourceSceneSession->GetPersistentId(), INVALID_SESSION_ID, fingerId);
     EXPECT_EQ(result, WMError::WM_ERROR_INVALID_SESSION);
+
+    sourceSceneSession->GetSessionProperty()->SetPcAppInpadCompatibleMode(true);
+    ssm_->systemConfig_.windowUIType_ = WindowUIType::PAD_WINDOW;
+    ssm_->systemConfig_.freeMultiWindowSupport_ = false;
+    result = ssm_->ShiftAppWindowPointerEvent(sourceSceneSession->GetPersistentId(), INVALID_SESSION_ID, fingerId);
+    EXPECT_EQ(result, WMError::WM_OK);
     ssm_->sceneSessionMap_.erase(sourceSceneSession->GetPersistentId());
     ssm_->sceneSessionMap_.erase(targetSceneSession->GetPersistentId());
 }
@@ -915,7 +959,7 @@ HWTEST_F(SceneSessionManagerTest12, ShiftAppWindowPointerEvent_03, TestSize.Leve
     ssm_->sceneSessionMap_.insert({ sourceSceneSession->GetPersistentId(), sourceSceneSession });
 
     int32_t sourcePersistentId = sourceSceneSession->GetPersistentId();
-    ssm_->systemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
+    ssm_->systemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
     int32_t fingerId = 0;
     WMError result = ssm_->ShiftAppWindowPointerEvent(sourcePersistentId, sourcePersistentId, fingerId);
     EXPECT_EQ(result, WMError::WM_ERROR_DEVICE_NOT_SUPPORT);
@@ -2664,6 +2708,35 @@ HWTEST_F(SceneSessionManagerTest12, GetPiPSettingSwitchStatus, Function | SmallT
     ret = ssm_->GetPiPSettingSwitchStatus(switchStatus);
     EXPECT_EQ(switchStatus, false);
     EXPECT_EQ(ret, WMError::WM_OK);
+}
+
+/**
+ * @tc.name: UpdateScreenLockState
+ * @tc.desc: test function : UpdateScreenLockState
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest12, UpdateScreenLockState, Function | SmallTest | Level2)
+{
+    int32_t persistentId = -1;
+    auto result = ssm_->UpdateScreenLockState(persistentId);
+    EXPECT_EQ(result, WMError::WM_ERROR_INVALID_PARAM);
+
+    persistentId = 11;
+    result = ssm_->UpdateScreenLockState(persistentId);
+    EXPECT_EQ(result, WMError::WM_OK);
+}
+
+/**
+ * @tc.name: UpdateScreenLockState
+ * @tc.desc: test function : UpdateScreenLockState
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest12, UpdateSystemDecorEnable, Function | SmallTest | Level2)
+{
+    bool enable = false;
+    auto result = ssm_->UpdateSystemDecorEnable(enable);
+    EXPECT_EQ(result, WMError::WM_OK);
+    EXPECT_EQ(ssm_->systemConfig_.isSystemDecorEnable_, enable);
 }
 } // namespace
 } // namespace Rosen
