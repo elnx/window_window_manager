@@ -2858,7 +2858,7 @@ HWTEST_F(SceneSessionManagerStubTest, HandleAddSessionBlackList02, Function | Sm
     }
 
     int res = stub_->HandleAddSessionBlackList(data, reply);
-    EXPECT_EQ(res, ERR_NONE);
+    EXPECT_EQ(res, ERR_INVALID_DATA);
 }
 
 /**
@@ -2920,7 +2920,7 @@ HWTEST_F(SceneSessionManagerStubTest, HandleRemoveSessionBlackList02, Function |
     }
 
     int res = stub_->HandleRemoveSessionBlackList(data, reply);
-    EXPECT_EQ(res, ERR_NONE);
+    EXPECT_EQ(res, ERR_INVALID_DATA);
 }
 } // namespace
 } // namespace Rosen
