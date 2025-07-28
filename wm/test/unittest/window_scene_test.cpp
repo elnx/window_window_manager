@@ -17,6 +17,7 @@
 #include <gtest/gtest.h>
 #include "ability_context_impl.h"
 #include "mock_static_call.h"
+#include "modifier_render_thread/rs_modifiers_draw_thread.h"
 #include "singleton_mocker.h"
 #include "window_impl.h"
 #include "window_scene.h"
@@ -41,7 +42,12 @@ public:
 };
 void WindowSceneTest::SetUpTestCase() {}
 
-void WindowSceneTest::TearDownTestCase() {}
+void WindowSceneTest::TearDownTestCase()
+{
+#ifdef RS_ENABLE_VK
+    RSModifiersDrawThread::Destroy();
+#endif
+}
 
 void WindowSceneTest::SetUp()
 {
