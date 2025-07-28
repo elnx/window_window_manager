@@ -41,14 +41,14 @@ namespace uiExtensionHost {
   }
 
   class UIESize implements window.Size {
-    width: double;
-    height: double;
+    width: int;
+    height: int;
   }
   class UIERect implements window.Rect {
-    left: double;
-    top: double;
-    width: double;
-    height: double;
+    left: int;
+    top: int;
+    width: int;
+    height: int;
   };
   class UIEAvoidArea implements window.AvoidArea {
     constructor() {
@@ -76,7 +76,7 @@ namespace uiExtensionHost {
 
   // API implementation
   export class UIExtensionHostInternal implements UIExtensionHostWindowProxy {
-    static { loadLibrary("embeddablewindowstageani_kit.z") }
+    static { loadLibrary("embeddablewindowstageani_module.z") }
     private nativeObj: long = 0;
     private setNativeObj(nativeObj: long): void {
         this.nativeObj = nativeObj;
