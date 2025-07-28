@@ -104,7 +104,15 @@ bool FloatingBallManager::IsSupportFloatingBall()
 {
     return false;
 }
-// LCOV_EXCL_STOP
 
+WMError FloatingBallManager::GetSupportFloatingBallEnabled(bool& enabled)
+{
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "Device not support Fb!");
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+    enabled = IsSupportFloatingBall();
+    return WMError::WM_OK;
+}
 }
 }

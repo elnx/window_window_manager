@@ -129,7 +129,13 @@ napi_value JsFbWindowManager::IsFbEnabled(napi_env env, napi_callback_info info)
 napi_value JsFbWindowManager::OnIsFbEnabled(napi_env env, napi_callback_info info)
 {
     TLOGD(WmsLogTag::WMS_SYSTEM, "OnIsFbEnabled called");
-    bool isSupportFloatingBall = FloatingBallManager::IsSupportFloatingBall();
+    bool isSupportFloatingBall = false;
+    auto ret = FloatingBallManager::GetSupportFloatingBallEnabled(isSupportFloatingBall);
+    if (ret != WMError::WM_OK) {
+        napi_throw(env, AbilityRuntime::CreateJsError(env,
+            static_cast<int32_t>(WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT), "Device do not support floating ball"));
+        return NapiGetUndefined(env);
+    }
     return CreateJsValue(env, isSupportFloatingBall);
 }
 

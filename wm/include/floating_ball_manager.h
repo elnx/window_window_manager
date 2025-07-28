@@ -39,7 +39,8 @@ public:
     static void DoFbActionEvent(const std::string& actionName);
  
     static bool IsSupportFloatingBall();
- 
+    static WMError GetSupportFloatingBallEnabled(bool& enabled);
+
 private:
     static sptr<FloatingBallController> GetActiveController() { return activeController_; }
     
