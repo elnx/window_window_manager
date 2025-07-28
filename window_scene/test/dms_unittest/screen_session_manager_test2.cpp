@@ -1098,31 +1098,104 @@ HWTEST_F(ScreenSessionManagerTest, NotifyScreenMaskAppear02, TestSize.Level1)
 }
 
 /**
- * @tc.name: RegisterSettingDuringCallStateObserver
- * @tc.desc: RegisterSettingDuringCallStateObserver
+ * @tc.name: TryToCancelScreenOff01
+ * @tc.desc: TryToCancelScreenOff test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, RegisterSettingDuringCallStateObserver, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, TryToCancelScreenOff01, TestSize.Level1)
 {
-    ASSERT_NE(ssm_, nullptr);
-    if (FoldScreenStateInternel::IsDualDisplayFoldDevice() && ScreenSceneConfig::IsSupportDuringCall()) {
-        ssm_->RegisterSettingDuringCallStateObserver();
-        ASSERT_NE(ScreenSettingHelper::duringCallStateObserver_, nullptr);
-    }
+    g_errLog.clear();
+    MockAccesstokenKit::MockIsSACalling(false);
+    MockAccesstokenKit::MockIsSystemApp(false);
+    ssm_->TryToCancelScreenOff();
+    EXPECT_TRUE(g_errLog.find("permission denied!") != std::string::npos);
 }
 
 /**
- * @tc.name: UpdateDuringCallState
- * @tc.desc: UpdateDuringCallState
+ * @tc.name: WaitUpdateAvailableAreaForPc01
+ * @tc.desc: WaitUpdateAvailableAreaForPc test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, UpdateDuringCallState, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, WaitUpdateAvailableAreaForPc01, TestSize.Level1)
 {
-    ASSERT_NE(ssm_, nullptr);
-    if (FoldScreenStateInternel::IsDualDisplayFoldDevice() && ScreenSceneConfig::IsSupportDuringCall()) {
-        ssm_->UpdateDuringCallState();
-        ASSERT_EQ(ssm_->duringCallState_, 0);
-    }
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+    bool temp = ScreenSessionManager::GetInstance().GetPcStatus();
+    ScreenSessionManager::GetInstance().SetPcStatus(true);
+    ScreenSessionManager::GetInstance().WaitUpdateAvailableAreaForPc();
+    EXPECT_TRUE(g_errLog.find("need wait update available area") == std::string::npos);
+    g_errLog.clear();
+    ScreenSessionManager::GetInstance().SetPcStatus(temp);
+}
+
+/**
+ * @tc.name: WaitUpdateAvailableAreaForPc02
+ * @tc.desc: WaitUpdateAvailableAreaForPc test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, WaitUpdateAvailableAreaForPc02, TestSize.Level1)
+{
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+    bool temp = ScreenSessionManager::GetInstance().GetPcStatus();
+    ScreenSessionManager::GetInstance().SetPcStatus(true);
+    ScreenSessionManager::GetInstance().needWaitAvailableArea_ = true;
+    ScreenSessionManager::GetInstance().WaitUpdateAvailableAreaForPc();
+    EXPECT_TRUE(g_errLog.find("wait update available area timeout") != std::string::npos);
+    g_errLog.clear();
+    ScreenSessionManager::GetInstance().SetPcStatus(temp);
+}
+
+/**
+ * @tc.name: UpdateAvailableAreaWhenDisplayAdd01
+ * @tc.desc: UpdateAvailableArea WhenDisplayAdd notify all
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, UpdateAvailableArea02, TestSize.Level1)
+{
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+    bool temp = ssm_->GetPcStatus();
+    ssm_->SetPcStatus(true);
+    ssm_->needWaitAvailableArea_ = true;
+
+    ScreenId screenId = 1050;
+    DMRect area{0, 0, 600, 900};
+    DMRect area2{0, 0, 600, 800};
+    sptr<ScreenSession> screenSession = new (std::nothrow) ScreenSession(screenId, ScreenProperty(), 0);
+    ssm_->screenSessionMap_[screenId] = screenSession;
+    auto screenSession1 = ssm_->GetScreenSession(screenId);
+    EXPECT_EQ(screenSession1, screenSession);
+    EXPECT_TRUE(screenSession->UpdateAvailableArea(area));
+    ssm_->UpdateAvailableArea(screenId, area2);
+    EXPECT_FALSE(ssm_->needWaitAvailableArea_);
+    g_errLog.clear();
+    ssm_->SetPcStatus(temp);
+}
+
+/**
+ * @tc.name: UpdateAvailableAreaWhenDisplayAdd02
+ * @tc.desc: UpdateAvailableArea WhenDisplayAdd not notify all
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, UpdateAvailableArea02, TestSize.Level1)
+{
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+    bool temp = ssm_->GetPcStatus();
+    ssm_->SetPcStatus(true);
+    ssm_->needWaitAvailableArea_ = false;
+
+    ScreenId screenId = 1050;
+    DMRect area{0, 0, 600, 800};
+    sptr<ScreenSession> screenSession = new (std::nothrow) ScreenSession(screenId, ScreenProperty(), 0);
+    ssm_->screenSessionMap_[screenId] = screenSession;
+    ssm_->UpdateAvailableArea(screenId, area);
+    auto screenSession1 = ssm_->GetScreenSession(screenId);
+    EXPECT_EQ(screenSession1->GetAvailabelArea(), area);
+    EXPECT_FALSE(ssm_->needWaitAvailableArea_);
+    g_errLog.clear();
+    ssm_->SetPcStatus(temp);
 }
 /*
  * @tc.name: RegisterSettingDuringCallStateObserver
