@@ -2653,7 +2653,7 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void *>(SetTitleAndDockHoverShown)},
         ani_native_function {"restore", "J:V",
             reinterpret_cast<void *>(Restore)},
-        ani_native_function {"startMoving", "J:V",
+        ani_native_function {"startMovingNative", "J:V",
             reinterpret_cast<void *>(StartMoving)},
         ani_native_function {"startMoveWindowWithCoordinate", "JII:V",
             reinterpret_cast<void *>(StartMoveWindowWithCoordinate)},

@@ -1976,7 +1976,7 @@ export class WindowInternal implements Window {
     private native setTitleAndDockHoverShown(nativeObj: long, isTitleHoverShown: boolean, isDockHoverShown: boolean): void;
     private native restore(nativeObj: long): void;
 
-    private native startMoving(nativeObj: long): void;
+    private native startMovingNative(nativeObj: long): void;
     private native startMoveWindowWithCoordinate(nativeObj: long, offsetX: int, offsetY: int): void;
     private native setWindowTitleButtonVisible(nativeObj: long, visibleParam: WindowTitleButtonVisibleParam): void;
     private native setDecorButtonStyle(nativeObj: long, decorStyle: DecorButtonStyle): void;
@@ -2158,10 +2158,10 @@ export class WindowInternal implements Window {
       });
     }
 
-    public startMoving(): Promise<void> {
+    public startMovingWithNoArgs(): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ) :void => {
         taskpool.execute((): void => {
-          this.startMoving(this.nativeObj);
+          this.startMovingNative(this.nativeObj);
         }).then((ret: NullishType) :void => {
             resolve(undefined);
         }).catch((err: NullishType) :void => {
@@ -2170,7 +2170,7 @@ export class WindowInternal implements Window {
       });
     }
 
-    public startMoving(offsetX: int, offsetY: int): Promise<void> {
+    public startMovingWithOffsetXOffsetY (offsetX: int, offsetY: int): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ) :void => {
         taskpool.execute((): void => {
           this.startMoveWindowWithCoordinate(this.nativeObj, offsetX, offsetY);
@@ -2181,6 +2181,8 @@ export class WindowInternal implements Window {
         });
       });
     }
+
+    overload startMoving { startMovingWithNoArgs, startMovingWithOffsetXOffsetY };
 
     public setWindowTitleButtonVisible(isMaximizeButtonVisible: boolean, isMinimizeButtonVisible: boolean,
                                        isCloseButtonVisible?: boolean): void {
@@ -2901,8 +2903,9 @@ export interface Window {
     setTitleAndDockHoverShown(isTitleHoverShown?: boolean, isDockHoverShown?: boolean): Promise<void>;
     restore(): Promise<void>;
 
-    startMoving(): Promise<void>;
-    startMoving(offsetX: int, offsetY: int): Promise<void>;
+    startMovingWithNoArgs(): Promise<void>;
+    startMovingWithOffsetXOffsetY(offsetX: int, offsetY: int): Promise<void>;
+    overload startMoving { startMovingWithNoArgs, startMovingWithOffsetXOffsetY };
     setWindowTitleButtonVisible(isMaximizeButtonVisible: boolean, isMinimizeButtonVisible: boolean,
         isCloseButtonVisible?: boolean): void;
     setDecorButtonStyle(dectorStyle: DecorButtonStyle): void;
