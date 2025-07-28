@@ -1866,7 +1866,7 @@ int SceneSessionManagerStub::HandleSetScreenPrivacyWindowTagSwitch(MessageParcel
     }
 
     if (size > MAX_VECTOR_SIZE) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Vector is too big!");
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Vector is too big, size is %{public}zu", size);
         return ERR_INVALID_DATA;
     }
 
@@ -2297,7 +2297,7 @@ int SceneSessionManagerStub::HandleAddSessionBlackList(MessageParcel& data, Mess
         return ERR_INVALID_DATA;
     }
     if (size > MAX_VECTOR_SIZE) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Vector is too big!");
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Vector is too big, size is %{public}zu", size);
         return ERR_INVALID_DATA;
     }
     std::unordered_set<std::string> bundleNames;
@@ -2316,7 +2316,7 @@ int SceneSessionManagerStub::HandleAddSessionBlackList(MessageParcel& data, Mess
         return ERR_INVALID_DATA;
     }
     if (size > MAX_VECTOR_SIZE) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Vector is too big!");
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Vector is too big, size is %{public}zu", size);
         return ERR_INVALID_DATA;
     }
     std::unordered_set<std::string> privacyWindowTags;
@@ -2344,7 +2344,7 @@ int SceneSessionManagerStub::HandleRemoveSessionBlackList(MessageParcel& data, M
         return ERR_INVALID_DATA;
     }
     if (size > MAX_VECTOR_SIZE) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Vector is too big!");
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Vector is too big, size is %{public}zu", size);
         return ERR_INVALID_DATA;
     }
     std::unordered_set<std::string> bundleNames;
@@ -2363,7 +2363,7 @@ int SceneSessionManagerStub::HandleRemoveSessionBlackList(MessageParcel& data, M
         return ERR_INVALID_DATA;
     }
     if (size > MAX_VECTOR_SIZE) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Vector is too big!");
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Vector is too big, size is %{public}zu", size);
         return ERR_INVALID_DATA;
     }
     std::unordered_set<std::string> privacyWindowTags;
