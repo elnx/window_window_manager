@@ -1682,7 +1682,7 @@ private:
     void UpdateAllStartingWindowRdb();
     bool needUpdateRdb_ = true;
     std::string GetSessionColorMode(const SessionInfo& sessionInfo, StartingWindowInfo& startingWindowInfo);
-    int32_t GetOriginalPersistentId(const std::set<int32_t>& sessionSet, int32_t persistentId);
+    int32_t GetCurrentProcCallerPersistentId(const std::set<int32_t>& sessionSet, int32_t persistentId);
 };
 } // namespace OHOS::Rosen
 

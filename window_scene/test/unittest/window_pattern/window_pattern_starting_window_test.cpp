@@ -616,11 +616,11 @@ HWTEST_F(WindowPatternStartingWindowTest, GetSessionColorMode, TestSize.Level0)
 }
 
 /**
- * @tc.name: GetOriginalPersistentId
- * @tc.desc: GetOriginalPersistentId
+ * @tc.name: GetCurrentProcCallerPersistentId
+ * @tc.desc: GetCurrentProcCallerPersistentId
  * @tc.type: FUNC
  */
-HWTEST_F(WindowPatternStartingWindowTest, GetOriginalPersistentId, TestSize.Level0)
+HWTEST_F(WindowPatternStartingWindowTest, GetCurrentProcCallerPersistentId, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ssm_->sceneSessionMap_.clear();
@@ -631,11 +631,11 @@ HWTEST_F(WindowPatternStartingWindowTest, GetOriginalPersistentId, TestSize.Leve
     sessionInfo.callerPersistentId_ = callerIdA;
 
     std::set<int32_t> sessionSet = { persistentId };
-    auto res = ssm_->GetOriginalPersistentId(sessionSet, persistentId);
+    auto res = ssm_->GetCurrentProcCallerPersistentId(sessionSet, persistentId);
     EXPECT_EQ(res, persistentId);
 
     CreateSession(sessionInfo, persistentId);
-    res = ssm_->GetOriginalPersistentId(sessionSet, persistentId);
+    res = ssm_->GetCurrentProcCallerPersistentId(sessionSet, persistentId);
     EXPECT_EQ(res, persistentId);
 
     SessionInfo callerA;
@@ -647,8 +647,8 @@ HWTEST_F(WindowPatternStartingWindowTest, GetOriginalPersistentId, TestSize.Leve
     sessionSet.insert(callerIdA);
     sessionSet.insert(callerIdB);
 
-    res = ssm_->GetOriginalPersistentId(sessionSet, persistentId);
-    EXPECT_EQ(res, callerIdB);
+    res = ssm_->GetCurrentProcCallerPersistentId(sessionSet, persistentId);
+    EXPECT_EQ(res, callerIdA);
 }
 } // namespace
 } // namespace Rosen
