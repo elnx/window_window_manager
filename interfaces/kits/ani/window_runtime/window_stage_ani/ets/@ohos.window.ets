@@ -2875,8 +2875,9 @@ export interface Window {
     setTitleAndDockHoverShown(isTitleHoverShown?: boolean, isDockHoverShown?: boolean): Promise<void>;
     restore(): Promise<void>;
 
-    startMoving(): Promise<void>;
-    startMoving(offsetX: double, offsetY: double): Promise<void>;
+    startMovingWithNoArgs(): Promise<void>;
+    startMovingWithOffsetXOffsetY(offsetX: double, offsetY: double): Promise<void>;
+    overload startMoving { startMovingWithNoArgs, startMovingWithOffsetXOffsetY };
     setWindowTitleButtonVisible(isMaximizeButtonVisible: boolean, isMinimizeButtonVisible: boolean,
         isCloseButtonVisible?: boolean): void;
     setDecorButtonStyle(dectorStyle: DecorButtonStyle): void;
