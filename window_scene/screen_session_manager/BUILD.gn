@@ -136,7 +136,6 @@ ohos_shared_library("screen_session_manager") {
     "libxml2:libxml2",
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
-    "screenlock_mgr:screenlock_client",
   ]
 
   defines = []
@@ -265,6 +264,15 @@ ohos_shared_library("screen_session_manager") {
     print("window manager screen multi usr ability is enabled.")
   } else {
     print("window manager screen multi usr ability is disabled.")
+  }
+
+  if (defined(global_parts_info) &&
+      defined(global_parts_info.theme_screenlock_mgr)) {
+    defines += [ "WM_SCREENLOCK_MANAGER_ENABLED" ]
+    external_deps += [ "screenlock_mgr:screenlock_client" ]
+    print("window manager screen lock manager ability is enabled.")
+  } else {
+    print("window manager screen lock manager ability is disabled.")
   }
 
   innerapi_tags = [ "platformsdk" ]
