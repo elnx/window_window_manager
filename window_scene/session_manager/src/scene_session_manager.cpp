@@ -2387,6 +2387,9 @@ sptr<SceneSession> SceneSessionManager::CreateSceneSession(const SessionInfo& se
         sceneSession->RegisterForceSplitListener([this](const std::string& bundleName) {
             return this->GetAppForceLandscapeConfig(bundleName);
         });
+        sceneSession->RegisterAppHookWindowInfoFunc([this](const std::string& bundleName) {
+            return this->GetAppHookWindowInfo(bundleName);
+        });
         sceneSession->SetUpdatePrivateStateAndNotifyFunc([this](int32_t persistentId) {
             this->UpdatePrivateStateAndNotify(persistentId);
         });
@@ -15225,6 +15228,60 @@ WMError SceneSessionManager::UpdateAppHookDisplayInfo(int32_t uid, const HookInf
     return WMError::WM_OK;
 }
 
+WMError SceneSessionManager::UpdateAppHookWindowInfo(const std::string& bundleName,
+                                                     const HookWindowInfo& hookWindowInfo)
+{
+    if (bundleName.empty()) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Bundle name is empty");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    if (hookWindowInfo.widthHookRatio < 0.0f) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Invalid hook window parameters: widthHookRatio:%{public}f, "
+            "bundleName:%{public}s", hookWindowInfo.widthHookRatio, bundleName.c_str());
+        return WMError::WM_ERROR_INVALID_PARAM;
+    }
+    TLOGI(WmsLogTag::WMS_LAYOUT, "bundleName:%{public}s, hookWindowInfo:[%{public}s]", bundleName.c_str(),
+        hookWindowInfo.ToString().c_str());
+
+    HookWindowInfo preInfo;
+    {
+        std::unique_lock lock(appHookWindowInfoMapMutex_);
+        if (appHookWindowInfoMap_.count(bundleName)) {
+            preInfo = appHookWindowInfoMap_[bundleName];
+        } else {
+            preInfo = {};
+        }
+        appHookWindowInfoMap_[bundleName] = hookWindowInfo;
+    }
+
+    if (preInfo.enableHookWindow != hookWindowInfo.enableHookWindow ||
+        !MathHelper::NearZero(preInfo.widthHookRatio - hookWindowInfo.widthHookRatio)) {
+        //Notify the client of the info change
+        std::shared_lock lock(sceneSessionMapMutex_);
+        for (const auto& [_, session] : sceneSessionMap_) {
+            if (session && session->GetSessionInfo().bundleName_ == bundleName) {
+                session->NotifyAppHookWindowInfoUpdated();
+            }
+        }
+    }
+    return WMError::WM_OK;
+}
+
+HookWindowInfo SceneSessionManager::GetAppHookWindowInfo(const std::string& bundleName)
+{
+    if (bundleName.empty()) {
+        TLOGW(WmsLogTag::WMS_LAYOUT, "Empty bundle name requested");
+        return {};
+    }
+    std::shared_lock lock(appHookWindowInfoMapMutex_);
+    const auto& it = appHookWindowInfoMap_.find(bundleName);
+    if (it == appHookWindowInfoMap_.end()) {
+        TLOGD(WmsLogTag::WMS_LAYOUT, "app: %{public}s, hookWindowInfo not find", bundleName.c_str());
+        return {};
+    }
+    return it->second;
+}
+
 WMError SceneSessionManager::NotifyHookOrientationChange(int32_t persistentId)
 {
     auto sceneSession = GetSceneSession(persistentId);
@@ -15413,13 +15470,19 @@ WSError SceneSessionManager::SetAppForceLandscapeConfig(const std::string& bundl
         TLOGE(WmsLogTag::DEFAULT, "bundle name is empty");
         return WSError::WS_ERROR_NULLPTR;
     }
-    std::unique_lock<std::shared_mutex> lock(appForceLandscapeMutex_);
-
-    AppForceLandscapeConfig preConfig = appForceLandscapeMap_[bundleName];
-
-    appForceLandscapeMap_[bundleName] = config;
-    TLOGI(WmsLogTag::DEFAULT, "app: %{public}s, mode: %{public}d, homePage: %{public}s, supportSplit: %{public}d",
-        bundleName.c_str(), config.mode_, config.homePage_.c_str(), config.supportSplit_);
+    AppForceLandscapeConfig preConfig;
+    {
+        std::unique_lock<std::shared_mutex> lock(appForceLandscapeMutex_);
+        if (appForceLandscapeMap_.count(bundleName)) {
+            preConfig = appForceLandscapeMap_[bundleName];
+        } else {
+            preConfig = {};
+        }
+        appForceLandscapeMap_[bundleName] = config;
+    }
+    TLOGI(WmsLogTag::DEFAULT, "app: %{public}s, mode: %{public}d, homePage: %{public}s, supportSplit: %{public}d, "
+        "arkUIOptions: %{public}s", bundleName.c_str(), config.mode_, config.homePage_.c_str(), config.supportSplit_,
+        config.arkUIOptions_.c_str());
 
     if (preConfig.mode_ == FORCE_SPLIT_MODE || config.mode_ == FORCE_SPLIT_MODE ||
         preConfig.mode_ == NAV_FORCE_SPLIT_MODE || config.mode_ == NAV_FORCE_SPLIT_MODE) {
