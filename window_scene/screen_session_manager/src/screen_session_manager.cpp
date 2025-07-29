@@ -156,6 +156,9 @@ const std::string SCREEN_UNKNOWN = "unknown";
 
 const int32_t SCREEN_SCAN_TYPE = system::GetIntParameter<int32_t>("const.window.screen.scan_type", 0);
 constexpr int32_t SCAN_TYPE_VERTICAL = 1;
+constexpr int32_t ROTATION_90_INT = 90;
+constexpr int32_t ROTATION_180_INT = 180;
+constexpr int32_t ROTATION_270_INT = 270;
 constexpr uint32_t ROTATION_MOD = 4;
 // F state offset
 constexpr uint32_t FULL_STATUS_OFFSET_X = 1136;
@@ -281,13 +284,13 @@ Rotation ScreenSessionManager::ConvertIntToRotation(int32_t rotation)
 {
     Rotation targetRotation = Rotation::ROTATION_0;
     switch (rotation) {
-        case 90:
+        case ROTATION_90_INT:
             targetRotation = Rotation::ROTATION_90;
             break;
-        case 180:
+        case ROTATION_180_INT:
             targetRotation = Rotation::ROTATION_180;
             break;
-        case 270:
+        case ROTATION_270_INT:
             targetRotation = Rotation::ROTATION_270;
             break;
         default:
