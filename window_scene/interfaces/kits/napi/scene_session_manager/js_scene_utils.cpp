@@ -872,6 +872,38 @@ bool ConvertHookInfoFromJs(napi_env env, napi_value jsObject, HookInfo& hookInfo
     return true;
 }
 
+bool ConvertHookWindowInfoFromJs(napi_env env, napi_value jsObject, HookWindowInfo& hookWindowInfo)
+{
+    napi_value jsEnableHookWindow = nullptr;
+    napi_get_named_property(env, jsObject, "enableHookWindow", &jsEnableHookWindow);
+    napi_value jsWidthHookRatio = nullptr;
+    napi_get_named_property(env, jsObject, "widthHookRatio", &jsWidthHookRatio);
+    napi_value jsHeightHookRatio = nullptr;
+    napi_get_named_property(env, jsObject, "heightHookRatio", &jsHeightHookRatio);
+
+    bool enableHookWindow = false;
+    if (!ConvertFromJsValue(env, jsEnableHookWindow, enableHookWindow)) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to convert parameter to enableHookWindow");
+        return false;
+    }
+    hookWindowInfo.enableHookWindow = enableHookWindow;
+
+    double_t widthHookRatio = 1.0;
+    if (!ConvertFromJsValue(env, jsWidthHookRatio, widthHookRatio)) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to convert parameter to widthHookRatio");
+        return false;
+    }
+    hookWindowInfo.widthHookRatio = static_cast<float_t>(widthHookRatio);
+
+    double_t heightHookRatio = 1.0;
+    if (!ConvertFromJsValue(env, jsHeightHookRatio, heightHookRatio)) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to convert parameter to heightHookRatio");
+        return false;
+    }
+    hookWindowInfo.heightHookRatio = static_cast<float_t>(heightHookRatio);
+    return true;
+}
+
 bool ConvertPointerItemFromJs(napi_env env, napi_value touchObject, MMI::PointerEvent& pointerEvent)
 {
     auto vpr = RootScene::staticRootScene_->GetDisplayDensity();
