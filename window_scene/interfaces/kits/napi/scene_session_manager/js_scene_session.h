@@ -112,6 +112,7 @@ enum class ListenerFuncType : uint32_t {
     FLOATING_BALL_UPDATE_CB,
     FLOATING_BALL_STOP_CB,
     FLOATING_BALL_RESTORE_MAIN_WINDOW_CB,
+    CALLING_WINDOW_ID_CHANGE_CB,
 };
 
 class SceneSession;
@@ -408,6 +409,7 @@ private:
     void ProcessWindowMovingRegister();
     void ProcessUpdateSessionLabelAndIconRegister();
     void ProcessKeyboardStateChangeRegister();
+    void ProcessCallingSessionIdChangeRegister();
     void ProcessKeyboardEffectOptionChangeRegister();
     void ProcessSetHighlightChangeRegister();
     void ProcessWindowAnchorInfoChangeRegister();
@@ -508,6 +510,7 @@ private:
     void NotifySetSubWindowSource(SubWindowSource source);
     void OnAnimateToTargetProperty(const WindowAnimationProperty& animationProperty,
         const WindowAnimationOption& animationOption);
+    void OnCallingSessionIdChange(uint32_t callingSessionId);
 
     /*
      * Window Property
