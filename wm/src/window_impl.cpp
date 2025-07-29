@@ -1931,7 +1931,7 @@ WMError WindowImpl::Show(uint32_t reason, bool withAnimation, bool withFocus, bo
     return ret;
 }
 
-WMError WindowImpl::ShowKeyboard(KeyboardEffectOption effectOption)
+WMError WindowImpl::ShowKeyboard(KeyboardEffectOption effectOption, uint32_t callingWindowId)
 {
     return Show();
 }
