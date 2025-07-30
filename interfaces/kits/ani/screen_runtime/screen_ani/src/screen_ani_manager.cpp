@@ -217,13 +217,13 @@ DMError ScreenManagerAni::UnRegisterAllScreenListenerWithType(std::string type)
 
 ani_double ScreenManagerAni::MakeMirror(ani_env* env, ani_double mainScreen, ani_object mirrorScreen)
 {
-    ani_double length = 0;
+    ani_long length = 0;
     std::vector<ScreenId> screenIds;
-    env->Object_GetPropertyByName_Double(mirrorScreen, "length", &length);
+    env->Object_GetPropertyByName_Long(mirrorScreen, "length", &length);
     TLOGI(WmsLogTag::DMS, "[ANI] length %{public}d", (ani_int)length);
     for (uint32_t i = 0; i < length; i++) {
-        ani_double screenId;
-        if (ANI_OK != env->Object_CallMethodByName_Double(mirrorScreen, "$_get", "I:D",
+        ani_long screenId;
+        if (ANI_OK != env->Object_CallMethodByName_Long(mirrorScreen, "$_get", "I:D",
             &screenId, (ani_int)i)) {
             TLOGE(WmsLogTag::DMS, "[ANI] get ani_array index %{public}u fail", (ani_int)i);
             return AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_INVALID_PARAM, "Failed to get screenId");
