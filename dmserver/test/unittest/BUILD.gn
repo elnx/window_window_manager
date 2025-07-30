@@ -238,6 +238,10 @@ ohos_unittest("dmserver_abstract_screen_test") {
     "hilog:libhilog",
   ]
 
+  include_dirs = [
+    "$graphic_2d_root/rosen/modules/render_service_base/src",
+  ]
+
   cflags = [
     "-Dprivate = public",
     "-Dprotected = public",
