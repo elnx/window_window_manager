@@ -2840,7 +2840,7 @@ export class WindowInternal implements Window {
       return this.isWindowShowingSync(this.nativeObj);
     }
 
-    public hideWithAnimation(callback: AsyncCallback<void>): void {
+    public hideWithAnimationWithCallback(callback: AsyncCallback<void>): void {
       taskpool.execute((): void => {
         this.hideWithAnimationSync(this.nativeObj);
       }).then((ret: NullishType) => {
@@ -2850,7 +2850,7 @@ export class WindowInternal implements Window {
       });
     }
 
-    public hideWithAnimation(): Promise<void> {
+    public hideWithAnimationReturnPromise(): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
         taskpool.execute((): void => {
           this.hideWithAnimationSync(this.nativeObj);
@@ -2862,7 +2862,9 @@ export class WindowInternal implements Window {
       });
     }
 
-    public showWithAnimation(callback: AsyncCallback<void>): void {
+    overload hideWithAnimation { hideWithAnimationWithCallback, hideWithAnimationReturnPromise };
+
+    public showWithAnimationWithCallback(callback: AsyncCallback<void>): void {
       taskpool.execute((): void => {
         this.showWithAnimationSync(this.nativeObj);
       }).then((ret: NullishType) => {
@@ -2872,7 +2874,7 @@ export class WindowInternal implements Window {
       });
     }
 
-    public showWithAnimation(): Promise<void> {
+    public showWithAnimationReturnPromise(): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
         taskpool.execute((): void => {
           this.showWithAnimationSync(this.nativeObj);
@@ -2883,6 +2885,8 @@ export class WindowInternal implements Window {
         });
       });
     }
+
+    overload showWithAnimation { showWithAnimationWithCallback, showWithAnimationReturnPromise };
 }
 
 export interface Window {
@@ -2962,10 +2966,12 @@ export interface Window {
     destroyWindow(callback: AsyncCallback<void>): void;
     destroyWindow(): Promise<void>;
     isWindowShowing(): boolean;
-    hideWithAnimation(callback: AsyncCallback<void>): void;
-    hideWithAnimation(): Promise<void>;
-    showWithAnimation(callback: AsyncCallback<void>): void;
-    showWithAnimation(): Promise<void>;
+    hideWithAnimationWithCallback(callback: AsyncCallback<void>): void;
+    hideWithAnimationReturnPromise(): Promise<void>;
+    overload hideWithAnimation { hideWithAnimationWithCallback, hideWithAnimationReturnPromise };
+    showWithAnimationWithCallback(callback: AsyncCallback<void>): void;
+    showWithAnimationReturnPromise(): Promise<void>;
+    overload showWithAnimation { showWithAnimationWithCallback, showWithAnimationReturnPromise };
     setWindowFocusable(isFocusable: boolean): Promise<void>;
     setWindowFocusable(isFocusable: boolean, callback: AsyncCallback<void>): void;
     keepKeyboardOnFocus(enable: boolean): void;
