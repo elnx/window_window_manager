@@ -212,6 +212,54 @@ HWTEST_F(KeyboardSessionTest3, UseFocusIdIfCallingSessionIdInvalid01, TestSize.L
 }
 
 /**
+ * @tc.name: UseFocusIdIfCallingSessionIdInvalid02
+ * @tc.desc: test function: UseFocusIdIfCallingSessionIdInvalid
+ * @tc.type: FUNC
+ */
+HWTEST_F(KeyboardSessionTest3, UseFocusIdIfCallingSessionIdInvalid02, TestSize.Level1)
+{
+    g_logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
+    auto keyboardSession = GetKeyboardSession("UseFocusIdIfCallingSessionIdInvalid02",
+        "UseFocusIdIfCallingSessionIdInvalid02");
+    ASSERT_NE(keyboardSession, nullptr);
+    sptr<KeyboardSession::KeyboardSessionCallback> keyboardCallback =
+        new (std::nothrow) KeyboardSession::KeyboardSessionCallback();
+    ASSERT_NE(keyboardCallback, nullptr);
+    keyboardSession->keyboardCallback_ = keyboardCallback;
+    sptr<SceneSession> sceneSession = GetSceneSession("TestSceneSession", "TestSceneSession");
+    ASSERT_NE(sceneSession, nullptr);
+    sceneSession->persistentId_ = 100;
+    keyboardSession->keyboardCallback_->onGetSceneSession =
+        [sceneSession](uint32_t callingSessionId)->sptr<SceneSession> {
+            if (sceneSession->persistentId_ != callingSessionId) {
+                return nullptr;
+            }
+            return sceneSession;
+        };
+
+    keyboardSession->GetSessionProperty()->SetCallingSessionId(100);
+    keyboardSession->UseFocusIdIfCallingSessionIdInvalid();
+    auto resultId = keyboardSession->GetCallingSessionId();
+    ASSERT_EQ(resultId, 100);
+
+    keyboardSession->GetSessionProperty()->SetCallingSessionId(101);
+    keyboardSession->keyboardCallback_->onGetFocusedSessionId = []()->int32_t {
+        return 100;
+    };
+    keyboardSession->UseFocusIdIfCallingSessionIdInvalid();
+    resultId = keyboardSession->GetCallingSessionId();
+    ASSERT_EQ(resultId, 100);
+    keyboardSession->keyboardCallback_->onCallingSessionIdChange = nullptr;
+    keyboardSession->UseFocusIdIfCallingSessionIdInvalid();
+    EXPECT_TRUE(g_logMsg.find("KeyboardCallback_, focusedSessionId:") != std::string::npos);
+    g_logMsg.clear();
+    keyboardSession->keyboardCallback_->onCallingSessionIdChange = [](int32_t callingSessionid) {};
+    keyboardSession->UseFocusIdIfCallingSessionIdInvalid();
+    EXPECT_TRUE(g_logMsg.find("KeyboardCallback_, focusedSessionId:") == std::string::npos);
+}
+
+/**
  * @tc.name: SetSurfaceBounds01
  * @tc.desc: test function: SetSurfaceBounds
  * @tc.type: FUNC
