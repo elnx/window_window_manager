@@ -2943,8 +2943,9 @@ export interface Window {
     setWindowFocusable(isFocusable: boolean): Promise<void>;
     setWindowFocusable(isFocusable: boolean, callback: AsyncCallback<void>): void;
     keepKeyboardOnFocus(enable: boolean): void;
-    setWindowTouchable(isTouchable: boolean): Promise<void>
-    setWindowTouchable(isTouchable: boolean, callback: AsyncCallback<void>): void
+    setWindowTouchableReturnPromise(isTouchable: boolean): Promise<void>
+    setWindowTouchableWithCallback(isTouchable: boolean, callback: AsyncCallback<void>): void
+    overload setWindowTouchable { setWindowTouchableReturnPromise, setWindowTouchableWithCallback };
     opacity(opacity: double): void;
     scale(scaleOptions: ScaleOptions): void;
     translate(translateOptions: TranslateOptions): void;
