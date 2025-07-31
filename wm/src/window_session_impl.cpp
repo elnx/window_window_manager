@@ -5892,6 +5892,9 @@ WMError WindowSessionImpl::RegisterWindowRotationChangeListener(const sptr<IWind
         TLOGE(WmsLogTag::WMS_ROTATION, "listener is null");
         return WMError::WM_ERROR_NULLPTR;
     }
+    if (!windowSystemConfig_.IsPhoneWindow() && !windowSystemConfig_.IsPadWindow()) {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
     auto persistentId = GetPersistentId();
     WMError ret = WMError::WM_OK;
     {
@@ -5908,6 +5911,9 @@ WMError WindowSessionImpl::RegisterWindowRotationChangeListener(const sptr<IWind
 WMError WindowSessionImpl::UnregisterWindowRotationChangeListener(const sptr<IWindowRotationChangeListener>& listener)
 {
     WMError ret = WMError::WM_OK;
+    if (!windowSystemConfig_.IsPhoneWindow() && !windowSystemConfig_.IsPadWindow()) {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
     auto persistentId = GetPersistentId();
     bool windowRotationChangeListenerEmpty = false;
     {

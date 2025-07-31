@@ -267,6 +267,15 @@ HWTEST_F(WindowSessionImplTest5, RegisterWindowRotationChangeListener, Function 
     listener = sptr<IWindowRotationChangeListener>::MakeSptr();
     std::vector<sptr<IWindowRotationChangeListener>> holder;
     window->windowRotationChangeListeners_[window->property_->GetPersistentId()] = holder;
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
+    ret = window->RegisterWindowRotationChangeListener(listener);
+    EXPECT_EQ(ret, WMError::WM_ERROR_DEVICE_NOT_SUPPORT);
+
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::PAD_WINDOW;
+    ret = window->RegisterWindowRotationChangeListener(listener);
+    EXPECT_EQ(ret, WMError::WM_OK);
+
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
     ret = window->RegisterWindowRotationChangeListener(listener);
     EXPECT_EQ(ret, WMError::WM_OK);
     holder = window->windowRotationChangeListeners_[window->property_->GetPersistentId()];
@@ -295,7 +304,15 @@ HWTEST_F(WindowSessionImplTest5, UnregisterWindowRotationChangeListener, Functio
     listener = sptr<IWindowRotationChangeListener>::MakeSptr();
     std::vector<sptr<IWindowRotationChangeListener>> holder;
     window->windowRotationChangeListeners_[window->property_->GetPersistentId()] = holder;
-    window->RegisterWindowRotationChangeListener(listener);
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
+    ret = window->UnregisterWindowRotationChangeListener(listener);
+    EXPECT_EQ(ret, WMError::WM_ERROR_DEVICE_NOT_SUPPORT);
+
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::PAD_WINDOW;
+    ret = window->UnregisterWindowRotationChangeListener(listener);
+    EXPECT_EQ(ret, WMError::WM_OK);
+
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
     ret = window->UnregisterWindowRotationChangeListener(listener);
     EXPECT_EQ(ret, WMError::WM_OK);
 
@@ -399,6 +416,7 @@ HWTEST_F(WindowSessionImplTest5, NotifyRotationChange, Function | SmallTest | Le
     sptr<IWindowRotationChangeListener> listener = sptr<IWindowRotationChangeListener>::MakeSptr();
     std::vector<sptr<IWindowRotationChangeListener>> holder;
     windowSessionImpl->windowRotationChangeListeners_[windowSessionImpl->property_->GetPersistentId()] = holder;
+    windowSessionImpl->windowSystemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
     WMError ret = windowSessionImpl->RegisterWindowRotationChangeListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
     res = windowSessionImpl->NotifyRotationChange(info);
