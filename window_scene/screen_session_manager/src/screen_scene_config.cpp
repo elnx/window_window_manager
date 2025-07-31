@@ -64,7 +64,8 @@ enum XmlNodeElement {
     SCROLLABLE_PARAM,
     IS_SUPPORT_CAPTURE,
     IS_SUPPORT_OFFSCREEN_RENDERING,
-    OFF_SCREEN_PPI_THRESHOLD
+    OFF_SCREEN_PPI_THRESHOLD,
+    SUPPORT_DURING_CALL
 };
 }
 
@@ -108,7 +109,8 @@ std::map<int32_t, std::string> ScreenSceneConfig::xmlNodeMap_ = {
     {SCROLLABLE_PARAM, "scrollableParam"},
     {IS_SUPPORT_CAPTURE, "isSupportCapture"},
     {IS_SUPPORT_OFFSCREEN_RENDERING, "isSupportOffScreenRendering"},
-    {OFF_SCREEN_PPI_THRESHOLD, "offScreenPPIThreshold"}
+    {OFF_SCREEN_PPI_THRESHOLD, "offScreenPPIThreshold"},
+    {SUPPORT_DURING_CALL, "supportDuringCall"}
 };
 
 
@@ -192,7 +194,8 @@ void ScreenSceneConfig::ParseNodeConfig(const xmlNodePtr& currNode)
         (xmlNodeMap_[IS_RIGHT_POWER_BUTTON] == nodeName) ||
         (xmlNodeMap_[IS_SUPPORT_CAPTURE] == nodeName) ||
         (xmlNodeMap_[SUPPORT_ROTATE_WITH_SCREEN] == nodeName)||
-        (xmlNodeMap_[IS_SUPPORT_OFFSCREEN_RENDERING] == nodeName);
+        (xmlNodeMap_[IS_SUPPORT_OFFSCREEN_RENDERING] == nodeName) ||
+        (xmlNodeMap_[SUPPORT_DURING_CALL] == nodeName);
     bool numberConfigCheck = (xmlNodeMap_[DPI] == nodeName) ||
         (xmlNodeMap_[SUB_DPI] == nodeName) ||
         (xmlNodeMap_[CURVED_SCREEN_BOUNDARY] == nodeName) ||
@@ -615,6 +618,14 @@ bool ScreenSceneConfig::IsSupportOffScreenRendering()
 {
     if (enableConfig_.count("isSupportOffScreenRendering") != 0) {
         return static_cast<bool>(enableConfig_["isSupportOffScreenRendering"]);
+    }
+    return false;
+}
+
+bool ScreenSceneConfig::IsSupportDuringCall()
+{
+    if (enableConfig_.count("supportDuringCall") != 0) {
+        return static_cast<bool>(enableConfig_["supportDuringCall"]);
     }
     return false;
 }
