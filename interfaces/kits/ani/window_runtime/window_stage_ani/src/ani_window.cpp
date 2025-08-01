@@ -109,6 +109,7 @@ ani_object AniWindow::NativeTransferDynamic(ani_env* aniEnv, ani_class cls, ani_
         TLOGE(WmsLogTag::DEFAULT, "[ANI] napi scope open fail");
         return AniWindowUtils::CreateAniUndefined(aniEnv);
     }
+    sptr<Window> aniWindowToken = aniWindow->GetWindow();
     napi_value jsWindow = CreateJsWindowObject(napiEnv, aniWindow->GetWindow());
     hybridgref ref {};
     if (!hybridgref_create_from_napi(napiEnv, jsWindow, &ref)) {
