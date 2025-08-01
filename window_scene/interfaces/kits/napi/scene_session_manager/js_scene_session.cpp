@@ -593,6 +593,8 @@ void JsSceneSession::BindNativeMethodForPcAppInPadNormal(napi_env env, napi_valu
 
 void JsSceneSession::BindNativeMethodForSCBSystemSession(napi_env env, napi_value objValue, const char* moduleName)
 {
+    BindNativeFunction(env, objValue, "setIsSystemSessionNeedAvoid", moduleName,
+        JsSceneSession::SetIsSystemSessionNeedAvoid);
     BindNativeFunction(env, objValue, "syncScenePanelGlobalPosition", moduleName,
         JsSceneSession::SyncScenePanelGlobalPosition);
     BindNativeFunction(env, objValue, "unSyncScenePanelGlobalPosition", moduleName,
@@ -2688,6 +2690,13 @@ napi_value JsSceneSession::UnSyncScenePanelGlobalPosition(napi_env env, napi_cal
     TLOGD(WmsLogTag::WMS_SCB, "[NAPI]");
     JsSceneSession* me = CheckParamsAndGetThis<JsSceneSession>(env, info);
     return (me != nullptr) ? me->OnUnSyncScenePanelGlobalPosition(env, info) : nullptr;
+}
+
+napi_value JsSceneSession::SetIsSystemSessionNeedAvoid(napi_env env, napi_callback_info info)
+{
+    TLOGD(WmsLogTag::WMS_IMMS, "[NAPI]");
+    JsSceneSession* me = CheckParamsAndGetThis<JsSceneSession>(env, info);
+    return (me != nullptr) ? me->OnSetIsSystemSessionNeedAvoid(env, info) : nullptr;
 }
 
 napi_value JsSceneSession::SetWindowEnableDragBySystem(napi_env env, napi_callback_info info)
@@ -6754,6 +6763,33 @@ napi_value JsSceneSession::OnUnSyncScenePanelGlobalPosition(napi_env env, napi_c
         return NapiGetUndefined(env);
     }
     session->SyncScenePanelGlobalPosition(false);
+    return NapiGetUndefined(env);
+}
+
+napi_value JsSceneSession::OnSetIsSystemSessionNeedAvoid(napi_env env, napi_callback_info info)
+{
+    size_t argc = ARGC_FOUR;
+    napi_value argv[ARGC_FOUR] = { nullptr };
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    if (argc != ARGC_ONE) {
+        TLOGE(WmsLogTag::WMS_IMMS, "Argc is invalid: %{public}zu", argc);
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+            "Input parameter is missing or invalid"));
+        return NapiGetUndefined(env);
+    }
+    bool isNeedAvoid = false;
+    if (!ConvertFromJsValue(env, argv[ARG_INDEX_0], isNeedAvoid)) {
+        TLOGE(WmsLogTag::WMS_IMMS, "Failed to convert parameter to boolean");
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+            "Input parameter is missing or invalid"));
+        return NapiGetUndefined(env);
+    }
+    auto session = weakSession_.promote();
+    if (session == nullptr) {
+        TLOGE(WmsLogTag::WMS_IMMS, "session is nullptr, id:%{public}d", persistentId_);
+        return NapiGetUndefined(env);
+    }
+    session->SetIsSystemSessionNeedAvoid(isNeedAvoid);
     return NapiGetUndefined(env);
 }
 

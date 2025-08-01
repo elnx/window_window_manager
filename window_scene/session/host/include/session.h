@@ -221,6 +221,12 @@ public:
         sptr<IRemoteObject> token = nullptr, int32_t pid = -1, int32_t uid = -1) REQUIRES(SCENE_GUARD);
 
     /*
+     * Window Immersive
+     */
+    virtual void SetIsSystemSessionNeedAvoid(bool isNeedAvoid) {}
+    virtual bool IsSystemSessionNeedAvoid() const { return false; }
+
+    /*
      * Callbacks for ILifecycleListener
      */
     void NotifyActivation();
