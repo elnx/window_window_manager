@@ -17,10 +17,10 @@
 #define OHOS_ANI_WINDOW_UTILS_H
 #include <map>
 #include "ani.h"
+#include "js_window.h"
 #include "native_engine/native_engine.h"
 #include "native_engine/native_value.h"
 #include "window.h"
-#include "js_window.h"
 
 #ifndef WINDOW_PREVIEW
 #include "window_manager.h"

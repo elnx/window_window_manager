@@ -92,7 +92,7 @@ ani_object AniWindow::NativeTransferStatic(ani_env* aniEnv, ani_class cls, ani_o
         TLOGE(WmsLogTag::DEFAULT, "[ANI] jsWindow is nullptr");
         return AniWindowUtils::CreateAniUndefined(aniEnv);
     }
-    sptr<Window> windowToken_ = jsWindow->GetWindow();
+    sptr<Window> windowToken = jsWindow->GetWindow();
     return static_cast<ani_object>(CreateAniWindowObject(aniEnv, windowToken));
 }
 

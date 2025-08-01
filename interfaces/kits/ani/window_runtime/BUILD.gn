@@ -120,6 +120,7 @@ ohos_shared_library("windowstageani_module") {
     "../../../../utils:libwmutil_base",
     "../../../../wm:libwm",
     ":windowstageani_kit",
+    "../../../../interfaces/kits/napi/window_runtime:window_native_kit",
   ]
 
   external_deps = [
