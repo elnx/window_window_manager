@@ -145,7 +145,7 @@ ani_status AniErrUtils::ThrowBusinessError(ani_env* env, DmErrorCode error, std:
 
 ani_status AniErrUtils::CreateBusinessError(ani_env* env, int32_t error, std::string message, ani_object* err)
 {
-    TLOGI(WmsLogTag::DMS, "[ANI] in");
+    TLOGI(WmsLogTag::DMS, "[ANI] come in");
     ani_class aniClass;
     ani_status status = env->FindClass("L@ohos/base/BusinessError;", &aniClass);
     if (status != ANI_OK) {
