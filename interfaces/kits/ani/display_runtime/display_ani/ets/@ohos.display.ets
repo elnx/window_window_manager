@@ -360,14 +360,14 @@ export native function isCaptured(): boolean;
 
 export function getFoldDisplayMode(): FoldDisplayMode {
     let res = getFoldDisplayModeNative();
-    return res as FoldDisplayMode;
+    return FoldDisplayMode.fromValue(res);
 }
 
 export native function getFoldDisplayModeNative(): int;
 
 export function getFoldStatus(): FoldStatus{
     let res = getFoldStatusNative();
-    return res as FoldStatus;
+    return FoldStatus.fromValue(res);
 }
 
 export native function getFoldStatusNative(): int;
@@ -398,8 +398,8 @@ export native function getCurrentFoldCreaseRegionNative(foldCreaseRegion: object
 export function getDisplayByIdSync(displayId: number): Display {
     let display = new DisplayImpl();
     getDisplayByIdSyncNative(display as object, displayId);
-    display.state = display.state_ as DisplayState;
-    display.orientation = display.orientation_ as Orientation;
+    display.state = DisplayState.fromValue(display.state_);
+    display.orientation = Orientation.fromValue(display.orientation_);
     return display;
 }
 
@@ -408,8 +408,8 @@ export native function getDisplayByIdSyncNative(obj: object, displayId: number):
 export function getDefaultDisplaySync(): Display {
     let display = new DisplayImpl();
     getDefaultDisplaySyncNative(display as object);
-    display.state = display.state_ as DisplayState;
-    display.orientation = display.orientation_ as Orientation;
+    display.state = DisplayState.fromValue(display.state_);
+    display.orientation = Orientation.fromValue(display.orientation_);
     return display;
 }
 
@@ -458,8 +458,8 @@ function minusDisplayArray(displayArr: Array<Display>): void {
             break;
         }
         let dp = displayArr[i] as DisplayImpl;
-        dp.state = dp.state_ as DisplayState;
-        dp.orientation = dp.orientation_ as Orientation;
+        dp.state = DisplayState.fromValue(dp.state_);
+        dp.orientation = Orientation.fromValue(dp.orientation_);
     }
     displayArr.splice(i);
 }
@@ -487,12 +487,12 @@ export function displayEventCallBack(cb: object, cbArg: double): void {
 
 export function foldStatusCallback(cb: object, cbArg: int): void {
     const func = cb as (cbArg: FoldStatus) => void;
-    func(cbArg as FoldStatus);
+    func(FoldStatus.fromValue(cbArg));
 }
 
 export function foldDisplayModeCallback(cb: object, cbArg: int): void {
     const func = cb as (cbArg: FoldDisplayMode) => void;
-    func(cbArg as FoldDisplayMode);
+    func(FoldDisplayMode.fromValue(cbArg));
 }
 
 export function foldAngleChangeCallback(cb: object, cbArg: object): void {
@@ -538,7 +538,7 @@ function minusResolutionArray(resolutions: Array<DisplayPhysicalResolution>): vo
             break;
         }
         let resolution = resolutions[index] as DisplayPhysicalResolutionImpl;
-        resolution.foldDisplayMode = resolution.foldDisplayMode_ as FoldDisplayMode;
+        resolution.foldDisplayMode = FoldDisplayMode.fromValue(resolution.foldDisplayMode_);
     }
     resolutions.splice(index);
 }

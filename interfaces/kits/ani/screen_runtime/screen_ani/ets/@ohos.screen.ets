@@ -154,9 +154,9 @@ class ScreenImpl implements Screen {
         this.id = screen.id;
         this.parent = screen.parent;
         this.activeModeIndex = screen.activeModeIndex;
-        this.orientation = screen.orientation_ as Orientation;
+        this.orientation = Orientation.fromValue(screen.orientation_);
         this.supportedModeInfo = screen.supportedModeInfo_;
-        this.sourceMode = screen.sourceMode_ as ScreenSourceMode;
+        this.sourceMode = ScreenSourceMode.fromValue(screen.sourceMode_);
         this.screenNativeObj = screen.screenNativeObj;
     }
 
