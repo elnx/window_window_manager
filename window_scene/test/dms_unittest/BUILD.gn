@@ -123,7 +123,7 @@ ohos_unittest("ws_setting_observer_test") {
   deps = [ ":ws_unittest_common" ]
 
   external_deps = test_external_deps
-  external_deps += [ "ability_runtime:dataobs_manager" ]
+  external_deps += [ "datamgr_service:dataobs_manager" ]
 }
 
 ohos_unittest("ws_setting_provider_test") {
@@ -162,7 +162,7 @@ ohos_unittest("ws_screen_setting_helper_test") {
   ]
   external_deps = test_external_deps
   external_deps += [
-    "ability_runtime:dataobs_manager",
+    "datamgr_service:dataobs_manager",
     "init:libbegetutil",
   ]
 }
