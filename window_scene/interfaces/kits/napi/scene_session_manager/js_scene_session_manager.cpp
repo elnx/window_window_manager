@@ -4079,8 +4079,8 @@ napi_value JsSceneSessionManager::SetAppForceLandscapeConfig(napi_env env, napi_
 
 napi_value JsSceneSessionManager::OnSetAppForceLandscapeConfig(napi_env env, napi_callback_info info)
 {
-    size_t argc = 4;
-    napi_value argv[4] = {nullptr};
+    size_t argc = 5;
+    napi_value argv[5] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc < ARGC_THREE) {
         TLOGE(WmsLogTag::DEFAULT, "Argc is invalid: %{public}zu", argc);
@@ -4118,9 +4118,15 @@ napi_value JsSceneSessionManager::OnSetAppForceLandscapeConfig(napi_env env, nap
         return NapiGetUndefined(env);
     }
 
-    TLOGI(WmsLogTag::DEFAULT, "app: %{public}s, mode: %{public}d, homePage: %{public}s, supportSplit: %{public}d",
-        bundleName.c_str(), mode, homePage.c_str(), supportSplit);
-    AppForceLandscapeConfig config = { mode, homePage, supportSplit };
+    bool ignoreOrientation = false;
+    if (argc >= ARGC_FIVE && !ConvertFromJsValue(env, argv[ARGC_FOUR], ignoreOrientation)) {
+        TLOGE(WmsLogTag::DEFAULT, "Failed to convert parameter to ignoreOrientation");
+    }
+
+    TLOGI(WmsLogTag::DEFAULT, "app: %{public}s, mode: %{public}d, homePage: %{public}s,"
+        "supportSplit: %{public}d, ignoreOrientation: %{public}u",
+        bundleName.c_str(), mode, homePage.c_str(), supportSplit, ignoreOrientation);
+    AppForceLandscapeConfig config = { mode, homePage, supportSplit, ignoreOrientation};
     SceneSessionManager::GetInstance().SetAppForceLandscapeConfig(bundleName, config);
     return NapiGetUndefined(env);
 }

@@ -2141,10 +2141,12 @@ void WindowSessionImpl::SetForceSplitEnable(AppForceLandscapeConfig& config)
     }
     bool isForceSplit = (config.mode_ == FORCE_SPLIT_MODE || config.mode_ == NAV_FORCE_SPLIT_MODE);
     bool isRouter = (config.supportSplit_ == FORCE_SPLIT_MODE);
+    bool ignoreOrientation = config.ignoreOrientation_;
     TLOGI(WmsLogTag::DEFAULT, "windowId: %{public}u, isForceSplit: %{public}u, homePage: %{public}s, "
-        "supportSplit: %{public}d, isRouter: %{public}u",
-        GetWindowId(), isForceSplit, config.homePage_.c_str(), config.supportSplit_, isRouter);
-    uiContent->SetForceSplitEnable(isForceSplit, config.homePage_, isRouter);
+        "supportSplit: %{public}d, isRouter: %{public}u, ignoreOrientation_: %{public}u",
+        GetWindowId(), isForceSplit, config.homePage_.c_str(),
+        config.supportSplit_, isRouter, config.ignoreOrientation_);
+    uiContent->SetForceSplitEnable(isForceSplit, config.homePage_, isRouter, ignoreOrientation);
 }
 
 WMError WindowSessionImpl::SetUIContentInner(const std::string& contentInfo, void* env, void* storage,
