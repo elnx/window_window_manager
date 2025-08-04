@@ -2852,6 +2852,36 @@ struct ShadowsInfo : public Parcelable {
 };
 
 /**
+ * @struct ShadowsInfo
+ *
+ * @brief window shadows info
+ */
+ struct MissionInfo : public Parcelable {
+    bool startupInvisiblity_ = false;
+
+    MissionInfo() {}
+    MissionInfo(bool startupInvisiblity) : startupInvisiblity_(startupInvisiblity) {}
+
+    bool Marshalling(Parcel& parcel) const override
+    {
+        if (!parcel.WriteBool(startupInvisiblity_)) {
+            return false;
+        }
+        return true;
+    }
+
+    static MissionInfo* Unmarshalling(Parcel& parcel)
+    {
+        MissionInfo* missionInfo = new MissionInfo();
+        if (!parcel.ReadBool(missionInfo->startupInvisiblity_)) {
+            delete missionInfo;
+            return nullptr;
+        }
+        return missionInfo;
+    }
+ }
+
+/**
  * @brief Enumerates session state of recent session
  */
 enum class RecentSessionState : uint32_t {

@@ -44,6 +44,7 @@
 #endif // DEVICE_STATUS_ENABLE
 #include "interfaces/include/ws_common.h"
 #include "pixel_map.h"
+#include "process_options.h"
 #include "rs_adapter.h"
 #include "session_coordinate_helper.h"
 #include "session/screen/include/screen_session.h"
@@ -153,6 +154,12 @@ WSError SceneSession::ConnectInner(const sptr<ISessionStage>& sessionStage,
             property->SetCollaboratorType(session->GetCollaboratorType());
             property->SetAppInstanceKey(session->GetAppInstanceKey());
             property->SetUseControlStateToProperty(session->isAppUseControl_);
+            MissionInfo missionInfo;
+            if (session->GetSessionInfo().processOptions != nullptr) {
+                missionInfo.startupInvisiblity_ = session->GetSessionInfo().processOptions->startupInvisiblity ==
+                    AAFwk::StartupVisibility::STARTUP_HIDE;
+            }
+            property->SetMissionInfo(missionInfo);
         }
         session->RetrieveStatusBarDefaultVisibility();
         auto ret = LOCK_GUARD_EXPR(SCENE_GUARD, session->Session::ConnectInner(

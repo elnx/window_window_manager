@@ -2526,6 +2526,17 @@ void CompatibleModeProperty::CopyFrom(const sptr<CompatibleModeProperty>& proper
     isAdaptToSimulationScale_= property->isAdaptToSimulationScale_;
 }
 
+void WindowSessionProperty::SetMissionInfo(const MissionInfo& missionInfo)
+{
+    std::lock_guard<std::mutex> lock(missionInfoMutex_);
+    missionInfo_ = missionInfo;
+}
+MissionInfo WindowSessionProperty::GetMissionInfo() const
+{
+    std::lock_guard<std::mutex> lock(missionInfoMutex_);
+    return missionInfo_;
+}
+
 bool WindowSessionProperty::MarshallingWindowAnchorInfo(Parcel& parcel) const
 {
     return parcel.WriteParcelable(&windowAnchorInfo_);
