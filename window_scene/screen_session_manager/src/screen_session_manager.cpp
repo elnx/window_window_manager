@@ -4376,6 +4376,10 @@ DMError ScreenSessionManager::SetOrientation(ScreenId screenId, Orientation orie
         TLOGE(WmsLogTag::DMS, "set: %{public}u", static_cast<uint32_t>(orientation));
         return DMError::DM_ERROR_INVALID_PARAM;
     }
+    if (FoldScreenStateInternel::IsSuperFoldDisplayDevice() && GetIsExtendScreenConnected()) {
+        TLOGI(WmsLogTag::DMS, "SuperFold device and extend screen connected.");
+        return DMError::DM_OK;
+    }
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "ssm:SetOrientation");
     sptr<ScreenSession> screenSession = GetScreenSession(screenId);
     if (screenSession == nullptr) {
