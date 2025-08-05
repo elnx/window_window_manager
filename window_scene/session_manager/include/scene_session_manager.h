@@ -334,6 +334,7 @@ public:
      */
     WSError InitUserInfo(int32_t userId, std::string& fileDir);
     void HandleUserSwitch(const UserSwitchEventType type, const bool isUserActive);
+    void HandlePcAppInPadStatus(const bool isActive);
     int32_t GetCurrentUserId() const;
 
     void StartWindowInfoReportLoop();
@@ -1126,6 +1127,7 @@ private:
     bool IsPcSceneSessionLifecycle(const sptr<SceneSession>& sceneSession);
     bool IsNeedChangeLifeCycleOnUserSwitch(const sptr<SceneSession>& sceneSession, int32_t pid);
     WSError StartOrMinimizeUIAbilityBySCB(const sptr<SceneSession>& sceneSession, bool isUserActive);
+    WSError StartOrMinimizePcAppInPadUIAbilityBySCB(const sptr<SceneSession>& sceneSession, bool isActive);
     void ProcessUIAbilityOnUserSwitch(bool isUserActive);
     void HandleUserSwitching(bool isUserActive);
     void HandleUserSwitched(bool isUserActive);
