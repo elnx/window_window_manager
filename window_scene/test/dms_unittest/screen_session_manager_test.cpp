@@ -4148,6 +4148,89 @@ HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnFoldableRotation05,
     ssm->screenSessionMap_.erase(50);
 }
 
+HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnVerticalScanRotationForRotation90, Function | SmallTest | Level3)
+{
+    ScreenSessionManager* ssm = new ScreenSessionManager();
+    ASSERT_NE(ssm, nullptr);
+    ScreenId id = 50;
+    sptr<ScreenSession> screenSession = new ScreenSession(id, ScreenProperty(), 0);
+    ASSERT_NE(nullptr, screenSession);
+    screenSession->SetRotation(Rotation::ROTATION_90);
+    float scaleX = 0.5f;
+    float scaleY = 3.0f;
+    float pivotX = 0.5f;
+    float pivotY = 0.5f;
+    float translateX = 0.0f;
+    float translateY = 0.0f;
+    ssm->screenSessionMap_.insert(std::make_pair(id, screenSession));
+    ssm->CalcDisplayNodeTranslateOnVerticalScanRotation(screenSession, ScaleProperty(scaleX, scaleY, pivotX, pivotY),
+        translateX, translateY);
+    ssm->screenSessionMap_.erase(50);
+}
+
+HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnVerticalScanRotationForRotation180, Function | SmallTest | Level3)
+{
+    ScreenSessionManager* ssm = new ScreenSessionManager();
+    ASSERT_NE(ssm, nullptr);
+    ScreenId id = 50;
+    sptr<ScreenSession> screenSession = new ScreenSession(id, ScreenProperty(), 0);
+    ASSERT_NE(nullptr, screenSession);
+    screenSession->SetRotation(Rotation::ROTATION_180);
+    float scaleX = 0.5f;
+    float scaleY = 3.0f;
+    float pivotX = 0.5f;
+    float pivotY = 0.5f;
+    float translateX = 0.0f;
+    float translateY = 0.0f;
+    ssm->screenSessionMap_.insert(std::make_pair(id, screenSession));
+    ssm->CalcDisplayNodeTranslateOnVerticalScanRotation(screenSession, ScaleProperty(scaleX, scaleY, pivotX, pivotY),
+        translateX, translateY);
+    ssm->screenSessionMap_.erase(50);
+}
+
+
+HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnVerticalScanRotationForRotation270, Function | SmallTest | Level3)
+{
+    ScreenSessionManager* ssm = new ScreenSessionManager();
+    ASSERT_NE(ssm, nullptr);
+    ScreenId id = 50;
+    sptr<ScreenSession> screenSession = new ScreenSession(id, ScreenProperty(), 0);
+    ASSERT_NE(nullptr, screenSession);
+    screenSession->SetRotation(Rotation::ROTATION_270);
+    float scaleX = 0.5f;
+    float scaleY = 3.0f;
+    float pivotX = 0.5f;
+    float pivotY = 0.5f;
+    float translateX = 0.0f;
+    float translateY = 0.0f;
+    ssm->screenSessionMap_.insert(std::make_pair(id, screenSession));
+    ssm->CalcDisplayNodeTranslateOnVerticalScanRotation(screenSession, ScaleProperty(scaleX, scaleY, pivotX, pivotY),
+        translateX, translateY);
+    ssm->screenSessionMap_.erase(50);
+}
+
+
+HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnVerticalScanRotationForRotation0, Function | SmallTest | Level3)
+{
+    ScreenSessionManager* ssm = new ScreenSessionManager();
+    ASSERT_NE(ssm, nullptr);
+    ScreenId id = 50;
+    sptr<ScreenSession> screenSession = new ScreenSession(id, ScreenProperty(), 0);
+    ASSERT_NE(nullptr, screenSession);
+    screenSession->SetRotation(Rotation::ROTATION_0);
+    float scaleX = 0.5f;
+    float scaleY = 3.0f;
+    float pivotX = 0.5f;
+    float pivotY = 0.5f;
+    float translateX = 0.0f;
+    float translateY = 0.0f;
+    ssm->screenSessionMap_.insert(std::make_pair(id, screenSession));
+    ssm->CalcDisplayNodeTranslateOnVerticalScanRotation(screenSession, ScaleProperty(scaleX, scaleY, pivotX, pivotY),
+        translateX, translateY);
+    ssm->screenSessionMap_.erase(50);
+}
+
+
 /**
  * @tc.name: CalcDisplayNodeTranslateOnPocketFoldRotation01
  * @tc.desc: CalcDisplayNodeTranslateOnPocketFoldRotation01
