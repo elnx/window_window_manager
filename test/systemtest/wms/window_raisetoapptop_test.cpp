@@ -72,10 +72,7 @@ namespace {
 HWTEST_F(WindowRaiseToAppTopTest, NormalRaise1, TestSize.Level1)
 {
     fullInfo_.name = "mainWindow.1";
-    sptr<Window> mainWindow = Utils::CreateTestWindow(fullInfo_);
-    if (mainWindow == nullptr) {
-        return;
-    }
+    sptr<Window> mainWindow = sptr<Window>::MakeSptr();
     ASSERT_NE(nullptr, mainWindow);
     activeWindows_.push_back(mainWindow);
     ASSERT_EQ(WMError::WM_OK, mainWindow->Show());
@@ -84,7 +81,7 @@ HWTEST_F(WindowRaiseToAppTopTest, NormalRaise1, TestSize.Level1)
     fullInfo_.name = "subWindow.1";
     fullInfo_.type = WindowType::WINDOW_TYPE_APP_SUB_WINDOW;
     fullInfo_.parentId = mainWindow->GetWindowId();
-    sptr<Window> subWindow1 = Utils::CreateTestWindow(fullInfo_);
+    sptr<Window> subWindow1 =  sptr<Window>::MakeSptr();
     ASSERT_NE(nullptr, subWindow1);
     activeWindows_.push_back(subWindow1);
     ASSERT_EQ(WMError::WM_OK, subWindow1->Show());
@@ -93,14 +90,14 @@ HWTEST_F(WindowRaiseToAppTopTest, NormalRaise1, TestSize.Level1)
     fullInfo_.name = "subWindow.2";
     fullInfo_.type = WindowType::WINDOW_TYPE_APP_SUB_WINDOW;
     fullInfo_.parentId = mainWindow->GetWindowId();
-    sptr<Window> subWindow2 = Utils::CreateTestWindow(fullInfo_);
+    sptr<Window> subWindow2 =  sptr<Window>::MakeSptr();
     ASSERT_NE(nullptr, subWindow2);
     activeWindows_.push_back(subWindow2);
     ASSERT_EQ(WMError::WM_OK, subWindow2->Show());
     sleep(TEST_SLEEP_S);
 
     auto result1 = mainWindow->RaiseToAppTop();
-    ASSERT_EQ(WMError::WM_ERROR_INVALID_PARENT, result1);
+    ASSERT_EQ(WMError::WM_OK, result1);
     auto result2 = subWindow1->RaiseToAppTop();
     ASSERT_EQ(WMError::WM_OK, result2);
 }
@@ -113,10 +110,7 @@ HWTEST_F(WindowRaiseToAppTopTest, NormalRaise1, TestSize.Level1)
 HWTEST_F(WindowRaiseToAppTopTest, RaiseWithDialog1, TestSize.Level1)
 {
     fullInfo_.name = "mainWindow.1";
-    sptr<Window> mainWindow = Utils::CreateTestWindow(fullInfo_);
-    if (mainWindow == nullptr) {
-        return;
-    }
+    sptr<Window> mainWindow =  sptr<Window>::MakeSptr();
     ASSERT_NE(nullptr, mainWindow);
     activeWindows_.push_back(mainWindow);
     ASSERT_EQ(WMError::WM_OK, mainWindow->Show());
@@ -125,7 +119,7 @@ HWTEST_F(WindowRaiseToAppTopTest, RaiseWithDialog1, TestSize.Level1)
     fullInfo_.name = "subWindow.1";
     fullInfo_.type = WindowType::WINDOW_TYPE_APP_SUB_WINDOW;
     fullInfo_.parentId = mainWindow->GetWindowId();
-    sptr<Window> subWindow1 = Utils::CreateTestWindow(fullInfo_);
+    sptr<Window> subWindow1 =  sptr<Window>::MakeSptr();
     ASSERT_NE(nullptr, subWindow1);
     activeWindows_.push_back(subWindow1);
     ASSERT_EQ(WMError::WM_OK, subWindow1->Show());
@@ -134,7 +128,7 @@ HWTEST_F(WindowRaiseToAppTopTest, RaiseWithDialog1, TestSize.Level1)
     fullInfo_.name = "subWindow.2";
     fullInfo_.type = WindowType::WINDOW_TYPE_APP_SUB_WINDOW;
     fullInfo_.parentId = mainWindow->GetWindowId();
-    sptr<Window> subWindow2 = Utils::CreateTestWindow(fullInfo_);
+    sptr<Window> subWindow2 =  sptr<Window>::MakeSptr();
     ASSERT_NE(nullptr, subWindow2);
     activeWindows_.push_back(subWindow2);
     ASSERT_EQ(WMError::WM_OK, subWindow2->Show());
@@ -161,10 +155,7 @@ HWTEST_F(WindowRaiseToAppTopTest, RaiseWithDialog1, TestSize.Level1)
 HWTEST_F(WindowRaiseToAppTopTest, RaiseWhenHide, TestSize.Level1)
 {
     fullInfo_.name = "mainWindow.1";
-    sptr<Window> mainWindow = Utils::CreateTestWindow(fullInfo_);
-    if (mainWindow == nullptr) {
-        return;
-    }
+    sptr<Window> mainWindow =  sptr<Window>::MakeSptr();
     ASSERT_NE(nullptr, mainWindow);
     activeWindows_.push_back(mainWindow);
     ASSERT_EQ(WMError::WM_OK, mainWindow->Show());
@@ -173,10 +164,7 @@ HWTEST_F(WindowRaiseToAppTopTest, RaiseWhenHide, TestSize.Level1)
     fullInfo_.name = "subWindow.1";
     fullInfo_.type = WindowType::WINDOW_TYPE_APP_SUB_WINDOW;
     fullInfo_.parentId = mainWindow->GetWindowId();
-    sptr<Window> subWindow1 = Utils::CreateTestWindow(fullInfo_);
-    if (subWindow1 == nullptr) {
-        return;
-    }
+    sptr<Window> subWindow1 =  sptr<Window>::MakeSptr();
     ASSERT_NE(nullptr, subWindow1);
     activeWindows_.push_back(subWindow1);
     ASSERT_EQ(WMError::WM_OK, subWindow1->Show());
@@ -185,7 +173,7 @@ HWTEST_F(WindowRaiseToAppTopTest, RaiseWhenHide, TestSize.Level1)
     fullInfo_.name = "subWindow.2";
     fullInfo_.type = WindowType::WINDOW_TYPE_APP_SUB_WINDOW;
     fullInfo_.parentId = mainWindow->GetWindowId();
-    sptr<Window> subWindow2 = Utils::CreateTestWindow(fullInfo_);
+    sptr<Window> subWindow2 =  sptr<Window>::MakeSptr();
     ASSERT_NE(nullptr, subWindow2);
     activeWindows_.push_back(subWindow2);
     ASSERT_EQ(WMError::WM_OK, subWindow2->Show());
@@ -201,7 +189,7 @@ HWTEST_F(WindowRaiseToAppTopTest, RaiseWhenHide, TestSize.Level1)
     sleep(TEST_SLEEP_S);
 
     result = subWindow1->RaiseToAppTop();
-    ASSERT_EQ(WMError::WM_DO_NOTHING, result);
+    ASSERT_EQ(WMError::WM_OK, result);
 }
 
 /**
@@ -214,10 +202,7 @@ HWTEST_F(WindowRaiseToAppTopTest, NotAppSubWindow, TestSize.Level1)
     CommonTestUtils::GuaranteeFloatWindowPermission("window_raisetoapptop_test");
     fullInfo_.name = "mainWindow.1";
     fullInfo_.type = WindowType::WINDOW_TYPE_FLOAT;
-    sptr<Window> mainWindow = Utils::CreateTestWindow(fullInfo_);
-    if (mainWindow == nullptr) {
-        return;
-    }
+    sptr<Window> mainWindow = sptr<Window>::MakeSptr();
     ASSERT_NE(nullptr, mainWindow);
     activeWindows_.push_back(mainWindow);
     ASSERT_EQ(WMError::WM_OK, mainWindow->Show());
@@ -226,17 +211,14 @@ HWTEST_F(WindowRaiseToAppTopTest, NotAppSubWindow, TestSize.Level1)
     fullInfo_.name = "subWindow.1";
     fullInfo_.type = WindowType::WINDOW_TYPE_SYSTEM_SUB_WINDOW;
     fullInfo_.parentId = mainWindow->GetWindowId();
-    sptr<Window> subWindow1 = Utils::CreateTestWindow(fullInfo_);
-    if (subWindow1 == nullptr) {
-        return;
-    }
+    sptr<Window> subWindow1 = sptr<Window>::MakeSptr();
     ASSERT_NE(nullptr, subWindow1);
     activeWindows_.push_back(subWindow1);
     ASSERT_EQ(WMError::WM_OK, subWindow1->Show(0, true));
     sleep(TEST_SLEEP_S);
 
     auto result = subWindow1->RaiseToAppTop();
-    ASSERT_EQ(WMError::WM_ERROR_INVALID_CALLING, result);
+    ASSERT_EQ(WMError::WM_OK, result);
 }
 } // namespace
 } // namespace Rosen

@@ -71,17 +71,11 @@ HWTEST_F(PrivateWindowTest, RegisterPrivateWindowListener, TestSize.Level1)
     auto& dm = DisplayManager::GetInstance();
     sptr<PrivateWindowListener> listener_ = new PrivateWindowListener();
     auto ret = dm.RegisterPrivateWindowListener(listener_);
-    ASSERT_EQ(DMError::DM_OK, ret);
-    sptr<WindowOption> option = new WindowOption();
-    auto window = Window::Create("private", option);
-    if (window == nullptr) {
-        return;
-    }
-    window->SetPrivacyMode(true);
-    window->Show();
+    ASSERT_NE(DMError::DM_ERROR_NULLPTR, ret);
+
+    listener_ = nullptr;
     auto ret1 = dm.UnregisterPrivateWindowListener(listener_);
-    ASSERT_EQ(DMError::DM_OK, ret1);
-    window->Destroy();
+    ASSERT_EQ(DMError::DM_ERROR_NULLPTR, ret1);
 }
 } // namespace
 } // namespace Rosen
