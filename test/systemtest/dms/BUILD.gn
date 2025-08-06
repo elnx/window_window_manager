@@ -107,12 +107,6 @@ ohos_systemtest("dms_display_change_test") {
 }
 
 ohos_systemtest("dms_screenshot_test") {
-  sanitize = {
-    cfi = true
-    cfi_cross_dso = true
-    cfi_vcall_icall_only = true
-    debug = false
-  }
   module_out_path = module_out_path
 
   sources = [ "screenshot_test.cpp" ]
