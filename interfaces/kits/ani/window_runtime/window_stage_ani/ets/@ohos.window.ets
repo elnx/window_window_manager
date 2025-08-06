@@ -1983,8 +1983,8 @@ export class WindowInternal implements Window {
     private native getWindowStatus(nativeObj: long): int;
     private native minimize(nativeObj: long): void;
     private native maximize(nativeObj: long, presentation: int): void;
-    private native resize(nativeObj: long, width: int, height: int): void;
-    private native moveWindowTo(nativeObj: long, x: int, y: int): void;
+    private native resizeNative(nativeObj: long, width: int, height: int): void;
+    private native moveWindowToNative(nativeObj: long, x: int, y: int): void;
     private native getGlobalRect(nativeObj:long): Rect;
 
     private native getWindowDecorHeight(nativeObj:long): int;
@@ -2242,10 +2242,10 @@ export class WindowInternal implements Window {
       });
     }
     
-    public resize(width: int, height: int): Promise<void> {
+    public resizeReturnPromise(width: int, height: int): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void) :void => {
         taskpool.execute((): void => {
-          this.resize(this.nativeObj, width, height);
+          this.resizeNative(this.nativeObj, width, height);
         }).then((ret: NullishType) :void => {
             resolve(undefined);
         }).catch((err: NullishType) :void => {
@@ -2254,10 +2254,10 @@ export class WindowInternal implements Window {
       });
     }
 
-    public moveWindowTo(x: int, y: int): Promise<void> {
+    public moveWindowToReturnPromise(x: int, y: int): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void) :void => {
         taskpool.execute((): void => {
-          this.moveWindowTo(this.nativeObj, x, y);
+          this.moveWindowToNative(this.nativeObj, x, y);
         }).then((ret: NullishType) :void => {
             resolve(undefined);
         }).catch((err: NullishType) :void => {
@@ -2266,9 +2266,9 @@ export class WindowInternal implements Window {
       });
     }
 
-    public resize(width: int, height: int, callback: AsyncCallback<void>): void {
+    public resizeWithCallback(width: int, height: int, callback: AsyncCallback<void>): void {
       taskpool.execute((): void => {
-        this.resize(this.nativeObj, width, height);
+        this.resizeNative(this.nativeObj, width, height);
         }).then((ret: NullishType) => {
             callback(new BusinessError(), undefined);
         }).catch((err: NullishType) => {
@@ -2276,15 +2276,19 @@ export class WindowInternal implements Window {
         });
     }
 
-    public moveWindowTo(x: int, y: int, callback: AsyncCallback<void>): void {
+    overload resize { resizeReturnPromise, resizeWithCallback };
+
+    public moveWindowToWithCallback(x: int, y: int, callback: AsyncCallback<void>): void {
       taskpool.execute((): void => {
-        this.moveWindowTo(this.nativeObj, x, y);
+        this.moveWindowToNative(this.nativeObj, x, y);
         }).then((ret: NullishType) => {
             callback(new BusinessError(), undefined);
         }).catch((err: NullishType) => {
             callback(err as BusinessError, undefined);
         });
     }
+
+    overload moveWindowTo { moveWindowToReturnPromise, moveWindowToWithCallback };
 
     public getGlobalRect(): Rect {
        let ret = this.getGlobalRect(this.nativeObj);
@@ -2910,10 +2914,12 @@ export interface Window {
     minimize(callback: AsyncCallback<void>): void;
     minimize(): Promise<void>;
     maximize(presentation?: MaximizePresentation): Promise<void>;
-    resize(width: int, height: int): Promise<void>;
-    moveWindowTo(x: int, y: int): Promise<void>;
-    resize(width: int, height: int, callback: AsyncCallback<void>): void;
-    moveWindowTo(x: int, y: int, callback: AsyncCallback<void>): void;
+    resizeReturnPromise(width: int, height: int): Promise<void>;
+    moveWindowToReturnPromise(x: int, y: int): Promise<void>;
+    resizeWithCallback(width: int, height: int, callback: AsyncCallback<void>): void;
+    overload resize { resizeReturnPromise, resizeWithCallback };
+    moveWindowToWithCallback(x: int, y: int, callback: AsyncCallback<void>): void;
+    overload moveWindowTo { moveWindowToReturnPromise, moveWindowToWithCallback };
     getGlobalRect(): Rect;
     getWindowDecorHeight(): int;
     setWindowBackgroundColor(color: string | ColorMetrics): void;
