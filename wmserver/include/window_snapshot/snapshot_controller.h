@@ -21,21 +21,22 @@
 
 #include "event_handler.h"
 #include "future.h"
-#include "snapshot_stub.h"
 #include "wm_common_inner.h"
 #include "window_root.h"
 #include "window_manager_hilog.h"
 #include "perform_reporter.h"
+#include "snapshot_handler_stub.h"
 
 namespace OHOS {
 namespace Rosen {
-class SnapshotController : public SnapshotStub {
+class SnapshotController : public AAFwk::SnapshotHandlerStub {
 public:
     SnapshotController(sptr<WindowRoot>& root, std::shared_ptr<AppExecFwk::EventHandler>& handler)
         : windowRoot_(root), handler_(handler),
         performReport_(new PerformReporter("GET_SNAPSHOT_TIME", {25, 35, 50, 200})) {};
     ~SnapshotController() = default;
-    int32_t GetSnapshot(const sptr<IRemoteObject>& token, AAFwk::Snapshot& snapshot) override;
+    ErrCode GetSnapshot(const sptr<IRemoteObject>& token,
+        std::shared_ptr<PixelMap>& pixelMap, int32_t& funcResult)  override;
 
 private:
     sptr<WindowRoot> windowRoot_;
