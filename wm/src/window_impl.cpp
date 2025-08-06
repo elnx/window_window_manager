@@ -50,7 +50,6 @@
 namespace OHOS {
 namespace Rosen {
 namespace {
-constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "WindowImpl"};
 const std::string PARAM_DUMP_HELP = "-h";
 const uint32_t API_VERSION_MOD = 1000;
 constexpr int32_t API_VERSION_18 = 18;
@@ -2527,10 +2526,11 @@ WMError WindowImpl::Close()
     return WMError::WM_OK;
 }
 
-void WindowImpl::DoPrepareTerminate()
+ErrCode WindowImpl::DoPrepareTerminate()
 {
     WLOGFI("do pending close by ability");
     PendingClose();
+    return ERR_OK;
 }
 
 void WindowImpl::PendingClose()

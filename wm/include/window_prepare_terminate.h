@@ -25,7 +25,7 @@ class WindowPrepareTerminateHandler : public AAFwk::PrepareTerminateCallbackStub
 public:
     WindowPrepareTerminateHandler() = default;
     virtual ~WindowPrepareTerminateHandler() = default;
-    void DoPrepareTerminate() override;
+    ErrCode DoPrepareTerminate() override;
     void SetPrepareTerminateFun(const PrepareTerminateFunc& func);
     
 private:
