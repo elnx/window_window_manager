@@ -2663,7 +2663,7 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void *>(SetDecorButtonStyle)},
         ani_native_function {"getWindowStatus", "J:I",
             reinterpret_cast<void *>(GetWindowStatus)},
-        ani_native_function {"minimize", "J:V",
+        ani_native_function {"minimizeNative", "J:V",
             reinterpret_cast<void *>(Minimize)},
         ani_native_function {"maximize", "JI:V",
             reinterpret_cast<void *>(Maximize)},
