@@ -30,13 +30,13 @@
 
 #include "ability_info.h"
 #include "agent_death_recipient.h"
-#include "app_debug_listener_interface.h"
 #include "app_mgr_client.h"
 #include "common/include/task_scheduler.h"
 #include "display_change_info.h"
 #include "display_change_listener.h"
 #include "display_info.h"
 #include "future.h"
+#include "iapp_debug_listener.h"
 #include "include/core/SkRegion.h"
 #include "interfaces/include/ws_common.h"
 #include "mission_snapshot.h"
@@ -172,8 +172,8 @@ using NotifyRecoverStateChangeFunc = std::function<void(const RecoverState& stat
 
 class AppAnrListener : public IRemoteStub<AppExecFwk::IAppDebugListener> {
 public:
-    void OnAppDebugStarted(const std::vector<AppExecFwk::AppDebugInfo>& debugInfos) override;
-    void OnAppDebugStoped(const std::vector<AppExecFwk::AppDebugInfo>& debugInfos) override;
+    ErrCode OnAppDebugStarted(const std::vector<AppExecFwk::AppDebugInfo>& debugInfos) override;
+    ErrCode OnAppDebugStoped(const std::vector<AppExecFwk::AppDebugInfo>& debugInfos) override;
 };
 
 class DisplayChangeListener : public IDisplayChangeListener {
