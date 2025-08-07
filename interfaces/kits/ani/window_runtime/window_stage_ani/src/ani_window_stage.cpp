@@ -473,6 +473,236 @@ ani_ref AniWindowStage::OnCreateSubWindow(ani_env* env, ani_string name)
     }
     return CreateAniWindowObject(env, window);
 }
+
+ani_object CreateSubWindowArrayObject(ani_env* env, std::vector<sptr<Window>>& subWindowVec)
+__attribute__((no_sanitize("cfi")))
+{
+    if (env == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] null env");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_array_ref arrayValue = nullptr;
+    ani_class cls = nullptr;
+    env->FindClass("Lescompat/Array", &cls);
+    ani_ref element = CreateAniWindowObject(env, subWindowVec[0]);
+    env->Array_New_Ref(cls, subWindowVec.size(), element, &arrayValue);
+    if (arrayValue == nullptr) {
+        TLOGD(WmsLogTag::DEFAULT, "Failed to convert subWinVec to jsArrayObject");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    for (size_t i = 0; i < subWindowVec.size(); i++) {
+        env->Array_Set_Ref(arrayValue, i, CreateAniWindowObject(env, subWindowVec[i]));
+    }
+    return static_cast<ani_object>(arrayValue);
+}
+
+ani_object AniWindowStage::GetSubWindow(ani_env* env, ani_object obj, ani_long nativeObj)
+{
+    TLOGD(WmsLogTag::WMS_LIFE, "[ANI]");
+    AniWindowStage* aniWindowStage = reinterpret_cast<AniWindowStage*>(nativeObj);
+    if (aniWindowStage == nullptr || aniWindowStage->GetMainWindow(env) == nullptr) {
+        TLOGE(WmsLogTag::WMS_LIFE, "[ANI] aniWindowStage is nullptr!");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    return aniWindowStage->OnGetSubWindow(env);
+}
+
+ani_object AniWindowStage::OnGetSubWindow(ani_env* env)
+{
+    TLOGI(WmsLogTag::WMS_LIFE, "[ANI]");
+    auto windowScene = GetWindowScene().lock();
+    if (windowScene == nullptr) {
+        TLOGE(WmsLogTag::WMS_LIFE, "[ANI] Window scene is nullptr");
+        return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+    }
+
+    std::vector<sptr<Window>> subWindowVec = windowScene->GetSubWindow();
+    TLOGI(WmsLogTag::WMS_LIFE, "Get sub windows, size = %{public}zu", subWindowVec.size());
+    return CreateSubWindowArrayObject(env, subWindowVec);
+}
+
+ani_object AniWindowStage::CreateSubWindowWithOptions(ani_env* env, ani_object obj, ani_long nativeObj,
+    ani_string name, ani_object options)
+{
+    TLOGI(WmsLogTag::WMS_SUB, "[ANI]");
+    AniWindowStage* aniWindowStage = reinterpret_cast<AniWindowStage*>(nativeObj);
+    if (aniWindowStage != nullptr) {
+        return aniWindowStage->OnCreateSubWindowWithOptions(env, name, options);
+    } else {
+        TLOGE(WmsLogTag::WMS_SUB, "[ANI] aniWindowStage is nullptr");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+}
+
+ani_object AniWindowStage::OnCreateSubWindowWithOptions(ani_env* env, ani_string name, ani_object options)
+{
+    TLOGI(WmsLogTag::WMS_SUB, "[ANI] OnCreateSubWindowWithOptions in");
+    auto windowScene = GetWindowScene().lock();
+    if (windowScene == nullptr) {
+        TLOGE(WmsLogTag::WMS_SUB, "WindowScene is null");
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    std::string windowName;
+    ani_status window_name = AniWindowUtils::GetStdString(env, name, windowName);
+    if (window_name != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_SUB, "Failed to convert parameter to windowName");
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    sptr<WindowOption> windowOption = new WindowOption();
+    if (!AniWindowUtils::ParseSubWindowOption(env, options, windowOption)) {
+        TLOGE(WmsLogTag::WMS_SUB, "Failed to convert parameter to options");
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    if ((windowOption->GetWindowFlags() & static_cast<uint32_t>(WindowFlag::WINDOW_FLAG_IS_APPLICATION_MODAL)) &&
+        !windowScene->GetMainWindow()->IsPcOrPadFreeMultiWindowMode()) {
+        TLOGE(WmsLogTag::WMS_SUB, "device not support");
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT);
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+
+    if (windowOption->GetWindowTopmost() && !Permission::IsSystemCalling() && !Permission::IsStartByHdcd()) {
+        TLOGE(WmsLogTag::WMS_SUB, "Modal subWindow has topmost, but no system permission");
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_NOT_SYSTEM_APP);
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    std::string aniName = std::move(windowName);
+    windowOption->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    windowOption->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    windowOption->SetOnlySupportSceneBoard(true);
+    auto window = windowScene->CreateWindow(aniName, windowOption);
+    if (window == nullptr) {
+        TLOGE(WmsLogTag::WMS_SUB, "Get window failed");
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, "get window failed");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    TLOGI(WmsLogTag::WMS_SUB, "Create sub window %{public}s end", aniName.c_str());
+    return static_cast<ani_object>(CreateAniWindowObject(env, window));
+}
 }  // namespace Rosen
 }  // namespace OHOS
 
+static void SetWindowRectAutoSave(ani_env* env, ani_object obj, ani_long nativeObj,
+                                  ani_boolean enabled, ani_boolean isSaveBySpecifiedFlag)
+{
+    using namespace OHOS::Rosen;
+    TLOGD(WmsLogTag::WMS_LAYOUT_PC, "[ANI] start");
+    AniWindowStage* windowStage = reinterpret_cast<AniWindowStage*>(nativeObj);
+    if (windowStage == nullptr || windowStage->GetWindowScene().lock() == nullptr) {
+        TLOGD(WmsLogTag::WMS_LAYOUT_PC, "[ANI] windowStage is nullptr");
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+        return;
+    }
+    windowStage->SetWindowRectAutoSave(env, enabled, isSaveBySpecifiedFlag);
+}
+
+static ani_boolean IsWindowRectAutoSave(ani_env* env, ani_object obj, ani_long nativeObj)
+{
+    using namespace OHOS::Rosen;
+    TLOGD(WmsLogTag::WMS_LAYOUT_PC, "[ANI] start");
+    AniWindowStage* windowStage = reinterpret_cast<AniWindowStage*>(nativeObj);
+    if (windowStage == nullptr || windowStage->GetWindowScene().lock() == nullptr) {
+        TLOGD(WmsLogTag::WMS_LAYOUT_PC, "[ANI] windowStage is nullptr");
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+        return ani_boolean(false);
+    }
+    return windowStage->IsWindowRectAutoSave(env);
+}
+
+static void RemoveStartingWindow(ani_env* env, ani_object obj, ani_long nativeObj)
+{
+    using namespace OHOS::Rosen;
+    TLOGD(WmsLogTag::WMS_STARTUP_PAGE, "[ANI] start");
+    AniWindowStage* windowStage = reinterpret_cast<AniWindowStage*>(nativeObj);
+    if (windowStage == nullptr || windowStage->GetWindowScene().lock() == nullptr) {
+        TLOGD(WmsLogTag::WMS_STARTUP_PAGE, "[ANI] windowStage is nullptr");
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+        return;
+    }
+    windowStage->RemoveStartingWindow(env);
+}
+
+static ani_ref WindowGetMainWindow(ani_env* env, ani_object obj, ani_long nativeObj)
+{
+    using namespace OHOS::Rosen;
+    TLOGD(WmsLogTag::DEFAULT, "[ANI]");
+    AniWindowStage* windowStage = reinterpret_cast<AniWindowStage*>(nativeObj);
+    if (windowStage == nullptr || windowStage->GetWindowScene().lock() == nullptr) {
+        TLOGD(WmsLogTag::DEFAULT, "[ANI] windowStage is nullptr");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    return windowStage->GetMainWindow(env);
+}
+
+static ani_ref CreateSubWindow(ani_env* env, ani_object obj, ani_long nativeObj, ani_string name)
+{
+    using namespace OHOS::Rosen;
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    AniWindowStage* windowStage = reinterpret_cast<AniWindowStage*>(nativeObj);
+    if (windowStage == nullptr || windowStage->GetWindowScene().lock() == nullptr) {
+        TLOGD(WmsLogTag::DEFAULT, "[ANI] windowStage is nullptr");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    return windowStage->OnCreateSubWindow(env, name);
+}
+
+extern "C" {
+ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
+{
+    using namespace OHOS::Rosen;
+    ani_status ret;
+    ani_env* env;
+    if ((ret = vm->GetEnv(ANI_VERSION_1, &env)) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] null env");
+        return ANI_NOT_FOUND;
+    }
+
+    ani_class cls = nullptr;
+    if ((ret = env->FindClass("L@ohos/window/window/WindowStageInternal;", &cls)) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] can't find class %{public}u", ret);
+        return ANI_NOT_FOUND;
+    }
+    std::array methods = {
+        ani_native_function {"setWindowRectAutoSave", "JZZ:V",
+            reinterpret_cast<void *>(SetWindowRectAutoSave)},
+        ani_native_function {"isWindowRectAutoSave", "J:Z",
+            reinterpret_cast<void *>(IsWindowRectAutoSave)},
+        ani_native_function {"removeStartingWindow", "J:V",
+            reinterpret_cast<void *>(RemoveStartingWindow)},
+        ani_native_function {"loadContentSync",
+            "JLstd/core/String;Larkui/stateManagement/storage/localStorage/LocalStorage;:V",
+            reinterpret_cast<void *>(AniWindowStage::LoadContent)},
+        ani_native_function {"disableWindowDecorSync", nullptr,
+            reinterpret_cast<void *>(AniWindowStage::DisableWindowDecor)},
+        ani_native_function {"setShowOnLockScreenSync",
+            nullptr, reinterpret_cast<void *>(AniWindowStage::SetShowOnLockScreen)},
+        ani_native_function {"getMainWindowSync", "J:L@ohos/window/window/Window;",
+            reinterpret_cast<void *>(WindowGetMainWindow)},
+        ani_native_function {"createSubWindowSync", "JLstd/core/String;:L@ohos/window/window/Window;",
+            reinterpret_cast<void *>(CreateSubWindow)},
+        ani_native_function {"onSync", nullptr,
+            reinterpret_cast<void *>(AniWindowStage::RegisterWindowCallback)},
+        ani_native_function {"offSync", nullptr,
+            reinterpret_cast<void *>(AniWindowStage::UnregisterWindowCallback)},
+        ani_native_function {"getSubWindowSync", "J:Lescompat/Array",
+            reinterpret_cast<void *>(AniWindowStage::GetSubWindow)},
+        ani_native_function {"createSubWindowWithOptionsSync",
+            "JLstd/core/String;L@ohos/window/window/SubWindowOptions;:L@ohos/window/window/Window",
+            reinterpret_cast<void *>(AniWindowStage::CreateSubWindowWithOptions)},
+    };
+    for (auto method : methods) {
+        if ((ret = env->Class_BindNativeMethods(cls, &method, 1u)) != ANI_OK) {
+            TLOGE(WmsLogTag::DEFAULT, "[ANI] bind window method fail %{public}u, %{public}s, %{public}s",
+                ret, method.name, method.signature);
+            return ANI_NOT_FOUND;
+        }
+    }
+    *result = ANI_VERSION_1;
+
+    AniWindowManager::AniWindowManagerInit(env);
+    OHOS::Rosen::ANI_Window_Constructor(vm, result);
+    return ANI_OK;
+}
+}
