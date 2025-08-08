@@ -3619,7 +3619,7 @@ void ScreenSessionManagerProxy::NotifyScreenConnectCompletion(ScreenId screenId)
         TLOGE(WmsLogTag::DMS, "Write screenId failed");
         return;
     }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_SCREEN_CONNECT_COMPLETION),
+    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_NOTIFY_SCREEN_CONNECT_COMPLETION),
         data, reply, option) != ERR_NONE) {
         TLOGE(WmsLogTag::DMS, "SendRequest failed");
         return;
