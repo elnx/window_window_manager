@@ -15,6 +15,7 @@
 #include "js_fb_window_controller.h"
 
 #include <memory>
+#include <algorithm>
 
 #include "color_parser.h"
 #include "floating_ball_manager.h"
@@ -398,6 +399,21 @@ napi_value JsFbController::CheckParams(napi_env env, const FbOption& option)
         napi_throw(env, AbilityRuntime::CreateJsError(env,
             static_cast<int32_t>(WmErrorCode::WM_ERROR_FB_PARAM_INVALID), "current template need icon"));
         return nullptr;
+    }
+    if (option.GetTemplate() == static_cast<uint32_t>(FloatingBallTemplate::EMPHATIC)) {
+        if (option.GetIcon() == nullptr) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "Template %{public}u need icon.", option.GetTemplate());
+            napi_throw(env, AbilityRuntime::CreateJsError(env,
+                static_cast<int32_t>(WmErrorCode::WM_ERROR_FB_PARAM_INVALID), "Current template need icon"));
+            return nullptr;
+        }
+        const std::string title = option.GetTitle();
+        if (std::any_of(title.begin(), title.end(), [](unsigned const char c){ return !std::isdigit(c); })) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "The title of template %{public}u must be a number.", option.GetTemplate());
+            napi_throw(env, AbilityRuntime::CreateJsError(env,
+                static_cast<int32_t>(WmErrorCode::WM_ERROR_FB_PARAM_INVALID), "current template need number title"));
+            return nullptr;
+        }
     }
     return NapiGetUndefined(env);
 }
