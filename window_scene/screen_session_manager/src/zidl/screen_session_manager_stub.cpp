@@ -1074,7 +1074,7 @@ int32_t ScreenSessionManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& 
             NotifyFoldToExpandCompletion(foldToExpand);
             break;
         }
-        case DisplayManagerMessage::TRANS_ID_SCREEN_CONNECT_COMPLETION: {
+        case DisplayManagerMessage::TRANS_ID_NOTIFY_SCREEN_CONNECT_COMPLETION: {
             ScreenId screenId = static_cast<ScreenId>(data.ReadUint64());
             NotifyScreenConnectCompletion(screenId);
             break;
