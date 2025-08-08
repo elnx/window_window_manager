@@ -34,6 +34,7 @@ const std::string MULTI_SCREEN_EXIT_STR = "exit";
 const std::string MULTI_SCREEN_ENTER_STR = "enter";
 constexpr int32_t MULTI_SCREEN_EXIT = 0;
 constexpr int32_t MULTI_SCREEN_ENTER = 1;
+constexpr uint32_t SCREEN_CONNECT_TIMEOUT = 500;
 }
 MultiScreenManager::MultiScreenManager()
 {
@@ -148,6 +149,10 @@ DMError MultiScreenManager::PhysicalScreenUniqueSwitch(const std::vector<ScreenI
     TLOGW(WmsLogTag::DMS, "enter screen size: %{public}u",
         static_cast<uint32_t>(screenIds.size()));
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "dms:PhysicalScreenUniqueSwitch start");
+    {
+        std::unique_lock<std::mutex> lock(uniqueScreenMutex_);
+        uniqueScreenTimeoutMap_.clear();
+    }
     for (ScreenId physicalScreenId : screenIds) {
         auto screenSession = ScreenSessionManager::GetInstance().GetScreenSession(physicalScreenId);
         if (screenSession == nullptr) {
@@ -158,6 +163,17 @@ DMError MultiScreenManager::PhysicalScreenUniqueSwitch(const std::vector<ScreenI
         screenSession->ReuseDisplayNode(config);
         screenSession->SetVirtualPixelRatio(screenSession->GetScreenProperty().GetDefaultDensity());
         ScreenSessionManager::GetInstance().OnVirtualScreenChange(physicalScreenId, ScreenEvent::CONNECTED);
+        std::unique_lock<std::mutex> lock(uniqueScreenMutex_);
+        TLOGI(WmsLogTag::DMS, "innerName: %{public}s", screenSession->GetInnerName().c_str());
+        if ((screenSession != nullptr) && (screenSession->GetInnerName() == "CustomScbScreen")) {
+            uniqueScreenTimeoutMap_[physicalScreenId] = true;
+            if (uniqueScreenCV_.wait_for(lock, std::chrono::milliseconds(SCREEN_CONNECT_TIMEOUT))
+                == std::cv_status::timeout) {
+                uniqueScreenTimeoutMap_[physicalScreenId] = false;
+                TLOGE(WmsLogTag::DMS, "wait for unique screen connect timeout, screenId:%{public}" PRIu64,
+                    physicalScreenId);
+            }
+        }
         ScreenSessionManager::GetInstance().RemoveScreenCastInfo(physicalScreenId);
         ScreenSessionManager::GetInstance().NotifyScreenChanged(
             screenSession->ConvertToScreenInfo(), ScreenChangeEvent::SCREEN_SOURCE_MODE_CHANGE);
@@ -195,6 +211,10 @@ DMError MultiScreenManager::VirtualScreenUniqueSwitch(sptr<ScreenSession> screen
     ScreenSessionManager::GetInstance().ChangeScreenGroup(group, screenIds, startPoints,
         true, ScreenCombination::SCREEN_UNIQUE);
 
+    {
+        std::unique_lock<std::mutex> lock(uniqueScreenMutex_);
+        uniqueScreenTimeoutMap_.clear();
+    }
     for (ScreenId uniqueScreenId : screenIds) {
         auto uniqueScreen = ScreenSessionManager::GetInstance().GetScreenSession(uniqueScreenId);
         if (uniqueScreen != nullptr) {
@@ -207,10 +227,32 @@ DMError MultiScreenManager::VirtualScreenUniqueSwitch(sptr<ScreenSession> screen
         ScreenSessionManager::GetInstance().RemoveScreenCastInfo(uniqueScreenId);
         // virtual screen create callback to notify scb
         ScreenSessionManager::GetInstance().OnVirtualScreenChange(uniqueScreenId, ScreenEvent::CONNECTED);
+        TLOGI(WmsLogTag::DMS, "innername: %{public}s", uniqueScreen->GetInnerName().c_str());
+        if ((uniqueScreen != nullptr) && (uniqueScreen->GetInnerName() == "CustomScbScreen")) {
+            uniqueScreenTimeoutMap_[physicalScreenId] = true;
+            if (uniqueScreenCV_.wait_for(lock, std::chrono::milliseconds(SCREEN_CONNECT_TIMEOUT))
+                == std::cv_status::timeout) {
+                uniqueScreenTimeoutMap_[physicalScreenId] = false;
+                TLOGE(WmsLogTag::DMS, "wait for screen connect timeout, screenId:%{public}" PRIu64,
+                    physicalScreenId);
+            }
+        }
     }
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "dms:VirtualScreenUniqueSwitch end");
     TLOGW(WmsLogTag::DMS, "to unique and notify scb end");
     return DMError::DM_OK;
+}
+
+void MultiScreenManager::NotifyScreenConnectCompletion(ScreenId screenId)
+{
+    std::unique_lock<std::mutex> lock(uniqueScreenMutex_);
+    TLOGI(WmsLogTag::DMS, "ENTER, screenId:%{public}" PRIu64, screenId);
+    auto it = uniqueScreenTimeoutMap_.find(screenId);
+    if (it != uniqueScreenTimeoutMap_.end()) {
+        if (it->second) {
+            uniqueScreenCV_.notify_all();
+        }
+    }
 }
 
 static void AddUniqueScreenDisplayId(std::vector<DisplayId>& displayIds,
