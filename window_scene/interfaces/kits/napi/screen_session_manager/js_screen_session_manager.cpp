@@ -888,7 +888,7 @@ napi_value JsScreenSessionManager::OnNotifyFoldToExpandCompletion(napi_env env, 
     return NapiGetUndefined(env);
 }
 
-napi_value JsScreenSessionManager::OnNotifyScreenConnectCompletion(napi_env, env, const napi_callback_info info)
+napi_value JsScreenSessionManager::OnNotifyScreenConnectCompletion(napi_env env, const napi_callback_info info)
 {
     TLOGD(WmsLogTag::DMS, "[NAPI]OnNotifyScreenConnectCompletion");
     size_t argc = ARGC_ONE;
