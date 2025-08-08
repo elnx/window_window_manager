@@ -461,7 +461,7 @@ bool KeyboardSession::CheckIfNeedRaiseCallingSession(sptr<SceneSession> callingS
     bool isFreeMultiWindowMode = callingSession->IsFreeMultiWindowMode();
     bool isMidScene = callingSession->GetIsMidScene();
     if (isCallingSessionFloating && isMainOrParentFloating && !isMidScene &&
-        (systemConfig_.IsPhoneWindow() || (systemConfig_.IsPadWindow() && !isFreeMultiWindowMode))) {
+        ((systemConfig_.IsPhoneWindow() || systemConfig_.IsPadWindow()) && !isFreeMultiWindowMode)) {
         TLOGI(WmsLogTag::WMS_KEYBOARD, "No need to raise calling session in float window");
         return false;
     }
