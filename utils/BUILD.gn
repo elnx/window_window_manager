@@ -223,6 +223,7 @@ ohos_shared_library("libwmutil") {
     "src/window_frame_trace_impl.cpp",
     "src/window_property.cpp",
     "src/window_transition_info.cpp",
+    "src/js_err_utils.cpp",
   ]
 
   configs = [
