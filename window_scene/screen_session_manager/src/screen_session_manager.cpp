@@ -5530,7 +5530,7 @@ void ScreenSessionManager::NotifyScreenConnectCompletion(ScreenId screenId)
     TLOGI(WmsLogTag::DMS, "ENTER, screenId:%{public}" PRIu64, screenId);
     if (!SessionPermission::IsSystemCalling() && !SessionPermission::IsStartByHdcd()) {
         TLOGE(WmsLogTag::DMS, "permission denied!");
-        return DMError::DM_ERROR_NOT_SYSTEM_APP;
+        return;
     }
     MultiScreenManager::GetInstance().NotifyScreenConnectCompletion(screenId);
 #endif
