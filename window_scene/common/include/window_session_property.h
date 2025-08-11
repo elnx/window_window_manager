@@ -270,6 +270,8 @@ public:
      */
     void SetUseControlStateToProperty(bool isUseControlState);
     bool GetUseControlStateFromProperty() const;
+    void SetMissionInfo(const MissionInfo& missionInfo);
+    MissionInfo GetMissionInfo() const;
 
     /*
      * UIExtension
@@ -567,6 +569,8 @@ private:
      */
     mutable std::mutex lifecycleUseControlMutex_;
     bool isUseControlState_ = false;
+    MissionInfo missionInfo_;
+    mutable std::mutex missionInfoMutex_;
     
     /*
      * Window Property
