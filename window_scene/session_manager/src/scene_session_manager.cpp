@@ -7579,7 +7579,8 @@ bool SceneSessionManager::CheckClickFocusIsDownThroughFullScreen(const sptr<Scen
     const sptr<SceneSession>& sceneSession, FocusChangeReason reason)
 {
     if (focusedSession->GetWindowType() != WindowType::WINDOW_TYPE_GLOBAL_SEARCH &&
-        focusedSession->GetWindowType() != WindowType::WINDOW_TYPE_NEGATIVE_SCREEN) {
+        focusedSession->GetWindowType() != WindowType::WINDOW_TYPE_NEGATIVE_SCREEN &&
+        !focusedSession->IsFullScreenSystemPanel()) {
         return false;
     }
     if (reason != FocusChangeReason::CLICK || !focusedSession->GetBlockingFocus()) {
