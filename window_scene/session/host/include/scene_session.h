@@ -987,8 +987,6 @@ protected:
     virtual void NotifyUpdateFloatingBall(const FloatingBallTemplateInfo& fbTemplateInfo) {};
     virtual void NotifyStopFloatingBall() {};
     virtual void NotifyRestoreFloatingBallMainWindow(const std::shared_ptr<AAFwk::Want>& want) {};
-    uint64_t fbClickTime_ = 0;
-    std::mutex fbClickMutex_;
     FloatingBallTemplateInfo fbTemplateInfo_ = {};
 
     /*
