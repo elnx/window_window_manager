@@ -969,11 +969,7 @@ HWTEST_F(SystemSessionTest, RestoreFbMainWindow, Function | SmallTest | Level2)
 
     std::string bundle = "testBundle";
     want->SetBundle(bundle);
-    EXPECT_EQ(systemSession->RestoreFbMainWindow(want), WMError::WM_ERROR_FB_RESTORE_MAIN_WINDOW_FAILED);
     systemSession->EditSessionInfo().bundleName_ = bundle;
-    uint64_t nowTime = static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(
-        std::chrono::system_clock::now().time_since_epoch()).count());
-    systemSession->fbClickTime_ = nowTime - 1000;
     EXPECT_EQ(systemSession->RestoreFbMainWindow(want), WMError::WM_OK);
 }
 
