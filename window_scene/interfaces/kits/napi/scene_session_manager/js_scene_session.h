@@ -39,6 +39,7 @@ enum class ListenerFuncType : uint32_t {
     SESSION_PIP_CONTROL_STATUS_CHANGE_CB,
     SESSION_AUTO_START_PIP_CB,
     CREATE_SUB_SESSION_CB,
+    CLEAR_SUB_SESSION_CB,
     BIND_DIALOG_TARGET_CB,
     RAISE_TO_TOP_CB,
     RAISE_TO_TOP_POINT_DOWN_CB,
@@ -219,6 +220,7 @@ private:
     void ProcessBufferAvailableChangeRegister();
     void ProcessSessionEventRegister();
     void ProcessCreateSubSessionRegister();
+    void ProcessClearSubSessionRegister();
     void ProcessBindDialogTargetRegister();
     void ProcessSessionRectChangeRegister();
     void ProcessSessionPiPControlStatusChangeRegister();
@@ -275,6 +277,7 @@ private:
     void OnBufferAvailableChange(const bool isBufferAvailable);
     void OnSessionEvent(uint32_t eventId, const SessionEventParam& param);
     void OnCreateSubSession(const sptr<SceneSession>& sceneSession);
+    void OnClearSubSession(int32_t subPersistentId);
     void OnBindDialogTarget(const sptr<SceneSession>& sceneSession);
     void OnSessionRectChange(const WSRect& rect, const SizeChangeReason& reason = SizeChangeReason::UNDEFINED);
     void OnSessionPiPControlStatusChange(WsPiPControlType controlType, WsPiPControlStatus status);
