@@ -501,16 +501,6 @@ WMError SystemSession::RestoreFbMainWindow(const std::shared_ptr<AAFwk::Want>& w
                 session->GetSessionInfo().bundleName_.c_str(), want->GetBundle().c_str());
             return WMError::WM_ERROR_FB_RESTORE_MAIN_WINDOW_FAILED;
         }
-        uint64_t nowTime = static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(
-            std::chrono::system_clock::now().time_since_epoch()).count());
-        {
-            std::lock_guard<std::mutex> lock(session->fbClickMutex_);
-            if (nowTime - session->fbClickTime_ >= FLOATING_BALL_CLICK_INTERVAL) {
-                TLOGNW(WmsLogTag::WMS_SYSTEM, "%{public}s Start time is too long from click, deny", where);
-                return WMError::WM_ERROR_FB_RESTORE_MAIN_WINDOW_FAILED;
-            }
-            session->fbClickTime_ = 0;
-        }
         TLOGNI(WmsLogTag::WMS_SYSTEM,
             "%{public}s restore window, bundle %{public}s, ability %{public}s, session bundle %{public}s",
             where, want->GetBundle().c_str(), want->GetElement().GetAbilityName().c_str(),
@@ -578,10 +568,6 @@ WSError SystemSession::SendFbActionEvent(const std::string& action)
     TLOGI(WmsLogTag::WMS_SYSTEM, "action: %{public}s", action.c_str());
     if (!sessionStage_) {
         return WSError::WS_ERROR_NULLPTR;
-    }
-    if (action == FB_CLICK_EVENT) {
-        fbClickTime_ = static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(
-            std::chrono::system_clock::now().time_since_epoch()).count());
     }
     return sessionStage_->SendFbActionEvent(action);
 }
