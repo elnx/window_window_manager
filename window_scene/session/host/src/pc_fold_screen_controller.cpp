@@ -412,8 +412,7 @@ void PcFoldScreenController::UpdateDockAutoHideState(bool isDockAutoHide)
         TLOGNI(WmsLogTag::WMS_LAYOUT_PC, "%{public}s id: %{public}d, mode: %{public}d",
             where, controller->GetPersistentId(), isDockAutoHide);
         controller->isDockAutoHide_ = isDockAutoHide;
-        }, 
-           __func__);
+    }, __func__);
 }
 
 void PcFoldScreenController::SetFullScreenWaterfallMode(bool isFullScreenWaterfallMode)
