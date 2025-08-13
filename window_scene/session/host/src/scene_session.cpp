@@ -3678,12 +3678,9 @@ void SceneSession::ThrowSlipToFullScreen(WSRect& endRect, WSRect& rect)
     if (pcFoldScreenController_ == nullptr) {
         return;
     }
-
-    bool needSetFullScreen = pcFoldScreenController_->IsStartFullScreen();
-    int32_t statusBarHeight = IsLayoutFullScreen() || (pcFoldScreenController_->IsDockAutoHide() &&
-        needSetFullScreen) ? 0 : GetStatusBarHeight();
-    int32_t dockHeight = IsLayoutFullScreen() || (pcFoldScreenController_->IsDockAutoHide() &&
-        needSetFullScreen) ? 0 : GetDockHeight();
+    
+    int32_t statusBarHeight = IsLayoutFullScreen() ? 0 : GetStatusBarHeight();
+    int32_t dockHeight = IsLayoutFullScreen() ? 0 : GetDockHeight();
     // maximize end rect and notify last rect
     throwSlipToFullScreenAnimCount_.fetch_add(1);
     pcFoldScreenController_->ResizeToFullScreen(endRect, statusBarHeight, dockHeight);
@@ -3731,8 +3728,11 @@ bool SceneSession::MoveUnderInteriaAndNotifyRectChange(WSRect& rect, SizeChangeR
         return false;
     }
     CompatibilityModeWindowScaleTransfer(rect, true);
-    int32_t statusBarHeight = IsLayoutFullScreen() ? 0 : GetStatusBarHeight();
-    int32_t dockHeight = IsLayoutFullScreen() ? 0 : GetDockHeight();
+    bool needSetFullScreen = pcFoldScreenController_->IsStartFullScreen();
+    int32_t statusBarHeight = IsLayoutFullScreen() || (pcFoldScreenController_->IsDockAutoHide() &&
+        needSetFullScreen) ? 0 : GetStatusBarHeight();
+    int32_t dockHeight = IsLayoutFullScreen() || (pcFoldScreenController_->IsDockAutoHide() &&
+        needSetFullScreen) ? 0 : GetDockHeight();
     bool ret = pcFoldScreenController_->ThrowSlip(GetScreenId(), rect, statusBarHeight, dockHeight);
     if (!ret) {
         TLOGD(WmsLogTag::WMS_LAYOUT_PC, "no throw slip");
