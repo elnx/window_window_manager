@@ -3678,7 +3678,7 @@ void SceneSession::ThrowSlipToFullScreen(WSRect& endRect, WSRect& rect)
     if (pcFoldScreenController_ == nullptr) {
         return;
     }
-    
+
     int32_t statusBarHeight = IsLayoutFullScreen() ? 0 : GetStatusBarHeight();
     int32_t dockHeight = IsLayoutFullScreen() ? 0 : GetDockHeight();
     // maximize end rect and notify last rect
