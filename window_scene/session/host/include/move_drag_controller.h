@@ -44,6 +44,9 @@ const uint32_t WINDOW_HOT_AREA_TYPE_UNDEFINED = 0;
 const int32_t POSITIVE_CORRELATION = 1;
 const int32_t NEGATIVE_CORRELATION = -1;
 
+constexpr int32_t INVALID_POINTER_ID = -1;
+constexpr int32_t INVALID_POINTER_TYPE = -1;
+
 enum class MoveDirection : uint32_t {
     UNKNOWN,
     LEFT_TO_RIGHT,
@@ -155,8 +158,8 @@ public:
 
 private:
     struct MoveDragProperty {
-        int32_t pointerId_ = -1;
-        int32_t pointerType_ = -1;
+        int32_t pointerId_ = INVALID_POINTER_ID;
+        int32_t pointerType_ = INVALID_POINTER_TYPE;
         int32_t originalPointerPosX_ = -1;
         int32_t originalPointerPosY_ = -1;
         // the x coordinate of the pointer related to the active window
@@ -172,13 +175,13 @@ private:
 
         bool isEmpty() const
         {
-            return (pointerId_ == -1 && originalPointerPosX_ == -1 && originalPointerPosY_ == -1);
+            return pointerId_ == INVALID_POINTER_ID && originalPointerPosX_ == -1 && originalPointerPosY_ == -1;
         }
     };
 
     struct MoveTempProperty {
-        int32_t pointerId_ = -1;
-        int32_t pointerType_ = -1;
+        int32_t pointerId_ = INVALID_POINTER_ID;
+        int32_t pointerType_ = INVALID_POINTER_TYPE;
         int32_t lastDownPointerPosX_ = -1;
         int32_t lastDownPointerPosY_ = -1;
         int32_t lastDownPointerWindowX_ = -1;
@@ -188,7 +191,7 @@ private:
 
         bool isEmpty() const
         {
-            return (pointerId_ == -1 && lastDownPointerPosX_ == -1 && lastDownPointerPosY_ == -1);
+            return pointerId_ == INVALID_POINTER_ID && lastDownPointerPosX_ == -1 && lastDownPointerPosY_ == -1;
         }
     };
 
@@ -275,8 +278,8 @@ private:
         int32_t sourceType, const WSRect& winRect);
     void CalculateStartRectExceptHotZone(float vpr, const WSRect& winRect);
     WSError UpdateMoveTempProperty(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
-    bool CheckDragEventLegal(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
-        const sptr<WindowSessionProperty> property);
+    bool CheckDragEventLegal(
+        const std::shared_ptr<MMI::PointerEvent>& pointerEvent, const sptr<WindowSessionProperty>& property);
     void ResSchedReportData(int32_t type, bool onOffTag);
     void NotifyWindowInputPidChange(bool isServerPid);
 
@@ -284,6 +287,9 @@ private:
      * Cross Display Move Drag
      */
     std::pair<int32_t, int32_t> CalcUnifiedTranslate(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
+
+    bool IsPointerConsistent(
+        int32_t startPointerId, int32_t startPointerType, int32_t currentPointerId, int32_t currentPointerType) const;
 
     bool isStartMove_ = false;
     bool isStartDrag_ = false;
