@@ -52,7 +52,9 @@ public:
     RSAnimationTimingCurve GetThrowSlipTimingCurve();
 
     void UpdateFullScreenWaterfallMode(bool isWaterfallMode);
+    void UpdateDockAutoHideState(bool isDockAutoHide);
     bool IsFullScreenWaterfallMode() const { return isFullScreenWaterfallMode_; }
+    bool IsDockAutoHide() const { return isDockAutoHide_; }
     void SetFullScreenWaterfallMode(bool isFullScreenWaterfallMode);
     void UpdateRect();
     void RegisterFullScreenWaterfallModeChangeCallback(std::function<void(bool isWaterfallMode)>&& func);
@@ -97,6 +99,7 @@ private:
      */
     void ExecuteFullScreenWaterfallModeChangeCallback();
     bool isFullScreenWaterfallMode_ { false };
+    bool isDockAutoHide_ { false };
     bool lastSupportEnterWaterfallMode_ { false };
     bool supportEnterWaterfallMode_ { false };
     bool maskSupportEnterWaterfallMode_ { false };

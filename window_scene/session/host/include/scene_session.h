@@ -794,6 +794,7 @@ public:
      * PC Fold Screen
      */
     void UpdateFullScreenWaterfallMode(bool isWaterfallMode);
+    void UpdateDockAutoHideState(bool isWaterfallMode);
     void RegisterFullScreenWaterfallModeChangeCallback(std::function<void(bool isWaterfallMode)>&& func);
     void OnThrowSlipAnimationStateChange(bool isAnimating, bool isFullScreen);
     void RegisterThrowSlipAnimationStateChangeCallback(std::function<void(bool isAnimating, bool isFullScreen)>&& func);
