@@ -310,6 +310,8 @@ napi_value JsSceneSessionManager::Init(napi_env env, napi_value exportObj)
         JsSceneSessionManager::SupportZLevel);
     BindNativeFunction(env, exportObj, "setSupportFunctionType", moduleName,
         JsSceneSessionManager::SetSupportFunctionType);
+    BindNativeFunction(env, exportObj, "setDeviceType", moduleName,
+        JsSceneSessionManager::SetDeviceType);
     BindNativeFunction(env, exportObj, "getApplicationInfo", moduleName,
         JsSceneSessionManager::GetApplicationInfo);
     BindNativeFunction(env, exportObj, "updateRecentMainSessionList", moduleName,
@@ -3638,6 +3640,39 @@ napi_value JsSceneSessionManager::SupportSnapshotAllSessionStatus(napi_env env, 
 napi_value JsSceneSessionManager::OnSupportSnapshotAllSessionStatus(napi_env env, napi_callback_info info)
 {
     SceneSessionManager::GetInstance().ConfigSupportSnapshotAllSessionStatus();
+    return NapiGetUndefined(env);
+}
+
+napi_value JsSceneSessionManager::SetDeviceType(napi_env env, napi_callback_info info)
+{
+    TLOGI(WmsLogTag::WMS_LIFE, "[NAPI]");
+    JsSceneSessionManager* me = CheckParamsAndGetThis<JsSceneSessionManager>(env, info);
+    return (me != nullptr) ? me->OnSetDeviceType(env, info) : nullptr;
+}
+
+napi_value JsSceneSessionManager::OnSetDeviceType(napi_env env, napi_callback_info info)
+{
+    size_t argc = ARGC_ONE;
+    napi_value argv[ARGC_ONE] = {nullptr};
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+
+    if (argc < ARGC_ONE) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Argc is invalid: %{public}zu", argc);
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+            "Input parameter is missing or invalid"));
+        return NapiGetUndefined(env);
+    }
+
+    uint32_t deviceTypeValue = 0;
+    if (!ConvertFromJsValue(env, argv[0], deviceTypeValue)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Failed to convert parameter to deviceTypeValue");
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+            "Input parameter is missing or invalid"));
+        return NapiGetUndefined(env);
+    }
+
+    CurrentDeviceType deviceType = static_cast<CurrentDeviceType>(deviceTypeValue);
+    SceneSessionManager::GetInstance().SetDeviceType(deviceType);
     return NapiGetUndefined(env);
 }
 

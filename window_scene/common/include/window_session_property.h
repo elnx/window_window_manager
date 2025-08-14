@@ -793,6 +793,7 @@ struct SystemSessionConfig : public Parcelable {
     bool skipRedundantWindowStatusNotifications_ = false;
     uint32_t supportFunctionType_ = 0;
     bool supportSnapshotAllSessionStatus_ = false;
+    CurrentDeviceType deviceType_ = CurrentDeviceType::INVALID_TYPE;
 
     virtual bool Marshalling(Parcel& parcel) const override
     {

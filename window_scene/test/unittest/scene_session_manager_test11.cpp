@@ -1680,6 +1680,21 @@ HWTEST_F(SceneSessionManagerTest11, GetFbPanelWindowId, TestSize.Level1)
     MockAccesstokenKit::MockAccessTokenKitRet(-1);
     ssm_->sceneSessionMap_.clear();
 }
+
+/**
+ * @tc.name: SetDeviceType
+ * @tc.desc: test function : SetDeviceType
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest11, SetDeviceType, TestSize.Level0)
+{
+    ASSERT_NE(nullptr, ssm_);
+
+    CurrentDeviceType deviceType = CurrentDeviceType::PHONE_TYPE;
+    ssm_->SetDeviceType(deviceType);
+
+    EXPECT_EQ(ssm_->systemConfig_.deviceType_, CurrentDeviceType::PHONE_TYPE);
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS
