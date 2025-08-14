@@ -4110,7 +4110,8 @@ bool SceneSessionManager::CheckSystemWindowPermission(const sptr<WindowSessionPr
         return SessionPermission::VerifyCallingPermission(PermissionConstants::PERMISSION_FLOATING_BALL);
     }
     if (type == WindowType::WINDOW_TYPE_FLOAT) {
-        bool isPhoneOrPad = systemConfig_.IsPadWindow() || systemConfig_.IsPhoneWindow();
+        bool isPhoneOrPad = systemConfig_.deviceType_ == CurrentDeviceType::PHONE_TYPE ||
+            systemConfig_.deviceType_ == CurrentDeviceType::PAD_TYPE;
         // WINDOW_TYPE_FLOAT could be created with the corresponding permission
         if (SessionPermission::VerifyCallingPermission("ohos.permission.SYSTEM_FLOAT_WINDOW") &&
             (SessionPermission::IsSystemCalling() || SessionPermission::IsStartByHdcd() ||
@@ -10206,6 +10207,14 @@ sptr<SceneSession> SceneSessionManager::FindMainWindowWithToken(sptr<IRemoteObje
         return nullptr;
     }
     return iter->second;
+}
+
+void SceneSessionManager::SetDeviceType(CurrentDeviceType deviceType)
+{
+    auto task = [this, deviceType] {
+        systemConfig_.deviceType_ = deviceType;
+    };
+    taskScheduler_->PostAsyncTask(task, "SetDeviceType"); 
 }
 
 WSError SceneSessionManager::BindDialogSessionTarget(uint64_t persistentId, sptr<IRemoteObject> targetToken)

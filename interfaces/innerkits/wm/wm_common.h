@@ -2875,6 +2875,12 @@ enum class RecentSessionState : uint32_t {
     END,
 };
 
+enum class CurrentDeviceType : uint32_t {
+    INVALID_TYPE = 0,
+    PHONE_TYPE = 1,
+    PAD_TYPE = 2,
+};
+
 /**
  * @struct RecentSessionInfo
  *
