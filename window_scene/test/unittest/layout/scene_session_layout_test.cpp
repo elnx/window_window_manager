@@ -1135,6 +1135,24 @@ HWTEST_F(SceneSessionLayoutTest, RegisterAppHookWindowInfoFunc, TestSize.Level1)
     sceneSession->RegisterAppHookWindowInfoFunc(nullptr);
     ASSERT_NE(sceneSession->getHookWindowInfoFunc_, nullptr);
 }
+
+/**
+ * @tc.name: GetWindowDragMoveMountedNode01
+ * @tc.desc: GetWindowDragMoveMountedNode
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionLayoutTest, GetWindowDragMoveMountedNode01, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "GetWindowDragMoveMountedNode";
+    info.bundleName_ = "GetWindowDragMoveMountedNode";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    auto rsNode = session->GetWindowDragMoveMountedNode(0, 0);
+    EXPECT_NE(rsNode, nullptr);
+    rsNode = session->GetWindowDragMoveMountedNode(std::numeric_limits<uint32_t>::max(), 0);
+    EXPECT_EQ(rsNode, nullptr);
+}
+
 } // namespace
 } // namespace Rosen
 } // namespace OHOS
