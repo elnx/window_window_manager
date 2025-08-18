@@ -1,6 +1,7 @@
 # Window Manager
 
 ## Introduction
+huawei
 
 The Window Manager subsystem provides basic capabilities of window and display management. It is the basis for UI display. The following figure shows the architecture of the Window Manager subsystem.
 
