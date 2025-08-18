@@ -4161,7 +4161,7 @@ napi_value JsWindow::OnSetTouchableAreas(napi_env env, napi_callback_info info)
     if (windowToken_ == nullptr) {
         TLOGE(WmsLogTag::WMS_EVENT, "WindowToken_ is nullptr");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-            "[window][setTouchableAreas]msg:widnow is nullptr");
+            "[window][setTouchableAreas]msg:widnow is null");
     }
     Rect windowRect = windowToken_->GetRect();
     std::vector<Rect> touchableAreas;
@@ -4176,7 +4176,7 @@ napi_value JsWindow::OnSetTouchableAreas(napi_env env, napi_callback_info info)
             if (weakWindow == nullptr) {
                 TLOGE(WmsLogTag::WMS_EVENT, "CompleteCallback window is nullptr");
                 task.Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-                    "[window][setTouchableAreas]msg:widnow is nullptr"));
+                    "[window][setTouchableAreas]msg:widnow is null"));
                 return;
             }
             WMError ret = weakWindow->SetTouchHotAreas(touchableAreas);
