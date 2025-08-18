@@ -4161,7 +4161,7 @@ napi_value JsWindow::OnSetTouchableAreas(napi_env env, napi_callback_info info)
     if (windowToken_ == nullptr) {
         TLOGE(WmsLogTag::WMS_EVENT, "WindowToken_ is nullptr");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-            "[window][setTouchableAreas]msg:widnow is null");
+            "[window][setTouchableAreas]msg:window is null");
     }
     Rect windowRect = windowToken_->GetRect();
     std::vector<Rect> touchableAreas;
@@ -4176,7 +4176,7 @@ napi_value JsWindow::OnSetTouchableAreas(napi_env env, napi_callback_info info)
             if (weakWindow == nullptr) {
                 TLOGE(WmsLogTag::WMS_EVENT, "CompleteCallback window is nullptr");
                 task.Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-                    "[window][setTouchableAreas]msg:widnow is null"));
+                    "[window][setTouchableAreas]msg:window is null"));
                 return;
             }
             WMError ret = weakWindow->SetTouchHotAreas(touchableAreas);
@@ -4525,7 +4525,7 @@ napi_value JsWindow::OnKeepKeyboardOnFocus(napi_env env, napi_callback_info info
     if (windowToken_ == nullptr) {
         WLOGFE("WindowToken_ is nullptr");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-            "[window][OnKeepKeyboardOnFocus]msg:WindowToken_ is nullptr");
+            "[window][OnKeepKeyboardOnFocus]msg:WindowToken_ is null");
     }
     if (!WindowHelper::IsSystemWindow(windowToken_->GetType()) &&
         !WindowHelper::IsSubWindow(windowToken_->GetType())) {
@@ -7240,9 +7240,8 @@ napi_value JsWindow::OnSetExclusivelyHighlighted(napi_env env, napi_callback_inf
             where, window->GetWindowId(), window->GetWindowName().c_str());
     };
     if (napi_status::napi_ok != napi_send_event(env, asyncTask, napi_eprio_high)) {
-        napiAsyncTask->Reject(env, CreateJsError(env,
-            static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY),
-                "[window][setExclusivelyHighlighted]msg: Failed to send event"));
+        napiAsyncTask->Reject(env, CreateJsError(env, static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY),
+            "[window][setExclusivelyHighlighted]msg: Failed to send event"));
     }
     return result;
 }
