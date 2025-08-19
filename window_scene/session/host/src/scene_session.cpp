@@ -4223,6 +4223,73 @@ WSError SceneSession::KeyFrameAnimateEnd()
     return WSError::WS_OK;
 }
 
+std::shared_ptr<Rosen::RSNode> SceneSession::GetWindowDragMoveMountedNode(DisplayId displayId, uint32_t targetZOrder)
+{
+    if (!FindScenePanelRsNodeByZOrderFunc_) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "FindScenePanelRsNodeByZOrderFunc_ is null");
+        return nullptr;
+    }
+    return FindScenePanelRsNodeByZOrderFunc_(displayId, targetZOrder);
+}
+
+void SceneSession::HandleMoveDragSurfaceNodeOnDrag(const std::shared_ptr<RSSurfaceNode>& movedSurfaceNode,
+    uint64_t displayId);
+{
+    if (displayId == moveDragController_->GetMoveDragStartDisplayId()) {
+        continue;
+    }
+    auto screenSession = ScreenSessionManagerClient::GetInstance().GetScreenSessionById(displayId);
+    if (screenSession == nullptr) {
+        TLOGD(WmsLogTag::WMS_LAYOUT, "ScreenSession is null");
+        continue;
+    }
+    bool isStartScreenMainOrExtend = startScreenSession->GetSourceMode() == ScreenSourceMode::SCREEN_MAIN
+        || startScreenSession->GetSourceMode() == ScreenSourceMode::SCREEN_EXTEND;
+    bool isDestScreenMainOrExtend = screenSession->GetSourceMode() == ScreenSourceMode::SCREEN_MAIN
+        || screenSession->GetSourceMode() == ScreenSourceMode::SCREEN_EXTEND;
+    // Not main to extend or extend to main or extend to extend, no need to add cross parent child
+    if (!(isStartScreenMainOrExtend && isDestScreenMainOrExtend)) {
+        TLOGD(WmsLogTag::WMS_LAYOUT, "No need to add cross-parent child elements for out-of-scope situations, "
+            "DisplayId: %{public}" PRIu64, displayId);
+        continue;
+    }
+    auto dragMoveMountedNode = GetWindowDragMoveMountedNode(displayId, this->GetZOrder());
+    if (dragMoveMountedNode == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "dragMoveMountedNode is null");
+        continue;
+    }
+    {
+        AutoRSTransaction trans(movedSurfaceNode->GetRSUIContext());
+        movedSurfaceNode->SetPositionZ(MOVE_DRAG_POSITION_Z);
+        movedSurfaceNode->SetIsCrossNode(true);
+    }
+
+    {
+        AutoRSTransaction trans(dragMoveMountedNode->GetRSUIContext());
+        dragMoveMountedNode->AddCrossScreenChild(movedSurfaceNode, -1, true);
+        TLOGI(WmsLogTag::WMS_LAYOUT, "Add window to display: %{public}" PRIu64 "persistentId: %{public}d",
+            displayId, GetPersistentId());
+    }
+}
+
+void SceneSession::HandleMoveDragSurfaceNodeOnDragEnd(const std::shared_ptr<RSSurfaceNode>& movedSurfaceNode,
+    uint64_t displayId)
+{
+    if (displayId == moveDragController_->GetMoveDragStartDisplayId()) {
+        continue;
+    }
+    auto dragMoveMountedNode = GetWindowDragMoveMountedNode(displayId, this->GetZOrder());
+    if (dragMoveMountedNode == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "dragMoveMountedNode is null");
+        continue;
+    }
+    movedSurfaceNode->SetPositionZ(moveDragController_->GetOriginalPositionZ());
+    dragMoveMountedNode->RemoveCrossScreenChild(movedSurfaceNode);
+    movedSurfaceNode->SetIsCrossNode(false);
+    TLOGI(WmsLogTag::WMS_LAYOUT, "Remove window from display: %{public}" PRIu64 "persistentId: %{public}d",
+        displayId, GetPersistentId());
+}
+
 /** @note @window.drag */
 void SceneSession::HandleMoveDragSurfaceNode(SizeChangeReason reason)
 {
@@ -4239,63 +4306,13 @@ void SceneSession::HandleMoveDragSurfaceNode(SizeChangeReason reason)
     }
     if (reason == SizeChangeReason::DRAG || reason == SizeChangeReason::DRAG_MOVE) {
         for (const auto displayId : moveDragController_->GetNewAddedDisplayIdsDuringMoveDrag()) {
-            if (displayId == moveDragController_->GetMoveDragStartDisplayId()) {
-                continue;
-            }
-            auto screenSession = ScreenSessionManagerClient::GetInstance().GetScreenSessionById(displayId);
-            if (screenSession == nullptr) {
-                TLOGD(WmsLogTag::WMS_LAYOUT, "ScreenSession is null");
-                continue;
-            }
-            bool isStartScreenMainOrExtend = startScreenSession->GetSourceMode() == ScreenSourceMode::SCREEN_MAIN
-                || startScreenSession->GetSourceMode() == ScreenSourceMode::SCREEN_EXTEND;
-            bool isDestScreenMainOrExtend = screenSession->GetSourceMode() == ScreenSourceMode::SCREEN_MAIN
-                || screenSession->GetSourceMode() == ScreenSourceMode::SCREEN_EXTEND;
-            // Not main to extend or extend to main or extend to extend, no need to add cross parent child
-            if (!(isStartScreenMainOrExtend && isDestScreenMainOrExtend)) {
-                TLOGD(WmsLogTag::WMS_LAYOUT, "No need to add cross-parent child elements for out-of-scope situations, "
-                    "DisplayId: %{public}" PRIu64, displayId);
-                continue;
-            }
-
-            {
-                AutoRSTransaction trans(movedSurfaceNode->GetRSUIContext());
-                movedSurfaceNode->SetPositionZ(MOVE_DRAG_POSITION_Z);
-                movedSurfaceNode->SetIsCrossNode(true);
-            }
-
-            {
-                AutoRSTransaction trans(screenSession->GetRSUIContext());
-                TLOGI(WmsLogTag::WMS_LAYOUT, "Add window to display: %{public}" PRIu64, displayId);
-                screenSession->GetDisplayNode()->AddCrossScreenChild(movedSurfaceNode, -1, true);
-            }
-            HandleSubSessionSurfaceNodeByWindowAnchor(reason, screenSession);
+            HandleMoveDragSurfaceNodeOnDrag(movedSurfaceNode, displayId);
+            HandleSubSessionSurfaceNodeByWindowAnchor(reason, displayId);
         }
     } else if (reason == SizeChangeReason::DRAG_END) {
         for (const auto displayId : moveDragController_->GetDisplayIdsDuringMoveDrag()) {
-            if (displayId == moveDragController_->GetMoveDragStartDisplayId()) {
-                continue;
-            }
-            auto screenSession = ScreenSessionManagerClient::GetInstance().GetScreenSessionById(displayId);
-            if (screenSession == nullptr) {
-                TLOGD(WmsLogTag::WMS_LAYOUT, "ScreenSession is null");
-                continue;
-            }
-            bool isStartScreenMainOrExtend = startScreenSession->GetSourceMode() == ScreenSourceMode::SCREEN_MAIN
-                || startScreenSession->GetSourceMode() == ScreenSourceMode::SCREEN_EXTEND;
-            bool isDestScreenMainOrExtend = screenSession->GetSourceMode() == ScreenSourceMode::SCREEN_MAIN
-                || screenSession->GetSourceMode() == ScreenSourceMode::SCREEN_EXTEND;
-            // Not main to extend or extend to main or extend to extend, no need to add cross parent child
-            if (!(isStartScreenMainOrExtend && isDestScreenMainOrExtend)) {
-                TLOGD(WmsLogTag::WMS_LAYOUT, "No need to add cross-parent child elements for out-of-scope situations, "
-                    "DisplayId: %{public}" PRIu64, displayId);
-                continue;
-            }
-            movedSurfaceNode->SetPositionZ(moveDragController_->GetOriginalPositionZ());
-            screenSession->GetDisplayNode()->RemoveCrossScreenChild(movedSurfaceNode);
-            movedSurfaceNode->SetIsCrossNode(false);
-            TLOGI(WmsLogTag::WMS_LAYOUT, "Remove window from display: %{public}" PRIu64, displayId);
-            HandleSubSessionSurfaceNodeByWindowAnchor(reason, screenSession);
+            HandleMoveDragSurfaceNodeOnDragEnd(movedSurfaceNode, displayId);
+            HandleSubSessionSurfaceNodeByWindowAnchor(reason, displayId);
         }
     }
 }
@@ -9250,5 +9267,10 @@ WSError SceneSession::SetFrameRectForPartialZoomInInner(const Rect& frameRect)
     surfaceNode->SetRegionToBeMagnified({ frameRect.posX_, frameRect.posY_, frameRect.width_, frameRect.height_ });
     TLOGI(WmsLogTag::WMS_ANIMATION, "frameRect: %{public}s", frameRect.ToString().c_str());
     return WSError::WS_OK;
+}
+
+void SceneSession::SetFindScenePanelRsNodeByZOrderFunc(FindScenePanelRsNodeByZOrderFunc&& func)
+{
+    FindScenePanelRsNodeByZOrderFunc_ = std::move(func);
 }
 } // namespace OHOS::Rosen
