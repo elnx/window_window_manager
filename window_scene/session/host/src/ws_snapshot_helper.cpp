@@ -26,6 +26,12 @@ const std::unordered_map<int32_t, DisplayOrientation> ROTATION_TO_DISPLAYORIENTA
 };
 }
 
+WSSnapshotHelper* WSSnapshotHelper::GetInstance()
+{
+    static WSSnapshotHelper instance;
+    return &instance;
+}
+
 uint32_t WSSnapshotHelper::GetScreenStatus()
 {
     FoldStatus foldStatus = ScreenSessionManagerClient::GetInstance().GetFoldStatus();
@@ -52,6 +58,37 @@ DisplayOrientation WSSnapshotHelper::GetDisplayOrientation(int32_t rotation)
         return it->second;
     }
     return DisplayOrientation::PORTRAIT;
+}
+
+static void SetWindowScreenStatus(uint32_t screenStatus)
+{
+    GetInstance()->windowStatus_.first = screenStatus;
+}
+
+static void SetWindowScreenStatus(FoldStatus foldStatus)
+{
+    SetWindowScreenStatus(GetScreenStatus(foldStatus));
+}
+
+static void SetWindowOrientationStatus(uint32_t orientationStatus)
+{
+    GetInstance()->windowStatus_.second = orientationStatus;
+}
+
+static void SetWindowOrientationStatus(Rotation rotation)
+{
+    GetInstance()->windowRotation_ = rotation;
+    SetWindowOrientationStatus(GetOrientation(rotation));
+}
+
+static SnapshotStatus GetWindowStatus()
+{
+    return GetInstance()->windowStatus_;
+}
+
+static uint32_t GetRotation()
+{
+    return static_cast<uint32_t>(GetInstance()->windowRotation_);
 }
 // LCOV_EXCL_STOP
 } // namespace OHOS::Rosen
