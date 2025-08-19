@@ -1149,7 +1149,11 @@ WMError WindowManagerService::SetWindowAnimationController(const sptr<RSIWindowA
             PostVoidSyncTask(task, "OnRemoteDie");
         }
     );
-    controller->AsObject()->AddDeathRecipient(deathRecipient);
+    if (controller->AsObject() != nullptr) {
+        controller->AsObject()->AddDeathRecipient(deathRecipient);
+    } else {
+        WLOGFE("Convert controller as object failed");
+    }
     RemoteAnimation::SetWindowControllerAndRoot(windowController_, windowRoot_);
     RemoteAnimation::SetMainTaskHandler(handler_);
     auto task = [this, &controller]() {
