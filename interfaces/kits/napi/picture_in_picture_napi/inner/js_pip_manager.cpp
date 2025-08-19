@@ -396,7 +396,7 @@ napi_value JsPipManager::OnUnregisterCallback(napi_env env, napi_callback_info i
     }
     TLOGI(WmsLogTag::WMS_PIP, "unregister type:%{public}s success!", cbType.c_str());
     return NapiGetUndefined(env);
-    }
+}
 
 napi_value JsPipManagerInit(napi_env env, napi_value exportObj)
 {

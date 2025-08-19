@@ -25,7 +25,7 @@ namespace Rosen {
 class JsPiPWindowListener : public IPiPLifeCycle,
                             public IPiPActionObserver,
                             public IPiPControlObserver,
-                            public IPiPWindowSize{
+                            public IPiPWindowSize {
 public:
     JsPiPWindowListener(napi_env env, const std::shared_ptr<NativeReference>& callback)
         : env_(env), jsCallBack_(callback) {}

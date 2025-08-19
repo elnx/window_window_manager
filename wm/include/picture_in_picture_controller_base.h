@@ -171,6 +171,7 @@ protected:
     virtual void ResetExtController() {};
     virtual void NotifyNodeUpdate(napi_ref nodeRef) {};
     virtual void NotifyStateChangeInner(napi_env env, PiPState state) {};
+    
 private:
     wptr<PictureInPictureControllerBase> weakRef_ = nullptr;
 };
