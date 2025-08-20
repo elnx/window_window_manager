@@ -2926,14 +2926,13 @@ void WindowSessionImpl::SetRequestedOrientation(Orientation orientation, bool ne
     if (!isNeededForciblySetOrientation(orientation)) {
         return;
     }
+    if (property_->IsSupportRotateFullScreen()) {
+        TLOGI(WmsLogTag::WMS_COMPAT, "compatible request orientation %{public}u", orientation);
+        property_->SetIsLayoutFullScreen(IsHorizontalOrientation(orientation));
+    }
     if (needAnimation) {
         NotifyPreferredOrientationChange(orientation);
         SetUserRequestedOrientation(orientation);
-    }
-    // when compatible mode disable fullscreen and request orientation, will enter into immersive mode
-    if (property_->IsFullScreenDisabled() && IsHorizontalOrientation(orientation)) {
-        TLOGI(WmsLogTag::WMS_COMPAT, "compatible request horizontal orientation %{public}u", orientation);
-        property_->SetIsLayoutFullScreen(true);
     }
     // the orientation of the invalid type is only applied to pageRotation.
     if (orientation == Orientation::INVALID) {
