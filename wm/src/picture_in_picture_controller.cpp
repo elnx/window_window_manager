@@ -23,6 +23,9 @@ namespace Rosen {
 namespace {
     const std::string PIP_CONTENT_PATH = "/system/etc/window/resources/pip_content.abc";
     const std::string DESTROY_TIMEOUT_TASK = "PipDestroyTimeout";
+    const std::string STATE_CHANGE = "stateChange";
+    const std::string UPDATE_NODE = "nodeUpdate";
+
 }
 
 PictureInPictureController::PictureInPictureController(sptr<PipOption> pipOption, sptr<Window> mainWindow,
@@ -282,9 +285,17 @@ void PictureInPictureController::NotifyNodeUpdate(napi_ref nodeRef)
         return;
     }
     if (PictureInPictureManager::IsActiveController(weakRef_)) {
-        for (auto& listener : pipTypeNodeObserver_) {
-            listener->OnPipTypeNodeChange(nodeRef);
+        std::shared_ptr<NativeReference> updateNodeCallbackRef = GetPipContentCallbackRef(UPDATE_NODE);
+        if (updateNodeCallbackRef == nullptr) {
+            TLOGE(WmsLogTag::WMS_PIP, "updateNodeCallbackRef is null");
+            SingletonContainer::Get<PiPReporter>().ReportPiPUpdateContent(static_cast<int32_t>(IsTypeNodeEnabled()),
+                pipOption_->GetPipTemplate(), PipConst::FAILED, "updateNodeCallbackRef is null");
+            return;
         }
+        napi_value typeNode = nullptr;
+        napi_get_reference_value(env_, nodeRef, &typeNode);
+        napi_value value[] = { typeNode };
+        CallJsFunction(env_, updateNodeCallbackRef->GetNapiValue(), value, 1);
         SingletonContainer::Get<PiPReporter>().ReportPiPUpdateContent(static_cast<int32_t>(IsTypeNodeEnabled()),
             pipOption_->GetPipTemplate(), PipConst::PIP_SUCCESS, "updateNode success");
     }
@@ -427,6 +438,44 @@ WMError PictureInPictureController::SetXComponentController(std::shared_ptr<XCom
     }
     OnPictureInPictureStart();
     return WMError::WM_OK;
+}
+
+WMError PictureInPictureController::RegisterPipContentListenerWithType(const std::string& type,
+    std::shared_ptr callbackRef)
+{
+    TLOGI(WmsLogTag::WMS_PIP, "Register type:%{public}s", type.c_str());
+    if (pipOption_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_PIP, "Get PictureInPicture option failed");
+        return WMError::WM_ERROR_PIP_STATE_ABNORMALLY;
+    }
+    pipOption_->RegisterPipContentListenerWithType(type, callbackRef);
+    return WMError::WM_OK;
+}
+
+WMError PictureInPictureController::UnRegisterPipContentListenerWithType(const std::string& type)
+{
+    TLOGI(WmsLogTag::WMS_PIP, "Unregister type:%{public}s", type.c_str());
+    if (pipOption_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_PIP, "Get PictureInPicture option failed");
+        return WMError::WM_ERROR_PIP_STATE_ABNORMALLY;
+    }
+    pipOption_->UnRegisterPipContentListenerWithType(type);
+    return WMError::WM_OK;
+}
+
+std::shared_ptr PictureInPictureController::GetPipContentCallbackRef(const std::string& type)
+{
+    return pipOption_ == nullptr ? nullptr : pipOption_->GetPipContentCallbackRef(type);
+}
+
+void PictureInPictureController::NotifyStateChangeInner(napi_env env, PiPState state)
+{
+    std::shared_ptr innerCallbackRef = GetPipContentCallbackRef(STATE_CHANGE);
+    if (innerCallbackRef == nullptr) {
+        return;
+    }
+    napi_value value[] = {AbilityRuntime::CreateJsValue(env, static_cast<uint32_t>(state))};
+    CallJsFunction(env, innerCallbackRef->GetNapiValue(), value, 1);
 }
 
 bool PictureInPictureController::IsTypeNodeEnabled() const

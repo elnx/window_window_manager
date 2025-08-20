@@ -34,7 +34,7 @@ public:
     void PrepareSource() override;
     void RestorePictureInPictureWindow() override;
     WMError RegisterPipContentListenerWithType(const std::string&,
-                                               std::shared_ptr<NativeReference> updateNodeCallbackRef) override;
+        std::shared_ptr<NativeReference> updateNodeCallbackRef) override;
     WMError UnRegisterPipContentListenerWithType(const std::string&) override;
     std::shared_ptr<NativeReference> GetPipContentCallbackRef(const std::string&) override;
     WMError SetXComponentController(std::shared_ptr<XComponentController> xComponentController) override;

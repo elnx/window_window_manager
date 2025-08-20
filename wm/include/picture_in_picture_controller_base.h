@@ -115,7 +115,7 @@ public:
     virtual void UpdateContentNodeRef(napi_ref nodeRef) {};
     virtual void PrepareSource() {};
     virtual WMError RegisterPipContentListenerWithType(const std::string&,
-                                                       std::shared_ptr<NativeReference> updateNodeCallbackRef) { return WMError::WM_OK; };
+        std::shared_ptr<NativeReference> updateNodeCallbackRef) { return WMError::WM_OK; };
     virtual WMError UnRegisterPipContentListenerWithType(const std::string&) { return WMError::WM_OK; };
     virtual std::shared_ptr<NativeReference> GetPipContentCallbackRef(const std::string&) { return nullptr; };
     virtual napi_ref GetCustomNodeController() { return nullptr; };
@@ -171,7 +171,7 @@ protected:
     virtual void ResetExtController() {};
     virtual void NotifyNodeUpdate(napi_ref nodeRef) {};
     virtual void NotifyStateChangeInner(napi_env env, PiPState state) {};
-    
+
 private:
     wptr<PictureInPictureControllerBase> weakRef_ = nullptr;
 };
