@@ -441,7 +441,7 @@ WMError PictureInPictureController::SetXComponentController(std::shared_ptr<XCom
 }
 
 WMError PictureInPictureController::RegisterPipContentListenerWithType(const std::string& type,
-    std::shared_ptr callbackRef)
+    std::shared_ptr<NativeReference> callbackRef)
 {
     TLOGI(WmsLogTag::WMS_PIP, "Register type:%{public}s", type.c_str());
     if (pipOption_ == nullptr) {
@@ -463,14 +463,14 @@ WMError PictureInPictureController::UnRegisterPipContentListenerWithType(const s
     return WMError::WM_OK;
 }
 
-std::shared_ptr PictureInPictureController::GetPipContentCallbackRef(const std::string& type)
+std::shared_ptr<NativeReference> PictureInPictureController::GetPipContentCallbackRef(const std::string& type)
 {
     return pipOption_ == nullptr ? nullptr : pipOption_->GetPipContentCallbackRef(type);
 }
 
 void PictureInPictureController::NotifyStateChangeInner(napi_env env, PiPState state)
 {
-    std::shared_ptr innerCallbackRef = GetPipContentCallbackRef(STATE_CHANGE);
+    std::shared_ptr<NativeReference> innerCallbackRef = GetPipContentCallbackRef(STATE_CHANGE);
     if (innerCallbackRef == nullptr) {
         return;
     }

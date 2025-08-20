@@ -335,7 +335,7 @@ WMError WebPictureInPictureControllerInterface::UnregisterResizeListener(NativeP
 }
 
 WMError WebPictureInPictureControllerInterface::CheckRegisterParam(ListenerType type,
-    const sptr& listener)
+    const sptr<NativePiPWindowListener>& listener)
 {
     if (sptrWebPipController_ == nullptr) {
         TLOGE(WmsLogTag::WMS_PIP, "WebPipController is nullptr");
