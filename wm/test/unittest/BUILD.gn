@@ -30,6 +30,7 @@ group("unittest") {
     ":wm_pattern_detach_callback_test",
     ":wm_picture_in_picture_controller_test",
     ":wm_picture_in_picture_manager_test",
+    ":wm_picture_in_picture_option_new_test",
     ":wm_picture_in_picture_option_test",
     ":wm_root_scene_test",
     ":wm_screen_scene_test",
@@ -576,6 +577,20 @@ ohos_unittest("wm_picture_in_picture_option_test") {
   module_out_path = module_out_path
 
   sources = [ "picture_in_picture_option_test.cpp" ]
+
+  deps = [ ":wm_unittest_common" ]
+
+  external_deps = test_external_deps
+  external_deps += [
+    "ability_runtime:runtime",
+    "ace_engine:ace_xcomponent_controller",
+  ]
+}
+
+ohos_unittest("wm_picture_in_picture_option_new_test") {
+  module_out_path = module_out_path
+
+  sources = [ "picture_in_picture_option_new_test.cpp" ]
 
   deps = [ ":wm_unittest_common" ]
 
