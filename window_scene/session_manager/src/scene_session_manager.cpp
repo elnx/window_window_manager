@@ -2426,6 +2426,9 @@ sptr<SceneSession> SceneSessionManager::CreateSceneSession(const SessionInfo& se
         sceneSession->RegisterGetFbPanelWindowIdFunc([this](uint32_t& windowId) {
             return this->GetFbPanelWindowId(windowId);
         });
+        sceneSession->SetFindScenePanelRsNodeByZOrderFunc([this](uint64_t screenId, uint32_t targetZOrder) {
+            return this->findScenePanelRsNodeByZOrderFunc_(screenId, targetZOrder);
+        });
         DragResizeType dragResizeType = DragResizeType::RESIZE_TYPE_UNDEFINED;
         GetAppDragResizeType(sessionInfo.bundleName_, dragResizeType);
         sceneSession->SetAppDragResizeType(dragResizeType);
@@ -3301,6 +3304,15 @@ void SceneSessionManager::ConfigSupportSnapshotAllSessionStatus()
         systemConfig_.supportSnapshotAllSessionStatus_ = true;
     };
     taskScheduler_->PostAsyncTask(task, "ConfigSupportSnapshotAllSessionStatus");
+}
+
+void SceneSessionManager::ConfigSupportPreloadStartingWindow()
+{
+    TLOGI(WmsLogTag::WMS_PATTERN, "support");
+    auto task = [this] {
+        systemConfig_.supportPreloadStartingWindow_ = true;
+    };
+    taskScheduler_->PostAsyncTask(task, "ConfigSupportPreloadStartingWindow");
 }
 
 WMError SceneSessionManager::CreateUIEffectController(const sptr<IUIEffectControllerClient>& controllerClient,
@@ -5625,8 +5637,8 @@ void SceneSessionManager::RemovePreLoadStartingWindowFromMap(const SessionInfo& 
 
 void SceneSessionManager::PreLoadStartingWindow(sptr<SceneSession> sceneSession)
 {
-    if (!systemConfig_.IsPhoneWindow()) {
-        TLOGD(WmsLogTag::WMS_PATTERN, "only for phone");
+    if (!systemConfig_.supportPreloadStartingWindow_) {
+        TLOGD(WmsLogTag::WMS_PATTERN, "not supported");
         return;
     }
     const char* const where = __func__;
@@ -5692,8 +5704,11 @@ bool SceneSessionManager::CheckAndGetPreLoadResourceId(const StartingWindowInfo&
         TLOGE(WmsLogTag::WMS_PATTERN, "format error: %{private}s", iconPath.c_str());
         return false;
     }
+    static const std::unordered_set<std::string> supportImageFormat = {
+        ".png", ".jpg", ".webp", ".astc"
+    };
     const auto& extName = iconPath.substr(pos);
-    if (extName != ".png" && extName != ".jpg" && extName != ".webp" && extName != ".astc") {
+    if (!supportImageFormat.count(extName)) {
         TLOGI(WmsLogTag::WMS_PATTERN, "format not need preLoad: %{private}s", iconPath.c_str());
         return false;
     }
@@ -7051,6 +7066,11 @@ void SceneSessionManager::SetStatusBarDefaultVisibilityPerDisplay(DisplayId disp
         TLOGNI(WmsLogTag::WMS_IMMS, "set default visibility, "
             "display id %{public}" PRIu64 " visible %{public}d", displayId, visible);
     }, __func__);
+}
+
+void SceneSessionManager::SetFindScenePanelRsNodeByZOrderFunc(FindScenePanelRsNodeByZOrderFunc&& func)
+{
+    findScenePanelRsNodeByZOrderFunc_ = std::move(func);
 }
 
 bool SceneSessionManager::GetStatusBarDefaultVisibilityByDisplayId(DisplayId displayId)
