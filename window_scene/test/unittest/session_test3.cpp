@@ -735,6 +735,22 @@ HWTEST_F(WindowSessionTest3, PresentFocusIfNeed02, TestSize.Level1)
 }
 
 /**
+ * @tc.name: CheckPointerEventDispatchFocus
+ * @tc.desc: CheckPointerEventDispatchFocus Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest3, CheckPointerEventDispatchFocus, TestSize.Level1)
+{
+    ASSERT_NE(session_, nullptr);
+    EXPECT_EQ(false, session_->CheckPointerEventDispatchFocus(0, 0));
+    session_->SetCheckPointerEventDispatchFocusListener(
+        [&hasCheck](int32_t persistentId, int32_t x, int32_t y, DisplayId displayId) {
+            return true;
+        });
+    EXPECT_EQ(true, session_->CheckPointerEventDispatchFocus(0, 0));
+}
+
+/**
  * @tc.name: UpdateFocus03
  * @tc.desc: UpdateFocus Test
  * @tc.type: FUNC

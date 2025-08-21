@@ -71,12 +71,12 @@ public:
         std::vector<SecSurfaceInfo>>& constrainedModalUIExtInfoMap);
     bool GetLastConstrainedModalUIExtInfo(const sptr<SceneSession>& sceneSession,
         SecSurfaceInfo& constrainedModalUIExtInfo);
+    std::pair<MMI::WindowInfo, std::shared_ptr<Media::PixelMap>>
+        GetWindowInfo(const sptr<SceneSession>& sceneSession, const WindowAction& action) const;
 
 private:
     std::vector<MMI::WindowInfo> FullSceneSessionInfoUpdate() const;
     bool IsFilterSession(const sptr<SceneSession>& sceneSession) const;
-    std::pair<MMI::WindowInfo, std::shared_ptr<Media::PixelMap>>
-        GetWindowInfo(const sptr<SceneSession>& sceneSession, const WindowAction& action) const;
     SingleHandData GetSingleHandData(const sptr<SceneSession>& sceneSession) const;
     void CalNotRotateTransform(const sptr<SceneSession>& sceneSession, Matrix3f& transform,
         bool useUIExtension = false) const;

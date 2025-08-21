@@ -954,6 +954,8 @@ private:
     bool MissionChanged(const sptr<SceneSession>& prevSession, const sptr<SceneSession>& currSession);
     std::string GetAllSessionFocusInfo();
     void RegisterRequestFocusStatusNotifyManagerFunc(const sptr<SceneSession>& sceneSession);
+    void RegisterCheckPointerEventDispatchFocusFunc(const sptr<SceneSession>& sceneSession);
+    bool CheckPointerEventDispatchFocus(int32_t persistentId, int32_t x, int32_t y, DisplayId displayId);
     void ProcessUpdateLastFocusedAppId(const std::vector<std::pair<uint32_t, uint32_t>>& zOrderList);
     WSError ProcessModalTopmostRequestFocusImmediately(const sptr<SceneSession>& sceneSession);
     WSError ProcessSubWindowRequestFocusImmediately(const sptr<SceneSession>& sceneSession);

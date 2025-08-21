@@ -8524,6 +8524,69 @@ void SceneSessionManager::RegisterRequestFocusStatusNotifyManagerFunc(const sptr
     TLOGD(WmsLogTag::DEFAULT, "success");
 }
 
+bool SceneSessionManager::CheckPointerEventDispatchFocus(int32_t persistentId, int32_t x, int32_t y, DisplayId displayId) 
+{
+    TLOGI(WmsLogTag::WMS_FOCUS, "id: %{public}d, ", persistentId);
+    TLOGI(WmsLogTag::WMS_FOCUS, "id: %{public}d,  x: %{public}d,  y: %{public}d", 
+            session->GetPersistentId(), x, y);
+    bool shouldAbort = false;
+    auto func = [this, persistentId, x, y, displayId](sptr<SceneSession> session) {
+        if (session == nullptr) {
+            return false;
+        }
+        TLOGNI(WmsLogTag::WMS_FOCUS, "CheckPointerEventDispatchFocus , id: %{public}d,  IsVisibleForeground: %{public}d,  GetSystemTouchable: %{public}d,  GetZOrder: %{public}d", 
+            session->GetPersistentId(), session->IsVisibleForeground(), session->GetSystemTouchable(), session->GetZOrder());
+        if (session->GetPersistentId() == persistentId) {
+            return true;
+        }
+        if (session->GetDisplayId() != displayGroupId) {
+            return false;
+        }
+        if (!session->IsVisibleForeground() || !session->GetSystemTouchable() ) {
+            return false;
+        }
+        auto [windowInfo, pixelMap] = SceneInputManager::GetInstance().GetWindowInfo(session, WindowAction::WINDOW_ADD);
+        bool isInRectArea = x >= windowInfo.area.x && x <= windowInfo.area.x +  windowInfo.area.width &&
+            y >=  windowInfo.area.y && y <=  windowInfo.area.y + windowInfo.area.height;
+        TLOGNI(WmsLogTag::WMS_FOCUS, "CheckPointerEventDispatchFocus, check in area id: %{public}d,isInRectArea: %{public}d,  posX: %{public}d, posY: %{public}d, width: %{public}d, height: %{public}d, w: %{public}d, h: %{public}d", 
+                session->GetPersistentId(), isInRectArea, windowInfo.area.x, windowInfo.area.y, windowInfo.area.width, windowInfo.area.height,windowInfo.area.x +  windowInfo.area.width,  windowInfo.area.y + windowInfo.area.height );
+        if (!isInRectArea) {
+            TLOGNE(WmsLogTag::WMS_FOCUS, "CheckPointerEventDispatchFocus, not in area id: %{public}d", session->GetPersistentId());
+            return false;
+        }
+        if (windowInfo.defaultHotAreas.empty()) {
+            TLOGNI(WmsLogTag::WMS_FOCUS, "CheckPointerEventDispatchFocus, defaultHotAreas is empty, id: %{public}d", session->GetPersistentId());
+            shouldAbort = true;
+            return true;
+        }
+        for (const auto& area : windowInfo.defaultHotAreas) {
+            TLOGNI(WmsLogTag::WMS_FOCUS, "CheckPointerEventDispatchFocus, check in defaultHotAreas id: %{public}d,  posX: %{public}d, posY: %{public}d, width: %{public}d, height: %{public}d, w: %{public}d, h: %{public}d", 
+                session->GetPersistentId(), area.x, area.y, area.width, area.height,area.x +  area.width,  area.y + area.height );
+            if ( x >= area.x && x <= area.x +  area.width && y >=  area.y && y <=  area.y + area.height) {
+                TLOGNI(WmsLogTag::WMS_FOCUS, "CheckPointerEventDispatchFocus, point is in touchHotArea, id: %{public}d", session->GetPersistentId());
+                shouldAbort = true;
+                return true;
+            }
+        }
+        return false;
+    };
+    TraverseSessionTree(func, true);
+    return true;
+}
+
+void SceneSessionManager::RegisterCheckPointerEventDispatchFocusFunc(const sptr<SceneSession>& sceneSession)
+{
+    if (sceneSession == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "session is nullptr");
+        return;
+    }
+    sceneSession->SetCheckPointerEventDispatchFocusListener(
+        [this](int32_t persistentId, int32_t x, int32_t y, DisplayId displayId) {
+            return CheckPointerEventDispatchFocus(persistentId, x, y, displayId);
+        });
+    TLOGD(WmsLogTag::DEFAULT, "success");
+}
+
 void SceneSessionManager::RegisterGetStateFromManagerFunc(sptr<SceneSession>& sceneSession)
 {
     GetStateFromManagerFunc func = [this](const ManagerState key) {
