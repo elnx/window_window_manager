@@ -59,7 +59,7 @@ void SceneSessionLayoutTest::SetUp()
 
 void SceneSessionLayoutTest::TearDown() {}
 
-RSSurfaceNode::SharedPtr MainSessionLayoutTest::CreateRSSurfaceNode()
+RSSurfaceNode::SharedPtr SceneSessionLayoutTest::CreateRSSurfaceNode()
 {
     struct RSSurfaceNodeConfig rsSurfaceNodeConfig;
     rsSurfaceNodeConfig.SurfaceNodeName = "WindowSessionTestSurfaceNode";
