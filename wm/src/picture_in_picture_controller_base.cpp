@@ -582,7 +582,7 @@ WMError PictureInPictureControllerBase::UnregisterListener(std::vector<sptr<T>>&
 
 void PictureInPictureControllerBase::GetPipPossible(bool& pipPossible)
 {
-	const std::string deviceType = system::GetParameter("const.product.devicetype", "");
+    const std::string deviceType = system::GetParameter("const.product.devicetype", "");
     if (deviceType == "tv") {
         return;
     }
