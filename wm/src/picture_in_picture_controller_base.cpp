@@ -589,6 +589,10 @@ void PictureInPictureControllerBase::GetPipPossible(bool& pipPossible)
 
 bool PictureInPictureControllerBase::GetPipEnabled()
 {
+    const std::string deviceType = system::GetParameter("const.product.devicetype", "");
+    if (deviceType == "tv") {
+        return;
+    }
     const std::string multiWindowUIType = system::GetParameter("const.window.multiWindowUIType", "");
     return multiWindowUIType == "HandsetSmartWindow" || multiWindowUIType == "FreeFormMultiWindow" ||
         multiWindowUIType == "TabletSmartWindow";
