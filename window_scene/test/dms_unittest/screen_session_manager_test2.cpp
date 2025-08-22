@@ -1488,9 +1488,11 @@ HWTEST_F(ScreenSessionManagerTest, ChangeMirrorScreenConfig, TestSize.Level1) {
 HWTEST_F(ScreenSessionManagerTest, RegisterSettingDuringCallStateObserver, Function | SmallTest | Level3)
 {
     ASSERT_NE(ssm_, nullptr);
+    ssm_->RegisterSettingDuringCallStateObserver();
     if (FoldScreenStateInternel::IsDualDisplayFoldDevice() && ScreenSceneConfig::IsSupportDuringCall()) {
-        ssm_->RegisterSettingDuringCallStateObserver();
         ASSERT_NE(ScreenSettingHelper::duringCallStateObserver_, nullptr);
+    } else {
+        ASSERT_EQ(ScreenSettingHelper::duringCallStateObserver_, nullptr);
     }
 }
 
@@ -1502,11 +1504,32 @@ HWTEST_F(ScreenSessionManagerTest, RegisterSettingDuringCallStateObserver, Funct
 HWTEST_F(ScreenSessionManagerTest, UpdateDuringCallState, Function | SmallTest | Level3)
 {
     ASSERT_NE(ssm_, nullptr);
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+    ssm_->UpdateDuringCallState();
     if (FoldScreenStateInternel::IsDualDisplayFoldDevice() && ScreenSceneConfig::IsSupportDuringCall()) {
-        ssm_->UpdateDuringCallState();
         ASSERT_EQ(ssm_->duringCallState_, 0);
+    } else {
+        EXPECT_TRUE(g_errLog.find("get setting during call state failed") == std::string::npos);
     }
+    LOG_SetCallback(nullptr);
 }
+
+/**
+ * @tc.name: SetDuringCallState
+ * @tc.desc: SetDuringCallState
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, SetDuringCallState, TestSize.Level1)
+{
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+    bool value = false;
+    ssm_->SetDuringCallState(value);
+    EXPECT_TRUE(g_errLog.find("set during call state to") != std::string::npos);
+    LOG_SetCallback(nullptr);
+}
+
 /**
  * @tc.name: DisconnectScreenIfScreenInfoNull
  * @tc.desc: DisconnectScreenIfScreenInfoNull
