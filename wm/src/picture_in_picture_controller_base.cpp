@@ -582,6 +582,10 @@ WMError PictureInPictureControllerBase::UnregisterListener(std::vector<sptr<T>>&
 
 void PictureInPictureControllerBase::GetPipPossible(bool& pipPossible)
 {
+	const std::string deviceType = system::GetParameter("const.product.devicetype", "");
+    if (deviceType == "tv") {
+        return;
+    }
     const std::string multiWindowUIType = system::GetParameter("const.window.multiWindowUIType", "");
     pipPossible = multiWindowUIType == "HandsetSmartWindow" || multiWindowUIType == "TabletSmartWindow";
     return;
@@ -589,10 +593,6 @@ void PictureInPictureControllerBase::GetPipPossible(bool& pipPossible)
 
 bool PictureInPictureControllerBase::GetPipEnabled()
 {
-    const std::string deviceType = system::GetParameter("const.product.devicetype", "");
-    if (deviceType == "tv") {
-        return;
-    }
     const std::string multiWindowUIType = system::GetParameter("const.window.multiWindowUIType", "");
     return multiWindowUIType == "HandsetSmartWindow" || multiWindowUIType == "FreeFormMultiWindow" ||
         multiWindowUIType == "TabletSmartWindow";
