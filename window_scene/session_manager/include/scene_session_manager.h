@@ -40,6 +40,7 @@
 #include "include/core/SkRegion.h"
 #include "interfaces/include/ws_common.h"
 #include "mission_snapshot.h"
+#include "res_common.h"
 #include "scb_session_handler.h"
 #include "scene_session_converter.h"
 #include "screen_fold_data.h"
@@ -72,6 +73,7 @@ class LauncherService;
 
 namespace OHOS::Global::Resource {
 class ResourceManager;
+enum ColorMode;
 } // namespace OHOS::Global::Resource
 
 namespace OHOS::Rosen {
