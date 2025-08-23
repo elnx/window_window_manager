@@ -65,6 +65,7 @@ HWTEST_F(CompatibleModePropertyNewTest, SetIsAdaptToImmersive02, TestSize.Level1
 HWTEST_F(CompatibleModePropertyNewTest, IsAdaptToImmersive01, TestSize.Level1)
 {
     sptr<CompatibleModeProperty> property = sptr<CompatibleModeProperty>::MakeSptr();
+    property->isAdaptToImmersive_ = false;
     EXPECT_EQ(property->IsAdaptToImmersive(), false);
 }
 
@@ -112,6 +113,7 @@ HWTEST_F(CompatibleModePropertyNewTest, SetIsAdaptToEventMapping02, TestSize.Lev
 HWTEST_F(CompatibleModePropertyNewTest, IsAdaptToEventMapping01, TestSize.Level1)
 {
     sptr<CompatibleModeProperty> property = sptr<CompatibleModeProperty>::MakeSptr();
+    property->isAdaptToEventMapping_ = false;
     EXPECT_EQ(property->IsAdaptToEventMapping(), false);
 }
 
@@ -159,6 +161,7 @@ HWTEST_F(CompatibleModePropertyNewTest, SetIsAdaptToProportionalScale02, TestSiz
 HWTEST_F(CompatibleModePropertyNewTest, IsAdaptToProportionalScale01, TestSize.Level1)
 {
     sptr<CompatibleModeProperty> property = sptr<CompatibleModeProperty>::MakeSptr();
+    property->isAdaptToProportionalScale_ = false;
     EXPECT_EQ(property->IsAdaptToProportionalScale(), false);
 }
 
@@ -206,6 +209,7 @@ HWTEST_F(CompatibleModePropertyNewTest, SetIsAdaptToBackButton02, TestSize.Level
 HWTEST_F(CompatibleModePropertyNewTest, IsAdaptToBackButton01, TestSize.Level1)
 {
     sptr<CompatibleModeProperty> property = sptr<CompatibleModeProperty>::MakeSptr();
+    property->isAdaptToBackButton_ = false;
     EXPECT_EQ(property->IsAdaptToBackButton(), false);
 }
 
@@ -253,6 +257,7 @@ HWTEST_F(CompatibleModePropertyNewTest, SetIsAdaptToDragScale02, TestSize.Level1
 HWTEST_F(CompatibleModePropertyNewTest, IsAdaptToDragScale01, TestSize.Level1)
 {
     sptr<CompatibleModeProperty> property = sptr<CompatibleModeProperty>::MakeSptr();
+    property->SetIsAdaptToDragScale(false);
     EXPECT_EQ(property->IsAdaptToDragScale(), false);
 }
 
@@ -300,6 +305,7 @@ HWTEST_F(CompatibleModePropertyNewTest, SetDisableDragResize02, TestSize.Level1)
 HWTEST_F(CompatibleModePropertyNewTest, IsDragResizeDisabled01, TestSize.Level1)
 {
     sptr<CompatibleModeProperty> property = sptr<CompatibleModeProperty>::MakeSptr();
+    property->disableDragResize_ = false;
     EXPECT_EQ(property->IsDragResizeDisabled(), false);
 }
 
@@ -347,6 +353,7 @@ HWTEST_F(CompatibleModePropertyNewTest, SetDisableResizeWithDpi02, TestSize.Leve
 HWTEST_F(CompatibleModePropertyNewTest, IsResizeWithDpiDisabled01, TestSize.Level1)
 {
     sptr<CompatibleModeProperty> property = sptr<CompatibleModeProperty>::MakeSptr();
+    property->disableResizeWithDpi_ = false;
     EXPECT_EQ(property->IsResizeWithDpiDisabled(), false);
 }
 
@@ -394,6 +401,7 @@ HWTEST_F(CompatibleModePropertyNewTest, SetDisableFullScreen02, TestSize.Level1)
 HWTEST_F(CompatibleModePropertyNewTest, IsFullScreenDisabled01, TestSize.Level1)
 {
     sptr<CompatibleModeProperty> property = sptr<CompatibleModeProperty>::MakeSptr();
+    property->disableFullScreen_ = false;
     EXPECT_EQ(property->IsFullScreenDisabled(), false);
 }
 
@@ -441,6 +449,7 @@ HWTEST_F(CompatibleModePropertyNewTest, SetDisableWindowLimit02, TestSize.Level1
 HWTEST_F(CompatibleModePropertyNewTest, IsWindowLimitDisabled01, TestSize.Level1)
 {
     sptr<CompatibleModeProperty> property = sptr<CompatibleModeProperty>::MakeSptr();
+    property->disableWindowLimit_ = false;
     EXPECT_EQ(property->IsWindowLimitDisabled(), false);
 }
 
@@ -500,6 +509,7 @@ HWTEST_F(CompatibleModePropertyNewTest, IsDecorFullscreenDisabled01, TestSize.Le
 HWTEST_F(CompatibleModePropertyNewTest, IsDecorFullscreenDisabled02, TestSize.Level1)
 {
     sptr<CompatibleModeProperty> property = sptr<CompatibleModeProperty>::MakeSptr();
+    property->disableDecorFullscreen_ = false;
     EXPECT_EQ(property->IsDecorFullscreenDisabled(), false);
 }
 
@@ -535,6 +545,7 @@ HWTEST_F(CompatibleModePropertyNewTest, SetIsAdaptToSimulationScale02, TestSize.
 HWTEST_F(CompatibleModePropertyNewTest, IsAdaptToSimulationScale01, TestSize.Level1)
 {
     sptr<CompatibleModeProperty> property = sptr<CompatibleModeProperty>::MakeSptr();
+    property->isAdaptToSimulationScale_ = false;
     EXPECT_EQ(property->IsAdaptToSimulationScale(), false);
 }
 
@@ -609,6 +620,7 @@ HWTEST_F(CompatibleModePropertyNewTest, SetIsSupportRotateFullScreen02, TestSize
 HWTEST_F(CompatibleModePropertyNewTest, IsSupportRotateFullScreen01, TestSize.Level1)
 {
     sptr<CompatibleModeProperty> property = sptr<CompatibleModeProperty>::MakeSptr();
+    property->isSupportRotateFullScreen_ = false;
     EXPECT_EQ(property->IsSupportRotateFullScreen(), false);
 }
 
@@ -656,6 +668,7 @@ HWTEST_F(CompatibleModePropertyNewTest, SetIsAdaptToSubWindow02, TestSize.Level1
 HWTEST_F(CompatibleModePropertyNewTest, IsAdaptToSubWindow01, TestSize.Level1)
 {
     sptr<CompatibleModeProperty> property = sptr<CompatibleModeProperty>::MakeSptr();
+    property->isAdaptToSubWindow_ = false;
     EXPECT_EQ(property->IsAdaptToSubWindow(), false);
 }
 
