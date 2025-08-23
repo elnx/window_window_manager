@@ -7400,7 +7400,8 @@ void JsSceneSession::ProcessKeyboardStateChangeRegister()
     TLOGD(WmsLogTag::WMS_KEYBOARD, "success");
 }
 
-void JsSceneSession::OnKeyboardStateChange(SessionState state, const KeyboardEffectOption& effectOption, uint64_t displayId)
+void JsSceneSession::OnKeyboardStateChange(SessionState state, const KeyboardEffectOption& effectOption,
+                                           uint64_t displayId)
 {
     auto session = weakSession_.promote();
     if (session == nullptr) {
