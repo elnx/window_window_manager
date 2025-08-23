@@ -373,7 +373,7 @@ public:
     /*
      * Keyboard
      */
-    WMError ShowKeyboard(KeyboardEffectOption effectOption) override;
+    WMError ShowKeyboard(KeyboardEffectOption effectOption, uint64_t displayId = 0) override;
 
     /*
      * RS Client Multi Instance

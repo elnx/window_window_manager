@@ -7388,25 +7388,26 @@ void JsSceneSession::ProcessKeyboardStateChangeRegister()
         return;
     }
     session->SetKeyboardStateChangeListener(
-        [weakThis = wptr(this), where = __func__](SessionState state, const KeyboardEffectOption& effectOption) {
+        [weakThis = wptr(this), where = __func__](SessionState state, const KeyboardEffectOption& effectOption,
+                                                  uint64_t displayId) {
         auto jsSceneSession = weakThis.promote();
         if (!jsSceneSession) {
             TLOGNE(WmsLogTag::WMS_KEYBOARD, "%{public}s: jsSceneSession is null", where);
             return;
         }
-        jsSceneSession->OnKeyboardStateChange(state, effectOption);
+        jsSceneSession->OnKeyboardStateChange(state, effectOption, displayId);
     });
     TLOGD(WmsLogTag::WMS_KEYBOARD, "success");
 }
 
-void JsSceneSession::OnKeyboardStateChange(SessionState state, const KeyboardEffectOption& effectOption)
+void JsSceneSession::OnKeyboardStateChange(SessionState state, const KeyboardEffectOption& effectOption, uint64_t displayId)
 {
     auto session = weakSession_.promote();
     if (session == nullptr) {
         TLOGW(WmsLogTag::WMS_KEYBOARD, "session is nullptr, id:%{public}d", persistentId_);
         return;
     }
-    auto task = [weakThis = wptr(this), persistentId = persistentId_, state, env = env_, effectOption,
+    auto task = [weakThis = wptr(this), persistentId = persistentId_, state, env = env_, effectOption, displayId,
         where = __func__] {
         auto jsSceneSession = weakThis.promote();
         if (!jsSceneSession || jsSceneSessionMap_.find(persistentId) == jsSceneSessionMap_.end()) {
@@ -7421,7 +7422,8 @@ void JsSceneSession::OnKeyboardStateChange(SessionState state, const KeyboardEff
         }
         napi_value jsKeyboardStateObj = CreateJsValue(env, state);
         napi_value jsKeyboardEffectOptionObj = ConvertKeyboardEffectOptionToJsValue(env, effectOption);
-        napi_value argv[] = { jsKeyboardStateObj, jsKeyboardEffectOptionObj };
+        napi_value jsKeyboardDisplayIdObj = CreateJsValue(env, static_cast<int64_t>(displayId));
+        napi_value argv[] = { jsKeyboardStateObj, jsKeyboardEffectOptionObj, jsKeyboardDisplayIdObj };
         napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
         TLOGNI(WmsLogTag::WMS_KEYBOARD, "%{public}s: id: %{public}d, state: %{public}d", where, persistentId, state);
     };
