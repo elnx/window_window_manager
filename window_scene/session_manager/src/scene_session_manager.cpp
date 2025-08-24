@@ -1962,7 +1962,7 @@ WMError SceneSessionManager::AddSkipSelfWhenShowOnVirtualScreenList(const std::v
                 TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "[win: %{public}d] not found or is sub window", persistentId);
                 continue;
             }
-            TLOGNI(WmsLogTag::WMS_ATTRIBUTE, "[win: %{public}d] add to virtual screen black list", persistentId);
+            TLOGNW(WmsLogTag::WMS_ATTRIBUTE, "[win: %{public}d] add to virtual screen black list", persistentId);
             auto surfaceNode = session->GetSurfaceNode();
             if (surfaceNode) {
                 auto surfaceNodeId = surfaceNode->GetId();
@@ -1998,7 +1998,7 @@ WMError SceneSessionManager::RemoveSkipSelfWhenShowOnVirtualScreenList(const std
                 TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "[win: %{public}d] not found or is sub window", persistentId);
                 continue;
             }
-            TLOGNI(WmsLogTag::WMS_ATTRIBUTE, "[win: %{public}d] remove from virtual screen black list", persistentId);
+            TLOGNW(WmsLogTag::WMS_ATTRIBUTE, "[win: %{public}d] remove from virtual screen black list", persistentId);
             auto surfaceNode = session->GetSurfaceNode();
             if (surfaceNode) {
                 auto surfaceNodeId = surfaceNode->GetId();
@@ -6245,7 +6245,7 @@ void SceneSessionManager::HandleKeepScreenOn(const sptr<SceneSession>& sceneSess
             sourceMode = screenSession->GetSourceMode();
         }
         bool shouldLock = requireLock && IsSessionVisibleForeground(sceneSession) && sourceMode != ScreenSourceMode::SCREEN_UNIQUE;
-        TLOGNI(WmsLogTag::WMS_ATTRIBUTE,
+        TLOGNW(WmsLogTag::WMS_ATTRIBUTE,
             "keep screen on: [%{public}s, %{public}d, %{public}d, %{public}d, %{public}d, %{public}" PRIu64 ", %{public}d]",
             sceneSession->GetWindowName().c_str(), sceneSession->GetSessionState(),
             sceneSession->IsVisible(), requireLock, shouldLock, currScreenId, sourceMode);
@@ -6316,6 +6316,7 @@ void SceneSessionManager::PostBrightnessTask(const sptr<SceneSession>& sceneSess
                 }
                 DisplayPowerMgr::DisplayPowerMgrClient::GetInstance().RestoreBrightness();
                 SetDisplayBrightness(UNDEFINED_BRIGHTNESS); // UNDEFINED_BRIGHTNESS means system default brightness
+                TLOGNW(WmsLogTag::WMS_ATTRIBUTE, "%{public}s restore value", where);
             };
             taskScheduler_->AddExportTask("DisplayPowerMgr:RestoreBrightness", std::move(task));
         }
@@ -6339,6 +6340,7 @@ void SceneSessionManager::PostBrightnessTask(const sptr<SceneSession>& sceneSess
                     static_cast<uint32_t>(brightness * MAX_BRIGHTNESS));
             }
             SetDisplayBrightness(brightness);
+            TLOGNW(WmsLogTag::WMS_ATTRIBUTE, "%{public}s override value: %{public}f", where, brightness);
         };
         taskScheduler_->AddExportTask("DisplayPowerMgr:OverrideBrightness", std::move(task));
     }
@@ -6367,7 +6369,7 @@ WSError SceneSessionManager::UpdateBrightness(int32_t persistentId)
     if (std::fabs(brightness - UNDEFINED_BRIGHTNESS) < std::numeric_limits<float>::min()) {
         if (IsNeedUpdateBrightness(persistentId, brightness)) {
             auto task = [this, where = __func__] {
-                TLOGNI(WmsLogTag::WMS_ATTRIBUTE, "%{public}s adjust brightness with default value", where);
+                TLOGNW(WmsLogTag::WMS_ATTRIBUTE, "%{public}s restore value", where);
                 DisplayPowerMgr::DisplayPowerMgrClient::GetInstance().RestoreBrightness();
                 SetDisplayBrightness(UNDEFINED_BRIGHTNESS); // UNDEFINED_BRIGHTNESS means system default brightness
             };
@@ -6377,7 +6379,7 @@ WSError SceneSessionManager::UpdateBrightness(int32_t persistentId)
     } else {
         if (std::fabs(brightness - GetDisplayBrightness()) > std::numeric_limits<float>::min()) {
             auto task = [this, where = __func__, brightness] {
-                TLOGI(WmsLogTag::WMS_ATTRIBUTE, "%{public}s adjust brightness with value", where);
+                TLOGNW(WmsLogTag::WMS_ATTRIBUTE, "%{public}s override value: %{public}f", where, brightness);
                 DisplayPowerMgr::DisplayPowerMgrClient::GetInstance().OverrideBrightness(
                     static_cast<uint32_t>(brightness * MAX_BRIGHTNESS));
                 SetDisplayBrightness(brightness);

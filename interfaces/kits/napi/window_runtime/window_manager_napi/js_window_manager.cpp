@@ -1350,7 +1350,8 @@ napi_value JsWindowManager::OnGetAllWindowLayoutInfo(napi_env env, napi_callback
             SingletonContainer::Get<WindowManager>().GetAllWindowLayoutInfo(static_cast<uint64_t>(displayId), infos));
         if (ret == WmErrorCode::WM_OK) {
             task->Resolve(env, CreateJsWindowLayoutInfoArrayObject(env, infos));
-            TLOGNI(WmsLogTag::WMS_ATTRIBUTE, "%{public}s success", where);
+            TLOGNW(WmsLogTag::WMS_ATTRIBUTE, "%{public}s displayId: %{public}" PRIu64,
+                where, static_cast<uint64_t>(displayId));
         } else {
             task->Reject(env, JsErrUtils::CreateJsError(env, ret, "failed"));
             TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "%{public}s failed", where);
@@ -1382,7 +1383,7 @@ napi_value JsWindowManager::OnGetGlobalWindowMode(napi_env env, napi_callback_in
                 TLOGE(WmsLogTag::WMS_ATTRIBUTE, "failed to convert parameter to displayId");
                 return NapiThrowError(env, WmErrorCode::WM_ERROR_ILLEGAL_PARAM);
             }
-            TLOGI(WmsLogTag::WMS_ATTRIBUTE, "explicit set undefined or null");
+            TLOGW(WmsLogTag::WMS_ATTRIBUTE, "explicit set undefined or null");
         } else if (inputDisplayId < 0) {
             TLOGE(WmsLogTag::WMS_ATTRIBUTE, "invalid displayId value: %{public}" PRId64, inputDisplayId);
             return NapiThrowError(env, WmErrorCode::WM_ERROR_ILLEGAL_PARAM);
@@ -1396,7 +1397,7 @@ napi_value JsWindowManager::OnGetGlobalWindowMode(napi_env env, napi_callback_in
         GlobalWindowMode globalWinMode = GlobalWindowMode::UNKNOWN;
         WMError errCode = SingletonContainer::Get<WindowManager>().GetGlobalWindowMode(displayId, globalWinMode);
         if (errCode == WMError::WM_OK) {
-            TLOGNI(WmsLogTag::WMS_ATTRIBUTE, "%{public}s ok, globalWinMode: %{public}u, displayId: %{public}" PRIu64,
+            TLOGNW(WmsLogTag::WMS_ATTRIBUTE, "%{public}s ok, globalWinMode: %{public}u, displayId: %{public}" PRIu64,
                 where, static_cast<uint32_t>(globalWinMode), displayId);
             task->Resolve(env, CreateJsValue(env, globalWinMode));
         } else {
@@ -1671,7 +1672,7 @@ napi_value JsWindowManager::OnNotifyScreenshotEvent(napi_env env, napi_callback_
     auto execute = [errCodePtr, screenshotEventType, where] {
         *errCodePtr = WM_JS_TO_ERROR_CODE_MAP.at(
             SingletonContainer::Get<WindowManager>().NotifyScreenshotEvent(screenshotEventType));
-        TLOGNI(WmsLogTag::WMS_ATTRIBUTE, "%{public}s end, event: %{public}d, result: %{public}d",
+        TLOGNW(WmsLogTag::WMS_ATTRIBUTE, "%{public}s end, event: %{public}d, result: %{public}d",
             where, screenshotEventType, *errCodePtr);
     };
     auto complete = [errCodePtr, where](napi_env env, NapiAsyncTask& task, int32_t status) {
