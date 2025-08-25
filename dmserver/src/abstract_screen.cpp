@@ -72,6 +72,49 @@ sptr<ScreenInfo> AbstractScreen::ConvertToScreenInfo() const
     return info;
 }
 
+sptr<DisplayInfo> AbstractScreen::ScreenInfoConvertToDisplayInfo(sptr<ScreenInfo> info)
+{
+    sptr<DisplayInfo> displayInfo = new(std::nothrow) DisplayInfo();
+    if (displayInfo == nullptr) {
+        return nullptr;
+    }
+    FillDisplayInfoByScreenInfo(displayInfo, info);
+    return displayInfo;
+}
+
+void AbstractScreen::FillDisplayInfoByScreenInfo(sptr<DisplayInfo> displayInfo, sptr<ScreenInfo> info)
+{
+    if (displayInfo == nullptr || info == nullptr) {
+        TLOGE(WmsLogTag::DMS, "displayInfo is nullptr");
+        return;
+    }
+    sptr<SupportedScreenModes> abstractScreenModes = GetActiveScreenMode();
+    if (abstractScreenModes != nullptr) {
+        displayInfo->SetRefreshRate(abstractScreenModes->refreshRate_);
+    }
+
+    displayInfo->name_ = name_;
+    displayInfo->SetDisplayId(info->id_);
+    displayInfo->SetWidth(info->virtualWidth_);
+    displayInfo->SetHeight(info->virtualHeight_);
+    displayInfo->SetScreenId(info->id_);
+    displayInfo->SetVirtualPixelRatio(info->virtualPixelRatio_);
+    displayInfo->SetXDpi(0);
+    displayInfo->SetYDpi(0);
+    displayInfo->SetDpi(info->virtualPixelRatio_ * DOT_PER_INCH);
+    displayInfo->SetRotation(info->rotation_);
+    displayInfo->SetOrientation(info->orientation_);
+    displayInfo->SetWaterfallDisplayCompressionStatus(false);
+    displayInfo->SetDisplayOrientation(info->orientation_);
+    if (id_ == 0) {
+        displayInfo->SetDisplaySourceMode(DisplaySourceMode::MAIN);
+    } else {
+        displayInfo->SetDisplaySourceMode(DisplaySourceMode::NONE);
+    }
+
+}
+
+
 void AbstractScreen::UpdateRSTree(std::shared_ptr<RSSurfaceNode>& surfaceNode, bool isAdd, bool needToUpdate)
 {
     if (rsDisplayNode_ == nullptr || surfaceNode == nullptr) {
