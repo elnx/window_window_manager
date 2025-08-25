@@ -31,6 +31,7 @@
 #include "screen_group.h"
 #include "screen_group_info.h"
 #include "screen_info.h"
+#include "display_info.h"
 
 namespace OHOS::Rosen {
 class AbstractScreenGroup;

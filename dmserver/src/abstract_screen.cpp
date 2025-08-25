@@ -21,6 +21,7 @@
 #include "dm_common.h"
 #include "rs_adapter.h"
 #include "window_manager_hilog.h"
+#include "screen_rotation_controller.h"
 
 namespace OHOS::Rosen {
 namespace {
@@ -93,7 +94,7 @@ void AbstractScreen::FillDisplayInfoByScreenInfo(sptr<DisplayInfo> displayInfo, 
         displayInfo->SetRefreshRate(abstractScreenModes->refreshRate_);
     }
 
-    displayInfo->name_ = name_;
+    displayInfo->SetName(info->name_);
     displayInfo->SetDisplayId(info->id_);
     displayInfo->SetWidth(info->virtualWidth_);
     displayInfo->SetHeight(info->virtualHeight_);
@@ -105,15 +106,14 @@ void AbstractScreen::FillDisplayInfoByScreenInfo(sptr<DisplayInfo> displayInfo, 
     displayInfo->SetRotation(info->rotation_);
     displayInfo->SetOrientation(info->orientation_);
     displayInfo->SetWaterfallDisplayCompressionStatus(false);
-    displayInfo->SetDisplayOrientation(info->orientation_);
+    displayInfo->SetDisplayOrientation(
+        ScreenRotationController::ConvertRotationToDisplayOrientation(info->rotation_));
     if (id_ == 0) {
         displayInfo->SetDisplaySourceMode(DisplaySourceMode::MAIN);
     } else {
         displayInfo->SetDisplaySourceMode(DisplaySourceMode::NONE);
     }
-
 }
-
 
 void AbstractScreen::UpdateRSTree(std::shared_ptr<RSSurfaceNode>& surfaceNode, bool isAdd, bool needToUpdate)
 {
