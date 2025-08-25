@@ -38,6 +38,7 @@ group("unittest") {
     ":wm_window_agent_test",
     ":wm_window_display_change_adapter_test",
     ":wm_window_effect_test",
+    ":wm_window_impl_listener_new_test",
     ":wm_window_impl_listener_test",
     ":wm_window_impl_test",
     ":wm_window_impl_test2",
@@ -398,6 +399,16 @@ ohos_unittest("wm_window_impl_listener_test") {
   module_out_path = module_out_path
 
   sources = [ "window_impl_listener_test.cpp" ]
+
+  deps = [ ":wm_unittest_common" ]
+
+  external_deps = test_external_deps
+}
+
+ohos_unittest("wm_window_impl_listener_new_test") {
+  module_out_path = module_out_path
+
+  sources = [ "window_impl_listener_new_test.cpp" ]
 
   deps = [ ":wm_unittest_common" ]
 
