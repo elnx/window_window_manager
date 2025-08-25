@@ -59,6 +59,7 @@ void AvoidAreaController::ProcessWindowChange(const sptr<WindowNode>& windowNode
             AddOrRemoveOverlayWindowIfNeed(windowNode, avoidType == AvoidControlType::AVOID_NODE_ADD);
             break;
         case AvoidControlType::AVOID_NODE_UPDATE:
+            
             UpdateOverlayWindowIfNeed(windowNode, checkFunc);
             break;
         default:
@@ -192,7 +193,8 @@ bool AvoidAreaController::UpdateAvoidAreaIfNeed(const AvoidArea& avoidArea, cons
     AvoidAreaType avoidAreaType)
 {
     if (!node->currentVisibility_) {
-        WLOGFD("window: %{public}u is not visible, don't update avoid area", node->GetWindowId());
+        TLOGI(WmsLogTag::WMS_IMMS, "win %{public}u type %{public}d area %{public}s",
+            node->GetWindowId(), avoidAreaType, avoidArea.ToString().c_str());
         return false;
     }
     auto iter = lastUpdatedAvoidArea_.find(node->GetWindowId());
@@ -201,16 +203,24 @@ bool AvoidAreaController::UpdateAvoidAreaIfNeed(const AvoidArea& avoidArea, cons
         auto avoidAreaIter = iter->second.find(avoidAreaType);
         if (avoidAreaIter != iter->second.end()) {
             needUpdate = avoidAreaIter->second != avoidArea;
+            TLOGI(WmsLogTag::WMS_IMMS, "00 win %{public}u needUpdate %{public}d",
+                node->GetWindowId(), needUpdate);
         } else {
             if (avoidArea.isEmptyAvoidArea()) {
                 needUpdate = false;
+                TLOGI(WmsLogTag::WMS_IMMS, "11 win %{public}u needUpdate %{public}d",
+                    node->GetWindowId(), needUpdate);
             }
         }
     } else {
         if (avoidArea.isEmptyAvoidArea()) {
             needUpdate = false;
+            TLOGI(WmsLogTag::WMS_IMMS, "22 win %{public}u needUpdate %{public}d",
+                node->GetWindowId(), needUpdate);
         }
     }
+    TLOGI(WmsLogTag::WMS_IMMS, "win %{public}u needUpdate %{public}d",
+        node->GetWindowId(), needUpdate);
     if (needUpdate) {
         lastUpdatedAvoidArea_[node->GetWindowId()][avoidAreaType] = avoidArea;
         node->GetWindowToken()->UpdateAvoidArea(new AvoidArea(avoidArea), avoidAreaType);
