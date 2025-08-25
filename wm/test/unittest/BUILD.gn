@@ -35,6 +35,7 @@ group("unittest") {
     ":wm_screen_scene_test",
     ":wm_vsync_station_test",
     ":wm_web_picture_in_picture_controller_test",
+    ":wm_window_agent_new_test",
     ":wm_window_agent_test",
     ":wm_window_display_change_adapter_test",
     ":wm_window_effect_test",
@@ -515,6 +516,16 @@ ohos_unittest("wm_window_agent_test") {
   module_out_path = module_out_path
   defines = [ "FRAME_TRACE_ENABLE" ]
   sources = [ "window_agent_test.cpp" ]
+
+  deps = [ ":wm_unittest_common" ]
+
+  external_deps = test_external_deps
+}
+
+ohos_unittest("wm_window_agent_new_test") {
+  module_out_path = module_out_path
+  defines = [ "FRAME_TRACE_ENABLE" ]
+  sources = [ "window_agent_new_test.cpp" ]
 
   deps = [ ":wm_unittest_common" ]
 
