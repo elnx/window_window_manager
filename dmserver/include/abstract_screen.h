@@ -63,6 +63,8 @@ public:
     void InitRSDefaultDisplayNode(const RSDisplayNodeConfig& config, const Point& startPoint);
     void UpdateRSDisplayNode(Point startPoint, const sptr<AbstractScreen>& absScreen);
     ScreenId GetScreenGroupId() const;
+    sptr<DisplayInfo> ScreenInfoConvertToDisplayInfo(sptr<ScreenInfo> info);
+    void FillDisplayInfoByScreenInfo(sptr<DisplayInfo> displayInfo, sptr<ScreenInfo> info);
 
     // colorspace, gamut
     DMError GetScreenSupportedColorGamuts(std::vector<ScreenColorGamut>& colorGamuts);
@@ -139,8 +141,6 @@ public:
     size_t GetChildCount() const;
     sptr<ScreenGroupInfo> ConvertToScreenGroupInfo() const;
     ScreenCombination GetScreenCombination() const;
-    sptr<DisplayInfo> ScreenInfoConvertToDisplayInfo(sptr<ScreenInfo> info);
-    void FillDisplayInfoByScreenInfo(sptr<DisplayInfo> displayInfo, sptr<ScreenInfo> info);
 
     ScreenCombination combination_ { ScreenCombination::SCREEN_ALONE };
     ScreenId mirrorScreenId_ { SCREEN_ID_INVALID };
