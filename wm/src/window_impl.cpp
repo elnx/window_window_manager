@@ -3779,7 +3779,7 @@ void WindowImpl::UpdateViewportConfig(const Rect& rect, const sptr<Display>& dis
     uiContent_->UpdateViewportConfig(config, reason, rsTransaction, avoidAreas);
     WLOGFD("Id:%{public}u, windowRect:[%{public}d, %{public}d, %{public}u, %{public}u]",
         property_->GetWindowId(), rect.posX_, rect.posY_, rect.width_, rect.height_);
-    // // 遍历avoidAreas
+    // 遍历avoidAreas
     // for (auto iter = avoidAreas.begin(); iter != avoidAreas.end(); iter++) {
     //     TLOGI(WmsLogTag::WMS_IMMS, "win %{public}u type %{public}d area %{public}s",
     //         property_->GetWindowId(), iter->first(), iter->second.ToString().c_str());
@@ -4324,7 +4324,7 @@ void WindowImpl::NotifyAvoidAreaChange(const sptr<AvoidArea>& avoidArea, AvoidAr
         }
     }
     TLOGI(WmsLogTag::WMS_IMMS, "win %{public}u type %{public}d area %{public}s",
-        property_->GetWindowId(), type, avoidArea.ToString().c_str());
+        property_->GetWindowId(), type, avoidArea->ToString().c_str());
 }
 
 void WindowImpl::NotifyDisplayMoveChange(DisplayId from, DisplayId to)
