@@ -192,7 +192,7 @@ bool AvoidAreaController::UpdateAvoidAreaIfNeed(const AvoidArea& avoidArea, cons
     AvoidAreaType avoidAreaType)
 {
     TLOGI(WmsLogTag::WMS_IMMS, "11 win %{public}u type %{public}d area %{public}s",
-        node->GetWindowId(), avoidAreaType, avoidArea.second.ToString().c_str());
+        node->GetWindowId(), avoidAreaType, avoidArea.ToString().c_str());
 
     if (!node->currentVisibility_) {
         WLOGFD("window: %{public}u is not visible, don't update avoid area", node->GetWindowId());
