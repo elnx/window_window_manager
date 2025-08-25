@@ -37,6 +37,7 @@ group("unittest") {
     ":wm_web_picture_in_picture_controller_test",
     ":wm_window_agent_test",
     ":wm_window_display_change_adapter_test",
+    ":wm_window_effect_new_test",
     ":wm_window_effect_test",
     ":wm_window_impl_listener_test",
     ":wm_window_impl_test",
@@ -300,6 +301,16 @@ ohos_unittest("wm_window_effect_test") {
   module_out_path = module_out_path
 
   sources = [ "window_effect_test.cpp" ]
+
+  deps = [ ":wm_unittest_common" ]
+
+  external_deps = test_external_deps
+}
+
+ohos_unittest("wm_window_effect_new_test") {
+  module_out_path = module_out_path
+
+  sources = [ "window_effect_new_test.cpp" ]
 
   deps = [ ":wm_unittest_common" ]
 
