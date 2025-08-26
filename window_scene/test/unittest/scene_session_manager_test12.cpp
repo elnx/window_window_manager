@@ -2987,19 +2987,6 @@ HWTEST_F(SceneSessionManagerTest12, UpdateScreenLockState, Function | SmallTest 
 }
 
 /**
- * @tc.name: UpdateScreenLockState
- * @tc.desc: test function : UpdateScreenLockState
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest12, UpdateSystemDecorEnable, Function | SmallTest | Level2)
-{
-    bool enable = false;
-    auto result = ssm_->UpdateSystemDecorEnable(enable);
-    EXPECT_EQ(result, WMError::WM_OK);
-    EXPECT_EQ(ssm_->systemConfig_.isSystemDecorEnable_, enable);
-}
-
-/**
  * @tc.name: IsFocusWindowParent
  * @tc.desc: test function : IsFocusWindowParent
  * @tc.type: FUNC
@@ -3033,6 +3020,23 @@ HWTEST_F(SceneSessionManagerTest12, IsFocusWindowParent, Function | SmallTest | 
     sceneSession->SetAbilityToken(nullptr);
     EXPECT_EQ(WSError::WS_OK, ssm_->IsFocusWindowParent(token, isParent));
     EXPECT_EQ(false, isParent);
+}
+
+/**
+ * @tc.name: NotifySessionScreenLockedChange
+ * @tc.desc: test function : NotifySessionScreenLockedChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest12, NotifySessionScreenLockedChange, TestSize.Level1)
+{
+    bool isScreenLocked = true;
+    ssm_->NotifySessionScreenLockedChange(isScreenLocked);
+    for (const auto& [, sceneSession] : ssm->sceneSessionMap_) {
+        if (sceneSession == nullptr) {
+            continue;
+        }
+        EXPECT_EQ(isScreenLocked, sceneSession->GetSessionProperty()->GetScreenLocked());
+    }
 }
 } // namespace
 } // namespace Rosen

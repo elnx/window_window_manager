@@ -1654,6 +1654,36 @@ HWTEST_F(WindowSessionPropertyTest, UnmarshallingFbTemplateInfoTest, TestSize.Le
     ASSERT_EQ(property->GetFbTemplateInfo().backgroundColor_, fbTemplateInfo.backgroundColor_);
     ASSERT_EQ(property->GetFbTemplateInfo().icon_, fbTemplateInfo.icon_);
 }
+
+/**
+ * @tc.name: SetScreenLocked
+ * @tc.desc: Test SetScreenLocked
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionPropertyTest, SetScreenLocked, TestSize.Level1)
+{
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    bool isScreenLocked = true;
+    property->SetScreenLocked(isScreenLocked);
+    ASSERT_EQ(isScreenLocked, property->GetScreenLocked());
+    isScreenLocked = false;
+    property->SetScreenLocked(isScreenLocked);
+    ASSERT_EQ(isScreenLocked, property->GetScreenLocked());
+}
+
+/**
+ * @tc.name: GetScreenLocked
+ * @tc.desc: Test GetScreenLocked
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionPropertyTest, GetScreenLocked, TestSize.Level1)
+{
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    bool isScreenLocked = true;
+    property->SetScreenLocked(isScreenLocked);
+    ASSERT_EQ(true, property->GetScreenLocked());
+}
+
 } // namespace
 } // namespace Rosen
 } // namespace OHOS

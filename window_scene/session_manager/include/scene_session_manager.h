@@ -808,8 +808,9 @@ public:
         const WindowAnimationOption& animationOption) override;
 
     std::vector<sptr<SceneSession>> GetSceneSessions(ScreenId screenId);
-    WMError UpdateScreenLockState(int32_t persistentId);
-    WMError UpdateSystemDecorEnable(bool enable);
+    WMError UpdateScreenLockState(int32_t persistentId);    
+    void NotifySessionScreenLockedChange(bool isScreenLocked);
+
 
 protected:
     SceneSessionManager();

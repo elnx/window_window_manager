@@ -236,6 +236,8 @@ int SessionStageStub::OnRemoteRequest(uint32_t code, MessageParcel& data, Messag
             return HandleUpdateGlobalDisplayRectFromServer(data, reply);
         case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_SEND_FB_ACTION_EVENT):
             return HandleSendFbActionEvent(data, reply);
+        case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_SET_SCREENLOCKED):
+            return HandleSetScreenLocked(data, reply);
         default:
             WLOGFE("Failed to find function handler!");
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
@@ -1222,6 +1224,15 @@ int SessionStageStub::HandleCloseSpecificScene(MessageParcel& data, MessageParce
 {
     TLOGD(WmsLogTag::WMS_EVENT, "in");
     CloseSpecificScene();
+    return ERR_NONE;
+}
+
+int SessionStageStub::HandleSetScreenLocked(MessageParcel& data, MessageParcel& reply)
+{
+    TLOGD(WmsLogTag::WMS_LAYOUT_PC, "called!");
+    bool isScreenLocked = data.ReadBool();
+    WSError errCode = SetScreenLocked(isScreenLocked);
+    reply.WriteInt32(static_cast<int32_t>(errCode));
     return ERR_NONE;
 }
 } // namespace OHOS::Rosen

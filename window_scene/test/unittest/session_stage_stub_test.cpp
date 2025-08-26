@@ -1286,6 +1286,19 @@ HWTEST_F(SessionStageStubTest, HandleNotifyAppHookWindowInfoUpdated, TestSize.Le
     ASSERT_TRUE(sessionStageStub_ != nullptr);
     EXPECT_EQ(ERR_NONE, sessionStageStub_->OnRemoteRequest(code, data, reply, option));
 }
+
+/**
+ * @tc.name: HandleSetScreenLocked
+ * @tc.desc: test function : HandleSetScreenLocked
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStageStubTest, HandleSetScreenLocked, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    ASSERT_TRUE(sessionStageStub_ != nullptr);
+    EXPECT_EQ(ERR_NONE, sessionStageStub_->HandleSetScreenLocked(data, reply));
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS

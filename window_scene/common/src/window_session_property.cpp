@@ -2590,5 +2590,15 @@ void SystemSessionConfig::ConvertSupportUIExtensionSubWindow(const std::string& 
 {
     supportUIExtensionSubWindow_ = StringUtil::ConvertStringToBool(itemValue);
 }
+
+void WindowSessionProperty::SetScreenLocked(bool isScreenLocked)
+{
+    isScreenLocked_ = isScreenLocked;
+}
+
+bool WindowSessionProperty::GetScreenLocked() const
+{
+    return isScreenLocked_;
+}
 } // namespace Rosen
 } // namespace OHOS

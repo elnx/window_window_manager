@@ -2337,7 +2337,8 @@ void WindowSessionImpl::UpdateDecorEnableToAce(bool isDecorEnable)
             auto isSubWindow = WindowHelper::IsSubWindow(GetType());
             decorVisible = decorVisible && (windowSystemConfig_.freeMultiWindowEnable_ ||
                 (property_->GetIsPcAppInPad() && isSubWindow)) &&
-                !(mode == WindowMode::WINDOW_MODE_FULLSCREEN && property_->GetCompatibleModeProperty());
+                !(mode == WindowMode::WINDOW_MODE_FULLSCREEN && property_->GetCompatibleModeProperty()) &&
+                !property_->GetScreenLocked();
         }
         uiContent->UpdateDecorVisible(decorVisible, isDecorEnable);
         return;
@@ -2366,7 +2367,8 @@ void WindowSessionImpl::UpdateDecorEnable(bool needNotify, WindowMode mode)
                 auto isSubWindow = WindowHelper::IsSubWindow(GetType());
                 decorVisible = decorVisible && (windowSystemConfig_.freeMultiWindowEnable_ ||
                     (property_->GetIsPcAppInPad() && isSubWindow)) &&
-                    !(mode == WindowMode::WINDOW_MODE_FULLSCREEN && property_->GetCompatibleModeProperty());
+                    !(mode == WindowMode::WINDOW_MODE_FULLSCREEN && property_->GetCompatibleModeProperty()) &&
+                    !property_->GetScreenLocked();
             }
             if (GetWindowMode() == WindowMode::WINDOW_MODE_FULLSCREEN && property_->IsDecorFullscreenDisabled()) {
                 decorVisible = false;
@@ -8109,6 +8111,13 @@ void WindowSessionImpl::SetNotifySizeChangeFlag(bool flag)
         return;
     }
     notifySizeChangeFlag_ = false;
+}
+
+WSError WindowSessionImpl::SetScreenLocked(bool isScreenLocked)
+{
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "isScreenLocked: %{public}d", isScreenLocked);
+    property_->SetScreenLocked(isScreenLocked);
+    return WSError::WS_OK;
 }
 
 } // namespace Rosen

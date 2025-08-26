@@ -1503,6 +1503,27 @@ HWTEST_F(WindowSessionTest4, HasParentSessionWithToken, TestSize.Level1)
     ret = session->HasParentSessionWithToken(token);
     EXPECT_EQ(ret, true);
 }
+
+/**
+ * @tc.name: SetScreenLocked
+ * @tc.desc: Test Case SetScreenLocked
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest4, SetScreenLocked, TestSize.Level1)
+{
+    ASSERT_NE(session_, nullptr);
+
+    bool isScreenLocked = true;
+    session_->state_ = SessionState::STATE_DISCONNECT;
+    WSError result = session_->SetScreenLocked(isScreenLocked);
+    EXPECT_EQ(result, WSError::WS_ERROR_INVALID_SESSION);
+
+    session_->state_ = SessionState::STATE_CONNECT;
+    session_->sessionStage_ = sptr<SessionStageMocker>::MakeSptr();
+    session_->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
+    WSError result02 = session_->SetScreenLocked(isScreenLocked);
+    EXPECT_EQ(result02, WSError::WS_OK);
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS

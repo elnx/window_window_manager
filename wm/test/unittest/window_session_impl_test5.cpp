@@ -1969,6 +1969,20 @@ HWTEST_F(WindowSessionImplTest5, NotifySizeChangeFlag, Function | SmallTest | Le
     window->SetNotifySizeChangeFlag(true);
     ASSERT_EQ(window->notifySizeChangeFlag_, false);
 }
+
+/**
+ * @tc.name: SetScreenLocked
+ * @tc.desc: SetScreenLocked
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest5, SetScreenLocked, Function | SmallTest | Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("SetScreenLocked");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    bool isScreenLocked = true;
+    ASSERT_EQ(WSError::WS_OK, window->SetScreenLocked(isScreenLocked));
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS
