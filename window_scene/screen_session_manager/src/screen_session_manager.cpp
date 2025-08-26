@@ -11505,7 +11505,7 @@ Rotation ScreenSessionManager::RemoveRotationCorrection(Rotation rotation)
 Rotation ScreenSessionManager::GetConfigCorrectionByDisplayMode(FoldDisplayMode displayMode)
 {
     if (!CORRECTION_ENABLE) {
-      return Rotation::ROTATION_0;
+        return Rotation::ROTATION_0;
     }
     InitRotationCorrectionMap(DISPLAYMODE_CORRECTION);
     std::shared_lock<std::shared_mutex> lock(rotationCorrectionMutex_);
@@ -11519,6 +11519,9 @@ Rotation ScreenSessionManager::GetConfigCorrectionByDisplayMode(FoldDisplayMode 
  
 void ScreenSessionManager::InitRotationCorrectionMap(std::string displayModeCorrectionConfig)
 {
+    if (!CORRECTION_ENABLE) {
+        return;
+    }
     if (!rotationCorrectionMap_.empty()) {
         return;
     }

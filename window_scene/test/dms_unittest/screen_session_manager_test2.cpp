@@ -1703,8 +1703,7 @@ HWTEST_F(ScreenSessionManagerTest, RemoveRotationCorrection, TestSize.Level1)
 HWTEST_F(ScreenSessionManagerTest, GetConfigCorrectionByDisplayMode, TestSize.Level1)
 {
     ssm_->rotationCorrectionMap_.clear();
-    bool correctionEnable = system::GetIntParameter<int32_t>("const.system.sensor_correction_enable", 0) == 1;
-    if (correctionEnable) {
+    if (CORRECTION_ENABLE) {
         auto rotation = ssm_->GetConfigCorrectionByDisplayMode(FoldDisplayMode::MAIN);
         EXPECT_EQ(rotation, Rotation::ROTATION_0);
         std::unordered_map<FoldDisplayMode, int32_t> rotationCorrectionMap;
@@ -1727,13 +1726,18 @@ HWTEST_F(ScreenSessionManagerTest, GetConfigCorrectionByDisplayMode, TestSize.Le
 HWTEST_F(ScreenSessionManagerTest, InitRotationCorrectionMap01, TestSize.Level1)
 {
     ssm_->rotationCorrectionMap_.clear();
+    std::string config = "1,0;2,0;5,3;";
+    if (!CORRECTION_ENABLE) {
+        ssm_->InitRotationCorrectionMap(config);
+        EXPECT_EQ(ssm_->rotationCorrectionMap_.size(), 0);
+        GTEST_SKIP();
+    }
     std::unordered_map<FoldDisplayMode, int32_t> rotationCorrectionMap;
     rotationCorrectionMap.insert({FoldDisplayMode::MAIN, 3});
     ssm_->rotationCorrectionMap_ = rotationCorrectionMap;
     ssm_->InitRotationCorrectionMap("");
     EXPECT_TRUE(ssm_->rotationCorrectionMap_.find(FoldDisplayMode::MAIN) != ssm_->rotationCorrectionMap_.end());
     ssm_->rotationCorrectionMap_.clear();
-    std::string config = "1,0;2,0;5,3;";
     ssm_->InitRotationCorrectionMap(config);
     EXPECT_EQ(ssm_->rotationCorrectionMap_[FoldDisplayMode::GLOBAL_FULL], 3);
 }
@@ -1745,6 +1749,9 @@ HWTEST_F(ScreenSessionManagerTest, InitRotationCorrectionMap01, TestSize.Level1)
  */
 HWTEST_F(ScreenSessionManagerTest, InitRotationCorrectionMap02, TestSize.Level1)
 {
+    if (!CORRECTION_ENABLE) {
+        GTEST_SKIP();
+    }
     ssm_->rotationCorrectionMap_.clear();
     ssm_->InitRotationCorrectionMap("");
     EXPECT_TRUE(ssm_->rotationCorrectionMap_.empty());
@@ -1761,6 +1768,9 @@ HWTEST_F(ScreenSessionManagerTest, InitRotationCorrectionMap02, TestSize.Level1)
  */
 HWTEST_F(ScreenSessionManagerTest, InitRotationCorrectionMap03, TestSize.Level1)
 {
+    if (!CORRECTION_ENABLE) {
+        GTEST_SKIP();
+    }
     ssm_->rotationCorrectionMap_.clear();
     std::string config = "1,0,1;1,0;2,0;5,3;3,a;a,a";
     ssm_->InitRotationCorrectionMap(config);
