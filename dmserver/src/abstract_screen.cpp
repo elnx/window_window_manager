@@ -108,11 +108,7 @@ void AbstractScreen::FillDisplayInfoByScreenInfo(sptr<DisplayInfo> displayInfo, 
     displayInfo->SetWaterfallDisplayCompressionStatus(false);
     displayInfo->SetDisplayOrientation(
         ScreenRotationController::ConvertRotationToDisplayOrientation(info->rotation_));
-    if (id_ == 0) {
-        displayInfo->SetDisplaySourceMode(DisplaySourceMode::MAIN);
-    } else {
-        displayInfo->SetDisplaySourceMode(DisplaySourceMode::NONE);
-    }
+    displayInfo->SetDisplaySourceMode(DisplaySourceMode::NONE);
 }
 
 void AbstractScreen::UpdateRSTree(std::shared_ptr<RSSurfaceNode>& surfaceNode, bool isAdd, bool needToUpdate)
