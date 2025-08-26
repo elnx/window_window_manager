@@ -2736,8 +2736,6 @@ HWTEST_F(WindowSessionImplTest2, NotifyKeyboardAnimationWillBegin, TestSize.Leve
 
     EXPECT_TRUE(logMsg.find("handler is nullptr") == std::string::npos);
 }
-
-
 } // namespace
 } // namespace Rosen
 } // namespace OHOS

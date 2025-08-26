@@ -114,7 +114,7 @@ public:
     void NotifyAppUseControlStatus(bool isUseControl) override;
     WMError GetRouterStackInfo(std::string& routerStackInfo) override;
     WSError SendFbActionEvent(const std::string& action) override;
-    WSError SetScreenLocked(bool isSCreenLocked) override;
+    WSError SetScreenLocked(bool isScreenLocked) override;
 
 private:
     static inline BrokerDelegator<SessionStageProxy> delegator_;
