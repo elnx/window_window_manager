@@ -287,6 +287,16 @@ public:
      * @return Returns WSError::WS_OK if called success, otherwise failed.
      */
     virtual WSError SendFbActionEvent(const std::string& action) = 0;
+
+    /**
+     * @brief Set screen lock status    .
+     *
+     * Set screen lock status. Such as true or false.
+     *
+     * @param isScreenLock Indicates if the screen locked.
+     * @return Returns WSError::WS_OK if called success, otherwise failed.
+     */
+    virtual WSError SetScreenLocked(bool isScreenLock) = 0;
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_WINDOW_SCENE_SESSION_STAGE_INTERFACE_H
