@@ -191,6 +191,9 @@ void AvoidAreaController::UpdateOverlayWindowIfNeed(const sptr<WindowNode>& node
 bool AvoidAreaController::UpdateAvoidAreaIfNeed(const AvoidArea& avoidArea, const sptr<WindowNode>& node,
     AvoidAreaType avoidAreaType)
 {
+    TLOGI(WmsLogTag::WMS_IMMS, "11 win %{public}u type %{public}d area %{public}s",
+        node->GetWindowId(), avoidAreaType, avoidArea.ToString().c_str());
+
     if (!node->currentVisibility_) {
         WLOGFD("window: %{public}u is not visible, don't update avoid area", node->GetWindowId());
         return false;
@@ -198,23 +201,29 @@ bool AvoidAreaController::UpdateAvoidAreaIfNeed(const AvoidArea& avoidArea, cons
     auto iter = lastUpdatedAvoidArea_.find(node->GetWindowId());
     bool needUpdate = true;
     if (iter != lastUpdatedAvoidArea_.end()) {
+        TLOGI(WmsLogTag::WMS_IMMS, "2");
         auto avoidAreaIter = iter->second.find(avoidAreaType);
         if (avoidAreaIter != iter->second.end()) {
             needUpdate = avoidAreaIter->second != avoidArea;
+            TLOGI(WmsLogTag::WMS_IMMS, "21");
         } else {
             if (avoidArea.isEmptyAvoidArea()) {
                 needUpdate = false;
+                TLOGI(WmsLogTag::WMS_IMMS, "22");
             }
         }
     } else {
         if (avoidArea.isEmptyAvoidArea()) {
             needUpdate = false;
+            TLOGI(WmsLogTag::WMS_IMMS, "31");
         }
     }
     if (needUpdate) {
+        TLOGI(WmsLogTag::WMS_IMMS, "4 ");
         lastUpdatedAvoidArea_[node->GetWindowId()][avoidAreaType] = avoidArea;
         node->GetWindowToken()->UpdateAvoidArea(new AvoidArea(avoidArea), avoidAreaType);
     }
+    TLOGI(WmsLogTag::WMS_IMMS, "5");
     return needUpdate;
 }
 
