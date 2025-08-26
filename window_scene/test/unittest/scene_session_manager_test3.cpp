@@ -1184,8 +1184,8 @@ HWTEST_F(SceneSessionManagerTest3, UpdateForceHideState, TestSize.Level1)
     SessionInfo info;
     info.abilityName_ = "UpdateForceHideState";
     info.bundleName_ = "UpdateForceHideState";
-    sptr sceneSession = sptr::MakeSptr(info, nullptr);
-    sptr property = sptr::MakeSptr();
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr); 
+    sptr<windowSessionProperty> property = sptr<windowSessionProperty>::MakeSptr(); 
     ssm_->systemConfig_.windowUIType_ = WindowUIType::PAD_WINDOW;
     property->SetHideNonSystemFloatingWindows(true);
     sceneSession->property_->windowMode_ = WindowMode::WINDOW_MODE_PIP;
