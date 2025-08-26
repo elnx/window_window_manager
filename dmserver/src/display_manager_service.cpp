@@ -218,10 +218,6 @@ sptr<DisplayInfo> DisplayManagerService::GetDisplayInfoByScreen(ScreenId screenI
 ScreenId DisplayManagerService::CreateVirtualScreen(VirtualScreenOption option,
     const sptr<IRemoteObject>& displayManagerAgent)
 {
-    if (!Permission::IsSystemCalling() && !Permission::IsStartByHdcd() &&
-        !Permission::CheckCallingPermission(ACCESS_VIRTUAL_SCREEN_PERMISSION)) {
-        return ERROR_ID_NOT_SYSTEM_APP;
-    }
     if (displayManagerAgent == nullptr) {
         TLOGE(WmsLogTag::DMS, "displayManagerAgent invalid");
         return SCREEN_ID_INVALID;
@@ -241,11 +237,6 @@ ScreenId DisplayManagerService::CreateVirtualScreen(VirtualScreenOption option,
 DMError DisplayManagerService::DestroyVirtualScreen(ScreenId screenId)
 {
     bool isCallingByThirdParty = Permission::CheckCallingPermission(ACCESS_VIRTUAL_SCREEN_PERMISSION);
-    if (!Permission::IsSystemCalling() && !Permission::IsStartByHdcd() &&
-        !isCallingByThirdParty) {
-        TLOGE(WmsLogTag::DMS, "destroy virtual screen permission denied!");
-        return DMError::DM_ERROR_NOT_SYSTEM_APP;
-    }
     if (!accessTokenIdMaps_.isExistAndRemove(screenId, IPCSkeleton::GetCallingTokenID())) {
         if (isCallingByThirdParty) {
             return DMError::DM_ERROR_NULLPTR;
