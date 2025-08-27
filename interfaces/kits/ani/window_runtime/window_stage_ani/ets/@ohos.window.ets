@@ -1175,10 +1175,6 @@ export class WindowStageInternal implements WindowStage {
         callback(err as BusinessError, undefined);
       }
     }
-
-    public loadContentByName(name: string, callback: AsyncCallbackVoid): void {
-        let ret = this.loadContent(this.nativeObj, name);
-    }
   
     public disableWindowDecor(): void {
         this.disableWindowDecorSync(this.nativeObj);
