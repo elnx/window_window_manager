@@ -1505,11 +1505,11 @@ HWTEST_F(WindowSessionTest4, HasParentSessionWithToken, TestSize.Level1)
 }
 
 /**
- * @tc.name: SetScreenLocked
- * @tc.desc: Test Case SetScreenLocked
+ * @tc.name: SetScreenLocked 01
+ * @tc.desc: Test Case SetScreenLocked 01
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionTest4, SetScreenLocked, TestSize.Level1)
+HWTEST_F(WindowSessionTest4, SetScreenLocked01, TestSize.Level1)
 {
     ASSERT_NE(session_, nullptr);
 
@@ -1523,6 +1523,26 @@ HWTEST_F(WindowSessionTest4, SetScreenLocked, TestSize.Level1)
     session_->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
     WSError result02 = session_->SetScreenLocked(isScreenLocked);
     EXPECT_EQ(result02, WSError::WS_OK);
+}
+
+/**
+ * @tc.name: SetScreenLocked
+ * @tc.desc: Test Case SetScreenLocked
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest4, SetScreenLocked02, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "HasParentSessionWithToken";
+    info.bundleName_ = "HasParentSessionWithToken";
+    sptr<Session> session = sptr<Session>::MakeSptr(info);
+    ASSERT_NE(session, nullptr);
+    bool isScreenLocked = true;
+    session->state_ = SessionState::STATE_CONNECT;
+    session->sessionStage_ = nullptr;
+    session->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
+    WSError result02 = session->SetScreenLocked(isScreenLocked);
+    EXPECT_EQ(result02, WSError::WS_ERROR_NULLPTR);
 }
 } // namespace
 } // namespace Rosen
