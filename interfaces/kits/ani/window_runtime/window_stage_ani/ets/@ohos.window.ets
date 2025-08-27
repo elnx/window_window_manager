@@ -1214,6 +1214,8 @@ export class WindowStageInternal implements WindowStage {
 }
 
 export interface WindowStage {
+    loadContent(path: string, storage: LocalStorage, callback: AsyncCallback<void>): void;
+    loadContent(path: string, storage?: LocalStorage): Promise<void>;
     loadContent(path: string, callback: AsyncCallback<void>): void;
     getMainWindowSync(): Window;
     getMainWindow(): Promise<Window>;

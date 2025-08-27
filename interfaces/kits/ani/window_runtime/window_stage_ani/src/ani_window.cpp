@@ -859,7 +859,7 @@ ani_ref FindAniWindowObject(const std::string& windowName)
 {
     TLOGI(WmsLogTag::DEFAULT, "[ANI] Try to find window %{public}s in g_aniWindowMap", windowName.c_str());
     if (g_aniWindowMap.find(windowName) == g_aniWindowMap.end()) {
-        TLGI(WmsLogTag::DEFAULT, "[ANI] Can not find window %{public}s in g_aniWindowMap", windowName.c_str());
+        TLOGI(WmsLogTag::DEFAULT, "[ANI] Can not find window %{public}s in g_aniWindowMap", windowName.c_str());
         return nullptr;
     }
     return g_aniWindowMap[windowName];
