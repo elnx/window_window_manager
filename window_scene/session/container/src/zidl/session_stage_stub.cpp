@@ -1229,10 +1229,16 @@ int SessionStageStub::HandleCloseSpecificScene(MessageParcel& data, MessageParce
 
 int SessionStageStub::HandleSetScreenLocked(MessageParcel& data, MessageParcel& reply)
 {
-    TLOGD(WmsLogTag::WMS_LAYOUT_PC, "called!");
-    bool isScreenLocked = data.ReadBool();
+    TLOGD(WmsLogTag::WMS_ATTRIBUTE, "called!");
+    bool isScreenLocked = false;
+    if (!data.ReadBool(isScreenLocked)) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "read isScreenLocked failed");
+        return ERR_INVALID_DATA;
+    }
     WSError errCode = SetScreenLocked(isScreenLocked);
-    reply.WriteInt32(static_cast<int32_t>(errCode));
+    if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
+        return ERR_INVALID_DATA;
+    }
     return ERR_NONE;
 }
 } // namespace OHOS::Rosen
