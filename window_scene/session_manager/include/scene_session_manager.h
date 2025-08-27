@@ -811,7 +811,6 @@ public:
     WMError UpdateScreenLockState(int32_t persistentId);
     void NotifySessionScreenLockedChange(bool isScreenLocked);
 
-
 protected:
     SceneSessionManager();
     virtual ~SceneSessionManager();
