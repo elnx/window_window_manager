@@ -1289,7 +1289,6 @@ HWTEST_F(WindowSessionImplTest2, UpdateDecorEnableToAce, TestSize.Level1)
     listeners.insert(listeners.begin(), nullListener);
     window->windowChangeListeners_.insert({ window->GetPersistentId(), listeners });
     window->windowSystemConfig_.freeMultiWindowSupport_ = false;
-    window->property_->SetScreenLocked(false);
     window->UpdateDecorEnableToAce(false);
 
     window->uiContent_ = nullptr;
@@ -1308,7 +1307,6 @@ HWTEST_F(WindowSessionImplTest2, UpdateDecorEnable, TestSize.Level1)
     ASSERT_NE(window, nullptr);
     window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
     window->windowSystemConfig_.freeMultiWindowSupport_ = true;
-    window->property_->SetScreenLocked(false);
     window->UpdateDecorEnable(true, WindowMode::WINDOW_MODE_UNDEFINED);
 
     window->windowSystemConfig_.freeMultiWindowSupport_ = false;
