@@ -1318,8 +1318,75 @@ export interface TransitionContext {
 }
 
 export interface TransitionController {
-    animationForShown(context: window.TransitionContext): void;
-    animationForHidden(context: window.TransitionContext): void;
+    animationForShown: (context: window.TransitionContext) => void;
+    animationForHidden: (context: window.TransitionContext) => void;
+}
+
+export native function transContextFinalizerCallback(nativeObj: long): void;
+let transContextFinalizerRegister = new FinalizationRegistry<long>(transContextFinalizerCallback);
+export class TransitionContextInternal implements TransitionContext {
+    toWindow: Window;
+    private nativeObj: long = 0;
+
+    setNativeObj(nativeObj: long): void {
+        if (!this.nativeObj) {
+          transContextFinalizerRegister.register(this, nativeObj);
+        }
+        this.nativeObj = nativeObj;
+    }
+
+    private native completeTransitionSync(nativeObj: long, shouldHide: boolean): void;
+
+    public completeTransition(isCompleted: boolean): void {
+        this.completeTransitionSync(this.nativeObj, isCompleted);
+    }
+
+    // transfer
+    private static native nativeTransferStatic(input: Any): Object;
+    private static native nativeTransferDynamic(nativeObj: long): ESValue;
+
+    static transferStatic(input: Any): Object {
+      hilog.info(DOMAIN, TAG, 'transfer static, input' + input);
+      return TransitionContextInternal.nativeTransferStatic(ESValue.wrap(input));
+    }
+
+    static transferDynamic(input: Object): Any {
+      hilog.info(DOMAIN, TAG, 'transfer dynamic, input' + input);
+      return TransitionContextInternal.nativeTransferDynamic((input as TransitionContextInternal)
+                .nativeObj).unwrap();
+    }
+}
+
+export native function transControllerFinalizerCallback(nativeObj: long): void;
+let transControllerFinalizerRegister = new FinalizationRegistry<long>(transControllerFinalizerCallback);
+export class TransitionControllerInternal implements TransitionController {
+    static { loadLibrary('windowstageani_module.z') }
+    private nativeObj: long = 0;
+
+    setNativeObj(nativeObj: long): void {
+        if (!this.nativeObj) {
+          transControllerFinalizerRegister.register(this, nativeObj);
+        }
+        this.nativeObj = nativeObj;
+    }
+
+    animationForShown: (context: window.TransitionContext) => void;
+    animationForHidden: (context: window.TransitionContext) => void;
+
+    // transfer
+    private static native nativeTransferStatic(input: Any): Object;
+    private static native nativeTransferDynamic(inuput: long): ESValue;
+
+    static transferStatic(input: Any): Object {
+      hilog.info(DOMAIN, TAG, 'transfer static, input' + input);
+      return TransitionControllerInternal.nativeTransferStatic(ESValue.wrap(input));
+    }
+
+    static transferDynamic(input: Object): Any {
+      hilog.info(DOMAIN, TAG, 'transfer dynamic, input' + input);
+      return TransitionControllerInternal.nativeTransferDynamic((input as TransitionControllerInternal)
+                .nativeObj).unwrap();
+    }
 }
 
 /**
@@ -2121,6 +2188,7 @@ export class WindowInternal implements Window {
     private native rotate(nativeObj: long, rotateOptions: RotateOptions): void;
     private native setShadow(nativeObj: long, radius: double, color?: string,
       offsetX?: double, offsetY?: double): void;
+    private native getTransitionControllerSync(nativeObj: long): TransitionController;
 
     private native setWindowColorSpaceSync(nativeObj: long, colorSpace: int): void;
     private native setPreferredOrientationSync(nativeObj: long, orientation: int): void;
@@ -2905,6 +2973,10 @@ export class WindowInternal implements Window {
       this.setShadow(this.nativeObj, radius, color, offsetX, offsetY);
     }
 
+    public getTransitionController(): TransitionController {
+      return this.getTransitionControllerSync(this.nativeObj);
+    }
+
     public on<T>(type: string, callback: Callback<T>): void {
       this.onSync(this.nativeObj, type, callback);
     }
@@ -3101,6 +3173,7 @@ export interface Window {
     translate(translateOptions: TranslateOptions): void;
     rotate(rotateOptions: RotateOptions): void;
     setShadow(radius: double, color?: string, offsetX?: double, offsetY?: double): void;
+    getTransitionController(): TransitionController;
     on<T>(type: string, callback: Callback<T>): void;
     on<T>(type: 'noInteractionDetected', timeout: long, callback: Callback<T>): void;
     off<T>(type: string, callback?: Callback<T>): void;
