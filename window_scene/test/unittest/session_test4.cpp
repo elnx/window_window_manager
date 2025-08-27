@@ -1526,15 +1526,15 @@ HWTEST_F(WindowSessionTest4, SetScreenLocked01, TestSize.Level1)
 }
 
 /**
- * @tc.name: SetScreenLocked
- * @tc.desc: Test Case SetScreenLocked
+ * @tc.name: SetScreenLocked 02
+ * @tc.desc: Test Case SetScreenLocked 02
  * @tc.type: FUNC
  */
 HWTEST_F(WindowSessionTest4, SetScreenLocked02, TestSize.Level1)
 {
     SessionInfo info;
-    info.abilityName_ = "HasParentSessionWithToken";
-    info.bundleName_ = "HasParentSessionWithToken";
+    info.abilityName_ = "SetScreenLocked02";
+    info.bundleName_ = "SetScreenLocked02";
     sptr<Session> session = sptr<Session>::MakeSptr(info);
     ASSERT_NE(session, nullptr);
     bool isScreenLocked = true;
