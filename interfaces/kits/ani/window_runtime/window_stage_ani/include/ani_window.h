@@ -57,6 +57,7 @@ public:
     static void UnregisterWindowCallback(ani_env* env, ani_object obj, ani_long nativeObj, ani_string type,
         ani_ref callback);
     static void Finalizer(ani_env* env, ani_long nativeObj);
+
     /*
      * Window Layout
      */
