@@ -507,7 +507,9 @@ __attribute__((no_sanitize("cfi")))
         TLOGE(WmsLogTag::DEFAULT, "[ANI] create global ref fail");
         return nullptr;
     };
-    localObjs.insert(std::pair(obj, aniWindow.release()));
+    aniWindow->SetAniRef(ref);
+    localObjs.insert(std::pair(ref, aniWindow.release()));
+    g_aniWindowMap[windowName] = ref;
     return obj;
 }
 
