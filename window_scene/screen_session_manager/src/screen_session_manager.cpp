@@ -58,6 +58,7 @@
 #include "screen_rotation_property.h"
 #include "screen_sensor_connector.h"
 #include "screen_setting_helper.h"
+#include "screen_capability_config.h"
 #include "screen_session_dumper.h"
 #include "mock_session_manager_service.h"
 #include "connection/screen_snapshot_picker_connection.h"
@@ -129,6 +130,7 @@ static const int NOTIFY_EVENT_FOR_DUAL_FAILED = 0;
 static const int NOTIFY_EVENT_FOR_DUAL_SUCESS = 1;
 static const int NO_NEED_NOTIFY_EVENT_FOR_DUAL = 2;
 static bool g_isPcDevice = false;
+static bool g_isCarDevice = false;
 static float g_extendScreenDpiCoef = EXTEND_SCREEN_DPI_DEFAULT_PARAMETER;
 static uint32_t g_internalWidth = 3120;
 #ifdef WM_MULTI_SCREEN_CTL_ABILITY_ENABLE
@@ -253,6 +255,9 @@ ScreenSessionManager::ScreenSessionManager()
     }
     if (g_foldScreenFlag) {
         HandleFoldScreenPowerInit();
+    }
+    if (!ScreenCapabilityConfig::Init()) {
+        TLOGE(WmsLogTag::DMS, "screen capability config init failed");
     }
     if (FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()) {
         InitSecondaryDisplayPhysicalParams();
@@ -450,7 +455,9 @@ void ScreenSessionManager::Init()
             TLOGE(WmsLogTag::DMS, "load aod lib failed");
         }
     }
-
+    if (system::GetParameter("const.product.devicetype", "") == "car") {
+        g_isCarDevice = true;
+    }
     RegisterScreenChangeListener();
     if(FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()) {
         RegisterFoldNotSwitchingListener();
@@ -838,20 +845,22 @@ void ScreenSessionManager::OnVirtualScreenChange(ScreenId screenId, ScreenEvent 
             screenSession->SetDisplayGroupId(DISPLAY_GROUP_ID_DEFAULT);
             screenSession->SetMainDisplayIdOfGroup(MAIN_SCREEN_ID_DEFAULT);
         }
-        if (clientProxy) {
-            clientProxy->OnScreenConnectionChanged(GetSessionOption(screenSession, screenId),
-                ScreenEvent::CONNECTED);
+        for (const auto& [userId, clientProxy] : multiClientProxyMap) {
+            if (clientProxy != nullptr) {
+                clientProxy->OnScreenConnectionChanged(GetSessionOption(screenSession, screenId),
+                    ScreenEvent::CONNECTED);
+            }
         }
         return;
     }
     if (screenEvent == ScreenEvent::DISCONNECTED) {
-        std::map<int32_t, sptr<IScreenSessionManagerClient>> clientProxyMap;
+        std::map<int32_t, sptr<IScreenSessionManagerClient>> multiClientProxyMap;
         {
             std::lock_guard<std::mutex> lock(clientProxyMutex_);
-            clientProxyMap = clientProxyMap_;
+            multiClientProxyMap = multiClientProxyMap_;
         }
-        for (const auto& [userId, clientProxy] : clientProxyMap) {
-            if (clientProxy) {
+        for (const auto& [userId, clientProxy] : multiClientProxyMap) {
+            if (clientProxy != nullptr) {
                 clientProxy->OnScreenConnectionChanged(GetSessionOption(screenSession, screenId),
                     ScreenEvent::DISCONNECTED);
             }
@@ -934,6 +943,11 @@ void ScreenSessionManager::OnScreenChange(ScreenId screenId, ScreenEvent screenE
         TLOGW(WmsLogTag::DMS, "screenId: %{public}" PRIu64 " ScreenChangeReason: %{public}d",
             screenId, static_cast<int>(reason));
         return;
+    }
+    if (g_isCarDevice) {
+        std::vector<ScreenId> ids = { screenId };
+        std::vector<DisplayId> displayIds;
+        MakeUniqueScreen(ids, displayIds);
     }
     if (g_isPcDevice) {
         OnScreenChangeForPC(screenId, screenEvent, reason);
@@ -1524,7 +1538,7 @@ void ScreenSessionManager::HandleScreenConnectEvent(sptr<ScreenSession> screenSe
         SuperFoldStateManager::GetInstance().RefreshExternalRegion();
     }
     if (foldScreenController_ != nullptr) {
-        if ((screenId == 0 || (screenId == SCREEN_ID_MAIN && isCoordinationFlag_ == true)) && clientProxy) {
+        if ((screenId == 0 || (screenId == SCREEN_ID_MAIN && isCoordinationFlag_ == true)) && (clientProxy || g_isCarDevice)) {
             TLOGW(WmsLogTag::DMS, "event: connect %{public}" PRIu64 ", %{public}" PRIu64 ", "
                 "name=%{public}s", screenId, screenSession->GetRSScreenId(), screenSession->GetName().c_str());
             clientProxy->OnScreenConnectionChanged(GetSessionOption(screenSession, screenId), screenEvent);
@@ -1553,7 +1567,11 @@ void ScreenSessionManager::HandleScreenConnectEvent(sptr<ScreenSession> screenSe
     }
     if (clientProxy && !g_isPcDevice && !phyMirrorEnable) {
         TLOGW(WmsLogTag::DMS, "screen connect and notify to scb.");
-        clientProxy->OnScreenConnectionChanged(GetSessionOption(screenSession, screenId), screenEvent);
+        for (const auto& [screenId, clientProxy] : multiClientProxyMap_) {
+            if (clientProxy != nullptr) {
+                clientProxy->OnScreenConnectionChanged(GetSessionOption(screenSession, screenId), screenEvent);
+            }
+        }
     }
     if (phyMirrorEnable) {
         NotifyScreenConnected(screenSession->ConvertToScreenInfo());
@@ -1600,9 +1618,11 @@ void ScreenSessionManager::HandleScreenDisconnectEvent(sptr<ScreenSession> scree
     bool phyMirrorEnable = IsDefaultMirrorMode(screenId);
     HandlePhysicalMirrorDisconnect(screenSession, screenId, phyMirrorEnable);
     auto clientProxy = GetClientProxy();
-    if (clientProxy) {
-        TLOGW(WmsLogTag::DMS, "screen disconnect and notify to scb.");
-        clientProxy->OnScreenConnectionChanged(GetSessionOption(screenSession, screenId), ScreenEvent::DISCONNECTED);
+    for(const auto& [screenId, clientProxy] : multiClientProxyMap_) {
+        if (clientProxy != nullptr) {
+            clientProxy->OnScreenConnectionChanged(GetSessionOption(screenSession, screenId),
+                                                   ScreenEvent::DISCONNECTED);
+        }
     }
 #ifdef WM_MULTI_SCREEN_ENABLE
     HandleExtendScreenDisconnect(screenId);
@@ -2588,6 +2608,10 @@ sptr<ScreenSession> ScreenSessionManager::GetPhysicalScreenSession(ScreenId scre
             .mirrorNodeId = nodeId,
             .property = property,
         };
+        bool isCar = (system::GetParameter("const.product.devicetype", "unknown") == "car") && (screenId != 0);
+        if (isCar) {
+            config.mirrorNodeId = 0;
+        }
         screenSession = new ScreenSession(config, ScreenSessionReason::CREATE_SESSION_FOR_MIRROR);
         screenSession->SetIsPhysicalMirrorSwitch(true);
 #ifdef FOLD_ABILITY_ENABLE
@@ -2652,9 +2676,14 @@ sptr<ScreenSession> ScreenSessionManager::CreatePhysicalMirrorSessionInner(Scree
     GetAndMergeEdidInfo(screenSession);
     screenSession->SetMirrorScreenType(MirrorScreenType::PHYSICAL_MIRROR);
     screenSession->SetIsPcUse(g_isPcDevice ? true : false);
-    screenSession->SetIsInternal(false);
-    screenSession->SetIsRealScreen(true);
-    screenSession->SetIsCurrentInUse(true);
+    bool isCar = (system::GetParameter("const.product.devicetype", "unknown") == "car") && (screenId != 0);
+    if (isCar) {
+        screenSession->SetName("UNKNOWN");
+    } else {
+        screenSession->SetIsInternal(false);
+        screenSession->SetIsRealScreen(true);
+        screenSession->SetIsCurrentInUse(true);
+    }   
     NotifyScreenChanged(screenSession->ConvertToScreenInfo(), ScreenChangeEvent::SCREEN_SWITCH_CHANGE);
     if (!g_isPcDevice) {
         hdmiScreenCount_ = hdmiScreenCount_ + 1;
@@ -3033,6 +3062,9 @@ sptr<ScreenSession> ScreenSessionManager::GetOrCreateScreenSession(ScreenId scre
     if (g_isPcDevice) {
         SetMultiScreenFrameControl();
     }
+    if (g_isCarDevice && system::GetParameter("const.cust.devmodel", "").find("PCE") != std::string::npos) {
+        SetDefaultScreenResolution(session);
+    }
     screenEventTracker_.RecordEvent("create screen session success.");
     SetHdrFormats(GetPhyScreenId(screenId), session);
     SetColorSpaces(GetPhyScreenId(screenId), session);
@@ -3045,6 +3077,42 @@ sptr<ScreenSession> ScreenSessionManager::GetOrCreateScreenSession(ScreenId scre
     RegisterRefreshRateChangeListener();
     TLOGW(WmsLogTag::DMS, "CreateScreenSession success. ScreenId: %{public}" PRIu64 "", screenId);
     return session;
+}
+
+void ScreenSessionManager::SetDefaultScreenResolution(sptr<ScreenSession> session)
+{
+    auto screenId = screenSession->screenId_;
+    if (screenId != GetDefaultScreenId()) {
+        return;
+    }
+    int32_t screenWidth = 2880;
+    int32_t screenHeight = 1920;
+    int32_t windowWidth = 2880;
+    int32_t windowHeight = 1800;
+    int32_t offsetX = (screenWidth - windowWidth) / 2;
+    int32_t offsetY = (screenHeight - windowHeight) / 2;
+    auto property = session->GetScreenProperty();
+    auto screenBounds = RRect({ 0, 0, windowWidth, windowHeight }, 0.0f, 0.0f);
+    property.SetBounds(screenBounds);
+    property.SetScreenRealWidth(screenWidth);
+    property.SetScreenRealHeight(screenHeight);
+    screenSession->PropertyChange(property, ScreenPropertyChangeReason::CHANGE_MODE);
+    auto displayNode = session->GetDisplayNode();
+    if (displayNode != nullptr) {
+        displayNode->SetTranslateX(offsetX);
+        displayNode->SetTranslateY(offsetY);
+    }
+    auto transactionProxy = RSTransactionProxy::GetInstance();
+    if (transactionProxy != nullptr) {
+        TLOGD(WmsLogTag::DMS, "flush data");
+        transactionProxy->FlushImplicitTransaction();
+    }
+    NotifyDisplayStateChange(GetDefaultScreenId(), screenSession->ConvertToDisplayInfo(), {}, 
+        DisplayStateChangeType::UPDATE_SCALE);
+    {
+        std::lock_guard<std::recursive_mutex> lock(screenSessionMapMutex_);
+        screenSessionMap_[screenId] = screenSession;
+    }
 }
 
 bool ScreenSessionManager::HandleFoldScreenSessionCreate(ScreenId screenId)
@@ -5838,6 +5906,10 @@ bool ScreenSessionManager::ScreenIdManager::DeleteScreenId(ScreenId smsScreenId)
     ScreenId rsScreenId = iter->second;
     sms2RsScreenIdMap_.erase(smsScreenId);
     rs2SmsScreenIdMap_.erase(rsScreenId);
+    TLOGD(WmsLogTag::DMS, "DeleteScreenId: smsScreenId: %{public}d", static_cast<uint32_t>(smsScreenId));
+    if (smsScreenId >= 1000) {
+        smsScreenCount_--;
+    }
     return true;
 }
 
@@ -8724,7 +8796,7 @@ void ScreenSessionManager::SwitchScbNodeHandle(int32_t newUserId, int32_t newScb
     }
     if (coldBoot) {
         clientProxy->SwitchUserCallback(oldScbPids_, newScbPid);
-        clientProxyMap_[newUserId] = clientProxy;
+        multiClientProxyMap_[newUserId] = clientProxy;
     } else {
         HotSwitch(newUserId, newScbPid);
     }
@@ -8766,7 +8838,7 @@ void ScreenSessionManager::NotifyCastWhenSwitchScbNode()
 void ScreenSessionManager::HotSwitch(int32_t newUserId, int32_t newScbPid)
 {
     // hot switch
-    if (clientProxyMap_.count(newUserId) == 0) {
+    if (multiClientProxyMap_.count(newUserId) == 0) {
         TLOGE(WmsLogTag::DMS, "not found client proxy. userId:%{public}d.", newUserId);
         return;
     }
@@ -8784,7 +8856,7 @@ void ScreenSessionManager::HotSwitch(int32_t newUserId, int32_t newScbPid)
             clientProxy->OnScreenConnectionChanged(option, ScreenEvent::DISCONNECTED);
         }
     }
-    SetClientProxy(clientProxyMap_[newUserId]);
+    SetClientProxy(multiClientProxyMap_[newUserId]);
     ScbStatusRecoveryWhenSwitchUser(oldScbPids_, newScbPid);
 }
 

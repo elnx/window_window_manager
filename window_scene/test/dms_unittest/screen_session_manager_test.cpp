@@ -4931,9 +4931,9 @@ HWTEST_F(ScreenSessionManagerTest, HotSwitch, Function | SmallTest | Level3)
     int32_t newScbPid = 1;
     ssm->HotSwitch(newUserId, newScbPid);
     sptr<IScreenSessionManagerClient> client = nullptr;
-    ssm->clientProxyMap_.insert(std::make_pair(newUserId, client));
+    ssm->multiClientProxyMap_.insert(std::make_pair(newUserId, client));
     ssm->HotSwitch(newUserId, newScbPid);
-    ssm->clientProxyMap_.insert(std::make_pair(1, client));
+    ssm->multiClientProxyMap_.insert(std::make_pair(1, client));
     ssm->HotSwitch(1, newScbPid);
 }
 

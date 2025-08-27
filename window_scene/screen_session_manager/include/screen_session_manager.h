@@ -528,6 +528,7 @@ private:
     sptr<ScreenSession> GetScreenSessionInner(ScreenId screenId, ScreenProperty property);
     sptr<ScreenSession> CreatePhysicalMirrorSessionInner(ScreenId screenId, ScreenId defaultScreenId,
         ScreenProperty property);
+    void SetDefaultScreenResolution(sptr<ScreenSession> screenSession);
 
     /* physical screen session */
     sptr<ScreenSession> GetOrCreatePhysicalScreenSession(ScreenId screenId);
@@ -685,7 +686,7 @@ private:
     int32_t currentScbPId_ { -1 };
     int32_t switchId_ { -1 };
     std::vector<int32_t> oldScbPids_ {};
-    std::map<int32_t, sptr<IScreenSessionManagerClient>> clientProxyMap_;
+    std::map<int32_t, sptr<IScreenSessionManagerClient>> multiClientProxyMap_;
     FoldDisplayMode oldScbDisplayMode_ = FoldDisplayMode::UNKNOWN;
 
     sptr<IScreenSessionManagerClient> clientProxy_;
