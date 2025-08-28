@@ -15,29 +15,52 @@
 
 #ifndef OHOS_WM_SINGLE_INSTANCE_H
 #define OHOS_WM_SINGLE_INSTANCE_H
+#include <mutex>
+#include <threads.h>
+#include "window_manager_hilog.h"
+
 namespace OHOS {
 namespace Rosen {
-#define WM_DECLARE_SINGLE_INSTANCE_BASE(className)          \
-public:                                                     \
-    static className& GetInstance();                        \
-    className(const className&) = delete;                   \
-    className& operator= (const className&) = delete;       \
-    className(className&&) = delete;                        \
-    className& operator= (className&&) = delete;            \
+#define WM_DECLARE_SINGLE_INSTANCE_BASE(className)                \
+public:                                                           \
+    typedef className __LocalType##className;                     \
+    static __LocalType##className& GetInstance();                 \
+    static void SetInstance(__LocalType##className* newInstance); \
+    className(const className&) = delete;                         \
+    className& operator=(const className&) = delete;              \
+    className(className&&) = delete;                              \
+    className& operator=(className&&) = delete;                   \
+    static __LocalType##className* _singleton;
 
 #define WM_DECLARE_SINGLE_INSTANCE(className)  \
     WM_DECLARE_SINGLE_INSTANCE_BASE(className) \
 protected:                                     \
     className() = default;                     \
-    virtual ~className() = default;            \
+    virtual ~className() = default;
 
-#define WM_IMPLEMENT_SINGLE_INSTANCE(className) \
-className& className::GetInstance()             \
-{                                               \
-    static className instance;                  \
-    return instance;                            \
-}                                               \
+#define WM_IMPLEMENT_SINGLE_INSTANCE(className)                                                                       \
+    className* className::_singleton = nullptr;                                                                       \
+    className& className::GetInstance()                                                                               \
+    {                                                                                                                 \
+        if (!_singleton) {                                                                                            \
+            _singleton = new className();                                                                             \
+        }                                                                                                             \
+        TLOGI(WmsLogTag::DMS, "GetDefaultInstance:instance address = %{public}s %{public}p", #className, _singleton); \
+        return *_singleton;                                                                                            \
+    }                                                                                                                 \
+    void className::SetInstance(className* newInstance)                                                                \
+    {                                                                                                                 \
+        TLOGI(WmsLogTag::DMS,                                                                                         \
+              "SetInstance:instance address = %{public}s %{public}p %{public}p",                                      \
+              #className,                                                                                             \
+              newInstance,                                                                                            \
+              _singleton);                                                                                            \
+        if (_singleton) {                                                                                             \
+            TLOGE(WmsLogTag::DMS, "c %{public}s %{public}p", #className, _singleton);                                 \
+        }                                                                                                             \
+        _singleton = newInstance;                                                                                     \
+    }
 
+} // namespace Rosen
 } // namespace OHOS
-}
 #endif // OHOS_SINGLE_INSTANCE_H
