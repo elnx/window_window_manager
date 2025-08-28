@@ -44,6 +44,7 @@ declare_args() {
   window_manager_feature_cam_mode = true
   window_manager_feature_multi_usr = true
   window_manager_feature_screenless = false
+  window_manager_device_type = "phone" # 默认为null, 测试需要临时改为phone
 
   # Set atomicservice basic engine so path
   window_manager_feature_asbng_path = ""
@@ -62,3 +63,4 @@ if (window_manager_feature_asbng_path == "") {
 
 print(
     "window_manager_feature_subscribe_motion = ${window_manager_feature_subscribe_motion}")
+  
