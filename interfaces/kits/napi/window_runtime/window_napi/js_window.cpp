@@ -8987,6 +8987,10 @@ napi_value JsWindow::OnSetRelativePositionToParentWindowEnabled(napi_env env, na
         TLOGE(WmsLogTag::WMS_SUB, "Failed to convert parameter to anchor");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
     }
+    if (anchor > WindowAnchor::BOTTOM_END || anchor < WindowAnchor::TOP_START) {
+        TLOGE(WmsLogTag::WMS_SUB, "UnKnown window anchor");
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_ILLEGAL_PARAM);
+    }
     int32_t offsetX = 0;
     if (argc > INDEX_TWO && !ConvertFromJsValue(env, argv[INDEX_TWO], offsetX)) {
         TLOGE(WmsLogTag::WMS_SUB, "Failed to convert parameter to offsetX");
