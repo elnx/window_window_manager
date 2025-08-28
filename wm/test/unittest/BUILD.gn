@@ -48,6 +48,7 @@ group("unittest") {
     ":wm_window_inspector_test",
     ":wm_window_manager_agent_proxy_test",
     ":wm_window_manager_stub_proxy_test",
+    ":wm_window_option_new_test",
     ":wm_window_option_test",
     ":wm_window_scene_effect_test",
     ":wm_window_scene_test",
@@ -360,6 +361,16 @@ ohos_unittest("wm_window_option_test") {
   module_out_path = module_out_path
 
   sources = [ "window_option_test.cpp" ]
+
+  deps = [ ":wm_unittest_common" ]
+
+  external_deps = test_external_deps
+}
+
+ohos_unittest("wm_window_option_new_test") {
+  module_out_path = module_out_path
+
+  sources = [ "window_option_new_test.cpp" ]
 
   deps = [ ":wm_unittest_common" ]
 
