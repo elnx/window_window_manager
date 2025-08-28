@@ -758,7 +758,7 @@ DisplaySourceMode AbstractScreen::GetDisplaySourceMode() const
     TLOGI(WmsLogTag::DMS, "in");
     if (abstractScreenGroup == nullptr || screenController_ == nullptr) {
         TLOGE(WmsLogTag::DMS, "err ALONE");
-        return DisplaySourceMode::ALONE;
+        return DisplaySourceMode::NONE;
     }
     ScreenId defaultId = screenController_->GetDefaultAbstractScreenId();
     if (dmsId_ == defaultId) {
