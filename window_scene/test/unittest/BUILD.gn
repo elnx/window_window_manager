@@ -21,6 +21,7 @@ group("unittest") {
   deps = [
     ":ws_ability_info_manager_test",
     ":ws_anomaly_detection_test",
+    ":ws_compatible_mode_property_new_test",
     ":ws_compatible_mode_property_test",
     ":ws_dfx_hisysevent_test",
     ":ws_distributed_client_test",
@@ -955,6 +956,16 @@ ohos_unittest("ws_window_session_property_test") {
   module_out_path = module_out_path
 
   sources = [ "window_session_property_test.cpp" ]
+
+  deps = [ ":ws_unittest_common" ]
+
+  external_deps = test_external_deps
+}
+
+ohos_unittest("ws_compatible_mode_property_new_test") {
+  module_out_path = module_out_path
+
+  sources = [ "compatible_mode_property_new_test.cpp" ]
 
   deps = [ ":ws_unittest_common" ]
 
