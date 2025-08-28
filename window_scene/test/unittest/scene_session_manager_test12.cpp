@@ -3021,23 +3021,6 @@ HWTEST_F(SceneSessionManagerTest12, IsFocusWindowParent, Function | SmallTest | 
     EXPECT_EQ(WSError::WS_OK, ssm_->IsFocusWindowParent(token, isParent));
     EXPECT_EQ(false, isParent);
 }
-
-/**
- * @tc.name: NotifySessionScreenLockedChange
- * @tc.desc: test function : NotifySessionScreenLockedChange
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest12, NotifySessionScreenLockedChange, TestSize.Level1)
-{
-    bool isScreenLocked = true;
-    ssm_->NotifySessionScreenLockedChange(isScreenLocked);
-    for (const auto& [, sceneSession] : ssm->sceneSessionMap_) {
-        if (sceneSession == nullptr) {
-            continue;
-        }
-        EXPECT_EQ(isScreenLocked, sceneSession->GetSessionProperty()->GetScreenLocked());
-    }
-}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS

@@ -3345,12 +3345,12 @@ WSError Session::SetAppSupportPhoneInPc(bool isSupportPhone)
 WSError Session::SetCompatibleModeProperty(const sptr<CompatibleModeProperty> compatibleModeProperty)
 {
     auto property = GetSessionProperty();
-    if (property == nullptr || compatibleModeProperty == nullptr) {
+    if (property == nullptr) {
         TLOGE(WmsLogTag::WMS_COMPAT, "id: %{public}d property is nullptr", persistentId_);
         return WSError::WS_ERROR_NULLPTR;
     }
     property->SetCompatibleModeProperty(compatibleModeProperty);
-    if (compatibleModeProperty->IsDragResizeDisabled()) {
+    if (compatibleModeProperty && compatibleModeProperty->IsDragResizeDisabled()) {
         property->SetDragEnabled(false);
     }
     if (!sessionStage_) {
@@ -4882,7 +4882,7 @@ std::shared_ptr<RSUIContext> Session::GetRSUIContext(const char* caller)
     return rsUIContext_;
 }
 
-WSError Session::SetScreenLocked(bool isScreenLocked)
+WSError Session::SetIsShowDecorWhenLocked(bool isShow)
 {
     if (!IsSessionValid()) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Session is invalid, id: %{public}d state: %{public}u",
@@ -4894,9 +4894,9 @@ WSError Session::SetScreenLocked(bool isScreenLocked)
         return WSError::WS_ERROR_NULLPTR;
     }
     if (WindowHelper::IsMainWindow(GetWindowType())) {
-        TLOGI(WmsLogTag::WMS_ATTRIBUTE, "id: %{public}d isScreenLocked: %{public}d",
-            GetPersistentId(), isScreenLocked);
-        return sessionStage_->SetScreenLocked(isScreenLocked);
+        TLOGI(WmsLogTag::WMS_ATTRIBUTE, "id: %{public}d isShow: %{public}d",
+            GetPersistentId(), isShow);
+        return sessionStage_->updateIsShowDecorWhenLocked(isShow);
     }
     return WSError::WS_OK;
 }

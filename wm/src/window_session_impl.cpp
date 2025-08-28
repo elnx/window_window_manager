@@ -2338,7 +2338,7 @@ void WindowSessionImpl::UpdateDecorEnableToAce(bool isDecorEnable)
             decorVisible = decorVisible && (windowSystemConfig_.freeMultiWindowEnable_ ||
                 (property_->GetIsPcAppInPad() && isSubWindow)) &&
                 !(mode == WindowMode::WINDOW_MODE_FULLSCREEN && property_->GetCompatibleModeProperty()) &&
-                !property_->GetScreenLocked();
+                property_->GetIsShowDecorWhenLocked();
         }
         uiContent->UpdateDecorVisible(decorVisible, isDecorEnable);
         return;
@@ -2368,7 +2368,7 @@ void WindowSessionImpl::UpdateDecorEnable(bool needNotify, WindowMode mode)
                 decorVisible = decorVisible && (windowSystemConfig_.freeMultiWindowEnable_ ||
                     (property_->GetIsPcAppInPad() && isSubWindow)) &&
                     !(mode == WindowMode::WINDOW_MODE_FULLSCREEN && property_->GetCompatibleModeProperty()) &&
-                    !property_->GetScreenLocked();
+                    property_->GetIsShowDecorWhenLocked();
             }
             if (GetWindowMode() == WindowMode::WINDOW_MODE_FULLSCREEN && property_->IsDecorFullscreenDisabled()) {
                 decorVisible = false;
@@ -8113,10 +8113,10 @@ void WindowSessionImpl::SetNotifySizeChangeFlag(bool flag)
     notifySizeChangeFlag_ = false;
 }
 
-WSError WindowSessionImpl::SetScreenLocked(bool isScreenLocked)
+WSError WindowSessionImpl::UpdateIsShowDecorWhenLocked(bool isShow)
 {
-    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "isScreenLocked: %{public}d", isScreenLocked);
-    property_->SetScreenLocked(isScreenLocked);
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "isShow: %{public}d", isShow);
+    property_->SetIsShowDecorWhenLocked(isShow);
     return WSError::WS_OK;
 }
 

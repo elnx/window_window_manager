@@ -1368,7 +1368,7 @@ bool WindowSessionProperty::Marshalling(Parcel& parcel) const
         parcel.WriteBool(isPcAppInpadOrientationLandscape_) &&
         parcel.WriteBool(isPcAppInpadCompatibleMode_) &&
         parcel.WriteString(ancoRealBundleName_) &&
-        parcel.WriteBool(isScreenLocked_);
+        parcel.WriteBool(isShowDecorWhenLocked_);
 }
 
 WindowSessionProperty* WindowSessionProperty::Unmarshalling(Parcel& parcel)
@@ -1484,7 +1484,7 @@ WindowSessionProperty* WindowSessionProperty::Unmarshalling(Parcel& parcel)
     property->SetPcAppInpadOrientationLandscape(parcel.ReadBool());
     property->SetPcAppInpadCompatibleMode(parcel.ReadBool());
     property->SetAncoRealBundleName(parcel.ReadString());
-    property->SetScreenLocked(parcel.ReadBool());
+    property->SetIsShowDecorWhenLocked(parcel.ReadBool());
     return property;
 }
 
@@ -1596,7 +1596,7 @@ void WindowSessionProperty::CopyFrom(const sptr<WindowSessionProperty>& property
         std::lock_guard<std::mutex> lock(missionInfoMutex_);
         missionInfo_ = property->missionInfo_;
     }
-    isScreenLocked_ = property->isScreenLocked_;
+    isShowDecorWhenLocked_ = property->isShowDecorWhenLocked_;
 }
 
 bool WindowSessionProperty::Write(Parcel& parcel, WSPropertyChangeAction action)
@@ -2594,14 +2594,14 @@ void SystemSessionConfig::ConvertSupportUIExtensionSubWindow(const std::string& 
     supportUIExtensionSubWindow_ = StringUtil::ConvertStringToBool(itemValue);
 }
 
-void WindowSessionProperty::SetScreenLocked(bool isScreenLocked)
+void WindowSessionProperty::SetIsShowDecorWhenLocked(bool isShow)
 {
-    isScreenLocked_ = isScreenLocked;
+    isShowDecorWhenLocked_ = isShow;
 }
 
-bool WindowSessionProperty::GetScreenLocked() const
+bool WindowSessionProperty::GetIsShowDecorWhenLocked() const
 {
-    return isScreenLocked_;
+    return isShowDecorWhenLocked_;
 }
 } // namespace Rosen
 } // namespace OHOS

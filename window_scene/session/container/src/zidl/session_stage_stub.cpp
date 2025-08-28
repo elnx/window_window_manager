@@ -236,8 +236,8 @@ int SessionStageStub::OnRemoteRequest(uint32_t code, MessageParcel& data, Messag
             return HandleUpdateGlobalDisplayRectFromServer(data, reply);
         case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_SEND_FB_ACTION_EVENT):
             return HandleSendFbActionEvent(data, reply);
-        case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_SET_SCREENLOCKED):
-            return HandleSetScreenLocked(data, reply);
+        case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_UPDATE_ISSHOWDECORWHENLOCKED):
+            return HandleUpdateIsShowDecorWhenLocked(data, reply);
         default:
             WLOGFE("Failed to find function handler!");
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
@@ -1227,15 +1227,15 @@ int SessionStageStub::HandleCloseSpecificScene(MessageParcel& data, MessageParce
     return ERR_NONE;
 }
 
-int SessionStageStub::HandleSetScreenLocked(MessageParcel& data, MessageParcel& reply)
+int SessionStageStub::HandleUpdateIsShowDecorWhenLocked(MessageParcel& data, MessageParcel& reply)
 {
     TLOGD(WmsLogTag::WMS_ATTRIBUTE, "called!");
-    bool isScreenLocked = false;
-    if (!data.ReadBool(isScreenLocked)) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "read isScreenLocked failed");
+    bool isShow = true;
+    if (!data.ReadBool(isShow)) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "read isShow failed");
         return ERR_INVALID_DATA;
     }
-    WSError errCode = SetScreenLocked(isScreenLocked);
+    WSError errCode = UpdateIsShowDecorWhenLocked(isShow);
     if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
         return ERR_INVALID_DATA;
     }

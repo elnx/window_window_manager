@@ -17467,11 +17467,12 @@ WMError SceneSessionManager::UpdateScreenLockState(int32_t persistentId)
 void SceneSessionManager::NotifySessionScreenLockedChange(bool isScreenLocked) {
     std::shared_lock<std::shared_mutex> lock(sceneSessionMapMutex_);
     for (const auto& [_, sceneSession] : sceneSessionMap_) {
-        if (sceneSession == nullptr) {
+        if (sceneSession == nullptr && !(GetSessionProperty()->GetWindowFlags() &
+            static_cast<uint32_t>(WindowFlag::WINDOW_FLAG_SHOW_WHEN_LOCKED))) {
             continue;
         }
-        sceneSession->GetSessionProperty()->SetScreenLocked(isScreenLocked);
-        sceneSession->SetScreenLocked(isScreenLocked);
+        sceneSession->GetSessionProperty()->SetIsShowDecorWhenLocked(!isScreenLocked);
+        sceneSession->SetIsShowDecorWhenLocked(!isScreenLocked);
     }
 }
 } // namespace OHOS::Rosen

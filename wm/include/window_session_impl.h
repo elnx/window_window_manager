@@ -584,7 +584,7 @@ public:
     WMError GetRouterStackInfo(std::string& routerStackInfo) override;
     void SetNavDestinationInfo(const std::string& navDestinationInfo) override;
 
-    WSError SetScreenLocked(bool isScreenLocked) override;
+    WSError UpdateIsShowDecorWhenLocked(bool isShow) override;
 
 protected:
     WMError Connect();

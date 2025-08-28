@@ -809,7 +809,6 @@ public:
 
     std::vector<sptr<SceneSession>> GetSceneSessions(ScreenId screenId);
     WMError UpdateScreenLockState(int32_t persistentId);
-    void NotifySessionScreenLockedChange(bool isScreenLocked);
 
 protected:
     SceneSessionManager();
@@ -1717,6 +1716,7 @@ private:
     bool needUpdateRdb_ = true;
     std::string GetSessionColorMode(const SessionInfo& sessionInfo, StartingWindowInfo& startingWindowInfo);
     int32_t GetOriginalPersistentId(const std::set<int32_t>& sessionSet, int32_t persistentId);
+    void NotifySessionScreenLockedChange(bool isScreenLocked);
 };
 } // namespace OHOS::Rosen
 

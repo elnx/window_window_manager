@@ -1971,17 +1971,17 @@ HWTEST_F(WindowSessionImplTest5, NotifySizeChangeFlag, Function | SmallTest | Le
 }
 
 /**
- * @tc.name: SetScreenLocked
- * @tc.desc: SetScreenLocked
+ * @tc.name: UpdateIsShowDecorWhenLocked
+ * @tc.desc: UpdateIsShowDecorWhenLocked
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest5, SetScreenLocked, Function | SmallTest | Level1)
+HWTEST_F(WindowSessionImplTest5, UpdateIsShowDecorWhenLocked, Function | SmallTest | Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    option->SetWindowName("SetScreenLocked");
+    option->SetWindowName("UpdateIsShowDecorWhenLocked");
     sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
-    bool isScreenLocked = true;
-    ASSERT_EQ(WSError::WS_OK, window->SetScreenLocked(isScreenLocked));
+    bool isShow = true;
+    ASSERT_EQ(WSError::WS_OK, window->UpdateIsShowDecorWhenLocked(isShow));
 }
 } // namespace
 } // namespace Rosen
