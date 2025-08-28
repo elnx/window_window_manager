@@ -15,6 +15,8 @@
 
 #include <gtest/gtest.h>
 #include "window_manager_stub_impl.h"
+#include "zidl/window_manager_stub.h"
+#include "window_manager_service.h"
 
 using namespace testing;
 using namespace testing::ext;
@@ -303,6 +305,18 @@ HWTEST_F(WindowManagerStubTest, OnRemoteRequest12, TestSize.Level1)
 
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, static_cast<int>(ERR_NONE));
+
+    MessageParcel data2;
+    MessageParcel reply2;
+    MessageOption option2;
+
+    data2.WriteInterfaceToken(WindowManagerStub::GetDescriptor());
+    data2.WriteUint32(static_cast<uint32_t>(WindowLayoutMode::END));
+
+    sptr<WindowManagerStub> stub = new WindowManagerService();
+
+    int res2 = stub->OnRemoteRequest(code, data2, reply2, option2);
+    EXPECT_EQ(res2, static_cast<int>(ERR_INVALID_DATA));
 }
 
 /**
