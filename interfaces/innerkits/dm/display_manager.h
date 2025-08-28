@@ -172,7 +172,7 @@ public:
          *
          * @param DMRect area.
          */
-        virtual void OnAvailableAreaChanged(DMRect area) {}
+        virtual void OnAvailableAreaChanged(DMRect area, DisplayId displayId) {}
     };
 
     /**

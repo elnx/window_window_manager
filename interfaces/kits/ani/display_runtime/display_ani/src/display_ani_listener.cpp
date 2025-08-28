@@ -275,7 +275,7 @@ void DisplayAniListener::OnDisplayModeChanged(FoldDisplayMode foldDisplayMode)
         TLOGE(WmsLogTag::DMS, "[ANI] OnDisplayModeChanged: env is nullptr");
     }
 }
-void DisplayAniListener::OnAvailableAreaChanged(DMRect area)
+void DisplayAniListener::OnAvailableAreaChanged(DMRect area, DisplayId displayId)
 {
 }
 

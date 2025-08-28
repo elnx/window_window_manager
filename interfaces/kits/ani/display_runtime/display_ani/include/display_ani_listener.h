@@ -48,7 +48,7 @@ public:
     void OnFoldAngleChanged(std::vector<float> foldAngles) override;
     void OnCaptureStatusChanged(bool isCapture) override;
     void OnDisplayModeChanged(FoldDisplayMode displayMode) override;
-    void OnAvailableAreaChanged(DMRect area) override;
+    void OnAvailableAreaChanged(DMRect area, DisplayId displayId) override;
     ani_status CallAniMethodVoid(ani_object object, const char* cls,
         const char* method, const char* signature, ...);
     bool IsAniCallBackExist(ani_env* env, const std::string& type, ani_ref callback);

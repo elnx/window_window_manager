@@ -378,7 +378,7 @@ void JsDisplayListener::OnDisplayModeChanged(FoldDisplayMode displayMode)
     }
 }
 
-void JsDisplayListener::OnAvailableAreaChanged(DMRect area)
+void JsDisplayListener::OnAvailableAreaChanged(DMRect area, DisplayId displayId)
 {
     std::lock_guard<std::mutex> lock(mtx_);
     TLOGI(WmsLogTag::DMS, "called");
@@ -390,14 +390,14 @@ void JsDisplayListener::OnAvailableAreaChanged(DMRect area)
         TLOGE(WmsLogTag::DMS, "not this event, return");
         return;
     }
-    auto napiTask = [self = weakRef_, area, env = env_]() {
+    auto napiTask = [self = weakRef_, area, displayId, env = env_]() {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsDisplayListener::OnAvailableAreaChanged");
         auto thisListener = self.promote();
         if (thisListener == nullptr || env == nullptr) {
             TLOGNE(WmsLogTag::DMS, "[NAPI]this listener or env is nullptr");
             return;
         }
-        napi_value argv[] = {CreateJsRectObject(env, area)};
+        napi_value argv[] = {CreateJsRectObject(env, area), CreateJsValue(env, static_cast<uint32_t>(displayId))};
         thisListener->CallJsMethod(EVENT_AVAILABLE_AREA_CHANGED, argv, ArraySize(argv));
     };
 

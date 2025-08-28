@@ -1825,7 +1825,7 @@ void DisplayManager::Impl::NotifyAvailableAreaChanged(DMRect rect, DisplayId dis
         availableAreaListeners = availableAreaListeners_;
     }
     for (auto& listener : availableAreaListeners) {
-        listener->OnAvailableAreaChanged(rect);
+        listener->OnAvailableAreaChanged(rect, displayId);
     }
     std::map<DisplayId, std::set<sptr<IAvailableAreaListener>>> availableAreaListenersMap;
     {
@@ -1834,7 +1834,7 @@ void DisplayManager::Impl::NotifyAvailableAreaChanged(DMRect rect, DisplayId dis
     }
     if (availableAreaListenersMap.find(displayId) != availableAreaListenersMap.end()) {
         for (auto& listener : availableAreaListenersMap[displayId]) {
-            listener->OnAvailableAreaChanged(rect);
+            listener->OnAvailableAreaChanged(rect, displayId);
         }
     }
 }

@@ -46,7 +46,7 @@ public:
     void OnFoldAngleChanged(std::vector<float> foldAngles) override;
     void OnCaptureStatusChanged(bool isCapture) override;
     void OnDisplayModeChanged(FoldDisplayMode displayMode) override;
-    void OnAvailableAreaChanged(DMRect area) override;
+    void OnAvailableAreaChanged(DMRect area, DisplayId displayId) override;
 
 private:
     void CallJsMethod(const std::string& methodName, napi_value const * argv = nullptr, size_t argc = 0);

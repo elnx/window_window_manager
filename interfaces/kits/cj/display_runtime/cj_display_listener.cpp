@@ -168,7 +168,7 @@ void CJDisplayListener::OnDisplayModeChanged(FoldDisplayMode displayMode)
     CallCJMethod(EVENT_DISPLAY_MODE_CHANGED, &displayMode);
 }
 
-void CJDisplayListener::OnAvailableAreaChanged(DMRect area) {}
+void CJDisplayListener::OnAvailableAreaChanged(DMRect area, DisplayId displayId) {}
 
 void CJDisplayListener::CallCJMethod(const std::string& methodName, void* argv)
 {
