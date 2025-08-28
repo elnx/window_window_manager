@@ -93,19 +93,10 @@ void AbstractScreen::FillDisplayInfoByScreenInfo(sptr<DisplayInfo> displayInfo, 
     if (abstractScreenModes != nullptr) {
         TLOGE(WmsLogTag::DMS, "set supported modes_ not null ");
         displayInfo->SetRefreshRate(abstractScreenModes->refreshRate_);
-    } else {
-        if (static_cast<int32_t>(info->modes_.size()) != 0) {
-            TLOGE(WmsLogTag::DMS, "set supported modes_");
-            abstractScreenModes = info->modes_[0];
-            displayInfo->SetRefreshRate(abstractScreenModes->refreshRate_);
-            std::vector<uint32_t> supportedRefreshRate = {};
-            supportedRefreshRate.push_back(abstractScreenModes->refreshRate_);
-            displayInfo->SetSupportedRefreshRate(supportedRefreshRate);
-        } else {
-            TLOGE(WmsLogTag::DMS, "modes_ is nullptr");
-        }
+        std::vector<uint32_t> supportedRefreshRate = {};
+        supportedRefreshRate.push_back(abstractScreenModes->refreshRate_);
+        displayInfo->SetSupportedRefreshRate(supportedRefreshRate);
     }
-    
 
     displayInfo->SetName(info->name_);
     displayInfo->SetDisplayId(info->id_);
