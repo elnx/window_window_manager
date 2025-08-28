@@ -72,7 +72,8 @@ public:
     bool GetLastConstrainedModalUIExtInfo(const sptr<SceneSession>& sceneSession,
         SecSurfaceInfo& constrainedModalUIExtInfo);
     std::pair<MMI::WindowInfo, std::shared_ptr<Media::PixelMap>>
-        GetWindowInfo(const sptr<SceneSession>& sceneSession, const WindowAction& action) const;
+        GetWindowInfo(const sptr<SceneSession>& sceneSession,
+        const WindowAction& action = WindowAction::WINDOW_ADD) const;
 
 private:
     std::vector<MMI::WindowInfo> FullSceneSessionInfoUpdate() const;

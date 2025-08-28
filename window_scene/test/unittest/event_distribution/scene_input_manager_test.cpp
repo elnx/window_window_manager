@@ -960,6 +960,25 @@ HWTEST_F(SceneInputManagerTest, CheckNeedUpdateFordDisplayInfos, TestSize.Level1
     ASSERT_TRUE(SceneInputManager::GetInstance().CheckNeedUpdate(screenInfos, displayInfos, windowInfoList));
     ASSERT_FALSE(SceneInputManager::GetInstance().CheckNeedUpdate(screenInfos, displayInfos, windowInfoList));
 }
+
+/**
+ * @tc.name: GetWindowInfo
+ * @tc.desc: GetWindowInfo
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneInputManagerTest, GetWindowInfo, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "GetWindowInfo";
+    info.bundleName_ = "GetWindowInfo";
+    session = sptr<SceneSession>::MakeSptr(info, nullptr);
+    sptr<WindowSessionProperty> windowSessionProperty = session->GetSessionProperty();
+    session->SetSessionProperty(windowSessionProperty);
+    windowSessionProperty->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    std::pair<MMI::WindowInfo, std::shared_ptr<Media::PixelMap>> ret;
+    ret = SceneInputManager::GetInstance().GetWindowInfo(session);
+    EXPECT_EQ(ret.first.id, session->GetWindowId());
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS

@@ -1695,6 +1695,54 @@ HWTEST_F(SceneSessionManagerTest11, ConfigSupportCreateFloatWindow, TestSize.Lev
     usleep(WAIT_SYNC_IN_NS);
     EXPECT_TRUE(ssm_->systemConfig_.supportCreateFloatWindow_);
 }
+
+/**
+ * @tc.name: CheckPointerEventDispatchFocus
+ * @tc.desc: test function : CheckPointerEventDispatchFocus
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest11, CheckPointerEventDispatchFocus, TestSize.Level0)
+{
+    ASSERT_NE(nullptr, ssm_);
+
+    SessionInfo info;
+    auto session1 = sptr<SceneSession>::MakeSptr(info, nullptr);
+    session1->property_->SetPersistentId(1);
+    session1->SetZOrder(100);
+
+    auto session2 = sptr<SceneSession>::MakeSptr(info, nullptr);
+    session2->property_->SetPersistentId(2);
+    session2->UpdateVisibilityInner(true);
+    session2->SetSessionState(SessionState::STATE_FOREGROUND);
+    session2->forceTouchable_ = true;
+    session2->systemTouchable_ = true;
+    session2->property_->SetTouchable(true);
+
+    auto session3 = sptr<SceneSession>::MakeSptr(info, nullptr);
+    session3->property_->SetPersistentId(3);
+    session3->SetZOrder(102);
+
+    auto session4 = sptr<SceneSession>::MakeSptr(info, nullptr);
+    session4->property_->SetPersistentId(4);
+    session4->SetZOrder(103);
+    session4->UpdateVisibilityInner(true);
+    session4->SetSessionState(SessionState::STATE_FOREGROUND);
+
+    auto session5 = sptr<SceneSession>::MakeSptr(info, nullptr);
+    session5->SetScreenId(1000);
+    session5->property_->SetPersistentId(5);
+    session5->SetZOrder(104);
+
+    {
+        std::unique_lock<std::shared_mutex> lock(ssm_->sceneSessionMapMutex_);
+        auto& sessionMap = ssm_->sceneSessionMap_;
+        sessionMap.clear();
+        sessionMap.emplace(1, session1);
+        sessionMap.emplace(2, session2);
+        sessionMap.emplace(3, session3);
+        sessionMap.emplace(4, nullptr);
+    }
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS

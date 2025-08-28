@@ -2444,7 +2444,8 @@ WSError Session::HandleSubWindowClick(int32_t action, int32_t sourceType, bool i
     return WSError::WS_OK;
 }
 
-bool Session::CheckPointerEventDispatchFocus(int32_t x, int32_t y) {
+bool Session::CheckPointerEventDispatchFocus(int32_t x, int32_t y)
+{
     TLOGI(WmsLogTag::WMS_EVENT, "in");
     if (checkPointerEventDispatchFocusFunc_) {
         TLOGI(WmsLogTag::WMS_EVENT, "cllback checkPointerEventDispatchFocusFunc_");
@@ -2477,11 +2478,10 @@ WSError Session::HandlePointerEventForFocus(const std::shared_ptr<MMI::PointerEv
             TLOGI(WmsLogTag::WMS_EVENT, "before CheckPointerEventDispatchFocus");
             if (!CheckPointerEventDispatchFocus(pointerItem.GetDisplayX(), pointerItem.GetDisplayY())) {
                 TLOGI(WmsLogTag::WMS_EVENT, "abort click persistentId:%{public}d ", persistentId_);
-                return WSError::WS_DO_NOTHING
+                return WSError::WS_DO_NOTHING;
             }
         }
     }
-
     if (GetWindowType() == WindowType::WINDOW_TYPE_APP_MAIN_WINDOW) {
         if (CheckDialogOnForeground() && isDown) {
             HandlePointDownDialog();

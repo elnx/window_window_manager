@@ -8539,15 +8539,15 @@ bool SceneSessionManager::CheckPointerEventDispatchFocus(int32_t persistentId, i
         if (session->GetPersistentId() == persistentId) {
             return true;
         }
-        if (session->GetDisplayId() != displayGroupId) {
+        if (session->GetDisplayId() != displayId) {
             return false;
         }
         if (!session->IsVisibleForeground() || !session->GetSystemTouchable() ) {
             return false;
         }
-        auto [windowInfo, pixelMap] = SceneInputManager::GetInstance().GetWindowInfo(session, WindowAction::WINDOW_ADD);
-        bool isInRectArea = x >= windowInfo.area.x && x <= windowInfo.area.x +  windowInfo.area.width &&
-            y >=  windowInfo.area.y && y <=  windowInfo.area.y + windowInfo.area.height;
+        auto [windowInfo, pixelMap] = SceneInputManager::GetInstance().GetWindowInfo(session);
+        bool isInRectArea = x >= windowInfo.area.x && x <= windowInfo.area.x + windowInfo.area.width &&
+            y >= windowInfo.area.y && y <= windowInfo.area.y + windowInfo.area.height;
         TLOGNI(WmsLogTag::WMS_FOCUS, "CheckPointerEventDispatchFocus, check in area id: %{public}d,isInRectArea: %{public}d,  posX: %{public}d, posY: %{public}d, width: %{public}d, height: %{public}d, w: %{public}d, h: %{public}d", 
                 session->GetPersistentId(), isInRectArea, windowInfo.area.x, windowInfo.area.y, windowInfo.area.width, windowInfo.area.height,windowInfo.area.x +  windowInfo.area.width,  windowInfo.area.y + windowInfo.area.height );
         if (!isInRectArea) {
@@ -8562,7 +8562,7 @@ bool SceneSessionManager::CheckPointerEventDispatchFocus(int32_t persistentId, i
         for (const auto& area : windowInfo.defaultHotAreas) {
             TLOGNI(WmsLogTag::WMS_FOCUS, "CheckPointerEventDispatchFocus, check in defaultHotAreas id: %{public}d,  posX: %{public}d, posY: %{public}d, width: %{public}d, height: %{public}d, w: %{public}d, h: %{public}d", 
                 session->GetPersistentId(), area.x, area.y, area.width, area.height,area.x +  area.width,  area.y + area.height );
-            if ( x >= area.x && x <= area.x +  area.width && y >=  area.y && y <=  area.y + area.height) {
+            if (x >= area.x && x <= area.x + area.width && y >= area.y && y <= area.y + area.height) {
                 TLOGNI(WmsLogTag::WMS_FOCUS, "CheckPointerEventDispatchFocus, point is in touchHotArea, id: %{public}d", session->GetPersistentId());
                 shouldAbort = true;
                 return true;

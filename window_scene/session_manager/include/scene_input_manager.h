@@ -49,7 +49,7 @@ public:
     std::pair<std::vector<MMI::WindowInfo>, std::vector<std::shared_ptr<Media::PixelMap>>>
         GetFullWindowInfoList();
     std::pair<MMI::WindowInfo, std::shared_ptr<Media::PixelMap>>
-        GetWindowInfo(const sptr<SceneSession>& sceneSession, const WindowAction& action);
+        GetWindowInfo(const sptr<SceneSession>& sceneSession);
     /*
      * Multi User
      */
