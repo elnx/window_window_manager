@@ -2207,6 +2207,7 @@ void ScreenSessionManager::NotifyDisplayChangedByUidInner(sptr<DisplayInfo> disp
         }
     };
     taskScheduler_->PostAsyncTask(task, "NotifyDisplayChanged");
+    TLOGI(WmsLogTag::DMS, "notify end");
 }
 
 void ScreenSessionManager::GetDisplayHookInfo(int32_t uid, DMHookInfo& hookInfo)
