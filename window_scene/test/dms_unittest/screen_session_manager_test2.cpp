@@ -1026,7 +1026,6 @@ HWTEST_F(ScreenSessionManagerTest, SetLandscapeLockStatus01, TestSize.Level1)
     EXPECT_TRUE(g_errLog.find("permission denied!") != std::string::npos);
 }
 
-chaos
 /**
  * @tc.name: NotifyDisplayChangedByUid
  * @tc.desc: NotifyDisplayChangedByUid test
@@ -1060,7 +1059,7 @@ HWTEST_F(ScreenSessionManagerTest, NotifyDisplayChangedByUidInner, TestSize.Leve
     ScreenId screenId = 1050;
     sptr<ScreenSession> screenSession = new (std::nothrow) ScreenSession(screenId, ScreenProperty(), 0);
     ASSERT_NE(screenSession, nullptr);
-    ssm_->NotifyDisplayChangedByUid((screenSession->ConvertToDisplayInfo(),
+    ssm_->NotifyDisplayChangedByUid(screenSession->ConvertToDisplayInfo(),
         DisplayChangeEvent::DISPLAY_SIZE_CHANGED, 2002);
     EXPECT_TRUE(g_errLog.find("uid") != std::string::npos);
 }
