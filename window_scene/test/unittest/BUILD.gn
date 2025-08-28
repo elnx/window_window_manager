@@ -25,6 +25,7 @@ group("unittest") {
     ":ws_dfx_hisysevent_test",
     ":ws_distributed_client_test",
     ":ws_ffrt_helper_test",
+    ":ws_main_session_lifecycle_new_test",
     ":ws_main_session_lifecycle_test",
     ":ws_move_drag_controller_test",
     ":ws_multi_instance_manager_test",
@@ -231,6 +232,16 @@ ohos_unittest("ws_main_session_test") {
   module_out_path = module_out_path
 
   sources = [ "main_session_test.cpp" ]
+
+  deps = [ ":ws_unittest_common" ]
+
+  external_deps = test_external_deps
+}
+
+ohos_unittest("ws_main_session_lifecycle_new_test") {
+  module_out_path = module_out_path
+
+  sources = [ "main_session_lifecycle_new_test.cpp" ]
 
   deps = [ ":ws_unittest_common" ]
 
