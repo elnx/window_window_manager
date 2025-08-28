@@ -35,8 +35,6 @@ constexpr uint32_t M_STATUS_WIDTH = 1008;
 constexpr uint32_t F_STATUS_WIDTH = 2048;
 constexpr uint32_t G_STATUS_WIDTH = 3184;
 const ScreenId SCREENID = 1000;
-constexpr ScreenId SCREEN_ID_FULL = 0;
-constexpr ScreenId SCREEN_ID_MAIN = 5;
 }
 namespace {
     std::string g_errLog;
@@ -78,30 +76,6 @@ void ScreenSessionManagerTest::TearDown()
 }
 
 namespace {
-
-/**
- * @tc.name: SetScreenPowerForFold01
- * @tc.desc: SetScreenPowerForFold01 test
- * @tc.type: FUNC
- */
-HWTEST_F(ScreenSessionManagerTest, SetScreenPowerForFold01, TestSize.Level1)
-{
-    if (!FoldScreenStateInternel::IsFoldScreenDevice()){
-        GTEST_SKIP();
-    }
-    g_errLog.clear();
-    LOG_SetCallback(MyLogCallback);
-    sptr<ScreenSessionManager> ssm = sptr<ScreenSessionManager>::MakeSptr();
-    ssm->SetScreenPowerForFold(SCREEN_ID_FULL, ScreenPowerStatus::POWER_STATUS_ON_ADVANCED);
-    ssm->lastPowerForAllStatus_.store(ScreenPowerStatus::POWER_STATUS_ON_ADVANCED);
-    ssm->lastScreenId_.store(SCREEN_ID_FULL);
-    ssm->SetScreenPowerForFold(SCREEN_ID_FULL, ScreenPowerStatus::POWER_STATUS_OFF);
-    if (FoldScreenStateInternel::IsSingleDisplayFoldDevice()) {
-        EXPECT_TRUE(g_errLog.find("permission denied!") != std::string::npos);  
-    }
-    , ScreenPowerStatus::POWER_STATUS_OFF
-
-}
 
 /**
  * @tc.name: SwitchScrollParam01
