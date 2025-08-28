@@ -68,13 +68,16 @@ public:
     ~WindowAdapterLite() = default;
 
 private:
-    wINDOWadapterLite(const int32_t userId = INVALID_USER_ID);
+    WindowAdapterLite(const int32_t userId = INVALID_USER_ID);
     static inline SingletonDelegator<WindowAdapterLite> delegator;
     bool InitSSMProxy();
 
     /*
-     * Multi User
+     * Multi and multi screen
      */
+    int32_t userId_;
+    static std::unordered_map<int32_t, sptr<WindowAdapterLite>> windowAdapterLiteMap_;
+    static std::mutex windowAdapterLiteMapMutex_;
     void OnUserSwitch();
     void ReregisterWindowManagerLiteAgent();
 

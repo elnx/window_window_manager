@@ -221,15 +221,21 @@ public:
      */
     WMError GetPiPSettingSwitchStatus(bool& switchStatus);
 
+    ~WindowAdapter() override;
+
 private:
     static inline SingletonDelegator<WindowAdapter> delegator;
     bool InitWMSProxy();
     bool InitSSMProxy();
 
     /*
-     * Multi User
+     * Multi and multi screen
      */
+    explicit WindowAdapter(const int32_t userId = INVALID_USER_ID);
     void OnUserSwitch();
+    int32_t userId_;
+    static std::unordered_map<int32_t, sptr<WindowAdapter>> windowAdapterMap_;
+    static std::mutex windowAdapterMapMutex_;
 
     /*
      * Window Recover
