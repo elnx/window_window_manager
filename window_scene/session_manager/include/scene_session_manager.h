@@ -808,6 +808,7 @@ public:
     std::vector<sptr<SceneSession>> GetSceneSessions(ScreenId screenId);
     WMError UpdateScreenLockState(int32_t persistentId);
     WMError UpdateSystemDecorEnable(bool enable);
+    WMError UpdateOutline(const sptr<IRemoteObject>& remoteObject, const OutlineParams& outlineParams) override;
 
 protected:
     SceneSessionManager();
@@ -1712,6 +1713,13 @@ private:
     bool needUpdateRdb_ = true;
     std::string GetSessionColorMode(const SessionInfo& sessionInfo, StartingWindowInfo& startingWindowInfo);
     int32_t GetOriginalPersistentId(const std::set<int32_t>& sessionSet, int32_t persistentId);
+
+    sptr<IRemoteObject> outlineRemoteObject_;
+    sptr<AgentDeathRecipient> outlineRemoteDeath_ = new AgentDeathRecipient(
+        [this](const sptr<IRemoteObject>& remoteObject) { this->DeleteAllOutline(remoteObject); });
+    bool NeedOutline(int32_t persistenId, const std::vector<int32_t>& persistenIdList);
+    void AddOutlineRemoteDeathRecipient(const sptr<IRemoteObject>& remoteObject);
+    void DeleteAllOutline(const sptr<IRemoteObject>& remoteObject);
 };
 } // namespace OHOS::Rosen
 

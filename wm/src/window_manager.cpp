@@ -549,6 +549,8 @@ WindowManager::~WindowManager()
 {
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     destroyed_ = true;
+    SingletonContainer::Get<WindowAdapter>().UnregisterOutlineRecoverCallbackFunc();
+    outlineRecoverRegistered_ = false;
 }
 
 WMError WindowManager::RegisterWMSConnectionChangedListener(const sptr<IWMSConnectionChangedListener>& listener)
@@ -2431,6 +2433,56 @@ WMError WindowManager::RemoveSessionBlackList(
     TLOGI(WmsLogTag::WMS_ATTRIBUTE, "in");
     auto ret = SingletonContainer::Get<WindowAdapter>().
         RemoveSessionBlackList(bundleNames, privacyWindowTags);
+    return ret;
+}
+
+WMError WindowManager::UpdateOutline(const sptr<IRemoteObject>& remoteObject, const OutlineParams& outlineParams)
+{
+    if (remoteObject == nullptr) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "The remote object is null.");
+        return WMError::WM_ERROR_INVALID_PARAM;
+    }
+    if (outlineParams.type_ != OutlineType::OUTLINE_FOR_WINDOW) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Can update outline for windows only.");
+        return WMError::WM_ERROR_INVALID_PARAM;
+    }
+
+    if (outlineParams.OutlineStyleParams_.outlineWidth_ < OUTLINE_WIDTH_MIN ||
+        outlineParams.OutlineStyleParams_.outlineWidth_ > OUTLINE_WIDTH_MAX) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Outline width: %{public}d is out of valid range.",
+            outlineParams.OutlineStyleParams_.outlineWidth_);
+        return WMError::WM_ERROR_INVALID_PARAM;
+    }
+
+    if (outlineParams.OutlineStyleParams_.outlineShape_ >= OutlineShape::OUTLINE_SHAPE_MAX) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Invalid outline shape: %{public}d.",
+              outlineParams.OutlineStyleParams_.outlineShape_);
+        return WMError::WM_ERROR_INVALID_PARAM;
+    }
+
+    auto ret = SingletonContainer::Get<WindowAdapter>().UpdateOutline(remoteObject, outlineParams);
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Update outline failed, ret: %{public}d.", ret);
+        return ret;
+    }
+    
+    if (outlineParams.persistentIds_.size() == 0) {
+        SingletonContainer::Get<WindowAdapter>().UnregisterOutlineRecoverCallbackFunc();
+        outlineRecoverRegistered_ = false;
+        TLOGI(WmsLogTag::WMS_ANIMATION, "No window need to be highlight.");
+        return ret;
+    }
+
+    outlineRemoteObject_ = remoteObject;
+    outlineParams_ = outlineParams;
+    if (outlineRecoverRegistered_) {
+        TLOGI(WmsLogTag::WMS_ANIMATION, "Outline recover callback has already been registered.");
+        return ret;
+    }
+    SingletonContainer::Get<WindowAdapter>().RegisterOutlineRecoverCallbackFunc([this]() -> WMError {
+        return this->UpdateOutline(this->outlineRemoteObject_, this->outlineParams_);
+    });
+    outlineRecoverRegistered_ = true;
     return ret;
 }
 } // namespace Rosen

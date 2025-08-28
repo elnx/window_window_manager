@@ -4637,6 +4637,10 @@ void SceneSession::UpdateNativeVisibility(bool visible)
         if (session->visibilityChangedDetectFunc_) {
             session->visibilityChangedDetectFunc_(session->GetCallingPid(), oldVisibleState, visible);
         }
+        if (!session->IsVisibleForeground()) {
+            OutlineStyleParams defaultParams;
+            session->UpdateSessionOutline(false, defaultParams);
+        }
         if (session->specificCallback_ == nullptr) {
             TLOGNW(WmsLogTag::WMS_SCB, "%{public}s specific callback is null.", where);
             return;
@@ -7980,6 +7984,10 @@ bool SceneSession::UpdateVisibilityInner(bool visibility)
         .logTag_ = WmsLogTag::WMS_ATTRIBUTE,
     };
     SessionChangeRecorder::GetInstance().RecordSceneSessionChange(RecordType::VISIBLE_RECORD, changeInfo);
+    if (!IsVisibleForeground()) {
+        OutlineStyleParams defaultParams;
+        UpdateSessionOutline(false, defaultParams);
+    }
     return true;
 }
 

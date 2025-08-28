@@ -17442,4 +17442,88 @@ WMError SceneSessionManager::UpdateSystemDecorEnable(bool enable)
     systemConfig_.isSystemDecorEnable_ = enable;
     return WMError::WM_OK;
 }
+
+bool SceneSessionManager::NeedOutline(int32_t persistentId, const std::vector<int32_t>& persistenIdList)
+{
+    for (const auto id : persistenIdList) {
+        if (id == persistentId) {
+            return true;
+        }
+    }
+    return false;
+}
+
+WMError SceneSessionManager::UpdateOutline(const sptr<IRemoteObject>& remoteObject, const OutlineParams& outlineParams)
+{
+    if (!SessionPermission::IsSACalling()) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Update outline permission denied.");
+        return WMError::WM_ERROR_INVALID_PERMISSION;
+    }
+
+    if (!(systemConfig_.IsPcWindow() || systemConfig_.IsFreeMultiWindowMode())) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "This device can not update outline.");
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+
+    taskScheduler_->PostAsyncTask([this, remoteObject, &outlineParams]() {
+        std::map<int32_t, sptr<SceneSession>> sceneSessionMapCopy;
+        {
+            std::lock_guard<std::shared_mutex> lock(this->sceneSessionMapMutex_);
+            sceneSessionMapCopy = this->sceneSessionMap_;
+        }
+        for (const auto& [persistentId, session] : sceneSessionMapCopy) {
+            if (session == nullptr) {
+                TLOGI(WmsLogTag::WMS_ANIMATION, "session is null, id: %{public}d.", persistentId);
+                continue;
+            }
+            if (this->NeedOutline(persistentId, outlineParams.persistentIds_)) {
+                session->UpdateSessionOutline(true, outlineParams.OutlineStyleParams_);
+            } else {
+                OutlineStyleParams defaultParams;
+                session->UpdateSessionOutline(false, defaultParams);
+            }
+        }
+        AddOutlineRemoteDeathRecipient(remoteObject);
+    }, __func__);
+    return WMError::WM_OK;
+}
+
+void SceneSessionManager::AddOutlineRemoteDeathRecipient(const sptr<IRemoteObject>& remoteObject)
+{
+    if (remoteObject == nullptr) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Remote object is null.");
+        return;
+    }
+    outlineRemoteObject_ = remoteObject;
+    if (!outlineRemoteObject_->AddDeathRecipient(outlineRemoteDeath_)) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Add death recipient failed.");
+        return;
+    }
+}
+
+void SceneSessionManager::DeleteAllOutline(const sptr<IRemoteObject>& remoteObject)
+{
+    if (outlineRemoteObject_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Outline remote object is nullptr.");
+        return;
+    }
+    if (remoteObject != outlineRemoteObject_) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "This is not outline remote died.");
+        return;
+    }
+    std::map<int32_t, sptr<SceneSession>> sceneSessionMapCopy;
+    {
+        std::lock_guard<std::shared_mutex> lock(sceneSessionMapMutex_);
+        sceneSessionMapCopy = sceneSessionMap_;
+    }
+    for (const auto& [persistentId, session] : sceneSessionMapCopy) {
+        if (session == nullptr) {
+            TLOGI(WmsLogTag::WMS_ANIMATION, "invalid session, id: %{public}d.", persistentId);
+            continue;
+        }
+        OutlineStyleParams defaultParams;
+        session->UpdateSessionOutline(false, defaultParams);
+    }
+    outlineRemoteObject_ = nullptr;
+}
 } // namespace OHOS::Rosen

@@ -1350,6 +1350,14 @@ public:
     WMError RemoveSessionBlackList(
         const std::unordered_set<std::string>& bundleNames, const std::unordered_set<std::string>& privacyWindowTags);
 
+    /**
+     * @brief Update outline to highlight sharing frames.
+     * @param remoteObject remote object who updates outline.
+     * @param outlineParams the outline params.
+     * @return WM_OK means update success, others means update failed.
+     */
+    WMError UpdateOutline(const sptr<IRemoteObject>& remoteObject, const OutlineParams& outlineParams);
+
 private:
     WindowManager();
     ~WindowManager();
@@ -1361,6 +1369,13 @@ private:
     std::unordered_map<WindowInfoKey, uint32_t> interestInfoMap_;
     GetJSWindowObjFunc getJSWindowObjFunc_;
 
+    /**
+     * Update outline to high light sharing frames
+     */
+    sptr<IRemoteObject> outlineRemoteObject_ = nullptr;
+    OutlineParams outlineParams_;
+    bool outlineRecoverRegistered_ = false;
+    
     void OnWMSConnectionChanged(int32_t userId, int32_t screenId, bool isConnected) const;
     void UpdateFocusStatus(uint32_t windowId, const sptr<IRemoteObject>& abilityToken, WindowType windowType,
         DisplayId displayId, bool focused) const;

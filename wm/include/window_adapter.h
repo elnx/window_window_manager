@@ -40,6 +40,7 @@ public:
     using SessionRecoverCallbackFunc = std::function<WMError()>;
     using UIEffectRecoverCallbackFunc = std::function<WMError()>;
     using WMSConnectionChangedCallbackFunc = std::function<void(int32_t, int32_t, bool)>;
+    using OutlineRecoverCallbackFunc = std::function<WMError()>;
     virtual WMError CreateWindow(sptr<IWindow>& window, sptr<WindowProperty>& windowProperty,
         std::shared_ptr<RSSurfaceNode> surfaceNode, uint32_t& windowId, const sptr<IRemoteObject>& token);
     virtual WMError AddWindow(sptr<WindowProperty>& windowProperty);
@@ -216,6 +217,13 @@ public:
      */
     WMError GetPiPSettingSwitchStatus(bool& switchStatus);
 
+    /*
+     * highlight outline
+     */
+    void RegisterOutlineRecoverCallbackFunc(const OutlineRecoverCallbackFunc& callback);
+    void UnregisterOutlineRecoverCallbackFunc();
+    WMError UpdateOutline(const sptr<IRemoteObject>& remoteObject, const OutlineParams& outlineParams);
+
 private:
     static inline SingletonDelegator<WindowAdapter> delegator;
     bool InitWMSProxy();
@@ -247,6 +255,9 @@ private:
     std::mutex effectMutex_;
     std::map<int32_t, UIEffectRecoverCallbackFunc> uiEffectRecoverCallbackFuncMap_;
     bool recoverInitialized_ = false;
+
+    std::mutex outlineMutex_;
+    OutlineRecoverCallbackFunc outlineRecoverCallbackFunc_;
     // above guarded by mutex_
 };
 } // namespace Rosen
