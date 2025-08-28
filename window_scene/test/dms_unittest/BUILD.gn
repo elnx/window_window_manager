@@ -111,6 +111,7 @@ test_external_deps = [
   "ipc:ipc_single",
   "libxml2:libxml2",
   "napi:ace_napi",
+  "os_account:os_account_innerkits",
   "safwk:system_ability_fwk",
   "selinux_adapter:librestorecon",
 ]
