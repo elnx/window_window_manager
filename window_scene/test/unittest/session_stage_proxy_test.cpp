@@ -1017,26 +1017,26 @@ HWTEST_F(SessionStageProxyTest, TestUpdateGlobalDisplayRectFromServer, TestSize.
  * @tc.desc: Test SetScreenLocked
  * @tc.type: FUNC
  */
-HWTEST_F(SessionStageProxyTest, SetScreenLocked, TestSize.Level1)
+HWTEST_F(SessionStageProxyTest, UpdateIsShowDecorWhenLocked, TestSize.Level1)
 {
     ASSERT_TRUE(sessionStage_ != nullptr);
-    bool isScreenLocked = true;
+    bool isShow = true;
     MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
-    ASSERT_EQ(WSError::WS_ERROR_IPC_FAILED, sessionStage_->SetScreenLocked(isScreenLocked));
+    ASSERT_EQ(WSError::WS_ERROR_IPC_FAILED, sessionStage_->UpdateIsShowDecorWhenLocked(isShow));
 
     MockMessageParcel::SetWriteInterfaceTokenErrorFlag(false);
 
-    ASSERT_EQ(WSError::WS_OK, sessionStage_->SetScreenLocked(isScreenLocked));
+    ASSERT_EQ(WSError::WS_OK, sessionStage_->UpdateIsShowDecorWhenLocked(isShow));
     sptr<SessionStageProxy> sProxy = sptr<SessionStageProxy>::MakeSptr(nullptr);
-    ASSERT_EQ(WSError::WS_ERROR_IPC_FAILED, sProxy->SetScreenLocked(isScreenLocked));
+    ASSERT_EQ(WSError::WS_ERROR_IPC_FAILED, sProxy->UpdateIsShowDecorWhenLocked(isShow));
 
     auto remoteMocker = sptr<MockIRemoteObject>::MakeSptr();
     remoteMocker->sendRequestResult_ = 1;
     sptr<SessionStageProxy> sessionStage = sptr<SessionStageProxy>::MakeSptr(remoteMocker);
-    ASSERT_EQ(WSError::WS_ERROR_IPC_FAILED, sessionStage->SetScreenLocked(isScreenLocked));
+    ASSERT_EQ(WSError::WS_ERROR_IPC_FAILED, sessionStage->UpdateIsShowDecorWhenLocked(isShow));
 
     MockMessageParcel::SetWriteBoolErrorFlag(true);
-    ASSERT_EQ(WSError::WS_ERROR_IPC_FAILED, sessionStage_->SetScreenLocked(isScreenLocked));
+    ASSERT_EQ(WSError::WS_ERROR_IPC_FAILED, sessionStage_->UpdateIsShowDecorWhenLocked(isShow));
     MockMessageParcel::SetWriteStringErrorFlag(false);
     MockMessageParcel::ClearAllErrorFlag();
 }

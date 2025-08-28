@@ -1660,28 +1660,28 @@ HWTEST_F(WindowSessionPropertyTest, UnmarshallingFbTemplateInfoTest, TestSize.Le
  * @tc.desc: Test SetScreenLocked
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionPropertyTest, SetScreenLocked, TestSize.Level1)
+HWTEST_F(WindowSessionPropertyTest, SetIsShowDecorWhenLocked, TestSize.Level1)
 {
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    bool isScreenLocked = true;
-    property->SetScreenLocked(isScreenLocked);
-    ASSERT_EQ(isScreenLocked, property->GetScreenLocked());
-    isScreenLocked = false;
-    property->SetScreenLocked(isScreenLocked);
-    ASSERT_EQ(isScreenLocked, property->GetScreenLocked());
+    bool isShow = true;
+    property->SetIsShowDecorWhenLocked(isShow);
+    ASSERT_EQ(isShow, property->GetIsShowDecorWhenLocked());
+    isShow = false;
+    property->SetIsShowDecorWhenLocked(isShow);
+    ASSERT_EQ(isShow, property->GetIsShowDecorWhenLocked());
 }
 
 /**
- * @tc.name: GetScreenLocked
- * @tc.desc: Test GetScreenLocked
+ * @tc.name: GetIsShowDecorWhenLocked
+ * @tc.desc: Test GetIsShowDecorWhenLocked
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionPropertyTest, GetScreenLocked, TestSize.Level1)
+HWTEST_F(WindowSessionPropertyTest, GetIsShowDecorWhenLocked, TestSize.Level1)
 {
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    bool isScreenLocked = true;
-    property->SetScreenLocked(isScreenLocked);
-    ASSERT_EQ(true, property->GetScreenLocked());
+    bool isShow = true;
+    property->SetIsShowDecorWhenLocked(isShow);
+    ASSERT_EQ(true, property->getIsShowDecorWhenLocked());
 }
 
 } // namespace

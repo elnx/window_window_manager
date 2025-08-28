@@ -2249,7 +2249,7 @@ WSError SessionStageProxy::CloseSpecificScene()
     return WSError::WS_OK;
 }
 
-WSError SessionStageProxy::SetScreenLocked(bool isScreenLocked)
+WSError SessionStageProxy::UpdateIsShowDecorWhenLocked(bool isShow)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -2258,8 +2258,8 @@ WSError SessionStageProxy::SetScreenLocked(bool isScreenLocked)
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "WriteInterfaceToken failed");
         return WSError::WS_ERROR_IPC_FAILED;
     }
-    if (!data.WriteBool(isScreenLocked)) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Write isScreenLocked failed");
+    if (!data.WriteBool(isShow)) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Write isShow failed");
         return WSError::WS_ERROR_IPC_FAILED;
     }
 
@@ -2269,7 +2269,8 @@ WSError SessionStageProxy::SetScreenLocked(bool isScreenLocked)
         return WSError::WS_ERROR_IPC_FAILED;
     }
 
-    if (remote->SendRequest(static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_SET_SCREENLOCKED),
+    if (remote->SendRequest(
+        static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_UPDATE_ISSHOWDECORWHENLOCKED),
         data, reply, option) != ERR_NONE) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "SendRequest failed");
         return WSError::WS_ERROR_IPC_FAILED;

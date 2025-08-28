@@ -758,7 +758,7 @@ public:
      */
     std::shared_ptr<RSUIContext> GetRSUIContext(const char* caller = "");
 
-    WSError SetScreenLocked(bool isScreenLocked);
+    WSError SetIsShowDecorWhenLocked(bool isShow);
 
 protected:
     class SessionLifeCycleTask : public virtual RefBase {

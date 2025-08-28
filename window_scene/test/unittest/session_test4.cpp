@@ -1505,41 +1505,41 @@ HWTEST_F(WindowSessionTest4, HasParentSessionWithToken, TestSize.Level1)
 }
 
 /**
- * @tc.name: SetScreenLocked 01
- * @tc.desc: Test Case SetScreenLocked 01
+ * @tc.name: SetIsShowDecorWhenLocked 01
+ * @tc.desc: Test Case SetIsShowDecorWhenLocked 01
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionTest4, SetScreenLocked01, TestSize.Level1)
+HWTEST_F(WindowSessionTest4, SetIsShowDecorWhenLocked01, TestSize.Level1)
 {
     ASSERT_NE(session_, nullptr);
-    bool isScreenLocked = true;
+    bool isShow = true;
     session_->state_ = SessionState::STATE_DISCONNECT;
-    WSError result = session_->SetScreenLocked(isScreenLocked);
+    WSError result = session_->SetIsShowDecorWhenLocked(isShow);
     EXPECT_EQ(result, WSError::WS_ERROR_INVALID_SESSION);
 
     session_->state_ = SessionState::STATE_CONNECT;
     session_->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
-    WSError result02 = session_->SetScreenLocked(isScreenLocked);
+    WSError result02 = session_->SetIsShowDecorWhenLocked(isShow);
     EXPECT_EQ(result02, WSError::WS_ERROR_NULLPTR);
 }
 
 /**
- * @tc.name: SetScreenLocked 02
- * @tc.desc: Test Case SetScreenLocked 02
+ * @tc.name: SetIsShowDecorWhenLocked 02
+ * @tc.desc: Test Case SetIsShowDecorWhenLocked 02
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionTest4, SetScreenLocked02, TestSize.Level1)
+HWTEST_F(WindowSessionTest4, SetIsShowDecorWhenLocked02, TestSize.Level1)
 {
     ASSERT_NE(session_, nullptr);
-    bool isScreenLocked = true;
+    bool isShow = true;
     session_->state_ = SessionState::STATE_CONNECT;
     session_->sessionStage_ = sptr<SessionStageMocker>::MakeSptr();
     session_->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
-    WSError result = session_->SetScreenLocked(isScreenLocked);
+    WSError result = session_->SetIsShowDecorWhenLocked(isShow);
     EXPECT_EQ(result, WSError::WS_OK);
 
     session_->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_END);
-    WSError result02 = session_->SetScreenLocked(isScreenLocked);
+    WSError result02 = session_->SetIsShowDecorWhenLocked(isShow);
     EXPECT_EQ(result02, WSError::WS_OK);
 }
 } // namespace
