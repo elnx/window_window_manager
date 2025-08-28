@@ -18,25 +18,30 @@
 
 #include <refbase.h>
 #include <zidl/window_manager_agent_interface.h>
-
 #include "common/include/window_session_property.h"
-#include "window.h"
-#include "zidl/window_interface.h"
 #include "singleton_delegator.h"
+#include "window.h"
 #include "window_property.h"
 #include "wm_single_instance.h"
+#include "zidl/window_interface.h"
 #include "zidl/window_manager_interface.h"
 
 namespace OHOS {
 namespace Rosen {
 class WMSDeathRecipient : public IRemoteObject::DeathRecipient {
 public:
+    WMSDeathRecipinet(const int32_t userId = INVALID_USER_ID);
     virtual void OnRemoteDied(const wptr<IRemoteObject>& wptrDeath) override;
+
+    private:
+    int32_t userId_;
 };
 
-class WindowAdapter {
-WM_DECLARE_SINGLE_INSTANCE(WindowAdapter);
+class WindowAdapter : public RefBase {
+WM_DECLARE_SINGLE_INSTANCE_BASE(WindowAdapter);
 public:
+    static sptr<WindowAdapter> GetInstance(const int32_t userId);
+
     using SessionRecoverCallbackFunc = std::function<WMError()>;
     using UIEffectRecoverCallbackFunc = std::function<WMError()>;
     using WMSConnectionChangedCallbackFunc = std::function<void(int32_t, int32_t, bool)>;

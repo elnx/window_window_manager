@@ -29,11 +29,14 @@ namespace OHOS {
 namespace Rosen {
 class WMSDeathRecipient : public IRemoteObject::DeathRecipient {
 public:
+    WMSDeathRecipient(const int32_t userId = INVALID_USER_ID);
     virtual void OnRemoteDied(const wptr<IRemoteObject>& wptrDeath) override;
+private:
+    int32_t userId_;
 };
 
-class WindowAdapterLite {
-WM_DECLARE_SINGLE_INSTANCE(WindowAdapterLite);
+class WindowAdapterLite : public RefBase{
+WM_DECLARE_SINGLE_INSTANCE_BASE(WindowAdapterLite);
 public:
     using WMSConnectionChangedCallbackFunc = std::function<void(int32_t, int32_t, bool)>;
     virtual void GetFocusWindowInfo(FocusChangeInfo& focusInfo, DisplayId displayId = DEFAULT_DISPLAY_ID);
@@ -62,7 +65,10 @@ public:
     virtual WMError ListWindowInfo(const WindowInfoOption& windowInfoOption, std::vector<sptr<WindowInfo>>& infos);
     virtual WMError SendPointerEventForHover(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
 
+    ~WindowAdapterLite() = default;
+
 private:
+    wINDOWadapterLite(const int32_t userId = INVALID_USER_ID);
     static inline SingletonDelegator<WindowAdapterLite> delegator;
     bool InitSSMProxy();
 
