@@ -4980,7 +4980,7 @@ bool SceneSession::IsFullScreenSystemPanel() const
         return true;
     }
     if (windowType == WindowType::WINDOW_TYPE_GLOBAL_SEARCH ||
-        windowType == WindowType::WINDOW_TYPE_NAGATIVE_SCREEN) {
+        windowType == WindowType::WINDOW_TYPE_NEGATIVE_SCREEN) {
         return true;
     }
     return false;

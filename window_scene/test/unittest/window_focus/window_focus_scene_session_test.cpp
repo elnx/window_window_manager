@@ -184,7 +184,7 @@ HWTEST_F(WindowFocusSceneSessionTest, IsFullScreenSystemPanel, TestSize.Level1)
     info4.windowType_ = 1001;
 
     sptr<SceneSession> sceneSession4 = sptr<SceneSession>::MakeSptr(info4, nullptr);
-    EXPECT_EQ(false, sceneSession4->IsFullScreenSystemPanel()); 
+    EXPECT_EQ(false, sceneSession4->IsFullScreenSystemPanel());
 }
 
 /**
