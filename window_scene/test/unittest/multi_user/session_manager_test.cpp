@@ -51,7 +51,7 @@ void SessionManagerTest::TearDown()
 HWTEST_F(SessionManagerTest, GetSceneSessionManagerProxy, Function | SmallTest | Level2)
 {
     ASSERT_NE(nullptr, sm_);
-    sm_->Clear();
+    sm_->RemoveSSMDeathRecipient();
     sm_->ClearSessionManagerProxy();
     auto sceneSessionManagerProxy = sm_->GetSceneSessionManagerProxy();
     ASSERT_NE(nullptr, sceneSessionManagerProxy);

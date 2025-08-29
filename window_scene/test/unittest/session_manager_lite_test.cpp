@@ -180,6 +180,113 @@ HWTEST_F(SessionManagerLiteTest, InitMockSMSProxy, TestSize.Level1)
     sml_->InitMockSMSProxy();
     ASSERT_NE(sml_->foundationDeath_, nullptr);
 }
+
+/**
+ * @tc.name: GetInstance
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionManagerLiteTest, GetInstance, TestSize.Level1)
+{
+    sptr<SessionManagerLite> instance = nullptr;
+    int32_t userId;
+
+    userId = -1;
+    instance = SessionManagerLite::GetInstance(userId);
+    ASSERT_NE(nullptr, instance);
+
+    userId = 101;
+    instance = SessionManagerLite::GetInstance(userId);
+    ASSERT_NE(nullptr, instance);
+
+    // branch overried
+    instance = SessionManagerLite::GetInstance(userId);
+    ASSERT_NE(nullptr, instance);
+}
+
+/**
+ * @tc.name: SessionManagerServiceLiteRecoverListener::OnSessionManagerServiceRecover
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionManagerLiteTest, SessionManagerServiceLiteRecoverListener1, TestSize.Level1)
+{
+    int32_t userId = 101;
+    sptr<SessionManagerLite> sml = SessionManagerLite::GetInstance(userId);
+    ASSERT_NE(nullptr, instance);
+
+    sptr<SessionManagerServiceLiteRecoverListener> listener = new SessionManagerServiceLiteRecoverListener(sml);
+    sptr<IRemoteObject> service = sptr<IRemoteObjectMocker>::MakeSptr();
+    listener->OnSessionManagerServiceRecover(service);
+}
+
+/**
+ * @tc.name: SessionManagerServiceLiteRecoverListener::OnWMSConnectionChanged
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionManagerLiteTest, SessionManagerServiceLiteRecoverListener2, TestSize.Level1)
+{
+    int32_t userId = 100;
+    int32_t screenId = 101;
+    bool isConnected = false;
+
+    sptr<IRemoteObject> service = sptr<IRemoteObjectMocker>::MakeSptr();
+    sptr<SessionManagerServiceLiteRecoverListener> listener1 = new SessionManagerServiceLiteRecoverListener(nullptr);
+    ASSERT_NE(nullptr, listener1);
+    listener1->OnWMSConnectionChanged(userId, screenId, isConnected, service);
+
+    sptr<SessionManagerLite> sml = SessionManagerLite::GetInstance(userId);
+    sptr<SessionManagerServiceLiteRecoverListener> listener2 = new SessionManagerServiceLiteRecoverListener(sml);
+    ASSERT_NE(nullptr, listener2);
+    listener2->OnWMSConnectionChanged(userId, screenId, isConnected, service);
+}
+
+/**
+ * @tc.name: SessionManagerServiceLiteRecoverListener::OnRemoteRequest
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionManagerLiteTest, SessionManagerServiceLiteRecoverListener3, TestSize.Level1)
+{
+    OHOS::MessageParcel data;
+    OHOS::MessageParcel reply;
+    OHOS::MessageOption option;
+    IPCObjectStub iPCObjectStub;
+    uint32_t code;
+    int32_t userId = 101;
+
+    sptr<SessionManagerLite> sml = SessionManagerLite::GetInstance(userId);
+    stpr<SessionManagerServiceLiteRecoverListener> listener = new SessionManagerServiceLiteRecoverListener(sml);
+    ASSERT_NE(nullptr, listener);
+
+    code = static_cast<uint32_t>(OHOS::Rosen::ISessionManagerServiceRecoverListener::
+                                     SessionManagerServiceRecoverMessage::TRANS_ID_ON_SESSION_MANAGER_SERVICE_RECOVER);
+    auto ret = listener->OnRemoteRequest(code, data, reply, option);
+    ASSERT_NE(ret, 0);
+
+    code = static_cast<uint32_t>(OHOS::Rosen::ISessionManagerServiceRecoverListener::
+                                     SessionManagerServiceRecoverMessage::TRANS_ID_ON_WMS_CONNECTION_CHANGED);
+    ret = listener->OnRemoteRequest(code, data, reply, option);
+    ASSERT_NE(ret, 0);
+
+    code = 10;
+    ret = listener->OnRemoteRequest(code, data, reply, option);
+    ASSERT_NE(ret, 0);
+}
+
+/**
+ * @tc.name: SSMDeathRecipientLite::OnRemoteDied
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionManagerLiteTest, OnRemoteDied3, TestSize.Level1)
+{
+    sptr<SSMDeathRecipientLite> recipient = new SSMDeathRecipientLite();
+    ASSERT_NE(nullptr, recipient);
+    wptr<IRemoteObject> wptrDeath;
+    recipient->OnRemoteDied(wptrDeath);
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS
