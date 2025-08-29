@@ -1564,7 +1564,10 @@ void AniWindow::Resize(ani_env* env, ani_int width, ani_int height)
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
         return;
     }
-
+    if (width <= 0 || height <= 0) {
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return;
+    }
     const uint32_t w = static_cast<uint32_t>(width);
     const uint32_t h = static_cast<uint32_t>(height);
     const WMError ret = windowToken_->Resize(w, h);
