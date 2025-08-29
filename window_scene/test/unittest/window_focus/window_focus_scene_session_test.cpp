@@ -144,6 +144,50 @@ HWTEST_F(WindowFocusSceneSessionTest, IsAppOrLowerSystemSession02, TestSize.Leve
 }
 
 /**
+ * @tc.name: IsFullScreenSystemPanel
+ * @tc.desc: IsFullScreenSystemPanel
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowFocusSceneSessionTest, IsFullScreenSystemPanel, TestSize.Level1)
+{
+    SessionInfo info1;
+    info1.abilityName_ = "IsFullScreenSystemPanel01";
+    info1.bundleName_ = "IsFullScreenSystemPanel01";
+    info1.windowType_ = 2125;
+
+    sptr<SceneSession> sceneSession1 = sptr<SceneSession>::MakeSptr(info1, nullptr);
+    EXPECT_EQ(true, sceneSession1->IsFullScreenSystemPanel());
+
+    SessionInfo info2;
+    info2.abilityName_ = "IsFullScreenSystemPanel02";
+    info2.bundleName_ = "IsFullScreenSystemPanel02";
+    info2.windowType_ = 2126;
+
+    sptr<SceneSession> sceneSession2 = sptr<SceneSession>::MakeSptr(info2, nullptr);
+    EXPECT_EQ(true, sceneSession2->IsFullScreenSystemPanel());
+
+    SessionInfo info3;
+    info3.abilityName_ = "IsFullScreenSystemPanel03";
+    info3.bundleName_ = "SCBDropdownPanel";
+    info3.windowType_ = 2109;
+
+    sptr<SceneSession> sceneSession3 = sptr<SceneSession>::MakeSptr(info3, nullptr);
+    sceneSession3->systemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
+    EXPECT_EQ(true, sceneSession3->IsFullScreenSystemPanel());
+
+    sceneSession3->systemConfig_.windowUIType_ = WindowUIType::PAD_WINDOW;
+    EXPECT_EQ(true, sceneSession3->IsFullScreenSystemPanel());
+
+    SessionInfo info4;
+    info4.abilityName_ = "IsFullScreenSystemPanel04";
+    info4.bundleName_ = "IsFullScreenSystemPanel04";
+    info4.windowType_ = 1001;
+
+    sptr<SceneSession> sceneSession4 = sptr<SceneSession>::MakeSptr(info4, nullptr);
+    EXPECT_EQ(false, sceneSession4->IsFullScreenSystemPanel()); 
+}
+
+/**
  * @tc.name: IsSystemSessionAboveApp
  * @tc.desc: IsSystemSessionAboveApp true
  * @tc.type: FUNC
