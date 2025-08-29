@@ -556,7 +556,7 @@ HWTEST_F(WindowSceneSessionImplTest5, UpdateColorMode, TestSize.Level1)
     EXPECT_EQ(WMError::WM_OK, ret);
 
     ret = window->UpdateColorMode(configuration);
-    EXPECT_EQ(WMError::WM_OK, ret);
+    EXPECT_EQ(WMError::WM_DO_NOTHING, ret);
 }
 
 /**

@@ -137,7 +137,8 @@ HWTEST_F(WindowPatternStartingWindowTest, GetStartupPage02, TestSize.Level1)
     StartingWindowInfo cachedInfo;
     cachedInfo.iconPathEarlyVersion_ = "pathFromCache";
     ssm_->startingWindowMap_.clear();
-    auto key = sessionInfo.moduleName_ + sessionInfo.abilityName_;
+    bool isDark = false;
+    auto key = sessionInfo.moduleName_ + sessionInfo.abilityName_ + std::to_string(isDark);
     std::map<std::string, StartingWindowInfo> startingWindowInfoMap{ { key, cachedInfo } };
     ssm_->startingWindowMap_.insert({ sessionInfo.bundleName_, startingWindowInfoMap });
     StartingWindowInfo outInfo;
@@ -293,14 +294,16 @@ HWTEST_F(WindowPatternStartingWindowTest, CacheStartingWindowInfo01, TestSize.Le
     /**
      * @tc.steps: step2. Cache info and check result.
      */
-    ssm_->CacheStartingWindowInfo(abilityInfo.bundleName, abilityInfo.moduleName, abilityInfo.name, startingWindowInfo);
+    bool isDark = false;
+    ssm_->CacheStartingWindowInfo(
+        abilityInfo.bundleName, abilityInfo.moduleName, abilityInfo.name, startingWindowInfo, isDark);
     auto iter = ssm_->startingWindowMap_.find(abilityInfo.bundleName);
     ASSERT_NE(iter, ssm_->startingWindowMap_.end());
     auto& infoMap = iter->second;
-    auto infoIter = infoMap.find(abilityInfo.moduleName + abilityInfo.name);
+    auto infoIter = infoMap.find(abilityInfo.moduleName + abilityInfo.name + std::to_string(isDark));
     ASSERT_NE(infoIter, infoMap.end());
-    ASSERT_EQ(infoIter->second.backgroundColorEarlyVersion_, 0xff000000);
-    ASSERT_EQ(infoIter->second.iconPathEarlyVersion_, "cachedPath");
+    EXPECT_EQ(infoIter->second.backgroundColorEarlyVersion_, 0xff000000);
+    EXPECT_EQ(infoIter->second.iconPathEarlyVersion_, "cachedPath");
 }
 
 /**
@@ -337,14 +340,16 @@ HWTEST_F(WindowPatternStartingWindowTest, CacheStartingWindowInfo02, TestSize.Le
     /**
      * @tc.steps: step3. Execute and check result.
      */
-    ssm_->CacheStartingWindowInfo(abilityInfo.bundleName, abilityInfo.moduleName, abilityInfo.name, startingWindowInfo);
+    bool isDark = false;
+    ssm_->CacheStartingWindowInfo(
+        abilityInfo.bundleName, abilityInfo.moduleName, abilityInfo.name, startingWindowInfo, isDark);
     auto iter = ssm_->startingWindowMap_.find(abilityInfo.bundleName);
     ASSERT_NE(iter, ssm_->startingWindowMap_.end());
     auto& infoMap = iter->second;
-    auto infoIter = infoMap.find(abilityInfo.moduleName + abilityInfo.name);
+    auto infoIter = infoMap.find(abilityInfo.moduleName + abilityInfo.name + std::to_string(isDark));
     ASSERT_NE(infoIter, infoMap.end());
-    ASSERT_NE(infoIter->second.backgroundColorEarlyVersion_, 0xff000000);
-    ASSERT_NE(infoIter->second.iconPathEarlyVersion_, "cachedPath");
+    EXPECT_EQ(infoIter->second.backgroundColorEarlyVersion_, 0xff000000);
+    EXPECT_EQ(infoIter->second.iconPathEarlyVersion_, "cachedPath");
 }
 
 /**
@@ -670,8 +675,8 @@ HWTEST_F(WindowPatternStartingWindowTest, GetStartWindowColorFollowApp, TestSize
     auto res = ssm_->GetStartWindowColorFollowApp(sessionInfo);
     EXPECT_EQ(res, false);
     std::string key = sessionInfo.bundleName_ + '_' + sessionInfo.moduleName_ + '_' + sessionInfo.abilityName_;
-    startingWindowFollowAppSet_.insert(key);
-    auto res = ssm_->GetStartWindowColorFollowApp(sessionInfo);
+    ssm_->startingWindowFollowAppSet_.insert(key);
+    res = ssm_->GetStartWindowColorFollowApp(sessionInfo);
     ssm_->startingWindowFollowAppSet_.clear();
     EXPECT_EQ(res, true);
 }
