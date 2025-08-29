@@ -91,9 +91,8 @@ void AbstractScreen::FillDisplayInfoByScreenInfo(sptr<DisplayInfo> displayInfo, 
     }
     sptr<SupportedScreenModes> abstractScreenModes = GetActiveScreenMode();
     if (abstractScreenModes != nullptr) {
-        TLOGE(WmsLogTag::DMS, "set supported modes_ not null ");
         displayInfo->SetRefreshRate(abstractScreenModes->refreshRate_);
-        std::vector<uint32_t> supportedRefreshRate = {};
+        std::vector<uint32_t> supportedRefreshRate;
         supportedRefreshRate.push_back(abstractScreenModes->refreshRate_);
         displayInfo->SetSupportedRefreshRate(supportedRefreshRate);
     }
@@ -104,12 +103,9 @@ void AbstractScreen::FillDisplayInfoByScreenInfo(sptr<DisplayInfo> displayInfo, 
     displayInfo->SetHeight(info->virtualHeight_);
     displayInfo->SetScreenId(info->id_);
     displayInfo->SetVirtualPixelRatio(info->virtualPixelRatio_);
-    displayInfo->SetXDpi(0);
-    displayInfo->SetYDpi(0);
     displayInfo->SetDpi(info->virtualPixelRatio_ * DOT_PER_INCH);
     displayInfo->SetRotation(info->rotation_);
     displayInfo->SetOrientation(info->orientation_);
-    displayInfo->SetWaterfallDisplayCompressionStatus(false);
     displayInfo->SetDisplayOrientation(
         ScreenRotationController::ConvertRotationToDisplayOrientation(info->rotation_));
     displayInfo->SetDisplaySourceMode(GetDisplaySourceMode());
@@ -761,7 +757,7 @@ DisplaySourceMode AbstractScreen::GetDisplaySourceMode() const
     sptr<AbstractScreenGroup> abstractScreenGroup = GetGroup();
     TLOGI(WmsLogTag::DMS, "in");
     if (abstractScreenGroup == nullptr || screenController_ == nullptr) {
-        TLOGE(WmsLogTag::DMS, "err ALONE");
+        TLOGE(WmsLogTag::DMS, "default NONE");
         return DisplaySourceMode::NONE;
     }
     ScreenId defaultId = screenController_->GetDefaultAbstractScreenId();
@@ -772,27 +768,21 @@ DisplaySourceMode AbstractScreen::GetDisplaySourceMode() const
     ScreenCombination combination = abstractScreenGroup->GetScreenCombination();
     switch (combination) {
         case ScreenCombination::SCREEN_MAIN: {
-            TLOGI(WmsLogTag::DMS, "combination SCREEN_MAIN");
             return DisplaySourceMode::MAIN;
         }
         case ScreenCombination::SCREEN_MIRROR: {
-            TLOGI(WmsLogTag::DMS, "combination SCREEN_MIRROR");
             return DisplaySourceMode::MIRROR;
         }
         case ScreenCombination::SCREEN_EXPAND: {
-            TLOGI(WmsLogTag::DMS, "combination SCREEN_EXPAND");
             return DisplaySourceMode::EXTEND;
         }
         case ScreenCombination::SCREEN_EXTEND: {
-            TLOGI(WmsLogTag::DMS, "combination SCREEN_EXTEND");
             return DisplaySourceMode::EXTEND;
         }
         case ScreenCombination::SCREEN_UNIQUE: {
-            TLOGI(WmsLogTag::DMS, "combination SCREEN_UNIQUE");
             return DisplaySourceMode::ALONE;
         }
         case ScreenCombination::SCREEN_ALONE: {
-            TLOGI(WmsLogTag::DMS, "combination SCREEN_ALONE");
             return DisplaySourceMode::NONE;
         }
         default: {
