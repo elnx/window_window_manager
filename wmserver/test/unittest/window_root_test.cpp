@@ -18,6 +18,7 @@
 #include "iremote_object_mocker.h"
 #include "window_root.h"
 #include "window_manager.h"
+#include "window_manager_hilog.h"
 #include "window_manager_service.h"
 #include "display_manager.h"
 
@@ -25,7 +26,14 @@ using namespace testing;
 using namespace testing::ext;
 namespace OHOS {
 namespace Rosen {
-
+namespace {
+    std::string g_errLog;
+    void MyLogCallback(const LogType type, const LogLevel level, const unsigned int domain, const char *tag,
+        const char *msg)
+    {
+        g_errLog = msg;
+    }
+}
 class WindowRootTest : public testing::Test {
 public:
     static void SetUpTestCase();
@@ -174,15 +182,19 @@ HWTEST_F(WindowRootTest, WindowRootTest05, TestSize.Level1)
     sptr<WindowProperty> property = new WindowProperty();
     property->SetDisplayId(DISPLAY_ID_INVALID);
     sptr<WindowNode> windowNode1 = new WindowNode(property);
-    windowRoot_->SaveWindow(windowNode1);
+    auto res = windowRoot_->SaveWindow(windowNode1);
+    EXPECT_EQ(WMError::WM_OK, res);
     property->SetDisplayId(0);
+    EXPECT_EQ(0, property->displayId_);
     sptr<WindowNode> windowNode2 = new WindowNode(property);
-    windowRoot_->SaveWindow(windowNode2);
+    res = windowRoot_->SaveWindow(windowNode2);
+    EXPECT_EQ(WMError::WM_OK, res);
 
     auto screenGroupId = DisplayManagerServiceInner::GetInstance().GetScreenGroupIdByDisplayId(DISPLAY_ID_INVALID);
     windowRoot_->GetBackgroundNodesByScreenId(screenGroupId, windowNodes);
     sptr<WindowNode> windowNode3 = new WindowNode();
-    windowRoot_->SaveWindow(windowNode3);
+    res = windowRoot_->SaveWindow(windowNode3);
+    EXPECT_EQ(WMError::WM_OK, res);
     windowRoot_->windowNodeMap_.insert(std::make_pair(windowNode3->GetWindowId(), windowNode3));
     windowNodes.push_back(windowNode1);
     windowNodes.push_back(windowNode2);
@@ -191,8 +203,6 @@ HWTEST_F(WindowRootTest, WindowRootTest05, TestSize.Level1)
 
     windowRoot_->DestroyWindowInner(windowNode1);
     windowRoot_->DestroyWindowInner(windowNode2);
-
-    ASSERT_EQ(true, true);
 }
 
 /**
@@ -202,10 +212,10 @@ HWTEST_F(WindowRootTest, WindowRootTest05, TestSize.Level1)
  */
 HWTEST_F(WindowRootTest, WindowRootTest06, TestSize.Level1)
 {
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
     windowRoot_->AddDeathRecipient(nullptr);
-
-    ASSERT_EQ(true, true);
-
+    EXPECT_TRUE(g_errLog.find("failed, node is nullptr") != std::string::npos);
     sptr<WindowNode> windowNode = new WindowNode();
     sptr<IRemoteObject> iRemoteObjectMocker = new IRemoteObjectMocker();
     sptr<IWindow> iWindow = iface_cast<IWindow>(iRemoteObjectMocker);
@@ -222,9 +232,10 @@ HWTEST_F(WindowRootTest, WindowRootTest06, TestSize.Level1)
  */
 HWTEST_F(WindowRootTest, WindowRootTest07, TestSize.Level1)
 {
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
     windowRoot_->SaveWindow(nullptr);
-
-    ASSERT_EQ(true, true);
+    EXPECT_TRUE(g_errLog.find("add window failed, node is nullptr") != std::string::npos);
 }
 
 /**
@@ -261,17 +272,17 @@ HWTEST_F(WindowRootTest, WindowRootTest09, TestSize.Level1)
     property->SetWindowId(1);
     property->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     auto windowNode = new WindowNode(property);
-    windowRoot_->SaveWindow(windowNode);
+    auto res = windowRoot_->SaveWindow(windowNode);
+    EXPECT_EQ(WMError::WM_OK, res);
     property = new WindowProperty();
     property->SetWindowId(2);
     property->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
     windowNode = new WindowNode(property);
-    windowRoot_->SaveWindow(windowNode);
+    res = windowRoot_->SaveWindow(windowNode);
+    EXPECT_EQ(WMError::WM_OK, res);
     windowIds.push_back(1);
     windowIds.push_back(2);
     windowRoot_->MinimizeTargetWindows(windowIds);
-
-    ASSERT_EQ(true, true);
 }
 
 /**
@@ -327,10 +338,12 @@ HWTEST_F(WindowRootTest, WindowRootTest12, TestSize.Level1)
  */
 HWTEST_F(WindowRootTest, WindowRootTest13, TestSize.Level1)
 {
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
     windowRoot_->ExitSplitMode(DISPLAY_ID_INVALID);
+    EXPECT_TRUE(g_errLog.find("window pair is nullptr") != std::string::npos);
 
     windowRoot_->ExitSplitMode(0);
-    ASSERT_EQ(true, true);
     DisplayId defaultDisplayId = DisplayManagerServiceInner::GetInstance().GetDefaultDisplayId();
     ASSERT_TRUE((windowRoot_ != nullptr));
     windowRoot_->ExitSplitMode(defaultDisplayId);
@@ -345,7 +358,7 @@ HWTEST_F(WindowRootTest, WindowRootTest14, TestSize.Level1)
 {
     windowRoot_->AddSurfaceNodeIdWindowNodePair(INVALID_WINDOW_ID, nullptr);
 
-    ASSERT_EQ(true, true);
+    ASSERT_EQ(1, windowRoot_->surfaceIdWindowNodeMap_.size());
 }
 
 /**
@@ -359,12 +372,11 @@ HWTEST_F(WindowRootTest, WindowRootTest15, TestSize.Level1)
 
     windowRoot_->GetVisibilityWindowInfo(infos);
 
-    ASSERT_EQ(true, true);
-
     windowRoot_->lastVisibleData_.emplace_back(1, WINDOW_VISIBILITY_STATE_NO_OCCLUSION); // 1 is surafceId
     windowRoot_->lastVisibleData_.emplace_back(2, WINDOW_VISIBILITY_STATE_NO_OCCLUSION); // 2 is surafceId
     windowRoot_->lastVisibleData_.emplace_back(3, WINDOW_VISIBILITY_STATE_NO_OCCLUSION); // 3 is surafceId
     windowRoot_->GetVisibilityWindowInfo(infos);
+    EXPECT_EQ(3, windowRoot_->lastVisibleData_.size());
 }
 
 /**
@@ -403,7 +415,7 @@ HWTEST_F(WindowRootTest, WindowRootTest17, TestSize.Level1)
     windowRoot_->windowNodeContainerMap_.insert(std::make_pair(DISPLAY_ID_INVALID, container));
     windowRoot_->MinimizeAllAppWindows(DISPLAY_ID_INVALID);
 
-    ASSERT_EQ(true, true);
+    ASSERT_EQ(1, windowRoot_->windowNodeContainerMap_.size());
 }
 
 /**
@@ -415,7 +427,6 @@ HWTEST_F(WindowRootTest, WindowRootTest18, TestSize.Level1)
 {
     windowRoot_->DestroyLeakStartingWindow();
 
-    ASSERT_EQ(true, true);
     sptr<WindowNode> node = new WindowNode();
     node->startingWindowShown_ = true;
     windowRoot_->windowNodeMap_.insert(std::make_pair(node->GetWindowId(), node));
@@ -434,9 +445,8 @@ HWTEST_F(WindowRootTest, WindowRootTest20, TestSize.Level1)
     windowRoot_->LayoutWhenAddWindowNode(node, true);
 
     node = new WindowNode();
+    ASSERT_NE(nullptr, node);
     windowRoot_->LayoutWhenAddWindowNode(node, true);
-
-    ASSERT_EQ(true, true);
 }
 
 /**
@@ -527,13 +537,13 @@ HWTEST_F(WindowRootTest, WindowRootTest24, TestSize.Level1)
  */
 HWTEST_F(WindowRootTest, WindowRootTest25, TestSize.Level1)
 {
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
     windowRoot_->SetBrightness(INVALID_WINDOW_ID, 0);
-
+    EXPECT_TRUE(g_errLog.find("could not find window") != std::string::npos);
     sptr<WindowNode> node = new WindowNode();
     windowRoot_->windowNodeMap_.insert(std::make_pair(node->GetWindowId(), node));
     windowRoot_->SetBrightness(node->GetWindowId(), 0);
-
-    ASSERT_EQ(true, true);
 }
 
 /**
@@ -835,7 +845,7 @@ HWTEST_F(WindowRootTest, ProcessWindowStateChange, TestSize.Level1)
     WindowState state = WindowState::STATE_INITIAL;
     WindowStateChangeReason reason = WindowStateChangeReason::NORMAL;
     windowRoot_->ProcessWindowStateChange(state, reason);
-    ASSERT_EQ(reason, WindowStateChangeReason::NORMAL);
+    ASSERT_NE(reason, WindowStateChangeReason::KEYGUARD);
 }
 
 /**
@@ -1512,7 +1522,7 @@ HWTEST_F(WindowRootTest, ProcessWindowStateChange01, TestSize.Level1)
     std::vector<DisplayId> displayVec = { displayId };
     windowRoot_->displayIdMap_.insert(std::make_pair(windowNode->GetDisplayId(), displayVec));
     windowRoot_->ProcessWindowStateChange(state, reason);
-    ASSERT_EQ(reason, WindowStateChangeReason::NORMAL);
+    ASSERT_NE(reason, WindowStateChangeReason::KEYGUARD);
 }
 
 /**
