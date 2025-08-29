@@ -230,6 +230,9 @@ void InputWindowMonitor::TraverseWindowNodes(const std::vector<sptr<WindowNode>>
             .agentWindowId = static_cast<int32_t>(windowNode->GetWindowId()),
         };
 
+        WLOGFD("TraverseWindowNodes,id:%{public}d,pid:%{public}d,uid:%{public}d",
+            windowInfo.id, windowInfo.pid, windowInfo.uid);
+
         auto iter = (windowNode->GetParentId() == INVALID_WINDOW_ID) ?
             dialogWindowMap.find(windowNode->GetWindowId()) : dialogWindowMap.find(windowNode->GetParentId());
         if (iter != dialogWindowMap.end()) {
