@@ -29,17 +29,27 @@
 namespace OHOS::Rosen {
 class SSMDeathRecipientLite : public IRemoteObject::DeathRecipient {
 public:
+    SSMDeathRecipientLite(const int32_t userId = INVALID_USER_ID);
     void OnRemoteDied(const wptr<IRemoteObject>& wptrDeath) override;
+
+private:
+    int32_t userId_;
 };
 
 class FoundationDeathRecipientLite : public IRemoteObject::DeathRecipient {
 public:
+    FoundationDeathRecipientLite(const int32_t userId = INVALID_USER_ID);
     void OnRemoteDied(const wptr<IRemoteObject>& wptrDeath) override;
+
+private:
+    int32_t userId_;
 };
 
-class SessionManagerLite {
+class SessionManagerLite : public RefBase{
 WM_DECLARE_SINGLE_INSTANCE_BASE(SessionManagerLite);
 public:
+    static sptr<SessionManagerLite> GetInstance(const int32_t userId);
+
     void ClearSessionManagerProxy();
     void Clear();
 
@@ -70,8 +80,8 @@ public:
     void RecoverSessionManagerService(const sptr<ISessionManagerService>& sessionManagerService);
 
 protected:
-    SessionManagerLite() = default;
-    virtual ~SessionManagerLite();
+    SessionManagerLite(const int32_t userId = INVALID_USER_ID);
+    virtual ~SessionManagerLite() override;
 
 private:
     void InitSessionManagerServiceProxy();
@@ -80,12 +90,17 @@ private:
 
     void DeleteAllSessionListeners();
     void ReregisterSessionListener();
+    void RemoveDeathRecipientFromProxy(const sptr<IRemoteBroker>& proxy,
+        const sptr<IRemoteBroker::DeathRecipient>& recipient);
 
     WMError InitMockSMSProxy();
 
     /*
-     * Multi User
+     * Multi User and multi screen
      */
+    int32_t userId_;
+    static std::unordered_map<int32_t, sptr<SessionManagerLite>> sessionManagerLiteMap_;
+    static std::mutex sessionManagerLiteMapMutex_;
     void OnUserSwitch(const sptr<ISessionManagerService>& sessionManagerService);
     void OnWMSConnectionChangedCallback(int32_t userId, int32_t screenId, bool isConnected, bool isCallbackRegistered);
 
