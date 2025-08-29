@@ -4106,7 +4106,7 @@ void SceneSession::UpdateKeyFrameState(SizeChangeReason reason, const WSRect& re
     }
     {
         std::lock_guard<std::mutex> lock(keyFrameMutex_);
-        if (!keyFramePolicy_.running_ || !keyFrameCloneNode_) {
+        if (!keyFramePolicy_.running_) {
             TLOGD(WmsLogTag::WMS_LAYOUT_PC, "key frame not start");
             return;
         }
@@ -4115,7 +4115,7 @@ void SceneSession::UpdateKeyFrameState(SizeChangeReason reason, const WSRect& re
             keyFramePolicy_.stopping_ = true;
         }
     }
-    if (reason == SizeChangeReason::DRAG) {
+    if (reason == SizeChangeReason::DRAG && keyFrameCloneNode_ != nullptr) {
         TLOGD(WmsLogTag::WMS_LAYOUT_PC, "reset gravity and resize clone node");
         uint64_t timeStamp = static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(
             std::chrono::system_clock::now().time_since_epoch()).count());
@@ -4130,7 +4130,6 @@ void SceneSession::UpdateKeyFrameState(SizeChangeReason reason, const WSRect& re
         keyFrameCloneNode_->SetFrame(0, 0, rect.width_, rect.height_);
         RSTransactionAdapter::FlushImplicitTransaction(GetRSUIContext());
     } else if (reason == SizeChangeReason::DRAG_END) {
-        TLOGI(WmsLogTag::WMS_LAYOUT_PC, "key frame stopping");
         sessionStage_->SetKeyFramePolicy(keyFramePolicy_);
         keyFrameCloneNode_ = nullptr;
     }
