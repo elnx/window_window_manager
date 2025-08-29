@@ -1567,6 +1567,9 @@ WMError WindowSessionImpl::SetUIContentInner(const std::string& contentInfo, nap
             state_);
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
+    if (GetUIContentSharedPtr() != nullptr) {
+        shouldReNotifyHighlight_ = true;
+    }
     NotifySetUIContentComplete();
     OHOS::Ace::UIContentErrorCode aceRet = OHOS::Ace::UIContentErrorCode::NO_ERRORS;
     WMError initUIContentRet = InitUIContent(contentInfo, env, storage, setUIContentType, restoreType, ability, aceRet);

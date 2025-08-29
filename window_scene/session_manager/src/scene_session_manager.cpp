@@ -6570,10 +6570,6 @@ void SceneSessionManager::UpdateFocusStatus(DisplayId displayId, const sptr<Scen
 void SceneSessionManager::UpdateHighlightStatus(DisplayId displayId, const sptr<SceneSession>& preSceneSession,
     const sptr<SceneSession>& currSceneSession, bool isProactiveUnfocus)
 {
-    if (preSceneSession == nullptr || currSceneSession == nullptr) {
-        TLOGE(WmsLogTag::WMS_FOCUS, "sceneSession is nullptr");
-        return;
-    }
     auto focusGroup = windowFocusController_->GetFocusGroup(displayId);
     if (focusGroup == nullptr) {
         TLOGE(WmsLogTag::WMS_FOCUS, "focus group is nullptr: %{public}" PRIu64, displayId);
@@ -6583,6 +6579,10 @@ void SceneSessionManager::UpdateHighlightStatus(DisplayId displayId, const sptr<
     if (isProactiveUnfocus) {
         TLOGD(WmsLogTag::WMS_FOCUS, "proactiveUnfocus");
         RemoveHighlightSessionIds(preSceneSession);
+    }
+    if (currSceneSession == nullptr) {
+        TLOGE(WmsLogTag::WMS_FOCUS, "currSceneSession is nullptr");
+        return;
     }
     if (currSceneSession->GetSessionProperty()->GetExclusivelyHighlighted()) {
         TLOGD(WmsLogTag::WMS_FOCUS, "exclusively highlighted");
@@ -8364,7 +8364,7 @@ void SceneSessionManager::GetCollaboratorAbilityInfos(const std::vector<AppExecF
         if (iter == abilityInfoMap.end()) {
             TLOGW(WmsLogTag::DEFAULT, "launcher ability not found, bundle:%{public}s", bundleInfo.name.c_str());
             auto hapModuleListIter = std::find_if(hapModulesList.begin(), hapModulesList.end(),
-                [](const AppExecFwk::HapModuleInfo& hapModule) { return !hapModule.abilityInfos.empty(); }); 
+                [](const AppExecFwk::HapModuleInfo& hapModule) { return !hapModule.abilityInfos.empty(); });
             if (hapModuleListIter != hapModulesList.end()) {
                 abilityInfo = hapModuleListIter->abilityInfos[0];
             } else {
@@ -8382,7 +8382,7 @@ void SceneSessionManager::GetCollaboratorAbilityInfos(const std::vector<AppExecF
         scbAbilityInfo.codePath_ = bundleInfo.applicationInfo.codePath;
         GetOrientationFromResourceManager(scbAbilityInfo.abilityInfo_);
         scbAbilityInfos.push_back(scbAbilityInfo);
-    } 
+    }
 }
 
 void SceneSessionManager::GetOrientationFromResourceManager(AppExecFwk::AbilityInfo& abilityInfo)
@@ -11009,7 +11009,7 @@ void SceneSessionManager::FlushUIParams(ScreenId screenId, std::unordered_map<in
             std::unique_lock<std::mutex> lock(nextFlushCompletedMutex_);
             nextFlushCompletedCV_.notify_all();
         }
-        std::vector<uint32_t> startingAppZOrderList;
+        std::vector<std::pair<uint32_t, uint32_t>> appZOrderList;
         processingFlushUIParams_.store(true);
         {
             std::shared_lock<std::shared_mutex> lock(sceneSessionMapMutex_);
@@ -11023,9 +11023,11 @@ void SceneSessionManager::FlushUIParams(ScreenId screenId, std::unordered_map<in
                 if (auto iter = uiParams.find(sceneSession->GetPersistentId()); iter != uiParams.end()) {
                     if ((systemConfig_.IsPhoneWindow() ||
                          (systemConfig_.IsPadWindow() && !systemConfig_.IsFreeMultiWindowMode())) &&
-                        sceneSession->GetStartingBeforeVisible() && sceneSession->IsAppSession()) {
-                        startingAppZOrderList.push_back(iter->second.zOrder_);
-                        sceneSession->SetStartingBeforeVisible(false);
+                        sceneSession->IsAppSession()) {
+                        if (!sceneSession->IsVisible()) {
+                            appZOrderList.push_back(std::make_pair(0, iter->second.zOrder_));
+                        }
+                        appZOrderList.push_back(std::make_pair(sceneSession->GetZOrder(), iter->second.zOrder_));
                     }
                     sessionMapDirty_ |= sceneSession->UpdateUIParam(iter->second);
                 } else {
@@ -11045,7 +11047,7 @@ void SceneSessionManager::FlushUIParams(ScreenId screenId, std::unordered_map<in
                     item.second.rect_.ToString().c_str(), item.second.transX_, item.second.transY_,
                     item.second.needSync_, item.second.interactive_);
             }
-            ProcessUpdateLastFocusedAppId(startingAppZOrderList);
+            ProcessUpdateLastFocusedAppId(appZOrderList);
             ProcessFocusZOrderChange(sessionMapDirty_);
             PostProcessFocus();
             PostProcessProperty(sessionMapDirty_);
@@ -11072,7 +11074,7 @@ void SceneSessionManager::FlushUIParams(ScreenId screenId, std::unordered_map<in
     }, __func__);
 }
 
-void SceneSessionManager::ProcessUpdateLastFocusedAppId(const std::vector<uint32_t>& zOrderList)
+void SceneSessionManager::ProcessUpdateLastFocusedAppId(const std::vector<std::pair<uint32_t, uint32_t>>& zOrderList)
 {
     auto focusGroup = windowFocusController_->GetFocusGroup(DEFAULT_DISPLAY_ID);
     if (focusGroup == nullptr) {
@@ -11090,8 +11092,9 @@ void SceneSessionManager::ProcessUpdateLastFocusedAppId(const std::vector<uint32
         return;
     }
     uint32_t lastFocusedAppZOrder = lastFocusedAppSession->GetZOrder();
-    auto it = std::find_if(zOrderList.begin(), zOrderList.end(), [lastFocusedAppZOrder](uint32_t zOrder) {
-        return zOrder > lastFocusedAppZOrder;
+    auto it = std::find_if(zOrderList.begin(), zOrderList.end(), [lastFocusedAppZOrder]
+        (const std::pair<uint32_t, uint32_t>& pair) {
+        return pair.first < lastFocusedAppZOrder && pair.second > lastFocusedAppZOrder;
     });
     if (it != zOrderList.end()) {
         TLOGD(WmsLogTag::WMS_FOCUS, "clear with high zOrder app visible");
