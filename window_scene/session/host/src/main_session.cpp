@@ -378,13 +378,18 @@ void MainSession::NotifySubAndDialogFollowRectChange(const WSRect& rect, bool is
         funcMap = notifySurfaceBoundsChangeFuncMap_;
     }
     WSRect newRect;
+    bool isCompatMode = IsInCompatScaleMode();
     for (const auto& [sessionId, func] : funcMap) {
         auto subSession = GetSceneSessionById(sessionId);
         if (subSession && subSession->GetIsFollowParentLayout() && func) {
-            if (newRect.IsEmpty()) {
-                HookStartMoveRect(newRect, rect);
+            if (isCompatMode && GetCallingPid() != subSession->GetCallingPid()) {
+                if (newRect.IsEmpty()) {
+                    HookStartMoveRect(newRect, rect);
+                }
+                func(newRect, isGlobal, needFlush);
+            } else {
+                func(rect, isGlobal, needFlush);
             }
-            func(newRect, isGlobal, needFlush);
         }
     }
 }
