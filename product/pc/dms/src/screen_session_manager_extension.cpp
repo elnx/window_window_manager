@@ -84,8 +84,8 @@ using namespace OHOS::Rosen;
 using OHOS::sptr;
 const int32_t PRODUCT_CODE_SIZE = 4;
 
-sptr<ScreenSession> 
-    PcScreenBehavior::GetPhysicalScreenSession(ScreenId screenId, ScreenId defScreenId, ScreenProperty property)
+sptr<ScreenSession> PcScreenBehavior::GetPhysicalScreenSession(ScreenId screenId,
+    ScreenId defScreenId, ScreenProperty property)
 {
     TLOGI(WmsLogTag::DMS, "PC: Creating physical screen session %{public}lu", screenId);
     ScreenSessionConfig config = {
@@ -97,12 +97,12 @@ sptr<ScreenSession>
     return new ScreenSession(config, ScreenSessionReason::CREATE_SESSION_FOR_REAL);
 }
 
-sptr<ScreenSession> 
-    PcScreenBehavior::GetPhysicalScreenSession(ScreenId screenId) const
+sptr<ScreenSession> PcScreenBehavior::GetPhysicalScreenSession(ScreenId screenId) const
 {
     TLOGI(WmsLogTag::DMS, "GetPhysicalScreenSession is not supported on pc");
     return nullptr;
 }
+
 void PcScreenBehavior::FreeDisplayMirrorNodeInner(const sptr<ScreenSession> mirrorSession)
 {
     if (mirrorSession == nullptr) {
@@ -157,7 +157,7 @@ void PcScreenBehavior::GetAndMergeEdidInfo(sptr<ScreenSession> screenSession)
     }
 }
 
-void PcScreenBehavior::HandleScreenConnectEvent(sptr<ScreenSession> screenSession, 
+void PcScreenBehavior::HandleScreenConnectEvent(sptr<ScreenSession> screenSession,
     ScreenId screenId, ScreenEvent screenEvent)
 {
     bool phyMirrorEnable = IsDefaultMirrorMode(screenId);
@@ -170,7 +170,7 @@ void PcScreenBehavior::HandleScreenConnectEvent(sptr<ScreenSession> screenSessio
     if (foldScreenController_ != nullptr) {
         if ((screenId == 0 || (screenId == SCREEN_ID_MAIN && isCoordinationFlag_ == true)) && clientProxy) {
             TLOGW(WmsLogTag::DMS,"event: connect %{public}" PRIu64 ", %{public}" PRIu64", "
-                  "name=%{public}s",screenId, screenSession->GetRSScreenId(), screenSession->GetName().c_str());
+                "name=%{public}s",screenId, screenSession->GetRSScreenId(), screenSession->GetName().c_str());
             clientProxy->OnScreenConnectionChanged(GetSessionOption(screenSession, screenId), screenEvent);
         }
         return;

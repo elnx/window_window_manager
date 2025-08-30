@@ -248,12 +248,12 @@ void LoadDmsExtension()
         usleep(SLEEP_TIME_US);
     } while (!handler && cnt < retryTimes);
 }
-bool getScreenSessionMngSystemAbility()
+bool GetScreenSessionMngSystemAbility()
 {
     LoadDmsExtension();
     return SystemAbility::MakeAndRegisterAbility(&ScreenSessionManager::GetInstance());
 }
-const bool REGISTER_RESULT = !SceneBoardJudgement::IsSceneBoardEnabled() ? false : getScreenSessionMngSystemAbility();
+const bool REGISTER_RESULT = !SceneBoardJudgement::IsSceneBoardEnabled() ? false : GetScreenSessionMngSystemAbility();
 
 ScreenSessionManager::ScreenSessionManager()
     : SystemAbility(DISPLAY_MANAGER_SERVICE_SA_ID, true), rsInterface_(RSInterfaces::GetInstance())

@@ -36,7 +36,7 @@ static constexpr unsigned int HILOG_DOMAIN_DISPLAY = 0xD004201;
 #ifndef WLOGW
 #define WLOGW(fmt, ...) PRINT_WLOG(LOG_WARN, "(%{public}d)" fmt, __LINE__, ##__VA_ARGS__)
 #endif
-#ifndef
+#ifndef WLOGE
 #define WLOGE(fmt, ...) PRINT_WLOG(LOG_ERROR, "(%{public}d)" fmt, __LINE__, ##__VA_ARGS__)
 #endif
 

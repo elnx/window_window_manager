@@ -30,13 +30,13 @@ public:                                                           \
     className& operator=(const className&) = delete;              \
     className(className&&) = delete;                              \
     className& operator=(className&&) = delete;                   \
-    static __LocalType##className* _singleton;
+    static __LocalType##className* _singleton
 
 #define WM_DECLARE_SINGLE_INSTANCE(className)  \
     WM_DECLARE_SINGLE_INSTANCE_BASE(className) \
 protected:                                     \
     className() = default;                     \
-    virtual ~className() = default;
+    virtual ~className() = default
 
 #define WM_IMPLEMENT_SINGLE_INSTANCE(className)                                                                       \
     className* className::_singleton = nullptr;                                                                       \
@@ -48,7 +48,7 @@ protected:                                     \
         TLOGI(WmsLogTag::DMS, "GetDefaultInstance:instance address = %{public}s %{public}p", #className, _singleton); \
         return *_singleton;                                                                                            \
     }                                                                                                                 \
-    void className::SetInstance(className* newInstance)                                                                \
+    void className::SetInstance(className* (newInstance))                                                                \
     {                                                                                                                 \
         TLOGI(WmsLogTag::DMS,                                                                                         \
               "SetInstance:instance address = %{public}s %{public}p %{public}p",                                      \
