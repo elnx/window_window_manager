@@ -64,8 +64,6 @@ using SetScreenBehaviorFunc = void (*)();
 
 extern const std::vector<std::string> ROTATION_DEFAULT;
 extern const std::vector<std::string> ORIENTATION_DEFAULT;
-
-using SetScreenBehaviorFunc = void (*)();
 class ScreenSessionManager : public SystemAbility, public ScreenSessionManagerStub, public IScreenChangeListener {
 DECLARE_SYSTEM_ABILITY(ScreenSessionManager);
 WM_DECLARE_SINGLE_INSTANCE_BASE(ScreenSessionManager)

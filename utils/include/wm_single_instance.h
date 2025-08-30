@@ -60,7 +60,6 @@ protected:                                     \
         }                                                                                                             \
         _singleton = newInstance;                                                                                     \
     }
-
 } // namespace Rosen
 } // namespace OHOS
 #endif // OHOS_SINGLE_INSTANCE_H
