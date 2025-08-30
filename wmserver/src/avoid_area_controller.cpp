@@ -57,6 +57,7 @@ void AvoidAreaController::ProcessWindowChange(const sptr<WindowNode>& windowNode
         case AvoidControlType::AVOID_NODE_ADD:
         case AvoidControlType::AVOID_NODE_REMOVE:
             if (!WindowHelper::IsOverlayWindow(windowNode->GetWindowType())) {
+                WLOGE("wmsImms UpdateOverlayWindowIfNeed id: %{public}u.", windowNode->GetWindowId());
                 UpdateOverlayWindowIfNeed(windowNode, checkFunc);
             } else {
                 AddOrRemoveOverlayWindowIfNeed(windowNode, avoidType == AvoidControlType::AVOID_NODE_ADD);
@@ -158,6 +159,7 @@ void AvoidAreaController::AddOrRemoveKeyboard(const sptr<WindowNode>& keyboardNo
 void AvoidAreaController::UpdateOverlayWindowIfNeed(const sptr<WindowNode>& node,
     const std::function<bool(sptr<WindowNode>)>& checkFunc)
 {
+    WLOGI("wmsImms window: %{public}u UpdateOverlayWindowIfNeed.", node->GetWindowId());
     HITRACE_METER(HITRACE_TAG_WINDOW_MANAGER);
     WindowGravity windowGravity;
     uint32_t percent;
@@ -176,13 +178,14 @@ void AvoidAreaController::UpdateOverlayWindowIfNeed(const sptr<WindowNode>& node
         }
     } else {
         if (avoidAreaListenerNodes_.find(node) == avoidAreaListenerNodes_.end()) {
-            WLOGD("window: %{public}u is not in avoidAreaListenerNodes, don't update avoid area.", node->GetWindowId());
+            WLOGI("wmsImms window: %{public}u is not in avoidAreaListenerNodes, don't update avoid area.", node->GetWindowId());
             return;
         }
         using T = std::underlying_type_t<AvoidAreaType>;
         for (T type = static_cast<T>(AvoidAreaType::TYPE_START);
             type < static_cast<T>(AvoidAreaType::TYPE_END); type++) {
             AvoidArea systemAvoidArea = GetAvoidAreaByType(node, static_cast<AvoidAreaType>(type));
+            WLOGI("wmsImms 2222 window: %{public}u UpdateOverlayWindowIfNeed.", node->GetWindowId());
             bool res = UpdateAvoidAreaIfNeed(systemAvoidArea, node, static_cast<AvoidAreaType>(type));
             if (res && type == static_cast<uint32_t>(AvoidAreaType::TYPE_KEYBOARD)) {
                 lastSoftInputKeyboardAreaUpdatedWindowId_ = node->GetWindowId();
