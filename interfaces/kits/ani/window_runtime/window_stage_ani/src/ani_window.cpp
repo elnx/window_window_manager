@@ -36,7 +36,7 @@ constexpr int32_t MIN_DECOR_HEIGHT = 37;
 constexpr int32_t MAX_DECOR_HEIGHT = 112;
 namespace {
 /* used for free, ani has no destructor right now, only free when aniObj freed */
-static std::map<ani_ref, AniWindow*> localObjs;
+static std::map<ani_ref, AniWindow*> g_localObjs;
 } // namespace
 static thread_local std::map<std::string, ani_ref> g_aniWindowMap;
 
@@ -446,17 +446,17 @@ ani_object AniWindow::OnGetWindowAvoidArea(ani_env* env, ani_int type)
 
 void DropWindowObjectByAni(ani_ref aniObj)
 {
-    auto obj = localObjs.find(reinterpret_cast<ani_ref>(aniObj));
-    if (obj != localObjs.end()) {
+    auto obj = g_localObjs.find(reinterpret_cast<ani_ref>(aniObj));
+    if (obj != g_localObjs.end()) {
         delete obj->second;
     }
-    localObjs.erase(obj);
+    g_localObjs.erase(obj);
 }
 
 AniWindow* GetWindowObjectFromAni(void* aniObj)
 {
-    auto obj = localObjs.find(reinterpret_cast<ani_ref>(aniObj));
-    if (obj == localObjs.end()) {
+    auto obj = g_localObjs.find(reinterpret_cast<ani_ref>(aniObj));
+    if (obj == g_localObjs.end()) {
         return nullptr;
     }
     return obj->second;
@@ -508,7 +508,7 @@ __attribute__((no_sanitize("cfi")))
         return nullptr;
     };
     aniWindow->SetAniRef(ref);
-    localObjs.insert(std::pair(ref, aniWindow.release()));
+    g_localObjs.insert(std::pair(ref, aniWindow.release()));
     g_aniWindowMap[windowName] = ref;
     return obj;
 }
@@ -1102,7 +1102,7 @@ __attribute__((no_sanitize("cfi")))
         return nullptr;
     }
     env->Object_CallMethod_Void(obj, setObjFunc, reinterpret_cast<ani_long>(uniqueWindow.get()));
-    localObjs.insert(std::pair(obj, uniqueWindow.release()));
+    g_localObjs.insert(std::pair(obj, uniqueWindow.release()));
 
     return obj;
 }

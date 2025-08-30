@@ -32,7 +32,7 @@ namespace Rosen {
 
 namespace {
 /* used for free, ani has no destructor right now, only free when aniObj freed */
-static std::map<ani_object, AniWindowStage*> localObjs;
+static std::map<ani_object, AniWindowStage*> g_localObjs;
 } // namespace
 
 AniWindowStage::AniWindowStage(const std::shared_ptr<Rosen::WindowScene>& windowScene)
@@ -103,17 +103,17 @@ ani_ref AniWindowStage::GetMainWindow(ani_env* env)
 
 void DropWindowStageByAni(ani_object aniObj)
 {
-    auto obj = localObjs.find(reinterpret_cast<ani_object>(aniObj));
-    if (obj != localObjs.end()) {
+    auto obj = g_localObjs.find(reinterpret_cast<ani_object>(aniObj));
+    if (obj != g_localObjs.end()) {
         delete obj->second;
     }
-    localObjs.erase(obj);
+    g_localObjs.erase(obj);
 }
 
 AniWindowStage* GetWindowStageFromAni(void* aniObj)
 {
-    auto obj = localObjs.find(reinterpret_cast<ani_object>(aniObj));
-    if (obj == localObjs.end()) {
+    auto obj = g_localObjs.find(reinterpret_cast<ani_object>(aniObj));
+    if (obj == g_localObjs.end()) {
         return nullptr;
     }
     return obj->second;
@@ -153,7 +153,7 @@ __attribute__((no_sanitize("cfi")))
         return nullptr;
     }
     env->Object_CallMethod_Void(obj, setObjFunc, reinterpret_cast<ani_long>(windowStage.get()));
-    localObjs.insert(std::pair(obj, windowStage.release()));
+    g_localObjs.insert(std::pair(obj, windowStage.release()));
     return obj;
 }
 
