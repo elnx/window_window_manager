@@ -84,8 +84,8 @@ using namespace OHOS::Rosen;
 using OHOS::sptr;
 const int32_t PRODUCT_CODE_SIZE = 4;
 
-sptr<ScreenSession> 
-    PcScreenBehavior::GetPhysicalScreenSession(ScreenId screenId, ScreenId defScreenId, ScreenProperty property)
+sptr<ScreenSession> PcScreenBehavior::GetPhysicalScreenSession(ScreenId screenId, 
+    ScreenId defScreenId, ScreenProperty property)
 {
     TLOGI(WmsLogTag::DMS, "PC: Creating physical screen session %{public}lu", screenId);
     ScreenSessionConfig config = {
@@ -97,12 +97,12 @@ sptr<ScreenSession>
     return new ScreenSession(config, ScreenSessionReason::CREATE_SESSION_FOR_REAL);
 }
 
-sptr<ScreenSession> 
-    PcScreenBehavior::GetPhysicalScreenSession(ScreenId screenId) const
+sptr<ScreenSession> PcScreenBehavior::GetPhysicalScreenSession(ScreenId screenId) const
 {
     TLOGI(WmsLogTag::DMS, "GetPhysicalScreenSession is not supported on pc");
     return nullptr;
 }
+
 void PcScreenBehavior::FreeDisplayMirrorNodeInner(const sptr<ScreenSession> mirrorSession)
 {
     if (mirrorSession == nullptr) {
