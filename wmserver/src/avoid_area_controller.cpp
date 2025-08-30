@@ -56,7 +56,7 @@ void AvoidAreaController::ProcessWindowChange(const sptr<WindowNode>& windowNode
     switch (avoidType) {
         case AvoidControlType::AVOID_NODE_ADD:
         case AvoidControlType::AVOID_NODE_REMOVE:
-            if (!WindowHelper::IsOverlayWindow(overlayNode->GetWindowType())) {
+            if (!WindowHelper::IsOverlayWindow(windowNode->GetWindowType())) {
                 UpdateOverlayWindowIfNeed(windowNode, checkFunc);
             } else {
                 AddOrRemoveOverlayWindowIfNeed(windowNode, avoidType == AvoidControlType::AVOID_NODE_ADD);
