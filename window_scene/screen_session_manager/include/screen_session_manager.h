@@ -60,8 +60,12 @@ static const std::map<ScreenPowerStatus, DisplayPowerEvent> SCREEN_STATUS_POWER_
     {ScreenPowerStatus::POWER_STATUS_DOZE_SUSPEND, DisplayPowerEvent::DISPLAY_DOZE_SUSPEND}
 };
 
+using SetScreenBehaviorFunc = void (*)();
+
+extern const std::vector<std::string> ROTATION_DEFAULT;
+extern const std::vector<std::string> ORIENTATION_DEFAULT;
 class ScreenSessionManager : public SystemAbility, public ScreenSessionManagerStub, public IScreenChangeListener {
-DECLARE_SYSTEM_ABILITY(ScreenSessionManager)
+DECLARE_SYSTEM_ABILITY(ScreenSessionManager);
 WM_DECLARE_SINGLE_INSTANCE_BASE(ScreenSessionManager)
 
 public:
@@ -469,7 +473,8 @@ public:
     SessionOption GetSessionOption(sptr<ScreenSession> screenSession, ScreenId screenId);
     virtual DMError SetSystemKeyboardStatus(bool isTpKeyboardOn = false) override;
 
-    sptr<ScreenSession> GetPhysicalScreenSession(ScreenId screenId) const;
+    virtual sptr GetPhysicalScreenSession(ScreenId screenId) const;
+    virtual sptr GetPhysicalScreenSession(ScreenId screenId, ScreenId defScreenId, ScreenProperty property);
     sptr<ScreenSession> GetScreenSessionByRsId(ScreenId rsScreenId);
     void NotifyExtendScreenCreateFinish() override;
     void NotifyExtendScreenDestroyFinish() override;
@@ -501,9 +506,20 @@ public:
 protected:
     ScreenSessionManager();
     virtual ~ScreenSessionManager() = default;
+    std::string ConvertEdidToString(const struct BaseEdid edidData);
+    bool IsDefaultMirrorMode(ScreenId screenId);
+    std::mutex displayAddMutex_;
+    bool needWaitAvailableArea_ = false;
+    sptr<ScreenSession> GetInternalScreenSession();
+    bool RecoverRestoredMultiScreenMode(sptr<ScreenSession> screenSession);
+    void SetMultiScreenDefaultRelativePosition();
+    void ReportHandleScreenEvent(ScreenEvent screenEvent, ScreenCombination screenCombination);
+    void SetExtendedScreenFallbackPlan(ScreenId screenId);
+    void WaitUpdateAvailableAreaForPc();
 
 private:
     void OnStart() override;
+    void LoadDmsExtension();
     void OnAddSystemAbility(int32_t systemAbilityId, const std::string& deviceId) override;
     void Init();
     void LoadScreenSceneXml();
@@ -538,7 +554,6 @@ private:
     sptr<ScreenSession> CreateFakePhysicalMirrorSessionInner(ScreenId screenId, ScreenId defaultScreenId,
         ScreenProperty property);
     sptr<ScreenSession> GetFakePhysicalScreenSession(ScreenId screenId, ScreenId defScreenId, ScreenProperty property);
-    sptr<ScreenSession> GetPhysicalScreenSession(ScreenId screenId, ScreenId defScreenId, ScreenProperty property);
     void FreeDisplayMirrorNodeInner(const sptr<ScreenSession> mirrorSession);
     void MirrorSwitchNotify(ScreenId screenId);
     ScreenId GetDefaultScreenId();
@@ -547,15 +562,11 @@ private:
     void PhyMirrorConnectWakeupScreen();
     bool GetIsCurrentInUseById(ScreenId screenId);
     void GetAndMergeEdidInfo(sptr<ScreenSession> screenSession);
-    std::string ConvertEdidToString(const struct BaseEdid edidData);
-    bool RecoverRestoredMultiScreenMode(sptr<ScreenSession> screenSession);
     bool CheckMultiScreenInfoMap(std::map<std::string, MultiScreenInfo> multiScreenInfoMap,
         const std::string& serialNumber);
-    void SetExtendedScreenFallbackPlan(ScreenId screenId);
     void SetExtendedScreenFallbackPlanEvent(int32_t res);
     void SetInnerScreenFallbackPlan(sptr<ScreenSession> screenSession);
     int32_t GetCurrentInUseScreenNumber();
-    void ReportHandleScreenEvent(ScreenEvent screenEvent, ScreenCombination screenCombination);
     void HandleScreenConnectEvent(sptr<ScreenSession> screenSession, ScreenId screenId, ScreenEvent screenEvent);
     void HandleScreenDisconnectEvent(sptr<ScreenSession> screenSession, ScreenId screenId, ScreenEvent screenEvent);
     void HandlePhysicalMirrorDisconnect(sptr<ScreenSession> screenSession, ScreenId screenId, bool phyMirrorEnable);
@@ -572,7 +583,6 @@ private:
     void RecoverMultiScreenMode(sptr<ScreenSession> screenSession);
     void GetCurrentScreenPhyBounds(float& phyWidth, float& phyHeight, bool& isReset, const ScreenId& screenid);
     void SetPhysicalRotationClientInner(ScreenId screenId, int rotation);
-    sptr<ScreenSession> GetInternalScreenSession();
     void ExitOuterOnlyMode(ScreenId mainScreenId, ScreenId secondaryScreenId, MultiScreenMode screenMode);
     void AdaptSuperHorizonalBoot(sptr<ScreenSession> screenSession, ScreenId screenId);
 
@@ -592,7 +602,6 @@ private:
     bool GetPowerStatus(ScreenPowerState state, PowerStateChangeReason reason, ScreenPowerStatus& status);
     DMError CheckDisplayMangerAgentTypeAndPermission(
         const sptr<IDisplayManagerAgent>& displayManagerAgent, DisplayManagerAgentType type);
-    void SetMultiScreenDefaultRelativePosition();
     void SetRelativePositionForDisconnect(MultiScreenPositionOptions defaultScreenOptions);
     int Dump(int fd, const std::vector<std::u16string>& args) override;
     sptr<DisplayInfo> HookDisplayInfoByUid(sptr<DisplayInfo> displayInfo, const sptr<ScreenSession>& screenSession);
@@ -731,7 +740,6 @@ private:
     bool isFoldScreenOuterScreenReady_ = false;
     bool isCameraBackSelfie_ = false;
     bool isDeviceShutDown_ = false;
-    bool needWaitAvailableArea_ = false;
     uint32_t hdmiScreenCount_ = 0;
     uint32_t virtualScreenCount_ = 0;
     uint32_t currentExpandScreenCount_ = 0;
@@ -791,7 +799,6 @@ private:
     std::mutex screenChangeMutex_;
     std::mutex screenMaskMutex_;
     std::condition_variable screenMaskCV_;
-    std::mutex displayAddMutex_;
     std::mutex screenModeChangeMutex_;
     std::condition_variable displayAddCV_;
     mutable std::mutex setPcStatusMutex_;
@@ -839,7 +846,6 @@ private:
                                                         float& translateX, float& translateY);
     void RegisterApplicationStateObserver();
     void SetPostureAndHallSensorEnabled();
-    bool IsDefaultMirrorMode(ScreenId screenId);
     void SetCastFromSettingData();
     void RegisterCastObserver(std::vector<ScreenId>& mirrorScreenIds);
     void SetCastPrivacyFromSettingData();
@@ -858,7 +864,6 @@ private:
     void SetExtendScreenDpi();
     bool HandleSwitchPcMode();
     void SwitchModeHandleExternalScreen(bool isSwitchToPcMode);
-    void WaitUpdateAvailableAreaForPc();
 
     std::unordered_map<ScreenId, std::pair<ScreenId, ScreenCombination>> screenCastInfoMap_;
     std::shared_mutex screenCastInfoMapMutex_;
