@@ -2607,6 +2607,37 @@ WMError WindowSceneSessionImpl::ResetAspectRatio()
     return static_cast<WMError>(hostSession->SetAspectRatio(0.0f));
 }
 
+WMError WindowSceneSessionImpl::SetContentAspectRatio(float ratio, bool isPersistent, bool needUpdateRect)
+{
+    if (IsWindowSessionInvalid()) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Invalid session");
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    auto hostSession = GetHostSession();
+    CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_NULLPTR);
+    if (ratio == MathHelper::INF || ratio == MathHelper::NAG_INF || std::isnan(ratio) || MathHelper::NearZero(ratio)) {
+        TLOGE(WmsLogTag::WM_LAYOUT, "failed, because of wrong value: %{public}f", ratio);
+        return WMError::WM_ERROR_INVALID_PARAM;
+    }
+    WindowDecoration decoration;
+    auto rect = GetRect();
+    auto drawableRect = GetDrawableRect();
+    if (drawableRect) {
+        decoration = ComputeWindowDecoration(rect, *drawableRect);
+    } else {
+        TLOGW(WmsLogTag::WM_LAYOUT, "Failed to get drawableRect, use default decoration");
+        // FIXME: 这里是以 VP 为单位的，不是 PX
+        decoration = {WINDOW_FRAME_WIDTH, WINDOW_TITLE_BAR_HEIGHT, WINDOW_FRAME_WIDTH, WINDOW_FRAME_WIDTH};
+    }
+    TLOGD(WmsLogTag::WM_LAYOUT,
+        "ratio: %{public}f, isPersistent: %{public}d, needUpdateRect: %{public}d, decoration: %{public}s",
+        ratio, isPersistent, needUpdateRect, decoration.ToString().c_str());
+    if (hostSession->SetContentAspectRatio(ratio, isPersistent, needUpdateRect, decoration) != WSError::WS_OK) {
+        return WMError::WM_ERROR_INVALID_PARAM;
+    }
+    return WMError::WM_OK;
+}
+
 /** @note @window.hierarchy */
 WMError WindowSceneSessionImpl::RaiseToAppTop()
 {

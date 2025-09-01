@@ -1644,6 +1644,50 @@ WSError SessionProxy::SetAspectRatio(float ratio)
     return static_cast<WSError>(ret);
 }
 
+/** @note @window.layout */
+WSError SessionProxy::SetContentAspectRatio(
+    float ratio, bool isPersistent, bool needUpdateRect, const WindowDecoration& decoration)
+{
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to write interface token");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
+    if (!data.WriteFloat(ratio)) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to write ratio");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
+    if (!data.WriteBool(isPersistent)) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to write isPersistent");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
+    if (!data.WriteBool(needUpdateRect)) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to write needUpdateRect");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
+    if (!data.WriteUint32(static_cast<uint32_t>(decoration.left)) ||
+        !data.WriteUint32(static_cast<uint32_t>(decoration.top)) ||
+        !data.WriteUint32(static_cast<uint32_t>(decoration.right)) ||
+        !data.WriteUint32(static_cast<uint32_t>(decoration.bottom))) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to write decoration");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        WLOGFE("remote is null");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
+    MessageParcel reply;
+    MessageOption option(MessageOption::TF_ASYNC);
+    int sendRet = remote->SendRequest(
+        static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_SET_CONTENT_ASPECT_RATIO), data, reply, option);
+    if (sendRet != ERR_NONE) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to send request, error = %{public}d", sendRet);
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
+    return WSError::WS_OK;
+}
+
 WSError SessionProxy::UpdateWindowSceneAfterCustomAnimation(bool isAdd)
 {
     MessageParcel data;

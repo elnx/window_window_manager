@@ -1830,6 +1830,18 @@ Rect WindowSessionImpl::GetRect() const
     return property_->GetWindowRect();
 }
 
+std::optional<Rect> WindowSessionImpl::GetDrawableRect() const
+{
+    Rect drawableRect = Rect::EMPTY_RECT;
+    auto uiContent = GetUIContentSharedPtr();
+    if (uiContent == nullptr) {
+        TLOGW(WmsLogTag::WMS_LAYOUT, "Failed to get drawableRect, uiContent is nullptr");
+        return std::nullopt;
+    }
+    uiContent->GetWindowPaintSize(drawableRect);
+    return drawableRect;
+}
+
 void WindowSessionImpl::UpdateTitleButtonVisibility()
 {
     std::shared_ptr<Ace::UIContent> uiContent = GetUIContentSharedPtr();

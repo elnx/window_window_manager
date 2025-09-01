@@ -74,6 +74,8 @@ public:
     WSError SetGlobalMaximizeMode(MaximizeMode mode) override;
     WSError GetGlobalMaximizeMode(MaximizeMode& mode) override;
     WSError SetAspectRatio(float ratio) override;
+    WSError SetContentAspectRatio(
+        float ratio, bool isPersistent, bool needUpdateRect, const WindowDecoration& decoration) override;
     WSError UpdateWindowAnimationFlag(bool needDefaultAnimationFlag) override;
     WSError SetLandscapeMultiWindow(bool isLandscapeMultiWindow) override;
     WSError GetIsMidScene(bool& isMidScene) override;

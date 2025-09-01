@@ -167,6 +167,7 @@ void LayoutController::AdjustRectByLimits(WindowLimits limits, float ratio, bool
     }
 }
 
+// TODO：根据 decoration 调整
 bool LayoutController::AdjustRectByAspectRatio(WSRect& rect, bool isDecorEnable)
 {
     const int tolerancePx = 2; // 2: tolerance delta pixel value, unit: px
@@ -200,6 +201,58 @@ bool LayoutController::AdjustRectByAspectRatio(WSRect& rect, bool isDecorEnable)
             rect.width_ = SessionUtils::ToWinWidth(SessionUtils::ToLayoutHeight(rect.height_, vpr)* aspectRatio_, vpr);
         } else {
             rect.height_ = SessionUtils::ToWinHeight(SessionUtils::ToLayoutWidth(rect.width_, vpr) / aspectRatio_, vpr);
+        }
+    } else {
+        if (rect.width_ > rect.height_ * aspectRatio_) {
+            rect.width_ = rect.height_ * aspectRatio_;
+        } else {
+            rect.height_ = rect.width_ / aspectRatio_;
+        }
+    }
+    AdjustRectByLimits(sessionProperty_->GetWindowLimits(), aspectRatio_, isDecorEnable, vpr, rect);
+    if (std::abs(static_cast<int32_t>(originalRect.width_) - static_cast<int32_t>(rect.width_)) <= tolerancePx &&
+        std::abs(static_cast<int32_t>(originalRect.height_) - static_cast<int32_t>(rect.height_)) <= tolerancePx) {
+        rect = originalRect;
+        return false;
+    }
+    return true;
+}
+
+bool LayoutController::AdjustRectByAspectRatio(WSRect& rect, bool isDecorEnable, const WindowDecoration& decoration)
+{
+    const int tolerancePx = 2; // 2: tolerance delta pixel value, unit: px
+    WSRect originalRect = rect;
+    if (sessionProperty_->GetWindowMode() != WindowMode::WINDOW_MODE_FLOATING ||
+        !WindowHelper::IsMainWindow(sessionProperty_->GetWindowType())) {
+        return false;
+    }
+
+    if (MathHelper::NearZero(aspectRatio_)) {
+        return false;
+    }
+    float vpr = 1.5f; // 1.5f: default virtual pixel ratio
+    auto display = DisplayManager::GetInstance().GetDefaultDisplay();
+    if (display) {
+        vpr = display->GetVirtualPixelRatio();
+    }
+    int32_t minW;
+    int32_t maxW;
+    int32_t minH;
+    int32_t maxH;
+    SessionUtils::CalcFloatWindowRectLimits(sessionProperty_->GetWindowLimits(),
+        getSystemConfigFunc_().maxFloatingWindowSize_, vpr, minW, maxW, minH, maxH);
+    rect.width_ = std::max(minW, static_cast<int32_t>(rect.width_));
+    rect.width_ = std::min(maxW, static_cast<int32_t>(rect.width_));
+    rect.height_ = std::max(minH, static_cast<int32_t>(rect.height_));
+    rect.height_ = std::min(maxH, static_cast<int32_t>(rect.height_));
+    if (isDecorEnable) {
+        uint32_t width = rect.width_ - decoration.Horizontal();
+        uint32_t height = rect.height_ - decoration.Vertical();
+        if (width > height * aspectRatio_) {
+            rect.width_ = height * aspectRatio_ + decoration.Horizontal();
+        } else {
+            rect.height_ =
+             width / aspectRatio_ + decoration.Vertical();
         }
     } else {
         if (rect.width_ > rect.height_ * aspectRatio_) {

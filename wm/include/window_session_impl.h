@@ -193,6 +193,7 @@ public:
     uint32_t GetWindowId() const override;
     uint64_t GetDisplayId() const override;
     Rect GetRect() const override;
+    std::optional<Rect> GetDrawableRect() const override;
     bool GetFocusable() const override;
     std::string GetContentInfo(BackupAndRestoreType type = BackupAndRestoreType::CONTINUATION) override;
     WMError SetRestoredRouterStack(const std::string& routerStack) override;
