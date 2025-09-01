@@ -2634,6 +2634,12 @@ DMError DisplayManager::Impl::ConvertRelativeCoordinateToGlobal(const RelativePo
         return DMError::DM_ERROR_ILLEGAL_PARAM;
     }
 
+    if (displayInfo->GetDisplaySourceMode() != DisplaySourceMode::MAIN &&
+        displayInfo->GetDisplaySourceMode() != DisplaySourceMode::EXTEND) {
+        TLOGE(WmsLogTag::DMS, "Display is not main or extend mode:%u", displayInfo->GetDisplaySourceMode());
+        return DMError::DM_ERROR_ILLEGAL_PARAM;
+    }
+
     int32_t startX = displayInfo->GetX();
     int32_t startY = displayInfo->GetY();
     if (IsInt32AddOverflow(relativePosition.position.x, startX) ||
