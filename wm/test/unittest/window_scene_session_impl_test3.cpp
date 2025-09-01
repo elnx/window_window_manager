@@ -1727,6 +1727,43 @@ HWTEST_F(WindowSceneSessionImplTest3, Recover01, TestSize.Level1)
 }
 
 /**
+ * @tc.name: Recover01
+ * @tc.desc: Recover
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest3, Recover01, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("Recover");
+    sptr<WindowSceneSessionImpl> windowSceneSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    windowSceneSessionImpl->hostSession_ = nullptr;
+    auto ret = windowSceneSessionImpl->Recover(1);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, ret);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    windowSceneSessionImpl->property_->SetPersistentId(1);
+    windowSceneSessionImpl->hostSession_ = session;
+    windowSceneSessionImpl->state_ = WindowState::STATE_SHOWN;
+    windowSceneSessionImpl->windowSystemConfig_.windowUIType_ = WindowUIType::PAD_WINDOW;
+    windowSceneSessionImpl->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
+    windowSceneSessionImpl->property_->SetMaximizeMode(MaximizeMode::MODE_FULL_FILL);
+    windowSceneSessionImpl->property_->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
+    windowSceneSessionImpl->windowSystemConfig_.freeMultiWindowEnable_ = true;
+    windowSceneSessionImpl->windowSystemConfig_.freeMultiWindowSupport_ = true;
+    windowSceneSessionImpl->enableImmersiveMode_ = true;
+    ASSERT_EQ(WMError::WM_OK, windowSceneSessionImpl->Recover());
+    ASSERT_EQ(false, windowSceneSessionImpl->enableImmersiveMode_);
+
+    windowSceneSessionImpl->enableImmersiveMode_ = true;
+    windowSceneSessionImpl->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
+    windowSceneSessionImpl->property_->SetMaximizeMode(MaximizeMode::MODE_FULL_FILL);
+    windowSceneSessionImpl->property_->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
+    windowSceneSessionImpl->windowSystemConfig_.freeMultiWindowEnable_ = false;
+    ASSERT_EQ(WMError::WM_OK, windowSceneSessionImpl->Recover());
+    ASSERT_EQ(true, windowSceneSessionImpl->enableImmersiveMode_);
+}
+
+/**
  * @tc.name: FindParentSessionByParentId
  * @tc.desc: FindParentSessionByParentId
  * @tc.type: FUNC

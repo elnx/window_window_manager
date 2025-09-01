@@ -1200,6 +1200,18 @@ HWTEST_F(WindowSceneSessionImplTest, Recover01, TestSize.Level1)
 
     windowSceneSession->hostSession_ = session;
     ASSERT_EQ(WMError::WM_OK, windowSceneSession->Recover());
+
+    windowSceneSession->windowSystemConfig_.windowUIType_ = WindowUIType::PAD_WINDOW;
+    windowSceneSession->enableImmersiveMode_ = true;
+    windowSceneSession->windowSystemConfig_.freeMultiWindowEnable_ = false;
+    windowSceneSession->windowSystemConfig_.freeMultiWindowSupport_ = false;
+    ASSERT_EQ(WMError::WM_OK, windowSceneSession->Recover());
+    ASSERT_EQ(false, windowSceneSession->enableImmersiveMode_);
+    windowSceneSession->enableImmersiveMode_ = true;
+    windowSceneSession->windowSystemConfig_.freeMultiWindowEnable_ = true;
+    windowSceneSession->windowSystemConfig_.freeMultiWindowSupport_ = true;
+    ASSERT_EQ(WMError::WM_OK, windowSceneSession->Recover());
+    ASSERT_EQ(true, windowSceneSession->enableImmersiveMode_);
 }
 
 /**
