@@ -1643,9 +1643,13 @@ sptr<DisplayInfo> WindowSceneSessionImpl::GetDisplayInfo() const
         if (display != nullptr) {
             property_->SetDisplayId(display->GetId());
             TLOGI(WmsLogTag::WMS_KEYBOARD, "use default display id: %{public}" PRIu64, display->GetId());
+        } else {
+            TLOGE(WmsLogTag::WMS_LIFE, "failed, display is null, name: %{public}s, id: %{public}d",
+                property_->GetWindowName().c_str(), GetPersistentId());
+            return nullptr;
         }
     }
-    return (display == nullptr) ? nullptr : display->GetDisplayInfo();
+    return display->GetDisplayInfo();
 }
 
 WMError WindowSceneSessionImpl::ShowKeyboard(KeyboardEffectOption effectOption)
