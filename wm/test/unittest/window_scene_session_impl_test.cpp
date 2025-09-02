@@ -1203,15 +1203,19 @@ HWTEST_F(WindowSceneSessionImplTest, Recover01, TestSize.Level1)
 
     windowSceneSession->windowSystemConfig_.windowUIType_ = WindowUIType::PAD_WINDOW;
     windowSceneSession->enableImmersiveMode_ = true;
+    windowSceneSession->property_->SetMaximizeMode(MaximizeMode::MODE_FULL_FILL);
+    windowSceneSession->property_->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
     windowSceneSession->windowSystemConfig_.freeMultiWindowEnable_ = false;
     windowSceneSession->windowSystemConfig_.freeMultiWindowSupport_ = false;
-    ASSERT_EQ(WMError::WM_OK, windowSceneSession->Recover());
-    ASSERT_EQ(false, windowSceneSession->enableImmersiveMode_);
+    EXPECT_EQ(WMError::WM_OK, windowSceneSession->Recover());
+    EXPECT_EQ(false, windowSceneSession->enableImmersiveMode_);
     windowSceneSession->enableImmersiveMode_ = true;
+    windowSceneSession->property_->SetMaximizeMode(MaximizeMode::MODE_FULL_FILL);
+    windowSceneSession->property_->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
     windowSceneSession->windowSystemConfig_.freeMultiWindowEnable_ = true;
     windowSceneSession->windowSystemConfig_.freeMultiWindowSupport_ = true;
-    ASSERT_EQ(WMError::WM_OK, windowSceneSession->Recover());
-    ASSERT_EQ(true, windowSceneSession->enableImmersiveMode_);
+    EXPECT_EQ(WMError::WM_OK, windowSceneSession->Recover());
+    EXPECT_EQ(true, windowSceneSession->enableImmersiveMode_);
 }
 
 /**

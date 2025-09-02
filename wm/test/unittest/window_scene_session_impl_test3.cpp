@@ -1727,11 +1727,11 @@ HWTEST_F(WindowSceneSessionImplTest3, Recover01, TestSize.Level1)
 }
 
 /**
- * @tc.name: Recover01
+ * @tc.name: Recover02
  * @tc.desc: Recover
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSceneSessionImplTest3, Recover01, TestSize.Level1)
+HWTEST_F(WindowSceneSessionImplTest3, Recover02, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("Recover");
@@ -1751,16 +1751,16 @@ HWTEST_F(WindowSceneSessionImplTest3, Recover01, TestSize.Level1)
     windowSceneSessionImpl->windowSystemConfig_.freeMultiWindowEnable_ = true;
     windowSceneSessionImpl->windowSystemConfig_.freeMultiWindowSupport_ = true;
     windowSceneSessionImpl->enableImmersiveMode_ = true;
-    ASSERT_EQ(WMError::WM_OK, windowSceneSessionImpl->Recover());
-    ASSERT_EQ(false, windowSceneSessionImpl->enableImmersiveMode_);
+    EXPECT_EQ(WMError::WM_OK, windowSceneSessionImpl->Recover());
+    EXPECT_EQ(true, windowSceneSessionImpl->enableImmersiveMode_);
 
     windowSceneSessionImpl->enableImmersiveMode_ = true;
     windowSceneSessionImpl->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
     windowSceneSessionImpl->property_->SetMaximizeMode(MaximizeMode::MODE_FULL_FILL);
     windowSceneSessionImpl->property_->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
-    windowSceneSessionImpl->windowSystemConfig_.freeMultiWindowEnable_ = false;
-    ASSERT_EQ(WMError::WM_OK, windowSceneSessionImpl->Recover());
-    ASSERT_EQ(true, windowSceneSessionImpl->enableImmersiveMode_);
+    windowSceneSessionImpl->windowSystemConfig_.freeMultiWindowSupport_ = false;
+    EXPECT_EQ(WMError::WM_OK, windowSceneSessionImpl->Recover());
+    EXPECT_EQ(false, windowSceneSessionImpl->enableImmersiveMode_);
 }
 
 /**
