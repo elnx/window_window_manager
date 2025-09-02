@@ -29,6 +29,14 @@ using namespace testing::ext;
 
 namespace OHOS {
 namespace Rosen {
+namespace {
+    std::string g_errLog;
+    void MyLogCallback(const LogType type, const LogLevel level, const unsigned int domain, const char *tag,
+        const char *msg)
+    {
+        g_errLog = msg;
+    }
+}
 class WindowManagerServiceDumpTest : public testing::Test {
 public:
     static void SetUpTestCase();
@@ -432,6 +440,8 @@ HWTEST_F(WindowManagerServiceDumpTest, SceneSessionDumpSessionInfo, TestSize.Lev
  */
 HWTEST_F(WindowManagerServiceDumpTest, SceneSessionDumpSessionElementInfo, TestSize.Level1)
 {
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
     SessionInfo info;
     info.abilityName_ = "Background01";
     info.bundleName_ = "IsFloatingWindowAppType";
@@ -447,10 +457,10 @@ HWTEST_F(WindowManagerServiceDumpTest, SceneSessionDumpSessionElementInfo, TestS
     ASSERT_NE(mockSessionStage, nullptr);
     std::vector<std::string> params;
     sceneSession->DumpSessionElementInfo(params);
-    int ret = 1;
     sceneSession->sessionStage_ = mockSessionStage;
     sceneSession->DumpSessionElementInfo(params);
-    ASSERT_EQ(ret, 1);
+    EXPECT_FALSE(g_errLog.find("WriteInterfaceToken failed") != std::string::npos);
+    LOG_SetCallback(nullptr);
 }
 
 } // namespace
