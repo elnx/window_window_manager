@@ -4971,6 +4971,22 @@ bool SceneSession::IsAppOrLowerSystemSession() const
 }
 
 /** @note @window.focus */
+bool SceneSession::IsFullScreenSystemPanel() const
+{
+    WindowType windowType = GetWindowType();
+    if (windowType == WindowType::WINDOW_TYPE_PANEL &&
+        (systemConfig_.IsPhoneWindow() || systemConfig_.IsPadWindow()) &&
+        sessionInfo_.bundleName_.find("SCBDropdownPanel") != std::string::npos) {
+        return true;
+    }
+    if (windowType == WindowType::WINDOW_TYPE_GLOBAL_SEARCH ||
+        windowType == WindowType::WINDOW_TYPE_NEGATIVE_SCREEN) {
+        return true;
+    }
+    return false;
+}
+
+/** @note @window.focus */
 bool SceneSession::IsSystemSessionAboveApp() const
 {
     WindowType windowType = GetWindowType();
