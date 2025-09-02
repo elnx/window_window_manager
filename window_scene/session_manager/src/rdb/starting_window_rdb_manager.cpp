@@ -253,7 +253,7 @@ std::string StartingWindowRdbManager::GetStartWindowValFromProfile(const AppExec
 {
     auto pos = abilityInfo.startWindow.find(PROFILE_PREFIX);
     if (pos == std::string::npos) {
-        TLOGD(WmsLogTag::WMS_PATTERN, "invalid profile");
+        TLOGE(WmsLogTag::WMS_PATTERN, "invalid profile");
         return defaultVal;
     }
     std::string startWindowName = abilityInfo.startWindow.substr(pos + strlen(PROFILE_PREFIX));
