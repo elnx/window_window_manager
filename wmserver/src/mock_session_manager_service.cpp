@@ -72,7 +72,7 @@ public:
 
     void OnRemoteDied(const wptr<IRemoteObject>& wptrDeath) override
     {
-        TLOGI(WmsLogTag::WMS_RECOVER, "Client died, pid = %{public}d, isLite = %{public}d", pid_, isLite_);
+        TLOGD(WmsLogTag::WMS_RECOVER, "Client died, pid = %{public}d, isLite = %{public}d", pid_, isLite_);
         if (isLite_) {
             MockSessionManagerService::GetInstance().UnregisterSMSLiteRecoverListener(userId_, displayId_, pid_);
         } else {
@@ -94,7 +94,7 @@ MockSessionManagerService::SMSDeathRecipient::SMSDeathRecipient(int32_t userId)
 
 void MockSessionManagerService::SMSDeathRecipient::OnRemoteDied(const wptr<IRemoteObject>& object)
 {
-    TLOGI(WmsLogTag::WMS_MULTI_USER, "Scb died with userId_=%{public}d, screenId_=%{public}d", userId_, screenId_);
+    TLOGW(WmsLogTag::WMS_MULTI_USER, "Scb died with userId_=%{public}d, screenId_=%{public}d", userId_, screenId_);
     MockSessionManagerService::GetInstance().NotifyWMSConnectionChanged(userId_, screenId_, false);
     MockSessionManagerService::GetInstance().RemoveSMSDeathRecipientByUserId(userId_);
     MockSessionManagerService::GetInstance().RemoveSessionManagerServiceByUserId(userId_);
@@ -207,6 +207,14 @@ bool MockSessionManagerService::SetSessionManagerService(const sptr<IRemoteObjec
         return false;
     }
     int32_t clientUserId = GetUserIdByCallingUid();
+    {
+        // only lock write defaultWMSUserId_
+        std::lock_guard<std::mutex> lock(defaultWMSUserIdMutex_);
+        if (defaultWMSUserId_ == INVALID_USER_ID) {
+            defaultWMSUserId_ = clientUserId;
+            TLOGI(WmsLogTag::WMS_MULTI_USER, "set defaultWMSUserId_ = %{public}d", clientUserId);
+        }
+    }
     if (clientUserId <= INVALID_USER_ID) {
         TLOGE(WmsLogTag::WMS_MULTI_USER, "userId is illegal: %{public}d", clientUserId);
         return false;
@@ -335,12 +343,12 @@ ErrCode MockSessionManagerService::RegisterSMSRecoverListener(const sptr<IRemote
     DisplayId displayId = DISPLAY_ID_INVALID;
     // SYSTEM_USERID calling, userId = INVALID_USER_ID, set userId to defaultWMSUserId_
     if (clientUserId == SYSTEM_USERID && userId == INVALID_USER_ID) {
-        TLOGI(WmsLogTag::WMS_MULTI_USER, "system user, userId is INVALID_USER_ID, use defaultWMSUserId_: %{public}d",
+        TLOGI(WmsLogTag::WMS_RECOVER, "system user, userId is INVALID_USER_ID, use defaultWMSUserId_: %{public}d",
               defaultWMSUserId_);
         userId = defaultWMSUserId_;
     }
 
-    ErrCode ret = ValidateParameters(clientUserId, userId);
+    ErrCode ret = ValidateParameters(clientUserId);
     if (ret != ERR_OK) {
         return ret;
     }
@@ -404,12 +412,12 @@ ErrCode MockSessionManagerService::UnregisterSMSRecoverListener(int32_t userId)
     DisplayId displayId = DISPLAY_ID_INVALID;
     // SYSTEM_USERID calling, userId = INVALID_USER_ID, set userId to defaultWMSUserId_
     if (clientUserId == SYSTEM_USERID && userId == INVALID_USER_ID) {
-        TLOGI(WmsLogTag::WMS_MULTI_USER, "system user, userId is INVALID_USER_ID, use defaultWMSUserId_: %{public}d",
+        TLOGI(WmsLogTag::WMS_RECOVER, "system user, userId is INVALID_USER_ID, use defaultWMSUserId_: %{public}d",
               defaultWMSUserId_);
         userId = defaultWMSUserId_;
     }
 
-    ErrCode ret = ValidateParameters(clientUserId, userId);
+    ErrCode ret = ValidateParameters(clientUserId);
     if (ret != ERR_OK) {
         return ret;
     }
@@ -471,12 +479,12 @@ ErrCode MockSessionManagerService::RegisterSMSLiteRecoverListener(const sptr<IRe
     DisplayId displayId = DISPLAY_ID_INVALID;
     // SYSTEM_USERID calling, userId = INVALID_USER_ID, set userId to defaultWMSUserId_
     if (clientUserId == SYSTEM_USERID && userId == INVALID_USER_ID) {
-        TLOGI(WmsLogTag::WMS_MULTI_USER, "system user, userId is INVALID_USER_ID, use defaultWMSUserId_: %{public}d",
+        TLOGI(WmsLogTag::WMS_RECOVER, "system user, userId is INVALID_USER_ID, use defaultWMSUserId_: %{public}d",
               defaultWMSUserId_);
         userId = defaultWMSUserId_;
     }
 
-    ErrCode ret = ValidateParameters(clientUserId, userId);
+    ErrCode ret = ValidateParameters(clientUserId);
     if (ret != ERR_OK) {
         return ret;
     }
@@ -540,12 +548,12 @@ ErrCode MockSessionManagerService::UnregisterSMSLiteRecoverListener(int32_t user
     DisplayId displayId = DISPLAY_ID_INVALID;
     // SYSTEM_USERID calling, userId = INVALID_USER_ID, set userId to defaultWMSUserId_
     if (clientUserId == SYSTEM_USERID && userId == INVALID_USER_ID) {
-        TLOGI(WmsLogTag::WMS_MULTI_USER, "system user, userId is INVALID_USER_ID, use defaultWMSUserId_: %{public}d",
+        TLOGI(WmsLogTag::WMS_RECOVER, "system user, userId is INVALID_USER_ID, use defaultWMSUserId_: %{public}d",
               defaultWMSUserId_);
         userId = defaultWMSUserId_;
     }
 
-    ErrCode ret = ValidateParameters(clientUserId, userId);
+    ErrCode ret = ValidateParameters(clientUserId);
     if (ret != ERR_OK) {
         return ret;
     }
@@ -728,9 +736,12 @@ void MockSessionManagerService::NotifyWMSConnected(int32_t userId, int32_t scree
 {
     TLOGI(WmsLogTag::WMS_MULTI_USER, "userId = %{public}d, screenId = %{public}d, isColdStart = %{public}d", userId,
         screenId, isColdStart);
-    if (screenId == defaultScreenId_) {
-        defaultWMSUserId_ = userId;
-        TLOGI(WmsLogTag::WMS_MULTI_USER, "set defaultWMSUserId_ = %{public}d", defaultWMSUserId_);
+    {
+        std::lock_guard<std::mutex> lock(defaultWMSUserIdMutex_);
+        if (screenId == defaultScreenId_) {
+            defaultWMSUserId_ = userId;
+            TLOGI(WmsLogTag::WMS_MULTI_USER, "set defaultWMSUserId_ = %{public}d", defaultWMSUserId_);
+        }
     }
     {
         std::lock_guard<std::mutex> lock(userId2ScreenIdMapMutex_);
@@ -773,7 +784,7 @@ void MockSessionManagerService::NotifyWMSConnectionChangedToClient(
         wmsUserId, isConnected, systemAppSmsRecoverListenerMap->size());
     auto sessionManagerService = GetSessionManagerServiceByUserId(wmsUserId);
     if (sessionManagerService == nullptr) {
-        TLOGE(WmsLogTag::WMS_RECOVER, "SessionManagerService is null");
+        TLOGE(WmsLogTag::WMS_MULTI_USER, "SessionManagerService is null");
         return;
     }
     for (auto& iter : *systemAppSmsRecoverListenerMap) {
@@ -799,7 +810,7 @@ void MockSessionManagerService::NotifyWMSConnectionChangedToLiteClient(
         wmsUserId, isConnected, systemAppSmsLiteRecoverListenerMap->size());
     auto sessionManagerService = GetSessionManagerServiceByUserId(wmsUserId);
     if (sessionManagerService == nullptr) {
-        TLOGE(WmsLogTag::WMS_RECOVER, "SessionManagerService is null");
+        TLOGE(WmsLogTag::WMS_MULTI_USER, "SessionManagerService is null");
         return;
     }
     for (auto& iter : *systemAppSmsLiteRecoverListenerMap) {
@@ -1223,7 +1234,7 @@ ErrCode MockSessionManagerService::SetSnapshotSkipByIdNamesMapInner(
     return ERR_OK;
 }
 
-ErrCode MockSessionManagerService::ValidateParameters(int32_t clientUserId, int32_t userId) const
+ErrCode MockSessionManagerService::ValidateParameters(int32_t clientUserId) const
 {
     if (clientUserId <= INVALID_USER_ID) {
         TLOGE(WmsLogTag::WMS_RECOVER, "clientUserId is illegal: %{public}d", clientUserId);
@@ -1257,7 +1268,7 @@ ErrCode MockSessionManagerService::NotifyWMSConnectionStatus(int32_t userId,
     if (smsListener && isWMSConnected) {
         auto sessionManagerService = GetSessionManagerServiceByUserId(userId);
         if (sessionManagerService == nullptr) {
-            TLOGE(WmsLogTag::WMS_RECOVER, "SessionManagerService is null");
+            TLOGE(WmsLogTag::WMS_MULTI_USER, "SessionManagerService is null");
             return ERR_DEAD_OBJECT;
         }
         TLOGI(WmsLogTag::WMS_MULTI_USER, "wms is already connected, notify client");
@@ -1274,7 +1285,7 @@ ErrCode MockSessionManagerService::NotifyWMSConnectionStatus(int32_t userId,
 int32_t MockSessionManagerService::GetUserIdByCallingUid()
 {
     int32_t uid = IPCSkeleton::GetCallingUid();
-    TLOGI(WmsLogTag::WMS_MULTI_USER, "get calling uid(%{public}d)", uid);
+    TLOGD(WmsLogTag::WMS_MULTI_USER, "get calling uid(%{public}d)", uid);
     if (uid <= INVALID_UID) {
         TLOGE(WmsLogTag::WMS_MULTI_USER, "uid is illegal: %{public}d", uid);
         return INVALID_USER_ID;
