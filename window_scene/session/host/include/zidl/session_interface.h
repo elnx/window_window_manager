@@ -584,10 +584,10 @@ public:
     /**
      * @brief notify session when force split status changed.
      *
-     * @param isForceSplit false means disable force split.
+     * @param isForceFullScreen false means disable force split.
      * @return WSError::WS_OK means set success, otherwise failed.
      */
-    virtual WSError NotifyForceSplitStatusChange(bool isForceSplit)
+    virtual WSError NotifyForceSplitStatusChange(bool isForceFullScreen)
     {
         return WSError::WS_OK;
     }

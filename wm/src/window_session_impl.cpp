@@ -2159,14 +2159,14 @@ void WindowSessionImpl::SetForceSplitEnable(AppForceLandscapeConfig& config)
         TLOGE(WmsLogTag::DEFAULT, "uiContent is null!");
         return;
     }
-    bool isForceSplit = (config.mode_ == FORCE_SPLIT_MODE || config.mode_ == NAV_FORCE_SPLIT_MODE);
+    bool isForceFullScreen = (config.mode_ == FORCE_SPLIT_MODE || config.mode_ == NAV_FORCE_SPLIT_MODE);
     bool isRouter = (config.supportSplit_ == FORCE_SPLIT_MODE);
-    TLOGI(WmsLogTag::DEFAULT, "windowId: %{public}u, isForceSplit: %{public}u, homePage: %{public}s, "
+    TLOGI(WmsLogTag::DEFAULT, "windowId: %{public}u, isForceFullScreen: %{public}u, homePage: %{public}s, "
         "supportSplit: %{public}d, isRouter: %{public}u, arkUIOptions: %{public}s",
-        GetWindowId(), isForceSplit, config.homePage_.c_str(), config.supportSplit_, isRouter,
+        GetWindowId(), isForceFullScreen, config.homePage_.c_str(), config.supportSplit_, isRouter,
         config.arkUIOptions_.c_str());
     uiContent->SetForceSplitConfig(config.arkUIOptions_);
-    uiContent->SetForceSplitEnable(isForceSplit, config.homePage_, isRouter);
+    uiContent->SetForceSplitEnable(isForceFullScreen, config.homePage_, isRouter);
 }
 
 void WindowSessionImpl::SetAppHookWindowInfo(const HookWindowInfo& hookWindowInfo)
@@ -2186,7 +2186,7 @@ HookWindowInfo WindowSessionImpl::GetAppHookWindowInfo()
 void WindowSessionImpl::HookWindowSizeByHookWindowInfo(Rect& rect)
 {
     auto hookWindowInfo = GetAppHookWindowInfo();
-    if (!hookWindowInfo.enableHookWindow || !isForceSplit_.load() || !WindowHelper::IsMainWindow(GetType())) {
+    if (!hookWindowInfo.enableHookWindow || isForceFullScreen_.load() || !WindowHelper::IsMainWindow(GetType())) {
         TLOGD(WmsLogTag::WMS_LAYOUT, "Id:%{public}u, do not need hook window info.", GetWindowId());
         return;
     }

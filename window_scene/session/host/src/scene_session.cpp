@@ -3718,18 +3718,18 @@ void SceneSession::RegisterForceSplitStatusChangeCallback(ForceSplitStatusChange
     forceSplitStatusChangeCallback_ = std::move(callback);
 }
 
-WSError SceneSession::NotifyForceSplitStatusChange(bool isForceSplit)
+WSError SceneSession::NotifyForceSplitStatusChange(bool isForceFullScreen)
 {
-    isForceSplit_.store(isForceSplit);
+    isForceFullScreen_.store(isForceFullScreen);
     if (forceSplitStatusChangeCallback_) {
-        forceSplitStatusChangeCallback_(GetCallingUid(), isForceSplit);
+        forceSplitStatusChangeCallback_(GetCallingUid(), isForceFullScreen);
     }
     return WSError::WS_OK;
 }
 
-bool SceneSession::IsForceSplit()
+bool SceneSession::IsForceFullScreen()
 {
-    return isForceSplit_.load();
+    return isForceFullScreen_.load();
 }
 
 /**

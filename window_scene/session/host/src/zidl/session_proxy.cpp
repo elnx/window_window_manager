@@ -3777,7 +3777,7 @@ void SessionProxy::NotifyFloatingBallPrepareClose()
     }
 }
 
-WSError SessionProxy::NotifyForceSplitStatusChange(bool isForceSplit)
+WSError SessionProxy::NotifyForceSplitStatusChange(bool isForceFullScreen)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -3786,8 +3786,8 @@ WSError SessionProxy::NotifyForceSplitStatusChange(bool isForceSplit)
         TLOGE(WmsLogTag::WMS_COMPAT, "WriteInterfaceToken failed");
         return WSError::WS_ERROR_IPC_FAILED;
     }
-    if (!data.WriteBool(isForceSplit)) {
-        TLOGE(WmsLogTag::WMS_COMPAT, "write isForceSplit failed");
+    if (!data.WriteBool(isForceFullScreen)) {
+        TLOGE(WmsLogTag::WMS_COMPAT, "write isForceFullScreen failed");
         return WSError::WS_ERROR_IPC_FAILED;
     }
     auto remote = Remote();

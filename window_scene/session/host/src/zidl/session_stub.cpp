@@ -2323,12 +2323,12 @@ int SessionStub::ReadOnePendingSessionActivationConfig(MessageParcel& data, Pend
 
 int SessionStub::HandleNotifyForceSplitStatusChange(MessageParcel& data, MessageParcel& reply)
 {
-    bool isForceSplit = false;
-    if (!data.ReadBool(isForceSplit)) {
-        TLOGE(WmsLogTag::WMS_COMPAT, "Read isForceSplit failed.");
+    bool isForceFullScreen = false;
+    if (!data.ReadBool(isForceFullScreen)) {
+        TLOGE(WmsLogTag::WMS_COMPAT, "Read isForceFullScreen failed.");
         return ERR_INVALID_DATA;
     }
-    WSError errCode = NotifyForceSplitStatusChange(isForceSplit);
+    WSError errCode = NotifyForceSplitStatusChange(isForceFullScreen);
     if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
         TLOGE(WmsLogTag::WMS_COMPAT, "write errCode fail.");
         return ERR_INVALID_DATA;

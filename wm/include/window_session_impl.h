@@ -726,7 +726,7 @@ protected:
      */
     float compatScaleX_ = 1.0f;
     float compatScaleY_ = 1.0f;
-    std::atomic_bool isForceSplit_ { true };
+    std::atomic_bool isForceFullScreen_ { false };
 
     /*
      * DFX
