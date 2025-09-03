@@ -217,6 +217,7 @@ public:
     void HookDecorButtonStyleInCompatibleMode(uint32_t contentColor);
     WSError PcAppInPadNormalClose() override;
     void HandleWindowLimitsInCompatibleMode(WindowSizeLimits& windowSizeLimits);
+    void NotifyIsFullScreenInForceSplitMode(bool isFullScreen) override;
 
     /*
      * Free Multi Window

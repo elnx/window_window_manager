@@ -1685,6 +1685,12 @@ private:
     WMError SetImageForRecent(uint32_t imgResourceId, ImageFit imageFit, int32_t persistentId) override;
     void UpdateAllStartingWindowRdb();
     bool needUpdateRdb_ = true;
+
+    /*
+     * Compatible Mode
+     */
+    void NotifyIsFullScreenInForceSplitMode(uint32_t uid, bool isFullScreen);
+    std::unordered_set<uint32_t> fullScreenInForceSplitUidSet_;
 };
 } // namespace OHOS::Rosen
 
