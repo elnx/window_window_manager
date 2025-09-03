@@ -2000,6 +2000,27 @@ HWTEST_F(SessionStubTest, HandleConnect003, Function | SmallTest | Level2)
     result = session_->HandleConnect(data, reply);
     EXPECT_EQ(result, ERR_NONE);
 }
+
+/**
+ * @tc.name: HandleNotifyIsFullScreenInForceSplitMode
+ * @tc.desc: HandleNotifyIsFullScreenInForceSplitMode test
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStubTest, HandleNotifyIsFullScreenInForceSplitMode, TestSize.Level1)
+{
+    {
+        MessageParcel data;
+        MessageParcel reply;
+        EXPECT_EQ(session_->HandleNotifyIsFullScreenInForceSplitMode(data, reply), ERR_INVALID_DATA);
+    }
+    {
+        MessageParcel data;
+        MessageParcel reply;
+        bool isFullScreen = true;
+        data.WriteBool(isFullScreen);
+        EXPECT_EQ(session_->HandleNotifyIsFullScreenInForceSplitMode(data, reply), ERR_NONE);
+    }
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS
