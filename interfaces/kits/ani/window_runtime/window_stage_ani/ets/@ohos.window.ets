@@ -2650,7 +2650,7 @@ export class WindowInternal implements Window {
       });
     }
 
-    public setPreferredOrientation(orientation: Orientation): Promise<void> {
+    public setPreferredOrientationReturnPromise(orientation: Orientation): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
         taskpool.execute((): void => {
           this.setPreferredOrientationSync(this.nativeObj, orientation as int);
@@ -2662,7 +2662,7 @@ export class WindowInternal implements Window {
       });
     }
 
-    public setPreferredOrientation(orientation: Orientation, callback: AsyncCallback<void>): void {
+    public setPreferredOrientationWithCallback(orientation: Orientation, callback: AsyncCallback<void>): void {
       taskpool.execute((): void => {
         this.setPreferredOrientationSync(this.nativeObj, orientation as int);
       }).then((ret: NullishType) => {
@@ -2671,6 +2671,8 @@ export class WindowInternal implements Window {
         callback(err as BusinessError, undefined);
       });
     }
+
+    overload setPreferredOrientation { setPreferredOrientationReturnPromise, setPreferredOrientationWithCallback };
 
     public setWindowPrivacyMode(isPrivacyMode: boolean): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
@@ -3098,8 +3100,9 @@ export interface Window {
     hideNonSystemFloatingWindows(shouldHide: boolean, callback: AsyncCallback<void>): void;
     setWindowColorSpace(colorSpace: ColorSpace): Promise<void>;
     setWindowColorSpace(colorSpace: ColorSpace, callback: AsyncCallback<void>): void;
-    setPreferredOrientation(orientation: Orientation): Promise<void>;
-    setPreferredOrientation(orientation: Orientation, callback: AsyncCallback<void>): void;
+    setPreferredOrientationReturnPromise(orientation: Orientation): Promise<void>;
+    setPreferredOrientationWithCallback(orientation: Orientation, callback: AsyncCallback<void>): void;
+    overload setPreferredOrientation { setPreferredOrientationReturnPromise, setPreferredOrientationWithCallback };
     setWindowPrivacyMode(isPrivacyMode: boolean): Promise<void>;
     setWindowPrivacyMode(isPrivacyMode: boolean, callback: AsyncCallback<void>): void;
     recover(): Promise<void>;
