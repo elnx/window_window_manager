@@ -1350,12 +1350,12 @@ int32_t ScreenSessionManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& 
                 TLOGE(WmsLogTag::DMS, "Read uid failed");
                 return ERR_INVALID_DATA;
             }
-            bool isForceSplit = false;
-            if (!data.ReadBool(isForceSplit)) {
-                TLOGE(WmsLogTag::DMS, "Read isForceSplit failed");
+            bool isForceFullScreen = false;
+            if (!data.ReadBool(isForceFullScreen)) {
+                TLOGE(WmsLogTag::DMS, "Read isForceFullScreen failed");
                 return ERR_INVALID_DATA;
             }
-            NotifyForceSplitStatusChange(uid, isForceSplit);
+            NotifyForceSplitStatusChange(uid, isForceFullScreen);
             break;
         }
         default:

@@ -3712,26 +3712,6 @@ bool SceneSession::IsInCompatScaleMode()
     return property->IsAdaptToProportionalScale() || property->IsAdaptToSimulationScale();
 }
 
-
-void SceneSession::RegisterForceSplitStatusChangeCallback(ForceSplitStatusChangeCallback&& callback)
-{
-    forceSplitStatusChangeCallback_ = std::move(callback);
-}
-
-WSError SceneSession::NotifyForceSplitStatusChange(bool isForceSplit)
-{
-    isForceSplit_.store(isForceSplit);
-    if (forceSplitStatusChangeCallback_) {
-        forceSplitStatusChangeCallback_(GetCallingUid(), isForceSplit);
-    }
-    return WSError::WS_OK;
-}
-
-bool SceneSession::IsForceSplit()
-{
-    return isForceSplit_.load();
-}
-
 /**
  * throw slip to full screen
  */

@@ -4028,7 +4028,7 @@ void ScreenSessionManagerProxy::GetDisplayHookInfo(int32_t uid, DMHookInfo& hook
     }
 }
 
-void ScreenSessionManagerProxy::NotifyForceSplitStatusChange(int32_t uid, bool isForceSplit)
+void ScreenSessionManagerProxy::NotifyForceSplitStatusChange(int32_t uid, bool isForceFullScreen)
 {
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
@@ -4046,8 +4046,8 @@ void ScreenSessionManagerProxy::NotifyForceSplitStatusChange(int32_t uid, bool i
         TLOGE(WmsLogTag::DMS, "Write uid failed");
         return;
     }
-    if (!data.WriteBool(isForceSplit)) {
-        TLOGE(WmsLogTag::DMS, "Write isForceSplit failed");
+    if (!data.WriteBool(isForceFullScreen)) {
+        TLOGE(WmsLogTag::DMS, "Write isForceFullScreen failed");
         return;
     }
     if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_NOTIFY_FORCE_SPLIT_STATUS_CHANGE),

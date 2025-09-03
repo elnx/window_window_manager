@@ -4466,9 +4466,9 @@ public:
     /**
      * @brief notify window when force split status changed.
      *
-     * @param isForceSplit false means disable force split.
+     * @param isForceFullScreen false means disable force split.
      */
-    virtual void NotifyForceSplitStatusChange(bool isForceSplit) {}
+    virtual void NotifyForceSplitStatusChange(bool isForceFullScreen) {}
 
     /**
      * @brief Use implict animation

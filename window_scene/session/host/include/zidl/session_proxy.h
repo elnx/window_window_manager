@@ -219,7 +219,7 @@ public:
     /**
      * Compatible Mode
      */
-    WSError NotifyForceSplitStatusChange(bool isForceSplit) override;
+    WSError NotifyForceSplitStatusChange(bool isForceFullScreen) override;
 private:
     static inline BrokerDelegator<SessionProxy> delegator_;
 };

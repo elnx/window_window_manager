@@ -2404,7 +2404,7 @@ void ScreenSessionManager::GetDisplayHookInfo(int32_t uid, DMHookInfo& hookInfo)
     }
 }
 
-void ScreenSessionManager::NotifyForceSplitStatusChange(int32_t uid, bool isForceSplit)
+void ScreenSessionManager::NotifyForceSplitStatusChange(int32_t uid, bool isForceFullScreen)
 {
     TLOGD(WmsLogTag::DMS, "DisplayHookInfo will update");
     if (!SessionPermission::IsSystemCalling()) {
@@ -2420,7 +2420,7 @@ void ScreenSessionManager::NotifyForceSplitStatusChange(int32_t uid, bool isForc
         std::lock_guard<std::recursive_mutex> lock(screenSessionMapMutex_);
         screenSessionMapCopy = screenSessionMap_;
     }
-    displayHookMap_[uid].enableHookSize_ = isForceSplit;
+    displayHookMap_[uid].enableHookSize_ = isForceFullScreen;
     NotifyDisplayChangedByUid(screenSessionMapCopy, DisplayChangeEvent::DISPLAY_SIZE_CHANGED, uid);
 }
 

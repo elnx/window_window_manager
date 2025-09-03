@@ -149,7 +149,7 @@ using GetAllAppUseControlMapFunc =
 using GetFbPanelWindowIdFunc =  std::function<WMError(uint32_t& windowId)>;
 using FindScenePanelRsNodeByZOrderFunc = std::function<std::shared_ptr<Rosen::RSNode>(DisplayId displayId,
     uint32_t targetZOrder)>;
-using ForceSplitStatusChangeCallback = std::function<void(uint32_t uid, bool isForceSplit)>;
+using ForceSplitStatusChangeCallback = std::function<void(uint32_t uid, bool isForceFullScreen)>;
 
 struct UIExtensionTokenInfo {
     bool canShowOnLockScreen { false };
@@ -402,9 +402,8 @@ public:
      */
     bool IsInCompatScaleStatus() const;
     bool IsInCompatScaleMode();
-    WSError NotifyForceSplitStatusChange(bool isForceSplit) override;
-    void RegisterForceSplitStatusChangeCallback(ForceSplitStatusChangeCallback&& callback);
-    bool IsForceSplit();
+    virtual void RegisterForceSplitStatusChangeCallback(ForceSplitStatusChangeCallback&& callback) {}
+    virtual bool IsForceFullScreen() { return false; }
 
     /*
      * PC Window
@@ -1427,12 +1426,6 @@ private:
      * Window Transition Animation For PC
      */
     UpdateTransitionAnimationFunc updateTransitionAnimationFunc_;
-
-    /**
-     * Compatible Mode
-     */
-    ForceSplitStatusChangeCallback forceSplitStatusChangeCallback_;
-    std::atomic_bool isForceSplit_ { true };
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_SCENE_SESSION_H

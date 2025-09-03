@@ -569,4 +569,23 @@ void MainSession::SetRecentSessionState(RecentSessionInfo& info, const SessionSt
         }
     }
 }
+
+void MainSession::RegisterForceSplitStatusChangeCallback(ForceSplitStatusChangeCallback&& callback)
+{
+    forceSplitStatusChangeCallback_ = std::move(callback);
+}
+
+WSError MainSession::NotifyForceSplitStatusChange(bool isForceFullScreen)
+{
+    isForceFullScreen_.store(isForceFullScreen);
+    if (forceSplitStatusChangeCallback_) {
+        forceSplitStatusChangeCallback_(GetCallingUid(), isForceFullScreen);
+    }
+    return WSError::WS_OK;
+}
+
+bool MainSession::IsForceFullScreen()
+{
+    return isForceFullScreen_.load();
+}
 } // namespace OHOS::Rosen
