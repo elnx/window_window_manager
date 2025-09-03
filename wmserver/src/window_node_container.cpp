@@ -297,7 +297,7 @@ WMError WindowNodeContainer::AddWindowNode(sptr<WindowNode>& node, sptr<WindowNo
     if (node->GetWindowType() == WindowType::WINDOW_TYPE_DESKTOP) {
         DisplayManagerServiceInner::GetInstance().SetGravitySensorSubscriptionEnabled();
     }
-    WLOGI("wmsImms AddWindowNode Id: %{public}u end", node->GetWindowId());
+    WLOGI("AddWindowNode Id: %{public}u end", node->GetWindowId());
     RSInterfaces::GetInstance().SetAppWindowNum(GetAppWindowNum());
     // update private window count and notify dms private status changed
     if (node->GetWindowProperty()->GetPrivacyMode()) {
@@ -349,7 +349,7 @@ WMError WindowNodeContainer::UpdateWindowNode(sptr<WindowNode>& node, WindowUpda
     // Get current displayId and showing displays, update RSTree and displayGroupWindowTree
     UpdateRSTreeWhenShowingDisplaysChange(node, lastShowingDisplays);
     NotifyIfAvoidAreaChanged(node, AvoidControlType::AVOID_NODE_UPDATE);
-    WLOGD("wmsImms  UpdateNode Id: %{public}u end", node->GetWindowId());
+    WLOGD("UpdateNode Id: %{public}u end", node->GetWindowId());
     return WMError::WM_OK;
 }
 
@@ -442,7 +442,7 @@ WMError WindowNodeContainer::RemoveWindowNode(sptr<WindowNode>& node, bool fromA
         isScreenLocked_ = false;
         SetBelowScreenlockVisible(node, true);
     }
-    WLOGI("wmsImms Remove Id: %{public}u end", node->GetWindowId());
+    WLOGI("Remove Id: %{public}u end", node->GetWindowId());
     RSInterfaces::GetInstance().SetAppWindowNum(GetAppWindowNum());
 
     // update private window count and notify dms private status changed

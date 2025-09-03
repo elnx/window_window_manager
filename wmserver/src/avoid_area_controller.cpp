@@ -56,14 +56,11 @@ void AvoidAreaController::ProcessWindowChange(const sptr<WindowNode>& windowNode
     switch (avoidType) {
         case AvoidControlType::AVOID_NODE_ADD:
         case AvoidControlType::AVOID_NODE_REMOVE:
-            AddOrRemoveOverlayWindowIfNeed(windowNode, avoidType == AvoidControlType::AVOID_NODE_ADD);
-            // tanhong
-            // if (!WindowHelper::IsOverlayWindow(windowNode->GetWindowType())) {
-            //     WLOGE("wmsImms UpdateOverlayWindowIfNeed id: %{public}u.", windowNode->GetWindowId());
-            //     UpdateOverlayWindowIfNeed(windowNode, checkFunc);
-            // } else {
-            //     AddOrRemoveOverlayWindowIfNeed(windowNode, avoidType == AvoidControlType::AVOID_NODE_ADD);
-            // }
+            if (!WindowHelper::IsOverlayWindow(windowNode->GetWindowType())) {
+                UpdateOverlayWindowIfNeed(windowNode, checkFunc);
+            } else {
+                AddOrRemoveOverlayWindowIfNeed(windowNode, avoidType == AvoidControlType::AVOID_NODE_ADD);
+            }
             break;
         case AvoidControlType::AVOID_NODE_UPDATE:
             UpdateOverlayWindowIfNeed(windowNode, checkFunc);
@@ -164,7 +161,6 @@ void AvoidAreaController::AddOrRemoveKeyboard(const sptr<WindowNode>& keyboardNo
 void AvoidAreaController::UpdateOverlayWindowIfNeed(const sptr<WindowNode>& node,
     const std::function<bool(sptr<WindowNode>)>& checkFunc)
 {
-    WLOGI("wmsImms window: %{public}u UpdateOverlayWindowIfNeed.", node->GetWindowId());
     HITRACE_METER(HITRACE_TAG_WINDOW_MANAGER);
     WindowGravity windowGravity;
     uint32_t percent;
@@ -183,14 +179,14 @@ void AvoidAreaController::UpdateOverlayWindowIfNeed(const sptr<WindowNode>& node
         }
     } else {
         if (avoidAreaListenerNodes_.find(node) == avoidAreaListenerNodes_.end()) {
-            WLOGI("wmsImms window: %{public}u is not in avoidAreaListenerNodes, don't update avoid area.", node->GetWindowId());
+            WLOGI("window: %{public}u is not in avoidAreaListenerNodes, don't update avoid area.", node->GetWindowId());
             return;
         }
         using T = std::underlying_type_t<AvoidAreaType>;
         for (T type = static_cast<T>(AvoidAreaType::TYPE_START);
             type < static_cast<T>(AvoidAreaType::TYPE_END); type++) {
             AvoidArea systemAvoidArea = GetAvoidAreaByType(node, static_cast<AvoidAreaType>(type));
-            WLOGI("wmsImms 2222 window: %{public}u UpdateOverlayWindowIfNeed.", node->GetWindowId());
+            WLOGI("window: %{public}u UpdateOverlayWindowIfNeed.", node->GetWindowId());
             bool res = UpdateAvoidAreaIfNeed(systemAvoidArea, node, static_cast<AvoidAreaType>(type));
             if (res && type == static_cast<uint32_t>(AvoidAreaType::TYPE_KEYBOARD)) {
                 lastSoftInputKeyboardAreaUpdatedWindowId_ = node->GetWindowId();
@@ -203,8 +199,7 @@ bool AvoidAreaController::UpdateAvoidAreaIfNeed(const AvoidArea& avoidArea, cons
     AvoidAreaType avoidAreaType)
 {
     if (!node->currentVisibility_) {
-        TLOGI(WmsLogTag::WMS_IMMS, "win %{public}u type %{public}d area %{public}s",
-            node->GetWindowId(), avoidAreaType, avoidArea.ToString().c_str());
+        WLOGFD("window: %{public}u is not visible, don't update avoid area", node->GetWindowId());
         return false;
     }
     auto iter = lastUpdatedAvoidArea_.find(node->GetWindowId());
@@ -213,20 +208,14 @@ bool AvoidAreaController::UpdateAvoidAreaIfNeed(const AvoidArea& avoidArea, cons
         auto avoidAreaIter = iter->second.find(avoidAreaType);
         if (avoidAreaIter != iter->second.end()) {
             needUpdate = avoidAreaIter->second != avoidArea;
-            TLOGI(WmsLogTag::WMS_IMMS, "00 win %{public}u needUpdate %{public}d",
-                node->GetWindowId(), needUpdate);
         } else {
             if (avoidArea.isEmptyAvoidArea()) {
                 needUpdate = false;
-                TLOGI(WmsLogTag::WMS_IMMS, "11 win %{public}u needUpdate %{public}d",
-                    node->GetWindowId(), needUpdate);
             }
         }
     } else {
         if (avoidArea.isEmptyAvoidArea()) {
             needUpdate = false;
-            TLOGI(WmsLogTag::WMS_IMMS, "22 win %{public}u needUpdate %{public}d",
-                node->GetWindowId(), needUpdate);
         }
     }
     TLOGI(WmsLogTag::WMS_IMMS, "win %{public}u needUpdate %{public}d",
