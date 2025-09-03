@@ -4113,6 +4113,7 @@ void SceneSession::UpdateKeyFrameState(SizeChangeReason reason, const WSRect& re
         if (reason == SizeChangeReason::DRAG_END) {
             keyFramePolicy_.running_ = false;
             keyFramePolicy_.stopping_ = true;
+            sessionStage_->SetKeyFramePolicy(keyFramePolicy_);
         }
     }
     if (reason == SizeChangeReason::DRAG && keyFrameCloneNode_ != nullptr) {
@@ -4130,7 +4131,6 @@ void SceneSession::UpdateKeyFrameState(SizeChangeReason reason, const WSRect& re
         keyFrameCloneNode_->SetFrame(0, 0, rect.width_, rect.height_);
         RSTransactionAdapter::FlushImplicitTransaction(GetRSUIContext());
     } else if (reason == SizeChangeReason::DRAG_END) {
-        sessionStage_->SetKeyFramePolicy(keyFramePolicy_);
         keyFrameCloneNode_ = nullptr;
     }
 }
