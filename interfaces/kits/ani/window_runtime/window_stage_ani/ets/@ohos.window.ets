@@ -2863,7 +2863,7 @@ export class WindowInternal implements Window {
       this.keepKeyboardOnFocusSync(this.nativeObj, keepKeyboardFlag);
     }
 
-    public setWindowTouchable(isTouchable: boolean): Promise<void> {
+    public setWindowTouchableReturnPromise(isTouchable: boolean): Promise<void> {
        return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
          taskpool.execute((): void => {
            this.setWindowTouchableSync(this.nativeObj, isTouchable);
@@ -2875,7 +2875,7 @@ export class WindowInternal implements Window {
        });
      }
 
-    public setWindowTouchable(isTouchable: boolean, callback: AsyncCallback<void>): void {
+    public setWindowTouchableWithCallback(isTouchable: boolean, callback: AsyncCallback<void>): void {
       taskpool.execute((): void => {
         this.setWindowTouchableSync(this.nativeObj, isTouchable);
       }).then((ret: NullishType) => {
@@ -2884,6 +2884,8 @@ export class WindowInternal implements Window {
         callback(err as BusinessError, undefined);
       });
     }
+
+    overload setWindowTouchable { setWindowTouchableReturnPromise, setWindowTouchableWithCallback };
 
     public opacity(opacity: double): void {
       this.opacity(this.nativeObj, opacity);
@@ -3098,8 +3100,9 @@ export interface Window {
     setWindowFocusable(isFocusable: boolean): Promise<void>;
     setWindowFocusable(isFocusable: boolean, callback: AsyncCallback<void>): void;
     keepKeyboardOnFocus(enable: boolean): void;
-    setWindowTouchable(isTouchable: boolean): Promise<void>
-    setWindowTouchable(isTouchable: boolean, callback: AsyncCallback<void>): void
+    setWindowTouchableReturnPromise(isTouchable: boolean): Promise<void>
+    setWindowTouchableWithCallback(isTouchable: boolean, callback: AsyncCallback<void>): void
+    overload setWindowTouchable { setWindowTouchableReturnPromise, setWindowTouchableWithCallback };
     opacity(opacity: double): void;
     scale(scaleOptions: ScaleOptions): void;
     translate(translateOptions: TranslateOptions): void;
