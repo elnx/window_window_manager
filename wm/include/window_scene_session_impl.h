@@ -216,6 +216,7 @@ public:
     WSError NotifyCompatibleModePropertyChange(const sptr<CompatibleModeProperty> property) override;
     void HookDecorButtonStyleInCompatibleMode(uint32_t contentColor);
     WSError PcAppInPadNormalClose() override;
+    void NotifyForceSplitStatusChange(bool isForceSplit) override;
 
     /*
      * Free Multi Window

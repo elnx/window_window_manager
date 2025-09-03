@@ -321,6 +321,8 @@ int SessionStub::ProcessRemoteRequest(uint32_t code, MessageParcel& data, Messag
             return HandleSetSubWindowSource(data, reply);
         case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_SET_FRAMERECT_FOR_PARTIAL_ZOOMIN):
             return HandleSetFrameRectForPartialZoomIn(data, reply);
+        case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_NOTIFY_FORCE_SPLIT_STATUS_CHANGE):
+            return HandleNotifyForceSplitStatusChange(data, reply);
         default:
             WLOGFE("Failed to find function handler!");
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
@@ -2314,6 +2316,21 @@ int SessionStub::ReadOnePendingSessionActivationConfig(MessageParcel& data, Pend
     }
     if (!data.ReadBool(config.forceNewWant)) {
         TLOGE(WmsLogTag::WMS_LIFE, "Read forceNewWant failed.");
+        return ERR_INVALID_DATA;
+    }
+    return ERR_NONE;
+}
+
+int SessionStub::HandleNotifyForceSplitStatusChange(MessageParcel& data, MessageParcel& reply)
+{
+    bool isForceSplit = false;
+    if (!data.ReadBool(isForceSplit)) {
+        TLOGE(WmsLogTag::WMS_COMPAT, "Read isForceSplit failed.");
+        return ERR_INVALID_DATA;
+    }
+    WSError errCode = NotifyForceSplitStatusChange(isForceSplit);
+    if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
+        TLOGE(WmsLogTag::WMS_COMPAT, "write errCode fail.");
         return ERR_INVALID_DATA;
     }
     return ERR_NONE;

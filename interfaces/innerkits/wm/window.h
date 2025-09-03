@@ -4464,6 +4464,13 @@ public:
     virtual bool IsAdaptToCompatibleImmersive() const { return false; }
 
     /**
+     * @brief notify window when force split status changed.
+     *
+     * @param isForceSplit false means disable force split.
+     */
+    virtual void NotifyForceSplitStatusChange(bool isForceSplit) {}
+
+    /**
      * @brief Use implict animation
      *
      * @param used used

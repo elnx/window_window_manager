@@ -580,6 +580,17 @@ public:
     {
         return WMError::WM_OK;
     }
+
+    /**
+     * @brief notify session when force split status changed.
+     *
+     * @param isForceSplit false means disable force split.
+     * @return WSError::WS_OK means set success, otherwise failed.
+     */
+    virtual WSError NotifyForceSplitStatusChange(bool isForceSplit)
+    {
+        return WSError::WS_OK;
+    }
 };
 } // namespace OHOS::Rosen
 

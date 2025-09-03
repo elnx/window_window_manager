@@ -2009,9 +2009,11 @@ sptr<DisplayInfo> ScreenSessionManager::HookDisplayInfoByUid(sptr<DisplayInfo> d
             << ", dO: " << static_cast<uint32_t>(displayInfo->GetDisplayOrientation());
         TLOGI(WmsLogTag::DMS, "%{public}s", oss.str().c_str());
 
-        displayInfo->SetWidth(info.width_);
-        displayInfo->SetHeight(info.height_);
-        displayInfo->SetVirtualPixelRatio(info.density_);
+        if (info.enableHookSize_) {
+            displayInfo->SetWidth(info.width_);
+            displayInfo->SetHeight(info.height_);
+            displayInfo->SetVirtualPixelRatio(info.density_);
+        }
         if (info.enableHookRotation_) {
             if (screenSession) {
                 Rotation targetRotation = screenSession->ConvertIntToRotation(static_cast<int32_t>(info.rotation_));
@@ -2400,6 +2402,26 @@ void ScreenSessionManager::GetDisplayHookInfo(int32_t uid, DMHookInfo& hookInfo)
     if (displayHookMap_.find(uid) != displayHookMap_.end()) {
         hookInfo = displayHookMap_[uid];
     }
+}
+
+void ScreenSessionManager::NotifyForceSplitStatusChange(int32_t uid, bool isForceSplit)
+{
+    TLOGD(WmsLogTag::DMS, "DisplayHookInfo will update");
+    if (!SessionPermission::IsSystemCalling()) {
+        TLOGE(WmsLogTag::DMS, "permission denied!");
+        return;
+    }
+    if (uid == 0 || displayHookMap_.find(uid) == displayHookMap_.end()) {
+        TLOGE(WmsLogTag::DMS, "invalid uid: %{public}d", uid);
+        return;
+    }
+    std::map<ScreenId, sptr<ScreenSession>> screenSessionMapCopy;
+    {
+        std::lock_guard<std::recursive_mutex> lock(screenSessionMapMutex_);
+        screenSessionMapCopy = screenSessionMap_;
+    }
+    displayHookMap_[uid].enableHookSize_ = isForceSplit;
+    NotifyDisplayChangedByUid(screenSessionMapCopy, DisplayChangeEvent::DISPLAY_SIZE_CHANGED, uid);
 }
 
 bool ScreenSessionManager::IsFreezed(const int32_t& agentPid, const DisplayManagerAgentType& agentType)

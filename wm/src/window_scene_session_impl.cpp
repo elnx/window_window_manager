@@ -5633,6 +5633,26 @@ WSError WindowSceneSessionImpl::PcAppInPadNormalClose()
     return WSError::WS_OK;
 }
 
+void WindowSceneSessionImpl::NotifyForceSplitStatusChange(bool isForceSplit)
+{
+    TLOGI(WmsLogTag::WMS_COMPAT, "isForceSplit: %{public}u", isForceSplit);
+    if (isForceSplit_.load() == isForceSplit) {
+        TLOGI(WmsLogTag::WMS_COMPAT, "status has not changed");
+        return;
+    }
+    isForceSplit_.store(isForceSplit);
+    const auto& windowRect = GetRect();
+    NotifySizeChange(windowRect, WindowSizeChangeReason::FORCE_SPLIT_CHANGE);
+    NotifyGlobalDisplayRectChange(windowRect, WindowSizeChangeReason::FORCE_SPLIT_CHANGE);
+
+    auto hostSession = GetHostSession();
+    if (hostSession) {
+        hostSession->NotifyForceSplitStatusChange(isForceSplit);
+    } else {
+        TLOGW(WmsLogTag::WMS_COMPAT, "hostSession is nullptr");
+    }
+}
+
 WSError WindowSceneSessionImpl::NotifyCompatibleModePropertyChange(const sptr<CompatibleModeProperty> property)
 {
     if (IsWindowSessionInvalid()) {
