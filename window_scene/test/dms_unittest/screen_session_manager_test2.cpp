@@ -24,6 +24,7 @@
 #include "fold_screen_state_internel.h"
 #include "mock/mock_accesstoken_kit.h"
 #include "window_manager_hilog.h"
+#include "test_client.h"
 
 using namespace testing;
 using namespace testing::ext;
@@ -91,6 +92,9 @@ namespace {
  */
 HWTEST_F(ScreenSessionManagerTest, SetScreenPowerForFold01, TestSize.Level1)
 {
+    if (!FoldScreenStateInternel::IsFoldScreenDevice()) {
+        GTEST_SKIP();
+    }
     // 内屏预上电
     g_errLog.clear();
     LOG_SetCallback(MyLogCallback);
@@ -115,6 +119,9 @@ HWTEST_F(ScreenSessionManagerTest, SetScreenPowerForFold01, TestSize.Level1)
  */
 HWTEST_F(ScreenSessionManagerTest, SetScreenPowerForFold02, TestSize.Level1)
 {
+    if (!FoldScreenStateInternel::IsFoldScreenDevice()) {
+        GTEST_SKIP();
+    }
     g_errLog.clear();
     LOG_SetCallback(MyLogCallback);
     sptr<ScreenSessionManager> ssm = sptr<ScreenSessionManager>::MakeSptr();
@@ -133,6 +140,9 @@ HWTEST_F(ScreenSessionManagerTest, SetScreenPowerForFold02, TestSize.Level1)
  */
 HWTEST_F(ScreenSessionManagerTest, SetScreenPowerForFold03, TestSize.Level1)
 {
+    if (!FoldScreenStateInternel::IsFoldScreenDevice()) {
+        GTEST_SKIP();
+    }
     g_errLog.clear();
     LOG_SetCallback(MyLogCallback);
     sptr<ScreenSessionManager> ssm = sptr<ScreenSessionManager>::MakeSptr();
@@ -1095,6 +1105,46 @@ HWTEST_F(ScreenSessionManagerTest, SetLandscapeLockStatus01, TestSize.Level1)
 }
 
 /**
+ * @tc.name: NotifyDisplayChangedByUid
+ * @tc.desc: NotifyDisplayChangedByUid test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, NotifyDisplayChangedByUid, TestSize.Level1)
+{
+    g_errLog.clear();
+    ASSERT_NE(ssm_, nullptr);
+    ssm_->screenSessionMap_.clear();
+    ScreenId screenId = 1050;
+    sptr<ScreenSession> screenSession = new (std::nothrow) ScreenSession(screenId, ScreenProperty(), 0);
+    ASSERT_NE(screenSession, nullptr);
+    ssm_->screenSessionMap_[screenId] = screenSession;
+    std::map<ScreenId, sptr<ScreenSession>> screenSessionMapCopy = ssm_->screenSessionMap_;
+    ssm_->NotifyDisplayChangedByUid(screenSessionMapCopy, DisplayChangeEvent::DISPLAY_SIZE_CHANGED, 2002);
+    ssm_->screenSessionMap_.clear();
+    ssm_->screenSessionMap_[1051] = nullptr;
+    std::map<ScreenId, sptr<ScreenSession>> screenSessionMapCopy1 = ssm_->screenSessionMap_;
+    ssm_->NotifyDisplayChangedByUid(screenSessionMapCopy1, DisplayChangeEvent::DISPLAY_SIZE_CHANGED, 2002);
+    EXPECT_TRUE(g_errLog.find("screenSession is nullptr") != std::string::npos);
+}
+
+/**
+ * @tc.name: NotifyDisplayChangedByUidInner
+ * @tc.desc: NotifyDisplayChangedByUidInner test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, NotifyDisplayChangedByUidInner, TestSize.Level1)
+{
+    g_errLog.clear();
+    ASSERT_NE(ssm_, nullptr);
+    ScreenId screenId = 1050;
+    sptr<ScreenSession> screenSession = new (std::nothrow) ScreenSession(screenId, ScreenProperty(), 0);
+    ASSERT_NE(screenSession, nullptr);
+    ssm_->NotifyDisplayChangedByUidInner(screenSession->ConvertToDisplayInfo(),
+        DisplayChangeEvent::DISPLAY_SIZE_CHANGED, 2002);
+    EXPECT_TRUE(g_errLog.find("notify end") != std::string::npos);
+}
+
+/**
  * @tc.name: SynchronizePowerStatusPermissionDenied
  * @tc.desc: SynchronizePowerStatus test permission denied.
  * @tc.type: FUNC
@@ -2029,6 +2079,49 @@ HWTEST_F(ScreenSessionManagerTest, HandleNewUserDisplayNode, TestSize.Level1) {
     EXPECT_TRUE(ssm_->userDisplayNodeMap_[newUserId].size() > 0);
 }
 
+/**
+ * @tc.name: HandleFoldDeviceScreenConnect
+ * @tc.desc: HandleFoldDeviceScreenConnect
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, HandleFoldDeviceScreenConnect, TestSize.Level1)
+{
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+    ScreenId screenId = 0;
+    ssm_->isCoordinationFlag_ = false;
+    ScreenEvent screenEvent = ScreenEvent::CONNECTED;
+    sptr<ScreenSession> session = nullptr;
+    ssm_->HandleFoldDeviceScreenConnect(screenId, session, false, screenEvent);
+    EXPECT_FALSE(g_errLog.find("event: connect") != std::string::npos);
+    g_errLog.clear();
+
+    session = sptr<ScreenSession>::MakeSptr();
+    ssm_->clientProxy_ = nullptr;
+    ssm_->HandleFoldDeviceScreenConnect(screenId, session, false, screenEvent);
+    EXPECT_FALSE(g_errLog.HandleFoldDeviceScreenConnect("event: connect") != std::string::npos);
+    g_errLog.clear();
+ 
+    ssm_->clientProxy_ = sptr<ScreenSessionManagerClientTest>::MakeSptr();
+    ssm_->HandleFoldDeviceScreenConnect(screenId, session, false, screenEvent);
+    EXPECT_TRUE(g_errLog.find("event: connect") != std::string::npos);
+    g_errLog.clear();
+ 
+    screenId = 1;
+    ssm_->HandleFoldDeviceScreenConnect(screenId, session, true, screenEvent);
+    EXPECT_FALSE(g_errLog.find("event: connect") != std::string::npos);
+    g_errLog.clear();
+ 
+    screenId = SCREEN_ID_MAIN;
+    ssm_->HandleFoldDeviceScreenConnect(screenId, session, true, screenEvent);
+    EXPECT_FALSE(g_errLog.find("event: connect") != std::string::npos);
+    g_errLog.clear();
+    
+    ssm_->isCoordinationFlag_ = true;
+    ssm_->HandleFoldDeviceScreenConnect(screenId, session, true, screenEvent);
+    EXPECT_TRUE(g_errLog.find("event: connect") != std::string::npos);
+    g_errLog.clear();
+}
 }
 }
 }

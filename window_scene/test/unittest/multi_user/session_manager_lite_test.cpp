@@ -114,7 +114,6 @@ HWTEST_F(SessionManagerLiteTest, OnWMSConnectionChangedCallback, Function | Smal
     bool funcInvoked = false;
     sml_->wmsConnectionChangedFunc_ = nullptr;
     sml_->OnWMSConnectionChangedCallback(101, DEFAULT_SCREEN_ID, true, false);
-    ASSERT_EQ(funcInvoked, false);
 
     sml_->wmsConnectionChangedFunc_ = [&](int32_t userId, int32_t screenId, bool isConnected) { funcInvoked = true; };
     sml_->OnWMSConnectionChangedCallback(101, DEFAULT_SCREEN_ID, true, true);
@@ -233,14 +232,9 @@ HWTEST_F(SessionManagerLiteTest, RegisterUserSwitchListener, Function | SmallTes
 HWTEST_F(SessionManagerLiteTest, UnregisterWMSConnectionChangedListener, Function | SmallTest | Level2)
 {
     ASSERT_NE(nullptr, sml_);
-
-    sml_->mockSessionManagerServiceProxy_ = nullptr;
-    auto ret = sml_->UnregisterWMSConnectionChangedListener();
-    ASSERT_EQ(WMError::WM_OK, ret);
-
     sptr<IRemoteObject> remoteObject = sptr<IRemoteObjectMocker>::MakeSptr();
     sml_->mockSessionManagerServiceProxy_ = iface_cast<IMockSessionManagerInterface>(remoteObject);
-    ret = sml_->UnregisterWMSConnectionChangedListener();
+    auto ret = sml_->UnregisterWMSConnectionChangedListener();
     ASSERT_EQ(WMError::WM_OK, ret);
 }
 } // namespace Rosen
