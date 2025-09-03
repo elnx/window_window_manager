@@ -1366,7 +1366,8 @@ bool WindowSessionProperty::Marshalling(Parcel& parcel) const
         parcel.WriteBool(isPcAppInpadSpecificSystemBarInvisible_) &&
         parcel.WriteBool(isPcAppInpadOrientationLandscape_) &&
         parcel.WriteBool(isPcAppInpadCompatibleMode_) &&
-        parcel.WriteString(ancoRealBundleName_);
+        parcel.WriteString(ancoRealBundleName_) &&
+        parcel.WriteBool(isFullScreenInForceSplitMode_);
 }
 
 WindowSessionProperty* WindowSessionProperty::Unmarshalling(Parcel& parcel)
@@ -1482,6 +1483,7 @@ WindowSessionProperty* WindowSessionProperty::Unmarshalling(Parcel& parcel)
     property->SetPcAppInpadOrientationLandscape(parcel.ReadBool());
     property->SetPcAppInpadCompatibleMode(parcel.ReadBool());
     property->SetAncoRealBundleName(parcel.ReadString());
+    property->SetIsFullScreenInForceSplitMode(parcel.ReadBool());
     return property;
 }
 
@@ -2300,6 +2302,16 @@ bool WindowSessionProperty::IsAdaptToSubWindow() const
 bool WindowSessionProperty::IsAdaptToSimulationScale() const
 {
     return compatibleModeProperty_ && compatibleModeProperty_->IsAdaptToSimulationScale();
+}
+
+void WindowSessionProperty::SetIsFullScreenInForceSplitMode(bool isFullScreenInForceSplitMode)
+{
+    isFullScreenInForceSplitMode_ = isFullScreenInForceSplitMode;
+}
+
+bool WindowSessionProperty::IsFullScreenInForceSplitMode() const
+{
+    return isFullScreenInForceSplitMode_;
 }
 
 void WindowSessionProperty::SetPcAppInpadCompatibleMode(bool enabled)
