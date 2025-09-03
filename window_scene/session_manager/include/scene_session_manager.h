@@ -603,6 +603,9 @@ public:
     WMError GetAllWindowLayoutInfo(DisplayId displayId, std::vector<sptr<WindowLayoutInfo>>& infos) override;
     WMError GetGlobalWindowMode(DisplayId displayId, GlobalWindowMode& globalWinMode) override;
     WMError GetTopNavDestinationName(int32_t windowId, std::string& topNavDestName) override;
+    WMError SetWatermarkImageForApp(const std::shared_ptr<Media::PixelMap>& pixelMap,
+        std::string& watermarkName) override;
+    WMError RecoverWatermarkImageForApp(const std::string& watermarkName) override;
     void SetSkipSelfWhenShowOnVirtualScreen(uint64_t surfaceNodeId, bool isSkip);
     WMError AddSkipSelfWhenShowOnVirtualScreenList(const std::vector<int32_t>& persistentIds) override;
     WMError RemoveSkipSelfWhenShowOnVirtualScreenList(const std::vector<int32_t>& persistentIds) override;
@@ -795,10 +798,6 @@ public:
     WMError SetStartWindowBackgroundColor(const std::string& moduleName, const std::string& abilityName,
         uint32_t color, int32_t uid) override;
     void ConfigSupportSnapshotAllSessionStatus();
-    void InsertProcessMap(const SessionInfo& sessionInfo, const int32_t persistentId);
-    WSError DeleteProcessMap(const SessionInfo& sessionInfo, const int32_t persistentId);
-    WSError FindProcessMap(const SessionInfo& sessionInfo, int32_t& persistentId);
-    int32_t FindCallerPersistentId(int32_t persistentId);
     void ConfigSupportPreloadStartingWindow();
 
     /*
@@ -826,6 +825,7 @@ private:
     }
     void Init();
     void RegisterAppListener();
+    bool IsPrepareTerminateEnabled() const;
     void InitPrepareTerminateConfig();
     void LoadWindowSceneXml();
     void LoadWindowParameter();
@@ -1447,7 +1447,10 @@ private:
      * Window Watermark
      */
     bool SetSessionWatermarkForAppProcess(const sptr<SceneSession>& sceneSession);
-    void RemoveProcessWatermarkPid(int32_t pid);
+    std::vector<NodeId> GetSessionNodeIdsAndWatermarkNameByPid(int32_t pid, std::string& watermarkName);
+    void SetWatermarkForSession(const sptr<SceneSession>& session);
+    void ClearWatermarkForSession(const sptr<SceneSession>& session);
+    void ClearWatermarkRecordWhenAppExit(const sptr<SceneSession>& session);
 
     /*
      * Window Layout
@@ -1491,6 +1494,7 @@ private:
      * Window Watermark
      */
     std::unordered_map<int32_t, std::string> processWatermarkPidMap_; // ONLY Accessed on OS_sceneSession thread
+    std::unordered_map<int32_t, std::string> appWatermarkPidMap_;
 
     /*
      * Dump
@@ -1677,10 +1681,8 @@ private:
     /*
      * Window Pattern
      */
-    std::mutex processMapMutex_;
-    std::unordered_map<std::string, std::set<int32_t>> processCompareMap_;
-    std::shared_mutex startingWindowFollowAppSetMutex_;
-    std::unordered_set<std::string> startingWindowFollowAppSet_;
+    std::shared_mutex startingWindowFollowAppMapMutex_;
+    std::unordered_map<std::string, std::unordered_set<std::string>> startingWindowFollowAppMap_;
     std::unordered_set<std::string> emptyStartupResource_;
     std::atomic<bool> delayRemoveSnapshot_ = false;
     void InitStartingWindowRdb(const std::string& rdbPath);
@@ -1691,6 +1693,7 @@ private:
     bool GetStartingWindowInfoFromRdb(const SessionInfo& sessionInfo, StartingWindowInfo& startingWindowInfo,
         bool darkMode);
     bool GetStartWindowColorFollowApp(const SessionInfo& sessionInfo);
+    void ClearStartWindowColorFollowApp(const std::string& bundleName);
     bool GetPathInfoFromResource(const std::shared_ptr<Global::Resource::ResourceManager> resourceMgr,
         bool hapPathEmpty, uint32_t resourceId, std::string& path);
     bool CheckStartWindowColorFollowApp(const AppExecFwk::AbilityInfo& abilityInfo,
@@ -1714,8 +1717,7 @@ private:
     WMError SetImageForRecent(uint32_t imgResourceId, ImageFit imageFit, int32_t persistentId) override;
     void UpdateAllStartingWindowRdb();
     bool needUpdateRdb_ = true;
-    std::string GetSessionColorMode(const SessionInfo& sessionInfo, StartingWindowInfo& startingWindowInfo);
-    int32_t GetOriginalPersistentId(const std::set<int32_t>& sessionSet, int32_t persistentId);
+    std::string GetCallerSessionColorMode(const SessionInfo& sessionInfo);
     void NotifySessionScreenLockedChange(bool isScreenLocked);
 };
 } // namespace OHOS::Rosen

@@ -2132,12 +2132,12 @@ WSError WindowSessionImpl::SetKeyFramePolicy(KeyFramePolicy& keyFramePolicy)
 WMError WindowSessionImpl::SetDragKeyFramePolicy(const KeyFramePolicy& keyFramePolicy)
 {
     TLOGD(WmsLogTag::WMS_LAYOUT, "in");
-    auto session = GetHostSession();
-    if (session == nullptr) {
-        TLOGE(WmsLogTag::WMS_EVENT, "session is nullptr");
-        return WMError::WM_ERROR_NULLPTR;
+    if (IsWindowSessionInvalid()) {
+        return WMError::WM_ERROR_INVALID_WINDOW;
     }
-    WSError errorCode = session->SetDragKeyFramePolicy(keyFramePolicy);
+    auto hostSession = GetHostSession();
+    CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_INVALID_WINDOW);
+    WSError errorCode = hostSession->SetDragKeyFramePolicy(keyFramePolicy);
     TLOGI(WmsLogTag::WMS_LAYOUT, "Id: %{public}d, keyFramePolicy: %{public}s, errorCode: %{public}d",
         GetPersistentId(), keyFramePolicy.ToString().c_str(), static_cast<int32_t>(errorCode));
     return static_cast<WMError>(errorCode);
@@ -2339,6 +2339,9 @@ void WindowSessionImpl::UpdateDecorEnableToAce(bool isDecorEnable)
                 (property_->GetIsPcAppInPad() && isSubWindow)) &&
                 !(mode == WindowMode::WINDOW_MODE_FULLSCREEN && property_->GetCompatibleModeProperty()) &&
                 property_->GetIsShowDecorWhenLocked();
+        }
+        if (mode == WindowMode::WINDOW_MODE_FULLSCREEN && property_->IsDecorFullscreenDisabled()) {
+            decorVisible = false;
         }
         uiContent->UpdateDecorVisible(decorVisible, isDecorEnable);
         return;
@@ -6331,7 +6334,7 @@ WMError WindowSessionImpl::HandleEscKeyEvent(const std::shared_ptr<MMI::KeyEvent
         bool escToBackFlag = keyEvent->HasFlag(MMI::InputEvent::EVENT_FLAG_KEYBOARD_ESCAPE);
         // noflag do not handle; UEC do not handle because it is handled in the host window
         if (!escToBackFlag || property_->GetWindowType() == WindowType::WINDOW_TYPE_UI_EXTENSION) {
-            TLOGE(WmsLogTag::WMS_EVENT, "ESC no flag or UIExtension window");
+            TLOGI(WmsLogTag::WMS_EVENT, "ESC no flag or UIExtension window");
             return WMError::WM_DO_NOTHING;
         }
 

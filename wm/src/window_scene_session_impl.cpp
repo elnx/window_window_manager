@@ -2313,12 +2313,9 @@ void WindowSceneSessionImpl::UpdateFloatingWindowSizeBySizeLimits(uint32_t& widt
     }
     // get new limit config with the settings of system and app
     const auto& sizeLimits = property_->GetWindowLimits();
-    // limit minimum size of floating (not system type) window
-    if (!WindowHelper::IsSystemWindow(property_->GetWindowType()) ||
-        property_->GetWindowType() == WindowType::WINDOW_TYPE_DIALOG) {
-        width = std::max(sizeLimits.minWidth_, width);
-        height = std::max(sizeLimits.minHeight_, height);
-    }
+    // limit minimum size of floating window
+    width = std::max(sizeLimits.minWidth_, width);
+    height = std::max(sizeLimits.minHeight_, height);
     width = std::min(sizeLimits.maxWidth_, width);
     height = std::min(sizeLimits.maxHeight_, height);
     if (height == 0) {
@@ -2557,14 +2554,13 @@ Ace::ViewportConfig WindowSceneSessionImpl::FillTargetOrientationConfig(
         return config;
     }
     auto deviceRotation = static_cast<uint32_t>(displayInfo->GetDefaultDeviceRotationOffset());
-    uint32_t transformHint = (targetRotation + deviceRotation) % FULL_CIRCLE_DEGREE;
+    uint32_t transformHint = (targetRotation * ONE_FOURTH_FULL_CIRCLE_DEGREE + deviceRotation) % FULL_CIRCLE_DEGREE;
     float density = GetVirtualPixelRatio(displayInfo);
-    int32_t orientation = static_cast<int32_t>(targetRotation) / ONE_FOURTH_FULL_CIRCLE_DEGREE;
     virtualPixelRatio_ = density;
     config.SetSize(targetRect.width_, targetRect.height_);
     config.SetPosition(targetRect.posX_, targetRect.posY_);
     config.SetDensity(density);
-    config.SetOrientation(orientation);
+    config.SetOrientation(targetRotation);
     config.SetTransformHint(transformHint);
     config.SetDisplayId(displayId);
     return config;

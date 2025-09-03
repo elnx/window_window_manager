@@ -742,31 +742,24 @@ HWTEST_F(WindowPatternSnapshotTest, GetSessionSnapshotStatus, TestSize.Level1)
 }
 
 /**
- * @tc.name: GetWindowOrientation
- * @tc.desc: GetWindowOrientation Test
+ * @tc.name: GetWindowSnapshotOrientation
+ * @tc.desc: GetWindowSnapshotOrientation Test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowPatternSnapshotTest, GetWindowOrientation, TestSize.Level1)
+HWTEST_F(WindowPatternSnapshotTest, GetWindowSnapshotOrientation, TestSize.Level1)
 {
     SessionInfo info;
     info.screenId_ = 0;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    auto ret = sceneSession->GetWindowOrientation();
-    EXPECT_EQ(ret, DisplayOrientation::PORTRAIT);
+    auto ret = sceneSession->GetWindowSnapshotOrientation();
+    EXPECT_EQ(ret, 0);
 
     sceneSession->capacity_ = maxCapacity;
-    ScreenId screenId = 0;
-    sptr<ScreenSession> screenSession = nullptr;
-    screenSession = new ScreenSession(0, ScreenProperty(), 0);
-    ASSERT_NE(screenSession, nullptr);
-    ScreenSessionManagerClient::GetInstance().screenSessionMap_.emplace(screenId, screenSession);
-
-    sceneSession->GetWindowOrientation();
-    ScreenSessionManagerClient::GetInstance().screenSessionMap_.clear();
+    sceneSession->GetWindowSnapshotOrientation();
 
     session_->capacity_ = maxCapacity;
-    ret = session_->GetWindowOrientation();
-    EXPECT_EQ(ret, DisplayOrientation::PORTRAIT);
+    ret = session_->GetWindowSnapshotOrientation();
+    EXPECT_EQ(ret, WSSnapshotHelper::GetInstance()->GetWindowRotation());
 }
 
 /**
