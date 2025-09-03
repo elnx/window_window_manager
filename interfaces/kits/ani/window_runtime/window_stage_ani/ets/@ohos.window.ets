@@ -384,6 +384,26 @@ namespace window {
     contentColor: string;
   }
 
+export enum ImageFit {
+  FILL,
+  CONTAIN,
+  COVER,
+  FIT_WIDTH,
+  FIT_HEIGHT,
+  NONE,
+  SCALE_DOWN,
+  TOP_LEFT,
+  TOP,
+  TOP_RIGHT,
+  LEFT,
+  CENTER,
+  RIGHT,
+  BOTTOM_LEFT,
+  BOTTOM,
+  BOTTOM_RIGHT,
+  MATRIX,
+};
+
   export class SystemBarRegionTintInternal implements SystemBarRegionTint {
     type: number;
     isEnable: boolean;
@@ -1872,6 +1892,7 @@ export class WindowStageInternal implements WindowStage {
     public native setShowOnLockScreenSync(nativeObj:long, showOnLockScreen: boolean): void;
     public native getMainWindowSync(nativeObj: long): Window;
     public native createSubWindowSync(nativeObj: long, name: String): Window;
+    public native SetImageForRecentSync(nativeObj: long, imgResourceId: long, value: int): void;
     native onSync(nativeObj: long, eventType: 'windowStageEvent', callback: Object): void;
     native offSync(nativeObj: long, eventType: 'windowStageEvent', callback?: Object): void;
 
@@ -2030,6 +2051,18 @@ export class WindowStageInternal implements WindowStage {
         });
     }
 
+    public SetImageForRecent(imgResourceId: long, value: ImageFit): Promise<void> {
+        return new Promise<Window>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void) => {
+            taskpool.execute((): void => {
+                this.SetImageForRecentSync(this.nativeObj, imgResourceId， value as int);
+            }).then((ret: NullishType) => {
+                resolve(undefined);
+            }).catch((err: NullishType) => {
+                reject(err as BusinessError);
+            });
+        });
+    }
+
     public on(eventType: 'windowStageEvent', callback: Callback<WindowStageEventType>): void {
       this.onSync(this.nativeObj, eventType, callback);
     }
@@ -2054,6 +2087,7 @@ export interface WindowStage {
     createSubWindow(name: string, callback: AsyncCallback<Window>): void;
     disableWindowDecor(): void;
     setShowOnLockScreen(showOnLockScreen: boolean): void;
+    SetImageForRecent(imgResourceId: long, value: int): Promise<void>;
     on(eventType: 'windowStageEvent', callback: Callback<WindowStageEventType>): void;
     off(eventType: 'windowStageEvent', callback?: Callback<WindowStageEventType>): void;
 }
