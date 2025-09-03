@@ -23,6 +23,7 @@
 #include "mock/mock_session_stage.h"
 #include "mock/mock_session_stub.h"
 #include "mock/mock_window_event_channel.h"
+#include "mock_message_parcel.h"
 #include "parcel/accessibility_event_info_parcel.h"
 #include "session/host/include/zidl/session_ipc_interface_code.h"
 #include "session/host/include/zidl/session_stub.h"
@@ -1999,6 +2000,27 @@ HWTEST_F(SessionStubTest, HandleConnect003, Function | SmallTest | Level2)
     data.WriteString(identityToken);
     result = session_->HandleConnect(data, reply);
     EXPECT_EQ(result, ERR_NONE);
+}
+
+/**
+ * @tc.name: HandleNotifyIsFullScreenInForceSplitMode
+ * @tc.desc: HandleNotifyIsFullScreenInForceSplitMode test
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStubTest, HandleNotifyIsFullScreenInForceSplitMode, TestSize.Level1)
+{
+    {
+        MessageParcel data;
+        MessageParcel reply;
+        EXPECT_EQ(session_->HandleNotifyIsFullScreenInForceSplitMode(data, reply), ERR_INVALID_DATA);
+    }
+    {
+        MessageParcel data;
+        MessageParcel reply;
+        bool isFullScreen = true;
+        data.WriteBool(isFullScreen);
+        EXPECT_EQ(session_->HandleNotifyIsFullScreenInForceSplitMode(data, reply), ERR_NONE);
+    }
 }
 } // namespace
 } // namespace Rosen
