@@ -75,10 +75,7 @@ void AvoidAreaController::AddOrRemoveOverlayWindowIfNeed(const sptr<WindowNode>&
     WindowGravity windowGravity;
     uint32_t percent;
     overlayNode->GetWindowGravity(windowGravity, percent);
-    if (!WindowHelper::IsOverlayWindow(overlayNode->GetWindowType()) ||
-        windowGravity == WindowGravity::WINDOW_GRAVITY_FLOAT) {
-    // tanhong
-    // if (windowGravity == WindowGravity::WINDOW_GRAVITY_FLOAT) {
+    if (windowGravity == WindowGravity::WINDOW_GRAVITY_FLOAT) {
         WLOGE("IsOverlayWindow Failed.");
         return;
     }
@@ -179,14 +176,13 @@ void AvoidAreaController::UpdateOverlayWindowIfNeed(const sptr<WindowNode>& node
         }
     } else {
         if (avoidAreaListenerNodes_.find(node) == avoidAreaListenerNodes_.end()) {
-            WLOGI("window: %{public}u is not in avoidAreaListenerNodes, don't update avoid area.", node->GetWindowId());
+            WLOGD("window: %{public}u is not in avoidAreaListenerNodes, don't update avoid area.", node->GetWindowId());
             return;
         }
         using T = std::underlying_type_t<AvoidAreaType>;
         for (T type = static_cast<T>(AvoidAreaType::TYPE_START);
             type < static_cast<T>(AvoidAreaType::TYPE_END); type++) {
             AvoidArea systemAvoidArea = GetAvoidAreaByType(node, static_cast<AvoidAreaType>(type));
-            WLOGI("window: %{public}u UpdateOverlayWindowIfNeed.", node->GetWindowId());
             bool res = UpdateAvoidAreaIfNeed(systemAvoidArea, node, static_cast<AvoidAreaType>(type));
             if (res && type == static_cast<uint32_t>(AvoidAreaType::TYPE_KEYBOARD)) {
                 lastSoftInputKeyboardAreaUpdatedWindowId_ = node->GetWindowId();
@@ -218,8 +214,6 @@ bool AvoidAreaController::UpdateAvoidAreaIfNeed(const AvoidArea& avoidArea, cons
             needUpdate = false;
         }
     }
-    TLOGI(WmsLogTag::WMS_IMMS, "win %{public}u needUpdate %{public}d",
-        node->GetWindowId(), needUpdate);
     if (needUpdate) {
         lastUpdatedAvoidArea_[node->GetWindowId()][avoidAreaType] = avoidArea;
         node->GetWindowToken()->UpdateAvoidArea(new AvoidArea(avoidArea), avoidAreaType);
