@@ -783,6 +783,8 @@ private:
     std::atomic<bool> isLandscapeLockStatus_ = false;
     std::atomic<bool> isLapTopLidOpen_ = true;
 
+    std::atomic<bool> isBMSReady_ = false;
+
     /**
      * On/Off screen
      */

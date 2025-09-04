@@ -486,6 +486,7 @@ void ScreenSessionManager::OnStart()
     (void)AddSystemAbilityListener(SENSOR_SERVICE_ABILITY_ID);
     (void)AddSystemAbilityListener(COMMON_EVENT_SERVICE_ID);
     (void)AddSystemAbilityListener(MULTIMODAL_INPUT_SERVICE_ID);
+    (void)AddSystemAbilityListener(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
     screenEventTracker_.RecordEvent("Dms AddSystemAbilityListener finished.");
     TLOGI(WmsLogTag::DMS, "end");
     screenEventTracker_.RecordEvent("Dms onstart end.");
@@ -495,6 +496,10 @@ void ScreenSessionManager::OnAddSystemAbility(int32_t systemAbilityId, const std
 {
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "OnAddSystemAbility: %d", systemAbilityId);
     TLOGI(WmsLogTag::DMS, "receive sa add:%{public}d", systemAbilityId);
+    if (systemAbilityId == BUNDLE_MGR_SERVICE_SYS_ABILITY_ID) {
+        isBMSReady_.store(true);
+        return;
+    }
     if (systemAbilityId == MULTIMODAL_INPUT_SERVICE_ID) {
         if (!g_isPcDevice) {
             TLOGI(WmsLogTag::DMS, "current device is not pc");
@@ -9094,10 +9099,14 @@ void ScreenSessionManager::SetClientInner(int32_t newUserId, const sptr<IScreenS
         return;
     }
     SwitchUserDealUserDisplayNode(newUserId);
-    std::lock_guard<std::recursive_mutex> lock(screenSessionMapMutex_);
     DisplayId targetDisplay = GetUserDisplayId(newUserId);
     bool isSuperFoldDeviceBootUp = FoldScreenStateInternel::IsSuperFoldDisplayDevice() && firstSCBConnect_;
-    for (auto iter : screenSessionMap_) {
+    std::map<ScreenId, sptr<ScreenSession>> screenSessionMap;
+    {
+        std::lock_guard<std::recursive_mutex> lock(screenSessionMapMutex_);
+        screenSessionMap = screenSessionMap_;
+    }
+    for (auto& iter : screenSessionMap) {
         if (!iter.second) {
             TLOGI(WmsLogTag::DMS, "not notify screen: %{public}" PRIu64 " to user: %{public}d", iter.first, newUserId);
             continue;
@@ -10662,6 +10671,10 @@ std::shared_ptr<Media::PixelMap> ScreenSessionManager::GetScreenCapture(const Ca
 
 sptr<DisplayInfo> ScreenSessionManager::GetPrimaryDisplayInfo()
 {
+    if (!isBMSReady_.load()) {
+        TLOGE(WmsLogTag::DMS, "BMS is not ready!");
+        return nullptr;
+    }
     sptr<ScreenSession> screenSession = nullptr;
     {
         std::lock_guard<std::recursive_mutex> lock(screenSessionMapMutex_);
