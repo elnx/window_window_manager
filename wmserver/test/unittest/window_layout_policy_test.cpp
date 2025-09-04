@@ -203,7 +203,6 @@ HWTEST_F(WindowLayoutPolicyTest, UpdateFloatingWindowSizeForStretchableWindow01,
     node->property_->SetStretchable(true);
     Rect newWinRect = { 50, 50, 200, 200 };       // rect: 50, 50, 200, 200
     layoutPolicy_->UpdateFloatingWindowSizeForStretchableWindow(node, { 0, 0, 0, 0 }, newWinRect);
-    Rect expRect = { 50, 50, 200, 300 };          // rect: 50, 50, 200, 300
     ASSERT_EQ(node->GetDragType(), DragType::DRAG_LEFT_OR_RIGHT);
 }
 
@@ -221,7 +220,6 @@ HWTEST_F(WindowLayoutPolicyTest, UpdateFloatingWindowSizeForStretchableWindow02,
     node->property_->SetStretchable(true);
     Rect newWinRect = { 50, 50, 200, 200 };      // rect: 50, 50, 200, 200
     layoutPolicy_->UpdateFloatingWindowSizeForStretchableWindow(node, { 0, 0, 0, 0 }, newWinRect);
-    Rect expRect = { 50, 50, 200, 300 };         // rect: 50, 50, 200, 300
     ASSERT_EQ(node->GetDragType(), DragType::DRAG_LEFT_TOP_CORNER);
 }
 
@@ -239,7 +237,6 @@ HWTEST_F(WindowLayoutPolicyTest, UpdateFloatingWindowSizeForStretchableWindow03,
     node->property_->SetStretchable(true);
     Rect newWinRect = { 50, 50, 150, 300 };      // rect: 50, 50, 150, 300
     layoutPolicy_->UpdateFloatingWindowSizeForStretchableWindow(node, { 0, 0, 0, 0 }, newWinRect);
-    Rect expRect = { 50, 50, 200, 300 };         // rect: 50, 50, 200, 300
     ASSERT_EQ(node->GetDragType(), DragType::DRAG_BOTTOM_OR_TOP);
 }
 
