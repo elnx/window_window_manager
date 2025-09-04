@@ -4088,7 +4088,7 @@ napi_value JsWindow::OnSetWindowBackgroundColorSync(napi_env env, napi_callback_
             "[window][setWindowBackgroundColor]msg: invalid window");
     }
     auto retErr = windowToken_->SetBackgroundColor(color);
-    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "win=%{public}u, color=%{public}s, retErr=%{public}d",
+    TLOGW(WmsLogTag::WMS_ATTRIBUTE, "win=%{public}u, color=%{public}s, retErr=%{public}d",
         windowToken_->GetWindowId(), color.c_str(), static_cast<int32_t>(retErr));
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(retErr);
     if (ret == WmErrorCode::WM_OK) {
@@ -4768,14 +4768,14 @@ napi_value JsWindow::OnSetWindowPrivacyMode(napi_env env, napi_callback_info inf
     napi_value argv[4] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc < 1) { // 1: params num
-        WLOGFE("Argc is invalid: %{public}zu", argc);
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Argc is invalid: %{public}zu", argc);
         errCode = WmErrorCode::WM_ERROR_INVALID_PARAM;
     }
     bool isPrivacyMode = false;
     if (errCode == WmErrorCode::WM_OK) {
         napi_value nativeVal = argv[0];
         if (nativeVal == nullptr) {
-            WLOGFE("Failed to convert parameter to isPrivacyMode");
+            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Failed to convert parameter to isPrivacyMode");
             errCode = WmErrorCode::WM_ERROR_INVALID_PARAM;
         } else {
             CHECK_NAPI_RETCODE(errCode, WmErrorCode::WM_ERROR_INVALID_PARAM,
@@ -4801,16 +4801,16 @@ napi_value JsWindow::OnSetWindowPrivacyMode(napi_env env, napi_callback_info inf
         WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(weakWindow->SetPrivacyMode(isPrivacyMode));
         if (ret == WmErrorCode::WM_ERROR_NO_PERMISSION) {
             task->Reject(env, JsErrUtils::CreateJsError(env, ret, "[window][setWindowPrivacyMode]msg: no permission"));
-            WLOGI("%{public}s failed, window [%{public}u, %{public}s] mode=%{public}u",
-                where, weakWindow->GetWindowId(), weakWindow->GetWindowName().c_str(), isPrivacyMode);
+            TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "%{public}s permission denied, wid: %{public}u mode=%{public}u",
+                where, weakWindow->GetWindowId(), isPrivacyMode);
             return;
         }
         task->Resolve(env, NapiGetUndefined(env));
-        WLOGI("%{public}s succeed, window [%{public}u, %{public}s] mode=%{public}u",
+        TLOGNW(WmsLogTag::WMS_ATTRIBUTE, "%{public}s succeed, window [%{public}u, %{public}s] mode=%{public}u",
             where, weakWindow->GetWindowId(), weakWindow->GetWindowName().c_str(), isPrivacyMode);
     };
     if (napi_send_event(env, asyncTask, napi_eprio_high, "OnSetWindowPrivacyMode") != napi_status::napi_ok) {
-        TLOGE(WmsLogTag::WMS_IMMS, "napi_send_event failed");
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "napi_send_event failed");
         napiAsyncTask->Reject(env,
             JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
                 "[window][setWindowPrivacyMode]msg: failed to send event"));
@@ -5052,9 +5052,9 @@ napi_value JsWindow::OnHideNonSystemFloatingWindows(napi_env env, napi_callback_
             return;
         }
         task->Resolve(env, NapiGetUndefined(env));
-        TLOGNI(WmsLogTag::WMS_ATTRIBUTE,
-            "%{public}s end. Window [%{public}u, %{public}s]",
-            where, window->GetWindowId(), window->GetWindowName().c_str());
+        TLOGNW(WmsLogTag::WMS_ATTRIBUTE,
+            "%{public}s end. Window [%{public}u, %{public}d]",
+            where, window->GetWindowId(), shouldHide);
     };
     if (napi_send_event(env, asyncTask, napi_eprio_high, "OnHideNonSystemFloatingWindows") != napi_status::napi_ok) {
         napiAsyncTask->Reject(env,
@@ -5813,7 +5813,7 @@ napi_value JsWindow::OnSnapshotSync(napi_env env, napi_callback_info info)
     }
     std::shared_ptr<Media::PixelMap> pixelMap = nullptr;
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->Snapshot(pixelMap));
-    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "winId: %{public}u snapshot end, result: %{public}d",
+    TLOGW(WmsLogTag::WMS_ATTRIBUTE, "winId: %{public}u snapshot end, result: %{public}d",
         windowToken_->GetWindowId(), ret);
     if (ret != WmErrorCode::WM_OK) {
         return NapiThrowError(env, ret, "[window][snapshotSync]msg: snapshot failed");
@@ -5863,7 +5863,7 @@ napi_value JsWindow::OnSnapshotIgnorePrivacy(napi_env env, napi_callback_info in
                 return;
             }
             task->Resolve(env, nativePixelMap);
-            TLOGNI(WmsLogTag::WMS_ATTRIBUTE, "windowId:%{public}u, WxH=%{public}dx%{public}d",
+            TLOGNW(WmsLogTag::WMS_ATTRIBUTE, "windowId:%{public}u, WxH=%{public}dx%{public}d",
                 weakWindow->GetWindowId(), pixelMap->GetWidth(), pixelMap->GetHeight());
     };
     if (napi_send_event(env, asyncTask, napi_eprio_high, "OnSnapshotIgnorePrivacy") != napi_status::napi_ok) {
@@ -6415,7 +6415,7 @@ napi_value JsWindow::OnGetWindowCornerRadius(napi_env env, napi_callback_info in
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
             "[window][getWindowCornerRadius]msg:convert corner radius to js value failed.");
     }
-    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "Window [%{public}u, %{public}s] Get success, cornerRadius=%{public}f.",
+    TLOGW(WmsLogTag::WMS_ATTRIBUTE, "Window [%{public}u, %{public}s] Get success, cornerRadius=%{public}f.",
         windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str(), cornerRadius);
     return jsCornerRadius;
 }
@@ -6542,7 +6542,7 @@ napi_value JsWindow::OnSetWindowShadowRadius(napi_env env, napi_callback_info in
         return NapiThrowError(env, syncShadowsRet,
             "[window][setWindowShadowRadius]msg:sync shadows to component failed");
     }
-    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "Window [%{public}u, %{public}s] set success, radius=%{public}f.",
+    TLOGW(WmsLogTag::WMS_ATTRIBUTE, "Window [%{public}u, %{public}s] set success, radius=%{public}f.",
         windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str(), radius);
     return NapiGetUndefined(env);
 }
@@ -8702,7 +8702,7 @@ napi_value JsWindow::OnSetDefaultDensityEnabled(napi_env env, napi_callback_info
             "[window][setDefaultDensityEnabled]msg: invalid window");
     }
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->SetWindowDefaultDensityEnabled(enabled));
-    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "winId: %{public}u set enabled=%{public}u result=%{public}d",
+    TLOGW(WmsLogTag::WMS_ATTRIBUTE, "winId: %{public}u set enabled=%{public}u result=%{public}d",
         windowToken_->GetWindowId(), enabled, ret);
     if (ret != WmErrorCode::WM_OK) {
         return NapiThrowError(env, ret, "[window][setDefaultDensityEnabled]msg: set default density failed");
