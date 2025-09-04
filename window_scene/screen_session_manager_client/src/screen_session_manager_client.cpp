@@ -262,7 +262,6 @@ void ScreenSessionManagerClient::OnPowerStatusChanged(DisplayPowerEvent event, E
         }
         screenSession = screenSessionMap_.begin()->second;
     }
-
     if (!screenSession) {
         TLOGE(WmsLogTag::DMS, "[UL_POWER]screenSession is null");
         return;
