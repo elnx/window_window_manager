@@ -1505,7 +1505,8 @@ void SessionStageProxy::NotifyKeyboardPanelInfoChange(const KeyboardPanelInfo& k
         static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_KEYBOARD_INFO_CHANGE),
         data, reply, option);
     if (sendCode != ERR_NONE) {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "SendRequest notify keyboard panel info change failed, code:%{public}d", sendCode);
+        TLOGE(WmsLogTag::WMS_KEYBOARD,
+            "SendRequest notify keyboard panel info change failed, code:%{public}d", sendCode);
         return;
     }
 }

@@ -1052,7 +1052,7 @@ WMError SessionProxy::NotifySnapshotUpdate()
         TLOGE(WmsLogTag::WMS_PATTERN, "remote is null");
         return WMError::WM_ERROR_IPC_FAILED;
     }
-    int sendCode =remote->SendRequest(static_cast<uint32_t>(
+    int sendCode = remote->SendRequest(static_cast<uint32_t>(
         SessionInterfaceCode::TRANS_ID_NOTIFY_SNAPSHOT_UPDATE),
         data, reply, option);
     if (sendCode != ERR_NONE) {
@@ -2171,7 +2171,7 @@ WSError SessionProxy::AdjustKeyboardLayout(const KeyboardLayoutParams& params)
         TLOGE(WmsLogTag::DEFAULT, "remote is null");
         return WSError::WS_ERROR_IPC_FAILED;
     }
-    inr sendCode = remote->SendRequest(
+    int sendCode = remote->SendRequest(
         static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_ADJUST_KEYBOARD_LAYOUT),
         data, reply, option);
     if (sendCode != ERR_NONE) {
@@ -3143,7 +3143,8 @@ void SessionProxy::NotifyKeyboardDidHideRegistered(bool registered)
         TLOGE(WmsLogTag::WMS_KEYBOARD, "Remote is null");
         return;
     }
-    int sendCode =remote->SendRequest(static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_SET_KEYBOARD_DID_HIDE_REGISTERED),
+    int sendCode = remote->SendRequest(
+        static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_SET_KEYBOARD_DID_HIDE_REGISTERED),
         data, reply, option);
     if (sendCode != ERR_NONE) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "SendRequest failed, code:%{public}d", sendCode);
