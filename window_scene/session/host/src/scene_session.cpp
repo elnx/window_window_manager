@@ -4971,6 +4971,17 @@ bool SceneSession::IsAppOrLowerSystemSession() const
 }
 
 /** @note @window.focus */
+bool SceneSession::IsFullScreenSystemPanel() const{
+    WindowType windowType = GetWindowType();
+    if (windowType == WindowType::WINDOW_TYPE_PANEL &&
+        (systemConfig_.IsPhoneWindow() || systemConfig_.IsPadWindow()) &&
+        sessionInfo_.bundleName_.find("SCBDropdownPanel") != std::string::npos) {
+        return true;
+    }
+    return false;
+}
+
+/** @note @window.focus */
 bool SceneSession::IsSystemSessionAboveApp() const
 {
     WindowType windowType = GetWindowType();
