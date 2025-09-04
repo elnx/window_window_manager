@@ -256,13 +256,32 @@ HWTEST_F(SceneSessionTest5, NotifyOutsideDownEvent, TestSize.Level1)
     sptr<SceneSession::SpecificSessionCallback> specificCallback =
         sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     session->specificCallback_ = specificCallback;
+    int resultValue = 0;
+    session->specificCallback_->onSessionTouchOutside_ = nullptr;
+    session->NotifyOutsideDownEvent(pointerEvent);
+    EXPECT_EQ(0, resultValue);
+    auto sessionTouchOutsideFun = [&resultValue](int32_t persistentId, DisplayId displayId) {
+        resultValue = 1;
+        return;
+    };
+    session->sessionInfo_.bundleName_ = "SCBGestureBack";
+    session->NotifyOutsideDownEvent(pointerEvent);
+    EXPECT_EQ(0, resultValue);
+    session->sessionInfo_.bundleName_ = "SCBGestureNavBar";
+    session->NotifyOutsideDownEvent(pointerEvent);
+    EXPECT_EQ(0, resultValue);
+    session->sessionInfo_.bundleName_ = "NotifyOutsideDownEvent";
     session->specificCallback_->onOutsideDownEvent_ = nullptr;
     session->NotifyOutsideDownEvent(pointerEvent);
-    OnOutsideDownEvent func = [](int32_t x, int32_t y) { return; };
+    EXPECT_EQ(1, resultValue);
+    OnOutsideDownEvent func = [](int32_t x, int32_t y) {
+        resultValue = 2;
+        return; 
+    };
     session->specificCallback_->onOutsideDownEvent_ = func;
     session->NotifyOutsideDownEvent(pointerEvent);
     auto res = pointerEvent->GetPointerItem(2024, pointerItem);
-    EXPECT_EQ(true, res);
+    EXPECT_EQ(2, resultValue);
 
     pointerEvent->SetPointerAction(5);
     session->NotifyOutsideDownEvent(pointerEvent);
