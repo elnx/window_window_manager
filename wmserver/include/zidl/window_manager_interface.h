@@ -30,6 +30,7 @@
 #include "zidl/window_interface.h"
 #include "zidl/window_manager_agent_interface.h"
 #include "interfaces/include/ws_common.h"
+#include "interfaces/include/ws_common.h"
 
 namespace OHOS {
 namespace Rosen {
@@ -140,6 +141,15 @@ public:
     virtual WMError UpdateWindowModeByIdForUITest(int32_t windowId, int32_t updateMode) { return WMError::WM_OK; }
     virtual WMError GetAllWindowLayoutInfo(DisplayId displayId,
         std::vector<sptr<WindowLayoutInfo>>& infos) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
+    virtual WMError GetAllMainWindowInfo(std::vector<sptr<MainWindowInfo>>& infos)
+    {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+    virtual WMError GetMainWindowSnapshot(const std::vector<int32_t>& windowIds,
+        const WindowSnapshotConfiguration& config, const sptr<IRemoteObject>& callback)
+    {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
     virtual WMError GetGlobalWindowMode(DisplayId displayId, GlobalWindowMode& globalWinMode)
     {
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
