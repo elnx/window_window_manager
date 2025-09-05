@@ -206,6 +206,12 @@ public:
     void SetIsUIExtensionSubWindowFlag(bool isUIExtensionSubWindowFlag);
     bool GetIsUIExtensionSubWindowFlag() const;
 
+    /*
+     * App Clone
+     */
+    void SetAppIndex(int32_t appIndex);
+    int32_t GetAppIndex() const;
+
 private:
     void setTouchHotAreasInner(const std::vector<Rect>& rects, std::vector<Rect>& touchHotAreas);
     bool MarshallingTouchHotAreasInner(const std::vector<Rect>& touchHotAreas, Parcel& parcel) const;
@@ -353,6 +359,11 @@ private:
     bool isExtensionFlag_ = false;
     bool isUIExtensionSubWindowFlag_ = false;
     WindowType parentWindowType_ = WindowType::WINDOW_TYPE_APP_MAIN_WINDOW;
+
+    /*
+     * App Clone
+     */
+    int32_t appIndex_ = 0;
 };
 
 struct FreeMultiWindowConfig : public Parcelable {

@@ -1012,6 +1012,7 @@ void Session::SetWindowSessionProperty(const sptr<WindowSessionProperty>& proper
         GetSessionInfo().screenId_ != SCREEN_ID_INVALID && property) {
         property->SetDisplayId(GetSessionInfo().screenId_);
     }
+    property->SetAppIndex(GetSessionInfo().appIndex_);
     SetSessionProperty(property);
     if (property) {
         Rect rect = {winRect_.posX_, winRect_.posY_, static_cast<uint32_t>(winRect_.width_),
