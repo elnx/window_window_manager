@@ -263,9 +263,11 @@ HWTEST_F(SceneSessionTest5, NotifyOutsideDownEvent, TestSize.Level1)
         resultValue1 += 1;
         return;
     };
+    session->NotifyOutsideDownEvent(pointerEvent);
+    EXPECT_EQ(1, resultValue1);
     session->specificCallback_->onOutsideDownEvent_ = nullptr;
     session->NotifyOutsideDownEvent(pointerEvent);
-    EXPECT_EQ(0, resultValue1);
+    EXPECT_EQ(1, resultValue1);
     auto sessionTouchOutsideFun = [&resultValue2](int32_t persistentId, DisplayId displayId) {
         resultValue2 += 1;
         return;
