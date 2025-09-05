@@ -270,13 +270,12 @@ HWTEST_F(SceneSessionTest5, NotifyOutsideDownEvent, TestSize.Level1)
         resultValue2 += 1;
         return;
     };
+    session->NotifyOutsideDownEvent(pointerEvent);
+    EXPECT_EQ(1, resultValue2);
     session->sessionInfo_.bundleName_ = "SCBGestureBack";
     session->NotifyOutsideDownEvent(pointerEvent);
-    EXPECT_EQ(0, resultValue2);
+    EXPECT_EQ(1, resultValue2);
     session->sessionInfo_.bundleName_ = "SCBGestureNavBar";
-    session->NotifyOutsideDownEvent(pointerEvent);
-    EXPECT_EQ(0, resultValue2);
-    session->sessionInfo_.bundleName_ = "NotifyOutsideDownEvent";
     session->NotifyOutsideDownEvent(pointerEvent);
     EXPECT_EQ(1, resultValue2);
 }
@@ -286,8 +285,8 @@ HWTEST_F(SceneSessionTest5, NotifyOutsideDownEvent, TestSize.Level1)
  * @tc.desc: NotifyOutsideDownEvent1 function
  * @tc.type: FUNC
  */
- HWTEST_F(SceneSessionTest5, NotifyOutsideDownEvent1, TestSize.Level1)
- {
+HWTEST_F(SceneSessionTest5, NotifyOutsideDownEvent1, TestSize.Level1)
+{
     SessionInfo info;
     info.abilityName_ = "NotifyOutsideDownEvent";
     info.bundleName_ = "NotifyOutsideDownEvent";
@@ -323,7 +322,7 @@ HWTEST_F(SceneSessionTest5, NotifyOutsideDownEvent, TestSize.Level1)
     sptr<SceneSession> session1 = sptr<SceneSession>::MakeSptr(info, nullptr);
     session1->NotifyOutsideDownEvent(pointerEvent);
     EXPECT_EQ(1, resultValue);
- }
+}
 
 /**
  * @tc.name: TransferPointerEventInnerTest
