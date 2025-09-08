@@ -1970,6 +1970,7 @@ export class WindowStageInternal implements WindowStage {
     public native isWindowRectAutoSave(nativeObj: long): boolean;
     public native removeStartingWindow(nativeObj: long): void;
     public native loadContentSync(nativeObj: long, path: string, storage?: LocalStorage): void;
+    public native loadContentByNameSync(nativeObj: long, path: string, storage?: LocalStorage): void;
     public native disableWindowDecorSync(nativeObj:long): void;
     public native setShowOnLockScreenSync(nativeObj: long, showOnLockScreen: boolean): void;
     public native setWindowModal(nativeObj: long, isModal: boolean): void;
@@ -2068,8 +2069,37 @@ export class WindowStageInternal implements WindowStage {
     }
 
     public loadContent(path: string, callback: AsyncCallback<void>): void {
-        try {
+      try {
         this.loadContentSync(this.nativeObj, path, undefined);
+        callback(new BusinessError(), undefined);
+      } catch (err: Error) {
+        callback(err as BusinessError, undefined);
+      }
+    }
+
+    public loadContentByName(name: string, storage?: LocalStorage): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+        try {
+          this.loadContentByNameSync(this.nativeObj, name, storage);
+          resolve(undefined);
+        } catch (err: Error) {
+          reject(err as BusinessError);
+        }
+      });
+    }
+
+    public loadContentByName(name: string, callback: AsyncCallback<void>): void {
+      try {
+        this.loadContentByNameSync(this.nativeObj, name, undefined);
+        callback(new BusinessError(), undefined);
+      } catch (err: Error) {
+        callback(err as BusinessError, undefined);
+      }  
+    }
+
+    public loadContentByName(name: string, storage: LocalStorage, callback: AsyncCallback<void>): void {
+      try {
+        this.loadContentByNameSync(this.nativeObj, name, storage);
         callback(new BusinessError(), undefined);
       } catch (err: Error) {
         callback(err as BusinessError, undefined);
@@ -2164,6 +2194,9 @@ export interface WindowStage {
     loadContent(path: string, storage: LocalStorage, callback: AsyncCallback<void>): void;
     loadContent(path: string, storage?: LocalStorage): Promise<void>;
     loadContent(path: string, callback: AsyncCallback<void>): void;
+    loadContentByName(name: string, storage?: LocalStorage): Promise<void>;
+    loadContentByName(name: string, callback: AsyncCallback<void>): void;
+    loadContentByName(name: string, storage: LocalStorage, callback: AsyncCallback<void>): void;
     getMainWindowSync(): Window;
     getMainWindow(): Promise<Window>;
     getMainWindow(callback: AsyncCallback<Window>): void;
@@ -2258,6 +2291,7 @@ export class WindowInternal implements Window {
     private native recoverSync(nativeObj: long): void;
     private native setUIContentSync(nativeObj: long, path: string): void;
     private native loadContentSync(nativeObj: long, path: string, storage?: LocalStorage): void;
+    private native loadContentByNameSync(nativeObj: long, name: string, storage?: LocalStorage): void;
     private native setWindowKeepScreenOnSync(nativeObj: long, isKeepScreenOn: boolean): void;
     private native setWindowSystemBarEnableSync(nativeObj: long, names: Array<'status' | 'navigation'>): void;
     private native getUIContextSync(nativeObj: long): UIContext;
@@ -2269,6 +2303,7 @@ export class WindowInternal implements Window {
     private native isWindowHighlightedSync(nativeObj: long): boolean;
     private native hideWithAnimationSync(nativeObj: long): void;
     private native showWithAnimationSync(nativeObj: long): void;
+    private native hideSync(nativeObj: long): void;
     private native setWindowFocusableSync(nativeObj: long, isFocusable: boolean): void;
     private native getSubWindowZLevelSync(nativeObj: long): int;
     private native raiseAboveTargetSync(nativeObj: long, windowId: int): void;
@@ -2971,6 +3006,35 @@ export class WindowInternal implements Window {
       }
     }
 
+    public loadContentByName(name: string, callback: AsyncCallback<void>): void {
+      try {
+        this.loadContentByNameSync(this.nativeObj, name, undefined);
+        callback(new BusinessError(), undefined);
+      } catch (err: Error) {
+        callback(err as BusinessError, undefined);
+      }  
+    }
+
+    public loadContentByName(name: string, storage: LocalStorage, callback: AsyncCallback<void>): void {
+      try {
+        this.loadContentByNameSync(this.nativeObj, name, storage);
+        callback(new BusinessError(), undefined);
+      } catch (err: Error) {
+        callback(err as BusinessError, undefined);
+      }
+    }
+
+    public loadContentByName(name: string, storage?: LocalStorage): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+        try {
+          this.loadContentByNameSync(this.nativeObj, name, storage);
+          resolve(undefined);
+        } catch (err: Error) {
+          reject(err as BusinessError);
+        }
+      });
+    }
+
     public setWindowKeepScreenOn(isKeepScreenOn: boolean): Promise<void> {
         return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void) :void => {
             taskpool.execute((): void => {
@@ -3398,6 +3462,28 @@ export class WindowInternal implements Window {
       });
     }
 
+    public hide(callback: AsyncCallback<void>): void {
+      taskpool.execute((): void => {
+        this.hideSync(this.nativeObj);
+      }).then((ret: NullishType) => {
+        callback(new BusinessError(), undefined);
+      }).catch((err: NullishType) => {
+        callback(err as BusinessError, undefined);
+      });
+    }
+
+    public hide(): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+        taskpool.execute((): void => {
+          this.hideSync(this.nativeObj);
+        }).then((ret: NullishType) => {
+          resolve(undefined);
+        }).catch((err: NullishType) => {
+          reject(err as BusinessError);
+        });
+      });
+    }
+
     public setWindowBrightness(brightness: double): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
         taskpool.execute((): void => {
@@ -3604,6 +3690,9 @@ export interface Window {
     loadContent(path: string, storage: LocalStorage, callback: AsyncCallback<void>): void;
     loadContent(path: string): Promise<void>;
     loadContent(path: string, callback: AsyncCallback<void>): void;
+    loadContentByName(name: string, callback: AsyncCallback<void>): void;
+    loadContentByName(name: string, storage: LocalStorage, callback: AsyncCallback<void>): void;
+    loadContentByName(name: string, storage?: LocalStorage): Promise<void>;
     setWindowKeepScreenOn(isKeepScreenOn: boolean): Promise<void>;
     setWindowKeepScreenOn(isKeepScreenOn: boolean, callback: AsyncCallback<void>): void;
     setWindowSystemBarEnable(names: Array<'status' | 'navigation'>): Promise<void>;

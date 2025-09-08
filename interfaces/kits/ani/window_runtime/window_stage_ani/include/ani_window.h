@@ -67,7 +67,8 @@ public:
     static void SetDialogBackGestureEnabled(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean enabled);
     static void SetWindowMask(ani_env* env, ani_object obj, ani_long nativeObj, ani_array windowMask);
     static void SetTouchableAreas(ani_env* env, ani_object obj, ani_long nativeObj, ani_array rects);
-    static void LoadContent(ani_env* env, ani_object obj, ani_long nativeObj,
+    static void LoadContent(ani_env* env, ani_object obj, ani_long nativeObj, ani_string path);
+    static void LoadContentWithStorage(ani_env* env, ani_object obj, ani_long nativeObj,
         ani_string path, ani_object storage);
     static void SetWindowSystemBarEnable(ani_env* env, ani_object obj, ani_long nativeObj, ani_object nameAry);
     static ani_object GetUIContext(ani_env* env, ani_object obj, ani_long nativeObj);
@@ -85,6 +86,7 @@ public:
     static ani_boolean IsWindowHighlighted(ani_env* env, ani_object obj, ani_long nativeObj);
     static void HideWithAnimation(ani_env* env, ani_object obj, ani_long nativeObj);
     static void ShowWithAnimation(ani_env* env, ani_object obj, ani_long nativeObj);
+    static void Hide(ani_env* env, ani_object obj, ani_long nativeObj);
     static void KeepKeyboardOnFocus(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean keepKeyboardFlag);
     static void Opacity(ani_env* env, ani_object obj, ani_long nativeObj, ani_double opacity);
     static void Scale(ani_env* env, ani_object obj, ani_long nativeObj, ani_object scaleOptions);
@@ -188,7 +190,7 @@ private:
     void OnRequestFocus(ani_env* env, ani_boolean isFocused);
     void OnSetSubWindowModal(ani_env* env, ani_boolean isModal);
     void OnSetSubWindowModalType(ani_env* env, ani_boolean isModal, ani_int modalityType);
-    void OnLoadContent(ani_env* env, ani_string path, ani_object storage);
+    void OnLoadContent(ani_env* env, ani_string path, ani_object storage, bool isLoadByName);
     void OnSetWindowSystemBarEnable(ani_env* env, ani_object nameAry);
     ani_object OnGetUIContext(ani_env* env);
     ani_object OnGetWindowAvoidArea(ani_env* env, ani_int type);
@@ -201,6 +203,7 @@ private:
     ani_boolean OnIsWindowHighlighted(ani_env* env);
     void OnHideWithAnimation(ani_env* env);
     void OnShowWithAnimation(ani_env* env);
+    void OnHide(ani_env* env);
     void OnKeepKeyboardOnFocus(ani_env* env, ani_boolean keepKeyboardFlag);
     void OnOpacity(ani_env* env, ani_double opacity);
     void OnScale(ani_env* env, ani_object scaleOptions);
