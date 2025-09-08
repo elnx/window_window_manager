@@ -2085,7 +2085,23 @@ export class WindowStageInternal implements WindowStage {
     }
 
     public setWindowModal(isModal: boolean): Promise<void> {
-        this.setWindowModal(this.nativeObj, isModal);
+        return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+            taskpool.execute((): void => {
+                this.setWindowModal(this.nativeObj, isModal);
+            }).then((ret: NullishType): void => {
+                resolve(undefined);
+            }).catch((err: NullishType): void => {
+                reject(err as BusinessError);
+            });
+        });
+    }
+
+    public setCustomDensity(density: double): void {
+        this.setCustomDensitySync(this.nativeObj, density);
+    }
+
+    public setDefaultDensityEnabled(enabled: boolean): void {
+        this.setDefaultDensityEnabledSync(this.nativeObj, enabled);
     }
 
     public setCustomDensity(density: double): void {
@@ -2315,7 +2331,7 @@ export class WindowInternal implements Window {
     }
 
     public setFollowParentWindowLayoutEnabled(enabled: boolean): Promise<void> {
-      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ): void => {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
         taskpool.execute((): void => {
           this.setFollowParentWindowLayoutEnabled(this.nativeObj, enabled);
         }).then((ret: NullishType): void => {
@@ -2339,7 +2355,7 @@ export class WindowInternal implements Window {
     }
 
     public stopMoving(): Promise<void> {
-      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ): void => {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
         taskpool.execute((): void => {
           this.stopMoving(this.nativeObj);
         }).then((ret: NullishType): void => {
@@ -2351,7 +2367,7 @@ export class WindowInternal implements Window {
     }
 
     public setParentWindow(windowId: number): Promise<void> {
-      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ): void => {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
         taskpool.execute((): void => {
           this.setParentWindow(this.nativeObj, windowId);
         }).then((ret: NullishType): void => {
@@ -2363,7 +2379,7 @@ export class WindowInternal implements Window {
     }
 
     public setWindowTitle(titleName: string): Promise<void> {
-      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ): void => {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
         taskpool.execute((): void => {
           this.setWindowTitle(this.nativeObj, titleName);
         }).then((ret: NullishType): void => {
@@ -2410,7 +2426,7 @@ export class WindowInternal implements Window {
     }
 
     public setTitleAndDockHoverShown(isTitleHoverShown?: boolean, isDockHoverShown?: boolean): Promise<void> {
-      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ): void => {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
         taskpool.execute((): void => {
           let titleShow: boolean = true;
           if (isTitleHoverShown != undefined) {
@@ -2430,7 +2446,7 @@ export class WindowInternal implements Window {
     }
 
     public restore(): Promise<void> {
-      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ): void => {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
         taskpool.execute((): void => {
           this.restore(this.nativeObj);
         }).then((ret: NullishType): void => {
@@ -2442,24 +2458,24 @@ export class WindowInternal implements Window {
     }
 
     public startMoving(): Promise<void> {
-      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ) :void => {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
         taskpool.execute((): void => {
           this.startMoving(this.nativeObj);
-        }).then((ret: NullishType) :void => {
+        }).then((ret: NullishType): void => {
             resolve(undefined);
-        }).catch((err: NullishType) :void => {
+        }).catch((err: NullishType): void => {
             reject(err as BusinessError);
         });
       });
     }
 
     public startMoving(offsetX: int, offsetY: int): Promise<void> {
-      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ) :void => {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
         taskpool.execute((): void => {
           this.startMoveWindowWithCoordinate(this.nativeObj, offsetX, offsetY);
-        }).then((ret: NullishType) :void => {
+        }).then((ret: NullishType): void => {
             resolve(undefined);
-        }).catch((err: NullishType) :void => {
+        }).catch((err: NullishType): void => {
             reject(err as BusinessError);
         });
       });
@@ -2487,12 +2503,12 @@ export class WindowInternal implements Window {
     }
 
     public minimize(): Promise<void> {
-      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ) :void => {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
         taskpool.execute((): void => {
           this.minimize(this.nativeObj);
-        }).then((ret: NullishType) :void => {
+        }).then((ret: NullishType): void => {
             resolve(undefined);
-        }).catch((err: NullishType) :void => {
+        }).catch((err: NullishType): void => {
             reject(err as BusinessError);
         });
       });
@@ -2509,7 +2525,7 @@ export class WindowInternal implements Window {
     }
 
     public maximize(presentation?: MaximizePresentation): Promise<void> {
-      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ) :void => {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
         taskpool.execute((): void => {
           if (presentation == undefined) {
             this.maximize(this.nativeObj, MaximizePresentation.ENTER_IMMERSIVE as int);
@@ -2517,33 +2533,33 @@ export class WindowInternal implements Window {
           else {
             this.maximize(this.nativeObj, presentation as int);
           }
-        }).then((ret: NullishType) :void => {
+        }).then((ret: NullishType): void => {
             resolve(undefined);
-        }).catch((err: NullishType) :void => {
+        }).catch((err: NullishType): void => {
             reject(err as BusinessError);
         });
       });
     }
     
     public resize(width: int, height: int): Promise<void> {
-      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void) :void => {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
         taskpool.execute((): void => {
           this.resize(this.nativeObj, width, height);
-        }).then((ret: NullishType) :void => {
+        }).then((ret: NullishType): void => {
             resolve(undefined);
-        }).catch((err: NullishType) :void => {
+        }).catch((err: NullishType): void => {
             reject(err as BusinessError);
         });
       });
     }
 
     public moveWindowTo(x: int, y: int): Promise<void> {
-      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void) :void => {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
         taskpool.execute((): void => {
           this.moveWindowTo(this.nativeObj, x, y);
-        }).then((ret: NullishType) :void => {
+        }).then((ret: NullishType): void => {
             resolve(undefined);
-        }).catch((err: NullishType) :void => {
+        }).catch((err: NullishType): void => {
             reject(err as BusinessError);
         });
       });
@@ -2575,12 +2591,12 @@ export class WindowInternal implements Window {
     }
 
     public setHandwritingFlag(enable: boolean): Promise<void> {
-        return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void) :void => {
+        return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
             taskpool.execute((): void => {
                 this.setHandwritingFlag(this.nativeObj, enable);
-            }).then((ret: NullishType) :void => {
+            }).then((ret: NullishType): void => {
                 resolve(undefined);
-            }).catch((err: NullishType) :void => {
+            }).catch((err: NullishType): void => {
                 reject(err as BusinessError);
             });
         });
@@ -2598,12 +2614,12 @@ export class WindowInternal implements Window {
     }
 
     public setBackgroundColor(color: string): Promise<void> {
-        return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void) :void => {
+        return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
             taskpool.execute((): void => {
                 this.setWindowBackgroundColor(this.nativeObj, color);
-            }).then((ret: NullishType) :void => {
+            }).then((ret: NullishType): void => {
                 resolve(undefined);
-            }).catch((err: NullishType) :void => {
+            }).catch((err: NullishType): void => {
                 reject(err as BusinessError);
             });
         });
@@ -2692,12 +2708,12 @@ export class WindowInternal implements Window {
     }
 
     public setWindowLayoutFullScreen(isLayoutFullScreen: boolean): Promise<void> {
-        return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void) :void => {
+        return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
             taskpool.execute((): void => {
                 this.setWindowLayoutFullScreen(this.nativeObj, isLayoutFullScreen);
-            }).then((ret: NullishType) :void => {
+            }).then((ret: NullishType): void => {
                 resolve(undefined);
-            }).catch((err: NullishType) :void => {
+            }).catch((err: NullishType): void => {
                 reject(err as BusinessError);
             });
         });
@@ -2748,12 +2764,12 @@ export class WindowInternal implements Window {
     }
 
     public setWindowSystemBarProperties(systemBarProperties: SystemBarProperties): Promise<void> {
-        return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void) :void => {
+        return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
             taskpool.execute((): void => {
                 this.setWindowSystemBarProperties(this.nativeObj, systemBarProperties);
-            }).then((ret: NullishType) :void => {
+            }).then((ret: NullishType): void => {
                 resolve(undefined);
-            }).catch((err: NullishType) :void => {
+            }).catch((err: NullishType): void => {
                 reject(err as BusinessError);
             });
         });
@@ -2770,16 +2786,16 @@ export class WindowInternal implements Window {
     }
 
     public setSpecificSystemBarEnabled(name: String, enable: boolean, enableAnimation?: boolean): Promise<void> {
-        return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void) :void => {
+        return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
             taskpool.execute((): void => {
                 if (enableAnimation == undefined) {
                     this.setSpecificSystemBarEnabled(this.nativeObj, name, enable, false);
                 } else {
                     this.setSpecificSystemBarEnabled(this.nativeObj, name, enable, enableAnimation);
                 }
-            }).then((ret: NullishType) :void => {
+            }).then((ret: NullishType): void => {
                 resolve(undefined);
-            }).catch((err: NullishType) :void => {
+            }).catch((err: NullishType): void => {
                 reject(err as BusinessError);
             });
         });
@@ -2972,7 +2988,7 @@ export class WindowInternal implements Window {
     }
 
     public setWindowKeepScreenOn(isKeepScreenOn: boolean): Promise<void> {
-        return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void) :void => {
+        return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
             taskpool.execute((): void => {
                 this.setWindowKeepScreenOnSync(this.nativeObj, isKeepScreenOn);
             }).then((ret: NullishType): void => {
@@ -2994,7 +3010,7 @@ export class WindowInternal implements Window {
     }
 
     public setWindowSystemBarEnable(names: Array<'status' | 'navigation'>): Promise<void> {
-        return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void) :void => {
+        return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
             taskpool.execute((): void => {
                 this.setWindowSystemBarEnableSync(this.nativeObj, names);
             }).then((ret: NullishType) => {
@@ -3726,7 +3742,7 @@ export function getLastWindow(ctx: BaseContext, callback: AsyncCallback<Window>)
 }
 
 export function createWindow(config: Configuration): Promise<Window> {
-  return new Promise<Window>((resolve: (value: Window) => void, reject: (error: BusinessError) => void ) => {
+  return new Promise<Window>((resolve: (value: Window) => void, reject: (error: BusinessError) => void) => {
       taskpool.execute((): Window => {
           return createWindowSync(nativeObj, config);
       }).then((ret: NullishType) => {
