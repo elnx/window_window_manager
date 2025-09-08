@@ -41,6 +41,7 @@ using DestroyScreenSceneFunc = std::function<void()>;
 
 class IScreenChangeListener {
 public:
+    virtual ~IScreenChangeListener() = default;
     virtual void OnConnect(ScreenId screenId) {}
     virtual void OnDisconnect(ScreenId screenId) {}
     virtual void OnPropertyChange(const ScreenProperty& newProperty, ScreenPropertyChangeReason reason,
