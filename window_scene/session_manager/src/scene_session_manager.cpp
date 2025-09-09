@@ -4025,7 +4025,24 @@ bool SceneSessionManager::IsPiPForbidden(const sptr<WindowSessionProperty>& prop
         TLOGI(WmsLogTag::WMS_PIP, "screen name %{public}s", screenName.c_str());
         return true;
     }
+
+    if (type == WindowType::WINDOW_TYPE_PIP && !GetPipDeviceCollaborationPolicy(screenId)) {
+        NotifyMulScreenPipStart(screenId, parentSession->GetWindowId());
+        return true;
+    }
     return false;
+}
+
+void SceneSessionManager::NotifyMulScreenPipStart(int32_t screenId, int32_t windowId)
+{
+    TLOGNI(WmsLogTag::WMS_PIP, "NotifyMulScreenPipStart: %{public}d, %{public}d", screenId, windowId);
+    std::shared_lock<std::shared_mutex> lock(pipChgListenerMapMutex_);
+    auto iter = pipChgListenerMap_.find(screenId);
+    if (iter != pipChgListenerMap_.end()) {
+        if (iter->second != nullptr) {
+            iter->second->OnPipStart(windowId);
+        }
+    }
 }
 
 WSError SceneSessionManager::IsFloatingBallValid(const sptr<SceneSession>& parentSession)
@@ -17471,6 +17488,54 @@ WMError SceneSessionManager::GetPiPSettingSwitchStatus(bool& switchStatus)
 {
     std::lock_guard<std::mutex> lock(pipSettingSwitchMutex_);
     switchStatus = pipSwitchStatus_;
+    return WMError::WM_OK;
+}
+
+WMError SceneSessionManager::SetPipEnableByScreenId(int32_t screenId, bool isEnabled)
+{
+    TLOGNI(WmsLogTag::WMS_PIP, "SetPipEnableByScreenId: %{public}d, isEnable: %{public}d", screenId, isEnabled);
+    std::unique_lock<std::shared_mutex> lock(screenPipEnabledMapLock_);
+    screenPipEnabledMap_.insert_or_assign(screenId, isEnabled);
+    return WMError::WM_OK;
+}
+
+WMError SceneSessionManager::UnsetPipEnableByScreenId(int32_t screenId)
+{
+    TLOGNI(WmsLogTag::WMS_PIP, "UnsetPipEnableByScreenId: %{public}d", screenId);
+    std::unique_lock<std::shared_mutex> lock(screenPipEnabledMapLock_);
+    screenPipEnabledMap_.erase(screenId);
+    return WMError::WM_OK;
+}
+
+bool SceneSessionManager::GetPipDeviceCollaborationPolicy(int32_t screenId)
+{
+    TLOGNI(WmsLogTag::WMS_PIP, "GetPipDeviceCollaborationPolicy: %{public}d", screenId);
+    std::shared_lock<std::shared_mutex> lock(screenPipEnabledMapLock_);
+    auto iter = screenPipEnabledMap_.find(screenId);
+    if (iter == screenPipEnabledMap_.end()) {
+        return true; // 默认支持
+    }
+    return iter->second;
+}
+
+WMError SceneSessionManager::RegisterPipChgListenerByScreenId(int32_t screenId,
+    const sptr<IPipChangeListener>& listener)
+{
+    TLOGNI(WmsLogTag::WMS_PIP, "RegisterPipChgListenerByScreenId: %{public}d", screenId);
+    if (listener == nullptr) {
+        TLOGNE(WmsLogTag::WMS_LIFE, "listener is nullptr");
+        return WMError::WM_ERROR_INVALID_PARAM;
+    }
+    std::unique_lock<std::shared_mutex> lock(pipChgListenerMapMutex_);
+    pipChgListenerMap_.insert_or_assign(screenId, listener);
+    return WMError::WM_OK;
+}
+
+WMError SceneSessionManager::UnregisterPipChgListenerByScreenId(int32_t screenId)
+{
+    TLOGNI(WmsLogTag::WMS_PIP, "UnregisterPipChgListenerByScreenId: %{public}d", screenId);
+    std::unique_lock<std::shared_mutex> lock(pipChgListenerMapMutex_);
+    pipChgListenerMap_.erase(screenId);
     return WMError::WM_OK;
 }
 

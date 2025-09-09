@@ -400,4 +400,25 @@ WSError SceneSessionManagerLite::SendPointerEventForHover(const std::shared_ptr<
 {
     return SceneSessionManager::GetInstance().SendPointerEventForHover(pointerEvent);
 }
+
+WMError SceneSessionManagerLite::SetPipEnableByScreenId(int32_t screenId, bool isEnabled)
+{
+    return SceneSessionManager::GetInstance().SetPipEnableByScreenId(screenId, isEnabled);
+}
+
+WMError SceneSessionManagerLite::UnsetPipEnableByScreenId(int32_t screenId)
+{
+    return SceneSessionManager::GetInstance().UnsetPipEnableByScreenId(screenId);
+}
+
+WMError SceneSessionManagerLite::RegisterPipChgListenerByScreenId(int32_t screenId,
+    const sptr<IPipChangeListener>& listener)
+{
+    return SceneSessionManager::GetInstance().RegisterPipChgListenerByScreenId(screenId, listener);
+}
+
+WMError SceneSessionManagerLite::UnregisterPipChgListenerByScreenId(int32_t screenId)
+{
+    return SceneSessionManager::GetInstance().UnregisterPipChgListenerByScreenId(screenId);
+}
 } // namespace OHOS::Rosen

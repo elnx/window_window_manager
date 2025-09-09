@@ -77,6 +77,27 @@ HWTEST_F(SceneSessionManagerLiteTest, IsFocusWindowParent, TestSize.Level1)
     EXPECT_EQ(SceneSessionManagerLite::GetInstance().IsFocusWindowParent(token, isParent),
         WSError::WS_ERROR_INVALID_PERMISSION);
 }
+
+HWTEST_F(SceneSessionManagerLiteTest, UnregisterPipChgListenerByScreenId, TestSize.Level1)
+{
+    EXPECT_EQ(SceneSessionManagerLite::GetInstance().UnregisterPipChgListenerByScreenId(1), WMError::WM_OK);
+}
+
+HWTEST_F(SceneSessionManagerLiteTest, RegisterPipChgListenerByScreenId, TestSize.Level1)
+{
+    auto result = SceneSessionManagerLite::GetInstance().RegisterPipChgListenerByScreenId(1, nullptr);
+    EXPECT_EQ(result, WMError::WM_ERROR_INVALID_PARAM);
+}
+
+HWTEST_F(SceneSessionManagerLiteTest, SetPipEnableByScreenId, TestSize.Level1)
+{
+    EXPECT_EQ(SceneSessionManagerLite::GetInstance().SetPipEnableByScreenId(1, true), WMError::WM_OK);
+}
+
+HWTEST_F(SceneSessionManagerLiteTest, UnsetPipEnableByScreenId, TestSize.Level1)
+{
+    EXPECT_EQ(SceneSessionManagerLite::GetInstance().UnsetPipEnableByScreenId(1), WMError::WM_OK);
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS
