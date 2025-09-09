@@ -99,7 +99,7 @@ private:
     sptr<IRemoteObject> GetSessionManagerServiceByUserId(int32_t userId);
     void RemoveSessionManagerServiceByUserId(int32_t userId);
     bool RegisterMockSessionManagerService();
-    ErrCode ValidateParameters(int32_t clientUserId, int32_t userId) const;
+    ErrCode ValidateParameters(int32_t clientUserId) const;
     ErrCode GetForegroundOsAccountDisplayId(int32_t userId, DisplayId& displayId) const;
     ErrCode NotifyWMSConnectionStatus(int32_t userId, const sptr<ISessionManagerServiceRecoverListener>& smsListener);
     virtual int32_t GetUserIdByCallingUid();
