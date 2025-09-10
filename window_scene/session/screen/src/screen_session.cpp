@@ -1317,16 +1317,16 @@ void ScreenSession::SetScreenType(ScreenType type)
 
 Rotation ScreenSession::CalcRotation(Orientation orientation, FoldDisplayMode foldDisplayMode) const
 {
-    sptr<SupportedScreenModes> info = GetActiveScreenMode();
-    if (info == nullptr) {
-        return Rotation::ROTATION_0;
+    // Calculate the width and height based on the 0-degree rotation direction, and set the orientation
+    Rotation deviceRotation = property_.GetDeviceRotation();
+    auto bounds = property_.GetBounds();
+    uint32_t width = bounds.rect_.GetWidth();
+    uint32_t height = bounds.rect_.GetHeight();
+    if (!IsVertical(deviceRotation)) {
+        width = bounds.rect_.GetHeight();
+        height = bounds.rect_.GetWidth();
     }
-    // vertical: phone(Plugin screen); horizontal: pad & external screen
-    bool isVerticalScreen = info->width_ < info->height_;
-    if (foldDisplayMode != FoldDisplayMode::UNKNOWN &&
-        (g_screenRotationOffSet == ROTATION_90 || g_screenRotationOffSet == ROTATION_270)) {
-        isVerticalScreen = info->width_ > info->height_;
-    }
+    bool isVerticalScreen = width < height;
     switch (orientation) {
         case Orientation::UNSPECIFIED: {
             return Rotation::ROTATION_0;
@@ -1335,19 +1335,24 @@ Rotation ScreenSession::CalcRotation(Orientation orientation, FoldDisplayMode fo
             return isVerticalScreen ? Rotation::ROTATION_0 : Rotation::ROTATION_90;
         }
         case Orientation::HORIZONTAL: {
-            return isVerticalScreen ? Rotation::ROTATION_90 : Rotation::ROTATION_0;
+            return isVerticalScreen ? Rotation::ROTATION_90 : Rotation::ROTATION_180;
         }
         case Orientation::REVERSE_VERTICAL: {
             return isVerticalScreen ? Rotation::ROTATION_180 : Rotation::ROTATION_270;
         }
         case Orientation::REVERSE_HORIZONTAL: {
-            return isVerticalScreen ? Rotation::ROTATION_270 : Rotation::ROTATION_180;
+            return isVerticalScreen ? Rotation::ROTATION_270 : Rotation::ROTATION_0;
         }
         default: {
             TLOGE(WmsLogTag::DMS, "unknown orientation %{public}u", orientation);
             return Rotation::ROTATION_0;
         }
     }
+}
+
+bool ScreenSession::IsVertical(Rotation rotation) const
+{
+    return (rotation == Rotation::ROTATION_0 || rotation == Rotation::ROTATION_180);
 }
 
 DisplayOrientation ScreenSession::CalcDisplayOrientation(Rotation rotation,
