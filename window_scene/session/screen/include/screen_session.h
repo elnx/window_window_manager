@@ -388,7 +388,7 @@ public:
     void UpdateMirrorHeight(uint32_t mirrorHeight);
 
 private:
-    bool isVertical(Rotation rotation) const;
+    bool IsVertical(Rotation rotation) const;
     Orientation CalcDisplayOrientationToOrientation(DisplayOrientation displayOrientation) const;
     ScreenProperty property_;
     mutable std::mutex propertyMutex_; // above guarded by clientProxyMutex_
