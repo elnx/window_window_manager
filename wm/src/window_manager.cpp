@@ -2206,15 +2206,6 @@ WMError WindowManager::MinimizeByWindowId(const std::vector<int32_t>& windowIds)
     return ret;
 }
 
-WMError WindowManager::UpdateAnimationSpeedMultiplerForPid(pid_t pid, float multiplier)
-{
-    WMError ret = SingletonContainer::Get<WindowAdapter>().UpdateAnimationSpeedMultiplerForPid(pid, multiplier);
-    if (ret != WMError::WM_OK) {
-        TLOGE(WmsLogTag::WMS_ANIMATION, "failed");
-    }
-    return ret;
-}
-
 WMError WindowManager::SetForegroundWindowNum(uint32_t windowNum)
 {
     WMError ret = SingletonContainer::Get<WindowAdapter>().SetForegroundWindowNum(windowNum);
