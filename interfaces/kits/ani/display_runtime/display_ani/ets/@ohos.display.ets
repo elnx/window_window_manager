@@ -21,8 +21,8 @@ export default namespace display {
 
 loadLibrary('displayani_kit.z');
 
-const DISPLAY_ARRAY_LENGTH = 15;  
-const CUTO_ARRAY_LENGTH = 5;  
+const DISPLAY_ARRAY_LENGTH = 15;
+const CUTO_ARRAY_LENGTH = 5;
 
 export interface Rect {
     left: long;
@@ -111,26 +111,26 @@ export class FoldCreaseRegionImpl implements FoldCreaseRegion {
 
 export interface VirtualScreenConfig {
     name: string;
- 
+
     width: long;
- 
+
     height: long;
- 
+
     density: double;
- 
+
     surfaceId: string;
 }
- 
+
 export class VirtualScreenConfigImpl implements VirtualScreenConfig {
     name: string;
- 
+
     width: long;
- 
+
     height: long;
- 
+
     density: double;
- 
-    surfaceId: string; 
+
+    surfaceId: string;
 }
 
 export enum FoldDisplayMode {
@@ -194,14 +194,14 @@ export enum DisplayState {
 }
 
 export enum ScreenShape {
-    
+
     RECTANGLE = 0,
 
     ROUND = 1
 }
 
 export enum DisplaySourceMode {
-    
+
     NONE = 0,
 
     MAIN = 1,
@@ -227,7 +227,7 @@ export interface Display {
     rotation: int;
 
     width: long;
- 
+
     height: long;
 
     availableHeight: long;
@@ -299,7 +299,7 @@ export class DisplayImpl implements Display {
     rotation: int;
 
     width: long;
- 
+
     height: long;
 
     availableHeight: long;
@@ -344,9 +344,9 @@ export class DisplayImpl implements Display {
             this.getCutoutInfoInternal(res);
             minusRectArray(res.boundingRects);
             return res;
-        }).then((ret: NullishType) => {
+        }).then((ret: Any) => {
             callback(null, ret as CutoutInfo);
-        }).catch((err: NullishType) => {
+        }).catch((err: Any) => {
             callback(err as BusinessError, new CutoutInfoImpl());
         });
     }
@@ -358,9 +358,9 @@ export class DisplayImpl implements Display {
                 this.getCutoutInfoInternal(res);
                 minusRectArray(res.boundingRects);
                 return res;
-            }).then((ret: NullishType) => {
+            }).then((ret: Any) => {
                 resolve(ret as CutoutInfo);
-            }).catch((err: NullishType) => {
+            }).catch((err: Any) => {
                 reject(err as BusinessError);
             });
         });
@@ -369,9 +369,9 @@ export class DisplayImpl implements Display {
     hasImmersiveWindow(callback: AsyncCallback<boolean>): void {
         taskpool.execute((): boolean => {
             return this.hasImmersiveWindowInternal();
-        }).then((ret: NullishType) => {
+        }).then((ret: Any) => {
             callback(null, ret as boolean);
-        }).catch((err: NullishType) => {
+        }).catch((err: Any) => {
             callback(err as BusinessError, false);
         });
     }
@@ -380,9 +380,9 @@ export class DisplayImpl implements Display {
         return new Promise<boolean>((resolve: (value: boolean) => void, reject: (error: BusinessError) => void ) => {
             taskpool.execute((): boolean => {
                 return this.hasImmersiveWindowInternal();
-            }).then((ret: NullishType) => {
+            }).then((ret: Any) => {
                 resolve(ret as boolean);
-            }).catch((err: NullishType) => {
+            }).catch((err: Any) => {
                 reject(err as BusinessError);
             });
         });
@@ -394,9 +394,9 @@ export class DisplayImpl implements Display {
                 let res: Rect = new RectImpl();
                 this.getAvailableAreaInternal(res);
                 return res;
-            }).then((ret: NullishType) => {
+            }).then((ret: Any) => {
                 resolve(ret as Rect);
-            }).catch((err: NullishType) => {
+            }).catch((err: Any) => {
                 reject(err as BusinessError);
             });
         })
@@ -494,7 +494,7 @@ function minusCreaseRects(foldCreaseRegionObj: FoldCreaseRegion): void {
     let creaseRects: Array<Rect> = foldCreaseRegion.creaseRects;
     let i = 0;
     for (; i < creaseRects.length; i++) {
-        if (creaseRects[i].left == 0 && creaseRects[i].top == 0 && 
+        if (creaseRects[i].left == 0 && creaseRects[i].top == 0 &&
             creaseRects[i].width == 0 && creaseRects[i].height == 0) {
                 break;
         }
@@ -555,9 +555,9 @@ export function getAllDisplays(): Promise<Array<Display>> {
             getAllDisplaysSyncNative(res);
             minusDisplayArray(res)
             return res;
-        }).then((ret: NullishType) => {
+        }).then((ret: Any) => {
             resolve(ret as Array<Display>);
-        }).catch((err: NullishType) => {
+        }).catch((err: Any) => {
             reject(err as BusinessError);
         });
     });
@@ -633,9 +633,9 @@ export function getAllDisplayPhysicalResolution(): Promise<Array<DisplayPhysical
                 getAllDisplayPhysicalResolutionNative(res, displayMgrRef);
                 minusResolutionArray(res);
                 return res;
-            }).then((ret: NullishType) => {
+            }).then((ret: Any) => {
                 resolve(ret as Array<DisplayPhysicalResolution>);
-            }).catch((err: NullishType) => {
+            }).catch((err: Any) => {
                 reject(err as BusinessError);
             });
         });
@@ -676,64 +676,64 @@ export function makeUnique(screenId: long): Promise<void> {
     return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ) :void => {
         taskpool.execute((): void => {
             makeUniqueNative(screenId, displayMgrRef);
-        }).then((ret: NullishType) :void => {
+        }).then((ret: Any) :void => {
             resolve(undefined);
-        }).catch((err: NullishType) :void => {
+        }).catch((err: Any) :void => {
             reject(err as BusinessError);
         });
     });
 }
- 
+
 export native function makeUniqueNative(screenId: long, nativeObj: long): void;
- 
+
 export function setFoldStatusLocked(locked: boolean): void {
     setFoldStatusLockedNative(locked, displayMgrRef);
 }
- 
+
 export native function setFoldStatusLockedNative(locked: boolean, nativeObj: long):void;
- 
+
 export function createVirtualScreen(config: VirtualScreenConfig): Promise<long> {
     return new Promise<long>((resolve: (value: long) => void, reject: (error: BusinessError) => void ) :void => {
         taskpool.execute((): long => {
             let screenId: long;
             screenId = createVirtualScreenNative(config as object, displayMgrRef);
             return screenId;
-        }).then((ret: NullishType) :void => {
+        }).then((ret: Any) :void => {
             resolve(ret as long);
-        }).catch((err: NullishType) :void => {
+        }).catch((err: Any) :void => {
             reject(err as BusinessError);
         });
-    });  
+    });
 }
- 
+
 export native function createVirtualScreenNative(config: object, nativeObj: long): long;
- 
+
 export function destroyVirtualScreen(screenId: long): Promise<void> {
     return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ) :void => {
         taskpool.execute((): void => {
             destroyVirtualScreenNative(screenId, displayMgrRef);
-        }).then((ret: NullishType) :void => {
+        }).then((ret: Any) :void => {
             resolve(undefined);
-        }).catch((err: NullishType) :void => {
+        }).catch((err: Any) :void => {
             reject(err as BusinessError);
         });
     });
 }
- 
+
 export native function destroyVirtualScreenNative(screenId: long, nativeObj: long): void;
- 
+
 export function setVirtualScreenSurface(screenId: long, surfaceId: string): Promise<void> {
     return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ) :void => {
         taskpool.execute((): void => {
             setVirtualScreenSurfaceNative(screenId, surfaceId, displayMgrRef);
-        }).then((ret: NullishType) :void => {
+        }).then((ret: Any) :void => {
             resolve(undefined);
-        }).catch((err: NullishType) :void => {
+        }).catch((err: Any) :void => {
             reject(err as BusinessError);
         });
     });
 }
- 
+
 export native function setVirtualScreenSurfaceNative(screenId: long, surfaceId: string, nativeObj: long): void;
 
 export function disposeDisplay(display: DisplayImpl): void {
