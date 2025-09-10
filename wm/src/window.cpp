@@ -27,6 +27,7 @@
 #include "window_manager_hilog.h"
 #include "wm_common.h"
 #include "floating_ball_template_info.h"
+#include <transaction/rs_interfaces.h>
 
 namespace OHOS {
 namespace Rosen {
@@ -35,11 +36,19 @@ constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "Window"
 }
 
 static sptr<Window> CreateWindowWithSession(sptr<WindowOption>& option,
-    const std::shared_ptr<OHOS::AbilityRuntime::Context>& context, WMError& errCode,
-    sptr<ISession> iSession = nullptr, const std::string& identityToken = "", bool isModuleAbilityHookEnd = false,
-    const std::shared_ptr<RSUIContext>& rsUiContext = nullptr)
+                                            const std::shared_ptr<OHOS::AbilityRuntime::Context>& context,
+                                            WMError& errCode,
+                                            sptr<ISession> iSession = nullptr,
+                                            const std::string& identityToken = "",
+                                            bool isModuleAbilityHookEnd = false,
+                                            const std::shared_ptr<RSUIContext>& rsUiContext = nullptr,
+                                            sptr<IRemoteObject> renderSession = nullptr)
 {
     WLOGFD("in");
+    {
+        auto newObj = RSInterfaces::GetInstance().ForkConnection(renderSession);
+        RSInterfaces::GetInstance().ConnectToRenderProcess(option->GetDisplayId(), newObj);
+    }
     sptr<WindowSessionImpl> windowSessionImpl = nullptr;
     auto sessionType = option->GetWindowSessionType();
     if (sessionType == WindowSessionType::SCENE_SESSION) {
@@ -108,9 +117,13 @@ sptr<Window> Window::Create(const std::string& windowName, sptr<WindowOption>& o
     return windowImpl;
 }
 
-sptr<Window> Window::Create(sptr<WindowOption>& option, const std::shared_ptr<OHOS::AbilityRuntime::Context>& context,
-    const sptr<IRemoteObject>& iSession, WMError& errCode, const std::string& identityToken,
-    bool isModuleAbilityHookEnd)
+sptr<Window> Window::Create(sptr<WindowOption>& option,
+                            const std::shared_ptr<OHOS::AbilityRuntime::Context>& context,
+                            const sptr<IRemoteObject>& iSession,
+                            WMError& errCode,
+                            const std::string& identityToken,
+                            bool isModuleAbilityHookEnd,
+                            sptr<IRemoteObject> renderSession)
 {
     // create from ability mgr service
     if (!iSession || !option) {
@@ -137,7 +150,7 @@ sptr<Window> Window::Create(sptr<WindowOption>& option, const std::shared_ptr<OH
         return nullptr;
     }
     return CreateWindowWithSession(option, context, errCode,
-        iface_cast<Rosen::ISession>(iSession), identityToken, isModuleAbilityHookEnd);
+        iface_cast<Rosen::ISession>(iSession), identityToken, isModuleAbilityHookEnd, renderSession);
 }
 
 WMError Window::GetAndVerifyWindowTypeForArkUI(uint32_t parentId, const std::string& windowName,

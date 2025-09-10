@@ -35,6 +35,11 @@ AbstractScreen::AbstractScreen(sptr<AbstractScreenController> screenController, 
         name_ = name;
     }
     RSAdapterUtil::InitRSUIDirector(rsUIDirector_, true, true);
+    if (auto ctx = rsUIDirector_->GetRSUIContext()) {
+        if (auto transaction = ctx->GetRSTransaction()) {
+            transaction->BindScreenId(rsId);
+        }
+    }
 }
 
 AbstractScreen::~AbstractScreen()

@@ -74,6 +74,11 @@ ScreenSession::ScreenSession(const ScreenSessionConfig& config, ScreenSessionRea
         name_.c_str(), defaultScreenId_, config.mirrorNodeId);
     sessionId_ = sessionIdGenerator_++;
     RSAdapterUtil::InitRSUIDirector(rsUIDirector_, true, true);
+    if (auto ctx = rsUIDirector_->GetRSUIContext()) {
+        if (auto transaction = ctx->GetRSTransaction()) {
+            transaction->BindScreenId(rsId_);
+        }
+    }
     RSAdapterUtil::SetRSUIContext(displayNode_, GetRSUIContext(), true);
     Rosen::RSDisplayNodeConfig rsConfig;
     bool isNeedCreateDisplayNode = true;
@@ -166,6 +171,11 @@ ScreenSession::ScreenSession(ScreenId screenId, ScreenId rsId, const std::string
     sessionId_ = sessionIdGenerator_++;
     property_.SetRsId(rsId_);
     RSAdapterUtil::InitRSUIDirector(rsUIDirector_, true, true);
+    if (auto ctx = rsUIDirector_->GetRSUIContext()) {
+        if (auto transaction = ctx->GetRSTransaction()) {
+            transaction->BindScreenId(rsId_);
+        }
+    }
     RSAdapterUtil::SetRSUIContext(displayNode_, GetRSUIContext(), true);
 }
 
@@ -174,6 +184,11 @@ ScreenSession::ScreenSession(ScreenId screenId, const ScreenProperty& property, 
 {
     sessionId_ = sessionIdGenerator_++;
     RSAdapterUtil::InitRSUIDirector(rsUIDirector_, true, true);
+    if (auto ctx = rsUIDirector_->GetRSUIContext()) {
+        if (auto transaction = ctx->GetRSTransaction()) {
+            transaction->BindScreenId(rsId_);
+        }
+    }
     Rosen::RSDisplayNodeConfig config = { .screenId = screenId_ };
     displayNode_ = Rosen::RSDisplayNode::Create(config, GetRSUIContext());
     TLOGD(WmsLogTag::WMS_SCB,
@@ -201,6 +216,11 @@ ScreenSession::ScreenSession(ScreenId screenId, const ScreenProperty& property,
     rsId_ = screenId;
     property_.SetRsId(rsId_);
     RSAdapterUtil::InitRSUIDirector(rsUIDirector_, true, true);
+    if (auto ctx = rsUIDirector_->GetRSUIContext()) {
+        if (auto transaction = ctx->GetRSTransaction()) {
+            transaction->BindScreenId(rsId_);
+        }
+    }
     Rosen::RSDisplayNodeConfig config = { .screenId = screenId_, .isMirrored = true, .mirrorNodeId = nodeId,
         .isSync = true};
     displayNode_ = Rosen::RSDisplayNode::Create(config, GetRSUIContext());
@@ -227,6 +247,11 @@ ScreenSession::ScreenSession(const std::string& name, ScreenId smsId, ScreenId r
     (void)rsId_;
     property_.SetRsId(rsId_);
     RSAdapterUtil::InitRSUIDirector(rsUIDirector_, true, true);
+    if (auto ctx = rsUIDirector_->GetRSUIContext()) {
+        if (auto transaction = ctx->GetRSTransaction()) {
+            transaction->BindScreenId(rsId_);
+        }
+    }
     // 虚拟屏的screen id和rs id不一致，displayNode的创建应使用rs id
     Rosen::RSDisplayNodeConfig config = { .screenId = rsId_ };
     displayNode_ = Rosen::RSDisplayNode::Create(config, GetRSUIContext());

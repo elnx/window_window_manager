@@ -816,9 +816,10 @@ void ScreenSessionManager::ConfigureScreenSnapshotParams()
 void ScreenSessionManager::RegisterScreenChangeListener()
 {
     TLOGI(WmsLogTag::DMS, "start");
-    auto res = rsInterface_.SetScreenChangeCallback(
-        DmUtils::wrap_callback([this](ScreenId screenId, ScreenEvent screenEvent, ScreenChangeReason reason) {
-            OnScreenChange(screenId, screenEvent, reason);
+    auto res = rsInterface_.SetScreenChangeCallbackV2(
+        DmUtils::wrap_callback([this](ScreenId screenId, ScreenEvent screenEvent, ScreenChangeReason reason,
+            sptr<IRemoteObject> obj) {
+            OnScreenChange(screenId, screenEvent, reason, obj);
         })
     );
     if (res != StatusCode::SUCCESS) {
@@ -1030,8 +1031,17 @@ ScreenId ScreenSessionManager::GenerateSmsScreenId(ScreenId rsScreenId)
     return rsScreenId;
 }
 
-void ScreenSessionManager::OnScreenChange(ScreenId screenId, ScreenEvent screenEvent, ScreenChangeReason reason)
+void ScreenSessionManager::OnScreenChange(ScreenId screenId,
+                                          ScreenEvent screenEvent,
+                                          ScreenChangeReason reason,
+                                          sptr<IRemoteObject> obj)
 {
+    if (screenEvent == ScreenEvent::CONNECTED) {
+        TLOGE(WmsLogTag::DMS, "ScreenSessionManager::OnScreenChange");
+        RSInterfaces::GetInstance().ConnectToRenderProcess(screenId, obj);
+    } else {
+        RSInterfaces::GetInstance().DisconnectFromRenderProcess(screenId);
+    }
     if (reason == ScreenChangeReason::HWCDEAD) {
         NotifyAbnormalScreenConnectChange(screenId);
         TLOGW(WmsLogTag::DMS, "screenId: %{public}" PRIu64 " ScreenChangeReason: %{public}d",

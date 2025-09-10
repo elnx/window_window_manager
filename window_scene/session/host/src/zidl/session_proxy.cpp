@@ -21,6 +21,7 @@
 #include <transaction/rs_transaction.h>
 #include <ui/rs_surface_node.h>
 #include <ui/rs_canvas_node.h>
+#include <transaction/rs_interfaces.h>
 
 #include "parcel/accessibility_event_info_parcel.h"
 #include "process_options.h"

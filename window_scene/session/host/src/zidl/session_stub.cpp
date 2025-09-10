@@ -20,6 +20,7 @@
 #include <transaction/rs_transaction.h>
 #include <ui/rs_canvas_node.h>
 #include <ui/rs_surface_node.h>
+#include <transaction/rs_interfaces.h>
 #include "want.h"
 #include "pointer_event.h"
 #include "key_event.h"
