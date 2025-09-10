@@ -512,6 +512,10 @@ struct SessionInfo {
     std::shared_ptr<StartAnimationSystemOptions> startAnimationSystemOptions = nullptr;
 };
 
+struct RequestTaskInfo {
+    std::unordered_map<int32_t, AAFwk::want> requestIdToWantMap;
+}
+
 enum class SessionFlag : uint32_t {
     SESSION_FLAG_NEED_AVOID = 1,
     SESSION_FLAG_PARENT_LIMIT = 1 << 1,
