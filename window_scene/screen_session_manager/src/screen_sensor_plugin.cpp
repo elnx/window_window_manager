@@ -37,7 +37,7 @@ bool LoadMotionSensor(void)
         g_handle = dlopen(PLUGIN_SO_PATH.c_str(), RTLD_LAZY);
         dlopenError = dlerror();
         if (dlopenError) {
-            TlogE(WmsLogTag::DMS, "dlopen error: %{public}s", dlopenError);
+            TLOGE(WmsLogTag::DMS, "dlopen error: %{public}s", dlopenError);
         }
         TLOGI(WmsLogTag::DMS, "dlopen %{public}s, retry cnt: %{public}d", PLUGIN_SO_PATH.c_str(), cnt);
         usleep(SLEEP_TIME_US);
