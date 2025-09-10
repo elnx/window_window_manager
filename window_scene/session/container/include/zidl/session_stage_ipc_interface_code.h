@@ -97,6 +97,8 @@ enum class SessionStageInterfaceCode {
     TRANS_ID_UPDATE_GLOBAL_DISPLAY_RECT,
     // Floating ball
     TRANS_ID_SEND_FB_ACTION_EVENT,
+
+    TRANS_ID_APPLY_ANIMATION_SPEED_MULTIPLIER,
 };
 }   // namespace Rosen
 }   // namespace OHOS
