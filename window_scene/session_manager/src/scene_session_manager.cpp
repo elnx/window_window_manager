@@ -3909,7 +3909,7 @@ WSError SceneSessionManager::CheckSubSessionStartedByExtension(const sptr<IRemot
         }
     }
     // UIServiceExtension && IsSystemCalling
-    if (info.extensionAbilityType == AAFwk::ExtensionAbilityType::UNSPECIFIED && SessionPermission::IsSystemCalling()) {
+    if (info.extensionAbilityType == AppExecFwk::ExtensionAbilityType::UNSPECIFIED && SessionPermission::IsSystemCalling()) {
         TLOGD(WmsLogTag::WMS_UIEXT, "is system app");
         return WSError::WS_OK;
     }
