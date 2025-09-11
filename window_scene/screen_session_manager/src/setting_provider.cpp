@@ -138,7 +138,7 @@ ErrCode SettingProvider::RegisterObserver(const sptr<SettingObserver>& observer)
     }
     std::string callingIdentity = IPCSkeleton::ResetCallingIdentity();
     Uri uri = ((observer->GetKey() == DURING_CALL_KEY ||
-        observer->GetKey() == SETTING_RESOLUTION_EFFECT_KEY )) ?
+        observer->GetKey() == SETTING_RESOLUTION_EFFECT_KEY)) ?
         AssembleUriMultiUser(observer->GetKey()) : AssembleUri(observer->GetKey());
     auto helper = CreateDataShareHelper();
     if (helper == nullptr) {
