@@ -4001,6 +4001,10 @@ void Session::NotifyOccupiedAreaChangeInfo(sptr<OccupiedAreaChangeInfo> info,
         TLOGD(WmsLogTag::WMS_KEYBOARD, "session stage is nullptr");
         return;
     }
+    if(state_ == SessionState::STATE_DISCONNECT){
+        TLOGD(WmsLogTag::WMS_KEYBOARD, "session is disconnect");
+        return;
+    }
     if (CheckEmptyKeyboardAvoidAreaIfNeeded()) {
         info = sptr<OccupiedAreaChangeInfo>::MakeSptr();
         TLOGD(WmsLogTag::WMS_KEYBOARD, "Occupied area needs to be empty when in floating mode");
