@@ -1032,42 +1032,49 @@ ani_status AniWindowUtils::GetAniString(ani_env* env, const std::string& str, an
     return env->String_NewUTF8(str.c_str(), static_cast<ani_size>(str.size()), result);
 }
 
-void AniWindowUtils::InitAniCreator(ani_env* env, std::optional<pair<ani_class, ani_method>>& aniCreator,
-    const char* classDescriptor, const char* ctorSignature)
+ani_status AniWindowUtils::InitAniCreatorAndObject(ani_env* env, const char* classDescriptor, const char* ctorSignature,
+    std::optional<std::pair<ani_class, ani_method>>& aniCreator, ani_object& aniObject, ...)
 {
-    if (aniCreator.has_value()) {
-        TLOGD(WmsLogTag::WMS_ATTRIBUTE, "[ANI] aniCreator already exists");
-        return;
+    ani_status status;
+    if (!aniCreator.has_value()) {
+        ani_class aniClass = nullptr;
+        status = env->FindClass(classDescriptor, &aniClass);
+        if (status != ANI_OK) {
+            TLOGE(WmsLogTag::DEFAULT, "[ANI] class %{public}s not found, ret %{public}d", classDescriptor, status);
+            return status;
+        }
+        status = env->GlobalReference_Create(static_cast<ani_ref>(aniClass),
+            reinterpret_cast<ani_ref*>(&(aniCreator->first)));
+        if (status != ANI_OK) {
+            TLOGE(WmsLogTag::DEFAULT, "[ANI] failed to create global ref of class %{public}s, ret %{public}d",
+                classDescriptor, status);
+            return status;
+        }
+        status = env->Class_FindMethod(aniClass, "<ctor>", ctorSignature, &(aniCreator->second));
+        if (status != ANI_OK) {
+            TLOGE(WmsLogTag::DEFAULT, "[ANI] ctor of %{public}s not found, ret %{public}d",
+                classDescriptor, status);
+            return status;
+        }
+        aniCreator = std::make_pair(aniCreator->first, aniCreator->second);
     }
-    ani_class aniClass = nullptr;
-    ani_status status = env->FindClass(classDescriptor, &aniClass);
+    va_list args;
+    va_start(args, aniObject);
+    env->Object_New(aniCreator->first, aniCreator->second, &aniObject, args);
+    va_start(args);
     if (status != ANI_OK) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] class %{public}s not found, ret %{public}d", classDescriptor, status);
-        return;
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] new object failed, ret %{public}d", status);
+        return status;
     }
-    status = env->GlobalReference_Create(static_cast<ani_ref>(aniClass),
-        reinterpret_cast<ani_ref*>(&(aniCreator->first)));
-    if (status != ANI_OK) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] failed to create global ref of class %{public}s, ret %{public}d",
-            classDescriptor, status);
-        return;
-    }
-    status = env->Class_FindMethod(aniClass, "<ctor>", ctorSignature, &(aniCreator->second));
-    if (status != ANI_OK) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] ctor of %{public}s not found, ret %{public}d",
-            classDescriptor, status);
-        return;
-    }
-    aniCreator = std::make_pair(aniCreator->first, aniCreator->second);
-    return;
+    return status;
 }
 
-void AniWindowUtils::SetAniRect(ani_env* env, std::optional<pair<ani_class, ani_method>>& aniRectCreator,
-    ani_object& aniObject, const Rect& rect)
+void AniWindowUtils::SetAniRect(ani_env* env, const Rect& rect,
+    std::optional<std::pair<ani_class, ani_method>>& aniRectCreator, ani_object& aniObject)
 {
-    InitAniCreator(env, aniRectCreator, "ohos.window.window.WindowPropertiesInternal", "iiii:");
-    auto status = env->Object_New(aniRectCreator->first, aniRectCreator->second, &aniObject,
-        ani_int(rect.posX_), ani_int(rect.posY_), ani_int(rect.width_), ani_int(rect.height_));
+    auto status = InitAniCreatorAndObject(env, "@ohos.window.window.WindowPropertiesInternal", "iiii:",
+        aniRectCreator, aniObject, ani_int(rect.posX_), ani_int(rect.posY_),
+        ani_int(rect.width_), ani_int(rect.height_));
     if (status != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] new object failed, ret %{public}d", status);
         return;
@@ -1075,28 +1082,29 @@ void AniWindowUtils::SetAniRect(ani_env* env, std::optional<pair<ani_class, ani_
     return;
 }
 
-void AniWindowUtils::SetAniWindowProperties(ani_env* env,
-    std::optional<pair<ani_class, ani_method>>& aniWindowPropertiesCreator, ani_object& aniObject,
-    const WindowPropertyInfo& windowPropertyInfo)
+void AniWindowUtils::SetAniWindowProperties(ani_env* env, const WindowPropertyInfo& windowPropertyInfo,
+    std::optional<std::pair<ani_class, ani_method>>& aniWindowPropertiesCreator, ani_object& aniObject)
 {
-    InitAniCreator(env, aniWindowPropertiesCreator, "ohos.window.window.WindowPropertiesInternal",
+    InitAniCreator(env, aniWindowPropertiesCreator, "@ohos.window.window.WindowPropertiesInternal",
         "C{@ohos.window.window.Rect}C{@ohos.window.window.Rect}zzzzddzzzziilC{std.core.String}:");
     ani_object aniRect;
-    SetAniRect(env, aniRectCreator, aniRect, windowPropertyInfo.rect);
+    SetAniRect(env, aniRectCreator, aniRect, windowPropertyInfo.windowRect);
     ani_object aniDrawableRect;
     SetAniRect(env, aniRectCreator, aniDrawableRect, windowPropertyInfo.drawableRect);
     int windowType;
-    if (NATIVE_JS_TO_WINDOW_TYPE_MAP.count() != 0) {
+    if (NATIVE_JS_TO_WINDOW_TYPE_MAP.count(windowPropertyInfo.type) != 0) {
         windowType = static_cast<int>(NATIVE_JS_TO_WINDOW_TYPE_MAP.at(windowPropertyInfo.type));
     } else {
         windowType = static_cast<int>(windowPropertyInfo.type);
     }
     ani_string aniWindowName;
     GetAniString(env, windowPropertyInfo.name, &aniWindowName);
-    auto status = env->Object_New(aniWindowPropertiesCreator->first, aniWindowPropertiesCreator->second, &aniObject,
+    auto status = InitAniCreatorAndObject(env, "@ohos.window.window.WindowPropertiesInternal",
+        "C{@ohos.window.window.Rect}C{@ohos.window.window.Rect}zzzzddzzzziilC{std.core.String}:",
+        aniWindowPropertiesCreator, &aniObject,
         aniRect, aniDrawableRect, ani_boolean(windowPropertyInfo.isFullScreen),
         ani_boolean(windowPropertyInfo.isLayoutFullScreen), ani_boolean(windowPropertyInfo.isFocusable),
-        ani_boolean(windowPropertyInfo.Touchable), ani_float(windowPropertyInfo.brightness), ani_float(0),
+        ani_boolean(windowPropertyInfo.isTouchable), ani_float(windowPropertyInfo.brightness), ani_float(0),
         ani_boolean(windowPropertyInfo.isKeepScreenOn), ani_boolean(windowPropertyInfo.isPrivacyMode),
         ani_boolean(false), ani_boolean(windowPropertyInfo.isTransparent), ani_int(windowType),
         ani_int(windowPropertyInfo.id), ani_long(windowPropertyInfo.displayId), aniWindowName);

@@ -16,6 +16,7 @@
 #ifndef OHOS_ANI_WINDOW_UTILS_H
 #define OHOS_ANI_WINDOW_UTILS_H
 
+#include <cstdarg>
 #include <map>
 
 #include "ani.h"
@@ -81,13 +82,12 @@ public:
         const char* method, const char* signature, ...);
     static ani_status GetAniString(ani_env* env, const std::string& str, ani_string* result);
     static void* GetAbilityContext(ani_env *env, ani_object aniObj);
-    void InitAniCreator(ani_env* env, std::optional<pair<ani_class, ani_method>>& aniCreator,
-        const char* classDescriptor, const char* ctorSignature);
-    static void SetAniRect(ani_env* env, std::optional<pair<ani_class, ani_method>>& aniRectCreator,
-        ani_object& aniObject, const Rect& rect);
-    static void SetAniWindowProperties(ani_env* env,
-        std::optional<pair<ani_class, ani_method>>& aniWindowPropertiesCreator, ani_object& aniObject,
-        const WindowPropertyInfo& windowPropertyInfo);
+    static ani_status InitAniCreatorAndObject(ani_env* env, const char* classDescriptor, const char* ctorSignature,
+    std::optional<std::pair<ani_class, ani_method>>& aniCreator, ani_object& aniObject, ...);
+    static void SetAniRect(ani_env* env, const Rect& rect,
+        std::optional<std::pair<ani_class, ani_method>>& aniRectCreator, ani_object& aniObject);
+    static void SetAniWindowProperties(ani_env* env, const WindowPropertyInfo& windowPropertyInfo,
+        std::optional<std::pair<ani_class, ani_method>>& aniWindowPropertiesCreator, ani_object& aniObject);
     static ani_object CreateWindowsProperties(ani_env* env, const WindowPropertyInfo& windowPropertyInfo);
     static ani_object CreateProperties(ani_env* env, const sptr<Window>& window);
     static uint32_t GetColorFromAni(ani_env* env, const char* name,
