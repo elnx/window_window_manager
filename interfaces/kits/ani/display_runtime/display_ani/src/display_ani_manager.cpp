@@ -692,6 +692,62 @@ void DisplayManagerAni::OnMakeUnique(ani_env* env, ani_long screenId)
     }
 }
 
+void DisplayManagerAni::AddVirtualScreenBlocklist(ani_env* env, ani_object windowIdsObj, ani_long nativeObj)
+{
+    TLOGI(WmsLogTag::DMS, "[ANI] begin");
+    if (env == nullptr) {
+        TLOGE(WmsLogTag::DMS, "[ANI] env is nullptr");
+        return;
+    }
+    DisplayManagerAni* displayManagerAni = reinterpret_cast<DisplayManagerAni*>(nativeObj);
+    displayManagerAni->OnAddVirtualScreenBlocklist(env, windowIdsObj);
+}
+ 
+void DisplayManagerAni::OnAddVirtualScreenBlocklist(ani_env* env, ani_object windowIdsObj)
+{
+    TLOGI(WmsLogTag::DMS, "[ANI] begin");
+    std::vector<int32_t> persistentIds;
+    ani_status ret = DisplayAniUtils::GetAniArrayInt(env, windowIdsObj, persistentIds);
+    if (ANI_OK != ret) {
+        TLOGE(WmsLogTag::DMS, "[ANI] GetAniArrayInt fail");
+        return;
+    }
+    auto res = DM_JS_TO_ERROR_CODE_MAP.at(
+        SingletonContainer::Get<ScreenManager>().AddVirtualScreenBlockList(persistentIds));
+    if (res != DmErrorCode::DM_OK) {
+        TLOGE(WmsLogTag::DMS, "[ANI] on add virtual screen blocklist failed.");
+        AniErrUtils::ThrowBusinessError(env, res, "OnAddVirtualScreenBlocklist failed.");
+    }
+}
+ 
+void DisplayManagerAni::RemoveVirtualScreenBlocklist(ani_env* env, ani_object windowIdsObj, ani_long nativeObj)
+{
+    TLOGI(WmsLogTag::DMS, "[ANI] begin");
+    if (env == nullptr) {
+        TLOGE(WmsLogTag::DMS, "[ANI] env is nullptr");
+        return;
+    }
+    DisplayManagerAni* displayManagerAni = reinterpret_cast<DisplayManagerAni*>(nativeObj);
+    displayManagerAni->OnRemoveVirtualScreenBlocklist(env, windowIdsObj);
+}
+ 
+void DisplayManagerAni::OnRemoveVirtualScreenBlocklist(ani_env* env, ani_object windowIdsObj)
+{
+    TLOGI(WmsLogTag::DMS, "[ANI] begin");
+    std::vector<int32_t> persistentIds;
+    ani_status ret = DisplayAniUtils::GetAniArrayInt(env, windowIdsObj, persistentIds);
+    if (ANI_OK != ret) {
+        TLOGE(WmsLogTag::DMS, "[ANI] GetAniArrayInt fail");
+        return;
+    }
+    auto res = DM_JS_TO_ERROR_CODE_MAP.at(
+        SingletonContainer::Get<ScreenManager>().RemoveVirtualScreenBlockList(persistentIds));
+    if (res != DmErrorCode::DM_OK) {
+        TLOGE(WmsLogTag::DMS, "[ANI] on remove virtual screen blocklist failed.");
+        AniErrUtils::ThrowBusinessError(env, res, "OnRemoveVirtualScreenBlocklist failed.");
+    }
+}
+
 void DisplayManagerAni::FinalizerDisplay(ani_env* env, ani_object displayObj, ani_long nativeObj)
 {
     TLOGI(WmsLogTag::DMS, "[ANI] DMS FinalizerDisplayNative begin");
