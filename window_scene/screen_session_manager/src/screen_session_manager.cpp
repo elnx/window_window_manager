@@ -1745,6 +1745,7 @@ void ScreenSessionManager::HandlePhysicalMirrorDisconnect(sptr<ScreenSession> sc
     bool phyMirrorEnable)
 {
     if (phyMirrorEnable) {
+        RecoveryResolutionEffect();
         NotifyCastWhenScreenConnectChange(false);
         FreeDisplayMirrorNodeInner(screenSession);
         isPhyScreenConnected_ = false;
@@ -2597,6 +2598,152 @@ DMError ScreenSessionManager::SetResolution(ScreenId screenId, uint32_t width, u
     NotifyScreenChanged(screenSession->ConvertToScreenInfo(), ScreenChangeEvent::CHANGE_MODE);
     NotifyDisplayChanged(screenSession->ConvertToDisplayInfo(), DisplayChangeEvent::DISPLAY_SIZE_CHANGED);
     return DMError::DM_OK;
+}
+
+bool ScreenSessionManager::GetResulotionEffectFlag()
+{
+    std::lock_guard<std::mutex> lock(setResulotionEffectFlagMutex_);
+    return curResolutionEffectEnable_;
+}
+
+void ScreenSessionManager::SetResulotionEffectFlag(bool enable) {
+    std::lock_guard<std::mutex> lock(setResulotionEffectFlagMutex_);
+    curResolutionEffectEnable_ = enable;
+}
+
+bool ScreenSessionManager::HandleResolutionEffectChange()
+{
+    TLOGI(WmsLogTag::DMS, "start");
+    if (!g_isPcDevice || FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
+        TLOGI(WmsLogTag::DMS, "not support");
+        return false;
+    }
+    sptr<ScreenSession> internalSession = nullptr;
+    sptr<ScreenSession> externalSession = nullptr;
+    bool effectFlag = false;
+    ScreenSettingHelper::GetResolutionEffect(effectFlag);
+    GetInternalAndExternalSession(internalSession, externalSession);
+    if (!internalSession || !externalSession ||
+        externalSession->GetScreenCombination() != ScreenCombination::SCREEN_MIRROR) {
+        TLOGI(WmsLogTag::DMS, "Session null or not mirror");
+        RecoveryResolutionEffect();
+        return false;
+    }
+
+    uint32_t innerWidth = internalSession->GetScreenProperty().GetScreenRealWidth();
+    uint32_t innerHeight = internalSession->GetScreenProperty().GetScreenRealHeight();
+    uint32_t externalWidth = externalSession->GetScreenProperty().GetScreenRealWidth();
+    uint32_t externalHeight = externalSession->GetScreenProperty().GetScreenRealHeight();
+    uint32_t toWidth = innerWidth;
+    uint32_t toHeight = innerHeight;
+    if (innerHeight == 0 || externalHeight == 0) {
+        return false;
+    }
+    float innerResolution = static_cast<float>(innerWidth) / innerHeight;
+    float externalResolution = static_cast<float>(externalWidth) / externalHeight;
+    float diffResolution = innerResolution - externalResolution;
+
+    if (effectFlag && std::fabs(diffResolution) >= FLT_EPSILON) {
+        if (externalResolution > innerResolution ) {
+            toHeight = static_cast<uint32_t>(innerWidth / externalResolution);
+        } else {
+            toWidth = static_cast<uint32_t>(innerHeight * externalResolution);
+        }
+        SetResulotionEffectFlag(true);
+    } else {
+        SetResulotionEffectFlag(false);
+    }
+    SetResolutionEffect(internalSession->GetScreenId(), toWidth, toHeight);
+    return true;
+}
+
+bool ScreenSessionManager::SetResolutionEffect(ScreenId screenId,  uint32_t width, uint32_t height)
+{
+    TLOGI(WmsLogTag::DMS, "change resolution according to extend screen when in mirror screen combination: "
+        "%{public}" PRIu64 " %{public}d %{public}d", screenId, width, height);
+    if (!g_isPcDevice || FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
+        TLOGI(WmsLogTag::DMS, "not support");
+        return false;
+    }
+    sptr<ScreenSession> internalSession = nullptr;
+    sptr<ScreenSession> externalSession = nullptr;
+    GetInternalAndExternalSession(internalSession, externalSession);
+    if (!externalSession ||
+        externalSession->GetScreenCombination() != ScreenCombination::SCREEN_MIRROR) {
+        return false;
+    }
+    if (!internalSession || internalSession->GetScreenId() != screenId) {
+        TLOGI(WmsLogTag::DMS, "only internal session valid");
+        return false;
+    }
+    uint32_t realWidth = internalSession->GetScreenProperty().GetScreenRealWidth();
+    uint32_t realHeight = internalSession->GetScreenProperty().GetScreenRealHeight();
+    // 居中显示
+    DMRect toRect = {
+        std::floor((realWidth - width) / 2),
+        std::floor((realHeight - height) / 2),
+        width,
+        height
+    };
+    TLOGI(WmsLogTag::DMS, "toRect %{public}d %{public}d %{public}d %{public}d",
+        toRect.posX_, toRect.posY_, toRect.width_, toRect.height_);
+    // 内屏显示区域设置
+    internalSession->UpdatePropertyByResolution(toRect);
+    internalSession->PropertyChange(internalSession->GetScreenProperty(), ScreenPropertyChangeReason::CHANGE_MODE);
+    NotifyScreenChanged(internalSession->ConvertToScreenInfo(), ScreenChangeEvent::CHANGE_MODE);
+    NotifyDisplayChanged(internalSession->ConvertToDisplayInfo(), DisplayChangeEvent::DISPLAY_SIZE_CHANGED);
+    //无效区域填黑
+    auto displaynode = internalSession->GetDisplayNode();
+    displaynode->SetClipToBounds(true);
+    RSTransactionAdapter::FlushImplicitTransaction(internalSession->GetRSUIContext());
+    //RS侧SLR未适配，外屏显示会偏移需设置外屏投屏区域，适配后会下掉
+    OHOS::Rect rsRect = {toRect.posX_, toRect.posY_, width, height};
+    if (!GetResulotionEffectFlag()) {
+        rsRect = {0, 0, 0, 0};
+    }
+    rsInterface_.SetMirrorScreenVisibleRect(externalSession->GetScreenId(), rsRect);
+    // 多模光标需要的参数
+    externalSession->UpdateMirrorWidth(toRect.width_);
+    externalSession->UpdateMirrorHeight(toRect.height_);
+    NotifyScreenModeChange();
+    return true;
+}
+
+bool ScreenSessionManager::RecoveryResolutionEffect()
+{
+    TLOGI(WmsLogTag::DMS, "recovery inner and external screen resolution");
+    if (!g_isPcDevice || FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
+        TLOGI(WmsLogTag::DMS, "not support");
+        return false;
+    }
+    sptr<ScreenSession> internalSession = nullptr;
+    sptr<ScreenSession> externalSession = nullptr;
+    GetInternalAndExternalSession(internalSession, externalSession);
+    if (!GetResulotionEffectFlag() || !internalSession) {
+        return false;
+    }
+    DMRect RealResolutionRect = { 0, 0,
+        internalSession->GetScreenProperty().GetScreenRealWidth(),
+        internalSession->GetScreenProperty().GetScreenRealHeight()};
+    TLOGI(WmsLogTag::DMS, "RealResolutionRect %{public}d %{public}d %{public}d %{public}d",
+        RealResolutionRect.posX_, RealResolutionRect.posY_, RealResolutionRect.width_, RealResolutionRect.height_);  
+    internalSession->UpdatePropertyByResolution(RealResolutionRect);
+    internalSession->PropertyChange(internalSession->GetScreenProperty(), ScreenPropertyChangeReason::CHANGE_MODE);
+    NotifyScreenChanged(internalSession->ConvertToScreenInfo(), ScreenChangeEvent::CHANGE_MODE);
+    NotifyDisplayChanged(internalSession->ConvertToDisplayInfo(), DisplayChangeEvent::DISPLAY_SIZE_CHANGED);
+    auto displaynode = internalSession->GetDisplayNode();
+    displaynode->SetClipToBounds(false);
+    RSTransactionAdapter::FlushImplicitTransaction(internalSession->GetRSUIContext());
+
+    if (externalSession) {
+        OHOS::Rect rsRect = {0, 0, 0, 0};
+        rsInterface_.SetMirrorScreenVisibleRect(externalSession->GetScreenId(), rsRect);
+        externalSession->UpdateMirrorWidth(externalSession->GetScreenProperty().GetScreenRealWidth());
+        externalSession->UpdateMirrorHeight(externalSession->GetScreenProperty().GetScreenRealHeight());
+    }
+    NotifyScreenModeChange();
+    SetResulotionEffectFlag(false);
+    return true;
 }
 
 DMError ScreenSessionManager::GetDensityInCurResolution(ScreenId screenId, float& virtualPixelRatio)
@@ -4260,6 +4407,7 @@ void ScreenSessionManager::BootFinishedCallback(const char *key, const char *val
             that.foldScreenPowerInit_();
         }
         that.RegisterSettingRotationObserver();
+        that.RegisterSettingResolutionEffectObserver();
         if (that.defaultDpi) {
             auto ret = ScreenSettingHelper::SetSettingDefaultDpi(that.defaultDpi, SET_SETTING_DPI_KEY);
             if (!ret) {
@@ -4310,6 +4458,22 @@ void ScreenSessionManager::SetRotateLockedFromSettingData()
         TLOGI(WmsLogTag::DMS, "get islocked success");
         SetScreenRotationLockedFromJs(islocked);
     }
+}
+
+void ScreenSessionManager::RegisterSettingResolutionEffectObserver()
+{
+    TLOGI(WmsLogTag::DMS, "Register Setting Observer");
+    SettingObserver::UpdateFunc updateFunc = [&](const std::string& key) { SetResolutionEffectFromSettingData(); };
+    ScreenSettingHelper::RegisterSettingResolutionEffectObserver(updateFunc);
+}
+
+void ScreenSessionManager::SetResolutionEffectFromSettingData()
+{
+    TLOGI(WmsLogTag::DMS, "update");
+    bool enable = false;
+    ScreenSettingHelper::GetResolutionEffect(enable);
+    TLOGI(WmsLogTag::DMS, "update ResolutionEffect enable: %{public}u", enable);
+    HandleResolutionEffectChange();
 }
 
 void ScreenSessionManager::RegisterSettingDpiObserver()
@@ -9033,6 +9197,8 @@ void ScreenSessionManager::SwitchScbNodeHandle(int32_t newUserId, int32_t newScb
     }
     currentUserId_ = newUserId;
     currentScbPId_ = newScbPid;
+    ScreenSettingHelper::UnregisterSettingResolutionEffectObserver();
+    RegisterSettingResolutionEffectObserver();
     scbSwitchCV_.notify_all();
     oldScbDisplayMode_ = GetFoldDisplayMode();
 #endif
