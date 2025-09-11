@@ -724,6 +724,26 @@ void ScreenSession::UpdatePropertyByResolution(uint32_t width, uint32_t height)
     property_.SetBounds(screenBounds);
 }
 
+void ScreenSession::UpdatePropertyByResolution(const DMRect& rect)
+{
+    auto screenBounds = property_.GetBounds();
+    screenBounds.rect_.left_ = rect.posX_;
+    screenBounds.rect_.top_ = rect.posY_;
+    screenBounds.rect_.width_ = rect.width_;
+    screenBounds.rect_.height_ = rect.height_;
+    property_.SetBounds(screenBounds);
+    // 多模触屏判断是否是有效区域用
+    property_.SetValidWidth(rect.width_);
+    property_.SetValidHeight(rect.height_);
+    property_.SetInputOffset(rect.posX_, rect.posY_);
+    // 多模触屏用于计算原始屏幕大小，配合上述参数计算缩放用
+    property_.SetScreenAreaWidth(rect.width_);
+    property_.SetScreenAreaHeight(rect.height_);
+    // 多模光标用于计算内屏有效区域
+    property_.SetMirrorWidth(rect.width_);
+    property_.SetMirrorHeight(rect.height_);
+}
+
 void ScreenSession::UpdatePropertyByFakeBounds(uint32_t width, uint32_t height)
 {
     auto screenFakeBounds = property_.GetFakeBounds();
