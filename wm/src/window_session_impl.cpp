@@ -1495,22 +1495,30 @@ void WindowSessionImpl::ApplyAnimationSpeedMultiplier(float multiplier)
             TLOGW(WmsLogTag::WMS_ANIMATION, "%{public}s: window is nullptr", where);
             return;
         }
-        for (const auto& [_, pair] : windowSessionMap_) {
-            auto& WindowSession = pair.second;
-            if (WindowSession) {
-                auto rsUIContext = WindowSession->GetRSUIContext();
-                auto implicitAnimator = rsUIContext ? rsUIContext->GetImplicitAnimator() : nullptr;
-                if (implicitAnimator == nullptr) {
-                    TLOGE(WmsLogTag::WMS_ANIMATION, "Failed to open implicit animtion");
-                    continue;
-                }
-                implicitAnimator->ApplyAnimationSpeedMultiplier(multiplier);
-            }
-        }
+
+        ApplyToAllWindowSessions(multiplier);
+        
         isEnableAnimationSpeedMultiplier.store(!FoldScreenStateInternel::FloatEqualAbs(multiplier, 1.0f));
         animationSpeedMultiplier.store(multiplier);
     };
     handler_->PostTask(task, where, 0, AppExecFwk::EventQueue::Priority::HIGH);
+}
+
+void WindowSessionImpl::ApplyToAllWindowSessions(float multiplier)
+{
+    for (const auto& [_, pair] : windowSessionMap_) {
+        auto& WindowSession = pair.second;
+        if (!WindowSession) {
+            continue;
+        }
+        auto rsUIContext = WindowSession->GetRSUIContext();
+        auto implicitAnimator = rsUIContext ? rsUIContext->GetImplicitAnimator() : nullptr;
+        if (implicitAnimator == nullptr) {
+            TLOGE(WmsLogTag::WMS_ANIMATION, "Failed to open implicit animtion");
+            continue;
+        }
+        implicitAnimator->ApplyAnimationSpeedMultiplier(multiplier);
+    }
 }
 
 void WindowSessionImpl::CopyUniqueDensityParameter(sptr<WindowSessionImpl> parentWindow)

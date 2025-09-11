@@ -225,6 +225,7 @@ public:
     void UpdateDensity() override;
     void SetUniqueVirtualPixelRatio(bool useUniqueDensity, float virtualPixelRatio) override;
     void ApplyAnimationSpeedMultiplier(float multiplier) override;
+    void ApplyToAllWindowSessions(float multiplier);
     WSError UpdateOrientation() override;
     WSError UpdateDisplayId(uint64_t displayId) override;
     WSError UpdateFocus(bool focus) override;
