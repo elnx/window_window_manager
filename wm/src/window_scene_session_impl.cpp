@@ -686,7 +686,7 @@ void WindowSceneSessionImpl::ApplyAnimationSpeedMultiplierIfEnabled()
         return;
     }
     auto rsUIContext = WindowSessionImpl::GetRSUIContext();
-    auto implicitAnimator = rsUIContext ? rsUIContext->GetImplicitAnimator() : nullptr;
+    auto implicitAnimator = rsUIContext ? rsUIContext->GetRSImplicitAnimator() : nullptr;
     if (implicitAnimator != nullptr) {
         implicitAnimator->ApplyAnimationSpeedMultiplier(animationSpeedMultiplier.load());
     }

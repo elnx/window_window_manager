@@ -1512,7 +1512,7 @@ void WindowSessionImpl::ApplyToAllWindowSessions(float multiplier)
             continue;
         }
         auto rsUIContext = WindowSession->GetRSUIContext();
-        auto implicitAnimator = rsUIContext ? rsUIContext->GetImplicitAnimator() : nullptr;
+        auto implicitAnimator = rsUIContext ? rsUIContext->GetRSImplicitAnimator() : nullptr;
         if (implicitAnimator == nullptr) {
             TLOGE(WmsLogTag::WMS_ANIMATION, "Failed to open implicit animtion");
             continue;
