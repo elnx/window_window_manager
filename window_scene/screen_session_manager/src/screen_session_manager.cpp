@@ -1540,11 +1540,11 @@ void ScreenSessionManager::ResetInternalScreenSession(sptr<ScreenSession>& inner
     ScreenId externalRSId = externalScreen->GetRSScreenId();
     if (mainNode != nullptr) {
         mainNode->SetScreenId(externalRSId);
-        SetScreenOffsetInner(externalRSId, 0, 0);
+        mainNode->SetDisplayOffset(0, 0);
     }
     if (extendNode != nullptr) {
         extendNode->SetScreenId(innerRSId);
-        SetScreenOffsetInner(innerRSId, 0, 0);
+        extendNode->SetDisplayOffset(0, 0);
     }
     RSTransactionAdapter::FlushImplicitTransaction(
         {innerScreen->GetRSUIContext(), externalScreen->GetRSUIContext()});
@@ -5303,12 +5303,11 @@ DMError ScreenSessionManager::MakeExpand(std::vector<ScreenId> screenId,
     std::shared_ptr<RSDisplayNode> rsDisplayNode;
     std::vector<Point> points;
     for (uint32_t i = 0; i < allExpandScreenIds.size(); i++) {
-        ScreenId expandScreenId = allExpandScreenIds[i];
-        rsDisplayNode = GetRSDisplayNodeByScreenId(expandScreenId);
-        points.emplace_back(pointsMap[expandScreenId]);
+        rsDisplayNode = GetRSDisplayNodeByScreenId(allExpandScreenIds[i]);
+        points.emplace_back(pointsMap[allExpandScreenIds[i]]);
         if (rsDisplayNode != nullptr) {
-            SetScreenOffsetInner(expandScreenId, pointsMap[allExpandScreenIds[i]].posX_,
-                pointsMap[allExpandScreenIds[i]].posY_)
+            rsDisplayNode->SetDisplayOffset(pointsMap[allExpandScreenIds[i]].posX_,
+                pointsMap[allExpandScreenIds[i]].posY_);
         }
     }
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "dms:MakeExpand");
@@ -9179,8 +9178,8 @@ void ScreenSessionManager::SetMultiScreenRelativePositionInner(sptr<ScreenSessio
     std::shared_ptr<RSDisplayNode> firstDisplayNode = firstScreenSession->GetDisplayNode();
     std::shared_ptr<RSDisplayNode> secondDisplayNode = secondScreenSession->GetDisplayNode();
     if (firstDisplayNode && secondDisplayNode) {
-        SetScreenOffsetInner(firstScreenSession->GetScreenId(), mainScreenOptions.startX_, mainScreenOptions.startY_);
-        SetScreenOffsetInner(secondScreenSession->GetScreenId(), secondScreenOption.startX_, secondScreenOption.startY_);
+        firstDisplayNode->SetDisplayOffset(mainScreenOptions.startX_, mainScreenOptions.startY_);
+        secondDisplayNode->SetDisplayOffset(secondScreenOption.startX_, secondScreenOption.startY_);
     } else {
         TLOGW(WmsLogTag::DMS, "DisplayNode is null");
     }
@@ -9206,8 +9205,7 @@ void ScreenSessionManager::SetRelativePositionForDisconnect(MultiScreenPositionO
         ScreenPropertyChangeReason::RELATIVE_POSITION_CHANGE);
     std::shared_ptr<RSDisplayNode> defaultDisplayNode = defaultScreenSession->GetDisplayNode();
     if (defaultDisplayNode) {
-        SetScreenOffsetInner(defaultScreenSession->GetScreenId(),
-            defaultScreenOptions.startX_, defaultScreenOptions.startY_);
+        defaultDisplayNode->SetDisplayOffset(defaultScreenOptions.startX_, defaultScreenOptions.startY_);
     } else {
         TLOGW(WmsLogTag::DMS, "DisplayNode is null");
     }
@@ -10233,16 +10231,5 @@ DMError ScreenSessionManager::SetPrimaryDisplaySystemDpi(float virtualPixelRatio
         displayInfo->GetDisplayId(), screenSession->GetDensityInCurResolution());
     screenSession->SetDensityInCurResolution(virtualPixelRatio);
     return DMError::DM_OK;
-}
-
-bool ScreenSessionManager::SetScreenOffsetInner(ScreenId screenId, float offsetX, float offsetY)
-{
-    sptr<ScreenSession> screenSession = GetScreenSession(screenId);
-    if (screenSession == nullptr) {
-        TLOGE(WmsLogTag::DMS, "screenSession is null.");
-        return;
-    }
-    RSInterfaces::GetInstance().SetScreenOffset(screenSession->rsId_, offsetX, offsetY);
-    return true;
 }
 } // namespace OHOS::Rosen
