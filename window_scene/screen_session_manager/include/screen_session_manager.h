@@ -932,10 +932,10 @@ private:
     bool RecoveryResolutionEffect();
     void RegisterSettingResolutionEffectObserver();
     void SetResolutionEffectFromSettingData();
-    std::mutex setResulotionEffectFlagMutex_;
+    std::mutex setResolutionEffectFlagMutex_;
     bool curResolutionEffectEnable_ = false;
-    bool GetResulotionEffectFlag();
-    void SetResulotionEffectFlag(bool enable);
+    bool GetResolutionEffectFlag();
+    void SetResolutionEffectFlag(bool enable);
 
 private:
     class ScbClientListenerDeathRecipient : public IRemoteObject::DeathRecipient {
