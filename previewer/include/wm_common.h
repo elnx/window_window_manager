@@ -816,6 +816,56 @@ struct Rect {
 inline constexpr Rect Rect::EMPTY_RECT { 0, 0, 0, 0 };
 
 /**
+ * @struct WindowDecoration
+ *
+ * @brief Represents the window decoration thickness (non-drawable area).
+ *        In general, the top decoration includes the title bar.
+ */
+struct WindowDecoration
+{
+    uint32_t left = 0;
+    uint32_t top = 0;
+    uint32_t right = 0;
+    uint32_t bottom = 0;
+
+    /**
+     * @brief Calculate the total horizontal decoration.
+     */
+    uint32_t Horizontal() const { return left + right; }
+
+    /**
+     * @brief Calculate the total vertical decoration.
+     */
+    uint32_t Vertical() const { return top + bottom; }
+
+    std::string ToString() const
+    {
+        std::ostringstream oss;
+        oss << "[" << left << " " << top << " " << right << " " << bottom << "]";
+        return oss.str();
+    }
+};
+
+/**
+ * @brief Compute window decoration sizes from window rect and drawble rect.
+ * @param winRect  The full window rectangle (including borders).
+ * @param drawbleRect The drawble rectangle (inside borders).
+ * @return WindowDecoration
+ */
+inline WindowDecoration ComputeWindowDecoration(
+    const Rect& winRect, const Rect& drawbleRect)
+{
+    int left   = std::max(0, drawbleRect.posX_ - winRect.posX_);
+    int top    = std::max(0, drawbleRect.posY_ - winRect.posY_);
+    int right  = std::max(0, (winRect.posX_ + winRect.width_) -
+                             (drawbleRect.posX_ + drawbleRect.width_));
+    int bottom = std::max(0, (winRect.posY_ + winRect.height_) -
+                             (drawbleRect.posY_ + drawbleRect.height_));
+
+    return {left, top, right, bottom};
+}
+
+/**
  * @struct SystemBarProperty
  *
  * @brief Property of system bar.

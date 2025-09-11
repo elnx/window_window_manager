@@ -1409,6 +1409,7 @@ static WSError CheckAspectRatioValid(const sptr<SceneSession>& session, float ra
         return WSError::WS_ERROR_INVALID_PARAM;
     }
     auto limits = sessionProperty->GetWindowLimits();
+    // FIXME：需要改为
     if (session->IsDecorEnable()) {
         if (limits.minWidth_ && limits.maxHeight_ &&
             MathHelper::LessNotEqual(ratio, SessionUtils::ToLayoutWidth(limits.minWidth_, vpr) /
@@ -1431,6 +1432,37 @@ static WSError CheckAspectRatioValid(const sptr<SceneSession>& session, float ra
             WLOGE("Failed, because aspectRatio is bigger than maxWidth/minHeight");
             return WSError::WS_ERROR_INVALID_PARAM;
         }
+    }
+    return WSError::WS_OK;
+}
+
+static WSError CheckAspectRatioValid(
+    const sptr<SceneSession>& session, float ratio, const WindowDecoration& decoration)
+{
+    if (MathHelper::NearZero(ratio)) {
+        return WSError::WS_OK;
+    }
+    if (!session) {
+        return WSError::WS_ERROR_INVALID_PARAM;
+    }
+    auto sessionProperty = session->GetSessionProperty();
+    if (!sessionProperty) {
+        return WSError::WS_ERROR_INVALID_PARAM;
+    }
+    auto limits = sessionProperty->GetWindowLimits();
+    uint32_t horizontal = session->IsDecorEnable() ? decoration.Horizontal() : 0;
+    uint32_t vertical = session->IsDecorEnable() ? decoration.Vertical() : 0;
+    float minValidRatio = (limits.minWidth_ - horizontal) / (limits.maxHeight_ - vertical);
+    if (MathHelper::LessNotEqual(ratio, minValidRatio)) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "aspectRatio(%{public}f) is smaller than minValidRatio(%{public}f)",
+            ratio, minValidRatio);
+        return WSError::WS_ERROR_INVALID_PARAM;
+    }
+    float maxValidRatio = (limits.maxWidth_ - horizontal) / (limits.minHeight_ - vertical);
+    if (MathHelper::GreatNotEqual(ratio, maxValidRatio)) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "aspectRatio(%{public}f) is bigger than maxValidRatio(%{public}f)",
+            ratio, maxValidRatio);
+        return WSError::WS_ERROR_INVALID_PARAM;
     }
     return WSError::WS_OK;
 }
@@ -1466,6 +1498,41 @@ WSError SceneSession::SetAspectRatio(float ratio)
             TLOGNI(WmsLogTag::WMS_LAYOUT, "%{public}s After adjusting, the id:%{public}d, the adjusted rect:%{public}s",
                 where, session->GetPersistentId(), adjustedRect.ToString().c_str());
             session->NotifySessionRectChange(adjustedRect, SizeChangeReason::RESIZE);
+        }
+        return WSError::WS_OK;
+    }, __func__);
+}
+
+WSError SceneSession::SetContentAspectRatio(
+    float ratio, bool isPersistent, bool needUpdateRect, const WindowDecoration& decoration)
+{
+    return PostTask([weakThis = wptr(this), ratio, isPersistent, needUpdateRect, decoration, where = __func__] {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s: session is null", where);
+            return WSError::WS_ERROR_DESTROYED_OBJECT;
+        }
+        WSError ret = CheckAspectRatioValid(session, ratio, decoration);
+        if (ret != WSError::WS_OK) {
+            return ret;
+        }
+        session->Session::SetAspectRatio(ratio);
+        if (session->moveDragController_) {
+            session->moveDragController_->SetAspectRatio(ratio);
+        }
+        if (isPersistent) {
+            session->SaveAspectRatio(ratio);
+        }
+        if (needUpdateRect) {
+            WSRect adjustedRect = session->GetSessionRect();
+            TLOGNI(WmsLogTag::WMS_LAYOUT, "%{public}s Before adjusting, the id:%{public}d, the current rect:%{public}s, "
+                "content ratio:%{public}f", where, session->GetPersistentId(), adjustedRect.ToString().c_str(), ratio);
+            if (session->layoutController_->AdjustRectByAspectRatio(adjustedRect, session->IsDecorEnable())) {
+                TLOGNI(WmsLogTag::WMS_LAYOUT,
+                    "%{public}s After adjusting, the id:%{public}d, the adjusted rect:%{public}s",
+                    where, session->GetPersistentId(), adjustedRect.ToString().c_str());
+                session->NotifySessionRectChange(adjustedRect, SizeChangeReason::RESIZE);
+            }
         }
         return WSError::WS_OK;
     }, __func__);

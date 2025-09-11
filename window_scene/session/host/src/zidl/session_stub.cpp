@@ -143,6 +143,8 @@ int SessionStub::ProcessRemoteRequest(uint32_t code, MessageParcel& data, Messag
             return HandleGetTargetOrientationConfigInfo(data, reply);
         case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_SET_ASPECT_RATIO):
             return HandleSetAspectRatio(data, reply);
+        case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_SET_CONTENT_ASPECT_RATIO):
+            return HandleSetContentAspectRatio(data, reply);
         case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_UPDATE_WINDOW_ANIMATION_FLAG):
             return HandleSetWindowAnimationFlag(data, reply);
         case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_UPDATE_CUSTOM_ANIMATION):
@@ -1243,6 +1245,37 @@ int SessionStub::HandleSetAspectRatio(MessageParcel& data, MessageParcel& reply)
     }
     WSError errCode = SetAspectRatio(ratio);
     reply.WriteUint32(static_cast<uint32_t>(errCode));
+    return ERR_NONE;
+}
+
+/** @note @window.layout */
+int SessionStub::HandleSetContentAspectRatio(MessageParcel& data, MessageParcel& reply)
+{
+    float ratio = 0.0f;
+    if (!data.ReadFloat(ratio)) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to read ratio");
+        return ERR_INVALID_DATA;
+    }
+    bool isPersistent = false;
+    if (!data.ReadBool(isPersistent)) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to read isPersistent");
+        return ERR_INVALID_DATA;
+    }
+    bool needUpdateRect = false;
+    if (!data.ReadBool(needUpdateRect)) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to read needUpdateRect");
+        return ERR_INVALID_DATA;
+    }
+    uint32_t left = 0;
+    uint32_t top = 0;
+    uint32_t right = 0;
+    uint32_t bottom = 0;
+    if (!data.ReadUint32(left) || !data.ReadUint32(top) || !data.ReadUint32(right) || !data.ReadUint32(bottom)) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to read decoration");
+        return ERR_INVALID_DATA;
+    }
+    WindowDecoration decoration{left, top, right, bottom};
+    SetContentAspectRatio(ratio, isPersistent, needUpdateRect, decoration);
     return ERR_NONE;
 }
 

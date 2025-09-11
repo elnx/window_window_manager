@@ -193,6 +193,22 @@ public:
      * @return Returns WSError::WS_OK if called success, otherwise failed.
      */
     virtual WSError SetAspectRatio(float ratio) { return WSError::WS_OK; }
+
+    /**
+     * @brief Sets the content aspect ratio of window.
+     *
+     * @param ratio Indicates the value of the aspect ratio (width divided by height).
+     * @param isPersistent Indicates whether to persist the aspect ratio across sessions.
+     * @param needUpdateRect Indicates whether to update the window rectangle after setting the aspect ratio.
+     * @param decoration Indicates the window decoration thickness.
+     * @return Returns WSError::WS_OK if called success, otherwise failed.
+     */
+    virtual WSError SetContentAspectRatio(
+        float ratio, bool isPersistent, bool needUpdateRect, const WindowDecoration& decoration)
+    {
+        return WSError::WS_OK;
+    }
+
     virtual WSError UpdateWindowAnimationFlag(bool needDefaultAnimationFlag) { return WSError::WS_OK; }
     virtual WSError UpdateWindowSceneAfterCustomAnimation(bool isAdd) { return WSError::WS_OK; }
 
