@@ -1486,6 +1486,33 @@ void WindowSessionImpl::SetUniqueVirtualPixelRatio(bool useUniqueDensity, float 
     }
 }
 
+void WindowSessionImpl::ApplyAnimationSpeedMultiplier(float multiplier)
+{
+    const char* const where = __func__;
+    auto task = [weakThis = wptr(this), multiplier, where, this] {
+        auto window = weakThis.promote();
+        if (window == nullptr) {
+            TLOGW(WmsLogTag::WMS_ANIMATION, "%{public}s: window is nullptr", where);
+            return;
+        }
+        for (const auto& [_, pair] : windowSessionMap_) {
+            auto& WindowSession = pair.second;
+            if (WindowSession) {
+                auto rsUIContext = WindowSession->GetRSUIContext();
+                auto implicitAnimator = rsUIContext ? rsUIContext->GetImplicitAnimator() : nullptr;
+                if (implicitAnimator == nullptr) {
+                    TLOGE(WmsLogTag::WMS_ANIMATION, "Failed to open implicit animtion");
+                    continue;
+                }
+                implicitAnimator->ApplyAnimationSpeedMultiplier(multiplier);
+            }
+        }
+        isEnableAnimationSpeedMultiplier.store(!FoldScreenStateInternel::FloatEqualAbs(multiplier, 1.0f));
+        animationSpeedMultiplier.store(multiplier);
+    };
+    handler_->PostTask(task, where, 0, AppExecFwk::EventQueue::Priority::HIGH);
+}
+
 void WindowSessionImpl::CopyUniqueDensityParameter(sptr<WindowSessionImpl> parentWindow)
 {
     if (parentWindow) {
