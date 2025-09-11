@@ -4001,7 +4001,7 @@ void Session::NotifyOccupiedAreaChangeInfo(sptr<OccupiedAreaChangeInfo> info,
         TLOGD(WmsLogTag::WMS_KEYBOARD, "session stage is nullptr");
         return;
     }
-    if(state_ == SessionState::STATE_DISCONNECT){
+    if(state_ == SessionState::STATE_DISCONNECT) {
         TLOGD(WmsLogTag::WMS_KEYBOARD, "session is disconnect");
         return;
     }
