@@ -352,18 +352,20 @@ HWTEST_F(SceneSessionTest4, RequestSessionBack, TestSize.Level1)
     info.abilityName_ = "RequestSessionBack";
     info.bundleName_ = "RequestSessionBack";
     sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(nullptr, session);
     NotifyBackPressedFunc func = [](const bool needMoveToBackground) {
         return;
     };
     session->backPressedFunc_ = func;
+    session->SetLeashWinSurfaceNode(nullptr);
+    EXPECT_EQ(nullptr, session->GetLeashWinShadowSurfaceNode());
     EXPECT_EQ(WSError::WS_OK, session->RequestSessionBack(true));
 
     struct RSSurfaceNodeConfig config;
     std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Create(config);
     EXPECT_NE(nullptr, surfaceNode);
     session->SetLeashWinSurfaceNode(surfaceNode);
-    ASSERT_EQ(WSError::WS_OK, session->RequestSessionBack(true));
+    EXPECT_NE(nullptr, session->GetLeashWinShadowSurfaceNode());
+    EXPECT_EQ(WSError::WS_OK, session->RequestSessionBack(true));
 }
 
 /**
@@ -734,13 +736,15 @@ HWTEST_F(SceneSessionTest4, HandleLayoutAvoidAreaUpdate, TestSize.Level1)
     EXPECT_EQ(WSError::WS_OK, session->HandleLayoutAvoidAreaUpdate(AvoidAreaType::TYPE_SYSTEM));
     EXPECT_EQ(WSError::WS_OK, session->HandleLayoutAvoidAreaUpdate(AvoidAreaType::TYPE_NAVIGATION_INDICATOR));
 
-    session->isAINavigationBarAvoidAreaValid_ = [](const AvoidArea& avoidArea, int32_t sessionBottom) {
+    session->isAINavigationBarAvoidAreaValid_ = [](DisplayId displayId,
+        const AvoidArea& avoidArea, int32_t sessionBottom) {
         return true;
     };
     EXPECT_EQ(WSError::WS_OK, session->HandleLayoutAvoidAreaUpdate(AvoidAreaType::TYPE_END));
     EXPECT_EQ(WSError::WS_OK, session->HandleLayoutAvoidAreaUpdate(AvoidAreaType::TYPE_NAVIGATION_INDICATOR));
 
-    session->isAINavigationBarAvoidAreaValid_ = [](const AvoidArea& avoidArea, int32_t sessionBottom) {
+    session->isAINavigationBarAvoidAreaValid_ = [](DisplayId displayId,
+        const AvoidArea& avoidArea, int32_t sessionBottom) {
         return false;
     };
     EXPECT_EQ(WSError::WS_OK, session->HandleLayoutAvoidAreaUpdate(AvoidAreaType::TYPE_END));

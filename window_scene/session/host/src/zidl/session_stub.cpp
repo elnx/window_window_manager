@@ -496,6 +496,7 @@ int SessionStub::HandleConnect(MessageParcel& data, MessageParcel& reply)
         reply.WriteUint32(static_cast<uint32_t>(property->GetRequestedOrientation()));
         reply.WriteUint32(static_cast<uint32_t>(property->GetUserRequestedOrientation()));
         reply.WriteString(property->GetAppInstanceKey());
+        reply.WriteInt32(property->GetAppIndex());
         reply.WriteBool(property->GetDragEnabled());
         reply.WriteBool(property->GetIsAtomicService());
         reply.WriteBool(property->GetIsAbilityHook());
@@ -507,6 +508,7 @@ int SessionStub::HandleConnect(MessageParcel& data, MessageParcel& reply)
         reply.WriteString(property->GetAncoRealBundleName());
         MissionInfo missionInfo = property->GetMissionInfo();
         reply.WriteParcelable(&missionInfo);
+        reply.WriteBool(property->GetIsShowDecorInFreeMultiWindow());
     }
     reply.WriteUint32(static_cast<uint32_t>(errCode));
     return ERR_NONE;

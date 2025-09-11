@@ -761,6 +761,8 @@ public:
      */
     std::shared_ptr<RSUIContext> GetRSUIContext(const char* caller = "");
 
+    WSError SetIsShowDecorInFreeMultiWindow(bool isShow);
+
 protected:
     class SessionLifeCycleTask : public virtual RefBase {
     public:
@@ -814,6 +816,13 @@ protected:
         handler_->PostSyncTask(std::move(syncTask), name, AppExecFwk::EventQueue::Priority::IMMEDIATE);
         return ret;
     }
+    /*
+     * Window shadow surfaceNode
+     */
+    std::shared_ptr<RSSurfaceNode> GetShadowSurfaceNode() const;
+    std::shared_ptr<RSSurfaceNode> GetLeashWinShadowSurfaceNode() const;
+    std::shared_ptr<RSUIContext> GetRSShadowContext() const;
+    std::shared_ptr<RSUIContext> GetRSLeashWinShadowContext() const;
 
     static std::shared_ptr<AppExecFwk::EventHandler> mainHandler_;
     int32_t persistentId_ = INVALID_SESSION_ID;
@@ -822,6 +831,7 @@ protected:
     std::recursive_mutex sessionInfoMutex_;
     mutable std::mutex surfaceNodeMutex_;
     std::shared_ptr<RSSurfaceNode> surfaceNode_;
+    std::shared_ptr<RSSurfaceNode> shadowSurfaceNode_;
     mutable std::mutex snapshotMutex_;
     std::shared_ptr<Media::PixelMap> snapshot_;
     sptr<ISessionStage> sessionStage_;
@@ -1086,6 +1096,7 @@ private:
     sptr<IPatternDetachCallback> detachCallback_ = nullptr;
 
     std::shared_ptr<RSSurfaceNode> leashWinSurfaceNode_;
+    std::shared_ptr<RSSurfaceNode> leashWinShadowSurfaceNode_;
     mutable std::mutex leashWinSurfaceNodeMutex_;
     DetectTaskInfo detectTaskInfo_;
     mutable std::shared_mutex detectTaskInfoMutex_;

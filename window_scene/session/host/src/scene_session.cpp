@@ -453,8 +453,10 @@ WSError SceneSession::ForegroundTask(const sptr<WindowSessionProperty>& property
             TLOGNI(WmsLogTag::WMS_LIFE,
                 "%{public}s foreground specific callback does not take effect, callback function null", where);
         }
-        if (session->isUIFirstEnabled_ && leashWinSurfaceNode) {
-            leashWinSurfaceNode->SetForceUIFirst(false);
+        auto leashWinShadowSurfaceNode = session->GetLeashWinShadowSurfaceNode();
+        if (session->isUIFirstEnabled_ && leashWinShadowSurfaceNode) {
+            AutoRSTransaction trans(session->GetRSLeashWinShadowContext());
+            leashWinShadowSurfaceNode->SetForceUIFirst(false);
             session->isUIFirstEnabled_ = false;
         }
         return WSError::WS_OK;
@@ -2269,7 +2271,7 @@ WSError SceneSession::HandleLayoutAvoidAreaUpdate(AvoidAreaType avoidAreaType)
         // code below aims to check if ai bar avoid area reaches window rect's bottom
         // it should not be removed until unexpected window rect update issues were solved
         if (avoidAreaType == AvoidAreaType::TYPE_NAVIGATION_INDICATOR && isAINavigationBarAvoidAreaValid_ &&
-            !isAINavigationBarAvoidAreaValid_(area, GetSessionRect().height_)) {
+            !isAINavigationBarAvoidAreaValid_(GetSessionProperty()->GetDisplayId(), area, GetSessionRect().height_)) {
             TLOGE(WmsLogTag::WMS_IMMS, "ai bar avoid area dose not reach the bottom of the rect");
             return WSError::WS_OK;
         }
@@ -2285,7 +2287,8 @@ WSError SceneSession::HandleLayoutAvoidAreaUpdate(AvoidAreaType avoidAreaType)
             // code below aims to check if ai bar avoid area reaches window rect's bottom
             // it should not be removed until unexpected window rect update issues were solved
             if (type == AvoidAreaType::TYPE_NAVIGATION_INDICATOR && isAINavigationBarAvoidAreaValid_ &&
-                !isAINavigationBarAvoidAreaValid_(area, GetSessionRect().height_)) {
+                !isAINavigationBarAvoidAreaValid_(GetSessionProperty()->GetDisplayId(),
+                    area, GetSessionRect().height_)) {
                 TLOGE(WmsLogTag::WMS_IMMS, "ai bar avoid area dose not reach the bottom "
                     "of the rect while traversing all avoid area type");
                 continue;
@@ -2909,7 +2912,8 @@ WSError SceneSession::GetAllAvoidAreas(std::map<AvoidAreaType, AvoidArea>& avoid
             // it should not be removed until unexpected window rect update issues were solved
             if (type == AvoidAreaType::TYPE_NAVIGATION_INDICATOR) {
                 if (session->isAINavigationBarAvoidAreaValid_ &&
-                    !session->isAINavigationBarAvoidAreaValid_(area, session->GetSessionRect().height_)) {
+                    !session->isAINavigationBarAvoidAreaValid_(session->GetSessionProperty()->GetDisplayId(),
+                        area, session->GetSessionRect().height_)) {
                     continue;
                 }
             }
@@ -3398,15 +3402,15 @@ WSError SceneSession::RequestSessionBack(bool needMoveToBackground)
             return WSError::WS_DO_NOTHING;
         }
         if (g_enableForceUIFirst) {
-            AutoRSTransaction trans(session->GetRSUIContext());
-            auto leashWinSurfaceNode = session->GetLeashWinSurfaceNode();
-            if (leashWinSurfaceNode) {
-                leashWinSurfaceNode->SetForceUIFirst(true);
+            auto leashWinShadowSurfaceNode = session->GetLeashWinShadowSurfaceNode();
+            if (leashWinShadowSurfaceNode) {
+                AutoRSTransaction trans(session->GetRSLeashWinShadowContext());
+                leashWinShadowSurfaceNode->SetForceUIFirst(true);
                 session->isUIFirstEnabled_ = true;
-                TLOGNI(WmsLogTag::WMS_EVENT, "%{public}s leashWinSurfaceNode_ SetForceUIFirst id:%{public}u!",
+                TLOGNI(WmsLogTag::WMS_EVENT, "%{public}s leashWinShadowSurfaceNode_ SetForceUIFirst id:%{public}u!",
                     where, session->GetPersistentId());
             } else {
-                TLOGNI(WmsLogTag::WMS_EVENT, "%{public}s failed, leashWinSurfaceNode_ null id:%{public}u",
+                TLOGNI(WmsLogTag::WMS_EVENT, "%{public}s failed, leashWinShadowSurfaceNode_ null id:%{public}u",
                     where, session->GetPersistentId());
             }
         }
@@ -3459,6 +3463,7 @@ void SceneSession::NotifySessionDisplayIdChange(uint64_t displayId)
         }
         if (session->sessionDisplayIdChangeFunc_) {
             session->sessionDisplayIdChangeFunc_(displayId);
+            session->HandleLayoutAvoidAreaUpdate();
         }
     }, __func__);
 }
@@ -4968,6 +4973,49 @@ bool SceneSession::IsAppOrLowerSystemSession() const
         return true;
     }
     return IsAppSession();
+}
+
+/** @note @window.focus */
+bool SceneSession::IsBlockingFocusFullScreenSystemPanel() const
+{
+    bool blockingFocus = GetBlockingFocus();
+    if (!blockingFocus) {
+        TLOGD(WmsLogTag::WMS_FOCUS, "not blocking focus window");
+        return false;
+    }
+    if (!(systemConfig_.IsPhoneWindow() || systemConfig_.IsPadWindow())) {
+        TLOGD(WmsLogTag::WMS_FOCUS, "device type unmatched");
+        return false;
+    }
+    WindowType windowType = GetWindowType();
+    //Get height and width of current screen
+    uint64_t displayId = GetSessionProperty()->GetDisplayId();
+    auto display = DisplayManager::GetInstance().GetDisplayById(displayId);
+    if (display == nullptr) {
+        TLOGE(WmsLogTag::WMS_FOCUS, "get display object failed of display: %{public}" PRIu64, displayId);
+        return false;
+    }
+    auto displayInfo = display->GetDisplayInfo();
+    if (displayInfo == nullptr) {
+        TLOGE(WmsLogTag::WMS_FOCUS, "get display info failed of display: %{public}" PRIu64, displayId);
+        return false;
+    }
+    if ((windowType == WindowType::WINDOW_TYPE_PANEL || windowType == WindowType::WINDOW_TYPE_GLOBAL_SEARCH ||
+         windowType == WindowType::WINDOW_TYPE_NEGATIVE_SCREEN) &&
+        (GetSessionRect().height_ == displayInfo->GetHeight() && GetSessionRect().width_ == displayInfo->GetWidth())) {
+        return true;
+    }
+    TLOGD(WmsLogTag::WMS_FOCUS, "current session is not full-screen, "
+          "screen w: %{public}d, h: %{public}d, window w: %{public}d, h: %{public}d",
+          displayInfo->GetWidth(), displayInfo->GetHeight(), GetSessionRect().width_, GetSessionRect().height_);
+    return false;
+}
+
+/** @note @window.focus */
+bool SceneSession::IsAppMainWindowFullScreen()
+{
+    auto mainSession = GetMainSession();
+    return mainSession == nullptr ? false : (mainSession->GetWindowMode() == WindowMode::WINDOW_MODE_FULLSCREEN);
 }
 
 /** @note @window.focus */
@@ -7369,6 +7417,12 @@ void SceneSession::SetTemporarilyShowWhenLocked(bool isTemporarilyShowWhenLocked
     isTemporarilyShowWhenLocked_.store(isTemporarilyShowWhenLocked);
     TLOGI(WmsLogTag::WMS_SCB, "SetTemporarilyShowWhenLocked successfully, target:%{public}u",
         isTemporarilyShowWhenLocked);
+    if (systemConfig_.freeMultiWindowSupport_) {
+        const bool isPcMode = system::GetBoolParameter("persist.sceneboard.ispcmode", false);
+        const bool isShow = !(isTemporarilyShowWhenLocked && (systemConfig_.IsFreeMultiWindowMode() && !isPcMode));
+        GetSessionProperty()->SetIsShowDecorInFreeMultiWindow(isShow);
+        SetIsShowDecorInFreeMultiWindow(isShow);
+    }
 }
 
 bool SceneSession::IsTemporarilyShowWhenLocked() const
@@ -8811,6 +8865,7 @@ void SceneSession::ModifyRSAnimatableProperty(bool isDefaultSidebarBlur, bool is
     constexpr int32_t duration = 150;
     if (isDefaultSidebarBlur) {
         auto rsUIContext = GetRSUIContext();
+        AutoRSTransaction trans(rsUIContext);
         if (isNeedAnimation) {
             Rosen::RSAnimationTimingProtocol timingProtocol;
             timingProtocol.SetDuration(duration);
@@ -9355,14 +9410,26 @@ WSError SceneSession::SetFrameRectForPartialZoomIn(const Rect& frameRect)
 
 WSError SceneSession::SetFrameRectForPartialZoomInInner(const Rect& frameRect)
 {
-    auto surfaceNode = GetSurfaceNode();
-    if (surfaceNode == nullptr) {
-        TLOGE(WmsLogTag::WMS_ANIMATION, "surface node is null");
+    if (!mainHandler_) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Main handler is nullptr, id: %{public}d.", GetPersistentId());
         return WSError::WS_ERROR_INVALID_WINDOW;
     }
-    AutoRSTransaction trans(GetRSUIContext(), true);
-    surfaceNode->SetRegionToBeMagnified({ frameRect.posX_, frameRect.posY_, frameRect.width_, frameRect.height_ });
-    TLOGI(WmsLogTag::WMS_ANIMATION, "frameRect: %{public}s", frameRect.ToString().c_str());
+    mainHandler_->PostTask([weakThis = wptr(this), frameRect, where = __func__]() {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_ANIMATION, "%{public}s, session is null", where);
+            return WSError::WS_ERROR_DESTROYED_OBJECT;
+        }
+        auto surfaceNode = session->GetSurfaceNode();
+        if (surfaceNode == nullptr) {
+            TLOGNE(WmsLogTag::WMS_ANIMATION, "%{public}s, surface node is null", where);
+            return WSError::WS_ERROR_INVALID_WINDOW;
+        }
+        AutoRSTransaction trans(session->GetRSUIContext(), true);
+        surfaceNode->SetRegionToBeMagnified({ frameRect.posX_, frameRect.posY_, frameRect.width_, frameRect.height_ });
+        TLOGNI(WmsLogTag::WMS_ANIMATION, "%{public}s, frameRect: %{public}s", where, frameRect.ToString().c_str());
+        return WSError::WS_OK;
+    }, __func__, 0, AppExecFwk::EventQueue::Priority::IMMEDIATE);
     return WSError::WS_OK;
 }
 
