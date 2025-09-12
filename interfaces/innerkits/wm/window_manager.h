@@ -917,7 +917,7 @@ public:
      * @param newDisplayId Current window ID
      * @return WM_OK means converted, others means not converted.
      */
-    WMError ConvertToRelativeCoordinateForFoldPC(const Rect& rect, Rect& newRect, DisplayId& newDisplayId);
+    WMError ConvertToRelativeCoordinateForFoldPC(const Rect& rect, Rect& newRect, DisplayId newDisplayId);
 
     /**
      * @brief Get accessibility window info.
