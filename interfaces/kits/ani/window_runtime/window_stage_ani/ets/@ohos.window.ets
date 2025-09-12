@@ -1251,7 +1251,7 @@ export class WindowPropertiesInternal implements WindowProperties {
       this.isKeepScreenOn = isKeepScreenOn;
       this.isPrivacyMode = isPrivacyMode;
       this.isRoundCorner = isRoundCorner;
-      this.isTransparent = isRoundCorner;
+      this.isTransparent = isTransparent;
       this.type = typeInternal as WindowType;
       this.id = id;
       this.displayId = displayId;

@@ -83,7 +83,7 @@ public:
     static ani_status GetAniString(ani_env* env, const std::string& str, ani_string* result);
     static void* GetAbilityContext(ani_env *env, ani_object aniObj);
     static ani_status InitAniCreatorAndObject(ani_env* env, const char* classDescriptor, const char* ctorSignature,
-    std::optional<std::pair<ani_class, ani_method>>& aniCreator, ani_object& aniObject, ...);
+        std::optional<std::pair<ani_class, ani_method>>& aniCreator, ani_object* aniObject, ...);
     static void SetAniRect(ani_env* env, const Rect& rect,
         std::optional<std::pair<ani_class, ani_method>>& aniRectCreator, ani_object& aniObject);
     static void SetAniWindowProperties(ani_env* env, const WindowPropertyInfo& windowPropertyInfo,

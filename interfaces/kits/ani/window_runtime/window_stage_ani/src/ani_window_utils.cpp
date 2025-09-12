@@ -1033,9 +1033,9 @@ ani_status AniWindowUtils::GetAniString(ani_env* env, const std::string& str, an
 }
 
 ani_status AniWindowUtils::InitAniCreatorAndObject(ani_env* env, const char* classDescriptor, const char* ctorSignature,
-    std::optional<std::pair<ani_class, ani_method>>& aniCreator, ani_object& aniObject, ...)
+    std::optional<std::pair<ani_class, ani_method>>& aniCreator, ani_object* aniObject, ...)
 {
-    ani_status status;
+    ani_status status = ANI_OK;
     if (!aniCreator.has_value()) {
         ani_class aniClass = nullptr;
         status = env->FindClass(classDescriptor, &aniClass);
@@ -1059,9 +1059,9 @@ ani_status AniWindowUtils::InitAniCreatorAndObject(ani_env* env, const char* cla
         aniCreator = std::make_pair(aniCreator->first, aniCreator->second);
     }
     va_list args;
-    va_start(args, aniObject);
+    va_start(args, *aniObject);
     env->Object_New(aniCreator->first, aniCreator->second, &aniObject, args);
-    va_start(args);
+    va_end(args);
     if (status != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] new object failed, ret %{public}d", status);
         return status;
@@ -1072,8 +1072,8 @@ ani_status AniWindowUtils::InitAniCreatorAndObject(ani_env* env, const char* cla
 void AniWindowUtils::SetAniRect(ani_env* env, const Rect& rect,
     std::optional<std::pair<ani_class, ani_method>>& aniRectCreator, ani_object& aniObject)
 {
-    auto status = InitAniCreatorAndObject(env, "@ohos.window.window.WindowPropertiesInternal", "iiii:",
-        aniRectCreator, aniObject, ani_int(rect.posX_), ani_int(rect.posY_),
+    auto status = InitAniCreatorAndObject(env, "@ohos.window.window.RectInternal", "iiii:",
+        aniRectCreator, &aniObject, ani_int(rect.posX_), ani_int(rect.posY_),
         ani_int(rect.width_), ani_int(rect.height_));
     if (status != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] new object failed, ret %{public}d", status);
@@ -1088,9 +1088,9 @@ void AniWindowUtils::SetAniWindowProperties(ani_env* env, const WindowPropertyIn
     InitAniCreator(env, aniWindowPropertiesCreator, "@ohos.window.window.WindowPropertiesInternal",
         "C{@ohos.window.window.Rect}C{@ohos.window.window.Rect}zzzzddzzzziilC{std.core.String}:");
     ani_object aniRect;
-    SetAniRect(env, aniRectCreator, aniRect, windowPropertyInfo.windowRect);
+    SetAniRect(env, windowPropertyInfo.windowRect, aniRectCreator, aniRect);
     ani_object aniDrawableRect;
-    SetAniRect(env, aniRectCreator, aniDrawableRect, windowPropertyInfo.drawableRect);
+    SetAniRect(env, windowPropertyInfo.drawableRect, aniRectCreator, aniDrawableRect);
     int windowType;
     if (NATIVE_JS_TO_WINDOW_TYPE_MAP.count(windowPropertyInfo.type) != 0) {
         windowType = static_cast<int>(NATIVE_JS_TO_WINDOW_TYPE_MAP.at(windowPropertyInfo.type));
@@ -1118,7 +1118,7 @@ void AniWindowUtils::SetAniWindowProperties(ani_env* env, const WindowPropertyIn
 ani_object AniWindowUtils::CreateWindowsProperties(ani_env* env, const WindowPropertyInfo& windowPropertyInfo)
 {
     ani_object aniSystemBarProperties;
-    SetAniWindowProperties(env, aniWindowPropertiesCreator, aniSystemBarProperties, windowPropertyInfo);
+    SetAniWindowProperties(env, windowPropertyInfo, aniWindowPropertiesCreator, aniSystemBarProperties);
     return aniSystemBarProperties;
 }
 
