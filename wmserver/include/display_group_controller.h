@@ -70,7 +70,7 @@ private:
     void MoveNotCrossNodeToDefaultDisplay(const sptr<WindowNode>& node, DisplayId displayId);
     void UpdateWindowDisplayIdIfNeeded(const sptr<WindowNode>& node);
     void UpdateWindowShowingDisplays(const sptr<WindowNode>& node);
-    void UpdateWindowDisplayId(const sptr<WindowNode>& node, DisplayId newDisplayId);
+    void UpdateWindowDisplayId(const sptr<WindowNode>& node, DisplayId& newDisplayId);
     void ClearMapOfDestroyedDisplay(DisplayId displayId);
     void ChangeToRectInDisplayGroup(const sptr<WindowNode>& node, DisplayId displayId);
     void UpdateNodeSizeChangeReasonWithRotation(DisplayId displayId, const std::map<DisplayId, Rect>& displayRectMap);
