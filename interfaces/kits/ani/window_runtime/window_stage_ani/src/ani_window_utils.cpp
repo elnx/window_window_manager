@@ -1060,7 +1060,7 @@ ani_status AniWindowUtils::InitAniCreatorAndObject(ani_env* env, const char* cla
     }
     va_list args;
     va_start(args, *aniObject);
-    env->Object_New(aniCreator->first, aniCreator->second, &aniObject, args);
+    env->Object_New_V(aniCreator->first, aniCreator->second, &aniObject, args);
     va_end(args);
     if (status != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] new object failed, ret %{public}d", status);
