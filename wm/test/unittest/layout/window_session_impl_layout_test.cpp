@@ -358,21 +358,21 @@ HWTEST_F(WindowSessionImplLayoutTest, NotifyTransformChange_TestUIContent, TestS
 }
 
 /**
- * @tc.name: NotifyWindowStatusDidChange
- * @tc.desc: NotifyWindowStatusDidChange
+ * @tc.name: NotifyWindowCoordinateChange
+ * @tc.desc: NotifyWindowCoordinateChange
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplLayoutTest, NotifyWindowStatusDidChange, TestSize.Level1)
+HWTEST_F(WindowSessionImplLayoutTest, NotifyWindowCoordinateChange, TestSize.Level1)
 {
-    GTEST_LOG_(INFO) << "WindowSessionImplLayoutTest: NotifyWindowStatusDidChange start";
-    auto window = GetTestWindowImpl("NotifyWindowStatusDidChange");
-    auto listeners = GetListenerList<IWindowStatusDidChangeListener, MockWindowStatusDidChangeListener>();
+    GTEST_LOG_(INFO) << "WindowSessionImplLayoutTest: NotifyWindowCoordinateChange start";
+    auto window = GetTestWindowImpl("NotifyWindowCoordinateChange");
+    auto listeners = GetListenerList<IWindowCoordinateChangeListener, MockWindowCoordinateChangeListener>();
     EXPECT_NE(listeners.size(), 0);
     listeners.insert(listeners.begin(), nullptr);
-    window->windowStatusDidChangeListeners_.insert({ window->GetPersistentId(), listeners });
-    window->NotifyWindowStatusDidChange(WindowMode::WINDOW_MODE_FLOATING);
+    window->windowCoordinateChangeListeners_.insert({ window->GetPersistentId(), listeners });
+    window->NotifyWindowCoordinateChange(WindowSizeChangeReason::UNDEFINED);
     EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->Destroy());
-    GTEST_LOG_(INFO) << "WindowSessionImplLayoutTest: NotifyWindowStatusDidChange end";
+    GTEST_LOG_(INFO) << "WindowSessionImplLayoutTest: NotifyWindowCoordinateChange end";
 }
 
 /**
