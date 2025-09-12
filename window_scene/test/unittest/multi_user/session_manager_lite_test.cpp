@@ -169,17 +169,18 @@ HWTEST_F(SessionManagerLiteTest, OnWMSConnectionChanged2, Function | SmallTest |
  */
 HWTEST_F(SessionManagerLiteTest, OnUserSwitch, Function | SmallTest | Level2)
 {
-    ASSERT_NE(nullptr, sml_);
-    sml_->OnUserSwitch(nullptr);
-    ASSERT_EQ(nullptr, sml_->sessionManagerServiceProxy_);
+    auto sml = SessionManagerLite::GetInstance(-1);
+    ASSERT_NE(nullptr, sml);
+    sml->OnUserSwitch(nullptr);
+    ASSERT_EQ(nullptr, sml->sessionManagerServiceProxy_);
 
-    sml_->recoverListenerRegistered_ = true;
+    sml->recoverListenerRegistered_ = true;
     bool funInvoked = false;
-    sml_->userSwitchCallbackFunc_ = [&]() { funInvoked = true; };
-    auto sessionManagerService = sml_->GetSessionManagerServiceProxy();
-    sml_->OnUserSwitch(sessionManagerService);
+    sml->userSwitchCallbackFunc_ = [&]() { funInvoked = true; };
+    auto sessionManagerService = sml->GetSessionManagerServiceProxy();
+    sml->OnUserSwitch(sessionManagerService);
     ASSERT_EQ(funInvoked, true);
-    sml_->userSwitchCallbackFunc_ = nullptr;
+    sml->userSwitchCallbackFunc_ = nullptr;
 }
 
 /**
