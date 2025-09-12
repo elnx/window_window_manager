@@ -1679,13 +1679,37 @@ HWTEST_F(SceneSessionManagerStubTest, HandleSetGestureNavigationEnabled, TestSiz
  */
 HWTEST_F(SceneSessionManagerStubTest, HandleConvertToRelativeCoordinateForFoldPC, TestSize.Level1)
 {
-    MessageParcel data;
+    MessageParcel data1;
     MessageParcel reply;
 
-    data.WriteBool(false);
+    data1.WriteInt32(rect_.posX_);
+    data1.WriteInt32(rect_.posY_);
+    data1.WriteInt32(rect_.width_);
+    data1.WriteInt32(rect_.height_);
+    int res1 = stub_->HandleConvertToRelativeCoordinateForFoldPC(data1, reply);
+    EXPECT_EQ(res1, ERR_NONE);
 
-    int res = stub_->HandleConvertToRelativeCoordinateForFoldPC(data, reply);
-    EXPECT_EQ(res, ERR_NONE);
+    MessageParcel data2;
+    data2.WriteInt32(rect_.posX_);
+    data2.WriteInt32(rect_.posY_);
+    data2.WriteInt32(rect_.width_);
+    int res2 = stub_->HandleConvertToRelativeCoordinateForFoldPC(data2, reply);
+    EXPECT_EQ(res2, ERR_TRANSACTION_FAILED);
+
+    MessageParcel data3;
+    data3.WriteInt32(rect_.posX_);
+    data3.WriteInt32(rect_.posY_);
+    int res3 = stub_->HandleConvertToRelativeCoordinateForFoldPC(data3, reply);
+    EXPECT_EQ(res3, ERR_TRANSACTION_FAILED);
+
+    MessageParcel data4;
+    data4.WriteInt32(rect_.posX_);
+    int res4 = stub_->HandleConvertToRelativeCoordinateForFoldPC(data4, reply);
+    EXPECT_EQ(res4, ERR_TRANSACTION_FAILED);
+
+    MessageParcel data5;
+    int res5 = stub_->HandleConvertToRelativeCoordinateForFoldPC(data5, reply);
+    EXPECT_EQ(res5, ERR_TRANSACTION_FAILED);
 }
 
 /**

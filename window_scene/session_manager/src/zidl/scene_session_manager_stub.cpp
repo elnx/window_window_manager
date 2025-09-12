@@ -920,7 +920,7 @@ int SceneSessionManagerStub::HandleConvertToRelativeCoordinateForFoldPC(MessageP
     int32_t posY_ = 0;
     uint32_t width_ = 0;
     uint32_t height_ = 0;
-    if (!data.ReadInt32(posX_) || !data.ReadInt32(posY_) || !data.WriteUint32(width_) || !data.WriteUint32(height_)) {
+    if (!data.ReadInt32(posX_) || !data.ReadInt32(posY_) || !data.ReadUint32(width_) || !data.ReadUint32(height_)) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "Read window infos failed.");
         return ERR_TRANSACTION_FAILED;
     }
@@ -928,14 +928,25 @@ int SceneSessionManagerStub::HandleConvertToRelativeCoordinateForFoldPC(MessageP
     Rect newRect;
     DisplayId newDisplayId;
     WMError errCode = ConvertToRelativeCoordinateForFoldPC(rect, newRect, newDisplayId);
-    reply.WriteInt32(static_cast<int32_t>(newRect.posX_));
-    reply.WriteInt32(static_cast<int32_t>(newRect.posY_));
-    reply.WriteUint32(static_cast<uint32_t>(newRect.width_));
-    reply.WriteUint32(static_cast<uint32_t>(newRect.height_));
-    reply.WriteUint64(static_cast<uint64_t>(newDisplayId));
-    reply.WriteInt32(static_cast<int32_t>(errCode));
+    if (!reply.WriteInt32(static_cast<int32_t>(newRect.posX_)) ||
+        !reply.WriteInt32(static_cast<int32_t>(newRect.posY_)) ||
+        !reply.WriteUint32(static_cast<uint32_t>(newRect.width_)) ||
+        !reply.WriteUint32(static_cast<uint32_t>(newRect.height_))
+    ) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Write rect failed.");
+        return ERR_TRANSACTION_FAILED;
+    }
+    if (!reply.WriteUint64(static_cast<uint64_t>(newDisplayId))) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Write newDisplayId failed.");
+        return ERR_TRANSACTION_FAILED;
+    }
+    if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Write errCode failed.");
+        return ERR_TRANSACTION_FAILED;
+    }
     return ERR_NONE;
 }
+
 
 int SceneSessionManagerStub::HandleGetAccessibilityWindowInfo(MessageParcel& data, MessageParcel& reply)
 {
