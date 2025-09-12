@@ -920,7 +920,7 @@ int SceneSessionManagerStub::HandleConvertToRelativeCoordinateForFoldPC(MessageP
     int32_t posY_ = 0;
     uint32_t width_ = 0;
     uint32_t height_ = 0;
-    if (!data.ReadInt32(posX_) || !data.ReadInt32(posY_) || !data.WriteUint32(width_) || !data.WriteUint32(height_)) {
+    if (!data.ReadInt32(posX_) || !data.ReadInt32(posY_) || !data.ReadUint32(width_) || !data.ReadUint32(height_)) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "Read window infos failed.");
         return ERR_TRANSACTION_FAILED;
     }
