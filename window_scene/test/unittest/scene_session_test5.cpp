@@ -263,21 +263,74 @@ HWTEST_F(SceneSessionTest5, NotifyOutsideDownEvent, TestSize.Level1)
     sptr<SceneSession::SpecificSessionCallback> specificCallback =
         sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     session->specificCallback_ = specificCallback;
+    int resultValue1 = 0;
+    int resultValue2 = 0;
+    session->specificCallback_->onSessionTouchOutside_ = nullptr;
+    OnOutsideDownEvent func = [&resultValue1](int32_t x, int32_t y) {
+        resultValue1 += 1;
+        return;
+    };
+    session->NotifyOutsideDownEvent(pointerEvent);
+    EXPECT_EQ(1, resultValue1);
     session->specificCallback_->onOutsideDownEvent_ = nullptr;
     session->NotifyOutsideDownEvent(pointerEvent);
-    OnOutsideDownEvent func = [](int32_t x, int32_t y) { return; };
+    EXPECT_EQ(1, resultValue1);
+    auto sessionTouchOutsideFun = [&resultValue2](int32_t persistentId, DisplayId displayId) {
+        resultValue2 += 1;
+        return;
+    };
+    session->NotifyOutsideDownEvent(pointerEvent);
+    EXPECT_EQ(1, resultValue2);
+    session->sessionInfo_.bundleName_ = "SCBGestureBack";
+    session->NotifyOutsideDownEvent(pointerEvent);
+    EXPECT_EQ(1, resultValue2);
+    session->sessionInfo_.bundleName_ = "SCBGestureNavBar";
+    session->NotifyOutsideDownEvent(pointerEvent);
+    EXPECT_EQ(1, resultValue2);
+}
+
+/**
+ * @tc.name: NotifyOutsideDownEvent1
+ * @tc.desc: NotifyOutsideDownEvent1 function
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest5, NotifyOutsideDownEvent1, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "NotifyOutsideDownEvent";
+    info.bundleName_ = "NotifyOutsideDownEvent";
+    info.windowInputType_ = static_cast<uint32_t>(MMI::WindowInputType::NORMAL);
+
+    sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
+    EXPECT_NE(session, nullptr);
+    std::shared_ptr<MMI::PointerEvent> pointerEvent = MMI::PointerEvent::Create();
+    pointerEvent->SetPointerAction(2);
+    MMI::PointerEvent::PointerItem pointerItem;
+    pointerItem.SetPointerId(2024);
+    pointerEvent->AddPointerItem(pointerItem);
+    pointerEvent->SetPointerId(2024);
+    sptr<SceneSession::SpecificSessionCallback> specificCallback =
+        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    session->specificCallback_ = specificCallback;
+    int resultValue = 0;
+    OnOutsideDownEvent func = [&resultValue](int32_t x, int32_t y) {
+        resultValue += 1;
+        return;
+    };
     session->specificCallback_->onOutsideDownEvent_ = func;
     session->NotifyOutsideDownEvent(pointerEvent);
     auto res = pointerEvent->GetPointerItem(2024, pointerItem);
-    EXPECT_EQ(true, res);
+    EXPECT_EQ(1, resultValue);
 
     pointerEvent->SetPointerAction(5);
     session->NotifyOutsideDownEvent(pointerEvent);
     pointerEvent->RemoveAllPointerItems();
+    EXPECT_EQ(1, resultValue);
 
     info.windowInputType_ = static_cast<uint32_t>(MMI::WindowInputType::TRANSMIT_ALL);
     sptr<SceneSession> session1 = sptr<SceneSession>::MakeSptr(info, nullptr);
     session1->NotifyOutsideDownEvent(pointerEvent);
+    EXPECT_EQ(1, resultValue);
 }
 
 /**
