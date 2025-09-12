@@ -292,7 +292,7 @@ WMError WindowAdapter::GetAccessibilityWindowInfo(std::vector<sptr<Accessibility
     return wmsProxy->GetAccessibilityWindowInfo(infos);
 }
 
-WMError WindowAdapter::ConvertToRelativeCoordinateForFoldPC(const Rect& rect, Rect& newRect, DisplayId& newDisplayId)
+WMError WindowAdapter::ConvertToRelativeCoordinateForFoldPC(const Rect& rect, Rect& newRect, DisplayId newDisplayId)
 {
     INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
     
