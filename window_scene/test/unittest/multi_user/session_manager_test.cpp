@@ -89,6 +89,7 @@ HWTEST_F(SessionManagerTest, OnWMSConnectionChangedCallback, Function | SmallTes
     sm->wmsConnectionChangedFunc_ = [&](int32_t userId, int32_t screenId, bool isConnected) { funcInvoked = true; };
     sm->OnWMSConnectionChangedCallback(101, DEFAULT_SCREEN_ID, true, true);
     ASSERT_EQ(funcInvoked, true);
+    sm->wmsConnectionChangedFunc_ = nullptr;
 }
 
 /**
@@ -163,6 +164,7 @@ HWTEST_F(SessionManagerTest, OnUserSwitch, Function | SmallTest | Level2)
     auto sessionManagerService = SessionManagerLite::GetInstance().GetSessionManagerServiceProxy();
     sm->OnUserSwitch(sessionManagerService);
     ASSERT_EQ(funInvoked, true);
+    sm->userSwitchCallbackFunc_ = nullptr;
 }
 
 /**
