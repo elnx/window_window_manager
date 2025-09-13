@@ -5739,12 +5739,18 @@ uint32_t SceneSessionManager::UpdateCachedColorToAppSet(const std::string& bundl
             return static_cast<uint32_t>(UpdateStartingWindowColorCacheResult::INFO_MAP_BUNDLE_NOT_FOUND);
         }
         auto& infoMap = iter->second;
-        auto infoIter = infoMap.find(key);
-        if (infoIter == infoMap.end()) {
+        bool keyPairFound = false;
+        for (bool darkMode : {false, true}) {
+            auto infoIter = infoMap.find(key + std::to_string(darkMode));
+            if (infoIter != infoMap.end()) {
+                infoIter->second.backgroundColorEarlyVersion_ = color;
+                infoIter->second.backgroundColor_ = color;
+                keyPairFound = true;
+            }
+        }
+        if (!keyPairFound) {
             return static_cast<uint32_t>(UpdateStartingWindowColorCacheResult::INFO_MAP_BUNDLE_NOT_FOUND);
         }
-        infoIter->second.backgroundColorEarlyVersion_ = color;
-        infoIter->second.backgroundColor_ = color;
     }
     return static_cast<uint32_t>(UpdateStartingWindowColorCacheResult::SUCCESS);
 }
