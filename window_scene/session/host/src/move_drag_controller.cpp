@@ -39,6 +39,14 @@
 #include "res_type.h"
 #endif
 
+#define RETURN_IF_IS_NULL(param, ...)                                       \
+    do {                                                                    \
+        if (!param) {                                                       \
+            TLOGE(WmsLogTag::WMS_LAYOUT, "The %{public}s is null", #param); \
+            return __VA_ARGS__;                                             \
+        }                                                                   \
+    } while (false)                                                         \
+
 namespace OHOS::Rosen {
 namespace {
 constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "MoveDragController"};
@@ -342,10 +350,7 @@ void MoveDragController::SetAspectRatio(float ratio)
 bool MoveDragController::ConsumeMoveEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
     const WSRect& originalRect)
 {
-    if (pointerEvent == nullptr) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "ConsumeMoveEvent stop because of nullptr");
-        return false;
-    }
+    RETURN_IF_IS_NULL(pointerEvent, false);
     if (GetStartDragFlag()) {
         TLOGI(WmsLogTag::WMS_LAYOUT, "the window is being resized");
         return false;
@@ -356,11 +361,9 @@ bool MoveDragController::ConsumeMoveEvent(const std::shared_ptr<MMI::PointerEven
         TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to get pointer item, pointerId: %{public}d", pointerId);
         return false;
     }
-    int32_t startPointerId = moveDragProperty_.pointerId_;
-    int32_t startPointerType = moveDragProperty_.pointerType_;
     int32_t sourceType = pointerEvent->GetSourceType();
-    if ((startPointerId != -1 && startPointerId != pointerItem.GetOriginPointerId()) ||
-        (startPointerType != -1 && startPointerType != sourceType)) {
+    if (!IsPointerConsistent(moveDragProperty_.pointerId_, moveDragProperty_.pointerType_,
+                             pointerItem.GetOriginPointerId(), sourceType)) {
         TLOGI(WmsLogTag::WMS_LAYOUT, "block unnecessary pointer event inside the window");
         return false;
     }
@@ -1366,13 +1369,10 @@ void MoveDragController::CalculateStartRectExceptHotZone(float vpr, const WSRect
 WSError MoveDragController::UpdateMoveTempProperty(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
 {
     int32_t pointerId = pointerEvent->GetPointerId();
-    int32_t startPointerId = moveTempProperty_.pointerId_;
     int32_t pointerType = pointerEvent->GetSourceType();
-    int32_t startPointerType = moveDragProperty_.pointerType_;
     MMI::PointerEvent::PointerItem pointerItem;
-    int32_t sourceType = pointerEvent->GetSourceType();
     if (!pointerEvent->GetPointerItem(pointerId, pointerItem) ||
-        (sourceType == MMI::PointerEvent::SOURCE_TYPE_MOUSE &&
+        (pointerType == MMI::PointerEvent::SOURCE_TYPE_MOUSE &&
         pointerEvent->GetButtonId() != MMI::PointerEvent::MOUSE_BUTTON_LEFT)) {
         TLOGW(WmsLogTag::WMS_LAYOUT, "invalid pointerEvent");
         return WSError::WS_ERROR_NULLPTR;
@@ -1395,8 +1395,8 @@ WSError MoveDragController::UpdateMoveTempProperty(const std::shared_ptr<MMI::Po
             moveTempProperty_.lastDownPointerWindowY_ = pointerItem.GetWindowY();
             break;
         case MMI::PointerEvent::POINTER_ACTION_MOVE:
-            if ((startPointerId != -1 && startPointerId != pointerItem.GetOriginPointerId()) ||
-                (startPointerType != -1 && pointerType != startPointerType)) {
+            if (!IsPointerConsistent(moveTempProperty_.pointerId_, moveDragProperty_.pointerType_,
+                                     pointerItem.GetOriginPointerId(), pointerType)) {
                 TLOGI(WmsLogTag::WMS_LAYOUT, "block unnecessary pointer event inside the window");
                 return WSError::WS_DO_NOTHING;
             }
@@ -1503,35 +1503,37 @@ void MoveDragController::CalcFirstMoveTargetRect(const WSRect& windowRect, bool 
     ProcessSessionRectChange(SizeChangeReason::DRAG_MOVE);
 }
 
-bool MoveDragController::CheckDragEventLegal(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
-    const sptr<WindowSessionProperty> property)
+bool MoveDragController::CheckDragEventLegal(
+    const std::shared_ptr<MMI::PointerEvent>& pointerEvent, const sptr<WindowSessionProperty>& property)
 {
-    if (pointerEvent == nullptr || property == nullptr) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "ConsumeDragEvent stop because of nullptr");
+    RETURN_IF_NULL(pointerEvent, false);
+    RETURN_IF_NULL(property, false);
+
+    if (isStartMove_) {
+        TLOGD(WmsLogTag::WMS_LAYOUT, "Window is being moved, drag event ignored, windowId: %{public}d", persistentId_);
         return false;
     }
-    if (GetStartMoveFlag()) {
-        TLOGD(WmsLogTag::WMS_LAYOUT, "the window is being moved");
-        return false;
+
+    if (!isStartDrag_) {
+        auto action = pointerEvent->GetPointerAction();
+        return action == MMI::PointerEvent::POINTER_ACTION_DOWN ||
+               action == MMI::PointerEvent::POINTER_ACTION_BUTTON_DOWN;
     }
-    if (!GetStartDragFlag() && pointerEvent->GetPointerAction() != MMI::PointerEvent::POINTER_ACTION_DOWN &&
-        pointerEvent->GetPointerAction() != MMI::PointerEvent::POINTER_ACTION_BUTTON_DOWN) {
-        return false;
-    }
+
     int32_t pointerId = pointerEvent->GetPointerId();
     MMI::PointerEvent::PointerItem pointerItem;
     if (!pointerEvent->GetPointerItem(pointerId, pointerItem)) {
-        TLOGW(WmsLogTag::WMS_LAYOUT, "Failed to get pointer item, pointerId: %{public}d", pointerId);
+        TLOGW(WmsLogTag::WMS_LAYOUT,
+              "Failed to get pointer item, pointerId: %{public}d, windowId: %{public}d", pointerId);
         return false;
     }
-    int32_t startPointerId = moveDragProperty_.pointerId_;
-    int32_t startPointerType = moveDragProperty_.pointerType_;
-    if (GetStartDragFlag() && ((startPointerId != -1 && startPointerId != pointerItem.GetOriginPointerId()) ||
-                               (startPointerType != -1 && startPointerType != pointerEvent->GetSourceType()))) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "block unnecessary pointer event inside the window");
-        return false;
+
+    bool isConsistent = IsPointerConsistent(moveDragProperty_.pointerId_, moveDragProperty_.pointerType_,
+                                            pointerItem.GetOriginPointerId(), pointerEvent->GetSourceType());
+    if (!isConsistent) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Block unnecessary pointer event inside the window");
     }
-    return true;
+    return isConsistent;
 }
 
 /** @note @window.drag */
@@ -1626,5 +1628,12 @@ void MoveDragController::ResSchedReportData(int32_t type, bool onOffTag)
     }
     WLOGFD("ResSchedReportData success type: %{public}d onOffTag: %{public}d", type, onOffTag);
 #endif
+}
+
+bool MoveDragController::IsPointerConsistent(
+    int32_t startPointerId, int32_t startPointerType, int32_t currentPointerId, int32_t currentPointerType) const
+{
+    return (startPointerId == INVALID_POINTER_ID || startPointerId == currentPointerId) &&
+           (startPointerType == INVALID_POINTER_TYPE || startPointerType == currentPointerType);
 }
 }  // namespace OHOS::Rosen
