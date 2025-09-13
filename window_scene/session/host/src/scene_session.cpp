@@ -4392,6 +4392,9 @@ void SceneSession::UpdateWinRectForSystemBar(WSRect& rect)
         return;
     }
     auto sessionProperty = GetSessionProperty();
+    if (sessionProperty->IsAdaptToDragScale()) {
+        return;
+    }
     float tmpPosY = 0.0;
     std::vector<sptr<SceneSession>> statusBarVector;
     if (specificCallback_->onGetSceneSessionVectorByTypeAndDisplayId_) {
