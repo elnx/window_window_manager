@@ -479,7 +479,8 @@ public:
     void UpdateScreenIdManager(sptr<ScreenSession>& innerScreen, sptr<ScreenSession>& externalScreen);
     std::string DumperClientScreenSessions();
     void SetMultiScreenModeChangeTracker(std::string changeProc);
-    void SetRSScreenPowerStatus(ScreenId screenId, ScreenPowerStatus status);
+    void SetRSScreenPowerStatus(ScreenId screenId, ScreenPowerStatus status,
+        ScreenPowerOnReason reason = ScreenPowerOnReason::DEAFULT_REASON);
     void NotifyScreenMaskAppear() override;
     bool IsSystemSleep();
     void SwitchSubscriberInit();
