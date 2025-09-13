@@ -27,7 +27,7 @@
 
 namespace OHOS {
 namespace Rosen {
-#if (defined(__aarch64__) || defined(__x86_64__))
+#if (defined(__aarch64__) || defined(__x86_64__) || defined(__loongarch_lp64))
 const std::string PLUGIN_SO_PATH = "/system/lib64/platformsdk/libmotion_agent.z.so";
 #else
 const std::string PLUGIN_SO_PATH = "/system/lib/platformsdk/libmotion_agent.z.so";
