@@ -253,6 +253,12 @@ WSError ExtensionSession::ConnectInner(
     return PostSyncTask(task, "ConnectInner");
 }
 
+
+ExtensionSession::~ExtensionSession()
+{
+    WLOGFD("=====>>>>> ExtensionSession::~ExtensionSession <<<<<=====");
+}
+
 WSError ExtensionSession::Connect(
     const sptr<ISessionStage>& sessionStage, const sptr<IWindowEventChannel>& eventChannel,
     const std::shared_ptr<RSSurfaceNode>& surfaceNode, SystemSessionConfig& systemConfig,
