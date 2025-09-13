@@ -374,6 +374,18 @@ void RSSyncTransactionAdapter::OpenSyncTransaction(
         __func__);
 }
 
+void RSSyncTransactionAdapter::OpenSyncTransaction(const std::shared_ptr<RSUIContext>& rsUIContext,
+    bool isInnerProcess, const std::shared_ptr<AppExecFwk::EventHandler>& handler)
+{
+    InvokeSyncTransaction<void>(
+        rsUIContext,
+        [isInnerProcess, handler](auto& invoker) {
+            RETURN_IF_PARAM_IS_NULL(invoker);
+            invoker->OpenSyncTransaction(handler, isInnerProcess);
+        },
+        __func__);
+}
+
 void RSSyncTransactionAdapter::OpenSyncTransaction(
     const std::shared_ptr<RSNode>& rsNode, const std::shared_ptr<AppExecFwk::EventHandler>& handler)
 {

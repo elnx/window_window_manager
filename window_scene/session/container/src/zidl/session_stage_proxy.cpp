@@ -199,6 +199,9 @@ WSError SessionStageProxy::UpdateRect(const WSRect& rect, SizeChangeReason reaso
         WLOGFE("Write has transaction failed");
         return WSError::WS_ERROR_IPC_FAILED;
     }
+    bool isInnerProcess = hasRSTransaction ? rsTransaction->GetInnerProcessFlag() : false;
+    TLOGD(WmsLogTag::DEFAULT, "hasRSTransaction: %{public}d, isInnerProcess: %{public}d", hasRSTransaction,
+        isInnerProcess);
     if (hasRSTransaction) {
         auto pid = rsTransaction->GetParentPid();
         rsTransaction->SetParentPid(getprocpid());
