@@ -128,10 +128,7 @@ ohos_shared_library("libdm") {
     "${window_base_path}/window_scene/interfaces/innerkits:libwsutils",
   ]
 
-  public_external_deps = [
-    "graphic_2d:color_manager",
-    "image_framework:pixelconvertadapter",
-  ]
+  public_external_deps = [ "graphic_2d:color_manager" ]
 
   external_deps = [
     "ability_runtime:ability_manager",
@@ -140,6 +137,7 @@ ohos_shared_library("libdm") {
     "graphic_2d:librender_service_client",
     "hilog:libhilog",
     "image_framework:image_native",
+    "image_framework:pixelconvertadapter",
     "ipc:ipc_single",
     "samgr:samgr_proxy",
   ]
