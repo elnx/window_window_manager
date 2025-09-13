@@ -74,7 +74,7 @@ constexpr int32_t  WINDOW_ROTATION_CHANGE = 50;
 constexpr uint32_t INVALID_TARGET_API_VERSION = 0;
 constexpr uint32_t OPAQUE = 0xFF000000;
 constexpr int32_t WINDOW_CONNECT_TIMEOUT = 1000;
-constexpr int32_t WINDOW_LIFECYCLE_TIMEOUT = 100;
+constexpr int32_t WINDOW_LIFECYCLE_TIMEOUT = 100; 
 
 /*
  * DFX
