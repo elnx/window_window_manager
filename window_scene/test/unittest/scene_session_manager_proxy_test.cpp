@@ -2024,6 +2024,78 @@ HWTEST_F(sceneSessionManagerProxyTest, RemoveSessionBlackList02, TestSize.Level1
 }
 
 /**
+ * @tc.name: ConvertToRelativeCoordinateForFoldPC01
+ * @tc.desc: ConvertToRelativeCoordinateForFoldPC
+ * @tc.type: FUNC
+ */
+HWTEST_F(sceneSessionManagerProxyTest, ConvertToRelativeCoordinateForFoldPC01, TestSize.Level1)
+{
+    auto tempProxy = sptr<SceneSessionManagerProxy>::MakeSptr(nullptr);
+    Rect rect;
+    Rect newRect;
+    DisplayId newDisplayId = 0;
+    rect = { 100, 2000, 400, 600 };
+    newRect = { 0, 100, 200, 300 };
+
+    // remote == nullptr
+    auto ret = tempProxy->ConvertToRelativeCoordinateForFoldPC(rect, newRect, newDisplayId);
+    EXPECT_EQ(ret, WMError::WS_ERROR_NULLPTR);
+
+    // WriteInterfaceToken failed
+    sptr<MockIRemoteObject> remoteMocker = sptr<MockIRemoteObject>::MakeSptr();
+    auto proxy = sptr<SceneSessionManagerProxy>::MakeSptr(remoteMocker);
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+    ASSERT_NE(proxy, nullptr);
+    ret = proxy->ConvertToRelativeCoordinateForFoldPC(rect, newRect, newDisplayId);
+    EXPECT_EQ(WMError::WM_ERROR_IPC_FAILED, ret);
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(false);
+
+    // SendRequest failed
+    ASSERT_NE(proxy, nullptr);
+    remoteMocker->SetRequestResult(ERR_INVALID_DATA);
+    ret = proxy->ConvertToRelativeCoordinateForFoldPC(rect, newRect, newDisplayId);
+    EXPECT_EQ(ret, WMError::WM_ERROR_IPC_FAILED);
+    remoteMocker->SetRequestResult(ERR_NONE);
+}
+
+/**
+ * @tc.name: ConvertToRelativeCoordinateForFoldPC02
+ * @tc.desc: ConvertToRelativeCoordinateForFoldPC
+ * @tc.type: FUNC
+ */
+HWTEST_F(sceneSessionManagerProxyTest, ConvertToRelativeCoordinateForFoldPC02, TestSize.Level1)
+{
+    auto tempProxy = sptr<SceneSessionManagerProxy>::MakeSptr(nullptr);
+    Rect rect;
+    Rect newRect;
+    DisplayId newDisplayId = 0;
+    rect = { 100, 2000, 400, 600 };
+    newRect = { 0, 100, 200, 300 };
+
+    // remote == nullptr
+    auto ret = tempProxy->ConvertToRelativeCoordinateForFoldPC(rect, newRect, newDisplayId);
+    EXPECT_EQ(ret, WMError::WS_ERROR_NULLPTR);
+
+    // WriteInterfaceToken failed
+    sptr<MockIRemoteObject> remoteMocker = sptr<MockIRemoteObject>::MakeSptr();
+    auto proxy = sptr<SceneSessionManagerProxy>::MakeSptr(remoteMocker);
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+    ASSERT_NE(proxy, nullptr);
+    ret = proxy->ConvertToRelativeCoordinateForFoldPC(rect, newRect, newDisplayId);
+    EXPECT_EQ(WMError::WM_ERROR_IPC_FAILED, ret);
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(false);
+
+    // SendRequest failed
+    ASSERT_NE(proxy, nullptr);
+    remoteMocker->SetRequestResult(ERR_INVALID_DATA);
+    ret = proxy->ConvertToRelativeCoordinateForFoldPC(rect, newRect, newDisplayId);
+    EXPECT_EQ(ret, WMError::WM_ERROR_IPC_FAILED);
+    remoteMocker->SetRequestResult(WMError::WM_OK);
+}
+
+/**
  * @tc.name: RecoverWindowPropertyChangeFlag01
  * @tc.desc: RecoverWindowPropertyChangeFlag
  * @tc.type: FUNC

@@ -909,6 +909,16 @@ public:
     WMError SetWindowLayoutMode(WindowLayoutMode mode);
 
     /**
+     * @brief Global coordinate to relative coordinate conversion in foldedPC
+     *
+     * @param rect global coordinates.
+     * @param newRect Converted relative coordinates
+     * @param newDisplayId Current window ID
+     * @return WM_OK means converted, others means not converted.
+     */
+    WMError ConvertToRelativeCoordinateForFoldPC(const Rect& rect, Rect& newRect, DisplayId& newDisplayId);
+
+    /**
      * @brief Get accessibility window info.
      *
      * @param infos WindowInfos used for Accessibility.

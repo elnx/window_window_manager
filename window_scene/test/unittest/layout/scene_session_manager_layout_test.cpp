@@ -228,6 +228,28 @@ HWTEST_F(SceneSessionManagerLayoutTest, NotifySingleHandInfoChange_TestMode, Tes
 }
 
 /**
+ * @tc.name: ConvertToRelativeCoordinateForFoldPC_TestMode
+ * @tc.desc: test function : ConvertToRelativeCoordinateForFoldPC
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerLayoutTest, ConvertToRelativeCoordinateForFoldPC_TestMode, TestSize.Level1)
+{
+    Rect rect;
+    Rect newRect;
+    DisplayId newDisplayId;
+    rect = { 100, 2000, 400, 600 };
+    newRect = { 0, 100, 200, 300 };
+    ssm_->ConvertToRelativeCoordinateForFoldPC(rect, newRect, newDisplayId);
+    EXPECT_EQ(310, newRect.posY_);
+    EXPECT_EQ(999, newDisplayId);
+
+    rect = { 100, 200, 400, 600 };
+    ssm_->ConvertToRelativeCoordinateForFoldPC(rect, newRect, newDisplayId);
+    EXPECT_EQ(200, newRect.posY_);
+    EXPECT_EQ(0, newDisplayId);
+}
+
+/**
  * @tc.name: SetHasRootSceneRequestedVsyncFunc
  * @tc.desc: SetHasRootSceneRequestedVsyncFunc
  * @tc.type: FUNC
