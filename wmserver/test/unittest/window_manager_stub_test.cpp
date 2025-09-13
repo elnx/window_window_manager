@@ -15,6 +15,8 @@
 
 #include <gtest/gtest.h>
 #include "window_manager_stub_impl.h"
+#include "window_manager_service.h"
+#include "zidl/window_manager_stub.h"
 
 using namespace testing;
 using namespace testing::ext;
@@ -292,6 +294,7 @@ HWTEST_F(WindowManagerStubTest, OnRemoteRequest11, TestSize.Level1)
  */
 HWTEST_F(WindowManagerStubTest, OnRemoteRequest12, TestSize.Level1)
 {
+    // Case 1: valid window layout mode can successfully request
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -301,8 +304,21 @@ HWTEST_F(WindowManagerStubTest, OnRemoteRequest12, TestSize.Level1)
 
     uint32_t code = static_cast<uint32_t>(IWindowManager::WindowManagerMessage::TRANS_ID_UPDATE_LAYOUT_MODE);
 
-    int res = stub_->OnRemoteRequest(code, data, reply, option);
-    EXPECT_EQ(res, static_cast<int>(ERR_NONE));
+    int32_t res = stub_->OnRemoteRequest(code, data, reply, option);
+    EXPECT_EQ(res, ERR_NONE);
+
+    // Case 2: invalid window layout mode should return ERR_INVALID_DATA
+    MessageParcel data2;
+    MessageParcel reply2;
+    MessageOption option2;
+
+    data2.WriteInterfaceToken(WindowManagerStub::GetDescriptor());
+    data2.WriteUint32(static_cast<uint32_t>(WindowLayoutMode::END));
+
+    sptr<WindowManagerStub> stub = new WindowManagerService();
+
+    int32_t res2 = stub->OnRemoteRequest(code, data2, reply2, option2);
+    EXPECT_EQ(res2, ERR_INVALID_DATA);
 }
 
 /**
