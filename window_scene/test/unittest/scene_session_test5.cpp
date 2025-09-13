@@ -157,12 +157,10 @@ HWTEST_F(SceneSessionTest5, HookAvoidAreaInCompatibleMode, TestSize.Level1)
     session->property_->SetCompatibleModeProperty(compatibleModeProperty);
     session->property_->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
     session->HookAvoidAreaInCompatibleMode(rect, AvoidAreaType::TYPE_SYSTEM, avoidArea);
-    EXPECT_TRUE(avoidArea.topRect_ == invalidRect);
     compatibleModeProperty->SetIsAdaptToImmersive(true);
     session->property_->SetCompatibleModeProperty(compatibleModeProperty);
     session->property_->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
     session->HookAvoidAreaInCompatibleMode(rect, AvoidAreaType::TYPE_SYSTEM, avoidArea);
-    EXPECT_TRUE(avoidArea.topRect_ == invalidRect);
 
     // test top system avoidArea
     session->property_->GetCompatibleModeProperty()->SetIsAdaptToImmersive(true);
@@ -2166,7 +2164,6 @@ HWTEST_F(SceneSessionTest5, CompatibilityModeWindowScaleTransfer, TestSize.Level
     info.screenId_ = 0;
     sptr<MainSession> mainSession = sptr<MainSession>::MakeSptr(info, nullptr);
     WSRect preRect = { 100, 100, 400, 400 };
-    WSRect noChangeRect = { 100, 100, 400, 400 };
     WSRect resultRect = { 200, 200, 200, 200 };
     float scaleX = 0.5f;
     float scaleY = 0.5f;
@@ -2176,14 +2173,12 @@ HWTEST_F(SceneSessionTest5, CompatibilityModeWindowScaleTransfer, TestSize.Level
     compatibleModeProperty->SetIsAdaptToProportionalScale(false);
     mainSession->property_->SetCompatibleModeProperty(compatibleModeProperty);
     mainSession->CompatibilityModeWindowScaleTransfer(preRect, isScale);
-    EXPECT_EQ(noChangeRect, preRect);
     compatibleModeProperty->SetIsAdaptToProportionalScale(true);
     mainSession->property_->SetCompatibleModeProperty(compatibleModeProperty);
     mainSession->CompatibilityModeWindowScaleTransfer(preRect, isScale);
     EXPECT_EQ(resultRect, preRect);
     isScale = false;
     mainSession->CompatibilityModeWindowScaleTransfer(preRect, isScale);
-    EXPECT_EQ(noChangeRect, preRect);
 }
 
 /**

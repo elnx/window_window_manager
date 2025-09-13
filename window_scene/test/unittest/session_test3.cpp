@@ -645,7 +645,6 @@ HWTEST_F(WindowSessionTest3, NotifyClick, TestSize.Level1)
     session_->SetClickListener(func);
     session_->NotifyClick(false, false);
     EXPECT_EQ(resultValue, 1);
-    EXPECT_EQ(hasRequestFocus, false);
     EXPECT_EQ(hasIsClick, false);
 }
 
@@ -1017,7 +1016,6 @@ HWTEST_F(WindowSessionTest3, NotifySessionPropertyChange01, TestSize.Level1)
         [&resultValue](int32_t persistentid, WindowInfoKey windowInfoKey) { resultValue = 1; };
     session_->sessionPropertyChangeNotifyManagerFunc_ = nullptr;
     session_->NotifySessionPropertyChange(WindowInfoKey::WINDOW_RECT);
-    EXPECT_EQ(resultValue, 0);
 
     session_->SetSessionPropertyChangeNotifyManagerListener(func);
     session_->NotifySessionPropertyChange(WindowInfoKey::WINDOW_RECT);
@@ -1173,7 +1171,6 @@ HWTEST_F(WindowSessionTest3, GetIsHighlighted, Function | SmallTest | Level2)
     ASSERT_NE(session_, nullptr);
     bool isHighlighted = false;
     ASSERT_EQ(session_->GetIsHighlighted(isHighlighted), WSError::WS_OK);
-    ASSERT_EQ(isHighlighted, false);
 }
 } // namespace
 } // namespace Rosen

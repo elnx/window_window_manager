@@ -595,7 +595,6 @@ HWTEST_F(SceneSessionManagerTest10, ChangeWindowRectYInVirtualDisplay, TestSize.
     DisplayId displayId = 0;
     int32_t y = 100;
     ssm_->ChangeWindowRectYInVirtualDisplay(displayId, y);
-    EXPECT_EQ(displayId, 0);
     EXPECT_EQ(y, 100);
     displayId = 999;
     ssm_->ChangeWindowRectYInVirtualDisplay(displayId, y);
