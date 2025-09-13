@@ -1057,6 +1057,10 @@ HWTEST_F(SceneSessionTest5, UpdateWinRectForSystemBar, TestSize.Level1)
     info.isSystem_ = false;
     sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(session, nullptr);
+    sptr<CompatibleModeProperty> compatibleModeProperty = sptr<CompatibleModeProperty>::MakeSptr();
+    EXPECT_NE(compatibleModeProperty, nullptr);
+    compatibleModeProperty->SetIsAdaptToDragScale(false);
+    session->property_->SetCompatibleModeProperty(compatibleModeProperty);
     sptr<SceneSession::SpecificSessionCallback> specificCallback =
         sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     specificCallback->onGetSceneSessionVectorByTypeAndDisplayId_ = nullptr;
@@ -1084,6 +1088,13 @@ HWTEST_F(SceneSessionTest5, UpdateWinRectForSystemBar, TestSize.Level1)
     WSRect rect2 = { 1, 2, 10, 8 };
     session->GetLayoutController()->SetSessionRect(rect2);
     session->UpdateWinRectForSystemBar(rect);
+
+    WSRect rect3 = { 1, 2, 10, 10 };
+    compatibleModeProperty->SetIsAdaptToDragScale(true);
+    session->property_->SetCompatibleModeProperty(compatibleModeProperty);
+    session->GetLayoutController()->SetSessionRect(rect3);
+    session->UpdateWinRectForSystemBar(rect);
+    ASSERT_EQ(4, rect.height_);
 }
 
 /**
