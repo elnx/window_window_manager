@@ -3489,7 +3489,7 @@ void AniWindow::BindDialogTarget(ani_env* env, ani_object obj, ani_long nativeOb
     TLOGI(WmsLogTag::WMS_DIALOG, "[ANI]");
     AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
     if (aniWindow != nullptr) {
-        ani->OnbindDialogTarget(env, token, deathCallback);
+        aniWindow->OnBindDialogTarget(env, token, deathCallback);
     } else {
         TLOGE(WmsLogTag::WMS_DIALOG, "[ANI] aniWindow is nullptr");
     }
@@ -3497,22 +3497,21 @@ void AniWindow::BindDialogTarget(ani_env* env, ani_object obj, ani_long nativeOb
 
 void AniWindow::OnBindDialogTarget(ani_env* env, ani_object token, ani_ref deathCallback)
 {
-    TLOGI(WmsLogTag::WMS_DIALOG, "[ANI] OnBindDialogTarget in");
     if (windowToken_ == nullptr) {
         TLOGE(WmsLogTag::WMS_DIALOG, "[ANI] window is nullptr");
-        AniWindowUtils::AniThrowError(env, WMErrorCode::WM_ERROR_STATE_ABNORMALLY);
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
         return;
     }
     if (!Permission::IsSystemCalling()) {
-        TLOGE(WmsLogTag::WMS_DIALOG, "Permission denied, require system application!");
-        AniWindowUtils::AniThrowError(env, WMErrorCode::WM_ERROR_NOT_SYSTEM_APP);
+        TLOGE(WmsLogTag::WMS_DIALOG, "permission denied, require system application!");
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_NOT_SYSTEM_APP);
         return;
     }
 
     sptr<IRemoteObject> token_go = AniGetNativeRemoteObject(env, token);
     if (token_go == nullptr) {
         TLOGE(WmsLogTag::WMS_DIALOG, "token is null");
-        AniWindowUtils::AniThrowError(env, WMErrorCode::WM_ERROR_INVALID_PARAM);
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
         return;
     }
 
@@ -3521,7 +3520,7 @@ void AniWindow::OnBindDialogTarget(ani_env* env, ani_object token, ani_ref death
     wptr<Window> weakToken(windowToken_);
     auto window = weakToken.promote();
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(window->BindDialogTarget(token_go));
-    if (ret != WMErrorCode::WM_OK) {
+    if (ret != WmErrorCode::WM_OK) {
         AniWindowUtils::AniThrowError(env, ret, "Bind Dialog Target failed");
     }
     TLOGI(WmsLogTag::WMS_SYSTEM, "BindDialogTarget end, window [%{public}u, %{public}s]",
@@ -3534,7 +3533,7 @@ void AniWindow::BindDialogTargetNew(ani_env* env, ani_object obj, ani_long nativ
     TLOGI(WmsLogTag::WMS_DIALOG, "[ANI]");
     AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
     if (aniWindow != nullptr) {
-        ani->OnbindDialogTargetNew(env, requestInfo, deathCallback);
+        aniWindow->OnBindDialogTargetNew(env, requestInfo, deathCallback);
     } else {
         TLOGE(WmsLogTag::WMS_DIALOG, "[ANI] aniWindow is nullptr");
     }
@@ -3542,22 +3541,21 @@ void AniWindow::BindDialogTargetNew(ani_env* env, ani_object obj, ani_long nativ
 
 void AniWindow::OnBindDialogTargetNew(ani_env* env, ani_object requestInfo, ani_ref deathCallback)
 {
-    TLOGI(WmsLogTag::WMS_DIALOG, "[ANI] OnBindDialogTarget in");
     if (windowToken_ == nullptr) {
         TLOGE(WmsLogTag::WMS_DIALOG, "[ANI] window is nullptr");
-        AniWindowUtils::AniThrowError(env, WMErrorCode::WM_ERROR_STATE_ABNORMALLY);
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
         return;
     }
     if (!Permission::IsSystemCalling()) {
-        TLOGE(WmsLogTag::WMS_DIALOG, "Permission denied, require system application!");
-        AniWindowUtils::AniThrowError(env, WMErrorCode::WM_ERROR_NOT_SYSTEM_APP);
+        TLOGE(WmsLogTag::WMS_DIALOG, "permission denied, require system application!");
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_NOT_SYSTEM_APP);
         return;
     }
 
     sptr<IRemoteObject> token_go = AniGetNativeRemoteObject(env, requestInfo);
     if (token_go == nullptr) {
         TLOGE(WmsLogTag::WMS_DIALOG, "token is null");
-        AniWindowUtils::AniThrowError(env, WMErrorCode::WM_ERROR_INVALID_PARAM);
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
         return;
     }
 
@@ -3566,7 +3564,7 @@ void AniWindow::OnBindDialogTargetNew(ani_env* env, ani_object requestInfo, ani_
     wptr<Window> weakToken(windowToken_);
     auto window = weakToken.promote();
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(window->BindDialogTarget(token_go));
-    if (ret != WMErrorCode::WM_OK) {
+    if (ret != WmErrorCode::WM_OK) {
         AniWindowUtils::AniThrowError(env, ret, "Bind Dialog Target failed");
     }
     TLOGI(WmsLogTag::WMS_SYSTEM, "BindDialogTarget end, window [%{public}u, %{public}s]",
@@ -3574,21 +3572,20 @@ void AniWindow::OnBindDialogTargetNew(ani_env* env, ani_object requestInfo, ani_
 }
 
 ani_object AniWindow::CreateSubWindowWithOptions(ani_env* env, ani_object obj, ani_long nativeObj,
-        ani_stirng name, ani_object options)
+    ani_string name, ani_object options)
 {
     TLOGD(WmsLogTag::WMS_SUB, "[ANI]");
     AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
     if(aniWindow!= nullptr) {
-        return AniWindowUtils::OnCreateSubWindowWithOptions(env, name, options);
+        return aniWindow->OnCreateSubWindowWithOptions(env, name, options);
     } else {
         TLOGE(WmsLogTag::WMS_SUB, "[ANI] aniWindow is nullptr");
-        return AniWindowUtils::CreateAniUndefined(env);
+        return aniWindowUtils::CreateAniUndefined(env);
     }
 }
 
-ani_object AniWindow::OnCreateSubWindowWithOptions(ani_env* env, ani_stirng name, ani_object options)
+ani_object AniWindow::OnCreateSubWindowWithOptions(ani_env* env, ani_string name, ani_object options)
 {
-    TLOGI(WmsLogTag::WMS_SUB, "[ANI] OnCreateSubWindowWithOptions in");
     if (windowToken_ == nullptr) {
         TLOGE(WmsLogTag::WMS_SUB, "window is null, device not support");
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
@@ -3599,7 +3596,7 @@ ani_object AniWindow::OnCreateSubWindowWithOptions(ani_env* env, ani_stirng name
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT);
         return AniWindowUtils::CreateAniUndefined(env);
     }
-    str::string windowName;
+    std::string windowName;
     AniWindowUtils::GetStdString(env, name, windowName);
     sptr<WindowOption> windowOption = new WindowOption();
     if (!AniWindowUtils::ParseSubWindowOption(env, options, windowOption)) {
@@ -3607,20 +3604,20 @@ ani_object AniWindow::OnCreateSubWindowWithOptions(ani_env* env, ani_stirng name
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
         return AniWindowUtils::CreateAniUndefined(env);
     }
-    if ((windowOption->GetWindowFlags() & static_cast<uint32_t>(WindowFlage::WINDOW_FLAG_IS_APPLICATION_MODAL)) &&
+    if ((windowOption->GetWindowFlags() & static_cast<uint32_t>(WindowFlag::WINDOW_FLAG_IS_APPLICATION_MODAL)) &&
         !windowToken_->IsPcOrPadFreeMultiWindowMode()) {
         TLOGE(WmsLogTag::WMS_SUB, "device not support");
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_NOT_SYSTEM_APP);
         return AniWindowUtils::CreateAniUndefined(env);
     }
-    if (windowOption->GetWindowTopmost() && !Permission::IsSystemCalling() && Permission::IsStartByHdcd()) {
-        TLOGE(WmsLogTag::WMS_SUB, "Modal subWindow has topmost, but no system permission");
-        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_DEVICE_NOT_SYSTEM_APP);
+    if (windowOption->GetWindowTopmost() && !Permission::IsSystemCalling() && !Permission::IsStartByHdcd()) {
+        TLOGE(WmsLogTag::WMS_SUB, "Modal subwindow has topmost, but no system permission");
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_NOT_SYSTEM_APP);
         return AniWindowUtils::CreateAniUndefined(env);
     }
     if (!WindowHelper::IsFloatOrSubWindow(windowToken_->GetType()) &&
         !WindowHelper::IsMainWindow(windowToken_->GetType())) {
-        TLOGE(WmsLogTag::WMS_SUB, "%{public}d", windowToken_.GetType());
+        TLOGE(WmsLogTag::WMS_SUB, "%{public}d", windowToken_->GetType());
         return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING,
             "invalid window type");
     }
@@ -3636,7 +3633,7 @@ ani_object AniWindow::OnCreateSubWindowWithOptions(ani_env* env, ani_stirng name
             "create sub window failed");
     }
     TLOGI(WmsLogTag::WMS_SUB, "Create sub window %{public}s end", windowName.c_str());
-    return static_cast<ani_object>CreateAniWindowObject(env, subWindow);
+    return static_cast<ani_object>(CreateAniWindowObject(env, subWindow));
 }
 }  // namespace Rosen
 }  // namespace OHOS
@@ -4661,14 +4658,12 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
         ani_native_function {"getTransitionControllerSync", "l:C{@ohos.window.window.TransitionController}",
             reinterpret_cast<void *>(AniWindow::GetTransitionController)},
         ani_native_function {"bindDialogTargetWithRemoteObjectInfoSync", nullptr,
-            reinterpret_cast<void *>(AniWindow::bindDialogTarget)},
-        ani_native_function {"bindDialogTargetWithRequestInfoSync", nullptr,
-            reinterpret_cast<void *>(AniWindow::bindDialogTargetNew)},
-        ani_native_function {"createSubWindowSync", "lC{@ohos.window.window.TransitionController}:",
-            reinterpret_cast<void *>(AniWindow::GetTransitionController)},
+            reinterpret_cast<void *>(AniWindow::BindDialogTarget)},
+        ani_native_function {"bindDialogTargetWithRequestSync", nullptr,
+            reinterpret_cast<void *>(AniWindow::BindDialogTargetNew)},
         ani_native_function {"createSubWindowWithOptionsSync",
             "lC{std.core.String}C{@ohos.window.window.SubWindowOptions}:C{@ohos.window.window.Window}",
-            reinterpret_cast<void *>(CreateSubWindowWithOptions)},
+            reinterpret_cast<void *>(AniWindow::CreateSubWindowWithOptions)},
     };
     for (auto method : methods) {
         if ((ret = env->Class_BindNativeMethods(cls, &method, 1u)) != ANI_OK) {

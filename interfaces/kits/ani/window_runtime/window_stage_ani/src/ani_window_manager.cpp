@@ -665,7 +665,6 @@ void AniWindowManager::OnToggleShownStateForAllAppWindows(ani_env* env)
     if(ret != WmErrorCode::WM_OK) {
         AniWindowUtils::AniThrowError(env, ret, "ToggleShownStateForAllAppWindows failed.");
     }
-    return ;
 }
 
 void AniWindowManager::ToggleShownStateForAllAppWindows(ani_env* env, ani_long nativeObj)
@@ -676,7 +675,6 @@ void AniWindowManager::ToggleShownStateForAllAppWindows(ani_env* env, ani_long n
         return aniWindowManager->OnToggleShownStateForAllAppWindows(env);
     } else {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] aniWindowManager is nullptr");
-        return;
     }
 }
 }  // namespace Rosen

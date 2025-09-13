@@ -2196,38 +2196,38 @@ export class WindowStageInternal implements WindowStage {
     }
 
     public getSubWindow(): Promise<Array<Window>> {
-          return new Promise<Array<Window>>((resolve: (value: Array<Window>) => void,
-            reject: (error: BusinessError) => void) => {
-              taskpool.execute((): Array<Window> => {
-                  return this.getSubWindowSync(this.nativeObj);
-              }).then((ret: NullishType) => {
-                  resolve(ret as Array<Window>);
-              }).catch((err: NullishType) => {
-                  reject(err as BusinessError);
-              });
-          });
-    }
-
-    public getSubWindow(callback: AsyncCallback<Array<Window> | undefined>): void {
+      return new Promise<Array<Window>>((resolve: (value: Array<Window>) => void,
+        reject: (error: BusinessError) => void) => {
           taskpool.execute((): Array<Window> => {
               return this.getSubWindowSync(this.nativeObj);
           }).then((ret: NullishType) => {
-              callback(new BusinessError(), ret as Array<Window>);
+              resolve(ret as Array<Window>);
           }).catch((err: NullishType) => {
-              callback(err as BusinessError, undefined);
+              reject(err as BusinessError);
           });
+      });
+    }
+
+    public getSubWindow(callback: AsyncCallback<Array<Window>>): void {
+      taskpool.execute((): Array<Window> => {
+          return this.getSubWindowSync(this.nativeObj);
+      }).then((ret: NullishType) => {
+          callback(new BusinessError(), ret as Array<Window>);
+      }).catch((err: NullishType) => {
+          callback(err as BusinessError, undefined);
+      });
     }
 
     public createSubWindowWithOptions(name: string, options: SubWindowOptions): Promise<Window> {
-        return new Promise<Window>((resolve: (value: Window) => void, reject: (error: BusinessError) => void) => {
-            taskpool.execute((): Window => {
-                return this.createSubWindowWithOptionsSync(this.nativeObj, name, options);
-            }).then((ret: NullishType) => {
-                resolve(ret as Window);
-            }).catch((err: NullishType) => {
-                reject(err as BusinessError);
-            });
-        });
+      return new Promise<Window>((resolve: (value: Window) => void, reject: (error: BusinessError) => void) => {
+          taskpool.execute((): Window => {
+              return this.createSubWindowWithOptionsSync(this.nativeObj, name, options);
+          }).then((ret: NullishType) => {
+              resolve(ret as Window);
+          }).catch((err: NullishType) => {
+              reject(err as BusinessError);
+          });
+      });
     }
 
     public on(eventType: 'windowStageEvent', callback: Callback<WindowStageEventType>): void {
@@ -2255,7 +2255,7 @@ export interface WindowStage {
     disableWindowDecor(): void;
     setShowOnLockScreen(showOnLockScreen: boolean): void;
     getSubWindow(): Promise<Array<Window>>;
-    getSubWindow(callback: AsyncCallback<Array<Window> | undefined>): void;
+    getSubWindow(callback: AsyncCallback<Array<Window>>): void;
     createSubWindowWithOptions(name: string, options: SubWindowOptions): Promise<Window>;
     setWindowModal(isModal: boolean): Promise<void>;
     setCustomDensity(density: double): void;
@@ -3506,19 +3506,20 @@ export class WindowInternal implements Window {
       });
     }
 
-    public bindDialogTarget(token: rpc.RemoteObject, deathCallback: Callback<void>, callback: AsyncCallback<void>): void
-    {
-        taskpool.execute((): void => {
-          this.bindDialogTargetWithRemoteObjectSync(this.nativeObj, token, deathCallback);
-        }).then((ret: NullishType) => {
-          callback(new BusinessError(), undefined);
-        }).catch((err: NullishType) => {
-          callback(err as BusinessError, undefined);
+    public bindDialogTarget(token: rpc.RemoteObject, deathCallback: Callback<void>,
+      callback: AsyncCallback<void>): void {
+      taskpool.execute((): void => {
+        this.bindDialogTargetWithRemoteObjectSync(this.nativeObj, token, deathCallback);
+      }).then((ret: NullishType) => {
+        callback(new BusinessError(), undefined);
+      }).catch((err: NullishType) => {
+        callback(err as BusinessError, undefined);
       });
     }
 
     public bindDialogTarget(requestInfo: dialogRequest.RequestInfo, deathCallback: Callback<void>): Promise<void> {
-       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+      return new Promise<void>((resolve: (value: undefined) => void,
+        reject: (error: BusinessError) => void): void => {
         taskpool.execute((): void => {
           this.bindDialogTargetWithRequestInfoSync(this.nativeObj, requestInfo, deathCallback);
         }).then((ret: NullishType) => {
@@ -3529,14 +3530,14 @@ export class WindowInternal implements Window {
       });
     }
 
-    public bindDialogTarget(requestInfo: dialogRequest.RequestInfo, deathCallback: Callback<void>, callback: AsyncCallback<void>): void
-    {
-        taskpool.execute((): void => {
-          this.bindDialogTargetWithRequestInfoSync(this.nativeObj, requestInfo, deathCallback);
-        }).then((ret: NullishType) => {
-          callback(new BusinessError(), undefined);
-        }).catch((err: NullishType) => {
-          callback(err as BusinessError, undefined);
+    public bindDialogTarget(requestInfo: dialogRequest.RequestInfo, deathCallback: Callback<void>,
+        callback: AsyncCallback<void>): void {
+      taskpool.execute((): void => {
+        this.bindDialogTargetWithRequestInfoSync(this.nativeObj, requestInfo, deathCallback);
+      }).then((ret: NullishType) => {
+        callback(new BusinessError(), undefined);
+      }).catch((err: NullishType) => {
+        callback(err as BusinessError, undefined);
       });
     }
 
@@ -4093,6 +4094,18 @@ function runAvoidAreaChangeCallback(cb: object, area: object, type: int): void {
   func({type: type as AvoidAreaType, area: area as AvoidArea});
 }
 
+export function shiftAppWindowFocus(sourceWindowId: int, targetWindowId: int): Promise<void> {
+  return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+    taskpool.execute((): void => {
+        return shiftAppWindowFocusSync(nativeObj, sourceWindowId, targetWindowId);
+    }).then((ret: NullishType) => {
+        resolve(undefined);
+    }).catch((err: NullishType) => {
+        reject(err as BusinessError);
+    });
+  });
+}
+
 export function toggleShownStateForAllAppWindows(callback: AsyncCallback<void>): void {
       taskpool.execute((): void => {
           toggleShownStateForAllAppWindowsSync(nativeObj);
@@ -4105,25 +4118,13 @@ export function toggleShownStateForAllAppWindows(callback: AsyncCallback<void>):
 
 export function toggleShownStateForAllAppWindows(): Promise<void> {
   return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
-      taskpool.execute((): void => {
-          return toggleShownStateForAllAppWindowsSync(nativeObj);
-      }).then((ret: NullishType) => {
-          resolve(undefined);
-      }).catch((err: NullishType) => {
-          reject(err as BusinessError);
-      });
-  });
-}
-
-export function shiftAppWindowFocus(sourceWindowId: int, targetWindowId: int): Promise<void> {
-  return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
-      taskpool.execute((): void => {
-          return shiftAppWindowFocusSync(nativeObj, sourceWindowId, targetWindowId);
-      }).then((ret: NullishType) => {
-          resolve(undefined);
-      }).catch((err: NullishType) => {
-          reject(err as BusinessError);
-      });
+    taskpool.execute((): void => {
+        return toggleShownStateForAllAppWindowsSync(nativeObj);
+    }).then((ret: NullishType) => {
+        resolve(undefined);
+    }).catch((err: NullishType) => {
+        reject(err as BusinessError);
+    });
   });
 }
 
