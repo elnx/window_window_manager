@@ -104,7 +104,7 @@ namespace uiExtensionHost {
 
   // API implementation
   export class UIExtensionHostInternal implements UIExtensionHostWindowProxy {
-    static { loadLibrary("embeddablewindowstageani_kit.z") }
+    static { loadLibraryWithPermissionCheck("embeddablewindowstageani_kit.z", "@ohos.uiExtensionHost") }
     private nativeObj: long = 0;
 
     private setNativeObj(nativeObj: long): void {
