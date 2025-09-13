@@ -3273,7 +3273,7 @@ napi_value JsWindow::OnSetWindowLayoutFullScreen(napi_env env, napi_callback_inf
                 return;
             }
             // compatibleMode app adapt to immersive need apply avoidArea method
-            if (window->IsPcOrPadFreeMultiWindowMode() && !window->IsAdaptToCompatibleImmersive()) {
+            if (window->IsPcWindow() && !window->IsAdaptToCompatibleImmersive()) {
                 TLOGNE(WmsLogTag::WMS_IMMS, "%{public}s device not support", where);
                 window->SetIgnoreSafeArea(isLayoutFullScreen);
                 task.Resolve(env, NapiGetUndefined(env));
@@ -8199,7 +8199,7 @@ napi_value JsWindow::OnSetImmersiveModeEnabledState(napi_env env, napi_callback_
         napi_get_value_bool(env, nativeVal, &enable);
     }
     TLOGI(WmsLogTag::WMS_IMMS, "enable %{public}d", static_cast<int32_t>(enable));
-    if (windowToken_->IsPcOrPadFreeMultiWindowMode()) {
+    if (windowToken_->IsPcWindow()) {
         TLOGE(WmsLogTag::WMS_IMMS, "id:%{public}u device not support", windowToken_->GetWindowId());
         windowToken_->SetIgnoreSafeArea(enable);
         return NapiGetUndefined(env);

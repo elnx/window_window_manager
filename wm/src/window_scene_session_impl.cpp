@@ -3519,7 +3519,7 @@ WMError WindowSceneSessionImpl::Recover()
             TLOGW(WmsLogTag::WMS_LAYOUT_PC, "Recover fail, already MODE_RECOVER");
             return WMError::WM_ERROR_REPEAT_OPERATION;
         }
-        if (enableImmersiveMode_) {
+        if (enableImmersiveMode_ && !IsFreeMultiWindowMode()) {
             enableImmersiveMode_ = false;
             property_->SetIsLayoutFullScreen(enableImmersiveMode_);
             hostSession->OnLayoutFullScreenChange(enableImmersiveMode_);
@@ -3589,7 +3589,7 @@ WMError WindowSceneSessionImpl::Recover(uint32_t reason)
             TLOGW(WmsLogTag::WMS_LAYOUT_PC, "Recover fail, already MODE_RECOVER");
             return WMError::WM_ERROR_REPEAT_OPERATION;
         }
-        if (enableImmersiveMode_) {
+        if (enableImmersiveMode_ && !IsFreeMultiWindowMode()) {
             enableImmersiveMode_ = false;
             property_->SetIsLayoutFullScreen(enableImmersiveMode_);
             hostSession->OnLayoutFullScreenChange(enableImmersiveMode_);
