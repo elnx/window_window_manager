@@ -953,7 +953,7 @@ namespace {
         screenSettingHelper.GetSettingDuringCallState(value);
         ASSERT_TRUE(value);
     }
-     
+
     /**
      * @tc.name: RegisterSettingResolutionEffectObserver
      * @tc.desc: RegisterSettingResolutionEffectObserver
@@ -968,7 +968,7 @@ namespace {
         };
         ScreenSettingHelper::RegisterSettingResolutionEffectObserver(func);
         ASSERT_NE(ScreenSettingHelper::resolutionEffectObserver_, nullptr);
-            
+
         g_errLog.clear();
         LOG_SetCallback(MyLogCallback);
         bool flag1 = false;
@@ -981,7 +981,7 @@ namespace {
         LOG_SetCallback(nullptr);
         ScreenSettingHelper::resolutionEffectObserver_ = nullptr;
     }
- 
+
     /**
      * @tc.name: UnRegisterSettingResolutionEffectObserver
      * @tc.desc: UnRegisterSettingResolutionEffectObserver
@@ -1009,7 +1009,7 @@ namespace {
         ScreenSettingHelper::UnregisterSettingResolutionEffectObserver();
         ASSERT_EQ(ScreenSettingHelper::resolutionEffectObserver_, nullptr);
     }
- 
+
     /**
      * @tc.name: GetResolutionEffectTest
      * @tc.desc: Test GetResolutionEffectTest func

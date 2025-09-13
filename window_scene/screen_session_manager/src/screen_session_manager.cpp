@@ -2680,7 +2680,7 @@ bool ScreenSessionManager::SetResolutionEffect(ScreenId screenId,  uint32_t widt
     }
     uint32_t realWidth = internalSession->GetScreenProperty().GetScreenRealWidth();
     uint32_t realHeight = internalSession->GetScreenProperty().GetScreenRealHeight();
-    // Calculate the center position 
+    // Calculate the center position
     DMRect toRect = {
         std::floor((realWidth - width) / 2),
         std::floor((realHeight - height) / 2),
@@ -2704,7 +2704,7 @@ bool ScreenSessionManager::SetResolutionEffect(ScreenId screenId,  uint32_t widt
         rsRect = {0, 0, 0, 0};
     }
     rsInterface_.SetMirrorScreenVisibleRect(externalSession->GetScreenId(), rsRect);
-    // Parameters required for multiinput cursor 
+    // Parameters required for multiinput cursor
     externalSession->UpdateMirrorWidth(toRect.width_);
     externalSession->UpdateMirrorHeight(toRect.height_);
     NotifyScreenModeChange();
@@ -2728,7 +2728,7 @@ bool ScreenSessionManager::RecoveryResolutionEffect()
         internalSession->GetScreenProperty().GetScreenRealWidth(),
         internalSession->GetScreenProperty().GetScreenRealHeight()};
     TLOGI(WmsLogTag::DMS, "RealResolutionRect %{public}d %{public}d %{public}d %{public}d",
-        RealResolutionRect.posX_, RealResolutionRect.posY_, RealResolutionRect.width_, RealResolutionRect.height_);  
+        RealResolutionRect.posX_, RealResolutionRect.posY_, RealResolutionRect.width_, RealResolutionRect.height_);
     internalSession->UpdatePropertyByResolution(RealResolutionRect);
     internalSession->PropertyChange(internalSession->GetScreenProperty(), ScreenPropertyChangeReason::CHANGE_MODE);
     NotifyScreenChanged(internalSession->ConvertToScreenInfo(), ScreenChangeEvent::CHANGE_MODE);
@@ -9198,7 +9198,7 @@ void ScreenSessionManager::SwitchScbNodeHandle(int32_t newUserId, int32_t newScb
     }
     currentUserId_ = newUserId;
     currentScbPId_ = newScbPid;
-    // After switching users, the listener will become invalid and needs to be re-registered. 
+    // After switching users, the listener will become invalid and needs to be re-registered.
     ScreenSettingHelper::UnregisterSettingResolutionEffectObserver();
     RegisterSettingResolutionEffectObserver();
     scbSwitchCV_.notify_all();
