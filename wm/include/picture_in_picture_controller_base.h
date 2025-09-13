@@ -58,6 +58,7 @@ public:
     PictureInPictureControllerBase() { weakRef_ = this; }
     PictureInPictureControllerBase(sptr<PipOption> pipOption, sptr<Window> mainWindow, uint32_t windowId, napi_env env);
     virtual ~PictureInPictureControllerBase();
+    static napi_value CallJsFunction(napi_env env, napi_value method, napi_value const * argv, size_t argc);
     WMError StopPictureInPicture(bool destroyWindow, StopPipType stopPipType, bool withAnim = true);
     WMError StopPictureInPictureFromClient();
     WMError DestroyPictureInPictureWindow();
@@ -78,13 +79,11 @@ public:
     WMError RegisterPiPActionObserver(const sptr<IPiPActionObserver>& listener);
     WMError RegisterPiPControlObserver(const sptr<IPiPControlObserver>& listener);
     WMError RegisterPiPWindowSize(const sptr<IPiPWindowSize>& listener);
-    WMError RegisterPiPTypeNodeChange(const sptr<IPiPTypeNodeObserver>& listener);
     WMError RegisterPiPStart(const sptr<IPiPStartObserver>& listener);
     WMError UnregisterPiPLifecycle(const sptr<IPiPLifeCycle>& listener);
     WMError UnregisterPiPActionObserver(const sptr<IPiPActionObserver>& listener);
     WMError UnregisterPiPControlObserver(const sptr<IPiPControlObserver>& listener);
     WMError UnregisterPiPWindowSize(const sptr<IPiPWindowSize>& listener);
-    WMError UnRegisterPiPTypeNodeChange(const sptr<IPiPTypeNodeObserver>& listener);
     WMError UnregisterPiPStart(const sptr<IPiPStartObserver>& listener);
     void UnregisterAllPiPLifecycle();
     void UnregisterAllPiPControlObserver();
@@ -115,6 +114,10 @@ public:
     virtual void IsAutoStartEnabled(bool& enable) const {};
     virtual void UpdateContentNodeRef(napi_ref nodeRef) {};
     virtual void PrepareSource() {};
+    virtual WMError RegisterPipContentListenerWithType(const std::string&,
+        std::shared_ptr<NativeReference> updateNodeCallbackRef) { return WMError::WM_OK; };
+    virtual WMError UnRegisterPipContentListenerWithType(const std::string&) { return WMError::WM_OK; };
+    virtual std::shared_ptr<NativeReference> GetPipContentCallbackRef(const std::string&) { return nullptr; };
     virtual napi_ref GetCustomNodeController() { return nullptr; };
     virtual napi_ref GetTypeNode() const { return nullptr; };
     virtual bool IsTypeNodeEnabled() const { return false; };
@@ -144,7 +147,6 @@ protected:
     std::vector<sptr<IPiPActionObserver>> pipActionObservers_;
     std::vector<sptr<IPiPControlObserver>> pipControlObservers_;
     std::vector<sptr<IPiPWindowSize>> pipWindowSizeListeners_;
-    std::vector<sptr<IPiPTypeNodeObserver>> pipTypeNodeObserver_;
     std::vector<sptr<IPiPStartObserver>> pipStartListeners_;
     sptr<Window> window_ = nullptr;
     sptr<Window> mainWindow_ = nullptr;
@@ -168,6 +170,7 @@ protected:
     // normal
     virtual void ResetExtController() {};
     virtual void NotifyNodeUpdate(napi_ref nodeRef) {};
+    virtual void NotifyStateChangeInner(napi_env env, PiPState state) {};
 
 private:
     wptr<PictureInPictureControllerBase> weakRef_ = nullptr;
