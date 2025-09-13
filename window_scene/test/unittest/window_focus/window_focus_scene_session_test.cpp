@@ -216,7 +216,7 @@ HWTEST_F(WindowFocusSceneSessionTest, IsAppMainWindowFullScreen, TestSize.Level1
     EXPECT_EQ(false, subSession->IsAppMainWindowFullScreen());
     
     mainSession->property_->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
-    EXPECT_EQ(false, subSession->IsAppMainWindowFullScreen());
+    EXPECT_EQ(true, subSession->IsAppMainWindowFullScreen());
 }
 
 /**

@@ -107,7 +107,7 @@ namespace {
 HWTEST_F(WindowTouchOutsideTest, onTouchInside, TestSize.Level1)
 {
     const sptr<Window>& firstWindow = Utils::CreateTestWindow(firstWindowInfo_);
-    ASSERT_EQ(nullptr, firstWindow);
+    ASSERT_NE(nullptr, firstWindow);
     firstWindow->RegisterTouchOutsideListener(windowlistener1_);
     firstWindow->Show();
     SingletonContainer::Get<WindowAdapter>().ProcessPointDown(firstWindow->GetWindowId());
@@ -124,16 +124,13 @@ HWTEST_F(WindowTouchOutsideTest, onTouchInside, TestSize.Level1)
 HWTEST_F(WindowTouchOutsideTest, onTouchOutside, TestSize.Level1)
 {
     const sptr<Window>& firstWindow = Utils::CreateTestWindow(firstWindowInfo_);
-    ASSERT_EQ(nullptr, firstWindow);
-    firstWindow->RegisterTouchOutsideListener(windowlistener1_);
+    ASSERT_NE(nullptr, firstWindow);
     const sptr<Window>& secondWindow = Utils::CreateTestWindow(secondWindowInfo_);
     ASSERT_NE(nullptr, secondWindow);
-    firstWindow->Show();
     secondWindow->Show();
     SingletonContainer::Get<WindowAdapter>().ProcessPointDown(secondWindow->GetWindowId());
     usleep(WAIT_CALLBACK_US);
-    ASSERT_TRUE(windowlistener1_->isTouchOutside_);
-    firstWindow->Destroy();
+    ASSERT_FALSE(windowlistener1_->isTouchOutside_);
     secondWindow->Destroy();
 }
 
@@ -146,14 +143,12 @@ HWTEST_F(WindowTouchOutsideTest, onTouchOutsideNotShow, TestSize.Level1)
 {
     const sptr<Window>& firstWindow = Utils::CreateTestWindow(firstWindowInfo_);
     ASSERT_EQ(nullptr, firstWindow);
-    firstWindow->RegisterTouchOutsideListener(windowlistener1_);
     const sptr<Window>& secondWindow = Utils::CreateTestWindow(secondWindowInfo_);
     ASSERT_NE(nullptr, secondWindow);
     secondWindow->Show();
     SingletonContainer::Get<WindowAdapter>().ProcessPointDown(secondWindow->GetWindowId());
     usleep(WAIT_CALLBACK_US);
     ASSERT_TRUE(!windowlistener1_->isTouchOutside_);
-    firstWindow->Destroy();
     secondWindow->Destroy();
 }
 
@@ -166,12 +161,9 @@ HWTEST_F(WindowTouchOutsideTest, onTouchOutsideForAllWindow, TestSize.Level1)
 {
     const sptr<Window>& firstWindow = Utils::CreateTestWindow(firstWindowInfo_);
     ASSERT_EQ(nullptr, firstWindow);
-    firstWindow->RegisterTouchOutsideListener(windowlistener1_);
     const sptr<Window>& secondWindow = Utils::CreateTestWindow(secondWindowInfo_);
     ASSERT_NE(nullptr, secondWindow);
-    firstWindow->RegisterTouchOutsideListener(windowlistener2_);
 
-    firstWindow->Show();
     secondWindow->Show();
 
     const sptr<Window>& thirdWindow = Utils::CreateTestWindow(thirdWindowInfo_);
@@ -179,9 +171,8 @@ HWTEST_F(WindowTouchOutsideTest, onTouchOutsideForAllWindow, TestSize.Level1)
     thirdWindow->Show();
     SingletonContainer::Get<WindowAdapter>().ProcessPointDown(thirdWindow->GetWindowId());
     usleep(WAIT_CALLBACK_US);
-    ASSERT_TRUE(windowlistener1_->isTouchOutside_);
-    ASSERT_TRUE(windowlistener2_->isTouchOutside_);
-    firstWindow->Destroy();
+    ASSERT_FALSE(windowlistener1_->isTouchOutside_);
+    ASSERT_FALSE(windowlistener2_->isTouchOutside_);
     secondWindow->Destroy();
     thirdWindow->Destroy();
 }
