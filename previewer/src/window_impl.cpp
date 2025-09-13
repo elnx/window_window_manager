@@ -645,6 +645,11 @@ WMError WindowImpl::SetCallingWindow(uint32_t windowId)
     return WMError::WM_OK;
 }
 
+WMError WindowImpl::ChangeCallingWindowId(uint32_t windowId)
+{
+    return SetCallingWindow(windowId);
+}
+
 WMError WindowImpl::SetPrivacyMode(bool isPrivacyMode)
 {
     return WMError::WM_OK;
