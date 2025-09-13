@@ -28,6 +28,7 @@
 #include "window_display_change_adapter.h"
 #include "wm_common.h"
 #include "ws_common.h"
+#include "ws_common.h"
 
 namespace OHOS {
 namespace Rosen {
@@ -1720,6 +1721,25 @@ WMError WindowManager::GetAllWindowLayoutInfo(DisplayId displayId, std::vector<s
     WMError ret = WindowAdapter::GetInstance(userId_)->GetAllWindowLayoutInfo(displayId, infos);
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "failed");
+    }
+    return ret;
+}
+
+WMError WindowManager::GetAllMainWindowInfo(std::vector<sptr<MainWindowInfo>>& infos) const
+{
+    WMError ret = SingletonContainer::Get<WindowAdapter>().GetAllMainWindowInfo(infos);
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_LIFE, "failed");
+    }
+    return ret;
+}
+ 
+WMError WindowManager::GetMainWindowSnapshot(const std::vector<int32_t>& windowIds,
+    const WindowSnapshotConfiguration& config, const sptr<IRemoteObject>& callback) const
+{
+    WMError ret = SingletonContainer::Get<WindowAdapter>().GetMainWindowSnapshot(windowIds, config, callback);
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_LIFE, "failed");
     }
     return ret;
 }
