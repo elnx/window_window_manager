@@ -2839,7 +2839,7 @@ HWTEST_F(SceneSessionTest5, NotifyRotationProperty, Function | SmallTest | Level
  */
 HWTEST_F(SceneSessionTest5, ConvertRotationToOrientation, Function | SmallTest | Level2)
 {
-   g_errLog.clear();
+    g_errLog.clear();
     LOG_SetCallback(MyLogCallback);
     SessionInfo info;
     info.abilityName_ = "ConvertRotationToOrientation";
