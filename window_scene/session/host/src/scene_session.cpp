@@ -1228,7 +1228,7 @@ void SceneSession::NotifyUpdateAppUseControl(ControlAppType type, const ControlI
             }
             auto state = session->GetSessionState();
             TLOGNI(WmsLogTag::WMS_LIFE,
-                "%{public}s isAppUseControl: %{public}d, persistentId: %{public}d, state: %{public}d",
+                "%{public}s isAppUseControl: %{public}d, persistentId: %{public}d, state: %{public}d"
                 "isAppUseControlChanged: %{public}d", where, isAppUseControl, session->GetPersistentId(), state,
                 isAppUseControlChanged);
             if (state == SessionState::STATE_BACKGROUND && !isAppUseControlChanged) {
