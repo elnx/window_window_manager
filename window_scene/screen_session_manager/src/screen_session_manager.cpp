@@ -2600,17 +2600,6 @@ DMError ScreenSessionManager::SetResolution(ScreenId screenId, uint32_t width, u
     return DMError::DM_OK;
 }
 
-bool ScreenSessionManager::GetResolutionEffectFlag()
-{
-    std::lock_guard<std::mutex> lock(setResolutionEffectFlagMutex_);
-    return curResolutionEffectEnable_;
-}
-
-void ScreenSessionManager::SetResolutionEffectFlag(bool enable) {
-    std::lock_guard<std::mutex> lock(setResolutionEffectFlagMutex_);
-    curResolutionEffectEnable_ = enable;
-}
-
 bool ScreenSessionManager::HandleResolutionEffectChange()
 {
     TLOGI(WmsLogTag::DMS, "start");
@@ -2651,9 +2640,9 @@ bool ScreenSessionManager::HandleResolutionEffectChange()
         } else {
             targetWidth = static_cast<uint32_t>(innerHeight * externalResolution);
         }
-        SetResolutionEffectFlag(true);
+        curResolutionEffectEnable_.store(true);
     } else {
-        SetResolutionEffectFlag(false);
+        curResolutionEffectEnable_.store(false);
     }
     SetResolutionEffect(internalSession->GetScreenId(), targetWidth, targetHeight);
     return true;
@@ -2701,7 +2690,7 @@ bool ScreenSessionManager::SetResolutionEffect(ScreenId screenId,  uint32_t widt
     RSTransactionAdapter::FlushImplicitTransaction(internalSession->GetRSUIContext());
     //Set up the external screen projection area ,all zero means turn off SetMirrorScreenVisibleRect
     OHOS::Rect rsRect = {toRect.posX_, toRect.posY_, width, height};
-    if (!GetResolutionEffectFlag()) {
+    if (!curResolutionEffectEnable_.load()) {
         rsRect = {0, 0, 0, 0};
     }
     rsInterface_.SetMirrorScreenVisibleRect(externalSession->GetScreenId(), rsRect);
@@ -2722,7 +2711,7 @@ bool ScreenSessionManager::RecoveryResolutionEffect()
     sptr<ScreenSession> internalSession = nullptr;
     sptr<ScreenSession> externalSession = nullptr;
     GetInternalAndExternalSession(internalSession, externalSession);
-    if (!GetResolutionEffectFlag() || !internalSession) {
+    if (!curResolutionEffectEnable_.load() || !internalSession) {
         return false;
     }
     DMRect RealResolutionRect = { 0, 0,
@@ -2745,7 +2734,7 @@ bool ScreenSessionManager::RecoveryResolutionEffect()
         externalSession->UpdateMirrorHeight(externalSession->GetScreenProperty().GetScreenRealHeight());
     }
     NotifyScreenModeChange();
-    SetResolutionEffectFlag(false);
+    curResolutionEffectEnable_.store(false);
     return true;
 }
 
