@@ -393,6 +393,28 @@ void PcFoldScreenController::UpdateFullScreenWaterfallMode(bool isWaterfallMode)
     }, __func__);
 }
 
+void PcFoldScreenController::UpdateDockAutoHideState(bool isDockAutoHide)
+{
+    auto sceneSession = weakSceneSession_.promote();
+    if (sceneSession == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT_PC, "session is nullptr, id: %{public}d", GetPersistentId());
+        return;
+    }
+    sceneSession->PostTask([weakThis = wptr(this), isDockAutoHide, where = __func__] {
+        auto controller = weakThis.promote();
+        if (controller == nullptr) {
+            TLOGNE(WmsLogTag::WMS_LAYOUT_PC, "controller is nullptr");
+            return;
+        }
+        if (controller->isDockAutoHide_ == isDockAutoHide) {
+            return;
+        }
+        TLOGNI(WmsLogTag::WMS_LAYOUT_PC, "%{public}s id: %{public}d, mode: %{public}d",
+            where, controller->GetPersistentId(), isDockAutoHide);
+        controller->isDockAutoHide_ = isDockAutoHide;
+    }, __func__);
+}
+
 void PcFoldScreenController::SetFullScreenWaterfallMode(bool isFullScreenWaterfallMode)
 {
     isFullScreenWaterfallMode_ = isFullScreenWaterfallMode;

@@ -459,6 +459,7 @@ napi_value JsSceneSession::Create(napi_env env, const sptr<SceneSession>& sessio
     BindNativeMethodForSCBSystemSession(env, objValue, moduleName);
     BindNativeMethodForFocus(env, objValue, moduleName);
     BindNativeMethodForWaterfall(env, objValue, moduleName);
+    BindNativeMethodForAutoHideBar(env, objValue, moduleName);
     napi_ref jsRef = nullptr;
     napi_status status = napi_create_reference(env, objValue, 1, &jsRef);
     if (status != napi_ok) {
@@ -618,6 +619,12 @@ void JsSceneSession::BindNativeMethodForWaterfall(napi_env env, napi_value objVa
         JsSceneSession::MaskSupportEnterWaterfallMode);
     BindNativeFunction(env, objValue, "updateFullScreenWaterfallMode", moduleName,
         JsSceneSession::UpdateFullScreenWaterfallMode);
+}
+
+void JsSceneSession::BindNativeMethodForAutoHideBar(napi_env env, napi_value objValue, const char* moduleName)
+{
+    BindNativeFunction(env, objValue, "updateDockAutoHideState", moduleName,
+        JsSceneSession::UpdateDockAutoHideState);
 }
 
 JsSceneSession::JsSceneSession(napi_env env, const sptr<SceneSession>& session)
@@ -2428,6 +2435,13 @@ napi_value JsSceneSession::UpdateFullScreenWaterfallMode(napi_env env, napi_call
     return (me != nullptr) ? me->OnUpdateFullScreenWaterfallMode(env, info) : nullptr;
 }
 
+napi_value JsSceneSession::UpdateDockAutoHideState(napi_env env, napi_callback_info info)
+{
+    TLOGD(WmsLogTag::WMS_LAYOUT_PC, "in");
+    JsSceneSession* me = CheckParamsAndGetThis<JsSceneSession>(env, info);
+    return (me != nullptr) ? me->OnUpdateDockAutoHideState(env, info) : nullptr;
+}
+
 napi_value JsSceneSession::UpdateSizeChangeReason(napi_env env, napi_callback_info info)
 {
     TLOGD(WmsLogTag::WMS_LAYOUT, "[NAPI]");
@@ -3554,6 +3568,33 @@ napi_value JsSceneSession::OnUpdateFullScreenWaterfallMode(napi_env env, napi_ca
         return NapiGetUndefined(env);
     }
     session->UpdateFullScreenWaterfallMode(isWaterfallMode);
+    return NapiGetUndefined(env);
+}
+
+napi_value JsSceneSession::OnUpdateDockAutoHideState(napi_env env, napi_callback_info info)
+{
+    size_t argc = ARG_COUNT_4;
+    napi_value argv[ARG_COUNT_4] = { nullptr };
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    if (argc != ARG_INDEX_1) {
+        TLOGE(WmsLogTag::WMS_LAYOUT_PC, "Argc is invalid: %{public}zu", argc);
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+            "Input parameter is missing or invalid"));
+        return NapiGetUndefined(env);
+    }
+    bool isDockAutoHide = false;
+    if (!ConvertFromJsValue(env, argv[ARG_INDEX_0], isDockAutoHide)) {
+        TLOGE(WmsLogTag::WMS_LAYOUT_PC, "Failed to convert parameter to isDockAutoHide");
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+            "Input parameter is missing or invalid"));
+        return NapiGetUndefined(env);
+    }
+    auto session = weakSession_.promote();
+    if (session == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT_PC, "session is nullptr, id:%{public}d", persistentId_);
+        return NapiGetUndefined(env);
+    }
+    session->UpdateDockAutoHideState(isDockAutoHide);
     return NapiGetUndefined(env);
 }
 

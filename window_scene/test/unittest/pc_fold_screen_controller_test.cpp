@@ -982,6 +982,21 @@ HWTEST_F(PcFoldScreenControllerTest, UpdateFullScreenWaterfallMode, TestSize.Lev
 }
 
 /**
+ * @tc.name: UpdateDockAutoHideState
+ * @tc.desc: test function : UpdateDockAutoHideState, IsDockAutoHide
+ * @tc.type: FUNC
+ */
+HWTEST_F(PcFoldScreenControllerTest, UpdateDockAutoHideState, TestSize.Level1)
+{
+    controller_->UpdateDockAutoHideState(true);
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    EXPECT_TRUE(controller_->IsDockAutoHide());
+    controller_->UpdateDockAutoHideState(false);
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    EXPECT_FALSE(controller_->IsDockAutoHide());
+}
+
+/**
  * @tc.name: SetFullScreenWaterfallMode
  * @tc.desc: test function : SetFullScreenWaterfallMode
  * @tc.type: FUNC

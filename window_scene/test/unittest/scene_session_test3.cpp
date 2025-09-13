@@ -780,6 +780,22 @@ HWTEST_F(SceneSessionTest3, UpdateFullScreenWaterfallMode, TestSize.Level1)
 }
 
 /**
+ * @tc.name: UpdateDockAutoHideState
+ * @tc.desc: UpdateDockAutoHideState
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest3, UpdateDockAutoHideState, TestSize.Level1)
+{
+    bool isDockAutoHide = true;
+    SessionInfo info;
+    info.abilityName_ = "UpdateDockAutoHideState";
+    info.bundleName_ = "UpdateDockAutoHideState";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    sceneSession->UpdateDockAutoHideState(isDockAutoHide);
+    EXPECT_NE(sceneSession, nullptr);
+}
+
+/**
  * @tc.name: RegisterFullScreenWaterfallModeChangeCallback
  * @tc.desc: RegisterFullScreenWaterfallModeChangeCallback
  * @tc.type: FUNC

@@ -3750,8 +3750,11 @@ bool SceneSession::MoveUnderInteriaAndNotifyRectChange(WSRect& rect, SizeChangeR
         return false;
     }
     CompatibilityModeWindowScaleTransfer(rect, true);
-    int32_t statusBarHeight = IsLayoutFullScreen() ? 0 : GetStatusBarHeight();
-    int32_t dockHeight = IsLayoutFullScreen() ? 0 : GetDockHeight();
+    bool needSetFullScreen = pcFoldScreenController_->IsStartFullScreen();
+    int32_t statusBarHeight = IsLayoutFullScreen() || (pcFoldScreenController_->IsDockAutoHide() &&
+        needSetFullScreen) ? 0 : GetStatusBarHeight();
+    int32_t dockHeight = IsLayoutFullScreen() || (pcFoldScreenController_->IsDockAutoHide() &&
+        needSetFullScreen) ? 0 : GetDockHeight();
     bool ret = pcFoldScreenController_->ThrowSlip(GetScreenId(), rect, statusBarHeight, dockHeight);
     if (!ret) {
         TLOGD(WmsLogTag::WMS_LAYOUT_PC, "no throw slip");
@@ -3762,7 +3765,6 @@ bool SceneSession::MoveUnderInteriaAndNotifyRectChange(WSRect& rect, SizeChangeR
     CompatibilityModeWindowScaleTransfer(rect, false);
     WSRect endRect = rect;
     std::function<void()> finishCallback = nullptr;
-    bool needSetFullScreen = pcFoldScreenController_->IsStartFullScreen();
     if (needSetFullScreen) {
         ThrowSlipToFullScreen(endRect, rect, statusBarHeight, dockHeight);
         finishCallback = [weakThis = wptr(this), rect, where = __func__] {
@@ -5864,6 +5866,22 @@ void SceneSession::UpdateFullScreenWaterfallMode(bool isWaterfallMode)
         }
         session->pcFoldScreenController_->UpdateFullScreenWaterfallMode(isWaterfallMode);
     }, __func__);
+}
+
+void SceneSession::UpdateDockAutoHideState(bool isDockAutoHide)
+{
+    auto task = [weakThis = wptr(this), isDockAutoHide] {
+        auto session = weakThis.promote();
+        if (session == nullptr) {
+            TLOGNE(WmsLogTag::WMS_LAYOUT, "session is nullptr");
+            return;
+        }
+        if (session->pcFoldScreenController_ == nullptr) {
+            return;
+        }
+        session->pcFoldScreenController_->UpdateDockAutoHideState(isDockAutoHide);
+    };
+    PostTask(task, __func__);
 }
 
 bool SceneSession::IsFullScreenWaterfallMode()
