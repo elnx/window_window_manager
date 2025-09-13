@@ -1101,6 +1101,11 @@ private:
     std::atomic_bool notifySizeChangeFlag_ = false;
 
     /*
+     * Window Property
+     */
+    bool IsSystemDensityChanged(const sptr<DisplayInfo>& displayInfo);
+
+    /*
      * Window Decor
      */
     DecorButtonStyle decorButtonStyle_;
