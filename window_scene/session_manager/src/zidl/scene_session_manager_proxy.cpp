@@ -3283,6 +3283,10 @@ WMError SceneSessionManagerProxy::GetDisplayIdByWindowId(const std::vector<uint6
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Fail to read mapSize");
         return WMError::WM_ERROR_IPC_FAILED;
     }
+    if (mapSize < 0) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "MapSize is invalid");
+        return WMError::WM_ERROR_IPC_FAILED;
+    }
     for (int32_t i = 0; i < mapSize; i++) {
         uint64_t windowId;
         if (!reply.ReadUint64(windowId)) {
