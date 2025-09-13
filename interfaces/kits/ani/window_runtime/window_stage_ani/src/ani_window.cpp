@@ -28,8 +28,10 @@
 #include "interop_js/hybridgref_ani.h"
 #include "interop_js/hybridgref_napi.h"
 #include "permission.h"
+#ifndef LINUX_PREVIEW
 #include "pixel_map.h"
 #include "pixel_map_taihe_ani.h"
+#endif //LINUX_PREVIEW
 #include "window_helper.h"
 #include "window_manager.h"
 #include "window_manager_hilog.h"
@@ -3064,6 +3066,7 @@ ani_ref FindAniWindowObject(const std::string& windowName)
 
 ani_object AniWindow::Snapshot(ani_env* env)
 {
+#ifndef LINUX_PREVIEW
     if (windowToken_ == nullptr) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] windowToken_ is nullptr");
         return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
@@ -3080,6 +3083,10 @@ ani_object AniWindow::Snapshot(ani_env* env)
         windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str(),
         pixelMap->GetWidth(), pixelMap->GetHeight());
     return nativePixelMap;
+#else
+    TLOGE(WmsLogTag::WMS_IMMS, "AniWindow::Snapshot not implemented");
+    return nullptr;
+#endif
 }
 
 void AniWindow::HideNonSystemFloatingWindows(ani_env* env, ani_boolean shouldHide)
