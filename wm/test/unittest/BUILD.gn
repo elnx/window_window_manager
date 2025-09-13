@@ -34,6 +34,7 @@ group("unittest") {
     ":wm_root_scene_test",
     ":wm_screen_scene_test",
     ":wm_vsync_station_test",
+    ":wm_web_picture_in_picture_controller_new_test",
     ":wm_web_picture_in_picture_controller_test",
     ":wm_window_agent_test",
     ":wm_window_display_change_adapter_test",
@@ -610,6 +611,21 @@ ohos_unittest("wm_web_picture_in_picture_controller_test") {
   module_out_path = module_out_path
 
   sources = [ "web_picture_in_picture_controller_test.cpp" ]
+
+  deps = [ ":wm_unittest_common" ]
+
+  external_deps = [
+    "ability_runtime:runtime",
+    "ace_engine:ace_xcomponent_controller",
+    "c_utils:utils",
+    "hilog:libhilog",
+  ]
+}
+
+ohos_unittest("wm_web_picture_in_picture_controller_new_test") {
+  module_out_path = module_out_path
+
+  sources = [ "web_picture_in_picture_controller_new_test.cpp" ]
 
   deps = [ ":wm_unittest_common" ]
 
