@@ -627,7 +627,6 @@ ani_object AniWindowStage::CreateSubWindowWithOptions(ani_env* env, ani_object o
 
 ani_object AniWindowStage::OnCreateSubWindowWithOptions(ani_env* env, ani_string name, ani_object options)
 {
-    TLOGI(WmsLogTag::WMS_SUB, "[ANI] OnCreateSubWindowWithOptions in");
     auto windowScene = GetWindowScene().lock();
     if (windowScene == nullptr) {
         TLOGE(WmsLogTag::WMS_SUB, "WindowScene is null");
