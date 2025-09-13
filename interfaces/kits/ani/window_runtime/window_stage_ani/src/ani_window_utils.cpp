@@ -41,8 +41,7 @@ ani_method unboxDouble {};
 ani_method unboxInt {};
 ani_method unboxLong {};
 
-std::optional<std::pair<ani_class, ani_method>> aniWindowPropertiesCreator;
-std::optional<std::pair<ani_class, ani_method>> aniRectCreator;
+std::unordered_map<std::string, std::pair<ani_class, std::unordered_map<std::string, ani_method>>> globalAniCreators;
 
 std::string GetHexColor(uint32_t color)
 {
@@ -1032,65 +1031,14 @@ ani_status AniWindowUtils::GetAniString(ani_env* env, const std::string& str, an
     return env->String_NewUTF8(str.c_str(), static_cast<ani_size>(str.size()), result);
 }
 
-ani_status AniWindowUtils::InitAniCreatorAndObject(ani_env* env, const char* classDescriptor, const char* ctorSignature,
-    std::optional<std::pair<ani_class, ani_method>>& aniCreator, ani_object* aniObject, ...)
+ani_object AniWindowUtils::CreateWindowsProperties(ani_env* env, const WindowPropertyInfo& windowPropertyInfo)
 {
-    ani_status status = ANI_OK;
-    if (!aniCreator.has_value()) {
-        ani_class aniClass = nullptr;
-        status = env->FindClass(classDescriptor, &aniClass);
-        if (status != ANI_OK) {
-            TLOGE(WmsLogTag::DEFAULT, "[ANI] class %{public}s not found, ret %{public}d", classDescriptor, status);
-            return status;
-        }
-        status = env->GlobalReference_Create(static_cast<ani_ref>(aniClass),
-            reinterpret_cast<ani_ref*>(&(aniCreator->first)));
-        if (status != ANI_OK) {
-            TLOGE(WmsLogTag::DEFAULT, "[ANI] failed to create global ref of class %{public}s, ret %{public}d",
-                classDescriptor, status);
-            return status;
-        }
-        status = env->Class_FindMethod(aniClass, "<ctor>", ctorSignature, &(aniCreator->second));
-        if (status != ANI_OK) {
-            TLOGE(WmsLogTag::DEFAULT, "[ANI] ctor of %{public}s not found, ret %{public}d",
-                classDescriptor, status);
-            return status;
-        }
-        aniCreator = std::make_pair(aniCreator->first, aniCreator->second);
-    }
-    va_list args;
-    va_start(args, *aniObject);
-    env->Object_New_V(aniCreator->first, aniCreator->second, &aniObject, args);
-    va_end(args);
-    if (status != ANI_OK) {
-        TLOGE(WmsLogTag::DEFAULT, "[ANI] new object failed, ret %{public}d", status);
-        return status;
-    }
-    return status;
-}
-
-void AniWindowUtils::SetAniRect(ani_env* env, const Rect& rect,
-    std::optional<std::pair<ani_class, ani_method>>& aniRectCreator, ani_object& aniObject)
-{
-    auto status = InitAniCreatorAndObject(env, "@ohos.window.window.RectInternal", "iiii:",
-        aniRectCreator, &aniObject, ani_int(rect.posX_), ani_int(rect.posY_),
-        ani_int(rect.width_), ani_int(rect.height_));
-    if (status != ANI_OK) {
-        TLOGE(WmsLogTag::DEFAULT, "[ANI] new object failed, ret %{public}d", status);
-        return;
-    }
-    return;
-}
-
-void AniWindowUtils::SetAniWindowProperties(ani_env* env, const WindowPropertyInfo& windowPropertyInfo,
-    std::optional<std::pair<ani_class, ani_method>>& aniWindowPropertiesCreator, ani_object& aniObject)
-{
-    InitAniCreator(env, aniWindowPropertiesCreator, "@ohos.window.window.WindowPropertiesInternal",
-        "C{@ohos.window.window.Rect}C{@ohos.window.window.Rect}zzzzddzzzziilC{std.core.String}:");
-    ani_object aniRect;
-    SetAniRect(env, windowPropertyInfo.windowRect, aniRectCreator, aniRect);
-    ani_object aniDrawableRect;
-    SetAniRect(env, windowPropertyInfo.drawableRect, aniRectCreator, aniDrawableRect);
+    ani_object aniRect = InitAniObjectByCreator(env, "@ohos.window.window.RectInternal", "iiii:",
+        ani_int(windowPropertyInfo.windowRect.posX_), ani_int(windowPropertyInfo.windowRect.posY_),
+        ani_int(windowPropertyInfo.windowRect.width_), ani_int(windowPropertyInfo.windowRect.height_));
+    ani_object aniDrawableRect = InitAniObjectByCreator(env, "@ohos.window.window.RectInternal", "iiii:",
+        ani_int(windowPropertyInfo.drawableRect.posX_), ani_int(windowPropertyInfo.drawableRect.posY_),
+        ani_int(windowPropertyInfo.drawableRect.width_), ani_int(windowPropertyInfo.drawableRect.height_));
     int windowType;
     if (NATIVE_JS_TO_WINDOW_TYPE_MAP.count(windowPropertyInfo.type) != 0) {
         windowType = static_cast<int>(NATIVE_JS_TO_WINDOW_TYPE_MAP.at(windowPropertyInfo.type));
@@ -1099,27 +1047,89 @@ void AniWindowUtils::SetAniWindowProperties(ani_env* env, const WindowPropertyIn
     }
     ani_string aniWindowName;
     GetAniString(env, windowPropertyInfo.name, &aniWindowName);
-    auto status = InitAniCreatorAndObject(env, "@ohos.window.window.WindowPropertiesInternal",
-        "C{@ohos.window.window.Rect}C{@ohos.window.window.Rect}zzzzddzzzziilC{std.core.String}:",
-        aniWindowPropertiesCreator, &aniObject,
+    ani_object aniSystemBarProperties = InitAniObjectByCreator(env, "ohos.window.window.WindowPropertiesInternal",
+        "C{@ohos.window.window.Rect}C{@ohos.window.window.Rect}zzzzddzzzziilC{std.core.String}",
         aniRect, aniDrawableRect, ani_boolean(windowPropertyInfo.isFullScreen),
         ani_boolean(windowPropertyInfo.isLayoutFullScreen), ani_boolean(windowPropertyInfo.isFocusable),
         ani_boolean(windowPropertyInfo.isTouchable), ani_float(windowPropertyInfo.brightness), ani_float(0),
         ani_boolean(windowPropertyInfo.isKeepScreenOn), ani_boolean(windowPropertyInfo.isPrivacyMode),
-        ani_boolean(false), ani_boolean(windowPropertyInfo.isTransparent), ani_int(windowType),
+        ani_boolean(false),  ani_boolean(windowPropertyInfo.isTransparent), ani_int(windowType),
         ani_int(windowPropertyInfo.id), ani_long(windowPropertyInfo.displayId), aniWindowName);
-    if (status != ANI_OK) {
-        TLOGE(WmsLogTag::DEFAULT, "[ANI] new object failed, ret %{public}d", status);
-        return;
-    }
-    return;
+    return aniSystemBarProperties;
 }
 
-ani_object AniWindowUtils::CreateWindowsProperties(ani_env* env, const WindowPropertyInfo& windowPropertyInfo)
+ani_status AniWindowUtils::InitAniCreator(ani_env* env, const char* aniClassDescritor, const char* aniCtorSignature)
 {
-    ani_object aniSystemBarProperties;
-    SetAniWindowProperties(env, windowPropertyInfo, aniWindowPropertiesCreator, aniSystemBarProperties);
-    return aniSystemBarProperties;
+    ani_status status = ANI_OK;
+    if (aniClassDescritor == nullptr || aniCtorSignature == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "aniClassDescritor or aniCtorSignature is nullptr");
+        return ANI_INVALID_ARGS;
+    }
+    std::string aniClassStr(aniClassDescritor);
+    std::string aniCtorSignatureStr(aniCtorSignature);
+    auto outerIt = globalAniCreators.find(aniClassStr);
+    if (outerIt != globalAniCreators.end()) {
+        auto& innerMap = outerIt->second.second;
+        if (innerMap.find(aniCtorSignatureStr) != innerMap.end()) {
+            TLOGD(WmsLogTag::DEFAULT, "class %{public}s and its ctor already exist", aniClassStr.c_str());
+            return status;
+        }
+    }
+    bool isNewClassEntry = false;
+    if (outerIt == globalAniCreators.end()) {
+        ani_class aniClass = nullptr;
+        status = env->FindClass(aniClassDescritor, &aniClass);
+        if (status != ANI_OK) {
+            TLOGI(WmsLogTag::DEFAULT, "class %{public}s not found, ret %{public}d", aniClassStr.c_str(), status);
+            return status;
+        }
+        globalAniCreators.insert(
+            {aniClassStr, std::make_pair(aniClass, std::unordered_map<std::string, ani_method>())});
+        isNewClassEntry = true;
+        auto& newEntry = globalAniCreators[aniClassStr];
+        status = env->GlobalReference_Create(static_cast<ani_ref>(newEntry.first),
+            reinterpret_cast<ani_ref*>(&(newEntry.first)));
+        if (status != ANI_OK) {
+            TLOGI(WmsLogTag::DEFAULT, "GlobalReference_Create failed ret %{public}d", status);
+            globalAniCreators.erase(aniClassStr);
+            return status;
+        }
+    }
+    ani_class aniClass = globalAniCreators[aniClassStr].first;
+    status = env->Class_FindMethod(aniClass, "<ctor>", aniCtorSignature,
+        &(globalAniCreators[aniClassStr].second[aniCtorSignatureStr])
+    );
+    if (status != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "find %{public}s ctor failed ret %{public}d", aniClassStr.c_str(), status);
+        if (isNewClassEntry) {
+            env->GlobalReference_Delete(static_cast<ani_ref>(aniClass));
+            globalAniCreators.erase(aniClassStr);
+        } else {
+            globalAniCreators[aniClassStr].second.erase(aniCtorSignatureStr);
+        }
+        return status;
+    }
+    return status;
+}
+
+ani_object AniWindowUtils::InitAniObjectByCreator(ani_env* env,
+    const char* aniClassDescritor, const char* aniCtorSignature, ...);
+{
+    ani_status = InitAniCreator(env, aniClassDescritor, aniCtorSignature);
+    if (ani_status != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "InitAniCreator failed");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    va_list args;
+    va_start(args, aniCtorSignature);
+    ani_object aniObject;
+    env->Object_New_V(
+        gloablAniCreators[aniClassDescritor].first,
+        gloablAniCreators[aniClassDescritor].second[aniCtorSignature],
+        &aniObject,
+        args);
+    va_end(args);
+    return aniObject;
 }
 
 ani_object AniWindowUtils::CreateProperties(ani_env* env, const sptr<Window>& window)

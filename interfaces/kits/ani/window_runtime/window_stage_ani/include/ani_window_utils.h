@@ -40,6 +40,9 @@ namespace Rosen {
 constexpr Rect g_emptyRect = {0, 0, 0, 0};
 class AniWindowUtils {
 public:
+    static ani_status InitAniCreator(ani_env* env, const char* aniClassDescritor, const char* aniCtorSignature);
+    static ani_object InitAniObjectByCreator(ani_env* env,
+        const char* aniClassDescritor, const char* aniCtorSignature, ...);
     static ani_status GetStdString(ani_env* env, ani_string ani_str, std::string& result);
     static ani_status GetStdStringVector(ani_env* env, ani_object ary, std::vector<std::string>& result);
     static ani_status GetPropertyIntObject(ani_env* env, const char* propertyName, ani_object object, int32_t& result);
@@ -82,12 +85,6 @@ public:
         const char* method, const char* signature, ...);
     static ani_status GetAniString(ani_env* env, const std::string& str, ani_string* result);
     static void* GetAbilityContext(ani_env *env, ani_object aniObj);
-    static ani_status InitAniCreatorAndObject(ani_env* env, const char* classDescriptor, const char* ctorSignature,
-        std::optional<std::pair<ani_class, ani_method>>& aniCreator, ani_object* aniObject, ...);
-    static void SetAniRect(ani_env* env, const Rect& rect,
-        std::optional<std::pair<ani_class, ani_method>>& aniRectCreator, ani_object& aniObject);
-    static void SetAniWindowProperties(ani_env* env, const WindowPropertyInfo& windowPropertyInfo,
-        std::optional<std::pair<ani_class, ani_method>>& aniWindowPropertiesCreator, ani_object& aniObject);
     static ani_object CreateWindowsProperties(ani_env* env, const WindowPropertyInfo& windowPropertyInfo);
     static ani_object CreateProperties(ani_env* env, const sptr<Window>& window);
     static uint32_t GetColorFromAni(ani_env* env, const char* name,
