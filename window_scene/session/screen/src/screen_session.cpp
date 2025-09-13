@@ -413,7 +413,9 @@ sptr<DisplayInfo> ScreenSession::ConvertToRealDisplayInfo()
     displayInfo->SetXDpi(property_.GetXDpi());
     displayInfo->SetYDpi(property_.GetYDpi());
     displayInfo->SetDpi(property_.GetVirtualPixelRatio() * DOT_PER_INCH);
+    TLOGI(WmsLogTag::DMS, "[regis_lis] GetApiVersion enter");
     int32_t apiVersion = GetApiVersion();
+    TLOGI(WmsLogTag::DMS, "[regis_lis] GetApiVersion end");
     if (apiVersion >= 14 || apiVersion == 0) { // 14 is API version
         displayInfo->SetRotation(property_.GetDeviceRotation());
         displayInfo->SetDisplayOrientation(property_.GetDeviceOrientation());
@@ -2528,6 +2530,7 @@ int32_t ScreenSession::GetApiVersion()
         apiVersion = g_uidVersionMap.Get(currentPid);
     }
     if (apiVersion == NO_EXIST_UID_VERSION) {
+        TLOGI(WmsLogTag::DMS, "[regis_lis] GetApiCompatibleVersion enter");
         apiVersion = static_cast<int32_t>(SysCapUtil::GetApiCompatibleVersion());
         TLOGI(WmsLogTag::DMS, "IPC get");
         g_uidVersionMap.Set(currentPid, apiVersion);

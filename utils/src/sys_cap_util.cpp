@@ -51,8 +51,10 @@ std::string SysCapUtil::GetClientName()
 
 std::string SysCapUtil::GetBundleName()
 {
+    TLOGI(WmsLogTag::DMS, "HGC 005[regis_lis] GetSystemAbilityManager enter");
     OHOS::sptr<OHOS::ISystemAbilityManager> systemAbilityManager =
         OHOS::SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+    TLOGI(WmsLogTag::DMS, "HGC 006 [regis_lis] GetSystem BMS Ability enter");
     OHOS::sptr<OHOS::IRemoteObject> remoteObject =
         systemAbilityManager->GetSystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
     sptr<AppExecFwk::IBundleMgr> iBundleMgr = OHOS::iface_cast<AppExecFwk::IBundleMgr>(remoteObject);
@@ -74,8 +76,10 @@ std::string SysCapUtil::GetBundleName()
 uint32_t SysCapUtil::GetApiCompatibleVersion()
 {
     uint32_t apiCompatibleVersion = 0;
+    TLOGI(WmsLogTag::DMS, "[regis_lis] GetSystemAbilityManager enter");
     OHOS::sptr<OHOS::ISystemAbilityManager> systemAbilityManager =
         OHOS::SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+    TLOGI(WmsLogTag::DMS, "[regis_lis] GetSystem BMS Ability enter");
     OHOS::sptr<OHOS::IRemoteObject> remoteObject =
         systemAbilityManager->GetSystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
     sptr<AppExecFwk::IBundleMgr> iBundleMgr = OHOS::iface_cast<AppExecFwk::IBundleMgr>(remoteObject);

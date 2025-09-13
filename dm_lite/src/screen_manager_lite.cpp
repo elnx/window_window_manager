@@ -249,9 +249,11 @@ DMError ScreenManagerLite::Impl::RegisterScreenModeChangeManagerAgent()
 {
     DMError regSucc = DMError::DM_OK;
     if (screenModeChangeListenerAgent_ == nullptr) {
+        TLOGI(WmsLogTag::DMS, "HGC 001 [regis_lis] RegisterDisplayManagerAgent begin");
         screenModeChangeListenerAgent_ = new ScreenManagerScreenModeChangeAgent(this);
         regSucc = SingletonContainer::Get<ScreenManagerAdapterLite>().RegisterDisplayManagerAgent(
             screenModeChangeListenerAgent_, DisplayManagerAgentType::SCREEN_MODE_CHANGE_EVENT_LISTENER);
+        TLOGI(WmsLogTag::DMS, "HGC 002 [regis_lis] RegisterDisplayManagerAgent end");
         if (regSucc != DMError::DM_OK) {
             screenModeChangeListenerAgent_ = nullptr;
             TLOGW(WmsLogTag::DMS, "RegisterDisplayManagerAgent failed !");
@@ -282,9 +284,10 @@ DMError ScreenManagerLite::Impl::RegisterScreenModeChangeListener(sptr<IScreenMo
         screenModeChangeListeners_.insert(listener);
     }
     std::vector<sptr<ScreenInfo>> screenInfos;
+    TLOGI(WmsLogTag::DMS, "HGC 003 [regis_lis] GetPhysicalScreenInfos begin");
     DMError ret = GetPhysicalScreenInfos(screenInfos);
     if (ret == DMError::DM_OK) {
-        TLOGI(WmsLogTag::DMS, "RegisterScreenListener notify");
+        TLOGI(WmsLogTag::DMS, "HGC 004 [regis_lis] RegisterScreenListener notify");
         listener->NotifyScreenModeChange(screenInfos);
     }
     return regSucc;
