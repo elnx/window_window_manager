@@ -16,6 +16,7 @@
 #ifndef OHOS_ANI_WINDOW_UTILS_H
 #define OHOS_ANI_WINDOW_UTILS_H
 
+#include <cstdarg>
 #include <map>
 
 #include "ani.h"
@@ -39,6 +40,9 @@ namespace Rosen {
 constexpr Rect g_emptyRect = {0, 0, 0, 0};
 class AniWindowUtils {
 public:
+    static ani_status InitAniCreator(ani_env* env, const char* aniClassDescritor, const char* aniCtorSignature);
+    static ani_object InitAniObjectByCreator(ani_env* env,
+        const char* aniClassDescritor, const char* aniCtorSignature, ...);
     static ani_status GetStdString(ani_env* env, ani_string ani_str, std::string& result);
     static ani_status GetStdStringVector(ani_env* env, ani_object ary, std::vector<std::string>& result);
     static ani_status GetPropertyIntObject(ani_env* env, const char* propertyName, ani_object object, int32_t& result);
