@@ -2488,6 +2488,17 @@ WSError Session::HandleSubWindowClick(int32_t action, int32_t sourceType, bool i
     return WSError::WS_OK;
 }
 
+bool Session::CheckPointerEventDispatchFocus(int32_t x, int32_t y)
+{
+    TLOGI(WmsLogTag::WMS_EVENT, "in");
+    if (checkPointerEventDispatchFocusFunc_) {
+        TLOGI(WmsLogTag::WMS_EVENT, "cllback checkPointerEventDispatchFocusFunc_");
+        checkPointerEventDispatchFocusFunc_(GetPersistentId(), x, y , GetDisplayId());
+        return true;
+    }
+    return true;
+}
+
 WSError Session::HandlePointerEventForFocus(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
     bool isExecuteDelayRaise)
 {
@@ -2495,16 +2506,28 @@ WSError Session::HandlePointerEventForFocus(const std::shared_ptr<MMI::PointerEv
         TLOGE(WmsLogTag::WMS_EVENT, "PointerEvent is nullptr");
         return WSError::WS_ERROR_NULLPTR;
     }
-    TLOGD(WmsLogTag::WMS_EVENT, "eventId:%{public}d, action:%{public}s, persistentId:%{public}d ",
+    TLOGI(WmsLogTag::WMS_EVENT, "eventId:%{public}d, action:%{public}s, persistentId:%{public}d ",
         pointerEvent->GetId(), pointerEvent->DumpPointerAction(), persistentId_);
     auto pointerAction = pointerEvent->GetPointerAction();
     auto sourceType = pointerEvent->GetSourceType();
     bool isHoverDown = pointerAction == MMI::PointerEvent::POINTER_ACTION_HOVER_ENTER &&
         sourceType ==  MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN;
     bool isPointDown = (pointerAction == MMI::PointerEvent::POINTER_ACTION_DOWN) ||
-        (pointerAction == MMI::PointerEvent::POINTER_ACTION_BUTTON_DOWN) || isHoverDown;
+        (pointerAction == MMI::PointerEvent::POINTER_ACTION_BUTTON_DOWN);
+    bool isDown = isPointDown || isHoverDown;
+
+    if (isPointDown && IsSystemSession() && !(systemConfig_.IsPcWindow() || systemConfig_.IsFreeMultiWindowMode())) {
+        MMI::PointerEvent::PointerItem pointerItem;
+        if (pointerEvent->GetPointerItem(pointerEvent->GetPointerId(), pointerItem)) {
+            TLOGI(WmsLogTag::WMS_EVENT, "before CheckPointerEventDispatchFocus");
+            if (!CheckPointerEventDispatchFocus(pointerItem.GetDisplayX(), pointerItem.GetDisplayY())) {
+                TLOGI(WmsLogTag::WMS_EVENT, "abort click persistentId:%{public}d ", persistentId_);
+                return WSError::WS_DO_NOTHING;
+            }
+        }
+    }
     if (GetWindowType() == WindowType::WINDOW_TYPE_APP_MAIN_WINDOW) {
-        if (CheckDialogOnForeground() && isPointDown) {
+        if (CheckDialogOnForeground() && isDown) {
             HandlePointDownDialog();
             return WSError::WS_ERROR_INVALID_PERMISSION;
         }
@@ -2515,7 +2538,7 @@ WSError Session::HandlePointerEventForFocus(const std::shared_ptr<MMI::PointerEv
         }
     } else if (GetWindowType() == WindowType::WINDOW_TYPE_DIALOG) {
         auto parentSession = GetParentSession();
-        if (parentSession && parentSession->CheckDialogOnForeground() && isPointDown) {
+        if (parentSession && parentSession->CheckDialogOnForeground() && isDown) {
             parentSession->HandlePointDownDialog();
             if (!IsTopDialog()) {
                 TLOGI(WmsLogTag::WMS_DIALOG, "There is at least one active dialog upon this dialog, id: %{public}d",
@@ -3126,6 +3149,11 @@ void Session::SetDisplayIdChangedNotifyManagerListener(const NotifyDisplayIdChan
 void Session::SetRequestFocusStatusNotifyManagerListener(const NotifyRequestFocusStatusNotifyManagerFunc& func)
 {
     requestFocusStatusNotifyManagerFunc_ = func;
+}
+
+void Session::SetCheckPointerEventDispatchFocusListener(const CheckPointerEventDispatchFocusFunc& func)
+{
+    checkPointerEventDispatchFocusFunc_ = func;
 }
 
 void Session::SetNotifyUIRequestFocusFunc(const NotifyUIRequestFocusFunc& func)

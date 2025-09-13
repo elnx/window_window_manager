@@ -233,6 +233,12 @@ auto SceneInputManager::GetFullWindowInfoList() ->
     return sceneSessionDirty_->GetFullWindowInfoList();
 }
 
+auto SceneInputManager::GetWindowInfo(const sptr<SceneSession>& sceneSession) ->
+    std::pair<MMI::WindowInfo, std::shared_ptr<Media::PixelMap>>
+{
+    return sceneSessionDirty_->GetWindowInfo(sceneSession, action);
+}
+
 std::vector<MMI::ScreenInfo> SceneInputManager::ConstructScreenInfos(
     std::map<ScreenId, ScreenProperty>& screensProperties)
 {

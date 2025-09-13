@@ -68,6 +68,8 @@ using NotifyBufferAvailableChangeFunc = std::function<void(const bool isAvailabl
 using NotifySessionStateChangeNotifyManagerFunc = std::function<void(int32_t persistentId, const SessionState& state)>;
 using NotifyRequestFocusStatusNotifyManagerFunc =
     std::function<void(int32_t persistentId, const bool isFocused, const bool byForeground, FocusChangeReason reason)>;
+using CheckPointerEventDispatchFocusFunc =
+    std::function<bool(int32_t persistentId, int32_t x, int32_t y, DisplayId displayId)>;
 using NotifyBackPressedFunc = std::function<void(const bool needMoveToBackground)>;
 using NotifySessionFocusableChangeFunc = std::function<void(const bool isFocusable)>;
 using NotifySessionTouchableChangeFunc = std::function<void(const bool touchable)>;
@@ -394,6 +396,7 @@ public:
     void SetSessionPropertyChangeNotifyManagerListener(const NotifySessionPropertyChangeNotifyManagerFunc& func);
     void SetDisplayIdChangedNotifyManagerListener(const NotifyDisplayIdChangedNotifyManagerFunc& func);
     void SetRequestFocusStatusNotifyManagerListener(const NotifyRequestFocusStatusNotifyManagerFunc& func);
+    void SetCheckPointerEventDispatchFocusListener(const CheckPointerEventDispatchFocusFunc& func);
     void SetNotifyUIRequestFocusFunc(const NotifyUIRequestFocusFunc& func);
     void SetNotifyUILostFocusFunc(const NotifyUILostFocusFunc& func);
     void SetGetStateFromManagerListener(const GetStateFromManagerFunc& func);
@@ -497,6 +500,7 @@ public:
     WSError HandlePointerEventForFocus(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
         bool isExecuteDelayRaise = false);
     bool HasParentSessionWithToken(const sptr<IRemoteObject>& token);
+    bool CheckPointerEventDispatchFocus(int32_t x, int32_t y);
 
     /*
      * Multi Window
@@ -855,6 +859,7 @@ protected:
     NotifyDisplayIdChangedNotifyManagerFunc displayIdChangedNotifyManagerFunc_;
     NotifySessionStateChangeNotifyManagerFunc sessionStateChangeNotifyManagerFunc_;
     NotifyRequestFocusStatusNotifyManagerFunc requestFocusStatusNotifyManagerFunc_;
+    CheckPointerEventDispatchFocusFunc checkPointerEventDispatchFocusFunc_;
     NotifyUIRequestFocusFunc requestFocusFunc_;
     NotifyUILostFocusFunc lostFocusFunc_;
     GetStateFromManagerFunc getStateFromManagerFunc_;

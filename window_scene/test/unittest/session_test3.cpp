@@ -506,6 +506,34 @@ HWTEST_F(WindowSessionTest3, HandlePointerEventForFocus_Hover, TestSize.Level1)
 }
 
 /**
+ * @tc.name: HandlePointerEventForFocus_CheckDispatch
+ * @tc.desc: HandlePointerEventForFocus
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest3, HandlePointerEventForFocus_CheckDispatch, TestSize.Level1)
+{
+    ASSERT_NE(session_, nullptr);
+    SessionInfo info;
+    info.abilityName_ = "HandlePointerEventForFocus";
+    info.moduleName_ = "HandlePointerEventForFocus";
+    info.bundleName_ = "HandlePointerEventForFocus";
+    // info.windowType_ = static_cast<uint32_t>(WindowType::APP_MAIN_WINDOW_END);
+    sptr<Session> session = sptr<Session>::MakeSptr(info);
+    session->sessionInfo_.isSystem_ = true;
+    std::shared_ptr<MMI::PointerEvent> pointerEvent = MMI::PointerEvent::Create();
+    pointerEvent->pointerAction_ = MMI::PointerEvent::POINTER_ACTION_DOWN;
+    // session_->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    session->SetCheckPointerEventDispatchFocusListener(
+        [](int32_t persistentId, int32_t x, int32_t y, DisplayId displayId) {
+            return false;
+        });
+
+    // sceneSession->systemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
+    WSError ret = session_->HandlePointerEventForFocus(pointerEvent);
+    EXPECT_EQ(ret, WSError::WS_DO_NOTHING);
+}
+
+/**
  * @tc.name: TransferFocusStateEvent03
  * @tc.desc: TransferFocusStateEvent Test
  * @tc.type: FUNC
@@ -732,6 +760,22 @@ HWTEST_F(WindowSessionTest3, PresentFocusIfNeed02, TestSize.Level1)
     sourceType = MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN;
     session_->PresentFocusIfNeed(pointerAction, sourceType);
     EXPECT_EQ(hasNotifyManagerToRequestFocus, true);
+}
+
+/**
+ * @tc.name: CheckPointerEventDispatchFocus
+ * @tc.desc: CheckPointerEventDispatchFocus Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest3, CheckPointerEventDispatchFocus, TestSize.Level1)
+{
+    ASSERT_NE(session_, nullptr);
+    EXPECT_EQ(false, session_->CheckPointerEventDispatchFocus(0, 0));
+    session_->SetCheckPointerEventDispatchFocusListener(
+        [](int32_t persistentId, int32_t x, int32_t y, DisplayId displayId) {
+            return true;
+        });
+    EXPECT_EQ(true, session_->CheckPointerEventDispatchFocus(0, 0));
 }
 
 /**

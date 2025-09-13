@@ -71,9 +71,12 @@ WSError SCBSystemSession::ProcessPointDownSession(int32_t posX, int32_t posY)
 {
     const auto id = GetPersistentId();
     const auto type = GetWindowType();
-    TLOGD(WmsLogTag::WMS_INPUT_KEY_FLOW, "id: %{public}d, type: %{public}d", id, type);
+    TLOGI(WmsLogTag::WMS_INPUT_KEY_FLOW, "SCBSystemSession id: %{public}d, type: %{public}d", id, type);
     auto ret = SceneSession::ProcessPointDownSession(posX, posY);
-    PresentFocusIfPointDown();
+    if (CheckPointerEventDispatchFocus(posX, posY)) {
+        TLOGI(WmsLogTag::WMS_INPUT_KEY_FLOW, "SCBSystemSession check success ,id: %{public}d, type: %{public}d", id, type);
+        PresentFocusIfPointDown();
+    }
     return ret;
 }
 
