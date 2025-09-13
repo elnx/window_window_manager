@@ -79,6 +79,8 @@ private:
         sptr<Window> window, const RegListenerInfo& info);
     WmErrorCode ProcessWaterMarkFlagChangeRegister(sptr<CjWindowListener> listener,
         sptr<Window> window, const RegListenerInfo& info);
+    WmErrorCode ProcessDisplayIdChangeRegister(sptr<CjWindowListener> listener, sptr<Window> window,
+        const RegListenerInfo& info);
     WmErrorCode ProcessWindowVisibilityChangeRegister(sptr<CjWindowListener> listener, sptr<Window> window,
         const RegListenerInfo& info);
     WmErrorCode ProcessWindowStatusChangeRegister(sptr<CjWindowListener> listener, sptr<Window> window,

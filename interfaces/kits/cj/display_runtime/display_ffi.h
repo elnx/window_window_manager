@@ -21,6 +21,7 @@
 
 extern "C" {
 FFI_EXPORT RetStruct FfiOHOSGetDefaultDisplaySync();
+FFI_EXPORT RetStruct FfiOHOSGetPrimaryDisplaySync();
 FFI_EXPORT RetStruct FfiOHOSGetAllDisplays();
 FFI_EXPORT RetStruct FfiOHOSHasPrivateWindow(uint32_t displayId);
 FFI_EXPORT bool FfiOHOSIsFoldable();

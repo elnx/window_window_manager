@@ -15,6 +15,7 @@
 
 extern "C" {
 FFI_EXPORT int FfiOHOSGetDefaultDisplaySync = 0;
+FFI_EXPORT int FfiOHOSGetPrimaryDisplaySync = 0;
 FFI_EXPORT int FfiOHOSGetAllDisplays = 0;
 FFI_EXPORT int FfiOHOSHasPrivateWindow = 0;
 FFI_EXPORT int FfiOHOSIsFoldable = 0;

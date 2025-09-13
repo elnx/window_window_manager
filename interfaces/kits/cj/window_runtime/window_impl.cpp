@@ -1656,5 +1656,74 @@ int32_t CJWindowImpl::CreateSubWindowWithOptions(std::string name,
     windowId = windowImpl->GetID();
     return static_cast<int32_t>(WmErrorCode::WM_OK);
 }
+
+CRect CJWindowImpl::GetGlobalRect(int32_t* errCode)
+{
+    CRect cGlobalScaleRect;
+    if (windowToken_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "windowToken_ is nullptr");
+        *errCode = static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+        return cGlobalScaleRect;
+    }
+    Rect globalScaleRect;
+    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->GetGlobalScaledRect(globalScaleRect));
+    if (ret != WmErrorCode::WM_OK) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "GetGlobalRect failed");
+    }
+    *errCode = static_cast<int32_t>(ret);
+    TLOGI(WmsLogTag::WMS_LAYOUT, "Window [%{public}u, %{public}s] end",
+        windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str());
+    cGlobalScaleRect.posX = globalScaleRect.posX_;
+    cGlobalScaleRect.posY = globalScaleRect.posY_;
+    cGlobalScaleRect.height = globalScaleRect.height_;
+    cGlobalScaleRect.width = globalScaleRect.width_;
+    return cGlobalScaleRect;
+}
+
+int32_t CJWindowImpl::SetDecorButtonStyle(CDecorButtonStyle cDecorButtonStyle)
+{
+    if (windowToken_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_DECOR, "windowToken_ is nullptr");
+        return static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+    }
+    if (!windowToken_->IsPcOrPadFreeMultiWindowMode()) {
+        TLOGE(WmsLogTag::WMS_DECOR, "device not support");
+        return static_cast<int32_t>(WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT);
+    }
+
+    DecorButtonStyle decorButtonStyle;
+    decorButtonStyle.buttonBackgroundCornerRadius = cDecorButtonStyle.buttonBackgroundCornerRadius;
+    decorButtonStyle.buttonBackgroundSize = cDecorButtonStyle.buttonBackgroundSize;
+    decorButtonStyle.buttonIconSize = cDecorButtonStyle.buttonIconSize;
+    decorButtonStyle.closeButtonRightMargin = cDecorButtonStyle.closeButtonRightMargin;
+    decorButtonStyle.colorMode = cDecorButtonStyle.colorMode;
+    decorButtonStyle.spacingBetweenButtons = cDecorButtonStyle.spacingBetweenButtons;
+
+    if (!WindowHelper::CheckButtonStyleValid(decorButtonStyle)) {
+        TLOGE(WmsLogTag::WMS_DECOR, "out of range params");
+        return static_cast<int32_t>(WmErrorCode::WM_ERROR_INVALID_PARAM);
+    }
+    WMError errCode = windowToken_->SetDecorButtonStyle(decorButtonStyle);
+    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(errCode);
+    if (ret != WmErrorCode::WM_OK) {
+        TLOGE(WmsLogTag::WMS_DECOR, "SetDecorButtonStyle failed");
+    }
+    return static_cast<int32_t>(ret);
+}
+
+int32_t CJWindowImpl::StartMoving()
+{
+    if (windowToken_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_IMMS, "windowToken_ is nullptr");
+        return static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+    }
+    ResWindow result = CheckWindow();
+    if (result.ret != 0) {
+        return result.ret;
+    }
+    sptr<Window> weakWindow = result.nativeWindow;
+    WmErrorCode ret = weakWindow->StartMoveWindow();
+    return static_cast<int32_t>(ret);
+}
 }
 }

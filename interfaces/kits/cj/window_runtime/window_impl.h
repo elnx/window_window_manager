@@ -141,6 +141,9 @@ public:
     int32_t Maximize(int32_t presentation);
     int32_t CreateSubWindowWithOptions(std::string name, int64_t &windowId,
                                        CSubWindowOptions option);
+    CRect GetGlobalRect(int32_t* errCode);
+    int32_t SetDecorButtonStyle(CDecorButtonStyle cDecorButtonStyle);
+    int32_t StartMoving();
 private:
     friend class OHOS::FFI::RuntimeType;
     friend class OHOS::FFI::TypeBase;

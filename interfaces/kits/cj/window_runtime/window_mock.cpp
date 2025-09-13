@@ -114,4 +114,10 @@ FFI_EXPORT int FfiOHOSSetDefaultDensityEnabled = 0;
 FFI_EXPORT int FfiOHOSStageOn = 0;
 FFI_EXPORT int FfiOHOSStageOff = 0;
 FFI_EXPORT int FfiOHOSCreateSubWindowWithOptionsStage = 0;
+FFI_EXPORT int FfiOHOSGetVisibleWindowInfo = 0;
+FFI_EXPORT int FfiOHOSGetGlobalRect = 0;
+FFI_EXPORT int FfiOHOSSetDecorButtonStyle = 0;
+FFI_EXPORT int FfiOHOSShiftAppWindowPointerEvent = 0;
+FFI_EXPORT int FfiOHOSStartMoving = 0;
+FFI_EXPORT int FfiOHOSSetWindowRectAutoSave = 0;
 }

@@ -33,6 +33,12 @@ RetStruct FfiOHOSGetDefaultDisplaySync()
     return CJDisplayManager::GetDefaultDisplaySync();
 }
 
+RetStruct FfiOHOSGetPrimaryDisplaySync()
+{
+    TLOGI(WmsLogTag::DMS, "start");
+    return CJDisplayManager::GetPrimaryDisplaySync();
+}
+
 RetStruct FfiOHOSGetAllDisplays()
 {
     TLOGI(WmsLogTag::DMS, "start");

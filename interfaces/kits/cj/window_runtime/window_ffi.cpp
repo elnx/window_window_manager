@@ -77,6 +77,22 @@ int32_t FfiOHOSShiftAppWindowFocus(int32_t sourceWindowId, int32_t targetWindowI
     return ret;
 }
 
+CArrWindowInfo FfiOHOSGetVisibleWindowInfo(int32_t* errCode)
+{
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "GetVisibleWindowInfo start");
+    CArrWindowInfo ret = OHOS::Rosen::WindowManagerImpl::GetVisibleWindowInfo(errCode);
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "GetVisibleWindowInfo success");
+    return ret;
+}
+
+int32_t FfiOHOSShiftAppWindowPointerEvent(int32_t sourceWindowId, int32_t targetWindowId)
+{
+    TLOGI(WmsLogTag::WMS_PC, "ShiftAppWindowFocus start");
+    int32_t ret = OHOS::Rosen::WindowManagerImpl::ShiftAppWindowPointerEvent(sourceWindowId, targetWindowId);
+    TLOGI(WmsLogTag::WMS_PC, "ShiftAppWindowFocus success");
+    return ret;
+}
+
 // window
 int32_t FfiOHOSWindowHide(int64_t id)
 {
@@ -1135,6 +1151,52 @@ RetDataI64 FfiOHOSCreateSubWindowWithOptions(int64_t id, char* name,
     return ret;
 }
 
+CRect FfiOHOSGetGlobalRect(int64_t id, int32_t* errCode)
+{
+    TLOGI(WmsLogTag::DEFAULT, "GetGlobalRect start");
+    CRect ret;
+    auto instance = FFIData::GetData<CJWindowImpl>(id);
+    if (instance == nullptr) {
+        *errCode = WM_ERROR_STATE_ABNORMALLY;
+        return ret;
+    }
+    ret = instance->GetGlobalRect(errCode);
+    TLOGI(WmsLogTag::DEFAULT, "GetGlobalRect success");
+    return ret;
+}
+
+int32_t FfiOHOSSetDecorButtonStyle(int64_t id, CDecorButtonStyle decorButtonStyle)
+{
+    TLOGI(WmsLogTag::DEFAULT, "SetDecorButtonStyle start");
+    auto instance = FFIData::GetData<CJWindowImpl>(id);
+    if (instance == nullptr) {
+        return WM_ERROR_STATE_ABNORMALLY;
+    }
+    int32_t ret = instance->SetDecorButtonStyle(decorButtonStyle);
+    if (ret != 0) {
+        TLOGE(WmsLogTag::DEFAULT, "SetDecorButtonStyle error %{public}d", ret);
+        return static_cast<int32_t>(ret);
+    }
+    TLOGI(WmsLogTag::DEFAULT, "SetDecorButtonStyle success");
+    return ret;
+}
+
+int32_t FfiOHOSStartMoving(int64_t id)
+{
+    TLOGI(WmsLogTag::DEFAULT, "StartMoving start");
+    auto instance = FFIData::GetData<CJWindowImpl>(id);
+    if (instance == nullptr) {
+        return WM_ERROR_STATE_ABNORMALLY;
+    }
+    int32_t ret = instance->StartMoving();
+    if (ret != 0) {
+        TLOGE(WmsLogTag::DEFAULT, "StartMoving error %{public}d", ret);
+        return static_cast<int32_t>(ret);
+    }
+    TLOGI(WmsLogTag::DEFAULT, "StartMoving success");
+    return ret;
+}
+
 // WindowStage
 RetDataI64 FfiOHOSBindWindowStage(int64_t windowStageImplPtr)
 {
@@ -1276,6 +1338,19 @@ RetDataI64 FfiOHOSCreateSubWindowWithOptionsStage(int64_t id, const char* name,
         return ret;
     }
     ret.code = instance->CreateSubWindowWithOptions(ret.data, nameStr, titleStr, decorEnabled, isModal);
+    return ret;
+}
+
+int32_t FfiOHOSSetWindowRectAutoSave(int64_t id, bool enabled)
+{
+    TLOGI(WmsLogTag::DEFAULT, "SetWindowRectAutoSave start");
+    auto instance = FFIData::GetData<CJWindowStageImpl>(id);
+    if (instance == nullptr) {
+        TLOGI(WmsLogTag::DEFAULT, "SetWindowRectAutoSave is nullptr");
+        return WM_ERROR_STATE_ABNORMALLY;
+    }
+    int32_t ret = instance->SetWindowRectAutoSave(enabled);
+    TLOGI(WmsLogTag::DEFAULT, "SetWindowRectAutoSave success");
     return ret;
 }
 

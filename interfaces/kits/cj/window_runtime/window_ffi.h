@@ -32,6 +32,8 @@ extern "C" {
     FFI_EXPORT int32_t FfiOHOSWindowMinimizeAll(int64_t displayId);
     FFI_EXPORT RetDataI64 FfiOHOSGetLastWindow(OHOS::AbilityRuntime::Context* ctx);
     FFI_EXPORT int32_t FfiOHOSShiftAppWindowFocus(int32_t sourceWindowId, int32_t targetWindowId);
+    FFI_EXPORT CArrWindowInfo FfiOHOSGetVisibleWindowInfo(int32_t* errCode);
+    FFI_EXPORT int32_t FfiOHOSShiftAppWindowPointerEvent(int32_t sourceWindowId, int32_t targetWindowId);
 
     // window
     FFI_EXPORT int32_t FfiOHOSWindowHide(int64_t id);
@@ -119,7 +121,9 @@ extern "C" {
     FFI_EXPORT int32_t FfiOHOSGetWindowStatus(int64_t id, int32_t* errCode);
     FFI_EXPORT int32_t FfiOHOSMaximize(int64_t id, int32_t presentation);
     FFI_EXPORT RetDataI64 FfiOHOSCreateSubWindowWithOptions(int64_t id, char* name, CSubWindowOptions option);
-
+    FFI_EXPORT CRect FfiOHOSGetGlobalRect(int64_t id, int32_t* errCode);
+    FFI_EXPORT int32_t FfiOHOSSetDecorButtonStyle(int64_t id, CDecorButtonStyle decorButtonStyle);
+    FFI_EXPORT int32_t FfiOHOSStartMoving(int64_t id);
 
     // WindowStage
     FFI_EXPORT RetDataI64 FfiOHOSBindWindowStage(int64_t windowStageImplPtr);
@@ -135,6 +139,7 @@ extern "C" {
     FFI_EXPORT int32_t FfiOHOSStageOff(int64_t id, int64_t callbackId);
     FFI_EXPORT RetDataI64 FfiOHOSCreateSubWindowWithOptionsStage(int64_t id, const char* name,
         const char* title, bool decorEnabled, bool isModal);
+    FFI_EXPORT int32_t FfiOHOSSetWindowRectAutoSave(int64_t id, bool enabled);
 }
 
 #endif
