@@ -2794,12 +2794,15 @@ WMError WindowImpl::UnregisterListener(std::vector<sptr<T>>& holder, const sptr<
 template <typename T>
 EnableIfSame<T, IWindowLifeCycle, std::vector<sptr<IWindowLifeCycle>>> WindowImpl::GetListeners()
 {
-    std::vector<sptr<IWindowLifeCycle>> lifecycleListeners;
-    {
+    const std::vector<sptr<IWindowLifeCycle>> containerCopy = [this]() {
         std::lock_guard<std::recursive_mutex> lock(globalMutex_);
-        for (auto &listener : lifecycleListeners_[GetWindowId()]) {
-            lifecycleListeners.push_back(listener);
-        }
+        return lifecycleListeners_[GetWindowId()];
+    }();
+
+    std::vector<sptr<IWindowLifeCycle>> lifecycleListeners;
+    lifecycleListeners.reserve(containerCopy.size());
+    for (const auto &listener : containerCopy) {
+        lifecycleListeners.emplace_back(listener);
     }
     return lifecycleListeners;
 }
