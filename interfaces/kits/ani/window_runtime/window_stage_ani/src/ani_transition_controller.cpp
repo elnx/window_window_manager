@@ -19,10 +19,12 @@
 #include "window_manager_hilog.h"
 #include "window_option.h"
 #include "permission.h"
+#include <ani_signature_builder.h>
 
 namespace OHOS {
 namespace Rosen {
 using namespace AbilityRuntime;
+using namespace arkts::ani_signature;
 
 static int g_aniTransContextConstructorCount = 0;
 static int g_aniTransContextDestructorCount = 0;
@@ -136,7 +138,8 @@ ani_object AniTransitionContext::CreateAniObj(ani_env* env, ani_ref aniWindowObj
     }
     env->Object_CallMethod_Void(obj, objFunc, reinterpret_cast<ani_long>(transContext.release()));
     if (aniWindowObj != nullptr) {
-        AniWindowUtils::CallAniMethodVoid(env, obj, cls, "<set>toWindow", nullptr, aniWindowObj);
+        AniWindowUtils::CallAniMethodVoid(env, obj, cls, Builder::BuildSetterName("toWindow").c_str(), nullptr,
+            aniWindowObj);
     }
     TLOGD(WmsLogTag::WMS_ANIMATION, "[ANI] Transition context create %{public}p success", reinterpret_cast<void*>(obj));
     return obj;
