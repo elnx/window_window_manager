@@ -753,6 +753,44 @@ HWTEST_F(SceneSessionDirtyManagerTest2, GetWindowInfoWithVoiceInputPrefix, TestS
  
     EXPECT_EQ(result.first.windowNameType, 2);
 }
+
+/**
+ * @tc.name: GetWindowInfoWithSwitchInputMethodPrefix
+ * @tc.desc: windowInfo with switch input method prefix
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionDirtyManagerTest2, GetWindowInfoWithSwitchInputMethodPrefix, TestSize.Level2)
+{
+    std::vector<MMI::WindowInfo> lastWindowInfoList;
+    SessionInfo info;
+    sptr<SceneSession> session = new (std::nothrow) SceneSession(info, nullptr);
+    sptr<WindowSessionProperty> windowSessionProperty = session->GetSessionProperty();
+    session->SetSessionProperty(windowSessionProperty);
+    windowSessionProperty->SetWindowName("__SwitchInputMethodExample");
+ 
+    auto result = manager_->GetWindowInfo(session, SceneSessionDirtyManager::WindowAction::WINDOW_ADD);
+ 
+    EXPECT_EQ(result.first.windowNameType, 2);
+}
+
+/**
+ * @tc.name: GetWindowInfoWithMoreSettingPrefix
+ * @tc.desc: windowInfo with more setting prefix
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionDirtyManagerTest2, GetWindowInfoWithMoreSettingPrefix, TestSize.Level2)
+{
+    std::vector<MMI::WindowInfo> lastWindowInfoList;
+    SessionInfo info;
+    sptr<SceneSession> session = new (std::nothrow) SceneSession(info, nullptr);
+    sptr<WindowSessionProperty> windowSessionProperty = session->GetSessionProperty();
+    session->SetSessionProperty(windowSessionProperty);
+    windowSessionProperty->SetWindowName("__MoreSettingDialogExample");
+ 
+    auto result = manager_->GetWindowInfo(session, SceneSessionDirtyManager::WindowAction::WINDOW_ADD);
+ 
+    EXPECT_EQ(result.first.windowNameType, 2);
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS
