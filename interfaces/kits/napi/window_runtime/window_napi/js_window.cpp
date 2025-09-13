@@ -5453,14 +5453,14 @@ napi_value JsWindow::OnSetCallingWindow(napi_env env, napi_callback_info info)
         TLOGE(WmsLogTag::WMS_LIFE, "Argc is invalid: %{public}zu", argc);
         errCode = WMError::WM_ERROR_INVALID_PARAM;
     }
-    uint32_t callingWindow = INVALID_WINDOW_ID;
+    uint32_t callingWindowId = INVALID_WINDOW_ID;
     if (errCode == WMError::WM_OK) {
         napi_value nativeVal = argv[0];
         if (nativeVal == nullptr) {
             TLOGE(WmsLogTag::WMS_LIFE, "Failed to convert parameter to touchable");
             errCode = WMError::WM_ERROR_INVALID_PARAM;
         } else {
-            napi_get_value_uint32(env, nativeVal, &callingWindow);
+            napi_get_value_uint32(env, nativeVal, &callingWindowId);
         }
     }
 
@@ -5468,7 +5468,7 @@ napi_value JsWindow::OnSetCallingWindow(napi_env env, napi_callback_info info)
     napi_value lastParam = (argc <= 1) ? nullptr : (GetType(env, argv[1]) == napi_function ? argv[1] : nullptr);
     napi_value result = nullptr;
     std::shared_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, lastParam, &result);
-    auto asyncTask = [weakToken, callingWindow, errCode, env, task = napiAsyncTask] {
+    auto asyncTask = [weakToken, callingWindowId, errCode, env, task = napiAsyncTask] {
         auto weakWindow = weakToken.promote();
         if (weakWindow == nullptr) {
             TLOGNE(WmsLogTag::WMS_LIFE, "window is nullptr");
@@ -5479,7 +5479,7 @@ napi_value JsWindow::OnSetCallingWindow(napi_env env, napi_callback_info info)
             task->Reject(env, JsErrUtils::CreateJsError(env, errCode, "Invalidate params."));
             return;
         }
-        WMError ret = weakWindow->SetCallingWindow(callingWindow);
+        WMError ret = weakWindow->SetCallingWindow(callingWindowId);
         if (ret == WMError::WM_OK) {
             task->Resolve(env, NapiGetUndefined(env));
         } else {
