@@ -109,14 +109,16 @@ HWTEST_F(SessionManagerLiteTest, ClearSessionManagerProxy, Function | SmallTest 
  */
 HWTEST_F(SessionManagerLiteTest, OnWMSConnectionChangedCallback, Function | SmallTest | Level2)
 {
-    ASSERT_NE(nullptr, sml_);
+    auto sml = SessionManagerLite::GetInstance(-1);
+    ASSERT_NE(nullptr, sml);
     bool funcInvoked = false;
-    sml_->wmsConnectionChangedFunc_ = nullptr;
-    sml_->OnWMSConnectionChangedCallback(101, DEFAULT_SCREEN_ID, true, false);
+    sml->wmsConnectionChangedFunc_ = nullptr;
+    sml->OnWMSConnectionChangedCallback(101, DEFAULT_SCREEN_ID, true, false);
 
-    sml_->wmsConnectionChangedFunc_ = [&](int32_t userId, int32_t screenId, bool isConnected) { funcInvoked = true; };
-    sml_->OnWMSConnectionChangedCallback(101, DEFAULT_SCREEN_ID, true, true);
+    sml->wmsConnectionChangedFunc_ = [&](int32_t userId, int32_t screenId, bool isConnected) { funcInvoked = true; };
+    sml->OnWMSConnectionChangedCallback(101, DEFAULT_SCREEN_ID, true, true);
     ASSERT_EQ(funcInvoked, true);
+    sml->wmsConnectionChangedFunc_ = nullptr;
 }
 
 /**
@@ -167,16 +169,18 @@ HWTEST_F(SessionManagerLiteTest, OnWMSConnectionChanged2, Function | SmallTest |
  */
 HWTEST_F(SessionManagerLiteTest, OnUserSwitch, Function | SmallTest | Level2)
 {
-    ASSERT_NE(nullptr, sml_);
-    sml_->OnUserSwitch(nullptr);
-    ASSERT_EQ(nullptr, sml_->sessionManagerServiceProxy_);
+    auto sml = SessionManagerLite::GetInstance(-1);
+    ASSERT_NE(nullptr, sml);
+    sml->OnUserSwitch(nullptr);
+    ASSERT_EQ(nullptr, sml->sessionManagerServiceProxy_);
 
-    sml_->recoverListenerRegistered_ = true;
+    sml->recoverListenerRegistered_ = true;
     bool funInvoked = false;
-    sml_->userSwitchCallbackFunc_ = [&]() { funInvoked = true; };
-    auto sessionManagerService = sml_->GetSessionManagerServiceProxy();
-    sml_->OnUserSwitch(sessionManagerService);
+    sml->userSwitchCallbackFunc_ = [&]() { funInvoked = true; };
+    auto sessionManagerService = sml->GetSessionManagerServiceProxy();
+    sml->OnUserSwitch(sessionManagerService);
     ASSERT_EQ(funInvoked, true);
+    sml->userSwitchCallbackFunc_ = nullptr;
 }
 
 /**
