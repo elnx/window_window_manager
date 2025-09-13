@@ -11513,9 +11513,10 @@ DMError ScreenSessionManager::SetPrimaryDisplaySystemDpi(float virtualPixelRatio
         TLOGE(WmsLogTag::DMS, "screenSession is null.");
         return DMError::DM_ERROR_NULLPTR;
     }
+    screenSession->SetDensityInCurResolution(virtualPixelRatio);
+    screenSession->SetDefaultDensity(virtualPixelRatio);
     TLOGI(WmsLogTag::DMS, "displayId: %{public}" PRIu64 " densityInCurResolution: %{public}f",
         displayInfo->GetDisplayId(), screenSession->GetDensityInCurResolution());
-    screenSession->SetDensityInCurResolution(virtualPixelRatio);
     return DMError::DM_OK;
 }
 
