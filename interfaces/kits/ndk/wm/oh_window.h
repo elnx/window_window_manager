@@ -26,7 +26,9 @@
 #ifndef OH_WINDOW_H
 #define OH_WINDOW_H
 
+#include <stddef.h>
 #include <stdint.h>
+
 #include "oh_window_comm.h"
 #include "pointer_event_ndk.h"
 #include "wm_common.h"
