@@ -1525,50 +1525,50 @@ bool AniWindowUtils::ParseModalityParams(ani_env* env, ani_object jsObject, cons
     ani_boolean isModal { false };
     env->Object_GetPropertyByName_Boolean(jsObject, "isModal", &isModal);
     if (isModal) {
-        windowOption->AddWindowFlag(WindowFlag::WINDOW_FLAG_ISMODAL);
+        windowOption->AddWindowFlag(WindowFlag::WINDOW_FLAG_IS_MODAL);
     }
     ani_boolean isTopmost { false };
     env->Object_GetPropertyByName_Boolean(jsObject, "isTopmost", &isTopmost);
-    if (!isMoDal && isTopmost) {
+    if (!isModal && isTopmost) {
         TLOGE(WmsLogTag::WMS_SUB, "Normal subwindow not support topmost");
         return false;
     }
     windowOption->SetWindowTopmost(isTopmost);
     ani_int aniModalityType { 0 };
-    auto ret = env->Object_GetPropertyByName_Int(jsObject, "modealityType", &aniModalityType);
+    auto ret = env->Object_GetPropertyByName_Int(jsObject, "modalityType", &aniModalityType);
     ApiModalityType apiModalityType = static_cast<ApiModalityType>(static_cast<uint32_t>(aniModalityType));
     if (ret == ANI_OK) {
         if(!isModal) {
-            TLOGE(WmsLogTag::WMS_SUB, "Normal sunwindow not support modalityType");
+            TLOGE(WmsLogTag::WMS_SUB, "Normal subwindow not support modalityType");
             return false;
         }
         using T = std::underlying_type_t<ApiModalityType>;
         T modalityType = static_cast<T>(apiModalityType);
         if (modalityType >= static_cast<T>(ApiModalityType::BEGIN) &&
             modalityType <= static_cast<T>(ApiModalityType::END)) {
-            auto type = JS_TO_NATIVE_MODALITY_MAP.at(apiModalityType);
+            auto type = JS_TO_NATIVE_MODALITY_TYPE_MAP.at(apiModalityType);
             if (type == ModalityType::APPLICATION_MODALITY) {
                 windowOption->AddWindowFlag(WindowFlag::WINDOW_FLAG_IS_APPLICATION_MODAL);
             }
         } else {
-            TLOGE(WmsLogTag::WMS_SUB, "Failed to convert parameter to modlaityType");
+            TLOGE(WmsLogTag::WMS_SUB, "Failed to convert parameter to modalityType");
             return false;
         }
     }
     TLOGI(WmsLogTag::WMS_SUB, "isModal: %{public}d, isTopmost: %{public}d, WindowFlag: %{public}d",
         isModal, isTopmost, windowOption->GetWindowFlags());
-    return;
+    return true;
 }
 
-bool AniWindowUtils::ParseZlevelParams(ani_env* env, ani_object jsObject, const sptr<WindowOption>& windowOption)
+bool AniWindowUtils::ParseZLevelParams(ani_env* env, ani_object jsObject, const sptr<WindowOption>& windowOption)
 {
     ani_int zLevel { 0 };
-    ani_status ani_zLevel = env->Object_GetPropertyByName_Int(jsObejct, "zLevel", &zLevel);
+    ani_status ani_zLevel = env->Object_GetPropertyByName_Int(jsObject, "zLevel", &zLevel);
     ani_boolean isModal { 0 };
-    ani_status ani_isModal = env->Object_GetPropertyByName_Boolean(jsObejct, "isModal", &isModal);
+    ani_status ani_isModal = env->Object_GetPropertyByName_Boolean(jsObject, "isModal", &isModal);
     if(ani_zLevel == ANI_OK) {
         if (zLevel < MINIMUM_Z_LEVEL || zLevel > MAXIMUM_Z_LEVEL) {
-            TLOGE(WmsLogTag::WMS_SUB, "zLevel value %{public}d exceeds vcalid range [-10000, 10000]!", zLevel);
+            TLOGE(WmsLogTag::WMS_SUB, "zLevel value %{public}d exceeds valid range [-10000, 10000]!", zLevel);
             return false;
         }
         if (ani_isModal == ANI_OK) {
@@ -1583,12 +1583,12 @@ bool AniWindowUtils::ParseZlevelParams(ani_env* env, ani_object jsObject, const 
     return true;
 }
 
-bool AniWindowUtils::ParseRectParms(ani_env* env, ani_object jsObject, const sptr<WindowOption>& windowOption)
+bool AniWindowUtils::ParseRectParams(ani_env* env, ani_object jsObject, const sptr<WindowOption>& windowOption)
 {
     ani_ref rectRef;
     if (ANI_OK != env->Object_GetPropertyByName_Ref(jsObject, "windowRect", &rectRef)) {
-        TLOGE(WmsLogTag::WMS_SUB, "get windowRect fail");
-        return false;
+        TLOGI(WmsLogTag::WMS_SUB, "get windowRect fail");
+        return true;
     }
     ani_boolean isUndefined;
     if (ANI_OK != env->Reference_IsUndefined(rectRef, &isUndefined) || isUndefined) {
@@ -1599,7 +1599,7 @@ bool AniWindowUtils::ParseRectParms(ani_env* env, ani_object jsObject, const spt
     if (!GetPropertyRectObject(env, "windowRect", (ani_object)rectRef, windowRect)) {
         return false;
     }
-    if (windowRect.Width_ <= 0 || windowRect.height_ <= 0) {
+    if (windowRect.width_ <= 0 || windowRect.height_ <= 0) {
         TLOGE(WmsLogTag::WMS_SUB, "width or height should greater than 0!");
         return false;
     }
@@ -1624,32 +1624,32 @@ bool AniWindowUtils::ParseSubWindowOption(ani_env* env, ani_object jsObject, con
     }
     std::string title;
     ani_ref result;
-    ani_status titleResult = env->Object_GetPropertyByName_Ref(jsObject, "title", &titleResult);
+    ani_status titleResult = env->Object_GetPropertyByName_Ref(jsObject, "title", &result);
     if (titleResult != ANI_OK) {
         TLOGE(WmsLogTag::WMS_SUB, "Failed to get title");
         return false;
     }
     ani_string aniResult = reinterpret_cast<ani_string>(result);
-    ani_status OptionFirst = AniWindowUtils::GetStdString(env, aniResult, title);
-    if (OptionFirst == ANI_OK) {
+    ani_status optionFirst = AniWindowUtils::GetStdString(env, aniResult, title);
+    if (optionFirst != ANI_OK) {
         TLOGE(WmsLogTag::WMS_SUB, "Failed to convert parameter to title");
         return false;
     }
     ani_boolean decorEnabled;
-    ani_status ret = env->Object_GetPropertyByName_Boolean(jsObject, "decorEnabled", &decorEnabled);
-    if (ret == ANI_OK) {
+    auto ret = env->Object_GetPropertyByName_Boolean(jsObject, "decorEnabled", &decorEnabled);
+    if (ret != ANI_OK) {
         TLOGE(WmsLogTag::WMS_SUB, "Failed to convert parameter to decorEnabled");
         return false;
     }
     windowOption->SetSubWindowTitle(title);
-    windowOption->SetSubWindowDecorEnabled(decorEnabled);
-    if (!ParseRectParams(env, jsObejct, windowOption)) {
+    windowOption->SetSubWindowDecorEnable(decorEnabled);
+    if (!ParseRectParams(env, jsObject, windowOption)) {
         return false;
     }
-    if (!ParseModalityParams(env, jsObejct, windowOption)) {
+    if (!ParseModalityParams(env, jsObject, windowOption)) {
         return false;
     }
-    return ParseZLevelParams(env, jsObejct, windowOption);
+    return ParseZLevelParams(env, jsObject, windowOption);
 }
 } // namespace Rosen
 } // namespace OHOS
