@@ -1538,7 +1538,7 @@ bool AniWindowUtils::ParseModalityParams(ani_env* env, ani_object jsObject, cons
     auto ret = env->Object_GetPropertyByName_Int(jsObject, "modalityType", &aniModalityType);
     ApiModalityType apiModalityType = static_cast<ApiModalityType>(static_cast<uint32_t>(aniModalityType));
     if (ret == ANI_OK) {
-        if(!isModal) {
+        if (!isModal) {
             TLOGE(WmsLogTag::WMS_SUB, "Normal subwindow not support modalityType");
             return false;
         }
@@ -1566,7 +1566,7 @@ bool AniWindowUtils::ParseZLevelParams(ani_env* env, ani_object jsObject, const 
     ani_status ani_zLevel = env->Object_GetPropertyByName_Int(jsObject, "zLevel", &zLevel);
     ani_boolean isModal { 0 };
     ani_status ani_isModal = env->Object_GetPropertyByName_Boolean(jsObject, "isModal", &isModal);
-    if(ani_zLevel == ANI_OK) {
+    if (ani_zLevel == ANI_OK) {
         if (zLevel < MINIMUM_Z_LEVEL || zLevel > MAXIMUM_Z_LEVEL) {
             TLOGE(WmsLogTag::WMS_SUB, "zLevel value %{public}d exceeds valid range [-10000, 10000]!", zLevel);
             return false;
@@ -1587,13 +1587,13 @@ bool AniWindowUtils::ParseRectParams(ani_env* env, ani_object jsObject, const sp
 {
     ani_ref rectRef;
     if (ANI_OK != env->Object_GetPropertyByName_Ref(jsObject, "windowRect", &rectRef)) {
-        TLOGI(WmsLogTag::WMS_SUB, "get windowRect fail");
-        return true;
+        TLOGE(WmsLogTag::WMS_SUB, "get windowRect fail");
+        return false;
     }
     ani_boolean isUndefined;
     if (ANI_OK != env->Reference_IsUndefined(rectRef, &isUndefined) || isUndefined) {
-        TLOGE(WmsLogTag::WMS_SUB, "windowRect is undefined");
-        return false;
+        TLOGI(WmsLogTag::WMS_SUB, "windowRect is undefined");
+        return true;
     }
     Rect windowRect;
     if (!GetPropertyRectObject(env, "windowRect", (ani_object)rectRef, windowRect)) {
