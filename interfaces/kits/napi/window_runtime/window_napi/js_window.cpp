@@ -7582,7 +7582,7 @@ napi_value JsWindow::OnSetWindowTransitionAnimation(napi_env env, napi_callback_
         TLOGE(WmsLogTag::WMS_ANIMATION, "Window instance not exist");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
     }
-    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->IsTransitionAnimationSupported());
+    WmErrorCode ret = ConvertErrorToCode(windowToken_->IsTransitionAnimationSupported());
     if (ret != WmErrorCode::WM_OK) {
         return NapiThrowError(env, ret);
     }
@@ -7638,7 +7638,7 @@ napi_value JsWindow::OnGetWindowTransitionAnimation(napi_env env, napi_callback_
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
             "[window][getWindowTransitionAnimation]msg:transition animation is not enable");
     }
-    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->IsTransitionAnimationSupported());
+    WmErrorCode ret = ConvertErrorToCode(windowToken_->IsTransitionAnimationSupported());
     if (ret != WmErrorCode::WM_OK) {
         return NapiThrowError(env, ret,
             "[window][getWindowTransitionAnimation]msg:transition animation is not enable");
