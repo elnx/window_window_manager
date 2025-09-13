@@ -732,7 +732,7 @@ void ScreenSession::UpdatePropertyByResolution(const DMRect& rect)
     screenBounds.rect_.width_ = rect.width_;
     screenBounds.rect_.height_ = rect.height_;
     property_.SetBounds(screenBounds);
-    // Determine whether the touch is in a valid area. 
+    // Determine whether the touch is in a valid area.
     property_.SetValidWidth(rect.width_);
     property_.SetValidHeight(rect.height_);
     property_.SetInputOffset(rect.posX_, rect.posY_);

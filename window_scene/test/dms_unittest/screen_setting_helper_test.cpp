@@ -1025,7 +1025,6 @@ namespace {
         } else {
             ASSERT_FALSE(value);
         }
-
     }
 }
 } // namespace Rosen
