@@ -1216,6 +1216,7 @@ HWTEST_F(SceneSessionTest3, NotifyUpdateAppUseControl, Function | SmallTest | Le
         .isControlRecentOnly = false
     };
     sceneSession->NotifyUpdateAppUseControl(type, controlInfoSec);
+
     sceneSession->Session::SetSessionState(SessionState::STATE_BACKGROUND);
     sceneSession->NotifyUpdateAppUseControl(type, controlInfoSec);
     ControlInfo controlInfoThd = {

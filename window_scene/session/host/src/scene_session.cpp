@@ -1226,6 +1226,7 @@ void SceneSession::NotifyUpdateAppUseControl(ControlAppType type, const ControlI
                 TLOGNW(WmsLogTag::WMS_LIFE, "%{public}s sessionStage is nullptr or privacy mode control", where);
                 return;
             }
+            auto state = session->GetSessionState();
             TLOGNI(WmsLogTag::WMS_LIFE,
                 "%{public}s isAppUseControl: %{public}d, persistentId: %{public}d, state: %{public}d",
                 "isAppUseControlChanged: %{public}d", where, isAppUseControl, session->GetPersistentId(), state,
