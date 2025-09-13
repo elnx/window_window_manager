@@ -4051,9 +4051,10 @@ public:
      * @brief Show keyboard window
      *
      * @param effectOption Keyboard will show with special effect option.
+     * @param displayId Keyboard will show on the screen with this displayId.
      * @return WM_OK means window show success, others means failed.
      */
-    virtual WMError ShowKeyboard(KeyboardEffectOption effectOption)
+    virtual WMError ShowKeyboard(KeyboardEffectOption effectOption, uint64_t displayId = 0)
     {
         return WMError::WM_OK;
     }
