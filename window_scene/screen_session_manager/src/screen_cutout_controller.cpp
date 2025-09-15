@@ -116,7 +116,7 @@ void ScreenCutoutController::CheckBoundaryRects(std::vector<DMRect>& boundaryRec
             (static_cast<int32_t>(boundaryRect.height_) + boundaryRect.posY_ > static_cast<int32_t>(screenHeight)) ||
             (boundaryRect.width_ > screenWidth) || (boundaryRect.height_ > screenHeight) ||
             boundaryRects.IsUninitializedRect()) {
-            TLOGE(WmsLogTag::DMS, "boundary is invalid");
+            TLOGE(WmsLogTag::DMS, "boundary is invalid!");
             iter = boundaryRects.erase(iter);
         } else {
             iter++;
