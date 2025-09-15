@@ -289,7 +289,7 @@ napi_value CreateJsScreenObject(napi_env env, sptr<Screen>& screen)
     if (objValue == nullptr) {
         auto status = napi_create_object(env, &objValue);
         if ((status != napi_ok) || (objValue == nullptr)) {
-            TLOGW(WmsLogTag::DMS, "failed to create js obj, error:%{public}d", status);
+            TLOGW(WmsLogTag::DMS, "failed to create jsObj, error:%{public}d", status);
             return NapiGetUndefined(env);
         }
     }

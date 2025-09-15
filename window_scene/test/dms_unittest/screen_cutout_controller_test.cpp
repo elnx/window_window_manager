@@ -298,7 +298,8 @@ HWTEST_F(ScreenCutoutControllerTest, CheckBoundaryRects, TestSize.Level1)
     screenProperty.SetBounds(screenBouns);
     ASSERT_TRUE(controller != nullptr);
     controller->CheckBoundaryRects(boundaryRects, 0, 0);
-    EXPECT_EQ(boundaryRects, {emptyRect_});
+    std::vector<DMRect> comparaData = {emptyRect_};
+    EXPECT_EQ(boundaryRects, comparaData);
 }
 
 /**
@@ -317,7 +318,8 @@ HWTEST_F(ScreenCutoutControllerTest, CheckBoundaryRects, TestSize.Level1)
     screenProperty.SetBounds(screenBouns);
     ASSERT_TRUE(controller != nullptr);
     controller->CheckBoundaryRects(boundaryRects, 7, 8);
-    EXPECT_EQ(boundaryRects, {emptyRect_});
+    std::vector<DMRect> comparaData = {emptyRect_};
+    EXPECT_EQ(boundaryRects, comparaData);
 }
 
 /**
@@ -336,7 +338,8 @@ HWTEST_F(ScreenCutoutControllerTest, CheckBoundaryRects, TestSize.Level1)
     screenProperty.SetBounds(screenBouns);
     ASSERT_TRUE(controller != nullptr);
     controller->CheckBoundaryRects(boundaryRects, 8, 7);
-    EXPECT_EQ(boundaryRects, {emptyRect_});
+    std::vector<DMRect> comparaData = {emptyRect_};
+    EXPECT_EQ(boundaryRects, comparaData);
 }
 
 /**
@@ -355,7 +358,8 @@ HWTEST_F(ScreenCutoutControllerTest, CheckBoundaryRects, TestSize.Level1)
     screenProperty.SetBounds(screenBouns);
     ASSERT_TRUE(controller != nullptr);
     controller->CheckBoundaryRects(boundaryRects, 9, 7);
-    EXPECT_EQ(boundaryRects, {emptyRect_});
+    std::vector<DMRect> comparaData = {emptyRect_};
+    EXPECT_EQ(boundaryRects, comparaData);
 }
 
 /**
@@ -374,7 +378,8 @@ HWTEST_F(ScreenCutoutControllerTest, CheckBoundaryRects, TestSize.Level1)
     screenProperty.SetBounds(screenBouns);
     ASSERT_TRUE(controller != nullptr);
     controller->CheckBoundaryRects(boundaryRects, 0, 0);
-    EXPECT_EQ(boundaryRects, {emptyRect_});
+    std::vector<DMRect> comparaData = {emptyRect_};
+    EXPECT_EQ(boundaryRects, comparaData);
 }
 }
 } // namespace Rosen
