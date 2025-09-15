@@ -41,10 +41,12 @@ static int32_t g_screenRotationOffset = system::GetIntParameter<int32_t>("const.
 constexpr float ZORDER_UIEXTENSION_INDEX = 0.1;
 constexpr int WINDOW_NAME_TYPE_UNKNOWN = 0;
 constexpr int WINDOW_NAME_TYPE_THUMBNAIL = 1;
-constexpr int WINDOW_NAME_TYPE_VOICEINPUT = 2;
+constexpr int WINDOW_NAME_TYPE_XIAOYI = 2;
 const std::string SCREENSHOT_WINDOW_NAME_PREFIX = "ScreenShotWindow";
 const std::string PREVIEW_WINDOW_NAME_PREFIX = "PreviewWindow";
 const std::string VOICEINPUT_WINDOW_NAME_PREFIX = "__VoiceHardwareInput";
+const std::string SWITCH_INPUT_METHOD_WINDOW_NAME_PREFIX = "__SwitchInputMethod";
+const std::string MORE_SETTING_WINDOW_NAME_PREFIX = "__MoreSettingDialog";
 const std::string SCREEN_LOCK_WINDOW = "scbScreenLock";
 } // namespace
 
@@ -869,8 +871,10 @@ std::pair<MMI::WindowInfo, std::shared_ptr<Media::PixelMap>> SceneSessionDirtyMa
     };
     if (startsWith(windowName, SCREENSHOT_WINDOW_NAME_PREFIX) || startsWith(windowName, PREVIEW_WINDOW_NAME_PREFIX)) {
         windowNameType = WINDOW_NAME_TYPE_THUMBNAIL;
-    } else if (startsWith(windowName, VOICEINPUT_WINDOW_NAME_PREFIX)) {
-        windowNameType = WINDOW_NAME_TYPE_VOICEINPUT;
+    } else if (startsWith(windowName, VOICEINPUT_WINDOW_NAME_PREFIX) ||
+        startsWith(windowName, SWITCH_INPUT_METHOD_WINDOW_NAME_PREFIX) ||
+        startsWith(windowName, MORE_SETTING_WINDOW_NAME_PREFIX)) {
+        windowNameType = WINDOW_NAME_TYPE_XIAOYI;
     }
     auto pixelMap = windowSessionProperty->GetWindowMask();
     MMI::WindowInfo windowInfo = {
