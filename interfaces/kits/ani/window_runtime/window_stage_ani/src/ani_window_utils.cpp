@@ -68,6 +68,88 @@ ani_status AniWindowUtils::GetStdStringVector(ani_env* env, ani_object ary, std:
     return ANI_OK;
 }
 
+ani_status AniWindowUtils::GetPropertyIntObject(ani_env* env, const char* propertyName, ani_object object, int32_t& result)
+{
+    ani_ref int_ref;
+    ani_status ret = env->Object_GetPropertyByName_Ref(object, propertyName, &int_ref);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Object_GetPropertyByName_Ref %{public}s failed, ret : %{public}d",
+            propertyName, static_cast<int32_t>(ret));
+        return ret;
+    }
+
+    ani_boolean isUndefined;
+    ret = env->Reference_IsUndefined(int_ref, &isUndefined);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Reference_IsUndefined %{public}s failed, ret : %{public}d",
+            propertyName, static_cast<int32_t>(ret));
+        return ret;
+    }
+    if (isUndefined) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] %{public}s is Undefined Now", propertyName);
+        return ANI_ERROR;
+    }
+
+    ani_int int_value;
+    ret = env->Object_CallMethodByName_Int(static_cast<ani_object>(int_ref), "intValue", nullptr, &int_value);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Object_CallMethodByName_Int %{public}s failed, ret : %{public}d",
+            propertyName, static_cast<int32_t>(ret));
+        return ret;
+    }
+    result = static_cast<int32_t>(int_value);
+    TLOGD(WmsLogTag::DEFAULT, "[ANI] %{public}s is:%{public}d", propertyName, result);
+    return ret;
+}
+
+ani_status AniWindowUtils::GetPropertyLongObject(ani_env* env, const char* propertyName, ani_object object, int64_t& result)
+{
+    ani_ref long_ref;
+    ani_status ret = env->Object_GetPropertyByName_Ref(object, propertyName, &long_ref);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Object_GetPropertyByName_Ref %{public}s failed, ret : %{public}d",
+            propertyName, static_cast<int32_t>(ret));
+        return ret;
+    }
+
+    ani_boolean isUndefined;
+    ret = env->Reference_IsUndefined(log_ref, &isUndefined);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Reference_IsUndefined %{public}s failed, ret : %{public}d",
+            propertyName, static_cast<int32_t>(ret));
+        return ret;
+    }
+    if (isUndefined) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] %{public}s is Undefined Now", propertyName);
+        return ANI_ERROR;
+    }
+
+    ani_long long_value;
+    ret = env->Object_CallMethodByName_Long(static_cast<ani_object>(long_ref), "unboxed", ":l", &long_value);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Object_CallMethodByName_Long %{public}s failed, ret : %{public}d",
+            propertyName, static_cast<int32_t>(ret));
+        return ret;
+    }
+    result = static_cast<int64_t>(long_value);
+    TLOGD(WmsLogTag::DEFAULT, "[ANI] property name is %{public}s, value is:%{public}" PRIu64" ", propertyName, result);
+    return ret;
+}
+
+ani_status AniWindowUtils::GetEnumValue(ani_env* env, ani_enum_item enumPara, uint32_t& result)
+{
+    ani_int enumValue;
+    ani_status ret = env->EnumItem_GetValue_Int(enumPara, &enumValue);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] EnumItem_GetValue_Int %{public}s failed, ret : %{public}d",
+            propertyName, static_cast<int32_t>(ret));
+        return ret;
+    }
+    result = static_cast<uint32_t>(enumValue);
+    TLOGD(WmsLogTag::DEFAULT, "[ANI] enum value is:%{public}u", result);
+    return ret;
+}
+
 ani_status AniWindowUtils::NewAniObjectNoParams(ani_env* env, const char* cls, ani_object* object)
 {
     ani_class aniClass;
@@ -181,6 +263,66 @@ ani_object AniWindowUtils::CreateAniRect(ani_env* env, const Rect& rect)
     CallAniMethodVoid(env, aniRect, aniClass, "<set>width", nullptr, ani_double(rect.width_));
     CallAniMethodVoid(env, aniRect, aniClass, "<set>height", nullptr, ani_double(rect.height_));
     return aniRect;
+}
+
+ani_object AniWindowUtils::CreateAniWindowLimits(ani_env* env, const WindowLimits& windowLimits)
+{
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    ani_class aniClass;
+    ani_status ret = env->FindClass("@ohos.window.window.WindowLimitsInternal;", &aniClass);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+
+    ani_method aniCtor;
+    ret = env->Class_FindMethod(aniClass, "<ctor>", nullptr, &aniCtor);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] ctor not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+
+    ani_object aniWindowLimits;
+    ret = env->Object_New(aniClass, aniCtor, &aniWindowLimits);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] fail to create new obj");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+
+    CallAniMethodVoid(env, aniWindowLimits, aniClass, "<set>maxWidth", nullptr, CreateBaseTypeObject(env, windowLimits.maxWidth_));
+    CallAniMethodVoid(env, aniWindowLimits, aniClass, "<set>maxHeight", nullptr, CreateBaseTypeObject(env, windowLimits.maxHeight_));
+    CallAniMethodVoid(env, aniWindowLimits, aniClass, "<set>minWidth", nullptr, CreateBaseTypeObject(env, windowLimits.minWidth_));
+    CallAniMethodVoid(env, aniWindowLimits, aniClass, "<set>minHeight", nullptr, CreateBaseTypeObject(env, windowLimits.minHeight_));
+    return aniWindowLimits;
+}
+
+ani_object AniWindowUtils::CreateAniPosition(ani_env* env, const Position& position)
+{
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    ani_class aniClass;
+    ani_status ret = env->FindClass("@ohos.window.window.PositionInternal;", &aniClass);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+
+    ani_method aniCtor;
+    ret = env->Class_FindMethod(aniClass, "<ctor>", nullptr, &aniCtor);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] ctor not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+
+    ani_object aniPosition;
+    ret = env->Object_New(aniClass, aniCtor, &aniPosition);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] fail to create new obj");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+
+    CallAniMethodVoid(env, aniPosition, aniClass, "<set>x", nullptr, ani_int(position.x));
+    CallAniMethodVoid(env, aniPosition, aniClass, "<set>y", nullptr, ani_int(position.y));
+    return aniPosition;
 }
 
 ani_object AniWindowUtils::CreateAniAvoidArea(ani_env* env, const AvoidArea& avoidArea, AvoidAreaType type)
