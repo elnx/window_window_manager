@@ -6284,7 +6284,21 @@ bool WindowSceneSessionImpl::IsLandscape()
             return false;
         }
     }
-    return displayWidth > displayHeight;
+    bool isLandscape = displayWidth > displayHeight;
+    if (displayWidth == displayHeight) {
+        sptr<DisplayInfo> displayInfo = display->GetDisplayInfo();
+        if (displayInfo == nullptr){
+            TLOGE(WmsLogTag::DMS, "displayInfo is nullptr");
+            return false;
+        }
+        DisplayOrientation orientation = displayInfo->GetDisplayOrientation();
+        if (orientation == DisplayOrientation::UNKNOWN) {
+            TLOGW(WmsLogTag::WMS_KEYBOARD, "Display orientation is UNKNOWN");
+        }
+        IsLandscape = (orientation == DisplayOrientation::LANDSCAPE ||
+            orientation == DisplayOrientation::LANDSCAPE_INVERTED);
+    }
+    return IsLandscape;
 }
 
 WMError WindowSceneSessionImpl::MoveAndResizeKeyboard(const KeyboardLayoutParams& params)
