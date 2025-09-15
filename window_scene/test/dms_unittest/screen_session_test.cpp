@@ -4612,9 +4612,11 @@ HWTEST_F(ScreenSessionTest, UpdatePropertyByFoldControl, TestSize.Level2)
     rotationCorrectionMap.insert({FoldDisplayMode::MAIN, 3});
     screenSession->SetRotationCorrectionMap(rotationCorrectionMap);
     screenSession->UpdatePropertyByFoldControl(newProperty, FoldDisplayMode::MAIN, true);
-    EXPECT_EQ(screenSession->GetDisplayOrientation(), DisplayOrientation::LANDSCAPE_INVERTED);
+    screenProperty = screenSession->GetScreenProperty();
+    EXPECT_EQ(screenProperty.GetDisplayOrientation(), DisplayOrientation::LANDSCAPE_INVERTED);
     screenSession->UpdatePropertyByFoldControl(newProperty, FoldDisplayMode::MAIN, false);
-    EXPECT_EQ(screenSession->GetDisplayOrientation(), DisplayOrientation::PORTRAIT);
+    screenProperty = screenSession->GetScreenProperty();
+    EXPECT_EQ(screenProperty.GetDisplayOrientation(), DisplayOrientation::PORTRAIT);
 }
 
 /**
