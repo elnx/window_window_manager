@@ -444,6 +444,7 @@ private:
     mutable std::shared_mutex modesMutex_;
 
     void RemoveRotationCorrection(Rotation& rotation, FoldDisplayMode foldDisplayMode);
+    void AddRotationCorrection(Rotation& rotation, FoldDisplayMode displayMode);
     std::unordered_map<FoldDisplayMode, int32_t> rotationCorrectionMap_;
     std::shared_mutex rotationCorrectionMutex_;
 
