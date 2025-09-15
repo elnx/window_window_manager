@@ -2159,6 +2159,19 @@ HWTEST_F(ScreenSessionManagerTest, HandleFoldDeviceScreenConnect, TestSize.Level
     EXPECT_TRUE(g_errLog.find("event: connect") != std::string::npos);
     g_errLog.clear();
 }
+
+/**
+ * @tc.name: FirstSCBConnect
+ * @tc.desc: FirstSCBConnect
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, FirstSCBConnect, TestSize.Level1)
+{
+    ssm_->SetFirstSCBConnect(true);
+    EXPECT_TRUE(ssm_->GetFirstSCBConnect());
+    ssm_->SetFirstSCBConnect(false);
+    EXPECT_FALSE(ssm_->GetFirstSCBConnect());
+}
 }
 }
 }
