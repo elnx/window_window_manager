@@ -227,7 +227,7 @@ sptr<DisplayInfo> Display::GetDisplayInfoWithCache() const
     }
     return pImpl_->GetDisplayInfo();
 }
- 
+
 sptr<CutoutInfo> Display::GetCutoutInfo() const
 {
     return SingletonContainer::Get<DisplayManagerAdapter>().GetCutoutInfo(GetId(), GetWidth(),

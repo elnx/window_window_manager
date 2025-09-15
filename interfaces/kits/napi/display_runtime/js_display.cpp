@@ -875,7 +875,7 @@ napi_value CreateJsDisplayObject(napi_env env, sptr<Display>& display)
     if (objValue == nullptr) {
         auto status = napi_create_object(env, &objValue);
         if ((status != napi_ok) || (objValue == nullptr)) {
-            TLOGE(WmsLogTag::DMS, "failed to create js obj, error:%{public}d", status);
+            TLOGW(WmsLogTag::DMS, "failed to create js obj, error:%{public}d", status);
             return NapiGetUndefined(env);
         }
     }
