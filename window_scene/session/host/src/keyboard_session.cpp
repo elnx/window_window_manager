@@ -1136,8 +1136,8 @@ void KeyboardSession::CalculateOccupiedAreaAfterUIRefresh()
         if (GetWindowType() != WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT) {
             return WMError::WM_ERROR_INVALID_TYPE;
         }
-        auto displayID = GetSessionProperty()->GetDisplayId();
-        std::map<ScreenID, ScreenProperty> screensProperties =
+        auto displayId = GetSessionProperty()->GetDisplayId();
+        std::map<ScreenId, ScreenProperty> screensProperties =
             ScreenSessionManagerClient::GetInstance().GetAllScreensProperties();
         if (screensProperties.find(displayId) == screensProperties.end()) {
             return WMError::WM_ERROR_INVALID_DISPLAY;
