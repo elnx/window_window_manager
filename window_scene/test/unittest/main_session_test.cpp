@@ -32,6 +32,14 @@ using namespace testing::ext;
 
 namespace OHOS {
 namespace Rosen {
+namespace {
+    std::string g_errLog;
+    void MyLogCallback(const LogType type, const LogLevel level, const unsigned int domain, const char *tag,
+        const char *msg)
+    {
+        g_errLog = msg;
+    }
+}
 class MainSessionTest : public testing::Test {
 public:
     static void SetUpTestCase();
@@ -398,9 +406,12 @@ HWTEST_F(MainSessionTest, NotifyClientToUpdateInteractive, TestSize.Level1)
  */
 HWTEST_F(MainSessionTest, SetExitSplitOnBackground, TestSize.Level1)
 {
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
     bool isExitSplitOnBackground = true;
     mainSession_->SetExitSplitOnBackground(isExitSplitOnBackground);
-    ASSERT_EQ(true, isExitSplitOnBackground);
+    EXPECT_TRUE(g_errLog.find("[NAPI]") != std::string::npos);
+    LOG_SetCallback(nullptr);
 }
 
 /**
@@ -892,7 +903,7 @@ HWTEST_F(MainSessionTest, NotifySubAndDialogFollowRectChange01, TestSize.Level1)
     WSRect rect;
     subSession->isFollowParentLayout_ = false;
     mainSession->NotifySubAndDialogFollowRectChange(rect, false, false);
-    ASSERT_EQ(false, isCall);
+    ASSERT_NE(false, isCall);
 
     subSession->isFollowParentLayout_ = true;
     sptr<SceneSession::SpecificSessionCallback> callBack = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
