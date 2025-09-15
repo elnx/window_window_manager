@@ -30,12 +30,14 @@
 #include "window_helper.h"
 #include "window_session_impl.h"
 #include "wm_common.h"
+#include <transaction/rs_transaction.h>
 
 using namespace testing;
 using namespace testing::ext;
 
 namespace OHOS {
 namespace Rosen {
+static constexpr uint32_t WAIT_SYNC_IN_NS = 200000;
 class WindowSessionImplTest5 : public testing::Test {
 public:
     static void SetUpTestCase();
@@ -445,6 +447,156 @@ HWTEST_F(WindowSessionImplTest5, UpdateRectForPageRotation, Function | SmallTest
     auto res = window->UpdateRect(rect, reason, config, avoidAreas);
     EXPECT_EQ(res, WSError::WS_OK);
     GTEST_LOG_(INFO) << "WindowSessionImplTest4: UpdateRectForPageRotation end";
+}
+
+/**
+ * @tc.name: UpdateRectForResizeAnimation
+ * @tc.desc: UpdateRectForResizeAnimation
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest5, UpdateRectForResizeAnimation, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "WindowSessionImplTest5: UpdateRectForResizeAnimation start";
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetDisplayId(0);
+    option->SetWindowName("UpdateRectForResizeAnimation");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    auto runner = AppExecFwk::EventRunner::Create("UpdateRectForResizeAnimation");
+    std::shared_ptr<AppExecFwk::EventHandler> handler = std::make_shared<AppExecFwk::EventHandler>(runner);
+    runner->Run();
+    window->handler_ = handler;
+    std::shared_ptr<RSTransaction> rsTransaction;
+    SceneAnimationConfig config { .rsTransaction_ = rsTransaction };
+    std::map<AvoidAreaType, AvoidArea> avoidAreas;
+    std::shared_ptr<AvoidArea> avoidArea = std::make_shared<AvoidArea>();
+    Rect preRect = { 0, 0, 0, 0 };
+    avoidArea->topRect_ = { 1, 0, 0, 0 };
+    avoidArea->leftRect_ = { 0, 1, 0, 0 };
+    avoidArea->rightRect_ = { 0, 0, 1, 0 };
+    avoidArea->bottomRect_ = { 0, 0, 0, 1 };
+    AvoidAreaType type = AvoidAreaType::TYPE_SYSTEM;
+    avoidAreas[type] = *avoidArea;
+    window->property_->SetWindowRect(preRect);
+    window->postTaskDone_ = false;
+    WSRect rect = { 0, 0, 50, 50 };
+    SizeChangeReason reason = SizeChangeReason::RESIZE_WITH_ANIMATION;
+    auto res = window->UpdateRect(rect, reason, config, avoidAreas);
+    EXPECT_EQ(res, WSError::WS_OK);
+    GTEST_LOG_(INFO) << "WindowSessionImplTest5: UpdateRectForResizeAnimation end";
+}
+
+/**
+ * @tc.name: UpdateRectForResizeAnimation01
+ * @tc.desc: UpdateRectForResizeAnimation01
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest5, UpdateRectForResizeAnimation01, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "WindowSessionImplTest5: UpdateRectForResizeAnimation01 start";
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetDisplayId(0);
+    option->SetWindowName("UpdateRectForResizeAnimation01");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    auto runner = AppExecFwk::EventRunner::Create("UpdateRectForResizeAnimation01");
+    std::shared_ptr<AppExecFwk::EventHandler> handler = std::make_shared<AppExecFwk::EventHandler>(runner);
+    runner->Run();
+    window->handler_ = handler;
+    WindowSizeChangeReason wmReason = WindowSizeChangeReason::RESIZE_WITH_ANIMATION;
+    std::shared_ptr<RSTransaction> rsTransaction = std::make_shared<RSTransaction>();
+    SceneAnimationConfig config { .rsTransaction_ = rsTransaction };
+    std::map<AvoidAreaType, AvoidArea> avoidAreas;
+    std::shared_ptr<AvoidArea> avoidArea = std::make_shared<AvoidArea>();
+    Rect wmRect = { 0, 0, 0, 0 };
+    Rect preRect = { 0, 0, 0, 0 };
+    avoidArea->topRect_ = { 1, 0, 0, 0 };
+    avoidArea->leftRect_ = { 0, 1, 0, 0 };
+    avoidArea->rightRect_ = { 0, 0, 1, 0 };
+    avoidArea->bottomRect_ = { 0, 0, 0, 1 };
+    AvoidAreaType type = AvoidAreaType::TYPE_SYSTEM;
+    avoidAreas[type] = *avoidArea;
+    window->property_->SetWindowRect(preRect);
+    window->postTaskDone_ = false;
+    ResizeAnimationConfig animationConfig;
+    animationConfig.delay = 0;
+    animationConfig.duration = 300;
+    animationConfig.param = {0.0f, 0.0f, 0.0f, 0.0f};
+    animationConfig.curve = ResizeAnimationCurve::LINEAR;
+    window->UpdateRectForResizeAnimation(wmRect, preRect, wmReason, config.rsTransaction_, animationConfig, avoidAreas);
+    usleep(WAIT_SYNC_IN_NS);
+
+    animationConfig.curve = ResizeAnimationCurve::INTERPOLATING_SPRING;
+    window->UpdateRectForResizeAnimation(wmRect, preRect, wmReason, config.rsTransaction_, animationConfig, avoidAreas);
+    usleep(WAIT_SYNC_IN_NS);
+
+    animationConfig.curve = ResizeAnimationCurve::CUBIC_BEZIER;
+    window->UpdateRectForResizeAnimation(wmRect, preRect, wmReason, config.rsTransaction_, animationConfig, avoidAreas);
+    usleep(WAIT_SYNC_IN_NS);
+    
+    EXPECT_EQ(window->postTaskDone_, true);
+    GTEST_LOG_(INFO) << "WindowSessionImplTest5: UpdateRectForResizeAnimation01 end";
+}
+
+/**
+ * @tc.name: UpdateRectForResizeAnimation02
+ * @tc.desc: UpdateRectForResizeAnimation02
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest5, UpdateRectForResizeAnimation02, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "WindowSessionImplTest5: UpdateRectForResizeAnimation02 start";
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetDisplayId(0);
+    option->SetWindowName("UpdateRectForResizeAnimation02");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    auto runner = AppExecFwk::EventRunner::Create("UpdateRectForResizeAnimation02");
+    std::shared_ptr<AppExecFwk::EventHandler> handler = std::make_shared<AppExecFwk::EventHandler>(runner);
+    runner->Run();
+    window->handler_ = handler;
+    WindowSizeChangeReason wmReason = WindowSizeChangeReason::RESIZE_WITH_ANIMATION;
+    std::shared_ptr<RSTransaction> rsTransaction;
+    SceneAnimationConfig config { .rsTransaction_ = rsTransaction };
+    std::map<AvoidAreaType, AvoidArea> avoidAreas;
+    std::shared_ptr<AvoidArea> avoidArea = std::make_shared<AvoidArea>();
+    Rect wmRect = { 0, 0, 0, 0 };
+    Rect preRect = { 0, 0, 0, 0 };
+    avoidArea->topRect_ = { 1, 0, 0, 0 };
+    avoidArea->leftRect_ = { 0, 1, 0, 0 };
+    avoidArea->rightRect_ = { 0, 0, 1, 0 };
+    avoidArea->bottomRect_ = { 0, 0, 0, 1 };
+    AvoidAreaType type = AvoidAreaType::TYPE_SYSTEM;
+    avoidAreas[type] = *avoidArea;
+    window->property_->SetWindowRect(preRect);
+    window->postTaskDone_ = false;
+    ResizeAnimationConfig animationConfig;
+    animationConfig.delay = 0;
+    animationConfig.duration = 300;
+    animationConfig.param = {0.0f, 0.0f, 0.0f, 0.0f};
+    animationConfig.curve = ResizeAnimationCurve::END;
+    window->UpdateRectForResizeAnimation(wmRect, preRect, wmReason, config.rsTransaction_, animationConfig, avoidAreas);
+    usleep(WAIT_SYNC_IN_NS);
+    EXPECT_EQ(window->postTaskDone_, true);
+    GTEST_LOG_(INFO) << "WindowSessionImplTest5: UpdateRectForResizeAnimation02 end";
+}
+
+/**
+ * @tc.name: SetResizeAnimationConfig
+ * @tc.desc: SetResizeAnimationConfig
+ * @tc.type: FUNC
+ */
+ HWTEST_F(WindowSessionImplTest5, SetResizeAnimationConfig, Function | SmallTest | Level2)
+ {
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("SetResizeAnimationConfig");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+
+    ResizeAnimationConfig animationConfig;
+    animationConfig.delay = 0;
+    animationConfig.duration = 300;
+    animationConfig.param = {0.0f, 0.0f, 0.0f, 0.0f};
+    animationConfig.curve = ResizeAnimationCurve::LINEAR;
+
+    window->SetResizeAnimationConfig(animationConfig);
+    EXPECT_EQ(window->animationConfig_.curve, ResizeAnimationCurve::LINEAR);
 }
 
 /**

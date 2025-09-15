@@ -1137,6 +1137,73 @@ void WindowSessionImpl::UpdateVirtualPixelRatio(const sptr<Display>& display)
     TLOGD(WmsLogTag::WMS_LAYOUT, "virtualPixelRatio: %{public}f", virtualPixelRatio_);
 }
 
+void WindowSessionImpl::UpdateRectForResizeAnimation(const Rect& wmRect, const Rect& preRect,
+    WindowSizeChangeReason wmReason, const std::shared_ptr<RSTransaction>& rsTransaction,
+    const ResizeAnimationConfig& config, const std::map<AvoidAreaType, AvoidArea>& avoidAreas)
+{
+    handler_->PostTask([weak = wptr(this), wmReason, wmRect, preRect, rsTransaction, config, avoidAreas]() mutable {
+        HITRACE_METER_NAME(HITRACE_TAG_WINDOW_MANAGER, "WindowSessionImpl::UpdateRectForResizeAnimation");
+        auto window = weak.promote();
+        if (!window) {
+            return;
+        }
+        auto display = SingletonContainer::Get<DisplayManager>().GetDisplayById(window->property_->GetDisplayId());
+        sptr<DisplayInfo> displayInfo = display ? display->GetDisplayInfo() : nullptr;
+        window->UpdateVirtualPixelRatio(display);
+        auto rsUIContext = window->GetRSUIContext();
+        std::array<float, ANIMATION_PARAM_SIZE> param = config.param;
+        RSAnimationTimingCurve curve = window->updateConfigCurve(config.curve, param);
+        if (rsTransaction) {
+            RSTransactionAdapter::FlushImplicitTransaction(rsUIContext);
+            rsTransaction->Begin();
+        }
+        RSAnimationTimingProtocol protocol;
+        protocol.SetDuration(config.duration);
+        protocol.SetStartDelay(config.delay);
+
+        RSNode::OpenImplicitAnimation(rsUIContext, protocol, curve, nullptr);
+        if ((wmRect != preRect) || (wmReason != window->lastSizeChangeReason_)) {
+            window->NotifySizeChange(wmRect, wmReason);
+            window->lastSizeChangeReason_ = wmReason;
+        }
+        window->UpdateViewportConfig(wmRect, wmReason, rsTransaction, displayInfo, avoidAreas);
+        RSNode::CloseImplicitAnimation(rsUIContext);
+        if (rsTransaction) {
+            rsTransaction->Commit();
+        } else {
+            RSTransactionAdapter::FlushImplicitTransaction(rsUIContext);
+        }
+        window->postTaskDone_ = true;
+    }, "WMS_WindowSessionImpl_UpdateRectForResizeAnimation");
+}
+
+RSAnimationTimingCurve WindowSessionImpl::updateConfigCurve(ResizeAnimationCurve configCurve,
+    std::array<float, ANIMATION_PARAM_SIZE> param)
+{
+    RSAnimationTimingCurve curve;
+    switch (configCurve) {
+        case ResizeAnimationCurve::LINEAR:
+            TLOGI(WmsLogTag::WMS_LAYOUT, "Linear params");
+            curve = RSAnimationTimingCurve::LINEAR;
+            break;
+        case ResizeAnimationCurve::INTERPOLATING_SPRING:
+            TLOGI(WmsLogTag::WMS_LAYOUT, "Spring params: %{public}f, %{public}f, %{public}f, %{public}f",
+                param[0], param[1], param[2], param[3]);
+            curve = RSAnimationTimingCurve::CreateInterpolatingSpring(param[0], param[1], param[2], param[3]);
+            break;
+        case ResizeAnimationCurve::CUBIC_BEZIER:
+            TLOGI(WmsLogTag::WMS_LAYOUT, "Bezier params: %{public}f, %{public}f, %{public}f, %{public}f",
+                param[0], param[1], param[2], param[3]);
+            curve = RSAnimationTimingCurve::CreateCubicCurve(param[0], param[1], param[2], param[3]);
+            break;
+        default:
+            TLOGW(WmsLogTag::WMS_LAYOUT, "Unknown curve type: %{public}d, using LINEAR as default",
+                static_cast<int>(configCurve));
+            curve = RSAnimationTimingCurve::LINEAR;
+    }
+    return curve;
+}
+
 void WindowSessionImpl::UpdateRectForRotation(const Rect& wmRect, const Rect& preRect,
     WindowSizeChangeReason wmReason, const SceneAnimationConfig& config,
     const std::map<AvoidAreaType, AvoidArea>& avoidAreas)
@@ -2126,6 +2193,12 @@ WSError WindowSessionImpl::SetKeyFramePolicy(KeyFramePolicy& keyFramePolicy)
 {
     TLOGD(WmsLogTag::WMS_LAYOUT, "in");
     keyFramePolicy_ = keyFramePolicy;
+    return WSError::WS_OK;
+}
+
+WSError WindowSessionImpl::SetResizeAnimationConfig(ResizeAnimationConfig animationConfig)
+{
+    animationConfig_ = animationConfig;
     return WSError::WS_OK;
 }
 

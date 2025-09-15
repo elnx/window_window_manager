@@ -565,6 +565,7 @@ enum class SizeChangeReason : uint32_t {
     OCCUPIED_AREA_CHANGE = 34,
     SCREEN_RELATIVE_POSITION_CHANGE,
     SNAPSHOT_ROTATION = 37,
+    RESIZE_WITH_ANIMATION,
     END,
 };
 

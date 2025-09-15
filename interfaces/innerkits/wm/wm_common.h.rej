@@ -1,0 +1,9 @@
+diff a/interfaces/innerkits/wm/wm_common.h b/interfaces/innerkits/wm/wm_common.h	(rejected hunks)
+@@ -547,6 +547,7 @@ enum class WindowSizeChangeReason : uint32_t {
+     SCREEN_RELATIVE_POSITION_CHANGE,
+     ROOT_SCENE_CHANGE,
+     SNAPSHOT_ROTATION = 37,
++    RESIZE_WITH_ANIMATION,
+     END,
+ };
+ 

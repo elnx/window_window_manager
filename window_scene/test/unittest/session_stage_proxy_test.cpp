@@ -1013,6 +1013,35 @@ HWTEST_F(SessionStageProxyTest, TestUpdateGlobalDisplayRectFromServer, TestSize.
 }
 
 /**
+ * @tc.name: SetResizeAnimationConfig
+ * @tc.desc: Test SetResizeAnimationConfig
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStageProxyTest, SetResizeAnimationConfig, TestSize.Level1)
+{
+    ASSERT_TRUE(sessionStage_ != nullptr);
+    ResizeAnimationConfig animationConfig;
+    animationConfig.delay = 0;
+    animationConfig.duration = 300;
+    animationConfig.curve = ResizeAnimationCurve::LINEAR;
+    animationConfig.param = {0.0f, 0.0f, 0.0f, 0.0f};
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+    ASSERT_EQ(WSError::WS_ERROR_IPC_FAILED, sessionStage_->SetResizeAnimationConfig(animationConfig));
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(false);
+
+    ASSERT_EQ(WSError::WS_OK, sessionStage_->SetResizeAnimationConfig(animationConfig));
+    sptr<SessionStageProxy> sProxy = sptr<SessionStageProxy>::MakeSptr(nullptr);
+    ASSERT_EQ(WSError::WS_ERROR_IPC_FAILED, sProxy->SetResizeAnimationConfig(animationConfig));
+
+    auto remoteMocker = sptr<MockIRemoteObject>::MakeSptr();
+    remoteMocker->sendRequestResult_ = 1;
+    sptr<SessionStageProxy> sessionStage = sptr<SessionStageProxy>::MakeSptr(remoteMocker);
+    ASSERT_EQ(WSError::WS_ERROR_IPC_FAILED, sessionStage->SetResizeAnimationConfig(animationConfig));
+
+    MockMessageParcel::ClearAllErrorFlag();
+}
+
+/**
  * @tc.name: UpdateIsShowDecorInFreeMultiWindow
  * @tc.desc: Test UpdateIsShowDecorInFreeMultiWindow
  * @tc.type: FUNC

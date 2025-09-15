@@ -1,0 +1,9 @@
+diff a/window_scene/session/container/include/zidl/session_stage_ipc_interface_code.h b/window_scene/session/container/include/zidl/session_stage_ipc_interface_code.h	(rejected hunks)
+@@ -92,6 +92,7 @@ enum class SessionStageInterfaceCode {
+     TRANS_ID_NOTIFY_APP_FORCE_LANDSCAPE_CONFIG_UPDATED,
+     TRANS_ID_NOTIFY_APP_HOOK_WINDOW_INFO_UPDATED,
+     TRANS_ID_CLOSE_SPECIFIC_SCENE,
++    TRANS_ID_SEND_ANIMATION_CONFIG,
+ 
+     // Layout
+     TRANS_ID_UPDATE_WINDOW_MODE_FOR_UI_TEST,
