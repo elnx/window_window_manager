@@ -15,11 +15,20 @@
 
 #include "common/include/task_scheduler.h"
 #include <gtest/gtest.h>
+#include "window_manager_hilog.h"
 
 using namespace testing;
 using namespace testing::ext;
 namespace OHOS {
 namespace Rosen {
+namespace {
+    std::string g_errLog;
+    void MyLogCallback(const LogType type, const LogLevel level, const unsigned int domain, const char *tag,
+        const char *msg)
+    {
+        g_errLog = msg;
+    }
+}
 class TaskSchedulerTest : public testing::Test {
 public:
     TaskSchedulerTest() {}
@@ -34,13 +43,15 @@ namespace {
  */
 HWTEST_F(TaskSchedulerTest, task_scheduler_test001, TestSize.Level1)
 {
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
     GTEST_LOG_(INFO) << "TaskSchedulerTest: task_scheduler_test001 start";
     std::string threadName = "threadName";
     std::string name = "name";
     TaskScheduler* taskScheduler = new (std::nothrow) TaskScheduler(threadName);
-    int res = 0;
     taskScheduler->RemoveTask(name);
-    ASSERT_EQ(res, 0);
+    EXPECT_FALSE(g_errLog.find("wms:") != std::string::npos);
+    LOG_SetCallback(nullptr);
     delete taskScheduler;
     GTEST_LOG_(INFO) << "TaskSchedulerTest: task_scheduler_test001 end";
 }
