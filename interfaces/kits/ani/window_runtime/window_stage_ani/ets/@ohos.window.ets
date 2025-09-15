@@ -1400,15 +1400,17 @@ export interface TransitionController {
 
 export native function transContextFinalizerCallback(nativeObj: long): void;
 let transContextFinalizerRegister = new FinalizationRegistry<long>(transContextFinalizerCallback);
+let unregisterTransContextToken = new object();
 export class TransitionContextInternal implements TransitionContext {
     toWindow: Window;
     private nativeObj: long = 0;
 
     setNativeObj(nativeObj: long): void {
-        if (!this.nativeObj) {
-          transContextFinalizerRegister.register(this, nativeObj);
-        }
-        this.nativeObj = nativeObj;
+      if (this.nativeObj) {
+        transContextFinalizerRegister.unregister(unregisterTransContextToken);
+      }
+      transContextFinalizerRegister.register(this, nativeObj, unregisterTransContextToken);
+      this.nativeObj = nativeObj;
     }
 
     private native completeTransitionSync(nativeObj: long, shouldHide: boolean): void;
@@ -1420,15 +1422,17 @@ export class TransitionContextInternal implements TransitionContext {
 
 export native function transControllerFinalizerCallback(nativeObj: long): void;
 let transControllerFinalizerRegister = new FinalizationRegistry<long>(transControllerFinalizerCallback);
+let unregisterTransControllerToken = new object();
 export class TransitionControllerInternal implements TransitionController {
     static { loadLibrary('windowstageani_module.z') }
     private nativeObj: long = 0;
 
     setNativeObj(nativeObj: long): void {
-        if (!this.nativeObj) {
-          transControllerFinalizerRegister.register(this, nativeObj);
-        }
-        this.nativeObj = nativeObj;
+      if (this.nativeObj) {
+        transControllerFinalizerRegister.unregister(unregisterTransControllerToken);
+      }
+      transControllerFinalizerRegister.register(this, nativeObj, unregisterTransControllerToken);
+      this.nativeObj = nativeObj;
     }
 
     animationForShown: (context: window.TransitionContext) => void;
