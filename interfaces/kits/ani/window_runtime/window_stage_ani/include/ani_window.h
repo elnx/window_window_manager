@@ -78,6 +78,19 @@ public:
     void SetSystemBarProperties(ani_env* env, ani_object aniSystemBarProperties);
     ani_object SetSpecificSystemBarEnabled(ani_env* env, ani_string, ani_boolean enable,
         ani_boolean enableAnimation);
+    void ResizeAsync(ani_env* env, ani_int width, ani_int height);
+    ani_object SetWindowLimits(ani_env* env, ani_object inWindowLimits, ani_object isForcible);
+    ani_object GetWindowLimits(ani_env* env);
+    void SetAspectRatio(ani_env* env, ani_float ratio);
+    void ResetAspectRatio(ani_env* env);
+    void SetResizeByDragEnabled(ani_env* env, ani_boolean enable);
+    void EnableDrag(ani_env* env, ani_boolean enable);
+    void MoveWindowToGlobal(ani_env* env, ani_int x, ani_int y, ani_object inMoveConfiguration);
+    void MoveWindowToAsync(ani_env* env, ani_int x, ani_int y, ani_object inMoveConfiguration);
+    void SetWindowMode(ani_env* env, ani_enum_item mode);
+    void SetForbidSplitMove(ani_env* env, ani_boolean isForbidSplitMove);
+    void SetFollowParentWindowLayoutEnabled(ani_env* env, ani_boolean enable);
+    void SetFollowParentMultiScreenPolicy(ani_env* env, ani_boolean enable);
 
 private:
     void OnSetWindowColorSpace(ani_env* env, ani_int colorSpace);
@@ -100,7 +113,7 @@ private:
         const std::map<WindowType, SystemBarPropertyFlag>& systemBarPropertyFlags, sptr<Window> windowToken);
     WMError SetSystemBarPropertiesByFlags(std::map<WindowType, SystemBarPropertyFlag>& systemBarPropertyFlags,
         std::map<WindowType, SystemBarProperty>& systemBarProperties, sptr<Window> windowToken);
-
+    static void ParseWindowLimits(ani_env* env, ani_object inWindowLimits, WindowLimits& windowLimitsRes);
     /*
      * Window Layout
      */
