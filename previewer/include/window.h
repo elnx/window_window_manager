@@ -80,6 +80,10 @@ class IIgnoreViewSafeAreaListener : virtual public RefBase {
 public:
     virtual void SetIgnoreViewSafeArea(bool ignoreViewSafeArea) = 0;
 };
+class IWindowCoordinateChangeListener : virtual public RefBase {
+public:
+    virtual void OnWindowCoordinateChange(WindowSizeChangeReason reason) {}
+};
 class IAvoidAreaChangedListener : virtual public RefBase {
 public:
     virtual void OnAvoidAreaChanged(const AvoidArea avoidArea, AvoidAreaType type) {}
@@ -483,6 +487,14 @@ public:
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
     }
     virtual WMError UnregisterWindowNoInteractionListener(const IWindowNoInteractionListenerSptr& listener)
+    {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+    virtual WMError RegisterWindowCoordinateChangeListener(const sptr<IWindowCoordinateChangeListener>& listener)
+    {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+    virtual WMError UnregisterWindowCoordinateChangeListener(const sptr<IWindowCoordinateChangeListener>& listener)
     {
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
     }
