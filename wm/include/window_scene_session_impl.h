@@ -413,6 +413,7 @@ private:
     bool userLimitsSet_ = false;
     bool forceLimits_ = false;
     bool enableDefaultAnimation_ = true;
+    static std::mutex transitionControllerMutex_;
     std::vector<sptr<IAnimationTransitionController>> animationTransitionControllers_;
     uint32_t setSameSystembarPropertyCnt_ = 0;
     std::atomic<bool> isDefaultDensityEnabled_ = false;
@@ -421,6 +422,13 @@ private:
     bool titleHoverShowEnabled_ = true;
     bool dockHoverShowEnabled_ = true;
     void PreLayoutOnShow(WindowType type, const sptr<DisplayInfo>& info = nullptr);
+
+    /*
+     * Window Animation
+     */
+    static std::mutex transitionControllerMutex_;
+    std::vector<sptr<IAnimationTransitionController>> animationTransitionControllers_;
+    void HideCustomAnimation();
 
     /*
      * Gesture Back
