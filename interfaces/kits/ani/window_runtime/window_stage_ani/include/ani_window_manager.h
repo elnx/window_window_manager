@@ -40,6 +40,7 @@ public:
     static ani_object GetMainWindowSnapshot(
         ani_env* env, ani_long nativeObj, ani_object windowId, ani_object config);
     static ani_ref CreateWindow(ani_env* env, ani_long nativeObj, ani_object configuration);
+    static void SetWindowLayoutMode(ani_env* env, ani_long nativeObj, ani_enum_item mode);
 private:
     ani_ref OnGetLastWindow(ani_env* env, ani_object context);
     ani_ref OnFindWindow(ani_env* env, ani_string windowName);
@@ -50,6 +51,7 @@ private:
     ani_object OnGetMainWindowSnapshot(
         ani_env* env, ani_object windowId, ani_object config);
     ani_ref OnCreateWindow(ani_env* env, ani_object configuration);
+    void OnSetWindowLayoutMode(ani_env* env, ani_enum_item mode);
 };
 } // namespace Rosen
 } // namespace OHOS
