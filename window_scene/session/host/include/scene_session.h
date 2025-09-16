@@ -1112,7 +1112,6 @@ private:
     void ProcessWindowMoving(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
     void HandleSubSessionCrossNode(SizeChangeReason reason);
     void RunAfterNVsyncs(uint32_t vsyncCount, Task&& task);
-    void RestoreToPreDragGravity();
     void RestoreGravityWhenDragEnd();
 
     /*
