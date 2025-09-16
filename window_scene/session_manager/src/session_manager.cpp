@@ -144,12 +144,16 @@ sptr<SessionManager> SessionManager::GetInstance(const int32_t userId)
 void SessionManager::OnWMSConnectionChangedCallback(
     int32_t userId, int32_t screenId, bool isConnected, bool isCallbackRegistered)
 {
-    std::lock_guard<std::mutex> lock(wmsConnectionMutex_);
+    WMSConnectionChangedCallbackFunc wmsConnectionChangedFunc = nullptr;
+    {
+        std::lock_guard<std::mutex> lock(wmsConnectionMutex_);
+        wmsConnectionChangedFunc = wmsConnectionChangedFunc_;
+    }
     if (isCallbackRegistered) {
         TLOGI(WmsLogTag::WMS_MULTI_USER,
             "WMS connection changed with userId=%{public}d, screenId=%{public}d, isConnected=%{public}d", userId,
             screenId, isConnected);
-        wmsConnectionChangedFunc_(userId, screenId, isConnected);
+        wmsConnectionChangedFunc(userId, screenId, isConnected);
     } else {
         TLOGD(WmsLogTag::WMS_MULTI_USER, "WMS CallbackFunc is null.");
     }
