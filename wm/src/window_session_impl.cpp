@@ -17,7 +17,7 @@
 
 #include <cstdlib>
 
-#include <common/rs_common_def.h> 
+#include <common/rs_common_def.h>
 #include <filesystem>
 #include <float_wrapper.h>
 #include <fstream>
@@ -1174,7 +1174,7 @@ void WindowSessionImpl::UpdateRectForResizeAnimation(const Rect& wmRect, const R
 }
 
 RSAnimationTimingCurve WindowSessionImpl::updateConfigCurve(ResizeAnimationCurve configCurve,
-    std::array<float, ANIMATION_PARAM_SIZE> param)
+    std::array<float, ANIMATION_PARAM_SIZE> animationParam)
 {
     RSAnimationTimingCurve curve;
     switch (configCurve) {
@@ -1184,12 +1184,13 @@ RSAnimationTimingCurve WindowSessionImpl::updateConfigCurve(ResizeAnimationCurve
             break;
         case ResizeAnimationCurve::INTERPOLATING_SPRING:
             TLOGI(WmsLogTag::WMS_LAYOUT, "Spring params: %{public}f, %{public}f, %{public}f, %{public}f",
-                param[0], param[1], param[2], param[3]);
-            curve = RSAnimationTimingCurve::CreateInterpolatingSpring(param[0], param[1], param[2], param[3]);
+                animationParam[0], animationParam[1], animationParam[2], animationParam[3]);
+            curve = RSAnimationTimingCurve::CreateInterpolatingSpring(animationParam[0],
+                animationParam[1], animationParam[2], animationParam[3]);
             break;
         case ResizeAnimationCurve::CUBIC_BEZIER:
             TLOGI(WmsLogTag::WMS_LAYOUT, "Bezier params: %{public}f, %{public}f, %{public}f, %{public}f",
-                param[0], param[1], param[2], param[3]);
+                animationParam[0], animationParam[1], animationParam[2], animationParam[3]);
             curve = RSAnimationTimingCurve::CreateCubicCurve(param[0], param[1], param[2], param[3]);
             break;
         default:

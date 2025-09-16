@@ -244,7 +244,8 @@ WSError SessionStageProxy::UpdateRect(const WSRect& rect, SizeChangeReason reaso
     return static_cast<WSError>(ret);
 }
 
-WSError SessionStageProxy::SetResizeAnimationConfig(ResizeAnimationConfig animationConfig){
+WSError SessionStageProxy::SetResizeAnimationConfig(ResizeAnimationConfig animationConfig)
+{
     MessageParcel data;
     MessageParcel reply;
     MessageOption option(MessageOption::TF_ASYNC);

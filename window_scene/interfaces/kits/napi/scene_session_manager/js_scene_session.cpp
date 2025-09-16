@@ -568,7 +568,7 @@ void JsSceneSession::BindNativeMethod(napi_env env, napi_value objValue, const c
     BindNativeFunction(env, objValue, "setIsPcAppInpadCompatibleMode",
         moduleName, JsSceneSession::SetPcAppInpadCompatibleMode);
     BindNativeFunction(env, objValue, "updateResizeAnimationConfig", moduleName,
-        JsSceneSession::UpdateResizeAnimationConfig);  
+        JsSceneSession::UpdateResizeAnimationConfig);
     BindNativeFunction(env, objValue, "setMobileAppInPadLayoutFullScreen",
         moduleName, JsSceneSession::SetMobileAppInPadLayoutFullScreen);
 }

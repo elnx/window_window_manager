@@ -74,7 +74,7 @@ public:
     virtual void UpdateDensity() = 0;
     virtual WSError UpdateOrientation() = 0;
 
-    virtual WSError SetResizeAnimationConfig(ResizeAnimationConfig animationConfig)    
+    virtual WSError SetResizeAnimationConfig(ResizeAnimationConfig animationConfig)
     {
         return WSError::WS_DO_NOTHING;
     };
