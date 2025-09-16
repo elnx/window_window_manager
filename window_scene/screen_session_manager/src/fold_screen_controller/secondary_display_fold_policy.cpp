@@ -544,8 +544,8 @@ void SecondaryDisplayFoldPolicy::SendPropertyChangeResult(sptr<ScreenSession> sc
         }
     }
 
-    screenSession->UpdatePropertyByFoldControl(screenProperty_, displayMode);
-    auto oldScreenProperty = screenSession->GetScreenProperty();
+    bool firstSCBConnect = ScreenSessionManager::GetInstance().GetFirstSCBConnect();
+    screenSession->UpdatePropertyByFoldControl(screenProperty_, displayMode, firstSCBConnect);    auto oldScreenProperty = screenSession->GetScreenProperty();
     if (displayMode == FoldDisplayMode::MAIN) {
         screenSession->SetRotationAndScreenRotationOnly(Rotation::ROTATION_0);
     }
