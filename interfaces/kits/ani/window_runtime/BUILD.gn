@@ -99,9 +99,7 @@ ohos_shared_library("windowstageani_module") {
     cfi_vcall_icall_only = true
     debug = false
   }
-  sources = [
-    "window_stage_ani/src/ani_window_stage_module.cpp",
-  ]
+  sources = [ "window_stage_ani/src/ani_window_stage_module.cpp" ]
 
   configs = [
     ":window_common_config",
@@ -112,10 +110,10 @@ ohos_shared_library("windowstageani_module") {
   public_configs = [ ":windowstage_kit_public_config" ]
 
   deps = [
+    ":windowstageani_kit",
     "../../../../utils:libwmutil",
     "../../../../utils:libwmutil_base",
     "../../../../wm:libwm",
-    ":windowstageani_kit",
   ]
 
   external_deps = [
