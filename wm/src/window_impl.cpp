@@ -85,7 +85,7 @@ const WindowImpl::ColorSpaceConvertMap WindowImpl::colorSpaceConvertMap[] = {
 };
 
 std::map<std::string, std::pair<uint32_t, sptr<Window>>> WindowImpl::windowMap_;
-std::recursive_mutex WindowSessionImpl::subWindowMutex_;
+std::recursive_mutex WindowImpl::subWindowMutex_;
 std::map<uint32_t, std::vector<sptr<WindowImpl>>> WindowImpl::subWindowMap_;
 std::map<uint32_t, std::vector<sptr<WindowImpl>>> WindowImpl::appFloatingWindowMap_;
 std::map<uint32_t, std::vector<sptr<WindowImpl>>> WindowImpl::appDialogWindowMap_;
@@ -3934,14 +3934,12 @@ WmErrorCode WindowImpl::UpdateWindowStateWhenHide()
 
 WmErrorCode WindowImpl::UpdateSubWindowStateAndNotify(uint32_t parentId)
 {
-    {
-        std::lock_guard<std::recursive_mutex> lock(subWindowMutex_);
-        if (subWindowMap_.find(parentId) == subWindowMap_.end()) {
-            WLOGFD("main window: %{public}u has no child node", parentId);
-            return WmErrorCode::WM_OK;
-        }
-        std::vector<sptr<WindowImpl>> subWindows = subWindowMap_[parentId];
+    std::lock_guard<std::recursive_mutex> lock(subWindowMutex_);
+    if (subWindowMap_.find(parentId) == subWindowMap_.end()) {
+        WLOGFD("main window: %{public}u has no child node", parentId);
+        return WmErrorCode::WM_OK;
     }
+    std::vector<sptr<WindowImpl>> subWindows = subWindowMap_[parentId];
     if (subWindows.empty()) {
         WLOGFD("main window: %{public}u, its subWindowMap is empty", parentId);
         return WmErrorCode::WM_OK;
