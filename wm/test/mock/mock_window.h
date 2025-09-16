@@ -79,6 +79,11 @@ public:
     MOCK_METHOD1(OnWindowStatusDidChange, void(WindowStatus status));
 };
 
+class MockWindowCoordinateChangeListener : public IWindowCoordinateChangeListener {
+public:
+    MOCK_METHOD1(OnWindowCoordinateChange, void(WindowSizeChangeReason reason));
+};
+
 class MockIOccupiedAreaChangeListener : public IOccupiedAreaChangeListener {
 public:
     MOCK_METHOD2(OnSizeChange, void(const sptr<OccupiedAreaChangeInfo>& info,

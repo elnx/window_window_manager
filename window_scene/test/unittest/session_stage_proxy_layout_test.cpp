@@ -60,6 +60,30 @@ HWTEST_F(SessionStageProxyLayoutTest, NotifySingleHandTransformChange, TestSize.
 }
 
 /**
+ * @tc.name: UpdateRect_WriteBoolErrorCase
+ * @tc.desc: test function : UpdateRect
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStageProxyLayoutTest, UpdateRect_WriteBoolErrorCase, TestSize.Level1)
+{
+    ASSERT_TRUE(sessionStage_ != nullptr);
+    GTEST_LOG_(INFO) << "SessionStageProxyLayoutTest: UpdateRect_WriteBoolErrorCase start";
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetWriteBoolErrorFlag(true);
+    WSRect rect;
+    SizeChangeReason reason = SizeChangeReason::UNDEFINED;
+    SceneAnimationConfig config { .rsTransaction_ = nullptr, .animationDuration_ = 400 };
+    const std::map<AvoidAreaType, AvoidArea> avoidAreas = {};
+    bool isWindowCoordinateChanged = true;
+    WSError ret = sessionStage_->UpdateRect(rect, reason, config, avoidAreas, isWindowCoordinateChanged);
+    EXPECT_EQ(ret, WSError::WS_ERROR_IPC_FAILED);
+
+    MockMessageParcel::SetWriteBoolErrorFlag(false);
+    ret = sessionStage_->UpdateRect(rect, reason, config, avoidAreas, isWindowCoordinateChanged);
+    EXPECT_EQ(ret, WSError::WS_OK);
+    GTEST_LOG_(INFO) << "SessionStageProxyLayoutTest: UpdateRect_WriteBoolErrorCase end";
+}
+/**
  * @tc.name: NotifyLayoutFinishAfterWindowModeChange
  * @tc.desc: test function : NotifyLayoutFinishAfterWindowModeChange
  * @tc.type: FUNC

@@ -1231,7 +1231,9 @@ WSError Session::UpdateRectWithLayoutInfo(const WSRect& rect, SizeChangeReason r
         int32_t rotateAnimationDuration = GetRotateAnimationDuration();
         SceneAnimationConfig config { .rsTransaction_ = rsTransaction, .animationDuration_ = rotateAnimationDuration };
         UpdateClientRectPosYAndDisplayId(updateRect);
-        sessionStage_->UpdateRect(updateRect, reason, config, avoidAreas);
+            GetLayoutController()->ConvertGlobalRectToRelative(updateRect, GetDisplayId()) : updateRect;
+        bool isWindowCoordinateChanged = updateReason != "ScreenFoldStatusChanged";
+        sessionStage_->UpdateRect(updateRect, reason, config, avoidAreas, isWindowCoordinateChanged);
         SetClientRect(rect);
         RectCheckProcess();
     } else {
