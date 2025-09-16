@@ -262,6 +262,7 @@ private:
     static napi_value SetPcAppInpadOrientationLandscape(napi_env env, napi_callback_info info);
     static napi_value UpdateResizeAnimationConfig(napi_env env, napi_callback_info info);
 
+    static napi_value SetMobileAppInPadLayoutFullScreen(napi_env env, napi_callback_info info);
     /*
      * PC Window
      */
@@ -354,6 +355,7 @@ private:
     napi_value OnSetPcAppInpadSpecificSystemBarInvisible(napi_env env, napi_callback_info info);
     napi_value OnSetPcAppInpadOrientationLandscape(napi_env env, napi_callback_info info);
     napi_value OnUpdateResizeAnimationConfig(napi_env env, napi_callback_info info);
+    napi_value OnSetMobileAppInPadLayoutFullScreen(napi_env env, napi_callback_info info);
 
     /*
      * PC Window
