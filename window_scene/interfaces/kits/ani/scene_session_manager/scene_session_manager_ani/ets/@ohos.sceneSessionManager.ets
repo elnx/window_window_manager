@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 import { UIContext } from '@ohos.arkui.UIContext';
-loadLibrary('scenesessionmanagerani_kit.z');
+loadLibraryWithPermissionCheck('scenesessionmanagerani_kit.z', '@ohos.sceneSessionManager');
  
 export default namespace sceneSessionManager {
-    loadLibrary('scenesessionmanagerani_kit.z');
+    loadLibraryWithPermissionCheck('scenesessionmanagerani_kit.z', '@ohos.sceneSessionManager');
  
     export function getRootSceneUIContext(): UIContext {
         return getRootSceneUIContextSync(sceneSessionManagerRef);

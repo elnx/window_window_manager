@@ -17,7 +17,7 @@ import { AsyncCallback, Callback } from '@ohos.base';
 
 export default namespace screen {
 
-loadLibrary('screenani_kit.z');
+loadLibraryWithPermissionCheck('screenani_kit.z', "@ohos.screen");
 
 export function on<T>(eventType: string, callback: Callback<T>): void{
     syncOn(eventType, callback, screenMgrRef);
