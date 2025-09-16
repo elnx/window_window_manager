@@ -40,6 +40,8 @@ constexpr uint32_t G_STATUS_WIDTH = 3184;
 const ScreenId SCREENID = 1000;
 constexpr uint32_t EXCEPTION_DPI = 10;
 constexpr uint32_t PC_MODE_DPI = 304;
+static const ScreenId VIRTUAL_SCREEN_ID = 2;
+static const ScreenId EXTEND_SCREEN_ID = 16;
 constexpr ScreenId SCREEN_ID_FULL = 0;
 constexpr ScreenId SCREEN_ID_MAIN = 5;
 const bool CORRECTION_ENABLE = system::GetIntParameter<int32_t>("const.system.sensor_correction_enable", 0) == 1;
@@ -367,13 +369,19 @@ HWTEST_F(ScreenSessionManagerTest, DestroyExtendVirtualScreen001, TestSize.Level
 }
 
 /**
- * @tc.name: CreateExtendVirtualScreen001
- * @tc.desc: CreateExtendVirtualScreen test
+ * @tc.name: IsPhysicalExtendScreenInUse001
+ * @tc.desc: IsPhysicalExtendScreenInUse001 test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, CreateExtendVirtualScreen001, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, IsPhysicalExtendScreenInUse001, TestSize.Level1)
 {
+    g_errLog.clear();
     ASSERT_NE(ssm_, nullptr);
+    ssm_->screenSessionMap_.clear();
+    ssm_->screenSessionMap_[VIRTUAL_SCREEN_ID] = nullptr;
+    ssm_->screenSessionMap_[EXTEND_SCREEN_ID] = nullptr;
+    bool isInUser
+    ssm_->DestroyExtendVirtualScreen();
     sptr<IDisplayManagerAgent> displayManagerAgent = new(std::nothrow) DisplayManagerAgentDefault();
     ASSERT_NE(displayManagerAgent, nullptr);
     VirtualScreenOption virtualOption;
@@ -381,18 +389,43 @@ HWTEST_F(ScreenSessionManagerTest, CreateExtendVirtualScreen001, TestSize.Level1
     auto virtualScreenId = ssm_->CreateVirtualScreen(virtualOption, displayManagerAgent->AsObject());
 
     sptr<ScreenSession> virtualScreenSession = ssm_->GetScreenSession(virtualScreenId);
-    virtualScreenSession->SetScreenType(ScreenType::REAL);
-    ssm_->CreateExtendVirtualScreen(virtualScreenSession->GetRSScreenId());
+    ASSERT_NE(virtualScreenSession, nullptr);
+
+    virtualScreenSession->SetScreenType(ScreenType::VIRTUAL);
+    DMError ret = ssm_->IsPhysicalExtendScreenInUse(virtualScreenSession->GetRSScreenId(), 100);
+    EXPECT_EQ(ret, DMError::DM_ERROR_NULLPTR);
+
+    VirtualScreenOption physicalOption;
+    physicalOption.name_ = "createPhysicalOption";
+    auto physicalScreenId = ssm_->CreateVirtualScreen(physicalOption, displayManagerAgent->AsObject());
+    sptr<ScreenSession> physicalScreenSession = ssm_->GetScreenSession(physicalScreenId);
+    ASSERT_NE(physicalScreenSession, nullptr);
+
+    physicalScreenSession->SetScreenType(ScreenType::REAL);
+    physicalScreenSession->SetScreenCombination(ScreenCombination::SCREEN_EXTEND);
+    DMError ret1 = ssm_->IsPhysicalExtendScreenInUse(virtualScreenSession->GetRSScreenId(),
+        physicalScreenSession->GetRSScreenId());
+    EXPECT_EQ(ret1, DMError::DM_OK);
+
+    physicalScreenSession->SetScreenType(ScreenType::VIRTUAL);
+    DMError ret2 = ssm_->IsPhysicalExtendScreenInUse(virtualScreenSession->GetRSScreenId(),
+        physicalScreenSession->GetRSScreenId());
+    EXPECT_EQ(ret2, DMError::DM_ERROR_UNKNOWN);
+
     ssm_->DestroyVirtualScreen(virtualScreenId);
+    ssm_->DestroyVirtualScreen(physicalScreenId);
 }
+
 
 /**
  * @tc.name: IsPhysicalExtendScreenInUse001
- * @tc.desc: CreateExtendVirtualScreen test
+ * @tc.desc: IsPhysicalExtendScreenInUse001 test
  * @tc.type: FUNC
  */
 HWTEST_F(ScreenSessionManagerTest, IsPhysicalExtendScreenInUse001, TestSize.Level1)
 {
+    g_errLog.clear();
+    ASSERT_NE(ssm_, nullptr);
     ASSERT_NE(ssm_, nullptr);
     sptr<IDisplayManagerAgent> displayManagerAgent = new(std::nothrow) DisplayManagerAgentDefault();
     ASSERT_NE(displayManagerAgent, nullptr);
@@ -426,6 +459,47 @@ HWTEST_F(ScreenSessionManagerTest, IsPhysicalExtendScreenInUse001, TestSize.Leve
 
     ssm_->DestroyVirtualScreen(virtualScreenId);
     ssm_->DestroyVirtualScreen(physicalScreenId);
+}
+
+/**
+ * @tc.name: CreateExtendVirtualScreen001
+ * @tc.desc: CreateExtendVirtualScreen001 test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, CreateExtendVirtualScreen001, TestSize.Level1)
+{
+    g_errLog.clear();
+    ASSERT_NE(ssm_, nullptr);
+    ScreenId screenId = NODE_DISPLAY_ID;
+    sptr<ScreenSession> screenSession = new (std::nothrow) ScreenSession(NODE_DISPLAY_ID, ScreenProperty(),
+        NODE_DISPLAY_ID);
+    ssm_->screenSessionMap_[NODE_DISPLAY_ID] = nullptr;
+    ssm_->CreateExtendVirtualScreen(0, NODE_DISPLAY_ID);
+    EXPECT_TRUE(g_errLog.find("screenSession is nullptr") != std::string::npos);
+    g_errLog.clear();
+}
+
+
+/**
+ * @tc.name: CreateExtendVirtualScreen002
+ * @tc.desc: CreateExtendVirtualScreen002 test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, CreateExtendVirtualScreen002, TestSize.Level1)
+{
+    g_errLog.clear();
+    ASSERT_NE(ssm_, nullptr);
+    ScreenId screenId = NODE_DISPLAY_ID;
+    sptr<ScreenSession> screenSession = new (std::nothrow) ScreenSession(NODE_DISPLAY_ID, ScreenProperty(),
+        NODE_DISPLAY_ID);
+    ssm_->screenSessionMap_[NODE_DISPLAY_ID] = screenSession;
+
+    screenSession->SetScreenType(ScreenType::VIRTUAL);
+    screenSession->SetDisplayNode(nullptr);
+    screenSession->SetRSScreenId(NODE_DISPLAY_ID);
+    ssm_->CreateExtendVirtualScreen(0, NODE_DISPLAY_ID);
+    EXPECT_TRUE(g_errLog.find("screenId") != std::string::npos);
+    g_errLog.clear();
 }
 
 /**
