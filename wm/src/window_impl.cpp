@@ -85,6 +85,7 @@ const WindowImpl::ColorSpaceConvertMap WindowImpl::colorSpaceConvertMap[] = {
 };
 
 std::map<std::string, std::pair<uint32_t, sptr<Window>>> WindowImpl::windowMap_;
+std::recursive_mutex WindowSessionImpl::subWindowMutex_;
 std::map<uint32_t, std::vector<sptr<WindowImpl>>> WindowImpl::subWindowMap_;
 std::map<uint32_t, std::vector<sptr<WindowImpl>>> WindowImpl::appFloatingWindowMap_;
 std::map<uint32_t, std::vector<sptr<WindowImpl>>> WindowImpl::appDialogWindowMap_;
@@ -280,6 +281,7 @@ sptr<Window> WindowImpl::GetTopWindowWithContext(const std::shared_ptr<AbilityRu
 
 std::vector<sptr<Window>> WindowImpl::GetSubWindow(uint32_t parentId)
 {
+    std::lock_guard<std::recursive_mutex> lock(subWindowMutex_);
     if (subWindowMap_.find(parentId) == subWindowMap_.end()) {
         WLOGFE("Cannot parentWindow with id: %{public}u!", parentId);
         return std::vector<sptr<Window>>();
@@ -1529,6 +1531,7 @@ WMError WindowImpl::Create(uint32_t parentId, const std::shared_ptr<AbilityRunti
         windowMap_.insert(std::make_pair(name_, std::pair<uint32_t, sptr<Window>>(windowId, self)));
     }
     if (parentId != INVALID_WINDOW_ID) {
+        std::lock_guard<std::recursive_mutex> lock(subWindowMutex_);
         subWindowMap_[property_->GetParentId()].push_back(window);
     }
 
@@ -1677,6 +1680,7 @@ void WindowImpl::DestroyFloatingWindow()
 
 void WindowImpl::DestroySubWindow()
 {
+    std::lock_guard<std::recursive_mutex> lock(subWindowMutex_);
     if (subWindowMap_.count(property_->GetParentId()) > 0) { // remove from subWindowMap_
         auto& subWindows = subWindowMap_.at(property_->GetParentId());
         for (auto iter = subWindows.begin(); iter < subWindows.end(); ++iter) {
@@ -1727,9 +1731,12 @@ WMError WindowImpl::Destroy(bool needNotifyServer, bool needClearListener, uint3
     WMError ret = WMError::WM_OK;
     if (needNotifyServer) {
         NotifyBeforeDestroy(GetWindowName());
-        if (subWindowMap_.count(GetWindowId()) > 0) {
-            for (auto& subWindow : subWindowMap_.at(GetWindowId())) {
-                NotifyBeforeSubWindowDestroy(subWindow);
+        {
+            std::lock_guard<std::recursive_mutex> lock(subWindowMutex_);
+            if (subWindowMap_.count(GetWindowId()) > 0) {
+                for (auto& subWindow : subWindowMap_.at(GetWindowId())) {
+                    NotifyBeforeSubWindowDestroy(subWindow);
+                }
             }
         }
         ret = SingletonContainer::Get<WindowAdapter>().DestroyWindow(property_->GetWindowId());
@@ -3664,6 +3671,7 @@ void WindowImpl::UpdateConfiguration(const std::shared_ptr<AppExecFwk::Configura
     }
     TLOGD(WmsLogTag::WMS_ATTRIBUTE, "impl win=%{public}u, subWinSize=%{public}u, display=%{public}" PRIu64,
         GetWindowId(), static_cast<uint32_t>(subWindowMap_.size()), GetDisplayId());
+    std::lock_guard<std::recursive_mutex> lock(subWindowMutex_);
     if (subWindowMap_.count(GetWindowId()) == 0) {
         return;
     }
@@ -3691,6 +3699,7 @@ void WindowImpl::UpdateConfigurationForSpecified(const std::shared_ptr<AppExecFw
     }
     TLOGD(WmsLogTag::WMS_ATTRIBUTE, "impl win=%{public}u, subWinSize=%{public}u, display=%{public}" PRIu64,
         GetWindowId(), static_cast<uint32_t>(subWindowMap_.size()), GetDisplayId());
+    std::lock_guard<std::recursive_mutex> lock(subWindowMutex_);
     if (subWindowMap_.count(GetWindowId()) == 0) {
         return;
     }
@@ -3717,6 +3726,7 @@ void WindowImpl::UpdateConfigurationSync(const std::shared_ptr<AppExecFwk::Confi
     }
     TLOGD(WmsLogTag::WMS_ATTRIBUTE, "impl win=%{public}u, subWinSize=%{public}u, display=%{public}" PRIu64,
         GetWindowId(), static_cast<uint32_t>(subWindowMap_.size()), GetDisplayId());
+    std::lock_guard<std::recursive_mutex> lock(subWindowMutex_);
     if (subWindowMap_.count(GetWindowId()) == 0) {
         return;
     }
@@ -3924,11 +3934,14 @@ WmErrorCode WindowImpl::UpdateWindowStateWhenHide()
 
 WmErrorCode WindowImpl::UpdateSubWindowStateAndNotify(uint32_t parentId)
 {
-    if (subWindowMap_.find(parentId) == subWindowMap_.end()) {
-        WLOGFD("main window: %{public}u has no child node", parentId);
-        return WmErrorCode::WM_OK;
+    {
+        std::lock_guard<std::recursive_mutex> lock(subWindowMutex_);
+        if (subWindowMap_.find(parentId) == subWindowMap_.end()) {
+            WLOGFD("main window: %{public}u has no child node", parentId);
+            return WmErrorCode::WM_OK;
+        }
+        std::vector<sptr<WindowImpl>> subWindows = subWindowMap_[parentId];
     }
-    std::vector<sptr<WindowImpl>> subWindows = subWindowMap_[parentId];
     if (subWindows.empty()) {
         WLOGFD("main window: %{public}u, its subWindowMap is empty", parentId);
         return WmErrorCode::WM_OK;

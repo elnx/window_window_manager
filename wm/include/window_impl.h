@@ -521,6 +521,7 @@ private:
     void SetDefaultDisplayIdIfNeed();
 
     static std::map<std::string, std::pair<uint32_t, sptr<Window>>> windowMap_;
+    static std::recursive_mutex subWindowMutex_;
     static std::map<uint32_t, std::vector<sptr<WindowImpl>>> subWindowMap_;
     static std::map<uint32_t, std::vector<sptr<WindowImpl>>> appFloatingWindowMap_;
     static std::map<uint32_t, std::vector<sptr<WindowImpl>>> appDialogWindowMap_;
