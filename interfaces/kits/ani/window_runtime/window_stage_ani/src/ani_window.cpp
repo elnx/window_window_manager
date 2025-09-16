@@ -1183,7 +1183,7 @@ static ani_object WindowCreate(ani_env* env, ani_long window)
     baseOp->SetWindowRect(baseWindowRect);
     baseOp->SetSystemBarProperty(windowType, barProperty);
     OHOS::sptr<Window> windowPtr = Window::Create("TestWindow", baseOp, nullptr);
-    return CreateAniWindow(env, windowPtr); // just for test
+    return CreateAniWindow(env, windowPtr);
 }
 
 ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
