@@ -56,6 +56,9 @@ public:
         ani_ref callback);
     static void UnregisterWindowCallback(ani_env* env, ani_object obj, ani_long nativeObj, ani_string type,
         ani_ref callback);
+    static void ShowWindow(ani_env* env, ani_object obj, ani_long nativeObj);
+    static void DestroyWindow(ani_env* env, ani_object obj, ani_long nativeObj);
+    static ani_boolean IsWindowShowing(ani_env* env, ani_object obj, ani_long nativeObj);
     static void Finalizer(ani_env* env, ani_long nativeObj);
     static void SetContentAspectRatio(ani_env* env, ani_object obj, ani_long nativeObj,
                                       ani_double ratio, ani_boolean isPersistent, ani_boolean needUpdateRect);
@@ -93,6 +96,9 @@ private:
     ani_object OnGetWindowAvoidArea(ani_env* env, ani_int type);
     void OnRegisterWindowCallback(ani_env* env, ani_string type, ani_ref callback);
     void OnUnregisterWindowCallback(ani_env* env, ani_string type, ani_ref callback);
+    void OnShowWindow(ani_env* env);
+    void OnDestroyWindow(ani_env* env);
+    ani_boolean OnIsWindowShowing(ani_env* env);
     bool GetSystemBarStatus(std::map<WindowType, SystemBarProperty>& systemBarProperties,
         std::map<WindowType, SystemBarPropertyFlag>& systemBarpropertyFlags,
         const std::vector<std::string>& names, sptr<Window>& window);
