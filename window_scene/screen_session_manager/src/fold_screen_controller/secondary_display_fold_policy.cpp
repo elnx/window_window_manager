@@ -543,7 +543,6 @@ void SecondaryDisplayFoldPolicy::SendPropertyChangeResult(sptr<ScreenSession> sc
             break;
         }
     }
-
     bool firstSCBConnect = ScreenSessionManager::GetInstance().GetFirstSCBConnect();
     screenSession->UpdatePropertyByFoldControl(screenProperty_, displayMode, firstSCBConnect);
     auto oldScreenProperty = screenSession->GetScreenProperty();
