@@ -33,7 +33,7 @@ public:
     static ani_status AniWindowManagerInit(ani_env* env, ani_namespace windowNameSpace);
     static ani_ref GetLastWindow(ani_env* env, ani_long nativeObj, ani_object context);
     static void ShiftAppWindowFocus(ani_env* env, ani_long nativeObj,
-        ani_double sourceWindowId, ani_double targetWindowId);
+        ani_int sourceWindowId, ani_int targetWindowId);
 private:
     ani_ref OnGetLastWindow(ani_env* env, ani_object context);
     ani_object GetTopWindowTask(ani_env* env, void* contextPtr, bool newApi);
