@@ -1665,11 +1665,12 @@ void WindowImpl::DestroyFloatingWindow()
     if (appFloatingWindowMap_.count(GetWindowId()) > 0) {
         auto& floatingWindows = appFloatingWindowMap_.at(GetWindowId());
         for (auto iter = floatingWindows.begin(); iter != floatingWindows.end(); iter = floatingWindows.begin()) {
-            if ((*iter) == nullptr) {
+            sptr<WindowImpl> window = *iter;
+            if (window == nullptr) {
                 floatingWindows.erase(iter);
                 continue;
             }
-            (*iter)->Destroy();
+            window->Destroy();
         }
         appFloatingWindowMap_.erase(GetWindowId());
     }
