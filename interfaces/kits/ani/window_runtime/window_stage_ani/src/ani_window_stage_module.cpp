@@ -1,30 +1,3 @@
-/*
- * Copyright (c) 2025 Huawei Device Co., Ltd.
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-#include <memory>
-
-#include "ani.h"
-#include "ani_window.h"
-#include "ani_window_manager.h"
-#include "ani_window_stage.h"
-#include "ani_window_utils.h"
-#include "permission.h"
-#include "window_manager_hilog.h"
-#include "window_scene.h"
-
-using namespace OHOS::Rosen;
-
 static ani_object WindowStageCreate(ani_env* env, ani_long scene)
 {
     using namespace OHOS::Rosen;
@@ -90,15 +63,12 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
         ani_native_function {"shiftAppWindowFocusSync", "JII:V",
             reinterpret_cast<void *>(AniWindowManager::ShiftAppWindowFocus)},
     };
-    for (auto method : methods) {
-        if ((ret = env->Class_BindNativeMethods(cls, &method, 1u)) != ANI_OK) {
-            TLOGE(WmsLogTag::DEFAULT, "[ANI] bind window method fail %{public}u, %{public}s, %{public}s",
-                ret, method.name, method.signature);
-            return ANI_NOT_FOUND;
-        }
+    if ((ret = env->Namespace_BindNativeFunctions(ns, functions.data(), functions.size())) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] bind ns func %{public}u", ret);
+        return ANI_NOT_FOUND;
     }
-    *result = ANI_VERSION_1;
     AniWindowManager::AniWindowManagerInit(env, ns);
+
     OHOS::Rosen::ANI_Window_Constructor(vm, result);
     return ANI_OK;
 }

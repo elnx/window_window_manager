@@ -144,7 +144,6 @@ ohos_shared_library("windowstageani_module") {
   subsystem_name = "window"
 }
 
-
 group("window_stage_ani_pack") {
   deps = [
     ":windowstageani_kit",
