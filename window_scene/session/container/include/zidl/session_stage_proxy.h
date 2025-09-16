@@ -117,6 +117,8 @@ public:
 
     WSError UpdateIsShowDecorInFreeMultiWindow(bool isShow) override;
 
+    WSError SetResizeAnimationConfig(ResizeAnimationConfig animationConfig) override;
+
 private:
     static inline BrokerDelegator<SessionStageProxy> delegator_;
 };

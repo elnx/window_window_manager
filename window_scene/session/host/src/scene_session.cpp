@@ -6749,6 +6749,15 @@ WSError SceneSession::OnContainerModalEvent(const std::string& eventName, const 
     return WSError::WS_OK;
 }
 
+WSError SceneSession::SetResizeAnimationConfig(ResizeAnimationConfig animationConfig)
+{
+    if (!sessionStage_) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "sessionStage is null");
+        return WSError::WS_ERROR_NULLPTR;
+    }
+    return sessionStage_->SetResizeAnimationConfig(animationConfig);
+}
+
 void SceneSession::RegisterSetLandscapeMultiWindowFunc(NotifyLandscapeMultiWindowSessionFunc&& callback)
 {
     PostTask([weakThis = wptr(this), callback = std::move(callback), where = __func__] {

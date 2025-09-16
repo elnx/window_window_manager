@@ -1288,6 +1288,44 @@ HWTEST_F(SessionStageStubTest, HandleNotifyAppHookWindowInfoUpdated, TestSize.Le
 }
 
 /**
+ * @tc.name: HandleSetResizeAnimationConfig
+ * @tc.desc: test function : HandleSetResizeAnimationConfig
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStageStubTest, HandleSetResizeAnimationConfig, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+    data.WriteInterfaceToken(SessionStageStub::GetDescriptor());
+    sptr<IWindowManagerAgent> windowManagerAgent = sptr<WindowManagerAgent>::MakeSptr();
+    data.WriteRemoteObject(windowManagerAgent->AsObject());
+    ASSERT_TRUE(sessionStageStub_ != nullptr);
+    uint32_t code = static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_SEND_ANIMATION_CONFIG);
+    EXPECT_EQ(ERR_INVALID_DATA, sessionStageStub_->OnRemoteRequest(code, data, reply, option));
+}
+
+/**
+ * @tc.name: HandleSetResizeAnimationConfig 02
+ * @tc.desc: test function : HandleSetResizeAnimationConfig 02
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStageStubTest, HandleSetResizeAnimationConfig02, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    ResizeAnimationConfig animationConfig;
+    animationConfig.delay = 0;
+    animationConfig.duration = 300;
+    animationConfig.curve = ResizeAnimationCurve::LINEAR;
+    animationConfig.param = {0.0f, 0.0f, 0.0f, 0.0f};
+    sptr<ResizeAnimationConfig> animationConfigInfo = sptr<ResizeAnimationConfig>::MakeSptr();
+    data.WriteParcelable(animationConfigInfo);
+    ASSERT_TRUE(sessionStageStub_ != nullptr);
+    EXPECT_EQ(ERR_NONE, sessionStageStub_->HandleSetResizeAnimationConfig(data, reply));
+}
+
+/**
  * @tc.name: HandleUpdateIsShowDecorInFreeMultiWindow
  * @tc.desc: test function : HandleUpdateIsShowDecorInFreeMultiWindow
  * @tc.type: FUNC

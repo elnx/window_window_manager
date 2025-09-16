@@ -82,6 +82,13 @@ enum class AnimationType : uint32_t {
     END,
 };
 
+enum class ResizeAnimationCurve : uint32_t {
+    LINEAR,
+    INTERPOLATING_SPRING,
+    CUBIC_BEZIER,
+    END,
+};
+
 const uint32_t ANIMATION_PARAM_SIZE = 4;
 const uint32_t ANIMATION_MAX_DURATION = 3000;
 const uint32_t FLOAT_VALUE_LENGTH = 2;
@@ -297,6 +304,49 @@ struct TransitionAnimation : public Parcelable {
         }
         transitionAnimation->config = *animationConfig;
         return transitionAnimation;
+    }
+};
+
+struct ResizeAnimationConfig : public Parcelable {
+    uint32_t delay = 0;
+    uint32_t duration = 0;
+    ResizeAnimationCurve curve = ResizeAnimationCurve::LINEAR;
+    std::array<float, ANIMATION_PARAM_SIZE> param = {0.0f, 0.0f, 0.0f, 0.0f};
+
+    bool Marshalling(Parcel& parcel) const override
+    {
+        if (!parcel.WriteUint32(delay) || !parcel.WriteUint32(duration) ||
+            !parcel.WriteUint32(static_cast<uint32_t>(curve))) {
+            return false;
+        }
+        for (const auto& animateParam: param) {
+            if (!parcel.WriteFloat(animateParam)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    static ResizeAnimationConfig* Unmarshalling(Parcel& parcel)
+    {
+        ResizeAnimationConfig* resizeAnimationConfig = new ResizeAnimationConfig();
+        uint32_t delay = 0;
+        uint32_t duration = 0;
+        uint32_t curve = 0;
+        if (!parcel.ReadUint32(delay) || !parcel.ReadUint32(duration) || !parcel.ReadUint32(curve)) {
+            delete resizeAnimationConfig;
+            return nullptr;
+        }
+        resizeAnimationConfig->delay = delay;
+        resizeAnimationConfig->duration = duration;
+        resizeAnimationConfig->curve = static_cast<ResizeAnimationCurve>(curve);
+        for (auto& animateParam: resizeAnimationConfig->param) {
+            if (!parcel.ReadFloat(animateParam)) {
+                delete resizeAnimationConfig;
+                return nullptr;
+            }
+        }
+        return resizeAnimationConfig;
     }
 };
 }

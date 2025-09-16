@@ -475,6 +475,8 @@ public:
     WMError UpdateWindowModeForUITest(int32_t updateMode) override { return WMError::WM_OK; }
     WSError NotifyAppHookWindowInfoUpdated() override { return WSError::WS_DO_NOTHING; }
     void SetNotifySizeChangeFlag(bool flag);
+    WSError SetResizeAnimationConfig(ResizeAnimationConfig animationConfig) override;
+    ResizeAnimationConfig GetResizeAnimationConfig();
 
     /*
      * Free Multi Window
@@ -965,6 +967,14 @@ private:
         const SceneAnimationConfig& config, const std::map<AvoidAreaType, AvoidArea>& avoidAreas = {});
     void UpdateRectForPageRotation(const Rect& wmRect, const Rect& preRect, WindowSizeChangeReason wmReason,
         const SceneAnimationConfig& config, const std::map<AvoidAreaType, AvoidArea>& avoidAreas = {});
+
+    void UpdateRectForResizeAnimation(const Rect& wmRect, const Rect& preRect,
+        WindowSizeChangeReason wmReason, const std::shared_ptr<RSTransaction>& rsTransaction,
+        const ResizeAnimationConfig& config, const std::map<AvoidAreaType, AvoidArea>& avoidAreas = {});
+
+    RSAnimationTimingCurve updateConfigCurve(ResizeAnimationCurve configCurve,
+        std::array<float, ANIMATION_PARAM_SIZE> param);
+
     void UpdateRectForOtherReason(const Rect& wmRect, const Rect& preRect, WindowSizeChangeReason wmReason,
         const std::shared_ptr<RSTransaction>& rsTransaction = nullptr,
         const std::map<AvoidAreaType, AvoidArea>& avoidAreas = {});
@@ -1099,6 +1109,7 @@ private:
     std::shared_mutex hookWindowInfoMutex_;
     HookWindowInfo hookWindowInfo_;
     std::atomic_bool notifySizeChangeFlag_ = false;
+    ResizeAnimationConfig animationConfig_;
 
     /*
      * Window Decor

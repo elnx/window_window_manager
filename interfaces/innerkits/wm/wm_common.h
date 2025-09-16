@@ -559,6 +559,7 @@ enum class WindowSizeChangeReason : uint32_t {
     ROOT_SCENE_CHANGE,
     SNAPSHOT_ROTATION = 37,
     FULL_SCREEN_IN_FORCE_SPLIT,
+    RESIZE_WITH_ANIMATION,
     END,
 };
 
