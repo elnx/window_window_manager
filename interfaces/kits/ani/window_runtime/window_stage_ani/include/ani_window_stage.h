@@ -51,6 +51,7 @@ private:
     void OnRegisterWindowCallback(ani_env* env, ani_string type, ani_ref callback);
     void OnUnregisterWindowCallback(ani_env* env, ani_string type, ani_ref callback);
     std::weak_ptr<WindowScene> windowScene_;
+    std::unique_ptr<AniWindowRegisterManager> registerManager_ = nullptr;
 };
 
 ani_object CreateAniWindowStage(ani_env* env, std::shared_ptr<Rosen::WindowScene>& windowScene);
