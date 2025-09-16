@@ -32,9 +32,11 @@ class AniWindowManager {
 public:
     static ani_status AniWindowManagerInit(ani_env* env, ani_namespace windowNameSpace);
     static ani_ref GetLastWindow(ani_env* env, ani_long nativeObj, ani_object context);
+    static ani_ref CreateWindow(ani_env* env, ani_long nativeObj, ani_object configuration);
 private:
     ani_ref OnGetLastWindow(ani_env* env, ani_object context);
     ani_object GetTopWindowTask(ani_env* env, void* contextPtr, bool newApi);
+    ani_ref OnCreateWindow(ani_env* env, ani_object configuration);
 };
 } // namespace Rosen
 } // namespace OHOS
