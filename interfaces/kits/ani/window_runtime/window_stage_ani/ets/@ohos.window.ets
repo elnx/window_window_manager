@@ -1614,7 +1614,7 @@ export class WindowInternal implements Window {
     }
 
     public setWindowKeepScreenOn(isKeepScreenOn: boolean): Promise<void> {
-        return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void) :void => {
+        return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void) : void => {
             taskpool.execute((): void => {
                 this.setWindowKeepScreenOnSync(this.nativeObj, isKeepScreenOn);
             }).then((ret: NullishType): void => {
@@ -1795,7 +1795,7 @@ native function getLastWindowSync(nativeObj: long, ctx: BaseContext): Window;
 native function shiftAppWindowFocusSync(nativeObj: long, sourceWindowId: int, targetWindowId: int): void;
 
 export function getLastWindow(ctx: BaseContext): Promise<Window> {
-  return new Promise<Window>((resolve: (value: Window) => void, reject: (error: BusinessError) => void ) => {
+  return new Promise<Window>((resolve: (value: Window) => void, reject: (error: BusinessError) => void) => {
       taskpool.execute((): Window => {
           return getLastWindowSync(nativeObj, ctx);
       }).then((ret: NullishType) => {
@@ -1817,7 +1817,7 @@ export function getLastWindow(ctx: BaseContext, callback: AsyncCallback<Window>)
 }
 
 export function shiftAppWindowFocus(sourceWindowId: int, targetWindowId: int): Promise<void> {
-  return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ) : void => {
+  return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void) : void => {
       taskpool.execute((): void => {
           return shiftAppWindowFocusSync(nativeObj, sourceWindowId, targetWindowId);
       }).then((ret: NullishType) => {
