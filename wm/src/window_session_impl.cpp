@@ -1184,19 +1184,15 @@ RSAnimationTimingCurve WindowSessionImpl::updateConfigCurve(ResizeAnimationCurve
             break;
         case ResizeAnimationCurve::INTERPOLATING_SPRING:
             TLOGI(WmsLogTag::WMS_LAYOUT, "Spring params: %{public}f, %{public}f, %{public}f, %{public}f",
-                animationParam[ANIMATION_PARAM_SIZE - 4], animationParam[ANIMATION_PARAM_SIZE - 3],
-                animationParam[ANIMATION_PARAM_SIZE - 2], animationParam[ANIMATION_PARAM_SIZE - 1]);
-            curve = RSAnimationTimingCurve::CreateInterpolatingSpring(animationParam[ANIMATION_PARAM_SIZE - 4],
-                animationParam[ANIMATION_PARAM_SIZE - 3], animationParam[ANIMATION_PARAM_SIZE -2],
-                animationParam[ANIMATION_PARAM_SIZE - 1]);
+                animationParam[0], animationParam[1], animationParam[2], animationParam[3]);
+            curve = RSAnimationTimingCurve::CreateInterpolatingSpring(animationParam[0],
+                animationParam[1], animationParam[2], animationParam[3]);
             break;
         case ResizeAnimationCurve::CUBIC_BEZIER:
             TLOGI(WmsLogTag::WMS_LAYOUT, "Bezier params: %{public}f, %{public}f, %{public}f, %{public}f",
-                animationParam[ANIMATION_PARAM_SIZE - 4], animationParam[ANIMATION_PARAM_SIZE - 3],
-                animationParam[ANIMATION_PARAM_SIZE - 2], animationParam[ANIMATION_PARAM_SIZE - 1]);
-            curve = RSAnimationTimingCurve::CreateCubicCurve(animationParam[ANIMATION_PARAM_SIZE - 4],
-                animationParam[ANIMATION_PARAM_SIZE - 3], animationParam[ANIMATION_PARAM_SIZE -2],
-                animationParam[ANIMATION_PARAM_SIZE - 1]);
+                animationParam[0], animationParam[1], animationParam[2], animationParam[3]);
+            curve = RSAnimationTimingCurve::CreateCubicCurve(animationParam[0],
+                animationParam[1], animationParam[2], animationParam[3]);
             break;
         default:
             TLOGW(WmsLogTag::WMS_LAYOUT, "Unknown curve type: %{public}d, using LINEAR as default",
