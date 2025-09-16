@@ -502,6 +502,8 @@ public:
     void NotifySwitchUserAnimationFinish() override;
     bool GetFirstSCBConnect();
     void SetFirstSCBConnect(bool firstSCBConnect);
+    // mirror screen
+    bool HandleResolutionEffectChange();
 
 protected:
     ScreenSessionManager();
@@ -931,6 +933,13 @@ private:
     void HandleNewUserDisplayNode(int32_t newUserId, bool coldBoot);
     void WaitSwitchUserAnimateFinish(int32_t newUserId, bool isColdSwitch);
     void MakeMirrorAfterSwitchUser();
+
+    // mirror screen
+    bool SetResolutionEffect(ScreenId screenId,  uint32_t width, uint32_t height);
+    bool RecoveryResolutionEffect();
+    void RegisterSettingResolutionEffectObserver();
+    void SetResolutionEffectFromSettingData();
+    std::atomic<bool> curResolutionEffectEnable_ = false;
 
 private:
     class ScbClientListenerDeathRecipient : public IRemoteObject::DeathRecipient {
