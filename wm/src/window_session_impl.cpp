@@ -215,7 +215,8 @@ std::recursive_mutex WindowSessionImpl::subWindowSessionMutex_;
 std::map<int32_t, std::vector<sptr<WindowSessionImpl>>> WindowSessionImpl::subWindowSessionMap_;
 std::map<int32_t, std::vector<sptr<IWindowStatusChangeListener>>> WindowSessionImpl::windowStatusChangeListeners_;
 std::map<int32_t, std::vector<sptr<IWindowStatusDidChangeListener>>> WindowSessionImpl::windowStatusDidChangeListeners_;
-std::map<int32_t, std::vector<sptr<IWindowCoordinateChangeListener>>> WindowSessionImpl::windowCoordinateChangeListeners_;
+std::map<int32_t,
+         std::vector<sptr<IWindowCoordinateChangeListener>>> WindowSessionImpl::windowCoordinateChangeListeners_;
 bool WindowSessionImpl::isUIExtensionAbilityProcess_ = false;
 std::atomic<bool> WindowSessionImpl::defaultDensityEnabledGlobalConfig_ = false;
 
@@ -3398,7 +3399,8 @@ WMError WindowSessionImpl::RegisterWindowCoordinateChangeListener(const sptr<IWi
     return RegisterListener(windowCoordinateChangeListeners_[GetPersistentId()], listener);
 }
 
-WMError WindowSessionImpl::UnregisterWindowCoordinateChangeListener(const sptr<IWindowCoordinateChangeListener>& listener)
+WMError WindowSessionImpl::UnregisterWindowCoordinateChangeListener(
+    const sptr<IWindowCoordinateChangeListener>& listener)
 {
     TLOGD(WmsLogTag::WMS_LAYOUT, "in");
     std::lock_guard<std::recursive_mutex> lockListener(windowCoordinateChangeListenerMutex_);
@@ -4439,7 +4441,9 @@ EnableIfSame<T, IWindowStatusDidChangeListener, std::vector<sptr<IWindowStatusDi
 }
 
 template<typename T>
-EnableIfSame<T, IWindowCoordinateChangeListener, std::vector<sptr<IWindowCoordinateChangeListener>>> WindowSessionImpl::GetListeners()
+EnableIfSame<T, IWindowCoordinateChangeListener, 
+            std::vector<sptr<IWindowCoordinateChangeListener>>> 
+WindowSessionImpl::GetListeners()
 {
     std::vector<sptr<IWindowCoordinateChangeListener>> windowCoordinateChangeListeners;
     for (auto& listener : windowCoordinateChangeListeners_[GetPersistentId()]) {
