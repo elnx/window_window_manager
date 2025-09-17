@@ -869,8 +869,8 @@ struct MainWindowInfo : public Parcelable {
  * @brief main window info for all windows on the screen.
  */
 struct WindowSnapshotConfiguration : public Parcelable {
-    bool useCache;
-    
+    bool useCache = true;
+
     bool Marshalling(Parcel& parcel) const override
     {
         return parcel.WriteBool(useCache);
