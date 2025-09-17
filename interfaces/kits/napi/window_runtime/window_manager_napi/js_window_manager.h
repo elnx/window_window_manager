@@ -57,6 +57,8 @@ public:
     static napi_value ShiftAppWindowTouchEvent(napi_env env, napi_callback_info info);
     static napi_value NotifyScreenshotEvent(napi_env env, napi_callback_info info);
     static napi_value CreateUIEffectController(napi_env env, napi_callback_info info);
+    static napi_value GetAllMainWindowInfo(napi_env env, napi_callback_info info);
+    static napi_value GetMainWindowSnapshot(napi_env env, napi_callback_info info);
 
 private:
     static napi_value OnCreate(napi_env env, napi_callback_info info);
@@ -76,6 +78,8 @@ private:
     static napi_value OnSetWatermarkImageForApp(napi_env env, napi_callback_info info);
     static napi_value OnShiftAppWindowFocus(napi_env env, napi_callback_info info);
     static napi_value OnGetAllWindowLayoutInfo(napi_env env, napi_callback_info info);
+    static napi_value OnGetAllMainWindowInfo(napi_env env, napi_callback_info info);
+    static napi_value OnGetMainWindowSnapshot(napi_env env, napi_callback_info info);
     static napi_value OnGetGlobalWindowMode(napi_env env, napi_callback_info info);
     static napi_value OnGetTopNavDestinationName(napi_env env, napi_callback_info info);
     static napi_value OnGetVisibleWindowInfo(napi_env env, napi_callback_info info);
@@ -90,6 +94,8 @@ private:
     static bool ParseConfigOption(
         napi_env env, napi_value jsObject, WindowOption& option, void*& contextPtr);
     std::unique_ptr<JsWindowRegisterManager> registerManager_ = nullptr;
+    static bool ParseWindowSnapshotConfiguration(
+        napi_env env, napi_value jsObject, WindowSnapshotConfiguration& option);
 };
 }  // namespace Rosen
 }  // namespace OHOS
