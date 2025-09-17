@@ -687,7 +687,7 @@ int32_t OH_WindowManager_GetMainWindowSnapshot(int32_t* windowIdList, size_t win
                     callback(nullptr, 0);
                     return;
                 }
-                const OH_PixelmapNative** pixelmapArray = new const OH_PixelmapNative*[pixelMaps.size()];
+                const OH_PixelmapNative** pixelmapArray = new const OH_PixelmapNative* [pixelMaps.size()];
                 if (pixelmapArray == nullptr) {
                     TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s alloc failed", where);
                     callback(nullptr, 0);

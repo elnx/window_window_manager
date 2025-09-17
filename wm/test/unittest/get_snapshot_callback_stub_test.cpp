@@ -54,7 +54,7 @@ namespace {
  */
 HWTEST_F(GetSnapshotCallbackTest, OnReceived, TestSize.Level1)
 {
-    sptr getStub = sptr::MakeSptr();
+    sptr<GetSnapshotCallback> getStub = sptr<GetSnapshotCallback>::MakeSptr();
     int32_t testId= -1;
     int32_t testNum = 10;
     std::vector<std::shared_ptrOHOS::Media::PixelMap> pixelMaps;

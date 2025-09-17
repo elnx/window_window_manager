@@ -33,7 +33,8 @@ int GetSnapshotCallbackStub::OnRemoteRequest(
     return HandleOnReceived(data, reply);
 }
  
-int GetSnapshotCallbackStub::HandleOnReceived(MessageParcel& data, MessageParcel& reply) {
+int GetSnapshotCallbackStub::HandleOnReceived(MessageParcel& data, MessageParcel& reply)
+{
     TLOGD(WmsLogTag::WMS_LIFE, "in");
     std::vector<std::shared_ptr<OHOS::Media::PixelMap>> pixelMaps;
     int32_t errCode = 0;

@@ -1780,8 +1780,7 @@ WMError WindowSceneSessionImpl::Hide(uint32_t reason, bool withAnimation, bool i
     RecordLifeCycleExceptionEvent(LifeCycleEvent::HIDE_EVENT, res);
     if (res == WMError::WM_OK) {
         // update sub window state if this is main window
-        GetAttachStateSyncResult(waitDetach, false);
-        UpdateSubWindowState(type);
+        UpdateSubWindowState(type, waitDetach);
         NotifyAfterDidBackground(reason);
         state_ = WindowState::STATE_HIDDEN;
         requestState_ = WindowState::STATE_HIDDEN;
@@ -1837,15 +1836,15 @@ WMError WindowSceneSessionImpl::NotifyRemoveStartingWindow()
     return res;
 }
 
-void WindowSceneSessionImpl::UpdateSubWindowState(const WindowType& type)
+void WindowSceneSessionImpl::UpdateSubWindowState(const WindowType& type, bool waitDetach)
 {
     UpdateSubWindowStateAndNotify(GetPersistentId(), WindowState::STATE_HIDDEN);
     if (WindowHelper::IsSubWindow(type)) {
         if (state_ == WindowState::STATE_SHOWN) {
-            NotifyAfterBackground(true, true);
+            NotifyAfterBackground(true, true, waitDetach);
         }
     } else {
-        NotifyAfterBackground(true, true);
+        NotifyAfterBackground(true, true, waitDetach);
     }
 }
 

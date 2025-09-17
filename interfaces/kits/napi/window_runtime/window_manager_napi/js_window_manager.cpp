@@ -1536,7 +1536,7 @@ void JsWindowManager::RegisterCallBackFunc(napi_env env, sptr<GetSnapshotCallbac
                         env, static_cast<int32_t>(WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY), "failed"));
                     napiAsyncCallBackTask->Reject(env, CreateJsError(
                         env, static_cast<int32_t>(WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY), "failed"));
-                    TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s failed", where); 
+                    TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s failed", where);
                 } else {
                     task->Resolve(env, CreateJsPixelMapArrayObject(env, pixelMaps));
                     napiAsyncCallBackTask->Resolve(env, NapiGetUndefined(env));
