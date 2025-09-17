@@ -83,6 +83,7 @@
 #include "xcollie/xcollie_define.h"
 #include "session_permission.h"
 #include "get_snapshot_callback.h"
+#include "image_type.h"
 
 #include "ui_effect_manager.h"
 #ifdef MEMMGR_WINDOW_ENABLE
@@ -15438,10 +15439,8 @@ WMError SceneSessionManager::GetAllMainWindowInfo(std::vector<sptr<MainWindowInf
             mainWindowInfo->displayId_ = session->GetSessionProperty()->GetDisplayId();
             mainWindowInfo->persistentId_ = session->GetPersistentId();
             mainWindowInfo->showing_ = (session->GetSessionState() == SessionState::STATE_ACTIVE ||
-
                 session->GetSessionState() == SessionState::STATE_FOREGROUND) ? true : false;
             mainWindowInfo->label_ = session->GetSessionLabel();
-
             infos.emplace_back(mainWindowInfo);
         }
     }
@@ -15451,6 +15450,10 @@ WMError SceneSessionManager::GetAllMainWindowInfo(std::vector<sptr<MainWindowInf
 WMError SceneSessionManager::GetMainWindowSnapshot(const std::vector<int32_t>& windowIds,
     const WindowSnapshotConfiguration& config, const sptr<IRemoteObject>& callback)
 {
+    if (!systemConfig_.IsPcWindow()) {
+        TLOGE(WmsLogTag::WMS_LIFE, "device not support");
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
     WMError ret = CheckWindowIds(windowIds, callback);
     if (WMError::WM_OK != ret) {
         return ret;
@@ -15468,12 +15471,18 @@ WMError SceneSessionManager::GetMainWindowSnapshot(const std::vector<int32_t>& w
                     windowId, 1.0f, SnapshotNodeType::LEASH_NODE, true);
             }
             if (!pixelMap) {
+                TLOGNW(WmsLogTag::WMS_LIFE, "Get snapshot failed, create new snapshot");
+                SceneSessionManager::createDefaultPixelMap(pixelMap);
+            }
+            if (!pixelMap) {
                 TLOGNW(WmsLogTag::WMS_LIFE, "get snapshot failed id:%{public}d.", windowId);
                 continue;
             }
             pixelMaps.emplace_back(pixelMap);
         }
         sptr<IGetSnapshotCallback> getSnapshotCallback = iface_cast<IGetSnapshotCallback>(callback);
+        TLOGNI(WmsLogTag::WMS_LIFE, "windowIds size: %{public}zu, pixelMaps size: %{public}zu",
+            windowIds.size(), pixelMaps.size());
         if (getSnapshotCallback) {
             getSnapshotCallback->OnReceived(errCode, pixelMaps);
         } else {
@@ -15519,6 +15528,16 @@ WMError SceneSessionManager::CheckWindowIds(
         }
     }
     return WMError::WM_OK;
+}
+
+void SceneSessionManager::createDefaultPixelMap(std::shared_ptr<Media::PixelMap>& pixelMap)
+{
+    Media::InitializationOptions opts;
+    opts.size.width = 200;
+    opts.size.height = 200;
+    opts.pixelFormat = Media::PixelFormat::NV21;
+    opts.useDMA = true;
+    pixelMap = Media::PixelMap::Create(opts);
 }
 
 WMError SceneSessionManager::ClearMainSessions(const std::vector<int32_t>& persistentIds,

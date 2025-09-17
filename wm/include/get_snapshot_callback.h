@@ -17,9 +17,9 @@
 #define WM_GET_SNAPSHOT_CALLBACK_H
  
 #include <iremote_broker.h>
-#include "wm_common.h"
+#include "future.h"
 #include "pixel_map.h"
-
+#include "wm_common.h"
 #include "zidl/get_snapshot_callback_stub.h"
  
 namespace OHOS {
@@ -33,9 +33,12 @@ public:
  
     void OnReceived(WMError errCode, std::vector<std::shared_ptr<OHOS::Media::PixelMap>> pixelMaps) override;
 
+    void GetSyncResult(long timeOut);
 
 private:
     NotifyGetMainWindowSnapshotFunc getMainWindowSnapshotFunc_;
+
+    RunnableFuture<int> future_{};
 };
 } // Rosen
 } // OHOS

@@ -2052,10 +2052,10 @@ void Session::SetTerminateSessionListenerTotal(NotifyTerminateSessionFuncTotal&&
     }, where);
 }
 
-WSError Session::SetSessionLabel(const std::string& label)
+WSError Session::SetSessionLabel(const std::string& label, bool updateSessionLabelFlag)
 {
     WLOGFI("run Session::SetSessionLabel");
-    if (updateSessionLabelFunc_) {
+    if (updateSessionLabelFlag && updateSessionLabelFunc_) {
         updateSessionLabelFunc_(label);
     }
     label_ = label;
