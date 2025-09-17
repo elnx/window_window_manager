@@ -383,7 +383,7 @@ public:
         NotifyChangeSessionVisibilityWithStatusBarFunc&& func);
     // Just terminate, not clear session
     WSError Clear(bool needStartCaller = false, bool isForceClean = false);
-    WSError SetSessionLabel(const std::string& label);
+    WSError SetSessionLabel(const std::string& label, bool updateSessionLabelFlag = true);
     void SetUpdateSessionLabelListener(const NofitySessionLabelUpdatedFunc& func);
     WSError SetSessionIcon(const std::shared_ptr<Media::PixelMap>& icon);
     void SetUpdateSessionIconListener(const NofitySessionIconUpdatedFunc& func);
