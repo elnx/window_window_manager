@@ -25,17 +25,11 @@
 
 using namespace OHOS::Rosen;
 
-
-static ani_ref WindowGetMainWindow(ani_env* env, ani_object obj, ani_long nativeObj)
+static ani_object WindowStageCreate(ani_env* env, ani_long scene)
 {
     using namespace OHOS::Rosen;
-    TLOGD(WmsLogTag::DEFAULT, "[ANI]");
-    AniWindowStage* windowStage = reinterpret_cast<AniWindowStage*>(nativeObj);
-    if (windowStage == nullptr || windowStage->GetWindowScene().lock() == nullptr) {
-        TLOGD(WmsLogTag::DEFAULT, "[ANI] windowStage is nullptr");
-        return AniWindowUtils::CreateAniUndefined(env);
-    }
-    return windowStage->GetMainWindow(env);
+    std::shared_ptr<WindowScene> scenePtr;
+    return CreateAniWindowStage(env, scenePtr); // just for test
 }
 
 extern "C" {

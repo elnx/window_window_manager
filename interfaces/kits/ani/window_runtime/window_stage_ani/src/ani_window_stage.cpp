@@ -314,10 +314,3 @@ void AniWindowStage::OnUnregisterWindowCallback(ani_env* env, ani_string type, a
 }
 }  // namespace Rosen
 }  // namespace OHOS
-
-static ani_object WindowStageCreate(ani_env* env, ani_long scene)
-{
-    using namespace OHOS::Rosen;
-    std::shared_ptr<WindowScene> scenePtr;
-    return CreateAniWindowStage(env, scenePtr); // just for test
-}
