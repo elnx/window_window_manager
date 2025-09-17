@@ -72,8 +72,8 @@ class AniWindowListener : public IWindowChangeListener,
                         public ISubWindowCloseListener,
                         public IWindowStageLifeCycle {
 public:
-    AniWindowListener(ani_env* env, ani_ref callback, CaseType caseType)
-        : env_(env), aniCallBack_(callback), caseType_(caseType),
+    AniWindowListener(ani_env* env, ani_vm* vm, ani_ref callback, CaseType caseType)
+        : env_(env), vm_(vm), aniCallback_(callback), caseType_(caseType),
         weakRef_(wptr<AniWindowListener> (this)) {}
     ~AniWindowListener();
     ani_ref GetAniCallBack() { return aniCallBack_; }
@@ -93,12 +93,15 @@ public:
     void OnSizeChange(const sptr<OccupiedAreaChangeInfo>& info,
     const std::shared_ptr<RSTransaction>& rsTransaction = nullptr) override;
     void OnTouchOutside() const override;
-    void OnScreenshot() override;
     void OnDialogTargetTouch() const override;
+    void OnWindowNoInteractionCallback() override;
+    void OnScreenshot() override;
     void OnDialogDeathRecipient() const override;
     void OnGestureNavigationEnabledUpdate(bool enable) override;
     void OnWaterMarkFlagUpdate(bool showWaterMark) override;
     void SetMainEventHandler();
+    void SetTimeout(int64_t timeout) override;
+    int64_t GetTimeout() const override;
     void OnWindowVisibilityChangedCallback(const bool isVisible) override;
 
     void OnWindowStatusChange(WindowStatus status) override;
@@ -118,9 +121,11 @@ private:
 
     Rect currRect_ = {0, 0, 0, 0};
     WindowState state_ {WindowState::STATE_INITIAL};
+    int64_t noInteractionTimeout_ = 0;
     void LifeCycleCallBack(LifeCycleEventType eventType);
     void WindowStageLifecycleCallback(WindowStageLifeCycleEventType eventType);
     ani_env* env_ = nullptr;
+    ani_vm* vm_ = nullptr;
     ani_ref aniCallBack_;
     CaseType caseType_ = CaseType::CASE_WINDOW;
     wptr<AniWindowListener> weakRef_ = nullptr;
