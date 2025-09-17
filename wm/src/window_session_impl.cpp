@@ -4441,12 +4441,8 @@ EnableIfSame<T, IWindowStatusDidChangeListener, std::vector<sptr<IWindowStatusDi
 }
 
 template<typename T>
-EnableIfSame<
-    T,
-    IWindowCoordinateChangeListener,
-    std::vector<sptr<IWindowCoordinateChangeListener>>
->
-WindowSessionImpl::GetListeners()
+EnableIfSame<T, IWindowCoordinateChangeListener,
+    std::vector<sptr<IWindowCoordinateChangeListener>>> WindowSessionImpl::GetListeners()
 {
     std::vector<sptr<IWindowCoordinateChangeListener>> windowCoordinateChangeListeners;
     for (auto& listener : windowCoordinateChangeListeners_[GetPersistentId()]) {
