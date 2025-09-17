@@ -209,7 +209,6 @@ typedef struct {
 } WindowManager_AvoidArea;
 
 /**
-
  * @brief Main window info
  *
  * @since 21

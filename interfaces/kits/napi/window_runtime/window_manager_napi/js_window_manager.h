@@ -16,6 +16,7 @@
 #ifndef OHOS_JS_WINDOW_MANAGER_H
 #define OHOS_JS_WINDOW_MANAGER_H
 
+#include "get_snapshot_callback.h"
 #include "js_runtime_utils.h"
 #include "js_window_register_manager.h"
 #include "native_engine/native_engine.h"
@@ -96,6 +97,9 @@ private:
     std::unique_ptr<JsWindowRegisterManager> registerManager_ = nullptr;
     static bool ParseWindowSnapshotConfiguration(
         napi_env env, napi_value jsObject, WindowSnapshotConfiguration& option);
+    static void RegisterCallBackFunc(napi_env env, sptr<GetSnapshotCallback>& getSnapshotCallback,
+        const std::shared_ptr<AbilityRuntime::NapiAsyncTask>& task,
+        const std::shared_ptr<AbilityRuntime::NapiAsyncTask>& napiAsyncCallBackTask);
 };
 }  // namespace Rosen
 }  // namespace OHOS

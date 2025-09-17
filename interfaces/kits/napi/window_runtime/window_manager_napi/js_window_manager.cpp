@@ -1501,32 +1501,56 @@ napi_value JsWindowManager::OnGetMainWindowSnapshot(napi_env env, napi_callback_
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
     }
     napi_value result = nullptr;
+    napi_value callBackResult = nullptr;
     std::shared_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, nullptr, &result);
-    auto asyncTask = [env, task = napiAsyncTask, windowIds, config, where = __func__] {
+    std::shared_ptr<NapiAsyncTask> napiAsyncCallBackTask = CreateEmptyAsyncTask(env, nullptr, &callBackResult);
+    auto asyncTask = [env, task = napiAsyncTask, napiAsyncCallBackTask, windowIds, config, where = __func__] {
         sptr<GetSnapshotCallback> getSnapshotCallback = sptr<GetSnapshotCallback>::MakeSptr();
-        getSnapshotCallback->RegisterFunc([env, task, where = __func__]
-            (WMError errCode, std::vector<std::shared_ptr<Media::PixelMap>> pixelMaps) {
-                if (errCode != WMError::WM_OK) {
-                    task->Reject(env, CreateJsError(
-                        env, static_cast<int32_t>(WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY), "failed"));
-                    TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "%{public}s failed", where);
-                } else {
-                    task->Resolve(env, CreateJsPixelMapArrayObject(env, pixelMaps));
-                    TLOGNI(WmsLogTag::WMS_ATTRIBUTE, "%{public}s success", where);
-                }
-            });
+        RegisterCallBackFunc(env, getSnapshotCallback, task, napiAsyncCallBackTask);
         WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(SingletonContainer::Get<WindowManager>().
             GetMainWindowSnapshot(windowIds, config, getSnapshotCallback->AsObject()));
         if (ret != WmErrorCode::WM_OK) {
             task->Reject(env, JsErrUtils::CreateJsError(env, ret, "failed"));
-            TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "%{public}s failed", where);
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s failed", where);
         }
     };
     if (napi_send_event(env, asyncTask, napi_eprio_high, "OnGetMainWindowSnapshot") != napi_status::napi_ok) {
         napiAsyncTask->Reject(env,
             CreateJsError(env, static_cast<int32_t>(WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY), "send event failed"));
+        napiAsyncCallBackTask->Reject(env,
+            CreateJsError(env, static_cast<int32_t>(WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY), "send event failed"));
     }
     return result;
+}
+
+void JsWindowManager::RegisterCallBackFunc(napi_env env, sptr<GetSnapshotCallback>& getSnapshotCallback,
+    const std::shared_ptr<AbilityRuntime::NapiAsyncTask>& task,
+    const std::shared_ptr<AbilityRuntime::NapiAsyncTask>& napiAsyncCallBackTask)
+{
+    getSnapshotCallback->RegisterFunc([env, task, napiAsyncCallBackTask, where = __func__]
+        (WMError errCode, std::vector<std::shared_ptr<Media::PixelMap>> pixelMaps) {
+            auto asyncCallBackTask = [env, task, napiAsyncCallBackTask, errCode, pixelMaps, where = __func__] {
+                TLOGNI(WmsLogTag::WMS_LIFE, "pixelMaps size :%{public}zu", pixelMaps.size());
+                if (errCode != WMError::WM_OK) {
+                    task->Reject(env, CreateJsError(
+                        env, static_cast<int32_t>(WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY), "failed"));
+                    napiAsyncCallBackTask->Reject(env, CreateJsError(
+                        env, static_cast<int32_t>(WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY), "failed"));
+                    TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s failed", where); 
+                } else {
+                    task->Resolve(env, CreateJsPixelMapArrayObject(env, pixelMaps));
+                    napiAsyncCallBackTask->Resolve(env, NapiGetUndefined(env));
+                    TLOGNI(WmsLogTag::WMS_LIFE, "%{public}s success", where);
+                }
+            };
+            if (napi_send_event(env, asyncCallBackTask, napi_eprio_high, "GetMainWindowSnapshotFunc") !=
+                napi_status::napi_ok) {
+                task->Reject(env, CreateJsError(env, static_cast<int32_t>(
+                    WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY), "send event failed"));
+                napiAsyncCallBackTask->Reject(env, CreateJsError(env, static_cast<int32_t>(
+                    WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY), "send event failed"));
+                }
+            });
 }
 
 napi_value JsWindowManager::OnGetGlobalWindowMode(napi_env env, napi_callback_info info)

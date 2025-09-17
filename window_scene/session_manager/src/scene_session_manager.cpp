@@ -15468,6 +15468,10 @@ WMError SceneSessionManager::GetMainWindowSnapshot(const std::vector<int32_t>& w
                     windowId, 1.0f, SnapshotNodeType::LEASH_NODE, true);
             }
             if (!pixelMap) {
+                TLOGNW(WmsLogTag::WMS_LIFE, "Get snapshot failed, create new snapshot");
+                SceneSessionManager::createDefaultPixelMap(pixelMap);
+            }
+            if (!pixelMap) {
                 TLOGNW(WmsLogTag::WMS_LIFE, "get snapshot failed id:%{public}d.", windowId);
                 continue;
             }
@@ -15519,6 +15523,16 @@ WMError SceneSessionManager::CheckWindowIds(
         }
     }
     return WMError::WM_OK;
+}
+
+void SceneSessionManager::createDefaultPixelMap(std::shared_ptr<Media::PixelMap>& pixelMap)
+{
+    Media::InitializationOptions opts;
+    opts.size.width = 200;
+    opts.size.height = 200;
+    opts.pixelFormat = Media::PixelFormat::NV21;
+    opts.useDMA = true;
+    pixelMap = Media::PixelMap::Create(opts);
 }
 
 WMError SceneSessionManager::ClearMainSessions(const std::vector<int32_t>& persistentIds,
