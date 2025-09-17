@@ -269,7 +269,7 @@ void AniWindowStage::OnRegisterWindowCallback(ani_env* env, ani_string type, ani
     std::string cbType;
     AniWindowUtils::GetStdString(env, type, cbType);
     TLOGI(WmsLogTag::DEFAULT, "[ANI] type:%{public}s", cbType.c_str());
-    WmErrorCode ret = registerManager_->RegisterListener(mainWindow, cbType, CaseType::CASE_STAGE, env, callback, 0);
+    WmErrorCode ret = registerManager_->RegisterListener(mainWindow, cbType, CaseType::CASE_STAGE, env, callback);
     if (ret != WmErrorCode::WM_OK) {
         AniWindowUtils::AniThrowError(env, ret);
         return;
@@ -314,10 +314,3 @@ void AniWindowStage::OnUnregisterWindowCallback(ani_env* env, ani_string type, a
 }
 }  // namespace Rosen
 }  // namespace OHOS
-
-static ani_object WindowStageCreate(ani_env* env, ani_long scene)
-{
-    using namespace OHOS::Rosen;
-    std::shared_ptr<WindowScene> scenePtr;
-    return CreateAniWindowStage(env, scenePtr); // just for test
-}
