@@ -9527,7 +9527,7 @@ void SceneSession::RestoreGravityWhenDragEnd()
             }
 
             session->moveDragController_->RestoreToPreDragGravity(session->GetSurfaceNode());
-            TLOGND(WmsLogTag::WMS_LAYOUT, "%{public}s: Restore gravity completed, windowId: %{public}d",
+            TLOGNI(WmsLogTag::WMS_LAYOUT, "%{public}s: Restore gravity completed, windowId: %{public}d",
                 where, session->GetPersistentId());
         }, where);
     });
