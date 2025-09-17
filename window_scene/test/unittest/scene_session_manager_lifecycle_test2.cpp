@@ -278,6 +278,10 @@ HWTEST_F(SceneSessionManagerLifecycleTest2, GetAllMainWindowInfo, TestSize.Level
  
     std::vector<sptr<MainWindowInfo>> infos;
     MockAccesstokenKit::MockAccessTokenKitRet(-1);
+    ssm_->systemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
+    EXPECT_EQ(ssm_->GetAllMainWindowInfo(infos), WMError::WM_ERROR_DEVICE_NOT_SUPPORT);
+
+    ssm_->systemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
     EXPECT_EQ(ssm_->GetAllMainWindowInfo(infos), WMError::WM_ERROR_INVALID_PERMISSION);
  
     ssm_->sceneSessionMap_.insert({1, nullptr});
@@ -313,6 +317,10 @@ HWTEST_F(SceneSessionManagerLifecycleTest2, GetMainWindowSnapshot, TestSize.Leve
     configs.useCache = true;
     sptr<IRemoteObject> callback = sptr<IRemoteObjectMocker>::MakeSptr();
     MockAccesstokenKit::MockAccessTokenKitRet(-1);
+    ssm_->systemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
+    EXPECT_EQ(ssm_->GetMainWindowSnapshot(windowIds, configs, callback), WMError::WM_ERROR_DEVICE_NOT_SUPPORT);
+
+    ssm_->systemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
     EXPECT_EQ(ssm_->GetMainWindowSnapshot(windowIds, configs, callback), WMError::WM_ERROR_INVALID_PERMISSION);
     MockAccesstokenKit::MockAccessTokenKitRet(0);
     EXPECT_EQ(ssm_->GetMainWindowSnapshot(windowIds, configs, callback), WMError::WM_ERROR_INVALID_PARAM);
@@ -368,6 +376,7 @@ HWTEST_F(SceneSessionManagerLifecycleTest2, GetMainWindowSnapshot01, TestSize.Le
     configs.useCache = true;
     MockAccesstokenKit::MockAccessTokenKitRet(0);
     sptr<IRemoteObject> callback = sptr<IRemoteObjectMocker>::MakeSptr();
+    ssm_->systemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
     EXPECT_EQ(ssm_->GetMainWindowSnapshot(windowIdsRepeat, configs, callback), WMError::WM_ERROR_INVALID_PARAM);
  
     std::vector<int32_t> windowIdsAbnormal;
