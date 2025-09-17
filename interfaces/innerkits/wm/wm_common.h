@@ -858,9 +858,9 @@ struct MainWindowInfo : public Parcelable {
     std::string bundleName_ = "";
     int32_t persistentId_ = 0;
     int32_t bundleType_ = 0;
-    DisplayId displayId_;
-    bool showing_;
-    std::string label_;
+    DisplayId displayId_ = DISPLAY_ID_INVALID;
+    bool showing_ = false;
+    std::string label_ = "";
 };
 
 /**
@@ -870,7 +870,7 @@ struct MainWindowInfo : public Parcelable {
  */
 struct WindowSnapshotConfiguration : public Parcelable {
     bool useCache;
-
+    
     bool Marshalling(Parcel& parcel) const override
     {
         return parcel.WriteBool(useCache);
@@ -878,13 +878,11 @@ struct WindowSnapshotConfiguration : public Parcelable {
 
     static WindowSnapshotConfiguration* Unmarshalling(Parcel& parcel)
     {
-        WindowSnapshotConfiguration* windowSnapshotConfiguration = new WindowSnapshotConfiguration();
-
+        auto windowSnapshotConfiguration = std::make_unique<WindowSnapshotConfiguration>();
         if (!parcel.ReadBool(windowSnapshotConfiguration->useCache)) {
-            delete windowSnapshotConfiguration;
             return nullptr;
         }
-        return windowSnapshotConfiguration;
+        return windowSnapshotConfiguration.release();
     }
 };
 

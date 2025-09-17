@@ -361,7 +361,6 @@ HWTEST_F(SceneSessionManagerStubLifecycleTest, HandleGetMainWindowSnapshot, Test
     data.WriteRemoteObject(stub_->AsObject());
     EXPECT_EQ(stub_->HandleGetMainWindowSnapshot(data, reply), ERR_NONE);
 }
-
 } // namespace
 } // namespace Rosen
 } // namespace OHOS
