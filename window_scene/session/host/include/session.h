@@ -206,6 +206,7 @@ public:
     void SetSessionSnapshotListener(const NotifySessionSnapshotFunc& func);
     WSError TerminateSessionNew(const sptr<AAFwk::SessionInfo> info, bool needStartCaller, bool isFromBroker);
     WSError TerminateSessionTotal(const sptr<AAFwk::SessionInfo> info, TerminateType terminateType);
+    std::string GetSessionLabel() const;
 
     /*
      * App Use Control
@@ -847,6 +848,7 @@ protected:
     std::atomic_bool isExitSplitOnBackground_ = false;
     bool isVisible_ = false;
     int32_t currentRotation_ = 0;
+    std::string label_;
 
     NotifyChangeSessionVisibilityWithStatusBarFunc changeSessionVisibilityWithStatusBarFunc_;
     NotifySessionStateChangeFunc sessionStateChangeFunc_;

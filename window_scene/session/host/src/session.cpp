@@ -2058,7 +2058,13 @@ WSError Session::SetSessionLabel(const std::string& label)
     if (updateSessionLabelFunc_) {
         updateSessionLabelFunc_(label);
     }
+    label_ = label;
     return WSError::WS_OK;
+}
+
+std::string Session::GetSessionLabel() const
+{
+    return label_;
 }
 
 void Session::SetUpdateSessionLabelListener(const NofitySessionLabelUpdatedFunc& func)
