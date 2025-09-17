@@ -2415,6 +2415,7 @@ export class WindowInternal implements Window {
     private native bindDialogTargetWithRequestInfoSync(nativeObj: long, requestInfo: dialogRequest.RequestInfo,
       deathCallback: object): void;
     private native createSubWindowWithOptionsSync(nativeObj: long, name: string, options: SubWindowOptions): Window;
+    private native hideSync(nativeObj: long): void;
     private native onSync(nativeObj: long, type: string, callback: object): void;
     private native offSync(nativeObj: long, type: string, callback?: object): void;
 
@@ -3574,6 +3575,29 @@ export class WindowInternal implements Window {
       });
     }
 
+    public hide(): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void,
+        reject: (error: BusinessError) => void): void => {
+        taskpool.execute((): void => {
+          this.hideSync(this.nativeObj);
+        }).then((ret: NullishType) => {
+          resolve(undefined);
+        }).catch((err: NullishType) => {
+          reject(err as BusinessError);
+        });
+      });
+    }
+
+    public hide(callback: AsyncCallback<void>): void {
+      taskpool.execute((): void => {
+        this.hideSync(this.nativeObj);
+      }).then((ret: NullishType) => {
+        callback(new BusinessError(), undefined);
+      }).catch((err: NullishType) => {
+        callback(err as BusinessError, undefined);
+      });
+    }
+
     public setWindowBrightness(brightness: double): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
         taskpool.execute((): void => {
@@ -3726,6 +3750,8 @@ export interface Window {
     setWindowTopmost(isWindowTopmost: boolean): Promise<void>;
     setTitleAndDockHoverShown(isTitleHoverShown?: boolean, isDockHoverShown?: boolean): Promise<void>;
     restore(): Promise<void>;
+    hide(): Promise<void>;
+    hide(callback: AsyncCallback<void>): void;
 
     startMoving(): Promise<void>;
     startMoving(offsetX: int, offsetY: int): Promise<void>;

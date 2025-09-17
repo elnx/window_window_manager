@@ -108,6 +108,7 @@ public:
         ani_object requestInfo, ani_ref deathCallback);
     static ani_object CreateSubWindowWithOptions(ani_env* env, ani_object obj, ani_long nativeObj,
         ani_string name, ani_object options);
+    static void Hide(ani_env* env, ani_object obj, ani_long nativeObj);
 
     void SetFollowParentWindowLayoutEnabled(ani_env* env, ani_boolean enabled);
     void SetWindowDelayRaiseOnDrag(ani_env* env, ani_boolean isEnabled);
@@ -219,6 +220,7 @@ private:
     void OnBindDialogTarget(ani_env* env, ani_object token, ani_ref deathCallback);
     void OnBindDialogTargetNew(ani_env* env, ani_object requestInfo, ani_ref deathCallback);
     ani_object OnCreateSubWindowWithOptions(ani_env* env, ani_string name, ani_object options);
+    void OnHide(ani_env* env);
     static bool ParseScaleOption(ani_env* env, ani_object scaleOptions, Transform& trans);
     static bool ParseTranslateOption(ani_env* env, ani_object translateOptions, Transform& trans);
     static bool ParseRotateOption(ani_env* env, ani_object rotateOptions, Transform& trans);
