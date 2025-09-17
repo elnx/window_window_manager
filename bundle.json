@@ -463,9 +463,7 @@
             "name": "//foundation/window/window_manager/interfaces/kits/cj/screenshot:cj_screenshot_ffi",
             "header": {
               "header_files": [
-                "cj_screenshot_module.h",
-                "screenshot_ffi.h",
-                "screenshot_utils.h"
+
               ],
               "header_base": "//foundation/window/window_manager/interfaces/kits/cj/screenshot"
             }
