@@ -38,6 +38,7 @@ public:
     static void TearDownTestCase();
     void SetUp() override;
     void TearDown() override;
+    std::vector<std::shared_ptrOHOS::Media::PixelMap> pixelMaps_;
 };
  
 void GetSnapshotCallbackProxyTest::SetUpTestCase()
@@ -50,6 +51,19 @@ void GetSnapshotCallbackProxyTest::TearDownTestCase()
  
 void GetSnapshotCallbackProxyTest::SetUp()
 {
+    // create pixelMap
+    const uint32_t colors[1] = { 0x6f0000ff };
+    uint32_t colorsLength = sizeof(colors) / sizeof(colors[0]);
+    const int32_t offset = 0;
+    Media::InitializationOptions opts;
+    opts.size.width = 200;  // 200 test width
+    opts.size.height = 300; // 300 test height
+    opts.pixelFormat = Media::PixelFormat::RGBA_8888;
+    opts.alphaType = Media::AlphaType::IMAGE_ALPHA_TYPE_OPAQUE;
+    int32_t stride = opts.size.width;
+    std::shared_ptr<Media::PixelMap> pixelMap = Media::PixelMap::Create(colors, colorsLength, offset, stride, opts);
+    pixelMaps_.emplace_back(nullptr);
+    pixelMaps_.emplace_back(pixelMap);
 }
  
 void GetSnapshotCallbackProxyTest::TearDown()
