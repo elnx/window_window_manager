@@ -74,8 +74,8 @@ class AniWindowListener : public IWindowChangeListener,
                         public IWindowStageLifeCycle,
                         public IWindowRotationChangeListener {
 public:
-    AniWindowListener(ani_env* env, ani_ref callback, CaseType caseType)
-        : env_(env), aniCallBack_(callback), caseType_(caseType),
+    AniWindowListener(ani_env* env, ani_vm* vm, ani_ref callback, CaseType caseType)
+        : env_(env), vm_(vm), aniCallback_(callback), caseType_(caseType),
         weakRef_(wptr<AniWindowListener> (this)) {}
     ~AniWindowListener();
     ani_ref GetAniCallBack() { return aniCallBack_; }
@@ -125,6 +125,7 @@ private:
     void LifeCycleCallBack(LifeCycleEventType eventType);
     void WindowStageLifecycleCallback(WindowStageLifeCycleEventType eventType);
     ani_env* env_ = nullptr;
+    ani_vm* vm_ = nullptr;
     ani_ref aniCallBack_;
     CaseType caseType_ = CaseType::CASE_WINDOW;
     wptr<AniWindowListener> weakRef_ = nullptr;
