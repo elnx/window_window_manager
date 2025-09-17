@@ -725,6 +725,10 @@ napi_value CreateJsPixelMapArrayObject(napi_env env, const std::vector<std::shar
         return nullptr;
     }
     for (size_t i = 0; i < pixelMaps.size(); i++) {
+        if (!pixelMaps[i]) {
+            TLOGW(WmsLogTag::WMS_LIFE, "pixelMaps index: %{public}d is null", static_cast<int32_t>(i));
+            continue;
+        }
         napi_set_element(env, arrayValue, i, CreateJsPixelMapObject(env, pixelMaps[i]));
     }
     return arrayValue;
@@ -839,6 +843,10 @@ napi_value CreateJsMainWindowInfoObject(napi_env env, const sptr<MainWindowInfo>
  
 napi_value CreateJsPixelMapObject(napi_env env, const std::shared_ptr<Media::PixelMap>& pixelMap)
 {
+    if (!pixelMap) {
+        TLOGE(WmsLogTag::WMS_LIFE, "pixelMap is null");
+        return nullptr;
+    }
     napi_value objValue = nullptr;
     CHECK_NAPI_CREATE_OBJECT_RETURN_IF_NULL(env, objValue);
     

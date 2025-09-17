@@ -316,7 +316,7 @@ HWTEST_F(SceneSessionManagerLifecycleTest2, GetMainWindowSnapshot, TestSize.Leve
     EXPECT_EQ(ssm_->GetMainWindowSnapshot(windowIds, configs, callback), WMError::WM_ERROR_INVALID_PERMISSION);
     MockAccesstokenKit::MockAccessTokenKitRet(0);
     EXPECT_EQ(ssm_->GetMainWindowSnapshot(windowIds, configs, callback), WMError::WM_ERROR_INVALID_PARAM);
- 
+
     windowIds.emplace_back(1);
     windowIds.emplace_back(9);
     EXPECT_EQ(ssm_->GetMainWindowSnapshot(windowIds, configs, nullptr), WMError::WM_ERROR_INVALID_PARAM);
@@ -324,8 +324,21 @@ HWTEST_F(SceneSessionManagerLifecycleTest2, GetMainWindowSnapshot, TestSize.Leve
     EXPECT_EQ(ssm_->GetMainWindowSnapshot(windowIds, configs, callback), WMError::WM_ERROR_INVALID_PERMISSION);
     MockAccesstokenKit::MockAccessTokenKitRet(0);
     EXPECT_EQ(ssm_->GetMainWindowSnapshot(windowIds, configs, callback), WMError::WM_ERROR_INVALID_PARAM);
- 
+
+    ssm_->sceneSessionMap_.insert({1, sceneSession});
+    ssm_->sceneSessionMap_.insert({9, sceneSession});
     sptr<GetSnapshotCallback> getSnapshotCallback = sptr<GetSnapshotCallback>::MakeSptr();
+    EXPECT_EQ(ssm_->GetMainWindowSnapshot(windowIds, configs, getSnapshotCallback), WMError::WM_OK);
+
+    configs.useCache = true;
+    sptr<IRemoteObject> callbackNull = sptr<IRemoteObjectMocker>::MakeSptr();
+    EXPECT_EQ(ssm_->GetMainWindowSnapshot(windowIds, configs, callbackNull), WMError::WM_OK);
+
+    property->SetWindowType(WindowType::APP_MAIN_WINDOW_END);
+    sceneSession->property_ = property;
+    ssm_->sceneSessionMap_.clear();
+    ssm_->sceneSessionMap_.insert({1, sceneSession});
+    ssm_->sceneSessionMap_.insert({9, sceneSession});
     EXPECT_EQ(ssm_->GetMainWindowSnapshot(windowIds, configs, getSnapshotCallback), WMError::WM_ERROR_INVALID_PARAM);
 }
  
