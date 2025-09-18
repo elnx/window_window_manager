@@ -78,6 +78,7 @@
 #include "fold_screen_controller/super_fold_policy.h"
 #endif
 #include "screen_aod_plugin.h"
+#include "dms_global_mutex.h"
 
 namespace OHOS::Rosen {
 namespace {
@@ -597,7 +598,7 @@ DMError ScreenSessionManager::UnregisterDisplayManagerAgent(
         TLOGE(WmsLogTag::DMS, "call CheckDisplayMangerAgentTypeAndPermission fail!");
         return ret;
     }
-    return dmAgentContainer_.UnregisterAgent(displayManagerAgent, type) ? DMError::DM_OK :DMError::DM_ERROR_NULLPTR;
+    return ScreenSessionManagerAdapter::GetInstance().dmAgentContainer_.UnregisterAgent(displayManagerAgent, type) ? DMError::DM_OK :DMError::DM_ERROR_NULLPTR;
 }
 // LCOV_EXCL_STOP
 
@@ -752,9 +753,10 @@ void ScreenSessionManager::RegisterScreenChangeListener()
 {
     TLOGI(WmsLogTag::DMS, "start");
     auto res = rsInterface_.SetScreenChangeCallback(
-        [this](ScreenId screenId, ScreenEvent screenEvent, ScreenChangeReason reason) {
+        DmUtils::wrap_callback([this](ScreenId screenId, ScreenEvent screenEvent, ScreenChangeReason reason) {
             OnScreenChange(screenId, screenEvent, reason);
-        });
+        })
+    );
     if (res != StatusCode::SUCCESS) {
         auto task = [this]() { RegisterScreenChangeListener(); };
         taskScheduler_->PostAsyncTask(task, "RegisterScreenChangeListener", 50);  // Retry after 50 ms.
@@ -784,19 +786,19 @@ void ScreenSessionManager::ReportFoldDisplayTime(uint64_t screenId, int64_t rsFi
 {
 #ifdef FOLD_ABILITY_ENABLE
     TLOGI(WmsLogTag::DMS, "[UL_FOLD]ReportFoldDisplayTime rsFirstFrameTime: %{public}" PRId64
-        ", screenId: %{public}" PRIu64, rsFirstFrameTime, screenId);
-    if (foldScreenController_ != nullptr && foldScreenController_->GetIsFirstFrameCommitReported() == false) {
-        int64_t foldStartTime = foldScreenController_->GetStartTimePoint().time_since_epoch().count();
-        int32_t ret = HiSysEventWrite(
+            ", screenId: %{public}" PRIu64, rsFirstFrameTime, screenId);
+        if (foldScreenController_ != nullptr && foldScreenController_->GetIsFirstFrameCommitReported() == false) {
+            int64_t foldStartTime = foldScreenController_->GetStartTimePoint().time_since_epoch().count();
+            int32_t ret = HiSysEventWrite(
             OHOS::HiviewDFX::HiSysEvent::Domain::WINDOW_MANAGER,
             "DISPLAY_MODE",
             OHOS::HiviewDFX::HiSysEvent::EventType::BEHAVIOR,
             "FOLD_TIME", rsFirstFrameTime - foldStartTime);
-        foldScreenController_->SetIsFirstFrameCommitReported(true);
-        if (ret != 0) {
+            foldScreenController_->SetIsFirstFrameCommitReported(true);
+            if (ret != 0) {
             TLOGE(WmsLogTag::DMS, "[UL_FOLD]ReportFoldDisplayTime Write HiSysEvent error, ret: %{public}d", ret);
+            }
         }
-    }
 #endif
 }
 
@@ -806,7 +808,7 @@ void ScreenSessionManager::RegisterFirstFrameCommitCallback()
     auto callback = [=](uint64_t screenId, int64_t rsFirstFrameTime) {
         ReportFoldDisplayTime(screenId, rsFirstFrameTime);
     };
-    RSInterfaces::GetInstance().RegisterFirstFrameCommitCallback(callback);
+    RSInterfaces::GetInstance().RegisterFirstFrameCommitCallback(DmUtils::wrap_callback(callback));
 }
 
 void ScreenSessionManager::RegisterRefreshRateChangeListener()
@@ -816,7 +818,8 @@ void ScreenSessionManager::RegisterRefreshRateChangeListener()
     if (!isRegisterRefreshRateListener) {
         TLOGW(WmsLogTag::DMS, "call rsInterface_ RegisterHgmRefreshRateUpdateCallback");
         auto res = rsInterface_.RegisterHgmRefreshRateUpdateCallback(
-            [this](uint32_t refreshRate) { OnHgmRefreshRateChange(refreshRate); });
+            DmUtils::wrap_callback([this](uint32_t refreshRate) { OnHgmRefreshRateChange(refreshRate); })
+        );
         TLOGW(WmsLogTag::DMS, "call rsInterface_ RegisterHgmRefreshRateUpdateCallback end");
         if (res != StatusCode::SUCCESS) {
             TLOGE(WmsLogTag::DMS, "failed");
@@ -962,17 +965,17 @@ ScreenId ScreenSessionManager::GenerateSmsScreenId(ScreenId rsScreenId)
 
 void ScreenSessionManager::OnScreenChange(ScreenId screenId, ScreenEvent screenEvent, ScreenChangeReason reason)
 {
-    if (reason == ScreenChangeReason::HWCDEAD) {
-        NotifyAbnormalScreenConnectChange(screenId);
-        TLOGW(WmsLogTag::DMS, "screenId: %{public}" PRIu64 " ScreenChangeReason: %{public}d",
-            screenId, static_cast<int>(reason));
-        return;
-    }
-    if (g_isPcDevice) {
-        OnScreenChangeForPC(screenId, screenEvent, reason);
-    } else {
-        OnScreenChangeDefault(screenId, screenEvent, reason);
-    }
+        if (reason == ScreenChangeReason::HWCDEAD) {
+            NotifyAbnormalScreenConnectChange(screenId);
+            TLOGW(WmsLogTag::DMS, "screenId: %{public}" PRIu64 " ScreenChangeReason: %{public}d",
+                screenId, static_cast<int>(reason));
+            return;
+        }
+        if (g_isPcDevice) {
+            OnScreenChangeForPC(screenId, screenEvent, reason);
+        } else {
+            OnScreenChangeDefault(screenId, screenEvent, reason);
+        }
 }
 
 void ScreenSessionManager::OnScreenChangeForPC(ScreenId screenId, ScreenEvent screenEvent, ScreenChangeReason reason)
@@ -1113,11 +1116,6 @@ void ScreenSessionManager::NotifyScreenModeChange(ScreenId disconnectedScreenId)
 {
     TLOGI(WmsLogTag::DMS, "NotifyScreenModeChange start");
     auto task = [=] {
-        auto agents = dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::SCREEN_MODE_CHANGE_EVENT_LISTENER);
-        if (agents.empty()) {
-            TLOGNE(WmsLogTag::DMS, "NotifyScreenModeChange agent is null");
-            return;
-        }
         std::vector<sptr<ScreenInfo>> screenInfos;
         std::vector<ScreenId> screenIds = GetAllScreenIds();
         for (auto screenId : screenIds) {
@@ -1128,27 +1126,14 @@ void ScreenSessionManager::NotifyScreenModeChange(ScreenId disconnectedScreenId)
             auto screenSession = GetScreenSession(screenId);
             screenInfos.emplace_back(screenSession->ConvertToScreenInfo());
         }
-        for (auto& agent : agents) {
-            int32_t agentPid = dmAgentContainer_.GetAgentPid(agent);
-            if (!IsFreezed(agentPid, DisplayManagerAgentType::SCREEN_MODE_CHANGE_EVENT_LISTENER)) {
-                agent->NotifyScreenModeChange(screenInfos);
-            }
-        }
+        ScreenSessionManagerAdapter::GetInstance().NotifyScreenModeChange(screenInfos);
     };
     taskScheduler_->PostAsyncTask(task, "NotifyScreenModeChange");
 }
 
 void ScreenSessionManager::NotifyAbnormalScreenConnectChange(ScreenId screenId)
 {
-    auto agents = dmAgentContainer_.GetAgentsByType(
-        DisplayManagerAgentType::ABNORMAL_SCREEN_CONNECT_CHANGE_LISTENER);
-    if (agents.empty()) {
-        TLOGE(WmsLogTag::DMS, "agents is empty");
-        return;
-    }
-    for (auto& agent : agents) {
-        agent->NotifyAbnormalScreenConnectChange(screenId);
-    }
+    ScreenSessionManagerAdapter::GetInstance().NotifyAbnormalScreenConnectChange(screenId);
 }
 
 void ScreenSessionManager::SendCastEvent(const bool &isPlugIn)
@@ -1467,16 +1452,16 @@ void ScreenSessionManager::SetCastPrivacyFromSettingData()
     bool isOK = ScreenSettingHelper::GetSettingCast(enable);
     TLOGI(WmsLogTag::DMS, "get setting cast done, isOK: %{public}u, enable: %{public}u", isOK, enable);
     std::lock_guard<std::recursive_mutex> lock(screenSessionMapMutex_);
-    for (const auto& sessionIt : screenSessionMap_) {
-        auto screenSession = sessionIt.second;
-        if (screenSession == nullptr) {
-            TLOGE(WmsLogTag::DMS, "screenSession is nullptr, screenId:%{public}" PRIu64"", sessionIt.first);
-            continue;
-        }
-        bool isSuc = SetCastPrivacyToRS(screenSession, enable);
-        TLOGI(WmsLogTag::DMS, "set cast privacy done, isSuc:%{public}d, enable:%{public}d, screenId:%{public}" PRIu64"",
+        for (const auto& sessionIt : screenSessionMap_) {
+            auto screenSession = sessionIt.second;
+            if (screenSession == nullptr) {
+                TLOGE(WmsLogTag::DMS, "screenSession is nullptr, screenId:%{public}" PRIu64"", sessionIt.first);
+                continue;
+            }
+            bool isSuc = SetCastPrivacyToRS(screenSession, enable);
+            TLOGI(WmsLogTag::DMS, "set cast privacy done, isSuc:%{public}d, enable:%{public}d, screenId:%{public}" PRIu64"",
             isSuc, enable, sessionIt.first);
-    }
+        }
 }
 
 void ScreenSessionManager::RegisterSettingWireCastObserver(sptr<ScreenSession>& screenSession)
@@ -1489,7 +1474,7 @@ void ScreenSessionManager::RegisterSettingWireCastObserver(sptr<ScreenSession>& 
     if (!g_isPcDevice && phyMirrorEnable && screenSession->GetScreenProperty().GetScreenType() == ScreenType::REAL) {
         TLOGI(WmsLogTag::DMS, "Register Setting wire cast Observer");
         SettingObserver::UpdateFunc updateFunc = [this](const std::string& key) { SetCastPrivacyFromSettingData(); };
-        ScreenSettingHelper::RegisterSettingWireCastObserver(updateFunc);
+        ScreenSettingHelper::RegisterSettingWireCastObserver(DmUtils::wrap_callback(updateFunc));
     }
 }
 
@@ -2456,27 +2441,12 @@ bool ScreenSessionManager::IsFreezed(const int32_t& agentPid, const DisplayManag
 
 void ScreenSessionManager::NotifyScreenChanged(sptr<ScreenInfo> screenInfo, ScreenChangeEvent event)
 {
-    if (screenInfo == nullptr) {
-        TLOGE(WmsLogTag::DMS, "error, screenInfo is nullptr.");
-        return;
-    }
     {
         std::lock_guard<std::mutex> lock(lastStatusUpdateMutex_);
         lastScreenChangeEvent_ = event;
     }
     auto task = [=] {
-        auto agents = dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::SCREEN_EVENT_LISTENER);
-        TLOGNI(WmsLogTag::DMS, "screenId:%{public}" PRIu64", agent size: %{public}u",
-            screenInfo->GetScreenId(), static_cast<uint32_t>(agents.size()));
-        if (agents.empty()) {
-            return;
-        }
-        for (auto& agent : agents) {
-            int32_t agentPid = dmAgentContainer_.GetAgentPid(agent);
-            if (!IsFreezed(agentPid, DisplayManagerAgentType::SCREEN_EVENT_LISTENER)) {
-                agent->OnScreenChange(screenInfo, event);
-            }
-        }
+      ScreenSessionManagerAdapter::GetInstance().OnScreenChange(screenInfo, event);
     };
     taskScheduler_->PostAsyncTask(task, "NotifyScreenChanged:SID:" + std::to_string(screenInfo->GetScreenId()));
 }
@@ -4497,7 +4467,7 @@ void ScreenSessionManager::RegisterSettingDpiObserver()
 {
     TLOGI(WmsLogTag::DMS, "Register Setting Dpi Observer");
     SettingObserver::UpdateFunc updateFunc = [&](const std::string& key) { SetDpiFromSettingData(); };
-    ScreenSettingHelper::RegisterSettingDpiObserver(updateFunc);
+    ScreenSettingHelper::RegisterSettingDpiObserver(DmUtils::wrap_callback(updateFunc));
 }
 
 void ScreenSessionManager::SetDpiFromSettingData()
@@ -4510,25 +4480,25 @@ void ScreenSessionManager::SetDpiFromSettingData()
     } else {
         TLOGI(WmsLogTag::DMS, "get setting dpi success,settingDpi: %{public}u", settingDpi);
     }
-    if (settingDpi >= DOT_PER_INCH_MINIMUM_VALUE && settingDpi <= DOT_PER_INCH_MAXIMUM_VALUE
+        if (settingDpi >= DOT_PER_INCH_MINIMUM_VALUE && settingDpi <= DOT_PER_INCH_MAXIMUM_VALUE
         && cachedSettingDpi_ != settingDpi) {
-        cachedSettingDpi_ = settingDpi;
+            cachedSettingDpi_ = settingDpi;
         float dpi = static_cast<float>(settingDpi) / BASELINE_DENSITY;
-        ScreenId defaultScreenId = GetDefaultScreenId();
-        if (g_isPcDevice) {
-            ScreenId screenId = screenIdManager_.ConvertToSmsScreenId(RS_ID_DEFAULT);
-            if (screenId != SCREEN_ID_INVALID) {
-                TLOGI(WmsLogTag::DMS, "get ScreenId:%{public}" PRIu64" for rsId successful", screenId);
-                defaultScreenId = screenId;
+            ScreenId defaultScreenId = GetDefaultScreenId();
+                if (g_isPcDevice) {
+                    ScreenId screenId = screenIdManager_.ConvertToSmsScreenId(RS_ID_DEFAULT);
+                    if (screenId != SCREEN_ID_INVALID) {
+                        TLOGI(WmsLogTag::DMS, "get ScreenId:%{public}" PRIu64" for rsId successful", screenId);
+                        defaultScreenId = screenId;
+                    }
+                }
+                SetVirtualPixelRatio(defaultScreenId, dpi);
+                if (g_isPcDevice) {
+                    SetExtendPixelRatio(dpi * g_extendScreenDpiCoef);
+                }
+            } else {
+                TLOGE(WmsLogTag::DMS, "setting dpi error, settingDpi: %{public}d", settingDpi);
             }
-        }
-        SetVirtualPixelRatio(defaultScreenId, dpi);
-        if (g_isPcDevice) {
-            SetExtendPixelRatio(dpi * g_extendScreenDpiCoef);
-        }
-    } else {
-        TLOGE(WmsLogTag::DMS, "setting dpi error, settingDpi: %{public}d", settingDpi);
-    }
 }
 
 void ScreenSessionManager::SetExtendPixelRatio(const float& dpi)
@@ -4869,28 +4839,10 @@ void ScreenSessionManager::UpdateScreenRotationPropertyForRs(sptr<ScreenSession>
 
 void ScreenSessionManager::NotifyDisplayChanged(sptr<DisplayInfo> displayInfo, DisplayChangeEvent event)
 {
-    if (displayInfo == nullptr) {
-        TLOGE(WmsLogTag::DMS, "error, displayInfo is nullptr.");
-        return;
-    }
+
     auto task = [=] {
-        auto agents = dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::DISPLAY_EVENT_LISTENER);
-        if (event == DisplayChangeEvent::UPDATE_REFRESHRATE) {
-            TLOGND(WmsLogTag::DMS, "evevt:%{public}d, displayId:%{public}" PRIu64", agent size: %{public}u",
-                event, displayInfo->GetDisplayId(), static_cast<uint32_t>(agents.size()));
-        } else {
-            TLOGNI(WmsLogTag::DMS, "evevt:%{public}d, displayId:%{public}" PRIu64", agent size: %{public}u",
-                event, displayInfo->GetDisplayId(), static_cast<uint32_t>(agents.size()));
-        }
-        if (agents.empty()) {
-            return;
-        }
-        for (auto& agent : agents) {
-            int32_t agentPid = dmAgentContainer_.GetAgentPid(agent);
-            if (!IsFreezed(agentPid, DisplayManagerAgentType::DISPLAY_EVENT_LISTENER)) {
-                agent->OnDisplayChange(displayInfo, event);
-            }
-        }
+    
+        agent->OnDisplayChange(displayInfo, event);
     };
     taskScheduler_->PostAsyncTask(task, "NotifyDisplayChanged");
 }
@@ -5042,14 +4994,10 @@ int ScreenSessionManager::NotifyPowerEventForDualDisplay(DisplayPowerEvent event
 bool ScreenSessionManager::NotifyDisplayPowerEvent(DisplayPowerEvent event, EventStatus status,
     PowerStateChangeReason reason)
 {
-    auto agents = dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::DISPLAY_POWER_EVENT_LISTENER);
-    if (agents.empty()) {
-        TLOGI(WmsLogTag::DMS, "[UL_POWER] agents is empty");
+    bool notifyResult = ScreenSessionManagerAdapter::GetInstance().NotifyDisplayPowerEvent(event, status);
+    if (!notifyResult) {
+        TLOGI(WmsLogTag::DMS, "[UL_POWER] Agents failed to notify");
         return false;
-    }
-    TLOGD(WmsLogTag::DMS, "[UL_POWER] start");
-    for (auto& agent : agents) {
-        agent->NotifyDisplayPowerEvent(event, status);
     }
     auto ret = NotifyPowerEventForDualDisplay(event, status, reason);
     if (ret == NOTIFY_EVENT_FOR_DUAL_FAILED) {
@@ -5076,17 +5024,9 @@ bool ScreenSessionManager::NotifyDisplayPowerEvent(DisplayPowerEvent event, Even
 
 bool ScreenSessionManager::NotifyDisplayStateChanged(DisplayId id, DisplayState state)
 {
-    auto agents = dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::DISPLAY_STATE_LISTENER);
-    if (agents.empty()) {
-        TLOGI(WmsLogTag::DMS, "agents is empty");
-        return false;
-    }
-    TLOGI(WmsLogTag::DMS, "notify enter!");
-    for (auto& agent : agents) {
-        agent->NotifyDisplayStateChanged(id, state);
-    }
-    return true;
+    return ScreenSessionManagerAdapter::GetInstance().NotifyDisplayStateChanged(id, state);
 }
+
 DMError ScreenSessionManager::GetAllScreenInfos(std::vector<sptr<ScreenInfo>>& screenInfos)
 {
     if (!SessionPermission::IsSystemCalling() && !SessionPermission::IsStartByHdcd()) {
@@ -5761,7 +5701,7 @@ void ScreenSessionManager::RegisterCastObserver(std::vector<ScreenId>& mirrorScr
     }
     TLOGI(WmsLogTag::DMS, "Register Setting cast Observer");
     SettingObserver::UpdateFunc updateFunc = [&](const std::string& key) { SetCastFromSettingData(); };
-    ScreenSettingHelper::RegisterSettingCastObserver(updateFunc);
+    ScreenSettingHelper::RegisterSettingCastObserver(DmUtils::wrap_callback(updateFunc));
 }
 
 void ScreenSessionManager::SetCastFromSettingData()
@@ -5776,18 +5716,18 @@ void ScreenSessionManager::SetCastFromSettingData()
     }
 
     std::vector<ScreenId> mirrorScreenIdsCopy;
-    {
+        {
         std::lock_guard<std::mutex> lock(mirrorScreenIdsMutex_);
-        mirrorScreenIdsCopy = mirrorScreenIds_;
-    }
-    for (ScreenId screenId : mirrorScreenIdsCopy) {
-        ScreenId rsScreenId;
-        if (!screenIdManager_.ConvertToRsScreenId(screenId, rsScreenId)) {
-            TLOGE(WmsLogTag::DMS, "No corresponding rsId");
-            continue;
+            mirrorScreenIdsCopy = mirrorScreenIds_;
         }
-        rsInterface_.SetCastScreenEnableSkipWindow(rsScreenId, enable);
-    }
+        for (ScreenId screenId : mirrorScreenIdsCopy) {
+            ScreenId rsScreenId;
+            if (!screenIdManager_.ConvertToRsScreenId(screenId, rsScreenId)) {
+                TLOGE(WmsLogTag::DMS, "No corresponding rsId");
+                continue;
+            }
+            rsInterface_.SetCastScreenEnableSkipWindow(rsScreenId, enable);
+        }
 }
 
 void ScreenSessionManager::RegisterSettingRotationObserver()
@@ -5804,7 +5744,7 @@ void ScreenSessionManager::RegisterSettingRotationObserver()
             TLOGNI(WmsLogTag::DMS, "get current dms setting rotation and screenId failed");
         }
     };
-    ScreenSettingHelper::RegisterSettingRotationObserver(updateFunc);
+    ScreenSettingHelper::RegisterSettingRotationObserver(DmUtils::wrap_callback(updateFunc));
 }
 
 DMError ScreenSessionManager::StopMirror(const std::vector<ScreenId>& mirrorScreenIds)
@@ -7241,35 +7181,12 @@ void ScreenSessionManager::NotifyScreenDisconnected(ScreenId screenId)
 
 void ScreenSessionManager::NotifyDisplayCreate(sptr<DisplayInfo> displayInfo)
 {
-    if (displayInfo == nullptr) {
-        return;
-    }
-    auto agents = dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::DISPLAY_EVENT_LISTENER);
-    TLOGI(WmsLogTag::DMS, "start, agent size: %{public}u", static_cast<uint32_t>(agents.size()));
-    if (agents.empty()) {
-        return;
-    }
-    for (auto& agent : agents) {
-        int32_t agentPid = dmAgentContainer_.GetAgentPid(agent);
-        if (!IsFreezed(agentPid, DisplayManagerAgentType::DISPLAY_EVENT_LISTENER)) {
-            agent->OnDisplayCreate(displayInfo);
-        }
-    }
+    ScreenSessionManagerAdapter::GetInstance().OnDisplayCreate(displayInfo);
 }
 
 void ScreenSessionManager::NotifyDisplayDestroy(DisplayId displayId)
 {
-    auto agents = dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::DISPLAY_EVENT_LISTENER);
-    TLOGI(WmsLogTag::DMS, "agent size: %{public}u", static_cast<uint32_t>(agents.size()));
-    if (agents.empty()) {
-        return;
-    }
-    for (auto& agent : agents) {
-        int32_t agentPid = dmAgentContainer_.GetAgentPid(agent);
-        if (!IsFreezed(agentPid, DisplayManagerAgentType::DISPLAY_EVENT_LISTENER)) {
-            agent->OnDisplayDestroy(displayId);
-        }
-    }
+    ScreenSessionManagerAdapter::GetInstance().OnDisplayDestroy(displayId);
 }
 
 void ScreenSessionManager::NotifyScreenGroupChanged(
@@ -7310,13 +7227,8 @@ void ScreenSessionManager::NotifyPrivateSessionStateChanged(bool hasPrivate)
     }
     TLOGI(WmsLogTag::DMS, "status : %{public}u", hasPrivate);
     screenPrivacyStates = hasPrivate;
-    auto agents = dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::PRIVATE_WINDOW_LISTENER);
-    if (agents.empty()) {
-        return;
-    }
-    for (auto& agent : agents) {
-        agent->NotifyPrivateWindowStateChanged(hasPrivate);
-    }
+
+    ScreenSessionManagerAdapter::GetInstance().NotifyPrivateWindowStateChanged(hasPrivate);
 }
 
 void ScreenSessionManager::SetScreenPrivacyState(bool hasPrivate)
@@ -7384,13 +7296,7 @@ void ScreenSessionManager::SetScreenPrivacyWindowList(DisplayId id, std::vector<
 
 void ScreenSessionManager::NotifyPrivateWindowListChanged(DisplayId id, std::vector<std::string> privacyWindowList)
 {
-    auto agents = dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::PRIVATE_WINDOW_LIST_LISTENER);
-    if (agents.empty()) {
-        return;
-    }
-    for (auto& agent : agents) {
-        agent->NotifyPrivateStateWindowListChanged(id, privacyWindowList);
-    }
+    ScreenSessionManagerAdapter::GetInstance().NotifyPrivateStateWindowListChanged(id, privacyWindowList);
 }
 
 DMError ScreenSessionManager::HasPrivateWindow(DisplayId id, bool& hasPrivateWindow)
@@ -7436,70 +7342,32 @@ void ScreenSessionManager::OnScreenGroupChange(const std::string& trigger,
 }
 
 void ScreenSessionManager::OnScreenGroupChange(const std::string& trigger,
-    const std::vector<sptr<ScreenInfo>>& screenInfos, ScreenGroupChangeEvent groupEvent)
+                                               const sptr<IDisplayManagerAgent>& screenInfo,
+                                               ScreenGroupChangeEvent groupEvent)
 {
-    auto agents = dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::SCREEN_EVENT_LISTENER);
-    std::vector<sptr<ScreenInfo>> infos;
-    for (auto& screenInfo : screenInfos) {
-        if (screenInfo != nullptr) {
-            infos.emplace_back(screenInfo);
-        }
-    }
-    if (agents.empty() || infos.empty()) {
+    if (screenInfo == nullptr) {
         return;
     }
-    for (auto& agent : agents) {
-        agent->OnScreenGroupChange(trigger, infos, groupEvent);
-    }
+    std::vector<sptr> screenInfos;
+    screenInfos.push_back(screenInfo);
+    OnScreenGroupChange(trigger, screenInfos, groupEvent);
 }
 
 void ScreenSessionManager::OnScreenConnect(const sptr<ScreenInfo> screenInfo)
 {
-    if (screenInfo == nullptr) {
-        TLOGE(WmsLogTag::DMS, "screenInfo nullptr");
-        return;
-    }
-    auto agents = dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::SCREEN_EVENT_LISTENER);
-    if (agents.empty()) {
-        TLOGI(WmsLogTag::DMS, "agents empty");
-        return;
-    }
-    TLOGI(WmsLogTag::DMS, "start");
-    for (auto& agent : agents) {
-        agent->OnScreenConnect(screenInfo);
-    }
+    ScreenSessionManagerAdapter::GetInstance().OnScreenConnect(screenInfo);
     NotifyScreenModeChange();
 }
 
 void ScreenSessionManager::OnScreenDisconnect(ScreenId screenId)
 {
-    auto agents = dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::SCREEN_EVENT_LISTENER);
-    if (agents.empty()) {
-        TLOGI(WmsLogTag::DMS, "agents empty");
-        return;
-    }
-    TLOGI(WmsLogTag::DMS, "start");
-    for (auto& agent : agents) {
-        agent->OnScreenDisconnect(screenId);
-    }
+    ScreenSessionManagerAdapter::GetInstance().OnScreenDisconnect(screenId);
     NotifyScreenModeChange(screenId);
 }
 
-void ScreenSessionManager::OnScreenshot(sptr<ScreenshotInfo> info)
+void ScreenSessionManager::OnScreenshot(sptr info)
 {
-    if (info == nullptr) {
-        TLOGE(WmsLogTag::DMS, "info is null");
-        return;
-    }
-    auto agents = dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::SCREENSHOT_EVENT_LISTENER);
-    if (agents.empty()) {
-        TLOGD(WmsLogTag::DMS, "agents empty");
-        return;
-    }
-    TLOGI(WmsLogTag::DMS, "start");
-    for (auto& agent : agents) {
-        agent->OnScreenshot(info);
-    }
+    ScreenSessionManagerAdapter::GetInstance().OnScreenshot(info);
 }
 
 sptr<CutoutInfo> ScreenSessionManager::GetCutoutInfo(DisplayId displayId)
@@ -8439,18 +8307,7 @@ void ScreenSessionManager::NotifyFoldStatusChanged(FoldStatus foldStatus)
             SetVirtualPixelRatio(GetDefaultScreenId(), densityDpi_);
         }
     }
-    auto agents = dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::FOLD_STATUS_CHANGED_LISTENER);
-    TLOGI(WmsLogTag::DMS, "foldStatus:%{public}d, agent size: %{public}u",
-        foldStatus, static_cast<uint32_t>(agents.size()));
-    if (agents.empty()) {
-        return;
-    }
-    for (auto& agent : agents) {
-        int32_t agentPid = dmAgentContainer_.GetAgentPid(agent);
-        if (!IsFreezed(agentPid, DisplayManagerAgentType::FOLD_STATUS_CHANGED_LISTENER)) {
-            agent->NotifyFoldStatusChanged(foldStatus);
-        }
-    }
+    ScreenSessionManagerAdapter::GetInstance().NotifyFoldStatusChanged(foldStatus);
     if (lowTemp_ == LowTempMode::LOW_TEMP_ON) {
         ScreenSessionPublish::GetInstance().PublishSmartNotificationEvent(FAULT_DESCRIPTION, FAULT_SUGGESTION);
     }
@@ -8470,71 +8327,32 @@ void ScreenSessionManager::SetLowTemp(LowTempMode lowTemp)
     lowTemp_ = lowTemp;
 }
 
-void ScreenSessionManager::NotifyFoldAngleChanged(std::vector<float> foldAngles)
+void ScreenSessionManager::NotifyFoldAngleChanged(std::vector foldAngles)
 {
-    auto agents = dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::FOLD_ANGLE_CHANGED_LISTENER);
-    if (agents.empty()) {
-        TLOGI(WmsLogTag::DMS, "agents is empty");
-        return;
-    }
     {
-        std::lock_guard<std::mutex> lock(lastStatusUpdateMutex_);
+        std::lock_guardstd::mutex lock(lastStatusUpdateMutex_);
         lastFoldAngles_ = foldAngles;
     }
-    for (auto& agent : agents) {
-        int32_t agentPid = dmAgentContainer_.GetAgentPid(agent);
-        if (!IsFreezed(agentPid, DisplayManagerAgentType::FOLD_ANGLE_CHANGED_LISTENER)) {
-            agent->NotifyFoldAngleChanged(foldAngles);
-        }
-    }
+    ScreenSessionManagerAdapter::GetInstance().NotifyFoldAngleChanged(foldAngles);
 }
 
 void ScreenSessionManager::NotifyCaptureStatusChanged()
 {
-    auto agents = dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::CAPTURE_STATUS_CHANGED_LISTENER);
-    bool isCapture = IsCaptured();
-    isScreenShot_ = false;
-    if (agents.empty()) {
-        return;
-    }
-    for (auto& agent : agents) {
-        int32_t agentPid = dmAgentContainer_.GetAgentPid(agent);
-        if (!IsFreezed(agentPid, DisplayManagerAgentType::CAPTURE_STATUS_CHANGED_LISTENER)) {
-            agent->NotifyCaptureStatusChanged(isCapture);
-        }
-    }
+    ScreenSessionManagerAdapter::GetInstance().NotifyCaptureStatusChanged();
 }
 
 void ScreenSessionManager::NotifyCaptureStatusChanged(bool isCapture)
 {
-    auto agents = dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::CAPTURE_STATUS_CHANGED_LISTENER);
-    if (agents.empty()) {
-        return;
-    }
-    for (auto& agent : agents) {
-        int32_t agentPid = dmAgentContainer_.GetAgentPid(agent);
-        if (!IsFreezed(agentPid, DisplayManagerAgentType::CAPTURE_STATUS_CHANGED_LISTENER)) {
-            agent->NotifyCaptureStatusChanged(isCapture);
-        }
-    }
+    ScreenSessionManagerAdapter::GetInstance().NotifyCaptureStatusChanged(isCapture);
 }
 
-void ScreenSessionManager::NotifyDisplayChangeInfoChanged(const sptr<DisplayChangeInfo>& info)
+void ScreenSessionManager::NotifyDisplayChangeInfoChanged(const sptr<IDisplayManagerAgent>& info)
 {
-    auto agents = dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::DISPLAY_UPDATE_LISTENER);
-    if (agents.empty()) {
-        return;
-    }
     {
-        std::lock_guard<std::mutex> lock(lastStatusUpdateMutex_);
+        std::lock_guardstd::mutex lock(lastStatusUpdateMutex_);
         lastDisplayChangeInfo_ = info;
     }
-    for (auto& agent : agents) {
-        int32_t agentPid = dmAgentContainer_.GetAgentPid(agent);
-        if (!IsFreezed(agentPid, DisplayManagerAgentType::DISPLAY_UPDATE_LISTENER)) {
-            agent->NotifyDisplayChangeInfoChanged(info);
-        }
-    }
+    ScreenSessionManagerAdapter::GetInstance().NotifyDisplayChangeInfoChanged(info);
 }
 
 void ScreenSessionManager::RefreshMirrorScreenRegion(ScreenId screenId)
@@ -8561,19 +8379,7 @@ void ScreenSessionManager::NotifyDisplayModeChanged(FoldDisplayMode displayMode)
 {
     NotifyClientProxyUpdateFoldDisplayMode(displayMode);
     SetScreenCorrection();
-    auto agents = dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::DISPLAY_MODE_CHANGED_LISTENER);
-    TLOGI(WmsLogTag::DMS, "DisplayMode:%{public}d, agent size: %{public}u",
-        displayMode, static_cast<uint32_t>(agents.size()));
-    if (agents.empty()) {
-        return;
-    }
-    for (auto& agent : agents) {
-        int32_t agentPid = dmAgentContainer_.GetAgentPid(agent);
-        if (!IsFreezed(agentPid,
-            DisplayManagerAgentType::DISPLAY_MODE_CHANGED_LISTENER)) {
-            agent->NotifyDisplayModeChanged(displayMode);
-        }
-    }
+    ScreenSessionManagerAdapter::GetInstance().NotifyDisplayModeChanged(displayMode);
 #ifdef FOLD_ABILITY_ENABLE
     if (foldScreenController_ != nullptr && FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()) {
         auto screenIds = GetAllScreenIds();
@@ -8586,19 +8392,7 @@ void ScreenSessionManager::NotifyDisplayModeChanged(FoldDisplayMode displayMode)
 
 void ScreenSessionManager::NotifyScreenMagneticStateChanged(bool isMagneticState)
 {
-    auto agents = dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::SCREEN_MAGNETIC_STATE_CHANGED_LISTENER);
-    TLOGI(WmsLogTag::DMS, "IsScreenMagneticState:%{public}u, agent size: %{public}u",
-        static_cast<uint32_t>(isMagneticState), static_cast<uint32_t>(agents.size()));
-    if (agents.empty()) {
-        return;
-    }
-    for (auto& agent : agents) {
-        int32_t agentPid = dmAgentContainer_.GetAgentPid(agent);
-        if (!IsFreezed(agentPid,
-            DisplayManagerAgentType::SCREEN_MAGNETIC_STATE_CHANGED_LISTENER)) {
-            agent->NotifyScreenMagneticStateChanged(isMagneticState);
-        }
-    }
+    ScreenSessionManagerAdapter::GetInstance().NotifyScreenMagneticStateChanged(isMagneticState);
 }
 
 void ScreenSessionManager::SetDisplayNodeScreenId(ScreenId screenId, ScreenId displayNodeScreenId)
@@ -9586,21 +9380,7 @@ int ScreenSessionManager::NotifyFoldStatusChanged(const std::string& statusParam
 
 void ScreenSessionManager::NotifyAvailableAreaChanged(DMRect area, DisplayId displayId)
 {
-    auto agents = dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::AVAILABLE_AREA_CHANGED_LISTENER);
-    TLOGI(WmsLogTag::DMS, "entry, agent size: %{public}u", static_cast<uint32_t>(agents.size()));
-    if (agents.empty()) {
-        return;
-    }
-    TLOGI(WmsLogTag::DMS, "displayId: %{public}" PRIu64
-        ", AvailableArea: [%{public}d, %{public}d, %{public}u, %{public}u]",
-        static_cast<DisplayId>(displayId), area.posX_, area.posY_, area.width_, area.height_);
-    for (auto& agent : agents) {
-        int32_t agentPid = dmAgentContainer_.GetAgentPid(agent);
-        if (!IsFreezed(agentPid,
-            DisplayManagerAgentType::AVAILABLE_AREA_CHANGED_LISTENER)) {
-            agent->NotifyAvailableAreaChanged(area, displayId);
-        }
-    }
+    ScreenSessionManagerAdapter::GetInstance().NotifyAvailableAreaChanged(area, displayId);
 }
 
 DMError ScreenSessionManager::GetAvailableArea(DisplayId displayId, DMRect& area)
@@ -9851,9 +9631,9 @@ void ScreenSessionManager::NotifyUnfreezedAgents(const int32_t& pid, const std::
 {
     bool isAgentTypeNotify = false;
     for (auto agentType : pidAgentTypes) {
-        auto agents = dmAgentContainer_.GetAgentsByType(agentType);
+        auto agents = ScreenSessionManagerAdapter::GetInstance().dmAgentContainer_.GetAgentsByType(agentType);
         for (auto agent : agents) {
-            int32_t agentPid = dmAgentContainer_.GetAgentPid(agent);
+            int32_t agentPid = ScreenSessionManagerAdapter::GetInstance().dmAgentContainer_.GetAgentPid(agent);
             if (agentPid != pid || unfreezedPidList.count(pid) == 0) {
                 continue;
             }
@@ -11140,7 +10920,7 @@ bool ScreenSessionManager::BlockScreenWaitPictureFrameByCV(bool isStartDream)
     std::unique_lock <std::mutex> lock(screenWaitPictureFrameMutex_);
     pictureFrameReady_ = false;
     pictureFrameBreak_ = false;
-    if (screenWaitPictureFrameCV_.wait_for(lock, std::chrono::milliseconds(SCREEN_WAIT_PICTURE_FRAME_TIME))
+    if (DmUtils::safe_wait_for(screenWaitPictureFrameCV_, lock, std::chrono::milliseconds(SCREEN_WAIT_PICTURE_FRAME_TIME))
         == std::cv_status::timeout) {
         TLOGI(WmsLogTag::DMS, "[UL_POWER]wait picture frame timeout");
         return true;
@@ -11170,7 +10950,7 @@ void ScreenSessionManager::RegisterSettingExtendScreenDpiObserver()
 {
     TLOGI(WmsLogTag::DMS, "Register Setting Extend Dpi Observer");
     SettingObserver::UpdateFunc updateFunc = [&](const std::string& key) { SetExtendScreenDpi(); };
-    ScreenSettingHelper::RegisterSettingExtendScreenDpiObserver(updateFunc);
+    ScreenSettingHelper::RegisterSettingExtendScreenDpiObserver(DmUtils::wrap_callback(updateFunc));
 }
 
 void ScreenSessionManager::SetExtendScreenDpi()
@@ -11184,7 +10964,7 @@ void ScreenSessionManager::SetExtendScreenDpi()
         g_extendScreenDpiCoef = extendScreenDpiCoef;
     }
     float dpi = static_cast<float>(cachedSettingDpi_) / BASELINE_DENSITY;
-    SetExtendPixelRatio(dpi * g_extendScreenDpiCoef);
+        SetExtendPixelRatio(dpi * g_extendScreenDpiCoef);
     TLOGI(WmsLogTag::DMS, "get setting extend screen dpi is : %{public}f", g_extendScreenDpiCoef);
 }
 
