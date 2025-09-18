@@ -1412,8 +1412,11 @@ void WindowSceneSessionImpl::CalculateNewLimitsByLimits(
         customizedLimits = property_->GetConfigWindowLimitsVP();
         customizedLimits.maxWidth_ = static_cast<uint32_t>(customizedLimits.maxWidth_ * virtualPixelRatio);
         customizedLimits.maxHeight_ = static_cast<uint32_t>(customizedLimits.maxHeight_ * virtualPixelRatio);
-        customizedLimits.minWidth_ = static_cast<uint32_t>(customizedLimits.minWidth_ * virtualPixelRatio);
-        customizedLimits.minHeight_ = static_cast<uint32_t>(customizedLimits.minHeight_ * virtualPixelRatio);
+        // system window maintains default limits
+        customizedLimits.minWidth_ = WindowHelper::IsSystemWindow(GetType()) ? customizedLimits.minWidth_ :
+            static_cast<uint32_t>(customizedLimits.minWidth_ * virtualPixelRatio);
+        customizedLimits.minHeight_ = WindowHelper::IsSystemWindow(GetType()) ? customizedLimits.minHeight_ :
+            static_cast<uint32_t>(customizedLimits.minHeight_ * virtualPixelRatio);
     }
     newLimits = systemLimits;
     uint32_t limitMinWidth = systemLimits.minWidth_;
@@ -2918,7 +2921,6 @@ WMError WindowSceneSessionImpl::SetLayoutFullScreen(bool status)
         TLOGI(WmsLogTag::WMS_IMMS, "system window not supported");
         return WMError::WM_OK;
     }
-
     if (IsPcOrPadFreeMultiWindowMode() && property_->IsAdaptToImmersive()) {
         SetLayoutFullScreenByApiVersion(status);
         // compatibleMode app may set statusBarColor before ignoreSafeArea
@@ -2929,14 +2931,12 @@ WMError WindowSceneSessionImpl::SetLayoutFullScreen(bool status)
         }
         return WMError::WM_OK;
     }
-
     bool preStatus = property_->IsLayoutFullScreen();
     property_->SetIsLayoutFullScreen(status);
     auto hostSession = GetHostSession();
     if (hostSession != nullptr) {
         hostSession->OnLayoutFullScreenChange(status);
     }
-
     if (WindowHelper::IsMainWindow(GetType()) && !windowSystemConfig_.IsPhoneWindow() &&
         !windowSystemConfig_.IsPadWindow()) {
         if (!WindowHelper::IsWindowModeSupported(property_->GetWindowModeSupportType(),
@@ -2944,18 +2944,15 @@ WMError WindowSceneSessionImpl::SetLayoutFullScreen(bool status)
             TLOGE(WmsLogTag::WMS_IMMS, "fullscreen window mode not supported");
             return WMError::WM_ERROR_INVALID_WINDOW;
         }
-        CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_NULLPTR);
-        auto event = SessionEvent::EVENT_MAXIMIZE;
-        if (isFullScreenWaterfallMode_.load()) {
-            event = SessionEvent::EVENT_MAXIMIZE_WATERFALL;
-        } else if (isWaterfallToMaximize_.load()) {
-            event = SessionEvent::EVENT_WATERFALL_TO_MAXIMIZE;
-            isWaterfallToMaximize_.store(false);
+        if (property_->IsFullScreenDisabled()) {
+            TLOGE(WmsLogTag::WMS_IMMS, "compatible mode disable fullscreen");
+            return WMError::WM_OK;
         }
+        CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_NULLPTR);
+        auto event = GetSessionEvent();
         hostSession->OnSessionEvent(event);
         SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
     }
-
     WMError ret = SetLayoutFullScreenByApiVersion(status);
     if (ret != WMError::WM_OK) {
         property_->SetIsLayoutFullScreen(preStatus);
@@ -2964,6 +2961,18 @@ WMError WindowSceneSessionImpl::SetLayoutFullScreen(bool status)
     }
     enableImmersiveMode_ = status;
     return ret;
+}
+
+SessionEvent WindowSceneSessionImpl::GetSessionEvent()
+{
+    auto event = SessionEvent::EVENT_MAXIMIZE;
+    if (isFullScreenWaterfallMode_.load()) {
+        event = SessionEvent::EVENT_MAXIMIZE_WATERFALL;
+    } else if (isWaterfallToMaximize_.load()) {
+        event = SessionEvent::EVENT_WATERFALL_TO_MAXIMIZE;
+        isWaterfallToMaximize_.store(false);
+    }
+    return event;
 }
 
 WMError WindowSceneSessionImpl::SetTitleAndDockHoverShown(
@@ -3147,7 +3156,27 @@ WMError WindowSceneSessionImpl::UpdateSystemBarProperties(
             }
         }
     }
+    SystemBarProperty statusProperty = GetSystemBarPropertyByType(WindowType::WINDOW_TYPE_STATUS_BAR);
+    SystemBarProperty navigationIndicatorPorperty =
+        GetSystemBarPropertyByType(WindowType::WINDOW_TYPE_NAVIGATION_INDICATOR);
+    MobileAppInPadLayoutFullScreenChange(statusProperty.enable_, navigationIndicatorPorperty.enable_);
     return WMError::WM_OK;
+}
+
+void WindowSceneSessionImpl::MobileAppInPadLayoutFullScreenChange(bool statusBarEnable, bool navigationEnable)
+{
+    TLOGI(WmsLogTag::WMS_COMPAT, "isMobileAppInPadLayoutFullScreen %{public}d",
+        property_->GetMobileAppInPadLayoutFullScreen());
+    if (property_->GetMobileAppInPadLayoutFullScreen() && GetWindowMode() == WindowMode::WINDOW_MODE_FULLSCREEN) {
+        TLOGI(WmsLogTag::WMS_COMPAT, "statusProperty %{public}d, navigationIndicatorPorperty %{public}d",
+            statusBarEnable, navigationEnable);
+        if (!statusBarEnable && !navigationEnable) {
+            Maximize(MaximizePresentation::ENTER_IMMERSIVE);
+        }
+        if (statusBarEnable && navigationEnable) {
+            Maximize(MaximizePresentation::EXIT_IMMERSIVE);
+        }
+    }
 }
 
 WMError WindowSceneSessionImpl::SetSystemBarProperty(WindowType type, const SystemBarProperty& property)
@@ -3246,6 +3275,10 @@ WMError WindowSceneSessionImpl::SetFullScreen(bool status)
             WindowMode::WINDOW_MODE_FULLSCREEN)) {
             TLOGE(WmsLogTag::WMS_IMMS, "fullscreen window not supported");
             return WMError::WM_ERROR_INVALID_WINDOW;
+        }
+        if (property_->IsFullScreenDisabled()) {
+            TLOGE(WmsLogTag::WMS_IMMS, "compatible mode disable fullscreen");
+            return WMError::WM_OK;
         }
         auto hostSession = GetHostSession();
         CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_NULLPTR);
@@ -3470,6 +3503,17 @@ WMError WindowSceneSessionImpl::MaximizeFloating()
     if (property_->IsFullScreenDisabled()) {
         TLOGW(WmsLogTag::WMS_COMPAT, "diable fullScreen in compatibleMode window ,id:%{public}d", GetPersistentId());
         return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    if (property_->GetMobileAppInPadLayoutFullScreen()) {
+        SystemBarProperty statusProperty = GetSystemBarPropertyByType(WindowType::WINDOW_TYPE_STATUS_BAR);
+        SystemBarProperty navigationIndicatorPorperty =
+            GetSystemBarPropertyByType(WindowType::WINDOW_TYPE_NAVIGATION_INDICATOR);
+        TLOGI(WmsLogTag::WMS_COMPAT, "statusProperty %{public}d, navigationIndicatorPorperty %{public}d",
+            statusProperty.enable_, navigationIndicatorPorperty.enable_);
+        if (!statusProperty.enable_ && !navigationIndicatorPorperty.enable_) {
+            Maximize(MaximizePresentation::ENTER_IMMERSIVE);
+            return WMError::WM_OK;
+        }
     }
     if (GetGlobalMaximizeMode() != MaximizeMode::MODE_AVOID_SYSTEM_BAR) {
         hostSession->OnSessionEvent(SessionEvent::EVENT_MAXIMIZE);
@@ -5296,10 +5340,18 @@ WMError WindowSceneSessionImpl::SetKeyboardTouchHotAreas(const KeyboardTouchHotA
     if (GetType() != WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT) {
         return WMError::WM_ERROR_INVALID_TYPE;
     }
+    std::vector<Rect> lastTouchHotAreas;
+    property_->GetTouchHotAreas(lastTouchHotAreas);
     KeyboardTouchHotAreas lastKeyboardTouchHotAreas = property_->GetKeyboardTouchHotAreas();
+    if (IsLandscape()) {
+        property_->SetTouchHotAreas(hotAreas.landscapeKeyboardHotAreas_);
+    } else {
+        property_->SetTouchHotAreas(hotAreas.portraitKeyboardHotAreas_);
+    }
     property_->SetKeyboardTouchHotAreas(hotAreas);
     WMError result = UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_KEYBOARD_TOUCH_HOT_AREA);
     if (result != WMError::WM_OK) {
+        property_->SetTouchHotAreas(lastTouchHotAreas);
         property_->SetKeyboardTouchHotAreas(lastKeyboardTouchHotAreas);
         TLOGE(WmsLogTag::WMS_EVENT, "errCode:%{public}d", static_cast<int32_t>(result));
     }
@@ -5516,6 +5568,7 @@ WSError WindowSceneSessionImpl::UpdateTitleInTargetPos(bool isShow, int32_t heig
         TLOGE(WmsLogTag::WMS_DECOR, "uiContent is null");
         return WSError::WS_ERROR_INVALID_PARAM;
     }
+    NotifyTitleChange(isShow, height);
     uiContent->UpdateTitleInTargetPos(isShow, height);
     return WSError::WS_OK;
 }
@@ -5664,6 +5717,26 @@ WSError WindowSceneSessionImpl::PcAppInPadNormalClose()
     }
     Close();
     return WSError::WS_OK;
+}
+
+void WindowSceneSessionImpl::NotifyIsFullScreenInForceSplitMode(bool isFullScreen)
+{
+    TLOGI(WmsLogTag::WMS_COMPAT, "isFullScreen: %{public}u", isFullScreen);
+    if (isFullScreenInForceSplit_.load() == isFullScreen) {
+        TLOGI(WmsLogTag::WMS_COMPAT, "status has not changed");
+        return;
+    }
+    isFullScreenInForceSplit_.store(isFullScreen);
+    const auto& windowRect = GetRect();
+    NotifySizeChange(windowRect, WindowSizeChangeReason::FULL_SCREEN_IN_FORCE_SPLIT);
+    NotifyGlobalDisplayRectChange(windowRect, WindowSizeChangeReason::FULL_SCREEN_IN_FORCE_SPLIT);
+
+    auto hostSession = GetHostSession();
+    if (hostSession) {
+        hostSession->NotifyIsFullScreenInForceSplitMode(isFullScreen);
+    } else {
+        TLOGW(WmsLogTag::WMS_COMPAT, "hostSession is nullptr");
+    }
 }
 
 WSError WindowSceneSessionImpl::NotifyCompatibleModePropertyChange(const sptr<CompatibleModeProperty> property)
@@ -6234,7 +6307,7 @@ void WindowSceneSessionImpl::NotifyDisplayInfoChange(const sptr<DisplayInfo>& in
     SingletonContainer::Get<WindowManager>().NotifyDisplayInfoChange(token, displayId, density, orientation);
 }
 
-WMError WindowSceneSessionImpl::MoveAndResizeKeyboard(const KeyboardLayoutParams& params)
+bool WindowSceneSessionImpl::IsLandscape()
 {
     int32_t displayWidth = 0;
     int32_t displayHeight = 0;
@@ -6247,18 +6320,32 @@ WMError WindowSceneSessionImpl::MoveAndResizeKeyboard(const KeyboardLayoutParams
         if (defaultDisplayInfo != nullptr) {
             displayWidth = defaultDisplayInfo->GetWidth();
             displayHeight = defaultDisplayInfo->GetHeight();
-        } else {
-            TLOGE(WmsLogTag::WMS_KEYBOARD, "display is null, name: %{public}s, id: %{public}d",
-                property_->GetWindowName().c_str(), GetPersistentId());
-            return WMError::WM_ERROR_NULLPTR;
         }
     }
-    bool isLandscape = displayWidth > displayHeight ? true : false;
+    bool isLandscape = displayWidth > displayHeight;
+    if (displayWidth == displayHeight) {
+        sptr<DisplayInfo> displayInfo = display->GetDisplayInfo();
+        if (displayInfo == nullptr) {
+            TLOGE(WmsLogTag::DMS, "displayInfo is nullptr");
+            return false;
+        }
+        DisplayOrientation orientation = displayInfo->GetDisplayOrientation();
+        if (orientation == DisplayOrientation::UNKNOWN) {
+            TLOGW(WmsLogTag::WMS_KEYBOARD, "Display orientation is UNKNOWN");
+        }
+        isLandscape = (orientation == DisplayOrientation::LANDSCAPE ||
+            orientation == DisplayOrientation::LANDSCAPE_INVERTED);
+    }
+    return isLandscape;
+}
+
+WMError WindowSceneSessionImpl::MoveAndResizeKeyboard(const KeyboardLayoutParams& params)
+{
+    bool isLandscape = IsLandscape();
     Rect newRect = isLandscape ? params.LandscapeKeyboardRect_ : params.PortraitKeyboardRect_;
     property_->SetRequestRect(newRect);
-    TLOGI(WmsLogTag::WMS_KEYBOARD, "Id: %{public}d, newRect: %{public}s, isLandscape: %{public}d, "
-        "displayWidth: %{public}d, displayHeight: %{public}d", GetPersistentId(), newRect.ToString().c_str(),
-        isLandscape, displayWidth, displayHeight);
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "Id: %{public}d, newRect: %{public}s, isLandscape: %{public}d",
+        GetPersistentId(), newRect.ToString().c_str(), isLandscape);
     return WMError::WM_OK;
 }
 

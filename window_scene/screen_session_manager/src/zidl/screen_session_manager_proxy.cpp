@@ -3983,7 +3983,8 @@ void OHOS::Rosen::ScreenSessionManagerProxy::UpdateDisplayHookInfo(int32_t uid, 
     if (!data.WriteUint32(hookInfo.width_) || !data.WriteUint32(hookInfo.height_) ||
         !data.WriteFloat(hookInfo.density_) || !data.WriteUint32(hookInfo.rotation_) ||
         !data.WriteBool(hookInfo.enableHookRotation_) || !data.WriteUint32(hookInfo.displayOrientation_) ||
-        !data.WriteBool(hookInfo.enableHookDisplayOrientation_)) {
+        !data.WriteBool(hookInfo.enableHookDisplayOrientation_) ||
+        !data.WriteBool(hookInfo.isFullScreenInForceSplit_)) {
         TLOGE(WmsLogTag::DMS, "Write hookInfo failed");
         return;
     }
@@ -4026,6 +4027,35 @@ void ScreenSessionManagerProxy::GetDisplayHookInfo(int32_t uid, DMHookInfo& hook
         !reply.ReadFloat(hookInfo.density_) || !reply.ReadUint32(hookInfo.rotation_)||
         !reply.ReadBool(hookInfo.enableHookRotation_)) {
         TLOGE(WmsLogTag::DMS, "reply write hookInfo failed!");
+    }
+}
+
+void ScreenSessionManagerProxy::NotifyIsFullScreenInForceSplitMode(int32_t uid, bool isFullScreen)
+{
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        TLOGE(WmsLogTag::DMS, "remote is nullptr");
+        return;
+    }
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option(MessageOption::TF_SYNC);
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        TLOGE(WmsLogTag::DMS, "WriteInterfaceToken failed");
+        return;
+    }
+    if (!data.WriteInt32(uid)) {
+        TLOGE(WmsLogTag::DMS, "Write uid failed");
+        return;
+    }
+    if (!data.WriteBool(isFullScreen)) {
+        TLOGE(WmsLogTag::DMS, "Write isFullScreen failed");
+        return;
+    }
+    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_NOTIFY_IS_FULL_SCREEN_IN_FORCE_SPLIT),
+        data, reply, option) != ERR_NONE) {
+        TLOGE(WmsLogTag::DMS, "SendRequest failed");
+        return;
     }
 }
 
@@ -4259,6 +4289,30 @@ sptr<DisplayInfo> ScreenSessionManagerProxy::GetPrimaryDisplayInfo()
         TLOGE(WmsLogTag::DMS, "get display info.");
     }
     return info;
+}
+
+DisplayId ScreenSessionManagerProxy::GetPrimaryDisplayId()
+{
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        TLOGW(WmsLogTag::DMS, "remote is nullptr");
+        return SCREEN_ID_INVALID;
+    }
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        TLOGE(WmsLogTag::DMS, "WriteInterfaceToken failed");
+        return SCREEN_ID_INVALID;
+    }
+    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_GET_PRIMARY_DISPLAY_ID),
+        data, reply, option) != ERR_NONE) {
+        TLOGE(WmsLogTag::DMS, "SendRequest failed");
+        return SCREEN_ID_INVALID;
+    }
+
+    DisplayId id = static_cast<DisplayId>(reply.ReadUint64());
+    return id;
 }
 
 std::shared_ptr<Media::PixelMap> ScreenSessionManagerProxy::GetDisplaySnapshotWithOption(

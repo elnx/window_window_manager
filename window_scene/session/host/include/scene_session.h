@@ -150,6 +150,7 @@ using GetAllAppUseControlMapFunc =
 using GetFbPanelWindowIdFunc =  std::function<WMError(uint32_t& windowId)>;
 using FindScenePanelRsNodeByZOrderFunc = std::function<std::shared_ptr<Rosen::RSNode>(DisplayId displayId,
     uint32_t targetZOrder)>;
+using ForceSplitFullScreenChangeCallback = std::function<void(uint32_t uid, bool isFullScreen)>;
 
 struct UIExtensionTokenInfo {
     bool canShowOnLockScreen { false };
@@ -403,6 +404,8 @@ public:
      */
     bool IsInCompatScaleStatus() const;
     bool IsInCompatScaleMode();
+    virtual void RegisterForceSplitFullScreenChangeCallback(ForceSplitFullScreenChangeCallback&& callback) {}
+    virtual bool IsFullScreenInForceSplit() { return false; }
 
     /*
      * PC Window
@@ -834,6 +837,8 @@ public:
     void NotifyKeyboardDidHideRegistered(bool registered) override;
     bool isSubWindowResizingOrMoving_ = false;
     virtual void CalculateOccupiedAreaAfterUIRefresh() {}
+    virtual WMError HandleActionUpdateKeyboardTouchHotArea(const sptr<WindowSessionProperty>& property,
+        WSPropertyChangeAction action) { return WMError::WM_OK; }
 
     /*
      * Window Focus
@@ -1170,8 +1175,6 @@ private:
     WMError HandleActionUpdateAnimationFlag(const sptr<WindowSessionProperty>& property,
         WSPropertyChangeAction action);
     WMError HandleActionUpdateTouchHotArea(const sptr<WindowSessionProperty>& property,
-        WSPropertyChangeAction action);
-    WMError HandleActionUpdateKeyboardTouchHotArea(const sptr<WindowSessionProperty>& property,
         WSPropertyChangeAction action);
     WMError HandleActionUpdateDecorEnable(const sptr<WindowSessionProperty>& property,
         WSPropertyChangeAction action);

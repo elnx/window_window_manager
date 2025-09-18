@@ -226,6 +226,7 @@ public:
     bool ConvertScreenIdToRsScreenId(ScreenId screenId, ScreenId& rsScreenId) override;
     void UpdateDisplayHookInfo(int32_t uid, bool enable, const DMHookInfo& hookInfo) override;
     void GetDisplayHookInfo(int32_t uid, DMHookInfo& hookInfo) override;
+    void NotifyIsFullScreenInForceSplitMode(int32_t uid, bool isFullScreen) override;
 
     void OnScreenConnect(const sptr<ScreenInfo> screenInfo);
     void OnScreenDisconnect(ScreenId screenId);
@@ -457,6 +458,7 @@ public:
         DmErrorCode* errorCode = nullptr) override;
     void OnScreenCaptureNotify(ScreenId mainScreenId, int32_t uid, const std::string& clientName) override;
     sptr<DisplayInfo> GetPrimaryDisplayInfo() override;
+    DisplayId GetPrimaryDisplayId() override;
     std::shared_ptr<Media::PixelMap> GetDisplaySnapshotWithOption(const CaptureOption& captureOption,
         DmErrorCode* errorCode) override;
     std::vector<std::shared_ptr<Media::PixelMap>> GetDisplayHDRSnapshotWithOption(const CaptureOption& captureOption,
@@ -499,6 +501,10 @@ public:
     Rotation GetConfigCorrectionByDisplayMode(FoldDisplayMode displayMode);
     Rotation RemoveRotationCorrection(Rotation rotation);
     void NotifySwitchUserAnimationFinish() override;
+    bool GetFirstSCBConnect();
+    void SetFirstSCBConnect(bool firstSCBConnect);
+    // mirror screen
+    bool HandleResolutionEffectChange();
 
 protected:
     ScreenSessionManager();
@@ -928,6 +934,13 @@ private:
     void HandleNewUserDisplayNode(int32_t newUserId, bool coldBoot);
     void WaitSwitchUserAnimateFinish(int32_t newUserId, bool isColdSwitch);
     void MakeMirrorAfterSwitchUser();
+
+    // mirror screen
+    bool SetResolutionEffect(ScreenId screenId,  uint32_t width, uint32_t height);
+    bool RecoveryResolutionEffect();
+    void RegisterSettingResolutionEffectObserver();
+    void SetResolutionEffectFromSettingData();
+    std::atomic<bool> curResolutionEffectEnable_ = false;
 
 private:
     class ScbClientListenerDeathRecipient : public IRemoteObject::DeathRecipient {

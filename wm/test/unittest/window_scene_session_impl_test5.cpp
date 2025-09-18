@@ -996,6 +996,48 @@ HWTEST_F(WindowSceneSessionImplTest5, UpdateSystemBarProperties02, TestSize.Leve
 }
 
 /**
+ * @tc.name: MobileAppInPadLayoutFullScreenChange
+ * @tc.desc: MobileAppInPadLayoutFullScreenChange test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest5, MobileAppInPadLayoutFullScreenChange, TestSize.Level0)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("MobileAppInPadLayoutFullScreenChange");
+    option->SetWindowMode(WindowMode::WINDOW_MODE_PIP);
+    option->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
+    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->hostSession_ = session;
+    window->property_->SetPersistentId(1);
+    window->state_ = WindowState::STATE_CREATED;
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::PAD_WINDOW;
+    window->windowSystemConfig_.freeMultiWindowEnable_ = true;
+    window->windowSystemConfig_.freeMultiWindowSupport_ = true;
+
+    window->property_->SetMobileAppInPadLayoutFullScreen(true);
+    window->property_->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
+    bool statusBarEnable = true;
+    bool navigationEnable = true;
+    window->enableImmersiveMode_ = true;
+    window->MobileAppInPadLayoutFullScreenChange(statusBarEnable, navigationEnable);
+    EXPECT_EQ(false, window->enableImmersiveMode_);
+    statusBarEnable = false;
+    navigationEnable = false;
+    window->enableImmersiveMode_ = false;
+    window->MobileAppInPadLayoutFullScreenChange(statusBarEnable, navigationEnable);
+    EXPECT_EQ(true, window->enableImmersiveMode_);
+    statusBarEnable = false;
+    navigationEnable = true;
+    window->MobileAppInPadLayoutFullScreenChange(statusBarEnable, navigationEnable);
+    statusBarEnable = true;
+    navigationEnable = false;
+    window->MobileAppInPadLayoutFullScreenChange(statusBarEnable, navigationEnable);
+}
+
+/**
  * @tc.name: NotifyAfterDidForeground
  * @tc.desc: NotifyAfterDidForeground
  * @tc.type: FUNC
@@ -2384,6 +2426,181 @@ HWTEST_F(WindowSceneSessionImplTest5, TestSetContentAspectRatio, TestSize.Level1
         .Times(1).WillOnce(Return(WSError::WS_OK));
     ret = window->SetContentAspectRatio(ratio, isPersistent, needUpdateRect);
     EXPECT_EQ(ret, WMError::WM_OK);
+}
+
+/**
+ * @tc.name: CalculateNewLimitsByLimits
+ * @tc.desc: test function: CalculateNewLimitsByLimits
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest5, CalculateNewLimitsByLimits, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    sptr<WindowSceneSessionImpl> testImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    WindowLimits customizedLimits = {200, 200, 10, 10, 0.0f, 0.0f, 1.0f};
+    WindowLimits expectLimits;
+    WindowLimits newLimits;
+    auto display = SingletonContainer::Get<DisplayManager>().GetDisplayById(0);
+    ASSERT_NE(nullptr, display);
+    auto displayInfo = display->GetDisplayInfo();
+    ASSERT_NE(nullptr, displayInfo);
+    float virtualPixelRatio = testImpl->GetVirtualPixelRatio(displayInfo);
+    testImpl->property_->SetDisplayId(0);
+    testImpl->property_->SetConfigWindowLimitsVP(customizedLimits);
+    
+    // set system limits
+    testImpl->windowSystemConfig_.maxFloatingWindowSize_ = 6240;
+    testImpl->windowSystemConfig_.miniWidthOfMainWindow_ = 1;
+    testImpl->windowSystemConfig_.miniHeightOfMainWindow_ = 1;
+    testImpl->windowSystemConfig_.miniWidthOfSubWindow_ = 1;
+    testImpl->windowSystemConfig_.miniHeightOfSubWindow_ = 1;
+    testImpl->windowSystemConfig_.miniWidthOfDialogWindow_ = 1;
+    testImpl->windowSystemConfig_.miniHeightOfDialogWindow_ = 1;
+
+    // user set flag is false, window type is mian window
+    testImpl->userLimitsSet_ = false;
+    customizedLimits = {200, 200, 10, 10, 0.0f, 0.0f, 1.0f};
+    expectLimits ={200, 200, 10, 10, 0.0f, 0.0f, 1.0f};
+    testImpl->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
+    testImpl->CalculateNewLimitsByLimits(newLimits, customizedLimits, virtualPixelRatio);
+    EXPECT_EQ(customizedLimits.maxWidth_, static_cast<uint32_t>(expectLimits.maxWidth_ * virtualPixelRatio));
+    EXPECT_EQ(customizedLimits.maxHeight_, static_cast<uint32_t>(expectLimits.maxHeight_ * virtualPixelRatio));
+    EXPECT_EQ(customizedLimits.minWidth_, static_cast<uint32_t>(expectLimits.minWidth_ * virtualPixelRatio));
+    EXPECT_EQ(customizedLimits.minHeight_, static_cast<uint32_t>(expectLimits.minHeight_ * virtualPixelRatio));
+
+    // user set flag is false, window type is sys window
+    testImpl->property_->SetWindowType(WindowType::WINDOW_TYPE_GLOBAL_SEARCH);
+    customizedLimits = {200, 200, 10, 10, 0.0f, 0.0f, 1.0f};
+    expectLimits ={200, 200, 10, 10, 0.0f, 0.0f, 1.0f};
+    testImpl->CalculateNewLimitsByLimits(newLimits, customizedLimits, virtualPixelRatio);
+    testImpl->CalculateNewLimitsByLimits(newLimits, customizedLimits, virtualPixelRatio);
+    EXPECT_EQ(customizedLimits.maxWidth_, static_cast<uint32_t>(expectLimits.maxWidth_ * virtualPixelRatio));
+    EXPECT_EQ(customizedLimits.maxHeight_, static_cast<uint32_t>(expectLimits.maxHeight_ * virtualPixelRatio));
+    EXPECT_EQ(customizedLimits.minWidth_, expectLimits.minWidth_);
+    EXPECT_EQ(customizedLimits.minHeight_, expectLimits.minHeight_);
+    // user set flag is true
+    testImpl->userLimitsSet_ = true;
+    customizedLimits = {200, 200, 10, 10, 0.0f, 0.0f, 1.0f};
+    WindowLimits userLimits = {900, 900, 100, 100, 0.0f, 0.0f, 1.0f};
+    testImpl->property_->SetUserWindowLimits(userLimits);
+    testImpl->CalculateNewLimitsByLimits(newLimits, customizedLimits, virtualPixelRatio);
+    EXPECT_EQ(customizedLimits.maxWidth_, userLimits.maxWidth_);
+    EXPECT_EQ(customizedLimits.maxHeight_, userLimits.maxHeight_);
+    EXPECT_EQ(customizedLimits.minWidth_, userLimits.minWidth_);
+    EXPECT_EQ(customizedLimits.minHeight_, userLimits.minHeight_);
+}
+
+/**
+ * @tc.name: GetListeners
+ * @tc.desc: GetListeners
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest5, GetListeners, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("GetListeners");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(502);
+    window->windowTitleChangeListeners_[1] = std::vector<sptr<IWindowTitleChangeListener>>();
+ 
+    auto result = window->GetListeners<IWindowTitleChangeListener>();
+    EXPECT_TRUE(result.empty());
+ 
+ 
+    result = window->GetListeners<IWindowTitleChangeListener>();
+    EXPECT_EQ(result.size(), 2);
+}
+ 
+/**
+ * @tc.name: NotifyTitleChange
+ * @tc.desc: NotifyTitleChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest5, NotifyTitleChange, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("NotifyTitleChange");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+ 
+    SessionInfo sessionInfo = {"NotifyTitleBundle", "NotifyTitleModule", "NotifyTitleAbility"};
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    ASSERT_EQ(WMError::WM_OK, window->Create(nullptr, session));
+    bool isShow = false;
+    int32_t height = 0;
+    window->NotifyTitleChange(isShow, height);
+ 
+    sptr<IWindowTitleChangeListener> listener = sptr<IWindowTitleChangeListener>::MakeSptr();
+    window->RegisterWindowTitleChangeListener(listener);
+    window->NotifyTitleChange(isShow, height);
+    ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->Destroy());
+}
+ 
+/**
+ * @tc.name: IsHitTitleBar
+ * @tc.desc: IsHitTitleBar
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest5, IsHitTitleBar01, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("IsHitTitleBar01");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    std::shared_ptr<MMI::PointerEvent> pointerEvent = MMI::PointerEvent::Create();
+    window->uiContent_ = nullptr;
+    bool isHitTitleBar = window->IsHitTitleBar(pointerEvent);
+    EXPECT_EQ(isHitTitleBar, false);
+ 
+    window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    MMI::PointerEvent::PointerItem pointerItem;
+    Rect rect{ 0, 0, 200, 200 };
+    window->property_->SetWindowRect(rect);
+    pointerItem.SetDisplayX(100);
+    pointerItem.SetDisplayY(-100);
+    pointerEvent->AddPointerItem(pointerItem);
+    pointerEvent->GetPointerItem(pointerEvent->GetPointerId(), pointerItem);
+    isHitTitleBar = window->IsHitTitleBar(pointerEvent);
+    EXPECT_EQ(isHitTitleBar, true);
+}
+ 
+/**
+ * @tc.name: IsHitTitleBar
+ * @tc.desc: IsHitTitleBar
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest5, IsHitTitleBar02, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("IsHitTitleBar02");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    std::shared_ptr<MMI::PointerEvent> pointerEvent = MMI::PointerEvent::Create();
+    window->uiContent_ = nullptr;
+    bool isHitTitleBar = window->IsHitTitleBar(pointerEvent);
+    EXPECT_EQ(isHitTitleBar, false);
+ 
+    window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    MMI::PointerEvent::PointerItem pointerItem;
+    Rect rect{ 0, 0, 1, 1 };
+    window->property_->SetWindowRect(rect);
+    pointerItem.SetDisplayX(100);
+    pointerEvent->AddPointerItem(pointerItem);
+    pointerEvent->GetPointerItem(pointerEvent->GetPointerId(), pointerItem);
+    isHitTitleBar = window->IsHitTitleBar(pointerEvent);
+    EXPECT_EQ(isHitTitleBar, false);
+}
+
+/**
+ * @tc.name: RegisterWindowTitleChangeListener
+ * @tc.desc: RegisterWindowTitleChangeListener
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest5, RegisterWindowTitleChangeListener, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("RegisterWindowTitleChangeListener");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    sptr<IWindowTitleChangeListener> listener = nullptr;
+    WMError ret = window->RegisterWindowTitleChangeListener(listener);
+    EXPECT_EQ(ret, WMError::WM_ERROR_NULLPTR);
 }
 }
 } // namespace Rosen
