@@ -2039,7 +2039,7 @@ HWTEST_F(WindowSessionImplTest5, IsHitTitleBar01, TestSize.Level1)
     bool isHitTitleBar = window->IsHitTitleBar(pointerEvent);
     EXPECT_EQ(isHitTitleBar, false);
  
- 
+    
     window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
     window->uiContent_->SetContainerModalTitleHeight(100);
     MMI::PointerEvent::PointerItem pointerItem;
