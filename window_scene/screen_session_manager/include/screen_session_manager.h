@@ -43,6 +43,12 @@
 namespace OHOS::Rosen {
 class RSInterfaces;
 
+typedef enum : uint32_t {
+    DEFAULT_REASON = 0,
+    SAME_DISPLAY_TO_SINGLE_DISPLAY, 
+    INVALID_REASON,
+} ScreenPowerOnReason;
+
 struct ScaleProperty {
     float scaleX;
     float scaleY;
