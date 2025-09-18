@@ -385,9 +385,8 @@ HWTEST_F(WindowSessionImplLayoutTest, NotifyWindowCoordinateChange, TestSize.Lev
     GTEST_LOG_(INFO) << "WindowSessionImplLayoutTest: NotifyWindowCoordinateChange start";
     auto window = GetTestWindowImpl("NotifyWindowCoordinateChange");
     window->property_->SetPersistentId(1001);
-    auto listeners = GetListenerList<IWindowCoordinateChangeListener, MockWindowCoordinateChangeListener>();
-    ASSERT_NE(listeners.size(), 0) << "No valid listeners found";
-    auto mockListener = listeners[0];
+    auto mockListener = sptr<MockWindowCoordinateChangeListener>::MakeSptr();
+    std::vector<sptr<IWindowCoordinateChangeListener>> listeners = { mockListener };
     WindowSizeChangeReason reason = WindowSizeChangeReason::UNDEFINED;
     EXPECT_CALL(*mockListener, OnWindowCoordinateChange(reason)).Times(1);
     listeners.insert(listeners.begin(), nullptr);
