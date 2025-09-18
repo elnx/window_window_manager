@@ -5586,6 +5586,10 @@ void WindowSessionImpl::NotifyTitleChange(bool isShow, int32_t height)
         TLOGE(WmsLogTag::WMS_DECOR, "uiContent is null, windowId: %{public}u", GetWindowId());
         return;
     }
+    bool hideMaximizeBtn = IsAnco() && IsPcOrPadFreeMultiWindowMode();
+    bool hideSplitBtn = hideMaximizeBtn;
+    uiContent->HideWindowTitleButton(hideSplitBtn, hideMaximizeBtn, false, false);
+    uiContent->EnableContainerModalGesture(false);
     int32_t width = property_->GetWindowRect().width_;
     int32_t posX = property_->GetWindowRect().posX_;
     int32_t posY = property_->GetWindowRect().posY_;
