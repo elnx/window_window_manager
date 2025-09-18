@@ -3395,7 +3395,7 @@ WMError WindowSessionImpl::UnregisterWindowStatusDidChangeListener(const sptr<IW
 WMError WindowSessionImpl::RegisterWindowCoordinateChangeListener(const sptr<IWindowCoordinateChangeListener>& listener)
 {
     TLOGD(WmsLogTag::WMS_LAYOUT, "in");
-    std::lock_guard<std::recursive_mutex> lockListener(windowCoordinateChangeListenerMutex_);
+    std::lock_guard<std::mutex> lockListener(windowCoordinateChangeListenerMutex_);
     return RegisterListener(windowCoordinateChangeListeners_[GetPersistentId()], listener);
 }
 
@@ -3403,7 +3403,7 @@ WMError WindowSessionImpl::UnregisterWindowCoordinateChangeListener(
     const sptr<IWindowCoordinateChangeListener>& listener)
 {
     TLOGD(WmsLogTag::WMS_LAYOUT, "in");
-    std::lock_guard<std::recursive_mutex> lockListener(windowCoordinateChangeListenerMutex_);
+    std::lock_guard<std::mutex> lockListener(windowCoordinateChangeListenerMutex_);
     return UnregisterListener(windowCoordinateChangeListeners_[GetPersistentId()], listener);
 }
 
@@ -4496,7 +4496,7 @@ void WindowSessionImpl::ClearListenersById(int32_t persistentId)
         ClearUselessListeners(windowStatusDidChangeListeners_, persistentId);
     }
     {
-        std::lock_guard<std::recursive_mutex> lockListener(windowCoordinateChangeListenerMutex_);
+        std::lock_guard<std::mutex> lockListener(windowCoordinateChangeListenerMutex_);
         ClearUselessListeners(windowCoordinateChangeListeners_, persistentId);
     }
     {
