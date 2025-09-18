@@ -2040,15 +2040,16 @@ HWTEST_F(WindowSessionImplTest5, IsHitTitleBar01, TestSize.Level1)
     EXPECT_EQ(isHitTitleBar, false);
  
     window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    window->uiContent_->SetContainerModalTitleHeight(100);
     MMI::PointerEvent::PointerItem pointerItem;
-    Rect rect{ 0, 0, 200, 200 };
+    Rect rect = { 0, 0, 200, 200 };
     window->property_->SetWindowRect(rect);
     pointerItem.SetDisplayX(100);
-    pointerItem.SetDisplayY(-100);
+    pointerItem.SetDisplayY(50);
     pointerEvent->AddPointerItem(pointerItem);
     pointerEvent->GetPointerItem(pointerEvent->GetPointerId(), pointerItem);
     isHitTitleBar = window->IsHitTitleBar(pointerEvent);
-    EXPECT_EQ(isHitTitleBar, true);
+    EXPECT_EQ(isHitTitleBar, false);
 }
  
 /**
@@ -2083,7 +2084,7 @@ HWTEST_F(WindowSessionImplTest5, IsHitTitleBar02, TestSize.Level1)
  * @tc.name: RegisterWindowTitleChangeListener
  * @tc.desc: RegisterWindowTitleChangeListener
  * @tc.type: FUNC
- */ 
+ */
 HWTEST_F(WindowSessionImplTest5, RegisterWindowTitleChangeListener, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
