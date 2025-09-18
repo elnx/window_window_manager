@@ -2220,6 +2220,22 @@ public:
         return WMError::WM_OK;
     }
 
+        /**
+     * @brief set window ui content for ani
+     *
+     * @param contentInfo content info path
+     * @param engine
+     * @param storage
+     * @param isDistributed
+     * @param ability
+     * @return WMError
+     */
+    virtual WMError SetUIContentByName(const std::string& contentInfo, ani_env env, ani__object storage,
+        AppExecFwk::Ability* ability = nullptr)
+    {
+        return WMError::WM_OK;
+    }
+
     /**
      * @brief set window ui content by abc
      *

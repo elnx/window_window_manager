@@ -126,7 +126,7 @@ int32_t CJWindowStageImpl::OnLoadContent(const std::string &contexUrl,
     }
     WMError ret;
     if (isLoadedByName) {
-        ret = window->SetUIContentByName(contexUrl, nullptr, nullptr);
+        ret = window->SetUIContentByName(contexUrl, (napi_env)nullptr, nullptr);
     } else {
         ret = window->NapiSetUIContent(contexUrl, (napi_env)nullptr, nullptr);
     }

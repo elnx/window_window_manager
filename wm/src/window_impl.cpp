@@ -631,6 +631,14 @@ WMError WindowImpl::SetUIContentByName(
         BackupAndRestoreType::NONE, ability);
 }
 
+WMError WindowImpl::SetUIContentByName(
+    const std::string& contentInfo, ani_env env, ani_object storage, AppExecFwk::Ability* ability))
+{
+    return SetUIContentInner(contentInfo, env, storage, WindowSetUIContentType::BY_NAME,
+        BackupAndRestoreType::NONE, ability, 1);
+}
+
+
 WMError WindowImpl::SetUIContentByAbc(
     const std::string& contentInfo, napi_env env, napi_value storage, AppExecFwk::Ability* ability)
 {
