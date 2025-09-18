@@ -225,6 +225,37 @@ HWTEST_F(ScreenSessionManagerTest, SetScreenPowerForFold06, TestSize.Level1)
 }
 
 /**
+ * @tc.name: SetDisplayNodeSecurity
+ * @tc.desc: SetDisplayNodeSecurity test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, SetDisplayNodeSecurity, TestSize.Level1)
+{
+    ASSERT_NE(ssm_, nullptr);
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+    sptr<IDisplayManagerAgent> displayManagerAgent = new(std::nothrow) DisplayManagerAgentDefault();
+    VirtualScreenOption virtualOption;
+    virtualOption.name_ = "createVirtualOption";
+    virtualOption.width_ = 200;
+    virtualOption.height_ = 100;
+    virtualOption.isSecurity_ = true;
+    auto screenId = ssm_->CreateVirtualScreen(virtualOption, displayManagerAgent->AsObject());
+    sptr<ScreenSession> screenSession = ssm_->GetScreenSession(screenId);
+    ASSERT_NE(screenSession, nullptr);
+    screenSession->SetDisplayNodeSecurity();
+    EXPECT_TRUE(g_errLog.find("displayNode is null") != std::string::npos);
+
+    Rosen::RSDisplayNodeConfig rsConfig;
+    ScreenId rsScreenId = screenSession->GetRSScreenId();
+    rsConfig.screenId = rsScreenId;
+    screenSession->CreateDisplayNode(rsConfig);
+    screenSession->SetDisplayNodeSecurity();
+    EXPECT_TRUE(g_errLog.find("SetSecurityDisplay success") != std::string::npos);
+    ssm->DestroyVirtualScreen(screenId);
+}
+
+/**
  * @tc.name: SwitchScrollParam01
  * @tc.desc: SwitchScrollParam test
  * @tc.type: FUNC
