@@ -81,7 +81,7 @@ public:
 
 class MockWindowCoordinateChangeListener : public IWindowCoordinateChangeListener {
 public:
-    MOCK_METHOD1(OnWindowCoordinateChange, void(WindowSizeChangeReason reason));
+    MOCK_METHOD(void, OnWindowCoordinateChange, (WindowSizeChangeReason reason), (override));
 };
 
 class MockIOccupiedAreaChangeListener : public IOccupiedAreaChangeListener {

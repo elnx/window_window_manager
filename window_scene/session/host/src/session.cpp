@@ -1229,7 +1229,7 @@ WSError Session::UpdateRectWithLayoutInfo(const WSRect& rect, SizeChangeReason r
         int32_t rotateAnimationDuration = GetRotateAnimationDuration();
         SceneAnimationConfig config { .rsTransaction_ = rsTransaction, .animationDuration_ = rotateAnimationDuration };
         UpdateClientRectPosYAndDisplayId(updateRect);
-        // True if window coordinates need updating (except for screen fold events)
+        // Absolute screen coordinates are preserved during screen folding events.
         bool isWindowCoordinateChanged = updateReason != "ScreenFoldStatusChanged";
         sessionStage_->UpdateRect(updateRect, reason, config, avoidAreas, isWindowCoordinateChanged);
         SetClientRect(rect);
