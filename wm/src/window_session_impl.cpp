@@ -189,7 +189,7 @@ std::recursive_mutex WindowSessionImpl::windowVisibilityChangeListenerMutex_;
 std::recursive_mutex WindowSessionImpl::windowNoInteractionListenerMutex_;
 std::recursive_mutex WindowSessionImpl::windowStatusChangeListenerMutex_;
 std::recursive_mutex WindowSessionImpl::windowStatusDidChangeListenerMutex_;
-std::recursive_mutex WindowSessionImpl::windowCoordinateChangeListenerMutex_;
+std::mutex WindowSessionImpl::windowCoordinateChangeListenerMutex_;
 std::recursive_mutex WindowSessionImpl::windowTitleButtonRectChangeListenerMutex_;
 std::mutex WindowSessionImpl::displayMoveListenerMutex_;
 std::mutex WindowSessionImpl::windowRectChangeListenerMutex_;
@@ -4441,14 +4441,16 @@ EnableIfSame<T, IWindowStatusDidChangeListener, std::vector<sptr<IWindowStatusDi
 }
 
 template<typename T>
+
 EnableIfSame<T, IWindowCoordinateChangeListener,
     std::vector<sptr<IWindowCoordinateChangeListener>>> WindowSessionImpl::GetListeners()
 {
-    std::vector<sptr<IWindowCoordinateChangeListener>> windowCoordinateChangeListeners;
-    for (auto& listener : windowCoordinateChangeListeners_[GetPersistentId()]) {
-        windowCoordinateChangeListeners.push_back(listener);
+    std::lock_guard<std::mutex> lock(windowCoordinateChangeListenerMutex_);
+    auto it = windowCoordinateChangeListeners_.find(GetPersistentId());
+    if (it != windowCoordinateChangeListeners_.end()) {
+        return it->second;
     }
-    return windowCoordinateChangeListeners;
+    return {};
 }
 
 void WindowSessionImpl::ClearListenersById(int32_t persistentId)
@@ -7218,11 +7220,7 @@ void WindowSessionImpl::NotifyWindowStatusDidChange(WindowMode mode)
 /** @note @window.layout */
 void WindowSessionImpl::NotifyWindowCoordinateChange(WindowSizeChangeReason reason)
 {
-    std::vector<sptr<IWindowCoordinateChangeListener>> windowCoordinateChangeListeners;
-    {
-        std::lock_guard<std::recursive_mutex> lockListener(windowCoordinateChangeListenerMutex_);
-        windowCoordinateChangeListeners = GetListeners<IWindowCoordinateChangeListener>();
-    }
+    auto windowCoordinateChangeListeners = GetListeners<IWindowCoordinateChangeListener>();
     const auto& windowRect = GetRect();
     TLOGD(WmsLogTag::WMS_LAYOUT, "Id:%{public}d, listenerSize:%{public}zu, rect:%{public}s",
         GetPersistentId(), windowCoordinateChangeListeners.size(), windowRect.ToString().c_str());

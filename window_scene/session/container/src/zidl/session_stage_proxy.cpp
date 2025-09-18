@@ -230,7 +230,7 @@ WSError SessionStageProxy::UpdateRect(const WSRect& rect, SizeChangeReason reaso
         }
     }
     if (!data.WriteBool(isWindowCoordinateChange)) {
-        TLOGE(WmsLogTag::WMS_IMMS, "Write isWindowCoordinateChange failed");
+        TLOGE(WmsLogTag::WMS_IMMS, "Failed to write isWindowCoordinateChange");
         return WSError::WS_ERROR_IPC_FAILED;
     }
 

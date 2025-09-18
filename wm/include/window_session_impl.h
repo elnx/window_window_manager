@@ -1022,7 +1022,7 @@ private:
     static std::recursive_mutex windowNoInteractionListenerMutex_;
     static std::recursive_mutex windowStatusChangeListenerMutex_;
     static std::recursive_mutex windowStatusDidChangeListenerMutex_;
-    static std::recursive_mutex windowCoordinateChangeListenerMutex_;
+    static std::mutex windowCoordinateChangeListenerMutex_;
     static std::mutex displayMoveListenerMutex_;
     static std::mutex windowRectChangeListenerMutex_;
     static std::mutex rectChangeInGlobalDisplayListenerMutex_;

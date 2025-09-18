@@ -3142,7 +3142,7 @@ public:
      * @brief Register window coordinate change listener.
      *
      * @param listener IWindowCoordinateChangeListener.
-     * @return WM_OK means register success, others means register failed.
+     * @return WM_OK means registration succeeded, others mean registration failed.
      */
     virtual WMError RegisterWindowCoordinateChangeListener(const sptr<IWindowCoordinateChangeListener>& listener)
     {
@@ -3153,7 +3153,7 @@ public:
      * @brief Unregister window coordinate change listener.
      *
      * @param listener IWindowCoordinateChangeListener.
-     * @return WM_OK means unregister success, others means unregister failed.
+     * @return WM_OK means unregistration succeeded, others mean unregistration failed.
      */
     virtual WMError UnregisterWindowCoordinateChangeListener(const sptr<IWindowCoordinateChangeListener>& listener)
     {

@@ -316,7 +316,7 @@ int SessionStageStub::HandleUpdateRect(MessageParcel& data, MessageParcel& reply
     }
     bool isWindowCoordinateChange = false;
     if (!data.ReadBool(isWindowCoordinateChange)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "read isWindowCoordinateChange failed");
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to read isWindowCoordinateChange");
         return ERR_INVALID_DATA;
     }
     WSError errCode = UpdateRect(rect, reason, config, avoidAreas);
