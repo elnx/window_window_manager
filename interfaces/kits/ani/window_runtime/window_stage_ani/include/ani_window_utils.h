@@ -30,6 +30,7 @@
 #include "mock/window_manager.h"
 #endif
 
+#include "window_manager_hilog.h"
 #include "window_option.h"
 #include "window_visibility_info.h"
 #include "wm_common.h"
@@ -44,6 +45,8 @@ public:
     static ani_status GetPropertyIntObject(ani_env* env, const char* propertyName, ani_object object, int32_t& result);
     static ani_status GetPropertyDoubleObject(ani_env* env, const char* propertyName,
         ani_object object, double& result);
+    static ani_status GetPropertyLongObject(ani_env* env, const char* propertyName, ani_object object, int64_t& result);
+    static ani_status GetEnumValue(ani_env* env, ani_enum_item enumPara, uint32_t& result);    
     static bool GetPropertyRectObject(ani_env* env, const char* propertyName,
         ani_object object, Rect& result);
     static bool GetIntObject(ani_env* env, const char* propertyName, ani_object object, int32_t& result);
@@ -66,6 +69,7 @@ public:
     static ani_object CreateAniWindowArray(ani_env* env, std::vector<ani_ref>& windows);
     static ani_object CreateAniSize(ani_env* env, int32_t width, int32_t height);
     static ani_object CreateAniRect(ani_env* env, const Rect& rect);
+    static ani_object CreateAniWindowLimits(ani_env* env, const WindowLimits& windowLimits);
     static ani_object CreateAniAvoidArea(ani_env* env, const AvoidArea& avoidArea, AvoidAreaType type);
     static ani_object CreateAniKeyboardInfo(ani_env* env, const KeyboardPanelInfo& keyboardPanelInfo);
     static ani_object CreateAniSystemBarTintState(ani_env* env, DisplayId displayId, const SystemBarRegionTints& tints);
@@ -132,7 +136,76 @@ public:
      * @return Corresponding WmErrorCode or defaultCode if unmapped.
      */
     static WmErrorCode ToErrorCode(WMError error, WmErrorCode defaultCode = WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+    template<typename T>
+    static ani_object CreateBaseTypeObject(ani_env* env, T value);
 };
+
+template<typename T>
+const char* GetClassName()
+{
+    if (std::is_same<T, int>::value) {
+        return "std.core.Int";
+    } else if (std::is_same<T, double>::value) {
+        return "std.core.Double";
+    } else if (std::is_same<T, long>::value) {
+        return "std.core.Long;";
+    } else {
+        return nullptr;
+    }
+}
+
+template<typename T>
+const char* GetMethodSignature()
+{
+    if (std::is_same<T, int>::value) {
+        return "i:";
+    } else if (std::is_same<T, double>::value) {
+        return "d:";
+    } else if (std::is_same<T, long>::value) {
+        return "l:";
+    } else {
+        return nullptr;
+    }
+}
+
+template<typename T>
+ani_object AniWindowUtils::CreateBaseTypeObject(ani_env* env, T value)
+{
+    static const char* className = GetClassName<T>();
+    ani_class cls;
+    ani_status ret =  env->FindClass(className, &cls);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found for type");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+
+    // Obtains the signature of a constructor based on the type
+    const char* signature = GetMethodSignature<T>();
+    ani_method ctor;
+    ret = env->Class_FindMethod(cls, "<ctor>", signature, &ctor);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] ctor not found for type");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+
+    // Convert values based on types and create objects
+    ani_object obj;
+    if (std::is_same<T, int>::value) {
+        ret = env->Object_New(cls, ctor, &obj, ani_int(value));
+    } else if (std::is_same<T, double>::value) {
+        ret = env->Object_New(cls, ctor, &obj, ani_double(value));
+    } else if (std::is_same<T, long>::value) {
+        ret = env->Object_New(cls, ctor, &obj, ani_long(value));
+    } else {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] unsupported type");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] fail to create new obj for type");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    return obj;
+}
 }
 }
 #endif
