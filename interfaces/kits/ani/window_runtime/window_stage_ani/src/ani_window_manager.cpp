@@ -77,7 +77,6 @@ void AniWindowManager::ShiftAppWindowFocus(ani_env* env, ani_long nativeObj,
     } else {
         TLOGE(WmsLogTag::WMS_FOCUS, "[ANI] aniWindowManager is nullptr");
     }
-    aniWindowManager->OnShiftAppWindowFocus(env, sourceWindowId, targetWindowId);
 }
 
 void AniWindowManager::OnShiftAppWindowFocus(ani_env* env, ani_int sourceWindowId, ani_int targetWindowId)
