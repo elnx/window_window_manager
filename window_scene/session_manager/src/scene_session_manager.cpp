@@ -10414,9 +10414,7 @@ WMError SceneSessionManager::GetSurfaceNodeIdsFromMissionIds(std::vector<uint64_
             if (sceneSession == nullptr || sceneSession->GetSurfaceNode() == nullptr) {
                 continue;
             }
-            surfaceNodeIds.push_back(sceneSession->GetSurfaceNode()->GetId());
             GetSurfaceNodeIdsFromSubSession(sceneSession, surfaceNodeIds);
-            surfaceNodeIds.push_back(missionId);
             if (sceneSession->GetLeashWinSurfaceNode()) {
                 surfaceNodeIds.push_back(sceneSession->GetLeashWinSurfaceNode()->GetId());
             }
@@ -10442,6 +10440,7 @@ WMError SceneSessionManager::GetSurfaceNodeIdsFromSubSession(
         return WMError::WM_DO_NOTHING;
     }
     surfaceNodeIds.push_back(sceneSession->GetSurfaceNode()->GetId());
+    surfaceNodeIds.push_back(sceneSession->GetPersistentId());
     if (sceneSession->GetLeashWinSurfaceNode()) {
         surfaceNodeIds.push_back(static_cast<uint64_t>(sceneSession->GetPersistentId()));
     }
