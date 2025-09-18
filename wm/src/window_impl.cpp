@@ -632,7 +632,7 @@ WMError WindowImpl::SetUIContentByName(
 }
 
 WMError WindowImpl::SetUIContentByName(
-    const std::string& contentInfo, ani_env env, ani_object storage, AppExecFwk::Ability* ability))
+    const std::string& contentInfo, ani_env* env, ani_object storage, AppExecFwk::Ability* ability)
 {
     return SetUIContentInner(contentInfo, env, storage, WindowSetUIContentType::BY_NAME,
         BackupAndRestoreType::NONE, ability, 1);

@@ -168,7 +168,7 @@ void AniWindowStage::LoadContentByName(ani_env* env, ani_object obj, ani_long na
 {
     TLOGI(WmsLogTag::WMS_LIFE, "[ANI]");
     AniWindowStage* aniWindowStage = reinterpret_cast<AniWindowStage*>(nativeObj);
-    if (aniWindow != nullptr) {
+    if (aniWindowStage != nullptr) {
         aniWindowStage->OnLoadContentWithStorage(env, path, storage, true);
     } else {
         TLOGE(WmsLogTag::WMS_LIFE, "[ANI] aniWindowStage is nullptr");
@@ -184,8 +184,8 @@ void AniWindowStage::OnLoadContentWithStorage(ani_env* env, ani_string path, ani
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
         return;
     }
-    auto mainWindow = windowScene->GetWindow();
-    if (window == nullptr) {
+    auto mainWindow = windowScene->GetMainWindow();
+    if (mainWindow == nullptr) {
         TLOGE(WmsLogTag::WMS_LIFE, "[ANI] mainWindow is nullptr!");
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
         return;
@@ -194,9 +194,9 @@ void AniWindowStage::OnLoadContentWithStorage(ani_env* env, ani_string path, ani
     AniWindowUtils::GetStdString(env, path, contentPath);
     WmErrorCode ret;
     if(isLoadByName) {
-        WM_JS_TO_ERROR_CODE_MAP.at(window->SetUIContentByName(contentPath, env, storage));
+        ret = WM_JS_TO_ERROR_CODE_MAP.at(mainWindow->SetUIContentByName(contentPath, env, storage));
     } else {
-        WM_JS_TO_ERROR_CODE_MAP.at(window->NapiSetUIContent(contentPath, env, storage));
+        ret = WM_JS_TO_ERROR_CODE_MAP.at(mainWindow->NapiSetUIContent(contentPath, env, storage));
     }
 
     TLOGI(WmsLogTag::WMS_LIFE, "[ANI] Window [%{public}u, %{public}s] load content end, ret=%{public}d",

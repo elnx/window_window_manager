@@ -1579,11 +1579,11 @@ void AniWindow::OnLoadContent(ani_env* env, ani_string path, ani_object storage,
     AniWindowUtils::GetStdString(env, path, contentPath);
     WmErrorCode ret;
     if(isLoadByName) {
-        WM_JS_TO_ERROR_CODE_MAP.at(window->SetUIContentByName(contentPath, env, storage));
+        ret = WM_JS_TO_ERROR_CODE_MAP.at(window->SetUIContentByName(contentPath, env, storage));
     } else {
-        WM_JS_TO_ERROR_CODE_MAP.at(window->NapiSetUIContent(contentPath, env, storage));
+        ret = WM_JS_TO_ERROR_CODE_MAP.at(window->NapiSetUIContent(contentPath, env, storage));
     }
-
+    
     TLOGI(WmsLogTag::WMS_LIFE, "[ANI] Window [%{public}u, %{public}s] load content end, ret=%{public}d",
         window->GetWindowId(), window->GetWindowName().c_str(), ret);
     if (ret != WmErrorCode::WM_OK) {

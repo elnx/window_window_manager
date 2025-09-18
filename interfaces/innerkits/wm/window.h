@@ -2230,7 +2230,7 @@ public:
      * @param ability
      * @return WMError
      */
-    virtual WMError SetUIContentByName(const std::string& contentInfo, ani_env env, ani__object storage,
+    virtual WMError SetUIContentByName(const std::string& contentInfo, ani_env* env, ani__object storage,
         AppExecFwk::Ability* ability = nullptr)
     {
         return WMError::WM_OK;
