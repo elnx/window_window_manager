@@ -28,7 +28,7 @@ public:
 
     MOCK_METHOD1(SetActive, WSError(bool active));
     MOCK_METHOD(WSError, UpdateRect, (const WSRect& rect, SizeChangeReason reason,
-        const SceneAnimationConfig& config, const std::map<AvoidAreaType, AvoidArea>& avoidAreas,
+        const SceneAnimationConfig& config, (const std::map<AvoidAreaType, AvoidArea>& avoidAreas),
         bool isWindowCoordinateChanged), (override));
     MOCK_METHOD(WSError, UpdateGlobalDisplayRectFromServer, (const WSRect& rect, SizeChangeReason reason), (override));
     MOCK_METHOD0(UpdateDensity, void(void));
