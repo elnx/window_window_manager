@@ -217,6 +217,7 @@ public:
     WSError NotifyCompatibleModePropertyChange(const sptr<CompatibleModeProperty> property) override;
     void HookDecorButtonStyleInCompatibleMode(uint32_t contentColor);
     WSError PcAppInPadNormalClose() override;
+    void NotifyIsFullScreenInForceSplitMode(bool isFullScreen) override;
 
     /*
      * Free Multi Window
@@ -396,6 +397,7 @@ private:
     void NotifyDisplayInfoChange(const sptr<DisplayInfo>& info = nullptr);
     void UpdateDensityInner(const sptr<DisplayInfo>& info = nullptr);
     sptr<DisplayInfo> GetDisplayInfo() const;
+    SessionEvent GetSessionEvent();
 
     /*
      * Window Input Event
@@ -429,6 +431,7 @@ private:
      * Window Immersive
      */
     void UpdateDefaultStatusBarColor();
+    bool IsLandscape();
     WMError MoveAndResizeKeyboard(const KeyboardLayoutParams& params);
     bool userLimitsSet_ = false;
     bool forceLimits_ = false;
@@ -441,6 +444,7 @@ private:
     bool titleHoverShowEnabled_ = true;
     bool dockHoverShowEnabled_ = true;
     void PreLayoutOnShow(WindowType type, const sptr<DisplayInfo>& info = nullptr);
+    void MobileAppInPadLayoutFullScreenChange(bool statusBarEnable, bool navigationEnable);
 
     /*
      * Gesture Back

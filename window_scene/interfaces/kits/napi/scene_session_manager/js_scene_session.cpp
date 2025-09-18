@@ -567,6 +567,8 @@ void JsSceneSession::BindNativeMethod(napi_env env, napi_value objValue, const c
         moduleName, JsSceneSession::SetPcAppInpadOrientationLandscape);
     BindNativeFunction(env, objValue, "setIsPcAppInpadCompatibleMode",
         moduleName, JsSceneSession::SetPcAppInpadCompatibleMode);
+    BindNativeFunction(env, objValue, "setMobileAppInPadLayoutFullScreen",
+        moduleName, JsSceneSession::SetMobileAppInPadLayoutFullScreen);
 }
 
 void JsSceneSession::BindNativeMethodForKeyboard(napi_env env, napi_value objValue, const char* moduleName)
@@ -2854,6 +2856,13 @@ napi_value JsSceneSession::SetPcAppInpadCompatibleMode(napi_env env, napi_callba
     return (me != nullptr) ? me->OnSetPcAppInpadCompatibleMode(env, info) : nullptr;
 }
 
+napi_value JsSceneSession::SetMobileAppInPadLayoutFullScreen(napi_env env, napi_callback_info info)
+{
+    TLOGD(WmsLogTag::WMS_PC, "[NAPI]");
+    JsSceneSession* me = CheckParamsAndGetThis<JsSceneSession>(env, info);
+    return (me != nullptr) ? me->OnSetMobileAppInPadLayoutFullScreen(env, info) : nullptr;
+}
+
 napi_value JsSceneSession::SetPcAppInpadSpecificSystemBarInvisible(napi_env env, napi_callback_info info)
 {
     TLOGD(WmsLogTag::WMS_PC, "[NAPI]");
@@ -4588,7 +4597,7 @@ void JsSceneSession::ChangeSessionVisibilityWithStatusBarInner(std::shared_ptr<S
         jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
 }
 
-sptr<SceneSession> JsSceneSession::GenSceneSession(SessionInfo& info)
+sptr<SceneSession> JsSceneSession::GenSceneSession(SessionInfo& info, bool needAddRequestInfo)
 {
     sptr<SceneSession> sceneSession = nullptr;
     if (info.persistentId_ == 0) {
@@ -4617,6 +4626,7 @@ sptr<SceneSession> JsSceneSession::GenSceneSession(SessionInfo& info)
             }
         } else {
             sceneSession->SetSessionInfo(info);
+            AddRequestTaskInfo(sceneSession, info, needAddRequestInfo);
         }
         info.persistentId_ = sceneSession->GetPersistentId();
         sceneSession->SetSessionInfoPersistentId(sceneSession->GetPersistentId());
@@ -4633,6 +4643,7 @@ sptr<SceneSession> JsSceneSession::GenSceneSession(SessionInfo& info)
             sceneSession->SetSessionInfoPersistentId(sceneSession->GetPersistentId());
         } else {
             sceneSession->SetSessionInfo(info);
+            AddRequestTaskInfo(sceneSession, info, needAddRequestInfo);
         }
     }
     return sceneSession;
@@ -4644,7 +4655,7 @@ void JsSceneSession::PendingSessionActivation(SessionInfo& info)
         "appIndex %{public}d, reuse %{public}d, requestId %{public}d, specifiedFlag %{public}s",
         info.bundleName_.c_str(), info.moduleName_.c_str(),
         info.abilityName_.c_str(), info.appIndex_, info.reuse, info.requestId, info.specifiedFlag_.c_str());
-    auto sceneSession = GenSceneSession(info);
+    auto sceneSession = GenSceneSession(info, true);
     if (sceneSession == nullptr) {
         TLOGE(WmsLogTag::WMS_LIFE, "GenSceneSession failed");
         return;
@@ -6547,6 +6558,33 @@ napi_value JsSceneSession::OnSetPcAppInpadCompatibleMode(napi_env env, napi_call
     return NapiGetUndefined(env);
 }
 
+napi_value JsSceneSession::OnSetMobileAppInPadLayoutFullScreen(napi_env env, napi_callback_info info)
+{
+    size_t argc = ARGC_FOUR;
+    napi_value argv[ARGC_FOUR] = {nullptr};
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    if (argc < ARGC_ONE) {
+        TLOGE(WmsLogTag::WMS_SCB, "Argc is invalid: %{public}zu", argc);
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+                                      "Input parameter is missing or invalid"));
+        return NapiGetUndefined(env);
+    }
+    bool isMobileAppInPadLayoutFullScreen = false;
+    if (!ConvertFromJsValue(env, argv[ARG_INDEX_0], isMobileAppInPadLayoutFullScreen)) {
+        TLOGE(WmsLogTag::WMS_SCB, "Failed to convert parameter to enable");
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+                                      "Input parameter is missing or invalid"));
+        return NapiGetUndefined(env);
+    }
+    auto session = weakSession_.promote();
+    if (session == nullptr) {
+        TLOGE(WmsLogTag::WMS_SCB, "session is nullptr, id:%{public}d", persistentId_);
+        return NapiGetUndefined(env);
+    }
+    session->SetMobileAppInPadLayoutFullScreen(isMobileAppInPadLayoutFullScreen);
+    return NapiGetUndefined(env);
+}
+
 napi_value JsSceneSession::OnSetPcAppInpadSpecificSystemBarInvisible(napi_env env, napi_callback_info info)
 {
     size_t argc = ARGC_FOUR;
@@ -8126,5 +8164,14 @@ void JsSceneSession::OnAnimateToTargetProperty(const WindowAnimationProperty& an
         napi_value argv[] = { jsAnimationProperty, jsAnimationOption };
         napi_call_function(env, NapiGetUndefined(env), jsCallback->GetNapiValue(), ArraySize(argv), argv, nullptr);
     }, __func__);
+}
+
+
+void JsSceneSession::AddRequestTaskInfo(sptr<SceneSession> sceneSession,
+    SessionInfo& info, bool needAddRequestInfo)
+{
+    if (needAddRequestInfo && sceneSession != nullptr) {
+        SceneSessionManager::GetInstance().AddRequestTaskInfo(sceneSession->GetPersistentId(), info);
+    }
 }
 } // namespace OHOS::Rosen

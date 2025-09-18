@@ -100,6 +100,22 @@ void MyLogCallback(const LogType type, const LogLevel level, const unsigned int 
 }
 
 /**
+ * @tc.name: GetPrimaryDisplayId
+ * @tc.desc: success
+ * @tc.type: FUNC
+ */
+HWTEST_F(DisplayManagerTest, GetPrimaryDisplayId, TestSize.Level1)
+{
+    auto ret = DisplayManager::GetInstance().GetPrimaryDisplayId();
+    auto display = DisplayManager::GetInstance().GetPrimaryDisplaySync();
+    if (!display) {
+        GTEST_SKIP();
+    } else {
+        EXPECT_EQ(ret, display->GetDisplayInfo()->GetDisplayId());
+    }
+}
+
+/**
  * @tc.name: Freeze01
  * @tc.desc: success
  * @tc.type: FUNC
@@ -2771,7 +2787,7 @@ HWTEST_F(DisplayManagerTest, GetPrimaryDisplaySystemDpi, TestSize.Level1)
 {
     float dpi = SingletonContainer::Get<DisplayManager>().GetPrimaryDisplaySystemDpi();
     SingletonContainer::Get<DisplayManagerAdapter>().InitDMSProxy();
-    sptr<DisplayInfo> displayInfo = new DisplayInfo();
+    sptr<DisplayInfo> displayInfo = SingletonContainer::Get<DisplayManagerAdapter>().GetPrimaryDisplayInfo();
     ASSERT_NE(displayInfo, nullptr);
     float primaryDisplaySystemDpi = displayInfo->GetDefaultVirtualPixelRatio();
     EXPECT_EQ(dpi, primaryDisplaySystemDpi);

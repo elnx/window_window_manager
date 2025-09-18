@@ -432,9 +432,10 @@ WSError SceneSession::ForegroundTask(const sptr<WindowSessionProperty>& property
             return ret;
         }
         session->NotifySingleHandTransformChange(session->GetSingleHandTransform());
-        auto leashWinSurfaceNode = session->GetLeashWinSurfaceNode();
+        auto leashWinSurfaceNode = session->GetLeashWinShadowSurfaceNode();
         if (leashWinSurfaceNode && sessionProperty) {
             bool lastPrivacyMode = sessionProperty->GetPrivacyMode() || sessionProperty->GetSystemPrivacyMode();
+            AutoRSTransaction trans(session->GetRSLeashWinShadowContext());
             leashWinSurfaceNode->SetSecurityLayer(lastPrivacyMode);
         }
         session->MarkAvoidAreaAsDirty();
@@ -450,8 +451,7 @@ WSError SceneSession::ForegroundTask(const sptr<WindowSessionProperty>& property
             session->specificCallback_->onHandleSecureSessionShouldHide_(session);
             session->UpdateGestureBackEnabled();
         } else {
-            TLOGNI(WmsLogTag::WMS_LIFE,
-                "%{public}s foreground specific callback does not take effect, callback function null", where);
+            TLOGNI(WmsLogTag::WMS_LIFE, "%{public}s foreground specific callback is null", where);
         }
         auto leashWinShadowSurfaceNode = session->GetLeashWinShadowSurfaceNode();
         if (session->isUIFirstEnabled_ && leashWinShadowSurfaceNode) {
@@ -1219,14 +1219,21 @@ void SceneSession::NotifyUpdateAppUseControl(ControlAppType type, const ControlI
         session->appUseControlMap_[type] = controlInfo;
         if (session->onUpdateAppUseControlFunc_) {
             bool isAppUseControl = (controlInfo.isNeedControl && !controlInfo.isControlRecentOnly);
+            bool isAppUseControlChanged = (session->isAppUseControl_ != isAppUseControl);
             session->isAppUseControl_ = isAppUseControl;
             session->onUpdateAppUseControlFunc_(type, controlInfo.isNeedControl, controlInfo.isControlRecentOnly);
             if (session->sessionStage_ == nullptr || type == ControlAppType::PRIVACY_WINDOW) {
                 TLOGNW(WmsLogTag::WMS_LIFE, "%{public}s sessionStage is nullptr or privacy mode control", where);
                 return;
             }
-            TLOGNI(WmsLogTag::WMS_LIFE, "%{public}s isAppUseControl: %{public}d, persistentId: %{public}d", where,
-                isAppUseControl, session->GetPersistentId());
+            auto state = session->GetSessionState();
+            TLOGNI(WmsLogTag::WMS_LIFE,
+                "%{public}s isAppUseControl: %{public}d, persistentId: %{public}d, state: %{public}d, "
+                "isAppUseControlChanged: %{public}d", where, isAppUseControl, session->GetPersistentId(), state,
+                isAppUseControlChanged);
+            if (state == SessionState::STATE_BACKGROUND && !isAppUseControlChanged) {
+                return;
+            }
             session->sessionStage_->NotifyAppUseControlStatus(isAppUseControl);
         }
     }, __func__);
@@ -3908,7 +3915,9 @@ void SceneSession::OnMoveDragCallback(SizeChangeReason reason)
         "SceneSession::OnMoveDragCallback id:%d [%d, %d, %d, %d] reason:%u", GetPersistentId(), rect.posX_, rect.posY_,
         rect.width_, rect.height_, reason);
     if (reason == SizeChangeReason::DRAG || reason == SizeChangeReason::DRAG_END) {
-        UpdateWinRectForSystemBar(rect);
+        if (!property->IsAdaptToDragScale()) {
+            UpdateWinRectForSystemBar(rect);
+        }
     }
     HandleSubSessionCrossNode(reason);
     moveDragController_->SetTargetRect(rect);
@@ -4671,7 +4680,7 @@ void SceneSession::SetPrivacyMode(bool isPrivacy)
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "property is null");
         return;
     }
-    auto surfaceNode = GetSurfaceNode();
+    auto surfaceNode = GetShadowSurfaceNode();
     if (!surfaceNode) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "surfaceNode_ is null");
         return;
@@ -4685,10 +4694,11 @@ void SceneSession::SetPrivacyMode(bool isPrivacy)
     property->SetPrivacyMode(isPrivacy);
     property->SetSystemPrivacyMode(isPrivacy);
     {
-        AutoRSTransaction trans(GetRSUIContext());
+        AutoRSTransaction trans(GetRSShadowContext());
         surfaceNode->SetSecurityLayer(isPrivacy);
-        auto leashWinSurfaceNode = GetLeashWinSurfaceNode();
+        auto leashWinSurfaceNode = GetLeashWinShadowSurfaceNode();
         if (leashWinSurfaceNode != nullptr) {
+            AutoRSTransaction leashTrans(GetRSLeashWinShadowContext());
             leashWinSurfaceNode->SetSecurityLayer(isPrivacy);
         }
     }
@@ -4736,7 +4746,7 @@ WMError SceneSession::SetSnapshotSkip(bool isSkip)
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "property is null");
         return WMError::WM_ERROR_DESTROYED_OBJECT;
     }
-    auto surfaceNode = GetSurfaceNode();
+    auto surfaceNode = GetShadowSurfaceNode();
     if (!surfaceNode) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "surfaceNode_ is null");
         return WMError::WM_ERROR_DESTROYED_OBJECT;
@@ -4750,10 +4760,11 @@ WMError SceneSession::SetSnapshotSkip(bool isSkip)
     TLOGI(WmsLogTag::WMS_ATTRIBUTE, "winId: %{public}d, isSkip: %{public}d", GetWindowId(), isSkip);
     property->SetSnapshotSkip(isSkip);
     {
-        AutoRSTransaction trans(GetRSUIContext());
+        AutoRSTransaction trans(GetRSShadowContext());
         surfaceNode->SetSkipLayer(isSkip);
-        auto leashWinSurfaceNode = GetLeashWinSurfaceNode();
+        auto leashWinSurfaceNode = GetLeashWinShadowSurfaceNode();
         if (leashWinSurfaceNode != nullptr) {
+            AutoRSTransaction leashTrans(GetRSLeashWinShadowContext());
             leashWinSurfaceNode->SetSkipLayer(isSkip);
         }
     }
@@ -4762,7 +4773,7 @@ WMError SceneSession::SetSnapshotSkip(bool isSkip)
 
 void SceneSession::SetWatermarkEnabled(const std::string& watermarkName, bool isEnabled)
 {
-    auto surfaceNode = GetSurfaceNode();
+    auto surfaceNode = GetShadowSurfaceNode();
     if (!surfaceNode) {
         TLOGE(WmsLogTag::DEFAULT, "surfaceNode is null");
         return;
@@ -4770,9 +4781,10 @@ void SceneSession::SetWatermarkEnabled(const std::string& watermarkName, bool is
     TLOGI(WmsLogTag::DEFAULT, "watermarkName:%{public}s, isEnabled:%{public}d, wid:%{public}d",
         watermarkName.c_str(), isEnabled, GetPersistentId());
     {
-        AutoRSTransaction trans(GetRSUIContext());
+        AutoRSTransaction trans(GetRSShadowContext());
         surfaceNode->SetWatermarkEnabled(watermarkName, isEnabled);
-        if (auto leashWinSurfaceNode = GetLeashWinSurfaceNode()) {
+        if (auto leashWinSurfaceNode = GetLeashWinShadowSurfaceNode()) {
+            AutoRSTransaction leashTrans(GetRSLeashWinShadowContext());
             leashWinSurfaceNode->SetWatermarkEnabled(watermarkName, isEnabled);
         }
     }
@@ -6351,16 +6363,6 @@ WMError SceneSession::HandleActionUpdateTouchHotArea(const sptr<WindowSessionPro
         TLOGD(WmsLogTag::WMS_ATTRIBUTE, "id=%{public}d", GetPersistentId());
         specificCallback_->onWindowInfoUpdate_(GetPersistentId(), WindowUpdateType::WINDOW_UPDATE_PROPERTY);
     }
-    return WMError::WM_OK;
-}
-
-WMError SceneSession::HandleActionUpdateKeyboardTouchHotArea(const sptr<WindowSessionProperty>& property,
-    WSPropertyChangeAction action)
-{
-    if (GetWindowType() != WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT) {
-        return WMError::WM_ERROR_INVALID_TYPE;
-    }
-    GetSessionProperty()->SetKeyboardTouchHotAreas(property->GetKeyboardTouchHotAreas());
     return WMError::WM_OK;
 }
 
@@ -8672,7 +8674,7 @@ uint32_t SceneSession::GetMaxSubWindowLevel() const
 
 void SceneSession::SetColorSpace(ColorSpace colorSpace)
 {
-    auto surfaceNode = GetSurfaceNode();
+    auto surfaceNode = GetShadowSurfaceNode();
     if (!surfaceNode) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "surfaceNode is invalid");
         return;
@@ -8683,7 +8685,7 @@ void SceneSession::SetColorSpace(ColorSpace colorSpace)
         colorGamut = GraphicColorGamut::GRAPHIC_COLOR_GAMUT_DCI_P3;
     }
     {
-        AutoRSTransaction trans(GetRSUIContext());
+        AutoRSTransaction trans(GetRSShadowContext());
         surfaceNode->SetColorSpace(colorGamut);
     }
 }

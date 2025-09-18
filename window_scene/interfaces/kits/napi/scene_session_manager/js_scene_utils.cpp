@@ -1504,7 +1504,7 @@ void ProcessPendingSessionActivationResult(napi_env env, napi_value callResult,
     }
     if (resultCode >= static_cast<uint32_t>(RequestResultCode::FAIL)) {
         SceneSessionManager::GetInstance().NotifyAmsPendingSessionWhenFail(resultCode,
-            resultMessage, sessionInfo->requestId);
+            resultMessage, sessionInfo->requestId, sessionInfo->persistentId_);
     }
     TLOGI(WmsLogTag::WMS_LIFE, "persistentId:%{public}d, requestId:%{public}d,"
         "resultCode:%{public}d, resultMessage:%{public}s",
@@ -2613,7 +2613,11 @@ void MainThreadScheduler::PostMainThreadTask(Task&& localTask, std::string trace
             return;
         }
         napi_handle_scope scope = nullptr;
-        napi_open_handle_scope(env, &scope);
+        napi_status status = napi_open_handle_scope(env, &scope);
+        if (status != napi_ok || scope == nullptr) {
+            TLOGNE(WmsLogTag::WMS_MAIN, "open handle scope failed.");
+            return;
+        }
         localTask();
         napi_close_handle_scope(env, scope);
     };
