@@ -330,6 +330,48 @@ public:
         : resolvedCallback_(resolvedCallback), rejectedCallback_(rejectedCallback) {}
 };
 
+class WsNapiAsyncTask final {
+public:
+    using ExecuteCallback = std::function<void()>;
+    using CompleteCallback = std::function<void(napi_env, WsNapiAsyncTask&, int32_t)>;
+ 
+    static void Schedule(const std::string& name, napi_env env, std::unique_ptr<WsNapiAsyncTask>&& task);
+    static void ScheduleWithDefaultQos(const std::string &name, napi_env env,
+        std::unique_ptr<WsNapiAsyncTask>&& task);
+    static void ScheduleHighQos(const std::string& name, napi_env env, std::unique_ptr<WsNapiAsyncTask>&& task);
+    static void ScheduleLowQos(const std::string& name, napi_env env, std::unique_ptr<WsNapiAsyncTask>&& task);
+    bool StartWithDefaultQos(const std::string &name, napi_env env);
+ 
+    WsNapiAsyncTask(napi_deferred deferred, std::unique_ptr<ExecuteCallback>&& execute,
+        std::unique_ptr<CompleteCallback>&& complete);
+    WsNapiAsyncTask(napi_ref callbackRef, std::unique_ptr<ExecuteCallback>&& execute,
+        std::unique_ptr<CompleteCallback>&& complete);
+    ~WsNapiAsyncTask();
+ 
+    void Resolve(napi_env env, napi_value value);
+    void Reject(napi_env env, napi_value error);
+    void ResolveWithNoError(napi_env env, napi_value value);
+    void ResolveWithCustomize(napi_env env, napi_value error, napi_value value);
+    void RejectWithCustomize(napi_env env, napi_value error, napi_value value);
+private:
+    static void Execute(napi_env env, void* data);
+    static void Complete(napi_env env, napi_status status, void* data);
+ 
+    bool Start(const std::string &name, napi_env env);
+    bool StartHighQos(const std::string &name, napi_env env);
+    bool StartLowQos(const std::string &name, napi_env env);
+    bool SendNapiEvent(napi_env env, napi_event_priority eventPriority);
+ 
+    napi_deferred deferred_ = nullptr;
+    napi_ref callbackRef_ = nullptr;
+    napi_async_work work_ = nullptr;
+    std::unique_ptr<ExecuteCallback> execute_;
+    std::unique_ptr<CompleteCallback> complete_;
+    napi_env env_ = nullptr;
+};
+ 
+std::unique_ptr<WsNapiAsyncTask> CreateEmptyWsNapiAsyncTask(napi_env env, napi_value lastParam, napi_value* result);
+
     /*
      * Promise
      */
