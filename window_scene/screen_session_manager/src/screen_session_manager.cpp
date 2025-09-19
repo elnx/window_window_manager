@@ -8299,7 +8299,7 @@ void ScreenSessionManager::SetLowTemp(LowTempMode lowTemp)
 void ScreenSessionManager::NotifyFoldAngleChanged(std::vector<float> foldAngles)
 {
     {
-        std::lock_guardstd::mutex lock(lastStatusUpdateMutex_);
+        std::lock_guard<std::mutex> lock(lastStatusUpdateMutex_);
         lastFoldAngles_ = foldAngles;
     }
     ScreenSessionManagerAdapter::GetInstance().NotifyFoldAngleChanged(foldAngles);
