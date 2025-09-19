@@ -506,6 +506,33 @@ HWTEST_F(WindowSceneSessionImplTest3, SetCallingWindow, TestSize.Level1)
 }
 
 /**
+ * @tc.name: SetCallingWindow01
+ * @tc.desc: SetCallingWindow01
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest3, SetCallingWindow01, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("SetCallingWindow01");
+    sptr<WindowSceneSessionImpl> windowSceneSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+
+    windowSceneSessionImpl->hostSession_ = nullptr;
+    auto ret = windowSceneSessionImpl->SetCallingWindow(0);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, ret);
+
+    SessionInfo sessionInfo = { "CreateTestBundle0", "CreateTestModule0", "CreateTestAbility0" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    windowSceneSessionImpl->hostSession_ = session;
+    windowSceneSessionImpl->property_->SetWindowType(WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT);
+    windowSceneSessionImpl->property_->SetPersistentId(1);
+    windowSceneSessionImpl->property_->SetParentPersistentId(2);
+    windowSceneSessionImpl->state_ = WindowState::STATE_SHOWN;
+    ret = windowSceneSessionImpl->SetCallingWindow(10);
+    EXPECT_EQ(WMError::WM_OK, ret);
+    EXPECT_EQ(10, windowSceneSessionImpl->property_->callingSessionId_);
+}
+
+/**
  * @tc.name: RaiseToAppTop
  * @tc.desc: RaiseToAppTop
  * @tc.type: FUNC
