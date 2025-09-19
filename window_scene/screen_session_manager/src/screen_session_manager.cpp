@@ -2360,7 +2360,7 @@ void ScreenSessionManager::NotifyDisplayChangedByUidInner(sptr<DisplayInfo> disp
     DisplayChangeEvent event, int32_t uid)
 {
     auto task = [=] {
-        ScreenSessionManagerAdapter::GetInstance().OnDisplayChange(displayInfo, event);
+        ScreenSessionManagerAdapter::GetInstance().OnDisplayChange(displayInfo, event, uid);
     };
     taskScheduler_->PostAsyncTask(task, "NotifyDisplayChanged");
     TLOGI(WmsLogTag::DMS, "notify end");
