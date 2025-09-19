@@ -388,7 +388,7 @@ HWTEST_F(ScreenSessionManagerAgentTest, OnDisplayChangeWithoutUid, TestSize.Leve
 */
 HWTEST_F(ScreenSessionManagerAgentTest, NotifyScreenModeChange, TestSize.Level1)
 {
-    std::vector<sptr<ScreenInfo> screenInfos;
+    std::vector<sptr<ScreenInfo>> screenInfos;
     screenInfos.push_back(new ScreenInfo());
     ScreenSessionManagerAdapter ScreenSessionManagerAdapter;
     sptr<IDisplayManagerAgent> idma_ = new DisplayManagerAgentDefault();
