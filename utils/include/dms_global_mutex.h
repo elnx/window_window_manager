@@ -24,6 +24,8 @@
 #include <mutex>
 #include <sstream>
 #include <thread>
+#include <mutex>
+>>>>>>> e9ae9c6851930b76484c6730d2370c874893d9c0
 #include "window_manager_hilog.h"
 
 namespace OHOS::Rosen {
@@ -61,14 +63,31 @@ public:
     {
         bool threadLocked = --counter() >= 0;
         if (threadLocked && --counter() == 0) {
+            TLOGD(WmsLogTag::DMS, "timed_mutex:Lock acquired at time: %{public}lld",
+                std::chrono::duration_caststd::chrono::milliseconds(lockTime.time_since_epoch()).count());
+        }
+    }
+
+    ~HoldLock() {
+        if (--counter() == 0) {
+            lockTime = std::chrono::steady_clock::now();
+            TLOGD(WmsLogTag::DMS, "timed_mutex:Last instance released lock at: %{public}lld",
+            std::chrono::duration_caststd::chrono::milliseconds(lockTime.time_since_epoch()).count());
+            resMtx.unlock();
+        }
+        TLOGI(WmsLogTag::DMS, "timed_mutex:~HoldLock: %{public}d", counter())
+    }
+    static bool ForceUnlock() {
+        bool threadLocked = --counter() >= 0;
+        if (threadLocked && --counter == 0) {
             lockTime = std::chrono::steady_clock::now();
             resMtx.unlock();
         }
         return threadLocked;
     }
 
-    static void ForceLock(bool hasLock)
-    {
+    static void ForceLock(bool hasLock) {
+>>>>>>> e9ae9c6851930b76484c6730d2370c874893d9c0
         ++counter();
         if (hasLock) {
             while (!resMtx.try_lock_for(TRY_LOCK_TIMEOUT)) {
@@ -163,5 +182,4 @@ bool safe_wait_for(std::condition_variable& cv,
             task();                                       \
         },                                                \
         ##__VA_ARGS__)
-
 #endif // WINDOW_WINDOW_MANAGER_UTILS_DMS_GLOBAL_MUTEX_H

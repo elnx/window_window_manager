@@ -7343,7 +7343,8 @@ void ScreenSessionManager::OnScreenGroupChange(const std::string& trigger,
 }
 
 void ScreenSessionManager::OnScreenGroupChange(const std::string& trigger,
-    const std::vector<sptr<ScreenInfo>>& screenInfos, ScreenGroupChangeEvent groupEvent)
+                                               const sptr<IDisplayManagerAgent>& screenInfo,
+                                               ScreenGroupChangeEvent groupEvent)
 {
     ScreenSessionManagerAdapter::GetInstance().OnScreenGroupChange(trigger, screenInfos, groupEvent);
 }
@@ -7360,7 +7361,7 @@ void ScreenSessionManager::OnScreenDisconnect(ScreenId screenId)
     NotifyScreenModeChange(screenId);
 }
 
-void ScreenSessionManager::OnScreenshot(sptr<ScreenshotInfo> info)
+void ScreenSessionManager::OnScreenshot(sptr info)
 {
     ScreenSessionManagerAdapter::GetInstance().OnScreenshot(info);
 }
@@ -8322,7 +8323,7 @@ void ScreenSessionManager::SetLowTemp(LowTempMode lowTemp)
     lowTemp_ = lowTemp;
 }
 
-void ScreenSessionManager::NotifyFoldAngleChanged(std::vector<float> foldAngles)
+void ScreenSessionManager::NotifyFoldAngleChanged(std::vector foldAngles)
 {
     {
         std::lock_guardstd::mutex lock(lastStatusUpdateMutex_);
@@ -8341,7 +8342,7 @@ void ScreenSessionManager::NotifyCaptureStatusChanged(bool isCapture)
     ScreenSessionManagerAdapter::GetInstance().NotifyCaptureStatusChanged(isCapture);
 }
 
-void ScreenSessionManager::NotifyDisplayChangeInfoChanged(const sptr<DisplayChangeInfo>& info)
+void ScreenSessionManager::NotifyDisplayChangeInfoChanged(const sptr<IDisplayManagerAgent>& info)
 {
     {
         std::lock_guardstd::mutex lock(lastStatusUpdateMutex_);
