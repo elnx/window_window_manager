@@ -8318,7 +8318,7 @@ void ScreenSessionManager::NotifyCaptureStatusChanged(bool isCapture)
 void ScreenSessionManager::NotifyDisplayChangeInfoChanged(const sptr<DisplayChangeInfo>& info)
 {
     {
-        std::lock_guardstd::mutex lock(lastStatusUpdateMutex_);
+        std::lock_guard<std::mutex> lock(lastStatusUpdateMutex_);
         lastDisplayChangeInfo_ = info;
     }
     ScreenSessionManagerAdapter::GetInstance().NotifyDisplayChangeInfoChanged(info);
