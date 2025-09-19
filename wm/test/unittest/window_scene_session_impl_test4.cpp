@@ -1686,6 +1686,65 @@ HWTEST_F(WindowSceneSessionImplTest4, FindParentMainSession001, TestSize.Level1)
 }
 
 /**
+ * @tc.name: hasAncestorFloatSession
+ * @tc.desc: hasAncestorFloatSession
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest4, hasAncestorFloatSession, TestSize.Level1)
+{
+    using SessionPair = std::pair<uint64_t, sptr<WindowSessionImpl>>;
+    int32_t subWindowId = 1;
+    auto subwindow = CreateWindow("subwindow", WindowType::WINDOW_TYPE_APP_SUB_WINDOW, subWindowId);
+    subwindow->windowSessionMap_.clear();
+    subwindow->windowSessionMap_["nullptr"] = SessionPair(0, nullptr);
+    EXPECT_FALSE(subwindow->hasAncestorFloatSession(0, subwindow->windowSessionMap_);)
+
+    subwindow->windowSessionMap_["subwindow"] = SessionPair(subWindowId, subwindow);
+    EXPECT_FALSE(subwindow->hasAncestorFloatSession(subWindowId, toastWindow->windowSessionMap_));
+
+    auto window = CreateWindow("window", WindowType::WINDOW_TYPE_APP_MAIN_WINDOW, 2);
+    window->windowSessionMap_["window"] = SessionPair(window->GetPersistentId(), window);
+    subwindow->property_->SetParentPersistentId(window->GetPersistentId());
+    EXPECT_FALSE(subwindow->hasAncestorFloatSession(subWindowId, subwindow->windowSessionMap_));
+    
+    subWindowId = 3;
+    auto subWindow2 = CreateWindow("subWindow2", WindowType::WINDOW_TYPE_APP_SUB_WINDOW, subWindowId);
+    subWindow2->property_->SetParentPersistentId(subWindow->GetPersistentId());
+    subWindow2->windowSessionMap_["subWindow2"] = SessionPair(subWindowId, subWindow2);
+    EXPECT_FALSE(subwindow->hasAncestorFloatSession(subWindowId, subwindow->windowSessionMap_));
+
+    window->property_->SetWindowType(WindowType::WINDOW_TYPE_FLOAT);
+    EXPECT_TRUE(subwindow->hasAncestorFloatSession(subWindowId, subwindow->windowSessionMap_));
+    subwindow->windowSessionMap_.clear();
+}
+
+/**
+ * @tc.name: GetParentSessionAndVerify_forFloatSubWindow
+ * @tc.desc: hasAncestorFloatSession
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest4, GetParentSessionAndVerify_forFloatSubWindow, TestSize.Level1)
+{
+    using SessionPair = std::pair<uint64_t, sptr<WindowSessionImpl>>;
+    auto toastSubWindow = CreateWindow("toastSubWindow", WindowType::WINDOW_TYPE_APP_SUB_WINDOW, 1);
+    toastSubWindow->property_->AddWindowFlag(WindowFlag::WINDOW_FLAG_IS_TOAST);
+    toastSubWindow->windowSessionMap_.clear();
+    sptr<WindowSessionImpl> parentSession = nullptr;
+    auto res = toastSubWindow->GetParentSessionAndVerify(true, parentSession);
+    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, res);
+
+    auto subwindow = CreateWindow("subwindow", WindowType::WINDOW_TYPE_APP_SUB_WINDOW, 2);
+    subwindow->windowSessionMap_["subwindow"] = SessionPair(subwindow->GetPersistentId(), subwindow);
+    auto floatWindow = CreateWindow("floatWindow", WindowType::WINDOW_TYPE_FLOAT, 3);
+    window->windowSessionMap_["floatWindow"] = SessionPair(floatWindow->GetPersistentId(), floatWindow);
+    toastSubWindow->property_->SetParentPersistentId(subwindow->GetPersistentId());
+    subwindow->property_->SetParentPersistentId(floatWindow->GetPersistentId());
+    res = toastSubWindow->GetParentSessionAndVerify(true, parentSession);
+    EXPECT_EQ(WMError::WM_OK, res);
+    EXPECT_EQ(parentSession, subwindow);
+}
+
+/**
  * @tc.name: IsPcOrPadFreeMultiWindowMode
  * @tc.desc: IsPcOrPadFreeMultiWindowMode
  * @tc.type: FUNC
