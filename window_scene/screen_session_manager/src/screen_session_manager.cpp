@@ -259,7 +259,7 @@ ScreenSessionManager::ScreenSessionManager()
     if (FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()) {
         InitSecondaryDisplayPhysicalParams();
     }
-    firstSCBConnect_ = true;
+    SetFirstSCBConnect(true);
     WatchParameter(BOOTEVENT_BOOT_COMPLETED.c_str(), BootFinishedCallback, this);
 }
 
@@ -1712,6 +1712,8 @@ void ScreenSessionManager::HandleScreenDisconnectEvent(sptr<ScreenSession> scree
     if (g_isPcDevice) {
         ScreenCombination screenCombination = screenSession->GetScreenCombination();
         ReportHandleScreenEvent(ScreenEvent::DISCONNECTED, screenCombination);
+    }
+    if (g_isPcDevice || IS_SUPPORT_PC_MODE) {
         SetMultiScreenFrameControl();
     }
     if (!(screenId == SCREEN_ID_MAIN && isCoordinationFlag_ == true)) {
@@ -1747,6 +1749,7 @@ void ScreenSessionManager::HandlePhysicalMirrorDisconnect(sptr<ScreenSession> sc
     bool phyMirrorEnable)
 {
     if (phyMirrorEnable) {
+        RecoveryResolutionEffect();
         NotifyCastWhenScreenConnectChange(false);
         FreeDisplayMirrorNodeInner(screenSession);
         isPhyScreenConnected_ = false;
@@ -2624,6 +2627,144 @@ DMError ScreenSessionManager::SetResolution(ScreenId screenId, uint32_t width, u
     return DMError::DM_OK;
 }
 
+bool ScreenSessionManager::HandleResolutionEffectChange()
+{
+    TLOGI(WmsLogTag::DMS, "start");
+    if (!g_isPcDevice || FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
+        TLOGE(WmsLogTag::DMS, "not support");
+        return false;
+    }
+    sptr<ScreenSession> internalSession = nullptr;
+    sptr<ScreenSession> externalSession = nullptr;
+    bool effectFlag = false;
+    ScreenSettingHelper::GetResolutionEffect(effectFlag);
+    GetInternalAndExternalSession(internalSession, externalSession);
+    if (!internalSession || !externalSession ||
+        externalSession->GetScreenCombination() != ScreenCombination::SCREEN_MIRROR) {
+        TLOGE(WmsLogTag::DMS, "Session null or not mirror");
+        RecoveryResolutionEffect();
+        return false;
+    }
+
+    uint32_t innerWidth = internalSession->GetScreenProperty().GetScreenRealWidth();
+    uint32_t innerHeight = internalSession->GetScreenProperty().GetScreenRealHeight();
+    uint32_t externalWidth = externalSession->GetScreenProperty().GetScreenRealWidth();
+    uint32_t externalHeight = externalSession->GetScreenProperty().GetScreenRealHeight();
+    uint32_t targetWidth = innerWidth;
+    uint32_t targetHeight = innerHeight;
+    if (innerHeight == 0 || externalHeight == 0) {
+        return false;
+    }
+    float innerResolution = static_cast<float>(innerWidth) / innerHeight;
+    float externalResolution = static_cast<float>(externalWidth) / externalHeight;
+    float diffResolution = innerResolution - externalResolution;
+    if (externalResolution == 0) {
+        return false;
+    }
+    if (effectFlag && std::fabs(diffResolution) >= FLT_EPSILON) {
+        if (externalResolution > innerResolution ) {
+            targetHeight = static_cast<uint32_t>(innerWidth / externalResolution);
+        } else {
+            targetWidth = static_cast<uint32_t>(innerHeight * externalResolution);
+        }
+        curResolutionEffectEnable_.store(true);
+    } else {
+        curResolutionEffectEnable_.store(false);
+    }
+    SetResolutionEffect(internalSession->GetScreenId(), targetWidth, targetHeight);
+    return true;
+}
+
+bool ScreenSessionManager::SetResolutionEffect(ScreenId screenId,  uint32_t width, uint32_t height)
+{
+
+    if (!g_isPcDevice || FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
+        TLOGW(WmsLogTag::DMS, "not support");
+        return false;
+    }
+    TLOGI(WmsLogTag::DMS, "change resolution according to extend screen when in mirror screen combination: "
+        "%{public}" PRIu64 " %{public}d %{public}d", screenId, width, height);
+    sptr<ScreenSession> internalSession = nullptr;
+    sptr<ScreenSession> externalSession = nullptr;
+    GetInternalAndExternalSession(internalSession, externalSession);
+    if (!externalSession ||
+        externalSession->GetScreenCombination() != ScreenCombination::SCREEN_MIRROR) {
+        return false;
+    }
+    if (!internalSession || internalSession->GetScreenId() != screenId) {
+        TLOGE(WmsLogTag::DMS, "only internal session valid");
+        return false;
+    }
+    uint32_t realWidth = internalSession->GetScreenProperty().GetScreenRealWidth();
+    uint32_t realHeight = internalSession->GetScreenProperty().GetScreenRealHeight();
+    // Calculate the center position
+    DMRect toRect = {
+        std::floor((realWidth - width) / 2),
+        std::floor((realHeight - height) / 2),
+        width,
+        height
+    };
+    TLOGI(WmsLogTag::DMS, "toRect %{public}d %{public}d %{public}d %{public}d",
+        toRect.posX_, toRect.posY_, toRect.width_, toRect.height_);
+    // Setting the display area of the internal screen
+    internalSession->UpdatePropertyByResolution(toRect);
+    internalSession->PropertyChange(internalSession->GetScreenProperty(), ScreenPropertyChangeReason::CHANGE_MODE);
+    NotifyScreenChanged(internalSession->ConvertToScreenInfo(), ScreenChangeEvent::CHANGE_MODE);
+    NotifyDisplayChanged(internalSession->ConvertToDisplayInfo(), DisplayChangeEvent::DISPLAY_SIZE_CHANGED);
+    // Black out invalid area
+    auto displaynode = internalSession->GetDisplayNode();
+    displaynode->SetClipToBounds(true);
+    RSTransactionAdapter::FlushImplicitTransaction(internalSession->GetRSUIContext());
+    //Set up the external screen projection area ,all zero means turn off SetMirrorScreenVisibleRect
+    OHOS::Rect rsRect = {toRect.posX_, toRect.posY_, width, height};
+    if (!curResolutionEffectEnable_.load()) {
+        rsRect = {0, 0, 0, 0};
+    }
+    rsInterface_.SetMirrorScreenVisibleRect(externalSession->GetScreenId(), rsRect);
+    // Parameters required for multiinput cursor
+    externalSession->UpdateMirrorWidth(toRect.width_);
+    externalSession->UpdateMirrorHeight(toRect.height_);
+    NotifyScreenModeChange();
+    return true;
+}
+
+bool ScreenSessionManager::RecoveryResolutionEffect()
+{
+    TLOGI(WmsLogTag::DMS, "recovery inner and external screen resolution");
+    if (!g_isPcDevice || FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
+        TLOGW(WmsLogTag::DMS, "not support");
+        return false;
+    }
+    sptr<ScreenSession> internalSession = nullptr;
+    sptr<ScreenSession> externalSession = nullptr;
+    GetInternalAndExternalSession(internalSession, externalSession);
+    if (!curResolutionEffectEnable_.load() || !internalSession) {
+        return false;
+    }
+    DMRect RealResolutionRect = { 0, 0,
+        internalSession->GetScreenProperty().GetScreenRealWidth(),
+        internalSession->GetScreenProperty().GetScreenRealHeight()};
+    TLOGI(WmsLogTag::DMS, "RealResolutionRect %{public}d %{public}d %{public}d %{public}d",
+        RealResolutionRect.posX_, RealResolutionRect.posY_, RealResolutionRect.width_, RealResolutionRect.height_);
+    internalSession->UpdatePropertyByResolution(RealResolutionRect);
+    internalSession->PropertyChange(internalSession->GetScreenProperty(), ScreenPropertyChangeReason::CHANGE_MODE);
+    NotifyScreenChanged(internalSession->ConvertToScreenInfo(), ScreenChangeEvent::CHANGE_MODE);
+    NotifyDisplayChanged(internalSession->ConvertToDisplayInfo(), DisplayChangeEvent::DISPLAY_SIZE_CHANGED);
+    auto displaynode = internalSession->GetDisplayNode();
+    displaynode->SetClipToBounds(false);
+    RSTransactionAdapter::FlushImplicitTransaction(internalSession->GetRSUIContext());
+
+    if (externalSession) {
+        OHOS::Rect rsRect = {0, 0, 0, 0};
+        rsInterface_.SetMirrorScreenVisibleRect(externalSession->GetScreenId(), rsRect);
+        externalSession->UpdateMirrorWidth(externalSession->GetScreenProperty().GetScreenRealWidth());
+        externalSession->UpdateMirrorHeight(externalSession->GetScreenProperty().GetScreenRealHeight());
+    }
+    NotifyScreenModeChange();
+    curResolutionEffectEnable_.store(false);
+    return true;
+}
+
 DMError ScreenSessionManager::GetDensityInCurResolution(ScreenId screenId, float& virtualPixelRatio)
 {
     DmsXcollie dmsXcollie("DMS:GetDensityInCurResolution", XCOLLIE_TIMEOUT_10S);
@@ -3266,7 +3407,7 @@ sptr<ScreenSession> ScreenSessionManager::GetOrCreateScreenSession(ScreenId scre
         std::lock_guard<std::recursive_mutex> lock(screenSessionMapMutex_);
         screenSessionMap_[smsScreenId] = session;
     }
-    if (g_isPcDevice) {
+    if (g_isPcDevice || IS_SUPPORT_PC_MODE) {
         SetMultiScreenFrameControl();
     }
     screenEventTracker_.RecordEvent("create screen session success.");
@@ -4285,6 +4426,7 @@ void ScreenSessionManager::BootFinishedCallback(const char *key, const char *val
             that.foldScreenPowerInit_();
         }
         that.RegisterSettingRotationObserver();
+        that.RegisterSettingResolutionEffectObserver();
         if (that.defaultDpi) {
             auto ret = ScreenSettingHelper::SetSettingDefaultDpi(that.defaultDpi, SET_SETTING_DPI_KEY);
             if (!ret) {
@@ -4334,6 +4476,22 @@ void ScreenSessionManager::SetRotateLockedFromSettingData()
     if (ret) {
         TLOGI(WmsLogTag::DMS, "get islocked success");
         SetScreenRotationLockedFromJs(islocked);
+    }
+}
+
+void ScreenSessionManager::RegisterSettingResolutionEffectObserver()
+{
+    TLOGI(WmsLogTag::DMS, "Register Setting Observer");
+    SettingObserver::UpdateFunc updateFunc = [&](const std::string& key) { SetResolutionEffectFromSettingData(); };
+    ScreenSettingHelper::RegisterSettingResolutionEffectObserver(updateFunc);
+}
+
+void ScreenSessionManager::SetResolutionEffectFromSettingData()
+{
+    bool enable = false;
+    if (ScreenSettingHelper::GetResolutionEffect(enable)) {
+        TLOGI(WmsLogTag::DMS, "update ResolutionEffect enable: %{public}u", enable);
+        HandleResolutionEffectChange();
     }
 }
 
@@ -4648,6 +4806,7 @@ void ScreenSessionManager::UpdateScreenDirectionInfo(ScreenId screenId, const Sc
 void ScreenSessionManager::UpdateScreenRotationProperty(ScreenId screenId, const RRect& bounds, float rotation,
     ScreenPropertyChangeType screenPropertyChangeType, bool isSwitchUser)
 {
+    SetFirstSCBConnect(false);
     std::ostringstream oss;
     std::string changeType = TransferPropertyChangeTypeToString(screenPropertyChangeType);
     oss << "screenId: " << screenId << " rotation: " << rotation << " width: " << bounds.rect_.width_ \
@@ -8855,18 +9014,10 @@ bool ScreenSessionManager::HandleSwitchPcMode()
         TLOGI(WmsLogTag::DMS, "PcMode change isPcDevice true");
         g_isPcDevice = true;
         SwitchModeHandleExternalScreen(true);
-#ifdef WM_MULTI_SCREEN_CTL_ABILITY_ENABLE
-        SetMultiScreenFrameControl();
-#endif
     } else {
         TLOGI(WmsLogTag::DMS, "PadMode change isPcDevice false");
         g_isPcDevice = false;
         SwitchModeHandleExternalScreen(false);
-#ifdef WM_MULTI_SCREEN_CTL_ABILITY_ENABLE
-        TLOGI(WmsLogTag::DMS, "Disable frame rate control");
-        EventInfo event = { "VOTER_MUTIPHYSICALSCREEN", REMOVE_VOTE };
-        rsInterface_.NotifyRefreshRateEvent(event);
-#endif
     }
     return g_isPcDevice;
 }
@@ -9061,6 +9212,9 @@ void ScreenSessionManager::SwitchScbNodeHandle(int32_t newUserId, int32_t newScb
     }
     currentUserId_ = newUserId;
     currentScbPId_ = newScbPid;
+    // After switching users, the listener will become invalid and needs to be re-registered.
+    ScreenSettingHelper::UnregisterSettingResolutionEffectObserver();
+    RegisterSettingResolutionEffectObserver();
     scbSwitchCV_.notify_all();
     oldScbDisplayMode_ = GetFoldDisplayMode();
 #endif
@@ -9129,7 +9283,7 @@ void ScreenSessionManager::SetClientInner(int32_t newUserId, const sptr<IScreenS
     SwitchUserDealUserDisplayNode(newUserId);
     std::lock_guard<std::recursive_mutex> lock(screenSessionMapMutex_);
     DisplayId targetDisplay = GetUserDisplayId(newUserId);
-    bool isSuperFoldDeviceBootUp = FoldScreenStateInternel::IsSuperFoldDisplayDevice() && firstSCBConnect_;
+    bool isSuperFoldDeviceBootUp = FoldScreenStateInternel::IsSuperFoldDisplayDevice() && GetFirstSCBConnect();
     for (auto iter : screenSessionMap_) {
         if (!iter.second) {
             TLOGI(WmsLogTag::DMS, "not notify screen: %{public}" PRIu64 " to user: %{public}d", iter.first, newUserId);
@@ -9195,7 +9349,6 @@ void ScreenSessionManager::HandleScreenRotationAndBoundsWhenSetClient(sptr<Scree
             screenSession->SetDisplayBoundary(RectF(0, boundaryOffset, phyWidth, phyHeight), 0);
         }
     }
-    firstSCBConnect_ = false;
 }
 
 void ScreenSessionManager::SetPhysicalRotationClientInner(ScreenId screenId, int rotation)
@@ -9695,7 +9848,7 @@ void ScreenSessionManager::NotifyUnfreezedAgents(const int32_t& pid, const std::
         auto agents = dmAgentContainer_.GetAgentsByType(agentType);
         for (auto agent : agents) {
             int32_t agentPid = dmAgentContainer_.GetAgentPid(agent);
-            if (agentPid != pid || unfreezedPidList.count(pid) == 0) {
+            if (agent == nullptr|| agentPid != pid || unfreezedPidList.count(pid) == 0) {
                 continue;
             }
             isAgentTypeNotify = true;
@@ -9961,8 +10114,13 @@ DMError ScreenSessionManager::GetDisplayCapability(std::string& capabilitInfo)
         return GetSuperFoldCapability(capabilitInfo);
     }
 
+    bool isWidthGreaterThanHeight = false;
+    auto displayInfo = GetDefaultDisplayInfo();
+    if (displayInfo != nullptr && (displayInfo->GetWidth() > displayInfo->GetHeight())) {
+        isWidthGreaterThanHeight = true;
+    }
     std::vector<std::string> orientation = ORIENTATION_DEFAULT;
-    if (g_isPcDevice && !FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
+    if ((g_isPcDevice && !FoldScreenStateInternel::IsSuperFoldDisplayDevice()) || isWidthGreaterThanHeight) {
         orientation = {"1", "0", "3", "2"};
     }
     nlohmann::ordered_json jsonDisplayCapabilityList;
@@ -10731,6 +10889,36 @@ sptr<DisplayInfo> ScreenSessionManager::GetPrimaryDisplayInfo()
     } else {
         TLOGE(WmsLogTag::DMS, "failed");
         return nullptr;
+    }
+}
+
+DisplayId ScreenSessionManager::GetPrimaryDisplayId()
+{
+    if (!SessionPermission::IsSystemCalling() && !SessionPermission::IsStartByHdcd()) {
+        TLOGE(WmsLogTag::DMS, "permission denied! calling: %{public}s, pid: %{public}d",
+            SysCapUtil::GetClientName().c_str(),IPCSkeleton::GetCallingPid());
+        return SCREEN_ID_INVALID;
+    }
+    sptr<ScreenSession> screenSession = nullptr;
+    {
+        std::lock_guard<std::recursive_mutex> lock(screenSessionMapMutex_);
+        for (auto sessionIt : screenSessionMap_) {
+            sptr<ScreenSession> session = sessionIt.second;
+            if (session == nullptr) {
+                TLOGE(WmsLogTag::DMS, "screenSession is nullptr!");
+                continue;
+            }
+            if (!session->GetIsExtend()) {
+                TLOGD(WmsLogTag::DMS, "find primary %{public}" PRIu64, session->screenId_);
+                screenSession = session;
+                break;
+            }
+        }
+    }
+    if (screenSession && screenSession->IsScreenAvailable()) {
+        return screenSession->GetDisplayId();
+    } else {
+        return SCREEN_ID_INVALID;
     }
 }
 
@@ -11973,5 +12161,15 @@ void ScreenSessionManager::SetDuringCallState(bool value)
 {
     bool ret = ScreenSettingHelper::SetSettingDuringCallState("during_call_state", value);
     TLOGI(WmsLogTag::DMS, "set during call state to %{public}d, ret:%{public}d", value, ret);
+}
+
+bool ScreenSessionManager::GetFirstSCBConnect()
+{
+    return firstSCBConnect_;
+}
+
+void ScreenSessionManager::SetFirstSCBConnect(bool firstSCBConnect)
+{
+    firstSCBConnect_ = firstSCBConnect;
 }
 } // namespace OHOS::Rosen

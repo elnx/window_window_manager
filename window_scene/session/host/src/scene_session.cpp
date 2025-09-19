@@ -18,6 +18,7 @@
 
 #include <ability_manager_client.h>
 #include <algorithm>
+#include <atomic>
 #include <climits>
 #include "configuration.h"
 #include <hitrace_meter.h>
@@ -1219,14 +1220,21 @@ void SceneSession::NotifyUpdateAppUseControl(ControlAppType type, const ControlI
         session->appUseControlMap_[type] = controlInfo;
         if (session->onUpdateAppUseControlFunc_) {
             bool isAppUseControl = (controlInfo.isNeedControl && !controlInfo.isControlRecentOnly);
+            bool isAppUseControlChanged = (session->isAppUseControl_ != isAppUseControl);
             session->isAppUseControl_ = isAppUseControl;
             session->onUpdateAppUseControlFunc_(type, controlInfo.isNeedControl, controlInfo.isControlRecentOnly);
             if (session->sessionStage_ == nullptr || type == ControlAppType::PRIVACY_WINDOW) {
                 TLOGNW(WmsLogTag::WMS_LIFE, "%{public}s sessionStage is nullptr or privacy mode control", where);
                 return;
             }
-            TLOGNI(WmsLogTag::WMS_LIFE, "%{public}s isAppUseControl: %{public}d, persistentId: %{public}d", where,
-                isAppUseControl, session->GetPersistentId());
+            auto state = session->GetSessionState();
+            TLOGNI(WmsLogTag::WMS_LIFE,
+                "%{public}s isAppUseControl: %{public}d, persistentId: %{public}d, state: %{public}d, "
+                "isAppUseControlChanged: %{public}d", where, isAppUseControl, session->GetPersistentId(), state,
+                isAppUseControlChanged);
+            if (state == SessionState::STATE_BACKGROUND && !isAppUseControlChanged) {
+                return;
+            }
             session->sessionStage_->NotifyAppUseControlStatus(isAppUseControl);
         }
     }, __func__);
@@ -2756,7 +2764,7 @@ std::optional<ExtensionWindowEventInfo> SceneSession::GetLastModalUIExtensionEve
 
 Vector2f SceneSession::GetSessionGlobalPosition(bool useUIExtension)
 {
-    WSRect windowRect = GetSessionGlobalRect();
+    WSRect windowRect = GetSessionGlobalRectInMultiScreen();
     if (useUIExtension) {
         if (auto modalUIExtensionEventInfo = GetLastModalUIExtensionEventInfo()) {
             const auto& rect = modalUIExtensionEventInfo.value().windowRect;
@@ -3623,6 +3631,7 @@ void SceneSession::HandleMoveDragEnd(WSRect& rect, SizeChangeReason reason)
     moveDragController_->SetLastDragEndRect(rect);
     moveDragController_->ResetCrossMoveDragProperty();
     OnSessionEvent(SessionEvent::EVENT_END_MOVE);
+    RestoreGravityWhenDragEnd();
 }
 
 /**
@@ -3908,7 +3917,9 @@ void SceneSession::OnMoveDragCallback(SizeChangeReason reason)
         "SceneSession::OnMoveDragCallback id:%d [%d, %d, %d, %d] reason:%u", GetPersistentId(), rect.posX_, rect.posY_,
         rect.width_, rect.height_, reason);
     if (reason == SizeChangeReason::DRAG || reason == SizeChangeReason::DRAG_END) {
-        UpdateWinRectForSystemBar(rect);
+        if (!property->IsAdaptToDragScale()) {
+            UpdateWinRectForSystemBar(rect);
+        }
     }
     HandleSubSessionCrossNode(reason);
     moveDragController_->SetTargetRect(rect);
@@ -3966,8 +3977,11 @@ bool SceneSession::DragResizeWhenEndFilter(SizeChangeReason reason)
         if (reason == SizeChangeReason::DRAG) {
             HandleMoveDragEvent(reason);
         } else {
-            TLOGI(WmsLogTag::WMS_LAYOUT_PC, "trigger client rect change by scb");
+            TLOGI(WmsLogTag::WMS_LAYOUT_PC, "trigger client rect change by scb, "
+                "isPcOrPcMode: %{public}d", systemConfig_.IsPcWindow());
             WSRect relativeRect = moveDragController_->GetTargetRect(
+                (systemConfig_.IsPcWindow() && GetDragResizeTypeDuringDrag() == DragResizeType::RESIZE_WHEN_DRAG_END) ?
+                MoveDragController::TargetRectCoordinate::RELATED_TO_START_DISPLAY :
                 MoveDragController::TargetRectCoordinate::RELATED_TO_END_DISPLAY);
             HandleMoveDragEnd(relativeRect, reason);
             SetUIFirstSwitch(RSUIFirstSwitch::NONE);
@@ -6354,16 +6368,6 @@ WMError SceneSession::HandleActionUpdateTouchHotArea(const sptr<WindowSessionPro
         TLOGD(WmsLogTag::WMS_ATTRIBUTE, "id=%{public}d", GetPersistentId());
         specificCallback_->onWindowInfoUpdate_(GetPersistentId(), WindowUpdateType::WINDOW_UPDATE_PROPERTY);
     }
-    return WMError::WM_OK;
-}
-
-WMError SceneSession::HandleActionUpdateKeyboardTouchHotArea(const sptr<WindowSessionProperty>& property,
-    WSPropertyChangeAction action)
-{
-    if (GetWindowType() != WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT) {
-        return WMError::WM_ERROR_INVALID_TYPE;
-    }
-    GetSessionProperty()->SetKeyboardTouchHotAreas(property->GetKeyboardTouchHotAreas());
     return WMError::WM_OK;
 }
 
@@ -9460,5 +9464,73 @@ WSError SceneSession::SetFrameRectForPartialZoomInInner(const Rect& frameRect)
 void SceneSession::SetFindScenePanelRsNodeByZOrderFunc(FindScenePanelRsNodeByZOrderFunc&& func)
 {
     findScenePanelRsNodeByZOrderFunc_ = std::move(func);
+}
+
+void SceneSession::RunAfterNVsyncs(uint32_t vsyncCount, Task&& task)
+{
+    if (!requestNextVsyncFunc_) {
+        TLOGE(WmsLogTag::DEFAULT, "Could not request next vsync");
+        return;
+    }
+
+    auto vsyncCallback = std::make_shared<VsyncCallback>();
+
+    vsyncCallback->onCallback = [weakThis = wptr(this),
+                                 weakCallback = std::weak_ptr<VsyncCallback>(vsyncCallback),
+                                 count = std::make_shared<std::atomic<uint32_t>>(0),
+                                 vsyncCount,
+                                 task = std::move(task),
+                                 where = __func__](int64_t, int64_t) mutable {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::DEFAULT, "%{public}s: session is null", where);
+            return;
+        }
+
+        uint32_t current = ++(*count);
+        if (current >= vsyncCount) {
+            task();
+        } else {
+            if (!session->requestNextVsyncFunc_) {
+                TLOGE(WmsLogTag::DEFAULT, "Could not request next vsync");
+                return;
+            }
+            if (auto callback = weakCallback.lock()) {
+                session->requestNextVsyncFunc_(callback);
+            }
+        }
+    };
+
+    requestNextVsyncFunc_(vsyncCallback);
+}
+
+void SceneSession::RestoreGravityWhenDragEnd()
+{
+    // Ensure the last frame of drag rendering is completed before restoring the gravity to its pre-drag state.
+    constexpr uint32_t gravityUpdateDelayVsyncs = 2;
+    RunAfterNVsyncs(gravityUpdateDelayVsyncs, [weakSession = wptr(this), where = __func__] {
+        auto session = weakSession.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s: session is null", where);
+            return;
+        }
+
+        session->PostTask([weakSession, where] {
+            auto session = weakSession.promote();
+            if (!session) {
+                TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s: session is null", where);
+                return;
+            }
+
+            if (!session->moveDragController_) {
+                TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s: moveDragController is null", where);
+                return;
+            }
+
+            session->moveDragController_->RestoreToPreDragGravity(session->GetSurfaceNode());
+            TLOGNI(WmsLogTag::WMS_LAYOUT, "%{public}s: Restore gravity completed, windowId: %{public}d",
+                where, session->GetPersistentId());
+        }, where);
+    });
 }
 } // namespace OHOS::Rosen
