@@ -585,7 +585,7 @@ DMError ScreenSessionManager::RegisterDisplayManagerAgent(
             uidAndPidMap_[uid] = pid;
         }
     }
-    return ScreenSessionManagerAdapter::GetInstance()dmAgentContainer_.RegisterAgent(displayManagerAgent, type) ? DMError::DM_OK :DMError::DM_ERROR_NULLPTR;
+    return dmAgentContainer_.RegisterAgent(displayManagerAgent, type) ? DMError::DM_OK :DMError::DM_ERROR_NULLPTR;
 }
 
 DMError ScreenSessionManager::UnregisterDisplayManagerAgent(
@@ -2359,8 +2359,34 @@ void ScreenSessionManager::NotifyDisplayChangedByUid(const std::map<ScreenId, sp
 void ScreenSessionManager::NotifyDisplayChangedByUidInner(sptr<DisplayInfo> displayInfo,
     DisplayChangeEvent event, int32_t uid)
 {
+    if (displayInfo == nullptr) {
+        TLOGE(WmsLogTag::DMS, "displayInfo is nullptr.");
+        return;
+    }
     auto task = [=] {
-        ScreenSessionManagerAdapter::GetInstance().OnDisplayChange(displayInfo, event, uid);
+        auto agents = dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::DISPLAY_EVENT_LISTENER);
+        if (event == DisplayChangeEvent::UPDATE_REFRESHRATE) {
+            TLOGND(WmsLogTag::DMS, "evevt:%{public}d, displayId:%{public}" PRIu64", agent size: %{public}u",
+                event, displayInfo->GetDisplayId(), static_cast<uint32_t>(agents.size()));
+        } else {
+            TLOGNI(WmsLogTag::DMS, "evevt:%{public}d, displayId:%{public}" PRIu64", agent size: %{public}u",
+                event, displayInfo->GetDisplayId(), static_cast<uint32_t>(agents.size()));
+        }
+        if (agents.empty()) {
+            return;
+        }
+        auto iter = uidAndPidMap_.find(uid);
+        for (const auto& agent : agents) {
+            int32_t agentPid = dmAgentContainer_.GetAgentPid(agent);
+            if (iter == uidAndPidMap_.end() || iter->second != agentPid) {
+                TLOGND(WmsLogTag::DMS, "no notify");
+                continue;
+            }
+            if (!IsFreezed(agentPid, DisplayManagerAgentType::DISPLAY_EVENT_LISTENER)) {
+                agent->OnDisplayChange(displayInfo, event);
+                TLOGND(WmsLogTag::DMS, "notify, uid:%{public}d, pid: %{public}d", uid, agentPid);
+            }
+        }
     };
     taskScheduler_->PostAsyncTask(task, "NotifyDisplayChanged");
     TLOGI(WmsLogTag::DMS, "notify end");
@@ -7317,8 +7343,7 @@ void ScreenSessionManager::OnScreenGroupChange(const std::string& trigger,
 }
 
 void ScreenSessionManager::OnScreenGroupChange(const std::string& trigger,
-                                               const sptr<IDisplayManagerAgent>& screenInfo,
-                                               ScreenGroupChangeEvent groupEvent)
+    const std::vector<sptr<ScreenInfo>>& screenInfos, ScreenGroupChangeEvent groupEvent)
 {
     ScreenSessionManagerAdapter::GetInstance().OnScreenGroupChange(trigger, screenInfos, groupEvent);
 }
@@ -7335,7 +7360,7 @@ void ScreenSessionManager::OnScreenDisconnect(ScreenId screenId)
     NotifyScreenModeChange(screenId);
 }
 
-void ScreenSessionManager::OnScreenshot(sptr info)
+void ScreenSessionManager::OnScreenshot(sptr<ScreenshotInfo> info)
 {
     ScreenSessionManagerAdapter::GetInstance().OnScreenshot(info);
 }
@@ -8297,7 +8322,7 @@ void ScreenSessionManager::SetLowTemp(LowTempMode lowTemp)
     lowTemp_ = lowTemp;
 }
 
-void ScreenSessionManager::NotifyFoldAngleChanged(std::vector foldAngles)
+void ScreenSessionManager::NotifyFoldAngleChanged(std::vector<float> foldAngles)
 {
     {
         std::lock_guardstd::mutex lock(lastStatusUpdateMutex_);
@@ -8316,7 +8341,7 @@ void ScreenSessionManager::NotifyCaptureStatusChanged(bool isCapture)
     ScreenSessionManagerAdapter::GetInstance().NotifyCaptureStatusChanged(isCapture);
 }
 
-void ScreenSessionManager::NotifyDisplayChangeInfoChanged(const sptr<IDisplayManagerAgent>& info)
+void ScreenSessionManager::NotifyDisplayChangeInfoChanged(const sptr<DisplayChangeInfo>& info)
 {
     {
         std::lock_guardstd::mutex lock(lastStatusUpdateMutex_);
