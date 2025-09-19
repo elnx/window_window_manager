@@ -245,6 +245,7 @@ public:
     DMError SetScreenPrivacyWindowTagSwitch(ScreenId screenId, const std::vector<std::string>& privacyWindowTag,
         bool enable) override;
     void NotifySwitchUserAnimationFinish() override;
+    DMError NotifyScreenPropertyChanged(ScreenId screenId, ScreenProperty screenProperty) override;
 
 private:
     static inline BrokerDelegator<ScreenSessionManagerProxy> delegator_;
