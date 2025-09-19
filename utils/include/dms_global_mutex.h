@@ -163,5 +163,4 @@ bool safe_wait_for(std::condition_variable& cv,
             task();                                       \
         },                                                \
         ##__VA_ARGS__)
-
 #endif // WINDOW_WINDOW_MANAGER_UTILS_DMS_GLOBAL_MUTEX_H
