@@ -479,8 +479,14 @@ void SecondaryDisplayFoldPolicy::ChangeSuperScreenDisplayMode(sptr<ScreenSession
         }
     }
     SetSecondaryDisplayModeChangeStatus(true);
-    SendPropertyChangeResult(screenSession, SCREEN_ID_FULL, ScreenPropertyChangeReason::FOLD_SCREEN_EXPAND,
-        displayMode);
+    if (ScreenSessionManager::GetInstance().GetClientProxy()) {
+        SendPropertyChangeResult(screenSession, SCREEN_ID_FULL, ScreenPropertyChangeReason::FOLD_SCREEN_EXPAND,
+            displayMode);
+    } else {
+        SendClientPropertyChangeResult(screenSession, SCREEN_ID_FULL, ScreenPropertyChangeReason::FOLD_SCREEN_EXPAND,
+            displayMode);
+    }
+
     if (currentDisplayMode_ != displayMode) {
         if ((currentDisplayMode_ == FoldDisplayMode::GLOBAL_FULL && displayMode == FoldDisplayMode::FULL) ||
             (currentDisplayMode_ == FoldDisplayMode::FULL && displayMode == FoldDisplayMode::MAIN) ||
@@ -559,6 +565,56 @@ void SecondaryDisplayFoldPolicy::SendPropertyChangeResult(sptr<ScreenSession> sc
     TLOGI(WmsLogTag::DMS, "screenBounds : width_= %{public}f, height_= %{public}f",
         screenSession->GetScreenProperty().GetBounds().rect_.width_,
         screenSession->GetScreenProperty().GetBounds().rect_.height_);
+}
+
+void SecondaryDisplayFoldPolicy::SendPropertyChangeResult(sptr<ScreenSession> screenSession, ScreenId screenId,
+    ScreenPropertyChangeReason reason, FoldDisplayMode displayMode)
+{
+    std::lock_guard<std::recursive_mutex> lock_info(displayInfoMutex_);
+    screenProperty_ = ScreenSessionManager::GetInstance().GetPhyScreenProperty(screenId);
+    bool isNeedNotifyFoldProperty = true;
+    bool isNeedToSetSwitch = true;
+    switch (displayMode) {
+        case FoldDisplayMode::FULL: {
+            if (currentDisplayMode_ == FoldDisplayMode::COORDINATION) {
+                if (currentFoldStatus_ == FoldStatus::EXPAND) {
+                    isNeedToSetSwitch = false;
+                    isNeedNotifyFoldProperty = false;
+                }
+                CloseCoordinationScreen();
+            }
+            SetStatusFullActiveRectAndTpFeature(screenSession, screenProperty_, isNeedToSetSwitch);
+            break;
+        }
+        case FoldDisplayMode::MAIN: {
+            if (currentDisplayMode_ == FoldDisplayMode::COORDINATION) {
+                CloseCoordinationScreen();
+            }
+            reason = ScreenPropertyChangeReason::FOLD_SCREEN_FOLDING;
+            SetStatusMainActiveRectAndTpFeature(screenSession, screenProperty_);
+            break;
+        }
+        case FoldDisplayMode::GLOBAL_FULL: {
+            if (currentDisplayMode_ == FoldDisplayMode::COORDINATION) {
+                CloseCoordinationScreen();
+            }
+            SetStatusGlobalFullActiveRectAndTpFeature(screenSession, screenProperty_);
+            break;
+        }
+        case FoldDisplayMode::COORDINATION: {
+            if (currentDisplayMode_ == FoldDisplayMode::FULL) {
+                isNeedNotifyFoldProperty = false;
+                ChangeScreenDisplayModeToCoordination();
+                SetStatusConditionalActiveRectAndTpFeature(screenProperty_);
+            }
+            break;
+        }
+        default: {
+            TLOGW(WmsLogTag::DMS, "unKnown displayMode");
+            break;
+        }
+    }
+    screenSession->NotifyFoldPropertyChange(screenProperty_, reason, displayMode);
 }
 
 void SecondaryDisplayFoldPolicy::SetStatusFullActiveRectAndTpFeature(const sptr<ScreenSession>& screenSession,

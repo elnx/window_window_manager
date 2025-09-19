@@ -86,6 +86,8 @@ public:
 
     nlohmann::ordered_json GetFoldCreaseRegionJson();
 
+    void HandleSuperFoldDisplayCallback(sptr<ScreenSession> screenSession);
+
 private:
     std::atomic<SuperFoldStatus> curState_ = SuperFoldStatus::UNKNOWN;
     sptr<FoldCreaseRegion> currentSuperFoldCreaseRegion_ = nullptr;
