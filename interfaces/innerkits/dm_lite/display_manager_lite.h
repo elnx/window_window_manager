@@ -303,7 +303,7 @@ public:
      *
      * @return All display IDs.
      */
-    std::vector<DisplayId> GetAllDisplayIds();
+    std::vector<DisplayId> GetAllDisplayIds(int32_t userId = -1);
 
     /**
      * @brief Get virtual screen flag.
