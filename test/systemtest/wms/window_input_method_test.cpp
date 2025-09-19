@@ -78,10 +78,11 @@ HWTEST_F(WindowInputMethodTest, ShowKeyboard01, TestSize.Level1)
     };
     const sptr<Window>& fullWindow = Utils::CreateTestWindow(windowInfo);
     ASSERT_NE(nullptr, fullWindow);
+    uint32_t callingWindowId = 3;
     KeyboardEffectOption effectOption;
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
         sleep(TEST_SLEEP_SECOND);
-        ASSERT_EQ(WMError::WM_OK, fullWindow->ShowKeyboard(effectOption));
+        ASSERT_EQ(WMError::WM_OK, fullWindow->ShowKeyboard(callingWindowId, effectOption));
         sleep(TEST_SLEEP_SECOND);
         ASSERT_EQ(WMError::WM_OK, fullWindow->ChangeKeyboardEffectOption(effectOption));
         sleep(TEST_SLEEP_SECOND);
@@ -89,7 +90,7 @@ HWTEST_F(WindowInputMethodTest, ShowKeyboard01, TestSize.Level1)
         return;
     }
     effectOption.viewMode_ = KeyboardViewMode::DARK_IMMERSIVE_MODE;
-    ASSERT_EQ(WMError::WM_OK, fullWindow->ShowKeyboard(effectOption));
+    ASSERT_EQ(WMError::WM_OK, fullWindow->ShowKeyboard(callingWindowId, effectOption));
     sleep(TEST_SLEEP_SECOND);
 
     effectOption.viewMode_ = KeyboardViewMode::LIGHT_IMMERSIVE_MODE;
