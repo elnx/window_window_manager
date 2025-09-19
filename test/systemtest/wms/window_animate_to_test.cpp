@@ -16,6 +16,7 @@
 // gtest
 #include <gtest/gtest.h>
 #include "common_test_utils.h"
+#include "../../common/mock/iremote_object_mocker.h"
 #include "modifier_render_thread/rs_modifiers_draw_thread.h"
 #include "scene_board_judgement.h"
 #include "window.h"
@@ -115,6 +116,31 @@ HWTEST_F(WindowAnimateToTest, AnimateTo02, TestSize.Level1)
     animationProperty.targetScale = 0.5f;
     ASSERT_EQ(WMError::WM_DO_NOTHING,
         WindowManager::GetInstance().AnimateTo(MAX_WINDOW_ID, animationProperty, animationOption));
+}
+
+/**
+ * @tc.name: UpdateOutline
+ * @tc.desc: test founction WindowManager::UpdateOutline.
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowAnimateToTest, UpdateOutline, TestSize.Level1)
+{
+    sptr<IRemoteObject> remoteObject = sptr<IRemoteObjectMocker>::MakeSptr();
+    OutlineParams outlineParams;
+    outlineParams.type_ = OutlineType::OUTLINE_FOR_WINDOW;
+    WMError ret = WindowManager::GetInstance().UpdateOutline(remoteObject, outlineParams);
+    EXPECT_EQ(ret, WMError::WM_OK);
+
+    bool outlineRecoverRegister = WindowManager::GetInstance().isOutlineRecoverRegistered_;
+    outlineParams.persistentIds_.push_back(1); // 1 persistentId
+    ret = WindowManager::GetInstance().UpdateOutline(remoteObject, outlineParams);
+    EXPECT_EQ(ret, WMError::WM_OK);
+
+    WindowManager::GetInstance().isOutlineRecoverRegistered_ = !outlineRecoverRegister;
+    ret = WindowManager::GetInstance().UpdateOutline(remoteObject, outlineParams);
+    EXPECT_EQ(ret, WMError::WM_OK);
+
+    WindowManager::GetInstance().isOutlineRecoverRegistered_ = outlineRecoverRegister;
 }
 } // namespace
 } // namespace Rosen

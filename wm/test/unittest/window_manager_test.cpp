@@ -2430,6 +2430,45 @@ HWTEST_F(WindowManagerTest, RemoveInstanceByUserId, TestSize.Level1)
 }
 
 /**
+ * @tc.name: UpdateOutline
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerTest, UpdateOutline, TestSize.Level1)
+{
+    OutlineParams params;
+    WMError ret = WindowManager::GetInstance().UpdateOutline(nullptr, params);
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_PARAM);
+
+    sptr<IRemoteObject> remoteObject = sptr<IRemoteObjectMocker>::MakeSptr();
+    ret = WindowManager::GetInstance().UpdateOutline(remoteObject, params);
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_PARAM);
+
+    params.type_ = OutlineType::OUTLINE_FOR_WINDOW;
+    params.outlineStyleParams_.outlineWidth_ = 0;
+    ret = WindowManager::GetInstance().UpdateOutline(remoteObject, params);
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_PARAM);
+
+    params.outlineStyleParams_.outlineWidth_ = OUTLINE_WIDTH_MAX + 1;
+    ret = WindowManager::GetInstance().UpdateOutline(remoteObject, params);
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_PARAM);
+
+    params.outlineStyleParams_.outlineWidth_ = OUTLINE_WIDTH_DEFAULT;
+    params.outlineStyleParams_.outlineShape_ = OutlineShape::OUTLINE_SHAPE_MAX;
+    ret = WindowManager::GetInstance().UpdateOutline(remoteObject, params);
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_PARAM);
+
+    params.outlineStyleParams_.outlineShape_ = OutlineShape::OUTLINE_SHAPE_FOUR_CORNER;
+    params.outlineStyleParams_.outlineColor_ = OUTLIEN_COLOR_NO_ALPHA + 1;
+    ret = WindowManager::GetInstance().UpdateOutline(remoteObject, params);
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_PARAM);
+
+    params.outlineStyleParams_.outlineColor_ = OUTLIEN_COLOR_NO_ALPHA - 1;
+    ret = WindowManager::GetInstance().UpdateOutline(remoteObject, params);
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_PERMISSION);
+}
+
+/**
  * @tc.name: RegisterWMSConnectionChangedListener
  * @tc.desc: normal function
  * @tc.type: FUNC
