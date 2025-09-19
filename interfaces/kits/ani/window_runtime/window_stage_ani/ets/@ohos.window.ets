@@ -1201,14 +1201,14 @@ export interface Configuration {
     ctx?: BaseContext;
 
     /**
-     * Indicates display ID.
+     * Indicates display id.
      *
      * @type { ?number }
      * @syscap SystemCapability.WindowManager.WindowManager.Core
      * @since 9
      */
     /**
-     * Indicates display ID.
+     * Indicates display id.
      *
      * @type { ?long }
      * @syscap SystemCapability.WindowManager.WindowManager.Core
@@ -1218,14 +1218,14 @@ export interface Configuration {
     displayId?: long;
 
     /**
-     * Indicates Parent window id
+     * Indicates parent window id
      *
      * @type { ?int }
      * @syscap SystemCapability.WindowManager.WindowManager.Core
      * @since 9
      */
     /**
-     * Indicates Parent window id
+     * Indicates parent window id
      *
      * @type { ?int }
      * @syscap SystemCapability.WindowManager.WindowManager.Core
@@ -1235,7 +1235,7 @@ export interface Configuration {
     parentId?: int;
 
     /**
-     * Indicates whether enable window decor, only support dialog, The default value is false.
+     * Indicates whether enable window decor, only support dialog, the default value is false.
      *
      * @type { ?boolean }
      * @syscap SystemCapability.Window.SessionManager
