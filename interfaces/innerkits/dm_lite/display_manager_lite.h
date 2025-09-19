@@ -146,7 +146,7 @@ public:
      *
      * @return Default display object.
      */
-    sptr<DisplayLite> GetDefaultDisplay(int32_t userId = CONCURRENT_USER_ID_DEFAULT);
+    sptr<DisplayLite> GetDefaultDisplay();
 
     /**
      * @brief Check whether the device is foldable.
@@ -296,14 +296,14 @@ public:
      *
      * @return Default display id.
      */
-    DisplayId GetDefaultDisplayId(int32_t userId = CONCURRENT_USER_ID_DEFAULT);
+    DisplayId GetDefaultDisplayId();
 
     /**
      * @brief Get IDs of all displays.
      *
      * @return All display IDs.
      */
-    std::vector<DisplayId> GetAllDisplayIds(int32_t userId = CONCURRENT_USER_ID_DEFAULT);
+    std::vector<DisplayId> GetAllDisplayIds();
 
     /**
      * @brief Get virtual screen flag.

@@ -25,7 +25,6 @@
 #include "screen_manager.h"
 #include "window_manager_hilog.h"
 #include "zidl/screen_session_manager_interface.h"
-#include "dms_global_mutex.h"
 
 namespace OHOS::Rosen {
 WM_IMPLEMENT_SINGLE_INSTANCE(DisplayManagerAdapter)
@@ -48,12 +47,12 @@ DMError BaseAdapter::ConvertToDMError(ErrCode errCode, int32_t dmError)
     return static_cast<DMError>(dmError);
 }
 
-sptr<DisplayInfo> DisplayManagerAdapter::GetDefaultDisplayInfo(int32_t userId)
+sptr<DisplayInfo> DisplayManagerAdapter::GetDefaultDisplayInfo()
 {
     INIT_PROXY_CHECK_RETURN(nullptr);
 
     if (screenSessionManagerServiceProxy_) {
-        return screenSessionManagerServiceProxy_->GetDefaultDisplayInfo(userId);
+        return screenSessionManagerServiceProxy_->GetDefaultDisplayInfo();
     }
 
     sptr<DisplayInfo> displayInfo;
@@ -971,13 +970,13 @@ sptr<ScreenInfo> ScreenManagerAdapter::GetScreenInfo(ScreenId screenId)
     return screenInfo;
 }
 
-std::vector<DisplayId> DisplayManagerAdapter::GetAllDisplayIds(int32_t userId)
+std::vector<DisplayId> DisplayManagerAdapter::GetAllDisplayIds()
 {
     TLOGD(WmsLogTag::DMS, "enter");
     INIT_PROXY_CHECK_RETURN(std::vector<DisplayId>());
 
     if (screenSessionManagerServiceProxy_) {
-        return screenSessionManagerServiceProxy_->GetAllDisplayIds(userId);
+        return screenSessionManagerServiceProxy_->GetAllDisplayIds();
     }
 
     std::vector<DisplayId> displayIds;

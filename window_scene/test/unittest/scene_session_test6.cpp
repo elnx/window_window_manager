@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-#include <algorithm>
 #include <gtest/gtest.h>
 #include <pointer_event.h>
 #include <transaction/rs_transaction.h>
@@ -663,12 +662,7 @@ HWTEST_F(SceneSessionTest6, GetSystemAvoidArea, Function | SmallTest | Level1)
     WSRect rect;
     AvoidArea avoidArea;
     session->GetSystemAvoidArea(rect, avoidArea);
-    int32_t statusBarHeight = session->GetStatusBarHeight();
-    auto display = DisplayManager::GetInstance().GetDefaultDisplay();
-    ASSERT_NE(display, nullptr);
-    float vpr = display->GetVirtualPixelRatio();
-    int32_t maxFloatTitleBarHeight = 40;
-    int height = std::min(static_cast<int32_t>(vpr * maxFloatTitleBarHeight), statusBarHeight);
+    int32_t height = session->GetStatusBarHeight();
     EXPECT_EQ(height, avoidArea.topRect_.height_);
 
     auto task = [](DisplayId displayId, WSRect& barArea) {
@@ -1216,33 +1210,6 @@ HWTEST_F(SceneSessionTest6, TestUpdateGlobalDisplayRectFromClient, Function | Sm
         auto result = session->UpdateGlobalDisplayRectFromClient(newRect, SizeChangeReason::MOVE);
         EXPECT_EQ(result, WSError::WS_OK);
     }
-}
-
-/**
- * @tc.name: PatchAINavigationBarArea
- * @tc.desc: PatchAINavigationBarArea
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionTest6, PatchAINavigationBarArea, Function | SmallTest | Level1)
-{
-    SessionInfo info;
-    sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
-    AvoidArea avoidArea;
-    AvoidArea avoidAreaEmpty;
-    Rect rect = { 600, 2710, 500, 10 };
-    session->PatchAINavigationBarArea(avoidArea);
-    EXPECT_EQ(avoidArea, avoidAreaEmpty);
-    avoidArea.topRect_ = { 600, 2710, 500, 10 };
-    session->PatchAINavigationBarArea(avoidArea);
-    EXPECT_EQ(avoidArea.bottomRect_, rect);
-    avoidArea.topRect_ = { 0, 0, 0, 0 };
-    avoidArea.leftRect_ = { 600, 2710, 500, 10 };
-    session->PatchAINavigationBarArea(avoidArea);
-    EXPECT_EQ(avoidArea.bottomRect_, rect);
-    avoidArea.leftRect_ = { 0, 0, 0, 0 };
-    avoidArea.rightRect_ = { 600, 2710, 500, 10 };
-    session->PatchAINavigationBarArea(avoidArea);
-    EXPECT_EQ(avoidArea.bottomRect_, rect);
 }
 
 /**

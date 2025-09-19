@@ -2767,59 +2767,6 @@ WSError SceneSessionManagerProxy::GetHostGlobalScaledRect(int32_t hostWindowId, 
     return static_cast<WSError>(reply.ReadInt32());
 }
 
-WMError SceneSessionManagerProxy::ConvertToRelativeCoordinateExtended(
-    const Rect& rect, Rect& newRect, DisplayId& newDisplayId)
-{
-    TLOGD(WmsLogTag::WMS_LAYOUT, "in");
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "Write interface token failed.");
-        return WMError::WM_ERROR_IPC_FAILED;
-    }
-    if (!data.WriteInt32(rect.posX_) || !data.WriteInt32(rect.posY_) ||
-        !data.WriteUint32(rect.width_) || !data.WriteUint32(rect.height_)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to write rect");
-        return WMError::WM_ERROR_IPC_FAILED;
-    }
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        TLOGE(WmsLogTag::WMS_MULTI_WINDOW, "remote is nullptr");
-        return WMError::WM_ERROR_NULLPTR;
-    }
-    auto sendRet = remote->SendRequest(
-        static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GLOBAL_COORDINATE_TO_RELATIVE_COORDINATE),
-        data, reply, option);
-    if (sendRet != ERR_NONE) {
-        TLOGE(WmsLogTag::WMS_MULTI_WINDOW,
-            "SendRequest ConvertToRelativeCoordinateExtended failed, code: %{public}d", sendRet);
-        return WMError::WM_ERROR_IPC_FAILED;
-    }
-    int32_t posX = 0;
-    int32_t posY = 0;
-    uint32_t width = 0;
-    uint32_t height = 0;
-    if (!reply.ReadInt32(posX) || !reply.ReadInt32(posY) ||
-        !reply.ReadUint32(width) || !reply.ReadUint32(height)) {
-        TLOGE(WmsLogTag::WMS_MULTI_WINDOW, "Failed to read rect");
-        return WMError::WM_ERROR_IPC_FAILED;
-    }
-    newRect = {posX, posY, width, height};
-    uint64_t displayId = 0;
-    if (!reply.ReadUint64(displayId)) {
-        TLOGE(WmsLogTag::WMS_MULTI_WINDOW, "Failed to read displayId");
-        return WMError::WM_ERROR_IPC_FAILED;
-    }
-    newDisplayId = displayId;
-    int32_t result = 0;
-    if (!reply.ReadInt32(result)) {
-        TLOGE(WmsLogTag::WMS_MULTI_WINDOW, "Failed to read result");
-        return WMError::WM_ERROR_IPC_FAILED;
-    }
-    return static_cast<WMError>(result);
-}
-
 WSError SceneSessionManagerProxy::GetFreeMultiWindowEnableState(bool& enable)
 {
     TLOGD(WmsLogTag::WMS_MULTI_WINDOW, "in");
@@ -2846,30 +2793,31 @@ WSError SceneSessionManagerProxy::GetFreeMultiWindowEnableState(bool& enable)
     return static_cast<WSError>(reply.ReadInt32());
 }
 
-WMError SceneSessionManagerProxy::GetCallingWindowWindowStatus(int32_t persistentId, WindowStatus& windowStatus)
+WMError SceneSessionManagerProxy::GetCallingWindowWindowStatus(uint32_t callingWindowId, WindowStatus& windowStatus)
 {
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
 
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "WriteInterfaceToken failed");
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "WriteInterfaceToken failed, callingWindowId: %{public}u", callingWindowId);
         return WMError::WM_ERROR_IPC_FAILED;
     }
-    if (!data.WriteInt32(persistentId)) {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "Write windowId failed");
+    if (!data.WriteUint32(callingWindowId)) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "Write callingWindowId failed, callingWindowId: %{public}u", callingWindowId);
         return WMError::WM_ERROR_IPC_FAILED;
     }
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "remote is null");
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "remote is null, callingWindowId: %{public}u", callingWindowId);
         return WMError::WM_ERROR_IPC_FAILED;
     }
     int sendCode = remote->SendRequest(
         static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GET_WINDOW_STATUS),
         data, reply, option);
     if (sendCode != ERR_NONE) {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "SendRequest failed, code: %{public}d", sendCode);
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "SendRequest failed, code: %{public}d, callingWindowId: %{public}u",
+            sendCode, callingWindowId);
         return WMError::WM_ERROR_IPC_FAILED;
     }
     auto ret = static_cast<WMError>(reply.ReadInt32());
@@ -2879,29 +2827,30 @@ WMError SceneSessionManagerProxy::GetCallingWindowWindowStatus(int32_t persisten
     return ret;
 }
 
-WMError SceneSessionManagerProxy::GetCallingWindowRect(int32_t persistentId, Rect& rect)
+WMError SceneSessionManagerProxy::GetCallingWindowRect(uint32_t callingWindowId, Rect& rect)
 {
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "WriteInterfaceToken failed");
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "WriteInterfaceToken failed, callingWindowId: %{public}u", callingWindowId);
         return WMError::WM_ERROR_IPC_FAILED;
     }
-    if (!data.WriteInt32(persistentId)) {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "Write windowId failed");
+    if (!data.WriteUint32(callingWindowId)) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "Write callingWindowId failed, callingWindowId: %{public}u", callingWindowId);
         return WMError::WM_ERROR_IPC_FAILED;
     }
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "remote is null");
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "remote is null, callingWindowId: %{public}u", callingWindowId);
         return WMError::WM_ERROR_IPC_FAILED;
     }
     int sendCode = remote->SendRequest(
         static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GET_WINDOW_RECT),
         data, reply, option);
     if (sendCode != ERR_NONE) {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "SendRequest failed, code: %{public}d", sendCode);
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "SendRequest failed, code: %{public}d, callingWindowId: %{public}u",
+            sendCode, callingWindowId);
         return WMError::WM_ERROR_IPC_FAILED;
     }
     auto ret = static_cast<WMError>(reply.ReadInt32());
@@ -2938,33 +2887,12 @@ WMError SceneSessionManagerProxy::GetWindowModeType(WindowModeType& windowModeTy
 
 WMError SceneSessionManagerProxy::MinimizeAllAppWindows(DisplayId displayId)
 {
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        TLOGE(WmsLogTag::WMS_LIFE, "Write interfaceToken failed");
-        return WMError::WM_ERROR_IPC_FAILED;
+    if (!Permission::IsSystemCallingOrStartByHdcd(true)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Not system app, no right, displayId %{public}" PRIu64, displayId);
+        return WMError::WM_ERROR_NOT_SYSTEM_APP;
     }
-    if (!data.WriteUint64(displayId)) {
-        TLOGE(WmsLogTag::WMS_LIFE, "Write displayId failed");
-        return WMError::WM_ERROR_IPC_FAILED;
-    }
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        TLOGE(WmsLogTag::WMS_LIFE, "Remote is null");
-        return WMError::WM_ERROR_IPC_FAILED;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(
-        SceneSessionManagerMessage::TRANS_ID_MINIMIZE_ALL_WINDOW), data, reply, option) != ERR_NONE) {
-        TLOGE(WmsLogTag::WMS_LIFE, "SendRequest failed");
-        return WMError::WM_ERROR_IPC_FAILED;
-    }
-    int32_t ret = 0;
-    if (!reply.ReadInt32(ret)) {
-        TLOGE(WmsLogTag::WMS_LIFE, "Read ret failed");
-        return WMError::WM_ERROR_IPC_FAILED;
-    }
-    return static_cast<WMError>(ret);
+    TLOGE(WmsLogTag::WMS_LIFE, "Not support minimize, displayId %{public}" PRIu64, displayId);
+    return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
 }
 
 WMError SceneSessionManagerProxy::ToggleShownStateForAllAppWindows()
@@ -4074,47 +4002,6 @@ WMError SceneSessionManagerProxy::GetPiPSettingSwitchStatus(bool& switchStatus)
         return WMError::WM_ERROR_IPC_FAILED;
     }
     switchStatus = status;
-    return static_cast<WMError>(ret);
-}
-
-WMError SceneSessionManagerProxy::UpdateOutline(const sptr<IRemoteObject>& remoteObject,
-                                                const OutlineParams& outlineParams)
-{
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option(MessageOption::TF_SYNC);
-
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        TLOGE(WmsLogTag::WMS_ANIMATION, "Write interface token failed.");
-        return WMError::WM_ERROR_IPC_FAILED;
-    }
-
-    if (remoteObject == nullptr || !data.WriteRemoteObject(remoteObject)) {
-        TLOGE(WmsLogTag::WMS_ANIMATION, "Write remote object failed.");
-        return WMError::WM_ERROR_IPC_FAILED;
-    }
-
-    if (!data.WriteParcelable(&outlineParams)) {
-        TLOGE(WmsLogTag::WMS_ANIMATION, "Write outline params failed.");
-        return WMError::WM_ERROR_IPC_FAILED;
-    }
-
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        TLOGE(WmsLogTag::WMS_ANIMATION, "Remote is null.");
-        return WMError::WM_ERROR_IPC_FAILED;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_UPDATE_OUTLINE),
-        data, reply, option) != ERR_NONE) {
-        TLOGE(WmsLogTag::WMS_ANIMATION, "Send request failed.");
-        return WMError::WM_ERROR_IPC_FAILED;
-    }
-
-    int32_t ret;
-    if (!reply.ReadInt32(ret)) {
-        TLOGE(WmsLogTag::WMS_ANIMATION, "Read reply failed.");
-        return WMError::WM_ERROR_IPC_FAILED;
-    }
     return static_cast<WMError>(ret);
 }
 } // namespace OHOS::Rosen

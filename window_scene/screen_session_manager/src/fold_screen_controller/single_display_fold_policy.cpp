@@ -492,18 +492,14 @@ void SingleDisplayFoldPolicy::SendPropertyChangeResult(sptr<ScreenSession> scree
 {
     std::lock_guard<std::recursive_mutex> lock_info(displayInfoMutex_);
     screenProperty_ = ScreenSessionManager::GetInstance().GetPhyScreenProperty(screenId);
-    if (!ScreenSessionManager::GetInstance().GetClientProxy()) {
-        ScreenProperty property = screenSession->UpdatePropertyByFoldControl(screenProperty_);
-        screenSession->SetRotationAndScreenRotationOnly(Rotation::ROTATION_0);
-        screenSession->PropertyChange(property, reason);
-        TLOGI(WmsLogTag::DMS, "screenBounds : width_= %{public}f, height_= %{public}f",
-            screenSession->GetScreenProperty().GetBounds().rect_.width_,
-            screenSession->GetScreenProperty().GetBounds().rect_.height_);
-        ScreenSessionManager::GetInstance().NotifyDisplayChanged(screenSession->ConvertToDisplayInfo(),
-            DisplayChangeEvent::DISPLAY_SIZE_CHANGED);
-    } else {
-        screenSession->NotifyFoldPropertyChange(screenProperty_, reason, FoldDisplayMode::UNKNOWN);
-    }
+    ScreenProperty property = screenSession->UpdatePropertyByFoldControl(screenProperty_);
+    screenSession->SetRotationAndScreenRotationOnly(Rotation::ROTATION_0);
+    screenSession->PropertyChange(property, reason);
+    TLOGI(WmsLogTag::DMS, "screenBounds : width_= %{public}f, height_= %{public}f",
+        screenSession->GetScreenProperty().GetBounds().rect_.width_,
+        screenSession->GetScreenProperty().GetBounds().rect_.height_);
+    ScreenSessionManager::GetInstance().NotifyDisplayChanged(screenSession->ConvertToDisplayInfo(),
+        DisplayChangeEvent::DISPLAY_SIZE_CHANGED);
 }
 
 void SingleDisplayFoldPolicy::ChangeScreenDisplayModeToMainOnBootAnimation(sptr<ScreenSession> screenSession)

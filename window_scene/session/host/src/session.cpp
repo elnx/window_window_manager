@@ -385,23 +385,6 @@ void Session::SetSessionInfoWindowInputType(uint32_t windowInputType)
     NotifySessionInfoChange();
 }
 
-void Session::SetSessionInfoExpandInputFlag(uint32_t expandInputFlag)
-{
-    {
-        std::lock_guard<std::recursive_mutex> lock(sessionInfoMutex_);
-        if (sessionInfo_.expandInputFlag_ != expandInputFlag) {
-            sessionInfo_.expandInputFlag_ = expandInputFlag;
-            TLOGI(WmsLogTag::WMS_EVENT, "id:%{public}d, flag:%{public}u", GetPersistentId(), expandInputFlag);
-        }
-    }
-    NotifySessionInfoChange();
-}
-
-uint32_t Session::GetSessionInfoExpandInputFlag() const
-{
-    return sessionInfo_.expandInputFlag_;
-}
-
 void Session::SetSessionInfoWindowMode(int32_t windowMode)
 {
     sessionInfo_.windowMode = windowMode;
@@ -1626,9 +1609,6 @@ WSError Session::Disconnect(bool isFromClient, const std::string& identityToken)
     if (visibilityChangedDetectFunc_) {
         visibilityChangedDetectFunc_(GetCallingPid(), isVisible_, false);
     }
-    // If session is disconnect, clear it's outline if need.
-    OutlineStyleParams defaultParams;
-    UpdateSessionOutline(false, defaultParams);
     return WSError::WS_OK;
 }
 
@@ -2808,7 +2788,7 @@ bool Session::GetEnableAddSnapshot() const
 }
 
 void Session::SaveSnapshot(bool useFfrt, bool needPersist, std::shared_ptr<Media::PixelMap> persistentPixelMap,
-    bool updateSnapshot, LifeCycleChangeReason reason)
+    bool updateSnapshot, BackgroundReason reason)
 {
     if (scenePersistence_ == nullptr) {
         return;
@@ -2985,7 +2965,7 @@ bool Session::SupportSnapshotAllSessionStatus() const
     return (!IsPersistentImageFit() && (capacity_ != defaultCapacity));
 }
 
-SnapshotStatus Session::GetSessionSnapshotStatus(LifeCycleChangeReason reason) const
+SnapshotStatus Session::GetSessionSnapshotStatus(BackgroundReason reason) const
 {
     if (!SupportSnapshotAllSessionStatus()) {
         return defaultStatus;
@@ -2996,7 +2976,7 @@ SnapshotStatus Session::GetSessionSnapshotStatus(LifeCycleChangeReason reason) c
     } else {
         snapshotScreen = WSSnapshotHelper::GetInstance()->GetScreenStatus();
     }
-    if (reason == LifeCycleChangeReason::EXPAND_TO_FOLD_SINGLE_POCKET) {
+    if (reason == BackgroundReason::EXPAND_TO_FOLD_SINGLE_POCKET) {
         snapshotScreen = SCREEN_EXPAND;
     }
     return snapshotScreen;
@@ -3060,16 +3040,6 @@ void Session::SetClearSubSessionCallback(const NotifyClearSubSessionFunc& func)
             }
             session->clearSubSessionFunc_ = std::move(func);
         }, __func__);
-}
-
-bool Session::IsStatusBarVisible() const
-{
-    if (WindowHelper::IsMainWindow(Session::GetWindowType())) {
-        return isStatusBarVisible_;
-    } else if (WindowHelper::IsSubWindow(Session::GetWindowType())) {
-        return GetMainSession() != nullptr ? GetMainSession()->isStatusBarVisible_ : false;
-    }
-    return false;
 }
 
 void Session::SetBufferAvailableChangeListener(const NotifyBufferAvailableChangeFunc& func)
@@ -3139,6 +3109,7 @@ void Session::UnregisterSessionChangeListeners()
     sessionRectChangeFunc_ = nullptr;
     updateSessionLabelAndIconFunc_ = nullptr;
     onRaiseMainWindowAboveTarget_ = nullptr;
+    callingSessionIdChangeFunc_ = nullptr;
     WLOGFD("UnregisterSessionChangeListenser, id: %{public}d", GetPersistentId());
 }
 
@@ -3200,7 +3171,9 @@ void Session::NotifySessionStateChange(const SessionState& state)
             static_cast<uint32_t>(state), session->GetPersistentId());
         if (session->GetWindowType() == WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT &&
             session->keyboardStateChangeFunc_) {
-            session->keyboardStateChangeFunc_(state, session->GetSessionProperty()->GetKeyboardEffectOption());
+            const sptr<WindowSessionProperty>& property = session->GetSessionProperty();
+            session->keyboardStateChangeFunc_(
+                state, property->GetKeyboardEffectOption(), property->GetCallingSessionId());
         } else if (session->sessionStateChangeFunc_) {
             session->sessionStateChangeFunc_(state);
         } else {
@@ -4046,6 +4019,19 @@ void Session::SetKeyboardStateChangeListener(const NotifyKeyboardStateChangeFunc
     }, __func__);
 }
 
+void Session::SetCallingSessionIdSessionListenser(const ProcessCallingSessionIdChangeFunc&& func)
+{
+    TLOGD(WmsLogTag::DEFAULT, "in");
+    PostTask([weakThis = wptr(this), func = std::move(func), where = __func__]() {
+        auto session = weakThis.promote();
+        if (session == nullptr || func == nullptr) {
+            TLOGNE(WmsLogTag::WMS_KEYBOARD, "%{public}s session or func is null", where);
+            return;
+        }
+        session->callingSessionIdChangeFunc_ = std::move(func);
+    }, __func__);
+}
+
 void Session::NotifyOccupiedAreaChangeInfo(sptr<OccupiedAreaChangeInfo> info,
     const std::shared_ptr<RSTransaction>& rsTransaction, const Rect& callingSessionRect,
     const std::map<AvoidAreaType, AvoidArea>& avoidAreas)
@@ -4621,7 +4607,6 @@ void Session::SetIsMidScene(bool isMidScene)
             TLOGI(WmsLogTag::WMS_MULTI_WINDOW, "persistentId:%{public}d, isMidScene:%{public}d",
                 session->GetPersistentId(), isMidScene);
             session->isMidScene_ = isMidScene;
-            session->NotifySessionPropertyChange(WindowInfoKey::MID_SCENE);
         }
     }, "SetIsMidScene");
 }
@@ -4966,39 +4951,6 @@ WSError Session::NotifyClientToUpdateGlobalDisplayRect(const WSRect& rect, SizeC
         return WSError::WS_DO_NOTHING;
     }
     return sessionStage_->UpdateGlobalDisplayRectFromServer(rect, reason);
-}
-
-void Session::SetOutlineParamsChangeCallback(OutlineParamsChangeCallbackFunc&& func)
-{
-    PostTask([weakThis = wptr(this), where = __func__, func = std::move(func)] {
-        auto session = weakThis.promote();
-        if (!session || !func) {
-            TLOGNE(WmsLogTag::WMS_ANIMATION, "session or onOutlineParamsChangeCallback is null.");
-            return;
-        }
-        session->outlineParamsChangeCallback_ = std::move(func);
-        session->outlineParamsChangeCallback_(session->isOutlineEnabled_, session->outlineStyleParams_);
-    }, __func__);
-}
-
-void Session::UpdateSessionOutline(bool enabled, const OutlineStyleParams& params)
-{
-    if (enabled == isOutlineEnabled_ && params == outlineStyleParams_) {
-        TLOGD(WmsLogTag::WMS_ANIMATION, "Same outline params.");
-        return;
-    }
-    TLOGI(WmsLogTag::WMS_ANIMATION, "id: %{public}d, oldEnabled: %{public}d, oldParams: %{public}s, "
-          "newEnabled: %{public}d, newParams: %{public}s", GetPersistentId(), isOutlineEnabled_,
-          outlineStyleParams_.ToString().c_str(), enabled, params.ToString().c_str());
-    isOutlineEnabled_ = enabled;
-    outlineStyleParams_.outlineColor_ = params.outlineColor_;
-    outlineStyleParams_.outlineWidth_ = params.outlineWidth_;
-    outlineStyleParams_.outlineShape_ = params.outlineShape_;
-    if (outlineParamsChangeCallback_) {
-        outlineParamsChangeCallback_(isOutlineEnabled_, outlineStyleParams_);
-    } else {
-        TLOGI(WmsLogTag::WMS_ANIMATION, "Outline params change callback is null.");
-    }
 }
 
 std::shared_ptr<RSUIContext> Session::GetRSUIContext(const char* caller)

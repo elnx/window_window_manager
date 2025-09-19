@@ -77,7 +77,7 @@ public:
     bool CheckRectValid(const Media::Rect& rect, int32_t oriHeight, int32_t oriWidth) const;
     bool CheckSizeValid(const Media::Size& size, int32_t oriHeight, int32_t oriWidth) const;
     sptr<Display> GetDefaultDisplay();
-    sptr<Display> GetDefaultDisplaySync(int32_t userId = CONCURRENT_USER_ID_DEFAULT);
+    sptr<Display> GetDefaultDisplaySync();
     std::vector<DisplayPhysicalResolution> GetAllDisplayPhysicalResolution();
     sptr<Display> GetDisplayById(DisplayId displayId);
     sptr<DisplayInfo> GetVisibleAreaDisplayInfoById(DisplayId displayId);
@@ -641,7 +641,7 @@ sptr<Display> DisplayManager::Impl::GetDefaultDisplay()
     return displayMap_[displayId];
 }
 
-sptr<Display> DisplayManager::Impl::GetDefaultDisplaySync(int32_t userId)
+sptr<Display> DisplayManager::Impl::GetDefaultDisplaySync()
 {
     static std::chrono::steady_clock::time_point lastRequestTime = std::chrono::steady_clock::now();
     auto currentTime = std::chrono::steady_clock::now();
@@ -657,7 +657,7 @@ sptr<Display> DisplayManager::Impl::GetDefaultDisplaySync(int32_t userId)
     uint32_t retryTimes = 0;
     sptr<DisplayInfo> displayInfo = nullptr;
     while (retryTimes < MAX_RETRY_NUM) {
-        displayInfo = SingletonContainer::Get<DisplayManagerAdapter>().GetDefaultDisplayInfo(userId);
+        displayInfo = SingletonContainer::Get<DisplayManagerAdapter>().GetDefaultDisplayInfo();
         if (displayInfo != nullptr) {
             break;
         }
@@ -1050,7 +1050,7 @@ void DisplayManager::ShowDisplayIdList(bool isShowLog)
     }
 }
 
-sptr<Display> DisplayManager::GetDefaultDisplaySync(bool isFromNapi, int32_t userId)
+sptr<Display> DisplayManager::GetDefaultDisplaySync(bool isFromNapi)
 {
     if (isFromNapi) {
         sptr<Display> display = nullptr;
@@ -1065,7 +1065,7 @@ sptr<Display> DisplayManager::GetDefaultDisplaySync(bool isFromNapi, int32_t use
             TLOGI(WmsLogTag::DMS, "get displayId:%{public}" PRIu64" info nullptr.", displayId);
         }
     }
-    return pImpl_->GetDefaultDisplaySync(userId);
+    return pImpl_->GetDefaultDisplaySync();
 }
 
 bool DisplayManager::SetVirtualScreenAsDefault(ScreenId screenId)
@@ -1077,9 +1077,9 @@ bool DisplayManager::SetVirtualScreenAsDefault(ScreenId screenId)
     return pImpl_->SetVirtualScreenAsDefault(screenId);
 }
 
-std::vector<DisplayId> DisplayManager::GetAllDisplayIds(int32_t userId)
+std::vector<DisplayId> DisplayManager::GetAllDisplayIds()
 {
-    return SingletonContainer::Get<DisplayManagerAdapter>().GetAllDisplayIds(userId);
+    return SingletonContainer::Get<DisplayManagerAdapter>().GetAllDisplayIds();
 }
 
 std::vector<DisplayPhysicalResolution> DisplayManager::Impl::GetAllDisplayPhysicalResolution()
@@ -1092,11 +1092,11 @@ std::vector<DisplayPhysicalResolution> DisplayManager::GetAllDisplayPhysicalReso
     return pImpl_->GetAllDisplayPhysicalResolution();
 }
 
-std::vector<sptr<Display>> DisplayManager::GetAllDisplays(int32_t userId)
+std::vector<sptr<Display>> DisplayManager::GetAllDisplays()
 {
     TLOGD(WmsLogTag::DMS, "start");
     std::vector<sptr<Display>> res;
-    auto displayIds = GetAllDisplayIds(userId);
+    auto displayIds = GetAllDisplayIds();
     for (auto displayId : displayIds) {
         const sptr<Display> display = GetDisplayById(displayId);
         if (display != nullptr) {

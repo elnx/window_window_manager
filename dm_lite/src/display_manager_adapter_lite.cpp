@@ -90,11 +90,11 @@ bool BaseAdapterLite::InitDMSProxy()
     return true;
 }
 
-sptr<DisplayInfo> DisplayManagerAdapterLite::GetDefaultDisplayInfo(int32_t userId)
+sptr<DisplayInfo> DisplayManagerAdapterLite::GetDefaultDisplayInfo()
 {
     INIT_PROXY_CHECK_RETURN(nullptr);
 
-    return displayManagerServiceProxy_->GetDefaultDisplayInfo(userId);
+    return displayManagerServiceProxy_->GetDefaultDisplayInfo();
 }
 
 bool DisplayManagerAdapterLite::IsFoldable()
@@ -267,12 +267,12 @@ uint32_t DisplayManagerAdapterLite::GetScreenBrightness(uint64_t screenId)
     return displayManagerServiceProxy_->GetScreenBrightness(screenId);
 }
 
-std::vector<DisplayId> DisplayManagerAdapterLite::GetAllDisplayIds(int32_t userId)
+std::vector<DisplayId> DisplayManagerAdapterLite::GetAllDisplayIds()
 {
     TLOGD(WmsLogTag::DMS, "enter");
     INIT_PROXY_CHECK_RETURN(std::vector<DisplayId>());
 
-    return displayManagerServiceProxy_->GetAllDisplayIds(userId);
+    return displayManagerServiceProxy_->GetAllDisplayIds();
 }
 
 VirtualScreenFlag DisplayManagerAdapterLite::GetVirtualScreenFlag(ScreenId screenId)

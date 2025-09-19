@@ -133,6 +133,7 @@ const std::unordered_set<WindowType> INVALID_SCB_WINDOW_TYPE = {
     WindowType::WINDOW_TYPE_LAUNCHER_RECENT,
     WindowType::WINDOW_TYPE_LAUNCHER_DOCK
 };
+constexpr uint32_t MAX_SUB_WINDOW_LEVEL = 10;
 constexpr float INVALID_DEFAULT_DENSITY = 1.0f;
 constexpr uint32_t FORCE_LIMIT_MIN_FLOATING_WIDTH = 40;
 constexpr uint32_t FORCE_LIMIT_MIN_FLOATING_HEIGHT = 40;
@@ -239,39 +240,11 @@ void WindowSceneSessionImpl::AddSubWindowMapForExtensionWindow()
     }
 }
 
-bool WindowSceneSessionImpl::hasAncestorFloatSession(uint32_t parentId, const SessionMap& sessionMap)
-{
-    if (parentId == INVALID_SESSION_ID) {
-        TLOGW(WmsLogTag::WMS_SUB, "invalid parent id");
-        return false;
-    }
-    for (const auto& [_, pair] : sessionMap) {
-        auto& window = pair.second;
-        if (window && window->GetWindowId() == parentId) {
-            if (window->GetType() == WindowType::WINDOW_TYPE_FLOAT) {
-                TLOGD(WmsLogTag::WMS_SUB, "find float session, id:%{public}u", window->GetWindowId());
-                return true;
-            } else if (WindowHelper::IsSubWindow(window->GetType())) {
-                return hasAncestorFloatSession(window->GetParentId(), sessionMap);
-            }
-            return false;
-        }
-    }
-    TLOGD(WmsLogTag::WMS_SUB, "don't find float session, parentId:%{public}u", parentId);
-    return false;
-}
-
 WMError WindowSceneSessionImpl::GetParentSessionAndVerify(bool isToast, sptr<WindowSessionImpl>& parentSession)
 {
     if (isToast) {
-        auto parentWindow = GetWindowWithId(property_->GetParentId());
         std::shared_lock<std::shared_mutex> lock(windowSessionMutex_);
-        if (parentWindow && hasAncestorFloatSession(parentWindow->GetWindowId(), windowSessionMap_)) {
-            TLOGI(WmsLogTag::WMS_SUB, "parentId: %{public}u exist ancestor float window", property_->GetParentId());
-            parentSession = parentWindow;
-        } else {
-            parentSession = FindParentMainSession(property_->GetParentId(), windowSessionMap_);
-        }
+        parentSession = FindParentMainSession(property_->GetParentId(), windowSessionMap_);
     } else {
         parentSession = FindParentSessionByParentId(property_->GetParentId());
     }
@@ -342,7 +315,7 @@ WMError WindowSceneSessionImpl::CreateAndConnectSpecificSession()
         }
     } else if (WindowHelper::IsSubWindow(type)) {
         sptr<WindowSessionImpl> parentSession = nullptr;
-        auto ret = WindowSceneSessionImpl::GetParentSessionAndVerify(hasToastFlag, parentSession);
+        auto ret = WindowSceneSessionImpl::VerifySubWindowLevel(hasToastFlag, parentSession);
         if (ret != WMError::WM_OK) {
             return ret;
         }
@@ -511,7 +484,6 @@ WMError WindowSceneSessionImpl::RecoverAndReconnectSceneSession()
     } else {
         TLOGE(WmsLogTag::WMS_RECOVER, "want is nullptr!");
     }
-    property_->SetIsFullScreenInForceSplitMode(isFullScreenInForceSplit_.load());
     windowRecoverStateChangeFunc_(false, WindowRecoverState::WINDOW_START_RECONNECT);
     sptr<ISessionStage> iSessionStage(this);
     sptr<IWindowEventChannel> iWindowEventChannel = sptr<WindowEventChannel>::MakeSptr(iSessionStage);
@@ -1404,9 +1376,10 @@ WindowLimits WindowSceneSessionImpl::GetSystemSizeLimits(uint32_t displayWidth,
         systemLimits.minWidth_ = static_cast<uint32_t>(MIN_FLOATING_WIDTH * vpr);
         systemLimits.minHeight_ = static_cast<uint32_t>(MIN_FLOATING_HEIGHT * vpr);
     }
-    TLOGI(WmsLogTag::WMS_LAYOUT, "min[%{public}u,%{public}u] max[%{public}u,%{public}u] configMax:%{public}u "
-        "vpr:%{public}f", systemLimits.minWidth_, systemLimits.minHeight_, systemLimits.maxWidth_,
-        systemLimits.maxHeight_, windowSystemConfig_.maxFloatingWindowSize_, vpr);
+    TLOGI(WmsLogTag::WMS_LAYOUT, "maxWidth: %{public}u, minWidth: %{public}u, maxHeight: %{public}u, "
+        "minHeight: %{public}u, maxFloatingWindowSize: %{public}u, vpr: %{public}f", systemLimits.maxWidth_,
+        systemLimits.minWidth_, systemLimits.maxHeight_, systemLimits.minHeight_,
+        windowSystemConfig_.maxFloatingWindowSize_, vpr);
     return systemLimits;
 }
 
@@ -1690,7 +1663,7 @@ sptr<DisplayInfo> WindowSceneSessionImpl::GetDisplayInfo() const
     return display->GetDisplayInfo();
 }
 
-WMError WindowSceneSessionImpl::ShowKeyboard(KeyboardEffectOption effectOption)
+WMError WindowSceneSessionImpl::ShowKeyboard(uint32_t callingWindowId, KeyboardEffectOption effectOption)
 {
     TLOGI(WmsLogTag::WMS_KEYBOARD, "Effect option: %{public}s", effectOption.ToString().c_str());
     if (effectOption.viewMode_ >= KeyboardViewMode::VIEW_MODE_END) {
@@ -1709,6 +1682,7 @@ WMError WindowSceneSessionImpl::ShowKeyboard(KeyboardEffectOption effectOption)
         effectOption.gradientMode_ = KeyboardGradientMode::NONE;
     }
     property_->SetKeyboardEffectOption(effectOption);
+    property_->SetCallingSessionId(callingWindowId);
     return Show();
 }
 
@@ -2108,8 +2082,9 @@ void WindowSceneSessionImpl::CheckMoveConfiguration(MoveConfiguration& moveConfi
 /** @note @window.layout */
 WMError WindowSceneSessionImpl::MoveTo(int32_t x, int32_t y, bool isMoveToGlobal, MoveConfiguration moveConfiguration)
 {
-    TLOGI(WmsLogTag::WMS_LAYOUT, "Id:%{public}d MoveTo:(%{public}d %{public}d) global:%{public}d cfg:%{public}s",
-        property_->GetPersistentId(), x, y, isMoveToGlobal, moveConfiguration.ToString().c_str());
+    TLOGI(WmsLogTag::WMS_LAYOUT, "Id:%{public}d MoveTo %{public}d %{public}d isMoveToGlobal %{public}d "
+        "moveConfiguration %{public}s", property_->GetPersistentId(), x, y, isMoveToGlobal,
+        moveConfiguration.ToString().c_str());
     if (IsWindowSessionInvalid()) {
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
@@ -2130,9 +2105,11 @@ WMError WindowSceneSessionImpl::MoveTo(int32_t x, int32_t y, bool isMoveToGlobal
         }
     }
     Rect newRect = { x, y, requestRect.width_, requestRect.height_ }; // must keep x/y
-    TLOGI(WmsLogTag::WMS_LAYOUT, "Id:%{public}d state:%{public}d type:%{public}d mode:%{public}d rect:"
-        "%{public}s->%{public}s req=%{public}s", property_->GetPersistentId(), state_, GetType(), GetWindowMode(),
-        windowRect.ToString().c_str(), newRect.ToString().c_str(), requestRect.ToString().c_str());
+    TLOGI(WmsLogTag::WMS_LAYOUT, "Id:%{public}d, state: %{public}d, type: %{public}d, mode: %{public}d, requestRect: "
+        "%{public}s, windowRect: %{public}s, newRect: %{public}s",
+        property_->GetPersistentId(), state_, GetType(), GetWindowMode(), requestRect.ToString().c_str(),
+        windowRect.ToString().c_str(), newRect.ToString().c_str());
+
     property_->SetRequestRect(newRect);
 
     CheckMoveConfiguration(moveConfiguration);
@@ -3451,7 +3428,6 @@ WMError WindowSceneSessionImpl::Maximize()
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
     if (WindowHelper::IsMainWindow(GetType())) {
-        UpdateIsShowDecorInFreeMultiWindow(true);
         SetLayoutFullScreen(enableImmersiveMode_);
     }
     return WMError::WM_OK;
@@ -3495,7 +3471,6 @@ WMError WindowSceneSessionImpl::Maximize(MaximizePresentation presentation)
         case MaximizePresentation::FOLLOW_APP_IMMERSIVE_SETTING:
             break;
     }
-    UpdateIsShowDecorInFreeMultiWindow(true);
     property_->SetIsLayoutFullScreen(enableImmersiveMode_);
     auto hostSession = GetHostSession();
     CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_NULLPTR);
@@ -3542,27 +3517,8 @@ WMError WindowSceneSessionImpl::MaximizeFloating()
             return WMError::WM_OK;
         }
     }
-    MaximizeEvent(hostSession);
-    UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_MAXIMIZE_STATE);
- 
-    return WMError::WM_OK;
-}
- 
-void WindowSceneSessionImpl::MaximizeEvent(const sptr<ISession> &hostSession)
-{
-    if (hostSession == nullptr) {
-        TLOGE(WmsLogTag::WMS_LAYOUT_PC, "hostSession is nullptr");
-        return;
-    }
     if (GetGlobalMaximizeMode() != MaximizeMode::MODE_AVOID_SYSTEM_BAR) {
-        const bool isPcMode = system::GetBoolParameter("persist.sceneboard.ispcmode", false);
-        if (IsFreeMultiWindowMode() && !isPcMode && !property_->GetIsPcAppInPad() &&
-            WindowHelper::IsMainWindow(GetType())) {
-            UpdateIsShowDecorInFreeMultiWindow(false);
-            hostSession->OnSessionEvent(SessionEvent::EVENT_MAXIMIZE_FULLSCREEN);
-        } else {
-            hostSession->OnSessionEvent(SessionEvent::EVENT_MAXIMIZE);
-        }
+        hostSession->OnSessionEvent(SessionEvent::EVENT_MAXIMIZE);
         SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
         UpdateDecorEnable(true);
         property_->SetMaximizeMode(MaximizeMode::MODE_FULL_FILL);
@@ -3573,6 +3529,9 @@ void WindowSceneSessionImpl::MaximizeEvent(const sptr<ISession> &hostSession)
         UpdateDecorEnable(true);
         NotifyWindowStatusChange(GetWindowMode());
     }
+    UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_MAXIMIZE_STATE);
+
+    return WMError::WM_OK;
 }
 
 WMError WindowSceneSessionImpl::Recover()
@@ -5407,16 +5366,22 @@ WmErrorCode WindowSceneSessionImpl::KeepKeyboardOnFocus(bool keepKeyboardFlag)
     return WmErrorCode::WM_OK;
 }
 
-WMError WindowSceneSessionImpl::SetCallingWindow(uint32_t callingSessionId)
+WMError WindowSceneSessionImpl::ChangeCallingWindowId(uint32_t callingSessionId)
 {
     if (IsWindowSessionInvalid()) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "session is invalid!");
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
-    if (callingSessionId != property_->GetCallingSessionId()) {
-        TLOGI(WmsLogTag::WMS_KEYBOARD, "from %{public}d to: %{public}d",
-            property_->GetCallingSessionId(), callingSessionId);
+    WindowType type = GetType();
+    uint32_t curCallingSessionId = property_->GetCallingSessionId();
+    if (type != WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT || callingSessionId == curCallingSessionId ||
+        state_ != WindowState::STATE_SHOWN) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "set calling window id failed, type: %{public}d, newId: %{public}u,"
+            " state: %{public}d", type, callingSessionId, state_);
+        return WMError::WM_ERROR_INVALID_OPERATION;
     }
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "id: %{public}d, curId: %{public}u, newId: %{public}u",
+        property_->GetPersistentId(), curCallingSessionId, callingSessionId);
     if (auto hostSession = GetHostSession()) {
         hostSession->SetCallingSessionId(callingSessionId);
     }
@@ -5495,27 +5460,6 @@ WSError WindowSceneSessionImpl::NotifyLayoutFinishAfterWindowModeChange(WindowMo
     return WSError::WS_OK;
 }
 
-bool WindowSceneSessionImpl::ShouldSkipSupportWindowModeCheck(uint32_t windowModeSupportType, WindowMode mode)
-{
-    bool onlySupportSplitInFreeMultiWindow =
-        IsFreeMultiWindowMode() && mode == WindowMode::WINDOW_MODE_FLOATING &&
-        (WindowHelper::IsWindowModeSupported(windowModeSupportType, WindowMode::WINDOW_MODE_SPLIT_PRIMARY) ||
-         WindowHelper::IsWindowModeSupported(windowModeSupportType, WindowMode::WINDOW_MODE_SPLIT_SECONDARY)) &&
-        !WindowHelper::IsWindowModeSupported(windowModeSupportType, WindowMode::WINDOW_MODE_FULLSCREEN);
-    if (onlySupportSplitInFreeMultiWindow) {
-        return true;
-    }
-    bool isMultiWindowMode = mode == WindowMode::WINDOW_MODE_FLOATING ||
-                             mode == WindowMode::WINDOW_MODE_SPLIT_PRIMARY ||
-                             mode == WindowMode::WINDOW_MODE_SPLIT_SECONDARY;
-    bool isAvailableDevice =
-        (windowSystemConfig_.IsPhoneWindow() || windowSystemConfig_.IsPadWindow()) && !IsFreeMultiWindowMode();
-    if (isAvailableDevice && isMultiWindowMode) {
-        return true;
-    }
-    return false;
-}
-
 WSError WindowSceneSessionImpl::UpdateWindowMode(WindowMode mode)
 {
     if (IsWindowSessionInvalid()) {
@@ -5523,15 +5467,10 @@ WSError WindowSceneSessionImpl::UpdateWindowMode(WindowMode mode)
     }
     TLOGI(WmsLogTag::WMS_LAYOUT, "windowId: %{public}u, windowModeSupportType: %{public}u, mode: %{public}u",
         GetWindowId(), property_->GetWindowModeSupportType(), static_cast<uint32_t>(mode));
-    uint32_t windowModeSupportType = property_->GetWindowModeSupportType();
-    if (!WindowHelper::IsWindowModeSupported(windowModeSupportType, mode) &&
-        !ShouldSkipSupportWindowModeCheck(windowModeSupportType, mode)) {
+    if (!WindowHelper::IsWindowModeSupported(property_->GetWindowModeSupportType(), mode)) {
         WLOGFE("%{public}u do not support mode: %{public}u",
             GetWindowId(), static_cast<uint32_t>(mode));
         return WSError::WS_ERROR_INVALID_WINDOW_MODE_OR_SIZE;
-    }
-    if (mode != WindowMode::WINDOW_MODE_FULLSCREEN) {
-        UpdateIsShowDecorInFreeMultiWindow(true);
     }
     WMError ret = UpdateWindowModeImmediately(mode);
 

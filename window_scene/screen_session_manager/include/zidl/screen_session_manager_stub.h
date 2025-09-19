@@ -30,8 +30,6 @@ public:
 
     virtual int32_t OnRemoteRequest(uint32_t code, MessageParcel &data, MessageParcel &reply,
         MessageOption &option) override;
-    virtual int32_t OnRemoteRequestInner(uint32_t code, MessageParcel& data, MessageParcel& reply,
-        MessageOption& option);
 private:
     void ProcGetSnapshotByPicker(MessageParcel& reply);
     void ProcSetVirtualScreenFlag(MessageParcel& data, MessageParcel& reply);

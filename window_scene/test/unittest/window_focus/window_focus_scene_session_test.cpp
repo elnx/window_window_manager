@@ -13,8 +13,6 @@
  * limitations under the License.
  */
 #include <gtest/gtest.h>
-#include "../../../../interfaces/innerkits/dm/display_manager.h"
-#include "../../../../utils/include/display_info.h"
 #include "session/host/include/scene_session.h"
 #include "window_helper.h"
 #include "wm_common.h"
@@ -146,60 +144,79 @@ HWTEST_F(WindowFocusSceneSessionTest, IsAppOrLowerSystemSession02, TestSize.Leve
 }
 
 /**
- * @tc.name: IsBlockingFocusWindowType_SessionConfig
+ * @tc.name: IsBlockingFocusFullScreenSystemPanel_SessionConfig
  * @tc.desc: Check if the session blockingFocus and device type is qualified
  * @tc.type: FUNC
  */
-HWTEST_F(WindowFocusSceneSessionTest, IsBlockingFocusWindowType_SessionConfig, TestSize.Level1)
+HWTEST_F(WindowFocusSceneSessionTest, IsBlockingFocusFullScreenSystemPanel_SessionConfig, TestSize.Level1)
 {
     SessionInfo info;
-    info.abilityName_ = "IsBlockingFocusWindowType_SessionConfig";
-    info.bundleName_ = "IsBlockingFocusWindowType_SessionConfig";
+    info.abilityName_ = "IsBlockingFocusFullScreenSystemPanel_SessionConfig";
+    info.bundleName_ = "IsBlockingFocusFullScreenSystemPanel_SessionConfig";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
 
     sceneSession->blockingFocus_ = false;
-    EXPECT_EQ(false, sceneSession->IsBlockingFocusWindowType());
+    EXPECT_EQ(false, sceneSession->IsBlockingFocusFullScreenSystemPanel());
 
     sceneSession->blockingFocus_ = true;
     sceneSession->systemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
-    EXPECT_EQ(false, sceneSession->IsBlockingFocusWindowType());
+    EXPECT_EQ(false, sceneSession->IsBlockingFocusFullScreenSystemPanel());
 }
 
 /**
- * @tc.name: IsBlockingFocusWindowType_RectCheck
+ * @tc.name: IsBlockingFocusFullScreenSystemPanel_RectCheck
  * @tc.desc: Check if the height and width of the current session is full-screen
  * @tc.type: FUNC
  */
-HWTEST_F(WindowFocusSceneSessionTest, IsBlockingFocusWindowType_RectCheck, TestSize.Level1)
+HWTEST_F(WindowFocusSceneSessionTest, IsBlockingFocusFullScreenSystemPanel_RectCheck, TestSize.Level1)
 {
     SessionInfo info;
-    info.abilityName_ = "IsBlockingFocusWindowType_RectCheck";
-    info.bundleName_ = "IsBlockingFocusWindowType_RectCheck";
+    info.abilityName_ = "IsBlockingFocusFullScreenSystemPanel_RectCheck";
+    info.bundleName_ = "IsBlockingFocusFullScreenSystemPanel_RectCheck";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
 
     sceneSession->blockingFocus_ = true;
     sceneSession->systemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
-    constexpr DisplayId displayId = DEFAULT_DISPLAY_ID;
-    sceneSession->GetSessionProperty()->SetDisplayId(displayId);
+    constexpr DisplayId DISPLAY_ID = 0;
+    sceneSession->GetSessionProperty()->SetDisplayId(DISPLAY_ID);
 
     const WSRect rect = {0, 0, 0, 0};
     sceneSession->SetSessionRect(rect);
-
     sceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
-    EXPECT_EQ(false, sceneSession->IsBlockingFocusWindowType());
-
-    auto display = DisplayManager::GetInstance().GetDisplayById(displayId);
-    ASSERT_NE(nullptr, display);
-    auto displayInfo = display->GetDisplayInfo();
-    ASSERT_NE(nullptr, displayInfo);
-    sceneSession->SetSessionRect({0, 0, displayInfo->GetWidth(), displayInfo->GetHeight()});
-    EXPECT_EQ(true, sceneSession->IsBlockingFocusWindowType());
+    EXPECT_EQ(false, sceneSession->IsBlockingFocusFullScreenSystemPanel());
 
     sceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_PANEL);
-    EXPECT_EQ(true, sceneSession->IsBlockingFocusWindowType());
+    EXPECT_EQ(false, sceneSession->IsBlockingFocusFullScreenSystemPanel());
+}
 
-    sceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
-    EXPECT_EQ(false, sceneSession->IsBlockingFocusWindowType());
+/**
+ * @tc.name: IsAppMainWindowFullScreen
+ * @tc.desc: Check if main session of the current session is full-screen
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowFocusSceneSessionTest, IsAppMainWindowFullScreen, TestSize.Level1)
+{
+    SessionInfo subSessionInfo;
+    subSessionInfo.abilityName_ = "IsAppMainWindowFullScreen_SubSession";
+    subSessionInfo.bundleName_ = "IsAppMainWindowFullScreen_SubSession";
+    sptr<SceneSession> subSession = sptr<SceneSession>::MakeSptr(subSessionInfo, nullptr);
+
+    subSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    subSession->SetParentSession(nullptr);
+    EXPECT_EQ(false, subSession->IsAppMainWindowFullScreen());
+
+    SessionInfo mainSessionInfo;
+    mainSessionInfo.abilityName_ = "IsAppMainWindowFullScreen_MainSession";
+    mainSessionInfo.bundleName_ = "IsAppMainWindowFullScreen_MainSession";
+    sptr<SceneSession> mainSession = sptr<SceneSession>::MakeSptr(mainSessionInfo, nullptr);
+
+    mainSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    mainSession->property_->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    subSession->SetParentSession(mainSession);
+    EXPECT_EQ(false, subSession->IsAppMainWindowFullScreen());
+    
+    mainSession->property_->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
+    EXPECT_EQ(false, subSession->IsAppMainWindowFullScreen());
 }
 
 /**

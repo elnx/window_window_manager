@@ -266,10 +266,6 @@ public:
     {
         return WSError::WS_OK;
     }
-    virtual WMError ConvertToRelativeCoordinateExtended(const Rect& rect, Rect& newRect, DisplayId& newDisplayId)
-    {
-        return WMError::WM_OK;
-    }
     virtual WSError GetHostWindowRect(int32_t hostWindowId, Rect& rect)
     {
         return WSError::WS_OK;
@@ -279,11 +275,11 @@ public:
         return WSError::WS_OK;
     }
     virtual WSError GetFreeMultiWindowEnableState(bool& enable) { return WSError::WS_OK; }
-    virtual WMError GetCallingWindowWindowStatus(int32_t persistentId, WindowStatus& windowStatus)
+    virtual WMError GetCallingWindowWindowStatus(uint32_t callingWindowId, WindowStatus& windowStatus)
     {
         return WMError::WM_OK;
     }
-    virtual WMError GetCallingWindowRect(int32_t persistentId, Rect& rect)
+    virtual WMError GetCallingWindowRect(uint32_t callingWindowId, Rect& rect)
     {
         return WMError::WM_OK;
     }
@@ -354,14 +350,6 @@ public:
      * PiP Window
      */
     virtual WMError GetPiPSettingSwitchStatus(bool& switchStatus) { return WMError::WM_OK; }
-
-    /*
-     * Window outline
-     */
-    virtual WMError UpdateOutline(const sptr<IRemoteObject>& remoteObject, const OutlineParams& outlineParams)
-    {
-        return WMError::WM_OK;
-    }
 };
 }
 }

@@ -63,15 +63,15 @@ namespace uiExtensionHost {
   }
 
   class UIESize implements window.Size {
-    width: int;
-    height: int;
+    width: double;
+    height: double;
   }
 
   class UIERect implements window.Rect {
-    left: int;
-    top: int;
-    width: int;
-    height: int;
+    left: double;
+    top: double;
+    width: double;
+    height: double;
   }
 
   class UIEAvoidArea implements window.AvoidArea {

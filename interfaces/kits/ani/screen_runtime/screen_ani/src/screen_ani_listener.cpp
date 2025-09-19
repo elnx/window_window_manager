@@ -34,29 +34,34 @@ void ScreenAniListener::SetMainEventHandler()
     }
     eventHandler_ = std::make_shared<AppExecFwk::EventHandler>(mainRunner);
 }
- 
+
 void ScreenAniListener::AddCallback(const std::string& type, ani_ref callback)
 {
     TLOGI(WmsLogTag::DMS, "[ANI] AddCallback is called, type = %{public}s", type.c_str());
     if (env_ == nullptr) {
-        TLOGE(WmsLogTag::DMS, "[ANI] env nullptr");
+        TLOGE(WmsLogTag::DMS, "env_ nullptr");
         return;
     }
     std::lock_guard<std::mutex> lock(mtx_);
-    aniCallback_[type].emplace_back(callback);
-    TLOGI(WmsLogTag::DMS, "[ANI] AddCallback success aniCallback_ size: %{public}u!",
-        static_cast<uint32_t>(aniCallback_[type].size()));
+    ani_ref cbRef{};
+    if (env_->GlobalReference_Create(callback, &cbRef) != ANI_OK) {
+        TLOGE(WmsLogTag::DMS, "[ANI]create global ref fail");
+        return;
+    }
+    aniCallBack_[type].emplace_back(cbRef);
+    TLOGI(WmsLogTag::DMS, "[ANI] AddCallback success aniCallBack_ size: %{public}u!",
+        static_cast<uint32_t>(aniCallBack_[type].size()));
 }
 void ScreenAniListener::RemoveAllCallback()
 {
     std::lock_guard<std::mutex> lock(mtx_);
-    aniCallback_.clear();
+    aniCallBack_.clear();
 }
 void ScreenAniListener::RemoveCallback(ani_env* env, const std::string& type, ani_ref callback)
 {
     std::lock_guard<std::mutex> lock(mtx_);
-    auto it = aniCallback_.find(type);
-    if (it == aniCallback_.end()) {
+    auto it = aniCallBack_.find(type);
+    if (it == aniCallBack_.end()) {
         TLOGE(WmsLogTag::DMS, "[ANI] Listener no callback to remove");
         return;
     }
@@ -75,114 +80,28 @@ void ScreenAniListener::RemoveCallback(ani_env* env, const std::string& type, an
 }
 void ScreenAniListener::OnConnect(ScreenId id)
 {
-    TLOGI(WmsLogTag::DMS, "[ANI] begin, displayId: %{public}" PRIu64, id);
-    std::lock_guard<std::mutex> lock(mtx_);
-    auto thisListener = weakRef_.promote();
-    if (thisListener == nullptr) {
-        TLOGE(WmsLogTag::DMS, "[ANI] this listener is nullptr");
-        return;
-    }
-    if (aniCallback_.empty()) {
-        TLOGE(WmsLogTag::DMS, "[ANI] OnConnect not register!");
-        return;
-    }
-    auto it = aniCallback_.find(ANI_EVENT_CONNECT);
-    if (it == aniCallback_.end()) {
-        TLOGE(WmsLogTag::DMS, "[ANI] OnConnect not this event, return");
-        return;
-    }
-    std::vector<ani_ref> vec = it->second;
-    TLOGI(WmsLogTag::DMS, "vec_callback size: %{public}d", vec.size());
-    // find callbacks in vector
-    for (auto oneAniCallback : vec) {
-        if (env_ == nullptr) {
-            TLOGE(WmsLogTag::DMS, "[ANI] null env");
-            return;
-        }
-        ani_boolean undefRes = 0;
-        env_->Reference_IsUndefined(oneAniCallback, &undefRes);
-        // judge is null or undefined
-        if (undefRes) {
-            TLOGE(WmsLogTag::DMS, "[ANI] oneAniCallback is undef");
-            continue;
-        }
-
-        auto task = [env = env_, oneAniCallback, id] {
-            ScreenAniUtils::CallAniFunctionVoid(env, "@ohos.screen.screen", "screenEventCallBack",
-                "C{std.core.Object}l:", oneAniCallback, static_cast<ani_long>(id));
-        };
-        if (!eventHandler_) {
-            TLOGE(WmsLogTag::DMS, "[ANI] get main event handler failed!");
-            return;
-        }
-        eventHandler_->PostTask(std::move(task), "dms:AniScreenListener::ConnectCallBack", 0,
-            AppExecFwk::EventQueue::Priority::IMMEDIATE);
-    }
 }
 void ScreenAniListener::OnDisconnect(ScreenId id)
 {
-    TLOGI(WmsLogTag::DMS, "[ANI] begin");
-    std::lock_guard<std::mutex> lock(mtx_);
-    auto thisListener = weakRef_.promote();
-    if (thisListener == nullptr) {
-        TLOGE(WmsLogTag::DMS, "[ANI] this listener is nullptr");
-        return;
-    }
-    TLOGI(WmsLogTag::DMS, "[ANI] OnDisconnect is called, displayId: %{public}" PRIu64, id);
-    if (aniCallback_.empty()) {
-        TLOGE(WmsLogTag::DMS, "[ANI] OnDisconnect not register!");
-        return;
-    }
-    auto it = aniCallback_.find(ANI_EVENT_DISCONNECT);
-    if (it == aniCallback_.end()) {
-        TLOGE(WmsLogTag::DMS, "[ANI] OnDisconnect not this event, return");
-        return;
-    }
-    std::vector<ani_ref> vec = it->second;
-    TLOGI(WmsLogTag::DMS, "vec_callback size: %{public}d", vec.size());
-    // find callbacks in vector
-    for (auto oneAniCallback : vec) {
-        if (env_ == nullptr) {
-            TLOGE(WmsLogTag::DMS, "[ANI] null env");
-            return;
-        }
-        ani_boolean undefRes = 0;
-        env_->Reference_IsUndefined(oneAniCallback, &undefRes);
-        // judge is null or undefined
-        if (undefRes) {
-            TLOGE(WmsLogTag::DMS, "[ANI] oneAniCallback is undef");
-            continue;
-        }
-
-        auto task = [env = env_, oneAniCallback, id] {
-            ScreenAniUtils::CallAniFunctionVoid(env, "@ohos.screen.screen", "screenEventCallBack",
-                "C{std.core.Object}l:", oneAniCallback, static_cast<ani_long>(id));
-        };
-        if (!eventHandler_) {
-            TLOGE(WmsLogTag::DMS, "[ANI] get main event handler failed!");
-            return;
-        }
-        eventHandler_->PostTask(std::move(task), "dms:AniScreenListener::DisconnectCallBack", 0,
-            AppExecFwk::EventQueue::Priority::IMMEDIATE);
-    }
 }
-
+ 
+// need to implement
 void ScreenAniListener::OnChange(ScreenId id)
 {
-    TLOGI(WmsLogTag::DMS, "[ANI] begin");
+    TLOGI(WmsLogTag::DMS, "[ANI] OnChange begin");
     std::lock_guard<std::mutex> lock(mtx_);
     auto thisListener = weakRef_.promote();
     if (thisListener == nullptr) {
         TLOGE(WmsLogTag::DMS, "[ANI] this listener is nullptr");
         return;
     }
-    TLOGI(WmsLogTag::DMS, "[ANI] OnChange is called, displayId: %{public}" PRIu64, id);
-    if (aniCallback_.empty()) {
+    TLOGI(WmsLogTag::DMS, "[ANI] OnChange is called, displayId: %{public}d", static_cast<uint32_t>(id));
+    if (aniCallBack_.empty()) {
         TLOGE(WmsLogTag::DMS, "[ANI] OnChange not register!");
         return;
     }
-    auto it = aniCallback_.find(ANI_EVENT_CHANGE);
-    if (it == aniCallback_.end()) {
+    auto it = aniCallBack_.find(EVENT_CHANGE);
+    if (it == aniCallBack_.end()) {
         TLOGE(WmsLogTag::DMS, "[ANI] OnChange not this event, return");
         return;
     }
@@ -190,18 +109,18 @@ void ScreenAniListener::OnChange(ScreenId id)
     // find callbacks in vector
     for (auto oneAniCallback : vec) {
         if (env_ == nullptr) {
-            TLOGE(WmsLogTag::DMS, "[ANI] null env");
+            TLOGI(WmsLogTag::DMS, "OnDestroy: null env_");
             return;
         }
-        ani_boolean undefRes = 0;
+        ani_boolean undefRes;
         env_->Reference_IsUndefined(oneAniCallback, &undefRes);
         if (undefRes) {
             TLOGE(WmsLogTag::DMS, "[ANI] oneAniCallback undefRes, continue");
             continue;
         }
         auto task = [env = env_, oneAniCallback, id] () {
-            ScreenAniUtils::CallAniFunctionVoid(env, "@ohos.screen.screen", "screenEventCallBack",
-                "C{std.core.Object}l:", oneAniCallback, static_cast<ani_long>(id));
+            ScreenAniUtils::CallAniFunctionVoid(env, "L@ohos/screen/screen;", "screenEventCallBack",
+                "Lstd/core/Object;D:V", oneAniCallback, static_cast<ani_double>(id));
         };
         if (!eventHandler_) {
             TLOGE(WmsLogTag::DMS, "get main event handler failed!");

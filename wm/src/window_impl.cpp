@@ -150,7 +150,7 @@ void WindowImpl::InitWindowProperty(const sptr<WindowOption>& option)
     property_->SetFocusable(option->GetFocusable());
     property_->SetTouchable(option->GetTouchable());
     property_->SetDisplayId(option->GetDisplayId());
-    property_->SetCallingWindow(option->GetCallingWindow());
+    property_->ChangeCallingWindowId(option->GetCallingWindow());
     property_->SetWindowFlags(option->GetWindowFlags());
     property_->SetHitOffset(option->GetHitOffset());
     property_->SetRequestedOrientation(option->GetRequestedOrientation());
@@ -1931,7 +1931,7 @@ WMError WindowImpl::Show(uint32_t reason, bool withAnimation, bool withFocus, bo
     return ret;
 }
 
-WMError WindowImpl::ShowKeyboard(KeyboardEffectOption effectOption)
+WMError WindowImpl::ShowKeyboard(uint32_t callingWindowId, KeyboardEffectOption effectOption)
 {
     return Show();
 }
@@ -2210,12 +2210,12 @@ float WindowImpl::GetBrightness() const
     return property_->GetBrightness();
 }
 
-WMError WindowImpl::SetCallingWindow(uint32_t windowId)
+WMError WindowImpl::ChangeCallingWindowId(uint32_t windowId)
 {
     if (!IsWindowValid()) {
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
-    property_->SetCallingWindow(windowId);
+    property_->ChangeCallingWindowId(windowId);
     return UpdateProperty(PropertyChangeAction::ACTION_UPDATE_CALLING_WINDOW);
 }
 
@@ -4249,8 +4249,6 @@ void WindowImpl::NotifyBeforeDestroy(std::string windowName)
         auto uiContent = std::move(uiContent_);
         uiContent_ = nullptr;
         uiContent->Destroy();
-        TLOGI(WmsLogTag::WMS_ATTRIBUTE, "uiContent is Destroy, win=%{public}u, display=%{public}" PRIu64,
-            GetWindowId(), GetDisplayId());
     }
     if (notifyNativefunc_) {
         notifyNativefunc_(windowName);

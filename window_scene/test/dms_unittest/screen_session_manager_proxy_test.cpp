@@ -2246,25 +2246,24 @@ HWTEST_F(ScreenSessionManagerProxyTest, NotifyIsFullScreenInForceSplitMode, Test
     proxy->NotifyIsFullScreenInForceSplitMode(0, true);
     sptr<MockIRemoteObject> remoteMocker = sptr<MockIRemoteObject>::MakeSptr();
     proxy = sptr<ScreenSessionManagerProxy>::MakeSptr(remoteMocker);
-    proxy->NotifyIsFullScreenInForceSplitMode(0, true);
+    proxy->NotifyIsFullScreenInForceSplitMode(uid, true);
     remoteMocker->SetRequestResult(ERR_INVALID_DATA);
-    proxy->NotifyIsFullScreenInForceSplitMode(0, true);
+    proxy->NotifyIsFullScreenInForceSplitMode(uid, true);
     remoteMocker->SetRequestResult(ERR_NONE);
     MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
-    proxy->NotifyIsFullScreenInForceSplitMode(0, true);
+    proxy->NotifyIsFullScreenInForceSplitMode(uid, true);
     EXPECT_TRUE(logMsg.find("WriteInterfaceToken failed") != std::string::npos);
     MockMessageParcel::ClearAllErrorFlag();
 
     MockMessageParcel::SetWriteInt32ErrorFlag(true);
-    proxy->NotifyIsFullScreenInForceSplitMode(0, true);
+    proxy->NotifyIsFullScreenInForceSplitMode(uid, true);
     EXPECT_TRUE(logMsg.find("Write uid failed") != std::string::npos);
     MockMessageParcel::ClearAllErrorFlag();
 
     MockMessageParcel::SetWriteBoolErrorFlag(true);
-    proxy->NotifyIsFullScreenInForceSplitMode(0, true);
+    proxy->NotifyIsFullScreenInForceSplitMode(uid, true);
     EXPECT_TRUE(logMsg.find("Write isFullScreen failed") != std::string::npos);
     MockMessageParcel::ClearAllErrorFlag();
-    LOG_SetCallback(nullptr);
 }
 }
 }

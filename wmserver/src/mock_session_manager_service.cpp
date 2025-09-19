@@ -978,15 +978,21 @@ void MockSessionManagerService::GetProcessSurfaceNodeIdByPersistentId(const int3
     }
 }
 
-void MockSessionManagerService::AddSkipSelfWhenShowOnVirtualScreenList(
-    const std::vector<int32_t>& persistentIds, int32_t userId)
+void MockSessionManagerService::AddSkipSelfWhenShowOnVirtualScreenList(const std::vector<int32_t>& persistentIds)
 {
-    sptr<IRemoteObject> sceneSessionManager = GetSceneSessionManagerByUserId(userId);
-    if (!sceneSessionManager) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Get scene session manager failed");
+    auto sessionManagerService = GetSessionManagerServiceByUserId(defaultWMSUserId_);
+    if (sessionManagerService == nullptr) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "sessionManagerService is nullptr");
         return;
     }
-    sptr<ISceneSessionManager> sceneSessionManagerProxy = iface_cast<ISceneSessionManager>(sceneSessionManager);
+    if (!defaultSceneSessionManager_) {
+        GetSceneSessionManager();
+        if (!defaultSceneSessionManager_) {
+            TLOGW(WmsLogTag::WMS_ATTRIBUTE, "get scene session manager proxy failed, nullptr");
+            return;
+        }
+    }
+    sptr<ISceneSessionManager> sceneSessionManagerProxy = iface_cast<ISceneSessionManager>(defaultSceneSessionManager_);
     if (sceneSessionManagerProxy == nullptr) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "sessionManagerServiceProxy is nullptr");
         return;
@@ -997,15 +1003,21 @@ void MockSessionManagerService::AddSkipSelfWhenShowOnVirtualScreenList(
     }
 }
 
-void MockSessionManagerService::RemoveSkipSelfWhenShowOnVirtualScreenList(
-    const std::vector<int32_t>& persistentIds, int32_t userId)
+void MockSessionManagerService::RemoveSkipSelfWhenShowOnVirtualScreenList(const std::vector<int32_t>& persistentIds)
 {
-    sptr<IRemoteObject> sceneSessionManager = GetSceneSessionManagerByUserId(userId);
-    if (!sceneSessionManager) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Get scene session manager failed");
+    auto sessionManagerService = GetSessionManagerServiceByUserId(defaultWMSUserId_);
+    if (sessionManagerService == nullptr) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "sessionManagerService is nullptr");
         return;
     }
-    sptr<ISceneSessionManager> sceneSessionManagerProxy = iface_cast<ISceneSessionManager>(sceneSessionManager);
+    if (!defaultSceneSessionManager_) {
+        GetSceneSessionManager();
+        if (!defaultSceneSessionManager_) {
+            TLOGW(WmsLogTag::WMS_ATTRIBUTE, "get scene session manager proxy failed, nullptr");
+            return;
+        }
+    }
+    sptr<ISceneSessionManager> sceneSessionManagerProxy = iface_cast<ISceneSessionManager>(defaultSceneSessionManager_);
     if (sceneSessionManagerProxy == nullptr) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "sessionManagerServiceProxy is nullptr");
         return;
