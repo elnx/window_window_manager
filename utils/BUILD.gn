@@ -112,6 +112,8 @@ ohos_static_library("libwmutil_static") {
     "src/wm_math.cpp",
     "src/wm_occlusion_region.cpp",
     "src/xml_config_base.cpp",
+    "src/dms_global_mutex.cpp",
+    "src/ffrt_queue_helper.cpp",
   ]
 
   configs = [
@@ -143,6 +145,7 @@ ohos_static_library("libwmutil_static") {
     "ipc:ipc_single",
     "preferences:native_preferences",
     "samgr:samgr_proxy",
+    "ffrt:libffrt",
   ]
 
   part_name = "window_manager"
