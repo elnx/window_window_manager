@@ -72,7 +72,7 @@ public:
     bool TryToCancelScreenOff();
     bool SetScreenBrightness(uint64_t screenId, uint32_t level);
     uint32_t GetScreenBrightness(uint64_t screenId);
-    std::vector<DisplayId> GetAllDisplayIds();
+    std::vector<DisplayId> GetAllDisplayIds(int32_t userId = -1);
     DMError GetPhysicalScreenIds(std::vector<ScreenId>& screenIds);
     DMError GetAllScreenInfos(std::vector<sptr<ScreenInfo>>& screenInfos);
     DMError SetSystemKeyboardStatus(bool isTpKeyboardOn = false);

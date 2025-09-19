@@ -60,7 +60,7 @@ HWTEST_F(ScreenshotTest, GetScreenshot_default, TestSize.Level1)
 {
     std::unique_ptr<Mocker> m = std::make_unique<Mocker>();
 
-    EXPECT_CALL(m->Mock(), GetDefaultDisplayInfo()).Times(1).WillOnce(Return(nullptr));
+    EXPECT_CALL(m->Mock(), GetDefaultDisplayInfo(-1)).Times(1).WillOnce(Return(nullptr));
     EXPECT_EQ(DISPLAY_ID_INVALID, DisplayManager::GetInstance().GetDefaultDisplayId());
 
     EXPECT_CALL(m->Mock(), GetDisplaySnapshot(_, _, _, _)).Times(1).WillOnce(Return(nullptr));
@@ -71,7 +71,7 @@ HWTEST_F(ScreenshotTest, GetScreenshot_01, TestSize.Level1)
 {
     std::unique_ptr<Mocker> m = std::make_unique<Mocker>();
 
-    EXPECT_CALL(m->Mock(), GetDefaultDisplayInfo()).Times(1).WillOnce(Return(nullptr));
+    EXPECT_CALL(m->Mock(), GetDefaultDisplayInfo(-1)).Times(1).WillOnce(Return(nullptr));
     EXPECT_EQ(DISPLAY_ID_INVALID, DisplayManager::GetInstance().GetDefaultDisplayId());
 
     Media::InitializationOptions opt;
