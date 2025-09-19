@@ -414,7 +414,11 @@ void DualDisplayFoldPolicy::ChangeScreenDisplayModeInner(sptr<ScreenSession> scr
     ScreenId onScreenId)
 {
     if (onBootAnimation_) {
-        ChangeScreenDisplayModeOnBootAnimation(screenSession, onScreenId);
+        if (!ScreenSessionManager::GetInstance().GetClientProxy()) {
+            ChangeScreenDisplayModeOnBootAnimation(screenSession, onScreenId);
+        } else {
+            ChangeClientDisplayModeOnBootAnimation(screenSession, onScreenId);
+        }
         return;
     }
     std::string tp = MAIN_TP;
@@ -513,6 +517,22 @@ void DualDisplayFoldPolicy::ChangeScreenDisplayModeOnBootAnimation(sptr<ScreenSe
     TLOGI(WmsLogTag::DMS, "screenBounds : width_= %{public}f, height_= %{public}f",
         screenSession->GetScreenProperty().GetBounds().rect_.width_,
         screenSession->GetScreenProperty().GetBounds().rect_.height_);
+    screenId_ = screenId;
+}
+
+void DualDisplayFoldPolicy::ChangeClientDisplayModeOnBootAnimation(sptr<ScreenSession> screenSession, ScreenId screenId)
+{
+    TLOGI(WmsLogTag::DMS, "ChangeClientDisplayModeOnBootAnimation");
+    if (screenSession == nullptr) {
+        TLOGE(WmsLogTag::DMS, "ScreenSession is nullpter");
+        return;
+    }
+    screenProperty_ = ScreenSessionManager::GetInstance().GetPhyScreenProperty(screenId);
+    ScreenPropertyChangeReason reason = ScreenPropertyChangeReason::FOLD_SCREEN_EXPAND;
+    if (screenId == SCREEN_ID_SUB) {
+        reason = ScreenPropertyChangeReason::FOLD_SCREEN_FOLDING;
+    }
+    screenSession->NotifyFoldPropertyChange(screenProperty_, reason, FoldDisplayMode::UNKNOWN);
     screenId_ = screenId;
 }
 
