@@ -1016,7 +1016,7 @@ export interface WindowProperties {
 }
 
 /**
-  * Describes the scale Transition Options of window
+  * Describes the scale options of window
   *
   * @interface ScaleOptions
   * @syscap SystemCapability.WindowManager.WindowManager.Core
@@ -1073,7 +1073,7 @@ export class ScaleOptionsInternal implements ScaleOptions {
 }
 
 /**
-  * Describes the rotate Transition Options of window
+  * Describes the rotate options of window
   *
   * @interface RotateOptions
   * @syscap SystemCapability.WindowManager.WindowManager.Core
@@ -1141,7 +1141,7 @@ export class RotateOptionsInternal implements RotateOptions {
 }
 
 /**
-  * Describes the translate Transition Options of window
+  * Describes the translate options of windows
   *
   * @interface TranslateOptions
   * @syscap SystemCapability.WindowManager.WindowManager.Core
