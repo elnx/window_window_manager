@@ -384,7 +384,7 @@ HWTEST_F(WindowOptionTest, Brightness, TestSize.Level1)
 HWTEST_F(WindowOptionTest, CallingWindow, TestSize.Level1)
 {
     sptr<WindowOption> option = new WindowOption();
-    option->SetCallingWindow(1);
+    option->ChangeCallingWindowId(1);
     ASSERT_EQ(1, option->GetCallingWindow());
 }
 
