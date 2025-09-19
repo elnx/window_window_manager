@@ -52,9 +52,11 @@ SCBSystemSession::SCBSystemSession(const SessionInfo& info, const sptr<SpecificS
                 break;
             }
         }
-        surfaceNode_ = Rosen::RSSurfaceNode::Create(config, Rosen::RSSurfaceNodeType::APP_WINDOW_NODE);
+        surfaceNode_ = Rosen::RSSurfaceNode::Create(
+            config, Rosen::RSSurfaceNodeType::APP_WINDOW_NODE, true, false, GetRSUIContext());
         shadowSurfaceNode_ = surfaceNode_ ? surfaceNode_->CreateShadowSurfaceNode() : nullptr;
-        RSAdapterUtil::SetRSUIContext(surfaceNode_, GetRSUIContext(), true);
+        surfaceNode_->SetSkipCheckInMultiInstance(true);
+        // RSAdapterUtil::SetRSUIContext(surfaceNode_, GetRSUIContext(), true);
         TLOGD(WmsLogTag::WMS_SCB, "Create RSSurfaceNode: %{public}s, name: %{public}s",
               RSAdapterUtil::RSNodeToStr(surfaceNode_).c_str(), name.c_str());
         SetIsUseControlSession(info.isUseControlSession);

@@ -816,10 +816,12 @@ void ScreenSessionManager::ConfigureScreenSnapshotParams()
 void ScreenSessionManager::RegisterScreenChangeListener()
 {
     TLOGI(WmsLogTag::DMS, "start");
-    auto res = rsInterface_.SetScreenChangeCallbackV2(
-        DmUtils::wrap_callback([this](ScreenId screenId, ScreenEvent screenEvent, ScreenChangeReason reason,
-            sptr<IRemoteObject> obj) {
-            OnScreenChange(screenId, screenEvent, reason, obj);
+    auto res = rsInterface_.SetScreenChangeCallback(
+        DmUtils::wrap_callback([this](ScreenId screenId,
+                                      ScreenEvent screenEvent,
+                                      ScreenChangeReason reason,
+                                      sptr<IRemoteObject> connectToRenderToken) {
+            OnScreenChange(screenId, screenEvent, reason, connectToRenderToken);
         })
     );
     if (res != StatusCode::SUCCESS) {
@@ -1034,13 +1036,13 @@ ScreenId ScreenSessionManager::GenerateSmsScreenId(ScreenId rsScreenId)
 void ScreenSessionManager::OnScreenChange(ScreenId screenId,
                                           ScreenEvent screenEvent,
                                           ScreenChangeReason reason,
-                                          sptr<IRemoteObject> obj)
+                                          sptr<IRemoteObject> connectToRenderToken)
 {
     if (screenEvent == ScreenEvent::CONNECTED) {
         TLOGE(WmsLogTag::DMS, "ScreenSessionManager::OnScreenChange");
-        RSInterfaces::GetInstance().ConnectToRenderProcess(screenId, obj);
-    } else {
-        RSInterfaces::GetInstance().DisconnectFromRenderProcess(screenId);
+        // RSInterfaces::GetInstance().ConnectToRenderProcess(screenId, obj);
+    } else if (screenEvent == ScreenEvent::DISCONNECTED){
+        // RSInterfaces::GetInstance().DisconnectFromRenderProcess(screenId);
     }
     if (reason == ScreenChangeReason::HWCDEAD) {
         NotifyAbnormalScreenConnectChange(screenId);
@@ -1048,10 +1050,13 @@ void ScreenSessionManager::OnScreenChange(ScreenId screenId,
             screenId, static_cast<int>(reason));
         return;
     }
-    OnScreenChangeDefault(screenId, screenEvent, reason);
+    OnScreenChangeDefault(screenId, screenEvent, reason, connectToRenderToken);
 }
 
-void ScreenSessionManager::OnScreenChangeDefault(ScreenId screenId, ScreenEvent screenEvent, ScreenChangeReason reason)
+void ScreenSessionManager::OnScreenChangeDefault(ScreenId screenId,
+                                                 ScreenEvent screenEvent,
+                                                 ScreenChangeReason reason,
+                                                 sptr<IRemoteObject> obj)
 {
     std::ostringstream oss;
     oss << "OnScreenChange triggered. screenId: " << static_cast<int32_t>(screenId)
@@ -1060,7 +1065,7 @@ void ScreenSessionManager::OnScreenChangeDefault(ScreenId screenId, ScreenEvent 
     TLOGW(WmsLogTag::DMS, "screenId: %{public}" PRIu64 " screenEvent: %{public}d",
         screenId, static_cast<int>(screenEvent));
     SetScreenCorrection();
-    auto screenSession = GetOrCreateScreenSession(screenId);
+    auto screenSession = GetOrCreateScreenSession(screenId, obj);
     if (!screenSession) {
         TLOGE(WmsLogTag::DMS, "screenSession is nullptr");
         return;
@@ -3161,8 +3166,10 @@ DMError ScreenSessionManager::SetScreenColorTransform(ScreenId screenId)
     return screenSession->SetScreenColorTransform();
 }
 
-sptr<ScreenSession> ScreenSessionManager::GetPhysicalScreenSession(ScreenId screenId, ScreenId defScreenId,
-    ScreenProperty property)
+sptr<ScreenSession> ScreenSessionManager::GetPhysicalScreenSession(ScreenId screenId,
+                                                                   ScreenId defScreenId,
+                                                                   ScreenProperty property,
+                                                                   sptr<IRemoteObject> connectToRenderToken)
 {
     sptr<ScreenSession> screenSession = nullptr;
     ScreenSessionConfig config;
@@ -3179,6 +3186,7 @@ sptr<ScreenSession> ScreenSessionManager::GetPhysicalScreenSession(ScreenId scre
         .defaultScreenId = defScreenId,
         .mirrorNodeId = nodeId,
         .property = property,
+        .renderSession = connectToRenderToken,
     };
     screenSession = new ScreenSession(config, ScreenSessionReason::CREATE_SESSION_FOR_MIRROR);
     screenSession->SetIsPhysicalMirrorSwitch(true);
@@ -3194,8 +3202,10 @@ sptr<ScreenSession> ScreenSessionManager::GetPhysicalScreenSession(ScreenId scre
     return screenSession;
 }
 
-sptr<ScreenSession> ScreenSessionManager::CreatePhysicalMirrorSessionInner(ScreenId screenId, ScreenId defScreenId,
-    ScreenProperty property)
+sptr<ScreenSession> ScreenSessionManager::CreatePhysicalMirrorSessionInner(ScreenId screenId,
+                                                                           ScreenId defScreenId,
+                                                                           ScreenProperty property,
+                                                                           sptr<IRemoteObject> connectToRenderToken)
 {
 #ifdef WM_MULTI_SCREEN_ENABLE
     sptr<ScreenSession> screenSession = nullptr;
@@ -3203,7 +3213,7 @@ sptr<ScreenSession> ScreenSessionManager::CreatePhysicalMirrorSessionInner(Scree
         TLOGW(WmsLogTag::DMS, "mirror disabled by edm!");
         return screenSession;
     }
-    screenSession = GetPhysicalScreenSession(screenId, defScreenId, property);
+    screenSession = GetPhysicalScreenSession(screenId, defScreenId, property, connectToRenderToken);
     if (!screenSession) {
         TLOGE(WmsLogTag::DMS, "screenSession is null");
         return nullptr;
@@ -3239,13 +3249,15 @@ sptr<ScreenSession> ScreenSessionManager::CreatePhysicalMirrorSessionInner(Scree
 #endif
 }
 
-sptr<ScreenSession> ScreenSessionManager::GetScreenSessionInner(ScreenId screenId, ScreenProperty property)
+sptr<ScreenSession> ScreenSessionManager::GetScreenSessionInner(ScreenId screenId,
+                                                                ScreenProperty property,
+                                                                sptr<IRemoteObject> connectToRenderToken)
 {
     ScreenId defScreenId = GetDefaultScreenId();
     TLOGW(WmsLogTag::DMS, "screenId:%{public}" PRIu64 "", screenId);
     if (IsDefaultMirrorMode(screenId)) {
 #ifdef WM_MULTI_SCREEN_ENABLE
-        return CreatePhysicalMirrorSessionInner(screenId, defScreenId, property);
+        return CreatePhysicalMirrorSessionInner(screenId, defScreenId, property, connectToRenderToken);
 #else
         return nullptr;
 #endif
@@ -3266,6 +3278,7 @@ sptr<ScreenSession> ScreenSessionManager::GetScreenSessionInner(ScreenId screenI
         .defaultScreenId = defScreenId,
         .name = screenName,
         .property = property,
+        .renderSession = connectToRenderToken,
     };
     sptr<ScreenSession> screenSession = nullptr;
     screenSession = new ScreenSession(config, ScreenSessionReason::CREATE_SESSION_FOR_REAL);
@@ -3610,7 +3623,8 @@ void ScreenSessionManager::InitExtendScreenDensity(sptr<ScreenSession> session, 
     return;
 }
 
-sptr<ScreenSession> ScreenSessionManager::GetOrCreateScreenSession(ScreenId screenId)
+sptr<ScreenSession> ScreenSessionManager::GetOrCreateScreenSession(ScreenId screenId,
+                                                                   sptr<IRemoteObject> connectToRenderToken)
 {
     TLOGW(WmsLogTag::DMS, "ENTER. ScreenId: %{public}" PRIu64 "", screenId);
     sptr<ScreenSession> screenSession = GetScreenSession(screenId);
@@ -3642,7 +3656,7 @@ sptr<ScreenSession> ScreenSessionManager::GetOrCreateScreenSession(ScreenId scre
         return nullptr;
     }
 
-    sptr<ScreenSession> session = GetScreenSessionInner(screenId, property);
+    sptr<ScreenSession> session = GetScreenSessionInner(screenId, property, connectToRenderToken);
     if (session == nullptr) {
         TLOGE(WmsLogTag::DMS, "get screen session fail ScreenId: %{public}" PRIu64, screenId);
         return session;
@@ -11382,6 +11396,7 @@ SessionOption ScreenSessionManager::GetSessionOption(sptr<ScreenSession> screenS
         .innerName_ = screenSession->GetInnerName(),
         .screenId_ = screenSession->GetScreenId(),
         .rotationCorrectionMap_ = screenSession->GetRotationCorrectionMap(),
+        .obj_ = screenSession->GetRenderSession(),
     };
     return option;
 }
@@ -11395,6 +11410,7 @@ SessionOption ScreenSessionManager::GetSessionOption(sptr<ScreenSession> screenS
         .innerName_ = screenSession->GetInnerName(),
         .screenId_ = screenId,
         .rotationCorrectionMap_ = screenSession->GetRotationCorrectionMap(),
+        .obj_ = screenSession->GetRenderSession(),
     };
     return option;
 }

@@ -2961,7 +2961,8 @@ sptr<AAFwk::SessionInfo> SceneSessionManager::SetAbilitySessionInfo(const sptr<S
     auto displayId = sceneSession->GetSessionProperty()->GetDisplayId();
     auto abilitySessionInfo = sptr<AAFwk::SessionInfo>::MakeSptr();
     abilitySessionInfo->sessionToken = sptr<ISession>(sceneSession)->AsObject();
-    abilitySessionInfo->renderSession = RSInterfaces::GetInstance().GetConnectionByScreenId(displayId);
+    sptr<ScreenSession> screenSession = ScreenSessionManagerClient::GetInstance().GetScreenSession(displayId);
+    abilitySessionInfo->renderSession = screenSession ? screenSession->GetRenderSession() : nullptr;
     abilitySessionInfo->identityToken = std::to_string(std::chrono::time_point_cast<std::chrono::milliseconds>(
         std::chrono::system_clock::now()).time_since_epoch().count());
     abilitySessionInfo->callerToken = sessionInfo.callerToken_;

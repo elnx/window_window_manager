@@ -33,14 +33,8 @@ void ScreenSessionManagerClientProxy::OnScreenConnectionChanged(SessionOption Se
     if (!ScreenConnectWriteParam(SessionOption, screenEvent, data)) {
         return;
     }
-    if (remote->SendRequest(
-        static_cast<uint32_t>(ScreenSessionManagerClientMessage::TRANS_ID_ON_SCREEN_CONNECTION_CHANGED),
-        data, reply, option) != ERR_NONE) {
-        TLOGE(WmsLogTag::DMS, "SendRequest failed");
-        return;
-    }
 
-    auto obj = RSInterfaces::GetInstance().GetConnectionByScreenId(SessionOption.screendId_);
+    auto obj = SessionOption.obj_;
     if (obj) {
         if (!data.WriteBool(true) || !data.WriteRemoteObject(obj)) {
             TLOGE(WmsLogTag::DMS, "Write obj failed");
@@ -51,6 +45,12 @@ void ScreenSessionManagerClientProxy::OnScreenConnectionChanged(SessionOption Se
                 return;
             }
         }
+    }
+    if (remote->SendRequest(
+        static_cast<uint32_t>(ScreenSessionManagerClientMessage::TRANS_ID_ON_SCREEN_CONNECTION_CHANGED),
+        data, reply, option) != ERR_NONE) {
+        TLOGE(WmsLogTag::DMS, "SendRequest failed");
+        return;
     }
 }
 

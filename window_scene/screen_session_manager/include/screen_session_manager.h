@@ -436,9 +436,14 @@ public:
     void MultiScreenModeChange(const std::string& mainScreenId, const std::string& secondaryScreenId,
         const std::string& secondaryScreenMode);
     void SwitchScrollParam(FoldDisplayMode displayMode);
-    void OnScreenChange(ScreenId screenId, ScreenEvent screenEvent,
-        ScreenChangeReason reason = ScreenChangeReason::DEFAULT, sptr<IRemoteObject> obj = nullptr);
-    virtual void OnScreenChangeDefault(ScreenId screenId, ScreenEvent screenEvent, ScreenChangeReason reason);
+    void OnScreenChange(ScreenId screenId,
+                        ScreenEvent screenEvent,
+                        ScreenChangeReason reason = ScreenChangeReason::DEFAULT,
+                        sptr<IRemoteObject> connectToRenderToken = nullptr);
+    void OnScreenChangeDefault(ScreenId screenId,
+                               ScreenEvent screenEvent,
+                               ScreenChangeReason reason,
+                               sptr<IRemoteObject> connectToRenderToken = nullptr);
     void OnFoldScreenChange(sptr<ScreenSession>& screenSession);
     void OnFoldStatusChange(bool isSwitching);
     void SetCoordinationFlag(bool isCoordinationFlag);
@@ -487,7 +492,9 @@ public:
 
     sptr<ScreenSession> GetPhysicalScreenSession(ScreenId screenId) const;
     virtual sptr<ScreenSession> GetPhysicalScreenSession(ScreenId screenId,
-        ScreenId defScreenId, ScreenProperty property);
+                                                 ScreenId defScreenId,
+                                                 ScreenProperty property,
+                                                 sptr<IRemoteObject> connectToRenderToken);
     sptr<ScreenSession> GetScreenSessionByRsId(ScreenId rsScreenId);
     void NotifyExtendScreenCreateFinish() override;
     void NotifyExtendScreenDestroyFinish() override;
@@ -559,11 +566,12 @@ protected:
     ScreenId GetPhyScreenId(ScreenId screenId);
     EventTracker screenEventTracker_;
     sptr<ScreenSession> GetInternalScreenSession();
-    sptr<ScreenSession> GetScreenSessionInner(ScreenId screenId, ScreenProperty property);
+    sptr<ScreenSession>
+        GetScreenSessionInner(ScreenId screenId, ScreenProperty property, sptr<IRemoteObject> connectToRenderToken);
     sptr<ScreenSession> GetPhysicalScreenSessionInner(ScreenId screenId, ScreenProperty property);
     virtual void NotifyCaptureStatusChangedGlobal();
     std::mutex screenChangeMutex_;
-    sptr<ScreenSession> GetOrCreateScreenSession(ScreenId screenId);
+    sptr<ScreenSession> GetOrCreateScreenSession(ScreenId screenId, sptr<IRemoteObject> connectToRenderToken);
     void AdaptSuperHorizonalBoot(sptr<ScreenSession> screenSession, ScreenId screenId);
     sptr<ScreenSession> GetOrCreatePhysicalScreenSession(ScreenId screenId);
     void DestroyExtendVirtualScreen();
@@ -611,8 +619,10 @@ private:
     void UpdateSuperFoldRefreshRate(sptr<ScreenSession> screenSession, uint32_t refreshRate);
     void GetInternalWidth();
     void InitExtendScreenProperty(ScreenId screenId, sptr<ScreenSession> session, ScreenProperty property);
-    sptr<ScreenSession> CreatePhysicalMirrorSessionInner(ScreenId screenId, ScreenId defaultScreenId,
-        ScreenProperty property);
+    sptr<ScreenSession> CreatePhysicalMirrorSessionInner(ScreenId screenId,
+                                                         ScreenId defaultScreenId,
+                                                         ScreenProperty property,
+                                                         sptr<IRemoteObject> connectToRenderToken);
 
     /* physical screen session */
     sptr<ScreenSession> CreateFakePhysicalMirrorSessionInner(ScreenId screenId, ScreenId defaultScreenId,

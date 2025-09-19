@@ -21,6 +21,7 @@
 #include <sstream>
 
 #include <parcel.h>
+#include <iremote_object.h>
 
 namespace OHOS::Rosen {
 using DisplayId = uint64_t;
@@ -731,6 +732,7 @@ struct SessionOption {
     std::string innerName_;
     ScreenId screenId_;
     std::unordered_map<FoldDisplayMode, int32_t> rotationCorrectionMap_;
+    sptr<IRemoteObject> obj_ = nullptr;
 };
 
 /**

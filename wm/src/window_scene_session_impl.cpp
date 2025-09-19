@@ -203,7 +203,9 @@ using WindowSessionImplMap = std::map<std::string, std::pair<int32_t, sptr<Windo
 std::mutex WindowSceneSessionImpl::windowAttachStateChangeListenerMutex_;
 
 WindowSceneSessionImpl::WindowSceneSessionImpl(const sptr<WindowOption>& option,
-    const std::shared_ptr<RSUIContext>& rsUIContext) : WindowSessionImpl(option, rsUIContext)
+                                               const std::shared_ptr<RSUIContext>& rsUIContext,
+                                               sptr<IRemoteObject> renderSession)
+    : WindowSessionImpl(option, rsUIContext, renderSession)
 {
     WLOGFI("[WMSCom] Constructor %{public}s", GetWindowName().c_str());
 }

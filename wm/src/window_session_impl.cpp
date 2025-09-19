@@ -277,7 +277,8 @@ bool WindowSessionImpl::isUIExtensionAbilityProcess_ = false;
     } while (false)
 
 WindowSessionImpl::WindowSessionImpl(const sptr<WindowOption>& option,
-    const std::shared_ptr<RSUIContext>& rsUIContext)
+                                     const std::shared_ptr<RSUIContext>& rsUIContext,
+                                     sptr<IRemoteObject> renderSession)
 {
     WLOGFD("[WMSCom] Constructor");
     property_ = sptr<WindowSessionProperty>::MakeSptr();
@@ -292,7 +293,8 @@ WindowSessionImpl::WindowSessionImpl(const sptr<WindowOption>& option,
     InitPropertyFromOption(option);
     isIgnoreSafeArea_ = WindowHelper::IsSubWindow(optionWindowType);
 
-    RSAdapterUtil::InitRSUIDirector(rsUIDirector_, true, true, rsUIContext);
+    RSAdapterUtil::InitRSUIDirector(rsUIDirector_, renderSession, rsUIContext);
+    // rsUIDirector_->ConnectToRender(renderSession, option->GetDisplayId());
     if (WindowHelper::IsSubWindow(GetType())) {
         property_->SetDecorEnable(option->GetSubWindowDecorEnable());
     }

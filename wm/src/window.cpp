@@ -35,24 +35,24 @@ namespace {
 constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "Window"};
 }
 
-static sptr<Window> CreateWindowWithSession(sptr<WindowOption>& option,
-                                            const std::shared_ptr<OHOS::AbilityRuntime::Context>& context,
-                                            WMError& errCode,
+static sptr<Window> CreateWindowWithSession(sptr<WindowOption> &option,
+                                            const std::shared_ptr<OHOS::AbilityRuntime::Context> &context,
+                                            WMError &errCode,
                                             sptr<ISession> iSession = nullptr,
-                                            const std::string& identityToken = "",
+                                            const std::string &identityToken = "",
                                             bool isModuleAbilityHookEnd = false,
                                             const std::shared_ptr<RSUIContext>& rsUiContext = nullptr,
                                             sptr<IRemoteObject> renderSession = nullptr)
 {
     WLOGFD("in");
-    {
-        auto newObj = RSInterfaces::GetInstance().ForkConnection(renderSession);
-        RSInterfaces::GetInstance().ConnectToRenderProcess(option->GetDisplayId(), newObj);
-    }
+    // {
+    //     auto newObj = RSInterfaces::GetInstance().ForkConnection(renderSession);
+    //     RSInterfaces::GetInstance().ConnectToRenderProcess(option->GetDisplayId(), newObj);
+    // }
     sptr<WindowSessionImpl> windowSessionImpl = nullptr;
     auto sessionType = option->GetWindowSessionType();
     if (sessionType == WindowSessionType::SCENE_SESSION) {
-        windowSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option, rsUiContext);
+        windowSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option, rsUiContext, renderSession);
     } else if (sessionType == WindowSessionType::EXTENSION_SESSION) {
         option->SetWindowType(WindowType::WINDOW_TYPE_UI_EXTENSION);
         windowSessionImpl = sptr<WindowExtensionSessionImpl>::MakeSptr(option);
