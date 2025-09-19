@@ -3664,7 +3664,8 @@ void OnHide(ani_env* env)
     if (!WindowHelper::IsMainWindow(winType)) {
         TLOGW(WmsLogTag::WMS_LIFE, "window Type %{public}u is not supported, [%{public}u, %{public}s]",
                 static_cast<uint32_t>(window->GetType()),
-                window->GetWindowId(), window->GetWindowName().c_str());
+                window->GetWindowId(),
+                window->GetWindowName().c_str());
         return;
     }
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(window->Hide(0, false, false));
