@@ -22,6 +22,7 @@
 #include "fold_screen_state_internel.h"
 #include "window_manager_hilog.h"
 #include "screen_session_manager.h"
+#include "dms_global_mutex.h"
 
 #ifdef POWER_MANAGER_ENABLE
 #include <power_mgr_client.h>
@@ -43,6 +44,7 @@ namespace {
 constexpr float ANGLE_MIN_VAL = 0.0F;
 constexpr float ANGLE_MAX_VAL = 180.0F;
 constexpr int32_t SENSOR_SUCCESS = 0;
+constexpr int32_t SENSOR_FAILURE = 1;
 constexpr int32_t POSTURE_INTERVAL = 10000000;
 constexpr uint16_t SENSOR_EVENT_FIRST_DATA = 0;
 constexpr float ACCURACY_ERROR_FOR_ALTA = 0.0001F;
@@ -69,21 +71,16 @@ void FoldScreenSensorManager::SetSensorFoldStateManager(sptr<SensorFoldStateMana
     sensorFoldStateManager_ = sensorFoldStateManager;
 }
 
-void FoldScreenSensorManager::RegisterPostureCallback()
+void FoldScreenSensorManager::RegisterHallCallback()
 {
-    postureUser.callback = SensorPostureDataCallback;
-    int32_t subscribeRet = SubscribeSensor(SENSOR_TYPE_ID_POSTURE, &postureUser);
-    int32_t setBatchRet = SetBatch(SENSOR_TYPE_ID_POSTURE, &postureUser, POSTURE_INTERVAL, POSTURE_INTERVAL);
-    int32_t activateRet = ActivateSensor(SENSOR_TYPE_ID_POSTURE, &postureUser);
-    TLOGI(WmsLogTag::DMS,
-        "RegisterPostureCallback, subscribeRet: %{public}d, setBatchRet: %{public}d, activateRet: %{public}d",
-        subscribeRet, setBatchRet, activateRet);
-    if (subscribeRet != SENSOR_SUCCESS || setBatchRet != SENSOR_SUCCESS || activateRet != SENSOR_SUCCESS) {
-        registerPosture_ = false;
-        TLOGE(WmsLogTag::DMS, "RegisterPostureCallback failed.");
+    int ret = OHOS::Rosen::FoldScreenSensorManager::GetInstance().SubscribeSensorCallback(
+        SENSOR_TYPE_ID_HALL_EXT, POSTURE_INTERVAL, nullptr, SensorHallDataCallback);
+    if (ret == SENSOR_SUCCESS) {
+        registerHall_ = true;
+        TLOGI(WmsLogTag::DMS, "RegisterHallCallback success.");
     } else {
-        registerPosture_ = true;
-        TLOGI(WmsLogTag::DMS, "RegisterPostureCallback success.");
+        registerHall_ = false;
+        TLOGE(WmsLogTag::DMS, "RegisterHallCallback failed.");
     }
 }
 
@@ -99,21 +96,16 @@ void FoldScreenSensorManager::UnRegisterPostureCallback()
     }
 }
 
-void FoldScreenSensorManager::RegisterHallCallback()
+void FoldScreenSensorManager::RegisterPostureCallback()
 {
-    hallUser.callback = SensorHallDataCallback;
-    int32_t subscribeRet = SubscribeSensor(SENSOR_TYPE_ID_HALL_EXT, &hallUser);
-    TLOGI(WmsLogTag::DMS, "RegisterHallCallback, subscribeRet: %{public}d", subscribeRet);
-    int32_t setBatchRet = SetBatch(SENSOR_TYPE_ID_HALL_EXT, &hallUser, POSTURE_INTERVAL, POSTURE_INTERVAL);
-    TLOGI(WmsLogTag::DMS, "RegisterHallCallback, setBatchRet: %{public}d", setBatchRet);
-    int32_t activateRet = ActivateSensor(SENSOR_TYPE_ID_HALL_EXT, &hallUser);
-    TLOGI(WmsLogTag::DMS, "RegisterHallCallback, activateRet: %{public}d", activateRet);
-    if (subscribeRet != SENSOR_SUCCESS || setBatchRet != SENSOR_SUCCESS || activateRet != SENSOR_SUCCESS) {
-        registerHall_ = false;
-        TLOGE(WmsLogTag::DMS, "RegisterHallCallback failed.");
+    int ret = OHOS::Rosen::FoldScreenSensorManager::GetInstance().SubscribeSensorCallback(
+        SENSOR_TYPE_ID_POSTURE, POSTURE_INTERVAL, nullptr, SensorPostureDataCallback);
+    if (ret == SENSOR_SUCCESS) {
+        registerPosture_ = true;
+        TLOGI(WmsLogTag::DMS, "FoldScreenSensorManager.RegisterPostureCallback success.");
     } else {
-        registerHall_ = true;
-        TLOGI(WmsLogTag::DMS, "RegisterHallCallback success.");
+        registerPosture_ = false;
+        TLOGE(WmsLogTag::DMS, "RegisterPostureCallback failed.");
     }
 }
 
@@ -163,6 +155,93 @@ void FoldScreenSensorManager::NotifyFoldAngleChanged(float foldAngle)
     std::vector<float> foldAngles;
     foldAngles.push_back(foldAngle);
     ScreenSessionManager::GetInstance().NotifyFoldAngleChanged(foldAngles);
+}
+
+static void GlobalSensorCallback(SensorEvent* event)
+{
+    DmUtils::HoldLock callback_lock;
+    OHOS::Rosen::FoldScreenSensorManager::GetInstance().HandleSensorData(event);
+}
+
+int32_t FoldScreenSensorManager::SubscribeSensorCallback(int32_t sensorTypeId,
+                                                         int64_t interval,
+                                                         const IsFwdSensorEvent CheckCallback,
+                                                         const RecordSensorCallback taskCallback)
+{
+    sensorCallbacks_[sensorTypeId] = { CheckCallback, taskCallback, interval };
+    auto& user = users_[sensorTypeId];
+    user.callback = GlobalSensorCallback;
+    int32_t subscribeRet = SubscribeSensor(sensorTypeId, &user);
+    int32_t setBatchRet = SetBatch(sensorTypeId, &user, interval, interval);
+    int32_t activateRet = ActivateSensor(sensorTypeId, &user);
+    TLOGI(WmsLogTag::DMS,
+          "subscribeRet: %{public}d, setBatchRet: %{public}d, activateRet: %{public}d", subscribeRet, setBatchRet, activateRet);
+    if (subscribeRet != SENSOR_SUCCESS || setBatchRet != SENSOR_SUCCESS || activateRet != SENSOR_SUCCESS) {
+        TLOGE(WmsLogTag::DMS, "RegisterPostureCallback failed.");
+        return SENSOR_FAILURE;
+    } else {
+        TLOGI(WmsLogTag::DMS, "RegisterPostureCallback success.");
+        return SENSOR_SUCCESS;
+    }
+}
+
+void FoldScreenSensorManager::UnSubscribeSensorCallback()
+{
+for (auto it = sensorCallbacks_.begin(); it != sensorCallbacks_.end();) {
+        int32_t sensorTypeId = it->first;
+        auto& callbackInfo = it->second;
+
+        auto userIt = users_.find(sensorTypeId);
+        if (userIt == users_.end()) {
+            TLOGI(WmsLogTag::DMS, "User data not found for sensor type %d", sensorTypeId);
+            ++it;
+            continue;
+        }
+
+        auto& user = userIt->second;
+
+        int32_t deactivateRet = DeactivateSensor(sensorTypeId, &user);
+        int32_t unsubscribeRet = UnsubscribeSensor(sensorTypeId, &user);
+
+        TLOGI(WmsLogTag::DMS,
+              "Unsubscribe sensor type %d: deactivateRet=%{public}d, unsubscribeRet=%{public}d",
+              sensorTypeId,
+              deactivateRet,
+              unsubscribeRet);
+
+        it = sensorCallbacks_.erase(it);
+        users_.erase(userIt);
+
+        if (deactivateRet != SENSOR_SUCCESS || unsubscribeRet != SENSOR_SUCCESS) {
+            TLOGW(WmsLogTag::DMS, "Failed to unsubscribe sensor type %d", sensorTypeId);
+        }
+}
+}
+
+void FoldScreenSensorManager::HandleSensorData(const SensorEvent* const event)
+{
+    if (event == nullptr || event->data == nullptr) {
+        TLOGE(WmsLogTag::DMS, "Received invalid sensor event or data is null.");
+        return;
+    }
+
+    if (event->dataLen == 0) {
+        TLOGW(WmsLogTag::DMS, "Sensor event data length is zero, skipping processing.");
+        return;
+    }
+
+    auto it = sensorCallbacks_.find(event->sensorTypeId);
+    if (it == sensorCallbacks_.end()) {
+        TLOGI(WmsLogTag::DMS, "No callback registered for sensorTypeId: %d", event->sensorTypeId);
+        return;
+    }
+
+    const auto& entry = it->second;
+    if (entry.CheckCallback && !entry.CheckCallback(event)) {
+        TLOGW(WmsLogTag::DMS, "CheckCallback failed for sensorTypeId: %d", event->sensorTypeId);
+        return;
+    }
+    entry.taskCallback(const_cast<SensorEvent*>(event));
 }
 
 void FoldScreenSensorManager::HandleHallData(const SensorEvent * const event)
