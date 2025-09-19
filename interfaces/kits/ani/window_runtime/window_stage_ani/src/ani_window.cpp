@@ -216,31 +216,39 @@ bool AniWindow::ParseScaleOption(ani_env* env, ani_object scaleOptions, Transfor
 {
     double scaleX;
     ani_double retScaleX = AniWindowUtils::GetPropertyDoubleObject(env, "x", scaleOptions, scaleX);
-    if (retScaleX != ANI_OK || !IsScaleValid(scaleX)) {
-        return false;
+    if (retScaleX == ANI_OK) {
+        if (!IsScaleValid(scaleX)) {
+            return false;
+        }
+        trans.scaleX_ = scaleX;
     }
-    trans.scaleX_ = scaleX;
 
     double scaleY;
     ani_double retScaleY = AniWindowUtils::GetPropertyDoubleObject(env, "y", scaleOptions, scaleY);
-    if (retScaleY != ANI_OK || !IsScaleValid(scaleY)) {
-        return false;
+    if (retScaleY == ANI_OK) {
+        if (!IsScaleValid(scaleY)) {
+            return false;
+        }
+        trans.scaleY_ = scaleY;
     }
-    trans.scaleY_ = scaleY;
 
     double pivotX;
     ani_double retPivotX = AniWindowUtils::GetPropertyDoubleObject(env, "pivotX", scaleOptions, pivotX);
-    if (retPivotX != ANI_OK || !IsPivotValid(pivotX)) {
-        return false;
+    if (retPivotX == ANI_OK) {
+        if (!IsPivotValid(pivotX)) {
+            return false;
+        }
+        trans.pivotX_ = pivotX;
     }
-    trans.pivotX_ = pivotX;
 
     double pivotY;
     ani_double retPivotY = AniWindowUtils::GetPropertyDoubleObject(env, "pivotY", scaleOptions, pivotY);
-    if (retPivotY != ANI_OK || !IsPivotValid(pivotY)) {
-        return false;
+    if (retPivotY == ANI_OK) {
+        if (!IsPivotValid(pivotY)) {
+            return false;
+        }
+        trans.pivotY_ = pivotY;
     }
-    trans.pivotY_ = pivotY;
     TLOGE(WmsLogTag::WMS_ANIMATION, "[ANI] ParseScaleOption end");
     return true;
 }
@@ -302,24 +310,21 @@ bool AniWindow::ParseTranslateOption(ani_env* env, ani_object translateOptions, 
 {
     double translateX;
     ani_double retTranslateX = AniWindowUtils::GetPropertyDoubleObject(env, "x", translateOptions, translateX);
-    if (retTranslateX != ANI_OK) {
-        return false;
+    if (retTranslateX == ANI_OK) {
+        trans.translateX_ = translateX;
     }
-    trans.translateX_ = translateX;
 
     double translateY;
     ani_double retTranslateY = AniWindowUtils::GetPropertyDoubleObject(env, "y", translateOptions, translateY);
-    if (retTranslateY != ANI_OK) {
-        return false;
+    if (retTranslateY == ANI_OK) {
+        trans.translateY_ = translateY;
     }
-    trans.translateY_ = translateY;
 
     double translateZ;
     ani_double retTranslateZ = AniWindowUtils::GetPropertyDoubleObject(env, "z", translateOptions, translateZ);
-    if (retTranslateZ != ANI_OK) {
-        return false;
+    if (retTranslateZ == ANI_OK) {
+        trans.translateZ_ = translateZ;
     }
-    trans.translateZ_ = translateZ;
     TLOGE(WmsLogTag::WMS_ANIMATION, "[ANI] ParseTranslateOption end");
     return true;
 }
@@ -378,38 +383,39 @@ bool AniWindow::ParseRotateOption(ani_env* env, ani_object rotateOptions, Transf
 {
     double pivotX;
     ani_double retPivotX = AniWindowUtils::GetPropertyDoubleObject(env, "pivotX", rotateOptions, pivotX);
-    if (retPivotX != ANI_OK || !IsPivotValid(pivotX)) {
-        return false;
+    if (retPivotX == ANI_OK) {
+        if (!IsPivotValid(pivotX)) {
+            return false;
+        }
+        trans.pivotX_ = pivotX;
     }
-    trans.pivotX_ = pivotX;
 
     double pivotY;
     ani_double retPivotY = AniWindowUtils::GetPropertyDoubleObject(env, "pivotY", rotateOptions, pivotY);
-    if (retPivotY != ANI_OK || !IsPivotValid(pivotY)) {
-        return false;
+    if (retPivotY == ANI_OK) {
+        if (!IsPivotValid(pivotY)) {
+            return false;
+        }
+        trans.pivotY_ = pivotY;
     }
-    trans.pivotY_ = pivotY;
 
     double rotationX;
     ani_double retRotationX = AniWindowUtils::GetPropertyDoubleObject(env, "x", rotateOptions, rotationX);
-    if (retRotationX != ANI_OK) {
-        return false;
+    if (retRotationX == ANI_OK) {
+        trans.rotationX_ = rotationX;
     }
-    trans.rotationX_ = rotationX;
 
     double rotationY;
     ani_double retRotationY = AniWindowUtils::GetPropertyDoubleObject(env, "y", rotateOptions, rotationY);
-    if (retRotationY != ANI_OK) {
-        return false;
+    if (retRotationY == ANI_OK) {
+        trans.rotationY_ = rotationY;
     }
-    trans.rotationY_ = rotationY;
 
     double rotationZ;
     ani_double retRotationZ = AniWindowUtils::GetPropertyDoubleObject(env, "z", rotateOptions, rotationZ);
-    if (retRotationZ != ANI_OK) {
-        return false;
+    if (retRotationZ == ANI_OK) {
+        trans.rotationZ_ = rotationZ;
     }
-    trans.rotationZ_ = rotationZ;
     TLOGE(WmsLogTag::WMS_ANIMATION, "[ANI] ParseScaleOption end");
     return true;
 }
