@@ -1903,7 +1903,7 @@ void SceneSessionManager::SetSkipEventOnCastPlusInner(int32_t windowId, bool isS
 {
     TLOGI(WmsLogTag::WMS_ATTRIBUTE, "Wid: %{public}d, isSkip: %{public}d", windowId, isSkip);
     auto sceneSession = GetSceneSession(windowId);
-    if(sceneSession == nullptr) {
+    if (sceneSession == nullptr) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "SceneSession is nullptr, Wid: %{public}d", windowId);
         return;
     }
@@ -2906,7 +2906,7 @@ int32_t SceneSessionManager::ChangeUIAbilityVisibilityBySCB(const sptr<SceneSess
     if (!isFromClient) {
         sceneSession->RemoveLifeCycleTask(LifeCycleTaskType::START);
     }
-    if(visibility) {
+    if (visibility) {
         abilitySessionInfo->isNewWant = isNewWant;
         TLOGI(WmsLogTag::WMS_MAIN, "ChangUIAbilityVisibility isNewActive:%{public}d, isVisibility: %{public}d",
             abilitySessionInfo->isNewWant, visibility);
@@ -7650,21 +7650,21 @@ void SceneSessionManager::UpdateHighlightStatus(DisplayId displayId, const sptr<
         return;
     }
     bool needBlockHighlightNotify = focusGroup->GetNeedBlockNotifyFocusStatusUntilForeground();
-    if(isProactiveUnfocus){
+    if (isProactiveUnfocus){
         TLOGD(WmsLogTag::WMS_FOCUS, "proactiveUnfocus");
         RemoveHighlightSessionIds(preSceneSession);
     }
-    if(currSceneSession->GetSessionProperty()->GetExclusivelyHighlighted()) {
+    if (currSceneSession->GetSessionProperty()->GetExclusivelyHighlighted()) {
         TLOGD(WmsLogTag::WMS_FOCUS, "exclusively highlighted");
         SetHighlightSessionIds(currSceneSession, needBlockHighlightNotify);
         return;
     }
-    if(SessionHelper::IsSystemWindow(currSceneSession->GetWindowType())) {
+    if (SessionHelper::IsSystemWindow(currSceneSession->GetWindowType())) {
         TLOGD(WmsLogTag::WMS_FOCUS, "system highlighted");
         AddHighlightSessionIds(currSceneSession, needBlockHighlightNotify);
         return;
     }
-    if(currSceneSession->IsSameMainSession(preSceneSession)) {
+    if (currSceneSession->IsSameMainSession(preSceneSession)) {
         TLOGD(WmsLogTag::WMS_FOCUS, "related highlighted");
         AddHighlightSessionIds(currSceneSession, needBlockHighlightNotify);
         return;
@@ -7742,7 +7742,7 @@ std::string SceneSessionManager::GetHighlightIdsStr()
         std::lock_guard<std::mutex> lock(highlightIdsMutex_);
         for (auto it = highlightIds_.begin(); it != highlightIds_.end(); it++) {
             oss << *it;
-            if(std::next(it) != highlightIds_.end()) {
+            if (std::next(it) != highlightIds_.end()) {
                 oss << ", ";
             }
         }

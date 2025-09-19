@@ -3576,7 +3576,7 @@ ani_object AniWindow::CreateSubWindowWithOptions(ani_env* env, ani_object obj, a
 {
     TLOGD(WmsLogTag::WMS_SUB, "[ANI]");
     AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
-    if(aniWindow!= nullptr) {
+    if (aniWindow!= nullptr) {
         return aniWindow->OnCreateSubWindowWithOptions(env, name, options);
     } else {
         TLOGE(WmsLogTag::WMS_SUB, "[ANI] aniWindow is nullptr");
@@ -3640,7 +3640,7 @@ void AniWindow::Hide(ani_env* env, ani_object obj, ani_long nativeObj)
 {
     TLOGI(WmsLogTag::WMS_LIFE, "[ANI]");
     AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
-    if(aniWindow!= nullptr) {
+    if (aniWindow!= nullptr) {
         return aniWindow->OnHide(env);
     } else {
         TLOGE(WmsLogTag::WMS_LIFE, "[ANI] aniWindow is nullptr");
