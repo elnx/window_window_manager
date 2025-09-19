@@ -480,7 +480,7 @@ void SecondaryDisplayFoldPolicy::ChangeSuperScreenDisplayMode(sptr<ScreenSession
     }
     SetSecondaryDisplayModeChangeStatus(true);
     SendPropertyChangeResult(screenSession, SCREEN_ID_FULL, ScreenPropertyChangeReason::FOLD_SCREEN_EXPAND,
-        displayMode);
+    	displayMode);
     if (currentDisplayMode_ != displayMode) {
         if ((currentDisplayMode_ == FoldDisplayMode::GLOBAL_FULL && displayMode == FoldDisplayMode::FULL) ||
             (currentDisplayMode_ == FoldDisplayMode::FULL && displayMode == FoldDisplayMode::MAIN) ||
@@ -543,22 +543,26 @@ void SecondaryDisplayFoldPolicy::SendPropertyChangeResult(sptr<ScreenSession> sc
             break;
         }
     }
-    bool firstSCBConnect = ScreenSessionManager::GetInstance().GetFirstSCBConnect();
-    screenSession->UpdatePropertyByFoldControl(screenProperty_, displayMode, firstSCBConnect);
-    auto oldScreenProperty = screenSession->GetScreenProperty();
-    if (displayMode == FoldDisplayMode::MAIN) {
-        screenSession->SetRotationAndScreenRotationOnly(Rotation::ROTATION_0);
-    }
+	if (ScreenSessionManager::GetInstance().GetClientProxy()) {
+   		bool firstSCBConnect = ScreenSessionManager::GetInstance().GetFirstSCBConnect();
+    	screenSession->UpdatePropertyByFoldControl(screenProperty_, displayMode, firstSCBConnect);
+    	auto oldScreenProperty = screenSession->GetScreenProperty();
+    	if (displayMode == FoldDisplayMode::MAIN) {
+        	screenSession->SetRotationAndScreenRotationOnly(Rotation::ROTATION_0);
+    	}
 
-    if (isNeedNotifyFoldProperty) {
-        screenSession->PropertyChange(oldScreenProperty, reason);
-    } else {
-        TLOGI(WmsLogTag::DMS, "PropertyChange...set displayModeChangeStatus");
-        SetSecondaryDisplayModeChangeStatus(false);
-    }
-    TLOGI(WmsLogTag::DMS, "screenBounds : width_= %{public}f, height_= %{public}f",
-        screenSession->GetScreenProperty().GetBounds().rect_.width_,
-        screenSession->GetScreenProperty().GetBounds().rect_.height_);
+    	if (isNeedNotifyFoldProperty) {
+        	screenSession->PropertyChange(oldScreenProperty, reason);
+    	} else {
+        	TLOGI(WmsLogTag::DMS, "PropertyChange...set displayModeChangeStatus");
+        	SetSecondaryDisplayModeChangeStatus(false);
+    	}
+    	TLOGI(WmsLogTag::DMS, "screenBounds : width_= %{public}f, height_= %{public}f",
+        	screenSession->GetScreenProperty().GetBounds().rect_.width_,
+        	screenSession->GetScreenProperty().GetBounds().rect_.height_);
+	} else {
+		screenSession->NotifyFoldPropertyChange(screenProperty_, reason, displayMode);
+	}
 }
 
 void SecondaryDisplayFoldPolicy::SetStatusFullActiveRectAndTpFeature(const sptr<ScreenSession>& screenSession,

@@ -8644,6 +8644,21 @@ void ScreenSessionManager::OnPropertyChange(const ScreenProperty& newProperty, S
     clientProxy->OnPropertyChanged(screenId, newProperty, reason);
 }
 
+void ScreenSessionManager::OnFoldPropertyChange(ScreenId screenId, const ScreenProperty& newProperty,
+    ScreenPropertyChangeReason reason, FoldDisplayMode displayMode)
+{
+    TLOGI(WmsLogTag::DMS, "screenId: %{public}" PRIu64 " reason: %{public}d", screenId, static_cast<int>(reason));
+    auto clientProxy = GetClientProxy();
+    if (!clientProxy) {
+        TLOGI(WmsLogTag::DMS, "clientProxy_ is null");
+        if (foldScreenController_ != nullptr && !FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()) {
+            foldScreenController_->SetdisplayModeChangeStatus(false);
+        }
+        return;
+    }
+    clientProxy->OnFoldPropertyChanged(screenId, newProperty, reason, displayMode);
+}
+
 void ScreenSessionManager::OnPowerStatusChange(DisplayPowerEvent event, EventStatus status,
     PowerStateChangeReason reason)
 {
@@ -12177,5 +12192,32 @@ bool ScreenSessionManager::GetFirstSCBConnect()
 void ScreenSessionManager::SetFirstSCBConnect(bool firstSCBConnect)
 {
     firstSCBConnect_ = firstSCBConnect;
+}
+
+DMError ScreenSessionManager::SyncScreenPropertyChangedToServer(ScreenId screenId, ScreenProperty screenProperty)
+{
+    auto serverScreenSession = GetScreenSession(screenId);
+    if (serverScreenSession == nullptr) {
+        TLOGE(WmsLogTag::DMS, "cannot get screenInfo: %{public}"PRIu64, screenId);
+        return DMError::DM_ERROR_NULLPTR;
+    }
+    serverScreenSession->SetScreenProperty(screenProperty);
+    std::lock_guard<std::mutex> lock(callbackMutex_);
+    if (propertyChangedCallback_) {
+        TLOGI(WmsLogTag::DMS, "screensessionmanager callback propertychanged");
+        propertyChangedCallback_(serverScreenSession);
+    }
+    if (FoldScreenStateInternal::IsSingleDisplayPocketDevice()
+        || FoldScreenStateInternal::IsSingleDisplayFoldDevice()) {
+        NotifyDisplayChanged(serverScreenSession->ConvertToDisplayInfo(), DisplayChangeEvent::DISPLAY_SIZE_CHANGED);
+    }
+    return DMError::DM_OK;
+}
+
+void ScreenSessionManager::SetPropertyChangedCallback(std::function<void(sptr<ScreenSession> screenSession)> callback)
+{
+    TLOGI(WmsLogTag::DMS, "set callback is valid: %{public}s",callback ? "true" : "false");
+    std::lock_guard<std::mutex> lock(callbackMutex_);
+    propertyChangedCallback_ = callback;
 }
 } // namespace OHOS::Rosen
