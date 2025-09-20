@@ -48,8 +48,7 @@ class SessionManager : public RefBase {
     WM_DECLARE_SINGLE_INSTANCE_BASE(SessionManager);
 
 public:
-    static sptr<SessionManager> GetInstance(const int32_t userId);
-
+    static SessionManager& GetInstance(const int32_t userId);
     void ClearSessionManagerProxy();
     void RemoveSSMDeathRecipient();
 
@@ -81,8 +80,6 @@ private:
     void InitSessionManagerServiceProxy();
     WMError InitMockSMSProxy();
     void InitSceneSessionManagerProxy();
-    void RemoveDeathRecipientFromProxy(const sptr<IRemoteBroker>& proxy,
-                                       const sptr<IRemoteObject::DeathRecipient>& recipient);
 
     /*
      * Window Recover
@@ -108,17 +105,18 @@ private:
     std::mutex recoverListenerMutex_;
 
     WindowManagerRecoverCallbackFunc windowManagerRecoverFunc_ = nullptr;
-    std::mutex recoverCallbackMutex_;
+    std::mutex wmRecoverCallbackMutex_;
 
     /*
      * Multi User and multi screen
      */
-    void OnWMSConnectionChangedCallback(int32_t userId, int32_t screenId, bool isConnected, bool isCallbackRegistered);
+    void OnWMSConnectionChangedCallback(int32_t userId, int32_t screenId, bool isConnected);
     void OnUserSwitch(const sptr<ISessionManagerService>& sessionManagerService);
     int32_t userId_;
     static std::unordered_map<int32_t, sptr<SessionManager>> sessionManagerMap_;
     static std::mutex sessionManagerMapMutex_;
     UserSwitchCallbackFunc userSwitchCallbackFunc_ = nullptr;
+    std::mutex userSwitchCallbackFuncMutex_;
 
     std::mutex wmsConnectionMutex_;
     bool isWMSConnected_ = false;
