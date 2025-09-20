@@ -82,7 +82,7 @@ private:
     static std::chrono::steady_clock::time_point lockTime;
     static std::timed_mutex resMtx;
     static constexpr std::chrono::milliseconds TRY_LOCK_TIMEOUT{ 1000 };
-    static constexpr std::chrono::milliseconds MAX_LOCK_INTERVAL{ 5 * TRY_LOCK_TIMEOUT };
+    static constexpr std::chrono::milliseconds MAX_LOCK_INTERVAL{ 8 * TRY_LOCK_TIMEOUT };
     static int& counter()
     {
         static thread_local int _count = 0;

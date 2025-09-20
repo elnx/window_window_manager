@@ -1374,8 +1374,6 @@ void AbstractScreenController::NotifyScreenDisconnected(ScreenId screenId) const
         TLOGNI(WmsLogTag::DMS, "NotifyScreenDisconnected,  screenId:%{public}" PRIu64"", screenId);
         DisplayManagerAgentController::GetInstance().OnScreenDisconnect(screenId);
     };
-    POST_LOCKED_TASK(controllerHandler_,
-        task, "wms:NotifyScreenDisconnected", 0, AppExecFwk::EventQueue::Priority::HIGH);
     controllerHandler_->PostTask(task, "wms:NotifyScreenDisconnected", 0, AppExecFwk::EventQueue::Priority::HIGH);
 }
 
