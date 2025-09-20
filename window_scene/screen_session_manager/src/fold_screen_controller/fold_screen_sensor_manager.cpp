@@ -203,7 +203,7 @@ void FoldScreenSensorManager::UnSubscribeSensorCallback()
         int32_t unsubscribeRet = UnsubscribeSensor(sensorTypeId, &user);
 
         TLOGI(WmsLogTag::DMS,
-              "Unsubscribe sensor type: deactivateRet=%{public}d, unsubscribeRet=%{public}d",
+              "Unsubscribe sensor type: sensorTypeId=%{public}d, deactivateRet=%{public}d, unsubscribeRet=%{public}d",
               sensorTypeId,
               deactivateRet,
               unsubscribeRet);
