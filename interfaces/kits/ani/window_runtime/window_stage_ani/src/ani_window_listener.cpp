@@ -27,7 +27,7 @@ using namespace AbilityRuntime;
 
 AniWindowListener::~AniWindowListener()
 {
-    ani_status ret = env_->GlobalReference_Delete(aniCallBack_);
+    ani_status ret = env_->GlobalReference_Delete(aniCallback_);
     TLOGI(WmsLogTag::DEFAULT, "[ANI]~AniWindowListener ret:%{public}d", static_cast<int32_t>(ret));
 }
 
@@ -63,7 +63,7 @@ void AniWindowListener::OnSizeChange(Rect rect, WindowSizeChangeReason reason,
             return;
         }
         AniWindowUtils::CallAniFunctionVoid(eng, "L@ohos/window/window;", "runWindowSizeCallBack",
-            nullptr, thisListener->aniCallBack_, AniWindowUtils::CreateAniSize(eng, rect.width_, rect.height_));
+            nullptr, thisListener->aniCallback_, AniWindowUtils::CreateAniSize(eng, rect.width_, rect.height_));
     };
     if (!eventHandler_) {
         TLOGE(WmsLogTag::DEFAULT, "get main event handler failed!");
@@ -97,7 +97,7 @@ void AniWindowListener::LifeCycleCallBack(LifeCycleEventType eventType)
             return;
         }
         AniWindowUtils::CallAniFunctionVoid(eng, "L@ohos/window/window;", "runWindowEventCallBack",
-            nullptr, thisListener->aniCallBack_, static_cast<ani_int>(eventType));
+            nullptr, thisListener->aniCallback_, static_cast<ani_int>(eventType));
     };
     if (!eventHandler_) {
         TLOGE(WmsLogTag::DEFAULT, "get main event handler failed!");
@@ -118,7 +118,7 @@ void AniWindowListener::WindowStageLifecycleCallback(WindowStageLifeCycleEventTy
             return;
         }
         AniWindowUtils::CallAniFunctionVoid(eng, "L@ohos/window/window;", "runWindowStageLifecycleEventCallBack",
-            nullptr, thisListener->aniCallBack_, static_cast<ani_int>(eventType));
+            nullptr, thisListener->aniCallback_, static_cast<ani_int>(eventType));
     };
     if (!eventHandler_) {
         TLOGE(WmsLogTag::DEFAULT, "get main event handler failed!");
@@ -222,7 +222,7 @@ void AniWindowListener::OnWindowStatusChange(WindowStatus windowstatus)
             return;
         }
         AniWindowUtils::CallAniFunctionVoid(eng, "L@ohos/window/window;", "runWindowStatusCallBack",
-            nullptr, thisListener->aniCallBack_, static_cast<ani_int>(windowstatus));
+            nullptr, thisListener->aniCallback_, static_cast<ani_int>(windowstatus));
     };
     if (!eventHandler_) {
         TLOGE(WmsLogTag::DEFAULT, "get main event handler failed!");
@@ -284,6 +284,38 @@ void AniWindowListener::AfterLifecyclePaused()
     if (caseType_ == CaseType::CASE_STAGE) {
         WindowStageLifecycleCallback(WindowStageLifeCycleEventType::PAUSED);
     }
+}
+
+void AniWindowListener::OnRotationChange(const RotationChangeInfo& rotationChangeInfo,
+    RotationChangeResult& rotationChangeResult)
+{
+    TLOGI(WmsLogTag::WMS_ROTATION, "[ANI]");
+    auto task = [self = weakRef_, eng = env_, rotationChangeInfo, &rotationChangeResult] {
+        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "AniWindowListener::OnRotationChange");
+        auto thisListener = self.promote();
+        if (thisListener == nullptr || eng == nullptr || thisListener->aniCallback_ == nullptr) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "[ANI]this listener, eng or callback is nullptr");
+            return;
+        }
+        ani_object rotationInfoObj = AniWindowUtils::CreateAniRotationChangeInfo(eng, rotationChangeInfo);
+        if (rotationInfoObj == nullptr) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "failed to create ani object");
+            return;
+        }
+        ani_ref rotationChangeResultObj;
+        AniWindowUtils::CallAniFunctionRef(eng, rotationChangeResultObj, thisListener->aniCallback_, 1,
+            rotationInfoObj);
+        if (rotationChangeResultObj != nullptr) {
+            AniWindowUtils::ParseRotationChangeResult(eng, static_cast<ani_object>(rotationChangeResultObj),
+                rotationChangeResult);
+        }
+    };
+    if (!eventHandler_ ||
+        (eventHandler_->GetEventRunner() && eventHandler_->GetEventRunner()->IsCurrentRunnerThread())) {
+        TLOGW(WmsLogTag::WMS_ROTATION, "get main event handler failed or current is already main thread!");
+        return task();
+    }
+    eventHandler_->PostSyncTask(task, __func__, AppExecFwk::EventQueue::Priority::IMMEDIATE);
 }
 } // namespace Rosen
 } // namespace OHOS
