@@ -40,7 +40,7 @@ private:
 class WindowAdapter : public RefBase {
 WM_DECLARE_SINGLE_INSTANCE_BASE(WindowAdapter);
 public:
-    static sptr<WindowAdapter> GetInstance(const int32_t userId);
+    static WindowAdapter& GetInstance(const int32_t userId);
 
     using SessionRecoverCallbackFunc = std::function<WMError()>;
     using UIEffectRecoverCallbackFunc = std::function<WMError()>;
