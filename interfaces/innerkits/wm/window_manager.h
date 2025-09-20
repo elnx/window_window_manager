@@ -621,7 +621,7 @@ class WindowManager : public RefBase {
     friend class WMSDeathRecipient;
     friend class SSMDeathRecipient;
 public:
-    static sptr<WindowManager> GetInstance(const int32_t userId);
+    static WindowManager& GetInstance(const int32_t userId);
     static WMError RemoveInstanceByUserId(const int32_t userId);
 
     /**
@@ -1397,7 +1397,6 @@ private:
     std::recursive_mutex mutex_;
     class Impl;
     std::unique_ptr<Impl> pImpl_;
-    bool destroyed_ = false;
     std::unordered_set<std::string> isModuleHookOffSet_;
     std::unordered_map<WindowInfoKey, uint32_t> interestInfoMap_;
     GetJSWindowObjFunc getJSWindowObjFunc_;
