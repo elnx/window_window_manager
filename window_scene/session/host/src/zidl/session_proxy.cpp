@@ -22,6 +22,7 @@
 #include <ui/rs_surface_node.h>
 #include <ui/rs_canvas_node.h>
 
+#include "common/include/session_permission.h"
 #include "parcel/accessibility_event_info_parcel.h"
 #include "process_options.h"
 #include "start_window_option.h"
@@ -551,6 +552,10 @@ WSError SessionProxy::PendingSessionActivation(sptr<AAFwk::SessionInfo> abilityS
     if (!data.WriteInt32(abilitySessionInfo->scenarios)) {
         TLOGE(WmsLogTag::WMS_LIFE, "Write scenarios failed.");
         return WSError::WS_ERROR_IPC_FAILED;
+    }
+    if (abilitySessionInfo->windowCreateParams.get() &&
+        !SessionPermission::IsSystemAppCallByCallingTokenID(abilitySessionInfo->callingTokenId)) {
+        abilitySessionInfo->windowCreateParams.get()->animationSystemParams.reset();
     }
     if (!data.WriteParcelable(abilitySessionInfo->windowCreateParams.get())) {
         TLOGE(WmsLogTag::WMS_LIFE, "Write windowCreateParams failed");

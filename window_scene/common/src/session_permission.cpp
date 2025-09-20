@@ -37,6 +37,7 @@ namespace Rosen {
 namespace {
 constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "SessionPermission"};
 constexpr int32_t FOUNDATION_UID = 5523;
+constexpr uint32_t TOKEN_ID_BIT_SIZE = 32;
 
 sptr<AppExecFwk::IBundleMgr> GetBundleManagerProxy()
 {
@@ -91,9 +92,24 @@ bool SessionPermission::IsSystemAppCall()
     return Security::AccessToken::TokenIdKit::IsSystemAppByFullTokenID(callingTokenId);
 }
 
-bool SessionPermission::IsSystemAppCallByCallingTokenID(uint32_t callingTokenId)
+bool SessionPermission::IsSystemAppCallByCallingTokenID(uint32_t callerTokenId)
 {
-    return Security::AccessToken::TokenIdKit::IsSystemAppByFullTokenID(callingTokenId);
+    if (callerTokenId == 0) {
+        return IsSystemAppCall();
+    }
+    auto tokenType = Security::AccessToken::AccessTokenKit::GetTokenTypeFlag(callerTokenId);
+    if (tokenType != Security::AccessToken::ATokenTypeEnum::TOKEN_HAP) {
+        TLOGE(WmsLogTag::DEFAULT, "Not TOKEN_HAP.");
+        return false;
+    }
+    Security::AccessToken::HapTokenInfo hapInfo;
+    auto ret = Security::AccessToken::AccessTokenKit::GetHapTokenInfo(callerTokenId, hapInfo);
+    if (ret != Security::AccessToken::AccessTokenKitRet::RET_SUCCESS) {
+        TLOGE(WmsLogTag::DEFAULT, "GetHapTokenInfo failed, ret:%{public}d", ret);
+        return false;
+    }
+    uint64_t fullCallerTokenId = (static_cast<uint64_t>(hapInfo.tokenAttr) << TOKEN_ID_BIT_SIZE) + callerTokenId;
+    return Security::AccessToken::TokenIdKit::IsSystemAppByFullTokenID(fullCallerTokenId);
 }
 
 bool SessionPermission::IsSACalling()

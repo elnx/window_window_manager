@@ -539,6 +539,27 @@ HWTEST_F(SessionProxyTest, SetWindowTransitionAnimation, Function | SmallTest | 
 }
 
 /**
+ * @tc.name: PendingSessionActivation
+ * @tc.desc: sessionStub sessionStubTest
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionProxyTest, PendingSessionActivation, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "PendingSessionActivation: PendingSessionActivation start";
+    auto iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
+    ASSERT_NE(iRemoteObjectMocker, nullptr);
+    auto sProxy = sptr<SessionProxy>::MakeSptr(iRemoteObjectMocker);
+    ASSERT_NE(sProxy, nullptr);
+
+    sptr<AAFwk::SessionInfo> abilitySessionInfo = sptr<AAFwk::SessionInfo>::MakeSptr();
+    abilitySessionInfo->windowCreateParams = std::make_shared<WindowCreateParams>();
+    WSError res = sProxy->PendingSessionActivation(abilitySessionInfo);
+    ASSERT_EQ(res, WSError::WS_OK);
+
+    GTEST_LOG_(INFO) << "PendingSessionActivation: PendingSessionActivation end";
+}
+
+/**
  * @tc.name: GetGlobalScaledRect
  * @tc.desc: normal function
  * @tc.type: FUNC
