@@ -333,7 +333,6 @@ HWTEST_F(sceneSessionManagerLiteProxyTest, PendingSessionToForeground_Fail, Test
     sptr<SceneSessionManagerLiteProxy> sceneSessionManagerLiteProxy =
         sptr<SceneSessionManagerLiteProxy>::MakeSptr(token);
     ASSERT_NE(sceneSessionManagerLiteProxy, nullptr);
-
     MockMessageParcel::ClearAllErrorFlag();
     MockMessageParcel::SetWriteInt32ErrorFlag(true);
     WSError errCode = sceneSessionManagerLiteProxy->PendingSessionToForeground(token, windowMode);
@@ -353,7 +352,6 @@ HWTEST_F(sceneSessionManagerLiteProxyTest, PendingSessionToForeground_Success, T
     sptr<SceneSessionManagerLiteProxy> sceneSessionManagerLiteProxy =
         sptr<SceneSessionManagerLiteProxy>::MakeSptr(token);
     ASSERT_NE(sceneSessionManagerLiteProxy, nullptr);
-    
     MockMessageParcel::ClearAllErrorFlag();
     WSError errCode = sceneSessionManagerLiteProxy->PendingSessionToForeground(token, windowMode);
     EXPECT_EQ(errCode, WSError::WS_OK);
