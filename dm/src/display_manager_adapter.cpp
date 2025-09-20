@@ -32,7 +32,6 @@ WM_IMPLEMENT_SINGLE_INSTANCE(DisplayManagerAdapter)
 WM_IMPLEMENT_SINGLE_INSTANCE(ScreenManagerAdapter)
 
 #define INIT_PROXY_CHECK_RETURN(ret) \
-    FREE_GLOBAL_LOCK_FOR_IPC() \
     do { \
         if (!InitDMSProxy()) { \
             TLOGE(WmsLogTag::DMS, "InitDMSProxy failed!"); \
