@@ -2640,7 +2640,8 @@ DMError ScreenSessionManager::SetResolution(ScreenId screenId, uint32_t width, u
 bool ScreenSessionManager::HandleResolutionEffectChange()
 {
     TLOGI(WmsLogTag::DMS, "start");
-    if (!g_isPcDevice || FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
+    if (!g_isPcDevice || FoldScreenStateInternel::IsSuperFoldDisplayDevice() ||
+        IS_SUPPORT_PC_MODE) {
         TLOGE(WmsLogTag::DMS, "not support");
         return false;
     }
