@@ -32,7 +32,7 @@ namespace OHOS::Rosen {
 class SessionManagerLite;
 class SessionManagerServiceLiteRecoverListener : public IRemoteStub<ISessionManagerServiceRecoverListener> {
 public:
-    explicit SessionManagerServiceLiteRecoverListener(sptr<SessionManagerLite> sml);
+    explicit SessionManagerServiceLiteRecoverListener(wptr<SessionManagerLite> sml);
     int32_t OnRemoteRequest(uint32_t code, MessageParcel& data, MessageParcel& reply, MessageOption& option) override;
     void OnSessionManagerServiceRecover(const sptr<IRemoteObject>& sessionManagerService) override;
     void OnWMSConnectionChanged(int32_t userId,
@@ -41,7 +41,7 @@ public:
                                 const sptr<IRemoteObject>& sessionManagerService) override;
 
 private:
-    sptr<SessionManagerLite> sessionManagerLite_;
+    wptr<SessionManagerLite> sessionManagerLite_;
 };
 
 class SSMDeathRecipientLite : public IRemoteObject::DeathRecipient {
@@ -65,7 +65,7 @@ private:
 class SessionManagerLite : public RefBase {
     WM_DECLARE_SINGLE_INSTANCE_BASE(SessionManagerLite);
 public:
-    static sptr<SessionManagerLite> GetInstance(const int32_t userId);
+    static SessionManagerLite& GetInstance(const int32_t userId);
 
     void ClearSessionManagerProxy();
     void Clear();
