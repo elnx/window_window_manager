@@ -41,7 +41,7 @@ class WindowManagerLite : public RefBase {
     friend class WMSDeathRecipient;
     friend class SSMDeathRecipient;
 public:
-    static sptr<WindowManagerLite> GetInstance(const int32_t userId);
+    static WindowManagerLite& GetInstance(const int32_t userId);
     static WMError RemoveInstanceByUserId(const int32_t userId);
 
     /**
@@ -395,7 +395,6 @@ private:
     std::recursive_mutex mutex_;
     class Impl;
     std::unique_ptr<Impl> pImpl_;
-    bool destroyed_ = false;
 
     /**
      * Multi user and multi screen
