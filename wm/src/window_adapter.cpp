@@ -77,40 +77,36 @@ void WMSDeathRecipient::OnRemoteDied(const wptr<IRemoteObject>& wptrDeath)
         TLOGE(WmsLogTag::WMS_RECOVER, "invalid user: %d", userId_);
         return;
     }
-    WindowAdapter::GetInstance(userId_)->ClearWindowAdapter();
+    WindowAdapter::GetInstance(userId_).ClearWindowAdapter();
 }
 
 WindowAdapter::WindowAdapter(const int32_t userId) : userId_(userId) {}
 
 WindowAdapter& WindowAdapter::GetInstance()
 {
-    static sptr<WindowAdapter> instance = new WindowAdapter();
-    return *instance;
+    static WindowAdapter instance;
+    return instance;
 }
 
-sptr<WindowAdapter> WindowAdapter::GetInstance(const int32_t userId)
+WindowAdapter& WindowAdapter::GetInstance(const int32_t userId)
 {
-    sptr<WindowAdapter> instance = nullptr;
-
     if (userId <= INVALID_USER_ID) {
-        instance = &WindowAdapter::GetInstance();
-        return instance;
+        return GetInstance();
     }
     // multi-instance mode
     std::lock_guard<std::mutex> lock(windowAdapterMapMutex_);
     auto iter = windowAdapterMap_.find(userId);
     if (iter != windowAdapterMap_.end()) {
-        return iter->second;
+        return *iter->second;
     }
-    TLOGI(WmsLogTag::WMS_MULTI_USER, "create new instance userId: %{public}d", userId);
-    instance = new WindowAdapter(userId);
-    windowAdapterMap_.insert({userId, instance});
-    return instance;
+    sptr<WindowAdapter> instance = new WindowAdapter(userId);
+    windowAdapterMap_.insert({ userId, instance });
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "get new instance, userId: %{public}d", userId);
+    return *windowAdapterMap_[userId];
 }
 
 WindowAdapter::~WindowAdapter()
 {
-    TLOGI(WmsLogTag::WMS_SCB, "destroyed, userId: %{public}d", userId_);
     sptr<IRemoteObject> remoteObject = nullptr;
     if (windowManagerServiceProxy_) {
         remoteObject = windowManagerServiceProxy_->AsObject();
@@ -118,6 +114,9 @@ WindowAdapter::~WindowAdapter()
     if (remoteObject) {
         remoteObject->RemoveDeathRecipient(wmsDeath_);
     }
+    SessionManager::GetInstance(userId_).UnregisterWindowManagerRecoverCallbackFunc();
+    SessionManager::GetInstance(userId_).UnregisterUserSwitchListener();
+    TLOGI(WmsLogTag::WMS_SCB, "destroyed, userId: %{public}d", userId_);
 }
 
 WMError WindowAdapter::CreateWindow(sptr<IWindow>& window, sptr<WindowProperty>& windowProperty,
@@ -196,7 +195,7 @@ WMError WindowAdapter::RegisterWindowManagerAgent(WindowManagerAgentType type,
 WMError WindowAdapter::UnregisterWindowManagerAgent(WindowManagerAgentType type,
     const sptr<IWindowManagerAgent>& windowManagerAgent)
 {
-    TLOGD(WmsLogTag::DEFAULT, "called, type: %{public}d", type);
+    TLOGI(WmsLogTag::DEFAULT, "called, type: %{public}d", type);
     INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
 
     auto wmsProxy = GetWindowManagerServiceProxy();
@@ -216,7 +215,7 @@ WMError WindowAdapter::UnregisterWindowManagerAgent(WindowManagerAgentType type,
         return ret;
     }
     agentSet.erase(agent);
-    TLOGD(WmsLogTag::DEFAULT, "success, type: %{public}d", type);
+    TLOGI(WmsLogTag::DEFAULT, "success, type: %{public}d", type);
 
     return ret;
 }
@@ -237,7 +236,7 @@ WMError WindowAdapter::RegisterWindowPropertyChangeAgent(WindowInfoKey windowInf
         }
         windowManagerAgentMap_[type].insert(windowManagerAgent);
     }
-    
+
     observedFlags_ |= static_cast<uint32_t>(windowInfoKey);
     interestedFlags_ |= interestInfo;
 
@@ -557,13 +556,13 @@ void WindowAdapter::UnregisterSessionRecoverCallbackFunc(int32_t persistentId)
 WMError WindowAdapter::RegisterWMSConnectionChangedListener(const WMSConnectionChangedCallbackFunc& callbackFunc)
 {
     TLOGI(WmsLogTag::WMS_MULTI_USER, "RegisterWMSConnectionChangedListener in");
-    return SessionManager::GetInstance(userId_)->RegisterWMSConnectionChangedListener(callbackFunc);
+    return SessionManager::GetInstance(userId_).RegisterWMSConnectionChangedListener(callbackFunc);
 }
 
 WMError WindowAdapter::UnregisterWMSConnectionChangedListener()
 {
     TLOGI(WmsLogTag::WMS_MULTI_USER, "unregister wms connection changed listener");
-    return SessionManager::GetInstance(userId_)->UnregisterWMSConnectionChangedListener();
+    return SessionManager::GetInstance(userId_).UnregisterWMSConnectionChangedListener();
 }
 
 void WindowAdapter::WindowManagerAndSessionRecover()
@@ -663,7 +662,7 @@ bool WindowAdapter::InitSSMProxy()
     if (isProxyValid_) {
         return true;
     }
-    windowManagerServiceProxy_ = SessionManager::GetInstance(userId_)->GetSceneSessionManagerProxy();
+    windowManagerServiceProxy_ = SessionManager::GetInstance(userId_).GetSceneSessionManagerProxy();
     if (!windowManagerServiceProxy_) {
         TLOGE(WmsLogTag::WMS_SCB, "windowManagerServiceProxy_ is null");
         return false;
@@ -679,27 +678,14 @@ bool WindowAdapter::InitSSMProxy()
         return false;
     }
     if (!recoverInitialized_) {
-        SessionManager::GetInstance(userId_)->RegisterWindowManagerRecoverCallbackFunc([weakThis = wptr(this)] {
-            auto instance = weakThis.promote();
-            if (!instance) {
-                TLOGE(WmsLogTag::WMS_SCB, "window adapter is null");
-                return;
-            }
-            instance->WindowManagerAndSessionRecover();
-        });
+        SessionManager::GetInstance(userId_).RegisterWindowManagerRecoverCallbackFunc(
+            [this] { this->WindowManagerAndSessionRecover(); });
         recoverInitialized_ = true;
     }
     // U0 system user needs to subscribe OnUserSwitch event
     int32_t clientUserId = GetUserIdByUid(getuid());
     if (clientUserId == SYSTEM_USERID && !isRegisteredUserSwitchListener_) {
-        SessionManager::GetInstance(userId_)->RegisterUserSwitchListener([weakThis = wptr(this)]() {
-            auto instance = weakThis.promote();
-            if (!instance) {
-                TLOGE(WmsLogTag::WMS_SCB, "window adapter is null");
-                return;
-            }
-            instance->OnUserSwitch();
-        });
+        SessionManager::GetInstance(userId_).RegisterUserSwitchListener([this] { this->OnUserSwitch(); });
         isRegisteredUserSwitchListener_ = true;
     }
     isProxyValid_ = true;
