@@ -38,7 +38,7 @@ private:
 class WindowAdapterLite : public RefBase {
     WM_DECLARE_SINGLE_INSTANCE_BASE(WindowAdapterLite);
 public:
-    static sptr<WindowAdapterLite> GetInstance(const int32_t userId);
+    static WindowAdapterLite& GetInstance(const int32_t userId);
 
     using WMSConnectionChangedCallbackFunc = std::function<void(int32_t, int32_t, bool)>;
     virtual void GetFocusWindowInfo(FocusChangeInfo& focusInfo, DisplayId displayId = DEFAULT_DISPLAY_ID);
@@ -71,9 +71,9 @@ public:
        std::unordered_map<uint64_t, DisplayId>& windowDisplayIdMap);
 
     ~WindowAdapterLite() override;
+    WindowAdapterLite(const int32_t userId = INVALID_USER_ID);
 
 private:
-    WindowAdapterLite(const int32_t userId = INVALID_USER_ID);
     static inline SingletonDelegator<WindowAdapterLite> delegator;
     bool InitSSMProxy();
 
