@@ -136,28 +136,25 @@ private:
 
 SessionManagerLite& SessionManagerLite::GetInstance()
 {
-    static sptr<SessionManagerLite> instance = new SessionManagerLite();
-    return *instance;
+    static SessionManagerLite instance;
+    return instance;
 }
 
-sptr<SessionManagerLite> SessionManagerLite::GetInstance(const int32_t userId)
+SessionManagerLite& SessionManagerLite::GetInstance(const int32_t userId)
 {
-    sptr<SessionManagerLite> instance = nullptr;
-
     if (userId <= INVALID_USER_ID) {
-        instance = &SessionManagerLite::GetInstance();
-        return instance;
+        return GetInstance();
     }
     //multi-instance mode
     std::lock_guard<std::mutex> lock(sessionManagerLiteMapMutex_);
     auto iter = sessionManagerLiteMap_.find(userId);
     if (iter != sessionManagerLiteMap_.end()) {
-        return iter->second;
+        return *iter->second;
     }
-    TLOGI(WmsLogTag::WMS_MULTI_USER, "create new instance userId: %{public}d", userId);
-    instance = new SessionManagerLite(userId);
+    sptr<SessionManagerLite> instance = new SessionManagerLite(userId);
     sessionManagerLiteMap_.insert({userId, instance});
-    return instance;
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "get new instance, userId: %{public}d", userId);
+    return *sessionManagerLiteMap_[userId];
 }
 
 SessionManagerLite::SessionManagerLite(const int32_t userId) : userId_(userId) {}
@@ -434,8 +431,8 @@ SSMDeathRecipientLite::SSMDeathRecipientLite(const int32_t userId) : userId_(use
 void SSMDeathRecipientLite::OnRemoteDied(const wptr<IRemoteObject>& wptrDeath)
 {
     TLOGI(WmsLogTag::WMS_SCB, "ssm lite OnRemoteDied");
-    SessionManagerLite::GetInstance(userId_)->Clear();
-    SessionManagerLite::GetInstance(userId_)->ClearSessionManagerProxy();
+    SessionManagerLite::GetInstance(userId_).Clear();
+    SessionManagerLite::GetInstance(userId_).ClearSessionManagerProxy();
 }
 
 WMError SessionManagerLite::RegisterWMSConnectionChangedListener(const WMSConnectionChangedCallbackFunc& callbackFunc)
@@ -561,7 +558,7 @@ FoundationDeathRecipientLite::FoundationDeathRecipientLite(const int32_t userId)
 void FoundationDeathRecipientLite::OnRemoteDied(const wptr<IRemoteObject>& wptrDeath)
 {
     TLOGI(WmsLogTag::WMS_RECOVER, "Foundation died");
-    SessionManagerLite::GetInstance(userId_)->OnFoundationDied();
+    SessionManagerLite::GetInstance(userId_).OnFoundationDied();
 }
 
 void SessionManagerLite::OnFoundationDied()

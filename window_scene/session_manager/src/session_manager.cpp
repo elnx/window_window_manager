@@ -118,27 +118,25 @@ SessionManager::SessionManager(const int32_t userId) : userId_(userId) {}
 
 SessionManager& SessionManager::GetInstance()
 {
-    static sptr<SessionManager> instance = new SessionManager();
-    return *instance;
+    static SessionManager instance;
+    return instance;
 }
 
-sptr<SessionManager> SessionManager::GetInstance(const int32_t userId)
+SessionManager& SessionManager::GetInstance(const int32_t userId)
 {
-    sptr<SessionManager> instance = nullptr;
     if (userId <= INVALID_USER_ID) {
-        instance = &SessionManager::GetInstance();
-        return instance;
+        return GetInstance();
     }
     // multi-instance mode
     std::lock_guard<std::mutex> lock(sessionManagerMapMutex_);
     auto iter = sessionManagerMap_.find(userId);
     if (iter != sessionManagerMap_.end()) {
-        return iter->second;
+        return *iter->second;
     }
-    TLOGI(WmsLogTag::WMS_MULTI_USER, "create new instance userId: %{public}d", userId);
-    instance = new SessionManager(userId);
+    sptr<SessionManager> instance = new SessionManager(userId);
     sessionManagerMap_.insert({ userId, instance });
-    return instance;
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "get new instance, userId: %{public}d", userId);
+    return *sessionManagerMap_[userId];
 }
 
 void SessionManager::OnWMSConnectionChangedCallback(
@@ -224,7 +222,7 @@ void SessionManager::InitSessionManagerServiceProxy()
 
     RegisterSMSRecoverListener();
 
-    auto proxy = SessionManagerLite::GetInstance(userId_)->GetSessionManagerServiceProxy();
+    auto proxy = SessionManagerLite::GetInstance(userId_).GetSessionManagerServiceProxy();
     std::lock_guard<std::mutex> lock(sessionManagerServiceMutex_);
     sessionManagerServiceProxy_ = proxy;
     if (!sessionManagerServiceProxy_) {
@@ -494,7 +492,7 @@ FoundationDeathRecipient::FoundationDeathRecipient(int32_t userId) : userId_(use
 void FoundationDeathRecipient::OnRemoteDied(const wptr<IRemoteObject>& wptrDeath)
 {
     TLOGI(WmsLogTag::WMS_RECOVER, "mock sms proxy died, userId_: %{public}d", userId_);
-    SessionManager::GetInstance(userId_)->OnFoundationDied();
+    SessionManager::GetInstance(userId_).OnFoundationDied();
 }
 
 SSMDeathRecipient::SSMDeathRecipient(int32_t userId) : userId_(userId) {}
@@ -502,7 +500,7 @@ SSMDeathRecipient::SSMDeathRecipient(int32_t userId) : userId_(userId) {}
 void SSMDeathRecipient::OnRemoteDied(const wptr<IRemoteObject>& wptrDeath)
 {
     TLOGI(WmsLogTag::WMS_RECOVER, "ssm proxy died, userId_: %{public}d", userId_);
-    SessionManager::GetInstance(userId_)->RemoveSSMDeathRecipient();
-    SessionManager::GetInstance(userId_)->ClearSessionManagerProxy();
+    SessionManager::GetInstance(userId_).RemoveSSMDeathRecipient();
+    SessionManager::GetInstance(userId_).ClearSessionManagerProxy();
 }
 } // namespace OHOS::Rosen

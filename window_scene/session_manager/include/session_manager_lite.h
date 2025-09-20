@@ -65,7 +65,7 @@ private:
 class SessionManagerLite : public RefBase {
     WM_DECLARE_SINGLE_INSTANCE_BASE(SessionManagerLite);
 public:
-    static sptr<SessionManagerLite> GetInstance(const int32_t userId);
+    static SessionManagerLite& GetInstance(const int32_t userId);
 
     void ClearSessionManagerProxy();
     void Clear();
