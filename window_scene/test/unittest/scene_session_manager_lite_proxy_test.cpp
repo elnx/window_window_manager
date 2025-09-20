@@ -331,12 +331,12 @@ HWTEST_F(sceneSessionManagerLiteProxyTest, PendingSessionToForeground_Fail, Test
     sptr<IRemoteObject> token = sptr<IRemoteObjectMocker>::MakeSptr();
     int32_t windowMode = static_cast<int32_t>(WindowMode::WINDOW_MODE_FULLSCREEN);
     sptr<SceneSessionManagerLiteProxy> sceneSessionManagerLiteProxy =
-        sptr<SceneSessionManagerLiteProxy>::MakeSptr(iRemoteObjectMocker);
+        sptr<SceneSessionManagerLiteProxy>::MakeSptr(token);
     ASSERT_NE(sceneSessionManagerLiteProxy, nullptr);
 
     MockMessageParcel::ClearAllErrorFlag();
     MockMessageParcel::SetWriteInt32ErrorFlag(true);
-    WMError errCode = sceneSessionManagerLiteProxy->PendingSessionToForeground(token, windowMode);
+    WSError errCode = sceneSessionManagerLiteProxy->PendingSessionToForeground(token, windowMode);
     EXPECT_EQ(errCode, WSError::WS_ERROR_IPC_FAILED);
     MockMessageParcel::ClearAllErrorFlag();
 }
@@ -351,11 +351,11 @@ HWTEST_F(sceneSessionManagerLiteProxyTest, PendingSessionToForeground_Success, T
     sptr<IRemoteObject> token = sptr<IRemoteObjectMocker>::MakeSptr();
     int32_t windowMode = static_cast<int32_t>(WindowMode::WINDOW_MODE_FULLSCREEN);
     sptr<SceneSessionManagerLiteProxy> sceneSessionManagerLiteProxy =
-        sptr<SceneSessionManagerLiteProxy>::MakeSptr(iRemoteObjectMocker);
+        sptr<SceneSessionManagerLiteProxy>::MakeSptr(token);
     ASSERT_NE(sceneSessionManagerLiteProxy, nullptr);
-
+    
     MockMessageParcel::ClearAllErrorFlag();
-    WMError errCode = sceneSessionManagerLiteProxy->PendingSessionToForeground(token, windowMode);
+    WSError errCode = sceneSessionManagerLiteProxy->PendingSessionToForeground(token, windowMode);
     EXPECT_EQ(errCode, WSError::WS_OK);
 }
 

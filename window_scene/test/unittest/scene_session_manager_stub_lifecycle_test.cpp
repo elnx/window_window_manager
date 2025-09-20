@@ -103,7 +103,7 @@ HWTEST_F(SceneSessionManagerStubLifecycleTest, HandleRecoverAndReconnectSceneSes
 
 /**
  * @tc.name: HandlePendingSessionToForeground_Fail
- * @tc.desc: test HandlePendingSessionToForeground
+ * @tc.desc: test function : HandlePendingSessionToForeground
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerStubLifecycleTest, HandlePendingSessionToForeground_Fail, TestSize.Level1)
@@ -119,7 +119,7 @@ HWTEST_F(SceneSessionManagerStubLifecycleTest, HandlePendingSessionToForeground_
 
 /**
  * @tc.name: HandlePendingSessionToForeground_Success
- * @tc.desc: test HandlePendingSessionToForeground
+ * @tc.desc: test function : HandlePendingSessionToForeground
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerStubLifecycleTest, HandlePendingSessionToForeground_Success, TestSize.Level1)
