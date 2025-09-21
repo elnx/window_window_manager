@@ -105,37 +105,6 @@ ani_ref AniWindowManager::OnFindWindow(ani_env* env, ani_string windowName)
     }
 }
 
-ani_ref CreateAniSystemWindow(ani_env* env, void* contextPtr, sptr<WindowOption> windowOption)
-{
-    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
-    if (windowOption == nullptr) {
-        return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY);
-    }
-    auto context = static_cast<std::weak_ptr<AbilityRuntime::Context>*>(contextPtr);
-    if (contextPtr == nullptr || context == nullptr) {
-        return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_CONTEXT_ABNORMALLY,
-            "[ANI] Context is nullptr");
-    }
-    if (windowOption->GetWindowType() == WindowType::WINDOW_TYPE_FLOAT ||
-        windowOption->GetWindowType() == WindowType::WINDOW_TYPE_FLOAT_CAMERA) {
-        auto abilityContext = AbilityRuntime::Context::ConvertTo<AbilityRuntime::AbilityContext>(context->lock());
-        if (abilityContext != nullptr) {
-            if (!Permission::CheckCallingPermission("ohos.permission.SYSTEM_FLOAT_WINDOW")) {
-                return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_NO_PERMISSION,
-                    "[ANI] TYPE_FLOAT CheckCallingPermission failed");
-            }
-        }
-    }
-    WMError wmError = WMError::WM_OK;
-    sptr<Window> window = Window::Create(windowOption->GetWindowName(), windowOption, context->lock(), wmError);
-    WmErrorCode wmErrorCode = WM_JS_TO_ERROR_CODE_MAP.at(wmError);
-    if (window != nullptr && wmErrorCode == WmErrorCode::WM_OK) {
-        return CreateAniWindowObject(env, window);
-    } else {
-        return AniWindowUtils::AniThrowError(env, wmErrorCode, "Create window failed");
-    }
-}
-
 void AniWindowManager::ShiftAppWindowFocus(ani_env* env, ani_long nativeObj,
     ani_int sourceWindowId, ani_int targetWindowId)
 {
