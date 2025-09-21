@@ -38,7 +38,7 @@ public:
     void CheckNeedSetMultiScreenFrameControl();
     bool CheckphyScreenPropMapMutex();
     void OnScreenChangeDefault(ScreenId screenId, ScreenEvent screenEvent, ScreenChangeReason reason);
-    void ScreenConnectionChanged(sptr<ScreenSession> screenSession, ScreenId screenId, ScreenEvent screenEvent);
+    void ScreenConnectionChanged(sptr<ScreenSession> screenSession, ScreenId screenId, ScreenEvent screenEvent, bool phyMirrorEnable);
     bool StartSwitchSubscriberInit();
     bool CheckNotifyCastWhenScreenConnectChange();
 };

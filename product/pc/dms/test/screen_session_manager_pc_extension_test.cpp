@@ -207,15 +207,15 @@ HWTEST_F(ScreenSessionManagerPcExtensionTest, ScreenConnectionChanged, TestSize.
     sptr<ScreenSessionManagerClient> clientProxy = new ScreenSessionManagerClient();
     ScreenSessionManagerExttest.clientProxy_ = clientProxy;
 
-    ScreenSessionManagerExttest.ScreenConnectionChanged(screenSession, screenId, screenEvent);
+    ScreenSessionManagerExttest.ScreenConnectionChanged(screenSession, screenId, screenEvent, phyMirrorEnable);
     EXPECT_NE(ScreenSessionManagerExttest.clientProxy_, nullptr);
 
     screenEvent = ScreenEvent::DISCONNECTED;
-    ScreenSessionManagerExttest.ScreenConnectionChanged(screenSession, screenId, screenEvent);
+    ScreenSessionManagerExttest.ScreenConnectionChanged(screenSession, screenId, screenEvent, phyMirrorEnable);
     EXPECT_NE(ScreenSessionManagerExttest.clientProxy_, nullptr);
 
     ScreenSessionManagerExttest.clientProxy_ = nullptr;
-    ScreenSessionManagerExttest.ScreenConnectionChanged(screenSession, screenId, screenEvent);
+    ScreenSessionManagerExttest.ScreenConnectionChanged(screenSession, screenId, screenEvent, phyMirrorEnable);
     EXPECT_EQ(ScreenSessionManagerExttest.clientProxy_, nullptr);
 }
 

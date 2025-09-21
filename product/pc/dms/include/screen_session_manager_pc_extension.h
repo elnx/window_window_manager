@@ -35,7 +35,7 @@ public:
     bool CheckphyScreenPropMapMutex() override;
     void OnScreenChangeDefault(ScreenId screenId, ScreenEvent screenEvent, ScreenChangeReason reason) override;
     void ScreenConnectionChanged(sptr<ScreenSession> screenSession,
-        ScreenId screenId, ScreenEvent screenEvent) override;
+        ScreenId screenId, ScreenEvent screenEvent, bool phyMirrorEnable) override;
     bool StartSwitchSubscriberInit() override;
     bool CheckNotifyCastWhenScreenConnectChange() override;
 };

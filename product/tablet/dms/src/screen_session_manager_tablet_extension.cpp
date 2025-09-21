@@ -70,9 +70,9 @@ void ScreenSessionManagerExt::OnScreenChangeDefault(ScreenId screenId,
 }
 
 void ScreenSessionManagerExt::ScreenConnectionChanged(sptr<ScreenSession> screenSession,
-    ScreenId screenId, ScreenEvent screenEvent)
+    ScreenId screenId, ScreenEvent screenEvent, bool phyMirrorEnable)
 {
-    COMBINE_FUNC(ScreenConnectionChanged(screenSession, screenId, screenEvent));
+    COMBINE_FUNC(ScreenConnectionChanged(screenSession, screenId, screenEvent, phyMirrorEnable));
 }
 
 bool ScreenSessionManagerExt::StartSwitchSubscriberInit()
