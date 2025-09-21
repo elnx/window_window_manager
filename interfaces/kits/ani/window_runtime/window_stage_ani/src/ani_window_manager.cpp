@@ -76,6 +76,65 @@ ani_ref AniWindowManager::OnGetLastWindow(ani_env* env, ani_object aniContext)
     return CreateAniWindowObject(env, window);
 }
 
+ani_ref AniWindowManager::FindWindow(ani_env* env, ani_long nativeObj, ani_string windowName)
+{
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    AniWindowManager* aniWindowManager = reinterpret_cast<AniWindowManager*>(nativeObj);
+    return aniWindowManager != nullptr ? aniWindowManager->OnFindWindow(env, windowName) : nullptr;
+}
+
+ani_ref AniWindowManager::OnFindWindow(ani_env* env, ani_string windowName)
+{
+    std::string name;
+    AniWindowUtils::GetStdString(env, windowName, name);
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]Window name=%{public}s", name.c_str());
+    if (name.compare(PIP_WINDOW) == 0) {
+        return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+    }
+    ani_ref aniWindowObj = FindAniWindowObject(name);
+    if (aniWindowObj != nullptr) {
+        TLOGD(WmsLogTag::DEFAULT, "[ANI]Find window: %{public}s, use exist js window", name.c_str());
+        return aniWindowObj;
+    } else {
+        sptr<Window> window = Window::Find(name);
+        if (window == nullptr) {
+            return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+        } else {
+            return CreateAniWindowObject(env, window);
+        }
+    }
+}
+
+ani_ref CreateAniSystemWindow(ani_env* env, void* contextPtr, sptr<WindowOption> windowOption)
+{
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    if (windowOption == nullptr) {
+        return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY);
+    }
+    auto context = static_cast<std::weak_ptr<AbilityRuntime::Context>*>(contextPtr);
+    if (contextPtr == nullptr || context == nullptr) {
+        return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_CONTEXT_ABNORMALLY,
+            "[ANI] Context is nullptr");
+    }
+    if (windowOption->GetWindowType() == WindowType::WINDOW_TYPE_FLOAT ||
+        windowOption->GetWindowType() == WindowType::WINDOW_TYPE_FLOAT_CAMERA) {
+        auto abilityContext = AbilityRuntime::Context::ConvertTo<AbilityRuntime::AbilityContext>(context->lock());
+        if (abilityContext != nullptr) {
+            if (!Permission::CheckCallingPermission("ohos.permission.SYSTEM_FLOAT_WINDOW")) {
+                return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_NO_PERMISSION,
+                    "[ANI] TYPE_FLOAT CheckCallingPermission failed");
+            }
+        }
+    }
+    WMError wmError = WMError::WM_OK;
+    sptr<Window> window = Window::Create(windowOption->GetWindowName(), windowOption, context->lock(), wmError);
+    WmErrorCode wmErrorCode = WM_JS_TO_ERROR_CODE_MAP.at(wmError);
+    if (window != nullptr && wmErrorCode == WmErrorCode::WM_OK) {
+        return CreateAniWindowObject(env, window);
+    } else {
+        return AniWindowUtils::AniThrowError(env, wmErrorCode, "Create window failed");
+    }
+}
 
 void AniWindowManager::ShiftAppWindowFocus(ani_env* env, ani_long nativeObj,
     ani_int sourceWindowId, ani_int targetWindowId)
