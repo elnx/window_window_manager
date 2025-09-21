@@ -18,7 +18,7 @@
 
 #include <iremote_object.h>
 #include <gmock/gmock.h>
-
+//
 namespace OHOS {
 namespace Rosen {
 class IRemoteObjectMocker : public IRemoteObject {
