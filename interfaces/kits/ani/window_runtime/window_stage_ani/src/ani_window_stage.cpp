@@ -36,7 +36,7 @@ static std::map<ani_object, AniWindowStage*> g_localObjs;
 } // namespace
 
 AniWindowStage::AniWindowStage(const std::shared_ptr<Rosen::WindowScene>& windowScene)
-    : windowScene_(windowScene)
+    : windowScene_(windowScene), registerManager_(std::make_unique<AniWindowRegisterManager>())
 {
 }
 AniWindowStage::~AniWindowStage()
