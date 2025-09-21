@@ -19,7 +19,6 @@
 #include "screen_session_manager.h"
 #include "screen_session.h"
 #include "display_manager_agent_default.h"
-#include "iconsumer_surface.h"
 #include "connection/screen_cast_connection.h"
 #include "screen_scene_config.h"
 #include <surface.h>
@@ -27,15 +26,12 @@
 #include "fold_screen_state_internel.h"
 #include "common_test_utils.h"
 #include "iremote_object_mocker.h"
-#include "os_account_manager.h"
 #include "screen_session_manager_client.h"
-#include "../mock/mock_accesstoken_kit.h"
+#include "mock_accesstoken_kit.h"
 #include <parameter.h>
 #include <parameters.h>
 #include <functional>
 #include "screen_setting_helper.h"
-#include "mock/mock_session_stage.h"
-#include "mock/mock_window_event_channel.h"
 #include "window_manager_hilog.h"
 #include "test_client.h"
 
