@@ -125,7 +125,7 @@ void ScreenSessionManagerExt::CheckNeedSetMultiScreenFrameControl()
 }
 
 void ScreenSessionManagerExt::ScreenConnectionChanged(sptr<ScreenSession> screenSession,
-    ScreenId screenId, ScreenEvent screenEvent)
+    ScreenId screenId, ScreenEvent screenEvent, bool phyMirrorEnable)
 {
     auto clientProxy = GetClientProxy();
 #ifdef FOLD_ABILITY_ENABLE
@@ -137,9 +137,7 @@ void ScreenSessionManagerExt::ScreenConnectionChanged(sptr<ScreenSession> screen
         return;
     }
 #endif
-    if (IsConcurrentUser()) {
-        NotifyUserClientProxy(screenSession, screenId, screenEvent);
-    } else if (clientProxy) {
+    if (clientProxy) {
         {
             std::unique_lock<std::mutex> lock(displayAddMutex_);
             needWaitAvailableArea_ = true;
@@ -162,7 +160,7 @@ void ScreenSessionManagerExt::ScreenConnectionChanged(sptr<ScreenSession> screen
 
 bool ScreenSessionManagerExt::StartSwitchSubscriberInit()
 {
-    retuen true;
+    return true;
 }
 
 bool ScreenSessionManagerExt::CheckNotifyCastWhenScreenConnectChange()
