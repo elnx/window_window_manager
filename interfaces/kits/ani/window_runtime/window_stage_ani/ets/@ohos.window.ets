@@ -707,6 +707,11 @@ export enum WindowMode {
     FLOATING = 5
 }
 
+export enum WindowLayoutMode {
+    WINDOW_LAYOUT_MODE_CASCADE = 0,
+    WINDOW_LAYOUT_MODE_TILE = 1
+}
+
 export enum ModalityType {
     WINDOW_MODALITY = 0,
     APPLICATION_MODALITY = 1
@@ -1372,7 +1377,11 @@ export class ConfigurationInternal implements Configuration {
 }
 
 export interface MoveConfiguration {
-    displayId: long;
+    displayId?: long;
+}
+
+export class MoveConfigurationInternal implements MoveConfiguration {
+    displayId?: long;
 }
 
 export interface WindowDensityInfo {
@@ -1529,6 +1538,13 @@ export interface WindowLimits {
      * @since 12
      */
     minHeight: int;
+}
+
+export class WindowLimitsInternal implements WindowLimits {
+    maxWidth?: int;
+    maxHeight?: int;
+    minWidth?: int;
+    minHeight?: int;
 }
 
 /**
@@ -2383,6 +2399,22 @@ export class WindowInternal implements Window {
     private native keepKeyboardOnFocusSync(nativeObj: long, enable: boolean): void;
     private native onSync(nativeObj: long, type: string, callback: object): void;
     private native offSync(nativeObj: long, type: string, callback?: object): void;
+    private native resizeAsync(nativeObj: long, width: int, height: int): void;
+    private native setWindowLimits(nativeObj: long, windowLimits: WindowLimits, isForcible?: boolean): WindowLimits;
+    private native getWindowLimits(nativeObj: long): WindowLimits;
+    private native setAspectRatio(nativeObj: long, ratio: double): void;
+    private native resetAspectRatio(nativeObj: long): void;
+    private native setResizeByDragEnabled(nativeObj: long, enable: boolean): void;
+    private native enableDrag(nativeObj: long, enable: boolean): void;
+    private native moveWindowToGlobal(nativeObj: long, x: int, y: int, moveConfiguration?: MoveConfiguration): void;
+    private native moveWindowToAsync(nativeObj: long, x: int, y: int, moveConfiguration?: MoveConfiguration): void;
+    private native setWindowMode(nativeObj: long, mode: WindowMode): void;
+    private native setForbidSplitMove(nativeObj: long, isForbidSplitMove: boolean): void;
+    private native setFollowParentWindowLayoutEnabled(nativeObj: long, enabled: boolean): void;
+    private native setFollowParentMultiScreenPolicy(nativeObj: long, enabled: boolean): void;
+    private native moveWindowToGlobalDisplay(nativeObj: long, x: int, y: int): void;
+    private native clientToGlobalDisplay(nativeObj: long, winX: int, winY: int): Position;
+    private native globalDisplayToClient(nativeObj: long, globalDisplayX: int, globalDisplayY: int): Position;
 
     public static transferStatic(input: Any): Object {
       hilog.info(DOMAIN, TAG, 'window transfer static, input:' + input);
@@ -3616,6 +3648,276 @@ export class WindowInternal implements Window {
         });
       });
     }
+
+    public resizeAsync(width: int, height: int): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ): void => {
+          taskpool.execute(() => {
+              this.resizeAsync(this.nativeObj, width, height);
+          }).then((ret: NullishType) => {
+              resolve(undefined);
+          }).catch((err: NullishType) => {
+              reject(err as BusinessError);
+          });
+      });
+    }
+
+    public setWindowLimits(windowLimits: WindowLimits): Promise<WindowLimits> {
+        return new Promise<WindowLimits>((resolve: (value: WindowLimits) => void, reject: (error: BusinessError) => void ) => {
+            taskpool.execute(() => {
+                return this.setWindowLimits(this.nativeObj, windowLimits);
+            }).then((ret: NullishType) => {
+                resolve(ret as WindowLimits);
+            }).catch((err: NullishType) => {
+                reject(err as BusinessError);
+            });
+        });
+    }
+
+    public setWindowLimits(windowLimits: WindowLimits, isForcible: boolean): Promise<WindowLimits> {
+        return new Promise<WindowLimits>((resolve: (value: WindowLimits) => void, reject: (error: BusinessError) => void ) => {
+            taskpool.execute(() => {
+                return this.setWindowLimits(this.nativeObj, windowLimits, isForcible);
+            }).then((ret: NullishType) => {
+                resolve(ret as WindowLimits);
+            }).catch((err: NullishType) => {
+                reject(err as BusinessError);
+            });
+        });
+    }
+
+    public getWindowLimits(): WindowLimits {
+       return this.getWindowLimits(this.nativeObj);
+    }
+
+    public setAspectRatio(ratio: double, callback: AsyncCallback<void>) {
+      taskpool.execute(() => {
+        this.setAspectRatio(this.nativeObj, ratio);
+      }).then((ret: NullishType) => {
+        callback(new BusinessError(), undefined);
+      }).catch((err: NullishType) => {
+        callback(err as BusinessError, undefined);
+      });
+    }
+
+    public setAspectRatio(ratio: double): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ): void => {
+          taskpool.execute(() => {
+              this.setAspectRatio(this.nativeObj, ratio);
+          }).then((ret: NullishType) => {
+              resolve(undefined);
+          }).catch((err: NullishType) => {
+              reject(err as BusinessError);
+          });
+      });
+    }
+
+    public resetAspectRatio(callback: AsyncCallback<void>) {
+      taskpool.execute(() => {
+        this.resetAspectRatio(this.nativeObj);
+      }).then((ret: NullishType) => {
+        callback(new BusinessError(), undefined);
+      }).catch((err: NullishType) => {
+        callback(err as BusinessError, undefined);
+      });
+    }
+
+    public resetAspectRatio(): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ): void => {
+          taskpool.execute(() => {
+              this.resetAspectRatio(this.nativeObj);
+          }).then((ret: NullishType) => {
+              resolve(undefined);
+          }).catch((err: NullishType) => {
+              reject(err as BusinessError);
+          });
+      });
+    }
+
+    public setResizeByDragEnabled(enalbe: boolean, callback: AsyncCallback<void>) {
+      taskpool.execute(() => {
+        this.setResizeByDragEnabled(this.nativeObj, enalbe);
+      }).then((ret: NullishType) => {
+        callback(new BusinessError(), undefined);
+      }).catch((err: NullishType) => {
+        callback(err as BusinessError, undefined);
+      });
+    }
+
+    public setResizeByDragEnabled(enalbe: boolean): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ): void => {
+          taskpool.execute(() => {
+              this.setResizeByDragEnabled(this.nativeObj, enalbe);
+          }).then((ret: NullishType) => {
+              resolve(undefined);
+          }).catch((err: NullishType) => {
+              reject(err as BusinessError);
+          });
+      });
+    }
+
+    public enableDrag(enalbe: boolean): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ): void => {
+          taskpool.execute(() => {
+              this.enableDrag(this.nativeObj, enalbe);
+          }).then((ret: NullishType) => {
+              resolve(undefined);
+          }).catch((err: NullishType) => {
+              reject(err as BusinessError);
+          });
+      });
+    }
+
+    public moveWindowToGlobal(x: int, y: int): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ): void => {
+          taskpool.execute(() => {
+              this.moveWindowToGlobal(this.nativeObj, x, y);
+          }).then((ret: NullishType) => {
+              resolve(undefined);
+          }).catch((err: NullishType) => {
+              reject(err as BusinessError);
+          });
+      });
+    }
+
+    public moveWindowToGlobal(x: int, y: int, moveConfiguration?: MoveConfiguration): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ): void => {
+          taskpool.execute(() => {
+              this.moveWindowToGlobal(this.nativeObj, x, y, moveConfiguration);
+          }).then((ret: NullishType) => {
+              resolve(undefined);
+          }).catch((err: NullishType) => {
+              reject(err as BusinessError);
+          });
+      });
+    }
+
+    public moveWindowToAsync(x: int, y: int): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ): void => {
+          taskpool.execute(() => {
+              this.moveWindowToAsync(this.nativeObj, x, y);
+          }).then((ret: NullishType) => {
+              resolve(undefined);
+          }).catch((err: NullishType) => {
+              reject(err as BusinessError);
+          });
+      });
+    }
+
+    public moveWindowToAsync(x: int, y: int, moveConfiguration?: MoveConfiguration): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ): void => {
+          taskpool.execute(() => {
+              this.moveWindowToAsync(this.nativeObj, x, y, moveConfiguration);
+          }).then((ret: NullishType) => {
+              resolve(undefined);
+          }).catch((err: NullishType) => {
+              reject(err as BusinessError);
+          });
+      });
+    }
+
+    public setWindowMode(mode: WindowMode, callback: AsyncCallback<void>) {
+      taskpool.execute(() => {
+        this.setWindowMode(this.nativeObj, mode);
+      }).then((ret: NullishType) => {
+        callback(new BusinessError(), undefined);
+      }).catch((err: NullishType) => {
+        callback(err as BusinessError, undefined);
+      });
+    }
+
+    public setWindowMode(mode: WindowMode): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ): void => {
+          taskpool.execute(() => {
+              this.setWindowMode(this.nativeObj, mode);
+          }).then((ret: NullishType) => {
+              resolve(undefined);
+          }).catch((err: NullishType) => {
+              reject(err as BusinessError);
+          });
+      });
+    }
+
+    public setForbidSplitMove(isForbidSplitMove: boolean, callback: AsyncCallback<void>) {
+      taskpool.execute(() => {
+        this.setForbidSplitMove(this.nativeObj, isForbidSplitMove);
+      }).then((ret: NullishType) => {
+        callback(new BusinessError(), undefined);
+      }).catch((err: NullishType) => {
+        callback(err as BusinessError, undefined);
+      });
+    }
+
+    public setForbidSplitMove(isForbidSplitMove: boolean): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ): void => {
+          taskpool.execute(() => {
+              this.setForbidSplitMove(this.nativeObj, isForbidSplitMove);
+          }).then((ret: NullishType) => {
+              resolve(undefined);
+          }).catch((err: NullishType) => {
+              reject(err as BusinessError);
+          });
+      });
+    }
+
+    public setFollowParentWindowLayoutEnabled(enabled: boolean): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ): void => {
+          taskpool.execute(() => {
+              this.setFollowParentWindowLayoutEnabled(this.nativeObj, enabled);
+          }).then((ret: NullishType) => {
+              resolve(undefined);
+          }).catch((err: NullishType) => {
+              reject(err as BusinessError);
+          });
+      });
+    }
+
+    public setFollowParentMultiScreenPolicy(enabled: boolean): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ): void => {
+          taskpool.execute(() => {
+              this.setFollowParentMultiScreenPolicy(this.nativeObj, enabled);
+          }).then((ret: NullishType) => {
+              resolve(undefined);
+          }).catch((err: NullishType) => {
+              reject(err as BusinessError);
+          });
+      });
+    }
+
+    public moveWindowToGlobalDisplay(x: int, y: int): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ): void => {
+          taskpool.execute(() => {
+              this.moveWindowToGlobalDisplay(this.nativeObj, x, y);
+          }).then((ret: NullishType) => {
+              resolve(undefined);
+          }).catch((err: NullishType) => {
+              reject(err as BusinessError);
+          });
+      });
+    }
+
+    public clientToGlobalDisplay(winX: int, winY: int): Promise<Position> {
+      return new Promise<Position>((resolve: (value: Position) => void, reject: (error: BusinessError) => void) => {
+          taskpool.execute(() => {
+              return this.clientToGlobalDisplay(this.nativeObj, winX, winY);
+          }).then((ret: NullishType) => {
+              resolve(ret as Position);
+          }).catch((err: NullishType) => {
+              reject(err as BusinessError);
+          });
+      });
+    }
+
+    public globalDisplayToClient(globalDisplayX: int, globalDisplayY: int): Promise<Position> {
+      return new Promise<Position>((resolve: (value: Position) => void, reject: (error: BusinessError) => void) => {
+          taskpool.execute(() => {
+              return this.globalDisplayToClient(this.nativeObj, globalDisplayX, globalDisplayY);
+          }).then((ret: NullishType) => {
+              resolve(ret as Position);
+          }).catch((err: NullishType) => {
+              reject(err as BusinessError);
+          });
+      });
+    }
 }
 
 export interface Window {
@@ -3758,6 +4060,30 @@ export interface Window {
     on<T>(type: string, callback: Callback<T>): void;
     on<T>(type: 'noInteractionDetected', timeout: long, callback: Callback<T>): void;
     off<T>(type: string, callback?: Callback<T>): void;
+    resizeAsync(width: int, height: int): Promise<void>;
+    setWindowLimits(windowLimits: WindowLimits): Promise<WindowLimits>;
+    setWindowLimits(windowLimits: WindowLimits, isForcible: boolean): Promise<WindowLimits>;
+    getWindowLimits(): WindowLimits;
+    setAspectRatio(ratio: double, callback: AsyncCallback<void>): void;
+    setAspectRatio(ratio: double): Promise<void>;
+    resetAspectRatio(callback: AsyncCallback<void>): void;
+    resetAspectRatio(): Promise<void>;
+    setResizeByDragEnabled(enable: boolean, callback: AsyncCallback<void>): void;
+    setResizeByDragEnabled(enable: boolean): Promise<void>;
+    enableDrag(enable: boolean): Promise<void>;
+    moveWindowToGlobal(x: int, y: int): Promise<void>;
+    moveWindowToGlobal(x: int, y: int, moveConfiguration?: MoveConfiguration): Promise<void>;
+    moveWindowToAsync(x: int, y: int): Promise<void>;
+    moveWindowToAsync(x: int, y: int, moveConfiguration?: MoveConfiguration): Promise<void>;
+    setWindowMode(mode: WindowMode): Promise<void>;
+    setWindowMode(mode: WindowMode, callback: AsyncCallback<void>): void;
+    setForbidSplitMove(isForbidSplitMove: boolean, callback: AsyncCallback<void>): void;
+    setForbidSplitMove(isForbidSplitMove: boolean): Promise<void>;
+    setFollowParentWindowLayoutEnabled(enabled: boolean): Promise<void>;
+    setFollowParentMultiScreenPolicy(enabled: boolean): Promise<void>;
+    moveWindowToGlobalDisplay(x: int, y: int): Promise<void>;
+    clientToGlobalDisplay(winX: int, winY: int): Promise<Position>;
+    globalDisplayToClient(globalDisplayX: int, globalDisplayY: int): Promise<Position>;
 }
 
 export native function CreateWindowStage(scene: long): WindowStageInternal;
@@ -3840,7 +4166,7 @@ export function minimizeAll(id: long): Promise<void> {
       }).catch((err: NullishType) => {
           reject(err as BusinessError);
       });
-  }); 
+  });
 }
 
 export function minimizeAll(id: long, callback: AsyncCallback<void>): void {
@@ -4092,6 +4418,16 @@ function runWindowStatusCallback(cb: object, cbArg: int): void {
 function runWindowNoInteractionCallback(cb: object): void {
     const func = cb as () => void;
     func();
+}
+
+function runRectChangeInGlobalDisplayCallback(cb: object, rect: object, reason: int): void {
+    const func = cb as (data: RectChangeOptions) => void;
+    func({rect: rect as Rect, reason: reason as RectChangeReason});
+}
+
+function runWindowStatusDidChangeCallback(cb: object, windowStatus: int): void {
+    const func = cb as (windowStatus: WindowStatusType) => void;
+    func(windowStatus as WindowStatusType);
 }
 }
 
