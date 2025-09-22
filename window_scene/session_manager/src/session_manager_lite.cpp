@@ -546,11 +546,20 @@ void SessionManagerLite::UnregisterSMSRecoverListener()
 void SessionManagerLite::OnWMSConnectionChangedCallback(
     int32_t userId, int32_t screenId, bool isConnected, bool isCallbackRegistered)
 {
+    WMSConnectionChangedCallbackFunc wmsConnectionChangedFunc = nullptr;
+    {
+        std::lock_guard<std::mutex> lock(wmsConnectionMutex_);
+        if(wmsConnectionChangedFunc_ == nullptr) {
+            TLOGE(WmsLogTag::WMS_MULTI_USER, "wmsConnectionChangedFunc_ is nullptr");
+            return;
+        }
+        wmsConnectionChangedFunc = wmsConnectionChangedFunc_;
+    }
     if (isCallbackRegistered) {
         TLOGI(WmsLogTag::WMS_MULTI_USER,
             "WMS connection changed with userId=%{public}d, screenId=%{public}d, isConnected=%{public}d", userId,
             screenId, isConnected);
-        wmsConnectionChangedFunc_(userId, screenId, isConnected);
+        wmsConnectionChangedFunc(userId, screenId, isConnected);
     } else {
         TLOGD(WmsLogTag::WMS_MULTI_USER, "Lite WMS CallbackFunc is null.");
     }
