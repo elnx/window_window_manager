@@ -3580,7 +3580,7 @@ ani_object AniWindow::CreateSubWindowWithOptions(ani_env* env, ani_object obj, a
         return aniWindow->OnCreateSubWindowWithOptions(env, name, options);
     } else {
         TLOGE(WmsLogTag::WMS_SUB, "[ANI] aniWindow is nullptr");
-        return aniWindowUtils::CreateAniUndefined(env);
+        return AniWindowUtils::CreateAniUndefined(env);
     }
 }
 
@@ -3654,7 +3654,7 @@ void OnHide(ani_env* env)
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_NOT_SYSTEM_APP);
         return;
     }
-    auto window = GetWindow();
+    auto window = AniWindow::GetWindow();
     if (window == nullptr) {
         TLOGE(WmsLogTag::WMS_LIFE, "[ANI] window is nullptr");
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
@@ -4698,13 +4698,13 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void *>(AniWindow::GetTransitionController)},
         ani_native_function {"createSubWindowWithOptionsSync",
             "lC{std.core.String}C{@ohos.window.window.SubWindowOptions}:C{@ohos.window.window.Window}",
-            reinterpret_cast<void *>(AniWindowStage::CreateSubWindowWithOptions)},
+            reinterpret_cast<void *>(AniWindow::CreateSubWindowWithOptions)},
         ani_native_function {"bindDialogTargetWithRemoteObjectSync", "nullptr",
-            reinterpret_cast<void *>(AniWindowStage::BindDialogTarget)},
+            reinterpret_cast<void *>(AniWindow::BindDialogTarget)},
         ani_native_function {"bindDialogTargetWithRequestInfoSync", "nullptr",
-            reinterpret_cast<void *>(AniWindowStage::BindDialogTargetNew)},
+            reinterpret_cast<void *>(AniWindow::BindDialogTargetNew)},
         ani_native_function {"hideSync", "l: ",
-            reinterpret_cast<void *>(AniWindowStage::Hide)},
+            reinterpret_cast<void *>(AniWindow::Hide)},
     };
     for (auto method : methods) {
         if ((ret = env->Class_BindNativeMethods(cls, &method, 1u)) != ANI_OK) {
