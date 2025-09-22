@@ -491,7 +491,7 @@ public:
     void SetMultiScreenModeChangeTracker(std::string changeProc);
     void SetRSScreenPowerStatus(ScreenId screenId, ScreenPowerStatus status, ScreenPowerEvent event);
     void SetRSScreenPowerStatusExt(ScreenId screenId, ScreenPowerStatus status,
-        ScreenPowerOnReason reason = ScreenPowerOnReason::DEAFULT);
+        ScreenPowerOnReason reason = ScreenPowerOnReason::DEFAULT);
     void NotifyScreenMaskAppear() override;
     bool IsSystemSleep();
     void SwitchSubscriberInit();
