@@ -6741,20 +6741,41 @@ HWTEST_F(ScreenSessionManagerTest, ShouldHandleNonExistingGroupSmsId, TestSize.L
 }
 
 /**
- * @tc.name: SetRSScreenPowerStatus
- * @tc.desc: call RS power func, and notify brightness while screen on
+ * @tc.name: SetRSScreenPowerStatus01
+ * @tc.desc: call RS power func, and notify brightness & reason while screen on
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, SetRSScreenPowerStatus, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, SetRSScreenPowerStatus01, TestSize.Level1)
 {
     ScreenPowerState state;
     EXPECT_NE(ssm_, nullptr);
 
-    ssm_->SetRSScreenPowerStatus(0, ScreenPowerStatus::POWER_STATUS_ON);
+    ssm_->SetRSScreenPowerStatus(0, ScreenPowerStatus::POWER_STATUS_ON, ScreenPowerOnReason::DEFAULT);
     state = ssm_->GetScreenPower(0);
     EXPECT_EQ(state, ScreenPowerState::POWER_ON);
 
-    ssm_->SetRSScreenPowerStatus(0, ScreenPowerStatus::POWER_STATUS_OFF);
+    ssm_->SetRSScreenPowerStatus(0, ScreenPowerStatus::POWER_STATUS_OFF, ScreenPowerOnReason::DEFAULT);
+    state = ssm_->GetScreenPower(0);
+    EXPECT_EQ(state, ScreenPowerState::POWER_OFF);
+}
+
+/**
+ * @tc.name: SetRSScreenPowerStatus02
+ * @tc.desc: call RS power func, and notify brightness & reason while screen on
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, SetRSScreenPowerStatus02, TestSize.Level1)
+{
+    ScreenPowerState state;
+    EXPECT_NE(ssm_, nullptr);
+
+    ssm_->SetRSScreenPowerStatus(0, ScreenPowerStatus::POWER_STATUS_ON,
+        ScreenPowerOnReason::SAME_DISPLAY_TO_SINGLE_DISPLAY);
+    state = ssm_->GetScreenPower(0);
+    EXPECT_EQ(state, ScreenPowerState::POWER_ON);
+
+    ssm_->SetRSScreenPowerStatus(0, ScreenPowerStatus::POWER_STATUS_OFF,
+        ScreenPowerOnReason::SAME_DISPLAY_TO_SINGLE_DISPLAY);
     state = ssm_->GetScreenPower(0);
     EXPECT_EQ(state, ScreenPowerState::POWER_OFF);
 }
