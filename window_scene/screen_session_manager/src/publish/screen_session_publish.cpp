@@ -24,10 +24,12 @@ const std::string CAST_PLUG_IN_FLAG_DATA = "1";
 const std::string CAST_PLUG_OUT_FLAG_DATA = "0";
 const std::string COMMON_EVENT_DISPLAY_ROTATION_CHANGED = "usual.event.dms.rotation_changed";
 const std::string COMMON_EVENT_CAST_PLUGGED_CHANGED = "usual.event.dms.cast_plugged_changed";
+const std::string COMMON_EVENT_DP_ABNORMAL_WARNING = "usual.event.dms.dp_abnormal_warning";
 const std::string COMMON_EVENT_SMART_NOTIFICATION = "hicare.event.SMART_NOTIFICATION";
 const std::string COMMON_EVENT_LOW_TEMP_WARNING = "usual.event.thermal.LOW_TEMP_WARNING";
 const std::string COMMON_EVENT_USER_SWITCHED = "usual.event.USER_SWITCHED";
 constexpr int32_t PUBLISH_SUCCESS = 0;
+constexpr int32_t DP_ABNORMAL_WARNING = 100;
 constexpr int32_t PUBLISH_FAILURE = -1;
 constexpr int32_t TRANS_CODE_CAST_PLUGGED_CHANGED = 0;
 constexpr int32_t TRANS_CODE_ROTATION_CHANGED = 1005;
@@ -37,7 +39,8 @@ constexpr int32_t RECEIVE_FAILURE = -1;
 std::map<std::string, sptr<EventFwk::Want>> ScreenSessionPublish::cesWantMap_ = {
     {COMMON_EVENT_CAST_PLUGGED_CHANGED, nullptr},
     {COMMON_EVENT_DISPLAY_ROTATION_CHANGED, nullptr},
-    {COMMON_EVENT_SMART_NOTIFICATION, nullptr}
+    {COMMON_EVENT_SMART_NOTIFICATION, nullptr},
+    {COMMON_EVENT_DP_ABNORMAL_WARNING, nullptr}
 };
 
 ScreenSessionPublish::~ScreenSessionPublish()
@@ -128,6 +131,26 @@ void ScreenSessionPublish::PublishCastPlugOutEvent()
 {
     TLOGI(WmsLogTag::DMS, "start to publish cast plug out event");
     PublishCastPluggedEvent(false);
+}
+
+void ScreenSessionPublish::PublishDpAbnormalEvent(
+    const ScreenId screenId, const uint32_t eventId, const std::vector<int32_t>& eventData)
+{
+    EventFwk::CommonEventData dpEventData;
+    dpEventData.SetCode(DP_ABNORMAL_WARNING);
+    auto want = cesWantMap_[COMMON_EVENT_DP_ABNORMAL_WARNING];
+    if (want == nullptr) {
+        TLOGE(WmsLogTag::DMS, "want is nullptr");
+        return;
+    }
+    want->SetParam("screenid", static_cast<int32_t>(screenId));
+    want->SetParam("eventid", static_cast<int32_t>(eventId));
+    want->SetParam("eventdata", eventData);
+    dpEventData.SetWant(*want);
+    int32_t ret = PublishEvents(dpEventData);
+    if (ret != PUBLISH_SUCCESS) {
+        TLOGE(WmsLogTag::DMS, "PublishEvents failed");
+    }
 }
 
 void ScreenSessionPublish::PublishDisplayRotationEvent(

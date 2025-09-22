@@ -3843,6 +3843,21 @@ HWTEST_F(ScreenSessionManagerTest, NotifyAndPublishEvent03, Function | SmallTest
 }
 
 /**
+ * @tc.name: NotifyDpAbnormalEvent01
+ * @tc.desc: NotifyDpAbnormalEvent01
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, NotifyDpAbnormalEvent01, Function | SmallTest | Level3)
+{
+    ScreenSessionManager* ssm = new ScreenSessionManager();
+    ASSERT_NE(ssm, nullptr);
+    constexpr ScreenId mockScreenId = 1;
+    constexpr uint32_t eventId = 100;
+    std::vector<int32_t> eventData {1, 2, 3};
+    ssm_->NotifyDpAbnormalEvent(mockScreenId, eventId, eventData);
+}
+
+/**
  * @tc.name: UpdateScreenDirectionInfo01
  * @tc.desc: UpdateScreenDirectionInfo01
  * @tc.type: FUNC

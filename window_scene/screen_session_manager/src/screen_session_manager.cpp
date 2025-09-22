@@ -226,6 +226,7 @@ constexpr float POSITION_Z_LOW = 1.0f;
 
 const uint32_t FOLD_SCREEN_STATE_MACHINE_REF_COUNT = 1;
 const uint32_t SCREEN_STATE_MACHINE_REF_COUNT = 0;
+constexpr int RETRY_TIME_INTERVAL = 50;
 
 // based on the bundle_util
 // LCOV_EXCL_START
@@ -810,6 +811,21 @@ void ScreenSessionManager::RegisterScreenChangeListener()
     }
 }
 
+void ScreenSessionManager::RegisterDisplayportEventListener()
+{
+    auto res = rsInterface_.SetDisplayportEventCallback(
+        [this](ScreenId screenId, uint32_t eventId, const std::vector<int32_t>& eventData) {
+            OnDisplayportEvent(screenId, eventId, eventData);
+        });
+    if (res != StatusCode::SUCCESS) {
+        auto task = [this]() { RegisterDisplayportEventListener(); };
+        taskScheduler_->PostAsyncTask(task, "RegisterDisplayportEventListener", RETRY_TIME_INTERVAL);  // Retry after 50 ms.
+        screenEventTracker_.RecordEvent("Dms RegisterDisplayportEventListener failed.");
+    } else {
+        screenEventTracker_.RecordEvent("Dms RegisterDisplayportEventListener success.");
+    }
+}
+
 void ScreenSessionManager::RegisterFoldNotSwitchingListener()
 {
     TLOGI(WmsLogTag::DMS, "start");
@@ -1053,6 +1069,11 @@ void ScreenSessionManager::OnScreenChangeDefault(ScreenId screenId, ScreenEvent 
         TLOGE(WmsLogTag::DMS, "screenEvent error!");
     }
     NotifyScreenModeChange();
+}
+
+void ScreenSessionManager::OnDisplayportEvent(ScreenId screenId, uint32_t eventId, const std::vector<int32_t>& eventData)
+{
+    NotifyDpAbnormalEvent(screenId, eventId, eventData);
 }
 
 void ScreenSessionManager::OnFoldScreenChange(sptr<ScreenSession>& screenSession)
@@ -4938,6 +4959,16 @@ void ScreenSessionManager::NotifyAndPublishEvent(sptr<DisplayInfo> displayInfo, 
     IPCSkeleton::SetCallingIdentity(identity);
 }
 
+void ScreenSessionManager::NotifyDpAbnormalEvent(const ScreenId screenId, 
+    const uint32_t eventId, const std::vector<int32_t>& eventData)
+{
+    auto task = [=]() {
+        ScreenSessionPublish::GetInstance().PublishDpAbnormalEvent(screenId, eventId, eventData);
+    };
+    taskScheduler_->PostAsyncTask(task, "PublishDpAbnormalEvent");
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManager::NotifyDpAbnormalEvent");
+}
+
 void ScreenSessionManager::UpdateScreenDirectionInfo(ScreenId screenId, const ScreenDirectionInfo& directionInfo,
     ScreenPropertyChangeType screenPropertyChangeType, const RRect& bounds)
 {
@@ -7547,6 +7578,7 @@ void ScreenSessionManager::OnScreenConnect(const sptr<ScreenInfo> screenInfo)
 {
     ScreenSessionManagerAdapter::GetInstance().OnScreenConnect(screenInfo);
     NotifyScreenModeChange();
+    RegisterDisplayportEventListener();
 }
 
 void ScreenSessionManager::OnScreenDisconnect(ScreenId screenId)

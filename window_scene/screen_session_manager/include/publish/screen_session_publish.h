@@ -34,6 +34,7 @@ public:
     void PublishCastPlugInEvent();
     void PublishCastPlugOutEvent();
     void PublishDisplayRotationEvent(const ScreenId& screenId, const Rotation& displayRotation);
+    void PublishDpAbnormalEvent(const ScreenId screenId, const uint32_t eventId, const std::vector<int32_t>& eventData);
     void PublishSmartNotificationEvent(const std::string& faultDesc, const std::string& faultSuggest);
     bool RegisterLowTempSubscriber();
     bool UnRegisterLowTempSubscriber();

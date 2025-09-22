@@ -180,6 +180,8 @@ public:
     void NotifyDisplayDestroy(DisplayId displayId);
     void NotifyAndPublishEvent(sptr<DisplayInfo> displayInfo, ScreenId screenId, sptr<ScreenSession> screenSession);
     void NotifyDisplayChanged(sptr<DisplayInfo> displayInfo, DisplayChangeEvent event);
+    void NotifyDpAbnormalEvent(const ScreenId screenId, const uint32_t eventId, 
+        const std::vector<int32_t>& eventData);
 
     std::vector<ScreenId> GetAllScreenIds() const;
     const std::shared_ptr<RSDisplayNode> GetRSDisplayNodeByScreenId(ScreenId smsScreenId) const;
@@ -437,6 +439,7 @@ public:
     void SwitchScrollParam(FoldDisplayMode displayMode);
     void OnScreenChange(ScreenId screenId, ScreenEvent screenEvent,
         ScreenChangeReason reason = ScreenChangeReason::DEFAULT);
+    void OnDisplayportEvent(ScreenId screenId, uint32_t eventId, const std::vector<int32_t>& eventData);
     virtual void OnScreenChangeDefault(ScreenId screenId, ScreenEvent screenEvent, ScreenChangeReason reason);
     void OnFoldScreenChange(sptr<ScreenSession>& screenSession);
     void OnFoldStatusChange(bool isSwitching);
@@ -577,6 +580,7 @@ private:
     void ConfigureWaterfallDisplayCompressionParams();
     void ConfigureScreenSnapshotParams();
     void RegisterScreenChangeListener();
+    void RegisterDisplayportEventListener();
     void RegisterFoldNotSwitchingListener();
     void OnHgmRefreshRateChange(uint32_t refreshRate);
     void UpdateSessionByActiveModeChange(sptr<ScreenSession> screenSession,
