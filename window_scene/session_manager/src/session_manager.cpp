@@ -147,7 +147,7 @@ void SessionManager::OnWMSConnectionChangedCallback(
     WMSConnectionChangedCallbackFunc wmsConnectionChangedFunc = nullptr;
     {
         std::lock_guard<std::mutex> lock(wmsConnectionMutex_);
-        if(wmsConnectionChangedFunc_ == nullptr) {
+        if (wmsConnectionChangedFunc_ == nullptr) {
             TLOGE(WmsLogTag::WMS_MULTI_USER, "wmsConnectionChangedFunc_ is nullptr");
             return;
         }
