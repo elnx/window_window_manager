@@ -127,6 +127,7 @@ ani_boolean DisplayAni::HasImmersiveWindow(ani_env* env, ani_object obj)
 
 bool DisplayAni::IsCallbackRegistered(ani_env* env, const std::string& type, ani_ref callback)
 {
+    std::lock_guard<std::mutex> lock(mtx_);
     if (jsCbMap_.empty() || jsCbMap_.find(type) == jsCbMap_.end()) {
         TLOGI(WmsLogTag::DMS, "method %{public}s not registered.", type.c_str());
         return false;
