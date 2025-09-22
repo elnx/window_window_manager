@@ -146,6 +146,7 @@ private:
     void ConnectToServer();
     bool CheckIfNeedConnectScreen(SessionOption option);
     void OnScreenConnectionChanged(SessionOption option, ScreenEvent screenEvent) override;
+    void HandleScreenDisconnectEvent(SessionOption option, ScreenEvent screenEvent);
     bool HandleScreenConnection(SessionOption option);
     bool HandleScreenDisconnection(SessionOption option);
     void NotifyClientScreenConnect(sptr<ScreenSession>& screenSession);

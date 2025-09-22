@@ -162,6 +162,20 @@ void ScreenSessionManagerClient::OnScreenConnectionChanged(SessionOption option,
                 option.screenId_, static_cast<int>(screenEvent), option.rsId_);
         }
     }
+    wptr<ScreenSessionManagerClient> weakThis = this;
+    auto task = [weakThis, option, screenEvent] {
+        auto screenSessionManagerClient = weakThis.promote();
+        if (!screenSessionManagerClient) {
+            TLOGI(WmsLogTag::DMS, "this has been nullptr");
+            return;
+        }
+        screenSessionManagerClient->HandleScreenDisconnectEvent(option, screenEvent);
+    };
+    ffrtQueueHelper_->SubmitTask(std::move(task));
+}
+
+void ScreenSessionManagerClient::HandleScreenDisconnectEvent(SessionOption option, ScreenEvent screenEvent)
+{
     if (screenEvent == ScreenEvent::DISCONNECTED) {
         if (HandleScreenDisconnection(option)) {
             connectedScreenSet_.erase(option.screenId_);
