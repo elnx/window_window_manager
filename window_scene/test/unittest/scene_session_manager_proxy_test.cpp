@@ -2024,11 +2024,11 @@ HWTEST_F(sceneSessionManagerProxyTest, RemoveSessionBlackList02, TestSize.Level1
 }
 
 /**
- * @tc.name: ConvertToRelativeCoordinateForFoldPC01
- * @tc.desc: ConvertToRelativeCoordinateForFoldPC
+ * @tc.name: ConvertToRelativeCoordinateExtended01
+ * @tc.desc: ConvertToRelativeCoordinateExtended
  * @tc.type: FUNC
  */
-HWTEST_F(sceneSessionManagerProxyTest, ConvertToRelativeCoordinateForFoldPC01, TestSize.Level1)
+HWTEST_F(sceneSessionManagerProxyTest, ConvertToRelativeCoordinateExtended01, TestSize.Level1)
 {
     Rect rect;
     Rect newRect;
@@ -2038,17 +2038,20 @@ HWTEST_F(sceneSessionManagerProxyTest, ConvertToRelativeCoordinateForFoldPC01, T
 
     sptr<MockIRemoteObject> remoteMocker = nullptr;
     auto proxy = sptr<SceneSessionManagerProxy>::MakeSptr(remoteMocker);
-    auto ret = proxy->ConvertToRelativeCoordinateForFoldPC(rect, newRect, newDisplayId);
+    auto ret = proxy->ConvertToRelativeCoordinateExtended(rect, newRect, newDisplayId);
     EXPECT_EQ(ret, WMError::WS_ERROR_NULLPTR);
     ASSERT_NE(proxy, nullptr);
+
+    remoteMocker = sptr<MockIRemoteObject>::MakeSptr();
+    proxy = sptr<SceneSessionManagerProxy>::MakeSptr(remoteMocker);
 
     // WriteInterfaceToken failed
     MockMessageParcel::ClearAllErrorFlag();
     MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
     ret = proxy->ConvertToRelativeCoordinateForFoldPC(rect, newRect, newDisplayId);
-    EXPECT_EQ(WMError::WS_ERROR_NULLPTR, ret);
+    EXPECT_EQ(WMError::WM_ERROR_IPC_FAILED, ret);
     MockMessageParcel::SetWriteInterfaceTokenErrorFlag(false);
-    
+
     MockMessageParcel::SetWriteInt32ErrorFlag(true);
     ret = proxy->ConvertToRelativeCoordinateForFoldPC(rect, newRect, newDisplayId);
     EXPECT_EQ(WMError::WM_ERROR_IPC_FAILED, ret);
@@ -2058,7 +2061,6 @@ HWTEST_F(sceneSessionManagerProxyTest, ConvertToRelativeCoordinateForFoldPC01, T
     ret = proxy->ConvertToRelativeCoordinateForFoldPC(rect, newRect, newDisplayId);
     EXPECT_EQ(WMError::WM_ERROR_IPC_FAILED, ret);
     MockMessageParcel::SetWriteUint32ErrorFlag(false);
-
     // SendRequest failed
     ASSERT_NE(proxy, nullptr);
     remoteMocker->SetRequestResult(ERR_INVALID_DATA);
