@@ -30,6 +30,7 @@
 #include "mock/window_manager.h"
 #endif
 
+#include "window_manager_hilog.h"
 #include "window_option.h"
 #include "window_visibility_info.h"
 #include "wm_common.h"
@@ -121,6 +122,12 @@ public:
     static WmErrorCode ParseTouchableAreas(ani_env* env, ani_array rects, const Rect& windowRect,
         std::vector<Rect>& touchableAreas);
     static bool ParseAndCheckRect(ani_env* env, ani_object rect, const Rect& windowRect, Rect& touchableRect);
+    static ani_status GetPropertyLongObject(ani_env* env, const char* propertyName, ani_object object, int64_t& result);
+    static ani_status GetEnumValue(ani_env* env, ani_enum_item enumPara, uint32_t& result);
+    static ani_object CreateAniWindowLimits(ani_env* env, const WindowLimits& windowLimits);
+    static WindowLimits ParseWindowLimits(ani_env* env, ani_object aniWindowLimits);
+    static bool CheckParaIsUndefined(ani_env* env, ani_object para);
+    static ani_object CreateAniPosition(ani_env* env, const Position& position);
 
     /**
      * @brief Convert a WMError to its corresponding WmErrorCode.
@@ -132,7 +139,76 @@ public:
      * @return Corresponding WmErrorCode or defaultCode if unmapped.
      */
     static WmErrorCode ToErrorCode(WMError error, WmErrorCode defaultCode = WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+    template<typename T>
+    static ani_object CreateBaseTypeObject(ani_env* env, T value);
 };
+
+template<typename T>
+const char* GetClassName()
+{
+    if (std::is_same<T, int>::value) {
+        return "std.core.Int";
+    } else if (std::is_same<T, double>::value) {
+        return "std.core.Double";
+    } else if (std::is_same<T, long>::value) {
+        return "std.core.Long";
+    } else {
+        return nullptr;
+    }
+}
+
+template<typename T>
+const char* GetCtorSignature()
+{
+    if (std::is_same<T, int>::value) {
+        return "i:";
+    } else if (std::is_same<T, double>::value) {
+        return "d:";
+    } else if (std::is_same<T, long>::value) {
+        return "l:";
+    } else {
+        return nullptr;
+    }
+}
+
+template<typename T>
+ani_object AniWindowUtils::CreateBaseTypeObject(ani_env* env, T value)
+{
+    static const char* className = GetClassName<T>();
+    ani_class cls;
+    ani_status ret =  env->FindClass(className, &cls);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found for type");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+
+    // Obtains the signature of a constructor based on the type
+    const char* signature = GetCtorSignature<T>();
+    ani_method ctor;
+    ret = env->Class_FindMethod(cls, "<ctor>", signature, &ctor);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] ctor not found for type");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+
+    // Convert values based on types and create objects
+    ani_object obj;
+    if (std::is_same<T, int>::value) {
+        ret = env->Object_New(cls, ctor, &obj, ani_int(value));
+    } else if (std::is_same<T, double>::value) {
+        ret = env->Object_New(cls, ctor, &obj, ani_double(value));
+    } else if (std::is_same<T, long>::value) {
+        ret = env->Object_New(cls, ctor, &obj, ani_long(value));
+    } else {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] unsupported type");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] failed to create new obj for type");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    return obj;
+}
 }
 }
 #endif
