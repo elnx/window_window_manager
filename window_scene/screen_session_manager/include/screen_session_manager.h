@@ -44,6 +44,12 @@
 namespace OHOS::Rosen {
 class RSInterfaces;
 
+enum class ScreenPowerOnReason : uint32_t {
+    DEFAULT = 0,
+    SAME_DISPLAY_TO_SINGLE_DISPLAY,
+    INVALID,
+}
+
 struct ScaleProperty {
     float scaleX;
     float scaleY;
@@ -484,7 +490,8 @@ public:
     std::string DumperClientScreenSessions();
     void SetMultiScreenModeChangeTracker(std::string changeProc);
     void SetRSScreenPowerStatus(ScreenId screenId, ScreenPowerStatus status, ScreenPowerEvent event);
-    void SetRSScreenPowerStatusExt(ScreenId screenId, ScreenPowerStatus status);
+    void SetRSScreenPowerStatusExt(ScreenId screenId, ScreenPowerStatus status,
+        ScreenPowerOnReason reason = ScreenPowerOnReason::DEAFULT);
     void NotifyScreenMaskAppear() override;
     bool IsSystemSleep();
     void SwitchSubscriberInit();
