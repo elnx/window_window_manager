@@ -1433,10 +1433,8 @@ void WindowSceneSessionImpl::CalculateNewLimitsByLimits(
     }
     virtualPixelRatio = GetVirtualPixelRatio(displayInfo);
     const auto& systemLimits = GetSystemSizeLimits(displayWidth, displayHeight, virtualPixelRatio);
-    if (userLimitsSet_) {
-        customizedLimits = property_->GetUserWindowLimits();
-    } else {
-        customizedLimits = property_->GetConfigWindowLimitsVP();
+    WindowLimits customizedLimits = property_->GetUserWindowLimits();
+    if (customizedLimits.isVirtualPixel_) {
         customizedLimits.maxWidth_ = static_cast<uint32_t>(customizedLimits.maxWidth_ * virtualPixelRatio);
         customizedLimits.maxHeight_ = static_cast<uint32_t>(customizedLimits.maxHeight_ * virtualPixelRatio);
         // system window maintains default limits
@@ -1445,6 +1443,18 @@ void WindowSceneSessionImpl::CalculateNewLimitsByLimits(
         customizedLimits.minHeight_ = WindowHelper::IsSystemWindow(GetType()) ? customizedLimits.minHeight_ :
             static_cast<uint32_t>(customizedLimits.minHeight_ * virtualPixelRatio);
     }
+    // if (userLimitsSet_) {
+    //     customizedLimits = property_->GetUserWindowLimits();
+    // } else {
+    //     customizedLimits = property_->GetConfigWindowLimitsVP();
+    //     customizedLimits.maxWidth_ = static_cast<uint32_t>(customizedLimits.maxWidth_ * virtualPixelRatio);
+    //     customizedLimits.maxHeight_ = static_cast<uint32_t>(customizedLimits.maxHeight_ * virtualPixelRatio);
+    //     // system window maintains default limits
+    //     customizedLimits.minWidth_ = WindowHelper::IsSystemWindow(GetType()) ? customizedLimits.minWidth_ :
+    //         static_cast<uint32_t>(customizedLimits.minWidth_ * virtualPixelRatio);
+    //     customizedLimits.minHeight_ = WindowHelper::IsSystemWindow(GetType()) ? customizedLimits.minHeight_ :
+    //         static_cast<uint32_t>(customizedLimits.minHeight_ * virtualPixelRatio);
+    // }
     newLimits = systemLimits;
     uint32_t limitMinWidth = systemLimits.minWidth_;
     uint32_t limitMinHeight = systemLimits.minHeight_;
@@ -1528,6 +1538,7 @@ void WindowSceneSessionImpl::UpdateWindowSizeLimits()
 {
     WindowLimits customizedLimits;
     WindowLimits newLimits;
+    WindowLimits newLimitsVP;
     float virtualPixelRatio = 0.0f;
 
     CalculateNewLimitsByLimits(newLimits, customizedLimits, virtualPixelRatio);
@@ -1539,7 +1550,16 @@ void WindowSceneSessionImpl::UpdateWindowSizeLimits()
     newLimits.vpRatio_ = virtualPixelRatio;
     CalculateNewLimitsByRatio(newLimits, customizedLimits);
 
+    newLimits.isVirtualPixel_ = false;
+    newLimitsVP = newLimits;
+    newLimitsVP.isVirtualPixel_ = true;
+    newLimitsVP.maxWidth = newLimits.maxWidth / virtualPixelRatio;
+    newLimitsVP.maxHeight_ = newLimits.maxHeight_ / virtualPixelRatio;
+    newLimitsVP.minWidth_ = newLimits.minWidth_ / virtualPixelRatio;
+    newLimitsVP.minHeight_ = newLimits.minHeight_ / virtualPixelRatio;
+
     property_->SetWindowLimits(newLimits);
+    property_->SetWindowLimitsVP(newLimitsVP);
     property_->SetLastLimitsVpr(virtualPixelRatio);
 }
 
@@ -5864,21 +5884,28 @@ WMError WindowSceneSessionImpl::NotifyPrepareClosePiPWindow()
     return WMError::WM_OK;
 }
 
-WMError WindowSceneSessionImpl::GetWindowLimits(WindowLimits& windowLimits)
+WMError WindowSceneSessionImpl::GetWindowLimits(WindowLimits& windowLimits, bool getVirtualPixel)
 {
     if (IsWindowSessionInvalid()) {
-        WLOGFE("session is invalid");
+        TLOGE(WmsLogTag::WMS_LAYOUT, "session is invalid");
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
-    const auto& customizedLimits = property_->GetWindowLimits();
+    WindowLimits customizedLimits;
+    if (getVirtualPixel) {
+        customizedLimits = property_->GetWindowLimitsVP();
+    } else {
+        customizedLimits = property_->GetWindowLimits();
+    }
     windowLimits.minWidth_ = customizedLimits.minWidth_;
     windowLimits.minHeight_ = customizedLimits.minHeight_;
     windowLimits.maxWidth_ = customizedLimits.maxWidth_;
     windowLimits.maxHeight_ = customizedLimits.maxHeight_;
     windowLimits.vpRatio_ = customizedLimits.vpRatio_;
+    windowLimits.isVirtualPixel_ = customizedLimits.isVirtualPixel_;
     TLOGI(WmsLogTag::WMS_LAYOUT, "Id:%{public}u, minWidth:%{public}u, minHeight:%{public}u, "
-        "maxWidth:%{public}u, maxHeight:%{public}u, vpRatio:%{public}f", GetWindowId(), windowLimits.minWidth_,
-        windowLimits.minHeight_, windowLimits.maxWidth_, windowLimits.maxHeight_, windowLimits.vpRatio_);
+        "maxWidth:%{public}u, maxHeight:%{public}u, vpRatio:%{public}f, isVP:${public}d", GetWindowId(),
+        windowLimits.minWidth_, windowLimits.minHeight_, windowLimits.maxWidth_, windowLimits.maxHeight_,
+        windowLimits.vpRatio_, windowLimits.isVirtualPixel_);
     return WMError::WM_OK;
 }
 
@@ -5932,8 +5959,9 @@ void WindowSceneSessionImpl::UpdateNewSize()
 WMError WindowSceneSessionImpl::SetWindowLimits(WindowLimits& windowLimits, bool isForcible)
 {
     TLOGI(WmsLogTag::WMS_LAYOUT, "Id:%{public}u, minWidth:%{public}u, minHeight:%{public}u, "
-        "maxWidth:%{public}u, maxHeight:%{public}u, isForcible:%{public}u", GetWindowId(), windowLimits.minWidth_,
-        windowLimits.minHeight_, windowLimits.maxWidth_, windowLimits.maxHeight_, isForcible);
+        "maxWidth:%{public}u, maxHeight:%{public}u, isVP:%{public}u, isForcible:%{public}u", GetWindowId(),
+        windowLimits.minWidth_, windowLimits.minHeight_, windowLimits.maxWidth_, windowLimits.maxHeight_,
+        windowLimits.isVirtualPiexl, isForcible);
     if (IsWindowSessionInvalid()) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "session is invalid");
         return WMError::WM_ERROR_INVALID_WINDOW;
@@ -5948,17 +5976,26 @@ WMError WindowSceneSessionImpl::SetWindowLimits(WindowLimits& windowLimits, bool
         return WMError::WM_ERROR_INVALID_CALLING;
     }
 
-    const auto& customizedLimits = property_->GetWindowLimits();
+    if (isVirtualPixel_) {
+        const auto& customizedLimits = property_->GetWindowLimitsVP();
+        forceLimits_ = false;
+        userLimitsSet_ = false;
+    } else {
+        const auto& customizedLimits = property_->GetWindowLimits();
+        forceLimits_ = isForcible;
+        userLimitsSet_ = true;
+    }
+
     uint32_t minWidth = windowLimits.minWidth_ ? windowLimits.minWidth_ : customizedLimits.minWidth_;
     uint32_t minHeight = windowLimits.minHeight_ ? windowLimits.minHeight_ : customizedLimits.minHeight_;
     uint32_t maxWidth = windowLimits.maxWidth_ ? windowLimits.maxWidth_ : customizedLimits.maxWidth_;
     uint32_t maxHeight = windowLimits.maxHeight_ ? windowLimits.maxHeight_ : customizedLimits.maxHeight_;
 
     property_->SetUserWindowLimits({
-        maxWidth, maxHeight, minWidth, minHeight, customizedLimits.maxRatio_, customizedLimits.minRatio_
+        maxWidth, maxHeight, minWidth, minHeight, customizedLimits.maxRatio_, customizedLimits.minRatio_,
+        isVirtualPixel_
     });
-    forceLimits_ = isForcible;
-    userLimitsSet_ = true;
+
     UpdateWindowSizeLimits();
     WMError ret = UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_LIMITS);
     if (ret != WMError::WM_OK) {
@@ -5967,20 +6004,26 @@ WMError WindowSceneSessionImpl::SetWindowLimits(WindowLimits& windowLimits, bool
     }
     UpdateNewSize();
 
-    fillWindowLimits(windowLimits);
+    fillWindowLimits(windowLimits, windowLimits.isVirtualPixel_);
     return WMError::WM_OK;
 }
 
-void WindowSceneSessionImpl::fillWindowLimits(WindowLimits& windowLimits)
+void WindowSceneSessionImpl::fillWindowLimits(WindowLimits& windowLimits, bool isVirtualPixel)
 {
-    const auto& newLimits = property_->GetWindowLimits();
+    WindowLimits newLimits;
+    if (isVirtualPixel) {
+        newLimits = property_->GetWindowLimitsVP();
+    } else {
+        newLimits = property_->GetWindowLimits();
+    }
     windowLimits.minWidth_ = newLimits.minWidth_;
     windowLimits.minHeight_ = newLimits.minHeight_;
     windowLimits.maxWidth_ = newLimits.maxWidth_;
     windowLimits.maxHeight_ = newLimits.maxHeight_;
-    WLOGFI("success! Id:%{public}u, minWidth:%{public}u, minHeight:%{public}u, "
-        "maxWidth:%{public}u, maxHeight:%{public}u", GetWindowId(), windowLimits.minWidth_,
-        windowLimits.minHeight_, windowLimits.maxWidth_, windowLimits.maxHeight_);
+    windowLimits.isVirtualPixel_ = newLimits.isVirtualPixel_;
+    TLOGI(WmsLogTag::WMS_LAYOUT, "success! Id:%{public}u, minWidth:%{public}u, minHeight:%{public}u, "
+        "maxWidth:%{public}u, maxHeight:%{public}u, isVP:%{public}u", GetWindowId(), windowLimits.minWidth_,
+        windowLimits.minHeight_, windowLimits.maxWidth_, windowLimits.maxHeight_, windowLimits.isVirtualPixel_);
 }
 
 WSError WindowSceneSessionImpl::NotifyDialogStateChange(bool isForeground)
