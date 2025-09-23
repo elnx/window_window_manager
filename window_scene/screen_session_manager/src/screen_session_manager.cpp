@@ -2640,8 +2640,7 @@ DMError ScreenSessionManager::SetResolution(ScreenId screenId, uint32_t width, u
 bool ScreenSessionManager::HandleResolutionEffectChange()
 {
     TLOGI(WmsLogTag::DMS, "start");
-    if (!g_isPcDevice || FoldScreenStateInternel::IsSuperFoldDisplayDevice() ||
-        IS_SUPPORT_PC_MODE) {
+    if (!g_isPcDevice || FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
         TLOGE(WmsLogTag::DMS, "not support");
         return false;
     }
@@ -2678,11 +2677,13 @@ bool ScreenSessionManager::HandleResolutionEffectChange()
         } else {
             targetWidth = static_cast<uint32_t>(innerHeight * externalResolution);
         }
-        curResolutionEffectEnable_.store(true);
+        SetResolutionEffect(internalSession->GetScreenId(), targetWidth, targetHeight);
+
     } else {
-        curResolutionEffectEnable_.store(false);
+        RecoveryResolutionEffect()；
+        externalSession->UpdateMirrorWidth(targetWidth);
+        externalSession->UpdateMirrorHeight(targetHeight);
     }
-    SetResolutionEffect(internalSession->GetScreenId(), targetWidth, targetHeight);
     return true;
 }
 
@@ -2698,7 +2699,7 @@ bool ScreenSessionManager::SetResolutionEffect(ScreenId screenId,  uint32_t widt
     sptr<ScreenSession> internalSession = nullptr;
     sptr<ScreenSession> externalSession = nullptr;
     GetInternalAndExternalSession(internalSession, externalSession);
-    if (!externalSession ||
+    if (!externalSession || curResolutionEffectEnable_.load() ||
         externalSession->GetScreenCombination() != ScreenCombination::SCREEN_MIRROR) {
         return false;
     }
@@ -2736,6 +2737,7 @@ bool ScreenSessionManager::SetResolutionEffect(ScreenId screenId,  uint32_t widt
     externalSession->UpdateMirrorWidth(toRect.width_);
     externalSession->UpdateMirrorHeight(toRect.height_);
     NotifyScreenModeChange();
+    curResolutionEffectEnable_.store(true);
     return true;
 }
 
