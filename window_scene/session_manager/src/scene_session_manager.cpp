@@ -2156,10 +2156,13 @@ WMError SceneSessionManager::GetWindowLimits(int32_t windowId, WindowLimits& win
         TLOGE(WmsLogTag::WMS_LAYOUT_PC, "sessionProperty(%{public}d) is nullptr", windowId);
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
-    windowLimits = sessionProperty->GetWindowLimits();
+    WindowLimits userWindowLimits = sessionProperty->GetUserWindowLimits();
+    bool useVPLimits = (userWindowLimits.pixelUnit_ == PixelUnit::VP);
+    windowLimits = useVPLimits ? sessionProperty->GetWindowLimitsVP() : sessionProperty->GetWindowLimits();
     TLOGI(WmsLogTag::WMS_LAYOUT_PC, "GetWindowLimits minWidth:%{public}u, minHeight:%{public}u, "
-        "maxWidth:%{public}u, maxHeight:%{public}u, vpRatio:%{public}f", windowLimits.minWidth_,
-        windowLimits.minHeight_, windowLimits.maxWidth_, windowLimits.maxHeight_, windowLimits.vpRatio_);
+        "maxWidth:%{public}u, maxHeight:%{public}u, vpRatio:%{public}f, pixelUnit:%{public}u", windowLimits.minWidth_,
+        windowLimits.minHeight_, windowLimits.maxWidth_, windowLimits.maxHeight_, windowLimits.vpRatio_,
+        windowLimits.pixelUnit_);
     return WMError::WM_OK;
 }
 

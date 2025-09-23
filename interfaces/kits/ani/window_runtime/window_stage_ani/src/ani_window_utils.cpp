@@ -422,6 +422,21 @@ ani_object AniWindowUtils::CreateAniWindowLimits(ani_env* env, const WindowLimit
         return AniWindowUtils::CreateAniUndefined(env);
     }
 
+    ani_enum pixelUnit;
+    ret = env->FindEnum("L@ohos/window/window/PixelUnit;", &pixelUnit);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] failed to FindEnum");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+
+    ani_enum_item pixelUnitItem;
+    std::string itemName = windowLimits.pixelUnit_ == PixelUnit::PX ? "PX" : "VP";
+    ret = env->Enum_GetEnumItemByName(pixelUnit, itemName.c_str(), &pixelUnitItem);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Enum_GetEnumItemByName failed");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+
     CallAniMethodVoid(env, aniLimits, aniClass, "<set>maxWidth", nullptr,
         CreateBaseTypeObject<int>(env, windowLimits.maxWidth_));
     CallAniMethodVoid(env, aniLimits, aniClass, "<set>maxHeight", nullptr,
@@ -430,6 +445,7 @@ ani_object AniWindowUtils::CreateAniWindowLimits(ani_env* env, const WindowLimit
         CreateBaseTypeObject<int>(env, windowLimits.minWidth_));
     CallAniMethodVoid(env, aniLimits, aniClass, "<set>minHeight", nullptr,
         CreateBaseTypeObject<int>(env, windowLimits.minHeight_));
+    CallAniMethodVoid(env, aniLimits, aniClass, "<set>pixelUnit", nullptr, pixelUnitItem);
     return aniLimits;
 }
 
@@ -1255,7 +1271,7 @@ void AniWindowUtils::GetSpecificBarStatus(sptr<Window>& window, const std::strin
 WindowLimits AniWindowUtils::ParseWindowLimits(ani_env* env, ani_object aniWindowLimits)
 {
     WindowLimits windowLimits;
-    
+
     auto getAndAssign = [&](const char* name, uint32_t& field) {
         int value;
         ani_status ret = AniWindowUtils::GetPropertyIntObject(env, name, aniWindowLimits, value);
@@ -1264,10 +1280,19 @@ WindowLimits AniWindowUtils::ParseWindowLimits(ani_env* env, ani_object aniWindo
         }
     };
 
+    auto getAndAssignUnit = [&](const char* name, uint32_t& field) {
+        int unitValue;
+        ani_status ret = AniWindowUtils::GetEnumValue(env, name, aniWindowLimits, unitValue);
+        if (ret == ANI_OK) {
+            field = static_cast<uint32_t>(unitValue);
+        }
+    };
+
     getAndAssign("maxWidth", windowLimits.maxWidth_);
     getAndAssign("maxHeight", windowLimits.maxHeight_);
     getAndAssign("minWidth", windowLimits.minWidth_);
     getAndAssign("minHeight", windowLimits.minHeight_);
+    getAndAssignUnit("pixelUnit", windowLimits.pixelUnit_);
     return windowLimits;
 }
 
