@@ -661,9 +661,19 @@ void WindowSessionProperty::SetWindowLimits(const WindowLimits& windowLimits)
     limits_ = windowLimits;
 }
 
+void WindowSessionProperty::SetWindowLimitsVP(const WindowLimits& windowLimits)
+{
+    limitsVP_ = windowLimits;
+}
+
 WindowLimits WindowSessionProperty::GetWindowLimits() const
 {
     return limits_;
+}
+
+WindowLimits WindowSessionProperty::GetWindowLimitsVP() const
+{
+    return limitsVP_;
 }
 
 void WindowSessionProperty::SetWindowMode(WindowMode mode)
@@ -902,10 +912,18 @@ bool WindowSessionProperty::GetUseControlState() const
 
 bool WindowSessionProperty::MarshallingWindowLimits(Parcel& parcel) const
 {
-    if (parcel.WriteUint32(limits_.maxWidth_) &&
-        parcel.WriteUint32(limits_.maxHeight_) && parcel.WriteUint32(limits_.minWidth_) &&
-        parcel.WriteUint32(limits_.minHeight_) && parcel.WriteFloat(limits_.maxRatio_) &&
-        parcel.WriteFloat(limits_.minRatio_) && parcel.WriteFloat(limits_.vpRatio_)) {
+     if (parcel.WriteUint32(limits_.maxWidth_) && parcel.WriteUint32(limits_.maxHeight_) &&
+        parcel.WriteUint32(limits_.minWidth_) && parcel.WriteUint32(limits_.minHeight_) &&
+        parcel.WriteFloat(limits_.maxRatio_) && parcel.WriteFloat(limits_.minRatio_) &&
+        parcel.WriteFloat(limits_.vpRatio_) && parcel.WriteUint32(static_cast<uint32_t>(limits_.pixelUnit_)) &&
+        parcel.WriteUint32(limitsVP_.maxWidth_) && parcel.WriteUint32(limitsVP_.maxHeight_) &&
+        parcel.WriteUint32(limitsVP_.minWidth_) && parcel.WriteUint32(limitsVP_.minHeight_) &&
+        parcel.WriteFloat(limitsVP_.maxRatio_) && parcel.WriteFloat(limitsVP_.minRatio_) &&
+        parcel.WriteFloat(limitsVP_.vpRatio_) && parcel.WriteUint32(static_cast<uint32_t>(limits_.pixelUnit_)) &&
+        parcel.WriteUint32(userLimits_.maxWidth_) && parcel.WriteUint32(userLimits_.maxHeight_) &&
+        parcel.WriteUint32(userLimits_.minWidth_) && parcel.WriteUint32(userLimits_.minHeight_) &&
+        parcel.WriteFloat(userLimits_.maxRatio_) && parcel.WriteFloat(userLimits_.minRatio_) &&
+        parcel.WriteFloat(userLimits_.vpRatio_) && parcel.WriteUint32(static_cast<uint32_t>(limits_.pixelUnit_))) {
         return true;
     }
     return false;
@@ -914,8 +932,17 @@ bool WindowSessionProperty::MarshallingWindowLimits(Parcel& parcel) const
 void WindowSessionProperty::UnmarshallingWindowLimits(Parcel& parcel, WindowSessionProperty* property)
 {
     WindowLimits windowLimits = { parcel.ReadUint32(), parcel.ReadUint32(), parcel.ReadUint32(),
-        parcel.ReadUint32(), parcel.ReadFloat(), parcel.ReadFloat(), parcel.ReadFloat() };
+        parcel.ReadUint32(), parcel.ReadFloat(), parcel.ReadFloat(), parcel.ReadFloat(),
+        static_cast<PixelUnit>(parcel.ReadUint32()) };
+    WindowLimits windowLimitsVP = { parcel.ReadUint32(), parcel.ReadUint32(), parcel.ReadUint32(),
+        parcel.ReadUint32(), parcel.ReadFloat(), parcel.ReadFloat(), parcel.ReadFloat(),
+        static_cast<PixelUnit>(parcel.ReadUint32()) };
+    WindowLimits windowUserLimits = { parcel.ReadUint32(), parcel.ReadUint32(), parcel.ReadUint32(),
+        parcel.ReadUint32(), parcel.ReadFloat(), parcel.ReadFloat(), parcel.ReadFloat(),
+        static_cast<PixelUnit>(parcel.ReadUint32()) };
     property->SetWindowLimits(windowLimits);
+    property->SetWindowLimitsVP(windowLimitsVP);
+    property->SetUserWindowLimits(windowUserLimits);
 }
 
 bool WindowSessionProperty::MarshallingSystemBarMap(Parcel& parcel) const
