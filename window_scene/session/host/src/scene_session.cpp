@@ -1640,6 +1640,19 @@ void SceneSession::SetSessionRectChangeCallback(const NotifySessionRectChangeFun
     }, __func__);
 }
 
+void SceneSession::SetSessionWindowLimitsChangeCallback(const NotifySessionWindowLimitsChangeFunc& func)
+{
+    PostTask([weakThis = wptr(this), func, where = __func__] {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s session is null", where);
+            return WSError::WS_ERROR_DESTROYED_OBJECT;
+        }
+        session->sessionWindowLimitsChangeFunc_ = func;
+        return WSError::WS_OK;
+    }, __func__);
+}
+
 void SceneSession::SetSessionDisplayIdChangeCallback(NotifySessionDisplayIdChangeFunc&& func)
 {
     PostTask([weakThis = wptr(this), func = std::move(func), where = __func__] {
@@ -3456,6 +3469,22 @@ void SceneSession::NotifySessionRectChange(const WSRect& rect,
             session->sessionRectChangeFunc_(rect, reason, displayId, rectAnimationConfig);
         }
     }, __func__ + GetRectInfo(rect));
+}
+
+/** @note @window.layout */
+void SceneSession::NotifySessionWindowLimitsChange(const WindowLimits& windowlimits)
+{
+    PostTask([weakThis = wptr(this), windowlimits, where = __func__] {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s session is null", where);
+            return;
+        }
+        if (session->sessionWindowLimitsChangeFunc_) {
+            HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "SceneSession::NotifySessionWindowLimitsChange");
+            session->sessionWindowLimitsChangeFunc_(windowlimits);
+        }
+    }, __func__);
 }
 
 /** @note @window.layout */
@@ -6411,10 +6440,19 @@ WMError SceneSession::HandleActionUpdateWindowLimits(const sptr<WindowSessionPro
     auto sessionProperty = GetSessionProperty();
     if (sessionProperty != nullptr) {
         sessionProperty->SetWindowLimits(property->GetWindowLimits());
+        sessionProperty->SetWindowLimitsVP(property->GetWindowLimitsVP());
+
+        sessionProperty->SetUserWindowLimits(property->GetUserWindowLimits());
         WindowLimits windowLimits = sessionProperty->GetWindowLimits();
-        TLOGI(WmsLogTag::WMS_LAYOUT, "UpdateWindowLimits minWidth:%{public}u, minHeight:%{public}u, "
-            "maxWidth:%{public}u, maxHeight:%{public}u, vpRatio:%{public}f", windowLimits.minWidth_,
-            windowLimits.minHeight_, windowLimits.maxWidth_, windowLimits.maxHeight_, windowLimits.vpRatio_);
+        WindowLimits windowLimitsVP = sessionProperty->GetWindowLimitsVP();
+        WindowLimits userWindowLimits = sessionProperty->GetUserWindowLimits();
+        if (userWindowLimits.pixelUnit_ == PixelUnit::VP) {
+            NotifySessionWindowLimitsChange(windowLimitsVP);
+        } else {
+            NotifySessionWindowLimitsChange(windowLimits);
+        }
+        TLOGI(WmsLogTag::WMS_LAYOUT, "id: %{public}d, px: %{public}s , vp: %{public}s", GetPersistentId(),
+            windowLimits.ToString().c_str(), windowLimitsVP.ToString().c_str());
     }
     return WMError::WM_OK;
 }
