@@ -735,6 +735,7 @@ public:
     bool SupportSnapshotAllSessionStatus() const;
     void InitSnapshotCapacity();
     SnapshotStatus GetSessionSnapshotStatus(ScreenLockReason reason = ScreenLockReason::DEFAULT) const;
+
     uint32_t GetWindowSnapshotOrientation() const;
     uint32_t GetLastOrientation() const;
     bool HasSnapshotFreeMultiWindow();
