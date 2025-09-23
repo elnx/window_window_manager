@@ -404,6 +404,51 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, SetWindowLimits05, TestSize.Level1)
 }
 
 /**
+ * @tc.name: SetWindowLimits07
+ * @tc.desc: test for update window limit
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, SetWindowLimits07, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("SetWindowLimits07");
+    option->SetDisplayId(0);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+
+    window->property_->SetPersistentId(1006);
+    window->state_ = WindowState::STATE_FROZEN;
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->hostSession_ = session;
+    
+    WindowLimits outputlimitsPX;
+    WindowLimits outputlimitsVP;
+
+    WindowLimits inputLimitsPX = { 2000, 2000, 100, 100, 0.0f, 0.0f, false };
+    EXPECT_EQ(WMError::WM_OK, window->SetWindowLimits(inputLimitsPX, true));
+    EXPECT_EQ(WMError::WM_OK, window->GetWindowLimits(outputlimitsPX, false));
+    EXPECT_EQ(WMError::WM_OK, window->GetWindowLimits(outputlimitsVP, true));
+    EXPECT_EQ(false, outputlimitsPX.isVirtualPixel_);
+    EXPECT_EQ(true, outputlimitsVP.isVirtualPixel_);
+    EXPECT_EQ(2000, outputlimitsPX.maxWidth_);
+    EXPECT_EQ(2000, outputlimitsPX.maxHeight_);
+    EXPECT_EQ(100, outputlimitsPX.minWidth_);
+    EXPECT_EQ(100, outputlimitsPX.minHeight_);
+
+
+    WindowLimits inputLimitsVP = { 200, 200, 10, 10, 0.0f, 0.0f, true};
+    EXPECT_EQ(WMError::WM_OK, window->SetWindowLimits(inputLimitsVP, true));
+    EXPECT_EQ(WMError::WM_OK, window->GetWindowLimits(outputlimitsPX, false));
+    EXPECT_EQ(WMError::WM_OK, window->GetWindowLimits(outputlimitsVP, true));
+    EXPECT_EQ(false, outputlimitsPX.isVirtualPixel_);
+    EXPECT_EQ(true, outputlimitsVP.isVirtualPixel_);
+    EXPECT_EQ(200, outputlimitsVP.maxWidth_);
+    EXPECT_EQ(200, outputlimitsVP.maxHeight_);
+    EXPECT_EQ(10, outputlimitsVP.minWidth_);
+    EXPECT_EQ(10, outputlimitsVP.minHeight_);
+}
+
+/**
  * @tc.name: CalculateNewLimitsByRatio01
  * @tc.desc: CalculateNewLimitsByRatio
  * @tc.type: FUNC
