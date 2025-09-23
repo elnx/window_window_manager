@@ -6386,10 +6386,11 @@ WMError SceneSession::HandleActionUpdateWindowLimits(const sptr<WindowSessionPro
     auto sessionProperty = GetSessionProperty();
     if (sessionProperty != nullptr) {
         sessionProperty->SetWindowLimits(property->GetWindowLimits());
+        sessionProperty->SetWindowLimitsVP(property->GetWindowLimitsVP());
         WindowLimits windowLimits = sessionProperty->GetWindowLimits();
-        TLOGI(WmsLogTag::WMS_LAYOUT, "UpdateWindowLimits minWidth:%{public}u, minHeight:%{public}u, "
-            "maxWidth:%{public}u, maxHeight:%{public}u, vpRatio:%{public}f", windowLimits.minWidth_,
-            windowLimits.minHeight_, windowLimits.maxWidth_, windowLimits.maxHeight_, windowLimits.vpRatio_);
+        WindowLimits windowLimitsVP = sessionProperty->GetWindowLimitsVP();
+        TLOGI(WmsLogTag::WMS_LAYOUT, "id: %{public}d, px: %{public}s , vp: %{public}s", GetPersistentId(),
+            windowLimits.ToString().c_str(), windowLimitsVP.ToString().c_str());
     }
     return WMError::WM_OK;
 }

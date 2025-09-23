@@ -1088,6 +1088,7 @@ struct WindowLimits {
     float maxRatio_ = FLT_MAX;
     float minRatio_ = 0.0f;
     float vpRatio_ = 1.0f;
+    bool isVirtualPixel_ = false;
 
     WindowLimits() {}
     WindowLimits(uint32_t maxWidth, uint32_t maxHeight, uint32_t minWidth, uint32_t minHeight, float maxRatio,
@@ -1096,6 +1097,9 @@ struct WindowLimits {
     WindowLimits(uint32_t maxWidth, uint32_t maxHeight, uint32_t minWidth, uint32_t minHeight, float maxRatio,
         float minRatio, float vpRatio) : maxWidth_(maxWidth), maxHeight_(maxHeight), minWidth_(minWidth),
         minHeight_(minHeight), maxRatio_(maxRatio), minRatio_(minRatio), vpRatio_(vpRatio) {}
+    WindowLimits(uint32_t maxWidth, uint32_t maxHeight, uint32_t minWidth, uint32_t minHeight, float maxRatio,
+        float minRatio, float vpRatio, bool isVp) : maxWidth_(maxWidth), maxHeight_(maxHeight), minWidth_(minWidth),
+        minHeight_(minHeight), maxRatio_(maxRatio), minRatio_(minRatio), vpRatio_(vpRatio), isVirtualPixel_(isVp) {}
 
     void Clip(uint32_t clipWidth, uint32_t clipHeight)
     {
@@ -1137,7 +1141,7 @@ struct WindowLimits {
         std::ostringstream oss;
         oss << "[" << maxWidth_ << " " << maxHeight_ << " " << minWidth_ << " " << minHeight_
             << " " << std::fixed << std::setprecision(precision) << maxRatio_ << " " << minRatio_
-            << " " << vpRatio_ << "]";
+            << " " << vpRatio_ << " " << std::boolalpha << isVirtualPixel << "]";
         return oss.str();
     }
 };
