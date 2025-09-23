@@ -2680,7 +2680,7 @@ bool ScreenSessionManager::HandleResolutionEffectChange()
         SetResolutionEffect(internalSession->GetScreenId(), targetWidth, targetHeight);
 
     } else {
-        RecoveryResolutionEffect()；
+        RecoveryResolutionEffect();
         externalSession->UpdateMirrorWidth(targetWidth);
         externalSession->UpdateMirrorHeight(targetHeight);
     }
