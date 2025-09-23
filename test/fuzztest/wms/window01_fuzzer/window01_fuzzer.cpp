@@ -327,8 +327,6 @@ void CheckWindowImplFunctionsPart3(sptr<WindowImpl> window, const uint8_t* data,
 {
     size_t startPos = 0;
     float floatVal;
-    startPos += GetObject(floatVal, data + startPos, size - startPos);
-    window->SetCornerRadius(floatVal);
 
     startPos += GetObject(floatVal, data + startPos, size - startPos);
     window->SetShadowRadius(floatVal);
