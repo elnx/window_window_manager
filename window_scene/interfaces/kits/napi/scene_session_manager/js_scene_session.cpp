@@ -15,6 +15,7 @@
 
 #include "js_scene_utils.h"
 #include "js_scene_session.h"
+#include "js_window_scene_config.h"
 #include "napi_common_want.h"
 #include "pixel_map_napi.h"
 #include "session/host/include/ability_info_manager.h"

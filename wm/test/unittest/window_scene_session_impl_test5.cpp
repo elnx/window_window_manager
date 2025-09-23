@@ -2440,6 +2440,8 @@ HWTEST_F(WindowSceneSessionImplTest5, CalculateNewLimitsByLimits, TestSize.Level
     WindowLimits customizedLimits = {200, 200, 10, 10, 0.0f, 0.0f, 1.0f};
     WindowLimits expectLimits;
     WindowLimits newLimits;
+    WindowLimits newLimitsVP;
+    newLimitsVP.pixelUnit_ = PixelUnit::VP;
     auto display = SingletonContainer::Get<DisplayManager>().GetDisplayById(0);
     ASSERT_NE(nullptr, display);
     auto displayInfo = display->GetDisplayInfo();
@@ -2447,7 +2449,7 @@ HWTEST_F(WindowSceneSessionImplTest5, CalculateNewLimitsByLimits, TestSize.Level
     float virtualPixelRatio = testImpl->GetVirtualPixelRatio(displayInfo);
     testImpl->property_->SetDisplayId(0);
     testImpl->property_->SetConfigWindowLimitsVP(customizedLimits);
-    
+
     // set system limits
     testImpl->windowSystemConfig_.maxFloatingWindowSize_ = 6240;
     testImpl->windowSystemConfig_.miniWidthOfMainWindow_ = 1;
@@ -2462,7 +2464,7 @@ HWTEST_F(WindowSceneSessionImplTest5, CalculateNewLimitsByLimits, TestSize.Level
     customizedLimits = {200, 200, 10, 10, 0.0f, 0.0f, 1.0f};
     expectLimits ={200, 200, 10, 10, 0.0f, 0.0f, 1.0f};
     testImpl->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
-    testImpl->CalculateNewLimitsByLimits(newLimits, customizedLimits, virtualPixelRatio);
+    testImpl->CalculateNewLimitsByLimits(newLimits, newLimitsVP, customizedLimits, virtualPixelRatio);
     EXPECT_EQ(customizedLimits.maxWidth_, static_cast<uint32_t>(expectLimits.maxWidth_ * virtualPixelRatio));
     EXPECT_EQ(customizedLimits.maxHeight_, static_cast<uint32_t>(expectLimits.maxHeight_ * virtualPixelRatio));
     EXPECT_EQ(customizedLimits.minWidth_, static_cast<uint32_t>(expectLimits.minWidth_ * virtualPixelRatio));
@@ -2472,8 +2474,8 @@ HWTEST_F(WindowSceneSessionImplTest5, CalculateNewLimitsByLimits, TestSize.Level
     testImpl->property_->SetWindowType(WindowType::WINDOW_TYPE_GLOBAL_SEARCH);
     customizedLimits = {200, 200, 10, 10, 0.0f, 0.0f, 1.0f};
     expectLimits ={200, 200, 10, 10, 0.0f, 0.0f, 1.0f};
-    testImpl->CalculateNewLimitsByLimits(newLimits, customizedLimits, virtualPixelRatio);
-    testImpl->CalculateNewLimitsByLimits(newLimits, customizedLimits, virtualPixelRatio);
+    testImpl->CalculateNewLimitsByLimits(newLimits, newLimitsVP, customizedLimits, virtualPixelRatio);
+    testImpl->CalculateNewLimitsByLimits(newLimits, newLimitsVP, customizedLimits, virtualPixelRatio);
     EXPECT_EQ(customizedLimits.maxWidth_, static_cast<uint32_t>(expectLimits.maxWidth_ * virtualPixelRatio));
     EXPECT_EQ(customizedLimits.maxHeight_, static_cast<uint32_t>(expectLimits.maxHeight_ * virtualPixelRatio));
     EXPECT_EQ(customizedLimits.minWidth_, expectLimits.minWidth_);
@@ -2483,7 +2485,7 @@ HWTEST_F(WindowSceneSessionImplTest5, CalculateNewLimitsByLimits, TestSize.Level
     customizedLimits = {200, 200, 10, 10, 0.0f, 0.0f, 1.0f};
     WindowLimits userLimits = {900, 900, 100, 100, 0.0f, 0.0f, 1.0f};
     testImpl->property_->SetUserWindowLimits(userLimits);
-    testImpl->CalculateNewLimitsByLimits(newLimits, customizedLimits, virtualPixelRatio);
+    testImpl->CalculateNewLimitsByLimits(newLimits, newLimitsVP, customizedLimits, virtualPixelRatio);
     EXPECT_EQ(customizedLimits.maxWidth_, userLimits.maxWidth_);
     EXPECT_EQ(customizedLimits.maxHeight_, userLimits.maxHeight_);
     EXPECT_EQ(customizedLimits.minWidth_, userLimits.minWidth_);

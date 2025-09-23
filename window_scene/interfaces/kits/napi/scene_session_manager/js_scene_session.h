@@ -369,6 +369,7 @@ private:
     void ProcessClearSubSessionRegister();
     void ProcessBindDialogTargetRegister();
     void ProcessSessionRectChangeRegister();
+    void ProcessSessionWindowLimitsChangeRegister();
     void ProcessFloatingBallUpdateRegister();
     void ProcessFloatingBallStopRegister();
     void ProcessFloatingBallRestoreMainWindowRegister();

@@ -460,13 +460,15 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, CalculateNewLimitsByRatio01, TestSize
     sptr<WindowSceneSessionImpl> windowSceneSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option);
 
     WindowLimits newLimits = { 0, 0, 0, 0, 0.0, 0.0 };
+    WindowLimits newLimitsVP;
+    newLimitsVP.pixelUnit_ = PixelUnit::VP;
     WindowLimits customizedLimits = { 3, 3, 3, 3, 0.0, 0.0 };
-    windowSceneSessionImpl->CalculateNewLimitsByRatio(newLimits, customizedLimits);
+    windowSceneSessionImpl->CalculateNewLimitsByRatio(newLimits, newLimitsVP, customizedLimits);
     newLimits = { 500, 500, 500, 500, 0.0, 0.0 };
     customizedLimits = { 3, 3, 3, 3, 2.0, 2.0 };
-    windowSceneSessionImpl->CalculateNewLimitsByRatio(newLimits, customizedLimits);
+    windowSceneSessionImpl->CalculateNewLimitsByRatio(newLimits, newLimitsVP, customizedLimits);
     customizedLimits = { 3, 3, 3, 3, 1.0, 1.0 };
-    windowSceneSessionImpl->CalculateNewLimitsByRatio(newLimits, customizedLimits);
+    windowSceneSessionImpl->CalculateNewLimitsByRatio(newLimits, newLimitsVP, customizedLimits);
     windowSceneSessionImpl->property_->SetWindowType(WindowType::BELOW_APP_SYSTEM_WINDOW_END);
     auto ret = windowSceneSessionImpl->UpdateAnimationFlagProperty(true);
     EXPECT_EQ(WMError::WM_OK, ret);
@@ -484,13 +486,15 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, CalculateNewLimitsByRatio02, TestSize
     sptr<WindowSceneSessionImpl> windowSceneSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option);
 
     WindowLimits newLimits = { 0, 0, 0, 0, 0.0, 0.0 };
+    WindowLimits newLimitsVP;
+    newLimitsVP.pixelUnit_ = PixelUnit::VP;
     WindowLimits customizedLimits = { 3, 3, 3, 3, 0.0, 0.0 };
-    windowSceneSessionImpl->CalculateNewLimitsByRatio(newLimits, customizedLimits);
+    windowSceneSessionImpl->CalculateNewLimitsByRatio(newLimits, newLimitsVP, customizedLimits);
     newLimits = { 500, 500, 500, 500, 0.0, 0.0 };
     customizedLimits = { 3, 3, 3, 3, 2.0, 2.0 };
-    windowSceneSessionImpl->CalculateNewLimitsByRatio(newLimits, customizedLimits);
+    windowSceneSessionImpl->CalculateNewLimitsByRatio(newLimits, newLimitsVP, customizedLimits);
     customizedLimits = { 3, 3, 3, 3, 1.0, 1.0 };
-    windowSceneSessionImpl->CalculateNewLimitsByRatio(newLimits, customizedLimits);
+    windowSceneSessionImpl->CalculateNewLimitsByRatio(newLimits, newLimitsVP, customizedLimits);
     windowSceneSessionImpl->property_->SetWindowType(WindowType::BELOW_APP_SYSTEM_WINDOW_BASE);
     auto ret = windowSceneSessionImpl->UpdateAnimationFlagProperty(true);
     EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, ret);
