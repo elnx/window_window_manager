@@ -11906,7 +11906,15 @@ WMError SceneSessionManager::SetSystemAnimatedScenes(SystemAnimatedSceneType sce
 
     auto task = [this, sceneType, isRegularAnimation]() {
         TLOGND(WmsLogTag::WMS_PC, "Set system animated scene %{public}d.", sceneType);
-        bool ret = rsInterface_.SetSystemAnimatedScenes(
+        std::shared_ptr<RSUIContext> rsUIContext;
+        if (auto rootSceneSession = GetRootSceneSession()) {
+            rsUIContext = rootSceneSession->GetRSUIContext();
+        }
+        if (rsUIContext == nullptr) {
+            TLOGNE(WmsLogTag::WMS_PC, "SetSystemAnimatedScenes GetRSUIContext failed.");
+            return;
+        }
+        bool ret = rsUIContext->GetRSRenderInterface()->SetSystemAnimatedScenes(
             static_cast<SystemAnimatedScenes>(sceneType), isRegularAnimation);
         if (!ret) {
             TLOGNE(WmsLogTag::WMS_PC, "Set system animated scene failed.");
