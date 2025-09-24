@@ -90,7 +90,7 @@ HWTEST_F(SessionManagerTest, OnRemoteRequest, TestSize.Level1)
  */
 HWTEST_F(SessionManagerTest, OnRemoteDied1, TestSize.Level1)
 {
-    auto sm = SessionManager::GetInstance(-1);
+    sptr<SessionManager> sm = &SessionManager::GetInstance(100);
     FoundationDeathRecipient foundationDeathRecipient;
     wptr<IRemoteObject> wptrDeath;
     foundationDeathRecipient.OnRemoteDied(wptrDeath);
@@ -109,7 +109,7 @@ HWTEST_F(SessionManagerTest, OnRemoteDied1, TestSize.Level1)
  */
 HWTEST_F(SessionManagerTest, OnRemoteDied2, TestSize.Level1)
 {
-    auto sm = SessionManager::GetInstance(-1);
+    sptr<SessionManager> sm = &SessionManager::GetInstance(100);
     SSMDeathRecipient sSMDeathRecipient;
     wptr<IRemoteObject> wptrDeath;
     sSMDeathRecipient.OnRemoteDied(wptrDeath);
@@ -123,7 +123,7 @@ HWTEST_F(SessionManagerTest, OnRemoteDied2, TestSize.Level1)
  */
 HWTEST_F(SessionManagerTest, OnFoundationDied, TestSize.Level1)
 {
-    auto sm = SessionManager::GetInstance(-1);
+    sptr<SessionManager> sm = &SessionManager::GetInstance(100);
     sm->OnFoundationDied();
     ASSERT_EQ(false, sm->isWMSConnected_);
     ASSERT_EQ(false, sm->isFoundationListenerRegistered_);
@@ -140,7 +140,7 @@ HWTEST_F(SessionManagerTest, OnFoundationDied, TestSize.Level1)
  */
 HWTEST_F(SessionManagerTest, InitMockSMSProxy, TestSize.Level1)
 {
-    auto sm = SessionManager::GetInstance(-1);
+    sptr<SessionManager> sm = &SessionManager::GetInstance(100);
     sm->InitMockSMSProxy();
     ASSERT_NE(sm->foundationDeath_, nullptr);
 }
@@ -152,7 +152,7 @@ HWTEST_F(SessionManagerTest, InitMockSMSProxy, TestSize.Level1)
  */
 HWTEST_F(SessionManagerTest, RegisterWindowManagerRecoverCallbackFunc, TestSize.Level1)
 {
-    auto sm = SessionManager::GetInstance(-1);
+    sptr<SessionManager> sm = &SessionManager::GetInstance(100);
     auto testFunc = []() { return; };
     sm->RegisterWindowManagerRecoverCallbackFunc(testFunc);
     ASSERT_NE(sm->windowManagerRecoverFunc_, nullptr);
@@ -167,11 +167,11 @@ HWTEST_F(SessionManagerTest, GetInstanceMulti, TestSize.Level1)
 {
     sptr<SessionManager> instance = nullptr;
     int32_t userId = 101;
-    instance = SessionManager::GetInstance(userId);
+    instance = &SessionManager::GetInstance(userId);
     ASSERT_NE(nullptr, instance);
 
     // branch overried
-    instance = SessionManager::GetInstance(userId);
+    instance = &SessionManager::GetInstance(userId);
     ASSERT_NE(nullptr, instance);
 }
 
@@ -183,11 +183,11 @@ HWTEST_F(SessionManagerTest, GetInstanceMulti, TestSize.Level1)
 HWTEST_F(SessionManagerTest, RemoveSSMDeathRecipient, TestSize.Level1)
 {
     sptr<SessionManager> sm = nullptr;
-    sm = SessionManager::GetInstance(101);
+    sm = &SessionManager::GetInstance(101);
     // branch 1
     sm->sceneSessionManagerProxy_ = nullptr;
     sm->RemoveSSMDeathRecipient();
- 
+
     // branch 2
     auto sceneProxy = sm->GetSceneSessionManagerProxy();
     ASSERT_NE(nullptr, sceneProxy);
@@ -201,21 +201,20 @@ HWTEST_F(SessionManagerTest, RemoveSSMDeathRecipient, TestSize.Level1)
  */
 HWTEST_F(SessionManagerTest, InitSessionManagerServiceProxy, TestSize.Level1)
 {
-    sptr<SessionManager> instance = nullptr;
-    instance = SessionManager::GetInstance(101);
+    sptr<SessionManager> instance = &SessionManager::GetInstance(101);
     // branch 1
     sptr<IRemoteObject> object = new IRemoteObjectMocker();
     sptr<ISessionManagerService> smsProxy = iface_cast<ISessionManagerService>(object);
     instance->sessionManagerServiceProxy_ = smsProxy;
     instance->InitSessionManagerServiceProxy();
     ASSERT_NE(nullptr, instance);
- 
+
     // branch 2
     instance->ClearSessionManagerProxy();
     instance->InitSessionManagerServiceProxy();
     ASSERT_NE(nullptr, instance);
 }
- 
+
 /**
  * @tc.name: InitSceneSessionManagerProxy
  * @tc.desc: normal function
@@ -223,26 +222,25 @@ HWTEST_F(SessionManagerTest, InitSessionManagerServiceProxy, TestSize.Level1)
  */
 HWTEST_F(SessionManagerTest, InitSceneSessionManagerProxy, TestSize.Level1)
 {
-    sptr<SessionManager> instance = nullptr;
-    instance = SessionManager::GetInstance(101);
+    sptr<SessionManager> instance = &SessionManager::GetInstance(101);
     // branch 1
     sptr<IRemoteObject> object = new IRemoteObjectMocker();
     sptr<ISceneSessionManager> sceneProxy = iface_cast<ISceneSessionManager>(object);
     instance->sceneSessionManagerProxy_ = sceneProxy;
     instance->InitSceneSessionManagerProxy();
     ASSERT_NE(nullptr, instance);
- 
+
     // branch 2
     instance->ClearSessionManagerProxy();
     instance->InitSceneSessionManagerProxy();
     ASSERT_NE(nullptr, instance);
- 
+
     // branch 3, fake sessionManagerServiceProxy_
     instance->ClearSessionManagerProxy();
     sptr<ISessionManagerService> sessionProxy = iface_cast<ISessionManagerService>(object);
     instance->sessionManagerServiceProxy_ = sessionProxy;
     instance->InitSceneSessionManagerProxy();
- 
+
     // branch 4
     instance->ClearSessionManagerProxy();
     instance->InitSessionManagerServiceProxy();

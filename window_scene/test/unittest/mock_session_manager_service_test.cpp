@@ -216,35 +216,35 @@ HWTEST(MockSessionManagerServiceTest, GetSessionManagerServiceByUserId, TestSize
 }
 
 /**
- * @tc.name: RegisterSMSRecoverListener
+ * @tc.name: RegisterSMSRecoverListener01 // set isLite is false
  * @tc.desc: test the function of RegisterSMSRecoverListener
  * @tc.type: FUNC
  */
-HWTEST(MockSessionManagerServiceTest, RegisterSMSRecoverListener, TestSize.Level1)
+HWTEST(MockSessionManagerServiceTest, RegisterSMSRecoverListener01, TestSize.Level1)
 {
     MockMockSessionManagerService mockMockSms;
     sptr<IRemoteObject> listener = nullptr;
     int32_t userId = 100;
-    // 1. listener 为 nullptr
-    ErrCode resultCode = mockMockSms.RegisterSMSRecoverListener(listener, userId);
+    // 1. listener is null
+    ErrCode resultCode = mockMockSms.RegisterSMSRecoverListener(listener, userId, false);
     EXPECT_EQ(resultCode, ERR_INVALID_VALUE);
 
-    // 2.Mock GetUserIdByCallingUid() 返回系统用户id 0
+    // 2.Mock GetUserIdByCallingUid() return system userId 0
     EXPECT_CALL(mockMockSms, GetUserIdByCallingUid())
         .Times(1)
         .WillOnce(Return(0));
     listener = sptr<IRemoteObjectMocker>::MakeSptr();
     userId = INVALID_USER_ID;
-    resultCode = mockMockSms.RegisterSMSRecoverListener(listener, userId);
+    resultCode = mockMockSms.RegisterSMSRecoverListener(listener, userId, false);
     EXPECT_EQ(resultCode, ERR_OK);
-    
-    // 3.Mock GetUserIdByCallingUid() 返回系统用户id 0
+
+    // 2.Mock GetUserIdByCallingUid() return system userId 0
     EXPECT_CALL(mockMockSms, GetUserIdByCallingUid())
         .Times(1)
         .WillOnce(Return(0));
     listener = sptr<IRemoteObjectMocker>::MakeSptr();
     userId = 100;
-    resultCode = mockMockSms.RegisterSMSRecoverListener(listener, userId);
+    resultCode = mockMockSms.RegisterSMSRecoverListener(listener, userId, false);
     EXPECT_EQ(resultCode, 4194312);
 
     // 4.Mock GetUserIdByCallingUid() 返回非系统用户id 100
@@ -253,16 +253,16 @@ HWTEST(MockSessionManagerServiceTest, RegisterSMSRecoverListener, TestSize.Level
         .WillOnce(Return(100));
     listener = sptr<IRemoteObjectMocker>::MakeSptr();
     userId = INVALID_USER_ID;
-    resultCode = mockMockSms.RegisterSMSRecoverListener(listener, userId);
+    resultCode = mockMockSms.RegisterSMSRecoverListener(listener, userId, false);
     EXPECT_EQ(resultCode, ERR_WOULD_BLOCK);
 }
 
 /**
- * @tc.name: UnregisterSMSRecoverListener
- * @tc.desc: test the function of UnregisterSMSRecoverListener
+ * @tc.name: PreUnregisterSMSRecoverListener01
+ * @tc.desc: test the function of PreUnregisterSMSRecoverListener
  * @tc.type: FUNC
  */
-HWTEST(MockSessionManagerServiceTest, UnregisterSMSRecoverListener, TestSize.Level1)
+HWTEST(MockSessionManagerServiceTest, PreUnregisterSMSRecoverListener01, TestSize.Level1)
 {
     MockMockSessionManagerService mockMockSms;
     // 1.Mock GetUserIdByCallingUid() 返回系统用户id 0
@@ -270,7 +270,7 @@ HWTEST(MockSessionManagerServiceTest, UnregisterSMSRecoverListener, TestSize.Lev
         .Times(1)
         .WillOnce(Return(0));
     int32_t userId = INVALID_USER_ID;
-    ErrCode resultCode = mockMockSms.UnregisterSMSRecoverListener(userId);
+    ErrCode resultCode = mockMockSms.PreUnregisterSMSRecoverListener(userId, false);
     EXPECT_EQ(resultCode, ERR_OK);
 
     EXPECT_CALL(mockMockSms, GetUserIdByCallingUid())
@@ -278,8 +278,8 @@ HWTEST(MockSessionManagerServiceTest, UnregisterSMSRecoverListener, TestSize.Lev
         .WillOnce(Return(0));
     std::map<int32_t, sptr<ISessionManagerServiceRecoverListener>> systemAppSmsRecoverListenerMap;
     systemAppSmsRecoverListenerMap[999090] = nullptr;
-    mockMockSms.systemAppSmsRecoverListenerMap_[0] = systemAppSmsRecoverListenerMap;
-    resultCode = mockMockSms.UnregisterSMSRecoverListener(userId);
+    mockMockSms.systemAppRecoverListenerMap_[0] = systemAppSmsRecoverListenerMap;
+    resultCode = mockMockSms.PreUnregisterSMSRecoverListener(userId, false);
     EXPECT_EQ(resultCode, ERR_OK);
 
     // 2.Mock GetUserIdByCallingUid() 返回系统用户id 0
@@ -287,7 +287,7 @@ HWTEST(MockSessionManagerServiceTest, UnregisterSMSRecoverListener, TestSize.Lev
         .Times(1)
         .WillOnce(Return(0));
     userId = 100;
-    resultCode = mockMockSms.UnregisterSMSRecoverListener(userId);
+    resultCode = mockMockSms.PreUnregisterSMSRecoverListener(userId, false);
     EXPECT_EQ(resultCode, 4194312);
 
     // 3.Mock GetUserIdByCallingUid() 返回非系统用户id 100
@@ -295,22 +295,22 @@ HWTEST(MockSessionManagerServiceTest, UnregisterSMSRecoverListener, TestSize.Lev
         .Times(1)
         .WillOnce(Return(100));
     userId = INVALID_USER_ID;
-    resultCode = mockMockSms.UnregisterSMSRecoverListener(userId);
+    resultCode = mockMockSms.PreUnregisterSMSRecoverListener(userId, false);
     EXPECT_EQ(resultCode, ERR_OK);
 }
 
 /**
- * @tc.name: RegisterSMSLiteRecoverListener
- * @tc.desc: test the function of RegisterSMSLiteRecoverListener
+ * @tc.name: RegisterSMSRecoverListener02 // set isLite is true
+ * @tc.desc: test the function of RegisterSMSRecoverListener
  * @tc.type: FUNC
  */
-HWTEST(MockSessionManagerServiceTest, RegisterSMSLiteRecoverListener, TestSize.Level1)
+HWTEST(MockSessionManagerServiceTest, RegisterSMSRecoverListener02, TestSize.Level1)
 {
     MockMockSessionManagerService mockMockSms;
     sptr<IRemoteObject> listener = nullptr;
     int32_t userId = 100;
     // 1. listener 为 nullptr
-    ErrCode resultCode = mockMockSms.RegisterSMSLiteRecoverListener(listener, userId);
+    ErrCode resultCode = mockMockSms.RegisterSMSRecoverListener(listener, userId, true);
     EXPECT_EQ(resultCode, ERR_INVALID_VALUE);
 
     // 2.Mock GetUserIdByCallingUid() 返回系统用户id 0
@@ -319,16 +319,16 @@ HWTEST(MockSessionManagerServiceTest, RegisterSMSLiteRecoverListener, TestSize.L
         .WillOnce(Return(0));
     listener = sptr<IRemoteObjectMocker>::MakeSptr();
     userId = INVALID_USER_ID;
-    resultCode = mockMockSms.RegisterSMSLiteRecoverListener(listener, userId);
+    resultCode = mockMockSms.RegisterSMSRecoverListener(listener, userId, true);
     EXPECT_EQ(resultCode, ERR_OK);
-    
+
     // 3.Mock GetUserIdByCallingUid() 返回系统用户id 0
     EXPECT_CALL(mockMockSms, GetUserIdByCallingUid())
         .Times(1)
         .WillOnce(Return(0));
     listener = sptr<IRemoteObjectMocker>::MakeSptr();
     userId = 100;
-    resultCode = mockMockSms.RegisterSMSLiteRecoverListener(listener, userId);
+    resultCode = mockMockSms.RegisterSMSRecoverListener(listener, userId, true);
     EXPECT_EQ(resultCode, 4194312);
 
     // 4.Mock GetUserIdByCallingUid() 返回非系统用户id 100
@@ -337,16 +337,16 @@ HWTEST(MockSessionManagerServiceTest, RegisterSMSLiteRecoverListener, TestSize.L
         .WillOnce(Return(100));
     listener = sptr<IRemoteObjectMocker>::MakeSptr();
     userId = INVALID_USER_ID;
-    resultCode = mockMockSms.RegisterSMSLiteRecoverListener(listener, userId);
+    resultCode = mockMockSms.RegisterSMSRecoverListener(listener, userId, true);
     EXPECT_EQ(resultCode, ERR_WOULD_BLOCK);
 }
 
 /**
- * @tc.name: UnregisterSMSLiteRecoverListener
- * @tc.desc: test the function of UnregisterSMSLiteRecoverListener
+ * @tc.name: PreUnregisterSMSRecoverListener02 // use lite
+ * @tc.desc: test the function of PreUnregisterSMSRecoverListener
  * @tc.type: FUNC
  */
-HWTEST(MockSessionManagerServiceTest, UnregisterSMSLiteRecoverListener, TestSize.Level1)
+HWTEST(MockSessionManagerServiceTest, PreUnregisterSMSRecoverListener02, TestSize.Level1)
 {
     MockMockSessionManagerService mockMockSms;
     // 1.Mock GetUserIdByCallingUid() 返回系统用户id 0
@@ -354,16 +354,16 @@ HWTEST(MockSessionManagerServiceTest, UnregisterSMSLiteRecoverListener, TestSize
         .Times(1)
         .WillOnce(Return(0));
     int32_t userId = INVALID_USER_ID;
-    ErrCode resultCode = mockMockSms.UnregisterSMSLiteRecoverListener(userId);
+    ErrCode resultCode = mockMockSms.PreUnregisterSMSRecoverListener(userId, true);
     EXPECT_EQ(resultCode, ERR_OK);
 
     std::map<int32_t, sptr<ISessionManagerServiceRecoverListener>> systemAppSmsLiteRecoverListenerMap;
     systemAppSmsLiteRecoverListenerMap[999090] = nullptr;
-    mockMockSms.systemAppSmsLiteRecoverListenerMap_[0] = systemAppSmsLiteRecoverListenerMap;
+    mockMockSms.liteSystemAppRecoverListenerMap_[0] = systemAppSmsLiteRecoverListenerMap;
     EXPECT_CALL(mockMockSms, GetUserIdByCallingUid())
         .Times(1)
         .WillOnce(Return(0));
-    resultCode = mockMockSms.UnregisterSMSLiteRecoverListener(userId);
+    resultCode = mockMockSms.PreUnregisterSMSRecoverListener(userId, true);
     EXPECT_EQ(resultCode, ERR_OK);
 
     // 2.Mock GetUserIdByCallingUid() 返回系统用户id 0
@@ -371,7 +371,7 @@ HWTEST(MockSessionManagerServiceTest, UnregisterSMSLiteRecoverListener, TestSize
         .Times(1)
         .WillOnce(Return(0));
     userId = 100;
-    resultCode = mockMockSms.UnregisterSMSLiteRecoverListener(userId);
+    resultCode = mockMockSms.PreUnregisterSMSRecoverListener(userId, true);
     EXPECT_EQ(resultCode, 4194312);
 
     // 3.Mock GetUserIdByCallingUid() 返回非系统用户id 100
@@ -379,7 +379,7 @@ HWTEST(MockSessionManagerServiceTest, UnregisterSMSLiteRecoverListener, TestSize
         .Times(1)
         .WillOnce(Return(100));
     userId = INVALID_USER_ID;
-    resultCode = mockMockSms.UnregisterSMSLiteRecoverListener(userId);
+    resultCode = mockMockSms.PreUnregisterSMSRecoverListener(userId, true);
     EXPECT_EQ(resultCode, ERR_OK);
 }
 
@@ -419,31 +419,78 @@ HWTEST(MockSessionManagerServiceTest, NotifySceneBoardAvailable, TestSize.Level1
 }
 
 /**
- * @tc.name: NotifySceneBoardAvailableToSystemAppClient
+ * @tc.name: NotifySceneBoardAvailableToSystemAppClient01
  * @tc.desc: test the function of NotifySceneBoardAvailableToSystemAppClient
  * @tc.type: FUNC
  */
-HWTEST(MockSessionManagerServiceTest, NotifySceneBoardAvailableToSystemAppClient, TestSize.Level1)
+HWTEST(MockSessionManagerServiceTest, NotifySceneBoardAvailableToSystemAppClient01, TestSize.Level1)
 {
     int32_t userId = 100;
     MockMockSessionManagerService mockMockSms;
-    mockMockSms.NotifySceneBoardAvailableToSystemAppClient(userId);
+    mockMockSms.NotifySceneBoardAvailableToSystemAppClient(userId, false);
 
     mockMockSms.userId2ScreenIdMap_[100] = 0;
     std::map<int32_t, sptr<ISessionManagerServiceRecoverListener>> systemAppSmsRecoverListenerMap;
     systemAppSmsRecoverListenerMap[999090] = nullptr;
-    mockMockSms.systemAppSmsRecoverListenerMap_[0] = systemAppSmsRecoverListenerMap;
-    mockMockSms.NotifySceneBoardAvailableToSystemAppClient(userId);
+    mockMockSms.systemAppRecoverListenerMap_[0] = systemAppSmsRecoverListenerMap;
+    mockMockSms.NotifySceneBoardAvailableToSystemAppClient(userId, false);
 
     mockMockSms.sessionManagerServiceMap_[100] = sptr<IRemoteObjectMocker>::MakeSptr();
     sptr<IRemoteObject> mockRemoteObject = sptr<IRemoteObjectMocker>::MakeSptr();
     systemAppSmsRecoverListenerMap[999090] = iface_cast<ISessionManagerServiceRecoverListener>(mockRemoteObject);
-    mockMockSms.systemAppSmsRecoverListenerMap_[0] = systemAppSmsRecoverListenerMap;
-    mockMockSms.NotifySceneBoardAvailableToSystemAppClient(userId);
+    mockMockSms.systemAppRecoverListenerMap_[0] = systemAppSmsRecoverListenerMap;
+    mockMockSms.NotifySceneBoardAvailableToSystemAppClient(userId, false);
 }
 
 /**
- * @tc.name: NotifySceneBoardAvailableToClient
+ * @tc.name: NotifySceneBoardAvailableToClient01
+ * @tc.desc: test the function of NotifySceneBoardAvailableToClient
+ * @tc.type: FUNC
+ */
+HWTEST(MockSessionManagerServiceTest, NotifySceneBoardAvailableToClient01, TestSize.Level1)
+{
+    int32_t userId = 100;
+    MockMockSessionManagerService mockMockSms;
+    mockMockSms.NotifySceneBoardAvailableToClient(userId, false);
+
+    std::map<int32_t, sptr<ISessionManagerServiceRecoverListener>> smsRecoverListenerMap;
+    smsRecoverListenerMap[999090] = nullptr;
+    mockMockSms.recoverListenerMap_[userId] = smsRecoverListenerMap;
+    mockMockSms.NotifySceneBoardAvailableToClient(userId, false);
+
+    mockMockSms.sessionManagerServiceMap_[100] = sptr<IRemoteObjectMocker>::MakeSptr();
+    sptr<IRemoteObject> mockRemoteObject = sptr<IRemoteObjectMocker>::MakeSptr();
+    smsRecoverListenerMap[999090] = iface_cast<ISessionManagerServiceRecoverListener>(mockRemoteObject);
+    mockMockSms.recoverListenerMap_[userId] = smsRecoverListenerMap;
+    mockMockSms.NotifySceneBoardAvailableToClient(userId, false);
+}
+
+/**
+ * @tc.name: NotifySceneBoardAvailableToSystemAppClient02 // use lite
+ * @tc.desc: test the function of NotifySceneBoardAvailableToSystemAppClient
+ * @tc.type: FUNC
+ */
+HWTEST(MockSessionManagerServiceTest, NotifySceneBoardAvailableToSystemAppClient02, TestSize.Level1)
+{
+    int32_t userId = 100;
+    MockMockSessionManagerService mockMockSms;
+    mockMockSms.NotifySceneBoardAvailableToSystemAppClient(userId, true);
+
+    mockMockSms.userId2ScreenIdMap_[100] = 0;
+    std::map<int32_t, sptr<ISessionManagerServiceRecoverListener>> systemAppSmsLiteRecoverListenerMap;
+    systemAppSmsLiteRecoverListenerMap[999090] = nullptr;
+    mockMockSms.liteSystemAppRecoverListenerMap_[0] = systemAppSmsLiteRecoverListenerMap;
+    mockMockSms.NotifySceneBoardAvailableToSystemAppClient(userId, true);
+
+    mockMockSms.sessionManagerServiceMap_[100] = sptr<IRemoteObjectMocker>::MakeSptr();
+    sptr<IRemoteObject> mockRemoteObject = sptr<IRemoteObjectMocker>::MakeSptr();
+    systemAppSmsLiteRecoverListenerMap[999090] = iface_cast<ISessionManagerServiceRecoverListener>(mockRemoteObject);
+    mockMockSms.liteSystemAppRecoverListenerMap_[0] = systemAppSmsLiteRecoverListenerMap;
+    mockMockSms.NotifySceneBoardAvailableToSystemAppClient(userId, true);
+}
+
+/**
+ * @tc.name: NotifySceneBoardAvailableToClient02 // use lite
  * @tc.desc: test the function of NotifySceneBoardAvailableToClient
  * @tc.type: FUNC
  */
@@ -451,65 +498,18 @@ HWTEST(MockSessionManagerServiceTest, NotifySceneBoardAvailableToClient, TestSiz
 {
     int32_t userId = 100;
     MockMockSessionManagerService mockMockSms;
-    mockMockSms.NotifySceneBoardAvailableToClient(userId);
-
-    std::map<int32_t, sptr<ISessionManagerServiceRecoverListener>> smsRecoverListenerMap;
-    smsRecoverListenerMap[999090] = nullptr;
-    mockMockSms.smsRecoverListenerMap_[userId] = smsRecoverListenerMap;
-    mockMockSms.NotifySceneBoardAvailableToClient(userId);
-
-    mockMockSms.sessionManagerServiceMap_[100] = sptr<IRemoteObjectMocker>::MakeSptr();
-    sptr<IRemoteObject> mockRemoteObject = sptr<IRemoteObjectMocker>::MakeSptr();
-    smsRecoverListenerMap[999090] = iface_cast<ISessionManagerServiceRecoverListener>(mockRemoteObject);
-    mockMockSms.smsRecoverListenerMap_[userId] = smsRecoverListenerMap;
-    mockMockSms.NotifySceneBoardAvailableToClient(userId);
-}
-
-/**
- * @tc.name: NotifySceneBoardAvailableToSystemAppLiteClient
- * @tc.desc: test the function of NotifySceneBoardAvailableToSystemAppLiteClient
- * @tc.type: FUNC
- */
-HWTEST(MockSessionManagerServiceTest, NotifySceneBoardAvailableToSystemAppLiteClient, TestSize.Level1)
-{
-    int32_t userId = 100;
-    MockMockSessionManagerService mockMockSms;
-    mockMockSms.NotifySceneBoardAvailableToSystemAppLiteClient(userId);
-
-    mockMockSms.userId2ScreenIdMap_[100] = 0;
-    std::map<int32_t, sptr<ISessionManagerServiceRecoverListener>> systemAppSmsLiteRecoverListenerMap;
-    systemAppSmsLiteRecoverListenerMap[999090] = nullptr;
-    mockMockSms.systemAppSmsLiteRecoverListenerMap_[0] = systemAppSmsLiteRecoverListenerMap;
-    mockMockSms.NotifySceneBoardAvailableToSystemAppLiteClient(userId);
-
-    mockMockSms.sessionManagerServiceMap_[100] = sptr<IRemoteObjectMocker>::MakeSptr();
-    sptr<IRemoteObject> mockRemoteObject = sptr<IRemoteObjectMocker>::MakeSptr();
-    systemAppSmsLiteRecoverListenerMap[999090] = iface_cast<ISessionManagerServiceRecoverListener>(mockRemoteObject);
-    mockMockSms.systemAppSmsLiteRecoverListenerMap_[0] = systemAppSmsLiteRecoverListenerMap;
-    mockMockSms.NotifySceneBoardAvailableToSystemAppLiteClient(userId);
-}
-
-/**
- * @tc.name: NotifySceneBoardAvailableToLiteClient
- * @tc.desc: test the function of NotifySceneBoardAvailableToLiteClient
- * @tc.type: FUNC
- */
-HWTEST(MockSessionManagerServiceTest, NotifySceneBoardAvailableToLiteClient, TestSize.Level1)
-{
-    int32_t userId = 100;
-    MockMockSessionManagerService mockMockSms;
-    mockMockSms.NotifySceneBoardAvailableToLiteClient(userId);
+    mockMockSms.NotifySceneBoardAvailableToClient(userId, true);
 
     std::map<int32_t, sptr<ISessionManagerServiceRecoverListener>> smsLiteRecoverListenerMap;
     smsLiteRecoverListenerMap[999090] = nullptr;
-    mockMockSms.smsLiteRecoverListenerMap_[userId] = smsLiteRecoverListenerMap;
-    mockMockSms.NotifySceneBoardAvailableToLiteClient(userId);
+    mockMockSms.liteRecoverListenerMap_[userId] = smsLiteRecoverListenerMap;
+    mockMockSms.NotifySceneBoardAvailableToClient(userId, true);
 
     mockMockSms.sessionManagerServiceMap_[100] = sptr<IRemoteObjectMocker>::MakeSptr();
     sptr<IRemoteObject> mockRemoteObject = sptr<IRemoteObjectMocker>::MakeSptr();
     smsLiteRecoverListenerMap[999090] = iface_cast<ISessionManagerServiceRecoverListener>(mockRemoteObject);
-    mockMockSms.smsLiteRecoverListenerMap_[userId] = smsLiteRecoverListenerMap;
-    mockMockSms.NotifySceneBoardAvailableToLiteClient(userId);
+    mockMockSms.liteRecoverListenerMap_[userId] = smsLiteRecoverListenerMap;
+    mockMockSms.NotifySceneBoardAvailableToClient(userId, true);
 }
 
 /**
@@ -527,55 +527,55 @@ HWTEST(MockSessionManagerServiceTest, NotifyWMSConnected, TestSize.Level1)
 }
 
 /**
- * @tc.name: NotifyWMSConnectionChangedToClient
+ * @tc.name: NotifyWMSConnectionChangedToClient01
  * @tc.desc: test the function of NotifyWMSConnectionChangedToClient
  * @tc.type: FUNC
  */
-HWTEST(MockSessionManagerServiceTest, NotifyWMSConnectionChangedToClient, TestSize.Level1)
+HWTEST(MockSessionManagerServiceTest, NotifyWMSConnectionChangedToClient01, TestSize.Level1)
 {
     int32_t wmsUserId = 100;
     int32_t screenId = 0;
     bool isConnnected = true;
     MockMockSessionManagerService mockMockSms;
-    mockMockSms.NotifyWMSConnectionChangedToClient(wmsUserId, screenId, isConnnected);
+    mockMockSms.NotifyWMSConnectionChangedToClient(wmsUserId, screenId, isConnnected, false);
 
     mockMockSms.userId2ScreenIdMap_[100] = 0;
     std::map<int32_t, sptr<ISessionManagerServiceRecoverListener>> systemAppSmsRecoverListenerMap;
     systemAppSmsRecoverListenerMap[999090] = nullptr;
-    mockMockSms.systemAppSmsRecoverListenerMap_[0] = systemAppSmsRecoverListenerMap;
-    mockMockSms.NotifyWMSConnectionChangedToClient(wmsUserId, screenId, isConnnected);
+    mockMockSms.systemAppRecoverListenerMap_[0] = systemAppSmsRecoverListenerMap;
+    mockMockSms.NotifyWMSConnectionChangedToClient(wmsUserId, screenId, isConnnected, false);
 
     mockMockSms.sessionManagerServiceMap_[100] = sptr<IRemoteObjectMocker>::MakeSptr();
     sptr<IRemoteObject> mockRemoteObject = sptr<IRemoteObjectMocker>::MakeSptr();
     systemAppSmsRecoverListenerMap[999090] = iface_cast<ISessionManagerServiceRecoverListener>(mockRemoteObject);
-    mockMockSms.systemAppSmsRecoverListenerMap_[0] = systemAppSmsRecoverListenerMap;
-    mockMockSms.NotifyWMSConnectionChangedToClient(wmsUserId, screenId, isConnnected);
+    mockMockSms.systemAppRecoverListenerMap_[0] = systemAppSmsRecoverListenerMap;
+    mockMockSms.NotifyWMSConnectionChangedToClient(wmsUserId, screenId, isConnnected, false);
 }
 
 /**
- * @tc.name: NotifyWMSConnectionChangedToLiteClient
- * @tc.desc: test the function of NotifyWMSConnectionChangedToLiteClient
+ * @tc.name: NotifyWMSConnectionChangedToClient02 // use lite
+ * @tc.desc: test the function of NotifyWMSConnectionChangedToClient
  * @tc.type: FUNC
  */
-HWTEST(MockSessionManagerServiceTest, NotifyWMSConnectionChangedToLiteClient, TestSize.Level1)
+HWTEST(MockSessionManagerServiceTest, NotifyWMSConnectionChangedToClient02, TestSize.Level1)
 {
     int32_t wmsUserId = 100;
     int32_t screenId = 0;
     bool isConnnected = true;
     MockMockSessionManagerService mockMockSms;
-    mockMockSms.NotifyWMSConnectionChangedToLiteClient(wmsUserId, screenId, isConnnected);
+    mockMockSms.NotifyWMSConnectionChangedToClient(wmsUserId, screenId, isConnnected, true);
 
     mockMockSms.userId2ScreenIdMap_[100] = 0;
     std::map<int32_t, sptr<ISessionManagerServiceRecoverListener>> systemAppSmsLiteRecoverListenerMap;
     systemAppSmsLiteRecoverListenerMap[999090] = nullptr;
-    mockMockSms.systemAppSmsLiteRecoverListenerMap_[0] = systemAppSmsLiteRecoverListenerMap;
-    mockMockSms.NotifyWMSConnectionChangedToLiteClient(wmsUserId, screenId, isConnnected);
+    mockMockSms.liteSystemAppRecoverListenerMap_[0] = systemAppSmsLiteRecoverListenerMap;
+    mockMockSms.NotifyWMSConnectionChangedToClient(wmsUserId, screenId, isConnnected, true);
 
     mockMockSms.sessionManagerServiceMap_[100] = sptr<IRemoteObjectMocker>::MakeSptr();
     sptr<IRemoteObject> mockRemoteObject = sptr<IRemoteObjectMocker>::MakeSptr();
     systemAppSmsLiteRecoverListenerMap[999090] = iface_cast<ISessionManagerServiceRecoverListener>(mockRemoteObject);
-    mockMockSms.systemAppSmsLiteRecoverListenerMap_[0] = systemAppSmsLiteRecoverListenerMap;
-    mockMockSms.NotifyWMSConnectionChangedToLiteClient(wmsUserId, screenId, isConnnected);
+    mockMockSms.liteSystemAppRecoverListenerMap_[0] = systemAppSmsLiteRecoverListenerMap;
+    mockMockSms.NotifyWMSConnectionChangedToClient(wmsUserId, screenId, isConnnected, true);
 }
 
 /**
