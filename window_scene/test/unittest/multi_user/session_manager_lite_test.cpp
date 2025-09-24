@@ -33,7 +33,7 @@ private:
 
 void SessionManagerLiteTest::SetUp()
 {
-    sml_ = SessionManagerLite::GetInstance(-1);
+    sml_ = &SessionManagerLite::GetInstance(100);
 }
 
 void SessionManagerLiteTest::TearDown()
