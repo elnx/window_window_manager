@@ -66,6 +66,7 @@ const std::string EXTENSION_SECURE_LIMIT_CHANGE_CB = "uiExtensionSecureLimitChan
 const std::string WINDOW_HIGHLIGHT_CHANGE_CB = "windowHighlightChange";
 const std::string WINDOW_WILL_CLOSE_CB = "windowWillClose";
 const std::string WINDOW_ROTATION_CHANGE_CB = "rotationChange";
+const std::string WINDOW_ROTATION_CHANGE_CB = "rotationChange";
 
 class JsWindowListener : public IWindowChangeListener,
                          public ISystemBarChangedListener,
@@ -99,6 +100,7 @@ class JsWindowListener : public IWindowChangeListener,
                          public IKeyboardWillShowListener,
                          public IKeyboardWillHideListener,
                          public IKeyboardDidShowListener,
+                         public IKeyboardDidHideListener,
                          public IKeyboardDidHideListener {
 public:
     JsWindowListener(napi_env env, std::shared_ptr<NativeReference> callback, CaseType caseType)
@@ -158,6 +160,8 @@ public:
 
     void OnSecureLimitChange(bool isLimit) override;
     void OnWindowHighlightChange(bool isHighlight) override;
+    void OnRotationChange(const RotationChangeInfo& rotationChangeInfo,
+        RotationChangeResult& rotationChangeResult) override;
     void OnRotationChange(const RotationChangeInfo& rotationChangeInfo,
         RotationChangeResult& rotationChangeResult) override;
 
