@@ -35,6 +35,7 @@ const std::string UPDATE_TRANSITION_ANIMATION_CB = "updateTransitionAnimation";
 const std::string BUFFER_AVAILABLE_CHANGE_CB = "bufferAvailableChange";
 const std::string SESSION_EVENT_CB = "sessionEvent";
 const std::string SESSION_RECT_CHANGE_CB = "sessionRectChange";
+const std::string SESSION_WINDOWLIMITS_CHANGE_CB = "sessionWindowLimitsChange";
 const std::string FLOATING_BALL_UPDATE_CB = "updateFbTemplateInfo";
 const std::string FLOATING_BALL_STOP_CB = "prepareRemoveFb";
 const std::string FLOATING_BALL_RESTORE_MAIN_WINDOW_CB = "restoreFbMainWindow";
@@ -1360,6 +1361,25 @@ void JsSceneSession::ProcessSessionRectChangeRegister()
             return;
         }
         jsSceneSession->OnSessionRectChange(rect, reason, displayId, rectAnimationConfig);
+    });
+    TLOGD(WmsLogTag::DEFAULT, "success");
+}
+
+void JsSceneSession::ProcessSessionWindowLimitsChangeRegister()
+{
+    auto session = weakSession_.promote();
+    if (session == nullptr) {
+        WLOGFE("session is nullptr, id:%{public}d", persistentId_);
+        return;
+    }
+    session->SetSessionWindowLimitsChangeCallback([weakThis = wptr(this)](const WindowLimits& WindowLimits,
+        const WindowLimits& WindowLimitsVP, DisplayId displayId = DISPLAY_ID_INVALID) {
+        auto jsSceneSession = weakThis.promote();
+        if (!jsSceneSession) {
+            TLOGNE(WmsLogTag::WMS_LIFE, "ProcessSessionWindowLimitsChangeRegister jsSceneSession is null");
+            return;
+        }
+        jsSceneSession->OnSessionWindowLimitsChange(WindowLimits, WindowLimitsVP, displayId);
     });
     TLOGD(WmsLogTag::DEFAULT, "success");
 }
@@ -2980,6 +3000,9 @@ void JsSceneSession::ProcessRegisterCallback(ListenerFuncType listenerFuncType)
         case static_cast<uint32_t>(ListenerFuncType::SESSION_RECT_CHANGE_CB):
             ProcessSessionRectChangeRegister();
             break;
+        case static_cast<uint32_t>(ListenerFuncType::SESSION_WINDOWLIMITS_CHANGE_CB):
+            ProcessSessionWindowLimitsChangeRegister();
+            break;
         case static_cast<uint32_t>(ListenerFuncType::WINDOW_MOVING_CB):
             ProcessWindowMovingRegister();
             break;
@@ -3975,6 +3998,36 @@ void JsSceneSession::OnSessionRectChange(const WSRect& rect, SizeChangeReason re
         napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
     };
     std::string rectInfo = "OnSessionRectChange [" + std::to_string(rect.posX_) + "," + std::to_string(rect.posY_)
+        + "], [" + std::to_string(rect.width_) + ", " + std::to_string(rect.height_);
+    taskScheduler_->PostMainThreadTask(task, rectInfo);
+}
+
+/** @note @window.layout */
+void JsSceneSession::OnSessionWindowLimitsChange(const WindowLimits& windowlimits, const WindowLimits& windowlimitsVP,
+    DisplayId displayId)
+{
+    TLOGD(WmsLogTag::DEFAULT, "[NAPI]");
+    auto task = [weakThis = wptr(this), persistentId = persistentId_, windowlimits, windowlimitsVP, displayId,
+        env = env_] {
+        auto jsSceneSession = weakThis.promote();
+        if (!jsSceneSession || jsSceneSessionMap_.find(persistentId) == jsSceneSessionMap_.end()) {
+            TLOGNE(WmsLogTag::WMS_LAYOUT, "OnSessionWindowLimitsChange jsSceneSession id:%{public}d has been destroyed",
+                persistentId);
+            return;
+        }
+        auto jsCallBack = jsSceneSession->GetJSCallback(SESSION_WINDOWLIMITS_CHANGE_CB);
+        if (!jsCallBack) {
+            TLOGNE(WmsLogTag::WMS_LAYOUT, "jsCallBack is nullptr");
+            return;
+        }
+        napi_value jsSessionRect = CreateJsSessionRect(env, rect);
+        napi_value jsSizeChangeReason = CreateJsValue(env, static_cast<int32_t>(reason));
+        napi_value jsDisplayId = CreateJsValue(env, static_cast<int32_t>(displayId));
+        napi_value jsAnimationConfigObj = CreateJsRectAnimationConfig(env, rectAnimationConfig);
+        napi_value argv[] = { jsSessionRect, jsSizeChangeReason, jsDisplayId, jsAnimationConfigObj };
+        napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
+    };
+    std::string rectInfo = "OnSessionWindowLimitsChange [" + std::to_string(rect.posX_) + "," + std::to_string(rect.posY_)
         + "], [" + std::to_string(rect.width_) + ", " + std::to_string(rect.height_);
     taskScheduler_->PostMainThreadTask(task, rectInfo);
 }
