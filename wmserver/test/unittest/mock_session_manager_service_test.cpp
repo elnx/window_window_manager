@@ -105,15 +105,32 @@ HWTEST_F(MockSessionManagerServiceTest, OnRemoteDied1, TestSize.Level1)
 
 /**
  * @tc.name: SetSessionManagerService
- * @tc.desc: set session manager service
+ * @tc.desc: test the function of SetSessionManagerService
  * @tc.type: FUNC
  */
-HWTEST_F(MockSessionManagerServiceTest, SetSessionManagerService, TestSize.Level1)
+HWTEST(MockSessionManagerServiceTest, SetSessionManagerService, TestSize.Level1)
 {
-    WLOGI("SetSessionManagerService");
-    sptr<IRemoteObject> sessionManagerService = nullptr;
-    MockSessionManagerService::GetInstance().SetSessionManagerService(sessionManagerService);
-    ASSERT_EQ(false, MockSessionManagerService::GetInstance().SetSessionManagerService(sessionManagerService));
+    MockMockSessionManagerService mockMockSms;
+    sptr<IRemoteObject> service = nullptr;
+    bool ret;
+
+    // branch 1
+    ret = mockMockSms.SetSessionManagerService(service);
+    EXPECT_EQ(ret, false);
+
+    // branch 2
+    service = sptr<IRemoteObjectMocker>::MakeSptr();
+    EXPECT_CALL(mockMockSms, GetUserIdByCallingUid())
+        .Times(1)
+        .WillOnce(Return(-1));
+    ret = mockMockSms.SetSessionManagerService(service);
+    EXPECT_EQ(ret, false);
+
+    // branch 3
+    EXPECT_CALL(mockMockSms, GetUserIdByCallingUid())
+        .Times(1)
+        .WillOnce(Return(100));
+    mockMockSms.SetSessionManagerService(service);
 }
 
 /**
