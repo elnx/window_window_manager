@@ -33,7 +33,7 @@ private:
 
 void SessionManagerLiteTest::SetUp()
 {
-    sml_ = SessionManagerLite::GetInstance(-1);
+    sml_ = &SessionManagerLite::GetInstance(100);
 }
 
 void SessionManagerLiteTest::TearDown()
@@ -112,8 +112,7 @@ HWTEST_F(SessionManagerLiteTest, OnWMSConnectionChangedCallback, Function | Smal
     ASSERT_NE(nullptr, sml_);
     bool funcInvoked = false;
     sml_->wmsConnectionChangedFunc_ = [&](int32_t userId, int32_t screenId, bool isConnected) { funcInvoked = true; };
-    sml_->OnWMSConnectionChangedCallback(101, DEFAULT_SCREEN_ID, true, true);
-    sml_->OnWMSConnectionChangedCallback(101, DEFAULT_SCREEN_ID, true, false);
+    sml_->OnWMSConnectionChangedCallback(101, DEFAULT_SCREEN_ID, true);
     sml_->wmsConnectionChangedFunc_ = nullptr;
     ASSERT_EQ(funcInvoked, true);
 }
