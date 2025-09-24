@@ -27,7 +27,6 @@ using namespace OHOS::Rosen;
 
 static ani_object WindowStageCreate(ani_env* env, ani_long scene)
 {
-    
     std::shared_ptr<WindowScene> scenePtr;
     return CreateAniWindowStage(env, scenePtr); // just for test
 }
