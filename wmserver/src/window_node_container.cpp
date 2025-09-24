@@ -1440,9 +1440,9 @@ void WindowNodeContainer::NotifyIfKeyboardRegionChanged(const sptr<WindowNode>& 
         }
         if (isAnimateTransactionEnabled_) {
             auto rsTransaction = RSSyncTransactionAdapter::GetRSTransaction(node->GetRSUIContext());
-            callingWindow->GetWindowToken()->UpdateOccupiedAreaChangeInfo(info, avoidAreas, rsTransaction);
+            callingWindow->GetWindowToken()->UpdateOccupiedAreaChangeInfo(info, rsTransaction);
         } else {
-            callingWindow->GetWindowToken()->UpdateOccupiedAreaChangeInfo(info, avoidAreas);
+            callingWindow->GetWindowToken()->UpdateOccupiedAreaChangeInfo(info);
         }
 
         WLOGD("keyboard size change callingWindow: [%{public}s, %{public}u], "
