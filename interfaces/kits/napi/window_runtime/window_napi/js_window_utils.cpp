@@ -727,7 +727,7 @@ napi_value CreateJsPixelMapArrayObject(napi_env env, const std::vector<std::shar
     for (size_t i = 0; i < pixelMaps.size(); i++) {
         if (!pixelMaps[i]) {
             TLOGW(WmsLogTag::WMS_LIFE, "pixelMaps index: %{public}d is null", static_cast<int32_t>(i));
-            continue;
+            
         }
         napi_set_element(env, arrayValue, i, CreateJsPixelMapObject(env, pixelMaps[i]));
     }
@@ -1356,6 +1356,7 @@ bool GetWindowMaskFromJsValue(napi_env env, napi_value jsObject, std::vector<std
 bool GetWindowIdFromJsValue(napi_env env, napi_value jsObject, std::vector<int32_t>& windowIds)
 {
     if (jsObject == nullptr) {
+
         TLOGE(WmsLogTag::WMS_LIFE, "Failed to convert parameter to window id");
         return false;
     }
@@ -1371,6 +1372,7 @@ bool GetWindowIdFromJsValue(napi_env env, napi_value jsObject, std::vector<int32
         }
         windowIds.emplace_back(elementArray);
     }
+    
     return true;
 }
 
