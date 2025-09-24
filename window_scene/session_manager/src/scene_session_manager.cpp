@@ -7332,7 +7332,7 @@ void FocusIDChange(int32_t persistentId, const sptr<SceneSession>& sceneSession)
         sceneSession->GetCallingPid(), sceneSession->GetCallingUid(),
         sceneSession->GetSessionInfo().bundleName_,
         sceneSession->GetSessionInfo().abilityName_, focusNodeId};
-    RSInterfaces::GetInstance().SetFocusAppInfo(appInfo);
+    sceneSession->GetRSUIContext()->GetRSRenderInterface()->SetFocusAppInfo(appInfo);
 }
 
 // ordered vector by compare func
