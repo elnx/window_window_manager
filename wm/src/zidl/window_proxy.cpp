@@ -272,6 +272,7 @@ WMError WindowProxy::UpdateDisplayId(DisplayId from, DisplayId to)
 }
 
 WMError WindowProxy::UpdateOccupiedAreaChangeInfo(const sptr<OccupiedAreaChangeInfo>& info,
+    const std::map<AvoidAreaType, AvoidArea> avoidAreas,
     const std::shared_ptr<RSTransaction>& rsTransaction)
 {
     MessageParcel data;
