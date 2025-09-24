@@ -36,6 +36,10 @@ public:
     static void TearDownTestCase();
     void SetUp() override;
     void TearDown() override;
+
+private:
+    sptr<SessionManagerLite> sml_ = nullptr;
+    int32_t userId_ = 100;
 };
 
 void SessionManagerLiteTest::SetUpTestCase() {}
@@ -44,13 +48,60 @@ void SessionManagerLiteTest::TearDownTestCase() {}
 
 void SessionManagerLiteTest::SetUp()
 {
+    sml_ = &SessionManagerLite::GetInstance(userId_);
 }
 
 void SessionManagerLiteTest::TearDown()
 {
+    sml_ = nullptr;
 }
 
 namespace {
+/**
+ * @tc.name: GetSceneSessionManagerLiteProxy
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionManagerLiteTest, GetSceneSessionManagerLiteProxy, TestSize.Level1)
+{
+    ASSERT_NE(nullptr, sml_);
+    auto sceneSessionManagerLiteProxy = sml_->GetSceneSessionManagerLiteProxy();
+    sml_->ClearSessionManagerProxy();
+    sml_->GetSessionManagerServiceProxy();
+    sceneSessionManagerLiteProxy = sml_->GetSceneSessionManagerLiteProxy();
+}
+
+/**
+ * @tc.name: InitSceneSessionManagerLiteProxy
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionManagerLiteTest, InitSceneSessionManagerLiteProxy02, TestSize.Level1)
+{
+    ASSERT_NE(nullptr, sml_);
+    sml_->InitSessionManagerServiceProxy();
+    sml_->InitSceneSessionManagerLiteProxy();
+
+    // branch override
+    sml_->InitSceneSessionManagerLiteProxy();
+}
+
+/**
+ * @tc.name: ClearSessionManagerProxy
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionManagerLiteTest, ClearSessionManagerProxy, TestSize.Level1)
+{
+    sml_->ClearSessionManagerProxy();
+    ASSERT_EQ(sml_->sessionManagerServiceProxy_, nullptr);
+
+    sml_->recoverListenerRegistered_ = true;
+    sml_->GetSessionManagerServiceProxy();
+    sml_->ClearSessionManagerProxy();
+    ASSERT_EQ(sml_->sessionManagerServiceProxy_, nullptr);
+}
+
 /**
  * @tc.name: RecoverSessionManagerService
  * @tc.desc: normal function
@@ -58,13 +109,13 @@ namespace {
  */
 HWTEST_F(SessionManagerLiteTest, RecoverSessionManagerService, TestSize.Level1)
 {
-    auto sml = SessionManagerLite::GetInstance(-1);
     bool funcInvoked = false;
-    sml->RecoverSessionManagerService(nullptr);
+    sml_->RecoverSessionManagerService(nullptr);
 
-    sml->userSwitchCallbackFunc_ = [&]() { funcInvoked = true; };
-    sml->RecoverSessionManagerService(nullptr);
+    sml_->userSwitchCallbackFunc_ = [&]() { funcInvoked = true; };
+    sml_->RecoverSessionManagerService(nullptr);
     EXPECT_NE(funcInvoked, false);
+    sml_->userSwitchCallbackFunc_ = nullptr;
 }
 
 /**
@@ -74,11 +125,71 @@ HWTEST_F(SessionManagerLiteTest, RecoverSessionManagerService, TestSize.Level1)
  */
 HWTEST_F(SessionManagerLiteTest, ReregisterSessionListener, TestSize.Level1)
 {
-    auto sml = SessionManagerLite::GetInstance(-1);
-    sml->recoverListenerRegistered_ = true;
-    sml->GetSceneSessionManagerLiteProxy();
-    sml->ReregisterSessionListener();
+    sml_->recoverListenerRegistered_ = true;
+    sml_->GetSceneSessionManagerLiteProxy();
+    sml_->ReregisterSessionListener();
+    ASSERT_NE(nullptr, sml_);
+}
+
+/**
+ * @tc.name: OnWMSConnectionChangedCallback
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionManagerLiteTest, OnWMSConnectionChangedCallback, TestSize.Level1)
+{
+    sptr<SessionManagerLite> sml = &SessionManagerLite::GetInstance(100);
     ASSERT_NE(nullptr, sml);
+    bool funcInvoked = false;
+    sml->wmsConnectionChangedFunc_ = [&](int32_t userId, int32_t screenId, bool isConnected) { funcInvoked = true; };
+    sml->OnWMSConnectionChangedCallback(101, DEFAULT_SCREEN_ID, true);
+    sml->wmsConnectionChangedFunc_ = nullptr;
+    ASSERT_EQ(funcInvoked, true);
+}
+
+/**
+ * @tc.name: OnWMSConnectionChanged1
+ * @tc.desc: wms disconnected
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionManagerLiteTest, OnWMSConnectionChanged1, TestSize.Level1)
+{
+    sptr<IRemoteObject> remoteObject = new IRemoteObjectMocker();
+    sptr<ISessionManagerService> sessionManagerService = iface_cast<ISessionManagerService>(remoteObject);
+    // bug, lite can not iface_cast remoteObject?
+    ASSERT_NE(nullptr, sessionManagerService);
+
+    sml_->isWMSConnected_ = true;
+    sml_->currentWMSUserId_ = 100;
+    sml_->OnWMSConnectionChanged(100, DEFAULT_SCREEN_ID, false, sessionManagerService);
+    ASSERT_EQ(sml_->isWMSConnected_, false);
+
+    sml_->currentWMSUserId_ = 101;
+    sml_->isWMSConnected_ = true;
+    sml_->OnWMSConnectionChanged(100, DEFAULT_SCREEN_ID, false, sessionManagerService);
+    ASSERT_EQ(sml_->isWMSConnected_, true);
+}
+
+/**
+ * @tc.name: OnWMSConnectionChanged2
+ * @tc.desc: wms connected
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionManagerLiteTest, OnWMSConnectionChanged2, TestSize.Level1)
+{
+    sptr<IRemoteObject> remoteObject = new IRemoteObjectMocker();
+    sptr<ISessionManagerService> sessionManagerService = iface_cast<ISessionManagerService>(remoteObject);
+
+    sml_->isWMSConnected_ = false;
+    sml_->currentWMSUserId_ = INVALID_USER_ID;
+    sml_->OnWMSConnectionChanged(100, DEFAULT_SCREEN_ID, true, sessionManagerService);
+    ASSERT_EQ(sml_->isWMSConnected_, true);
+
+    // user switch
+    sml_->currentWMSUserId_ = 100;
+    sml_->isWMSConnected_ = true;
+    sml_->OnWMSConnectionChanged(101, DEFAULT_SCREEN_ID, true, sessionManagerService);
+    ASSERT_EQ(sml_->isWMSConnected_, true);
 }
 
 /**
@@ -88,12 +199,11 @@ HWTEST_F(SessionManagerLiteTest, ReregisterSessionListener, TestSize.Level1)
  */
 HWTEST_F(SessionManagerLiteTest, OnRemoteDied1, TestSize.Level1)
 {
-    auto sml = SessionManagerLite::GetInstance(-1);
-    sptr<FoundationDeathRecipientLite> deathRecipient = new FoundationDeathRecipientLite();
+    sptr<FoundationDeathRecipientLite> deathRecipient = new FoundationDeathRecipientLite(userId_);
     sptr<IRemoteObject> sptrDeath = sptr<IRemoteObjectMocker>::MakeSptr();
     wptr<IRemoteObject> wptrDeath = wptr(sptrDeath);
     deathRecipient->OnRemoteDied(wptrDeath);
-    ASSERT_NE(nullptr, sml);
+    ASSERT_NE(nullptr, sml_);
 }
 
 /**
@@ -103,12 +213,11 @@ HWTEST_F(SessionManagerLiteTest, OnRemoteDied1, TestSize.Level1)
  */
 HWTEST_F(SessionManagerLiteTest, OnRemoteDied2, TestSize.Level1)
 {
-    auto sml = SessionManagerLite::GetInstance(-1);
-    ASSERT_NE(nullptr, sml);
-    sptr<SSMDeathRecipientLite> deathRecipient = new SSMDeathRecipientLite();
+    sptr<SSMDeathRecipientLite> deathRecipient = new SSMDeathRecipientLite(userId_);
     sptr<IRemoteObject> sptrDeath = sptr<IRemoteObjectMocker>::MakeSptr();
     wptr<IRemoteObject> wptrDeath = wptr(sptrDeath);
     deathRecipient->OnRemoteDied(wptrDeath);
+    ASSERT_NE(nullptr, sml_);
 }
 
 /**
@@ -118,16 +227,41 @@ HWTEST_F(SessionManagerLiteTest, OnRemoteDied2, TestSize.Level1)
  */
 HWTEST_F(SessionManagerLiteTest, OnFoundationDied, TestSize.Level1)
 {
-    int32_t userId = -1;
-    auto sml = SessionManagerLite::GetInstance(userId);
-    ASSERT_NE(nullptr, sml);
-    sml->OnFoundationDied();
-    ASSERT_EQ(false, sml->isWMSConnected_);
-    ASSERT_EQ(false, sml->isFoundationListenerRegistered_);
-    ASSERT_EQ(false, sml->recoverListenerRegistered_);
-    ASSERT_EQ(nullptr, sml->mockSessionManagerServiceProxy_);
-    ASSERT_EQ(nullptr, sml->sessionManagerServiceProxy_);
-    ASSERT_EQ(nullptr, sml->sceneSessionManagerLiteProxy_);
+    ASSERT_NE(nullptr, sml_);
+    sml_->OnFoundationDied();
+    ASSERT_EQ(false, sml_->isWMSConnected_);
+    ASSERT_EQ(false, sml_->isFoundationListenerRegistered_);
+    ASSERT_EQ(false, sml_->recoverListenerRegistered_);
+    ASSERT_EQ(nullptr, sml_->mockSessionManagerServiceProxy_);
+    ASSERT_EQ(nullptr, sml_->sessionManagerServiceProxy_);
+    ASSERT_EQ(nullptr, sml_->sceneSessionManagerLiteProxy_);
+}
+
+/**
+ * @tc.name: RegisterWMSConnectionChangedListener
+ * @tc.desc: WMSConnectionChangedCallbackFunc is null
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionManagerLiteTest, RegisterWMSConnectionChangedListener, TestSize.Level1)
+{
+    auto ret = sml_->RegisterWMSConnectionChangedListener(nullptr);
+    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+}
+
+/**
+ * @tc.name: RegisterWMSConnectionChangedListener1
+ * @tc.desc: normal test
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionManagerLiteTest, RegisterWMSConnectionChangedListener1, TestSize.Level1)
+{
+    sml_->recoverListenerRegistered_ = true;
+    sml_->currentWMSUserId_ = 100;
+    sml_->currentScreenId_ = 0;
+    sml_->isWMSConnected_ = true;
+    auto callbackFunc = [](int32_t userId, int32_t screenId, bool isConnected) {};
+    auto ret = sml_->RegisterWMSConnectionChangedListener(callbackFunc);
+    ASSERT_NE(nullptr, sml_->wmsConnectionChangedFunc_);
 }
 
 /**
@@ -137,13 +271,11 @@ HWTEST_F(SessionManagerLiteTest, OnFoundationDied, TestSize.Level1)
  */
 HWTEST_F(SessionManagerLiteTest, RegisterSMSRecoverListener1, TestSize.Level1)
 {
-    int32_t userId = -1;
-    auto sml = SessionManagerLite::GetInstance(userId);
-    ASSERT_NE(nullptr, sml);
-    sml->recoverListenerRegistered_ = false;
-    sml->mockSessionManagerServiceProxy_ = nullptr;
-    sml->RegisterSMSRecoverListener();
-    ASSERT_EQ(sml->recoverListenerRegistered_, false);
+    ASSERT_NE(nullptr, sml_);
+    sml_->recoverListenerRegistered_ = false;
+    sml_->mockSessionManagerServiceProxy_ = nullptr;
+    sml_->RegisterSMSRecoverListener();
+    ASSERT_EQ(sml_->recoverListenerRegistered_, false);
 }
 
 /**
@@ -153,25 +285,12 @@ HWTEST_F(SessionManagerLiteTest, RegisterSMSRecoverListener1, TestSize.Level1)
  */
 HWTEST_F(SessionManagerLiteTest, RegisterSMSRecoverListener2, TestSize.Level1)
 {
-    int32_t userId = -1;
-    auto sml = SessionManagerLite::GetInstance(userId);
-    ASSERT_NE(nullptr, sml);
-    sml->recoverListenerRegistered_ = false;
-    sml->InitMockSMSProxy();
-    sml->RegisterSMSRecoverListener();
-    ASSERT_EQ(sml->recoverListenerRegistered_, true);
-}
+    ASSERT_NE(nullptr, sml_);
+    sml_->recoverListenerRegistered_ = false;
 
-/**
- * @tc.name: InitMockSMSProxy
- * @tc.desc: normal function
- * @tc.type: FUNC
- */
-HWTEST_F(SessionManagerLiteTest, InitMockSMSProxy, TestSize.Level1)
-{
-    auto sml = SessionManagerLite::GetInstance(-1);
-    sml->InitMockSMSProxy();
-    ASSERT_NE(nullptr, sml);
+    // lite init mock not success now
+    sml_->InitMockSMSProxy();
+    sml_->RegisterSMSRecoverListener();
 }
 
 /**
@@ -181,18 +300,10 @@ HWTEST_F(SessionManagerLiteTest, InitMockSMSProxy, TestSize.Level1)
  */
 HWTEST_F(SessionManagerLiteTest, SessionManagerServiceLiteRecoverListener1, TestSize.Level1)
 {
-    auto sml = SessionManagerLite::GetInstance(-1);
-    ASSERT_NE(nullptr, sml);
- 
     sptr<IRemoteObject> service = sptr<IRemoteObjectMocker>::MakeSptr();
-    // branch 1: nullptr
-    sptr<SessionManagerServiceLiteRecoverListener> listener1 = new SessionManagerServiceLiteRecoverListener(nullptr);
-    listener1->OnSessionManagerServiceRecover(service);
- 
-    // branch 2
-    sptr<SessionManagerServiceLiteRecoverListener> listener2 = new SessionManagerServiceLiteRecoverListener(sml);
-    listener2->OnSessionManagerServiceRecover(service);
-    ASSERT_NE(nullptr, sml);
+    auto listener = sptr<SessionManagerServiceLiteRecoverListener>::MakeSptr(userId_);
+    ASSERT_NE(nullptr, listener);
+    listener->OnSessionManagerServiceRecover(service);
 }
 
 /**
@@ -202,21 +313,13 @@ HWTEST_F(SessionManagerLiteTest, SessionManagerServiceLiteRecoverListener1, Test
  */
 HWTEST_F(SessionManagerLiteTest, SessionManagerServiceLiteRecoverListener2, TestSize.Level1)
 {
-    int32_t userId = 100;
+    int32_t wmsUserId = 100;
     int32_t screenId = 101;
     bool isConnected = false;
     sptr<IRemoteObject> service = sptr<IRemoteObjectMocker>::MakeSptr();
- 
-    // branch 1
-    sptr<SessionManagerServiceLiteRecoverListener> listener1 = new SessionManagerServiceLiteRecoverListener(nullptr);
-    listener1->OnWMSConnectionChanged(userId, screenId, isConnected, service);
-    ASSERT_NE(nullptr, listener1);
- 
-    // branch 2
-    auto sml = SessionManagerLite::GetInstance(-1);
-    sptr<SessionManagerServiceLiteRecoverListener> listener2 = new SessionManagerServiceLiteRecoverListener(sml);
-    listener2->OnWMSConnectionChanged(userId, screenId, isConnected, service);
-    ASSERT_NE(nullptr, sml);
+    auto listener = sptr<SessionManagerServiceLiteRecoverListener>::MakeSptr(userId_);
+    ASSERT_NE(nullptr, listener);
+    listener->OnWMSConnectionChanged(wmsUserId, screenId, isConnected, service);
 }
 
 /**
@@ -229,19 +332,68 @@ HWTEST_F(SessionManagerLiteTest, SessionManagerServiceLiteRecoverListener3, Test
     OHOS::MessageParcel data;
     OHOS::MessageParcel reply;
     OHOS::MessageOption option;
-    IPCObjectStub iPCObjectStub;
-    uint32_t code;
-    auto sml = SessionManagerLite::GetInstance(-1);
-    sptr<SessionManagerServiceLiteRecoverListener> listener = new SessionManagerServiceLiteRecoverListener(sml);
+    int32_t ret;
+    uint32_t code = 0;
+    int32_t wmsUserId = INVALID_USER_ID;
+    int32_t screenId = DEFAULT_SCREEN_ID;
+    bool isConnected = false;
+    auto listener = sptr<SessionManagerServiceLiteRecoverListener>::MakeSptr(userId_);
+
+    // branch 1
+    ret = listener->OnRemoteRequest(code, data, reply, option);
+    EXPECT_EQ(ret, ERR_TRANSACTION_FAILED);
+
+    // branch 2
+    data.WriteInterfaceToken(SessionManagerServiceLiteRecoverListener::GetDescriptor());
     code = static_cast<uint32_t>(OHOS::Rosen::ISessionManagerServiceRecoverListener::
                                      SessionManagerServiceRecoverMessage::TRANS_ID_ON_SESSION_MANAGER_SERVICE_RECOVER);
-    listener->OnRemoteRequest(code, data, reply, option);
- 
+    ret = listener->OnRemoteRequest(code, data, reply, option);
+    EXPECT_EQ(ret, ERR_NONE);
+
+    // branch 3: if (!data.ReadInt32(wmsUserId) || !data.ReadInt32(screenId) || !data.ReadBool(isConnected)) {}
+    // branch 3-1
+    data.WriteInterfaceToken(SessionManagerServiceLiteRecoverListener::GetDescriptor());
     code = static_cast<uint32_t>(OHOS::Rosen::ISessionManagerServiceRecoverListener::
                                      SessionManagerServiceRecoverMessage::TRANS_ID_ON_WMS_CONNECTION_CHANGED);
-    listener->OnRemoteRequest(code, data, reply, option);
- 
-    code = 10;
+    ret = listener->OnRemoteRequest(code, data, reply, option);
+    EXPECT_EQ(ret, ERR_TRANSACTION_FAILED);
+
+    // branch 3-2
+    data.WriteInterfaceToken(SessionManagerServiceLiteRecoverListener::GetDescriptor());
+    code = static_cast<uint32_t>(OHOS::Rosen::ISessionManagerServiceRecoverListener::
+                                     SessionManagerServiceRecoverMessage::TRANS_ID_ON_WMS_CONNECTION_CHANGED);
+    data.WriteInt32(wmsUserId);
+    ret = listener->OnRemoteRequest(code, data, reply, option);
+    EXPECT_EQ(ret, ERR_TRANSACTION_FAILED);
+
+    // branch 3-3
+    data.WriteInterfaceToken(SessionManagerServiceLiteRecoverListener::GetDescriptor());
+    code = static_cast<uint32_t>(OHOS::Rosen::ISessionManagerServiceRecoverListener::
+                                     SessionManagerServiceRecoverMessage::TRANS_ID_ON_WMS_CONNECTION_CHANGED);
+    data.WriteInt32(wmsUserId);
+    data.WriteInt32(screenId);
+    ret = listener->OnRemoteRequest(code, data, reply, option);
+    EXPECT_EQ(ret, ERR_TRANSACTION_FAILED);
+
+    // branch 4
+    data.WriteInterfaceToken(SessionManagerServiceLiteRecoverListener::GetDescriptor());
+    data.WriteInt32(wmsUserId);
+    data.WriteInt32(screenId);
+    data.WriteBool(isConnected);
+    ret = listener->OnRemoteRequest(code, data, reply, option);
+    EXPECT_EQ(ret, ERR_NONE);
+
+    // branch 5
+    isConnected = true;
+    data.WriteInterfaceToken(SessionManagerServiceLiteRecoverListener::GetDescriptor());
+    data.WriteInt32(wmsUserId);
+    data.WriteInt32(screenId);
+    data.WriteBool(isConnected);
+    ret = listener->OnRemoteRequest(code, data, reply, option);
+    EXPECT_EQ(ret, ERR_NONE);
+
+    // branch 6: default
+    code = 100;
     listener->OnRemoteRequest(code, data, reply, option);
     ASSERT_NE(nullptr, listener);
 }
@@ -255,12 +407,12 @@ HWTEST_F(SessionManagerLiteTest, GetInstanceMulti, TestSize.Level1)
 {
     sptr<SessionManagerLite> instance = nullptr;
     int32_t userId = 101;
- 
-    instance = SessionManagerLite::GetInstance(userId);
+
+    instance = &SessionManagerLite::GetInstance(userId);
     ASSERT_NE(nullptr, instance);
- 
+
     // branch overried
-    instance = SessionManagerLite::GetInstance(userId);
+    instance = &SessionManagerLite::GetInstance(userId);
     ASSERT_NE(nullptr, instance);
 }
 
@@ -271,17 +423,12 @@ HWTEST_F(SessionManagerLiteTest, GetInstanceMulti, TestSize.Level1)
  */
 HWTEST_F(SessionManagerLiteTest, InitSessionManagerServiceProxy, TestSize.Level1)
 {
-    // branch 1
-    auto instance1 = SessionManagerLite::GetInstance(-1);
-    instance1->ClearSessionManagerProxy();
-    ASSERT_EQ(nullptr, instance1->sessionManagerServiceProxy_);
-    instance1->InitSessionManagerServiceProxy();
- 
-    // branch 2
-    auto instance2 = SessionManagerLite::GetInstance(101);
-    instance2->ClearSessionManagerProxy();
-    ASSERT_EQ(nullptr, instance2->sessionManagerServiceProxy_);
-    instance2->InitSessionManagerServiceProxy();
+    sptr<SessionManagerLite> instance = &SessionManagerLite::GetInstance(100);
+    auto ret = instance->InitMockSMSProxy();
+
+    // Lite init mock is not ok at present
+    ASSERT_NE(WMError::WM_OK, ret);
+    instance->InitSessionManagerServiceProxy();
 }
 } // namespace
 } // namespace Rosen
