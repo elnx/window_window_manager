@@ -242,7 +242,7 @@ void InputWindowMonitor::TraverseWindowNodes(const std::vector<sptr<WindowNode>>
             WLOGFD("window is not touchable: %{public}u", windowNode->GetWindowId());
             windowInfo.flags |= MMI::WindowInfo::FLAG_BIT_UNTOUCHABLE;
         }
-        TLOGI("jxx:%{public}d|%{public}d|%{public}d|%{public}d|%{public}d|%{public}d|%{public}d|%{public}d|%{public}d",
+        WLOGI("jxx:%{public}d|%{public}d|%{public}d|%{public}d|%{public}d|%{public}d|%{public}d|%{public}d|%{public}d",
             windowInfo.id, windowInfo.pid, windowInfo.uid, touchHotAreas.posX_, touchHotAreas.posY_,
             static_cast<int32_t>(touchHotAreas.width_), static_cast<int32_t>(touchHotAreas.height_),
             windowInfo.agentWindowId, windowInfo.flags);
