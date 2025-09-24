@@ -3480,7 +3480,7 @@ void SceneSession::NotifySessionRectChange(const WSRect& rect,
 }
 
 /** @note @window.layout */
-void SceneSession::NotifyWindowLimitsChange(const WindowLimits& windowlimits, const WindowLimits& windowlimitsVP,
+void SceneSession::NotifySessionWindowLimitsChange(const WindowLimits& windowlimits, const WindowLimits& windowlimitsVP,
     DisplayId displayId)
 {
     PostTask([weakThis = wptr(this), windowlimits, windowlimitsVP, displayId, where = __func__] {
@@ -6452,7 +6452,7 @@ WMError SceneSession::HandleActionUpdateWindowLimits(const sptr<WindowSessionPro
         sessionProperty->SetWindowLimitsVP(property->GetWindowLimitsVP());
         WindowLimits windowLimits = sessionProperty->GetWindowLimits();
         WindowLimits windowLimitsVP = sessionProperty->GetWindowLimitsVP();
-        NotifyWindowLimitsChange(windowLimits, windowLimitsVP, GetPersistentId());
+        NotifySessionWindowLimitsChange(windowLimits, windowLimitsVP, GetPersistentId());
         TLOGI(WmsLogTag::WMS_LAYOUT, "id: %{public}d, px: %{public}s , vp: %{public}s", GetPersistentId(),
             windowLimits.ToString().c_str(), windowLimitsVP.ToString().c_str());
     }
