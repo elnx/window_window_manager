@@ -310,14 +310,14 @@ HWTEST_F(WindowAdapterLiteTest, GetInstance, Function | SmallTest | Level2)
 {
     sptr<WindowAdapterLite> instance = nullptr;
     int32_t userId = -1;
-    instance = WindowAdapterLite::GetInstance(userId);
+    instance = &WindowAdapterLite::GetInstance(userId);
     ASSERT_NE(instance, nullptr);
 
     userId = 101;
-    instance = WindowAdapterLite::GetInstance(userId);
+    instance = &WindowAdapterLite::GetInstance(userId);
     ASSERT_NE(instance, nullptr);
 
-    instance = WindowAdapterLite::GetInstance(userId);
+    instance = &WindowAdapterLite::GetInstance(userId);
     ASSERT_NE(instance, nullptr);
 }
 
@@ -328,7 +328,7 @@ HWTEST_F(WindowAdapterLiteTest, GetInstance, Function | SmallTest | Level2)
  */
 HWTEST_F(WindowAdapterLiteTest, InitSSMProxy, TestSize.Level1)
 {
-    auto instance = WindowAdapterLite::GetInstance(-1);
+    sptr<WindowAdapterLite> instance = &WindowAdapterLite::GetInstance(100);
 
     // branch 1
     instance->isProxyValid_ = true;
@@ -352,7 +352,7 @@ HWTEST_F(WindowAdapterLiteTest, InitSSMProxy, TestSize.Level1)
  */
 HWTEST_F(WindowAdapterLiteTest, UnregisterWMSConnectionChangedListener, TestSize.Level1)
 {
-    auto instance = WindowAdapterLite::GetInstance(-1);
+    sptr<WindowAdapterLite> instance = &WindowAdapterLite::GetInstance(100);
     instance->UnregisterWMSConnectionChangedListener();
     ASSERT_NE(nullptr, instance);
 }
