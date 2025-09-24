@@ -3576,11 +3576,11 @@ ani_object AniWindow::CreateSubWindowWithOptions(ani_env* env, ani_object obj, a
 {
     TLOGD(WmsLogTag::WMS_SUB, "[ANI]");
     AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
-    if(aniWindow!= nullptr) {
+    if (aniWindow!= nullptr) {
         return aniWindow->OnCreateSubWindowWithOptions(env, name, options);
     } else {
         TLOGE(WmsLogTag::WMS_SUB, "[ANI] aniWindow is nullptr");
-        return aniWindowUtils::CreateAniUndefined(env);
+        return AniWindowUtils::CreateAniUndefined(env);
     }
 }
 
@@ -3640,14 +3640,14 @@ void AniWindow::Hide(ani_env* env, ani_object obj, ani_long nativeObj)
 {
     TLOGI(WmsLogTag::WMS_LIFE, "[ANI]");
     AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
-    if(aniWindow!= nullptr) {
+    if (aniWindow!= nullptr) {
         return aniWindow->OnHide(env);
     } else {
         TLOGE(WmsLogTag::WMS_LIFE, "[ANI] aniWindow is nullptr");
     }
 }
 
-void OnHide(ani_env* env)
+void AniWindow::OnHide(ani_env* env)
 {
     TLOGI(WmsLogTag::WMS_LIFE, "[ANI]");
     if (!Permission::IsSystemCallingOrStartByHdcd(true)) {
@@ -4698,13 +4698,13 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void *>(AniWindow::GetTransitionController)},
         ani_native_function {"createSubWindowWithOptionsSync",
             "lC{std.core.String}C{@ohos.window.window.SubWindowOptions}:C{@ohos.window.window.Window}",
-            reinterpret_cast<void *>(AniWindowStage::CreateSubWindowWithOptions)},
+            reinterpret_cast<void *>(AniWindow::CreateSubWindowWithOptions)},
         ani_native_function {"bindDialogTargetWithRemoteObjectSync", "nullptr",
-            reinterpret_cast<void *>(AniWindowStage::BindDialogTarget)},
+            reinterpret_cast<void *>(AniWindow::BindDialogTarget)},
         ani_native_function {"bindDialogTargetWithRequestInfoSync", "nullptr",
-            reinterpret_cast<void *>(AniWindowStage::BindDialogTargetNew)},
+            reinterpret_cast<void *>(AniWindow::BindDialogTargetNew)},
         ani_native_function {"hideSync", "l: ",
-            reinterpret_cast<void *>(AniWindowStage::Hide)},
+            reinterpret_cast<void *>(AniWindow::Hide)},
     };
     for (auto method : methods) {
         if ((ret = env->Class_BindNativeMethods(cls, &method, 1u)) != ANI_OK) {
