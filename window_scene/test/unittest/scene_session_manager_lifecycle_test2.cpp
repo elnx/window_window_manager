@@ -412,7 +412,7 @@ HWTEST_F(SceneSessionManagerLifecycleTest2, GetMainWindowSnapshot, TestSize.Leve
     MockAccesstokenKit::MockAccessTokenKitRet(-1);
     EXPECT_EQ(ssm_->GetMainWindowSnapshot(windowIds, configs, callback), WMError::WM_ERROR_INVALID_PERMISSION);
     MockAccesstokenKit::MockAccessTokenKitRet(0);
-    EXPECT_EQ(ssm_->GetMainWindowSnapshot(windowIds, configs, callback), WMError::WM_ERROR_INVALID_PARAM);
+    EXPECT_EQ(ssm_->GetMainWindowSnapshot(windowIds, configs, callback), WMError::WM_ERROR_INVALID_WINDOW);
 
     ssm_->sceneSessionMap_.insert({1, sceneSession});
     ssm_->sceneSessionMap_.insert({9, sceneSession});
@@ -428,7 +428,7 @@ HWTEST_F(SceneSessionManagerLifecycleTest2, GetMainWindowSnapshot, TestSize.Leve
     ssm_->sceneSessionMap_.clear();
     ssm_->sceneSessionMap_.insert({1, sceneSession});
     ssm_->sceneSessionMap_.insert({9, sceneSession});
-    EXPECT_EQ(ssm_->GetMainWindowSnapshot(windowIds, configs, getSnapshotCallback), WMError::WM_ERROR_INVALID_PARAM);
+    EXPECT_EQ(ssm_->GetMainWindowSnapshot(windowIds, configs, getSnapshotCallback), WMError::WM_ERROR_INVALID_WINDOW);
 }
  
 /**
@@ -465,7 +465,7 @@ HWTEST_F(SceneSessionManagerLifecycleTest2, GetMainWindowSnapshot01, TestSize.Le
     windowIdsAbnormal.emplace_back(1000); // abnormal windowId
     ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession));
     MockAccesstokenKit::MockAccessTokenKitRet(0);
-    EXPECT_EQ(ssm_->GetMainWindowSnapshot(windowIdsAbnormal, configs, callback), WMError::WM_ERROR_INVALID_PARAM);
+    EXPECT_EQ(ssm_->GetMainWindowSnapshot(windowIdsAbnormal, configs, callback), WMError::WM_ERROR_INVALID_WINDOW);
  
     std::vector<int32_t> windowIdsMaxSize;
     ssm_->sceneSessionMap_.clear();
