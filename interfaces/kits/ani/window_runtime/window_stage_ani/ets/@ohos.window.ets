@@ -1661,7 +1661,7 @@ export class KeyboardInfoInternal implements KeyboardInfo {
 }
 
 export class WindowStageInternal implements WindowStage {
-    static { loadLibrary('windowstageani_kit.z') }
+    static { loadLibrary('windowstageani_module.z') }
 
     private nativeObj: long = 0;
     setNativeObj(nativeObj: long):void {
@@ -1790,7 +1790,7 @@ export interface WindowStage {
 
 export class WindowInternal implements Window {
     static readonly DEFAULT_RET_VAL = 1;
-    static { loadLibrary('windowstageani_kit.z') }
+    static { loadLibrary('windowstageani_module.z') }
     private nativeObj: long;
 
     public setNativeObj(nativeObj: long): void {
