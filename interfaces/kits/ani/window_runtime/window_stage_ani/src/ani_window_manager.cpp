@@ -662,7 +662,7 @@ void AniWindowManager::OnToggleShownStateForAllAppWindows(ani_env* env)
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(
         SingletonContainer::Get<WindowManager>().ToggleShownStateForAllAppWindows());
-    if(ret != WmErrorCode::WM_OK) {
+    if (ret != WmErrorCode::WM_OK) {
         AniWindowUtils::AniThrowError(env, ret, "ToggleShownStateForAllAppWindows failed.");
     }
 }
