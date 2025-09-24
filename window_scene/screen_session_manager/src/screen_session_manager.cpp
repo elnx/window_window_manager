@@ -2729,9 +2729,6 @@ bool ScreenSessionManager::SetResolutionEffect(ScreenId screenId,  uint32_t widt
     RSTransactionAdapter::FlushImplicitTransaction(internalSession->GetRSUIContext());
     //Set up the external screen projection area ,all zero means turn off SetMirrorScreenVisibleRect
     OHOS::Rect rsRect = {toRect.posX_, toRect.posY_, width, height};
-    if (!curResolutionEffectEnable_.load()) {
-        rsRect = {0, 0, 0, 0};
-    }
     rsInterface_.SetMirrorScreenVisibleRect(externalSession->GetScreenId(), rsRect);
     // Parameters required for multiinput cursor
     externalSession->UpdateMirrorWidth(toRect.width_);
