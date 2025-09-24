@@ -2500,14 +2500,6 @@ void ScreenSession::SetScreenSnapshotRect(RSSurfaceCaptureConfig& config)
 
 std::shared_ptr<Media::PixelMap> ScreenSession::GetScreenSnapshot(float scaleX, float scaleY)
 {
-    {
-        std::shared_lock<std::shared_mutex> displayNodeLock(displayNodeMutex_);
-        if (displayNode_ == nullptr) {
-            TLOGE(WmsLogTag::DMS, "get screen snapshot displayNode_ is null");
-            return nullptr;
-        }
-    }
-
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "ss:GetScreenSnapshot");
     auto callback = std::make_shared<SurfaceCaptureFuture>();
     RSSurfaceCaptureConfig config = {
@@ -2519,7 +2511,12 @@ std::shared_ptr<Media::PixelMap> ScreenSession::GetScreenSnapshot(float scaleX, 
     {
         DmsXcollie dmsXcollie("DMS:GetScreenSnapshot:TakeSurfaceCapture", XCOLLIE_TIMEOUT_5S);
         std::shared_lock<std::shared_mutex> displayNodeLock(displayNodeMutex_);
-        bool ret = RSInterfaces::GetInstance().TakeSurfaceCapture(displayNode_, callback, config);
+        if (displayNode_ == nullptr || displayNode_->GetRSUIContext() == nullptr) {
+            TLOGE(WmsLogTag::DMS, "get screen snapshot displayNode or rsUIContext is null");
+            return nullptr;
+        }
+        bool ret =
+            displayNode_->GetRSUIContext()->GetRSRenderInterface()->TakeSurfaceCapture(displayNode_, callback, config);
         if (!ret) {
             TLOGE(WmsLogTag::DMS, "get screen snapshot TakeSurfaceCapture failed");
             return nullptr;
@@ -2666,8 +2663,8 @@ std::shared_ptr<Media::PixelMap> ScreenSession::GetScreenSnapshotWithAllWindows(
         DmsXcollie dmsXcollie("DMS:GetScreenSnapshotWithAllWindows:TakeSurfaceCaptureWithAllWindows",
             XCOLLIE_TIMEOUT_5S);
         std::shared_lock<std::shared_mutex> displayNodeLock(displayNodeMutex_);
-        if (displayNode_ == nullptr) {
-            TLOGE(WmsLogTag::DMS, "displayNode is null");
+        if (displayNode_ == nullptr || displayNode_->GetRSUIContext()) {
+            TLOGE(WmsLogTag::DMS, "displayNode or rsUIContext is null");
             return nullptr;
         }
         RSSurfaceCaptureConfig config = {
@@ -2675,8 +2672,9 @@ std::shared_ptr<Media::PixelMap> ScreenSession::GetScreenSnapshotWithAllWindows(
             .scaleY = scaleY,
         };
         SetScreenSnapshotRect(config);
-        bool ret = RSInterfaces::GetInstance().TakeSurfaceCaptureWithAllWindows(displayNode_, callback, config,
-            isNeedCheckDrmAndSurfaceLock);
+        auto rsRenderInterface = displayNode_->GetRSUIContext()->GetRSRenderInterface();
+        bool ret = rsRenderInterface->TakeSurfaceCaptureWithAllWindows(
+                    displayNode_, callback, config, isNeedCheckDrmAndSurfaceLock);
         if (!ret) {
             TLOGE(WmsLogTag::DMS, "take surface capture with all windows failed");
             return nullptr;

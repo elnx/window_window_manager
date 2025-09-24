@@ -2756,7 +2756,7 @@ std::shared_ptr<Media::PixelMap> Session::Snapshot(bool runInFfrt, float scalePa
     auto key = GetSessionSnapshotStatus();
     auto isPersistentImageFit = IsPersistentImageFit();
     if (isPersistentImageFit) key = defaultStatus;
-    if (!surfaceNode || !surfaceNode->IsBufferAvailable()) {
+    if (!surfaceNode || !surfaceNode->IsBufferAvailable() ||!surfaceNode->GetRSUIContext()) {
         scenePersistence_->SetHasSnapshot(false, key);
         scenePersistence_->SetHasSnapshotFreeMultiWindow(false);
         return nullptr;
@@ -2772,7 +2772,8 @@ std::shared_ptr<Media::PixelMap> Session::Snapshot(bool runInFfrt, float scalePa
         .useCurWindow = useCurWindow,
         .backGroundColor = backGroundColor,
     };
-    bool ret = RSInterfaces::GetInstance().TakeSurfaceCapture(surfaceNode, callback, config);
+    bool ret =
+        surfaceNode->GetRSUIContext()->GetRSRenderInterface()->TakeSurfaceCapture(surfaceNode, callback, config);
     if (!ret) {
         TLOGE(WmsLogTag::WMS_MAIN, "TakeSurfaceCapture failed");
         return nullptr;
