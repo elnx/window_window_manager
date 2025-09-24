@@ -3654,7 +3654,7 @@ void AniWindow::OnHide(ani_env* env)
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_NOT_SYSTEM_APP);
         return;
     }
-    auto window = GetWindow();
+    auto window = AniWindow::GetWindow();
     if (window == nullptr) {
         TLOGE(WmsLogTag::WMS_LIFE, "[ANI] window is nullptr");
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
