@@ -660,8 +660,8 @@ void OH_WindowManager_ReleaseAllMainWindowInfo(WindowManager_MainWindowInfo* inf
 int32_t OH_WindowManager_GetMainWindowSnapshot(int32_t* windowIdList, size_t windowIdListSize,
     WindowManager_WindowSnapshotConfig config, OH_WindowManager_WindowSnapshotCallback callback)
 {
-    if (windowIdList == nullptr) {
-        TLOGNE(WmsLogTag::WMS_LIFE, "param is nullptr");
+    if (windowIdList == nullptr || windowIdListSize <= 0) {
+        TLOGNE(WmsLogTag::WMS_LIFE, "invalid parameters");
         return WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM;
     }
     WindowManager_ErrorCode errCode = WindowManager_ErrorCode::OK;
