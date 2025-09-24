@@ -4020,16 +4020,14 @@ void JsSceneSession::OnSessionWindowLimitsChange(const WindowLimits& windowlimit
             TLOGNE(WmsLogTag::WMS_LAYOUT, "jsCallBack is nullptr");
             return;
         }
-        napi_value jsSessionRect = CreateJsSessionRect(env, rect);
-        napi_value jsSizeChangeReason = CreateJsValue(env, static_cast<int32_t>(reason));
+        napi_value jsSessionWindowLimits = CreateJsSessionWindowLimits(env, windowlimits);
+        napi_value jsSessionWindowLimitsVP = CreateJsSessionWindowLimits(env, windowlimitsVP);
         napi_value jsDisplayId = CreateJsValue(env, static_cast<int32_t>(displayId));
-        napi_value jsAnimationConfigObj = CreateJsRectAnimationConfig(env, rectAnimationConfig);
-        napi_value argv[] = { jsSessionRect, jsSizeChangeReason, jsDisplayId, jsAnimationConfigObj };
+        napi_value argv[] = { jsSessionWindowLimits, jsSessionWindowLimitsVP, jsDisplayId };
         napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
     };
-    std::string rectInfo = "OnSessionWindowLimitsChange [" + std::to_string(rect.posX_) + "," + std::to_string(rect.posY_)
-        + "], [" + std::to_string(rect.width_) + ", " + std::to_string(rect.height_);
-    taskScheduler_->PostMainThreadTask(task, rectInfo);
+    std::string windowLimitsInfo = "OnSessionWindowLimitsChange";
+    taskScheduler_->PostMainThreadTask(task, windowLimitsInfo);
 }
 
 void JsSceneSession::OnFloatingBallUpdate(const FloatingBallTemplateInfo& fbTemplateInfo)
