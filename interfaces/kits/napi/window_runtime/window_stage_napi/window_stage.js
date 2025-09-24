@@ -104,6 +104,14 @@ class WindowStage {
   setImageForRecent(imgResourceId, value) {
     return this.windowStage_.setImageForRecent(imgResourceId, value);
   }
+
+  setImageForRecentPixelMap(pixelMap, value) {
+    return this.windowStage_.setImageForRecentPixelMap(pixelMap, value);
+  }
+
+  removeImageForRecent() {
+    return this.windowStage_.removeImageForRecent();
+  }
 }
 
 export default WindowStage;
