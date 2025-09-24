@@ -151,7 +151,7 @@ namespace {
  */
 HWTEST_F(WindowManagerLiteTest, GetFocusWindowInfo, TestSize.Level1)
 {
-    auto instance = WindowManagerLite::GetInstance(-1);
+    sptr<WindowManagerLite> instance = &WindowManagerLite::GetInstance(100);
     FocusChangeInfo infosInput;
     FocusChangeInfo infosResult;
     infosResult.pid_ = 10;
@@ -173,7 +173,7 @@ HWTEST_F(WindowManagerLiteTest, NotifyAccessibilityWindowInfo, TestSize.Level1)
     g_errLog.clear();
     LOG_SetCallback(MyLogCallback);
     WindowManagerLite lite;
-    auto windowManager = WindowManagerLite::GetInstance(-1);
+    sptr<WindowManagerLite> windowManager = &WindowManagerLite::GetInstance(100);
     std::vector<sptr<AccessibilityWindowInfo>> infos;
     WindowUpdateType type = WindowUpdateType::WINDOW_UPDATE_ADDED;
     windowManager->NotifyAccessibilityWindowInfo(infos, type);
@@ -217,7 +217,7 @@ HWTEST_F(WindowManagerLiteTest, UpdateCameraWindowStatus01, TestSize.Level1)
  */
 HWTEST_F(WindowManagerLiteTest, UpdateCameraWindowStatus02, TestSize.Level1)
 {
-    auto windowManager = WindowManagerLite::GetInstance(-1);
+    sptr<WindowManagerLite> windowManager = &WindowManagerLite::GetInstance(100);
     sptr<TestCameraWindowChangedListener> listener = sptr<TestCameraWindowChangedListener>::MakeSptr();
     windowManager->RegisterCameraWindowChangedListener(listener);
     ASSERT_NE(nullptr, windowManager);
@@ -234,7 +234,7 @@ HWTEST_F(WindowManagerLiteTest, UpdateCameraWindowStatus02, TestSize.Level1)
  */
 HWTEST_F(WindowManagerLiteTest, RegisterCameraWindowChangedListener01, TestSize.Level1)
 {
-    auto windowManager = WindowManagerLite::GetInstance(-1);
+    sptr<WindowManagerLite> windowManager = &WindowManagerLite::GetInstance(100);
     auto oldWindowManagerAgent = windowManager->pImpl_->cameraWindowChangedListenerAgent_;
     auto oldListeners = windowManager->pImpl_->cameraWindowChangedListeners_;
     windowManager->pImpl_->cameraWindowChangedListenerAgent_ = nullptr;
@@ -270,7 +270,7 @@ HWTEST_F(WindowManagerLiteTest, RegisterCameraWindowChangedListener01, TestSize.
  */
 HWTEST_F(WindowManagerLiteTest, UnregisterCameraWindowChangedListener01, TestSize.Level1)
 {
-    auto windowManager = WindowManagerLite::GetInstance(-1);
+    sptr<WindowManagerLite> windowManager = &WindowManagerLite::GetInstance(100);
     auto oldWindowManagerAgent = windowManager->pImpl_->cameraWindowChangedListenerAgent_;
     auto oldListeners = windowManager->pImpl_->cameraWindowChangedListeners_;
     windowManager->pImpl_->cameraWindowChangedListenerAgent_ = nullptr;
@@ -364,7 +364,7 @@ HWTEST_F(WindowManagerLiteTest, Test04, TestSize.Level1)
  */
 HWTEST_F(WindowManagerLiteTest, RegisterWindowModeChangedListener02, TestSize.Level1)
 {
-    auto windowManager = WindowManagerLite::GetInstance(-1);
+    sptr<WindowManagerLite> windowManager = &WindowManagerLite::GetInstance(100);
     auto oldWindowManagerAgent = windowManager->pImpl_->windowModeListenerAgent_;
     auto oldListeners = windowManager->pImpl_->windowModeListeners_;
     windowManager->pImpl_->windowModeListenerAgent_ = nullptr;
@@ -386,7 +386,7 @@ HWTEST_F(WindowManagerLiteTest, RegisterWindowModeChangedListener02, TestSize.Le
  */
 HWTEST_F(WindowManagerLiteTest, UnregisterWindowModeChangedListener02, TestSize.Level1)
 {
-    auto windowManager = WindowManagerLite::GetInstance(-1);
+    sptr<WindowManagerLite> windowManager = &WindowManagerLite::GetInstance(100);
     auto oldWindowManagerAgent = windowManager->pImpl_->windowModeListenerAgent_;
     auto oldListeners = windowManager->pImpl_->windowModeListeners_;
     windowManager->pImpl_->windowModeListenerAgent_ = nullptr;
@@ -460,7 +460,7 @@ HWTEST_F(WindowManagerLiteTest, GetMainWindowInfos, TestSize.Level1)
 
     int32_t topN = 3;
 
-    auto instance = WindowManagerLite::GetInstance(-1);
+    sptr<WindowManagerLite> instance = &WindowManagerLite::GetInstance(100);
     instance->GetMainWindowInfos(topN, topNInfo);
     ASSERT_NE(nullptr, instance);
 
@@ -527,7 +527,7 @@ HWTEST_F(WindowManagerLiteTest, NotifyFocusedWithUn, TestSize.Level1)
 HWTEST_F(WindowManagerLiteTest, NotifyWindowDrawingContentInfoChanged02, TestSize.Level1)
 {
     WindowManagerLite lite;
-    auto windowManager = WindowManagerLite::GetInstance(-1);
+    sptr<WindowManagerLite> windowManager = &WindowManagerLite::GetInstance(100);
     auto listener = sptr<TestDrawingContentChangedListener>::MakeSptr();
 
     windowManager->RegisterDrawingContentChangedListener(listener);
@@ -546,7 +546,7 @@ HWTEST_F(WindowManagerLiteTest, NotifyWindowDrawingContentInfoChanged02, TestSiz
 HWTEST_F(WindowManagerLiteTest, NotifyWindowModeChange02, TestSize.Level1)
 {
     WindowManagerLite lite;
-    auto windowManager = WindowManagerLite::GetInstance(-1);
+    sptr<WindowManagerLite> windowManager = &WindowManagerLite::GetInstance(100);
     auto listener = sptr<TestWindowModeChangedListener>::MakeSptr();
     windowManager->RegisterWindowModeChangedListener(listener);
     ASSERT_NE(nullptr, windowManager);
@@ -602,7 +602,7 @@ HWTEST_F(WindowManagerLiteTest, NotifyWindowVisibilityStateChanged, TestSize.Lev
 HWTEST_F(WindowManagerLiteTest, NotifyUnfocused01, TestSize.Level1)
 {
     WindowManagerLite lite;
-    auto windowManager = WindowManagerLite::GetInstance(-1);
+    sptr<WindowManagerLite> windowManager = &WindowManagerLite::GetInstance(100);
     sptr<FocusChangeInfo> focusChangeInfo = sptr<FocusChangeInfo>::MakeSptr();
 
     auto listener = sptr<TestFocusChangedListener>::MakeSptr();
@@ -638,7 +638,7 @@ HWTEST_F(WindowManagerLiteTest, GetAllMainWindowInfos001, TestSize.Level1)
     infosResult.push_back(info2);
     infosResult.push_back(info3);
 
-    auto instance = WindowManagerLite::GetInstance(-1);
+    sptr<WindowManagerLite> instance = &WindowManagerLite::GetInstance(100);
     instance->GetAllMainWindowInfos(infos);
     ASSERT_NE(nullptr, instance);
 }
@@ -687,7 +687,7 @@ HWTEST_F(WindowManagerLiteTest, ClearMainSessions001, TestSize.Level1)
 HWTEST_F(WindowManagerLiteTest, ClearMainSessions002, TestSize.Level1)
 {
     std::vector<int32_t> persistentIds = { 1, 2 };
-    auto instance = WindowManagerLite::GetInstance(-1);
+    sptr<WindowManagerLite> instance = &WindowManagerLite::GetInstance(100);
     instance->ClearMainSessions(persistentIds);
     ASSERT_NE(nullptr, instance);
 }
@@ -717,7 +717,7 @@ HWTEST_F(WindowManagerLiteTest, ClearMainSessions004, TestSize.Level1)
 {
     std::vector<int32_t> persistentIds = { 1, 2 };
     std::vector<int32_t> clearFailedIds;
-    auto instance = WindowManagerLite::GetInstance(-1);
+    sptr<WindowManagerLite> instance = &WindowManagerLite::GetInstance(100);
 
     instance->ClearMainSessions(persistentIds, clearFailedIds);
     ASSERT_NE(nullptr, instance);
@@ -815,7 +815,7 @@ HWTEST_F(WindowManagerLiteTest, NotifyWMSConnected03, TestSize.Level1)
  */
 HWTEST_F(WindowManagerLiteTest, RegisterWindowStyleChangedListener, TestSize.Level1)
 {
-    auto windowManager = WindowManagerLite::GetInstance(-1);
+    sptr<WindowManagerLite> windowManager = &WindowManagerLite::GetInstance(100);
     auto oldWindowManagerAgent = windowManager->pImpl_->windowStyleListenerAgent_;
     auto oldListeners = windowManager->pImpl_->windowStyleListeners_;
     windowManager->pImpl_->windowStyleListenerAgent_ = nullptr;
@@ -841,7 +841,7 @@ HWTEST_F(WindowManagerLiteTest, RegisterWindowStyleChangedListener, TestSize.Lev
  */
 HWTEST_F(WindowManagerLiteTest, UnregisterWindowStyleChangedListener, TestSize.Level1)
 {
-    auto windowManager = WindowManagerLite::GetInstance(-1);
+    sptr<WindowManagerLite> windowManager = &WindowManagerLite::GetInstance(100);
     auto oldWindowManagerAgent = windowManager->pImpl_->windowStyleListenerAgent_;
     auto oldListeners = windowManager->pImpl_->windowStyleListeners_;
     windowManager->pImpl_->windowStyleListenerAgent_ = sptr<WindowManagerAgentLite>::MakeSptr();
@@ -887,7 +887,7 @@ HWTEST_F(WindowManagerLiteTest, NotifyWindowStyleChange01, TestSize.Level1)
  */
 HWTEST_F(WindowManagerLiteTest, NotifyWindowStyleChange02, TestSize.Level1)
 {
-    auto windowManager = WindowManagerLite::GetInstance(-1);
+    sptr<WindowManagerLite> windowManager = &WindowManagerLite::GetInstance(100);
     sptr<IWindowStyleChangedListener> listener = sptr<TestWindowStyleChangedListener>::MakeSptr();
 
     windowManager->RegisterWindowStyleChangedListener(listener);
@@ -917,7 +917,7 @@ HWTEST_F(WindowManagerLiteTest, GetWindowStyleType, TestSize.Level1)
 HWTEST_F(WindowManagerLiteTest, TerminateSessionByPersistentId001, TestSize.Level1)
 {
     int32_t persistentId = 1;
-    auto instance = WindowManagerLite::GetInstance(-1);
+    sptr<WindowManagerLite> instance = &WindowManagerLite::GetInstance(100);
     instance->TerminateSessionByPersistentId(persistentId);
     ASSERT_NE(nullptr, instance);
 }
@@ -955,7 +955,7 @@ HWTEST_F(WindowManagerLiteTest, OnRemoteDied01, TestSize.Level1)
 HWTEST_F(WindowManagerLiteTest, CloseTargetFloatWindow, TestSize.Level1)
 {
     std::string bundleName = "test";
-    auto instance = WindowManagerLite::GetInstance(-1);
+    sptr<WindowManagerLite> instance = &WindowManagerLite::GetInstance(100);
 
     instance->CloseTargetFloatWindow(bundleName);
     ASSERT_NE(nullptr, instance);
@@ -972,7 +972,7 @@ HWTEST_F(WindowManagerLiteTest, CloseTargetFloatWindow, TestSize.Level1)
  */
 HWTEST_F(WindowManagerLiteTest, RegisterPiPStateChangedListener, TestSize.Level1)
 {
-    auto windowManager = WindowManagerLite::GetInstance(-1);
+    sptr<WindowManagerLite> windowManager = &WindowManagerLite::GetInstance(100);
     auto oldWindowManagerAgent = windowManager->pImpl_->pipStateChangedListenerAgent_;
     auto oldListeners = windowManager->pImpl_->pipStateChangedListeners_;
     windowManager->pImpl_->pipStateChangedListenerAgent_ = nullptr;
@@ -997,7 +997,7 @@ HWTEST_F(WindowManagerLiteTest, RegisterPiPStateChangedListener, TestSize.Level1
  */
 HWTEST_F(WindowManagerLiteTest, UnregisterPiPStateChangedListener, TestSize.Level1)
 {
-    auto windowManager = WindowManagerLite::GetInstance(-1);
+    sptr<WindowManagerLite> windowManager = &WindowManagerLite::GetInstance(100);
     auto oldWindowManagerAgent = windowManager->pImpl_->pipStateChangedListenerAgent_;
     auto oldListeners = windowManager->pImpl_->pipStateChangedListeners_;
     windowManager->pImpl_->pipStateChangedListenerAgent_ = sptr<WindowManagerAgentLite>::MakeSptr();
@@ -1031,7 +1031,7 @@ HWTEST_F(WindowManagerLiteTest, UnregisterPiPStateChangedListener, TestSize.Leve
 HWTEST_F(WindowManagerLiteTest, CloseTargetPiPWindow, TestSize.Level1)
 {
     std::string bundleName = "test";
-    auto instance = WindowManagerLite::GetInstance(-1);
+    sptr<WindowManagerLite> instance = &WindowManagerLite::GetInstance(100);
 
     instance->CloseTargetPiPWindow(bundleName);
     ASSERT_NE(nullptr, instance);
@@ -1049,7 +1049,7 @@ HWTEST_F(WindowManagerLiteTest, CloseTargetPiPWindow, TestSize.Level1)
 HWTEST_F(WindowManagerLiteTest, GetCurrentPiPWindowInfo01, TestSize.Level1)
 {
     std::string bundleName;
-    auto instance = WindowManagerLite::GetInstance(-1);
+    sptr<WindowManagerLite> instance = &WindowManagerLite::GetInstance(100);
     instance->GetCurrentPiPWindowInfo(bundleName);
     ASSERT_NE(nullptr, instance);
     ASSERT_EQ("", bundleName);
@@ -1064,7 +1064,7 @@ HWTEST_F(WindowManagerLiteTest, GetCurrentPiPWindowInfo02, TestSize.Level1)
 {
     std::string testBundleName = "test";
     std::string bundleName;
-    auto instance = WindowManagerLite::GetInstance(-1);
+    sptr<WindowManagerLite> instance = &WindowManagerLite::GetInstance(100);
     instance->GetCurrentPiPWindowInfo(bundleName);
     ASSERT_NE(nullptr, instance);
 }
@@ -1078,7 +1078,7 @@ HWTEST_F(WindowManagerLiteTest, GetAccessibilityWindowInfo01, TestSize.Level1)
 {
     std::vector<sptr<AccessibilityWindowInfo>> infos;
     infos.clear();
-    auto instance = WindowManagerLite::GetInstance(-1);
+    sptr<WindowManagerLite> instance = &WindowManagerLite::GetInstance(100);
     instance->GetAccessibilityWindowInfo(infos);
     ASSERT_NE(nullptr, instance);
 }
@@ -1090,7 +1090,7 @@ HWTEST_F(WindowManagerLiteTest, GetAccessibilityWindowInfo01, TestSize.Level1)
  */
 HWTEST_F(WindowManagerLiteTest, RegisterWindowUpdateListener01, TestSize.Level1)
 {
-    auto windowManager = WindowManagerLite::GetInstance(-1);
+    sptr<WindowManagerLite> windowManager = &WindowManagerLite::GetInstance(100);
     auto oldWindowManagerAgent = windowManager->pImpl_->windowUpdateListenerAgent_;
     auto oldListeners = windowManager->pImpl_->windowUpdateListeners_;
     windowManager->pImpl_->windowUpdateListenerAgent_ = nullptr;
@@ -1112,7 +1112,7 @@ HWTEST_F(WindowManagerLiteTest, RegisterWindowUpdateListener01, TestSize.Level1)
  */
 HWTEST_F(WindowManagerLiteTest, UnregisterWindowUpdateListener01, TestSize.Level1)
 {
-    auto windowManager = WindowManagerLite::GetInstance(-1);
+    sptr<WindowManagerLite> windowManager = &WindowManagerLite::GetInstance(100);
     auto oldWindowManagerAgent = windowManager->pImpl_->windowUpdateListenerAgent_;
     auto oldListeners = windowManager->pImpl_->windowUpdateListeners_;
     windowManager->pImpl_->windowUpdateListenerAgent_ = nullptr;
@@ -1287,7 +1287,7 @@ HWTEST_F(WindowManagerLiteTest, NotifyCallingWindowDisplayChanged2, Function | S
 HWTEST_F(WindowManagerLiteTest, UpdatePiPWindowStateChanged, TestSize.Level1)
 {
     WindowManagerLite lite;
-    auto windowManager = WindowManagerLite::GetInstance(-1);
+    sptr<WindowManagerLite> windowManager = &WindowManagerLite::GetInstance(100);
     sptr<TestPiPStateChangedListener> listener = nullptr;
     lite.pImpl_->pipStateChangedListeners_.push_back(listener);
     const std::string& bundleName = "test";
@@ -1311,7 +1311,7 @@ HWTEST_F(WindowManagerLiteTest, UpdatePiPWindowStateChanged, TestSize.Level1)
  */
 HWTEST_F(WindowManagerLiteTest, UnregisterFocusChangedListener, TestSize.Level1)
 {
-    auto windowManager = WindowManagerLite::GetInstance(-1);
+    sptr<WindowManagerLite> windowManager = &WindowManagerLite::GetInstance(100);
     sptr<TestFocusChangedListener> listener = sptr<TestFocusChangedListener>::MakeSptr();
     ASSERT_TRUE(listener != nullptr);
 
@@ -1325,7 +1325,7 @@ HWTEST_F(WindowManagerLiteTest, UnregisterFocusChangedListener, TestSize.Level1)
  */
 HWTEST_F(WindowManagerLiteTest, UnregisterVisibilityChangedListener, TestSize.Level1)
 {
-    auto windowManager = WindowManagerLite::GetInstance(-1);
+    sptr<WindowManagerLite> windowManager = &WindowManagerLite::GetInstance(100);
     sptr<TestVisibilityChangedListener> listener = sptr<TestVisibilityChangedListener>::MakeSptr();
     ASSERT_TRUE(listener != nullptr);
 
@@ -1416,7 +1416,7 @@ HWTEST_F(WindowManagerLiteTest, UnregisterWindowInfoChangeCallback01, Function |
  */
 HWTEST_F(WindowManagerLiteTest, RegisterVisibilityStateChangedListener01, Function | SmallTest | Level2)
 {
-    auto windowManager = WindowManagerLite::GetInstance(-1);
+    sptr<WindowManagerLite> windowManager = &WindowManagerLite::GetInstance(100);
     auto oldWindowManagerAgent = windowManager->pImpl_->windowVisibilityStateListenerAgent_;
     auto oldListeners = windowManager->pImpl_->windowVisibilityStateListeners_;
     windowManager->pImpl_->windowVisibilityStateListenerAgent_ = nullptr;
@@ -1442,7 +1442,7 @@ HWTEST_F(WindowManagerLiteTest, RegisterVisibilityStateChangedListener01, Functi
  */
 HWTEST_F(WindowManagerLiteTest, UnregisterVisibilityStateChangedListener01, Function | SmallTest | Level2)
 {
-    auto windowManager = WindowManagerLite::GetInstance(-1);
+    sptr<WindowManagerLite> windowManager = &WindowManagerLite::GetInstance(100);
     auto oldWindowManagerAgent = windowManager->pImpl_->windowVisibilityStateListenerAgent_;
     auto oldListeners = windowManager->pImpl_->windowVisibilityStateListeners_;
     windowManager->pImpl_->windowVisibilityStateListenerAgent_ = sptr<WindowManagerAgentLite>::MakeSptr();
@@ -1502,11 +1502,11 @@ HWTEST_F(WindowManagerLiteTest, GetInstanceMulti, TestSize.Level1)
 {
     sptr<WindowAdapterLite> instance = nullptr;
     int32_t userId = 101;
-    instance = WindowAdapterLite::GetInstance(userId);
+    instance = &WindowAdapterLite::GetInstance(userId);
     ASSERT_NE(instance, nullptr);
 
     // branch overried
-    instance = WindowAdapterLite::GetInstance(userId);
+    instance = &WindowAdapterLite::GetInstance(userId);
     ASSERT_NE(instance, nullptr);
 }
 
