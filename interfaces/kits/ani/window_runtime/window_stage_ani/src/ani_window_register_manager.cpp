@@ -768,15 +768,13 @@ WmErrorCode AniWindowRegisterManager::ProcessRectChangeInGlobalDisplayRegister(c
     }
     sptr<IRectChangeInGlobalDisplayListener> thisListener(listener);
     WmErrorCode ret = WmErrorCode::WM_OK;
-    if (window->IsPcWindow()) {
-        return WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT;
-    }
     if (isRegister) {
-        ret = WM_JS_TO_ERROR_CODE_MAP.at(window->RegisterRectChangeInGlobalDisplayListener(thisListener));
+        ret = window->RegisterRectChangeInGlobalDisplayListener(thisListener);
     } else {
-        ret = WM_JS_TO_ERROR_CODE_MAP.at(window->UnregisterRectChangeInGlobalDisplayListener(thisListener));
+        ret = window->UnregisterRectChangeInGlobalDisplayListener(thisListener);
     }
-    return ret;
+    auto it = WM_JS_TO_ERROR_CODE_MAP.find(ret);
+    return it != WM_JS_TO_ERROR_CODE_MAP.end() ? it->second : WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
 }
 
 WmErrorCode AniWindowRegisterManager::ProcessWindowStatusDidChangeRegister(const sptr<AniWindowListener>& listener,
@@ -787,15 +785,13 @@ WmErrorCode AniWindowRegisterManager::ProcessWindowStatusDidChangeRegister(const
     }
     sptr<IWindowStatusDidChangeListener> thisListener(listener);
     WmErrorCode ret = WmErrorCode::WM_OK;
-    if (window->IsPcWindow()) {
-        return WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT;
-    }
     if (isRegister) {
-        ret = WM_JS_TO_ERROR_CODE_MAP.at(window->RegisterWindowStatusDidChangeListener(thisListener));
+        ret = window->RegisterWindowStatusDidChangeListener(thisListener);
     } else {
-        ret = WM_JS_TO_ERROR_CODE_MAP.at(window->UnregisterWindowStatusDidChangeListener(thisListener));
+        ret = window->UnregisterWindowStatusDidChangeListener(thisListener);
     }
-    return ret;
+    auto it = WM_JS_TO_ERROR_CODE_MAP.find(ret);
+    return it != WM_JS_TO_ERROR_CODE_MAP.end() ? it->second : WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
 }
 } // namespace Rosen
 } // namespace OHOS
