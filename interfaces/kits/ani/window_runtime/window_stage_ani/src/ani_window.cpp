@@ -3591,7 +3591,7 @@ ani_object AniWindow::CreateSubWindowWithOptions(ani_env* env, ani_object obj, a
 {
     TLOGD(WmsLogTag::WMS_SUB, "[ANI]");
     AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
-    if (aniWindow!= nullptr) {
+    if (aniWindow != nullptr) {
         return aniWindow->OnCreateSubWindowWithOptions(env, name, options);
     } else {
         TLOGE(WmsLogTag::WMS_SUB, "[ANI] aniWindow is nullptr");
@@ -3602,7 +3602,7 @@ ani_object AniWindow::CreateSubWindowWithOptions(ani_env* env, ani_object obj, a
 ani_object AniWindow::OnCreateSubWindowWithOptions(ani_env* env, ani_string name, ani_object options)
 {
     if (windowToken_ == nullptr) {
-        TLOGE(WmsLogTag::WMS_SUB, "window is null, device not support");
+        TLOGE(WmsLogTag::WMS_SUB, "window is null");
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
         return AniWindowUtils::CreateAniUndefined(env);
     }
@@ -3613,7 +3613,7 @@ ani_object AniWindow::OnCreateSubWindowWithOptions(ani_env* env, ani_string name
     }
     std::string windowName;
     AniWindowUtils::GetStdString(env, name, windowName);
-    sptr<WindowOption> windowOption = new WindowOption();
+    sptr<WindowOption> windowOption = sptr<WindowOption>::MakeSptr();
     if (!AniWindowUtils::ParseSubWindowOption(env, options, windowOption)) {
         TLOGE(WmsLogTag::WMS_SUB, "Failed to convert parameter to options");
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
@@ -3655,7 +3655,7 @@ void AniWindow::Hide(ani_env* env, ani_object obj, ani_long nativeObj)
 {
     TLOGI(WmsLogTag::WMS_LIFE, "[ANI]");
     AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
-    if (aniWindow!= nullptr) {
+    if (aniWindow != nullptr) {
         return aniWindow->OnHide(env);
     } else {
         TLOGE(WmsLogTag::WMS_LIFE, "[ANI] aniWindow is nullptr");
