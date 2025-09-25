@@ -1429,7 +1429,6 @@ private:
      * Window Watermark
      */
     bool SetSessionWatermarkForAppProcess(const sptr<SceneSession>& sceneSession);
-    void RemoveProcessWatermarkPid(int32_t pid);
 
     /*
      * Window Layout
