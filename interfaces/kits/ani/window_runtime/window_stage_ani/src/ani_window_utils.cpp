@@ -183,7 +183,7 @@ ani_status AniWindowUtils::GetPropertyLongObject(ani_env* env, const char* prope
         return ret;
     }
     result = static_cast<int64_t>(long_value);
-    TLOGD(WmsLogTag::DEFAULT, "[ANI] property name is %{public}s, value is:%{public}" PRIu64" ", propertyName, result);
+    TLOGD(WmsLogTag::DEFAULT, "[ANI] property name is %{public}s, value is:%{public}" PRIu64, propertyName, result);
     return ret;
 }
 
@@ -1330,10 +1330,7 @@ bool AniWindowUtils::CheckParaIsUndefined(ani_env* env, ani_object para)
             static_cast<int32_t>(aniRet));
         return true;
     }
-    if (isUndefined) {
-        return true;
-    }
-    return false;
+    return static_cast<bool>(isUndefined);
 }
 
 ani_object AniWindowUtils::CreateAniPosition(ani_env* env, const Position& position)
