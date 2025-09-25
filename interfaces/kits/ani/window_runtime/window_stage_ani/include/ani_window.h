@@ -112,8 +112,7 @@ public:
     void SetFollowParentMultiScreenPolicy(ani_env* env, ani_boolean enable);
     void MoveWindowToGlobalDisplay(ani_env* env, ani_int x, ani_int y);
     template <typename PositionTransformFunc>
-    ani_object HandlePositionTransform(ani_env* env, ani_int x, ani_int y, PositionTransformFunc transformFunc,
-        const char* caller);
+    ani_object HandlePositionTransform(ani_env* env, ani_int x, ani_int y, PositionTransformFunc transformFunc);
 
 private:
     void OnSetWindowColorSpace(ani_env* env, ani_int colorSpace);
