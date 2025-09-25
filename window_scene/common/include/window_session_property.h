@@ -478,7 +478,10 @@ private:
     WindowState windowState_ = WindowState::STATE_INITIAL;
     WindowLimits limits_;
     WindowLimits limitsVP_;
-    WindowLimits userLimits_;
+    WindowLimits userLimits_ = {
+        static_cast<uint32_t>(INT32_MAX), static_cast<uint32_t>(INT32_MAX),
+        1, 1, FLT_MAX, 0.0f, 1.0f, true
+    };
     WindowLimits configLimitsVP_;
     float lastVpr_ = 0.0f;
     PiPTemplateInfo pipTemplateInfo_ = {};
