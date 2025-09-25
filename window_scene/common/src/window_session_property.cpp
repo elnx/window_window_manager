@@ -919,7 +919,11 @@ bool WindowSessionProperty::MarshallingWindowLimits(Parcel& parcel) const
         parcel.WriteUint32(limitsVP_.maxWidth_) && parcel.WriteUint32(limitsVP_.maxHeight_) &&
         parcel.WriteUint32(limitsVP_.minWidth_) && parcel.WriteUint32(limitsVP_.minHeight_) &&
         parcel.WriteFloat(limitsVP_.maxRatio_) && parcel.WriteFloat(limitsVP_.minRatio_) &&
-        parcel.WriteFloat(limitsVP_.vpRatio_) && parcel.WriteBool(limitsVP_.isVirtualPixel_)) {
+        parcel.WriteFloat(limitsVP_.vpRatio_) && parcel.WriteBool(limitsVP_.isVirtualPixel_)
+        parcel.WriteUint32(userLimits_.maxWidth_) && parcel.WriteUint32(userLimits_.maxHeight_) &&
+        parcel.WriteUint32(userLimits_.minWidth_) && parcel.WriteUint32(userLimits_.minHeight_) &&
+        parcel.WriteFloat(userLimits_.maxRatio_) && parcel.WriteFloat(userLimits_.minRatio_) &&
+        parcel.WriteFloat(userLimits_.vpRatio_) && parcel.WriteBool(userLimits_.isVirtualPixel_)) {
         return true;
     }
     return false;
@@ -931,8 +935,11 @@ void WindowSessionProperty::UnmarshallingWindowLimits(Parcel& parcel, WindowSess
         parcel.ReadUint32(), parcel.ReadFloat(), parcel.ReadFloat(), parcel.ReadFloat(), parcel.ReadBool() };
     WindowLimits windowLimitsVP = { parcel.ReadUint32(), parcel.ReadUint32(), parcel.ReadUint32(),
         parcel.ReadUint32(), parcel.ReadFloat(), parcel.ReadFloat(), parcel.ReadFloat(), parcel.ReadBool() };
+    WindowLimits windowUserLimits = { parcel.ReadUint32(), parcel.ReadUint32(), parcel.ReadUint32(),
+        parcel.ReadUint32(), parcel.ReadFloat(), parcel.ReadFloat(), parcel.ReadFloat(), parcel.ReadBool() };
     property->SetWindowLimits(windowLimits);
     property->SetWindowLimitsVP(windowLimitsVP);
+    property->SetUserWindowLimits(windowUserLimits);
 }
 
 bool WindowSessionProperty::MarshallingSystemBarMap(Parcel& parcel) const

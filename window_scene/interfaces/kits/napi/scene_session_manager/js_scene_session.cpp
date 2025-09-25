@@ -1372,14 +1372,13 @@ void JsSceneSession::ProcessSessionWindowLimitsChangeRegister()
         WLOGFE("session is nullptr, id:%{public}d", persistentId_);
         return;
     }
-    session->SetSessionWindowLimitsChangeCallback([weakThis = wptr(this)](const WindowLimits& WindowLimits,
-        const WindowLimits& WindowLimitsVP, DisplayId displayId = DISPLAY_ID_INVALID) {
+    session->SetSessionWindowLimitsChangeCallback([weakThis = wptr(this)](const WindowLimits& windowLimits) {
         auto jsSceneSession = weakThis.promote();
         if (!jsSceneSession) {
             TLOGNE(WmsLogTag::WMS_LIFE, "ProcessSessionWindowLimitsChangeRegister jsSceneSession is null");
             return;
         }
-        jsSceneSession->OnSessionWindowLimitsChange(WindowLimits, WindowLimitsVP, displayId);
+        jsSceneSession->OnSessionWindowLimitsChange(windowLimits);
     });
     TLOGD(WmsLogTag::DEFAULT, "success");
 }
@@ -4003,12 +4002,10 @@ void JsSceneSession::OnSessionRectChange(const WSRect& rect, SizeChangeReason re
 }
 
 /** @note @window.layout */
-void JsSceneSession::OnSessionWindowLimitsChange(const WindowLimits& windowlimits, const WindowLimits& windowlimitsVP,
-    DisplayId displayId)
+void JsSceneSession::OnSessionWindowLimitsChange(const WindowLimits& windowlimitsd)
 {
     TLOGD(WmsLogTag::DEFAULT, "[NAPI]");
-    auto task = [weakThis = wptr(this), persistentId = persistentId_, windowlimits, windowlimitsVP, displayId,
-        env = env_] {
+    auto task = [weakThis = wptr(this), persistentId = persistentId_, windowlimits, env = env_] {
         auto jsSceneSession = weakThis.promote();
         if (!jsSceneSession || jsSceneSessionMap_.find(persistentId) == jsSceneSessionMap_.end()) {
             TLOGNE(WmsLogTag::WMS_LAYOUT, "OnSessionWindowLimitsChange jsSceneSession id:%{public}d has been destroyed",
@@ -4021,9 +4018,7 @@ void JsSceneSession::OnSessionWindowLimitsChange(const WindowLimits& windowlimit
             return;
         }
         napi_value jsSessionWindowLimits = CreateJsSessionWindowLimits(env, windowlimits);
-        napi_value jsSessionWindowLimitsVP = CreateJsSessionWindowLimits(env, windowlimitsVP);
-        napi_value jsDisplayId = CreateJsValue(env, static_cast<int32_t>(displayId));
-        napi_value argv[] = { jsSessionWindowLimits, jsSessionWindowLimitsVP, jsDisplayId };
+        napi_value argv[] = { jsSessionWindowLimits };
         napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
     };
     std::string windowLimitsInfo = "OnSessionWindowLimitsChange";

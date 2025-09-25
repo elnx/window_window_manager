@@ -456,8 +456,7 @@ private:
     void OnSessionRectChange(const WSRect& rect,
         SizeChangeReason reason = SizeChangeReason::UNDEFINED, DisplayId displayId = DISPLAY_ID_INVALID,
         const RectAnimationConfig& rectAnimationConfig = {});
-    void OnSessionWindowLimitsChange(const WindowLimits& windowlimits, const WindowLimits& windowlimitsVP,
-        DisplayId displayId = DISPLAY_ID_INVALID);
+    void OnSessionWindowLimitsChange(const WindowLimits& windowlimits);
     void OnFloatingBallUpdate(const FloatingBallTemplateInfo& fbTemplateInfo);
     void OnFloatingBallStop();
     void OnFloatingBallRestoreMainWindow(const std::shared_ptr<AAFwk::Want>& want);
