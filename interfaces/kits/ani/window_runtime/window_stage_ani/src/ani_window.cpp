@@ -1767,7 +1767,7 @@ void AniWindow::ResetAspectRatio(ani_env* env)
 
     const uint32_t windowId = windowToken_->GetWindowId();
     if (errorCode != WmErrorCode::WM_OK) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "[ANI] Failed, windowId: %{public}u, , ret: %{public}d",
+        TLOGE(WmsLogTag::WMS_LAYOUT, "[ANI] Failed, windowId: %{public}u, ret: %{public}d",
             windowId, static_cast<int32_t>(ret));
         AniWindowUtils::AniThrowError(env, errorCode);
         return;
@@ -1785,7 +1785,7 @@ void AniWindow::SetResizeByDragEnabled(ani_env* env, ani_boolean enable)
         return;
     }
 
-    bool dragEnabled = static_cast<float>(enable);
+    bool dragEnabled = static_cast<bool>(enable);
     const WMError ret = windowToken_->SetResizeByDragEnabled(dragEnabled);
     const WmErrorCode errorCode = AniWindowUtils::ToErrorCode(ret);
 
@@ -1809,7 +1809,7 @@ void AniWindow::EnableDrag(ani_env* env, ani_boolean enable)
         return;
     }
 
-    bool dragEnabled = static_cast<float>(enable);
+    bool dragEnabled = static_cast<bool>(enable);
     const WMError ret = windowToken_->EnableDrag(dragEnabled);
     const WmErrorCode errorCode = AniWindowUtils::ToErrorCode(ret);
 
