@@ -697,7 +697,9 @@ void KeyboardSession::OpenKeyboardSyncTransaction()
         }
         TLOGNI(WmsLogTag::WMS_KEYBOARD, "Open keyboard sync");
         session->isKeyboardSyncTransactionOpen_ = true;
-        RSSyncTransactionAdapter::OpenSyncTransaction(session->GetRSUIContext(), session->GetEventHandler());
+        session->syncTransRSUIContext_ = session->GetRSUIcontext();
+        RSSyncTransactionAdapter::OpenSyncTransaction(
+            session->syncTransRSUIContext_, session->GetEventHandler());
         session->PostKeyboardAnimationSyncTimeoutTask();
         return WSError::WS_OK;
     };
@@ -773,7 +775,7 @@ void KeyboardSession::CloseRSTransaction()
         TLOGI(WmsLogTag::WMS_KEYBOARD, "cancelled");
         handler->RemoveTask(KEYBOARD_ANIM_SYNC_EVENT_NAME);
     }
-    RSSyncTransactionAdapter::CloseSyncTransaction(GetRSUIContext(), handler);
+    RSSyncTransactionAdapter::CloseSyncTransaction(syncTransRSUIContext_, handler);
 }
 
 std::shared_ptr<RSTransaction> KeyboardSession::GetRSTransaction()
