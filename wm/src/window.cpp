@@ -44,7 +44,7 @@ static sptr<Window> CreateWindowWithSession(sptr<WindowOption> &option,
                                             const std::shared_ptr<RSUIContext>& rsUiContext = nullptr,
                                             sptr<IRemoteObject> renderSession = nullptr)
 {
-    WLOGFD("in");
+    WLOGFE("in");
     // {
     //     auto newObj = RSInterfaces::GetInstance().ForkConnection(renderSession);
     //     RSInterfaces::GetInstance().ConnectToRenderProcess(option->GetDisplayId(), newObj);
@@ -54,8 +54,9 @@ static sptr<Window> CreateWindowWithSession(sptr<WindowOption> &option,
     if (sessionType == WindowSessionType::SCENE_SESSION) {
         windowSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option, rsUiContext, renderSession);
     } else if (sessionType == WindowSessionType::EXTENSION_SESSION) {
+        WLOGFE("chu: CreateWindowWithSession renderSession is %{public}p", renderSession.GetRefPtr());
         option->SetWindowType(WindowType::WINDOW_TYPE_UI_EXTENSION);
-        windowSessionImpl = sptr<WindowExtensionSessionImpl>::MakeSptr(option);
+        windowSessionImpl = sptr<WindowExtensionSessionImpl>::MakeSptr(option, renderSession);
     }
     if (windowSessionImpl == nullptr) {
         WLOGFE("malloc windowSessionImpl failed");
@@ -76,6 +77,7 @@ sptr<Window> Window::Create(const std::string& windowName, sptr<WindowOption>& o
     const std::shared_ptr<OHOS::AbilityRuntime::Context>& context, WMError& errCode,
     const std::shared_ptr<RSUIContext>& rsUiContext)
 {
+    WLOGFE("chu: Window::Create 1");
     if (windowName.empty()) {
         WLOGFE("window name is empty");
         return nullptr;
@@ -126,6 +128,7 @@ sptr<Window> Window::Create(sptr<WindowOption>& option,
                             sptr<IRemoteObject> renderSession)
 {
     // create from ability mgr service
+    WLOGFE("chu: Window::Create 2");
     if (!iSession || !option) {
         WLOGFE("host window session is nullptr: %{public}u or option is null: %{public}u",
             iSession == nullptr, option == nullptr);

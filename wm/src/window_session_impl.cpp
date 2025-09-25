@@ -293,6 +293,7 @@ WindowSessionImpl::WindowSessionImpl(const sptr<WindowOption>& option,
     InitPropertyFromOption(option);
     isIgnoreSafeArea_ = WindowHelper::IsSubWindow(optionWindowType);
 
+    TLOGI(WmsLogTag::WMS_SCB, "chu: renderSession is %{public}p", renderSession.GetRefPtr());
     RSAdapterUtil::InitRSUIDirector(rsUIDirector_, renderSession, rsUIContext);
     // rsUIDirector_->ConnectToRender(renderSession, option->GetDisplayId());
     if (WindowHelper::IsSubWindow(GetType())) {
@@ -485,7 +486,7 @@ RSSurfaceNode::SharedPtr WindowSessionImpl::CreateSurfaceNode(const std::string&
     auto surfaceNode = RSSurfaceNode::Create(
         rsSurfaceNodeConfig, rsSurfaceNodeType, true, property_->IsConstrainedModal(), GetRSUIContext());
     RSAdapterUtil::SetSkipCheckInMultiInstance(surfaceNode, true);
-    TLOGD(WmsLogTag::WMS_SCB, "Create RSSurfaceNode: %{public}s, name: %{public}s",
+    TLOGE(WmsLogTag::WMS_SCB, "Create RSSurfaceNode: %{public}s, name: %{public}s",
           RSAdapterUtil::RSNodeToStr(surfaceNode).c_str(), name.c_str());
     return surfaceNode;
 }
