@@ -18,6 +18,7 @@
 
 #include <map>
 #include <mutex>
+#include <functional>
 
 #include "ani_window_listener.h"
 #include "refbase.h"
