@@ -2462,8 +2462,8 @@ int32_t ScreenSession::GetApiVersion()
         apiVersion = g_uidVersionMap.Get(currentPid);
     }
     if (apiVersion == NO_EXIST_UID_VERSION) {
+        TLOGI(WmsLogTag::DMS, "call BMS");
         apiVersion = static_cast<int32_t>(SysCapUtil::GetApiCompatibleVersion());
-        TLOGI(WmsLogTag::DMS, "IPC get");
         g_uidVersionMap.Set(currentPid, apiVersion);
     }
     TLOGI(WmsLogTag::DMS, "pid:%{public}d, apiVersion:%{public}d", apiVersion, apiVersion);
