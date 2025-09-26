@@ -1621,22 +1621,28 @@ void SceneSessionManager::CreateRootSceneSession()
     rootSceneSession_->isKeyboardPanelEnabled_ = isKeyboardPanelEnabled_;
     rootSceneSession_->SetEventHandler(taskScheduler_->GetEventHandler());
     rootSceneSession_->SetSystemConfig(systemConfig_);
-
-    AppExecFwk::RunningProcessInfo info;
-    DelayedSingleton<AppExecFwk::AppMgrClient>::GetInstance()->GetRunningProcessInfoByPid(getpid(), info);
-    TLOGI(WmsLogTag::WMS_LIFE, "pid: %{public}d processName: %{public}s", getpid(), info.processName_.c_str());
-
-    if (SCENE_BOARD_BUNDLE_NAME == info.processName_) {
-        AAFwk::AbilityManagerClient::GetInstance()->SetRootSceneSession(rootSceneSession_->AsObject());
-        TLOGI(WmsLogTag::WMS_LIFE, "SetRootSceneSession success.");
-    }
-
     rootSceneSession_->RegisterGetStatusBarAvoidHeightFunc([this](DisplayId displayId, WSRect& barArea) {
         return this->GetStatusBarAvoidHeight(displayId, barArea);
     });
     rootSceneSession_->RegisterGetStatusBarConstantlyShowFunc([this](DisplayId displayId, bool& isVisible) {
         return this->GetStatusBarConstantlyShow(displayId, isVisible);
     });
+}
+
+void SceneSessionManager::RegisterRootSceneSession()
+{
+    if (rootSceneSession_ == nullptr) {
+        TLOGW(WmsLogTag::WMS_LIFE, "rootSceneSession is null");
+        return;
+    }
+    AppExecFwk::RunningProcessInfo info;
+    DelayedSingleton<AppExecFwk::AppMgrClient>::GetInstance()->GetRunningProcessInfoByPid(getpid(), info);
+    TLOGI(WmsLogTag::WMS_LIFE, "pid: %{public}d, processName: %{public}s, currentUserId: %{public}d", getpid(),
+        info.processName_.c_str(), currentUserId_.load());
+    if (SCENE_BOARD_BUNDLE_NAME == info.processName_ && currentUserId_ != DEFAULT_USERID) {
+        AAFwk::AbilityManagerClient::GetInstance()->SetRootSceneSession(rootSceneSession_->AsObject());
+        TLOGI(WmsLogTag::WMS_LIFE, "SetRootSceneSession success.");
+    }
 }
 
 sptr<RootSceneSession> SceneSessionManager::GetRootSceneSession()
@@ -3133,11 +3139,10 @@ WSError SceneSessionManager::RequestSceneSessionActivationInner(
         sceneSessionInfo->collaboratorType = sceneSession->GetCollaboratorType();
     }
     TLOGI(WmsLogTag::WMS_LIFE, "[id: %{public}d] want-ability: %{public}s, bundle: %{public}s, "
-        "module: %{public}s, uri: %{public}s, appIndex: %{public}d, requestId:%{public}d", persistentId,
+        "module: %{public}s, appIndex: %{public}d, requestId:%{public}d", persistentId,
         sceneSessionInfo->want.GetElement().GetAbilityName().c_str(),
         sceneSessionInfo->want.GetElement().GetBundleName().c_str(),
         sceneSessionInfo->want.GetElement().GetModuleName().c_str(),
-        sceneSessionInfo->want.GetElement().GetURI().c_str(),
         sceneSessionInfo->want.GetIntParam(AAFwk::Want::PARAM_APP_CLONE_INDEX_KEY, 0),
         sceneSessionInfo->requestId);
     int32_t errCode = ERR_OK;
@@ -4980,6 +4985,7 @@ WSError SceneSessionManager::InitUserInfo(int32_t userId, std::string& fileDir)
             MultiInstanceManager::GetInstance().SetCurrentUserId(currentUserId_);
         }
         AbilityInfoManager::GetInstance().SetCurrentUserId(currentUserId_);
+        RegisterRootSceneSession();
         RegisterSecSurfaceInfoListener();
         RegisterConstrainedModalUIExtInfoListener();
         return WSError::WS_OK;
