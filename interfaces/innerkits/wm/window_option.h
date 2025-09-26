@@ -633,6 +633,20 @@ public:
      */
     bool IsConstrainedModal() const;
 
+    /**
+     * @brief record the timestamp when the model extension start.
+     *
+     * @param timeStamp the timestamp when model extension start.
+     */
+    void SetstartModalExtensionTimeStamp(int64_t timeStamp);
+
+    /**
+     * @brief record the timestamp when the model extension start.
+     *
+     * @return timeStamp the timestamp when model extension start.
+     */
+    int64_t GetstartModalExtensionTimeStamp() const;
+
 private:
     Rect windowRect_ { 0, 0, 0, 0 };
     WindowType type_ { WindowType::WINDOW_TYPE_APP_MAIN_WINDOW };
@@ -682,6 +696,7 @@ private:
     float density_ = 1.0f;
     bool isDensityFollowHost_ = false;
     bool isConstrainedModal_ = false;
+    int64_t startModalExtensionTimeStamp_ = -1;
 };
 } // namespace Rosen
 } // namespace OHOS

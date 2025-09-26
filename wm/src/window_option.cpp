@@ -452,6 +452,16 @@ bool WindowOption::IsSubWindowOutlineEnabled() const
 {
     return subWindowOutlineEnabled_;
 }
+
+int64_t WindowOption::GetstartModalExtensionTimeStamp() const
+{
+    return startModalExtensionTimeStamp_;
+}
+
+void WindowOption::SetstartModalExtensionTimeStamp(int64_t timeStamp)
+{
+    startModalExtensionTimeStamp_ = timeStamp;
+}
 } // namespace Rosen
 } // namespace OHOS
 
