@@ -1577,12 +1577,17 @@ WSError WindowSessionImpl::UpdateFocus(const sptr<FocusNotifyInfo>& focusNotifyI
         UpdateFocusState(isFocused);
         return WSError::WS_OK;
     }
+    TLOGD(WmsLogTag::WMS_FOCUS, "unfocusId:%{public}d, focusId:%{public}d, isFocused:%{public}d,"
+        "isSyncNotify:%{public}d", focusNotifyInfo->unfocusWindowId_, focusNotifyInfo->focusWindowId_,
+        isFocused, focusNotifyInfo->isSyncNotify_);
     auto timeStamp = focusNotifyInfo->timeStamp_;
     if (timeStamp <= updateFocusTimeStamp_.load()) {
-        TLOGI(WmsLogTag::WMS_FOCUS, "focus: %{public}u, id: %{public}d", isFocused, GetPersistentId());
+        TLOGD(WmsLogTag::WMS_FOCUS, "timeStamp too late, current:%{public}" PRIu64 ", new:%{public}d" PRIu64,
+            updateFocusTimeStamp_.load(), timeStamp);
         return WSError::WS_OK;
     }
     updateFocusTimeStamp_.store(timeStamp);
+    TLOGI(WmsLogTag::WMS_FOCUS, "first update focus, timeStamp:%{public}" PRIu64 , timeStamp);
     auto otherWindowId = isFocused ? focusNotifyInfo->unfocusWindowId_ : focusNotifyInfo->focusWindowId_;
     if (otherWindowId == INVALID_SESSION_ID) {
         UpdateFocusState(isFocused);
@@ -2636,10 +2641,15 @@ WSError WindowSessionImpl::NotifyHighlightChange(const sptr<HighlightNotifyInfo>
         NotifyHighlightChange(isHighlight);
         return WSError::WS_OK;
     }
+    TLOGD(WmsLogTag::WMS_FOCUS, "timeStamp:%{public}d, highlightId:%{public}d, isHighlight:%{public}d,"
+        "isSyncNotify:%{public}d", highlightNotifyInfo->timeStamp_, highlightNotifyInfo->highlightId_,
+        isHighlight, highlightNotifyInfo->isSyncNotify_);
     if (highlightNotifyInfo->timeStamp_ <= updateHighlightTimeStamp_.load()) {
-        TLOGI(WmsLogTag::WMS_FOCUS, "focus: %{public}u, id: %{public}d", isFocused, GetPersistentId());
+        TLOGD(WmsLogTag::WMS_FOCUS, "timeStamp too late, current:%{public}" PRIu64 ", new:%{public}d" PRIu64,
+            updateHighlightTimeStamp_.load(), highlightNotifyInfo->timeStamp_);
         return WSError::WS_OK;
     }
+    TLOGI(WmsLogTag::WMS_FOCUS, "first notify highlight, timeStamp:%{public}" PRIu64 , highlightNotifyInfo->timeStamp_);
     updateHighlightTimeStamp_.store(highlightNotifyInfo->timeStamp_);
     for (auto unHighlightWindowId : highlightNotifyInfo->notHighlightIds_) {
         if (!isHighlight && unHighlightWindowId == GetWindowId()) {
