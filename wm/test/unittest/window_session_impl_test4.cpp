@@ -2748,16 +2748,16 @@ HWTEST_F(WindowSessionImplTest4, NotifyHighlightChange01, TestSize.Level1)
     option->SetWindowName("NotifyHighlightChange01");
     sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
     window->property_->SetPersistentId(1);
-    window->updateFocusTimeStamp_.store(2);
+    window->updateHighlightTimeStamp_.store(2);
     bool highlight = false;
     auto info = sptr<HighlightNotifyInfo>::MakeSptr();
     info->isSyncNotify_ = true;
     info->timeStamp_ = 1;
     WSError res = window->NotifyHighlightChange(info, highlight);
-    EXPECT_EQ(window->updateFocusTimeStamp_.load(), 2);
+    EXPECT_EQ(window->updateHighlightTimeStamp_.load(), 2);
     info->timeStamp_ = 3;
     res = window->NotifyHighlightChange(info, highlight);
-    EXPECT_EQ(window->updateFocusTimeStamp_.load(), 3);
+    EXPECT_EQ(window->updateHighlightTimeStamp_.load(), 3);
     EXPECT_EQ(res, WSError::WS_OK);
 }
 
@@ -2774,14 +2774,14 @@ HWTEST_F(WindowSessionImplTest4, NotifyHighlightChange02, TestSize.Level1)
     sptr<WindowSessionImpl> window1 = sptr<WindowSessionImpl>::MakeSptr(option);
     window->property_->SetPersistentId(1);
     window1->property_->SetPersistentId(1);
-    window->updateFocusTimeStamp_.store(2);
+    window->updateHighlightTimeStamp_.store(2);
     bool highlight = false;
     auto info = sptr<HighlightNotifyInfo>::MakeSptr(3, std::vector<int32_t>(1, 2), 2, true);
     WSError res = window->NotifyHighlightChange(info, highlight);
-    EXPECT_EQ(window->updateFocusTimeStamp_.load(), 3);
+    EXPECT_EQ(window->updateHighlightTimeStamp_.load(), 3);
     info->timeStamp_ = 4;
     res = window->NotifyHighlightChange(info, highlight);
-    EXPECT_EQ(window->updateFocusTimeStamp_.load(), 4);
+    EXPECT_EQ(window->updateHighlightTimeStamp_.load(), 4);
     EXPECT_EQ(res, WSError::WS_OK);
 }
 
