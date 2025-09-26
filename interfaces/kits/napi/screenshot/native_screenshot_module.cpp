@@ -576,8 +576,6 @@ napi_value CaptureFunc(napi_env env, napi_callback_info info)
         if (!result) {
             return nullptr;
         }
-        TLOGI(WmsLogTag::DMS, "argv[0]'s type is napi_object");
-        GetScreenshotParam(env, param, argv[0]);
     } else {
         TLOGI(WmsLogTag::DMS, "use default.");
     }
