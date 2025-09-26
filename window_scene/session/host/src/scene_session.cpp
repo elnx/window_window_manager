@@ -103,6 +103,11 @@ bool CheckIfRectElementIsTooLarge(const WSRect& rect)
     }
     return false;
 }
+
+bool CmpExtensionWidowInfoByTimeStamp(const ExtensionWindowEventInfo& a, const ExtensionWindowEventInfo& b)
+{
+    return a.startModalExtensionTimeStamp < b.startModalExtensionTimeStamp;
+}
 } // namespace
 
 MaximizeMode SceneSession::maximizeMode_ = MaximizeMode::MODE_RECOVER;
@@ -2692,6 +2697,8 @@ void SceneSession::AddNormalModalUIExtension(const ExtensionWindowEventInfo& ext
     {
         std::unique_lock<std::shared_mutex> lock(modalUIExtensionInfoListMutex_);
         modalUIExtensionInfoList_.push_back(extensionInfo);
+        std::sort(modalUIExtensionInfoList_.begin(), modalUIExtensionInfoList_.end(),
+            CmpExtensionWidowInfoByTimeStamp);
     }
     NotifySessionInfoChange();
 }
