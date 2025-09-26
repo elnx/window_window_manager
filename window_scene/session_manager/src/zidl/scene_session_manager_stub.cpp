@@ -1564,12 +1564,18 @@ int SceneSessionManagerStub::HandleAddExtensionWindowStageToSCB(MessageParcel& d
         TLOGE(WmsLogTag::WMS_UIEXT, "read surfaceNodeId failed");
         return ERR_INVALID_DATA;
     }
+    int64_t startModelExtensionTimeStamp = -1;
+    if (!data.ReadInt64(startModelExtensionTimeStamp)) {
+        TLOGE(WmsLogTag::WMS_UIEXT, "read startModelExtensionTimeStamp failed");
+        return ERR_INVALID_DATA;
+    }
     bool isConstrainedModal = false;
     if (!data.ReadBool(isConstrainedModal)) {
         TLOGE(WmsLogTag::WMS_UIEXT, "read isConstrainedModal failed");
         return ERR_INVALID_DATA;
     }
-    AddExtensionWindowStageToSCB(sessionStage, token, surfaceNodeId, isConstrainedModal);
+    AddExtensionWindowStageToSCB(sessionStage, token, surfaceNodeId, startModelExtensionTimeStamp,
+        isConstrainedModal);
     return ERR_NONE;
 }
 
