@@ -2724,7 +2724,9 @@ HWTEST_F(WindowSessionImplTest4, NotifyHighlightChange, TestSize.Level1)
     window->property_->SetPersistentId(1);
 
     bool highlight = false;
-    auto info = sptr<HighlightNotifyInfo>::MakeSptr();
+    sptr<HighlightNotifyInfo> info = nullptr;
+    WSError res = window->NotifyHighlightChange(info, highlight);
+    info = sptr<HighlightNotifyInfo>::MakeSptr();
     info->isSyncNotify_ = false;
     WSError res = window->NotifyHighlightChange(info, highlight);
     EXPECT_EQ(res, WSError::WS_OK);
@@ -2748,9 +2750,7 @@ HWTEST_F(WindowSessionImplTest4, NotifyHighlightChange01, TestSize.Level1)
     window->property_->SetPersistentId(1);
     window->updateFocusTimeStamp_.store(2);
     bool highlight = false;
-    sptr<HighlightNotifyInfo> info = nullptr;
-    WSError res = window->NotifyHighlightChange(info, highlight);
-    info = sptr<HighlightNotifyInfo>::MakeSptr();
+    auto info = sptr<HighlightNotifyInfo>::MakeSptr();
     info->isSyncNotify_ = true;
     info->timeStamp_ = 1;
     WSError res = window->NotifyHighlightChange(info, highlight);
