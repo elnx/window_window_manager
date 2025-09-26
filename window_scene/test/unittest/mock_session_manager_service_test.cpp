@@ -300,17 +300,17 @@ HWTEST(MockSessionManagerServiceTest, PreUnregisterSMSRecoverListener01, TestSiz
 }
 
 /**
- * @tc.name: RegisterSMSLiteRecoverListener
- * @tc.desc: test the function of RegisterSMSLiteRecoverListener
+ * @tc.name: RegisterSMSRecoverListener02 // set isLite is true
+ * @tc.desc: test the function of RegisterSMSRecoverListener
  * @tc.type: FUNC
  */
-HWTEST(MockSessionManagerServiceTest, RegisterSMSLiteRecoverListener, TestSize.Level1)
+HWTEST(MockSessionManagerServiceTest, RegisterSMSRecoverListener02, TestSize.Level1)
 {
     MockMockSessionManagerService mockMockSms;
     sptr<IRemoteObject> listener = nullptr;
     int32_t userId = 100;
     // 1. listener 为 nullptr
-    ErrCode resultCode = mockMockSms.RegisterSMSLiteRecoverListener(listener, userId);
+    ErrCode resultCode = mockMockSms.RegisterSMSRecoverListener(listener, userId, true);
     EXPECT_EQ(resultCode, ERR_INVALID_VALUE);
 
     // 2.Mock GetUserIdByCallingUid() 返回系统用户id 0
@@ -319,16 +319,16 @@ HWTEST(MockSessionManagerServiceTest, RegisterSMSLiteRecoverListener, TestSize.L
         .WillOnce(Return(0));
     listener = sptr<IRemoteObjectMocker>::MakeSptr();
     userId = INVALID_USER_ID;
-    resultCode = mockMockSms.RegisterSMSLiteRecoverListener(listener, userId);
+    resultCode = mockMockSms.RegisterSMSRecoverListener(listener, userId, true);
     EXPECT_EQ(resultCode, ERR_OK);
-    
+
     // 3.Mock GetUserIdByCallingUid() 返回系统用户id 0
     EXPECT_CALL(mockMockSms, GetUserIdByCallingUid())
         .Times(1)
         .WillOnce(Return(0));
     listener = sptr<IRemoteObjectMocker>::MakeSptr();
     userId = 100;
-    resultCode = mockMockSms.RegisterSMSLiteRecoverListener(listener, userId);
+    resultCode = mockMockSms.RegisterSMSRecoverListener(listener, userId, true);
     EXPECT_EQ(resultCode, 4194312);
 
     // 4.Mock GetUserIdByCallingUid() 返回非系统用户id 100
@@ -337,16 +337,16 @@ HWTEST(MockSessionManagerServiceTest, RegisterSMSLiteRecoverListener, TestSize.L
         .WillOnce(Return(100));
     listener = sptr<IRemoteObjectMocker>::MakeSptr();
     userId = INVALID_USER_ID;
-    resultCode = mockMockSms.RegisterSMSLiteRecoverListener(listener, userId);
+    resultCode = mockMockSms.RegisterSMSRecoverListener(listener, userId, true);
     EXPECT_EQ(resultCode, ERR_WOULD_BLOCK);
 }
 
 /**
- * @tc.name: UnregisterSMSLiteRecoverListener
- * @tc.desc: test the function of UnregisterSMSLiteRecoverListener
+ * @tc.name: PreUnregisterSMSRecoverListener02 // use lite
+ * @tc.desc: test the function of PreUnregisterSMSRecoverListener
  * @tc.type: FUNC
  */
-HWTEST(MockSessionManagerServiceTest, UnregisterSMSLiteRecoverListener, TestSize.Level1)
+HWTEST(MockSessionManagerServiceTest, PreUnregisterSMSRecoverListener02, TestSize.Level1)
 {
     MockMockSessionManagerService mockMockSms;
     // 1.Mock GetUserIdByCallingUid() 返回系统用户id 0
@@ -354,16 +354,16 @@ HWTEST(MockSessionManagerServiceTest, UnregisterSMSLiteRecoverListener, TestSize
         .Times(1)
         .WillOnce(Return(0));
     int32_t userId = INVALID_USER_ID;
-    ErrCode resultCode = mockMockSms.UnregisterSMSLiteRecoverListener(userId);
+    ErrCode resultCode = mockMockSms.PreUnregisterSMSRecoverListener(userId, true);
     EXPECT_EQ(resultCode, ERR_OK);
 
     std::map<int32_t, sptr<ISessionManagerServiceRecoverListener>> systemAppSmsLiteRecoverListenerMap;
     systemAppSmsLiteRecoverListenerMap[999090] = nullptr;
-    mockMockSms.systemAppSmsLiteRecoverListenerMap_[0] = systemAppSmsLiteRecoverListenerMap;
+    mockMockSms.liteSystemAppRecoverListenerMap_[0] = systemAppSmsLiteRecoverListenerMap;
     EXPECT_CALL(mockMockSms, GetUserIdByCallingUid())
         .Times(1)
         .WillOnce(Return(0));
-    resultCode = mockMockSms.UnregisterSMSLiteRecoverListener(userId);
+    resultCode = mockMockSms.PreUnregisterSMSRecoverListener(userId, true);
     EXPECT_EQ(resultCode, ERR_OK);
 
     // 2.Mock GetUserIdByCallingUid() 返回系统用户id 0
@@ -371,7 +371,7 @@ HWTEST(MockSessionManagerServiceTest, UnregisterSMSLiteRecoverListener, TestSize
         .Times(1)
         .WillOnce(Return(0));
     userId = 100;
-    resultCode = mockMockSms.UnregisterSMSLiteRecoverListener(userId);
+    resultCode = mockMockSms.PreUnregisterSMSRecoverListener(userId, true);
     EXPECT_EQ(resultCode, 4194312);
 
     // 3.Mock GetUserIdByCallingUid() 返回非系统用户id 100
@@ -379,7 +379,7 @@ HWTEST(MockSessionManagerServiceTest, UnregisterSMSLiteRecoverListener, TestSize
         .Times(1)
         .WillOnce(Return(100));
     userId = INVALID_USER_ID;
-    resultCode = mockMockSms.UnregisterSMSLiteRecoverListener(userId);
+    resultCode = mockMockSms.PreUnregisterSMSRecoverListener(userId, true);
     EXPECT_EQ(resultCode, ERR_OK);
 }
 
