@@ -221,7 +221,7 @@ static bool ConverSurfaceIdList(napi_env env, std::unique_ptr<Param> &param, nap
         TLOGW(WmsLogTag::DMS, "no surface id list");
         return true;
     }
-    std::vector<unit64_t> persistentIds;
+    std::vector<uint64_t> persistentIds;
     for (uint32_t i = 0; i < size; i++) {
         int64_t persistentId = 0;
         napi_value element = nullptr;
@@ -229,7 +229,7 @@ static bool ConverSurfaceIdList(napi_env env, std::unique_ptr<Param> &param, nap
         if (napi_get_value_int64(env, element, &persistentId) != napi_ok) {
             return false;
         }
-        param->option.surfaceNodesList.push_back(static_cast<unit64_t>(persistentId));
+        param->option.surfaceNodesList.push_back(static_cast<uint64_t>(persistentId));
     }
     return true;
 }

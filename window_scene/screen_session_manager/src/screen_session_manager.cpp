@@ -10748,7 +10748,7 @@ std::shared_ptr<Media::PixelMap> ScreenSessionManager::GetScreenCapture(const Ca
         oss << captureOption.surfaceNodesList_[i] << ", ";
     }
 
-    TLOGI(WmsLogTag:DMS, "zhao capture option isNeedNotify=%{public}d isNeedPointer=%{public}d  surfaceList=%{public}s",
+    TLOGI(WmsLogTag::DMS, "zhao capture option isNeedNotify=%{public}d isNeedPointer=%{public}d  surfaceList=%{public}s",
         captureOption.isNeedNotify_, captureOption.isNeedPointer_, oss.str().c_str());
         auto res = GetScreenSnapshot(captureOption.displayId_, false, false, captureOption.surfaceNodesList_);
     AddPermissionUsedRecord(CUSTOM_SCREEN_CAPTURE_PERMISSION,
