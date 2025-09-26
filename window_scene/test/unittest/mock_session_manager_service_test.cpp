@@ -419,31 +419,78 @@ HWTEST(MockSessionManagerServiceTest, NotifySceneBoardAvailable, TestSize.Level1
 }
 
 /**
- * @tc.name: NotifySceneBoardAvailableToSystemAppClient
+ * @tc.name: NotifySceneBoardAvailableToSystemAppClient01
  * @tc.desc: test the function of NotifySceneBoardAvailableToSystemAppClient
  * @tc.type: FUNC
  */
-HWTEST(MockSessionManagerServiceTest, NotifySceneBoardAvailableToSystemAppClient, TestSize.Level1)
+HWTEST(MockSessionManagerServiceTest, NotifySceneBoardAvailableToSystemAppClient01, TestSize.Level1)
 {
     int32_t userId = 100;
     MockMockSessionManagerService mockMockSms;
-    mockMockSms.NotifySceneBoardAvailableToSystemAppClient(userId);
+    mockMockSms.NotifySceneBoardAvailableToSystemAppClient(userId, false);
 
     mockMockSms.userId2ScreenIdMap_[100] = 0;
     std::map<int32_t, sptr<ISessionManagerServiceRecoverListener>> systemAppSmsRecoverListenerMap;
     systemAppSmsRecoverListenerMap[999090] = nullptr;
-    mockMockSms.systemAppSmsRecoverListenerMap_[0] = systemAppSmsRecoverListenerMap;
-    mockMockSms.NotifySceneBoardAvailableToSystemAppClient(userId);
+    mockMockSms.systemAppRecoverListenerMap_[0] = systemAppSmsRecoverListenerMap;
+    mockMockSms.NotifySceneBoardAvailableToSystemAppClient(userId, false);
 
     mockMockSms.sessionManagerServiceMap_[100] = sptr<IRemoteObjectMocker>::MakeSptr();
     sptr<IRemoteObject> mockRemoteObject = sptr<IRemoteObjectMocker>::MakeSptr();
     systemAppSmsRecoverListenerMap[999090] = iface_cast<ISessionManagerServiceRecoverListener>(mockRemoteObject);
-    mockMockSms.systemAppSmsRecoverListenerMap_[0] = systemAppSmsRecoverListenerMap;
-    mockMockSms.NotifySceneBoardAvailableToSystemAppClient(userId);
+    mockMockSms.systemAppRecoverListenerMap_[0] = systemAppSmsRecoverListenerMap;
+    mockMockSms.NotifySceneBoardAvailableToSystemAppClient(userId, false);
 }
 
 /**
- * @tc.name: NotifySceneBoardAvailableToClient
+ * @tc.name: NotifySceneBoardAvailableToClient01
+ * @tc.desc: test the function of NotifySceneBoardAvailableToClient
+ * @tc.type: FUNC
+ */
+HWTEST(MockSessionManagerServiceTest, NotifySceneBoardAvailableToClient01, TestSize.Level1)
+{
+    int32_t userId = 100;
+    MockMockSessionManagerService mockMockSms;
+    mockMockSms.NotifySceneBoardAvailableToClient(userId, false);
+
+    std::map<int32_t, sptr<ISessionManagerServiceRecoverListener>> smsRecoverListenerMap;
+    smsRecoverListenerMap[999090] = nullptr;
+    mockMockSms.recoverListenerMap_[userId] = smsRecoverListenerMap;
+    mockMockSms.NotifySceneBoardAvailableToClient(userId, false);
+
+    mockMockSms.sessionManagerServiceMap_[100] = sptr<IRemoteObjectMocker>::MakeSptr();
+    sptr<IRemoteObject> mockRemoteObject = sptr<IRemoteObjectMocker>::MakeSptr();
+    smsRecoverListenerMap[999090] = iface_cast<ISessionManagerServiceRecoverListener>(mockRemoteObject);
+    mockMockSms.recoverListenerMap_[userId] = smsRecoverListenerMap;
+    mockMockSms.NotifySceneBoardAvailableToClient(userId, false);
+}
+
+/**
+ * @tc.name: NotifySceneBoardAvailableToSystemAppClient02 // use lite
+ * @tc.desc: test the function of NotifySceneBoardAvailableToSystemAppClient
+ * @tc.type: FUNC
+ */
+HWTEST(MockSessionManagerServiceTest, NotifySceneBoardAvailableToSystemAppClient02, TestSize.Level1)
+{
+    int32_t userId = 100;
+    MockMockSessionManagerService mockMockSms;
+    mockMockSms.NotifySceneBoardAvailableToSystemAppClient(userId, true);
+
+    mockMockSms.userId2ScreenIdMap_[100] = 0;
+    std::map<int32_t, sptr<ISessionManagerServiceRecoverListener>> systemAppSmsLiteRecoverListenerMap;
+    systemAppSmsLiteRecoverListenerMap[999090] = nullptr;
+    mockMockSms.liteSystemAppRecoverListenerMap_[0] = systemAppSmsLiteRecoverListenerMap;
+    mockMockSms.NotifySceneBoardAvailableToSystemAppClient(userId, true);
+
+    mockMockSms.sessionManagerServiceMap_[100] = sptr<IRemoteObjectMocker>::MakeSptr();
+    sptr<IRemoteObject> mockRemoteObject = sptr<IRemoteObjectMocker>::MakeSptr();
+    systemAppSmsLiteRecoverListenerMap[999090] = iface_cast<ISessionManagerServiceRecoverListener>(mockRemoteObject);
+    mockMockSms.liteSystemAppRecoverListenerMap_[0] = systemAppSmsLiteRecoverListenerMap;
+    mockMockSms.NotifySceneBoardAvailableToSystemAppClient(userId, true);
+}
+
+/**
+ * @tc.name: NotifySceneBoardAvailableToClient02 // use lite
  * @tc.desc: test the function of NotifySceneBoardAvailableToClient
  * @tc.type: FUNC
  */
@@ -451,65 +498,18 @@ HWTEST(MockSessionManagerServiceTest, NotifySceneBoardAvailableToClient, TestSiz
 {
     int32_t userId = 100;
     MockMockSessionManagerService mockMockSms;
-    mockMockSms.NotifySceneBoardAvailableToClient(userId);
-
-    std::map<int32_t, sptr<ISessionManagerServiceRecoverListener>> smsRecoverListenerMap;
-    smsRecoverListenerMap[999090] = nullptr;
-    mockMockSms.smsRecoverListenerMap_[userId] = smsRecoverListenerMap;
-    mockMockSms.NotifySceneBoardAvailableToClient(userId);
-
-    mockMockSms.sessionManagerServiceMap_[100] = sptr<IRemoteObjectMocker>::MakeSptr();
-    sptr<IRemoteObject> mockRemoteObject = sptr<IRemoteObjectMocker>::MakeSptr();
-    smsRecoverListenerMap[999090] = iface_cast<ISessionManagerServiceRecoverListener>(mockRemoteObject);
-    mockMockSms.smsRecoverListenerMap_[userId] = smsRecoverListenerMap;
-    mockMockSms.NotifySceneBoardAvailableToClient(userId);
-}
-
-/**
- * @tc.name: NotifySceneBoardAvailableToSystemAppLiteClient
- * @tc.desc: test the function of NotifySceneBoardAvailableToSystemAppLiteClient
- * @tc.type: FUNC
- */
-HWTEST(MockSessionManagerServiceTest, NotifySceneBoardAvailableToSystemAppLiteClient, TestSize.Level1)
-{
-    int32_t userId = 100;
-    MockMockSessionManagerService mockMockSms;
-    mockMockSms.NotifySceneBoardAvailableToSystemAppLiteClient(userId);
-
-    mockMockSms.userId2ScreenIdMap_[100] = 0;
-    std::map<int32_t, sptr<ISessionManagerServiceRecoverListener>> systemAppSmsLiteRecoverListenerMap;
-    systemAppSmsLiteRecoverListenerMap[999090] = nullptr;
-    mockMockSms.systemAppSmsLiteRecoverListenerMap_[0] = systemAppSmsLiteRecoverListenerMap;
-    mockMockSms.NotifySceneBoardAvailableToSystemAppLiteClient(userId);
-
-    mockMockSms.sessionManagerServiceMap_[100] = sptr<IRemoteObjectMocker>::MakeSptr();
-    sptr<IRemoteObject> mockRemoteObject = sptr<IRemoteObjectMocker>::MakeSptr();
-    systemAppSmsLiteRecoverListenerMap[999090] = iface_cast<ISessionManagerServiceRecoverListener>(mockRemoteObject);
-    mockMockSms.systemAppSmsLiteRecoverListenerMap_[0] = systemAppSmsLiteRecoverListenerMap;
-    mockMockSms.NotifySceneBoardAvailableToSystemAppLiteClient(userId);
-}
-
-/**
- * @tc.name: NotifySceneBoardAvailableToLiteClient
- * @tc.desc: test the function of NotifySceneBoardAvailableToLiteClient
- * @tc.type: FUNC
- */
-HWTEST(MockSessionManagerServiceTest, NotifySceneBoardAvailableToLiteClient, TestSize.Level1)
-{
-    int32_t userId = 100;
-    MockMockSessionManagerService mockMockSms;
-    mockMockSms.NotifySceneBoardAvailableToLiteClient(userId);
+    mockMockSms.NotifySceneBoardAvailableToClient(userId, true);
 
     std::map<int32_t, sptr<ISessionManagerServiceRecoverListener>> smsLiteRecoverListenerMap;
     smsLiteRecoverListenerMap[999090] = nullptr;
-    mockMockSms.smsLiteRecoverListenerMap_[userId] = smsLiteRecoverListenerMap;
-    mockMockSms.NotifySceneBoardAvailableToLiteClient(userId);
+    mockMockSms.liteRecoverListenerMap_[userId] = smsLiteRecoverListenerMap;
+    mockMockSms.NotifySceneBoardAvailableToClient(userId, true);
 
     mockMockSms.sessionManagerServiceMap_[100] = sptr<IRemoteObjectMocker>::MakeSptr();
     sptr<IRemoteObject> mockRemoteObject = sptr<IRemoteObjectMocker>::MakeSptr();
     smsLiteRecoverListenerMap[999090] = iface_cast<ISessionManagerServiceRecoverListener>(mockRemoteObject);
-    mockMockSms.smsLiteRecoverListenerMap_[userId] = smsLiteRecoverListenerMap;
-    mockMockSms.NotifySceneBoardAvailableToLiteClient(userId);
+    mockMockSms.liteRecoverListenerMap_[userId] = smsLiteRecoverListenerMap;
+    mockMockSms.NotifySceneBoardAvailableToClient(userId, true);
 }
 
 /**
