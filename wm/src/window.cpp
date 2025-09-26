@@ -100,7 +100,9 @@ sptr<Window> Window::Create(const std::string& windowName, sptr<WindowOption>& o
     }
     option->SetWindowName(windowName);
     if (SceneBoardJudgement::IsSceneBoardEnabled()) {
-        return CreateWindowWithSession(option, context, errCode, nullptr, "", false, rsUiContext);
+        auto connectToRender = RSInterfaces::GetInstance().GetConnectToRenderToken(option->GetDisplayId());
+        WLOGFE("chu: window::Create 1 connectToRender is %{public}p", connectToRender.GetRefPtr());
+        return CreateWindowWithSession(option, context, errCode, nullptr, "", false, rsUiContext, connectToRender);
     }
     if (option->GetOnlySupportSceneBoard()) {
         errCode = WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
