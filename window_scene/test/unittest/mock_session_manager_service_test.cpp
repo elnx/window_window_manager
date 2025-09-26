@@ -216,35 +216,35 @@ HWTEST(MockSessionManagerServiceTest, GetSessionManagerServiceByUserId, TestSize
 }
 
 /**
- * @tc.name: RegisterSMSRecoverListener
+ * @tc.name: RegisterSMSRecoverListener01 // set isLite is false
  * @tc.desc: test the function of RegisterSMSRecoverListener
  * @tc.type: FUNC
  */
-HWTEST(MockSessionManagerServiceTest, RegisterSMSRecoverListener, TestSize.Level1)
+HWTEST(MockSessionManagerServiceTest, RegisterSMSRecoverListener01, TestSize.Level1)
 {
     MockMockSessionManagerService mockMockSms;
     sptr<IRemoteObject> listener = nullptr;
     int32_t userId = 100;
-    // 1. listener 为 nullptr
-    ErrCode resultCode = mockMockSms.RegisterSMSRecoverListener(listener, userId);
+    // 1. listener is null
+    ErrCode resultCode = mockMockSms.RegisterSMSRecoverListener(listener, userId, false);
     EXPECT_EQ(resultCode, ERR_INVALID_VALUE);
 
-    // 2.Mock GetUserIdByCallingUid() 返回系统用户id 0
+    // 2.Mock GetUserIdByCallingUid() return system userId 0
     EXPECT_CALL(mockMockSms, GetUserIdByCallingUid())
         .Times(1)
         .WillOnce(Return(0));
     listener = sptr<IRemoteObjectMocker>::MakeSptr();
     userId = INVALID_USER_ID;
-    resultCode = mockMockSms.RegisterSMSRecoverListener(listener, userId);
+    resultCode = mockMockSms.RegisterSMSRecoverListener(listener, userId, false);
     EXPECT_EQ(resultCode, ERR_OK);
-    
-    // 3.Mock GetUserIdByCallingUid() 返回系统用户id 0
+
+    // 2.Mock GetUserIdByCallingUid() return system userId 0
     EXPECT_CALL(mockMockSms, GetUserIdByCallingUid())
         .Times(1)
         .WillOnce(Return(0));
     listener = sptr<IRemoteObjectMocker>::MakeSptr();
     userId = 100;
-    resultCode = mockMockSms.RegisterSMSRecoverListener(listener, userId);
+    resultCode = mockMockSms.RegisterSMSRecoverListener(listener, userId, false);
     EXPECT_EQ(resultCode, 4194312);
 
     // 4.Mock GetUserIdByCallingUid() 返回非系统用户id 100
@@ -253,7 +253,7 @@ HWTEST(MockSessionManagerServiceTest, RegisterSMSRecoverListener, TestSize.Level
         .WillOnce(Return(100));
     listener = sptr<IRemoteObjectMocker>::MakeSptr();
     userId = INVALID_USER_ID;
-    resultCode = mockMockSms.RegisterSMSRecoverListener(listener, userId);
+    resultCode = mockMockSms.RegisterSMSRecoverListener(listener, userId, false);
     EXPECT_EQ(resultCode, ERR_WOULD_BLOCK);
 }
 
