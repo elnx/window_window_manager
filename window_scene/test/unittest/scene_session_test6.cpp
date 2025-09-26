@@ -1290,6 +1290,30 @@ HWTEST_F(SceneSessionTest6, SetWindowTransitionAnimation, Function | SmallTest |
 }
 
 /**
+ * @tc.name: SetResizeAnimationConfig01
+ * @tc.desc: SetResizeAnimationConfig01
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, SetResizeAnimationConfig01, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "SetResizeAnimationConfig01";
+    info.bundleName_ = "SetResizeAnimationConfig01";
+    sptr<SceneSession> sceneSession = sptr<MainSession>::MakeSptr(info, nullptr);
+ 
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    property->SetWindowType(WindowType::WINDOW_TYPE_GLOBAL_SEARCH);
+    sceneSession->SetSessionProperty(property);
+    ResizeAnimationConfig animationConfig;
+    animationConfig.delay = 0;
+    animationConfig.duration = 300;
+    animationConfig.curve = WindowAnimationCurve::LINEAR;
+    animationConfig.param = {0.0f, 0.0f, 0.0f, 0.0f};
+    auto result = sceneSession->SetResizeAnimationConfig(animationConfig);
+    EXPECT_EQ(result, WSError::WS_OK);
+}
+
+/**
  * @tc.name: SetSupportEnterWaterfallMode
  * @tc.desc: SetSupportEnterWaterfallMode
  * @tc.type: FUNC

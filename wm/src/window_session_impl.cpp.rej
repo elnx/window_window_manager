@@ -1,0 +1,10 @@
+diff a/wm/src/window_session_impl.cpp b/wm/src/window_session_impl.cpp	(rejected hunks)
+@@ -1087,6 +1087,8 @@ WSError WindowSessionImpl::UpdateRect(const WSRect& rect, SizeChangeReason reaso
+         wmReason == WindowSizeChangeReason::SNAPSHOT_ROTATION)) {
+         postTaskDone_ = false;
+         UpdateRectForRotation(wmRect, preRect, wmReason, config, avoidAreas);
++    } else if (wmReason == WindowSizeChangeReason::RESIZE_WITH_ANIMATION) {
++        UpdateRectForResizeAnimation(wmRect, preRect, wmReason, config, avoidAreas);
+     } else if (handler_ != nullptr && wmReason == WindowSizeChangeReason::PAGE_ROTATION) {
+         UpdateRectForPageRotation(wmRect, preRect, wmReason, config, avoidAreas);
+     } else {

@@ -6771,6 +6771,16 @@ WSError SceneSession::OnContainerModalEvent(const std::string& eventName, const 
     return WSError::WS_OK;
 }
 
+WSError SceneSession::SetResizeAnimationConfig(ResizeAnimationConfig animationConfig)
+{
+    TLOGI(WmsLogTag::WMS_LAYOUT_PC, "SetResizeAnimationConfig");
+    sceneAnimationConfig_.animationDelay_ = animationConfig.delay;
+    sceneAnimationConfig_.animationDuration_ = animationConfig.duration;
+    sceneAnimationConfig_.animationParam_ = animationConfig.param;
+    sceneAnimationConfig_.animationCurve_ = animationConfig.curve;
+    return WSError::WS_OK;
+}
+
 void SceneSession::RegisterSetLandscapeMultiWindowFunc(NotifyLandscapeMultiWindowSessionFunc&& callback)
 {
     PostTask([weakThis = wptr(this), callback = std::move(callback), where = __func__] {

@@ -1,0 +1,13 @@
+diff a/window_scene/test/unittest/session_stage_proxy_test.cpp b/window_scene/test/unittest/session_stage_proxy_test.cpp	(rejected hunks)
+@@ -113,7 +113,10 @@ HWTEST_F(SessionStageProxyTest, UpdateRect, TestSize.Level1)
+     WSRect rect;
+     SizeChangeReason reason = SizeChangeReason::UNDEFINED;
+     ASSERT_TRUE((sessionStage_ != nullptr));
+-    WSError res = sessionStage_->UpdateRect(rect, reason);
++    std::shared_ptr<RSTransaction> rsTransaction = std::make_shared<RSTransaction>();
++    SceneAnimationConfig config { rsTransaction, ROTATE_ANIMATION_DURATION,
++        0, WindowAnimationCurve::LINEAR, {0.0f, 0.0f, 0.0f, 0.0f } };
++    WSError res = sessionStage_->UpdateRect(rect, reason, config);
+     ASSERT_EQ(WSError::WS_OK, res);
+ }
+ 
