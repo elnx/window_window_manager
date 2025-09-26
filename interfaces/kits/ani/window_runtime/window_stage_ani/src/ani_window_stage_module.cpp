@@ -28,7 +28,7 @@ using namespace OHOS::Rosen;
 static ani_object WindowStageCreate(ani_env* env, ani_long scene)
 {
     std::shared_ptr<WindowScene> scenePtr;
-    return CreateAniWindowStage(env, scenePtr); // just for test
+    return CreateAniWindowStage(env, scenePtr);
 }
 
 static ani_ref WindowGetMainWindow(ani_env* env, ani_object obj, ani_long nativeObj)
@@ -112,7 +112,6 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
     }
     *result = ANI_VERSION_1;
 
-    // just for test
     ani_namespace ns;
     if ((ret = env->FindNamespace("L@ohos/window/window;", &ns)) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] find ns %{public}u", ret);
