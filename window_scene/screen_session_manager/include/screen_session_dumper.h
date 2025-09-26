@@ -68,6 +68,7 @@ private:
     void ShowIllegalArgsInfo();
     void SetMotionSensorValue(std::string input);
     void SetRotationLockedValue(std::string input);
+    void SetSecondaryReflexionValue(std::string input);
     void SetEnterOrExitTentMode(std::string input);
     void SetHoverStatusChange(std::string input);
     void SetSuperFoldStatusChange(std::string input);

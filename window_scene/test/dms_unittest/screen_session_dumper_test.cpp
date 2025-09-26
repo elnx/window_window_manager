@@ -1206,25 +1206,32 @@ HWTEST_F(ScreenSessionDumperTest, TriggerSecondarySensor01, TestSize.Level1)
     }
     std::vector<std::u16string> args = {u"-h"};
     sptr<ScreenSessionDumper> dumper = new ScreenSessionDumper(1, args);
+    // unregister hall
+    dumper->SetHallAndPostureStatus("-registerhall,0");
     dumper->TriggerSecondarySensor("posture:178,180,0/hall:1,1");
     FoldStatus status = ScreenSessionManager::GetInstance().GetFoldStatus();
     EXPECT_EQ(status, FoldStatus::FOLD_STATE_EXPAND_WITH_SECOND_EXPAND);
 
+    usleep(5 * SLEEP_TIME_US);
     dumper->TriggerSecondarySensor("posture:93,180,0/hall:1,1");
     status = ScreenSessionManager::GetInstance().GetFoldStatus();
     EXPECT_EQ(status, FoldStatus::FOLD_STATE_HALF_FOLDED_WITH_SECOND_EXPAND);
 
+    usleep(5 * SLEEP_TIME_US);
     dumper->TriggerSecondarySensor("posture:150,88,0/hall:1,1");
     status = ScreenSessionManager::GetInstance().GetFoldStatus();
     EXPECT_EQ(status, FoldStatus::FOLD_STATE_EXPAND_WITH_SECOND_HALF_FOLDED);
 
+    usleep(5 * SLEEP_TIME_US);
     dumper->TriggerSecondarySensor("posture:3,88,0/hall:1,1");
     status = ScreenSessionManager::GetInstance().GetFoldStatus();
     EXPECT_EQ(status, FoldStatus::FOLD_STATE_FOLDED_WITH_SECOND_HALF_FOLDED);
 
+    usleep(5 * SLEEP_TIME_US);
     dumper->TriggerSecondarySensor("posture:88,3,0/hall:1,0");
     status = ScreenSessionManager::GetInstance().GetFoldStatus();
     EXPECT_EQ(status, FoldStatus::HALF_FOLD);
+    dumper->SetHallAndPostureStatus("-registerhall,1");
 }
 
 /**
@@ -1397,6 +1404,40 @@ HWTEST_F(ScreenSessionDumperTest, SetDuringCallState, TestSize.Level1)
     dumper->dumpInfo_ = "";
     dumper->SetDuringCallState("-duringcallstate,3");
     EXPECT_TRUE(g_errLog.find("param is invalid") != std::string::npos);
+    LOG_SetCallback(nullptr);
+}
+
+/**
+ * @tc.name: SetReflexState
+ * @tc.desc: test function : SetReflexState
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionDumperTest, SetReflexState, TestSize.leve1)
+{
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+    int fd = 1;
+    std::vector<std::u16string> args = {u"-h"};
+    sptr<ScreenSessionDumper> dumper = new ScreenSessionDumper(fd, args);
+
+    dumper->SetSecondaryReflexionValue("-reflex,1");
+    EXPECT_TRUE(g_errLog.find("set Reflexion: 1") != std::string::npos);
+
+    dumper->SetSecondaryReflexionValue("-reflex,0");
+    EXPECT_TRUE(g_errLog.find("set Reflexion: 0") != std::string::npos);
+
+    // no ,
+    dumper->SetSecondaryReflexionValue("-reflex,abc");
+    EXPECT_TRUE(g_errLog.find("is not one digit") != std::string::npos);
+
+    // the value is too long
+    dumper->SetSecondaryReflexionValue("-reflex,9");
+    EXPECT_TRUE(g_errLog.find("the value is more than 1") != std::string::npos);
+    
+    //value is not number
+    dumper->SetSecondaryReflexionValue("-reflex,a");
+    EXPECT_TRUE(g_errLog.find("string is not digit") != std::string::npos);
+
     LOG_SetCallback(nullptr);
 }
 

@@ -67,6 +67,7 @@ const std::string ARG_SET_POSTURE_HALL = "-posture";
 const std::string ARG_SET_POSTURE_HALL_STATUS = "-registerhall"; // 关闭开合sensor报值
 const std::string ARG_SET_SECONDARY_FOLD_STATUS = "-secondary";
 const std::string ARG_CHANGE_OUTER_CMD = "outer";
+const std::string ARG_SET_REFLEX_FOLD_STATUS = "-reflex";
 const std::string ANGLE_STR = "angle";
 const std::string HALL_STR = "hall";
 const std::string ARG_SET_LANDSCAPE_LOCK = "-landscapelock";
@@ -250,6 +251,8 @@ void ScreenSessionDumper::ExecuteInjectCmd2()
         SetLandscapeLock(params_[0]);
     } else if (params_[0].find(ARG_SET_DURINGCALL_STATE) != std::string::npos) {
         SetDuringCallState(params_[0]);
+    } else if (params_[0].find(ARG_SET_REFLEX_FOLD_STATUS) != std::string::npos) {
+        SetSecondaryReflexionValue(params_[0]);
     }
 }
 
@@ -730,6 +733,30 @@ void ScreenSessionDumper::ShowNotifyFoldStatusChangedInfo()
     }
 }
 
+void ScreenSessionDumper::SetSecondaryReflexionValue(std::string input)
+{
+    size_t commaPos = input.find_last_of(',');
+    if ((commaPos != std::string::npos) && (input.substr(0, commaPos) == ARG_SET_REFLEX_FOLD_STATUS)) {
+        std::string valueStr = input.substr(commaPos + 1);
+        if (valueStr.size() != 1) {
+            TLOGE(WmsLogTag::DMS, "set Reflexion error: %{public}s, string is not one digit", valueStr.c_str());
+            return;
+        }
+        if (!std::isdigit(valueStr[0])) {
+            TLOGE(WmsLogTag::DMS, "set Reflexion error: %{public}s, string is not digit", valueStr.c_str());
+            return;
+        }
+        int32_t value = std::stoi(valueStr);
+        if (value > 1) {
+            TLOGE(WmsLogTag::DMS, "set Reflexion error: %{public}d, the value is more than 1", value);
+            return;
+        }
+        bool isReflex = static_cast<bool>(value);
+        ScreenSessionManager::GetInstance().OnSecondaryReflexionChange(0, isReflex);
+        TLOGI(WmsLogTag::DMS, "set Reflexion %{public}d", value);
+    }
+}
+
 void ScreenSessionDumper::ShowIllegalArgsInfo()
 {
     dumpInfo_.append("The arguments are illegal and you can enter '-h' for help.");
@@ -946,6 +973,10 @@ void ScreenSessionDumper::SetHallAndPostureStatus(std::string input)
             if (FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
                 SuperFoldSensorManager::GetInstance().RegisterPostureCallback();
                 SuperFoldSensorManager::GetInstance().RegisterHallCallback();
+            } else if (FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()) {
+                SecondaryFoldSensorManager::GetInstance().RegisterHallCallback();
+                SecondaryFoldSensorManager::GetInstance().RegisterPostureCallback();
+                ScreenSensorConnector::SubscribeRotationSensor();
             } else {
                 FoldScreenSensorManager::GetInstance().RegisterHallCallback();
                 FoldScreenSensorManager::GetInstance().RegisterPostureCallback();
@@ -955,6 +986,10 @@ void ScreenSessionDumper::SetHallAndPostureStatus(std::string input)
             if (FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
                 SuperFoldSensorManager::GetInstance().UnregisterPostureCallback();
                 SuperFoldSensorManager::GetInstance().UnregisterHallCallback();
+            } else if (FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()) {
+                SecondaryFoldSensorManager::GetInstance().UnRegisterHallCallback();
+                SecondaryFoldSensorManager::GetInstance().UnRegisterPostureCallback();
+                ScreenSensorConnector::UnSubscribeRotationSensor();
             } else {
                 FoldScreenSensorManager::GetInstance().UnRegisterHallCallback();
                 FoldScreenSensorManager::GetInstance().UnRegisterPostureCallback();
