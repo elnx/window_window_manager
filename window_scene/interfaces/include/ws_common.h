@@ -537,7 +537,6 @@ enum class SizeChangeReason : uint32_t {
     DRAG_START,
     DRAG_END,
     RESIZE,
-    RESIZE_WITH_ANIMATION,
     MOVE,
     MOVE_WITH_ANIMATION,
     HIDE,
@@ -985,7 +984,7 @@ struct SceneAnimationConfig : public Parcelable {
     uint32_t animationDelay_ = 0;
     WindowAnimationCurve animationCurve_ = WindowAnimationCurve::LINEAR;
     std::array<float, ANIMATION_PARAM_SIZE> animationParam_ = {0.0f, 0.0f, 0.0f, 0.0f};
-    SceneAnimationConfig() = default; 
+    SceneAnimationConfig() = default;
     SceneAnimationConfig(
         std::shared_ptr<RSTransaction> rsTransaction,
         int32_t animationDuration,
@@ -998,7 +997,8 @@ struct SceneAnimationConfig : public Parcelable {
           animationCurve_(animationCurve),
           animationParam_(animationParam) {}
 
-    bool Marshalling(Parcel& parcel) const override {
+    bool Marshalling(Parcel& parcel) const override
+    {
         bool hasTransaction = (rsTransaction_ != nullptr);
         if (!parcel.WriteBool(hasTransaction)) {
             return false;
@@ -1011,7 +1011,8 @@ struct SceneAnimationConfig : public Parcelable {
         }
         return true;
     }
-    static SceneAnimationConfig* Unmarshalling(Parcel& parcel) {
+    static SceneAnimationConfig* Unmarshalling(Parcel& parcel)
+    {
         auto config = new SceneAnimationConfig();
         bool hasTransaction = false;
         int32_t animationDuration;
