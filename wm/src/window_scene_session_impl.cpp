@@ -1528,9 +1528,9 @@ void WindowSceneSessionImpl::UpdateWindowSizeLimits()
     newLimitsVP = newLimits;
     newLimitsVP.isVirtualPixel_ = true;
     newLimitsVP.maxWidth = newLimits.maxWidth / virtualPixelRatio;
-    newLimitsVP.maxWidth = newLimits.maxWidth / virtualPixelRatio;
-    newLimitsVP.maxWidth = newLimits.maxWidth / virtualPixelRatio;
-    newLimitsVP.maxWidth = newLimits.maxWidth / virtualPixelRatio;
+    newLimitsVP.maxHeight_ = newLimits.maxHeight_ / virtualPixelRatio;
+    newLimitsVP.minWidth_ = newLimits.minWidth_ / virtualPixelRatio;
+    newLimitsVP.minHeight_ = newLimits.minHeight_ / virtualPixelRatio;
 
     property_->SetWindowLimits(newLimits);
     property_->SetWindowLimitsVP(newLimitsVP);
