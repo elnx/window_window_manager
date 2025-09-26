@@ -1847,7 +1847,7 @@ struct WindowLimits {
         std::ostringstream oss;
         oss << "[" << maxWidth_ << " " << maxHeight_ << " " << minWidth_ << " " << minHeight_
             << " " << std::fixed << std::setprecision(precision) << maxRatio_ << " " << minRatio_
-            << " " << vpRatio_ << " " << std::boolalpha << isVirtualPixel << "]";
+            << " " << vpRatio_ << " " << std::boolalpha << isVirtualPixel_ << "]";
         return oss.str();
     }
 };
