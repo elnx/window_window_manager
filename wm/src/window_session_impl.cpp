@@ -1571,7 +1571,7 @@ WSError WindowSessionImpl::UpdateDisplayId(uint64_t displayId)
     return WSError::WS_OK;
 }
 
-WSError UpdateFocus(const sptr<FocusNotifyInfo>& focusNotifyInfo, bool isFocused)
+WSError WindowSessionImpl::UpdateFocus(const sptr<FocusNotifyInfo>& focusNotifyInfo, bool isFocused)
 {
     if (focusNotifyInfo == nullptr || !focusNotifyInfo->isSyncNotify_) {
         UpdateFocusState(isFocused);
@@ -2629,7 +2629,8 @@ bool WindowSessionImpl::GetExclusivelyHighlighted() const
     return isExclusivelyHighlighted;
 }
 
-WSError NotifyHighlightChange(const sptr<HighlightNotifyInfo>& highlightNotifyInfo, bool isHighlight)
+/** @note @window.focus */
+WSError WindowSessionImpl::NotifyHighlightChange(const sptr<HighlightNotifyInfo>& highlightNotifyInfo, bool isHighlight)
 {
     if (highlightNotifyInfo == nullptr || !highlightNotifyInfo->isSyncNotify_) {
         NotifyHighlightChange(isHighlight);
@@ -2639,7 +2640,7 @@ WSError NotifyHighlightChange(const sptr<HighlightNotifyInfo>& highlightNotifyIn
         TLOGI(WmsLogTag::WMS_FOCUS, "focus: %{public}u, id: %{public}d", isFocused, GetPersistentId());
         return WSError::WS_OK;
     }
-    updateHighlightTimeStamp_.store(timeStamp);
+    updateHighlightTimeStamp_.store(highlightNotifyInfo->timeStamp_);
     for (auto unHighlightWindowId : highlightNotifyInfo->notHighlightIds_) {
         if (!isHighlight && unHighlightWindowId == GetWindowId()) {
             NotifyHighlightChange(isHighlight);
