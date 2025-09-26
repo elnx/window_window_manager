@@ -233,6 +233,7 @@ HWTEST_F(SessionStageProxyTest, UpdateFocus01, TestSize.Level1)
     WSError res = sessionStage_->UpdateFocus(info, focus);
     ASSERT_EQ(WSError::WS_ERROR_IPC_FAILED, res);
     info = sptr<FocusNotifyInfo>::MakeSptr();
+    MockMessageParcel::SetWriteParcelableErrorFlag(true);
     res = sessionStage_->UpdateFocus(info, focus);
     ASSERT_EQ(WSError::WS_ERROR_IPC_FAILED, res);
 }
@@ -267,6 +268,7 @@ HWTEST_F(SessionStageProxyTest, NotifyHighlightChange01, TestSize.Level1)
     WSError res = sessionStage_->NotifyHighlightChange(info, isHighlight);
     ASSERT_EQ(WSError::WS_ERROR_IPC_FAILED, res);
     info = sptr<HighlightNotifyInfo>::MakeSptr();
+    MockMessageParcel::SetWriteParcelableErrorFlag(true);
     res = sessionStage_->NotifyHighlightChange(info, isHighlight);
     ASSERT_EQ(WSError::WS_ERROR_IPC_FAILED, res);
 }

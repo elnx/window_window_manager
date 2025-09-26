@@ -8265,7 +8265,7 @@ void SceneSessionManager::SetHighlightSessionIds(const sptr<SceneSession>& scene
                     TLOGE(WmsLogTag::WMS_FOCUS, "session is nullptr");
                     return false;
                 }
-                return session->GetPersistentId() != persistentId &&
+                return sceneSession->GetPersistentId() != persistentId &&
                     session->GetCallingPid() == sceneSession->GetCallingPid();
             });
         auto highlightNotifyInfo = sptr<HighlightNotifyInfo>::MakeSptr(timeStamp, highlightIdVector,
@@ -8350,6 +8350,7 @@ void SceneSessionManager::NotifyFocusStatus(const sptr<SceneSession>& focusedSes
         TLOGE(WmsLogTag::WMS_FOCUS, "focus group is nullptr");
         return;
     }
+    auto sceneSession = isFocused ? nextSession : focusedSession;
     int32_t persistentId = sceneSession->GetPersistentId();
 
     TLOGI(WmsLogTag::WMS_FOCUS,
@@ -8383,7 +8384,7 @@ void SceneSessionManager::NotifyFocusStatus(const sptr<SceneSession>& focusedSes
     auto focusNotifyInfo = sptr<FocusNotifyInfo>::MakeSptr(focusGroup->GetUpdateFocusTimeStamp(), focusedSessionId,
         nextSessionId, isSyncNotify);
     if (focusedSession && nextSession) {
-        focusNotifyInfo->isSyncNotify_ = focusedSession->GetCallingPid() == nextSessionId->GetCallingPid() &&
+        focusNotifyInfo->isSyncNotify_ = focusedSession->GetCallingPid() == nextSession->GetCallingPid() &&
             !focusGroup->GetNeedBlockNotifyFocusStatusUntilForeground();
     }
     sceneSession->NotifyFocusStatus(focusNotifyInfo, isFocused);

@@ -20,10 +20,10 @@
 #include <list>
 #include <map>
 #include "common/include/window_session_property.h"
-#include "interfaces/include/ws_common.h"
-#include "occupied_area_change_info.h"
 #include "focus_notify_info.h"
 #include "highlight_notify_info.h"
+#include "interfaces/include/ws_common.h"
+#include "occupied_area_change_info.h"
 
 namespace OHOS::MMI {
 class PointerEvent;

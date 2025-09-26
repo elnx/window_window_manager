@@ -57,8 +57,8 @@ public:
     static FocusNotifyInfo* Unmarshalling(Parcel& parcel)
     {
         auto focusNotifyInfo = new FocusNotifyInfo();
-        bool res = parcel.ReadInt32(focusNotifyInfo->timeStamp_) &&
-            parcel.ReadUint64(focusNotifyInfo->unfocusWindowId_) && parcel.ReadInt32(focusNotifyInfo->focusWindowId_) &&
+        bool res = parcel.ReadInt64(focusNotifyInfo->timeStamp_) &&
+            parcel.ReadInt32(focusNotifyInfo->unfocusWindowId_) && parcel.ReadInt32(focusNotifyInfo->focusWindowId_) &&
             parcel.ReadBool(focusNotifyInfo->isSyncNotify_);
         if (!res) {
             delete focusNotifyInfo;

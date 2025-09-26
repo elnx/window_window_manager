@@ -59,7 +59,7 @@ public:
         auto highlightNotifyInfo = new HighlightNotifyInfo();
         bool res = parcel.ReadInt64(highlightNotifyInfo->timeStamp_) &&
             parcel.ReadInt32Vector(&highlightNotifyInfo->notHighlightIds_) &&
-            parcel.ReadInt32(highlightNotifyInfo->highlightId_) && parcel.ReadBool(highlightNotifyInfo->uid_);
+            parcel.ReadInt32(highlightNotifyInfo->highlightId_) && parcel.ReadBool(highlightNotifyInfo->isSyncNotify_);
         if (!res) {
             delete highlightNotifyInfo;
             return nullptr;

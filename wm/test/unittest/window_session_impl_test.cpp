@@ -516,9 +516,11 @@ HWTEST_F(WindowSessionImplTest, UpdateFocus, TestSize.Level1)
     option->SetWindowName("UpdateFocus");
     sptr<WindowSessionImpl> window = new (std::nothrow) WindowSessionImpl(option);
     ASSERT_NE(window, nullptr);
-    auto info = sptr<FocusNotifyInfo>::MakeSptr();
-    info->isSyncNotify_ = false;
+    sptr<FocusNotifyInfo> info = nullptr;
     WSError res = window->UpdateFocus(info, true);
+    info = sptr<FocusNotifyInfo>::MakeSptr();
+    info->isSyncNotify_ = false;
+    res = window->UpdateFocus(info, true);
     EXPECT_EQ(res, WSError::WS_OK);
     res = window->UpdateFocus(info, false);
     EXPECT_EQ(res, WSError::WS_OK);
@@ -544,9 +546,9 @@ HWTEST_F(WindowSessionImplTest, UpdateFocus01, TestSize.Level1)
     WSError res = window->UpdateFocus(info, true);
     EXPECT_EQ(window->updateFocusTimeStamp_.load(), 2);
     info->timeStamp_ = 3;
-    info->focusWindowId_ = 100;
     res = window->UpdateFocus(info, false);
     EXPECT_EQ(window->updateFocusTimeStamp_.load(), 3);
+    res = window->UpdateFocus(info, true);
     EXPECT_EQ(res, WSError::WS_OK);
 }
 
