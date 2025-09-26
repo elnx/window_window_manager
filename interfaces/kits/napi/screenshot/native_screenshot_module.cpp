@@ -209,7 +209,8 @@ static void IsNeedPointer(napi_env env, std::unique_ptr<Param> &param, napi_valu
     }
 }
 
-static bool ConverSurfaceIdList(napi_env env, std::unique_ptr<Param> &param, napi_value &argv) {
+static bool ConverSurfaceIdList(napi_env env, std::unique_ptr<Param> &param, napi_value &argv)
+{
     napi_value surfaceIdList;
     napi_status status = napi_get_named_property(env, argv, "surfaceNodesList", &surfaceIdList);
     if (status != napi_ok) {
