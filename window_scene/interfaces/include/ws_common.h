@@ -594,6 +594,7 @@ enum class SessionEvent : uint32_t {
     EVENT_WATERFALL_TO_MAXIMIZE,
     EVENT_COMPATIBLE_TO_MAXIMIZE,
     EVENT_COMPATIBLE_TO_RECOVER,
+    EVENT_MAXIMIZE_FULLSCREEN,
     EVENT_END
 };
 
@@ -1124,13 +1125,19 @@ enum class SnapshotNodeType : uint32_t {
     APP_NODE,
 };
 
-enum class BackgroundReason {
+enum class LifeCycleChangeReason {
     DEFAULT = 0,
 
     /*
      * Expanded to folded on single pocket
      */
     EXPAND_TO_FOLD_SINGLE_POCKET,
+
+    BACK_TO_DESKTOP,
+
+    LAST_SCENE_TRANSFER,
+
+    REASON_END,
 };
 
 enum class AsyncTraceTaskId: int32_t {
