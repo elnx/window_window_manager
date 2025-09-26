@@ -527,55 +527,55 @@ HWTEST(MockSessionManagerServiceTest, NotifyWMSConnected, TestSize.Level1)
 }
 
 /**
- * @tc.name: NotifyWMSConnectionChangedToClient
+ * @tc.name: NotifyWMSConnectionChangedToClient01
  * @tc.desc: test the function of NotifyWMSConnectionChangedToClient
  * @tc.type: FUNC
  */
-HWTEST(MockSessionManagerServiceTest, NotifyWMSConnectionChangedToClient, TestSize.Level1)
+HWTEST(MockSessionManagerServiceTest, NotifyWMSConnectionChangedToClient01, TestSize.Level1)
 {
     int32_t wmsUserId = 100;
     int32_t screenId = 0;
     bool isConnnected = true;
     MockMockSessionManagerService mockMockSms;
-    mockMockSms.NotifyWMSConnectionChangedToClient(wmsUserId, screenId, isConnnected);
+    mockMockSms.NotifyWMSConnectionChangedToClient(wmsUserId, screenId, isConnnected, false);
 
     mockMockSms.userId2ScreenIdMap_[100] = 0;
     std::map<int32_t, sptr<ISessionManagerServiceRecoverListener>> systemAppSmsRecoverListenerMap;
     systemAppSmsRecoverListenerMap[999090] = nullptr;
-    mockMockSms.systemAppSmsRecoverListenerMap_[0] = systemAppSmsRecoverListenerMap;
-    mockMockSms.NotifyWMSConnectionChangedToClient(wmsUserId, screenId, isConnnected);
+    mockMockSms.systemAppRecoverListenerMap_[0] = systemAppSmsRecoverListenerMap;
+    mockMockSms.NotifyWMSConnectionChangedToClient(wmsUserId, screenId, isConnnected, false);
 
     mockMockSms.sessionManagerServiceMap_[100] = sptr<IRemoteObjectMocker>::MakeSptr();
     sptr<IRemoteObject> mockRemoteObject = sptr<IRemoteObjectMocker>::MakeSptr();
     systemAppSmsRecoverListenerMap[999090] = iface_cast<ISessionManagerServiceRecoverListener>(mockRemoteObject);
-    mockMockSms.systemAppSmsRecoverListenerMap_[0] = systemAppSmsRecoverListenerMap;
-    mockMockSms.NotifyWMSConnectionChangedToClient(wmsUserId, screenId, isConnnected);
+    mockMockSms.systemAppRecoverListenerMap_[0] = systemAppSmsRecoverListenerMap;
+    mockMockSms.NotifyWMSConnectionChangedToClient(wmsUserId, screenId, isConnnected, false);
 }
 
 /**
- * @tc.name: NotifyWMSConnectionChangedToLiteClient
- * @tc.desc: test the function of NotifyWMSConnectionChangedToLiteClient
+ * @tc.name: NotifyWMSConnectionChangedToClient02 // use lite
+ * @tc.desc: test the function of NotifyWMSConnectionChangedToClient
  * @tc.type: FUNC
  */
-HWTEST(MockSessionManagerServiceTest, NotifyWMSConnectionChangedToLiteClient, TestSize.Level1)
+HWTEST(MockSessionManagerServiceTest, NotifyWMSConnectionChangedToClient02, TestSize.Level1)
 {
     int32_t wmsUserId = 100;
     int32_t screenId = 0;
     bool isConnnected = true;
     MockMockSessionManagerService mockMockSms;
-    mockMockSms.NotifyWMSConnectionChangedToLiteClient(wmsUserId, screenId, isConnnected);
+    mockMockSms.NotifyWMSConnectionChangedToClient(wmsUserId, screenId, isConnnected, true);
 
     mockMockSms.userId2ScreenIdMap_[100] = 0;
     std::map<int32_t, sptr<ISessionManagerServiceRecoverListener>> systemAppSmsLiteRecoverListenerMap;
     systemAppSmsLiteRecoverListenerMap[999090] = nullptr;
-    mockMockSms.systemAppSmsLiteRecoverListenerMap_[0] = systemAppSmsLiteRecoverListenerMap;
-    mockMockSms.NotifyWMSConnectionChangedToLiteClient(wmsUserId, screenId, isConnnected);
+    mockMockSms.liteSystemAppRecoverListenerMap_[0] = systemAppSmsLiteRecoverListenerMap;
+    mockMockSms.NotifyWMSConnectionChangedToClient(wmsUserId, screenId, isConnnected, true);
 
     mockMockSms.sessionManagerServiceMap_[100] = sptr<IRemoteObjectMocker>::MakeSptr();
     sptr<IRemoteObject> mockRemoteObject = sptr<IRemoteObjectMocker>::MakeSptr();
     systemAppSmsLiteRecoverListenerMap[999090] = iface_cast<ISessionManagerServiceRecoverListener>(mockRemoteObject);
-    mockMockSms.systemAppSmsLiteRecoverListenerMap_[0] = systemAppSmsLiteRecoverListenerMap;
-    mockMockSms.NotifyWMSConnectionChangedToLiteClient(wmsUserId, screenId, isConnnected);
+    mockMockSms.liteSystemAppRecoverListenerMap_[0] = systemAppSmsLiteRecoverListenerMap;
+    mockMockSms.NotifyWMSConnectionChangedToClient(wmsUserId, screenId, isConnnected, true);
 }
 
 /**
