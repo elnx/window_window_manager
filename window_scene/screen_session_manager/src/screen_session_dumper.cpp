@@ -989,7 +989,7 @@ void ScreenSessionDumper::SetHallAndPostureStatus(std::string input)
             } else if (FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()) {
                 SecondaryFoldSensorManager::GetInstance().UnRegisterHallCallback();
                 SecondaryFoldSensorManager::GetInstance().UnRegisterPostureCallback();
-                ScreenSensorConnector::UnSubscribeRotationSensor();
+                ScreenSensorConnector::UnsubscribeRotationSensor();
             } else {
                 FoldScreenSensorManager::GetInstance().UnRegisterHallCallback();
                 FoldScreenSensorManager::GetInstance().UnRegisterPostureCallback();
