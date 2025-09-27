@@ -1756,7 +1756,7 @@ HWTEST_F(DisplayManagerTest, RegisterBrightnessInfoListener, TestSize.Level1)
     sptr<DisplayManager::IBrightnessInfoListener> listener;
     auto ret = DisplayManager::GetInstance().RegisterBrightnessInfoListener(listener);
     ASSERT_EQ(ret, DMError::DM_ERROR_NULLPTR);
-    listener = new DisplayManager::IScreenMagneticStateListener();
+    listener = new DisplayManager::IBrightnessInfoListener();
     ret = DisplayManager::GetInstance().RegisterBrightnessInfoListener(listener);
     ASSERT_EQ(ret, DisplayManager::GetInstance().pImpl_->RegisterBrightnessInfoListener(listener));
     listener.clear();
@@ -2853,7 +2853,7 @@ HWTEST_F(DisplayManagerTest, GetBrightnessInfo, TestSize.Level1)
 {
     uint64_t screenId = 0;
     ScreenBrightnessInfo brightnessInfo;
-    bool res = SingletonContainer::Get<DisplayManager>().GetBrightnessInfo(screenId, brightnessInfo);
+    DMError res = SingletonContainer::Get<DisplayManager>().GetBrightnessInfo(screenId, brightnessInfo);
     EXPECT_EQ(res, DMError::DM_OK);
 }
 

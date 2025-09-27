@@ -38,6 +38,7 @@ public:
     virtual DMError UnregisterDisplayManagerAgent(const sptr<IDisplayManagerAgent>& displayManagerAgent,
         DisplayManagerAgentType type);
     virtual void Clear();
+    DMError CheckRegisterType(DisplayManagerAgentType type);
 protected:
     bool InitDMSProxy();
     std::recursive_mutex mutex_;
