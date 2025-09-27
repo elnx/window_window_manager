@@ -858,6 +858,7 @@ public:
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
     }
 
+    //
 };
 }
 }

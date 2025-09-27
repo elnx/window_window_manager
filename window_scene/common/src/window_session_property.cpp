@@ -99,6 +99,7 @@ const std::map<uint64_t, HandlWritePropertyFunc> WindowSessionProperty::writeFun
         &WindowSessionProperty::WriteActionUpdateFollowScreenChange),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_SHADOW_ENABLED),
         &WindowSessionProperty::WriteActionUpdateWindowShadowEnabled),
+    //
 };
 
 const std::map<uint64_t, HandlReadPropertyFunc> WindowSessionProperty::readFuncMap_ {
@@ -174,6 +175,7 @@ const std::map<uint64_t, HandlReadPropertyFunc> WindowSessionProperty::readFuncM
         &WindowSessionProperty::ReadActionUpdateFollowScreenChange),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_SHADOW_ENABLED),
         &WindowSessionProperty::ReadActionUpdateWindowShadowEnabled),
+    //
 };
 
 WindowSessionProperty::WindowSessionProperty(const sptr<WindowSessionProperty>& property)
@@ -900,6 +902,8 @@ bool WindowSessionProperty::GetUseControlState() const
     return isUseControlState_;
 }
 
+//
+
 bool WindowSessionProperty::MarshallingWindowLimits(Parcel& parcel) const
 {
     if (parcel.WriteUint32(limits_.maxWidth_) &&
@@ -1372,7 +1376,7 @@ bool WindowSessionProperty::Marshalling(Parcel& parcel) const
         parcel.WriteString(ancoRealBundleName_) &&
         parcel.WriteBool(isShowDecorInFreeMultiWindow_) &&
         parcel.WriteBool(isMobileAppInPadLayoutFullScreen_) &&
-        parcel.WriteBool(isFullScreenInForceSplitMode_);
+        parcel.WriteBool(isFullScreenInForceSplitMode_);//
 }
 
 WindowSessionProperty* WindowSessionProperty::Unmarshalling(Parcel& parcel)
@@ -1492,6 +1496,7 @@ WindowSessionProperty* WindowSessionProperty::Unmarshalling(Parcel& parcel)
     property->SetIsShowDecorInFreeMultiWindow(parcel.ReadBool());
     property->SetMobileAppInPadLayoutFullScreen(parcel.ReadBool());
     property->SetIsFullScreenInForceSplitMode(parcel.ReadBool());
+    //
     return property;
 }
 
@@ -1606,6 +1611,7 @@ void WindowSessionProperty::CopyFrom(const sptr<WindowSessionProperty>& property
     }
     isShowDecorInFreeMultiWindow_ = property->isShowDecorInFreeMultiWindow_;
     isMobileAppInPadLayoutFullScreen_ = property->isMobileAppInPadLayoutFullScreen_;
+    //
 }
 
 bool WindowSessionProperty::Write(Parcel& parcel, WSPropertyChangeAction action)
@@ -1782,6 +1788,8 @@ bool WindowSessionProperty::WriteActionUpdateWindowShadowEnabled(Parcel& parcel)
     return parcel.WriteBool(windowShadowEnabled_);
 }
 
+//
+
 void WindowSessionProperty::Read(Parcel& parcel, WSPropertyChangeAction action)
 {
     const auto funcIter = readFuncMap_.find(static_cast<uint64_t>(action));
@@ -1957,6 +1965,8 @@ void WindowSessionProperty::ReadActionUpdateWindowShadowEnabled(Parcel& parcel)
 {
     SetWindowShadowEnabled(parcel.ReadBool());
 }
+
+//
 
 void WindowSessionProperty::SetTransform(const Transform& trans)
 {
@@ -2388,6 +2398,8 @@ std::string WindowSessionProperty::GetAncoRealBundleName() const
 {
     return ancoRealBundleName_;
 }
+
+//
 
 void CompatibleModeProperty::SetIsAdaptToImmersive(bool isAdaptToImmersive)
 {

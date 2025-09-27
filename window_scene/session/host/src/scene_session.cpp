@@ -9551,4 +9551,6 @@ void SceneSession::RestoreGravityWhenDragEnd()
         }, where);
     });
 }
+
+//
 } // namespace OHOS::Rosen

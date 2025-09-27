@@ -65,6 +65,7 @@ enum class WSPropertyChangeAction : uint64_t {
     ACTION_UPDATE_FOLLOW_SCREEN_CHANGE = 1llu << 38,
     ACTION_UPDATE_WINDOW_SHADOW_ENABLED = 1llu << 39,
     ACTION_UPDATE_END = ACTION_UPDATE_WINDOW_SHADOW_ENABLED,
+    //
 };
 
 enum class AreaType : uint32_t {

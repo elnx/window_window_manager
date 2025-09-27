@@ -2272,6 +2272,8 @@ HWTEST_F(WindowSceneSessionImplTest4, SetWindowContainerModalColor01, TestSize.L
     res = window->SetWindowContainerModalColor(activeColor, inactiveColor);
     EXPECT_EQ(res, WMError::WM_ERROR_INVALID_PARAM);
 }
+
+//
 } // namespace
 } // namespace Rosen
 } // namespace OHOS

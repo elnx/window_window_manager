@@ -1414,6 +1414,8 @@ HWTEST_F(SceneSessionTest6, TestRunAfterNVsyncs, TestSize.Level1)
     session->RestoreGravityWhenDragEnd();
     SUCCEED();
 }
+
+//
 } // namespace
 } // namespace Rosen
 } // namespace OHOS

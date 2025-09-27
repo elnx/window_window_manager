@@ -1255,6 +1255,8 @@ napi_value JsWindow::SetWindowShadowEnabled(napi_env env, napi_callback_info inf
     return (me != nullptr) ? me->OnSetWindowShadowEnabled(env, info) : nullptr;
 }
 
+//
+
 WMError UpdateStatusBarProperty(const sptr<Window>& window, const uint32_t contentColor)
 {
     if (window == nullptr) {
@@ -9192,6 +9194,8 @@ napi_value JsWindow::OnSetWindowShadowEnabled(napi_env env, napi_callback_info i
     return result;
 }
 
+//
+
 void BindFunctions(napi_env env, napi_value object, const char* moduleName)
 {
     BindNativeFunction(env, object, "startMoving", moduleName, JsWindow::StartMoving);
@@ -9369,6 +9373,7 @@ void BindFunctions(napi_env env, napi_value object, const char* moduleName)
         JsWindow::SetFollowParentWindowLayoutEnabled);
     BindNativeFunction(env, object, "setWindowShadowEnabled", moduleName, JsWindow::SetWindowShadowEnabled);
     BindNativeFunction(env, object, "isImmersiveLayout", moduleName, JsWindow::IsImmersiveLayout);
+    //
 }
 }  // namespace Rosen
 }  // namespace OHOS

@@ -7206,5 +7206,7 @@ WSError WindowSceneSessionImpl::CloseSpecificScene()
     }, __func__);
     return WSError::WS_OK;
 }
+
+//
 } // namespace Rosen
 } // namespace OHOS

@@ -190,6 +190,7 @@ public:
         GetKeyboardOccupiedAreaWithRotationCallback onKeyboardRotationChange_;
         GetSceneSessionByIdCallback onGetSceneSessionByIdCallback_;
         NotifyFollowScreenChangeFunc onUpdateFollowScreenChange_;
+        //
     };
 
     // func for change window scene pattern property
@@ -1212,6 +1213,7 @@ private:
             WSPropertyChangeAction action);
     WMError HandleActionUpdateWindowShadowEnabled(const sptr<WindowSessionProperty>& property,
             WSPropertyChangeAction action);
+    //
     void HandleSpecificSystemBarProperty(WindowType type, const sptr<WindowSessionProperty>& property);
     void SetWindowFlags(const sptr<WindowSessionProperty>& property);
     void NotifySessionChangeByActionNotifyManager(const sptr<WindowSessionProperty>& property,
@@ -1356,6 +1358,7 @@ private:
     NotifyRotationChangeFunc onUpdateRotationChangeFunc_;
     bool GetFollowScreenChange() const;
     void SetFollowScreenChange(bool isFollowScreenChange);
+    //
 
     /*
      * Window Animation

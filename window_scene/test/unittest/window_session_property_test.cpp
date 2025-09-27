@@ -1697,6 +1697,8 @@ HWTEST_F(WindowSessionPropertyTest, GetIsShowDecorInFreeMultiWindow, TestSize.Le
     property->SetIsShowDecorInFreeMultiWindow(isShow);
     ASSERT_EQ(true, property->GetIsShowDecorInFreeMultiWindow());
 }
+
+//
 } // namespace
 } // namespace Rosen
 } // namespace OHOS
