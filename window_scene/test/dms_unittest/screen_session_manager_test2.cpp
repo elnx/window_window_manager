@@ -370,13 +370,12 @@ HWTEST_F(ScreenSessionManagerTest, DestroyExtendVirtualScreen001, TestSize.Level
 
 /**
  * @tc.name: IsPhysicalExtendScreenInUse001
- * @tc.desc: IsPhysicalExtendScreenInUse001 test
+ * @tc.desc: IsPhysicalExtendScreenInUse test
  * @tc.type: FUNC
  */
 HWTEST_F(ScreenSessionManagerTest, IsPhysicalExtendScreenInUse001, TestSize.Level1)
 {
     g_errLog.clear();
-    ASSERT_NE(ssm_, nullptr);
     ASSERT_NE(ssm_, nullptr);
     sptr<IDisplayManagerAgent> displayManagerAgent = new(std::nothrow) DisplayManagerAgentDefault();
     ASSERT_NE(displayManagerAgent, nullptr);
