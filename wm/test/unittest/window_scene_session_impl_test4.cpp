@@ -2272,6 +2272,46 @@ HWTEST_F(WindowSceneSessionImplTest4, SetWindowContainerModalColor01, TestSize.L
     res = window->SetWindowContainerModalColor(activeColor, inactiveColor);
     EXPECT_EQ(res, WMError::WM_ERROR_INVALID_PARAM);
 }
+
+/**
+ * @tc.name: SetOrientationLock
+ * @tc.desc: SetOrientationLock
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest4, SetOrientationLock, TestSize.Level0)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("SetOrientationLock");
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(0);
+    WMError ret = window->SetOrientationLock(false);
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_WINDOW);
+ 
+    window->property_->SetPersistentId(1);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    EXPECT_NE(nullptr, session);
+    window->hostSession_ = session;
+    
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::INVALID_WINDOW;
+    ret = window->SetOrientationLock(false);
+    EXPECT_EQ(ret, WMError::WM_ERROR_DEVICE_NOT_SUPPORT);
+ 
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
+    window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    ret = window->SetOrientationLock(false);
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_TYPE);
+ 
+    window->property_->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
+    ret = window->SetOrientationLock(false);
+    EXPECT_EQ(ret, WMError::WM_OK);
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
+    ret = window->SetOrientationLock(false);
+    EXPECT_EQ(ret, WMError::WM_OK);
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::PAD_WINDOW;
+    ret = window->SetOrientationLock(false);
+    EXPECT_EQ(ret, WMError::WM_OK);
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS

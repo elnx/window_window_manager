@@ -9551,4 +9551,34 @@ void SceneSession::RestoreGravityWhenDragEnd()
         }, where);
     });
 }
+
+void SceneSession::RegisterOrientationLockChangeCallback(NotifyOrientationLockChangeFunc&& callback)
+{
+    PostTask([weakThis = wptr(this), callback = std::move(callback)] {
+        auto session = weakThis.promote();
+        if (!session || !session->specificCallback_ || !callback) {
+            TLOGNE(WmsLogTag::WMS_ROTATION, "session or specific callback or callback is null");
+            return;
+        }
+        session->specificCallback_->onOrientationLockChange_ = std::move(callback);
+        session->specificCallback_->onOrientationLockChange_(session->GetSessionProperty()->GetOrientationLock());
+    }, __func__);
+}
+ 
+WMError SceneSession::HandleActionUpdateOrientationLockChange(const sptr<WindowSessionProperty>& property,
+    WSPropertyChangeAction action)
+{
+    GetSessionProperty()->SetOrientationLock(property->GetOrientationLock());
+    PostTask([weakThis = wptr(this), property] {
+        auto session = weakThis.promote();
+        if (!session || !session->specificCallback_) {
+            TLOGNE(WmsLogTag::WMS_ROTATION, "session or specific callback is null");
+            return;
+        }
+        if (session->specificCallback_->onOrientationLockChange_) {
+            session->specificCallback_->onOrientationLockChange_(property->GetOrientationLock());
+        }
+    }, __func__);
+    return WMError::WM_OK;
+}
 } // namespace OHOS::Rosen

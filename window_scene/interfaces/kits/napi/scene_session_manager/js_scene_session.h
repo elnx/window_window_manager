@@ -113,6 +113,7 @@ enum class ListenerFuncType : uint32_t {
     FLOATING_BALL_STOP_CB,
     FLOATING_BALL_RESTORE_MAIN_WINDOW_CB,
     SCENE_OUTLINE_PARAMS_CHANGE_CB,
+    ORIENTATION_LOCK_CHANGE_CB,
 };
 
 class SceneSession;
@@ -431,6 +432,7 @@ private:
     void ProcessSetSubWindowSourceRegister();
     void ProcessAnimateToTargetPropertyRegister();
     void ProcessSceneOutlineParamsChangeRegister();
+    void ProcessOrientationLockChangeRegister();
 
     /*
      * Window Property
@@ -523,6 +525,7 @@ private:
     void OnAnimateToTargetProperty(const WindowAnimationProperty& animationProperty,
         const WindowAnimationOption& animationOption);
     void OnOutlineParamsChange(bool isOutlineEnabled, const OutlineStyleParams& outlineStyleParams);
+    void OnOrientationLockChange(bool isOrientationLock);
 
     /*
      * Window Property

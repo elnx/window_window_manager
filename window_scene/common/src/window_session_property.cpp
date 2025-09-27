@@ -99,6 +99,8 @@ const std::map<uint64_t, HandlWritePropertyFunc> WindowSessionProperty::writeFun
         &WindowSessionProperty::WriteActionUpdateFollowScreenChange),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_SHADOW_ENABLED),
         &WindowSessionProperty::WriteActionUpdateWindowShadowEnabled),
+    std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_ORIENTATION_LOCK_CHANGE),
+        &WindowSessionProperty::WriteActionUpdateOrientationLockChange),
 };
 
 const std::map<uint64_t, HandlReadPropertyFunc> WindowSessionProperty::readFuncMap_ {
@@ -174,6 +176,8 @@ const std::map<uint64_t, HandlReadPropertyFunc> WindowSessionProperty::readFuncM
         &WindowSessionProperty::ReadActionUpdateFollowScreenChange),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_SHADOW_ENABLED),
         &WindowSessionProperty::ReadActionUpdateWindowShadowEnabled),
+    std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_ORIENTATION_LOCK_CHANGE),
+        &WindowSessionProperty::ReadActionUpdateOrientationLockChange),
 };
 
 WindowSessionProperty::WindowSessionProperty(const sptr<WindowSessionProperty>& property)
@@ -900,6 +904,16 @@ bool WindowSessionProperty::GetUseControlState() const
     return isUseControlState_;
 }
 
+void WindowSessionProperty::SetOrientationLock(bool isOrientationLock)
+{
+    isOrientationLock_ = isOrientationLock;
+}
+ 
+bool WindowSessionProperty::GetOrientationLock() const
+{
+    return isOrientationLock_;
+}
+
 bool WindowSessionProperty::MarshallingWindowLimits(Parcel& parcel) const
 {
     if (parcel.WriteUint32(limits_.maxWidth_) &&
@@ -1372,7 +1386,8 @@ bool WindowSessionProperty::Marshalling(Parcel& parcel) const
         parcel.WriteString(ancoRealBundleName_) &&
         parcel.WriteBool(isShowDecorInFreeMultiWindow_) &&
         parcel.WriteBool(isMobileAppInPadLayoutFullScreen_) &&
-        parcel.WriteBool(isFullScreenInForceSplitMode_);
+        parcel.WriteBool(isFullScreenInForceSplitMode_) &&
+        parcel.WriteBool(isOrientationLock_);
 }
 
 WindowSessionProperty* WindowSessionProperty::Unmarshalling(Parcel& parcel)
@@ -1492,6 +1507,7 @@ WindowSessionProperty* WindowSessionProperty::Unmarshalling(Parcel& parcel)
     property->SetIsShowDecorInFreeMultiWindow(parcel.ReadBool());
     property->SetMobileAppInPadLayoutFullScreen(parcel.ReadBool());
     property->SetIsFullScreenInForceSplitMode(parcel.ReadBool());
+    property->SetOrientationLock(parcel.ReadBool());
     return property;
 }
 
@@ -1606,6 +1622,7 @@ void WindowSessionProperty::CopyFrom(const sptr<WindowSessionProperty>& property
     }
     isShowDecorInFreeMultiWindow_ = property->isShowDecorInFreeMultiWindow_;
     isMobileAppInPadLayoutFullScreen_ = property->isMobileAppInPadLayoutFullScreen_;
+    isOrientationLock_ = property->isOrientationLock_;
 }
 
 bool WindowSessionProperty::Write(Parcel& parcel, WSPropertyChangeAction action)
@@ -1780,6 +1797,16 @@ bool WindowSessionProperty::WriteActionUpdateFollowScreenChange(Parcel& parcel)
 bool WindowSessionProperty::WriteActionUpdateWindowShadowEnabled(Parcel& parcel)
 {
     return parcel.WriteBool(windowShadowEnabled_);
+}
+
+bool WindowSessionProperty::WriteActionUpdateOrientationLockChange(Parcel& parcel)
+{
+    return parcel.WriteBool(isOrientationLock_);
+}
+
+void WindowSessionProperty::ReadActionUpdateOrientationLockChange(Parcel& parcel)
+{
+    SetOrientationLock(parcel.ReadBool());
 }
 
 void WindowSessionProperty::Read(Parcel& parcel, WSPropertyChangeAction action)
