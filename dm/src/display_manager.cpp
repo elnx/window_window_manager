@@ -214,8 +214,8 @@ private:
     std::set<sptr<IScreenMagneticStateListener>> screenMagneticStateListeners_;
     class DisplayManagerScreenMagneticStateAgent;
     sptr<DisplayManagerScreenMagneticStateAgent> screenMagneticStateListenerAgent_;
-    void NotifyBrightnessInfoChanged(DisplayId displayId, ScreenBrightness info);
-    std::set<sptr<IBrightnessInfoListener>> brightnessInfoListener_;
+    void NotifyBrightnessInfoChanged(DisplayId displayId, ScreenBrightnessInfo info);
+    std::set<sptr<IBrightnessInfoListener>> brightnessInfoListeners_;
     class DisplayManagerBrightnessInfoAgent;
     sptr<DisplayManagerBrightnessInfoAgent> brightnessInfoListenerAgent_;
 };
@@ -1882,7 +1882,7 @@ void DisplayManager::Impl::NotifyBrightnessInfoChanged(DisplayId displayId, Scre
         std::lock_guard<std::recursive_mutex> lock(mutex_);
         brightnessInfoListeners = brightnessInfoListeners_;
     }
-    for (auto& listener : brightnessInfoListener(displayId, info)) {
+    for (auto& listener : brightnessInfoListeners) {
         listener->OnBrightnessInfoChanged(displayId, info);
     }
 }
@@ -2069,8 +2069,7 @@ DMError DisplayManager::Impl::RegisterBrightnessInfoListener(sptr<IBrightnessInf
     if (brightnessInfoListenerAgent_ == nullptr) {
         brightnessInfoListenerAgent_ = new DisplayManagerBrightnessInfoAgent(this);
         ret = SingletonContainer::Get<DisplayManagerAdapter>().RegisterDisplayManagerAgent(
-              brightnessInfoListenerAgent_,
-              DisplayManagerAgentType::BRIGHTNESS_INFO_CHANGED_LISTENER);
+            brightnessInfoListenerAgent_, DisplayManagerAgentType::BRIGHTNESS_INFO_CHANGED_LISTENER);
     }
     if (ret != DMError::DM_OK) {
         TLOGW(WmsLogTag::DMS, "RegisterBrightnessInfoListener failed");
@@ -2106,8 +2105,7 @@ DMError DisplayManager::Impl::UnregisterBrightnessInfoListener(sptr<IBrightnessI
     DMError ret = DMError::DM_OK;
     if (brightnessInfoListeners_.empty() && brightnessInfoListenerAgent_ != nullptr) {
         ret = SingletonContainer::Get<DisplayManagerAdapter>().UnregisterDisplayManagerAgent(
-            brightnessInfoListenerAgent_,
-            DisplayManagerAgentType::BRIGHTNESS_INFO_CHANGED_LISTENER);
+            brightnessInfoListenerAgent_, DisplayManagerAgentType::BRIGHTNESS_INFO_CHANGED_LISTENER);
         brightnessInfoListenerAgent_ = nullptr;
     }
     return ret;
