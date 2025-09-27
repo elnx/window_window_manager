@@ -377,55 +377,6 @@ HWTEST_F(ScreenSessionManagerTest, IsPhysicalExtendScreenInUse001, TestSize.Leve
 {
     g_errLog.clear();
     ASSERT_NE(ssm_, nullptr);
-    ssm_->screenSessionMap_.clear();
-    ssm_->screenSessionMap_[VIRTUAL_SCREEN_ID] = nullptr;
-    ssm_->screenSessionMap_[EXTEND_SCREEN_ID] = nullptr;
-    bool isInUser
-    ssm_->DestroyExtendVirtualScreen();
-    sptr<IDisplayManagerAgent> displayManagerAgent = new(std::nothrow) DisplayManagerAgentDefault();
-    ASSERT_NE(displayManagerAgent, nullptr);
-    VirtualScreenOption virtualOption;
-    virtualOption.name_ = "createVirtualOption";
-    auto virtualScreenId = ssm_->CreateVirtualScreen(virtualOption, displayManagerAgent->AsObject());
-
-    sptr<ScreenSession> virtualScreenSession = ssm_->GetScreenSession(virtualScreenId);
-    ASSERT_NE(virtualScreenSession, nullptr);
-
-    virtualScreenSession->SetScreenType(ScreenType::VIRTUAL);
-    DMError ret = ssm_->IsPhysicalExtendScreenInUse(virtualScreenSession->GetRSScreenId(), 100);
-    EXPECT_EQ(ret, DMError::DM_ERROR_NULLPTR);
-
-    VirtualScreenOption physicalOption;
-    physicalOption.name_ = "createPhysicalOption";
-    auto physicalScreenId = ssm_->CreateVirtualScreen(physicalOption, displayManagerAgent->AsObject());
-    sptr<ScreenSession> physicalScreenSession = ssm_->GetScreenSession(physicalScreenId);
-    ASSERT_NE(physicalScreenSession, nullptr);
-
-    physicalScreenSession->SetScreenType(ScreenType::REAL);
-    physicalScreenSession->SetScreenCombination(ScreenCombination::SCREEN_EXTEND);
-    DMError ret1 = ssm_->IsPhysicalExtendScreenInUse(virtualScreenSession->GetRSScreenId(),
-        physicalScreenSession->GetRSScreenId());
-    EXPECT_EQ(ret1, DMError::DM_OK);
-
-    physicalScreenSession->SetScreenType(ScreenType::VIRTUAL);
-    DMError ret2 = ssm_->IsPhysicalExtendScreenInUse(virtualScreenSession->GetRSScreenId(),
-        physicalScreenSession->GetRSScreenId());
-    EXPECT_EQ(ret2, DMError::DM_ERROR_UNKNOWN);
-
-    ssm_->DestroyVirtualScreen(virtualScreenId);
-    ssm_->DestroyVirtualScreen(physicalScreenId);
-}
-
-
-/**
- * @tc.name: IsPhysicalExtendScreenInUse001
- * @tc.desc: IsPhysicalExtendScreenInUse001 test
- * @tc.type: FUNC
- */
-HWTEST_F(ScreenSessionManagerTest, IsPhysicalExtendScreenInUse001, TestSize.Level1)
-{
-    g_errLog.clear();
-    ASSERT_NE(ssm_, nullptr);
     ASSERT_NE(ssm_, nullptr);
     sptr<IDisplayManagerAgent> displayManagerAgent = new(std::nothrow) DisplayManagerAgentDefault();
     ASSERT_NE(displayManagerAgent, nullptr);
