@@ -325,14 +325,14 @@ napi_value OnGetBrightnessInfoChange(napi_env env, napi_callback_info info)
     npai_get_cb_info(env, info, &agrc, argv, nullptr, nullptr);
     if (argc < ARGC_ONE) {
         std::string errMsg = "Invalid args count, need one arg";
-        napi_throw(env, CreateJsError(env, static_cast<int32_t>(DmErrorCode::DM_ERROR_INVALID_PARAM),errMsg));
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(DmErrorCode::DM_ERROR_INVALID_PARAM), errMsg));
         return NapiGetUndefined(env);
     }
     int64_t displayId = static_cast<int64_t>(DISPLAY_ID_INVALID);
     if (!ConvertFromJsValue(env, argv[0], displayId)) {
         TLOGE((WmsLogTag::DMS, "[NAPI]Failed to convert parameter to diaplayId"));
         std::string errMsg = "Failed to convert parameter to diaplayId";
-        napi_throw(env, CreateJsError(env, static_cast<int32_t>(DmErrorCode::DM_ERROR_INVALID_PARAM),errMsg));
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(DmErrorCode::DM_ERROR_INVALID_PARAM), errMsg));
         return NapiGetUndefined(env);
     }
     ScreenBrightnessInfo brightnessInfo;
@@ -357,6 +357,8 @@ napi_value CreateNsBrightnessInfo(napi_env env, ScreenBrightnessInfo& brightness
     napi_set_named_property(env, "currentHeadroom", CreateJsValue(env, brightnessInfo.currentHeadroom));
     napi_set_named_property(env, "maxHeadroom", CreateJsValue(env, brightnessInfo.maxHeadroom));
     napi_set_named_property(env, "sdrNits", CreateJsValue(env, brightnessInfo.sdrNits));
+
+    return objValue;
 }
  
 napi_value OnGetAllDisplay(napi_env env, napi_callback_info info)

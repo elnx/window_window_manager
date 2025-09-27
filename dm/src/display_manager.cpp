@@ -2069,8 +2069,7 @@ DMError DisplayManager::Impl::RegisterBrightnessInfoListener(sptr<IBrightnessInf
     if (brightnessInfoListenerAgent_ == nullptr) {
         brightnessInfoListenerAgent_ = new DisplayManagerBrightnessInfoAgent(this);
         ret = SingletonContainer::Get<DisplayManagerAdapter>().RegisterDisplayManagerAgent(
-              brightnessInfoListenerAgent_,
-              DisplayManagerAgentType::BRIGHTNESS_INFO_CHANGED_LISTENER);
+            brightnessInfoListenerAgent_, DisplayManagerAgentType::BRIGHTNESS_INFO_CHANGED_LISTENER);
     }
     if (ret != DMError::DM_OK) {
         TLOGW(WmsLogTag::DMS, "RegisterBrightnessInfoListener failed");
@@ -2106,8 +2105,7 @@ DMError DisplayManager::Impl::UnregisterBrightnessInfoListener(sptr<IBrightnessI
     DMError ret = DMError::DM_OK;
     if (brightnessInfoListeners_.empty() && brightnessInfoListenerAgent_ != nullptr) {
         ret = SingletonContainer::Get<DisplayManagerAdapter>().UnregisterDisplayManagerAgent(
-            brightnessInfoListenerAgent_,
-            DisplayManagerAgentType::BRIGHTNESS_INFO_CHANGED_LISTENER);
+            brightnessInfoListenerAgent_, DisplayManagerAgentType::BRIGHTNESS_INFO_CHANGED_LISTENER);
         brightnessInfoListenerAgent_ = nullptr;
     }
     return ret;
