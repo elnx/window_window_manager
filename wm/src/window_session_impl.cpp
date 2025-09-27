@@ -217,7 +217,6 @@ std::map<int32_t, std::vector<sptr<WindowSessionImpl>>> WindowSessionImpl::subWi
 std::map<int32_t, std::vector<sptr<IWindowStatusChangeListener>>> WindowSessionImpl::windowStatusChangeListeners_;
 std::map<int32_t, std::vector<sptr<IWindowStatusDidChangeListener>>> WindowSessionImpl::windowStatusDidChangeListeners_;
 bool WindowSessionImpl::isUIExtensionAbilityProcess_ = false;
-std::atomic<bool> WindowSessionImpl::defaultDensityEnabledGlobalConfig_ = false;
 
 #define CALL_LIFECYCLE_LISTENER(windowLifecycleCb, listeners) \
     do {                                                      \
@@ -295,7 +294,10 @@ WindowSessionImpl::WindowSessionImpl(const sptr<WindowOption>& option,
     }
     WindowHelper::SplitStringByDelimiter(
         system::GetParameter("const.window.containerColorLists", ""), ",", containerColorList_);
-    SetDefaultDensityEnabledValue(defaultDensityEnabledGlobalConfig_);
+    auto context = GetContext();
+    if (context != nullptr) {
+        SetDefaultDensityEnabledValue(GetDefaultDensityEnabledGlobalConfig(context));
+    }
 }
 
 void WindowSessionImpl::InitPropertyFromOption(const sptr<WindowOption>& option)
@@ -6203,6 +6205,22 @@ WMError WindowSessionImpl::SetWindowDefaultDensityEnabled(bool enabled)
 void WindowSessionImpl::SetDefaultDensityEnabledValue(bool enabled)
 {
     isDefaultDensityEnabled_.store(enabled);
+}
+
+void WindowSessionImpl::SetDefaultDensityEnabledGlobalConfig(
+    std::shared_ptr<AbilityRuntime::Context> context, bool enabled)
+{
+    std::unique_lock<std::shared_mutex> lock(defaultDensityEnabledGlobalConfigMutex_);
+    defaultDensityEnabledGlobalConfig_[context] = enabled;
+}
+
+bool WindowSessionImpl::GetDefaultDensityEnabledGlobalConfig(std::shared_ptr<AbilityRuntime::Context> context)
+{
+    std::shared_lock<std::shared_mutex> lock(defaultDensityEnabledGlobalConfigMutex_);
+    if (defaultDensityEnabledGlobalConfig_.find(context) == defaultDensityEnabledGlobalConfig_.end()) {
+        return false;
+    }
+    return defaultDensityEnabledGlobalConfig_[context];
 }
 
 WSError WindowSessionImpl::NotifyWindowVisibility(bool isVisible)
