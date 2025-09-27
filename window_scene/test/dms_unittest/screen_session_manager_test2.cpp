@@ -429,7 +429,6 @@ HWTEST_F(ScreenSessionManagerTest, CreateExtendVirtualScreen001, TestSize.Level1
     g_errLog.clear();
 }
 
-
 /**
  * @tc.name: CreateExtendVirtualScreen002
  * @tc.desc: CreateExtendVirtualScreen002 test
