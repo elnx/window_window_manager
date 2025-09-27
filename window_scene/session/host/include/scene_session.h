@@ -151,6 +151,7 @@ using GetFbPanelWindowIdFunc =  std::function<WMError(uint32_t& windowId)>;
 using FindScenePanelRsNodeByZOrderFunc = std::function<std::shared_ptr<Rosen::RSNode>(DisplayId displayId,
     uint32_t targetZOrder)>;
 using ForceSplitFullScreenChangeCallback = std::function<void(uint32_t uid, bool isFullScreen)>;
+using NotifyOrientationLockChangeFunc = std::function<void(bool isOrientationLock)>;
 
 struct UIExtensionTokenInfo {
     bool canShowOnLockScreen { false };
@@ -190,6 +191,7 @@ public:
         GetKeyboardOccupiedAreaWithRotationCallback onKeyboardRotationChange_;
         GetSceneSessionByIdCallback onGetSceneSessionByIdCallback_;
         NotifyFollowScreenChangeFunc onUpdateFollowScreenChange_;
+        NotifyOrientationLockChangeFunc onOrientationLockChange_;
     };
 
     // func for change window scene pattern property
@@ -592,6 +594,7 @@ public:
     WSError SetCurrentRotation(int32_t currentRotation);
     void RegisterFollowScreenChangeCallback(NotifyFollowScreenChangeFunc&& callback);
     WSError UpdateFollowScreenChange(bool isFollowScreenChange);
+    void RegisterOrientationLockChangeCallback(NotifyOrientationLockChangeFunc&& callback);
 
     /*
      * Window Animation
@@ -1212,6 +1215,8 @@ private:
             WSPropertyChangeAction action);
     WMError HandleActionUpdateWindowShadowEnabled(const sptr<WindowSessionProperty>& property,
             WSPropertyChangeAction action);
+    WMError HandleActionUpdateOrientationLockChange(const sptr<WindowSessionProperty>& property,
+        WSPropertyChangeAction action);
     void HandleSpecificSystemBarProperty(WindowType type, const sptr<WindowSessionProperty>& property);
     void SetWindowFlags(const sptr<WindowSessionProperty>& property);
     void NotifySessionChangeByActionNotifyManager(const sptr<WindowSessionProperty>& property,

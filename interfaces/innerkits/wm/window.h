@@ -4653,6 +4653,14 @@ public:
      * @param hitTitleBar true means hit title bar success, false means not hit title bar.
      */
     virtual bool IsHitTitleBar(std::shared_ptr<MMI::PointerEvent>& pointerEvent) const { return false; }
+
+    /**
+     * @brief set window orientation lock.
+     *
+     * @param isOrientationLock orientation lock or unlock.
+     * @return Errorcode of window.
+     */
+    virtual WMError SetOrientationLock(bool isOrientationLock) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
 };
 }
 }

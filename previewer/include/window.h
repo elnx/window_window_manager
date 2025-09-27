@@ -858,6 +858,13 @@ public:
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
     }
 
+    /**
+     * @brief set window orientation lock.
+     *
+     * @param isOrientationLock orientation lock or unlock.
+     * @return Errorcode of window.
+     */
+    virtual WMError SetOrientationLock(bool isOrientationLock) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
 };
 }
 }
