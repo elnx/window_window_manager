@@ -6422,7 +6422,7 @@ WSError SceneSessionManager::SetBrightness(const sptr<SceneSession>& sceneSessio
 #ifdef POWERMGR_DISPLAY_MANAGER_ENABLE
     if (GetDisplayBrightness() != brightness &&
         GetFocusedSessionId() == sceneSession->GetPersistentId()) {
-        PostBrightnessTask(brightness);
+        PostBrightnessTask(sceneSession, brightness);
     }
 #else
     TLOGD(WmsLogTag::WMS_ATTRIBUTE, "Can not found the sub system of DisplayPowerMgr");
@@ -6431,25 +6431,44 @@ WSError SceneSessionManager::SetBrightness(const sptr<SceneSession>& sceneSessio
     return WSError::WS_OK;
 }
 
-void SceneSessionManager::PostBrightnessTask(float brightness)
+void SceneSessionManager::PostBrightnessTask(const sptr<SceneSession>& sceneSession, float brightness)
 {
 #ifdef POWERMGR_DISPLAY_MANAGER_ENABLE
     bool postTaskRet = true;
     bool isPC = systemConfig_.IsPcWindow();
     if (std::fabs(brightness - UNDEFINED_BRIGHTNESS) < std::numeric_limits<float>::min()) {
         if (!isPC) {
-            auto task = [] {
+            auto task = [weakSceneSession = wptr<SceneSession>(sceneSession), where = __func__] {
+                auto sceneSession = weakSceneSession.promote();
+                if (sceneSession == nullptr) {
+                    TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "%{public}s: session is nullptr", where);
+                    return WSError::WS_ERROR_NULLPTR;
+                }
+                if (!sceneSession->IsSessionForeground()) {
+                    TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "%{public}s: session is background", where);
+                    SetDisplayBrightness(INVALID_BRIGHTNESS);
+                    return WSError::WS_OK;
+                }
                 DisplayPowerMgr::DisplayPowerMgrClient::GetInstance().RestoreBrightness();
             };
             postTaskRet = eventHandler_->PostTask(task, "DisplayPowerMgr:RestoreBrightness", 0);
         }
         SetDisplayBrightness(UNDEFINED_BRIGHTNESS); // UNDEFINED_BRIGHTNESS means system default brightness
     } else {
-        auto task = [brightness, isPC] {
+        auto task = [brightness, isPC, weakSceneSession = wptr<SceneSession>(sceneSession), where = __func__] {
             if (isPC) {
                 DisplayPowerMgr::DisplayPowerMgrClient::GetInstance().SetBrightness(
                     static_cast<uint32_t>(brightness * MAX_BRIGHTNESS));
             } else {
+                auto sceneSession = weakSceneSession.promote();
+                if (sceneSession == nullptr) {
+                    TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "%{public}s: session is nullptr", where);
+                    return WSError::WS_ERROR_NULLPTR;
+                }
+                if (!sceneSession->IsSessionForeground()) {
+                    TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "%{public}s: session is background", where);
+                    return WSError::WS_OK;
+                }
                 DisplayPowerMgr::DisplayPowerMgrClient::GetInstance().OverrideBrightness(
                     static_cast<uint32_t>(brightness * MAX_BRIGHTNESS));
             }
@@ -6531,7 +6550,7 @@ void SceneSessionManager::SetDisplayBrightness(float brightness)
 
 float SceneSessionManager::GetDisplayBrightness() const
 {
-    return displayBrightness_;
+    return displayBrightness_.load();
 }
 
 WMError SceneSessionManager::SetGestureNavigationEnabled(bool enable)
