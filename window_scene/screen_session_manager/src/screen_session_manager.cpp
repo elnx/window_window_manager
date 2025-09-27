@@ -3443,8 +3443,8 @@ DMError ScreenSessionManager::GetBrightnessInfo(DisplayId displayId, ScreenBrigh
     }
     BrightnessInfo rsBrightnessInfo;
     ScreenId rsScreenId;
-    if (!screenIdManager_.ConvertToRsScreenId(screenId, displayId) ||
-        reScreenId == INVALID_SCREEN_ID) {
+    if (!screenIdManager_.ConvertToRsScreenId(screenId, rsScreenId) ||
+        rsScreenId == INVALID_SCREEN_ID) {
         TLOGE(WmsLogTag::DMS, "No corresponding rsId");
         return DMError::DM_ERROR_INVALID_PARAM;
     }
@@ -8494,9 +8494,9 @@ void ScreenSessionManager::RegisterBrightnessInfoChangeListener()
     TLOGI(WmsLogTag::DMS, "start");
     auto res = rsInterface_.SetBrightnessInfoChangeCallback(
         [this](ScreenId screenId, BrightnessInfo brightnessInfo) {
-            NOtifyBrightnessInfoChanged(screenId, brightnessInfo);
+            NotifyBrightnessInfoChanged(screenId, brightnessInfo);
         });
-    if (ret != StatusCode::SUCCESS) {
+    if (res != StatusCode::SUCCESS) {
         auto task = [this]() {RegisterBrightnessInfoChangeListener();};
         taskScheduler_->PostAsyncTask(task, "RegisterBrightnessInfoChangeListener", 50); // retry after 50ms.
         screenEventTracker_.RecordEvent("dms brightness info register success");
@@ -8509,7 +8509,7 @@ void ScreenSessionManager::UnRegisterBrightnessInfoChangeListener()
 {
     TLOGI(WmsLogTag::DMS, "start");
     auto res = rsInterface_.SetBrightnessInfoChangeCallback(nullptr);
-    if (ret != StatusCode::SUCCESS) {
+    if (res != StatusCode::SUCCESS) {
         auto task = [this]() {UnRegisterBrightnessInfoChangeListener();};
         taskScheduler_->PostAsyncTask(task, "UnRegisterBrightnessInfoChangeListener", 50); // retry after 50ms.
         screenEventTracker_.RecordEvent("dms brightness info unregister success");
@@ -8518,15 +8518,15 @@ void ScreenSessionManager::UnRegisterBrightnessInfoChangeListener()
     }
 }
 
-void ScreenSessionManager::NotifyBrightnessInfoChanged(ScreenId screenId, BrightnessInfo info)
+void ScreenSessionManager::NotifyBrightnessInfoChanged(ScreenId rsId, BrightnessInfo info)
 {
     TLOGI(WmsLogTag::DMS, "BRIGHTNESS_INFO_CHANGED_LISTENER");
-    auto agents = ScreenSessionManagerAdapter::GetInstance().dmAgentContainer_.GetAgentsByType(BRIGHTNESS_INFO_CHANGED_LISTENER);
+    auto agents = ScreenSessionManagerAdapter::GetInstance().dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::BRIGHTNESS_INFO_CHANGED_LISTENER);
     if (agents.empty()) {
         TLOGI(WmsLogTag::DMS, "Agent is empty");
         return;
     }
-    ScreenId smsScreen;
+    ScreenId smsScreenId;
     if (!screenIdManager_.ConvertToSmsScreenId(rsId, smsScreenId)) {
         return;
     }
@@ -8535,7 +8535,7 @@ void ScreenSessionManager::NotifyBrightnessInfoChanged(ScreenId screenId, Bright
     screenBrightnessInfo.maxHeadroom = info.maxHeadroom;
     screenBrightnessInfo.sdrNits = info.sdrNits;
     for (auto& agent : agents) {
-        int32_t agentPid = ScreenSessionManagerAdapter::GetInstace().dmAgentContainer_.GetAgentPid(agent);
+        int32_t agentPid = ScreenSessionManagerAdapter::GetInstance().dmAgentContainer_.GetAgentPid(agent);
         if (!IsFreezed(agentPid, DisplayManagerAgentType::BRIGHTNESS_INFO_CHANGED_LISTENER)) {
             agent->NotifyBrightnessInfoChanged(smsScreenId, screenBrightnessInfo);
         }
