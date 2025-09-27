@@ -898,6 +898,22 @@ HWTEST_F(ScreenSessionManagerTest, ConvertIntToRotation, Function | SmallTest | 
 }
 
 /**
+ * @tc.name: GetBrightnessInfo
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, GetBrightnessInfo, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "GetBrightnessInfo start";
+    ScreenBrightnessInfo brightnessInfo;
+    ssm_->GetBrightnessInfo(0, brightnessInfo);
+    EXPECT_NE(brightnessInfo.currentHeadroom, 0);
+    EXPECT_NE(brightnessInfo.maxHeadroom, 0);
+    EXPECT_NE(brightnessInfo.sdrNits, 0);
+    GTEST_LOG_(INFO) << "GetBrightnessInfo end";
+}
+
+/**
  * @tc.name: GetPhysicalScreenIds
  * @tc.desc: GetPhysicalScreenIds
  * @tc.type: FUNC
