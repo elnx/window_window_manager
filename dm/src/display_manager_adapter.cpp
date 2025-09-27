@@ -1689,7 +1689,7 @@ DMError DisplayManagerAdapter::GetScreenAreaOfDisplayArea(DisplayId displayId, c
         return screenSessionManagerServiceProxy_->GetScreenAreaOfDisplayArea(displayId, displayArea, screenId,
             screenArea);
     }
-    return DMError::DM_OK;
+    return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
 }
 
 DMError DisplayManagerAdapter::GetBrightnessInfo(DisplayId displayId, ScreenBrightnessInfo& brightnessInfo)
