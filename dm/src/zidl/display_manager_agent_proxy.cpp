@@ -512,9 +512,9 @@ void DisplayManagerAgentProxy::NotifyScreenMagneticStateChanged(bool isMagneticS
 
 void DisplayManagerAgentProxy::NotifyBrightnessInfoChanged(ScreenId screenId, ScreenBrightnessInfo info)
 {
-    sptr<IRomteObject> remote = Romote();
+    sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        TLOG(WmsLogTag::DMD, "remote is nullptr");
+        TLOGE(WmsLogTag::DMS, "remote is nullptr");
         return;
     }
 
@@ -526,7 +526,7 @@ void DisplayManagerAgentProxy::NotifyBrightnessInfoChanged(ScreenId screenId, Sc
         return;
     }
     if (!data.WriteUint64(screenId)) {
-        TLOGE(WmsLogTag::DMS, "Write DispayId failed");
+        TLOGE(WmsLogTag::DMS, "Write screenId failed");
         return;
     }
     if (!data.WriteFloat(info.currentHeadroom) || !data.WriteFloat(info.maxHeadroom)
@@ -535,7 +535,7 @@ void DisplayManagerAgentProxy::NotifyBrightnessInfoChanged(ScreenId screenId, Sc
         return;
     }
     if (remote->SendRequest(TRANS_ID_ON_BRIGHTNESS_INFO_CHANGED, data, reply, option) != ERR_NONE) {
-        TLOGE(WmsLogTag::DMS, "SendRequest failed")
+        TLOGE(WmsLogTag::DMS, "SendRequest failed");
     }
 }
 

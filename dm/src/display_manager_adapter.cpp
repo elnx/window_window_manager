@@ -592,6 +592,14 @@ DMError ScreenManagerAdapter::SetOrientation(ScreenId screenId, Orientation orie
     return ConvertToDMError(errCode, dmError);
 }
 
+DMError BaseAdapter::CheckRegisterType(DisplayManagerAgentType type)
+{
+    if (type == DisplayManagerAgentType::BRIGHTNESS_INFO_CHANGED_LISTENER) {
+        return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+    return DMError::DM_OK;
+}
+
 DMError BaseAdapter::RegisterDisplayManagerAgent(const sptr<IDisplayManagerAgent>& displayManagerAgent,
     DisplayManagerAgentType type)
 {
@@ -599,6 +607,11 @@ DMError BaseAdapter::RegisterDisplayManagerAgent(const sptr<IDisplayManagerAgent
 
     if (screenSessionManagerServiceProxy_) {
         return screenSessionManagerServiceProxy_->RegisterDisplayManagerAgent(displayManagerAgent, type);
+    }
+
+    auto res = CheckRegisterType(type);
+    if (res != DMError::DM_OK) {
+        return res;
     }
 
     int32_t dmError;
@@ -1689,7 +1702,7 @@ DMError DisplayManagerAdapter::GetScreenAreaOfDisplayArea(DisplayId displayId, c
         return screenSessionManagerServiceProxy_->GetScreenAreaOfDisplayArea(displayId, displayArea, screenId,
             screenArea);
     }
-    return DMError::DM_OK;
+    return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
 }
 
 DMError DisplayManagerAdapter::GetBrightnessInfo(DisplayId displayId, ScreenBrightnessInfo& brightnessInfo)
