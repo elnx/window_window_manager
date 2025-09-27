@@ -617,13 +617,11 @@ struct MultiScreenRecoverOption {
     uint32_t second_;
 };
 
-struct ScreenBrihtnessInfo
-{
+struct ScreenBrihtnessInfo {
     float currentHeadroom = 1.0f;
     float maxHeadroom = 1.0f;
     float sdrNits = 500.0f;
 };
-
 
 struct MultiScreenPositionOptions {
     ScreenId screenId_;

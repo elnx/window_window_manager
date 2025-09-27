@@ -357,6 +357,8 @@ napi_value CreateNsBrightnessInfo(napi_env env, ScreenBrightnessInfo& brightness
     napi_set_named_property(env, "currentHeadroom", CreateJsValue(env, brightnessInfo.currentHeadroom));
     napi_set_named_property(env, "maxHeadroom", CreateJsValue(env, brightnessInfo.maxHeadroom));
     napi_set_named_property(env, "sdrNits", CreateJsValue(env, brightnessInfo.sdrNits));
+
+    return objValue;
 }
  
 napi_value OnGetAllDisplay(napi_env env, napi_callback_info info)
