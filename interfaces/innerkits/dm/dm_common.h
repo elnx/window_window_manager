@@ -54,6 +54,8 @@ const std::string DM_ERROR_MSG_NOT_SUPPORT_COOR_WHEN_RECORDING =
 const std::string DM_ERROR_MSG_NOT_SUPPORT_COOR_WHEN_TENTMODE =
     "[tentmode]not support coordination when tentmode.";
 }
+constexpr float DEFAULT_HEADROOM = 1.0f; 
+constexpr float DEFAULT_SDR_NITS = 500.0f;
 
 /**
  * @struct HookInfo.
@@ -617,13 +619,11 @@ struct MultiScreenRecoverOption {
     uint32_t second_;
 };
 
-struct ScreenBrihtnessInfo
-{
-    float currentHeadroom = 1.0f;
-    float maxHeadroom = 1.0f;
-    float sdrNits = 500.0f;
+struct ScreenBrightnessInfo {
+    float currentHeadroom = DEFAULT_HEADROOM;
+    float maxHeadroom = DEFAULT_HEADROOM;
+    float sdrNits = DEFAULT_SDR_NITS;
 };
-
 
 struct MultiScreenPositionOptions {
     ScreenId screenId_;
