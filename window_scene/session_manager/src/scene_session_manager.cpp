@@ -6438,16 +6438,16 @@ void SceneSessionManager::PostBrightnessTask(const sptr<SceneSession>& sceneSess
     bool isPC = systemConfig_.IsPcWindow();
     if (std::fabs(brightness - UNDEFINED_BRIGHTNESS) < std::numeric_limits<float>::min()) {
         if (!isPC) {
-            auto task = [weakSceneSession = wptr<SceneSession>(sceneSession), where = __func__] {
+            auto task = [this, weakSceneSession = wptr<SceneSession>(sceneSession), where = __func__] {
                 auto sceneSession = weakSceneSession.promote();
                 if (sceneSession == nullptr) {
                     TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "%{public}s: session is nullptr", where);
-                    return WSError::WS_ERROR_NULLPTR;
+                    return;
                 }
                 if (!sceneSession->IsSessionForeground()) {
                     TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "%{public}s: session is background", where);
                     SetDisplayBrightness(INVALID_BRIGHTNESS);
-                    return WSError::WS_OK;
+                    return;
                 }
                 DisplayPowerMgr::DisplayPowerMgrClient::GetInstance().RestoreBrightness();
             };
@@ -6463,11 +6463,11 @@ void SceneSessionManager::PostBrightnessTask(const sptr<SceneSession>& sceneSess
                 auto sceneSession = weakSceneSession.promote();
                 if (sceneSession == nullptr) {
                     TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "%{public}s: session is nullptr", where);
-                    return WSError::WS_ERROR_NULLPTR;
+                    return;
                 }
                 if (!sceneSession->IsSessionForeground()) {
                     TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "%{public}s: session is background", where);
-                    return WSError::WS_OK;
+                    return;
                 }
                 DisplayPowerMgr::DisplayPowerMgrClient::GetInstance().OverrideBrightness(
                     static_cast<uint32_t>(brightness * MAX_BRIGHTNESS));
