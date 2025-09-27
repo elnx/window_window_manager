@@ -75,10 +75,10 @@ static napi_value GetDisplayByIdSync(napi_env env, napi_callback_info info)
     return (me != nullptr) ? me->OnGetDisplayByIdSync(env, info) : nullptr;
 }
 
-static napi_value GetBrightnessInfoChange(napi_env env, npai_callback_info info)
+static napi_value GetBrightnessInfoChange(napi_env env, napi_callback_info info)
 {
     JsDisplayManager* me = CheckParamsAndGetThis<JsDisplayManager>(env, info);
-    return (me != nulptr) ? me->OnGetBrightnessInfoChange(env, info) : nullptr;
+    return (me != nullptr) ? me->OnGetBrightnessInfoChange(env, info) : nullptr;
 }
 
 static napi_value GetAllDisplay(napi_env env, napi_callback_info info)
@@ -322,29 +322,29 @@ napi_value OnGetBrightnessInfoChange(napi_env env, napi_callback_info info)
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "OnGetBrightnessInfoChange");
     size_t argc = 4;
     napi_value argv[4] = {nullptr};
-    npai_get_cb_info(env, info, &agrc, argv, nullptr, nullptr);
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc < ARGC_ONE) {
         std::string errMsg = "Invalid args count, need one arg";
-        napi_throw(env, CreateJsError(env, static_cast<int32_t>(DmErrorCode::DM_ERROR_INVALID_PARAM),errMsg));
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(DmErrorCode::DM_ERROR_ILLEGAL_PARAM), errMsg));
         return NapiGetUndefined(env);
     }
     int64_t displayId = static_cast<int64_t>(DISPLAY_ID_INVALID);
     if (!ConvertFromJsValue(env, argv[0], displayId)) {
-        TLOGE((WmsLogTag::DMS, "[NAPI]Failed to convert parameter to diaplayId"));
-        std::string errMsg = "Failed to convert parameter to diaplayId";
-        napi_throw(env, CreateJsError(env, static_cast<int32_t>(DmErrorCode::DM_ERROR_INVALID_PARAM),errMsg));
+        TLOGE(WmsLogTag::DMS, "[NAPI]Failed to convert parameter to displayId");
+        std::string errMsg = "Failed to convert parameter to displayId";
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(DmErrorCode::DM_ERROR_ILLEGAL_PARAM), errMsg));
         return NapiGetUndefined(env);
     }
     ScreenBrightnessInfo brightnessInfo;
-    auto errCode = SingletonContainer::Get<DispalyManager>().GetBrightnessInfo(displayId, brightnessInfo);
+    auto errCode = SingletonContainer::Get<DisplayManager>().GetBrightnessInfo(displayId, brightnessInfo);
     if (errCode != DMError::DM_OK) {
-        return NapiThrowError(env, static_cast<DMErrorCode>(errCode), "Convert relative coordinate to global failed")
+        return NapiThrowError(env, static_cast<DmErrorCode>(errCode), "Failed to get brightness info");
     }
 
-    return CreateHsBrightnessInfo(env, brightnessInfo);
+    return CreateJsBrightnessInfo(env, brightnessInfo);
 }
 
-napi_value CreateNsBrightnessInfo(napi_env env, ScreenBrightnessInfo& brightnessInfo)
+napi_value CreateJsBrightnessInfo(napi_env env, ScreenBrightnessInfo& brightnessInfo)
 {
     TLOGD(WmsLogTag::DMS, "called");
     napi_value objValue = nullptr;
@@ -354,9 +354,11 @@ napi_value CreateNsBrightnessInfo(napi_env env, ScreenBrightnessInfo& brightness
         return NapiGetUndefined(env);
     }
 
-    napi_set_named_property(env, "currentHeadroom", CreateJsValue(env, brightnessInfo.currentHeadroom));
-    napi_set_named_property(env, "maxHeadroom", CreateJsValue(env, brightnessInfo.maxHeadroom));
-    napi_set_named_property(env, "sdrNits", CreateJsValue(env, brightnessInfo.sdrNits));
+    napi_set_named_property(env, objValue, "currentHeadroom", CreateJsValue(env, brightnessInfo.currentHeadroom));
+    napi_set_named_property(env, objValue, "maxHeadroom", CreateJsValue(env, brightnessInfo.maxHeadroom));
+    napi_set_named_property(env, objValue, "sdrNits", CreateJsValue(env, brightnessInfo.sdrNits));
+
+    return objValue;
 }
  
 napi_value OnGetAllDisplay(napi_env env, napi_callback_info info)
@@ -519,6 +521,13 @@ napi_value OnGetAllDisplays(napi_env env, napi_callback_info info)
     return result;
 }
 
+void TransReturnErrorToNew(DMError& ret)
+{
+    if (ret == DMError::DM_ERROR_NULLPTR || ret == DMError::DM_ERROR_INVALID_PARAM) {
+        ret = DMError::DM_ERROR_ILLEGAL_PARAM;
+    }
+}
+
 DMError RegisterDisplayListenerWithType(napi_env env, const std::string& type, napi_value value)
 {
     if (IfCallbackRegistered(env, type, value)) {
@@ -545,8 +554,9 @@ DMError RegisterDisplayListenerWithType(napi_env env, const std::string& type, n
         ret = SingletonContainer::Get<DisplayManager>().RegisterDisplayModeListener(displayListener);
     } else if (type == EVENT_AVAILABLE_AREA_CHANGED) {
         ret = SingletonContainer::Get<DisplayManager>().RegisterAvailableAreaListener(displayListener);
-    } else if (type == EVENT_BRIGHTNESS_INFO_CHANED) {
+    } else if (type == EVENT_BRIGHTNESS_INFO_CHANGED) {
         ret = SingletonContainer::Get<DisplayManager>().RegisterBrightnessInfoListener(displayListener);
+        TransReturnErrorToNew(ret);
     } else if (type == EVENT_FOLD_ANGLE_CHANGED) {
         ret = SingletonContainer::Get<DisplayManager>().RegisterFoldAngleListener(displayListener);
     } else if (type == EVENT_CAPTURE_STATUS_CHANGED) {
@@ -600,9 +610,10 @@ DMError UnregisterAllDisplayListenerWithType(const std::string& type)
         } else if (type == EVENT_AVAILABLE_AREA_CHANGED) {
             sptr<DisplayManager::IAvailableAreaListener> thisListener(it->second);
             ret = SingletonContainer::Get<DisplayManager>().UnregisterAvailableAreaListener(thisListener);
-        } else if (type == EVENT_BRIGHTNESS_INFO_CHANED) {
+        } else if (type == EVENT_BRIGHTNESS_INFO_CHANGED) {
             sptr<DisplayManager::IBrightnessInfoListener> thisListener(it->second);
-            ret = SingletonContainer::Get<DisplayManager>().UnregisterBrightnessInfoListener(displayListener);
+            ret = SingletonContainer::Get<DisplayManager>().UnregisterBrightnessInfoListener(thisListener);
+            TransReturnErrorToNew(ret);
         } else if (type == EVENT_FOLD_STATUS_CHANGED) {
             sptr<DisplayManager::IFoldStatusListener> thisListener(it->second);
             ret = SingletonContainer::Get<DisplayManager>().UnregisterFoldStatusListener(thisListener);
@@ -646,6 +657,10 @@ DMError UnRegisterDisplayListenerWithType(napi_env env, const std::string& type,
             } else if (type == EVENT_AVAILABLE_AREA_CHANGED) {
                 sptr<DisplayManager::IAvailableAreaListener> thisListener(it->second);
                 ret = SingletonContainer::Get<DisplayManager>().UnregisterAvailableAreaListener(thisListener);
+            } else if (type == EVENT_BRIGHTNESS_INFO_CHANGED) {
+                sptr<DisplayManager::IBrightnessInfoListener> thisListener(it->second);
+                ret = SingletonContainer::Get<DisplayManager>().UnregisterBrightnessInfoListener(thisListener);
+                TransReturnErrorToNew(ret);
             } else if (type == EVENT_FOLD_STATUS_CHANGED) {
                 sptr<DisplayManager::IFoldStatusListener> thisListener(it->second);
                 ret = SingletonContainer::Get<DisplayManager>().UnregisterFoldStatusListener(thisListener);

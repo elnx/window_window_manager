@@ -1035,5 +1035,21 @@ HWTEST_F(DisplayManagerAdapterTest, GetLiveCreaseRegion, TestSize.Level1)
         EXPECT_EQ(err, DMError::DM_OK);
     }
 }
+
+/**
+ * @tc.name: GetBrightnessInfo
+ * @tc.desc: test success
+ * @tc.type: FUNC
+ */
+HWTEST_F(DisplayManagerAdapterTest, GetBrightnessInfo, TestSize.Level1)
+{
+    FoldCreaseRegion region;
+    ScreenBrightnessInfo brightnessInfo;
+    DMError err = SingletonContainer::Get<DisplayManagerAdapter>().GetBrightnessInfo(0, brightnessInfo);
+    EXPECT_EQ(err, DMError::DM_OK);
+    EXPECT_NE(brightnessInfo.currentHeadroom, 0);
+    EXPECT_NE(brightnessInfo.maxHeadroom, 0);
+    EXPECT_NE(brightnessInfo.sdrNits, 0);
+}
 }
 }
