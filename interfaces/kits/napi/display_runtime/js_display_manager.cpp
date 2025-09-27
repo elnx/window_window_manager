@@ -325,14 +325,14 @@ napi_value OnGetBrightnessInfoChange(napi_env env, napi_callback_info info)
     npai_get_cb_info(env, info, &agrc, argv, nullptr, nullptr);
     if (argc < ARGC_ONE) {
         std::string errMsg = "Invalid args count, need one arg";
-        napi_throw(env, CreateJsError(env, static_cast<int32_t>(DmErrorCode::DM_ERROR_INVALID_PARAM),errMsg));
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(DmErrorCode::DM_ERROR_INVALID_PARAM), errMsg));
         return NapiGetUndefined(env);
     }
     int64_t displayId = static_cast<int64_t>(DISPLAY_ID_INVALID);
     if (!ConvertFromJsValue(env, argv[0], displayId)) {
         TLOGE((WmsLogTag::DMS, "[NAPI]Failed to convert parameter to diaplayId"));
         std::string errMsg = "Failed to convert parameter to diaplayId";
-        napi_throw(env, CreateJsError(env, static_cast<int32_t>(DmErrorCode::DM_ERROR_INVALID_PARAM),errMsg));
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(DmErrorCode::DM_ERROR_INVALID_PARAM), errMsg));
         return NapiGetUndefined(env);
     }
     ScreenBrightnessInfo brightnessInfo;
