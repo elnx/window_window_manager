@@ -1035,5 +1035,71 @@ HWTEST_F(DisplayManagerAdapterTest, GetLiveCreaseRegion, TestSize.Level1)
         EXPECT_EQ(err, DMError::DM_OK);
     }
 }
+
+/**
+ * @tc.name: GetBrightnessInfo
+ * @tc.desc: test success
+ * @tc.type: FUNC
+ */
+HWTEST_F(DisplayManagerAdapterTest, GetBrightnessInfo, TestSize.Level1)
+{
+    FoldCreaseRegion region;
+    ScreenBrightnessInfo brightnessInfo;
+    DMError err = SingletonContainer::Get<DisplayManagerAdapter>().GetBrightnessInfo(0, brightnessInfo);
+    EXPECT_EQ(err, DMError::DM_OK);
+    EXPECT_NE(brightnessInfo.currentHeadroom, 0);
+    EXPECT_NE(brightnessInfo.maxHeadroom, 0);
+    EXPECT_NE(brightnessInfo.sdrNits, 0);
+}
+
+/**
+ * @tc.name: GetBrightnessInfo02
+ * @tc.desc: test screenSessionManagerServiceProxy_ is nullptr
+ * @tc.type: FUNC
+ */
+HWTEST_F(DisplayManagerAdapterTest, GetBrightnessInfo02, TestSize.Level1)
+{
+    FoldCreaseRegion region;
+    ScreenBrightnessInfo brightnessInfo;
+    auto screenSessionManagerServiceProxy = SingletonContainer::Get<DisplayManagerAdapter>().screenSessionManagerServiceProxy_;
+    SingletonContainer::Get<DisplayManagerAdapter>().screenSessionManagerServiceProxy_ = nullptr;
+    DMError err = SingletonContainer::Get<DisplayManagerAdapter>().GetBrightnessInfo(0, brightnessInfo);
+    EXPECT_EQ(err, DMError::DM_ERROR_DEVICE_NOT_SUPPORT);
+    EXPECT_NE(brightnessInfo.currentHeadroom, 0);
+    EXPECT_NE(brightnessInfo.maxHeadroom, 0);
+    EXPECT_NE(brightnessInfo.sdrNits, 0);
+    SingletonContainer::Get<DisplayManagerAdapter>().screenSessionManagerServiceProxy_ =screenSessionManagerServiceProxy;
+}
+
+/**
+ * @tc.name: RegisterDisplayManagerAgent
+ * @tc.desc: test success
+ * @tc.type: FUNC
+ */
+HWTEST_F(DisplayManagerAdapterTest, RegisterDisplayManagerAgent, TestSize.Level1)
+{
+    DisplayManagerAgentType displayManagerAgentType = DisplayManagerAgentType::BRIGHTNESS_INFO_CHANGED_LISTENER;
+    auto screenSessionManagerServiceProxy = SingletonContainer::Get<DisplayManagerAdapter>().screenSessionManagerServiceProxy_;
+    SingletonContainer::Get<DisplayManagerAdapter>().screenSessionManagerServiceProxy_ = nullptr;
+    DMError err = SingletonContainer::Get<DisplayManagerAdapter>().RegisterDisplayManagerAgent(nullptr, displayManagerAgentType);
+    EXPECT_EQ(err, DMError::DM_ERROR_DEVICE_NOT_SUPPORT);
+    SingletonContainer::Get<DisplayManagerAdapter>().screenSessionManagerServiceProxy_ =screenSessionManagerServiceProxy;
+}
+
+/**
+ * @tc.name: UnregisterDisplayManagerAgent
+ * @tc.desc: test success
+ * @tc.type: FUNC
+ */
+HWTEST_F(DisplayManagerAdapterTest, UnregisterDisplayManagerAgent, TestSize.Level1)
+{
+    DisplayManagerAgentType displayManagerAgentType = DisplayManagerAgentType::BRIGHTNESS_INFO_CHANGED_LISTENER;
+    auto screenSessionManagerServiceProxy = SingletonContainer::Get<DisplayManagerAdapter>().screenSessionManagerServiceProxy_;
+    SingletonContainer::Get<DisplayManagerAdapter>().screenSessionManagerServiceProxy_ = nullptr;
+    DMError err = SingletonContainer::Get<DisplayManagerAdapter>().UnregisterDisplayManagerAgent(nullptr, displayManagerAgentType);
+    EXPECT_EQ(err, DMError::DM_ERROR_DEVICE_NOT_SUPPORT);
+    SingletonContainer::Get<DisplayManagerAdapter>().screenSessionManagerServiceProxy_ =screenSessionManagerServiceProxy;
+}
+
 }
 }

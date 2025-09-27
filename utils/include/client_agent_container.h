@@ -117,7 +117,7 @@ std::set<sptr<T1>> ClientAgentContainer<T1, T2>::GetAgentsByType(T2 type)
 }
 
 template<typename T1, typename T2>
-std::set<sptr<T1>> ClientAgentContainer<T1, T2>:GetAgentMapFor(const T2& type)
+std::set<sptr<T1>> ClientAgentContainer<T1, T2>::GetAgentMapFor(const T2& type)
 {
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     auto iter = agentMap_.find(type);
