@@ -2266,5 +2266,32 @@ HWTEST_F(ScreenSessionManagerProxyTest, NotifyIsFullScreenInForceSplitMode, Test
     MockMessageParcel::ClearAllErrorFlag();
     LOG_SetCallback(nullptr);
 }
+
+/**
+ * @tc.name: GetBrightnessInfo
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerProxyTest, GetBrightnessInfo, TestSize.Level1)
+{
+    logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
+    GTEST_LOG_(INFO) << "GetBrightnessInfo start";
+    ScreenBrightnessInfo brightnessInfo;
+
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+    screenSessionManagerProxy->GetBrightnessInfo(0, brightnessInfo);
+    EXPECT_NE(brightnessInfo.currentHeadroom, 0);
+    EXPECT_NE(brightnessInfo.maxHeadroom, 0);
+    EXPECT_NE(brightnessInfo.sdrNits, 0);
+    EXPECT_TRUE(logMsg.find("WriteInterfaceToken failed") != std::string::npos);
+
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetWriteUint64ErrorFlag(true);
+    screenSessionManagerProxy->GetBrightnessInfo(0, brightnessInfo);
+    EXPECT_TRUE(logMsg.find("Write displayId failed") != std::string::npos);
+    GTEST_LOG_(INFO) << "GetBrightnessInfo end";
+}
 }
 }

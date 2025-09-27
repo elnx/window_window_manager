@@ -1756,7 +1756,7 @@ HWTEST_F(DisplayManagerTest, RegisterBrightnessInfoListener, TestSize.Level1)
     sptr<DisplayManager::IBrightnessInfoListener> listener;
     auto ret = DisplayManager::GetInstance().RegisterBrightnessInfoListener(listener);
     ASSERT_EQ(ret, DMError::DM_ERROR_NULLPTR);
-    listener = new DisplayManager::IScreenMagneticStateListener();
+    listener = new DisplayManager::IBrightnessInfoListener();
     ret = DisplayManager::GetInstance().RegisterBrightnessInfoListener(listener);
     ASSERT_EQ(ret, DisplayManager::GetInstance().pImpl_->RegisterBrightnessInfoListener(listener));
     listener.clear();
@@ -1812,6 +1812,18 @@ HWTEST_F(DisplayManagerTest, UnregisterBrightnessInfoListener, TestSize.Level1)
     ret = DisplayManager::GetInstance().UnregisterBrightnessInfoListener(listener);
     ASSERT_EQ(ret, DisplayManager::GetInstance().pImpl_->UnregisterBrightnessInfoListener(listener));
     listener.clear();
+
+    sptr<DisplayManager::IBrightnessInfoListener> listener1;
+    DisplayManager::GetInstance().UnregisterBrightnessInfoListener(listener1);
+    sptr<DisplayManager::IBrightnessInfoListener> listener2;
+    DisplayManager::GetInstance().UnregisterBrightnessInfoListener(listener2);
+
+    ret = DisplayManager::GetInstance().pImpl_->UnregisterScreenMagneticStateListener(listener1);
+    EXPECT_NQ(DisplayManager::GetInstance().pImpl_->brightnessInfoLIstenerAgent_, nullptr);
+    EXPECT_EQ(ret, DMError::DM_OK);
+    ret = DisplayManager::GetInstance().pImpl_->UnregisterScreenMagneticStateListener(listener1);
+    EXPECT_EQ(DisplayManager::GetInstance().pImpl_->brightnessInfoLIstenerAgent_, nullptr);
+    EXPECT_EQ(ret, DMError::DM_OK);
 }
 
 /**
@@ -2853,7 +2865,7 @@ HWTEST_F(DisplayManagerTest, GetBrightnessInfo, TestSize.Level1)
 {
     uint64_t screenId = 0;
     ScreenBrightnessInfo brightnessInfo;
-    bool res = SingletonContainer::Get<DisplayManager>().GetBrightnessInfo(screenId, brightnessInfo);
+    DMError res = SingletonContainer::Get<DisplayManager>().GetBrightnessInfo(screenId, brightnessInfo);
     EXPECT_EQ(res, DMError::DM_OK);
 }
 
