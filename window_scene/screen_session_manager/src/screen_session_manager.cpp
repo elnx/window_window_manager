@@ -10342,7 +10342,7 @@ DMError ScreenSessionManager::SetMultiScreenMode(ScreenId mainScreenId, ScreenId
     if (IsPhysicalExtendScreenInUse(mainScreenId, secondaryScreenId) == DMError::DM_OK) {
         return DMError::DM_ERROR_INVALID_MODE_ID;
     }
-    CreateExtendVirtualScreen(secondaryScreenId);
+    CreateExtendVirtualScreen(mainScreenId, secondaryScreenId);
     if (mainScreenId == secondaryScreenId && mainScreenId == SCREEN_ID_OUTER_ONLY) {
         TLOGW(WmsLogTag::DMS, "set to outer only mode.");
         SetIsOuterOnlyMode(true);
@@ -10454,34 +10454,39 @@ DMError ScreenSessionManager::IsPhysicalExtendScreenInUse(ScreenId mainScreenId,
     return DMError::DM_ERROR_UNKNOWN;
 }
 
-void ScreenSessionManager::CreateExtendVirtualScreen(ScreenId screenId)
+void ScreenSessionManager::CreateExtendVirtualScreen(ScreenId mainScreenId, ScreenId secondaryScreenId)
 {
     TLOGI(WmsLogTag::DMS, "Enter");
-    sptr<ScreenSession> screenSession = GetScreenSessionByRsId(screenId);
-    if (screenSession == nullptr) {
+    sptr<ScreenSession> mainSession = GetScreenSessionByRsId(mainScreenId);
+    sptr<ScreenSession> secondarySession = GetScreenSessionByRsId(secondaryScreenId);
+    if (mainSession == nullptr || secondarySession) {
         TLOGE(WmsLogTag::DMS, "screenSession is nullptr!");
         return;
     }
-    if (screenSession->GetScreenProperty().GetScreenType() != ScreenType::VIRTUAL) {
+    if (secondarySession->GetScreenProperty().GetScreenType() != ScreenType::VIRTUAL) {
         return;
     }
-    if (screenSession->GetDisplayNode() == nullptr) {
-        Rosen::RSDisplayNodeConfig rsConfig;
-        ScreenId rsScreenId = screenSession->GetRSScreenId();
-        rsConfig.screenId = rsScreenId;
-        screenSession->CreateDisplayNode(rsConfig);
-        screenSession->SetDisplayNodeScreenId(rsScreenId);
-        screenSession->SetDisplayNodeSecurity();
-        screenSession->SetIsCurrentInUse(true);
-        screenSession->SetIsExtend(true);
-        screenSession->SetScreenCombination(ScreenCombination::SCREEN_MIRROR);
-        screenSession->SetIsExtendVirtual(true);
-        screenSession->SetDisplayGroupId(DISPLAY_GROUP_ID_DEFAULT);
-        screenSession->SetMainDisplayIdOfGroup(DISPLAY_GROUP_ID_DEFAULT);
-        TLOGI(WmsLogTag::DMS, "screenId: %{public}" PRIu64", rsScreenId:%{public}" PRIu64"",
+    std::shared_ptr<RSDisplayNode> mainDisplayNode = mainSession->GetDisplayNode();
+    if (mainDisplayNode == nullptr) {
+        TLOGE(WmsLogTag::DMS, "displayNode is null");
+        return;
+    }
+    if (secondarySession->GetDisplayNode() == nullptr) {
+        ScreenId rsScreenId = secondarySession->GetRSScreenId();
+        Rosen::RSDisplayNodeConfig rsConfig = {rsScreenId, true, mainDisplayNode->GetId()};
+        secondarySession->CreateDisplayNode(rsConfig);
+        secondarySession->SetDisplayNodeScreenId(rsScreenId);
+        secondarySession->SetDisplayNodeSecurity();
+        secondarySession->SetIsCurrentInUse(true);
+        secondarySession->SetIsExtend(true);
+        secondarySession->SetScreenCombination(ScreenCombination::SCREEN_MIRROR);
+        secondarySession->SetIsExtendVirtual(true);
+        secondarySession->SetDisplayGroupId(DISPLAY_GROUP_ID_DEFAULT);
+        secondarySession->SetMainDisplayIdOfGroup(DISPLAY_GROUP_ID_DEFAULT);
+        TLOGI(WmsLogTag::DMS, "screenId: %{public}" PRIu64", rsScreenId:%{public}" PRIu64,
             screenId, rsScreenId);
     }
-    NotifyDisplayCreate(screenSession->ConvertToDisplayInfo());
+    NotifyDisplayCreate(secondarySession->ConvertToDisplayInfo());
 }
 
 DMError ScreenSessionManager::SetMultiScreenRelativePosition(MultiScreenPositionOptions mainScreenOptions,

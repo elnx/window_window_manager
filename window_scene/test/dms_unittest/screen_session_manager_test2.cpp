@@ -368,22 +368,42 @@ HWTEST_F(ScreenSessionManagerTest, DestroyExtendVirtualScreen001, TestSize.Level
 
 /**
  * @tc.name: CreateExtendVirtualScreen001
- * @tc.desc: CreateExtendVirtualScreen test
+ * @tc.desc: CreateExtendVirtualScreen001 test
  * @tc.type: FUNC
  */
 HWTEST_F(ScreenSessionManagerTest, CreateExtendVirtualScreen001, TestSize.Level1)
 {
+    g_errLog.clear();
     ASSERT_NE(ssm_, nullptr);
-    sptr<IDisplayManagerAgent> displayManagerAgent = new(std::nothrow) DisplayManagerAgentDefault();
-    ASSERT_NE(displayManagerAgent, nullptr);
-    VirtualScreenOption virtualOption;
-    virtualOption.name_ = "createVirtualOption";
-    auto virtualScreenId = ssm_->CreateVirtualScreen(virtualOption, displayManagerAgent->AsObject());
+    ScreenId screenId = NODE_DISPLAY_ID;
+    sptr<ScreenSession> screenSession = new (std::nothrow) ScreenSession(NODE_DISPLAY_ID, ScreenProperty(),
+        NODE_DISPLAY_ID);
+    ssm_->screenSessionMap_[NODE_DISPLAY_ID] = nullptr;
+    ssm_->CreateExtendVirtualScreen(0, NODE_DISPLAY_ID);
+    EXPECT_TRUE(g_errLog.find("screenSession is nullptr") != std::string::npos);
+    g_errLog.clear();
+}
 
-    sptr<ScreenSession> virtualScreenSession = ssm_->GetScreenSession(virtualScreenId);
-    virtualScreenSession->SetScreenType(ScreenType::REAL);
-    ssm_->CreateExtendVirtualScreen(virtualScreenSession->GetRSScreenId());
-    ssm_->DestroyVirtualScreen(virtualScreenId);
+/**
+ * @tc.name: CreateExtendVirtualScreen002
+ * @tc.desc: CreateExtendVirtualScreen002 test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, CreateExtendVirtualScreen002, TestSize.Level1)
+{
+    g_errLog.clear();
+    ASSERT_NE(ssm_, nullptr);
+    ScreenId screenId = NODE_DISPLAY_ID;
+    sptr<ScreenSession> screenSession = new (std::nothrow) ScreenSession(NODE_DISPLAY_ID, ScreenProperty(),
+        NODE_DISPLAY_ID);
+    ssm_->screenSessionMap_[NODE_DISPLAY_ID] = screenSession;
+
+    screenSession->SetScreenType(ScreenType::VIRTUAL);
+    screenSession->SetDisplayNode(nullptr);
+    screenSession->SetRSScreenId(NODE_DISPLAY_ID);
+    ssm_->CreateExtendVirtualScreen(0, NODE_DISPLAY_ID);
+    EXPECT_TRUE(g_errLog.find("screenId") != std::string::npos);
+    g_errLog.clear();
 }
 
 /**

@@ -618,7 +618,7 @@ private:
     void RefreshMirrorScreenRegion(ScreenId screenId);
     void DestroyExtendVirtualScreen();
     DMError IsPhysicalExtendScreenInUse(ScreenId mainScreenId, ScreenId secondaryScreenId);
-    void CreateExtendVirtualScreen(ScreenId screenId);
+    void CreateExtendVirtualScreen(ScreenId mainScreenId, ScreenId secondaryScreenId);
     void SetMultiScreenModeInner(ScreenId mainScreenId, ScreenId secondaryScreenId,
         MultiScreenMode screenMode);
     std::vector<std::shared_ptr<Media::PixelMap>> GetScreenHDRSnapshot(DisplayId displayId, bool isUseDma = false,
