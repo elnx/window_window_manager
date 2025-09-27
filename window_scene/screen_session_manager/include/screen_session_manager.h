@@ -581,7 +581,7 @@ private:
     void RegisterScreenChangeListener();
     void RegisterFoldNotSwitchingListener();
     void RegisterBrightnessInfoChangeListener();
-    void UnReisterBrightnessInfoChangeListener();
+    void UnregisterBrightnessInfoChangeListener();
     void OnHgmRefreshRateChange(uint32_t refreshRate);
     static const std::string GetScreenName(ScreenId screenId);
     void InitScreenProperty(ScreenId screenId, RSScreenModeInfo& screenMode,
