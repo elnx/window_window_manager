@@ -828,7 +828,7 @@ protected:
     bool hasDarkRes_;
     std::unordered_set<std::string> containerColorList_;
     float lastSystemDensity_ = UNDEFINED_DENSITY;
-    static mutable std::shared_mutex defaultDensityEnabledGlobalConfigMutex_;
+    static std::shared_mutex defaultDensityEnabledGlobalConfigMutex_;
     static std::unordered_map<std::shared_ptr<AbilityRuntime::Context>, bool> defaultDensityEnabledGlobalConfig_;
     std::atomic<bool> isDefaultDensityEnabled_ = false;
     WSError NotifySystemDensityChange(float density);

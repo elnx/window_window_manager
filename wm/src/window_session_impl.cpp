@@ -217,6 +217,9 @@ std::map<int32_t, std::vector<sptr<WindowSessionImpl>>> WindowSessionImpl::subWi
 std::map<int32_t, std::vector<sptr<IWindowStatusChangeListener>>> WindowSessionImpl::windowStatusChangeListeners_;
 std::map<int32_t, std::vector<sptr<IWindowStatusDidChangeListener>>> WindowSessionImpl::windowStatusDidChangeListeners_;
 bool WindowSessionImpl::isUIExtensionAbilityProcess_ = false;
+std::shared_mutex WindowSessionImpl::defaultDensityEnabledGlobalConfigMutex_;
+std::unordered_map<std::shared_ptr<AbilityRuntime::Context>, bool>
+    WindowSessionImpl::defaultDensityEnabledGlobalConfig_;
 
 #define CALL_LIFECYCLE_LISTENER(windowLifecycleCb, listeners) \
     do {                                                      \

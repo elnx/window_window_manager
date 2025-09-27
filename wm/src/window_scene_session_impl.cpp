@@ -6997,7 +6997,7 @@ WMError WindowSceneSessionImpl::SetCustomDensity(float density, bool applyToSubW
     auto context = GetContext();
     if (context == nullptr) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "context is nullptr");
-        return WM_ERROR_INVALID_WINDOW;
+        return WMError::WM_ERROR_INVALID_WINDOW;
     }
     SetDefaultDensityEnabledGlobalConfig(context, false);
     SetDefaultDensityEnabledValue(false);
