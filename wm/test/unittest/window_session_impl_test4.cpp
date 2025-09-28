@@ -1066,6 +1066,24 @@ HWTEST_F(WindowSessionImplTest4, NapiSetUIContent, TestSize.Level1)
 }
 
 /**
+ * @tc.name: SetAndGetDefaultDensityEnabledGlobalConfigMapByContext
+ * @tc.desc: SetAndGetDefaultDensityEnabledGlobalConfigMapByContext Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest4, SetDefaultDensityEnabledGlobalConfigMapByContext, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("NapiSetUIContent");
+    option->SetIsUIExtFirstSubWindow(true);
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    EXPECT_FALSE(window->GetDefaultDensityEnabledGlobalConfigMapByContext(abilityContext_));
+    window->SetDefaultDensityEnabledGlobalConfigMapByContext(abilityContext_, true);
+    EXPECT_TRUE(window->GetDefaultDensityEnabledGlobalConfigMapByContext(abilityContext_));
+    window->SetDefaultDensityEnabledGlobalConfigMapByContext(abilityContext_, false);
+    EXPECT_FALSE(window->GetDefaultDensityEnabledGlobalConfigMapByContext(abilityContext_));
+}
+
+/**
  * @tc.name: GetAbcContent
  * @tc.desc: GetAbcContent Test
  * @tc.type: FUNC
