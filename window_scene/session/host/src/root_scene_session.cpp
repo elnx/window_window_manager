@@ -47,7 +47,7 @@ void RootSceneSession::GetSystemAvoidAreaForRoot(const WSRect& rect, AvoidArea& 
                 displayId, isVisible);
         }
         if (!isVisible) {
-            TLOGD(WmsLogTag::WMS_IMMS, "invisible");
+            TLOGI(WmsLogTag::WMS_IMMS, "invisible");
             continue;
         }
         WSRect statusBarRect = statusBar->GetSessionRect();
