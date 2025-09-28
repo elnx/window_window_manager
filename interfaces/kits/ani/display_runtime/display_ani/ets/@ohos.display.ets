@@ -270,9 +270,9 @@ export interface Display {
 
     hasImmersiveWindow(): Promise<boolean>;
 
-    on(type: string, callback: Callback<Rect>): void;
+    onAvailableAreaChange(callback: Callback<Rect>): void;
 
-    off(type: string, callback?: Callback<Rect>): void;
+    offAvailableAreaChange(callback?: Callback<Rect>): void;
 
     getDisplayCapability(): string;
 }
@@ -402,12 +402,12 @@ export class DisplayImpl implements Display {
         })
     }
 
-    on(type: string, callback: Callback<Rect>): void {
-        this.syncOn(type, callback as object);
+    onAvailableAreaChange(callback: Callback<Rect>): void {
+        this.syncOn('availableAreaChange', callback as object);
     }
 
-    off(type: string, callback?: Callback<Rect>): void {
-        this.syncOff(type, callback);
+    offAvailableAreaChange(callback?: Callback<Rect>): void {
+        this.syncOn('availableAreaChange', callback as object);
     }
 
     getDisplayCapability(): string {
@@ -578,14 +578,62 @@ export function getNewDisplay(): DisplayImpl {
     return new DisplayImpl();
 }
 
-export function on<T>(type: string, callback: Callback<T>): void {
-    syncOn(type, callback as object, displayMgrRef);
+export function onAdd(callback: Callback<T>): void {
+    syncOn('add', callback as object, displayMgrRef);
+}
+
+export function onRemove(callback: Callback<T>): void {
+    syncOn('remove', callback as object, displayMgrRef);
+}
+
+export function onChange(callback: Callback<T>): void {
+    syncOn('change', callback as object, displayMgrRef);
+}
+
+export function onPrivateModeChange(callback: Callback<T>): void {
+    syncOn('privateModeChange', callback as object, displayMgrRef);
+}
+
+export function onFoldStatusChange(callback: Callback<T>): void {
+    syncOn('foldStatusChange', callback as object, displayMgrRef);
+}
+
+export function onFoldAngleChange(callback: Callback<T>): void {
+    syncOn('foldAngleChange', callback as object, displayMgrRef);
+}
+
+export function onCaptureStatusChange(callback: Callback<T>): void {
+    syncOn('captureStatusChange', callback as object, displayMgrRef);
 }
 
 export native function syncOn(type: string, callback: object, nativeObj: long): void;
 
-export function off<T>(type: string, callback?: Callback<T>): void {
-    syncOff(type, displayMgrRef, callback);
+export function offAdd(callback?: Callback<T>): void {
+    syncOff('add', displayMgrRef, callback);
+}
+
+export function offRemove(callback?: Callback<T>): void {
+    syncOff('remove', displayMgrRef, callback);
+}
+
+export function offChange(callback?: Callback<T>): void {
+    syncOff('change', displayMgrRef, callback);
+}
+
+export function offPrivateModeChange(callback?: Callback<T>): void {
+    syncOff('privateModeChange', displayMgrRef, callback);
+}
+
+export function offFoldStatusChange(callback?: Callback<T>): void {
+    syncOff('foldStatusChange', displayMgrRef, callback);
+}
+
+export function onFoldAngleChange(callback: Callback<T>): void {
+    syncOn('foldAngleChange', callback as object, displayMgrRef);
+}
+
+export function onCaptureStatusChange(callback: Callback<T>): void {
+    syncOn('captureStatusChange', callback as object, displayMgrRef);
 }
 
 export native function syncOff(type: string, nativeObj: long, callback?: object) : void;

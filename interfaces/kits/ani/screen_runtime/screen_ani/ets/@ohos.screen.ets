@@ -21,14 +21,36 @@ export default namespace screen {
 
 loadLibrary('screenani_kit.z');
 
-export function on<T>(eventType: string, callback: Callback<T>): void{
-    syncOn(eventType, callback, screenMgrRef);
+export function onConnect(callback: Callback<T>): void{
+    syncOn('connect', callback, screenMgrRef);
 }
+
+export function onDisconnect(callback: Callback<T>): void{
+    syncOn('disconnect', callback, screenMgrRef);
+}
+
+export function onChange(callback: Callback<T>): void{
+    syncOn('change', callback, screenMgrRef);
+}
+
 native function syncOn(eventType: string, callback: object, nativeObj: long): void;
 
 export function off<T>(eventType: string, callback?: Callback<T>): void{
     syncOff(eventType, screenMgrRef, callback);
 }
+
+export function offConnect(callback?: Callback<T>): void{
+    syncOff('connect', screenMgrRef, callback);
+}
+
+export function offDisconnect(callback?: Callback<T>): void{
+    syncOff('disconnect', screenMgrRef, callback);
+}
+
+export function offChange(callback?: Callback<T>): void{
+    syncOff('change', screenMgrRef, callback);
+}
+
 native function syncOff(eventType: string, nativeObj: long, callback?: object): void;
 
 export function makeMirror(mainScreen: long, mirrorScreen: Array<long>, callback: AsyncCallback<long>): void {
