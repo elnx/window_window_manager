@@ -2082,6 +2082,9 @@ sptr<SceneSession> SceneSessionManager::CreateSceneSession(const SessionInfo& se
         sceneSession->RegisterGetStatusBarConstantlyShowFunc([this](DisplayId displayId, bool& isVisible) {
             return this->GetStatusBarConstantlyShow(displayId, isVisible);
         });
+        sceneSession->RegisterForceSplitStatusChangeCallback([this](uint32_t uid, bool isForceFullScreen) {
+            ScreenSessionManagerClient::GetInstance().NotifyForceSplitStatusChange(uid, isForceFullScreen);
+        });
         DragResizeType dragResizeType = DragResizeType::RESIZE_TYPE_UNDEFINED;
         GetAppDragResizeType(sessionInfo.bundleName_, dragResizeType);
         sceneSession->SetAppDragResizeType(dragResizeType);
@@ -3784,9 +3787,7 @@ WSError SceneSessionManager::RecoverAndReconnectSceneSession(const sptr<ISession
             EraseSceneSessionMapById(sessionInfo.persistentId_);
             return ret;
         }
-        sceneSession->SetRecovered(true);
-        recoverSceneSessionFunc_(sceneSession, sessionInfo);
-        NotifySessionUnfocusedToClient(persistentId);
+        sceneSession->NotifyIsFullScreenInForceSplitMode(property->IsFullScreenInForceSplitMode());
         session = sceneSession;
         return WSError::WS_OK;
     };
@@ -11535,6 +11536,16 @@ WMError SceneSessionManager::GetAllWindowLayoutInfo(DisplayId displayId,
             if (isVirtualDisplay) {
                 globalScaledRect.posY_ -= GetFoldLowerScreenPosY();
             }
+            HookWindowInfo hookWindowInfo = GetAppHookWindowInfo(session->GetSessionInfo().bundleName_);
+            if (hookWindowInfo.enableHookWindow && !session->IsForceFullScreen() &&
+                WindowHelper::IsMainWindow(session->GetWindowType()) &&
+                !MathHelper::NearEqual(hookWindowInfo.widthHookRatio, HookWindowInfo::DEFAULT_WINDOW_SIZE_HOOK_RATIO)) {
+                globalScaledRect.width_ =
+                    static_cast<uint32_t>(globalScaledRect.width_ * hookWindowInfo.widthHookRatio);
+                TLOGD(WmsLogTag::WMS_LAYOUT, "%{public}s: id:%{public}u, hook window width, hooked width:%{public}u, "
+                    "widthHookRatio:%{public}f.", funcName, session->GetPersistentId(), globalScaledRect.width_,
+                    hookWindowInfo.widthHookRatio);
+            }
             auto windowLayoutInfo = sptr<WindowLayoutInfo>::MakeSptr();
             windowLayoutInfo->rect = globalScaledRect;
             infos.emplace_back(windowLayoutInfo);
@@ -11622,6 +11633,24 @@ WMError SceneSessionManager::GetVisibilityWindowInfo(std::vector<sptr<WindowVisi
                 session->IsFocused());
             windowVisibilityInfo->SetAppIndex(session->GetSessionInfo().appIndex_);
             windowVisibilityInfo->SetIsSystem(session->GetSessionInfo().isSystem_);
+            windowVisibilityInfo->SetZOrder(session->GetZOrder());
+            Rect globalDisplayRect = session->GetSessionProperty()->GetGlobalDisplayRect();
+            windowVisibilityInfo->SetGlobalDisplayRect(globalDisplayRect);
+            TLOGD(WmsLogTag::WMS_ATTRIBUTE, "%{public}s: wid=%{public}d, globalDisplayRect=%{public}s",
+                where, static_cast<int32_t>(session->GetPersistentId()), globalDisplayRect.ToString().c_str());
+            HookWindowInfo hookWindowInfo = GetAppHookWindowInfo(session->GetSessionInfo().bundleName_);
+            if (hookWindowInfo.enableHookWindow && !session->IsForceFullScreen() &&
+                WindowHelper::IsMainWindow(session->GetWindowType()) &&
+                !MathHelper::NearEqual(hookWindowInfo.widthHookRatio, HookWindowInfo::DEFAULT_WINDOW_SIZE_HOOK_RATIO)) {
+                rect.width_ = static_cast<uint32_t>(rect.width_ * hookWindowInfo.widthHookRatio);
+                globalDisplayRect.width_ =
+                    static_cast<uint32_t>(globalDisplayRect.width_ * hookWindowInfo.widthHookRatio);
+                windowVisibilityInfo->rect_ = rect;
+                windowVisibilityInfo->SetGlobalDisplayRect(globalDisplayRect);
+                TLOGD(WmsLogTag::WMS_LAYOUT, "%{public}s: id:%{public}u, hook window width, hooked width:%{public}u, "
+                    "hooked globalDisplay width:%{public}u, widthHookRatio:%{public}f.", where,
+                    session->GetPersistentId(), rect.width_, globalDisplayRect.width_, hookWindowInfo.widthHookRatio);
+            }
             infos.emplace_back(windowVisibilityInfo);
         }
         return WMError::WM_OK;
@@ -13948,5 +13977,17 @@ WMError SceneSessionManager::MinimizeByWindowId(const std::vector<int32_t>& wind
         }
     }, __func__);
     return WMError::WM_OK;
+}
+
+void SceneSessionManager::NotifyIsFullScreenInForceSplitMode(uint32_t uid, bool isFullScreen)
+{
+    if (isFullScreen) {
+        std::unique_lock lock(appHookWindowInfoMapMutex_);
+        fullScreenInForceSplitUidSet_.insert(uid);
+    } else {
+        std::unique_lock lock(appHookWindowInfoMapMutex_);
+        fullScreenInForceSplitUidSet_.erase(uid);
+    }
+    ScreenSessionManagerClient::GetInstance().NotifyIsFullScreenInForceSplitMode(uid, isFullScreen);
 }
 } // namespace OHOS::Rosen

@@ -183,6 +183,7 @@ public:
     WSError CompatibleFullScreenClose() override;
     void HookDecorButtonStyleInCompatibleMode(uint32_t contentColor);
     WSError PcAppInPadNormalClose() override;
+    void NotifyForceSplitStatusChange(bool isForceFullScreen) override;
 
     /*
      * Free Multi Window

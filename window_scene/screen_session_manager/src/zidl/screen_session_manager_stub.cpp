@@ -1128,6 +1128,20 @@ int32_t ScreenSessionManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& 
             SetVirtualDisplayMuteFlag(screenId, muteFlag);
             break;
         }
+        case DisplayManagerMessage::TRANS_ID_NOTIFY_FORCE_SPLIT_STATUS_CHANGE: {
+            int32_t uid = 0;
+            if (!data.ReadInt32(uid)) {
+                TLOGE(WmsLogTag::DMS, "Read uid failed");
+                return ERR_INVALID_DATA;
+            }
+            bool isForceFullScreen = false;
+            if (!data.ReadBool(isForceFullScreen)) {
+                TLOGE(WmsLogTag::DMS, "Read isForceFullScreen failed");
+                return ERR_INVALID_DATA;
+            }
+            NotifyForceSplitStatusChange(uid, isForceFullScreen);
+            break;
+        }
         default:
             WLOGFW("unknown transaction code");
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);

@@ -1557,8 +1557,54 @@ WMError WindowSessionImpl::NotifyWatchFocusActiveChange(bool isActive)
     return SingletonContainer::Get<WindowAdapter>().NotifyWatchFocusActiveChange(isActive);
 }
 
-WMError WindowSessionImpl::SetUIContentInner(const std::string& contentInfo, napi_env env, napi_value storage,
-    WindowSetUIContentType setUIContentType, BackupAndRestoreType restoreType, AppExecFwk::Ability* ability)
+void WindowSessionImpl::SetForceSplitEnable(AppForceLandscapeConfig& config)
+{
+    std::shared_ptr<Ace::UIContent> uiContent = GetUIContentSharedPtr();
+    if (uiContent == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "uiContent is null!");
+        return;
+    }
+    bool isForceFullScreen = (config.mode_ == FORCE_SPLIT_MODE || config.mode_ == NAV_FORCE_SPLIT_MODE);
+    bool isRouter = (config.supportSplit_ == FORCE_SPLIT_MODE);
+    TLOGI(WmsLogTag::DEFAULT, "windowId: %{public}u, isForceFullScreen: %{public}u, homePage: %{public}s, "
+        "supportSplit: %{public}d, isRouter: %{public}u, arkUIOptions: %{public}s",
+        GetWindowId(), isForceFullScreen, config.homePage_.c_str(), config.supportSplit_, isRouter,
+        config.arkUIOptions_.c_str());
+    uiContent->SetForceSplitConfig(config.arkUIOptions_);
+    uiContent->SetForceSplitEnable(isForceFullScreen, config.homePage_, isRouter);
+}
+
+void WindowSessionImpl::SetAppHookWindowInfo(const HookWindowInfo& hookWindowInfo)
+{
+    std::unique_lock<std::shared_mutex> lock(hookWindowInfoMutex_);
+    TLOGI(WmsLogTag::WMS_LAYOUT, "Id:%{public}u, preHookWindowInfo:[%{public}s], newHookWindowInfo:[%{public}s]",
+        GetWindowId(), hookWindowInfo_.ToString().c_str(), hookWindowInfo.ToString().c_str());
+    hookWindowInfo_ = hookWindowInfo;
+}
+
+HookWindowInfo WindowSessionImpl::GetAppHookWindowInfo()
+{
+    std::shared_lock<std::shared_mutex> lock(hookWindowInfoMutex_);
+    return hookWindowInfo_;
+}
+
+void WindowSessionImpl::HookWindowSizeByHookWindowInfo(Rect& rect)
+{
+    auto hookWindowInfo = GetAppHookWindowInfo();
+    if (!hookWindowInfo.enableHookWindow || isForceFullScreen_.load() || !WindowHelper::IsMainWindow(GetType())) {
+        TLOGD(WmsLogTag::WMS_LAYOUT, "Id:%{public}u, do not need hook window info.", GetWindowId());
+        return;
+    }
+    if (!MathHelper::NearEqual(hookWindowInfo.widthHookRatio, HookWindowInfo::DEFAULT_WINDOW_SIZE_HOOK_RATIO)) {
+        rect.width_ = static_cast<uint32_t>(rect.width_ * hookWindowInfo.widthHookRatio);
+        TLOGD(WmsLogTag::WMS_LAYOUT, "Id:%{public}u, hook window width, hooked width:%{public}u, "
+            "widthHookRatio:%{public}f.", GetWindowId(), rect.width_, hookWindowInfo.widthHookRatio);
+    }
+}
+
+WMError WindowSessionImpl::SetUIContentInner(const std::string& contentInfo, void* env, void* storage,
+    WindowSetUIContentType setUIContentType, BackupAndRestoreType restoreType, AppExecFwk::Ability* ability,
+    int isAni)
 {
     TLOGI(WmsLogTag::WMS_LIFE, "%{public}s, state:%{public}u, persistentId: %{public}d",
         contentInfo.c_str(), state_, GetPersistentId());

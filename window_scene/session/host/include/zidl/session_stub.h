@@ -134,6 +134,9 @@ private:
     int ProcessRemoteRequest(uint32_t code, MessageParcel& data, MessageParcel& reply, MessageOption& option);
 
     int HandleSetFollowParentWindowLayoutEnabled(MessageParcel& data, MessageParcel& reply);
+
+    // Compatible Mode
+    int HandleNotifyForceSplitStatusChange(MessageParcel& data, MessageParcel& reply);
 };
 } // namespace OHOS::Rosen
 

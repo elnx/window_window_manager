@@ -33,14 +33,7 @@ class IScreenSessionManager : public IDisplayManager {
 public:
     DECLARE_INTERFACE_DESCRIPTOR(u"OHOS.IScreenSessionManager");
 
-    virtual sptr<DisplayInfo> GetDefaultDisplayInfo() override { return nullptr; }
-    virtual sptr<DisplayInfo> GetDisplayInfoById(DisplayId displayId) override { return nullptr; }
-    virtual sptr<DisplayInfo> GetVisibleAreaDisplayInfoById(DisplayId displayId) override { return nullptr; }
-    virtual sptr<DisplayInfo> GetDisplayInfoByScreen(ScreenId screenId) override {return nullptr; }
-    virtual DMError HasPrivateWindow(DisplayId displayId, bool& hasPrivateWindow) override { return DMError::DM_OK; }
-    virtual bool ConvertScreenIdToRsScreenId(ScreenId screenId, ScreenId& rsScreenId) override { return true; }
-    virtual void UpdateDisplayHookInfo(int32_t uid, bool enable, const DMHookInfo& hookInfo) override {};
-    virtual void GetDisplayHookInfo(int32_t uid, DMHookInfo& hookInfo) override {};
+    virtual void NotifyForceSplitStatusChange(int32_t uid, bool isForceSplit) {}
 
     virtual ScreenId CreateVirtualScreen(VirtualScreenOption option,
         const sptr<IRemoteObject>& displayManagerAgent) override { return -1; }

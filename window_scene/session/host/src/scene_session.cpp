@@ -3192,6 +3192,70 @@ void SceneSession::HandleMoveDragEnd(WSRect& rect, SizeChangeReason reason)
     OnSessionEvent(SessionEvent::EVENT_END_MOVE);
 }
 
+void SceneSession::RegisterForceSplitStatusChangeCallback(ForceSplitStatusChangeCallback&& callback)
+{
+    forceSplitStatusChangeCallback_ = std::move(callback);
+}
+
+WSError SceneSession::NotifyForceSplitStatusChange(bool isForceFullScreen)
+{
+    isForceFullScreen_.store(isForceFullScreen);
+    if (forceSplitStatusChangeCallback_) {
+        forceSplitStatusChangeCallback_(GetCallingUid(), isForceFullScreen);
+    }
+    return WSError::WS_OK;
+}
+
+bool SceneSession::IsForceFullScreen()
+{
+    return isForceFullScreen_.load();
+}
+
+/**
+ * throw slip to full screen
+ */
+void SceneSession::ThrowSlipToFullScreen(WSRect& endRect, WSRect& rect, int32_t statusBarHeight, int32_t dockHeight)
+{
+    if (pcFoldScreenController_ == nullptr) {
+        return;
+    }
+    // maximize end rect and notify last rect
+    throwSlipToFullScreenAnimCount_.fetch_add(1);
+    pcFoldScreenController_->ResizeToFullScreen(endRect, statusBarHeight, dockHeight);
+    if (pcFoldScreenController_->IsThrowSlipDirectly()) {
+        pcFoldScreenController_->ThrowSlipFloatingRectDirectly(
+            rect, GetSessionRequestRect(), statusBarHeight, dockHeight);
+    }
+}
+
+/**
+ * the compatible mode window is being scaled and transformed
+ */
+void SceneSession::CompatibilityModeWindowScaleTransfer(WSRect& rect, bool isScale)
+{
+    if (!WindowHelper::IsMainWindow(GetWindowType())) {
+        TLOGD(WmsLogTag::WMS_LAYOUT, "is not mainWindow");
+        return;
+    }
+    auto scaleX = GetScaleX();
+    auto scaleY = GetScaleY();
+    if (MathHelper::NearZero(scaleX) || MathHelper::NearZero(scaleY)) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "scale ratio is 0");
+        return;
+    }
+    if (!isScale) {
+        if (!MathHelper::NearZero(scaleX)) {
+            scaleX = 1 / scaleX;
+        }
+        if (!MathHelper::NearZero(scaleY)) {
+            scaleY = 1 / scaleY;
+        }
+    }
+    if (IsCompatibilityModeScale(scaleX, scaleY)) {
+        WindowScaleTransfer(rect, scaleX, scaleY);
+    }
+}
+
 /**
  * move with init velocity
  * @return true: successfully throw slip

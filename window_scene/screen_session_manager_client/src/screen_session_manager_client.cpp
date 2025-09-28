@@ -743,6 +743,15 @@ void ScreenSessionManagerClient::GetDisplayHookInfo(int32_t uid, DMHookInfo& hoo
     screenSessionManager_->GetDisplayHookInfo(uid, hookInfo);
 }
 
+void ScreenSessionManagerClient::NotifyForceSplitStatusChange(int32_t uid, bool isForceFullScreen)
+{
+    if (!screenSessionManager_) {
+        TLOGE(WmsLogTag::DMS, "screenSessionManager_ is null");
+        return;
+    }
+    screenSessionManager_->NotifyForceSplitStatusChange(uid, isForceFullScreen);
+}
+
 void ScreenSessionManagerClient::OnFoldStatusChangedReportUE(const std::vector<std::string>& screenFoldInfo)
 {
     if (displayChangeListener_) {

@@ -1251,8 +1251,7 @@ bool WindowSessionProperty::Marshalling(Parcel& parcel) const
         parcel.WriteUint8(backgroundAlpha_) && parcel.WriteUint32(static_cast<uint32_t>(keyboardViewMode_)) &&
         parcel.WriteFloat(cornerRadius_) && parcel.WriteBool(isExclusivelyHighlighted_) &&
         parcel.WriteBool(isAtomicService_) && parcel.WriteUint32(apiVersion_) &&
-        parcel.WriteBool(isFullScreenWaterfallMode_) &&
-        parcel.WriteBool(isSaveBySpecifiedFlag_);
+        parcel.WriteBool(isFullScreenInForceSplitMode_);
 }
 
 WindowSessionProperty* WindowSessionProperty::Unmarshalling(Parcel& parcel)
@@ -1344,7 +1343,21 @@ WindowSessionProperty* WindowSessionProperty::Unmarshalling(Parcel& parcel)
     property->SetIsAtomicService(parcel.ReadBool());
     property->SetApiVersion(parcel.ReadUint32());
     property->SetIsFullScreenWaterfallMode(parcel.ReadBool());
-    property->SetIsSaveBySpecifiedFlag(parcel.ReadBool());
+    property->SetIsAbilityHookOff(parcel.ReadBool());
+    property->SetIsAbilityHook(parcel.ReadBool());
+    property->SetFollowScreenChange(parcel.ReadBool());
+    property->SetCompatibleModeProperty(parcel.ReadParcelable<CompatibleModeProperty>());
+    property->SetSubWindowOutlineEnabled(parcel.ReadBool());
+    property->SetWindowModeSupportType(parcel.ReadUint32());
+    UnmarshallingShadowsInfo(parcel, property);
+    UnmarshallingFbTemplateInfo(parcel, property);
+    UnmarshallingWindowAnchorInfo(parcel, property);
+    property->SetPcAppInpadSpecificSystemBarInvisible(parcel.ReadBool());
+    property->SetPcAppInpadOrientationLandscape(parcel.ReadBool());
+    property->SetPcAppInpadCompatibleMode(parcel.ReadBool());
+    property->SetAncoRealBundleName(parcel.ReadString());
+    property->SetIsShowDecorInFreeMultiWindow(parcel.ReadBool());
+    property->SetMobileAppInPadLayoutFullScreen(parcel.ReadBool());
     return property;
 }
 
@@ -2023,6 +2036,410 @@ void WindowSessionProperty::SetIsFullScreenWaterfallMode(bool isFullScreenWaterf
 bool WindowSessionProperty::GetIsFullScreenWaterfallMode() const
 {
     return isFullScreenWaterfallMode_;
+}
+
+void WindowSessionProperty::SetIsAbilityHookOff(bool isAbilityHookOff)
+{
+    isAbilityHookOff_ = isAbilityHookOff;
+}
+
+bool WindowSessionProperty::GetIsAbilityHookOff() const
+{
+    return isAbilityHookOff_;
+}
+
+void WindowSessionProperty::SetIsAbilityHook(bool isAbilityHook)
+{
+    isAbilityHook_ = isAbilityHook;
+}
+
+bool WindowSessionProperty::GetIsAbilityHook() const
+{
+    return isAbilityHook_;
+}
+
+sptr<CompatibleModeProperty> WindowSessionProperty::GetCompatibleModeProperty() const
+{
+    return compatibleModeProperty_;
+}
+
+void WindowSessionProperty::SetCompatibleModeProperty(const sptr<CompatibleModeProperty> property)
+{
+    compatibleModeProperty_ = property;
+}
+
+bool WindowSessionProperty::IsAdaptToImmersive() const
+{
+    return compatibleModeProperty_ && compatibleModeProperty_->IsAdaptToImmersive();
+}
+
+bool WindowSessionProperty::IsAdaptToEventMapping() const
+{
+    return compatibleModeProperty_ && compatibleModeProperty_->IsAdaptToEventMapping();
+}
+
+bool WindowSessionProperty::IsAdaptToProportionalScale() const
+{
+    return compatibleModeProperty_ && compatibleModeProperty_->IsAdaptToProportionalScale();
+}
+
+bool WindowSessionProperty::IsAdaptToBackButton() const
+{
+    return compatibleModeProperty_ && compatibleModeProperty_->IsAdaptToBackButton();
+}
+
+bool WindowSessionProperty::IsAdaptToDragScale() const
+{
+    return compatibleModeProperty_ && compatibleModeProperty_->IsAdaptToDragScale();
+}
+
+bool WindowSessionProperty::IsDragResizeDisabled() const
+{
+    return compatibleModeProperty_ && compatibleModeProperty_->IsDragResizeDisabled();
+}
+
+bool WindowSessionProperty::IsResizeWithDpiDisabled() const
+{
+    return compatibleModeProperty_ && compatibleModeProperty_->IsResizeWithDpiDisabled();
+}
+
+bool WindowSessionProperty::IsFullScreenDisabled() const
+{
+    return compatibleModeProperty_ && compatibleModeProperty_->IsFullScreenDisabled();
+}
+
+bool WindowSessionProperty::IsSplitDisabled() const
+{
+    return compatibleModeProperty_ && compatibleModeProperty_->IsSplitDisabled();
+}
+
+bool WindowSessionProperty::IsWindowLimitDisabled() const
+{
+    return compatibleModeProperty_ && compatibleModeProperty_->IsWindowLimitDisabled();
+}
+
+bool WindowSessionProperty::IsDecorFullscreenDisabled() const
+{
+    return compatibleModeProperty_ && compatibleModeProperty_->IsDecorFullscreenDisabled();
+}
+
+bool WindowSessionProperty::IsSupportRotateFullScreen() const
+{
+    return compatibleModeProperty_ && compatibleModeProperty_->IsSupportRotateFullScreen();
+}
+
+bool WindowSessionProperty::IsAdaptToSubWindow() const
+{
+    return compatibleModeProperty_ && compatibleModeProperty_->IsAdaptToSubWindow();
+}
+
+bool WindowSessionProperty::IsAdaptToSimulationScale() const
+{
+    return compatibleModeProperty_ && compatibleModeProperty_->IsAdaptToSimulationScale();
+}
+
+void WindowSessionProperty::SetPcAppInpadCompatibleMode(bool enabled)
+{
+    isPcAppInpadCompatibleMode_ = enabled;
+}
+
+void WindowSessionProperty::SetPcAppInpadSpecificSystemBarInvisible(bool isPcAppInpadSpecificSystemBarInvisible)
+{
+    isPcAppInpadSpecificSystemBarInvisible_ = isPcAppInpadSpecificSystemBarInvisible;
+}
+
+void WindowSessionProperty::SetPcAppInpadOrientationLandscape(bool isPcAppInpadOrientationLandscape)
+{
+    isPcAppInpadOrientationLandscape_ = isPcAppInpadOrientationLandscape;
+}
+
+void WindowSessionProperty::SetMobileAppInPadLayoutFullScreen(bool isMobileAppInPadLayoutFullScreen)
+{
+    isMobileAppInPadLayoutFullScreen_ = isMobileAppInPadLayoutFullScreen;
+}
+
+bool WindowSessionProperty::GetPcAppInpadCompatibleMode() const
+{
+    return isPcAppInpadCompatibleMode_;
+}
+
+bool WindowSessionProperty::GetPcAppInpadSpecificSystemBarInvisible() const
+{
+    return isPcAppInpadSpecificSystemBarInvisible_;
+}
+
+bool WindowSessionProperty::GetPcAppInpadOrientationLandscape() const
+{
+    return isPcAppInpadOrientationLandscape_;
+}
+
+bool WindowSessionProperty::GetMobileAppInPadLayoutFullScreen() const
+{
+    return isMobileAppInPadLayoutFullScreen_;
+}
+
+void WindowSessionProperty::SetAncoRealBundleName(const std::string& ancoRealBundleName)
+{
+    ancoRealBundleName_ = ancoRealBundleName;
+}
+
+std::string WindowSessionProperty::GetAncoRealBundleName() const
+{
+    return ancoRealBundleName_;
+}
+
+void CompatibleModeProperty::SetIsAdaptToImmersive(bool isAdaptToImmersive)
+{
+    isAdaptToImmersive_ = isAdaptToImmersive;
+}
+
+bool CompatibleModeProperty::IsAdaptToImmersive() const
+{
+    return isAdaptToImmersive_;
+}
+
+void CompatibleModeProperty::SetIsAdaptToEventMapping(bool isAdaptToEventMapping)
+{
+    isAdaptToEventMapping_ = isAdaptToEventMapping;
+}
+        
+bool CompatibleModeProperty::IsAdaptToEventMapping() const
+{
+    return isAdaptToEventMapping_;
+}
+
+void CompatibleModeProperty::SetIsAdaptToProportionalScale(bool isAdaptToProportionalScale)
+{
+    isAdaptToProportionalScale_ = isAdaptToProportionalScale;
+}
+
+bool CompatibleModeProperty::IsAdaptToProportionalScale() const
+{
+    return isAdaptToProportionalScale_;
+}
+
+void CompatibleModeProperty::SetIsAdaptToBackButton(bool isAdaptToBackButton)
+{
+    isAdaptToBackButton_ = isAdaptToBackButton;
+}
+
+bool CompatibleModeProperty::IsAdaptToBackButton() const
+{
+    return isAdaptToBackButton_;
+}
+
+void CompatibleModeProperty::SetIsAdaptToDragScale(bool isAdaptToDragScale)
+{
+    isAdaptToDragScale_ = isAdaptToDragScale;
+}
+
+bool CompatibleModeProperty::IsAdaptToDragScale() const
+{
+    return isAdaptToDragScale_;
+}
+
+void CompatibleModeProperty::SetDisableDragResize(bool disableDragResize)
+{
+    disableDragResize_ = disableDragResize;
+}
+
+bool CompatibleModeProperty::IsDragResizeDisabled() const
+{
+    return disableDragResize_;
+}
+
+void CompatibleModeProperty::SetDisableResizeWithDpi(bool disableResizeWithDpi)
+{
+    disableResizeWithDpi_ = disableResizeWithDpi;
+}
+        
+bool CompatibleModeProperty::IsResizeWithDpiDisabled() const
+{
+    return disableResizeWithDpi_;
+}
+
+void CompatibleModeProperty::SetDisableFullScreen(bool disableFullScreen)
+{
+    disableFullScreen_ = disableFullScreen;
+}
+
+bool CompatibleModeProperty::IsFullScreenDisabled() const
+{
+    return disableFullScreen_;
+}
+
+void CompatibleModeProperty::SetDisableSplit(bool disableSplit)
+{
+    disableSplit_ = disableSplit;
+}
+
+bool CompatibleModeProperty::IsSplitDisabled() const
+{
+    return disableSplit_;
+}
+
+void CompatibleModeProperty::SetDisableWindowLimit(bool disableWindowLimit)
+{
+    disableWindowLimit_ = disableWindowLimit;
+}
+
+bool CompatibleModeProperty::IsWindowLimitDisabled() const
+{
+    return disableWindowLimit_;
+}
+
+void CompatibleModeProperty::SetDisableDecorFullscreen(bool disableDecorFullscreen)
+{
+    disableDecorFullscreen_ = disableDecorFullscreen;
+}
+
+bool CompatibleModeProperty::IsDecorFullscreenDisabled() const
+{
+    return disableDecorFullscreen_;
+}
+
+void CompatibleModeProperty::SetIsSupportRotateFullScreen(bool isSupportRotateFullScreen)
+{
+    isSupportRotateFullScreen_ = isSupportRotateFullScreen;
+}
+
+bool CompatibleModeProperty::IsSupportRotateFullScreen() const
+{
+    return isSupportRotateFullScreen_;
+}
+
+void CompatibleModeProperty::SetIsAdaptToSubWindow(bool isAdaptToSubWindow)
+{
+    isAdaptToSubWindow_ = isAdaptToSubWindow;
+}
+
+bool CompatibleModeProperty::IsAdaptToSubWindow() const
+{
+    return isAdaptToSubWindow_;
+}
+
+void CompatibleModeProperty::SetIsAdaptToSimulationScale(bool isAdaptToSimulationScale)
+{
+    isAdaptToSimulationScale_ = isAdaptToSimulationScale;
+}
+
+bool CompatibleModeProperty::IsAdaptToSimulationScale() const
+{
+    return isAdaptToSimulationScale_;
+}
+
+bool CompatibleModeProperty::Marshalling(Parcel& parcel) const
+{
+    return parcel.WriteBool(isAdaptToImmersive_) &&
+        parcel.WriteBool(isAdaptToEventMapping_) &&
+        parcel.WriteBool(isAdaptToProportionalScale_) &&
+        parcel.WriteBool(isAdaptToBackButton_) &&
+        parcel.WriteBool(isAdaptToDragScale_) &&
+        parcel.WriteBool(disableDragResize_) &&
+        parcel.WriteBool(disableResizeWithDpi_) &&
+        parcel.WriteBool(disableFullScreen_) &&
+        parcel.WriteBool(disableSplit_) &&
+        parcel.WriteBool(disableWindowLimit_) &&
+        parcel.WriteBool(disableDecorFullscreen_) &&
+        parcel.WriteBool(isSupportRotateFullScreen_) &&
+        parcel.WriteBool(isAdaptToSubWindow_) &&
+        parcel.WriteBool(isAdaptToSimulationScale_);
+}
+
+CompatibleModeProperty* CompatibleModeProperty::Unmarshalling(Parcel& parcel)
+{
+    CompatibleModeProperty* property = new(std::nothrow) CompatibleModeProperty();
+    if (property == nullptr) {
+        return nullptr;
+    }
+    property->isAdaptToImmersive_ = parcel.ReadBool();
+    property->isAdaptToEventMapping_ = parcel.ReadBool();
+    property->isAdaptToProportionalScale_ = parcel.ReadBool();
+    property->isAdaptToBackButton_ = parcel.ReadBool();
+    property->isAdaptToDragScale_ = parcel.ReadBool();
+    property->disableDragResize_ = parcel.ReadBool();
+    property->disableResizeWithDpi_ = parcel.ReadBool();
+    property->disableFullScreen_ = parcel.ReadBool();
+    property->disableSplit_ = parcel.ReadBool();
+    property->disableWindowLimit_ = parcel.ReadBool();
+    property->disableDecorFullscreen_ = parcel.ReadBool();
+    property->isSupportRotateFullScreen_ = parcel.ReadBool();
+    property->isAdaptToSubWindow_ = parcel.ReadBool();
+    property->isAdaptToSimulationScale_ = parcel.ReadBool();
+    return property;
+}
+
+void CompatibleModeProperty::CopyFrom(const sptr<CompatibleModeProperty>& property)
+{
+    if (property == nullptr) {
+        return;
+    }
+    isAdaptToImmersive_ = property->isAdaptToImmersive_;
+    isAdaptToEventMapping_ = property->isAdaptToEventMapping_;
+    isAdaptToProportionalScale_ = property->isAdaptToProportionalScale_;
+    isAdaptToBackButton_ = property->isAdaptToBackButton_;
+    disableDragResize_ = property->disableDragResize_;
+    disableResizeWithDpi_ = property->disableResizeWithDpi_;
+    disableFullScreen_ = property->disableFullScreen_;
+    disableWindowLimit_ = property->disableWindowLimit_;
+    isAdaptToSimulationScale_= property->isAdaptToSimulationScale_;
+}
+
+bool WindowSessionProperty::MarshallingWindowAnchorInfo(Parcel& parcel) const
+{
+    return parcel.WriteParcelable(&windowAnchorInfo_);
+}
+
+void WindowSessionProperty::UnmarshallingWindowAnchorInfo(Parcel& parcel, WindowSessionProperty* property)
+{
+    sptr<WindowAnchorInfo> windowAnchorInfo = parcel.ReadParcelable<WindowAnchorInfo>();
+    if (windowAnchorInfo == nullptr) {
+        TLOGE(WmsLogTag::WMS_SUB, "windowAnchorInfo is null");
+        return;
+    }
+    property->SetWindowAnchorInfo(*windowAnchorInfo);
+}
+
+void WindowSessionProperty::SetMissionInfo(const MissionInfo& missionInfo)
+{
+    std::lock_guard<std::mutex> lock(missionInfoMutex_);
+    missionInfo_ = missionInfo;
+}
+
+MissionInfo WindowSessionProperty::GetMissionInfo() const
+{
+    std::lock_guard<std::mutex> lock(missionInfoMutex_);
+    return missionInfo_;
+}
+
+bool WindowSessionProperty::MarshallingShadowsInfo(Parcel& parcel) const
+{
+    return parcel.WriteParcelable(&shadowsInfo_);
+}
+
+void WindowSessionProperty::UnmarshallingShadowsInfo(Parcel& parcel, WindowSessionProperty* property)
+{
+    sptr<ShadowsInfo> shadowsInfo = parcel.ReadParcelable<ShadowsInfo>();
+    if (shadowsInfo == nullptr) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "shadowsInfo is null");
+        return;
+    }
+    property->SetWindowShadows(*shadowsInfo);
+}
+
+void SystemSessionConfig::ConvertSupportUIExtensionSubWindow(const std::string& itemValue)
+{
+    supportUIExtensionSubWindow_ = StringUtil::ConvertStringToBool(itemValue);
+}
+
+void WindowSessionProperty::SetIsShowDecorInFreeMultiWindow(bool isShow)
+{
+    isShowDecorInFreeMultiWindow_ = isShow;
+}
+
+bool WindowSessionProperty::GetIsShowDecorInFreeMultiWindow() const
+{
+    return isShowDecorInFreeMultiWindow_;
 }
 } // namespace Rosen
 } // namespace OHOS

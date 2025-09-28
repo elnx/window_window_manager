@@ -458,8 +458,7 @@ WMError WindowSceneSessionImpl::RecoverAndReconnectSceneSession()
     } else {
         TLOGE(WmsLogTag::WMS_RECOVER, "want is nullptr!");
     }
-    property_->SetWindowState(state_);
-    property_->SetIsFullScreenWaterfallMode(isFullScreenWaterfallMode_.load());
+    property_->SetIsFullScreenInForceSplitMode(isFullScreenInForceSplit_.load());
     sptr<ISessionStage> iSessionStage(this);
     sptr<IWindowEventChannel> iWindowEventChannel = sptr<WindowEventChannel>::MakeSptr(iSessionStage);
     sptr<IRemoteObject> token = context_ ? context_->GetToken() : nullptr;
@@ -4568,6 +4567,26 @@ WSError WindowSceneSessionImpl::PcAppInPadNormalClose()
     }
     Close();
     return WSError::WS_OK;
+}
+
+void WindowSceneSessionImpl::NotifyForceSplitStatusChange(bool isForceFullScreen)
+{
+    TLOGI(WmsLogTag::WMS_COMPAT, "isForceFullScreen: %{public}u", isForceFullScreen);
+    if (isForceFullScreen_.load() == isForceFullScreen) {
+        TLOGI(WmsLogTag::WMS_COMPAT, "status has not changed");
+        return;
+    }
+    isForceFullScreen_.store(isForceFullScreen);
+    const auto& windowRect = GetRect();
+    NotifySizeChange(windowRect, WindowSizeChangeReason::FORCE_SPLIT_CHANGE);
+    NotifyGlobalDisplayRectChange(windowRect, WindowSizeChangeReason::FORCE_SPLIT_CHANGE);
+
+    auto hostSession = GetHostSession();
+    if (hostSession) {
+        hostSession->NotifyForceSplitStatusChange(isForceFullScreen);
+    } else {
+        TLOGW(WmsLogTag::WMS_COMPAT, "hostSession is nullptr");
+    }
 }
 
 WSError WindowSceneSessionImpl::NotifyCompatibleModeEnableInPad(bool enable)

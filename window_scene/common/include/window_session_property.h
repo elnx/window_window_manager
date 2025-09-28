@@ -264,8 +264,12 @@ public:
     WindowSizeLimits GetWindowSizeLimits() const;
     void SetIsFullScreenWaterfallMode(bool isFullScreenWaterfallMode);
     bool GetIsFullScreenWaterfallMode() const;
-    void SetIsSaveBySpecifiedFlag(bool isSaveBySpecifiedFlag);
-    bool GetIsSaveBySpecifiedFlag() const;
+
+    /*
+     * Compatible mode
+     */
+    void SetIsFullScreenInForceSplitMode(bool isFullScreenInForceSplitMode);
+    bool IsFullScreenInForceSplitMode() const;
 
     /*
      * Keyboard
@@ -431,7 +435,6 @@ private:
     bool isSupportDragInPcCompatibleMode_ = false;
     bool isPcAppInPad_ = false;
     mutable std::mutex compatibleModeMutex_;
-    bool compatibleModeEnableInPad_ = false;
     uint8_t backgroundAlpha_ = 0xff; // default alpha is opaque.
     mutable std::mutex atomicServiceMutex_;
     bool isAtomicService_ = false;

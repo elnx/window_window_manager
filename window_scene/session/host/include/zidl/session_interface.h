@@ -399,6 +399,17 @@ public:
     virtual WSError SetFollowParentWindowLayoutEnabled(bool isFollow) { return WSError::WS_OK; };
     virtual WSError UpdateFlag(const std::string& flag) { return WSError::WS_OK; };
     virtual WSError GetIsHighlighted(bool& isHighlighted) { return WSError::WS_OK; }
+
+    /**
+     * @brief notify session when force split status changed.
+     *
+     * @param isForceFullScreen false means disable force split.
+     * @return WSError::WS_OK means set success, otherwise failed.
+     */
+    virtual WSError NotifyForceSplitStatusChange(bool isForceFullScreen)
+    {
+        return WSError::WS_OK;
+    }
 };
 } // namespace OHOS::Rosen
 

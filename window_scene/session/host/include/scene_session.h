@@ -121,6 +121,7 @@ using NotifyFollowParentRectFunc = std::function<void(bool isFollow)>;
 using GetSceneSessionByIdCallback = std::function<sptr<SceneSession>(int32_t sessionId)>;
 using NotifySetParentSessionFunc = std::function<void(int32_t oldParentWindowId, int32_t newParentWindowId)>;
 using NotifyUpdateFlagFunc = std::function<void(const std::string& flag)>;
+using ForceSplitStatusChangeCallback = std::function<void(uint32_t uid, bool isForceFullScreen)>;
 
 struct UIExtensionTokenInfo {
     bool canShowOnLockScreen { false };
@@ -330,6 +331,13 @@ public:
     virtual WSError SetSubWindowZLevel(int32_t zLevel) { return WSError::WS_ERROR_INVALID_CALLING; }
     virtual int32_t GetSubWindowZLevel() const { return 0; }
     void SetMainWindowTopmostChangeCallback(NotifyMainWindowTopmostChangeFunc&& func);
+
+    /*
+     * Compatible Mode
+     */
+    WSError NotifyForceSplitStatusChange(bool isForceFullScreen) override;
+    void RegisterForceSplitStatusChangeCallback(ForceSplitStatusChangeCallback&& callback);
+    bool IsForceFullScreen();
 
     /*
      * PC Window
@@ -1154,6 +1162,12 @@ private:
     std::shared_ptr<Rosen::RSAnimatableProperty<float>> blurSaturationValue_;
     std::shared_ptr<Rosen::RSAnimatableProperty<float>> blurBrightnessValue_;
     std::shared_ptr<Rosen::RSAnimatableProperty<Rosen::RSColor>> blurMaskColorValue_;
+
+    /**
+     * Compatible Mode
+     */
+    ForceSplitStatusChangeCallback forceSplitStatusChangeCallback_;
+    std::atomic_bool isForceFullScreen_ { false };
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_SCENE_SESSION_H
