@@ -512,7 +512,7 @@ void DisplayManagerAgentProxy::NotifyScreenMagneticStateChanged(bool isMagneticS
 
 void DisplayManagerAgentProxy::NotifyBrightnessInfoChanged(ScreenId screenId, ScreenBrightnessInfo info)
 {
-    sptr<IRomteObject> remote = Romote();
+    sptr<IRemoteObject> remote = Romote();
     if (remote == nullptr) {
         TLOG(WmsLogTag::DMD, "remote is nullptr");
         return;
