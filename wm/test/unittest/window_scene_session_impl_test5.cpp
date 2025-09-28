@@ -43,15 +43,23 @@ public:
     static void TearDownTestCase();
     void SetUp() override;
     void TearDown() override;
+
+    std::shared_ptr<AbilityRuntime::AbilityContext> abilityContext_;
 };
 
 void WindowSceneSessionImplTest5::SetUpTestCase() {}
 
 void WindowSceneSessionImplTest5::TearDownTestCase() {}
 
-void WindowSceneSessionImplTest5::SetUp() {}
+void WindowSceneSessionImplTest5::SetUp()
+{
+    abilityContext_ = std::make_shared<AbilityRuntime::AbilityContextImpl>();
+}
 
-void WindowSceneSessionImplTest5::TearDown() {}
+void WindowSceneSessionImplTest5::TearDown()
+{
+    abilityContext_ = nullptr;
+}
 
 namespace {
 /**
