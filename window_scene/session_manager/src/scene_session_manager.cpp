@@ -8625,7 +8625,11 @@ void SceneSessionManager::RegisterSingleHandContainerNode(const std::string& str
     }
     TLOGI(WmsLogTag::WMS_LAYOUT, "get OneHandModeBox node, id: %{public}" PRIu64, rsNode->GetId());
     setTopWindowBoundaryByIDFunc_(stringId);
-    rsInterface_.SetWindowContainer(rsNode->GetId(), true);
+    auto rsUiContext = rsNode->GetRSUIContext();
+    if (rsUiContext == nullptr || rsUiContext->GetRSRenderInterface() == nullptr) {
+        return;
+    }
+    rsUiContext->GetRSRenderInterface()->SetWindowContainer(rsNode->GetId(), true);
 }
 
 const SingleHandCompatibleModeConfig& SceneSessionManager::GetSingleHandCompatibleModeConfig() const

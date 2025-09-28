@@ -4821,7 +4821,11 @@ std::shared_ptr<Media::PixelMap> Session::SetFreezeImmediately(float scale, bool
         .isHdrCapture = true,
         .needF16WindowCaptureForScRGB = isNeedF16WindowShot,
     };
-    bool ret = RSInterfaces::GetInstance().SetWindowFreezeImmediately(surfaceNode, isFreeze, callback, config, blur);
+    auto rsUiContext = surfaceNode->GetRSUIContext();
+    if (rsUiContext == nullptr || rsUiContext->GetRSRenderInterface() == nullptr) {
+        return nullptr;
+    }
+    bool ret = rsUiContext->GetRSRenderInterface()->SetWindowFreezeImmediately(surfaceNode, isFreeze, callback, config, blur);
     if (!ret) {
         TLOGE(WmsLogTag::WMS_PATTERN, "failed");
         return nullptr;
