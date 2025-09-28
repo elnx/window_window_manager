@@ -824,6 +824,22 @@ HWTEST_F(WindowRecoverSessionTest, OnRecoverStateChange, TestSize.Level1)
 }
 
 /**
+ * @tc.name: OnRecoverStateChange01
+ * @tc.desc: normal test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowRecoverSessionTest, OnRecoverStateChange01, TestSize.Level1)
+{
+    EXPECT_NE(nullptr, ssm_);
+    ssm_->needRecoverOutline_ = true;
+    ssm_->OnRecoverStateChange(RecoverState::RECOVER_ENABLE_INPUT);
+    EXPECT_EQ(false, ssm_->needRecoverOutline_);
+
+    ssm_->OnRecoverStateChange(RecoverState::RECOVER_ENABLE_INPUT);
+    EXPECT_EQ(false, ssm_->needRecoverOutline_);
+}
+
+/**
  * @tc.name: SetEnableInputEvent
  * @tc.desc: normal test
  * @tc.type: FUNC
