@@ -514,7 +514,7 @@ void DisplayManagerAgentProxy::NotifyBrightnessInfoChanged(ScreenId screenId, Sc
 {
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        TLOG(WmsLogTag::DMD, "remote is nullptr");
+        TLOG(WmsLogTag::DMS, "remote is nullptr");
         return;
     }
 
