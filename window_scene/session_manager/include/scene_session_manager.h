@@ -1371,6 +1371,12 @@ private:
     std::unique_ptr<LruCache> snapshotLruCache_;
     std::size_t snapshotCapacity_ = 0;
     bool GetIconFromDesk(const SessionInfo& sessionInfo, std::string& startupPagePath) const;
+
+    /*
+     * Compatible Mode
+     */
+    void NotifyIsFullScreenInForceSplitMode(uint32_t uid, bool isFullScreen);
+    std::unordered_set<uint32_t> fullScreenInForceSplitUidSet_;
 };
 } // namespace OHOS::Rosen
 
