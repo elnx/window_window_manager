@@ -3481,7 +3481,7 @@ void SceneSession::NotifySessionWindowLimitsChange(const WindowLimits& windowlim
             return;
         }
         if (session->sessionWindowLimitsChangeFunc_) {
-            HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "SceneSession::NotifyWindowLimitsChange");
+            HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "SceneSession::NotifySessionWindowLimitsChange");
             session->sessionWindowLimitsChangeFunc_(windowlimits);
         }
     }, __func__);
