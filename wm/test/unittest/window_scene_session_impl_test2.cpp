@@ -1739,7 +1739,7 @@ HWTEST_F(WindowSceneSessionImplTest2, SetDefaultDensityEnabled01, TestSize.Level
     window->hostSession_ = session;
     window->state_ = WindowState::STATE_SHOWN;
     window->property_->SetDisplayId(0);
-    windowSceneSessionImpl->context_ = abilityContext_;
+    window->context_ = abilityContext_;
 
     WindowSceneSessionImpl::windowSessionMap_.insert(std::make_pair(
         window->GetWindowName(), std::pair<uint64_t, sptr<WindowSessionImpl>>(window->GetWindowId(), window)));
@@ -1763,7 +1763,7 @@ HWTEST_F(WindowSceneSessionImplTest2, SetDefaultDensityEnabled02, TestSize.Level
     sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
     window->property_->SetPersistentId(1);
     window->state_ = WindowState::STATE_SHOWN;
-    windowSceneSessionImpl->context_ = abilityContext_;
+    window->context_ = abilityContext_;
     ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->SetDefaultDensityEnabled(true));
 }
 
@@ -1783,7 +1783,7 @@ HWTEST_F(WindowSceneSessionImplTest2, SetDefaultDensityEnabled03, TestSize.Level
     window->property_->SetPersistentId(1);
     window->hostSession_ = session;
     window->state_ = WindowState::STATE_SHOWN;
-    windowSceneSessionImpl->context_ = abilityContext_;
+    window->context_ = abilityContext_;
     ASSERT_EQ(WMError::WM_ERROR_INVALID_CALLING, window->SetDefaultDensityEnabled(true));
 }
 
@@ -1803,7 +1803,7 @@ HWTEST_F(WindowSceneSessionImplTest2, SetDefaultDensityEnabled04, TestSize.Level
     window->property_->SetPersistentId(1);
     window->hostSession_ = session;
     window->state_ = WindowState::STATE_SHOWN;
-    windowSceneSessionImpl->context_ = abilityContext_;
+    window->context_ = abilityContext_;
     ASSERT_EQ(WMError::WM_OK, window->SetDefaultDensityEnabled(true));
     ASSERT_EQ(WMError::WM_OK, window->SetDefaultDensityEnabled(true));
 }
@@ -1824,11 +1824,11 @@ HWTEST_F(WindowSceneSessionImplTest2, SetDefaultDensityEnabled05, TestSize.Level
     window->property_->SetPersistentId(1);
     window->hostSession_ = session;
     window->state_ = WindowState::STATE_SHOWN;
-    windowSceneSessionImpl->context_ = abilityContext_;
+    window->context_ = abilityContext_;
     ASSERT_EQ(WMError::WM_OK, window->SetDefaultDensityEnabled(true));
     ASSERT_EQ(WMError::WM_OK, window->SetDefaultDensityEnabled(false));
 
-    windowSceneSessionImpl->context_ = nullptr;
+    window->context_ = nullptr;
     ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->SetDefaultDensityEnabled(true));
     ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->SetDefaultDensityEnabled(false));
 }
