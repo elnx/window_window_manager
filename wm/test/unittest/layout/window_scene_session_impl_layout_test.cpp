@@ -40,11 +40,6 @@ public:
                  void(Rect rect, WindowSizeChangeReason reason, const std::shared_ptr<RSTransaction>& rsTransaction));
 };
 
-class MockSessionWindowLimitsChangeListener : public  {
-public:
-    MOCK_METHOD(void, OnSessionWindowLimitsChange, const WindowLimits& windowlimits, (override));
-};
-
 class MockWindowLifeCycleListener : public IWindowLifeCycle {
 public:
     MOCK_METHOD0(AfterForeground, void(void));
