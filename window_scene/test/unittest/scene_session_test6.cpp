@@ -1305,10 +1305,10 @@ HWTEST_F(SceneSessionTest6, SetResizeAnimationConfig01, TestSize.Level1)
     property->SetWindowType(WindowType::WINDOW_TYPE_GLOBAL_SEARCH);
     sceneSession->SetSessionProperty(property);
     SceneAnimationConfig animationConfig;
-    animationConfig.delay = 0;
-    animationConfig.duration = 300;
-    animationConfig.curve = WindowAnimationCurve::LINEAR;
-    animationConfig.param = {0.0f, 0.0f, 0.0f, 0.0f};
+    animationConfig.animationDelay_ = 0;
+    animationConfig.animationDuration_ = 300;
+    animationConfig.animationCurve_ = WindowAnimationCurve::LINEAR;
+    animationConfig.animationParam_ = {0.0f, 0.0f, 0.0f, 0.0f};
     auto result = sceneSession->SetResizeAnimationConfig(animationConfig);
     EXPECT_EQ(result, WSError::WS_OK);
 }
