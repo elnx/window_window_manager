@@ -442,11 +442,6 @@ HWTEST(MockSessionManagerServiceTest, NotifySceneBoardAvailableToSystemAppClient
     mockMockSms.NotifySceneBoardAvailableToSystemAppClient(userId, false);
 }
 
-/**
- * @tc.name: NotifySceneBoardAvailableToClient01
- * @tc.desc: test the function of NotifySceneBoardAvailableToClient
- * @tc.type: FUNC
- */
 HWTEST(MockSessionManagerServiceTest, NotifySceneBoardAvailableToClient01, TestSize.Level1)
 {
     int32_t userId = 100;
@@ -494,7 +489,7 @@ HWTEST(MockSessionManagerServiceTest, NotifySceneBoardAvailableToSystemAppClient
  * @tc.desc: test the function of NotifySceneBoardAvailableToClient
  * @tc.type: FUNC
  */
-HWTEST(MockSessionManagerServiceTest, NotifySceneBoardAvailableToClient, TestSize.Level1)
+HWTEST(MockSessionManagerServiceTest, NotifySceneBoardAvailableToClient02, TestSize.Level1)
 {
     int32_t userId = 100;
     MockMockSessionManagerService mockMockSms;
