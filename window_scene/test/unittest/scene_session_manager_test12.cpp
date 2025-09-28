@@ -3185,7 +3185,7 @@ HWTEST_F(SceneSessionManagerTest12, AddOutlineRemoteDeathRecipient, Function | S
     sptr<RemoteObjectMocker> remoteObject1 = sptr<RemoteObjectMocker>::MakeSptr();
     EXPECT_CALL(*remoteObject, RemoveDeathRecipient(_)).
         WillOnce([](const sptr<IRemoteObject::DeathRecipient>& recipient) {
-            return false;
+            return true;
         });
     EXPECT_CALL(*remoteObject1, AddDeathRecipient(_)).
         WillOnce([](const sptr<IRemoteObject::DeathRecipient>& recipient) {
@@ -3197,7 +3197,7 @@ HWTEST_F(SceneSessionManagerTest12, AddOutlineRemoteDeathRecipient, Function | S
     sptr<RemoteObjectMocker> remoteObject2 = sptr<RemoteObjectMocker>::MakeSptr();
     EXPECT_CALL(*remoteObject1, RemoveDeathRecipient(_)).
         WillOnce([](const sptr<IRemoteObject::DeathRecipient>& recipient) {
-            return true;
+            return false;
         });
     ssm->AddOutlineRemoteDeathRecipient(remoteObject2);
     EXPECT_NE(ssm->outlineRemoteObject_, nullptr);
