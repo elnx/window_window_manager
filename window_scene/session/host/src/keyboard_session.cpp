@@ -274,6 +274,7 @@ WSError KeyboardSession::AdjustKeyboardLayout(const KeyboardLayoutParams& params
             TLOGI(WmsLogTag::WMS_KEYBOARD, "Keyboard avoidHeight is set, id: %{public}d",
                 session->GetCallingSessionId());
             session->ProcessKeyboardOccupiedAreaInfo(session->GetCallingSessionId(), true, false);
+            session->HandleLayoutAvoidAreaUpdate(AvoidAreaType::TYPE_KEYBOARD);
         }
         // notify keyboard layout param
         if (session->adjustKeyboardLayoutFunc_) {
