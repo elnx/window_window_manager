@@ -2640,7 +2640,7 @@ void MainThreadScheduler::RemoveMainThreadTaskByName(const std::string taskName)
     }
 }
 
-bool convertAnimConfigFromJs(napi_env env, napi_value jsObject, ResizeAnimationConfig& config)
+bool convertAnimConfigFromJs(napi_env env, napi_value jsObject, SceneAnimationConfig& config)
 {
     napi_value jsDelay = nullptr;
     napi_get_named_property(env, jsObject, "delay", &jsDelay);
@@ -2657,17 +2657,17 @@ bool convertAnimConfigFromJs(napi_env env, napi_value jsObject, ResizeAnimationC
         TLOGE(WmsLogTag::WMS_ANIMATION, "Failed to convert parameter to delay");
         return false;
     }
-    config.delay = delay > 0 ? delay : 0;
+    config.animationDelay_ = delay > 0 ? delay : 0;
     if (GetType(env, jsDuration) != napi_undefined && !ConvertFromJsValue(env, jsDuration, duration)) {
         TLOGE(WmsLogTag::WMS_ANIMATION, "Failed to convert parameter to duration");
         return false;
     }
-    config.duration = duration > 0 ? duration : 0;
+    config.animationDuration_ = duration > 0 ? duration : 0;
     if (GetType(env, jsAnimationCurve) != napi_undefined && !ConvertFromJsValue(env, jsAnimationCurve, curve)) {
         TLOGE(WmsLogTag::WMS_ANIMATION, "Failed to convert parameter to curve");
         return false;
     }
-    config.curve = static_cast<WindowAnimationCurve>(curve);
+    config.animationCurve_ = static_cast<WindowAnimationCurve>(curve);
     if (jsParams != nullptr && GetType(env, jsParams) != napi_undefined) {
         bool isArray = false;
         if (napi_is_array(env, jsParams, &isArray) != napi_ok || !isArray) {
@@ -2679,9 +2679,9 @@ bool convertAnimConfigFromJs(napi_env env, napi_value jsObject, ResizeAnimationC
             double paramValue = 0.0;
             if (napi_get_element(env, jsParams, i, &element) == napi_ok &&
                 napi_get_value_double(env, element, &paramValue) == napi_ok && paramValue >= 0) {
-                config.param[i] = static_cast<float>(paramValue);
+                config.animationParam_[i] = static_cast<float>(paramValue);
             } else {
-                config.param[i] = static_cast<float>(paramValue);
+                config.animationParam_[i] = static_cast<float>(paramValue);
             }
         }
     }

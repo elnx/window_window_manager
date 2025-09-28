@@ -1304,7 +1304,7 @@ HWTEST_F(SceneSessionTest6, SetResizeAnimationConfig01, TestSize.Level1)
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     property->SetWindowType(WindowType::WINDOW_TYPE_GLOBAL_SEARCH);
     sceneSession->SetSessionProperty(property);
-    ResizeAnimationConfig animationConfig;
+    SceneAnimationConfig animationConfig;
     animationConfig.delay = 0;
     animationConfig.duration = 300;
     animationConfig.curve = WindowAnimationCurve::LINEAR;

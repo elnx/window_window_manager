@@ -6708,8 +6708,7 @@ napi_value JsSceneSession::OnUpdateResizeAnimationConfig(napi_env env, napi_call
             "Input parameter is missing or invalid"));
         return NapiGetUndefined(env);
     }
-    ResizeAnimationConfig animationConfig;
- 
+    SceneAnimationConfig animationConfig;
     if (!convertAnimConfigFromJs(env, argv[0], animationConfig)) {
         TLOGE(WmsLogTag::WMS_SCB, "Failed to convert parameter to animationConfig.");
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),

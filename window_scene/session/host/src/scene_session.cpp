@@ -6771,13 +6771,13 @@ WSError SceneSession::OnContainerModalEvent(const std::string& eventName, const 
     return WSError::WS_OK;
 }
 
-WSError SceneSession::SetResizeAnimationConfig(ResizeAnimationConfig animationConfig)
+WSError SceneSession::SetResizeAnimationConfig(SceneAnimationConfig animationConfig)
 {
     TLOGI(WmsLogTag::WMS_LAYOUT_PC, "SetResizeAnimationConfig");
-    sceneAnimationConfig_.animationDelay_ = animationConfig.delay;
-    sceneAnimationConfig_.animationDuration_ = animationConfig.duration;
-    sceneAnimationConfig_.animationParam_ = animationConfig.param;
-    sceneAnimationConfig_.animationCurve_ = animationConfig.curve;
+    sceneAnimationConfig_.animationDelay_ = animationConfig.animationDelay_;
+    sceneAnimationConfig_.animationDuration_ = animationConfig.animationDuration_;
+    sceneAnimationConfig_.animationParam_ = animationConfig.animationParam_;
+    sceneAnimationConfig_.animationCurve_ = animationConfig.animationCurve_;
     return WSError::WS_OK;
 }
 
