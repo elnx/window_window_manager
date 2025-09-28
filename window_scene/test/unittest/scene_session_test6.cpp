@@ -1290,15 +1290,15 @@ HWTEST_F(SceneSessionTest6, SetWindowTransitionAnimation, Function | SmallTest |
 }
 
 /**
- * @tc.name: SetResizeAnimationConfig01
- * @tc.desc: SetResizeAnimationConfig01
+ * @tc.name: SetSceneAnimationConfig01
+ * @tc.desc: SetSceneAnimationConfig01
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest6, SetResizeAnimationConfig01, TestSize.Level1)
+HWTEST_F(SceneSessionTest6, SetSceneAnimationConfig01, TestSize.Level1)
 {
     SessionInfo info;
-    info.abilityName_ = "SetResizeAnimationConfig01";
-    info.bundleName_ = "SetResizeAnimationConfig01";
+    info.abilityName_ = "SetSceneAnimationConfig01";
+    info.bundleName_ = "SetSceneAnimationConfig01";
     sptr<SceneSession> sceneSession = sptr<MainSession>::MakeSptr(info, nullptr);
  
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
@@ -1309,7 +1309,7 @@ HWTEST_F(SceneSessionTest6, SetResizeAnimationConfig01, TestSize.Level1)
     animationConfig.animationDuration_ = 300;
     animationConfig.animationCurve_ = WindowAnimationCurve::LINEAR;
     animationConfig.animationParam_ = {0.0f, 0.0f, 0.0f, 0.0f};
-    auto result = sceneSession->SetResizeAnimationConfig(animationConfig);
+    auto result = sceneSession->SetSceneAnimationConfig(animationConfig);
     EXPECT_EQ(result, WSError::WS_OK);
 }
 

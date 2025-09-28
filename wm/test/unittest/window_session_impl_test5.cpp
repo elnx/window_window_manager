@@ -481,7 +481,7 @@ HWTEST_F(WindowSessionImplTest5, UpdateRectForResizeAnimation, Function | SmallT
     window->property_->SetWindowRect(preRect);
     window->postTaskDone_ = false;
     WSRect rect = { 0, 0, 50, 50 };
-    SizeChangeReason reason = SizeChangeReason::RESIZE_WITH_ANIMATION;
+    SizeChangeReason reason = SizeChangeReason::SCENE_WITH_ANIMATION;
     auto res = window->UpdateRect(rect, reason, config, avoidAreas);
     EXPECT_EQ(res, WSError::WS_OK);
     GTEST_LOG_(INFO) << "WindowSessionImplTest5: UpdateRectForResizeAnimation end";
@@ -503,7 +503,7 @@ HWTEST_F(WindowSessionImplTest5, UpdateRectForResizeAnimation01, Function | Smal
     std::shared_ptr<AppExecFwk::EventHandler> handler = std::make_shared<AppExecFwk::EventHandler>(runner);
     runner->Run();
     window->handler_ = handler;
-    WindowSizeChangeReason wmReason = WindowSizeChangeReason::RESIZE_WITH_ANIMATION;
+    WindowSizeChangeReason wmReason = WindowSizeChangeReason::SCENE_WITH_ANIMATION;
     std::shared_ptr<RSTransaction> rsTransaction = std::make_shared<RSTransaction>();
     SceneAnimationConfig config = {rsTransaction, ROTATE_ANIMATION_DURATION,
     0, WindowAnimationCurve::LINEAR, {0.0f, 0.0f, 0.0f, 0.0f }};
@@ -550,7 +550,7 @@ HWTEST_F(WindowSessionImplTest5, UpdateRectForResizeAnimation02, Function | Smal
     std::shared_ptr<AppExecFwk::EventHandler> handler = std::make_shared<AppExecFwk::EventHandler>(runner);
     runner->Run();
     window->handler_ = handler;
-    WindowSizeChangeReason wmReason = WindowSizeChangeReason::RESIZE_WITH_ANIMATION;
+    WindowSizeChangeReason wmReason = WindowSizeChangeReason::SCENE_WITH_ANIMATION;
     std::shared_ptr<RSTransaction> rsTransaction;
     SceneAnimationConfig config = { rsTransaction, ROTATE_ANIMATION_DURATION,
         0, WindowAnimationCurve::LINEAR, {0.0f, 0.0f, 0.0f, 0.0f } };

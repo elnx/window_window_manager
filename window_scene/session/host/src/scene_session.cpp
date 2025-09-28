@@ -1796,7 +1796,7 @@ void SceneSession::UpdateSessionRectInner(const WSRect& rect, SizeChangeReason r
         SetRequestRectAnimationConfig(moveConfiguration.rectAnimationConfig);
         NotifySessionRectChange(newRequestRect, reason, moveConfiguration.displayId,
             moveConfiguration.rectAnimationConfig);
-    } else if (reason == SizeChangeReason::RESIZE || reason == SizeChangeReason::RESIZE_WITH_ANIMATION) {
+    } else if (reason == SizeChangeReason::RESIZE || reason == SizeChangeReason::SCENE_WITH_ANIMATION) {
         if (rect.width_ > 0 && rect.height_ > 0) {
             newWinRect.width_ = rect.width_;
             newWinRect.height_ = rect.height_;
@@ -1875,7 +1875,7 @@ WSError SceneSession::UpdateSessionRect(
     const MoveConfiguration& moveConfiguration, const RectAnimationConfig& rectAnimationConfig)
 {
     bool isMoveOrResize = reason == SizeChangeReason::MOVE || reason == SizeChangeReason::RESIZE ||
-        reason == SizeChangeReason::MOVE_WITH_ANIMATION || reason == SizeChangeReason::RESIZE_WITH_ANIMATION;
+        reason == SizeChangeReason::MOVE_WITH_ANIMATION || reason == SizeChangeReason::SCENE_WITH_ANIMATION;
     if (isMoveOrResize && GetWindowType() == WindowType::WINDOW_TYPE_PIP) {
         return WSError::WS_DO_NOTHING;
     }
@@ -6771,9 +6771,9 @@ WSError SceneSession::OnContainerModalEvent(const std::string& eventName, const 
     return WSError::WS_OK;
 }
 
-WSError SceneSession::SetResizeAnimationConfig(SceneAnimationConfig animationConfig)
+WSError SceneSession::SetSceneAnimationConfig(SceneAnimationConfig animationConfig)
 {
-    TLOGI(WmsLogTag::WMS_LAYOUT_PC, "SetResizeAnimationConfig");
+    TLOGI(WmsLogTag::WMS_LAYOUT_PC, "SetSceneAnimationConfig");
     sceneAnimationConfig_.animationDelay_ = animationConfig.animationDelay_;
     sceneAnimationConfig_.animationDuration_ = animationConfig.animationDuration_;
     sceneAnimationConfig_.animationParam_ = animationConfig.animationParam_;

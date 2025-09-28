@@ -86,7 +86,6 @@ const uint32_t ANIMATION_PARAM_SIZE = 4;
 const uint32_t ANIMATION_MAX_DURATION = 3000;
 const uint32_t FLOAT_VALUE_LENGTH = 2;
 
-
 // LCOV_EXCL_START
 struct WindowAnimationProperty : public Parcelable {
     float targetScale = 0.0f;

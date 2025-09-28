@@ -571,8 +571,8 @@ void JsSceneSession::BindNativeMethod(napi_env env, napi_value objValue, const c
         moduleName, JsSceneSession::SetPcAppInpadOrientationLandscape);
     BindNativeFunction(env, objValue, "setIsPcAppInpadCompatibleMode",
         moduleName, JsSceneSession::SetPcAppInpadCompatibleMode);
-    BindNativeFunction(env, objValue, "updateResizeAnimationConfig", moduleName,
-        JsSceneSession::UpdateResizeAnimationConfig);
+    BindNativeFunction(env, objValue, "updateSceneAnimationConfig", moduleName,
+        JsSceneSession::UpdateSceneAnimationConfig);
     BindNativeFunction(env, objValue, "setMobileAppInPadLayoutFullScreen",
         moduleName, JsSceneSession::SetMobileAppInPadLayoutFullScreen);
 }
@@ -2896,11 +2896,11 @@ napi_value JsSceneSession::SetPcAppInpadOrientationLandscape(napi_env env, napi_
     return (me != nullptr) ? me->OnSetPcAppInpadOrientationLandscape(env, info) : nullptr;
 }
 
-napi_value JsSceneSession::UpdateResizeAnimationConfig(napi_env env, napi_callback_info info)
+napi_value JsSceneSession::UpdateSceneAnimationConfig(napi_env env, napi_callback_info info)
 {
     TLOGD(WmsLogTag::WMS_PC, "[NAPI]");
     JsSceneSession* me = CheckParamsAndGetThis<JsSceneSession>(env, info);
-    return (me != nullptr) ? me->OnUpdateResizeAnimationConfig(env, info) : nullptr;
+    return (me != nullptr) ? me->OnUpdateSceneAnimationConfig(env, info) : nullptr;
 }
 
 bool JsSceneSession::IsCallbackRegistered(napi_env env, const std::string& type, napi_value jsListenerObject)
@@ -6697,7 +6697,7 @@ napi_value JsSceneSession::OnSetPcAppInpadOrientationLandscape(napi_env env, nap
     return NapiGetUndefined(env);
 }
 
-napi_value JsSceneSession::OnUpdateResizeAnimationConfig(napi_env env, napi_callback_info info)
+napi_value JsSceneSession::OnUpdateSceneAnimationConfig(napi_env env, napi_callback_info info)
 {
     size_t argc = ARGC_FOUR;
     napi_value argv[ARGC_FOUR] = { nullptr };
@@ -6720,7 +6720,7 @@ napi_value JsSceneSession::OnUpdateResizeAnimationConfig(napi_env env, napi_call
         TLOGE(WmsLogTag::WMS_SCB, "session is nullptr, id:%{public}d", persistentId_);
         return NapiGetUndefined(env);
     }
-    session->SetResizeAnimationConfig(animationConfig);
+    session->SetSceneAnimationConfig(animationConfig);
     return NapiGetUndefined(env);
 }
 

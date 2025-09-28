@@ -1263,7 +1263,7 @@ WSError Session::UpdateRectWithLayoutInfo(const WSRect& rect, SizeChangeReason r
         SceneAnimationConfig config;
         config.rsTransaction_ = rsTransaction;
         config.animationDuration_ = rotateAnimationDuration;
-        if (reason == SizeChangeReason::RESIZE_WITH_ANIMATION) {
+        if (reason == SizeChangeReason::SCENE_WITH_ANIMATION) {
             TLOGI(WmsLogTag::WMS_LAYOUT_PC, "UpdateRectWithLayoutInfo %{public}d", reason);
             config = sceneAnimationConfig_;
         }

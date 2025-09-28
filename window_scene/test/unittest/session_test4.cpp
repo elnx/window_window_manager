@@ -1570,7 +1570,7 @@ HWTEST_F(WindowSessionTest4, SetIsShowDecorInFreeMultiWindow01, TestSize.Level1)
 HWTEST_F(WindowSessionTest4, UpdateRect, TestSize.Level1)
 {
     WSRect rect;
-    SizeChangeReason reason = SizeChangeReason::RESIZE_WITH_ANIMATION;
+    SizeChangeReason reason = SizeChangeReason::SCENE_WITH_ANIMATION;
     std::shared_ptr<RSTransaction> rsTransaction = std::make_shared<RSTransaction>();
     std::shared_ptr<AvoidArea> avoidArea = std::make_shared<AvoidArea>();
     session_->state_ = SessionState::STATE_CONNECT;
