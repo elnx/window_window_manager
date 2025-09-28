@@ -107,8 +107,6 @@ HWTEST_F(SessionStageProxyTest, UpdateRect, TestSize.Level1)
     WSError res = sessionStage_->UpdateRect(rect, reason);
     ASSERT_EQ(WSError::WS_OK, res);
     std::shared_ptr<RSTransaction> rsTransaction = std::make_shared<RSTransaction>();
-    SceneAnimationConfig config{ .rsTransaction_ = rsTransaction };
-    std::shared_ptr<RSTransaction> rsTransaction = std::make_shared<RSTransaction>();
     SceneAnimationConfig config { rsTransaction, ROTATE_ANIMATION_DURATION,
         0, WindowAnimationCurve::LINEAR, {0.0f, 0.0f, 0.0f, 0.0f } };
     WSError res = sessionStage_->UpdateRect(rect, reason, config);
