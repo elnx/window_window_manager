@@ -523,6 +523,8 @@ public:
     void NotifyAodOpCompletion(AodOP operation, int32_t result) override;
     void DoAodExitAndSetPower(ScreenId screenId, ScreenPowerStatus status);
     void DoAodExitAndSetPowerAllOff();
+    static bool GetScreenSessionMngSystemAbility();
+    
 protected:
     ScreenSessionManager();
     virtual ~ScreenSessionManager() = default;
