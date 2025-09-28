@@ -6036,7 +6036,7 @@ WMError WindowSceneSessionImpl::SetDefaultDensityEnabled(bool enabled)
         return WM_ERROR_INVALID_WINDOW;
     }
 
-    if (GetDefaultDensityEnabledGlobalConfig(context) == enabled) {
+    if (GetDefaultDensityEnabledGlobalConfigMapByContext(context) == enabled) {
         TLOGI(WmsLogTag::WMS_ATTRIBUTE, "defaultDensityEnabledGlobalConfig not change");
         return WMError::WM_OK;
     }
@@ -6045,7 +6045,7 @@ WMError WindowSceneSessionImpl::SetDefaultDensityEnabled(bool enabled)
         hostSession->OnDefaultDensityEnabled(enabled);
     }
 
-    SetDefaultDensityEnabledGlobalConfig(context, enabled);
+    SetDefaultDensityEnabledGlobalConfigMapByContext(context, enabled);
     SetDefaultDensityEnabledValue(enabled);
 
     std::shared_lock<std::shared_mutex> lock(windowSessionMutex_);
@@ -6999,7 +6999,7 @@ WMError WindowSceneSessionImpl::SetCustomDensity(float density, bool applyToSubW
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "context is nullptr");
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
-    SetDefaultDensityEnabledGlobalConfig(context, false);
+    SetDefaultDensityEnabledGlobalConfigMapByContext(context, false);
     SetDefaultDensityEnabledValue(false);
     customDensity_ = density;
     UpdateDensity();
