@@ -1118,21 +1118,36 @@ void ScreenSessionManager::DestroyExtendVirtualScreen()
 
 void ScreenSessionManager::NotifyScreenModeChange(ScreenId disconnectedScreenId)
 {
-    TLOGI(WmsLogTag::DMS, "NotifyScreenModeChange start");
-    auto task = [=] {
-        std::vector<sptr<ScreenInfo>> screenInfos;
-        std::vector<ScreenId> screenIds = GetAllScreenIds();
-        for (auto screenId : screenIds) {
-            if (disconnectedScreenId == screenId) {
-                continue;
-            }
-            TLOGNI(WmsLogTag::DMS, "screenId:%{public}" PRIu64, screenId);
-            auto screenSession = GetScreenSession(screenId);
-            screenInfos.emplace_back(screenSession->ConvertToScreenInfo());
+TLOGI(WmsLogTag::DMS, "NotifyScreenModeChange start");
+auto task = [=] {
+    auto agents = ScreenSessionManagerAdapter::GetInstance().dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::SCREEN_MODE_CHANGE_EVENT_LISTENER);
+    if (agents.empty()) {
+        TLOGNE(WmsLogTag::DMS, "NotifyScreenModeChange agent is null");
+        return;
+    }
+    std::vector<sptr<ScreenInfo>> screenInfos;
+    std::vector<ScreenId> screenIds = GetAllScreenIds();
+    for (auto screenId : screenIds) {
+        if (disconnectedScreenId == screenId) {
+            continue;
         }
-        ScreenSessionManagerAdapter::GetInstance().NotifyScreenModeChange(screenInfos);
-    };
-    taskScheduler_->PostAsyncTask(task, "NotifyScreenModeChange");
+        TLOGNI(WmsLogTag::DMS, "screenId:%{public}" PRIu64, screenId);
+        auto screenSession = GetScreenSession(screenId);
+        if (!screenSession) {
+            TLOGE(WmsLogTag::DMS, "screenSession is null");
+            continue;
+        }
+        auto screenInfo = screenSession->ConvertToScreenInfo();
+        if (!screenInfo) {
+            TLOGE(WmsLogTag::DMS, "screenInfo is null");
+            continue;
+        }
+        screenInfos.emplace_back(screenInfo);
+    }
+    ScreenSessionManagerAdapter::GetInstance().NotifyScreenModeChange(screenInfos);
+};
+taskScheduler_->PostAsyncTask(task, "NotifyScreenModeChange");
+
 }
 
 void ScreenSessionManager::NotifyAbnormalScreenConnectChange(ScreenId screenId)
@@ -8386,6 +8401,12 @@ void ScreenSessionManager::SetLowTemp(LowTempMode lowTemp)
 
 void ScreenSessionManager::NotifyFoldAngleChanged(std::vector<float> foldAngles)
 {
+    auto agents = ScreenSessionManagerAdapter::GetInstance().dmAgentContainer_.GetAgentsByType(
+        DisplayManagerAgentType::FOLD_ANGLE_CHANGED_LISTENER);
+    if (agents.empty()) {
+        TLOGI(WmsLogTag::DMS, "agents is empty");
+        return;
+    }
     {
         std::lock_guard<std::mutex> lock(lastStatusUpdateMutex_);
         lastFoldAngles_ = foldAngles;
@@ -8405,6 +8426,12 @@ void ScreenSessionManager::NotifyCaptureStatusChanged(bool isCapture)
 
 void ScreenSessionManager::NotifyDisplayChangeInfoChanged(const sptr<DisplayChangeInfo>& info)
 {
+    auto agents = ScreenSessionManagerAdapter::GetInstance().dmAgentContainer_.GetAgentsByType(
+        DisplayManagerAgentType::DISPLAY_UPDATE_LISTENER);
+    if (agents.empty()) {
+        return;
+    }
+
     {
         std::lock_guard<std::mutex> lock(lastStatusUpdateMutex_);
         lastDisplayChangeInfo_ = info;
