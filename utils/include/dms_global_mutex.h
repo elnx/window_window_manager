@@ -95,7 +95,7 @@ private:
         auto currentMs = std::chrono::duration_cast<std::chrono::milliseconds>(currentTime.time_since_epoch()).count();
         auto interval = std::chrono::duration_cast<std::chrono::milliseconds>(currentTime - lockTime).count();
         if (interval > MAX_LOCK_INTERVAL.count()) {
-            TLOGE(WmsLogTag::DMS, "timed_mutex:timeout currentTime:%{public}lld interval:%{public}lld",
+            TLOGE(WmsLogTag::DMS, "ceshi timed_mutex:timeout currentTime:%{public}lld interval:%{public}lld",
                   currentMs, interval);
             return true;
         }
