@@ -202,7 +202,7 @@ public:
     static void SetRSUIContext(int32_t windowId, std::shared_ptr<RSUIContext> rsUIContext);
     
 private:
-    static std::unordered_map<int32_t, std::shared_ptr<RSUIContext>> rsUIContextMap;    
+    static std::unordered_map<int32_t, std::shared_ptr<RSUIContext>> rsUIContextMap;
 };
 } // namespace Rosen
 } // namespace OHOS

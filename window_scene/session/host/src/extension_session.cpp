@@ -576,7 +576,7 @@ std::shared_ptr<RSUIContext> ExtensionSession::GetRSUIContext(const char* caller
         if (screenId == SCREEN_ID_INVALID) {
             TLOGW(WmsLogTag::WMS_SCB, "Invalid screenId: %{public}s: %{public}s, sessionId: %{public}d, ",
                 "screenId: %{public}" PRIu64, RSAdapterUtil::RSUIContextToStr(rsUIContext_).c_str(),
-                 GetPersistentId(), screenId);  
+                 GetPersistentId(), screenId);
         }
         rsUIContext_ = ScreenSessionManagerClient::GetInstance().GetRSUIContext(screenId);
     } else {

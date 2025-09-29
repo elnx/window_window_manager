@@ -610,10 +610,10 @@ std::unordered_map<int32_t, std::shared_ptr<RSUIContext>> RSUIContextContainer::
 std::shared_ptr<RSUIContext> RSUIContextContainer::GetRSUIContext(int32_t windowId)
 {
     auto it = rsUIContextMap.find(windowId);
-    TLOGD(WmsLogTag::WMS_SCB, "RSUIContextMap size: %{public}d, windowId: %{public}d", 
+    TLOGD(WmsLogTag::WMS_SCB, "RSUIContextMap size: %{public}d, windowId: %{public}d",
         rsUIContextMap.size(), windowId);
     if (it != rsUIContextMap.end()) {
-        TLOGD(WmsLogTag::WMS_SCB, "RSUIContextMap geted: %{public}s", 
+        TLOGD(WmsLogTag::WMS_SCB, "RSUIContextMap geted: %{public}s",
             RSAdapterUtil::RSUIContextToStr(it->second).c_str());
     }
     return nullptr;
@@ -621,9 +621,9 @@ std::shared_ptr<RSUIContext> RSUIContextContainer::GetRSUIContext(int32_t window
 
 void RSUIContextContainer::SetRSUIContext(int32_t windowId, std::shared_ptr<RSUIContext> rsUIContext)
 {
-    TLOGD(WmsLogTag::WMS_SCB, "Set RSUIContext: %{public}s, windowId: %{public}d"，
+    TLOGD(WmsLogTag::WMS_SCB, "Set RSUIContext: %{public}s, windowId: %{public}d",
         RSAdapterUtil::RSUIContextToStr(rsUIContext).c_str(), windowId);
-    rsUIContextMap[windowId] = rsUIContext;          
+    rsUIContextMap[windowId] = rsUIContext;
 }
 
 } // namespace Rosen
