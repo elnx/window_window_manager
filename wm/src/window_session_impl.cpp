@@ -297,7 +297,7 @@ WindowSessionImpl::WindowSessionImpl(const sptr<WindowOption>& option,
     }
     WindowHelper::SplitStringByDelimiter(
         system::GetParameter("const.window.containerColorLists", ""), ",", containerColorList_);
-    SetDefaultDensityEnabledValue(GetDefaultDensityEnabledGlobalConfigMapByContext(GetAbilityKey()));
+    SetDefaultDensityEnabledValue(GetDefaultDensityEnabledGlobalConfigMapByKey(GetAbilityKey()));
 }
 
 void WindowSessionImpl::InitPropertyFromOption(const sptr<WindowOption>& option)
@@ -6224,11 +6224,11 @@ bool WindowSessionImpl::GetDefaultDensityEnabledGlobalConfigMapByKey(
     return defaultDensityEnabledGlobalConfigMap_[abilityKey];
 }
 
-std::string WindowSessionImpl::GetAblityKey()
+std::string WindowSessionImpl::GetAbilityKey()
 {
     return property_->GetSessionInfo().bundleName_ +
            property_->GetSessionInfo().moduleName_ +
-           property_->GetSessionInfo().abilityName_
+           property_->GetSessionInfo().abilityName_;
 }
 
 WSError WindowSessionImpl::NotifyWindowVisibility(bool isVisible)

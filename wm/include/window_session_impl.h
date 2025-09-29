@@ -516,7 +516,7 @@ public:
     void EditDefaultDensityEnabledGlobalConfigMap(
         std::string abilityKey, bool enabled);
     bool GetDefaultDensityEnabledGlobalConfigMapByKey(std::string abilityKey);
-    std::string GetAblityKey();
+    std::string GetAbilityKey();
     WSError NotifyDisplayIdChange(DisplayId displayId);
     WSError NotifyScreenshotAppEvent(ScreenshotEventType type) override;
     bool IsDeviceFeatureCapableFor(const std::string& feature) const override;

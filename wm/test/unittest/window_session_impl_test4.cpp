@@ -1083,11 +1083,11 @@ HWTEST_F(WindowSessionImplTest4, EditDefaultDensityEnabledGlobalConfigMap, TestS
 }
 
 /**
- * @tc.name: GetAblityKey
- * @tc.desc: GetAblityKey Test
+ * @tc.name: GetAbilityKey
+ * @tc.desc: GetAbilityKey Test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest4, GetAblityKey, TestSize.Level1)
+HWTEST_F(WindowSessionImplTest4, GetAbilityKey, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("NapiSetUIContent");
@@ -1095,7 +1095,7 @@ HWTEST_F(WindowSessionImplTest4, GetAblityKey, TestSize.Level1)
     window->GetProperty()->GetSessionInfo().bundleName_ = "1";
     window->GetProperty()->GetSessionInfo().moduleName_ = "2";
     window->GetProperty()->GetSessionInfo().abilityName_ = "3";
-    EXPECT_EQ("123", window->GetAblityKey());
+    EXPECT_EQ("123", window->GetAbilityKey());
 }
 
 /**
