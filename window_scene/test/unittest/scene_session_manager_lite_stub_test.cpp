@@ -310,6 +310,8 @@ class MockSceneSessionManagerLiteStub : public SceneSessionManagerLiteStub {
         return WMError::WM_OK;
     }
     WMError UnregisterPipChgListenerByScreenId(int32_t screenId) override { return WMError::WM_OK; }
+    WMError GetDisplayIdByWindowId(const std::vector<uint64_t>& windowIds,
+        std::unordered_map<uint64_t, DisplayId>& windowDisplayIdMap) override { return WMError::WM_OK; }
 };
 
 class SceneSessionManagerLiteStubTest : public testing::Test {
@@ -1254,12 +1256,12 @@ HWTEST_F(SceneSessionManagerLiteStubTest, HandlePendingSessionToBackgroundByPers
     auto res = sceneSessionManagerLiteStub_->
         SceneSessionManagerLiteStub::HandlePendingSessionToBackgroundByPersistentId(data, reply);
     EXPECT_EQ(ERR_INVALID_DATA, res);
-    
+
     data.WriteInt32(1);
     res = sceneSessionManagerLiteStub_->
         SceneSessionManagerLiteStub::HandlePendingSessionToBackgroundByPersistentId(data, reply);
     EXPECT_EQ(ERR_INVALID_DATA, res);
- 
+
     MessageParcel data2;
     data2.WriteInt32(1);
     data2.WriteBool(true);
@@ -1386,6 +1388,22 @@ HWTEST_F(SceneSessionManagerLiteStubTest, HandleRegPipChgListener_ReadListenerFa
     MessageParcel reply;
     data.WriteInt32(1);
     EXPECT_EQ(sceneSessionManagerLiteStub_->HandleRegisterPipChgListener(data, reply), ERR_INVALID_DATA);
+}
+
+/**
+ * @tc.name: HandleGetDisplayIdByWindowId
+ * @tc.desc: test HandleGetDisplayIdByWindowId
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerLiteStubTest, HandleGetDisplayIdByWindowId, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    const std::vector<uint64_t> windowIds = { 1, 2 };
+    data.WriteUInt64Vector(windowIds);
+
+    int res = sceneSessionManagerLiteStub_->HandleGetDisplayIdByWindowId(data, reply);
+    EXPECT_EQ(res, ERR_NONE);
 }
 
 class MockPipChgListener : public PipChangeListenerStub {
