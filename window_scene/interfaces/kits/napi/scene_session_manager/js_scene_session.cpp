@@ -36,7 +36,7 @@ const std::string UPDATE_TRANSITION_ANIMATION_CB = "updateTransitionAnimation";
 const std::string BUFFER_AVAILABLE_CHANGE_CB = "bufferAvailableChange";
 const std::string SESSION_EVENT_CB = "sessionEvent";
 const std::string SESSION_RECT_CHANGE_CB = "sessionRectChange";
-const std::string SESSION_WINDOWLIMITS_CHANGE_CB = "sessionWindowLimitsChange";
+const std::string SESSION_WINDOW_LIMITS_CHANGE_CB = "sessionWindowLimitsChange";
 const std::string FLOATING_BALL_UPDATE_CB = "updateFbTemplateInfo";
 const std::string FLOATING_BALL_STOP_CB = "prepareRemoveFb";
 const std::string FLOATING_BALL_RESTORE_MAIN_WINDOW_CB = "restoreFbMainWindow";
@@ -114,6 +114,7 @@ const std::string SET_WINDOW_SHADOWS_CB = "setWindowShadows";
 const std::string SET_SUB_WINDOW_SOURCE_CB = "setSubWindowSource";
 const std::string ANIMATE_TO_CB = "animateToTargetProperty";
 const std::string BATCH_PENDING_SCENE_ACTIVE_CB = "batchPendingSceneSessionsActivation";
+const std::string SCENE_OUTLINE_PARAMS_CHANGE_CB = "sceneOutlineParamsChange";
 
 constexpr int ARG_COUNT_1 = 1;
 constexpr int ARG_COUNT_2 = 2;
@@ -139,6 +140,7 @@ const std::map<std::string, ListenerFuncType> ListenerFuncMap {
     {BUFFER_AVAILABLE_CHANGE_CB,            ListenerFuncType::BUFFER_AVAILABLE_CHANGE_CB},
     {SESSION_EVENT_CB,                      ListenerFuncType::SESSION_EVENT_CB},
     {SESSION_RECT_CHANGE_CB,                ListenerFuncType::SESSION_RECT_CHANGE_CB},
+    {SESSION_WINDOW_LIMITS_CHANGE_CB,       ListenerFuncType::SESSION_WINDOW_LIMITS_CHANGE_CB},
     {SESSION_PIP_CONTROL_STATUS_CHANGE_CB,  ListenerFuncType::SESSION_PIP_CONTROL_STATUS_CHANGE_CB},
     {SESSION_AUTO_START_PIP_CB,             ListenerFuncType::SESSION_AUTO_START_PIP_CB},
     {CREATE_SUB_SESSION_CB,                 ListenerFuncType::CREATE_SUB_SESSION_CB},
@@ -219,6 +221,7 @@ const std::map<std::string, ListenerFuncType> ListenerFuncMap {
     {FLOATING_BALL_UPDATE_CB,               ListenerFuncType::FLOATING_BALL_UPDATE_CB},
     {FLOATING_BALL_STOP_CB,                 ListenerFuncType::FLOATING_BALL_STOP_CB},
     {FLOATING_BALL_RESTORE_MAIN_WINDOW_CB,      ListenerFuncType::FLOATING_BALL_RESTORE_MAIN_WINDOW_CB},
+    {SCENE_OUTLINE_PARAMS_CHANGE_CB,        ListenerFuncType::SCENE_OUTLINE_PARAMS_CHANGE_CB},
 };
 
 const std::vector<std::string> g_syncGlobalPositionPermission {
@@ -481,6 +484,7 @@ void JsSceneSession::BindNativeMethod(napi_env env, napi_value objValue, const c
     BindNativeFunction(env, objValue, "getZOrder", moduleName, JsSceneSession::GetZOrder);
     BindNativeFunction(env, objValue, "setTouchable", moduleName, JsSceneSession::SetTouchable);
     BindNativeFunction(env, objValue, "setWindowInputType", moduleName, JsSceneSession::SetWindowInputType);
+    BindNativeFunction(env, objValue, "setExpandInputFlag", moduleName, JsSceneSession::SetExpandInputFlag);
     BindNativeFunction(env, objValue, "setSystemActive", moduleName, JsSceneSession::SetSystemActive);
     BindNativeFunction(env, objValue, "setPrivacyMode", moduleName, JsSceneSession::SetPrivacyMode);
     BindNativeFunction(env, objValue, "setSystemSceneOcclusionAlpha",
@@ -2516,6 +2520,12 @@ napi_value JsSceneSession::SetWindowInputType(napi_env env, napi_callback_info i
     return (me != nullptr) ? me->OnSetWindowInputType(env, info): nullptr;
 }
 
+napi_value JsSceneSession::SetExpandInputFlag(napi_env env, napi_callback_info info)
+{
+    JsSceneSession* me = CheckParamsAndGetThis<JsSceneSession>(env, info);
+    return (me != nullptr) ? me->OnSetExpandInputFlag(env, info): nullptr;
+}
+
 napi_value JsSceneSession::SetSystemActive(napi_env env, napi_callback_info info)
 {
     JsSceneSession* me = CheckParamsAndGetThis<JsSceneSession>(env, info);
@@ -3000,7 +3010,7 @@ void JsSceneSession::ProcessRegisterCallback(ListenerFuncType listenerFuncType)
         case static_cast<uint32_t>(ListenerFuncType::SESSION_RECT_CHANGE_CB):
             ProcessSessionRectChangeRegister();
             break;
-        case static_cast<uint32_t>(ListenerFuncType::SESSION_WINDOWLIMITS_CHANGE_CB):
+        case static_cast<uint32_t>(ListenerFuncType::SESSION_WINDOW_LIMITS_CHANGE_CB):
             ProcessSessionWindowLimitsChangeRegister();
             break;
         case static_cast<uint32_t>(ListenerFuncType::WINDOW_MOVING_CB):
@@ -3230,6 +3240,9 @@ void JsSceneSession::ProcessRegisterCallback(ListenerFuncType listenerFuncType)
             break;
         case static_cast<uint32_t>(ListenerFuncType::FLOATING_BALL_RESTORE_MAIN_WINDOW_CB):
             ProcessFloatingBallRestoreMainWindowRegister();
+            break;
+        case static_cast<uint32_t>(ListenerFuncType::SCENE_OUTLINE_PARAMS_CHANGE_CB):
+            ProcessSceneOutlineParamsChangeRegister();
             break;
         default:
             break;
@@ -4013,7 +4026,7 @@ void JsSceneSession::OnSessionWindowLimitsChange(const WindowLimits& windowLimit
                 persistentId);
             return;
         }
-        auto jsCallBack = jsSceneSession->GetJSCallback(SESSION_WINDOWLIMITS_CHANGE_CB);
+        auto jsCallBack = jsSceneSession->GetJSCallback(SESSION_WINDOW_LIMITS_CHANGE_CB);
         if (!jsCallBack) {
             TLOGNE(WmsLogTag::WMS_LAYOUT, "jsCallBack is nullptr");
             return;
@@ -4681,7 +4694,6 @@ sptr<SceneSession> JsSceneSession::GenSceneSession(SessionInfo& info, bool needA
             }
         } else {
             sceneSession->SetSessionInfo(info);
-            AddRequestTaskInfo(sceneSession, info, needAddRequestInfo);
         }
         info.persistentId_ = sceneSession->GetPersistentId();
         sceneSession->SetSessionInfoPersistentId(sceneSession->GetPersistentId());
@@ -4698,9 +4710,9 @@ sptr<SceneSession> JsSceneSession::GenSceneSession(SessionInfo& info, bool needA
             sceneSession->SetSessionInfoPersistentId(sceneSession->GetPersistentId());
         } else {
             sceneSession->SetSessionInfo(info);
-            AddRequestTaskInfo(sceneSession, info, needAddRequestInfo);
         }
     }
+    AddRequestTaskInfo(sceneSession, info.requestId, needAddRequestInfo);
     return sceneSession;
 }
 
@@ -5796,6 +5808,36 @@ napi_value JsSceneSession::OnSetWindowInputType(napi_env env, napi_callback_info
     }
 
     session->SetSessionInfoWindowInputType(windowInputType);
+    return NapiGetUndefined(env);
+}
+
+napi_value JsSceneSession::OnSetExpandInputFlag(napi_env env, napi_callback_info info)
+{
+    size_t argc = 4;
+    napi_value argv[4] = { nullptr };
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    if (argc != 1) {
+        TLOGE(WmsLogTag::WMS_EVENT, "Argc is invalid: %{public}zu", argc);
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+            "Input Parameter is missing or invalid"));
+        return NapiGetUndefined(env);
+    }
+
+    uint32_t expandInputFlag = 0;
+    if (!ConvertFromJsValue(env, argv[0], expandInputFlag)) {
+        TLOGE(WmsLogTag::WMS_EVENT, "Failed to convert parameter to expandInputFlag");
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+            "Input parameter is missing or invalid"));
+        return NapiGetUndefined(env);
+    }
+
+    auto session = weakSession_.promote();
+    if (session == nullptr) {
+        TLOGE(WmsLogTag::WMS_EVENT, "session is null, id:%{public}d", persistentId_);
+        return NapiGetUndefined(env);
+    }
+
+    session->SetSessionInfoExpandInputFlag(expandInputFlag);
     return NapiGetUndefined(env);
 }
 
@@ -8248,12 +8290,59 @@ void JsSceneSession::OnAnimateToTargetProperty(const WindowAnimationProperty& an
     }, __func__);
 }
 
+void JsSceneSession::ProcessSceneOutlineParamsChangeRegister()
+{
+    auto session = weakSession_.promote();
+    if (session == nullptr) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Session is nullptr, id: %{public}d", persistentId_);
+        return;
+    }
+    auto callback = [weakThis = wptr(this), where = __func__] (bool enabled, const OutlineStyleParams& params) {
+        auto jsSceneSession = weakThis.promote();
+        if (!jsSceneSession) {
+            TLOGNE(WmsLogTag::WMS_ANIMATION, "%{public}s jsSceneSession is nullptr.", where);
+            return;
+        }
+        jsSceneSession->OnOutlineParamsChange(enabled, params);
+    };
+    session->SetOutlineParamsChangeCallback(std::move(callback));
+}
 
-void JsSceneSession::AddRequestTaskInfo(sptr<SceneSession> sceneSession,
-    SessionInfo& info, bool needAddRequestInfo)
+void JsSceneSession::OnOutlineParamsChange(bool isOutlineEnabled, const OutlineStyleParams& outlineStyleParams)
+{
+    auto task = [weakThis = wptr(this), where = __func__, env = env_, persistentId = persistentId_, isOutlineEnabled,
+                 outlineStyleParams]() {
+        auto jsSceneSession = weakThis.promote();
+        if (!jsSceneSession || jsSceneSessionMap_.find(persistentId) == jsSceneSessionMap_.end()) {
+            TLOGNE(WmsLogTag::WMS_ANIMATION, "%{public}s: JsSceneSession is invalid, id: %{public}d",
+                   where, persistentId);
+            return;
+        }
+        TLOGNI(WmsLogTag::WMS_ANIMATION, "%{public}s, id: %{public}d, enabled: %{public}d, params: %{public}s",
+               where, persistentId, isOutlineEnabled, outlineStyleParams.ToString().c_str());
+        auto jsCallBack = jsSceneSession->GetJSCallback(SCENE_OUTLINE_PARAMS_CHANGE_CB);
+        if (!jsCallBack) {
+            TLOGNE(WmsLogTag::WMS_ANIMATION, "%{public}s: JsCallback is nullptr.", where);
+            return;
+        }
+        napi_value enabledObj = CreateJsValue(env, isOutlineEnabled);
+        napi_value colorObj = CreateJsValue(env, outlineStyleParams.outlineColor_);
+        napi_value widthObj = CreateJsValue(env, outlineStyleParams.outlineWidth_);
+        napi_value shapeObj = CreateJsValue(env, static_cast<uint32_t>(outlineStyleParams.outlineShape_));
+        napi_value argv[] = { enabledObj, colorObj, widthObj, shapeObj };
+        napi_status ret = napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(),
+                                             ArraySize(argv), argv, nullptr);
+        if (ret != napi_ok) {
+            TLOGNE(WmsLogTag::WMS_ANIMATION, "%{public}s: napi call function failed, ret: %{public}d.", where, ret);
+        }
+    };
+    taskScheduler_->PostMainThreadTask(task, __func__);
+}
+
+void JsSceneSession::AddRequestTaskInfo(sptr<SceneSession> sceneSession, int32_t requestId, bool needAddRequestInfo)
 {
     if (needAddRequestInfo && sceneSession != nullptr) {
-        SceneSessionManager::GetInstance().AddRequestTaskInfo(sceneSession->GetPersistentId(), info);
+        SceneSessionManager::GetInstance().AddRequestTaskInfo(sceneSession, requestId);
     }
 }
 } // namespace OHOS::Rosen

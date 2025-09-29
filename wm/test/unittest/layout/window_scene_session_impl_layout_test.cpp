@@ -404,48 +404,48 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, SetWindowLimits05, TestSize.Level1)
 }
 
 /**
- * @tc.name: SetWindowLimits07
- * @tc.desc: test for update window limit
+ * @tc.name: SetWindowLimits_Test_Diff_Unit
+ * @tc.desc: SetWindowLimits
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSceneSessionImplLayoutTest, SetWindowLimits07, TestSize.Level1)
+HWTEST_F(WindowSceneSessionImplLayoutTest, SetWindowLimits_Test_Diff_Unit, TestSize.Level1)
 {
-    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    option->SetWindowName("SetWindowLimits07");
-    option->SetDisplayId(0);
-    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
-
-    window->property_->SetPersistentId(1006);
-    window->state_ = WindowState::STATE_FROZEN;
+    sptr<WindowOption> subWindow = sptr<WindowOption>::MakeSptr();
+    subWindow->SetWindowName("SetWindowLimits_Test_Diff_Unit");
+    sptr<WindowSceneSessionImpl> windowSceneSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(subWindow);
+    windowSceneSessionImpl->GetProperty()->SetPersistentId(1005);
     SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
-    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
-    window->hostSession_ = session;
-    
-    WindowLimits outputlimitsPX;
-    WindowLimits outputlimitsVP;
+    sptr<SessionMocker> sessionMocker = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    windowSceneSessionImpl->hostSession_ = sessionMocker;
+    windowSceneSessionImpl->GetProperty()->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
 
-    WindowLimits inputLimitsPX = { 2000, 2000, 100, 100, 0.0f, 0.0f, false };
-    EXPECT_EQ(WMError::WM_OK, window->SetWindowLimits(inputLimitsPX, true));
-    EXPECT_EQ(WMError::WM_OK, window->GetWindowLimits(outputlimitsPX, false));
-    EXPECT_EQ(WMError::WM_OK, window->GetWindowLimits(outputlimitsVP, true));
-    EXPECT_EQ(false, outputlimitsPX.isVirtualPixel_);
-    EXPECT_EQ(true, outputlimitsVP.isVirtualPixel_);
-    EXPECT_EQ(2000, outputlimitsPX.maxWidth_);
-    EXPECT_EQ(2000, outputlimitsPX.maxHeight_);
-    EXPECT_EQ(100, outputlimitsPX.minWidth_);
-    EXPECT_EQ(100, outputlimitsPX.minHeight_);
+    // Case1: set window limits measured in px
+    windowSceneSessionImpl->forceLimits_ = false;
+    windowSceneSessionImpl->userLimitsSet_ = false;
+    WindowLimits windowLimitsPx = { 2000, 2000, 2000, 2000, 0.0f, 0.0f, 0.0f, PixelUnit::PX };
+    EXPECT_EQ(WMError::WM_OK, windowSceneSessionImpl->SetWindowLimits(windowLimitsPx, true));
+    EXPECT_EQ(windowSceneSessionImpl->forceLimits_, true);
+    EXPECT_EQ(windowSceneSessionImpl->userLimitsSet_, true);
+    WindowLimits userWindowLimits = windowSceneSessionImpl->GetProperty()->GetUserWindowLimits();
+    EXPECT_EQ(userWindowLimits.maxWidth_, windowLimitsPx.maxWidth_);
+    EXPECT_EQ(userWindowLimits.maxHeight_, windowLimitsPx.maxHeight_);
+    EXPECT_EQ(userWindowLimits.minWidth_, windowLimitsPx.minWidth_);
+    EXPECT_EQ(userWindowLimits.minHeight_, windowLimitsPx.minHeight_);
+    EXPECT_EQ(userWindowLimits.pixelUnit_, windowLimitsPx.pixelUnit_);
 
-
-    WindowLimits inputLimitsVP = { 200, 200, 10, 10, 0.0f, 0.0f, true};
-    EXPECT_EQ(WMError::WM_OK, window->SetWindowLimits(inputLimitsVP, true));
-    EXPECT_EQ(WMError::WM_OK, window->GetWindowLimits(outputlimitsPX, false));
-    EXPECT_EQ(WMError::WM_OK, window->GetWindowLimits(outputlimitsVP, true));
-    EXPECT_EQ(false, outputlimitsPX.isVirtualPixel_);
-    EXPECT_EQ(true, outputlimitsVP.isVirtualPixel_);
-    EXPECT_EQ(200, outputlimitsVP.maxWidth_);
-    EXPECT_EQ(200, outputlimitsVP.maxHeight_);
-    EXPECT_EQ(10, outputlimitsVP.minWidth_);
-    EXPECT_EQ(10, outputlimitsVP.minHeight_);
+    // Case1: set window limits measured in vp
+    windowSceneSessionImpl->forceLimits_ = true;
+    windowSceneSessionImpl->userLimitsSet_ = false;
+    WindowLimits windowLimitsVp = { 1000, 1000, 1000, 1000, 0.0f, 0.0f, 0.0f, PixelUnit::VP };
+    EXPECT_EQ(WMError::WM_OK, windowSceneSessionImpl->SetWindowLimits(windowLimitsVp, true));
+    EXPECT_EQ(windowSceneSessionImpl->forceLimits_, false);
+    EXPECT_EQ(windowSceneSessionImpl->userLimitsSet_, true);
+    userWindowLimits = windowSceneSessionImpl->GetProperty()->GetUserWindowLimits();
+    EXPECT_EQ(userWindowLimits.maxWidth_, windowLimitsVp.maxWidth_);
+    EXPECT_EQ(userWindowLimits.maxHeight_, windowLimitsVp.maxHeight_);
+    EXPECT_EQ(userWindowLimits.minWidth_, windowLimitsVp.minWidth_);
+    EXPECT_EQ(userWindowLimits.minHeight_, windowLimitsVp.minHeight_);
+    EXPECT_EQ(userWindowLimits.pixelUnit_, windowLimitsVp.pixelUnit_);
 }
 
 /**
@@ -743,6 +743,88 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, UpdateWindowModeForUITest01, TestSize
     EXPECT_EQ(WMError::WM_OK, res);
     res = window->UpdateWindowModeForUITest(static_cast<int32_t>(WindowMode::WINDOW_MODE_FLOATING));
     EXPECT_EQ(WMError::WM_OK, res);
+}
+
+/**
+ * @tc.name: GetWindowLimits_Test_Unit
+ * @tc.desc: Test the return value of getWindowLimits under different unit input parameters.
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, GetWindowLimits_Test_Unit, TestSize.Level0)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("GetWindowLimits_Test_Unit");
+    option->SetDisplayId(0);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+
+    window->GetProperty()->SetPersistentId(2025);
+    window->GetProperty()->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    window->state_ = WindowState::STATE_SHOWN;
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->hostSession_ = session;
+
+    WindowLimits windowLimitsPx = { 2000, 2000, 2000, 2000, 0.0f, 0.0f, 0.0f, PixelUnit::PX };
+    WindowLimits windowLimitsVp = { 1000, 1000, 1000, 1000, 0.0f, 0.0f, 0.0f, PixelUnit::VP };
+    window->GetProperty()->SetWindowLimits(windowLimitsPx);
+    window->GetProperty()->SetWindowLimitsVP(windowLimitsVp);
+
+    // Case1: getWindowLimits measured in px
+    WindowLimits windowSizeLimitsPx;
+    EXPECT_EQ(window->GetWindowLimits(windowSizeLimitsPx, false), WMError::WM_OK);
+    EXPECT_EQ(windowSizeLimitsPx.maxWidth_, windowLimitsPx.maxWidth_);
+    EXPECT_EQ(windowSizeLimitsPx.maxHeight_, windowLimitsPx.maxHeight_);
+    EXPECT_EQ(windowSizeLimitsPx.minWidth_, windowLimitsPx.minWidth_);
+    EXPECT_EQ(windowSizeLimitsPx.minHeight_, windowLimitsPx.minHeight_);
+    EXPECT_EQ(windowSizeLimitsPx.pixelUnit_, windowLimitsPx.pixelUnit_);
+
+    // Case2: getWindowLimits measured in vp
+    WindowLimits windowSizeLimitsVp;
+    EXPECT_EQ(window->GetWindowLimits(windowSizeLimitsVp, true), WMError::WM_OK);
+    EXPECT_EQ(windowSizeLimitsVp.maxWidth_, windowLimitsVp.maxWidth_);
+    EXPECT_EQ(windowSizeLimitsVp.maxHeight_, windowLimitsVp.maxHeight_);
+    EXPECT_EQ(windowSizeLimitsVp.minWidth_, windowLimitsVp.minWidth_);
+    EXPECT_EQ(windowSizeLimitsVp.minHeight_, windowLimitsVp.minHeight_);
+    EXPECT_EQ(windowSizeLimitsVp.pixelUnit_, windowLimitsVp.pixelUnit_);
+}
+
+/**
+ * @tc.name: FillWindowLimits_By_PixelUnit
+ * @tc.desc: Test the return value of FillWindowLimits under different unit input parameters.
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, FillWindowLimits_By_PixelUnit, TestSize.Level0)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("FillWindowLimits_By_PixelUnit");
+    option->SetDisplayId(0);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+
+    window->GetProperty()->SetPersistentId(2025);
+    window->GetProperty()->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+
+    WindowLimits windowLimitsPx = { 2000, 2000, 2000, 2000, 0.0f, 0.0f, 0.0f, PixelUnit::PX };
+    WindowLimits windowLimitsVp = { 1000, 1000, 1000, 1000, 0.0f, 0.0f, 0.0f, PixelUnit::VP };
+    window->GetProperty()->SetWindowLimits(windowLimitsPx);
+    window->GetProperty()->SetWindowLimitsVP(windowLimitsVp);
+
+    // Case1: px
+    WindowLimits windowSizeLimitsPx;
+    window->FillWindowLimits(windowSizeLimitsPx, PixelUnit::PX);
+    EXPECT_EQ(windowSizeLimitsPx.maxWidth_, windowLimitsPx.maxWidth_);
+    EXPECT_EQ(windowSizeLimitsPx.maxHeight_, windowLimitsPx.maxHeight_);
+    EXPECT_EQ(windowSizeLimitsPx.minWidth_, windowLimitsPx.minWidth_);
+    EXPECT_EQ(windowSizeLimitsPx.minHeight_, windowLimitsPx.minHeight_);
+    EXPECT_EQ(windowSizeLimitsPx.pixelUnit_, windowLimitsPx.pixelUnit_);
+
+    // Case2: vp
+    WindowLimits windowSizeLimitsVp;
+    window->FillWindowLimits(windowSizeLimitsVp, PixelUnit::VP);
+    EXPECT_EQ(windowSizeLimitsVp.maxWidth_, windowLimitsVp.maxWidth_);
+    EXPECT_EQ(windowSizeLimitsVp.maxHeight_, windowLimitsVp.maxHeight_);
+    EXPECT_EQ(windowSizeLimitsVp.minWidth_, windowLimitsVp.minWidth_);
+    EXPECT_EQ(windowSizeLimitsVp.minHeight_, windowLimitsVp.minHeight_);
+    EXPECT_EQ(windowSizeLimitsVp.pixelUnit_, windowLimitsVp.pixelUnit_);
 }
 
 /**

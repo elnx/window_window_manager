@@ -337,15 +337,14 @@ HWTEST_F(SceneSessionLayoutTest, HandleActionUpdateWindowLimits2, TestSize.Level
 {
     SessionInfo info;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    // sceneSession->property_ = sptr<WindowSessionProperty>::MakeSptr();
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    WindowLimits windowLimitsPX = { 2000, 2000, 100, 100, 0.0f, 0.0f, false };
+    WindowLimits windowLimitsPX = { 2000, 2000, 2000, 2000, 0.0f, 0.0f, 0.0f, PixelUnit::PX };
     property->SetWindowLimits(windowLimitsPX);
     WSPropertyChangeAction action = WSPropertyChangeAction::ACTION_UPDATE_WINDOW_LIMITS;
     WMError res = sceneSession->HandleActionUpdateWindowLimits(property, action);
     EXPECT_EQ(WMError::WM_OK, res);
 
-    WindowLimits windowLimitsVP = { 200, 200, 10, 10, 0.0f, 0.0f, true};
+    WindowLimits windowLimitsVP = { 1000, 1000, 1000, 1000, 0.0f, 0.0f, 0.0f, PixelUnit::VP };
     property->SetWindowLimitsVP(windowLimitsVP);
     res = sceneSession->HandleActionUpdateWindowLimits(property, action);
     EXPECT_EQ(WMError::WM_OK, res);
@@ -364,7 +363,7 @@ HWTEST_F(SceneSessionLayoutTest, NotifySessionWindowLimitschange, TestSize.Level
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(session, nullptr);
     
-    WindowLimits expectedMainLimits = { 2000, 2000, 100, 100, 0.0f, 0.0f, false };;
+    WindowLimits expectedMainLimits = { 2000, 2000, 100, 100, 0.0f, 0.0f, 0.0f, PixelUnit::PX };
     bool callbackTriggered = false;
     WindowLimits receivedMainLimits;
 
@@ -377,10 +376,11 @@ HWTEST_F(SceneSessionLayoutTest, NotifySessionWindowLimitschange, TestSize.Level
 
     sceneSession->NotifySessionWindowLimitsChange(expectedMainLimits);
     EXPECT_TRUE(callbackTriggered);
-    EXPECT_EQ(receivedMainLimits.minWidth, expectedMainLimits.minWidth);
-    EXPECT_EQ(receivedMainLimits.minHeight, expectedMainLimits.minHeight);
-    EXPECT_EQ(receivedMainLimits.maxWidth, expectedMainLimits.maxWidth);
-    EXPECT_EQ(receivedMainLimits.maxHeight, expectedMainLimits.maxHeight);
+    EXPECT_EQ(receivedMainLimits.minWidth_, expectedMainLimits.minWidth_);
+    EXPECT_EQ(receivedMainLimits.minHeight_, expectedMainLimits.minHeight_);
+    EXPECT_EQ(receivedMainLimits.maxWidth_, expectedMainLimits.maxWidth_);
+    EXPECT_EQ(receivedMainLimits.maxHeight_, expectedMainLimits.maxHeight_);
+    EXPECT_EQ(receivedMainLimits.pixelUnit_, expectedMainLimits.pixelUnit_);
 }
 
 /**
