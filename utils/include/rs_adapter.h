@@ -203,7 +203,7 @@ public:
     
 private:
     static std::unordered_map<int32_t, std::shared_ptr<RSUIContext>> rsUIContextMap;    
-}
+};
 } // namespace Rosen
 } // namespace OHOS
 
