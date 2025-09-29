@@ -43,7 +43,6 @@ public:
     static void TearDownTestCase();
     void SetUp() override;
     void TearDown() override;
-
 };
 
 void WindowSceneSessionImplTest5::SetUpTestCase() {}
