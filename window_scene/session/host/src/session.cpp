@@ -1328,10 +1328,11 @@ __attribute__((no_sanitize("cfi"))) WSError Session::ConnectInner(const sptr<ISe
     NotifyAppHookWindowInfoUpdated();
     sessionStage_->SetCurrentRotation(currentRotation_);
     windowEventChannel_ = eventChannel;
-    SetSurfaceNode(surfaceNode);
     abilityToken_ = token;
     systemConfig = systemConfig_;
     InitSessionPropertyWhenConnect(property);
+    TLOGI(WmsLogTag::WMS_PC, "realParentId: %{public}d", GetSessionProperty()->GetRealParentId());
+    SetSurfaceNode(surfaceNode);
     SetCallingPid(pid);
     callingUid_ = uid;
     UpdateSessionState(SessionState::STATE_CONNECT);
@@ -5000,28 +5001,6 @@ void Session::UpdateSessionOutline(bool enabled, const OutlineStyleParams& param
     } else {
         TLOGI(WmsLogTag::WMS_ANIMATION, "Outline params change callback is null.");
     }
-}
-
-std::shared_ptr<RSUIContext> Session::GetRSUIContext(const char* caller)
-{
-    RETURN_IF_RS_CLIENT_MULTI_INSTANCE_DISABLED(nullptr);
-    auto screenId = GetScreenId();
-    if (screenId == SCREEN_ID_INVALID) {
-        TLOGW(WmsLogTag::WMS_SCB,
-              "invalid screenId, %{public}s: %{public}s, sessionId: %{public}d, screenId:%{public}" PRIu64,
-              caller, RSAdapterUtil::RSUIContextToStr(rsUIContext_).c_str(), GetPersistentId(), screenId);
-    }
-    if (screenIdOfRSUIContext_ != screenId) {
-        // Note: For the window corresponding to UIExtAbility, RSUIContext cannot be obtained
-        // directly here because its server side is not SceneBoard. The acquisition of RSUIContext
-        // is deferred to the UIExtensionPattern::OnConnect(ui_extension_pattern.cpp) method,
-        // as ArkUI knows the host window for this type of window.
-        rsUIContext_ = ScreenSessionManagerClient::GetInstance().GetRSUIContext(screenId);
-        screenIdOfRSUIContext_ = screenId;
-    }
-    TLOGD(WmsLogTag::WMS_SCB, "%{public}s: %{public}s, sessionId: %{public}d, screenId:%{public}" PRIu64,
-          caller, RSAdapterUtil::RSUIContextToStr(rsUIContext_).c_str(), GetPersistentId(), screenId);
-    return rsUIContext_;
 }
 
 std::shared_ptr<RSUIContext> Session::GetRSShadowContext() const

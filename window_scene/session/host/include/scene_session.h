@@ -889,6 +889,7 @@ public:
     WSError SetWindowTransitionAnimation(WindowTransitionType transitionType,
         const TransitionAnimation& animation) override;
     void SetTransitionAnimationCallback(UpdateTransitionAnimationFunc&& func);
+    std::shared_ptr<RSUIContext> GetRSUIContext(const char* caller = "") override;
 
 protected:
     void NotifyIsCustomAnimationPlaying(bool isPlaying);
