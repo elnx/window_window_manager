@@ -514,7 +514,9 @@ public:
     WMError SetWindowDefaultDensityEnabled(bool enabled) override;
     void SetDefaultDensityEnabledValue(bool enabled);
     void EditDefaultDensityEnabledGlobalConfigMap(const std::string& abilityKey, bool enabled);
+    void EraseDefaultDensityEnabledGlobalConfigMapByKey(const std::string& abilityKey);
     bool GetDefaultDensityEnabledGlobalConfigMapByKey(const std::string& abilityKey);
+    void InitAbilityKey();
     std::string GetAbilityKey();
     WSError NotifyDisplayIdChange(DisplayId displayId);
     WSError NotifyScreenshotAppEvent(ScreenshotEventType type) override;
@@ -835,6 +837,7 @@ protected:
     WSError NotifySystemDensityChange(float density);
     void RegisterWindowInspectorCallback();
     uint32_t GetTargetAPIVersionByApplicationInfo() const;
+    std::string abilityKey_;
 
     /*
      * Window Input Event

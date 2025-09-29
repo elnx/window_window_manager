@@ -296,7 +296,6 @@ WindowSessionImpl::WindowSessionImpl(const sptr<WindowOption>& option,
     }
     WindowHelper::SplitStringByDelimiter(
         system::GetParameter("const.window.containerColorLists", ""), ",", containerColorList_);
-    SetDefaultDensityEnabledValue(GetDefaultDensityEnabledGlobalConfigMapByKey(GetAbilityKey()));
 }
 
 void WindowSessionImpl::InitPropertyFromOption(const sptr<WindowOption>& option)
@@ -6212,6 +6211,12 @@ void WindowSessionImpl::EditDefaultDensityEnabledGlobalConfigMap(const std::stri
     defaultDensityEnabledGlobalConfigMap_[abilityKey] = enabled;
 }
 
+void WindowSessionImpl::EraseDefaultDensityEnabledGlobalConfigMapByKey(const std::string& abilityKey)
+{
+    std::unique_lock<std::shared_mutex> lock(defaultDensityEnabledGlobalConfigMapMutex_);
+    defaultDensityEnabledGlobalConfigMap_.erase(abilityKey);
+}
+
 bool WindowSessionImpl::GetDefaultDensityEnabledGlobalConfigMapByKey(const std::string& abilityKey)
 {
     std::shared_lock<std::shared_mutex> lock(defaultDensityEnabledGlobalConfigMapMutex_);
@@ -6221,11 +6226,31 @@ bool WindowSessionImpl::GetDefaultDensityEnabledGlobalConfigMapByKey(const std::
     return defaultDensityEnabledGlobalConfigMap_[abilityKey];
 }
 
+void WindowSessionImpl::InitAbilityKey()
+{
+    auto context = GetContext();
+    if (context == nullptr) {
+        TLOGE(WmsLogTag::WMS_MAIN, "context is nullptr");
+        return;
+    }
+    auto abilityContext = AbilityRuntime::Context::ConvertTo<AbilityRuntime::AbilityContext>(context);
+    std::string bundleName = property_->GetSessionInfo().bundleName_;
+    std::string moduleName = property_->GetSessionInfo().moduleName_;
+    std::string abilityName = property_->GetSessionInfo().abilityName_;
+    if (abilityContext && abilityContext->GetAbilityInfo()) {
+        abilityName = abilityContext->GetAbilityInfo()->name;
+        moduleName = context->GetHapModuleInfo() ? context->GetHapModuleInfo()->moduleName : "";
+        bundleName = abilityContext->GetAbilityInfo()->bundleName;
+    } else if (context) {
+        moduleName = context->GetHapModuleInfo() ? context->GetHapModuleInfo()->moduleName : "";
+        bundleName = context->GetBundleName();
+    }
+    std::string key = bundleName + moduleName + abilityName;
+}
+
 std::string WindowSessionImpl::GetAbilityKey()
 {
-    return property_->GetSessionInfo().bundleName_ +
-           property_->GetSessionInfo().moduleName_ +
-           property_->GetSessionInfo().abilityName_;
+    return abilityKey_;
 }
 
 WSError WindowSessionImpl::NotifyWindowVisibility(bool isVisible)

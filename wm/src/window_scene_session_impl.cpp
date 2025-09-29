@@ -676,7 +676,7 @@ WMError WindowSceneSessionImpl::Create(const std::shared_ptr<AbilityRuntime::Con
     }
 
     RecordLifeCycleExceptionEvent(LifeCycleEvent::CREATE_EVENT, ret);
-    if (ret == WMError::WM_OK) {
+    if (ret == WMError::WM_OK) { 
         MakeSubOrDialogWindowDragableAndMoveble();
         UpdateWindowState();
         RegisterWindowRecoverStateChangeListener();
@@ -699,6 +699,8 @@ WMError WindowSceneSessionImpl::Create(const std::shared_ptr<AbilityRuntime::Con
         UpdateColorMode();
         SetPcAppInpadSpecificSystemBarInvisible();
         SetPcAppInpadOrientationLandscape();
+        InitAbilityKey();
+        SetDefaultDensityEnabledValue(GetDefaultDensityEnabledGlobalConfigMapByKey(GetAbilityKey()));
     }
     TLOGI(WmsLogTag::WMS_LIFE, "Window Create success [name:%{public}s, id:%{public}d], state:%{public}u, "
         "mode:%{public}u, enableDefaultDensity:%{public}d, displayId:%{public}" PRIu64,
@@ -2067,6 +2069,10 @@ WMError WindowSceneSessionImpl::Destroy(bool needNotifyServer, bool needClearLis
         std::lock_guard<std::recursive_mutex> lock(mutex_);
         state_ = WindowState::STATE_DESTROYED;
         requestState_ = WindowState::STATE_DESTROYED;
+    }
+
+    if (WindowHelper::IsMainWindow(GetType())) {
+        EraseDefaultDensityEnabledGlobalConfigMapByKey(GetAbilityKey());
     }
 
     DestroySubWindow();
@@ -6050,7 +6056,8 @@ WMError WindowSceneSessionImpl::SetDefaultDensityEnabled(bool enabled)
             continue;
         }
         TLOGD(WmsLogTag::WMS_ATTRIBUTE, "Id=%{public}d UpdateDensity", window->GetWindowId());
-        window->SetDefaultDensityEnabledValue(enabled);
+        window->SetDefaultDensityEnabledValue(
+            window->GetDefaultDensityEnabledGlobalConfigMapByKey(window->GetAbilityKey()));
         window->UpdateDensity();
     }
     return WMError::WM_OK;
