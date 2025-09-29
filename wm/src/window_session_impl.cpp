@@ -217,7 +217,7 @@ std::map<int32_t, std::vector<sptr<WindowSessionImpl>>> WindowSessionImpl::subWi
 std::map<int32_t, std::vector<sptr<IWindowStatusChangeListener>>> WindowSessionImpl::windowStatusChangeListeners_;
 std::map<int32_t, std::vector<sptr<IWindowStatusDidChangeListener>>> WindowSessionImpl::windowStatusDidChangeListeners_;
 bool WindowSessionImpl::isUIExtensionAbilityProcess_ = false;
-std::shared_mutex WindowSessionImpl::defaultDensityEnabledGlobalConfigMutex_;
+std::shared_mutex WindowSessionImpl::defaultDensityEnabledGlobalConfigMapMutex_;
 std::unordered_map<std::shared_ptr<AbilityRuntime::Context>, bool>
     WindowSessionImpl::defaultDensityEnabledGlobalConfigMap_;
 
@@ -6210,21 +6210,28 @@ void WindowSessionImpl::SetDefaultDensityEnabledValue(bool enabled)
     isDefaultDensityEnabled_.store(enabled);
 }
 
-void WindowSessionImpl::SetDefaultDensityEnabledGlobalConfigMapByContext(
-    std::shared_ptr<AbilityRuntime::Context> context, bool enabled)
+void WindowSessionImpl::EditDefaultDensityEnabledGlobalConfigMap(
+    const std::string& abilityKey, bool enabled)
 {
-    std::unique_lock<std::shared_mutex> lock(defaultDensityEnabledGlobalConfigMutex_);
-    defaultDensityEnabledGlobalConfigMap_[context] = enabled;
+    std::unique_lock<std::shared_mutex> lock(defaultDensityEnabledGlobalConfigMapMutex_);
+    defaultDensityEnabledGlobalConfigMap_[abilityKey] = enabled;
 }
 
-bool WindowSessionImpl::GetDefaultDensityEnabledGlobalConfigMapByContext(
-    std::shared_ptr<AbilityRuntime::Context> context)
+bool WindowSessionImpl::GetDefaultDensityEnabledGlobalConfigMapByKey(
+    const std::string& abilityKey)
 {
-    std::shared_lock<std::shared_mutex> lock(defaultDensityEnabledGlobalConfigMutex_);
-    if (defaultDensityEnabledGlobalConfigMap_.find(context) == defaultDensityEnabledGlobalConfigMap_.end()) {
+    std::shared_lock<std::shared_mutex> lock(defaultDensityEnabledGlobalConfigMapMutex_);
+    if (defaultDensityEnabledGlobalConfigMap_.find(abilityKey) == defaultDensityEnabledGlobalConfigMap_.end()) {
         return false;
     }
-    return defaultDensityEnabledGlobalConfigMap_[context];
+    return defaultDensityEnabledGlobalConfigMap_[abilityKey];
+}
+
+std::string WindowSessionImpl::GetAblityKey()
+{
+    return property_->GetSessionInfo().bundleName_ +
+           property_->GetSessionInfo().moduleName_ +
+           property_->GetSessionInfo().abilityName_
 }
 
 WSError WindowSessionImpl::NotifyWindowVisibility(bool isVisible)

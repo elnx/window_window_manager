@@ -513,9 +513,9 @@ public:
      */
     WMError SetWindowDefaultDensityEnabled(bool enabled) override;
     void SetDefaultDensityEnabledValue(bool enabled);
-    void SetDefaultDensityEnabledGlobalConfigMapByContext(
-        std::shared_ptr<AbilityRuntime::Context> context, bool enabled);
-    bool GetDefaultDensityEnabledGlobalConfigMapByContext(std::shared_ptr<AbilityRuntime::Context> context);
+    void EditDefaultDensityEnabledGlobalConfigMap(
+        std::string abilityKey, bool enabled);
+    bool GetDefaultDensityEnabledGlobalConfigMapByKey(std::string abilityKey);
     WSError NotifyDisplayIdChange(DisplayId displayId);
     WSError NotifyScreenshotAppEvent(ScreenshotEventType type) override;
     bool IsDeviceFeatureCapableFor(const std::string& feature) const override;
@@ -829,8 +829,8 @@ protected:
     bool hasDarkRes_;
     std::unordered_set<std::string> containerColorList_;
     float lastSystemDensity_ = UNDEFINED_DENSITY;
-    static std::shared_mutex defaultDensityEnabledGlobalConfigMutex_;
-    static std::unordered_map<std::shared_ptr<AbilityRuntime::Context>, bool> defaultDensityEnabledGlobalConfigMap_;
+    static std::shared_mutex defaultDensityEnabledGlobalConfigMapMutex_;
+    static std::unordered_map<std::string, bool> defaultDensityEnabledGlobalConfigMap_;
     std::atomic<bool> isDefaultDensityEnabled_ = false;
     WSError NotifySystemDensityChange(float density);
     void RegisterWindowInspectorCallback();
