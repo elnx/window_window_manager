@@ -8870,7 +8870,7 @@ void SceneSessionManager::RegisterSessionChangeByActionNotifyManagerFunc(sptr<Sc
             case WSPropertyChangeAction::ACTION_UPDATE_NAVIGATION_PROPS:
             case WSPropertyChangeAction::ACTION_UPDATE_NAVIGATION_INDICATOR_PROPS:
             case WSPropertyChangeAction::ACTION_UPDATE_FOLLOW_SCREEN_CHANGE:
-            case WSPropertyChangeAction::ACTION_UPDATE_ORIENTATION_LOCK_CHANGE:
+            case WSPropertyChangeAction::ACTION_UPDATE_ROTATION_LOCK_CHANGE:
                 NotifyWindowInfoChange(property->GetPersistentId(), WindowUpdateType::WINDOW_UPDATE_PROPERTY);
                 break;
             case WSPropertyChangeAction::ACTION_UPDATE_SET_BRIGHTNESS:

@@ -274,7 +274,8 @@ public:
     WMError GetWindowDensityInfo(WindowDensityInfo& densityInfo) override;
     WMError IsMainWindowFullScreenAcrossDisplays(bool& isAcrossDisplays) override;
     WMError GetWindowPropertyInfo(WindowPropertyInfo& windowPropertyInfo) override;
-    WMError SetOrientationLock(bool isOrientationLock) override;
+    WMError SetRotationLocked(bool locked) override;
+    WMError GetRotationLocked(bool& locked) override;
 
     /*
      * Window Decor

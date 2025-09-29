@@ -113,7 +113,7 @@ enum class ListenerFuncType : uint32_t {
     FLOATING_BALL_STOP_CB,
     FLOATING_BALL_RESTORE_MAIN_WINDOW_CB,
     SCENE_OUTLINE_PARAMS_CHANGE_CB,
-    ORIENTATION_LOCK_CHANGE_CB,
+    ROTATION_LOCK_CHANGE_CB,
 };
 
 class SceneSession;
@@ -438,7 +438,7 @@ private:
     */
     void ProcessSetWindowCornerRadiusRegister();
     void ProcessSetWindowShadowsRegister();
-    void ProcessOrientationLockChangeRegister();
+    void ProcessRotationLockChangeRegister();
 
     /*
      * PC Window Layout
@@ -531,7 +531,7 @@ private:
     */
     void OnSetWindowCornerRadius(float cornerRadius);
     void OnSetWindowShadows(const ShadowsInfo& shadowsInfo);
-    void OnOrientationLockChange(bool isOrientationLock);
+    void OnRotationLockChange(bool locked);
 
     /*
      * PC Window Layout

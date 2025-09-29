@@ -99,8 +99,8 @@ const std::map<uint64_t, HandlWritePropertyFunc> WindowSessionProperty::writeFun
         &WindowSessionProperty::WriteActionUpdateFollowScreenChange),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_SHADOW_ENABLED),
         &WindowSessionProperty::WriteActionUpdateWindowShadowEnabled),
-    std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_ORIENTATION_LOCK_CHANGE),
-        &WindowSessionProperty::WriteActionUpdateOrientationLockChange),
+    std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_ROTATION_LOCK_CHANGE),
+        &WindowSessionProperty::WriteActionUpdateRotationLockChange),
 };
 
 const std::map<uint64_t, HandlReadPropertyFunc> WindowSessionProperty::readFuncMap_ {
@@ -176,8 +176,8 @@ const std::map<uint64_t, HandlReadPropertyFunc> WindowSessionProperty::readFuncM
         &WindowSessionProperty::ReadActionUpdateFollowScreenChange),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_SHADOW_ENABLED),
         &WindowSessionProperty::ReadActionUpdateWindowShadowEnabled),
-    std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_ORIENTATION_LOCK_CHANGE),
-        &WindowSessionProperty::ReadActionUpdateOrientationLockChange),
+    std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_ROTATION_LOCK_CHANGE),
+        &WindowSessionProperty::ReadActionUpdateRotationLockChange),
 };
 
 WindowSessionProperty::WindowSessionProperty(const sptr<WindowSessionProperty>& property)
@@ -904,14 +904,14 @@ bool WindowSessionProperty::GetUseControlState() const
     return isUseControlState_;
 }
 
-void WindowSessionProperty::SetOrientationLock(bool isOrientationLock)
+void WindowSessionProperty::SetRotationLocked(bool locked)
 {
-    isOrientationLock_ = isOrientationLock;
+    isRotationLock_ = locked;
 }
  
-bool WindowSessionProperty::GetOrientationLock() const
+bool WindowSessionProperty::GetRotationLocked() const
 {
-    return isOrientationLock_;
+    return isRotationLock_;
 }
 
 bool WindowSessionProperty::MarshallingWindowLimits(Parcel& parcel) const
@@ -1387,7 +1387,7 @@ bool WindowSessionProperty::Marshalling(Parcel& parcel) const
         parcel.WriteBool(isShowDecorInFreeMultiWindow_) &&
         parcel.WriteBool(isMobileAppInPadLayoutFullScreen_) &&
         parcel.WriteBool(isFullScreenInForceSplitMode_) &&
-        parcel.WriteBool(isOrientationLock_);
+        parcel.WriteBool(isRotationLock_);
 }
 
 WindowSessionProperty* WindowSessionProperty::Unmarshalling(Parcel& parcel)
@@ -1507,7 +1507,7 @@ WindowSessionProperty* WindowSessionProperty::Unmarshalling(Parcel& parcel)
     property->SetIsShowDecorInFreeMultiWindow(parcel.ReadBool());
     property->SetMobileAppInPadLayoutFullScreen(parcel.ReadBool());
     property->SetIsFullScreenInForceSplitMode(parcel.ReadBool());
-    property->SetOrientationLock(parcel.ReadBool());
+    property->SetRotationLocked(parcel.ReadBool());
     return property;
 }
 
@@ -1622,7 +1622,7 @@ void WindowSessionProperty::CopyFrom(const sptr<WindowSessionProperty>& property
     }
     isShowDecorInFreeMultiWindow_ = property->isShowDecorInFreeMultiWindow_;
     isMobileAppInPadLayoutFullScreen_ = property->isMobileAppInPadLayoutFullScreen_;
-    isOrientationLock_ = property->isOrientationLock_;
+    isRotationLock_ = property->isRotationLock_;
 }
 
 bool WindowSessionProperty::Write(Parcel& parcel, WSPropertyChangeAction action)
@@ -1799,9 +1799,9 @@ bool WindowSessionProperty::WriteActionUpdateWindowShadowEnabled(Parcel& parcel)
     return parcel.WriteBool(windowShadowEnabled_);
 }
 
-bool WindowSessionProperty::WriteActionUpdateOrientationLockChange(Parcel& parcel)
+bool WindowSessionProperty::WriteActionUpdateRotationLockChange(Parcel& parcel)
 {
-    return parcel.WriteBool(isOrientationLock_);
+    return parcel.WriteBool(isRotationLock_);
 }
 
 void WindowSessionProperty::Read(Parcel& parcel, WSPropertyChangeAction action)
@@ -1980,9 +1980,9 @@ void WindowSessionProperty::ReadActionUpdateWindowShadowEnabled(Parcel& parcel)
     SetWindowShadowEnabled(parcel.ReadBool());
 }
 
-void WindowSessionProperty::ReadActionUpdateOrientationLockChange(Parcel& parcel)
+void WindowSessionProperty::ReadActionUpdateRotationLockChange(Parcel& parcel)
 {
-    SetOrientationLock(parcel.ReadBool());
+    SetRotationLocked(parcel.ReadBool());
 }
 
 void WindowSessionProperty::SetTransform(const Transform& trans)

@@ -871,7 +871,7 @@ HWTEST_F(WindowSessionPropertyTest, Read, TestSize.Level1)
     property->Read(parcel, WSPropertyChangeAction::ACTION_UPDATE_SUB_WINDOW_Z_LEVEL);
     property->Read(parcel, WSPropertyChangeAction::ACTION_UPDATE_MODE_SUPPORT_INFO);
     property->Read(parcel, WSPropertyChangeAction::ACTION_UPDATE_MAIN_WINDOW_TOPMOST);
-    property->Read(parcel, WSPropertyChangeAction::ACTION_UPDATE_ORIENTATION_LOCK_CHANGE);
+    property->Read(parcel, WSPropertyChangeAction::ACTION_UPDATE_ROTATION_LOCK_CHANGE);
     ASSERT_EQ(property->GetPersistentId(), INVALID_SESSION_ID);
 }
 
@@ -916,7 +916,7 @@ HWTEST_F(WindowSessionPropertyTest, Write, TestSize.Level1)
     property->Write(parcel, WSPropertyChangeAction::ACTION_UPDATE_MODE_SUPPORT_INFO);
     property->Write(parcel, WSPropertyChangeAction::ACTION_UPDATE_MAIN_WINDOW_TOPMOST);
     property->Write(parcel, WSPropertyChangeAction::ACTION_UPDATE_AVOID_AREA_OPTION);
-    property->Write(parcel, WSPropertyChangeAction::ACTION_UPDATE_ORIENTATION_LOCK_CHANGE);
+    property->Write(parcel, WSPropertyChangeAction::ACTION_UPDATE_ROTATION_LOCK_CHANGE);
     ASSERT_EQ(property->GetPersistentId(), INVALID_SESSION_ID);
 }
 
@@ -1701,31 +1701,31 @@ HWTEST_F(WindowSessionPropertyTest, GetIsShowDecorInFreeMultiWindow, TestSize.Le
 }
 
 /**
- * @tc.name: SetOrientationLock
- * @tc.desc: Test SetOrientationLock
+ * @tc.name: SetRotationLocked
+ * @tc.desc: Test SetRotationLocked
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionPropertyTest, SetOrientationLock, TestSize.Level0)
+HWTEST_F(WindowSessionPropertyTest, SetRotationLocked, TestSize.Level0)
 {
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    property->SetOrientationLock(true);
-    EXPECT_EQ(property->isOrientationLock_, true);
-    property->SetOrientationLock(false);
-    EXPECT_EQ(property->isOrientationLock_, false);
+    property->SetRotationLocked(true);
+    EXPECT_EQ(property->isRotationLock_, true);
+    property->SetRotationLocked(false);
+    EXPECT_EQ(property->isRotationLock_, false);
 }
  
 /**
- * @tc.name: GetOrientationLock
- * @tc.desc: Test GetOrientationLock
+ * @tc.name: GetRotationLocked
+ * @tc.desc: Test GetRotationLocked
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionPropertyTest, GetOrientationLock, TestSize.Level0)
+HWTEST_F(WindowSessionPropertyTest, GetRotationLocked, TestSize.Level0)
 {
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    property->isOrientationLock_ = true;
-    EXPECT_EQ(property->GetOrientationLock(), true);
-    property->isOrientationLock_ = false;
-    EXPECT_EQ(property->GetOrientationLock(), false);
+    property->isRotationLock_ = true;
+    EXPECT_EQ(property->GetRotationLocked(), true);
+    property->isRotationLock_ = false;
+    EXPECT_EQ(property->GetRotationLocked(), false);
 }
 } // namespace
 } // namespace Rosen

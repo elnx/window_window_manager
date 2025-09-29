@@ -267,8 +267,8 @@ public:
     bool GetPcAppInpadOrientationLandscape() const;
     void SetMobileAppInPadLayoutFullScreen(bool isMobileAppInPadLayoutFullScreen);
     bool GetMobileAppInPadLayoutFullScreen() const;
-    void SetOrientationLock(bool isOrientationLock);
-    bool GetOrientationLock() const;
+    void SetRotationLocked(bool locked);
+    bool GetRotationLocked() const;
 
     /*
      * Window Lifecycle
@@ -405,7 +405,7 @@ private:
     bool WriteActionUpdateBackgroundAlpha(Parcel& parcel);
     bool WriteActionUpdateExclusivelyHighlighted(Parcel& parcel);
     bool WriteActionUpdateFollowScreenChange(Parcel& parcel);
-    bool WriteActionUpdateOrientationLockChange(Parcel& parcel);
+    bool WriteActionUpdateRotationLockChange(Parcel& parcel);
     void ReadActionUpdateTurnScreenOn(Parcel& parcel);
     void ReadActionUpdateKeepScreenOn(Parcel& parcel);
     void ReadActionUpdateViewKeepScreenOn(Parcel& parcel);
@@ -438,7 +438,7 @@ private:
     void ReadActionUpdateBackgroundAlpha(Parcel& parcel);
     void ReadActionUpdateExclusivelyHighlighted(Parcel& parcel);
     void ReadActionUpdateFollowScreenChange(Parcel& parcel);
-    void ReadActionUpdateOrientationLockChange(Parcel& parcel);
+    void ReadActionUpdateRotationLockChange(Parcel& parcel);
     std::string windowName_;
     SessionInfo sessionInfo_;
     mutable std::mutex windowRectMutex_;
@@ -612,7 +612,7 @@ private:
     bool isPcAppInpadSpecificSystemBarInvisible_ = false;
     bool isPcAppInpadOrientationLandscape_ = false;
     bool isMobileAppInPadLayoutFullScreen_ = false;
-    bool isOrientationLock_ = false;
+    bool isRotationLock_ = false;
 
     sptr<CompatibleModeProperty> compatibleModeProperty_ = nullptr;
 
