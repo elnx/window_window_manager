@@ -1985,6 +1985,7 @@ HWTEST_F(WindowSceneSessionImplTest2, GetVirtualPixelRatio03, TestSize.Level1)
     subOption->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
     sptr<WindowSceneSessionImpl> subWindow = sptr<WindowSceneSessionImpl>::MakeSptr(subOption);
     subWindow->property_->SetParentPersistentId(window->GetWindowId());
+    subWindow->isDefaultDensityEnabled_ = true;
 
     WindowSceneSessionImpl::windowSessionMap_.insert(std::make_pair(
         window->GetWindowName(), std::pair<uint64_t, sptr<WindowSessionImpl>>(window->GetWindowId(), window)));
@@ -2023,6 +2024,7 @@ HWTEST_F(WindowSceneSessionImplTest2, GetVirtualPixelRatio04, TestSize.Level1)
     subOption->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
     sptr<WindowSceneSessionImpl> subWindow = sptr<WindowSceneSessionImpl>::MakeSptr(subOption);
     subWindow->property_->SetParentPersistentId(window->GetWindowId());
+    subWindow->isDefaultDensityEnabled_ = false;
 
     WindowSceneSessionImpl::windowSessionMap_.insert(std::make_pair(
         window->GetWindowName(), std::pair<uint64_t, sptr<WindowSessionImpl>>(window->GetWindowId(), window)));

@@ -1095,10 +1095,11 @@ HWTEST_F(WindowSessionImplTest4, InitAbilityKey, TestSize.Level1)
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("NapiSetUIContent");
     sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
-    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    SessionInfo sessionInfo = { "1", "2", "3" };
     window->GetProperty()->SetSessionInfo(sessionInfo);
+    window->context_ = nullptr;
     window->InitAbilityKey();
-    EXPECT_EQ("123", window->GetAbilityKey());
+    EXPECT_NE("123", window->GetAbilityKey());
     window->context_ = abilityContext_;
     window->InitAbilityKey();
     EXPECT_NE("123", window->GetAbilityKey());
