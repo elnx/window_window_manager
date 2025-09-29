@@ -1253,6 +1253,28 @@ public:
     }
 
     /**
+     * @brief Set static Image resource for recent.
+     *
+     * @param pixelMap recent image.
+     * @param imageFit imageFit of static image.
+     * @return WM_OK means set success, others means failed.
+     */
+    virtual WMError SetImageForRecentPixelMap(const std::shared_ptr<Media::PixelMap>& pixelMap, ImageFit imageFit)
+    {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+
+    /**
+     * @brief Remove static Image resource for recent.
+     *
+     * @return WM_OK means set success, others means failed.
+     */
+    virtual WMError RemoveImageForRecent()
+    {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+
+    /**
      * @brief Get whether main window is topmost
      *
      * @return True means main window is topmost
@@ -1345,6 +1367,17 @@ public:
      */
     virtual WMError GetAvoidAreaByType(AvoidAreaType type, AvoidArea& avoidArea,
         const Rect& rect = Rect::EMPTY_RECT, int32_t apiVersion = API_VERSION_INVALID) { return WMError::WM_OK; }
+    
+    /**
+     * @brief Get the avoid area by type ignoring visibility
+     *
+     * @param type avoid area type.@see reference
+     * @param avoidArea
+     * @param rect
+     * @return WMError
+     */
+    virtual WMError GetAvoidAreaByTypeIgnoringVisibility(AvoidAreaType type, AvoidArea& avoidArea,
+        const Rect& rect = Rect::EMPTY_RECT) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
 
     /**
      * @brief Set whether the system or app sub window can obtain area
