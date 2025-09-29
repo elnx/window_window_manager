@@ -676,7 +676,7 @@ WMError WindowSceneSessionImpl::Create(const std::shared_ptr<AbilityRuntime::Con
     }
 
     RecordLifeCycleExceptionEvent(LifeCycleEvent::CREATE_EVENT, ret);
-    if (ret == WMError::WM_OK) { 
+    if (ret == WMError::WM_OK) {
         MakeSubOrDialogWindowDragableAndMoveble();
         UpdateWindowState();
         RegisterWindowRecoverStateChangeListener();
