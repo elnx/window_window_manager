@@ -6245,7 +6245,7 @@ void WindowSessionImpl::InitAbilityKey()
         moduleName = context->GetHapModuleInfo() ? context->GetHapModuleInfo()->moduleName : "";
         bundleName = context->GetBundleName();
     }
-    std::string key = bundleName + moduleName + abilityName;
+    abilityKey_ = bundleName + moduleName + abilityName;
 }
 
 std::string WindowSessionImpl::GetAbilityKey()
