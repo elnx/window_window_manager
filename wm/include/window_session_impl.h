@@ -513,9 +513,8 @@ public:
      */
     WMError SetWindowDefaultDensityEnabled(bool enabled) override;
     void SetDefaultDensityEnabledValue(bool enabled);
-    void EditDefaultDensityEnabledGlobalConfigMap(
-        std::string abilityKey, bool enabled);
-    bool GetDefaultDensityEnabledGlobalConfigMapByKey(std::string abilityKey);
+    void EditDefaultDensityEnabledGlobalConfigMap(const std::string& abilityKey, bool enabled);
+    bool GetDefaultDensityEnabledGlobalConfigMapByKey(const std::string& abilityKey);
     std::string GetAbilityKey();
     WSError NotifyDisplayIdChange(DisplayId displayId);
     WSError NotifyScreenshotAppEvent(ScreenshotEventType type) override;

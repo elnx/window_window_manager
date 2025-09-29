@@ -6206,15 +6206,13 @@ void WindowSessionImpl::SetDefaultDensityEnabledValue(bool enabled)
     isDefaultDensityEnabled_.store(enabled);
 }
 
-void WindowSessionImpl::EditDefaultDensityEnabledGlobalConfigMap(
-    const std::string& abilityKey, bool enabled)
+void WindowSessionImpl::EditDefaultDensityEnabledGlobalConfigMap(const std::string& abilityKey, bool enabled)
 {
     std::unique_lock<std::shared_mutex> lock(defaultDensityEnabledGlobalConfigMapMutex_);
     defaultDensityEnabledGlobalConfigMap_[abilityKey] = enabled;
 }
 
-bool WindowSessionImpl::GetDefaultDensityEnabledGlobalConfigMapByKey(
-    const std::string& abilityKey)
+bool WindowSessionImpl::GetDefaultDensityEnabledGlobalConfigMapByKey(const std::string& abilityKey)
 {
     std::shared_lock<std::shared_mutex> lock(defaultDensityEnabledGlobalConfigMapMutex_);
     if (defaultDensityEnabledGlobalConfigMap_.find(abilityKey) == defaultDensityEnabledGlobalConfigMap_.end()) {
