@@ -297,10 +297,7 @@ WindowSessionImpl::WindowSessionImpl(const sptr<WindowOption>& option,
     }
     WindowHelper::SplitStringByDelimiter(
         system::GetParameter("const.window.containerColorLists", ""), ",", containerColorList_);
-    auto context = GetContext();
-    if (context != nullptr) {
-        SetDefaultDensityEnabledValue(GetDefaultDensityEnabledGlobalConfigMapByContext(context));
-    }
+        SetDefaultDensityEnabledValue(GetDefaultDensityEnabledGlobalConfigMapByContext(GetAbilityKey()));
 }
 
 void WindowSessionImpl::InitPropertyFromOption(const sptr<WindowOption>& option)
