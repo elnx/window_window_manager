@@ -6217,7 +6217,7 @@ void WindowSessionImpl::EraseDefaultDensityEnabledGlobalConfigMapByKey(const std
     defaultDensityEnabledGlobalConfigMap_.erase(abilityKey);
 }
 
-bool WindowSessionImpl::GetDefaultDensityEnabledGlobalConfigMapByKey(const std::string& abilityKey)
+bool WindowSessionImpl::GetDefaultDensityEnabledGlobalConfigByKey(const std::string& abilityKey)
 {
     std::shared_lock<std::shared_mutex> lock(defaultDensityEnabledGlobalConfigMapMutex_);
     if (defaultDensityEnabledGlobalConfigMap_.find(abilityKey) == defaultDensityEnabledGlobalConfigMap_.end()) {

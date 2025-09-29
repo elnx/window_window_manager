@@ -515,7 +515,7 @@ public:
     void SetDefaultDensityEnabledValue(bool enabled);
     void EditDefaultDensityEnabledGlobalConfigMap(const std::string& abilityKey, bool enabled);
     void EraseDefaultDensityEnabledGlobalConfigMapByKey(const std::string& abilityKey);
-    bool GetDefaultDensityEnabledGlobalConfigMapByKey(const std::string& abilityKey);
+    bool GetDefaultDensityEnabledGlobalConfigByKey(const std::string& abilityKey);
     void InitAbilityKey();
     std::string GetAbilityKey();
     WSError NotifyDisplayIdChange(DisplayId displayId);

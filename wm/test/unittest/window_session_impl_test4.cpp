@@ -1075,14 +1075,14 @@ HWTEST_F(WindowSessionImplTest4, EditDefaultDensityEnabledGlobalConfigMap, TestS
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("NapiSetUIContent");
     sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
-    EXPECT_FALSE(window->GetDefaultDensityEnabledGlobalConfigMapByContext("test"));
+    EXPECT_FALSE(window->GetDefaultDensityEnabledGlobalConfigByKey("test"));
     window->EditDefaultDensityEnabledGlobalConfigMap("test", true);
-    EXPECT_TRUE(window->GetDefaultDensityEnabledGlobalConfigMapByContext("test"));
+    EXPECT_TRUE(window->GetDefaultDensityEnabledGlobalConfigByKey("test"));
     window->EditDefaultDensityEnabledGlobalConfigMap("test", false);
-    EXPECT_FALSE(window->GetDefaultDensityEnabledGlobalConfigMapByContext("test"));
+    EXPECT_FALSE(window->GetDefaultDensityEnabledGlobalConfigByKey("test"));
     window->EditDefaultDensityEnabledGlobalConfigMap("test", true);
     window->EraseDefaultDensityEnabledGlobalConfigMapByKey("test");
-    EXPECT_FALSE(window->GetDefaultDensityEnabledGlobalConfigMapByContext("test"));
+    EXPECT_FALSE(window->GetDefaultDensityEnabledGlobalConfigByKey("test"));
 }
 
 /**

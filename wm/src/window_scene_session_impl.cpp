@@ -700,7 +700,7 @@ WMError WindowSceneSessionImpl::Create(const std::shared_ptr<AbilityRuntime::Con
         SetPcAppInpadSpecificSystemBarInvisible();
         SetPcAppInpadOrientationLandscape();
         InitAbilityKey();
-        SetDefaultDensityEnabledValue(GetDefaultDensityEnabledGlobalConfigMapByKey(GetAbilityKey()));
+        SetDefaultDensityEnabledValue(GetDefaultDensityEnabledGlobalConfigByKey(GetAbilityKey()));
     }
     TLOGI(WmsLogTag::WMS_LIFE, "Window Create success [name:%{public}s, id:%{public}d], state:%{public}u, "
         "mode:%{public}u, enableDefaultDensity:%{public}d, displayId:%{public}" PRIu64,
@@ -6036,7 +6036,7 @@ WMError WindowSceneSessionImpl::SetDefaultDensityEnabled(bool enabled)
         return WMError::WM_ERROR_INVALID_CALLING;
     }
 
-    if (GetDefaultDensityEnabledGlobalConfigMapByKey(GetAbilityKey()) == enabled) {
+    if (GetDefaultDensityEnabledGlobalConfigByKey(GetAbilityKey()) == enabled) {
         TLOGI(WmsLogTag::WMS_ATTRIBUTE, "defaultDensityEnabledGlobalConfig not change");
         return WMError::WM_OK;
     }
@@ -6057,7 +6057,7 @@ WMError WindowSceneSessionImpl::SetDefaultDensityEnabled(bool enabled)
         }
         TLOGD(WmsLogTag::WMS_ATTRIBUTE, "Id=%{public}d UpdateDensity", window->GetWindowId());
         window->SetDefaultDensityEnabledValue(
-            window->GetDefaultDensityEnabledGlobalConfigMapByKey(window->GetAbilityKey()));
+            window->GetDefaultDensityEnabledGlobalConfigByKey(window->GetAbilityKey()));
         window->UpdateDensity();
     }
     return WMError::WM_OK;
