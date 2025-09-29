@@ -44,22 +44,15 @@ public:
     void SetUp() override;
     void TearDown() override;
 
-    std::shared_ptr<AbilityRuntime::AbilityContext> abilityContext_;
 };
 
 void WindowSceneSessionImplTest5::SetUpTestCase() {}
 
 void WindowSceneSessionImplTest5::TearDownTestCase() {}
 
-void WindowSceneSessionImplTest5::SetUp()
-{
-    abilityContext_ = std::make_shared<AbilityRuntime::AbilityContextImpl>();
-}
+void WindowSceneSessionImplTest5::SetUp() {}
 
-void WindowSceneSessionImplTest5::TearDown()
-{
-    abilityContext_ = nullptr;
-}
+void WindowSceneSessionImplTest5::TearDown() {}
 
 namespace {
 /**
@@ -363,7 +356,6 @@ HWTEST_F(WindowSceneSessionImplTest5, SetCustomDensity01, TestSize.Level1)
     window->property_->SetWindowName("SetCustomDensity01");
     window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     window->state_ = WindowState::STATE_CREATED;
-    window->context_ = abilityContext_;
     EXPECT_EQ(WMError::WM_ERROR_INVALID_PARAM, window->SetCustomDensity(density, applyToSubWindow));
 
     density = 1.5f;
@@ -385,35 +377,6 @@ HWTEST_F(WindowSceneSessionImplTest5, SetCustomDensity01, TestSize.Level1)
     EXPECT_EQ(WMError::WM_OK, window->SetCustomDensity(1.6f, false));
     WindowSceneSessionImpl::windowSessionMap_.erase(window->GetWindowName());
     WindowSceneSessionImpl::windowSessionMap_.erase("winTest");
-}
-
-/**
- * @tc.name: SetCustomDensity02
- * @tc.desc: SetCustomDensity
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSceneSessionImplTest5, SetCustomDensity02, TestSize.Level1)
-{
-    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
-    float density = 1.0f;
-    bool applyToSubWindow = false;
-    EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->SetCustomDensity(density, applyToSubWindow));
-
-    window->property_->SetPersistentId(1);
-    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
-    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
-    ASSERT_NE(nullptr, session);
-    window->hostSession_ = session;
-    window->property_->SetWindowName("SetCustomDensity01");
-    window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
-    window->state_ = WindowState::STATE_CREATED;
-    window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
-    EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->SetCustomDensity(density, applyToSubWindow));
-    EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->SetCustomDensity(density, applyToSubWindow));
-    window->context_ = abilityContext_;
-    EXPECT_EQ(WMError::WM_OK, window->SetCustomDensity(density, applyToSubWindow));
-    EXPECT_EQ(WMError::WM_OK, window->SetCustomDensity(density, applyToSubWindow));
 }
 
 /**

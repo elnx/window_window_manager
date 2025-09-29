@@ -1066,21 +1066,36 @@ HWTEST_F(WindowSessionImplTest4, NapiSetUIContent, TestSize.Level1)
 }
 
 /**
- * @tc.name: SetAndGetDefaultDensityEnabledGlobalConfigMapByContext
- * @tc.desc: SetAndGetDefaultDensityEnabledGlobalConfigMapByContext Test
+ * @tc.name: EditDefaultDensityEnabledGlobalConfigMap
+ * @tc.desc: EditDefaultDensityEnabledGlobalConfigMap Test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest4, SetDefaultDensityEnabledGlobalConfigMapByContext, TestSize.Level1)
+HWTEST_F(WindowSessionImplTest4, EditDefaultDensityEnabledGlobalConfigMap, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("NapiSetUIContent");
-    option->SetIsUIExtFirstSubWindow(true);
     sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
-    EXPECT_FALSE(window->GetDefaultDensityEnabledGlobalConfigMapByContext(abilityContext_));
-    window->SetDefaultDensityEnabledGlobalConfigMapByContext(abilityContext_, true);
-    EXPECT_TRUE(window->GetDefaultDensityEnabledGlobalConfigMapByContext(abilityContext_));
-    window->SetDefaultDensityEnabledGlobalConfigMapByContext(abilityContext_, false);
-    EXPECT_FALSE(window->GetDefaultDensityEnabledGlobalConfigMapByContext(abilityContext_));
+    EXPECT_FALSE(window->GetDefaultDensityEnabledGlobalConfigMapByContext("test"));
+    window->EditDefaultDensityEnabledGlobalConfigMap("test", true);
+    EXPECT_TRUE(window->GetDefaultDensityEnabledGlobalConfigMapByContext("test"));
+    window->EditDefaultDensityEnabledGlobalConfigMap("test", false);
+    EXPECT_FALSE(window->GetDefaultDensityEnabledGlobalConfigMapByContext("test"));
+}
+
+/**
+ * @tc.name: GetAblityKey
+ * @tc.desc: GetAblityKey Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest4, GetAblityKey, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("NapiSetUIContent");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    window->GetProperty()->GetSessionInfo().bundleName_ = "1";
+    window->GetProperty()->GetSessionInfo().moduleName_ = "2";
+    window->GetProperty()->GetSessionInfo().abilityName_ = "3";
+    EXPECT_EQ("123", window->GetAblityKey());
 }
 
 /**
