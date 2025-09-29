@@ -2602,7 +2602,7 @@ HWTEST_F(SceneSessionManagerStubTest, HandleSetImageForRecentPixelMap, TestSize.
     opts.pixelFormat = Media::PixelFormat::RGBA_8888;
     opts.alphaType = Media::AlphaType::IMAGE_ALPHA_TYPE_OPAQUE;
     int32_t stride = opts.size.width;
-    std::shared_ptr<Media::PixelMap> pixelMap1 = Media::PixelMap::Create(colors, colorsLength, offset, stride, opts);
+    pixelMap = Media::PixelMap::Create(colors, colorsLength, offset, stride, opts);
 
     data.WriteParcelable(pixelMap.get());
     res = stub_->HandleSetImageForRecentPixelMap(data, reply);
