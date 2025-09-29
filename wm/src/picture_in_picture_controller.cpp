@@ -134,7 +134,16 @@ WMError PictureInPictureController::StartPictureInPicture(StartPipType startType
         // otherwise, stop the previous one
         PictureInPictureManager::DoClose(true, true);
     }
-    return StartPictureInPictureInner(startType);
+
+    WMError errCode = StartPictureInPictureInner(startType);
+    if (errCode != WMError::WM_OK) {
+        auto navController = NavigationController::GetNavigationController(mainWindow_->GetUIContent(), pipOption_->GetNavigationId());
+        if (navController) {
+            navController->DeletePIPMode(handleId_);
+            TLOGI(WmsLogTag::WMS_PIP, "Delete pip mode id: %{public}d", handleId_);
+        }
+    }
+    return errCode;
 }
 
 void PictureInPictureController::SetAutoStartEnabled(bool enable)
