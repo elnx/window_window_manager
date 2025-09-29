@@ -212,6 +212,30 @@ HWTEST_F(KeyboardSessionTest, DisConnect01, TestSize.Level0)
     ASSERT_EQ(WSError::WS_OK, keyboardSession->Disconnect());
 }
 
+HWTEST_F(KeyboardSessionTest, Disconnect02, TestSize.Level0)
+{
+    SessionInfo info;
+
+    info.abilityName_ = "Disconnect02";
+    info.bundleName_ = "Disconnect02";
+    sptr<KeyboardSession> keyboardSession = sptr<KeyboardSession>::MakeSptr(info, nullptr, nullptr);
+    EXPECT_NE(keyboardSession, nullptr);
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    property->SetWindowType(WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT);
+    keyboardSession->SetSessionProperty(property);
+    keyboardSession->isActive_ = true;
+    keyboardSession->keyboardPanelSession_ = nullptr;
+    ASSERT_EQ(WSError::WS_OK, keyboardSession->Disconnect());
+
+    SessionInfo info_panel;
+    info_panel.abilityName_ = "BindKeyboardPanelSession";
+    info_panel.bundleName_ = "BindKeyboardPanelSession";
+    sptr<SceneSession> panelSession = sptr<SceneSession>::MakeSptr(info1, nullptr);
+    keyboardSession->BindKeyboardPanelSession(panelSession);
+    keyboardSession->keyboardPanelSession_ = panelSession;
+    ASSERT_EQ(WSError::WS_OK, keyboardSession->Disconnect());
+}
+
 /**
  * @tc.name: GetSceneSession01
  * @tc.desc: GetSceneSession
