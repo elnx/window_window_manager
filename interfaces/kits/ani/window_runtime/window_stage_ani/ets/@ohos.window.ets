@@ -2848,6 +2848,22 @@ export class WindowInternal implements Window {
         });
       });
     }
+
+    public onWindowStatusDidChange(callback: Callback<WindowStatusType>): void {
+      this.onSync(this.nativeObj, 'windowStatusDidChange', callback);
+    }
+
+    public offWindowStatusDidChange(callback?: Callback<WindowStatusType>): void {
+      this.offSync(this.nativeObj, 'windowStatusDidChange', callback);
+    }
+
+    public onRectChangeInGlobalDisplay(callback: Callback<RectChangeOptions>): void {
+      this.onSync(this.nativeObj, 'rectChangeInGlobalDisplay', callback);
+    }
+
+    public offRectChangeInGlobalDisplay(callback?: Callback<RectChangeOptions>): void {
+      this.offSync(this.nativeObj, 'rectChangeInGlobalDisplay', callback);
+    }
 }
 
 export interface Window {
@@ -2917,6 +2933,10 @@ export interface Window {
     on<T>(type: string, callback: Callback<T>): void;
     on<T>(type: 'noInteractionDetected', timeout: long, callback: Callback<T>): void;
     off<T>(type: string, callback?: Callback<T>): void;
+    onWindowStatusDidChange(callback: Callback<WindowStatusType>): void;
+    offWindowStatusDidChange(callback?: Callback<WindowStatusType>): void;
+    onRectChangeInGlobalDisplay(callback: Callback<RectChangeOptions>): void;
+    offRectChangeInGlobalDisplay(callback?: Callback<RectChangeOptions>): void;
     resizeAsync(width: int, height: int): Promise<void>;
     setWindowLimits(windowLimits: WindowLimits): Promise<WindowLimits>;
     setWindowLimits(windowLimits: WindowLimits, isForcible: boolean): Promise<WindowLimits>;
