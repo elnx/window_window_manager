@@ -314,6 +314,11 @@ int SessionStageStub::HandleUpdateRect(MessageParcel& data, MessageParcel& reply
         }
         avoidAreas[static_cast<AvoidAreaType>(type)] = *area;
     }
+    bool isWindowCoordinateChange = false;
+    if (!data.ReadBool(isWindowCoordinateChange)) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "read isWindowCoordinateChange failed");
+        return ERR_INVALID_DATA;
+    }
     WSError errCode = UpdateRect(rect, reason, config, avoidAreas);
     reply.WriteUint32(static_cast<uint32_t>(errCode));
     return ERR_NONE;

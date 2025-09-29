@@ -172,7 +172,8 @@ WSError SessionStageProxy::UpdateDisplayId(uint64_t displayId)
 }
 
 WSError SessionStageProxy::UpdateRect(const WSRect& rect, SizeChangeReason reason,
-    const SceneAnimationConfig& config, const std::map<AvoidAreaType, AvoidArea>& avoidAreas)
+    const SceneAnimationConfig& config, const std::map<AvoidAreaType, AvoidArea>& avoidAreas,
+    bool isWindowCoordinateChange)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -231,6 +232,10 @@ WSError SessionStageProxy::UpdateRect(const WSRect& rect, SizeChangeReason reaso
             TLOGE(WmsLogTag::WMS_IMMS, "Write avoid area failed");
             return WSError::WS_ERROR_IPC_FAILED;
         }
+    }
+    if (!data.WriteBool(isWindowCoordinateChange)) {
+        TLOGE(WmsLogTag::WMS_IMMS, "Write isWindowCoordinateChange failed");
+        return WSError::WS_ERROR_IPC_FAILED;
     }
 
     sptr<IRemoteObject> remote = Remote();

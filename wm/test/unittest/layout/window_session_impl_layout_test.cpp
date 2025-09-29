@@ -157,15 +157,17 @@ HWTEST_F(WindowSessionImplLayoutTest, UpdateRect02, TestSize.Level0)
     window->property_->SetWindowRect(rectW);
     SizeChangeReason reason = SizeChangeReason::ROTATION;
     WSError res = window->UpdateRect(rect, reason);
-    ASSERT_EQ(res, WSError::WS_OK);
+    EXPECT_EQ(res, WSError::WS_OK);
 
     rect.height_ = 50;
     rect.width_ = 50;
     rectW.height_ = 50;
     rectW.width_ = 50;
     window->property_->SetWindowRect(rectW);
-    res = window->UpdateRect(rect, reason);
-    ASSERT_EQ(res, WSError::WS_OK);
+    const SceneAnimationConfig& config = { nullptr, ROTATE_ANIMATION_DURATION };
+    const std::map<AvoidAreaType, AvoidArea>& avoidAreas = {};
+    res = window->UpdateRect(rect, reason, config, avoidAreas, false);
+    EXPECT_EQ(res, WSError::WS_OK);
     Rect nowRect = window->property_->GetWindowRect();
     EXPECT_EQ(nowRect.posX_, rect.posX_);
     EXPECT_EQ(nowRect.posY_, rect.posY_);
@@ -371,6 +373,24 @@ HWTEST_F(WindowSessionImplLayoutTest, NotifyWindowStatusDidChange, TestSize.Leve
     window->NotifyWindowStatusDidChange(WindowMode::WINDOW_MODE_FLOATING);
     EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->Destroy());
     GTEST_LOG_(INFO) << "WindowSessionImplLayoutTest: NotifyWindowStatusDidChange end";
+}
+
+/**
+ * @tc.name: NotifyWindowCoordinateChange
+ * @tc.desc: NotifyWindowCoordinateChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplLayoutTest, NotifyWindowCoordinateChange, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "WindowSessionImplLayoutTest: NotifyWindowCoordinateChange start";
+    auto window = GetTestWindowImpl("NotifyWindowCoordinateChange");
+    auto listeners = GetListenerList<IWindowCoordinateChangeListener, MockWindowCoordinateChangeListener>();
+    EXPECT_NE(listeners.size(), 0);
+    listeners.insert(listeners.begin(), nullptr);
+    window->windowCoordinateChangeListeners_.insert({ window->GetPersistentId(), listeners });
+    window->NotifyWindowCoordinateChange(WindowSizeChangeReason::UNDEFINED);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->Destroy());
+    GTEST_LOG_(INFO) << "WindowSessionImplLayoutTest: NotifyWindowCoordinateChange end";
 }
 
 /**
