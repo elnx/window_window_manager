@@ -1414,6 +1414,59 @@ HWTEST_F(SceneSessionTest6, TestRunAfterNVsyncs, TestSize.Level1)
     session->RestoreGravityWhenDragEnd();
     SUCCEED();
 }
+
+/**
+ * @tc.name: RegisterOrientationLockChangeCallback
+ * @tc.desc: RegisterOrientationLockChangeCallback
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, RegisterOrientationLockChangeCallback, TestSize.Level0)
+{
+    SessionInfo info;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    EXPECT_NE(nullptr, sceneSession);
+    sceneSession->specificCallback_ = nullptr;
+    auto task = [] (bool isOrientationLock) {};
+    sceneSession->RegisterOrientationLockChangeCallback(std::move(task));
+    EXPECT_EQ(nullptr, sceneSession->specificCallback_);
+ 
+    sptr<SceneSession::SpecificSessionCallback> callback = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    EXPECT_NE(nullptr, callback);
+    sceneSession->specificCallback_ = callback;
+    sceneSession->RegisterOrientationLockChangeCallback(nullptr);
+    EXPECT_EQ(nullptr, callback->onOrientationLockChange_);
+    sceneSession->RegisterOrientationLockChangeCallback(std::move(task));
+    EXPECT_NE(nullptr, callback->onOrientationLockChange_);
+}
+ 
+/**
+ * @tc.name: HandleActionUpdateOrientationLockChange
+ * @tc.desc: HandleActionUpdateOrientationLockChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, HandleActionUpdateOrientationLockChange, TestSize.Level0)
+{
+    SessionInfo info;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    EXPECT_NE(nullptr, sceneSession);
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    property->SetOrientationLock(false);
+    sceneSession->specificCallback_ = nullptr;
+    WSPropertyChangeAction action = WSPropertyChangeAction::ACTION_UPDATE_ORIENTATION_LOCK_CHANGE;
+    WMError ret = sceneSession->HandleActionUpdateOrientationLockChange(property, action);
+    EXPECT_EQ(ret, WMError::WM_OK);
+ 
+    sptr<SceneSession::SpecificSessionCallback> callback = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    EXPECT_NE(nullptr, callback);
+    sceneSession->specificCallback_ = callback;
+    ret = sceneSession->HandleActionUpdateOrientationLockChange(property, action);
+    EXPECT_EQ(ret, WMError::WM_OK);
+ 
+    auto task = [] (bool isOrientationLock) {};
+    callback->onOrientationLockChange_ = task;
+    ret = sceneSession->HandleActionUpdateOrientationLockChange(property, action);
+    EXPECT_EQ(ret, WMError::WM_OK);
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS
