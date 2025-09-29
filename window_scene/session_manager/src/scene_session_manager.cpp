@@ -5325,6 +5325,7 @@ void SceneSessionManager::InitStartingWindowRdb(const std::string& rdbPath)
     }
     bool deleteAllDataRes = startingWindowRdbMgr_->DeleteAllData();
     TLOGI(WmsLogTag::WMS_PATTERN, "delete all data res: %{public}d", deleteAllDataRes);
+    UpdateAllStartingWindowRdb();
 }
 
 void SceneSessionManager::UpdateAllStartingWindowRdb()
@@ -5590,10 +5591,6 @@ void SceneSessionManager::PreLoadStartingWindow(sptr<SceneSession> sceneSession)
         sceneSession->NotifyPreLoadStartingWindowFinished();
     };
     ffrtQueueHelper_->SubmitTask(loadTask);
-    if (needUpdateRdb_) {
-        UpdateAllStartingWindowRdb();
-        needUpdateRdb_ = false;
-    }
 }
 
 bool SceneSessionManager::CheckAndGetPreLoadResourceId(const StartingWindowInfo& startingWindowInfo, uint32_t& resId)
