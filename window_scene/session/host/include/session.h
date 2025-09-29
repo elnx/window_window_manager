@@ -772,7 +772,7 @@ public:
     /*
      * RS Client Multi Instance
      */
-    std::shared_ptr<RSUIContext> GetRSUIContext(const char* caller = "");
+    virtual std::shared_ptr<RSUIContext> GetRSUIContext(const char* caller = "") = 0;
 
     /*
      * Window highligt outline
@@ -1019,6 +1019,12 @@ protected:
      */
     uint32_t propertyDirtyFlags_ = 0;
 
+    /*
+     * RS Client Multi Instance
+     */
+    uint64_t screenIdOfRSUIContext_ = SCREEN_ID_INVALID;
+    std::shared_ptr<RSUIContext> rsUIContext_;
+
 private:
     void HandleDialogForeground();
     void HandleDialogBackground();
@@ -1174,12 +1180,6 @@ private:
      * Specific Window
      */
     int32_t windowAnimationDuration_;
-
-    /*
-     * RS Client Multi Instance
-     */
-    uint64_t screenIdOfRSUIContext_ = SCREEN_ID_INVALID;
-    std::shared_ptr<RSUIContext> rsUIContext_;
 
     /*
      * Window highligt outline

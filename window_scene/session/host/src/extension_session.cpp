@@ -17,6 +17,8 @@
 
 #include "ipc_skeleton.h"
 
+#include "rs_adapter.h"
+#include "screen_session_manager_client/include/screen_session_manager_client.h"
 #include "ui_extension/host_data_handler.h"
 #include "window_manager_hilog.h"
 
@@ -563,5 +565,30 @@ WSError ExtensionSession::SendExtensionData(MessageParcel& data, MessageParcel& 
     TLOGD(WmsLogTag::WMS_UIEXT, "id=%{public}d", GetPersistentId());
     dataHandler_->NotifyDataConsumer(data, reply);
     return WSError::WS_OK;
+}
+
+std::shared_ptr<RSUIContext> ExtensionSession::GetRSUIContext(const char* caller)
+{
+    RETURN_IF_RS_CLIENT_MULTI_INSTANCE_DISABLED(nullptr);
+    TLOGI(WmsLogTag::WMS_PC, "uec called %{public}d.", GetSessionProperty()->GetRealParentId());
+    if (GetSessionProperty()->GetRealParentId() == 1) {
+        auto screenId = GetScreenId();
+        if (screenId == SCREEN_ID_INVALID) {
+            TLOGW(WmsLogTag::WMS_SCB, "Invalid screenId: %{public}s: %{public}s, sessionId: %{public}d, ",
+                "screenId: %{public}" PRIu64, RSAdapterUtil::RSUIContextToStr(rsUIContext_).c_str(),
+                 GetPersistentId(), screenId);  
+        }
+        rsUIContext_ = ScreenSessionManagerClient::GetInstance().GetRSUIContext(screenId);
+    } else {
+        auto rsUIContext = RSUIContextContainer::GetRSUIContext(GetSessionProperty()->GetRealParentId());
+        if (rsUIContext != nullptr) {
+            rsUIContext_ = rsUIContext;
+        }
+        TLOGD(WmsLogTag::WMS_SCB, "uec %{public}s: %{public}s, sessionId: %{public}d", caller,
+            RSAdapterUtil::RSUIContextToStr(rsUIContext_).c_str(), GetPersistentId());
+    }
+    TLOGD(WmsLogTag::WMS_SCB, "uec %{public}s: %{public}s, sessionId: %{public}d", caller,
+        RSAdapterUtil::RSUIContextToStr(rsUIContext_).c_str(), GetPersistentId());
+    return rsUIContext_;
 }
 } // namespace OHOS::Rosen

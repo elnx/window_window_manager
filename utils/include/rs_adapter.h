@@ -195,6 +195,15 @@ inline void RunIfRSClientMultiInstanceEnabled(const std::function<void()>& actio
     RETURN_IF_RS_CLIENT_MULTI_INSTANCE_DISABLED();
     action();
 }
+
+class RSUIContextContainer {
+public:
+    static std::shared_ptr<RSUIContext> GetRSUIContext(int32_t windowId);
+    static void SetRSUIContext(int32_t windowId, std::shared_ptr<RSUIContext> rsUIContext);
+    
+private:
+    static std::unordered_map<int32_t, std::shared_ptr<RSUIContext>> rsUIContextMap;    
+}
 } // namespace Rosen
 } // namespace OHOS
 
