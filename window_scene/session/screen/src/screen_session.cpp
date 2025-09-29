@@ -2651,7 +2651,11 @@ void ScreenSession::FreezeScreen(bool isFreeze)
         TLOGE(WmsLogTag::DMS, "displayNode is null");
         return;
     }
-    RSInterfaces::GetInstance().FreezeScreen(displayNode_, isFreeze);
+    // RSInterfaces::GetInstance().FreezeScreen(displayNode_, isFreeze);
+    auto rsRenderInterface = displayNode_->GetRSUIContext()->GetRSRenderInterface();
+    if (rsRenderInterface) {
+        rsRenderInterface->FreezeScreen(displayNode_, isFreeze);
+    }
 }
 
 std::shared_ptr<Media::PixelMap> ScreenSession::GetScreenSnapshotWithAllWindows(float scaleX, float scaleY,
