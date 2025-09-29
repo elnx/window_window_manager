@@ -82,6 +82,7 @@ public:
     static void SetContentAspectRatio(ani_env* env, ani_object obj, ani_long nativeObj,
                                       ani_double ratio, ani_boolean isPersistent, ani_boolean needUpdateRect);
     static void SetRotationLocked(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean locked);
+    static ani_boolean GetRotationLocked(ani_env* env, ani_object obj, ani_long nativeObj);
 
     /*
      * Window Layout
@@ -156,6 +157,7 @@ private:
     WMError SetSystemBarPropertiesByFlags(std::map<WindowType, SystemBarPropertyFlag>& systemBarPropertyFlags,
         std::map<WindowType, SystemBarProperty>& systemBarProperties, sptr<Window> windowToken);
     void OnSetRotationLocked(ani_env* env, ani_boolean locked);
+    void OnGetRotationLocked(ani_env* env, bool& locked);
 
     /*
      * Window Layout

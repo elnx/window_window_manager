@@ -9315,7 +9315,8 @@ napi_value JsWindow::OnSetRotationLocked(napi_env env, napi_callback_info info)
         if (code == WmErrorCode::WM_OK) {
             napiAsyncTask->Resolve(env, NapiGetUndefined(env));
         } else {
-            napiAsyncTask->Reject(env, JsErrUtils::CreateJsError(env, code, errMsgPrefix + "set rotation locked failed"));
+            napiAsyncTask->Reject(env, JsErrUtils::CreateJsError(env, code,
+                errMsgPrefix + "set rotation locked failed"));
         }
     };
     if (napi_send_event(env, asyncTask, napi_eprio_high, __func__) != napi_status::napi_ok) {
@@ -9535,6 +9536,7 @@ void BindFunctions(napi_env env, napi_value object, const char* moduleName)
     BindNativeFunction(env, object, "isImmersiveLayout", moduleName, JsWindow::IsImmersiveLayout);
     BindNativeFunction(env, object, "isInFreeWindowMode", moduleName, JsWindow::IsInFreeWindowMode);
     BindNativeFunction(env, object, "setRotationLock", moduleName, JsWindow::SetRotationLock);
+    BindNativeFunction(env, object, "getRotationLocked", moduleName, JsWindow::GetRotationLocked);
 }
 }  // namespace Rosen
 }  // namespace OHOS
