@@ -99,6 +99,8 @@ const std::map<uint64_t, HandlWritePropertyFunc> WindowSessionProperty::writeFun
         &WindowSessionProperty::WriteActionUpdateFollowScreenChange),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_SHADOW_ENABLED),
         &WindowSessionProperty::WriteActionUpdateWindowShadowEnabled),
+    std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_ASPECT_RATIO),
+        &WindowSessionProperty::WriteActionUpdateAspectRatio),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_ROTATION_LOCK_CHANGE),
         &WindowSessionProperty::WriteActionUpdateRotationLockChange),
 };
@@ -176,6 +178,8 @@ const std::map<uint64_t, HandlReadPropertyFunc> WindowSessionProperty::readFuncM
         &WindowSessionProperty::ReadActionUpdateFollowScreenChange),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_SHADOW_ENABLED),
         &WindowSessionProperty::ReadActionUpdateWindowShadowEnabled),
+    std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_ASPECT_RATIO),
+        &WindowSessionProperty::ReadActionUpdateAspectRatio),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_ROTATION_LOCK_CHANGE),
         &WindowSessionProperty::ReadActionUpdateRotationLockChange),
 };
@@ -1387,6 +1391,7 @@ bool WindowSessionProperty::Marshalling(Parcel& parcel) const
         parcel.WriteBool(isShowDecorInFreeMultiWindow_) &&
         parcel.WriteBool(isMobileAppInPadLayoutFullScreen_) &&
         parcel.WriteBool(isFullScreenInForceSplitMode_) &&
+        parcel.WriteFloat(aspectRatio_) &&
         parcel.WriteBool(isRotationLock_);
 }
 
@@ -1507,6 +1512,7 @@ WindowSessionProperty* WindowSessionProperty::Unmarshalling(Parcel& parcel)
     property->SetIsShowDecorInFreeMultiWindow(parcel.ReadBool());
     property->SetMobileAppInPadLayoutFullScreen(parcel.ReadBool());
     property->SetIsFullScreenInForceSplitMode(parcel.ReadBool());
+    property->SetAspectRatio(parcel.ReadFloat());
     property->SetRotationLocked(parcel.ReadBool());
     return property;
 }
@@ -1622,6 +1628,7 @@ void WindowSessionProperty::CopyFrom(const sptr<WindowSessionProperty>& property
     }
     isShowDecorInFreeMultiWindow_ = property->isShowDecorInFreeMultiWindow_;
     isMobileAppInPadLayoutFullScreen_ = property->isMobileAppInPadLayoutFullScreen_;
+    aspectRatio_ = property->aspectRatio_;
     isRotationLock_ = property->isRotationLock_;
 }
 
@@ -1797,6 +1804,11 @@ bool WindowSessionProperty::WriteActionUpdateFollowScreenChange(Parcel& parcel)
 bool WindowSessionProperty::WriteActionUpdateWindowShadowEnabled(Parcel& parcel)
 {
     return parcel.WriteBool(windowShadowEnabled_);
+}
+
+bool WindowSessionProperty::WriteActionUpdateAspectRatio(Parcel& parcel)
+{
+    return parcel.WriteFloat(aspectRatio_);
 }
 
 bool WindowSessionProperty::WriteActionUpdateRotationLockChange(Parcel& parcel)
@@ -1978,6 +1990,11 @@ void WindowSessionProperty::ReadActionUpdateFollowScreenChange(Parcel& parcel)
 void WindowSessionProperty::ReadActionUpdateWindowShadowEnabled(Parcel& parcel)
 {
     SetWindowShadowEnabled(parcel.ReadBool());
+}
+
+void WindowSessionProperty::ReadActionUpdateAspectRatio(Parcel& parcel)
+{
+    SetAspectRatio(parcel.ReadFloat());
 }
 
 void WindowSessionProperty::ReadActionUpdateRotationLockChange(Parcel& parcel)
@@ -2668,6 +2685,16 @@ void WindowSessionProperty::SetIsShowDecorInFreeMultiWindow(bool isShow)
 bool WindowSessionProperty::GetIsShowDecorInFreeMultiWindow() const
 {
     return isShowDecorInFreeMultiWindow_;
+}
+
+void WindowSessionProperty::SetAspectRatio(float ratio)
+{
+    aspectRatio_ = ratio;
+}
+
+float WindowSessionProperty::GetAspectRatio() const
+{
+    return aspectRatio_;
 }
 } // namespace Rosen
 } // namespace OHOS
