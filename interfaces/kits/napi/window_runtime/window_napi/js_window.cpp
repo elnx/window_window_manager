@@ -9535,7 +9535,7 @@ void BindFunctions(napi_env env, napi_value object, const char* moduleName)
     BindNativeFunction(env, object, "setWindowShadowEnabled", moduleName, JsWindow::SetWindowShadowEnabled);
     BindNativeFunction(env, object, "isImmersiveLayout", moduleName, JsWindow::IsImmersiveLayout);
     BindNativeFunction(env, object, "isInFreeWindowMode", moduleName, JsWindow::IsInFreeWindowMode);
-    BindNativeFunction(env, object, "setRotationLock", moduleName, JsWindow::SetRotationLock);
+    BindNativeFunction(env, object, "setRotationLocked", moduleName, JsWindow::SetRotationLocked);
     BindNativeFunction(env, object, "getRotationLocked", moduleName, JsWindow::GetRotationLocked);
 }
 }  // namespace Rosen

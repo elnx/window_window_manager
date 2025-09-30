@@ -2201,35 +2201,36 @@ ani_boolean AniWindow::GetRotationLocked(ani_env* env, ani_object obj, ani_long 
 {
     TLOGD(WmsLogTag::WMS_ROTATION, "[ANI]");
     AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
-    bool locked = false;
-    if (!aniWindow) {
+    if (aniWindow != nullptr) {
+        return static_cast<ani_boolean>(aniWindow->OnGetRotationLocked(env));
+    } else {
         TLOGE(WmsLogTag::WMS_ROTATION, "[ANI] aniWindow is nullptr");
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
-        return locked;
+        return ANI_FALSE;
     }
-    aniWindow->OnGetRotationLocked(env, locked);
-    return static_cast<ani_boolean>(locked);
 }
- 
-void AniWindow::OnGetRotationLocked(ani_env* env, bool& locked)
+
+bool AniWindow::OnGetRotationLocked(ani_env* env)
 {
+    bool locked = false;
     if (!windowToken_) {
         TLOGE(WmsLogTag::WMS_ROTATION, "[ANI] window is nullptr");
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
-        return;
+        return locked;
     }
     if (!Permission::IsSystemCalling()) {
         TLOGE(WmsLogTag::WMS_ROTATION, "permission denied, require system application!");
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_NOT_SYSTEM_APP);
-        return;
+        return locked;
     }
     WMError ret = windowToken_->GetRotationLocked(locked);
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_ROTATION, "[ANI] failed, windowId: %{public}u, ret: %{public}d",
             windowToken_->GetWindowId(), static_cast<int32_t>(ret));
         AniWindowUtils::AniThrowError(env, AniWindowUtils::ToErrorCode(ret));
-        return;
+        return locked;
     }
+    return locked;
 }
 }  // namespace Rosen
 }  // namespace OHOS

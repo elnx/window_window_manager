@@ -157,7 +157,7 @@ private:
     WMError SetSystemBarPropertiesByFlags(std::map<WindowType, SystemBarPropertyFlag>& systemBarPropertyFlags,
         std::map<WindowType, SystemBarProperty>& systemBarProperties, sptr<Window> windowToken);
     void OnSetRotationLocked(ani_env* env, ani_boolean locked);
-    void OnGetRotationLocked(ani_env* env, bool& locked);
+    bool OnGetRotationLocked(ani_env* env);
 
     /*
      * Window Layout
