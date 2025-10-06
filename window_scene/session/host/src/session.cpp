@@ -2818,7 +2818,7 @@ void Session::SaveSnapshot(bool useFfrt, bool needPersist, std::shared_ptr<Media
     }
     if (FoldScreenStateInternel::IsSingleDisplayPocketFoldDevice() &&
         WSSnapshotHelper::GetInstance()->GetScreenStatus() == SCREEN_FOLDED) {
-        rotation = LANDSCAPE_INVERTED_ANGLE;
+        rotation = ROTATION_LANDSCAPE_INVERTED;
     }
     auto rotate = WSSnapshotHelper::GetDisplayOrientation(rotation);
     if (persistentPixelMap || !SupportSnapshotAllSessionStatus()) {
