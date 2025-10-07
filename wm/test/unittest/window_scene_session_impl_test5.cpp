@@ -204,6 +204,14 @@ HWTEST_F(WindowSceneSessionImplTest5, Maximize01, TestSize.Level1)
     auto ret = window->Maximize(presentation);
     ASSERT_EQ(ret, WMError::WM_ERROR_INVALID_CALLING);
 
+    // waterfallResidentState is invalid and windowType is invalid
+    ret = window->Maximize(presentation, WaterfallResidentState::OPEN);
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_CALLING);
+
+    // waterfallResidentState is valid but windowType is invalid
+    ret = window->Maximize(presentation, WaterfallResidentState::UNCHANGED);
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_CALLING);
+
     window->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
     window->property_->SetWindowModeSupportType(0);
     ret = window->Maximize(presentation);
