@@ -199,6 +199,7 @@ public:
     WMError RecoverForCompatibleMode();
     WMError Maximize() override;
     WMError Maximize(MaximizePresentation presentation) override;
+    WMError Maximize(MaximizePresentation presentation, WaterfallResidentState state) override;
     WMError Recover() override;
     WMError Recover(uint32_t reason) override;
     WSError UpdateMaximizeMode(MaximizeMode mode) override;
