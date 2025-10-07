@@ -575,7 +575,13 @@ int SessionStub::HandleSessionEvent(MessageParcel& data, MessageParcel& reply)
         TLOGE(WmsLogTag::WMS_EVENT, "Invalid eventId: %{public}d", eventId);
         return ERR_INVALID_DATA;
     }
-    WSError errCode = OnSessionEvent(static_cast<SessionEvent>(eventId));
+    SessionEventParam param;
+    // Currently only the waterfallResidentState parameter is used
+    if (!data.ReadUint32(param.waterfallResidentState)) {
+        TLOGE(WmsLogTag::WMS_EVENT, "Failed to read waterfallResidentState");
+        return ERR_INVALID_DATA;
+    }
+    WSError errCode = OnSessionEvent(static_cast<SessionEvent>(eventId), param);
     reply.WriteUint32(static_cast<uint32_t>(errCode));
     return ERR_NONE;
 }
