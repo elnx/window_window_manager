@@ -81,6 +81,8 @@ public:
     static void Finalizer(ani_env* env, ani_long nativeObj);
     static void SetContentAspectRatio(ani_env* env, ani_object obj, ani_long nativeObj,
                                       ani_double ratio, ani_boolean isPersistent, ani_boolean needUpdateRect);
+    static void Maximize(
+        ani_env* env, ani_object obj, ani_long nativeObj, ani_object aniPresentation, ani_object aniAcrossDisplay);
 
     /*
      * Window Layout
@@ -107,6 +109,7 @@ public:
     ani_object GetWindowLimits(ani_env* env);
     void SetAspectRatio(ani_env* env, ani_double ratio);
     void ResetAspectRatio(ani_env* env);
+    void Maximize(ani_env* env, ani_enum_item presentation, ani_boolean acrossDisplay);
     void SetResizeByDragEnabled(ani_env* env, ani_boolean enable);
     void EnableDrag(ani_env* env, ani_boolean enable);
     void MoveWindowToGlobal(ani_env* env, ani_int x, ani_int y, ani_object inMoveConfiguration);
@@ -160,6 +163,7 @@ private:
      */
     void OnSetContentAspectRatio(
         ani_env* env, ani_double ratio, ani_boolean isPersistent, ani_boolean needUpdateRect);
+    void OnMaximize(ani_env* env, ani_object aniPresentation, ani_object aniAcrossDisplay);
 
     sptr<Window> windowToken_ = nullptr;
     std::unique_ptr<AniWindowRegisterManager> registerManager_ = nullptr;

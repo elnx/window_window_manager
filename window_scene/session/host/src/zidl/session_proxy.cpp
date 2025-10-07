@@ -842,7 +842,7 @@ WSError SessionProxy::NotifySessionException(const sptr<AAFwk::SessionInfo> abil
     return static_cast<WSError>(ret);
 }
 
-WSError SessionProxy::OnSessionEvent(SessionEvent event)
+WSError SessionProxy::OnSessionEvent(SessionEvent event, const SessionEventParam& param)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -855,9 +855,37 @@ WSError SessionProxy::OnSessionEvent(SessionEvent event)
         WLOGFE("Write event id failed");
         return WSError::WS_ERROR_IPC_FAILED;
     }
+    if (!data.WriteInt32(param.pointerX_)) {
+        TLOGE(WmsLogTag::WMS_EVENT, "Failed to write pointerX");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
+    if (!data.WriteInt32(param.pointerY_)) {
+        TLOGE(WmsLogTag::WMS_EVENT, "Failed to write pointerY");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
+    if (!data.WriteInt32(param.sessionWidth_)) {
+        TLOGE(WmsLogTag::WMS_EVENT, "Failed to write sessionWidth");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
+    if (!data.WriteInt32(param.sessionHeight_)) {
+        TLOGE(WmsLogTag::WMS_EVENT, "Failed to write sessionHeight");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
+    if (!data.WriteUint32(param.dragResizeType)) {
+        TLOGE(WmsLogTag::WMS_EVENT, "Failed to write dragResizeType");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
+    if (!data.WriteUint32(param.gravity)) {
+        TLOGE(WmsLogTag::WMS_EVENT, "Failed to write gravity");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
+    if (!data.WriteUint32(param.waterfallResidentState)) {
+        TLOGE(WmsLogTag::WMS_EVENT, "Failed to write waterfallResidentState");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        WLOGFE("remote is null");
+        TLOGE(WmsLogTag::WMS_EVENT, "remote is null");
         return WSError::WS_ERROR_IPC_FAILED;
     }
     if (remote->SendRequest(static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_SESSION_EVENT),
