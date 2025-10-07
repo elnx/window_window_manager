@@ -575,7 +575,36 @@ int SessionStub::HandleSessionEvent(MessageParcel& data, MessageParcel& reply)
         TLOGE(WmsLogTag::WMS_EVENT, "Invalid eventId: %{public}d", eventId);
         return ERR_INVALID_DATA;
     }
-    WSError errCode = OnSessionEvent(static_cast<SessionEvent>(eventId));
+    SessionEventParam param;
+    if (!data.ReadInt32(param.pointerX_)) {
+        TLOGE(WmsLogTag::WMS_EVENT, "Failed to read pointerX");
+        return ERR_INVALID_DATA;
+    }
+    if (!data.ReadInt32(param.pointerY_)) {
+        TLOGE(WmsLogTag::WMS_EVENT, "Failed to read pointerY");
+        return ERR_INVALID_DATA;
+    }
+    if (!data.ReadInt32(param.sessionWidth_)) {
+        TLOGE(WmsLogTag::WMS_EVENT, "Failed to read sessionWidth");
+        return ERR_INVALID_DATA;
+    }
+    if (!data.ReadInt32(param.sessionHeight_)) {
+        TLOGE(WmsLogTag::WMS_EVENT, "Failed to read sessionHeight");
+        return ERR_INVALID_DATA;
+    }
+    if (!data.ReadUint32(param.dragResizeType)) {
+        TLOGE(WmsLogTag::WMS_EVENT, "Failed to read dragResizeType");
+        return ERR_INVALID_DATA;
+    }
+    if (!data.ReadUint32(param.gravity)) {
+        TLOGE(WmsLogTag::WMS_EVENT, "Failed to read gravity");
+        return ERR_INVALID_DATA;
+    }
+    if (!data.ReadUint32(param.waterfallResidentState)) {
+        TLOGE(WmsLogTag::WMS_EVENT, "Failed to read waterfallResidentState");
+        return ERR_INVALID_DATA;
+    }
+    WSError errCode = OnSessionEvent(static_cast<SessionEvent>(eventId), param);
     reply.WriteUint32(static_cast<uint32_t>(errCode));
     return ERR_NONE;
 }
