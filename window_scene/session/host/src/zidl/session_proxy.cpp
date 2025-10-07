@@ -842,7 +842,7 @@ WSError SessionProxy::NotifySessionException(const sptr<AAFwk::SessionInfo> abil
     return static_cast<WSError>(ret);
 }
 
-WSError SessionProxy::OnSessionEvent(SessionEvent event)
+WSError SessionProxy::OnSessionEvent(SessionEvent event, const SessionEventParam& param)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -853,6 +853,11 @@ WSError SessionProxy::OnSessionEvent(SessionEvent event)
     }
     if (!(data.WriteUint32(static_cast<uint32_t>(event)))) {
         WLOGFE("Write event id failed");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
+    // Currently only the waterfallResidentState parameter is used
+    if (!data.WriteUint32(param.waterfallResidentState)) {
+        TLOGE(WmsLogTag::WMS_EVENT, "Failed to write waterfallResidentState");
         return WSError::WS_ERROR_IPC_FAILED;
     }
     sptr<IRemoteObject> remote = Remote();
