@@ -3501,6 +3501,12 @@ WMError WindowSceneSessionImpl::Maximize()
 
 WMError WindowSceneSessionImpl::Maximize(MaximizePresentation presentation)
 {
+    return Maximize(presentation, WaterfallResidentState::CANCEL);
+}
+
+WMError WindowSceneSessionImpl::Maximize(
+    MaximizePresentation presentation, WaterfallResidentState waterfallResidentState)
+{
     if (IsWindowSessionInvalid()) {
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
@@ -3546,7 +3552,9 @@ WMError WindowSceneSessionImpl::Maximize(MaximizePresentation presentation)
     SetLayoutFullScreenByApiVersion(enableImmersiveMode_);
     TLOGI(WmsLogTag::WMS_LAYOUT_PC, "present: %{public}d, enableImmersiveMode_:%{public}d!",
         presentation, enableImmersiveMode_.load());
-    hostSession->OnSessionEvent(SessionEvent::EVENT_MAXIMIZE);
+    SessionEventParam param;
+    param.waterfallResidentState = waterfallResidentState;
+    hostSession->OnSessionEvent(SessionEvent::EVENT_MAXIMIZE, param);
     return SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
 }
 

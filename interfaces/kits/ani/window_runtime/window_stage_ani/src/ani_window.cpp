@@ -1858,6 +1858,75 @@ void AniWindow::ResetAspectRatio(ani_env* env)
     TLOGD(WmsLogTag::WMS_LAYOUT, "[ANI] success, windowId: %{public}u", windowId);
 }
 
+void AniWindow::Maximize(
+    ani_env* env, ani_object obj, ani_long nativeObj, ani_object aniPresentation, ani_object aniAcrossDisplay)
+{
+    TLOGD(WmsLogTag::WMS_LAYOUT, "[ANI]");
+    AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
+    if (!aniWindow) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "[ANI] aniWindow is nullptr");
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+        return;
+    }
+    aniWindow->OnMaximize(env, aniPresentation, aniAcrossDisplay);
+}
+
+void AniWindow::OnMaximize(ani_env* env, ani_object aniPresentation, ani_object aniAcrossDisplay)
+{
+    if (windowToken_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "[ANI] window is nullptr");
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+        return;
+    }
+    if (!(WindowHelper::IsMainWindow(windowToken_->GetType()) ||
+          windowToken_->IsSubWindowMaximizeSupported())) {
+        TLOGE(WmsLogTag::WMS_LAYOUT_PC, "only support main or sub Window");
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING);
+        return;
+    }
+    MaximizePresentation presentation = MaximizePresentation::ENTER_IMMERSIVE;
+    if (!AniWindowUtils::CheckParaIsUndefined(env, aniPresentation)) {
+        uint32_t aniPresentationValue;
+        ani_status aniRet = AniWindowUtils::GetEnumValue(
+            env, static_cast<ani_enum_item>(aniPresentation), aniPresentationValue);
+        if (aniRet != ANI_OK) {
+            TLOGE(WmsLogTag::WMS_LAYOUT, "[ANI] get enum value failed, ret: %{public}d", static_cast<int32_t>(aniRet));
+            AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+            return;
+        }
+        presentation = static_cast<MaximizePresentation>(aniPresentationValue);
+    }
+    auto waterfallResidentState = WaterfallResidentState::CANCEL;
+    if (!AniWindowUtils::CheckParaIsUndefined(env, acrossDisplay)) {
+        ani_boolean aniAcrossDisplay;
+        ani_status aniRet = env->Object_CallMethodByName_Boolean(
+            acrossDisplay, "unboxed", ":Z", &aniAcrossDisplay);
+        if (!aniRet == ANI_OK) {
+            TLOGE(WmsLogTag::WMS_LAYOUT, "[ANI] get enum value failed, ret: %{public}d", static_cast<int32_t>(aniRet));
+            AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+            return;
+        }
+        waterfallResidentState = acrossDisplay ? WaterfallResidentState::OPEN : WaterfallResidentState::CLOSE;
+    }
+
+    const WMError ret = windowToken_->Maximize(presentation, waterfallResidentState);
+    const WmErrorCode errorCode = AniWindowUtils::ToErrorCode(ret);
+
+    const uint32_t windowId = windowToken_->GetWindowId();
+    if (errorCode != WmErrorCode::WM_OK) {
+        TLOGE(WmsLogTag::WMS_LAYOUT,
+            "[ANI] failed, windowId: %{public}u, presentation: %{public}d, waterfallResidentState: %{public}u, ret: %{public}d",
+            windowId, static_cast<int32_t>(presentation), static_cast<uint32_t>(waterfallResidentState),
+            static_cast<int32_t>(ret));
+        AniWindowUtils::AniThrowError(env, errorCode);
+        return;
+    }
+
+    TLOGD(WmsLogTag::WMS_LAYOUT,
+        "[ANI] success, windowId: %{public}u, presentation: %{public}d, waterfallResidentState: %{public}d",
+        windowId, static_cast<int32_t>(presentation), static_cast<uint32_t>(waterfallResidentState));
+}
+
 /** @note @window.layout */
 void AniWindow::SetResizeByDragEnabled(ani_env* env, ani_boolean enable)
 {
@@ -2774,6 +2843,10 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void *>(WindowSetAspectRatio)},
         ani_native_function {"resetAspectRatio", "J:V",
             reinterpret_cast<void *>(WindowResetAspectRatio)},
+        // ani_native_function {"maximize", "JL@ohos/window/window/MaximizePresentation;Lstd/core/Boolean;:V",
+        //     reinterpret_cast<void *>(AniWindow::Maximize)},
+        ani_native_function {"maximize", "lE{@ohos.window.window.MaximizePresentation}C{std.core.Boolean}:",
+            reinterpret_cast<void *>(AniWindow::Maximize)},
         ani_native_function {"setResizeByDragEnabled", "JZ:V",
             reinterpret_cast<void *>(WindowSetResizeByDragEnabled)},
         ani_native_function {"enableDrag", "JZ:V",
