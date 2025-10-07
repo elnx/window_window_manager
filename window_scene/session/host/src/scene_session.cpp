@@ -874,9 +874,9 @@ WSRect SceneSession::GetGlobalOrWinRect()
     return GetSessionGlobalRect();
 }
 
-WSError SceneSession::OnSessionEvent(SessionEvent event)
+WSError SceneSession::OnSessionEvent(SessionEvent event, const SessionEventParam& param)
 {
-    PostTask([weakThis = wptr(this), event, where = __func__] {
+    PostTask([weakThis = wptr(this), event, param, where = __func__] {
         auto session = weakThis.promote();
         if (!session) {
             TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s session is null", where);
@@ -920,9 +920,15 @@ WSError SceneSession::OnSessionEvent(SessionEvent event)
             session->SetSessionEventParam({session->moveDragController_->GetOriginalPointerPosX(),
                 session->moveDragController_->GetOriginalPointerPosY(), rect.width_, rect.height_});
         }
+        auto newParam = session->sessionEventParam_;
+        if (event == SessionEvent::EVENT_MAXIMIZE) {
+            newParam.waterfallResidentState = param.waterfallResidentState;
+            TLOGI(WmsLogTag::WMS_LAYOUT, "waterfallResidentState: %{public}u",
+                static_cast<uint32_t>(newParam.waterfallResidentState));
+        }
         session->HandleSessionDragEvent(event);
         if (session->onSessionEvent_) {
-            session->onSessionEvent_(static_cast<uint32_t>(event), session->sessionEventParam_);
+            session->onSessionEvent_(static_cast<uint32_t>(event), newParam);
         }
         return WSError::WS_OK;
     }, std::string(__func__) + ":" + std::to_string(static_cast<uint32_t>(event)));
