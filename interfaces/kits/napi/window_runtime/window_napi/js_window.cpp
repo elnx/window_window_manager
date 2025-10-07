@@ -7114,12 +7114,12 @@ napi_value JsWindow::OnMaximize(napi_env env, napi_callback_info info)
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING,
             "[window][maximize]msg: Only support main or sub Window");
     }
-    size_t argc = FOUR_PARAMS_SIZE;
-    napi_value argv[FOUR_PARAMS_SIZE] = { nullptr };
+    size_t argc = TWO_PARAMS_SIZE;
+    napi_value argv[TWO_PARAMS_SIZE] = { nullptr };
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     using T = std::underlying_type_t<MaximizePresentation>;
     T presentationValue = static_cast<T>(MaximizePresentation::ENTER_IMMERSIVE);
-    if (argc == 1) {
+    if (argc >= 1) {
         if (!ConvertFromJsValue(env, argv[INDEX_ZERO], presentationValue) ||
             presentationValue < static_cast<T>(MaximizePresentation::FOLLOW_APP_IMMERSIVE_SETTING) ||
             presentationValue > static_cast<T>(MaximizePresentation::ENTER_IMMERSIVE_DISABLE_TITLE_AND_DOCK_HOVER)) {
@@ -7129,13 +7129,21 @@ napi_value JsWindow::OnMaximize(napi_env env, napi_callback_info info)
         }
     }
     MaximizePresentation presentation = static_cast<MaximizePresentation>(presentationValue);
-    // 1: params num; 1: index of callback
-    napi_value lastParam = (argc <= 1) ? nullptr :
-        (GetType(env, argv[INDEX_ONE]) == napi_function ? argv[INDEX_ONE] : nullptr);
+    auto waterfallResidentState = WaterfallResidentState::CANCEL;
+    if (argc >= TWO_PARAMS_SIZE && GetType(env, argv[INDEX_ONE]) != napi_undefined) {
+        bool acrossDisplay = false;
+        if (!ConvertFromJsValue(env, argv[INDEX_ONE], acrossDisplay)) {
+            TLOGE(WmsLogTag::WMS_LAYOUT_PC, "Failed to convert parameter to acrossDisplay");
+            return NapiThrowError(env,
+                                  WmErrorCode::WM_ERROR_INVALID_PARAM,
+                                  "[window][maximize]msg: Failed to convert parameter to acrossDisplay");
+        }
+        waterfallResidentState = acrossDisplay ? WaterfallResidentState::OPEN : WaterfallResidentState::CLOSE;
+    }
     napi_value result = nullptr;
-    std::shared_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, lastParam, &result);
+    std::shared_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, nullptr, &result);
     const char* const where = __func__;
-    auto asyncTask = [windowToken = wptr<Window>(windowToken_), presentation, env, where, task = napiAsyncTask] {
+    auto asyncTask = [windowToken = wptr<Window>(windowToken_), presentation, waterfallResidentState, env, where, task = napiAsyncTask] {
         auto window = windowToken.promote();
         if (window == nullptr) {
             task->Reject(env,
@@ -7143,7 +7151,7 @@ napi_value JsWindow::OnMaximize(napi_env env, napi_callback_info info)
                     "[window][maximize]msg: Window is nullptr"));
             return;
         }
-        WMError ret = window->Maximize(presentation);
+        WMError ret = window->Maximize(presentation, waterfallResidentState);
         if (ret == WMError::WM_OK) {
             task->Resolve(env, NapiGetUndefined(env));
         } else {
