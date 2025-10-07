@@ -2136,6 +2136,65 @@ HWTEST_F(SessionStubTest, HandleNotifyIsFullScreenInForceSplitMode, TestSize.Lev
         EXPECT_EQ(session->HandleNotifyIsFullScreenInForceSplitMode(code, data, reply, option), ERR_NONE);
     }
 }
+
+/**
+ * @tc.name: TestHandleSessionEvent
+ * @tc.desc: Test HandleSessionEvent with various inputs
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStubTest, TestHandleSessionEvent, TestSize.Level1)
+{
+    sptr<SessionStubMocker> session = sptr<SessionStubMocker>::MakeSptr();
+    uint32_t code = static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_SESSION_EVENT);
+    MessageOption option;
+
+    // Case 1: Missing eventId
+    {
+        MessageParcel data;
+        MessageParcel reply;
+        EXPECT_EQ(session->ProcessRemoteRequest(code, data, reply, option), ERR_INVALID_DATA);
+    }
+
+    // Case 2: Invalid eventId (below EVENT_MAXIMIZE)
+    {
+        MessageParcel data;
+        MessageParcel reply;
+        data.WriteUint32(static_cast<uint32_t>(SessionEvent::EVENT_MAXIMIZE) - 1);
+        EXPECT_EQ(session->ProcessRemoteRequest(code, data, reply, option), ERR_INVALID_DATA);
+    }
+
+    // Case 3: Invalid eventId (>= EVENT_END)
+    {
+        MessageParcel data;
+        MessageParcel reply;
+        data.WriteUint32(static_cast<uint32_t>(SessionEvent::EVENT_END));
+        EXPECT_EQ(session->ProcessRemoteRequest(code, data, reply, option), ERR_INVALID_DATA);
+    }
+
+    // Case 4: Missing waterfallResidentState
+    {
+        MessageParcel data;
+        MessageParcel reply;
+        data.WriteUint32(static_cast<uint32_t>(SessionEvent::EVENT_MAXIMIZE));
+        EXPECT_EQ(session->ProcessRemoteRequest(code, data, reply, option), ERR_INVALID_DATA);
+    }
+
+    // Case 5: Success
+    {
+        MessageParcel data;
+        MessageParcel reply;
+        uint32_t eventId = static_cast<uint32_t>(SessionEvent::EVENT_MAXIMIZE);
+        uint32_t waterfallResidentState = 0;
+        data.WriteUint32(eventId);
+        data.WriteUint32(waterfallResidentState);
+
+        EXPECT_CALL(*session, OnSessionEvent(_, _))
+            .Times(1)
+            .WillOnce(testing::Return(WSError::WS_OK));
+
+        EXPECT_EQ(session->ProcessRemoteRequest(code, data, reply, option), ERR_NONE);
+    }
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS
