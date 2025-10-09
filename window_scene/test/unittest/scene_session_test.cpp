@@ -818,22 +818,22 @@ HWTEST_F(SceneSessionTest, ColorMode01, TestSize.Level0)
     std::string colorMode = "dark";
     bool hasDarkRes = true;
     auto ret = sceneSession->OnUpdateColorMode(colorMode, hasDarkRes);
-    EXPECT_NE(WMError::WM_OK, ret);
+    EXPECT_EQ(WMError::WM_OK, ret);
 
     std::string resMode = sceneSession->GetAbilityColorMode();
-    EXPECT_NE("dark", resMode);
+    EXPECT_EQ("dark", resMode);
 
     hasDarkRes = false;
     ret = sceneSession->OnUpdateColorMode(colorMode, hasDarkRes);
-    EXPECT_NE(WMError::WM_OK, ret);
+    EXPECT_EQ(WMError::WM_OK, ret);
     resMode = sceneSession->GetAbilityColorMode();
-    EXPECT_NE("auto", resMode);
+    EXPECT_EQ("auto", resMode);
 
     colorMode = "light";
     ret = sceneSession->OnUpdateColorMode(colorMode, hasDarkRes);
-    EXPECT_NE(WMError::WM_OK, ret);
+    EXPECT_EQ(WMError::WM_OK, ret);
     resMode = sceneSession->GetAbilityColorMode();
-    EXPECT_NE("light", resMode);
+    EXPECT_EQ("light", resMode);
 }
 
 /**
