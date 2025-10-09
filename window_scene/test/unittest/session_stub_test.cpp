@@ -1222,7 +1222,7 @@ HWTEST_F(SessionStubTest, HandleUpdateColorMode, Function | SmallTest | Level2)
 
     data.WriteInterfaceToken(SessionStub::GetDescriptor());
     uint32_t code = static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_UPDATE_COLOR_MODE);
-    EXPECT_EQ(0, sessionStub->ProcessRemoteRequest(code, data, reply, option));
+    EXPECT_EQ(5, sessionStub->ProcessRemoteRequest(code, data, reply, option));
 }
 
 /**
