@@ -7258,7 +7258,7 @@ bool JsWindow::ParseWindowLimits(napi_env env, napi_value jsObject, WindowLimits
         return false;
     }
     PixelUnit pixelUnit = PixelUnit::PX;
-    if (ParseJsValue(jsObject, env, "pixelUnit", pixelUnit)) {
+    if (ParseJsValueOrGetDefault(jsObject, env, "pixelUnit", pixelUnit, PixelUnit::PX)) {
         windowLimits.pixelUnit_ = pixelUnit;
     } else {
         TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to convert object to pixelUnit");
@@ -7471,7 +7471,7 @@ napi_value JsWindow::OnGetWindowLimitsVP(napi_env env, napi_callback_info info)
         return NapiThrowError(env, ret, "[window][getWindowLimitsVP]msg: Failed");
     }
     auto objValue = GetWindowLimitsAndConvertToJsValue(env, windowLimits);
-    TLOGI(WmsLogTag::WMS_LAYOUT, "Id: %{public}u, name: %{public}s, get window limits in vp end",
+    TLOGI(WmsLogTag::WMS_LAYOUT, "Id: %{public}u, name: %{public}s, getWindowLimitsVP end",
         windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str());
     if (objValue != nullptr) {
         return objValue;

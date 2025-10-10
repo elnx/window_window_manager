@@ -3101,7 +3101,7 @@ public:
      * @brief Get the window limits of current window.
      *
      * @param windowLimits.
-     * @param getVirtualPixel return windowLimits in virtual pixel if it is true, else return pixel.
+     * @param getVirtualPixel Returns windowLimits in virtual pixels if the param is true, otherwise in physical pixels.
      * @return WMError.
      */
     virtual WMError GetWindowLimits(WindowLimits& windowLimits, bool getVirtualPixel = false)
