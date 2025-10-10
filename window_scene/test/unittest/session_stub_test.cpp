@@ -2152,6 +2152,7 @@ HWTEST_F(SessionStubTest, TestHandleSessionEvent, TestSize.Level1)
     {
         MessageParcel data;
         MessageParcel reply;
+        EXPECT_CALL(*session, OnSessionEvent(_, _)).Times(0);
         EXPECT_EQ(session->ProcessRemoteRequest(code, data, reply, option), ERR_INVALID_DATA);
     }
 
@@ -2160,6 +2161,7 @@ HWTEST_F(SessionStubTest, TestHandleSessionEvent, TestSize.Level1)
         MessageParcel data;
         MessageParcel reply;
         data.WriteUint32(static_cast<uint32_t>(SessionEvent::EVENT_MAXIMIZE) - 1);
+        EXPECT_CALL(*session, OnSessionEvent(_, _)).Times(0);
         EXPECT_EQ(session->ProcessRemoteRequest(code, data, reply, option), ERR_INVALID_DATA);
     }
 
@@ -2168,6 +2170,7 @@ HWTEST_F(SessionStubTest, TestHandleSessionEvent, TestSize.Level1)
         MessageParcel data;
         MessageParcel reply;
         data.WriteUint32(static_cast<uint32_t>(SessionEvent::EVENT_END));
+        EXPECT_CALL(*session, OnSessionEvent(_, _)).Times(0);
         EXPECT_EQ(session->ProcessRemoteRequest(code, data, reply, option), ERR_INVALID_DATA);
     }
 
@@ -2176,6 +2179,7 @@ HWTEST_F(SessionStubTest, TestHandleSessionEvent, TestSize.Level1)
         MessageParcel data;
         MessageParcel reply;
         data.WriteUint32(static_cast<uint32_t>(SessionEvent::EVENT_MAXIMIZE));
+        EXPECT_CALL(*session, OnSessionEvent(_, _)).Times(0);
         EXPECT_EQ(session->ProcessRemoteRequest(code, data, reply, option), ERR_INVALID_DATA);
     }
 
@@ -2192,7 +2196,11 @@ HWTEST_F(SessionStubTest, TestHandleSessionEvent, TestSize.Level1)
             .Times(1)
             .WillOnce(testing::Return(WSError::WS_OK));
 
-        EXPECT_EQ(session->ProcessRemoteRequest(code, data, reply, option), ERR_NONE);
+        int ret = session->ProcessRemoteRequest(code, data, reply, option);
+        EXPECT_EQ(ret, ERR_NONE);
+
+        uint32_t errCode = reply.ReadUint32();
+        EXPECT_EQ(errCode, static_cast<uint32_t>(WSError::WS_OK));
     }
 }
 } // namespace
