@@ -7104,10 +7104,13 @@ napi_value JsWindow::OnMinimize(napi_env env, napi_callback_info info)
 
 std::optional<MaximizePresentation> ParsePresentation(napi_env env, napi_value napiPresentation)
 {
+    if (env == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT_PC, "env is nullptr");
+        return std::nullopt;
+    }
     if (napiPresentation == nullptr || GetType(env, napiPresentation) == napi_undefined) {
         return MaximizePresentation::ENTER_IMMERSIVE;
     }
-
     using T = std::underlying_type_t<MaximizePresentation>;
     T value = static_cast<T>(MaximizePresentation::ENTER_IMMERSIVE);
     if (!ConvertFromJsValue(env, napiPresentation, value) ||
@@ -7121,10 +7124,13 @@ std::optional<MaximizePresentation> ParsePresentation(napi_env env, napi_value n
 
 std::optional<WaterfallResidentState> ParseWaterfallResidentState(napi_env env, napi_value napiAcrossDisplay)
 {
+    if (env == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT_PC, "env is nullptr");
+        return std::nullopt;
+    }
     if (napiAcrossDisplay == nullptr || GetType(env, napiAcrossDisplay) == napi_undefined) {
         return WaterfallResidentState::CANCEL;
     }
-
     bool acrossDisplay = false;
     if (!ConvertFromJsValue(env, napiAcrossDisplay, acrossDisplay)) {
         TLOGE(WmsLogTag::WMS_LAYOUT_PC, "Invalid acrossDisplay param");
