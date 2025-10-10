@@ -2593,6 +2593,10 @@ napi_value CreateWindowAnchorType(napi_env env)
 
 napi_value CreateWaterfallResidentState(napi_env env)
 {
+    if (env == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Env is nullptr");
+        return nullptr;
+    }
     napi_value objValue = nullptr;
     napi_create_object(env, &objValue);
     if (objValue == nullptr) {

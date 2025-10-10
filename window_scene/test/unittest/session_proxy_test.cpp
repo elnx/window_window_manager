@@ -76,9 +76,13 @@ HWTEST_F(SessionProxyTest, TestOnSessionEvent, TestSize.Level1)
     sptr<SessionProxy> failProxy = sptr<SessionProxy>::MakeSptr(mockRemote);
     EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, failProxy->OnSessionEvent(event, param));
 
-    // Case 5: Success
+    // Case 5: Success when event is EVENT_MAXIMIZE
     mockRemote->sendRequestResult_ = ERR_NONE;
     sptr<SessionProxy> okProxy = sptr<SessionProxy>::MakeSptr(mockRemote);
+    EXPECT_EQ(WSError::WS_OK, okProxy->OnSessionEvent(event, param));
+
+    // Case 6: Success when event is not EVENT_MAXIMIZE
+    event = SessionEvent::EVENT_MINIMIZE;
     EXPECT_EQ(WSError::WS_OK, okProxy->OnSessionEvent(event, param));
 }
 
