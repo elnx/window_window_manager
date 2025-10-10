@@ -3670,33 +3670,16 @@ WMError WindowSceneSessionImpl::Maximize(MaximizePresentation presentation)
     return Maximize(presentation, WaterfallResidentState::CANCEL);
 }
 
-WMError WindowSceneSessionImpl::Maximize(MaximizePresentation presentation, WaterfallResidentState state)
+bool WindowSceneSessionImpl::CheckWaterfallResidentState(WaterfallResidentState state) const
 {
-    if (IsWindowSessionInvalid()) {
-        return WMError::WM_ERROR_INVALID_WINDOW;
+    if (WindowHelper::IsSubWindow(GetType())) {
+        return state == WaterfallResidentState::UNCHANGED || state == WaterfallResidentState::CANCEL;
     }
-    if (!WindowHelper::IsMainWindow(GetType())) {
-        if (state != WaterfallResidentState::UNCHANGED && state != WaterfallResidentState::CANCEL) {
-            TLOGE(WmsLogTag::WMS_LAYOUT_PC,
-                  "Non-main window cannot set waterfallResidentState. windowId: %{public}u, state: %{public}u",
-                  GetWindowId(), static_cast<uint32_t>(state));
-            return WMError::WM_ERROR_INVALID_CALLING;
-        }
-        if (IsSubWindowMaximizeSupported()) {
-            return MaximizeFloating();
-        }
-        TLOGE(WmsLogTag::WMS_LAYOUT_PC, "maximize fail, not main or sub window");
-        return WMError::WM_ERROR_INVALID_CALLING;
-    }
-    if (!WindowHelper::IsWindowModeSupported(property_->GetWindowModeSupportType(),
-        WindowMode::WINDOW_MODE_FULLSCREEN)) {
-        return WMError::WM_ERROR_INVALID_WINDOW;
-    }
-    // The device is not supported
-    if (!IsPcOrPadFreeMultiWindowMode() || property_->IsFullScreenDisabled()) {
-        TLOGW(WmsLogTag::WMS_LAYOUT_PC, "The device is not supported");
-        return WMError::WM_OK;
-    }
+    return true;
+}
+
+void WindowSceneSessionImpl::ApplyMaximizePresentation(MaximizePresentation presentation)
+{
     titleHoverShowEnabled_ = true;
     dockHoverShowEnabled_ = true;
     switch (presentation) {
@@ -3713,7 +3696,41 @@ WMError WindowSceneSessionImpl::Maximize(MaximizePresentation presentation, Wate
             break;
         case MaximizePresentation::FOLLOW_APP_IMMERSIVE_SETTING:
             break;
+        default:
+            TLOGE(WmsLogTag::WMS_LAYOUT_PC,
+                  "Invalid presentation. windowId: %{public}u, presentation: %{public}u",
+                  GetWindowId(), static_cast<uint32_t>(presentation));
+            break;
     }
+}
+
+WMError WindowSceneSessionImpl::Maximize(MaximizePresentation presentation, WaterfallResidentState state)
+{
+    if (IsWindowSessionInvalid()) {
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    if (!CheckWaterfallResidentState(state)) {
+        TLOGE(WmsLogTag::WMS_LAYOUT_PC, "Invalid waterfallResidentState. windowId: %{public}u, state: %{public}u",
+              GetWindowId(), static_cast<uint32_t>(state));
+        return WMError::WM_ERROR_INVALID_CALLING;
+    }
+    if (!WindowHelper::IsMainWindow(GetType())) {
+        if (IsSubWindowMaximizeSupported()) {
+            return MaximizeFloating();
+        }
+        TLOGE(WmsLogTag::WMS_LAYOUT_PC, "maximize fail, not main or sub window");
+        return WMError::WM_ERROR_INVALID_CALLING;
+    }
+    if (!WindowHelper::IsWindowModeSupported(property_->GetWindowModeSupportType(),
+        WindowMode::WINDOW_MODE_FULLSCREEN)) {
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    // The device is not supported
+    if (!IsPcOrPadFreeMultiWindowMode() || property_->IsFullScreenDisabled()) {
+        TLOGW(WmsLogTag::WMS_LAYOUT_PC, "The device is not supported");
+        return WMError::WM_OK;
+    }
+    ApplyMaximizePresentation(presentation);
     UpdateIsShowDecorInFreeMultiWindow(true);
     property_->SetIsLayoutFullScreen(enableImmersiveMode_);
     auto hostSession = GetHostSession();
