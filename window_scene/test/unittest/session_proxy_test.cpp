@@ -47,7 +47,7 @@ public:
 namespace {
 /**
  * @tc.name: TestOnSessionEvent
- * @tc.desc: Test OnSessionEvent behavior in various IPC scenarios
+ * @tc.desc: Verify OnSessionEvent handles various IPC conditions correctly
  * @tc.type: FUNC
  */
 HWTEST_F(SessionProxyTest, TestOnSessionEvent, TestSize.Level1)
@@ -62,7 +62,7 @@ HWTEST_F(SessionProxyTest, TestOnSessionEvent, TestSize.Level1)
     EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, sessionProxy->OnSessionEvent(event, param));
     MockMessageParcel::SetWriteInterfaceTokenErrorFlag(false);
 
-    // Case 2: Failed to write event id or waterfallResidentState
+    // Case 2: Failed to write eventId or waterfallResidentState
     MockMessageParcel::SetWriteUint32ErrorFlag(true);
     EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, sessionProxy->OnSessionEvent(event, param));
     MockMessageParcel::SetWriteUint32ErrorFlag(false);
@@ -76,9 +76,13 @@ HWTEST_F(SessionProxyTest, TestOnSessionEvent, TestSize.Level1)
     sptr<SessionProxy> failProxy = sptr<SessionProxy>::MakeSptr(mockRemote);
     EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, failProxy->OnSessionEvent(event, param));
 
-    // Case 5: Success
+    // Case 5: Success when event is EVENT_MAXIMIZE
     mockRemote->sendRequestResult_ = ERR_NONE;
     sptr<SessionProxy> okProxy = sptr<SessionProxy>::MakeSptr(mockRemote);
+    EXPECT_EQ(WSError::WS_OK, okProxy->OnSessionEvent(event, param));
+
+    // Case 6: Success when event is not EVENT_MAXIMIZE
+    event = SessionEvent::EVENT_MINIMIZE;
     EXPECT_EQ(WSError::WS_OK, okProxy->OnSessionEvent(event, param));
 }
 
