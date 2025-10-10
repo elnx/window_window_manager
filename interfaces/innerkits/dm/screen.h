@@ -40,6 +40,7 @@ struct VirtualScreenOption {
     VirtualScreenType virtualScreenType_ {VirtualScreenType::UNKNOWN};
     bool isSecurity_ {true};
     VirtualScreenFlag virtualScreenFlag_ {VirtualScreenFlag::DEFAULT};
+    ScreenId associatedScreenId_ {0};   // send to screen 0 for demonstration
 };
 
 class Screen : public RefBase {
