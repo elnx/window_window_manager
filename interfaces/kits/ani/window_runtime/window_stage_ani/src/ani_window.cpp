@@ -1875,10 +1875,13 @@ void AniWindow::Maximize(
 
 std::optional<MaximizePresentation> ParsePresentation(ani_env* env, ani_object aniPresentation)
 {
+    if (env == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT_PC, "[ANI] env is nullptr");
+        return std::nullopt;
+    }
     if (AniWindowUtils::CheckParaIsUndefined(env, aniPresentation)) {
         return MaximizePresentation::ENTER_IMMERSIVE;
     }
-
     uint32_t value = 0;
     ani_status ret = AniWindowUtils::GetEnumValue(env, static_cast<ani_enum_item>(aniPresentation), value);
     if (ret != ANI_OK) {
@@ -1890,10 +1893,13 @@ std::optional<MaximizePresentation> ParsePresentation(ani_env* env, ani_object a
 
 std::optional<WaterfallResidentState> ParseWaterfallResidentState(ani_env* env, ani_object aniAcrossDisplay)
 {
+    if (env == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT_PC, "[ANI] env is nullptr");
+        return std::nullopt;
+    }
     if (AniWindowUtils::CheckParaIsUndefined(env, aniAcrossDisplay)) {
         return WaterfallResidentState::CANCEL;
     }
-
     ani_boolean acrossDisplay = ANI_FALSE;
     ani_status ret = env->Object_CallMethodByName_Boolean(aniAcrossDisplay, "unboxed", ":z", &acrossDisplay);
     if (ret != ANI_OK) {
