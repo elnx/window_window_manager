@@ -146,12 +146,12 @@ bool IsValueInRange(double value, double lowerBound, double upperBound)
            !MathHelper::GreatNotEqual(value, upperBound);
 }
 
-void RecalculatePxLimitsByVp(const WindowLimits& limitsVP, WindowLimits& limits, float vpr)
+void RecalculatePxLimitsByVp(const WindowLimits& RefreshLimitsVp, WindowLimits& RefreshLimitsPx, float vpr)
 {
-    limits.maxWidth_ = static_cast<uint32_t>(std::round(limitsVP.maxWidth_ * vpr));
-    limits.maxHeight_ = static_cast<uint32_t>(std::round(limitsVP.maxHeight_ * vpr));
-    limits.minWidth_ = static_cast<uint32_t>(std::round(limitsVP.minWidth_ * vpr));
-    limits.minHeight_ = static_cast<uint32_t>(std::round(limitsVP.minHeight_ * vpr));
+    RefreshLimitsPx.maxWidth_ = static_cast<uint32_t>(std::round(RefreshLimitsVp.maxWidth_ * vpr));
+    RefreshLimitsPx.maxHeight_ = static_cast<uint32_t>(std::round(RefreshLimitsVp.maxHeight_ * vpr));
+    RefreshLimitsPx.minWidth_ = static_cast<uint32_t>(std::round(RefreshLimitsVp.minWidth_ * vpr));
+    RefreshLimitsPx.minHeight_ = static_cast<uint32_t>(std::round(RefreshLimitsVp.minHeight_ * vpr));
 }
 
 // Must ensure that vpr is non-zero
