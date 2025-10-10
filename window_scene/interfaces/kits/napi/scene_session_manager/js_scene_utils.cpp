@@ -2594,7 +2594,7 @@ napi_value CreateWindowAnchorType(napi_env env)
 napi_value CreatePixelUnitType(napi_env env)
 {
     if (env == nullptr) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "Env is nullptr");
+        TLOGE(WmsLogTag::WMS_LAYOUT, "env is nullptr");
         return nullptr;
     }
     napi_value objValue = nullptr;
