@@ -448,7 +448,7 @@ private:
     /*
      * PC Window Layout
      */
-    bool CheckWaterfallResidentState(WaterfallResidentState state);
+    bool CheckWaterfallResidentState(WaterfallResidentState state) const;
     void ApplyMaximizePresentation(MaximizePresentation presentation);
     std::shared_ptr<MMI::PointerEvent> lastPointerEvent_ = nullptr;
     bool IsFullScreenSizeWindow(uint32_t width, uint32_t height);
