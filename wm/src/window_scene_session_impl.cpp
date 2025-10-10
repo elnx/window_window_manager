@@ -2640,6 +2640,7 @@ WMError WindowSceneSessionImpl::SetAspectRatio(float ratio)
     if (hostSession->SetAspectRatio(ratio) != WSError::WS_OK) {
         return WMError::WM_ERROR_INVALID_PARAM;
     }
+    property_->SetAspectRatio(ratio);
     return WMError::WM_OK;
 }
 
@@ -2647,7 +2648,14 @@ WMError WindowSceneSessionImpl::ResetAspectRatio()
 {
     auto hostSession = GetHostSession();
     CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_NULLPTR);
-    return static_cast<WMError>(hostSession->SetAspectRatio(0.0f));
+    WSError ret = hostSession->SetAspectRatio(0.0f);
+    if (ret != WSError::WS_OK) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed, windowId: %{public}u, ret: %{public}d",
+            GetWindowId(), static_cast<int32_t>(ret));
+        return WMError::WM_ERROR_INVALID_OPERATION;
+    }
+    property_->SetAspectRatio(0.0f);
+    return WMError::WM_OK;
 }
 
 WMError WindowSceneSessionImpl::SetContentAspectRatio(float ratio, bool isPersistent, bool needUpdateRect)
@@ -2673,6 +2681,7 @@ WMError WindowSceneSessionImpl::SetContentAspectRatio(float ratio, bool isPersis
     if (hostSession->SetContentAspectRatio(ratio, isPersistent, needUpdateRect) != WSError::WS_OK) {
         return WMError::WM_ERROR_ILLEGAL_PARAM;
     }
+    property_->SetAspectRatio(ratio);
     return WMError::WM_OK;
 }
 
@@ -3166,10 +3175,12 @@ WMError WindowSceneSessionImpl::SetSpecificBarProperty(WindowType type, const Sy
         return WMError::WM_OK;
     }
     setSameSystembarPropertyCnt_ = 0;
-    TLOGI(WmsLogTag::WMS_IMMS, "win [%{public}u %{public}s] type %{public}u "
-        "%{public}u %{public}x %{public}x %{public}u %{public}u",
-        GetWindowId(), GetWindowName().c_str(), static_cast<uint32_t>(type), property.enable_,
-        property.backgroundColor_, property.contentColor_, property.enableAnimation_, property.settingFlag_);
+    if (!(GetSystemBarPropertyByType(type) == property)) {
+        TLOGI(WmsLogTag::WMS_IMMS, "win [%{public}u %{public}s] type %{public}u "
+            "%{public}u %{public}x %{public}x %{public}u %{public}u",
+            GetWindowId(), GetWindowName().c_str(), static_cast<uint32_t>(type), property.enable_,
+            property.backgroundColor_, property.contentColor_, property.enableAnimation_, property.settingFlag_);
+    }
 
     isSystembarPropertiesSet_ = true;
     property_->SetSystemBarProperty(type, property);
@@ -3932,6 +3943,19 @@ WMError WindowSceneSessionImpl::SetImageForRecent(uint32_t imgResourceId, ImageF
 {
     int32_t persistentId = GetPersistentId();
     return SingletonContainer::Get<WindowAdapter>().SetImageForRecent(imgResourceId, imageFit, persistentId);
+}
+
+WMError WindowSceneSessionImpl::SetImageForRecentPixelMap(const std::shared_ptr<Media::PixelMap>& pixelMap,
+    ImageFit imageFit)
+{
+    int32_t persistentId = GetPersistentId();
+    return SingletonContainer::Get<WindowAdapter>().SetImageForRecentPixelMap(pixelMap, imageFit, persistentId);
+}
+
+WMError WindowSceneSessionImpl::RemoveImageForRecent()
+{
+    int32_t persistentId = GetPersistentId();
+    return SingletonContainer::Get<WindowAdapter>().RemoveImageForRecent(persistentId);
 }
 
 /** @note @window.drag */
@@ -5726,6 +5750,7 @@ WSError WindowSceneSessionImpl::SwitchFreeMultiWindow(bool enable)
         return WSError::WS_ERROR_REPEAT_OPERATION;
     }
     NotifySwitchFreeMultiWindow(enable);
+    NotifyFreeWindowModeChange(enable);
     // Switch process finish, update system config
     SetFreeMultiWindowMode(enable);
     if (enable) {
@@ -6065,6 +6090,11 @@ WMError WindowSceneSessionImpl::SetDefaultDensityEnabled(bool enabled)
 
     if (defaultDensityEnabledGlobalConfig_ == enabled) {
         TLOGI(WmsLogTag::WMS_ATTRIBUTE, "defaultDensityEnabledGlobalConfig not change");
+        return WMError::WM_OK;
+    }
+
+    if (property_->IsAdaptToSimulationScale()) {
+        TLOGI(WmsLogTag::WMS_COMPAT, "compat mode not use default density");
         return WMError::WM_OK;
     }
 
@@ -6944,6 +6974,7 @@ WMError WindowSceneSessionImpl::SetFollowParentWindowLayoutEnabled(bool isFollow
         return WMError::WM_ERROR_INVALID_SESSION;
     }
     WSError ret = GetHostSession()->SetFollowParentWindowLayoutEnabled(isFollow);
+    TLOGI(WmsLogTag::WMS_SUB, "id:%{public}d, isFollow:%{public}d", GetPersistentId(), isFollow);
     if (ret == WSError::WS_ERROR_DEVICE_NOT_SUPPORT) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "windowId: %{public}u, device not support", GetWindowId());
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;

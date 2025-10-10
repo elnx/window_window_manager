@@ -146,6 +146,9 @@ std::unordered_map<int32_t, std::vector<IScreenshotAppEventListenerSptr>>
     WindowSessionImpl::screenshotAppEventListeners_;
 std::map<int32_t, std::vector<sptr<ITouchOutsideListener>>> WindowSessionImpl::touchOutsideListeners_;
 std::map<int32_t, std::vector<IWindowVisibilityListenerSptr>> WindowSessionImpl::windowVisibilityChangeListeners_;
+std::mutex WindowSessionImpl::occlusionStateChangeListenerMutex_;
+std::unordered_map<int32_t,
+    std::vector<sptr<IOcclusionStateChangedListener>>> WindowSessionImpl::occlusionStateChangeListeners_;
 std::mutex WindowSessionImpl::displayIdChangeListenerMutex_;
 std::map<int32_t, std::vector<IDisplayIdChangeListenerSptr>> WindowSessionImpl::displayIdChangeListeners_;
 std::mutex WindowSessionImpl::systemDensityChangeListenerMutex_;
@@ -171,6 +174,7 @@ std::unordered_map<int32_t, std::vector<sptr<IWindowWillCloseListener>>> WindowS
 std::map<int32_t, std::vector<sptr<ISwitchFreeMultiWindowListener>>> WindowSessionImpl::switchFreeMultiWindowListeners_;
 std::map<int32_t, std::vector<sptr<IWindowHighlightChangeListener>>> WindowSessionImpl::highlightChangeListeners_;
 std::map<int32_t, std::vector<sptr<IWindowRotationChangeListener>>> WindowSessionImpl::windowRotationChangeListeners_;
+std::map<int32_t, std::vector<sptr<IFreeWindowModeChangeListener>>> WindowSessionImpl::freeWindowModeChangeListeners_;
 std::recursive_mutex WindowSessionImpl::lifeCycleListenerMutex_;
 std::recursive_mutex WindowSessionImpl::windowStageLifeCycleListenerMutex_;
 std::recursive_mutex WindowSessionImpl::windowChangeListenerMutex_;
@@ -208,6 +212,7 @@ std::mutex WindowSessionImpl::waterfallModeChangeListenerMutex_;
 std::unordered_map<int32_t, std::vector<sptr<IWaterfallModeChangeListener>>>
     WindowSessionImpl::waterfallModeChangeListeners_;
 std::mutex WindowSessionImpl::windowRotationChangeListenerMutex_;
+std::mutex WindowSessionImpl::freeWindowModeChangeListenerMutex_;
 std::map<std::string, std::pair<int32_t, sptr<WindowSessionImpl>>> WindowSessionImpl::windowSessionMap_;
 std::shared_mutex WindowSessionImpl::windowSessionMutex_;
 std::set<sptr<WindowSessionImpl>> g_windowExtensionSessionSet_;
@@ -4277,6 +4282,17 @@ void WindowSessionImpl::RecoverSessionListener()
         }
     }
     {
+        bool hasListener = false;
+        {
+            std::lock_guard<std::mutex> lockListener(occlusionStateChangeListenerMutex_);
+            hasListener = occlusionStateChangeListeners_.count(persistentId) > 0 &&
+                !occlusionStateChangeListeners_[persistentId].empty();
+        }
+        if (hasListener) {
+            SingletonContainer::Get<WindowAdapter>().UpdateSessionOcclusionStateListener(persistentId, true);
+        }
+    }
+    {
         std::lock_guard<std::mutex> lockListener(windowRectChangeListenerMutex_);
         if (windowRectChangeListeners_.find(persistentId) != windowRectChangeListeners_.end() &&
             !windowRectChangeListeners_[persistentId].empty()) {
@@ -6058,6 +6074,82 @@ WMError WindowSessionImpl::UnregisterWindowVisibilityChangeListener(const IWindo
     return ret;
 }
 
+WMError WindowSessionImpl::RegisterOcclusionStateChangeListener(const sptr<IOcclusionStateChangedListener>& listener)
+{
+    auto persistentId = GetPersistentId();
+    {
+        std::lock_guard<std::mutex> lockListener(occlusionStateChangeListenerMutex_);
+        auto ret = RegisterListener(occlusionStateChangeListeners_[persistentId], listener);
+        if (ret != WMError::WM_OK) {
+            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "failed: winId=%{public}d", persistentId);
+            return ret;
+        }
+    }
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "winId=%{public}d", persistentId);
+    auto ret = SingletonContainer::Get<WindowAdapter>().UpdateSessionOcclusionStateListener(persistentId, true);
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "ipc failed: winId=%{public}d, retCode=%{public}d",
+            persistentId, static_cast<int32_t>(ret));
+        std::lock_guard<std::mutex> lockListener(occlusionStateChangeListenerMutex_);
+        ret = UnregisterListener(occlusionStateChangeListeners_[persistentId], listener);
+    }
+    return ret;
+}
+
+WMError WindowSessionImpl::UnregisterOcclusionStateChangeListener(const sptr<IOcclusionStateChangedListener>& listener)
+{
+    auto persistentId = GetPersistentId();
+    {
+        std::lock_guard<std::mutex> lockListener(occlusionStateChangeListenerMutex_);
+        auto ret = UnregisterListener(occlusionStateChangeListeners_[persistentId], listener);
+        if (ret != WMError::WM_OK) {
+            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "failed: winId=%{public}d", persistentId);
+            return ret;
+        }
+        if (occlusionStateChangeListeners_[persistentId].empty()) {
+            occlusionStateChangeListeners_.erase(persistentId);
+        }
+    }
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "winId=%{public}d", persistentId);
+    auto ret = SingletonContainer::Get<WindowAdapter>().UpdateSessionOcclusionStateListener(persistentId, false);
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "ipc failed: winId=%{public}d, retCode=%{public}d",
+            persistentId, static_cast<int32_t>(ret));
+        std::lock_guard<std::mutex> lockListener(occlusionStateChangeListenerMutex_);
+        ret = RegisterListener(occlusionStateChangeListeners_[persistentId], listener);
+    }
+    return ret;
+}
+
+WSError WindowSessionImpl::NotifyWindowOcclusionState(const WindowVisibilityState state)
+{
+    auto persistentId = GetPersistentId();
+    std::vector<sptr<IOcclusionStateChangedListener>> listeners;
+    {
+        std::lock_guard<std::mutex> lockListener(occlusionStateChangeListenerMutex_);
+        for (auto& listener : occlusionStateChangeListeners_[persistentId]) {
+            listeners.push_back(listener);
+        }
+    }
+    auto visibilityState = state;
+    if (static_cast<uint32_t>(state) > static_cast<uint32_t>(
+        WindowVisibilityState::WINDOW_VISIBILITY_STATE_TOTALLY_OCCUSION)) {
+        TLOGI(WmsLogTag::WMS_ATTRIBUTE, "winId=%{public}d, recvVisibilityState=%{public}u",
+            persistentId, static_cast<uint32_t>(state));
+        visibilityState = WindowVisibilityState::WINDOW_VISIBILITY_STATE_TOTALLY_OCCUSION;
+    }
+    uint32_t notifyCounter = 0;
+    for (auto& listener : listeners) {
+        if (listener != nullptr) {
+            listener->OnOcclusionStateChanged(state);
+            notifyCounter++;
+        }
+    }
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "winId=%{public}d, visibilityState=%{public}u, notifyCounter=%{public}u",
+        persistentId, static_cast<uint32_t>(visibilityState), notifyCounter);
+    return WSError::WS_OK;
+}
+
 WMError WindowSessionImpl::RegisterDisplayIdChangeListener(const IDisplayIdChangeListenerSptr& listener)
 {
     TLOGD(WmsLogTag::WMS_ATTRIBUTE, "name=%{public}s, id=%{public}u", GetWindowName().c_str(), GetPersistentId());
@@ -6552,6 +6644,13 @@ WMError WindowSessionImpl::HandleEscKeyEvent(const std::shared_ptr<MMI::KeyEvent
     if (keyEvent == nullptr) {
         TLOGE(WmsLogTag::WMS_EVENT, "keyevent is nullptr");
         return WMError::WM_ERROR_NULLPTR;
+    }
+
+    if (keyEvent->GetKeyCode() != MMI::KeyEvent::KEYCODE_ESCAPE) {
+        TLOGD(WmsLogTag::WMS_EVENT, "keyevent not esc");
+        escKeyHasDown_ = false;
+        escKeyEventTriggered_ = false;
+        return WMError::WM_DO_NOTHING;
     }
 
     if (!isConsumed && keyEvent->GetKeyCode() == MMI::KeyEvent::KEYCODE_ESCAPE &&
@@ -8358,6 +8457,47 @@ WSError WindowSessionImpl::UpdateIsShowDecorInFreeMultiWindow(bool isShow)
     TLOGI(WmsLogTag::WMS_DECOR, "id: %{public}d, isShow: %{public}d", GetPersistentId(), isShow);
     property_->SetIsShowDecorInFreeMultiWindow(isShow);
     return WSError::WS_OK;
+}
+
+template<typename T>
+EnableIfSame<T, IFreeWindowModeChangeListener, std::vector<sptr<IFreeWindowModeChangeListener>>> WindowSessionImpl::GetListeners()
+{
+    std::vector<sptr<IFreeWindowModeChangeListener>> freeWindowModeChangeListeners;
+    for (auto& listener : freeWindowModeChangeListeners_[GetPersistentId()]) {
+        freeWindowModeChangeListeners.push_back(listener);
+    }
+    return freeWindowModeChangeListeners;
+}
+ 
+WMError WindowSessionImpl::RegisterFreeWindowModeChangeListener(const sptr<IFreeWindowModeChangeListener>& listener)
+{
+    TLOGI(WmsLogTag::WMS_LAYOUT_PC, "Start register");
+    if (listener) {
+        std::lock_guard<std::mutex> lockListener(freeWindowModeChangeListenerMutex_);
+        return RegisterListener(freeWindowModeChangeListeners_[GetPersistentId()], listener);
+    } else {
+        TLOGE(WmsLogTag::WMS_LAYOUT_PC, "id: %{public}d, listener is null", GetPersistentId());
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    return WMError::WM_OK;
+}
+ 
+WMError WindowSessionImpl::UnregisterFreeWindowModeChangeListener(const sptr<IFreeWindowModeChangeListener>& listener)
+{
+    TLOGI(WmsLogTag::WMS_LAYOUT_PC, "Start unregister");
+    std::lock_guard<std::mutex> lockListener(freeWindowModeChangeListenerMutex_);
+    return UnregisterListener(freeWindowModeChangeListeners_[GetPersistentId()], listener);
+}
+ 
+void WindowSessionImpl::NotifyFreeWindowModeChange(bool isInFreeWindowMode)
+{
+    std::lock_guard<std::mutex> lockListener(freeWindowModeChangeListenerMutex_);
+    auto freeWindowModeChangeListeners = GetListeners<IFreeWindowModeChangeListener>();
+    for (auto& listener : freeWindowModeChangeListeners) {
+        if (listener != nullptr) {
+            listener->OnFreeWindowModeChange(isInFreeWindowMode);
+        }
+    }
 }
 } // namespace Rosen
 } // namespace OHOS
