@@ -887,13 +887,15 @@ WSRect SceneSession::GetGlobalOrWinRect()
     return GetSessionGlobalRect();
 }
 
-static inline uint32_t GetWaterfallResidentStateForEvent(SessionEvent event, const SessionEventParam& param)
+void SceneSession::ApplySessionEventParam(SessionEvent event, const SessionEventParam& param)
 {
     switch (event) {
         case SessionEvent::EVENT_MAXIMIZE:
-            return param.waterfallResidentState;
+            sessionEventParam_.waterfallResidentState = param.waterfallResidentState;
+            break;
         default:
-            return static_cast<uint32_t>(WaterfallResidentState::UNCHANGED);
+            sessionEventParam_.waterfallResidentState = static_cast<uint32_t>(WaterfallResidentState::UNCHANGED);
+            break;
     }
 }
 
@@ -944,7 +946,7 @@ WSError SceneSession::OnSessionEvent(SessionEvent event, const SessionEventParam
                 session->moveDragController_->GetOriginalPointerPosY(), rect.width_, rect.height_});
         }
         session->HandleSessionDragEvent(event);
-        session->sessionEventParam_.waterfallResidentState = GetWaterfallResidentStateForEvent(event, param);
+        session->ApplySessionEventParam(event, param);
         if (session->onSessionEvent_) {
             session->onSessionEvent_(static_cast<uint32_t>(event), session->sessionEventParam_);
         }
