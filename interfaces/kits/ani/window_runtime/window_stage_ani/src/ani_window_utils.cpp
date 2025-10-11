@@ -195,7 +195,7 @@ ani_status AniWindowUtils::GetPropertyLongObject(ani_env* env, const char* prope
 ani_status AniWindowUtils::GetEnumValue(ani_env* env, ani_enum_item enumPara, uint32_t& result)
 {
     ani_int enumValue;
-    ani_status ret = env->EnumItem_GetValue_Int(enumPara, &enumValue);
+    ani_status ret = env->EnumItem_GetValue_Int(enumPara, &enumValue); 
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] EnumItem_GetValue_Int failed, ret : %{public}d", static_cast<int32_t>(ret));
         return ret;
@@ -655,10 +655,18 @@ ani_object AniWindowUtils::CreateAniKeyboardInfo(ani_env* env, const KeyboardPan
         TLOGE(WmsLogTag::WMS_KEYBOARD, "[ANI] failed to new obj");
         return AniWindowUtils::CreateAniUndefined(env);
     }
-    CallAniMethodVoid(env, keyboardInfo, aniClass, "<set>beginRect", nullptr,
+    ret = CallAniMethodVoid(env, keyboardInfo, aniClass, "<set>beginRect", nullptr,
         CreateAniRect(env, keyboardPanelInfo.beginRect_));
-    CallAniMethodVoid(env, keyboardInfo, aniClass, "<set>endRect", nullptr,
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "[ANI] failed to set beginRect");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ret = CallAniMethodVoid(env, keyboardInfo, aniClass, "<set>endRect", nullptr,
         CreateAniRect(env, keyboardPanelInfo.endRect_));
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "[ANI] failed to set endRect");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
     return keyboardInfo;
 }
 

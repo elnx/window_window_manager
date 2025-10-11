@@ -30,6 +30,7 @@ export type KeyboardDidShowOrHideCallback = (data: window.KeyboardInfo) => void;
 const DOMAIN = 0x4200;
 const TAG = '[ANI]';
 const WM_ERROR_INVALID_PARAM = 401;
+declare type WindowAnimationCurveParam = Array<number>;
 
 namespace window {
   export interface Size {
@@ -1508,6 +1509,67 @@ export interface TransitionController {
     animationForHidden(context: window.TransitionContext): void;
 }
 
+enum WindowTransitionType {
+    DESTROY = 0,
+}
+
+enum AnimationType {
+    FADE_IN_OUT = 0,
+    FADE_IN = 1,
+}
+
+enum WindowAnimationCurve {
+    LINEAR = 0,
+    INTERPOLATION_SPRING = 1,
+    CUBIC_BEZIER = 2,
+}
+
+export interface WindowAnimationConfig {
+    curve: WindowAnimationCurve;
+    duration?: long;
+    param?: WindowAnimationCurveParam;
+}
+
+export class WindowAnimationConfigInternal implements WindowAnimationConfig {
+    curve: WindowAnimationCurve;
+    duration?: long;
+    param?: WindowAnimationCurveParam;
+}
+
+export interface StartAnimationSystemParams {
+    type: AnimationType;
+    animationConfig?: WindowAnimationConfig;
+}
+
+export class StartAnimationSystemParamsInternal implements StartAnimationSystemParams {
+    type: AnimationType;
+    animationConfig?: WindowAnimationConfig;
+}
+
+export interface StartAnimationParams {
+    type: AnimationType;
+}
+
+export interface TransitionAnimation {
+    config: WindowAnimationConfig;
+    opacity?: double;
+}
+
+export class TransitionAnimationInternal implements TransitionAnimation {
+    config: WindowAnimationConfig;
+    opacity?: double;
+}
+
+export interface WindowCreateParams {
+    animationParams?: StartAnimationParams;
+    systemAnimationParams?: StartAnimationSystemParams;
+}
+
+export class WindowCreateParamsInternal implements WindowCreateParams {
+    animationParams?: StartAnimationParams;
+    systemAnimationParams?: StartAnimationSystemParams;
+}
+
 /**
  * Limits of window.
  *
@@ -1735,11 +1797,16 @@ export class ConfigurationInternal implements Configuration {
 export interface KeyboardInfo {
     beginRect: Rect;
     endRect: Rect;
+    animated?: boolean;
+
+    config?: WindowAnimationConfig;
 }
 
 export class KeyboardInfoInternal implements KeyboardInfo {
     beginRect: Rect;
     endRect: Rect;
+    animated?: boolean;
+    config?: WindowAnimationConfig;
 }
 
 export class WindowStageInternal implements WindowStage {
@@ -1975,6 +2042,11 @@ export class WindowInternal implements Window {
     private native globalDisplayToClient(nativeObj: long, globalDisplayX: int, globalDisplayY: int): Position;
     private native setRotationLocked(nativeObj: long, locked: boolean): void;
     private native getRotationLocked(nativeObj: long): boolean;
+
+    private native setWindowTransitionAnimation(nativeObj: long, transitionType: WindowTransitionType,
+        animation: TransitionAnimation): void;
+    private native getWindowTransitionAnimationSync(nativeObj: long, 
+      transitionType: WindowTransitionType): TransitionAnimation | undefined;
 
     public static transferStatic(input: Any): Object {
       return WindowInternal.nativeTransferStatic(ESValue.wrap(input));
@@ -2882,6 +2954,19 @@ export class WindowInternal implements Window {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
         taskpool.execute((): void => {
           this.setRotationLocked(this.nativeObj, locked);
+          }).then((ret: NullishType) => {
+          resolve(undefined);
+        }).catch((err: NullishType) => {
+          reject(err as BusinessError);
+        });
+      });
+    }
+
+    public setWindowTransitionAnimation(transitionType: WindowTransitionType,
+      animation: TransitionAnimation): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void) => {
+        taskpool.execute(() => {
+          this.setWindowTransitionAnimation(this.nativeObj, transitionType, animation);
         }).then((ret: NullishType) => {
           resolve(undefined);
         }).catch((err: NullishType) => {
@@ -2892,6 +2977,14 @@ export class WindowInternal implements Window {
     
     public getRotationLocked(): boolean {
       return this.getRotationLocked(this.nativeObj);
+    }
+
+    public getWindowTransitionAnimation(transitionType: WindowTransitionType): TransitionAnimation | undefined {
+      let ret = this.getWindowTransitionAnimationSync(this.nativeObj, transitionType);
+      if (ret === undefined) {
+        return ret;
+      }
+      return ret as TransitionAnimation;
     }
 }
 
@@ -2991,6 +3084,8 @@ export interface Window {
     globalDisplayToClient(globalDisplayX: int, globalDisplayY: int): Promise<Position>;
     setRotationLocked(locked: boolean): Promise<void>;
     getRotationLocked(): boolean;
+    setWindowTransitionAnimation(transitionType: WindowTransitionType, animation: TransitionAnimation): Promise<void>;
+    getWindowTransitionAnimation(transitionType: WindowTransitionType): TransitionAnimation | undefined;
 }
 
 export native function CreateWindowStage(scene: long): WindowStageInternal;
