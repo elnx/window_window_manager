@@ -348,7 +348,9 @@ void SessionManager::UnregisterSMSRecoverListener()
         isRecoverListenerRegistered_ = false;
     }
     TLOGD(WmsLogTag::WMS_RECOVER, "UnRegister recover listener, userId_: %{public}d", userId_);
-    mockSessionManagerServiceProxy_->UnregisterSMSRecoverListener(userId_);
+    if (mockSessionManagerServiceProxy_) {
+        mockSessionManagerServiceProxy_->UnregisterSMSRecoverListener(userId_);
+    }
 }
 
 void SessionManager::RegisterWindowManagerRecoverCallbackFunc(const WindowManagerRecoverCallbackFunc& callbackFunc)
