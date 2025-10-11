@@ -1508,6 +1508,43 @@ export interface TransitionController {
     animationForHidden(context: window.TransitionContext): void;
 }
 
+declare type WindowAnimationCurveParam = Array<number>;
+
+enum WindowTransitionType {
+    DESTROY = 0,
+}
+
+enum AnimationType {
+    FADE_IN_OUT = 0,
+    FADE_IN = 1,
+}
+
+enum WindowAnimationCurve {
+    LINEAR = 0,
+    INTERPOLATION_SPRING = 1,
+    CUBIC_BEZIER = 2,
+}
+
+export interface WindowAnimationConfig {
+    curve: WindowAnimationCurve;
+    duration?: long;
+    param?: WindowAnimationCurveParam;
+}
+
+export interface StartAnimationSystemParams {
+    type: AnimationType;
+    animationConfig?: WindowAnimationConfig;
+}
+
+export interface StartAnimationParams {
+    type: AnimationType;
+}
+  
+export interface WindowCreateParams {
+    animationParams?: StartAnimationParams;
+    systemAnimationParams?: StartAnimationSystemParams;
+}
+
 /**
  * Limits of window.
  *
@@ -1735,11 +1772,15 @@ export class ConfigurationInternal implements Configuration {
 export interface KeyboardInfo {
     beginRect: Rect;
     endRect: Rect;
+    animated?: boolean;
+    config?: WindowAnimationConfig;
 }
 
 export class KeyboardInfoInternal implements KeyboardInfo {
     beginRect: Rect;
     endRect: Rect;
+    animated?: boolean;
+    config?: WindowAnimationConfig;
 }
 
 export class WindowStageInternal implements WindowStage {
