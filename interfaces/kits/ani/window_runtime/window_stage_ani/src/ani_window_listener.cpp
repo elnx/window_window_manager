@@ -688,7 +688,7 @@ void AniWindowListener::OnRectChangeInGlobalDisplay(const Rect& rect, WindowSize
             nullptr, thisListener->aniCallback_, AniWindowUtils::CreateAniRect(env, rect),
             static_cast<ani_int>(rectChangeReason));
     };
-    if (!eventHandler_) {
+    if (!eventHandler_) { 
         TLOGE(WmsLogTag::WMS_LAYOUT, "get main event handler failed!");
         return;
     }
