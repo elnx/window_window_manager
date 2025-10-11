@@ -180,7 +180,7 @@ public:
     void NotifyDisplayDestroy(DisplayId displayId);
     void NotifyAndPublishEvent(sptr<DisplayInfo> displayInfo, ScreenId screenId, sptr<ScreenSession> screenSession);
     void NotifyDisplayChanged(sptr<DisplayInfo> displayInfo, DisplayChangeEvent event);
-    void NotifyDpAbnormalEvent(const ScreenId screenId, const uint32_t eventId, 
+    void NotifyDpAbnormalEvent(const ScreenId screenId, const uint32_t eventId,
         const std::vector<int32_t>& eventData);
 
     std::vector<ScreenId> GetAllScreenIds() const;
