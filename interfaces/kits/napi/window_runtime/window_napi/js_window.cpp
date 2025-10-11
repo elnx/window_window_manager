@@ -7191,11 +7191,9 @@ napi_value JsWindow::OnMaximize(napi_env env, napi_callback_info info)
             napiAsyncTask->Reject(env, JsErrUtils::CreateJsError(env, wmErrorCode, "[window][maximize]msg: Failed"));
         }
         TLOGNI(WmsLogTag::WMS_LAYOUT_PC,
-              "%{public}s: windowId: %{public}u, presentation: %{public}d, waterfallResidentState: %{public}u",
-              where,
-              window->GetWindowId(),
-              static_cast<int32_t>(presentation),
-              static_cast<uint32_t>(waterfallResidentState));
+            "%{public}s: windowId: %{public}u, presentation: %{public}d, waterfallResidentState: %{public}u",
+            where, window->GetWindowId(), static_cast<int32_t>(presentation),
+            static_cast<uint32_t>(waterfallResidentState));
     };
     if (napi_send_event(env, asyncTask, napi_eprio_immediate, "OnMaximize") != napi_status::napi_ok) {
         napiAsyncTask->Reject(env,
