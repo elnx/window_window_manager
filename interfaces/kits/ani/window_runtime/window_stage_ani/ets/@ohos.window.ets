@@ -1508,6 +1508,59 @@ export interface TransitionController {
     animationForHidden(context: window.TransitionContext): void;
 }
 
+declare type WindowAnimationCurveParam = Array<number>;
+
+enum WindowTransitionType {
+    DESTROY = 0,
+}
+
+enum AnimationType {
+    FADE_IN_OUT = 0,
+    FADE_IN = 1,
+}
+
+enum WindowAnimationCurve {
+    LINEAR = 0,
+    INTERPOLATION_SPRING = 1,
+    CUBIC_BEZIER = 2,
+}
+
+export interface WindowAnimationConfig {
+    curve: WindowAnimationCurve;
+    duration?: long;
+    param?: WindowAnimationCurveParam;
+}
+
+export class WindowAnimationConfigInternal implements WindowAnimationConfig {
+    curve: WindowAnimationCurve;
+    duration?: long;
+    param?: WindowAnimationCurveParam;
+}
+
+export interface StartAnimationSystemParams {
+    type: AnimationType;
+    animationConfig?: WindowAnimationConfig;
+}
+
+export class StartAnimationSystemParamsInternal implements StartAnimationSystemParams {
+    type: AnimationType;
+    animationConfig?: WindowAnimationConfig;
+}
+
+export interface StartAnimationParams {
+    type: AnimationType;
+}
+
+export interface TransitionAnimation {
+    config: WindowAnimationConfig;
+    opacity?: double;
+}
+
+export class TransitionAnimationInternal implements TransitionAnimation {
+    config: WindowAnimationConfig;
+    opacity?: double;
+}
+
 /**
  * Limits of window.
  *
@@ -1735,11 +1788,15 @@ export class ConfigurationInternal implements Configuration {
 export interface KeyboardInfo {
     beginRect: Rect;
     endRect: Rect;
+    animated?: boolean;
+    config?: WindowAnimationConfig;
 }
 
 export class KeyboardInfoInternal implements KeyboardInfo {
     beginRect: Rect;
     endRect: Rect;
+    animated?: boolean;
+    config?: WindowAnimationConfig;
 }
 
 export class WindowStageInternal implements WindowStage {
@@ -1972,6 +2029,10 @@ export class WindowInternal implements Window {
     private native moveWindowToGlobalDisplay(nativeObj: long, x: int, y: int): void;
     private native clientToGlobalDisplay(nativeObj: long, winX: int, winY: int): Position;
     private native globalDisplayToClient(nativeObj: long, globalDisplayX: int, globalDisplayY: int): Position;
+
+    private native setWindowTransitionAnimation(transitionType: WindowTransitionType,
+        animation: TransitionAnimation): Promise<void>;
+    private native getWindowTransitionAnimation(transitionType: WindowTransitionType): TransitionAnimation | undefined;
 
     public static transferStatic(input: Any): Object {
       return WindowInternal.nativeTransferStatic(ESValue.wrap(input));
@@ -2862,6 +2923,27 @@ export class WindowInternal implements Window {
         });
       });
     }
+
+    public setWindowTransitionAnimation(transitionType: WindowTransitionType,
+      animation: TransitionAnimation): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void) => {
+        taskpool.execute(() => {
+          this.setWindowTransitionAnimation(this.nativeObj, transitionType, animation);
+        }).then((ret: NullishType) => {
+          resolve(undefined);
+        }).catch((err: NullishType) => {
+          reject(err as BusinessError);
+        });
+      });
+    }
+
+    public getWindowTransitionAnimation(transitionType: WindowTransitionType): TransitionAnimation | undefined {
+      let ret = this.getWindowTransitionAnimation(transitionType);
+      if (ret === undefined) {
+        return ret;
+      }
+      return ret as TransitionAnimation;
+    }
 }
 
 export interface Window {
@@ -2957,6 +3039,8 @@ export interface Window {
     moveWindowToGlobalDisplay(x: int, y: int): Promise<void>;
     clientToGlobalDisplay(winX: int, winY: int): Promise<Position>;
     globalDisplayToClient(globalDisplayX: int, globalDisplayY: int): Promise<Position>;
+    setWindowTransitionAnimation(transitionType: WindowTransitionType, animation: TransitionAnimation): Promise<void>;
+    getWindowTransitionAnimation(transitionType: WindowTransitionType): TransitionAnimation | undefined;
 }
 
 export native function CreateWindowStage(scene: long): WindowStageInternal;

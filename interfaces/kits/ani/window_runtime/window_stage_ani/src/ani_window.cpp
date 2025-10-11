@@ -2162,6 +2162,78 @@ ani_object AniWindow::HandlePositionTransform(
     TLOGD(WmsLogTag::WMS_LAYOUT, "[ANI] success, x: %{public}d, y: %{public}d", posX, posY);
     return AniWindowUtils::CreateAniPosition(env, outPosition);
 }
+
+void SetWindowTransitionAnimation(ani_env* env, ani_enum_item transitionType, ani_object animation)
+{
+    TLOGI(WmsLogTag::WMS_ANIMATION, "[ANI]");
+    AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
+    if (!aniWindow || !aniWindow->GetWindow()) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "[ANI] windowToken is nullptr");
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+        return;
+    }
+    aniWindow->OnSetWindowTransitionAnimation(env, transitionType, animation);
+}
+
+void OnSetWindowTransitionAnimation(ani_env* env, ani_enum_item transitionType, ani_object animation)
+{
+    TLOGI(WmsLogTag::WMS_ANIMATION, "[ANI]");
+    if (windowToken_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Window instance not exist");
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+        return;
+    }
+    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->IsTransitionAnimationSupported());
+    if (ret != WmErrorCode::WM_OK) {
+        AniWindowUtils::AniThrowError(env, ret);
+        return;
+    }
+    uint32_t type;
+    ani_status aniRet = AniWindowUtils::GetEnumValue(env, transitionType, type);
+    if (aniRet != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "[ANI] get enum value failed, ret: %{public}d", static_cast<int32_t>(aniRet));
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return;
+    }
+    if (type >= static_cast<uint32_t>(WindowTransitionType::END)) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Failed to convert parameter to type");
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_ILLEGAL_PARAM);
+        return;
+    }
+
+    TransitionAnimation transitionAnimation;
+    WmErrorCode convertResult = WmErrorCode::WM_OK;
+    if (!ConvertTransitionAnimationFromJsValue(env, argv[INDEX_ONE], animation, convertResult)) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Failed to convert parameter to animation");
+        AniWindowUtils::AniThrowError(env, convertResult);
+        return;
+    }
+
+    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->SetWindowTransitionAnimation(
+            type, animation));
+    if (ret != WmErrorCode::WM_OK) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Set window transition animation failed, ret is %{public}d", ret);
+        AniWindowUtils::AniThrowError(env, ret);
+    }
+}
+
+ani_object GetWindowTransitionAnimation(ani_env* env, ani_enum_item transitionType)
+{
+    TLOGI(WmsLogTag::WMS_LAYOUT, "[ANI]");
+    AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
+    if (!aniWindow || !aniWindow->GetWindow()) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "[ANI] windowToken is nullptr");
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    return aniWindow->OnGetWindowTransitionAnimation(env, transitionType);
+}
+
+ani_object OnGetWindowTransitionAnimation(ani_env* env, ani_enum_item transitionType)
+{
+    TLOGI(WmsLogTag::WMS_ANIMATION, "[ANI]");
+    return AniWindowUtils::CreateAniUndefined(env);
+}
 }  // namespace Rosen
 }  // namespace OHOS
 
