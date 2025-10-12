@@ -115,6 +115,7 @@ const std::string SET_SUB_WINDOW_SOURCE_CB = "setSubWindowSource";
 const std::string ANIMATE_TO_CB = "animateToTargetProperty";
 const std::string BATCH_PENDING_SCENE_ACTIVE_CB = "batchPendingSceneSessionsActivation";
 const std::string SCENE_OUTLINE_PARAMS_CHANGE_CB = "sceneOutlineParamsChange";
+const std::string RESTART_APP_CB = "restartApp";
 const std::string ROTATION_LOCK_CHANGE_CB = "rotationLockChange";
 
 constexpr int ARG_COUNT_1 = 1;
