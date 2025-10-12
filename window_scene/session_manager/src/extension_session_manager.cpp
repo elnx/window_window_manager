@@ -57,9 +57,8 @@ sptr<AAFwk::SessionInfo> ExtensionSessionManager::SetAbilitySessionInfo(const sp
     abilitySessionInfo->uiExtensionUsage = static_cast<AAFwk::UIExtensionUsage>(sessionInfo.uiExtensionUsage_);
     abilitySessionInfo->parentWindowType = sessionInfo.parentWindowType_;
     abilitySessionInfo->displayId = sessionInfo.config_.displayId_;
-    auto connectToRenderToken = RSInterfaces::GetInstance().GetConnectToRenderToken(abilitySessionInfo->displayId);
-    TLOGE(WmsLogTag::WMS_UIEXT, "chu: connectToRenderToken is %{public}p", connectToRenderToken.GetRefPtr());
-    abilitySessionInfo->renderSession = connectToRenderToken;
+    TLOGE(WmsLogTag::WMS_UIEXT, "chu: connectToRenderToken is %{public}p", sessionInfo.connectToRenderToken_.GetRefPtr());
+    abilitySessionInfo->renderSession = sessionInfo.connectToRenderToken_;
     abilitySessionInfo->density = sessionInfo.config_.density_;
     abilitySessionInfo->orientation = sessionInfo.config_.orientation_;
     abilitySessionInfo->isDensityFollowHost = sessionInfo.config_.isDensityFollowHost_;
