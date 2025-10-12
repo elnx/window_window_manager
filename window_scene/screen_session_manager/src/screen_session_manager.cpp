@@ -217,6 +217,9 @@ constexpr int32_t PARAM_NUM_TEN = 10;
 const int32_t AOD_POWER_ON = 0;
 const int32_t AOD_POWER_OFF = 1;
 
+const std::string DEVICE_TYPE = system::GetParameter("const.product.devicetype", "unknown");
+const std::vector<std::string> CAPTURE_DEVICE = {"phone", "2in1", "tablet"};
+
 constexpr int32_t COLD_SWITCH_ANIMATE_TIMEOUT_MILLISECONDS = 3000;
 constexpr int32_t HOT_SWITCH_ANIMATE_TIMEOUT_MILLISECONDS = 0;
 
@@ -10884,6 +10887,11 @@ std::shared_ptr<Media::PixelMap> ScreenSessionManager::GetScreenCapture(const Ca
         *errorCode = DmErrorCode::DM_ERROR_NO_PERMISSION;
         return nullptr;
     }
+    if (!IsSupportCapture()) {
+        TLOGW(WmsLogTag::DMS, "device not support capture.");
+        *errorCode = DmErrorCode::DM_ERROR_DEVICE_NOT_SUPPORT;
+        return nullptr;
+    }
     if (!Permission::CheckCallingPermission(CUSTOM_SCREEN_CAPTURE_PERMISSION) &&
         !Permission::CheckCallingPermission(CUSTOM_SCREEN_RECORDING_PERMISSION) && !SessionPermission::IsShellCall()) {
         TLOGE(WmsLogTag::DMS, "Permission Denied! clientName: %{public}s, pid: %{public}d.",
@@ -10938,6 +10946,13 @@ void ScreenSessionManager::ConvertWindowIdsToSurfaceNodeList(std::vector<uint64_
         oss << surfaceNodesList[i] << ", ";
     }
     TLOGD(WmsLogTag::DMS, "capture option surfaceNodesList=%{public}s", oss.str().c_str());
+}
+
+bool ScreenSessionManager::IsSupportCapture()
+{
+    std::string tmp = DEVICE_TYPE;
+    std::transform(tmp.begin(), tmp.end(), tmp.begin(), ::tolower);
+    return std::find(CAPTURE_DEVICE.begin(), CAPTURE_DEVICE.begin(), tmp) != CAPTURE_DEVICE.end();
 }
 
 sptr<DisplayInfo> ScreenSessionManager::GetPrimaryDisplayInfo()
