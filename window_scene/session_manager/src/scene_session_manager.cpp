@@ -2776,6 +2776,8 @@ sptr<SceneSession> SceneSessionManager::RequestSceneSession(const SessionInfo& s
             if (isPreHandleSuccess) {
                 NotifySessionCreate(sceneSession, sceneSession->GetSessionInfo());
                 sceneSession->SetSessionInfoAncoSceneState(AncoSceneState::NOTIFY_CREATE);
+            } else {
+                return nullptr;
             }
         }
         {
