@@ -110,13 +110,14 @@ WMError WindowAgent::UpdateDisplayId(DisplayId from, DisplayId to)
 }
 
 WMError WindowAgent::UpdateOccupiedAreaChangeInfo(const sptr<OccupiedAreaChangeInfo>& info,
+    const std::map<AvoidAreaType, AvoidArea> avoidAreas,
     const std::shared_ptr<RSTransaction>& rsTransaction)
 {
     if (window_ == nullptr) {
         WLOGFE("window is null");
         return WMError::WM_ERROR_NULLPTR;
     }
-    window_->UpdateOccupiedAreaChangeInfo(info, rsTransaction);
+    window_->UpdateOccupiedAreaChangeInfo(info, avoidAreas, rsTransaction);
     return WMError::WM_OK;
 }
 
