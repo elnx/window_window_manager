@@ -78,7 +78,7 @@ function main() {
     w.setWindowBackgroundColor('0xFFFFFF');
     w.setWindowColorSpace(window.ColorSpace.DEFAULT).then((ret: int) => {
       console.println('[ANI] in ret:' + ret);
-    }).catch((e: NullishType) => {
+    }).catch((e: Any) => {
       let err = e as BusinessError;
       console.println('[ANI] in code:' + err?.code + ' err:' + err?.message);
     });
