@@ -2684,7 +2684,7 @@ WMError WindowManager::UpdateOutline(const sptr<IRemoteObject>& remoteObject, co
         sptr<IRemoteObject> remoteObject;
         OutlineParams outlineParams;
         {
-            std::lock_guard<std::recursive_mutex> lock(windowManager->mutex_);
+            std::shared_lock<std::recursive_mutex> lock(windowManager->mutex_);
             remoteObject = windowManager->outlineRemoteObject_;
             outlineParams = windowManager->outlineParams_;
         }

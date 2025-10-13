@@ -606,7 +606,7 @@ void WindowAdapter::WindowManagerAndSessionRecover()
 
     OutlineRecoverCallbackFunc outlineRecoverCallbackFunc;
     {
-        std::lock_guard<std::mutex> lock(outlineMutex_);
+        std::shared_lock<std::mutex> lock(outlineMutex_);
         outlineRecoverCallbackFunc = outlineRecoverCallbackFunc_;
     }
     if (outlineRecoverCallbackFunc) {
