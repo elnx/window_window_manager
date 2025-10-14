@@ -22,6 +22,7 @@ namespace OHOS::Rosen {
 namespace {
 bool g_isSystemApp = true;
 bool g_isMockGetTokenTypeFlagRet = true;
+bool g_isVerifyCallingPermission = true;
 int32_t g_accessTokenKitRet = 0;
 }
 
@@ -38,6 +39,11 @@ void MockAccesstokenKit::MockIsSACalling(const bool mockGetTokenTypeFlagRet)
 void MockAccesstokenKit::MockAccessTokenKitRet(int32_t accessTokenKitRet)
 {
     g_accessTokenKitRet = accessTokenKitRet;
+}
+
+void MockAccesstokenKit::VerifyCallingPermission(const bool isVerifyCallingPermission)
+{
+    g_isVerifyCallingPermission = isVerifyCallingPermission;
 }
 
 void MockAccesstokenKit::ChangeMockStateToInit()
