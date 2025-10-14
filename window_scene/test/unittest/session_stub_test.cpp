@@ -150,6 +150,61 @@ HWTEST_F(SessionStubTest, ProcessRemoteRequestTest01, TestSize.Level1)
     ASSERT_EQ(ERR_NONE, res);
 }
 
+
+/**
+ * @tc.name: ReadOnePendingSessionActivationConfig
+ * @tc.desc: sessionStub ReadOnePendingSessionActivationConfig
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStubTest, ReadOnePendingSessionActivationConfig, TestSize.Level1)
+{   MessageParcel data;
+    data.WriteBool(false);
+    PendingSessionActivationConfig config;
+    int result = session_->ReadOnePendingSessionActivationConfig(data, config);
+    ASSERT_EQ(result, ERR_INVALID_DATA);
+    MessageParcel data2;
+    data2.WriteBool(true);
+    data2.WriteBool(true);
+    result = session_->ReadOnePendingSessionActivationConfig(data2, config);
+    ASSERT_EQ(result, ERR_NONE);
+}
+
+/**
+ * @tc.name: HandleBatchPendingSessionsActivation
+ * @tc.desc: sessionStub HandleBatchPendingSessionsActivation
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStubTest, HandleBatchPendingSessionsActivation, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+
+    auto result = session_->HandleBatchPendingSessionsActivation(data, reply);
+    ASSERT_EQ(result, ERR_INVALID_DATA);
+
+    std::vector<PendingSessionActivationConfig> configs;
+    PendingSessionActivationConfig config;
+    configs.emplace_back(config);
+    data.WriteInt32(0); 
+    result = session_->HandleBatchPendingSessionsActivation(data, reply);
+    EXPECT_EQ(result, ERR_INVALID_DATA);
+    
+    data.WriteInt32(ERR_INVALID_DATA); 
+    result = session_->HandleBatchPendingSessionsActivation(data, reply);
+    ASSERT_EQ(result, ERR_INVALID_DATA);
+    MessageParcel data2;
+    data2.WriteInt32(1); 
+    data2.WriteInt32(1); 
+    result = session_->HandleBatchPendingSessionsActivation(data2, reply);
+    ASSERT_EQ(result, ERR_INVALID_DATA);
+    sptr<SessionProxy> sProxy = sptr<SessionProxy>::MakeSptr(session_);
+    sptr<AAFwk::SessionInfo> abilitySessionInfo1 = sptr<AAFwk::SessionInfo>::MakeSptr();
+    ASSERT_NE(abilitySessionInfo1, nullptr);
+
+    auto res = sProxy->PendingSessionActivation(abilitySessionInfo1);
+    EXPECT_EQ(res, WSError::WS_OK);
+}
+
 /**
  * @tc.name: ProcessRemoteRequestTest02
  * @tc.desc: sessionStub ProcessRemoteRequestTest02
