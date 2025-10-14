@@ -373,6 +373,11 @@ struct AtomicServiceInfo {
     std::vector<std::string> supportWindowMode_;
 };
 
+struct PendingSessionActivationConfig {
+    bool forceStart = false; //is forced start App
+    bool forceNewWant = true; // is execute new want callback
+};
+
 struct SessionInfo {
     std::string bundleName_ = "";
     std::string moduleName_ = "";
