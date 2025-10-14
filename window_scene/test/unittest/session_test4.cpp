@@ -518,7 +518,9 @@ HWTEST_F(WindowSessionTest4, UpdateSizeChangeReason, TestSize.Level1)
 HWTEST_F(WindowSessionTest4, SetPendingSessionActivationEventListener, TestSize.Level1)
 {
     int resultValue = 0;
-    session_->SetPendingSessionActivationEventListener([&resultValue](const SessionInfo& info) { resultValue = 1; });
+    session_->SetPendingSessionActivationEventListener(
+    [&resultValue](std::vector<std::shared_ptr<SessionInfo>>& info,
+    const std::vector<std::shared_ptr<PendingSessionActivationConfig>>& configs) { resultValue = 1; });
     usleep(waitSyncInNs_);
     session_->SetTerminateSessionListener([&resultValue](const SessionInfo& info) { resultValue = 2; });
     usleep(waitSyncInNs_);
