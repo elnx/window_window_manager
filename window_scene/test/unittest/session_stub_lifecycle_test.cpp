@@ -155,6 +155,8 @@ HWTEST_F(SessionStubLifecycleTest, HandlePendingSessionActivation02, TestSize.Le
     EXPECT_EQ(data.WriteUint32(0), true);
     EXPECT_EQ(data.WriteString("specifiedFlag"), true);
     EXPECT_EQ(data.WriteBool(false), true);
+    EXPECT_EQ(data.WriteBool(false), true);
+    EXPECT_EQ(data.WriteBool(false), true);
     auto res = session_->HandlePendingSessionActivation(data, reply);
     EXPECT_EQ(5, res);
 }

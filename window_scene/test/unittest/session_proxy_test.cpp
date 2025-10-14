@@ -63,6 +63,30 @@ HWTEST_F(SessionProxyTest, OnSessionEvent, TestSize.Level1)
 }
 
 /**
+ * @tc.name: WriteOnePendingSessionActivationConfig
+ * @tc.desc: WriteOnePendingSessionActivationConfig test
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionProxyTest, WriteOnePendingSessionActivationConfig, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "WriteOnePendingSessionActivationConfig: WriteOnePendingSessionActivationConfig start";
+    auto mockIRemoteObject = sptr<MockIRemoteObject>::MakeSptr();
+    EXPECT_NE(mockIRemoteObject, nullptr);
+    auto sProxy = sptr<SessionProxy>::MakeSptr(mockIRemoteObject);
+    EXPECT_NE(sProxy, nullptr);
+    MessageParcel data;
+    PendingSessionActivationConfig config;
+    WSError res = sProxy->WriteOnePendingSessionActivationConfig(data, config);
+    EXPECT_EQ(res, WSError::WS_OK);
+ 
+    MockMessageParcel::SetWriteBoolErrorFlag(true);
+    res = sProxy->WriteOnePendingSessionActivationConfig(data, config);
+    EXPECT_EQ(res, WSError::WS_ERROR_IPC_FAILED);
+ 
+    GTEST_LOG_(INFO) << "WriteOnePendingSessionActivationConfig: WriteOnePendingSessionActivationConfig end";
+}
+ 
+/**
  * @tc.name: UpdateSessionRect
  * @tc.desc: normal function
  * @tc.type: FUNC
@@ -1528,11 +1552,11 @@ HWTEST_F(SessionProxyTest, UpdateScreenshotAppEventRegistered, Function | SmallT
     MockMessageParcel::SetWriteBoolErrorFlag(true);
     ret = sProxy->UpdateScreenshotAppEventRegistered(0, true);
     EXPECT_EQ(ret, WMError::WM_ERROR_IPC_FAILED);
-
+ 
     MockMessageParcel::SetWriteInt32ErrorFlag(true);
     ret = sProxy->UpdateScreenshotAppEventRegistered(0, true);
     EXPECT_EQ(ret, WMError::WM_ERROR_IPC_FAILED);
-
+    
     MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
     ret = sProxy->UpdateScreenshotAppEventRegistered(0, true);
     EXPECT_EQ(ret, WMError::WM_ERROR_IPC_FAILED);
