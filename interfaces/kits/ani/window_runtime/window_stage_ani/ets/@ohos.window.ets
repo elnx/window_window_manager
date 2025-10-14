@@ -753,6 +753,23 @@ export enum RectType {
   RELATIVE_TO_PARENT_WINDOW = 1
 }
 
+export interface ShowWindowOptions {
+    /**
+     * 
+     *
+     * @type { ?boolean }
+     * @syscap 
+     * @atomicservice
+     * @since 12
+     */
+    focusOnShow?: boolean;
+}
+
+export class ShowWindowOptionsInternal implements ShowWindowOptions {
+  focusOnShow?: boolean;
+}
+
+
 export interface SystemBarProperties {
     /**
      * The color of the status bar.
@@ -1949,6 +1966,7 @@ export class WindowInternal implements Window {
     private native setWaterMarkFlagSync(nativeObj: long, enable: boolean): void;
     private native setWindowFocusableSync(nativeObj: long, isFocusable: boolean): void;
     private native showWindowSync(nativeObj: long): void;
+    private native showWindowWithOptions(nativeObj: long, options: ShowWindowOptions): void;
     private native destroyWindowSync(nativeObj: long): void;
     private native isWindowShowingSync(nativeObj: long): boolean;
     private native setContentAspectRatio(
@@ -2569,6 +2587,18 @@ export class WindowInternal implements Window {
         });
       });
     }
+ 
+    public showWindow(options: ShowWindowOptions): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+        taskpool.execute((): void => {
+          this.showWindowWithOptions(this.nativeObj, options);
+        }).then((ret: NullishType) :void => {
+          resolve(undefined);
+        }).catch((err: NullishType) :void => {
+          reject(err as BusinessError);
+        });
+      });
+    }
 
     public destroyWindow(callback: AsyncCallback<void>): void {
       taskpool.execute((): void => {
@@ -2950,6 +2980,7 @@ export interface Window {
     setWindowFocusable(isFocusable: boolean, callback: AsyncCallback<void>): void;
     showWindow(callback: AsyncCallback<void>): void;
     showWindow(): Promise<void>;
+    showWindow(options: ShowWindowOptions): Promise<void>;
     destroyWindow(callback: AsyncCallback<void>): void;
     destroyWindow(): Promise<void>;
     isWindowShowing(): boolean;

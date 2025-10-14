@@ -1337,6 +1337,64 @@ void AniWindow::OnShowWindow(ani_env* env)
     }
 }
 
+void AniWindow::ShowWindowWithOptions(ani_env* env, ani_object obj, 
+    ani_long nativeObj, ani_object aniShowWindowOptions) 
+{
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
+    if (aniWindow != nullptr) {
+        aniWindow->OnShowWindowWithOptions(env, aniShowWindowOptions);
+    } else {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] aniWindow is nullptr");
+    }
+}
+
+void AniWindow::OnShowWindowWithOptions(ani_env* env, ani_object aniShowWindowOptions)
+{
+    TLOGI(WmsLogTag::DEFAULT, "[ANI] ShowWindowWithOptions in");
+    auto window = GetWindow();
+
+    bool focusOnShow = true;
+    ani_ref aniFocusOnShow;
+    env->Object_GetPropertyByName_Ref(aniShowWindowOptions, "focusOnShow", &aniFocusOnShow);
+    ani_boolean isFocusOnShowUndefined;
+    env->Reference_IsUndefined(aniFocusOnShow, &isFocusOnShowUndefined);
+    if (!isFocusOnShowUndefined) {
+        ani_boolean isFocusOnShow;
+        env->Object_CallMethodByName_Boolean(static_cast<ani_object>(aniFocusOnShow),
+            "unboxed", "z", &isFocusOnShow);
+        focusOnShow = static_cast<bool>(isFocusOnShow);
+    }
+
+    if (window == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] window is nullptr");
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+        return;
+    }
+    if (WindowHelper::IsMainWindowAndNotShown(window->GetType(), window->GetWindowState())) {
+        TLOGW(WmsLogTag::WMS_LIFE,
+            "window Type %{public}u and window state %{public}u is not supported, [%{public}u, %{public}s]",
+            static_cast<uint32_t>(window->GetType()), static_cast<uint32_t>(window->GetWindowState()),
+            window->GetWindowId(), window->GetWindowName().c_str());
+        return;
+    }
+    if (focusOnShow == false &&
+            (WindowHelper::IsModalSubWindow(weakWindow->GetType(), weakWindow->GetWindowFlags()) ||
+             WindowHelper::IsDialogWindow(weakWindow->GetType()))) {
+        TLOGNE(WmsLogTag::WMS_FOCUS, "only normal sub window supports setting focusOnShow");
+        return;
+    }
+    window->SetShowWithOptions(true);
+    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(window->Show(0, false, focusOnShow, true));
+    TLOGI(WmsLogTag::WMS_LIFE, "Window [%{public}u, %{public}s] show with ret=%{public}d",
+        window->GetWindowId(), window->GetWindowName().c_str(), ret);
+    if (ret != WmErrorCode::WM_OK) {
+        AniWindowUtils::AniThrowError(env, ret, "Window show failed");
+        return;
+    }
+}
+
+
 void AniWindow::DestroyWindow(ani_env* env, ani_object obj, ani_long nativeObj)
 {
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
@@ -2915,6 +2973,8 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void *>(AniWindow::UnregisterWindowCallback)},
         ani_native_function {"showWindowSync", nullptr,
             reinterpret_cast<void *>(AniWindow::ShowWindow)},
+        ani_native_function {"showWindowWithOptions", "JL@ohos/window/window/ShowWindowOptions;:V",
+            reinterpret_cast<void *>(AniWindow::ShowWindowWithOptions)},
         ani_native_function {"destroyWindowSync", nullptr,
             reinterpret_cast<void *>(AniWindow::DestroyWindow)},
         ani_native_function {"isWindowShowingSync", nullptr,
