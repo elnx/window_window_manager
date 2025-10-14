@@ -8512,34 +8512,36 @@ napi_value JsWindow::OnSetGestureBackEnabled(napi_env env, napi_callback_info in
         TLOGE(WmsLogTag::WMS_IMMS, "failed to convert parameter to enabled");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
     }
-    std::shared_ptr<WmErrorCode> errCodePtr = std::make_shared<WmErrorCode>(WmErrorCode::WM_OK);
+    napi_value result = nullptr;
+    std::shared_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, nullptr, &result);
     const char* const where = __func__;
-    auto execute = [weakToken = wptr<Window>(windowToken_), errCodePtr, enabled, where] {
-        auto window = weakToken.promote();
+    auto asyncTask = [windowToken = wptr<Window>(windowToken_), env, enabled, task = napiAsyncTask, where] {
+        auto window = windowToken.promote();
         if (window == nullptr) {
-            TLOGNE(WmsLogTag::WMS_IMMS, "%{public}s window is nullptr", where);
-            *errCodePtr = WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
+            TLOGNE(WmsLogTag::WMS_IMMS, "%{public}s window is nullptr.", where);
+            task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
+                "[window][setGestureBackEnabled]msg: Window is nullptr"));
             return;
         }
         if (!WindowHelper::IsMainWindow(window->GetType())) {
             TLOGNE(WmsLogTag::WMS_IMMS, "%{public}s invalid window type", where);
-            *errCodePtr = WmErrorCode::WM_ERROR_INVALID_CALLING;
+            task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_CALLING,
+                "[window][setGestureBackEnabled]msg: invalid window type"));
             return;
         }
-        *errCodePtr = WM_JS_TO_ERROR_CODE_MAP.at(window->SetGestureBackEnabled(enabled));
-    };
-    auto complete = [errCodePtr, where](napi_env env, NapiAsyncTask& task, int32_t status) {
-        if (*errCodePtr == WmErrorCode::WM_OK) {
-            task.Resolve(env, NapiGetUndefined(env));
+        WmErrorCode errCode = WM_JS_TO_ERROR_CODE_MAP.at(window->SetGestureBackEnabled(enabled));
+        if (errCode == WmErrorCode::WM_OK) {
+            task->Resolve(env, NapiGetUndefined(env));
         } else {
-            TLOGNE(WmsLogTag::WMS_IMMS, "%{public}s set failed, ret %{public}d", where, *errCodePtr);
-            task.Reject(env, JsErrUtils::CreateJsError(env, *errCodePtr,
-                "[window][setGestureBackEnabled]msg: set gesture back failed"));
+            task->Reject(env, JsErrUtils::CreateJsError(env, errCode,
+                "[window][setGestureBackEnabled]msg: Set GestureBack Enabled failed"));
         }
     };
-    napi_value result = nullptr;
-    NapiAsyncTask::Schedule("JsWindow::OnSetGestureBackEnabled",
-        env, CreateAsyncTaskWithLastParam(env, nullptr, std::move(execute), std::move(complete), &result));
+    if (napi_send_event(env, std::move(asyncTask), napi_eprio_high, "setGestureBackEnabled") != napi_status::napi_ok) {
+        napiAsyncTask->Reject(env, CreateJsError(env,
+            static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY),
+            "[window][setGestureBackEnabled]msg: Send event failed"));
+    }
     return result;
 }
 
