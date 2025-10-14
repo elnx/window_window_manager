@@ -8229,7 +8229,8 @@ bool SceneSession::UpdateRectInner(const SessionUIParam& uiParam, SizeChangeReas
         dirtyFlags_ |= static_cast<uint32_t>(SessionUIDirtyFlag::RECT);
     }
 
-    if (!((NotifyServerToUpdateRect(uiParam, reason) || IsDirtyWindow()) && PipelineNeedNotifyClientToUpdateRect())) {
+    if (reason == SizeChangeReason::DRAG_MOVE ||
+        !((NotifyServerToUpdateRect(uiParam, reason) || IsDirtyWindow()) && PipelineNeedNotifyClientToUpdateRect())) {
         return false;
     }
     if (WindowHelper::IsSubWindow(GetWindowType())) {
