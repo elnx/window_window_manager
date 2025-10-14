@@ -3508,6 +3508,7 @@ sptr<ScreenSession> ScreenSessionManager::GetOrCreateScreenSession(ScreenId scre
         screenSessionFake->SetSupportedRefreshRate(std::move(supportedRefreshRateFake));
     }
     RegisterRefreshRateChangeListener();
+    session->SetPhyScreenId(screenId);
     TLOGW(WmsLogTag::DMS, "CreateScreenSession success. ScreenId: %{public}" PRIu64 "", screenId);
     return session;
 }
@@ -3577,6 +3578,14 @@ DMError ScreenSessionManager::GetBrightnessInfo(DisplayId displayId, ScreenBrigh
     TLOGI(WmsLogTag::DMS, "start");
     ScreenId screenId = 0;
     const uint64_t HPR_SPECAIL_DISPLAY_ID = 999;
+    sptr<ScreenSession> screenSession = GetScreenSession(displayId);
+    if (screenSession == nullptr) {
+        TLOGE(WmsLogTag::DMS, "GetScreenSession failed");
+        return DMError::DM_ERROR_ILLEGAL_PARAM;
+    }
+    if (screenSession->GetPhyScreenId() != SCREEN_ID_INVALID) {
+        displayId = screenSession->GetPhyScreenId();
+    }
     if (static_cast<uint64_t>(displayId) != HPR_SPECAIL_DISPLAY_ID) {
         screenId = displayId;
     }
@@ -3585,12 +3594,12 @@ DMError ScreenSessionManager::GetBrightnessInfo(DisplayId displayId, ScreenBrigh
     if (!screenIdManager_.ConvertToRsScreenId(screenId, rsScreenId) ||
         rsScreenId == INVALID_SCREEN_ID) {
         TLOGE(WmsLogTag::DMS, "No corresponding rsId");
-        return DMError::DM_ERROR_INVALID_PARAM;
+        return DMError::DM_ERROR_ILLEGAL_PARAM;
     }
     auto status = rsInterface_.GetBrightnessInfo(rsScreenId, rsBrightnessInfo);
     if (static_cast<StatusCode>(status) != StatusCode::SUCCESS) {
         TLOGE(WmsLogTag::DMS, "get screen brightness info failed! status code:%{public}d", status);
-        return DMError::DM_ERROR_INVALID_PARAM;
+        return DMError::DM_ERROR_ILLEGAL_PARAM;
     }
     TLOGE(WmsLogTag::DMS, "RS brightnessInfo currentHeadroom:%{public}f maxHeadroom:%{public}f sdrNits:%{public}f",
           rsBrightnessInfo.currentHeadroom, rsBrightnessInfo.maxHeadroom, rsBrightnessInfo.sdrNits);
@@ -8677,12 +8686,24 @@ void ScreenSessionManager::UnregisterBrightnessInfoChangeListener()
 void ScreenSessionManager::NotifyBrightnessInfoChanged(ScreenId rsId, const BrightnessInfo& info)
 {
     TLOGI(WmsLogTag::DMS, "BRIGHTNESS_INFO_CHANGED_LISTENER");
+    if (rsId == SCREEN_ID_INVALID) {
+        TLOGW(WmsLogTag::DMS, "rsId is invalid");
+        return;
+    }
     auto agents = ScreenSessionManagerAdapter::GetInstance().dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::BRIGHTNESS_INFO_CHANGED_LISTENER);
     if (agents.empty()) {
         TLOGW(WmsLogTag::DMS, "Agent is empty");
         return;
     }
-    ScreenId smsScreenId;
+    ScreenId smsScreenId = SCREEN_ID_INVALID;
+    ScreenId screenId = rsId;
+    for (const auto& iter : screenSessionMap_) {
+        if (iter.second != nullptr && iter.second->GetPhyScreenId() == rsId) {
+            screenId = iter.second->GetScreenId();
+            TLOGI(WmsLogTag::DMS, "transform rsId %{public}d to screenId %{public}d", static_cast<int>(rsId), static_cast<int>(screenId));
+            break;
+        }
+    }
     if (!screenIdManager_.ConvertToSmsScreenId(rsId, smsScreenId)) {
         return;
     }
