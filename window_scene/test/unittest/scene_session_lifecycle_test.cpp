@@ -1167,6 +1167,32 @@ HWTEST_F(SceneSessionLifecycleTest, BatchPendingSessionsActivation, TestSize.Lev
     sessionInfo->isAtomicService = true;
     abilitySessionInfos.emplace_back(sessionInfo);
     WSError result = sceneSession->BatchPendingSessionsActivation(abilitySessionInfos);
+    std::vector<PendingSessionActivationConfig> configs;
+    PendingSessionActivationConfig config;
+    MockAccesstokenKit::MockIsSACalling(true);
+    MockAccesstokenKit::MockIsSystemApp(true);
+    MockAccesstokenKit::VerifyCallingPermission(true);
+    configs.emplace_back(config);
+    WSError result = sceneSession->BatchPendingSessionsActivation(abilitySessionInfos, configs);
+    EXPECT_EQ(result, WSError::WS_OK);
+    configs.emplace_back(config);
+    result = sceneSession->BatchPendingSessionsActivation(abilitySessionInfos, configs);
+    EXPECT_EQ(result, WSError::WS_ERROR_INVALID_PARAM);
+    MockAccesstokenKit::MockIsSystemApp(false);
+    MockAccesstokenKit::MockIsSACalling(false);
+    result = sceneSession->BatchPendingSessionsActivation(abilitySessionInfos, configs);
+    EXPECT_EQ(result,  WSError::WS_ERROR_INVALID_PERMISSION);
+    MockAccesstokenKit::MockIsSystemApp(true);
+    MockAccesstokenKit::MockIsSACalling(true);
+    MockAccesstokenKit::VerifyCallingPermission(true);
+    result = sceneSession->BatchPendingSessionsActivation(abilitySessionInfos, configs);
+    EXPECT_EQ(result, WSError::WS_ERROR_INVALID_PARAM);
+    MockAccesstokenKit::MockIsSACalling(true);
+    MockAccesstokenKit::MockIsSystemApp(true);
+    MockAccesstokenKit::VerifyCallingPermission(true);
+    std::vector<PendingSessionActivationConfig> activationConfig;
+    activationConfig.emplace_back(config);
+    result = sceneSession->BatchPendingSessionsActivation(abilitySessionInfos, activationConfig);
 
     EXPECT_EQ(result, WSError::WS_OK);
 }
