@@ -2884,23 +2884,24 @@ static ani_object WindowGlobalDisplayToClient(ani_env* env, ani_object obj, ani_
         });
 }
 
-ani_boolean AniWindow::IsInFreeWindowMode(ani_env* env, ani_object obj, ani_long nativeObj)
+ani_boolean IsInFreeWindowMode(ani_env* env, ani_object obj, ani_long nativeObj)
 {
+    using namespace OHOS::Rosen;
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
     return aniWindow != nullptr ? static_cast<ani_boolean>(aniWindow->OnIsInFreeWindowMode(env)) :
         static_cast<ani_boolean>(false);
 }
 
-bool AniWindow::OnIsInFreeWindowMode(ani_env* env)
+bool OnIsInFreeWindowMode(ani_env* env)
 {
-    TLOGI(WmsLogTag::DEFAULT, "OnIsInFreeWindowMode [ANI]");
+    using namespace OHOS::Rosen;
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     auto window = GetWindow();
     if (window == nullptr) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] window is nullptr");
         return false;
     }
-    TLOGI(WmsLogTag::DEFAULT, "[ANI] Window IsInFreeWindowMode end");
     return window->IsPcOrPadFreeMultiWindowMode();
 }
 
