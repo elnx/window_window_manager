@@ -483,13 +483,13 @@ HWTEST_F(KeyboardSessionTest3, IsNeedRaiseSubWindow01, Function | SmallTest | Le
     SessionInfo info;
     info.abilityName_ = "CallingSession";
     info.bundleName_ = "CallingSession";
-    auto sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    auto sessionRect = sceneSession->GetSessionRect();
-    auto ret = keyboardSession->IsNeedRaiseSubWindow(sceneSession, sessionRect);
+    auto callingSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    auto sessionRect = callingSession->GetSessionRect();
+    auto ret = keyboardSession->IsNeedRaiseSubWindow(callingSession, sessionRect);
     ASSERT_EQ(true, ret);
 
-    sceneSession->GetSessionProperty()->type_ = WindowType::WINDOW_TYPE_APP_SUB_WINDOW;
-    ret = keyboardSession->IsNeedRaiseSubWindow(sceneSession, sessionRect);
+    callingSession->GetSessionProperty()->type_ = WindowType::WINDOW_TYPE_APP_SUB_WINDOW;
+    ret = keyboardSession->IsNeedRaiseSubWindow(callingSession, sessionRect);
     ASSERT_EQ(true, ret);
 }
 
@@ -504,26 +504,26 @@ HWTEST_F(KeyboardSessionTest3, IsNeedRaiseSubWindow02, Function | SmallTest | Le
     SessionInfo info;
     info.abilityName_ = "CallingSession";
     info.bundleName_ = "CallingSession";
-    auto sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    auto sessionRect = sceneSession->GetSessionRect();
-    sceneSession->GetSessionProperty()->type_ = WindowType::WINDOW_TYPE_APP_SUB_WINDOW;
+    auto callingSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    auto sessionRect = callingSession->GetSessionRect();
+    callingSession->GetSessionProperty()->type_ = WindowType::WINDOW_TYPE_APP_SUB_WINDOW;
 
     SessionInfo mainInfo;
     mainInfo.abilityName_ = "mainSession";
     mainInfo.bundleName_ = "mainSession";
     auto mainSession = sptr<SceneSession>::MakeSptr(mainInfo, nullptr);
-    sceneSession->parentSession_ = mainSession;
+    callingSession->parentSession_ = mainSession;
 
-    auto ret = keyboardSession->IsNeedRaiseSubWindow(sceneSession, sessionRect);
+    auto ret = keyboardSession->IsNeedRaiseSubWindow(callingSession, sessionRect);
     ASSERT_EQ(true, ret);
 
     mainSession->GetSessionProperty()->windowMode_ = WindowMode::WINDOW_MODE_SPLIT_PRIMARY;
-    ret = keyboardSession->IsNeedRaiseSubWindow(sceneSession, sessionRect);
+    ret = keyboardSession->IsNeedRaiseSubWindow(callingSession, sessionRect);
     ASSERT_EQ(false, ret);
 
     WSRect newRect{ 0, 0, 0, 10 };
     mainSession->SetSessionRect(newRect);
-    ret = keyboardSession->IsNeedRaiseSubWindow(sceneSession, sessionRect);
+    ret = keyboardSession->IsNeedRaiseSubWindow(callingSession, sessionRect);
     ASSERT_EQ(true, ret);
 }
 
@@ -539,9 +539,9 @@ HWTEST_F(KeyboardSessionTest3, CalculateOccupiedArea_MIDSCENE, Function | SmallT
     SessionInfo info;
     info.abilityName_ = "CallingSession";
     info.bundleName_ = "CallingSession";
-    auto sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    auto callingSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     WSRect lastSafeRect = { 0, 0, 0, 0 };
-    sceneSession->SetLastSafeRect(lastSafeRect);
+    callingSession->SetLastSafeRect(lastSafeRect);
     WSRect zeroRect1 = { 0, 0, 0, 0 };
     WSRect zeroRect2 = { 0, 0, 0, 0 };
     sptr<OccupiedAreaChangeInfo> occupiedAreaInfo = nullptr;
@@ -549,42 +549,42 @@ HWTEST_F(KeyboardSessionTest3, CalculateOccupiedArea_MIDSCENE, Function | SmallT
     auto ret = keyboardSession->CalculateOccupiedArea(nullptr, zeroRect1, zeroRect2, occupiedAreaInfo);
     EXPECT_EQ(ret, false);
 
-    ret = keyboardSession->CalculateOccupiedArea(sceneSession, zeroRect1, zeroRect2, occupiedAreaInfo);
+    ret = keyboardSession->CalculateOccupiedArea(callingSession, zeroRect1, zeroRect2, occupiedAreaInfo);
     EXPECT_EQ(ret, false);
 
     lastSafeRect = { 1, 2, 3, 4 };
-    sceneSession->SetLastSafeRect(lastSafeRect);
-    ret = keyboardSession->CalculateOccupiedArea(sceneSession, zeroRect1, zeroRect2, occupiedAreaInfo);
+    callingSession->SetLastSafeRect(lastSafeRect);
+    ret = keyboardSession->CalculateOccupiedArea(callingSession, zeroRect1, zeroRect2, occupiedAreaInfo);
     EXPECT_EQ(ret, true);
 
-    sceneSession->SetIsMidScene(true);
+    callingSession->SetIsMidScene(true);
     usleep(SLEEP_TIME_US);
-    EXPECT_EQ(true, sceneSession->GetIsMidScene());
+    EXPECT_EQ(true, callingSession->GetIsMidScene());
     lastSafeRect = { 1, 2, 3, 4 };
-    sceneSession->SetLastSafeRect(lastSafeRect);
-    ret = keyboardSession->CalculateOccupiedArea(sceneSession, zeroRect1, zeroRect2, occupiedAreaInfo);
+    callingSession->SetLastSafeRect(lastSafeRect);
+    ret = keyboardSession->CalculateOccupiedArea(callingSession, zeroRect1, zeroRect2, occupiedAreaInfo);
     EXPECT_EQ(ret, true);
 
-    sceneSession->SetIsMidScene(true);
+    callingSession->SetIsMidScene(true);
     usleep(SLEEP_TIME_US);
-    EXPECT_EQ(true, sceneSession->GetIsMidScene());
-    sceneSession->SetScale(0.0, 0.0, 0.0, 0.0);
+    EXPECT_EQ(true, callingSession->GetIsMidScene());
+    callingSession->SetScale(0.0, 0.0, 0.0, 0.0);
     lastSafeRect = { 0, 0, 0, 0 };
-    sceneSession->SetLastSafeRect(lastSafeRect);
+    callingSession->SetLastSafeRect(lastSafeRect);
     zeroRect1 = { 0, 0, 1, 2 };
     zeroRect2 = { 0, 0, 1, 2 };
-    ret = keyboardSession->CalculateOccupiedArea(sceneSession, zeroRect1, zeroRect2, occupiedAreaInfo);
+    ret = keyboardSession->CalculateOccupiedArea(callingSession, zeroRect1, zeroRect2, occupiedAreaInfo);
     EXPECT_EQ(ret, false);
 
-    sceneSession->SetIsMidScene(true);
+    callingSession->SetIsMidScene(true);
     usleep(SLEEP_TIME_US);
-    EXPECT_EQ(true, sceneSession->GetIsMidScene());
-    sceneSession->SetScale(0.0, 0.0, 0.0, 0.0);
+    EXPECT_EQ(true, callingSession->GetIsMidScene());
+    callingSession->SetScale(0.0, 0.0, 0.0, 0.0);
     lastSafeRect = { 1, 2, 3, 4 };
-    sceneSession->SetLastSafeRect(lastSafeRect);
+    callingSession->SetLastSafeRect(lastSafeRect);
     zeroRect1 = { 0, 0, 1, 2 };
     zeroRect2 = { 0, 0, 1, 2 };
-    ret = keyboardSession->CalculateOccupiedArea(sceneSession, zeroRect1, zeroRect2, occupiedAreaInfo);
+    ret = keyboardSession->CalculateOccupiedArea(callingSession, zeroRect1, zeroRect2, occupiedAreaInfo);
     EXPECT_EQ(ret, true);
 }
 
@@ -601,10 +601,10 @@ HWTEST_F(KeyboardSessionTest3, CalculateOccupiedAreaAfterUIRefresh01, Function |
         SessionInfo callingSessionInfo;
         callingSessionInfo.abilityName_ = "CallingSession";
         callingSessionInfo.bundleName_ = "CallingSession";
-        auto sceneSession = sptr<SceneSession>::MakeSptr(callingSessionInfo, nullptr);
-        sceneSession->dirtyFlags_ |= static_cast<uint32_t>(SessionUIDirtyFlag::RECT);
-        sceneSession->persistentId_ = persistentId;
-        return sceneSession;
+        auto callingSession = sptr<SceneSession>::MakeSptr(callingSessionInfo, nullptr);
+        callingSession->dirtyFlags_ |= static_cast<uint32_t>(SessionUIDirtyFlag::RECT);
+        callingSession->persistentId_ = persistentId;
+        return callingSession;
     };
 
     sptr<SceneSession::SpecificSessionCallback> specificCallback =
@@ -636,9 +636,9 @@ HWTEST_F(KeyboardSessionTest3, CalculateOccupiedAreaAfterUIRefresh01, Function |
         SessionInfo callingSessionInfo;
         callingSessionInfo.abilityName_ = "CallingSession";
         callingSessionInfo.bundleName_ = "CallingSession";
-        auto sceneSession = sptr<SceneSession>::MakeSptr(callingSessionInfo, nullptr);
-        sceneSession->persistentId_ = persistentId;
-        return sceneSession;
+        auto callingSession = sptr<SceneSession>::MakeSptr(callingSessionInfo, nullptr);
+        callingSession->persistentId_ = persistentId;
+        return callingSession;
     };
     keyboardSession->CalculateOccupiedAreaAfterUIRefresh();
     EXPECT_EQ(keyboardSession->stateChanged_, false);
@@ -662,11 +662,11 @@ HWTEST_F(KeyboardSessionTest3, CalculateOccupiedAreaAfterUIRefresh02, Function |
     SessionInfo callingSessionInfo;
     callingSessionInfo.abilityName_ = "CallingSession";
     callingSessionInfo.bundleName_ = "CallingSession";
-    auto sceneSession = sptr<SceneSession>::MakeSptr(callingSessionInfo, nullptr);
-    sceneSession->dirtyFlags_ |= static_cast<uint32_t>(SessionUIDirtyFlag::RECT);
+    auto callingSession = sptr<SceneSession>::MakeSptr(callingSessionInfo, nullptr);
+    callingSession->dirtyFlags_ |= static_cast<uint32_t>(SessionUIDirtyFlag::RECT);
     keyboardCallback->onGetSceneSession = [&](uint32_t persistentId) {
-        sceneSession->persistentId_ = persistentId;
-        return sceneSession;
+        callingSession->persistentId_ = persistentId;
+        return callingSession;
     };
     sptr<SceneSession::SpecificSessionCallback> specificCallback =
         sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
@@ -678,19 +678,19 @@ HWTEST_F(KeyboardSessionTest3, CalculateOccupiedAreaAfterUIRefresh02, Function |
     keyboardSession->property_->SetCallingSessionId(36);
     keyboardSession->isVisible_ = true;
 
-    sceneSession->UpdateSizeChangeReason(SizeChangeReason::DRAG);
-    sceneSession->SetOriPosYBeforeRaisedByKeyboard(100);
+    callingSession->UpdateSizeChangeReason(SizeChangeReason::DRAG);
+    callingSession->SetOriPosYBeforeRaisedByKeyboard(100);
     keyboardSession->CalculateOccupiedAreaAfterUIRefresh();
-    EXPECT_EQ(sceneSession->GetOriPosYBeforeRaisedByKeyboard(), 0);
+    EXPECT_EQ(callingSession->GetOriPosYBeforeRaisedByKeyboard(), 0);
 
-    sceneSession->UpdateSizeChangeReason(SizeChangeReason::DRAG_MOVE);
+    callingSession->UpdateSizeChangeReason(SizeChangeReason::DRAG_MOVE);
     keyboardSession->CalculateOccupiedAreaAfterUIRefresh();
-    EXPECT_EQ(sceneSession->GetOriPosYBeforeRaisedByKeyboard(), 0);
+    EXPECT_EQ(callingSession->GetOriPosYBeforeRaisedByKeyboard(), 0);
 
-    sceneSession->SetOriPosYBeforeRaisedByKeyboard(200);
-    sceneSession->UpdateSizeChangeReason(SizeChangeReason::ROTATION);
+    callingSession->SetOriPosYBeforeRaisedByKeyboard(200);
+    callingSession->UpdateSizeChangeReason(SizeChangeReason::ROTATION);
     EXPECT_EQ(keyboardSession->stateChanged_, false);
-    EXPECT_EQ(sceneSession->GetOriPosYBeforeRaisedByKeyboard(), 200);
+    EXPECT_EQ(callingSession->GetOriPosYBeforeRaisedByKeyboard(), 200);
 }
 
 /**
@@ -826,33 +826,33 @@ HWTEST_F(KeyboardSessionTest3, NotifyOccupiedAreaChanged, Function | SmallTest |
     LOG_SetCallback(MyLogCallback);
     auto keyboardSession = GetKeyboardSession("NotifyOccupiedAreaChanged", "NotifyOccupiedAreaChanged");
     ASSERT_NE(keyboardSession, nullptr);
-    sptr<SceneSession> sceneSession = GetSceneSession("TestSceneSession", "TestSceneSession");
-    ASSERT_NE(sceneSession, nullptr);
+    sptr<SceneSession> callingSession = GetSceneSession("TestSceneSession", "TestSceneSession");
+    ASSERT_NE(callingSession, nullptr);
     sptr<OccupiedAreaChangeInfo> occupiedAreaInfo = nullptr;
 
     g_logMsg.clear();
-    keyboardSession->NotifyOccupiedAreaChanged(sceneSession, occupiedAreaInfo, false, nullptr);
+    keyboardSession->NotifyOccupiedAreaChanged(callingSession, occupiedAreaInfo, false, nullptr);
     EXPECT_TRUE(g_logMsg.find("occupiedAreaInfo is null") != std::string::npos);
 
     g_logMsg.clear();
-    sceneSession->sessionInfo_.isSystem_ = true;
+    callingSession->sessionInfo_.isSystem_ = true;
     occupiedAreaInfo = sptr<OccupiedAreaChangeInfo>::MakeSptr();
     ASSERT_NE(occupiedAreaInfo, nullptr);
-    keyboardSession->NotifyOccupiedAreaChanged(sceneSession, occupiedAreaInfo, false, nullptr);
+    keyboardSession->NotifyOccupiedAreaChanged(callingSession, occupiedAreaInfo, false, nullptr);
     EXPECT_TRUE(g_logMsg.find("Calling id:") != std::string::npos);
 
     g_logMsg.clear();
-    sceneSession->sessionInfo_.isSystem_ = false;
+    callingSession->sessionInfo_.isSystem_ = false;
     sptr<SessionStageMocker> mockSessionStage = sptr<SessionStageMocker>::MakeSptr();
     ASSERT_NE(mockSessionStage, nullptr);
-    sceneSession->sessionStage_ = mockSessionStage;
+    callingSession->sessionStage_ = mockSessionStage;
     EXPECT_CALL(*mockSessionStage, NotifyOccupiedAreaChangeInfo(_, _, _, _)).Times(2);
-    keyboardSession->NotifyOccupiedAreaChanged(sceneSession, occupiedAreaInfo, false, nullptr);
+    keyboardSession->NotifyOccupiedAreaChanged(callingSession, occupiedAreaInfo, false, nullptr);
     EXPECT_TRUE(g_logMsg.find("Calling id:") != std::string::npos);
 
     g_logMsg.clear();
-    sceneSession->sessionInfo_.isSystem_ = false;
-    keyboardSession->NotifyOccupiedAreaChanged(sceneSession, occupiedAreaInfo, true, nullptr);
+    callingSession->sessionInfo_.isSystem_ = false;
+    keyboardSession->NotifyOccupiedAreaChanged(callingSession, occupiedAreaInfo, true, nullptr);
     EXPECT_TRUE(g_logMsg.find("size of avoidAreas: 5") != std::string::npos);
 }
 } // namespace
