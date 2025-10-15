@@ -2893,16 +2893,15 @@ ani_boolean IsInFreeWindowMode(ani_env* env, ani_object obj, ani_long nativeObj)
         static_cast<ani_boolean>(false);
 }
 
-bool OnIsInFreeWindowMode(ani_env* env)
+bool AniWindow::OnIsInFreeWindowMode(ani_env* env)
 {
-    using namespace OHOS::Rosen;
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
-    auto window = GetWindow();
-    if (window == nullptr) {
-        TLOGE(WmsLogTag::DEFAULT, "[ANI] window is nullptr");
+    if (windowToken_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "[ANI] window is null");
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
         return false;
     }
-    return window->IsPcOrPadFreeMultiWindowMode();
+    return windowToken_->IsPcOrPadFreeMultiWindowMode();
 }
 
 ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
