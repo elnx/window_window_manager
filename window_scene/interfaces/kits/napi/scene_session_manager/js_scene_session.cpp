@@ -7651,7 +7651,7 @@ void JsSceneSession::OnKeyboardStateChange(SessionState state, const KeyboardEff
         napi_value jsKeyboardEffectOptionObj = ConvertKeyboardEffectOptionToJsValue(env, effectOption);
         napi_value jsKeyboardCallingIdObj = CreateJsValue(env, callingSessionId);
         napi_value jsKeyboardTargetDisplayId = CreateJsNumber(env, static_cast<int64_t>(targetDisplayId));
-        napi_value argv[] = { 
+        napi_value argv[] = {
             jsKeyboardStateObj,
             jsKeyboardEffectOptionObj,
             jsKeyboardCallingIdObj,
