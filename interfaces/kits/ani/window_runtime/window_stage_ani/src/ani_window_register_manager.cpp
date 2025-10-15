@@ -589,6 +589,443 @@ WmErrorCode AniWindowRegisterManager::ProcessWindowListener(RegisterListenerType
     }
 }
 
+WmErrorCode AniWindowRegisterManager::ProcessWindowListener(RegisterListenerType registerListenerType,
+    const sptr<AniWindowListener>& windowManagerListener, const sptr<Window>& window, bool isRegister, ani_env* env,
+    ani_long timeout)
+{
+    switch (static_cast<uint32_t>(registerListenerType)) {
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_SIZE_CHANGE_CB):
+            return ProcessWindowChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::SYSTEM_AVOID_AREA_CHANGE_CB):
+            return ProcessSystemAvoidAreaChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::AVOID_AREA_CHANGE_CB):
+            return ProcessAvoidAreaChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::LIFECYCLE_EVENT_CB):
+            return ProcessLifeCycleEventRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_EVENT_CB):
+            return ProcessLifeCycleEventRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::KEYBOARD_HEIGHT_CHANGE_CB):
+            return ProcessOccupiedAreaChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::KEYBOARD_DID_SHOW_CB):
+            return ProcessKeyboardDidShowRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::KEYBOARD_DID_HIDE_CB):
+            return ProcessKeyboardDidHideRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::TOUCH_OUTSIDE_CB):
+            return ProcessTouchOutsideRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::DIALOG_TARGET_TOUCH_CB):
+            return ProcessDialogTargetTouchRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_NO_INTERACTION_DETECT_CB):
+            return ProcessWindowNoInteractionRegister(windowManagerListener, window, isRegister, env, timeout);
+        case static_cast<uint32_t>(RegisterListenerType::SCREENSHOT_EVENT_CB):
+            return ProcessScreenshotRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::DIALOG_DEATH_RECIPIENT_CB):
+            return ProcessDialogDeathRecipientRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_STATUS_CHANGE_CB):
+            return ProcessWindowStatusChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_TITLE_BUTTON_RECT_CHANGE_CB):
+            return ProcessWindowTitleButtonRectChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_VISIBILITY_CHANGE_CB):
+            return ProcessWindowVisibilityChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::OCCLUSION_STATE_CHANGE_CB):
+            return ProcessOcclusionStateChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_RECT_CHANGE_CB):
+            return ProcessWindowRectChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::SUB_WINDOW_CLOSE_CB):
+            return ProcessSubWindowCloseRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_HIGHLIGHT_CHANGE_CB):
+            return ProcessWindowHighlightChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::SYSTEM_DENSITY_CHANGE_CB):
+            return ProcessSystemDensityChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_DISPLAYID_CHANGE_CB):
+            return ProcessDisplayIdChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_ROTATION_CHANGE_CB):
+            return ProcessWindowRotationChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::RECT_CHANGE_IN_GLOBAL_DISPLAY_CB):
+            return ProcessRectChangeInGlobalDisplayRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_STATUS_DID_CHANGE_CB):
+            return ProcessWindowStatusDidChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::FREE_WINDOW_MODE_CHANGE_CB):
+            return ProcessFreeWindowModeChangeRegister(windowManagerListener, window, isRegister, env);
+        default:
+            TLOGE(WmsLogTag::DEFAULT, "[ANI]RegisterListenerType %{public}u is not supported",
+                static_cast<uint32_t>(registerListenerType));
+            return WmErrorCode::WM_ERROR_INVALID_PARAM;
+    }
+}
+WmErrorCode AniWindowRegisterManager::ProcessWindowListener(RegisterListenerType registerListenerType,
+    const sptr<AniWindowListener>& windowManagerListener, const sptr<Window>& window, bool isRegister, ani_env* env,
+    ani_long timeout)
+{
+    switch (static_cast<uint32_t>(registerListenerType)) {
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_SIZE_CHANGE_CB):
+            return ProcessWindowChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::SYSTEM_AVOID_AREA_CHANGE_CB):
+            return ProcessSystemAvoidAreaChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::AVOID_AREA_CHANGE_CB):
+            return ProcessAvoidAreaChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::LIFECYCLE_EVENT_CB):
+            return ProcessLifeCycleEventRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_EVENT_CB):
+            return ProcessLifeCycleEventRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::KEYBOARD_HEIGHT_CHANGE_CB):
+            return ProcessOccupiedAreaChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::KEYBOARD_DID_SHOW_CB):
+            return ProcessKeyboardDidShowRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::KEYBOARD_DID_HIDE_CB):
+            return ProcessKeyboardDidHideRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::TOUCH_OUTSIDE_CB):
+            return ProcessTouchOutsideRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::DIALOG_TARGET_TOUCH_CB):
+            return ProcessDialogTargetTouchRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_NO_INTERACTION_DETECT_CB):
+            return ProcessWindowNoInteractionRegister(windowManagerListener, window, isRegister, env, timeout);
+        case static_cast<uint32_t>(RegisterListenerType::SCREENSHOT_EVENT_CB):
+            return ProcessScreenshotRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::DIALOG_DEATH_RECIPIENT_CB):
+            return ProcessDialogDeathRecipientRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_STATUS_CHANGE_CB):
+            return ProcessWindowStatusChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_TITLE_BUTTON_RECT_CHANGE_CB):
+            return ProcessWindowTitleButtonRectChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_VISIBILITY_CHANGE_CB):
+            return ProcessWindowVisibilityChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::OCCLUSION_STATE_CHANGE_CB):
+            return ProcessOcclusionStateChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_RECT_CHANGE_CB):
+            return ProcessWindowRectChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::SUB_WINDOW_CLOSE_CB):
+            return ProcessSubWindowCloseRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_HIGHLIGHT_CHANGE_CB):
+            return ProcessWindowHighlightChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::SYSTEM_DENSITY_CHANGE_CB):
+            return ProcessSystemDensityChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_DISPLAYID_CHANGE_CB):
+            return ProcessDisplayIdChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_ROTATION_CHANGE_CB):
+            return ProcessWindowRotationChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::RECT_CHANGE_IN_GLOBAL_DISPLAY_CB):
+            return ProcessRectChangeInGlobalDisplayRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_STATUS_DID_CHANGE_CB):
+            return ProcessWindowStatusDidChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::FREE_WINDOW_MODE_CHANGE_CB):
+            return ProcessFreeWindowModeChangeRegister(windowManagerListener, window, isRegister, env);
+        default:
+            TLOGE(WmsLogTag::DEFAULT, "[ANI]RegisterListenerType %{public}u is not supported",
+                static_cast<uint32_t>(registerListenerType));
+            return WmErrorCode::WM_ERROR_INVALID_PARAM;
+    }
+}WmErrorCode AniWindowRegisterManager::ProcessWindowListener(RegisterListenerType registerListenerType,
+    const sptr<AniWindowListener>& windowManagerListener, const sptr<Window>& window, bool isRegister, ani_env* env,
+    ani_long timeout)
+{
+    switch (static_cast<uint32_t>(registerListenerType)) {
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_SIZE_CHANGE_CB):
+            return ProcessWindowChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::SYSTEM_AVOID_AREA_CHANGE_CB):
+            return ProcessSystemAvoidAreaChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::AVOID_AREA_CHANGE_CB):
+            return ProcessAvoidAreaChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::LIFECYCLE_EVENT_CB):
+            return ProcessLifeCycleEventRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_EVENT_CB):
+            return ProcessLifeCycleEventRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::KEYBOARD_HEIGHT_CHANGE_CB):
+            return ProcessOccupiedAreaChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::KEYBOARD_DID_SHOW_CB):
+            return ProcessKeyboardDidShowRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::KEYBOARD_DID_HIDE_CB):
+            return ProcessKeyboardDidHideRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::TOUCH_OUTSIDE_CB):
+            return ProcessTouchOutsideRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::DIALOG_TARGET_TOUCH_CB):
+            return ProcessDialogTargetTouchRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_NO_INTERACTION_DETECT_CB):
+            return ProcessWindowNoInteractionRegister(windowManagerListener, window, isRegister, env, timeout);
+        case static_cast<uint32_t>(RegisterListenerType::SCREENSHOT_EVENT_CB):
+            return ProcessScreenshotRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::DIALOG_DEATH_RECIPIENT_CB):
+            return ProcessDialogDeathRecipientRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_STATUS_CHANGE_CB):
+            return ProcessWindowStatusChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_TITLE_BUTTON_RECT_CHANGE_CB):
+            return ProcessWindowTitleButtonRectChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_VISIBILITY_CHANGE_CB):
+            return ProcessWindowVisibilityChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::OCCLUSION_STATE_CHANGE_CB):
+            return ProcessOcclusionStateChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_RECT_CHANGE_CB):
+            return ProcessWindowRectChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::SUB_WINDOW_CLOSE_CB):
+            return ProcessSubWindowCloseRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_HIGHLIGHT_CHANGE_CB):
+            return ProcessWindowHighlightChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::SYSTEM_DENSITY_CHANGE_CB):
+            return ProcessSystemDensityChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_DISPLAYID_CHANGE_CB):
+            return ProcessDisplayIdChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_ROTATION_CHANGE_CB):
+            return ProcessWindowRotationChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::RECT_CHANGE_IN_GLOBAL_DISPLAY_CB):
+            return ProcessRectChangeInGlobalDisplayRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_STATUS_DID_CHANGE_CB):
+            return ProcessWindowStatusDidChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::FREE_WINDOW_MODE_CHANGE_CB):
+            return ProcessFreeWindowModeChangeRegister(windowManagerListener, window, isRegister, env);
+        default:
+            TLOGE(WmsLogTag::DEFAULT, "[ANI]RegisterListenerType %{public}u is not supported",
+                static_cast<uint32_t>(registerListenerType));
+            return WmErrorCode::WM_ERROR_INVALID_PARAM;
+    }
+}WmErrorCode AniWindowRegisterManager::ProcessWindowListener(RegisterListenerType registerListenerType,
+    const sptr<AniWindowListener>& windowManagerListener, const sptr<Window>& window, bool isRegister, ani_env* env,
+    ani_long timeout)
+{
+    switch (static_cast<uint32_t>(registerListenerType)) {
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_SIZE_CHANGE_CB):
+            return ProcessWindowChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::SYSTEM_AVOID_AREA_CHANGE_CB):
+            return ProcessSystemAvoidAreaChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::AVOID_AREA_CHANGE_CB):
+            return ProcessAvoidAreaChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::LIFECYCLE_EVENT_CB):
+            return ProcessLifeCycleEventRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_EVENT_CB):
+            return ProcessLifeCycleEventRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::KEYBOARD_HEIGHT_CHANGE_CB):
+            return ProcessOccupiedAreaChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::KEYBOARD_DID_SHOW_CB):
+            return ProcessKeyboardDidShowRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::KEYBOARD_DID_HIDE_CB):
+            return ProcessKeyboardDidHideRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::TOUCH_OUTSIDE_CB):
+            return ProcessTouchOutsideRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::DIALOG_TARGET_TOUCH_CB):
+            return ProcessDialogTargetTouchRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_NO_INTERACTION_DETECT_CB):
+            return ProcessWindowNoInteractionRegister(windowManagerListener, window, isRegister, env, timeout);
+        case static_cast<uint32_t>(RegisterListenerType::SCREENSHOT_EVENT_CB):
+            return ProcessScreenshotRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::DIALOG_DEATH_RECIPIENT_CB):
+            return ProcessDialogDeathRecipientRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_STATUS_CHANGE_CB):
+            return ProcessWindowStatusChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_TITLE_BUTTON_RECT_CHANGE_CB):
+            return ProcessWindowTitleButtonRectChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_VISIBILITY_CHANGE_CB):
+            return ProcessWindowVisibilityChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::OCCLUSION_STATE_CHANGE_CB):
+            return ProcessOcclusionStateChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_RECT_CHANGE_CB):
+            return ProcessWindowRectChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::SUB_WINDOW_CLOSE_CB):
+            return ProcessSubWindowCloseRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_HIGHLIGHT_CHANGE_CB):
+            return ProcessWindowHighlightChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::SYSTEM_DENSITY_CHANGE_CB):
+            return ProcessSystemDensityChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_DISPLAYID_CHANGE_CB):
+            return ProcessDisplayIdChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_ROTATION_CHANGE_CB):
+            return ProcessWindowRotationChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::RECT_CHANGE_IN_GLOBAL_DISPLAY_CB):
+            return ProcessRectChangeInGlobalDisplayRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_STATUS_DID_CHANGE_CB):
+            return ProcessWindowStatusDidChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::FREE_WINDOW_MODE_CHANGE_CB):
+            return ProcessFreeWindowModeChangeRegister(windowManagerListener, window, isRegister, env);
+        default:
+            TLOGE(WmsLogTag::DEFAULT, "[ANI]RegisterListenerType %{public}u is not supported",
+                static_cast<uint32_t>(registerListenerType));
+            return WmErrorCode::WM_ERROR_INVALID_PARAM;
+    }
+}WmErrorCode AniWindowRegisterManager::ProcessWindowListener(RegisterListenerType registerListenerType,
+    const sptr<AniWindowListener>& windowManagerListener, const sptr<Window>& window, bool isRegister, ani_env* env,
+    ani_long timeout)
+{
+    switch (static_cast<uint32_t>(registerListenerType)) {
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_SIZE_CHANGE_CB):
+            return ProcessWindowChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::SYSTEM_AVOID_AREA_CHANGE_CB):
+            return ProcessSystemAvoidAreaChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::AVOID_AREA_CHANGE_CB):
+            return ProcessAvoidAreaChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::LIFECYCLE_EVENT_CB):
+            return ProcessLifeCycleEventRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_EVENT_CB):
+            return ProcessLifeCycleEventRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::KEYBOARD_HEIGHT_CHANGE_CB):
+            return ProcessOccupiedAreaChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::KEYBOARD_DID_SHOW_CB):
+            return ProcessKeyboardDidShowRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::KEYBOARD_DID_HIDE_CB):
+            return ProcessKeyboardDidHideRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::TOUCH_OUTSIDE_CB):
+            return ProcessTouchOutsideRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::DIALOG_TARGET_TOUCH_CB):
+            return ProcessDialogTargetTouchRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_NO_INTERACTION_DETECT_CB):
+            return ProcessWindowNoInteractionRegister(windowManagerListener, window, isRegister, env, timeout);
+        case static_cast<uint32_t>(RegisterListenerType::SCREENSHOT_EVENT_CB):
+            return ProcessScreenshotRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::DIALOG_DEATH_RECIPIENT_CB):
+            return ProcessDialogDeathRecipientRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_STATUS_CHANGE_CB):
+            return ProcessWindowStatusChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_TITLE_BUTTON_RECT_CHANGE_CB):
+            return ProcessWindowTitleButtonRectChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_VISIBILITY_CHANGE_CB):
+            return ProcessWindowVisibilityChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::OCCLUSION_STATE_CHANGE_CB):
+            return ProcessOcclusionStateChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_RECT_CHANGE_CB):
+            return ProcessWindowRectChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::SUB_WINDOW_CLOSE_CB):
+            return ProcessSubWindowCloseRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_HIGHLIGHT_CHANGE_CB):
+            return ProcessWindowHighlightChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::SYSTEM_DENSITY_CHANGE_CB):
+            return ProcessSystemDensityChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_DISPLAYID_CHANGE_CB):
+            return ProcessDisplayIdChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_ROTATION_CHANGE_CB):
+            return ProcessWindowRotationChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::RECT_CHANGE_IN_GLOBAL_DISPLAY_CB):
+            return ProcessRectChangeInGlobalDisplayRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_STATUS_DID_CHANGE_CB):
+            return ProcessWindowStatusDidChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::FREE_WINDOW_MODE_CHANGE_CB):
+            return ProcessFreeWindowModeChangeRegister(windowManagerListener, window, isRegister, env);
+        default:
+            TLOGE(WmsLogTag::DEFAULT, "[ANI]RegisterListenerType %{public}u is not supported",
+                static_cast<uint32_t>(registerListenerType));
+            return WmErrorCode::WM_ERROR_INVALID_PARAM;
+    }
+}WmErrorCode AniWindowRegisterManager::ProcessWindowListener(RegisterListenerType registerListenerType,
+    const sptr<AniWindowListener>& windowManagerListener, const sptr<Window>& window, bool isRegister, ani_env* env,
+    ani_long timeout)
+{
+    switch (static_cast<uint32_t>(registerListenerType)) {
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_SIZE_CHANGE_CB):
+            return ProcessWindowChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::SYSTEM_AVOID_AREA_CHANGE_CB):
+            return ProcessSystemAvoidAreaChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::AVOID_AREA_CHANGE_CB):
+            return ProcessAvoidAreaChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::LIFECYCLE_EVENT_CB):
+            return ProcessLifeCycleEventRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_EVENT_CB):
+            return ProcessLifeCycleEventRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::KEYBOARD_HEIGHT_CHANGE_CB):
+            return ProcessOccupiedAreaChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::KEYBOARD_DID_SHOW_CB):
+            return ProcessKeyboardDidShowRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::KEYBOARD_DID_HIDE_CB):
+            return ProcessKeyboardDidHideRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::TOUCH_OUTSIDE_CB):
+            return ProcessTouchOutsideRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::DIALOG_TARGET_TOUCH_CB):
+            return ProcessDialogTargetTouchRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_NO_INTERACTION_DETECT_CB):
+            return ProcessWindowNoInteractionRegister(windowManagerListener, window, isRegister, env, timeout);
+        case static_cast<uint32_t>(RegisterListenerType::SCREENSHOT_EVENT_CB):
+            return ProcessScreenshotRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::DIALOG_DEATH_RECIPIENT_CB):
+            return ProcessDialogDeathRecipientRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_STATUS_CHANGE_CB):
+            return ProcessWindowStatusChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_TITLE_BUTTON_RECT_CHANGE_CB):
+            return ProcessWindowTitleButtonRectChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_VISIBILITY_CHANGE_CB):
+            return ProcessWindowVisibilityChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::OCCLUSION_STATE_CHANGE_CB):
+            return ProcessOcclusionStateChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_RECT_CHANGE_CB):
+            return ProcessWindowRectChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::SUB_WINDOW_CLOSE_CB):
+            return ProcessSubWindowCloseRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_HIGHLIGHT_CHANGE_CB):
+            return ProcessWindowHighlightChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::SYSTEM_DENSITY_CHANGE_CB):
+            return ProcessSystemDensityChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_DISPLAYID_CHANGE_CB):
+            return ProcessDisplayIdChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_ROTATION_CHANGE_CB):
+            return ProcessWindowRotationChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::RECT_CHANGE_IN_GLOBAL_DISPLAY_CB):
+            return ProcessRectChangeInGlobalDisplayRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_STATUS_DID_CHANGE_CB):
+            return ProcessWindowStatusDidChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::FREE_WINDOW_MODE_CHANGE_CB):
+            return ProcessFreeWindowModeChangeRegister(windowManagerListener, window, isRegister, env);
+        default:
+            TLOGE(WmsLogTag::DEFAULT, "[ANI]RegisterListenerType %{public}u is not supported",
+                static_cast<uint32_t>(registerListenerType));
+            return WmErrorCode::WM_ERROR_INVALID_PARAM;
+    }
+}WmErrorCode AniWindowRegisterManager::ProcessWindowListener(RegisterListenerType registerListenerType,
+    const sptr<AniWindowListener>& windowManagerListener, const sptr<Window>& window, bool isRegister, ani_env* env,
+    ani_long timeout)
+{
+    switch (static_cast<uint32_t>(registerListenerType)) {
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_SIZE_CHANGE_CB):
+            return ProcessWindowChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::SYSTEM_AVOID_AREA_CHANGE_CB):
+            return ProcessSystemAvoidAreaChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::AVOID_AREA_CHANGE_CB):
+            return ProcessAvoidAreaChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::LIFECYCLE_EVENT_CB):
+            return ProcessLifeCycleEventRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_EVENT_CB):
+            return ProcessLifeCycleEventRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::KEYBOARD_HEIGHT_CHANGE_CB):
+            return ProcessOccupiedAreaChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::KEYBOARD_DID_SHOW_CB):
+            return ProcessKeyboardDidShowRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::KEYBOARD_DID_HIDE_CB):
+            return ProcessKeyboardDidHideRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::TOUCH_OUTSIDE_CB):
+            return ProcessTouchOutsideRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::DIALOG_TARGET_TOUCH_CB):
+            return ProcessDialogTargetTouchRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_NO_INTERACTION_DETECT_CB):
+            return ProcessWindowNoInteractionRegister(windowManagerListener, window, isRegister, env, timeout);
+        case static_cast<uint32_t>(RegisterListenerType::SCREENSHOT_EVENT_CB):
+            return ProcessScreenshotRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::DIALOG_DEATH_RECIPIENT_CB):
+            return ProcessDialogDeathRecipientRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_STATUS_CHANGE_CB):
+            return ProcessWindowStatusChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_TITLE_BUTTON_RECT_CHANGE_CB):
+            return ProcessWindowTitleButtonRectChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_VISIBILITY_CHANGE_CB):
+            return ProcessWindowVisibilityChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::OCCLUSION_STATE_CHANGE_CB):
+            return ProcessOcclusionStateChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_RECT_CHANGE_CB):
+            return ProcessWindowRectChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::SUB_WINDOW_CLOSE_CB):
+            return ProcessSubWindowCloseRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_HIGHLIGHT_CHANGE_CB):
+            return ProcessWindowHighlightChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::SYSTEM_DENSITY_CHANGE_CB):
+            return ProcessSystemDensityChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_DISPLAYID_CHANGE_CB):
+            return ProcessDisplayIdChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_ROTATION_CHANGE_CB):
+            return ProcessWindowRotationChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::RECT_CHANGE_IN_GLOBAL_DISPLAY_CB):
+            return ProcessRectChangeInGlobalDisplayRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::WINDOW_STATUS_DID_CHANGE_CB):
+            return ProcessWindowStatusDidChangeRegister(windowManagerListener, window, isRegister, env);
+        case static_cast<uint32_t>(RegisterListenerType::FREE_WINDOW_MODE_CHANGE_CB):
+            return ProcessFreeWindowModeChangeRegister(windowManagerListener, window, isRegister, env);
+        default:
+            TLOGE(WmsLogTag::DEFAULT, "[ANI]RegisterListenerType %{public}u is not supported",
+                static_cast<uint32_t>(registerListenerType));
+            return WmErrorCode::WM_ERROR_INVALID_PARAM;
+    }
+}
+
 WmErrorCode AniWindowRegisterManager::ProcessWindowManagerListener(RegisterListenerType registerListenerType,
     const sptr<AniWindowListener>& windowManagerListener, const sptr<Window>& window, bool isRegister, ani_env* env)
 {
