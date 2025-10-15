@@ -649,6 +649,12 @@ export enum WindowStatusType {
     SPLIT_SCREEN = 5
 }
 
+export enum OcclusionState {
+    NO_OCCLUSION = 0,
+    PARTIAL_OCCLUSION = 1,
+    FULL_OCCLUSION = 2
+}
+
 export enum WindowStageEventType {
     SHOWN = 1,
     ACTIVE = 2,
@@ -1955,6 +1961,7 @@ export class WindowInternal implements Window {
     private native getWindowLimits(nativeObj: long): WindowLimits;
     private native setAspectRatio(nativeObj: long, ratio: double): void;
     private native resetAspectRatio(nativeObj: long): void;
+    private native maximize(nativeObj: long, presentation?: MaximizePresentation, acrossDisplay?: boolean): void;
     private native setResizeByDragEnabled(nativeObj: long, enable: boolean): void;
     private native enableDrag(nativeObj: long, enable: boolean): void;
     private native moveWindowToGlobal(nativeObj: long, x: int, y: int, moveConfiguration?: MoveConfiguration): void;
@@ -1966,6 +1973,8 @@ export class WindowInternal implements Window {
     private native moveWindowToGlobalDisplay(nativeObj: long, x: int, y: int): void;
     private native clientToGlobalDisplay(nativeObj: long, winX: int, winY: int): Position;
     private native globalDisplayToClient(nativeObj: long, globalDisplayX: int, globalDisplayY: int): Position;
+    private native setRotationLocked(nativeObj: long, locked: boolean): void;
+    private native getRotationLocked(nativeObj: long): boolean;
 
     public static transferStatic(input: Any): Object {
       return WindowInternal.nativeTransferStatic(ESValue.wrap(input));
@@ -2531,6 +2540,14 @@ export class WindowInternal implements Window {
       this.offSync(this.nativeObj, type, callback);
     }
 
+    public onOcclusionStateChanged(callback: Callback<OcclusionState>): void {
+      this.onSync(this.nativeObj, 'occlusionStateChanged', callback);
+    }
+
+    public offOcclusionStateChanged(callback?: Callback<OcclusionState>): void {
+      this.offSync(this.nativeObj, 'occlusionStateChanged', callback);
+    }
+
     public showWindow(callback: AsyncCallback<void>): void {
       taskpool.execute((): void => {
         this.showWindowSync(this.nativeObj);
@@ -2655,6 +2672,18 @@ export class WindowInternal implements Window {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ): void => {
         taskpool.execute(() => {
           this.resetAspectRatio(this.nativeObj);
+        }).then((ret: NullishType) => {
+          resolve(undefined);
+        }).catch((err: NullishType) => {
+          reject(err as BusinessError);
+        });
+      });
+    }
+
+    public maximize(presentation?: MaximizePresentation, acrossDisplay?: boolean): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ): void => {
+        taskpool.execute(() => {
+          this.maximize(this.nativeObj, presentation, acrossDisplay);
         }).then((ret: NullishType) => {
           resolve(undefined);
         }).catch((err: NullishType) => {
@@ -2848,6 +2877,22 @@ export class WindowInternal implements Window {
         });
       });
     }
+
+    public setRotationLocked(locked: boolean): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+        taskpool.execute((): void => {
+          this.setRotationLocked(this.nativeObj, locked);
+        }).then((ret: NullishType) => {
+          resolve(undefined);
+        }).catch((err: NullishType) => {
+          reject(err as BusinessError);
+        });
+      });
+    }
+    
+    public getRotationLocked(): boolean {
+      return this.getRotationLocked(this.nativeObj);
+    }
 }
 
 export interface Window {
@@ -2917,6 +2962,8 @@ export interface Window {
     on<T>(type: string, callback: Callback<T>): void;
     on<T>(type: 'noInteractionDetected', timeout: long, callback: Callback<T>): void;
     off<T>(type: string, callback?: Callback<T>): void;
+    onOcclusionStateChanged(callback: Callback<OcclusionState>): void;
+    offOcclusionStateChanged(callback?: Callback<OcclusionState>): void;
     resizeAsync(width: int, height: int): Promise<void>;
     setWindowLimits(windowLimits: WindowLimits): Promise<WindowLimits>;
     setWindowLimits(windowLimits: WindowLimits, isForcible: boolean): Promise<WindowLimits>;
@@ -2925,6 +2972,7 @@ export interface Window {
     setAspectRatio(ratio: double): Promise<void>;
     resetAspectRatio(callback: AsyncCallback<void>): void;
     resetAspectRatio(): Promise<void>;
+    maximize(presentation?: MaximizePresentation, acrossDisplay?: boolean): Promise<void>;
     setResizeByDragEnabled(enable: boolean, callback: AsyncCallback<void>): void;
     setResizeByDragEnabled(enable: boolean): Promise<void>;
     enableDrag(enable: boolean): Promise<void>;
@@ -2941,6 +2989,8 @@ export interface Window {
     moveWindowToGlobalDisplay(x: int, y: int): Promise<void>;
     clientToGlobalDisplay(winX: int, winY: int): Promise<Position>;
     globalDisplayToClient(globalDisplayX: int, globalDisplayY: int): Promise<Position>;
+    setRotationLocked(locked: boolean): Promise<void>;
+    getRotationLocked(): boolean;
 }
 
 export native function CreateWindowStage(scene: long): WindowStageInternal;
@@ -3196,6 +3246,11 @@ function runKeyboardDidHideCallback(cb: object, cbArg: object): void {
 function runWindowStatusCallback(cb: object, cbArg: int): void {
     const func = cb as (cbArg: WindowStatusType) => void;
     func(cbArg as WindowStatusType);
+}
+
+function runOcclusionStateChangeCallback(cb: object, cbArg: int): void {
+    const func = cb as (cbArg: OcclusionState) => void;
+    func(cbArg as OcclusionState);
 }
 
 function runWindowTouchOutCallback(cb: object): void {
