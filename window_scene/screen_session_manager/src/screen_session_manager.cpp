@@ -10953,7 +10953,7 @@ bool ScreenSessionManager::IsSupportCapture()
 {
     std::string tmp = DEVICE_TYPE;
     std::transform(tmp.begin(), tmp.end(), tmp.begin(), ::tolower);
-    return std::find(CAPTURE_DEVICE.begin(), CAPTURE_DEVICE.begin(), tmp) != CAPTURE_DEVICE.end();
+    return std::find(CAPTURE_DEVICE.begin(), CAPTURE_DEVICE.end(), tmp) != CAPTURE_DEVICE.end();
 }
 
 sptr<DisplayInfo> ScreenSessionManager::GetPrimaryDisplayInfo()
