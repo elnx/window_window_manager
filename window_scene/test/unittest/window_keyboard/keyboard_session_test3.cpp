@@ -175,42 +175,119 @@ HWTEST_F(KeyboardSessionTest3, GetSessionScreenName01, TestSize.Level1)
 }
 
 /**
- * @tc.name: UseFocusIdIfCallingSessionIdInvalid01
+ * @tc.name: UseFocusIdIfCallingSessionIdInvalid001
  * @tc.desc: test function: UseFocusIdIfCallingSessionIdInvalid
  * @tc.type: FUNC
  */
-HWTEST_F(KeyboardSessionTest3, UseFocusIdIfCallingSessionIdInvalid01, TestSize.Level1)
+HWTEST_F(KeyboardSessionTest3, UseFocusIdIfCallingSessionIdInvalid001, TestSize.Level1)
 {
-    auto keyboardSession = GetKeyboardSession("UseFocusIdIfCallingSessionIdInvalid01",
-        "UseFocusIdIfCallingSessionIdInvalid01");
+    auto keyboardSession = GetKeyboardSession("UseFocusIdIfCallingSessionIdInvalid001",
+        "UseFocusIdIfCallingSessionIdInvalid001");
     ASSERT_NE(keyboardSession, nullptr);
     sptr<KeyboardSession::KeyboardSessionCallback> keyboardCallback =
-        sptr<KeyboardSession::KeyboardSessionCallback>::MakeSptr();
+        new (std::nothrow) KeyboardSession::KeyboardSessionCallback();
     ASSERT_NE(keyboardCallback, nullptr);
     keyboardSession->keyboardCallback_ = keyboardCallback;
-    sptr<SceneSession> sceneSession = GetSceneSession("TestSceneSession", "TestSceneSession");
-    ASSERT_NE(sceneSession, nullptr);
-    sceneSession->persistentId_ = 100;
+    sptr<SceneSession> callingSession = GetSceneSession("TestSceneSession", "TestSceneSession");
+    ASSERT_NE(callingSession, nullptr);
+    callingSession->persistentId_ = 100;
+    keyboardSession->keyboardCallback_->onGetSceneSession =
+        [callingSession](uint32_t callingSessionId) -> sptr<SceneSession> {
+            if (callingSession->persistentId_ == callingSessionId) {
+                return callingSession;
+            }
+            return nullptr;
+        };
+    
+    // calling session is invalid, displayid mismatches, calling id == focus id
+    keyboardSession->keyboardCallback_->onGetFocusedSessionId = []() -> int32_t { return 100; };
+    keyboardSession->GetSessionProperty()->SetCallingSessionId(1234);
+    callingSession->GetSessionProperty()->SetDisplayId(11111);
+    keyboardSession->GetSessionProperty()->SetDisplayId(22222);
+    keyboardSession->UseFocusIdIfCallingSessionIdInvalid(100, 11111); // will return directly
+    auto resultId = keyboardSession->GetCallingSessionId();
+    EXPECT_EQ(resultId, 1234); // keep original value
+
+    // calling session is valid, display id matches
+        keyboardSession->keyboardCallback_->onGetFocusedSessionId = []() -> int32_t { return 100; };
+    keyboardSession->GetSessionProperty()->SetCallingSessionId(1234);
+    callingSession->GetSessionProperty()->SetDisplayId(33333);
+    keyboardSession->GetSessionProperty()->SetDisplayId(33333);
+    keyboardSession->UseFocusIdIfCallingSessionIdInvalid(100, 33333); // will return directly
+    resultId = keyboardSession->GetCallingSessionId();
+    EXPECT_EQ(resultId, 1234); // keep original value
+
+    // calling session is valid, but neither condition is true
+    callingSession->persistentId_ = 999;
+    keyboardSession->GetSessionProperty()->SetCallingSessionId(1234); // initial value, to be replaced by 100
+    keyboardSession->keyboardCallback_->onGetFocusedSessionId() = []() -> int32_t { return 4444; };
+    keyboardSession->keyboardCallback_->onGetSceneSession =
+        [callingSession](uint32_t callingSessionId) -> sptr<SceneSession> {
+            if (callingSessionId == 999 || callingSessionId == 100) {
+                return callingSession;
+            }
+            return nullptr;
+        };
+    callingSession->GetSessionProperty()->SetDisplayId(11111); // display id mismatches
+    keyboardSession->GetSessionProperty()->SetDisplayId(22222);
+    keyboardSession->UseFocusIdIfCallingSessionIdInvalid(999, 11111); // calling id != focused id
+    resultId = keyboardSession->GetCallingSessionId();
+    EXPECT_EQ(resultId, 4444);
+}
+
+/**
+ * @tc.name: UseFocusIdIfCallingSessionIdInvalid002
+ * @tc.desc: test function: UseFocusIdIfCallingSessionIdInvalid
+ * @tc.type: FUNC
+ */
+HWTEST_F(KeyboardSessionTest3, UseFocusIdIfCallingSessionIdInvalid002, TestSize.Level1)
+{
+    auto keyboardSession = GetKeyboardSession("UseFocusIdIfCallingSessionIdInvalid002",
+        "UseFocusIdIfCallingSessionIdInvalid002");
+    ASSERT_NE(keyboardSession, nullptr);
+    sptr<KeyboardSession::KeyboardSessionCallback> keyboardCallback =
+        new (std::nothrow) KeyboardSession::KeyboardSessionCallback();
+    ASSERT_NE(keyboardCallback, nullptr);
+    keyboardSession->keyboardCallback_ = keyboardCallback;
+    sptr<SceneSession> callingSession = GetSceneSession("TestSceneSession", "TestSceneSession");
+    ASSERT_NE(callingSession, nullptr);
+    callingSession->persistentId_ = 100;
+    keyboardSession->keyboardCallback_->onGetSceneSession =
+        [callingSession](uint32_t callingSessionId) -> sptr<SceneSession> {
+            if (callingSession->persistentId_ == callingSessionId) {
+                return callingSession;
+            }
+            return nullptr;
+        };
+    
+    // calling session is invalid, use focused id
+    keyboardSession->GetSessionProperty()->SetCallingSessionId(1234); // initial value, to be replaced by 100
+    keyboardSession->keyboardCallback_->onGetFocusedSessionI = []() -> int32_t { return 100 };
     keyboardSession->keyboardCallback_->onGetSceneSession =
         [sceneSession](uint32_t callingSessionId) -> sptr<SceneSession> {
-        if (sceneSession->persistentId_ != callingSessionId) {
+            if (callingSessionId == 100) {
+                return sceneSession; // return something for 100
+            }
             return nullptr;
-        }
-        return sceneSession;
-    };
-
-    keyboardSession->GetSessionProperty()->SetCallingSessionId(100);
-    keyboardSession->UseFocusIdIfCallingSessionIdInvalid(100);
+        };
+    keyboardSession->UseFocusIdIfCallingSessionIdInvalid(123456, 0); // invalid calling session id, use focused id
     auto resultId = keyboardSession->GetCallingSessionId();
-    ASSERT_EQ(resultId, 100);
+    EXPECT_EQ(resultId, 100);
 
-    keyboardSession->GetSessionProperty()->SetCallingSessionId(101);
-    keyboardSession->keyboardCallback_->onGetFocusedSessionId = []()->int32_t {
-        return 100;
-    };
-    keyboardSession->UseFocusIdIfCallingSessionIdInvalid(100);
+    keyboardSession->keyboardCallback_->onCallingSessionIdChange = [](uint32_t) {};
+    // calling session is invalid, use focusesd id with callback
+    keyboardSession->GetSessionProperty()->SetCallingSessionId(1234); // initial value, to be replaced by 100
+    keyboardSession->keyboardCallback_->onGetFocusedSessionI = []() -> int32_t { return 100 };
+    keyboardSession->keyboardCallback_->onGetSceneSession =
+        [sceneSession](uint32_t callingSessionId) -> sptr<SceneSession> {
+            if (callingSessionId == 100) {
+                return sceneSession; // return something for 100
+            }
+            return nullptr;
+        };
+    keyboardSession->UseFocusIdIfCallingSessionIdInvalid(123456, 0); // invalid calling session id, use focused id
     resultId = keyboardSession->GetCallingSessionId();
-    ASSERT_EQ(resultId, 100);
+    EXPECT_EQ(resultId, 100);
 }
 
 /**

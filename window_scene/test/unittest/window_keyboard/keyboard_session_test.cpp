@@ -426,7 +426,7 @@ HWTEST_F(KeyboardSessionTest, UseFocusIdIfCallingSessionIdInvalid, TestSize.Leve
     EXPECT_NE(id, 0);
 
     keyboardSession->GetSessionProperty()->SetCallingSessionId(id);
-    keyboardSession->UseFocusIdIfCallingSessionIdInvalid(id);
+    keyboardSession->UseFocusIdIfCallingSessionIdInvalid(id, 0);
 }
 
 /**
