@@ -48,6 +48,7 @@ public:
     static ani_boolean HasPrivateWindow(ani_env* env, ani_long displayId);
     static void GetAllDisplayPhysicalResolution(ani_env* env, ani_object arrayObj, ani_long nativeObj);
     static void FinalizerDisplay(ani_env* env, ani_object displayObj, ani_long nativeObj);
+    static void GetBrightnessInfoAni(ani_env* env, ani_object obj, ani_long displayId);
 private:
     void OnRegisterCallback(ani_env* env, ani_string type, ani_ref callback);
     void OnUnRegisterCallback(ani_env* env, ani_string type, ani_ref callback);

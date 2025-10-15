@@ -635,4 +635,12 @@ export let displayMgrRef: long;
 export function setDisplayMgrRef(nativeObj : long) : void{
     displayMgrRef = nativeObj;
 }
+
+export function getBrightnessInfo(displayId: long): BrightnessInfo {
+    let display = new DisplayImpl();
+    getBrightnessInfoNative(display as object, displayId);
+    return display;
+}
+
+export native function getBrightnessInfoNative(obj: object, displayId: long): void;
 }

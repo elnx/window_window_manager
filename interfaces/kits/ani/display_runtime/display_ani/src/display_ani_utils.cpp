@@ -342,5 +342,20 @@ void DisplayAniUtils::DisposeAniDisplayObject(DisplayId displayId)
         g_AniDisplayMap.erase(displayId);
     }
 }
+
+ani_status DisplayAniUtils::CvtBrightnessInfo(sptr<Display> display, ani_env* env, ani_object obj)
+{
+    ScreenBrightnessInfo brightnessInfo;
+    auto errCode = SingletonContainer::Get<DisplayManager>().GetBrightnessInfo(display->GetId(), brightnessInfo);
+    if (errCode != ANI_OK) {
+        TLOGE(WmsLogTag::DMS, "Get brightnessInfo failed");
+        return ANI_ERROR;
+    }
+
+    env->Object_SetFieldByName_Double(obj, "currentHeadroom", brightnessInfo.currentHeadroom);
+    env->Object_SetFieldByName_Double(obj, "maxHeadroom", brightnessInfo.maxHeadroom);
+    env->Object_SetFieldByName_Double(obj, "sdrNits", brightnessInfo.sdrNits);
+    return ANI_OK;
+}
 }
 }

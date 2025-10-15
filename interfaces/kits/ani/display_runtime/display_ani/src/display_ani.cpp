@@ -411,6 +411,8 @@ ani_status DisplayAni::NspBindNativeFunctions(ani_env* env, ani_namespace nsp)
             reinterpret_cast<void *>(DisplayManagerAni::GetCurrentFoldCreaseRegion)},
         ani_native_function {"getDisplayByIdSyncNative", "C{std.core.Object}l:",
             reinterpret_cast<void *>(DisplayManagerAni::GetDisplayByIdSyncAni)},
+         ani_native_function {"getBrightnessInfoNative", "C{std.core.Object}l:",
+            reinterpret_cast<void *>(DisplayManagerAni::GetBrightnessInfoAni)},
         ani_native_function {"getDefaultDisplaySyncNative", "C{std.core.Object}:",
             reinterpret_cast<void *>(DisplayManagerAni::GetDefaultDisplaySyncAni)},
         ani_native_function {"getAllDisplaysSyncNative", "C{escompat.Array}:",
