@@ -820,20 +820,20 @@ WmErrorCode AniWindowRegisterManager::ProcessWindowStatusDidChangeRegister(const
     return AniWindowUtils::ToErrorCode(ret);
 }
 
-WmErrorCode AniWindowRegisterManager::ProcessWindowStatusDidChangeRegister(const sptr<AniWindowListener>& listener,
+WmErrorCode AniWindowRegisterManager::ProcessFreeWindowModeChangeRegister(const sptr<AniWindowListener>& listener,
     const sptr<Window>& window, bool isRegister, ani_env* env)
 {
-    if (window == nullptr || listener == nullptr) {
+    if (window == nullptr) {
         return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
     }
-    sptr<IWindowStatusDidChangeListener> thisListener(listener);
-    WMError ret = WMError::WM_OK;
+    sptr<IFreeWindowModeChangeListener> thisListener(listener);
+    WmErrorCode ret = WmErrorCode::WM_OK;
     if (isRegister) {
-        ret = window->RegisterWindowStatusDidChangeListener(thisListener);
+        ret = WM_JS_TO_ERROR_CODE_MAP.at(window->RegisterFreeWindowModeChangeListener(thisListener));
     } else {
-        ret = window->UnregisterWindowStatusDidChangeListener(thisListener);
+        ret = WM_JS_TO_ERROR_CODE_MAP.at(window->UnregisterFreeWindowModeChangeListener(thisListener));
     }
-    return AniWindowUtils::ToErrorCode(ret);
+    return ret;
 }
 } // namespace Rosen
 } // namespace OHOS
