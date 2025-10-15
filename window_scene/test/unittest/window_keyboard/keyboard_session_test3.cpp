@@ -209,7 +209,7 @@ HWTEST_F(KeyboardSessionTest3, UseFocusIdIfCallingSessionIdInvalid001, TestSize.
     EXPECT_EQ(resultId, 1234); // keep original value
 
     // calling session is valid, display id matches
-        keyboardSession->keyboardCallback_->onGetFocusedSessionId = []() -> int32_t { return 100; };
+    keyboardSession->keyboardCallback_->onGetFocusedSessionId = []() -> int32_t { return 100; };
     keyboardSession->GetSessionProperty()->SetCallingSessionId(1234);
     sceneSession->GetSessionProperty()->SetDisplayId(33333);
     keyboardSession->GetSessionProperty()->SetDisplayId(33333);
