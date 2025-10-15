@@ -170,6 +170,12 @@ public:
      * Window Pattern
      */
     static napi_value SupportSnapshotAllSessionStatus(napi_env env, napi_callback_info info);
+<<<<<<< HEAD
+=======
+    static napi_value SupportCacheLockedSessionSnapshot(napi_env env, napi_callback_info info);
+    static napi_value SupportPreloadStartingWindow(napi_env env, napi_callback_info info);
+    static napi_value PreloadStartingWindow(napi_env env, napi_callback_info info);
+>>>>>>> bba3b3d563 (锁屏解锁缓存清理截图)
 
     /*
      * PiP Window
@@ -400,6 +406,7 @@ private:
      * Window Pattern
      */
     napi_value OnSupportSnapshotAllSessionStatus(napi_env env, napi_callback_info info);
+    napi_value OnSupportCacheLockedSessionSnapshot(napi_env env, napi_callback_info info);
 
     napi_value OnUpdateSystemDecorEnable(napi_env env, napi_callback_info info);
 };
