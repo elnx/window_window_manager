@@ -85,6 +85,7 @@ public:
                          ani_object aniPresentation, ani_object aniAcrossDisplay);
     static void SetRotationLocked(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean locked);
     static ani_boolean GetRotationLocked(ani_env* env, ani_object obj, ani_long nativeObj);
+    static ani_boolean IsInFreeWindowMode(ani_env* env, ani_object obj, ani_long nativeObj);
 
     /*
      * Window Layout
@@ -160,6 +161,7 @@ private:
         std::map<WindowType, SystemBarProperty>& systemBarProperties, sptr<Window> windowToken);
     void OnSetRotationLocked(ani_env* env, ani_boolean locked);
     bool OnGetRotationLocked(ani_env* env);
+    bool OnIsInFreeWindowMode(ani_env* env);
 
     /*
      * Window Layout

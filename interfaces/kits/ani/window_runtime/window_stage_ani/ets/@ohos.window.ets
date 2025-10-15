@@ -1975,6 +1975,7 @@ export class WindowInternal implements Window {
     private native globalDisplayToClient(nativeObj: long, globalDisplayX: int, globalDisplayY: int): Position;
     private native setRotationLocked(nativeObj: long, locked: boolean): void;
     private native getRotationLocked(nativeObj: long): boolean;
+    private native getRotationLocked(nativeObj: long): boolean;
 
     public static transferStatic(input: Any): Object {
       return WindowInternal.nativeTransferStatic(ESValue.wrap(input));
@@ -2893,6 +2894,18 @@ export class WindowInternal implements Window {
     public getRotationLocked(): boolean {
       return this.getRotationLocked(this.nativeObj);
     }
+
+    public getRotationLocked(): boolean {
+      return this.getRotationLocked(this.nativeObj);
+    }
+
+        public getRotationLocked(): boolean {
+      return this.getRotationLocked(this.nativeObj);
+    }
+
+        public getRotationLocked(): boolean {
+      return this.getRotationLocked(this.nativeObj);
+    }
 }
 
 export interface Window {
@@ -2990,6 +3003,7 @@ export interface Window {
     clientToGlobalDisplay(winX: int, winY: int): Promise<Position>;
     globalDisplayToClient(globalDisplayX: int, globalDisplayY: int): Promise<Position>;
     setRotationLocked(locked: boolean): Promise<void>;
+    getRotationLocked(): boolean;
     getRotationLocked(): boolean;
 }
 
