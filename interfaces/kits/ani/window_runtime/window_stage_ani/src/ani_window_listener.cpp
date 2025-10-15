@@ -722,30 +722,23 @@ void AniWindowListener::OnWindowStatusDidChange(WindowStatus status)
         AppExecFwk::EventQueue::Priority::HIGH);
 }
 
-void AniWindowListener::OnWindowStatusDidChange(WindowStatus status)
+void AniWindowListener::OnFreeWindowModeChange(bool isInFreeWindowMode)
 {
-    TLOGI(WmsLogTag::WMS_LAYOUT, "[ANI] status:%{public}u", status);
-    auto task = [self = weakRef_, status, vm = vm_] () {
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    auto task = [self = weakRef_, eng = env_, isInFreeWindowMode] {
         auto thisListener = self.promote();
-        if (thisListener == nullptr || vm == nullptr || thisListener->aniCallback_ == nullptr) {
-            TLOGNE(WmsLogTag::WMS_LAYOUT, "[ANI]this listener, vm or callback is nullptr");
+        if (thisListener == nullptr || eng == nullptr || thisListener->aniCallback_ == nullptr) {
+            TLOGE(WmsLogTag::DEFAULT, "[ANI]this listener, eng or callback is nullptr");
             return;
         }
-        ani_env* env = nullptr;
-        ani_status ret = vm->GetEnv(ANI_VERSION_1, &env);
-        if (ret != ANI_OK || env == nullptr) {
-            TLOGNE(WmsLogTag::WMS_LAYOUT, "[ANI]get env failed, ret:%{public}u", ret);
-            return;
-        }
-        AniWindowUtils::CallAniFunctionVoid(env, "@ohos.window.window", "runWindowStatusDidChangeCallback",
-            nullptr, thisListener->aniCallback_, static_cast<ani_int>(status));
+        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos/window/window;", "runWindowListenerBooleanArgCallback",
+            nullptr, thisListener->aniCallback_, ani_boolean(isInFreeWindowMode));
     };
     if (!eventHandler_) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "get main event handler failed!");
+        TLOGE(WmsLogTag::DEFAULT, "get main event handler failed!");
         return;
     }
-    eventHandler_->PostTask(task, "wms:AniWindowListener::WindowStatusDidChangeCallback", 0,
-        AppExecFwk::EventQueue::Priority::HIGH);
+    eventHandler_->PostTask(task, __func__, 0, AppExecFwk::EventQueue::Priority::IMMEDIATE);
 }
 } // namespace Rosen
 } // namespace OHOS

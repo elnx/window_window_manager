@@ -1975,7 +1975,7 @@ export class WindowInternal implements Window {
     private native globalDisplayToClient(nativeObj: long, globalDisplayX: int, globalDisplayY: int): Position;
     private native setRotationLocked(nativeObj: long, locked: boolean): void;
     private native getRotationLocked(nativeObj: long): boolean;
-    private native getRotationLocked(nativeObj: long): boolean;
+    private native isInFreeWindowMode(nativeObj: long): boolean;
 
     public static transferStatic(input: Any): Object {
       return WindowInternal.nativeTransferStatic(ESValue.wrap(input));
@@ -2895,16 +2895,18 @@ export class WindowInternal implements Window {
       return this.getRotationLocked(this.nativeObj);
     }
 
-    public getRotationLocked(): boolean {
-      return this.getRotationLocked(this.nativeObj);
+    public isInFreeWindowMode(): boolean {
+      return this.isInFreeWindowMode(this.nativeObj);
     }
 
-        public getRotationLocked(): boolean {
-      return this.getRotationLocked(this.nativeObj);
+    public onFreeWindowModeChange(callback: Callback<boolean>): void {
+      let type = "FreeWindowModeChange";
+      this.onSync(this.nativeObj, type, callback);
     }
 
-        public getRotationLocked(): boolean {
-      return this.getRotationLocked(this.nativeObj);
+    public offFreeWindowModeChange(callback?: Callback<boolean>): void {
+      let type = "FreeWindowModeChange";
+      this.offSync(this.nativeObj, type, callback);
     }
 }
 
@@ -3004,7 +3006,9 @@ export interface Window {
     globalDisplayToClient(globalDisplayX: int, globalDisplayY: int): Promise<Position>;
     setRotationLocked(locked: boolean): Promise<void>;
     getRotationLocked(): boolean;
-    getRotationLocked(): boolean;
+    isInFreeWindowMode(): boolean;
+    onFreeWindowModeChange(callback: Callback<boolean>): void;
+    offFreeWindowModeChange(callback?: Callback<boolean>): void;
 }
 
 export native function CreateWindowStage(scene: long): WindowStageInternal;

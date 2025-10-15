@@ -2818,42 +2818,24 @@ static ani_object WindowGlobalDisplayToClient(ani_env* env, ani_object obj, ani_
         });
 }
 
-static ani_object WindowClientToGlobalDisplay(ani_env* env, ani_object obj, ani_long nativeObj,
-                                              ani_int winX, ani_int winY)
+ani_boolean AniWindow::IsInFreeWindowMode(ani_env* env, ani_object obj, ani_long nativeObj)
 {
-    using namespace OHOS::Rosen;
-    TLOGI(WmsLogTag::WMS_LAYOUT, "[ANI]");
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
-    if (!aniWindow || !aniWindow->GetWindow()) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "[ANI] windowToken is nullptr");
-        return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
-    }
-    return aniWindow->HandlePositionTransform(env, winX, winY,
-        [](const OHOS::sptr<Window>& window, const Position& inPos, Position& outPos) {
-            if (window == nullptr) {
-                return WMError::WM_ERROR_NULLPTR;
-            }
-            return window->ClientToGlobalDisplay(inPos, outPos);
-        });
+    return aniWindow != nullptr ? static_cast<ani_boolean>(aniWindow->OnIsInFreeWindowMode(env)) :
+        static_cast<ani_boolean>(false);
 }
 
-static ani_object WindowGlobalDisplayToClient(ani_env* env, ani_object obj, ani_long nativeObj,
-                                              ani_int globalDisplayX, ani_int globalDisplayY)
+bool AniWindow::OnIsInFreeWindowMode(ani_env* env)
 {
-    using namespace OHOS::Rosen;
-    TLOGI(WmsLogTag::WMS_LAYOUT, "[ANI]");
-    AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
-    if (!aniWindow || !aniWindow->GetWindow()) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "[ANI] windowToken is nullptr");
-        return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+    TLOGI(WmsLogTag::DEFAULT, "OnIsInFreeWindowMode [ANI]");
+    auto window = GetWindow();
+    if (window == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] window is nullptr");
+        return false;
     }
-    return aniWindow->HandlePositionTransform(env, globalDisplayX, globalDisplayY,
-        [](const OHOS::sptr<Window>& window, const Position& inPos, Position& outPos) {
-            if (window == nullptr) {
-                return WMError::WM_ERROR_NULLPTR;
-            }
-            return window->GlobalDisplayToClient(inPos, outPos);
-        });
+    TLOGI(WmsLogTag::DEFAULT, "[ANI] Window IsInFreeWindowMode end");
+    return window->IsPcOrPadFreeMultiWindowMode();
 }
 
 ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
