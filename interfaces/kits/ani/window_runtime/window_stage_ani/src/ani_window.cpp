@@ -2884,7 +2884,7 @@ static ani_object WindowGlobalDisplayToClient(ani_env* env, ani_object obj, ani_
         });
 }
 
-ani_boolean IsInFreeWindowMode(ani_env* env, ani_object obj, ani_long nativeObj)
+static ani_boolean IsInFreeWindowMode(ani_env* env, ani_object obj, ani_long nativeObj)
 {
     using namespace OHOS::Rosen;
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
