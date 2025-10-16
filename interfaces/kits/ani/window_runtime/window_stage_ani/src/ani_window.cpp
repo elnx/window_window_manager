@@ -1617,6 +1617,32 @@ ani_object AniWindow::Snapshot(ani_env* env)
     return nativePixelMap;
 }
 
+ani_object AniWindow::SnapshotSync(ani_env* env)
+{
+    if (windowToken_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] windowToken_ is nullptr");
+        return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+    }
+    std::shared_ptr<Media::PixelMap> pixelMap = nullptr;
+    auto retCode = windowToken_->Snapshot(pixelMap);
+    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(retCode);
+    if (ret != WmErrorCode::WM_OK || pixelMap == nullptr) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] winId: %{public}u snapshot end, retCode: %{public}d",
+            windowToken_->GetWindowId(), static_cast<int32_t>(retCode));
+        return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+    }
+    auto nativePixelMap = Media::PixelMapTaiheAni::CreateEtsPixelMap(env, pixelMap);
+    if (nativePixelMap == nullptr) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] create ets pixel map error, winId: %{public}u",
+            windowToken_->GetWindowId());
+        return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+    }
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "Window [%{public}u, %{public}s], WxH=%{public}dx%{public}d",
+        windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str(),
+        pixelMap->GetWidth(), pixelMap->GetHeight());
+    return nativePixelMap;
+}
+
 void AniWindow::HideNonSystemFloatingWindows(ani_env* env, ani_boolean shouldHide)
 {
     if (windowToken_ == nullptr) {
@@ -2521,6 +2547,18 @@ static ani_object Snapshot(ani_env* env, ani_object obj, ani_long nativeObj)
     return aniWindow->Snapshot(env);
 }
 
+static ani_object SnapshotSync(ani_env* env, ani_object obj, ani_long nativeObj)
+{
+    using namespace OHOS::Rosen;
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "[ANI]");
+    AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
+    if (aniWindow == nullptr) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] aniWindow is nullptr");
+        return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+    }
+    return aniWindow->SnapshotSync(env);
+}
+
 static void HideNonSystemFloatingWindows(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean shouldHide)
 {
     using namespace OHOS::Rosen;
@@ -2864,6 +2902,8 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void *>(WindowSetSpecificSystemBarEnabled)},
         ani_native_function {"snapshot", "J:L@ohos/multimedia/image/image/PixelMap;",
             reinterpret_cast<void *>(Snapshot)},
+        ani_native_function {"snapshotSync", "J:lC{@ohos.multimedia.image.image.PixelMap}",
+            reinterpret_cast<void *>(SnapshotSync)},
         ani_native_function {"hideNonSystemFloatingWindows", "JZ:V",
             reinterpret_cast<void *>(HideNonSystemFloatingWindows)},
         ani_native_function {"setWindowColorSpaceSync", "JI:V",

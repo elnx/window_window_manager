@@ -655,6 +655,21 @@ export enum OcclusionState {
     FULL_OCCLUSION = 2
 }
 
+export enum GlobalWindowMode {
+    FULLSCREEN = 1,
+    SPLIT = 1 << 1,
+    FLOAT = 1 << 2,
+    PIP = 1 << 3
+}
+
+export enum ScreenshotEventType {
+    SYSTEM_SCREENSHOT = 0,
+    SYSTEM_SCREENSHOT_ABORT = 1,
+    SCROLL_SHOT_START = 2,
+    SCROLL_SHOT_END = 3,
+    SCROLL_SHOT_ABORT = 4
+}
+
 export enum WindowStageEventType {
     SHOWN = 1,
     ACTIVE = 2,
@@ -1926,6 +1941,7 @@ export class WindowInternal implements Window {
     private native setWindowSystemBarProperties(nativeObj: long, systemBarProperties: SystemBarProperties): int;
     private native setSpecificSystemBarEnabled(nativeObj: long, name: String, enable: boolean, enableAnimation: boolean): int;
     private native snapshot(nativeObj: long): image.PixelMap;
+    private native snapshotSync(nativeObj: long): image.PixelMap;
     private native hideNonSystemFloatingWindows(nativeObj: long, shouldHide: boolean): void;
     private native opacity(nativeObj: long, opacity: double): void;
     private native scale(nativeObj: long, scaleOptions: ScaleOptions): void;
@@ -2211,6 +2227,10 @@ export class WindowInternal implements Window {
       }).catch((err: NullishType) => {
         callback(err as BusinessError, undefined);
       });
+    }
+
+    public snapshotSync(): image.PixelMap {
+      return this.snapshotSync(this.nativeObj);
     }
 
     public hideNonSystemFloatingWindows(shouldHide: boolean): Promise<void> {
@@ -2920,6 +2940,7 @@ export interface Window {
     setSpecificSystemBarEnabled(name: String, enable: boolean, enableAnimation?: boolean): Promise<void>;
     snapshot(): Promise<image.PixelMap>;
     snapshot(callback: AsyncCallback<image.PixelMap | undefined>): void;
+    snapshotSync(): image.PixelMap;
     hideNonSystemFloatingWindows(shouldHide: boolean): Promise<void>;
     hideNonSystemFloatingWindows(shouldHide: boolean, callback: AsyncCallback<void>): void;
     setWindowColorSpace(colorSpace: ColorSpace): Promise<void>;
@@ -3008,6 +3029,12 @@ native function findWindowSync(nativeObj: long, name: string): Window;
 native function onSync(nativeObj: long, type: string, callback: object): void;
 native function offSync(nativeObj: long, type: string, callback?: object): void;
 native function createWindowSync(nativeObj: long, config: Configuration): Window;
+native function setWatermarkImageForAppWindowsSync(nativeObj: long, pixelMap: image.PixelMap | undefined): void;
+native function getTopNavDestinationNameSync(nativeObj: long, windowId: int): string;
+native function getGlobalWindowModeSync(nativeObj: long, displayId?: long): int;
+native function setStartWindowBackgroundColorSync(nativeObj: long, moduleName: string, abilityName: string,
+  color: ColorMetrics): void;
+native function notifyScreenshotEventSync(nativeObj: long, eventType: ScreenshotEventType): void;
 native function shiftAppWindowFocusSync(nativeObj: long, sourceWindowId: int, targetWindowId: int): void;
 native function setWindowLayoutMode(nativeObj: long, mode: WindowLayoutMode): void;
 
@@ -3054,6 +3081,67 @@ export function createWindow(config: Configuration, callback: AsyncCallback<Wind
     }).catch((err: NullishType) => {
         callback(err as BusinessError, new WindowInternal());
     });
+}
+
+export function setWatermarkImageForAppWindows(pixelMap: image.PixelMap | undefined): Promise<void> {
+  return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+      taskpool.execute((): void => {
+          return setWatermarkImageForAppWindowsSync(nativeObj, pixelMap);
+      }).then((ret: NullishType) => {
+          resolve(undefined);
+      }).catch((err: NullishType) => {
+          reject(err as BusinessError);
+      });
+  });
+}
+
+export function getTopNavDestinationName(windowId: int): Promise<string> {
+  return new Promise<string>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): => {
+      taskpool.execute((): string => {
+          return getTopNavDestinationNameSync(nativeObj, windowId);
+      }).then((ret: NullishType) => {
+          resolve(undefined);
+      }).catch((err: NullishType) => {
+          reject(err as BusinessError);
+      });
+  });
+}
+
+export function getGlobalWindowMode(displayId?: long): Promise<int> {
+  return new Promise<int>((resolve: (value: int) => void, reject: (error: BusinessError) => void): => {
+      taskpool.execute((): string => {
+          return getGlobalWindowModeSync(nativeObj, displayId);
+      }).then((ret: NullishType) => {
+          resolve(undefined);
+      }).catch((err: NullishType) => {
+          reject(err as BusinessError);
+      });
+  });
+}
+
+export function setStartWindowBackgroundColor(moduleName: string, abilityName: string,
+  color: ColorMetrics): Promise<void> {
+  return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+      taskpool.execute((): void => {
+          return setStartWindowBackgroundColorSync(nativeObj, moduleName, abilityName, color);
+      }).then((ret: NullishType) => {
+          resolve(undefined);
+      }).catch((err: NullishType) => {
+          reject(err as BusinessError);
+      });
+  });
+}
+
+export function notifyScreenshotEvent(eventType: ScreenshotEventType): Promise<void> {
+  return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+      taskpool.execute((): void => {
+          return notifyScreenshotEventSync(nativeObj, eventType);
+      }).then((ret: NullishType) => {
+          resolve(undefined);
+      }).catch((err: NullishType) => {
+          reject(err as BusinessError);
+      });
+  });
 }
 
 export function minimizeAll(id: long): Promise<void> {

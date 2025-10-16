@@ -200,6 +200,125 @@ ani_ref AniWindowManager::CreateWindow(ani_env* env, ani_long nativeObj, ani_obj
     return aniWindowManager != nullptr ? aniWindowManager->OnCreateWindow(env, configuration) : nullptr;
 }
 
+void AniWindowManager::SetWatermarkImageForAppWindows(ani_env* env, ani_long nativeObj, ani_object pixelMap)
+{
+    AniWindowManager* aniWindowManager = reinterpret_cast<AniWindowManager*>(nativeObj);
+    if (aniWindowManager != nullptr) {
+        aniWindowManager->OnSetWatermarkImageForAppWindows(env, pixelMap);
+    } else {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] aniWindowManager is nullptr");
+    }
+}
+
+void AniWindowManager::OnSetWatermarkImageForAppWindows(ani_env* env, ani_object pixelMap)
+{
+    auto retCode = SingletonContainer::Get<WindowManager>().SetWatermarkImageForApp(pixelMap);
+    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(retCode);
+    if (ret != WmErrorCode::WM_OK) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] retCode: %{public}d", static_cast<int32_t>(retCode));
+        AniWindowUtils::AniThrowError(env, ret, "setWatermarkImageForAppWindowsSync failed.");
+    }
+}
+
+ani_object AniWindowManager::GetTopNavDestinationName(ani_env* env, ani_long nativeObj, ani_int windowId)
+{
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "[ANI]");
+    AniWindowManager* aniWindowManager = reinterpret_cast<AniWindowManager*>(nativeObj);
+    return aniWindowManager != nullptr ? aniWindowManager->OnGetTopNavDestinationName(env, windowId) : nullptr;
+}
+
+ani_object AniWindowManager::OnGetTopNavDestinationName(ani_env* env, ani_int windowId)
+{
+    std::string topNavDestName;
+    auto retCode = SingletonContainer::Get<WindowManager>().GetTopNavDestinationName(windowId, topNavDestName);
+    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(retCode);
+    if (ret != WmErrorCode::WM_OK) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] winId: %{public}d, topNavDestName: %{public}s, retCode: %{public}d",
+            static_cast<int32_t>(windowId), topNavDestName.c_str(), static_cast<int32_t>(retCode));
+        return AniWindowUtils::AniThrowError(env, ret, "getTopNavDestinationNameSync failed.");
+    }
+    ani_string result;
+    AniWindowUtils::GetAniString(env, topNavDestName, &result);
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "[ANI] winId: %{public}d, topNavDestName: %{public}s",
+        static_cast<int32_t>(windowId), topNavDestName.c_str());
+    return result;
+}
+
+ani_object AniWindowManager::GetGlobalWindowMode(ani_env* env, ani_long nativeObj, ani_long displayId)
+{
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "[ANI]");
+    AniWindowManager* aniWindowManager = reinterpret_cast<AniWindowManager*>(nativeObj);
+    return aniWindowManager != nullptr ? aniWindowManager->OnGetGlobalWindowMode(env, displayId) : nullptr;
+}
+
+ani_object AniWindowManager::OnGetGlobalWindowMode(ani_env* env, ani_long displayId)
+{
+    GlobalWindowMode globalWinMode = GlobalWindowMode::UNKNOWN;
+    auto retCode = SingletonContainer::Get<WindowManager>().GetGlobalWindowMode(displayId, globalWinMode);
+    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(retCode);
+    if (ret != WmErrorCode::WM_OK) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "globalWinMode: %{public}u, retCode: %{public}d, displayId: %{public}" PRIu64,
+            static_cast<uint32_t>(globalWinMode), static_cast<int32_t>(retCode), displayId);
+        return AniWindowUtils::AniThrowError(env, ret, "getTopNavDestinationNameSync failed.");
+    }
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "globalWinMode: %{public}u, displayId: %{public}" PRIu64,
+        static_cast<uint32_t>(globalWinMode), displayId);
+    return globalWinMode;
+}
+
+void AniWindowManager::SetStartWindowBackgroundColor(ani_env* env, ani_long nativeObj, ani_string moduleName,
+    ani_string abilityName, ani_object color)
+{
+    AniWindowManager* aniWindowManager = reinterpret_cast<AniWindowManager*>(nativeObj);
+    if (aniWindowManager != nullptr) {
+        aniWindowManager->OnSetStartWindowBackgroundColor(env, moduleName, abilityName, color);
+    } else {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] aniWindowManager is nullptr");
+    }
+}
+
+void AniWindowManager::OnSetStartWindowBackgroundColor(ani_env* env, ani_string moduleName, ani_string abilityName,
+    ani_object color)
+{
+    auto retCode = SingletonContainer::Get<WindowManager>().SetStartWindowBackgroundColor(
+        moduleName, abilityName, color);
+    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(retCode);
+    if (ret != WmErrorCode::WM_OK) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] retCode: %{public}d", static_cast<int32_t>(retCode));
+        AniWindowUtils::AniThrowError(env, ret, "setStartWindowBackgroundColorSync failed.");
+    }
+}
+
+void AniWindowManager::NotifyScreenshotEvent(ani_env* env, ani_long nativeObj, ani_enum_item eventType)
+{
+    AniWindowManager* aniWindowManager = reinterpret_cast<AniWindowManager*>(nativeObj);
+    if (aniWindowManager != nullptr) {
+        aniWindowManager->OnNotifyScreenshotEvent(env, eventType);
+    } else {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] aniWindowManager is nullptr");
+    }
+}
+
+void AniWindowManager::OnNotifyScreenshotEvent(ani_env* env, ani_enum_item eventType)
+{
+    uint32_t tempEventType;
+    ani_status ani_ret = AniWindowUtils::GetEnumValue(env, eventType, tempEventType);
+    if (ani_ret != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] GetEnumValue failed, ret: %{public}d", ani_ret);
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return;
+    }
+    ScreenshotEventType screenshotEventType = static_cast<ScreenshotEventType>(tempEventType);
+    auto retCode = SingletonContainer::Get<WindowManager>().NotifyScreenshotEvent(screenshotEventType);
+    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(retCode);
+    if (ret != WmErrorCode::WM_OK) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] eventType: %{public}u, retCode: %{public}d",
+            tempEventType, static_cast<int32_t>(retCode));
+        AniWindowUtils::AniThrowError(env, ret, "notifyScreenshotEventSync failed.");
+    }
+}
+
+
 ani_ref CreateAniSystemWindow(ani_env* env, void* contextPtr, sptr<WindowOption> windowOption)
 {
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
