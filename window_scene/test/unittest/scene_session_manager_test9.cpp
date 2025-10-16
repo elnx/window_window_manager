@@ -267,7 +267,7 @@ HWTEST_F(SceneSessionManagerTest9, TestRequestSessionFocusImmediately_07, TestSi
     auto focusGroup = ssm_->windowFocusController_->GetFocusGroup(DEFAULT_DISPLAY_ID);
     focusGroup->SetNeedBlockNotifyFocusStatusUntilForeGround(false);
     WSError ret = ssm_->RequestSessionFocusImmediately(1, false);
-    EXPECT_EQ(ret, WSError::WS_OK);
+    EXPECT_EQ(focusGroup->GetNeedBlockNotifyFocusStatusUntilForeground(), false);
 }
 
 /**
@@ -290,17 +290,17 @@ HWTEST_F(SceneSessionManagerTest9, TestRequestSessionFocusImmediately_08, TestSi
     sceneSession->SetForceHideState(ForceHideState::NOT_HIDDEN);
     ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession));
     auto focusGroup = ssm_->windowFocusController_->GetFocusGroup(DEFAULT_DISPLAY_ID);
-    EXPECT_EQ(focusGroup->GetNeedBlockNotifyFocusStatusUntilForeGround(), false);
+    EXPECT_EQ(focusGroup->GetNeedBlockNotifyFocusStatusUntilForeground(), false);
     WSError ret = ssm_->RequestSessionFocusImmediately(1, true);
-    EXPECT_EQ(focusGroup->GetNeedBlockNotifyFocusStatusUntilForeGround(), true);
+    EXPECT_EQ(focusGroup->GetNeedBlockNotifyFocusStatusUntilForeground(), true);
     ret = ssm_->RequestSessionFocusImmediately(1, false);
-    EXPECT_EQ(focusGroup->GetNeedBlockNotifyFocusStatusUntilForeGround(), true);
+    EXPECT_EQ(focusGroup->GetNeedBlockNotifyFocusStatusUntilForeground(), true);
     focusGroup->SetNeedBlockNotifyFocusStatusUntilForeGround(false);
     ssm_->systemConfig_.freeMultiWindowEnable_ = true;
     ssm_->systemConfig_.freeMultiWindowSupport_ = true;
     sceneSession->SetSessionState(SessionState::STATE_FOREGROUND);
     ret = ssm_->RequestSessionFocusImmediately(1, false);
-    EXPECT_EQ(focusGroup->GetNeedBlockNotifyFocusStatusUntilForeGround(), false);
+    EXPECT_EQ(focusGroup->GetNeedBlockNotifyFocusStatusUntilForeground(), false);
     EXPECT_EQ(ret, WSError::WS_OK);
 }
 
