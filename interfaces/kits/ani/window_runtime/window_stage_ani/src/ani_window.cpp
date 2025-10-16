@@ -1462,7 +1462,7 @@ ani_ref AniWindow::GetParentWindow(ani_env *env)
         return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
     }
     sptr<Window> parentWindow = nullptr;
-    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->GetParentWindow(parentWIndow));
+    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->GetParentWindow(parentWindow));
     if (ret != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::WMS_SUB, "[ANI] get failed, result=%{public}d", ret);
         return AniWindowUtils::AniThrowError(env, ret);
@@ -2737,7 +2737,7 @@ static ani_ref GetParentWindow(ani_env* env, ani_object obj, ani_long nativeObj)
     AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
     if (aniWindow == nullptr || aniWindow->GetWindow() == nullptr) {
         TLOGE(WmsLogTag::WMS_SUB, "[ANI] windowToken is nullptr");
-        return AniWindowUtils.createAniUndefined(env);
+        return AniWindowUtils::CreateAniUndefined(env);
     }
     return aniWindow->GetParentWindow(env);
 }
