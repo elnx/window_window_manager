@@ -247,7 +247,7 @@ HWTEST_F(SceneSessionManagerTest9, TestRequestSessionFocusImmediately_06, TestSi
 
 /**
  * @tc.name: TestRequestSessionFocusImmediately_07
- * @tc.desc: Test RequestSessionFocusImmediately with PCMode
+ * @tc.desc: Test RequestSessionFocusImmediately with System window
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest9, TestRequestSessionFocusImmediately_07, TestSize.Level1)
@@ -258,16 +258,14 @@ HWTEST_F(SceneSessionManagerTest9, TestRequestSessionFocusImmediately_07, TestSi
     SessionInfo sessionInfo;
     sessionInfo.bundleName_ = "SceneSessionManagerTest9";
     sessionInfo.abilityName_ = "TestRequestSessionFocusImmediately_07";
-    sessionInfo.isSystem_ = false;
+    sessionInfo.isSystem_ = true;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
     sceneSession->SetFocusable(true);
     sceneSession->SetFocusedOnShow(true);
     sceneSession->SetForceHideState(ForceHideState::NOT_HIDDEN);
     ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession));
     auto focusGroup = ssm_->windowFocusController_->GetFocusGroup(DEFAULT_DISPLAY_ID);
-    ssm_->systemConfig_.freeMultiWindowSupport_ = true;
-    ssm_->systemConfig_.freeMultiWindowEnable_ = true;
-    sceneSession->SetSessionState(SessionState::STATE_FOREGROUND);
+    focusGroup->SetNeedBlockNotifyFocusStatusUntilForeGround(false);
     WSError ret = ssm_->RequestSessionFocusImmediately(1, false);
     EXPECT_EQ(ret, WSError::WS_OK);
 }
@@ -298,8 +296,8 @@ HWTEST_F(SceneSessionManagerTest9, TestRequestSessionFocusImmediately_08, TestSi
     ret = ssm_->RequestSessionFocusImmediately(1, false);
     EXPECT_EQ(focusGroup->GetNeedBlockNotifyFocusStatusUntilForeGround(), true);
     focusGroup->SetNeedBlockNotifyFocusStatusUntilForeGround(false);
-    ssm_->systemConfig_.freeMultiWindowSupport_ = true;
     ssm_->systemConfig_.freeMultiWindowEnable_ = true;
+    ssm_->systemConfig_.freeMultiWindowSupport_ = true;
     sceneSession->SetSessionState(SessionState::STATE_FOREGROUND);
     ret = ssm_->RequestSessionFocusImmediately(1, false);
     EXPECT_EQ(focusGroup->GetNeedBlockNotifyFocusStatusUntilForeGround(), false);
