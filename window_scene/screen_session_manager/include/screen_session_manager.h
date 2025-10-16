@@ -835,6 +835,7 @@ private:
     bool isDensityDpiLoad_ = false;
     float densityDpi_ { 1.0f };
     float subDensityDpi_ { 1.0f };
+    float carDefaultDensityDpi_ { 2.0f };
     std::atomic<uint32_t> cachedSettingDpi_ {0};
     float pcModeDpi_ { 1.0f };
 
