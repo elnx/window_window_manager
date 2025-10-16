@@ -22,6 +22,7 @@
 #include "session/host/include/session.h"
 #include "session/host/include/main_session.h"
 #include "session/host/include/system_session.h"
+#include "session/screen/include/screen_session.h"
 #include <ui/rs_surface_node.h>
 #include "window_event_channel_base.h"
 #include "window_helper.h"
@@ -29,6 +30,7 @@
 #include "window_property.h"
 #include "window_session_property.h"
 #include "mock_sub_session.h"
+#include "screen_session_manager_client/include/screen_session_manager_client.h"
 
 using namespace testing;
 using namespace testing::ext;
@@ -610,6 +612,37 @@ HWTEST_F(SubSessionTest, HandleCrossMoveToSurfaceNode, TestSize.Level1)
     sceneSession->SetSurfaceNode(surfaceNode);
     sceneSession->HandleCrossMoveToSurfaceNode(rect);
     ASSERT_NE(0, sceneSession->displayIdSetDuringMoveTo_.size());
+
+    sceneSession->SetZorder(101);
+    rect = { 900, 900, 800, 800 };
+    surfaceNode->SetPositionZ(0);
+    // Constructing screen rect information
+    auto screenId = 1001;
+    SceneSession->GetSessionProperty()->SetDisplayId(screenId);
+    ScreenProperty screenProperty;
+    screenProperty.SetStartX(1000);
+    screenProperty.SetStartY(1000);
+    screenProperty.SetBounds({{0, 0, 1000, 1000}, 10.0f, 10.0f});
+    screenProperty.SetScreenType(ScreenType::REAL);
+    sptr<ScreenSession> screenSession =
+        sptr<ScreenSession>::MakeSptr(screenId, screenProperty, screenId);
+    ASSERT_NE(screenSession, nullptr);
+    ScreenSessionManagerClient::GetInstance().screenSessionMap_.emplace(screenId, screenSession);
+    // Set screen type
+    screenSession->GetScreenProperty().SetScreenType(ScreenType::REAL);
+    // test can not find drag move mounted node
+    sceneSession->HandleCrossMoveToSurfaceNode(rect);
+    EXPECT_EQ(surfaceNode->GetStagingProperties().GetPositionZ(), 0);
+    // Register Lookup Node Function
+    sceneSession->SetFindScenePanelRsNodeByZOrderFunc([this](uint64_t screenId, uint32_t targetZOrder) {
+        return CreateRSSurfaceNode();
+    });
+    // test find drag move mounted node
+    int32_t curCloneNodeCount = sceneSession->cloneNodeCount_;
+    sceneSession->displayIdsetDuringMoveTo_.clear();
+    sceneSession->HandleCrossMoveToSurfaceNode(rect);
+    EXPECT_EQ(sceneSession->cloneNodeCount_, curCloneNodeCount + 1);
+    ScreenSessionManagerClient::GetInstance().screenSessionMap_.clear();
 }
 
 /**
@@ -640,6 +673,49 @@ HWTEST_F(SubSessionTest, AddSurfaceNodeToScreen, TestSize.Level1)
     sceneSession->SetScreenId(0);
     sceneSession->AddSurfaceNodeToScreen(0);
     EXPECT_EQ(0, sceneSession->displayIdSetDuringMoveTo_.size());
+
+    WSRect rect = { 900, 900, 800, 800 };
+    sceneSession->SetZorder(101);
+    sceneSession->SetScreenId(0);
+    sceneSession->SetSessionRect(rect);
+    surfaceNode->SetPositionZ(0);
+    // Constructiong origin screen rect information
+    auto originScreenId = 0;
+    ScreenProperty originScreenProperty;
+    originScreenProperty.SetStartX(0);
+    originScreenProperty.SetStartY(0);
+    originScreenProperty.SetBounds({{0, 0, 1000, 1000}, 10.0f, 10.0f});
+    originScreenProperty.SetScreenType(ScreenType::REAL);
+    sptr<ScreenSession> originScreenSession =
+        sptr<ScreenSession>::MakeSptr(originScreenId, originScreenProperty, originScreenId);
+    ASSERT_NE(originScreenSession, nullptr);
+    ScreenSessionManagerClient::GetInstance().screenSessionMap_.emplace(originScreenId, originScreenSession);
+    // Constructing target screen rect information
+    auto screenId = 1001;
+    ScreenProperty screenProperty;
+    screenProperty.SetStartX(1000);
+    screenProperty.SetStartY(1000);
+    screenProperty.SetBounds({{0, 0, 1000, 1000}, 10.0f, 10.0f});
+    screenProperty.SetScreenType(ScreenType::REAL);
+    sptr<ScreenSession> screenSession =
+        sptr<ScreenSession>::MakeSptr(screenId, screenProperty, screenId);
+    ASSERT_NE(screenSession, nullptr);
+    ScreenSessionManagerClient::GetInstance().screenSessionMap_.emplace(screenId, screenSession);
+    // Set screen type
+    screenSession->GetScreenProperty().SetScreenType(ScreenType::REAL);
+    // test can not find drag move mounted node
+    sceneSession->AddSurfaceNodeToScreen(100);
+    EXPECT_EQ(surfaceNode->GetStagingProperties().GetPositionZ(), 0);
+    // Register Lookup Node Function
+    sceneSession->SetFindScenePanelRsNodeByZOrderFunc([this](uint64_t screenId, uint32_t targetZOrder) {
+        return CreateRSSurfaceNode();
+    });
+    // test find drag move mounted node
+    int32_t curCloneNodeCount = sceneSession->cloneNodeCount_;
+    sceneSession->displayIdsetDuringMoveTo_.clear();
+    sceneSession->AddSurfaceNodeToScreen(100);
+    EXPECT_EQ(sceneSession->cloneNodeCount_, curCloneNodeCount + 2);
+    ScreenSessionManagerClient::GetInstance().screenSessionMap_.clear();
 }
 
 /**
@@ -665,6 +741,32 @@ HWTEST_F(SubSessionTest, RemoveSurfaceNodeFromScreen, TestSize.Level1)
     sceneSession->displayIdSetDuringMoveTo_.insert(888);
     sceneSession->RemoveSurfaceNodeFromScreen();
     EXPECT_EQ(0, sceneSession->cloneNodeCount_);
+
+    // Constructing screen rect information
+    auto screenId = 1001;
+    ScreenProperty screenProperty;
+    screenProperty.SetStartX(1000);
+    screenProperty.SetStartY(1000);
+    screenProperty.SetBounds({{0, 0, 1000, 1000}, 10.0f, 10.0f});
+    screenProperty.SetScreenType(ScreenType::REAL);
+    sptr<ScreenSession> screenSession =
+        sptr<ScreenSession>::MakeSptr(screenId, screenProperty, screenId);
+    ASSERT_NE(screenSession, nullptr);
+    ScreenSessionManagerClient::GetInstance().screenSessionMap_.emplace(screenId, screenSession);
+    sceneSession->displayIdSetDuringMoveTo_.insert(screenId);
+    int32_t curCloneNodeCount = sceneSession->cloneNodeCount_;
+    sceneSession->SetFindScenePanelRsNodeByZOrderFunc([](uint64_t screenId, uint32_t targetZOrder) {
+        return nullptr;
+    });
+    sceneSession->RemoveSurfaceNodeFromScreen();
+    EXPECT_EQ(sceneSession->cloneNodeCount_, curCloneNodeCount);
+    // Register Lookup Node Function
+    sceneSession->SetFindScenePanelRsNodeByZOrderFunc([this](uint64_t screenId, uint32_t targetZOrder) {
+        return CreateRSSurfaceNode();
+    });
+    sceneSession->RemoveSurfaceNodeFromScreen();
+    EXPECT_EQ(sceneSession->cloneNodeCount_, curCloneNodeCount - 1);
+    ScreenSessionManagerClient::GetInstance().screenSessionMap_.clear();
 }
 
 /**
