@@ -8427,6 +8427,7 @@ int32_t SceneSessionManager::NotifyRssThawApp(const int32_t uid, const std::stri
     payload.emplace("bundleName", bundleName);
     payload.emplace("reason", reason);
     nlohmann::json reply;
+    HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "ssm:NotifyRssThawApp_%d", uid);
     return ResourceSchedule::ResSchedClient::GetInstance().ReportSyncEvent(resType, 0, payload, reply);
 }
 
