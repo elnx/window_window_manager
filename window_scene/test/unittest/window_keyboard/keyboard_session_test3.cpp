@@ -220,11 +220,11 @@ HWTEST_F(KeyboardSessionTest3, UseFocusIdIfCallingSessionIdInvalid001, TestSize.
     // calling session is valid, neither condition is true
     sceneSession->persistentId_ = 999;
     keyboardSession->GetSessionProperty()->SetCallingSessionId(1234); // initial value, to be replaced
-    constexpr auto FOCUSED_SESSION_ID = 4444;
-    keyboardSession->keyboardCallback_->onGetFocusedSessionId = []() -> int32_t { return FOCUSED_SESSION_ID; };
+    constexpr auto myFocusedSessionId = 4444;
+    keyboardSession->keyboardCallback_->onGetFocusedSessionId = []() -> int32_t { return myFocusedSessionId; };
     keyboardSession->keyboardCallback_->onGetSceneSession =
         [sceneSession](uint32_t callingSessionId) -> sptr<SceneSession> {
-            if (callingSessionId == 999 || callingSessionId == FOCUSED_SESSION_ID) {
+            if (callingSessionId == 999 || callingSessionId == myFocusedSessionId) {
                 return sceneSession;
             }
             return nullptr;
