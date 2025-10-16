@@ -44,6 +44,7 @@ public:
 
 private:
     static constexpr uint32_t WAIT_SYNC_IN_NS = 200000;
+    RSSurfaceNode::SharedPtr CreateRSSurfaceNode();
 };
 
 sptr<SceneSessionManager> SceneSessionManagerLayoutTest::ssm_ = nullptr;
@@ -67,6 +68,14 @@ void SceneSessionManagerLayoutTest::TearDown()
 {
     usleep(WAIT_SYNC_IN_NS);
     ssm_->sceneSessionMap_.clear();
+}
+
+RSSurfaceNode::SharedPtr SceneSessionManagerLayoutTest::CreateRSSurfaceNode()
+{
+    struct RSSurfaceNodeConfig rsSurfaceNodeConfig;
+    rsSurfaceNodeConfig.SurfaceNodeName = "WindowSessionTestSurfaceNode";
+    auto surfaceNode = RSSurfaceNode::Create(rsSurfaceNodeConfig);
+    return surfaceNode;
 }
 
 namespace {
@@ -454,7 +463,9 @@ HWTEST_F(SceneSessionManagerLayoutTest, GetAllWindowLayoutInfo, TestSize.Level1)
     hookWindowInfo.enableHookWindow = true;
     hookWindowInfo.widthHookRatio = 1.0f;
     ssm_->appHookWindowInfoMap_[bundleName] = hookWindowInfo;
-
+    sceneSession->SetFindScenePanelRsNodeByZOrderFunc([this](uint64_t screenId, uint32_t targetZOrder) {
+        return CreateRSSurfaceNode();
+    });
     std::vector<sptr<WindowLayoutInfo>> info;
     ssm_->GetAllWindowLayoutInfo(TEST_DISPLAY_ID, info);
     ASSERT_NE(info.size(), 0);

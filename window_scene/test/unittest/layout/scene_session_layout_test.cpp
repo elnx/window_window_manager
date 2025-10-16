@@ -59,7 +59,7 @@ void SceneSessionLayoutTest::SetUp()
 
 void SceneSessionLayoutTest::TearDown() {}
 
-RSSurfaceNode::SharedPtr MainSessionLayoutTest::CreateRSSurfaceNode()
+RSSurfaceNode::SharedPtr SceneSessionLayoutTest::CreateRSSurfaceNode()
 {
     struct RSSurfaceNodeConfig rsSurfaceNodeConfig;
     rsSurfaceNodeConfig.SurfaceNodeName = "WindowSessionTestSurfaceNode";
@@ -1164,7 +1164,6 @@ HWTEST_F(SceneSessionLayoutTest, GetWindowDragMoveMountedNode01, TestSize.Level1
     rsNode = session->GetWindowDragMoveMountedNode(0, 0);
     EXPECT_NE(rsNode, nullptr);
 }
-
 } // namespace
 } // namespace Rosen
 } // namespace OHOS
