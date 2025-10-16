@@ -422,6 +422,14 @@ ani_object AniWindowUtils::CreateAniWindowLimits(ani_env* env, const WindowLimit
         return AniWindowUtils::CreateAniUndefined(env);
     }
 
+    ani_enum_item pixelUnitItem;
+    std::string itemName = windowLimits.pixelUnit_ == PixelUnit::PX ? "PX" : "VP";
+    ret = env->Enum_GetEnumItemByName(pixelUnit, itemName.c_str(), &pixelUnitItem);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Enum_GetEnumItemByName failed");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+
     CallAniMethodVoid(env, aniLimits, aniClass, "<set>maxWidth", nullptr,
         CreateBaseTypeObject<int>(env, windowLimits.maxWidth_));
     CallAniMethodVoid(env, aniLimits, aniClass, "<set>maxHeight", nullptr,
@@ -430,6 +438,7 @@ ani_object AniWindowUtils::CreateAniWindowLimits(ani_env* env, const WindowLimit
         CreateBaseTypeObject<int>(env, windowLimits.minWidth_));
     CallAniMethodVoid(env, aniLimits, aniClass, "<set>minHeight", nullptr,
         CreateBaseTypeObject<int>(env, windowLimits.minHeight_));
+    CallAniMethodVoid(env, aniLimits, aniClass, "<set>pixelUnit", nullptr, pixelUnitItem);
     return aniLimits;
 }
 
@@ -1275,10 +1284,27 @@ WindowLimits AniWindowUtils::ParseWindowLimits(ani_env* env, ani_object aniWindo
         }
     };
 
+    auto getAndAssignUnit = [&](const char* name, PixelUnit& field) {
+        uint32_t unitValue;
+        ani_ref unitValueObject;
+        ani_boolean isUndefined;
+        env->Object_GetPropertyByName_Ref(aniWindowLimits, name, &unitValueObject);
+        env->Reference_IsUndefined(unitValueObject, &isUndefined);
+        if (isUndefined) {
+            field = PixelUnit::PX;
+            return;
+        }
+        ani_status ret = AniWindowUtils::GetEnumValue(env,static_cast<ani_enum_item>(unitValueObject), unitValue);
+        if (ret == ANI_OK) {
+            field = static_cast<PixelUnit>(unitValue);
+        }
+    };
+
     getAndAssign("maxWidth", windowLimits.maxWidth_);
     getAndAssign("maxHeight", windowLimits.maxHeight_);
     getAndAssign("minWidth", windowLimits.minWidth_);
     getAndAssign("minHeight", windowLimits.minHeight_);
+    getAndAssignUnit("pixelUnit", windowLimits.pixelUnit_);
     return windowLimits;
 }
 
