@@ -110,7 +110,7 @@ public:
     void SetIsAppSupportPhoneInPc(bool isSupportPhone);
     void SetIsPcAppInPad(bool isPcAppInLargeScreenDevice);
     void SetIsAtomicService(bool isAtomicService);
-    
+
     /*
      * Window Immersive
      */
@@ -592,7 +592,7 @@ private:
      */
     std::unordered_map<WindowTransitionType, std::shared_ptr<TransitionAnimation>> transitionAnimationConfig_;
 };
- 
+
 class CompatibleModeProperty : public Parcelable {
 public:
     void SetIsAdaptToImmersive(bool isAdaptToImmersive);
@@ -935,6 +935,11 @@ struct SystemSessionConfig : public Parcelable {
     bool IsPcOrPcMode() const
     {
         return IsPcWindow() || (IsPadWindow() && IsFreeMultiWindowMode());
+    }
+
+    bool IsSupportPCMode() const
+    {
+        return IsPcWindow() || IsFreeMultiWindowMode();
     }
 };
 } // namespace Rosen
