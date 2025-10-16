@@ -10349,7 +10349,7 @@ WMError SceneSessionManager::FlushSessionBlackListInfoMapWhenAdd(ScreenId screen
     auto screenBlackListInfo = screenRSBlackListConfigMap_[screenId];
     for (const auto& info : sessionRSBlackListConfigSet_) {
         if (screenBlackListInfo.find({ .privacyWindowTag = info.privacyWindowTag }) != screenBlackListInfo.end()) {
-            sessionBlackListInfoMap_[screenId].insert(info);   
+            sessionBlackListInfoMap_[screenId].insert(info);
         }
     }
     UpdateVirtualScreenBlackList(screenId);
