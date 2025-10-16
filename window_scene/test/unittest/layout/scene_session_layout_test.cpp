@@ -59,7 +59,7 @@ void SceneSessionLayoutTest::SetUp()
 
 void SceneSessionLayoutTest::TearDown() {}
 
-RSSurfaceNode::SharedPtr MainSessionLayoutTest::CreateRSSurfaceNode()
+RSSurfaceNode::SharedPtr SceneSessionLayoutTest::CreateRSSurfaceNode()
 {
     struct RSSurfaceNodeConfig rsSurfaceNodeConfig;
     rsSurfaceNodeConfig.SurfaceNodeName = "WindowSessionTestSurfaceNode";
@@ -1156,15 +1156,14 @@ HWTEST_F(SceneSessionLayoutTest, GetWindowDragMoveMountedNode01, TestSize.Level1
     info.abilityName_ = "GetWindowDragMoveMountedNode";
     info.bundleName_ = "GetWindowDragMoveMountedNode";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    auto rsNode = session->GetWindowDragMoveMountedNode(std::numeric_limits<uint32_t>::max(), 0);
+    auto rsNode = sceneSession->GetWindowDragMoveMountedNode(std::numeric_limits<uint32_t>::max(), 0);
     EXPECT_EQ(rsNode, nullptr);
     sceneSession->SetFindScenePanelRsNodeByZOrderFunc([this](uint64_t screenId, uint32_t targetZOrder) {
         return CreateRSSurfaceNode();
     });
-    rsNode = session->GetWindowDragMoveMountedNode(0, 0);
+    rsNode = sceneSession->GetWindowDragMoveMountedNode(0, 0);
     EXPECT_NE(rsNode, nullptr);
 }
-
 } // namespace
 } // namespace Rosen
 } // namespace OHOS
