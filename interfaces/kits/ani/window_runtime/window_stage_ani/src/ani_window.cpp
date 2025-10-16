@@ -3039,6 +3039,10 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void *>(AniWindow::ShowWindow)},
         ani_native_function {"showWindowWithOptions", "JL@ohos/window/window/ShowWindowOptions;:V",
             reinterpret_cast<void *>(AniWindow::ShowWindowWithOptions)},
+        ani_native_function {"getParentWindow", "J:L@ohos/window/window/Window;",
+            reinterpret_cast<void *>(GetParentWindow)},
+        ani_native_function {"setParentWindow", "JD:V",
+            reinterpret_cast<void *>(SetParentWindow)},
         ani_native_function {"destroyWindowSync", nullptr,
             reinterpret_cast<void *>(AniWindow::DestroyWindow)},
         ani_native_function {"isWindowShowingSync", nullptr,
@@ -3085,11 +3089,7 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
         ani_native_function {"setRotationLocked", "JZ:V",
             reinterpret_cast<void *>(AniWindow::SetRotationLocked)},
         ani_native_function {"getRotationLocked", "J:Z",
-            reinterpret_cast<void *>(AniWindow::GetRotationLocked)},
-        ani_native_function {"getParentWindow", "J:L@ohos/window/window/Window;",
-            reinterpret_cast<void *>(GetParentWindow)},
-        ani_native_function {"setParentWindow", "JD:V",
-            reinterpret_cast<void *>(SetParentWindow)},    
+            reinterpret_cast<void *>(AniWindow::GetRotationLocked)},    
     };
     if ((ret = env->Class_BindNativeMethods(cls, methods.data(), methods.size())) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] bind window method fail %{public}u", ret);
