@@ -199,40 +199,41 @@ HWTEST_F(KeyboardSessionTest3, UseFocusIdIfCallingSessionIdInvalid001, TestSize.
             return sceneSession;
         };
     
-    // calling session is invalid, displayid mismatches, calling id == focus id
-    keyboardSession->keyboardCallback_->onGetFocusedSessionId = []() -> int32_t { return 100; };
+    // calling session is invalid, calling id == focus id
+    keyboardSession->keyboardCallback_->onGetFocusedSessionId = []() -> int32_t { return 888; };
     keyboardSession->GetSessionProperty()->SetCallingSessionId(1234);
     sceneSession->GetSessionProperty()->SetDisplayId(11111);
     keyboardSession->GetSessionProperty()->SetDisplayId(22222);
-    keyboardSession->UseFocusIdIfCallingSessionIdInvalid(100, 11111); // will return directly
+    keyboardSession->UseFocusIdIfCallingSessionIdInvalid(100); // will return directly
     auto resultId = keyboardSession->GetCallingSessionId();
-    EXPECT_EQ(resultId, 1234); // keep original value
+    EXPECT_EQ(resultId, 100); // use calling session
 
     // calling session is valid, display id matches
-    keyboardSession->keyboardCallback_->onGetFocusedSessionId = []() -> int32_t { return 100; };
+    keyboardSession->keyboardCallback_->onGetFocusedSessionId = []() -> int32_t { return 777; };
     keyboardSession->GetSessionProperty()->SetCallingSessionId(1234);
     sceneSession->GetSessionProperty()->SetDisplayId(33333);
     keyboardSession->GetSessionProperty()->SetDisplayId(33333);
-    keyboardSession->UseFocusIdIfCallingSessionIdInvalid(100, 33333); // will return directly
+    keyboardSession->UseFocusIdIfCallingSessionIdInvalid(100); // will return directly
     resultId = keyboardSession->GetCallingSessionId();
-    EXPECT_EQ(resultId, 1234); // keep original value
+    EXPECT_EQ(resultId, 100); // use calling session
 
-    // calling session is valid, but neither condition is true
+    // calling session is valid, neither condition is true
     sceneSession->persistentId_ = 999;
     keyboardSession->GetSessionProperty()->SetCallingSessionId(1234); // initial value, to be replaced by 100
-    keyboardSession->keyboardCallback_->onGetFocusedSessionId = []() -> int32_t { return 4444; };
+    constexpr auto FOCUSED_SESSION_ID = 4444;
+    keyboardSession->keyboardCallback_->onGetFocusedSessionId = []() -> int32_t { return FOCUSED_SESSION_ID; };
     keyboardSession->keyboardCallback_->onGetSceneSession =
         [sceneSession](uint32_t callingSessionId) -> sptr<SceneSession> {
-            if (callingSessionId == 999 || callingSessionId == 100) {
+            if (callingSessionId == 999 || callingSessionId == FOCUSED_SESSION_ID) {
                 return sceneSession;
             }
             return nullptr;
         };
     sceneSession->GetSessionProperty()->SetDisplayId(11111); // display id mismatches
     keyboardSession->GetSessionProperty()->SetDisplayId(22222);
-    keyboardSession->UseFocusIdIfCallingSessionIdInvalid(999, 11111); // calling id != focused id
+    keyboardSession->UseFocusIdIfCallingSessionIdInvalid(999); // calling id != focused id
     resultId = keyboardSession->GetCallingSessionId();
-    EXPECT_EQ(resultId, 4444);
+    EXPECT_EQ(resultId, 4444); // replaced with focused id
 }
 
 /**
@@ -270,7 +271,7 @@ HWTEST_F(KeyboardSessionTest3, UseFocusIdIfCallingSessionIdInvalid002, TestSize.
             }
             return nullptr;
         };
-    keyboardSession->UseFocusIdIfCallingSessionIdInvalid(123456, 0); // invalid calling session id, use focused id
+    keyboardSession->UseFocusIdIfCallingSessionIdInvalid(123456); // invalid calling session id, use focused id
     auto resultId = keyboardSession->GetCallingSessionId();
     EXPECT_EQ(resultId, 100);
 
@@ -285,7 +286,7 @@ HWTEST_F(KeyboardSessionTest3, UseFocusIdIfCallingSessionIdInvalid002, TestSize.
             }
             return nullptr;
         };
-    keyboardSession->UseFocusIdIfCallingSessionIdInvalid(123456, 0); // invalid calling session id, use focused id
+    keyboardSession->UseFocusIdIfCallingSessionIdInvalid(123456); // invalid calling session id, use focused id
     resultId = keyboardSession->GetCallingSessionId();
     EXPECT_EQ(resultId, 100);
 }
