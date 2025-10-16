@@ -64,6 +64,8 @@ static ani_object CreateRectObject(ani_env* env);
 static std::shared_ptr<DisplayAni> FindAniDisplayObject(sptr<Display> display, DisplayId displayId);
 
 static void DisposeAniDisplayObject(DisplayId displayId);
+
+static ani_status CvtBrightnessInfo(sptr<Display> display, ani_env* env, ani_object obj);
 };
 }
 }

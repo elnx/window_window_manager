@@ -456,5 +456,42 @@ ani_status DisplayAniListener::CallAniMethodVoid(ani_object object, const char* 
     va_end(args);
     return ret;
 }
+
+void DisplayAniListener::OnBrightnessInfoChanged(DisplayId id, const ScreenBrightnessInfo& info)
+{
+    TLOGI(WmsLogTag::DMS, "[ANI] called");
+    auto thisListener = weakRef_.promote();
+    if (thisListener == nullptr || env_ == nullptr) {
+        TLOGE(WmsLogTag::DMS, "[ANI] this listener or env is nullptr");
+        return;
+    }
+    std::lock_guard<std::mutex> lock(aniCallbackMtx_);
+    if (aniCallback_.empty()) {
+        TLOGE(WmsLogTag::DMS, "[ANI] OnAvailableAreaChanged not register!");
+        return;
+    }
+    if (aniCallback_.find(ANI_EVENT_BRIGHTNESS_INFO_CHANGED) == aniCallback_.end()) {
+        TLOGE(WmsLogTag::DMS, "[ANI] OnAvailableAreaChanged not this event, return");
+        return;
+    }
+    if (env_ != nullptr) {
+        auto it = aniCallback_.find(ANI_EVENT_BRIGHTNESS_INFO_CHANGED);
+        for (auto oneAniCallback : it->second) {
+            auto task = [env = env_, oneAniCallback, area] () {
+                DisplayAniUtils::CvtBrightnessInfo(display, env, obj);
+                DisplayAniUtils::CallAniFunctionVoid(env, "L@ohos/display/display;", "availableAreaChangedCallback",
+                    nullptr, oneAniCallback, rectObj);
+            };
+            if (!eventHandler_) {
+                TLOGE(WmsLogTag::DMS, "[ANI] get main event handler failed!");
+                return;
+            }
+            eventHandler_->PostTask(task, "dms:AniDisplayListener::AvailableAreaChangedCallback", 0,
+                AppExecFwk::EventQueue::Priority::IMMEDIATE);
+        }
+    } else {
+        TLOGE(WmsLogTag::DMS, "[ANI] env is nullptr");
+    }
+}
 }
 }

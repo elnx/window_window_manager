@@ -289,6 +289,9 @@ DmErrorCode DisplayManagerAni::ProcessRegisterCallback(ani_env* env, std::string
     } else if (typeStr == ANI_EVENT_PRIVATE_MODE_CHANGE) {
         ret = DM_JS_TO_ERROR_CODE_MAP.at(
             SingletonContainer::Get<DisplayManager>().RegisterPrivateWindowListener(displayAniListener));
+    } else if (typeStr == ANI_EVENT_BRIGHTNESS_INFO_CHANGED) {
+        ret = DM_JS_TO_ERROR_CODE_MAP.at(
+            SingletonContainer::Get<DisplayManager>().RegisterBrightnessInfoListener(displayAniListener));
     }
     return ret;
 }
@@ -379,6 +382,10 @@ DMError DisplayManagerAni::UnRegisterDisplayListenerWithType(std::string type, a
                 sptr<DisplayManager::IPrivateWindowListener> thisListener(it->second);
                 ret = SingletonContainer::Get<DisplayManager>().UnregisterPrivateWindowListener(thisListener);
                 TLOGI(WmsLogTag::DMS, "[ANI] UnRegisterDisplayListener privateWindowListener success");
+            } else if (typeStr == ANI_EVENT_BRIGHTNESS_INFO_CHANGED) {
+                sptr<DisplayManager::IBrightnessInfoListener> thisListener(it->second);
+                ret = SingletonContainer::Get<DisplayManager>().UnregisterBrightnessInfoListener(thisListener);
+                TLOGI(WmsLogTag::DMS, "[ANI] UnRegisterDisplayListener brightnessInfoListener success");
             }
             jsCbMap_[type].erase(it);
             break;
@@ -422,6 +429,9 @@ DMError DisplayManagerAni::UnregisterAllDisplayListenerWithType(std::string type
         } else if (type == ANI_EVENT_PRIVATE_MODE_CHANGE) {
             sptr<DisplayManager::IPrivateWindowListener> thisListener(it->second);
             ret = SingletonContainer::Get<DisplayManager>().UnregisterPrivateWindowListener(thisListener);
+        } else if (typeStr == ANI_EVENT_BRIGHTNESS_INFO_CHANGED) {
+            sptr<DisplayManager::IBrightnessInfoListener> thisListener(it->second);
+            ret = SingletonContainer::Get<DisplayManager>().UnregisterBrightnessInfoListener(thisListener);
         }
         jsCbMap_[type].erase(it++);
     }
@@ -484,6 +494,23 @@ void DisplayManagerAni::OnFinalizerDisplay(ani_env* env, ani_object displayObj)
         return;
     }
     DisplayAniUtils::DisposeAniDisplayObject(static_cast<DisplayId>(displayId));
+}
+
+void DisplayManagerAni::GetBrightnessInfoAni(ani_env* env, ani_object obj, ani_long displayId)
+{
+    TLOGI(WmsLogTag::DMS, "[ANI] begin");
+    if (displayId < 0) {
+        TLOGE(WmsLogTag::DMS, "[ANI] Invalid displayId, less than 0");
+        AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_ILLEGAL_PARAM, "Invalid displayId");
+        return;
+    }
+    sptr<Display> display = SingletonContainer::Get<DisplayManager>().GetDisplayById(static_cast<DisplayId>(displayId));
+    if (display == nullptr) {
+        TLOGE(WmsLogTag::DMS, "[ANI] Display null");
+        AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_SYSTEM_INNORMAL, "");
+        return;
+    }
+    DisplayAniUtils::CvtBrightnessInfo(display, env, obj);
 }
 }
 }
