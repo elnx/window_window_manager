@@ -1447,6 +1447,50 @@ WSError SceneSession::SetAspectRatio(float ratio)
     }, __func__);
 }
 
+WSError SceneSession::SetContentAspectRatio(float ratio, bool isPersistent, bool needUpdateRect)
+{
+    TLOGI(WmsLogTag::WMS_LAYOUT,
+        "windowId: %{public}d, ratio: %{public}f, isPersistent: %{public}d, needUpdateRect: %{public}d",
+        GetPersistentId(), ratio, isPersistent, needUpdateRect);
+    return PostSyncTask([weakThis = wptr(this), ratio, isPersistent, needUpdateRect, where = __func__] {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s: session is null", where);
+            return WSError::WS_ERROR_NULLPTR;
+        }
+        auto property = session->GetSessionProperty();
+        if (!property) {
+            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s: property is null", where);
+            return WSError::WS_ERROR_NULLPTR;
+        }
+        WindowLimits limits = property->GetWindowLimits();
+        WindowDecoration decoration = session->GetWindowDecoration();
+        if (!SessionUtils::IsAspectRatioValid(ratio, limits, decoration)) {
+            TLOGE(WmsLogTag::WMS_LAYOUT, "%{public}s: Invalid ratio: %{public}f", where, ratio);
+            return WSError::WS_ERROR_INVALID_PARAM;
+        }
+        session->Session::SetAspectRatio(ratio);
+        if (session->moveDragController_) {
+            session->moveDragController_->SetAspectRatio(ratio);
+        }
+        if (isPersistent) {
+            session->SaveAspectRatio(ratio);
+        }
+        if (needUpdateRect) {
+            WSRect originalRect = session->GetSessionRect();
+            WSRect adjustedRect = session->layoutController_->AdjustRectByAspectRatio(originalRect, decoration);
+            if (adjustedRect != originalRect) {
+                session->NotifySessionRectChange(adjustedRect, SizeChangeReason::RESIZE);
+                TLOGNI(WmsLogTag::WMS_LAYOUT,
+                    "%{public}s: windowId: %{public}d, originalRect: %{public}s, adjustedRect: %{public}s",
+                    where, session->GetPersistentId(),
+                    originalRect.ToString().c_str(), adjustedRect.ToString().c_str());
+            }
+        }
+        return WSError::WS_OK;
+    }, __func__);
+}
+
 /** @note @window.layout */
 WSError SceneSession::UpdateRect(const WSRect& rect, SizeChangeReason reason,
     const std::string& updateReason, const std::shared_ptr<RSTransaction>& rsTransaction)
@@ -3221,6 +3265,9 @@ WSError SceneSession::TransferPointerEventInner(const std::shared_ptr<MMI::Point
         if (!moveDragController_) {
             TLOGD(WmsLogTag::WMS_LAYOUT, "moveDragController_ is null");
             return Session::TransferPointerEvent(pointerEvent, needNotifyClient, isExecuteDelayRaise);
+        }
+        if (isPointDown) {
+            moveDragController_->SetWindowDecoration(GetWindowDecoration());
         }
         moveDragController_->SetScale(GetScaleX(), GetScaleY()); // need scale ratio to calculate translate
         SetParentRect();
@@ -8222,6 +8269,46 @@ void SceneSession::SetCustomDecorHeight(int32_t height)
     }
     std::lock_guard lock(customDecorHeightMutex_);
     customDecorHeight_ = height;
+}
+
+WSError SceneSession::SetDecorVisible(bool isVisible)
+{
+    std::lock_guard lock(customDecorHeightMutex_);
+    isDecorVisible_ = isVisible;
+    return WSError::WS_OK;
+}
+
+bool SceneSession::IsDecorVisible() const
+{
+    std::lock_guard lock(customDecorHeightMutex_);
+    return isDecorVisible_;
+}
+
+WindowDecoration SceneSession::GetWindowDecoration() const
+{
+    auto getTopDecorInPx = [&, where = __func__]() -> uint32_t {
+        if (!IsDecorVisible() || !IsDecorEnable()) {
+            TLOGW(WmsLogTag::WMS_DECOR, "%{public}s: decor not visible or not enable", where);
+            return 0;
+        }
+        auto displayId = GetDisplayId();
+        auto display = DisplayManager::GetInstance().GetDisplayById(displayId);
+        if (!display) {
+            TLOGW(WmsLogTag::WMS_DECOR, "%{public}s: display is null, displayId: %{public}" PRIu64, where, displayId);
+            return 0;
+        }
+        float vpr = display->GetVirtualPixelRatio();
+        constexpr int32_t defaultTopDecorHeightVp = 37;
+        std::lock_guard lock(customDecorHeightMutex_);
+        auto decorHeightVp = customDecorHeight_ != 0 ? customDecorHeight_ : defaultTopDecorHeightVp;
+        TLOGD(WmsLogTag::WMS_DECOR, "%{public}s: decorHeight: %{public}d, vpr: %{public}f", where, decorHeightVp, vpr);
+        return static_cast<uint32_t>(decorHeightVp * vpr);
+    };
+    // Only the top decoration (title bar) currently has height. Left, right, and bottom are set to 0 by default.
+    // If future specifications introduce additional decorations, this return value should be updated accordingly.
+    WindowDecoration decoration{0, getTopDecorInPx(), 0, 0};
+    TLOGD(WmsLogTag::WMS_DECOR, "decoration: %{public}s", decoration.ToString().c_str());
+    return decoration;
 }
 
 void SceneSession::UpdateGestureBackEnabled()

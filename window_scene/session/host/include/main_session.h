@@ -97,6 +97,7 @@ private:
         SizeChangeReason reason = SizeChangeReason::UNDEFINED, DisplayId displayId = DISPLAY_ID_INVALID) override;
     void HandleSubSessionSurfaceNodeByWindowAnchor(SizeChangeReason reason,
         const sptr<ScreenSession>& screenSession) override;
+    bool RestoreAspectRatio(float ratio);
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_MAIN_SESSION_H

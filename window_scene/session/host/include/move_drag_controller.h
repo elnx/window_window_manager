@@ -155,6 +155,7 @@ public:
     void StopMoving();
     void SetLastDragEndRect(const WSRect& rect) { lastDragEndRect_ = rect; }
     WSRect GetLastDragEndRect() const { return lastDragEndRect_; }
+    void SetWindowDecoration(const WindowDecoration& decoration) { decoration_ = decoration; }
 
 private:
     struct MoveDragProperty {
@@ -304,6 +305,7 @@ private:
     AreaType dragAreaType_ = AreaType::UNDEFINED;
     AxisType mainMoveAxis_ = AxisType::UNDEFINED;
     WindowLimits limits_;
+    WindowDecoration decoration_;
     MoveDragProperty moveDragProperty_;
     MoveDragCallback moveDragCallback_;
     int32_t persistentId_;

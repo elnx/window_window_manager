@@ -348,6 +348,12 @@ public:
     void SetExclusivelyHighlighted(bool isExclusivelyHighlighted);
     mutable std::mutex windowMaskMutex_;
 
+    /*
+     * Window Layout
+     */
+    void SetAspectRatio(float ratio);
+    float GetAspectRatio() const;
+
 private:
     void setTouchHotAreasInner(const std::vector<Rect>& rects, std::vector<Rect>& touchHotAreas);
     bool MarshallingTouchHotAreasInner(const std::vector<Rect>& touchHotAreas, Parcel& parcel) const;
@@ -388,6 +394,7 @@ private:
     bool WriteActionUpdateBackgroundAlpha(Parcel& parcel);
     bool WriteActionUpdateExclusivelyHighlighted(Parcel& parcel);
     bool WriteActionUpdateFollowScreenChange(Parcel& parcel);
+    bool WriteActionUpdateAspectRatio(Parcel& parcel);
     void ReadActionUpdateTurnScreenOn(Parcel& parcel);
     void ReadActionUpdateKeepScreenOn(Parcel& parcel);
     void ReadActionUpdateViewKeepScreenOn(Parcel& parcel);
@@ -420,6 +427,7 @@ private:
     void ReadActionUpdateBackgroundAlpha(Parcel& parcel);
     void ReadActionUpdateExclusivelyHighlighted(Parcel& parcel);
     void ReadActionUpdateFollowScreenChange(Parcel& parcel);
+    void ReadActionUpdateAspectRatio(Parcel& parcel);
     std::string windowName_;
     SessionInfo sessionInfo_;
     mutable std::mutex windowRectMutex_;
@@ -591,6 +599,11 @@ private:
      * Window Transition Animation For PC
      */
     std::unordered_map<WindowTransitionType, std::shared_ptr<TransitionAnimation>> transitionAnimationConfig_;
+
+    /*
+     * Window Layout
+     */
+    float aspectRatio_ { 0.0f };
 };
  
 class CompatibleModeProperty : public Parcelable {
