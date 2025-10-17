@@ -755,12 +755,12 @@ export enum RectType {
 
 export interface ShowWindowOptions {
     /**
-     * 
+     * Whether the window automatically gains focus when it is displayed by calling showWindow().
      *
      * @type { ?boolean }
-     * @syscap 
+     * @syscap SystemCapability.Window.SessionManager
      * @atomicservice
-     * @since 12
+     * @since 20
      */
     focusOnShow?: boolean;
 }
