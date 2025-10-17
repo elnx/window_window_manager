@@ -292,6 +292,7 @@ public:
         bool needNotifyClient = true, bool isExecuteDelayRaise = false);
     WSError RequestSessionBack(bool needMoveToBackground) override;
     WSError SetAspectRatio(float ratio) override;
+    WSError SetContentAspectRatio(float ratio, bool isPersistent, bool needUpdateRect) override;
     WSError SetGlobalMaximizeMode(MaximizeMode mode) override;
     WSError GetGlobalMaximizeMode(MaximizeMode& mode) override;
     WSError UpdateWindowSceneAfterCustomAnimation(bool isAdd) override;
@@ -671,6 +672,9 @@ public:
      */
     int32_t GetCustomDecorHeight() const;
     void SetCustomDecorHeight(int32_t height) override;
+    WSError SetDecorVisible(bool isVisible) override;
+    bool IsDecorVisible() const;
+    WindowDecoration GetWindowDecoration() const;
 
     WMError UpdateSessionPropertyByAction(const sptr<WindowSessionProperty>& property,
         WSPropertyChangeAction action) override;
@@ -1253,6 +1257,8 @@ private:
      */
     mutable std::mutex customDecorHeightMutex_;
     int32_t customDecorHeight_ = 0;
+    bool isDecorVisible_ = true;
+    // guarded by customDecorHeightMutex_
 
     ForceHideState forceHideState_ { ForceHideState::NOT_HIDDEN };
     int32_t oriPosYBeforeRaisedByKeyboard_ = 0;

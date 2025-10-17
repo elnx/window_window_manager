@@ -2600,7 +2600,10 @@ WMError WindowSceneSessionImpl::SetAspectRatio(float ratio)
         TLOGE(WmsLogTag::DEFAULT, "Session is invalid");
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
-
+    if (IsAdaptToProportionalScale()) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Window is in compatibility mode, windowId: %{public}u", GetWindowId());
+        return WMError::WM_OK;
+    }
     auto hostSession = GetHostSession();
     if (hostSession == nullptr) {
         WLOGFE("failed, because of nullptr");
@@ -2613,6 +2616,7 @@ WMError WindowSceneSessionImpl::SetAspectRatio(float ratio)
     if (hostSession->SetAspectRatio(ratio) != WSError::WS_OK) {
         return WMError::WM_ERROR_INVALID_PARAM;
     }
+    property_->SetAspectRatio(ratio);
     return WMError::WM_OK;
 }
 
@@ -2620,7 +2624,45 @@ WMError WindowSceneSessionImpl::ResetAspectRatio()
 {
     auto hostSession = GetHostSession();
     CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_NULLPTR);
-    return static_cast<WMError>(hostSession->SetAspectRatio(0.0f));
+    WSError ret = hostSession->SetAspectRatio(0.0f);
+    if (ret != WSError::WS_OK) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed, windowId: %{public}u, ret: %{public}d",
+            GetWindowId(), static_cast<int32_t>(ret));
+        return WMError::WM_ERROR_INVALID_OPERATION;
+    }
+    property_->SetAspectRatio(0.0f);
+    return WMError::WM_OK;
+}
+
+WMError WindowSceneSessionImpl::SetContentAspectRatio(float ratio, bool isPersistent, bool needUpdateRect)
+{
+    auto windowId = GetWindowId();
+    if (!WindowHelper::IsMainWindow(GetType())) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Only allowed for the main window, windowId: %{public}u", windowId);
+        return WMError::WM_ERROR_INVALID_CALLING;
+    }
+    if (IsWindowSessionInvalid()) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Invalid session, windowId: %{public}u", windowId);
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    if (IsAdaptToProportionalScale()) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Window is in compatibility mode, windowId: %{public}u", windowId);
+        return WMError::WM_OK;
+    }
+    auto hostSession = GetHostSession();
+    CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_NULLPTR);
+    if (ratio == MathHelper::INF || ratio == MathHelper::NAG_INF || std::isnan(ratio) || MathHelper::NearZero(ratio)) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Invalid ratio: %{public}f, windowId: %{public}u", ratio, windowId);
+        return WMError::WM_ERROR_ILLEGAL_PARAM;
+    }
+    TLOGI(WmsLogTag::WMS_LAYOUT,
+        "windowId: %{public}u, ratio: %{public}f, isPersistent: %{public}d, needUpdateRect: %{public}d",
+        windowId, ratio, isPersistent, needUpdateRect);
+    if (hostSession->SetContentAspectRatio(ratio, isPersistent, needUpdateRect) != WSError::WS_OK) {
+        return WMError::WM_ERROR_ILLEGAL_PARAM;
+    }
+    property_->SetAspectRatio(ratio);
+    return WMError::WM_OK;
 }
 
 /** @note @window.hierarchy */
