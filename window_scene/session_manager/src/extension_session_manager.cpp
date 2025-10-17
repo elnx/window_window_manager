@@ -23,6 +23,7 @@
 #include "singleton_container.h"
 
 #include "session/host/include/extension_session.h"
+#include "transaction/rs_interfaces.h"
 #include "perform_reporter.h"
 
 namespace OHOS::Rosen {
@@ -40,6 +41,7 @@ WM_IMPLEMENT_SINGLE_INSTANCE(ExtensionSessionManager)
 
 sptr<AAFwk::SessionInfo> ExtensionSessionManager::SetAbilitySessionInfo(const sptr<ExtensionSession>& extensionSession)
 {
+    TLOGE(WmsLogTag::WMS_UIEXT, "chu %{public}s", __func__);
     if (extensionSession == nullptr) {
         TLOGE(WmsLogTag::WMS_UIEXT, "session is nullptr");
         return nullptr;
@@ -55,6 +57,8 @@ sptr<AAFwk::SessionInfo> ExtensionSessionManager::SetAbilitySessionInfo(const sp
     abilitySessionInfo->uiExtensionUsage = static_cast<AAFwk::UIExtensionUsage>(sessionInfo.uiExtensionUsage_);
     abilitySessionInfo->parentWindowType = sessionInfo.parentWindowType_;
     abilitySessionInfo->displayId = sessionInfo.config_.displayId_;
+    TLOGE(WmsLogTag::WMS_UIEXT, "chu: connectToRenderToken is %{public}p", sessionInfo.connectToRenderToken_.GetRefPtr());
+    abilitySessionInfo->renderSession = sessionInfo.connectToRenderToken_;
     abilitySessionInfo->density = sessionInfo.config_.density_;
     abilitySessionInfo->orientation = sessionInfo.config_.orientation_;
     abilitySessionInfo->isDensityFollowHost = sessionInfo.config_.isDensityFollowHost_;
@@ -82,6 +86,7 @@ float ExtensionSessionManager::GetSystemDensity(uint64_t displayId)
 
 sptr<ExtensionSession> ExtensionSessionManager::RequestExtensionSession(const SessionInfo& sessionInfo)
 {
+    TLOGE(WmsLogTag::WMS_UIEXT, "chu: ExtensionSessionManager::RequestExtensionSession");
     auto task = [this, newSessionInfo = sessionInfo]() mutable -> sptr<ExtensionSession> {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "RequestExtensionSession");
         if (!newSessionInfo.config_.isDensityFollowHost_) {

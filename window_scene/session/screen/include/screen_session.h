@@ -85,6 +85,7 @@ struct ScreenSessionConfig {
     std::string innerName = "UNKNOWN";
     ScreenProperty property;
     std::shared_ptr<RSDisplayNode> displayNode;
+    sptr<IRemoteObject> renderSession = nullptr;
 };
 
 enum class ScreenSessionReason : int32_t {
@@ -397,6 +398,8 @@ public:
     uint32_t GetScreenAreaWidth() const;
     void SetScreenAreaHeight(uint32_t screenAreaHeight);
     uint32_t GetScreenAreaHeight() const;
+    void SetRenderSession(sptr<IRemoteObject> obj);
+    sptr<IRemoteObject> GetRenderSession();
 
     void UpdateMirrorWidth(uint32_t mirrorWidth);
     void UpdateMirrorHeight(uint32_t mirrorHeight);

@@ -2997,8 +2997,7 @@ sptr<AAFwk::SessionInfo> SceneSessionManager::SetAbilitySessionInfo(const sptr<S
         TLOGI(WmsLogTag::WMS_LIFE, "want.appIndex is null, set want.appIndex:%{public}d", sessionInfo.appIndex_);
         abilitySessionInfo->want.SetParam(AAFwk::Want::PARAM_APP_CLONE_INDEX_KEY, sessionInfo.appIndex_);
     }
-    abilitySessionInfo->want.SetParam(AAFwk::Want::PARAM_RESV_DISPLAY_ID,
-        static_cast<int>(sceneSession->GetSessionProperty()->GetDisplayId()));
+    abilitySessionInfo->want.SetParam(AAFwk::Want::PARAM_RESV_DISPLAY_ID, static_cast<int>(displayId));
     abilitySessionInfo->instanceKey = sessionInfo.appInstanceKey_;
     if (sessionInfo.callState_ >= static_cast<uint32_t>(AAFwk::CallToState::UNKNOW) &&
         sessionInfo.callState_ <= static_cast<uint32_t>(AAFwk::CallToState::BACKGROUND)) {
@@ -7330,7 +7329,7 @@ void FocusIDChange(int32_t persistentId, const sptr<SceneSession>& sceneSession)
         sceneSession->GetCallingPid(), sceneSession->GetCallingUid(),
         sceneSession->GetSessionInfo().bundleName_,
         sceneSession->GetSessionInfo().abilityName_, focusNodeId};
-    RSInterfaces::GetInstance().SetFocusAppInfo(appInfo);
+    sceneSession->GetRSUIContext()->GetRSRenderInterface()->SetFocusAppInfo(appInfo);
 }
 
 // ordered vector by compare func
@@ -8623,7 +8622,11 @@ void SceneSessionManager::RegisterSingleHandContainerNode(const std::string& str
     }
     TLOGI(WmsLogTag::WMS_LAYOUT, "get OneHandModeBox node, id: %{public}" PRIu64, rsNode->GetId());
     setTopWindowBoundaryByIDFunc_(stringId);
-    rsInterface_.SetWindowContainer(rsNode->GetId(), true);
+    auto rsUiContext = rsNode->GetRSUIContext();
+    if (rsUiContext == nullptr || rsUiContext->GetRSRenderInterface() == nullptr) {
+        return;
+    }
+    rsUiContext->GetRSRenderInterface()->SetWindowContainer(rsNode->GetId(), true);
 }
 
 const SingleHandCompatibleModeConfig& SceneSessionManager::GetSingleHandCompatibleModeConfig() const
@@ -11904,7 +11907,15 @@ WMError SceneSessionManager::SetSystemAnimatedScenes(SystemAnimatedSceneType sce
 
     auto task = [this, sceneType, isRegularAnimation]() {
         TLOGND(WmsLogTag::WMS_PC, "Set system animated scene %{public}d.", sceneType);
-        bool ret = rsInterface_.SetSystemAnimatedScenes(
+        std::shared_ptr<RSUIContext> rsUIContext;
+        if (auto rootSceneSession = GetRootSceneSession()) {
+            rsUIContext = rootSceneSession->GetRSUIContext();
+        }
+        if (rsUIContext == nullptr) {
+            TLOGNE(WmsLogTag::WMS_PC, "SetSystemAnimatedScenes GetRSUIContext failed.");
+            return;
+        }
+        bool ret = rsUIContext->GetRSRenderInterface()->SetSystemAnimatedScenes(
             static_cast<SystemAnimatedScenes>(sceneType), isRegularAnimation);
         if (!ret) {
             TLOGNE(WmsLogTag::WMS_PC, "Set system animated scene failed.");

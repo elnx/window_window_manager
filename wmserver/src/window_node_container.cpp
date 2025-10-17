@@ -995,7 +995,9 @@ void WindowNodeContainer::UpdateFocusStatus(uint32_t id, bool focused)
         }
         FocusAppInfo appInfo =
             { node->GetCallingPid(), node->GetCallingUid(), info.bundleName_, info.abilityName_, focusNodeId };
-        RSInterfaces::GetInstance().SetFocusAppInfo(appInfo);
+        if (auto rsUIContext = node->GetRSUIContext()) {
+            rsUIContext->GetRSRenderInterface()->SetFocusAppInfo(appInfo);
+        }
     }
     if (node->GetWindowToken()) {
         node->GetWindowToken()->UpdateFocusStatus(focused);

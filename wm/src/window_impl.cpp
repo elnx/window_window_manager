@@ -117,7 +117,7 @@ WindowImpl::WindowImpl(const sptr<WindowOption>& option)
     }
     name_ = option->GetWindowName();
 
-    RSAdapterUtil::InitRSUIDirector(rsUIDirector_, true, true);
+    // RSAdapterUtil::InitRSUIDirector(rsUIDirector_, true, true);
 
     surfaceNode_ = CreateSurfaceNode(property_->GetWindowName(), option->GetWindowType());
     if (surfaceNode_ != nullptr) {
@@ -915,8 +915,13 @@ std::shared_ptr<Media::PixelMap> WindowImpl::Snapshot()
     if (!IsWindowValid()) {
         return nullptr;
     }
+    if (surfaceNode_ == nullptr || surfaceNode_->GetRSUIContext() == nullptr) {
+        WLOGFE("surfaceNode or rsUIContext is nullptr");
+        return nullptr;
+    }
     std::shared_ptr<SurfaceCaptureFuture> callback = std::make_shared<SurfaceCaptureFuture>();
-    auto isSucceeded = RSInterfaces::GetInstance().TakeSurfaceCapture(surfaceNode_, callback);
+    auto isSucceeded =
+        surfaceNode_->GetRSUIContext()->GetRSRenderInterface()->TakeSurfaceCapture(surfaceNode_, callback);
     std::shared_ptr<Media::PixelMap> pixelMap;
     if (isSucceeded) {
         pixelMap = callback->GetResult(2000); // wait for <= 2000ms

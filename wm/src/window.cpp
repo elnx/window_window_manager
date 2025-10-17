@@ -27,6 +27,7 @@
 #include "window_manager_hilog.h"
 #include "wm_common.h"
 #include "floating_ball_template_info.h"
+#include <transaction/rs_interfaces.h>
 
 namespace OHOS {
 namespace Rosen {
@@ -34,19 +35,28 @@ namespace {
 constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "Window"};
 }
 
-static sptr<Window> CreateWindowWithSession(sptr<WindowOption>& option,
-    const std::shared_ptr<OHOS::AbilityRuntime::Context>& context, WMError& errCode,
-    sptr<ISession> iSession = nullptr, const std::string& identityToken = "", bool isModuleAbilityHookEnd = false,
-    const std::shared_ptr<RSUIContext>& rsUiContext = nullptr)
+static sptr<Window> CreateWindowWithSession(sptr<WindowOption> &option,
+                                            const std::shared_ptr<OHOS::AbilityRuntime::Context> &context,
+                                            WMError &errCode,
+                                            sptr<ISession> iSession = nullptr,
+                                            const std::string &identityToken = "",
+                                            bool isModuleAbilityHookEnd = false,
+                                            const std::shared_ptr<RSUIContext>& rsUiContext = nullptr,
+                                            sptr<IRemoteObject> renderSession = nullptr)
 {
-    WLOGFD("in");
+    WLOGFE("in");
+    // {
+    //     auto newObj = RSInterfaces::GetInstance().ForkConnection(renderSession);
+    //     RSInterfaces::GetInstance().ConnectToRenderProcess(option->GetDisplayId(), newObj);
+    // }
     sptr<WindowSessionImpl> windowSessionImpl = nullptr;
     auto sessionType = option->GetWindowSessionType();
     if (sessionType == WindowSessionType::SCENE_SESSION) {
-        windowSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option, rsUiContext);
+        windowSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option, rsUiContext, renderSession);
     } else if (sessionType == WindowSessionType::EXTENSION_SESSION) {
+        WLOGFE("chu: CreateWindowWithSession renderSession is %{public}p", renderSession.GetRefPtr());
         option->SetWindowType(WindowType::WINDOW_TYPE_UI_EXTENSION);
-        windowSessionImpl = sptr<WindowExtensionSessionImpl>::MakeSptr(option);
+        windowSessionImpl = sptr<WindowExtensionSessionImpl>::MakeSptr(option, renderSession);
     }
     if (windowSessionImpl == nullptr) {
         WLOGFE("malloc windowSessionImpl failed");
@@ -67,6 +77,7 @@ sptr<Window> Window::Create(const std::string& windowName, sptr<WindowOption>& o
     const std::shared_ptr<OHOS::AbilityRuntime::Context>& context, WMError& errCode,
     const std::shared_ptr<RSUIContext>& rsUiContext)
 {
+    WLOGFE("chu: Window::Create 1");
     if (windowName.empty()) {
         WLOGFE("window name is empty");
         return nullptr;
@@ -89,7 +100,9 @@ sptr<Window> Window::Create(const std::string& windowName, sptr<WindowOption>& o
     }
     option->SetWindowName(windowName);
     if (SceneBoardJudgement::IsSceneBoardEnabled()) {
-        return CreateWindowWithSession(option, context, errCode, nullptr, "", false, rsUiContext);
+        auto connectToRender = RSInterfaces::GetInstance().GetConnectToRenderToken(option->GetDisplayId());
+        WLOGFE("chu: window::Create 1 connectToRender is %{public}p", connectToRender.GetRefPtr());
+        return CreateWindowWithSession(option, context, errCode, nullptr, "", false, rsUiContext, connectToRender);
     }
     if (option->GetOnlySupportSceneBoard()) {
         errCode = WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
@@ -108,11 +121,16 @@ sptr<Window> Window::Create(const std::string& windowName, sptr<WindowOption>& o
     return windowImpl;
 }
 
-sptr<Window> Window::Create(sptr<WindowOption>& option, const std::shared_ptr<OHOS::AbilityRuntime::Context>& context,
-    const sptr<IRemoteObject>& iSession, WMError& errCode, const std::string& identityToken,
-    bool isModuleAbilityHookEnd)
+sptr<Window> Window::Create(sptr<WindowOption>& option,
+                            const std::shared_ptr<OHOS::AbilityRuntime::Context>& context,
+                            const sptr<IRemoteObject>& iSession,
+                            WMError& errCode,
+                            const std::string& identityToken,
+                            bool isModuleAbilityHookEnd,
+                            sptr<IRemoteObject> renderSession)
 {
     // create from ability mgr service
+    WLOGFE("chu: Window::Create 2");
     if (!iSession || !option) {
         WLOGFE("host window session is nullptr: %{public}u or option is null: %{public}u",
             iSession == nullptr, option == nullptr);
@@ -137,7 +155,7 @@ sptr<Window> Window::Create(sptr<WindowOption>& option, const std::shared_ptr<OH
         return nullptr;
     }
     return CreateWindowWithSession(option, context, errCode,
-        iface_cast<Rosen::ISession>(iSession), identityToken, isModuleAbilityHookEnd);
+        iface_cast<Rosen::ISession>(iSession), identityToken, isModuleAbilityHookEnd, nullptr, renderSession);
 }
 
 WMError Window::GetAndVerifyWindowTypeForArkUI(uint32_t parentId, const std::string& windowName,

@@ -1,0 +1,12 @@
+diff a/window_scene/session/screen/src/screen_session.cpp b/window_scene/session/screen/src/screen_session.cpp	(rejected hunks)
+@@ -2468,8 +2465,8 @@ std::shared_ptr<Media::PixelMap> ScreenSession::GetScreenSnapshotWithAllWindows(
+         DmsXcollie dmsXcollie("DMS:GetScreenSnapshotWithAllWindows:TaskSurfaceCaptureWithAllWindows",
+             XCOLLIE_TIMEOUT_5S);
+         std::shared_lock<std::shared_mutex> displayNodeLock(displayNodeMutex_);
+-        if (displayNode_ == nullptr) {
+-            TLOGE(WmsLogTag::DMS, "displayNode is null");
++        if (displayNode_ == nullptr || displayNode_->GetRSUIContext()) {
++            TLOGE(WmsLogTag::DMS, "displayNode or rsUIContext is null");
+             return nullptr;
+         }
+         RSSurfaceCaptureConfig config = {

@@ -1,0 +1,10 @@
+diff a/window_scene/session/screen/include/screen_session.h b/window_scene/session/screen/include/screen_session.h	(rejected hunks)
+@@ -443,7 +446,7 @@ private:
+     void RemoveRotationCorrection(Rotation& rotation, FoldDisplayMode foldDisplayMode);
+     std::unordered_map<FoldDisplayMode, int32_t> rotationCorrectionMap_;
+     std::shared_mutex rotationCorrectionMutex_;
+-
++    sptr<IRemoteObject> renderSession_ = nullptr;
+     /*
+      * RS Client Multi Instance
+      */

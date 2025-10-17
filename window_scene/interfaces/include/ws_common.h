@@ -393,6 +393,7 @@ struct SessionInfo {
     uint32_t windowType_ = 1; // WINDOW_TYPE_APP_MAIN_WINDOW
     sptr<IRemoteObject> callerToken_ = nullptr;
     sptr<IRemoteObject> rootToken_ = nullptr;
+    sptr<IRemoteObject> connectToRenderToken_ = nullptr;
     uint64_t screenId_ = -1;
     bool isPersistentRecover_ = false;
     bool isFromIcon_ = false;

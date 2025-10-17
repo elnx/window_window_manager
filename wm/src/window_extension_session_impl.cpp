@@ -69,7 +69,9 @@ constexpr int32_t UIEXTENTION_ROTATION_ANIMATION_TIME = 400;
         }                                                                      \
     } while (false)
 
-WindowExtensionSessionImpl::WindowExtensionSessionImpl(const sptr<WindowOption>& option) : WindowSessionImpl(option)
+WindowExtensionSessionImpl::WindowExtensionSessionImpl(const sptr<WindowOption>& option,
+                                                       sptr<IRemoteObject> renderSession)
+    : WindowSessionImpl(option, nullptr, renderSession)
 {
     if (property_->GetUIExtensionUsage() == UIExtensionUsage::MODAL ||
         SessionHelper::IsSecureUIExtension(property_->GetUIExtensionUsage())) {

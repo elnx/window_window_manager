@@ -1,0 +1,61 @@
+diff a/window_scene/screen_session_manager/include/screen_session_manager.h b/window_scene/screen_session_manager/include/screen_session_manager.h	(rejected hunks)
+@@ -423,10 +423,18 @@ public:
+     void MultiScreenModeChange(const std::string& mainScreenId, const std::string& secondaryScreenId,
+         const std::string& secondaryScreenMode);
+     void SwitchScrollParam(FoldDisplayMode displayMode);
+-    void OnScreenChange(ScreenId screenId, ScreenEvent screenEvent,
+-        ScreenChangeReason reason = ScreenChangeReason::DEFAULT, sptr<IRemoteObject> obj = nullptr);
+-    void OnScreenChangeForPC(ScreenId screenId, ScreenEvent screenEvent, ScreenChangeReason reason);
+-    void OnScreenChangeDefault(ScreenId screenId, ScreenEvent screenEvent, ScreenChangeReason reason);
++    void OnScreenChange(ScreenId screenId,
++                        ScreenEvent screenEvent,
++                        ScreenChangeReason reason = ScreenChangeReason::DEFAULT,
++                        sptr<IRemoteObject> connectToRenderToken = nullptr);
++    void OnScreenChangeForPC(ScreenId screenId,
++                             ScreenEvent screenEvent,
++                             ScreenChangeReason reason,
++                             sptr<IRemoteObject> connectToRenderToken = nullptr);
++    void OnScreenChangeDefault(ScreenId screenId,
++                               ScreenEvent screenEvent,
++                               ScreenChangeReason reason,
++                               sptr<IRemoteObject> connectToRenderToken = nullptr);
+     void OnFoldScreenChange(sptr<ScreenSession>& screenSession);
+     void OnFoldStatusChange(bool isSwitching);
+     void SetCoordinationFlag(bool isCoordinationFlag);
+@@ -516,7 +524,7 @@ private:
+     void RegisterFoldNotSwitchingListener();
+     void RegisterRefreshRateChangeListener();
+     void OnHgmRefreshRateChange(uint32_t refreshRate);
+-    sptr<ScreenSession> GetOrCreateScreenSession(ScreenId screenId);
++    sptr<ScreenSession> GetOrCreateScreenSession(ScreenId screenId, sptr<IRemoteObject> connectToRenderToken);
+     void CreateScreenProperty(ScreenId screenId, ScreenProperty& property);
+     static const std::string GetScreenName(ScreenId screenId);
+     void InitScreenProperty(ScreenId screenId, RSScreenModeInfo& screenMode,
+@@ -529,9 +537,12 @@ private:
+     void GetInternalWidth();
+     void InitExtendScreenDensity(sptr<ScreenSession> session, ScreenProperty property);
+     void InitExtendScreenProperty(ScreenId screenId, sptr<ScreenSession> session, ScreenProperty property);
+-    sptr<ScreenSession> GetScreenSessionInner(ScreenId screenId, ScreenProperty property);
+-    sptr<ScreenSession> CreatePhysicalMirrorSessionInner(ScreenId screenId, ScreenId defaultScreenId,
+-        ScreenProperty property);
++    sptr<ScreenSession>
++        GetScreenSessionInner(ScreenId screenId, ScreenProperty property, sptr<IRemoteObject> connectToRenderToken);
++    sptr<ScreenSession> CreatePhysicalMirrorSessionInner(ScreenId screenId,
++                                                         ScreenId defaultScreenId,
++                                                         ScreenProperty property,
++                                                         sptr<IRemoteObject> connectToRenderToken);
+ 
+     /* physical screen session */
+     sptr<ScreenSession> GetOrCreatePhysicalScreenSession(ScreenId screenId);
+@@ -539,7 +550,10 @@ private:
+     sptr<ScreenSession> CreateFakePhysicalMirrorSessionInner(ScreenId screenId, ScreenId defaultScreenId,
+         ScreenProperty property);
+     sptr<ScreenSession> GetFakePhysicalScreenSession(ScreenId screenId, ScreenId defScreenId, ScreenProperty property);
+-    sptr<ScreenSession> GetPhysicalScreenSession(ScreenId screenId, ScreenId defScreenId, ScreenProperty property);
++    sptr<ScreenSession> GetPhysicalScreenSession(ScreenId screenId,
++                                                 ScreenId defScreenId,
++                                                 ScreenProperty property,
++                                                 sptr<IRemoteObject> connectToRenderToken);
+     void FreeDisplayMirrorNodeInner(const sptr<ScreenSession> mirrorSession);
+     void MirrorSwitchNotify(ScreenId screenId);
+     ScreenId GetDefaultScreenId();

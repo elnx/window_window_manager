@@ -203,7 +203,9 @@ using WindowSessionImplMap = std::map<std::string, std::pair<int32_t, sptr<Windo
 std::mutex WindowSceneSessionImpl::windowAttachStateChangeListenerMutex_;
 
 WindowSceneSessionImpl::WindowSceneSessionImpl(const sptr<WindowOption>& option,
-    const std::shared_ptr<RSUIContext>& rsUIContext) : WindowSessionImpl(option, rsUIContext)
+                                               const std::shared_ptr<RSUIContext>& rsUIContext,
+                                               sptr<IRemoteObject> renderSession)
+    : WindowSessionImpl(option, rsUIContext, renderSession)
 {
     WLOGFI("[WMSCom] Constructor %{public}s", GetWindowName().c_str());
 }
@@ -5302,8 +5304,13 @@ std::shared_ptr<Media::PixelMap> WindowSceneSessionImpl::Snapshot()
     if (IsWindowSessionInvalid()) {
         return nullptr;
     }
+    if (surfaceNode_ == nullptr || surfaceNode_->GetRSUIContext() == nullptr) {
+        WLOGFE("surfaceNode or rsUIContext is nullptr");
+        return nullptr;
+    }
     std::shared_ptr<SurfaceCaptureFuture> callback = std::make_shared<SurfaceCaptureFuture>();
-    auto isSucceeded = RSInterfaces::GetInstance().TakeSurfaceCapture(surfaceNode_, callback);
+    auto isSucceeded =
+        surfaceNode_->GetRSUIContext()->GetRSRenderInterface()->TakeSurfaceCapture(surfaceNode_, callback);
     if (!isSucceeded) {
         WLOGFE("Failed to TakeSurfaceCapture!");
         return nullptr;
@@ -5322,13 +5329,18 @@ WMError WindowSceneSessionImpl::Snapshot(std::shared_ptr<Media::PixelMap>& pixel
     if (IsWindowSessionInvalid()) {
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
+    if (surfaceNode_ == nullptr || surfaceNode_->GetRSUIContext() == nullptr) {
+        WLOGFE("surfaceNode or rsUIContext is nullptr");
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
     if (state_ < WindowState::STATE_SHOWN) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "winId: %{public}d bounds not init, state: %{public}u",
             GetPersistentId(), state_);
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
     std::shared_ptr<SurfaceCaptureFuture> callback = std::make_shared<SurfaceCaptureFuture>();
-    auto isSucceeded = RSInterfaces::GetInstance().TakeSurfaceCapture(surfaceNode_, callback);
+    auto isSucceeded =
+        surfaceNode_->GetRSUIContext()->GetRSRenderInterface()->TakeSurfaceCapture(surfaceNode_, callback);
     if (!isSucceeded) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "winId: %{public}d, Failed to TakeSurfaceCapture", GetPersistentId());
         return WMError::WM_ERROR_INVALID_OPERATION;
@@ -5348,8 +5360,13 @@ WMError WindowSceneSessionImpl::SnapshotIgnorePrivacy(std::shared_ptr<Media::Pix
     if (IsWindowSessionInvalid()) {
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
+    if (surfaceNode_ == nullptr || surfaceNode_->GetRSUIContext() == nullptr) {
+        WLOGFE("surfaceNode or rsUIContext is nullptr");
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
     std::shared_ptr<SurfaceCaptureFuture> callback = std::make_shared<SurfaceCaptureFuture>();
-    auto isSucceeded = RSInterfaces::GetInstance().TakeSelfSurfaceCapture(surfaceNode_, callback);
+    auto isSucceeded =
+        surfaceNode_->GetRSUIContext()->GetRSRenderInterface()->TakeSelfSurfaceCapture(surfaceNode_, callback);
     if (!isSucceeded) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "windowId:%{public}u, Failed to TakeSelfSurfaceCapture!", GetWindowId());
         return WMError::WM_ERROR_INVALID_OPERATION;

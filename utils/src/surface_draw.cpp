@@ -17,8 +17,8 @@
 #include <hitrace_meter.h>
 #include <surface.h>
 #include "surface_draw.h"
-#include <transaction/rs_interfaces.h>
 #include <ui/rs_surface_extractor.h>
+#include <ui/rs_ui_context.h>
 
 #include "image/bitmap.h"
 #include "image_source.h"
@@ -560,8 +560,8 @@ bool SurfaceDraw::DoDrawImageRect(sptr<OHOS::SurfaceBuffer> buffer, const Rect& 
 bool SurfaceDraw::GetSurfaceSnapshot(const std::shared_ptr<RSSurfaceNode> surfaceNode,
     std::shared_ptr<Media::PixelMap>&pixelMap, int32_t timeoutMs, float scaleW, float scaleH)
 {
-    if (surfaceNode == nullptr) {
-        WLOGFE("surfaceNode is null");
+    if (surfaceNode == nullptr || surfaceNode->GetRSUIContext() == nullptr) {
+        WLOGFE("surfaceNode or rsUIContext is null");
         return false;
     }
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "SurfaceDraw:GetSurfaceSnapshot(%llu)", surfaceNode->GetId());
@@ -570,7 +570,7 @@ bool SurfaceDraw::GetSurfaceSnapshot(const std::shared_ptr<RSSurfaceNode> surfac
         .scaleX = scaleW,
         .scaleY = scaleH,
     };
-    if (RSInterfaces::GetInstance().TakeSurfaceCapture(surfaceNode, callback, config)) {
+    if (surfaceNode->GetRSUIContext()->GetRSRenderInterface()->TakeSurfaceCapture(surfaceNode, callback, config)) {
         pixelMap = callback->GetResult(timeoutMs); // get pixelmap time out ms
     }
     if (pixelMap == nullptr) {

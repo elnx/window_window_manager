@@ -1,0 +1,16 @@
+diff a/window_scene/session/host/src/zidl/session_proxy.cpp b/window_scene/session/host/src/zidl/session_proxy.cpp	(rejected hunks)
+@@ -343,6 +344,14 @@ WSError SessionProxy::Connect(const sptr<ISessionStage>& sessionStage, const spt
+             return WSError::WS_ERROR_IPC_FAILED;
+         }
+         property->SetMissionInfo(*missionInfo);
++
++        // bool hasRemoteObj = false;
++        // sptr<IRemoteObject> obj;
++        // if (reply.ReadBool(hasRemoteObj)) {
++        //     obj = reply.ReadRemoteObject();
++        //     auto newObj = RSInterfaces::GetInstance().ForkConnection(obj);
++        //     RSInterfaces::GetInstance().ConnectToRenderProcess(property->GetDisplayId(), newObj);
++        // }
+     }
+     int32_t ret = reply.ReadInt32();
+     return static_cast<WSError>(ret);

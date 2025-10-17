@@ -16,7 +16,7 @@
 #include "zidl/screen_session_manager_client_stub.h"
 
 #include "window_manager_hilog.h"
-
+#include <transaction/rs_interfaces.h>
 namespace OHOS::Rosen {
 
 void ScreenSessionManagerClientStub::InitScreenChangeMap()
@@ -222,15 +222,29 @@ int ScreenSessionManagerClientStub::HandleOnScreenConnectionChanged(MessageParce
         }
         rotationCorrectionMap.insert({static_cast<FoldDisplayMode>(foldDisplayMode), offset});
     }
+
+    bool hasRemoteObj = false;
+    sptr<IRemoteObject> obj;
+    if (data.ReadBool(hasRemoteObj)) {
+        if (hasRemoteObj) {
+            obj = data.ReadRemoteObject();
+            // if (screenEvent == ScreenEvent::CONNECTED) {
+            //     auto newObj = RSInterfaces::GetInstance().ForkConnection(obj);
+            //     RSInterfaces::GetInstance().ConnectToRenderProcess(screenId, newObj);
+            // }
+        }
+    }
     SessionOption option = {
         .rsId_ = rsId,
         .name_ = name,
         .isExtend_ = isExtend,
         .innerName_ = innerName,
         .screenId_ = screenId,
-        .rotationCorrectionMap_ = rotationCorrectionMap
+        .rotationCorrectionMap_ = rotationCorrectionMap,
+        .obj_ = obj,
     };
     OnScreenConnectionChanged(option, screenEvent);
+
     return ERR_NONE;
 }
 

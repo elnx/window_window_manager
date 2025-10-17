@@ -86,9 +86,14 @@ WMError WindowScene::Init(DisplayId displayId, const std::shared_ptr<AbilityRunt
     return WMError::WM_OK;
 }
 
-WMError WindowScene::Init(DisplayId displayId, const std::shared_ptr<AbilityRuntime::Context>& context,
-    sptr<IWindowLifeCycle>& listener, sptr<WindowOption> option, const sptr<IRemoteObject>& iSession,
-    const std::string& identityToken, bool isModuleAbilityHookEnd)
+WMError WindowScene::Init(DisplayId displayId,
+                          const std::shared_ptr<AbilityRuntime::Context>& context,
+                          sptr<IWindowLifeCycle>& listener,
+                          sptr<WindowOption> option,
+                          const sptr<IRemoteObject>& iSession,
+                          const std::string& identityToken,
+                          bool isModuleAbilityHookEnd,
+                          sptr<IRemoteObject> renderSession)
 {
     TLOGI(WmsLogTag::WMS_MAIN, "WindowScene with window session!");
     if (option == nullptr || iSession == nullptr) {
@@ -106,7 +111,7 @@ WMError WindowScene::Init(DisplayId displayId, const std::shared_ptr<AbilityRunt
         }
     }
     auto mainWindow = SingletonContainer::Get<StaticCall>()
-        .CreateWindow(option, context, iSession, identityToken, isModuleAbilityHookEnd);
+        .CreateWindow(option, context, iSession, identityToken, isModuleAbilityHookEnd, renderSession);
     if (mainWindow == nullptr) {
         TLOGE(WmsLogTag::WMS_MAIN, "mainWindow is null after create Window!");
         return WMError::WM_ERROR_NULLPTR;

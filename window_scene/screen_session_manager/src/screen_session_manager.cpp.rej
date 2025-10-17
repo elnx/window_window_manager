@@ -1,0 +1,80 @@
+diff a/window_scene/screen_session_manager/src/screen_session_manager.cpp b/window_scene/screen_session_manager/src/screen_session_manager.cpp	(rejected hunks)
+@@ -750,10 +750,12 @@ void ScreenSessionManager::ConfigureScreenSnapshotParams()
+ void ScreenSessionManager::RegisterScreenChangeListener()
+ {
+     TLOGI(WmsLogTag::DMS, "start");
+-    auto res = rsInterface_.SetScreenChangeCallbackV2(
+-        [this](ScreenId screenId, ScreenEvent screenEvent, ScreenChangeReason reason, sptr<IRemoteObject> obj) {
+-            OnScreenChange(screenId, screenEvent, reason, obj);
+-        });
++    auto res = rsInterface_.SetScreenChangeCallback([this](ScreenId screenId,
++                                                           ScreenEvent screenEvent,
++                                                           ScreenChangeReason reason,
++                                                           sptr<IRemoteObject> connectToRenderToken) {
++        OnScreenChange(screenId, screenEvent, reason, connectToRenderToken);
++    });
+     if (res != StatusCode::SUCCESS) {
+         auto task = [this]() { RegisterScreenChangeListener(); };
+         taskScheduler_->PostAsyncTask(task, "RegisterScreenChangeListener", 50);  // Retry after 50 ms.
+@@ -977,13 +979,16 @@ void ScreenSessionManager::OnScreenChange(ScreenId screenId,
+         return;
+     }
+     if (g_isPcDevice) {
+-        OnScreenChangeForPC(screenId, screenEvent, reason);
++        OnScreenChangeForPC(screenId, screenEvent, reason, connectToRenderToken);
+     } else {
+-        OnScreenChangeDefault(screenId, screenEvent, reason);
++        OnScreenChangeDefault(screenId, screenEvent, reason, connectToRenderToken);
+     }
+ }
+ 
+-void ScreenSessionManager::OnScreenChangeForPC(ScreenId screenId, ScreenEvent screenEvent, ScreenChangeReason reason)
++void ScreenSessionManager::OnScreenChangeForPC(ScreenId screenId,
++                                               ScreenEvent screenEvent,
++                                               ScreenChangeReason reason,
++                                               sptr<IRemoteObject> connectToRenderToken)
+ {
+     std::lock_guard<std::mutex> lock(screenChangeMutex_);
+     std::ostringstream oss;
+@@ -993,7 +998,7 @@ void ScreenSessionManager::OnScreenChangeForPC(ScreenId screenId, ScreenEvent sc
+     TLOGW(WmsLogTag::DMS, "screenId: %{public}" PRIu64 " screenEvent: %{public}d",
+         screenId, static_cast<int>(screenEvent));
+     SetScreenCorrection();
+-    sptr<ScreenSession> screenSession = GetOrCreateScreenSession(screenId);
++    sptr<ScreenSession> screenSession = GetOrCreateScreenSession(screenId, connectToRenderToken);
+     if (!screenSession) {
+         TLOGE(WmsLogTag::DMS, "screenSession is nullptr");
+         return;
+@@ -1021,7 +1026,10 @@ void ScreenSessionManager::OnScreenChangeForPC(ScreenId screenId, ScreenEvent sc
+     NotifyScreenModeChange();
+ }
+ 
+-void ScreenSessionManager::OnScreenChangeDefault(ScreenId screenId, ScreenEvent screenEvent, ScreenChangeReason reason)
++void ScreenSessionManager::OnScreenChangeDefault(ScreenId screenId,
++                                                 ScreenEvent screenEvent,
++                                                 ScreenChangeReason reason,
++                                                 sptr<IRemoteObject> obj)
+ {
+     std::ostringstream oss;
+     oss << "OnScreenChange triggered. screenId: " << static_cast<int32_t>(screenId)
+@@ -2744,6 +2754,7 @@ sptr<ScreenSession> ScreenSessionManager::GetPhysicalScreenSession(ScreenId scre
+             .rsId = screenId,
+             .defaultScreenId = defScreenId,
+             .property = property,
++            .renderSession = connectToRenderToken,
+         };
+         screenSession = new ScreenSession(config, ScreenSessionReason::CREATE_SESSION_FOR_REAL);
+     } else {
+@@ -2794,8 +2805,10 @@ void ScreenSessionManager::SetDefaultScreenModeWhenCreateMirror(sptr<ScreenSessi
+ #endif
+ }
+ 
+-sptr<ScreenSession> ScreenSessionManager::CreatePhysicalMirrorSessionInner(ScreenId screenId, ScreenId defScreenId,
+-    ScreenProperty property)
++sptr<ScreenSession> ScreenSessionManager::CreatePhysicalMirrorSessionInner(ScreenId screenId,
++                                                                           ScreenId defScreenId,
++                                                                           ScreenProperty property,
++                                                                           sptr<IRemoteObject> connectToRenderToken)
+ {
+ #ifdef WM_MULTI_SCREEN_ENABLE
+     sptr<ScreenSession> screenSession = nullptr;

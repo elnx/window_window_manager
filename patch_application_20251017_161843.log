@@ -1,0 +1,546 @@
+===== 补丁应用日志 - 开始时间: Fri Oct 17 16:18:43     2025 =====
+补丁目录: patch
+补丁文件总数: 13
+==============================================
+[1/13] 处理补丁: 0001-build-client-to-render-connection.patch
+Checking patch dmserver/src/abstract_screen.cpp...
+Checking patch interfaces/innerkits/wm/window.h...
+Hunk #1 succeeded at 924 (offset 35 lines).
+Checking patch interfaces/innerkits/wm/window_scene.h...
+Checking patch window_scene/screen_session_manager/include/screen_session_manager.h...
+error: while searching for:
+        const std::string& secondaryScreenMode);
+    void SwitchScrollParam(FoldDisplayMode displayMode);
+    void OnScreenChange(ScreenId screenId, ScreenEvent screenEvent,
+        ScreenChangeReason reason = ScreenChangeReason::DEFAULT);
+    void OnScreenChangeForPC(ScreenId screenId, ScreenEvent screenEvent, ScreenChangeReason reason);
+    void OnScreenChangeDefault(ScreenId screenId, ScreenEvent screenEvent, ScreenChangeReason reason);
+    void OnFoldScreenChange(sptr<ScreenSession>& screenSession);
+
+error: patch failed: window_scene/screen_session_manager/include/screen_session_manager.h:424
+Checking patch window_scene/screen_session_manager/src/screen_session_manager.cpp...
+error: while searching for:
+void ScreenSessionManager::RegisterScreenChangeListener()
+{
+    TLOGI(WmsLogTag::DMS, "start");
+    auto res = rsInterface_.SetScreenChangeCallback(
+        [this](ScreenId screenId, ScreenEvent screenEvent, ScreenChangeReason reason) {
+            OnScreenChange(screenId, screenEvent, reason);
+        });
+    if (res != StatusCode::SUCCESS) {
+        auto task = [this]() { RegisterScreenChangeListener(); };
+
+error: patch failed: window_scene/screen_session_manager/src/screen_session_manager.cpp:750
+Hunk #2 succeeded at 1030 (offset 71 lines).
+Checking patch window_scene/screen_session_manager_client/src/zidl/screen_session_manager_client_proxy.cpp...
+Checking patch window_scene/screen_session_manager_client/src/zidl/screen_session_manager_client_stub.cpp...
+Hunk #2 succeeded at 230 (offset 4 lines).
+Checking patch window_scene/session/host/src/zidl/session_proxy.cpp...
+error: while searching for:
+            return WSError::WS_ERROR_IPC_FAILED;
+        }
+        property->SetMissionInfo(*missionInfo);
+    }
+    int32_t ret = reply.ReadInt32();
+    return static_cast<WSError>(ret);
+
+error: patch failed: window_scene/session/host/src/zidl/session_proxy.cpp:343
+Checking patch window_scene/session/host/src/zidl/session_stub.cpp...
+error: while searching for:
+        reply.WriteString(property->GetAncoRealBundleName());
+        MissionInfo missionInfo = property->GetMissionInfo();
+        reply.WriteParcelable(&missionInfo);
+    }
+    reply.WriteUint32(static_cast<uint32_t>(errCode));
+    return ERR_NONE;
+
+error: patch failed: window_scene/session/host/src/zidl/session_stub.cpp:507
+Checking patch window_scene/session/screen/src/screen_session.cpp...
+Hunk #2 succeeded at 171 (offset 1 line).
+Hunk #3 succeeded at 184 (offset 1 line).
+Hunk #4 succeeded at 216 (offset 1 line).
+Hunk #5 succeeded at 247 (offset 1 line).
+Checking patch window_scene/session_manager/src/scene_session_manager.cpp...
+error: while searching for:
+    int32_t requestId)
+{
+    const auto& sessionInfo = sceneSession->GetSessionInfo();
+    auto abilitySessionInfo = sptr<AAFwk::SessionInfo>::MakeSptr();
+    abilitySessionInfo->sessionToken = sptr<ISession>(sceneSession)->AsObject();
+    abilitySessionInfo->identityToken = std::to_string(std::chrono::time_point_cast<std::chrono::milliseconds>(
+        std::chrono::system_clock::now()).time_since_epoch().count());
+    abilitySessionInfo->callerToken = sessionInfo.callerToken_;
+
+error: patch failed: window_scene/session_manager/src/scene_session_manager.cpp:2887
+Hunk #2 succeeded at 2997 (offset 73 lines).
+Checking patch wm/include/static_call.h...
+Checking patch wm/src/static_call.cpp...
+Checking patch wm/src/window.cpp...
+Checking patch wm/src/window_scene.cpp...
+Applied patch dmserver/src/abstract_screen.cpp cleanly.
+Applied patch interfaces/innerkits/wm/window.h cleanly.
+Applied patch interfaces/innerkits/wm/window_scene.h cleanly.
+Applying patch window_scene/screen_session_manager/include/screen_session_manager.h with 1 reject...
+Rejected hunk #1.
+Applying patch window_scene/screen_session_manager/src/screen_session_manager.cpp with 1 reject...
+Rejected hunk #1.
+Hunk #2 applied cleanly.
+Applied patch window_scene/screen_session_manager_client/src/zidl/screen_session_manager_client_proxy.cpp cleanly.
+Applied patch window_scene/screen_session_manager_client/src/zidl/screen_session_manager_client_stub.cpp cleanly.
+Applying patch window_scene/session/host/src/zidl/session_proxy.cpp with 1 reject...
+Hunk #1 applied cleanly.
+Rejected hunk #2.
+Applying patch window_scene/session/host/src/zidl/session_stub.cpp with 1 reject...
+Hunk #1 applied cleanly.
+Rejected hunk #2.
+Applied patch window_scene/session/screen/src/screen_session.cpp cleanly.
+Applying patch window_scene/session_manager/src/scene_session_manager.cpp with 1 reject...
+Rejected hunk #1.
+Hunk #2 applied cleanly.
+Applied patch wm/include/static_call.h cleanly.
+Applied patch wm/src/static_call.cpp cleanly.
+Applied patch wm/src/window.cpp cleanly.
+Applied patch wm/src/window_scene.cpp cleanly.
+  状态: 通过 'git apply --reject' 应用，存在冲突
+  注意: 虽已应用，但未检测到新生成的 .rej 冲突文件。
+----------------------------------------
+[2/13] 处理补丁: 0002-fix-the-compiler-and-copy-error-of-WMS-v1.patch
+Checking patch window_scene/session/screen/src/screen_session.cpp...
+error: while searching for:
+            .scaleY = scaleY,
+        };
+        SetScreenSnapshotRect(config);
+        bool ret = RSInterfaces::GetInstance().TaskSurfaceCaptureWithAllWindows(displayNode_, callback, config,
+            isNeedCheckDrmAndSurfaceLock);
+        if (!ret) {
+            TLOGE(WmsLogTag::DMS, "take surface capture with all windows failed");
+
+error: patch failed: window_scene/session/screen/src/screen_session.cpp:2461
+Checking patch window_scene/session_manager/src/scene_session_manager.cpp...
+error: while searching for:
+    auto displayId = sceneSession->GetSessionProperty()->GetDisplayId();
+    auto abilitySessionInfo = sptr<AAFwk::SessionInfo>::MakeSptr();
+    abilitySessionInfo->sessionToken = sptr<ISession>(sceneSession)->AsObject();
+    abilitySessionInfo->renderSession = RSInterfaces::GetInterfaces().GetConnectionByScreenId(displayId);
+    abilitySessionInfo->identityToken = std::to_string(std::chrono::time_point_cast<std::chrono::milliseconds>(
+        std::chrono::system_clock::now()).time_since_epoch().count());
+    abilitySessionInfo->callerToken = sessionInfo.callerToken_;
+
+error: patch failed: window_scene/session_manager/src/scene_session_manager.cpp:2890
+Checking patch wm/include/static_call.h...
+Checking patch wm/src/window.cpp...
+Applying patch window_scene/session/screen/src/screen_session.cpp with 1 reject...
+Rejected hunk #1.
+Applying patch window_scene/session_manager/src/scene_session_manager.cpp with 1 reject...
+Rejected hunk #1.
+Applied patch wm/include/static_call.h cleanly.
+Applied patch wm/src/window.cpp cleanly.
+  状态: 通过 'git apply --reject' 应用，存在冲突
+  注意: 虽已应用，但未检测到新生成的 .rej 冲突文件。
+----------------------------------------
+[3/13] 处理补丁: 0003-.patch
+Checking patch dmserver/include/abstract_screen.h...
+Checking patch dmserver/include/abstract_screen_controller.h...
+Checking patch dmserver/src/abstract_screen.cpp...
+Checking patch dmserver/src/abstract_screen_controller.cpp...
+Checking patch interfaces/innerkits/dm/dm_common.h...
+Hunk #2 succeeded at 732 (offset 22 lines).
+Checking patch utils/include/rs_adapter.h...
+Hunk #1 succeeded at 172 (offset 2 lines).
+Checking patch utils/src/rs_adapter.cpp...
+Hunk #1 succeeded at 484 (offset 12 lines).
+Hunk #2 succeeded at 492 (offset 12 lines).
+Checking patch window_scene/screen_session_manager/include/screen_session_manager.h...
+error: while searching for:
+    void MultiScreenModeChange(const std::string& mainScreenId, const std::string& secondaryScreenId,
+        const std::string& secondaryScreenMode);
+    void SwitchScrollParam(FoldDisplayMode displayMode);
+    void OnScreenChange(ScreenId screenId, ScreenEvent screenEvent,
+        ScreenChangeReason reason = ScreenChangeReason::DEFAULT, sptr<IRemoteObject> obj = nullptr);
+    void OnScreenChangeForPC(ScreenId screenId, ScreenEvent screenEvent, ScreenChangeReason reason);
+    void OnScreenChangeDefault(ScreenId screenId, ScreenEvent screenEvent, ScreenChangeReason reason);
+    void OnFoldScreenChange(sptr<ScreenSession>& screenSession);
+    void OnFoldStatusChange(bool isSwitching);
+    void SetCoordinationFlag(bool isCoordinationFlag);
+
+error: patch failed: window_scene/screen_session_manager/include/screen_session_manager.h:423
+error: while searching for:
+    void RegisterFoldNotSwitchingListener();
+    void RegisterRefreshRateChangeListener();
+    void OnHgmRefreshRateChange(uint32_t refreshRate);
+    sptr<ScreenSession> GetOrCreateScreenSession(ScreenId screenId);
+    void CreateScreenProperty(ScreenId screenId, ScreenProperty& property);
+    static const std::string GetScreenName(ScreenId screenId);
+    void InitScreenProperty(ScreenId screenId, RSScreenModeInfo& screenMode,
+
+error: patch failed: window_scene/screen_session_manager/include/screen_session_manager.h:516
+error: while searching for:
+    void GetInternalWidth();
+    void InitExtendScreenDensity(sptr<ScreenSession> session, ScreenProperty property);
+    void InitExtendScreenProperty(ScreenId screenId, sptr<ScreenSession> session, ScreenProperty property);
+    sptr<ScreenSession> GetScreenSessionInner(ScreenId screenId, ScreenProperty property);
+    sptr<ScreenSession> CreatePhysicalMirrorSessionInner(ScreenId screenId, ScreenId defaultScreenId,
+        ScreenProperty property);
+
+    /* physical screen session */
+    sptr<ScreenSession> GetOrCreatePhysicalScreenSession(ScreenId screenId);
+
+error: patch failed: window_scene/screen_session_manager/include/screen_session_manager.h:529
+error: while searching for:
+    sptr<ScreenSession> CreateFakePhysicalMirrorSessionInner(ScreenId screenId, ScreenId defaultScreenId,
+        ScreenProperty property);
+    sptr<ScreenSession> GetFakePhysicalScreenSession(ScreenId screenId, ScreenId defScreenId, ScreenProperty property);
+    sptr<ScreenSession> GetPhysicalScreenSession(ScreenId screenId, ScreenId defScreenId, ScreenProperty property);
+    void FreeDisplayMirrorNodeInner(const sptr<ScreenSession> mirrorSession);
+    void MirrorSwitchNotify(ScreenId screenId);
+    ScreenId GetDefaultScreenId();
+
+error: patch failed: window_scene/screen_session_manager/include/screen_session_manager.h:539
+Checking patch window_scene/screen_session_manager/src/screen_session_manager.cpp...
+error: while searching for:
+void ScreenSessionManager::RegisterScreenChangeListener()
+{
+    TLOGI(WmsLogTag::DMS, "start");
+    auto res = rsInterface_.SetScreenChangeCallbackV2(
+        [this](ScreenId screenId, ScreenEvent screenEvent, ScreenChangeReason reason, sptr<IRemoteObject> obj) {
+            OnScreenChange(screenId, screenEvent, reason, obj);
+        });
+    if (res != StatusCode::SUCCESS) {
+        auto task = [this]() { RegisterScreenChangeListener(); };
+        taskScheduler_->PostAsyncTask(task, "RegisterScreenChangeListener", 50);  // Retry after 50 ms.
+
+error: patch failed: window_scene/screen_session_manager/src/screen_session_manager.cpp:750
+Hunk #2 succeeded at 1033 (offset 69 lines).
+error: while searching for:
+        return;
+    }
+    if (g_isPcDevice) {
+        OnScreenChangeForPC(screenId, screenEvent, reason);
+    } else {
+        OnScreenChangeDefault(screenId, screenEvent, reason);
+    }
+}
+
+void ScreenSessionManager::OnScreenChangeForPC(ScreenId screenId, ScreenEvent screenEvent, ScreenChangeReason reason)
+{
+    std::lock_guard<std::mutex> lock(screenChangeMutex_);
+    std::ostringstream oss;
+
+error: patch failed: window_scene/screen_session_manager/src/screen_session_manager.cpp:977
+error: while searching for:
+    TLOGW(WmsLogTag::DMS, "screenId: %{public}" PRIu64 " screenEvent: %{public}d",
+        screenId, static_cast<int>(screenEvent));
+    SetScreenCorrection();
+    sptr<ScreenSession> screenSession = GetOrCreateScreenSession(screenId);
+    if (!screenSession) {
+        TLOGE(WmsLogTag::DMS, "screenSession is nullptr");
+        return;
+
+error: patch failed: window_scene/screen_session_manager/src/screen_session_manager.cpp:993
+error: while searching for:
+    NotifyScreenModeChange();
+}
+
+void ScreenSessionManager::OnScreenChangeDefault(ScreenId screenId, ScreenEvent screenEvent, ScreenChangeReason reason)
+{
+    std::ostringstream oss;
+    oss << "OnScreenChange triggered. screenId: " << static_cast<int32_t>(screenId)
+
+error: patch failed: window_scene/screen_session_manager/src/screen_session_manager.cpp:1021
+Hunk #6 succeeded at 1059 (offset 21 lines).
+Hunk #7 succeeded at 3160 (offset 419 lines).
+error: while searching for:
+            .rsId = screenId,
+            .defaultScreenId = defScreenId,
+            .property = property,
+        };
+        screenSession = new ScreenSession(config, ScreenSessionReason::CREATE_SESSION_FOR_REAL);
+    } else {
+
+error: patch failed: window_scene/screen_session_manager/src/screen_session_manager.cpp:2744
+error: while searching for:
+#endif
+}
+
+sptr<ScreenSession> ScreenSessionManager::CreatePhysicalMirrorSessionInner(ScreenId screenId, ScreenId defScreenId,
+    ScreenProperty property)
+{
+#ifdef WM_MULTI_SCREEN_ENABLE
+    sptr<ScreenSession> screenSession = nullptr;
+
+error: patch failed: window_scene/screen_session_manager/src/screen_session_manager.cpp:2794
+Hunk #10 succeeded at 3204 (offset 388 lines).
+Hunk #11 succeeded at 3240 (offset 388 lines).
+Hunk #12 succeeded at 3269 (offset 388 lines).
+Hunk #13 succeeded at 3614 (offset 389 lines).
+Hunk #14 succeeded at 3647 (offset 389 lines).
+Hunk #15 succeeded at 11387 (offset 566 lines).
+Hunk #16 succeeded at 11401 (offset 566 lines).
+Checking patch window_scene/screen_session_manager_client/src/screen_session_manager_client.cpp...
+Hunk #1 succeeded at 1153 (offset 169 lines).
+Checking patch window_scene/screen_session_manager_client/src/zidl/screen_session_manager_client_proxy.cpp...
+Checking patch window_scene/screen_session_manager_client/src/zidl/screen_session_manager_client_stub.cpp...
+Hunk #1 succeeded at 222 (offset 4 lines).
+Checking patch window_scene/session/host/src/scb_system_session.cpp...
+error: while searching for:
+                break;
+            }
+        }
+        surfaceNode_ = Rosen::RSSurfaceNode::Create(config, Rosen::RSSurfaceNodeType::APP_WINDOW_NODE);
+        RSAdapterUtil::SetRSUIContext(surfaceNode_, GetRSUIContext(), true);
+        TLOGD(WmsLogTag::WMS_SCB, "Create RSSurfaceNode: %{public}s, name: %{public}s",
+              RSAdapterUtil::RSNodeToStr(surfaceNode_).c_str(), name.c_str());
+        SetIsUseControlSession(info.isUseControlSession);
+
+error: patch failed: window_scene/session/host/src/scb_system_session.cpp:52
+Checking patch window_scene/session/host/src/zidl/session_stub.cpp...
+error: while searching for:
+        reply.WriteString(property->GetAncoRealBundleName());
+        MissionInfo missionInfo = property->GetMissionInfo();
+        reply.WriteParcelable(&missionInfo);
+
+        // auto obj = RSInterfaces::GetInstance().GetConnectionByScreenId(property->GetDisplayId());
+        // if (obj) {
+        //     if (!reply.WriteBool(true)) {
+        //         TLOGE(WmsLogTag::DMS, "Write bool failed");
+        //     } else if (!reply.WriteRemoteObject(obj)) {
+        //         TLOGE(WmsLogTag::DMS, "Write obj failed");
+        //     }
+        // } else {
+        //     if (!reply.WriteBool(false)) {
+        //         TLOGE(WmsLogTag::DMS, "Write obj failed");
+        //     }
+        // }
+    }
+    reply.WriteUint32(static_cast<uint32_t>(errCode));
+    return ERR_NONE;
+
+error: patch failed: window_scene/session/host/src/zidl/session_stub.cpp:508
+Checking patch window_scene/session/screen/include/screen_session.h...
+Hunk #1 succeeded at 85 (offset 3 lines).
+Hunk #2 succeeded at 398 (offset 14 lines).
+error: while searching for:
+    void RemoveRotationCorrection(Rotation& rotation, FoldDisplayMode foldDisplayMode);
+    std::unordered_map<FoldDisplayMode, int32_t> rotationCorrectionMap_;
+    std::shared_mutex rotationCorrectionMutex_;
+
+    /*
+     * RS Client Multi Instance
+     */
+
+error: patch failed: window_scene/session/screen/include/screen_session.h:443
+Checking patch window_scene/session/screen/src/screen_session.cpp...
+Hunk #3 succeeded at 164 (offset 1 line).
+Hunk #4 succeeded at 182 (offset 1 line).
+Hunk #5 succeeded at 196 (offset 1 line).
+Hunk #6 succeeded at 229 (offset 1 line).
+Hunk #7 succeeded at 261 (offset 1 line).
+Checking patch window_scene/session_manager/src/scene_session_manager.cpp...
+error: while searching for:
+    auto displayId = sceneSession->GetSessionProperty()->GetDisplayId();
+    auto abilitySessionInfo = sptr<AAFwk::SessionInfo>::MakeSptr();
+    abilitySessionInfo->sessionToken = sptr<ISession>(sceneSession)->AsObject();
+    abilitySessionInfo->renderSession = RSInterfaces::GetInstance().GetConnectionByScreenId(displayId);
+    abilitySessionInfo->identityToken = std::to_string(std::chrono::time_point_cast<std::chrono::milliseconds>(
+        std::chrono::system_clock::now()).time_since_epoch().count());
+    abilitySessionInfo->callerToken = sessionInfo.callerToken_;
+
+error: patch failed: window_scene/session_manager/src/scene_session_manager.cpp:2890
+Checking patch wm/include/window_scene_session_impl.h...
+Checking patch wm/include/window_session_impl.h...
+Hunk #1 succeeded at 81 (offset 2 lines).
+Checking patch wm/src/window.cpp...
+Checking patch wm/src/window_impl.cpp...
+Checking patch wm/src/window_scene_session_impl.cpp...
+Hunk #1 succeeded at 203 (offset 57 lines).
+Checking patch wm/src/window_session_impl.cpp...
+Hunk #1 succeeded at 277 (offset 9 lines).
+Hunk #2 succeeded at 293 (offset 9 lines).
+Checking patch wmserver/src/window_manager_service.cpp...
+Applied patch dmserver/include/abstract_screen.h cleanly.
+Applied patch dmserver/include/abstract_screen_controller.h cleanly.
+Applied patch dmserver/src/abstract_screen.cpp cleanly.
+Applied patch dmserver/src/abstract_screen_controller.cpp cleanly.
+Applied patch interfaces/innerkits/dm/dm_common.h cleanly.
+Applied patch utils/include/rs_adapter.h cleanly.
+Applied patch utils/src/rs_adapter.cpp cleanly.
+Applying patch window_scene/screen_session_manager/include/screen_session_manager.h with 4 rejects...
+Rejected hunk #1.
+Rejected hunk #2.
+Rejected hunk #3.
+Rejected hunk #4.
+Applying patch window_scene/screen_session_manager/src/screen_session_manager.cpp with 6 rejects...
+Rejected hunk #1.
+Hunk #2 applied cleanly.
+Rejected hunk #3.
+Rejected hunk #4.
+Rejected hunk #5.
+Hunk #6 applied cleanly.
+Hunk #7 applied cleanly.
+Rejected hunk #8.
+Rejected hunk #9.
+Hunk #10 applied cleanly.
+Hunk #11 applied cleanly.
+Hunk #12 applied cleanly.
+Hunk #13 applied cleanly.
+Hunk #14 applied cleanly.
+Hunk #15 applied cleanly.
+Hunk #16 applied cleanly.
+Applied patch window_scene/screen_session_manager_client/src/screen_session_manager_client.cpp cleanly.
+Applied patch window_scene/screen_session_manager_client/src/zidl/screen_session_manager_client_proxy.cpp cleanly.
+Applied patch window_scene/screen_session_manager_client/src/zidl/screen_session_manager_client_stub.cpp cleanly.
+Applying patch window_scene/session/host/src/scb_system_session.cpp with 1 reject...
+Rejected hunk #1.
+Applying patch window_scene/session/host/src/zidl/session_stub.cpp with 1 reject...
+Rejected hunk #1.
+Applying patch window_scene/session/screen/include/screen_session.h with 1 reject...
+Hunk #1 applied cleanly.
+Hunk #2 applied cleanly.
+Rejected hunk #3.
+Applied patch window_scene/session/screen/src/screen_session.cpp cleanly.
+Applying patch window_scene/session_manager/src/scene_session_manager.cpp with 1 reject...
+Rejected hunk #1.
+Applied patch wm/include/window_scene_session_impl.h cleanly.
+Applied patch wm/include/window_session_impl.h cleanly.
+Applied patch wm/src/window.cpp cleanly.
+Applied patch wm/src/window_impl.cpp cleanly.
+Applied patch wm/src/window_scene_session_impl.cpp cleanly.
+Applied patch wm/src/window_session_impl.cpp cleanly.
+Applied patch wmserver/src/window_manager_service.cpp cleanly.
+  状态: 通过 'git apply --reject' 应用，存在冲突
+  注意: 虽已应用，但未检测到新生成的 .rej 冲突文件。
+----------------------------------------
+[4/13] 处理补丁: 0004-SetFocusAppInfo.patch
+Checking patch window_scene/session_manager/src/scene_session_manager.cpp...
+Hunk #1 succeeded at 7329 (offset 188 lines).
+Checking patch wmserver/src/window_node_container.cpp...
+Applied patch window_scene/session_manager/src/scene_session_manager.cpp cleanly.
+Applied patch wmserver/src/window_node_container.cpp cleanly.
+  状态: 通过 'git apply --reject' 应用，存在冲突
+  注意: 虽已应用，但未检测到新生成的 .rej 冲突文件。
+----------------------------------------
+[5/13] 处理补丁: 0005-adaptUIExtension.patch
+Checking patch window_scene/session_manager/src/extension_session_manager.cpp...
+Checking patch wm/include/window_extension_session_impl.h...
+Checking patch wm/src/window.cpp...
+Checking patch wm/src/window_extension_session_impl.cpp...
+Checking patch wm/src/window_session_impl.cpp...
+Hunk #1 succeeded at 293 (offset 9 lines).
+Hunk #2 succeeded at 486 (offset 8 lines).
+Applied patch window_scene/session_manager/src/extension_session_manager.cpp cleanly.
+Applied patch wm/include/window_extension_session_impl.h cleanly.
+Applied patch wm/src/window.cpp cleanly.
+Applied patch wm/src/window_extension_session_impl.cpp cleanly.
+Applied patch wm/src/window_session_impl.cpp cleanly.
+  状态: 通过 'git apply --reject' 应用，存在冲突
+  注意: 虽已应用，但未检测到新生成的 .rej 冲突文件。
+----------------------------------------
+[6/13] 处理补丁: 0006-Adaptation-Screenshot.patch
+Checking patch dmserver/src/abstract_display_controller.cpp...
+Checking patch utils/src/surface_draw.cpp...
+Checking patch window_scene/screen_session_manager/src/screen_session_manager.cpp...
+Hunk #1 succeeded at 7183 (offset 501 lines).
+Hunk #2 succeeded at 7202 (offset 501 lines).
+Hunk #3 succeeded at 7237 (offset 501 lines).
+Hunk #4 succeeded at 7258 (offset 501 lines).
+Checking patch window_scene/session/host/src/session.cpp...
+Hunk #1 succeeded at 2756 (offset 125 lines).
+Hunk #2 succeeded at 2772 (offset 125 lines).
+Checking patch window_scene/session/screen/src/screen_session.cpp...
+Hunk #1 succeeded at 2500 (offset 198 lines).
+Hunk #2 succeeded at 2511 (offset 198 lines).
+error: while searching for:
+        DmsXcollie dmsXcollie("DMS:GetScreenSnapshotWithAllWindows:TaskSurfaceCaptureWithAllWindows",
+            XCOLLIE_TIMEOUT_5S);
+        std::shared_lock<std::shared_mutex> displayNodeLock(displayNodeMutex_);
+        if (displayNode_ == nullptr) {
+            TLOGE(WmsLogTag::DMS, "displayNode is null");
+            return nullptr;
+        }
+        RSSurfaceCaptureConfig config = {
+
+error: patch failed: window_scene/session/screen/src/screen_session.cpp:2468
+Hunk #4 succeeded at 2672 (offset 198 lines).
+Checking patch wm/src/window_impl.cpp...
+Checking patch wm/src/window_scene_session_impl.cpp...
+Hunk #1 succeeded at 5304 (offset 381 lines).
+Hunk #2 succeeded at 5329 (offset 381 lines).
+Hunk #3 succeeded at 5360 (offset 381 lines).
+Checking patch wmserver/src/window_controller.cpp...
+Applied patch dmserver/src/abstract_display_controller.cpp cleanly.
+Applied patch utils/src/surface_draw.cpp cleanly.
+Applied patch window_scene/screen_session_manager/src/screen_session_manager.cpp cleanly.
+Applied patch window_scene/session/host/src/session.cpp cleanly.
+Applying patch window_scene/session/screen/src/screen_session.cpp with 1 reject...
+Hunk #1 applied cleanly.
+Hunk #2 applied cleanly.
+Rejected hunk #3.
+Hunk #4 applied cleanly.
+Applied patch wm/src/window_impl.cpp cleanly.
+Applied patch wm/src/window_scene_session_impl.cpp cleanly.
+Applied patch wmserver/src/window_controller.cpp cleanly.
+  状态: 通过 'git apply --reject' 应用，存在冲突
+  注意: 虽已应用，但未检测到新生成的 .rej 冲突文件。
+----------------------------------------
+[7/13] 处理补丁: 0007-adpter-keyBoard.patch
+Checking patch utils/src/rs_adapter.cpp...
+Hunk #1 succeeded at 492 (offset 12 lines).
+Checking patch wm/src/window.cpp...
+Applied patch utils/src/rs_adapter.cpp cleanly.
+Applied patch wm/src/window.cpp cleanly.
+  状态: 通过 'git apply --reject' 应用，存在冲突
+  注意: 虽已应用，但未检测到新生成的 .rej 冲突文件。
+----------------------------------------
+[8/13] 处理补丁: 0008-add-Setsystem.patch
+Checking patch window_scene/session_manager/src/scene_session_manager.cpp...
+Hunk #1 succeeded at 11903 (offset 234 lines).
+Applied patch window_scene/session_manager/src/scene_session_manager.cpp cleanly.
+  状态: 通过 'git apply --reject' 应用，存在冲突
+  注意: 虽已应用，但未检测到新生成的 .rej 冲突文件。
+----------------------------------------
+[9/13] 处理补丁: 0009-liwen-to-render-window_manager.patch
+Checking patch window_scene/session/host/src/session.cpp...
+Hunk #1 succeeded at 4821 (offset 184 lines).
+Checking patch window_scene/session_manager/src/scene_session_manager.cpp...
+Hunk #1 succeeded at 8622 (offset 198 lines).
+Applied patch window_scene/session/host/src/session.cpp cleanly.
+Applied patch window_scene/session_manager/src/scene_session_manager.cpp cleanly.
+  状态: 通过 'git apply --reject' 应用，存在冲突
+  注意: 虽已应用，但未检测到新生成的 .rej 冲突文件。
+----------------------------------------
+[10/13] 处理补丁: 0010-adate-freezescreen.patch
+Checking patch window_scene/session/screen/src/screen_session.cpp...
+Hunk #1 succeeded at 2651 (offset 198 lines).
+Applied patch window_scene/session/screen/src/screen_session.cpp cleanly.
+  状态: 通过 'git apply --reject' 应用，存在冲突
+  注意: 虽已应用，但未检测到新生成的 .rej 冲突文件。
+----------------------------------------
+[11/13] 处理补丁: 0011-record-screen-tmp-support.patch
+Checking patch interfaces/innerkits/dm/screen.h...
+Checking patch window_scene/screen_session_manager/src/screen_session_manager.cpp...
+Hunk #1 succeeded at 5682 (offset 495 lines).
+Hunk #2 succeeded at 6600 (offset 499 lines).
+Applied patch interfaces/innerkits/dm/screen.h cleanly.
+Applied patch window_scene/screen_session_manager/src/screen_session_manager.cpp cleanly.
+  状态: 通过 'git apply --reject' 应用，存在冲突
+  注意: 虽已应用，但未检测到新生成的 .rej 冲突文件。
+----------------------------------------
+[12/13] 处理补丁: 0012-adapter-formRender-uiExtension.patch
+Checking patch window_scene/interfaces/include/ws_common.h...
+Hunk #1 succeeded at 393 (offset 3 lines).
+Checking patch window_scene/session_manager/src/extension_session_manager.cpp...
+Applied patch window_scene/interfaces/include/ws_common.h cleanly.
+Applied patch window_scene/session_manager/src/extension_session_manager.cpp cleanly.
+  状态: 通过 'git apply --reject' 应用，存在冲突
+  注意: 虽已应用，但未检测到新生成的 .rej 冲突文件。
+----------------------------------------
+[13/13] 处理补丁: 0013-screen-switch.patch
+  状态: 通过 'git am' 成功应用
+----------------------------------------
+==============================================
+补丁应用最终报告:
+  成功应用 (无冲突): 1
+  应用但有冲突   : 12
+  应用失败       : 0
+  总处理补丁数   : 13
+==============================================

@@ -1,0 +1,21 @@
+diff a/window_scene/session/host/src/zidl/session_stub.cpp b/window_scene/session/host/src/zidl/session_stub.cpp	(rejected hunks)
+@@ -508,19 +508,6 @@ int SessionStub::HandleConnect(MessageParcel& data, MessageParcel& reply)
+         reply.WriteString(property->GetAncoRealBundleName());
+         MissionInfo missionInfo = property->GetMissionInfo();
+         reply.WriteParcelable(&missionInfo);
+-
+-        // auto obj = RSInterfaces::GetInstance().GetConnectionByScreenId(property->GetDisplayId());
+-        // if (obj) {
+-        //     if (!reply.WriteBool(true)) {
+-        //         TLOGE(WmsLogTag::DMS, "Write bool failed");
+-        //     } else if (!reply.WriteRemoteObject(obj)) {
+-        //         TLOGE(WmsLogTag::DMS, "Write obj failed");
+-        //     }
+-        // } else {
+-        //     if (!reply.WriteBool(false)) {
+-        //         TLOGE(WmsLogTag::DMS, "Write obj failed");
+-        //     }
+-        // }
+     }
+     reply.WriteUint32(static_cast<uint32_t>(errCode));
+     return ERR_NONE;

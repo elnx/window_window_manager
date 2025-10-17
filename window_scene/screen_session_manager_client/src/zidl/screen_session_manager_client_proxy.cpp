@@ -16,7 +16,7 @@
 #include "zidl/screen_session_manager_client_proxy.h"
 
 #include "window_manager_hilog.h"
-
+#include <transaction/rs_interfaces.h>
 namespace OHOS::Rosen {
 
 void ScreenSessionManagerClientProxy::OnScreenConnectionChanged(SessionOption SessionOption, ScreenEvent screenEvent)
@@ -32,6 +32,19 @@ void ScreenSessionManagerClientProxy::OnScreenConnectionChanged(SessionOption Se
     MessageOption option(MessageOption::TF_SYNC);
     if (!ScreenConnectWriteParam(SessionOption, screenEvent, data)) {
         return;
+    }
+
+    auto obj = SessionOption.obj_;
+    if (obj) {
+        if (!data.WriteBool(true) || !data.WriteRemoteObject(obj)) {
+            TLOGE(WmsLogTag::DMS, "Write obj failed");
+            return;
+        } else {
+            if (!data.WriteBool(false)) {
+                TLOGE(WmsLogTag::DMS, "Write obj failed");
+                return;
+            }
+        }
     }
     if (remote->SendRequest(
         static_cast<uint32_t>(ScreenSessionManagerClientMessage::TRANS_ID_ON_SCREEN_CONNECTION_CHANGED),
