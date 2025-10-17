@@ -43,8 +43,8 @@ public:
         ani_env* env, ani_long nativeObj, ani_object windowId, ani_object config);
     static ani_ref CreateWindow(ani_env* env, ani_long nativeObj, ani_object configuration);
     static void SetWatermarkImageForAppWindows(ani_env* env, ani_long nativeObj, ani_object pixelMap);
-    static ani_object GetTopNavDestinationName(ani_env* env, ani_long nativeObj, ani_int windowId);
-    static ani_object GetGlobalWindowMode(ani_env* env, ani_long nativeObj, ani_long displayId);
+    static ani_string GetTopNavDestinationName(ani_env* env, ani_long nativeObj, ani_int windowId);
+    static ani_int GetGlobalWindowMode(ani_env* env, ani_long nativeObj, ani_long displayId);
     static void SetStartWindowBackgroundColor(ani_env* env, ani_long nativeObj, ani_string moduleName,
         ani_string abilityName, ani_object color);
     static void NotifyScreenshotEvent(ani_env* env, ani_long nativeObj, ani_enum_item eventType);
@@ -62,8 +62,8 @@ private:
         ani_env* env, ani_object windowId, ani_object config);
     ani_ref OnCreateWindow(ani_env* env, ani_object configuration);
     void OnSetWatermarkImageForAppWindows(ani_env* env, ani_object pixelMap);
-    ani_object OnGetTopNavDestinationName(ani_env* env, ani_int windowId);
-    ani_object OnGetGlobalWindowMode(ani_env* env, ani_long displayId);
+    ani_string OnGetTopNavDestinationName(ani_env* env, ani_int windowId);
+    ani_int OnGetGlobalWindowMode(ani_env* env, ani_long displayId);
     void OnSetStartWindowBackgroundColor(ani_env* env, ani_string moduleName, ani_string abilityName,
         ani_object color);
     void OnNotifyScreenshotEvent(ani_env* env, ani_enum_item eventType);

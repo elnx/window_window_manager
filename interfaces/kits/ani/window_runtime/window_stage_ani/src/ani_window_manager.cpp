@@ -212,7 +212,9 @@ void AniWindowManager::SetWatermarkImageForAppWindows(ani_env* env, ani_long nat
 
 void AniWindowManager::OnSetWatermarkImageForAppWindows(ani_env* env, ani_object pixelMap)
 {
-    auto retCode = SingletonContainer::Get<WindowManager>().SetWatermarkImageForApp(pixelMap);
+    std::shared_ptr<Media::PixelMap> localPixelMap = nullptr;
+    // TODO: aniPixelMap to pixelMap
+    auto retCode = SingletonContainer::Get<WindowManager>().SetWatermarkImageForApp(localPixelMap);
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(retCode);
     if (ret != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] retCode: %{public}d", static_cast<int32_t>(retCode));
@@ -220,50 +222,54 @@ void AniWindowManager::OnSetWatermarkImageForAppWindows(ani_env* env, ani_object
     }
 }
 
-ani_object AniWindowManager::GetTopNavDestinationName(ani_env* env, ani_long nativeObj, ani_int windowId)
+ani_string AniWindowManager::GetTopNavDestinationName(ani_env* env, ani_long nativeObj, ani_int windowId)
 {
     TLOGI(WmsLogTag::WMS_ATTRIBUTE, "[ANI]");
     AniWindowManager* aniWindowManager = reinterpret_cast<AniWindowManager*>(nativeObj);
     return aniWindowManager != nullptr ? aniWindowManager->OnGetTopNavDestinationName(env, windowId) : nullptr;
 }
 
-ani_object AniWindowManager::OnGetTopNavDestinationName(ani_env* env, ani_int windowId)
+ani_string AniWindowManager::OnGetTopNavDestinationName(ani_env* env, ani_int windowId)
 {
+    ani_string result;
     std::string topNavDestName;
     auto retCode = SingletonContainer::Get<WindowManager>().GetTopNavDestinationName(windowId, topNavDestName);
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(retCode);
     if (ret != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] winId: %{public}d, topNavDestName: %{public}s, retCode: %{public}d",
             static_cast<int32_t>(windowId), topNavDestName.c_str(), static_cast<int32_t>(retCode));
-        return AniWindowUtils::AniThrowError(env, ret, "getTopNavDestinationNameSync failed.");
+        AniWindowUtils::AniThrowError(env, ret, "getTopNavDestinationNameSync failed.");
+        return result;
     }
-    ani_string result;
     AniWindowUtils::GetAniString(env, topNavDestName, &result);
     TLOGI(WmsLogTag::WMS_ATTRIBUTE, "[ANI] winId: %{public}d, topNavDestName: %{public}s",
         static_cast<int32_t>(windowId), topNavDestName.c_str());
     return result;
 }
 
-ani_object AniWindowManager::GetGlobalWindowMode(ani_env* env, ani_long nativeObj, ani_long displayId)
+ani_int AniWindowManager::GetGlobalWindowMode(ani_env* env, ani_long nativeObj, ani_long displayId)
 {
     TLOGI(WmsLogTag::WMS_ATTRIBUTE, "[ANI]");
     AniWindowManager* aniWindowManager = reinterpret_cast<AniWindowManager*>(nativeObj);
     return aniWindowManager != nullptr ? aniWindowManager->OnGetGlobalWindowMode(env, displayId) : nullptr;
 }
 
-ani_object AniWindowManager::OnGetGlobalWindowMode(ani_env* env, ani_long displayId)
+ani_int AniWindowManager::OnGetGlobalWindowMode(ani_env* env, ani_long displayId)
 {
+    ani_int result;
     GlobalWindowMode globalWinMode = GlobalWindowMode::UNKNOWN;
     auto retCode = SingletonContainer::Get<WindowManager>().GetGlobalWindowMode(displayId, globalWinMode);
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(retCode);
     if (ret != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "globalWinMode: %{public}u, retCode: %{public}d, displayId: %{public}" PRIu64,
             static_cast<uint32_t>(globalWinMode), static_cast<int32_t>(retCode), displayId);
-        return AniWindowUtils::AniThrowError(env, ret, "getTopNavDestinationNameSync failed.");
+        AniWindowUtils::AniThrowError(env, ret, "getTopNavDestinationNameSync failed.");
+        return result;
     }
     TLOGI(WmsLogTag::WMS_ATTRIBUTE, "globalWinMode: %{public}u, displayId: %{public}" PRIu64,
         static_cast<uint32_t>(globalWinMode), displayId);
-    return globalWinMode;
+    result = static_cast<ani_int>(globalWinMode);
+    return result;
 }
 
 void AniWindowManager::SetStartWindowBackgroundColor(ani_env* env, ani_long nativeObj, ani_string moduleName,
@@ -280,12 +286,31 @@ void AniWindowManager::SetStartWindowBackgroundColor(ani_env* env, ani_long nati
 void AniWindowManager::OnSetStartWindowBackgroundColor(ani_env* env, ani_string moduleName, ani_string abilityName,
     ani_object color)
 {
+    constexpr uint32_t maxNameLength = 200;
+    std::string moduleNameStr;
+    AniWindowUtils::GetStdString(env, moduleName, moduleNameStr);
+    if (moduleNameStr.length() > maxNameLength) {
+        TLOGE(WmsLogTag::WMS_PATTERN, "[ANI] moduleName length out of range");
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_ILLEGAL_PARAM);
+        return;
+    }
+    std::string abilityNameStr;
+    AniWindowUtils::GetStdString(env, abilityName, abilityNameStr);
+    if (abilityNameStr.length() > maxNameLength) {
+        TLOGE(WmsLogTag::WMS_PATTERN, "abilityName length out of range");
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_ILLEGAL_PARAM);
+        return;
+    }
+    uint32_t colorValue = 0;
+    //TODO: color to colorValue
     auto retCode = SingletonContainer::Get<WindowManager>().SetStartWindowBackgroundColor(
-        moduleName, abilityName, color);
+        moduleNameStr, abilityNameStr, colorValue);
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(retCode);
     if (ret != WmErrorCode::WM_OK) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] retCode: %{public}d", static_cast<int32_t>(retCode));
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] module=%{public}s, ability=%{public}s, color=%{public}u, ret=%{public}d",
+            moduleNameStr, abilityNameStr, colorValue, static_cast<int32_t>(retCode));
         AniWindowUtils::AniThrowError(env, ret, "setStartWindowBackgroundColorSync failed.");
+        return;
     }
 }
 

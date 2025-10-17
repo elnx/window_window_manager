@@ -3109,7 +3109,7 @@ export function getTopNavDestinationName(windowId: int): Promise<string> {
 
 export function getGlobalWindowMode(displayId?: long): Promise<int> {
   return new Promise<int>((resolve: (value: int) => void, reject: (error: BusinessError) => void): => {
-      taskpool.execute((): string => {
+      taskpool.execute((): int => {
           return getGlobalWindowModeSync(nativeObj, displayId);
       }).then((ret: NullishType) => {
           resolve(undefined);
