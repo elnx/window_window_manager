@@ -37,7 +37,6 @@ enum class ListenerFunctionType : uint32_t {
     STATUS_BAR_ENABLED_CHANGE_CB,
     OUTSIDE_DOWN_EVENT_CB,
     SHIFT_FOCUS_CB,
-    CALLING_WINDOW_ID_CHANGE_CB,
     START_UI_ABILITY_ERROR,
     GESTURE_NAVIGATION_ENABLED_CHANGE_CB,
     CLOSE_TARGET_FLOAT_WINDOW_CB,
@@ -172,6 +171,7 @@ public:
      * Window Pattern
      */
     static napi_value SupportSnapshotAllSessionStatus(napi_env env, napi_callback_info info);
+    static napi_value SupportCacheLockedSessionSnapshot(napi_env env, napi_callback_info info);
     static napi_value SupportPreloadStartingWindow(napi_env env, napi_callback_info info);
     static napi_value PreloadStartingWindow(napi_env env, napi_callback_info info);
 
@@ -302,7 +302,6 @@ private:
     void OnOutsideDownEvent(int32_t x, int32_t y);
     void OnStartUIAbilityError(const uint32_t errorCode);
     void OnShiftFocus(int32_t persistentId, DisplayId displayGroupId);
-    void OnCallingSessionIdChange(uint32_t callingSessionId);
     void ProcessCreateSystemSessionRegister();
     void ProcessCreateKeyboardSessionRegister();
     void ProcessStatusBarEnabledChangeListener();
@@ -310,7 +309,6 @@ private:
     void ProcessStartUIAbilityErrorRegister();
     void ProcessOutsideDownEvent();
     void ProcessShiftFocus();
-    void ProcessCallingSessionIdChangeRegister();
     void ProcessRegisterCallback(ListenerFunctionType listenerFunctionType);
     bool IsCallbackRegistered(napi_env env, const std::string& type, napi_value jsListenerObject);
     void RegisterDumpRootSceneElementInfoListener();
@@ -410,6 +408,7 @@ private:
      * Window Pattern
      */
     napi_value OnSupportSnapshotAllSessionStatus(napi_env env, napi_callback_info info);
+    napi_value OnSupportCacheLockedSessionSnapshot(napi_env env, napi_callback_info info);
     napi_value OnSupportPreloadStartingWindow(napi_env env, napi_callback_info info);
     napi_value OnPreloadStartingWindow(napi_env env, napi_callback_info info);
 };
