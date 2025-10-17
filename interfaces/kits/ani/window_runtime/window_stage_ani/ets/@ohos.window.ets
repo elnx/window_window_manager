@@ -3033,7 +3033,7 @@ native function setWatermarkImageForAppWindowsSync(nativeObj: long, pixelMap: im
 native function getTopNavDestinationNameSync(nativeObj: long, windowId: int): string;
 native function getGlobalWindowModeSync(nativeObj: long, displayId?: long): int;
 native function setStartWindowBackgroundColorSync(nativeObj: long, moduleName: string, abilityName: string,
-  color: ColorMetrics): void;
+  color: long): void;
 native function notifyScreenshotEventSync(nativeObj: long, eventType: ScreenshotEventType): void;
 native function shiftAppWindowFocusSync(nativeObj: long, sourceWindowId: int, targetWindowId: int): void;
 native function setWindowLayoutMode(nativeObj: long, mode: WindowLayoutMode): void;
@@ -3096,7 +3096,7 @@ export function setWatermarkImageForAppWindows(pixelMap: image.PixelMap | undefi
 }
 
 export function getTopNavDestinationName(windowId: int): Promise<string> {
-  return new Promise<string>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): => {
+  return new Promise<string>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): string => {
       taskpool.execute((): string => {
           return getTopNavDestinationNameSync(nativeObj, windowId);
       }).then((ret: NullishType) => {
@@ -3108,7 +3108,7 @@ export function getTopNavDestinationName(windowId: int): Promise<string> {
 }
 
 export function getGlobalWindowMode(displayId?: long): Promise<int> {
-  return new Promise<int>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): => {
+  return new Promise<int>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): int => {
       taskpool.execute((): int => {
           return getGlobalWindowModeSync(nativeObj, displayId);
       }).then((ret: NullishType) => {

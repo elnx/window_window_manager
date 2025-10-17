@@ -67,7 +67,7 @@ ani_status AniWindowManager::AniWindowManagerInit(ani_env* env, ani_namespace wi
         ani_native_function {"getGlobalWindowModeSync", "lC{std.core.Long}:i",
             reinterpret_cast<void *>(AniWindowManager::GetGlobalWindowMode)},
         ani_native_function {"setStartWindowBackgroundColorSync",
-            "lC{std.core.String}C{std.core.String}Cl:",
+            "lC{std.core.String}C{std.core.String}l:",
             reinterpret_cast<void *>(AniWindowManager::SetStartWindowBackgroundColor)},
         ani_native_function {"notifyScreenshotEventSync", "lC{@ohos.window.window.ScreenshotEventType}:",
             reinterpret_cast<void *>(AniWindowManager::NotifyScreenshotEvent)},
@@ -228,7 +228,7 @@ void AniWindowManager::OnSetWatermarkImageForAppWindows(ani_env* env, ani_object
     int32_t imgWidth = 0;
     int32_t imgHeight = 0;
     ani_boolean isUndefined;
-    env->Reference_IsUndefined(doubleObject, &isUndefined);
+    env->Reference_IsUndefined(pixelMap, &isUndefined);
     if (!isUndefined) {
         localPixelMap = Media::PixelMapTaiheAni::GetNativePixelMap(env, pixelMap);
         if (localPixelMap == nullptr) {
@@ -259,7 +259,7 @@ ani_string AniWindowManager::GetTopNavDestinationName(ani_env* env, ani_long nat
 
 ani_string AniWindowManager::OnGetTopNavDestinationName(ani_env* env, ani_int windowId)
 {
-    ani_string result;
+    ani_string result = nullptr;
     if (static_cast<int32_t>(windowId) < 1) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "invalid windowId: %{public}d", static_cast<int32_t>(windowId));
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_ILLEGAL_PARAM);
@@ -283,16 +283,17 @@ ani_string AniWindowManager::OnGetTopNavDestinationName(ani_env* env, ani_int wi
 ani_int AniWindowManager::GetGlobalWindowMode(ani_env* env, ani_long nativeObj, ani_object displayId)
 {
     TLOGI(WmsLogTag::WMS_ATTRIBUTE, "[ANI]");
+    ani_int result = 0;
     AniWindowManager* aniWindowManager = reinterpret_cast<AniWindowManager*>(nativeObj);
-    return aniWindowManager != nullptr ? aniWindowManager->OnGetGlobalWindowMode(env, displayId) : nullptr;
+    return aniWindowManager != nullptr ? aniWindowManager->OnGetGlobalWindowMode(env, displayId) : result;
 }
 
 ani_int AniWindowManager::OnGetGlobalWindowMode(ani_env* env, ani_object nativeDisplayId)
 {
-    ani_int result;
+    ani_int result = 0;
     DisplayId displayId = DISPLAY_ID_INVALID;
     ani_boolean isUndefined;
-    env->Reference_IsUndefined(doubleObject, &isUndefined);
+    env->Reference_IsUndefined(nativeDisplayId, &isUndefined);
     if (!isUndefined) {
         ani_long aniDisplayId;
         env->Object_CallMethodByName_Long(nativeDisplayId, "unboxed", ":l", &aniDisplayId);
@@ -354,7 +355,7 @@ void AniWindowManager::OnSetStartWindowBackgroundColor(ani_env* env, ani_string 
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(retCode);
     if (ret != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] module=%{public}s, ability=%{public}s, color=%{public}u, ret=%{public}d",
-            moduleNameStr, abilityNameStr, colorValue, static_cast<int32_t>(retCode));
+            moduleNameStr.c_str(), abilityNameStr.c_str(), colorValue, static_cast<int32_t>(retCode));
         AniWindowUtils::AniThrowError(env, ret, "setStartWindowBackgroundColorSync failed.");
         return;
     }
