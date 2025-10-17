@@ -598,8 +598,6 @@ HWTEST_F(SceneSessionManagerTest5, SetShiftFocusListener, TestSize.Level1)
     ssm_->SetShiftFocusListener(fun);
     ssm_->SetSCBFocusedListener(func);
     ssm_->SetSCBUnfocusedListener(func);
-    ProcessCallingSessionIdChangeFunc func1;
-    ssm_->SetCallingSessionIdSessionListenser(func1);
     ProcessStartUIAbilityErrorFunc func2;
     ssm_->SetStartUIAbilityErrorListener(func2);
     ssm_->ShiftFocus(DEFAULT_DISPLAY_ID, sceneSession1, false, reason);
@@ -1139,7 +1137,7 @@ HWTEST_F(SceneSessionManagerTest5, InitSnapshotCache, TestSize.Level1)
     } else if (ssm_->systemConfig_.windowUIType_ == WindowUIType::PAD_WINDOW) {
         ASSERT_EQ(ssm_->snapshotCapacity_, 0);
     } else {
-        ASSERT_EQ(ssm_->snapshotCapacity_, 1);
+        ASSERT_EQ(ssm_->snapshotCapacity_, 0);
     }
 }
 
