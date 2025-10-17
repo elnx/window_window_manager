@@ -3108,7 +3108,7 @@ export function getTopNavDestinationName(windowId: int): Promise<string> {
 }
 
 export function getGlobalWindowMode(displayId?: long): Promise<int> {
-  return new Promise<int>((resolve: (value: int) => void, reject: (error: BusinessError) => void): => {
+  return new Promise<int>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): => {
       taskpool.execute((): int => {
           return getGlobalWindowModeSync(nativeObj, displayId);
       }).then((ret: NullishType) => {
@@ -3123,7 +3123,8 @@ export function setStartWindowBackgroundColor(moduleName: string, abilityName: s
   color: ColorMetrics): Promise<void> {
   return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
       taskpool.execute((): void => {
-          return setStartWindowBackgroundColorSync(nativeObj, moduleName, abilityName, color);
+          return setStartWindowBackgroundColorSync(nativeObj, moduleName, abilityName,
+            (color.alpha << 24) | (color.red << 16) | (color.green << 8) | color.blue);
       }).then((ret: NullishType) => {
           resolve(undefined);
       }).catch((err: NullishType) => {
