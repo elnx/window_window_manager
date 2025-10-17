@@ -58,9 +58,9 @@ interface WaterfallDisplayAreaRects {
 
 export class WaterfallDisplayAreaRectsImpl implements WaterfallDisplayAreaRects {
     constructor() {
-        this.left = new RectImpl()
+        this.left = new RectImpl();
         this.right = new RectImpl();
-        this.top = new RectImpl()
+        this.top = new RectImpl();
         this.bottom = new RectImpl();
     }
     readonly left: Rect;
