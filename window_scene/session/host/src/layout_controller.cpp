@@ -217,6 +217,35 @@ bool LayoutController::AdjustRectByAspectRatio(WSRect& rect, bool isDecorEnable)
     return true;
 }
 
+WSRect LayoutController::AdjustRectByAspectRatio(const WSRect& rect, const WindowDecoration& decoration)
+{
+    if (sessionProperty_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "sessionProperty is null");
+        return rect;
+    }
+    auto windowId = GetSessionPersistentId();
+    auto mode = sessionProperty_->GetWindowMode();
+    auto type = sessionProperty_->GetWindowType();
+    if (mode != WindowMode::WINDOW_MODE_FLOATING || !WindowHelper::IsMainWindow(type)) {
+        TLOGW(WmsLogTag::WMS_LAYOUT, "Skip adjustment, windowId: %{public}d, mode: %{public}u, type: %{public}u",
+            windowId, static_cast<uint32_t>(mode), static_cast<uint32_t>(type));
+        return rect;
+    }
+    auto displayId = sessionProperty_->GetDisplayId();
+    auto display = DisplayManager::GetInstance().GetDisplayById(displayId);
+    if (!display) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "display is null, displayId: %{public}" PRIu64, displayId);
+        return rect;
+    }
+    float vpr = display->GetVirtualPixelRatio();
+    auto limits = sessionProperty_->GetWindowLimits();
+    SessionUtils::CalcFloatWindowRectLimits(getSystemConfigFunc_().maxFloatingWindowSize_, vpr, limits);
+    const WSRect& adjustedRect = SessionUtils::AdjustRectByAspectRatio(rect, limits, decoration, aspectRatio_);
+    TLOGD(WmsLogTag::WMS_LAYOUT, "After adjustment, windowId: %{public}d, rect: %{public}s",
+        windowId, adjustedRect.ToString().c_str());
+    return adjustedRect;
+}
+
 void LayoutController::SetScale(float scaleX, float scaleY, float pivotX, float pivotY)
 {
     scaleX_ = scaleX;
