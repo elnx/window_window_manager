@@ -5565,7 +5565,7 @@ bool SceneSessionManager::GetIconFromDesk(const SessionInfo& sessionInfo, std::s
     return true;
 }
 
-void SceneSessionManager::InitStartingWindowRdb(const std::string& rdbPath, const int32_t userId)
+void SceneSessionManager::InitStartingWindowRdb(const std::string& rdbPath, int32_t userId)
 {
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "ssm:InitStartingWindowRdb");
     WmsRdbConfig config;
@@ -5587,7 +5587,7 @@ void SceneSessionManager::InitStartingWindowRdb(const std::string& rdbPath, cons
     UpdateAllStartingWindowRdb(userId);
 }
 
-void SceneSessionManager::UpdateAllStartingWindowRdb(const int32_t userId)
+void SceneSessionManager::UpdateAllStartingWindowRdb(int32_t userId)
 {
     const char* const where = __func__;
     auto loadTask = [this, userId, where]() {
