@@ -589,7 +589,7 @@ void SecondaryDisplayFoldPolicy::SetStatusFullActiveRectAndTpFeature(const sptr<
     };
     if (!onBootAnimation_) {
         if (isNeedToSetSwitch) {
-            RSInterfaces::GetInstance().NotifyScreenSwitched();
+            RSInterfaces::GetInstance().NotifyScreenSwitched(SCREEN_ID_FULL);
         }
         auto response = RSInterfaces::GetInstance().SetScreenActiveRect(0, rectCur);
         TLOGI(WmsLogTag::DMS, "rs response is %{public}ld", static_cast<long>(response));
@@ -618,7 +618,7 @@ void SecondaryDisplayFoldPolicy::SetStatusMainActiveRectAndTpFeature(const sptr<
         .h = screenParams_[MAIN_STATUS_WIDTH],
     };
     if (!onBootAnimation_) {
-        RSInterfaces::GetInstance().NotifyScreenSwitched();
+        RSInterfaces::GetInstance().NotifyScreenSwitched(SCREEN_ID_FULL);
         auto response = RSInterfaces::GetInstance().SetScreenActiveRect(0, rectCur);
         TLOGI(WmsLogTag::DMS, "rs response is %{public}ld", static_cast<long>(response));
     }
@@ -646,7 +646,7 @@ void SecondaryDisplayFoldPolicy::SetStatusGlobalFullActiveRectAndTpFeature(const
         .h = screenParams_[GLOBAL_FULL_STATUS_WIDTH],
     };
     if (!onBootAnimation_) {
-        RSInterfaces::GetInstance().NotifyScreenSwitched();
+        RSInterfaces::GetInstance().NotifyScreenSwitched(SCREEN_ID_FULL);
         auto response = RSInterfaces::GetInstance().SetScreenActiveRect(0, rectCur);
         TLOGI(WmsLogTag::DMS, "rs response is %{public}ld", static_cast<long>(response));
     }
@@ -670,7 +670,7 @@ void SecondaryDisplayFoldPolicy::SetStatusConditionalActiveRectAndTpFeature(Scre
         .h = screenParams_[GLOBAL_FULL_STATUS_WIDTH],
     };
     if (!onBootAnimation_) {
-        RSInterfaces::GetInstance().NotifyScreenSwitched();
+        RSInterfaces::GetInstance().NotifyScreenSwitched(SCREEN_ID_FULL);
         auto response = RSInterfaces::GetInstance().SetScreenActiveRect(0, rectCur);
         TLOGI(WmsLogTag::DMS, "rs response is %{public}d", static_cast<uint32_t>(response));
     }
