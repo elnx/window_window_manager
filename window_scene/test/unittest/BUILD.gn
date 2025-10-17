@@ -949,7 +949,8 @@ ohos_unittest("ws_scene_session_lifecycle_test") {
   defines = []
   if (window_manager_feature_asbng_path_enable) {
     defines += [ "WINDOW_ATOMIC_SERVICE_ATTRIBUTION_ENABLE" ]
-    cflags += [ "-DACE_ENGINE_PLUGIN_PATH=\"${window_manager_feature_asbng_path}\"" ]
+    cflags +=
+        [ "-DACE_ENGINE_PLUGIN_PATH=\"${window_manager_feature_asbng_path}\"" ]
   }
 }
 
