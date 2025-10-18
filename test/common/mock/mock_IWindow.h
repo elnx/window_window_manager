@@ -40,7 +40,7 @@ public:
         const std::shared_ptr<RSTransaction>& rsTransaction));
     MOCK_METHOD3(UpdateOccupiedAreaAndRect, WMError(const sptr<OccupiedAreaChangeInfo>& info,
         const Rect& rect, const std::shared_ptr<RSTransaction>& rsTransaction));
-    MOCK_METHOD1(UpdateActiveStatus, WMError(bool isActive));
+    MOCK_METHOD1(UpdateScreenStatus, WMError(bool isActive));
     MOCK_METHOD0(GetWindowProperty, sptr<WindowProperty>());
     MOCK_METHOD0(NotifyTouchOutside, WMError());
     MOCK_METHOD0(NotifyScreenshot, WMError());

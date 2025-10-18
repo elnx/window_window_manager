@@ -310,7 +310,7 @@ private:
     napi_value OnSetPiPControlEvent(napi_env env, napi_callback_info info);
     napi_value OnNotifyPipOcclusionChange(napi_env env, napi_callback_info info);
     napi_value OnNotifyPipSizeChange(napi_env env, napi_callback_info info);
-    napi_value OnNotifyPipActiveStatusChange(napi_env env, napi_callback_info info);
+    napi_value OnNotifyPipScreenStatusChange(napi_env env, napi_callback_info info);
     napi_value OnNotifyDisplayStatusBarTemporarily(napi_env env, napi_callback_info info);
     napi_value OnSetTemporarilyShowWhenLocked(napi_env env, napi_callback_info info);
     napi_value OnSetSkipDraw(napi_env env, napi_callback_info info);

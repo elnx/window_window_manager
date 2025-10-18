@@ -302,7 +302,7 @@ void PictureInPictureManager::PipSizeChange(double width, double height, double 
     }
 }
 
-void PictureInPictureManager::DoActiveStatusChangeEvent(PiPActiveStatus status)
+void PictureInPictureManager::DoActiveStatusChangeEvent(PiPScreenStatus status)
 {
     TLOGI(WmsLogTag::WMS_PIP, "in");
     if (auto controller = GetActiveController()) {
