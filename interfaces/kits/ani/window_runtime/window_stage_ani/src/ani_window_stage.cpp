@@ -22,6 +22,8 @@
 #include "ani_window_manager.h"
 #include "ani_window_utils.h"
 #include "permission.h"
+#include "pixel_map.h"
+#include "pixel_map_taihe_ani.h"
 #include "window_manager_hilog.h"
 #include "window_scene.h"
 #include "interop_js/arkts_esvalue.h"
@@ -35,9 +37,30 @@ using OHOS::Rosen::WindowScene;
 namespace OHOS {
 namespace Rosen {
 
+enum class ImageFit {
+    FILL,
+    CONTAIN,
+    COVER,
+    FIT_WIDTH,
+    FIT_HEIGHT,
+    NONE,
+    SCALE_DOWN,
+    TOP_LEFT,
+    TOP,
+    TOP_RIGHT,
+    LEFT,
+    CENTER,
+    RIGHT,
+    BOTTOM_LEFT,
+    BOTTOM,
+    BOTTOM_RIGHT,
+    MATRIX,
+};
 namespace {
 /* used for free, ani has no destructor right now, only free when aniObj freed */
 static std::map<ani_object, AniWindowStage*> g_localObjs;
+const long MIN_RESOURCE_ID = 0x1000000;
+const long MAX_RESOURCE_ID = 0xffffffff;
 } // namespace
 
 AniWindowStage::AniWindowStage(const std::shared_ptr<Rosen::WindowScene>& windowScene)
@@ -323,6 +346,115 @@ ani_ref AniWindowStage::OnCreateSubWindow(ani_env* env, ani_string name)
     return CreateAniWindowObject(env, window);
 }
 
+void AniWindowStage::SetImageForRecent(ani_env* env, ani_object obj, ani_long nativeObj, ani_object imageResource,
+    ani_int value)
+{
+    TLOGI(WmsLogTag::WMS_PATTERN, "[ANI]");
+    AniWindowStage* aniWindowStage = reinterpret_cast<AniWindowStage*>(nativeObj);
+    if (aniWindowStage != nullptr) {
+        aniWindowStage->OnSetImageForRecent(env, imageResource, value);
+    } else {
+        TLOGE(WmsLogTag::WMS_PATTERN, "[ANI] aniWindowStage is nullptr");
+    }
+}
+
+void AniWindowStage::OnSetImageForRecent(ani_env* env, ani_object imageResource, ani_int value)
+{
+    auto windowScene = GetWindowScene().lock();
+    if (windowScene == nullptr) {
+        TLOGE(WmsLogTag::WMS_PATTERN, "[ANI]windowScene is nullptr!");
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+        return;
+    }
+    auto mainWindow = windowScene->GetMainWindow();
+    if (mainWindow == nullptr) {
+        TLOGE(WmsLogTag::WMS_LIFE, "[ANI] mainWindow is nullptr!");
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+        return;
+    }
+    ani_class longClass {};
+    env->FindClass("std.core.Long", &longClass);
+    ani_class pixelMapClass {};
+    env->FindClass("@ohos.multimedia.image.image.PixelMap", &pixelMapClass);
+    ani_boolean isLong = ANI_FALSE;
+    env->Object_InstanceOf(imageResource, longClass, &isLong);
+    ani_boolean isPixelMap = ANI_FALSE;
+    env->Object_InstanceOf(imageResource, pixelMapClass, &isPixelMap);
+
+    ani_long imageResourceId;
+    std::shared_ptr<Media::PixelMap> pixelMap = nullptr;
+    if (isLong) {
+        env->Object_CallMethodByName_Long(imageResource, "unboxed", ":l", &imageResourceId);
+        if (imageResourceId < MIN_RESOURCE_ID || imageResourceId > MAX_RESOURCE_ID) {
+            TLOGE(WmsLogTag::WMS_PATTERN, "imageResourceId invalid: %{public}d",
+                static_cast<uint32_t>(imageResourceId));
+            AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_ILLEGAL_PARAM);
+            return;
+        }
+    } else if (isPixelMap) {
+        pixelMap = Media::PixelMapTaiheAni::GetNativePixelMap(env, imageResource);
+        if (pixelMap == nullptr) {
+            TLOGE(WmsLogTag::WMS_PATTERN, "Get pixelMap error");
+            AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_ILLEGAL_PARAM);
+            return;
+        }
+    } else {
+        TLOGE(WmsLogTag::WMS_PATTERN, "imageResource invalid");
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_ILLEGAL_PARAM);
+        return;
+    }
+    if (value < static_cast<int32_t>(ImageFit::FILL) || value > static_cast<int32_t>(ImageFit::MATRIX)) {
+        TLOGE(WmsLogTag::WMS_PATTERN, "imageFit invalid: %{public}d", value);
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_ILLEGAL_PARAM);
+        return;
+    }
+    ImageFit imageFit = static_cast<ImageFit>(value);
+    WmErrorCode ret = WmErrorCode::WM_OK;
+    if (pixelMap) {
+        ret = WM_JS_TO_ERROR_CODE_MAP.at(mainWindow->SetImageForRecentPixelMap(pixelMap, imageFit));
+    } else {
+        ret = WM_JS_TO_ERROR_CODE_MAP.at(mainWindow->SetImageForRecent(imageResourceId, imageFit));
+    }
+    if (ret != WmErrorCode::WM_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Set image for recent failed.");
+        AniWindowUtils::AniThrowError(env, ret);
+        return;
+    }
+}
+
+void AniWindowStage::RemoveImageForRecent(ani_env* env, ani_object obj, ani_long nativeObj)
+{
+    TLOGI(WmsLogTag::WMS_PATTERN, "[ANI]");
+    AniWindowStage* aniWindowStage = reinterpret_cast<AniWindowStage*>(nativeObj);
+    if (aniWindowStage != nullptr) {
+        aniWindowStage->OnRemoveImageForRecent(env);
+    } else {
+        TLOGE(WmsLogTag::WMS_PATTERN, "[ANI] aniWindowStage is nullptr");
+    }
+}
+
+void AniWindowStage::OnRemoveImageForRecent(ani_env* env, ani_object imageResource, ani_int value)
+{
+    auto windowScene = GetWindowScene().lock();
+    if (windowScene == nullptr) {
+        TLOGE(WmsLogTag::WMS_PATTERN, "[ANI]windowScene is nullptr!");
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+        return;
+    }
+    auto mainWindow = windowScene->GetMainWindow();
+    if (mainWindow == nullptr) {
+        TLOGE(WmsLogTag::WMS_LIFE, "[ANI] mainWindow is nullptr!");
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+        return;
+    }
+    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(mainWindow->RemoveImageForRecent());
+    if (ret != WmErrorCode::WM_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Remove image for recent failed.");
+        AniWindowUtils::AniThrowError(env, ret);
+        return;
+    }
+}
+
 void AniWindowStage::RegisterWindowCallback(ani_env* env, ani_object obj, ani_long nativeObj, ani_string type,
     ani_ref callback)
 {
@@ -444,6 +576,11 @@ std::array g_methods = {
         reinterpret_cast<void *>(WindowGetMainWindow)},
     ani_native_function {"createSubWindowSync", "lC{std.core.String}:C{@ohos.window.window.Window}",
         reinterpret_cast<void *>(CreateSubWindow)},
+    ani_native_function {"setImageForRecentSync",
+        "lX{C{std.core.Long}C{@ohos.multimedia.image.image.PixelMap}}i:",
+        reinterpret_cast<void *>(AniWindowStage::SetImageForRecent)},
+    ani_native_function {"removeImageForRecentSync",
+        nullptr, reinterpret_cast<void *>(AniWindowStage::RemoveImageForRecent)},
     ani_native_function {"onSync", nullptr,
         reinterpret_cast<void *>(AniWindowStage::RegisterWindowCallback)},
     ani_native_function {"offSync", nullptr,
