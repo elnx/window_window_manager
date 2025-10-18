@@ -1772,13 +1772,10 @@ void AniWindow::OnSetDefaultDensityEnabled(ani_env* env, ani_boolean enabled)
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
         return;
     }
-    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "[ANI1.5]");
-    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "[ANI2] %{public}u", windowToken_->GetWindowId());
     windowToken_->SetWindowDefaultDensityEnabled(static_cast<bool>(enabled));
-    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "[ANI2.5]");
-    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->SetWindowDefaultDensityEnabled(static_cast<bool>(enabled)));
-    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "[ANI3]");
-    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "winId: %{public}u set enabled=%{public}u result=%{public}d",
+    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(
+        windowToken_->SetWindowDefaultDensityEnabled(static_cast<bool>(enabled)));
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "[ANI] winId: %{public}u set enabled=%{public}u result=%{public}d",
         windowToken_->GetWindowId(), enabled, ret);
     if (ret != WmErrorCode::WM_OK) {
         AniWindowUtils::AniThrowError(env, ret, "[window][setDefaultDensityEnabled]msg: set default density failed");
@@ -1813,7 +1810,8 @@ void AniWindow::OnSetWindowContainerColor(ani_env* env, std::string activeColor,
         ", result: %{public}d", windowToken_->GetWindowId(), activeColor.c_str(), inactiveColor.c_str(), ret);
     if (ret != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::WMS_DECOR, "set window container color failed!");
-        AniWindowUtils::AniThrowError(env, ret, "[window][setWindowContainerColor]msg: set window container color failed");
+        AniWindowUtils::AniThrowError(env, ret,
+            "[window][setWindowContainerColor]msg: set window container color failed");
         return;
     }
     return;
@@ -1840,13 +1838,15 @@ void AniWindow::OnSetWindowContainerModalColor(ani_env* env, std::string activeC
             "[window][setWindowContainerModalColor]msg: invalid window");
         return;
     }
-    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->SetWindowContainerModalColor(activeColor, inactiveColor));
+    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(
+        windowToken_->SetWindowContainerModalColor(activeColor, inactiveColor));
     TLOGI(WmsLogTag::WMS_DECOR, "Window [%{public}u, %{public}s] set activeColor: %{public}s,"
         " inactiveColor: %{public}s, result: %{public}d", windowToken_->GetWindowId(),
         windowToken_->GetWindowName().c_str(), activeColor.c_str(), inactiveColor.c_str(), ret);
     if (ret != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::WMS_DECOR, "set window container modal color failed!");
-        AniWindowUtils::AniThrowError(env, ret, "[window][setWindowContainerModalColor]msg: set container modal color failed");
+        AniWindowUtils::AniThrowError(env, ret,
+            "[window][setWindowContainerModalColor]msg: set container modal color failed");
         return;
     }
     return;
@@ -1873,12 +1873,14 @@ bool AniWindow::OnIsMainWindowFullScreenAcrossDisplays(ani_env* env)
         return false;
     }
     bool isAcrossDisplaysPtr = false;
-    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->IsMainWindowFullScreenAcrossDisplays(isAcrossDisplaysPtr));
+    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(
+        windowToken_->IsMainWindowFullScreenAcrossDisplays(isAcrossDisplaysPtr));
     TLOGI(WmsLogTag::WMS_ATTRIBUTE, "winId: %{public}u, isAcrossDisplays: %{public}u, "
         "result: %{public}d", windowToken_->GetWindowId(), isAcrossDisplaysPtr, ret);
     if (ret != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "failed, ret %{public}d", ret);
-        AniWindowUtils::AniThrowError(env, ret, "[window][IsMainWindowFullScreenAcrossDisplays]msg: get immersive layout failed");
+        AniWindowUtils::AniThrowError(env, ret,
+            "[window][IsMainWindowFullScreenAcrossDisplays]msg: get immersive layout failed");
         return isAcrossDisplaysPtr;
     }
     TLOGI(WmsLogTag::WMS_ATTRIBUTE, "winId: %{public}u, isAcrossDisplays: %{public}u, ",
