@@ -4924,8 +4924,13 @@ int32_t WindowSceneSessionImpl::GetParentMainWindowId(int32_t windowId)
         return INVALID_SESSION_ID;
     }
     int32_t mainWindowId = INVALID_SESSION_ID;
+    auto window = GetWindowWithId(windowId);
     {
         std::shared_lock<std::shared_mutex> lock(windowSessionMutex_);
+        if (window && WindowHelper::IsSubWindow(window->GetType()) &&
+            hasAncestorFloatSession(window->window->GetParentId(), windowSessionMutex_)) {
+            return windowId;
+        }
         WMError findRet = GetParentMainWindowIdInner(windowSessionMap_, windowId, mainWindowId);
         if (findRet == WMError::WM_OK) {
             return mainWindowId;
