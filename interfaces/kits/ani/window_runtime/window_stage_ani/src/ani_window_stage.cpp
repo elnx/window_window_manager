@@ -386,7 +386,7 @@ void AniWindowStage::OnSetImageForRecent(ani_env* env, ani_object imageResource,
     if (isLong) {
         env->Object_CallMethodByName_Long(imageResource, "unboxed", ":l", &imageResourceId);
         if (imageResourceId < MIN_RESOURCE_ID || imageResourceId > MAX_RESOURCE_ID) {
-            TLOGE(WmsLogTag::WMS_PATTERN, "imageResourceId invalid: %{public}d",
+            TLOGE(WmsLogTag::WMS_PATTERN, "imageResourceId invalid: %{public}u",
                 static_cast<uint32_t>(imageResourceId));
             AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_ILLEGAL_PARAM);
             return;
