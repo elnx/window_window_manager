@@ -170,6 +170,7 @@ static int32_t GetPictureInPictureOptionFromJs(napi_env env, napi_value optionOb
     napi_value controlGroup = nullptr;
     napi_value nodeController = nullptr;
     napi_value storage = nullptr;
+    napi_value handleIdValue = nullptr;
     napi_ref nodeControllerRef = nullptr;
     void* contextPtr = nullptr;
     std::string navigationId = "";
@@ -178,6 +179,7 @@ static int32_t GetPictureInPictureOptionFromJs(napi_env env, napi_value optionOb
     uint32_t height = 0;
     uint32_t defaultWindowSizeType = 0;
     std::vector<std::uint32_t> controls;
+    int32_t handleId = -1;
 
     napi_get_named_property(env, optionObject, "context", &contextPtrValue);
     napi_get_named_property(env, optionObject, "navigationId", &navigationIdValue);
@@ -189,6 +191,7 @@ static int32_t GetPictureInPictureOptionFromJs(napi_env env, napi_value optionOb
     napi_get_named_property(env, optionObject, "controlGroups", &controlGroup);
     napi_get_named_property(env, optionObject, "customUIController", &nodeController);
     napi_get_named_property(env, optionObject, "localStorage", &storage);
+    napi_get_named_property(env, optionObject, "handleId", &handleIdValue);
     napi_create_reference(env, nodeController, 1, &nodeControllerRef);
     checkLocalStorage(env, option, storage);
     napi_unwrap(env, contextPtrValue, &contextPtr);
@@ -198,6 +201,7 @@ static int32_t GetPictureInPictureOptionFromJs(napi_env env, napi_value optionOb
     ConvertFromJsValue(env, heightValue, height);
     ConvertFromJsValue(env, defaultWindowSizeTypeValue, defaultWindowSizeType);
     GetControlGroupFromJs(env, controlGroup, controls, templateType);
+    ConvertFromJsValue(env, handleIdValue, handleId);
     std::shared_ptr<XComponentController> xComponentControllerResult =
         XComponentController::GetXComponentControllerFromNapiValue(env, xComponentControllerValue);
     option.SetContext(contextPtr);
