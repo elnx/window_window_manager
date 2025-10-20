@@ -224,6 +224,8 @@ public:
      * Compatible Mode
      */
     WSError NotifyIsFullScreenInForceSplitMode(bool isFullScreen) override;
+
+    WMError SendCommonEvent(int32_t command, const std::vector<int32_t>& parameters) override;
 private:
     static inline BrokerDelegator<SessionProxy> delegator_;
 };
