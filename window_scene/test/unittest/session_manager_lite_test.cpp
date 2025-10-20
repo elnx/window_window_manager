@@ -212,20 +212,51 @@ HWTEST_F(SessionManagerLiteTest, SessionManagerServiceLiteRecoverListener3, Test
     OHOS::MessageParcel data;
     OHOS::MessageParcel reply;
     OHOS::MessageOption option;
-    IPCObjectStub iPCObjectStub;
-    uint32_t code;
+    int32_t ret;
+    uint32_t code = 0;
     int32_t userId = 100;
+    auto listener = sptr<SessionManagerServiceLiteRecoverListener>::MakeSptr(userId);
 
-    sptr<SessionManagerServiceLiteRecoverListener> listener = new SessionManagerServiceLiteRecoverListener(userId);
+    // branch 1
+    ret = listener->OnRemoteRequest(code, data, reply, option);
+    EXPECT_EQ(ret, ERR_TRANSACTION_FAILED);
+
+    // branch 2
+    data.WriteInterfaceToken(SessionManagerServiceLiteRecoverListener::GetDescriptor());
     code = static_cast<uint32_t>(OHOS::Rosen::ISessionManagerServiceRecoverListener::
                                      SessionManagerServiceRecoverMessage::TRANS_ID_ON_SESSION_MANAGER_SERVICE_RECOVER);
-    listener->OnRemoteRequest(code, data, reply, option);
+    ret = listener->OnRemoteRequest(code, data, reply, option);
+    EXPECT_EQ(ret, ERR_NONE);
 
+    // branch 3
     code = static_cast<uint32_t>(OHOS::Rosen::ISessionManagerServiceRecoverListener::
                                      SessionManagerServiceRecoverMessage::TRANS_ID_ON_WMS_CONNECTION_CHANGED);
-    listener->OnRemoteRequest(code, data, reply, option);
+    ret = listener->OnRemoteRequest(code, data, reply, option);
+    EXPECT_EQ(ret, ERR_TRANSACTION_FAILED);
 
-    code = 10;
+    // branch 4
+    int32_t wmsUserId = INVALID_USER_ID;
+    int32_t screenId = DEFAULT_SCREEN_ID;
+    bool isConnected = false;
+
+    data.WriteInterfaceToken(SessionManagerServiceLiteRecoverListener::GetDescriptor());
+    data.WriteInt32(wmsUserId);
+    data.WriteInt32(screenId);
+    data.WriteBool(isConnected);
+    ret = listener->OnRemoteRequest(code, data, reply, option);
+    EXPECT_EQ(ret, ERR_NONE);
+
+    // branch 5
+    isConnected = true;
+    data.WriteInterfaceToken(SessionManagerServiceLiteRecoverListener::GetDescriptor());
+    data.WriteInt32(wmsUserId);
+    data.WriteInt32(screenId);
+    data.WriteBool(isConnected);
+    ret = listener->OnRemoteRequest(code, data, reply, option);
+    EXPECT_EQ(ret, ERR_NONE);
+
+    // branch 6: default
+    code = 100;
     listener->OnRemoteRequest(code, data, reply, option);
     ASSERT_NE(nullptr, listener);
 }
