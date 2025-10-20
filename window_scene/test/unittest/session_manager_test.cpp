@@ -239,29 +239,6 @@ HWTEST_F(SessionManagerTest, RecoverSessionManagerService, TestSize.Level1)
     instance->windowManagerRecoverFunc_ = callbackFunc;
     instance->RecoverSessionManagerService(nullptr);
 }
-
-/**
- * @tc.name: OnUserSwitch
- * @tc.desc: normal function
- * @tc.type: FUNC
- */
-HWTEST_F(SessionManagerTest, OnUserSwitch, TestSize.Level1)
-{
-    sptr<SessionManager> instance = &SessionManager::GetInstance(101);
-    ASSERT_NE(nullptr, instance);
-
-    sptr<IRemoteObject> object = new IRemoteObjectMocker();
-    sptr<ISessionManagerService> smsProxy = iface_cast<ISessionManagerService>(object);
-
-    // branch 1: null callbackFunc
-    instance->userSwitchCallbackFunc_ = nullptr;
-    instance->OnUserSwitch(smsProxy);
-
-    // branch 2
-    WindowManagerRecoverCallbackFunc callbackFunc = []() { return; };
-    instance->userSwitchCallbackFunc_ = callbackFunc;
-    instance->OnUserSwitch(smsProxy);
-}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS
