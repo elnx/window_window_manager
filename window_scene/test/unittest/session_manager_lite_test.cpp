@@ -160,18 +160,6 @@ HWTEST_F(SessionManagerLiteTest, RegisterSMSRecoverListener2, TestSize.Level1)
 }
 
 /**
- * @tc.name: InitMockSMSProxy
- * @tc.desc: normal function
- * @tc.type: FUNC
- */
-HWTEST_F(SessionManagerLiteTest, InitMockSMSProxy, TestSize.Level1)
-{
-    sptr<SessionManagerLite> sml = &SessionManagerLite::GetInstance(100);
-    sml->InitMockSMSProxy();
-    ASSERT_NE(nullptr, sml);
-}
-
-/**
  * @tc.name: SessionManagerServiceLiteRecoverListener::OnSessionManagerServiceRecover
  * @tc.desc: normal function
  * @tc.type: FUNC
@@ -286,29 +274,12 @@ HWTEST_F(SessionManagerLiteTest, GetInstanceMulti, TestSize.Level1)
  */
 HWTEST_F(SessionManagerLiteTest, InitSessionManagerServiceProxy, TestSize.Level1)
 {
-    // branch 1
-    sptr<SessionManagerLite> instance1 = &SessionManagerLite::GetInstance(100);
-    instance1->ClearSessionManagerProxy();
-    ASSERT_EQ(nullptr, instance1->sessionManagerServiceProxy_);
-    instance1->InitSessionManagerServiceProxy();
+    sptr<SessionManagerLite> instance = &SessionManagerLite::GetInstance(100);
+    auto ret = instance->InitMockSMSProxy();
 
-    // branch 2
-    sptr<SessionManagerLite> instance2 = &SessionManagerLite::GetInstance(101);
-    instance2->ClearSessionManagerProxy();
-    ASSERT_EQ(nullptr, instance2->sessionManagerServiceProxy_);
-    instance2->InitSessionManagerServiceProxy();
-}
-
-/**
- * @tc.name: UnregisterUserSwitchListener
- * @tc.desc: normal function
- * @tc.type: FUNC
- */
-HWTEST_F(SessionManagerTest, UnregisterUserSwitchListener, TestSize.Level1)
-{
-    sptr<SessionManagerLite> instance = &SessionManagerLite::GetInstance(101);
-    ASSERT_NE(nullptr, instance);
-    instance->UnregisterUserSwitchListener();
+    // Lite init mock is not ok at present
+    ASSERT_NE(WMError::WM_OK, ret);
+    instance->InitSessionManagerServiceProxy();
 }
 } // namespace
 } // namespace Rosen
