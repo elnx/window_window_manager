@@ -518,6 +518,10 @@ void DualDisplayFoldPolicy::ChangeScreenDisplayModeOnBootAnimation(sptr<ScreenSe
         screenSession->NotifyFoldPropertyChange(screenProperty_, reason, FoldDisplayMode::UNKNOWN);
     }
     screenId_ = screenId;
+    // pengdingTask_ is 3 when begin changeDisplayMode
+    // subtract 2 in this function, subtract 1 in ChangeScreenDisplayMode
+    SetdisplayModeChangeStatus(false);
+    SetdisplayModeChangeStatus(false);
 }
 
 void DualDisplayFoldPolicy::AddOrRemoveDisplayNodeToTree(ScreenId screenId, int32_t command)
