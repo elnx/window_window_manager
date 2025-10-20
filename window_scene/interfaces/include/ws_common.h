@@ -1221,6 +1221,11 @@ enum class LifeCycleChangeReason {
     LAST_SCENE_TRANSFER,
 
     REASON_END,
+
+    /*
+     * Drive batch of windows go background quickly
+     */
+    QUICK_BATCH_BACKGROUND,
 };
 
 enum class AsyncTraceTaskId: int32_t {
