@@ -2453,8 +2453,17 @@ HWTEST_F(WindowManagerTest, RemoveSessionBlackList01, TestSize.Level1)
  */
 HWTEST_F(WindowManagerTest, GetInstanceMulti, TestSize.Level1)
 {
-    // branch overried
-    sptr<WindowManager> instance = &WindowManager::GetInstance(userId_);
+    sptr<WindowManager> instance = nullptr;
+    // branch 1
+    instance = &WindowManager::GetInstance(-1);
+    ASSERT_NE(instance, nullptr);
+
+    // branch 2
+    instance = &WindowManager::GetInstance(100);
+    ASSERT_NE(instance, nullptr);
+
+    // branch 3
+    instance = &WindowManager::GetInstance(100);
     ASSERT_NE(instance, nullptr);
 }
 
