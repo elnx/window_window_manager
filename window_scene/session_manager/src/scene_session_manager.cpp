@@ -5755,28 +5755,21 @@ void SceneSessionManager::InsertStartingWindowRdbTask(
     std::string keyStr = sessionInfo.bundleName_ + '_' +
         sessionInfo.moduleName_ + '_' + sessionInfo.abilityName_ + std::to_string(isDark);
     {
-        std::shared_lock<std::shared_mutex> lock(insertStartingWindowRdbSetMutex_);
+        std::lock_guard<std::mutex> lock(insertStartingWindowRdbSetMutex_);
         if (insertStartingWindowRdbSet_.find(keyStr) != insertStartingWindowRdbSet_.end()) {
             TLOGW(WmsLogTag::WMS_PATTERN, "task running %{public}s", keyStr.c_str());
             return;
         }
+        insertStartingWindowRdbSet_.insert(keyStr);
     }
     const char* const where = __func__;
     auto insertTask = [this, itemKey, startingWindowInfo, keyStr, where]() {
-        {
-            std::unique_lock<std::shared_mutex> lock(insertStartingWindowRdbSetMutex_);
-            insertStartingWindowRdbSet_.insert(keyStr);
+        if (startingWindowRdbMgr_ != nullptr) {
+            bool res = startingWindowRdbMgr_->InsertData(itemKey, startingWindowInfo);
+            TLOGNI(WmsLogTag::WMS_PATTERN, "%{public}s res %{public}d", where, res);
         }
-        if (startingWindowRdbMgr_ == nullptr) {
-            TLOGNW(WmsLogTag::WMS_PATTERN, "%{public}s rdb manager is null", where);
-            return;
-        }
-        bool res = startingWindowRdbMgr_->InsertData(itemKey, startingWindowInfo);
-        {
-            std::unique_lock<std::shared_mutex> lock(insertStartingWindowRdbSetMutex_);
-            insertStartingWindowRdbSet_.erase(keyStr);
-        }
-        TLOGNI(WmsLogTag::WMS_PATTERN, "%{public}s res %{public}d", where, res);
+        std::lock_guard<std::mutex> lock(insertStartingWindowRdbSetMutex_);
+        insertStartingWindowRdbSet_.erase(keyStr);
     };
     ffrtQueueHelper_->SubmitTask(insertTask);
 }

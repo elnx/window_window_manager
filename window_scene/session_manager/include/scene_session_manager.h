@@ -1742,7 +1742,7 @@ private:
     std::unordered_map<std::string, std::unordered_set<std::string>> startingWindowFollowAppMap_;
     std::unordered_set<std::string> emptyStartupResource_;
     std::atomic<bool> delayRemoveSnapshot_ = false;
-    std::shared_mutex insertStartingWindowRdbSetMutex_;
+    std::mutex insertStartingWindowRdbSetMutex_;
     std::unordered_set<std::string> insertStartingWindowRdbSet_;
     void InitStartingWindowRdb(const std::string& rdbPath);
     bool GetStartingWindowInfoFromCache(const SessionInfo& sessionInfo, StartingWindowInfo& startingWindowInfo,
