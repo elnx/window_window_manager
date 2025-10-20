@@ -713,6 +713,31 @@ HWTEST_F(WindowPatternStartingWindowTest, UpdateCachedColorToAppSet, TestSize.Le
     ssm_->UpdateCachedColorToAppSet(bundleName, moduleName, abilityName, tempInfo);
     EXPECT_EQ(0, ssm_->startingWindowMap_.size());
 }
+
+/**
+ * @tc.name: InsertStartingWindowRdbTask
+ * @tc.desc: SceneSessionManager insert starting window info to rdb task
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowPatternStartingWindowTest, InsertStartingWindowRdbTask, TestSize.Level0)
+{
+    ASSERT_NE(ssm_, nullptr);
+    SessionInfo sessionInfo;
+    sessionInfo.moduleName_ = itemKey.moduleName = "moduleName";
+    sessionInfo.abilityName_ = itemKey.abilityName = "abilityName";
+    sessionInfo.bundleName_ = itemKey.bundleName = "bundleName";
+    StartingWindowInfo info;
+    ssm_->startingWindowRdbMgr_ = nullptr;
+    ssm_->InsertStartingWindowRdbTask(sessionInfo, info, true);
+    ASSERT_EQ(ssm_->startingWindowRdbMgr_, nullptr);
+
+    WmsRdbConfig config;
+    config.dbName = TEST_RDB_NAME;
+    config.dbPath = TEST_RDB_PATH;
+    ssm_->startingWindowRdbMgr_ = std::make_unique<StartingWindowRdbManager>(config);
+    ssm_->InsertStartingWindowRdbTask(sessionInfo, info, true);
+    ASSERT_NE(ssm_->startingWindowRdbMgr_, nullptr);
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS

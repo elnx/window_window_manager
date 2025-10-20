@@ -5717,6 +5717,27 @@ void SceneSessionManager::GetStartupPage(const SessionInfo& sessionInfo, Startin
                                                 startingWindowInfo.backgroundColorEarlyVersion_);
 }
 
+void SceneSessionManager::InsertStartingWindowRdbTask(
+    const SessionInfo& sessionInfo, const StartingWindowInfo& startingWindowInfo, bool isDark)
+{
+    StartingWindowRdbItemKey itemKey = {
+        .bundleName = sessionInfo.bundleName_,
+        .moduleName = sessionInfo.moduleName_,
+        .abilityName = sessionInfo.abilityName_,
+        .darkMode = isDark,
+    };
+    const char* const where = __func__;
+    auto insertTask = [this, itemKey, startingWindowInfo, where]() {
+        if (startingWindowRdbMgr_ == nullptr) {
+            TLOGNW(WmsLogTag::WMS_PATTERN, "%{public}s rdb manager is null", where);
+            return;
+        }
+        bool res = startingWindowRdbMgr_->InsertData(itemKey, startingWindowInfo);
+        TLOGNI(WmsLogTag::WMS_PATTERN, "%{public}s res %{public}d", where, res);
+    }
+    ffrtQueueHelper_->SubmitTask(insertTask);
+}
+
 bool SceneSessionManager::GetStartingWindowInfoFromCache(
     const SessionInfo& sessionInfo, StartingWindowInfo& startingWindowInfo, bool isDark)
 {
