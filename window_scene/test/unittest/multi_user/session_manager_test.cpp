@@ -155,16 +155,22 @@ HWTEST_F(SessionManagerTest, RegisterUserSwitchListener, Function | SmallTest | 
  */
 HWTEST_F(SessionManagerTest, OnUserSwitch, Function | SmallTest | Level2)
 {
-    sptr<SessionManager> sm = &SessionManager::GetInstance(100);
-    sm->OnUserSwitch(nullptr);
-    ASSERT_EQ(nullptr, sm->sessionManagerServiceProxy_);
+    sml_->OnUserSwitch(nullptr);
+    ASSERT_EQ(nullptr, sml_->sessionManagerServiceProxy_);
 
+    sml_->recoverListenerRegistered_ = true;
     bool funInvoked = false;
-    sm->userSwitchCallbackFunc_ = [&]() { funInvoked = true; };
-    auto sessionManagerService = SessionManagerLite::GetInstance().GetSessionManagerServiceProxy();
-    sm->OnUserSwitch(sessionManagerService);
+    sml_->userSwitchCallbackFunc_ = [&]() { funInvoked = true; };
+    auto sessionManagerService = sml_->GetSessionManagerServiceProxy();
+    ASSERT_NE(nullptr, sessionManagerService);
+
+    // branch 1
+    sml_->OnUserSwitch(sessionManagerService);
     ASSERT_EQ(funInvoked, true);
-    sm->userSwitchCallbackFunc_ = nullptr;
+
+    // branch 2
+    sml_->userSwitchCallbackFunc_ = nullptr;
+    sml_->OnUserSwitch(sessionManagerService);
 }
 
 /**
