@@ -648,6 +648,7 @@ void JsScreenSession::OnPropertyChange(const ScreenProperty& newProperty, Screen
             return;
         }
         napi_value propertyChangeReason = CreateJsValue(env, static_cast<int32_t>(reason));
+        auto property = screenSession->GetScreenProperty();
         napi_value argv[] = { JsScreenUtils::CreateJsScreenProperty(env, newProperty), propertyChangeReason };
         napi_call_function(env, NapiGetUndefined(env), method, ArraySize(argv), argv, nullptr);
     };
@@ -1102,5 +1103,12 @@ void JsScreenSession::OnScreenModeChange(ScreenModeChangeEvent screenModeChangeE
     } else {
         TLOGE(WmsLogTag::DMS, "env is nullptr");
     }
+}
+
+void ScreenSession::ModifyScreenPropertyWithLock(float rotation, RRect bounds)
+{
+    std::lock_guard<std::mutex> lock(propertyMutex_);
+    SetFloatRotation(rotation);
+    SetBounds(bounds);
 }
 } // namespace OHOS::Rosen

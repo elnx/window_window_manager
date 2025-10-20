@@ -85,7 +85,7 @@
 
 namespace OHOS::Rosen {
 namespace {
-#if (defined(aarch64) || defined(x86_64))
+#if (defined(__aarch64__) || defined(__x86_64__))
 const std::string EXT_PLUGIN_SO_PATH = "/system/lib64/libdm_extension.z.so";
 #else
 const std::string EXT_PLUGIN_SO_PATH = "/system/lib/libdm_extension.z.so";
@@ -249,7 +249,7 @@ inline int32_t GetUserIdByCallingUid()
 
 WM_IMPLEMENT_SINGLE_INSTANCE(ScreenSessionManager)
 
-void LoadDmsExtension()
+void ScreenSessionManager::LoadDmsExtension()
 {
     TLOGE(WmsLogTag::DMS, "LoadDmsExtension start");
     void* handler = nullptr;
@@ -265,12 +265,12 @@ void LoadDmsExtension()
         usleep(SLEEP_TIME_US);
     } while (!handler && cnt < retryTimes);
 }
-bool GetScreenSessionMngSystemAbility()
+bool ScreenSessionManager::GetScreenSessionMngSystemAbility()
 {
-    LoadDmsExtension();
+    ScreenSessionManager::LoadDmsExtension();
     return SystemAbility::MakeAndRegisterAbility(&ScreenSessionManager::GetInstance());
 }
-const bool REGISTER_RESULT = !SceneBoardJudgement::IsSceneBoardEnabled() ? false : GetScreenSessionMngSystemAbility();
+const bool REGISTER_RESULT = !SceneBoardJudgement::IsSceneBoardEnabled() ? false : ScreenSessionManager::GetScreenSessionMngSystemAbility();
 
 ScreenSessionManager::ScreenSessionManager()
     : SystemAbility(DISPLAY_MANAGER_SERVICE_SA_ID, true), rsInterface_(RSInterfaces::GetInstance())
@@ -1185,6 +1185,10 @@ void ScreenSessionManager::SendCastEvent(const bool &isPlugIn)
 
 void ScreenSessionManager::NotifyCastWhenScreenConnectChange(bool isConnected)
 {
+    if (g_isPcDevice) {
+        TLOGI(WmsLogTag::DMS, "pc device");
+        return;
+    }
     if (!SessionPermission::IsSystemCalling() && !SessionPermission::IsStartByHdcd()) {
         TLOGE(WmsLogTag::DMS, "permission denied! calling: %{public}s, pid: %{public}d",
             SysCapUtil::GetClientName().c_str(), IPCSkeleton::GetCallingPid());
@@ -8904,7 +8908,25 @@ void ScreenSessionManager::OnFoldPropertyChange(ScreenId screenId, const ScreenP
         TLOGE(WmsLogTag::DMS, "clientProxy_ is null");
         return;
     }
-    clientProxy->OnFoldPropertyChanged(screenId, newProperty, reason, displayMode);
+
+    // 1. Configure properties prior to notifying the application.
+    // 2. The reset operation is triggered subsequent to SCB completing property calculations.
+    ScreenProperty midProperty;
+    bool result = clientProxy->OnFoldPropertyChange(screenId, newProperty, reason, displayMode, midProperty);
+    if (!result) {
+        TLOGE(WmsLogTag::DMS, "ipc failed");
+        return;
+    }
+    TLOGI(WmsLogTag::DMS, "OnFoldPropertyChange get process data,screenId: %{public}" PRIu64
+        ", rotation:%{public}f, width:%{public}f, height:%{public}f", screenId,
+        midProperty.GetRotation(), midProperty.GetBounds().rect_.GetWidth(), midProperty.GetBounds().rect_.GetHeight());
+
+    sptr<ScreenSession> screenSession = GetScreenSession(screenId);
+    if (screenSession == nullptr) {
+        TLOGE(WmsLogTag::DMS, "Cannot get ScreenSession, screenId: %{public}" PRIu64 "", screenId);
+        return;
+    }
+    screenSession->SetScreenProperty(midProperty);
 }
 
 void ScreenSessionManager::OnPowerStatusChange(DisplayPowerEvent event, EventStatus status,
@@ -12577,6 +12599,11 @@ void ScreenSessionManager::SetFirstSCBConnect(bool firstSCBConnect)
 
 DMError ScreenSessionManager::SyncScreenPropertyChangedToServer(ScreenId screenId, const ScreenProperty& screenProperty)
 {
+    auto bounds = screenProperty.GetBounds();
+    TLOGI(WmsLogTag::DMS, "SyncScreenPropertyChangedToServer screenId: %{public}" PRIu64
+        ", rotation:%{public}f, width:%{public}f, height:%{public}f", screenId,
+        screenProperty.GetRotation(), bounds.rect_.GetWidth(), bounds.rect_.GetHeight());
+
     auto serverScreenSession = GetScreenSession(screenId);
     if (serverScreenSession == nullptr) {
         TLOGE(WmsLogTag::DMS, "cannot get screenInfo: %{public}" PRIu64, screenId);

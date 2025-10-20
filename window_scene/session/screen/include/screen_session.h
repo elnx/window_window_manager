@@ -401,6 +401,7 @@ public:
 
     void UpdateMirrorWidth(uint32_t mirrorWidth);
     void UpdateMirrorHeight(uint32_t mirrorHeight);
+    void ModifyScreenPropertyWithLock(float rotation, RRect bounds);
 
 private:
     bool IsVertical(Rotation rotation) const;
