@@ -2302,6 +2302,14 @@ export class WindowStageInternal implements WindowStage {
       this.offSync(this.nativeObj, eventType, callback);
     }
 
+    public onWindowStageEvent(callback: Callback<void>): void {
+      this.onSync(this.nativeObj, 'windowStageEvent', callback);
+    }
+
+    public offWindowStageEvent(callback?: Callback<void>): void {
+      this.offSync(this.nativeObj, 'windowStageEvent', callback);
+    }
+
     public onWindowStageClose(callback: Callback<void>): void {
       this.onSync(this.nativeObj, 'windowStageClose', callback);
     }
@@ -2335,6 +2343,8 @@ export interface WindowStage {
     setImageForRecent(imgResourceId: long, value: ImageFit): Promise<void>;
     on(eventType: 'windowStageEvent', callback: Callback<WindowStageEventType>): void;
     off(eventType: 'windowStageEvent', callback?: Callback<WindowStageEventType>): void;
+    onWindowStageEvent(callback: Callback<void>): void;
+    offWindowStageEvent(callback?: Callback<void>): void;
     onWindowStageClose(callback: Callback<void>): void;
     offWindowStageClose(callback?: Callback<void>): void;
 }
