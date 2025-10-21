@@ -205,7 +205,7 @@ HWTEST_F(SessionManagerLiteTest, SMSRecoverListener1, TestSize.Level1)
     ret = listener->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(ret, ERR_TRANSACTION_FAILED);
 
-    // branch 2: OnSessionManagerServiceRecover
+    // branch 2: TRANS_ID_ON_SESSION_MANAGER_SERVICE_RECOVER
     data.WriteInterfaceToken(SessionManagerServiceLiteRecoverListener::GetDescriptor());
     code = static_cast<uint32_t>(OHOS::Rosen::ISessionManagerServiceRecoverListener::
                                      SessionManagerServiceRecoverMessage::TRANS_ID_ON_SESSION_MANAGER_SERVICE_RECOVER);
@@ -230,26 +230,23 @@ HWTEST_F(SessionManagerLiteTest, SMSRecoverListener2, TestSize.Level1)
     bool isConnected = false;
     auto listener = sptr<SessionManagerServiceLiteRecoverListener>::MakeSptr(userId_);
 
-    // branch 3: if (!data.ReadInt32(wmsUserId) || !data.ReadInt32(screenId) || !data.ReadBool(isConnected)) {}
-    // branch 3-1
-    data.WriteInterfaceToken(SessionManagerServiceLiteRecoverListener::GetDescriptor());
+    // branch 3: TRANS_ID_ON_WMS_CONNECTION_CHANGED
     code = static_cast<uint32_t>(OHOS::Rosen::ISessionManagerServiceRecoverListener::
                                      SessionManagerServiceRecoverMessage::TRANS_ID_ON_WMS_CONNECTION_CHANGED);
+    // branch 3-1
+    data.WriteInterfaceToken(SessionManagerServiceLiteRecoverListener::GetDescriptor());
     ret = listener->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(ret, ERR_TRANSACTION_FAILED);
 
     // branch 3-2
+    // Note: data should be override every time.
     data.WriteInterfaceToken(SessionManagerServiceLiteRecoverListener::GetDescriptor());
-    code = static_cast<uint32_t>(OHOS::Rosen::ISessionManagerServiceRecoverListener::
-                                     SessionManagerServiceRecoverMessage::TRANS_ID_ON_WMS_CONNECTION_CHANGED);
     data.WriteInt32(wmsUserId);
     ret = listener->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(ret, ERR_TRANSACTION_FAILED);
 
     // branch 3-3
     data.WriteInterfaceToken(SessionManagerServiceLiteRecoverListener::GetDescriptor());
-    code = static_cast<uint32_t>(OHOS::Rosen::ISessionManagerServiceRecoverListener::
-                                     SessionManagerServiceRecoverMessage::TRANS_ID_ON_WMS_CONNECTION_CHANGED);
     data.WriteInt32(wmsUserId);
     data.WriteInt32(screenId);
     ret = listener->OnRemoteRequest(code, data, reply, option);
@@ -273,7 +270,9 @@ HWTEST_F(SessionManagerLiteTest, SMSRecoverListener3, TestSize.Level1)
     bool isConnected = false;
     auto listener = sptr<SessionManagerServiceLiteRecoverListener>::MakeSptr(userId_);
 
-    // branch 4
+    // branch 4: TRANS_ID_ON_WMS_CONNECTION_CHANGED
+    code = static_cast<uint32_t>(OHOS::Rosen::ISessionManagerServiceRecoverListener::
+                                     SessionManagerServiceRecoverMessage::TRANS_ID_ON_WMS_CONNECTION_CHANGED);
     data.WriteInterfaceToken(SessionManagerServiceLiteRecoverListener::GetDescriptor());
     data.WriteInt32(wmsUserId);
     data.WriteInt32(screenId);
@@ -291,7 +290,7 @@ HWTEST_F(SessionManagerLiteTest, SMSRecoverListener3, TestSize.Level1)
     EXPECT_EQ(ret, ERR_NONE);
 
     // branch 6: default
-    code = 100;
+    code = 10;
     listener->OnRemoteRequest(code, data, reply, option);
     ASSERT_NE(nullptr, listener);
 }
