@@ -130,6 +130,37 @@ HWTEST_F(SessionManagerLiteTest, OnFoundationDied, TestSize.Level1)
 }
 
 /**
+ * @tc.name: RegisterWMSConnectionChangedListener
+ * @tc.desc: WMSConnectionChangedCallbackFunc is null
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionManagerLiteTest, RegisterWMSConnectionChangedListener, TestSize.Level1)
+{
+    sptr<SessionManagerLite> sml = &SessionManagerLite::GetInstance(100);
+    ASSERT_NE(nullptr, sml);
+    auto ret = sml->RegisterWMSConnectionChangedListener(nullptr);
+    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+}
+
+/**
+ * @tc.name: RegisterWMSConnectionChangedListener1
+ * @tc.desc: normal test
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionManagerLiteTest, RegisterWMSConnectionChangedListener1, TestSize.Level1)
+{
+    sptr<SessionManagerLite> sml = &SessionManagerLite::GetInstance(100);
+    ASSERT_NE(nullptr, sml);
+    sml->recoverListenerRegistered_ = true;
+    sml->currentWMSUserId_ = 100;
+    sml->currentScreenId_ = 0;
+    sml->isWMSConnected_ = true;
+    auto callbackFunc = [](int32_t userId, int32_t screenId, bool isConnected) {};
+    auto ret = sml->RegisterWMSConnectionChangedListener(callbackFunc);
+    ASSERT_NE(nullptr, sml->wmsConnectionChangedFunc_);
+}
+
+/**
  * @tc.name: RegisterSMSRecoverListener1
  * @tc.desc: mockSessionManagerServiceProxy_ is null
  * @tc.type: FUNC
