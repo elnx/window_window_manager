@@ -2353,7 +2353,7 @@ HWTEST_F(WindowSceneSessionImplTest5, GetDragAreaByDownEvent02, TestSize.Level2)
     EXPECT_EQ(dragType, AreaType::LEFT_TOP);
     windowSceneSessionImpl->property_->SetDragEnabled(false);
     windowSceneSessionImpl->SetDragActivated(false);
-    AreaType dragType = windowSceneSessionImpl->GetDragAreaByDownEvent(pointerEvent, pointerItem);
+    dragType = windowSceneSessionImpl->GetDragAreaByDownEvent(pointerEvent, pointerItem);
     EXPECT_EQ(dragType, AreaType::UNDEFINED);
 }
 
