@@ -58,6 +58,101 @@ void SessionManagerTest::TearDown()
 
 namespace {
 /**
+ * @tc.name: GetSceneSessionManagerProxy
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionManagerTest, GetSceneSessionManagerProxy, TestSize.Level1)
+{
+    sptr<SessionManager> sm = &SessionManager::GetInstance(100);
+    sm->RemoveSSMDeathRecipient();
+    sm->ClearSessionManagerProxy();
+    auto sceneSessionManagerProxy = sm->GetSceneSessionManagerProxy();
+    ASSERT_NE(nullptr, sceneSessionManagerProxy);
+
+    sm->ClearSessionManagerProxy();
+    sm->sessionManagerServiceProxy_ = SessionManagerLite::GetInstance().GetSessionManagerServiceProxy();
+    sceneSessionManagerProxy = sm->GetSceneSessionManagerProxy();
+    ASSERT_NE(nullptr, sceneSessionManagerProxy);
+}
+
+/**
+ * @tc.name: ClearSessionManagerProxy
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionManagerTest, ClearSessionManagerProxy, TestSize.Level1)
+{
+    sptr<SessionManager> sm = &SessionManager::GetInstance(100);
+    // branch 1
+    sm->InitSessionManagerServiceProxy();
+    ASSERT_NE(nullptr, sm->sessionManagerServiceProxy_);
+    sm->ClearSessionManagerProxy();
+    ASSERT_EQ(sm->sessionManagerServiceProxy_, nullptr);
+
+    // branch 2
+    sm->ClearSessionManagerProxy();
+    ASSERT_EQ(sm->sessionManagerServiceProxy_, nullptr);
+}
+
+/**
+ * @tc.name: OnWMSConnectionChangedCallback
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionManagerTest, OnWMSConnectionChangedCallback, TestSize.Level1)
+{
+    sptr<SessionManager> sm = &SessionManager::GetInstance(100);
+    ASSERT_NE(nullptr, sm);
+    bool funcInvoked = false;
+    sm->wmsConnectionChangedFunc_ = [&](int32_t userId, int32_t screenId, bool isConnected) { funcInvoked = true; };
+    sm->OnWMSConnectionChangedCallback(101, DEFAULT_SCREEN_ID, true);
+    sm->wmsConnectionChangedFunc_ = nullptr;
+    ASSERT_EQ(funcInvoked, true);
+}
+
+/**
+ * @tc.name: OnWMSConnectionChanged1
+ * @tc.desc: wms disconnected
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionManagerTest, OnWMSConnectionChanged1, TestSize.Level1)
+{
+    sptr<SessionManager> sm = &SessionManager::GetInstance(100);
+    sptr<ISessionManagerService> sessionManagerService;
+    sm->isWMSConnected_ = true;
+    sm->currentWMSUserId_ = 100;
+    sm->OnWMSConnectionChanged(100, DEFAULT_SCREEN_ID, false, sessionManagerService);
+    ASSERT_EQ(sm->isWMSConnected_, false);
+
+    sm->currentWMSUserId_ = 101;
+    sm->isWMSConnected_ = true;
+    sm->OnWMSConnectionChanged(100, DEFAULT_SCREEN_ID, false, sessionManagerService);
+    ASSERT_EQ(sm->isWMSConnected_, true);
+}
+
+/**
+ * @tc.name: OnWMSConnectionChanged2
+ * @tc.desc: wms connected
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionManagerTest, OnWMSConnectionChanged2, TestSize.Level1)
+{
+    sptr<SessionManager> sm = &SessionManager::GetInstance(100);
+    sptr<ISessionManagerService> sessionManagerService;
+    sm->isWMSConnected_ = false;
+    sm->currentWMSUserId_ = INVALID_USER_ID;
+    sm->OnWMSConnectionChanged(100, DEFAULT_SCREEN_ID, true, sessionManagerService);
+    ASSERT_EQ(sm->isWMSConnected_, true);
+
+    // user switch
+    sm->currentWMSUserId_ = 100;
+    sm->isWMSConnected_ = true;
+    sm->OnWMSConnectionChanged(101, DEFAULT_SCREEN_ID, true, sessionManagerService);
+    ASSERT_EQ(sm->isWMSConnected_, true);
+}
+
+/**
  * @tc.name: OnRemoteDied1 | FoundationDeathRecipient
  * @tc.desc: foundation died
  * @tc.type: FUNC
