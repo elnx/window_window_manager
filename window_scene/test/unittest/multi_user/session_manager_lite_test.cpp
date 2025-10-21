@@ -26,20 +26,18 @@ class SessionManagerLiteTest : public Test {
 public:
     void SetUp() override;
     void TearDown() override;
-
 private:
     sptr<SessionManagerLite> sml_;
+    int32_t userId_ = 100;
 };
 
 void SessionManagerLiteTest::SetUp()
 {
-    int32_t userId = 100;
-    sml_ = &SessionManagerLite::GetInstance(userId);
+    sml_ = &SessionManagerLite::GetInstance(userId_);
 }
 
 void SessionManagerLiteTest::TearDown()
 {
-    sml_ = nullptr;
 }
 
 /**
@@ -50,8 +48,6 @@ void SessionManagerLiteTest::TearDown()
 HWTEST_F(SessionManagerLiteTest, GetSceneSessionManagerLiteProxy, Function | SmallTest | Level2)
 {
     ASSERT_NE(nullptr, sml_);
-    sml_->Clear();
-    sml_->ClearSessionManagerProxy();
     auto sceneSessionManagerLiteProxy = sml_->GetSceneSessionManagerLiteProxy();
     ASSERT_NE(nullptr, sceneSessionManagerLiteProxy);
 
@@ -126,7 +122,10 @@ HWTEST_F(SessionManagerLiteTest, OnWMSConnectionChangedCallback, Function | Smal
 HWTEST_F(SessionManagerLiteTest, OnWMSConnectionChanged1, Function | SmallTest | Level2)
 {
     ASSERT_NE(nullptr, sml_);
-    sptr<ISessionManagerService> sessionManagerService;
+    sptr<IRemoteObject> remoteObject = new IRemoteObjectMocker();
+    sptr<ISessionManagerService> sessionManagerService = iface_cast<ISessionManagerService>(remoteObject);
+    ASSERT_NE(nullptr, sessionManagerService);
+
     sml_->isWMSConnected_ = true;
     sml_->currentWMSUserId_ = 100;
     sml_->OnWMSConnectionChanged(100, DEFAULT_SCREEN_ID, false, sessionManagerService);
@@ -145,8 +144,10 @@ HWTEST_F(SessionManagerLiteTest, OnWMSConnectionChanged1, Function | SmallTest |
  */
 HWTEST_F(SessionManagerLiteTest, OnWMSConnectionChanged2, Function | SmallTest | Level2)
 {
-    ASSERT_NE(nullptr, sml_);
-    sptr<ISessionManagerService> sessionManagerService;
+    sptr<IRemoteObject> remoteObject = new IRemoteObjectMocker();
+    sptr<ISessionManagerService> sessionManagerService = iface_cast<ISessionManagerService>(remoteObject);
+    ASSERT_NE(nullptr, sessionManagerService);
+
     sml_->isWMSConnected_ = false;
     sml_->currentWMSUserId_ = INVALID_USER_ID;
     sml_->OnWMSConnectionChanged(100, DEFAULT_SCREEN_ID, true, sessionManagerService);
