@@ -68,7 +68,7 @@ private:
 
     void LoadGameController();
 
-    static bool isTouchPredictorLoaded_ {false};
+    static inline bool isTouchPredictorLoaded_ {false};
     static void LoadTouchPredictor();
 };
 

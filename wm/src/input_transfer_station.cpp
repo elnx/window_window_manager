@@ -43,7 +43,7 @@ using PredictAPI = void (*)(TouchPredictEvent input, double *xPredicted, double 
 PredictAPI DefaultTouchPredict = [](TouchPredictEvent input, double *xPredicted, double *yPredicted) {
     *xPredicted = input.x;
     *yPredicted = input.y;
-}
+};
 PredictAPI TouchPredictAlgo = DefaultTouchPredict;
 
 void DoTouchPredict(std::shared_ptr<MMI::PointerEvent> pointerEvent)
@@ -53,7 +53,7 @@ void DoTouchPredict(std::shared_ptr<MMI::PointerEvent> pointerEvent)
     }
     MMI::PointerEvent::PointerItem pointerItem;
     int32_t pointerId = pointerEvent->GetPointerId();
-    pointerEvent->GetPointerItem(pointerId, poionterItem);
+    pointerEvent->GetPointerItem(pointerId, pointerItem);
     uint64_t timestamp = pointerEvent->GetSensorInputTime();
     int actionPredictorType = 0;
     switch (pointerEvent->GetPointerAction()) {
@@ -64,7 +64,7 @@ void DoTouchPredict(std::shared_ptr<MMI::PointerEvent> pointerEvent)
         case MMI::PointerEvent::POINTER_ACTION_CANCEL:
             actionPredictorType = 2;
             break;
-        case MMI::PointerEvent::POINTER_ACTION_DOWN:
+        case MMI::PointerEvent::POINTER_ACTION_MOVE:
             actionPredictorType = 1;
             break;
         default:
@@ -75,7 +75,7 @@ void DoTouchPredict(std::shared_ptr<MMI::PointerEvent> pointerEvent)
     double afterX = beforeX;
     double afterY = beforeY;
     TouchPredictEvent predictEvent = TouchPredictEvent{pointerId, actionPredictorType, timestamp, beforeX, beforeY};
-    TouchPredictAlgo(predictEvent, afterX, afterY);
+    TouchPredictAlgo(predictEvent, &afterX, &afterY);
     pointerItem.SetWindowXPredict(afterX);
     pointerItem.SetWindowYPredict(afterY);
     pointerItem.SetPredictExist(true);
@@ -98,7 +98,7 @@ static std::unique_ptr<void, void(*)(void*)> gameControllerHandle_{nullptr, [](v
     }
 }};
 
-static std::unique_ptr<void, void(*)(void*)> touchPredictorrHandle_{nullptr, [](void* handle) {
+static std::unique_ptr<void, void(*)(void*)> touchPredictorHandle_{nullptr, [](void* handle) {
     if (handle) {
         dlclose(handle);
         TLOGI(WmsLogTag::WMS_EVENT, "[dlclose] TouchPredictor unloaded");
