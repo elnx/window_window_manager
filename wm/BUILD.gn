@@ -67,6 +67,7 @@ ohos_static_library("libwm_static") {
     "src/lifecycle_future_callback.cpp",
     "src/gtx_input_event_sender.cpp",
     "src/input_transfer_station.cpp",
+    "src/window_event_subscriber.cpp",
     "src/native_pip_window_listener.cpp",
     "src/pattern_detach_callback.cpp",
     "src/get_snapshot_callback.cpp",
@@ -149,6 +150,7 @@ ohos_static_library("libwm_static") {
     "ipc:ipc_single",
     "napi:ace_napi",
     "samgr:samgr_proxy",
+    "common_event_service:cesfwk_innerkits",
   ]
 
   defines = []
@@ -218,6 +220,7 @@ ohos_shared_library("libwm") {
     "src/lifecycle_future_callback.cpp",
     "src/gtx_input_event_sender.cpp",
     "src/input_transfer_station.cpp",
+    "src/window_event_subscriber.cpp",
     "src/native_pip_window_listener.cpp",
     "src/pattern_detach_callback.cpp",
     "src/get_snapshot_callback.cpp",
