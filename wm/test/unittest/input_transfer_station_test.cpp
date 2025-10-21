@@ -181,6 +181,29 @@ HWTEST_F(InputTransferStationTest, OnInputEvent3, TestSize.Level1)
 }
 
 /**
+ * @tc.name: OnInputEvent
+ * @tc.desc: OnInputEvent pointerEvent
+ * @tc.type: FUNC
+ */
+HWTEST_F(InputTransferStationTest, OnInputEvent4, TestSize.Level1)
+{
+    auto pointerEvent = MMI::PointerEvent::Create();
+    pointerEvent->SetSourceType(MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN);
+    InputTransferStation::GetInstance().LoadTouchPredictor();
+    InputTransferStation::GetInstance().LoadTouchPredictor();
+    pointerEvent->SetPointerAction(static_cast<int32_t>(MMI::PointerEvent::POINTER_ACTION_DOWN));
+    listener->OnInputEvent(pointerEvent);
+    pointerEvent->SetPointerAction(static_cast<int32_t>(MMI::PointerEvent::POINTER_ACTION_MOVE));
+    listener->OnInputEvent(pointerEvent);
+    pointerEvent->SetPointerAction(static_cast<int32_t>(MMI::PointerEvent::POINTER_ACTION_UP));
+    listener->OnInputEvent(pointerEvent);
+    pointerEvent = nullptr;
+    listener->OnInputEvent(pointerEvent);
+    auto channel = InputTransferStation::GetInstance().GetInputChannel(0);
+    ASSERT_EQ(channel, nullptr);
+}
+
+/**
  * @tc.name: GetInputChannel
  * @tc.desc: GetInputChannel
  * @tc.type: FUNC
