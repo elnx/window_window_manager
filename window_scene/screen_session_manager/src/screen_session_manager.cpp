@@ -9264,7 +9264,6 @@ void ScreenSessionManager::RecoverMultiScreenModeWhenSwitchUser(std::vector<int3
             extendScreenConnected = true;
             extendScreenId = screenId;
             RecoverMultiScreenMode(screenSession);
-            FlushDisplayNodeWhenSwitchUser(oldScbPids, newScbPid, screenSession);
         } else if (screenSession->GetScreenProperty().GetScreenType() == ScreenType::REAL &&
             !screenSession->GetIsExtend()) {
             SetExtendedScreenFallbackPlan(screenId);
@@ -9277,18 +9276,6 @@ void ScreenSessionManager::RecoverMultiScreenModeWhenSwitchUser(std::vector<int3
             OnExtendScreenConnectStatusChange(extendScreenId, ExtendScreenConnectStatus::DISCONNECT);
         }
     }
-}
-
-void ScreenSessionManager::FlushDisplayNodeWhenSwitchUser(std::vector<int32_t> oldScbPids, int32_t newScbPid,
-    sptr<ScreenSession> screenSession)
-{
-    auto displayNode = screenSession->GetDisplayNode();
-    if (displayNode == nullptr) {
-        TLOGE(WmsLogTag::DMS, "display node is null");
-        return;
-    }
-    displayNode->SetScbNodePid(oldScbPids, newScbPid);
-    RSTransactionAdapter::FlushImplicitTransaction(screenSession->GetRSUIContext());
 }
 
 bool ScreenSessionManager::HandleSwitchPcMode()
@@ -12138,12 +12125,31 @@ DMError ScreenSessionManager::SetVirtualScreenAutoRotation(ScreenId screenId, bo
     return DMError::DM_OK;
 }
 
+void ScreenSessionManager::CheckPidAndClearModifiers(std::shared_ptr<RSDisplayNode>& displayNode)
+{
+    std::lock_guard<std::recursive_mutex> lock(userDisplayNodeMapMutex_);
+    if (displayNode == nullptr) {
+        TLOGE(WmsLogTag::DMS, "diplayNode is null");
+        return;
+    }
+    auto iter = displayNodePidMap_.find(displayNode->GetId());
+    if (iter == displayNodePidMap_.end()) {
+        TLOGE(WmsLogTag::DMS, "displayNodeId not found in map");
+        return;
+    }
+    iter->second = currentScbPId_;
+    displayNode->ClearModifierByPid(currentScbPId_);
+}
+
 void ScreenSessionManager::AddOrUpdateUserDisplayNode(int32_t userId, ScreenId screenId,
     std::shared_ptr<RSDisplayNode>& displayNode)
 {
     TLOGI(WmsLogTag::DMS, "userId: %{public}d, screenId: %{public}" PRIu64 "", userId, screenId);
     std::lock_guard<std::recursive_mutex> lock(userDisplayNodeMapMutex_);
     userDisplayNodeMap_[userId].insert_or_assign(screenId, displayNode);
+    if (displayNode != nullptr) {
+        displayNodePidMap_[displayNode->GetId()] = currentScbPId_;
+    }
 }
 
 void ScreenSessionManager::RemoveUserDisplayNode(int32_t userId, ScreenId screenId)
@@ -12161,6 +12167,10 @@ void ScreenSessionManager::RemoveUserDisplayNode(int32_t userId, ScreenId screen
     }
     TLOGI(WmsLogTag::DMS, "remove displayNode, userId: %{public}d, screenId %{public}" PRIu64 "",
         userId, screenId);
+    auto displayNode = userDisplayNodeMap_[userId][screenId];
+    if (displayNode != nullptr) {
+        displayNodePidMap_.erase(displayNode->GetId());
+    }
     userDisplayNodeMap_[userId].erase(screenId);
     if (userDisplayNodeMap_[userId].size() <= 0) {
         userDisplayNodeMap_.erase(userId);
@@ -12202,6 +12212,7 @@ void ScreenSessionManager::SwitchUserDealUserDisplayNode(int32_t newUserId)
         }
         TLOGI(WmsLogTag::DMS, "start set new user displayNode, newUserId: %{public}d", newUserId);
         auto screenId = screenSession->GetScreenId();
+        phyScreenIds.emplace_back(screenId);
         if (newUserDisplayNodeMap.find(screenId) == newUserDisplayNodeMap.end()) {
             Rosen::RSDisplayNodeConfig rsConfig;
             rsConfig.screenId = screenId;
@@ -12214,9 +12225,11 @@ void ScreenSessionManager::SwitchUserDealUserDisplayNode(int32_t newUserId)
             TLOGI(WmsLogTag::DMS, "screen id %{public}" PRIu64 "", screenId);
             AddOrUpdateUserDisplayNode(newUserId, screenId, displayNode);
         } else {
-            screenSession->SetDisplayNode(newUserDisplayNodeMap[screenId]);
+            auto displayNode = newUserDisplayNodeMap[screenId];
+            CheckPidAndClearModifiers(displayNode);
+            screenSession->SetDisplayNode(displayNode);
+            RSTransactionAdapter::FlushImplicitTransaction(screenSession->GetRSUIContext());
         }
-        phyScreenIds.emplace_back(screenId);
     }
     for (auto newUserMapIt : newUserDisplayNodeMap) {
         auto screenId = newUserMapIt.first;
