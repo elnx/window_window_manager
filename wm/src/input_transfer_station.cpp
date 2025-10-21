@@ -23,11 +23,74 @@
 #include "gtx_input_event_sender.h"
 #include <hitrace_meter.h>
 #include "window_input_intercept.h"
+#include "window_event_subscriber.h"
 
 namespace OHOS {
 namespace Rosen {
 namespace {
 constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "InputTransferStation"};
+const std::string TOUCH_PREDICTOR_SO_PATH = "/system/lib64/libtouch_predictor.z.so";
+
+struct TouchPredictEvent {
+    int idx = 0;
+    int action = 0;
+    uint64_t time = 0;
+    double x = 0;
+    double y = 0;
+};
+
+using PredictAPI = void (*)(TouchPredictEvent input, double *xPredicted, double *yPredicted);
+PredictAPI g_defaultTouchPredict = [](TouchPredictEvent input, double *xPredicted, double *yPredicted) {
+    *xPredicted = input.x;
+    *yPredicted = input.y;
+};
+PredictAPI g_touchPredictAlgo = g_defaultTouchPredict;
+
+const TOUCH_ACTION_DOWN = 3;
+const TOUCH_ACTION_UP = 2;
+const TOUCH_ACTION_MOVE = 1;
+const TOUCH_ACTION_UNKNOWN = 0;
+
+void DoTouchPredict(std::shared_ptr<MMI::PointerEvent> pointerEvent)
+{
+    if (pointerEvent == nullptr) {
+        return;
+    }
+    MMI::PointerEvent::PointerItem pointerItem;
+    int32_t pointerId = pointerEvent->GetPointerId();
+    pointerEvent->GetPointerItem(pointerId, pointerItem);
+    uint64_t timestamp = pointerEvent->GetSensorInputTime();
+    int actionPredictorType = TOUCH_ACTION_UNKNOWN;
+    switch (pointerEvent->GetPointerAction()) {
+        case MMI::PointerEvent::POINTER_ACTION_DOWN:
+            actionPredictorType = TOUCH_ACTION_DOWN;
+            break;
+        case MMI::PointerEvent::POINTER_ACTION_UP:
+        case MMI::PointerEvent::POINTER_ACTION_CANCEL:
+            actionPredictorType = TOUCH_ACTION_UP;
+            break;
+        case MMI::PointerEvent::POINTER_ACTION_MOVE:
+            actionPredictorType = TOUCH_ACTION_MOVE;
+            break;
+        default:
+            actionPredictorType = TOUCH_ACTION_UNKNOWN;
+    }
+    double beforeX = pointerItem.GetWindowXPos();
+    double beforeY = pointerItem.GetWindowYPos();
+    double afterX = beforeX;
+    double afterY = beforeY;
+    TouchPredictEvent predictEvent = TouchPredictEvent{pointerId, actionPredictorType, timestamp, beforeX, beforeY};
+    g_touchPredictAlgo(predictEvent, &afterX, &afterY);
+    pointerItem.SetWindowXPredict(afterX);
+    pointerItem.SetWindowYPredict(afterY);
+    pointerItem.SetPredictExist(true);
+    pointerEvent->UpdatePointerItem(pointerId, pointerItem);
+
+    TLOGD(WmsLogTag::WMS_INPUT_KEY_FLOW,
+        "TouchPredictor action=%{public}d touchId=%{public}d, x=%{public}f, y=%{public}f, "
+        "predicted_x=%{public}f, predicted_y=%{public}f, timestamp=%{public}lu",
+        actionPredictorType, pointerId, beforeX, beforeY, afterX, afterY, timestamp);
+}
 }
 
 const std::string GAME_CONTROLLER_SO_PATH = "/system/lib64/libgamecontroller_event.z.so";
@@ -38,6 +101,14 @@ static std::unique_ptr<void, void(*)(void*)> gameControllerHandle_{nullptr, [](v
         TLOGI(WmsLogTag::WMS_EVENT, "[dlclose] GameController unloaded");
     }
 }};
+
+static std::unique_ptr<void, void(*)(void*)> touchPredictorHandle_{nullptr, [](void* handle) {
+    if (handle) {
+        dlclose(handle);
+        TLOGI(WmsLogTag::WMS_EVENT, "[dlclose] TouchPredictor unloaded");
+    }
+}};
+
 
 WM_IMPLEMENT_SINGLE_INSTANCE(InputTransferStation)
 
@@ -92,6 +163,9 @@ void InputEventListener::HandleInputEvent(std::shared_ptr<MMI::PointerEvent> poi
             ",wid:%{public}u,ac:%{public}d", eventId++, pointerEvent->GetId(), windowId,
             pointerEvent->GetPointerAction());
     }
+    if (pointerEvent->GetSourceType() == MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN) {
+        DoTouchPredict(pointerEvent);
+    }
     auto channel = InputTransferStation::GetInstance().GetInputChannel(windowId);
     if (channel == nullptr) {
         if (windowId != invalidId) {
@@ -130,6 +204,29 @@ void InputEventListener::OnInputEvent(std::shared_ptr<MMI::PointerEvent> pointer
         return;
     }
     HandleInputEvent(pointerEvent);
+}
+
+void InputTransferStation::LoadTouchPredictor()
+{
+    if (isTouchPredictorLoaded_) {
+        return;
+    }
+    TLOGI(WmsLogTag::WMS_EVENT, "in");
+    isTouchPredictorLoaded_ = true;
+    void* handle = dlopen(TOUCH_PREDICTOR_SO_PATH.c_str(), RTLD_LAZY | RTLD_GLOBAL);
+    if (handle) {
+        TLOGI(WmsLogTag::WMS_EVENT, "dlopen TouchPredictor success");
+        touchPredictorHandle_.reset(handle);
+        TouchPredictAlgo = reinterpret_cast<PredictAPI>(dlsym(handle, "TouchPredict"));
+        if (!TouchPredictAlgo) {
+            TLOGE(WmsLogTag::WMS_EVENT, "dlsym failed: %{public}s", dlerror());
+            TouchPredictAlgo = DefaultTouchPredict;
+            touchPredictorHandle_.reset();
+        }
+        TLOGI(WmsLogTag::WMS_EVENT, "dlsym TouchPredict success");
+    } else {
+        TLOGW(WmsLogTag::WMS_EVENT, "dlopen %{public}s failed", dlerror());
+    }
 }
 
 void InputTransferStation::LoadGameController()
@@ -195,6 +292,7 @@ void InputTransferStation::AddInputWindow(const sptr<Window>& window)
     if (!isGameControllerLoaded_) {
         LoadGameController();
     }
+    WindowEventSubscribeProxy::GetInstance()->SubscribeEvent();
 }
 
 void InputTransferStation::RemoveInputWindow(uint32_t windowId)
