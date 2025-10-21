@@ -68,8 +68,8 @@ private:
 
     void LoadGameController();
 
-    bool isTouchPredictorLoaded_ {false};
-    void LoadTouchPredictor();
+    static bool isTouchPredictorLoaded_ {false};
+    static void LoadTouchPredictor();
 };
 
 class InputEventListener : public MMI::IInputEventConsumer {

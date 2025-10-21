@@ -23,6 +23,7 @@
 #include "gtx_input_event_sender.h"
 #include <hitrace_meter.h>
 #include "window_input_intercept.h"
+#include "window_event_subscriber.h"
 
 namespace OHOS {
 namespace Rosen {
@@ -216,6 +217,9 @@ void InputTransferStation::LoadGameController()
 
 void InputTransferStation::LoadTouchPredictor()
 {
+    if (isTouchPredictorLoaded_) {
+        return;
+    }
     TLOGI(WmsLogTag::WMS_EVENT, "in");
     isTouchPredictorLoaded_ = true;
     void* handle = dlopen(TOUCH_PREDICTOR_SO_PATH.c_str(), RTLD_LAZY | RTLD_GLOBAL);
@@ -284,6 +288,7 @@ void InputTransferStation::AddInputWindow(const sptr<Window>& window)
     if (!isGameControllerLoaded_) {
         LoadGameController();
     }
+    TouchPredictSubscribeProxy::GetInstance()->SubscribeEvent();
 }
 
 void InputTransferStation::RemoveInputWindow(uint32_t windowId)
