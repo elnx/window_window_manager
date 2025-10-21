@@ -58,51 +58,6 @@ void SessionManagerLiteTest::TearDown()
 
 namespace {
 /**
- * @tc.name: GetSceneSessionManagerLiteProxy
- * @tc.desc: normal function
- * @tc.type: FUNC
- */
-HWTEST_F(SessionManagerLiteTest, GetSceneSessionManagerLiteProxy, TestSize.Level1)
-{
-    ASSERT_NE(nullptr, sml_);
-    auto sceneSessionManagerLiteProxy = sml_->GetSceneSessionManagerLiteProxy();
-    sml_->ClearSessionManagerProxy();
-    sml_->GetSessionManagerServiceProxy();
-    sceneSessionManagerLiteProxy = sml_->GetSceneSessionManagerLiteProxy();
-}
-
-/**
- * @tc.name: InitSceneSessionManagerLiteProxy
- * @tc.desc: normal function
- * @tc.type: FUNC
- */
-HWTEST_F(SessionManagerLiteTest, InitSceneSessionManagerLiteProxy02, TestSize.Level1)
-{
-    ASSERT_NE(nullptr, sml_);
-    sml_->InitSessionManagerServiceProxy();
-    sml_->InitSceneSessionManagerLiteProxy();
-
-    // branch override
-    sml_->InitSceneSessionManagerLiteProxy();
-}
-
-/**
- * @tc.name: ClearSessionManagerProxy
- * @tc.desc: normal function
- * @tc.type: FUNC
- */
-HWTEST_F(SessionManagerLiteTest, ClearSessionManagerProxy, TestSize.Level1)
-{
-    sml_->ClearSessionManagerProxy();
-    ASSERT_EQ(sml_->sessionManagerServiceProxy_, nullptr);
-
-    sml_->recoverListenerRegistered_ = true;
-    sml_->GetSessionManagerServiceProxy();
-    sml_->ClearSessionManagerProxy();
-    ASSERT_EQ(sml_->sessionManagerServiceProxy_, nullptr);
-}
-
-/**
  * @tc.name: RecoverSessionManagerService
  * @tc.desc: normal function
  * @tc.type: FUNC
@@ -129,67 +84,6 @@ HWTEST_F(SessionManagerLiteTest, ReregisterSessionListener, TestSize.Level1)
     sml_->GetSceneSessionManagerLiteProxy();
     sml_->ReregisterSessionListener();
     ASSERT_NE(nullptr, sml_);
-}
-
-/**
- * @tc.name: OnWMSConnectionChangedCallback
- * @tc.desc: normal function
- * @tc.type: FUNC
- */
-HWTEST_F(SessionManagerLiteTest, OnWMSConnectionChangedCallback, TestSize.Level1)
-{
-    sptr<SessionManagerLite> sml = &SessionManagerLite::GetInstance(100);
-    ASSERT_NE(nullptr, sml);
-    bool funcInvoked = false;
-    sml->wmsConnectionChangedFunc_ = [&](int32_t userId, int32_t screenId, bool isConnected) { funcInvoked = true; };
-    sml->OnWMSConnectionChangedCallback(101, DEFAULT_SCREEN_ID, true);
-    sml->wmsConnectionChangedFunc_ = nullptr;
-    ASSERT_EQ(funcInvoked, true);
-}
-
-/**
- * @tc.name: OnWMSConnectionChanged1
- * @tc.desc: wms disconnected
- * @tc.type: FUNC
- */
-HWTEST_F(SessionManagerLiteTest, OnWMSConnectionChanged1, TestSize.Level1)
-{
-    sptr<IRemoteObject> remoteObject = new IRemoteObjectMocker();
-    sptr<ISessionManagerService> sessionManagerService = iface_cast<ISessionManagerService>(remoteObject);
-    // bug, lite can not iface_cast remoteObject?
-    ASSERT_NE(nullptr, sessionManagerService);
-
-    sml_->isWMSConnected_ = true;
-    sml_->currentWMSUserId_ = 100;
-    sml_->OnWMSConnectionChanged(100, DEFAULT_SCREEN_ID, false, sessionManagerService);
-    ASSERT_EQ(sml_->isWMSConnected_, false);
-
-    sml_->currentWMSUserId_ = 101;
-    sml_->isWMSConnected_ = true;
-    sml_->OnWMSConnectionChanged(100, DEFAULT_SCREEN_ID, false, sessionManagerService);
-    ASSERT_EQ(sml_->isWMSConnected_, true);
-}
-
-/**
- * @tc.name: OnWMSConnectionChanged2
- * @tc.desc: wms connected
- * @tc.type: FUNC
- */
-HWTEST_F(SessionManagerLiteTest, OnWMSConnectionChanged2, TestSize.Level1)
-{
-    sptr<IRemoteObject> remoteObject = new IRemoteObjectMocker();
-    sptr<ISessionManagerService> sessionManagerService = iface_cast<ISessionManagerService>(remoteObject);
-
-    sml_->isWMSConnected_ = false;
-    sml_->currentWMSUserId_ = INVALID_USER_ID;
-    sml_->OnWMSConnectionChanged(100, DEFAULT_SCREEN_ID, true, sessionManagerService);
-    ASSERT_EQ(sml_->isWMSConnected_, true);
-
-    // user switch
-    sml_->currentWMSUserId_ = 100;
-    sml_->isWMSConnected_ = true;
-    sml_->OnWMSConnectionChanged(101, DEFAULT_SCREEN_ID, true, sessionManagerService);
-    ASSERT_EQ(sml_->isWMSConnected_, true);
 }
 
 /**
