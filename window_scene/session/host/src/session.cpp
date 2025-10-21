@@ -1403,8 +1403,8 @@ void Session::InitSessionPropertyWhenConnect(const sptr<WindowSessionProperty>& 
             auto screenProperty = screenProperties[displayId];
             int32_t width = screenProperty.GetBounds().rect_.GetWidth();
             int32_t height = screenProperty.GetBounds().rect_.GetHeight();
-            TLOGI(WmsLogTag::WMS_MAIN, "update prelaunch rect[0, 0, %{public}d, %{public}d]
-                when session connect", width, height);
+            TLOGI(WmsLogTag::WMS_MAIN, "update prelaunch rect[0, 0, %{public}d, %{public}d] "
+                "when session connect", width, height);
             SetSessionRect({0, 0, width, height});
         }
     }
