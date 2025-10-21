@@ -1068,7 +1068,6 @@ bool MoveDragController::EventDownInit(const std::shared_ptr<MMI::PointerEvent>&
         return false;
     }
     InitDecorValue(property, sysConfig);
-    limits_ = property->GetWindowLimits();
     isAdaptToDragScale_ = property->IsAdaptToDragScale();
     moveDragProperty_.pointerId_ = pointerItem.GetOriginPointerId();
     moveDragProperty_.pointerType_ = sourceType;
