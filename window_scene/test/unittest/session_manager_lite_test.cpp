@@ -58,6 +58,55 @@ void SessionManagerLiteTest::TearDown()
 
 namespace {
 /**
+ * @tc.name: GetSceneSessionManagerLiteProxy
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionManagerLiteTest, GetSceneSessionManagerLiteProxy, TestSize.Level1)
+{
+    sptr<SessionManagerLite> sml = &SessionManagerLite::GetInstance(100);
+    ASSERT_NE(nullptr, sml);
+    auto sceneSessionManagerLiteProxy = sml->GetSceneSessionManagerLiteProxy();
+    sml->ClearSessionManagerProxy();
+    sml->GetSessionManagerServiceProxy();
+    sceneSessionManagerLiteProxy = sml->GetSceneSessionManagerLiteProxy();
+}
+
+/**
+ * @tc.name: InitSceneSessionManagerLiteProxy
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionManagerLiteTest, InitSceneSessionManagerLiteProxy02, TestSize.Level1)
+{
+    sptr<SessionManagerLite> sml = &SessionManagerLite::GetInstance(100);
+    sml->InitSessionManagerServiceProxy();
+    sml->InitSceneSessionManagerLiteProxy();
+    ASSERT_NE(nullptr, sml);
+
+    // branch override
+    sml->InitSceneSessionManagerLiteProxy();
+}
+
+/**
+ * @tc.name: ClearSessionManagerProxy
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionManagerLiteTest, ClearSessionManagerProxy, TestSize.Level1)
+{
+    sptr<SessionManagerLite> sml = &SessionManagerLite::GetInstance(100);
+    ASSERT_NE(nullptr, sml);
+    sml->ClearSessionManagerProxy();
+    ASSERT_EQ(sml->sessionManagerServiceProxy_, nullptr);
+
+    sml->recoverListenerRegistered_ = true;
+    sml->GetSessionManagerServiceProxy();
+    sml->ClearSessionManagerProxy();
+    ASSERT_EQ(sml->sessionManagerServiceProxy_, nullptr);
+}
+
+/**
  * @tc.name: RecoverSessionManagerService
  * @tc.desc: normal function
  * @tc.type: FUNC
@@ -84,6 +133,70 @@ HWTEST_F(SessionManagerLiteTest, ReregisterSessionListener, TestSize.Level1)
     sml_->GetSceneSessionManagerLiteProxy();
     sml_->ReregisterSessionListener();
     ASSERT_NE(nullptr, sml_);
+}
+
+/**
+ * @tc.name: OnWMSConnectionChangedCallback
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionManagerLiteTest, OnWMSConnectionChangedCallback, TestSize.Level1)
+{
+    sptr<SessionManagerLite> sml = &SessionManagerLite::GetInstance(100);
+    ASSERT_NE(nullptr, sml);
+    bool funcInvoked = false;
+    sml->wmsConnectionChangedFunc_ = [&](int32_t userId, int32_t screenId, bool isConnected) { funcInvoked = true; };
+    sml->OnWMSConnectionChangedCallback(101, DEFAULT_SCREEN_ID, true);
+    sml->wmsConnectionChangedFunc_ = nullptr;
+    ASSERT_EQ(funcInvoked, true);
+}
+
+/**
+ * @tc.name: OnWMSConnectionChanged1
+ * @tc.desc: wms disconnected
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionManagerLiteTest, OnWMSConnectionChanged1, TestSize.Level1)
+{
+    sptr<SessionManagerLite> sml = &SessionManagerLite::GetInstance(100);
+    ASSERT_NE(nullptr, sml);
+
+    sptr<IRemoteObject> remoteObject = new IRemoteObjectMocker();
+    sptr<ISessionManagerService> sessionManagerService = iface_cast<ISessionManagerService>(remoteObject);
+    sml->isWMSConnected_ = true;
+    sml->currentWMSUserId_ = 100;
+    sml->OnWMSConnectionChanged(100, DEFAULT_SCREEN_ID, false, sessionManagerService);
+    ASSERT_EQ(sml->isWMSConnected_, false);
+
+    sml->currentWMSUserId_ = 101;
+    sml->isWMSConnected_ = true;
+    sml->OnWMSConnectionChanged(100, DEFAULT_SCREEN_ID, false, sessionManagerService);
+    ASSERT_EQ(sml->isWMSConnected_, true);
+}
+
+/**
+ * @tc.name: OnWMSConnectionChanged2
+ * @tc.desc: wms connected
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionManagerLiteTest, OnWMSConnectionChanged2, TestSize.Level1)
+{
+    sptr<SessionManagerLite> sml = &SessionManagerLite::GetInstance(100);
+    ASSERT_NE(nullptr, sml);
+
+    sptr<IRemoteObject> remoteObject = new IRemoteObjectMocker();
+    sptr<ISessionManagerService> sessionManagerService = iface_cast<ISessionManagerService>(remoteObject);
+
+    sml->isWMSConnected_ = false;
+    sml->currentWMSUserId_ = INVALID_USER_ID;
+    sml->OnWMSConnectionChanged(100, DEFAULT_SCREEN_ID, true, sessionManagerService);
+    ASSERT_EQ(sml->isWMSConnected_, true);
+
+    // user switch
+    sml->currentWMSUserId_ = 100;
+    sml->isWMSConnected_ = true;
+    sml->OnWMSConnectionChanged(101, DEFAULT_SCREEN_ID, true, sessionManagerService);
+    ASSERT_EQ(sml->isWMSConnected_, true);
 }
 
 /**
