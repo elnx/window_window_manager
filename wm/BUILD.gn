@@ -220,6 +220,7 @@ ohos_shared_library("libwm") {
     "src/lifecycle_future_callback.cpp",
     "src/gtx_input_event_sender.cpp",
     "src/input_transfer_station.cpp",
+    "src/window_event_subscriber.cpp",
     "src/native_pip_window_listener.cpp",
     "src/pattern_detach_callback.cpp",
     "src/get_snapshot_callback.cpp",

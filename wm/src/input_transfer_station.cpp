@@ -82,10 +82,9 @@ void DoTouchPredict(std::shared_ptr<MMI::PointerEvent> pointerEvent)
     pointerEvent->UpdatePointerItem(pointerId, pointerItem);
 
     TLOGD(WmsLogTag::WMS_INPUT_KEY_FLOW,
-        "TouchPredictor action=%{public}d touchId=%{public}d, x=%{public}f, y=%{public}f, "
+    "TouchPredictor action=%{public}d touchId=%{public}d, x=%{public}f, y=%{public}f, "
         "predicted_x=%{public}f, predicted_y=%{public}f, timestamp=%{public}ld",
         actionPredictorType, pointerId, beforeX, beforeY, afterX, afterY, timestamp);
-    );
 }
 }
 
@@ -202,19 +201,6 @@ void InputEventListener::OnInputEvent(std::shared_ptr<MMI::PointerEvent> pointer
     HandleInputEvent(pointerEvent);
 }
 
-void InputTransferStation::LoadGameController()
-{
-    TLOGI(WmsLogTag::WMS_EVENT, "in");
-    isGameControllerLoaded_ = true;
-    void* handle = dlopen(GAME_CONTROLLER_SO_PATH.c_str(), RTLD_LAZY | RTLD_GLOBAL);
-    if (handle) {
-        TLOGI(WmsLogTag::WMS_EVENT, "dlopen GameController success");
-        gameControllerHandle_.reset(handle);
-    } else {
-        TLOGW(WmsLogTag::WMS_EVENT, "dlopen %{public}s failed", dlerror());
-    }
-}
-
 void InputTransferStation::LoadTouchPredictor()
 {
     if (isTouchPredictorLoaded_) {
@@ -233,6 +219,19 @@ void InputTransferStation::LoadTouchPredictor()
             touchPredictorHandle_.reset();
         }
         TLOGI(WmsLogTag::WMS_EVENT, "dlsym TouchPredict success");
+    } else {
+        TLOGW(WmsLogTag::WMS_EVENT, "dlopen %{public}s failed", dlerror());
+    }
+}
+
+void InputTransferStation::LoadGameController()
+{
+    TLOGI(WmsLogTag::WMS_EVENT, "in");
+    isGameControllerLoaded_ = true;
+    void* handle = dlopen(GAME_CONTROLLER_SO_PATH.c_str(), RTLD_LAZY | RTLD_GLOBAL);
+    if (handle) {
+        TLOGI(WmsLogTag::WMS_EVENT, "dlopen GameController success");
+        gameControllerHandle_.reset(handle);
     } else {
         TLOGW(WmsLogTag::WMS_EVENT, "dlopen %{public}s failed", dlerror());
     }
@@ -288,7 +287,7 @@ void InputTransferStation::AddInputWindow(const sptr<Window>& window)
     if (!isGameControllerLoaded_) {
         LoadGameController();
     }
-    TouchPredictSubscribeProxy::GetInstance()->SubscribeEvent();
+    WindowEventSubscribeProxy::GetInstance()->SubscribeEvent();
 }
 
 void InputTransferStation::RemoveInputWindow(uint32_t windowId)

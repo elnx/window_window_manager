@@ -45,6 +45,7 @@ public:
     void HandleInputEvent(const std::shared_ptr<MMI::KeyEvent>& keyEvent);
     void HandleInputEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
 
+    static void LoadTouchPredictor();
 protected:
     InputTransferStation() = default;
     ~InputTransferStation();
@@ -69,7 +70,6 @@ private:
     void LoadGameController();
 
     static inline bool isTouchPredictorLoaded_ {false};
-    static void LoadTouchPredictor();
 };
 
 class InputEventListener : public MMI::IInputEventConsumer {

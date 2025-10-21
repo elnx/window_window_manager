@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "window_manager_hilog.h"
 #include "window_event_subscriber.h"
 #include "input_transfer_station.h"
 
@@ -24,7 +25,7 @@ const std::string TOUCH_PREDICT_ENABLE = "touch.events.touchpredict";
 
 void WindowEventSubscribeProxy::SubscribeEvent()
 {
-    TLOGI(WmsLogTag::WMS_EVENT, "Subscribe %{public}s Event", TOUCH_PREDICT_ENABLE);
+    TLOGI(WmsLogTag::WMS_EVENT, "Subscribe %{public}s Event", TOUCH_PREDICT_ENABLE.c_str());
     std::lock_guard<std::mutex> lock(mutex_);
     if (WindowEventReceiver_ == nullptr) {
         // create subscribe info
@@ -65,10 +66,9 @@ void WindowEventSubscriber::OnReceiveEvent(const CommonEventData& data)
     }
     if (action == TOUCH_PREDICT_ENABLE) {
         TLOGI(WmsLogTag::WMS_EVENT, "OnReceiveEvent %{public}s", action.c_str());
-        InputTransferStation::GetInstance()->LoadTouchPredictor();
+        InputTransferStation::GetInstance().LoadTouchPredictor();
         return;
     }
-    
 }
 
 } // namespace OHOS::Rosen

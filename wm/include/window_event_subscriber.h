@@ -39,9 +39,9 @@ public:
     void OnReceiveEvent(const CommonEventData& data) override;
 };
 
-class TouchPredictSubscribeProxy : public DelayedSingleton<TouchPredictSubscribeProxy> {
+class WindowEventSubscribeProxy : public DelayedSingleton<WindowEventSubscribeProxy> {
 public:
-    ~TouchPredictSubscribeProxy()
+    ~WindowEventSubscribeProxy()
     {
         UnSubscribeEvent();
     }
