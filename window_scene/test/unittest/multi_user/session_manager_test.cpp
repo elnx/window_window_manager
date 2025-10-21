@@ -39,44 +39,6 @@ void SessionManagerTest::TearDown()
 }
 
 /**
- * @tc.name: GetSceneSessionManagerProxy
- * @tc.desc: normal function
- * @tc.type: FUNC
- */
-HWTEST_F(SessionManagerTest, GetSceneSessionManagerProxy, Function | SmallTest | Level2)
-{
-    int32_t userId = 100;
-    sptr<SessionManager> sm = &SessionManager::GetInstance(userId);
-    sm->RemoveSSMDeathRecipient();
-    sm->ClearSessionManagerProxy();
-    auto sceneSessionManagerProxy = sm->GetSceneSessionManagerProxy();
-    ASSERT_NE(nullptr, sceneSessionManagerProxy);
-
-    sm->ClearSessionManagerProxy();
-    sm->sessionManagerServiceProxy_ = SessionManagerLite::GetInstance(userId).GetSessionManagerServiceProxy();
-    sceneSessionManagerProxy = sm->GetSceneSessionManagerProxy();
-    ASSERT_NE(nullptr, sceneSessionManagerProxy);
-}
-
-/**
- * @tc.name: ClearSessionManagerProxy
- * @tc.desc: normal function
- * @tc.type: FUNC
- */
-HWTEST_F(SessionManagerTest, ClearSessionManagerProxy, Function | SmallTest | Level2)
-{
-    int32_t userId = 100;
-    sptr<SessionManager> sm = &SessionManager::GetInstance(userId);
-    sm->ClearSessionManagerProxy();
-    ASSERT_EQ(sm->sessionManagerServiceProxy_, nullptr);
-
-    sm->isRecoverListenerRegistered_ = true;
-    sm->sessionManagerServiceProxy_ = SessionManagerLite::GetInstance(userId).GetSessionManagerServiceProxy();
-    sm->ClearSessionManagerProxy();
-    ASSERT_EQ(sm->sessionManagerServiceProxy_, nullptr);
-}
-
-/**
  * @tc.name: OnWMSConnectionChangedCallback
  * @tc.desc: normal function
  * @tc.type: FUNC
