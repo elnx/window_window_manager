@@ -3056,5 +3056,13 @@ void ScreenSession::ModifyScreenPropertyWithLock(float rotation, RRect bounds)
     std::lock_guard<std::mutex> lock(propertyMutex_);
     SetFloatRotation(rotation);
     SetBounds(bounds);
+ScreenId ScreenSession::GetPhyScreenId()
+{
+    return phyScreenId_;
+}
+
+void ScreenSession::SetPhyScreenId(ScreenId screenId)
+{
+    phyScreenId_ = screenId;
 }
 } // namespace OHOS::Rosen
