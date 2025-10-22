@@ -144,29 +144,26 @@ public:
         int32_t bottomOut = rect.height_ + outside;
 
         auto isInRange = [](int32_t min, int32_t max, int32_t value) { return min <= value && value <= max; };
-        auto isLimitWidth = limits.minWidth_ == limits.maxWidth_;
-        auto isLimitHeight = limits.minHeight_ == limits.maxHeight_;
+        bool isWidthDraggable = limits.minWidth_ < limits.maxWidth_;
+        bool isHeightDraggable = limits.minHeight_ < limits.maxHeight_;
+        bool bothWidthHeightDragbble = isWidthDraggable && isHeightDraggable;
 
         AreaType type;
-        if (isInRange(leftOut, leftCorner, pointWinX) && isInRange(topOut, topCorner, pointWinY)
-            && !isLimitWidth && !isLimitHeight) {
+        if (bothWidthHeightDragbble && isInRange(leftOut, leftCorner, pointWinX) && isInRange(topOut, topCorner, pointWinY)) {
             type = AreaType::LEFT_TOP;
-        } else if (isInRange(rightCorner, rightOut, pointWinX) && isInRange(topOut, topCorner, pointWinY)
-            && !isLimitWidth && !isLimitHeight) {
+        } else if (bothWidthHeightDragbble && isInRange(rightCorner, rightOut, pointWinX) && isInRange(topOut, topCorner, pointWinY)) {
             type = AreaType::RIGHT_TOP;
-        } else if (isInRange(rightCorner, rightOut, pointWinX) && isInRange(bottomCorner, bottomOut, pointWinY)
-            && !isLimitWidth && !isLimitHeight) {
+        } else if (bothWidthHeightDragbble && isInRange(rightCorner, rightOut, pointWinX) && isInRange(bottomCorner, bottomOut, pointWinY)) {
             type = AreaType::RIGHT_BOTTOM;
-        } else if (isInRange(leftOut, leftCorner, pointWinX) && isInRange(bottomCorner, bottomOut, pointWinY)
-            && !isLimitWidth && !isLimitHeight) {
+        } else if (bothWidthHeightDragbble && isInRange(leftOut, leftCorner, pointWinX) && isInRange(bottomCorner, bottomOut, pointWinY)) {
             type = AreaType::LEFT_BOTTOM;
-        } else if (isInRange(leftOut, leftIn, pointWinX) && !isLimitWidth) {
+        } else if (isWidthDraggable && isInRange(leftOut, leftIn, pointWinX)) {
             type = AreaType::LEFT;
-        } else if (isInRange(topOut, topIn, pointWinY) && !isLimitHeight) {
+        } else if (isHeightDraggable && isInRange(topOut, topIn, pointWinY)) {
             type = AreaType::TOP;
-        } else if (isInRange(rightIn, rightOut, pointWinX) && !isLimitWidth) {
+        } else if (isWidthDraggable && isInRange(rightIn, rightOut, pointWinX)) {
             type = AreaType::RIGHT;
-        } else if (isInRange(bottomIn, bottomOut, pointWinY) && !isLimitHeight) {
+        } else if (isHeightDraggable && isInRange(bottomIn, bottomOut, pointWinY)) {
             type = AreaType::BOTTOM;
         } else {
             type = AreaType::UNDEFINED;
