@@ -499,6 +499,7 @@ public:
         windowSystemConfig_.freeMultiWindowEnable_ = enable;
     }
     void SwitchSubWindow(bool freeMultiWindowEnable, int32_t parentId);
+    void SwitchSystemWindow(bool freeMultiWindowEnable, int32_t parentId);
 
     /*
      * Window Immersive
@@ -840,6 +841,7 @@ protected:
      */
     std::string colorMode_;
     bool hasDarkRes_;
+    WindowVisibilityState lastVisibilityState_ = WindowVisibilityState::WINDOW_VISIBILITY_STATE_TOTALLY_OCCUSION;
     std::unordered_set<std::string> containerColorList_;
     float lastSystemDensity_ = UNDEFINED_DENSITY;
     std::atomic<bool> isDefaultDensityEnabled_ = false;
