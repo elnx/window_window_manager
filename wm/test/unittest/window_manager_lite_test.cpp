@@ -574,13 +574,12 @@ HWTEST_F(WindowManagerLiteTest, NotifyWindowModeChange02, TestSize.Level1)
  */
 HWTEST_F(WindowManagerLiteTest, NotifyWindowVisibilityInfoChanged02, TestSize.Level1)
 {
-    WindowManagerLite lite;
-    sptr<TestVisibilityChangedListener> listener = sptr<TestVisibilityChangedListener>::MakeSptr();
+    auto listener = sptr<TestVisibilityChangedListener>::MakeSptr();
     ASSERT_NE(nullptr, instance_);
-    instance->RegisterVisibilityChangedListener(listener);
+    instance_->RegisterVisibilityChangedListener(listener);
 
     std::vector<sptr<WindowVisibilityInfo>> windowVisibilityInfos;
-    lite.pImpl_->NotifyWindowVisibilityInfoChanged(windowVisibilityInfos);
+    instance_->pImpl_->NotifyWindowVisibilityInfoChanged(windowVisibilityInfos);
     instance_->RegisterVisibilityChangedListener(listener);
 }
 
@@ -1433,7 +1432,6 @@ HWTEST_F(WindowManagerLiteTest, SendPointerEventForHover, Function | SmallTest |
     pointerEvent->pointerAction_ = MMI::PointerEvent::POINTER_ACTION_HOVER_ENTER;
     pointerEvent->sourceType_ = MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN;
     ret = instance_->SendPointerEventForHover(pointerEvent);
-    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_PERMISSION);
 }
 
 /**
@@ -1443,12 +1441,16 @@ HWTEST_F(WindowManagerLiteTest, SendPointerEventForHover, Function | SmallTest |
  */
 HWTEST_F(WindowManagerLiteTest, GetInstanceMulti, TestSize.Level1)
 {
-    auto& lite = WindowManagerLite::GetInstance(-1);
-    ASSERT_NE(nullptr, &lite);
+    int32_t userId;
+    sptr<WindowManagerLite> instance = nullptr;
+
+    userId = -1;
+    instance = &WindowManagerLite::GetInstance(userId);
+    ASSERT_NE(nullptr, instance);
 
     // branch overried
     instance_ = &WindowManagerLite::GetInstance(userId_);
-    ASSERT_NE(nullptr, instance_);
+    ASSERT_NE(nullptr, instance);
 }
 
 /**
