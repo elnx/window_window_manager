@@ -2468,6 +2468,10 @@ export class WindowInternal implements Window {
     private native hideSync(nativeObj: long): void;
     private native onSync(nativeObj: long, type: string, callback: object): void;
     private native offSync(nativeObj: long, type: string, callback?: object): void;
+    private native bindDialogTargetWithRemoteObjectSync(nativeObj: long, token: rpc.RemoteObject,
+      deathCallback: object): void;
+    private native bindDialogTargetWithRequestInfoSync(nativeObj: long, requestInfo: dialogRequest.RequestInfo,
+      deathCallback: object): void;
 
     public static transferStatic(input: Any): Object {
       hilog.info(DOMAIN, TAG, 'window transfer static, input:' + input);
@@ -3876,6 +3880,52 @@ export class WindowInternal implements Window {
     public offWindowTitleButtonRectChange(callback?: Callback<TitleButtonRect>): void {
       this.offSync(this.nativeObj, 'windowTitleButtonRect', callback);
     }
+
+    public bindDialogTarget(token: rpc.RemoteObject, deathCallback: Callback<void>): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+        taskpool.execute((): void => {
+          this.bindDialogTargetWithRemoteObjectSync(this.nativeObj, token, deathCallback);
+        }).then((ret: NullishType) => {
+          resolve(undefined);
+        }).catch((err: NullishType) => {
+          reject(err as BusinessError);
+        });
+      });
+    }
+
+    public bindDialogTarget(token: rpc.RemoteObject, deathCallback: Callback<void>, 
+      callback: AsyncCallback<void>): void {
+      taskpool.execute((): void => {
+        this.bindDialogTargetWithRemoteObjectSync(this.nativeObj, brightness);
+      }).then((ret: NullishType) => {
+        callback(new BusinessError(), undefined);
+      }).catch((err: NullishType) => {
+        callback(err as BusinessError, undefined);
+      });
+    }
+
+    public bindDialogTarget(requestInfo: dialogRequest.RequestInfo, deathCallback: Callback<void>): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+        taskpool.execute((): void => {
+          this.bindDialogTargetWithRequestInfoSync(this.nativeObj, requestInfo, deathCallback);
+        }).then((ret: NullishType) => {
+          resolve(undefined);
+        }).catch((err: NullishType) => {
+          reject(err as BusinessError);
+        });
+      });
+    }
+
+    public bindDialogTarget(requestInfo: dialogRequest.RequestInfo, deathCallback: Callback<void>, 
+      callback: AsyncCallback<void>): void {
+      taskpool.execute((): void => {
+        this.bindDialogTargetWithRequestInfoSync(this.nativeObj, brightness);
+      }).then((ret: NullishType) => {
+        callback(new BusinessError(), undefined);
+      }).catch((err: NullishType) => {
+        callback(err as BusinessError, undefined);
+      });
+    }
 }
 
 export interface Window {
@@ -4027,6 +4077,12 @@ export interface Window {
     setGestureBackEnabled(enabled: boolean): Promise<void>;
     setSingleFrameComposerEnabled(enabled: boolean): Promise<void>;
     getTransitionController(): TransitionController;
+    public bindDialogTarget(token: rpc.RemoteObject, deathCallback: Callback<void>): Promise<void>;
+    public bindDialogTarget(token: rpc.RemoteObject, deathCallback: Callback<void>,
+      callback: AsyncCallback<void>): void;
+    public bindDialogTarget(requestInfo: dialogRequest.RequestInfo, deathCallback: Callback<void>): Promise<void>;
+    public bindDialogTarget(requestInfo: dialogRequest.RequestInfo, deathCallback: Callback<void>,
+      callback: AsyncCallback<void>): void;
     onWindowHighlightChange(callback: Callback<boolean>): void;
     offWindowHighlightChange(callback?: Callback<boolean>): void;
     createSubWindowWithOptions(name: string, options: SubWindowOptions): Promise<Window>;

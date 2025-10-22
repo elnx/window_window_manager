@@ -106,6 +106,8 @@ public:
     static ani_object CreateSubWindowWithOptions(ani_env* env, ani_object obj, ani_long nativeObj,
         ani_string name, ani_object options);
     static void Hide(ani_env* env, ani_object obj, ani_long nativeObj);
+    static void BindDialogTarget(ani_env* env, ani_object obj, ani_long nativeObj,
+        ani_object argv, ani_ref deathCallback);
 
     void SetFollowParentWindowLayoutEnabled(ani_env* env, ani_boolean enabled);
     void SetWindowDelayRaiseOnDrag(ani_env* env, ani_boolean isEnabled);
@@ -216,6 +218,7 @@ private:
     void OnSetCornerRadius(ani_env* env, ani_double cornerRadius);
     ani_object OnCreateSubWindowWithOptions(ani_env* env, ani_string name, ani_object options);
     void OnHide(ani_env* env);
+    void OnBindDialogTarget(ani_env* env, ani_object argv, ani_ref deathCallback);
     static bool ParseScaleOption(ani_env* env, ani_object scaleOptions, Transform& trans);
     static bool ParseTranslateOption(ani_env* env, ani_object translateOptions, Transform& trans);
     static bool ParseRotateOption(ani_env* env, ani_object rotateOptions, Transform& trans);
