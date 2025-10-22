@@ -1171,6 +1171,7 @@ AreaType WindowSceneSessionImpl::GetDragAreaByDownEvent(const std::shared_ptr<MM
         limits.maxWidth_, limits.minHeight_, limits.maxHeight_);
     if (isFloatingDraggableType || isSystemDraggableType) {
         dragType = SessionHelper::GetAreaType(winX, winY, sourceType, outside, vpr, rect, limits);
+    }
     return dragType;
 }
 
