@@ -14,7 +14,7 @@
  */
 
 #include <gtest/gtest.h>
-#include <map>
+#include "iremote_object_mocker.h"
 #include "window_adapter_lite.h"
 #include "window_manager_hilog.h"
 #include "wm_common.h"
@@ -38,15 +38,25 @@ public:
     static void TearDownTestCase();
     void SetUp() override;
     void TearDown() override;
+
+private:
+    sptr<WindowAdapterLite> instance_ = nullptr;
+    int32_t userId_ = 100;
 };
 
 void WindowAdapterLiteTest::SetUpTestCase() {}
 
 void WindowAdapterLiteTest::TearDownTestCase() {}
 
-void WindowAdapterLiteTest::SetUp() {}
+void WindowAdapterLiteTest::SetUp()
+{
+    instance_ = &WindowAdapterLite::GetInstance(userId_);
+}
 
-void WindowAdapterLiteTest::TearDown() {}
+void WindowAdapterLiteTest::TearDown()
+{
+    instance_ = nullptr;
+}
 
 namespace {
 /**
@@ -56,16 +66,12 @@ namespace {
  */
 HWTEST_F(WindowAdapterLiteTest, UnregisterWindowManagerAgent, TestSize.Level1)
 {
-    std::shared_ptr<WindowAdapterLite> windowAdapterLite_ = std::make_shared<WindowAdapterLite>();
-    ASSERT_NE(windowAdapterLite_, nullptr);
     sptr<IWindowManagerAgent> windowManagerAgent = nullptr;
-
     std::set<sptr<IWindowManagerAgent>> iWindowManagerAgent = { nullptr };
-    windowAdapterLite_->windowManagerLiteAgentMap_.insert(
+    instance_->windowManagerLiteAgentMap_.insert(
         std::make_pair(WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_CAMERA_FLOAT, iWindowManagerAgent));
     int32_t pid = 0;
-    auto ret = windowAdapterLite_->CheckWindowId(0, pid);
-
+    auto ret = instance_->CheckWindowId(0, pid);
     ASSERT_NE(WMError::WM_OK, ret);
 }
 
@@ -76,11 +82,10 @@ HWTEST_F(WindowAdapterLiteTest, UnregisterWindowManagerAgent, TestSize.Level1)
  */
 HWTEST_F(WindowAdapterLiteTest, UnregisterWindowManagerAgent01, TestSize.Level1)
 {
-    std::shared_ptr<WindowAdapterLite> windowAdapterLite_ = std::make_shared<WindowAdapterLite>();
-    ASSERT_NE(windowAdapterLite_, nullptr);
-    windowAdapterLite_->ReregisterWindowManagerLiteAgent();
-    windowAdapterLite_->OnUserSwitch();
-    windowAdapterLite_->ClearWindowAdapter();
+    ASSERT_NE(instance_, nullptr);
+    instance_->ReregisterWindowManagerLiteAgent();
+    instance_->OnUserSwitch();
+    instance_->ClearWindowAdapter();
 
     sptr<WMSDeathRecipient> wmSDeathRecipient = sptr<WMSDeathRecipient>::MakeSptr();
     ASSERT_NE(wmSDeathRecipient, nullptr);
@@ -88,11 +93,11 @@ HWTEST_F(WindowAdapterLiteTest, UnregisterWindowManagerAgent01, TestSize.Level1)
     wmSDeathRecipient->OnRemoteDied(wptrDeath);
 
     FocusChangeInfo focusInfo;
-    windowAdapterLite_->GetFocusWindowInfo(focusInfo);
+    instance_->GetFocusWindowInfo(focusInfo);
     WindowModeType windowModeType;
-    windowAdapterLite_->GetWindowModeType(windowModeType);
+    instance_->GetWindowModeType(windowModeType);
     int32_t pid = 0;
-    auto ret = windowAdapterLite_->CheckWindowId(0, pid);
+    auto ret = instance_->CheckWindowId(0, pid);
 
     ASSERT_NE(WMError::WM_OK, ret);
 }
@@ -104,9 +109,7 @@ HWTEST_F(WindowAdapterLiteTest, UnregisterWindowManagerAgent01, TestSize.Level1)
  */
 HWTEST_F(WindowAdapterLiteTest, UpdateAnimationSpeedWithPid, TestSize.Level1)
 {
-    std::shared_ptr<WindowAdapterLite> windowAdapterLite_ = std::make_shared<WindowAdapterLite>();
-    ASSERT_NE(windowAdapterLite_, nullptr);
-    auto err = windowAdapterLite_->UpdateAnimationSpeedWithPid(10000, 2.0f);
+    auto err = instance_->UpdateAnimationSpeedWithPid(10000, 2.0f);
     ASSERT_EQ(WMError::WM_OK, err);
 }
 
@@ -364,10 +367,9 @@ HWTEST_F(WindowAdapterLiteTest, UnregisterWMSConnectionChangedListener, TestSize
  */
 HWTEST_F(WindowAdapterLiteTest, RegisterWMSConnectionChangedListener, TestSize.Level1)
 {
-    sptr<WindowAdapterLite> instance = &WindowAdapterLite::GetInstance(100);
-    ASSERT_NE(nullptr, instance);
-    auto callbackFunc = []() { return; };
-    instance->RegisterWMSConnectionChangedListener(callbackFunc);
+    ASSERT_NE(nullptr, instance_);
+    auto callbackFunc = [&](int32_t, int32_t, bool) { return; };
+    instance_->RegisterWMSConnectionChangedListener(callbackFunc);
 }
 } // namespace
 } // namespace Rosen
