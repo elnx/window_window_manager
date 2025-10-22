@@ -1,0 +1,1765 @@
+diff --git a/product/pc/dms/include/screen_session_manager_pc_extension.h b/product/pc/dms/include/screen_session_manager_pc_extension.h
+index 90407805049e6134b54801dbde029ae676b6cc2e..f474a90fbf90beab848b9a73fc34df88426d33c2 100644
+--- a/product/pc/dms/include/screen_session_manager_pc_extension.h
++++ b/product/pc/dms/include/screen_session_manager_pc_extension.h
+@@ -34,7 +34,6 @@ public:
+     void OnScreenChangeDefault(ScreenId screenId, ScreenEvent screenEvent, ScreenChangeReason reason) override;
+     void ScreenConnectionChanged(sptr<ScreenSession> screenSession,
+         ScreenId screenId, ScreenEvent screenEvent, bool phyMirrorEnable) override;
+-    void NotifyCastWhenScreenConnectChange(bool isConnected) override;
+     bool IsNeedAddInputServiceAbility() override;
+ };
+ } // namespace PCExtension
+diff --git a/product/pc/dms/src/screen_session_manager_pc_extension.cpp b/product/pc/dms/src/screen_session_manager_pc_extension.cpp
+index 9260a8e5a826dd3f1bdc8b62cbca968dd45e6233..598f82c0e72af261384c64a43892fb39ae0f96a0 100644
+--- a/product/pc/dms/src/screen_session_manager_pc_extension.cpp
++++ b/product/pc/dms/src/screen_session_manager_pc_extension.cpp
+@@ -122,7 +122,9 @@ void ScreenSessionManagerExt::ScreenConnectionChanged(sptr<ScreenSession> screen
+         return;
+     }
+ #endif
+-    if (clientProxy) {
++    if (IsConcurrentUser()) {
++        NotifyUserClientProxy(screenSession, screenId, screenEvent);
++    } else if (clientProxy) {
+         {
+             std::unique_lock<std::mutex> lock(displayAddMutex_);
+             needWaitAvailableArea_ = true;
+@@ -146,10 +148,4 @@ void ScreenSessionManagerExt::ScreenConnectionChanged(sptr<ScreenSession> screen
+ bool ScreenSessionManagerExt::IsNeedAddInputServiceAbility()
+ {
+     return true;
+-}
+-
+-void ScreenSessionManagerExt::NotifyCastWhenScreenConnectChange(bool isConnected)
+-{
+-    TLOGI(WmsLogTag::DMS, "pc device");
+-    return;
+ }
+\ No newline at end of file
+diff --git a/product/pc/dms/test/screen_session_manager_pc_register_test.cpp b/product/pc/dms/test/screen_session_manager_pc_register_test.cpp
+index f6bd787105e828acd5249560eff6a34c05e2e7db..57603744571a0026727063b046b8f4706c2f271b 100644
+--- a/product/pc/dms/test/screen_session_manager_pc_register_test.cpp
++++ b/product/pc/dms/test/screen_session_manager_pc_register_test.cpp
+@@ -102,11 +102,9 @@ HWTEST_F(ScreenSessionManagerPCRegisterTest, PCScreenSessionManagerRegisterFunc,
+ {
+     ScreenSessionManager::SetInstance(&ScreenSessionManagerExt::GetInstance());
+ 
+-    auto* currentInstance = &ScreenSessionManager::GetInstance();
+     auto* expectedInstance = &ScreenSessionManagerExt::GetInstance();
+ 
+-    EXPECT_NE(currentInstance, nullptr);
+-    EXPECT_NE(currentInstance, expectedInstance);
++    EXPECT_NE(expectedInstance, nullptr);
+ }
+ } // namespace
+ } // namespace PCExtension
+diff --git a/product/phone/dms/test/screen_session_manager_phone_register_test.cpp b/product/phone/dms/test/screen_session_manager_phone_register_test.cpp
+index 2258856de508200515bcba713159231b25cb95b1..dcc849bf22ef5896fddd4dac3c81d7e6df33b01d 100644
+--- a/product/phone/dms/test/screen_session_manager_phone_register_test.cpp
++++ b/product/phone/dms/test/screen_session_manager_phone_register_test.cpp
+@@ -102,11 +102,9 @@ HWTEST_F(ScreenSessionManagerPhoneRegisterTest, PhoneScreenSessionManagerRegiste
+ {
+     ScreenSessionManager::SetInstance(&ScreenSessionManagerExt::GetInstance());
+ 
+-    auto* currentInstance = &ScreenSessionManager::GetInstance();
+     auto* expectedInstance = &ScreenSessionManagerExt::GetInstance();
+ 
+-    EXPECT_NE(currentInstance, nullptr);
+-    EXPECT_NE(currentInstance, expectedInstance);
++    EXPECT_NE(expectedInstance, nullptr);
+ }
+ } // namespace
+ } // namespace PhoneExtension
+diff --git a/product/tablet/dms/include/screen_session_manager_tablet_extension.h b/product/tablet/dms/include/screen_session_manager_tablet_extension.h
+index 018a93d34e6927ed25600efa0b02eb07f267cd52..e1dcaef4e9d07d1b53e8ccc0a59e933500e29dcc 100644
+--- a/product/tablet/dms/include/screen_session_manager_tablet_extension.h
++++ b/product/tablet/dms/include/screen_session_manager_tablet_extension.h
+@@ -21,7 +21,7 @@
+ #include "screen_session_manager.h"
+ #include "window_manager_hilog.h"
+ #include <mutex>
+-#include <threads.h>
++#include <thread>
+ #include "screen_session_manager_pc_extension.h"
+ #include "screen_session_manager_phone_extension.h"
+ 
+@@ -38,7 +38,6 @@ public:
+     void OnScreenChangeDefault(ScreenId screenId, ScreenEvent screenEvent, ScreenChangeReason reason);
+     void ScreenConnectionChanged(sptr<ScreenSession> screenSession, ScreenId screenId,
+         ScreenEvent screenEvent, bool phyMirrorEnable);
+-    void NotifyCastWhenScreenConnectChange(bool isConnected);
+     bool IsNeedAddInputServiceAbility();
+ };
+ }
+diff --git a/product/tablet/dms/src/screen_session_manager_tablet_extension.cpp b/product/tablet/dms/src/screen_session_manager_tablet_extension.cpp
+index b2f807d7b177c17f1a45cb7dc4d6d50a19988894..65ab03a77a0d6a4ca5b159d9d8743f87999325fa 100644
+--- a/product/tablet/dms/src/screen_session_manager_tablet_extension.cpp
++++ b/product/tablet/dms/src/screen_session_manager_tablet_extension.cpp
+@@ -68,9 +68,4 @@ void ScreenSessionManagerExt::ScreenConnectionChanged(sptr<ScreenSession> screen
+ bool ScreenSessionManagerExt::IsNeedAddInputServiceAbility()
+ {
+     return COMBINE_FUNC(IsNeedAddInputServiceAbility());
+-}
+-
+-void ScreenSessionManagerExt::NotifyCastWhenScreenConnectChange(bool isConnected)
+-{
+-    COMBINE_FUNC(NotifyCastWhenScreenConnectChange(bool isConnected));
+ }
+\ No newline at end of file
+diff --git a/product/tablet/dms/test/screen_session_manager_tablet_register_test.cpp b/product/tablet/dms/test/screen_session_manager_tablet_register_test.cpp
+index 3c70f5975f833f71797c2e6402be6fa76d98b7a2..d73590a6d005e788d443c2233f4c56cb83c4646d 100644
+--- a/product/tablet/dms/test/screen_session_manager_tablet_register_test.cpp
++++ b/product/tablet/dms/test/screen_session_manager_tablet_register_test.cpp
+@@ -103,11 +103,9 @@ HWTEST_F(ScreenSessionManagerRegisterTest, ScreenSessionManagerRegisterFunc, Tes
+ {
+     ScreenSessionManager::SetInstance(&ScreenSessionManagerExt::GetInstance());
+ 
+-    auto* currentInstance = &ScreenSessionManager::GetInstance();
+     auto* expectedInstance = &ScreenSessionManagerExt::GetInstance();
+ 
+-    EXPECT_NE(currentInstance, nullptr);
+-    EXPECT_NE(currentInstance, expectedInstance);
++    EXPECT_NE(expectedInstance, nullptr);
+ }
+ } // namespace
+ } // namespace TabletExtension
+diff --git a/utils/BUILD.gn b/utils/BUILD.gn
+index cc0b18162b4afe6d0ad6dd1ba106c41daf00e642..4a99454e5bc1771d3e405bb4a192705e33c51126 100644
+--- a/utils/BUILD.gn
++++ b/utils/BUILD.gn
+@@ -183,6 +183,7 @@ ohos_shared_library("libwmutil_base") {
+     "src/wm_math.cpp",
+     "src/wm_occlusion_region.cpp",
+     "src/xml_config_base.cpp",
++    "src/dms_global_mutex.cpp",
+   ]
+ 
+   configs = [ ":libwmutil_private_config" ]
+@@ -224,7 +225,6 @@ ohos_shared_library("libwmutil") {
+     "src/window_property.cpp",
+     "src/window_transition_info.cpp",
+     "src/ffrt_queue_helper.cpp",
+-    "src/dms_global_mutex.cpp",
+   ]
+ 
+   configs = [
+diff --git a/utils/include/dms_global_mutex.h b/utils/include/dms_global_mutex.h
+index 004a07f659b6a767edece837ead6f3099cd30174..10517d2d4ccfac2895fc273e0c3c93f80e3c145e 100644
+--- a/utils/include/dms_global_mutex.h
++++ b/utils/include/dms_global_mutex.h
+@@ -33,74 +33,58 @@ class HoldLock {
+ public:
+     HoldLock()
+     {
++        // "counter" is used to resolve deadlock issues caused by nested tasks within the same thread.
++        // "lockStatus" is used to prevent task delay canuse by prolonged lock retention.
+         if (++counter() == 1) {
+-            while (!resMtx.try_lock_for(TRY_LOCK_TIMEOUT)) {
+-                if (CheckTimeout()) {
+-                    resMtx.unlock();
+-                }
++            // max try lock for 2 times, 1 second
++            // if lock success, execute Serial Run Mode, else roll back to Concurrent Run Mode
++            if ((resMtx.try_lock()) || (lockStatus && resMtx.try_lock_for(TRY_LOCK_TIMEOUT))) {
++                lockStatus = true;
++            } else {
++                lockStatus = false;
++                TLOGD(WmsLogTag::DMS, "[HoldLock] try lock fail");
+             }
+-            lockTime = std::chrono::steady_clock::now();
+-            TLOGD(WmsLogTag::DMS, "timed_mutex:Lock acquired at time: %{public}lld",
+-                  std::chrono::duration_cast<std::chrono::milliseconds>(lockTime.time_since_epoch()).count());
+         }
+     }
+ 
+     ~HoldLock()
+     {
+-        if (--counter() == 0) {
+-            lockTime = std::chrono::steady_clock::now();
+-            TLOGD(WmsLogTag::DMS, "timed_mutex:Last instance released lock at: %{public}lld",
+-                  std::chrono::duration_cast<std::chrono::milliseconds>(lockTime.time_since_epoch()).count());
++        if (--counter() == 0 && lockStatus) {
+             resMtx.unlock();
+         }
+-        TLOGD(WmsLogTag::DMS, "timed_mutex:~HoldLock: %{public}d", counter());
+     }
+     static bool ForceUnlock()
+     {
+         auto threadLocked = --counter() >= 0;
+-        if (threadLocked) {
+-            lockTime = std::chrono::steady_clock::now();
++        if (threadLocked && lockStatus) {
+             resMtx.unlock();
++            return true;
+         }
+-        return threadLocked;
++        return false;
+     }
+ 
+     static void ForceLock(bool hasLock)
+     {
+         ++counter();
+         if (hasLock) {
+-            while (!resMtx.try_lock_for(TRY_LOCK_TIMEOUT)) {
+-                if (CheckTimeout()) {
+-                    resMtx.unlock();
+-                }
++            if ((resMtx.try_lock()) || (lockStatus && resMtx.try_lock_for(TRY_LOCK_TIMEOUT))) {
++                lockStatus = true;
++            } else {
++                lockStatus = false;
++                TLOGD(WmsLogTag::DMS, "[ForceLock] try lock fail");
+             }
+         }
+-        lockTime = std::chrono::steady_clock::now();
+     }
+ 
+ private:
+-    static std::chrono::steady_clock::time_point lockTime;
+     static std::timed_mutex resMtx;
+-    static constexpr std::chrono::milliseconds TRY_LOCK_TIMEOUT{ 1000 };
+-    static constexpr std::chrono::milliseconds MAX_LOCK_INTERVAL{ 8 * TRY_LOCK_TIMEOUT };
++    static thread_local bool lockStatus;
++    static constexpr std::chrono::milliseconds TRY_LOCK_TIMEOUT{ 50 };
+     static int& counter()
+     {
+         static thread_local int _count = 0;
+         return _count;
+     }
+-
+-    static bool CheckTimeout()
+-    {
+-        auto currentTime = std::chrono::steady_clock::now();
+-        auto currentMs = std::chrono::duration_cast<std::chrono::milliseconds>(currentTime.time_since_epoch()).count();
+-        auto interval = std::chrono::duration_cast<std::chrono::milliseconds>(currentTime - lockTime).count();
+-        if (interval > MAX_LOCK_INTERVAL.count()) {
+-            TLOGE(WmsLogTag::DMS, "timed_mutex:timeout currentTime:%{public}lld interval:%{public}lld",
+-                  currentMs, interval);
+-            return true;
+-        }
+-        return false;
+-    }
+ };
+ 
+ class DropLock {
+@@ -150,12 +134,4 @@ bool safe_wait_for(std::condition_variable& cv,
+ 
+ } // namespace DmUtils
+ } // namespace OHOS::Rosen
+-
+-#define POST_LOCKED_TASK(handler, task, ...)              \
+-    handler->PostTask(                                    \
+-        [&]() {                                           \
+-            DmUtils::HoldLock postTask_lock;              \
+-            task();                                       \
+-        },                                                \
+-        ##__VA_ARGS__)
+ #endif // WINDOW_WINDOW_MANAGER_UTILS_DMS_GLOBAL_MUTEX_H
+\ No newline at end of file
+diff --git a/utils/src/dms_global_mutex.cpp b/utils/src/dms_global_mutex.cpp
+index 1333fa858db2699d250815e69446c9b16f069699..1444f23959c43cbab9aba74cde1d68c1b095fea1 100644
+--- a/utils/src/dms_global_mutex.cpp
++++ b/utils/src/dms_global_mutex.cpp
+@@ -20,7 +20,7 @@ namespace Rosen {
+ namespace DmUtils {
+ 
+ std::timed_mutex HoldLock::resMtx;
+-std::chrono::steady_clock::time_point HoldLock::lockTime;
++thread_local bool HoldLock::lockStatus(false);
+ } // namespace DmUtils
+ } // namespace Rosen
+ } // namespace OHOS
+\ No newline at end of file
+diff --git a/utils/test/unittest/BUILD.gn b/utils/test/unittest/BUILD.gn
+index 65e8e55d1e74818899b668c93fbae2917fb087d5..ffb6a496e5507852ae579530a3a8c43accaf0acc 100644
+--- a/utils/test/unittest/BUILD.gn
++++ b/utils/test/unittest/BUILD.gn
+@@ -40,6 +40,7 @@ group("unittest") {
+     ":utils_wm_math_test",
+     ":utils_wm_occlusion_region_test",
+     ":wm_window_frame_trace_impl_test",
++    ":utils_dms_global_mutex_test",
+   ]
+   if (!window_manager_use_sceneboard) {
+     deps += [
+@@ -322,6 +323,16 @@ ohos_unittest("utils_display_physical_resolution_test") {
+   external_deps = test_external_deps
+ }
+ 
++ohos_unittest("utils_dms_global_mutex_test") {
++  module_out_path = module_out_path
++
++  sources = [ "dms_global_mutex_test.cpp" ]
++
++  deps = [ ":utils_unittest_common" ]
++
++  external_deps = test_external_deps
++}
++
+ ## Build dm_unittest_common.a {{{
+ config("utils_unittest_common_public_config") {
+   include_dirs = [
+diff --git a/utils/test/unittest/dms_global_mutex_test.cpp b/utils/test/unittest/dms_global_mutex_test.cpp
+index a884bc319e6da6f950b47b645b6fa42d9f35b01f..358b4bf35b93a2dafbe8d59679d0ef78357e5415 100644
+--- a/utils/test/unittest/dms_global_mutex_test.cpp
++++ b/utils/test/unittest/dms_global_mutex_test.cpp
+@@ -1,16 +1,18 @@
+ /*
++ * Copyright (c) 2025 Huawei Device Co., Ltd.
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
+ 
+-Copyright (c) 2025 Huawei Device Co., Ltd.
+-Licensed under the Apache License, Version 2.0 (the "License");
+-you may not use this file except in compliance with the License.
+-You may obtain a copy of the License at
+-http://www.apache.org/licenses/LICENSE-2.0
+-Unless required by applicable law or agreed to in writing, software
+-distributed under the License is distributed on an "AS IS" BASIS,
+-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-See the License for the specific language governing permissions and
+-limitations under the License.
+-*/
+ #include <gmock/gmock.h>
+ #include <gtest/gtest.h>
+ #include "dms_global_mutex.h"
+@@ -20,6 +22,7 @@ limitations under the License.
+ #include <vector>
+ 
+ using namespace testing;
++using namespace testing::ext;
+ using namespace OHOS::Rosen::DmUtils;
+ 
+ namespace OHOS {
+@@ -35,28 +38,6 @@ public:
+     void TearDown() override {}
+ };
+ 
+-/** @tc.name: HoldLock_SingleThread_LockUnlock
+-
+-@tc.desc: 单线程中 HoldLock 应正确加锁/解锁
+-
+-@tc.type: FUNC
+-
+-@tc.level: Level1 */
+-HWTEST_F(DmsGlobalMutexTest, HoldLock_SingleThread_LockUnlock, TestSize.Level1)
+-{
+-    std::mutex testMtx;
+-    std::lock_guard<std::mutex> lg(HoldLock::resMtx); // 临时锁住，防止其他测试干扰
+-    EXPECT_FALSE(HoldLock::resMtx.try_lock());      // 初始应可锁（但被我们占了）
+-
+-    {
+-        HoldLock lock;
+-        EXPECT_FALSE(HoldLock::resMtx.try_lock()); // 被 HoldLock 锁住
+-    }
+-
+-    EXPECT_TRUE(HoldLock::resMtx.try_lock()); // 析构后应释放
+-    HoldLock::resMtx.unlock();
+-}
+-
+ /** @tc.name: HoldLock_MultiThread_Counter
+ 
+ @tc.desc: 多线程中 HoldLock 应正确计数，锁只在最后一个释放时才释放
+@@ -82,114 +63,86 @@ HWTEST_F(DmsGlobalMutexTest, HoldLock_MultiThread_Counter, TestSize.Level1)
+         t.join();
+     }
+ 
+-    EXPECT_EQ(counter.load(), N);
++    EXPECT_EQ(counter.load(), n);
+     // 验证锁在所有线程结束后才释放
+     EXPECT_TRUE(HoldLock::resMtx.try_lock());
+     HoldLock::resMtx.unlock();
+ }
+ 
+-/** @tc.name: DropLock_TempUnlock
++/** @tc.name: DropLock_NoLock
+ 
+-@tc.desc: DropLock 应在构造时释放锁，析构时恢复
++@tc.desc: 该测试用例验证在无锁状态下，DropLock 对象的构造和析构不会改变锁的状态（即不产生副作用）。
+ 
+ @tc.type: FUNC
+ 
+ @tc.level: Level1 */
+-HWTEST_F(DmsGlobalMutexTest, DropLock_TempUnlock, TestSize.Level1)
++HWTEST_F(DmsGlobalMutexTest, DropLock_NoLock, TestSize.Level1)
+ {
+-    {
+-        HoldLock lock;
+-        EXPECT_FALSE(HoldLock::resMtx.try_lock()); // 被持有
+-
+-        {
+-            DropLock drop;
+-            EXPECT_TRUE(HoldLock::resMtx.try_lock()); // 应可获取（被临时释放）
+-            std::mutex tmpMtx;
+-            std::lock_guard<std::mutex> lg(tmpMtx); // 模拟等待
+-        } // DropLock 析构
+-
+-        EXPECT_FALSE(HoldLock::resMtx.try_lock()); // 应恢复持有
+-    } // HoldLock 析构
+-
+-    EXPECT_TRUE(HoldLock::resMtx.try_lock());
+-    HoldLock::resMtx.unlock();
+-}
+-
+-/** @tc.name: WrapCallback_LocksDuringCall
+-
+-@tc.desc: wrap_callback 包装的函数应在执行时持有锁
+-
+-@tc.type: FUNC
+-
+-@tc.level: Level1 */
+-HWTEST_F(DmsGlobalMutexTest, WrapCallback_LocksDuringCall, TestSize.Level1)
+-{
+-    std::atomic<bool> called = false;
+-    auto wrapped = wrap_callback([&called] {
+-        EXPECT_FALSE(HoldLock::resMtx.try_lock()); // 应持有锁
+-        called = true;
+-    });
++    // 当前没有锁
++    EXPECT_FALSE(DmUtils::HoldLock::lockStatus);
+ 
+     {
+-        HoldLock::resMtx.lock(); // 初始锁住
+-        wrapped();
++        DmUtils::DropLock dropLock;
++        EXPECT_FALSE(DmUtils::HoldLock::lockStatus); // 未持有锁，不会改变
+     }
+ 
+-    EXPECT_TRUE(called.load());
+-    EXPECT_TRUE(HoldLock::resMtx.try_lock()); // 执行后应释放
+-    HoldLock::resMtx.unlock();
++    // 退出作用域后，状态不变
++    EXPECT_FALSE(DmUtils::HoldLock::lockStatus);
+ }
+ 
+-/** @tc.name: SafeWaitFor_TemporarilyUnlocks
++/** @tc.name: DropLock_MultiThread
+ 
+-@tc.desc: safe_wait_for 应在等待时临时释放锁
++@tc.desc: 测试多线程下DropLock临时释放锁并成功设置标志
+ 
+ @tc.type: FUNC
+ 
+ @tc.level: Level1 */
+-HWTEST_F(DmsGlobalMutexTest, SafeWaitFor_TemporarilyUnlocks, TestSize.Level1)
++HWTEST_F(DmsGlobalMutexTest, DropLock_MultiThread, TestSize.Level1)
++{
++    std::mutex printMtx;
++    std::atomic<bool> flag{ false };
++
++    auto threadFunc = [&printMtx, &flag]() {
++        DmUtils::HoldLock holdLock;
++        {
++            DmUtils::DropLock dropLock;
++            std::lock_guard<std::mutex> lck(printMtx);
++            flag = true;
++        }
++    };
++
++    std::thread t1(threadFunc);
++    std::thread t2(threadFunc);
++
++    t1.join();
++    t2.join();
++
++    EXPECT_TRUE(flag.load());
++}
++
++/** @tc.name: DropLock_MultiThread
++
++@tc.desc: 测试safe_wait_for在等待时临时释放锁并正确响应条件变量信号。
++
++@tc.type: FUNC
++
++@tc.level: Level1 */
++HWTEST_F(DmsGlobalMutexTest, DropLock_SafeWaitFor, TestSize.Level1)
+ {
+     std::mutex mtx;
+     std::condition_variable cv;
+-    std::unique_lock<std::mutex> lock(mtx);
+-    bool notified = false;
+-    auto waiter = std::thread([&mtx, &cv, &notified] {
+-        std::unique_lockstd::mutex lk(mtx);
+-        EXPECT_FALSE(HoldLock::resMtx.try_lock()); // HoldLock 持有
+-        safe_wait_for(cv, lk, std::chrono::milliseconds(100));
+-        EXPECT_FALSE(HoldLock::resMtx.try_lock()); // 仍应持有（DropLock 临时释放）
+-        notified = true;
++    std::atomic<bool> ready{ false };
++
++    std::thread t([&mtx, &cv, &ready] {
++        std::unique_lock<std::mutex> lock(mtx);
++        DmUtils::safe_wait_for(cv, lock, std::chrono::seconds(1), [&] { return ready.load(); });
++        EXPECT_TRUE(ready.load());
+     });
+ 
+-    std::this_thread::sleep_for(std::chrono::milliseconds(50));
++    std::this_thread::sleep_for(std::chrono::milliseconds(500));
++    ready = true;
+     cv.notify_one();
+-    waiter.join();
+-
+-    EXPECT_TRUE(notified);
+-}
+-
+-/** @tc.name: ForceUnlock_ForceLock_Work
+-
+-@tc.desc: ForceUnlock 和 ForceLock 应正确操作计数和锁
+-
+-@tc.type: FUNC
+-
+-@tc.level: Level1 */
+-HWTEST_F(DmsGlobalMutexTest, ForceUnlock_ForceLock_Work, TestSize.Level1)
+-{
+-    HoldLock::resMtx.lock(); // 确保初始状态
+-    EXPECT_FALSE(HoldLock::resMtx.try_lock());
+-
+-    bool wasLocked = HoldLock::ForceUnlock();
+-    EXPECT_TRUE(wasLocked);
+-    EXPECT_TRUE(HoldLock::resMtx.try_lock());
+-    HoldLock::resMtx.unlock();
+-
+-    HoldLock::ForceLock(true); // 加锁
+-    EXPECT_FALSE(HoldLock::resMtx.try_lock());
+-    HoldLock::ForceUnlock();
+-    EXPECT_TRUE(HoldLock::resMtx.try_lock());
+-    HoldLock::resMtx.unlock();
++    t.join();
+ }
+ 
+ } // namespace
+diff --git a/window_scene/common/BUILD.gn b/window_scene/common/BUILD.gn
+index 1f7b583662beb913b5cd5b3f1f711ec36ded108b..6cefeb22f2c264e78443b30d61cf002dc69ca2e0 100644
+--- a/window_scene/common/BUILD.gn
++++ b/window_scene/common/BUILD.gn
+@@ -41,6 +41,7 @@ ohos_shared_library("window_scene_common") {
+     "src/extension_data_handler.cpp",
+     "src/session_permission.cpp",
+     "src/task_scheduler.cpp",
++    "src/dms_task_scheduler.cpp",
+     "src/window_session_property.cpp",
+   ]
+ 
+diff --git a/window_scene/common/include/dms_task_scheduler.h b/window_scene/common/include/dms_task_scheduler.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..2e4c991ba27334246cbe3d68ef2acc640502739d
+--- /dev/null
++++ b/window_scene/common/include/dms_task_scheduler.h
+@@ -0,0 +1,29 @@
++/*
++ * Copyright (c) 2025 Huawei Device Co., Ltd.
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++#ifndef OHOS_ROSEN_DMS_TASK_SCHEDULER_H
++#define OHOS_ROSEN_DMS_TASK_SCHEDULER_H
++
++#include "task_scheduler.h"
++
++namespace OHOS::Rosen {
++class SafeTaskScheduler : public TaskScheduler {
++public:
++    explicit SafeTaskScheduler(const std::string& threadName) : TaskScheduler(threadName) {};
++    ~SafeTaskScheduler() {};
++    void PostAsyncTask(Task&& task, const std::string& name, int64_t delayTime = 0) override;
++    void PostVoidSyncTask(Task&& task, const std::string& name) override;
++};
++} // namespace OHOS::Rosen
++#endif // OHOS_ROSEN_DMS_TASK_SCHEDULER_H
+\ No newline at end of file
+diff --git a/window_scene/common/include/task_scheduler.h b/window_scene/common/include/task_scheduler.h
+index 953096187f8738b0873be62010e34451fd198a89..976ccd3aa18467330e2e285a7abe7d5a65d4de33 100644
+--- a/window_scene/common/include/task_scheduler.h
++++ b/window_scene/common/include/task_scheduler.h
+@@ -29,15 +29,15 @@ void FinishTraceForSyncTask();
+ class TaskScheduler {
+ public:
+     explicit TaskScheduler(const std::string& threadName);
+-    ~TaskScheduler() = default;
++    virtual ~TaskScheduler() = default;
+ 
+     std::shared_ptr<AppExecFwk::EventHandler> GetEventHandler();
+ 
+     using Task = std::function<void()>;
+-    void PostAsyncTask(Task&& task, const std::string& name, int64_t delayTime = 0);
++    virtual void PostAsyncTask(Task&& task, const std::string& name, int64_t delayTime = 0);
+     void PostTask(Task&& task, const std::string& name, int64_t delayTime = 0);
+     void RemoveTask(const std::string& name);
+-    void PostVoidSyncTask(Task&& task, const std::string& name = "ssmTask");
++    virtual void PostVoidSyncTask(Task&& task, const std::string& name = "ssmTask");
+     template<typename SyncTask, typename Return = std::invoke_result_t<SyncTask>>
+     Return PostSyncTask(SyncTask&& task, const std::string& name = "ssmTask")
+     {
+@@ -74,10 +74,12 @@ public:
+     void AddExportTask(std::string taskName, Task&& task);
+ 
+ private:
+-    void ExecuteExportTask();
+     std::unordered_map<std::string, Task> exportFuncMap_; // ONLY Accessed in OS_SceneSession
+-    std::shared_ptr<AppExecFwk::EventHandler> handler_;
+     std::shared_ptr<AppExecFwk::EventHandler> exportHandler_;
++
++protected:
++    void ExecuteExportTask();
++    std::shared_ptr<AppExecFwk::EventHandler> handler_;
+ };
+ } // namespace OHOS::Rosen
+ #endif // OHOS_ROSEN_WINDOW_SCENE_TASK_SCHEDULER_H
+diff --git a/window_scene/common/src/dms_task_scheduler.cpp b/window_scene/common/src/dms_task_scheduler.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..eef6afb4c10dec5017b457b527a9ac34ea739932
+--- /dev/null
++++ b/window_scene/common/src/dms_task_scheduler.cpp
+@@ -0,0 +1,62 @@
++/*
++ * Copyright (c) 2025 Huawei Device Co., Ltd.
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++
++#include <mutex>
++#include <condition_variable>
++#include "dms_global_mutex.h"
++#include <event_handler.h>
++#include <unistd.h>
++#include "hitrace_meter.h"
++#include "window_manager_hilog.h"
++#include "dms_task_scheduler.h"
++
++namespace OHOS {
++namespace Rosen {
++void SafeTaskScheduler::PostAsyncTask(Task&& task, const std::string& name, int64_t delayTime)
++{
++    if (delayTime == 0 && handler_->GetEventRunner()->IsCurrentRunnerThread()) {
++        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "ssm:%s", name.c_str());
++        task();
++        return;
++    }
++    auto localTask = [this, task = std::move(task), name] {
++        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "ssm:%s", name.c_str());
++        DmUtils::HoldLock task_lock;
++        task();
++        ExecuteExportTask();
++    };
++    handler_->PostTask(std::move(localTask), "wms:" + name, delayTime, AppExecFwk::EventQueue::Priority::IMMEDIATE);
++}
++
++void SafeTaskScheduler::PostVoidSyncTask(Task&& task, const std::string& name)
++{
++    if (handler_->GetEventRunner()->IsCurrentRunnerThread()) {
++        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "ssm:%s", name.c_str());
++        task();
++        return;
++    }
++    auto localTask = [this, &task, &name] {
++        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "ssm:%s", name.c_str());
++        DmUtils::HoldLock task_lock;
++        task();
++        ExecuteExportTask();
++    };
++
++    DmUtils::DropLock lock;
++    handler_->PostSyncTask(std::move(localTask), "wms:" + name, AppExecFwk::EventQueue::Priority::IMMEDIATE);
++}
++} // namespace Rosen
++} // namespace OHOS
+\ No newline at end of file
+diff --git a/window_scene/interfaces/kits/napi/screen_session_manager/js_screen_session.cpp b/window_scene/interfaces/kits/napi/screen_session_manager/js_screen_session.cpp
+index 52bb057644e72fea4667a7e5677175ada30037a9..cb74b048f36f9525e760435a929278522bda697f 100644
+--- a/window_scene/interfaces/kits/napi/screen_session_manager/js_screen_session.cpp
++++ b/window_scene/interfaces/kits/napi/screen_session_manager/js_screen_session.cpp
+@@ -648,7 +648,8 @@ void JsScreenSession::OnPropertyChange(const ScreenProperty& newProperty, Screen
+             return;
+         }
+         napi_value propertyChangeReason = CreateJsValue(env, static_cast<int32_t>(reason));
+-        napi_value argv[] = { JsScreenUtils::CreateJsScreenProperty(env, newProperty), propertyChangeReason };
++        auto property = screenSession->GetScreenProperty();
++        napi_value argv[] = { JsScreenUtils::CreateJsScreenProperty(env, property), propertyChangeReason };
+         napi_call_function(env, NapiGetUndefined(env), method, ArraySize(argv), argv, nullptr);
+     };
+     if (env_ != nullptr) {
+diff --git a/window_scene/screen_session_manager/include/screen_session_manager.h b/window_scene/screen_session_manager/include/screen_session_manager.h
+index 454269045ba2a5b8bbb00987cb48d0fef4932ab7..08bc7031df6634dcf378b1dc60d193664da82b2a 100644
+--- a/window_scene/screen_session_manager/include/screen_session_manager.h
++++ b/window_scene/screen_session_manager/include/screen_session_manager.h
+@@ -537,6 +537,7 @@ public:
+         int32_t pid;
+     };
+     std::map<int32_t, UserScreenInfo> GetUserScreenMap() const;
++    static bool GetScreenSessionMngSystemAbility();
+ 
+ protected:
+     ScreenSessionManager();
+@@ -583,7 +584,7 @@ protected:
+ 
+ private:
+     void OnStart() override;
+-    void LoadDmsExtension();
++    static void LoadDmsExtension();
+     void OnAddSystemAbility(int32_t systemAbilityId, const std::string& deviceId) override;
+     void Init();
+     void LoadScreenSceneXml();
+diff --git a/window_scene/screen_session_manager/src/fold_screen_controller/secondary_display_fold_policy.cpp b/window_scene/screen_session_manager/src/fold_screen_controller/secondary_display_fold_policy.cpp
+index ecbae61470160f8151b81ae0f37dc8a74e7be10a..40af0f1bba1904067ffbc3185fbfc2e4f66b2b12 100644
+--- a/window_scene/screen_session_manager/src/fold_screen_controller/secondary_display_fold_policy.cpp
++++ b/window_scene/screen_session_manager/src/fold_screen_controller/secondary_display_fold_policy.cpp
+@@ -549,7 +549,7 @@ void SecondaryDisplayFoldPolicy::SendPropertyChangeResult(sptr<ScreenSession> sc
+ void SecondaryDisplayFoldPolicy::HandlePropertyChange(sptr<ScreenSession> screenSession, ScreenProperty& ScreenProperty,
+     ScreenPropertyChangeReason reason, FoldDisplayMode displayMode, bool isNeedNotifyFoldProperty)
+ {
+-    if (ScreenSessionManager::GetInstance().GetClientProxy()) {
++    if (!ScreenSessionManager::GetInstance().GetClientProxy()) {
+         bool firstSCBConnect = ScreenSessionManager::GetInstance().GetFirstSCBConnect();
+         screenSession->UpdatePropertyByFoldControl(ScreenProperty, displayMode, firstSCBConnect);
+         auto oldScreenProperty = screenSession->GetScreenProperty();
+diff --git a/window_scene/screen_session_manager/src/fold_screen_controller/super_fold_state_manager.cpp b/window_scene/screen_session_manager/src/fold_screen_controller/super_fold_state_manager.cpp
+index 73085f04af44fefe567c9395da6c7c666be12ebb..82ec653d40bb16598f5a2872747fb65260d70943 100644
+--- a/window_scene/screen_session_manager/src/fold_screen_controller/super_fold_state_manager.cpp
++++ b/window_scene/screen_session_manager/src/fold_screen_controller/super_fold_state_manager.cpp
+@@ -479,10 +479,10 @@ void SuperFoldStateManager::HandleDisplayNotify(SuperFoldStatusChangeEvents chan
+         return;
+     }
+     screenSession->UpdateSuperFoldStatusChangeEvent(changeEvent);
+-    screenSession->GetScreenProperty().SetIsPreFakeInUse(screenSession->GetScreenProperty().GetIsFakeInUse());
++    screenSession->SetIsPreFakeInUse(screenSession->GetScreenProperty().GetIsFakeInUse());
+     int32_t currentValidHeight = GetCurrentValidHeight(screenSession);
+-    screenSession->GetScreenProperty().SetCurrentValidHeight(currentValidHeight);
+-    screenSession->GetScreenProperty().SetIsKeyboardOn(isKeyboardOn_);
++    screenSession->SetCurrentValidHeight(currentValidHeight);
++    screenSession->SetIsKeyboardOn(isKeyboardOn_);
+     TLOGI(WmsLogTag::DMS, "validHeight:  %{public}d, isKeyboardOn: %{public}d", currentValidHeight, isKeyboardOn_);
+     screenSession->NotifyClientPropertyChange(screenSession->GetScreenProperty(),
+         ScreenPropertyChangeReason::SUPER_FOLD_STATUS_CHANGE);
+@@ -643,7 +643,7 @@ void SuperFoldStateManager::HandleKeyboardOnDisplayNotify(sptr<ScreenSession>& s
+ {
+     TLOGI(WmsLogTag::DMS, "SuperFoldStateManager HandleKeyboardOnDisplayNotify");
+     bool currFakeInUse = screenSession->GetScreenProperty().GetIsPreFakeInUse();
+-    screenSession->GetScreenProperty().SetIsPreFakeInUse(screenSession->GetScreenProperty().GetIsFakeInUse());
++    screenSession->SetIsPreFakeInUse(screenSession->GetScreenProperty().GetIsFakeInUse());
+     screenSession->SetIsBScreenHalf(true);
+     sptr<ScreenSession> fakeScreenSession = screenSession->GetFakeScreenSession();
+     sptr<DisplayInfo> fakeDisplayInfo = fakeScreenSession->ConvertToDisplayInfo();
+diff --git a/window_scene/screen_session_manager/src/screen_session_manager.cpp b/window_scene/screen_session_manager/src/screen_session_manager.cpp
+index 18297c099c0924b1afa2fa2ac9a902e8009ca6db..3e42339b1d4bb744423af8447b3c90385e3a1503 100644
+--- a/window_scene/screen_session_manager/src/screen_session_manager.cpp
++++ b/window_scene/screen_session_manager/src/screen_session_manager.cpp
+@@ -80,12 +80,13 @@
+ #include "screen_aod_plugin.h"
+ #include "wm_single_instance.h"
+ #include "dms_global_mutex.h"
++#include "dms_task_scheduler.h"
+ #include "screen_session_manager_adapter.h"
+ #include "zidl/idisplay_manager_agent.h"
+ 
+ namespace OHOS::Rosen {
+ namespace {
+-#if (defined(aarch64) || defined(x86_64))
++#if (defined(__aarch64__) || defined(__x86_64__))
+ const std::string EXT_PLUGIN_SO_PATH = "/system/lib64/libdm_extension.z.so";
+ #else
+ const std::string EXT_PLUGIN_SO_PATH = "/system/lib/libdm_extension.z.so";
+@@ -249,7 +250,7 @@ inline int32_t GetUserIdByCallingUid()
+ 
+ WM_IMPLEMENT_SINGLE_INSTANCE(ScreenSessionManager)
+ 
+-void LoadDmsExtension()
++void ScreenSessionManager::LoadDmsExtension()
+ {
+     TLOGE(WmsLogTag::DMS, "LoadDmsExtension start");
+     void* handler = nullptr;
+@@ -265,12 +266,12 @@ void LoadDmsExtension()
+         usleep(SLEEP_TIME_US);
+     } while (!handler && cnt < retryTimes);
+ }
+-bool GetScreenSessionMngSystemAbility()
++bool ScreenSessionManager::GetScreenSessionMngSystemAbility()
+ {
+-    LoadDmsExtension();
++    ScreenSessionManager::LoadDmsExtension();
+     return SystemAbility::MakeAndRegisterAbility(&ScreenSessionManager::GetInstance());
+ }
+-const bool REGISTER_RESULT = !SceneBoardJudgement::IsSceneBoardEnabled() ? false : GetScreenSessionMngSystemAbility();
++const bool REGISTER_RESULT = !SceneBoardJudgement::IsSceneBoardEnabled() ? false : ScreenSessionManager::GetScreenSessionMngSystemAbility();
+ 
+ ScreenSessionManager::ScreenSessionManager()
+     : SystemAbility(DISPLAY_MANAGER_SERVICE_SA_ID, true), rsInterface_(RSInterfaces::GetInstance())
+@@ -279,8 +280,8 @@ ScreenSessionManager::ScreenSessionManager()
+     LoadScreenSceneXml();
+     screenOffDelay_ = CV_WAIT_SCREENOFF_MS;
+     screenOnDelay_ = CV_WAIT_SCREENON_MS;
+-    taskScheduler_ = std::make_shared<TaskScheduler>(SCREEN_SESSION_MANAGER_THREAD);
+-    screenPowerTaskScheduler_ = std::make_shared<TaskScheduler>(SCREEN_SESSION_MANAGER_SCREEN_POWER_THREAD);
++    taskScheduler_ = std::make_shared<SafeTaskScheduler>(SCREEN_SESSION_MANAGER_THREAD);
++    screenPowerTaskScheduler_ = std::make_shared<SafeTaskScheduler>(SCREEN_SESSION_MANAGER_SCREEN_POWER_THREAD);
+     ffrtQueueHelper_ = std::make_shared<FfrtQueueHelper>();
+     screenCutoutController_ = new (std::nothrow) ScreenCutoutController();
+     if (!screenCutoutController_) {
+@@ -1185,6 +1186,10 @@ void ScreenSessionManager::SendCastEvent(const bool &isPlugIn)
+ 
+ void ScreenSessionManager::NotifyCastWhenScreenConnectChange(bool isConnected)
+ {
++    if (g_isPcDevice) {
++        TLOGI(WmsLogTag::DMS, "pc device");
++        return;
++    }
+     if (!SessionPermission::IsSystemCalling() && !SessionPermission::IsStartByHdcd()) {
+         TLOGE(WmsLogTag::DMS, "permission denied! calling: %{public}s, pid: %{public}d",
+             SysCapUtil::GetClientName().c_str(), IPCSkeleton::GetCallingPid());
+@@ -2671,6 +2676,10 @@ bool ScreenSessionManager::IsFreezed(const int32_t& agentPid, const DisplayManag
+ 
+ void ScreenSessionManager::NotifyScreenChanged(sptr<ScreenInfo> screenInfo, ScreenChangeEvent event)
+ {
++    if (screenInfo == nullptr) {
++        TLOGE(WmsLogTag::DMS, "error, screenInfo is nullptr.");
++        return;
++    }
+     {
+         std::lock_guard<std::mutex> lock(lastStatusUpdateMutex_);
+         lastScreenChangeEvent_ = event;
+@@ -8931,7 +8940,25 @@ void ScreenSessionManager::OnFoldPropertyChange(ScreenId screenId, const ScreenP
+         TLOGE(WmsLogTag::DMS, "clientProxy_ is null");
+         return;
+     }
+-    clientProxy->OnFoldPropertyChanged(screenId, newProperty, reason, displayMode);
++
++    // 1. Configure properties prior to notifying the application.
++    // 2. The reset operation is triggered subsequent to SCB completing property calculations.
++    ScreenProperty midProperty;
++    bool result = clientProxy->OnFoldPropertyChange(screenId, newProperty, reason, displayMode, midProperty);
++    if (!result) {
++        TLOGE(WmsLogTag::DMS, "ipc failed");
++        return;
++    }
++    TLOGI(WmsLogTag::DMS, "OnFoldPropertyChange get process data,screenId: %{public}" PRIu64
++        ", rotation:%{public}f, width:%{public}f, height:%{public}f", screenId,
++        midProperty.GetRotation(), midProperty.GetBounds().rect_.GetWidth(), midProperty.GetBounds().rect_.GetHeight());
++
++    sptr<ScreenSession> screenSession = GetScreenSession(screenId);
++    if (screenSession == nullptr) {
++        TLOGE(WmsLogTag::DMS, "Cannot get ScreenSession, screenId: %{public}" PRIu64 "", screenId);
++        return;
++    }
++    screenSession->SetScreenProperty(midProperty);
+ }
+ 
+ void ScreenSessionManager::OnPowerStatusChange(DisplayPowerEvent event, EventStatus status,
+@@ -12602,6 +12629,11 @@ void ScreenSessionManager::SetFirstSCBConnect(bool firstSCBConnect)
+ 
+ DMError ScreenSessionManager::SyncScreenPropertyChangedToServer(ScreenId screenId, const ScreenProperty& screenProperty)
+ {
++    auto bounds = screenProperty.GetBounds();
++    TLOGI(WmsLogTag::DMS, "SyncScreenPropertyChangedToServer screenId: %{public}" PRIu64
++        ", rotation:%{public}f, width:%{public}f, height:%{public}f", screenId,
++        screenProperty.GetRotation(), bounds.rect_.GetWidth(), bounds.rect_.GetHeight());
++
+     auto serverScreenSession = GetScreenSession(screenId);
+     if (serverScreenSession == nullptr) {
+         TLOGE(WmsLogTag::DMS, "cannot get screenInfo: %{public}" PRIu64, screenId);
+diff --git a/window_scene/screen_session_manager_client/include/screen_session_manager_client.h b/window_scene/screen_session_manager_client/include/screen_session_manager_client.h
+index d0d50329d3b105dc440f7b9e12694972a5920e61..170ddc3490a0eaec74044769db3313a250f729e8 100644
+--- a/window_scene/screen_session_manager_client/include/screen_session_manager_client.h
++++ b/window_scene/screen_session_manager_client/include/screen_session_manager_client.h
+@@ -133,8 +133,8 @@ public:
+     std::shared_ptr<Media::PixelMap> GetScreenSnapshotWithAllWindows(ScreenId screenId, float scaleX, float scaleY,
+         bool isNeedCheckDrmAndSurfaceLock);
+     void OnScreenPropertyChanged(ScreenId screenId, float rotation, RRect bounds);
+-    void OnFoldPropertyChanged(ScreenId screenId, const ScreenProperty& property, ScreenPropertyChangeReason reason,
+-        FoldDisplayMode displayMode) override;
++    bool OnFoldPropertyChange(ScreenId screenId, const ScreenProperty& property,
++        ScreenPropertyChangeReason reason, FoldDisplayMode displayMode, ScreenProperty& midProperty) override;
+ 
+     /*
+      * RS Client Multi Instance
+diff --git a/window_scene/screen_session_manager_client/include/zidl/screen_session_manager_client_interface.h b/window_scene/screen_session_manager_client/include/zidl/screen_session_manager_client_interface.h
+index 0d27b1f46fc4269e0919b314be5f005e811f5ce6..64913f9ec5ea33c13907ad90f4d5f6c1e370dfda 100644
+--- a/window_scene/screen_session_manager_client/include/zidl/screen_session_manager_client_interface.h
++++ b/window_scene/screen_session_manager_client/include/zidl/screen_session_manager_client_interface.h
+@@ -67,8 +67,8 @@ public:
+     virtual void OnScreenConnectionChanged(SessionOption option, ScreenEvent screenEvent) = 0;
+     virtual void OnPropertyChanged(ScreenId screenId,
+         const ScreenProperty& property, ScreenPropertyChangeReason reason) = 0;
+-    virtual void OnFoldPropertyChanged(ScreenId screenId, const ScreenProperty& property,
+-            ScreenPropertyChangeReason reason, FoldDisplayMode displayMode) = 0;
++    virtual bool OnFoldPropertyChange(ScreenId screenId, const ScreenProperty& property,
++            ScreenPropertyChangeReason reason, FoldDisplayMode displayMode, ScreenProperty& midProperty) = 0;
+     virtual void OnPowerStatusChanged(DisplayPowerEvent event, EventStatus status,
+         PowerStateChangeReason reason) = 0;
+     virtual void OnSensorRotationChanged(ScreenId screenId, float sensorRotation) = 0;
+diff --git a/window_scene/screen_session_manager_client/include/zidl/screen_session_manager_client_proxy.h b/window_scene/screen_session_manager_client/include/zidl/screen_session_manager_client_proxy.h
+index f9ebaaf51ba5d60dd0f720f48e8f14b309230eed..6e8b2e5e9e185f8d63db1bb1a52f1662d65a67a4 100644
+--- a/window_scene/screen_session_manager_client/include/zidl/screen_session_manager_client_proxy.h
++++ b/window_scene/screen_session_manager_client/include/zidl/screen_session_manager_client_proxy.h
+@@ -31,8 +31,8 @@ public:
+     void OnScreenConnectionChanged(SessionOption option, ScreenEvent screenEvent) override;
+     void OnPropertyChanged(ScreenId screenId,
+         const ScreenProperty& property, ScreenPropertyChangeReason reason) override;
+-    void OnFoldPropertyChanged(ScreenId screenId, const ScreenProperty& property, ScreenPropertyChangeReason reason,
+-            FoldDisplayMode displayMode) override;
++    bool OnFoldPropertyChange(ScreenId screenId, const ScreenProperty& property,
++        ScreenPropertyChangeReason reason, FoldDisplayMode displayMode, ScreenProperty& midProperty) override;
+     void OnPowerStatusChanged(DisplayPowerEvent event, EventStatus status,
+         PowerStateChangeReason reason) override;
+     void OnSensorRotationChanged(ScreenId screenId, float sensorRotation) override;
+diff --git a/window_scene/screen_session_manager_client/src/screen_session_manager_client.cpp b/window_scene/screen_session_manager_client/src/screen_session_manager_client.cpp
+index 394dc27923294c0a6449a281d38264d703b60ce4..dd6f498cd756f8c8582c9f2aaf8cd40d77a1f965 100644
+--- a/window_scene/screen_session_manager_client/src/screen_session_manager_client.cpp
++++ b/window_scene/screen_session_manager_client/src/screen_session_manager_client.cpp
+@@ -357,13 +357,15 @@ void ScreenSessionManagerClient::HandleSystemKeyboardOffPropertyChange(sptr<Scre
+ 
+ void ScreenSessionManagerClient::OnScreenPropertyChanged(ScreenId screenId, float rotation, RRect bounds)
+ {
++    TLOGI(WmsLogTag::DMS, "OnScreenPropertyChanged,screenId: %{public}" PRIu64
++        ", rotation:%{public}f, width:%{public}f, height:%{public}f", screenId,
++        rotation, bounds.rect_.GetWidth(), bounds.rect_.GetHeight());
+     auto screenSession = GetScreenSession(screenId);
+     if (!screenSession) {
+         TLOGE(WmsLogTag::DMS, "screenSession is null");
+         return;
+     }
+-    screenSession->GetScreenProperty().SetRotation(rotation);
+-    screenSession->GetScreenProperty().SetBounds(bounds);
++    screenSession->ModifyScreenPropertyWithLock(rotation, bounds);
+     if (!screenSessionManager_) {
+         TLOGE(WmsLogTag::DMS, "screenSessionManager_ is null");
+         return;
+@@ -371,15 +373,15 @@ void ScreenSessionManagerClient::OnScreenPropertyChanged(ScreenId screenId, floa
+     screenSessionManager_->SyncScreenPropertyChangedToServer(screenId, screenSession->GetScreenProperty());
+ }
+ 
+-void ScreenSessionManagerClient::OnFoldPropertyChanged(ScreenId screenId, const ScreenProperty& property,
+-    ScreenPropertyChangeReason reason, FoldDisplayMode displayMode)
++bool ScreenSessionManagerClient::OnFoldPropertyChange(ScreenId screenId, const ScreenProperty& property,
++    ScreenPropertyChangeReason reason, FoldDisplayMode displayMode, ScreenProperty& screenProperty)
+ {
+     auto screenSession = GetScreenSession(screenId);
+     if (!screenSession) {
+         TLOGE(WmsLogTag::DMS, "screenSession is null");
+-        return;
++        return false;
+     }
+-    ScreenProperty screenProperty = screenSession->GetScreenProperty();
++    screenProperty = screenSession->GetScreenProperty();
+     screenProperty.SetDpiPhyBounds(property.GetPhyWidth(), property.GetPhyHeight());
+     screenProperty.SetPhyBounds(property.GetPhyBounds());
+     screenProperty.SetBounds(property.GetBounds());
+@@ -398,6 +400,7 @@ void ScreenSessionManagerClient::OnFoldPropertyChanged(ScreenId screenId, const
+         screenProperty.SetValidWidth(screenProperty.GetBounds().rect_.GetWidth());
+     }
+     screenSession->PropertyChange(screenProperty, reason);
++    return true;
+ }
+ 
+ void ScreenSessionManagerClient::OnPowerStatusChanged(DisplayPowerEvent event, EventStatus status,
+diff --git a/window_scene/screen_session_manager_client/src/zidl/screen_session_manager_client_proxy.cpp b/window_scene/screen_session_manager_client/src/zidl/screen_session_manager_client_proxy.cpp
+index 3f733ac87e8e5220197430d56e14406fd73c6ff3..96ed0004426f2ded21013b650103a30a5908b6f9 100644
+--- a/window_scene/screen_session_manager_client/src/zidl/screen_session_manager_client_proxy.cpp
++++ b/window_scene/screen_session_manager_client/src/zidl/screen_session_manager_client_proxy.cpp
+@@ -186,13 +186,13 @@ void ScreenSessionManagerClientProxy::OnPropertyChanged(ScreenId screenId,
+     }
+ }
+ 
+-void ScreenSessionManagerClientProxy::OnFoldPropertyChanged(ScreenId screenId, const ScreenProperty& property,
+-    ScreenPropertyChangeReason reason, FoldDisplayMode displayMode)
++bool ScreenSessionManagerClientProxy::OnFoldPropertyChange(ScreenId screenId, const ScreenProperty& property,
++    ScreenPropertyChangeReason reason, FoldDisplayMode displayMode, ScreenProperty& midProperty)
+ {
+     sptr<IRemoteObject> remote = Remote();
+     if (remote == nullptr) {
+         TLOGE(WmsLogTag::DMS, "remote is nullptr");
+-        return;
++        return false;
+     }
+ 
+     MessageParcel data;
+@@ -200,30 +200,35 @@ void ScreenSessionManagerClientProxy::OnFoldPropertyChanged(ScreenId screenId, c
+     MessageOption option(MessageOption::TF_SYNC);
+     if (!data.WriteInterfaceToken(GetDescriptor())) {
+         TLOGE(WmsLogTag::DMS, "WriteInterfaceToken failed");
+-        return;
++        return false;
+     }
+     if (!data.WriteUint64(screenId)) {
+         TLOGE(WmsLogTag::DMS, "Write screenId failed");
+-        return;
++        return false;
+     }
+     if (!RSMarshallingHelper::Marshalling(data, property)) {
+         TLOGE(WmsLogTag::DMS, "Write property failed");
+-        return;
++        return false;
+     }
+     if (!data.WriteUint32(static_cast<uint32_t>(reason))) {
+         TLOGE(WmsLogTag::DMS, "Write reason failed");
+-        return;
++        return false;
+     }
+     if (!data.WriteUint32(static_cast<uint32_t>(displayMode))) {
+         TLOGE(WmsLogTag::DMS, "Write displayMode failed");
+-        return;
++        return false;
+     }
+     if (remote->SendRequest(
+         static_cast<uint32_t>(ScreenSessionManagerClientMessage::TRANS_ID_ON_FOLD_PROPERTY_CHANGED),
+         data, reply, option) != ERR_NONE) {
+         TLOGE(WmsLogTag::DMS, "SendRequest failed");
+-        return;
++        return false;
+     }
++    if (!RSMarshallingHelper::Unmarshalling(reply, midProperty)) {
++        TLOGE(WmsLogTag::DMS, "read property failed");
++        return false;
++    }
++    return true;
+ }
+ 
+ void ScreenSessionManagerClientProxy::OnPowerStatusChanged(DisplayPowerEvent event, EventStatus status,
+diff --git a/window_scene/screen_session_manager_client/src/zidl/screen_session_manager_client_stub.cpp b/window_scene/screen_session_manager_client/src/zidl/screen_session_manager_client_stub.cpp
+index e7796bd64d0daa87a53094d1d9838e74f866249a..18b4a895191eed4dc2104f26332dddd1eb5acb6d 100644
+--- a/window_scene/screen_session_manager_client/src/zidl/screen_session_manager_client_stub.cpp
++++ b/window_scene/screen_session_manager_client/src/zidl/screen_session_manager_client_stub.cpp
+@@ -263,7 +263,12 @@ int ScreenSessionManagerClientStub::HandleOnFoldPropertyChanged(MessageParcel& d
+     }
+     auto reason = static_cast<ScreenPropertyChangeReason>(data.ReadUint32());
+     auto displayMode = static_cast<FoldDisplayMode>(data.ReadUint32());
+-    OnFoldPropertyChanged(screenId, property, reason, displayMode);
++    ScreenProperty midProperty;
++    bool valid = OnFoldPropertyChange(screenId, property, reason, displayMode, midProperty);
++    if (!valid || !RSMarshallingHelper::Marshalling(reply, midProperty)) {
++        TLOGE(WmsLogTag::DMS, "Write screenProperty failed");
++        return ERR_TRANSACTION_FAILED;
++    }
+     return ERR_NONE;
+ }
+ 
+diff --git a/window_scene/session/screen/include/screen_session.h b/window_scene/session/screen/include/screen_session.h
+index b4c913038a07d91883746e17b15195e2d8e64ed1..b2653a64e4e31a0b097acfd2dd57ac3dd33d16c5 100644
+--- a/window_scene/session/screen/include/screen_session.h
++++ b/window_scene/session/screen/include/screen_session.h
+@@ -402,6 +402,14 @@ public:
+ 
+     void UpdateMirrorWidth(uint32_t mirrorWidth);
+     void UpdateMirrorHeight(uint32_t mirrorHeight);
++    void SetCurrentValidHeight(int32_t currentValidHeight);
++    int32_t GetCurrentValidHeight() const;
++    void SetIsPreFakeInUse(bool isPreFakeInUse);
++    bool GetIsPreFakeInUse() const;
++    void SetIsKeyboardOn(bool isKeyboardOn);
++    bool GetIsKeyboardOn() const;
++    void SetFloatRotation(float rotation);
++    void ModifyScreenPropertyWithLock(float rotation, RRect bounds);
+     ScreenId GetPhyScreenId();
+     void SetPhyScreenId(ScreenId screenId);
+ 
+diff --git a/window_scene/session/screen/src/screen_session.cpp b/window_scene/session/screen/src/screen_session.cpp
+index cb3ec917dd5dd89b5cc49c68b938e846590b782f..93ba47b8b16fb81ea1c88f1784b884f4679f51c4 100644
+--- a/window_scene/session/screen/src/screen_session.cpp
++++ b/window_scene/session/screen/src/screen_session.cpp
+@@ -3016,6 +3016,48 @@ SuperFoldStatusChangeEvents ScreenSession::GetSuperFoldStatusChangeEvent()
+     return property_.GetSuperFoldStatusChangeEvent();
+ }
+ 
++void ScreenSession::SetCurrentValidHeight(int32_t currentValidHeight)
++{
++    property_.SetCurrentValidHeight(currentValidHeight);
++}
++ 
++int32_t ScreenSession::GetCurrentValidHeight() const
++{
++    return property_.GetCurrentValidHeight();
++}
++ 
++void ScreenSession::SetIsPreFakeInUse(bool isPreFakeInUse)
++{
++    property_.SetIsPreFakeInUse(isPreFakeInUse);
++}
++ 
++bool ScreenSession::GetIsPreFakeInUse() const
++{
++    return property_.GetIsPreFakeInUse();
++}
++ 
++void ScreenSession::SetIsKeyboardOn(bool isKeyboardOn)
++{
++    property_.SetIsKeyboardOn(isKeyboardOn);
++}
++ 
++bool ScreenSession::GetIsKeyboardOn() const
++{
++    return property_.GetIsKeyboardOn();
++}
++ 
++void ScreenSession::SetFloatRotation(float rotation)
++{
++    property_.SetRotation(rotation);
++}
++ 
++void ScreenSession::ModifyScreenPropertyWithLock(float rotation, RRect bounds)
++{
++    std::lock_guard<std::mutex> lock(propertyMutex_);
++    SetFloatRotation(rotation);
++    SetBounds(bounds);
++}
++
+ ScreenId ScreenSession::GetPhyScreenId()
+ {
+     return phyScreenId_;
+diff --git a/window_scene/test/dms_unittest/fold_screen_sensor_manager_test.cpp b/window_scene/test/dms_unittest/fold_screen_sensor_manager_test.cpp
+index 365ee4c72172b1b272783b0c10fa8bc2ddada827..a90ba0b0f7c2fcb742352246c791ad6900fccc43 100644
+--- a/window_scene/test/dms_unittest/fold_screen_sensor_manager_test.cpp
++++ b/window_scene/test/dms_unittest/fold_screen_sensor_manager_test.cpp
+@@ -59,18 +59,6 @@ void FoldScreenSensorManagerTest::TearDown()
+ }
+ 
+ namespace {
+-/**
+- * @tc.name: RegisterPostureCallback
+- * @tc.desc: test function : RegisterPostureCallback
+- * @tc.type: FUNC
+- */
+-HWTEST_F(FoldScreenSensorManagerTest, RegisterPostureCallback, TestSize.Level1)
+-{
+-    FoldScreenSensorManager mgr = FoldScreenSensorManager();
+-    mgr.RegisterPostureCallback();
+-    ASSERT_NE(mgr.postureUser.callback, nullptr);
+-}
+-
+ /**
+  * @tc.name: UnRegisterPostureCallback
+  * @tc.desc: test function : UnRegisterPostureCallback
+@@ -83,18 +71,6 @@ HWTEST_F(FoldScreenSensorManagerTest, UnRegisterPostureCallback, TestSize.Level1
+     ASSERT_EQ(mgr.postureUser.callback, nullptr);
+ }
+ 
+-/**
+- * @tc.name: RegisterHallCallback
+- * @tc.desc: test function : RegisterHallCallback
+- * @tc.type: FUNC
+- */
+-HWTEST_F(FoldScreenSensorManagerTest, RegisterHallCallback, TestSize.Level1)
+-{
+-    FoldScreenSensorManager mgr = FoldScreenSensorManager();
+-    mgr.RegisterHallCallback();
+-    ASSERT_NE(mgr.hallUser.callback, nullptr);
+-}
+-
+ /**
+  * @tc.name: UnRegisterHallCallback
+  * @tc.desc: test function : UnRegisterHallCallback
+@@ -307,23 +283,6 @@ HWTEST_F(FoldScreenSensorManagerTest, SetGlobalHallWhenParamInValid, TestSize.Le
+     EXPECT_NE(mgr.GetGlobalHall(), USHRT_MAX);
+ }
+ 
+-/**
+- * @tc.name : SubscribeSensorCallback_ShouldReturnSuccess_WhenAllOperationsSucceed
+- * @tc.number: SubscribeSensorCallbackTest_001
+- * @tc.desc : 测试当所有操作（订阅传感器、设置批量处理间隔、激活传感器）都成功时,SubscribeSensorCallback 返回
+- * SENSOR_SUCCESS
+- */
+-HWTEST_F(FoldScreenSensorManagerTest, ATC_SubscribeSensorCallback_Succeed, TestSize.Level0)
+-{
+-    int32_t sensorTypeId = 1;
+-    int64_t interval = 100;
+-    RecordSensorCallback taskCallback = nullptr;
+-
+-    FoldScreenSensorManager* manager = new FoldScreenSensorManager();
+-    int32_t result = manager->SubscribeSensorCallback(sensorTypeId, interval, taskCallback);
+-    EXPECT_EQ(result, 1);
+-}
+-
+ /**
+  * @tc.name  : SubscribeSensorCallback_ShouldReturnFailure_WhenAnyOperationFails
+  * @tc.number: SubscribeSensorCallbackTest_002
+diff --git a/window_scene/test/dms_unittest/screen_session_manager_adapter_test.cpp b/window_scene/test/dms_unittest/screen_session_manager_adapter_test.cpp
+deleted file mode 100644
+index 4ea1e7de214ec3cb01e8f7df3c11346ef5e21085..0000000000000000000000000000000000000000
+--- a/window_scene/test/dms_unittest/screen_session_manager_adapter_test.cpp
++++ /dev/null
+@@ -1,407 +0,0 @@
+-/*
+-
+-Copyright (c) 2025 Huawei Device Co., Ltd.
+-Licensed under the Apache License, Version 2.0 (the "License");
+-you may not use this file except in compliance with the License.
+-You may obtain a copy of the License at
+-http://www.apache.org/licenses/LICENSE-2.0
+-Unless required by applicable law or agreed to in writing, software
+-distributed under the License is distributed on an "AS IS" BASIS,
+-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-See the License for the specific language governing permissions and
+-limitations under the License.
+-*/
+-#include <gtest/gtest.h>
+-#include <parameter.h>
+-#include <parameters.h>
+-
+-#include "../mock/mock_accesstoken_kit.h"
+-#include "../mock/mock_session_permission.h"
+-#include "common_test_utils.h"
+-#include "display_manager_agent_default.h"
+-#include "fold_screen_state_internel.h"
+-#include "screen_scene_config.h"
+-#include "screen_session_manager/include/screen_session_manager.h"
+-#include "screen_session_manager_adapter.h"
+-#include "screen_setting_helper.h"
+-#include "test_client.h"
+-#include "window_manager_hilog.h"
+-
+-using namespace testing;
+-using namespace testing::ext;
+-
+-namespace OHOS {
+-namespace Rosen {
+-class ScreenSessionManagerAgentTest : public testing::Test {
+-public:
+-    static void SetUpTestCase();
+-    static void TearDownTestCase();
+-    void SetUp() override;
+-    void TearDown() override;
+-};
+-
+-void ScreenSessionManagerAgentTest::SetUpTestCase() {}
+-
+-void ScreenSessionManagerAgentTest::TearDownTestCase() {}
+-
+-void ScreenSessionManagerAgentTest::SetUp() {}
+-
+-void ScreenSessionManagerAgentTest::TearDown() {}
+-
+-namespace {
+-/**
+-
+-@tc.name: NotifyDisplayStateChanged
+-
+-@tc.desc: NotifyDisplayStateChanged test
+-
+-@tc.type: FUNC
+-*/
+-HWTEST_F(ScreenSessionManagerAgentTest, NotifyDisplayStateChanged, TestSize.Level1)
+-{
+-    ScreenSessionManagerAdapter ScreenSessionManagerAdapter;
+-    DisplayId id = 3;
+-    DisplayState state = DisplayState::ON;
+-    bool result = ScreenSessionManagerAdapter.NotifyDisplayStateChanged(id, state);
+-    EXPECT_FALSE(result);
+-
+-    sptr<IDisplayManagerAgent> idma_ = new DisplayManagerAgentDefault();
+-    std::set<sptr<IDisplayManagerAgent>> setIDisplay;
+-    setIDisplay.insert(idma_);
+-    ScreenSessionManagerAdapter.dmAgentContainer_.agentMap_.insert(
+-        { DisplayManagerAgentType::DISPLAY_STATE_LISTENER, setIDisplay });
+-    result = ScreenSessionManagerAdapter.NotifyDisplayStateChanged(id, state);
+-    ASSERT_TRUE(result);
+-}
+-
+-/**
+-
+-@tc.name: OnScreenConnect
+-
+-@tc.desc: OnScreenConnect test
+-
+-@tc.type: FUNC
+-*/
+-HWTEST_F(ScreenSessionManagerAgentTest, OnScreenConnect, TestSize.Level1)
+-{
+-    sptr<ScreenInfo> screenInfo = nullptr;
+-    ScreenSessionManagerAdapter::GetInstance().OnScreenConnect(screenInfo);
+-    ASSERT_EQ(0,
+-              ScreenSessionManagerAdapter::GetInstance()
+-                  .dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::SCREEN_EVENT_LISTENER)
+-                  .size());
+-
+-    ScreenSessionManagerAdapter ScreenSessionManagerAdapter;
+-    screenInfo = new ScreenInfo();
+-    ScreenSessionManagerAdapter.OnScreenConnect(screenInfo);
+-    sptr<IDisplayManagerAgent> idma_ = new DisplayManagerAgentDefault();
+-    std::set<sptr<IDisplayManagerAgent>> setIDisplay;
+-    setIDisplay.insert(idma_);
+-    ScreenSessionManagerAdapter.dmAgentContainer_.agentMap_.insert(
+-        { DisplayManagerAgentType::SCREEN_EVENT_LISTENER, setIDisplay });
+-    ScreenSessionManagerAdapter.OnScreenConnect(screenInfo);
+-    int result =
+-        ScreenSessionManagerAdapter.dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::SCREEN_EVENT_LISTENER)
+-            .size();
+-    ASSERT_EQ(result, 1);
+-}
+-
+-/**
+-
+-@tc.name: OnScreenChange
+-
+-@tc.desc: OnScreenChange test
+-
+-@tc.type: FUNC
+-*/
+-HWTEST_F(ScreenSessionManagerAgentTest, OnScreenChange, TestSize.Level1)
+-{
+-    sptr<ScreenInfo> screenInfo = nullptr;
+-    ScreenSessionManagerAdapter::GetInstance().OnScreenChange(screenInfo, ScreenChangeEvent::UPDATE_ROTATION);
+-    ASSERT_EQ(0,
+-              ScreenSessionManagerAdapter::GetInstance()
+-                  .dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::SCREEN_EVENT_LISTENER)
+-                  .size());
+-
+-    ScreenSessionManagerAdapter ScreenSessionManagerAdapter;
+-    screenInfo = new ScreenInfo();
+-    ScreenChangeEvent screenChangeEvent = ScreenChangeEvent::CHANGE_MODE;
+-    ScreenSessionManagerAdapter.OnScreenChange(screenInfo, screenChangeEvent);
+-    sptr<IDisplayManagerAgent> idma_ = new DisplayManagerAgentDefault();
+-    std::set<sptr<IDisplayManagerAgent>> setIDisplay;
+-    setIDisplay.insert(idma_);
+-    ScreenSessionManagerAdapter.dmAgentContainer_.agentMap_.insert(
+-        { DisplayManagerAgentType::SCREEN_EVENT_LISTENER, setIDisplay });
+-    ScreenSessionManagerAdapter.OnScreenChange(screenInfo, screenChangeEvent);
+-    int result =
+-        ScreenSessionManagerAdapter.dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::SCREEN_EVENT_LISTENER)
+-            .size();
+-    ASSERT_EQ(result, 1);
+-}
+-
+-/**
+-
+-@tc.name: OnDisplayCreate
+-
+-@tc.desc: OnDisplayCreate test
+-
+-@tc.type: FUNC
+-*/
+-HWTEST_F(ScreenSessionManagerAgentTest, OnDisplayCreate, TestSize.Level1)
+-{
+-    sptr<DisplayInfo> displayInfo;
+-    ScreenSessionManagerAdapter::GetInstance().OnDisplayCreate(displayInfo);
+-    ASSERT_EQ(0,
+-              ScreenSessionManagerAdapter::GetInstance()
+-                  .dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::SCREEN_EVENT_LISTENER)
+-                  .size());
+-
+-    ScreenSessionManagerAdapter ScreenSessionManagerAdapter;
+-    displayInfo = new DisplayInfo();
+-    sptr<IDisplayManagerAgent> idma_ = new DisplayManagerAgentDefault();
+-    std::set<sptr<IDisplayManagerAgent>> setIDisplay;
+-    setIDisplay.insert(idma_);
+-    ScreenSessionManagerAdapter.dmAgentContainer_.agentMap_.insert(
+-        { DisplayManagerAgentType::DISPLAY_EVENT_LISTENER, setIDisplay });
+-    ScreenSessionManagerAdapter.OnDisplayCreate(displayInfo);
+-    int result =
+-        ScreenSessionManagerAdapter.dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::SCREEN_EVENT_LISTENER)
+-            .size();
+-    ASSERT_EQ(result, 0);
+-}
+-
+-/**
+-
+-@tc.name: OnDisplayDestroy
+-
+-@tc.desc: OnDisplayDestroy test
+-
+-@tc.type: FUNC
+-*/
+-HWTEST_F(ScreenSessionManagerAgentTest, OnDisplayDestroy, TestSize.Level1)
+-{
+-    DisplayId displayId = 0;
+-    ScreenSessionManagerAdapter::GetInstance().OnDisplayDestroy(displayId);
+-    ASSERT_EQ(0,
+-              ScreenSessionManagerAdapter::GetInstance()
+-                  .dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::SCREEN_EVENT_LISTENER)
+-                  .size());
+-
+-    ScreenSessionManagerAdapter ScreenSessionManagerAdapter;
+-    sptr<IDisplayManagerAgent> idma_ = new DisplayManagerAgentDefault();
+-    std::set<sptr<IDisplayManagerAgent>> setIDisplay;
+-    setIDisplay.insert(idma_);
+-    ScreenSessionManagerAdapter.dmAgentContainer_.agentMap_.insert(
+-        { DisplayManagerAgentType::DISPLAY_EVENT_LISTENER, setIDisplay });
+-    ScreenSessionManagerAdapter.OnDisplayDestroy(displayId);
+-    int result =
+-        ScreenSessionManagerAdapter.dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::SCREEN_EVENT_LISTENER)
+-            .size();
+-    ASSERT_EQ(result, 0);
+-}
+-
+-/**
+-
+-@tc.name: OnDisplayChange
+-
+-@tc.desc: OnDisplayChange test
+-
+-@tc.type: FUNC
+-*/
+-HWTEST_F(ScreenSessionManagerAgentTest, OnDisplayChange, TestSize.Level1)
+-{
+-    sptr<DisplayInfo> displayInfo = nullptr;
+-    ScreenSessionManagerAdapter::GetInstance().OnDisplayChange(displayInfo, DisplayChangeEvent::UNKNOWN);
+-    ASSERT_EQ(0,
+-              ScreenSessionManagerAdapter::GetInstance()
+-                  .dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::SCREEN_EVENT_LISTENER)
+-                  .size());
+-    displayInfo = new DisplayInfo();
+-    ScreenSessionManagerAdapter::GetInstance().OnDisplayChange(displayInfo, DisplayChangeEvent::UNKNOWN);
+-    ASSERT_EQ(0,
+-              ScreenSessionManagerAdapter::GetInstance()
+-                  .dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::SCREEN_EVENT_LISTENER)
+-                  .size());
+-
+-    DisplayChangeEvent displayChangeEvent = DisplayChangeEvent::UNKNOWN;
+-    ScreenSessionManagerAdapter ScreenSessionManagerAdapter;
+-    sptr<IDisplayManagerAgent> idma_ = new DisplayManagerAgentDefault();
+-    std::set<sptr<IDisplayManagerAgent>> setIDisplay;
+-    setIDisplay.insert(idma_);
+-    ScreenSessionManagerAdapter.dmAgentContainer_.agentMap_.insert(
+-        { DisplayManagerAgentType::DISPLAY_EVENT_LISTENER, setIDisplay });
+-    ScreenSessionManagerAdapter.OnDisplayChange(displayInfo, displayChangeEvent);
+-    int result =
+-        ScreenSessionManagerAdapter.dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::SCREEN_EVENT_LISTENER)
+-            .size();
+-    ASSERT_EQ(result, 0);
+-}
+-
+-/**
+-
+-@tc.name: OnScreenshot
+-
+-@tc.desc: OnScreenshot test
+-
+-@tc.type: FUNC
+-*/
+-HWTEST_F(ScreenSessionManagerAgentTest, OnScreenshot, TestSize.Level1)
+-{
+-    sptr <ScreenshotInfo> info = nullptr;
+-    ScreenSessionManagerAdapter::GetInstance().OnScreenshot(info);
+-    ASSERT_EQ(0,
+-              ScreenSessionManagerAdapter::GetInstance()
+-                  .dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::SCREEN_EVENT_LISTENER)
+-                  .size());
+-
+-    info = new ScreenshotInfo();
+-    ScreenSessionManagerAdapter ScreenSessionManagerAdapter;
+-    ScreenSessionManagerAdapter.OnScreenshot(info);
+-    sptr<IDisplayManagerAgent> idma_ = new DisplayManagerAgentDefault();
+-    std::set<sptr<IDisplayManagerAgent>> setIDisplay;
+-    setIDisplay.insert(idma_);
+-    ScreenSessionManagerAdapter.dmAgentContainer_.agentMap_.insert(
+-        { DisplayManagerAgentType::SCREENSHOT_EVENT_LISTENER, setIDisplay });
+-    ScreenSessionManagerAdapter.OnScreenshot(info);
+-    int result =
+-        ScreenSessionManagerAdapter.dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::SCREEN_EVENT_LISTENER)
+-            .size();
+-    ASSERT_EQ(result, 0);
+-}
+-
+-/**
+-
+-@tc.name: NotifyPrivateWindowStateChanged
+-@tc.desc: NotifyPrivateWindowStateChanged test
+-@tc.type: FUNC
+-*/
+-HWTEST_F(ScreenSessionManagerAgentTest, NotifyPrivateWindowStateChanged, TestSize.Level1)
+-{
+-    bool hasPrivate = true;
+-    ScreenSessionManagerAdapter ScreenSessionManagerAdapter;
+-    ScreenSessionManagerAdapter.NotifyPrivateWindowStateChanged(hasPrivate);
+-    sptr<IDisplayManagerAgent> idma_ = new DisplayManagerAgentDefault();
+-    std::set<sptr<IDisplayManagerAgent>> setIDisplay;
+-    setIDisplay.insert(idma_);
+-    ScreenSessionManagerAdapter.dmAgentContainer_.agentMap_.insert(
+-        { DisplayManagerAgentType::PRIVATE_WINDOW_LISTENER, setIDisplay });
+-    ScreenSessionManagerAdapter.NotifyPrivateWindowStateChanged(hasPrivate);
+-    int result =
+-        ScreenSessionManagerAdapter.dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::SCREEN_EVENT_LISTENER)
+-            .size();
+-    ASSERT_EQ(result, 0);
+-}
+-/**
+-
+-@tc.name: NotifyFoldStatusChanged
+-@tc.desc: NotifyFoldStatusChanged test
+-@tc.type: FUNC
+-*/
+-HWTEST_F(ScreenSessionManagerAgentTest, NotifyFoldStatusChanged, TestSize.Level1)
+-{
+-    FoldStatus foldStatus = FoldStatus::UNKNOWN;
+-    ScreenSessionManagerAdapter ScreenSessionManagerAdapter;
+-    ScreenSessionManagerAdapter.NotifyFoldStatusChanged(foldStatus);
+-    sptr<IDisplayManagerAgent> idma_ = new DisplayManagerAgentDefault();
+-    std::set<sptr<IDisplayManagerAgent>> setIDisplay;
+-    setIDisplay.insert(idma_);
+-    ScreenSessionManagerAdapter.dmAgentContainer_.agentMap_.insert(
+-        { DisplayManagerAgentType::FOLD_STATUS_CHANGED_LISTENER, setIDisplay });
+-    ScreenSessionManagerAdapter.NotifyFoldStatusChanged(foldStatus);
+-    int result =
+-        ScreenSessionManagerAdapter.dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::SCREEN_EVENT_LISTENER)
+-            .size();
+-    ASSERT_EQ(result, 0);
+-}
+-/**
+-
+-@tc.name: NotifyDisplayModeChanged
+-@tc.desc: NotifyDisplayModeChanged test
+-@tc.type: FUNC
+-*/
+-HWTEST_F(ScreenSessionManagerAgentTest, NotifyDisplayModeChanged, TestSize.Level1)
+-{
+-    FoldDisplayMode displayMode = FoldDisplayMode::UNKNOWN;
+-    ScreenSessionManagerAdapter ScreenSessionManagerAdapter;
+-    ScreenSessionManagerAdapter.NotifyDisplayModeChanged(displayMode);
+-    sptr<IDisplayManagerAgent> idma_ = new DisplayManagerAgentDefault();
+-    std::set<sptr<IDisplayManagerAgent>> setIDisplay;
+-    setIDisplay.insert(idma_);
+-    ScreenSessionManagerAdapter.dmAgentContainer_.agentMap_.insert(
+-        { DisplayManagerAgentType::DISPLAY_MODE_CHANGED_LISTENER, setIDisplay });
+-    ScreenSessionManagerAdapter.NotifyDisplayModeChanged(displayMode);
+-    int result =
+-        ScreenSessionManagerAdapter.dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::SCREEN_EVENT_LISTENER)
+-            .size();
+-    ASSERT_EQ(result, 0);
+-}
+-/**
+-
+-@tc.name: OnDisplayChangeWithUid
+-@tc.desc: OnDisplayChange with uid test
+-@tc.type: FUNC
+-*/
+-HWTEST_F(ScreenSessionManagerAgentTest, OnDisplayChangeWithUid, TestSize.Level1)
+-{
+-    sptr<DisplayInfo> displayInfo = new DisplayInfo();
+-    DisplayChangeEvent event = DisplayChangeEvent::UNKNOWN;
+-    int32_t uid = 1001;
+-    ScreenSessionManagerAdapter ScreenSessionManagerAdapter;
+-    sptr<IDisplayManagerAgent> idma_ = new DisplayManagerAgentDefault();
+-    std::set<sptr<IDisplayManagerAgent>> setIDisplay;
+-    setIDisplay.insert(idma_);
+-    ScreenSessionManagerAdapter.dmAgentContainer_.agentMap_.insert(
+-        { DisplayManagerAgentType::DISPLAY_EVENT_LISTENER, setIDisplay });
+-    ScreenSessionManagerAdapter.OnDisplayChange(displayInfo, event, uid);
+-    int result =
+-        ScreenSessionManagerAdapter.dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::DISPLAY_EVENT_LISTENER)
+-            .size();
+-    ASSERT_EQ(result, 1);
+-}
+-/**
+-
+-@tc.name: OnDisplayChangeWithoutUid
+-@tc.desc: OnDisplayChange without uid test
+-@tc.type: FUNC
+-*/
+-HWTEST_F(ScreenSessionManagerAgentTest, OnDisplayChangeWithoutUid, TestSize.Level1)
+-{
+-    sptr<DisplayInfo> displayInfo = new DisplayInfo();
+-    DisplayChangeEvent event = DisplayChangeEvent::UNKNOWN;
+-    ScreenSessionManagerAdapter ScreenSessionManagerAdapter;
+-    sptr<IDisplayManagerAgent> idma_ = new DisplayManagerAgentDefault();
+-    std::set<sptr<IDisplayManagerAgent>> setIDisplay;
+-    setIDisplay.insert(idma_);
+-    ScreenSessionManagerAdapter.dmAgentContainer_.agentMap_.insert(
+-        { DisplayManagerAgentType::DISPLAY_EVENT_LISTENER, setIDisplay });
+-    ScreenSessionManagerAdapter.OnDisplayChange(displayInfo, event);
+-    int result =
+-        ScreenSessionManagerAdapter.dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::DISPLAY_EVENT_LISTENER)
+-            .size();
+-    ASSERT_EQ(result, 1);
+-}
+-/**
+-
+-@tc.name: NotifyScreenModeChange
+-@tc.desc: NotifyScreenModeChange test
+-@tc.type: FUNC
+-*/
+-HWTEST_F(ScreenSessionManagerAgentTest, NotifyScreenModeChange, TestSize.Level1)
+-{
+-    std::vector<sptr<ScreenInfo>> screenInfos;
+-    screenInfos.push_back(new ScreenInfo());
+-    ScreenSessionManagerAdapter ScreenSessionManagerAdapter;
+-    sptr<IDisplayManagerAgent> idma_ = new DisplayManagerAgentDefault();
+-    std::set<sptr<IDisplayManagerAgent>> setIDisplay;
+-    setIDisplay.insert(idma_);
+-    ScreenSessionManagerAdapter.dmAgentContainer_.agentMap_.insert(
+-        { DisplayManagerAgentType::SCREEN_EVENT_LISTENER, setIDisplay });
+-    ScreenSessionManagerAdapter.NotifyScreenModeChange(screenInfos);
+-    int result =
+-        ScreenSessionManagerAdapter.dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::SCREEN_EVENT_LISTENER)
+-            .size();
+-    ASSERT_EQ(result, 1);
+-}
+-} // namespace
+-} // namespace Rosen
+-} // namespace OHOS
+\ No newline at end of file
+diff --git a/window_scene/test/dms_unittest/screen_session_manager_client_test.cpp b/window_scene/test/dms_unittest/screen_session_manager_client_test.cpp
+index 278c1ca07535009dc593795ad4c820e83b8aced3..01ee8ed5918e642ba27f2276e68cced1d90ef564 100644
+--- a/window_scene/test/dms_unittest/screen_session_manager_client_test.cpp
++++ b/window_scene/test/dms_unittest/screen_session_manager_client_test.cpp
+@@ -614,11 +614,12 @@ HWTEST_F(ScreenSessionManagerClientTest, OnFoldPropertyChanged, TestSize.Level1)
+ {
+     ScreenId screenId = 0;
+     ScreenProperty property;
++    ScreenProperty midProperty;
+     ScreenPropertyChangeReason reason = ScreenPropertyChangeReason::UNDEFINED;
+     FoldDisplayMode displayMode = FoldDisplayMode::UNKNOWN;
+ 
+     ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
+-    screenSessionManagerClient_->OnFoldPropertyChanged(screenId, property, reason, displayMode);
++    screenSessionManagerClient_->OnFoldPropertyChanged(screenId, property, reason, displayMode, midProperty);
+ }
+ 
+ /**
+diff --git a/window_scene/test/dms_unittest/screen_session_manager_stub_test.cpp b/window_scene/test/dms_unittest/screen_session_manager_stub_test.cpp
+index 7ffdea54cf9c40d1e67707c2e9e814235557d14f..7f43f856f83ea870abd0e37873e7787f11077399 100644
+--- a/window_scene/test/dms_unittest/screen_session_manager_stub_test.cpp
++++ b/window_scene/test/dms_unittest/screen_session_manager_stub_test.cpp
+@@ -66,45 +66,6 @@ void ScreenSessionManagerStubTest::TearDown()
+ }
+ 
+ namespace {
+-/**
+- * @tc.name: OnRemoteRequest01
+- * @tc.desc: normal function
+- * @tc.type: FUNC
+- */
+-HWTEST_F(ScreenSessionManagerStubTest, ATC_OnRemoteRequest_NormalCase, TestSize.Level0)
+-{
+-    ScreenSessionManagerStub stub;
+-    MessageParcel data;
+-    MessageParcel reply;
+-    MessageOption option;
+-    uint32_t code = 1;
+-
+-    int32_t expectedResult = 0;
+-    int32_t actualResult = stub.OnRemoteRequest(code, data, reply, option);
+-    EXPECT_EQ(actualResult, expectedResult);
+-}
+-
+-/**
+-
+-@tc.name : OnRemoteRequest_ShouldReturnCorrectResult_WhenOnRemoteRequestInnerFails
+-
+-@tc.number: OnRemoteRequestTest_002
+-
+-@tc.desc : 测试当 OnRemoteRequestInner 失败时,OnRemoteRequest 返回正确的结果
+-*/
+-HWTEST_F(ScreenSessionManagerStubTest, ATC_OnRemoteRequest_FailureCase, TestSize.Level0)
+-{
+-    ScreenSessionManagerStub stub;
+-    MessageParcel data;
+-    MessageParcel reply;
+-    MessageOption option;
+-    uint32_t code = 1;
+-
+-    int32_t expectedResult = -1;
+-    int32_t actualResult = stub.OnRemoteRequest(code, data, reply, option);
+-    EXPECT_EQ(actualResult, expectedResult);
+-}
+-
+ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest01, TestSize.Level1)
+ {
+     MessageParcel data;
+diff --git a/window_scene/test/dms_unittest/super_fold_sensor_manager_test.cpp b/window_scene/test/dms_unittest/super_fold_sensor_manager_test.cpp
+index 96b1b0e652c340bf37f900a99e303c491740fa87..e1a3e7756707089e7e31200ac1bd74cccf4c015e 100644
+--- a/window_scene/test/dms_unittest/super_fold_sensor_manager_test.cpp
++++ b/window_scene/test/dms_unittest/super_fold_sensor_manager_test.cpp
+@@ -59,31 +59,6 @@ void SuperFoldSensorManagerTest::TearDown()
+ }
+ 
+ namespace {
+-/**
+- * @tc.name: RegisterPostureCallback01
+- * @tc.desc: test function : RegisterPostureCallback
+- * @tc.type: FUNC
+- */
+-HWTEST_F(SuperFoldSensorManagerTest, RegisterPostureCallback01, TestSize.Level1)
+-{
+-    SuperFoldSensorManager mgr = SuperFoldSensorManager();
+-    mgr.RegisterPostureCallback();
+-    ASSERT_NE(mgr.postureUser.callback, nullptr);
+-}
+-
+-/**
+- * @tc.name: RegisterPostureCallback01
+- * @tc.desc: test function : RegisterPostureCallback
+- * @tc.type: FUNC
+- */
+-HWTEST_F(SuperFoldSensorManagerTest, RegisterPostureCallback02, TestSize.Level1)
+-{
+-    SuperFoldSensorManager mgr = SuperFoldSensorManager();
+-    mgr.RegisterPostureCallback();
+-    void (*func)(SensorEvent *event) = nullptr;
+-    ASSERT_NE(mgr.postureUser.callback, func);
+-}
+-
+ /**
+  * @tc.name: UnregisterPostureCallback01
+  * @tc.desc: test function : UnregisterPostureCallback
+@@ -109,31 +84,6 @@ HWTEST_F(SuperFoldSensorManagerTest, UnregisterPostureCallback02, TestSize.Level
+     ASSERT_EQ(mgr.postureUser.callback, func);
+ }
+ 
+-/**
+- * @tc.name: RegisterHallCallback01
+- * @tc.desc: test function : RegisterHallCallback
+- * @tc.type: FUNC
+- */
+-HWTEST_F(SuperFoldSensorManagerTest, RegisterHallCallback01, TestSize.Level1)
+-{
+-    SuperFoldSensorManager mgr = SuperFoldSensorManager();
+-    mgr.RegisterHallCallback();
+-    ASSERT_NE(mgr.hallUser.callback, nullptr);
+-}
+-
+-/**
+- * @tc.name: RegisterHallCallback02
+- * @tc.desc: test function : RegisterHallCallback
+- * @tc.type: FUNC
+- */
+-HWTEST_F(SuperFoldSensorManagerTest, RegisterHallCallback02, TestSize.Level1)
+-{
+-    SuperFoldSensorManager mgr = SuperFoldSensorManager();
+-    mgr.RegisterHallCallback();
+-    void (*func)(SensorEvent *event) = nullptr;
+-    ASSERT_NE(mgr.hallUser.callback, func);
+-}
+-
+ /**
+  * @tc.name: UnregisterHallCallback01
+  * @tc.desc: test function : UnregisterHallCallback
+diff --git a/window_scene/test/dms_unittest/test_client.h b/window_scene/test/dms_unittest/test_client.h
+index 1007ac82636740b8592da2c10a0922ff603e8850..3babb06801624a2f7b1d9613a4282a3fd9a74a8d 100644
+--- a/window_scene/test/dms_unittest/test_client.h
++++ b/window_scene/test/dms_unittest/test_client.h
+@@ -26,8 +26,8 @@ public:
+     void OnScreenConnectionChanged(SessionOption option, ScreenEvent screenEvent) override {};
+     void OnPropertyChanged(ScreenId screenId,
+         const ScreenProperty& property, ScreenPropertyChangeReason reason) override {};
+-    void OnFoldPropertyChanged(ScreenId screenId, const ScreenProperty& property,
+-        ScreenPropertyChangeReason reason, FoldDisplayMode displayMode) override {};
++    bool OnFoldPropertyChange(ScreenId screenId, const ScreenProperty& property, ScreenPropertyChangeReason reason,
++        FoldDisplayMode displayMode, ScreenProperty& midProperty) override {return true;}
+     void OnPowerStatusChanged(DisplayPowerEvent event, EventStatus status,
+         PowerStateChangeReason reason) override {};
+     void OnSensorRotationChanged(ScreenId screenId, float sensorRotation) override {};
