@@ -191,26 +191,35 @@ HWTEST(MockSessionManagerServiceTest, GetSessionManagerServiceByUserId, TestSize
 {
     int32_t userId = 100;
     MockMockSessionManagerService mockMockSms;
-    sptr<IRemoteObject> sessionManagerService;
-    // 1. Mock GetUserIdByCallingUid() 返回非法用户id -1
+    sptr<IRemoteObject> sessionManagerService = nullptr;
+    ErrCode ret;
+
+    // branch 1
     EXPECT_CALL(mockMockSms, GetUserIdByCallingUid())
         .Times(1)
         .WillOnce(Return(-1));
-    ErrCode resultCode = mockMockSms.GetSessionManagerServiceByUserId(userId, sessionManagerService);
-    EXPECT_EQ(resultCode, ERR_INVALID_VALUE);
+    ret = mockMockSms.GetSessionManagerServiceByUserId(userId, sessionManagerService);
+    EXPECT_EQ(ret, ERR_INVALID_VALUE);
 
-    // 2. Mock GetUserIdByCallingUid() 返回非系统用户id 200
+    // branch 2
     EXPECT_CALL(mockMockSms, GetUserIdByCallingUid())
         .Times(1)
         .WillOnce(Return(200));
-    resultCode = mockMockSms.GetSessionManagerServiceByUserId(userId, sessionManagerService);
-    EXPECT_EQ(resultCode, ERR_WOULD_BLOCK);
+    ret = mockMockSms.GetSessionManagerServiceByUserId(userId, sessionManagerService);
+    EXPECT_EQ(ret, ERR_INVALID_VALUE);
 
-    // 2. Mock GetUserIdByCallingUid() 返回系统用户id 0
+    // bran 3: SYSTEM_USERID
     EXPECT_CALL(mockMockSms, GetUserIdByCallingUid())
-        .Times(1)
+        .Times(2)
         .WillOnce(Return(0));
-    resultCode = mockMockSms.GetSessionManagerServiceByUserId(userId, sessionManagerService);
+    ret = mockMockSms.GetSessionManagerServiceByUserId(userId, sessionManagerService);
+    EXPECT_EQ(ret, ERR_INVALID_VALUE);
+
+    // branch 4: SYSTEM_USERID
+    auto service = sptr<IRemoteObjectMocker>::MakeSptr();
+    mockMockSms.sessionManagerServiceMap_[userId] = service;
+    ret = mockMockSms.GetSessionManagerServiceByUserId(userId, sessionManagerService);
+    EXPECT_EQ(ret, ERR_OK);
 }
 
 /**
