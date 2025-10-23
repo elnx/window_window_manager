@@ -23,6 +23,7 @@
 #include "gtx_input_event_sender.h"
 #include <hitrace_meter.h>
 #include "window_input_intercept.h"
+#include "window_input_manager_impl.h"
 
 namespace OHOS {
 namespace Rosen {
@@ -103,6 +104,7 @@ void InputEventListener::HandleInputEvent(std::shared_ptr<MMI::PointerEvent> poi
         return;
     }
     channel->HandlePointerEvent(pointerEvent);
+    WindowInputManagerImpl::GetInstance().SendInputEventAfterSystem(pointerEvent);
     GtxInputEventSender::GetInstance().SetTouchEvent(channel->GetWindowRect(), pointerEvent);
 }
 
@@ -127,6 +129,9 @@ void InputEventListener::OnInputEvent(std::shared_ptr<MMI::AxisEvent> axisEvent)
 void InputEventListener::OnInputEvent(std::shared_ptr<MMI::PointerEvent> pointerEvent) const
 {
     if (WindowInputIntercept::GetInstance().IsInputIntercept(pointerEvent)) {
+        return;
+    }
+    if (WindowInputManagerImpl::GetInstance().SendInputEventBeforeSystem(pointerEvent)) {
         return;
     }
     HandleInputEvent(pointerEvent);
