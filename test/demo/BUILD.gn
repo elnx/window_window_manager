@@ -231,6 +231,7 @@ ohos_executable("demo_outline_virtual_media_service") {
   deps = [
     "${window_base_path}/test/common/utils:libtestutil",
     "${window_base_path}/wm:libwm",
+    "${window_base_path}/utils:libwmutil_base",
   ]
 
   external_deps = [
