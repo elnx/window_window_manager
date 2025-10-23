@@ -624,7 +624,7 @@ void JsPipController::ProcessActiveStatusChangeUnRegister(const sptr<JsPiPWindow
         return;
     }
     sptr<IPiPActiveStatusObserver> thisListener(listener);
-    pipController_->UnregisterPiPActiveStatusChange(listener);
+    pipController_->UnregisterPiPActiveStatusChange(thisListener);
 }
 
 napi_value JsPipController::UnregisterCallback(napi_env env, napi_callback_info info)
