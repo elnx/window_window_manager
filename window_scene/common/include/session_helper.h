@@ -149,13 +149,17 @@ public:
         bool bothWidthHeightDraggable = isWidthDraggable && isHeightDraggable;
 
         AreaType type;
-        if (bothWidthHeightDraggable && isInRange(leftOut, leftCorner, pointWinX) && isInRange(topOut, topCorner, pointWinY)) {
+        if (bothWidthHeightDraggable && isInRange(leftOut, leftCorner, pointWinX) &&
+            isInRange(topOut, topCorner, pointWinY)) {
             type = AreaType::LEFT_TOP;
-        } else if (bothWidthHeightDraggable && isInRange(rightCorner, rightOut, pointWinX) && isInRange(topOut, topCorner, pointWinY)) {
+        } else if (bothWidthHeightDraggable && isInRange(rightCorner, rightOut, pointWinX) &&
+            isInRange(topOut, topCorner, pointWinY)) {
             type = AreaType::RIGHT_TOP;
-        } else if (bothWidthHeightDraggable && isInRange(rightCorner, rightOut, pointWinX) && isInRange(bottomCorner, bottomOut, pointWinY)) {
+        } else if (bothWidthHeightDraggable && isInRange(rightCorner, rightOut, pointWinX) &&
+            isInRange(bottomCorner, bottomOut, pointWinY)) {
             type = AreaType::RIGHT_BOTTOM;
-        } else if (bothWidthHeightDraggable && isInRange(leftOut, leftCorner, pointWinX) && isInRange(bottomCorner, bottomOut, pointWinY)) {
+        } else if (bothWidthHeightDraggable && isInRange(leftOut, leftCorner, pointWinX) &&
+            isInRange(bottomCorner, bottomOut, pointWinY)) {
             type = AreaType::LEFT_BOTTOM;
         } else if (isWidthDraggable && isInRange(leftOut, leftIn, pointWinX)) {
             type = AreaType::LEFT;
