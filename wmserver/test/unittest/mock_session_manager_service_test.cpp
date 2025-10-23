@@ -123,14 +123,14 @@ HWTEST(MockSessionManagerServiceTest, SetSessionManagerService, TestSize.Level1)
     EXPECT_CALL(mockMockSms, GetUserIdByCallingUid())
         .Times(1)
         .WillOnce(Return(-1));
-    ret = mockMockSms.SetSessionManagerService(mockSessionManagerService);
+    ret = mockMockSms.SetSessionManagerService(service);
     EXPECT_EQ(ret, false);
 
     // branch 3
     EXPECT_CALL(mockMockSms, GetUserIdByCallingUid())
         .Times(1)
         .WillOnce(Return(100));
-    mockMockSms.SetSessionManagerService(mockSessionManagerService);
+    mockMockSms.SetSessionManagerService(service);
 }
 
 /**
