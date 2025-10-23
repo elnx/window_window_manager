@@ -1520,17 +1520,21 @@ HWTEST_F(WindowSceneSessionImplTest, GetDisplayInfo, TestSize.Level0)
     SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
     sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
     window->hostSession_ = session;
-
+    window->UpdateDisplayId(-1ULL);
     window->property_->SetWindowType(WindowType::SYSTEM_WINDOW_BASE);
-    EXPECT_TRUE(g_logMsg.find("use default display id") == std::string::npos);
-    EXPECT_EQ(true, window->GetDisplayInfo() == nullptr);
-    
+    EXPECT_EQ(true, window->GetDisplayInfo() != nullptr);
+    EXPECT_TRUE(g_logMsg.find("use default display id") != std::string::npos);
+
+    g_logMsg.clear();
+    window->UpdateDisplayId(-1ULL);
     window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
     EXPECT_EQ(true, window->GetDisplayInfo() != nullptr);
     EXPECT_TRUE(g_logMsg.find("use default display id") != std::string::npos);
-    EXPECT_EQ(WSError::WS_OK, window->UpdateDisplayId(0));
-    EXPECT_EQ(true, window->GetDisplayInfo() != nullptr);
 
+    g_logMsg.clear();
+    window->UpdateDisplayId(0);
+    EXPECT_EQ(true, window->GetDisplayInfo() != nullptr);
+    EXPECT_TRUE(g_logMsg.find("use default display id") == std::string::npos);
     EXPECT_EQ(WMError::WM_OK, window->Destroy(false));
 }
 
