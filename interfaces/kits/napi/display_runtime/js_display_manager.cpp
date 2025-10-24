@@ -723,11 +723,14 @@ napi_value OnRegisterDisplayManagerCallback(napi_env env, napi_callback_info inf
     DmErrorCode ret = DM_JS_TO_ERROR_CODE_MAP.at(RegisterDisplayListenerWithType(env, cbType, value));
     if (ret != DmErrorCode::DM_OK) {
         DmErrorCode errCode = DmErrorCode::DM_ERROR_INVALID_PARAM;
+        std::string errMsg = "Failed to register display listener with type";
+        TLOGE(WmsLogTag::DMS, "Failed to register display listener with type");
         if (ret == DmErrorCode::DM_ERROR_NOT_SYSTEM_APP) {
             errCode = ret;
+        } else if (cbType == EVENT_BRIGHTNESS_INFO_CHANGED) {
+            napi_throw(env, JsErrUtils::CreateJsError(env, ret));
+            return NapiGetUndefined(env);
         }
-        TLOGE(WmsLogTag::DMS, "Failed to register display listener with type");
-        std::string errMsg = "Failed to register display listener with type";
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(errCode), errMsg));
         return NapiGetUndefined(env);
     }

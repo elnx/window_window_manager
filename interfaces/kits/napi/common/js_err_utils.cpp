@@ -207,6 +207,7 @@ constexpr const char* DM_ERROR_CODE_MSG_INVALID_SCREEN = "invalid screen";
 constexpr const char* DM_ERROR_CODE_MSG_INVALID_CALLING = "Unauthorized operation. Possible cause: "
     "The creator and destroyer of the virtual screen are inconsistent.";
 constexpr const char* DM_ERROR_CODE_MSG_SYSTEM_INNORMAL = "system innormal";
+constexpr const char* DM_ERROR_CODE_MSG_ILLEGAL_PARAM = "Parameter error. Possible cause: 1.Invalid parameter range.";
 
 static std::map<DmErrorCode, const char*> DM_ERROR_CODE_TO_ERROR_MSG_MAP {
     {DmErrorCode::DM_OK,                              DM_ERROR_CODE_MSG_OK                 },
@@ -217,6 +218,7 @@ static std::map<DmErrorCode, const char*> DM_ERROR_CODE_TO_ERROR_MSG_MAP {
     {DmErrorCode::DM_ERROR_INVALID_SCREEN,            DM_ERROR_CODE_MSG_INVALID_SCREEN     },
     {DmErrorCode::DM_ERROR_INVALID_CALLING,           DM_ERROR_CODE_MSG_INVALID_CALLING    },
     {DmErrorCode::DM_ERROR_SYSTEM_INNORMAL,           DM_ERROR_CODE_MSG_SYSTEM_INNORMAL    },
+    {DmErrorCode::DM_ERROR_ILLEGAL_PARAM,             DM_ERROR_CODE_MSG_ILLEGAL_PARAM      },
 };
 
 template<class T>
