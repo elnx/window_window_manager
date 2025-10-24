@@ -26,6 +26,7 @@
 #include "window_manager_hilog.h"
 #include "display_manager.h"
 #include "singleton_container.h"
+#include "zidl/idisplay_manager_agent.h"
 
 namespace OHOS {
 namespace Rosen {
@@ -275,6 +276,13 @@ napi_value JsDisplay::OnRegisterDisplayManagerCallback(napi_env env, napi_callba
     }
     std::lock_guard<std::mutex> lock(mtx_);
     DmErrorCode ret = DM_JS_TO_ERROR_CODE_MAP.at(RegisterDisplayListenerWithType(env, cbType, value));
+    if (ret == DmErrorCode::DM_ERROR_DEVICE_NOT_SUPPORT &&
+        cbType == DisplayManagerAgentType::BRIGHTNESS_INFO_CHANGED_LISTENER) {
+        TLOGE(WmsLogTag::DMS, "Failed to register brightnessInfo listener with type");
+        std::string errMsg = "Capability not supported.";
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(DmErrorCode::DM_ERROR_DEVICE_NOT_SUPPORT), errMsg));
+        return NapiGetUndefined(env);
+    }
     if (ret != DmErrorCode::DM_OK) {
         TLOGE(WmsLogTag::DMS, "Failed to register display listener with type");
         std::string errMsg = "Failed to register display listener with type";
