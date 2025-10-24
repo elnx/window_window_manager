@@ -499,6 +499,139 @@ HWTEST(MockSessionManagerServiceTest, NotifyWMSConnectionStatus, TestSize.Level1
     errCode = mockMockSms.NotifyWMSConnectionStatus(userId, smsListener);
     EXPECT_EQ(errCode, ERR_OK);
 }
+
+/**
+ * @tc.name: RemoveSessionManagerServiceByUserId01
+ * @tc.desc: test the function of RemoveSessionManagerServiceByUserId01
+ * @tc.type: FUNC
+ */
+HWTEST(MockSessionManagerServiceTest, RemoveSessionManagerServiceByUserId01, TestSize.Level1)
+{
+    MockMockSessionManagerService mockMockSms;
+    size_t sessionManagerServiceMapSize = mockMockSms.sessionManagerServiceMap_.size();
+    size_t sceneSessionManagerLiteMapSize = mockMockSms.sceneSessionManagerLiteMap_.size();
+    size_t sceneSessionManagerMapSize = mockMockSms.sceneSessionManagerMap_.size();
+    int32_t userId = 666;
+    {
+        std::lock_guard<std::mutex> lock(mockMockSms.sessionManagerServiceMapMutex_);
+        mockMockSms.sessionManagerServiceMap_[userId] = nullptr;
+    }
+    {
+        std::lock_guard<std::mutex> lock(mockMockSms.sceneSessionManagerLiteMapMutex_);
+        mockMockSms.sceneSessionManagerLiteMap_[userId] = nullptr;
+    }
+    {
+        std::lock_guard<std::mutex> lock(mockMockSms.ceneSessionManagerMapMutex_);
+        mockMockSms.sceneSessionManagerMap_[userId] = nullptr;
+    }
+    mockMockSms.RemoveSessionManagerServiceByUserId(userId);
+    {
+        std::lock_guard<std::mutex> lock(mockMockSms.sessionManagerServiceMapMutex_);
+        EXPECT_EQ(mockMockSms.sessionManagerServiceMap_.size(), sessionManagerServiceMapSize);
+    }
+    {
+        std::lock_guard<std::mutex> lock(mockMockSms.sceneSessionManagerLiteMapMutex_);
+        EXPECT_EQ(mockMockSms.sceneSessionManagerLiteMap_.size(), sceneSessionManagerLiteMapSize);
+    }
+    {
+        std::lock_guard<std::mutex> lock(std::lock_guard<std::mutex> lock(mockMockSms.ceneSessionManagerMapMutex_););
+        EXPECT_EQ(mockMockSms.sceneSessionManagerMap_.size(), sceneSessionManagerMapSize);
+    }
+}
+
+/**
+ * @tc.name: RemoveSessionManagerServiceByUserId02
+ * @tc.desc: test the function of RemoveSessionManagerServiceByUserId02
+ * @tc.type: FUNC
+ */
+HWTEST(MockSessionManagerServiceTest, RemoveSessionManagerServiceByUserId02, TestSize.Level1)
+{
+    MockMockSessionManagerService mockMockSms;
+    int32_t userId = 666;
+    {
+        std::lock_guard<std::mutex> lock(mockMockSms.sessionManagerServiceMapMutex_);
+        mockMockSms.sessionManagerServiceMap_.clear();
+    }
+    {
+        std::lock_guard<std::mutex> lock(mockMockSms.sceneSessionManagerLiteMapMutex_);
+        mockMockSms.sceneSessionManagerLiteMap_.clear();
+    }
+    {
+        std::lock_guard<std::mutex> lock(mockMockSms.ceneSessionManagerMapMutex_);
+        mockMockSms.sceneSessionManagerMap_.clear();
+    }
+    mockMockSms.RemoveSessionManagerServiceByUserId(userId);
+    {
+        std::lock_guard<std::mutex> lock(mockMockSms.sessionManagerServiceMapMutex_);
+        EXPECT_TRUE(mockMockSms.sessionManagerServiceMap_.empty());
+    }
+    {
+        std::lock_guard<std::mutex> lock(mockMockSms.sceneSessionManagerLiteMapMutex_);
+        EXPECT_TRUE(mockMockSms.sceneSessionManagerLiteMap_.empty());
+    }
+    {
+        std::lock_guard<std::mutex> lock(std::lock_guard<std::mutex> lock(mockMockSms.ceneSessionManagerMapMutex_););
+        EXPECT_TRUE(mockMockSms.sceneSessionManagerMap_.empty());
+    }
+}
+
+/**
+ * @tc.name: GetSceneSessionManagerLiteBySA
+ * @tc.desc: test the function of GetSceneSessionManagerLiteBySA
+ * @tc.type: FUNC
+ */
+HWTEST(MockSessionManagerServiceTest, GetSceneSessionManagerLiteBySA, TestSize.Level1)
+{
+    MockMockSessionManagerService mockMockSms;
+    int32_t userId = 100;
+    EXPECT_CALL(mockMockSms, GetSceneSessionManagerInner(userId, true)).WillOnce(Return(nullptr));
+    auto result = mockMockSms.GetSceneSessionManagerLiteBySA(userId);
+    EXPECT_EQ(result, nullptr);
+    sptr<IRemoteObject> mockRemoteObject = SceneSessionManagerLite::GetInstance().AsObject();
+    EXPECT_CALL(mockMockSms, GetSceneSessionManagerInner(userId, true)).WillOnce(Return(mockRemoteObject));
+    result = mockMockSms.GetSceneSessionManagerLiteBySA(userId);
+    EXPECT_NE(result, nullptr);
+}
+
+/**
+ * @tc.name: GetSceneSessionManagerBySA
+ * @tc.desc: test the function of GetSceneSessionManagerBySA
+ * @tc.type: FUNC
+ */
+HWTEST(MockSessionManagerServiceTest, GetSceneSessionManagerBySA, TestSize.Level1)
+{
+    MockMockSessionManagerService mockMockSms;
+    int32_t userId = 100;
+    EXPECT_CALL(mockMockSms, GetSceneSessionManagerInner(userId, true)).WillOnce(Return(nullptr));
+    auto result = mockMockSms.GetSceneSessionManagerBySA(userId);
+    EXPECT_EQ(result, nullptr);
+    sptr<IRemoteObject> mockRemoteObject = SceneSessionManager::GetInstance().AsObject();
+    EXPECT_CALL(mockMockSms, GetSceneSessionManagerInner(userId, true)).WillOnce(Return(mockRemoteObject));
+    result = mockMockSms.GetSceneSessionManagerBySA(userId);
+    EXPECT_NE(result, nullptr);
+}
+
+/**
+ * @tc.name: RemoveFromMap
+ * @tc.desc: test the function of RemoveFromMap
+ * @tc.type: FUNC
+ */
+HWTEST(MockSessionManagerServiceTest, RemoveFromMap, TestSize.Level1)
+{
+    MockMockSessionManagerService mockMockSms;
+    int32_t userId = 100;
+    sptr<IRemoteObject> mockObject = nullptr;
+    std::map<int32_t, sptr<IRemoteObject>> testMap_{};
+    std::mutex testMutex_;
+    testMap_[userId] = mockObject;
+    mockMockSms.RemoveFromMap(testMap_, testMutex_, userId);
+    EXPECT_EQ(testMap_.find(userId), testMap_.end());
+
+    int32_t userId = 101;
+    size_t initialSize = testMap_.size();
+    mockMockSms.RemoveFromMap(testMap_, testMutex_, userId);
+    EXPECT_EQ(testMap_.size(), initialSize);
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS
