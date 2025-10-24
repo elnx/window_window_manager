@@ -26,6 +26,7 @@
 #include "iremote_object_mocker.h"
 
 #include "scene_session_manager.h"
+#include "scene_session_manager_lite.h"
 #include "session_manager_service_proxy.h"
 #include "mock_accesstoken_kit.h"
 #include "wm_common.h"
@@ -43,6 +44,9 @@ public:
                 (int32_t, const std::vector<std::string>&, const sptr<IRemoteObject>&),
                 (override));
     MOCK_METHOD(int32_t, GetUserIdByCallingUid, (), (override));
+    MOCK_METHOD(sptr<IRemoteObject>, GetSessionManagerServiceInner, (int32_t), (override));
+    MOCK_METHOD(ErrCode, CheckClientIsSystemUser, (), (override));
+    MOCK_METHOD(sptr<IRemoteObject>, GetSceneSessionManagerInner, (int32_t, bool), (override));
 };
 
 namespace {
@@ -179,6 +183,10 @@ HWTEST(MockSessionManagerServiceTest, GetSessionManagerService, TestSize.Level1)
     EXPECT_CALL(mockMockSms, GetUserIdByCallingUid())
         .Times(1)
         .WillOnce(Return(0));
+    EXPECT_CALL(mockMockSms, GetSessionManagerServiceInner(_))
+        .WillOnce(Invoke([&mockMockSms]() {
+            return mockMockSms.MockSessionManagerService::GetSessionManagerServiceInner(0);
+        }));
     resultCode = mockMockSms.GetSessionManagerService(sessionManagerService);
     EXPECT_EQ(resultCode, ERR_OK);
 }
@@ -419,39 +427,6 @@ HWTEST(MockSessionManagerServiceTest, NotifySceneBoardAvailable, TestSize.Level1
 }
 
 /**
- * @tc.name: GetSceneSessionManagerCommon
- * @tc.desc: test the function of GetSceneSessionManagerCommon
- * @tc.type: FUNC
- */
-HWTEST(MockSessionManagerServiceTest, GetSceneSessionManagerCommon, TestSize.Level1)
-{
-    sptr<IRemoteObject> result;
-    bool isLite = false;
-    // Mock GetUserIdByCallingUid() 返回非法用户id -1
-    MockMockSessionManagerService mockMockSms;
-    EXPECT_CALL(mockMockSms, GetUserIdByCallingUid())
-        .Times(1)
-        .WillOnce(Return(-1));
-    ErrCode resultCode = mockMockSms.GetSceneSessionManagerCommon(100, result, isLite);
-    EXPECT_EQ(resultCode, ERR_INVALID_VALUE);
-
-    // Mock GetUserIdByCallingUid() 返回非系统用户id 100
-    EXPECT_CALL(mockMockSms, GetUserIdByCallingUid())
-        .Times(1)
-        .WillOnce(Return(100));
-    resultCode = mockMockSms.GetSceneSessionManagerCommon(200, result, isLite);
-    EXPECT_EQ(resultCode, ERR_WOULD_BLOCK);
-
-    // Mock GetUserIdByCallingUid() 返回系统用户id 0
-    EXPECT_CALL(mockMockSms, GetUserIdByCallingUid())
-        .Times(1)
-        .WillOnce(Return(0));
-    // Mock GetSessionManagerServiceByUserId() 返回nullptr 或者 传入不存在userId 99999
-    resultCode = mockMockSms.GetSceneSessionManagerCommon(99999, result, isLite);
-    EXPECT_EQ(resultCode, ERR_INVALID_VALUE);
-}
-
-/**
  * @tc.name: DefaultSceneSessionManager
  * @tc.desc: test the function of DefaultSceneSessionManager
  * @tc.type: FUNC
@@ -462,7 +437,10 @@ HWTEST(MockSessionManagerServiceTest, DefaultSceneSessionManager, TestSize.Level
     mockMockSms.defaultWMSUserId_ = 100;
     mockMockSms.sessionManagerServiceMap_[100] = sptr<IRemoteObjectMocker>::MakeSptr();
     mockMockSms.defaultSceneSessionManager_ = sptr<IRemoteObjectMocker>::MakeSptr();
-
+    ON_CALL(mockMockSms, GetSessionManagerServiceInner(_))
+        .WillByDefault(Invoke([&mockMockSms]() {
+            return mockMockSms.MockSessionManagerService::GetSessionManagerServiceInner(100);
+        }));
     std::vector<std::string> args = {"arg1"};
     std::string info = "info";
     std::string& dumpInfo = info;
@@ -487,10 +465,12 @@ HWTEST(MockSessionManagerServiceTest, NotifyWMSConnectionStatus, TestSize.Level1
     MockMockSessionManagerService mockMockSms;
     int32_t userId = 100;
     mockMockSms.wmsConnectionStatusMap_[userId] = true;
-
     sptr<IRemoteObject> mockRemoteObject = sptr<IRemoteObjectMocker>::MakeSptr();
     sptr<ISessionManagerServiceRecoverListener> smsListener =
         iface_cast<ISessionManagerServiceRecoverListener>(mockRemoteObject);
+        EXPECT_CALL(mockMockSms, GetSessionManagerServiceInner(_)).WillRepeatedly(Invoke([&mockMockSms, userId]() {
+            return mockMockSms.MockSessionManagerService::GetSessionManagerServiceInner(userId);
+        }));
     ErrCode errCode = mockMockSms.NotifyWMSConnectionStatus(userId, smsListener);
     EXPECT_EQ(errCode, ERR_DEAD_OBJECT);
 
@@ -499,6 +479,115 @@ HWTEST(MockSessionManagerServiceTest, NotifyWMSConnectionStatus, TestSize.Level1
     errCode = mockMockSms.NotifyWMSConnectionStatus(userId, smsListener);
     EXPECT_EQ(errCode, ERR_OK);
 }
+
+/**
+ * @tc.name: CheckClientIsSystemUser
+ * @tc.desc: test the function of CheckClientIsSystemUser
+ * @tc.type: FUNC
+ */
+HWTEST(MockSessionManagerServiceTest, CheckClientIsSystemUser, TestSize.Level1)
+{
+    MockMockSessionManagerService mockMockSms;
+    int32_t SYSTEM_USERID = 0;
+    int32_t INVALID_USER_ID = -1;
+    int32_t clientUserId = 100;
+    // 1. Mock GetUserIdByCallingUid() 返回U0用户id 0
+    EXPECT_CALL(mockMockSms, GetUserIdByCallingUid())
+        .Times(3)
+        .WillOnce(return(SYSTEM_USERID))
+        .WillOnce(return(INVALID_USER_ID))
+        .WillOnce(return(clientUserId));
+
+    ErrCode result = mockMockSms.MockSessionManagerService::CheckClientIsSystemUser();
+    EXPECT_EQ(result, ERR_OK);
+
+    // 2. Mock GetUserIdByCallingUid() 返回非法用户id -1
+    result = mockMockSms.MockSessionManagerService::CheckClientIsSystemUser();
+    EXPECT_EQ(result, ERR_INVALID_VALUE);
+
+    // 3. Mock GetUserIdByCallingUid() 返回非U0用户id 100
+    result = mockMockSms.MockSessionManagerService::CheckClientIsSystemUser();
+    EXPECT_EQ(result, ERR_WOULD_BLOCK);
+}
+
+/**
+ * @tc.name: UpdateSceneSessionManagerFromCache
+ * @tc.desc: test the function of UpdateSceneSessionManagerFromCache
+ * @tc.type: FUNC
+ */
+HWTEST(MockSessionManagerServiceTest, UpdateSceneSessionManagerFromCache, TestSize.Level1)
+{
+    MockMockSessionManagerService mockMockSms;
+    int32_t userId = 100;
+    bool isLite = true;
+    // sceneSessionManager 为 nullptr，函数直接返回
+    sptr<IRemoteObject> sceneSessionManager = nullptr;
+    mockMockSms.UpdateSceneSessionManagerFromCache(userId, isLite, sceneSessionManager);
+    EXPECT_TRUE(mockMockSms.sceneSessionManagerLiteMap_.empty());
+    EXPECT_TRUE(mockMockSms.sceneSessionManagerMap_.empty());
+    // isLite 为 true，sceneSessionManagerLiteMap_ 被更新
+    sceneSessionManager = sptr<IRemoteObjectMocker>::MakeSptr();
+    mockMockSms.UpdateSceneSessionManagerFromCache(userId, isLite, sceneSessionManager);
+    EXPECT_EQ(mockMockSms.sceneSessionManagerLiteMap_.count(userId), 1); // which is 0
+    EXPECT_EQ(mockMockSms.sceneSessionManagerMap_.count(userId), 0);
+    // isLite 为 false，sceneSessionManagerMap_ 被更新
+    isLite = false;
+    mockMockSms.UpdateSceneSessionManagerFromCache(userId, isLite, sceneSessionManager);
+    EXPECT_EQ(mockMockSms.sceneSessionManagerLiteMap_.count(userId), 1);
+    EXPECT_EQ(mockMockSms.sceneSessionManagerMap_.count(userId), 1);
+}
+
+/**
+ * @tc.name: GetSceneSessionManagerFromCache
+ * @tc.desc: test the function of GetSceneSessionManagerFromCache
+ * @tc.type: FUNC
+ */
+HWTEST(MockSessionManagerServiceTest, GetSceneSessionManagerFromCache, TestSize.Level1)
+{
+    MockMockSessionManagerService mockMockSms;
+    // userId 不存在于缓存中，返回nullptr
+    int32_t userId = 100;
+    bool isLite = true;
+    sptr<IRemoteObject> result = mockMockSms.GetSceneSessionManagerFromCache(userId, isLite);
+    EXPECT_EQ(result, nullptr);
+    // userId 存在于缓存中，isLite 为 true，返回正确对象
+    sptr<IRemoteObject> mockRemoteObject = sptr<IRemoteObjectMocker>::MakeSptr();
+    {
+        std::lock_guard<std::mutex> lock(mockMockSms.sceneSessionManagerLiteMapMutex_);
+        mockMockSms.sceneSessionManagerLiteMap_[userId] = mockRemoteObject;
+    }
+    result = mockMockSms.GetSceneSessionManagerFromCache(userId, isLite);
+    EXPECT_EQ(result, mockRemoteObject);
+    // userId 存在于缓存中，isLite 为 false，返回正确对象
+    isLite = false;
+    {
+        std::lock_guard<std::mutex> lock(mockMockSms.sceneSessionManagerMapMutex_);
+        mockMockSms.sceneSessionManagerMap_[userId] = mockRemoteObject;
+    }
+    result = mockMockSms.GetSceneSessionManagerFromCache(userId, isLite);
+    EXPECT_EQ(result, mockRemoteObject);
+}
+
+/**
+ * @tc.name: GetSceneSessionManagerInner
+ * @tc.desc: test the function of GetSceneSessionManagerInner
+ * @tc.type: FUNC
+ */
+HWTEST(MockSessionManagerServiceTest, GetSceneSessionManagerInner, TestSize.Level1)
+{
+    MockMockSessionManagerService mockMockSms;
+    int32_t userId = 606;
+    bool isLite = true;
+    sptr<IRemoteObject> result;
+    //缓存命中，直接返回缓存对象
+    sptr<IRemoteObject> mockRemoteObject = sptr<IRemoteObjectMocker>::MakeSptr();
+    {
+        std::lock_guard<std::mutex> lock(mockMockSms.sceneSessionManagerLiteMapMutex_);
+        mockMockSms.sceneSessionManagerLiteMap_[userId] = mockRemoteObject;
+    }
+    result = mockMockSms.MockSessionManagerService::GetSceneSessionManagerInner(userId, isLite);
+    mockMockSms.sceneSessionManagerLiteMap_.clear();
+    EXPECT_NE(result, nullptr);
 } // namespace
 } // namespace Rosen
 } // namespace OHOS
