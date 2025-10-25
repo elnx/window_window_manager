@@ -74,7 +74,7 @@ public:
     void OnRemoteDied(const wptr<IRemoteObject>& wptrDeath) override
     {
         TLOGW(WmsLogTag::WMS_RECOVER, "Client died, pid = %{public}d, isLite = %{public}d", pid_, isLite_);
-        MockSessionManagerService::GetInstance().UnregisterSMSRecoverListener(userId_, displayId_, pid_, isLite_);
+        MockSessionManagerService::GetInstance().UnregisterSMSRecoverListenerInner(userId_, displayId_, pid_, isLite_);
     }
 
 private:
@@ -287,9 +287,8 @@ ErrCode MockSessionManagerService::GetSessionManagerServiceByUserId(int32_t user
                                                                     sptr<IRemoteObject>& sessionManagerService)
 {
     int32_t clientUserId = GetUserIdByCallingUid();
-    TLOGI(WmsLogTag::WMS_MULTI_USER, "userId: %{public}d, clientUserId: %{public}d", userId, clientUserId);
     if (clientUserId <= INVALID_USER_ID || clientUserId != SYSTEM_USERID) {
-        TLOGE(WmsLogTag::WMS_MULTI_USER, "illegal clientUserId: %{public}d", clientUserId);
+        TLOGE(WmsLogTag::WMS_MULTI_USER, "illegal clientUserId: %{public}d, userId: %{public}d", clientUserId, userId);
         return ERR_INVALID_VALUE;
     }
     sessionManagerService = GetSessionManagerServiceByUserId(userId);
@@ -354,20 +353,22 @@ ErrCode MockSessionManagerService::RegisterSMSRecoverListener(const sptr<IRemote
 
     TLOGI(WmsLogTag::WMS_RECOVER, "clientUserId: %{public}d, userId: %{public}d, "
         "pid: %{public}d, displayId: %{public}" PRIu64, clientUserId, userId, pid, displayId);
-    sptr<ClientListenerDeathRecipient> clientDeathListener =
-        new ClientListenerDeathRecipient(clientUserId, displayId, pid, isLite);
+    auto clientDeathListener = sptr<ClientListenerDeathRecipient>::MakeSptr(clientUserId, displayId, pid, isLite);
     if (listener->IsProxyObject() && !listener->AddDeathRecipient(clientDeathListener)) {
         TLOGE(WmsLogTag::WMS_RECOVER, "failed to add death recipient");
         return ERR_INVALID_VALUE;
     }
+
     sptr<ISessionManagerServiceRecoverListener> smsListener =
         iface_cast<ISessionManagerServiceRecoverListener>(listener);
     if (clientUserId == SYSTEM_USERID) {
         auto& mapMutex = isLite ? liteSystemAppRecoverListenerMutex_ : systemAppRecoverListenerMutex_;
-        std::unique_lock<std::shared_mutex> lock(mapMutex);
-        auto& map = isLite ? liteSystemAppRecoverListenerMap_ : systemAppRecoverListenerMap_;
-        map[displayId][pid] = smsListener;
-        return NotifyWMSConnectionStatus(userId, map[displayId][pid]);
+        {
+            std::unique_lock<std::shared_mutex> lock(mapMutex);
+            auto& map = isLite ? liteSystemAppRecoverListenerMap_ : systemAppRecoverListenerMap_;
+            map[displayId][pid] = smsListener;
+        }
+        return NotifyWMSConnectionStatus(userId, smsListener);
     } else {
         auto& mapMutex = isLite ? liteRecoverListenerMutex_ : recoverListenerMutex_;
         std::unique_lock<std::shared_mutex> lock(mapMutex);
@@ -397,15 +398,14 @@ SMSRecoverListenerMap* MockSessionManagerService::GetSystemAppSMSRecoverListener
     return (iter != map.end()) ? &iter->second : nullptr;
 }
 
-ErrCode MockSessionManagerService::PreUnregisterSMSRecoverListener(int32_t userId, bool isLite)
+ErrCode MockSessionManagerService::UnregisterSMSRecoverListener(int32_t userId, bool isLite)
 {
-    int32_t pid = IPCSkeleton::GetCallingRealPid();
     int32_t clientUserId = GetUserIdByCallingUid();
     if (clientUserId <= INVALID_USER_ID) {
         TLOGE(WmsLogTag::WMS_RECOVER, "illegal clientUserId: %{public}d", clientUserId);
         return ERR_INVALID_VALUE;
     }
-    ErrCode ret = ERR_OK;
+
     DisplayId displayId = DISPLAY_ID_INVALID;
     // SYSTEM_USERID calling and userId is INVALID_USER_ID, set userId to defaultWMSUserId_
     if (clientUserId == SYSTEM_USERID && userId == INVALID_USER_ID) {
@@ -413,21 +413,22 @@ ErrCode MockSessionManagerService::PreUnregisterSMSRecoverListener(int32_t userI
         TLOGI(WmsLogTag::WMS_MULTI_USER, "use defaultWMSUserId_, userId: %{public}d", userId);
     }
     if (clientUserId == SYSTEM_USERID && userId != INVALID_USER_ID) {
-        ret = GetForegroundOsAccountDisplayId(userId, displayId);
+        auto ret = GetForegroundOsAccountDisplayId(userId, displayId);
         if (ret != ERR_OK) {
             return ret;
         }
     } else {
         displayId = DEFAULT_SCREEN_ID;
     }
-    UnregisterSMSRecoverListener(clientUserId, displayId, pid, isLite);
+    int32_t pid = IPCSkeleton::GetCallingRealPid();
+    UnregisterSMSRecoverListenerInner(clientUserId, displayId, pid, isLite);
     return ERR_OK;
 }
 
-void MockSessionManagerService::UnregisterSMSRecoverListener(int32_t clientUserId,
-                                                             DisplayId displayId,
-                                                             int32_t pid,
-                                                             bool isLite)
+void MockSessionManagerService::UnregisterSMSRecoverListenerInner(int32_t clientUserId,
+                                                                  DisplayId displayId,
+                                                                  int32_t pid,
+                                                                  bool isLite)
 {
     if (clientUserId == SYSTEM_USERID) {
         auto systemAppSmsRecoverListenerMap = GetSystemAppSMSRecoverListenerMap(displayId, isLite);
