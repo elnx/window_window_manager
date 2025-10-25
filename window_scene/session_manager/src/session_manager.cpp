@@ -21,9 +21,6 @@
 #include "window_manager_hilog.h"
 
 namespace OHOS::Rosen {
-namespace {
-constexpr HiviewDFX::HiLogLabel LABEL = { LOG_CORE, HILOG_DOMAIN_DISPLAY, "SessionManager" };
-}
 std::unordered_map<int32_t, sptr<SessionManager>> SessionManager::sessionManagerMap_ = {};
 std::mutex SessionManager::sessionManagerMapMutex_;
 
@@ -35,7 +32,7 @@ int32_t SessionManagerServiceRecoverListener::OnRemoteRequest(uint32_t code,
                                                               MessageOption& option)
 {
     if (data.ReadInterfaceToken() != GetDescriptor()) {
-        WLOGFE("InterfaceToken check failed");
+        TLOGE(WmsLogTag::WMS_RECOVER, "InterfaceToken check failed");
         return ERR_TRANSACTION_FAILED;
     }
     auto msgId = static_cast<SessionManagerServiceRecoverMessage>(code);
@@ -51,7 +48,7 @@ int32_t SessionManagerServiceRecoverListener::OnRemoteRequest(uint32_t code,
             int32_t screenId = DEFAULT_SCREEN_ID;
             bool isConnected = false;
             if (!data.ReadInt32(wmsUserId) || !data.ReadInt32(screenId) || !data.ReadBool(isConnected)) {
-                TLOGE(WmsLogTag::WMS_MULTI_USER, "Read data failed!");
+                TLOGE(WmsLogTag::WMS_RECOVER, "Read data failed!");
                 return ERR_TRANSACTION_FAILED;
             }
             if (isConnected) {
@@ -63,7 +60,7 @@ int32_t SessionManagerServiceRecoverListener::OnRemoteRequest(uint32_t code,
             break;
         }
         default:
-            WLOGFW("unknown transaction code %{public}d", code);
+            TLOGW(WmsLogTag::WMS_RECOVER, "unknown transaction code: %{public}d", code);
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
     }
     return ERR_NONE;
@@ -72,6 +69,7 @@ int32_t SessionManagerServiceRecoverListener::OnRemoteRequest(uint32_t code,
 void SessionManagerServiceRecoverListener::OnSessionManagerServiceRecover(
     const sptr<IRemoteObject>& sessionManagerService)
 {
+    TLOGD(WmsLogTag::WMS_RECOVER, "enter");
     SessionManager::GetInstance(userId_).RemoveSSMDeathRecipient();
     SessionManager::GetInstance(userId_).ClearSessionManagerProxy();
 
@@ -84,6 +82,7 @@ void SessionManagerServiceRecoverListener::OnWMSConnectionChanged(int32_t wmsUse
                                                                   bool isConnected,
                                                                   const sptr<IRemoteObject>& sessionManagerService)
 {
+    TLOGD(WmsLogTag::WMS_RECOVER, "enter");
     auto sms = iface_cast<ISessionManagerService>(sessionManagerService);
     SessionManager::GetInstance(userId_).OnWMSConnectionChanged(wmsUserId, screenId, isConnected, sms);
 }
@@ -340,9 +339,11 @@ void SessionManager::UnregisterSMSRecoverListener()
     if (mockProxy) {
         mockProxy->PreUnregisterSMSRecoverListener(userId_, false);
     }
-    std::lock_guard<std::mutex> lock(recoverListenerMutex_);
-    isRecoverListenerRegistered_ = false;
-    smsRecoverListener_ = nullptr;
+    {
+        std::lock_guard<std::mutex> lock(recoverListenerMutex_);
+        isRecoverListenerRegistered_ = false;
+        smsRecoverListener_ = nullptr;
+    }
     TLOGI(WmsLogTag::WMS_RECOVER, "end, userId: %{public}d", userId_);
 }
 
@@ -373,7 +374,7 @@ void SessionManager::RecoverSessionManagerService(const sptr<ISessionManagerServ
 
 void SessionManager::OnUserSwitch(const sptr<ISessionManagerService>& sessionManagerService)
 {
-    UserSwitchCallbackFunc callbackFunc = nullptr;
+    TLOGD(WmsLogTag::WMS_MULTI_USER, "enter");
     RemoveSSMDeathRecipient();
     ClearSessionManagerProxy();
     {
@@ -388,6 +389,8 @@ void SessionManager::OnUserSwitch(const sptr<ISessionManagerService>& sessionMan
             return;
         }
     }
+
+    UserSwitchCallbackFunc callbackFunc = nullptr;
     {
         std::lock_guard<std::mutex> lock(userSwitchCallbackFuncMutex_);
         callbackFunc = userSwitchCallbackFunc_;
