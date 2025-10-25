@@ -70,9 +70,6 @@ public:
     virtual WMError GetDisplayIdByWindowId(const std::vector<uint64_t>& windowIds,
        std::unordered_map<uint64_t, DisplayId>& windowDisplayIdMap);
 
-    ~WindowAdapterLite() override;
-    WindowAdapterLite(const int32_t userId = INVALID_USER_ID);
-
 private:
     static inline SingletonDelegator<WindowAdapterLite> delegator;
     bool InitSSMProxy();
@@ -80,6 +77,9 @@ private:
     /*
      * Multi user and multi screen
      */
+    friend class sptr<WindowAdapterLite>;
+    ~WindowAdapterLite() override;
+    WindowAdapterLite(const int32_t userId = INVALID_USER_ID);
     int32_t userId_;
     static std::unordered_map<int32_t, sptr<WindowAdapterLite>> windowAdapterLiteMap_;
     static std::mutex windowAdapterLiteMapMutex_;
