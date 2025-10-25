@@ -96,10 +96,11 @@ public:
      */
     void RecoverSessionManagerService(const sptr<ISessionManagerService>& sessionManagerService);
 
+private:
+    friend class sptr<SessionManagerLite>;
     SessionManagerLite(const int32_t userId = INVALID_USER_ID);
     ~SessionManagerLite() override;
 
-private:
     void InitSessionManagerServiceProxy();
     void InitSceneSessionManagerLiteProxy();
     void InitScreenSessionManagerLiteProxy();
