@@ -588,7 +588,11 @@ WindowManager& WindowManager::GetInstance(const int32_t userId)
         return GetInstance();
     }
 
-    // multi-instance mode
+    /**
+     * multi-instance mode
+     * At present, the map does not have memory leak issues. In actual business scenarios,
+     * the number of instances created is limited (estimated to be less than 20).
+     */
     std::lock_guard<std::mutex> lock(windowManagerMapMutex_);
     auto iter = windowManagerMap_.find(userId);
     if (iter != windowManagerMap_.end()) {
