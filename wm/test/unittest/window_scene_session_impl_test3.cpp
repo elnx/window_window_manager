@@ -1797,13 +1797,14 @@ HWTEST_F(WindowSceneSessionImplTest3, PreLayoutOnShow, TestSize.Level1)
 }
 
 /**
- * @tc.name: InitSystemSessionDragEnable_IsSubOrNot
- * @tc.desc: InitSystemSessionDragEnable Test, is Sub window or not
+ * @tc.name: InitSubSessionDragEnable_IsSubOrNot
+ * @tc.desc: InitSubSessionDragEnable Test, is Sub window or not
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSceneSessionImplTest3, InitSystemSessionDragEnable_IsSubOrNot, TestSize.Level1)
+HWTEST_F(WindowSceneSessionImplTest3, InitSubSessionDragEnable_IsSubOrNot, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("InitSubSessionDragEnable_IsSubOrNot");
     sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
     window->property_->SetPersistentId(1);
     SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
