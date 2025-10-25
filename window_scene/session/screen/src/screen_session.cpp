@@ -3089,6 +3089,7 @@ void ScreenSession::ProcPropertyChange(ScreenProperty& screenProperty, const Scr
         screenProperty.SetDeviceOrientation(deviceOrientation);
         screenProperty.SetScreenAreaOffsetY(eventPara.GetScreenAreaOffsetY());
         screenProperty.SetScreenAreaHeight(eventPara.GetScreenAreaHeight());
+        TLOGI(WmsLogTag::DMS, "ProcPropertyChange : Orientation= %{public}u", deviceOrientation);
     }
     screenProperty.SetPhysicalTouchBounds(GetRotationCorrection(eventPara.GetDisplayMode()));
     screenProperty.SetInputOffsetY();
@@ -3098,9 +3099,8 @@ void ScreenSession::ProcPropertyChange(ScreenProperty& screenProperty, const Scr
     }
  
     TLOGI(WmsLogTag::DMS,
-          "screenBounds : width_= %{public}f, height_= %{public}f, Orientation= %{public}u",
+          "ProcPropertyChange : width_= %{public}f, height_= %{public}f",
           screenProperty.GetBounds().rect_.width_,
-          screenProperty.GetBounds().rect_.height_,
-          deviceOrientation);
+          screenProperty.GetBounds().rect_.height_);
 }
 } // namespace OHOS::Rosen
