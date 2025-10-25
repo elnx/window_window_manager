@@ -837,9 +837,8 @@ void ScreenSession::Disconnect()
     }
 }
 
-void ScreenSession::PropertyChange(const ScreenProperty& newProperty, ScreenPropertyChangeReason reason)
+void ScreenSession::NotifyListenerPropertyChange(const ScreenProperty& newProperty, ScreenPropertyChangeReason reason)
 {
-    SetScreenProperty(newProperty);
     if (reason == ScreenPropertyChangeReason::VIRTUAL_PIXEL_RATIO_CHANGE) {
         return;
     }
@@ -857,7 +856,13 @@ void ScreenSession::PropertyChange(const ScreenProperty& newProperty, ScreenProp
     }
 }
 
-void ScreenSession::NotifyFoldPropertyChange(const ScreenProperty& newProperty, ScreenPropertyChangeReason reason,
+void ScreenSession::PropertyChange(const ScreenProperty& newProperty, ScreenPropertyChangeReason reason)
+{
+    SetScreenProperty(newProperty);
+    NotifyListenerPropertyChange(newProperty, reason);
+}
+ 
+void ScreenSession::NotifyFoldPropertyChange(ScreenProperty& newProperty, ScreenPropertyChangeReason reason,
     FoldDisplayMode displayMode)
 {
     TLOGI(WmsLogTag::DMS, "ScreenSession NotifyFoldPropertyChange");
@@ -869,6 +874,10 @@ void ScreenSession::NotifyFoldPropertyChange(const ScreenProperty& newProperty, 
         TLOGE(WmsLogTag::DMS, "screenChangeListenerList is empty.");
         return;
     }
+
+    // used to calculate high and with in js thread
+    newProperty.SetDisplayMode(displayMode);
+
     for (auto* listener : listeners) {
         if (!listener) {
             TLOGE(WmsLogTag::DMS, "screenChangeListener is null.");
@@ -3066,5 +3075,32 @@ ScreenId ScreenSession::GetPhyScreenId()
 void ScreenSession::SetPhyScreenId(ScreenId screenId)
 {
     phyScreenId_ = screenId;
+}
+
+void ScreenSession::ProcPropertyChange(ScreenProperty& screenProperty, const ScreenProperty& eventPara)
+{
+    screenProperty.SetDpiPhyBounds(eventPara.GetPhyWidth(), eventPara.GetPhyHeight());
+    screenProperty.SetPhyBounds(eventPara.GetPhyBounds());
+    screenProperty.SetBounds(eventPara.GetBounds());
+    if (FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()) {
+        DisplayOrientation deviceOrientation =
+            CalcDeviceOrientation(screenProperty.GetScreenRotation(), eventPara.GetDisplayMode());
+        screenProperty.SetDisplayOrientation(deviceOrientation);
+        screenProperty.SetDeviceOrientation(deviceOrientation);
+        screenProperty.SetScreenAreaOffsetY(eventPara.GetScreenAreaOffsetY());
+        screenProperty.SetScreenAreaHeight(eventPara.GetScreenAreaHeight());
+    }
+    screenProperty.SetPhysicalTouchBounds(GetRotationCorrection(eventPara.GetDisplayMode()));
+    screenProperty.SetInputOffsetY();
+    if (FoldScreenStateInternel::IsSecondaryDisplayFoldDevice() || FoldScreenStateInternel::IsDualDisplayFoldDevice()) {
+        screenProperty.SetValidHeight(screenProperty.GetBounds().rect_.GetHeight());
+        screenProperty.SetValidWidth(screenProperty.GetBounds().rect_.GetWidth());
+    }
+ 
+    TLOGI(WmsLogTag::DMS,
+          "screenBounds : width_= %{public}f, height_= %{public}f, Orientation= %{public}u",
+          screenProperty.GetBounds().rect_.width_,
+          screenProperty.GetBounds().rect_.height_,
+          deviceOrientation);
 }
 } // namespace OHOS::Rosen
