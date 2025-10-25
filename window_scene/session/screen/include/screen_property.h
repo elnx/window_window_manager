@@ -391,7 +391,7 @@ private:
     uint32_t mirrorWidth_ { 0 };
     uint32_t mirrorHeight_ { 0 };
 
-    oldDisplayMode displayMode_;
+    FoldDisplayMode displayMode_;
 };
 } // namespace OHOS::Rosen
 
