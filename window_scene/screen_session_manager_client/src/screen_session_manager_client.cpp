@@ -378,25 +378,14 @@ bool ScreenSessionManagerClient::OnFoldPropertyChange(ScreenId screenId, const S
         TLOGE(WmsLogTag::DMS, "screenSession is null");
         return false;
     }
+
+    // "property": input parameter from server
+    // "screenProperty": local property is derived from "property"
     screenProperty = screenSession->GetScreenProperty();
-    screenProperty.SetDpiPhyBounds(property.GetPhyWidth(), property.GetPhyHeight());
-    screenProperty.SetPhyBounds(property.GetPhyBounds());
-    screenProperty.SetBounds(property.GetBounds());
-    if (FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()) {
-        DisplayOrientation deviceOrientation =
-            screenSession->CalcDeviceOrientation(screenProperty.GetScreenRotation(), displayMode);
-        screenProperty.SetDisplayOrientation(deviceOrientation);
-        screenProperty.SetDeviceOrientation(deviceOrientation);
-        screenProperty.SetScreenAreaOffsetY(property.GetScreenAreaOffsetY());
-        screenProperty.SetScreenAreaHeight(property.GetScreenAreaHeight());
-    }
-    screenProperty.SetPhysicalTouchBounds(screenSession->GetRotationCorrection(displayMode));
-    screenProperty.SetInputOffsetY();
-    if (FoldScreenStateInternel::IsSecondaryDisplayFoldDevice() || FoldScreenStateInternel::IsDualDisplayFoldDevice()) {
-        screenProperty.SetValidHeight(screenProperty.GetBounds().rect_.GetHeight());
-        screenProperty.SetValidWidth(screenProperty.GetBounds().rect_.GetWidth());
-    }
-    screenSession->PropertyChange(screenProperty, reason);
+    screenSession->ProcPropertyChange(screenProperty, property); // 1st maintain property before notify app, a temp value
+
+    // forward to js thread for maitain property
+    screenSession->NotifyListenerPropertyChange(property, reason); // forward to js for 2nd maitain property, a finnal value
     return true;
 }
 

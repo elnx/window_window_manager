@@ -210,6 +210,9 @@ public:
         creaseRect_ = creaseRect;
     }
 
+    FoldDisplayMode GetDisplayMode() const;
+    void SetDisplayMode(FoldDisplayMode mode);
+    
     RRect GetPhysicalTouchBounds();
 
     void SetPhysicalTouchBounds(Rotation rotationOffset);

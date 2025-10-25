@@ -648,7 +648,11 @@ void JsScreenSession::OnPropertyChange(const ScreenProperty& newProperty, Screen
             return;
         }
         napi_value propertyChangeReason = CreateJsValue(env, static_cast<int32_t>(reason));
+        // maitain propety in js thread
         auto property = screenSession->GetScreenProperty();
+        screenSession->ProcPropertyChange(property, newProperty);
+        screenSession->SetScreenProperty(property);
+
         napi_value argv[] = { JsScreenUtils::CreateJsScreenProperty(env, property), propertyChangeReason };
         napi_call_function(env, NapiGetUndefined(env), method, ArraySize(argv), argv, nullptr);
     };
