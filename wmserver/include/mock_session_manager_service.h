@@ -56,8 +56,8 @@ public:
      */
     ErrCode NotifySceneBoardAvailable() override;
     ErrCode RegisterSMSRecoverListener(const sptr<IRemoteObject>& listener, int32_t userId, bool isLite) override;
-    ErrCode PreUnregisterSMSRecoverListener(int32_t userId, bool isLite) override;
-    void UnregisterSMSRecoverListener(int32_t clientUserId, DisplayId displayId, int32_t pid, bool isLite);
+    ErrCode UnregisterSMSRecoverListener(int32_t userId, bool isLite) override;
+    void UnregisterSMSRecoverListenerInner(int32_t clientUserId, DisplayId displayId, int32_t pid, bool isLite);
 
     /*
      * Window Snapshot
