@@ -235,6 +235,12 @@ WMError SceneSessionManagerLite::GetMainWindowInfos(int32_t topNum, std::vector<
     return SceneSessionManager::GetInstance().GetMainWindowInfos(topNum, topNInfo);
 }
 
+WMError SceneSessionManagerLite::GetMainWindowInfoByToken(const sptr<IRemoteObject>& abilityToken,
+    MainWindowInfo& windowInfo)
+{
+    return SceneSessionManager::GetInstance().GetMainWindowInfoByToken(abilityToken, windowInfo);
+}
+
 WMError SceneSessionManagerLite::GetCallingWindowInfo(CallingWindowInfo& callingWindowInfo)
 {
     return SceneSessionManager::GetInstance().GetCallingWindowInfo(callingWindowInfo);

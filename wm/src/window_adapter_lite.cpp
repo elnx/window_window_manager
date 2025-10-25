@@ -288,6 +288,17 @@ WMError WindowAdapterLite::GetAllMainWindowInfos(std::vector<MainWindowInfo>& in
     return wmsProxy->GetAllMainWindowInfos(infos);
 }
 
+WMError WindowAdapterLite::GetMainWindowInfoByToken(const sptr<IRemoteObject>& abilityToken,
+    MainWindowInfo& windowInfo)
+{
+    INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
+    TLOGD(WmsLogTag::WMS_MAIN, "get main window info by token");
+
+    auto wmsProxy = GetWindowManagerServiceProxy();
+    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
+    return wmsProxy->GetMainWindowInfoByToken(abilityToken, windowInfo);
+}
+
 WMError WindowAdapterLite::ClearMainSessions(const std::vector<int32_t>& persistentIds)
 {
     INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);

@@ -158,6 +158,15 @@ public:
     WMError GetMainWindowInfos(int32_t topNum, std::vector<MainWindowInfo>& topNInfo);
 
     /**
+     * @brief Get main window info by ability token
+     *
+     * @param abilityToken ability token
+     * @param windowInfo main window info
+     * @return WM_OK means get success, others means get failed.
+     */
+    WMError GetMainWindowInfoByToken(const sptr<IRemoteObject>& abilityToken, MainWindowInfo& windowInfo);
+
+    /**
      * @brief Get keyboard calling window information.
      *
      * @param callingWindowInfo calling window information
