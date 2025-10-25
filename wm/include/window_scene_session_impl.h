@@ -451,6 +451,7 @@ private:
      * Window Property
      */
     void InitSystemSessionDragEnable();
+    void InitSubSessionDragEnable();
     bool IsSystemDensityChanged(const sptr<DisplayInfo>& displayInfo);
     bool IsDefaultDensityEnabled();
     float GetMainWindowCustomDensity();
