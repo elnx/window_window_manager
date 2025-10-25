@@ -87,10 +87,11 @@ public:
     void RegisterWindowManagerRecoverCallbackFunc(const WindowManagerRecoverCallbackFunc& callbackFunc);
     void RecoverSessionManagerService(const sptr<ISessionManagerService>& sessionManagerService);
 
+private:
+    friend class sptr<SessionManager>;
     ~SessionManager() override;
     SessionManager(const int32_t userId = INVALID_USER_ID);
 
-private:
     void InitSessionManagerServiceProxy();
     WMError InitMockSMSProxy();
     void InitSceneSessionManagerProxy();
