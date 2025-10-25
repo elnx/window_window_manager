@@ -75,8 +75,12 @@ void SecondaryFoldSensorManager::SetSensorFoldStateManager(sptr<SensorFoldStateM
 
 void SecondaryFoldSensorManager::RegisterPostureCallback()
 {
-    OHOS::Rosen::FoldScreenSensorManager::GetInstance().SubscribeSensorCallback(
+    int ret = OHOS::Rosen::FoldScreenSensorManager::GetInstance().SubscribeSensorCallback(
         SENSOR_TYPE_ID_POSTURE, POSTURE_INTERVAL, SecondarySensorPostureDataCallback);
+    if (ret == SENSOR_SUCCESS) {
+        registerPosture_ = true;
+        TLOGI(WmsLogTag::DMS, "FoldScreenSensorManager.RegisterPostureCallback: success.");
+    }
 }
 
 void SecondaryFoldSensorManager::UnRegisterPostureCallback()
