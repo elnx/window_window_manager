@@ -214,20 +214,20 @@ bool MockSessionManagerService::SetSessionManagerService(const sptr<IRemoteObjec
             TLOGI(WmsLogTag::WMS_MULTI_USER, "defaultWMSUserId_: %{public}d", defaultWMSUserId_);
         }
     }
-    {
-        std::unique_lock<std::shared_mutex> lock(sessionManagerServiceMapLock_);
-        sessionManagerServiceMap_[clientUserId] = sessionManagerService;
-    }
     RecoverSCBSnapshotSkipByUserId(clientUserId);
     auto smsDeathRecipient = GetSMSDeathRecipientByUserId(clientUserId);
     if (!smsDeathRecipient) {
-        smsDeathRecipient = new SMSDeathRecipient(clientUserId);
+        smsDeathRecipient = sptr<SMSDeathRecipient>::MakeSptr(clientUserId);
         std::unique_lock<std::shared_mutex> lock(smsDeathRecipientMapLock_);
         smsDeathRecipientMap_[clientUserId] = smsDeathRecipient;
     }
     if (sessionManagerService->IsProxyObject() && !sessionManagerService->AddDeathRecipient(smsDeathRecipient)) {
         TLOGE(WmsLogTag::WMS_MULTI_USER, "Failed to add death recipient");
         return false;
+    }
+    {
+        std::unique_lock<std::shared_mutex> lock(sessionManagerServiceMapLock_);
+        sessionManagerServiceMap_[clientUserId] = sessionManagerService;
     }
     RegisterMockSessionManagerService();
     TLOGI(WmsLogTag::WMS_MULTI_USER, "sessionManagerService set success!");
