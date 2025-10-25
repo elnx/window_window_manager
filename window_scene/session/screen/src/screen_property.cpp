@@ -726,4 +726,14 @@ uint32_t ScreenProperty::GetPointerActiveHeight()
 {
     return pointerActiveHeight_;
 }
+
+FoldDisplayMode ScreenProperty::GetDisplayMode()  const
+{
+    return displayMode_;
+}
+ 
+void ScreenProperty::SetDisplayMode(FoldDisplayMode mode)
+{
+    displayMode_ = mode;
+}
 } // namespace OHOS::Rosen
