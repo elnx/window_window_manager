@@ -268,18 +268,18 @@ HWTEST(MockSessionManagerServiceTest, RegisterSMSRecoverListener01, TestSize.Lev
 }
 
 /**
- * @tc.name: PreUnregisterSMSRecoverListener01
- * @tc.desc: test the function of PreUnregisterSMSRecoverListener
+ * @tc.name: UnregisterSMSRecoverListener01
+ * @tc.desc: test the function of UnregisterSMSRecoverListener
  * @tc.type: FUNC
  */
-HWTEST(MockSessionManagerServiceTest, PreUnregisterSMSRecoverListener01, TestSize.Level1)
+HWTEST(MockSessionManagerServiceTest, UnregisterSMSRecoverListener01, TestSize.Level1)
 {
     MockMockSessionManagerService mockMockSms;
     EXPECT_CALL(mockMockSms, GetUserIdByCallingUid())
         .Times(1)
         .WillOnce(Return(0));
     int32_t userId = INVALID_USER_ID;
-    ErrCode resultCode = mockMockSms.PreUnregisterSMSRecoverListener(userId, false);
+    ErrCode resultCode = mockMockSms.UnregisterSMSRecoverListener(userId, false);
     EXPECT_EQ(resultCode, ERR_OK);
 
     EXPECT_CALL(mockMockSms, GetUserIdByCallingUid())
@@ -288,21 +288,21 @@ HWTEST(MockSessionManagerServiceTest, PreUnregisterSMSRecoverListener01, TestSiz
     std::map<int32_t, sptr<ISessionManagerServiceRecoverListener>> systemAppSmsRecoverListenerMap;
     systemAppSmsRecoverListenerMap[999090] = nullptr;
     mockMockSms.systemAppRecoverListenerMap_[0] = systemAppSmsRecoverListenerMap;
-    resultCode = mockMockSms.PreUnregisterSMSRecoverListener(userId, false);
+    resultCode = mockMockSms.UnregisterSMSRecoverListener(userId, false);
     EXPECT_EQ(resultCode, ERR_OK);
 
     EXPECT_CALL(mockMockSms, GetUserIdByCallingUid())
         .Times(1)
         .WillOnce(Return(0));
     userId = 100;
-    resultCode = mockMockSms.PreUnregisterSMSRecoverListener(userId, false);
+    resultCode = mockMockSms.UnregisterSMSRecoverListener(userId, false);
     EXPECT_EQ(resultCode, 4194312);
 
     EXPECT_CALL(mockMockSms, GetUserIdByCallingUid())
         .Times(1)
         .WillOnce(Return(100));
     userId = INVALID_USER_ID;
-    resultCode = mockMockSms.PreUnregisterSMSRecoverListener(userId, false);
+    resultCode = mockMockSms.UnregisterSMSRecoverListener(userId, false);
     EXPECT_EQ(resultCode, ERR_OK);
 }
 
@@ -346,18 +346,18 @@ HWTEST(MockSessionManagerServiceTest, RegisterSMSRecoverListener02, TestSize.Lev
 }
 
 /**
- * @tc.name: PreUnregisterSMSRecoverListener02 // use lite
- * @tc.desc: test the function of PreUnregisterSMSRecoverListener
+ * @tc.name: UnregisterSMSRecoverListener02 // use lite
+ * @tc.desc: test the function of UnregisterSMSRecoverListener
  * @tc.type: FUNC
  */
-HWTEST(MockSessionManagerServiceTest, PreUnregisterSMSRecoverListener02, TestSize.Level1)
+HWTEST(MockSessionManagerServiceTest, UnregisterSMSRecoverListener02, TestSize.Level1)
 {
     MockMockSessionManagerService mockMockSms;
     EXPECT_CALL(mockMockSms, GetUserIdByCallingUid())
         .Times(1)
         .WillOnce(Return(0));
     int32_t userId = INVALID_USER_ID;
-    ErrCode resultCode = mockMockSms.PreUnregisterSMSRecoverListener(userId, true);
+    ErrCode resultCode = mockMockSms.UnregisterSMSRecoverListener(userId, true);
     EXPECT_EQ(resultCode, ERR_OK);
 
     std::map<int32_t, sptr<ISessionManagerServiceRecoverListener>> systemAppSmsLiteRecoverListenerMap;
@@ -366,21 +366,21 @@ HWTEST(MockSessionManagerServiceTest, PreUnregisterSMSRecoverListener02, TestSiz
     EXPECT_CALL(mockMockSms, GetUserIdByCallingUid())
         .Times(1)
         .WillOnce(Return(0));
-    resultCode = mockMockSms.PreUnregisterSMSRecoverListener(userId, true);
+    resultCode = mockMockSms.UnregisterSMSRecoverListener(userId, true);
     EXPECT_EQ(resultCode, ERR_OK);
 
     EXPECT_CALL(mockMockSms, GetUserIdByCallingUid())
         .Times(1)
         .WillOnce(Return(0));
     userId = 100;
-    resultCode = mockMockSms.PreUnregisterSMSRecoverListener(userId, true);
+    resultCode = mockMockSms.UnregisterSMSRecoverListener(userId, true);
     EXPECT_EQ(resultCode, 4194312);
 
     EXPECT_CALL(mockMockSms, GetUserIdByCallingUid())
         .Times(1)
         .WillOnce(Return(100));
     userId = INVALID_USER_ID;
-    resultCode = mockMockSms.PreUnregisterSMSRecoverListener(userId, true);
+    resultCode = mockMockSms.UnregisterSMSRecoverListener(userId, true);
     EXPECT_EQ(resultCode, ERR_OK);
 }
 
