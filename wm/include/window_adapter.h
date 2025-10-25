@@ -240,10 +240,11 @@ public:
     void UnregisterOutlineRecoverCallbackFunc();
     virtual WMError UpdateOutline(const sptr<IRemoteObject>& remoteObject, const OutlineParams& outlineParams);
 
+private:
+    friend class sptr<WindowAdapter>;
     ~WindowAdapter() override;
     WindowAdapter(const int32_t userId = INVALID_USER_ID);
 
-private:
     static inline SingletonDelegator<WindowAdapter> delegator;
     bool InitWMSProxy();
     bool InitSSMProxy();
