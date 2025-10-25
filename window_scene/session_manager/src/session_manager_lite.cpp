@@ -243,8 +243,10 @@ void SessionManagerLite::RecoverSessionManagerService(const sptr<ISessionManager
         callbackFunc = userSwitchCallbackFunc_;
     }
     if (callbackFunc) {
-        TLOGI(WmsLogTag::WMS_RECOVER, "user switch");
+        TLOGI(WmsLogTag::WMS_RECOVER, "begin user switch");
         callbackFunc();
+    } else {
+        TLOGE(WmsLogTag::WMS_RECOVER, "callback func is null");
     }
 }
 
@@ -355,12 +357,12 @@ void SessionManagerLite::InitSessionManagerServiceProxy()
             ? mockSessionManagerServiceProxy_->GetSessionManagerService(remoteObject)
             : mockSessionManagerServiceProxy_->GetSessionManagerServiceByUserId(userId_, remoteObject));
     if (ret != WMError::WM_OK) {
-        TLOGE(WmsLogTag::WMS_SCB, "userId is illegal");
+        TLOGE(WmsLogTag::WMS_SCB, "get service failed, userId: %{public}d", userId_);
         return;
     }
     sessionManagerServiceProxy_ = iface_cast<ISessionManagerService>(remoteObject);
     if (!sessionManagerServiceProxy_) {
-        TLOGE(WmsLogTag::WMS_SCB, "sessionManagerServiceProxy is null");
+        TLOGE(WmsLogTag::WMS_SCB, "init proxy failed");
     }
 }
 
@@ -530,7 +532,7 @@ void SessionManagerLite::UnregisterSMSRecoverListener()
     recoverListenerRegistered_ = false;
     if (mockSessionManagerServiceProxy_) {
         TLOGD(WmsLogTag::WMS_RECOVER, "UnRegister recover listener, userId_: %{public}d", userId_);
-        mockSessionManagerServiceProxy_->PreUnregisterSMSRecoverListener(userId_, true);
+        mockSessionManagerServiceProxy_->UnregisterSMSRecoverListener(userId_, true);
     }
 }
 
