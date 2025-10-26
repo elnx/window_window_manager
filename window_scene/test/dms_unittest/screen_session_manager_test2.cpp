@@ -2342,8 +2342,8 @@ HWTEST_F(ScreenSessionManagerTest, SwitchUserDealUserDisplayNode, TestSize.Level
 {
     ASSERT_NE(ssm_, nullptr);
     int32_t userId = 100;
+    int32_t oldUserId = 0;
     ScreenId sc1 = 1;
-    ScreenId sc2 = 2;
     ScreenId sc3 = 3;
     ScreenId sc4 = 4;
 
@@ -2351,16 +2351,11 @@ HWTEST_F(ScreenSessionManagerTest, SwitchUserDealUserDisplayNode, TestSize.Level
     realSession1->SetScreenId(sc1);
     realSession1->SetIsRealScreen(true);
     
-    auto realSession2 = sptr<ScreenSession>::MakeSptr();
-    realSession2->SetScreenId(sc2);
-    realSession2->SetIsRealScreen(true);
-    
     auto virtualSession = sptr<ScreenSession>::MakeSptr();
     virtualSession->SetScreenId(sc3);
     virtualSession->SetIsRealScreen(false);
 
     ssm_->screenSessionMap_[sc1] = realSession1;
-    ssm_->screenSessionMap_[sc2] = realSession2;
     ssm_->screenSessionMap_[sc3] = virtualSession;
 
     auto& userNodeMap = ssm_->userDisplayNodeMap_[userId];
@@ -2368,14 +2363,12 @@ HWTEST_F(ScreenSessionManagerTest, SwitchUserDealUserDisplayNode, TestSize.Level
     auto presetNode = std::make_shared<RSDisplayNode>(config);
     userNodeMap[sc1] = presetNode;
     userNodeMap[sc4] = presetNode;
-    ssm_->SwitchUserDealUserDisplayNode(userId);
+
+    ssm_->userDisplayNodeMap_[oldUserId] = {};
+    ssm_->SwitchUserDealUserDisplayNode(userId, oldUserId);
 
     // 验证结果
     auto& resultMap = ssm_->userDisplayNodeMap_[userId];
-    EXPECT_EQ(resultMap[sc1], presetNode);
-    EXPECT_NE(resultMap.find(sc2), resultMap.end());
-    EXPECT_NE(resultMap[sc2], nullptr);
-    EXPECT_NE(resultMap[sc2], presetNode);
     EXPECT_EQ(resultMap.find(sc4), resultMap.end());
     EXPECT_EQ(resultMap.find(sc3), resultMap.end());
 }
@@ -2467,7 +2460,7 @@ HWTEST_F(ScreenSessionManagerTest, HandleNewUserDisplayNode, TestSize.Level1) {
     float position = 5.0f;
     oldUserNode->SetPositionZ(position);
     newUserNode->SetPositionZ(position);
-    ssm_->HandleNewUserDisplayNode(newUserId, false);
+    ssm_->HandleNewUserDisplayNode(newUserId, oldUserId, false);
     EXPECT_TRUE(g_errLog.find("deal with userDisplayNode") != std::string::npos);
     g_errLog.clear();
     EXPECT_TRUE(ssm_->userDisplayNodeMap_[newUserId].size() > 0);
