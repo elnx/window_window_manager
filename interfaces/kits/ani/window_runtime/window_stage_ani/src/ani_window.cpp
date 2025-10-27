@@ -2385,7 +2385,7 @@ void AniWindow::OnStopMoving(ani_env* env)
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
         return;
     }
-    auto ret = windowToken_->StopMoving();
+    auto ret = windowToken_->StopMoveWindow();
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_LAYOUT_PC, "[ANI] Failed, windowId: %{public}u, ret: %{public}d",
               windowToken_->GetWindowId(), static_cast<int32_t>(ret));
