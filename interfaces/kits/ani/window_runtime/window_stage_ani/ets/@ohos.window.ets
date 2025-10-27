@@ -2577,11 +2577,12 @@ export interface WindowStage {
     setDefaultDensityEnabled(enabled: boolean): void;
     createSubWindow(name: string): Promise<Window>;
     createSubWindow(name: string, callback: AsyncCallback<Window>): void;
-    on(eventType: 'windowStageEvent', callback: Callback<WindowStageEventType>): void;
-    off(eventType: 'windowStageEvent', callback?: Callback<WindowStageEventType>): void;
     setSupportedWindowModes(supportedWindowModes: Array<bundleManager.SupportWindowMode>): Promise<void>;
     setSupportedWindowModes(
       supportedWindowModes: Array<bundleManager.SupportWindowMode>, grayOutMaximizeButton: boolean): Promise<void>;
+
+    on(eventType: 'windowStageEvent', callback: Callback<WindowStageEventType>): void;
+    off(eventType: 'windowStageEvent', callback?: Callback<WindowStageEventType>): void;
 }
 
 export class WindowInternal implements Window {
@@ -2655,6 +2656,7 @@ export class WindowInternal implements Window {
     private native setAspectRatio(nativeObj: long, ratio: double): void;
     private native resetAspectRatio(nativeObj: long): void;
     private native maximize(nativeObj: long, presentation?: MaximizePresentation, acrossDisplay?: boolean): void;
+    private native stopMoving(nativeObj: long): void;
     private native setResizeByDragEnabled(nativeObj: long, enable: boolean): void;
     private native enableDrag(nativeObj: long, enable: boolean): void;
     private native moveWindowToGlobal(nativeObj: long, x: int, y: int, moveConfiguration?: MoveConfiguration): void;
@@ -2666,7 +2668,6 @@ export class WindowInternal implements Window {
     private native moveWindowToGlobalDisplay(nativeObj: long, x: int, y: int): void;
     private native clientToGlobalDisplay(nativeObj: long, winX: int, winY: int): Position;
     private native globalDisplayToClient(nativeObj: long, globalDisplayX: int, globalDisplayY: int): Position;
-    private native stopMoving(nativeObj: long): void;
     private native setRotationLocked(nativeObj: long, locked: boolean): void;
     private native getRotationLocked(nativeObj: long): boolean;
     private native isInFreeWindowMode(nativeObj: long): boolean;
@@ -2684,11 +2685,6 @@ export class WindowInternal implements Window {
         animation: TransitionAnimation): void;
     private native getWindowTransitionAnimationSync(nativeObj: long,
       transitionType: WindowTransitionType): TransitionAnimation | undefined;
-    private native setSupportedWindowModes(
-      nativeObj: long, supportedWindowModes: Array<bundleManager.SupportWindowMode>): void;
-    private native setSupportedWindowModes(
-      nativeObj: long, supportedWindowModes: Array<bundleManager.SupportWindowMode>,
-      grayOutMaximizeButton: boolean): void;
 
     public static transferStatic(input: Any): Object {
       return WindowInternal.nativeTransferStatic(ESValue.wrap(input));
@@ -3562,6 +3558,18 @@ export class WindowInternal implements Window {
       });
     }
 
+    public stopMoving(): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+        taskpool.execute(() => {
+          this.stopMoving(this.nativeObj);
+        }).then((ret: NullishType) => {
+          resolve(undefined);
+        }).catch((err: NullishType) => {
+          reject(err as BusinessError);
+        });
+      });
+    }
+
     public setResizeByDragEnabled(enable: boolean, callback: AsyncCallback<void>) {
       taskpool.execute(() => {
         this.setResizeByDragEnabled(this.nativeObj, enable);
@@ -3730,18 +3738,6 @@ export class WindowInternal implements Window {
 
     public globalDisplayToClient(globalDisplayX: int, globalDisplayY: int): Position {
       return this.globalDisplayToClient(this.nativeObj, globalDisplayX, globalDisplayY);
-    }
-
-    public stopMoving(): Promise<void> {
-      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
-        taskpool.execute(() => {
-          this.stopMoving(this.nativeObj);
-        }).then((ret: NullishType) => {
-          resolve(undefined);
-        }).catch((err: NullishType) => {
-          reject(err as BusinessError);
-        });
-      });
     }
 
     public setRotationLocked(locked: boolean): Promise<void> {
@@ -3920,6 +3916,7 @@ export interface Window {
     resetAspectRatio(callback: AsyncCallback<void>): void;
     resetAspectRatio(): Promise<void>;
     maximize(presentation?: MaximizePresentation, acrossDisplay?: boolean): Promise<void>;
+    stopMoving(): Promise<void>;
     setResizeByDragEnabled(enable: boolean, callback: AsyncCallback<void>): void;
     setResizeByDragEnabled(enable: boolean): Promise<void>;
     enableDrag(enable: boolean): Promise<void>;
@@ -3936,7 +3933,6 @@ export interface Window {
     moveWindowToGlobalDisplay(x: int, y: int): Promise<void>;
     clientToGlobalDisplay(winX: int, winY: int): Position;
     globalDisplayToClient(globalDisplayX: int, globalDisplayY: int): Position;
-    stopMoving(): Promise<void>;
     setRotationLocked(locked: boolean): Promise<void>;
     getRotationLocked(): boolean;
     isInFreeWindowMode(): boolean;
