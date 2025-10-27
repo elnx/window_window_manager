@@ -438,6 +438,8 @@ napi_value JsSceneSession::Create(napi_env env, const sptr<SceneSession>& sessio
         CreateJsValue(env, session->GetSessionInfo().appInstanceKey_));
     napi_set_named_property(env, objValue, "isSystemKeyboard",
         CreateJsValue(env, static_cast<int32_t>(session->IsSystemKeyboard())));
+    napi_set_named_property(env, objValue, "startWindowType",
+        CreateJsValue(env, session->GetSessionInfo().startWindowType_));
     napi_set_named_property(env, objValue, "bundleName",
         CreateJsValue(env, session->GetSessionInfo().bundleName_));
     napi_set_named_property(env, objValue, "windowName",
