@@ -19,7 +19,8 @@
 #include "dm_common.h"
 #include <ipc_skeleton.h>
 #include "transaction/rs_marshalling_helper.h"
-
+#include "session_manager/include/scene_session_manager.h"
+#include "dms_global_mutex.h"
 #include "marshalling_helper.h"
 
 namespace OHOS::Rosen {
@@ -35,6 +36,14 @@ constexpr uint32_t  MAX_CREASE_REGION_SIZE = 20;
 int32_t ScreenSessionManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& data, MessageParcel& reply,
     MessageOption& option)
 {
+    DmUtils::HoldLock callback_lock;
+    int32_t result = OnRemoteRequestInner(code, data, reply, option);
+    return result;
+}
+
+int32_t ScreenSessionManagerStub::OnRemoteRequestInner(uint32_t code, MessageParcel& data,
+    MessageParcel& reply, MessageOption& option)
+{
     TLOGD(WmsLogTag::DMS, "OnRemoteRequest code is %{public}u", code);
     if (data.ReadInterfaceToken() != GetDescriptor()) {
         TLOGE(WmsLogTag::DMS, "InterfaceToken check failed");
@@ -43,7 +52,11 @@ int32_t ScreenSessionManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& 
     DisplayManagerMessage msgId = static_cast<DisplayManagerMessage>(code);
     switch (msgId) {
         case DisplayManagerMessage::TRANS_ID_GET_DEFAULT_DISPLAY_INFO: {
-            auto info = GetDefaultDisplayInfo();
+            int32_t userId = CONCURRENT_USER_ID_DEFAULT;
+            if (!data.ReadInt32(userId)) {
+                TLOGD(WmsLogTag::DMS, "Read userId failed");
+            }
+            auto info = GetDefaultDisplayInfo(userId);
             reply.WriteParcelable(info);
             break;
         }
@@ -171,7 +184,12 @@ int32_t ScreenSessionManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& 
             break;
         }
         case DisplayManagerMessage::TRANS_ID_GET_ALL_DISPLAYIDS: {
-            std::vector<DisplayId> allDisplayIds = GetAllDisplayIds();
+            int32_t userId = CONCURRENT_USER_ID_DEFAULT;
+            if (!data.ReadInt32(userId)) {
+                TLOGD(WmsLogTag::DMS, "Read userId failed");
+            }
+            TLOGD(WmsLogTag::DMS, "case TRANS_ID_GET_ALL_DISPLAYIDS get userId %{public}u", userId);
+            std::vector<DisplayId> allDisplayIds = GetAllDisplayIds(userId);
             static_cast<void>(reply.WriteUInt64Vector(allDisplayIds));
             break;
         }
@@ -218,6 +236,31 @@ int32_t ScreenSessionManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& 
                     return parcel.WriteUint32(static_cast<uint32_t>(color));
                 }
             );
+            break;
+        }
+        case DisplayManagerMessage::TRANS_ID_SCREEN_GET_SCREEN_BRIGHTNESS_INFO: {
+            DisplayId displayId = static_cast<DisplayId>(data.ReadUint64());
+            ScreenBrightnessInfo brightnessInfo;
+            DMError ret = GetBrightnessInfo(displayId, brightnessInfo);
+            if (!reply.WriteInt32(static_cast<int32_t>(ret))) {
+                TLOGE(WmsLogTag::DMS, "write ret failed!");
+                break;
+            }
+            if (ret != DMError::DM_OK) {
+                break;
+            }
+            if (!reply.WriteFloat(brightnessInfo.currentHeadroom)) {
+                TLOGE(WmsLogTag::DMS, "write currentHeadroom failed!");
+                break;
+            }
+            if (!reply.WriteFloat(brightnessInfo.maxHeadroom)) {
+                TLOGE(WmsLogTag::DMS, "write maxHeadroom failed!");
+                break;
+            }
+            if (!reply.WriteFloat(brightnessInfo.sdrNits)) {
+                TLOGE(WmsLogTag::DMS, "write sdrNits failed!");
+                break;
+            }
             break;
         }
         case DisplayManagerMessage::TRANS_ID_CREATE_VIRTUAL_SCREEN: {
@@ -710,7 +753,8 @@ int32_t ScreenSessionManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& 
         case DisplayManagerMessage::TRANS_ID_SET_ORIENTATION: {
             ScreenId screenId = static_cast<ScreenId>(data.ReadUint64());
             Orientation orientation = static_cast<Orientation>(data.ReadUint32());
-            DMError ret = SetOrientation(screenId, orientation);
+            bool isFromNapi = data.ReadBool();
+            DMError ret = SetOrientation(screenId, orientation, isFromNapi);
             static_cast<void>(reply.WriteInt32(static_cast<int32_t>(ret)));
             break;
         }
@@ -1381,6 +1425,24 @@ int32_t ScreenSessionManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& 
             NotifyIsFullScreenInForceSplitMode(uid, isFullScreen);
             break;
         }
+        case DisplayManagerMessage::TRANS_ID_UPDATE_SCREEN_PROPERTY_BY_FOLD_STATE_CHANGE: {
+            ScreenId screenId = SCREEN_ID_INVALID;
+            if (!data.ReadUint64(screenId)) {
+                TLOGE(WmsLogTag::DMS, "Read screenId failed");
+                return ERR_INVALID_DATA;
+            }
+            ScreenProperty screenProperty;
+            if (!RSMarshallingHelper::Unmarshalling(data, screenProperty)) {
+                TLOGE(WmsLogTag::DMS, "read screenSession failed");
+                return ERR_INVALID_DATA;
+            }
+            DMError ret = SyncScreenPropertyChangedToServer(screenId, screenProperty);
+            if (!reply.WriteInt32(static_cast<int32_t>(ret))) {
+                TLOGE(WmsLogTag::DMS, "write result failed");
+                return ERR_INVALID_DATA;
+            }
+            break;
+        }
         default:
             TLOGW(WmsLogTag::DMS, "unknown transaction code");
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
@@ -1485,9 +1547,22 @@ void ScreenSessionManagerStub::ProcSetVirtualScreenSecurityExemption(MessageParc
 void ScreenSessionManagerStub::ProcGetScreenCapture(MessageParcel& data, MessageParcel& reply)
 {
     CaptureOption option;
-    option.displayId_ = static_cast<DisplayId>(data.ReadUint64());
-    option.isNeedNotify_ = static_cast<bool>(data.ReadBool());
-    option.isNeedPointer_ = static_cast<bool>(data.ReadBool());
+    if (!data.ReadUint64(option.displayId_)) {
+        TLOGE(WmsLogTag::DMS, "Read displayId failed");
+        return;
+    }
+    if (!data.ReadBool(option.isNeedNotify_)) {
+        TLOGE(WmsLogTag::DMS, "Read isNeedNotify failed");
+        return;
+    }
+    if (!data.ReadBool(option.isNeedPointer_)) {
+        TLOGE(WmsLogTag::DMS, "Read isCaptureFullOfScreen failed");
+        return;
+    }
+    if (!data.ReadUInt64Vector(&option.blackWindowIdList_)) {
+        TLOGE(WmsLogTag::DMS, "Read node blackWindowIdList failed");
+        return;
+    }
     DmErrorCode errCode = DmErrorCode::DM_OK;
     std::shared_ptr<Media::PixelMap> capture = GetScreenCapture(option, &errCode);
     reply.WriteParcelable(capture == nullptr ? nullptr : capture.get());

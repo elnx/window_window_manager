@@ -74,6 +74,7 @@
 
 namespace OHOS::Rosen {
 namespace {
+const std::string LOCK_WINDOW_CURSOR_PERMISSION = "ohos.permission.LOCK_WINDOW_CURSOR";
 constexpr HiviewDFX::HiLogLabel LABEL = { LOG_CORE, HILOG_DOMAIN_WINDOW, "SceneSession" };
 const std::string DLP_INDEX = "ohos.dlp.params.index";
 const std::string ERROR_REASON_LOW_MEMORY_KILL = "LowMemoryKill";
@@ -88,6 +89,7 @@ constexpr int32_t HOOK_SYSTEM_BAR_HEIGHT = 40;
 constexpr int32_t HOOK_AI_BAR_HEIGHT = 28;
 constexpr int32_t POW_DOUBLE = 2;
 constexpr int32_t MULTI_WINDOW_TITLE_BAR_DEFAULT_HEIGHT_VP = 32;
+constexpr int32_t MAX_FLOAT_TITLE_BAR_HEIGHT_VP = 40;
 constexpr uint32_t ROTATION_DEGREE = 90;
 constexpr int32_t HALF_VALUE = 2;
 const int32_t ROTATE_POLICY_WINDOW = 0;
@@ -103,6 +105,11 @@ bool CheckIfRectElementIsTooLarge(const WSRect& rect)
         return true;
     }
     return false;
+}
+
+bool CmpExtensionWidowInfoByTimeStamp(const ExtensionWindowEventInfo& a, const ExtensionWindowEventInfo& b)
+{
+    return a.startModalExtensionTimeStamp < b.startModalExtensionTimeStamp;
 }
 
 bool isMainOrExtendScreenMode(const ScreenSourceMode& screenSourceMode)
@@ -433,12 +440,7 @@ WSError SceneSession::ForegroundTask(const sptr<WindowSessionProperty>& property
             return ret;
         }
         session->NotifySingleHandTransformChange(session->GetSingleHandTransform());
-        auto leashWinSurfaceNode = session->GetLeashWinShadowSurfaceNode();
-        if (leashWinSurfaceNode && sessionProperty) {
-            bool lastPrivacyMode = sessionProperty->GetPrivacyMode() || sessionProperty->GetSystemPrivacyMode();
-            AutoRSTransaction trans(session->GetRSLeashWinShadowContext());
-            leashWinSurfaceNode->SetSecurityLayer(lastPrivacyMode);
-        }
+        session->SetSecurityLayerWhenEnterForeground();
         session->MarkAvoidAreaAsDirty();
         auto subSessions = session->GetSubSession();
         for (const auto& subSession : subSessions) {
@@ -454,15 +456,33 @@ WSError SceneSession::ForegroundTask(const sptr<WindowSessionProperty>& property
         } else {
             TLOGNI(WmsLogTag::WMS_LIFE, "%{public}s foreground specific callback is null", where);
         }
-        auto leashWinShadowSurfaceNode = session->GetLeashWinShadowSurfaceNode();
-        if (session->isUIFirstEnabled_ && leashWinShadowSurfaceNode) {
-            AutoRSTransaction trans(session->GetRSLeashWinShadowContext());
-            leashWinShadowSurfaceNode->SetForceUIFirst(false);
-            session->isUIFirstEnabled_ = false;
-        }
+        session->DisableUIFirstIfNeed();
         return WSError::WS_OK;
     }, __func__);
     return WSError::WS_OK;
+}
+
+void SceneSession::DisableUIFirstIfNeed()
+{
+    if (!isUIFirstEnabled_) {
+        TLOGI(WmsLogTag::WMS_ANIMATION, "UIFirst is disabled, id: %{public}d.", GetPersistentId());
+        return;
+    }
+    auto leashWinShadowSurfaceNode = GetLeashWinShadowSurfaceNode();
+    if (!leashWinShadowSurfaceNode) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "leashWinShadowSurfaceNode is null, id:%{public}d.", GetPersistentId());
+        return;
+    }
+    if (RSAdapterUtil::IsClientMultiInstanceEnabled()) {
+        // If client multi instance is enabled，use the shadowSurfaceNode's commit flush SetForceUIFirst command.
+        AutoRSTransaction trans(GetRSLeashWinShadowContext());
+        leashWinShadowSurfaceNode->SetForceUIFirst(false);
+    } else {
+        // If client multi instance is disabled，reuse the arkUI's commit flush SetForceUIFirst command.
+        leashWinShadowSurfaceNode->SetForceUIFirst(false);
+    }
+    isUIFirstEnabled_ = false;
+    TLOGI(WmsLogTag::WMS_ANIMATION, "leashWinShadowSurfaceNode disable UIFirst id:%{public}d!", GetPersistentId());
 }
 
 void SceneSession::CheckAndMoveDisplayIdRecursively(uint64_t displayId)
@@ -517,7 +537,7 @@ WSError SceneSession::NotifyFrameLayoutFinishFromApp(bool notifyListener, const 
     return WSError::WS_OK;
 }
 
-WSError SceneSession::BackgroundTask(const bool isSaveSnapshot, BackgroundReason reason)
+WSError SceneSession::BackgroundTask(const bool isSaveSnapshot, LifeCycleChangeReason reason)
 {
     auto needSaveSnapshot = !ScenePersistentStorage::HasKey("SetImageForRecent_" + std::to_string(GetPersistentId()),
         ScenePersistentStorageType::MAXIMIZE_STATE);
@@ -531,6 +551,7 @@ WSError SceneSession::BackgroundTask(const bool isSaveSnapshot, BackgroundReason
         if (state == SessionState::STATE_BACKGROUND) {
             return WSError::WS_OK;
         }
+        session->snapshotNeedCancel_.store(false);
         auto ret = session->Session::Background();
         if (ret != WSError::WS_OK) {
             return ret;
@@ -873,9 +894,21 @@ WSRect SceneSession::GetGlobalOrWinRect()
     return GetSessionGlobalRect();
 }
 
-WSError SceneSession::OnSessionEvent(SessionEvent event)
+void SceneSession::ApplySessionEventParam(SessionEvent event, const SessionEventParam& param)
 {
-    PostTask([weakThis = wptr(this), event, where = __func__] {
+    switch (event) {
+        case SessionEvent::EVENT_MAXIMIZE:
+            sessionEventParam_.waterfallResidentState = param.waterfallResidentState;
+            break;
+        default:
+            sessionEventParam_.waterfallResidentState = static_cast<uint32_t>(WaterfallResidentState::UNCHANGED);
+            break;
+    }
+}
+
+WSError SceneSession::OnSessionEvent(SessionEvent event, const SessionEventParam& param)
+{
+    PostTask([weakThis = wptr(this), event, param, where = __func__] {
         auto session = weakThis.promote();
         if (!session) {
             TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s session is null", where);
@@ -920,6 +953,7 @@ WSError SceneSession::OnSessionEvent(SessionEvent event)
                 session->moveDragController_->GetOriginalPointerPosY(), rect.width_, rect.height_});
         }
         session->HandleSessionDragEvent(event);
+        session->ApplySessionEventParam(event, param);
         if (session->onSessionEvent_) {
             session->onSessionEvent_(static_cast<uint32_t>(event), session->sessionEventParam_);
         }
@@ -1505,10 +1539,9 @@ WSError SceneSession::UpdateRect(const WSRect& rect, SizeChangeReason reason,
         }
         session->dirtyFlags_ |= static_cast<uint32_t>(SessionUIDirtyFlag::RECT);
         session->AddPropertyDirtyFlags(static_cast<uint32_t>(SessionPropertyFlag::WINDOW_RECT));
-        TLOGNI(WmsLogTag::WMS_LAYOUT, "%{public}s: id:%{public}d, reason:%{public}d %{public}s, "
-            "rect:%{public}s, clientRect:%{public}s",
-            where, session->GetPersistentId(), session->GetSizeChangeReason(), updateReason.c_str(),
-            rect.ToString().c_str(), session->GetClientRect().ToString().c_str());
+        TLOGNI(WmsLogTag::WMS_LAYOUT, "%{public}s: id:%{public}d, reason:%{public}d %{public}s rect:win=%{public}s "
+            "client=%{public}s", where, session->GetPersistentId(), session->GetSizeChangeReason(),
+            updateReason.c_str(), rect.ToString().c_str(), session->GetClientRect().ToString().c_str());
     }, __func__ + GetRectInfo(rect));
     return WSError::WS_OK;
 }
@@ -1636,6 +1669,30 @@ void SceneSession::SetSessionRectChangeCallback(const NotifySessionRectChangeFun
             session->sessionRectChangeFunc_(rect, reason, DISPLAY_ID_INVALID, rectAnimationConfig);
         }
         return WSError::WS_OK;
+    }, __func__);
+}
+
+void SceneSession::SetSessionWindowLimitsChangeCallback(const NotifySessionWindowLimitsChangeFunc& func)
+{
+    PostTask([weakThis = wptr(this), func, where = __func__] {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s session is null", where);
+            return;
+        }
+        session->sessionWindowLimitsChangeFunc_ = func;
+        if (session->sessionWindowLimitsChangeFunc_) {
+            const auto sessionProperty = session->GetSessionProperty();
+            WindowLimits windowLimits = sessionProperty->GetWindowLimits();
+            WindowLimits windowLimitsVP = sessionProperty->GetWindowLimitsVP();
+            WindowLimits userWindowLimits = sessionProperty->GetUserWindowLimits();
+            bool useVPLimits = (userWindowLimits.pixelUnit_ == PixelUnit::VP);
+            const WindowLimits& limitsToNotify = useVPLimits ? windowLimitsVP : windowLimits;
+            TLOGND(WmsLogTag::WMS_LAYOUT, "%{public}s, id:%{public}d, px:%{public}s, vp:%{public}s, "
+                "userLimitsUnit:%{public}u", where, session->GetPersistentId(),
+                windowLimits.ToString().c_str(), windowLimitsVP.ToString().c_str(), userWindowLimits.pixelUnit_);
+            session->sessionWindowLimitsChangeFunc_(limitsToNotify);
+        }
     }, __func__);
 }
 
@@ -1822,8 +1879,8 @@ void SceneSession::UpdateSessionRectInner(const WSRect& rect, SizeChangeReason r
         }
         NotifySessionRectChange(rect, reason);
     }
-    TLOGI(WmsLogTag::WMS_LAYOUT, "Id:%{public}d reason:%{public}d newReason:%{public}d moveConfiguration:%{public}s "
-        "rect:%{public}s newRequestRect:%{public}s newWinRect:%{public}s", GetPersistentId(), reason, newReason,
+    TLOGI(WmsLogTag::WMS_LAYOUT, "Id:%{public}d reason:%{public}d->%{public}d cfg:%{public}s rects:in=%{public}s "
+        "newReq=%{public}s newWin=%{public}s", GetPersistentId(), reason, newReason,
         moveConfiguration.ToString().c_str(), rect.ToString().c_str(), newRequestRect.ToString().c_str(),
         newWinRect.ToString().c_str());
 }
@@ -2102,6 +2159,78 @@ WSError SceneSession::RaiseToAppTop()
     }, __func__);
 }
 
+WSError SceneSession::RestartApp(const std::shared_ptr<AAFwk::Want>& want)
+{
+    if (want == nullptr) {
+        TLOGE(WmsLogTag::WMS_LIFE, "want is null");
+        return WSError::WS_ERROR_INVALID_PARAM;
+    }
+    int32_t callingPid = IPCSkeleton::GetCallingPid();
+    return PostSyncTask([weakThis = wptr(this), want, callingPid, where = __func__] {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s: session is null", where);
+            return WSError::WS_ERROR_DESTROYED_OBJECT;
+        }
+        if (!SessionHelper::IsMainWindow(session->GetWindowType())) {
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s: session is not main window, id:%{public}d",
+                where, session->GetPersistentId());
+            return WSError::WS_ERROR_INVALID_SESSION;
+        }
+        if (!session->IsSessionForeground() || !session->GetForegroundInteractiveStatus()) {
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s: session is not foreground, id:%{public}d",
+                where, session->GetPersistentId());
+            return WSError::WS_ERROR_INVALID_PERMISSION;
+        }
+        if (session->sessionInfo_.bundleName_ != want->GetElement().GetBundleName()) {
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s: not the same app, ability:%{public}s, target:%{public}s",
+                where, session->sessionInfo_.bundleName_.c_str(), want->GetElement().GetBundleName().c_str());
+            return WSError::WS_ERROR_INVALID_OPERATION;
+        }
+        AppExecFwk::AbilityInfo abilityInfo;
+        if (!session->CheckAndGetAbilityInfoByWant(want, abilityInfo)) {
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s: ability info is null, ability name:%{public}s",
+                where, want->GetElement().GetAbilityName().c_str());
+            return WSError::WS_ERROR_INVALID_OPERATION;
+        }
+        want->SetModuleName(abilityInfo.moduleName);
+        SessionInfo info = GetSessionInfoByWant(want, session);
+        if (info.isRestartApp_) {
+            session->NotifyRestart();
+        }
+        if (session->restartAppFunc_) {
+            session->restartAppFunc_(info, callingPid);
+        }
+        return WSError::WS_OK;
+    }, __func__);
+}
+
+SessionInfo SceneSession::GetSessionInfoByWant(const std::shared_ptr<AAFwk::Want>& want,
+    const sptr<SceneSession>& session)
+{
+    SessionInfo info;
+    if (session->sessionInfo_.moduleName_ == want->GetElement().GetModuleName() &&
+        session->sessionInfo_.abilityName_ == want->GetElement().GetAbilityName()) {
+        session->sessionInfo_.want = want;
+        session->sessionInfo_.isRestartApp_ = true;
+        session->sessionInfo_.restartCallerPersistentId_ = INVALID_SESSION_ID;
+        info = session->sessionInfo_;
+    } else {
+        info.abilityName_ = want->GetElement().GetAbilityName();
+        info.bundleName_ = want->GetElement().GetBundleName();
+        info.moduleName_ = want->GetElement().GetModuleName();
+        int32_t appCloneIndex = want->GetIntParam(APP_CLONE_INDEX, 0);
+        info.appIndex_ = appCloneIndex == 0 ? want->GetIntParam(DLP_INDEX, 0) : appCloneIndex;
+        info.appInstanceKey_ = want->GetStringParam(AAFwk::Want::APP_INSTANCE_KEY);
+        TLOGI(WmsLogTag::WMS_LIFE, "the new session info, appindex:%{public}d, appInstanceKey:%{public}s",
+            info.appIndex_, info.appInstanceKey_.c_str());
+        info.callerPersistentId_ = session->GetPersistentId();
+        info.want = want;
+        info.restartCallerPersistentId_ = session->GetPersistentId();
+    }
+    return info;
+}
+
 /** @note @window.hierarchy */
 WSError SceneSession::RaiseAboveTarget(int32_t subWindowId)
 {
@@ -2223,13 +2352,13 @@ void SceneSession::SetIsStatusBarVisible(bool isVisible)
 
 WSError SceneSession::SetIsStatusBarVisibleInner(bool isVisible)
 {
-    bool isNeedNotify = isStatusBarVisible_ != isVisible;
-    TLOGI(WmsLogTag::WMS_IMMS, "win [%{public}d, %{public}s] visible %{public}u need notify %{public}u",
-        GetPersistentId(), GetWindowName().c_str(), isVisible, isNeedNotify);
-    isStatusBarVisible_ = isVisible;
+    bool isNeedNotify = IsStatusBarVisible() != isVisible;
+    UpdateStatusBarVisible(isVisible);
     if (!isNeedNotify) {
         return WSError::WS_OK;
     }
+    TLOGI(WmsLogTag::WMS_IMMS, "win [%{public}d, %{public}s] visible %{public}u need notify",
+        GetPersistentId(), GetWindowName().c_str(), isVisible);
     return HandleLayoutAvoidAreaUpdate(AvoidAreaType::TYPE_SYSTEM);
 }
 
@@ -2408,7 +2537,7 @@ void SceneSession::CalculateAvoidAreaRect(const WSRect& rect, const WSRect& avoi
     }
 }
 
-void SceneSession::GetSystemAvoidArea(WSRect& rect, AvoidArea& avoidArea)
+void SceneSession::GetSystemAvoidArea(WSRect& rect, AvoidArea& avoidArea, bool ignoreVisibility)
 {
     auto sessionProperty = GetSessionProperty();
     bool isNeedAvoid = sessionProperty->GetWindowFlags() & static_cast<uint32_t>(WindowFlag::WINDOW_FLAG_NEED_AVOID);
@@ -2439,7 +2568,7 @@ void SceneSession::GetSystemAvoidArea(WSRect& rect, AvoidArea& avoidArea)
     bool isAvailableScreen = !screenSession || (screenSession->GetName() != "HiCar");
     if (isWindowFloatingOrSplit && isAvailableWindowType && isAvailableDevice && isAvailableScreen) {
         // mini floating scene no need avoid
-        if (LessOrEqual(Session::GetFloatingScale(), MINI_FLOAT_SCALE)) {
+        if (LessOrEqual(Session::GetFloatingScale(), MINI_FLOAT_SCALE) && !ignoreVisibility) {
             return;
         }
         float vpr = 3.5f; // 3.5f: default pixel ratio
@@ -2450,7 +2579,10 @@ void SceneSession::GetSystemAvoidArea(WSRect& rect, AvoidArea& avoidArea)
         }
         vpr = display->GetVirtualPixelRatio();
         bool isFloat = windowMode == WindowMode::WINDOW_MODE_FLOATING && !GetIsMidScene();
-        int32_t height = isFloat ? GetStatusBarHeight() : vpr * MULTI_WINDOW_TITLE_BAR_DEFAULT_HEIGHT_VP;
+        int32_t maxFloatTitleBarHeight = static_cast<int32_t>(vpr * MAX_FLOAT_TITLE_BAR_HEIGHT_VP);
+        int32_t floatTitleBarHeight = std::min(maxFloatTitleBarHeight, GetStatusBarHeight());
+        int32_t height =
+            isFloat ? floatTitleBarHeight : static_cast<int32_t>(vpr * MULTI_WINDOW_TITLE_BAR_DEFAULT_HEIGHT_VP);
         avoidArea.topRect_.height_ = static_cast<uint32_t>(height);
         avoidArea.topRect_.width_ = static_cast<uint32_t>(display->GetWidth());
         return;
@@ -2470,9 +2602,9 @@ void SceneSession::GetSystemAvoidArea(WSRect& rect, AvoidArea& avoidArea)
             TLOGD(WmsLogTag::WMS_IMMS, "win %{public}d displayId %{public}" PRIu64 " constantly isVisible %{public}d",
                 GetPersistentId(), displayId, isVisible);
         }
-        bool isStatusBarVisible = WindowHelper::IsMainWindow(Session::GetWindowType()) ?
-            isStatusBarVisible_ : isVisible;
-        if (!isStatusBarVisible) {
+        bool isStatusBarVisible =
+            WindowHelper::IsAppWindow(Session::GetWindowType()) ? IsStatusBarVisible() : isVisible;
+        if (!isStatusBarVisible && !ignoreVisibility) {
             TLOGI(WmsLogTag::WMS_IMMS, "win %{public}d status bar not visible", GetPersistentId());
             continue;
         }
@@ -2482,7 +2614,6 @@ void SceneSession::GetSystemAvoidArea(WSRect& rect, AvoidArea& avoidArea)
         }
         CalculateAvoidAreaByType(AvoidAreaType::TYPE_SYSTEM, rect, statusBarRect, avoidArea);
     }
-    return;
 }
 
 void SceneSession::GetKeyboardAvoidArea(WSRect& rect, AvoidArea& avoidArea)
@@ -2566,7 +2697,22 @@ void SceneSession::GetCutoutAvoidArea(WSRect& rect, AvoidArea& avoidArea)
     return;
 }
 
-void SceneSession::GetAINavigationBarArea(WSRect& rect, AvoidArea& avoidArea)
+void SceneSession::PatchAINavigationBarArea(AvoidArea& avoidArea)
+{
+    Rect areaEmpty = { 0, 0, 0, 0 };
+    if (!avoidArea.leftRect_.IsUninitializedRect()) {
+        avoidArea.bottomRect_ = avoidArea.leftRect_;
+        avoidArea.leftRect_ = areaEmpty;
+    } else if (!avoidArea.topRect_.IsUninitializedRect()) {
+        avoidArea.bottomRect_ = avoidArea.topRect_;
+        avoidArea.topRect_ = areaEmpty;
+    } else if (!avoidArea.topRect_.IsUninitializedRect()) {
+        avoidArea.bottomRect_ = avoidArea.rightRect_;
+        avoidArea.rightRect_ = areaEmpty;
+    }
+}
+
+void SceneSession::GetAINavigationBarArea(WSRect& rect, AvoidArea& avoidArea, bool ignoreVisibility)
 {
     if (Session::GetWindowMode() == WindowMode::WINDOW_MODE_PIP) {
         TLOGD(WmsLogTag::WMS_IMMS, "window mode pip return");
@@ -2579,9 +2725,10 @@ void SceneSession::GetAINavigationBarArea(WSRect& rect, AvoidArea& avoidArea)
     }
     WSRect barArea;
     if (specificCallback_ != nullptr && specificCallback_->onGetAINavigationBarArea_) {
-        barArea = specificCallback_->onGetAINavigationBarArea_(GetSessionProperty()->GetDisplayId());
+        barArea = specificCallback_->onGetAINavigationBarArea_(GetSessionProperty()->GetDisplayId(), ignoreVisibility);
     }
     CalculateAvoidAreaByType(AvoidAreaType::TYPE_NAVIGATION_INDICATOR, rect, barArea, avoidArea);
+    PatchAINavigationBarArea(avoidArea);
 }
 
 void SceneSession::HookAvoidAreaInCompatibleMode(const WSRect& rect, AvoidAreaType avoidAreaType,
@@ -2624,8 +2771,8 @@ bool SceneSession::CheckGetSubWindowAvoidAreaAvailable(WindowMode winMode, Avoid
     if (GetSessionProperty()->GetAvoidAreaOption() & static_cast<uint32_t>(AvoidAreaOption::ENABLE_APP_SUB_WINDOW)) {
         return true;
     }
-    if (winMode == WindowMode::WINDOW_MODE_FLOATING && IsFreeMultiWindowMode()) {
-        TLOGD(WmsLogTag::WMS_IMMS, "win %{public}d type pad free multi window mode, return 0", GetPersistentId());
+    if ((winMode == WindowMode::WINDOW_MODE_FLOATING && IsFreeMultiWindowMode()) || systemConfig_.IsPcWindow()) {
+        TLOGD(WmsLogTag::WMS_IMMS, "win %{public}d not support", GetPersistentId());
         return false;
     }
     auto parentSession = GetParentSession();
@@ -2647,11 +2794,11 @@ bool SceneSession::CheckGetMainWindowAvoidAreaAvailable(WindowMode winMode, Avoi
     if (GetSessionProperty()->IsAdaptToImmersive()) {
         return true;
     }
-    if (winMode == WindowMode::WINDOW_MODE_FLOATING && type != AvoidAreaType::TYPE_SYSTEM) {
+    if ((winMode == WindowMode::WINDOW_MODE_FLOATING && IsFreeMultiWindowMode()) || systemConfig_.IsPcWindow()) {
+        TLOGD(WmsLogTag::WMS_IMMS, "win %{public}d not support", GetPersistentId());
         return false;
     }
-    if (winMode == WindowMode::WINDOW_MODE_FLOATING && IsFreeMultiWindowMode()) {
-        TLOGD(WmsLogTag::WMS_IMMS, "win %{public}d type pad free multi window mode, return 0", GetPersistentId());
+    if (winMode == WindowMode::WINDOW_MODE_FLOATING && type != AvoidAreaType::TYPE_SYSTEM) {
         return false;
     }
     if (winMode != WindowMode::WINDOW_MODE_FLOATING || systemConfig_.IsPhoneWindow() || systemConfig_.IsPadWindow()) {
@@ -2699,6 +2846,8 @@ void SceneSession::AddNormalModalUIExtension(const ExtensionWindowEventInfo& ext
     {
         std::unique_lock<std::shared_mutex> lock(modalUIExtensionInfoListMutex_);
         modalUIExtensionInfoList_.push_back(extensionInfo);
+        std::sort(modalUIExtensionInfoList_.begin(), modalUIExtensionInfoList_.end(),
+            CmpExtensionWidowInfoByTimeStamp);
     }
     NotifySessionInfoChange();
 }
@@ -2829,7 +2978,7 @@ int32_t SceneSession::GetUIExtPersistentIdBySurfaceNodeId(uint64_t surfaceNodeId
     return ret->second;
 }
 
-AvoidArea SceneSession::GetAvoidAreaByTypeInner(AvoidAreaType type, const WSRect& rect)
+AvoidArea SceneSession::GetAvoidAreaByTypeInner(AvoidAreaType type, const WSRect& rect, bool ignoreVisibility)
 {
     if (!CheckGetAvoidAreaAvailable(type)) {
         return {};
@@ -2839,7 +2988,7 @@ AvoidArea SceneSession::GetAvoidAreaByTypeInner(AvoidAreaType type, const WSRect
     WSRect sessionRect = rect.IsEmpty() ? GetSessionRect() : rect;
     switch (type) {
         case AvoidAreaType::TYPE_SYSTEM: {
-            GetSystemAvoidArea(sessionRect, avoidArea);
+            GetSystemAvoidArea(sessionRect, avoidArea, ignoreVisibility);
             return avoidArea;
         }
         case AvoidAreaType::TYPE_CUTOUT: {
@@ -2854,7 +3003,7 @@ AvoidArea SceneSession::GetAvoidAreaByTypeInner(AvoidAreaType type, const WSRect
             return avoidArea;
         }
         case AvoidAreaType::TYPE_NAVIGATION_INDICATOR: {
-            GetAINavigationBarArea(sessionRect, avoidArea);
+            GetAINavigationBarArea(sessionRect, avoidArea, ignoreVisibility);
             return avoidArea;
         }
         default: {
@@ -2874,6 +3023,18 @@ AvoidArea SceneSession::GetAvoidAreaByType(AvoidAreaType type, const WSRect& rec
             return {};
         }
         return session->GetAvoidAreaByTypeInner(type, rect);
+    }, __func__);
+}
+
+AvoidArea SceneSession::GetAvoidAreaByTypeIgnoringVisibility(AvoidAreaType type, const WSRect& rect)
+{
+    return PostSyncTask([weakThis = wptr(this), type, rect, where = __func__]() -> AvoidArea {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_IMMS, "%{public}s session is null", where);
+            return {};
+        }
+        return session->GetAvoidAreaByTypeInner(type, rect, true);
     }, __func__);
 }
 
@@ -3068,6 +3229,16 @@ WSError SceneSession::NotifyPipWindowSizeChange(double width, double height, dou
         return WSError::WS_ERROR_NULLPTR;
     }
     return sessionStage_->NotifyPipWindowSizeChange(width, height, scale);
+}
+
+WSError SceneSession::NotifyPipScreenStatusChange(PiPScreenStatus status)
+{
+    TLOGI(WmsLogTag::WMS_PIP, "status: %{public}u", status);
+    if (!sessionStage_) {
+        TLOGE(WmsLogTag::WMS_PIP, "sessionStage is null");
+        return WSError::WS_ERROR_NULLPTR;
+    }
+    return sessionStage_->NotifyPipScreenStatusChange(status);
 }
 
 void SceneSession::RegisterProcessPrepareClosePiPCallback(NotifyPrepareClosePiPSessionFunc&& callback)
@@ -3436,6 +3607,21 @@ void SceneSession::NotifySessionRectChange(const WSRect& rect,
             session->sessionRectChangeFunc_(rect, reason, displayId, rectAnimationConfig);
         }
     }, __func__ + GetRectInfo(rect));
+}
+
+/** @note @window.layout */
+void SceneSession::NotifySessionWindowLimitsChange(const WindowLimits& windowlimits)
+{
+    PostTask([weakThis = wptr(this), windowlimits, where = __func__] {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s session is null", where);
+            return;
+        }
+        if (session->sessionWindowLimitsChangeFunc_) {
+            session->sessionWindowLimitsChangeFunc_(windowlimits);
+        }
+        }, __func__);
 }
 
 /** @note @window.layout */
@@ -3812,10 +3998,7 @@ void SceneSession::OnThrowSlipAnimationStateChange(bool isAnimating, bool isFull
         FinishAsyncTraceArgs(HITRACE_TAG_WINDOW_MANAGER, static_cast<int32_t>(AsyncTraceTaskId::THROW_SLIP_ANIMATION),
             "SceneSession::ThrowSlipAnimation(id:%d)", GetPersistentId());
     }
-    auto leashWinSurfaceNode = GetLeashWinSurfaceNode();
-    if (leashWinSurfaceNode) {
-        leashWinSurfaceNode->SetUIFirstSwitch(isAnimating ? RSUIFirstSwitch::FORCE_DISABLE : RSUIFirstSwitch::NONE);
-    }
+    SetUIFirstSwitch(isAnimating ? RSUIFirstSwitch::FORCE_DISABLE : RSUIFirstSwitch::NONE);
     if (onThrowSlipAnimationStateChangeFunc_) {
         onThrowSlipAnimationStateChangeFunc_(isAnimating, isFullScreen);
     }
@@ -4879,7 +5062,7 @@ void SceneSession::SetUIFirstSwitch(RSUIFirstSwitch uiFirstSwitch)
 void SceneSession::CloneWindow(NodeId surfaceNodeId, bool needOffScreen)
 {
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "SceneSession::CloneWindow");
-    AutoRSTransaction trans(GetRSUIContext());
+    AutoRSTransaction trans(GetRSShadowContext());
     if (auto shadowSurfaceNode = GetShadowSurfaceNode()) {
         TLOGI(WmsLogTag::WMS_PC, "%{public}s this: %{public}" PRIu64 " cloned: %{public}" PRIu64,
             shadowSurfaceNode->GetName().c_str(), shadowSurfaceNode->GetId(), surfaceNodeId);
@@ -4971,18 +5154,22 @@ bool SceneSession::IsAppOrLowerSystemSession() const
 }
 
 /** @note @window.focus */
-bool SceneSession::IsBlockingFocusFullScreenSystemPanel() const
+bool SceneSession::IsBlockingFocusWindowType() const
 {
-    bool blockingFocus = GetBlockingFocus();
-    if (!blockingFocus) {
-        TLOGD(WmsLogTag::WMS_FOCUS, "not blocking focus window");
-        return false;
-    }
     if (!(systemConfig_.IsPhoneWindow() || systemConfig_.IsPadWindow())) {
         TLOGD(WmsLogTag::WMS_FOCUS, "device type unmatched");
         return false;
     }
+    bool blockingFocus = GetBlockingFocus();
     WindowType windowType = GetWindowType();
+    bool isBlockingSystemWindowType =
+        blockingFocus && (windowType == WindowType::WINDOW_TYPE_PANEL ||
+        windowType == WindowType::WINDOW_TYPE_GLOBAL_SEARCH ||
+        windowType == WindowType::WINDOW_TYPE_NEGATIVE_SCREEN);
+    if (!isBlockingSystemWindowType && !WindowHelper::IsMainWindow(windowType)) {
+        TLOGD(WmsLogTag::WMS_FOCUS, "not blocking focus window type");
+        return false;
+    }
     //Get height and width of current screen
     uint64_t displayId = GetSessionProperty()->GetDisplayId();
     auto display = DisplayManager::GetInstance().GetDisplayById(displayId);
@@ -4995,22 +5182,17 @@ bool SceneSession::IsBlockingFocusFullScreenSystemPanel() const
         TLOGE(WmsLogTag::WMS_FOCUS, "get display info failed of display: %{public}" PRIu64, displayId);
         return false;
     }
-    if ((windowType == WindowType::WINDOW_TYPE_PANEL || windowType == WindowType::WINDOW_TYPE_GLOBAL_SEARCH ||
-         windowType == WindowType::WINDOW_TYPE_NEGATIVE_SCREEN) &&
-        (GetSessionRect().height_ == displayInfo->GetHeight() && GetSessionRect().width_ == displayInfo->GetWidth())) {
+    if (std::abs(GetSessionRect().height_ - displayInfo->GetHeight()) <= 1 &&
+        std::abs(GetSessionRect().width_ - displayInfo->GetWidth()) <= 1) {
+        TLOGD(WmsLogTag::WMS_FOCUS, "current session is full-screen, "
+            "screen w: %{public}d, h: %{public}d, window w: %{public}d, h: %{public}d",
+            displayInfo->GetWidth(), displayInfo->GetHeight(), GetSessionRect().width_, GetSessionRect().height_);
         return true;
     }
     TLOGD(WmsLogTag::WMS_FOCUS, "current session is not full-screen, "
-          "screen w: %{public}d, h: %{public}d, window w: %{public}d, h: %{public}d",
-          displayInfo->GetWidth(), displayInfo->GetHeight(), GetSessionRect().width_, GetSessionRect().height_);
+        "screen w: %{public}d, h: %{public}d, window w: %{public}d, h: %{public}d",
+        displayInfo->GetWidth(), displayInfo->GetHeight(), GetSessionRect().width_, GetSessionRect().height_);
     return false;
-}
-
-/** @note @window.focus */
-bool SceneSession::IsAppMainWindowFullScreen()
-{
-    auto mainSession = GetMainSession();
-    return mainSession == nullptr ? false : (mainSession->GetWindowMode() == WindowMode::WINDOW_MODE_FULLSCREEN);
 }
 
 /** @note @window.focus */
@@ -5139,6 +5321,19 @@ void SceneSession::NotifyWindowVisibility()
     } else {
         WLOGFE("Notify window(id:%{public}d) visibility failed, for this session stage is nullptr", GetPersistentId());
     }
+}
+
+void SceneSession::NotifyOcclusionState()
+{
+    if (sessionStage_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "no stage, win=[%{public}d, %{public}s]", GetWindowId(),
+            GetWindowName().c_str());
+        return;
+    }
+    auto visibilityState = GetVisibilityState();
+    auto retCode = sessionStage_->NotifyWindowOcclusionState(visibilityState);
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "win=[%{public}d, %{public}s], visibilityState=%{public}u, retCode=%{public}d",
+        GetWindowId(), GetWindowName().c_str(), static_cast<uint32_t>(visibilityState), static_cast<int32_t>(retCode));
 }
 
 bool SceneSession::CheckTouchOutsideCallbackRegistered()
@@ -5479,6 +5674,9 @@ static SessionInfo MakeSessionInfoDuringPendingActivation(const sptr<AAFwk::Sess
         info.windowMode = info.want->GetIntParam(AAFwk::Want::PARAM_RESV_WINDOW_MODE, 0);
         info.sessionAffinity = info.want->GetStringParam(Rosen::PARAM_KEY::PARAM_MISSION_AFFINITY_KEY);
         info.screenId_ = static_cast<uint64_t>(info.want->GetIntParam(AAFwk::Want::PARAM_RESV_DISPLAY_ID, -1));
+        if (info.isBackTransition_) {
+            info.screenId_ = session->GetSessionInfo().screenId_;
+        }
         TLOGI(WmsLogTag::WMS_LIFE, "want: screenId %{public}" PRIu64, info.screenId_);
     }
     if (info.windowMode == static_cast<int32_t>(WindowMode::WINDOW_MODE_FULLSCREEN)) {
@@ -5493,20 +5691,21 @@ static SessionInfo MakeSessionInfoDuringPendingActivation(const sptr<AAFwk::Sess
         }
         info.startAnimationOptions = abilitySessionInfo->windowCreateParams->animationParams;
     }
+    info.isPrelaunch_ = abilitySessionInfo->isPrelaunch;
     TLOGI(WmsLogTag::WMS_LIFE, "bundleName:%{public}s, moduleName:%{public}s, abilityName:%{public}s, "
         "appIndex:%{public}d, affinity:%{public}s. callState:%{public}d, want persistentId:%{public}d, "
         "uiAbilityId:%{public}" PRIu64 ", windowMode:%{public}d, callerId:%{public}d, "
         "needClearInNotShowRecent:%{public}u, appInstanceKey: %{public}s, isFromIcon:%{public}d, "
         "supportedWindowModes.size:%{public}zu, requestId:%{public}d, "
         "maxWindowWidth:%{public}d, minWindowWidth:%{public}d, maxWindowHeight:%{public}d, minWindowHeight:%{public}d, "
-        "reuseDelegatorWindow:%{public}d, startWindowType:%{public}d",
+        "reuseDelegatorWindow:%{public}d, startWindowType:%{public}d, isPrelaunch:%{public}d",
         info.bundleName_.c_str(), info.moduleName_.c_str(), info.abilityName_.c_str(), info.appIndex_,
         info.sessionAffinity.c_str(), info.callState_, info.persistentId_, info.uiAbilityId_, info.windowMode,
         info.callerPersistentId_, info.needClearInNotShowRecent_, info.appInstanceKey_.c_str(), info.isFromIcon_,
         info.supportedWindowModes.size(), info.requestId,
         info.windowSizeLimits.maxWindowWidth, info.windowSizeLimits.minWindowWidth,
         info.windowSizeLimits.maxWindowHeight, info.windowSizeLimits.minWindowHeight,
-        info.reuseDelegatorWindow, info.startWindowType_);
+        info.reuseDelegatorWindow, info.startWindowType_, info.isPrelaunch_);
     return info;
 }
 
@@ -5767,6 +5966,7 @@ static bool IsNeedSystemPermissionByAction(WSPropertyChangeAction action,
         case WSPropertyChangeAction::ACTION_UPDATE_TOPMOST:
         case WSPropertyChangeAction::ACTION_UPDATE_DECOR_ENABLE:
         case WSPropertyChangeAction::ACTION_UPDATE_MODE_SUPPORT_INFO:
+        case WSPropertyChangeAction::ACTION_UPDATE_ROTATION_LOCK_CHANGE:
             return true;
         case WSPropertyChangeAction::ACTION_UPDATE_ANIMATION_FLAG:
             return property->GetAnimationFlag() == static_cast<uint32_t>(WindowAnimation::CUSTOM);
@@ -6139,6 +6339,8 @@ WMError SceneSession::ProcessUpdatePropertyByAction(const sptr<WindowSessionProp
             return HandleActionUpdateFollowScreenChange(property, action);
         case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_SHADOW_ENABLED):
             return HandleActionUpdateWindowShadowEnabled(property, action);
+        case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_ROTATION_LOCK_CHANGE):
+            return HandleActionUpdateRotationLockChange(property, action);
         default:
             TLOGE(WmsLogTag::DEFAULT, "Failed to find func handler!");
             return WMError::WM_DO_NOTHING;
@@ -6391,10 +6593,19 @@ WMError SceneSession::HandleActionUpdateWindowLimits(const sptr<WindowSessionPro
     auto sessionProperty = GetSessionProperty();
     if (sessionProperty != nullptr) {
         sessionProperty->SetWindowLimits(property->GetWindowLimits());
+        sessionProperty->SetWindowLimitsVP(property->GetWindowLimitsVP());
+        sessionProperty->SetUserWindowLimits(property->GetUserWindowLimits());
+
         WindowLimits windowLimits = sessionProperty->GetWindowLimits();
-        TLOGI(WmsLogTag::WMS_LAYOUT, "UpdateWindowLimits minWidth:%{public}u, minHeight:%{public}u, "
-            "maxWidth:%{public}u, maxHeight:%{public}u, vpRatio:%{public}f", windowLimits.minWidth_,
-            windowLimits.minHeight_, windowLimits.maxWidth_, windowLimits.maxHeight_, windowLimits.vpRatio_);
+        WindowLimits windowLimitsVP = sessionProperty->GetWindowLimitsVP();
+        WindowLimits userWindowLimits = sessionProperty->GetUserWindowLimits();
+        TLOGI(WmsLogTag::WMS_LAYOUT, "id:%{public}d, px:%{public}s, vp:%{public}s, userLimitsUnit:%{public}u",
+            GetPersistentId(), windowLimits.ToString().c_str(), windowLimitsVP.ToString().c_str(),
+            userWindowLimits.pixelUnit_);
+
+        bool useVPLimits = (userWindowLimits.pixelUnit_ == PixelUnit::VP);
+        const WindowLimits& limitsToNotify = useVPLimits ? windowLimitsVP : windowLimits;
+        NotifySessionWindowLimitsChange(limitsToNotify);
     }
     return WMError::WM_OK;
 }
@@ -6750,6 +6961,16 @@ WSError SceneSession::OnContainerModalEvent(const std::string& eventName, const 
             ThrowSlipDirectly(ThrowSlipMode::BUTTON, VELOCITY_RELOCATION_TO_BOTTOM);
         }
     }
+    return WSError::WS_OK;
+}
+
+WSError SceneSession::SetSceneAnimationConfig(const SceneAnimationConfig& animationConfig)
+{
+    TLOGI(WmsLogTag::WMS_LAYOUT_PC, "SetSceneAnimationConfig");
+    sceneAnimationConfig_.animationDelay_ = animationConfig.animationDelay_;
+    sceneAnimationConfig_.animationDuration_ = animationConfig.animationDuration_;
+    sceneAnimationConfig_.animationParam_ = animationConfig.animationParam_;
+    sceneAnimationConfig_.animationCurve_ = animationConfig.animationCurve_;
     return WSError::WS_OK;
 }
 
@@ -7358,8 +7579,8 @@ bool SceneSession::GetIsDisplayStatusBarTemporarily() const
 void SceneSession::RetrieveStatusBarDefaultVisibility()
 {
     if (specificCallback_ && specificCallback_->onGetStatusBarDefaultVisibilityByDisplayId_) {
-        isStatusBarVisible_ = specificCallback_->onGetStatusBarDefaultVisibilityByDisplayId_(
-            GetSessionProperty()->GetDisplayId());
+        UpdateStatusBarVisible(
+            specificCallback_->onGetStatusBarDefaultVisibilityByDisplayId_(GetSessionProperty()->GetDisplayId()));
     }
 }
 
@@ -7497,6 +7718,21 @@ WMError SceneSession::SetUniqueDensityDpi(bool useUnique, float dpi)
         return WMError::WM_ERROR_NULLPTR;
     }
     sessionStage_->SetUniqueVirtualPixelRatio(useUnique, density);
+    return WMError::WM_OK;
+}
+
+WMError SceneSession::UpdateAnimationSpeed(float speed)
+{
+    if (!IsSessionValid()) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Session is invalid");
+        return WMError::WM_ERROR_INVALID_SESSION;
+    }
+
+    if (!sessionStage_) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "sessionStage_ is nullptr");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    sessionStage_->UpdateAnimationSpeed(speed);
     return WMError::WM_OK;
 }
 
@@ -7724,6 +7960,17 @@ sptr<SceneSession> SceneSession::GetSceneSessionById(int32_t sessionId) const
     }
     return specificCallback_->onGetSceneSessionByIdCallback_(sessionId);
 }
+
+bool SceneSession::CheckAndGetAbilityInfoByWant(const std::shared_ptr<AAFwk::Want>& want,
+    AppExecFwk::AbilityInfo& abilityInfo) const
+{
+    if (specificCallback_ == nullptr || specificCallback_->onCheckAndGetAbilityInfoByWantCallback_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_LIFE, "specificCallback or onCheckAndGetAbilityInfoByWantCallback is null");
+        return false;
+    }
+    return specificCallback_->onCheckAndGetAbilityInfoByWantCallback_(want, abilityInfo);
+}
+
 
 void SceneSession::SetWindowAnchorInfoChangeFunc(NotifyWindowAnchorInfoChangeFunc&& func)
 {
@@ -8106,8 +8353,9 @@ bool SceneSession::UpdateRectInner(const SessionUIParam& uiParam, SizeChangeReas
     if (reason == SizeChangeReason::PAGE_ROTATION) {
         dirtyFlags_ |= static_cast<uint32_t>(SessionUIDirtyFlag::RECT);
     }
-
-    if (!((NotifyServerToUpdateRect(uiParam, reason) || IsDirtyWindow()) && PipelineNeedNotifyClientToUpdateRect())) {
+    // During the drag move, prohibit vSync from refreshing UI parameters to the server
+    if (reason == SizeChangeReason::DRAG_MOVE ||
+        !((NotifyServerToUpdateRect(uiParam, reason) || IsDirtyWindow()) && PipelineNeedNotifyClientToUpdateRect())) {
         return false;
     }
     if (WindowHelper::IsSubWindow(GetWindowType())) {
@@ -8160,9 +8408,9 @@ bool SceneSession::NotifyServerToUpdateRect(const SessionUIParam& uiParam, SizeC
             GetPersistentId(), rect.ToString().c_str(), globalRect.ToString().c_str());
         return false;
     }
-    TLOGI(WmsLogTag::WMS_LAYOUT, "id:%{public}d, updateRect rectAfter:%{public}s preRect:%{public}s "
-        "preGlobalRect:%{public}s clientRect:%{public}s", GetPersistentId(), rect.ToString().c_str(),
-        GetSessionRect().ToString().c_str(), globalRect.ToString().c_str(), GetClientRect().ToString().c_str());
+    TLOGI(WmsLogTag::WMS_LAYOUT, "id:%{public}d, rect:%{public}s->%{public}s global=%{public}s client=%{public}s",
+        GetPersistentId(), GetSessionRect().ToString().c_str(), rect.ToString().c_str(), globalRect.ToString().c_str(),
+        GetClientRect().ToString().c_str());
     layoutController_->SetSessionRect(rect);
     RectCheckProcess();
     return true;
@@ -8775,7 +9023,7 @@ WSError SceneSession::NotifyRotationProperty(uint32_t rotation, uint32_t width, 
             auto properties = session->GetSystemBarPropertyForRotation();
             std::map<AvoidAreaType, AvoidArea> avoidAreas;
             uint32_t orientation = 0;
-            WSError ret = session->ConvertRotationToOrientation(rotation, orientation);
+            WSError ret = session->ConvertRotationToOrientation(rotation, width, height, orientation);
             if (ret != WSError::WS_OK) {
                 TLOGNE(WmsLogTag::WMS_ROTATION, "failed to convert Rotation to Orientation");
                 return ret;
@@ -8794,7 +9042,8 @@ WSError SceneSession::NotifyRotationProperty(uint32_t rotation, uint32_t width, 
     return WSError::WS_OK;
 }
 
-WSError SceneSession::ConvertRotationToOrientation(uint32_t rotation, uint32_t& orientation)
+WSError SceneSession::ConvertRotationToOrientation(uint32_t rotation,
+    uint32_t width, uint32_t height, uint32_t& orientation)
 {
     sptr<ScreenSession> screenSession =
         ScreenSessionManagerClient::GetInstance().GetScreenSessionById(GetSessionProperty()->GetDisplayId());
@@ -8804,8 +9053,13 @@ WSError SceneSession::ConvertRotationToOrientation(uint32_t rotation, uint32_t& 
     }
     FoldDisplayMode foldDisplayMode = ScreenSessionManagerClient::GetInstance().GetFoldDisplayMode();
     Rotation targetRotation = static_cast<Rotation>(rotation / ROTATION_DEGREE);
-    DisplayOrientation displayOrientation = screenSession->CalcDisplayOrientation(targetRotation, foldDisplayMode);
+    RRect bounds = RRect({ 0, 0, width, height }, 0.0f, 0.0f);
+    DisplayOrientation displayOrientation =
+        screenSession->CalcDeviceOrientationWithBounds(targetRotation, foldDisplayMode, bounds);
     orientation = static_cast<uint32_t>(displayOrientation);
+    TLOGI(WmsLogTag::WMS_ROTATION,
+        "rotation: %{public}d, width: %{public}d, height: %{public}d, orientation: %{public}d",
+        rotation, width, height, orientation);
     return WSError::WS_OK;
 }
 
@@ -9504,6 +9758,27 @@ void SceneSession::RunAfterNVsyncs(uint32_t vsyncCount, Task&& task)
     requestNextVsyncFunc_(vsyncCallback);
 }
 
+void SceneSession::SetSecurityLayerWhenEnterForeground()
+{
+    auto leashWinSurfaceNode = GetLeashWinShadowSurfaceNode();
+    if (leashWinSurfaceNode == nullptr) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "leash node is null, win=[%{public}d, %{public}s]", GetWindowId(),
+            GetWindowName().c_str());
+        return;
+    }
+    auto sessionProperty = GetSessionProperty();
+    bool lastPrivacyMode = sessionProperty->GetPrivacyMode() || sessionProperty->GetSystemPrivacyMode();
+    bool multiInstanceEnabled = RSAdapterUtil::IsClientMultiInstanceEnabled();
+    TLOGD(WmsLogTag::WMS_ATTRIBUTE, "win=[%{public}d, %{public}s], isMultiInstance=%{public}d, isPrivacy=%{public}d",
+        GetWindowId(), GetWindowName().c_str(), multiInstanceEnabled, lastPrivacyMode);
+    if (multiInstanceEnabled) {
+        AutoRSTransaction trans(GetRSLeashWinShadowContext());
+        leashWinSurfaceNode->SetSecurityLayer(lastPrivacyMode);
+    } else {
+        leashWinSurfaceNode->SetSecurityLayer(lastPrivacyMode);
+    }
+}
+
 void SceneSession::RestoreGravityWhenDragEnd()
 {
     // Ensure the last frame of drag rendering is completed before restoring the gravity to its pre-drag state.
@@ -9533,4 +9808,95 @@ void SceneSession::RestoreGravityWhenDragEnd()
         }, where);
     });
 }
+
+void SceneSession::RegisterRotationLockChangeCallback(NotifyRotationLockChangeFunc&& callback)
+{
+    PostTask([weakThis = wptr(this), callback = std::move(callback)] {
+        auto session = weakThis.promote();
+        if (!session || !session->specificCallback_ || !callback) {
+            TLOGNE(WmsLogTag::WMS_ROTATION, "session or specific callback or callback is null");
+            return;
+        }
+        session->specificCallback_->onRotationLockChange_ = std::move(callback);
+        session->specificCallback_->onRotationLockChange_(session->GetSessionProperty()->GetRotationLocked());
+    }, __func__);
+}
+ 
+WMError SceneSession::HandleActionUpdateRotationLockChange(const sptr<WindowSessionProperty>& property,
+    WSPropertyChangeAction action)
+{
+    GetSessionProperty()->SetRotationLocked(property->GetRotationLocked());
+    PostTask([weakThis = wptr(this), property] {
+        auto session = weakThis.promote();
+        if (!session || !session->specificCallback_) {
+            TLOGNE(WmsLogTag::WMS_ROTATION, "session or specific callback is null");
+            return;
+        }
+        if (session->specificCallback_->onRotationLockChange_) {
+            session->specificCallback_->onRotationLockChange_(property->GetRotationLocked());
+        }
+    }, __func__);
+    return WMError::WM_OK;
+}
+/*
+ * Window Event start
+ */
+bool SceneSession::CheckParameters(const std::vector<int32_t>& parameters, const int32_t length)
+{
+    if (parameters.size() < 1) {
+        TLOGE(WmsLogTag::WMS_EVENT, "The format is incorrect(size<1).");
+        return false;
+    }
+    if (parameters[0] != length) {
+        TLOGE(WmsLogTag::WMS_EVENT, "The format is incorrect(length error).");
+        return false;
+    }
+    if (parameters[0] != static_cast<int32_t>(parameters.size() - 1)) {
+        TLOGE(WmsLogTag::WMS_EVENT, "The format is incorrect(size error).");
+        return false;
+    }
+    return true;
+}
+
+WMError SceneSession::LockCursor(const std::vector<int32_t>& parameters)
+{
+    if (!SessionPermission::VerifyCallingPermission(LOCK_WINDOW_CURSOR_PERMISSION)) {
+        TLOGE(WmsLogTag::WMS_EVENT, "The caller has not permission granted");
+        return WMError::WM_ERROR_INVALID_PERMISSION;
+    }
+    if (!CheckParameters(parameters, LOCK_CURSOR_LENGTH)) {
+        return WMError::WM_ERROR_ILLEGAL_PARAM;
+    }
+    if (parameters[1] != GetWindowId()) {
+        TLOGE(WmsLogTag::WMS_EVENT, "The windowId does not match.");
+        return WMError::WM_ERROR_INVALID_SESSION;
+    }
+    bool isCursorFollowMovement = static_cast<bool>(parameters[2]);
+    SetSessionInfoAdvancedFeatureFlag(OHOS::Rosen::ADVANCED_FEATURE_BIT_LOCK_CURSOR, true);
+    SetSessionInfoAdvancedFeatureFlag(OHOS::Rosen::ADVANCED_FEATURE_BIT_CURSOR_FOLLOW_MOVEMENT,
+        isCursorFollowMovement);
+    NotifySessionInfoChange();
+    return WMError::WM_OK;
+}
+
+WMError SceneSession::UnlockCursor(const std::vector<int32_t>& parameters)
+{
+    if (!SessionPermission::VerifyCallingPermission(LOCK_WINDOW_CURSOR_PERMISSION)) {
+        TLOGE(WmsLogTag::WMS_EVENT, "The caller has not permission granted");
+        return WMError::WM_ERROR_INVALID_PERMISSION;
+    }
+    if (!CheckParameters(parameters, UNLOCK_CURSOR_LENGTH)) {
+        return WMError::WM_ERROR_ILLEGAL_PARAM;
+    }
+    if (parameters[1] != GetWindowId()) {
+        TLOGE(WmsLogTag::WMS_EVENT, "The windowId does not match.");
+        return WMError::WM_ERROR_INVALID_SESSION;
+    }
+    SetSessionInfoAdvancedFeatureFlag(OHOS::Rosen::ADVANCED_FEATURE_BIT_LOCK_CURSOR, false);
+    NotifySessionInfoChange();
+    return WMError::WM_OK;
+}
+/*
+ * Window Event end
+ */
 } // namespace OHOS::Rosen

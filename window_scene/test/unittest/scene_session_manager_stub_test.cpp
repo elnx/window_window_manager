@@ -396,6 +396,7 @@ HWTEST_F(SceneSessionManagerStubTest, TransIdPendingSessionToForeground, TestSiz
     uint32_t code =
         static_cast<uint32_t>(ISceneSessionManager::SceneSessionManagerMessage::TRANS_ID_PENDING_SESSION_TO_FOREGROUND);
 
+    data.WriteInt32(1);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, ERR_NONE);
 }
@@ -1674,6 +1675,48 @@ HWTEST_F(SceneSessionManagerStubTest, HandleSetGestureNavigationEnabled, TestSiz
 }
 
 /**
+ * @tc.name: HandleConvertToRelativeCoordinateExtended
+ * @tc.desc: test HandleConvertToRelativeCoordinateExtended
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerStubTest, HandleConvertToRelativeCoordinateExtended, TestSize.Level1)
+{
+    MessageParcel data1;
+    MessageParcel reply;
+
+    Rect rect = {200, 100, 400, 600};
+
+    data1.WriteInt32(rect.posX_);
+    data1.WriteInt32(rect.posY_);
+    data1.WriteInt32(rect.width_);
+    data1.WriteInt32(rect.height_);
+    int res1 = stub_->HandleConvertToRelativeCoordinateExtended(data1, reply);
+    EXPECT_EQ(res1, ERR_NONE);
+
+    MessageParcel data2;
+    data2.WriteInt32(rect.posX_);
+    data2.WriteInt32(rect.posY_);
+    data2.WriteInt32(rect.width_);
+    int res2 = stub_->HandleConvertToRelativeCoordinateExtended(data2, reply);
+    EXPECT_EQ(res2, ERR_TRANSACTION_FAILED);
+
+    MessageParcel data3;
+    data3.WriteInt32(rect.posX_);
+    data3.WriteInt32(rect.posY_);
+    int res3 = stub_->HandleConvertToRelativeCoordinateExtended(data3, reply);
+    EXPECT_EQ(res3, ERR_TRANSACTION_FAILED);
+
+    MessageParcel data4;
+    data4.WriteInt32(rect.posX_);
+    int res4 = stub_->HandleConvertToRelativeCoordinateExtended(data4, reply);
+    EXPECT_EQ(res4, ERR_TRANSACTION_FAILED);
+
+    MessageParcel data5;
+    int res5 = stub_->HandleConvertToRelativeCoordinateExtended(data5, reply);
+    EXPECT_EQ(res5, ERR_TRANSACTION_FAILED);
+}
+
+/**
  * @tc.name: HandleGetAccessibilityWindowInfo
  * @tc.desc: test HandleGetAccessibilityWindowInfo
  * @tc.type: FUNC
@@ -2100,11 +2143,20 @@ HWTEST_F(SceneSessionManagerStubTest, HandleAddExtensionWindowStageToSCB, TestSi
     res = stub_->HandleAddExtensionWindowStageToSCB(data, reply);
     EXPECT_EQ(res, ERR_INVALID_DATA);
 
+    ASSERT_NE(nullptr, sessionStage);
+    data.WriteRemoteObject(sessionStage->AsObject());
+    ASSERT_NE(token, nullptr);
+    data.WriteRemoteObject(token);
+    data.WriteInt64(-1);
+    res = stub_->HandleAddExtensionWindowStageToSCB(data, reply);
+    EXPECT_EQ(res, ERR_INVALID_DATA);
+
     data.WriteRemoteObject(sessionStage->AsObject());
     ASSERT_NE(token, nullptr);
     data.WriteRemoteObject(token);
     data.WriteUint64(12345);
     data.WriteBool(false);
+    data.WriteInt64(0);
     res = stub_->HandleAddExtensionWindowStageToSCB(data, reply);
     EXPECT_EQ(res, ERR_NONE);
 }
@@ -2531,6 +2583,70 @@ HWTEST_F(SceneSessionManagerStubTest, HandleSetImageForRecent, TestSize.Level1)
     data.WriteInt32(persistentId);
     int res = stub_->HandleSetImageForRecent(data, reply);
     EXPECT_EQ(res, ERR_NONE);
+}
+
+/**
+ * @tc.name: HandleSetImageForRecentPixelMap
+ * @tc.desc: test HandleSetImageForRecentPixelMap
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerStubTest, HandleSetImageForRecentPixelMap, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    ImageFit imageFit = ImageFit::FILL;
+    int32_t persistentId = 1;
+    std::shared_ptr<Media::PixelMap> pixelMap = nullptr;
+    data.WriteParcelable(pixelMap.get());
+    data.WriteUint32(static_cast<uint32_t>(imageFit));
+    data.WriteInt32(persistentId);
+    int res = stub_->HandleSetImageForRecentPixelMap(data, reply);
+    EXPECT_EQ(res, ERR_INVALID_DATA);
+
+    // create pixelMap
+    const uint32_t colors[1] = { 0x6f0000ff };
+    uint32_t colorsLength = sizeof(colors) / sizeof(colors[0]);
+    const int32_t offset = 0;
+    Media::InitializationOptions opts;
+    opts.size.width = 1;
+    opts.size.height = 1;
+    opts.pixelFormat = Media::PixelFormat::RGBA_8888;
+    opts.alphaType = Media::AlphaType::IMAGE_ALPHA_TYPE_OPAQUE;
+    int32_t stride = opts.size.width;
+    std::shared_ptr<Media::PixelMap> pixelMap1 = Media::PixelMap::Create(colors, colorsLength, offset, stride, opts);
+
+    data.WriteParcelable(pixelMap.get());
+    res = stub_->HandleSetImageForRecentPixelMap(data, reply);
+    EXPECT_EQ(res, ERR_INVALID_DATA);
+
+    data.WriteParcelable(pixelMap.get());
+    data.WriteUint32(static_cast<uint32_t>(imageFit));
+    res = stub_->HandleSetImageForRecentPixelMap(data, reply);
+    EXPECT_EQ(res, ERR_INVALID_DATA);
+
+    data.WriteParcelable(pixelMap.get());
+    data.WriteUint32(static_cast<uint32_t>(imageFit));
+    data.WriteInt32(persistentId);
+    res = stub_->HandleSetImageForRecentPixelMap(data, reply);
+    EXPECT_EQ(res, ERR_NONE);
+}
+
+/**
+ * @tc.name: HandleRemoveImageForRecent
+ * @tc.desc: test HandleRemoveImageForRecent
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerStubTest, HandleRemoveImageForRecent, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    int32_t persistentId = 1;
+    data.WriteInt32(persistentId);
+    int res = stub_->HandleRemoveImageForRecent(data, reply);
+    EXPECT_EQ(res, ERR_NONE);
+
+    res = stub_->HandleRemoveImageForRecent(data, reply);
+    EXPECT_EQ(res, ERR_INVALID_DATA);
 }
 
 /**

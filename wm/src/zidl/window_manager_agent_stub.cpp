@@ -23,6 +23,7 @@ namespace OHOS {
 namespace Rosen {
 namespace {
 constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "WindowManagerAgentStub"};
+constexpr uint32_t MAX_VECTOR_SIZE = 10000;
 }
 
 int WindowManagerAgentStub::OnRemoteRequest(uint32_t code, MessageParcel& data,
@@ -277,6 +278,11 @@ bool WindowManagerAgentStub::ReadWindowInfoList(MessageParcel& data,
     }
     size_t windowInfoListSize = static_cast<size_t>(windowInfoListLength);
 
+    if (windowInfoListSize > MAX_VECTOR_SIZE) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "windowInfoListSize is too large, size: %{public}zu", windowInfoListSize);
+        return false;
+    }
+
     for (size_t i = 0; i < windowInfoListSize; i++) {
         uint32_t windowInfoLength = 0;
         if (!data.ReadUint32(windowInfoLength)) {
@@ -379,6 +385,25 @@ bool WindowManagerAgentStub::ReadWindowInfo(MessageParcel& data,
                 return false;
             }
             windowInfo[windowInfoKey] = value;
+            break;
+        }
+        case WindowInfoKey::MID_SCENE : {
+            bool value = false;
+            if (!data.ReadBool(value)) {
+                TLOGE(WmsLogTag::WMS_ATTRIBUTE, "read bool failed");
+                return false;
+            }
+            windowInfo[windowInfoKey] = value;
+            break;
+        }
+        case WindowInfoKey::WINDOW_GLOBAL_RECT : {
+            Rect globalRect = Rect::EMPTY_RECT;
+            if (!data.ReadInt32(globalRect.posX_) || !data.ReadInt32(globalRect.posY_) ||
+                !data.ReadUint32(globalRect.width_) || !data.ReadUint32(globalRect.height_)) {
+                TLOGE(WmsLogTag::WMS_ATTRIBUTE, "read globalRect failed");
+                return false;
+            }
+            windowInfo[windowInfoKey] = globalRect;
             break;
         }
         default : {

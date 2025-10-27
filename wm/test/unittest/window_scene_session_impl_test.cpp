@@ -154,6 +154,23 @@ HWTEST_F(WindowSceneSessionImplTest, CreateWindowAndDestroy02, TestSize.Level0)
 }
 
 /**
+ * @tc.name: UpdateAnimationSpeedIfEnabled
+ * @tc.desc: UpdateAnimationSpeedIfEnabled
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest, UpdateAnimationSpeedIfEnabled, TestSize.Level0)
+{
+    g_logMsg.clear();
+    LOG_SetCallback(LogCallback);
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("UpdateAnimationSpeedIfEnabled");
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+
+    window->UpdateAnimationSpeedIfEnabled();
+    EXPECT_TRUE(g_logMsg.find("isEnableAnimationSpeed_ is true") == std::string::npos);
+}
+
+/**
  * @tc.name: SetPcAppInpadSpecificSystemBarInvisible
  * @tc.desc: SetPcAppInpadSpecificSystemBarInvisible
  * @tc.type: FUNC
@@ -1697,6 +1714,28 @@ HWTEST_F(WindowSceneSessionImplTest, GetAvoidAreaByType, TestSize.Level1)
     Rect rect;
     ASSERT_EQ(WMError::WM_OK, window->GetAvoidAreaByType(AvoidAreaType::TYPE_CUTOUT, avoidarea, rect, 15));
     ASSERT_EQ(WMError::WM_OK, window->GetAvoidAreaByType(AvoidAreaType::TYPE_CUTOUT, avoidarea, rect, 16));
+}
+
+/**
+ * @tc.name: GetAvoidAreaByTypeIgnoringVisibility
+ * @tc.desc: GetAvoidAreaByTypeIgnoringVisibility test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest, GetAvoidAreaByTypeIgnoringVisibility, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowMode(WindowMode::WINDOW_MODE_PIP);
+    option->SetWindowName("GetAvoidAreaByType");
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+
+    window->property_->SetPersistentId(1);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    AvoidArea avoidarea;
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW,
+        window->GetAvoidAreaByTypeIgnoringVisibility(AvoidAreaType::TYPE_CUTOUT, avoidarea));
+    window->hostSession_ = session;
+    EXPECT_EQ(WMError::WM_OK, window->GetAvoidAreaByTypeIgnoringVisibility(AvoidAreaType::TYPE_CUTOUT, avoidarea));
 }
 
 /**

@@ -527,15 +527,20 @@ void SingleDisplayPocketFoldPolicy::SendPropertyChangeResult(sptr<ScreenSession>
 {
     std::lock_guard<std::recursive_mutex> lock_info(displayInfoMutex_);
     screenProperty_ = ScreenSessionManager::GetInstance().GetPhyScreenProperty(screenId);
-    ScreenProperty property = screenSession->UpdatePropertyByFoldControl(screenProperty_);
-    ScreenSessionManager::GetInstance().OnBeforeScreenPropertyChange(currentFoldStatus_);
-    screenSession->SetRotationAndScreenRotationOnly(Rotation::ROTATION_0);
-    screenSession->PropertyChange(property, reason);
-    TLOGI(WmsLogTag::DMS, "screenBounds : width_= %{public}f, height_= %{public}f",
-        screenSession->GetScreenProperty().GetBounds().rect_.width_,
-        screenSession->GetScreenProperty().GetBounds().rect_.height_);
-    ScreenSessionManager::GetInstance().NotifyDisplayChanged(screenSession->ConvertToDisplayInfo(),
-        DisplayChangeEvent::DISPLAY_SIZE_CHANGED);
+    screenSession->SetPhyScreenId(screenId);
+    if (!ScreenSessionManager::GetInstance().GetClientProxy()) {
+        ScreenProperty property = screenSession->UpdatePropertyByFoldControl(screenProperty_);
+        ScreenSessionManager::GetInstance().OnBeforeScreenPropertyChange(currentFoldStatus_);
+        screenSession->SetRotationAndScreenRotationOnly(Rotation::ROTATION_0);
+        screenSession->PropertyChange(property, reason);
+        TLOGI(WmsLogTag::DMS, "screenBounds : width_= %{public}f, height_= %{public}f",
+            screenSession->GetScreenProperty().GetBounds().rect_.width_,
+            screenSession->GetScreenProperty().GetBounds().rect_.height_);
+        ScreenSessionManager::GetInstance().NotifyDisplayChanged(screenSession->ConvertToDisplayInfo(),
+            DisplayChangeEvent::DISPLAY_SIZE_CHANGED);
+    } else {
+        screenSession->NotifyFoldPropertyChange(screenProperty_, reason, FoldDisplayMode::UNKNOWN);
+    }
 }
 
 void SingleDisplayPocketFoldPolicy::ChangeScreenDisplayModeToMainOnBootAnimation(sptr<ScreenSession> screenSession)
@@ -587,6 +592,7 @@ void SingleDisplayPocketFoldPolicy::BootAnimationFinishPowerInit()
     } else {
         TLOGI(WmsLogTag::DMS, "Fold Screen Power Init, invalid active screen id");
     }
+    ScreenStateMachine::GetInstance().IncScreenStateInitRef();
 }
 
 void SingleDisplayPocketFoldPolicy::ChangeOnTentMode(FoldStatus currentState)
@@ -704,7 +710,9 @@ void SingleDisplayPocketFoldPolicy::ExitCoordination()
         TLOGW(WmsLogTag::DMS, "change displaymode to coordination skipped, current coordination flag is false");
         return;
     }
-    ChangeScreenDisplayModePower(SCREEN_ID_MAIN, ScreenPowerStatus::POWER_STATUS_OFF);
+    ScreenSessionManager::GetInstance().SetKeyguardDrawnDoneFlag(false);
+    ScreenSessionManager::GetInstance().SetRSScreenPowerStatusExt(SCREEN_ID_MAIN,
+        ScreenPowerStatus::POWER_STATUS_OFF);
     AddOrRemoveDisplayNodeToTree(SCREEN_ID_MAIN, REMOVE_DISPLAY_NODE);
     ScreenSessionManager::GetInstance().OnScreenChange(SCREEN_ID_MAIN, ScreenEvent::DISCONNECTED);
     ScreenSessionManager::GetInstance().SetCoordinationFlag(false);

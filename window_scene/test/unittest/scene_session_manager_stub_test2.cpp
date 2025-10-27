@@ -177,6 +177,37 @@ HWTEST_F(SceneSessionManagerStubTest2, HandleRecoverWatermarkImageForApp01, Test
 }
 
 /**
+ * @tc.name: HandleUpdateSessionOcclusionStateListener
+ * @tc.desc: test HandleUpdateSessionOcclusionStateListener
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerStubTest2, HandleUpdateSessionOcclusionStateListener, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+
+    uint32_t code = static_cast<uint32_t>(
+        ISceneSessionManager::SceneSessionManagerMessage::TRANS_ID_UPDATE_SESSION_OCCLUSION_STATE_LISTENER);
+    auto res = stub_->ProcessRemoteRequest(code, data, reply, option);
+    EXPECT_EQ(res, ERR_INVALID_DATA);
+
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetWriteInt32ErrorFlag(true);
+    res = stub_->HandleUpdateSessionOcclusionStateListener(data, reply);
+    EXPECT_EQ(res, ERR_INVALID_DATA);
+
+    data.WriteInt32(1);
+    res = stub_->HandleUpdateSessionOcclusionStateListener(data, reply);
+    EXPECT_EQ(res, ERR_INVALID_DATA);
+
+    data.WriteBool(false);
+    res = stub_->HandleUpdateSessionOcclusionStateListener(data, reply);
+    EXPECT_EQ(res, ERR_INVALID_DATA);
+    MockMessageParcel::ClearAllErrorFlag();
+}
+
+/**
  * @tc.name: HandleCreateUIEffectController
  * @tc.desc: test HandleCreateUIEffectController
  * @tc.type: FUNC
@@ -214,6 +245,69 @@ HWTEST_F(SceneSessionManagerStubTest2, HandleCreateUIEffectController, Function 
         SetArgReferee<2>(0), Return(WMError::WM_OK)));
     data.RewindRead(0);
     EXPECT_EQ(stubMock->HandleCreateUIEffectController(data, reply), ERR_NONE);
+}
+
+/**
+ * @tc.name: HandleUpdateOutline
+ * @tc.desc: test HandleUpdateOutline
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerStubTest2, HandleUpdateOutline, TestSize.Level1)
+{
+    MockMessageParcel::ClearAllErrorFlag();
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+    uint32_t code = static_cast<uint32_t>(
+        ISceneSessionManager::SceneSessionManagerMessage::TRANS_ID_UPDATE_OUTLINE);
+    
+    auto ret = stub_->ProcessRemoteRequest(code, data, reply, option);
+    EXPECT_EQ(ret, ERR_INVALID_DATA);
+
+    sptr<IRemoteObject> remoteObject = sptr<MockIRemoteObject>::MakeSptr();
+    data.WriteRemoteObject(remoteObject);
+    ret = stub_->HandleUpdateOutline(data, reply);
+    EXPECT_EQ(ret, ERR_INVALID_DATA);
+}
+
+/**
+ * @tc.name: HandleUpdateOutline01
+ * @tc.desc: test HandleUpdateOutline
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerStubTest2, HandleUpdateOutline01, TestSize.Level1)
+{
+    MockMessageParcel::ClearAllErrorFlag();
+    MessageParcel data;
+    MessageParcel reply;
+
+    sptr<IRemoteObject> remoteObject = sptr<MockIRemoteObject>::MakeSptr();
+    data.WriteRemoteObject(remoteObject);
+    OutlineParams params;
+    data.WriteParcelable(&params);
+    MockMessageParcel::SetWriteInt32ErrorFlag(true);
+    auto ret = stub_->HandleUpdateOutline(data, reply);
+    EXPECT_EQ(ret, ERR_INVALID_DATA);
+}
+
+/**
+ * @tc.name: HandleUpdateOutline02
+ * @tc.desc: test HandleUpdateOutline
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerStubTest2, HandleUpdateOutline02, TestSize.Level1)
+{
+    MockMessageParcel::ClearAllErrorFlag();
+    MessageParcel data;
+    MessageParcel reply;
+
+    sptr<IRemoteObject> remoteObject = sptr<MockIRemoteObject>::MakeSptr();
+    data.WriteRemoteObject(remoteObject);
+    OutlineParams params;
+    data.WriteParcelable(&params);
+    MockMessageParcel::SetWriteInt32ErrorFlag(false);
+    auto ret = stub_->HandleUpdateOutline(data, reply);
+    EXPECT_EQ(ret, ERR_INVALID_DATA);
 }
 } // namespace
 } // namespace Rosen

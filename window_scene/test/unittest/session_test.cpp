@@ -1222,7 +1222,7 @@ HWTEST_F(WindowSessionTest, UpdateSessionLabel, TestSize.Level1)
     ASSERT_EQ(session_->label_, "test label");
 
     session_->label_ = "";
-    session_->UpdateSessionLabel("test label1");
+    session_->UpdateSessionLabel("");
     usleep(WAIT_SYNC_IN_NS);
     ASSERT_EQ(session_->label_, "");
 }
@@ -1765,11 +1765,13 @@ HWTEST_F(WindowSessionTest, SetExclusivelyHighlighted, TestSize.Level1)
 HWTEST_F(WindowSessionTest, UpdateHighlightStatus, TestSize.Level1)
 {
     ASSERT_NE(session_, nullptr);
-    EXPECT_EQ(session_->UpdateHighlightStatus(false, false), WSError::WS_DO_NOTHING);
+    auto info = sptr<HighlightNotifyInfo>::MakeSptr();
+    info->isSyncNotify_ = false;
+    EXPECT_EQ(session_->UpdateHighlightStatus(info, false, false), WSError::WS_DO_NOTHING);
 
-    EXPECT_EQ(session_->UpdateHighlightStatus(true, false), WSError::WS_OK);
+    EXPECT_EQ(session_->UpdateHighlightStatus(info, true, false), WSError::WS_OK);
     session_->isHighlighted_ = false;
-    EXPECT_EQ(session_->UpdateHighlightStatus(true, true), WSError::WS_OK);
+    EXPECT_EQ(session_->UpdateHighlightStatus(info, true, true), WSError::WS_OK);
 }
 
 /**
@@ -1781,14 +1783,16 @@ HWTEST_F(WindowSessionTest, NotifyHighlightChange, TestSize.Level1)
 {
     ASSERT_NE(session_, nullptr);
     session_->sessionInfo_.isSystem_ = true;
-    EXPECT_EQ(session_->NotifyHighlightChange(true), WSError::WS_ERROR_INVALID_SESSION);
+    auto info = sptr<HighlightNotifyInfo>::MakeSptr();
+    info->isSyncNotify_ = false;
+    EXPECT_EQ(session_->NotifyHighlightChange(info, true), WSError::WS_ERROR_INVALID_SESSION);
     session_->sessionInfo_.isSystem_ = false;
-    EXPECT_EQ(session_->NotifyHighlightChange(true), WSError::WS_ERROR_NULLPTR);
+    EXPECT_EQ(session_->NotifyHighlightChange(info, true), WSError::WS_ERROR_NULLPTR);
     session_->sessionStage_ = mockSessionStage_;
     session_->state_ = SessionState::STATE_CONNECT;
-    EXPECT_EQ(session_->NotifyHighlightChange(true), WSError::WS_OK);
+    EXPECT_EQ(session_->NotifyHighlightChange(info, true), WSError::WS_OK);
     session_->sessionStage_ = nullptr;
-    EXPECT_EQ(session_->NotifyHighlightChange(true), WSError::WS_ERROR_NULLPTR);
+    EXPECT_EQ(session_->NotifyHighlightChange(info, true), WSError::WS_ERROR_NULLPTR);
 }
 
 /**
@@ -1814,6 +1818,22 @@ HWTEST_F(WindowSessionTest, TransformRelativeRectToGlobalRect, TestSize.Level1)
     sceneSession->GetLayoutController()->SetSessionRect({ 0, 9999, 2472, 1648 });
     sceneSession->TransformRelativeRectToGlobalRect(rect);
     EXPECT_NE(rect.posY_, 100);
+}
+
+/**
+ * @tc.name: IsStatusBarVisible
+ * @tc.desc: IsStatusBarVisible Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest, IsStatusBarVisible, TestSize.Level1)
+{
+    ASSERT_NE(session_, nullptr);
+    session_->property_ = sptr<WindowSessionProperty>::MakeSptr();
+    session_->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    session_->UpdateStatusBarVisible(false);
+    EXPECT_EQ(false, session_->IsStatusBarVisible());
+    session_->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    EXPECT_EQ(false, session_->IsStatusBarVisible());
 }
 } // namespace
 } // namespace Rosen

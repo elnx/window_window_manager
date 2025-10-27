@@ -330,6 +330,30 @@ public:
         : resolvedCallback_(resolvedCallback), rejectedCallback_(rejectedCallback) {}
 };
 
+class WsNapiAsyncTask final {
+public:
+    using ExecuteCallback = std::function<void()>;
+    using CompleteCallback = std::function<void(napi_env, WsNapiAsyncTask&, int32_t)>;
+ 
+    WsNapiAsyncTask(napi_deferred deferred, std::unique_ptr<ExecuteCallback>&& execute,
+        std::unique_ptr<CompleteCallback>&& complete);
+    WsNapiAsyncTask(napi_ref callbackRef, std::unique_ptr<ExecuteCallback>&& execute,
+        std::unique_ptr<CompleteCallback>&& complete);
+    ~WsNapiAsyncTask();
+ 
+    void Resolve(napi_env env, napi_value value);
+    void Reject(napi_env env, napi_value error);
+private:
+    napi_deferred deferred_ = nullptr;
+    napi_ref callbackRef_ = nullptr;
+    napi_async_work work_ = nullptr;
+    std::unique_ptr<ExecuteCallback> execute_;
+    std::unique_ptr<CompleteCallback> complete_;
+    napi_env env_ = nullptr;
+};
+ 
+std::unique_ptr<WsNapiAsyncTask> CreateEmptyWsNapiAsyncTask(napi_env env, napi_value lastParam, napi_value* result);
+
     /*
      * Promise
      */
@@ -373,19 +397,22 @@ public:
         bool& systemBarEnable, bool& systemBarEnableAnimation);
     napi_value CreateJsSystemBarRegionTintArrayObject(napi_env env,
         const SystemBarRegionTints& tints);
-    napi_value ConvertAvoidAreaToJsValue(napi_env env, const AvoidArea& avoidArea, AvoidAreaType type);
+    napi_value ConvertAvoidAreaToJsValue(napi_env env, const AvoidArea& avoidArea,
+        AvoidAreaType type, bool useActualVisibility = false);
     bool CheckCallingPermission(std::string permission);
     bool ParseSystemWindowTypeForApiWindowType(int32_t apiWindowType, WindowType& windowType);
     napi_value WindowTypeInit(napi_env env);
     napi_value AvoidAreaTypeInit(napi_env env);
     napi_value WindowModeInit(napi_env env);
     napi_value GlobalWindowModeInit(napi_env env);
+    napi_value WindowOcclusionStateInit(napi_env env);
     napi_value ScreenshotEventTypeInit(napi_env env);
     napi_value ColorSpaceInit(napi_env env);
     napi_value OrientationInit(napi_env env);
     napi_value WindowStageEventTypeInit(napi_env env);
     napi_value WindowStageLifecycleEventTypeInit(napi_env env);
     napi_value WindowAnchorInit(napi_env env);
+    napi_value PixelUnitInit(napi_env env);
     napi_value WindowEventTypeInit(napi_env env);
     napi_value WindowLayoutModeInit(napi_env env);
     napi_value BlurStyleInit(napi_env env);
