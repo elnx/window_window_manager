@@ -200,6 +200,10 @@ WSError SessionStageProxy::UpdateRect(const WSRect& rect, SizeChangeReason reaso
         return WSError::WS_ERROR_IPC_FAILED;
     }
 
+    if (!data.WriteParcelable(&config)) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Write SceneAnimationConfig failed");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
     bool isInnerProcess = hasRSTransaction ? rsTransaction->GetInnerProcessFlag() : false;
     TLOGD(WmsLogTag::DEFAULT, "hasRSTransaction: %{public}d, isInnerProcess: %{public}d", hasRSTransaction,
         isInnerProcess);
@@ -212,12 +216,6 @@ WSError SessionStageProxy::UpdateRect(const WSRect& rect, SizeChangeReason reaso
         }
         rsTransaction->SetParentPid(pid);
     }
-
-    if (!data.WriteInt32(config.animationDuration_)) {
-        TLOGE(WmsLogTag::DEFAULT, "Write animation duration failed");
-        return WSError::WS_ERROR_IPC_FAILED;
-    }
-
     if (!data.WriteUint32(avoidAreas.size())) {
         TLOGE(WmsLogTag::WMS_IMMS, "Write avoid area size failed");
         return WSError::WS_ERROR_IPC_FAILED;
@@ -501,13 +499,23 @@ WSError SessionStageProxy::NotifyCloseExistPipWindow()
     return static_cast<WSError>(ret);
 }
 
-WSError SessionStageProxy::UpdateFocus(bool focus)
+WSError SessionStageProxy::UpdateFocus(const sptr<FocusNotifyInfo>& focusNotifyInfo, bool focus)
 {
     MessageParcel data;
     MessageParcel reply;
     MessageOption option(MessageOption::TF_ASYNC);
+    if (focusNotifyInfo == nullptr) {
+        TLOGE(WmsLogTag::WMS_FOCUS, "Invalid focus notify info");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
+
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         WLOGFE("WriteInterfaceToken failed");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
+
+    if (!data.WriteParcelable(focusNotifyInfo)) {
+        TLOGE(WmsLogTag::WMS_FOCUS, "Write focusNotifyInfo failed");
         return WSError::WS_ERROR_IPC_FAILED;
     }
 
@@ -848,6 +856,39 @@ WSError SessionStageProxy::NotifyWindowVisibility(bool isVisible)
     }
     int32_t ret = reply.ReadInt32();
     return static_cast<WSError>(ret);
+}
+
+WSError SessionStageProxy::NotifyWindowOcclusionState(const WindowVisibilityState state)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "write stage interfaceToken failed");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
+    if (!data.WriteUint32(static_cast<uint32_t>(state))) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "write visibility state failed");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "stage remote is null");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
+    auto reqErrCode = remote->SendRequest(
+        static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_WINDOW_OCCLUSION_STATE),
+        data, reply, option);
+    if (reqErrCode != ERR_NONE) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "send stage request failed, errCode: %{public}d", reqErrCode);
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
+    int32_t errCode = 0;
+    if (!reply.ReadInt32(errCode)) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "read stage errcode failed");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
+    return static_cast<WSError>(errCode);
 }
 
 WSError SessionStageProxy::UpdateWindowMode(WindowMode mode)
@@ -1419,6 +1460,35 @@ WSError SessionStageProxy::NotifyPipWindowSizeChange(double width, double height
     return WSError::WS_OK;
 }
 
+WSError SessionStageProxy::NotifyPipScreenStatusChange(PiPScreenStatus status)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option(MessageOption::TF_ASYNC);
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        TLOGE(WmsLogTag::WMS_PIP, "WriteInterfaceToken failed");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
+
+    if (!data.WriteInt32(static_cast<int32_t>(status))) {
+        TLOGE(WmsLogTag::WMS_PIP, "Write state failed");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
+
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        TLOGE(WmsLogTag::WMS_PIP, "remote is null");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
+
+    if (remote->SendRequest(static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_SCREEN_STATUS_CHANGE),
+        data, reply, option) != ERR_NONE) {
+        TLOGE(WmsLogTag::WMS_PIP, "SendRequest failed");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
+    return WSError::WS_OK;
+}
+
 WSError SessionStageProxy::SetPiPControlEvent(WsPiPControlType controlType, WsPiPControlStatus status)
 {
     TLOGI(WmsLogTag::WMS_PIP, "controlType:%{public}u, enabled:%{public}d", controlType, status);
@@ -1593,6 +1663,34 @@ void SessionStageProxy::SetUniqueVirtualPixelRatio(bool useUniqueDensity, float 
     if (remote->SendRequest(static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_DENSITY_UNIQUE),
         data, reply, option) != ERR_NONE) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "SendRequest failed");
+        return;
+    }
+}
+
+void SessionStageProxy::UpdateAnimationSpeed(float speed)
+{
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "remote is nullptr");
+        return;
+    }
+
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option(MessageOption::TF_ASYNC);
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "WriteInterfaceToken failed");
+        return;
+    }
+
+    if (!data.WriteFloat(speed)) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Write speed failed");
+        return;
+    }
+
+    if (remote->SendRequest(static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_UPDATE_ANIMATION_SPEED),
+        data, reply, option) != ERR_NONE) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "SendRequest failed");
         return;
     }
 }
@@ -1873,13 +1971,23 @@ WSError SessionStageProxy::SendContainerModalEvent(const std::string& eventName,
     return WSError::WS_OK;
 }
 
-WSError SessionStageProxy::NotifyHighlightChange(bool isHighlight)
+WSError SessionStageProxy::NotifyHighlightChange(const sptr<HighlightNotifyInfo>& highlightNotifyInfo, bool isHighlight)
 {
     MessageParcel data;
     MessageParcel reply;
     MessageOption option(MessageOption::TF_ASYNC);
+    if (highlightNotifyInfo == nullptr) {
+        TLOGE(WmsLogTag::WMS_FOCUS, "Invalid highlight notify info");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
+
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         TLOGE(WmsLogTag::WMS_FOCUS, "Write interfaceToken failed");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
+
+    if (!data.WriteParcelable(highlightNotifyInfo)) {
+        TLOGE(WmsLogTag::WMS_FOCUS, "Write highlightNotifyInfo failed");
         return WSError::WS_ERROR_IPC_FAILED;
     }
 

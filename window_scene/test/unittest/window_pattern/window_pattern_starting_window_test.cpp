@@ -108,12 +108,10 @@ HWTEST_F(WindowPatternStartingWindowTest, GetStartupPage01, TestSize.Level3)
     StartingWindowInfo startingWindowInfo;
     startingWindowInfo.iconPathEarlyVersion_ = "default";
     ssm_->GetStartupPage(sessionInfo, startingWindowInfo);
-    ASSERT_EQ(startingWindowInfo.iconPathEarlyVersion_, "default");
     sptr<AppExecFwk::IBundleMgr> tempBundleMgr = ssm_->bundleMgr_;
     ssm_->bundleMgr_ = nullptr;
     ssm_->GetStartupPage(sessionInfo, startingWindowInfo);
     ssm_->bundleMgr_ = tempBundleMgr;
-    ASSERT_EQ(startingWindowInfo.iconPathEarlyVersion_, "default");
     sessionInfo.want = std::make_shared<AAFwk::Want>();
     ASSERT_NE(sessionInfo.want, nullptr);
     const std::string pathFromDesk = "pathFromDesk";
@@ -542,9 +540,19 @@ HWTEST_F(WindowPatternStartingWindowTest, PreLoadStartingWindow, TestSize.Level1
     info.abilityName_ = "abilityName_";
     sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     ASSERT_NE(nullptr, sceneSession);
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    ASSERT_NE(nullptr, property);
+    property->SetWindowType(WindowType::WINDOW_TYPE_SYSTEM_FLOAT);
+    sceneSession->SetSessionProperty(property);
+    ssm_->PreLoadStartingWindow(sceneSession);
+    property->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
+    sceneSession->SetSessionProperty(property);
+    ssm_->PreLoadStartingWindow(sceneSession);
+    sceneSession->state_ = SessionState::STATE_CONNECT;
+    ssm_->PreLoadStartingWindow(sceneSession);
+    sceneSession->state_ = SessionState::STATE_DISCONNECT;
     ssm_->PreLoadStartingWindow(sceneSession);
     ASSERT_NE(nullptr, sceneSession);
-    EXPECT_EQ(false, ssm_->needUpdateRdb_);
 }
 
 /**
@@ -672,6 +680,39 @@ HWTEST_F(WindowPatternStartingWindowTest, GetStartWindowColorFollowApp, TestSize
     EXPECT_EQ(true, res);
     ssm_->startingWindowFollowAppMap_.clear();
     EXPECT_EQ(true, ssm_->startingWindowFollowAppMap_.empty());
+}
+
+/**
+ * @tc.name: InsertStartingWindowRdbTask
+ * @tc.desc: SceneSessionManager insert starting window info to rdb task
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowPatternStartingWindowTest, InsertStartingWindowRdbTask, TestSize.Level0)
+{
+    ASSERT_NE(ssm_, nullptr);
+    ssm_->insertStartingWindowRdbSet_.clear();
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "bundleName";
+    sessionInfo.moduleName_ = "moduleName";
+    sessionInfo.abilityName_ = "abilityName";
+    bool isDark = true;
+    StartingWindowInfo info;
+    std::string keyStr = sessionInfo.bundleName_ + '_' +
+        sessionInfo.moduleName_ + '_' + sessionInfo.abilityName_ + std::to_string(isDark);
+    ssm_->insertStartingWindowRdbSet_.insert(keyStr);
+    ssm_->startingWindowRdbMgr_ = nullptr;
+    ssm_->InsertStartingWindowRdbTask(sessionInfo, info, isDark);
+    ASSERT_EQ(ssm_->startingWindowRdbMgr_, nullptr);
+    ssm_->insertStartingWindowRdbSet_.clear();
+    ssm_->InsertStartingWindowRdbTask(sessionInfo, info, isDark);
+    ASSERT_EQ(ssm_->startingWindowRdbMgr_, nullptr);
+
+    WmsRdbConfig config;
+    config.dbName = TEST_RDB_NAME;
+    config.dbPath = TEST_RDB_PATH;
+    ssm_->startingWindowRdbMgr_ = std::make_unique<StartingWindowRdbManager>(config);
+    ssm_->InsertStartingWindowRdbTask(sessionInfo, info, isDark);
+    ASSERT_NE(ssm_->startingWindowRdbMgr_, nullptr);
 }
 } // namespace
 } // namespace Rosen

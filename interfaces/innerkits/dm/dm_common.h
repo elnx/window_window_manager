@@ -41,6 +41,8 @@ constexpr int DOT_PER_INCH = 160;
 const static std::string DEFAULT_SCREEN_NAME = "buildIn";
 constexpr int DOT_PER_INCH_MAXIMUM_VALUE = 1000;
 constexpr int DOT_PER_INCH_MINIMUM_VALUE = 80;
+constexpr int32_t CONCURRENT_USER_ID_DEFAULT = -1;
+constexpr int32_t USER_ID_DEFAULT = 0;
 constexpr uint32_t BASELINE_DENSITY = 160;
 constexpr uint32_t HALF_SCREEN_PARAM = 2;
 const std::string DM_ERROR_MSG_NOT_SUPPORT_COOR_WHEN_WIRED_CASTING =
@@ -280,6 +282,9 @@ const std::map<DMError, std::string> DM_ERROR_JS_TO_ERROR_MESSAGE_MAP {
     {DMError::DM_ERROR_NOT_SUPPORT_COOR_WHEN_RECORDING,          DM_ERROR_MSG_NOT_SUPPORT_COOR_WHEN_RECORDING       },
     {DMError::DM_ERROR_NOT_SUPPORT_COOR_WHEN_TENTMODE,           DM_ERROR_MSG_NOT_SUPPORT_COOR_WHEN_TENTMODE        },
 };
+
+constexpr float DEFAULT_HEADROOM = 1.0f;
+constexpr float DEFAULT_SDR_NITS = 500.0f;
 
 using DisplayStateCallback = std::function<void(DisplayState)>;
 
@@ -601,6 +606,7 @@ struct CaptureOption {
     bool isNeedPointer_ = true;
     bool isCaptureFullOfScreen_ = false;
     std::vector<NodeId> surfaceNodesList_ = {}; // exclude surfacenodes in screenshot
+    std::vector<NodeId> blackWindowIdList_ = {};
 };
 
 struct ExpandOption {
@@ -613,6 +619,12 @@ struct MultiScreenRecoverOption {
     ScreenId screenId_;
     uint32_t first_;
     uint32_t second_;
+};
+
+struct ScreenBrightnessInfo {
+    float currentHeadroom = DEFAULT_HEADROOM;
+    float maxHeadroom = DEFAULT_HEADROOM;
+    float sdrNits = DEFAULT_SDR_NITS;
 };
 
 struct MultiScreenPositionOptions {

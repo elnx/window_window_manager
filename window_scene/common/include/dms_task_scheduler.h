@@ -12,27 +12,18 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+#ifndef OHOS_ROSEN_DMS_TASK_SCHEDULER_H
+#define OHOS_ROSEN_DMS_TASK_SCHEDULER_H
 
-#ifndef OHOS_ROSEN_WINDOW_SCENE_FFRT_QUEUE_HELPER_H
-#define OHOS_ROSEN_WINDOW_SCENE_FFRT_QUEUE_HELPER_H
-
-#include "timeout_future.h"
-
-namespace ffrt {
-class queue;
-} // namespace ffrt
+#include "task_scheduler.h"
 
 namespace OHOS::Rosen {
-class FfrtQueueHelper {
+class SafeTaskScheduler : public TaskScheduler {
 public:
-    FfrtQueueHelper();
-    ~FfrtQueueHelper();
-    bool SubmitTaskAndWait(std::function<void()>&& task, uint64_t timeout);
-    void SubmitTask(std::function<void()>&& task);
-
-private:
-    std::unique_ptr<ffrt::queue> ffrtQueue_;
+    explicit SafeTaskScheduler(const std::string& threadName) : TaskScheduler(threadName) {};
+    ~SafeTaskScheduler() {};
+    void PostAsyncTask(Task&& task, const std::string& name, int64_t delayTime = 0) override;
+    void PostVoidSyncTask(Task&& task, const std::string& name) override;
 };
 } // namespace OHOS::Rosen
-
-#endif // OHOS_ROSEN_WINDOW_SCENE_FFRT_QUEUE_HELPER_H
+#endif // OHOS_ROSEN_DMS_TASK_SCHEDULER_H

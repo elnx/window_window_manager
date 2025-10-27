@@ -183,6 +183,7 @@ ohos_shared_library("libwmutil_base") {
     "src/wm_math.cpp",
     "src/wm_occlusion_region.cpp",
     "src/xml_config_base.cpp",
+    "src/dms_global_mutex.cpp",
   ]
 
   configs = [ ":libwmutil_private_config" ]
@@ -223,6 +224,7 @@ ohos_shared_library("libwmutil") {
     "src/window_frame_trace_impl.cpp",
     "src/window_property.cpp",
     "src/window_transition_info.cpp",
+    "src/ffrt_queue_helper.cpp",
   ]
 
   configs = [
@@ -256,6 +258,7 @@ ohos_shared_library("libwmutil") {
     "input:libmmi-client",
     "ipc:ipc_single",
     "samgr:samgr_proxy",
+    "ffrt:libffrt",
   ]
   if (!(host_os == "linux" && host_cpu == "arm64")) {
     external_deps += [ "preferences:native_preferences" ]

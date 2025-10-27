@@ -115,11 +115,37 @@ HWTEST_F(SessionStageStubTest, HandleUpdateRect, TestSize.Level1)
     data.WriteUint32(1);
     data.WriteUint32(1);
     data.WriteBool(false);
-    data.WriteInt32(1);
+    sptr<SceneAnimationConfig> animationConfigInfo = sptr<SceneAnimationConfig>::MakeSptr();
+    data.WriteParcelable(animationConfigInfo);
     data.WriteUint32(0);
     uint32_t code = static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_SIZE_CHANGE);
     ASSERT_TRUE((sessionStageStub_ != nullptr));
     ASSERT_EQ(0, sessionStageStub_->OnRemoteRequest(code, data, reply, option));
+}
+
+/**
+ * @tc.name: HandleUpdateRect
+ * @tc.desc: test function : HandleUpdateRect
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStageStubTest, HandleUpdateRect01, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+    data.WriteInterfaceToken(SessionStageStub::GetDescriptor());
+    data.WriteInt32(1);
+    data.WriteInt32(1);
+    data.WriteUint32(1);
+    data.WriteUint32(1);
+    data.WriteUint32(1);
+    data.WriteBool(false);
+    sptr<SceneAnimationConfig> animationConfigInfo = nullptr;
+    data.WriteParcelable(animationConfigInfo);
+    data.WriteUint32(0);
+    uint32_t code = static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_SIZE_CHANGE);
+    ASSERT_TRUE((sessionStageStub_ != nullptr));
+    ASSERT_EQ(-1, sessionStageStub_->OnRemoteRequest(code, data, reply, option));
 }
 
 /**
@@ -243,6 +269,25 @@ HWTEST_F(SessionStageStubTest, HandleUpdateFocus, TestSize.Level1)
     MessageParcel reply;
     MessageOption option;
     data.WriteInterfaceToken(SessionStageStub::GetDescriptor());
+    data.WriteBool(false);
+    uint32_t code = static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_FOCUS_CHANGE);
+    ASSERT_TRUE((sessionStageStub_ != nullptr));
+    ASSERT_EQ(5, sessionStageStub_->OnRemoteRequest(code, data, reply, option));
+}
+
+/**
+ * @tc.name: HandleUpdateFocus01
+ * @tc.desc: test function : HandleUpdateFocus
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStageStubTest, HandleUpdateFocus01, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+    auto info = sptr<FocusNotifyInfo>::MakeSptr();
+    data.WriteInterfaceToken(SessionStageStub::GetDescriptor());
+    data.WriteParcelable(info);
     data.WriteBool(false);
     uint32_t code = static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_FOCUS_CHANGE);
     ASSERT_TRUE((sessionStageStub_ != nullptr));
@@ -620,6 +665,23 @@ HWTEST_F(SessionStageStubTest, HandleNotifyWindowVisibilityChange, TestSize.Leve
 }
 
 /**
+ * @tc.name: HandleNotifyWindowOcclusionState
+ * @tc.desc: test function : HandleNotifyWindowOcclusionState
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStageStubTest, HandleNotifyWindowOcclusionState, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+    uint32_t code = static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_WINDOW_OCCLUSION_STATE);
+    data.WriteInterfaceToken(SessionStageStub::GetDescriptor());
+    data.WriteUint32(static_cast<uint32_t>(WindowVisibilityState::END) + 1);
+    ASSERT_TRUE((sessionStageStub_ != nullptr));
+    EXPECT_EQ(sessionStageStub_->OnRemoteRequest(code, data, reply, option), ERR_INVALID_DATA);
+}
+
+/**
  * @tc.name: HandleNotifyTransformChange
  * @tc.desc: test function : HandleNotifyTransformChange
  * @tc.type: FUNC
@@ -812,6 +874,21 @@ HWTEST_F(SessionStageStubTest, HandleSetUniqueVirtualPixelRatio, TestSize.Level1
 }
 
 /**
+ * @tc.name: HandleUpdateAnimationSpeed
+ * @tc.desc: test function : HandleUpdateAnimationSpeed
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStageStubTest, HandleUpdateAnimationSpeed, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    ASSERT_TRUE(sessionStageStub_ != nullptr);
+    ASSERT_EQ(ERR_INVALID_DATA, sessionStageStub_->HandleUpdateAnimationSpeed(data, reply));
+    data.WriteFloat(2.0f);
+    ASSERT_EQ(0, sessionStageStub_->HandleUpdateAnimationSpeed(data, reply));
+}
+
+/**
  * @tc.name: HandleNotifySessionFullScreen
  * @tc.desc: test function : HandleNotifySessionFullScreen
  * @tc.type: FUNC
@@ -974,6 +1051,22 @@ HWTEST_F(SessionStageStubTest, HandleNotifyHighlightChange, TestSize.Level1)
     MessageParcel data;
     MessageParcel reply;
 
+    data.WriteBool(false);
+    ASSERT_TRUE(sessionStageStub_ != nullptr);
+    ASSERT_EQ(5, sessionStageStub_->HandleNotifyHighlightChange(data, reply));
+}
+
+/**
+ * @tc.name: HandleNotifyHighlightChange01
+ * @tc.desc: test function : HandleNotifyHighlightChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStageStubTest, HandleNotifyHighlightChange01, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    auto info = sptr<HighlightNotifyInfo>::MakeSptr();
+    data.WriteParcelable(info);
     data.WriteBool(false);
     ASSERT_TRUE(sessionStageStub_ != nullptr);
     ASSERT_EQ(0, sessionStageStub_->HandleNotifyHighlightChange(data, reply));

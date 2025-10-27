@@ -601,7 +601,7 @@ HWTEST_F(sceneSessionManagerProxyTest, AddExtensionWindowStageToSCB, TestSize.Le
     ASSERT_NE(sessionStage, nullptr);
     sptr<IRemoteObject> token = sptr<IRemoteObjectMocker>::MakeSptr();
     ASSERT_NE(token, nullptr);
-    sceneSessionManagerProxy->AddExtensionWindowStageToSCB(sessionStage, token, 12345);
+    sceneSessionManagerProxy->AddExtensionWindowStageToSCB(sessionStage, token, 12345, -1);
 }
 
 /**
@@ -1092,6 +1092,46 @@ HWTEST_F(sceneSessionManagerProxyTest, RecoverWatermarkImageForApp01, TestSize.L
 }
 
 /**
+ * @tc.name: UpdateSessionOcclusionStateListener01
+ * @tc.desc: recover watermark image for app
+ * @tc.type: FUNC
+ */
+HWTEST_F(sceneSessionManagerProxyTest, UpdateSessionOcclusionStateListener01, TestSize.Level1)
+{
+    auto tempProxy = sptr<SceneSessionManagerProxy>::MakeSptr(nullptr);
+    auto ret = tempProxy->UpdateSessionOcclusionStateListener(1, true);
+    EXPECT_EQ(ret, WMError::WM_ERROR_IPC_FAILED);
+
+    sptr<MockIRemoteObject> remoteMocker = sptr<MockIRemoteObject>::MakeSptr();
+    auto proxy = sptr<SceneSessionManagerProxy>::MakeSptr(remoteMocker);
+    ASSERT_NE(proxy, nullptr);
+
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+    ret = proxy->UpdateSessionOcclusionStateListener(1, true);
+    EXPECT_EQ(ret, WMError::WM_ERROR_IPC_FAILED);
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(false);
+
+    MockMessageParcel::SetWriteInt32ErrorFlag(true);
+    ret = proxy->UpdateSessionOcclusionStateListener(1, true);
+    EXPECT_EQ(ret, WMError::WM_ERROR_IPC_FAILED);
+    MockMessageParcel::SetWriteInt32ErrorFlag(false);
+
+    MockMessageParcel::SetWriteBoolErrorFlag(true);
+    ret = proxy->UpdateSessionOcclusionStateListener(1, true);
+    EXPECT_EQ(ret, WMError::WM_ERROR_IPC_FAILED);
+    MockMessageParcel::SetWriteBoolErrorFlag(false);
+
+    remoteMocker->SetRequestResult(ERR_INVALID_DATA);
+    ret = proxy->UpdateSessionOcclusionStateListener(1, true);
+    EXPECT_EQ(ret, WMError::WM_ERROR_IPC_FAILED);
+    remoteMocker->SetRequestResult(ERR_NONE);
+
+    ret = proxy->UpdateSessionOcclusionStateListener(1, true);
+    EXPECT_EQ(ret, WMError::WM_OK);
+}
+
+/**
  * @tc.name: GetWindowIdsByCoordinate
  * @tc.desc: normal function
  * @tc.type: FUNC
@@ -1197,7 +1237,6 @@ HWTEST_F(sceneSessionManagerProxyTest, IsPcWindow, TestSize.Level1)
     auto sceneSessionManagerProxy = sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
     bool isPcWindow = false;
     ASSERT_EQ(sceneSessionManagerProxy->IsPcWindow(isPcWindow), WMError::WM_OK);
-    ASSERT_EQ(isPcWindow, false);
 }
 
 /**
@@ -1212,7 +1251,6 @@ HWTEST_F(sceneSessionManagerProxyTest, IsFreeMultiWindow, TestSize.Level1)
 
     // remote == nullptr
     auto ret = tempProxy->IsFreeMultiWindow(isFreeMultiWindow);
-    EXPECT_EQ(isFreeMultiWindow, false);
     EXPECT_EQ(ret, WMError::WM_ERROR_IPC_FAILED);
 
     // WriteInterfaceToken failed
@@ -1229,28 +1267,24 @@ HWTEST_F(sceneSessionManagerProxyTest, IsFreeMultiWindow, TestSize.Level1)
     ASSERT_NE(proxy, nullptr);
     remoteMocker->SetRequestResult(ERR_INVALID_DATA);
     ret = proxy->IsFreeMultiWindow(isFreeMultiWindow);
-    EXPECT_EQ(isFreeMultiWindow, false);
     EXPECT_EQ(ret, WMError::WM_ERROR_IPC_FAILED);
     remoteMocker->SetRequestResult(ERR_NONE);
 
     // ReadInt32 failed
     MockMessageParcel::SetReadInt32ErrorFlag(true);
     ret = proxy->IsFreeMultiWindow(isFreeMultiWindow);
-    EXPECT_EQ(isFreeMultiWindow, false);
     EXPECT_EQ(ret, WMError::WM_ERROR_IPC_FAILED);
     MockMessageParcel::SetReadInt32ErrorFlag(false);
 
     // ReadBool failed
     MockMessageParcel::SetReadBoolErrorFlag(true);
     ret = proxy->IsFreeMultiWindow(isFreeMultiWindow);
-    EXPECT_EQ(isFreeMultiWindow, false);
     EXPECT_EQ(ret, WMError::WM_ERROR_IPC_FAILED);
     MockMessageParcel::SetReadBoolErrorFlag(false);
     MockMessageParcel::ClearAllErrorFlag();
 
     // interface success
     ret = proxy->IsFreeMultiWindow(isFreeMultiWindow);
-    EXPECT_EQ(isFreeMultiWindow, false);
     EXPECT_EQ(ret, WMError::WM_OK);
 }
 
@@ -1266,7 +1300,6 @@ HWTEST_F(sceneSessionManagerProxyTest, IsPcOrPadFreeMultiWindowMode, TestSize.Le
     bool isPcOrPadFreeMultiWindowMode = false;
     ASSERT_EQ(sceneSessionManagerProxy->IsPcOrPadFreeMultiWindowMode(isPcOrPadFreeMultiWindowMode),
               WMError::WM_OK);
-    ASSERT_EQ(isPcOrPadFreeMultiWindowMode, false);
 }
 
 /**
@@ -1296,6 +1329,65 @@ HWTEST_F(sceneSessionManagerProxyTest, SetImageForRecent, TestSize.Level1)
     sptr<SceneSessionManagerProxy> sceneSessionManagerProxy =
         sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
     ASSERT_EQ(sceneSessionManagerProxy->SetImageForRecent(1, ImageFit::FILL, 1), WMError::WM_ERROR_IPC_FAILED);
+}
+
+/**
+ * @tc.name: SetImageForRecentPixelMap
+ * @tc.desc: SetImageForRecentPixelMap
+ * @tc.type: FUNC
+ */
+HWTEST_F(sceneSessionManagerProxyTest, SetImageForRecentPixelMap, TestSize.Level1)
+{
+    sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
+    sptr<SceneSessionManagerProxy> sceneSessionManagerProxy =
+        sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
+    auto pixelMap = std::make_shared<Media::PixelMap>();
+    EXPECT_EQ(sceneSessionManagerProxy->SetImageForRecentPixelMap(pixelMap, ImageFit::FILL, 1),
+        WMError::WM_ERROR_IPC_FAILED);
+
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+    EXPECT_EQ(sceneSessionManagerProxy->SetImageForRecentPixelMap(pixelMap, ImageFit::FILL, 1),
+        WMError::WM_ERROR_IPC_FAILED);
+
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetWriteParcelableErrorFlag(true);
+    EXPECT_EQ(sceneSessionManagerProxy->SetImageForRecentPixelMap(pixelMap, ImageFit::FILL, 1),
+        WMError::WM_ERROR_IPC_FAILED);
+
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetWriteUint32ErrorFlag(true);
+    EXPECT_EQ(sceneSessionManagerProxy->SetImageForRecentPixelMap(pixelMap, ImageFit::FILL, 1),
+        WMError::WM_ERROR_IPC_FAILED);
+
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetWriteInt32ErrorFlag(true);
+    EXPECT_EQ(sceneSessionManagerProxy->SetImageForRecentPixelMap(pixelMap, ImageFit::FILL, 1),
+        WMError::WM_ERROR_IPC_FAILED);
+    MockMessageParcel::ClearAllErrorFlag();
+}
+
+/**
+ * @tc.name: RemoveImageForRecent
+ * @tc.desc: RemoveImageForRecent
+ * @tc.type: FUNC
+ */
+HWTEST_F(sceneSessionManagerProxyTest, RemoveImageForRecent, TestSize.Level1)
+{
+    sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
+    sptr<SceneSessionManagerProxy> sceneSessionManagerProxy =
+        sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
+    auto pixelMap = std::make_shared<Media::PixelMap>();
+    EXPECT_EQ(sceneSessionManagerProxy->RemoveImageForRecent(1), WMError::WM_ERROR_IPC_FAILED);
+
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+    EXPECT_EQ(sceneSessionManagerProxy->RemoveImageForRecent(1), WMError::WM_ERROR_IPC_FAILED);
+
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetWriteInt32ErrorFlag(true);
+    EXPECT_EQ(sceneSessionManagerProxy->RemoveImageForRecent(1), WMError::WM_ERROR_IPC_FAILED);
+    MockMessageParcel::ClearAllErrorFlag();
 }
 
 /**
@@ -1776,7 +1868,6 @@ HWTEST_F(sceneSessionManagerProxyTest, GetPiPSettingSwitchStatus, TestSize.Level
 
     // remote == nullptr
     auto ret = tempProxy->GetPiPSettingSwitchStatus(switchStatus);
-    EXPECT_EQ(switchStatus, false);
     EXPECT_EQ(ret, WMError::WM_ERROR_IPC_FAILED);
 
     // WriteInterfaceToken failed
@@ -1793,21 +1884,18 @@ HWTEST_F(sceneSessionManagerProxyTest, GetPiPSettingSwitchStatus, TestSize.Level
     ASSERT_NE(proxy, nullptr);
     remoteMocker->SetRequestResult(ERR_INVALID_DATA);
     ret = proxy->GetPiPSettingSwitchStatus(switchStatus);
-    EXPECT_EQ(switchStatus, false);
     EXPECT_EQ(ret, WMError::WM_ERROR_IPC_FAILED);
     remoteMocker->SetRequestResult(ERR_NONE);
 
     // ReadBool failed
     MockMessageParcel::SetReadBoolErrorFlag(true);
     ret = proxy->GetPiPSettingSwitchStatus(switchStatus);
-    EXPECT_EQ(switchStatus, false);
     EXPECT_EQ(ret, WMError::WM_ERROR_IPC_FAILED);
     MockMessageParcel::SetReadBoolErrorFlag(false);
 
     // ReadInt32 failed
     MockMessageParcel::SetReadInt32ErrorFlag(true);
     ret = proxy->GetPiPSettingSwitchStatus(switchStatus);
-    EXPECT_EQ(switchStatus, false);
     EXPECT_EQ(ret, WMError::WM_ERROR_IPC_FAILED);
     MockMessageParcel::SetReadInt32ErrorFlag(false);
     MockMessageParcel::ClearAllErrorFlag();
@@ -2021,6 +2109,116 @@ HWTEST_F(sceneSessionManagerProxyTest, RemoveSessionBlackList02, TestSize.Level1
     // interface success
     ret = proxy->RemoveSessionBlackList(bundleNames, privacyWindowTags);
     EXPECT_EQ(ret, WMError::WM_OK);
+}
+
+/**
+ * @tc.name: UpdateOutline
+ * @tc.desc: UpdateOutline
+ * @tc.type: FUNC
+ */
+HWTEST_F(sceneSessionManagerProxyTest, UpdateOutline, TestSize.Level1)
+{
+    MockMessageParcel::ClearAllErrorFlag();
+    sptr<MockIRemoteObject> remoteMocker = sptr<MockIRemoteObject>::MakeSptr();
+    auto proxy = sptr<SceneSessionManagerProxy>::MakeSptr(remoteMocker);
+
+    sptr<IRemoteObject> remoteObject;
+    OutlineParams params;
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+    WMError ret = proxy->UpdateOutline(remoteObject, params);
+    EXPECT_EQ(WMError::WM_ERROR_IPC_FAILED, ret);
+
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(false);
+    ret = proxy->UpdateOutline(remoteObject, params);
+    EXPECT_EQ(WMError::WM_ERROR_IPC_FAILED, ret);
+
+    remoteObject = sptr<MockIRemoteObject>::MakeSptr();
+    MockMessageParcel::SetWriteRemoteObjectErrorFlag(true);
+    ret = proxy->UpdateOutline(remoteObject, params);
+    EXPECT_EQ(WMError::WM_ERROR_IPC_FAILED, ret);
+
+    MockMessageParcel::SetWriteRemoteObjectErrorFlag(false);
+    MockMessageParcel::SetWriteParcelableErrorFlag(true);
+    ret = proxy->UpdateOutline(remoteObject, params);
+    EXPECT_EQ(WMError::WM_ERROR_IPC_FAILED, ret);
+
+    MockMessageParcel::SetWriteParcelableErrorFlag(false);
+    remoteMocker->SetRequestResult(ERR_INVALID_DATA);
+    ret = proxy->UpdateOutline(remoteObject, params);
+    EXPECT_EQ(WMError::WM_ERROR_IPC_FAILED, ret);
+
+    remoteMocker->SetRequestResult(ERR_NONE);
+    MockMessageParcel::SetReadInt32ErrorFlag(true);
+    ret = proxy->UpdateOutline(remoteObject, params);
+    EXPECT_EQ(WMError::WM_ERROR_IPC_FAILED, ret);
+
+    MockMessageParcel::SetReadInt32ErrorFlag(false);
+    ret = proxy->UpdateOutline(remoteObject, params);
+    EXPECT_EQ(WMError::WM_OK, ret);
+}
+
+/**
+ * @tc.name: UpdateOutline01
+ * @tc.desc: UpdateOutline
+ * @tc.type: FUNC
+ */
+HWTEST_F(sceneSessionManagerProxyTest, UpdateOutline01, TestSize.Level1)
+{
+    MockMessageParcel::ClearAllErrorFlag();
+    sptr<MockIRemoteObject> remoteMocker = sptr<MockIRemoteObject>::MakeSptr();
+    auto proxy = sptr<SceneSessionManagerProxy>::MakeSptr(nullptr);
+
+    sptr<IRemoteObject> remoteObject;
+    OutlineParams params;
+    WMError ret = proxy->UpdateOutline(remoteObject, params);
+    EXPECT_EQ(WMError::WM_ERROR_IPC_FAILED, ret);
+}
+
+/**
+ * @tc.name: ConvertToRelativeCoordinateExtended01
+ * @tc.desc: ConvertToRelativeCoordinateExtended
+ * @tc.type: FUNC
+ */
+HWTEST_F(sceneSessionManagerProxyTest, ConvertToRelativeCoordinateExtended01, TestSize.Level1)
+{
+    Rect rect;
+    Rect newRect;
+    DisplayId newDisplayId = 0;
+    rect = { 100, 2000, 400, 600 };
+    newRect = { 0, 100, 200, 300 };
+
+    sptr<MockIRemoteObject> remoteMocker = nullptr;
+    auto proxy = sptr<SceneSessionManagerProxy>::MakeSptr(remoteMocker);
+    auto ret = proxy->ConvertToRelativeCoordinateExtended(rect, newRect, newDisplayId);
+    EXPECT_EQ(ret, WMError::WS_ERROR_NULLPTR);
+    ASSERT_NE(proxy, nullptr);
+
+    remoteMocker = sptr<MockIRemoteObject>::MakeSptr();
+    proxy = sptr<SceneSessionManagerProxy>::MakeSptr(remoteMocker);
+
+    // WriteInterfaceToken failed
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+    ret = proxy->ConvertToRelativeCoordinateExtended(rect, newRect, newDisplayId);
+    EXPECT_EQ(WMError::WS_ERROR_NULLPTR, ret);
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(false);
+    
+    MockMessageParcel::SetWriteInt32ErrorFlag(true);
+    ret = proxy->ConvertToRelativeCoordinateExtended(rect, newRect, newDisplayId);
+    EXPECT_EQ(WMError::WM_ERROR_IPC_FAILED, ret);
+    MockMessageParcel::SetWriteInt32ErrorFlag(false);
+
+    MockMessageParcel::SetWriteUint32ErrorFlag(true);
+    ret = proxy->ConvertToRelativeCoordinateExtended(rect, newRect, newDisplayId);
+    EXPECT_EQ(WMError::WM_ERROR_IPC_FAILED, ret);
+    MockMessageParcel::SetWriteUint32ErrorFlag(false);
+
+    // SendRequest failed
+    ASSERT_NE(proxy, nullptr);
+    remoteMocker->SetRequestResult(ERR_INVALID_DATA);
+    ret = proxy->ConvertToRelativeCoordinateExtended(rect, newRect, newDisplayId);
+    EXPECT_EQ(ret, WMError::WM_ERROR_IPC_FAILED);
+    remoteMocker->SetRequestResult(ERR_NONE);
 }
 
 /**

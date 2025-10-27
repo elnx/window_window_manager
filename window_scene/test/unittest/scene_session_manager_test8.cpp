@@ -416,6 +416,13 @@ HWTEST_F(SceneSessionManagerTest8, UpdateSubWindowVisibility, TestSize.Level1)
     sceneSession2->SetParentSession(sceneSession2);
     EXPECT_EQ(1998, sceneSession2->GetParentSession()->GetWindowId());
     ssm_->sceneSessionMap_.emplace(0, sceneSession2);
+    sceneSession2->property_->SetWindowType(WindowType::WINDOW_TYPE_FLOAT);
+    struct RSSurfaceNodeConfig config;
+    sceneSession2->surfaceNode_ = RSSurfaceNode::Create(config);
+    ASSERT_NE(sceneSession2->surfaceNode_, nullptr);
+    sceneSession2->surfaceNode_->id_ = 0;
+    sceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    currVisibleData.push_back(std::make_pair(0, WindowVisibilityState::WINDOW_VISIBILITY_STATE_NO_OCCLUSION));
     ssm_->UpdateSubWindowVisibility(
         sceneSession, visibleState, visibilityChangeInfo, windowVisibilityInfos, visibilityInfo, currVisibleData);
 }
@@ -1095,10 +1102,11 @@ HWTEST_F(SceneSessionManagerTest8, PackWindowPropertyChangeInfo01, TestSize.Leve
     sceneSession1->GetSessionProperty()->SetDisplayId(0);
     sceneSession1->GetSessionProperty()->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
     sceneSession1->SetFloatingScale(1.0f);
+    sceneSession1->SetIsMidScene(true);
 
     std::unordered_map<WindowInfoKey, WindowChangeInfoType> windowPropertyChangeInfo;
     ssm_->PackWindowPropertyChangeInfo(sceneSession1, windowPropertyChangeInfo);
-    EXPECT_EQ(windowPropertyChangeInfo.size(), 9);
+    EXPECT_EQ(windowPropertyChangeInfo.size(), 10);
 }
 
 /**

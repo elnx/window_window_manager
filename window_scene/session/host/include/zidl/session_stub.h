@@ -54,6 +54,7 @@ private:
     int HandleGetGlobalMaximizeMode(MessageParcel& data, MessageParcel& reply);
     int HandleNeedAvoid(MessageParcel& data, MessageParcel& reply);
     int HandleGetAvoidAreaByType(MessageParcel& data, MessageParcel& reply);
+    int HandleGetAvoidAreaByTypeIgnoringVisibility(MessageParcel& data, MessageParcel& reply);
     int HandleGetAllAvoidAreas(MessageParcel& data, MessageParcel& reply);
     int HandleGetTargetOrientationConfigInfo(MessageParcel& data, MessageParcel& reply);
     int HandleSetAspectRatio(MessageParcel& data, MessageParcel& reply);
@@ -182,6 +183,11 @@ private:
 
     // Compatible Mode
     int HandleNotifyIsFullScreenInForceSplitMode(MessageParcel& data, MessageParcel& reply);
+    
+    int HandleRestartApp(MessageParcel& data, MessageParcel& reply);
+
+    // Window Event
+    int HandleSendCommonEvent(MessageParcel& data, MessageParcel& reply);
 };
 } // namespace OHOS::Rosen
 

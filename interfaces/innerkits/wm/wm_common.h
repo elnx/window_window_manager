@@ -90,6 +90,22 @@ constexpr uint32_t SIDEBAR_SNAPSHOT_MASKCOLOR_DARK = 0xff414141;
  */
 constexpr float COMPACT_SIMULATION_SCALE_DPI = 3.25f;
 constexpr float COMPACT_NORMAL_SCALE = 1.0f;
+
+/*
+ * Window outline
+ */
+constexpr uint32_t OUTLINE_COLOR_DEFAULT = 0xff64bb5c; // Default color, ARGB format.
+constexpr uint32_t OUTLINE_WIDTH_MIN = 1; // vp
+constexpr uint32_t OUTLINE_WIDTH_DEFAULT = 4; // vp
+constexpr uint32_t OUTLINE_WIDTH_MAX = 8; // vp
+constexpr uint32_t OUTLINE_FOR_WINDOW_MAX_NUM = 256; // Up to 256 windows can show simultaneously.
+constexpr uint32_t OUTLINE_COLOR_OPAQUE_OFFSET = 24; // Shift right 24 bits.
+constexpr uint32_t OUTLINE_COLOR_OPAQUE = 0xff; // Color opaque byte.
+
+/*
+ * Sub Window
+ */
+constexpr uint32_t MAX_SUB_WINDOW_LEVEL = 10;
 }
 
 /**
@@ -359,6 +375,7 @@ enum class WMError : int32_t {
     WM_ERROR_FB_RESTORE_MAIN_WINDOW_FAILED,
     WM_ERROR_FB_UPDATE_TEMPLATE_TYPE_DENIED,
     WM_ERROR_FB_UPDATE_STATIC_TEMPLATE_DENIED,
+    WM_ERROR_INVALID_WINDOW_TYPE,
 };
 
 /**
@@ -398,6 +415,7 @@ enum class WmErrorCode : int32_t {
     WM_ERROR_FB_RESTORE_MAIN_WINDOW_FAILED = 1300026,
     WM_ERROR_FB_UPDATE_TEMPLATE_TYPE_DENIED = 1300027,
     WM_ERROR_FB_UPDATE_STATIC_TEMPLATE_DENIED = 1300028,
+    WM_ERROR_INVALID_WINDOW_TYPE = 1300029,
 };
 
 /**
@@ -558,6 +576,7 @@ enum class WindowSizeChangeReason : uint32_t {
     SCREEN_RELATIVE_POSITION_CHANGE,
     ROOT_SCENE_CHANGE,
     SNAPSHOT_ROTATION = 37,
+    SCENE_WITH_ANIMATION,
     FULL_SCREEN_IN_FORCE_SPLIT,
     END,
 };
@@ -1201,6 +1220,7 @@ enum class UIExtensionUsage : uint32_t {
 struct ExtensionWindowEventInfo {
     int32_t persistentId = 0;
     int32_t pid = -1;
+    int64_t startModalExtensionTimeStamp = -1;
     Rect windowRect { 0, 0, 0, 0 }; // Calculated from global rect and UIExtension windowRect
     Rect uiExtRect { 0, 0, 0, 0 };  // Transferred from arkUI
     bool hasUpdatedRect = false;
@@ -1609,6 +1629,15 @@ enum class PiPState : int32_t {
 };
 
 /**
+ * @brief Enumerates picture in picture screen status.
+ */
+enum class PiPScreenStatus : int32_t {
+    STATUS_UNKNOWN = -1,
+    STATUS_FOREGROUND = 0,
+    STATUS_SIDEBAR = 1,
+};
+
+/**
  * @brief Enumerates picture in picture control status.
  */
 enum class PiPControlStatus : int32_t {
@@ -1786,6 +1815,14 @@ struct VsyncCallback {
     OnCallback onCallback;
 };
 
+/**
+ * @brief Enumerates window size unit type.
+ */
+enum class PixelUnit : uint32_t {
+    PX = 0, // Physical pixel
+    VP = 1, // Virtual pixel
+};
+
 struct WindowLimits {
     uint32_t maxWidth_ = static_cast<uint32_t>(INT32_MAX); // The width and height are no larger than INT32_MAX.
     uint32_t maxHeight_ = static_cast<uint32_t>(INT32_MAX);
@@ -1794,6 +1831,7 @@ struct WindowLimits {
     float maxRatio_ = FLT_MAX;
     float minRatio_ = 0.0f;
     float vpRatio_ = 1.0f;
+    PixelUnit pixelUnit_ = PixelUnit::PX;
 
     WindowLimits() {}
     WindowLimits(uint32_t maxWidth, uint32_t maxHeight, uint32_t minWidth, uint32_t minHeight, float maxRatio,
@@ -1802,6 +1840,10 @@ struct WindowLimits {
     WindowLimits(uint32_t maxWidth, uint32_t maxHeight, uint32_t minWidth, uint32_t minHeight, float maxRatio,
         float minRatio, float vpRatio) : maxWidth_(maxWidth), maxHeight_(maxHeight), minWidth_(minWidth),
         minHeight_(minHeight), maxRatio_(maxRatio), minRatio_(minRatio), vpRatio_(vpRatio) {}
+    WindowLimits(uint32_t maxWidth, uint32_t maxHeight, uint32_t minWidth, uint32_t minHeight, float maxRatio,
+        float minRatio, float vpRatio, PixelUnit pixelUnit) : maxWidth_(maxWidth), maxHeight_(maxHeight),
+        minWidth_(minWidth), minHeight_(minHeight), maxRatio_(maxRatio), minRatio_(minRatio), vpRatio_(vpRatio),
+        pixelUnit_(pixelUnit) {}
 
     void Clip(uint32_t clipWidth, uint32_t clipHeight)
     {
@@ -1837,13 +1879,27 @@ struct WindowLimits {
         return minWidth_ <= maxWidth_ && minHeight_ <= maxHeight_;
     }
 
+    static const WindowLimits DEFAULT_VP_LIMITS()
+    {
+        return {
+            static_cast<uint32_t>(INT32_MAX),  // maxWidth
+            static_cast<uint32_t>(INT32_MAX),  // maxHeight
+            1,                                 // minWidth
+            1,                                 // minHeight
+            FLT_MAX,                           // maxRatio
+            0.0f,                              // minRatio
+            1.0f,                              // vpRatio
+            PixelUnit::VP                      // pixelUnit
+        };
+    }
+
     std::string ToString() const
     {
         constexpr int precision = 6;
         std::ostringstream oss;
         oss << "[" << maxWidth_ << " " << maxHeight_ << " " << minWidth_ << " " << minHeight_
             << " " << std::fixed << std::setprecision(precision) << maxRatio_ << " " << minRatio_
-            << " " << vpRatio_ << "]";
+            << " " << vpRatio_ << " " << static_cast<uint32_t>(pixelUnit_) << "]";
         return oss.str();
     }
 };
@@ -2535,6 +2591,11 @@ struct KeyboardEffectOption : public Parcelable {
     KeyboardGradientMode gradientMode_ = KeyboardGradientMode::NONE;
     uint32_t blurHeight_ = 0;
 
+    KeyboardEffectOption() {}
+    KeyboardEffectOption(KeyboardViewMode viewMode, KeyboardFlowLightMode flowLightMode,
+        KeyboardGradientMode gradientMode, uint32_t blurHeight) : viewMode_(viewMode), flowLightMode_(flowLightMode),
+        gradientMode_(gradientMode), blurHeight_(blurHeight) {}
+
     virtual bool Marshalling(Parcel& parcel) const override
     {
         return (parcel.WriteUint32(static_cast<uint32_t>(viewMode_)) &&
@@ -2718,6 +2779,8 @@ enum class WindowInfoKey : int32_t {
     WINDOW_RECT = 1 << 6,
     WINDOW_MODE = 1 << 7,
     FLOATING_SCALE = 1 << 8,
+    MID_SCENE = 1 << 9,
+    WINDOW_GLOBAL_RECT = 1 << 10,
 };
 
 /**
@@ -3055,6 +3118,168 @@ enum class RequestResultCode: uint32_t {
     INIT = 0,
     SUCCESS = 1,
     FAIL,
+};
+
+/**
+ * @brief The type of outline.
+ */
+enum class OutlineType: uint32_t {
+    OUTLINE_FOR_UNDEFINED = 0, // Invalid outline type
+    OUTLINE_FOR_SCREEN,        // Update outline for screen
+    OUTLINE_FOR_SCREEN_RECT,   // Update outline for a rect of a screen
+    OUTLINE_FOR_WINDOW         // Update outline for windows
+};
+
+/**
+ * @brief The shape of outline.
+ */
+enum class OutlineShape: uint32_t {
+    OUTLINE_SHAPE_RECTANGLE,
+    OUTLINE_SHAPE_FOUR_CORNERS,
+    OUTLINE_SHAPE_END
+};
+
+/**
+ * @brief Outline style params.
+ */
+struct OutlineStyleParams {
+    uint32_t outlineColor_ = OUTLINE_COLOR_DEFAULT; // Can not be transparent.
+    uint32_t outlineWidth_ = OUTLINE_WIDTH_DEFAULT; // Valid range: [1vp, 8vp].
+    OutlineShape outlineShape_ = OutlineShape::OUTLINE_SHAPE_FOUR_CORNERS;
+
+    bool operator == (const OutlineStyleParams& a) const
+    {
+        return outlineColor_ == a.outlineColor_ && outlineWidth_ == a.outlineWidth_ && outlineShape_ == a.outlineShape_;
+    }
+    inline std::string ToString() const
+    {
+        std::ostringstream oss;
+        oss << "[ color: " << outlineColor_ << ", width: " << outlineWidth_ << "vp, shape: ";
+        oss << static_cast<uint32_t>(outlineShape_) << " ]";
+        return oss.str();
+    }
+};
+
+/**
+ * @brief Outline params.
+ */
+struct OutlineParams : public Parcelable {
+    OutlineType type_ = OutlineType::OUTLINE_FOR_UNDEFINED; // Update outline for what kind of area.
+    DisplayId displayId_ = DISPLAY_ID_INVALID; // Indicates the displayId of the screen that needs outline.
+    Rect rect_;                                // Indicates the rect of a screen that needs outline.
+    std::vector<int32_t> persistentIds_;       // Indicates which windows need outline.
+    OutlineStyleParams outlineStyleParams_;    // Indicates the style of a outline.
+
+    bool Marshalling(Parcel& parcel) const override
+    {
+        if (!parcel.WriteUint32(static_cast<uint32_t>(type_))) {
+            return false;
+        }
+
+        if (!parcel.WriteUint64(static_cast<uint64_t>(displayId_))) {
+            return false;
+        }
+
+        if (!parcel.WriteInt32(rect_.posX_) || !parcel.WriteInt32(rect_.posY_) ||
+            !parcel.WriteUint32(rect_.width_) || !parcel.WriteUint32(rect_.height_)) {
+            return false;
+        }
+
+        uint32_t size = static_cast<uint32_t>(persistentIds_.size());
+        if (size > OUTLINE_FOR_WINDOW_MAX_NUM || !parcel.WriteUint32(size)) {
+            return false;
+        }
+
+        for (const auto id : persistentIds_) {
+            if (!parcel.WriteInt32(id)) {
+                return false;
+            }
+        }
+
+        if (!parcel.WriteUint32(outlineStyleParams_.outlineColor_) ||
+            !parcel.WriteUint32(outlineStyleParams_.outlineWidth_) ||
+            !parcel.WriteUint32(static_cast<uint32_t>(outlineStyleParams_.outlineShape_))) {
+            return false;
+        }
+        return true;
+    }
+
+    static OutlineParams* Unmarshalling(Parcel& parcel)
+    {
+        std::unique_ptr<OutlineParams> params = std::make_unique<OutlineParams>();
+
+        uint32_t type = 0;
+        if (!parcel.ReadUint32(type)) {
+            return nullptr;
+        }
+        params->type_ = static_cast<OutlineType>(type);
+
+        uint64_t displayId = 0;
+        if (!parcel.ReadUint64(displayId)) {
+            return nullptr;
+        }
+        params->displayId_ = static_cast<DisplayId>(displayId);
+
+        if (!parcel.ReadInt32(params->rect_.posX_) || !parcel.ReadInt32(params->rect_.posY_) ||
+            !parcel.ReadUint32(params->rect_.width_) || !parcel.ReadUint32(params->rect_.height_)) {
+            return nullptr;
+        }
+
+        uint32_t size = 0;
+        if (!parcel.ReadUint32(size) || size > OUTLINE_FOR_WINDOW_MAX_NUM) {
+            return nullptr;
+        }
+        for (uint32_t i = 0; i < size; i++) {
+            int32_t persistentId = 0;
+            if (!parcel.ReadInt32(persistentId)) {
+                return nullptr;
+            }
+            params->persistentIds_.push_back(persistentId);
+        }
+
+        if (!parcel.ReadUint32(params->outlineStyleParams_.outlineColor_) ||
+            !parcel.ReadUint32(params->outlineStyleParams_.outlineWidth_)) {
+            return nullptr;
+        }
+
+        uint32_t outlineShape = 0;
+        if (!parcel.ReadUint32(outlineShape)) {
+            return nullptr;
+        }
+        params->outlineStyleParams_.outlineShape_ = static_cast<OutlineShape>(outlineShape);
+        return params.release();
+    }
+
+    inline std::string ToString() const
+    {
+        std::ostringstream oss;
+        oss << "Outline params: type=" << static_cast<uint32_t>(type_) << ", displayId=" << displayId_ << ", ";
+        oss << "rect=[" << rect_.posX_ << ", " << rect_.posY_ << ", " << rect_.width_ << ", " << rect_.height_ << "], ";
+        oss << "windowIdList=[ ";
+        for (const auto id : persistentIds_) {
+            oss << id << ", ";
+        }
+        oss << "], outlineStyleParams=";
+        return oss.str() + outlineStyleParams_.ToString();
+    }
+};
+
+/**
+ * @enum WaterfallResidentState
+ * @brief Represents the resident (persistent) state control of the waterfall layout.
+ */
+enum class WaterfallResidentState : uint32_t {
+    /** The resident state and the current waterfall state remain unchanged. */
+    UNCHANGED = 0,
+
+    /** Enable the resident state and enter the waterfall layout. */
+    OPEN = 1,
+
+    /** Disable the resident state and exit the waterfall layout. */
+    CLOSE = 2,
+
+    /** Disable the resident state but keep the current waterfall layout state unchanged. */
+    CANCEL = 3,
 };
 }
 }

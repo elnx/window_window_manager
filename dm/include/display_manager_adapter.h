@@ -59,9 +59,9 @@ private:
 class DisplayManagerAdapter : public BaseAdapter {
 WM_DECLARE_SINGLE_INSTANCE(DisplayManagerAdapter);
 public:
-    virtual sptr<DisplayInfo> GetDefaultDisplayInfo();
+    virtual sptr<DisplayInfo> GetDefaultDisplayInfo(int32_t userId = CONCURRENT_USER_ID_DEFAULT);
     virtual sptr<DisplayInfo> GetDisplayInfoByScreenId(ScreenId screenId);
-    virtual std::vector<DisplayId> GetAllDisplayIds();
+    virtual std::vector<DisplayId> GetAllDisplayIds(int32_t userId = CONCURRENT_USER_ID_DEFAULT);
     virtual std::shared_ptr<Media::PixelMap> GetDisplaySnapshot(DisplayId displayId,
         DmErrorCode* errorCode = nullptr, bool isUseDma = false, bool isCaptureFullOfScreen = false);
     virtual std::vector<std::shared_ptr<Media::PixelMap>> GetDisplayHDRSnapshot(DisplayId displayId,
@@ -120,6 +120,7 @@ public:
     virtual sptr<DisplayInfo> GetPrimaryDisplayInfo();
     virtual DMError GetScreenAreaOfDisplayArea(DisplayId displayId, const DMRect& displayArea,
         ScreenId& screenId, DMRect& screenArea);
+    virtual DMError GetBrightnessInfo(DisplayId displayId, ScreenBrightnessInfo& brightnessInfo);
     virtual bool SetVirtualScreenAsDefault(ScreenId screenId);
     virtual DisplayId GetPrimaryDisplayId();
     
@@ -143,7 +144,7 @@ public:
     virtual bool SetSpecifiedScreenPower(ScreenId screenId, ScreenPowerState state, PowerStateChangeReason reason);
     virtual bool SetScreenPowerForAll(ScreenPowerState state, PowerStateChangeReason reason);
     virtual ScreenPowerState GetScreenPower(ScreenId dmsScreenId);
-    virtual DMError SetOrientation(ScreenId screenId, Orientation orientation);
+    virtual DMError SetOrientation(ScreenId screenId, Orientation orientation, bool isFromNapi);
     virtual sptr<ScreenGroupInfo> GetScreenGroupInfoById(ScreenId screenId);
     virtual DMError GetAllScreenInfos(std::vector<sptr<ScreenInfo>>& screenInfos);
     virtual DMError MakeMirror(ScreenId mainScreenId, std::vector<ScreenId> mirrorScreenId, ScreenId& screenGroupId,

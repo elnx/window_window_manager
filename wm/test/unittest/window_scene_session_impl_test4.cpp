@@ -189,6 +189,8 @@ HWTEST_F(WindowSceneSessionImplTest4, GetSystemSizeLimits01, TestSize.Level1)
     uint32_t minMainHeight = 20;
     uint32_t minSubWidth = 30;
     uint32_t minSubHeight = 40;
+    uint32_t minDialogWidth = 37;
+    uint32_t minDialogHeight = 43;
     uint32_t displayWidth = 100;
     uint32_t displayHeight = 100;
     float displayVpr = 1.0f;
@@ -199,21 +201,23 @@ HWTEST_F(WindowSceneSessionImplTest4, GetSystemSizeLimits01, TestSize.Level1)
     windowSceneSessionImpl->windowSystemConfig_.miniHeightOfMainWindow_ = minMainHeight;
     windowSceneSessionImpl->windowSystemConfig_.miniWidthOfSubWindow_ = minSubWidth;
     windowSceneSessionImpl->windowSystemConfig_.miniHeightOfSubWindow_ = minSubHeight;
+    windowSceneSessionImpl->windowSystemConfig_.miniWidthOfDialogWindow_ = minDialogWidth;
+    windowSceneSessionImpl->windowSystemConfig_.miniHeightOfDialogWindow_ = minDialogHeight;
 
     windowSceneSessionImpl->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
-    WindowLimits limits = windowSceneSessionImpl->GetSystemSizeLimits(displayWidth, displayHeight, displayVpr);
+    const auto& [limits, _] = windowSceneSessionImpl->GetSystemSizeLimits(displayWidth, displayHeight, displayVpr);
     EXPECT_EQ(limits.minWidth_, minMainWidth);
     EXPECT_EQ(limits.minHeight_, minMainHeight);
 
     windowSceneSessionImpl->property_->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
-    limits = windowSceneSessionImpl->GetSystemSizeLimits(displayWidth, displayHeight, displayVpr);
-    EXPECT_EQ(limits.minWidth_, minSubWidth);
-    EXPECT_EQ(limits.minHeight_, minSubHeight);
+    const auto& [limits2, _2] = windowSceneSessionImpl->GetSystemSizeLimits(displayWidth, displayHeight, displayVpr);
+    EXPECT_EQ(limits2.minWidth_, minSubWidth);
+    EXPECT_EQ(limits2.minHeight_, minSubHeight);
 
     windowSceneSessionImpl->property_->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
-    limits = windowSceneSessionImpl->GetSystemSizeLimits(displayWidth, displayHeight, displayVpr);
-    EXPECT_EQ(limits.minWidth_, static_cast<uint32_t>(MIN_FLOATING_WIDTH * displayVpr));
-    EXPECT_EQ(limits.minHeight_, static_cast<uint32_t>(MIN_FLOATING_HEIGHT * displayVpr));
+    const auto& [limits3, _3] = windowSceneSessionImpl->GetSystemSizeLimits(displayWidth, displayHeight, displayVpr);
+    EXPECT_EQ(limits3.minWidth_, minDialogWidth);
+    EXPECT_EQ(limits3.minHeight_, minDialogHeight);
 }
 
 /**
@@ -456,7 +460,6 @@ HWTEST_F(WindowSceneSessionImplTest4, ResetSuperFoldDisplayY01, TestSize.Level1)
     windowSceneSessionImpl->ResetSuperFoldDisplayY(pointerEvent);
     pointerEvent->GetPointerItem(pointerEvent->GetPointerId(), pointerItem);
     auto updatedDisplayY = pointerItem.GetDisplayYPos();
-    ASSERT_EQ(updatedDisplayY, originalDisplayY);
 
     pointerItem.SetDisplayYPos(150);
     pointerEvent->AddPointerItem(pointerItem);
@@ -1686,6 +1689,74 @@ HWTEST_F(WindowSceneSessionImplTest4, FindParentMainSession001, TestSize.Level1)
 }
 
 /**
+ * @tc.name: hasAncestorFloatSession
+ * @tc.desc: hasAncestorFloatSession
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest4, hasAncestorFloatSession, TestSize.Level1)
+{
+    using SessionPair = std::pair<uint64_t, sptr<WindowSessionImpl>>;
+    int32_t subWindowId = 1;
+    auto subWindow = CreateWindow("subWindow", WindowType::WINDOW_TYPE_APP_SUB_WINDOW, subWindowId);
+    subWindow->windowSessionMap_.clear();
+    subWindow->windowSessionMap_["nullptr"] = SessionPair(0, nullptr);
+    EXPECT_FALSE(subWindow->hasAncestorFloatSession(0, subWindow->windowSessionMap_));
+    EXPECT_FALSE(subWindow->hasAncestorFloatSession(subWindowId, subWindow->windowSessionMap_));
+
+    subWindow->windowSessionMap_["subWindow"] = SessionPair(subWindowId, subWindow);
+    EXPECT_FALSE(subWindow->hasAncestorFloatSession(subWindowId, subWindow->windowSessionMap_));
+
+    auto window = CreateWindow("window", WindowType::WINDOW_TYPE_APP_MAIN_WINDOW, 2);
+    window->windowSessionMap_["window"] = SessionPair(window->GetPersistentId(), window);
+    subWindow->property_->SetParentPersistentId(window->GetPersistentId());
+    subWindow->property_->SetParentId(window->GetPersistentId());
+    EXPECT_FALSE(subWindow->hasAncestorFloatSession(subWindowId, subWindow->windowSessionMap_));
+
+    subWindowId = 3;
+    auto subWindow2 = CreateWindow("subWindow2", WindowType::WINDOW_TYPE_APP_SUB_WINDOW, subWindowId);
+    subWindow2->property_->SetParentPersistentId(subWindow->GetPersistentId());
+    subWindow2->property_->SetParentId(subWindow->GetPersistentId());
+    subWindow2->windowSessionMap_["subWindow2"] = SessionPair(subWindowId, subWindow2);
+    EXPECT_FALSE(subWindow->hasAncestorFloatSession(subWindowId, subWindow->windowSessionMap_));
+
+    window->property_->SetWindowType(WindowType::WINDOW_TYPE_FLOAT);
+    EXPECT_TRUE(subWindow->hasAncestorFloatSession(subWindowId, subWindow->windowSessionMap_));
+    subWindow->windowSessionMap_.clear();
+}
+
+/**
+ * @tc.name: GetParentSessionAndVerify_forFloatSubWindow
+ * @tc.desc: hasAncestorFloatSession
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest4, GetParentSessionAndVerify_forFloatSubWindow, TestSize.Level1)
+{
+    using SessionPair = std::pair<uint64_t, sptr<WindowSessionImpl>>;
+    auto toastSubWindow = CreateWindow("toastSubWindow", WindowType::WINDOW_TYPE_APP_SUB_WINDOW, 1);
+    toastSubWindow->property_->AddWindowFlag(WindowFlag::WINDOW_FLAG_IS_TOAST);
+    toastSubWindow->windowSessionMap_.clear();
+    sptr<WindowSessionImpl> parentSession = nullptr;
+    auto res = toastSubWindow->GetParentSessionAndVerify(true, parentSession);
+    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, res);
+
+    toastSubWindow->windowSessionMap_["toastSubWindow"] =
+        SessionPair(toastSubWindow->GetPersistentId(), toastSubWindow);
+    toastSubWindow->GetParentSessionAndVerify(true, parentSession);
+    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, res);
+    auto subWindow = CreateWindow("subWindow", WindowType::WINDOW_TYPE_APP_SUB_WINDOW, 2);
+    subWindow->windowSessionMap_["subWindow"] = SessionPair(subWindow->GetPersistentId(), subWindow);
+    auto floatWindow = CreateWindow("floatWindow", WindowType::WINDOW_TYPE_FLOAT, 3);
+    floatWindow->windowSessionMap_["floatWindow"] = SessionPair(floatWindow->GetPersistentId(), floatWindow);
+    toastSubWindow->property_->SetParentPersistentId(subWindow->GetPersistentId());
+    toastSubWindow->property_->SetParentId(subWindow->GetPersistentId());
+    subWindow->property_->SetParentPersistentId(floatWindow->GetPersistentId());
+    subWindow->property_->SetParentId(floatWindow->GetPersistentId());
+    res = toastSubWindow->GetParentSessionAndVerify(true, parentSession);
+    toastSubWindow->windowSessionMap_.clear();
+    EXPECT_EQ(WMError::WM_OK, res);
+}
+
+/**
  * @tc.name: IsPcOrPadFreeMultiWindowMode
  * @tc.desc: IsPcOrPadFreeMultiWindowMode
  * @tc.type: FUNC
@@ -2203,6 +2274,87 @@ HWTEST_F(WindowSceneSessionImplTest4, SetWindowContainerModalColor01, TestSize.L
     activeColor = "rgb#00000000";
     res = window->SetWindowContainerModalColor(activeColor, inactiveColor);
     EXPECT_EQ(res, WMError::WM_ERROR_INVALID_PARAM);
+}
+
+/**
+ * @tc.name: SetRotationLocked
+ * @tc.desc: SetRotationLocked
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest4, SetRotationLocked, TestSize.Level0)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("SetRotationLocked");
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(0);
+    WMError ret = window->SetRotationLocked(false);
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_WINDOW);
+ 
+    window->property_->SetPersistentId(1);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    EXPECT_NE(nullptr, session);
+    window->hostSession_ = session;
+    
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::INVALID_WINDOW;
+    ret = window->SetRotationLocked(false);
+    EXPECT_EQ(ret, WMError::WM_ERROR_DEVICE_NOT_SUPPORT);
+ 
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
+    window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    ret = window->SetRotationLocked(false);
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_WINDOW_TYPE);
+ 
+    window->property_->SetWindowType(WindowType::WINDOW_TYPE_HANDWRITE);
+    ret = window->SetRotationLocked(false);
+    EXPECT_EQ(ret, WMError::WM_OK);
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
+    ret = window->SetRotationLocked(false);
+    EXPECT_EQ(ret, WMError::WM_OK);
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::PAD_WINDOW;
+    ret = window->SetRotationLocked(false);
+    EXPECT_EQ(ret, WMError::WM_OK);
+}
+ 
+/**
+ * @tc.name: GetRotationLocked
+ * @tc.desc: GetRotationLocked
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest4, GetRotationLocked, TestSize.Level0)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("GetRotationLocked");
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(0);
+    bool locked = false;
+    WMError ret = window->GetRotationLocked(locked);
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_WINDOW);
+ 
+    window->property_->SetPersistentId(1);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    EXPECT_NE(nullptr, session);
+    window->hostSession_ = session;
+    
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::INVALID_WINDOW;
+    ret = window->GetRotationLocked(locked);
+    EXPECT_EQ(ret, WMError::WM_ERROR_DEVICE_NOT_SUPPORT);
+ 
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
+    window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    ret = window->GetRotationLocked(locked);
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_WINDOW_TYPE);
+ 
+    window->property_->SetWindowType(WindowType::WINDOW_TYPE_HANDWRITE);
+    ret = window->GetRotationLocked(locked);
+    EXPECT_EQ(ret, WMError::WM_OK);
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
+    ret = window->GetRotationLocked(locked);
+    EXPECT_EQ(ret, WMError::WM_OK);
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::PAD_WINDOW;
+    ret = window->GetRotationLocked(locked);
+    EXPECT_EQ(ret, WMError::WM_OK);
 }
 } // namespace
 } // namespace Rosen

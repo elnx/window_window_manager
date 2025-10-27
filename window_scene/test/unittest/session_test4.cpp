@@ -596,7 +596,8 @@ HWTEST_F(WindowSessionTest4, SetRaiseToAppTopForPointDownFunc, TestSize.Level1)
     session_->UnregisterSessionChangeListeners();
     session_->SetSessionStateChangeNotifyManagerListener(nullptr);
     session_->SetSessionInfoChangeNotifyManagerListener(nullptr);
-    session_->NotifyFocusStatus(true);
+    auto info = sptr<FocusNotifyInfo>::MakeSptr();
+    session_->NotifyFocusStatus(info, true);
 
     session_->SetRequestFocusStatusNotifyManagerListener(nullptr);
     session_->SetNotifyUIRequestFocusFunc(nullptr);
@@ -719,6 +720,42 @@ HWTEST_F(WindowSessionTest4, SetBackPressedListenser, TestSize.Level1)
 }
 
 /**
+ * @tc.name: SetRestartAppListener
+ * @tc.desc: SetRestartAppListener Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest4, SetRestartAppListener, TestSize.Level1)
+{
+    ASSERT_NE(session_, nullptr);
+    int32_t result = 0;
+    session_->SetRestartAppListener([&result](const SessionInfo& info, int32_t callingPid) {
+        result = 1;
+    });
+    usleep(waitSyncInNs_);
+    SessionInfo info;
+    int32_t callingPid = 0;
+    session_->restartAppFunc_(info, callingPid);
+    ASSERT_EQ(result, 1);
+}
+
+/**
+ * @tc.name: NotifyRestart
+ * @tc.desc: NotifyRestart Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest4, NotifyRestart, TestSize.Level1)
+{
+    SessionInfo info;
+    info.bundleName_ = "bundleName_";
+    info.moduleName_ = "moduleName_";
+    info.abilityName_ = "abilityName_";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    sceneSession->NotifyRestart();
+    ASSERT_NE(nullptr, sceneSession);
+}
+
+/**
  * @tc.name: SetUpdateSessionIconListener
  * @tc.desc: SetUpdateSessionIconListener Test
  * @tc.type: FUNC
@@ -778,6 +815,20 @@ HWTEST_F(WindowSessionTest4, NotifySessionInfoLockedStateChange, TestSize.Level1
     session_->NotifySessionInfoLockedStateChange(true);
 
     WLOGFI("NotifySessionInfoLockedStateChange end!");
+}
+
+/**
+ * @tc.name: SetCallingSessionIdSessionListenser
+ * @tc.desc: SetCallingSessionIdSessionListenser Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest4, SetCallingSessionIdSessionListenser, TestSize.Level1)
+{
+    WLOGFI("SetCallingSessionIdSessionListenser begin!");
+    ASSERT_NE(session_, nullptr);
+    ProcessCallingSessionIdChangeFunc func;
+    session_->SetCallingSessionIdSessionListenser(std::move(func));
+    WLOGFI("SetCallingSessionIdSessionListenser end!");
 }
 
 /**
@@ -1550,6 +1601,25 @@ HWTEST_F(WindowSessionTest4, SetIsShowDecorInFreeMultiWindow01, TestSize.Level1)
 }
 
 /**
+ * @tc.name: UpdateRect
+ * @tc.desc: Test Case UpdateRect
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest4, UpdateRect, TestSize.Level1)
+{
+    WSRect rect;
+    SizeChangeReason reason = SizeChangeReason::SCENE_WITH_ANIMATION;
+    std::shared_ptr<RSTransaction> rsTransaction = std::make_shared<RSTransaction>();
+    std::shared_ptr<AvoidArea> avoidArea = std::make_shared<AvoidArea>();
+    session_->state_ = SessionState::STATE_CONNECT;
+    sptr<SessionStageMocker> mockSessionStage = sptr<SessionStageMocker>::MakeSptr();
+    ASSERT_NE(nullptr, mockSessionStage);
+    session_->sessionStage_ = mockSessionStage;
+    WSError res = session_->UpdateRect(rect, reason, "UpdateRect", rsTransaction);
+    ASSERT_EQ(WSError::WS_OK, res);
+}
+
+/**
  * @tc.name: SetIsShowDecorInFreeMultiWindow 02
  * @tc.desc: Test Case SetIsShowDecorInFreeMultiWindow 02
  * @tc.type: FUNC
@@ -1567,6 +1637,83 @@ HWTEST_F(WindowSessionTest4, SetIsShowDecorInFreeMultiWindow02, TestSize.Level1)
     session_->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_END);
     WSError result02 = session_->SetIsShowDecorInFreeMultiWindow(isShow);
     EXPECT_EQ(result02, WSError::WS_OK);
+}
+
+/**
+ * @tc.name: UpdateSessionOutline
+ * @tc.desc: Test func UpdateSessionOutline
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest4, UpdateSessionOutline, TestSize.Level1)
+{
+    ASSERT_NE(session_, nullptr);
+
+    OutlineStyleParams defaultParams;
+    bool enabled = false;
+    session_->UpdateSessionOutline(enabled, defaultParams);
+    EXPECT_EQ(session_->isOutlineEnabled_, false);
+
+    enabled = true;
+    session_->UpdateSessionOutline(enabled, defaultParams);
+    EXPECT_EQ(session_->isOutlineEnabled_, true);
+
+    defaultParams.outlineColor_ = 0x00ffffff; // 0x00ffffff: color has no alpha byte.
+    session_->UpdateSessionOutline(enabled, defaultParams);
+    EXPECT_EQ(session_->outlineStyleParams_.outlineColor_, 0x00ffffff); // 0x00ffffff: color has no alpha byte.
+}
+
+/**
+ * @tc.name: SetOutlineParamsChangeCallback
+ * @tc.desc: Test func SetOutlineParamsChangeCallback
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest4, SetOutlineParamsChangeCallback, TestSize.Level1)
+{
+    ASSERT_NE(session_, nullptr);
+    session_->SetOutlineParamsChangeCallback(nullptr);
+    EXPECT_EQ(session_->outlineParamsChangeCallback_, nullptr);
+
+    auto func = [](bool enabled, const OutlineStyleParams& outlineStyleParams) {};
+    session_->SetOutlineParamsChangeCallback(std::move(func));
+    usleep(waitSyncInNs_);
+    EXPECT_NE(session_->outlineParamsChangeCallback_, nullptr);
+}
+
+/**
+ * @tc.name: UpdateSessionOutline01
+ * @tc.desc: Test func UpdateSessionOutline
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest4, UpdateSessionOutline01, TestSize.Level1)
+{
+    ASSERT_NE(session_, nullptr);
+    auto func = [](bool enabled, const OutlineStyleParams& outlineStyleParams) {};
+    session_->SetOutlineParamsChangeCallback(std::move(func));
+    usleep(waitSyncInNs_);
+    OutlineStyleParams defaultParams;
+    defaultParams.outlineColor_ = 0x000000ff; // 0x000000ff: color blue byte.
+    bool enabled = false;
+    session_->UpdateSessionOutline(enabled, defaultParams);
+    EXPECT_EQ(session_->outlineStyleParams_.outlineColor_, 0x000000ff); // 0x000000ff: color blue byte.
+}
+
+/**
+ * @tc.name: CheckEmptyKeyboardAvoidAreaIfNeeded 01
+ * @tc.desc: Test Case CheckEmptyKeyboardAvoidAreaIfNeeded 01
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest4, CheckEmptyKeyboardAvoidAreaIfNeeded01, TestSize.Level1)
+{
+    ASSERT_NE(session_, nullptr);
+    DisplayId displayId = 0;
+    session_->property_->SetDisplayId(displayId);
+    bool result = session_->CheckEmptyKeyboardAvoidAreaIfNeeded();
+    EXPECT_EQ(result, false);
+
+    displayId = 100;
+    session_->property_->SetDisplayId(displayId);
+    result = session_->CheckEmptyKeyboardAvoidAreaIfNeeded();
+    EXPECT_EQ(result, false);
 }
 } // namespace
 } // namespace Rosen

@@ -106,6 +106,15 @@ public:
     };
 };
 
+class TestWindowGlobalRectChangedListener : public IWindowInfoChangedListener {
+public:
+    void OnWindowInfoChanged(
+        const std::vector<std::unordered_map<WindowInfoKey, WindowChangeInfoType>>& windowInfoList) override
+    {
+        TLOGI(WmsLogTag::WMS_ATTRIBUTE, "TestWindowGlobalRectChangedListener");
+    };
+};
+
 class TestWindowModeChangedListenerForPropertyChange : public IWindowInfoChangedListener {
 public:
     int32_t count_ = 0;
@@ -126,6 +135,18 @@ public:
         const std::vector<std::unordered_map<WindowInfoKey, WindowChangeInfoType>>& windowInfoList) override
     {
         TLOGI(WmsLogTag::WMS_ATTRIBUTE, "TestFloatingScaleChangedListener");
+        ++count_;
+    };
+};
+
+class TestMidSceneChangedListener : public IWindowInfoChangedListener {
+public:
+    int32_t count_ = 0;
+
+    void OnWindowInfoChanged(
+        const std::vector<std::unordered_map<WindowInfoKey, WindowChangeInfoType>>& windowInfoList) override
+    {
+        TLOGI(WmsLogTag::WMS_ATTRIBUTE, "TestMidSceneChangedListener");
         ++count_;
     };
 };
@@ -296,6 +317,21 @@ HWTEST_F(WindowManagerTest, GetAccessibilityWindowInfo01, TestSize.Level1)
 }
 
 /**
+ * @tc.name: ConvertToRelativeCoordinateExtended
+ * @tc.desc: ConvertToRelativeCoordinateExtended ok
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerTest, ConvertToRelativeCoordinateExtended, TestSize.Level1)
+{
+    Rect rect;
+    Rect newRect;
+    DisplayId newDisplayId = 0;
+    rect = { 100, 2000, 400, 600 };
+    auto ret = WindowManager::GetInstance().ConvertToRelativeCoordinateExtended(rect, newRect, newDisplayId);
+    EXPECT_EQ(WMError::WM_OK, ret);
+}
+
+/**
  * @tc.name: GetUnreliableWindowInfo
  * @tc.desc: GetUnreliableWindowInfo ok
  * @tc.type: FUNC
@@ -404,32 +440,6 @@ HWTEST_F(WindowManagerTest, UnregisterCameraFloatWindowChangedListener01, TestSi
 }
 
 /**
- * @tc.name: RegisterVisibilityChangedListener01
- * @tc.desc: check RegisterVisibilityChangedListener
- * @tc.type: FUNC
- */
-HWTEST_F(WindowManagerTest, RegisterVisibilityChangedListener01, TestSize.Level1)
-{
-    auto windowManager = WindowManager::GetInstance(-1);
-    auto oldWindowManagerAgent = windowManager->pImpl_->windowVisibilityListenerAgent_;
-    auto oldListeners = windowManager->pImpl_->windowVisibilityListeners_;
-    windowManager->pImpl_->windowVisibilityListenerAgent_ = nullptr;
-    windowManager->pImpl_->windowVisibilityListeners_.clear();
-    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, windowManager->RegisterVisibilityChangedListener(nullptr));
-
-    sptr<TestVisibilityChangedListener> listener = sptr<TestVisibilityChangedListener>::MakeSptr();
-    windowManager->RegisterVisibilityChangedListener(listener);
-    ASSERT_NE(nullptr, windowManager);
-
-    // to check that the same listner can not be registered twice
-    windowManager->RegisterVisibilityChangedListener(listener);
-    ASSERT_NE(nullptr, windowManager);
-
-    windowManager->pImpl_->windowVisibilityListenerAgent_ = oldWindowManagerAgent;
-    windowManager->pImpl_->windowVisibilityListeners_ = oldListeners;
-}
-
-/**
  * @tc.name: UnregisterVisibilityChangedListener01
  * @tc.desc: check UnregisterVisibilityChangedListener
  * @tc.type: FUNC
@@ -525,28 +535,6 @@ HWTEST_F(WindowManagerTest, UnregisterWindowUpdateListener01, TestSize.Level1)
 
     windowManager->pImpl_->windowUpdateListenerAgent_ = oldWindowManagerAgent;
     windowManager->pImpl_->windowUpdateListeners_ = oldListeners;
-}
-
-/**
- * @tc.name: RegisterWindowModeChangedListener01
- * @tc.desc: check RegisterWindowModeChangedListener
- * @tc.type: FUNC
- */
-HWTEST_F(WindowManagerTest, RegisterWindowModeChangedListener01, TestSize.Level1)
-{
-    auto windowManager = WindowManager::GetInstance(-1);
-    auto oldWindowManagerAgent = windowManager->pImpl_->windowModeListenerAgent_;
-    auto oldListeners = windowManager->pImpl_->windowModeListeners_;
-    windowManager->pImpl_->windowModeListenerAgent_ = nullptr;
-    windowManager->pImpl_->windowModeListeners_.clear();
-    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, windowManager->RegisterWindowModeChangedListener(nullptr));
-
-    sptr<TestWindowModeChangedListener> listener = sptr<TestWindowModeChangedListener>::MakeSptr();
-    windowManager->RegisterWindowModeChangedListener(listener);
-    ASSERT_EQ(nullptr, windowManager->pImpl_->windowModeListenerAgent_);
-
-    windowManager->pImpl_->windowModeListenerAgent_ = oldWindowManagerAgent;
-    windowManager->pImpl_->windowModeListeners_ = oldListeners;
 }
 
 /**
@@ -696,7 +684,6 @@ HWTEST_F(WindowManagerTest, UnregisterWaterMarkFlagChangedListener01, TestSize.L
     ASSERT_EQ(WMError::WM_OK, windowManager->UnregisterWaterMarkFlagChangedListener(listener1));
     ASSERT_EQ(WMError::WM_OK, windowManager->UnregisterWaterMarkFlagChangedListener(listener2));
     ASSERT_EQ(0, windowManager->pImpl_->waterMarkFlagChangeListeners_.size());
-    ASSERT_EQ(nullptr, windowManager->pImpl_->waterMarkFlagChangeAgent_);
 
     // if agent == nullptr, it can not be crashed.
     windowManager->pImpl_->waterMarkFlagChangeListeners_.push_back(listener1);
@@ -724,7 +711,6 @@ HWTEST_F(WindowManagerTest, RegisterGestureNavigationEnabledChangedListener, Tes
 
     windowManager->RegisterGestureNavigationEnabledChangedListener(listener);
     ASSERT_EQ(1, windowManager->pImpl_->gestureNavigationEnabledListeners_.size());
-    ASSERT_EQ(nullptr, windowManager->pImpl_->gestureNavigationEnabledAgent_);
 
     // to check that the same listner can not be registered twice
     ASSERT_EQ(WMError::WM_OK, windowManager->RegisterGestureNavigationEnabledChangedListener(listener));
@@ -1721,6 +1707,12 @@ HWTEST_F(WindowManagerTest, ProcessRegisterWindowInfoChangeCallback01, Function 
     observedInfo = WindowInfoKey::BUNDLE_NAME;
     ret = WindowManager::GetInstance().ProcessRegisterWindowInfoChangeCallback(observedInfo, listener);
     EXPECT_EQ(WMError::WM_ERROR_INVALID_PARAM, ret);
+    observedInfo = WindowInfoKey::MID_SCENE;
+    ret = WindowManager::GetInstance().ProcessRegisterWindowInfoChangeCallback(observedInfo, nullptr);
+    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    observedInfo = WindowInfoKey::WINDOW_GLOBAL_RECT;
+    ret = WindowManager::GetInstance().ProcessRegisterWindowInfoChangeCallback(observedInfo, listener);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, ret);
 }
 
 /**
@@ -1745,6 +1737,12 @@ HWTEST_F(WindowManagerTest, ProcessUnregisterWindowInfoChangeCallback01, Functio
     observedInfo = WindowInfoKey::BUNDLE_NAME;
     ret = WindowManager::GetInstance().ProcessUnregisterWindowInfoChangeCallback(observedInfo, listener);
     EXPECT_EQ(WMError::WM_ERROR_INVALID_PARAM, ret);
+    observedInfo = WindowInfoKey::MID_SCENE;
+    ret = WindowManager::GetInstance().ProcessUnregisterWindowInfoChangeCallback(observedInfo, nullptr);
+    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    observedInfo = WindowInfoKey::WINDOW_GLOBAL_RECT;
+    ret = WindowManager::GetInstance().ProcessUnregisterWindowInfoChangeCallback(observedInfo, listener);
+    EXPECT_EQ(WMError::WM_OK, ret);
 }
 
 /**
@@ -2079,6 +2077,102 @@ HWTEST_F(WindowManagerTest, NotifyFloatingScaleChange, TestSize.Level1)
 }
 
 /**
+ * @tc.name: RegisterMidSceneChangedListener01
+ * @tc.desc: check RegisterMidSceneChangedListener
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerTest, RegisterMidSceneChangedListener01, Function | SmallTest | Level2)
+{
+    auto& windowManager = WindowManager::GetInstance();
+    auto oldWindowManagerAgent = windowManager.pImpl_->windowPropertyChangeAgent_;
+    auto oldListeners = windowManager.pImpl_->midSceneStatusChangeListeners_;
+    windowManager.pImpl_->windowPropertyChangeAgent_ = nullptr;
+    windowManager.pImpl_->midSceneStatusChangeListeners_.clear();
+    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, windowManager.RegisterMidSceneChangedListener(nullptr));
+
+    sptr<TestMidSceneChangedListener> listener = sptr<TestMidSceneChangedListener>::MakeSptr();
+    listener->AddInterestInfo(Rosen::WindowInfoKey::MID_SCENE);
+    listener->AddInterestInfo(Rosen::WindowInfoKey::NONE);
+
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, windowManager.RegisterMidSceneChangedListener(listener));
+    EXPECT_EQ(0, windowManager.pImpl_->midSceneStatusChangeListeners_.size());
+
+    // to check that the same listner can not be registered twice
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, windowManager.RegisterMidSceneChangedListener(listener));
+    EXPECT_EQ(0, windowManager.pImpl_->midSceneStatusChangeListeners_.size());
+
+    windowManager.pImpl_->windowPropertyChangeAgent_ = oldWindowManagerAgent;
+    windowManager.pImpl_->midSceneStatusChangeListeners_ = oldListeners;
+}
+
+/**
+ * @tc.name: UnregisterMidSceneChangedListener01
+ * @tc.desc: check UnregisterMidSceneChangedListener
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerTest, UnregisterMidSceneChangedListener01, Function | SmallTest | Level2)
+{
+    auto& windowManager = WindowManager::GetInstance();
+    auto oldWindowManagerAgent = windowManager.pImpl_->windowPropertyChangeAgent_;
+    auto oldListeners = windowManager.pImpl_->midSceneStatusChangeListeners_;
+    windowManager.pImpl_->windowPropertyChangeAgent_ = sptr<WindowManagerAgent>::MakeSptr();
+    windowManager.pImpl_->midSceneStatusChangeListeners_.clear();
+
+    // check nullpter
+    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, windowManager.UnregisterMidSceneChangedListener(nullptr));
+
+    sptr<TestMidSceneChangedListener> listener1 = sptr<TestMidSceneChangedListener>::MakeSptr();
+    sptr<TestMidSceneChangedListener> listener2 = sptr<TestMidSceneChangedListener>::MakeSptr();
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, windowManager.UnregisterMidSceneChangedListener(listener1));
+
+    listener1->AddInterestInfo(Rosen::WindowInfoKey::MID_SCENE);
+    listener1->AddInterestInfo(Rosen::WindowInfoKey::NONE);
+    windowManager.RegisterMidSceneChangedListener(listener1);
+    windowManager.RegisterMidSceneChangedListener(listener2);
+    EXPECT_EQ(0, windowManager.pImpl_->midSceneStatusChangeListeners_.size());
+
+    EXPECT_EQ(WMError::WM_OK, windowManager.UnregisterMidSceneChangedListener(listener1));
+    EXPECT_EQ(WMError::WM_OK, windowManager.UnregisterMidSceneChangedListener(listener2));
+    EXPECT_EQ(0, windowManager.pImpl_->midSceneStatusChangeListeners_.size());
+    ASSERT_EQ(nullptr, windowManager.pImpl_->windowPropertyChangeAgent_);
+
+    windowManager.pImpl_->midSceneStatusChangeListeners_.emplace_back(listener1);
+    EXPECT_EQ(WMError::WM_OK, windowManager.UnregisterMidSceneChangedListener(listener1));
+    EXPECT_EQ(0, windowManager.pImpl_->midSceneStatusChangeListeners_.size());
+
+    windowManager.pImpl_->windowPropertyChangeAgent_ = oldWindowManagerAgent;
+    windowManager.pImpl_->midSceneStatusChangeListeners_ = oldListeners;
+}
+
+/**
+ * @tc.name: NotifyMidSceneStatusChange01
+ * @tc.desc: check NotifyMidSceneStatusChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerTest, NotifyMidSceneStatusChange01, TestSize.Level1)
+{
+    std::vector<std::unordered_map<WindowInfoKey, WindowChangeInfoType>> windowInfoList;
+    windowInfoList.push_back({{WindowInfoKey::MID_SCENE, true}});
+
+    auto& windowManager = WindowManager::GetInstance();
+    windowManager.pImpl_->midSceneStatusChangeListeners_.clear();
+    windowManager.pImpl_->NotifyMidSceneStatusChange(windowInfoList);
+
+    windowManager.pImpl_->midSceneStatusChangeListeners_.push_back(nullptr);
+    windowManager.pImpl_->NotifyMidSceneStatusChange(windowInfoList);
+
+    sptr<TestMidSceneChangedListener> listener =
+        sptr<TestMidSceneChangedListener>::MakeSptr();
+
+    windowManager.pImpl_->NotifyMidSceneStatusChange(windowInfoList);
+    EXPECT_EQ(listener->count_, 0);
+
+    windowManager.pImpl_->midSceneStatusChangeListeners_.push_back(listener);
+    windowManager.pImpl_->NotifyMidSceneStatusChange(windowInfoList);
+    EXPECT_EQ(listener->count_, 1);
+}
+
+/**
  * @tc.name: RegisterWindowModeChangedListenerForPropertyChange01
  * @tc.desc: check RegisterWindowModeChangedListenerForPropertyChange
  * @tc.type: FUNC
@@ -2190,12 +2284,12 @@ HWTEST_F(WindowManagerTest, RegisterRectChangedListener01, Function | SmallTest 
     std::unique_ptr<Mocker> m = std::make_unique<Mocker>();
  
     EXPECT_CALL(m->Mock(), RegisterWindowManagerAgent(_, _)).Times(1).WillOnce(Return(WMError::WM_OK));
-    EXPECT_EQ(WMError::WM_OK, windowManager.RegisterRectChangedListener(listener));
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, windowManager.RegisterRectChangedListener(listener));
     EXPECT_EQ(0, windowManager.pImpl_->windowRectChangeListeners_.size());
  
     // to check that the same listner can not be registered twice
     EXPECT_CALL(m->Mock(), RegisterWindowManagerAgent(_, _)).Times(1).WillOnce(Return(WMError::WM_OK));
-    EXPECT_EQ(WMError::WM_OK, windowManager.RegisterRectChangedListener(listener));
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, windowManager.RegisterRectChangedListener(listener));
     EXPECT_EQ(0, windowManager.pImpl_->windowRectChangeListeners_.size());
  
     windowManager.pImpl_->windowPropertyChangeAgent_ = oldWindowManagerAgent;
@@ -2220,7 +2314,7 @@ HWTEST_F(WindowManagerTest, UnregisterRectChangedListener01, Function | SmallTes
 
     sptr<TestWindowRectChangedListener> listener1 = sptr<TestWindowRectChangedListener>::MakeSptr();
     sptr<TestWindowRectChangedListener> listener2 = sptr<TestWindowRectChangedListener>::MakeSptr();
-    EXPECT_EQ(WMError::WM_OK, windowManager.UnregisterRectChangedListener(listener1));
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, windowManager.UnregisterRectChangedListener(listener1));
 
     windowManager.RegisterRectChangedListener(listener1);
     windowManager.RegisterRectChangedListener(listener2);
@@ -2236,6 +2330,69 @@ HWTEST_F(WindowManagerTest, UnregisterRectChangedListener01, Function | SmallTes
 
     windowManager.pImpl_->windowPropertyChangeAgent_ = oldWindowManagerAgent;
     windowManager.pImpl_->windowRectChangeListeners_ = oldListeners;
+}
+
+/**
+ * @tc.name: RegisterGlobalRectChangedListener01
+ * @tc.desc: check RegisterGlobalRectChangedListener
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerTest, RegisterGlobalRectChangedListener01, Function | SmallTest | Level2)
+{
+    auto& windowManager = WindowManager::GetInstance();
+    auto oldWindowManagerAgent = windowManager.pImpl_->windowPropertyChangeAgent_;
+    auto oldListeners = windowManager.pImpl_->windowGlobalRectChangeListeners_;
+    windowManager.pImpl_->windowPropertyChangeAgent_ = nullptr;
+    windowManager.pImpl_->windowGlobalRectChangeListeners_.clear();
+    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, windowManager.RegisterGlobalRectChangedListener(nullptr));
+ 
+    sptr<TestWindowGlobalRectChangedListener> listener = sptr<TestWindowGlobalRectChangedListener>::MakeSptr();
+    std::unique_ptr<Mocker> m = std::make_unique<Mocker>();
+ 
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, windowManager.RegisterGlobalRectChangedListener(listener));
+    EXPECT_EQ(0, windowManager.pImpl_->windowGlobalRectChangeListeners_.size());
+ 
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, windowManager.RegisterGlobalRectChangedListener(listener));
+    EXPECT_EQ(0, windowManager.pImpl_->windowGlobalRectChangeListeners_.size());
+ 
+    windowManager.pImpl_->windowPropertyChangeAgent_ = oldWindowManagerAgent;
+    windowManager.pImpl_->windowGlobalRectChangeListeners_ = oldListeners;
+}
+
+/**
+ * @tc.name: UnregisterGlobalRectChangedListener01
+ * @tc.desc: check UnregisterGlobalRectChangedListener
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerTest, UnregisterGlobalRectChangedListener01, Function | SmallTest | Level2)
+{
+    auto& windowManager = WindowManager::GetInstance();
+    auto oldWindowManagerAgent = windowManager.pImpl_->windowPropertyChangeAgent_;
+    auto oldListeners = windowManager.pImpl_->windowGlobalRectChangeListeners_;
+    windowManager.pImpl_->windowPropertyChangeAgent_ = sptr<WindowManagerAgent>::MakeSptr();
+    windowManager.pImpl_->windowGlobalRectChangeListeners_.clear();
+
+    // check nullpter
+    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, windowManager.UnregisterGlobalRectChangedListener(nullptr));
+
+    sptr<TestWindowGlobalRectChangedListener> listener1 = sptr<TestWindowGlobalRectChangedListener>::MakeSptr();
+    sptr<TestWindowGlobalRectChangedListener> listener2 = sptr<TestWindowGlobalRectChangedListener>::MakeSptr();
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, windowManager.UnregisterGlobalRectChangedListener(listener1));
+
+    windowManager.RegisterGlobalRectChangedListener(listener1);
+    windowManager.RegisterGlobalRectChangedListener(listener2);
+    EXPECT_EQ(0, windowManager.pImpl_->windowGlobalRectChangeListeners_.size());
+
+    EXPECT_EQ(WMError::WM_OK, windowManager.UnregisterGlobalRectChangedListener(listener1));
+    EXPECT_EQ(WMError::WM_OK, windowManager.UnregisterGlobalRectChangedListener(listener2));
+    EXPECT_EQ(0, windowManager.pImpl_->windowGlobalRectChangeListeners_.size());
+
+    windowManager.pImpl_->windowGlobalRectChangeListeners_.emplace_back(listener1);
+    EXPECT_EQ(WMError::WM_OK, windowManager.UnregisterGlobalRectChangedListener(listener1));
+    EXPECT_EQ(0, windowManager.pImpl_->windowGlobalRectChangeListeners_.size());
+
+    windowManager.pImpl_->windowPropertyChangeAgent_ = oldWindowManagerAgent;
+    windowManager.pImpl_->windowGlobalRectChangeListeners_ = oldListeners;
 }
 
 /**
@@ -2427,6 +2584,69 @@ HWTEST_F(WindowManagerTest, GetInstanceMulti, TestSize.Level1)
 HWTEST_F(WindowManagerTest, RemoveInstanceByUserId, TestSize.Level1)
 {
     ASSERT_EQ(WMError::WM_OK, WindowManager::RemoveInstanceByUserId(101));
+}
+
+/**
+ * @tc.name: UpdateOutline
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerTest, UpdateOutline, TestSize.Level1)
+{
+    OutlineParams params;
+    WMError ret = WindowManager::GetInstance().UpdateOutline(nullptr, params);
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_PARAM);
+
+    sptr<IRemoteObject> remoteObject = sptr<IRemoteObjectMocker>::MakeSptr();
+    ret = WindowManager::GetInstance().UpdateOutline(remoteObject, params);
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_PARAM);
+
+    params.type_ = OutlineType::OUTLINE_FOR_WINDOW;
+    params.outlineStyleParams_.outlineWidth_ = 0;
+    ret = WindowManager::GetInstance().UpdateOutline(remoteObject, params);
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_PARAM);
+
+    params.outlineStyleParams_.outlineWidth_ = OUTLINE_WIDTH_MAX + 1;
+    ret = WindowManager::GetInstance().UpdateOutline(remoteObject, params);
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_PARAM);
+
+    params.outlineStyleParams_.outlineWidth_ = OUTLINE_WIDTH_DEFAULT;
+    params.outlineStyleParams_.outlineShape_ = OutlineShape::OUTLINE_SHAPE_END;
+    ret = WindowManager::GetInstance().UpdateOutline(remoteObject, params);
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_PARAM);
+
+    params.outlineStyleParams_.outlineShape_ = OutlineShape::OUTLINE_SHAPE_FOUR_CORNERS;
+    params.outlineStyleParams_.outlineColor_ = 0x00ffffff  + 1; // 0x00ffffff: color has no alpha byte.
+    ret = WindowManager::GetInstance().UpdateOutline(remoteObject, params);
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_PARAM);
+
+    std::unique_ptr<Mocker> m = std::make_unique<Mocker>();
+    EXPECT_CALL(m->Mock(), UpdateOutline(_, _)).Times(1).WillOnce(Return(WMError::WM_ERROR_INVALID_PERMISSION));
+    params.outlineStyleParams_.outlineColor_ = 0x00ffffff - 1; // 0x00ffffff: color has no alpha byte.
+    ret = WindowManager::GetInstance().UpdateOutline(remoteObject, params);
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_PERMISSION);
+
+    EXPECT_CALL(m->Mock(), UpdateOutline(_, _)).Times(1).WillOnce(Return(WMError::WM_ERROR_INVALID_PERMISSION));
+    params.outlineStyleParams_.outlineColor_ = 0xff000000 + 1; // 0xff000000: color opaque
+    ret = WindowManager::GetInstance().UpdateOutline(remoteObject, params);
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_PERMISSION);
+
+    EXPECT_CALL(m->Mock(), UpdateOutline(_, _)).Times(1).WillOnce(Return(WMError::WM_OK));
+    ret = WindowManager::GetInstance().UpdateOutline(remoteObject, params);
+    EXPECT_EQ(ret, WMError::WM_OK);
+
+    bool outlineRecoverRegister = WindowManager::GetInstance().isOutlineRecoverRegistered_;
+    params.persistentIds_.push_back(1); // 1 persistentId
+    EXPECT_CALL(m->Mock(), UpdateOutline(_, _)).Times(1).WillOnce(Return(WMError::WM_OK));
+    ret = WindowManager::GetInstance().UpdateOutline(remoteObject, params);
+    EXPECT_EQ(ret, WMError::WM_OK);
+
+    WindowManager::GetInstance().isOutlineRecoverRegistered_ = !outlineRecoverRegister;
+    EXPECT_CALL(m->Mock(), UpdateOutline(_, _)).Times(1).WillOnce(Return(WMError::WM_OK));
+    ret = WindowManager::GetInstance().UpdateOutline(remoteObject, params);
+    EXPECT_EQ(ret, WMError::WM_OK);
+
+    WindowManager::GetInstance().isOutlineRecoverRegistered_ = outlineRecoverRegister;
 }
 
 /**

@@ -617,7 +617,7 @@ HWTEST_F(SceneSessionManagerTest9, RequestSessionUnfocus02, TestSize.Level0)
     ASSERT_NE(nullptr, ssm_);
     ssm_->sceneSessionMap_.clear();
     WSError ret = ssm_->RequestSessionUnfocus(0, FocusChangeReason::DEFAULT);
-    ASSERT_EQ(ret, WSError::WS_ERROR_INVALID_SESSION);
+    EXPECT_EQ(ret, WSError::WS_ERROR_INVALID_SESSION);
 
     SessionInfo sessionInfo;
     sessionInfo.bundleName_ = "SceneSessionManagerTest9";
@@ -626,7 +626,7 @@ HWTEST_F(SceneSessionManagerTest9, RequestSessionUnfocus02, TestSize.Level0)
     ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession));
     ssm_->windowFocusController_->UpdateFocusedSessionId(DEFAULT_DISPLAY_ID, 0);
     ret = ssm_->RequestSessionUnfocus(1, FocusChangeReason::DEFAULT);
-    ASSERT_EQ(ret, WSError::WS_DO_NOTHING);
+    EXPECT_EQ(ret, WSError::WS_DO_NOTHING);
     ssm_->windowFocusController_->UpdateFocusedSessionId(DEFAULT_DISPLAY_ID, 2);
     sceneSession->persistentId_ = 1;
     sceneSession->SetZOrder(50);
@@ -636,30 +636,31 @@ HWTEST_F(SceneSessionManagerTest9, RequestSessionUnfocus02, TestSize.Level0)
 
     SessionInfo sessionInfo1;
     sptr<SceneSession> sceneSession1 = sptr<SceneSession>::MakeSptr(sessionInfo1, nullptr);
-    ASSERT_NE(nullptr, sceneSession1);
     sceneSession1->GetSessionProperty()->SetParentPersistentId(1);
     sceneSession1->persistentId_ = 2;
     sceneSession1->SetZOrder(100);
     ssm_->sceneSessionMap_.insert(std::make_pair(2, sceneSession1));
     ret = ssm_->RequestSessionUnfocus(2, FocusChangeReason::DEFAULT);
-    ASSERT_EQ(ret, WSError::WS_OK);
+    EXPECT_EQ(ret, WSError::WS_OK);
     auto focusGroup = ssm_->windowFocusController_->GetFocusGroup(DEFAULT_DISPLAY_ID);
-    ASSERT_EQ(focusGroup->GetFocusedSessionId(), 1);
+    EXPECT_EQ(focusGroup->GetFocusedSessionId(), 1);
 
     focusGroup->SetLastFocusedSessionId(4);
     sceneSession1->GetSessionProperty()->SetWindowType(WindowType::WINDOW_TYPE_SYSTEM_FLOAT);
     SessionInfo sessionInfo2;
     sptr<SceneSession> sceneSession2 = sptr<SceneSession>::MakeSptr(sessionInfo2, nullptr);
-    ASSERT_NE(nullptr, sceneSession2);
     sceneSession2->GetSessionProperty()->SetWindowType(WindowType::WINDOW_TYPE_DESKTOP);
     sceneSession2->SetZOrder(20);
     sceneSession2->state_ = SessionState::STATE_FOREGROUND;
     sceneSession2->isVisible_ = true;
     sceneSession2->persistentId_ = 4;
     ssm_->sceneSessionMap_.insert(std::make_pair(4, sceneSession2));
+    ret = ssm_->RequestSessionUnfocus(1, FocusChangeReason::DEFAULT, 2);
+    EXPECT_EQ(focusGroup->GetFocusedSessionId(), 1);
+
     ret = ssm_->RequestSessionUnfocus(1, FocusChangeReason::DEFAULT);
-    ASSERT_EQ(ret, WSError::WS_OK);
-    ASSERT_EQ(focusGroup->GetFocusedSessionId(), 4);
+    EXPECT_EQ(ret, WSError::WS_OK);
+    EXPECT_EQ(focusGroup->GetFocusedSessionId(), 4);
 }
 
 /**
@@ -736,6 +737,27 @@ HWTEST_F(SceneSessionManagerTest9, ProcessFocusWhenForeground01, TestSize.Level1
     sceneSession->SetSessionState(SessionState::STATE_FOREGROUND);
     ssm_->ProcessFocusWhenForeground(sceneSession);
     EXPECT_EQ(sceneSession->IsFocusedOnShow(), true);
+}
+
+/**
+ * @tc.name: ProcessFocusWhenForeground02
+ * @tc.desc: ProcessFocusWhenForeground
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest9, ProcessFocusWhenForeground02, TestSize.Level1)
+{
+    ASSERT_NE(nullptr, ssm_);
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "SceneSessionManagerTest9";
+    sessionInfo.abilityName_ = "ProcessFocusWhenForeground02";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    sceneSession->persistentId_ = 1;
+    sceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    auto focusGroup = ssm_->windowFocusController_->GetFocusGroup(DEFAULT_DISPLAY_ID);
+    focusGroup->SetFocusedSessionId(1);
+    focusGroup->SetNeedBlockNotifyFocusStatusUntilForeground(true);
+    ssm_->ProcessFocusWhenForeground(sceneSession);
+    EXPECT_EQ(focusGroup->GetNeedBlockNotifyFocusStatusUntilForeground(), false);
 }
 
 /**
@@ -1256,8 +1278,10 @@ HWTEST_F(SceneSessionManagerTest9, GetSessionRSVisible, TestSize.Level1)
     sceneSession02->persistentId_ = windowId;
     ssm_->sceneSessionMap_.insert(std::make_pair(0, sceneSession02));
 
-    bool actual = ssm_->GetSessionRSVisible(sceneSession01, currVisibleData);
+    WindowVisibilityState visibleState = WindowVisibilityState::WINDOW_VISIBILITY_STATE_TOTALLY_OCCUSION;
+    bool actual = ssm_->GetSessionRSVisible(sceneSession01, currVisibleData, visibleState);
     EXPECT_EQ(actual, true);
+    EXPECT_EQ(visibleState, WindowVisibilityState::WINDOW_VISIBILITY_STATE_NO_OCCLUSION);
 }
 
 /**
@@ -1277,9 +1301,38 @@ HWTEST_F(SceneSessionManagerTest9, CheckClickFocusIsDownThroughFullScreen_FocusC
 
     sptr<SceneSessionMocker> focusedSession = sptr<SceneSessionMocker>::MakeSptr(info, nullptr);
     focusedSession->zOrder_ = 2;
-    EXPECT_CALL(*focusedSession, IsBlockingFocusFullScreenSystemPanel()).WillRepeatedly(Return(true));
+    EXPECT_CALL(*focusedSession, IsBlockingFocusWindowType()).WillRepeatedly(Return(true));
 
     bool ret = ssm_->CheckClickFocusIsDownThroughFullScreen(focusedSession, sceneSession, FocusChangeReason::DEFAULT);
+    EXPECT_EQ(ret, false);
+
+    ret = ssm_->CheckClickFocusIsDownThroughFullScreen(focusedSession, sceneSession, FocusChangeReason::CLICK);
+    EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.name: CheckClickFocusIsDownThroughFullScreen_SessionValidationCheck
+ * @tc.desc: Test return value with nullptr session
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest9, CheckClickFocusIsDownThroughFullScreen_SessionValidationCheck, TestSize.Level1)
+{
+    ASSERT_NE(ssm_, nullptr);
+    SessionInfo info;
+    info.abilityName_ = "CheckClickFocusIsDownThroughFullScreen_SessionValidationCheck";
+    info.bundleName_ = "CheckClickFocusIsDownThroughFullScreen_SessionValidationCheck";
+
+    sptr<SceneSessionMocker> sceneSession = sptr<SceneSessionMocker>::MakeSptr(info, nullptr);
+    sceneSession->zOrder_ = 1;
+
+    sptr<SceneSessionMocker> focusedSession = sptr<SceneSessionMocker>::MakeSptr(info, nullptr);
+    focusedSession->zOrder_ = 2;
+    EXPECT_CALL(*focusedSession, IsBlockingFocusWindowType()).WillRepeatedly(Return(true));
+
+    bool ret = ssm_->CheckClickFocusIsDownThroughFullScreen(focusedSession, nullptr, FocusChangeReason::CLICK);
+    EXPECT_EQ(ret, false);
+
+    ret = ssm_->CheckClickFocusIsDownThroughFullScreen(nullptr, sceneSession, FocusChangeReason::CLICK);
     EXPECT_EQ(ret, false);
 
     ret = ssm_->CheckClickFocusIsDownThroughFullScreen(focusedSession, sceneSession, FocusChangeReason::CLICK);
@@ -1305,19 +1358,13 @@ HWTEST_F(SceneSessionManagerTest9, CheckClickFocusIsDownThroughFullScreen_FullSc
     focusedSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     focusedSession->zOrder_ = 2;
 
-    FocusChangeReason focusChangeReason = FocusChangeReason::CLICK;
+    FocusChangeReason reason = FocusChangeReason::CLICK;
 
-    EXPECT_CALL(*focusedSession, IsBlockingFocusFullScreenSystemPanel()).WillRepeatedly(Return(false));
-    EXPECT_CALL(*focusedSession, IsAppMainWindowFullScreen()).WillRepeatedly(Return(false));
+    EXPECT_CALL(*focusedSession, IsBlockingFocusWindowType()).WillRepeatedly(Return(false));
     bool ret = ssm_->CheckClickFocusIsDownThroughFullScreen(focusedSession, sceneSession, reason);
     EXPECT_EQ(ret, false);
 
-    EXPECT_CALL(*focusedSession, IsBlockingFocusFullScreenSystemPanel()).WillRepeatedly(Return(true));
-    ret = ssm_->CheckClickFocusIsDownThroughFullScreen(focusedSession, sceneSession, reason);
-    EXPECT_EQ(ret, true);
-
-    EXPECT_CALL(*focusedSession, IsBlockingFocusFullScreenSystemPanel()).WillRepeatedly(Return(false));
-    EXPECT_CALL(*focusedSession, IsAppMainWindowFullScreen()).WillRepeatedly(Return(true));
+    EXPECT_CALL(*focusedSession, IsBlockingFocusWindowType()).WillRepeatedly(Return(true));
     ret = ssm_->CheckClickFocusIsDownThroughFullScreen(focusedSession, sceneSession, reason);
     EXPECT_EQ(ret, true);
 }
@@ -1337,8 +1384,7 @@ HWTEST_F(SceneSessionManagerTest9, CheckClickFocusIsDownThroughFullScreen_ZOrder
     sptr<SceneSessionMocker> sceneSession = sptr<SceneSessionMocker>::MakeSptr(info, nullptr);
     sptr<SceneSessionMocker> focusedSession = sptr<SceneSessionMocker>::MakeSptr(info, nullptr);
     focusedSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
-    EXPECT_CALL(*focusedSession, IsBlockingFocusFullScreenSystemPanel()).WillRepeatedly(Return(false));
-    EXPECT_CALL(*focusedSession, IsAppMainWindowFullScreen()).WillRepeatedly(Return(false));
+    EXPECT_CALL(*focusedSession, IsBlockingFocusWindowType()).WillRepeatedly(Return(true));
 
     FocusChangeReason reason = FocusChangeReason::CLICK;
 
@@ -1353,6 +1399,37 @@ HWTEST_F(SceneSessionManagerTest9, CheckClickFocusIsDownThroughFullScreen_ZOrder
     EXPECT_EQ(ret, false);
 
     focusedSession->zOrder_ = 2;
+    ret = ssm_->CheckClickFocusIsDownThroughFullScreen(focusedSession, sceneSession, reason);
+    EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.name: CheckClickFocusIsDownThroughFullScreen_DisplayIdCheck
+ * @tc.desc: Test return value with window-pairs of different display id
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest9, CheckClickFocusIsDownThroughFullScreen_DisplayIdCheck, TestSize.Level1)
+{
+    ASSERT_NE(ssm_, nullptr);
+    SessionInfo info;
+    info.abilityName_ = "CheckClickFocusIsDownThroughFullScreen_DisplayIdCheck";
+    info.bundleName_ = "CheckClickFocusIsDownThroughFullScreen_DisplayIdCheck";
+
+    sptr<SceneSessionMocker> sceneSession = sptr<SceneSessionMocker>::MakeSptr(info, nullptr);
+    sptr<SceneSessionMocker> focusedSession = sptr<SceneSessionMocker>::MakeSptr(info, nullptr);
+    focusedSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    EXPECT_CALL(*focusedSession, IsBlockingFocusWindowType()).WillRepeatedly(Return(true));
+
+    FocusChangeReason reason = FocusChangeReason::CLICK;
+    focusedSession->zOrder_ = 2;
+    sceneSession->zOrder_ = 1;
+
+    focusedSession->property_->SetDisplayId(DISPLAY_ID_FAKE);
+    sceneSession->property_->SetDisplayId(DEFAULT_DISPLAY_ID);
+    bool ret = ssm_->CheckClickFocusIsDownThroughFullScreen(focusedSession, sceneSession, reason);
+    EXPECT_EQ(ret, false);
+
+    focusedSession->property_->SetDisplayId(DEFAULT_DISPLAY_ID);
     ret = ssm_->CheckClickFocusIsDownThroughFullScreen(focusedSession, sceneSession, reason);
     EXPECT_EQ(ret, true);
 }
@@ -1383,6 +1460,7 @@ HWTEST_F(SceneSessionManagerTest9, ShiftFocus, TestSize.Level1)
     ASSERT_EQ(ret, WSError::WS_OK);
     ASSERT_EQ(focusedSession->isFocused_, false);
     ASSERT_EQ(nextSession->isFocused_, true);
+    ret = ssm_->ShiftFocus(100, nextSession, false, FocusChangeReason::DEFAULT);
 }
 
 /**
@@ -1640,6 +1718,37 @@ HWTEST_F(SceneSessionManagerTest9, SetSkipEventOnCastPlusInner01, TestSize.Level
     EXPECT_EQ(true, sceneSession->GetSessionProperty()->GetSkipEventOnCastPlus());
     ssm_->SetSkipEventOnCastPlusInner(sceneSession->GetPersistentId(), false);
     EXPECT_EQ(false, sceneSession->GetSessionProperty()->GetSkipEventOnCastPlus());
+    ssm_->isUserBackground_ = false;
+    ssm_->SetSkipEventOnCastPlusInner(sceneSession->GetPersistentId(), false);
+    EXPECT_EQ(false, sceneSession->GetSessionProperty()->GetSkipEventOnCastPlus());
+    ssm_->isUserBackground_ = true;
+    ssm_->SetSkipEventOnCastPlusInner(sceneSession->GetPersistentId(), false);
+    EXPECT_EQ(false, sceneSession->GetSessionProperty()->GetSkipEventOnCastPlus());
+}
+
+/**
+ * @tc.name: SetParentWindowInner
+ * @tc.desc: SetParentWindowInner
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest9, SetParentWindowInner, TestSize.Level1)
+{
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->sceneSessionMap_.clear();
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "SceneSessionManagerTest9";
+    sessionInfo.abilityName_ = "SetParentWindowInner";
+    sptr<SceneSession> subSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    sptr<SceneSession> oldParentSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    sptr<SceneSession> newParentSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    oldParentSession->property_->SetSubWindowLevel(10);
+    oldParentSession->persistentId_ = 10;
+    newParentSession->property_->SetSubWindowLevel(1);
+    newParentSession->persistentId_ = 1;
+    subSession->persistentId_ = 100;
+    subSession->isFocused_ = true;
+    subSession->SetExclusivelyHighlighted(false);
+    ssm_->SetParentWindowInner(subSession, oldParentSession, newParentSession);
 }
 } // namespace
 } // namespace Rosen
