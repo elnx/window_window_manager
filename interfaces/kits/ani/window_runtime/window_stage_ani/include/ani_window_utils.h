@@ -36,6 +36,14 @@
 #include "wm_common.h"
 #include "pixel_map.h"
 
+#define RETURN_IF_NULL(param, ...)                                             \
+    do {                                                                       \
+        if (!param) {                                                          \
+            TLOGE(WmsLogTag::DEFAULT, "[ANI] The %{public}s is null", #param); \
+            return __VA_ARGS__;                                                \
+        }                                                                      \
+    } while (false)                                                            \
+
 namespace OHOS {
 namespace Rosen {
 constexpr Rect g_emptyRect = {0, 0, 0, 0};
@@ -166,23 +174,36 @@ public:
     static WmErrorCode ToErrorCode(WMError error, WmErrorCode defaultCode = WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
 
     /**
-     * @brief Checks if the given ani_object is an instance of the specified class.
+     * @brief Checks whether a given ANI object is an instance of the specified class
      *
      * @param env The ANI environment.
-     * @param obj The ani_object to check.
+     * @param obj The ANI object to be checked.
      * @param className The fully qualified name of the class to check against.
-     * @return true if obj is an instance of className, false otherwise.
+     * @return true if obj is an instance of the specified class, false otherwise.
      */
-    static bool InstanceOf(ani_env* env, ani_object obj, const char* className);
+    static bool IsInstanceOf(ani_env* env, ani_object obj, const char* className);
 
     /**
-     * @brief Parses an ani_object array [escompat.Array] into a vector of ani_objects.
+     * @brief Extracts all elements from an ANI array object into a vector of ani_refs.
      *
      * @param env The ANI environment.
-     * @param obj The ani_object representing the array to parse.
-     * @return A vector of pointers to store the array elements.
+     * @param arrayObj The ANI array object from which to extract elements.
+     * @return A vector containing ani_ref references to each valid element.
+     *         Returns an empty vector if the input is invalid or the extraction fails.
      */
-    static std::vector<ani_ref> ParseAniArray(ani_env* env, ani_object obj);
+    static std::vector<ani_ref> ExtractArrayElements(ani_env* env, ani_object arrayObj);
+
+    /**
+     * @brief Extracts enum values from an ANI array into a vector of type EnumType.
+     *
+     * @tparam EnumType The enumeration type to which each ANI enum item should be converted.
+     * @param env The ANI environment.
+     * @param enumArrayObj The ANI array object containing enum items.
+     * @return A vector containing converted enum values of type EnumType.
+     *         Returns an empty vector if the input is invalid or conversion fails.
+     */
+    template <typename EnumType>
+    static std::vector<EnumType> ExtractEnumValues(ani_env* env, ani_object enumArrayObj);
 
     static bool ParseSubWindowOptions(ani_env *env, ani_object aniObject, const sptr<WindowOption>& windowOption);
     static bool ParseRectParam(ani_env *env, ani_object aniObject, const sptr<WindowOption>& windowOption);
@@ -191,6 +212,35 @@ public:
     template<typename T>
     static ani_object CreateBaseTypeObject(ani_env* env, T value);
 };
+
+template <typename EnumType>
+std::vector<EnumType> AniWindowUtils::ExtractEnumValues(ani_env* env, ani_object enumArrayObj)
+{
+    std::vector<EnumType> result;
+    RETURN_IF_NULL(env, result);
+    RETURN_IF_NULL(enumArrayObj, result);
+
+    auto aniRefs = ExtractArrayElements(env, enumArrayObj);
+    if (aniRefs.empty()) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Empty ani enum array");
+        return result;
+    }
+
+    for (const auto& aniRef : aniRefs) {
+        if (aniRef == nullptr) {
+            TLOGE(WmsLogTag::DEFAULT, "[ANI] aniRef is nullptr");
+            continue;
+        }
+        ani_int enumValue = 0;
+        ani_status ret = env->EnumItem_GetValue_Int(static_cast<ani_enum_item>(aniRef), &enumValue);
+        if (ret != ANI_OK) {
+            TLOGE(WmsLogTag::DEFAULT, "[ANI] Failed to get enum value, ret: %{public}d", static_cast<int32_t>(ret));
+            continue;
+        }
+        result.push_back(static_cast<EnumType>(enumValue));
+    }
+    return result;
+}
 
 template<typename T>
 const char* GetClassName()
@@ -258,6 +308,6 @@ ani_object AniWindowUtils::CreateBaseTypeObject(ani_env* env, T value)
     }
     return obj;
 }
-}
-}
+} // namespace Rosen
+} // namespace OHOS
 #endif
