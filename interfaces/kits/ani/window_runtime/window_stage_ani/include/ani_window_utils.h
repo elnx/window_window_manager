@@ -176,13 +176,13 @@ public:
     static bool InstanceOf(ani_env* env, ani_object obj, const char* className);
 
     /**
-     * @brief Parses an ani_object array [escompat.Array] into a vector of ani_objects.
+     * @brief Parses an ani_object array into a vector of ani_objects.
      *
      * @param env The ANI environment.
-     * @param obj The ani_object representing the array to parse.
-     * @return A vector of pointers to store the array elements.
+     * @param aniArrayObj The ani_object representing the array to parse.
+     * @return A vector of references to the array elements.
      */
-    static std::vector<ani_ref> ParseAniArray(ani_env* env, ani_object obj);
+    static std::vector<ani_ref> ParseAniArray(ani_env* env, ani_object aniArrayObj);
 
     static bool ParseSubWindowOptions(ani_env *env, ani_object aniObject, const sptr<WindowOption>& windowOption);
     static bool ParseRectParam(ani_env *env, ani_object aniObject, const sptr<WindowOption>& windowOption);
