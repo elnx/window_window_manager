@@ -155,16 +155,35 @@ public:
     static bool CheckParaIsUndefined(ani_env* env, ani_object para);
     static ani_object CreateAniPosition(ani_env* env, const Position& position);
     static std::string GetPixelUnitString(const PixelUnit& pixelUnit);
+
     /**
      * @brief Convert WMError to corresponding WmErrorCode.
-     *
-     * If the WMError is not found in the mapping, returns the given default code.
      *
      * @param error WMError value to convert.
      * @param defaultCode Value to return if mapping is not found (default: WM_ERROR_STATE_ABNORMALLY).
      * @return Corresponding WmErrorCode or defaultCode if unmapped.
      */
     static WmErrorCode ToErrorCode(WMError error, WmErrorCode defaultCode = WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+
+    /**
+     * @brief Checks if the given ani_object is an instance of the specified class.
+     *
+     * @param env The ANI environment.
+     * @param obj The ani_object to check.
+     * @param className The fully qualified name of the class to check against.
+     * @return true if obj is an instance of className, false otherwise.
+     */
+    static bool InstanceOf(ani_env* env, ani_object obj, const char* className);
+
+    /**
+     * @brief Parses an ani_object array [escompat.Array] into a vector of ani_objects.
+     *
+     * @param env The ANI environment.
+     * @param obj The ani_object representing the array to parse.
+     * @return A vector of pointers to store the array elements.
+     */
+    static std::vector<ani_ref> ParseAniArray(ani_env* env, ani_object obj);
+
     static bool ParseSubWindowOptions(ani_env *env, ani_object aniObject, const sptr<WindowOption>& windowOption);
     static bool ParseRectParam(ani_env *env, ani_object aniObject, const sptr<WindowOption>& windowOption);
     static bool ParseModalityParam(ani_env *env, ani_object aniObject, const sptr<WindowOption>& windowOption);

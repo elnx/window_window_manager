@@ -78,7 +78,7 @@ ani_status AniWindowUtils::GetStdStringVector(ani_env* env, ani_object ary, std:
     }
     for (int32_t i = 0; i< static_cast<int32_t>(length); i++) {
         ani_ref stringRef;
-        ret = env->Object_CallMethodByName_Ref(ary, "$_get", "I:Lstd/core/Object;", &stringRef, ani_int(i));
+        ret = env->Object_CallMethodByName_Ref(ary, "$_get", "I:Z/core/Object;", &stringRef, ani_int(i));
         if (ret != ANI_OK) {
             return ret;
         }
@@ -1534,6 +1534,63 @@ WmErrorCode AniWindowUtils::ToErrorCode(WMError error, WmErrorCode defaultCode)
         "[ANI] Unknown error: %{public}d, return defaultCode: %{public}d",
         static_cast<int32_t>(error), static_cast<int32_t>(defaultCode));
     return defaultCode;
+}
+
+bool AniWindowUtils::InstanceOf(ani_env* env, ani_object obj, const char* className)
+{
+    if (env == nullptr || obj == nullptr || className == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] The env or obj or className is nullptr");
+        return false;
+    }
+    ani_class cls;
+    ani_status ret = env->FindClass(className, &cls);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT,
+              "[ANI] Failed to find class %{public}s, ret: %{public}d",
+              className, static_cast<int32_t>(ret));
+        return false;
+    }
+    ani_boolean isInstance = ANI_FALSE;
+    ret = env->Object_IsInstanceOf(obj, cls, &isInstance);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT,
+              "[ANI] Failed to check instance of %{public}s, ret: %{public}d",
+              className, static_cast<int32_t>(ret));
+        return false;
+    }
+    return isInstance;
+}
+
+std::vector<ani_ref> AniWindowUtils::ParseAniArray(ani_env* env, ani_object obj)
+{
+    std::vector<ani_ref> result;
+    if (env == nullptr || obj == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] The env or obj is nullptr");
+        return result;
+    }
+    if (!InstanceOf(env, obj, "escompat.Array")) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] The obj is not instance of escompat.Array");
+        return result;
+    }
+    ani_array array = static_cast<ani_array>(obj);
+    ani_int length = 0;
+    ani_status ret = env->Array_GetLength(array, &length);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Failed to get array length, ret: %{public}d", static_cast<int32_t>(ret));
+        return result;
+    }
+    for (ani_int i = 0; i < length; ++i) {
+        ani_ref element = nullptr;
+        ret = env->Array_Get(array, i, &element);
+        if (ret != ANI_OK) {
+            TLOGE(WmsLogTag::DEFAULT,
+                  "[ANI] Failed to get array element at index %{public}d, ret: %{public}d",
+                  i, static_cast<int32_t>(ret));
+            continue;
+        }
+        result.push_back(element);
+    }
+    return result;
 }
 
 ani_object AniWindowUtils::CreateOptionalBool(ani_env *env, ani_boolean value)

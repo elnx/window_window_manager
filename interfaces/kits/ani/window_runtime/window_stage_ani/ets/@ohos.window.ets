@@ -18,6 +18,7 @@ import { UIContext } from '@ohos.arkui.UIContext';
 import BaseContext from 'application.BaseContext';
 import { ColorMetrics } from '@ohos.arkui.node';
 import { ImageFit } from '@ohos.arkui.component';
+import bundleManager from '@ohos.bundle.bundleManager';
 import image from '@ohos.multimedia.image';
 import hilog from '@ohos.hilog';
 
@@ -2372,6 +2373,11 @@ export class WindowStageInternal implements WindowStage {
     public native removeImageForRecentSync(nativeObj: long): void;
     public native setCustomDensitySync(nativeObj: long, density: number, applyToSubWindow: boolean): void;
     public native setDefaultDensityEnabledSync(nativeObj: long, enabled: boolean): void;
+    public native setSupportedWindowModes(
+      nativeObj: long, supportedWindowModes: Array<bundleManager.SupportWindowMode>): void;
+    public native setSupportedWindowModes(
+      nativeObj: long, supportedWindowModes: Array<bundleManager.SupportWindowMode>,
+      grayOutMaximizeButton: boolean): void;
 
     native onSync(nativeObj: long, eventType: 'windowStageEvent', callback: Object): void;
     native offSync(nativeObj: long, eventType: 'windowStageEvent', callback?: Object): void;
@@ -2529,6 +2535,30 @@ export class WindowStageInternal implements WindowStage {
       this.setDefaultDensityEnabledSync(this.nativeObj, enabled);
     }
 
+    public setSupportedWindowModes(supportedWindowModes: Array<bundleManager.SupportWindowMode>): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void) => {
+        taskpool.execute(() => {
+          this.setSupportedWindowModes(this.nativeObj, supportedWindowModes);
+        }).then((ret: NullishType) => {
+          resolve(undefined);
+        }).catch((err: NullishType) => {
+          reject(err as BusinessError);
+        });
+      });
+    }
+
+    public setSupportedWindowModes(
+      supportedWindowModes: Array<bundleManager.SupportWindowMode>, grayOutMaximizeButton: boolean): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void) => {
+        taskpool.execute(() => {
+          this.setSupportedWindowModes(this.nativeObj, supportedWindowModes, grayOutMaximizeButton);
+        }).then((ret: NullishType) => {
+          resolve(undefined);
+        }).catch((err: NullishType) => {
+          reject(err as BusinessError);
+        });
+      });
+    }
 }
 
 export interface WindowStage {
@@ -2545,11 +2575,13 @@ export interface WindowStage {
     removeImageForRecent(): Promise<void>;
     setCustomDensity(density: double, applyToSubWindow?: boolean): void;
     setDefaultDensityEnabled(enabled: boolean): void;
-
     createSubWindow(name: string): Promise<Window>;
     createSubWindow(name: string, callback: AsyncCallback<Window>): void;
     on(eventType: 'windowStageEvent', callback: Callback<WindowStageEventType>): void;
     off(eventType: 'windowStageEvent', callback?: Callback<WindowStageEventType>): void;
+    setSupportedWindowModes(supportedWindowModes: Array<bundleManager.SupportWindowMode>): Promise<void>;
+    setSupportedWindowModes(
+      supportedWindowModes: Array<bundleManager.SupportWindowMode>, grayOutMaximizeButton: boolean): Promise<void>;
 }
 
 export class WindowInternal implements Window {
@@ -2634,6 +2666,7 @@ export class WindowInternal implements Window {
     private native moveWindowToGlobalDisplay(nativeObj: long, x: int, y: int): void;
     private native clientToGlobalDisplay(nativeObj: long, winX: int, winY: int): Position;
     private native globalDisplayToClient(nativeObj: long, globalDisplayX: int, globalDisplayY: int): Position;
+    private native stopMoving(nativeObj: long): void;
     private native setRotationLocked(nativeObj: long, locked: boolean): void;
     private native getRotationLocked(nativeObj: long): boolean;
     private native isInFreeWindowMode(nativeObj: long): boolean;
@@ -2651,6 +2684,11 @@ export class WindowInternal implements Window {
         animation: TransitionAnimation): void;
     private native getWindowTransitionAnimationSync(nativeObj: long,
       transitionType: WindowTransitionType): TransitionAnimation | undefined;
+    private native setSupportedWindowModes(
+      nativeObj: long, supportedWindowModes: Array<bundleManager.SupportWindowMode>): void;
+    private native setSupportedWindowModes(
+      nativeObj: long, supportedWindowModes: Array<bundleManager.SupportWindowMode>,
+      grayOutMaximizeButton: boolean): void;
 
     public static transferStatic(input: Any): Object {
       return WindowInternal.nativeTransferStatic(ESValue.wrap(input));
@@ -3686,24 +3724,20 @@ export class WindowInternal implements Window {
       });
     }
 
-    public clientToGlobalDisplay(winX: int, winY: int): Promise<Position> {
-      return new Promise<Position>((resolve: (value: Position) => void, reject: (error: BusinessError) => void) => {
-        taskpool.execute(() => {
-          return this.clientToGlobalDisplay(this.nativeObj, winX, winY);
-        }).then((ret: NullishType) => {
-          resolve(ret as Position);
-        }).catch((err: NullishType) => {
-          reject(err as BusinessError);
-        });
-      });
+    public clientToGlobalDisplay(winX: int, winY: int): Position {
+      return this.clientToGlobalDisplay(this.nativeObj, winX, winY);
     }
 
-    public globalDisplayToClient(globalDisplayX: int, globalDisplayY: int): Promise<Position> {
-      return new Promise<Position>((resolve: (value: Position) => void, reject: (error: BusinessError) => void) => {
+    public globalDisplayToClient(globalDisplayX: int, globalDisplayY: int): Position {
+      return this.globalDisplayToClient(this.nativeObj, globalDisplayX, globalDisplayY);
+    }
+
+    public stopMoving(): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
         taskpool.execute(() => {
-          return this.globalDisplayToClient(this.nativeObj, globalDisplayX, globalDisplayY);
+          this.stopMoving(this.nativeObj);
         }).then((ret: NullishType) => {
-          resolve(ret as Position);
+          resolve(undefined);
         }).catch((err: NullishType) => {
           reject(err as BusinessError);
         });
@@ -3900,8 +3934,9 @@ export interface Window {
     setFollowParentWindowLayoutEnabled(enabled: boolean): Promise<void>;
     setFollowParentMultiScreenPolicy(enabled: boolean): Promise<void>;
     moveWindowToGlobalDisplay(x: int, y: int): Promise<void>;
-    clientToGlobalDisplay(winX: int, winY: int): Promise<Position>;
-    globalDisplayToClient(globalDisplayX: int, globalDisplayY: int): Promise<Position>;
+    clientToGlobalDisplay(winX: int, winY: int): Position;
+    globalDisplayToClient(globalDisplayX: int, globalDisplayY: int): Position;
+    stopMoving(): Promise<void>;
     setRotationLocked(locked: boolean): Promise<void>;
     getRotationLocked(): boolean;
     isInFreeWindowMode(): boolean;

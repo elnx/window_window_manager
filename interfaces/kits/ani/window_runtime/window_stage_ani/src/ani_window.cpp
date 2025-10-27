@@ -2366,6 +2366,35 @@ void AniWindow::OnMaximize(ani_env* env, ani_object aniPresentation, ani_object 
           static_cast<uint32_t>(*waterfallResidentStateOpt));
 }
 
+void AniWindow::StopMoving(ani_env* env, ani_object obj, ani_long nativeObj)
+{
+    TLOGD(WmsLogTag::WMS_LAYOUT_PC, "[ANI]");
+    AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
+    if (!aniWindow) {
+        TLOGE(WmsLogTag::WMS_LAYOUT_PC, "[ANI] aniWindow is nullptr");
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+        return;
+    }
+    aniWindow->OnStopMoving(env);
+}
+
+void AniWindow::OnStopMoving(ani_env* env)
+{
+    if (windowToken_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT_PC, "[ANI] window is nullptr");
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+        return;
+    }
+    auto ret = windowToken_->StopMoving();
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_LAYOUT_PC, "[ANI] Failed, windowId: %{public}u, ret: %{public}d",
+              windowToken_->GetWindowId(), static_cast<int32_t>(ret));
+        AniWindowUtils::AniThrowError(env, AniWindowUtils::ToErrorCode(ret));
+        return;
+    }
+    TLOGD(WmsLogTag::WMS_LAYOUT_PC, "[ANI] Success, windowId: %{public}u", windowToken_->GetWindowId());
+}
+
 /** @note @window.layout */
 void AniWindow::SetResizeByDragEnabled(ani_env* env, ani_boolean enable)
 {
@@ -3639,6 +3668,8 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void *>(WindowClientToGlobalDisplay)},
         ani_native_function {"globalDisplayToClient", "JII:L@ohos/window/window/Position;",
             reinterpret_cast<void *>(WindowGlobalDisplayToClient)},
+        ani_native_function {"stopMoving", "l:",
+            reinterpret_cast<void *>(AniWindow::StopMoving)},
         ani_native_function {"setRotationLocked", "JZ:V",
             reinterpret_cast<void *>(AniWindow::SetRotationLocked)},
         ani_native_function {"getRotationLocked", "J:Z",
