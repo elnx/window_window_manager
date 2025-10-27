@@ -505,47 +505,19 @@ void AniWindowStage::OnSetDefaultDensityEnabled(ani_env* env, ani_boolean enable
 }
 
 void AniWindowStage::SetSupportedWindowModes(
-    ani_env* env, ani_object obj, ani_long nativeObj, ani_object supportedWindowModes)
+    ani_env* env, ani_object obj, ani_long nativeObj, ani_object aniSupportedWindowModes)
 {
-    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "[ANI]");
     AniWindowStage* aniWindowStage = reinterpret_cast<AniWindowStage*>(nativeObj);
     if (aniWindowStage == nullptr) {
         TLOGE(WmsLogTag::WMS_LAYOUT_PC, "[ANI] aniWindowStage is nullptr");
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
         return;
     }
-    aniWindowStage->OnSetSupportedWindowModes(env, supportedWindowModes);
-}
-
-std::vector<AppExecFwk::SupportWindowMode> ParseSupportedWindowModes(ani_env* env, ani_object aniSupportedWindowModes)
-{
-    std::vector<AppExecFwk::SupportWindowMode> supportedWindowModes;
-    auto aniModeRefs = AniWindowUtils::ParseAniArray(env, aniSupportedWindowModes);
-    if (aniModeRefs.empty()) {
-        TLOGE(WmsLogTag::WMS_LAYOUT_PC, "[ANI] The aniSupportedWindowModes is empty");
-        return supportedWindowModes;
-    }
-    for (const auto& aniModeRef : aniModeRefs) {
-        if (aniModeRef == nullptr) {
-            TLOGE(WmsLogTag::WMS_LAYOUT_PC, "[ANI] aniModeRef is nullptr");
-            continue;
-        }
-        ani_int enumValue = 0;
-        ani_status ret = env->EnumItem_GetValue_Int(static_cast<ani_enum_item>(aniModeRef), &enumValue);
-        if (ret != ANI_OK) {
-            TLOGE(WmsLogTag::WMS_LAYOUT_PC,
-                  "[ANI] Failed to get enum value, ret: %{public}d",
-                  static_cast<int32_t>(ret));
-            continue;
-        }
-        supportedWindowModes.push_back(static_cast<AppExecFwk::SupportWindowMode>(enumValue));
-    }
-    return supportedWindowModes;
+    aniWindowStage->OnSetSupportedWindowModes(env, aniSupportedWindowModes);
 }
 
 void AniWindowStage::OnSetSupportedWindowModes(ani_env* env, ani_object aniSupportedWindowModes)
 {
-    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "[ANI]");
     auto windowScene = windowScene_.lock();
     if (windowScene == nullptr) {
         TLOGE(WmsLogTag::WMS_LAYOUT_PC, "[ANI] windowScene is nullptr");
@@ -558,26 +530,24 @@ void AniWindowStage::OnSetSupportedWindowModes(ani_env* env, ani_object aniSuppo
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
         return;
     }
-    auto supportedWindowModes = ParseSupportedWindowModes(env, aniSupportedWindowModes);
+    auto supportedWindowModes =
+        AniWindowUtils::ExtractEnumValues<AppExecFwk::SupportWindowMode>(env, aniSupportedWindowModes);
     WMError ret = window->SetSupportedWindowModes(supportedWindowModes);
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_LAYOUT_PC,
-              "[ANI] failed, windowId: %{public}u, ret: %{public}d",
-              windowToken_->GetWindowId(),
+              "[ANI] Failed, windowId: %{public}u, ret: %{public}d",
+              window->GetWindowId(),
               static_cast<int32_t>(ret));
         AniWindowUtils::AniThrowError(env, AniWindowUtils::ToErrorCode(ret));
         return;
     }
-    TLOGI(WmsLogTag::WMS_LAYOUT_PC,
-          "[ANI] window [%{public}u, %{public}s] set supported window modes succeed",
-          window->GetWindowId(), window->GetWindowName().c_str(), ret);
+    TLOGD(WmsLogTag::WMS_LAYOUT_PC, "[ANI] Success, windowId: %{public}u", window->GetWindowId());
 }
 
 void AniWindowStage::SetSupportedWindowModesWithGrayOutMaximizeButton(
     ani_env* env, ani_object obj, ani_long nativeObj,
     ani_object supportedWindowModes, ani_boolean grayOutMaximizeButton)
 {
-    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "[ANI]");
     AniWindowStage* aniWindowStage = reinterpret_cast<AniWindowStage*>(nativeObj);
     if (aniWindowStage == nullptr) {
         TLOGE(WmsLogTag::WMS_LAYOUT_PC, "[ANI] aniWindowStage is nullptr");
@@ -589,9 +559,8 @@ void AniWindowStage::SetSupportedWindowModesWithGrayOutMaximizeButton(
 }
 
 void AniWindowStage::OnSetSupportedWindowModesWithGrayOutMaximizeButton(
-    ani_env* env, ani_object supportedWindowModes, ani_boolean grayOutMaximizeButton)
+    ani_env* env, ani_object aniSupportedWindowModes, ani_boolean grayOutMaximizeButton)
 {
-    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "[ANI]");
     auto windowScene = windowScene_.lock();
     if (windowScene == nullptr) {
         TLOGE(WmsLogTag::WMS_LAYOUT_PC, "[ANI] windowScene is nullptr");
@@ -604,18 +573,18 @@ void AniWindowStage::OnSetSupportedWindowModesWithGrayOutMaximizeButton(
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
         return;
     }
-    WMError ret = window->SetSupportedWindowModes(supportedWindowModes, grayOutMaximizeButton);
+    auto supportedWindowModes =
+        AniWindowUtils::ExtractEnumValues<AppExecFwk::SupportWindowMode>(env, aniSupportedWindowModes);
+    WMError ret = window->SetSupportedWindowModes(supportedWindowModes, static_cast<bool>(grayOutMaximizeButton));
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_LAYOUT_PC,
-              "[ANI] failed, windowId: %{public}u, ret: %{public}d",
-              windowToken_->GetWindowId(),
+              "[ANI] Failed, windowId: %{public}u, ret: %{public}d",
+              window->GetWindowId(),
               static_cast<int32_t>(ret));
         AniWindowUtils::AniThrowError(env, AniWindowUtils::ToErrorCode(ret));
         return;
     }
-    TLOGI(WmsLogTag::WMS_LAYOUT_PC,
-          "[ANI] window [%{public}u, %{public}s] set supported window modes succeed",
-          window->GetWindowId(), window->GetWindowName().c_str(), ret);
+    TLOGD(WmsLogTag::WMS_LAYOUT_PC, "[ANI] Success, windowId: %{public}u", window->GetWindowId());
 }
 
 ani_ref AniWindowStage::OnCreateSubWindow(ani_env* env, ani_string name)
@@ -781,9 +750,9 @@ std::array g_methods = {
         reinterpret_cast<void *>(AniWindowStage::SetCustomDensity)},
     ani_native_function {"setDefaultDensityEnabledSync", "lz:",
         reinterpret_cast<void *>(AniWindowStage::SetDefaultDensityEnabled)},
-    ani_native_function {"setSupportedWindowModes", "lA{C{@ohos.bundle.bundleManager.SupportWindowMode}}:",
+    ani_native_function {"setSupportedWindowModes", "lC{escompat.Array}:",
         reinterpret_cast<void *>(AniWindowStage::SetSupportedWindowModes)},
-    ani_native_function {"setSupportedWindowModes", "lA{C{@ohos.bundle.bundleManager.SupportWindowMode}}z:",
+    ani_native_function {"setSupportedWindowModes", "lC{escompat.Array}z:",
         reinterpret_cast<void *>(AniWindowStage::SetSupportedWindowModesWithGrayOutMaximizeButton)},
 };
 
