@@ -1733,7 +1733,7 @@ ani_object AniWindow::SetDragKeyFramePolicy(ani_env* env, ani_object aniKeyFrame
     KeyFramePolicy keyFramePolicy;
     if (!AniWindowUtils::ParseKeyFramePolicy(env, aniKeyFramePolicy, keyFramePolicy)) {
         TLOGE(WmsLogTag::WMS_LAYOUT_PC, "[ANI] Failed to convert parameter to keyFramePolicy");
-        return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_ILLEGAL_PARAM);
     }
     if (!windowToken_->IsPcWindow()) {
         TLOGE(WmsLogTag::WMS_LAYOUT_PC, "[ANI] device not support");
@@ -2385,11 +2385,11 @@ void AniWindow::OnStopMoving(ani_env* env)
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
         return;
     }
-    auto ret = windowToken_->StopMoving();
-    if (ret != WMError::WM_OK) {
+    WmErrorCode ret = windowToken_->StopMoveWindow();
+    if (ret != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::WMS_LAYOUT_PC, "[ANI] Failed, windowId: %{public}u, ret: %{public}d",
               windowToken_->GetWindowId(), static_cast<int32_t>(ret));
-        AniWindowUtils::AniThrowError(env, AniWindowUtils::ToErrorCode(ret));
+        AniWindowUtils::AniThrowError(env, ret);
         return;
     }
     TLOGD(WmsLogTag::WMS_LAYOUT_PC, "[ANI] Success, windowId: %{public}u", windowToken_->GetWindowId());
@@ -3646,6 +3646,8 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void *>(WindowResetAspectRatio)},
         ani_native_function {"maximize", "JL@ohos/window/window/MaximizePresentation;Lstd/core/Boolean;:V",
             reinterpret_cast<void *>(AniWindow::Maximize)},
+        ani_native_function {"stopMoving", "l:",
+            reinterpret_cast<void *>(AniWindow::StopMoving)},
         ani_native_function {"setResizeByDragEnabled", "JZ:V",
             reinterpret_cast<void *>(WindowSetResizeByDragEnabled)},
         ani_native_function {"enableDrag", "JZ:V",
@@ -3668,8 +3670,6 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void *>(WindowClientToGlobalDisplay)},
         ani_native_function {"globalDisplayToClient", "JII:L@ohos/window/window/Position;",
             reinterpret_cast<void *>(WindowGlobalDisplayToClient)},
-        ani_native_function {"stopMoving", "l:",
-            reinterpret_cast<void *>(AniWindow::StopMoving)},
         ani_native_function {"setRotationLocked", "JZ:V",
             reinterpret_cast<void *>(AniWindow::SetRotationLocked)},
         ani_native_function {"getRotationLocked", "J:Z",
