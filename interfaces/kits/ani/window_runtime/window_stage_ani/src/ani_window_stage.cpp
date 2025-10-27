@@ -563,14 +563,14 @@ void AniWindowStage::OnSetSupportedWindowModes(ani_env* env, ani_object aniSuppo
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_LAYOUT_PC,
               "[ANI] failed, windowId: %{public}u, ret: %{public}d",
-              windowToken_->GetWindowId(),
+              window->GetWindowId(),
               static_cast<int32_t>(ret));
         AniWindowUtils::AniThrowError(env, AniWindowUtils::ToErrorCode(ret));
         return;
     }
     TLOGI(WmsLogTag::WMS_LAYOUT_PC,
           "[ANI] window [%{public}u, %{public}s] set supported window modes succeed",
-          window->GetWindowId(), window->GetWindowName().c_str(), ret);
+          window->GetWindowId(), window->GetWindowName().c_str());
 }
 
 void AniWindowStage::SetSupportedWindowModesWithGrayOutMaximizeButton(
@@ -589,7 +589,7 @@ void AniWindowStage::SetSupportedWindowModesWithGrayOutMaximizeButton(
 }
 
 void AniWindowStage::OnSetSupportedWindowModesWithGrayOutMaximizeButton(
-    ani_env* env, ani_object supportedWindowModes, ani_boolean grayOutMaximizeButton)
+    ani_env* env, ani_object aniSupportedWindowModes, ani_boolean grayOutMaximizeButton)
 {
     TLOGI(WmsLogTag::WMS_ATTRIBUTE, "[ANI]");
     auto windowScene = windowScene_.lock();
@@ -604,18 +604,19 @@ void AniWindowStage::OnSetSupportedWindowModesWithGrayOutMaximizeButton(
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
         return;
     }
+    auto supportedWindowModes = ParseSupportedWindowModes(env, aniSupportedWindowModes);
     WMError ret = window->SetSupportedWindowModes(supportedWindowModes, grayOutMaximizeButton);
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_LAYOUT_PC,
               "[ANI] failed, windowId: %{public}u, ret: %{public}d",
-              windowToken_->GetWindowId(),
+              window->GetWindowId(),
               static_cast<int32_t>(ret));
         AniWindowUtils::AniThrowError(env, AniWindowUtils::ToErrorCode(ret));
         return;
     }
     TLOGI(WmsLogTag::WMS_LAYOUT_PC,
           "[ANI] window [%{public}u, %{public}s] set supported window modes succeed",
-          window->GetWindowId(), window->GetWindowName().c_str(), ret);
+          window->GetWindowId(), window->GetWindowName().c_str());
 }
 
 ani_ref AniWindowStage::OnCreateSubWindow(ani_env* env, ani_string name)

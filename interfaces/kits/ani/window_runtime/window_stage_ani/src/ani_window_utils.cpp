@@ -29,6 +29,14 @@
 #include "window_manager_hilog.h"
 #include "pixel_map_taihe_ani.h"
 
+#define RETURN_IF_NULL(param, ...)                                             \
+    do {                                                                       \
+        if (!param) {                                                          \
+            TLOGE(WmsLogTag::DEFAULT, "[ANI] The %{public}s is null", #param); \
+            return __VA_ARGS__;                                                \
+        }                                                                      \
+    } while (false)                                                            \
+
 namespace OHOS {
 namespace Rosen {
 namespace {
@@ -1538,10 +1546,9 @@ WmErrorCode AniWindowUtils::ToErrorCode(WMError error, WmErrorCode defaultCode)
 
 bool AniWindowUtils::InstanceOf(ani_env* env, ani_object obj, const char* className)
 {
-    if (env == nullptr || obj == nullptr || className == nullptr) {
-        TLOGE(WmsLogTag::DEFAULT, "[ANI] The env or obj or className is nullptr");
-        return false;
-    }
+    RETURN_IF_NULL(env, false);
+    RETURN_IF_NULL(obj, false);
+    RETURN_IF_NULL(className, false);
     ani_class cls;
     ani_status ret = env->FindClass(className, &cls);
     if (ret != ANI_OK) {
@@ -1551,7 +1558,7 @@ bool AniWindowUtils::InstanceOf(ani_env* env, ani_object obj, const char* classN
         return false;
     }
     ani_boolean isInstance = ANI_FALSE;
-    ret = env->Object_IsInstanceOf(obj, cls, &isInstance);
+    ret = env->Object_InstanceOf(obj, cls, &isInstance);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT,
               "[ANI] Failed to check instance of %{public}s, ret: %{public}d",
@@ -1561,30 +1568,28 @@ bool AniWindowUtils::InstanceOf(ani_env* env, ani_object obj, const char* classN
     return isInstance;
 }
 
-std::vector<ani_ref> AniWindowUtils::ParseAniArray(ani_env* env, ani_object obj)
+std::vector<ani_ref> AniWindowUtils::ParseAniArray(ani_env* env, ani_object aniArrayObj)
 {
     std::vector<ani_ref> result;
-    if (env == nullptr || obj == nullptr) {
-        TLOGE(WmsLogTag::DEFAULT, "[ANI] The env or obj is nullptr");
-        return result;
-    }
-    if (!InstanceOf(env, obj, "escompat.Array")) {
+    RETURN_IF_NULL(env, result);
+    RETURN_IF_NULL(aniArrayObj, result);
+    if (!InstanceOf(env, aniArrayObj, "escompat.Array")) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] The obj is not instance of escompat.Array");
         return result;
     }
-    ani_array array = static_cast<ani_array>(obj);
-    ani_int length = 0;
-    ani_status ret = env->Array_GetLength(array, &length);
+    ani_array aniArray = static_cast<ani_array>(aniArrayObj);
+    ani_size length = 0;
+    ani_status ret = env->Array_GetLength(aniArray, &length);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] Failed to get array length, ret: %{public}d", static_cast<int32_t>(ret));
         return result;
     }
-    for (ani_int i = 0; i < length; ++i) {
+    for (ani_size i = 0; i < length; ++i) {
         ani_ref element = nullptr;
-        ret = env->Array_Get(array, i, &element);
+        ret = env->Array_Get(aniArray, i, &element);
         if (ret != ANI_OK) {
             TLOGE(WmsLogTag::DEFAULT,
-                  "[ANI] Failed to get array element at index %{public}d, ret: %{public}d",
+                  "[ANI] Failed to get array element at index %{public}zu, ret: %{public}d",
                   i, static_cast<int32_t>(ret));
             continue;
         }
