@@ -2577,11 +2577,12 @@ export interface WindowStage {
     setDefaultDensityEnabled(enabled: boolean): void;
     createSubWindow(name: string): Promise<Window>;
     createSubWindow(name: string, callback: AsyncCallback<Window>): void;
-    on(eventType: 'windowStageEvent', callback: Callback<WindowStageEventType>): void;
-    off(eventType: 'windowStageEvent', callback?: Callback<WindowStageEventType>): void;
     setSupportedWindowModes(supportedWindowModes: Array<bundleManager.SupportWindowMode>): Promise<void>;
     setSupportedWindowModes(
       supportedWindowModes: Array<bundleManager.SupportWindowMode>, grayOutMaximizeButton: boolean): Promise<void>;
+
+    on(eventType: 'windowStageEvent', callback: Callback<WindowStageEventType>): void;
+    off(eventType: 'windowStageEvent', callback?: Callback<WindowStageEventType>): void;
 }
 
 export class WindowInternal implements Window {
@@ -2684,11 +2685,6 @@ export class WindowInternal implements Window {
         animation: TransitionAnimation): void;
     private native getWindowTransitionAnimationSync(nativeObj: long,
       transitionType: WindowTransitionType): TransitionAnimation | undefined;
-    private native setSupportedWindowModes(
-      nativeObj: long, supportedWindowModes: Array<bundleManager.SupportWindowMode>): void;
-    private native setSupportedWindowModes(
-      nativeObj: long, supportedWindowModes: Array<bundleManager.SupportWindowMode>,
-      grayOutMaximizeButton: boolean): void;
 
     public static transferStatic(input: Any): Object {
       return WindowInternal.nativeTransferStatic(ESValue.wrap(input));

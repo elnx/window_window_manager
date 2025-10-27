@@ -1733,7 +1733,7 @@ ani_object AniWindow::SetDragKeyFramePolicy(ani_env* env, ani_object aniKeyFrame
     KeyFramePolicy keyFramePolicy;
     if (!AniWindowUtils::ParseKeyFramePolicy(env, aniKeyFramePolicy, keyFramePolicy)) {
         TLOGE(WmsLogTag::WMS_LAYOUT_PC, "[ANI] Failed to convert parameter to keyFramePolicy");
-        return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_ILLEGAL_PARAM);
     }
     if (!windowToken_->IsPcWindow()) {
         TLOGE(WmsLogTag::WMS_LAYOUT_PC, "[ANI] device not support");
@@ -2385,11 +2385,11 @@ void AniWindow::OnStopMoving(ani_env* env)
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
         return;
     }
-    auto ret = windowToken_->StopMoving();
-    if (ret != WMError::WM_OK) {
+    WmErrorCode ret = windowToken_->StopMoveWindow();
+    if (ret != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::WMS_LAYOUT_PC, "[ANI] Failed, windowId: %{public}u, ret: %{public}d",
               windowToken_->GetWindowId(), static_cast<int32_t>(ret));
-        AniWindowUtils::AniThrowError(env, AniWindowUtils::ToErrorCode(ret));
+        AniWindowUtils::AniThrowError(env, ret);
         return;
     }
     TLOGD(WmsLogTag::WMS_LAYOUT_PC, "[ANI] Success, windowId: %{public}u", windowToken_->GetWindowId());
