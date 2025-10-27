@@ -1392,7 +1392,7 @@ private:
     std::atomic<int64_t> containerStartAbilityTime_ { 0 };
     sptr<AgentDeathRecipient> collaboratorDeathRecipient_;
     BrokerStates NotifyStartAbility(
-        int32_t collaboratorType, const SessionInfo& sessionInfo, int32_t persistentId = 0);
+        int32_t collaboratorType, SessionInfo& sessionInfo, int32_t persistentId = 0);
     void NotifySessionCreate(const sptr<SceneSession> sceneSession, const SessionInfo& sessionInfo);
     void NotifyLoadAbility(int32_t collaboratorType, sptr<AAFwk::SessionInfo> abilitySessionInfo,
         std::shared_ptr<AppExecFwk::AbilityInfo> abilityInfo);

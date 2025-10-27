@@ -2982,6 +2982,7 @@ sptr<AAFwk::SessionInfo> SceneSessionManager::SetAbilitySessionInfo(const sptr<S
     abilitySessionInfo->requestId = sessionInfo.requestId;
     abilitySessionInfo->reuseDelegatorWindow = sessionInfo.reuseDelegatorWindow;
     abilitySessionInfo->specifiedFlag = sessionInfo.specifiedFlag_;
+    abilitySessionInfo->targetGrantBundleName = sessionInfo.targetGrantBundleName;
     std::shared_ptr<AAFwk::Want> requestWant = nullptr;
     if (useRequestTaskInfo &&
         (requestWant = GetRequestWantFromTaskInfoMap(sceneSession->GetPersistentId(), requestId)) != nullptr) {
@@ -3271,6 +3272,7 @@ WSError SceneSessionManager::RequestSceneSessionActivationInner(
             static_cast<uint32_t>(sceneSession->GetSessionInfo().isSystem_));
         errCode = StartUIAbilityBySCBTimeoutCheck(sceneSession, sceneSessionInfo,
             static_cast<uint32_t>(WindowStateChangeReason::ABILITY_CALL), isColdStart);
+        sceneSession->EditSessionInfo().targetGrantBundleName = "";
         ResetSessionInfoAfterStartUIAbility(sceneSession);
     } else {
         TLOGI(WmsLogTag::WMS_MAIN, "[id: %{public}d] Background switch on, isNewActive %{public}d state %{public}u "
@@ -3283,6 +3285,7 @@ WSError SceneSessionManager::RequestSceneSessionActivationInner(
                 static_cast<uint32_t>(sceneSession->GetSessionInfo().isSystem_));
             errCode = StartUIAbilityBySCBTimeoutCheck(sceneSession, sceneSessionInfo,
                 static_cast<uint32_t>(WindowStateChangeReason::ABILITY_CALL), isColdStart);
+            sceneSession->EditSessionInfo().targetGrantBundleName = "";
         } else {
             TLOGI(WmsLogTag::WMS_MAIN, "NotifySessionForeground: %{public}d", persistentId);
             sceneSession->NotifySessionForeground(1, true);
@@ -9686,6 +9689,10 @@ WSError SceneSessionManager::SetSessionIconForThirdParty(const sptr<IRemoteObjec
         TLOGE(WmsLogTag::WMS_MAIN, "icon is not a square");
         return WSError::WS_ERROR_INVALID_PARAM;
     }
+    if (icon->GetCapacity() > ICON_MAX_SIZE) {
+        TLOGE(WmsLogTag::WMS_MAIN, "icon is too large");
+        return WSError::WS_ERROR_INVALID_PARAM;
+    }
     return SetSessionIconInner(token, icon);
 }
 
@@ -13214,7 +13221,7 @@ BrokerStates SceneSessionManager::CheckIfReuseSession(SessionInfo& sessionInfo)
 }
 
 BrokerStates SceneSessionManager::NotifyStartAbility(
-    int32_t collaboratorType, const SessionInfo& sessionInfo, int32_t persistentId)
+    int32_t collaboratorType, SessionInfo& sessionInfo, int32_t persistentId)
 {
     TLOGI(WmsLogTag::WMS_LIFE, "type %{public}d id %{public}d windowMode %{public}d",
         collaboratorType, persistentId, sessionInfo.windowMode);
@@ -13254,6 +13261,10 @@ BrokerStates SceneSessionManager::NotifyStartAbility(
         if (isTimeout) {
             TLOGE(WmsLogTag::WMS_LIFE, "notify start ability timeout, id: %{public}d", persistentId);
             return BrokerStates::BROKER_NOT_START;
+        }
+        if (*ret == 0) {
+            sessionInfo.targetGrantBundleName = notifyWant->GetStringParam("targetGrantBundleName");
+            notifyWant->RemoveParam("targetGrantBundleName");
         }
         sessionInfo.SetWantSafely(*notifyWant);
         TLOGI(WmsLogTag::WMS_LIFE, "collaborator ret: %{public}d", *ret);
@@ -13354,7 +13365,7 @@ bool SceneSessionManager::PreHandleCollaboratorStartAbility(sptr<SceneSession>& 
     if (sessionAffinity.empty()) {
         TLOGI(WmsLogTag::WMS_LIFE, "Session affinity is empty");
         BrokerStates notifyReturn = NotifyStartAbility(
-            sceneSession->GetCollaboratorType(), sceneSession->GetSessionInfo(), persistentId);
+            sceneSession->GetCollaboratorType(), sceneSession->EditSessionInfo(), persistentId);
         if (notifyReturn == BrokerStates::BROKER_NOT_START) {
             TLOGE(WmsLogTag::WMS_LIFE, "notifyReturn not BROKER_STARTED!");
             return false;
