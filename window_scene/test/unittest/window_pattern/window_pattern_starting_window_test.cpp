@@ -476,7 +476,6 @@ HWTEST_F(WindowPatternStartingWindowTest, PreLoadStartingWindow, TestSize.Level1
     ASSERT_NE(nullptr, sceneSession);
     ssm_->PreLoadStartingWindow(sceneSession);
     ASSERT_NE(nullptr, sceneSession);
-    EXPECT_EQ(false, ssm_->needUpdateRdb_);
 }
 
 /**
