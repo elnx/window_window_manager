@@ -1643,6 +1643,8 @@ HWTEST_F(SceneSessionTest6, NotifyPageRotationIsIgnored, TestSize.Level1)
     auto ret = session->NotifyPageRotationIsIgnored();
     EXPECT_EQ(WSError::WS_OK, ret);
 }
+
+//
 } // namespace
 } // namespace Rosen
 } // namespace OHOS

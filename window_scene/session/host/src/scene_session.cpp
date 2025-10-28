@@ -6482,6 +6482,7 @@ WMError SceneSession::HandleActionUpdatePrivacyMode(const sptr<WindowSessionProp
 WMError SceneSession::HandleActionUpdateSnapshotSkip(const sptr<WindowSessionProperty>& property,
     WSPropertyChangeAction action)
 {
+    //
     return SetSnapshotSkip(property->GetSnapshotSkip());
 }
 

@@ -117,6 +117,7 @@ enum class ListenerFuncType : uint32_t {
     RESTART_APP_CB,
     CALLING_SESSION_ID_CHANGE_CB,
     ROTATION_LOCK_CHANGE_CB,
+    //
 };
 
 class SceneSession;

@@ -155,6 +155,7 @@ using FindScenePanelRsNodeByZOrderFunc = std::function<std::shared_ptr<Rosen::RS
     uint32_t targetZOrder)>;
 using ForceSplitFullScreenChangeCallback = std::function<void(uint32_t uid, bool isFullScreen)>;
 using NotifyRotationLockChangeFunc = std::function<void(bool locked)>;
+//
 
 struct UIExtensionTokenInfo {
     bool canShowOnLockScreen { false };
