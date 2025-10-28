@@ -97,7 +97,7 @@ private:
     std::unique_ptr<JsWindowRegisterManager> registerManager_ = nullptr;
     static bool ParseWindowSnapshotConfiguration(
         napi_env env, napi_value jsObject, WindowSnapshotConfiguration& option);
-    static void RegisterCallBackFunc(napi_env env, sptr<GetSnapshotCallback>& getSnapshotCallback,
+    static void RegisterCallBackFunc(napi_env env, const sptr<GetSnapshotCallback>& getSnapshotCallback,
         const std::shared_ptr<AbilityRuntime::NapiAsyncTask>& task,
         const std::shared_ptr<AbilityRuntime::NapiAsyncTask>& napiAsyncCallBackTask);
 };
