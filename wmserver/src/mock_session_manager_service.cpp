@@ -227,7 +227,7 @@ bool MockSessionManagerService::SetSessionManagerService(const sptr<IRemoteObjec
         return false;
     }
     {
-        std::unique_lock<std::shared_mutex> lock(sessionManagerServiceMapMutex_);
+        std::lock_guard<std::mutex> lock(sessionManagerServiceMapMutex_);
         sessionManagerServiceMap_[clientUserId] = sessionManagerService;
     }
     RegisterMockSessionManagerService();
