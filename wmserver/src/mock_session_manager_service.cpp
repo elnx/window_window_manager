@@ -227,7 +227,7 @@ bool MockSessionManagerService::SetSessionManagerService(const sptr<IRemoteObjec
         return false;
     }
     {
-        std::unique_lock<std::shared_mutex> lock(sessionManagerServiceMapLock_);
+        std::unique_lock<std::shared_mutex> lock(sessionManagerServiceMapMutex_);
         sessionManagerServiceMap_[clientUserId] = sessionManagerService;
     }
     RegisterMockSessionManagerService();
@@ -534,64 +534,12 @@ void MockSessionManagerService::NotifySceneBoardAvailableToClient(int32_t userId
 
 void MockSessionManagerService::NotifyWMSConnected(int32_t userId, DisplayId screenId, bool isColdStart)
 {
-    int32_t displayId = DEFAULT_SCREEN_ID;
-    {
-        std::lock_guard<std::mutex> lock(userId2ScreenIdMapMutex_);
-        displayId = userId2ScreenIdMap_[userId];
-    }
-    TLOGI(WmsLogTag::WMS_RECOVER, "userId = %{public}d, displayId = %{public}d", userId, displayId);
-    std::shared_lock<std::shared_mutex> lock(systemAppSmsLiteRecoverListenerLock_);
-    std::map<int32_t, sptr<ISessionManagerServiceRecoverListener>>* systemAppSmsLiteRecoverListenerMap =
-        GetSystemAppSMSLiteRecoverListenerMap(displayId);
-    if (!systemAppSmsLiteRecoverListenerMap) {
-        TLOGE(WmsLogTag::WMS_RECOVER, "systemAppSmsLiteRecoverListenerMap is null");
-        return;
-    }
-    TLOGI(WmsLogTag::WMS_RECOVER, "userId=%{public}d, Remote process count = %{public}" PRIu64, SYSTEM_USERID,
-        static_cast<uint64_t>(systemAppSmsLiteRecoverListenerMap->size()));
-    auto sessionManagerService = GetSessionManagerServiceInner(userId);
-    if (sessionManagerService == nullptr) {
-        TLOGE(WmsLogTag::WMS_RECOVER, "SessionManagerService is null");
-        return;
-    }
-    for (auto& iter : *systemAppSmsLiteRecoverListenerMap) {
-        if (iter.second != nullptr) {
-            TLOGI(WmsLogTag::WMS_RECOVER, "Call OnSessionManagerServiceRecover Lite pid = %{public}d", iter.first);
-            iter.second->OnSessionManagerServiceRecover(sessionManagerService);
-        }
-    }
-}
-
-void MockSessionManagerService::NotifySceneBoardAvailableToLiteClient(int32_t userId)
-{
-    std::shared_lock<std::shared_mutex> lock(smsLiteRecoverListenerLock_);
-    std::map<int32_t, sptr<ISessionManagerServiceRecoverListener>>* smsLiteRecoverListenerMap =
-        GetSMSLiteRecoverListenerMap(userId);
-    if (!smsLiteRecoverListenerMap) {
-        TLOGE(WmsLogTag::WMS_RECOVER, "smsLiteRecoverListenerMap is null");
-        return;
-    }
-    TLOGI(WmsLogTag::WMS_RECOVER, "userId=%{public}d, Remote process count = %{public}" PRIu64, userId,
-        static_cast<uint64_t>(smsLiteRecoverListenerMap->size()));
-    auto sessionManagerService = GetSessionManagerServiceInner(userId);
-    if (sessionManagerService == nullptr) {
-        TLOGE(WmsLogTag::WMS_RECOVER, "SessionManagerService is null");
-        return;
-    }
-    for (auto& iter : *smsLiteRecoverListenerMap) {
-        if (iter.second != nullptr) {
-            TLOGI(WmsLogTag::WMS_RECOVER, "Call OnSessionManagerServiceRecover Lite pid = %{public}d", iter.first);
-            iter.second->OnSessionManagerServiceRecover(sessionManagerService);
-        }
-    }
-}
-
-void MockSessionManagerService::NotifyWMSConnected(int32_t userId, int32_t screenId, bool isColdStart)
-{
-    TLOGI(WmsLogTag::WMS_MULTI_USER, "userId = %{public}d, screenId = %{public}d, isColdStart = %{public}d", userId,
-        screenId, isColdStart);
+    TLOGI(WmsLogTag::WMS_MULTI_USER,
+          "userId = %{public}d, screenId = [%{public}" PRIu64"], isColdStart = %{public}d",
+          userId,
+          screenId,
+          isColdStart);
     if (screenId == defaultScreenId_) {
-        std::lock_guard<std::mutex> lock(defaultWMSUserIdMutex_);
         defaultWMSUserId_ = userId;
         TLOGI(WmsLogTag::WMS_MULTI_USER, "set defaultWMSUserId_ = %{public}d", defaultWMSUserId_);
     }
@@ -640,34 +588,6 @@ void MockSessionManagerService::NotifyWMSConnectionChangedToClient(
     for (auto& iter : *systemAppSmsRecoverListenerMap) {
         if (iter.second != nullptr) {
             TLOGI(WmsLogTag::WMS_MULTI_USER, "Call OnWMSConnectionChanged pid = %{public}d", iter.first);
-            iter.second->OnWMSConnectionChanged(wmsUserId, screenId, isConnected, sessionManagerService);
-        }
-    }
-}
-
-void MockSessionManagerService::NotifyWMSConnectionChangedToLiteClient(
-    int32_t wmsUserId, int32_t screenId, bool isConnected)
-{
-    std::shared_lock<std::shared_mutex> lock(systemAppSmsLiteRecoverListenerLock_);
-    std::map<int32_t, sptr<ISessionManagerServiceRecoverListener>>* systemAppSmsLiteRecoverListenerMap =
-        GetSystemAppSMSLiteRecoverListenerMap(screenId);
-    if (!systemAppSmsLiteRecoverListenerMap) {
-        TLOGE(WmsLogTag::WMS_MULTI_USER, "systemAppSmsLiteRecoverListenerMap is null");
-        return;
-    }
-    TLOGI(WmsLogTag::WMS_MULTI_USER,
-        "wmsUserId = %{public}d, isConnected = %{public}d, remote process count = %{public}zu",
-        wmsUserId, isConnected, systemAppSmsLiteRecoverListenerMap->size());
-    auto sessionManagerService = GetSessionManagerServiceInner(wmsUserId);
-    if (sessionManagerService == nullptr) {
-        TLOGE(WmsLogTag::WMS_RECOVER, "SessionManagerService is null");
-        return;
-    }
-    for (auto& iter : *systemAppSmsLiteRecoverListenerMap) {
-        if (iter.second != nullptr) {
-            TLOGI(WmsLogTag::WMS_MULTI_USER,
-                  "Call OnWMSConnectionChanged Lite pid = %{public}d, ref count = %{public}d",
-                  iter.first, iter.second->GetSptrRefCount());
             iter.second->OnWMSConnectionChanged(wmsUserId, screenId, isConnected, sessionManagerService);
         }
     }
