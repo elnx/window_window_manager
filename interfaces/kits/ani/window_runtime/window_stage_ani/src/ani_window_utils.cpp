@@ -379,7 +379,8 @@ ani_object AniWindowUtils::CreateAniUndefined(ani_env* env)
 
 ani_object AniWindowUtils::AniThrowError(ani_env* env, WMError errorCode, std::string msg)
 {
-    AniErrUtils::ThrowBusinessError(env, errorCode, msg);
+    WmErrorCode wmErrorCode = AniWindowUtils::ToErrorCode(errorCode);
+    AniErrUtils::ThrowBusinessError(env, wmErrorCode, msg);
     return AniWindowUtils::CreateAniUndefined(env);
 }
 
