@@ -378,6 +378,9 @@ int32_t OH_WindowManager_LockCursor(int32_t windowId, bool isCursorFollowMovemen
  */
 int32_t OH_WindowManager_UnlockCursor(int32_t windowId);
 
+void OH_WindowManager_RegisterCallBackFunc(sptr<GetSnapshotCallback>& getSnapshotCallback,
+    OH_WindowManager_WindowSnapshotCallback callback);
+
 #ifdef __cplusplus
 }
 #endif
