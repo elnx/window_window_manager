@@ -1093,8 +1093,10 @@ ani_object AniWindowUtils::CreateAniPixelMapArray(ani_env* env,
     for (size_t i = 0; i < pixelMaps.size(); i++) {
         auto nativePixelMap = OHOS::Media::PixelMapTaiheAni::CreateEtsPixelMap(env, pixelMaps[i]);
         if (nativePixelMap == nullptr) {
-            TLOGE(WmsLogTag::WMS_LIFE, "Create native pixelmap is nullptr!");
-            return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY);
+            TLOGW(WmsLogTag::WMS_LIFE, "Create native pixelmap is nullptr!");
+            ani_ref undefinedRef;
+            env->GetUndefined(&undefinedRef);
+            nativePixelMap = static_cast<ani_object>(undefinedRef);
         }
         if (env->Array_Set_Ref(pixelMapArray, i, nativePixelMap) != ANI_OK) {
             TLOGE(WmsLogTag::WMS_LIFE, "[ANI] create pixelMapArray failed");
