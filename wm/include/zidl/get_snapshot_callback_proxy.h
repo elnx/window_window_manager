@@ -32,6 +32,9 @@ public:
  
 private:
     static inline BrokerDelegator<GetSnapshotCallbackProxy> delegator_;
+
+    bool WritePixelMapData(MessageParcel& data, const std::vector<std::shared_ptr<OHOS::Media::PixelMap>>& pixelMaps,
+        const std::vector<int32_t>& nullptrVectors);
 };
 } // namespace Rosen
 } // namespace OHOS
