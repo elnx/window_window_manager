@@ -2484,7 +2484,7 @@ void WindowSessionImpl::UpdateDecorEnable(bool needNotify, WindowMode mode)
             }
             if (GetWindowMode() == WindowMode::WINDOW_MODE_FULLSCREEN && property_->IsDecorFullscreenDisabled()) {
                 decorVisible = false;
-            } else if (property_->GetCompatibleProperty() && mode == WindowMode::WINDOW_MODE_FULLSCREEN) {
+            } else if (property_->GetCompatibleModeProperty() && mode == WindowMode::WINDOW_MODE_FULLSCREEN) {
                 SystemBarProperty statusProperty = GetSystemBarPropertyByType(WindowType::WINDOW_TYPE_STATUS_BAR);
                 TLOGI(WmsLogTag::WMS_COMPAT, "compatible mode fullscreen update status bar enable:%{public}d",
                     statusProperty.enable_);

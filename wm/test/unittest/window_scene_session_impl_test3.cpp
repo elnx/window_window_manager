@@ -1681,8 +1681,8 @@ HWTEST_F(WindowSceneSessionImplTest3, NotifySpecificWindowSessionProperty, TestS
  * @tc.desc: NotifySpecificWindowSessionProperty
  * @tc.type: FUNC
  */
- HWTEST_F(WindowSceneSessionImplTest3, NotifySpecificWindowSessionProperty02, TestSize.Level1)
- {
+HWTEST_F(WindowSceneSessionImplTest3, NotifySpecificWindowSessionProperty02, TestSize.Level1)
+{
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("NotifySpecificWindowSessionProperty");
     sptr<WindowSceneSessionImpl> windowSceneSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option);
@@ -1704,7 +1704,7 @@ HWTEST_F(WindowSceneSessionImplTest3, NotifySpecificWindowSessionProperty, TestS
     windowSceneSessionImpl->property_->SetCompatibleModeProperty(compatibleModeProperty);
     auto ret = windowSceneSessionImpl->NotifySpecificWindowSessionProperty(type, property);
     EXPECT_EQ(WMError::WM_OK, ret);
- }
+}
 
 /**
  * @tc.name: Close
