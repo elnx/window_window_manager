@@ -1695,14 +1695,14 @@ HWTEST_F(WindowSceneSessionImplTest3, NotifySpecificWindowSessionProperty02, Tes
     WindowType type = WindowType::WINDOW_TYPE_STATUS_BAR;
     SystemBarProperty property;
     windowSceneSessionImpl->uiContent_ = std::make_unique<Ace::UIContentMocker>();
-    sptr<CompatibleModeProperty> compatibleModeProperty = sptr<CompatibleModeProperty>::::MakeSptr();
+    sptr<CompatibleModeProperty> compatibleModeProperty = sptr<CompatibleModeProperty>::MakeSptr();
     compatibleModeProperty->SetIsAdaptToImmersive(true);
     windowSceneSessionImpl->property_->SetCompatibleModeProperty(compatibleModeProperty);
     auto ret = windowSceneSessionImpl->NotifySpecificWindowSessionProperty(type, property);
     EXPECT_EQ(WMError::WM_OK, ret);
     compatibleModeProperty->SetIsAdaptToImmersive(false);
     windowSceneSessionImpl->property_->SetCompatibleModeProperty(compatibleModeProperty);
-    auto ret = windowSceneSessionImpl->NotifySpecificWindowSessionProperty(type, property);
+    ret = windowSceneSessionImpl->NotifySpecificWindowSessionProperty(type, property);
     EXPECT_EQ(WMError::WM_OK, ret);
 }
 
