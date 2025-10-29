@@ -575,7 +575,7 @@ export function off<T>(type: string, callback?: Callback<T>): void {
     syncOff(type, displayMgrRef, callback);
 }
 
-export type BrightnessCallback<T1, T2> = (id:T1, data:T2) => void;
+export type BrightnessCallback = (displayId:long, brightnessInfo:BrightnessInfo) => void;
 
 export function onBrightnessInfoChange<T1, T2>(callback: BrightnessCallback<T1, T2>): void {
     syncOn('brightnessInfoChange', callback as object, displayMgrRef);
