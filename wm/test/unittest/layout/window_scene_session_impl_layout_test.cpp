@@ -507,6 +507,57 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, SetMinimumDimensions_Test_Other_Windo
 }
 
 /**
+ * @tc.name: ProcessVirtualPixelLimits
+ * @tc.desc: ProcessVirtualPixelLimits test result by window types
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, ProcessVirtualPixelLimits, TestSize.Level1)
+{
+    sptr<WindowOption> windowOption = sptr<WindowOption>::MakeSptr();
+    windowOption->SetWindowName("ProcessVirtualPixelLimits");
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(windowOption);
+    window->GetProperty()->SetPersistentId(1005);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> sessionMocker = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->hostSession_ = sessionMocker;
+    const float virtualPixelRatio = 3.25f;
+
+    // Case1: Not system window
+    window->GetProperty()->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    WindowLimits newLimitsCase1;
+    WindowLimits systemLimitsVP = WindowLimits::DEFAULT_VP_LIMITS();
+    WindowLimits newLimitsVP = WindowLimits::DEFAULT_VP_LIMITS();
+    WindowLimits customizedLimits = WindowLimits::DEFAULT_VP_LIMITS();
+    window->ProcessVirtualPixelLimits(
+        newLimitsCase1, newLimitsVP, customizedLimits, systemLimitsVP, virtualPixelRatio);
+    EXPECT_EQ(newLimitsCase1.minWidth_, 3);
+    EXPECT_EQ(newLimitsCase1.minHeight_, 3);
+
+    // Case2: System window and user limits has been set
+    window->GetProperty()->SetWindowType(WindowType::WINDOW_TYPE_FLOAT);
+    window->userLimitsSet_ = true;
+    WindowLimits newLimitsCase2;
+    systemLimitsVP = WindowLimits::DEFAULT_VP_LIMITS();
+    newLimitsVP = WindowLimits::DEFAULT_VP_LIMITS();
+    customizedLimits = WindowLimits::DEFAULT_VP_LIMITS();
+    window->ProcessVirtualPixelLimits(
+        newLimitsCase2, newLimitsVP, customizedLimits, systemLimitsVP, virtualPixelRatio);
+    EXPECT_EQ(newLimitsCase2.minWidth_, 3);
+    EXPECT_EQ(newLimitsCase2.minHeight_, 3);
+
+    // Case3: System window and user limits has not been set
+    window->userLimitsSet_ = false;
+    WindowLimits newLimitsCase3;
+    systemLimitsVP = WindowLimits::DEFAULT_VP_LIMITS();
+    newLimitsVP = WindowLimits::DEFAULT_VP_LIMITS();
+    customizedLimits = WindowLimits::DEFAULT_VP_LIMITS();
+    window->ProcessVirtualPixelLimits(
+        newLimitsCase3, newLimitsVP, customizedLimits, systemLimitsVP, virtualPixelRatio);
+    EXPECT_EQ(newLimitsCase3.minWidth_, 1);
+    EXPECT_EQ(newLimitsCase3.minHeight_, 1);
+}
+
+/**
  * @tc.name: CalculateNewLimitsByRatio01
  * @tc.desc: CalculateNewLimitsByRatio
  * @tc.type: FUNC
