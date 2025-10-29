@@ -1677,6 +1677,36 @@ HWTEST_F(WindowSceneSessionImplTest3, NotifySpecificWindowSessionProperty, TestS
 }
 
 /**
+ * @tc.name: NotifySpecificWindowSessionProperty
+ * @tc.desc: NotifySpecificWindowSessionProperty
+ * @tc.type: FUNC
+ */
+ HWTEST_F(WindowSceneSessionImplTest3, NotifySpecificWindowSessionProperty02, TestSize.Level1)
+ {
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("NotifySpecificWindowSessionProperty");
+    sptr<WindowSceneSessionImpl> windowSceneSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    windowSceneSessionImpl->property_->SetPersistentId(1);
+    windowSceneSessionImpl->hostSession_ = session;
+    windowSceneSessionImpl->state_ = WindowState::STATE_SHOWN;
+    WindowType type = WindowType::WINDOW_TYPE_STATUS_BAR;
+    SystemBarProperty property;
+    windowSceneSessionImpl->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    sptr<CompatibleModeProperty> compatibleModeProperty = sptr<CompatibleModeProperty>::::MakeSptr();
+    compatibleModeProperty->SetIsAdaptToImmersive(true);
+    windowSceneSessionImpl->property_->SetCompatibleModeProperty(compatibleModeProperty);
+    auto ret = windowSceneSessionImpl->NotifySpecificWindowSessionProperty(type, property);
+    EXPECT_EQ(WMError::WM_OK, ret);
+    compatibleModeProperty->SetIsAdaptToImmersive(false);
+    windowSceneSessionImpl->property_->SetCompatibleModeProperty(compatibleModeProperty);
+    auto ret = windowSceneSessionImpl->NotifySpecificWindowSessionProperty(type, property);
+    EXPECT_EQ(WMError::WM_OK, ret);
+ }
+
+/**
  * @tc.name: Close
  * @tc.desc: Close
  * @tc.type: FUNC

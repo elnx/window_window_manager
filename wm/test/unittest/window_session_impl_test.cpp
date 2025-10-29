@@ -682,6 +682,16 @@ HWTEST_F(WindowSessionImplTest, UpdateDecorEnable, TestSize.Level1)
     compatibleModeProperty->SetDisableDecorFullscreen(true);
     window->property_->SetCompatibleModeProperty(compatibleModeProperty);
     window->UpdateDecorEnable(true, mode);
+    compatibleModeProperty->SetDisableDecorFullscreen(false);
+    window->property_->SetCompatibleModeProperty(compatibleModeProperty);
+    window->property_->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
+    ASSERT_NE(window->property_->GetCompatibleModeProperty(), nullptr);
+    window->UpdateDecorEnable(true, WindowMode::WINDOW_MODE_FULLSCREEN);
+    window->UpdateDecorEnable(true, WindowMode::WINDOW_MODE_FLOATING);
+    compatibleModeProperty = nullptr;
+    window->property_->SetCompatibleModeProperty(compatibleModeProperty);
+    ASSERT_EQ(window->property_->GetCompatibleModeProperty(), nullptr);
+    window->UpdateDecorEnable(true, WindowMode::WINDOW_MODE_FULLSCREEN);
     GTEST_LOG_(INFO) << "WindowSessionImplTest: UpdateDecorEnable end";
 }
 

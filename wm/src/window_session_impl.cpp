@@ -2484,6 +2484,11 @@ void WindowSessionImpl::UpdateDecorEnable(bool needNotify, WindowMode mode)
             }
             if (GetWindowMode() == WindowMode::WINDOW_MODE_FULLSCREEN && property_->IsDecorFullscreenDisabled()) {
                 decorVisible = false;
+            } else if (property_->GetCompatibleProperty() && mode == WindowMode::WINDOW_MODE_FULLSCREEN) {
+                SystemBarProperty statusProperty = GetSystemBarPropertyByType(WindowType::WINDOW_TYPE_STATUS_BAR);
+                TLOGI(WmsLogTag::WMS_COMPAT, "compatible mode fullscreen update status bar enable:%{public}d",
+                    statusProperty.enable_);
+                decorVisible = statusProperty.enable_;
             }
             TLOGI(WmsLogTag::WMS_DECOR, "decorVisible:%{public}d, id: %{public}d", decorVisible, GetPersistentId());
             uiContent->UpdateDecorVisible(decorVisible, IsDecorEnable());
@@ -3078,10 +3083,6 @@ void WindowSessionImpl::SetRequestedOrientation(Orientation orientation, bool ne
         GetPersistentId(), property_->GetRequestedOrientation(), orientation, state_);
     if (!isNeededForciblySetOrientation(orientation)) {
         return;
-    }
-    if (property_->IsSupportRotateFullScreen()) {
-        TLOGI(WmsLogTag::WMS_COMPAT, "compatible request horizontal orientation %{public}u", orientation);
-        property_->SetIsLayoutFullScreen(IsHorizontalOrientation(orientation));
     }
     if (needAnimation) {
         NotifyPreferredOrientationChange(orientation);
