@@ -540,7 +540,10 @@ export function getAllDisplays(callback: AsyncCallback<Array<Display>>): void {
         getAllDisplaysSyncNative(res);
         minusDisplayArray(res);
         callback(null, res);
-    } catch (err: BusinessError) {
+    } catch (err) {
+        if (!(err instanceof BusinessError)) {
+            throw err;
+        }
         callback(err, res);
     }
     return;
