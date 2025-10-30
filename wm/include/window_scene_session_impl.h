@@ -466,8 +466,6 @@ private:
      * Window Immersive
      */
     void UpdateDefaultStatusBarColor();
-    bool IsLandscape();
-    WMError MoveAndResizeKeyboard(const KeyboardLayoutParams& params);
     bool userLimitsSet_ = false;
     bool forceLimits_ = false;
     bool enableDefaultAnimation_ = true;
@@ -480,6 +478,12 @@ private:
     bool dockHoverShowEnabled_ = true;
     void PreLayoutOnShow(WindowType type, const sptr<DisplayInfo>& info = nullptr);
     void MobileAppInPadLayoutFullScreenChange(bool statusBarEnable, bool navigationEnable);
+
+    /**
+     * keyboard
+     */
+    bool IsLandscape(uint64_t screenId);
+    WMError ConvertDisplayIdToScreenId(uint64_t displayId, uint64_t screenId);
 
     /*
      * Gesture Back
