@@ -7971,6 +7971,9 @@ WSError SceneSessionManager::RequestFocusSpecificCheck(DisplayId displayId, cons
             TLOGD(WmsLogTag::WMS_FOCUS, "click cannot request focus from full screen window!");
             return WSError::WS_DO_NOTHING;
         }
+        if (!ScreenSessionManagerClient::GetInstance().GetSupportFocus(displayId)) {
+            return WSError::WS_DO_NOTHING;
+        }
     }
     return WSError::WS_OK;
 }
@@ -8013,8 +8016,12 @@ sptr<SceneSession> SceneSessionManager::GetNextFocusableSession(DisplayId displa
         if (session == nullptr) {
             return false;
         }
-        if (windowFocusController_->GetDisplayGroupId(session->GetSessionProperty()->GetDisplayId()) !=
+        auto currentSessionDisplayId = session->GetDisplayId();
+        if (windowFocusController_->GetDisplayGroupId(currentSessionDisplayId) !=
             displayGroupId) {
+            return false;
+        }
+        if (!ScreenSessionManagerClient::GetInstance().GetSupportFocus(currentSessionDisplayId)) {
             return false;
         }
         if (session->GetForceHideState() != ForceHideState::NOT_HIDDEN) {
@@ -8051,7 +8058,8 @@ sptr<SceneSession> SceneSessionManager::GetNextFocusableSessionWhenFloatWindowEx
     auto topFloatingSession = GetTopFloatingSession(displayGroupId, persistentId);
     auto sceneSession = GetSceneSession(persistentId);
     if (topFloatingSession != nullptr && SessionHelper::IsMainWindow(sceneSession->GetWindowType()) &&
-        sceneSession->GetWindowMode() == WindowMode::WINDOW_MODE_FULLSCREEN) {
+        sceneSession->GetWindowMode() == WindowMode::WINDOW_MODE_FULLSCREEN &&
+        ScreenSessionManagerClient::GetInstance().GetSupportFocus(topFloatingSession->GetDisplayId())) {
         return topFloatingSession;
     }
     return nullptr;
