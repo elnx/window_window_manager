@@ -1747,6 +1747,19 @@ void WindowSceneSessionImpl::PreLayoutOnShow(WindowType type, const sptr<Display
         TLOGW(WmsLogTag::WMS_LIFE, "uiContent is null");
         return;
     }
+    if (type == WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT) {
+        uint64_t screenId = info->GetScreenId();
+        KeyboardLayoutParams params;
+        property_->GetKeyboardLayoutParamsByScreenId(screenId, params);
+        if (params.isEmpty()) {
+            TLOGE(WmsLogTag::WMS_KEYBOARD, "Update prelayout failed, %{public}" PRIu64, screenId);
+        } else {
+            std::string dispName = info->GetName();
+            Rect newRect = (info->GetWidth() > info->GetHeight() || dispName == "Cooperation") ?
+                            params.LandscapeKeyboardRect_ : params.PortraitKeyboardRect_;
+            property_->SetRequestRect(newRect);
+        }
+    }
     const auto& requestRect = GetRequestRect();
     TLOGI(WmsLogTag::WMS_LIFE, "name: %{public}s, id: %{public}d, type: %{public}u, requestRect:%{public}s",
         property_->GetWindowName().c_str(), GetPersistentId(), type, requestRect.ToString().c_str());
@@ -1887,9 +1900,39 @@ sptr<DisplayInfo> WindowSceneSessionImpl::GetDisplayInfo() const
     return display->GetDisplayInfo();
 }
 
+WMError WindowSceneSessionImpl::ConvertDisplayIdToScreenId(uint64_t displayId, uint64_t screenId)
+{
+    auto display = SingletonContainer::Get<DisplayManager>().GetDisplayById(displayId);
+    if (!display) {
+        display = SingletonContainer::Get<DisplayManager>().GetDefaultDisplay();
+        if (!display) {
+            TLOGE(WmsLogTag::WMS_KEYBOARD, "No valid screen, %{public}" PRIu64, displayId);
+            return WMError::WM_ERROR_NULLPTR;
+        }
+        TLOGW(WmsLogTag::WMS_KEYBOARD, "Use default display: %{public}" PRIu64, display->GetScreenId());
+    }
+    auto displayInfo = display->GetDisplayInfo();
+    if (!displayInfo) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "DisplayInfo not found, %{public}" PRIu64, displayId);
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    screenId = displayInfo->GetScreenId();
+    if (displayId != screenId) {
+        TLOGI(WmsLogTag::WMS_KEYBOARD, "Convert dispId: %{public}" PRIu64 " to scrId: %{public}" PRIu64,
+            displayId, screenId);
+    }
+    return WMError::WM_OK;
+}
+
 WMError WindowSceneSessionImpl::ShowKeyboard(
     uint32_t callingWindowId, uint64_t tgtDisplayId, KeyboardEffectOption effectOption)
 {
+    uint64_t screenId = DISPLAY_ID_INVALID;
+    auto ret = ConvertDisplayIdToScreenId(tgtDisplayId, screenId);
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "Show keyboard session failed");
+        return ret;
+    }
     TLOGI(WmsLogTag::WMS_KEYBOARD, "CallingWindowId: %{public}d, effect option: %{public}s",
         callingWindowId, effectOption.ToString().c_str());
     if (effectOption.viewMode_ >= KeyboardViewMode::VIEW_MODE_END) {
@@ -5664,7 +5707,7 @@ WMError WindowSceneSessionImpl::SetKeyboardTouchHotAreas(const KeyboardTouchHotA
     std::vector<Rect> lastTouchHotAreas;
     property_->GetTouchHotAreas(lastTouchHotAreas);
     KeyboardTouchHotAreas lastKeyboardTouchHotAreas = property_->GetKeyboardTouchHotAreas();
-    if (IsLandscape()) {
+    if (IsLandscape(hotAreas.displayId_)) {
         property_->SetTouchHotAreas(hotAreas.landscapeKeyboardHotAreas_);
     } else {
         property_->SetTouchHotAreas(hotAreas.portraitKeyboardHotAreas_);
@@ -6712,14 +6755,17 @@ void WindowSceneSessionImpl::NotifyDisplayInfoChange(const sptr<DisplayInfo>& in
     SingletonContainer::Get<WindowManager>().NotifyDisplayInfoChange(token, displayId, density, orientation);
 }
 
-bool WindowSceneSessionImpl::IsLandscape()
+bool WindowSceneSessionImpl::IsLandscape(uint64_t displayId)
 {
     int32_t displayWidth = 0;
     int32_t displayHeight = 0;
-    auto display = SingletonContainer::Get<DisplayManager>().GetDisplayById(property_->GetDisplayId());
+    std::string dispName = "UNKNOWN";
+    displayId = (displayId == DISPLAY_ID_INVALID) ? property_->GetDisplayId() : displayId;
+    auto display = SingletonContainer::Get<DisplayManager>().GetDisplayById(displayId);
     if (display != nullptr) {
         displayWidth = display->GetWidth();
         displayHeight = display->GetHeight();
+        dispName = display->GetName();
     } else {
         auto defaultDisplayInfo = DisplayManager::GetInstance().GetDefaultDisplay();
         if (defaultDisplayInfo != nullptr) {
@@ -6727,7 +6773,7 @@ bool WindowSceneSessionImpl::IsLandscape()
             displayHeight = defaultDisplayInfo->GetHeight();
         }
     }
-    bool isLandscape = displayWidth > displayHeight;
+    bool isLandscape = (displayWidth > displayHeight) || (dispName == "Cooperation");
     if (displayWidth == displayHeight) {
         sptr<DisplayInfo> displayInfo = display->GetDisplayInfo();
         if (displayInfo == nullptr) {
@@ -6741,17 +6787,9 @@ bool WindowSceneSessionImpl::IsLandscape()
         isLandscape = (orientation == DisplayOrientation::LANDSCAPE ||
             orientation == DisplayOrientation::LANDSCAPE_INVERTED);
     }
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "c-displayInfo: %{public}" PRIu64 ", %{public}d|%{public}d|%{public}d, %{public}s",
+        displayId, displayWidth, displayHeight, isLandscape, dispName.c_str());
     return isLandscape;
-}
-
-WMError WindowSceneSessionImpl::MoveAndResizeKeyboard(const KeyboardLayoutParams& params)
-{
-    bool isLandscape = IsLandscape();
-    Rect newRect = isLandscape ? params.LandscapeKeyboardRect_ : params.PortraitKeyboardRect_;
-    property_->SetRequestRect(newRect);
-    TLOGI(WmsLogTag::WMS_KEYBOARD, "Id: %{public}d, newRect: %{public}s, isLandscape: %{public}d",
-        GetPersistentId(), newRect.ToString().c_str(), isLandscape);
-    return WMError::WM_OK;
 }
 
 WMError WindowSceneSessionImpl::AdjustKeyboardLayout(const KeyboardLayoutParams params)
@@ -6763,12 +6801,14 @@ WMError WindowSceneSessionImpl::AdjustKeyboardLayout(const KeyboardLayoutParams 
         static_cast<uint32_t>(params.gravity_), params.landscapeAvoidHeight_, params.portraitAvoidHeight_,
         params.LandscapeKeyboardRect_.ToString().c_str(), params.PortraitKeyboardRect_.ToString().c_str(),
         params.LandscapePanelRect_.ToString().c_str(), params.PortraitPanelRect_.ToString().c_str());
-    property_->SetKeyboardLayoutParams(params);
-    auto ret = MoveAndResizeKeyboard(params);
-    if (ret != WMError::WM_OK) {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "keyboard move and resize failed");
-        return ret;
+    uint64_t screenId = DISPLAY_ID_INVALID;
+    auto result = ConvertDisplayIdToScreenId(params.displayId_, screenId);
+    if (result != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "Adjust keyboard layout failed");
+        return result;
     }
+    property_->SetKeyboardLayoutParams(params);
+    property_->AddKeyboardLayoutParams(screenId, params);
     if (auto hostSession = GetHostSession()) {
         return static_cast<WMError>(hostSession->AdjustKeyboardLayout(params));
     }
