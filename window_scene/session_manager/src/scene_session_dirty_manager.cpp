@@ -370,15 +370,21 @@ static void UpdateKeyboardHotAreasInner(const sptr<SceneSession>& sceneSession, 
         sceneSession->GetKeyboardSession() : sceneSession;
     auto sessionProperty = session->GetSessionProperty();
     KeyboardTouchHotAreas keyboardTouchHotAreas = sessionProperty->GetKeyboardTouchHotAreas();
-    auto displayId = sessionProperty->GetDisplayId();
+    auto displayId = (keyboardTouchHotAreas.displayId_ == DISPLAY_ID_INVALID) ?
+                     sessionProperty->GetDisplayId() :
+                     keyboardTouchHotAreas.displayId_;
     std::map<ScreenId, ScreenProperty> screensProperties =
         ScreenSessionManagerClient::GetInstance().GetAllScreensProperties();
     if (screensProperties.find(displayId) == screensProperties.end()) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "Set keyboard hotAreas failed: %{public}" PRIu64, displayId);
         return;
     }
     const auto& screenProperty = screensProperties[displayId];
-    bool isLandscape = screenProperty.GetBounds().rect_.GetWidth() > screenProperty.GetBounds().rect_.GetHeight();
-    if (screenProperty.GetBounds().rect_.GetWidth() == screenProperty.GetBounds().rect_.GetHeight()) {
+    auto displayRect = screenProperty.GetBounds().rect_;
+    int32_t dispWidth = displayRect.GetWidth();
+    int32_t dispHeight = displayRect.GetHeight();
+    bool isLandscape = dispWidth > dispHeight;
+    if (dispWidth == dispHeight) {
         DisplayOrientation orientation = screenProperty.GetDisplayOrientation();
         if (orientation == DisplayOrientation::UNKNOWN) {
             TLOGW(WmsLogTag::WMS_KEYBOARD, "Display orientation is UNKNOWN");
@@ -399,6 +405,9 @@ static void UpdateKeyboardHotAreasInner(const sptr<SceneSession>& sceneSession, 
         hotAreas = isLandscape ? keyboardTouchHotAreas.landscapePanelHotAreas_ :
             keyboardTouchHotAreas.portraitPanelHotAreas_;
     }
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "Set keyboard hotAreas: %{public}" PRIu64 ", %{public}d|%{public}d|%{public}d,"
+        " %{public}" PRIu64,
+        displayId, dispWidth, dispHeight, isLandscape, keyboardTouchHotAreas.displayId_);
 }
 
 void SceneSessionDirtyManager::UpdateHotAreas(const sptr<SceneSession>& sceneSession,
