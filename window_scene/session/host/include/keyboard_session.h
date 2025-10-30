@@ -124,6 +124,9 @@ private:
     sptr<KeyboardSessionCallback> keyboardCallback_ = nullptr;
     bool isKeyboardSyncTransactionOpen_ = false;
     NotifyKeyboarEffectOptionChangeFunc changeKeyboardEffectOptionFunc_;
+    bool IsLandscape(uint64_t screenId);
+    void PrintRectsInfo(const std::vector<Rect>& rects, const std::string& infoTag);
+    void UpdateKeyboardHotAreasOnShow(sptr<WindowSessionProperty>& sessionProperty, uint64_t targetDisplayId);
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_KEYBOARD_SESSION_H
