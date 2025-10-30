@@ -36,6 +36,7 @@ namespace OHOS::Rosen {
 namespace {
     constexpr float MOVE_DRAG_POSITION_Z = 100.5f;
     constexpr int32_t INSERT_TO_THE_END = -1;
+    const std::string COOPERATION_DISPLAY_NAME = "Cooperation";
 }
 KeyboardSession::KeyboardSession(const SessionInfo& info, const sptr<SpecificSessionCallback>& specificCallback,
     const sptr<KeyboardSessionCallback>& keyboardCallback)
@@ -106,6 +107,24 @@ WSError KeyboardSession::Show(sptr<WindowSessionProperty> property)
         sessionProperty->SetKeyboardEffectOption(property->GetKeyboardEffectOption());
         sessionProperty->SetDisplayId(targetDisplayId);
         session->UseFocusIdIfCallingSessionIdInvalid(property->GetCallingSessionId());
+        KeyboardTouchHotAreas keyboardTouchHotAreas;
+        sessionProperty->GetKeyboardTouchHotAreasByScreenId(targetDisplayId, keyboardTouchHotAreas);
+        if (keyboardTouchHotAreas.isKeyboardEmpty() || keyboardTouchHotAreas.isPanelEmpty()) {
+            TLOGW(WmsLogTag::WMS_KEYBOARD, "Update k-hotAreas failed, %{public}" PRIu64, targetDisplayId);
+        } else {
+            bool isLandscape = session->IsLandscape(targetDisplayId);
+            auto panelSession = session->GetKeyboardPanelSession();
+            std::vector<Rect> keyboardHotAreas = isLandscape ?
+                keyboardTouchHotAreas.landscapeKeyboardHotAreas_ : keyboardTouchHotAreas.portraitKeyboardHotAreas_;
+            std::vector<Rect> panelHotAreas = isLandscape ?
+                keyboardTouchHotAreas.landscapePanelHotAreas_ : keyboardTouchHotAreas.portraitPanelHotAreas_;
+
+            sessionProperty->SetTouchHotAreas(keyboardHotAreas);
+            panelSession->GetSessionProperty()->SetTouchHotAreas(panelHotAreas);
+            sessionProperty->SetKeyboardTouchHotAreas(keyboardTouchHotAreas);
+            TLOGI(WmsLogTag::WMS_KEYBOARD, "Update k-hotAreas: %{public}s|%{public}s",
+                keyboardHotAreas[0].ToString(), panelHotAreas[0].ToString());
+        }
         TLOGNI(WmsLogTag::WMS_KEYBOARD,
             "Show keyboard session, id: %{public}d, calling id: %{public}d, targetDisplayId: %{public}" PRIu64 ", "
             "effectOption: %{public}s",
@@ -287,11 +306,11 @@ WSError KeyboardSession::AdjustKeyboardLayout(const KeyboardLayoutParams& params
         TLOGNI(WmsLogTag::WMS_KEYBOARD, "Adjust keyboard layout, keyboardId: %{public}d, gravity: %{public}u, "
             "landscapeAvoidHeight: %{public}d, portraitAvoidHeight: %{public}d, "
             "Landscape: %{public}s, Portrait: %{public}s, LandscapePanel: %{public}s, "
-            "PortraitPanel: %{public}s, request: %{public}s", session->GetPersistentId(),
+            "PortraitPanel: %{public}s, request: %{public}s, dispId: %{public}" PRIu64, session->GetPersistentId(),
             static_cast<uint32_t>(params.gravity_), params.landscapeAvoidHeight_, params.portraitAvoidHeight_,
             params.LandscapeKeyboardRect_.ToString().c_str(), params.PortraitKeyboardRect_.ToString().c_str(),
             params.LandscapePanelRect_.ToString().c_str(), params.PortraitPanelRect_.ToString().c_str(),
-            session->GetSessionRequestRect().ToString().c_str());
+            session->GetSessionRequestRect().ToString().c_str(), params.displayId_);
         return WSError::WS_OK;
     }, "AdjustKeyboardLayout");
     return WSError::WS_OK;
@@ -1154,7 +1173,9 @@ WMError KeyboardSession::HandleActionUpdateKeyboardTouchHotArea(const sptr<Windo
     if (GetWindowType() != WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT) {
         return WMError::WM_ERROR_INVALID_TYPE;
     }
-    auto displayId = GetSessionProperty()->GetDisplayId();
+    KeyboardTouchHotAreas keyboardTouchHotAreas = property->GetKeyboardTouchHotAreas();
+    auto displayId = (keyboardTouchHotAreas.displayId_ == DISPLAY_ID_INVALID) ?
+                    GetSessionProperty()->GetDisplayId() : keyboardTouchHotAreas.displayId_;
     ScreenProperty screenProperty;
     std::map<ScreenId, ScreenProperty> screensProperties =
         ScreenSessionManagerClient::GetInstance().GetAllScreensProperties();
@@ -1166,11 +1187,13 @@ WMError KeyboardSession::HandleActionUpdateKeyboardTouchHotArea(const sptr<Windo
             ",invalid displayId: %{public}" PRIu64"", screenId, displayId);
         if (screensProperties.find(screenId) != screensProperties.end()) {
             screenProperty = screensProperties[screenId];
+            displayId = screenId;
         } else {
             TLOGE(WmsLogTag::WMS_KEYBOARD, "invalid screen id: %{public}" PRIu64, screenId);
             return WMError::WM_ERROR_INVALID_DISPLAY;
         }
     }
+    auto sessionProperty = GetSessionProperty();
     bool isLandscape = screenProperty.GetBounds().rect_.GetWidth() > screenProperty.GetBounds().rect_.GetHeight();
     if (screenProperty.GetBounds().rect_.GetWidth() == screenProperty.GetBounds().rect_.GetHeight()) {
         DisplayOrientation orientation = screenProperty.GetDisplayOrientation();
@@ -1180,16 +1203,36 @@ WMError KeyboardSession::HandleActionUpdateKeyboardTouchHotArea(const sptr<Windo
         isLandscape = (orientation == DisplayOrientation::LANDSCAPE ||
             orientation == DisplayOrientation::LANDSCAPE_INVERTED);
     }
-    if (isLandscape) {
-        GetSessionProperty()->SetTouchHotAreas(property->GetKeyboardTouchHotAreas().landscapeKeyboardHotAreas_);
+    auto display = DisplayManager::GetInstance().GetDisplayById(displayId);
+    std::string dispName = (display != nullptr) ? display->GetName() : "UNKNOWN";
+    if (isLandscape || dispName == COOPERATION_DISPLAY_NAME) {
+        sessionProperty->SetTouchHotAreas(keyboardTouchHotAreas.landscapeKeyboardHotAreas_);
         keyboardPanelSession_->GetSessionProperty()->SetTouchHotAreas(
-            property->GetKeyboardTouchHotAreas().landscapePanelHotAreas_);
+            keyboardTouchHotAreas.landscapePanelHotAreas_);
     } else {
-        GetSessionProperty()->SetTouchHotAreas(property->GetKeyboardTouchHotAreas().portraitKeyboardHotAreas_);
+        sessionProperty->SetTouchHotAreas(keyboardTouchHotAreas.portraitKeyboardHotAreas_);
         keyboardPanelSession_->GetSessionProperty()->SetTouchHotAreas(
-            property->GetKeyboardTouchHotAreas().portraitPanelHotAreas_);
+            keyboardTouchHotAreas.portraitPanelHotAreas_);
     }
-    GetSessionProperty()->SetKeyboardTouchHotAreas(property->GetKeyboardTouchHotAreas());
+    sessionProperty->SetKeyboardTouchHotAreas(keyboardTouchHotAreas);
+    sessionProperty->AddKeyboardTouchHotAreas(displayId, keyboardTouchHotAreas);
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "Handle keyboardHotAreas: %{public}" PRIu64
+        ",  %{public}s, %{public}d", displayId, dispName.c_str(), isLandscape);
     return WMError::WM_OK;
+}
+
+bool KeyboardSession::IsLandscape(uint64_t screenId)
+{
+    bool isLandscape = false;
+    auto display = DisplayManager::GetInstance().GetDisplayById(screenId);
+    if (display && display->GetDisplayInfo()) {
+        int32_t displayWidth = display->GetDisplayInfo()->GetWidth();
+        int32_t displayHeight = display->GetDisplayInfo()->GetHeight();
+        std::string dispName = display->GetName();
+        isLandscape = (displayWidth > displayHeight) || (dispName == COOPERATION_DISPLAY_NAME);
+        TLOGI(WmsLogTag::WMS_KEYBOARD, "s-displayInfo: %{public}" PRIu64 ", %{public}d|%{public}d|%{public}d,"
+            " %{public}s", screenId, displayWidth, displayHeight, isLandscape, dispName.c_str());
+    }
+    return isLandscape;
 }
 } // namespace OHOS::Rosen
