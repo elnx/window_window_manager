@@ -162,6 +162,31 @@ HWTEST_F(FoldScreenSensorManagerTest, HandleHallData, TestSize.Level1)
 }
 
 /**
+ * @tc.name: HandleHallDataWhenAngleMinusOne
+ * @tc.desc: test function : HandleHallData
+ * @tc.type: FUNC
+ */
+HWTEST_F(FoldScreenSensorManagerTest, HandleHallDataWhenAngleMinusOne, TestSize.Level1)
+{
+    FoldScreenSensorManager mgr = FoldScreenSensorManager();
+    mgr.SetSensorFoldStateManager(new SensorFoldStateManager());
+    mgr.registerPosture_ = false;
+    mgr.SetGlobalAngle(angle);
+    mgr.SetGlobalHall(0);
+
+    FoldScreenSensorManager::ExtHallData hallData = {
+        .flag = (1 << 1),
+        .hall = 1,
+    };
+    SensorEvent hallEvent = {
+        .data = reinterpret_cast<uint8_t *>(&hallData),
+        .dataLen = sizeof(FoldScreenSensorManager::ExtHallData),
+    };
+    mgr.HandleHallData(&hallEvent);
+    EXPECT_EQ(mgr.globalAngle, ANGLE_MIN_VAL);
+}
+
+/**
  * @tc.name: TriggerDisplaySwitch
  * @tc.desc: test function : TriggerDisplaySwitch
  * @tc.type: FUNC
