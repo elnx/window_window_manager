@@ -3613,7 +3613,7 @@ void AniWindow::OnHide(ani_env* env)
         return;
     }
     auto winType = window->GetType();
-    if (!WindowHelper::IsMainWindow(winType)) {
+    if (WindowHelper::IsMainWindow(winType)) {
         TLOGW(WmsLogTag::WMS_LIFE, "window Type %{public}u is not supported, [%{public}u, %{public}s]",
                 static_cast<uint32_t>(window->GetType()), window->GetWindowId(), window->GetWindowName().c_str());
         return;
