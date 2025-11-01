@@ -53,6 +53,7 @@ bool FreezeController::FreezeDisplay(DisplayId displayId)
 
 bool FreezeController::UnfreezeDisplay(DisplayId displayId)
 {
+    std::unique_lock<std::mutex> lock(coverWindowMapMtx_);
     auto iter = coverWindowMap_.find(displayId);
     if (iter == coverWindowMap_.end()) {
         WLOGW("unfreeze fail, no cover window. display %{public}" PRIu64"", displayId);
@@ -63,6 +64,7 @@ bool FreezeController::UnfreezeDisplay(DisplayId displayId)
         WLOGW("unfreeze fail, window is null. display %{public}" PRIu64"", displayId);
         return false;
     }
+    coverWindowMap_.erase(iter->first);
     return WMError::WM_OK == window->Destroy();
 }
 
@@ -83,6 +85,7 @@ sptr<Window> FreezeController::CreateCoverWindow(DisplayId displayId)
         WLOGFE("cover window is null");
         return nullptr;
     }
+    std::unique_lock<std::mutex> lock(coverWindowMapMtx_);
     coverWindowMap_[displayId] = window;
     return window;
 }

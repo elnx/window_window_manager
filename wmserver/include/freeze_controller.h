@@ -34,6 +34,7 @@ public:
 
 private:
     sptr<Window> CreateCoverWindow(DisplayId displayId);
+    std::mutex coverWindowMapMtx_;
     std::map<DisplayId, sptr<Window>> coverWindowMap_;
 };
 }
