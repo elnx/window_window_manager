@@ -34,7 +34,7 @@
 #include "wm_math.h"
 #include "wm_type.h"
 
-namespace OHOS {
+namespace OHOS { 
 namespace Rosen {
 namespace {
 constexpr uint32_t DEFAULT_SPACING_BETWEEN_BUTTONS = 12;
