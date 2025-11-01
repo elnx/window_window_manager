@@ -28,13 +28,15 @@
 
 #include <parcel.h>
 
+
 #include "dm_common.h"
 #include "securec.h"
 #include "wm_animation_common.h"
 #include "wm_math.h"
 #include "wm_type.h"
 
-namespace OHOS { 
+
+namespace OHOS {
 namespace Rosen {
 namespace {
 constexpr uint32_t DEFAULT_SPACING_BETWEEN_BUTTONS = 12;
