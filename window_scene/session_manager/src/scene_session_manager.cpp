@@ -5736,6 +5736,22 @@ bool SceneSessionManager::GetStartWindowColorFollowApp(const SessionInfo& sessio
     return false;
 }
 
+void SceneSessionManager::GetStartupPageAsync(const SessionInfo& sessionInfo)
+{
+    const char* const where = __func__;
+    auto loadTask = [this, sessionInfo, where]() {
+        StartingWindowInfo startingWindowInfo;
+        GetStartupPage(sessionInfo, startingWindowInfo);
+        const auto& session = GetSceneSession(sessionInfo.persistentId_);
+        if (session == nullptr) {
+            TLOGNW(WmsLogTag::WMS_LIFE, "%{public}s session is nullptr %{public}d", where, sessionInfo.persistentId_);
+            return;
+        }
+        session->NotifyUpdateStartingWindow(startingWindowInfo);
+    };
+    ffrtQueueHelper_->SubmitTask(loadTask);
+}
+
 void SceneSessionManager::GetStartupPage(const SessionInfo& sessionInfo, StartingWindowInfo& startingWindowInfo)
 {
     if (GetIconFromDesk(sessionInfo, startingWindowInfo.iconPathEarlyVersion_)) {

@@ -140,6 +140,7 @@ public:
         int64_t uiExtensionIdLevel) {}
     virtual void OnAppRemoveStartingWindow() {}
     virtual void OnUpdateSnapshotWindow() {}
+    virtual void OnUpdateStartingWindow(const StartingWindowInfo& startingWindowInfo) {}
     virtual void OnPreLoadStartingWindowFinished() {}
     virtual void OnRestart() {}
 };
@@ -242,6 +243,7 @@ public:
     void NotifyAddSnapshot(bool useFfrt = false, bool needPersist = false, bool needSaveSnapshot = true);
     void NotifyRemoveSnapshot();
     void NotifyUpdateSnapshotWindow();
+    void NotifyUpdateStartingWindow(const StartingWindowInfo& startingWindowInfo);
     void NotifyPreLoadStartingWindowFinished();
     void NotifyRestart();
     void NotifyExtensionDied() override;

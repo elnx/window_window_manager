@@ -173,6 +173,47 @@ HWTEST_F(WindowPatternStartingWindowTest, GetStartupPage03, TestSize.Level3)
 }
 
 /**
+ * @tc.name: GetStartupPageAsync
+ * @tc.desc: GetStartupPageAsync
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowPatternStartingWindowTest, GetStartupPageAsync, TestSize.Level3)
+{
+    ASSERT_NE(ssm_, nullptr);
+    SessionInfo sessionInfo;
+    sessionInfo.moduleName_ = "moduleName";
+    sessionInfo.abilityName_ = "abilityName";
+    sessionInfo.bundleName_ = "bundleName";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(sceneSession, nullptr);
+    sessionInfo.persistentId_ = sceneSession->GetPersistentId();
+    ssm_->GetStartupPageAsync(sessionInfo);
+    ssm_->sceneSessionMap_.insert({sceneSession->GetPersistentId(), sceneSession});
+    ASSERT_NE(nullptr, ssm_->GetSceneSession(sessionInfo.persistentId_));
+    ssm_->GetStartupPageAsync(sessionInfo);
+    ssm_->sceneSessionMap_.erase(sceneSession->GetPersistentId());
+    ASSERT_EQ(nullptr, ssm_->GetSceneSession(sessionInfo.persistentId_));
+}
+
+/**
+ * @tc.name: NotifyUpdateStartingWindow
+ * @tc.desc: NotifyUpdateStartingWindow
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowPatternStartingWindowTest, NotifyUpdateStartingWindow, TestSize.Level1)
+{
+    SessionInfo info;
+    info.bundleName_ = "bundleName_";
+    info.moduleName_ = "moduleName_";
+    info.abilityName_ = "abilityName_";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    StartingWindowInfo startingWindowInfo;
+    sceneSession->NotifyUpdateStartingWindow(startingWindowInfo);
+    ASSERT_NE(nullptr, sceneSession);
+}
+
+/**
  * @tc.name: GetStartingWindowInfoFromCache
  * @tc.desc: GetStartingWindowInfoFromCache
  * @tc.type: FUNC

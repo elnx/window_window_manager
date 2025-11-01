@@ -649,6 +649,16 @@ void Session::NotifyUpdateSnapshotWindow()
     }
 }
 
+void Session::NotifyUpdateStartingWindow(const StartingWindowInfo& startingWindowInfo)
+{
+    auto lifecycleListeners = GetListeners<ILifecycleListener>();
+    for (auto& listener : lifecycleListeners) {
+        if (auto listenerPtr = listener.lock()) {
+            listenerPtr->OnUpdateSnapshotWindow(startingWindowInfo);
+        }
+    }
+}
+
 void Session::NotifyExtensionDied()
 {
     if (!SessionPermission::IsSystemCalling()) {
