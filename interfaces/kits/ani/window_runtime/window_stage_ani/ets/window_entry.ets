@@ -1,3 +1,5 @@
+// kits\ani\window_runtime\window_stage_ani\ets\window_entry.ets
+
 import window from '@ohos.window';
 import {
   AsyncCallback,
