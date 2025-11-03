@@ -1438,14 +1438,20 @@ void WindowNodeContainer::NotifyIfKeyboardRegionChanged(const sptr<WindowNode>& 
             AvoidArea area = GetAvoidAreaByType(callingWindow, avoidAreaType);
             avoidAreas[avoidAreaType] = area;
         }
-        if (isAnimateTransactionEnabled_) {
-            auto rsTransaction = RSSyncTransactionAdapter::GetRSTransaction(node->GetRSUIContext());
+        auto rsTransaction = RSSyncTransactionAdapter::GetRSTransaction(node->GetRSUIContext());
+        if (!isAnimateTransactionEnabled_) {
+            rsTransaction = nullptr;
+        }
+        if (callingWindow->GetWindowType() == WindowType::WINDOW_TYPE_DESKTOP) {
+            avoidAreas = {};
+        }
+        if (rsTransaction) {
             callingWindow->GetWindowToken()->UpdateOccupiedAreaChangeInfo(info, avoidAreas, rsTransaction);
         } else {
             callingWindow->GetWindowToken()->UpdateOccupiedAreaChangeInfo(info, avoidAreas);
         }
 
-        WLOGD("keyboard size change callingWindow: [%{public}s, %{public}u], "
+        WLOGI("keyboard size change callingWindow: [%{public}s, %{public}u], "
             "overlap rect: [%{public}d, %{public}d, %{public}u, %{public}u]",
             callingWindow->GetWindowName().c_str(), callingWindow->GetWindowId(),
             overlapRect.posX_, overlapRect.posY_, overlapRect.width_, overlapRect.height_);
