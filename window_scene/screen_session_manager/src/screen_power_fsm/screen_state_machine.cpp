@@ -208,6 +208,10 @@ void ScreenStateMachine::InitStateMachineTbl()
         ScreenTransitionState::SCREEN_DOZE, &ScreenStateMachine::DoSetDisplayState};
     stateMachine_[{ScreenTransitionState::SCREEN_OFF, ScreenPowerEvent::SET_DISPLAY_STATE_DOZE_SUSPEND}] = {
         ScreenTransitionState::SCREEN_DOZE_SUSPEND, &ScreenStateMachine::DoSetDisplayState};
+    stateMachine_[{ScreenTransitionState::SCREEN_OFF, ScreenPowerEvent::SUSPEND_BEGIN}] = {
+        ScreenTransitionState::SCREEN_OFF, &ScreenStateMachine::DoRecordTransNormal};
+    stateMachine_[{ScreenTransitionState::SCREEN_OFF, ScreenPowerEvent::SET_DISPLAY_STATE}] = {
+        ScreenTransitionState::SCREEN_OFF, &ScreenStateMachine::DoRecordTransNormal};
 
     stateMachine_[{ScreenTransitionState::WAIT_SCREEN_ON_READY, ScreenPowerEvent::SET_DISPLAY_STATE}] = {
         ScreenTransitionState::WAIT_SCREEN_ON_READY, &ScreenStateMachine::DoSetDisplayState};
