@@ -1431,21 +1431,33 @@ void WindowNodeContainer::NotifyIfKeyboardRegionChanged(const sptr<WindowNode>& 
         sptr<OccupiedAreaChangeInfo> info = new OccupiedAreaChangeInfo(OccupiedAreaType::TYPE_INPUT,
             overlapRect, textFieldPositionY, textFieldHeight);
         std::map<AvoidAreaType, AvoidArea> avoidAreas = {};
+        if (callingWindow->GetWindowType() != WindowType::WINDOW_TYPE_DESKTOP) {}
         using T = std::underlying_type_t<AvoidAreaType>;
         for (T type = static_cast<T>(AvoidAreaType::TYPE_START);
             type < static_cast<T>(AvoidAreaType::TYPE_END); type++) {
             auto avoidAreaType = static_cast<AvoidAreaType>(type);
-            AvoidArea area = GetAvoidAreaByType(callingWindow, avoidAreaType);
+            AvoidArea area = GetAvoidAreaByType(callingWindow->GetWindowId(), avoidAreaType);
+            avoidAreas[avoidAreaType] = area;
             avoidAreas[avoidAreaType] = area;
         }
         if (isAnimateTransactionEnabled_) {
             auto rsTransaction = RSSyncTransactionAdapter::GetRSTransaction(node->GetRSUIContext());
-            callingWindow->GetWindowToken()->UpdateOccupiedAreaChangeInfo(info, avoidAreas, rsTransaction);
+            if (callingWindow->GetWindowType() != WindowType::WINDOW_TYPE_DESKTOP) {
+                callingWindow->GetWindowToken()->UpdateOccupiedAreaChangeInfo(info, avoidAreas, rsTransaction);
+            } else {
+                avoidAreas = {};
+                callingWindow->GetWindowToken()->UpdateOccupiedAreaChangeInfo(info, avoidAreas, rsTransaction);
+            }
         } else {
-            callingWindow->GetWindowToken()->UpdateOccupiedAreaChangeInfo(info, avoidAreas);
+            if (callingWindow->GetWindowType() != WindowType::WINDOW_TYPE_DESKTOP) {
+                callingWindow->GetWindowToken()->UpdateOccupiedAreaChangeInfo(info, avoidAreas);
+            } else {
+                avoidAreas = {};
+                callingWindow->GetWindowToken()->UpdateOccupiedAreaChangeInfo(info, avoidAreas);
+            }
         }
 
-        WLOGD("keyboard size change callingWindow: [%{public}s, %{public}u], "
+        WLOGI("keyboard size change callingWindow: [%{public}s, %{public}u], "
             "overlap rect: [%{public}d, %{public}d, %{public}u, %{public}u]",
             callingWindow->GetWindowName().c_str(), callingWindow->GetWindowId(),
             overlapRect.posX_, overlapRect.posY_, overlapRect.width_, overlapRect.height_);
