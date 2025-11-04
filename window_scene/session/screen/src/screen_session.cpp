@@ -3063,6 +3063,36 @@ void ScreenSession::ModifyScreenPropertyWithLock(float rotation, RRect bounds)
     SetBounds(bounds);
 }
 
+void ScreenSession::ProcPropertyChange(ScreenProperty& screenProperty, const ScreenProperty& eventPara)
+{
+    if (FoldScreenStateInternal::IsSuperFoldDisplayDevice()) {
+        return;
+    }
+
+    screenProperty.SetDpiPhyBounds(eventPara.GetPhyWidth(), evenPara.GetPhyHeight());
+    screenProperty.SetPhyBounds(eventPara.GetPhyBounds());
+    screenProperty.SetBounds(eventPara.GetBounds());
+    if (FoldScreenStateInternal::IsSecondaryDisplayFoldDevice()) {
+        DisplayOrientation deviceOrientation = 
+            CalcDeviceOrientation(screenProperty.GetScreenRotation(), eventPara.GetDisplayMode());
+        screenProperty.SetDisplayOrientation(deviceOrientation);
+        screenProperty.SetDeviceOrientation(deviceOrientation);
+        screenProperty.SetScreenAreaOffsetY(eventPara.GetScreenAreaOffsetY());
+        screenProperty.SetScreenAreaHeight(eventPara.GetScreenAreaHeight());
+        TLOGI(WmsLogTag::DMS, "PropertyChange : Orientation= %{public}u", deviceOrientation);
+    }
+    screenProperty.SetPhysicalTouchBounds(GetRotationCorrection(eventPara.GetDGetDisplayMode());
+    screenProperty.SetInputOffsetY();
+    if (FoldScreenStateInternal::IsSecondaryDisplayFoldDevice() || FoldScreenStateInternal::IsDualDisplayFoldDevice()) {
+        screenProperty.SetValidHeight(screenProperty.GetBounds().rect_GetHeight());
+        screenProperty.SetValidWidth(screenProperty.GetBounds().rect_GetWidth());
+    }
+    TLOGI(WmsLogTag::DMS,
+        "PropertyChange : width_= %{public}f, height_= %{public}f",
+        screenProperty.GetBounds().rect_.width_,
+        screenProperty.GetBounds().rect_.height_);
+}
+
 ScreenId ScreenSession::GetPhyScreenId()
 {
     return phyScreenId_;
