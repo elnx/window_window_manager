@@ -567,18 +567,6 @@ void AniWindowListener::OnSubWindowClose(bool& terminateCloseProcess)
 
 void AniWindowListener::OnMainWindowClose(bool& terminateCloseProcess)
 {
-    TLOGI(WmsLogTag::WMS_PC, "[ANI]");
-    auto thisListener = weakRef_.promote();
-    if (thisListener == nullptr || env_ == nullptr || thisListener->aniCallback_ == nullptr) {
-        TLOGE(WmsLogTag::WMS_PC, "[ANI]this listener, env_ or callback is nullptr");
-        return;
-    }
-    ani_ref aniResult;
-    AniWindowUtils::CallAniFunctionRef(env_, aniResult, thisListener->aniCallback_, 0);
-    auto aniRet = AniWindowUtils::GetBooleanObject(env_, static_cast<ani_object>(aniResult), terminateCloseProcess);
-    if (aniRet != ANI_OK) {
-        TLOGE(WmsLogTag::WMS_PC, "[ANI]Get terminateCloseProcess failed, ret: %{public}u", aniRet);
-    }
 }
 
 void AniWindowListener::OnRotationChange(const RotationChangeInfo& rotationChangeInfo,
