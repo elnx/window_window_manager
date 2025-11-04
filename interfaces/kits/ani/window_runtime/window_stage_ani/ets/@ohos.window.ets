@@ -32,6 +32,7 @@ export type KeyboardHeightChangeCallback = (data: int) => void;
 export type KeyboardDidShowOrHideCallback = (data: window.KeyboardInfo) => void;
 export type WindowVoidCallback = () => void;
 export type RotationChangeCallback<T, U> = (info: T) => U;
+export type WindowStageCloseCallback<T, V = void> = (data: T) => V; 
 const DOMAIN = 0x4200;
 const TAG = '[ANI]';
 namespace window {
@@ -2310,11 +2311,11 @@ export class WindowStageInternal implements WindowStage {
       this.offSync(this.nativeObj, 'windowStageEvent', callback);
     }
 
-    public onWindowStageClose(callback: Callback<void>): void {
+    public onWindowStageClose(callback: WindowStageCloseCallback<void, boolean>): void {
       this.onSync(this.nativeObj, 'windowStageClose', callback);
     }
 
-    public offWindowStageClose(callback?: Callback<void>): void {
+    public offWindowStageClose(callback?: WindowStageCloseCallback<void, boolean>): void {
       this.offSync(this.nativeObj, 'windowStageClose', callback);
     }
 }
@@ -2345,8 +2346,8 @@ export interface WindowStage {
     off(eventType: 'windowStageEvent', callback?: Callback<WindowStageEventType>): void;
     onWindowStageEvent(callback: Callback<void>): void;
     offWindowStageEvent(callback?: Callback<void>): void;
-    onWindowStageClose(callback: Callback<void>): void;
-    offWindowStageClose(callback?: Callback<void>): void;
+    onWindowStageClose(callback: WindowStageCloseCallback<void, boolean>): void;
+    offWindowStageClose(callback?: WindowStageCloseCallback<void, boolean>): void;
 }
 
 export native function windowDestroyCallback(nativeObj: long): void;
@@ -4471,6 +4472,13 @@ function runWindowNoInteractionCallback(cb: object): void {
     const func = cb as () => void;
     func();
 }
+
+function runWindowTitleButtonRectChangedCallback(cb: object, cbArg: object): void {
+    const func = cb as (cbArg: TitleButtonRect) => void;
+    func(cbArg as TitleButtonRect);
+}
+
+
 }
 
 export default window;
