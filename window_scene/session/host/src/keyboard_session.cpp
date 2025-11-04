@@ -974,25 +974,32 @@ void KeyboardSession::HandleMoveDragSurfaceNode(SizeChangeReason reason)
 
 void KeyboardSession::SetSurfaceBounds(const WSRect& rect, bool isGlobal, bool needFlush)
 {
+    auto gravity = GetKeyboardGravity();
+    if (gravity != SessionGravity::SESSION_GRAVITY_FLOAT) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "only float mode supports moving, gravity: %{public}d", gravity);
+        return;
+    }
+    if (keyboardPanelSession_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "keyboard panel session is null");
+        return;
+    }
+    const auto& panelRect = keyboardPanelSession_->GetSessionRect();
+    WSRect newRect = { rect_.posX_, rect_.posY_, panelRect.width_, panelRect.height_ };
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER,
         "KeyboardSession::SetSurfaceBounds id:%d [%d, %d, %d, %d] reason:%u",
-        GetPersistentId(), rect.posX_, rect.posY_, rect.width_, rect.height_, GetSizeChangeReason());
+        GetPersistentId(), newRect.posX_, newRect.posY_, newRect.width_, newRect.height_, GetSizeChangeReason());
     TLOGD(WmsLogTag::WMS_KEYBOARD, "id: %{public}d, rect: %{public}s isGlobal: %{public}d needFlush: %{public}d",
-        GetPersistentId(), rect.ToString().c_str(), isGlobal, needFlush);
+        GetPersistentId(), newRect.ToString().c_str(), isGlobal, needFlush);
     {
         AutoRSTransaction trans(GetRSUIContext(), needFlush);
-        if (keyboardPanelSession_ == nullptr) {
-            TLOGE(WmsLogTag::WMS_KEYBOARD, "keyboard panel session is null");
-            return;
-        }
         auto surfaceNode = keyboardPanelSession_->GetSurfaceNode();
         if (surfaceNode == nullptr) {
             TLOGE(WmsLogTag::WMS_KEYBOARD, "keyboard panel surfacenode is null");
             return;
         }
         surfaceNode->SetGlobalPositionEnabled(isGlobal);
-        surfaceNode->SetBounds(rect.posX_, rect.posY_, rect.width_, rect.height_);
-        surfaceNode->SetFrame(rect.posX_, rect.posY_, rect.width_, rect.height_);
+        surfaceNode->SetBounds(newRect.posX_, newRect.posY_, newRect.width_, newRect.height_);
+        surfaceNode->SetFrame(newRect.posX_, newRect.posY_, newRect.width_, newRect.height_);
     }
 }
 
