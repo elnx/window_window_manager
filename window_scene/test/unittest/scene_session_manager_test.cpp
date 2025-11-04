@@ -1640,15 +1640,31 @@ HWTEST_F(SceneSessionManagerTest, TestNotifyEnterRecentTask, TestSize.Level1)
 }
 
 /**
- * @tc.name: TestIsEnablePiPCreate
+ * @tc.name: TestIsEnablePiPCreate01
  * @tc.desc: Test if pip window can be created;
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerTest, TestIsEnablePiPCreate, TestSize.Level1)
+HWTEST_F(SceneSessionManagerTest, TestIsEnablePiPCreate01, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "SceneSessionManagerTest: TestIsEnablePiPCreate start";
-    ssm_->isScreenLocked_ = true;
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    ASSERT_NE(nullptr, property);
+    int32_t persistentId = 2001;
+    property->SetParentPersistentId(persistentId);
+
+    SessionInfo info1;
+    info1.abilityName_ = "test1";
+    info1.bundleName_ = "test2";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info1, nullptr);
+    sceneSession->SetSessionState(SessionState::STATE_FOREGROUND);
+    uint64_t displayId = 2000;
+    property->SetDisplayId(displayId);
+    sceneSession->SetSessionProperty(property);
+    ssm_->sceneSessionMap_[persistentId] = sceneSession;
+
+    sptr<ScreenSession> screenSession = sptr<ScreenSession>::MakeSptr();
+    ScreenSessionManagerClient::GetInstance().screenSessionMap_.insert({displayId, screenSession});
+    ssm_->isScreenLocked_ = true;
     ASSERT_TRUE(!ssm_->IsEnablePiPCreate(property));
 
     ssm_->isScreenLocked_ = false;
@@ -1664,28 +1680,80 @@ HWTEST_F(SceneSessionManagerTest, TestIsEnablePiPCreate, TestSize.Level1)
     property->SetRequestRect(reqRect);
     PiPTemplateInfo info = {};
     property->SetPiPTemplateInfo(info);
-    SessionInfo info1;
-    info1.abilityName_ = "test1";
-    info1.bundleName_ = "test2";
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info1, nullptr);
-    ASSERT_NE(nullptr, sceneSession);
     property->SetWindowMode(WindowMode::WINDOW_MODE_PIP);
     sceneSession->pipTemplateInfo_ = {};
     sceneSession->pipTemplateInfo_.priority = 100;
-    ssm_->sceneSessionMap_.insert({ 0, sceneSession });
-    ASSERT_TRUE(!ssm_->IsEnablePiPCreate(property));
+    ssm_->sceneSessionMap_.insert({0, sceneSession});
+    ASSERT_TRUE(ssm_->IsEnablePiPCreate(property));
     ssm_->sceneSessionMap_.clear();
     ASSERT_TRUE(!ssm_->IsEnablePiPCreate(property));
 
     property->SetParentPersistentId(100);
     ASSERT_TRUE(!ssm_->IsEnablePiPCreate(property));
 
-    ssm_->sceneSessionMap_.insert({ 100, sceneSession });
+    ssm_->sceneSessionMap_.insert({100, sceneSession});
+    ASSERT_TRUE(ssm_->IsEnablePiPCreate(property));
+}
+
+/**
+ * @tc.name: TestIsEnablePiPCreate02
+ * @tc.desc: Test if pip window can be created;
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest, TestIsEnablePiPCreate02, TestSize.Level1)
+{
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    ASSERT_NE(nullptr, property);
+    int32_t persistentId = 2001;
+    property->SetParentPersistentId(persistentId);
+    ASSERT_TRUE(!ssm_->IsEnablePiPCreate(property));
+ 
+    SessionInfo info1;
+    info1.abilityName_ = "test1";
+    info1.bundleName_ = "test2";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info1, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    property->SetDisplayId(-1ULL);
+    sceneSession->SetSessionProperty(property);
+    ssm_->sceneSessionMap_.insert({persistentId, sceneSession});
     ASSERT_TRUE(!ssm_->IsEnablePiPCreate(property));
 
-    ssm_->sceneSessionMap_.clear();
     sceneSession->SetSessionState(SessionState::STATE_FOREGROUND);
-    ssm_->sceneSessionMap_.insert({ 100, sceneSession });
+    ASSERT_TRUE(!ssm_->IsEnablePiPCreate(property));
+ 
+    uint64_t displayId = 1000;
+    property->SetDisplayId(displayId);
+    sceneSession->SetSessionProperty(property);
+    ssm_->sceneSessionMap_[persistentId] = sceneSession;
+    ASSERT_TRUE(!ssm_->IsEnablePiPCreate(property));
+ 
+    sptr<ScreenSession> screenSession = new ScreenSession();
+    ScreenSessionManagerClient::GetInstance().screenSessionMap_.insert({displayId, screenSession});
+    ssm_->isScreenLocked_ = true;
+    ASSERT_TRUE(!ssm_->IsEnablePiPCreate(property));
+ 
+    ssm_->isScreenLocked_ = false;
+    Rect reqRect = { 0, 0, 10, 10 };
+    property->SetRequestRect(reqRect);
+    
+    PiPTemplateInfo info = {};
+    property->SetPiPTemplateInfo(info);
+    property->SetWindowMode(WindowMode::WINDOW_MODE_PIP);
+    sceneSession->pipTemplateInfo_ = {};
+    sceneSession->pipTemplateInfo_.priority = 100;
+    ssm_->sceneSessionMap_.insert({0, sceneSession});
+    ASSERT_TRUE(ssm_->IsEnablePiPCreate(property));
+    ssm_->sceneSessionMap_.clear();
+    ASSERT_TRUE(!ssm_->IsEnablePiPCreate(property));
+ 
+    property->SetParentPersistentId(100);
+    ASSERT_TRUE(!ssm_->IsEnablePiPCreate(property));
+ 
+    ssm_->sceneSessionMap_.insert({100, sceneSession});
+    ASSERT_TRUE(ssm_->IsEnablePiPCreate(property));
+ 
+    ssm_->isScreenLocked_ = true;
+    screenSession->SetName("SuperLauncher");
     ASSERT_TRUE(ssm_->IsEnablePiPCreate(property));
 }
 
