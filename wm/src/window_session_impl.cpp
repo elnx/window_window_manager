@@ -2486,9 +2486,9 @@ void WindowSessionImpl::UpdateDecorEnable(bool needNotify, WindowMode mode)
                 decorVisible = false;
             } else if (property_->GetCompatibleModeProperty() && mode == WindowMode::WINDOW_MODE_FULLSCREEN) {
                 SystemBarProperty statusProperty = GetSystemBarPropertyByType(WindowType::WINDOW_TYPE_STATUS_BAR);
-                TLOGI(WmsLogTag::WMS_COMPAT, "compatible mode fullscreen update status bar enable:%{public}d",
-                    statusProperty.enable_);
-                decorVisible = statusProperty.enable_;
+                TLOGI(WmsLogTag::WMS_COMPAT, "compatible mode fullscreen status:%{public}d immersiveTitle:%{public}d",
+                    statusProperty.enable_, property_->IsAdaptToImmersive());
+                decorVisible = statusProperty.enable_ || property_->IsAdaptToImmersive();
             }
             TLOGI(WmsLogTag::WMS_DECOR, "decorVisible:%{public}d, id: %{public}d", decorVisible, GetPersistentId());
             uiContent->UpdateDecorVisible(decorVisible, IsDecorEnable());
