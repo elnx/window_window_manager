@@ -4477,8 +4477,6 @@ function runWindowTitleButtonRectChangedCallback(cb: object, cbArg: object): voi
     const func = cb as (cbArg: TitleButtonRect) => void;
     func(cbArg as TitleButtonRect);
 }
-
-
 }
 
 export default window;
