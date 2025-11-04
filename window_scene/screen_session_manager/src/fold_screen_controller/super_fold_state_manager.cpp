@@ -499,12 +499,12 @@ SuperFoldStatusChangeEvents changeEvent)
     switch (changeEvent) {
         case SuperFoldStatusChangeEvents::ANGLE_CHANGE_HALF_FOLDED: {
             HandleExtendToHalfFoldDisplayNotifyInServer(screenSession);
-            TLOGI(WmsLogTag::DMS, "handle extend to half fold");
+            TLOGI(WmsLogTag::DMS, "handle extend change to half fold");
             break;
         }
         case SuperFoldStatusChangeEvents::ANGLE_CHANGE_EXPANDED: {
             HandleHalfFoldToExtendDisplayNotifyInServer(screenSession);
-            TLOGI(WmsLogTag::DMS, "handle half folded to extend");
+            TLOGI(WmsLogTag::DMS, "handle half fold change to extend");
             break;
         }
         case SuperFoldStatusChangeEvents::KEYBOARD_ON: {
@@ -621,7 +621,7 @@ void SuperFoldStateManager::HandleKeyboardOnDisplayNotifyInServer(sptr<ScreenSes
         screenSession->SetValidHeight(validheight);
     }
     screenSession->SetScreenAreaHeight(DISPLAY_B_HEIGHT);
-    sptr<ScreenSession>& fakeScreenSession = screenSession->GetFakeScreenSession();
+    sptr<ScreenSession> fakeScreenSession = screenSession->GetFakeScreenSession();
     sptr<DisplayInfo> fakeDisplayInfo = fakeScreenSession->ConvertToDisplayInfo();
     if (fakeDisplayInfo == nullptr) {
         TLOGE(WmsLogTag::DMS, "get fake display failed");
@@ -639,13 +639,13 @@ void SuperFoldStateManager::HandleKeyboardOnDisplayNotifyInServer(sptr<ScreenSes
         screenSession->GetValidHeight());
 }
 
-void SuperFoldStateManager::OriginalHandleKeyboardOffDisplayNotify(sptr<ScreenSession>& screenSession)
+void SuperFoldStateManager::HandleKeyboardOffDisplayNotifyInServer(sptr<ScreenSession>& screenSession)
 {
     auto screenBounds = screenSession->GetScreenProperty().GetBounds();
     screenSession->UpdatePropertyByFakeInUse(true);
     screenSession->SetIsBScreenHalf(true);
-    screenSession->SetValidWidth(screeBounds.rect.GetHeight());
-    screenSession->SetValidHeight(screenBounds.rect.GetHeight());
+    screenSession->SetValidWidth(screenBounds.rect_.GetWidth());
+    screenSession->SetValidHeight(screenBounds.rect_.GetHeight());
     screenSession->SetScreenAreaHeight(DISPLAY_A_HEIGHT);
     sptr<ScreenSession> fakeScreenSession = screenSession->GetFakeScreenSession();
     ScreenSessionManager::GetInstance().NotifyDisplayCreate(
@@ -680,13 +680,13 @@ void SuperFoldStateManager::HandleSystemKeyboardStatusDisplayNotifyInServer(
         auto screenBounds = screenSession->GetScreenProperty().GetBounds();
         int32_t validheight = GetCurrentValidHeight(screenSession);
         if (screenBounds.rect_GetWidth() < screenBounds.rect_GetHeight()) {
-            screenSession->SetPointerActiveWidth(static_cast<unit32_t>(screeBounds.rect.GetWidth()));
-            screenSession->SetPointerActiveHeight(static_cast<unit32_t>(validheight));
+            screenSession->SetPointerActiveWidth(static_cast<uint32_t>(screeBounds.rect.GetWidth()));
+            screenSession->SetPointerActiveHeight(static_cast<uint32_t>(validheight));
         } else {
-            screenSession->SetPointerActiveWidth(static_cast<unit32_t>(screeBounds.rect.GetHeight()));
-            screenSession->SetPointerActiveHeight(static_cast<unit32_t>(validheight));
+            screenSession->SetPointerActiveWidth(static_cast<uint32_t>(screeBounds.rect.GetHeight()));
+            screenSession->SetPointerActiveHeight(static_cast<uint32_t>(validheight));
         }
-        TLOGD(WmsLogTag::DMS, "paw: %{public}u, pah: %{public}u",
+        TLOGD(WmsLogTag::DMS, " vh: %{public}d, paw: %{public}u, pah: %{public}u", validheight,
             screenSession->GetPointerActiveWidth(), screenSession->GetPointerActiveHeight());
     } else {
         if (curFoldState == SuperFoldStatus::HALF_FOLDED) {
