@@ -201,6 +201,72 @@ bool CheckIsUndefinedAndGetProperty(ani_env* env, ani_object object, const std::
     TLOGE(WmsLogTag::WMS_ANIMATION, "[ANI] %{public}s is undefined", propertyName.c_str());
     return true;
 }
+template<typename T>
+const char* GetClassName()
+{
+    if (std::is_same<T, int>::value) {
+        return "Lstd/core/Int;";
+    } else if (std::is_same<T, double>::value) {
+        return "Lstd/core/Double;";
+    } else if (std::is_same<T, long>::value) {
+        return "Lstd/core/Long;";
+    } else {
+        return nullptr;
+    }
+}
+
+template<typename T>
+const char* GetCtorSignature()
+{
+    if (std::is_same<T, int>::value) {
+        return "I:V";
+    } else if (std::is_same<T, double>::value) {
+        return "D:V";
+    } else if (std::is_same<T, long>::value) {
+        return "J:V";
+    } else {
+        return nullptr;
+    }
+}
+
+template<typename T>
+ani_object CreateBaseTypeObject(ani_env* env, T value)
+{
+    static const char* className = GetClassName<T>();
+    ani_class cls;
+    ani_status ret =  env->FindClass(className, &cls);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "[ANI] class not found for type");
+        return CreateAniUndefined(env);
+    }
+
+    // Obtains the signature of a constructor based on the type
+    const char* signature = GetCtorSignature<T>();
+    ani_method ctor;
+    ret = env->Class_FindMethod(cls, "<ctor>", signature, &ctor);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "[ANI] ctor not found for type");
+        return CreateAniUndefined(env);
+    }
+
+    // Convert values based on types and create objects
+    ani_object obj;
+    if (std::is_same<T, int>::value) {
+        ret = env->Object_New(cls, ctor, &obj, ani_int(value));
+    } else if (std::is_same<T, double>::value) {
+        ret = env->Object_New(cls, ctor, &obj, ani_double(value));
+    } else if (std::is_same<T, long>::value) {
+        ret = env->Object_New(cls, ctor, &obj, ani_long(value));
+    } else {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "[ANI] unsupported type");
+        return CreateAniUndefined(env);
+    }
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "[ANI] failed to create new obj for type");
+        return CreateAniUndefined(env);
+    }
+    return obj;
+}
 } // namespace
 
 bool IsSystemCalling()
@@ -236,7 +302,7 @@ ani_object ConvertTransitionAnimationToAniValue(ani_env* env, std::shared_ptr<Tr
     CHECK_RET_RETURN_NULLPTR(ret, "[ANI] Set config failed.");
 
     ret = CallAniMethodVoid(env, aniTransitionAnimation, aniClass, "<set>opacity", nullptr,
-        transitionAnimation->opacity);
+        CreateBaseTypeObject<double>(transitionAnimation->opacity));
     CHECK_RET_RETURN_NULLPTR(ret, "[ANI] Set opacity failed.");
 
     return aniTransitionAnimation;
@@ -362,13 +428,13 @@ ani_object ConvertWindowAnimationOptionToAniValue(ani_env* env,
     switch (animationConfig.curve) {
         case WindowAnimationCurve::LINEAR: {
             ret = CallAniMethodVoid(env, animationConfigObj, aniClass, "<set>duration", nullptr,
-                animationConfig.duration);
+                CreateBaseTypeObject<long>(animationConfig.duration));
             CHECK_RET_RETURN_NULLPTR(ret, "[ANI] Set duration failed with LINEAR curve.");
             break;
         }
         case WindowAnimationCurve::CUBIC_BEZIER: {
             ret = CallAniMethodVoid(env, animationConfigObj, aniClass, "<set>duration", nullptr,
-                animationConfig.duration);
+                CreateBaseTypeObject<long>(animationConfig.duration));
             CHECK_RET_RETURN_NULLPTR(ret, "[ANI] Set duration failed with CUBIC_BEZIER curve.");
             [[fallthrough]];
         }
