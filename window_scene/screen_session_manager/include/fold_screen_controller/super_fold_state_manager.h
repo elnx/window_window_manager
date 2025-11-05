@@ -136,6 +136,7 @@ private:
     void HandleExtendToHalfFoldDisplayNotifyInServer(sptr<ScreenSession>& screenSession);
     void HandleHalfFoldToExtendDisplayNotifyInServer(sptr<ScreenSession>& screenSession);
     void HandleKeyboardOnDisplayNotifyInServer(sptr<ScreenSession>& screenSession);
+    void HandleKeyboardOffDisplayNotifyInServer(sptr<ScreenSession>& screenSession);
     void HandleSystemKeyboardStatusDisplayNotifyInServer(sptr<ScreenSession>& screenSession,
         bool isTpKeyboardOn = false);
     void HandleSuperFoldDisplayInServer(sptr<ScreenSession>& screenSession,
