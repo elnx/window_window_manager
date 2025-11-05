@@ -9524,7 +9524,6 @@ bool ScreenSessionManager::IsConcurrentUser()
 
 bool ScreenSessionManager::ActiveUser(int32_t newUserId, int32_t& oldUserId, int32_t newScbPid)
 {
-    // test
     DisplayId displayId = DISPLAY_ID_INVALID;
     ErrCode err = AccountSA::OsAccountManager::GetForegroundOsAccountDisplayId(newUserId, displayId);
     if (err != ERR_OK) {
