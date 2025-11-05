@@ -615,9 +615,9 @@ void SuperFoldStateManager::HandleKeyboardOnDisplayNotifyInServer(sptr<ScreenSes
     int32_t validheight = GetCurrentValidHeight(screenSession);
     if (screenBounds.rect_GetWidth() < screenBounds.rect_GetHeight()) {
         screenSession->SetValidHeight(validheight);
-        screenSession->SetValidWidth(screeBounds.rect.GetWidth());
+        screenSession->SetValidWidth(screenBounds.rect.GetWidth());
     } else {
-        screenSession->SetValidWidth(screeBounds.rect.GetHeight());
+        screenSession->SetValidWidth(screenBounds.rect.GetHeight());
         screenSession->SetValidHeight(validheight);
     }
     screenSession->SetScreenAreaHeight(DISPLAY_B_HEIGHT);
