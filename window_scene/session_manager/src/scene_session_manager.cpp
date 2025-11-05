@@ -4214,29 +4214,34 @@ bool SceneSessionManager::CheckPiPPriority(const PiPTemplateInfo& pipTemplateInf
     return true;
 }
 
-bool SceneSessionManager::IsEnablePiPCreate(const sptr<WindowSessionProperty>& property)
+std::string SceneSessionManager::getScreenName(int32_t persistentId)
 {
-    auto parentSession = GetSceneSession(property->GetParentPersistentId());
-    if (parentSession == nullptr || parentSession->GetSessionState() == SessionState::STATE_DISCONNECT) {
-        TLOGI(WmsLogTag::WMS_PIP, "skip create pip window, maybe parentSession is null or disconnected");
-        return false;
+    auto session = GetSceneSession(persistentId);
+    if (session == nullptr || session->GetSessionState() == SessionState::STATE_DISCONNECT) {
+        TLOGI(WmsLogTag::WMS_PIP, "session is null or disconnected, persistentId=%{public}d", persistentId);
+        return "";
     }
     sptr<WindowSessionProperty> parentProperty = parentSession->GetSessionProperty();
     if (parentProperty == nullptr) {
         TLOGE(WmsLogTag::WMS_PIP, "invalid parentProperty");
-        return false;
+        return "";
     }
     DisplayId screenId = parentProperty->GetDisplayId();
     if (screenId == SCREEN_ID_INVALID) {
         TLOGE(WmsLogTag::WMS_PIP, "invalid screenId");
-        return false;
+        return "";
     }
     sptr<ScreenSession> screenSession = ScreenSessionManagerClient::GetInstance().GetScreenSession(screenId);
     if (screenSession == nullptr) {
         TLOGE(WmsLogTag::WMS_PIP, "invalid screenSession");
-        return false;
+        return "";
     }
-    std::string screenName = screenSession->GetName();
+    return screenSession->GetName();
+}
+
+bool SceneSessionManager::IsEnablePiPCreate(const sptr<WindowSessionProperty>& property)
+{
+    std::string screenName = getScreenName(property->GetParentPersistentId());
     if (isScreenLocked_ && screenName != SUPER_LAUNCHER) {
         TLOGI(WmsLogTag::WMS_PIP, "skip create pip window as screen locked.");
         return false;
