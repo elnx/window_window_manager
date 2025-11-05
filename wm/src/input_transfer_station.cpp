@@ -69,8 +69,8 @@ void DoTouchPredict(std::shared_ptr<MMI::PointerEvent> pointerEvent)
     pointerEvent->UpdatePointerItem(pointerId, pointerItem);
 
     TLOGD(WmsLogTag::WMS_INPUT_KEY_FLOW,
-        "TouchPredictor action=%{public}d touchId=%{public}d, x=%{public}f, y=%{public}f, "
-        "predicted_x=%{public}f, predicted_y=%{public}f, timestamp=%{public}" PRIu64 "",
+        "TouchPredictor action=%{private}d touchId=%{private}d, x=%{private}f, y=%{private}f, "
+        "predicted_x=%{private}f, predicted_y=%{private}f, timestamp=%{private}" PRIu64 "",
         action, pointerId, beforeX, beforeY, afterX, afterY, timestamp);
 }
 }
@@ -198,7 +198,7 @@ void InputTransferStation::LoadTouchPredictor()
     isTouchPredictorLoaded_ = true;
     void* handle = dlopen(TOUCH_PREDICTOR_SO_PATH.c_str(), RTLD_LAZY | RTLD_GLOBAL);
     if (!handle) {
-        TLOGW(WmsLogTag::WMS_EVENT, "dlopen %{public}s failed", dlerror());
+        TLOGW(WmsLogTag::WMS_EVENT, "dlopen %{public}s", dlerror());
         return;
     }
     TLOGI(WmsLogTag::WMS_EVENT, "dlopen TouchPredictor success");
