@@ -1739,7 +1739,7 @@ HWTEST_F(SceneSessionManagerTest, TestGetScreenName, TestSize.Level1)
 
 /**
  * @tc.name: TestIsEnablePiPCreateOnSuperLauncher
- * @tc.desc: Test if pip window can be created;
+ * @tc.desc: Test if pip window can be created on SuperLauncher;
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, TestIsEnablePiPCreateOnSuperLauncher, TestSize.Level1)
