@@ -40,6 +40,8 @@ struct VirtualScreenOption {
     VirtualScreenType virtualScreenType_ {VirtualScreenType::UNKNOWN};
     bool isSecurity_ {true};
     VirtualScreenFlag virtualScreenFlag_ {VirtualScreenFlag::DEFAULT};
+    bool supportsFocus_ {true};
+    bool supportsInput_ {false};
 };
 
 class Screen : public RefBase {

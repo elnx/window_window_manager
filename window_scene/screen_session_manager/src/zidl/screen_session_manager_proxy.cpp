@@ -1106,7 +1106,10 @@ ScreenId ScreenSessionManagerProxy::CreateVirtualScreen(VirtualScreenOption virt
         data.WriteUInt64Vector(virtualOption.missionIds_) &&
         data.WriteUint32(static_cast<uint32_t>(virtualOption.virtualScreenType_)) &&
         data.WriteBool(virtualOption.isSecurity_) &&
-        data.WriteUint32(static_cast<uint32_t>(virtualOption.virtualScreenFlag_));
+        data.WriteUint32(static_cast<uint32_t>(virtualOption.virtualScreenFlag_)) &&
+        data.WriteBool(virtualOption.supportsFocus_) &&
+        data.WriteBool(virtualOption.supportsInput_);
+    TLOGE(WmsLogTag::DMS, "js proxy asyncTask supportsFocus:%{public}d, supportsInput:%{public}d", virtualOption.supportsFocus_, virtualOption .supportsInput_);
     if (virtualOption.surface_ != nullptr && virtualOption.surface_->GetProducer() != nullptr) {
         res = res &&
             data.WriteBool(true) &&
