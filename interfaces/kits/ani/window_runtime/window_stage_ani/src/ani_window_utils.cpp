@@ -1327,6 +1327,7 @@ bool AniWindowUtils::SetDecorButtonStyleFromAni(ani_env* env, DecorButtonStyle& 
         ANI_OK == env->EnumItem_GetValue_Int(static_cast<ani_enum_item>(colorModeRef), &colorMode)) {
         decorButtonStyle.colorMode = colorMode;
         emptyParam = false;
+        
     }
     ani_int buttonBackgroundSize;
     if (ANI_OK == env->Object_GetPropertyByName_Int(decorStyle, "buttonBackgroundSize", &buttonBackgroundSize)) {
