@@ -86,6 +86,11 @@ bool ScreenSessionManagerClientProxy::ScreenConnectWriteParam(SessionOption& Ses
             return false;
         }
     }
+    TLOGE(WmsLogTag::DMS, "Write supportsFocus:%{public}d", SessionOption.supportsFocus_);
+    if (!data.WriteBool(SessionOption.supportsFocus_)) {
+        TLOGE(WmsLogTag::DMS, "Write supportsFocus failed");
+        return false;
+    }
     return true;
 }
 
