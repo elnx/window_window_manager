@@ -161,14 +161,14 @@ private:
      * Window Recover
      */
     std::map<int32_t, SMSRecoverListenerMap> recoverListenerMap_;
-    std::shared_mutex recoverListenerMutex_;
+    std::mutex recoverListenerMutex_;
     std::map<int32_t, SMSRecoverListenerMap> liteRecoverListenerMap_;
-    std::shared_mutex liteRecoverListenerMutex_;
+    std::mutex liteRecoverListenerMutex_;
 
     std::map<DisplayId, SMSRecoverListenerMap> systemAppRecoverListenerMap_;
-    std::shared_mutex systemAppRecoverListenerMutex_;
+    std::mutex systemAppRecoverListenerMutex_;
     std::map<DisplayId, SMSRecoverListenerMap> liteSystemAppRecoverListenerMap_;
-    std::shared_mutex liteSystemAppRecoverListenerMutex_;
+    std::mutex liteSystemAppRecoverListenerMutex_;
 
     /*
      * Window Snapshot
