@@ -1320,15 +1320,8 @@ bool AniWindowUtils::SetWindowNavigationBarContentColor(ani_env* env,
 bool AniWindowUtils::SetDecorButtonStyleFromAni(ani_env* env, DecorButtonStyle& decorButtonStyle,
                                                 const ani_object& decorStyle)
 {
-    int32_t colorMode;
     bool emptyParam = true;
-    ani_ref colorModeRef;
-    if (ANI_OK == env->Object_GetPropertyByName_Ref(decorStyle, "colorMode", &colorModeRef) &&
-        ANI_OK == env->EnumItem_GetValue_Int(static_cast<ani_enum_item>(colorModeRef), &colorMode)) {
-        decorButtonStyle.colorMode = colorMode;
-        emptyParam = false;
-        
-    }
+    GetColorMode(env, decorStyle, decorButtonStyle.colorMode);
     ani_int buttonBackgroundSize;
     if (ANI_OK == env->Object_GetPropertyByName_Int(decorStyle, "buttonBackgroundSize", &buttonBackgroundSize)) {
         decorButtonStyle.buttonBackgroundSize = static_cast<uint32_t>(buttonBackgroundSize);
@@ -1345,6 +1338,34 @@ bool AniWindowUtils::SetDecorButtonStyleFromAni(ani_env* env, DecorButtonStyle& 
         emptyParam = false;
     }
     return !emptyParam;
+}
+
+bool AniWindowUtils::GetColorMode(ani_env* env, const ani_object& decorStyle, int32_t& colorMode)
+{
+    ani_ref colorModeRef;
+    ani_status ret = env->Object_GetPropertyByName_Ref(decorStyle, "colorMode", &colorModeRef);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Object_GetPropertyByName_Ref colorMode Failed, ret : %{public}u",
+            static_cast<int32_t>(ret));
+        return false;
+    }
+    ani_boolean isUndefined;
+    if (ANI_OK != env->Reference_IsUndefined(colorModeRef, &isUndefined)) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Reference_IsUndefined colorMode Failed");
+        return false;
+    }
+    if (isUndefined) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] colorMode is Undefined Now");
+        return false;
+    }
+
+    ani_int colorModeValue;
+    if (ANI_OK == env->EnumItem_GetValue_Int(static_cast<ani_enum_item>(colorModeRef), &colorModeValue)) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Object_GetPropertyByName_Ref colorMode Failed");
+        return false;
+    }
+    colorMode = static_cast<int32_t>(colorModeValue);
+    return true;
 }
 
 bool AniWindowUtils::SetSystemBarPropertiesFromAni(ani_env* env,

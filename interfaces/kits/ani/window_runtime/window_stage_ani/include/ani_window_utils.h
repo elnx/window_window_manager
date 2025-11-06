@@ -110,6 +110,7 @@ public:
         const sptr<Window>& window);
     static bool SetDecorButtonStyleFromAni(ani_env* env, DecorButtonStyle& decorButtonStyle,
         const ani_object& decorStyle);
+    static bool GetColorMode(ani_env* env, const ani_object& decorStyle, int32_t& colorMode);
     static void GetSystemBarPropertiesFromAni(sptr<Window>& window,
         std::map<WindowType, SystemBarProperty>& newProperties,
         std::map<WindowType, SystemBarPropertyFlag>& newPropertyFlags,
