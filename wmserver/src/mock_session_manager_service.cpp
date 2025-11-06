@@ -513,46 +513,54 @@ void MockSessionManagerService::NotifySceneBoardAvailableToSystemAppClient(int32
         TLOGE(WmsLogTag::WMS_RECOVER, "SessionManagerService is null");
         return;
     }
-
     auto systemAppSmsRecoverListenerMap = GetSystemAppSMSRecoverListenerMap(displayId, isLite);
     if (!systemAppSmsRecoverListenerMap) {
         TLOGE(WmsLogTag::WMS_RECOVER, "systemAppSmsRecoverListenerMap is null");
         return;
     }
     auto& mapMutex = isLite ? liteSystemAppRecoverListenerMutex_ : systemAppRecoverListenerMutex_;
-    std::lock_guard<std::mutex> lock(mapMutex);
-    TLOGI(WmsLogTag::WMS_RECOVER,
-          "userId: %{public}d, isLite: %{public}d, displayId: %{public}d, Remote count: %{public}" PRIu64,
-          userId,
-          isLite,
-          displayId,
-          static_cast<uint64_t>(systemAppSmsRecoverListenerMap->size()));
-    for (auto& iter : *systemAppSmsRecoverListenerMap) {
-        if (iter.second != nullptr) {
-            TLOGI(WmsLogTag::WMS_RECOVER, "Call OnSessionManagerServiceRecover pid = %{public}d", iter.first);
-            iter.second->OnSessionManagerServiceRecover(sessionManagerService);
+    {
+        std::lock_guard<std::mutex> lock(mapMutex);
+        TLOGI(WmsLogTag::WMS_RECOVER,
+              "userId: %{public}d, isLite: %{public}d, displayId: %{public}d, Remote count: %{public}" PRIu64,
+              userId,
+              isLite,
+              displayId,
+              static_cast<uint64_t>(systemAppSmsRecoverListenerMap->size()));
+        for (auto& iter : *systemAppSmsRecoverListenerMap) {
+            if (iter.second != nullptr) {
+                TLOGI(WmsLogTag::WMS_RECOVER, "Call OnSessionManagerServiceRecover pid = %{public}d", iter.first);
+                iter.second->OnSessionManagerServiceRecover(sessionManagerService);
+            }
         }
     }
 }
 
 void MockSessionManagerService::NotifySceneBoardAvailableToClient(int32_t userId, bool isLite)
 {
-    auto smsRecoverListenerMap = GetSMSRecoverListenerMap(userId, isLite);
-    if (!smsRecoverListenerMap) {
-        TLOGE(WmsLogTag::WMS_RECOVER, "smsRecoverListenerMap is null");
-        return;
-    }
-    TLOGI(WmsLogTag::WMS_RECOVER, "userId=%{public}d, Remote process count = %{public}" PRIu64, userId,
-        static_cast<uint64_t>(smsRecoverListenerMap->size()));
     auto sessionManagerService = GetSessionManagerServiceInner(userId);
     if (sessionManagerService == nullptr) {
         TLOGE(WmsLogTag::WMS_RECOVER, "SessionManagerService is null");
         return;
     }
-    for (auto& iter : *smsRecoverListenerMap) {
-        if (iter.second != nullptr) {
-            TLOGI(WmsLogTag::WMS_RECOVER, "Call OnSessionManagerServiceRecover pid = %{public}d", iter.first);
-            iter.second->OnSessionManagerServiceRecover(sessionManagerService);
+    auto smsRecoverListenerMap = GetSMSRecoverListenerMap(userId, isLite);
+    if (!smsRecoverListenerMap) {
+        TLOGE(WmsLogTag::WMS_RECOVER, "smsRecoverListenerMap is null");
+        return;
+    }
+    auto& mapMutex = isLite ? liteRecoverListenerMutex_ : recoverListenerMutex_;
+    {
+        std::lock_guard<std::mutex> lock(mapMutex);
+        TLOGI(WmsLogTag::WMS_RECOVER,
+              "userId: %{public}d, isLite: %{public}d, Remote count: %{public}" PRIu64,
+              userId,
+              isLite,
+              static_cast<uint64_t>(smsRecoverListenerMap->size()));
+        for (auto& iter : *smsRecoverListenerMap) {
+            if (iter.second != nullptr) {
+                TLOGI(WmsLogTag::WMS_RECOVER, "Call OnSessionManagerServiceRecover pid = %{public}d", iter.first);
+                iter.second->OnSessionManagerServiceRecover(sessionManagerService);
+            }
         }
     }
 }
