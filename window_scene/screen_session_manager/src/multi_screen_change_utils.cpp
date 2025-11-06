@@ -398,7 +398,9 @@ void MultiScreenChangeUtils::ScreenConnectionChange(sptr<IScreenSessionManagerCl
         .isExtend_ = screenSession->GetIsExtend(),
         .innerName_ = screenSession->GetInnerName(),
         .screenId_ = screenSession->GetScreenId(),
+        .supportsFocus_ = screenSession->GetSupportsFocus(),
     };
+    TLOGE(WmsLogTag::DMS, "utils onChange screenId:%{public}d, supportsFocus:%{public}d", static_cast<int>(screenSession->GetScreenId()), screenSession->GetSupportsFocus());
     ssmClient->OnScreenConnectionChanged(option, screenEvent);
 }
 
