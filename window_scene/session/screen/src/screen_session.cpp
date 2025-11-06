@@ -3072,4 +3072,14 @@ void ScreenSession::SetPhyScreenId(ScreenId screenId)
 {
     phyScreenId_ = screenId;
 }
+
+void SetVprScaleRatio(float vprScaleRatio)
+{
+    vprScaleRatio_ = vprScaleRatio;
+}
+
+float GetVprScaleRatio() const
+{
+    return vprScaleRatio_;
+}
 } // namespace OHOS::Rosen

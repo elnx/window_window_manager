@@ -2802,6 +2802,7 @@ DMError ScreenSessionManager::SetVirtualPixelRatio(ScreenId screenId, float virt
             screenId);
         return DMError::DM_ERROR_NULLPTR;
     }
+    virtualPixelRatio *= scrscreenSession->GetVprScaleRatio();
     // less to 1e-6 mean equal
     if (fabs(screenSession->GetScreenProperty().GetVirtualPixelRatio() - virtualPixelRatio) < 1e-6) {
         TLOGE(WmsLogTag::DMS,
@@ -2879,11 +2880,9 @@ DMError ScreenSessionManager::SetDefaultDensityDpi(ScreenId screenId, float virt
     return DMError::DM_OK;
 }
 
-DMError ScreenSessionManager::SetResolution(ScreenId screenId, uint32_t width, uint32_t height, float virtualPixelRatio)
+DMError CheckSetResolutionIsValid(ScreenId screenId, uint32_t width, uint32_t height,
+    float virtualPixelRatio)
 {
-    TLOGI(WmsLogTag::DMS,
-        "ScreenId: %{public}" PRIu64 ", w: %{public}u, h: %{public}u, virtualPixelRatio: %{public}f",
-        screenId, width, height, virtualPixelRatio);
     if (!SessionPermission::IsSystemCalling() && !SessionPermission::IsStartByHdcd()) {
         TLOGE(WmsLogTag::DMS, "permission denied! calling: %{public}s, pid: %{public}d",
             SysCapUtil::GetClientName().c_str(), IPCSkeleton::GetCallingPid());
@@ -2891,11 +2890,6 @@ DMError ScreenSessionManager::SetResolution(ScreenId screenId, uint32_t width, u
     }
     if (screenId == SCREEN_ID_INVALID) {
         TLOGE(WmsLogTag::DMS, "invalid screenId");
-        return DMError::DM_ERROR_NULLPTR;
-    }
-    sptr<ScreenSession> screenSession = GetScreenSession(screenId);
-    if (screenSession == nullptr) {
-        TLOGE(WmsLogTag::DMS, "Get ScreenSession failed");
         return DMError::DM_ERROR_NULLPTR;
     }
     sptr<SupportedScreenModes> screenSessionModes = screenSession->GetActiveScreenMode();
@@ -2912,19 +2906,56 @@ DMError ScreenSessionManager::SetResolution(ScreenId screenId, uint32_t width, u
             static_cast<float>(DOT_PER_INCH_MAXIMUM_VALUE) / DOT_PER_INCH);
         return DMError::DM_ERROR_INVALID_PARAM;
     }
+    return DMError::DM_OK;
+}
+
+DMError ScreenSessionManager::SetResolution(ScreenId screenId, uint32_t width, uint32_t height, float virtualPixelRatio)
+{
+    TLOGI(WmsLogTag::DMS,
+        "ScreenId: %{public}" PRIu64 ", w: %{public}u, h: %{public}u, virtualPixelRatio: %{public}f",
+        screenId, width, height, virtualPixelRatio);
+    DMError ret = CheckSetResolutionIsValid(screenId, width, height, virtualPixelRatio);
+    if (ret != DMError::DM_OK) {
+        return ret;
+    }
+    sptr<ScreenSession> screenSession = GetScreenSession(screenId);
+    if (screenSession == nullptr) {
+        TLOGE(WmsLogTag::DMS, "Get ScreenSession failed");
+        return DMError::DM_ERROR_NULLPTR;
+    }
+    
+    screenSession->FreezeScreen(true);
+    if (rsInterface_.SetRogScreenResolution(screenId, width, height) != 0) {
+        TLOGE(WmsLogTag::DMS, "Failed to SetRogScreenResolution");
+        screenSession->FreezeScreen(false);
+        return DMError::DM_ERROR_INVALID_PARAM;
+    }
+
     screenSession->SetDensityInCurResolution(virtualPixelRatio);
-    DMError ret = SetVirtualPixelRatio(screenId, virtualPixelRatio);
+    screenSession->SetDefaultDensity(virtualPixelRatio);
+    uint32_t defaultResolutionDpi = virtualPixelRatio * BASELINE_DENSITY;
+    (void)ScreenSettingHelper::SetSettingDefaultDpi(defaultResolutionDpi, SET_SETTING_DPI_KEY);
+
+    float defaultVirtualPixelRatio = static_cast<float>(defaultDpi / BASELINE_DENSITY);
+    float vprScaleRatio = virtualPixelRatio / defaultVirtualPixelRatio;
+    screenSession->SetVprScaleRatio(vprScaleRatio);
+    ret = SetVirtualPixelRatio(screenId, virtualPixelRatio);
     if (ret != DMError::DM_OK) {
         TLOGE(WmsLogTag::DMS, "Failed to setVirtualPixelRatio when settingResolution");
         screenSession->SetDensityInCurResolution(screenSession->GetScreenProperty().GetVirtualPixelRatio());
+        screenSession->SetDefaultDensity(screenSession->GetScreenProperty().GetVirtualPixelRatio);
+        screenSession->FreezeScreen(false);
         return ret;
     }
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "ssm:SetResolution(%" PRIu64", %u, %u, %f)",
         screenId, width, height, virtualPixelRatio);
     screenSession->UpdatePropertyByResolution(width, height);
     screenSession->PropertyChange(screenSession->GetScreenProperty(), ScreenPropertyChangeReason::CHANGE_MODE);
+    NotifyDisplayStateChange(screenId, screenSession->ConvertToDisplayInfo(),
+        {}, DisplayStateChangeType::CHANGE_MODE);
     NotifyScreenChanged(screenSession->ConvertToScreenInfo(), ScreenChangeEvent::CHANGE_MODE);
     NotifyDisplayChanged(screenSession->ConvertToDisplayInfo(), DisplayChangeEvent::DISPLAY_SIZE_CHANGED);
+
     return DMError::DM_OK;
 }
 
