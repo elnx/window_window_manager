@@ -2060,5 +2060,20 @@ HWTEST_F(ScreenSessionManagerClientTest, SetInternalClipToBounds, TestSize.Level
     screenSessionManagerClient_->screenSessionMap_.erase(50);
     screenSessionManagerClient_->screenSessionMap_.erase(51);
 }
+
+/**
+ * @tc.name: GetsupportsFocus
+ * @tc.desc: GetsupportsFocus test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerClientTest, GetsupportsFocus, TestSize.Level1)
+{
+    sptr<ScreenSessionManagerClient> client = sptr<ScreenSessionManagerClient>::MakeSptr();
+    ASSERT_NE(client, nullptr);
+    client->ConnectToServer();
+    DisplayId displayId = 0;
+    auto focus = client->GetSupportsFocus(displayId);
+    EXPECT_EQ(focus, true);
+}
 } // namespace Rosen
 } // namespace OHOS
