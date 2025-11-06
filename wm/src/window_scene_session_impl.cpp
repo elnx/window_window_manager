@@ -6040,6 +6040,16 @@ WSError WindowSceneSessionImpl::SwitchFreeMultiWindow(bool enable)
         UpdateImmersiveBySwitchMode(enable);
     }
     SwitchSubWindow(enable, GetPersistentId());
+    uint32_t windowModeSupportType = property_->GetWindowModeSupportType();
+    TLOGD(WmsLogTag::WMS_LAYOUT, "windowModeSupportType: %{public}u", windowModeSupportType);
+    if (enable) {
+        windowModeSupportType &= ~WindowModeSupport::WINDOW_MODE_SUPPORT_FULLSCREEN;
+    } else {
+        windowModeSupportType |= WindowModeSupport::WINDOW_MODE_SUPPORT_FULLSCREEN;
+    }
+    property_->SetWindowModeSupportType(windowModeSupportType);
+    TLOGI(WmsLogTag::WMS_LAYOUT, "enable: %{public}d, windowModeSupportType: %{public}u",
+        enable, windowModeSupportType);
     return WSError::WS_OK;
 }
 
