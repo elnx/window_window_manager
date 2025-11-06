@@ -361,30 +361,37 @@ ErrCode MockSessionManagerService::RegisterSMSRecoverListener(const sptr<IRemote
     } else {
         displayId = DEFAULT_SCREEN_ID;
     }
-
-    TLOGI(WmsLogTag::WMS_RECOVER, "clientUserId: %{public}d, userId: %{public}d, "
-        "pid: %{public}d, displayId: %{public}" PRIu64, clientUserId, userId, pid, displayId);
     auto clientDeathListener = sptr<ClientListenerDeathRecipient>::MakeSptr(clientUserId, displayId, pid, isLite);
     if (listener->IsProxyObject() && !listener->AddDeathRecipient(clientDeathListener)) {
         TLOGE(WmsLogTag::WMS_RECOVER, "failed to add death recipient");
         return ERR_INVALID_VALUE;
     }
-
     sptr<ISessionManagerServiceRecoverListener> smsListener =
         iface_cast<ISessionManagerServiceRecoverListener>(listener);
+
+    TLOGI(WmsLogTag::WMS_RECOVER,
+          "clientUserId: %{public}d, userId: %{public}d, pid: %{public}d,"
+          "isLite: %{public}d, displayId: %{public}" PRIu64,
+          clientUserId,
+          userId,
+          pid,
+          isLite,
+          displayId);
     if (clientUserId == SYSTEM_USERID) {
         auto& mapMutex = isLite ? liteSystemAppRecoverListenerMutex_ : systemAppRecoverListenerMutex_;
         {
-            std::unique_lock<std::shared_mutex> lock(mapMutex);
+            std::lock_guard<std::mutex> lock(mapMutex);
             auto& map = isLite ? liteSystemAppRecoverListenerMap_ : systemAppRecoverListenerMap_;
             map[displayId][pid] = smsListener;
         }
         return NotifyWMSConnectionStatus(userId, smsListener);
     } else {
         auto& mapMutex = isLite ? liteRecoverListenerMutex_ : recoverListenerMutex_;
-        std::unique_lock<std::shared_mutex> lock(mapMutex);
-        auto& map = isLite ? liteRecoverListenerMap_ : recoverListenerMap_;
-        map[clientUserId][pid] = smsListener;
+        {
+            std::lock_guard<std::mutex> lock(mapMutex);
+            auto& map = isLite ? liteRecoverListenerMap_ : recoverListenerMap_;
+            map[clientUserId][pid] = smsListener;
+        }
         return ERR_WOULD_BLOCK;
     }
 }
