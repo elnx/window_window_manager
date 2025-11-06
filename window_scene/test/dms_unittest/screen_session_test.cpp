@@ -4824,6 +4824,39 @@ HWTEST_F(ScreenSessionTest, ScreenOrientationChange, TestSize.Level1)
     LOG_SetCallback(nullptr);
     g_errLog.clear();
 }
+
+/**
+ * @tc.name  : GetSupportsInput
+ * @tc.desc  : GetSupportsInput
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, GetSupportsInput, TestSize.Level1)
+{
+    ScreenId screenId = 10000;
+    ScreenProperty screenProperty;
+    sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr(screenId, screenProperty, screenId);
+    auto supportInput = session->GetSupportsInput();
+    EXPECT_EQ(supportInput, true);
+}
+
+/**
+ * @tc.name  : SetSupportsInput
+ * @tc.desc  : SetSupportsInput
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, SetSupportsInput, TestSize.Level1)
+{
+    ScreenId screenId = 10000;
+    ScreenProperty screenProperty;
+    sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr(screenId, screenProperty, screenId);
+    session->GetSupportsInput(false);
+    auto supportInput = session->GetSupportsInput();
+    EXPECT_EQ(supportInput, false);
+
+    session->GetSupportsInput(true);
+    supportInput = session->GetSupportsInput();
+    EXPECT_EQ(supportInput, true);
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS
