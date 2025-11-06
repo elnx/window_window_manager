@@ -275,7 +275,10 @@ int32_t ScreenSessionManagerStub::OnRemoteRequestInner(uint32_t code, MessagePar
             VirtualScreenType virtualScreenType = static_cast<VirtualScreenType>(data.ReadUint32());
             bool isSecurity = data.ReadBool();
             VirtualScreenFlag virtualScreenFlag = static_cast<VirtualScreenFlag>(data.ReadUint32());
+            bool supportsFocus = data.ReadBool();
+            bool supportsInput = data.ReadBool();
             bool isSurfaceValid = data.ReadBool();
+            TLOGE(WmsLogTag::DMS, "js stub asyncTask supportsFocus:%{public}d, supportsInput:%{public}d", supportsFocus, supportsInput);
             sptr<Surface> surface = nullptr;
             if (isSurfaceValid) {
                 sptr<IRemoteObject> surfaceObject = data.ReadRemoteObject();
@@ -294,9 +297,12 @@ int32_t ScreenSessionManagerStub::OnRemoteRequestInner(uint32_t code, MessagePar
                 .missionIds_ = missionIds,
                 .virtualScreenType_ = virtualScreenType,
                 .isSecurity_ = isSecurity,
-                .virtualScreenFlag_ = virtualScreenFlag
+                .virtualScreenFlag_ = virtualScreenFlag,
+                .supportsFocus_ = supportsFocus,
+                .supportsInput_ = supportsInput
             };
             ScreenId screenId = CreateVirtualScreen(virScrOption, virtualScreenAgent);
+            TLOGE(WmsLogTag::DMS, "js stub asyncTask virtualOption.supportsFocus:%{public}d, supportsInput:%{public}d", virScrOption.supportsFocus_, virScrOption .supportsInput_);
             static_cast<void>(reply.WriteUint64(static_cast<uint64_t>(screenId)));
             break;
         }
