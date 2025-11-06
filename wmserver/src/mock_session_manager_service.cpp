@@ -602,26 +602,37 @@ void MockSessionManagerService::NotifyWMSConnectionChanged(int32_t wmsUserId, Di
     NotifyWMSConnectionChangedToClient(wmsUserId, screenId, isConnected, false);
 }
 
-void MockSessionManagerService::NotifyWMSConnectionChangedToClient(
-    int32_t wmsUserId, DisplayId screenId, bool isConnected, bool isLite)
+void MockSessionManagerService::NotifyWMSConnectionChangedToClient(int32_t wmsUserId,
+                                                                   DisplayId screenId,
+                                                                   bool isConnected,
+                                                                   bool isLite)
 {
     auto systemAppSmsRecoverListenerMap = GetSystemAppSMSRecoverListenerMap(screenId, isLite);
     if (!systemAppSmsRecoverListenerMap) {
         TLOGE(WmsLogTag::WMS_MULTI_USER, "systemAppSmsRecoverListenerMap is null");
         return;
     }
-    TLOGI(WmsLogTag::WMS_MULTI_USER,
-        "wmsUserId = %{public}d, isConnected = %{public}d, remote process count = %{public}zu",
-        wmsUserId, isConnected, systemAppSmsRecoverListenerMap->size());
     auto sessionManagerService = GetSessionManagerServiceInner(wmsUserId);
-    if (sessionManagerService == nullptr) {
-        TLOGE(WmsLogTag::WMS_RECOVER, "SessionManagerService is null");
+    if (!sessionManagerService) {
+        TLOGE(WmsLogTag::WMS_RECOVER, "sessionManagerService is null");
         return;
     }
-    for (auto& iter : *systemAppSmsRecoverListenerMap) {
-        if (iter.second != nullptr) {
-            TLOGI(WmsLogTag::WMS_MULTI_USER, "Call OnWMSConnectionChanged pid = %{public}d", iter.first);
-            iter.second->OnWMSConnectionChanged(wmsUserId, screenId, isConnected, sessionManagerService);
+    auto& mapMutex = isLite ? liteSystemAppRecoverListenerMutex_ : systemAppRecoverListenerMutex_;
+    {
+        std::lock_guard<std::mutex> lock(mapMutex);
+        TLOGI(WmsLogTag::WMS_MULTI_USER,
+              "wmsUserId: %{public}d, isLite: %{public}d, isConnected: %{public}d, screenId: %{public}" PRIu64
+              " remote count: %{public}zu",
+              wmsUserId,
+              isLite,
+              isConnected,
+              screenId,
+              systemAppSmsRecoverListenerMap->size());
+        for (auto& iter : *systemAppSmsRecoverListenerMap) {
+            if (iter.second != nullptr) {
+                TLOGI(WmsLogTag::WMS_MULTI_USER, "Call OnWMSConnectionChanged pid = %{public}d", iter.first);
+                iter.second->OnWMSConnectionChanged(wmsUserId, screenId, isConnected, sessionManagerService);
+            }
         }
     }
 }
