@@ -2382,6 +2382,7 @@ export class WindowInternal implements Window {
     private native setTitleAndDockHoverShown(nativeObj: long, isTitleHoverShown: boolean, isDockHoverShown: boolean): void;
     private native restore(nativeObj: long): void;
 
+    private native throwIfWindowInvalid(nativeObj: long): void;
     private native startMoving(nativeObj: long): void;
     private native startMoveWindowWithCoordinate(nativeObj: long, offsetX: int, offsetY: int): void;
     private native setWindowTitleButtonVisible(nativeObj: long, visibleParam: WindowTitleButtonVisibleParam): void;
@@ -2617,6 +2618,7 @@ export class WindowInternal implements Window {
     }
 
     public startMoving(): Promise<void> {
+      this.throwIfWindowInvalid(this.nativeObj);
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ): void => {
         taskpool.execute((): void => {
           this.startMoving(this.nativeObj);
