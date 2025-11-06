@@ -1166,6 +1166,8 @@ bool ScreenSessionManagerClient::HandleScreenConnection(SessionOption option)
         extraScreenSessionMap_[option.screenId_] = screenSession;
     }
     screenSession->SetRotationCorrectionMap(option.rotationCorrectionMap_);
+    screenSession->SetSupportsFocus(option.supportsFocus_);
+    TLOGE(WmsLogTag::DMS, "1103 option.supportsFocus:%{public}d", option.supportsFocus_);
     NotifyClientScreenConnect(screenSession);
     return true;
 }
@@ -1578,5 +1580,16 @@ void ScreenSessionManagerClient::SetInternalClipToBounds(ScreenId screenId, bool
         RSTransactionAdapter::FlushImplicitTransaction(displayNode);
     }
     TLOGI(WmsLogTag::DMS, "SetInternalClipToBounds end");
+}
+
+bool ScreenSessionManagerClient::GetSupportsFocus(DisplayId displayId)
+{
+    auto screenSession = GetScreenSession(displayId);
+    if (screenSession == nullptr) {
+        TLOGE(WmsLogTag::DMS, "getSupportFocus screenSession is nullptr");
+        return false;
+    }
+    TLOGE(WmsLogTag::DMS, "1103 focus displayId:%{public}d, supportsFocus:%{public}d", static_cast<int>(displayId), screenSession->GetSupportsFocus());
+    return screenSession->GetSupportsFocus();
 }
 } // namespace OHOS::Rosen
