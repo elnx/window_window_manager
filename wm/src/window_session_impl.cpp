@@ -2796,11 +2796,13 @@ WMError WindowSessionImpl::SetFocusable(bool isFocusable)
     }
     TLOGI(WmsLogTag::WMS_FOCUS, "set focusable: windowId=%{public}d, isFocusable=%{public}d",
         property_->GetPersistentId(), isFocusable);
+    bool curIsFocusable = GetFocusable();
+    property_->SetFocusable(isFocusable);
     WMError ret = UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_FOCUSABLE);
     if (ret != WMError::WM_OK) {
+        property_->SetFocusable(curIsFocusable);
         return ret;
     }
-    property_->SetFocusable(isFocusable);
     return WMError::WM_OK;
 }
 
