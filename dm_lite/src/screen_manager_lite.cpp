@@ -453,7 +453,7 @@ bool ScreenManagerLite::SynchronizePowerStatus(ScreenPowerState state)
     return SingletonContainer::Get<ScreenManagerAdapterLite>().SynchronizePowerStatus(state);
 }
 
-DMError ScreenManagerLite::SetResolution(uint32_t width, uint32_t height, uint32_t dpi) const
+DMError ScreenManagerLite::SetResolution(uint32_t width, uint32_t height, uint32_t dpi)
 {
     if (width <= 0 || height <= 0 || dpi > DOT_PER_INCH_MAXIMUM_VALUE || dpi < DOT_PER_INCH_MINIMUM_VALUE) {
         TLOGE(WmsLogTag::DMS, "Invalid param, w:%{public}u h:%{public}u dpi:%{public}u", width, height, dpi);
