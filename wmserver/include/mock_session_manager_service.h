@@ -145,7 +145,7 @@ private:
     std::mutex defaultWMSUserIdMutex_;
     DisplayId defaultScreenId_;
     std::mutex userId2ScreenIdMapMutex_;
-    std::map<int32_t, int32_t> userId2ScreenIdMap_;
+    std::map<int32_t, DisplayId> userId2ScreenIdMap_;
     std::shared_mutex smsDeathRecipientMapLock_;
     std::map<int32_t, sptr<SMSDeathRecipient>> smsDeathRecipientMap_;
     std::mutex sessionManagerServiceMapMutex_;
