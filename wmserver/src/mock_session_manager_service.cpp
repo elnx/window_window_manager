@@ -508,7 +508,7 @@ ErrCode MockSessionManagerService::NotifySceneBoardAvailable()
 
 void MockSessionManagerService::NotifySceneBoardAvailableToSystemAppClient(int32_t userId, bool isLite)
 {
-    int32_t displayId = DEFAULT_SCREEN_ID;
+    DisplayId displayId = DEFAULT_SCREEN_ID;
     {
         std::lock_guard<std::mutex> lock(userId2ScreenIdMapMutex_);
         displayId = userId2ScreenIdMap_[userId];
@@ -527,7 +527,8 @@ void MockSessionManagerService::NotifySceneBoardAvailableToSystemAppClient(int32
     {
         std::lock_guard<std::mutex> lock(mapMutex);
         TLOGI(WmsLogTag::WMS_RECOVER,
-              "userId: %{public}d, isLite: %{public}d, displayId: %{public}d, Remote count: %{public}" PRIu64,
+              "userId: %{public}d, isLite: %{public}d, displayId: [%{public}" PRIu64
+              "], Remote count: %{public}" PRIu64,
               userId,
               isLite,
               displayId,
@@ -1159,7 +1160,7 @@ ErrCode MockSessionManagerService::NotifyWMSConnectionStatus(int32_t userId,
             return ERR_DEAD_OBJECT;
         }
         TLOGI(WmsLogTag::WMS_MULTI_USER, "wms is already connected, notify client");
-        int32_t screenId = DEFAULT_SCREEN_ID;
+        DisplayId screenId = DEFAULT_SCREEN_ID;
         {
             std::lock_guard<std::mutex> lock(userId2ScreenIdMapMutex_);
             screenId = userId2ScreenIdMap_[userId];
