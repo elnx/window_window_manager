@@ -490,6 +490,7 @@ private:
      * keyboard
      */
     bool IsLandscape(uint64_t screenId);
+    void RegisterListenerForKeyboard();
 
     /*
      * Gesture Back

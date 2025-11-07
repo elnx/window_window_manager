@@ -130,8 +130,8 @@ void KeyboardSession::UpdateKeyboardHotAreasOnShow(
     } else {
         KeyboardTouchHotAreas lastKeyboardHotAreas = sessionProperty->GetKeyboardTouchHotAreas();
         if (lastKeyboardHotAreas != keyboardTouchHotAreas) {
-            bool isLandscape = session->IsLandscape(targetDisplayId);
-            auto panelSession = session->GetKeyboardPanelSession();
+            bool isLandscape = IsLandscape(targetDisplayId);
+            auto panelSession = GetKeyboardPanelSession();
             std::vector<Rect> keyboardHotAreas = isLandscape ?
                 keyboardTouchHotAreas.landscapeKeyboardHotAreas_ : keyboardTouchHotAreas.portraitKeyboardHotAreas_;
             std::vector<Rect> panelHotAreas = isLandscape ?
