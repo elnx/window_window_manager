@@ -2892,10 +2892,10 @@ DMError ScreenSessionManager::SetResolution(ScreenId screenId, uint32_t width, u
     if (ret != DMError::DM_OK) {
         return ret;
     }
-    sptr<ScreenSession> screenSession = GetScreenSession(screenId);
-    if (!screenSession) {
-        TLOGE(WmsLogTag::DMS, "screen session is nullptr");
-        return DMError::DM_ERROR_UNKNOWN;
+    sptr<ScreenSession> screenSession = GetScreenSession(screenId);	
+    if (screenSession == nullptr) {	
+        TLOGE(WmsLogTag::DMS, "Get ScreenSession failed");	
+        return DMError::DM_ERROR_NULLPTR;	
     }
     screenSession->FreezeScreen(true);
     if (rsInterface_.SetRogScreenResolution(screenId, width, height) != 0) {
