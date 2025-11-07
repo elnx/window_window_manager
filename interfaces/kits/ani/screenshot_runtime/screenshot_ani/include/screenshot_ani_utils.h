@@ -45,6 +45,10 @@ static void ConvertScreenshot(ani_env* env, std::shared_ptr<Media::PixelMap> ima
  
 static ani_status GetScreenshotParam(ani_env* env, const std::unique_ptr<Param>& param, ani_object options);
 
+static ani_status GetHdrScreenshotParam(ani_env* env, const std::unique_ptr<HdrParam>& param, ani_object options);
+ 
+static ani_object CreateArrayPixelMap(ani_env* env, std::vector<std::shared_ptr<Media::PixelMap>> imageVec);
+
 static ani_status GetScreenshotSize(ani_env* env, const std::unique_ptr<Param>& param, ani_object options);
 
 static ani_status GetScreenshotRect(ani_env* env, const std::unique_ptr<Param>& param, ani_object options);
