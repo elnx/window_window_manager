@@ -3073,12 +3073,12 @@ void ScreenSession::SetPhyScreenId(ScreenId screenId)
     phyScreenId_ = screenId;
 }
 
-void SetVprScaleRatio(float vprScaleRatio)
+void ScreenSession::SetVprScaleRatio(float vprScaleRatio)
 {
     vprScaleRatio_ = vprScaleRatio;
 }
 
-float GetVprScaleRatio() const
+float ScreenSession::GetVprScaleRatio() const
 {
     return vprScaleRatio_;
 }

@@ -168,12 +168,15 @@ HWTEST_F(ScreenSessionManagerLiteProxyTest, GetCutoutInfo, TestSize.Level1)
  */
 HWTEST_F(ScreenSessionManagerLiteProxyTest, SetResolution, TestSize.Level1)
 {
+    SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
+
+    MessageParcel reply;
     ScreenId id = 0;
     uint32_t width = 1080;
     uint32_t height = 2400;
     float vpr = 2.8;
-    auto res = screenSessionManagerLiteProxy_->SetResolution(id, width, height, vpr);
-    ASSERT_EQ(nullptr, res);
+    auto err = screenSessionManagerLiteProxy_->SetResolution(id, width, height, vpr);
+    EXPECT_EQ(err, static_cast<DMError>(reply.ReadInt32()));
 }
 }
 }

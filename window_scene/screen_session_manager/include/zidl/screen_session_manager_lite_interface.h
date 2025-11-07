@@ -80,7 +80,7 @@ public:
     virtual sptr<DisplayInfo> GetDisplayInfoById(DisplayId displayId) { return nullptr; }
     virtual sptr<CutoutInfo> GetCutoutInfo(DisplayId displayId) { return nullptr; }
     virtual DMError SetResolution(ScreenId screenId, uint32_t width, uint32_t height,
-        float virtualPixelRatio) { return DMError::DM_OK; };
+        float virtualPixelRatio) { return DMError::DM_OK; }
 };
 } // namespace Rosen
 } // namespace OHOS

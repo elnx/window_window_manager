@@ -462,7 +462,7 @@ DMError ScreenManagerLite::SetResolution(uint32_t width, uint32_t height, uint32
     // Calculate display density, Density = Dpi / 160.
     float density = static_cast<float>(dpi) / 160; // 160 is the coefficient between density and dpi.
     ScreenId defaultId = 0;
-    return SingletonContainer::Get<ScreenManagerAdapter>().SetResolution(defaultId, width, height, density);
+    return SingletonContainer::Get<ScreenManagerAdapterLite>().SetResolution(defaultId, width, height, density);
 }
 
 } // namespace OHOS::Rosen
