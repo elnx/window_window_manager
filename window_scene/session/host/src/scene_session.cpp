@@ -583,6 +583,10 @@ WMError SceneSession::NotifySnapshotUpdate()
             TLOGNE(WmsLogTag::WMS_PATTERN, "%{public}s: session is null", where);
             return;
         }
+        if (session->IsAnco()) {
+            TLOGNI(WmsLogTag::WMS_PATTERN, "%{public}s: id: %{public}d, is anco", where, session->GetPersistentId());
+            return;
+        }
         TLOGNI(WmsLogTag::WMS_PATTERN, "%{public}s: id: %{public}d", where, session->GetPersistentId());
         if (WindowHelper::IsMainWindow(session->GetWindowType())) {
             session->SaveSnapshot(true, true, nullptr, true);
@@ -677,6 +681,11 @@ WSError SceneSession::DisconnectTask(bool isFromClient, bool isSaveSnapshot)
             TLOGNI(WmsLogTag::WMS_LIFE, "%{public}s Notify scene session id: %{public}d paused", where,
                 session->GetPersistentId());
             session->UpdateLifecyclePausedInner();
+        }
+        if (session->sessionInfo_.isPrelaunch_) {
+            TLOGNI(WmsLogTag::WMS_LIFE, "%{public}s Remove prelaunch session id: %{public}d", where,
+                session->GetPersistentId());
+            session->sessionInfo_.isPrelaunch_ = false;
         }
         if (isFromClient) {
             TLOGNI(WmsLogTag::WMS_LIFE, "%{public}s Client need notify destroy session, id: %{public}d",
@@ -1408,6 +1417,19 @@ void SceneSession::RegisterFollowScreenChangeCallback(NotifyFollowScreenChangeFu
     }, __func__);
 }
 
+void SceneSession::RegisterSnapshotSkipChangeCallback(NotifySnapshotSkipChangeFunc&& callback)
+{
+    PostTask([weakThis = wptr(this), callback = std::move(callback), where = __func__] {
+        auto session = weakThis.promote();
+        if (!session || !callback) {
+            TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "%{public}s session or callback is null", where);
+            return;
+        }
+        session->onSnapshotSkipChangeFunc_ = std::move(callback);
+        session->onSnapshotSkipChangeFunc_(session->GetSessionProperty()->GetSnapshotSkip());
+    }, __func__);
+}
+
 WSError SceneSession::SetGlobalMaximizeMode(MaximizeMode mode)
 {
     return PostSyncTask([weakThis = wptr(this), mode, where = __func__] {
@@ -1832,6 +1854,37 @@ void SceneSession::SetAutoStartPiPStatusChangeCallback(const NotifyAutoStartPiPS
         }
         session->autoStartPiPStatusChangeFunc_ = func;
     }, __func__);
+}
+
+void SceneSession::SetPipParentWindowIdCallback(NotifySetPipParentWindowIdFunc&& func)
+{
+    auto task = [weakThis = wptr(this), func = std::move(func), where = __func__] {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_PIP, "%{public}s session is null", where);
+            return;
+        }
+        session->setPipParentWindowIdFunc_ = std::move(func);
+    };
+    PostTask(task, __func__);
+}
+
+WSError SceneSession::SetPipParentWindowId(uint32_t windowId)
+{
+    TLOGI(WmsLogTag::WMS_PIP, "PipParentWindowId: %{public}u", windowId);
+    auto task = [weakThis = wptr(this), windowId, where = __func__]() mutable {
+        auto session = weakThis.promote();
+        if (!session || session->isTerminating_) {
+            TLOGNE(WmsLogTag::WMS_PIP, "%{public}s session is null or is terminating", where);
+            return;
+        }
+        if (session->setPipParentWindowIdFunc_) {
+            HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "SceneSession::SetPipParentWindowId");
+            session->setPipParentWindowIdFunc_(windowId);
+        }
+    };
+    PostTask(task, __func__);
+    return WSError::WS_OK;
 }
 
 /** @note @window.layout */
@@ -6483,6 +6536,16 @@ WMError SceneSession::HandleActionUpdatePrivacyMode(const sptr<WindowSessionProp
 WMError SceneSession::HandleActionUpdateSnapshotSkip(const sptr<WindowSessionProperty>& property,
     WSPropertyChangeAction action)
 {
+    PostTask([weakThis = wptr(this), isSkip = property->GetSnapshotSkip()] {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "session is null");
+            return;
+        }
+        if (session->onSnapshotSkipChangeFunc_) {
+            session->onSnapshotSkipChangeFunc_(isSkip);
+        }
+    }, __func__);
     return SetSnapshotSkip(property->GetSnapshotSkip());
 }
 
@@ -6842,9 +6905,10 @@ WSError SceneSession::TerminateSession(const sptr<AAFwk::SessionInfo> abilitySes
 WSError SceneSession::NotifySessionExceptionInner(const sptr<AAFwk::SessionInfo> abilitySessionInfo,
     const ExceptionInfo& exceptionInfo, bool isFromClient, bool startFail)
 {
-    PostLifeCycleTask([weakThis = wptr(this), abilitySessionInfo, exceptionInfo,
+    PostLifeCycleTask([weakThis = wptr(this), weakAbilitySessionInfo = wptr(abilitySessionInfo), exceptionInfo,
         isFromClient, startFail, where = __func__] {
         auto session = weakThis.promote();
+        auto abilitySessionInfo = weakAbilitySessionInfo.promote();
         if (!session) {
             TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s session is null", where);
             return WSError::WS_ERROR_DESTROYED_OBJECT;

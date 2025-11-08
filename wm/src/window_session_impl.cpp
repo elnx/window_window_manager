@@ -1236,10 +1236,7 @@ void WindowSessionImpl::UpdateRectForRotation(const Rect& wmRect, const Rect& pr
         window->UpdateVirtualPixelRatio(display);
         auto rsUIContext = window->GetRSUIContext();
         const std::shared_ptr<RSTransaction>& rsTransaction = config.rsTransaction_;
-        if (rsTransaction) {
-            RSTransactionAdapter::FlushImplicitTransaction(rsUIContext);
-            rsTransaction->Begin();
-        }
+        window->BeginRSTransaction(rsTransaction);
         window->rotationAnimationCount_++;
         RSAnimationTimingProtocol protocol;
         protocol.SetDuration(config.animationDuration_);
@@ -1330,12 +1327,9 @@ void WindowSessionImpl::BeginRSTransaction(const std::shared_ptr<RSTransaction>&
         return;
     }
     auto rsUIContext = GetRSUIContext();
-    if (!rsUIContext) {
-        TLOGE(WmsLogTag::WMS_ROTATION, "RSUIContext is null");
-        return;
+    if (rsUIContext) {
+        rsTransaction->SetTransactionHandler(rsUIContext->GetRSTransaction());
     }
-    auto rsTransHandler = rsUIContext->GetRSTransaction();
-    rsTransaction->SetTransactionHandler(rsTransHandler);
     RSTransactionAdapter::FlushImplicitTransaction(rsUIContext);
     rsTransaction->Begin();
     TLOGI(WmsLogTag::WMS_ROTATION, "rsTransaction begin");
@@ -8491,6 +8485,22 @@ WMError WindowSessionImpl::GetPiPSettingSwitchStatus(bool& switchStatus) const
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
     return SingletonContainer::Get<WindowAdapter>().GetPiPSettingSwitchStatus(switchStatus);
+}
+
+WMError WindowSessionImpl::SetPipParentWindowId(uint32_t windowId) const
+{
+    TLOGI(WmsLogTag::WMS_PIP, "ParentWindowId:%{public}u", windowId);
+    if (IsWindowSessionInvalid()) {
+        TLOGE(WmsLogTag::WMS_PIP, "session is invalid");
+        return WMError::WM_ERROR_PIP_INTERNAL_ERROR;
+    }
+    auto hostSession = GetHostSession();
+    CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_PIP_INTERNAL_ERROR);
+    auto ret = hostSession->SetPipParentWindowId(windowId);
+    if (ret != WSError::WS_OK) {
+        return WMError::WM_ERROR_PIP_INTERNAL_ERROR;
+    }
+    return WMError::WM_OK;
 }
 
 void WindowSessionImpl::SwitchSubWindow(bool freeMultiWindowEnable, int32_t parentId)

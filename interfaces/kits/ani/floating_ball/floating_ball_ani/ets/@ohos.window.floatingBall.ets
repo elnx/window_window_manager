@@ -1,0 +1,166 @@
+/*
+ * Copyright (c) 2025-2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+import type image from '@ohos.multimedia.image';
+import type Want from '@ohos.app.ability.Want';
+import type { AsyncCallback, Callback} from '@ohos.base';
+import { BusinessError } from '@ohos.base';
+import BaseContext from 'application.BaseContext';
+
+export type CallbackVoid<T> = (data: T) => void;
+export type CallbackState = (state: int) => void;
+
+export default namespace floatingBall {
+  static { loadLibrary('fbwindowani_kit.z'); }
+
+  export native function isFloatingBallEnabled(): boolean;
+
+  // nativeObj : Js Bridge
+  let nativeObj: long;
+  export function setNativeObj(nativeObject: long): void {
+    nativeObj = nativeObject;
+  }
+
+  export interface FloatingBallController {
+    startFloatingBall(params: FloatingBallParams): Promise<void>;
+    updateFloatingBall(params: FloatingBallParams): Promise<void>;
+    stopFloatingBall(): Promise<void>;
+    getFloatingBallWindowInfo(): Promise<FloatingBallWindowInfo>;
+    // restoreMainWindow(want: Want): Promise<void>;
+    // on(type: string, callback: Callback<FloatingBallState>): void;
+    // off(type: string, callback?: Callback<FloatingBallState>): void;
+  }
+
+  export native function fbControllerFinalizerCallback(nativeObj: long): void;
+  let fbControllerFinalizerRegister = new FinalizationRegistry<long>(fbControllerFinalizerCallback);
+
+  export class FbControllerInternal implements FloatingBallController {
+    // constructor(){}  // default consructor method
+    private nativeObj: long;
+    public setNativeObj(nativeObject: long): void {
+      if (this.nativeObj) {
+        fbControllerFinalizerRegister.unregister(this);
+      }
+      fbControllerFinalizerRegister.register(this, nativeObj, this);
+      this.nativeObj = nativeObject;
+    }
+
+    public native startFloatingBallNative(nativeObj: long, params: FloatingBallParams): void;
+    public startFloatingBall(params: FloatingBallParams): Promise<void> {
+        return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+            console.info('[ANI][JS] begin');
+            taskpool.execute((): void => {
+                console.info('[ANI][JS] params =', JSON.stringify(params));
+                console.info('[ANI][JS] this.nativeObj =', JSON.stringify(this.nativeObj));
+                this.startFloatingBallNative(this.nativeObj, params);
+            }).then((ret: NullishType) :void => {
+                resolve(undefined);
+            }).catch((err: NullishType) :void => {
+                reject(err as BusinessError);
+            });
+        });
+    }
+
+    public native updateFloatingBallNative(nativeObj: long, params: FloatingBallParams): void;
+    public updateFloatingBall(params: FloatingBallParams): Promise<void> {
+        return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+            console.info('[ANI][JS] begin');
+            taskpool.execute((): void => {
+                console.info('[ANI][JS] params =', JSON.stringify(params));
+                console.info('[ANI][JS] this.nativeObj =', JSON.stringify(this.nativeObj));
+                this.updateFloatingBallNative(this.nativeObj, params);
+            }).then((ret: NullishType) :void => {
+                resolve(undefined);
+            }).catch((err: NullishType) :void => {
+                reject(err as BusinessError);
+            });
+        });
+    }
+
+    public native stopFloatingBallNative(nativeObj: long): void;
+    public stopFloatingBall(): Promise<void> {
+        return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+            console.info('[ANI][JS] begin');
+            console.info('[ANI][JS] this.nativeObj =', JSON.stringify(this.nativeObj));
+            taskpool.execute((): void => {
+                this.stopFloatingBallNative(this.nativeObj);
+            }).then((ret: NullishType) :void => {
+                resolve(undefined);
+            }).catch((err: NullishType) :void => {
+                reject(err as BusinessError);
+            });
+        });
+    }
+
+    native getFloatingBallWindowInfoNative(nativeObj: long): FloatingBallWindowInfo;
+    public getFloatingBallWindowInfo(): Promise<FloatingBallWindowInfo> {
+        return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+            console.info('[ANI][JS] begin');
+            console.info('[ANI][JS] this.nativeObj =', JSON.stringify(this.nativeObj));
+            taskpool.execute((): void => {
+                this.getFloatingBallWindowInfoNative(this.nativeObj);
+            }).then((ret: NullishType) :void => {
+                resolve(ret as FloatingBallWindowInfo);
+            }).catch((err: NullishType) :void => {
+                reject(err as BusinessError);
+            });
+        });
+    }
+  }
+
+  export interface FloatingBallConfiguration {
+      context: BaseContext;
+    }
+
+  export enum FloatingBallTemplate {
+    STATIC = 1,
+    NORMAL = 2,
+    EMPHATIC = 3,
+    SIMPLE = 4,
+  }
+
+  export interface FloatingBallParams {
+    template: FloatingBallTemplate;
+    title: string;
+    content?: string;
+    backgroundColor?: string;
+    icon?: image.PixelMap;
+  }
+
+  export enum FloatingBallState {
+    STARTED = 1,
+    STOPPED = 2,
+  }
+
+  export interface FloatingBallWindowInfo {
+    windowId: number;
+  }
+
+  export native function createSync(nativeObj: long, config: FloatingBallConfiguration): FloatingBallController;
+  function create(config: FloatingBallConfiguration): Promise<FloatingBallController> {
+    return new Promise<FloatingBallController>((resolve: (value: FloatingBallController) => void, reject: (error: BusinessError) => void ) => {
+        taskpool.execute((): FloatingBallController => {
+            console.info('[ANI][JS] create floatingBallController begin');
+            console.info('[ANI][JS] create floatingBallController floatingBall::nativeObj =', JSON.stringify(nativeObj));
+            return createSync(nativeObj, config);
+        }).then((ret: NullishType) => {
+            resolve(ret as FloatingBallController);
+        }).catch((err: NullishType) => {
+            reject(err as BusinessError);
+        });
+    });
+  }
+
+}  // namespace floatingBall

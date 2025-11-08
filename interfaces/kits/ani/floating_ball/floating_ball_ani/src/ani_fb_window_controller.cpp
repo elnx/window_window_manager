@@ -1,0 +1,413 @@
+/*
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+#include "ani_fb_window_controller.h"
+#include "ani_fb_window_utils.h"
+#include "floating_ball_manager.h"
+#include "window_manager_hilog.h"
+#include "floating_ball_option.h"
+#include "graphic_common.h"
+#include "ani.h"
+
+namespace OHOS {
+namespace Rosen {
+namespace {
+    static std::map<ani_object, AniFbController*> localObjs;
+    // static std::map<int64_t, ani_object> staticParams;
+    // static int64_t nextId = 1;
+    const std::string STATE_CHANGE_CB = "stateChange";
+    const std::string CLICK_CB = "click";
+}
+
+// AniFbController::params_ = nullptr;
+
+AniFbController::AniFbController(const sptr<FloatingBallController>& fbController)
+    : fbController_(fbController)  // class init
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
+    listenerCodeMap_ = {
+        { STATE_CHANGE_CB, AniListenerType::STATE_CHANGE_CB },
+        { CLICK_CB, AniListenerType::CLICK_CB },
+    };
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] finish");
+}
+
+AniFbController::~AniFbController()
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start and finish");
+}
+
+void AniFbController::Finalizer(ani_env* env, ani_long nativeObj)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
+    std::unique_ptr<AniFbController>(reinterpret_cast<AniFbController*>(nativeObj));
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] finish");
+}
+
+// Wrap the controller object into an object available for the JS layer
+ani_ref CreateAniFbControllerObject(ani_env* env, const sptr<FloatingBallController>& fbController)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
+
+    ani_class cls = nullptr;
+    ani_status ret;
+    if ((ret = env->FindClass("@ohos.window.floatingBall.floatingBall.FbControllerInternal", &cls)) != ANI_OK) {
+        TLOGD(WmsLogTag::WMS_SYSTEM, "[ANI] failed to find class FbControllerInternal %{public}u", ret);
+        return AniGetUndefined(env);
+    }
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] FindClass result is %{public}u", ret);
+
+    std::unique_ptr<AniFbController> aniFbController = std::make_unique<AniFbController>(fbController);
+
+    ani_method initFunc = nullptr;
+    if ((ret = env->Class_FindMethod(cls, "<ctor>", ":", &initFunc)) != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] get ctor constructor failed %{public}u", ret);
+        return AniGetUndefined(env);
+    }
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] ctor is %{public}u", ret);
+
+    ani_object obj = nullptr;
+    if ((ret = env->Object_New(cls, initFunc, &obj)) != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] failed to create AniFbController obj %{public}p", obj);
+        return AniGetUndefined(env);
+    }
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] create AniFbController obj is %{public}p", obj);
+
+    ani_method setObjFunc = nullptr;
+    if ((ret = env->Class_FindMethod(cls, "setNativeObj", "l:", &setObjFunc)) != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] get setNativeObj failed %{public}u", ret);
+        return AniGetUndefined(env);
+    }
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] get setNativeObj ,result is %{public}u", ret);
+
+    env->Object_CallMethod_Void(obj, setObjFunc, reinterpret_cast<ani_long>(aniFbController.get()));
+    localObjs.insert(std::pair(obj, aniFbController.release()));
+
+    // verify obj
+    ani_boolean isNull = false;
+    ani_boolean isUndefined = false;
+    env->Reference_IsNull(obj, &isNull);
+    env->Reference_IsUndefined(obj, &isUndefined);
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] obj status: null=%{public}d, undefined=%{public}d", isNull, isUndefined);
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] obj is %{public}p", obj);
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] finish");
+    return obj;
+}
+
+int32_t GetFbOption(ani_env* env, ani_object paramsInterface, FbOption& option)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
+
+    // paramsInterface check
+    if (paramsInterface == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] paramsInterface is nullptr");
+        return -1;
+    } else {TLOGI(WmsLogTag::DEFAULT, "[ANI] paramsInterface is not nullptr");}
+    ani_boolean isUndefined = false;
+    ani_boolean isNull = false;
+    env->Reference_IsUndefined(paramsInterface, &isUndefined);
+    env->Reference_IsNull(paramsInterface, &isNull);
+    if (isUndefined || isNull) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] paramsInterface is undefined or null");
+        return -1;
+    } else {TLOGI(WmsLogTag::DEFAULT, "[ANI] paramsInterface is not Undefined , is not Null");}
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] point paramsInterface = %{public}p", paramsInterface);
+
+    // option.SetTitle(title)
+    ani_ref titleValue;
+    env->Object_GetPropertyByName_Ref(paramsInterface, "title", &titleValue);
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] Object_GetPropertyByName_Ref titleValue finish");
+    ani_boolean istitleValueUndefined = false;
+    env->Reference_IsUndefined(titleValue, &istitleValueUndefined);
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] Reference_IsUndefined finish");
+    if (!istitleValueUndefined) {
+        TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] option.SetTitle begin");
+        ani_string anititleValue = reinterpret_cast<ani_string>(titleValue);
+        std::string title;
+        GetStdString(env, anititleValue, title);
+        TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] title: %{public}s", title.c_str());
+        option.SetTitle(title);
+    } else {
+        return -1;
+    }
+
+    // option.SetTemplate(templateType)
+    ani_ref templateTypeValue;
+    env->Object_GetPropertyByName_Ref(paramsInterface, "template", &templateTypeValue);
+    ani_int ret;
+    env->EnumItem_GetValue_Int(static_cast<ani_enum_item>(templateTypeValue), &ret);
+    if (ret) {
+        TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] option.SetTemplate begin");
+        uint32_t template1 = static_cast<uint32_t>(ret);
+        TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] template: %{public}d", template1);
+        option.SetTemplate(template1);
+    } else {
+        TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] get template failed");
+        return -1;
+    }
+
+    // option.SetContent(content)
+    ani_ref contentValue;
+    env->Object_GetPropertyByName_Ref(paramsInterface, "content", &contentValue);
+    ani_boolean iscontentValueUndefined = false;
+    env->Reference_IsUndefined(contentValue, &iscontentValueUndefined);
+    if (!iscontentValueUndefined) {
+        TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] option.SetContent begin");
+        ani_string anicontentValue = reinterpret_cast<ani_string>(contentValue);
+        std::string content;
+        GetStdString(env, anicontentValue, content);
+        TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] content: %{public}s", content.c_str());
+        option.SetContent(content);
+    }
+
+    // option.SetBackgroundColor(backgroundColor)
+    ani_ref backgroundColorValue;
+    env->Object_GetPropertyByName_Ref(paramsInterface, "backgroundColor", &backgroundColorValue);
+    ani_boolean isbackgroundColorValueUndefined = false;
+    env->Reference_IsUndefined(backgroundColorValue, &isbackgroundColorValueUndefined);
+    if (!isbackgroundColorValueUndefined) {
+        TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] option.SetBackgroundColor begin");
+        ani_string anibackgroundColorValue = reinterpret_cast<ani_string>(backgroundColorValue);
+        std::string backgroundColor;
+        GetStdString(env, anibackgroundColorValue, backgroundColor);
+        TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] backgroundColor: %{public}s", backgroundColor.c_str());
+        option.SetBackgroundColor(backgroundColor);
+    }
+
+    // option.SetIcon(pixelMap)
+    ani_ref iconValue;
+    env->Object_GetPropertyByName_Ref(paramsInterface, "icon", &iconValue);
+    ani_boolean isiconValueUndefined = false;
+    env->Reference_IsUndefined(iconValue, &isiconValueUndefined);
+    if (!isiconValueUndefined) {
+        std::shared_ptr<Media::PixelMap> pixelMap = nullptr;
+        ani_object iconValueObject = static_cast<ani_object>(iconValue);
+        pixelMap = Media::PixelMapTaiheAni::GetNativePixelMap(env, iconValueObject);
+        if (pixelMap == nullptr) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] failed to extract icon: invalid PixelMap");
+        }
+        TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] icon extracted successfully");
+        option.SetIcon(pixelMap);
+    }
+
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] finish");
+    return 1;
+}
+
+void AniFbController::startFloatingBallAni(ani_env* env, ani_object obj, ani_long nativeObj, ani_object paramsInterface)
+{   
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
+   
+    // instance check : all true
+    bool isInstanceOfFloatingBallParams = IsInstanceOf(env, paramsInterface, "@ohos.window.floatingBall.floatingBall.FloatingBallParams");
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] paramsInterface isInstanceOfFloatingBallParams:%{public}u", isInstanceOfFloatingBallParams);
+    bool isInstanceOfFbControllerInternal = IsInstanceOf(env, obj, "@ohos.window.floatingBall.floatingBall.FbControllerInternal");
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] obj isInstanceOfFbControllerInternal:%{public}u", isInstanceOfFbControllerInternal);
+    bool isInstanceOfFloatingBallController= IsInstanceOf(env, obj, "@ohos.window.floatingBall.floatingBall.FloatingBallController");
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] obj isInstanceOfFbControllerInternal:%{public}u", isInstanceOfFloatingBallController);
+
+    // paramsInterface check
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] point paramsInterface = %{public}p", paramsInterface);
+    if (paramsInterface == nullptr) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] paramsInterface is nullptr");
+        return;
+    } else {TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] paramsInterface is not nullptr");}
+    ani_boolean isUndefined = false;
+    ani_boolean isNull = false;
+    env->Reference_IsUndefined(paramsInterface, &isUndefined);
+    env->Reference_IsNull(paramsInterface, &isNull);
+    if (isUndefined || isNull) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] paramsInterface is undefined or null");
+        return;
+    } else {TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] paramsInterface is not Undefined , is not Null");}
+
+    // working
+    AniFbController* aniFbController = reinterpret_cast<AniFbController*>(nativeObj);
+    if (aniFbController != nullptr) {
+        aniFbController->OnstartFloatingBallAni(env, paramsInterface);
+        TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] finish");
+    } else {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] aniFbController is nullptr");
+    }
+}
+
+void AniFbController::OnstartFloatingBallAni(ani_env* env, ani_object paramsInterface)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] point paramsInterface = %{public}p", paramsInterface);
+
+    // fbOption
+    FbOption fbOption;
+    if (GetFbOption(env, paramsInterface, fbOption) == -1) {
+        std::string errMsg = "[ANI] Invalid parameters in config, please check if title is null, or parameter is invalid";
+        TLOGE(WmsLogTag::WMS_SYSTEM, "%{public}s", errMsg.c_str());
+        return;
+    }
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] GetFbOption finish");
+
+    // working
+    sptr<FbOption> optionPtr = sptr<FbOption>::MakeSptr(fbOption);  // convert to sptr<FbOption>
+    WMError errCode = fbController_ -> StartFloatingBall(optionPtr);
+    if (errCode != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] fbController_ is nullptr %{public}u", 
+            static_cast<int32_t>(WM_JS_TO_ERROR_CODE_MAP.at(errCode)));
+        return;
+    }
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] finish");
+}
+
+void AniFbController::updateFloatingBallAni(ani_env* env, ani_object obj, ani_long nativeObj, ani_object paramsInterface)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
+
+    // working
+    AniFbController* aniFbController = reinterpret_cast<AniFbController*>(nativeObj);
+    if (aniFbController != nullptr) {
+        aniFbController->OnupdateFloatingBallAni(env, paramsInterface);
+        TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] finish");
+    } else {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] aniFbController is nullptr");
+    }
+}
+
+void AniFbController::OnupdateFloatingBallAni(ani_env* env, ani_object paramsInterface)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
+
+    // check
+    if (fbController_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] AniFbController is nullptr");
+        return;
+    }
+    
+    // fbOption
+    FbOption fbOption;
+    if (GetFbOption(env, paramsInterface, fbOption) == -1) {
+        std::string errMsg = "[ANI] Invalid parameters in config, please check if title is null, or parameter is invalid";
+        TLOGE(WmsLogTag::WMS_SYSTEM, "%{public}s", errMsg.c_str());
+        return;
+    }    
+
+    // working
+    sptr<FbOption> optionPtr = sptr<FbOption>::MakeSptr(fbOption);  // convert to sptr<FbOption>
+    WMError errCode = fbController_ -> UpdateFloatingBall(optionPtr);
+    if (errCode != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] fbController_ is nullptr %{public}u", static_cast<int32_t>(WM_JS_TO_ERROR_CODE_MAP.at(errCode)));
+        return;
+    }
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] finish");
+}
+
+void AniFbController::stopFloatingBallAni(ani_env* env, ani_object obj, ani_long nativeObj)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
+    AniFbController* aniFbController = reinterpret_cast<AniFbController*>(nativeObj);
+    if (aniFbController != nullptr) {
+        aniFbController->OnstopFloatingBallAni();
+        TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] finish");
+    } else {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] aniFbController is nullptr");
+    }
+}
+
+void AniFbController::OnstopFloatingBallAni()
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] AniFbController::OnstopFloatingBallAni start");
+    if (fbController_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] AniFbController is nullptr");
+        return;
+    }
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] next");
+    WMError errCode = fbController_->StopFloatingBallFromClient();
+    if (errCode != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] AniFbController is nullptr %{public}u", static_cast<int32_t>(WM_JS_TO_ERROR_CODE_MAP.at(errCode)));
+        return;
+    }
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] finish");
+}
+
+void AniFbController::getFloatingBallWindowInfoAni(ani_env* env, ani_object obj, ani_long nativeObj)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
+    AniFbController* aniFbController = reinterpret_cast<AniFbController*>(nativeObj);
+    if (aniFbController != nullptr) {
+        aniFbController->OngetFloatingBallWindowInfoAni();
+        TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] finish");
+    } else {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] aniFbController is nullptr");
+    }
+}
+
+void AniFbController::OngetFloatingBallWindowInfoAni()
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] AniFbController::OnstopFloatingBallAni start");
+    if (fbController_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] AniFbController is nullptr");
+        return;
+    }
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] next");
+    uint32_t windowId;
+    WMError errCode = fbController_->GetFloatingBallWindowInfo(windowId);
+    if (errCode != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] AniFbController is nullptr %{public}u", static_cast<int32_t>(WM_JS_TO_ERROR_CODE_MAP.at(errCode)));
+        return;
+    }
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] finish");
+    return windowId;
+}
+
+} // namespace Rosen
+} // namespace OHOS
+
+
+ani_status OHOS::Rosen::ANI_Controller_Constructor(ani_vm *vm, uint32_t *result)
+{
+    ani_status ret;
+    ani_env* env;
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
+    if ((ret = vm->GetEnv(ANI_VERSION_1, &env)) != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] null env");
+        return ANI_NOT_FOUND;
+    }
+
+    ani_class cls = nullptr;
+    if ((ret = env->FindClass("@ohos.window.floatingBall.floatingBall.FbControllerInternal", &cls)) != ANI_OK) {
+        TLOGD(WmsLogTag::WMS_SYSTEM, "[ANI] null class %{public}u, failed to find  @ohos.window.floatingBall.floatingBall.FbControllerInternal", ret);
+        return ANI_NOT_FOUND;
+    }
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] FindClass finish");
+
+    std::array methods = {
+        ani_native_function {"startFloatingBallNative", nullptr, reinterpret_cast<void*>(AniFbController::startFloatingBallAni)},
+        ani_native_function {"updateFloatingBallNative", nullptr, reinterpret_cast<void*>(AniFbController::updateFloatingBallAni)},
+        ani_native_function {"stopFloatingBallNative", "l:", reinterpret_cast<void*>(AniFbController::stopFloatingBallAni)},
+        ani_native_function {"getFloatingBallWindowInfoNative", "l:", reinterpret_cast<void*>(AniFbController::getFloatingBallWindowInfoAni)},
+
+    };
+ 
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] bind method start");
+    for (auto method: methods) {
+        if ((ret = env->Class_BindNativeMethods(cls, &method, 1u)) != ANI_OK) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] bind window method fail %{public}u, %{public}s, %{public}s", 
+                                        ret, method.name, method.signature);
+            return ANI_NOT_FOUND;
+        }
+    }
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] bind method finish");
+
+    *result = ANI_VERSION_1;
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] finish");
+    return ANI_OK;
+}

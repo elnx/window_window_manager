@@ -72,6 +72,8 @@ napi_value JsScreenSession::Create(napi_env env, const sptr<ScreenSession>& scre
         CreateJsValue(env, static_cast<int64_t>(screenSession->GetDisplayGroupId())));
     napi_set_named_property(env, objValue, "mainDisplayIdOfGroup",
         CreateJsValue(env, static_cast<int64_t>(screenSession->GetMainDisplayIdOfGroup())));
+    napi_set_named_property(env, objValue, "isRealScreen",
+        CreateJsValue(env, screenSession->GetIsRealScreen()));
 
     const char* moduleName = "JsScreenSession";
     BindNativeFunction(env, objValue, "on", moduleName, JsScreenSession::RegisterCallback);
@@ -169,7 +171,7 @@ napi_value JsScreenSession::LoadContent(napi_env env, napi_callback_info info)
 
 napi_value JsScreenSession::OnLoadContent(napi_env env, napi_callback_info info)
 {
-    TLOGD(WmsLogTag::DMS, "[NAPI]JsScreenSession::OnLoadContent");
+    TLOGW(WmsLogTag::DMS, "[NAPI]JsScreenSession::OnLoadContent");
     size_t argc = 4;
     napi_value argv[4] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
