@@ -400,7 +400,7 @@ namespace {
     * @tc.desc: test function : ReportDualTentModeStatus
     * @tc.type: FUNC
     */
-    HWTEST_F(DualDisplaySensorFoldStateManagerTest, ReportDualTentModeStatus_VerifyAllStatusValues, TestSize.Level1)
+    HWTEST_F(DualDisplaySensorFoldStateManagerTest, ReportDualTentModeStatus, TestSize.Level1)
     {
         g_logMsg.clear();
         LOG_SetCallback(MyLogCallback);
