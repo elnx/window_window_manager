@@ -1259,14 +1259,15 @@ int SessionStub::HandleGetTargetOrientationConfigInfo(MessageParcel& data, Messa
 {
     TLOGD(WmsLogTag::WMS_ROTATION, "in");
     Orientation targetOrientation = static_cast<Orientation>(data.ReadUint32());
-    std::map<Rosen::WindowType, Rosen::SystemBarProperty> properties;
-    uint32_t size = data.ReadUint32();
-    constexpr uint32_t maxMapSize = 100;
-    if (size > maxMapSize) {
+    std::map<Rosen::WindowType, Rosen::SystemBarProperty> targetProperties;
+    std::map<Rosen::WindowType, Rosen::SystemBarProperty> currentProperties;
+    uint32_t targetPropertiesSize = data.ReadUint32();
+    constexpr uint32_t WINDOW_TYPE_MAX_SIZE = 100;
+    if (targetPropertiesSize > WINDOW_TYPE_MAX_SIZE) {
         TLOGE(WmsLogTag::WMS_ROTATION, "size is invalid");
         return ERR_INVALID_DATA;
     }
-    for (uint32_t i = 0; i < size; i++) {
+    for (uint32_t i = 0; i < targetPropertiesSize; i++) {
         uint32_t type = data.ReadUint32();
         if (type < static_cast<uint32_t>(WindowType::APP_WINDOW_BASE) ||
             type > static_cast<uint32_t>(WindowType::WINDOW_TYPE_UI_EXTENSION)) {
@@ -1279,9 +1280,30 @@ int SessionStub::HandleGetTargetOrientationConfigInfo(MessageParcel& data, Messa
         bool enableAnimation = data.ReadBool();
         SystemBarSettingFlag settingFlag = static_cast<SystemBarSettingFlag>(data.ReadUint32());
         SystemBarProperty property = { enable, backgroundColor, contentColor, enableAnimation, settingFlag };
-        properties[static_cast<WindowType>(type)] = property;
+        targetProperties[static_cast<WindowType>(type)] = property;
     }
-    WSError errCode = GetTargetOrientationConfigInfo(targetOrientation, properties);
+
+    uint32_t currentPropertiesSize = data.ReadUint32();
+    if (currentPropertiesSize > WINDOW_TYPE_MAX_SIZE) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "size is invalid");
+        return ERR_INVALID_DATA;
+    }
+    for (uint32_t i = 0; i < currentPropertiesSize; i++) {
+        uint32_t type = data.ReadUint32();
+        if (type < static_cast<uint32_t>(WindowType::APP_WINDOW_BASE) ||
+            type > static_cast<uint32_t>(WindowType::WINDOW_TYPE_UI_EXTENSION)) {
+            TLOGD(WmsLogTag::WMS_ROTATION, "read type failed");
+            return ERR_INVALID_DATA;
+        }
+        bool enable = data.ReadBool();
+        uint32_t backgroundColor = data.ReadUint32();
+        uint32_t contentColor = data.ReadUint32();
+        bool enableAnimation = data.ReadBool();
+        SystemBarSettingFlag settingFlag = static_cast<SystemBarSettingFlag>(data.ReadUint32());
+        SystemBarProperty property = { enable, backgroundColor, contentColor, enableAnimation, settingFlag };
+        currentProperties[static_cast<WindowType>(type)] = property;
+    }
+    WSError errCode = GetTargetOrientationConfigInfo(targetOrientation, targetProperties, currentProperties);
     reply.WriteUint32(static_cast<uint32_t>(errCode));
     return ERR_NONE;
 }
