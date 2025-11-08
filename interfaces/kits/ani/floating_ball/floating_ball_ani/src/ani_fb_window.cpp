@@ -23,6 +23,8 @@
 #include "ani_fb_window_utils.h"
 #include "ani_fb_window_manager.h"
 
+// code/foundation/window/window_manager/interfaces/kits/ani/floating_ball/floating_ball_ani/src/ani_fb_window.cpp
+
 namespace OHOS {
 namespace Rosen {
 
@@ -82,7 +84,7 @@ ani_ref AniFbWindow::CreateFbController(ani_env* env, void* contextPtr)
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
 
-    if (!AniFbWindow::IsFloatingBallEnabledAni()) {
+    if (!AniFbWindow::IsFloatingBallEnabledAni(env)) {
         return AniThrowError(env, WMError::WM_ERROR_DEVICE_NOT_SUPPORT, "[ANI] device not support floatingBall");
     }
 
@@ -101,7 +103,7 @@ ani_ref AniFbWindow::CreateFbController(ani_env* env, void* contextPtr)
     return CreateAniFbControllerObject(env, fbController);
 }
 
-ani_boolean AniFbWindow::IsFloatingBallEnabledAni()
+ani_boolean AniFbWindow::IsFloatingBallEnabledAni(ani_env* env)
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
     bool isSupportFloatingBall = FloatingBallManager::IsSupportFloatingBall();

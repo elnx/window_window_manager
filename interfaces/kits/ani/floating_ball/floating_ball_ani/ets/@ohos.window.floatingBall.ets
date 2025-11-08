@@ -104,7 +104,7 @@ export default namespace floatingBall {
         });
     }
 
-    native getFloatingBallWindowInfoNative(ativeObj: long): FloatingBallWindowInfo;
+    native getFloatingBallWindowInfoNative(nativeObj: long): FloatingBallWindowInfo;
     public getFloatingBallWindowInfo(): Promise<FloatingBallWindowInfo> {
         return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
             console.info('[ANI][JS] begin');
@@ -148,7 +148,7 @@ export default namespace floatingBall {
     windowId: number;
   }
 
-  export native function createSync(ativeObj: long, config: FloatingBallConfiguration): FloatingBallController;
+  export native function createSync(nativeObj: long, config: FloatingBallConfiguration): FloatingBallController;
   function create(config: FloatingBallConfiguration): Promise<FloatingBallController> {
     return new Promise<FloatingBallController>((resolve: (value: FloatingBallController) => void, reject: (error: BusinessError) => void ) => {
         taskpool.execute((): FloatingBallController => {
