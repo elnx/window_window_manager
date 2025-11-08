@@ -409,7 +409,7 @@ HWTEST_F(AbstractScreenTest, GetRSDisplayNodeConfig02, TestSize.Level1)
  */
 HWTEST_F(AbstractScreenTest, GetChildPosition, TestSize.Level1)
 {
-    ScreenId screenId = -1;
+    ScreenId screenId = 1;
     absScreenGroup_->GetChildPosition(screenId);
     ASSERT_EQ(screenId, -1);
 
