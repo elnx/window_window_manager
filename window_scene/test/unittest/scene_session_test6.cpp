@@ -1628,6 +1628,11 @@ HWTEST_F(SceneSessionTest6, HandleActionUpdateRotationLockChange, TestSize.Level
     EXPECT_EQ(ret, WMError::WM_OK);
 }
 
+/**
+ * @tc.name: NotifyPageRotationIsIgnored
+ * @tc.desc: NotifyPageRotationIsIgnored function
+ * @tc.type: FUNC
+ */
 HWTEST_F(SceneSessionTest6, NotifyPageRotationIsIgnored, TestSize.Level1)
 {
     SessionInfo info;
