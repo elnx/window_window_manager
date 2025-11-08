@@ -576,6 +576,7 @@ enum class WindowSizeChangeReason : uint32_t {
     SCREEN_RELATIVE_POSITION_CHANGE,
     ROOT_SCENE_CHANGE,
     SNAPSHOT_ROTATION = 37,
+    SCENE_WITH_ANIMATION,
     FULL_SCREEN_IN_FORCE_SPLIT,
     END,
 };
@@ -1219,6 +1220,7 @@ enum class UIExtensionUsage : uint32_t {
 struct ExtensionWindowEventInfo {
     int32_t persistentId = 0;
     int32_t pid = -1;
+    int64_t startModalExtensionTimeStamp = -1;
     Rect windowRect { 0, 0, 0, 0 }; // Calculated from global rect and UIExtension windowRect
     Rect uiExtRect { 0, 0, 0, 0 };  // Transferred from arkUI
     bool hasUpdatedRect = false;
@@ -2769,6 +2771,7 @@ enum class WindowInfoKey : int32_t {
     WINDOW_MODE = 1 << 7,
     FLOATING_SCALE = 1 << 8,
     MID_SCENE = 1 << 9,
+    WINDOW_GLOBAL_RECT = 1 << 10,
 };
 
 /**

@@ -814,6 +814,22 @@ HWTEST_F(WindowSessionImplTest4, SetPiPControlEvent, TestSize.Level1)
 }
 
 /**
+ * @tc.name: NotifyPiPActiveStatusChange
+ * @tc.desc: NotifyPiPActiveStatusChange Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest4, NotifyPiPActiveStatusChange, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "WindowSessionImplTest4: NotifyPiPActiveStatusChange start";
+    auto option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("NotifyPiPActiveStatusChange");
+    auto window = sptr<WindowSessionImpl>::MakeSptr(option);
+    WSError res = window->NotifyPiPActiveStatusChange(true);
+    ASSERT_EQ(res, WSError::WS_OK);
+    GTEST_LOG_(INFO) << "WindowSessionImplTest4: NotifyPiPActiveStatusChange end";
+}
+
+/**
  * @tc.name: SetUIContentInner
  * @tc.desc: SetUIContentInner Test
  * @tc.type: FUNC

@@ -715,6 +715,22 @@ HWTEST_F(SessionStubTest, HandleUpdatePiPTemplateInfo, Function | SmallTest | Le
 }
 
 /**
+ * @tc.name: HandleSetPipParentWindowId
+ * @tc.desc: sessionStub HandleSetPipParentWindowId
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStubTest, HandleSetPipParentWindowId, Function | SmallTest | Level2)
+
+{
+    ASSERT_NE(session_, nullptr);
+    MessageParcel data;
+    MessageParcel reply;
+    ASSERT_EQ(ERR_INVALID_DATA, session_->HandleSetPipParentWindowId(data, reply));
+    data.WriteUint32(100);
+    ASSERT_EQ(ERR_NONE, session_->HandleSetPipParentWindowId(data, reply));
+}
+
+/**
  * @tc.name: HandleSetWindowTransitionAnimation
  * @tc.desc: sessionStub sessionStubTest
  * @tc.type: FUNC
@@ -2131,6 +2147,24 @@ HWTEST_F(SessionStubTest, HandleNotifyIsFullScreenInForceSplitMode, TestSize.Lev
         data.WriteBool(isFullScreen);
         EXPECT_EQ(session->HandleNotifyIsFullScreenInForceSplitMode(code, data, reply, option), ERR_NONE);
     }
+}
+
+/**
+ * @tc.name: HandleRestartApp
+ * @tc.desc: HandleRestartApp test
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStubTest, HandleRestartApp, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+
+    data.WriteParcelable(nullptr);
+    ASSERT_EQ(session_->HandleRestartApp(data, reply), ERR_INVALID_DATA);
+
+    std::shared_ptr<AAFwk::Want> want = std::make_shared<AAFwk::Want>();
+    data.WriteParcelable(want.get());
+    ASSERT_EQ(session_->HandleRestartApp(data, reply), ERR_NONE);
 }
 
 /**

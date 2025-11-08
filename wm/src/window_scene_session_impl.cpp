@@ -729,6 +729,7 @@ WMError WindowSceneSessionImpl::Create(const std::shared_ptr<AbilityRuntime::Con
             TLOGI(WmsLogTag::WMS_LIFE, "create failed not system or sub type, type: %{public}d", type);
             return WMError::WM_ERROR_INVALID_CALLING;
         }
+        InitSubSessionDragEnable();
         isEnableDefaultDensityWhenCreate_ = windowOption_->IsDefaultDensityEnabled();
         ret = CreateAndConnectSpecificSession();
     }
@@ -772,10 +773,13 @@ void WindowSceneSessionImpl::UpdateAnimationSpeedIfEnabled()
     if (!isEnableAnimationSpeed_.load()) {
         return;
     }
+
+    TLOGI(WmsLogTag::WMS_ANIMATION, "isEnableAnimationSpeed_ is true");
     auto rsUIContext = WindowSessionImpl::GetRSUIContext();
     auto implicitAnimator = rsUIContext ? rsUIContext->GetRSImplicitAnimator() : nullptr;
     if (implicitAnimator != nullptr) {
         implicitAnimator->ApplyAnimationSpeedMultiplier(animationSpeed_.load());
+        TLOGI(WmsLogTag::WMS_ANIMATION, "update animation speed success");
     }
 }
 
@@ -1010,7 +1014,17 @@ void WindowSceneSessionImpl::UpdateDefaultStatusBarColor()
     statusBarProp.settingFlag_ = static_cast<SystemBarSettingFlag>(
         static_cast<uint32_t>(statusBarProp.settingFlag_) |
         static_cast<uint32_t>(SystemBarSettingFlag::FOLLOW_SETTING));
-    SetSpecificBarProperty(WindowType::WINDOW_TYPE_STATUS_BAR, statusBarProp);
+    SystemBarPropertyFlag systemBarPropertyFlag = { false, false, true, false };
+    UpdateSystemBarPropertyForPage(WindowType::WINDOW_TYPE_STATUS_BAR, statusBarProp, systemBarPropertyFlag);
+}
+
+void WindowSceneSessionImpl::InitSubSessionDragEnable()
+{
+    if (WindowHelper::IsSubWindow(GetType()) && !IsPcOrPadFreeMultiWindowMode()) {
+        TLOGI(WmsLogTag::WMS_LAYOUT, "windId: %{public}d init subWindow dragEnable false",
+            property_->GetPersistentId());
+        property_->SetDragEnabled(false);
+    }
 }
 
 void WindowSceneSessionImpl::InitSystemSessionDragEnable()
@@ -1159,9 +1173,15 @@ AreaType WindowSceneSessionImpl::GetDragAreaByDownEvent(const std::shared_ptr<MM
     int32_t winY = pointerItem.GetWindowY();
     WindowType windowType = property_->GetWindowType();
     bool isSystemDraggableType = WindowHelper::IsSystemWindow(windowType) && IsWindowDraggable();
+    bool isFloatingDraggableType =
+        property_->GetWindowMode() == WindowMode::WINDOW_MODE_FLOATING && IsWindowDraggable();
     const auto& rect = SessionHelper::TransferToWSRect(GetRect());
-    if (property_->GetWindowMode() == WindowMode::WINDOW_MODE_FLOATING || isSystemDraggableType) {
-        dragType = SessionHelper::GetAreaType(winX, winY, sourceType, outside, vpr, rect);
+    auto limits = property_->GetWindowLimits();
+    TLOGD(WmsLogTag::WMS_EVENT, "%{public}s [minWidth,maxWidth,minHeight,maxHeight]: %{public}d,"
+        " %{public}d, %{public}d, %{public}d", GetWindowName().c_str(), limits.minWidth_,
+        limits.maxWidth_, limits.minHeight_, limits.maxHeight_);
+    if (isFloatingDraggableType || isSystemDraggableType) {
+        dragType = SessionHelper::GetAreaType(winX, winY, sourceType, outside, vpr, rect, limits);
     }
     return dragType;
 }
@@ -1317,8 +1337,7 @@ bool WindowSceneSessionImpl::PreNotifyKeyEvent(const std::shared_ptr<MMI::KeyEve
     if ((keyEvent->GetKeyCode() == MMI::KeyEvent::KEYCODE_TAB ||
          keyEvent->GetKeyCode() == MMI::KeyEvent::KEYCODE_ENTER) && isConsumed &&
         keyEvent->GetKeyAction() == MMI::KeyEvent::KEY_ACTION_DOWN) {
-        TLOGD(WmsLogTag::WMS_EVENT, "wid:%{public}u, keyCode:%{public}d, isConsumed:%{public}d",
-            GetWindowId(), keyEvent->GetKeyCode(), isConsumed);
+        TLOGD(WmsLogTag::WMS_EVENT, "wid:%{public}u, isConsumed:%{public}d", GetWindowId(), isConsumed);
         NotifyWatchGestureConsumeResult(keyEvent->GetKeyCode(), isConsumed);
     }
     SetWatchGestureConsumed(isConsumed);
@@ -1415,7 +1434,7 @@ void WindowSceneSessionImpl::GetConfigurationFromAbilityInfo()
             TLOGI(WmsLogTag::WMS_LAYOUT_PC, "winId: %{public}u, windowModeSupportType: %{public}u",
                 GetWindowId(), windowModeSupportType);
         }
-        if (property_->IsSupportRotateFullScreen()) {
+        if (property_->IsAdaptToDragScale()) {
             windowModeSupportType = (WindowModeSupport::WINDOW_MODE_SUPPORT_FULLSCREEN |
                                      WindowModeSupport::WINDOW_MODE_SUPPORT_FLOATING);
         }
@@ -1716,6 +1735,15 @@ void WindowSceneSessionImpl::UpdateWindowSizeLimits()
     newLimitsVP.vpRatio_ = virtualPixelRatio;
     CalculateNewLimitsByRatio(newLimits, newLimitsVP, customizedLimits);
 
+    // When the system window has not been set with 'setWindowLimits',
+    // manually change its minimum width and height limit to 1 px.
+    if (WindowHelper::IsSystemWindowButNotDialog(GetType()) && !userLimitsSet_) {
+        TLOGD(WmsLogTag::WMS_LAYOUT, "Id:%{public}d, set min limits to 1 px, preMinW:%{public}u, preMinH:%{public}u",
+            GetPersistentId(), newLimits.minWidth_, newLimits.minHeight_);
+        newLimits.minWidth_ = 1;
+        newLimits.minHeight_ = 1;
+    }
+
     property_->SetWindowLimits(newLimits);
     property_->SetWindowLimitsVP(newLimitsVP);
     property_->SetLastLimitsVpr(virtualPixelRatio);
@@ -1868,7 +1896,8 @@ sptr<DisplayInfo> WindowSceneSessionImpl::GetDisplayInfo() const
     return display->GetDisplayInfo();
 }
 
-WMError WindowSceneSessionImpl::ShowKeyboard(uint32_t callingWindowId, KeyboardEffectOption effectOption)
+WMError WindowSceneSessionImpl::ShowKeyboard(
+    uint32_t callingWindowId, uint64_t tgtDisplayId, KeyboardEffectOption effectOption)
 {
     TLOGI(WmsLogTag::WMS_KEYBOARD, "CallingWindowId: %{public}d, effect option: %{public}s",
         callingWindowId, effectOption.ToString().c_str());
@@ -1889,6 +1918,7 @@ WMError WindowSceneSessionImpl::ShowKeyboard(uint32_t callingWindowId, KeyboardE
     }
     property_->SetKeyboardEffectOption(effectOption);
     property_->SetCallingSessionId(callingWindowId);
+    property_->SetDisplayId(tgtDisplayId);
     return Show();
 }
 
@@ -2526,9 +2556,12 @@ void WindowSceneSessionImpl::UpdateFloatingWindowSizeBySizeLimits(uint32_t& widt
     }
     // get new limit config with the settings of system and app
     const auto& sizeLimits = property_->GetWindowLimits();
-    // limit minimum size of floating window
-    width = std::max(sizeLimits.minWidth_, width);
-    height = std::max(sizeLimits.minHeight_, height);
+    // limit minimum size of floating (not system type) window
+    if (!WindowHelper::IsSystemWindow(property_->GetWindowType()) ||
+        property_->GetWindowType() == WindowType::WINDOW_TYPE_DIALOG) {
+        width = std::max(sizeLimits.minWidth_, width);
+        height = std::max(sizeLimits.minHeight_, height);
+    }
     width = std::min(sizeLimits.maxWidth_, width);
     height = std::min(sizeLimits.maxHeight_, height);
     if (height == 0) {
@@ -3378,25 +3411,22 @@ WMError WindowSceneSessionImpl::UpdateSystemBarProperties(
         auto property = GetSystemBarPropertyByType(systemBarType);
         property.enable_ = systemBarPropertyFlag.enableFlag ?
             systemBarProperties.at(systemBarType).enable_ : property.enable_;
+        property.settingFlag_ |= systemBarPropertyFlag.enableFlag ?
+            SystemBarSettingFlag::ENABLE_SETTING : SystemBarSettingFlag::DEFAULT_SETTING;
         property.backgroundColor_ = systemBarPropertyFlag.backgroundColorFlag ?
             systemBarProperties.at(systemBarType).backgroundColor_ : property.backgroundColor_;
         property.contentColor_ = systemBarPropertyFlag.contentColorFlag ?
             systemBarProperties.at(systemBarType).contentColor_ : property.contentColor_;
+        property.settingFlag_ |=
+            (systemBarPropertyFlag.backgroundColorFlag || systemBarPropertyFlag.contentColorFlag) ?
+            SystemBarSettingFlag::COLOR_SETTING : SystemBarSettingFlag::DEFAULT_SETTING;
         property.enableAnimation_ = systemBarPropertyFlag.enableAnimationFlag ?
             systemBarProperties.at(systemBarType).enableAnimation_ : property.enableAnimation_;
 
-        if (systemBarPropertyFlag.enableFlag) {
-            property.settingFlag_ |= SystemBarSettingFlag::ENABLE_SETTING;
-        }
-        if (systemBarPropertyFlag.backgroundColorFlag || systemBarPropertyFlag.contentColorFlag) {
-            property.settingFlag_ |= SystemBarSettingFlag::COLOR_SETTING;
-        }
-        if (systemBarPropertyFlag.enableFlag || systemBarPropertyFlag.backgroundColorFlag ||
-            systemBarPropertyFlag.contentColorFlag || systemBarPropertyFlag.enableAnimationFlag) {
-            auto err = SetSystemBarProperty(systemBarType, property);
-            if (err != WMError::WM_OK) {
-                return err;
-            }
+        auto ret = UpdateSystemBarPropertyForPage(systemBarType, property, systemBarPropertyFlag);
+        if (ret != WMError::WM_OK) {
+            TLOGE(WmsLogTag::WMS_IMMS, "set failed");
+            return ret;
         }
     }
     SystemBarProperty statusProperty = GetSystemBarPropertyByType(WindowType::WINDOW_TYPE_STATUS_BAR);
@@ -3404,6 +3434,34 @@ WMError WindowSceneSessionImpl::UpdateSystemBarProperties(
         GetSystemBarPropertyByType(WindowType::WINDOW_TYPE_NAVIGATION_INDICATOR);
     MobileAppInPadLayoutFullScreenChange(statusProperty.enable_, navigationIndicatorPorperty.enable_);
     return WMError::WM_OK;
+}
+
+WMError WindowSceneSessionImpl::UpdateSystemBarPropertyForPage(WindowType type,
+    const SystemBarProperty& systemBarProperty, const SystemBarPropertyFlag& systemBarPropertyFlag)
+{
+    bool isUsedPageEnabled = false;
+    {
+        std::lock_guard<std::mutex> lock(systemBarPropertyForPageMapMutex_);
+        auto iter = systemBarPropertyForPageMap_.find(type);
+        if (iter != systemBarPropertyForPageMap_.end() && iter->second.has_value()) {
+            auto& prop = *iter->second;
+            prop.enable_ =  systemBarPropertyFlag.enableFlag ? systemBarProperty.enable_ : prop.enable_;
+            prop.backgroundColor_ =  systemBarPropertyFlag.backgroundColorFlag ?
+                systemBarProperty.backgroundColor_ : prop.backgroundColor_;
+            prop.contentColor_ =  systemBarPropertyFlag.contentColorFlag ?
+                systemBarProperty.contentColor_ : prop.contentColor_;
+            prop.enableAnimation_ =  systemBarPropertyFlag.enableAnimationFlag ?
+                systemBarProperty.enableAnimation_ : prop.enableAnimation_;
+            prop.settingFlag_ |=  systemBarProperty.settingFlag_;
+            isUsedPageEnabled = true;
+        }
+    }
+    auto ret = SetSystemBarProperty(type,
+        isUsedPageEnabled ? systemBarPropertyForPageMap_[type].value() : systemBarProperty);
+    if (ret == WMError::WM_OK) {
+        property_->SetSystemBarProperty(type, systemBarProperty);
+    }
+    return ret;
 }
 
 void WindowSceneSessionImpl::MobileAppInPadLayoutFullScreenChange(bool statusBarEnable, bool navigationEnable)
@@ -3464,6 +3522,10 @@ WMError WindowSceneSessionImpl::SetSystemBarPropertyForPage(WindowType type, std
         return WMError::WM_DO_NOTHING;
     }
     if (property == std::nullopt) {
+        {
+            std::lock_guard<std::mutex> lock(systemBarPropertyForPageMapMutex_);
+            systemBarPropertyForPageMap_[type] = std::nullopt;
+        }
         TLOGI(WmsLogTag::WMS_IMMS, "win %{public}u property is nullptr use main window prop", GetWindowId());
         return NotifySpecificWindowSessionProperty(type, GetSystemBarPropertyByType(type));
     }
@@ -3472,6 +3534,10 @@ WMError WindowSceneSessionImpl::SetSystemBarPropertyForPage(WindowType type, std
         GetWindowId(), GetWindowName().c_str(), static_cast<uint32_t>(type),
         property->enable_, property->backgroundColor_,
         property->contentColor_, property->enableAnimation_, property->settingFlag_);
+    {
+        std::lock_guard<std::mutex> lock(systemBarPropertyForPageMapMutex_);
+        systemBarPropertyForPageMap_[type] = property;
+    }
     auto lastProperty = GetSystemBarPropertyByType(type);
     property_->SetSystemBarProperty(type, property.value());
     auto ret = NotifySpecificWindowSessionProperty(type, property.value());
@@ -5776,6 +5842,14 @@ bool WindowSceneSessionImpl::ShouldSkipSupportWindowModeCheck(uint32_t windowMod
     if (isAvailableDevice && isMultiWindowMode) {
         return true;
     }
+
+    // padMode to FreeMultiWindowMode, the compatible mode application supports MODE_FLOATING and MODE_FULLSCREEN.
+    bool isCompatibleWindow = mode == WindowMode::WINDOW_MODE_FLOATING ||
+                              mode == WindowMode::WINDOW_MODE_FULLSCREEN;
+    bool isDragScale = property_->IsAdaptToDragScale();
+    if (IsFreeMultiWindowMode() && isCompatibleWindow && isDragScale) {
+        return true;
+    }
     return false;
 }
 
@@ -6501,11 +6575,26 @@ void WindowSceneSessionImpl::UpdateDensityInner(const sptr<DisplayInfo>& info)
     if (property_->GetUserWindowLimits().pixelUnit_ == PixelUnit::VP) {
         UpdateWindowSizeLimits();
         UpdateNewSize();
-        WMError ret = UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_LIMITS);
+    } else {
+        WindowLimits limitsPx = property_->GetWindowLimits();
+        WindowLimits limitsVp = WindowLimits::DEFAULT_VP_LIMITS();
+        float vpr = 1.0f;
+        WMError ret = WindowSessionImpl::GetVirtualPixelRatio(vpr);
         if (ret != WMError::WM_OK) {
-            WLOGFE("update window proeprty failed! id: %{public}u.", GetWindowId());
+            TLOGE(WmsLogTag::DEFAULT, "Id:%{public}d, get vpr failed", GetPersistentId());
             return;
         }
+        RecalculateVpLimitsByPx(limitsPx, limitsVp, vpr);
+        limitsPx.vpRatio_ = vpr;
+        limitsVp.vpRatio_ = vpr;
+        property_->SetWindowLimits(limitsPx);
+        property_->SetWindowLimitsVP(limitsVp);
+        property_->SetLastLimitsVpr(vpr);
+    }
+    WMError ret = UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_LIMITS);
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "update window property failed! id: %{public}u.", GetWindowId());
+        return;
     }
 
     NotifyDisplayInfoChange(info);
@@ -7538,6 +7627,38 @@ WSError WindowSceneSessionImpl::CloseSpecificScene()
         window->Close();
     }, __func__);
     return WSError::WS_OK;
+}
+
+/*
+ * Window Event
+ */
+WMError WindowSceneSessionImpl::LockCursor(int32_t windowId, bool isCursorFollowMovement)
+{
+    if (IsWindowSessionInvalid()) {
+        TLOGE(WmsLogTag::WMS_EVENT, "session is invalid");
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    std::vector<int32_t> parameters;
+    parameters.emplace_back(LOCK_CURSOR_LENGTH);
+    parameters.emplace_back(windowId);
+    parameters.emplace_back(static_cast<int32_t>(isCursorFollowMovement));
+    auto hostSession = GetHostSession();
+    CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_INVALID_WINDOW);
+    return hostSession->SendCommonEvent(static_cast<int32_t>(CommonEventCommand::LOCK_CURSOR), parameters);
+}
+
+WMError WindowSceneSessionImpl::UnlockCursor(int32_t windowId)
+{
+    if (IsWindowSessionInvalid()) {
+        TLOGE(WmsLogTag::WMS_EVENT, "session is invalid");
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    std::vector<int32_t> parameters;
+    parameters.emplace_back(UNLOCK_CURSOR_LENGTH);
+    parameters.emplace_back(windowId);
+    auto hostSession = GetHostSession();
+    CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_INVALID_WINDOW);
+    return hostSession->SendCommonEvent(static_cast<int32_t>(CommonEventCommand::UNLOCK_CURSOR), parameters);
 }
 } // namespace Rosen
 } // namespace OHOS

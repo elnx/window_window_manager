@@ -167,6 +167,87 @@ HWTEST_F(SceneSessionTest6, GetSceneSessionById01, TestSize.Level1)
 }
 
 /**
+ * @tc.name: CheckAndGetAbilityInfoByWant
+ * @tc.desc: CheckAndGetAbilityInfoByWant
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, CheckAndGetAbilityInfoByWant, TestSize.Level1)
+{
+    SessionInfo info;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    auto want = std::make_shared<AAFwk::Want>();
+    AppExecFwk::AbilityInfo abilityInfo;
+
+    sceneSession->specificCallback_ = nullptr;
+    bool ret = sceneSession->CheckAndGetAbilityInfoByWant(want, abilityInfo);
+    EXPECT_FALSE(ret);
+
+    sptr<SceneSession::SpecificSessionCallback> callBack = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    sceneSession->specificCallback_ = callBack;
+    ret = sceneSession->CheckAndGetAbilityInfoByWant(want, abilityInfo);
+    EXPECT_FALSE(ret);
+
+    auto task = [](const std::shared_ptr<AAFwk::Want>& want, AppExecFwk::AbilityInfo& abilityInfo) {
+        return true;
+    };
+    callBack->onCheckAndGetAbilityInfoByWantCallback_ = task;
+    ret = sceneSession->CheckAndGetAbilityInfoByWant(want, abilityInfo);
+    EXPECT_TRUE(ret);
+}
+
+/**
+ * @tc.name: GetSessionInfoByWant
+ * @tc.desc: GetSessionInfoByWant
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, GetSessionInfoByWant, TestSize.Level1)
+{
+    SessionInfo info;
+    info.bundleName_ = "GetSessionInfoByWant";
+    info.moduleName_ = "GetSessionInfoByWant";
+    info.abilityName_ = "GetSessionInfoByWant";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    auto want = std::make_shared<AAFwk::Want>();
+    want->SetElementName("GetSessionInfoByWant", "GetSessionInfoByWant",
+        "GetSessionInfoByWant", "GetSessionInfoByWant");
+    SessionInfo ret = SceneSession::GetSessionInfoByWant(want, sceneSession);
+    EXPECT_EQ(ret.bundleName_, info.bundleName_);
+
+    want->SetElementName("deviceId", "bundleName",
+        "moduleName", "abilityName");
+    ret = SceneSession::GetSessionInfoByWant(want, sceneSession);
+    EXPECT_EQ(ret.bundleName_, want->GetElement().GetBundleName());
+}
+
+/**
+ * @tc.name: RestartApp
+ * @tc.desc: RestartApp
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, RestartApp, TestSize.Level1)
+{
+    SessionInfo info;
+    info.bundleName_ = "RestartApp";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    std::shared_ptr<AAFwk::Want> want = nullptr;
+    EXPECT_EQ(sceneSession->RestartApp(want), WSError::WS_ERROR_INVALID_PARAM);
+
+    want = std::make_shared<AAFwk::Want>();
+    sceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    EXPECT_EQ(sceneSession->RestartApp(want), WSError::WS_ERROR_INVALID_SESSION);
+
+    sceneSession->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
+    sceneSession->state_ = SessionState::STATE_BACKGROUND;
+    EXPECT_EQ(sceneSession->RestartApp(want), WSError::WS_ERROR_INVALID_PERMISSION);
+
+    sceneSession->state_ = SessionState::STATE_FOREGROUND;
+    EXPECT_EQ(sceneSession->RestartApp(want), WSError::WS_ERROR_INVALID_OPERATION);
+
+    want->SetBundle(info.bundleName_);
+    EXPECT_EQ(sceneSession->RestartApp(want), WSError::WS_ERROR_INVALID_OPERATION);
+}
+
+/**
  * @tc.name: SetWindowAnchorInfoChangeFunc
  * @tc.desc: SetWindowAnchorInfoChangeFunc
  * @tc.type: FUNC
@@ -1290,6 +1371,30 @@ HWTEST_F(SceneSessionTest6, SetWindowTransitionAnimation, Function | SmallTest |
 }
 
 /**
+ * @tc.name: SetSceneAnimationConfig01
+ * @tc.desc: SetSceneAnimationConfig01
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, SetSceneAnimationConfig01, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "SetSceneAnimationConfig01";
+    info.bundleName_ = "SetSceneAnimationConfig01";
+    sptr<SceneSession> sceneSession = sptr<MainSession>::MakeSptr(info, nullptr);
+ 
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    property->SetWindowType(WindowType::WINDOW_TYPE_GLOBAL_SEARCH);
+    sceneSession->SetSessionProperty(property);
+    SceneAnimationConfig animationConfig;
+    animationConfig.animationDelay_ = 0;
+    animationConfig.animationDuration_ = 300;
+    animationConfig.animationCurve_ = WindowAnimationCurve::LINEAR;
+    animationConfig.animationParam_ = {0.0f, 0.0f, 0.0f, 0.0f};
+    auto result = sceneSession->SetSceneAnimationConfig(animationConfig);
+    EXPECT_EQ(result, WSError::WS_OK);
+}
+
+/**
  * @tc.name: SetSupportEnterWaterfallMode
  * @tc.desc: SetSupportEnterWaterfallMode
  * @tc.type: FUNC
@@ -1523,9 +1628,87 @@ HWTEST_F(SceneSessionTest6, HandleActionUpdateRotationLockChange, TestSize.Level
     EXPECT_EQ(ret, WMError::WM_OK);
 }
 
+HWTEST_F(SceneSessionTest6, NotifyPageRotationIsIgnored, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "NotifyPageRotationIsIgnored";
+    info.bundleName_ = "NotifyPageRotationIsIgnored";
+    sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ASSERT_NE(nullptr, session);
+    auto ret = session->NotifyPageRotationIsIgnored();
+    EXPECT_EQ(WSError::WS_OK, ret);
+}
+
+/*
+ * @tc.name: RegisterSnapshotSkipChangeCallback
+ * @tc.desc: RegisterSnapshotSkipChangeCallback
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, RegisterSnapshotSkipChangeCallback, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "RegisterSnapshotSkipChangeCallback";
+    info.bundleName_ = "RegisterSnapshotSkipChangeCallback";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    sceneSession->onSnapshotSkipChangeFunc_ = nullptr;
+    sceneSession->RegisterSnapshotSkipChangeCallback(nullptr);
+    EXPECT_EQ(sceneSession->onSnapshotSkipChangeFunc_, nullptr);
+    NotifySnapshotSkipChangeFunc func = [](bool isSkip) {};
+    sceneSession->RegisterSnapshotSkipChangeCallback(std::move(func));
+    EXPECT_NE(sceneSession->onSnapshotSkipChangeFunc_, nullptr);
+}
+ 
 /**
- * @tc.name: HandleActionUpdateRotationLockChange
- * @tc.desc: HandleActionUpdateRotationLockChange
+ * @tc.name: HandleActionUpdateSnapshotSkip
+ * @tc.desc: HandleActionUpdateSnapshotSkip
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, HandleActionUpdateSnapshotSkip, TestSize.Level1)
+{
+    SessionInfo info;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    EXPECT_NE(nullptr, sceneSession);
+    struct RSSurfaceNodeConfig config;
+    std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Create(config);
+    sceneSession->shadowSurfaceNode_ = surfaceNode;
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    property->SetSnapshotSkip(false);
+    WSPropertyChangeAction action = WSPropertyChangeAction::ACTION_UPDATE_SNAPSHOT_SKIP;
+    WMError ret = sceneSession->HandleActionUpdateSnapshotSkip(property, action);
+    EXPECT_EQ(ret, WMError::WM_OK);
+ 
+    NotifySnapshotSkipChangeFunc func = [](bool isSkip) {};
+    sceneSession->RegisterSnapshotSkipChangeCallback(std::move(func));
+    ret = sceneSession->HandleActionUpdateSnapshotSkip(property, action);
+    EXPECT_EQ(ret, WMError::WM_OK);
+}
+
+/**
+ * @tc.name: NotifySnapshotUpdate
+ * @tc.desc: NotifySnapshotUpdate
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, NotifySnapshotUpdate, TestSize.Level1)
+{
+    SessionInfo info;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    EXPECT_NE(nullptr, sceneSession);
+    sceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    WMError ret = sceneSession->NotifySnapshotUpdate();
+    EXPECT_EQ(ret, WMError::WM_OK);
+
+    sceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    ret = sceneSession->NotifySnapshotUpdate();
+    EXPECT_EQ(ret, WMError::WM_OK);
+
+    sceneSession->collaboratorType_ = static_cast<int32_t>(CollaboratorType::RESERVE_TYPE);
+    ret = sceneSession->NotifySnapshotUpdate();
+    EXPECT_EQ(ret, WMError::WM_OK);
+}
+
+/**
+ * @tc.name: GetMoveRectForWindowDrag_Test
+ * @tc.desc: GetMoveRectForWindowDrag_Test
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionTest6, GetMoveRectForWindowDrag, TestSize.Level0)
@@ -1554,6 +1737,10 @@ HWTEST_F(SceneSessionTest6, GetMoveRectForWindowDrag, TestSize.Level0)
     WSRect rect4 = session->GetMoveRectForWindowDrag();
     EXPECT_EQ(rect4, session->GetGlobalOrWinRect());
 }
+ * @tc.name: NotifyPageRotationIsIgnored
+ * @tc.desc: NotifyPageRotationIsIgnored function
+ * @tc.type: FUNC
+ */
 } // namespace
 } // namespace Rosen
 } // namespace OHOS

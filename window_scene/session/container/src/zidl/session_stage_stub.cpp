@@ -208,6 +208,8 @@ int SessionStageStub::OnRemoteRequest(uint32_t code, MessageParcel& data, Messag
             return HandleNotifyWindowCrossAxisChange(data, reply);
         case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_PIPSIZE_CHANGE):
             return HandleNotifyPipSizeChange(data, reply);
+        case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_ACTIVE_STATUS_CHANGE):
+            return HandleNotifyPiPActiveStatusChange(data, reply);
         case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_WINDOW_ATTACH_STATE_CHANGE):
             return HandleNotifyWindowAttachStateChange(data, reply);
         case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_KEYBOARD_ANIMATION_COMPLETED):
@@ -216,6 +218,8 @@ int SessionStageStub::OnRemoteRequest(uint32_t code, MessageParcel& data, Messag
             return HandleNotifyKeyboardAnimationWillBegin(data, reply);
         case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_ROTATION_PROPERTY):
             return HandleNotifyRotationProperty(data, reply);
+        case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_PAGE_ROTATION_ISIGNORED):
+            return HandleNotifyPageRotationIsIgnored(data, reply);
         case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_ROTATION_CHANGE):
             return HandleNotifyRotationChange(data, reply);
         case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_SET_CURRENT_ROTATION):
@@ -280,18 +284,18 @@ int SessionStageStub::HandleUpdateRect(MessageParcel& data, MessageParcel& reply
         TLOGE(WmsLogTag::WMS_LAYOUT, "read hasRSTransaction failed.");
         return -1;
     }
-    SceneAnimationConfig config { .rsTransaction_ = nullptr, .animationDuration_ = 0 };
+    sptr<SceneAnimationConfig> configPtr = data.ReadParcelable<SceneAnimationConfig>();
+    if (configPtr == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Read SceneAnimationConfig failed");
+        return -1;
+    }
     if (hasRSTransaction) {
         std::shared_ptr<RSTransaction> transaction(data.ReadParcelable<RSTransaction>());
         if (!transaction) {
             TLOGE(WmsLogTag::WMS_LAYOUT, "transaction unMarsh failed.");
             return -1;
         }
-        config.rsTransaction_ = transaction;
-    }
-    if (!data.ReadInt32(config.animationDuration_)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "read animationDuration failed");
-        return -1;
+        configPtr->rsTransaction_ = transaction;
     }
     std::map<AvoidAreaType, AvoidArea> avoidAreas;
     uint32_t size = 0;
@@ -318,7 +322,7 @@ int SessionStageStub::HandleUpdateRect(MessageParcel& data, MessageParcel& reply
         }
         avoidAreas[static_cast<AvoidAreaType>(type)] = *area;
     }
-    WSError errCode = UpdateRect(rect, reason, config, avoidAreas);
+    WSError errCode = UpdateRect(rect, reason, *configPtr, avoidAreas);
     reply.WriteUint32(static_cast<uint32_t>(errCode));
     return ERR_NONE;
 }
@@ -902,7 +906,7 @@ int SessionStageStub::HandleUpdateAnimationSpeed(MessageParcel& data, MessagePar
     TLOGD(WmsLogTag::WMS_ANIMATION, "HandleUpdateAnimationSpeed!");
     float speed = 0.0f;
     if (!data.ReadFloat(speed)) {
-        TLOGE(WmsLogTag::WMS_ANIMATION, "Read speed failed.");
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Read speed failed!");
         return ERR_INVALID_DATA;
     }
     UpdateAnimationSpeed(speed);
@@ -1100,6 +1104,18 @@ int SessionStageStub::HandleNotifyPipSizeChange(MessageParcel& data, MessageParc
     return ERR_NONE;
 }
 
+int SessionStageStub::HandleNotifyPiPActiveStatusChange(MessageParcel& data, MessageParcel& reply)
+{
+    TLOGD(WmsLogTag::WMS_PIP, "in");
+    bool status;
+    if (!data.ReadBool(status)) {
+        TLOGE(WmsLogTag::WMS_PIP, "Read active status failed.");
+        return ERR_INVALID_VALUE;
+    }
+    NotifyPiPActiveStatusChange(status);
+    return ERR_NONE;
+}
+
 int SessionStageStub::HandleNotifyWindowAttachStateChange(MessageParcel& data, MessageParcel& reply)
 {
     TLOGD(WmsLogTag::WMS_SUB, "in");
@@ -1166,6 +1182,13 @@ int SessionStageStub::HandleNotifyRotationProperty(MessageParcel& data, MessageP
 
     OrientationInfo info = { rotation, rect, avoidAreas };
     NotifyTargetRotationInfo(info);
+    return ERR_NONE;
+}
+
+int SessionStageStub::HandleNotifyPageRotationIsIgnored(MessageParcel& data, MessageParcel& reply)
+{
+    TLOGD(WmsLogTag::WMS_ROTATION, "in");
+    NotifyPageRotationIsIgnored();
     return ERR_NONE;
 }
 

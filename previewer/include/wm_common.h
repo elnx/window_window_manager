@@ -452,6 +452,7 @@ enum class WindowSizeChangeReason : uint32_t {
     RECOVER_IN_IMPLICIT = 33,
     SCREEN_RELATIVE_POSITION_CHANGE,
     SNAPSHOT_ROTATION = 37,
+    SCENE_WITH_ANIMATION,
     END
 };
 
@@ -1661,6 +1662,7 @@ enum class WindowInfoKey : int32_t {
     WINDOW_MODE = 1 << 7,
     FLOATING_SCALE = 1 << 8,
     MID_SCENE = 1 << 9,
+    WINDOW_GLOBAL_RECT = 1 << 10,
 };
 
 /*

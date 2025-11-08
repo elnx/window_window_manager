@@ -157,6 +157,10 @@ void ScreenSessionManagerClientStub::InitScreenChangeMap()
         [this](MessageParcel& data, MessageParcel& reply) {
         return HandleOnAnimationFinish(data, reply);
     };
+    HandleScreenChangeMap_[ScreenSessionManagerClientMessage::TRANS_ID_SET_INTERNAL_CLIPTOBOUNDS] =
+        [this](MessageParcel& data, MessageParcel& reply) {
+        return HandleSetInternalClipToBounds(data, reply);
+    };
 }
 
 ScreenSessionManagerClientStub::ScreenSessionManagerClientStub()
@@ -263,7 +267,12 @@ int ScreenSessionManagerClientStub::HandleOnFoldPropertyChanged(MessageParcel& d
     }
     auto reason = static_cast<ScreenPropertyChangeReason>(data.ReadUint32());
     auto displayMode = static_cast<FoldDisplayMode>(data.ReadUint32());
-    OnFoldPropertyChanged(screenId, property, reason, displayMode);
+    ScreenProperty midProperty;
+    bool valid = OnFoldPropertyChange(screenId, property, reason, displayMode, midProperty);
+    if (!valid || !RSMarshallingHelper::Marshalling(reply, midProperty)) {
+        TLOGE(WmsLogTag::DMS, "Write screenProperty failed");
+        return ERR_TRANSACTION_FAILED;
+    }
     return ERR_NONE;
 }
 
@@ -282,7 +291,8 @@ int ScreenSessionManagerClientStub::HandleOnSensorRotationChanged(MessageParcel&
     TLOGD(WmsLogTag::DMS, "enter");
     auto screenId = static_cast<ScreenId>(data.ReadUint64());
     auto sensorRotation = data.ReadFloat();
-    OnSensorRotationChanged(screenId, sensorRotation);
+    auto isSwitchUser = data.ReadBool();
+    OnSensorRotationChanged(screenId, sensorRotation, isSwitchUser);
     return ERR_NONE;
 }
 
@@ -346,8 +356,10 @@ int ScreenSessionManagerClientStub::HandleOnGetSurfaceNodeIdsFromMissionIdsChang
     data.ReadUInt64Vector(&missionIds);
     std::vector<uint64_t> surfaceNodeIds;
     data.ReadUInt64Vector(&surfaceNodeIds);
-    bool isBlackList = data.ReadBool();
-    OnGetSurfaceNodeIdsFromMissionIdsChanged(missionIds, surfaceNodeIds, isBlackList);
+    std::vector<uint32_t> needWindowTypeList;
+    data.ReadUInt32Vector(&needWindowTypeList);
+    bool isNeedForceCheck = data.ReadBool();
+    OnGetSurfaceNodeIdsFromMissionIdsChanged(missionIds, surfaceNodeIds, needWindowTypeList, isNeedForceCheck);
     if (!reply.WriteUInt64Vector(surfaceNodeIds)) {
         TLOGE(WmsLogTag::DMS, "Write surfaceNodeIds failed");
         return ERR_TRANSACTION_FAILED;
@@ -549,6 +561,15 @@ int ScreenSessionManagerClientStub::HandleOnScreenModeChanged(MessageParcel& dat
 int ScreenSessionManagerClientStub::HandleOnAnimationFinish(MessageParcel& data, MessageParcel& reply)
 {
     OnAnimationFinish();
+    return ERR_NONE;
+}
+
+int ScreenSessionManagerClientStub::HandleSetInternalClipToBounds(MessageParcel& data, MessageParcel& reply)
+{
+    TLOGD(WmsLogTag::DMS, "enter");
+    auto mainScreenId = static_cast<ScreenId>(data.ReadUint64());
+    auto clipToBounds = data.ReadBool();
+    SetInternalClipToBounds(mainScreenId, clipToBounds);
     return ERR_NONE;
 }
 } // namespace OHOS::Rosen

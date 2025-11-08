@@ -947,6 +947,11 @@ void ScreenSession::SensorRotationChange(Rotation sensorRotation)
 
 void ScreenSession::SensorRotationChange(float sensorRotation)
 {
+    SensorRotationChange(sensorRotation, false);
+}
+
+void ScreenSession::SensorRotationChange(float sensorRotation, bool isSwitchUser)
+{
     std::lock_guard<std::mutex> lock(screenChangeListenerListMutex_);
     if (sensorRotation >= 0.0f) {
         currentValidSensorRotation_ = sensorRotation;
@@ -957,7 +962,7 @@ void ScreenSession::SensorRotationChange(float sensorRotation)
             TLOGE(WmsLogTag::DMS, "screenChangeListener is null.");
             continue;
         }
-        listener->OnSensorRotationChange(sensorRotation, screenId_);
+        listener->OnSensorRotationChange(sensorRotation, screenId_, isSwitchUser);
     }
 }
 
@@ -1012,9 +1017,17 @@ void ScreenSession::ScreenExtendChange(ScreenId mainScreenId, ScreenId extendScr
     }
 }
 
-void ScreenSession::ScreenOrientationChange(Orientation orientation, FoldDisplayMode foldDisplayMode)
+void ScreenSession::ScreenOrientationChange(Orientation orientation,
+    FoldDisplayMode foldDisplayMode, bool isFromNapi)
 {
-    Rotation rotationAfter = CalcRotation(orientation, foldDisplayMode);
+    Rotation rotationAfter = Rotation::ROTATION_0;
+    if (isFromNapi) {
+        rotationAfter = CalcRotation(orientation, foldDisplayMode);
+        TLOGI(WmsLogTag::DMS, "set orientation from napi. rotationAfter: %{public}d", rotationAfter);
+    } else {
+        rotationAfter = CalcRotationSystemInner(orientation, foldDisplayMode);
+        TLOGI(WmsLogTag::DMS, "set orientation from inner. rotationAfter: %{public}d", rotationAfter);
+    }
     float screenRotation = ConvertRotationToFloat(rotationAfter);
     ScreenOrientationChange(screenRotation);
 }
@@ -1244,7 +1257,7 @@ void ScreenSession::UpdateRotationAfterBoot(bool foldToExpand)
 void ScreenSession::UpdateValidRotationToScb()
 {
     TLOGI(WmsLogTag::DMS, "Rotation: %{public}f", currentValidSensorRotation_);
-    SensorRotationChange(currentValidSensorRotation_);
+    SensorRotationChange(currentValidSensorRotation_, true);
 }
 
 sptr<SupportedScreenModes> ScreenSession::GetActiveScreenMode() const
@@ -1414,6 +1427,42 @@ void ScreenSession::SetScreenType(ScreenType type)
     property_.SetScreenType(type);
 }
 
+Rotation ScreenSession::CalcRotationSystemInner(Orientation orientation, FoldDisplayMode foldDisplayMode) const
+{
+    sptr<SupportedScreenModes> info = GetActiveScreenMode();
+    if (info == nullptr) {
+        return Rotation::ROTATION_0;
+    }
+    // vertical: phone(Plugin screen); horizontal: pad & external screen
+    bool isVerticalScreen = info->width_ < info->height_;
+    if (foldDisplayMode != FoldDisplayMode::UNKNOWN &&
+        (g_screenRotationOffSet == ROTATION_90 || g_screenRotationOffSet == ROTATION_270)) {
+        isVerticalScreen = info->width_ > info->height_;
+    }
+ 
+    switch (orientation) {
+        case Orientation::UNSPECIFIED: {
+            return Rotation::ROTATION_0;
+        }
+        case Orientation::VERTICAL: {
+            return isVerticalScreen ? Rotation::ROTATION_0 : Rotation::ROTATION_90;
+        }
+        case Orientation::HORIZONTAL: {
+            return isVerticalScreen ? Rotation::ROTATION_90 : Rotation::ROTATION_0;
+        }
+        case Orientation::REVERSE_VERTICAL: {
+            return isVerticalScreen ? Rotation::ROTATION_180 : Rotation::ROTATION_270;
+        }
+        case Orientation::REVERSE_HORIZONTAL: {
+            return isVerticalScreen ? Rotation::ROTATION_270 : Rotation::ROTATION_180;
+        }
+        default: {
+            TLOGE(WmsLogTag::DMS, "unknown orientation %{public}u", orientation);
+            return Rotation::ROTATION_0;
+        }
+    }
+}
+ 
 Rotation ScreenSession::CalcRotation(Orientation orientation, FoldDisplayMode foldDisplayMode)
 {
     Rotation deviceRotation = property_.GetDeviceRotation();
@@ -1426,12 +1475,12 @@ Rotation ScreenSession::CalcRotation(Orientation orientation, FoldDisplayMode fo
     DisplayOrientation displayOrientation = CalcOrientationToDisplayOrientation(orientation);
     return CalcRotationByDeviceOrientation(displayOrientation, foldDisplayMode, bounds);
 }
-
+ 
 bool ScreenSession::IsVertical(Rotation rotation) const
 {
     return rotation == Rotation::ROTATION_0 || rotation == Rotation::ROTATION_180;
 }
-
+ 
 DisplayOrientation ScreenSession::CalcOrientationToDisplayOrientation(Orientation orientation)
 {
     DisplayOrientation displayRotation = DisplayOrientation::UNKNOWN;
@@ -1458,7 +1507,7 @@ DisplayOrientation ScreenSession::CalcOrientationToDisplayOrientation(Orientatio
     }
     return displayRotation;
 }
-
+ 
 Rotation ScreenSession::CalcRotationByDeviceOrientation(DisplayOrientation displayRotation,
     FoldDisplayMode foldDisplayMode, const RRect& boundsInRotationZero)
 {
@@ -2970,5 +3019,57 @@ void ScreenSession::UpdateSuperFoldStatusChangeEvent(SuperFoldStatusChangeEvents
 SuperFoldStatusChangeEvents ScreenSession::GetSuperFoldStatusChangeEvent()
 {
     return property_.GetSuperFoldStatusChangeEvent();
+}
+
+void ScreenSession::SetCurrentValidHeight(int32_t currentValidHeight)
+{
+    property_.SetCurrentValidHeight(currentValidHeight);
+}
+ 
+int32_t ScreenSession::GetCurrentValidHeight() const
+{
+    return property_.GetCurrentValidHeight();
+}
+ 
+void ScreenSession::SetIsPreFakeInUse(bool isPreFakeInUse)
+{
+    property_.SetIsPreFakeInUse(isPreFakeInUse);
+}
+ 
+bool ScreenSession::GetIsPreFakeInUse() const
+{
+    return property_.GetIsPreFakeInUse();
+}
+ 
+void ScreenSession::SetIsKeyboardOn(bool isKeyboardOn)
+{
+    property_.SetIsKeyboardOn(isKeyboardOn);
+}
+ 
+bool ScreenSession::GetIsKeyboardOn() const
+{
+    return property_.GetIsKeyboardOn();
+}
+ 
+void ScreenSession::SetFloatRotation(float rotation)
+{
+    property_.SetRotation(rotation);
+}
+ 
+void ScreenSession::ModifyScreenPropertyWithLock(float rotation, RRect bounds)
+{
+    std::lock_guard<std::mutex> lock(propertyMutex_);
+    SetFloatRotation(rotation);
+    SetBounds(bounds);
+}
+
+ScreenId ScreenSession::GetPhyScreenId()
+{
+    return phyScreenId_;
+}
+
+void ScreenSession::SetPhyScreenId(ScreenId screenId)
+{
+    phyScreenId_ = screenId;
 }
 } // namespace OHOS::Rosen

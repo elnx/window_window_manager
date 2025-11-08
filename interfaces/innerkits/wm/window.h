@@ -2319,19 +2319,28 @@ public:
     {
         return WMError::WM_OK;
     }
+    virtual WMError AniSetUIContent(const std::string& contentInfo, ani_env* env, ani_object storage,
+        BackupAndRestoreType type = BackupAndRestoreType::NONE, sptr<IRemoteObject> token = nullptr,
+        AppExecFwk::Ability* ability = nullptr)
+    {
+        return WMError::WM_OK;
+    }
 
     /**
      * @brief set window ui content
      *
      * @param contentName content info path
-     * @param env Napi environment
-     * @param storage Napi storage
+     * @param env Napi or ani environment
+     * @param storage Napi or ani storage
      * @param type restore type
      * @param token parent token
      * @param ability Ability instance
      * @return WMError
      */
     virtual WMError NapiSetUIContentByName(const std::string& contentName, napi_env env, napi_value storage,
+        BackupAndRestoreType type = BackupAndRestoreType::NONE, sptr<IRemoteObject> token = nullptr,
+        AppExecFwk::Ability* ability = nullptr) { return WMError::WM_OK; }
+    virtual WMError AniSetUIContentByName(const std::string& contentName, ani_env* env, ani_object storage,
         BackupAndRestoreType type = BackupAndRestoreType::NONE, sptr<IRemoteObject> token = nullptr,
         AppExecFwk::Ability* ability = nullptr) { return WMError::WM_OK; }
 
@@ -3253,6 +3262,19 @@ public:
     }
 
     /*
+     * @brief Update SystemBar Property For Page
+     *
+     * @param type type of system bar
+     * @param property System Bar Property
+     * @param systemBarPropertyFlag is System Bar Property Flag
+     */
+    virtual WMError UpdateSystemBarPropertyForPage(WindowType type,
+        const SystemBarProperty& systemBarProperty, const SystemBarPropertyFlag& systemBarPropertyFlag)
+    {
+        return WMError::WM_OK;
+    }
+
+    /*
      * @brief Set System Bar Property for page
      *
      * @param type WINDOW_TYPE_STATUS_BAR or WINDOW_TYPE_NAVIGATION_INDICATOR
@@ -4159,10 +4181,11 @@ public:
      * @brief Show keyboard window
      *
      * @param callingWindowId the id of calling window.
+     * @param targetDisplayId the id of target display
      * @param effectOption Keyboard will show with special effect option.
      * @return WM_OK means window show success, others means failed.
      */
-    virtual WMError ShowKeyboard(uint32_t callingWindowId, KeyboardEffectOption effectOption
+    virtual WMError ShowKeyboard(uint32_t callingWindowId, uint64_t targetDisplayId, KeyboardEffectOption effectOption
         = { KeyboardViewMode::NON_IMMERSIVE_MODE, KeyboardFlowLightMode::NONE, KeyboardGradientMode::NONE, 0 })
     {
         return WMError::WM_OK;
@@ -4703,6 +4726,14 @@ public:
     virtual WMError GetPiPSettingSwitchStatus(bool& switchStatus) const { return WMError::WM_OK; }
 
     /**
+     * @brief Set parent windowId of picture-in-picture window.
+     *
+     * @param windowId parent windowId of picture-in-picture window.
+     * @return WMError::WM_OK means set success, otherwise failed.
+     */
+    virtual WMError SetPipParentWindowId(uint32_t windowId) const { return WMError::WM_OK; }
+
+    /**
      * @brief return true if current window is anco, otherwise return false
      */
     virtual bool IsAnco() const
@@ -4746,6 +4777,31 @@ public:
     {
         return WMError::WM_OK;
     }
+
+    /**
+     * @brief Lock the mouse cursor restricting it to a specified window area, and also control whether the cursor
+     *        follows movement. Only supported by the focus window; the lock is automatically released when the
+     *        window loses focus.
+     *
+     * @param windowId WindowId when window is created.
+     * @param isCursorFollowMovement Set mouse cursor lock mode.
+     * @return Returns the status code of the execution.
+     */
+    virtual WMError LockCursor(int32_t windowId, bool isCursorFollowMovement)
+    {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+
+    /**
+     * @brief Clear the window mouse cursor status. Revert to mouse cursor free movement mode.
+     *
+     * @param windowId WindowId when window is created.
+     * @return Returns the status code of the execution.
+     */
+    virtual WMError UnlockCursor(int32_t windowId)
+    {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
  
     /**
      * @brief Calculate whether the pointerEvent hits the title bar.
@@ -4757,7 +4813,7 @@ public:
     /**
      * @brief Check if the current device is in free window mode.
      *
-     * @return true means is in free window mdoe, false means not in free window mdoe.
+     * @return true means is in free window mode, false means not in free window mode.
      */
     virtual bool IsInFreeWindowMode() const { return false; }
 

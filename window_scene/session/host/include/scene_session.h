@@ -65,6 +65,7 @@ using NotifySessionPiPControlStatusChangeFunc = std::function<void(WsPiPControlT
 using NotifyAutoStartPiPStatusChangeFunc = std::function<void(bool isAutoStart, uint32_t priority,
     uint32_t width, uint32_t height)>;
 using NotifyUpdatePiPTemplateInfoFunc = std::function<void(PiPTemplateInfo& pipTemplateInfo)>;
+using NotifySetPipParentWindowIdFunc = std::function<void(uint32_t windowId)>;
 using NotifySessionEventFunc = std::function<void(int32_t eventId, SessionEventParam param)>;
 using NotifySessionTopmostChangeFunc = std::function<void(const bool topmost)>;
 using NotifySubSessionZLevelChangeFunc = std::function<void(const int32_t zLevel)>;
@@ -122,6 +123,7 @@ using NotifyAvoidAreaChangeCallback = std::function<void(const sptr<AvoidArea>& 
 using NotifySetSupportedWindowModesFunc = std::function<void(
     std::vector<AppExecFwk::SupportWindowMode>&& supportedWindowModes)>;
 using GetStatusBarAvoidHeightFunc = std::function<void(DisplayId displayId, WSRect& barArea)>;
+using GetIsDockAutoHideFunc = std::function<bool()>;
 using GetStatusBarConstantlyShowFunc = std::function<void(DisplayId displayId, bool& isVisible)>;
 using NotifySetWindowCornerRadiusFunc = std::function<void(float cornerRadius)>;
 using GetKeyboardOccupiedAreaWithRotationCallback =
@@ -131,6 +133,8 @@ using GetNextAvoidAreaRectInfoFunc = std::function<WSError(DisplayId displayId, 
 using NotifyFollowParentRectFunc = std::function<void(bool isFollow)>;
 using NotifyWindowAnchorInfoChangeFunc = std::function<void(const WindowAnchorInfo& windowAnchorInfo)>;
 using GetSceneSessionByIdCallback = std::function<sptr<SceneSession>(int32_t sessionId)>;
+using CheckAndGetAbilityInfoByWantCallback = std::function<bool(const std::shared_ptr<AAFwk::Want>& want,
+    AppExecFwk::AbilityInfo& abilityInfo)>;
 using NotifySetParentSessionFunc = std::function<void(int32_t oldParentWindowId, int32_t newParentWindowId)>;
 using NotifyUpdateFlagFunc = std::function<void(const std::string& flag)>;
 using GetStartWindowTypeFunc = std::function<void(const SessionInfo& info, std::string& startWindowType)>;
@@ -153,6 +157,7 @@ using FindScenePanelRsNodeByZOrderFunc = std::function<std::shared_ptr<Rosen::RS
     uint32_t targetZOrder)>;
 using ForceSplitFullScreenChangeCallback = std::function<void(uint32_t uid, bool isFullScreen)>;
 using NotifyRotationLockChangeFunc = std::function<void(bool locked)>;
+using NotifySnapshotSkipChangeFunc = std::function<void(bool isSkip)>;
 
 struct UIExtensionTokenInfo {
     bool canShowOnLockScreen { false };
@@ -191,6 +196,7 @@ public:
         NotifyWindowSystemBarPropertyChangeFunc onNotifyWindowSystemBarPropertyChangeFunc_;
         GetKeyboardOccupiedAreaWithRotationCallback onKeyboardRotationChange_;
         GetSceneSessionByIdCallback onGetSceneSessionByIdCallback_;
+        CheckAndGetAbilityInfoByWantCallback onCheckAndGetAbilityInfoByWantCallback_;
         NotifyFollowScreenChangeFunc onUpdateFollowScreenChange_;
         NotifyRotationLockChangeFunc onRotationLockChange_;
     };
@@ -228,12 +234,17 @@ public:
     bool GetScreenWidthAndHeightFromClient(const sptr<WindowSessionProperty>& sessionProperty,
         uint32_t& screenWidth, uint32_t& screenHeight);
     sptr<SceneSession> GetSceneSessionById(int32_t sessionId) const;
+    bool CheckAndGetAbilityInfoByWant(const std::shared_ptr<AAFwk::Want>& want,
+        AppExecFwk::AbilityInfo& abilityInfo) const;
 
     WSError UpdateActiveStatus(bool isActive) override;
     WSError OnSessionEvent(SessionEvent event, const SessionEventParam& param = {}) override;
     WSError SyncSessionEvent(SessionEvent event) override;
     WSError OnLayoutFullScreenChange(bool isLayoutFullScreen) override;
     WSError RaiseToAppTop() override;
+    WSError RestartApp(const std::shared_ptr<AAFwk::Want>& want) override;
+    static SessionInfo GetSessionInfoByWant(const std::shared_ptr<AAFwk::Want>& want,
+        const sptr<SceneSession>& session);
 
     /*
      * Window Recover
@@ -292,6 +303,8 @@ public:
     WSError TerminateSession(const sptr<AAFwk::SessionInfo> info) override;
     WSError NotifySessionException(
         const sptr<AAFwk::SessionInfo> info, const ExceptionInfo& exceptionInfo) override;
+    WSError NotifySessionExceptionWithOptions(
+        const sptr<AAFwk::SessionInfo> info, const std::string& reason, bool needRemoveSession);
     WSError NotifySessionExceptionInner(
         const sptr<AAFwk::SessionInfo> info, const ExceptionInfo& exceptionInfo,
         bool isFromClient = false, bool startFail = false);
@@ -332,7 +345,10 @@ public:
     WSError SetPipActionEvent(const std::string& action, int32_t status);
     WSError SetPiPControlEvent(WsPiPControlType controlType, WsPiPControlStatus status);
     WSError NotifyPipWindowSizeChange(double width, double height, double scale);
+    WSError NotifyPiPActiveStatusChange(bool status);
     void RegisterProcessPrepareClosePiPCallback(NotifyPrepareClosePiPSessionFunc&& callback);
+    void SetPipParentWindowIdCallback(NotifySetPipParentWindowIdFunc&& func);
+    WSError SetPipParentWindowId(uint32_t windowId) override;
 
     void RequestHideKeyboard(bool isAppColdStart = false);
     WSError ProcessPointDownSession(int32_t posX, int32_t posY) override;
@@ -462,6 +478,13 @@ public:
     WSError SetSubWindowSource(SubWindowSource source) override;
 
     /*
+     * Window Event
+     */
+    bool CheckParameters(const std::vector<int32_t>& parameters, const int32_t length);
+    WMError LockCursor(const std::vector<int32_t>& parameters) override;
+    WMError UnlockCursor(const std::vector<int32_t>& parameters) override;
+
+    /*
      * Window Immersive
      */
     WSError OnNeedAvoid(bool status) override;
@@ -494,6 +517,7 @@ public:
     void MarkAvoidAreaAsDirty();
     virtual void RecalculatePanelRectForAvoidArea(WSRect& panelRect) {}
     void RegisterGetStatusBarAvoidHeightFunc(GetStatusBarAvoidHeightFunc&& func);
+    void RegisterGetIsDockAutoHideFunc(GetIsDockAutoHideFunc&& func);
     void RegisterGetStatusBarConstantlyShowFunc(GetStatusBarConstantlyShowFunc&& func);
     void HookAvoidAreaInCompatibleMode(const WSRect& rect, AvoidAreaType avoidAreaType, AvoidArea& avoidArea) const;
 
@@ -593,6 +617,7 @@ public:
      */
     void RegisterRequestedOrientationChangeCallback(NotifyReqOrientationChangeFunc&& callback);
     WSError NotifyRotationProperty(uint32_t rotation, uint32_t width, uint32_t height);
+    WSError NotifyPageRotationIsIgnored();
     WSError ConvertRotationToOrientation(uint32_t rotation, uint32_t width, uint32_t height, uint32_t& orientation);
     void RegisterUpdateRotationChangeListener(NotifyRotationChangeFunc&& callback);
     WSError UpdateRotationChangeRegistered(int32_t persistentId, bool isRegister) override;
@@ -829,6 +854,7 @@ public:
     void SetSupportEnterWaterfallMode(bool isSupportEnter);
     void ThrowSlipDirectly(ThrowSlipMode throwSlipMode, const WSRectF& velocity);
     WSError GetWaterfallMode(bool& isWaterfallMode) override;
+    WSError SetSceneAnimationConfig(const SceneAnimationConfig& animationConfig);
 
     /*
      * Keyboard
@@ -885,6 +911,7 @@ public:
     WMError OnUpdateColorMode(const std::string& colorMode, bool hasDarkRes) override;
     std::string GetAbilityColorMode() const;
     void SetSecurityLayerWhenEnterForeground();
+    void RegisterSnapshotSkipChangeCallback(NotifySnapshotSkipChangeFunc&& callback);
 
     /*
      * Window Pattern
@@ -933,6 +960,7 @@ protected:
     NotifyNeedAvoidFunc onNeedAvoid_;
     NotifySystemBarPropertyChangeFunc onSystemBarPropertyChange_;
     GetStatusBarAvoidHeightFunc onGetStatusBarAvoidHeightFunc_;
+    GetIsDockAutoHideFunc onGetIsDockAutoHideFunc_;
     GetStatusBarConstantlyShowFunc onGetStatusBarConstantlyShowFunc_;
     void PrintAvoidAreaInfo(DisplayId displayId,
         AvoidAreaType type, const WSRect& winRect, const WSRect& avoidRect) const;
@@ -1021,6 +1049,7 @@ protected:
     std::mutex fbClickMutex_;
     uint8_t fbClickCnt_ {0};
     FloatingBallTemplateInfo fbTemplateInfo_ = {};
+    mutable std::mutex fbTemplateMutex_;
 
     /*
      * Window Lifecycle
@@ -1242,6 +1271,7 @@ private:
     NotifySessionPiPControlStatusChangeFunc sessionPiPControlStatusChangeFunc_;
     NotifyAutoStartPiPStatusChangeFunc autoStartPiPStatusChangeFunc_;
     NotifyUpdatePiPTemplateInfoFunc updatePiPTemplateInfoCallbackFunc_;
+    NotifySetPipParentWindowIdFunc setPipParentWindowIdFunc_;
     PiPTemplateInfo pipTemplateInfo_ = {};
 
     NotifyForceSplitFunc forceSplitFunc_;
@@ -1435,6 +1465,7 @@ private:
     mutable std::mutex colorModeMutex_;
     NotifySetWindowShadowsFunc onSetWindowShadowsFunc_;
     UpdateScreenshotAppEventRegisteredFunc updateScreenshotAppEventRegisteredFunc_;
+    NotifySnapshotSkipChangeFunc onSnapshotSkipChangeFunc_;
 
     /*
      * PC Window Sidebar Blur

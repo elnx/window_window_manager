@@ -186,6 +186,12 @@ int SceneSessionManagerLiteStub::ProcessRemoteRequest(uint32_t code, MessageParc
             return HandleUpdateAnimationSpeedWithPid(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerLiteMessage::TRANS_ID_GET_DISPLAYID_BY_WINDOWID):
             return HandleGetDisplayIdByWindowId(data, reply);
+        case static_cast<uint32_t>(SceneSessionManagerLiteMessage::TRANS_ID_GET_PARENT_WINDOW_ID):
+            return HandleGetParentMainWindowId(data, reply);
+        case static_cast<uint32_t>(SceneSessionManagerLiteMessage::TRANS_ID_SET_SESSION_ICON_FOR_THIRD_PARTY):
+            return HandleSetSessionIconForThirdParty(data, reply);
+        case static_cast<uint32_t>(SceneSessionManagerLiteMessage::TRANS_ID_GET_MAIN_WINDOW_INFO_BY_TOKEN):
+            return HandleGetMainWindowInfoByToken(data, reply);
         default:
             WLOGFE("Failed to find function handler!");
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
@@ -216,6 +222,24 @@ int SceneSessionManagerLiteStub::HandleSetSessionIcon(MessageParcel& data, Messa
         return ERR_INVALID_DATA;
     }
     WSError errCode = SetSessionIcon(token, icon);
+    reply.WriteInt32(static_cast<int32_t>(errCode));
+    return ERR_NONE;
+}
+
+int SceneSessionManagerLiteStub::HandleSetSessionIconForThirdParty(MessageParcel& data, MessageParcel& reply)
+{
+    TLOGD(WmsLogTag::WMS_MAIN, "in");
+    sptr<IRemoteObject> token = data.ReadRemoteObject();
+    if (token == nullptr) {
+        TLOGE(WmsLogTag::WMS_MAIN, "token is null");
+        return ERR_INVALID_DATA;
+    }
+    std::shared_ptr<Media::PixelMap> icon(data.ReadParcelable<Media::PixelMap>());
+    if (icon == nullptr) {
+        TLOGE(WmsLogTag::WMS_MAIN, "icon is null");
+        return ERR_INVALID_DATA;
+    }
+    WSError errCode = SetSessionIconForThirdParty(token, icon);
     reply.WriteInt32(static_cast<int32_t>(errCode));
     return ERR_NONE;
 }
@@ -573,6 +597,21 @@ int SceneSessionManagerLiteStub::HandleClearAllSessions(MessageParcel& data, Mes
     return ERR_NONE;
 }
 
+int SceneSessionManagerLiteStub::HandleGetParentMainWindowId(MessageParcel& data, MessageParcel& reply)
+{
+    TLOGD(WmsLogTag::WMS_LIFE, "run HandleGetParentMainWindowId!");
+    int32_t windowId = 0;
+    if (!data.ReadInt32(windowId)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read windowId failed.");
+        return ERR_INVALID_DATA;
+    }
+    int32_t parentId = 0;
+    WMError ret = GetParentMainWindowId(windowId, parentId);
+    reply.WriteInt32(parentId);
+    reply.WriteUint32(static_cast<uint32_t>(ret));
+    return ERR_NONE;
+}
+
 int SceneSessionManagerLiteStub::HandleLockSession(MessageParcel& data, MessageParcel& reply)
 {
     WLOGFD("run HandleLockSession!");
@@ -922,6 +961,30 @@ int SceneSessionManagerLiteStub::HandleGetAllMainWindowInfos(MessageParcel& data
         }
     }
     if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
+        return ERR_INVALID_DATA;
+    }
+    return ERR_NONE;
+}
+
+int SceneSessionManagerLiteStub::HandleGetMainWindowInfoByToken(MessageParcel& data, MessageParcel& reply)
+{
+    sptr<IRemoteObject> abilityToken = data.ReadRemoteObject();
+    if (!abilityToken) {
+        TLOGE(WmsLogTag::WMS_MAIN, "AbilityToken is null.");
+        return ERR_INVALID_DATA;
+    }
+    MainWindowInfo info;
+    WMError errCode = GetMainWindowInfoByToken(abilityToken, info);
+    if (errCode != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_MAIN, "Failed.");
+        return ERR_INVALID_DATA;
+    }
+    if (!reply.WriteParcelable(&info)) {
+        TLOGE(WmsLogTag::WMS_MAIN, "Failed to WriteParcelable.");
+        return ERR_INVALID_DATA;
+    }
+    if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
+        TLOGE(WmsLogTag::WMS_MAIN, "Failed to write errCode.");
         return ERR_INVALID_DATA;
     }
     return ERR_NONE;

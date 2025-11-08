@@ -194,6 +194,38 @@ void TransformedToWindowManagerAvoidArea(const AvoidArea& allAvoidArea, WindowMa
     TransformedToWindowManagerRect(allAvoidArea.rightRect_, avoidArea->rightRect);
     TransformedToWindowManagerRect(allAvoidArea.bottomRect_, avoidArea->bottomRect);
 }
+
+void RegisterCallBackFunc(const OHOS::sptr<GetSnapshotCallback>& getSnapshotCallback,
+    OH_WindowManager_WindowSnapshotCallback callback)
+{
+    getSnapshotCallback->RegisterFunc([callback]
+        (WMError errCode, const std::vector<std::shared_ptr<OHOS::Media::PixelMap>>& pixelMaps) {
+            if (!callback) {
+                TLOGNE(WmsLogTag::WMS_LIFE, "callback is nullptr");
+                return;
+            }
+            if (errCode != WMError::WM_OK) {
+                TLOGNE(WmsLogTag::WMS_LIFE, "error: %{public}d", static_cast<int32_t>(errCode));
+                callback(nullptr, 0);
+                return;
+            }
+            const OH_PixelmapNative** pixelmapArray = new const OH_PixelmapNative* [pixelMaps.size()];
+            if (pixelmapArray == nullptr) {
+                TLOGNE(WmsLogTag::WMS_LIFE, "alloc failed");
+                callback(nullptr, 0);
+                return;
+            }
+            for (size_t i = 0; i < pixelMaps.size(); i++) {
+                if (!pixelMaps[i]) {
+                    pixelmapArray[i] = nullptr;
+                } else {
+                    pixelmapArray[i] = new OH_PixelmapNative(pixelMaps[i]);
+                }
+            }
+            size_t count = pixelMaps.size();
+            callback(pixelmapArray, count);
+        });
+}
 } // namespace
 
 int32_t OH_WindowManager_GetWindowAvoidArea(
@@ -249,8 +281,9 @@ int32_t OH_WindowManager_SetWindowStatusBarEnabled(int32_t windowId, bool enable
         property.settingFlag_ = static_cast<SystemBarSettingFlag>(
             static_cast<uint32_t>(property.settingFlag_) | static_cast<uint32_t>(SystemBarSettingFlag::ENABLE_SETTING));
         property.enableAnimation_ = enableAnimation;
+        SystemBarPropertyFlag propertyFlag = { true, false, false, true };
         errCode = OH_WINDOW_TO_ERROR_CODE_MAP.at(
-            window->SetSystemBarProperty(WindowType::WINDOW_TYPE_STATUS_BAR, property));
+            window->UpdateSystemBarPropertyForPage(WindowType::WINDOW_TYPE_STATUS_BAR, property, propertyFlag));
     }, __func__);
     return errCode;
 }
@@ -279,8 +312,9 @@ int32_t OH_WindowManager_SetWindowStatusBarColor(int32_t windowId, int32_t color
         property.contentColor_ = color;
         property.settingFlag_ = static_cast<SystemBarSettingFlag>(
             static_cast<uint32_t>(property.settingFlag_) | static_cast<uint32_t>(SystemBarSettingFlag::COLOR_SETTING));
+        SystemBarPropertyFlag propertyFlag = { false, false, true, false };
         errCode = OH_WINDOW_TO_ERROR_CODE_MAP.at(
-            window->SetSystemBarProperty(WindowType::WINDOW_TYPE_STATUS_BAR, property));
+            window->UpdateSystemBarPropertyForPage(WindowType::WINDOW_TYPE_STATUS_BAR, property, propertyFlag));
     }, __func__);
     return errCode;
 }
@@ -310,8 +344,9 @@ int32_t OH_WindowManager_SetWindowNavigationBarEnabled(int32_t windowId, bool en
         property.settingFlag_ = static_cast<SystemBarSettingFlag>(
             static_cast<uint32_t>(property.settingFlag_) | static_cast<uint32_t>(SystemBarSettingFlag::ENABLE_SETTING));
         property.enableAnimation_ = enableAnimation;
+        SystemBarPropertyFlag propertyFlag = { true, false, false, true };
         errCode = OH_WINDOW_TO_ERROR_CODE_MAP.at(
-            window->SetSystemBarProperty(WindowType::WINDOW_TYPE_NAVIGATION_BAR, property));
+            window->UpdateSystemBarPropertyForPage(WindowType::WINDOW_TYPE_NAVIGATION_BAR, property, propertyFlag));
     }, __func__);
     return errCode;
 }
@@ -675,29 +710,7 @@ int32_t OH_WindowManager_GetMainWindowSnapshot(int32_t* windowIdList, size_t win
         TransformedToWindowSnapshotConfig(windowSnapshotConfiguration, config);
         std::vector<int32_t> windowIdVector(windowIdList, windowIdList + windowIdListSize);
         OHOS::sptr<GetSnapshotCallback> getSnapshotCallback = OHOS::sptr<GetSnapshotCallback>::MakeSptr();
-        getSnapshotCallback->RegisterFunc([callback, where = __func__]
-            (WMError errCode, const std::vector<std::shared_ptr<OHOS::Media::PixelMap>>& pixelMaps) {
-                if (!callback) {
-                    TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s callback is nullptr", where);
-                    return;
-                }
-                if (errCode != WMError::WM_OK) {
-                    TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s error: %{public}d", where, static_cast<int32_t>(errCode));
-                    callback(nullptr, 0);
-                    return;
-                }
-                const OH_PixelmapNative** pixelmapArray = new const OH_PixelmapNative* [pixelMaps.size()];
-                if (pixelmapArray == nullptr) {
-                    TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s alloc failed", where);
-                    callback(nullptr, 0);
-                    return;
-                }
-                for (size_t i = 0; i < pixelMaps.size(); i++) {
-                    pixelmapArray[i] = new OH_PixelmapNative(pixelMaps[i]);
-                }
-                size_t count = pixelMaps.size();
-                callback(pixelmapArray, count);
-            });
+        RegisterCallBackFunc(getSnapshotCallback, callback);
         auto ret = SingletonContainer::Get<WindowManager>().GetMainWindowSnapshot(
             windowIdVector, windowSnapshotConfiguration, getSnapshotCallback->AsObject());
         errCode = OH_WINDOW_TO_ERROR_CODE_MAP.find(ret) == OH_WINDOW_TO_ERROR_CODE_MAP.end() ?
@@ -709,4 +722,66 @@ int32_t OH_WindowManager_GetMainWindowSnapshot(int32_t* windowIdList, size_t win
 void OH_WindowManager_ReleaseMainWindowSnapshot(const OH_PixelmapNative* snapshotPixelMapList)
 {
     WINDOW_MANAGER_FREE_MEMORY(snapshotPixelMapList);
+}
+
+int32_t OH_WindowManager_LockCursor(int32_t windowId, bool isCursorFollowMovement)
+{
+    if (windowId <= 0) {
+        TLOGE(WmsLogTag::WMS_EVENT, "windowId is invalid, windowId:%{public}d", windowId);
+        return WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM;
+    }
+    auto eventHandler = GetMainEventHandler();
+    if (eventHandler == nullptr) {
+        TLOGE(WmsLogTag::WMS_EVENT, "eventHandler is null, windowId:%{public}d", windowId);
+        return WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_SYSTEM_ABNORMAL;
+    }
+    WindowManager_ErrorCode errCode = WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_SYSTEM_ABNORMAL;
+    eventHandler->PostSyncTask([windowId, isCursorFollowMovement, &errCode, where = __func__] {
+        auto window = Window::GetWindowWithId(windowId);
+        if (window == nullptr) {
+            TLOGNE(WmsLogTag::WMS_EVENT, "%{public}s window is null, windowId:%{public}d", where, windowId);
+            errCode = WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_STATE_ABNORMAL;
+            return;
+        }
+        if (!window->IsFocused()) {
+            TLOGNE(WmsLogTag::WMS_EVENT, "%{public}s window is not focused, windowId:%{public}d", where, windowId);
+            errCode = WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_STATE_ABNORMAL;
+            return;
+        }
+        auto ret = window->LockCursor(windowId, isCursorFollowMovement);
+        errCode = OH_WINDOW_TO_ERROR_CODE_MAP.find(ret) == OH_WINDOW_TO_ERROR_CODE_MAP.end() ?
+            WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_SYSTEM_ABNORMAL : OH_WINDOW_TO_ERROR_CODE_MAP.at(ret);
+        }, __func__);
+    return errCode;
+}
+
+int32_t OH_WindowManager_UnlockCursor(int32_t windowId)
+{
+    if (windowId <= 0) {
+        TLOGE(WmsLogTag::WMS_EVENT, "windowId is invalid, windowId:%{public}d", windowId);
+        return WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM;
+    }
+    auto eventHandler = GetMainEventHandler();
+    if (eventHandler == nullptr) {
+        TLOGE(WmsLogTag::WMS_EVENT, "eventHandler is null, windowId:%{public}d", windowId);
+        return WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_SYSTEM_ABNORMAL;
+    }
+    WindowManager_ErrorCode errCode = WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_SYSTEM_ABNORMAL;
+    eventHandler->PostSyncTask([windowId, &errCode, where = __func__] {
+        auto window = Window::GetWindowWithId(windowId);
+        if (window == nullptr) {
+            TLOGNE(WmsLogTag::WMS_EVENT, "%{public}s window is null, windowId:%{public}d", where, windowId);
+            errCode = WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_STATE_ABNORMAL;
+            return;
+        }
+        if (!window->IsFocused()) {
+            TLOGNE(WmsLogTag::WMS_EVENT, "%{public}s window is not focused, windowId:%{public}d", where, windowId);
+            errCode = WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_STATE_ABNORMAL;
+            return;
+        }
+        auto ret = window->UnlockCursor(windowId);
+        errCode = OH_WINDOW_TO_ERROR_CODE_MAP.find(ret) == OH_WINDOW_TO_ERROR_CODE_MAP.end() ?
+            WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_SYSTEM_ABNORMAL : OH_WINDOW_TO_ERROR_CODE_MAP.at(ret);
+        }, __func__);
+    return errCode;
 }

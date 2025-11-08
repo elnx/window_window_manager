@@ -81,6 +81,9 @@ group("unittest") {
     "event_distribution:ws_intention_event_manager_test",
     "event_distribution:ws_scene_input_manager_test",
     "event_distribution:ws_scene_session_dirty_manager_test2",
+    "event_distribution:ws_scene_session_event_test",
+    "event_distribution:ws_session_proxy_event_test",
+    "event_distribution:ws_session_stub_event_test",
     "rotation:ws_scene_session_manager_rotation_test",
     "rotation:ws_scene_session_rotation_test",
     "rotation:ws_session_stage_proxy_rotation_test",
@@ -1192,10 +1195,7 @@ ohos_unittest("ws_session_stage_proxy_test") {
 ohos_unittest("ws_session_stage_stub_test") {
   module_out_path = module_out_path
 
-  sources = [
-    "${window_base_path}/window_scene/test/mock/mock_message_parcel.cpp",
-    "session_stage_stub_test.cpp",
-  ]
+  sources = [ "session_stage_stub_test.cpp" ]
 
   deps = [ ":ws_unittest_common" ]
 

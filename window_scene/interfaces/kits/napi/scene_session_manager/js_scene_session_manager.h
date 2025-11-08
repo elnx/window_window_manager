@@ -140,6 +140,7 @@ public:
      * PC Window
      */
     static napi_value GetWindowLimits(napi_env env, napi_callback_info info);
+    static napi_value SetIsDockAutoHide(napi_env env, napi_callback_info info);
 
     /*
      * Multi Instance
@@ -171,6 +172,7 @@ public:
      * Window Pattern
      */
     static napi_value SupportSnapshotAllSessionStatus(napi_env env, napi_callback_info info);
+    static napi_value SupportCacheLockedSessionSnapshot(napi_env env, napi_callback_info info);
     static napi_value SupportPreloadStartingWindow(napi_env env, napi_callback_info info);
     static napi_value PreloadStartingWindow(napi_env env, napi_callback_info info);
 
@@ -267,6 +269,8 @@ private:
     napi_value OnGetWindowLimits(napi_env env, napi_callback_info info);
     void RegisterVirtualPixelRatioChangeCallback();
     void OnVirtualPixelChange(float density, DisplayId displayId);
+    napi_value OnSetIsDockAutoHide(napi_env env, napi_callback_info info);
+
     /*
      * Multi Instance
      */
@@ -407,6 +411,7 @@ private:
      * Window Pattern
      */
     napi_value OnSupportSnapshotAllSessionStatus(napi_env env, napi_callback_info info);
+    napi_value OnSupportCacheLockedSessionSnapshot(napi_env env, napi_callback_info info);
     napi_value OnSupportPreloadStartingWindow(napi_env env, napi_callback_info info);
     napi_value OnPreloadStartingWindow(napi_env env, napi_callback_info info);
 };

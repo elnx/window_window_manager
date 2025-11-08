@@ -125,6 +125,7 @@ private:
     int HandleUpdatePiPControlStatus(MessageParcel& data, MessageParcel& reply);
     int HandleSetAutoStartPiP(MessageParcel& data, MessageParcel& reply);
     int HandleUpdatePiPTemplateInfo(MessageParcel& data, MessageParcel& reply);
+    int HandleSetPipParentWindowId(MessageParcel& data, MessageParcel& reply);
 
     // Floating Ball
     int HandleUpdateFloatingBall(MessageParcel& data, MessageParcel& reply);
@@ -183,6 +184,11 @@ private:
 
     // Compatible Mode
     int HandleNotifyIsFullScreenInForceSplitMode(MessageParcel& data, MessageParcel& reply);
+    
+    int HandleRestartApp(MessageParcel& data, MessageParcel& reply);
+
+    // Window Event
+    int HandleSendCommonEvent(MessageParcel& data, MessageParcel& reply);
 };
 } // namespace OHOS::Rosen
 

@@ -48,6 +48,7 @@ public:
     DMError UnregisterDisplayModeListener(sptr<IDisplayModeListener> listener);
     DMError RegisterScreenMagneticStateListener(sptr<IScreenMagneticStateListener> listener);
     DMError UnregisterScreenMagneticStateListener(sptr<IScreenMagneticStateListener> listener);
+    void DlcloseClearResource();
     void OnRemoteDied();
     sptr<DisplayLite> GetDisplayById(DisplayId displayId);
     /*
@@ -678,8 +679,8 @@ bool DisplayManagerLite::Impl::SetDisplayState(DisplayState state, DisplayStateC
             }
             if (callback == nullptr) {
                 TLOGI(WmsLogTag::DMS, "[UL_POWER]Invalid callback received");
+                return false;
             }
-            return false;
         }
         displayStateCallback_ = callback;
 
@@ -724,6 +725,14 @@ void DisplayManagerLite::Impl::ClearDisplayStateCallback()
             DisplayManagerAgentType::DISPLAY_STATE_LISTENER);
         displayStateAgent_ = nullptr;
     }
+}
+
+extern "C" __attribute__((destructor)) void DisplayManagerLite::Impl::DlcloseClearResource()
+{
+    // clear stub callback when dlclose
+    TLOGI(WmsLogTag::DMS, "enter");
+    SingletonContainer::Get<DisplayManagerAdapterLite>().Clear();
+    DisplayManagerAdapterLite::DestroyInstance();
 }
 
 void DisplayManagerLite::Impl::ClearFoldStatusCallback()

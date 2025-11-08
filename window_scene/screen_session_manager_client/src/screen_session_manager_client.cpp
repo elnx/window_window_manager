@@ -30,8 +30,6 @@
 namespace OHOS::Rosen {
 namespace {
 constexpr int LINE_WIDTH = 30;
-constexpr uint32_t DISPLAY_A_HEIGHT = 3296;
-constexpr uint32_t DISPLAY_B_HEIGHT = 1608;
 } // namespace
 
 WM_IMPLEMENT_SINGLE_INSTANCE(ScreenSessionManagerClient)
@@ -164,25 +162,22 @@ void ScreenSessionManagerClient::OnScreenConnectionChanged(SessionOption option,
                 option.screenId_, static_cast<int>(screenEvent), option.rsId_);
         }
     }
-    auto task = [this, option, screenEvent] {
+    if (screenEvent == ScreenEvent::DISCONNECTED) {
         HandleScreenDisconnectEvent(option, screenEvent);
-    };
-    ffrtQueueHelper_->SubmitTaskToHead(std::move(task));
+    }
 }
 
 void ScreenSessionManagerClient::HandleScreenDisconnectEvent(SessionOption option, ScreenEvent screenEvent)
 {
-    if (screenEvent == ScreenEvent::DISCONNECTED) {
-        if (HandleScreenDisconnection(option)) {
-            connectedScreenSet_.erase(option.screenId_);
-            TLOGI(WmsLogTag::DMS,
-                "screen event wait disconnecting, sId: %{public}" PRIu64 " sEvent: %{public}d rsId: %{public}" PRIu64,
-                option.screenId_, static_cast<int>(screenEvent), option.rsId_);
-        } else {
-            TLOGI(WmsLogTag::DMS,
-                "screen event not disconent, sId: %{public}" PRIu64 " sEvent: %{public}d rsId: %{public}" PRIu64,
-                option.screenId_, static_cast<int>(screenEvent), option.rsId_);
-        }
+    if (HandleScreenDisconnection(option)) {
+        connectedScreenSet_.erase(option.screenId_);
+        TLOGI(WmsLogTag::DMS,
+            "screen event wait disconnecting, sId: %{public}" PRIu64 " sEvent: %{public}d rsId: %{public}" PRIu64,
+            option.screenId_, static_cast<int>(screenEvent), option.rsId_);
+    } else {
+        TLOGI(WmsLogTag::DMS,
+            "screen event not disconent, sId: %{public}" PRIu64 " sEvent: %{public}d rsId: %{public}" PRIu64,
+            option.screenId_, static_cast<int>(screenEvent), option.rsId_);
     }
 }
 
@@ -357,13 +352,15 @@ void ScreenSessionManagerClient::HandleSystemKeyboardOffPropertyChange(sptr<Scre
 
 void ScreenSessionManagerClient::OnScreenPropertyChanged(ScreenId screenId, float rotation, RRect bounds)
 {
+    TLOGI(WmsLogTag::DMS, "OnScreenPropertyChanged,screenId: %{public}" PRIu64
+        ", rotation:%{public}f, width:%{public}f, height:%{public}f", screenId,
+        rotation, bounds.rect_.GetWidth(), bounds.rect_.GetHeight());
     auto screenSession = GetScreenSession(screenId);
     if (!screenSession) {
         TLOGE(WmsLogTag::DMS, "screenSession is null");
         return;
     }
-    screenSession->GetScreenProperty().SetRotation(rotation);
-    screenSession->GetScreenProperty().SetBounds(bounds);
+    screenSession->ModifyScreenPropertyWithLock(rotation, bounds);
     if (!screenSessionManager_) {
         TLOGE(WmsLogTag::DMS, "screenSessionManager_ is null");
         return;
@@ -371,15 +368,15 @@ void ScreenSessionManagerClient::OnScreenPropertyChanged(ScreenId screenId, floa
     screenSessionManager_->SyncScreenPropertyChangedToServer(screenId, screenSession->GetScreenProperty());
 }
 
-void ScreenSessionManagerClient::OnFoldPropertyChanged(ScreenId screenId, const ScreenProperty& property,
-    ScreenPropertyChangeReason reason, FoldDisplayMode displayMode)
+bool ScreenSessionManagerClient::OnFoldPropertyChange(ScreenId screenId, const ScreenProperty& property,
+    ScreenPropertyChangeReason reason, FoldDisplayMode displayMode, ScreenProperty& screenProperty)
 {
     auto screenSession = GetScreenSession(screenId);
     if (!screenSession) {
         TLOGE(WmsLogTag::DMS, "screenSession is null");
-        return;
+        return false;
     }
-    ScreenProperty screenProperty = screenSession->GetScreenProperty();
+    screenProperty = screenSession->GetScreenProperty();
     screenProperty.SetDpiPhyBounds(property.GetPhyWidth(), property.GetPhyHeight());
     screenProperty.SetPhyBounds(property.GetPhyBounds());
     screenProperty.SetBounds(property.GetBounds());
@@ -398,6 +395,7 @@ void ScreenSessionManagerClient::OnFoldPropertyChanged(ScreenId screenId, const 
         screenProperty.SetValidWidth(screenProperty.GetBounds().rect_.GetWidth());
     }
     screenSession->PropertyChange(screenProperty, reason);
+    return true;
 }
 
 void ScreenSessionManagerClient::OnPowerStatusChanged(DisplayPowerEvent event, EventStatus status,
@@ -419,14 +417,14 @@ void ScreenSessionManagerClient::OnPowerStatusChanged(DisplayPowerEvent event, E
     screenSession->PowerStatusChange(event, status, reason);
 }
 
-void ScreenSessionManagerClient::OnSensorRotationChanged(ScreenId screenId, float sensorRotation)
+void ScreenSessionManagerClient::OnSensorRotationChanged(ScreenId screenId, float sensorRotation, bool isSwitchUser)
 {
     auto screenSession = GetScreenSession(screenId);
     if (!screenSession) {
         TLOGE(WmsLogTag::DMS, "screenSession is null");
         return;
     }
-    screenSession->SensorRotationChange(sensorRotation);
+    screenSession->SensorRotationChange(sensorRotation, isSwitchUser);
 }
 
 void ScreenSessionManagerClient::OnHoverStatusChanged(ScreenId screenId, int32_t hoverStatus, bool needRotate)
@@ -493,10 +491,11 @@ void ScreenSessionManagerClient::OnUpdateFoldDisplayMode(FoldDisplayMode display
 }
 
 void ScreenSessionManagerClient::OnGetSurfaceNodeIdsFromMissionIdsChanged(std::vector<uint64_t>& missionIds,
-    std::vector<uint64_t>& surfaceNodeIds, bool isBlackList)
+    std::vector<uint64_t>& surfaceNodeIds, const std::vector<uint32_t>& needWindowTypeList, bool isNeedForceCheck)
 {
     if (displayChangeListener_) {
-        displayChangeListener_->OnGetSurfaceNodeIdsFromMissionIds(missionIds, surfaceNodeIds, isBlackList);
+        displayChangeListener_->OnGetSurfaceNodeIdsFromMissionIds(missionIds, surfaceNodeIds,
+            needWindowTypeList, isNeedForceCheck);
     }
 }
 
@@ -766,14 +765,6 @@ void ScreenSessionManagerClient::SwitchUserCallback(std::vector<int32_t> oldScbP
             TLOGE(WmsLogTag::DMS, "screenSession is null");
             continue;
         }
-        auto displayNode = screenSessionManager_->GetDisplayNode(screenId);
-        if (displayNode == nullptr) {
-            TLOGE(WmsLogTag::DMS, "display node is null");
-            continue;
-        }
-        RSAdapterUtil::SetRSUIContext(displayNode, screenSession->GetRSUIContext(), true);
-        displayNode->SetScbNodePid(oldScbPids, currentScbPid);
-        RSTransactionAdapter::FlushImplicitTransaction(displayNode);
         ScreenProperty screenProperty = screenSession->GetScreenProperty();
         RRect bounds = screenProperty.GetBounds();
         float rotation = screenSession->ConvertRotationToFloat(screenSession->GetRotation());
@@ -1561,5 +1552,29 @@ void ScreenSessionManagerClient::OnAnimationFinish()
 {
     std::lock_guard<std::mutex> lock(animateFinishNotificationSetMutex_);
     animateFinishNotificationSet_.clear();
+}
+
+void ScreenSessionManagerClient::SetInternalClipToBounds(ScreenId screenId, bool clipToBounds)
+{
+    sptr<ScreenSession> internalSession = nullptr;
+    {
+        std::lock_guard<std::mutex> lock(screenSessionMapMutex_);
+        auto iter = screenSessionMap_.find(screenId);
+        if (iter != screenSessionMap_.end()) {
+            internalSession = iter->second;
+        }
+    }
+    if (internalSession == nullptr) {
+        TLOGE(WmsLogTag::DMS, "screenSession is null");
+        return;
+    }
+    auto displayNode = internalSession->GetDisplayNode();
+    if (displayNode != nullptr) {
+        TLOGI(WmsLogTag::DMS, "Screen %{public}" PRIu64" displayNode cliptobounds set to %{public}d",
+            screenId, clipToBounds);
+        displayNode->SetClipToBounds(clipToBounds);
+        RSTransactionAdapter::FlushImplicitTransaction(displayNode);
+    }
+    TLOGI(WmsLogTag::DMS, "SetInternalClipToBounds end");
 }
 } // namespace OHOS::Rosen

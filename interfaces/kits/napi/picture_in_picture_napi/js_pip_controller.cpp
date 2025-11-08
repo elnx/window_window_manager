@@ -30,6 +30,7 @@ namespace {
     const std::string CONTROL_PANEL_ACTION_EVENT_CB = "controlPanelActionEvent";
     const std::string CONTROL_EVENT_CB = "controlEvent";
     const std::string SIZE_CHANGE_CB = "pipWindowSizeChange";
+    const std::string ACTIVE_STATUS_CHANGE_CB = "activeStatusChange";
 }
 
 void BindFunctions(napi_env env, napi_value object, const char* moduleName)
@@ -74,6 +75,7 @@ JsPipController::JsPipController(const sptr<PictureInPictureController>& pipCont
         { CONTROL_PANEL_ACTION_EVENT_CB, ListenerType::CONTROL_PANEL_ACTION_EVENT_CB },
         { CONTROL_EVENT_CB, ListenerType::CONTROL_EVENT_CB },
         { SIZE_CHANGE_CB, ListenerType::SIZE_CHANGE_CB },
+        { ACTIVE_STATUS_CHANGE_CB, ListenerType::ACTIVE_STATUS_CHANGE_CB },
     };
 }
 
@@ -426,7 +428,7 @@ napi_value JsPipController::OnGetPiPSettingSwitch(napi_env env, napi_callback_in
         }
         task->Resolve(env, CreateJsValue(env, pipController->GetPiPSettingSwitchStatus()));
     };
-    if (napi_status::napi_ok != napi_send_event(env, asyncTask, napi_eprio_immediate)) {
+    if (napi_send_event(env, asyncTask, napi_eprio_immediate, "OnGetPiPSettingSwitch") != napi_status::napi_ok) {
         napiAsyncTask->Reject(env, CreateJsError(env,
             static_cast<int32_t>(WMError::WM_ERROR_PIP_INTERNAL_ERROR), "Send event failed"));
     }
@@ -497,6 +499,9 @@ WmErrorCode JsPipController::RegisterListenerWithType(napi_env env, const std::s
         case ListenerType::SIZE_CHANGE_CB:
             ProcessSizeChangeRegister(pipWindowListener);
             break;
+        case ListenerType::ACTIVE_STATUS_CHANGE_CB:
+            ProcessActiveStatusChangeRegister(pipWindowListener);
+            break;
         default:
             break;
     }
@@ -562,6 +567,16 @@ void JsPipController::ProcessSizeChangeRegister(const sptr<JsPiPWindowListener>&
     pipController_->RegisterPiPWindowSize(thisListener);
 }
 
+void JsPipController::ProcessActiveStatusChangeRegister(const sptr<JsPiPWindowListener>& listener)
+{
+    if (pipController_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_PIP, "controller is nullptr");
+        return;
+    }
+    sptr<IPiPActiveStatusObserver> thisListener(listener);
+    pipController_->RegisterPiPActiveStatusChange(thisListener);
+}
+
 void JsPipController::ProcessStateChangeUnRegister(const sptr<JsPiPWindowListener>& listener)
 {
     if (pipController_ == nullptr) {
@@ -600,6 +615,16 @@ void JsPipController::ProcessSizeChangeUnRegister(const sptr<JsPiPWindowListener
     }
     sptr<IPiPWindowSize> thisListener(listener);
     pipController_->UnregisterPiPWindowSize(thisListener);
+}
+
+void JsPipController::ProcessActiveStatusChangeUnRegister(const sptr<JsPiPWindowListener>& listener)
+{
+    if (pipController_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_PIP, "controller is nullptr");
+        return;
+    }
+    sptr<IPiPActiveStatusObserver> thisListener(listener);
+    pipController_->UnregisterPiPActiveStatusChange(thisListener);
 }
 
 napi_value JsPipController::UnregisterCallback(napi_env env, napi_callback_info info)
@@ -693,6 +718,9 @@ WmErrorCode JsPipController::UnRegisterListener(const std::string& type,
             break;
         case ListenerType::SIZE_CHANGE_CB:
             ProcessSizeChangeUnRegister(pipWindowListener);
+            break;
+        case ListenerType::ACTIVE_STATUS_CHANGE_CB:
+            ProcessActiveStatusChangeUnRegister(pipWindowListener);
             break;
         default:
             break;

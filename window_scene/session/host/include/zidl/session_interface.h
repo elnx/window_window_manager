@@ -32,6 +32,15 @@ class RSSurfaceNode;
 class RSCanvasNode;
 class RSTransaction;
 enum class ImageFit;
+
+enum class CommonEventCommand : int32_t {
+    LOCK_CURSOR = 0,
+    UNLOCK_CURSOR,
+};
+constexpr int32_t COMMON_EVENT_COMMAND_MAX_LENGTH = 5;
+constexpr int32_t LOCK_CURSOR_LENGTH = 2;
+constexpr int32_t UNLOCK_CURSOR_LENGTH = 1;
+
 class ISession : public IRemoteBroker {
 public:
     DECLARE_INTERFACE_DESCRIPTOR(u"OHOS.ISession");
@@ -350,6 +359,17 @@ public:
         return WSError::WS_OK;
     }
 
+    /**
+     * @brief Set parent windowId of picture-in-picture window.
+     *
+     * @param windowId parent windowId of picture-in-picture window.
+     * @return Returns WSError::WS_OK if called success, otherwise failed.
+     */
+    virtual WSError SetPipParentWindowId(uint32_t windowId)
+    {
+        return WSError::WS_OK;
+    }
+
     virtual WSError ProcessPointDownSession(int32_t posX, int32_t posY) { return WSError::WS_OK; }
     virtual WSError SendPointEventForMoveDrag(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
         bool isExecuteDelayRaise = false) { return WSError::WS_OK; }
@@ -633,6 +653,27 @@ public:
     virtual WSError NotifyIsFullScreenInForceSplitMode(bool isFullScreen)
     {
         return WSError::WS_OK;
+    }
+
+    virtual WSError RestartApp(const std::shared_ptr<AAFwk::Want>& want)
+    {
+        return WSError::WS_OK;
+    }
+    
+    /*
+     * Window event
+     */
+    virtual WMError SendCommonEvent(int32_t command, const std::vector<int32_t>& parameters)
+    {
+        return WMError::WM_OK;
+    }
+    virtual WMError LockCursor(const std::vector<int32_t>& parameters)
+    {
+        return WMError::WM_OK;
+    }
+    virtual WMError UnlockCursor(const std::vector<int32_t>& parameters)
+    {
+        return WMError::WM_OK;
     }
 };
 } // namespace OHOS::Rosen

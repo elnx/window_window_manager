@@ -225,6 +225,32 @@ HWTEST_F(SceneSessionLayoutTest, UpdateRectInner02, TestSize.Level0)
 }
 
 /**
+ * @tc.name: UpdateRectInner03
+ * @tc.desc: UpdateRectInner03
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionLayoutTest, UpdateRectInner03, TestSize.Level0)
+{
+    SessionInfo info;
+    info.abilityName_ = "UpdateRectInner03";
+    info.bundleName_ = "UpdateRectInner03";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    SessionUIParam uiParam;
+    // test drag move reason return false
+    SizeChangeReason reason = SizeChangeReason::DRAG_MOVE;
+    EXPECT_EQ(false, sceneSession->UpdateRectInner(uiParam, reason));
+    // test other reason return false
+    sceneSession->isVisible_ = true;
+    sceneSession->state_ = SessionState::STATE_FOREGROUND;
+    reason = SizeChangeReason::UNDEFINED;
+    sceneSession->SetForegroundInteractiveStatus(true);
+    sceneSession->dirtyFlags_ |= static_cast<uint32_t>(SessionUIDirtyFlag::RECT);
+    sceneSession->isSubWindowResizingOrMoving_ = true;
+    sceneSession->GetSessionProperty()->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
+    EXPECT_EQ(true, sceneSession->UpdateRectInner(uiParam, reason));
+}
+
+/**
  * @tc.name: NotifyClientToUpdateRect
  * @tc.desc: NotifyClientToUpdateRect function01
  * @tc.type: FUNC
@@ -917,6 +943,71 @@ HWTEST_F(SceneSessionLayoutTest, UpdateWindowModeForUITest01, TestSize.Level1)
     sceneSession->sessionStage_ = mockSessionStage;
     errCode = sceneSession->UpdateWindowModeForUITest(updateMode);
     EXPECT_EQ(errCode, WMError::WM_OK);
+}
+
+/**
+ * @tc.name: HandleMoveDragEnd
+ * @tc.desc: HandleMoveDragEnd
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionLayoutTest, HandleMoveDragEnd, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "HandleMoveDragEnd";
+    info.bundleName_ = "HandleMoveDragEnd";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    sptr<SceneSession> subSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    sceneSession->subSession_.push_back(subSession);
+    sceneSession->moveDragController_ =
+        sptr<MoveDragController>::MakeSptr(sceneSession->GetPersistentId(), sceneSession->GetWindowType());
+    subSession->state_ = SessionState::STATE_FOREGROUND;
+    const uint64_t startDisplayId = 0;
+    const uint64_t endDisplayId = 12;
+    WSRect rect = { 0, 0, 1000, 1000 };
+
+    // Case1: Not cross screen
+    sceneSession->GetSessionProperty()->SetDisplayId(startDisplayId);
+    sceneSession->GetSessionProperty()->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    sceneSession->GetMoveDragController()->winType_ = WindowType::WINDOW_TYPE_APP_MAIN_WINDOW;
+    subSession->GetSessionProperty()->SetDisplayId(startDisplayId);
+    sceneSession->GetMoveDragController()->moveDragStartDisplayId_ = startDisplayId;
+    sceneSession->GetMoveDragController()->moveDragEndDisplayId_ = startDisplayId;
+    subSession->SetShouldFollowParentWhenShow(true);
+    sceneSession->HandleMoveDragEnd(rect, SizeChangeReason::UNDEFINED);
+    EXPECT_EQ(subSession->GetShouldFollowParentWhenShow(), true);
+
+    // Case2: Not supported across screen
+    sceneSession->GetSessionProperty()->SetDisplayId(startDisplayId);
+    sceneSession->GetSessionProperty()->SetWindowType(WindowType::WINDOW_TYPE_DESKTOP);
+    sceneSession->GetMoveDragController()->winType_ = WindowType::WINDOW_TYPE_DESKTOP;
+    subSession->GetSessionProperty()->SetDisplayId(startDisplayId);
+    sceneSession->GetMoveDragController()->moveDragStartDisplayId_ = startDisplayId;
+    sceneSession->GetMoveDragController()->moveDragEndDisplayId_ = endDisplayId;
+    subSession->SetShouldFollowParentWhenShow(true);
+    sceneSession->HandleMoveDragEnd(rect, SizeChangeReason::UNDEFINED);
+    EXPECT_EQ(subSession->GetShouldFollowParentWhenShow(), true);
+
+    // Case3: Support cross screen and cross screen
+    sceneSession->GetSessionProperty()->SetDisplayId(startDisplayId);
+    sceneSession->GetSessionProperty()->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    sceneSession->GetMoveDragController()->winType_ = WindowType::WINDOW_TYPE_APP_MAIN_WINDOW;
+    subSession->GetSessionProperty()->SetDisplayId(startDisplayId);
+    sceneSession->GetMoveDragController()->moveDragStartDisplayId_ = startDisplayId;
+    sceneSession->GetMoveDragController()->moveDragEndDisplayId_ = endDisplayId;
+    subSession->SetShouldFollowParentWhenShow(true);
+    sceneSession->HandleMoveDragEnd(rect, SizeChangeReason::UNDEFINED);
+    EXPECT_EQ(subSession->GetShouldFollowParentWhenShow(), false);
+
+    // Case4: Not cross screen and not supported across screen
+    sceneSession->GetSessionProperty()->SetDisplayId(startDisplayId);
+    sceneSession->GetSessionProperty()->SetWindowType(WindowType::WINDOW_TYPE_DESKTOP);
+    sceneSession->GetMoveDragController()->winType_ = WindowType::WINDOW_TYPE_DESKTOP;
+    subSession->GetSessionProperty()->SetDisplayId(startDisplayId);
+    sceneSession->GetMoveDragController()->moveDragStartDisplayId_ = startDisplayId;
+    sceneSession->GetMoveDragController()->moveDragEndDisplayId_ = startDisplayId;
+    subSession->SetShouldFollowParentWhenShow(true);
+    sceneSession->HandleMoveDragEnd(rect, SizeChangeReason::UNDEFINED);
+    EXPECT_EQ(subSession->GetShouldFollowParentWhenShow(), true);
 }
 
 /**

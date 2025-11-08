@@ -649,6 +649,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnScreenOrientationChanged, T
     data.WriteUint64(screenId);
     float screenOrientation = 0;
     data.WriteFloat(screenOrientation);
+    data.WriteBool(false);
 
     int ret = screenSessionManagerClientStub_->HandleOnScreenOrientationChanged(data, reply);
     EXPECT_EQ(ret, 0);
@@ -1031,6 +1032,23 @@ HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnAnimationFinish, TestSize.L
     data.WriteInterfaceToken(ScreenSessionManagerClientStub::GetDescriptor());
     ASSERT_TRUE(screenSessionManagerClientStub_ != nullptr);
     auto ret = screenSessionManagerClientStub_->HandleOnAnimationFinish(data, reply);
+    EXPECT_EQ(ret, 0);
+}
+
+/**
+ * @tc.name: HandleSetInternalClipToBounds
+ * @tc.desc: HandleSetInternalClipToBounds test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerClientStubTest, HandleSetInternalClipToBounds, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+
+    data.WriteInterfaceToken(ScreenSessionManagerClientStub::GetDescriptor());
+    data.WriteUint64(0);
+    data.WriteBool(true);
+    int ret = screenSessionManagerClientStub_->HandleSetInternalClipToBounds(data, reply);
     EXPECT_EQ(ret, 0);
 }
 } // namespace Rosen

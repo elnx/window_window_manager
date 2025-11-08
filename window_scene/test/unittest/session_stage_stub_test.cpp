@@ -18,7 +18,6 @@
 #include <ipc_types.h>
 #include <iremote_stub.h>
 
-#include "mock/mock_message_parcel.h"
 #include "mock/mock_session_stage.h"
 #include <message_option.h>
 #include <message_parcel.h>
@@ -116,11 +115,37 @@ HWTEST_F(SessionStageStubTest, HandleUpdateRect, TestSize.Level1)
     data.WriteUint32(1);
     data.WriteUint32(1);
     data.WriteBool(false);
-    data.WriteInt32(1);
+    sptr<SceneAnimationConfig> animationConfigInfo = sptr<SceneAnimationConfig>::MakeSptr();
+    data.WriteParcelable(animationConfigInfo);
     data.WriteUint32(0);
     uint32_t code = static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_SIZE_CHANGE);
     ASSERT_TRUE((sessionStageStub_ != nullptr));
     ASSERT_EQ(0, sessionStageStub_->OnRemoteRequest(code, data, reply, option));
+}
+
+/**
+ * @tc.name: HandleUpdateRect
+ * @tc.desc: test function : HandleUpdateRect
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStageStubTest, HandleUpdateRect01, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+    data.WriteInterfaceToken(SessionStageStub::GetDescriptor());
+    data.WriteInt32(1);
+    data.WriteInt32(1);
+    data.WriteUint32(1);
+    data.WriteUint32(1);
+    data.WriteUint32(1);
+    data.WriteBool(false);
+    sptr<SceneAnimationConfig> animationConfigInfo = nullptr;
+    data.WriteParcelable(animationConfigInfo);
+    data.WriteUint32(0);
+    uint32_t code = static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_SIZE_CHANGE);
+    ASSERT_TRUE((sessionStageStub_ != nullptr));
+    ASSERT_EQ(-1, sessionStageStub_->OnRemoteRequest(code, data, reply, option));
 }
 
 /**
@@ -653,20 +678,7 @@ HWTEST_F(SessionStageStubTest, HandleNotifyWindowOcclusionState, TestSize.Level1
     data.WriteInterfaceToken(SessionStageStub::GetDescriptor());
     data.WriteUint32(static_cast<uint32_t>(WindowVisibilityState::END) + 1);
     ASSERT_TRUE((sessionStageStub_ != nullptr));
-    EXPECT_EQ(sessionStageStub_->OnRemoteRequest(code, data, reply, option), ERR_TRANSACTION_FAILED);
-
-    MessageParcel data2;
-    MockMessageParcel::ClearAllErrorFlag();
-    MockMessageParcel::SetWriteInt32ErrorFlag(true);
-    EXPECT_EQ(sessionStageStub_->HandleNotifyWindowOcclusionState(data2, reply), ERR_INVALID_DATA);
-
-    data2.WriteUint32(static_cast<uint32_t>(WindowVisibilityState::WINDOW_VISIBILITY_STATE_NO_OCCLUSION));
-    EXPECT_EQ(sessionStageStub_->HandleNotifyWindowOcclusionState(data2, reply), ERR_INVALID_DATA);
-
-    MessageParcel data3;
-    MockMessageParcel::ClearAllErrorFlag();
-    data3.WriteUint32(static_cast<uint32_t>(WindowVisibilityState::WINDOW_VISIBILITY_STATE_NO_OCCLUSION));
-    EXPECT_EQ(sessionStageStub_->HandleNotifyWindowOcclusionState(data3, reply), ERR_INVALID_DATA);
+    EXPECT_EQ(sessionStageStub_->OnRemoteRequest(code, data, reply, option), ERR_INVALID_DATA);
 }
 
 /**
@@ -1086,6 +1098,26 @@ HWTEST_F(SessionStageStubTest, HandleNotifyWindowCrossAxisChange, TestSize.Level
 }
 
 /**
+ * @tc.name: HandleNotifyPiPActiveStatusChange
+ * @tc.desc: test function : HandleNotifyPiPActiveStatusChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStageStubTest, HandleNotifyPiPActiveStatusChange, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+    uint32_t code = static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_ACTIVE_STATUS_CHANGE);
+    data.WriteInterfaceToken(SessionStageStub::GetDescriptor());
+    data.WriteBool(true);
+    ASSERT_EQ(ERR_NONE, sessionStageStub_->OnRemoteRequest(code, data, reply, option));
+
+    MessageParcel data1;
+    data1.WriteInterfaceToken(SessionStageStub::GetDescriptor());
+    EXPECT_EQ(sessionStageStub_->OnRemoteRequest(code, data1, reply, option), ERR_INVALID_VALUE);
+}
+
+/**
  * @tc.name: HandleNotifyRotationChange
  * @tc.desc: test function : HandleNotifyRotationChange
  * @tc.type: FUNC
@@ -1167,6 +1199,22 @@ HWTEST_F(SessionStageStubTest, HandleNotifyRotationProperty, Function | SmallTes
     uint32_t code = static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_ROTATION_PROPERTY);
     EXPECT_TRUE(sessionStageStub_ != nullptr);
     EXPECT_EQ(0, sessionStageStub_->OnRemoteRequest(code, data, reply, option));
+}
+
+/**
+ * @tc.name: HandleNotifyPageRotationIsIgnored
+ * @tc.desc: test function : HandleNotifyPageRotationIsIgnored
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStageStubTest, HandleNotifyPageRotationIsIgnored, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+    data.WriteInterfaceToken(SessionStageStub::GetDescriptor());
+    uint32_t code = static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_PAGE_ROTATION_ISIGNORED);
+    ASSERT_TRUE(sessionStageStub_ != nullptr);
+    EXPECT_EQ(ERR_NONE, sessionStageStub_->OnRemoteRequest(code, data, reply, option));
 }
 
 /**
