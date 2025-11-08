@@ -3470,7 +3470,7 @@ WSError SceneSession::TransferPointerEventInner(const std::shared_ptr<MMI::Point
         if ((WindowHelper::IsMainWindow(windowType) ||
              WindowHelper::IsSubWindow(windowType) ||
              WindowHelper::IsSystemWindow(windowType)) && !isFollowParentLayout_ &&
-            moveDragController_->ConsumeMoveEvent(pointerEvent, moveDragRect) {
+            moveDragController_->ConsumeMoveEvent(pointerEvent, moveDragRect)) {
             PresentFocusIfNeed(pointerEvent->GetPointerAction());
             pointerEvent->MarkProcessed();
             Session::TransferPointerEvent(pointerEvent, needNotifyClient, isExecuteDelayRaise);
