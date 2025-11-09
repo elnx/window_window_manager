@@ -321,17 +321,16 @@ HWTEST_F(DisplayManagerLiteProxyTest, SuspendEnd, TestSize.Level1)
  * @tc.desc: SetDisplayState
  * @tc.type: FUNC
  */
-HWTEST_F(DisplayManagerLiteProxyTest, SetDisplayState, TestSize.Level1)
+HWTEST_F(DisplayManagerLiteProxyTest, SetDisplayState, Function | SmallTest | Level1)
 {
     SingletonContainer::Get<DisplayManagerAdapterLite>().InitDMSProxy();
     sptr<IRemoteObject> impl =
         SingletonContainer::Get<DisplayManagerAdapterLite>().displayManagerServiceProxy_->AsObject();
+    ASSERT_NE(impl, nullptr);
     sptr<DisplayManagerLiteProxy> displayManagerLiteProxy = new DisplayManagerLiteProxy(impl);
-
+    ASSERT_NE(displayManagerLiteProxy, nullptr);
     DisplayState state {1};
     displayManagerLiteProxy->SetDisplayState(state);
-    int resultValue = 0;
-    ASSERT_EQ(resultValue, 0);
 }
 
 /**
@@ -420,35 +419,19 @@ HWTEST_F(DisplayManagerLiteProxyTest, GetDisplayState, TestSize.Level1)
 }
 
 /**
- * @tc.name: GetAllDisplayIds01
- * @tc.desc: GetAllDisplayIds01
+ * @tc.name: GetAllDisplayIds
+ * @tc.desc: GetAllDisplayIds
  * @tc.type: FUNC
  */
-HWTEST_F(DisplayManagerLiteProxyTest, GetAllDisplayIds01, Function | SmallTest | Level1)
+HWTEST_F(DisplayManagerLiteProxyTest, GetAllDisplayIds, Function | SmallTest | Level1)
 {
-    SingletonContainer::Get<DisplayManagerAdapterLite>().InitDMSProxy();
-    sptr<IRemoteObject> impl = SingletonContainer::Get<DisplayManagerAdapterLite>().displayManagerServiceProxy_->AsObject();
-    sptr<DisplayManagerLiteProxy> proxy = new DisplayManagerLiteProxy(impl);
+    auto& adapter = SingletonContainer::Get<DisplayManagerAdapterLite>();
+    adapter.InitDMSProxy();
+    auto ids1 = adapter.GetAllDisplayIds(100);
+    auto ids2 = adapter.GetAllDisplayIds(-1);
 
-    std::vector<DisplayId> displayIds = proxy->GetAllDisplayIds(12345);
-
-    EXPECT_FALSE(displayIds.empty()) << "Expected at least one display ID for valid userId";
-}
- 
-/**
- * @tc.name: GetAllDisplayIds02
- * @tc.desc: GetAllDisplayIds02
- * @tc.type: FUNC
- */
-HWTEST_F(DisplayManagerLiteProxyTest, GetAllDisplayIds02, Function | SmallTest | Level1)
-{
-    SingletonContainer::Get<DisplayManagerAdapterLite>().InitDMSProxy();
-    auto proxy = new DisplayManagerLiteProxy(
-        SingletonContainer::Get<DisplayManagerAdapterLite>().displayManagerServiceProxy_->AsObject()
-    );
-    std::vector<DisplayId> displayIds = proxy->GetAllDisplayIds(-1);
-    EXPECT_TRUE(true);
-    delete proxy;
+    EXPECT_FALSE(ids1.empty());
+    EXPECT_EQ(ids1, ids2);
 }
 
 /**
