@@ -9112,13 +9112,13 @@ WSError SceneSession::NotifyRotationProperty(uint32_t rotation, uint32_t width, 
             }
             Rect rect = { wsrect.posX_, wsrect.posY_, wsrect.width_, wsrect.height_ };
             OrientationInfo info = { orientation, rect, avoidAreas };
-            session->sessionStage_->NotifyTargetRotationInfo(info);
 
             WSRect currentWsrect = session->GetSessionRect();
             auto currentProperties = session->SetCurrentSystemBarPropertyForRotation();
             std::map<AvoidAreaType, AvoidArea> currentAvoidAreas;
             uint32_t currentOrientation = 0;
-            WSError currentRet = session->ConvertRotationToOrientation(currentOrientation,
+            uint32_t currentRotation = static_cast<uint32_t>(session->GetCurrentRotation());
+            WSError currentRet = session->ConvertRotationToOrientation(currentRotation,
                 currentWsrect.width_, currentWsrect.height_, currentOrientation);
             if (currentRet != WSError::WS_OK) {
                 TLOGNE(WmsLogTag::WMS_ROTATION, "failed to convert currentWsrect Rotation to Orientation");

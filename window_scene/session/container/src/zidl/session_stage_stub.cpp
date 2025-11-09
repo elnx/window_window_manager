@@ -1203,15 +1203,23 @@ int SessionStageStub::HandleNotifyRotationProperty(MessageParcel& data, MessageP
         return ERR_INVALID_VALUE;
     }
     for (uint32_t i = 0; i < currentSize; i++) {
-        uint32_t type = data.ReadUint32();
+        uint32_t type = 0;
+        if (!data.ReadUint32(type)) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "read current avoid area type failed");
+            return ERR_INVALID_VALUE;
+        }
         if (type < static_cast<uint32_t>(AvoidAreaType::TYPE_START) ||
             type >= static_cast<uint32_t>(AvoidAreaType::TYPE_END)) {
             TLOGE(WmsLogTag::WMS_ROTATION, "current avoid area type invalid");
             return ERR_INVALID_VALUE;
         }
-        sptr<AvoidArea> currentArea = data.ReadParcelable<AvoidArea>();
+        sptr<AvoidArea> currentArea = nullptr;
+        if (!data.ReadParcelable<AvoidArea>(currentArea)) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "read current avoid area failed");
+            return ERR_INVALID_VALUE;
+        }
         if (currentArea == nullptr) {
-            TLOGE(WmsLogTag::WMS_ROTATION, "read current avoid area invalid");
+            TLOGE(WmsLogTag::WMS_ROTATION, "current avoid area is invalid");
             return ERR_INVALID_VALUE;
         }
         currentAvoidAreas[static_cast<AvoidAreaType>(type)] = *currentArea;
