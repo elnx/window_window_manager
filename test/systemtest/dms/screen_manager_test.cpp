@@ -515,34 +515,12 @@ HWTEST_F(ScreenManagerTest, ScreenManager06, TestSize.Level1)
 HWTEST_F(ScreenManagerTest, ScreenManager07, TestSize.Level1)
 {
     sptr<Screen> screen = ScreenManager::GetInstance().GetScreenById(defaultScreenId_);
-    ASSERT_TRUE(screen) << "Failed to get screen by id: " << defaultScreenId_;
+    ASSERT_TRUE(screen);
 
-    auto modes = screen->GetSupportedModes();
     auto defaultModeId = screen->GetModeId();
-    ASSERT_GT(modes.size(), 0) << "No supported screen modes found";
-    GTEST_LOG_(INFO) << "Current mode ID: " << defaultModeId;
-    for (uint32_t modeIdx = 0; modeIdx < modes.size(); modeIdx++) {
-        auto res = screen->SetScreenActiveMode(modeIdx);
-        if (res == DMError::DM_OK) {
-            sleep(TEST_SLEEP_S);
-            ASSERT_EQ(modeIdx, screen->GetModeId())
-                << "Screen mode should be updated to " << modeIdx;
-            sleep(TEST_SLEEP_S);
-        } else {
-            GTEST_LOG_(INFO) << "SetScreenActiveMode(" << modeIdx << ") failed with error: " << static_cast<int>(res);
-            if (res == DMError::DM_ERROR_NULLPTR ||
-                res == DMError::DM_ERROR_INVALID_PERMISSION ||
-                res == DMError::DM_ERROR_NOT_SYSTEM_APP) {
-                GTEST_LOG_(INFO) << "This error may be expected in test environment. Skipping strict check.";
-            } else {
-                ASSERT_EQ(DMError::DM_OK, res) << "Unexpected error when setting screen mode";
-            }
-        }
-    }
-    auto res = screen->SetScreenActiveMode(defaultModeId);
-    if (res != DMError::DM_OK) {
-        GTEST_LOG_(WARNING) << "Failed to restore default mode: " << static_cast<int>(res);
-    }
+    ASSERT_EQ(DMError::DM_OK, screen->SetScreenActiveMode(defaultModeId));
+    sleep(TEST_SLEEP_S);
+    ASSERT_EQ(defaultModeId, screen->GetModeId());
 }
 
 /**
