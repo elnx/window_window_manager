@@ -609,9 +609,10 @@ void MockSessionManagerService::NotifyWMSConnectionChangedToClient(int32_t wmsUs
     auto& mapMutex = isLite ? liteSystemAppRecoverListenerMutex_ : systemAppRecoverListenerMutex_;
     {
         std::lock_guard<std::mutex> lock(mapMutex);
-        TLOGI(WmsLogTag::WMS_RECOVER,
-            "userId: %{public}d, isLite: %{public}d, displayId: %{public}" PRIu64 ", Remote count: %{public}" PRIu64,
-            userId, isLite, displayId, static_cast<uint64_t>(systemAppSmsRecoverListenerMap->size()));
+        TLOGI(WmsLogTag::WMS_MULTI_USER,
+            "wmsUserId: %{public}d, isLite: %{public}d, isConnected: %{public}d, screenId: %{public}" PRIu64
+            " remote count: %{public}zu", wmsUserId, isLite, isConnected, screenId,
+            systemAppSmsRecoverListenerMap->size());
         for (auto& iter : *systemAppSmsRecoverListenerMap) {
             if (iter.second != nullptr) {
                 TLOGI(WmsLogTag::WMS_MULTI_USER, "Call OnWMSConnectionChanged pid = %{public}d", iter.first);
