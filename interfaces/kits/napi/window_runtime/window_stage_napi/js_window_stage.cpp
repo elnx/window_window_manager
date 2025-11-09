@@ -1,4 +1,5 @@
 // kits\napi\window_runtime\window_stage_napi\js_window_stage.cpp
+
 #include "js_err_utils.h"
 #include "js_window_stage.h"
 #include "js_window.h"

@@ -12,6 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// kits\ani\floating_ball\floating_ball_ani\ets\@ohos.window.floatingBall.ets
 
 import type image from '@ohos.multimedia.image';
 import type Want from '@ohos.app.ability.Want';
@@ -38,9 +39,11 @@ export default namespace floatingBall {
     updateFloatingBall(params: FloatingBallParams): Promise<void>;
     stopFloatingBall(): Promise<void>;
     getFloatingBallWindowInfo(): Promise<FloatingBallWindowInfo>;
-    // restoreMainWindow(want: Want): Promise<void>;
-    // on(type: string, callback: Callback<FloatingBallState>): void;
-    // off(type: string, callback?: Callback<FloatingBallState>): void;
+    restoreMainWindow(want: Want): Promise<void>;
+    onClick(type: string, callback: Callback<void>): void;
+    offClick(type: string, callback?: Callback<void>): void;
+    onStateChange(type: string, callback: Callback<FloatingBallState>): void;
+    offStateChange(type: string, callback?: Callback<FloatingBallState>): void;
   }
 
   export native function fbControllerFinalizerCallback(nativeObj: long): void;

@@ -1,4 +1,5 @@
 // kits\ani\window_runtime\window_stage_ani\ets\@ohos.window.ets
+
 import { AsyncCallback, BusinessError, Callback } from '@ohos.base';
 import { LocalStorage } from '@ohos.arkui.stateManagement';
 import { UIContext } from '@ohos.arkui.UIContext';
