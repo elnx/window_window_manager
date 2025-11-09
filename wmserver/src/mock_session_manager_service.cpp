@@ -449,7 +449,7 @@ void MockSessionManagerService::UnregisterSMSRecoverListenerInner(int32_t client
                                                                   int32_t pid,
                                                                   bool isLite)
 {
-    TLOGI(WmsLogTag::WMS_RECOVER, "clientUserId: %{public}d, pid: %{public}d, isLite: %{public}d,
+    TLOGI(WmsLogTag::WMS_RECOVER, "clientUserId: %{public}d, pid: %{public}d, isLite: %{public}d, \
         displayId: %{public}" PRIu64, clientUserId, pid, isLite, displayId);
     if (clientUserId == SYSTEM_USERID) {
         auto systemAppSmsRecoverListenerMap = GetSystemAppSMSRecoverListenerMap(displayId, isLite);
@@ -516,9 +516,9 @@ void MockSessionManagerService::NotifySceneBoardAvailableToSystemAppClient(int32
     auto& mapMutex = isLite ? liteSystemAppRecoverListenerMutex_ : systemAppRecoverListenerMutex_;
     {
         std::lock_guard<std::mutex> lock(mapMutex);
-        TLOGI(WmsLogTag::WMS_RECOVER, "userId: %{public}d, isLite: %{public}d, displayId: [%{public}" PRIu64"],
-            Remote count: %{public}" PRIu64, userId, isLite, displayId,
-            static_cast<uint64_t>(systemAppSmsRecoverListenerMap->size()));
+        TLOGI(WmsLogTag::WMS_RECOVER,
+            "userId: %{public}d, isLite: %{public}d, displayId: %{public}" PRIu64 ", Remote count: %{public}" PRIu64,
+            userId, isLite, displayId, static_cast<uint64_t>(systemAppSmsRecoverListenerMap->size()));
         for (auto& iter : *systemAppSmsRecoverListenerMap) {
             if (iter.second != nullptr) {
                 TLOGI(WmsLogTag::WMS_RECOVER, "Call OnSessionManagerServiceRecover pid = %{public}d", iter.first);
