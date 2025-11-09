@@ -25,5 +25,33 @@ std::string StringUtil::Trim(std::string s)
     }
     return s;
 }
+
+template<typename T>
+constexpr bool StringUtil::CanToString()
+{
+    if (std::is_same<T, uint64_t>::value ||
+        std::is_same<T, int64_t>::value ||
+        std::is_same<T, uint32_t>::value ||
+        std::is_same<T, int32_t>::value || 
+        std::is_same<T, bool>::value) {
+        return true;
+    }
+    return false;
+}
+
+template<typename T>
+std::string StringUtil::VectorToString(const std::vector<T>& vec)
+{
+    std::string str = "[ ";
+    if (!CanToString<T>()) {
+        return NOT_TOSTRING_SUPPORTED;
+    }
+    for (auto item : vec) {
+        str = str + std::to_string(item) + " ";
+    }
+    str += "]";
+    return str;
+}
+
 } // namespace Rosen
 } // namespace OHOS

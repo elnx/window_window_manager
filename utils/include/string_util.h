@@ -21,9 +21,17 @@
 
 namespace OHOS {
 namespace Rosen {
+const std::string NOT_TOSTRING_SUPPORTED = "not support to_string conversion";
+
 class StringUtil {
 public:
     static std::string Trim(std::string s);
+
+    template<typename T>
+    static std::string VectorToString(const std::vector<Type>& vec);
+
+    template<typename T>
+    static constexpr bool CanToString();
 
     static inline bool ConvertStringToInt32(const std::string& str, int32_t& num)
     {
