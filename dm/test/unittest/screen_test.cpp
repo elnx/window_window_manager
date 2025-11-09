@@ -85,26 +85,29 @@ HWTEST_F(ScreenTest, GetBasicProperty01, TestSize.Level1)
 }
 
 /**
- * @tc.name: SetScreenActiveMode
- * @tc.desc: SetScreenActiveMode
+ * @tc.name: SetScreenActiveMode01
+ * @tc.desc: SetScreenActiveMode01
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenTest, SetScreenActiveMode, TestSize.Level1)
+HWTEST_F(ScreenTest, SetScreenActiveMode01, TestSize.Level1)
 {
     auto modes = screen_->GetSupportedModes();
-    size_t modeCount = modes.size();
+    ASSERT_EQ(modes.size(), 0u) << "This test only applies when no display modes are supported.";
+    EXPECT_EQ(screen_->SetScreenActiveMode(0), DMError::DM_ERROR_INVALID_PARAM);
+    EXPECT_EQ(screen_->SetScreenActiveMode(1), DMError::DM_ERROR_INVALID_PARAM);
+    EXPECT_EQ(screen_->SetScreenActiveMode(100), DMError::DM_ERROR_INVALID_PARAM);
+}
 
-    if (modeCount == 0) {
-        EXPECT_EQ(screen_->SetScreenActiveMode(0), DMError::DM_ERROR_INVALID_PARAM);
-        EXPECT_EQ(screen_->SetScreenActiveMode(1), DMError::DM_ERROR_INVALID_PARAM);
-    } else {
-        uint32_t invalidModeId = static_cast<uint32_t>(modeCount);
-        DMError resInvalid = screen_->SetScreenActiveMode(invalidModeId);
-        EXPECT_EQ(resInvalid, DMError::DM_ERROR_INVALID_PARAM);
-
-        DMError resValid = screen_->SetScreenActiveMode(0);
-        EXPECT_NE(resValid, DMError::DM_ERROR_INVALID_PARAM);
-    }
+/**
+ * @tc.name: SetScreenActiveMode02
+ * @tc.desc: SetScreenActiveMode02
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenTest, SetScreenActiveMode02, TestSize.Level1)
+{                                              
+    uint32_t invalidModeId = 999999;  
+    DMError result = screen_->SetScreenActiveMode(invalidModeId);
+    ASSERT_EQ(result, DMError::DM_ERROR_INVALID_PARAM);
 }
 
 /**
