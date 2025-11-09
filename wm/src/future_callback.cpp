@@ -81,12 +81,12 @@ Rect FutureCallback::GetMoveWindowToGlobalDisplayAsyncResult(long timeoutMs)
 {
     return moveWindowToGlobalDisplayFuture_.GetResult(timeoutMs);
 }
-// LCOV_EXCL_STOP
 
 std::pair<OrientationInfo, OrientationInfo> FutureCallback::GetTargetOrientationResult(long timeoutMs)
 {
     return getTargetRotationFuture_.GetResult(timeoutMs);
 }
+// LCOV_EXCL_STOP
 
 RotationChangeResult FutureCallback::GetRotationResult(long timeoutMs)
 {

@@ -51,8 +51,8 @@ private:
     RunnableFuture<Rect> resizeFuture_{};
     RunnableFuture<Rect> moveToFuture_{};
     RunnableFuture<Rect> moveWindowToGlobalDisplayFuture_{};
-    RunnableFuture<OrientationInfo> getTargetRotationFuture_{};
-    RunnableFuture<std::pair<OrientationInfo, OrientationInfo>> getRotationResultFuture_{};
+    RunnableFuture<std::pair<OrientationInfo, OrientationInfo>> getTargetRotationFuture_{};
+    RunnableFuture<RotationChangeResult> getRotationResultFuture_{};
     RunnableFuture<int32_t> updateRectFuture_{};
 };
 } // namespace Rosen

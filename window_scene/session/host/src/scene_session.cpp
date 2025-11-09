@@ -9114,7 +9114,7 @@ WSError SceneSession::NotifyRotationProperty(uint32_t rotation, uint32_t width, 
             OrientationInfo info = { orientation, rect, avoidAreas };
 
             WSRect currentWsrect = session->GetSessionRect();
-            auto currentProperties = session->SetCurrentSystemBarPropertyForRotation();
+            auto currentProperties = session->GetCurrentSystemBarPropertyForRotation();
             std::map<AvoidAreaType, AvoidArea> currentAvoidAreas;
             uint32_t currentOrientation = 0;
             uint32_t currentRotation = static_cast<uint32_t>(session->GetCurrentRotation());
