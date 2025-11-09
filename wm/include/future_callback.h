@@ -38,9 +38,9 @@ public:
     void OnFirstValidRectUpdate(int32_t persistentId);
 
     // oriention
-    OrientationInfo GetTargetOrientationResult(long timeoutMs);
+    std::pair<OrientationInfo, OrientationInfo> GetTargetOrientationResult(long timeoutMs);
     void ResetGetTargetRotationLock();
-    WSError OnUpdateTargetOrientationInfo(OrientationInfo& info);
+    WSError OnUpdateTargetOrientationInfo(OrientationInfo& info, OrientationInfo& currentInfo);
 
     // rotation change
     RotationChangeResult GetRotationResult(long timeoutMs);
@@ -52,7 +52,7 @@ private:
     RunnableFuture<Rect> moveToFuture_{};
     RunnableFuture<Rect> moveWindowToGlobalDisplayFuture_{};
     RunnableFuture<OrientationInfo> getTargetRotationFuture_{};
-    RunnableFuture<RotationChangeResult> getRotationResultFuture_{};
+    RunnableFuture<std::pair<OrientationInfo, OrientationInfo>> getRotationResultFuture_{};
     RunnableFuture<int32_t> updateRectFuture_{};
 };
 } // namespace Rosen
