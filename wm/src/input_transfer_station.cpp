@@ -40,8 +40,8 @@ struct TouchPredictEvent {
     double y = 0;
 };
 
-using PredictAPI = void (*)(TouchPredictEvent input, double *xPredicted, double *yPredicted);
-PredictAPI g_defaultTouchPredict = [](TouchPredictEvent input, double *xPredicted, double *yPredicted) {
+using PredictAPI = void (*)(const TouchPredictEvent& input, double* xPredicted, double* yPredicted);
+PredictAPI g_defaultTouchPredict = [](const TouchPredictEvent& input, double* xPredicted, double* yPredicted) {
     *xPredicted = input.x;
     *yPredicted = input.y;
 };
@@ -50,6 +50,7 @@ PredictAPI g_touchPredictAlgo = g_defaultTouchPredict;
 void DoTouchPredict(std::shared_ptr<MMI::PointerEvent> pointerEvent)
 {
     if (pointerEvent == nullptr) {
+        TLOGE(WmsLogTag::WMS_INPUT_KEY_FLOW, "PointerEvent is nullptr");
         return;
     }
     auto pointerId = pointerEvent->GetPointerId();
@@ -145,8 +146,8 @@ void InputEventListener::HandleInputEvent(std::shared_ptr<MMI::PointerEvent> poi
             ",wid:%{public}u,ac:%{public}d", eventId++, pointerEvent->GetId(), windowId,
             pointerEvent->GetPointerAction());
     }
-    if (pointerEvent->GetSourceType() == MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN
-        && InputTransferStation::GetInstance().isTouchPredictorLoaded_) {
+    if (pointerEvent->GetSourceType() == MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN &&
+        InputTransferStation::GetInstance().isTouchPredictorLoaded_) {
         DoTouchPredict(pointerEvent);
     }
     auto channel = InputTransferStation::GetInstance().GetInputChannel(windowId);
@@ -203,13 +204,13 @@ void InputTransferStation::LoadTouchPredictor()
     }
     TLOGI(WmsLogTag::WMS_EVENT, "dlopen TouchPredictor success");
     touchPredictorHandle_.reset(handle);
-    g_touchPredictAlgo = reinterpret_cast<PredictAPI>(dlsym(handle, "TouchPredict"));
-    if (!g_touchPredictAlgo) {
+    PredictAPI touchPredictFunc = reinterpret_cast<PredictAPI>(dlsym(handle, "TouchPredict"));
+    if (!touchPredictFunc) {
         TLOGE(WmsLogTag::WMS_EVENT, "dlsym failed: %{public}s", dlerror());
-        g_touchPredictAlgo = g_defaultTouchPredict;
         touchPredictorHandle_.reset();
         return;
     }
+    g_touchPredictAlgo = touchPredictFunc;
     TLOGI(WmsLogTag::WMS_EVENT, "dlsym TouchPredict success");
 }
 
