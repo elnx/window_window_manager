@@ -199,6 +199,8 @@ HWTEST_F(InputTransferStationTest, OnInputEvent4, TestSize.Level1)
     listener->OnInputEvent(pointerEvent);
     pointerEvent = nullptr;
     listener->OnInputEvent(pointerEvent);
+    pointerEvent->SetSourceType(MMI::PointerEvent::SOURCE_TYPE_MOUSE);
+    listener->OnInputEvent(pointerEvent);
     auto channel = InputTransferStation::GetInstance().GetInputChannel(0);
     ASSERT_EQ(channel, nullptr);
 }
