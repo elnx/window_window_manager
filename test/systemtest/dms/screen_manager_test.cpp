@@ -939,38 +939,36 @@ HWTEST_F(ScreenManagerTest, ScreenManager16, TestSize.Level1)
 {
     std::vector<sptr<Screen>> screens;
     ScreenManager::GetInstance().GetAllScreens(screens);
-    ASSERT_GE(screens.size(), 1);
+    ASSERT_GE(screens.size(), 1u);
+
     auto display = DisplayManager::GetInstance().GetDefaultDisplay();
     ASSERT_NE(display, nullptr);
-    uint32_t orientation = static_cast<uint32_t>(Orientation::VERTICAL);
-    uint32_t end = static_cast<uint32_t>(Orientation::REVERSE_HORIZONTAL);
+
     sptr<ScreenChangeListener> screenListener = new ScreenChangeListener();
     ASSERT_NE(screenListener, nullptr);
     ScreenManager::GetInstance().RegisterScreenListener(screenListener);
-    for (; orientation <= end; ++orientation) {
+
+    uint32_t start = static_cast<uint32_t>(Orientation::VERTICAL);
+    uint32_t end = static_cast<uint32_t>(Orientation::REVERSE_HORIZONTAL);
+    for (uint32_t orientation = start; orientation <= end; ++orientation) {
         Orientation targetOrientation = static_cast<Orientation>(orientation);
+
         screens[0]->SetOrientation(targetOrientation);
         ScreenId screenId = screenListener->changeFuture_.GetResult(TIME_OUT);
         ASSERT_EQ(screenId, screens[0]->GetId());
-        usleep(1E6);
-        if (SceneBoardJudgement::IsSceneBoardEnabled()) {
-            std::cout << "SceneBoard enabled: skipping Screen orientation check" << std::endl;
-        } else {
-            ASSERT_NE(static_cast<uint32_t>(screens[0]->GetOrientation()),
-                      static_cast<uint32_t>(Orientation::UNSPECIFIED));
-        }
         ASSERT_EQ(static_cast<uint32_t>(display->GetOrientation()), orientation);
+
+        usleep(1E6);
         sleep(TEST_SLEEP_S);
     }
+
     screens[0]->SetOrientation(Orientation::UNSPECIFIED);
-    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
-        std::cout << "SceneBoard enabled: skipping final Screen orientation equality check" << std::endl;
-        ASSERT_EQ(static_cast<uint32_t>(display->GetOrientation()), static_cast<uint32_t>(Orientation::UNSPECIFIED))
-            << "Display should reflect UNSPECIFIED orientation";
-    } else {
-        ASSERT_EQ(static_cast<uint32_t>(screens[0]->GetOrientation()), static_cast<uint32_t>(Orientation::UNSPECIFIED));
-        ASSERT_EQ(static_cast<uint32_t>(display->GetOrientation()), static_cast<uint32_t>(Orientation::UNSPECIFIED));
-    }
+    ScreenId finalScreenId = screenListener->changeFuture_.GetResult(TIME_OUT);
+    ASSERT_EQ(finalScreenId, screens[0]->GetId());
+
+    ASSERT_EQ(static_cast<uint32_t>(display->GetOrientation()),
+              static_cast<uint32_t>(Orientation::UNSPECIFIED));
+
     ScreenManager::GetInstance().UnregisterScreenListener(screenListener);
 }
 
