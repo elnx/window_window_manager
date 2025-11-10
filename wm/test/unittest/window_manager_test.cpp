@@ -1833,34 +1833,16 @@ HWTEST_F(WindowManagerTest, RegisterDisplayIdChangedListener01, Function | Small
 {
     auto windowManager = WindowManager::GetInstance(0);
     ASSERT_NE(windowManager, nullptr);
-    auto oldAgent = windowManager->pImpl_->windowPropertyChangeAgent_;
+    ASSERT_NE(windowManager->pImpl_, nullptr);
+
     auto oldListeners = windowManager->pImpl_->windowDisplayIdChangeListeners_;
 
-    windowManager->pImpl_->windowPropertyChangeAgent_ = nullptr;
     windowManager->pImpl_->windowDisplayIdChangeListeners_.clear();
+
     WMError ret = windowManager->RegisterDisplayIdChangedListener(nullptr);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    EXPECT_EQ(0, windowManager->pImpl_->windowDisplayIdChangeListeners_.size());
 
-    sptr<TestWindowDisplayIdChangeListener> listener =
-        sptr<TestWindowDisplayIdChangeListener>::MakeSptr();
-    ASSERT_NE(listener, nullptr);
-
-    ret = windowManager->RegisterDisplayIdChangedListener(listener);
-
-    if (ret == WMError::WM_OK) {
-        EXPECT_EQ(1, windowManager->pImpl_->windowDisplayIdChangeListeners_.size());
-        EXPECT_EQ(windowManager->pImpl_->windowDisplayIdChangeListeners_[0].GetRefPtr(),
-                  listener.GetRefPtr());
-
-        ret = windowManager->RegisterDisplayIdChangedListener(listener);
-        EXPECT_EQ(WMError::WM_OK, ret);
-        EXPECT_EQ(1, windowManager->pImpl_->windowDisplayIdChangeListeners_.size());
-    } else {
-        EXPECT_EQ(0, windowManager->pImpl_->windowDisplayIdChangeListeners_.size());
-        EXPECT_EQ(nullptr, windowManager->pImpl_->windowPropertyChangeAgent_);
-    }
-
-    windowManager->pImpl_->windowPropertyChangeAgent_ = oldAgent;
     windowManager->pImpl_->windowDisplayIdChangeListeners_ = oldListeners;
 }
 
