@@ -185,8 +185,13 @@ HWTEST_F(InputTransferStationTest, OnInputEvent4, TestSize.Level1)
 {
     auto pointerEvent = MMI::PointerEvent::Create();
     pointerEvent->SetSourceType(MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN);
+    listener->OnInputEvent(pointerEvent);
+    pointerEvent->SetSourceType(MMI::PointerEvent::SOURCE_TYPE_MOUSE);
+    listener->OnInputEvent(pointerEvent);
     InputTransferStation::GetInstance().LoadTouchPredictor();
     InputTransferStation::GetInstance().LoadTouchPredictor();
+    listener->OnInputEvent(pointerEvent);
+    pointerEvent->SetSourceType(MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN);
     pointerEvent->SetPointerAction(static_cast<int32_t>(MMI::PointerEvent::POINTER_ACTION_DOWN));
     listener->OnInputEvent(pointerEvent);
     pointerEvent->SetPointerAction(static_cast<int32_t>(MMI::PointerEvent::POINTER_ACTION_MOVE));
