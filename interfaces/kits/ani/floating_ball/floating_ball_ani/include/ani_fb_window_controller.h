@@ -14,6 +14,8 @@
  */
 // kits\ani\floating_ball\floating_ball_ani\include\ani_fb_window_controller.h
 
+// code/foundation/window/window_manager/interfaces/kits/ani/floating_ball/floating_ball_ani/include/ani_fb_window_controller.h
+
 #ifndef ANI_FB_WINDOW_CONTROLLER_H
 #define ANI_FB_WINDOW_CONTROLLER_H
 
@@ -27,6 +29,7 @@
 #include "pixel_map_taihe_ani.h"
 #include "pixel_map.h"
 #include "ani_fb_window_utils.h"
+#include "ani_common_want.h"
 
 
 namespace OHOS {
@@ -48,23 +51,26 @@ class AniFbController {
         //     }
         //     return fbController_;
         // }
-
         ani_ref GetAniRef() { return aniRef_; }
         void SetAniRef(const ani_ref& aniRef) { aniRef_ = aniRef; }
         static void startFloatingBallAni(ani_env* env, ani_object obj, ani_long nativeObj, ani_object paramsInterface);
         static void updateFloatingBallAni(ani_env* env, ani_object obj, ani_long nativeObj, ani_object paramsInterface);
         static void stopFloatingBallAni(ani_env* env, ani_object obj, ani_long nativeObj);
-        static void getFloatingBallWindowInfoAni(ani_env* env, ani_object obj, ani_long nativeObj);
+        static ani_object getFloatingBallWindowInfoAni(ani_env* env, ani_object obj, ani_long nativeObj);
+        static void restoreMainWindowAni(ani_env* env, ani_object, ani_long nativeObj, ani_object want);
+
 
     private:
         enum class AniListenerType : uint32_t {
             STATE_CHANGE_CB,
             CLICK_CB,
         };
-
         void OnstartFloatingBallAni(ani_env* env, ani_object paramsInterface);
         void OnupdateFloatingBallAni(ani_env* env, ani_object paramsInterface);
         void OnstopFloatingBallAni();
+        ani_object OngetFloatingBallWindowInfoAni(ani_env* env);
+        ani_object CreateFloatingBallWindowInfoObject(ani_env* env, uint32_t& windowId);
+        void OnrestoreMainWindowAni(ani_env* env, ani_object want);
 
         sptr<FloatingBallController> fbController_ = nullptr;
         ani_ref aniRef_ = nullptr;

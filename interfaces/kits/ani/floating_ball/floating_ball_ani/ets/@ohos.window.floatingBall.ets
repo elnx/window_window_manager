@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-// kits\ani\floating_ball\floating_ball_ani\ets\@ohos.window.floatingBall.ets
+// code/foundation/window/window_manager/interfaces/kits/ani/floating_ball/floating_ball_ani/ets/@ohos.window.floatingBall.ets
 
 import type image from '@ohos.multimedia.image';
 import type Want from '@ohos.app.ability.Want';
@@ -40,10 +40,10 @@ export default namespace floatingBall {
     stopFloatingBall(): Promise<void>;
     getFloatingBallWindowInfo(): Promise<FloatingBallWindowInfo>;
     restoreMainWindow(want: Want): Promise<void>;
-    onClick(type: string, callback: Callback<void>): void;
-    offClick(type: string, callback?: Callback<void>): void;
-    onStateChange(type: string, callback: Callback<FloatingBallState>): void;
-    offStateChange(type: string, callback?: Callback<FloatingBallState>): void;
+    // onClick(callback: Callback<FloatingBallState>): void;
+    // offClick(callback?: Callback<FloatingBallState>): void;
+    // onStateChange(callback: Callback<FloatingBallState>): void;
+    // offStateChange(callback?: Callback<FloatingBallState>): void;
   }
 
   export native function fbControllerFinalizerCallback(nativeObj: long): void;
@@ -109,11 +109,12 @@ export default namespace floatingBall {
 
     native getFloatingBallWindowInfoNative(nativeObj: long): FloatingBallWindowInfo;
     public getFloatingBallWindowInfo(): Promise<FloatingBallWindowInfo> {
-        return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+        return new Promise<FloatingBallWindowInfo>((resolve: (value: FloatingBallWindowInfo) => void, reject: (error: BusinessError) => void): void => {
             console.info('[ANI][JS] begin');
             console.info('[ANI][JS] this.nativeObj =', JSON.stringify(this.nativeObj));
-            taskpool.execute((): void => {
-                this.getFloatingBallWindowInfoNative(this.nativeObj);
+            taskpool.execute((): FloatingBallWindowInfo => {
+                let res = this.getFloatingBallWindowInfoNative(this.nativeObj) as FloatingBallWindowInfo;
+                return res;
             }).then((ret: NullishType) :void => {
                 resolve(ret as FloatingBallWindowInfo);
             }).catch((err: NullishType) :void => {
@@ -121,7 +122,33 @@ export default namespace floatingBall {
             });
         });
     }
+
+    public native restoreMainWindowNative(nativeObj: long, want: Want): void;
+    public restoreMainWindow(want: Want): Promise<void> {
+        return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+            console.info('[ANI][ets] begin');
+            taskpool.execute((): void => {
+                console.info('[ANI][ets] want =', JSON.stringify(want));
+                console.info('[ANI][ets] this.nativeObj =', JSON.stringify(this.nativeObj));
+                this.restoreMainWindowNative(this.nativeObj, want);
+            }).then((ret: NullishType) :void => {
+                resolve(undefined);
+            }).catch((err: NullishType) :void => {
+                reject(err as BusinessError);
+            });
+        });
+    }
   }
+
+  export interface FloatingBallWindowInfo {
+    windowId: int;
+  }
+
+  export class FloatingBallWindowInfoInner implements FloatingBallWindowInfo{
+    windowId: int = 9999;
+    constructor(windowId: int) {this.windowId = windowId;}
+    // setWindowId(value: int){this.windowId = value;}
+}
 
   export interface FloatingBallConfiguration {
       context: BaseContext;
@@ -147,10 +174,6 @@ export default namespace floatingBall {
     STOPPED = 2,
   }
 
-  export interface FloatingBallWindowInfo {
-    windowId: number;
-  }
-
   export native function createSync(nativeObj: long, config: FloatingBallConfiguration): FloatingBallController;
   function create(config: FloatingBallConfiguration): Promise<FloatingBallController> {
     return new Promise<FloatingBallController>((resolve: (value: FloatingBallController) => void, reject: (error: BusinessError) => void ) => {
@@ -165,5 +188,18 @@ export default namespace floatingBall {
         });
     });
   }
+
+//   export class Want {
+//     bundleName?: string;
+//     abilityName?: string;
+//     uri?: string;
+//     type?: string;
+//     flags?: number;
+//     action?: string;
+//     parameters?: Record<string, Object>;
+//     entities?: Array<string>;
+//     moduleName?: string;
+//     readonly fds?: Record<string, number>;
+//   }
 
 }  // namespace floatingBall
