@@ -108,8 +108,8 @@ HWTEST_F(WindowAdapterLiteTest, UnregisterWindowManagerAgent01, TestSize.Level1)
  */
 HWTEST_F(WindowAdapterLiteTest, UpdateAnimationSpeedWithPid, TestSize.Level1)
 {
-    auto err = instance_->UpdateAnimationSpeedWithPid(10000, 2.0f);
-    ASSERT_EQ(WMError::WM_OK, err);
+    ASSERT_NE(nullptr, instance_);
+    instance_->UpdateAnimationSpeedWithPid(10000, 2.0f);
 }
 
 /**

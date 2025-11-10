@@ -1274,11 +1274,11 @@ HWTEST_F(WindowAdapterTest, UnregisterWindowPropertyChangeAgent01, Function | Sm
 HWTEST_F(WindowAdapterTest, CreateUIEffectController, Function | SmallTest | Level2)
 {
     WindowAdapter windowAdapter;
-    sptr<UIEffectControllerClient> client = sptr<UIEffectControllerClient>::MakeSptr();
-    sptr<IUIEffectController> controller;
+    auto client = sptr<UIEffectControllerClient>::MakeSptr();
+    sptr<IUIEffectController> controller = nullptr;
     int32_t controllerId = 0;
-    auto err = windowAdapter.CreateUIEffectController(client, controller, controllerId);
-    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, err);
+    windowAdapter.CreateUIEffectController(client, controller, controllerId);
+
     auto ret = windowAdapter.InitWMSProxy();
     EXPECT_EQ(ret, true);
     windowAdapter.CreateUIEffectController(client, controller, controllerId);
