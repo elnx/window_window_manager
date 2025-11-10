@@ -1343,6 +1343,11 @@ bool AniWindowUtils::SetDecorButtonStyleFromAni(ani_env* env, DecorButtonStyle& 
         decorButtonStyle.closeButtonRightMargin = static_cast<uint32_t>(closeButtonRightMargin);
         emptyParam = false;
     }
+    ani_int buttonIconSize;
+    if (ANI_OK == env->Object_GetPropertyByName_Int(decorStyle, "buttonIconSize", &buttonIconSize)) {
+        decorButtonStyle.buttonIconSize = static_cast<uint32_t>(buttonIconSize);
+        emptyParam = false;
+    }
     return !emptyParam;
 }
 
