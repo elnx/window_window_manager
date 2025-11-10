@@ -489,6 +489,7 @@ private:
     /**
      * keyboard
      */
+    WMError MoveAndResizeKeyboard(const KeyboardLayoutParams& params);
     bool IsLandscape(uint64_t screenId);
     void RegisterListenerForKeyboard();
 
