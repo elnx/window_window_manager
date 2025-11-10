@@ -450,7 +450,6 @@ HWTEST_F(ScreenTest, SetDefaultDensityDpi, TestSize.Level1)
     ASSERT_EQ(DMError::DM_ERROR_INVALID_PARAM, res);
     res = screen_->SetDefaultDensityDpi(100);
     ASSERT_NE(DMError::DM_ERROR_INVALID_PARAM, res) << "Valid DPI input should pass validation";
-    GTEST_LOG_(INFO) << "SetDefaultDensityDpi(100) returned: " << static_cast<int>(res);
 }
 
 /**
