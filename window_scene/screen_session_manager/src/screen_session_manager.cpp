@@ -974,26 +974,25 @@ void ScreenSessionManager::NotifyCaptureStatusChangedGlobal()
 
 void ScreenSessionManager::SetScreenCorrection()
 {
-    ScreenRotation screenRotation = ScreenRotation::ROTATION_0;
-    ScreenId screenId = SCREEN_ID_DEFAULT;
     std::ostringstream oss;
     if (g_foldScreenFlag) {
         if (FoldScreenStateInternel::IsSingleDisplayPocketFoldDevice()) {
-            screenRotation = static_cast<ScreenRotation>(ROTATION_90);
-            screenId = SCREEN_ID_MAIN;
+            auto ret = rsInterface_.SetScreenCorrection(SCREEN_ID_MAIN,
+                static_cast<ScreenRotation>(ROTATION_90));
+            oss << "main screenRotationOffSet: " << g_screenRotationOffSet << " ret value: " << ret;
         } else {
-            screenRotation = static_cast<ScreenRotation>(g_screenRotationOffSet);
-            screenId = SCREEN_ID_FULL;
+            auto ret = rsInterface_.SetScreenCorrection(SCREEN_ID_FULL,
+                static_cast<ScreenRotation>(g_screenRotationOffSet));
+            oss << "full screenRotationOffSet: " << g_screenRotationOffSet << " ret value: " << ret;
         }
     } else {
         std::vector<std::string> phyOffsets = FoldScreenStateInternel::GetPhyRotationOffset();
         int32_t phyOffset = static_cast<int32_t>(std::stoi(phyOffsets[0]));
-        screenRotation = ConvertOffsetToCorrectRotation(phyOffset);
+        ScreenRotation correctRotation = ConvertOffsetToCorrectRotation(phyOffset);
+        auto ret = rsInterface_.SetScreenCorrection(SCREEN_ID_DEFAULT, correctRotation);
+        oss << "phyOffset: " << phyOffset << " correctRotation value: " <<
+            static_cast<int32_t>(correctRotation) << " ret value: " << ret;
     }
-    auto rotationOffset = GetConfigCorrectionByDisplayMode(GetFoldDisplayMode());
-    auto rotation = (static_cast<int32_t>(screenRotation) + static_cast<int32_t>(rotationOffset)) % ROTATION_MOD;
-    auto ret = rsInterface_.SetScreenCorrection(screenId, static_cast<ScreenRotation>(rotation));
-    oss << "screenRotation: " << static_cast<int32_t>(screenRotation) << " ret value: " << ret;
     TLOGW(WmsLogTag::DMS, "%{public}s", oss.str().c_str());
     screenEventTracker_.RecordEvent(oss.str());
 }
@@ -8894,7 +8893,7 @@ void ScreenSessionManager::RefreshMirrorScreenRegion(ScreenId screenId)
 void ScreenSessionManager::NotifyDisplayModeChanged(FoldDisplayMode displayMode)
 {
     NotifyClientProxyUpdateFoldDisplayMode(displayMode);
-    SetScreenCorrection();
+    SetScreenLogicalCorrectionToRS(displayMode);
     ScreenSessionManagerAdapter::GetInstance().NotifyDisplayModeChanged(displayMode);
 #ifdef FOLD_ABILITY_ENABLE
     if (foldScreenController_ != nullptr && FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()) {
@@ -8904,6 +8903,29 @@ void ScreenSessionManager::NotifyDisplayModeChanged(FoldDisplayMode displayMode)
         }
     }
 #endif
+}
+
+void ScreenSessionManager::SetScreenLogicalCorrectionToRS(FoldDisplayMode displayMode)
+{
+    if (!CORRECTION_ENABLE) {
+        return;
+    }
+    sptr<ScreenSession> screenSession = GetScreenSession(SCREEN_ID_DEFAULT);
+    if (screenSession == nullptr) {
+        TLOGE(WmsLogTag::DMS, "screenSession is null");
+        return;
+    }
+    auto displayNode = screenSession->GetDisplayNode();
+    if (displayNode == nullptr) {
+        TLOGE(WmsLogTag::DMS, "displayNode is null");
+        return;
+    }
+    auto rotationOffset = GetConfigCorrectionByDisplayMode(displayMode);
+    uint32_t screenLogicalCorrection = (static_cast<uint32_t>(g_screenRotationOffSet) +
+        static_cast<uint32_t>(rotationOffset)) % ROTATION_MOD;
+    displayNode->SetScreenLogicalCorrection(static_cast<ScreenRotation>(screenLogicalCorrection));
+    TLOGE(WmsLogTag::DMS, "screenLogicalCorrection: %{public}d", screenLogicalCorrection);
+    RSTransactionAdapter::FlushImplicitTransaction(screenSession->GetRSUIContext());
 }
 
 void ScreenSessionManager::NotifyScreenMagneticStateChanged(bool isMagneticState)
