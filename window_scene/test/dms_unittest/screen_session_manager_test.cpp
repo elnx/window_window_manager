@@ -1413,12 +1413,29 @@ HWTEST_F(ScreenSessionManagerTest, UpdateDisplayHookInfo002, TestSize.Level1)
  */
 HWTEST_F(ScreenSessionManagerTest, GetDisplayHookInfo, Function | SmallTest | Level2)
 {
-    int32_t uid = 0;
-    DMHookInfo hookInfo{};
-    ASSERT_NO_FATAL_FAILURE(ssm_->GetDisplayHookInfo(uid, hookInfo));
-    SUCCEED() << "GetDisplayHookInfo completed successfully for uid=" << uid
-              << ". enableHookRotation_=" << hookInfo.enableHookRotation_
-              << ", rotation_=" << hookInfo.rotation_;
+    int32_t uid = 10086;
+    DMHookInfo hookInfo;
+    hookInfo.enableHookRotation_ = true;
+    hookInfo.rotation_ = false;
+    hookInfo.density_ = 2.5f;
+    hookInfo.width_ = 1920;
+    hookInfo.height_ = 1080;
+
+    ssm_->UpdateDisplayHookInfo(uid, true, hookInfo);
+
+    DMHookInfo actualInfo;
+    actualInfo.enableHookRotation_ = false;
+    actualInfo.rotation_ = true;
+    actualInfo.density_ = -1.0f;
+    actualInfo.width_ = -1;
+    actualInfo.height_ = -1;
+    ssm_->GetDisplayHookInfo(uid, actualInfo);
+
+    EXPECT_EQ(actualInfo.enableHookRotation_, hookInfo.enableHookRotation_);
+    EXPECT_EQ(actualInfo.rotation_, hookInfo.rotation_);
+    EXPECT_FLOAT_EQ(actualInfo.density_, hookInfo.density_);
+    EXPECT_EQ(actualInfo.width_, hookInfo.width_);
+    EXPECT_EQ(actualInfo.height_, hookInfo.height_);
 }
 
 /**
@@ -2220,18 +2237,16 @@ HWTEST_F(ScreenSessionManagerTest, SetScreenPrivacyWindowList, Function | SmallT
     LOG_SetCallback(MyLogCallback);
     MockAccesstokenKit::MockIsSystemApp(false);
     MockAccesstokenKit::MockIsSACalling(false);
+
     DisplayId invalidId = 999;
     std::vector<std::string> windowList{ "win0" };
-    auto& service = ScreenSessionManager::GetInstance();
-    service.SetScreenPrivacyWindowList(invalidId, windowList);
-    std::string expectedKeyword = "Permmission Denied";
+    ScreenSessionManager::GetInstance().SetScreenPrivacyWindowList(invalidId, windowList);
+
+    std::string expectedKeyword = "Permission Denied";
     bool found = (g_logMsg.find(expectedKeyword) != std::string::npos);
-    if (found) {
-        std::cout << "[PASS] Log contains expected permission denied message." << std::endl;
-    } else {
-        std::cout << "[FAIL] Expected log to contain \"" << expectedKeyword << "\", but got: " << g_logMsg << std::endl;
-    }
-    EXPECT_TRUE(found) << "Expected log to contain 'Permmission Denied'";
+    EXPECT_TRUE(found) << "Expected log to contain '" << expectedKeyword
+                       << "', but got: " << g_logMsg;
+
     MockAccesstokenKit::ChangeMockStateToInit();
     LOG_SetCallback(nullptr);
 }
