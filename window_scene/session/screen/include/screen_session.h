@@ -413,6 +413,10 @@ public:
     void ModifyScreenPropertyWithLock(float rotation, RRect bounds);
     ScreenId GetPhyScreenId();
     void SetPhyScreenId(ScreenId screenId);
+    bool GetSupportsFocus() const;
+    void SetSupportsFocus(bool focus);
+    bool GetSupportsInput() const;
+    void SetSupportsInput(bool input);
     void SetVprScaleRatio(float vprScaleRatio);
     float GetVprScaleRatio() const;
 

@@ -228,10 +228,6 @@ constexpr float POSITION_Z_LOW = 1.0f;
 const uint32_t FOLD_SCREEN_STATE_MACHINE_REF_COUNT = 1;
 const uint32_t SCREEN_STATE_MACHINE_REF_COUNT = 0;
 
-const int32_t SCREEN_FREEZE_MAX_COUNT = 30;
-const int32_t SCREEN_FREEZE_WAIT_MS = 1000;
-const int32_t SCREEN_UNFREEZE_MS = 100;
-
 // based on the bundle_util
 // LCOV_EXCL_START
 inline int32_t GetUserIdByCallingUid()
@@ -2931,7 +2927,6 @@ DMError ScreenSessionManager::SetResolution(ScreenId screenId, uint32_t width, u
         {}, DisplayStateChangeType::RESOLUTION_CHANGE);
     NotifyScreenChanged(screenSession->ConvertToScreenInfo(), ScreenChangeEvent::CHANGE_MODE);
     NotifyDisplayChanged(screenSession->ConvertToDisplayInfo(), DisplayChangeEvent::DISPLAY_SIZE_CHANGED);
-    SetScreenUnfreeze(screenId);
     return DMError::DM_OK;
 }
 
@@ -12887,33 +12882,6 @@ void ScreenSessionManager::DoAodExitAndSetPowerAllOff()
         SetRSScreenPowerStatusExt(screenId, ScreenPowerStatus::POWER_STATUS_OFF);
     }
 #endif
-}
-
-void ScreenSessionManager::SetScreenUnfreeze(ScreenId screenId)
-{
-    if (screenId == SCREEN_ID_INVALID) {
-        TLOGE(WmsLogTag::DMS, "invalid screenId");
-        return;
-    }
-    sptr<ScreenSession> screenSession = GetScreenSession(screenId);
-    if (screenSession == nullptr) {
-        TLOGE(WmsLogTag::DMS, "Get ScreenSession failed");
-        return;
-    }
-    std::thread unfreezeThread = std::thread([screenId, screenSession]() {
-        int32_t freezeCount = 0;
-        while (freezeCount < SCREEN_FREEZE_MAX_COUNT && !system::GetBoolParameter(BOOTEVENT_BOOT_COMPLETED, false)) {
-            // delay 1s to freeze again if not boot completed, avoid render_service unfreeze after 3s
-            std::this_thread::sleep_for(std::chrono::milliseconds(SCREEN_FREEZE_WAIT_MS));
-            screenSession->FreezeScreen(true);
-            freezeCount++;
-        }
-
-        // delay 100ms to wait boot animation destroy or layout finish.
-        std::this_thread::sleep_for(std::chrono::milliseconds(SCREEN_UNFREEZE_MS));
-        screenSession->FreezeScreen(false);
-    });
-    unfreezeThread.detach();
 }
 
 DMError ScreenSessionManager::CheckSetResolutionIsValid(ScreenId screenId, uint32_t width, uint32_t height,

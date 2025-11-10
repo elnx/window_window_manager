@@ -3073,6 +3073,26 @@ void ScreenSession::SetPhyScreenId(ScreenId screenId)
     phyScreenId_ = screenId;
 }
 
+bool ScreenSession::GetSupportsFocus() const
+{
+    return supportsFocus_.load();
+}
+
+void ScreenSession::SetSupportsFocus(bool focus)
+{
+    supportsFocus_.store(focus);
+}
+
+bool ScreenSession::GetSupportsInput() const
+{
+    return supportsInput_.load();
+}
+
+void ScreenSession::SetSupportsInput(bool input)
+{
+    supportsInput_.store(input);
+}
+
 void ScreenSession::SetVprScaleRatio(float vprScaleRatio)
 {
     vprScaleRatio_ = vprScaleRatio;

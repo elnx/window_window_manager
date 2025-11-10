@@ -460,7 +460,8 @@ DMError ScreenManagerLite::SetResolution(uint32_t width, uint32_t height, uint32
         return DMError::DM_ERROR_INVALID_PARAM;
     }
     // Calculate display density, Density = Dpi / 160.
-    float density = static_cast<float>(dpi) / 160; // 160 is the coefficient between density and dpi.
+    // 160 is the coefficient between density and dpi.
+    float density = static_cast<float>(dpi) / 160;
     ScreenId defaultId = 0;
     return SingletonContainer::Get<ScreenManagerAdapterLite>().SetResolution(defaultId, width, height, density);
 }
