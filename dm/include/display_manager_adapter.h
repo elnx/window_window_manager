@@ -149,8 +149,8 @@ public:
     virtual DMError GetAllScreenInfos(std::vector<sptr<ScreenInfo>>& screenInfos);
     virtual DMError MakeMirror(ScreenId mainScreenId, std::vector<ScreenId> mirrorScreenId, ScreenId& screenGroupId,
         const RotationOption& rotationOption = {Rotation::ROTATION_0, false});
-    virtual DMError MakeMirrorForRecord(std::vector<ScreenId>& mainScreenIds, std::vector<ScreenId>& mirrorScreenIds,
-        ScreenId& screenGroupId);
+    virtual DMError MakeMirrorForRecord(const std::vector<ScreenId>& mainScreenIds,
+        std::vector<ScreenId>& mirrorScreenIds, ScreenId& screenGroupId);
     virtual DMError MakeMirror(ScreenId mainScreenId, std::vector<ScreenId> mirrorScreenId, DMRect mainScreenRegion,
         ScreenId& screenGroupId);
     virtual DMError SetMultiScreenMode(ScreenId mainScreenId, ScreenId secondaryScreenId,
@@ -158,7 +158,7 @@ public:
     virtual DMError SetMultiScreenRelativePosition(MultiScreenPositionOptions mainScreenOptions,
         MultiScreenPositionOptions secondScreenOption);
     virtual DMError MakeExpand(std::vector<ScreenId> screenId, std::vector<Point> startPoint, ScreenId& screenGroupId);
-    virtual DMError StopMirror(const std::vector<ScreenId>& mirrorScreenIds);
+    virtual DMError StopMirror(std::vector<ScreenId>& mirrorScreenIds);
     virtual DMError StopExpand(const std::vector<ScreenId>& expandScreenIds);
     virtual DMError DisableMirror(bool disableOrNot);
     virtual void RemoveVirtualScreenFromGroup(std::vector<ScreenId>);

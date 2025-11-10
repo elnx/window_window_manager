@@ -198,8 +198,8 @@ public:
         ScreenId& screenGroupId, const RotationOption& rotationOption = {Rotation::ROTATION_0, false},
         bool forceMirror = false) { return DMError::DM_OK; }
 
-    virtual DMError MakeMirrorForRecord(std::vector<ScreenId>& mainScreenIds, std::vector<ScreenId>& mirrorScreenIds,
-        ScreenId &screenGroupId)
+    virtual DMError MakeMirrorForRecord(const std::vector<ScreenId>& mainScreenIds,
+        std::vector<ScreenId>& mirrorScreenIds, ScreenId &screenGroupId)
     {
         return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
     }
@@ -211,7 +211,7 @@ public:
         MultiScreenPositionOptions secondScreenOption) { return DMError::DM_OK; }
     virtual DMError MakeExpand(std::vector<ScreenId> screenId, std::vector<Point> startPoints,
         ScreenId& screenGroupId) { return DMError::DM_OK; }
-    virtual DMError StopMirror(const std::vector<ScreenId>& mirrorScreenIds) { return DMError::DM_OK; }
+    virtual DMError StopMirror(std::vector<ScreenId>& mirrorScreenIds) { return DMError::DM_OK; }
     virtual DMError DisableMirror(bool disableOrNot) { return DMError::DM_ERROR_INVALID_PERMISSION; }
     virtual DMError StopExpand(const std::vector<ScreenId>& expandScreenIds) { return DMError::DM_OK; }
     virtual void RemoveVirtualScreenFromGroup(std::vector<ScreenId> screens) {}

@@ -884,7 +884,7 @@ DMError ScreenManagerAdapter::MakeMirror(ScreenId mainScreenId, std::vector<Scre
     return ConvertToDMError(errCode, dmError);
 }
 
-DMError ScreenManagerAdapter::MakeMirrorForRecord(std::vector<ScreenId>& mainScreenIds,
+DMError ScreenManagerAdapter::MakeMirrorForRecord(const std::vector<ScreenId>& mainScreenIds,
     std::vector<ScreenId>& mirrorScreenIds, ScreenId& screenGroupId)
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
@@ -933,7 +933,7 @@ DMError ScreenManagerAdapter::SetMultiScreenRelativePosition(MultiScreenPosition
     return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
 }
 
-DMError ScreenManagerAdapter::StopMirror(const std::vector<ScreenId>& mirrorScreenIds)
+DMError ScreenManagerAdapter::StopMirror(std::vector<ScreenId>& mirrorScreenIds)
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 

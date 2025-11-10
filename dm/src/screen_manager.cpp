@@ -501,11 +501,13 @@ DMError ScreenManager::MakeMirror(ScreenId mainScreenId, std::vector<ScreenId> m
     return ret;
 }
 
-DMError ScreenManager::MakeMirrorForRecord(std::vector<ScreenId>& mainScreenIds,
+DMError ScreenManager::MakeMirrorForRecord(const std::vector<ScreenId>& mainScreenIds,
     std::vector<ScreenId>& mirrorScreenIds, ScreenId& screenGroupId)
 {
-    std::string mainScreenIdsStr = StringUtil::VectorToString(mainScreenIds);
-    TLOGI(WmsLogTag::DMS, "Make mirror for screens: %{public}s", mainScreenIdsStr.c_str());
+    std::string mainScreenIdsStr = "";
+    if (!StringUtil::VectorToString(mainScreenIds, mainScreenIdsStr)) {
+        TLOGI(WmsLogTag::DMS, "Make mirror for screens: %{public}s", mainScreenIdsStr.c_str());
+    }
     if (mirrorScreenIds.size() > MAX_SCREEN_SIZE) {
         TLOGW(WmsLogTag::DMS, "Make Mirror failed. MirrorScreenId size bigger than %{public}u.", MAX_SCREEN_SIZE);
         return DMError::DM_ERROR_INVALID_PARAM;
@@ -580,7 +582,7 @@ DMError ScreenManager::StopExpand(const std::vector<ScreenId>& expandScreenIds)
     return SingletonContainer::Get<ScreenManagerAdapter>().StopExpand(expandScreenIds);
 }
 
-DMError ScreenManager::StopMirror(const std::vector<ScreenId>& mirrorScreenIds)
+DMError ScreenManager::StopMirror(std::vector<ScreenId>& mirrorScreenIds)
 {
     TLOGD(WmsLogTag::DMS, "Stop mirror");
     if (mirrorScreenIds.empty()) {

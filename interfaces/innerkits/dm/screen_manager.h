@@ -121,8 +121,8 @@ public:
      * @param screenGroupId Screen group id.
      * @return DM_OK means make mirror success, others means make mirror failed.
      */
-    DMError MakeMirrorForRecord(std::vector<ScreenId>& mainScreenIds, std::vector<ScreenId>& mirrorScreenIds,
-        ScreenId& screenGroupId);
+    DMError MakeMirrorForRecord(const std::vector<ScreenId>& mainScreenIds,
+        std::vector<ScreenId>& mirrorScreenIds, ScreenId& screenGroupId);
 
     /**
      * @brief Make screen as mirror-screen for region of main screen.
@@ -200,7 +200,7 @@ public:
      * @param mirrorScreenIds Mirror screen ids.
      * @return DM_OK means stop mirror success, others means stop mirror failed.
      */
-    DMError StopMirror(const std::vector<ScreenId>& mirrorScreenIds);
+    DMError StopMirror(std::vector<ScreenId>& mirrorScreenIds);
 
     /**
      * @brief Disable/enable global mirror screen.

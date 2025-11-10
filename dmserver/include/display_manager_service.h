@@ -100,7 +100,7 @@ public:
     DMError MakeMirror(ScreenId mainScreenId, std::vector<ScreenId> mirrorScreenIds, ScreenId& screenGroupId);
     DMError MakeExpand(std::vector<ScreenId> screenId, std::vector<Point> startPoints,
         ScreenId& screenGroupId);
-    DMError StopMirror(const std::vector<ScreenId>& mirrorScreenIds);
+    DMError StopMirror(std::vector<ScreenId>& mirrorScreenIds);
     DMError StopExpand(const std::vector<ScreenId>& expandScreenIds);
     void RemoveVirtualScreenFromGroup(std::vector<ScreenId> screens);
     sptr<ScreenInfo> GetScreenInfoById(ScreenId screenId);

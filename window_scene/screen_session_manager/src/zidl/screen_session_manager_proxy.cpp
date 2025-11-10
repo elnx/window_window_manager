@@ -1438,7 +1438,7 @@ DMError ScreenSessionManagerProxy::MakeMirror(ScreenId mainScreenId, std::vector
     return ret;
 }
 
-DMError ScreenSessionManagerProxy::MakeMirrorForRecord(std::vector<ScreenId>& mainScreenIds,
+DMError ScreenSessionManagerProxy::MakeMirrorForRecord(const std::vector<ScreenId>& mainScreenIds,
     std::vector<ScreenId>& mirrorScreenIds, ScreenId& screenGroupId)
 {
     TLOGW(WmsLogTag::DMS, "SCB: ENTER");
@@ -1574,7 +1574,7 @@ DMError ScreenSessionManagerProxy::SetMultiScreenRelativePosition(MultiScreenPos
     return ret;
 }
 
-DMError ScreenSessionManagerProxy::StopMirror(const std::vector<ScreenId>& mirrorScreenIds)
+DMError ScreenSessionManagerProxy::StopMirror(std::vector<ScreenId>& mirrorScreenIds)
 {
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {

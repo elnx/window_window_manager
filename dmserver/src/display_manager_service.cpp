@@ -569,7 +569,7 @@ DMError DisplayManagerService::MakeMirror(ScreenId mainScreenId, std::vector<Scr
     return DMError::DM_OK;
 }
 
-DMError DisplayManagerService::StopMirror(const std::vector<ScreenId>& mirrorScreenIds)
+DMError DisplayManagerService::StopMirror(std::vector<ScreenId>& mirrorScreenIds)
 {
     if (!Permission::IsSystemCalling() && !Permission::IsStartByHdcd()) {
         TLOGE(WmsLogTag::DMS, "stop mirror permission denied!");
