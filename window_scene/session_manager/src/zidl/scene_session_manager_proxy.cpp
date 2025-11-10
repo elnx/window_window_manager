@@ -2822,7 +2822,8 @@ WMError SceneSessionManagerProxy::ConvertToRelativeCoordinateExtended(
         return WMError::WM_ERROR_IPC_FAILED;
     }
     if (!data.WriteInt32(rect.posX_) || !data.WriteInt32(rect.posY_) ||
-        !data.WriteUint32(rect.width_) || !data.WriteUint32(rect.height_)) {
+        !data.WriteUint32(rect.width_) || !data.WriteUint32(rect.height_) ||
+        !data.WriteUint64(newDisplayId)) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to write rect");
         return WMError::WM_ERROR_IPC_FAILED;
     }
@@ -2849,7 +2850,7 @@ WMError SceneSessionManagerProxy::ConvertToRelativeCoordinateExtended(
         return WMError::WM_ERROR_IPC_FAILED;
     }
     newRect = {posX, posY, width, height};
-    uint64_t displayId = 0;
+    uint64_t displayId;
     if (!reply.ReadUint64(displayId)) {
         TLOGE(WmsLogTag::WMS_MULTI_WINDOW, "Failed to read displayId");
         return WMError::WM_ERROR_IPC_FAILED;
