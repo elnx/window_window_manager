@@ -82,6 +82,7 @@ public:
     static void Rotate(ani_env* env, ani_object obj, ani_long nativeObj, ani_object rotateOptions);
     static void SetShadow(ani_env* env, ani_object obj, ani_long nativeObj, ani_double radius,
         ani_string color, ani_object offsetX, ani_object offsetY);
+    static void SetCornerRadius(ani_env* env, ani_object obj, ani_long nativeObj, ani_double cornerRadius);
     static void Finalizer(ani_env* env, ani_long nativeObj);
     static void SetContentAspectRatio(ani_env* env, ani_object obj, ani_long nativeObj,
                                       ani_double ratio, ani_boolean isPersistent, ani_boolean needUpdateRect);
@@ -103,6 +104,8 @@ public:
     static bool IsMainWindowFullScreenAcrossDisplays(ani_env* env, ani_object obj, ani_long nativeObj);
     static void SetWindowShadowEnabled(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean enable);
     static bool IsImmersiveLayout(ani_env* env, ani_object obj, ani_long nativeObj);
+    static ani_object GetTransitionController(ani_env* env, ani_object obj, ani_long nativeObj);
+    static void KeepKeyboardOnFocus(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean keepKeyboardFlag);
 
     ani_ref GetParentWindow(ani_env* env);
     void SetParentWindow(ani_env* env, ani_int windowId);
@@ -180,6 +183,7 @@ private:
     void OnTranslate(ani_env* env, ani_object translateOptions);
     void OnRotate(ani_env* env, ani_object rotateOptions);
     void OnSetShadow(ani_env* env, ani_double radius, ani_string color, ani_object offsetX, ani_object offsetY);
+    void OnSetCornerRadius(ani_env* env, ani_double cornerRadius);
     static bool ParseScaleOption(ani_env* env, ani_object scaleOptions, Transform& trans);
     static bool ParseTranslateOption(ani_env* env, ani_object translateOptions, Transform& trans);
     static bool ParseRotateOption(ani_env* env, ani_object rotateOptions, Transform& trans);
@@ -202,6 +206,7 @@ private:
     bool OnIsMainWindowFullScreenAcrossDisplays(ani_env* env);
     void OnSetWindowShadowEnabled(ani_env* env, ani_boolean enable);
     bool OnIsImmersiveLayout(ani_env* env);
+    void OnKeepKeyboardOnFocus(ani_env* env, ani_boolean keepKeyboardFlag);
 
     /*
      * Window Layout
@@ -214,12 +219,15 @@ private:
     /*
      * Window animation
      */
+    WmErrorCode CreateTransitionController(ani_env* env, ani_object obj);
+    ani_object OnGetTransitionController(ani_env* env, ani_object obj);
     void OnSetWindowTransitionAnimation(ani_env* env, ani_enum_item transitionType, ani_object animation);
     ani_object OnGetWindowTransitionAnimation(ani_env* env, ani_enum_item transitionType);
 
     sptr<Window> windowToken_ = nullptr;
     std::unique_ptr<AniWindowRegisterManager> registerManager_ = nullptr;
     ani_ref aniRef_ = nullptr;
+    ani_object aniTransControllerObj_ = nullptr;
 };
 
 /* window obj stored in ANI */
