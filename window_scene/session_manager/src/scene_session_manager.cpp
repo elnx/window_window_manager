@@ -7589,8 +7589,7 @@ sptr<SceneSession> SceneSessionManager::GetNextFocusableSession(DisplayId displa
             return false;
         }
         auto currentSessionDisplayId = session->GetDisplayId();
-        if (windowFocusController_->GetDisplayGroupId(currentSessionDisplayId) !=
-            displayGroupId) {
+        if (windowFocusController_->GetDisplayGroupId(currentSessionDisplayId) != displayGroupId) {
             return false;
         }
         if (session->GetForceHideState() != ForceHideState::NOT_HIDDEN) {
@@ -7599,11 +7598,7 @@ sptr<SceneSession> SceneSessionManager::GetNextFocusableSession(DisplayId displa
         }
         if (preFocusedSessionFound && session->CheckFocusable() &&
             session->IsVisibleNotBackground() && IsParentSessionVisible(session)) {
-            if (session->GetWindowType() != WindowType::WINDOW_TYPE_DESKTOP) {
-                nextFocusableSession = session;
-                return true;
-            }
-            if (currentSessionDisplayId == displayId) {
+            if (session->GetWindowType() != WindowType::WINDOW_TYPE_DESKTOP || currentSessionDisplayId == displayId) {
                 nextFocusableSession = session;
                 return true;
             }
