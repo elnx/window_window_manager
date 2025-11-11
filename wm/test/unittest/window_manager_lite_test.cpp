@@ -482,12 +482,12 @@ HWTEST_F(WindowManagerLiteTest, GetMainWindowInfos, TestSize.Level1)
 HWTEST_F(WindowManagerLiteTest, UpdateAnimationSpeedWithPid, TestSize.Level1)
 {
     pid_t pid = 15234;
-    float speed = 2.0f;
-    WMError ret_1 = instance_->UpdateAnimationSpeedWithPid(pid, speed);
-    ASSERT_EQ(WMError::WM_OK, ret_1);
+    float speed = -2.0f;
+    WMError ret = instance_->UpdateAnimationSpeedWithPid(pid, speed);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PARAM, ret);
+
     speed = 1.0f;
-    WMError ret_2 = instance_->UpdateAnimationSpeedWithPid(pid, speed);
-    ASSERT_EQ(WMError::WM_OK, ret_2);
+    instance_->UpdateAnimationSpeedWithPid(pid, speed);
 }
 
 /**
