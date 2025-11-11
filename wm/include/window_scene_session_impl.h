@@ -477,8 +477,6 @@ private:
     void UpdateDefaultStatusBarColor();
     bool userLimitsSet_ = false;
     bool forceLimits_ = false;
-    bool enableDefaultAnimation_ = true;
-    sptr<IAnimationTransitionController> animationTransitionController_;
     uint32_t setSameSystembarPropertyCnt_ = 0;
     std::atomic<uint32_t> getAvoidAreaCnt_ = 0;
     std::atomic<bool> enableImmersiveMode_ = false;
@@ -498,6 +496,14 @@ private:
     WMError MoveAndResizeKeyboard(const KeyboardLayoutParams& params);
     bool IsLandscape(uint64_t screenId);
     void RegisterListenerForKeyboard();
+
+    /*
+     * Window Animation
+     */
+    bool enableDefaultAnimation_ = true;
+    static std::mutex transitionControllerMutex_;
+    std::vector<sptr<IAnimationTransitionController>> animationTransitionControllers_;
+    void CustomHideAnimation();
 
     /*
      * Gesture Back
