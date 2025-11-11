@@ -527,22 +527,23 @@ HWTEST(MockSessionManagerServiceTest, NotifyWMSConnectionChangedToClient, TestSi
     MockMockSessionManagerService mockMockSms;
 
     // branch 1
+    EXPECT_CALL(mockMockSms, GetSessionManagerServiceInner(_)).WillOnce(Return(nullptr));
+    mockMockSms.NotifyWMSConnectionChangedToClient(wmsUserId, screenId, isConnnected, isLite);
+    EXPECT_TRUE(g_errLog.find("sessionManagerService is null") != std::string::npos);
+
+    // branch 2
+    EXPECT_CALL(mockMockSms, GetSessionManagerServiceInner(_)).WillOnce(Return(service));
     mockMockSms.systemAppRecoverListenerMap_.clear();
     mockMockSms.NotifyWMSConnectionChangedToClient(wmsUserId, screenId, isConnnected, isLite);
     EXPECT_TRUE(g_errLog.find("systemAppSmsRecoverListenerMap is null") != std::string::npos);
 
-    // branch 2
-    EXPECT_CALL(mockMockSms, GetSessionManagerServiceInner(_)).WillOnce(Return(nullptr));
+    // branch 3
+    EXPECT_CALL(mockMockSms, GetSessionManagerServiceInner(_)).WillOnce(Return(service));
     SMSRecoverListenerMap testMap;
     sptr<ISessionManagerServiceRecoverListener> listener = iface_cast<ISessionManagerServiceRecoverListener>(service);
     testMap[0] = listener;
     mockMockSms.systemAppRecoverListenerMap_[screenId] = testMap;
 
-    mockMockSms.NotifyWMSConnectionChangedToClient(wmsUserId, screenId, isConnnected, isLite);
-    EXPECT_TRUE(g_errLog.find("sessionManagerService is null") != std::string::npos);
-
-    // branch 3
-    EXPECT_CALL(mockMockSms, GetSessionManagerServiceInner(_)).WillOnce(Return(service));
     mockMockSms.NotifyWMSConnectionChangedToClient(wmsUserId, screenId, isConnnected, isLite);
     EXPECT_TRUE(g_errLog.find("Call OnWMSConnectionChanged") != std::string::npos);
 
