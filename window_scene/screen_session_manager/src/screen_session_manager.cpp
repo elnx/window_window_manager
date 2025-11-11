@@ -1062,7 +1062,7 @@ void ScreenSessionManager::OnScreenChangeDefault(ScreenId screenId, ScreenEvent 
             return;
         }
     }
-    SetScreenLogicalCorrectionToRS(GetDisplayMode());
+    SetScreenLogicalCorrectionToRS(GetFoldDisplayMode());
     OnFoldScreenChange(screenSession);
     if (screenEvent == ScreenEvent::CONNECTED) {
         connectScreenNumber_ ++;
