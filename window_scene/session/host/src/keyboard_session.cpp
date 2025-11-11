@@ -603,7 +603,7 @@ void KeyboardSession::RestoreCallingSession(uint32_t callingId, const std::share
     callingSession->SetOriPosYBeforeRaisedByKeyboard(0); // 0: default value
 }
 
-void KeyboardSession::NotifySessionRectChange(const WSRect& rect,
+void KeyboardSession::HandleKeyboardMoveDragEnd(const WSRect& rect,
     SizeChangeReason reason, DisplayId displayId, const RectAnimationConfig& rectAnimationConfig)
 {
     PostTask([weakThis = wptr(this), rect, reason, displayId, rectAnimationConfig, where = __func__] {
