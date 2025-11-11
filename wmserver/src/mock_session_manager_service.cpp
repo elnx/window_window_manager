@@ -356,6 +356,7 @@ ErrCode MockSessionManagerService::RegisterSMSRecoverListener(const sptr<IRemote
     if (clientUserId == SYSTEM_USERID) {
         // When SYSTEM_USERID calling and userId is INVALID_USER_ID, set userId to defaultWMSUserId_
         if (userId == INVALID_USER_ID) {
+            TLOGI(WmsLogTag::WMS_MULTI_USER, "use default wmsUserId: %{public}d", defaultWMSUserId_);
             userId = defaultWMSUserId_;
         }
         auto ret = GetForegroundOsAccountDisplayId(userId, displayId);
@@ -421,14 +422,13 @@ ErrCode MockSessionManagerService::UnregisterSMSRecoverListener(int32_t userId, 
         TLOGE(WmsLogTag::WMS_RECOVER, "illegal clientUserId: %{public}d", clientUserId);
         return ERR_INVALID_VALUE;
     }
-
     DisplayId displayId = DISPLAY_ID_INVALID;
-    // SYSTEM_USERID calling and userId is INVALID_USER_ID, set userId to defaultWMSUserId_
-    if (clientUserId == SYSTEM_USERID && userId == INVALID_USER_ID) {
-        userId = defaultWMSUserId_;
-        TLOGI(WmsLogTag::WMS_MULTI_USER, "use defaultWMSUserId_, userId: %{public}d", userId);
-    }
-    if (clientUserId == SYSTEM_USERID && userId != INVALID_USER_ID) {
+    if (clientUserId == SYSTEM_USERID) {
+        // When SYSTEM_USERID calling and userId is INVALID_USER_ID, set userId to defaultWMSUserId_
+        if (userId == INVALID_USER_ID) {
+            TLOGI(WmsLogTag::WMS_MULTI_USER, "use default wmsUserId: %{public}d", defaultWMSUserId_);
+            userId = defaultWMSUserId_;
+        }
         auto ret = GetForegroundOsAccountDisplayId(userId, displayId);
         if (ret != ERR_OK) {
             return ret;
@@ -436,6 +436,7 @@ ErrCode MockSessionManagerService::UnregisterSMSRecoverListener(int32_t userId, 
     } else {
         displayId = DEFAULT_SCREEN_ID;
     }
+
     int32_t pid = IPCSkeleton::GetCallingRealPid();
     UnregisterSMSRecoverListenerInner(clientUserId, displayId, pid, isLite);
     return ERR_OK;
