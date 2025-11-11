@@ -8972,14 +8972,21 @@ void ScreenSessionManager::NotifyBrightnessInfoChanged(ScreenId rsId, const Brig
     }
     ScreenId logicalScreenId = smsScreenId;
     {
+        bool checkRsId = true;
         std::lock_guard<std::recursive_mutex> lock(screenSessionMapMutex_);
         for (const auto& iter : screenSessionMap_) {
             auto session = iter.second;
+            if (rsId == session->rsId_) {
+                checkRsId = false;
+            }
             if (session != nullptr && session->GetPhyScreenId() == rsId) {
                 logicalScreenId = session->GetScreenId();
                 TLOGI(WmsLogTag::DMS, "transform rsId %{public}" PRIu64"to logicalScreenId %{public}" PRIu64" ", rsId, logicalScreenId);
                 break;
             }
+        }
+        if (checkRsId) {
+            return;
         }
     }
     
