@@ -63,7 +63,7 @@ void WindowManagerAgent::NotifyWaterMarkFlagChangedResult(bool showWaterMark)
 }
 
 void WindowManagerAgent::UpdateVisibleWindowNum(
-    const std::vector<VisibleWindowNumInfo>& visibleWindowNumInfo)
+    const std::vector<VisibleWindowNumInfo>& visibleWindowNumInfo)  
 {
     SingletonContainer::Get<WindowManager>().UpdateVisibleWindowNum(visibleWindowNumInfo);
 }
@@ -77,7 +77,7 @@ void WindowManagerAgent::NotifyWindowStyleChange(WindowStyleType type)
 {
     SingletonContainer::Get<WindowManager>().NotifyWindowStyleChange(type);
 }
-
+   
 void WindowManagerAgent::NotifyWindowSystemBarPropertyChange(
     WindowType type, const SystemBarProperty& systemBarProperty)
 {
