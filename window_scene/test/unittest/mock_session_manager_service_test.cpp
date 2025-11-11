@@ -285,7 +285,7 @@ HWTEST(MockSessionManagerServiceTest, UnregisterSMSRecoverListener01, TestSize.L
     EXPECT_EQ(resultCode, ERR_OK);
 
     EXPECT_CALL(mockMockSms, GetUserIdByCallingUid()).Times(1).WillOnce(Return(0));
-    std::map<int32_t, sptr<ISessionManagerServiceRecoverListener>> systemAppSmsRecoverListenerMap;
+    SMSRecoverListenerMap systemAppSmsRecoverListenerMap;
     systemAppSmsRecoverListenerMap[999090] = nullptr;
     mockMockSms.systemAppRecoverListenerMap_[0] = systemAppSmsRecoverListenerMap;
     resultCode = mockMockSms.UnregisterSMSRecoverListener(userId, false);
@@ -354,7 +354,7 @@ HWTEST(MockSessionManagerServiceTest, UnregisterSMSRecoverListener02, TestSize.L
     ErrCode resultCode = mockMockSms.UnregisterSMSRecoverListener(userId, true);
     EXPECT_EQ(resultCode, ERR_OK);
 
-    std::map<int32_t, sptr<ISessionManagerServiceRecoverListener>> systemAppSmsLiteRecoverListenerMap;
+    SMSRecoverListenerMap systemAppSmsLiteRecoverListenerMap;
     systemAppSmsLiteRecoverListenerMap[999090] = nullptr;
     mockMockSms.systemAppSmsLiteRecoverListenerMap_[0] = systemAppSmsLiteRecoverListenerMap;
     EXPECT_CALL(mockMockSms, GetUserIdByCallingUid()).Times(1).WillOnce(Return(0));
