@@ -8932,7 +8932,7 @@ void ScreenSessionManager::SetScreenLogicalCorrectionToRS(FoldDisplayMode displa
     uint32_t screenLogicalCorrection = (static_cast<uint32_t>(screenRotation) +
         static_cast<uint32_t>(rotationOffset)) % ROTATION_MOD;
     displayNode->SetScreenLogicalCorrection(static_cast<ScreenRotation>(screenLogicalCorrection));
-    TLOGE(WmsLogTag::DMS, "screenLogicalCorrection: %{public}d", screenLogicalCorrection);
+    TLOGI(WmsLogTag::DMS, "screenLogicalCorrection: %{public}d", screenLogicalCorrection);
     RSTransactionAdapter::FlushImplicitTransaction(screenSession->GetRSUIContext());
 }
 
