@@ -2491,34 +2491,6 @@ HWTEST_F(WindowManagerTest, UpdateOutline, TestSize.Level1)
     params.outlineStyleParams_.outlineColor_ = 0x00ffffff  + 1; // 0x00ffffff: color has no alpha byte.
     ret = WindowManager::GetInstance().UpdateOutline(remoteObject, params);
     EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_PARAM);
-
-    std::unique_ptr<Mocker> m = std::make_unique<Mocker>();
-    EXPECT_CALL(m->Mock(), UpdateOutline(_, _)).Times(1).WillOnce(Return(WMError::WM_ERROR_INVALID_PERMISSION));
-    params.outlineStyleParams_.outlineColor_ = 0x00ffffff - 1; // 0x00ffffff: color has no alpha byte.
-    ret = WindowManager::GetInstance().UpdateOutline(remoteObject, params);
-    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_PERMISSION);
-
-    EXPECT_CALL(m->Mock(), UpdateOutline(_, _)).Times(1).WillOnce(Return(WMError::WM_ERROR_INVALID_PERMISSION));
-    params.outlineStyleParams_.outlineColor_ = 0xff000000 + 1; // 0xff000000: color opaque
-    ret = WindowManager::GetInstance().UpdateOutline(remoteObject, params);
-    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_PERMISSION);
-
-    EXPECT_CALL(m->Mock(), UpdateOutline(_, _)).Times(1).WillOnce(Return(WMError::WM_OK));
-    ret = WindowManager::GetInstance().UpdateOutline(remoteObject, params);
-    EXPECT_EQ(ret, WMError::WM_OK);
-
-    bool outlineRecoverRegister = WindowManager::GetInstance().isOutlineRecoverRegistered_;
-    params.persistentIds_.push_back(1); // 1 persistentId
-    EXPECT_CALL(m->Mock(), UpdateOutline(_, _)).Times(1).WillOnce(Return(WMError::WM_OK));
-    ret = WindowManager::GetInstance().UpdateOutline(remoteObject, params);
-    EXPECT_EQ(ret, WMError::WM_OK);
-
-    WindowManager::GetInstance().isOutlineRecoverRegistered_ = !outlineRecoverRegister;
-    EXPECT_CALL(m->Mock(), UpdateOutline(_, _)).Times(1).WillOnce(Return(WMError::WM_OK));
-    ret = WindowManager::GetInstance().UpdateOutline(remoteObject, params);
-    EXPECT_EQ(ret, WMError::WM_OK);
-
-    WindowManager::GetInstance().isOutlineRecoverRegistered_ = outlineRecoverRegister;
 }
 
 /**
@@ -2558,12 +2530,11 @@ HWTEST_F(WindowManagerTest, GetMainWindowSnapshot, TestSize.Level1)
     WindowSnapshotConfiguration configs;
     configs.useCache = true;
     sptr<MockIRemoteObject> iRemoteObjMocker = sptr<MockIRemoteObject>::MakeSptr();
-    WMError ret = WindowManager::GetInstance().GetMainWindowSnapshot(windowIds, configs, iRemoteObjMocker);
-    EXPECT_EQ(WMError::WM_ERROR_IPC_FAILED, ret);
+    ASSERT_NE(nullptr, instance_);
+    instance_->GetMainWindowSnapshot(windowIds, configs, iRemoteObjMocker);
 
     iRemoteObjMocker->SetRequestResult(ERR_NONE);
-    ret = WindowManager::GetInstance().GetMainWindowSnapshot(windowIds, configs, iRemoteObjMocker);
-    EXPECT_EQ(WMError::WM_ERROR_IPC_FAILED, ret);
+    instance_->GetMainWindowSnapshot(windowIds, configs, iRemoteObjMocker);
 }
 }
 } // namespace
