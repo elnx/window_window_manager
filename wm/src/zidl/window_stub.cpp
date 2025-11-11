@@ -163,6 +163,15 @@ int WindowStub::OnRemoteRequest(uint32_t code, MessageParcel& data, MessageParce
                 WLOGFE("OccupiedAreaChangeInfo is null");
                 return ERR_INVALID_DATA;
             }
+            int32_t posX = 0;
+            int32_t posY = 0;
+            uint32_t width = 0;
+            uint32_t height = 0;
+            if (!data.ReadInt32(posX) || !data.ReadInt32(posY) || !data.ReadUint32(width) || !data.ReadUint32(height)) {
+                TLOGE(WmsLogTag::WMS_LAYOUT, "read rect failed");
+                return ERR_INVALID_DATA;
+            }
+            Rect rect { posX, posY, width, height };
             std::map<AvoidAreaType, AvoidArea> avoidAreas = {};
             uint32_t size = 0;
             if (!data.ReadUint32(size)) {
