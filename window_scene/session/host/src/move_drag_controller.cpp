@@ -52,6 +52,18 @@ namespace {
 constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "MoveDragController"};
 }
 
+MoveDragController::MoveDragController(wptr<SceneSession> sceneSession) : sceneSession_(sceneSession)
+{
+    if (auto session = sceneSession.promote()) {
+        persistentId_ = session->GetPersistentId();
+        winType_ = session->GetWindowType();
+    } else {
+        persistentId_ = INVALID_WINDOW_ID;
+        winType_ = WindowType::APP_WINDOW_BASE;
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to get session info, sceneSession is null");
+    }
+}
+
 MoveDragController::MoveDragController(int32_t persistentId, WindowType winType)
 {
     persistentId_ = persistentId;
@@ -506,12 +518,6 @@ void MoveDragController::UpdateGravityWhenDrag(const std::shared_ptr<MMI::Pointe
     }
 }
 
-bool MoveDragController::IsSupportWindowDragCrossDisplay()
-{
-    return !WindowHelper::IsSystemWindow(winType_) || winType_ == WindowType::WINDOW_TYPE_FLOAT ||
-            winType_ == WindowType::WINDOW_TYPE_SCREENSHOT || WindowHelper::IsInputWindow(winType_);
-}
-
 /** @note @window.drag */
 void MoveDragController::CalcDragTargetRect(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
                                             SizeChangeReason reason)
@@ -525,7 +531,7 @@ void MoveDragController::CalcDragTargetRect(const std::shared_ptr<MMI::PointerEv
         return;
     }
     std::pair<int32_t, int32_t> trans = CalcUnifiedTranslate(pointerEvent);
-    if (IsSupportWindowDragCrossDisplay() ||
+    if (IsCrossDisplayDragSupported() ||
         static_cast<uint64_t>(pointerEvent->GetTargetDisplayId()) == moveDragStartDisplayId_) {
         moveDragProperty_.targetRect_ =
             MathHelper::GreatNotEqual(aspectRatio_, NEAR_ZERO) ?
@@ -739,6 +745,16 @@ void MoveDragController::SetParentRect(const Rect& parentRect)
 {
     parentRect_ = parentRect;
     TLOGD(WmsLogTag::WMS_LAYOUT, "parentRect_:%{public}s", parentRect_.ToString().c_str());
+}
+
+bool MoveDragController::IsCrossDisplayDragSupported()
+{
+    auto session = session_.promote();
+    if (session == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to get session");
+        return false;
+    }
+    return session->IsCrossDisplayDragSupported();
 }
 
 std::pair<int32_t, int32_t> MoveDragController::CalcUnifiedTranslate(
@@ -1017,7 +1033,7 @@ bool MoveDragController::CalcMoveTargetRect(const std::shared_ptr<MMI::PointerEv
         InitializeMoveDragPropertyNotValid(pointerEvent, originalRect);
         return false;
     };
-    if (IsSupportWindowDragCrossDisplay() ||
+    if (IsCrossDisplayDragSupported() ||
         static_cast<uint64_t>(pointerEvent->GetTargetDisplayId()) == moveDragStartDisplayId_) {
         std::pair<int32_t, int32_t> trans = CalcUnifiedTranslate(pointerEvent);
         moveDragProperty_.targetRect_ = {
