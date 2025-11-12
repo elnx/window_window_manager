@@ -3502,7 +3502,7 @@ static ani_int WindowSetRaiseByClickEnabled(ani_env* env, ani_object obj,
         TLOGE(WmsLogTag::DEFAULT, "[ANI] windowToken_ is nullptr");
         return ANI_ERROR;
     }
-    aniWindow->setRaiseByClickEnabled(env, enable);
+    aniWindow->SetRaiseByClickEnabled(env, enable);
     TLOGI(WmsLogTag::WMS_IMMS, "[ANI] setRaiseByClickEnabled end");
     return ANI_OK;
 }
