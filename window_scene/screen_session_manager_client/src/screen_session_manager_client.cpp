@@ -1107,13 +1107,29 @@ void ScreenSessionManagerClient::UpdatePropertyWhenSwitchUser(const sptr <Screen
     } else {
         screenSession->SetValidWidth(property.GetValidWidth());
     }
+    if (FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
+        if (property.GetScreenAreaWidth() == INT32_MAX || property.GetScreenAreaWidth() == 0) {
+            TLOGW(WmsLogTag::DMS, "invalid property, screenAreaWidth is bounds");
+            screenSession->SetScreenAreaWidth(bounds.rect_.GetWidth());
+        } else {
+            screenSession->SetScreenAreaWidth(property.GetScreenAreaWidth());
+        }
+        if (property.GetScreenAreaHeight() == INT32_MAX || property.GetScreenAreaHeight() == 0) {
+            TLOGW(WmsLogTag::DMS, "invalid property, screenAreaHeight is bounds");
+            screenSession->SetScreenAreaHeight(bounds.rect_.GetHeight());
+        } else {
+            screenSession->SetScreenAreaHeight(property.GetScreenAreaHeight());
+        }
+    }
     TLOGI(WmsLogTag::DMS, "get property by screenId=%{public}" PRIu64 ", "
         "bounds width=%{public}f, bounds height=%{public}f, "
         "pointerActiveWidth=%{public}u, pointerActiveHeight=%{public}u, "
-        "validWidth=%{public}d, validHeight=%{public}d",
+        "validWidth=%{public}d, validHeight=%{public}d, "
+        "screenAreaWidth=%{public}d, screenAreaHeight=%{public}d",
         screenId, bounds.rect_.GetWidth(), bounds.rect_.GetHeight(),
         screenSession->GetPointerActiveWidth(), screenSession->GetPointerActiveHeight(),
-        screenSession->GetValidWidth(), screenSession->GetValidHeight());
+        screenSession->GetValidWidth(), screenSession->GetValidHeight()
+        screenSession->GetScreenAreaWidth(), screenSession->GetScreenAreaHeight());
 }
 
 void ScreenSessionManagerClient::NotifyClientScreenConnect(sptr<ScreenSession>& screenSession)
