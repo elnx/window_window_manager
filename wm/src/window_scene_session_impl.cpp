@@ -6041,10 +6041,7 @@ WSError WindowSceneSessionImpl::SwitchFreeMultiWindow(bool enable)
     }
     SwitchSubWindow(enable, GetPersistentId());
     uint32_t windowModeSupportType = property_->GetWindowModeSupportType();
-    TLOGD(WmsLogTag::WMS_LAYOUT, "windowModeSupportType: %{public}u", windowModeSupportType);
-    if (enable) {
-        windowModeSupportType &= ~WindowModeSupport::WINDOW_MODE_SUPPORT_FULLSCREEN;
-    } else {
+    if (!enable) {
         windowModeSupportType |= WindowModeSupport::WINDOW_MODE_SUPPORT_FULLSCREEN;
     }
     property_->SetWindowModeSupportType(windowModeSupportType);
