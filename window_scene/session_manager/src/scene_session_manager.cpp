@@ -10664,7 +10664,7 @@ WMError SceneSessionManager::RemoveSessionBlackList(
             std::shared_lock<std::shared_mutex> lock(sceneSessionMapMutex_);
             for (const auto& [_, sceneSession] : sceneSessionMap_) {
                 if (sceneSession && bundleNames.find(sceneSession->GetSessionInfo().bundleName_) != bundleNames.end()) {
-                    sceneSessionList.emplace_back(sceneSession);
+                sceneSessionList.emplace_back(sceneSession);
                 }
             }
         }
