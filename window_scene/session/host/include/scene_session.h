@@ -1040,6 +1040,7 @@ protected:
     MoveConfiguration GetRequestMoveConfiguration() const { return requestMoveConfiguration_; }
     SubWindowSource subWindowSource_ = SubWindowSource::SUB_WINDOW_SOURCE_UNKNOWN;
     NotifySetSubWindowSourceFunc subWindowSourceFunc_ = nullptr;
+    bool IsCrossDisplayDragSupported() const;
 
     /*
      * Floating Ball Window

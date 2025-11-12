@@ -52,10 +52,11 @@ namespace {
 constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "MoveDragController"};
 }
 
-MoveDragController::MoveDragController(int32_t persistentId, WindowType winType)
+MoveDragController::MoveDragController(int32_t persistentId, WindowType winType, bool supportCrossDisplayDrag)
 {
     persistentId_ = persistentId;
     winType_ = winType;
+    supportCrossDisplayDrag_ = supportCrossDisplayDrag;
 }
 
 void MoveDragController::OnConnect(ScreenId id)
@@ -506,12 +507,6 @@ void MoveDragController::UpdateGravityWhenDrag(const std::shared_ptr<MMI::Pointe
     }
 }
 
-bool MoveDragController::IsSupportWindowDragCrossDisplay()
-{
-    return !WindowHelper::IsSystemWindow(winType_) || winType_ == WindowType::WINDOW_TYPE_FLOAT ||
-            winType_ == WindowType::WINDOW_TYPE_SCREENSHOT || WindowHelper::IsInputWindow(winType_);
-}
-
 /** @note @window.drag */
 void MoveDragController::CalcDragTargetRect(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
                                             SizeChangeReason reason)
@@ -525,7 +520,7 @@ void MoveDragController::CalcDragTargetRect(const std::shared_ptr<MMI::PointerEv
         return;
     }
     std::pair<int32_t, int32_t> trans = CalcUnifiedTranslate(pointerEvent);
-    if (IsSupportWindowDragCrossDisplay() ||
+    if (supportCrossDisplayDrag_ ||
         static_cast<uint64_t>(pointerEvent->GetTargetDisplayId()) == moveDragStartDisplayId_) {
         moveDragProperty_.targetRect_ =
             MathHelper::GreatNotEqual(aspectRatio_, NEAR_ZERO) ?
@@ -1017,7 +1012,7 @@ bool MoveDragController::CalcMoveTargetRect(const std::shared_ptr<MMI::PointerEv
         InitializeMoveDragPropertyNotValid(pointerEvent, originalRect);
         return false;
     };
-    if (IsSupportWindowDragCrossDisplay() ||
+    if (supportCrossDisplayDrag_ ||
         static_cast<uint64_t>(pointerEvent->GetTargetDisplayId()) == moveDragStartDisplayId_) {
         std::pair<int32_t, int32_t> trans = CalcUnifiedTranslate(pointerEvent);
         moveDragProperty_.targetRect_ = {

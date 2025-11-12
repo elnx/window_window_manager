@@ -55,7 +55,7 @@ enum class MoveDirection : uint32_t {
 
 class MoveDragController : public ScreenManager::IScreenListener {
 public:
-    MoveDragController(int32_t persistentId, WindowType winType);
+    MoveDragController(int32_t persistentId, WindowType winType, bool supportCrossDisplayDrag = false);
     ~MoveDragController() = default;
 
     /*
@@ -128,7 +128,6 @@ public:
     void SetOriginalDisplayOffset(int32_t offsetX, int32_t offsetY);
     void SetOriginalPositionZ(float originalPositionZ) { originalPositionZ_ = originalPositionZ; }
     float GetOriginalPositionZ() const { return originalPositionZ_; }
-    bool IsSupportWindowDragCrossDisplay();
 
     /*
      * Monitor screen connection status
@@ -377,6 +376,8 @@ private:
      * PC Window Layout
      */
     WSRect lastDragEndRect_ = { 0, 0, 0, 0 };
+
+    bool supportCrossDisplayDrag_ = false;
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_MOVE_DRAG_CONTROLLER_H
