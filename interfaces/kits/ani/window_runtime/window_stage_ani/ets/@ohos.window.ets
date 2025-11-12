@@ -2419,6 +2419,7 @@ export class WindowStageInternal implements WindowStage {
     public native loadContentSync(nativeObj: long, path: string, storage?: LocalStorage): void;
     public native disableWindowDecorSync(nativeObj:long): void;
     public native setShowOnLockScreenSync(nativeObj:long, showOnLockScreen: boolean): void;
+    public native setWindowModal(nativeObj: long, isModal: boolean): void;
     public native getMainWindowSync(nativeObj: long): Window;
     public native createSubWindowSync(nativeObj: long, name: String): Window;
 
@@ -2472,6 +2473,17 @@ export class WindowStageInternal implements WindowStage {
         this.setShowOnLockScreenSync(this.nativeObj, showOnLockScreen);
     }
 
+    public setWindowModal(isModal: boolean): Promise<void> {
+        return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+            taskpool.execute((): void => {
+                this.setWindowModal(this.nativeObj, isModal);
+            }).then((ret: NullishType): void => {
+                resolve(undefined);
+            }).catch((err: NullishType): void => {
+                reject(err as BusinessError);
+            });
+        });
+    }
     public getMainWindowSync(): Window {
         let ret = this.getMainWindowSync(this.nativeObj);
         return ret;
@@ -2626,6 +2638,7 @@ export interface WindowStage {
 
     setImageForRecent(imageResource: long | image.PixelMap, value: ImageFit): Promise<void>;
     removeImageForRecent(): Promise<void>;
+    setWindowModal(isModal: boolean): Promise<void>;
     setCustomDensity(density: double, applyToSubWindow?: boolean): void;
     setDefaultDensityEnabled(enabled: boolean): void;
     createSubWindow(name: string): Promise<Window>;
@@ -2650,6 +2663,7 @@ export class WindowInternal implements Window {
     private static native nativeTransferStatic(input: ESValue): Object;
     private static native nativeTransferDynamic(nativeObj: long): ESValue;
 
+    private native setWindowTopmost(nativeObj: long, isWindowTopmost: boolean): void;
     private native resize(nativeObj: long, width: int, height: int): void;
     private native moveWindowTo(nativeObj: long, x: int, y: int): void;
     private native getGlobalRect(nativeObj:long): Rect;
@@ -2663,7 +2677,9 @@ export class WindowInternal implements Window {
     private native getProperties(nativeObj: long): WindowProperties;
     private native isWindowSupportWideGamut(nativeObj: long): boolean;
     private native setWindowLayoutFullScreen(nativeObj: long, isLayoutFullScreen: boolean): int;
+    private native setRaiseByClickEnabled(nativeObj: long, enable: boolean): int;
     private native setWindowSystemBarProperties(nativeObj: long, systemBarProperties: SystemBarProperties): int;
+    private native setExclusivelyHighlighted(nativeObj: long, exclusivelyHighlighted: boolean): int;
     private native setSpecificSystemBarEnabled(
       nativeObj: long, name: String, enable: boolean, enableAnimation?: boolean): int;
     private native setDragKeyFramePolicy(nativeObj: long, keyFramePolicy: KeyFramePolicy): KeyFramePolicy;
@@ -2692,10 +2708,20 @@ export class WindowInternal implements Window {
     private native setWaterMarkFlagSync(nativeObj: long, enable: boolean): void;
     private native raiseMainWindowAboveTargetSync(nativeObj: long, windowId: int): void;
     private native setWindowFocusableSync(nativeObj: long, isFocusable: boolean): void;
+    private native getSubWindowZLevelSync(nativeObj: long): int;
+    private native raiseAboveTargetSync(nativeObj: long, windowId: int): void;
+    private native raiseToAppTopSync(nativeObj: long): void;
+    private native setTopmostSync(nativeObj: long, isTopmost: boolean): void;
+    private native requestFocusSync(nativeObj: long, isFocused: boolean): void;
+    private native setSubWindowModal(nativeObj: long, isModal: boolean): void;
+    private native setSubWindowModalType(nativeObj: long, isModal: boolean, modalityType: int): void;
+    private native isFocusedSync(nativeObj: long): boolean;
+    private native setSubWindowZLevelSync(nativeObj: long, zLevel: int): void;
     private native showWindowSync(nativeObj: long): void;
     private native showWindowWithOptions(nativeObj: long, options: ShowWindowOptions): void;
     private native destroyWindowSync(nativeObj: long): void;
     private native isWindowShowingSync(nativeObj: long): boolean;
+    private native isWindowHighlightedSync(nativeObj: long): boolean;
     private native getParentWindow(nativeObj: long): Window;
     private native setParentWindow(nativeObj: long, windowId: int): void;
     private native setContentAspectRatio(
@@ -2746,6 +2772,18 @@ export class WindowInternal implements Window {
 
     public static transferDynamic(input: Object): Any {
       return WindowInternal.nativeTransferDynamic((input as WindowInternal).nativeObj).unwrap();
+    }
+
+    public setWindowTopmost(isWindowTopmost: boolean): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+        taskpool.execute((): void => {
+          this.setWindowTopmost(this.nativeObj, isWindowTopmost);
+        }).then((ret: NullishType): void => {
+          resolve(undefined);
+        }).catch((err: NullishType): void => {
+          reject(err as BusinessError);
+        });
+      });
     }
 
     public resize(width: int, height: int): Promise<void> {
@@ -2930,6 +2968,40 @@ export class WindowInternal implements Window {
             callback(new BusinessError(), undefined);
         }).catch((err: NullishType) => {
             callback(err as BusinessError, undefined);
+        });
+    }
+
+    public setRaiseByClickEnabled(enable: boolean): Promise<void> {
+        return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+            taskpool.execute((): void => {
+                this.setRaiseByClickEnabled(this.nativeObj, enable);
+            }).then((ret: NullishType): void => {
+                resolve(undefined);
+            }).catch((err: NullishType): void => {
+                reject(err as BusinessError);
+            });
+        });
+    }
+
+    public setRaiseByClickEnabled(enable: boolean, callback: AsyncCallback<void>): void {
+        taskpool.execute((): void => {
+            this.setRaiseByClickEnabled(this.nativeObj, enable);
+        }).then((ret: NullishType) => {
+            callback(new BusinessError(), undefined);
+        }).catch((err: NullishType) => {
+            callback(err as BusinessError, undefined);
+        });
+    }
+
+    public setExclusivelyHighlighted(exclusivelyHighlighted: boolean): Promise<void> {
+        return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+            taskpool.execute((): void => {
+                this.setExclusivelyHighlighted(this.nativeObj, exclusivelyHighlighted);
+            }).then((ret: NullishType): void => {
+                resolve(undefined);
+            }).catch((err: NullishType): void => {
+                reject(err as BusinessError);
+            });
         });
     }
 
@@ -3319,6 +3391,119 @@ export class WindowInternal implements Window {
       });
     }
 
+    public getSubWindowZLevel(): int {
+      let ret = this.getSubWindowZLevelSync(this.nativeObj);
+      return ret;
+    };
+
+    public isFocused(): boolean {
+      return this.isFocusedSync(this.nativeObj);
+    };
+
+    public setSubWindowZLevel(zLevel: int): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+        taskpool.execute((): void => {
+          this.setSubWindowZLevelSync(this.nativeObj, zLevel);
+        }).then((ret: NullishType) => {
+          resolve(undefined);
+        }).catch((err: NullishType) => {
+          reject(err as BusinessError);
+        });
+      });
+    }
+
+    public raiseAboveTarget(windowId: int): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+        taskpool.execute((): void => {
+          this.raiseAboveTargetSync(this.nativeObj, windowId);
+        }).then((ret: NullishType): void => {
+          resolve(undefined);
+        }).catch((err: NullishType): void => {
+          reject(err as BusinessError);
+        });
+      });
+    }
+
+    public raiseAboveTarget(windowId: int, callback: AsyncCallback<void>): void {
+      taskpool.execute((): void => {
+        this.raiseAboveTargetSync(this.nativeObj, windowId);
+      }).then((ret: NullishType) => {
+        callback(new BusinessError(), undefined);
+      }).catch((err: NullishType) => {
+        callback(err as BusinessError, undefined);
+      });
+    }
+
+    public raiseToAppTop(): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+        taskpool.execute((): void => {
+          this.raiseToAppTopSync(this.nativeObj);
+        }).then((ret: NullishType): void => {
+          resolve(undefined);
+        }).catch((err: NullishType): void => {
+          reject(err as BusinessError);
+        });
+      });
+    }
+
+    public raiseToAppTop(callback: AsyncCallback<void>): void {
+      taskpool.execute((): void => {
+        this.raiseToAppTopSync(this.nativeObj);
+      }).then((ret: NullishType) => {
+        callback(new BusinessError(), undefined);
+      }).catch((err: NullishType) => {
+        callback(err as BusinessError, undefined);
+      });
+    }
+
+    public setTopmost(isTopmost: boolean): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+        taskpool.execute((): void => {
+          this.setTopmostSync(this.nativeObj, isTopmost);
+        }).then((ret: NullishType): void => {
+          resolve(undefined);
+        }).catch((err: NullishType): void => {
+          reject(err as BusinessError);
+        });
+      });
+    }
+
+    public requestFocus(isFocused: boolean): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+        taskpool.execute((): void => {
+          this.requestFocusSync(this.nativeObj, isFocused);
+        }).then((ret: NullishType): void => {
+          resolve(undefined);
+        }).catch((err: NullishType): void => {
+          reject(err as BusinessError);
+        });
+      });
+    }
+
+    public setSubWindowModal(isModal: boolean): Promise<void> {
+        return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+            taskpool.execute((): void => {
+                this.setSubWindowModal(this.nativeObj, isModal);
+            }).then((ret: NullishType): void => {
+                resolve(undefined);
+            }).catch((err: NullishType): void => {
+                reject(err as BusinessError);
+            });
+        });
+    }
+
+    public setSubWindowModal(isModal: boolean, modalityType: ModalityType): Promise<void> {
+        return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+            taskpool.execute((): void => {
+                this.setSubWindowModalType(this.nativeObj, isModal, modalityType);
+            }).then((ret: NullishType): void => {
+                resolve(undefined);
+            }).catch((err: NullishType): void => {
+                reject(err as BusinessError);
+            });
+        });
+    }
+
     public setContentAspectRatio(ratio: number, isPersistent?: boolean, needUpdateRect?: boolean): Promise<void> {
       return new Promise<void>(
         (resolve: (value: undefined) => void, reject: (error: BusinessError) => void ): void => {
@@ -3410,6 +3595,14 @@ export class WindowInternal implements Window {
 
     public offScreenshotAppEvent(callback?: Callback<ScreenshotEventType>): void {
       this.offSync(this.nativeObj, 'screenshotAppEvent', callback);
+    }
+
+    public onWindowHighlightChange(callback: Callback<boolean>): void {
+      this.onSync(this.nativeObj, "windowHighlightChange", callback);
+    }
+
+    public offWindowHighlightChange(callback?: Callback<boolean>): void {
+      this.offSync(this.nativeObj, "windowHighlightChange", callback);
     }
 
     public setWindowShadowEnabled(enable: boolean): Promise<void> {
@@ -3514,6 +3707,10 @@ export class WindowInternal implements Window {
 
     public isWindowShowing(): boolean {
       return this.isWindowShowingSync(this.nativeObj);
+    }
+
+    public isWindowHighlighted(): boolean {
+      return this.isWindowHighlightedSync(this.nativeObj);
     }
 
     public getParentWindow(): Window {
@@ -3915,6 +4112,9 @@ export interface Window {
     isWindowSupportWideGamut(callback: AsyncCallback<boolean>): void;
     setWindowLayoutFullScreen(isLayoutFullScreen: boolean): Promise<void>;
     setWindowLayoutFullScreen(isLayoutFullScreen: boolean, callback: AsyncCallback<void>): void;
+    setExclusivelyHighlighted(exclusivelyHighlighted: boolean): Promise<void>;
+    setRaiseByClickEnabled(enable: boolean): Promise<void>;
+    setRaiseByClickEnabled(enable: boolean, callback: AsyncCallback<void>): void;
     setWindowSystemBarProperties(systemBarProperties: SystemBarProperties): Promise<void>;
     setWindowSystemBarProperties(systemBarProperties: SystemBarProperties, callback: AsyncCallback<void>): void;
     setSpecificSystemBarEnabled(name: String, enable: boolean, enableAnimation?: boolean): Promise<void>;
@@ -3951,12 +4151,24 @@ export interface Window {
     raiseMainWindowAboveTarget(windowId: int): Promise<void>;
     setWindowFocusable(isFocusable: boolean): Promise<void>;
     setWindowFocusable(isFocusable: boolean, callback: AsyncCallback<void>): void;
+    getSubWindowZLevel(): int;
+    isFocused(): boolean;
+    setSubWindowZLevel(zLevel: int): Promise<void>;
+    raiseAboveTarget(windowId: int): Promise<void>;
+    raiseAboveTarget(windowId: int, callback: AsyncCallback<void>): void;
+    raiseToAppTop(callback: AsyncCallback<void>): void;
+    raiseToAppTop(): Promise<void>;
+    setTopmost(isTopmost: boolean): Promise<void>;
+    requestFocus(isFocused: boolean): Promise<void>;
+    setSubWindowModal(isModal: boolean): Promise<void>;
+    setSubWindowModal(isModal: boolean, modalityType: ModalityType): Promise<void>;
     showWindow(callback: AsyncCallback<void>): void;
     showWindow(): Promise<void>;
     showWindow(options: ShowWindowOptions): Promise<void>;
     destroyWindow(callback: AsyncCallback<void>): void;
     destroyWindow(): Promise<void>;
     isWindowShowing(): boolean;
+    isWindowHighlighted(): boolean;
     getParentWindow(): Window;
     setParentWindow(windowId: int): Promise<void>;
     setContentAspectRatio(ratio: number, isPersistent?: boolean, needUpdateRect?: boolean): Promise<void>;
@@ -3965,6 +4177,8 @@ export interface Window {
     translate(translateOptions: TranslateOptions): void;
     rotate(rotateOptions: RotateOptions): void;
     setShadow(radius: double, color?: string, offsetX?: double, offsetY?: double): void;
+    onWindowHighlightChange(callback: Callback<boolean>): void;
+    offWindowHighlightChange(callback?: Callback<boolean>): void;
     on<T>(type: string, callback: Callback<T>): void;
     on<T>(type: 'noInteractionDetected', timeout: long, callback: Callback<T>): void;
     onKeyboardWillShow(callback: Callback<KeyboardInfo>): void;
