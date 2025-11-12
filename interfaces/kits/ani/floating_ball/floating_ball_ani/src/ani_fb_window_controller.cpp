@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -12,9 +12,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-// kits\ani\floating_ball\floating_ball_ani\src\ani_fb_window_controller.cpp
 
-// code/foundation/window/window_manager/interfaces/kits/ani/floating_ball/floating_ball_ani/src/ani_fb_window_controller.cpp
+ // code/foundation/window/window_manager/interfaces/kits/ani/floating_ball/floating_ball_ani/src/ani_fb_window_controller.cpp
 
 #include "ani_fb_window_controller.h"
 #include "ani_fb_window_utils.h"
@@ -25,9 +24,11 @@
 #include "ani.h"
 #include <thread>
 #include <chrono>
+#include "window_manager.h"
 
 namespace OHOS {
 namespace Rosen {
+using namespace AbilityRuntime;
 namespace {
     static std::map<ani_object, AniFbController*> localObjs;
     // static std::map<int64_t, ani_object> staticParams;
@@ -39,7 +40,7 @@ namespace {
 // AniFbController::params_ = nullptr;
 
 AniFbController::AniFbController(const sptr<FloatingBallController>& fbController)
-    : fbController_(fbController)  // class init
+    : fbController_(fbController)
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
     listenerCodeMap_ = {
@@ -439,10 +440,10 @@ void AniFbController::restoreMainWindowAni(ani_env* env, ani_object obj, ani_lon
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
 
     // instance check : true
-    bool isInstanceOfWant = IsInstanceOf(env, want, "@ohos.window.floatingBall.floatingBall.Want");
-    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] want isInstanceOfWant:%{public}u", isInstanceOfWant);
+    // bool isInstanceOfWant = IsInstanceOf(env, want, "@ohos.app.ability.Want");
+    // TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] want isInstanceOfWant:%{public}u", isInstanceOfWant);
 
-    // paramsInterface check
+    // want check
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] point want = %{public}p", want);
     if (want == nullptr) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] want is nullptr");
@@ -471,7 +472,7 @@ void AniFbController::restoreMainWindowAni(ani_env* env, ani_object obj, ani_lon
 
 void AniFbController::OnrestoreMainWindowAni(ani_env* env, ani_object want) {
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
-    
+
     // get AAFwk::Want
     AAFwk::Want wantValue;
     if (!AppExecFwk::UnwrapWant(env, want, wantValue)) {
@@ -489,9 +490,88 @@ void AniFbController::OnrestoreMainWindowAni(ani_env* env, ani_object want) {
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] finish");
 }
 
+void AniFbController::registerFbOnClickCallback(ani_env* env, ani_object, ani_long nativeObj, ani_ref callback) {
+    TLOGI(WmsLogTag::DEFAULT, "[ANI] start");
+    AniFbController* aniFbController = reinterpret_cast<AniFbController*>(nativeObj);
+
+    if (aniFbController != nullptr) {
+        aniFbController -> OnRegisterFbOnClickCallback(env, callback, aniFbController);
+        TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] finish");
+    } else {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] aniFbController is nullptr");
+    }
+}
+
+void AniFbController::OnRegisterFbOnClickCallback(ani_env* env, ani_ref callback, AniFbController*& aniFbController) {
+    TLOGI(WmsLogTag::DEFAULT, "[ANI] start");
+    WmErrorCode ret = aniFbController -> RegisterListener(nullptr, env, callback, ani_double(0));
+    if (ret != WmErrorCode::WM_OK) {
+        AniThrowError(env, ret, "[ANI] fbController_ -> RegisterListener failed");
+    }
+    TLOGI(WmsLogTag::DEFAULT, "[ANI] finish");
+}
+
+
+WmErrorCode AniFbController::RegisterListener(sptr<Window> window, ani_env* env, ani_ref callback, 
+                                                    ani_long timeout) {
+    TLOGI(WmsLogTag::DEFAULT, "[ANI] start");
+    std::lock_guard<std::mutex> lock(mtx_);
+
+    // parameters prepare
+    ani_ref cbRef{};
+    if (env->GlobalReference_Create(callback, &cbRef) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI]create global ref fail");
+        return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
+    };
+    ani_vm* vm = nullptr;
+    ani_status aniRet = env->GetVM(&vm);
+    if (aniRet != ANI_OK || vm == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI]Get VM failed, ret: %{public}u", aniRet);
+        return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
+    }
+    // lister to instance
+    auto fbControllerListener = sptr<AniFbWindowListener>::MakeSptr(env, vm, cbRef);
+    if (fbControllerListener == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI]New AniFbWindowListener failed");
+        return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
+    }
+    // SetMainEventHandler
+    fbControllerListener->SetMainEventHandler();
+    // working
+    WmErrorCode ret = ProcessOnClickListener(fbControllerListener, window, true, env, timeout);
+    if (ret != WmErrorCode::WM_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] ProcessOnClickListener failed");
+        return ret;
+    }
+    // save in jsCbMap_
+    jsCbMap_[cbRef] = fbControllerListener;
+
+    TLOGI(WmsLogTag::DEFAULT, "[ANI] Register fbControllerListener success! callback map size: %{public}zu", jsCbMap_.size());
+    TLOGI(WmsLogTag::DEFAULT, "[ANI] finish");
+    return WmErrorCode::WM_OK;
+}
+
+WmErrorCode AniFbController::ProcessOnClickListener(sptr<AniFbWindowListener>& listener, 
+                        [[maybe_unused]] sptr<Window> window, bool isRegister, ani_env* env, 
+                        [[maybe_unused]] ani_long timeout) {
+    TLOGI(WmsLogTag::DEFAULT, "[ANI] start");
+    // declare IFbClickObserver(father)， but actually point to AniFbWindowListener(son)
+    sptr<IFbClickObserver> thisListener(listener);
+    WMError ret = WMError::WM_OK;
+    if (isRegister) {
+        TLOGI(WmsLogTag::DEFAULT, "[ANI] RegisterFbClickObserver start");
+        ret = fbController_ -> RegisterFbClickObserver(thisListener);
+    } else {
+        TLOGI(WmsLogTag::DEFAULT, "[ANI] UnRegisterFbClickObserver start");
+        ret = fbController_ -> UnRegisterFbClickObserver(thisListener);
+    }
+    WmErrorCode res = static_cast<WmErrorCode>(ret);
+    TLOGI(WmsLogTag::DEFAULT, "[ANI] finish, res is %{public}u", res);
+    return res;
+};
+
 } // namespace Rosen
 } // namespace OHOS
-
 
 ani_status OHOS::Rosen::ANI_Controller_Constructor(ani_vm *vm, uint32_t *result)
 {
@@ -516,7 +596,7 @@ ani_status OHOS::Rosen::ANI_Controller_Constructor(ani_vm *vm, uint32_t *result)
         ani_native_function {"stopFloatingBallNative", "l:", reinterpret_cast<void*>(AniFbController::stopFloatingBallAni)},
         ani_native_function {"getFloatingBallWindowInfoNative", nullptr, reinterpret_cast<void*>(AniFbController::getFloatingBallWindowInfoAni)},
         ani_native_function {"restoreMainWindowNative", nullptr, reinterpret_cast<void*>(AniFbController::restoreMainWindowAni)},
-
+        ani_native_function {"onClickNative", nullptr, reinterpret_cast<void*>(AniFbController::registerFbOnClickCallback)},
     };
  
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] bind method start");

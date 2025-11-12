@@ -40,8 +40,8 @@ export default namespace floatingBall {
     stopFloatingBall(): Promise<void>;
     getFloatingBallWindowInfo(): Promise<FloatingBallWindowInfo>;
     restoreMainWindow(want: Want): Promise<void>;
-    // onClick(callback: Callback<FloatingBallState>): void;
-    // offClick(callback?: Callback<FloatingBallState>): void;
+    onClick(callback: Callback<void>): void;
+    // offClick(callback?: Callback<void>): void;
     // onStateChange(callback: Callback<FloatingBallState>): void;
     // offStateChange(callback?: Callback<FloatingBallState>): void;
   }
@@ -128,8 +128,8 @@ export default namespace floatingBall {
         return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
             console.info('[ANI][ets] begin');
             taskpool.execute((): void => {
-                console.info('[ANI][ets] want =', JSON.stringify(want));
-                console.info('[ANI][ets] this.nativeObj =', JSON.stringify(this.nativeObj));
+                console.info('[ANI][ets] restoreMainWindowNative want =', JSON.stringify(want));
+                console.info('[ANI][ets] restoreMainWindowNative this.nativeObj =', JSON.stringify(this.nativeObj));
                 this.restoreMainWindowNative(this.nativeObj, want);
             }).then((ret: NullishType) :void => {
                 resolve(undefined);
@@ -138,7 +138,13 @@ export default namespace floatingBall {
             });
         });
     }
-  }
+
+    native onClickNative(nativeObj: long, callback: Object): void;
+    public onClick(callback: Callback<void>): void {
+        this.onClickNative(this.nativeObj, callback);
+      }
+
+  }  // class FbControllerInternal
 
   export interface FloatingBallWindowInfo {
     windowId: int;
@@ -187,7 +193,14 @@ export default namespace floatingBall {
             reject(err as BusinessError);
         });
     });
-  }
+  }  
+
+}  // namespace floatingBall
+
+function runOnClickEvent(cb: object): void {
+    const func = cb as () => void;
+    func();
+}
 
 //   export class Want {
 //     bundleName?: string;
@@ -201,5 +214,3 @@ export default namespace floatingBall {
 //     moduleName?: string;
 //     readonly fds?: Record<string, number>;
 //   }
-
-}  // namespace floatingBall
