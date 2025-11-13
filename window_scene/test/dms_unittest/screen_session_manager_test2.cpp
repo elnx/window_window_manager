@@ -2896,6 +2896,56 @@ HWTEST_F(ScreenSessionManagerTest, MockFoldDisplayModeAfterRotation, TestSize.Le
 }
 
 /**
+ * @tc.name: AddScreenUnfrezeTask
+ * @tc.desc: AddScreenUnfrezeTask test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, AddScreenUnfrezeTask, TestSize.Level1)
+{
+    ASSERT_NE(ssm_, nullptr);
+    LOG_SetCallback(MyLogCallback);
+    sptr<ScreenSession> screenSession = nullptr;
+    g_errLog.clear();
+    ssm_->AddScreenUnfrezeTask(screenSession, 0);
+    EXPECT_TRUE(g_errLog.find("screenSession is nullptr") != std::string::npos);
+    g_errLog.clear();
+    ScreenId scrrenId = 111;
+    screenSession = sptr<ScreenSession>::MakeSptr(scrrenId, ScreenProperty(), 0);
+    ssm_->AddScreenUnfrezeTask(screenSession, 1000);
+    EXPECT_TRUE(g_errLog.find("boot error and freeze screen over 5 minutes") != std::string::npos);
+    g_errLog.clear();
+    LOG_SetCallback(nullptr);
+}
+
+/**
+ * @tc.name: CheckSetResolutionIsValid
+ * @tc.desc: CheckSetResolutionIsValid test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, CheckSetResolutionIsValid, TestSize.Level1)
+{
+    ASSERT_NE(ssm_, nullptr);
+    ScreenId screenId = -1;
+    ASSERT_EQ(DMError::DM_ERROR_NULLPTR, ssm_->CheckSetResolutionIsValid(screenId, 100, 100, 0.5));
+    screenId = 111;
+    sptr<ScreenSession> screenSession = nullptr;
+    ssm_->screenSessionMap_.erase(screenId);
+    ssm_->screenSessionMap_.insert(std::make_pair(screenId, screenSession));
+    ASSERT_EQ(DMError::DM_ERROR_NULLPTR, ssm_->CheckSetResolutionIsValid(screenId, 100, 100, 0.5));
+    screenSession = new (std::nothrow) ScreenSession(screenId, ScreenProperty(), 0);
+    ssm_->screenSessionMap_.erase(screenId);
+    ssm_->screenSessionMap_.insert(std::make_pair(screenId, screenSession));
+    sptr<SupportedScreenModes> mode = nullptr;
+    screenSession->modes_ = {mode};
+    ASSERT_EQ(DMError::DM_ERROR_INVALID_PARAM, ssm_->CheckSetResolutionIsValid(screenId, 100, 100, 0.5));
+    mode = new SupportedScreenModes();
+    mode->width_ = 1;
+    mode->height_ = 1;
+    screenSession->modes_ = {mode};
+    ASSERT_EQ(DMError::DM_ERROR_INVALID_PARAM, ssm_->CheckSetResolutionIsValid(screenId, 100, 100, 0.5));
+}
+
+/**
  * @tc.name: HandleDefaultMultiScreenModeTest1
  * @tc.desc: Test HandleDefaultMultiScreenMode when session null
  * @tc.type: FUNC
