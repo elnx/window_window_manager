@@ -1317,6 +1317,58 @@ export class WindowPropertiesInternal implements WindowProperties {
 }
 
 /**
+  * Frame metrics
+  *
+  * @interface FrameMetrics
+  * @syscap SystemCapability.Window.SessionManager
+  * @since 22 dynamic&static
+  */
+export interface FrameMetrics {
+  /**
+    * Indicates whether the first frame of the window.
+    *
+    * @type { boolean }
+    * @syscap SystemCapability.Window.SessionManager
+    * @since 22 dynamic&static
+    */
+  firstDrawFrame: boolean;
+
+  /**
+    * Indicates the number of nanoseconds elapsed in the input handling stage of a frame.
+    *
+    * @type { long }
+    * @syscap SystemCapability.Window.SessionManager
+    * @since 22 dynamic&static
+    */
+  inputHandlingDuration: long;
+
+  /**
+    * Indicates the number of nanoseconds elapsed in the layout measure stage of a frame.
+    *
+    * @type { long }
+    * @syscap SystemCapability.Window.SessionManager
+    * @since 22 dynamic&static
+    */
+  layoutMeasureDuration: long;
+
+  /**
+    * Indicates the timestamp of the actual vsync for this frame. The value is expressed in nanoseconds.
+    *
+    * @type { long }
+    * @syscap SystemCapability.Window.SessionManager
+    * @since 22 dynamic&static
+    */
+  vsyncTimestamp: long;
+}
+
+export class FrameMetricsInternal implements FrameMetrics {
+  firstDrawFrame: boolean;
+  inputHandlingDuration: long;
+  layoutMeasureDuration: long;
+  vsyncTimestamp: long;
+}
+
+/**
   * Describes the scale options of window
   *
   * @interface ScaleOptions
@@ -3277,11 +3329,11 @@ export class WindowInternal implements Window {
     }
 
     public onKeyboardWillShow(callback: Callback<KeyboardInfo>): void {
-      this.onSync(this.nativeObj, 'KeyboardWillShow', callback);
+      this.onSync(this.nativeObj, 'keyboardWillShow', callback);
     }
 
     public onKeyboardWillHide(callback: Callback<KeyboardInfo>): void {
-      this.onSync(this.nativeObj, 'KeyboardWillHide', callback);
+      this.onSync(this.nativeObj, 'keyboardWillHide', callback);
     }
 
     public onUiExtensionSecureLimitChange(callback: Callback<boolean>): void {
@@ -3293,11 +3345,11 @@ export class WindowInternal implements Window {
     }
 
     public offKeyboardWillShow(callback?: Callback<KeyboardInfo>): void {
-      this.offSync(this.nativeObj, 'KeyboardWillShow', callback);
+      this.offSync(this.nativeObj, 'keyboardWillShow', callback);
     }
 
     public offKeyboardWillHide(callback?: Callback<KeyboardInfo>): void {
-      this.offSync(this.nativeObj, 'KeyboardWillHide', callback);
+      this.offSync(this.nativeObj, 'keyboardWillHide', callback);
     }
 
     public offUiExtensionSecureLimitChange(callback?: Callback<boolean>): void {
@@ -3310,6 +3362,14 @@ export class WindowInternal implements Window {
 
     public offOcclusionStateChanged(callback?: Callback<OcclusionState>): void {
       this.offSync(this.nativeObj, 'occlusionStateChanged', callback);
+    }
+
+    public onFrameMetricsMeasured(callback: Callback<FrameMetrics>): void {
+      this.onSync(this.nativeObj, 'frameMetricsMeasured', callback);
+    }
+
+    public offFrameMetricsMeasured(callback: Callback<FrameMetrics>): void {
+      this.offSync(this.nativeObj, 'frameMetricsMeasured', callback);
     }
 
     public setDefaultDensityEnabled(enabled: boolean): void {
@@ -3904,6 +3964,8 @@ export interface Window {
     offUiExtensionSecureLimitChange(callback?: Callback<boolean>): void;
     onOcclusionStateChanged(callback: Callback<OcclusionState>): void;
     offOcclusionStateChanged(callback?: Callback<OcclusionState>): void;
+    onFrameMetricsMeasured(callback: Callback<FrameMetrics>): void;
+    offFrameMetricsMeasured(callback: Callback<FrameMetrics>): void;
     onWindowStatusDidChange(callback: Callback<WindowStatusType>): void;
     offWindowStatusDidChange(callback?: Callback<WindowStatusType>): void;
     onRectChangeInGlobalDisplay(callback: Callback<RectChangeOptions>): void;
@@ -4306,6 +4368,11 @@ function runWindowStatusCallback(cb: object, cbArg: int): void {
 function runOcclusionStateChangeCallback(cb: object, cbArg: int): void {
     const func = cb as (cbArg: OcclusionState) => void;
     func(cbArg as OcclusionState);
+}
+
+function runFrameMetricsChangeCallback(cb: object, cbArg: object): void {
+    const func = cb as (cbArg: FrameMetrics) => void;
+    func(cbArg as FrameMetrics);
 }
 
 function runWindowTouchOutCallback(cb: object): void {

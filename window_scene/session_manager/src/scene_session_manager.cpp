@@ -2549,8 +2549,33 @@ sptr<SceneSession> SceneSessionManager::CreateSceneSession(const SessionInfo& se
         sceneSession->SetSingleHandTransform(singleHandTransform_);
         TLOGI(WmsLogTag::WMS_ATTRIBUTE, "winId: %{public}d, displayId: %{public}" PRIu64,
             sceneSession->GetPersistentId(), sceneSession->GetSessionProperty()->GetDisplayId());
+        SetBufferAvailable(sceneSession);
     }
     return sceneSession;
+}
+
+void SceneSessionManager::SetBufferAvailable(sptr<SceneSession>& sceneSession)
+{
+    if (sceneSession == nullptr) {
+        TLOGE(WmsLogTag::WMS_SCB, "scene session is nullptr");
+        return;
+    }
+    const auto type = sceneSession->GetWindowType();
+    TLOGI(WmsLogTag::WMS_SCB, "id: %{public}d, type: %{public}d", sceneSession->GetPersistentId(), type);
+    if (type == WindowType::WINDOW_TYPE_DESKTOP || type == WindowType::WINDOW_TYPE_KEYGUARD ||
+        type == WindowType::WINDOW_TYPE_WALLPAPER) {
+        TLOGI(WmsLogTag::WMS_SCB, "enter buffer available callback");
+        auto surfaceNode = sceneSession->GetSurfaceNode();
+        if (surfaceNode == nullptr) {
+            TLOGE(WmsLogTag::WMS_SCB, "surface node is nullptr");
+            return;
+        }
+        surfaceNode->SetBufferAvailableCallback([where = __func__]() {
+            TLOGNE(WmsLogTag::WMS_SCB, "%{public}s BufferAvailableCallback called", where);
+            ScreenSessionManagerClient::GetInstance().NotifySwitchUserAnimationFinishByWindow();
+        });
+        RSTransactionAdapter::FlushImplicitTransaction(surfaceNode);
+    }
 }
 
 void SceneSessionManager::GetEffectiveDragResizeType(DragResizeType& dragResizeType)
@@ -3740,8 +3765,7 @@ void SceneSessionManager::BuildCancelPointerEvent(const std::shared_ptr<MMI::Poi
 
 void SceneSessionManager::SendCancelEventBeforeEraseSession(const sptr<SceneSession>& sceneSession)
 {
-    auto task = [this, weakSceneSession = wptr(sceneSession)] {
-        auto needCancelEventSceneSession = weakSceneSession.promote();
+    auto task = [this, needCancelEventSceneSession = sceneSession] {
         if (needCancelEventSceneSession == nullptr) {
             TLOGI(WmsLogTag::WMS_EVENT, "scenesession is nullptr, needn't send cancel event");
             return;
@@ -5277,6 +5301,7 @@ WSError SceneSessionManager::InitUserInfo(int32_t userId, std::string& fileDir)
         RegisterRootSceneSession();
         RegisterSecSurfaceInfoListener();
         RegisterConstrainedModalUIExtInfoListener();
+        InitStartingWindowRdb(fileDir + "/StartingWindowRdb/");
         RegisterWindowStateErrorCallbackToMMI();
         return WSError::WS_OK;
     }, __func__);
@@ -5676,7 +5701,7 @@ void SceneSessionManager::UpdateAllStartingWindowRdb()
     auto loadTask = [this, where]() {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "ssm:UpdateAllStartingWindowRdb");
         if (bundleMgr_ == nullptr) {
-            TLOGNE(WmsLogTag::WMS_PATTERN, "bundleMgr is nullptr");
+            TLOGNE(WmsLogTag::WMS_PATTERN, "%{public}s bundleMgr is nullptr", where);
             return;
         }
         std::vector<AppExecFwk::BundleInfo> bundleInfos;
@@ -5687,7 +5712,7 @@ void SceneSessionManager::UpdateAllStartingWindowRdb()
             static_cast<uint32_t>(AppExecFwk::GetBundleInfoFlag::GET_BUNDLE_INFO_ONLY_WITH_LAUNCHER_ABILITY),
             bundleInfos, currentUserId_));
         if (ret != 0) {
-            TLOGNE(WmsLogTag::WMS_PATTERN, "GetBundleInfosV9 error:%{public}d", ret);
+            TLOGNE(WmsLogTag::WMS_PATTERN, "%{public}s GetBundleInfosV9 error:%{public}d", where, ret);
             return;
         }
         std::vector<std::pair<StartingWindowRdbItemKey, StartingWindowInfo>> inputValues;
@@ -5695,11 +5720,15 @@ void SceneSessionManager::UpdateAllStartingWindowRdb()
         for (const auto& bundleInfo : bundleInfos) {
             GetBundleStartingWindowInfos(isDark, bundleInfo, inputValues);
         }
+        if (startingWindowRdbMgr_ == nullptr) {
+            TLOGNE(WmsLogTag::WMS_PATTERN, "%{public}s rdb manager is nullptr", where);
+            return;
+        }
         int64_t outInsertNum = -1;
         auto batchInsertRes = startingWindowRdbMgr_->BatchInsert(outInsertNum, inputValues);
-        TLOGNI(WmsLogTag::WMS_PATTERN, "res: %{public}d, bundles: %{public}zu, insert: %{public}" PRId64,
-            batchInsertRes, bundleInfos.size(), outInsertNum);
-        };
+        TLOGNI(WmsLogTag::WMS_PATTERN, "%{public}s res: %{public}d, bundles: %{public}zu, insert: %{public}" PRId64,
+            where, batchInsertRes, bundleInfos.size(), outInsertNum);
+    };
     ffrtQueueHelper_->SubmitTask(loadTask);
 }
 
@@ -5779,7 +5808,17 @@ void SceneSessionManager::GetStartupPage(const SessionInfo& sessionInfo, Startin
         isDark = GetStartWindowColorFollowApp(sessionInfo) ? isAppDark : isSystemDark;
         CacheStartingWindowInfo(
             sessionInfo.bundleName_, sessionInfo.moduleName_, sessionInfo.abilityName_, startingWindowInfo, isDark);
-        InsertStartingWindowRdbTask(sessionInfo, startingWindowInfo, isDark);
+        if (startingWindowRdbMgr_ != nullptr) {	
+            StartingWindowRdbItemKey itemKey = {
+                .bundleName = sessionInfo.bundleName_,
+                .moduleName = sessionInfo.moduleName_,
+                .abilityName = sessionInfo.abilityName_,
+                .darkMode = isDark,
+            };
+            if (!startingWindowRdbMgr_->InsertData(itemKey, startingWindowInfo)) {
+                TLOGW(WmsLogTag::WMS_PATTERN, "rdb insert faild");
+            }
+        }
         uint32_t updateRes = UpdateCachedColorToAppSet(
             sessionInfo.bundleName_, sessionInfo.moduleName_, sessionInfo.abilityName_, startingWindowInfo);
         TLOGI(WmsLogTag::WMS_PATTERN, "updateRes %{public}u, %{public}x",
@@ -5788,44 +5827,6 @@ void SceneSessionManager::GetStartupPage(const SessionInfo& sessionInfo, Startin
     TLOGW(WmsLogTag::WMS_PATTERN, "%{public}d, %{public}x", startingWindowInfo.configFileEnabled_,
         startingWindowInfo.configFileEnabled_ ? startingWindowInfo.backgroundColor_ :
                                                 startingWindowInfo.backgroundColorEarlyVersion_);
-}
-
-void SceneSessionManager::InsertStartingWindowRdbTask(
-    const SessionInfo& sessionInfo, const StartingWindowInfo& startingWindowInfo, bool isDark)
-{
-    StartingWindowRdbItemKey itemKey = {
-        .bundleName = sessionInfo.bundleName_,
-        .moduleName = sessionInfo.moduleName_,
-        .abilityName = sessionInfo.abilityName_,
-        .darkMode = isDark,
-    };
-    std::string keyStr = sessionInfo.bundleName_ + '_' +
-        sessionInfo.moduleName_ + '_' + sessionInfo.abilityName_ + std::to_string(isDark);
-    {
-        std::shared_lock<std::shared_mutex> lock(insertStartingWindowRdbSetMutex_);
-        if (insertStartingWindowRdbSet_.find(keyStr) != insertStartingWindowRdbSet_.end()) {
-            TLOGW(WmsLogTag::WMS_PATTERN, "task running %{public}s", keyStr.c_str());
-            return;
-        }
-    }
-    const char* const where = __func__;
-    auto insertTask = [this, itemKey, startingWindowInfo, keyStr, where]() {
-        {
-            std::unique_lock<std::shared_mutex> lock(insertStartingWindowRdbSetMutex_);
-            insertStartingWindowRdbSet_.insert(keyStr);
-        }
-        if (startingWindowRdbMgr_ == nullptr) {
-            TLOGNW(WmsLogTag::WMS_PATTERN, "%{public}s rdb manager is null", where);
-            return;
-        }
-        bool res = startingWindowRdbMgr_->InsertData(itemKey, startingWindowInfo);
-        {
-            std::unique_lock<std::shared_mutex> lock(insertStartingWindowRdbSetMutex_);
-            insertStartingWindowRdbSet_.erase(keyStr);
-        }
-        TLOGNI(WmsLogTag::WMS_PATTERN, "%{public}s res %{public}d", where, res);
-    };
-    ffrtQueueHelper_->SubmitTask(insertTask);
 }
 
 bool SceneSessionManager::GetStartingWindowInfoFromCache(
@@ -5900,12 +5901,18 @@ uint32_t SceneSessionManager::UpdateCachedColorToAppSet(const std::string& bundl
             return static_cast<uint32_t>(UpdateStartingWindowColorCacheResult::INFO_MAP_BUNDLE_NOT_FOUND);
         }
         auto& infoMap = iter->second;
-        auto infoIter = infoMap.find(key);
-        if (infoIter == infoMap.end()) {
-            return static_cast<uint32_t>(UpdateStartingWindowColorCacheResult::INFO_MAP_BUNDLE_NOT_FOUND);
+        bool keyPairFound = false;
+        for (bool darkMode : {false, true}) {
+            auto infoIter = infoMap.find(key + std::to_string(darkMode));
+            if (infoIter != infoMap.end()) {
+                infoIter->second.backgroundColorEarlyVersion_ = color;
+                infoIter->second.backgroundColor_ = color;
+                keyPairFound = true;
+            }
         }
-        infoIter->second.backgroundColorEarlyVersion_ = color;
-        infoIter->second.backgroundColor_ = color;
+        if (!keyPairFound) {
+            return static_cast<uint32_t>(UpdateStartingWindowColorCacheResult::INFO_MAP_KEY_PAIR_NOT_FOUND);
+        }
     }
     return static_cast<uint32_t>(UpdateStartingWindowColorCacheResult::SUCCESS);
 }
@@ -7973,6 +7980,10 @@ WSError SceneSessionManager::RequestFocusSpecificCheck(DisplayId displayId, cons
             TLOGD(WmsLogTag::WMS_FOCUS, "click cannot request focus from full screen window!");
             return WSError::WS_DO_NOTHING;
         }
+        if (!ScreenSessionManagerClient::GetInstance().GetSupportsFocus(displayId)) {
+            TLOGW(WmsLogTag::WMS_FOCUS, "screen of current window is not allowed to be focused");
+            return WSError::WS_DO_NOTHING;
+        }
     }
     return WSError::WS_OK;
 }
@@ -8008,28 +8019,39 @@ void SceneSessionManager::DumpAllSessionFocusableInfo(int32_t persistentId)
 sptr<SceneSession> SceneSessionManager::GetNextFocusableSession(DisplayId displayId, int32_t persistentId)
 {
     TLOGD(WmsLogTag::WMS_FOCUS, "id: %{public}d", persistentId);
-    bool previousFocusedSessionFound = false;
+    bool preFocusedSessionFound = false;
     DisplayId displayGroupId = windowFocusController_->GetDisplayGroupId(displayId);
     sptr<SceneSession> nextFocusableSession = nullptr;
-    auto func = [this, persistentId, &previousFocusedSessionFound, &nextFocusableSession, displayGroupId](sptr<SceneSession> session) {
+    auto func = [this, persistentId, &preFocusedSessionFound, &nextFocusableSession,
+        displayGroupId, displayId](sptr<SceneSession> session) {
         if (session == nullptr) {
             return false;
         }
-        if (windowFocusController_->GetDisplayGroupId(session->GetSessionProperty()->GetDisplayId()) !=
-            displayGroupId) {
+        if (session->GetPersistentId() == persistentId) {
+            preFocusedSessionFound = true;
+            return false;
+        }
+        if (!preFocusedSessionFound) {
+            return false;
+        }
+        auto currentSessionDisplayId = session->GetDisplayId();
+        if (windowFocusController_->GetDisplayGroupId(currentSessionDisplayId) != displayGroupId) {
+            return false;
+        }
+        if (!ScreenSessionManagerClient::GetInstance().GetSupportsFocus(currentSessionDisplayId)) {
+            TLOGW(WmsLogTag::WMS_FOCUS, "screen of current window is not allowed to be focused");
             return false;
         }
         if (session->GetForceHideState() != ForceHideState::NOT_HIDDEN) {
             TLOGND(WmsLogTag::WMS_FOCUS, "the window hide id: %{public}d", persistentId);
             return false;
         }
-        if (previousFocusedSessionFound && session->CheckFocusable() &&
+        if (preFocusedSessionFound && session->CheckFocusable() &&
             session->IsVisibleNotBackground() && IsParentSessionVisible(session)) {
-            nextFocusableSession = session;
-            return true;
-        }
-        if (session->GetPersistentId() == persistentId) {
-            previousFocusedSessionFound = true;
+            if (session->GetWindowType() != WindowType::WINDOW_TYPE_DESKTOP || currentSessionDisplayId == displayId) {
+                nextFocusableSession = session;
+                return true;
+            }
         }
         return false;
     };
@@ -8050,13 +8072,22 @@ sptr<SceneSession> SceneSessionManager::GetNextFocusableSessionWhenFloatWindowEx
     if (!isPhoneOrPadWithoutPcMode) {
         return nullptr;
     }
-    auto topFloatingSession = GetTopFloatingSession(displayGroupId, persistentId);
     auto sceneSession = GetSceneSession(persistentId);
-    if (topFloatingSession != nullptr && SessionHelper::IsMainWindow(sceneSession->GetWindowType()) &&
-        sceneSession->GetWindowMode() == WindowMode::WINDOW_MODE_FULLSCREEN) {
-        return topFloatingSession;
+    if (sceneSession == nullptr || !SessionHelper::IsMainWindow(sceneSession->GetWindowType()) ||
+        sceneSession->GetWindowMode() != WindowMode::WINDOW_MODE_FULLSCREEN) {
+        TLOGD(WmsLogTag::WMS_FOCUS, "current scene session unqualified, id: %{public}d", persistentId);
+        return nullptr;
     }
-    return nullptr;
+    auto topFloatingSession = GetTopFloatingSession(displayGroupId, persistentId);
+    if (topFloatingSession == nullptr) {
+        TLOGD(WmsLogTag::WMS_FOCUS, "no top floating session found");
+        return nullptr;
+    }
+    if (!ScreenSessionManagerClient::GetInstance().GetSupportsFocus(topFloatingSession->GetDisplayId())) {
+        TLOGW(WmsLogTag::WMS_FOCUS, "screen of current window is not allowed to be focused");
+        return nullptr;
+    }
+    return topFloatingSession;
 }
 
 sptr<SceneSession> SceneSessionManager::GetTopFloatingSession(DisplayId displayGroupId, int32_t persistentId)
@@ -8279,6 +8310,7 @@ WSError SceneSessionManager::ShiftFocus(DisplayId displayId, const sptr<SceneSes
         nextId = nextSession->GetPersistentId();
     }
     UpdateFocusStatus(displayId, nextSession, true, focusNotifyInfo);
+    UpdateGestureBackEnabled(focusedId, nextId);
     UpdateHighlightStatus(displayId, focusedSession, nextSession, isProactiveUnfocus);
     if (shiftFocusFunc_ != nullptr) {
         auto displayGroupId = windowFocusController_->GetDisplayGroupId(displayId);
@@ -12505,26 +12537,33 @@ void SceneSessionManager::GetKeyboardOccupiedAreaWithRotation(
     avoidAreas.emplace_back(keyboardOccupiedArea);
 }
 
-void SceneSessionManager::UpdateGestureBackEnabled(int32_t persistentId)
+void SceneSessionManager::UpdateGestureBackEnabled(int32_t curId, int32_t nextId)
 {
-    auto task = [this, persistentId, where = __func__] {
-        auto sceneSession = GetSceneSession(persistentId);
+    auto task = [this, curId, nextId, where = __func__] {
+        auto sceneSession = GetSceneSession(curId);
         if (sceneSession == nullptr || !sceneSession->GetEnableGestureBackHadSet()) {
             TLOGND(WmsLogTag::WMS_IMMS, "sceneSession is nullptr or not set Gesture Back enable");
             return;
         }
         auto needEnableGestureBack = sceneSession->GetGestureBackEnabled();
         if (needEnableGestureBack) {
-            gestureBackEnableWindowIdSet_.erase(persistentId);
+            gestureBackEnableWindowIdSet_.erase(curId);
         } else {
-            gestureBackEnableWindowIdSet_.insert(persistentId);
+            gestureBackEnableWindowIdSet_.insert(curId);
         }
         if (sceneSession->GetWindowType() != WindowType::WINDOW_TYPE_APP_MAIN_WINDOW ||
             sceneSession->GetWindowMode() != WindowMode::WINDOW_MODE_FULLSCREEN ||
             (sceneSession->GetSessionState() != SessionState::STATE_FOREGROUND &&
              sceneSession->GetSessionState() != SessionState::STATE_ACTIVE) ||
-            enterRecent_.load() || !sceneSession->IsFocused()) {
+            enterRecent_.load() || (nextId == INVALID_SESSION_ID && !sceneSession->IsFocused())) {
             needEnableGestureBack = true;
+        }
+        if (nextId != INVALID_SESSION_ID) {
+            auto nextSession = GetSceneSession(nextId);
+            if (nextSession != nullptr && !sceneSession->IsFocused()) {
+                auto type = nextSession->GetSessionProperty()->GetWindowType();
+                needEnableGestureBack = type != WindowType::WINDOW_TYPE_PIP ? true : needEnableGestureBack;
+            }
         }
         if (gestureNavigationEnabledChangeFunc_ != nullptr) {
             gestureNavigationEnabledChangeFunc_(needEnableGestureBack,
@@ -12533,7 +12572,7 @@ void SceneSessionManager::UpdateGestureBackEnabled(int32_t persistentId)
             TLOGNE(WmsLogTag::WMS_IMMS, "%{public}s callback func is null", where);
         }
     };
-    taskScheduler_->PostAsyncTask(task, "UpdateGestureBackEnabled: PID: " + std::to_string(persistentId));
+    taskScheduler_->PostAsyncTask(task, "UpdateGestureBackEnabled: PID: " + std::to_string(curId));
 }
 
 WSError SceneSessionManager::NotifyStatusBarShowStatus(int32_t persistentId, bool isVisible)
@@ -12861,6 +12900,7 @@ void DisplayChangeListener::OnDisplayStateChange(DisplayId defaultDisplayId, spt
 {
     TLOGD(WmsLogTag::DEFAULT, "type: %{public}u", type);
     switch (type) {
+        case DisplayStateChangeType::RESOLUTION_CHANGE:
         case DisplayStateChangeType::VIRTUAL_PIXEL_RATIO_CHANGE: {
             SceneSessionManager::GetInstance().ProcessVirtualPixelRatioChange(defaultDisplayId,
                 displayInfo, displayInfoMap, type);

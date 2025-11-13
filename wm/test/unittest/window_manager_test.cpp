@@ -573,14 +573,12 @@ HWTEST_F(WindowManagerTest, RegisterSystemBarChangedListener01, TestSize.Level1)
     instance_->pImpl_->systemBarChangedListenerAgent_ = nullptr;
     instance_->pImpl_->systemBarChangedListeners_.clear();
     ASSERT_EQ(WMError::WM_ERROR_NULLPTR, instance_->RegisterSystemBarChangedListener(nullptr));
-
     instance_->RegisterSystemBarChangedListener(nullptr);
     ASSERT_EQ(nullptr, instance_->pImpl_->systemBarChangedListenerAgent_);
 
     sptr<ISystemBarChangedListener> listener = sptr<TestSystemBarChangedListener>::MakeSptr();
     ASSERT_EQ(WMError::WM_OK, instance_->RegisterSystemBarChangedListener(listener));
     ASSERT_EQ(1, instance_->pImpl_->systemBarChangedListeners_.size());
-
     // to check that the same listner can not be registered twice
     ASSERT_EQ(WMError::WM_OK, instance_->RegisterSystemBarChangedListener(listener));
     ASSERT_EQ(1, instance_->pImpl_->systemBarChangedListeners_.size());
@@ -727,6 +725,7 @@ HWTEST_F(WindowManagerTest, UnregisterGestureNavigationEnabledChangedListener, T
 
     ASSERT_EQ(WMError::WM_OK, instance_->UnregisterGestureNavigationEnabledChangedListener(listener1));
     ASSERT_EQ(WMError::WM_OK, instance_->UnregisterGestureNavigationEnabledChangedListener(listener2));
+    
     ASSERT_EQ(0, instance_->pImpl_->gestureNavigationEnabledListeners_.size());
     ASSERT_EQ(nullptr, instance_->pImpl_->gestureNavigationEnabledAgent_);
 
@@ -1774,9 +1773,7 @@ HWTEST_F(WindowManagerTest, RegisterVisibilityStateChangedListener01, Function |
     sptr<TestWindowVisibilityStateListener> listener = sptr<TestWindowVisibilityStateListener>::MakeSptr();
     instance_->RegisterVisibilityStateChangedListener(listener);
 
-    // to check that the same listner can not be registered twice
     instance_->RegisterVisibilityStateChangedListener(listener);
-
     instance_->pImpl_->windowVisibilityStateListenerAgent_ = oldWindowManagerAgent;
     instance_->pImpl_->windowVisibilityStateListeners_ = oldListeners;
 }
@@ -1834,7 +1831,6 @@ HWTEST_F(WindowManagerTest, RegisterDisplayIdChangedListener01, Function | Small
     sptr<TestWindowDisplayIdChangeListener> listener = sptr<TestWindowDisplayIdChangeListener>::MakeSptr();
     instance_->RegisterVisibilityStateChangedListener(listener);
 
-    // to check that the same listner can not be registered twice
     instance_->RegisterVisibilityStateChangedListener(listener);
 
     instance_->pImpl_->WindowDisplayIdChangeListenerAgent_ = oldWindowManagerAgent;
