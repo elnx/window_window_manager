@@ -2896,22 +2896,22 @@ HWTEST_F(ScreenSessionManagerTest, MockFoldDisplayModeAfterRotation, TestSize.Le
 }
 
 /**
- * @tc.name: AddScreenUnfrezeTask
- * @tc.desc: AddScreenUnfrezeTask test
+ * @tc.name: AddScreenUnfreezeTask
+ * @tc.desc: AddScreenUnfreezeTask test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, AddScreenUnfrezeTask, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, AddScreenUnfreezeTask, TestSize.Level1)
 {
     ASSERT_NE(ssm_, nullptr);
     LOG_SetCallback(MyLogCallback);
     sptr<ScreenSession> screenSession = nullptr;
     g_errLog.clear();
-    ssm_->AddScreenUnfrezeTask(screenSession, 0);
+    ssm_->AddScreenUnfreezeTask(screenSession, 0);
     EXPECT_TRUE(g_errLog.find("screenSession is nullptr") != std::string::npos);
     g_errLog.clear();
     ScreenId scrrenId = 111;
     screenSession = sptr<ScreenSession>::MakeSptr(scrrenId, ScreenProperty(), 0);
-    ssm_->AddScreenUnfrezeTask(screenSession, 1000);
+    ssm_->AddScreenUnfreezeTask(screenSession, 1000);
     EXPECT_TRUE(g_errLog.find("boot error and freeze screen over 5 minutes") != std::string::npos);
     g_errLog.clear();
     LOG_SetCallback(nullptr);
