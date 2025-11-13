@@ -32,6 +32,17 @@
 namespace OHOS {
 namespace Rosen {
 namespace {
+constexpr int32_t MAX_TOUCHABLE_AREAS = 10;
+ani_ref g_booleanCls {};
+ani_ref g_doubleCls {};
+ani_ref g_intCls {};
+ani_ref g_longCls {};
+
+ani_method unboxBoolean {};
+ani_method unboxDouble {};
+ani_method unboxInt {};
+ani_method unboxLong {};
+
 constexpr uint32_t ANIMATION_FOUR_PARAMS_SIZE = 4;
 const std::string INTERPOLATINGSPRING  = "interpolatingSpring";
 
@@ -51,6 +62,96 @@ std::string GetHexColor(uint32_t color)
     finalColor += tmpColor;
     return finalColor;
 }
+}
+
+template<typename T>
+ani_status unbox(ani_env* env, ani_object obj, T* result)
+{
+    return ANI_INVALID_TYPE;
+}
+
+template<>
+ani_status unbox<ani_double>(ani_env* env, ani_object obj, ani_double* result)
+{
+    if (g_doubleCls == nullptr) {
+        ani_class doubleCls {};
+        auto status = env->FindClass("std.core.Double", &doubleCls);
+        if (status != ANI_OK) {
+            return status;
+        }
+        status = env->GlobalReference_Create(doubleCls, &g_doubleCls);
+        if (status != ANI_OK) {
+            return status;
+        }
+        status = env->Class_FindMethod(doubleCls, "toDouble", ":d", &unboxDouble);
+        if (status != ANI_OK) {
+            return status;
+        }
+    }
+    return env->Object_CallMethod_Double(obj, unboxDouble, result);
+}
+
+template<>
+ani_status unbox<ani_boolean>(ani_env* env, ani_object obj, ani_boolean* result)
+{
+    if (g_booleanCls == nullptr) {
+        ani_class booleanCls {};
+        auto status = env->FindClass("std.core.Boolean", &booleanCls);
+        if (status != ANI_OK) {
+            return status;
+        }
+        status = env->GlobalReference_Create(booleanCls, &g_booleanCls);
+        if (status != ANI_OK) {
+            return status;
+        }
+        status = env->Class_FindMethod(booleanCls, "toBoolean", ":z", &unboxBoolean);
+        if (status != ANI_OK) {
+            return status;
+        }
+    }
+    return env->Object_CallMethod_Boolean(obj, unboxBoolean, result);
+}
+
+template<>
+ani_status unbox<ani_int>(ani_env* env, ani_object obj, ani_int* result)
+{
+    if (g_intCls == nullptr) {
+        ani_class intCls {};
+        auto status = env->FindClass("std.core.Integer", &intCls);
+        if (status != ANI_OK) {
+            return status;
+        }
+        status = env->GlobalReference_Create(intCls, &g_intCls);
+        if (status != ANI_OK) {
+            return status;
+        }
+        status = env->Class_FindMethod(intCls, "toInt", ":i", &unboxInt);
+        if (status != ANI_OK) {
+            return status;
+        }
+    }
+    return env->Object_CallMethod_Int(obj, unboxInt, result);
+}
+
+template<>
+ani_status unbox<ani_long>(ani_env* env, ani_object obj, ani_long* result)
+{
+    if (g_longCls == nullptr) {
+        ani_class longCls {};
+        auto status = env->FindClass("std.core.Long", &longCls);
+        if (status != ANI_OK) {
+            return status;
+        }
+        status = env->GlobalReference_Create(longCls, &g_longCls);
+        if (status != ANI_OK) {
+            return status;
+        }
+        status = env->Class_FindMethod(longCls, "toLong", ":l", &unboxLong);
+        if (status != ANI_OK) {
+            return status;
+        }
+    }
+    return env->Object_CallMethod_Long(obj, unboxLong, result);
 }
 
 ani_ref CreateDouble(ani_env* env, double value)
@@ -1746,6 +1847,139 @@ WmErrorCode AniWindowUtils::ToErrorCode(WMError error, WmErrorCode defaultCode)
         "[ANI] Unknown error: %{public}d, return defaultCode: %{public}d",
         static_cast<int32_t>(error), static_cast<int32_t>(defaultCode));
     return defaultCode;
+}
+
+bool AniWindowUtils::ParseWindowMask(ani_env* env, ani_array windowMaskArray,
+    std::vector<std::vector<uint32_t>>& windowMask)
+{
+    ani_size size;
+    ani_status aniRet = env->Array_GetLength(windowMaskArray, &size);
+    if (aniRet != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_PC, "[ANI]Get windowMask rows failed, ret: %{public}u", aniRet);
+        return false;
+    }
+    TLOGI(WmsLogTag::WMS_PC, "[ANI]windowMask rows: %{public}zu", size);
+    for (ani_size i = 0; i < size; i++) {
+        ani_ref innerArrayRef;
+        aniRet = env->Array_Get(windowMaskArray, i, &innerArrayRef);
+        if (aniRet != ANI_OK) {
+            TLOGE(WmsLogTag::WMS_PC, "[ANI]Get windowMask cols ref failed, ret: %{public}u", aniRet);
+            return false;
+        }
+        std::vector<uint32_t> elementArray;
+        if (!ParseWindowMaskInnerValue(env, static_cast<ani_array>(innerArrayRef), elementArray)) {
+            TLOGE(WmsLogTag::WMS_PC, "[ANI]Failed to convert parameter to window mask!");
+            return false;
+        }
+        windowMask.emplace_back(elementArray);
+    }
+    aniRet = env->GlobalReference_Delete(g_longCls);
+    if (aniRet != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_PC, "[ANI]Failed to delete g_longCls ref, ret: %{public}u", aniRet);
+    }
+    return true;
+}
+
+bool AniWindowUtils::ParseWindowMaskInnerValue(ani_env* env, ani_array innerArray,
+    std::vector<uint32_t>& elementArray)
+{
+    ani_size size;
+    ani_status aniRet = env->Array_GetLength(innerArray, &size);
+    if (aniRet != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_PC, "[ANI]Get windowMask cols failed, ret: %{public}u", aniRet);
+        return false;
+    }
+    for (ani_size i = 0; i < size; i++) {
+        ani_ref maskValueRef;
+        aniRet = env->Array_Get(innerArray, i, &maskValueRef);
+        if (aniRet != ANI_OK) {
+            TLOGE(WmsLogTag::WMS_PC, "[ANI]Get maskValueRef failed, ret: %{public}u", aniRet);
+            return false;
+        }
+        ani_long maskValue = 0;
+        aniRet = unbox(env, static_cast<ani_object>(maskValueRef), &maskValue);
+        if (aniRet != ANI_OK) {
+            TLOGE(WmsLogTag::WMS_PC, "[ANI]Get maskValue failed, ret: %{public}u", aniRet);
+            return false;
+        }
+        elementArray.emplace_back(static_cast<uint32_t>(maskValue));
+    }
+    return true;
+}
+
+WmErrorCode AniWindowUtils::ParseTouchableAreas(ani_env* env, ani_array rects, const Rect& windowRect,
+    std::vector<Rect>& touchableAreas)
+{
+    WmErrorCode errCode = WmErrorCode::WM_ERROR_INVALID_PARAM;
+    ani_size size;
+    ani_status aniRet = env->Array_GetLength(rects, &size);
+    if (aniRet != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_EVENT, "[ANI]Get rects size failed, ret: %{public}u", aniRet);
+        return errCode;
+    }
+    if (size > static_cast<ani_size>(MAX_TOUCHABLE_AREAS)) {
+        TLOGE(WmsLogTag::WMS_EVENT, "[ANI]Exceed maximum rects limit, rects size: %{public}zu", size);
+        return errCode;
+    }
+    errCode = WmErrorCode::WM_OK;
+    for (ani_size i = 0; i < size; i++) {
+        ani_ref rectRef;
+        aniRet = env->Array_Get(rects, i, &rectRef);
+        if (aniRet != ANI_OK) {
+            TLOGE(WmsLogTag::WMS_EVENT, "[ANI]Get rect ref failed, ret: %{public}u", aniRet);
+            return WmErrorCode::WM_ERROR_INVALID_PARAM;
+        }
+        Rect touchableArea;
+        if (ParseAndCheckRect(env, static_cast<ani_object>(rectRef), windowRect, touchableArea)) {
+            touchableAreas.emplace_back(touchableArea);
+        } else {
+            errCode = WmErrorCode::WM_ERROR_INVALID_PARAM;
+            break;
+        }
+    }
+    return errCode;
+}
+
+bool AniWindowUtils::ParseAndCheckRect(ani_env* env, ani_object rect, const Rect& windowRect, Rect& touchableRect)
+{
+    int32_t data = 0;
+    if (AniWindowUtils::GetIntObject(env, "left", rect, data)) {
+        touchableRect.posX_ = data;
+    } else {
+        TLOGE(WmsLogTag::WMS_EVENT, "[ANI]Failed to parse rect:left");
+        return false;
+    }
+    if (AniWindowUtils::GetIntObject(env, "top", rect, data)) {
+        touchableRect.posY_ = data;
+    } else {
+        TLOGE(WmsLogTag::WMS_EVENT, "[ANI]Failed to parse rect:top");
+        return false;
+    }
+    if (AniWindowUtils::GetIntObject(env, "width", rect, data)) {
+        touchableRect.width_ = static_cast<uint32_t>(data);
+    } else {
+        TLOGE(WmsLogTag::WMS_EVENT, "[ANI]Failed to parse rect:width");
+        return false;
+    }
+    if (AniWindowUtils::GetIntObject(env, "height", rect, data)) {
+        touchableRect.height_ = static_cast<uint32_t>(data);
+    } else {
+        TLOGE(WmsLogTag::WMS_EVENT, "[ANI]Failed to parse rect:height");
+        return false;
+    }
+    if ((touchableRect.posX_ < 0) || (touchableRect.posY_ < 0) ||
+        (touchableRect.posX_ > static_cast<int32_t>(windowRect.width_)) ||
+        (touchableRect.posY_ > static_cast<int32_t>(windowRect.height_)) ||
+        (touchableRect.width_ > (windowRect.width_ - static_cast<uint32_t>(touchableRect.posX_))) ||
+        (touchableRect.height_ > (windowRect.height_ - static_cast<uint32_t>(touchableRect.posY_)))) {
+        TLOGE(WmsLogTag::WMS_EVENT, "[ANI]Outside the window area, "
+            "touchRect:[%{public}d %{public}d %{public}u %{public}u], "
+            "windowRect:[%{public}d %{public}d %{public}u %{public}u]",
+            touchableRect.posX_, touchableRect.posY_, touchableRect.width_, touchableRect.height_,
+            windowRect.posX_, windowRect.posY_, windowRect.width_, windowRect.height_);
+        return false;
+    }
+    return true;
 }
 
 bool AniWindowUtils::IsInstanceOf(ani_env* env, ani_object obj, const char* className)

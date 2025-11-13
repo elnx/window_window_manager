@@ -44,6 +44,8 @@ public:
     static ani_ref CreateWindow(ani_env* env, ani_long nativeObj, ani_object configuration);
     static void ShiftAppWindowTouchEvent(ani_env* env, ani_long nativeObj,
         ani_int sourceWindowId, ani_int targetWindowId, ani_int fingerId);
+    static void ShiftAppWindowPointerEvent(ani_env* env, ani_long nativeObj,
+        ani_int sourceWindowId, ani_int targetWindowId);
     static void SetWatermarkImageForAppWindows(ani_env* env, ani_long nativeObj, ani_object pixelMap);
     static ani_string GetTopNavDestinationName(ani_env* env, ani_long nativeObj, ani_int windowId);
     static ani_int GetGlobalWindowMode(ani_env* env, ani_long nativeObj, ani_object displayId);
@@ -63,6 +65,7 @@ private:
     ani_object OnGetMainWindowSnapshot(
         ani_env* env, ani_object windowId, ani_object config);
     ani_ref OnCreateWindow(ani_env* env, ani_object configuration);
+    void OnShiftAppWindowPointerEvent(ani_env* env, ani_int sourceWindowId, ani_int targetWindowId);
     void OnShiftAppWindowTouchEvent(ani_env* env, ani_int sourceWindowId, ani_int targetWindowId, ani_int fingerId);
     void OnSetWatermarkImageForAppWindows(ani_env* env, ani_object pixelMap);
     ani_string OnGetTopNavDestinationName(ani_env* env, ani_int windowId);

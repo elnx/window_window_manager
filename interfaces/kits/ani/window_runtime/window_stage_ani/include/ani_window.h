@@ -61,6 +61,9 @@ public:
         ani_string path, ani_object storage);
     static void SetWindowSystemBarEnable(ani_env* env, ani_object obj, ani_long nativeObj, ani_object nameAry);
     static void SetWindowTouchable(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean isTouchable);
+    static void SetDialogBackGestureEnabled(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean enabled);
+    static void SetWindowMask(ani_env* env, ani_object obj, ani_long nativeObj, ani_array windowMask);
+    static void SetTouchableAreas(ani_env* env, ani_object obj, ani_long nativeObj, ani_array rects);
     static ani_object GetUIContext(ani_env* env, ani_object obj, ani_long nativeObj);
     static ani_object GetWindowAvoidArea(ani_env* env, ani_object obj, ani_long nativeObj, ani_int type);
     static ani_object GetWindowAvoidAreaIgnoringVisibility(ani_env* env, ani_object obj,
@@ -166,6 +169,9 @@ private:
     void OnLoadContent(ani_env* env, ani_string path, ani_object storage);
     void OnSetWindowSystemBarEnable(ani_env* env, ani_object nameAry);
     void OnSetWindowTouchable(ani_env* env, ani_boolean isTouchable);
+    void OnSetDialogBackGestureEnabled(ani_env* env, ani_boolean enabled);
+    void OnSetWindowMask(ani_env* env, ani_array windowMaskArray);
+    void OnSetTouchableAreas(ani_env* env, ani_array rects);
     ani_object OnGetUIContext(ani_env* env);
     ani_object OnGetWindowAvoidArea(ani_env* env, ani_int type);
     ani_object OnGetWindowAvoidAreaIgnoringVisibility(ani_env* env, ani_int type);
@@ -183,6 +189,7 @@ private:
     static bool ParseScaleOption(ani_env* env, ani_object scaleOptions, Transform& trans);
     static bool ParseTranslateOption(ani_env* env, ani_object translateOptions, Transform& trans);
     static bool ParseRotateOption(ani_env* env, ani_object rotateOptions, Transform& trans);
+    bool CheckWindowMaskParams(ani_env* env, ani_array windowMask);
     bool GetSystemBarStatus(std::map<WindowType, SystemBarProperty>& systemBarProperties,
         std::map<WindowType, SystemBarPropertyFlag>& systemBarpropertyFlags,
         const std::vector<std::string>& names, sptr<Window>& window);
