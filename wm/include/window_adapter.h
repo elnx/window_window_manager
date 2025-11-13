@@ -72,7 +72,7 @@ public:
     virtual WMError RegisterWindowManagerAgent(WindowManagerAgentType type,
         const sptr<IWindowManagerAgent>& windowManagerAgent);
     void RegisterWindowManagerAgentWhenSCBFault(WindowManagerAgentType type,
-                                                const sptr<IWindowManagerAgent>& windowManagerAgent);
+        const sptr<IWindowManagerAgent>& windowManagerAgent);
     virtual WMError UnregisterWindowManagerAgent(WindowManagerAgentType type,
         const sptr<IWindowManagerAgent>& windowManagerAgent);
     WMError RegisterWindowPropertyChangeAgent(WindowInfoKey windowInfoKey, uint32_t interestInfo,
@@ -283,7 +283,8 @@ private:
     std::map<int32_t, UIEffectRecoverCallbackFunc> uiEffectRecoverCallbackFuncMap_;
     bool recoverInitialized_ = false;
 
-    std::map<WindowManagerAgentType, std::set<sptr<IWindowManagerAgent>>> windowManagerAgentFaultMap_;
+    using FaultAgentMap = std::unordered_map<WindowManagerAgentType, std::unordered_set<sptr<IWindowManagerAgent>>>;
+    FaultAgentMap windowManagerAgentFaultMap_;
     std::mutex windowManagerAgentFaultMapMutex_;
 
     std::mutex outlineMutex_;

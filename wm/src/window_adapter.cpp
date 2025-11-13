@@ -191,16 +191,14 @@ WMError WindowAdapter::RegisterWindowManagerAgent(WindowManagerAgentType type,
 }
 
 void WindowAdapter::RegisterWindowManagerAgentWhenSCBFault(WindowManagerAgentType type,
-                                                           const sptr<IWindowManagerAgent>& windowManagerAgent)
+    const sptr<IWindowManagerAgent>& windowManagerAgent)
 {
-    /**
-     * Note: sceneboard is restarting due to a failure,
-     * the listener will be re-registered during the "independent recovery" process.
-     */
+    // Note: sceneboard is restarting due to a failure, the listener will be re-registered
+    // during the "independent recovery" process.
     TLOGI(WmsLogTag::WMS_SCB, "enter");
     std::lock_guard<std::mutex> lock(windowManagerAgentFaultMapMutex_);
     if (windowManagerAgentFaultMap_.find(type) == windowManagerAgentFaultMap_.end()) {
-        windowManagerAgentFaultMap_[type] = std::set<sptr<IWindowManagerAgent>>();
+        windowManagerAgentFaultMap_[type] = std::unordered_set<sptr<IWindowManagerAgent>>();
     }
     windowManagerAgentFaultMap_[type].insert(windowManagerAgent);
 }
@@ -676,7 +674,7 @@ void WindowAdapter::ReregisterWindowManagerFaultAgent()
         }
         proxy = windowManagerServiceProxy_;
     }
-    std::map<WindowManagerAgentType, std::set<sptr<IWindowManagerAgent>>> tempMap;
+    FaultAgentMap tempMap;
     {
         std::lock_guard<std::mutex> lock(windowManagerAgentFaultMapMutex_);
         if (windowManagerAgentFaultMap_.empty()) {
