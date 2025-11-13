@@ -3986,6 +3986,14 @@ export class WindowInternal implements Window {
     public offWindowEvent(callback?: Callback<WindowEventType>): void {
       this.offSync(this.nativeObj, 'windowEvent', callback);
     }
+
+    public onSubWindowClose(callback: Callback<void>): void {
+      this.onSync(this.nativeObj, 'subWindowClose', callback);
+    }
+
+    public offSubWindowClose(callback?: Callback<void>): void {
+      this.offSync(this.nativeObj, 'subWindowClose', callback);
+    }
 }
 
 export enum GlobalWindowMode {
@@ -4144,6 +4152,8 @@ export interface Window {
     getWindowTransitionAnimation(transitionType: WindowTransitionType): TransitionAnimation | undefined;
     onWindowEvent(callback: Callback<WindowEventType>): void;
     offWindowEvent(callback?: Callback<WindowEventType>): void;
+    onSubWindowClose(callback: Callback<void>): void;
+    offSubWindowClose(callback?: Callback<void>): void;
 }
 
 export native function CreateWindowStage(scene: long): WindowStageInternal;
