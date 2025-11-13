@@ -2217,7 +2217,7 @@ export native function destroyAniExtConfig(nativeObj: long): void;
 let extConfigRegister = new FinalizationRegistry<long>(destroyAniExtConfig);
 
 export class ExtensionWindowConfigInternal implements ExtensionWindowConfig {
-  static { loadLibrary('windowstageani_kit.z') }
+  static { loadLibrary('windowstageani_module.z') }
 
   private nativeObj: long = 0;
   setNativeObj(nativeObj: long): void {
@@ -2278,7 +2278,7 @@ export class ExtensionWindowConfigInternal implements ExtensionWindowConfig {
 }
 
 export class ExtConfigRect implements Rect {
-  static { loadLibrary('windowstageani_kit.z') }
+  static { loadLibrary('windowstageani_module.z') }
 
   private nativeObj: long = 0;
   setNativeObj(nativeObj: long): void {
@@ -2329,7 +2329,7 @@ export class ExtConfigRect implements Rect {
 }
 
 export class ExtConfigSubWindowOptions implements SubWindowOptions {
-  static { loadLibrary('windowstageani_kit.z') }
+  static { loadLibrary('windowstageani_module.z') }
 
   private nativeObj: long = 0;
   setNativeObj(nativeObj: long): void {
@@ -2386,7 +2386,7 @@ export class ExtConfigSubWindowOptions implements SubWindowOptions {
 }
 
 export class ExtConfigSystemWindowOptions implements SystemWindowOptions {
-  static { loadLibrary('windowstageani_kit.z') }
+  static { loadLibrary('windowstageani_module.z') }
 
   private nativeObj: long = 0;
   setNativeObj(nativeObj: long): void {
@@ -2407,7 +2407,7 @@ export class ExtConfigSystemWindowOptions implements SystemWindowOptions {
 }
 
 export class WindowStageInternal implements WindowStage {
-    static { loadLibrary('windowstageani_kit.z') }
+    static { loadLibrary('windowstageani_module.z') }
 
     private nativeObj: long = 0;
     setNativeObj(nativeObj: long):void {
@@ -2653,7 +2653,7 @@ export interface WindowStage {
 
 export class WindowInternal implements Window {
     static readonly DEFAULT_RET_VAL = 1;
-    static { loadLibrary('windowstageani_kit.z') }
+    static { loadLibrary('windowstageani_module.z') }
     private nativeObj: long;
 
     public setNativeObj(nativeObj: long): void {
