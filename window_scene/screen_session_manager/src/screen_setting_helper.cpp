@@ -174,7 +174,7 @@ void ScreenSettingHelper::RegisterSettingCastObserver(SettingObserver::UpdateFun
     }
     ErrCode ret = castProvider.RegisterObserver(castObserver_);
     if (ret != ERR_OK) {
-        TLOGW(WmsLogTag::DMS, "failed, ret=%{public}d", ret);
+        TLOGE(WmsLogTag::DMS, "failed, ret=%{public}d", ret);
         castObserver_ = nullptr;
     }
 }
