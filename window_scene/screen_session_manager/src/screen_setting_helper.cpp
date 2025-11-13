@@ -182,7 +182,7 @@ void ScreenSettingHelper::RegisterSettingCastObserver(SettingObserver::UpdateFun
 void ScreenSettingHelper::UnregisterSettingCastObserver()
 {
     if (castObserver_ == nullptr) {
-        TLOGD(WmsLogTag::DMS, "castObserver_ is nullptr");
+        TLOGW(WmsLogTag::DMS, "castObserver_ is nullptr");
         return;
     }
     SettingProvider& castProvider = SettingProvider::GetInstance(DISPLAY_MANAGER_SERVICE_SA_ID);
