@@ -643,6 +643,28 @@ WMError  WindowAdapter::RecoverWindowPropertyChangeFlag()
     return ret;
 }
 
+void WindowAdapter::ReregisterWindowManagerAgent()
+{
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (!windowManagerServiceProxy_ || !windowManagerServiceProxy_->AsObject()) {
+            TLOGE(WmsLogTag::WMS_RECOVER, "proxy is null");
+            return;
+        }
+        for (const auto& it : windowManagerAgentMap_) {
+            TLOGI(WmsLogTag::WMS_RECOVER, "Window manager agent type=%{public}" PRIu32 ", size=%{public}" PRIu64,
+                it.first, static_cast<uint64_t>(it.second.size()));
+            for (auto& agent : it.second) {
+                if (windowManagerServiceProxy_->RegisterWindowManagerAgent(it.first, agent) != WMError::WM_OK) {
+                    TLOGE(WmsLogTag::WMS_RECOVER, "failed");
+                }
+            }
+        }
+    }
+    // Note: Recover the listener that was registered during the SCB failure.
+    ReregisterWindowManagerFaultAgent();
+}
+
 void WindowAdapter::ReregisterWindowManagerFaultAgent()
 {
     sptr<IWindowManager> proxy = nullptr;
@@ -674,39 +696,19 @@ void WindowAdapter::ReregisterWindowManagerFaultAgent()
         }
     }
 
-    // After successful register, add the listener from FaultAgentMap to the normal AgentMap.
+    // After register successfully, add the listener from fault agentMap to the normal agentMap.
     std::lock_guard<std::mutex> lock(mutex_);
     for (auto& pair : tempMap) {
         auto key = pair.first;
-        auto& tempSet = pair.second;
+        auto& agentSet = pair.second;
         auto it = windowManagerAgentMap_.find(key);
         if (it != windowManagerAgentMap_.end()) {
-            it->second.insert(std::make_move_iterator(tempSet.begin()), std::make_move_iterator(tempSet.end()));
+            it->second.insert(std::make_move_iterator(agentSet.begin()), std::make_move_iterator(agentSet.end()));
         } else {
-            windowManagerAgentMap_.insert({ key, std::move(tempSet) });
+            windowManagerAgentMap_.insert({ key, std::move(agentSet) });
         }
     }
-}
-
-void WindowAdapter::ReregisterWindowManagerAgent()
-{
-    // Note: First, recover the listener that was registered during the SCB failure.
-    ReregisterWindowManagerFaultAgent();
-
-    std::lock_guard<std::mutex> lock(mutex_);
-    if (!windowManagerServiceProxy_ || !windowManagerServiceProxy_->AsObject()) {
-        TLOGE(WmsLogTag::WMS_RECOVER, "proxy is null");
-        return;
-    }
-    for (const auto& it : windowManagerAgentMap_) {
-        TLOGI(WmsLogTag::WMS_RECOVER, "Window manager agent type=%{public}" PRIu32 ", size=%{public}" PRIu64,
-            it.first, static_cast<uint64_t>(it.second.size()));
-        for (auto& agent : it.second) {
-            if (windowManagerServiceProxy_->RegisterWindowManagerAgent(it.first, agent) != WMError::WM_OK) {
-                TLOGE(WmsLogTag::WMS_RECOVER, "failed");
-            }
-        }
-    }
+    TLOGI(WmsLogTag::WMS_RECOVER, "end");
 }
 
 void WindowAdapter::OnUserSwitch()
