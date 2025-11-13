@@ -2937,7 +2937,7 @@ HWTEST_F(ScreenSessionManagerTest, CheckSetResolutionIsValid, TestSize.Level1)
     ssm_->screenSessionMap_.insert(std::make_pair(screenId, screenSession));
     sptr<SupportedScreenModes> mode = nullptr;
     screenSession->modes_ = {mode};
-    ASSERT_EQ(DMError::DM_ERROR_INVALID_PARAM, ssm_->CheckSetResolutionIsValid(screenId, 100, 100, 0.5));
+    ASSERT_EQ(DMError::DM_ERROR_NULLPTR, ssm_->CheckSetResolutionIsValid(screenId, 100, 100, 0.5));
     mode = new SupportedScreenModes();
     mode->width_ = 1;
     mode->height_ = 1;
