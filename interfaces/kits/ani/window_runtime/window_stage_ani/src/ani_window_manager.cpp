@@ -78,7 +78,7 @@ ani_status AniWindowManager::AniWindowManagerInit(ani_env* env, ani_namespace wi
         ani_native_function {"notifyScreenshotEventSync", "lC{@ohos.window.window.ScreenshotEventType}:",
             reinterpret_cast<void *>(AniWindowManager::NotifyScreenshotEvent)},
         ani_native_function {"toggleShownStateForAllAppWindowsSync", "l:",
-            reinterpret_cast<void *>(AniWindowManager::ToggleShownStateForAllAppWindows)},    
+            reinterpret_cast<void *>(AniWindowManager::ToggleShownStateForAllAppWindows)},  
     };
     for (auto method : functions) {
         if ((ret = env->Namespace_BindNativeFunctions(ns, &method, 1u)) != ANI_OK) {

@@ -800,7 +800,7 @@ std::array g_methods = {
     ani_native_function {"getSubWindowSync", "l:C{escompat.Array}",
         reinterpret_cast<void *>(AniWindowStage::GetSubWindow)},
     ani_native_function {"createSubWindowWithOptionsSync",
-            "lC{std.core.String}C{@ohos.window.window.SubWindowOptions}:C{@ohos.window.window.Window}",
+        "lC{std.core.String}C{@ohos.window.window.SubWindowOptions}:C{@ohos.window.window.Window}",
         reinterpret_cast<void *>(AniWindowStage::CreateSubWindowWithOptions)},
     ani_native_function {"onSync", nullptr,
         reinterpret_cast<void *>(AniWindowStage::RegisterWindowCallback)},

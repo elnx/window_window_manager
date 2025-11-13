@@ -3836,7 +3836,7 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void *>(AniWindow::GetWindowTransitionAnimation)},
         ani_native_function {"createSubWindowWithOptionsSync",
             "lC{std.core.String}C{@ohos.window.window.SubWindowOptions}:C{@ohos.window.window.Window}",
-            reinterpret_cast<void *>(AniWindow::CreateSubWindowWithOptions)},    
+            reinterpret_cast<void *>(AniWindow::CreateSubWindowWithOptions)},
         ani_native_function {"hideSync", "l:",
             reinterpret_cast<void *>(AniWindow::Hide)},
         ani_native_function {"restore", "l:",
