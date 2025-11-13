@@ -844,6 +844,44 @@ export enum RectType {
   RELATIVE_TO_PARENT_WINDOW = 1
 }
 
+export interface StatusBarProperty {
+  contentColor: string;
+}
+
+export class StatusBarPropertyInternal implements StatusBarProperty {
+  contentColor: string;
+}
+
+export interface WindowLayoutInfo {
+  windowRect: Rect;
+}
+
+export class WindowLayoutInfoInternal implements WindowLayoutInfo {
+  windowRect: Rect;
+}
+
+export interface WindowInfo {
+  rect: Rect;
+  globalDisplayRect?: Rect;
+  bundleName: string;
+  abilityName: string;
+  windowId: int;
+  windowStatusType: WindowStatusType;
+  isFocused?: boolean;
+}
+
+export class WindowInfoInternal implements WindowInfo {
+  rect: Rect;
+  globalDisplayRect?: Rect;
+  bundleName: string;
+  abilityName: string;
+  windowId: int;
+  windowStatusType: WindowStatusType;
+  isFocused?: boolean;
+  windowStatusTypeInternal: int;
+  isFocusedInternal: boolean;
+}
+
 export interface ShowWindowOptions {
     /**
      * Indicates whether the window get focus when it is showing
@@ -1648,6 +1686,28 @@ export interface WindowDensityInfo {
     customDensity: double;
 }
 
+export class WindowDensityInfoInternal implements WindowDensityInfo {
+    systemDensity: double;
+    defaultDensity: double;
+    customDensity: double;
+}
+
+export interface GetWindowsByCoordinateParam {
+  displayId: long;
+  windowNumber: int;
+  x: int;
+  y: int;
+}
+
+export class GetWindowsByCoordinateParamInternal implements GetWindowsByCoordinateParam {
+
+  displayId: long;
+  windowNumber: int;
+  x: int;
+  y: int;
+}
+
+
 export interface SystemBarStyle {
   statusBarContentColor?: string;
 }
@@ -2424,8 +2484,9 @@ export class WindowStageInternal implements WindowStage {
 
     public native setImageForRecentSync(nativeObj: long, imageResource: long | image.PixelMap, value: int): void;
     public native removeImageForRecentSync(nativeObj: long): void;
-    public native setCustomDensitySync(nativeObj: long, density: number, applyToSubWindow: boolean): void;
+    public native setCustomDensitySync(nativeObj: long, density: double, applyToSubWindow: boolean): void;
     public native setDefaultDensityEnabledSync(nativeObj: long, enabled: boolean): void;
+    public native removeStartingWindowSync(nativeObj: long): void;
     public native setSupportedWindowModes(
       nativeObj: long, supportedWindowModes: Array<bundleManager.SupportWindowMode>): void;
     public native setSupportedWindowModes(
@@ -2588,6 +2649,18 @@ export class WindowStageInternal implements WindowStage {
       this.setDefaultDensityEnabledSync(this.nativeObj, enabled);
     }
 
+    public removeStartingWindow(): void {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+        taskpool.execute((): void => {
+          this.removeStartingWindow(this.nativeObj);
+        }).then((ret: NullishType): void => {
+          resolve(undefined);
+        }).catch((err: NullishType): void => {
+          reject(err as BusinessError);
+        });
+      });
+    }
+
     public setSupportedWindowModes(supportedWindowModes: Array<bundleManager.SupportWindowMode>): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void) => {
         taskpool.execute(() => {
@@ -2628,6 +2701,7 @@ export interface WindowStage {
     removeImageForRecent(): Promise<void>;
     setCustomDensity(density: double, applyToSubWindow?: boolean): void;
     setDefaultDensityEnabled(enabled: boolean): void;
+    removeStartingWindow(): Promise<void>;
     createSubWindow(name: string): Promise<Window>;
     createSubWindow(name: string, callback: AsyncCallback<Window>): void;
     setSupportedWindowModes(supportedWindowModes: Array<bundleManager.SupportWindowMode>): Promise<void>;
@@ -2688,6 +2762,23 @@ export class WindowInternal implements Window {
     private native setWindowTouchableSync(nativeObj: long, isTouchable: boolean): void;
     private native getUIContextSync(nativeObj: long): UIContext;
     private native getWindowAvoidAreaSync(nativeObj: long, type: int): AvoidArea;
+    private native setWindowBrightness(nativeObj: long, brightness: double): void;
+    private native getWindowColorSpace(nativeObj: long): int;
+    private native setWakeUpScreen(nativeObj: long, wakeUp: boolean): void;
+    private native setSnapshotSkip(nativeObj: long, isSkip: boolean): void;
+    private native snapshotIgnorePrivacy(nativeObj: long): image.PixelMap;
+    private native setWindowContainerColor(nativeObj: long, activeColor: string, inactiveColor: string): void;
+    private native getStatusBarProperty(nativeObj: long): StatusBarProperty;
+    private native setStatusBarColor(nativeObj: long, color: long): void;
+    private native isSystemAvoidAreaEnabled(nativeObj: long): boolean;
+    private native setSystemAvoidAreaEnabled(nativeObj: long, enabled: boolean): void;
+    private native getWindowDensityInfo(nativeObj: long): WindowDensityInfo;
+    private native getImmersiveModeEnabledState(nativeObj: long): boolean;
+    private native setWindowGrayScale(nativeObj: long, grayScale: double): void;
+    private native getWindowSystemBarProperties(nativeObj: long): SystemBarProperties;
+    private native isGestureBackEnabled(nativeObj: long): boolean;
+    private native setGestureBackEnabled(nativeObj: long, enabled: boolean): void;
+    private native setSingleFrameComposerEnabled(nativeObj: long, enabled: boolean): void;
     private native getWindowAvoidAreaIgnoringVisibilitySync(nativeObj: long, type: int): AvoidArea;
     private native setWaterMarkFlagSync(nativeObj: long, enable: boolean): void;
     private native raiseMainWindowAboveTargetSync(nativeObj: long, windowId: int): void;
@@ -3185,6 +3276,46 @@ export class WindowInternal implements Window {
       }
     }
 
+    public onAvoidAreaChange(callback: Callback<AvoidAreaOptions>): void {
+      this.onSync(this.nativeObj, 'avoidAreaChange', callback);
+    }
+
+    public offAvoidAreaChange(callback?: Callback<AvoidAreaOptions>): void {
+      this.offSync(this.nativeObj, 'avoidAreaChange', callback);
+    }
+
+    public onDisplayIdChange(callback: Callback<long>): void {
+      this.onSync(this.nativeObj, 'displayIdChange', callback);
+    }
+
+    public offDisplayIdChange(callback?: Callback<long>): void {
+      this.offSync(this.nativeObj, 'displayIdChange', callback);
+    }
+
+    public onWindowVisibilityChange(callback: Callback<boolean>) {
+      this.onSync(this.nativeObj, 'windowVisibilityChange', callback);
+    }
+
+    public offWindowVisibilityChange(callback?: Callback<boolean>): void {
+      this.offSync(this.nativeObj, 'windowVisibilityChange', callback);
+    }
+
+    public onSystemDensityChange(callback: Callback<double>): void {
+      this.onSync(this.nativeObj, 'systemDensityChange', callback);
+    }
+
+    public offSystemDensityChange(callback?: Callback<double>): void {
+      this.offSync(this.nativeObj, 'systemDensityChange', callback);
+    }
+
+    public onScreenshot(callback: Callback<void>): void {
+      this.onSync(this.nativeObj, 'screenshot', callback);
+    }
+
+    public offScreenshot(callback?: Callback<void>): void {
+      this.offSync(this.nativeObj, 'screenshot', callback);
+    }
+
     public setWindowKeepScreenOn(isKeepScreenOn: boolean): Promise<void> {
         return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void) :void => {
             taskpool.execute((): void => {
@@ -3257,6 +3388,142 @@ export class WindowInternal implements Window {
 
     public getWindowAvoidArea(type: AvoidAreaType): AvoidArea {
       return this.getWindowAvoidAreaSync(this.nativeObj, type as AvoidAreaType);
+    }
+
+    public setWindowBrightness(brightness: double): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+        taskpool.execute((): void => {
+          this.setWindowBrightness(this.nativeObj, brightness);
+        }).then((ret: NullishType) => {
+          resolve(undefined);
+        }).catch((err: NullishType) => {
+          reject(err as BusinessError);
+        });
+      });
+    }
+
+    public setWindowBrightness(brightness: double, callback: AsyncCallback<void>): void {
+      taskpool.execute((): void => {
+        this.setWindowBrightness(this.nativeObj, brightness);
+      }).then((ret: NullishType) => {
+        callback(new BusinessError(), undefined);
+      }).catch((err: NullishType) => {
+        callback(err as BusinessError, undefined);
+      });
+    }
+
+    public getWindowColorSpace(): ColorSpace {
+      return this.getWindowColorSpace(this.nativeObj) as ColorSpace;
+    }
+
+    public setWakeUpScreen(wakeUp: boolean): void {
+      return this.setWakeUpScreen(this.nativeObj, wakeUp);
+    }
+
+    public setSnapshotSkip(isSkip: boolean): void {
+      return this.setSnapshotSkip(this.nativeObj, isSkip);
+    }
+
+    public snapshotIgnorePrivacy(): Promise<image.PixelMap> {
+      return new Promise<image.PixelMap>((resolve: (value: image.PixelMap) => void,
+        reject: (error: BusinessError) => void): void => {
+        taskpool.execute(() => {
+          return this.snapshotIgnorePrivacy(this.nativeObj);
+        }).then((ret: NullishType) => {
+          resolve(ret as image.PixelMap);
+        }).catch((err: NullishType) => {
+          reject(err as BusinessError);
+        });
+      });
+    }
+
+    public setWindowContainerColor(activeColor: string, inactiveColor: string): void {
+      return this.setWindowContainerColor(this.nativeObj, activeColor, inactiveColor);
+    }
+
+    public getStatusBarProperty(): StatusBarProperty {
+      return this.getStatusBarProperty(this.nativeObj);
+    }
+
+    public setStatusBarColor(color: ColorMetrics): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+        taskpool.execute((): void => {
+          this.setStatusBarColor(
+            this.nativeObj, (color.alpha << 24) | (color.red << 16) | (color.green << 8) | color.blue);
+        }).then((ret: NullishType) => {
+          resolve(undefined);
+        }).catch((err: NullishType) => {
+          reject(err as BusinessError);
+        });
+      });
+    }
+
+    public isSystemAvoidAreaEnabled(): boolean {
+      return this.isSystemAvoidAreaEnabled(this.nativeObj);
+    }
+
+    public setSystemAvoidAreaEnabled(enabled: boolean): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+        taskpool.execute((): void => {
+          this.setSystemAvoidAreaEnabled(this.nativeObj, enabled);
+        }).then((ret: NullishType) => {
+          resolve(undefined);
+        }).catch((err: NullishType) => {
+          reject(err as BusinessError);
+        });
+      });
+    }
+
+    public getWindowDensityInfo(): WindowDensityInfo {
+      return this.getWindowDensityInfo(this.nativeObj) as WindowDensityInfoInternal;
+    }
+
+    public getImmersiveModeEnabledState(): boolean {
+      return this.getImmersiveModeEnabledState(this.nativeObj);
+    }
+
+    public setWindowGrayScale(grayScale: double): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+        taskpool.execute((): void => {
+          this.setWindowGrayScale(this.nativeObj, grayScale);
+        }).then((ret: NullishType) => {
+          resolve(undefined);
+        }).catch((err: NullishType) => {
+          reject(err as BusinessError);
+        });
+      });
+    }
+
+    public getWindowSystemBarProperties(): SystemBarProperties {
+      return this.getWindowSystemBarProperties(this.nativeObj);
+    }
+
+    public isGestureBackEnabled(): boolean {
+      return this.isGestureBackEnabled(this.nativeObj);
+    }
+
+    public setGestureBackEnabled(enabled: boolean): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+        taskpool.execute((): void => {
+          this.setGestureBackEnabled(this.nativeObj, enabled);
+        }).then((ret: NullishType) => {
+          resolve(undefined);
+        }).catch((err: NullishType) => {
+          reject(err as BusinessError);
+        });
+      });
+    }
+
+    public setSingleFrameComposerEnabled(enabled: boolean): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+        taskpool.execute((): void => {
+          this.setSingleFrameComposerEnabled(this.nativeObj, enabled);
+        }).then((ret: NullishType) => {
+          resolve(undefined);
+        }).catch((err: NullishType) => {
+          reject(err as BusinessError);
+        });
+      });
     }
 
     public getWindowAvoidAreaIgnoringVisibility(type: AvoidAreaType): AvoidArea {
@@ -3937,6 +4204,16 @@ export interface Window {
     loadContent(path: string, storage: LocalStorage, callback: AsyncCallback<void>): void;
     loadContent(path: string): Promise<void>;
     loadContent(path: string, callback: AsyncCallback<void>): void;
+    onAvoidAreaChange(callback: Callback<AvoidAreaOptions>): void;
+    offAvoidAreaChange(callback?: Callback<AvoidAreaOptions>): void;
+    onDisplayIdChange(callback: Callback<long>): void;
+    offDisplayIdChange(callback?: Callback<long>): void;
+    onWindowVisibilityChange(callback: Callback<boolean>): void;
+    offWindowVisibilityChange(callback?: Callback<boolean>): void;
+    onSystemDensityChange(callback: Callback<double>): void;
+    offSystemDensityChange(callback?: Callback<double>): void;
+    onScreenshot(callback: Callback<void>): void;
+    offScreenshot(callback?: Callback<void>): void;
     setWindowKeepScreenOn(isKeepScreenOn: boolean): Promise<void>;
     setWindowKeepScreenOn(isKeepScreenOn: boolean, callback: AsyncCallback<void>): void;
     setWindowSystemBarEnable(names: Array<'status' | 'navigation'>): Promise<void>;
@@ -3946,6 +4223,24 @@ export interface Window {
     getUIContext(): UIContext;
     getWindowAvoidArea(type: AvoidAreaType): AvoidArea;
     getWindowAvoidAreaIgnoringVisibility(type: AvoidAreaType): AvoidArea;
+    setWindowBrightness(brightness: double): Promise<void>;
+    setWindowBrightness(brightness: double, callback: AsyncCallback<void>): void;
+    getWindowColorSpace(): ColorSpace;
+    setWakeUpScreen(wakeUp: boolean): void;
+    setSnapshotSkip(isSkip: boolean): void;
+    snapshotIgnorePrivacy(): Promise<image.PixelMap>;
+    setWindowContainerColor(activeColor: string, inactiveColor: string): void;
+    getStatusBarProperty(): StatusBarProperty;
+    setStatusBarColor(color: ColorMetrics): Promise<void>;
+    isSystemAvoidAreaEnabled(): boolean;
+    setSystemAvoidAreaEnabled(enabled: boolean): Promise<void>;
+    getWindowDensityInfo(): WindowDensityInfo;
+    getImmersiveModeEnabledState(): boolean;
+    setWindowGrayScale(grayScale: double): Promise<void>;
+    getWindowSystemBarProperties(): SystemBarProperties;
+    isGestureBackEnabled(): boolean;
+    setGestureBackEnabled(enabled: boolean): Promise<void>;
+    setSingleFrameComposerEnabled(enabled: boolean): Promise<void>;
     setWaterMarkFlag(enable: boolean): Promise<void>;
     setWaterMarkFlag(enable: boolean, callback: AsyncCallback<void>): void;
     raiseMainWindowAboveTarget(windowId: int): Promise<void>;
@@ -4046,6 +4341,12 @@ native function findWindowSync(nativeObj: long, name: string): Window;
 native function onSync(nativeObj: long, type: string, callback: object): void;
 native function offSync(nativeObj: long, type: string, callback?: object): void;
 native function createWindowSync(nativeObj: long, config: Configuration): Window;
+native function getAllWindowLayoutInfo(nativeObj: long, displayId: long): Array<WindowLayoutInfo>;
+native function getSnapshot(nativeObj: long, windowId: number): image.PixelMap;
+native function getVisibleWindowInfo(nativeObj: long): Array<WindowInfoInternal>;
+native function setGestureNavigationEnabled(nativeObj: long, enabled: boolean): void;
+native function setWaterMarkImage(nativeObj: long, pixelMap: image.PixelMap, enabled: boolean): void;
+native function getWindowsByCoordinate(nativeObj: long, param: GetWindowsByCoordinateParam): Array<Window>;
 native function shiftAppWindowFocusSync(nativeObj: long, sourceWindowId: int, targetWindowId: int): void;
 native function shiftAppWindowTouchEventSync(nativeObj: long, sourceWindowId: int, targetWindowId: int,
   fingerId: int): void;
@@ -4186,6 +4487,126 @@ export function minimizeAll(id: long, callback: AsyncCallback<void>): void {
     });
 }
 
+export function getAllWindowLayoutInfo(displayId: long): Promise<Array<WindowLayoutInfo>> {
+  return new Promise<Array<WindowLayoutInfo>>((
+    resolve: (value: Array<WindowLayoutInfo>) => void, reject: (error: BusinessError) => void): void => {
+      taskpool.execute(() => {
+          return getAllWindowLayoutInfo(nativeObj, displayId);
+      }).then((ret: NullishType) => {
+          resolve(ret as Array<WindowLayoutInfo>);
+      }).catch((err: NullishType) => {
+          reject(err as BusinessError);
+      });
+  });
+}
+
+export function getSnapshot(windowId: number): Promise<image.PixelMap> {
+  return new Promise<image.PixelMap>((
+    resolve: (value: image.PixelMap) => void, reject: (error: BusinessError) => void): void => {
+      taskpool.execute(() => {
+          return getSnapshot(nativeObj, windowId);
+      }).then((ret: NullishType) => {
+          resolve(ret as image.PixelMap);
+      }).catch((err: NullishType) => {
+          reject(err as BusinessError);
+      });
+  });
+}
+
+export function getVisibleWindowInfo(): Promise<Array<WindowInfo>> {
+  return new Promise<Array<WindowInfo>>((
+    resolve: (value: Array<WindowInfo>) => void, reject: (error: BusinessError) => void): void => {
+      taskpool.execute(() => {
+          let visibleWindowInfos = getVisibleWindowInfo(nativeObj);
+          for (let i = 0; i < visibleWindowInfos.length; i++) {
+            visibleWindowInfos[i].windowStatusType =
+              visibleWindowInfos[i].windowStatusTypeInternal as WindowStatusType;
+            visibleWindowInfos[i].isFocused = visibleWindowInfos[i].isFocusedInternal;
+          }
+          return visibleWindowInfos;
+      }).then((ret: NullishType) => {
+          resolve(ret as Array<WindowInfo>);
+      }).catch((err: NullishType) => {
+          reject(err as BusinessError);
+      });
+  });
+}
+
+export function setGestureNavigationEnabled(enabled: boolean): Promise<void> {
+  return new Promise<void>((
+    resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+      taskpool.execute((): void => {
+          return setGestureNavigationEnabled(nativeObj, enabled);
+      }).then((ret: NullishType) => {
+          resolve(undefined);
+      }).catch((err: NullishType) => {
+          reject(err as BusinessError);
+      });
+  });
+}
+
+export function setGestureNavigationEnabled(enabled: boolean, callback: AsyncCallback<void>): void {
+    taskpool.execute((): void => {
+        setGestureNavigationEnabled(nativeObj, enabled);
+    }).then((ret: NullishType) => {
+        callback(new BusinessError(), undefined);
+    }).catch((err: NullishType) => {
+        callback(err as BusinessError, undefined);
+    });
+}
+
+export function setWaterMarkImage(pixelMap: image.PixelMap, enabled: boolean): Promise<void> {
+  return new Promise<void>((
+    resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+      taskpool.execute((): void => {
+          return setWaterMarkImage(nativeObj, pixelMap, enabled);
+      }).then((ret: NullishType) => {
+          resolve(undefined);
+      }).catch((err: NullishType) => {
+          reject(err as BusinessError);
+      });
+  });
+}
+
+export function setWaterMarkImage(pixelMap: image.PixelMap, enabled: boolean, callback: AsyncCallback<void>): void {
+    taskpool.execute((): void => {
+        setWaterMarkImage(nativeObj, pixelMap, enabled);
+    }).then((ret: NullishType) => {
+        callback(new BusinessError(), undefined);
+    }).catch((err: NullishType) => {
+        callback(err as BusinessError, undefined);
+    });
+}
+
+export function getWindowsByCoordinate(displayId: long, windowNumber?: int,
+  x?: int, y?: int): Promise<Array<Window>> {
+  return new Promise<Array<Window>>((resolve: (value: Array<Window>) => void,
+                                     reject: (error: BusinessError) => void): void => {
+    taskpool.execute((): Array<Window> => {
+      let param: window.GetWindowsByCoordinateParam = {
+        displayId: displayId,
+        windowNumber: 0,
+        x: -1,
+        y: -1
+      } as GetWindowsByCoordinateParamInternal;
+      if (windowNumber != undefined) {
+        param.windowNumber = windowNumber;
+      }
+      if (x != undefined) {
+        param.x = x;
+      }
+      if (y != undefined) {
+        param.y = y;
+      }
+      return getWindowsByCoordinate(nativeObj, param);
+    }).then((ret: NullishType) => {
+        resolve(ret as Array<Window>);
+    }).catch((err: NullishType) => {
+        reject(err as BusinessError);
+    });
+  });
+}
+
 export function findWindow(name: string): Window {
   return findWindowSync(nativeObj, name);
 }
@@ -4295,6 +4716,30 @@ export function on<T>(type: string, callback: Callback<T>): void {
 
 export function off<T>(type: string, callback?: Callback<T>): void {
   offSync(nativeObj, type, callback);
+}
+
+export function onSystemBarTintChange(callback: Callback<SystemBarTintState>): void {
+  onSync(nativeObj, 'systemBarTintChange', callback);
+}
+
+export function offSystemBarTintChange(callback?: Callback<SystemBarTintState>): void {
+  offSync(nativeObj, 'systemBarTintChange', callback);
+}
+
+export function onGestureNavigationEnabledChange(callback: Callback<boolean>): void {
+  onSync(nativeObj, 'gestureNavigationEnabledChange', callback);
+}
+
+export function offGestureNavigationEnabledChange(callback?: Callback<boolean>): void {
+  offSync(nativeObj, 'gestureNavigationEnabledChange', callback);
+}
+
+export function onWaterMarkFlagChange(callback: Callback<boolean>): void {
+  onSync(nativeObj, 'waterMarkFlagChange', callback);
+}
+
+export function offWaterMarkFlagChange(callback?: Callback<boolean>): void {
+  offSync(nativeObj, 'waterMarkFlagChange', callback);
 }
 
 function runWindowListenerVoidArgCallback(cb: object): void {

@@ -450,6 +450,8 @@ void AniWindowStage::OnSetCustomDensity(ani_env* env, ani_double density, ani_bo
     }
 }
 
+
+
 void AniWindowStage::SetDefaultDensityEnabled(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean enabled)
 {
     TLOGI(WmsLogTag::WMS_ATTRIBUTE, "[ANI]");
@@ -590,6 +592,28 @@ ani_ref AniWindowStage::OnCreateSubWindow(ani_env* env, ani_string name)
     return CreateAniWindowObject(env, window);
 }
 
+void AniWindowStage::RemoveStartingWindow(ani_env* env)
+{
+    TLOGI(WmsLogTag::WMS_STARTUP_PAGE, "[ANI]");
+    auto windowScene = GetWindowScene().lock();
+    if (windowScene == nullptr) {
+        TLOGE(WmsLogTag::WMS_STARTUP_PAGE, "[ANI] windowScene is null");
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+        return;
+    }
+    auto window = windowScene->GetMainWindow();
+    if (window == nullptr) {
+        TLOGE(WmsLogTag::WMS_STARTUP_PAGE, "[ANI] window is nullptr");
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+        return;
+    }
+    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(window->NotifyRemoveStartingWindow());
+    if (ret != WmErrorCode::WM_OK) {
+        TLOGE(WmsLogTag::WMS_STARTUP_PAGE, "[ANI] Notify remove starting window failed");
+        AniWindowUtils::AniThrowError(env, ret);
+    }
+}
+
 void AniWindowStage::RegisterWindowCallback(ani_env* env, ani_object obj, ani_long nativeObj, ani_string type,
     ani_ref callback)
 {
@@ -694,6 +718,18 @@ static ani_ref CreateSubWindow(ani_env* env, ani_object obj, ani_long nativeObj,
     return windowStage->OnCreateSubWindow(env, name);
 }
 
+static void RemoveStartingWindow(ani_env* env, ani_object obj, ani_long nativeObj)
+{
+    TLOGD(WmsLogTag::WMS_STARTUP_PAGE, "[ANI] start");
+    AniWindowStage* windowStage = reinterpret_cast<AniWindowStage*>(nativeObj);
+    if (windowStage == nullptr || windowStage->GetWindowScene().lock() == nullptr) {
+        TLOGD(WmsLogTag::WMS_STARTUP_PAGE, "[ANI] windowStage is nullptr");
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+        return;
+    }
+    windowStage->RemoveStartingWindow(env);
+}
+
 extern "C" {
 using namespace OHOS::Rosen;
 ANI_EXPORT ani_status ExtensionWindowConfig_ANI_Constructor(ani_vm *vm, uint32_t *result);
@@ -725,6 +761,8 @@ std::array g_methods = {
         reinterpret_cast<void *>(AniWindowStage::SetCustomDensity)},
     ani_native_function {"setDefaultDensityEnabledSync", "lz:",
         reinterpret_cast<void *>(AniWindowStage::SetDefaultDensityEnabled)},
+    ani_native_function {"removeStartingWindow", "l:",
+        reinterpret_cast<void *>(RemoveStartingWindow)},
     ani_native_function {"setSupportedWindowModes", "lC{escompat.Array}:",
         reinterpret_cast<void *>(AniWindowStage::SetSupportedWindowModes)},
     ani_native_function {"setSupportedWindowModes", "lC{escompat.Array}z:",
