@@ -56,10 +56,7 @@ napi_value JsTransitionContext::CompleteTransition(napi_env env, napi_callback_i
 {
     WLOGFI("[NAPI]");
     JsTransitionContext* me = CheckParamsAndGetThis<JsTransitionContext>(env, info);
-    if (me != nullptr) {
-        return me->OnCompleteTransition(env, info);
-    }
-    return NapiThrowError(env, WmErrorCode::WMS_ERROR_STATE_ABNORMALLY);
+    return (me != nullptr) ? me->OnCompleteTransition(env, info) : nullptr;
 }
 
 napi_value JsTransitionContext::OnCompleteTransition(napi_env env, napi_callback_info info)
