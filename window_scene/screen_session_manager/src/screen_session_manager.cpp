@@ -6131,8 +6131,13 @@ DMError ScreenSessionManager::DoMakeMirror(ScreenId mainScreenId, std::vector<Sc
         return DMError::DM_ERROR_NULLPTR;
     }
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "dms:MakeMirror start");
-    for (ScreenId screenId : allMirrorScreenIds) {
-        OnVirtualScreenChange(screenId, ScreenEvent::DISCONNECTED);
+    auto task = [this, allMirrorScreenIds] {
+        for (ScreenId screenId : allMirrorScreenIds) {
+            OnVirtualScreenChange(screenId, ScreenEvent::DISCONNECTED);
+        }
+    };
+    if (ffrtQueueHelper_ != nullptr) {
+        ffrtQueueHelper_->SubmitTaskToHead(task);
     }
     DMError makeResult = MultiScreenManager::GetInstance().MirrorSwitch(mainScreenId,
         allMirrorScreenIds, mainScreenRegion, screenGroupId, rotationOption, forceMirror);
