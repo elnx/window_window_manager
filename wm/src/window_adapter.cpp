@@ -645,15 +645,6 @@ WMError  WindowAdapter::RecoverWindowPropertyChangeFlag()
 
 void WindowAdapter::ReregisterWindowManagerFaultAgent()
 {
-    std::map<WindowManagerAgentType, std::set<sptr<IWindowManagerAgent>>> tempMap;
-    {
-        std::lock_guard<std::mutex> lock(windowManagerAgentFaultMapMutex_);
-        if (windowManagerAgentFaultMap_.empty()) {
-            return;
-        }
-        tempMap = windowManagerAgentFaultMap_;
-        windowManagerAgentFaultMap_.clear();
-    }
     sptr<IWindowManager> proxy = nullptr;
     {
         std::lock_guard<std::mutex> lock(mutex_);
@@ -663,6 +654,15 @@ void WindowAdapter::ReregisterWindowManagerFaultAgent()
         }
         proxy = windowManagerServiceProxy_;
     }
+    std::map<WindowManagerAgentType, std::set<sptr<IWindowManagerAgent>>> tempMap;
+    {
+        std::lock_guard<std::mutex> lock(windowManagerAgentFaultMapMutex_);
+        if (windowManagerAgentFaultMap_.empty()) {
+            return;
+        }
+        tempMap = windowManagerAgentFaultMap_;
+        windowManagerAgentFaultMap_.clear();
+    }
     TLOGI(WmsLogTag::WMS_RECOVER, "begin Re-register failure agent");
     for (const auto& it : tempMap) {
         TLOGI(WmsLogTag::WMS_RECOVER, "agent type: %{public}" PRIu32 ", size=%{public}zu",
@@ -671,6 +671,19 @@ void WindowAdapter::ReregisterWindowManagerFaultAgent()
             if (proxy->RegisterWindowManagerAgent(it.first, agent) != WMError::WM_OK) {
                 TLOGW(WmsLogTag::WMS_RECOVER, "register agent failed");
             }
+        }
+    }
+
+    // After successful register, add the listener from FaultAgentMap to the normal AgentMap.
+    std::lock_guard<std::mutex> lock(mutex_);
+    for (auto& pair : tempMap) {
+        auto key = pair.first;
+        auto& tempSet = pair.second;
+        auto it = windowManagerAgentMap_.find(key);
+        if (it != windowManagerAgentMap_.end()) {
+            it->second.insert(std::make_move_iterator(tempSet.begin()), std::make_move_iterator(tempSet.end()));
+        } else {
+            windowManagerAgentMap_.insert({ key, std::move(tempSet) });
         }
     }
 }
