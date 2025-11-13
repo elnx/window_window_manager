@@ -2676,6 +2676,7 @@ export class WindowInternal implements Window {
     private native rotate(nativeObj: long, rotateOptions: RotateOptions): void;
     private native setShadow(nativeObj: long, radius: double, color?: string,
       offsetX?: double, offsetY?: double): void;
+    private native setTouchableAreas(nativeObj: long, rects: Array<Rect>): void;
 
     private native setWindowColorSpaceSync(nativeObj: long, colorSpace: int): void;
     private native setPreferredOrientationSync(nativeObj: long, orientation: int): void;
@@ -2686,6 +2687,8 @@ export class WindowInternal implements Window {
     private native setWindowKeepScreenOnSync(nativeObj: long, isKeepScreenOn: boolean): void;
     private native setWindowSystemBarEnableSync(nativeObj: long, names: Array<'status' | 'navigation'>): void;
     private native setWindowTouchableSync(nativeObj: long, isTouchable: boolean): void;
+    private native setDialogBackGestureEnabledSync(nativeObj: long, enabled: boolean): void;
+    private native setWindowMaskSync(nativeObj: long, windowMask: Array<Array<long>>): void;
     private native getUIContextSync(nativeObj: long): UIContext;
     private native getWindowAvoidAreaSync(nativeObj: long, type: int): AvoidArea;
     private native getWindowAvoidAreaIgnoringVisibilitySync(nativeObj: long, type: int): AvoidArea;
@@ -3047,6 +3050,10 @@ export class WindowInternal implements Window {
       this.setShadow(this.nativeObj, radius, color, offsetX, offsetY);
     }
 
+    public setTouchableAreas(rects: Array<Rect>): void {
+      this.setTouchableAreas(this.nativeObj, rects);
+    }
+
     public setWindowColorSpace(colorSpace: ColorSpace): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
         taskpool.execute((): void => {
@@ -3251,6 +3258,30 @@ export class WindowInternal implements Window {
       });
     }
 
+    public setDialogBackGestureEnabled(enabled: boolean): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+         taskpool.execute((): void => {
+           this.setDialogBackGestureEnabledSync(this.nativeObj, enabled);
+         }).then((ret: NullishType) => {
+           resolve(undefined);
+         }).catch((err: NullishType) => {
+           reject(err as BusinessError);
+         });
+       });
+    }
+
+    public setWindowMask(windowMask: Array<Array<long>>): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+        taskpool.execute((): void => {
+          this.setWindowMaskSync(this.nativeObj, windowMask);
+        }).then((ret: NullishType) => {
+          resolve(undefined);
+        }).catch((err: NullishType) => {
+          reject(err as BusinessError);
+        });
+      });
+    }
+
     public getUIContext(): UIContext {
       return this.getUIContextSync(this.nativeObj);
     }
@@ -3340,6 +3371,18 @@ export class WindowInternal implements Window {
       this.onNoInteractionDetected(this.nativeObj, type, timeout, callback as WindowVoidCallback);
     }
 
+    public onTouchOutside(callback: Callback<void>): void {
+      this.onSync(this.nativeObj, 'touchOutside', callback);
+    }
+
+    public onDialogTargetTouch(callback: Callback<void>): void {
+      this.onSync(this.nativeObj, 'dialogTargetTouch', callback);
+    }
+
+    public onNoInteractionDetected(timeout: long, callback: Callback<void>): void {
+      this.onNoInteractionDetected(this.nativeObj, 'noInteractionDetected', timeout, callback as WindowVoidCallback);
+    }
+
     public onKeyboardWillShow(callback: Callback<KeyboardInfo>): void {
       this.onSync(this.nativeObj, 'keyboardWillShow', callback);
     }
@@ -3354,6 +3397,18 @@ export class WindowInternal implements Window {
 
     public off<T>(type: string, callback?: Callback<T>): void {
       this.offSync(this.nativeObj, type, callback);
+    }
+
+    public offTouchOutside(callback?: Callback<void>): void {
+      this.offSync(this.nativeObj, 'touchOutside', callback);
+    }
+
+    public offDialogTargetTouch(callback?: Callback<void>): void {
+      this.offSync(this.nativeObj, 'dialogTargetTouch', callback);
+    }
+
+    public offNoInteractionDetected(callback?: Callback<void>): void {
+      this.offSync(this.nativeObj, 'noInteractionDetected', callback);
     }
 
     public offKeyboardWillShow(callback?: Callback<KeyboardInfo>): void {
@@ -3941,8 +3996,11 @@ export interface Window {
     setWindowKeepScreenOn(isKeepScreenOn: boolean, callback: AsyncCallback<void>): void;
     setWindowSystemBarEnable(names: Array<'status' | 'navigation'>): Promise<void>;
     setWindowSystemBarEnable(names: Array<'status' | 'navigation'>, callback: AsyncCallback<void>): void;
-    setWindowTouchable(isTouchable: boolean): Promise<void>
-    setWindowTouchable(isTouchable: boolean, callback: AsyncCallback<void>): void
+    setWindowTouchable(isTouchable: boolean): Promise<void>;
+    setWindowTouchable(isTouchable: boolean, callback: AsyncCallback<void>): void;
+    setDialogBackGestureEnabled(enabled: boolean): Promise<void>;
+    setWindowMask(windowMask: Array<Array<long>>): Promise<void>;
+    setTouchableAreas(rects: Array<Rect>): void;
     getUIContext(): UIContext;
     getWindowAvoidArea(type: AvoidAreaType): AvoidArea;
     getWindowAvoidAreaIgnoringVisibility(type: AvoidAreaType): AvoidArea;
@@ -3967,10 +4025,16 @@ export interface Window {
     setShadow(radius: double, color?: string, offsetX?: double, offsetY?: double): void;
     on<T>(type: string, callback: Callback<T>): void;
     on<T>(type: 'noInteractionDetected', timeout: long, callback: Callback<T>): void;
+    onTouchOutside(callback: Callback<void>): void;
+    onDialogTargetTouch(callback: Callback<void>): void;
+    onNoInteractionDetected(timeout: long, callback: Callback<void>): void;
     onKeyboardWillShow(callback: Callback<KeyboardInfo>): void;
     onKeyboardWillHide(callback: Callback<KeyboardInfo>): void;
     onUiExtensionSecureLimitChange(callback: Callback<boolean>): void;
     off<T>(type: string, callback?: Callback<T>): void;
+    offTouchOutside(callback?: Callback<void>): void;
+    offDialogTargetTouch(callback?: Callback<void>): void;
+    offNoInteractionDetected(callback?: Callback<void>): void;
     offKeyboardWillShow(callback?: Callback<KeyboardInfo>): void;
     offKeyboardWillHide(callback?: Callback<KeyboardInfo>): void;
     offUiExtensionSecureLimitChange(callback?: Callback<boolean>): void;
@@ -4047,6 +4111,7 @@ native function onSync(nativeObj: long, type: string, callback: object): void;
 native function offSync(nativeObj: long, type: string, callback?: object): void;
 native function createWindowSync(nativeObj: long, config: Configuration): Window;
 native function shiftAppWindowFocusSync(nativeObj: long, sourceWindowId: int, targetWindowId: int): void;
+native function shiftAppWindowPointerEventSync(nativeObj: long, sourceWindowId: int, targetWindowId: int): void;
 native function shiftAppWindowTouchEventSync(nativeObj: long, sourceWindowId: int, targetWindowId: int,
   fingerId: int): void;
 native function setWindowLayoutMode(nativeObj: long, mode: WindowLayoutMode): void;
@@ -4199,6 +4264,18 @@ export function shiftAppWindowFocus(sourceWindowId: int, targetWindowId: int): P
       }).catch((err: NullishType) => {
           reject(err as BusinessError);
       });
+  });
+}
+
+export function shiftAppWindowPointerEvent(sourceWindowId: int, targetWindowId: int): Promise<void> {
+  return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+    taskpool.execute((): void => {
+      return shiftAppWindowPointerEventSync(nativeObj, sourceWindowId, targetWindowId);
+    }).then((ret: NullishType) => {
+      resolve(undefined);
+    }).catch((err: NullishType) => {
+      reject(err as BusinessError);
+    });
   });
 }
 
