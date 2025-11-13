@@ -12965,7 +12965,7 @@ void ScreenSessionManager::AddScreenUnfreezeTask(const sptr<ScreenSession>& scre
     screenSession->FreezeScreen(true);
     auto task = [this, screenSession, freezeCount]() {
         AddScreenUnfreezeTask(screenSession, freezeCount);
-    }
+    };
     // delay 2000ms to freeze again if not boot completed, avoid rs unfreeze after 3000ms
     taskScheduler_->PostAsyncTask(task, "AddScreenUnfreezeTask", FREEZE_SCREEN_RETRY_DELAY_MS);
 }
