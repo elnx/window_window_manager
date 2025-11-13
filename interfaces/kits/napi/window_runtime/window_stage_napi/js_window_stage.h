@@ -74,6 +74,7 @@ public:
     static napi_value SetImageForRecent(napi_env env, napi_callback_info info);
     static napi_value RemoveImageForRecent(napi_env env, napi_callback_info info);
     std::weak_ptr<WindowScene> GetWindowScene() { return windowScene_; }
+    uint32_t GetMainWindowId() const { return mainWindowId_; }
 
 private:
     napi_value OnSetUIContent(napi_env env, napi_callback_info info);
@@ -115,6 +116,7 @@ private:
     napi_value OnRemoveImageForRecent(napi_env env, napi_callback_info info);
 
     std::weak_ptr<WindowScene> windowScene_;
+    uint32_t mainWindowId_;
 };
 }  // namespace Rosen
 }  // namespace OHOS
