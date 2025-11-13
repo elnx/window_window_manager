@@ -3340,12 +3340,24 @@ export class WindowInternal implements Window {
       this.onNoInteractionDetected(this.nativeObj, type, timeout, callback as WindowVoidCallback);
     }
 
+    public onKeyboardHeightChange(callback: Callback<int>): void {
+      this.onSync(this.nativeObj, "keyboardHeightChange", callback);
+    }
+
     public onKeyboardWillShow(callback: Callback<KeyboardInfo>): void {
       this.onSync(this.nativeObj, 'keyboardWillShow', callback);
     }
 
     public onKeyboardWillHide(callback: Callback<KeyboardInfo>): void {
       this.onSync(this.nativeObj, 'keyboardWillHide', callback);
+    }
+
+    public onKeyboardDidShow(callback: Callback<KeyboardInfo>): void {
+      this.onSync(this.nativeObj, "keyboardDidShow", callback);
+    }
+
+    public onKeyboardDidHide(callback: Callback<KeyboardInfo>): void {
+      this.onSync(this.nativeObj, "keyboardDidHide", callback);
     }
 
     public onUiExtensionSecureLimitChange(callback: Callback<boolean>): void {
@@ -3356,12 +3368,24 @@ export class WindowInternal implements Window {
       this.offSync(this.nativeObj, type, callback);
     }
 
+    public offKeyboardHeightChange(callback?: Callback<int>): void {
+      this.offSync(this.nativeObj, "keyboardHeightChange", callback);
+    }
+
     public offKeyboardWillShow(callback?: Callback<KeyboardInfo>): void {
       this.offSync(this.nativeObj, 'keyboardWillShow', callback);
     }
 
     public offKeyboardWillHide(callback?: Callback<KeyboardInfo>): void {
       this.offSync(this.nativeObj, 'keyboardWillHide', callback);
+    }
+
+    public offKeyboardDidShow(callback?: Callback<KeyboardInfo>): void {
+      this.offSync(this.nativeObj, "keyboardDidShow", callback);
+    }
+
+    public offKeyboardDidHide(callback?: Callback<KeyboardInfo>): void {
+      this.offSync(this.nativeObj, "keyboardDidHide", callback);
     }
 
     public offUiExtensionSecureLimitChange(callback?: Callback<boolean>): void {
@@ -3454,6 +3478,8 @@ export class WindowInternal implements Window {
 
     public offRectChangeInGlobalDisplay(callback?: Callback<RectChangeOptions>): void {
       this.offSync(this.nativeObj, 'rectChangeInGlobalDisplay', callback);
+    public onKeyboardHeightChange(callback: Callback<int>): void {
+      this.onSync(this.nativeObj, "keyboardHeightChange", callback);
     }
 
     public showWindow(callback: AsyncCallback<void>): void {
@@ -3967,12 +3993,18 @@ export interface Window {
     setShadow(radius: double, color?: string, offsetX?: double, offsetY?: double): void;
     on<T>(type: string, callback: Callback<T>): void;
     on<T>(type: 'noInteractionDetected', timeout: long, callback: Callback<T>): void;
+    onKeyboardHeightChange(callback: Callback<int>): void;
     onKeyboardWillShow(callback: Callback<KeyboardInfo>): void;
     onKeyboardWillHide(callback: Callback<KeyboardInfo>): void;
+    onKeyboardDidShow(callback: Callback<KeyboardInfo>): void;
+    onKeyboardDidHide(callback: Callback<KeyboardInfo>): void;
     onUiExtensionSecureLimitChange(callback: Callback<boolean>): void;
     off<T>(type: string, callback?: Callback<T>): void;
+    offKeyboardHeightChange(callback?: Callback<int>): void;
     offKeyboardWillShow(callback?: Callback<KeyboardInfo>): void;
     offKeyboardWillHide(callback?: Callback<KeyboardInfo>): void;
+    offKeyboardDidShow(callback?: Callback<KeyboardInfo>): void;
+    offKeyboardDidHide(callback?: Callback<KeyboardInfo>): void;
     offUiExtensionSecureLimitChange(callback?: Callback<boolean>): void;
     onOcclusionStateChanged(callback: Callback<OcclusionState>): void;
     offOcclusionStateChanged(callback?: Callback<OcclusionState>): void;
