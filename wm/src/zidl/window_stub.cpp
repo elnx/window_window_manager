@@ -250,6 +250,7 @@ int WindowStub::OnRemoteRequest(uint32_t code, MessageParcel& data, MessageParce
                     return ERR_INVALID_VALUE;
                 }
                 avoidAreas[static_cast<AvoidAreaType>(type)] = *area;
+                TLOGI(WmsLogTag::WMS_KEYBOARD, "type: %{public}u area: %{public}s", type, area->ToString());
             }
             bool hasRSTransaction = false;
             if (!data.ReadBool(hasRSTransaction)) {
