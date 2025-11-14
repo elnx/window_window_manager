@@ -483,7 +483,6 @@ void ScreenSessionManager::Init()
         TLOGD(WmsLogTag::DMS, "defaultDisplayCutoutPath = %{public}s.", defaultDisplayCutoutPath.c_str());
         ScreenSceneConfig::SetCutoutSvgPath(GetDefaultScreenId(), defaultDisplayCutoutPath);
     }
-
     if (!LoadMotionSensor()) {
         screenEventTracker_.RecordEvent("Dms load motion plugin failed.");
         TLOGW(WmsLogTag::DMS, "load motion plugin failed.");
@@ -497,7 +496,6 @@ void ScreenSessionManager::Init()
             TLOGE(WmsLogTag::DMS, "load aod lib failed");
         }
     }
-
     RegisterScreenChangeListener();
     if(FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()) {
         RegisterFoldNotSwitchingListener();

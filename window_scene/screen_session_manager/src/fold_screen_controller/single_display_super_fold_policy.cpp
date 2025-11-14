@@ -40,6 +40,11 @@ const std::string FOLD_CREASE_DELIMITER = ",;";
 const int32_t REMOVE_DISPLAY_NODE = 0;
 const int32_t ADD_DISPLAY_NODE = 1;
 
+const int32_t RECT_POS_X_INDEX = 0;
+const int32_t RECT_POS_Y_INDEX = 1;
+const int32_t RECT_POS_WIDTH_INDEX = 2;
+const int32_t RECT_POS_HEIGHT_INDEX = 3;
+
 #ifdef TP_FEATURE_ENABLE
 const int32_t TP_TYPE = 12;
 const int32_t TP_TYPE_POWER_CTRL = 18;
@@ -84,16 +89,16 @@ void SingleDisplaySuperFoldPolicy::GetFoldCreaseRect(bool isVertical,
     uint32_t liveCreaseRegionPosHeight; // live Crease Region PosHeight
     if (isVertical) {
         TLOGI(WmsLogTag::DMS, "the current FoldCreaseRect is vertical");
-        liveCreaseRegionPosX = foldRect[0];
-        liveCreaseRegionPosY = foldRect[1];
-        liveCreaseRegionPosWidth = static_cast<uint32_t>(foldRect[2]);
-        liveCreaseRegionPosHeight = static_cast<uint32_t>(foldRect[3]);
+        liveCreaseRegionPosX = foldRect[RECT_POS_X_INDEX];
+        liveCreaseRegionPosY = foldRect[RECT_POS_Y_INDEX];
+        liveCreaseRegionPosWidth = static_cast<uint32_t>(foldRect[RECT_POS_WIDTH_INDEX]);
+        liveCreaseRegionPosHeight = static_cast<uint32_t>(foldRect[RECT_POS_HEIGHT_INDEX]);
     } else {
         TLOGI(WmsLogTag::DMS, "the current FoldCreaseRect is horizontal");
-        liveCreaseRegionPosX = foldRect[1];
-        liveCreaseRegionPosY = foldRect[0];
-        liveCreaseRegionPosWidth = static_cast<uint32_t>(foldRect[3]);
-        liveCreaseRegionPosHeight = static_cast<uint32_t>(foldRect[2]);
+        liveCreaseRegionPosX = foldRect[RECT_POS_Y_INDEX];
+        liveCreaseRegionPosY = foldRect[RECT_POS_X_INDEX];
+        liveCreaseRegionPosWidth = static_cast<uint32_t>(foldRect[RECT_POS_HEIGHT_INDEX]);
+        liveCreaseRegionPosHeight = static_cast<uint32_t>(foldRect[RECT_POS_WIDTH_INDEX]);
     }
     foldCreaseRect = {
         {
@@ -187,7 +192,8 @@ void SingleDisplaySuperFoldPolicy::ChangeScreenDisplayMode(FoldDisplayMode displ
     ScreenSessionManager::GetInstance().SwitchScrollParam(displayMode);
 }
 
-void SingleDisplaySuperFoldPolicy::ChangeScreenDisplayModeInner(FoldDisplayMode displayMode, DisplayModeChangeReason reason)
+void SingleDisplaySuperFoldPolicy::ChangeScreenDisplayModeInner(FoldDisplayMode displayMode,
+    DisplayModeChangeReason reason)
 {
     sptr<ScreenSession> screenSession = ScreenSessionManager::GetInstance().GetScreenSession(SCREEN_ID_FULL);
     if (screenSession == nullptr) {
