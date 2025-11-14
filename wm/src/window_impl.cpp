@@ -4016,6 +4016,11 @@ void WindowImpl::UpdateOccupiedAreaChangeInfo(const sptr<OccupiedAreaChangeInfo>
     }
     auto display = SingletonContainer::IsDestroyed() ? nullptr :
         SingletonContainer::Get<DisplayManager>().GetDisplayById(property_->GetDisplayId());
+    for (const auto& [type, avoidArea] : avoidAreas) {
+        TLOGI(WmsLogTag::WMS_KEYBOARD,
+            "xyt test in impl, type: %{public}u avoidarea: %{public}s",
+            type, avoidArea.ToString().c_str());
+    }
     UpdateViewportConfig(GetRect(), display, WindowSizeChangeReason::OCCUPIED_AREA_CHANGE, nullptr, avoidAreas);
     NotifyOccupiedAreaChange(info, rsTransaction);
 }
