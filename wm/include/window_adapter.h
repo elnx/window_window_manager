@@ -283,8 +283,7 @@ private:
     std::map<int32_t, UIEffectRecoverCallbackFunc> uiEffectRecoverCallbackFuncMap_;
     bool recoverInitialized_ = false;
 
-    using FaultAgentMap = std::unordered_map<WindowManagerAgentType, std::unordered_set<sptr<IWindowManagerAgent>>>;
-    FaultAgentMap windowManagerAgentFaultMap_;
+    std::map<WindowManagerAgentType, std::set<sptr<IWindowManagerAgent>>> windowManagerAgentFaultMap_;
     std::mutex windowManagerAgentFaultMapMutex_;
 
     std::mutex outlineMutex_;
