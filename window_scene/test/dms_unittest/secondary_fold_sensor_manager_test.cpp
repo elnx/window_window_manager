@@ -23,7 +23,14 @@
 
 using namespace testing;
 using namespace testing::ext;
-
+namespace {
+std::string g_logMsg;
+void MyLogCallback(const LogType type, const LogLevel level, const unsigned int domain, const char* tag,
+    const char* msg)
+{
+    g_logMsg = msg;
+}
+}
 namespace OHOS {
 namespace Rosen {
 namespace {
@@ -136,6 +143,92 @@ static std::vector<float> HandlePostureData(float postureBc, float postureAb, fl
     OHOS::Rosen::SecondaryFoldSensorManager::GetInstance().HandlePostureData(&postureEvent);
     std::vector<float> postures = SecondaryFoldSensorManager::GetInstance().GetGlobalAngle();
     return postures;
+}
+
+/**
+* @tc.name: UnRegisterHallCallback02
+* @tc.desc: test function : UnRegisterHallCallback
+* @tc.type: FUNC
+*/
+HWTEST_F(SecondaryFoldSensorManagerTest, UnRegisterHallCallback02, TestSize.Level1)
+{
+    g_logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
+
+    SecondaryFoldSensorManager manager;
+    // 假设在此测试环境中，UnSubscribeSensorCallback(SENSOR_TYPE_ID_POSTURE) 返回 SENSOR_SUCCESS
+    manager.RegisterPostureCallback();
+    manager.UnRegisterPostureCallback();
+
+    EXPECT_TRUE(g_logMsg.find("success.") != std::string::npos);
+    EXPECT_TRUE(g_logMsg.find("failed") == std::string::npos);
+
+    g_logMsg.clear();
+    LOG_SetCallback(nullptr);
+}
+
+/**
+* @tc.name: UnRegisterPostureCallback03
+* @tc.desc: test function : UnRegisterPostureCallback
+* @tc.type: FUNC
+*/
+HWTEST_F(SecondaryFoldSensorManagerTest, UnRegisterPostureCallback03, TestSize.Level1)
+{
+    g_logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
+
+    SecondaryFoldSensorManager manager;
+    manager.RegisterPostureCallback();
+    // 假设在此测试环境中，UnSubscribeSensorCallback(SENSOR_TYPE_ID_POSTURE) 返回 -1
+    manager.UnRegisterPostureCallback();
+
+    EXPECT_TRUE(g_logMsg.find("UnRegisterPostureCallback failed with ret:") != std::string::npos);
+    EXPECT_TRUE(g_logMsg.find("success.") == std::string::npos);
+
+    g_logMsg.clear();
+    LOG_SetCallback(nullptr);
+}
+
+/**
+* @tc.name: UnRegisterHallCallback03
+* @tc.desc: test function : UnRegisterHallCallback
+* @tc.type: FUNC
+*/
+HWTEST_F(SecondaryFoldSensorManagerTest, UnRegisterHallCallback03, TestSize.Level1)
+{
+    g_logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
+
+    SecondaryFoldSensorManager manager;
+    manager.RegisterHallCallbac();
+    manager.UnRegisterHallCallback();
+
+    EXPECT_TRUE(g_logMsg.find("success.") != std::string::npos);
+    EXPECT_TRUE(g_logMsg.find("failed") == std::string::npos);
+
+    g_logMsg.clear();
+    LOG_SetCallback(nullptr);
+}
+
+/**
+* @tc.name: UnRegisterHallCallback04
+* @tc.desc: test function : UnRegisterHallCallback
+* @tc.type: FUNC
+*/
+HWTEST_F(SecondaryFoldSensorManagerTest, UnRegisterHallCallback04, TestSize.Level1)
+{
+    g_logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
+
+    SecondaryFoldSensorManager manager;
+    manager.RegisterHallCallbac();
+    manager.UnRegisterHallCallback();
+
+    EXPECT_TRUE(g_logMsg.find("UnRegisterHallCallback failed with ret:") != std::string::npos);
+    EXPECT_TRUE(g_logMsg.find("success.") == std::string::npos);
+
+    g_logMsg.clear();
+    LOG_SetCallback(nullptr);
 }
 
 /**
