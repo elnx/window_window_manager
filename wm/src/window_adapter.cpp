@@ -198,7 +198,7 @@ void WindowAdapter::RegisterWindowManagerAgentWhenSCBFault(WindowManagerAgentTyp
     TLOGI(WmsLogTag::WMS_SCB, "enter");
     std::lock_guard<std::mutex> lock(windowManagerAgentFaultMapMutex_);
     if (windowManagerAgentFaultMap_.find(type) == windowManagerAgentFaultMap_.end()) {
-        windowManagerAgentFaultMap_[type] = std::unordered_set<sptr<IWindowManagerAgent>>();
+        windowManagerAgentFaultMap_[type] = std::set<sptr<IWindowManagerAgent>>();
     }
     windowManagerAgentFaultMap_[type].insert(windowManagerAgent);
 }
@@ -674,7 +674,7 @@ void WindowAdapter::ReregisterWindowManagerFaultAgent()
         }
         proxy = windowManagerServiceProxy_;
     }
-    FaultAgentMap tempMap;
+    std::map<WindowManagerAgentType, std::set<sptr<IWindowManagerAgent>>> tempMap;
     {
         std::lock_guard<std::mutex> lock(windowManagerAgentFaultMapMutex_);
         if (windowManagerAgentFaultMap_.empty()) {
