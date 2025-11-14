@@ -132,6 +132,8 @@ WMError WindowAgent::UpdateOccupiedAreaAndRect(const sptr<OccupiedAreaChangeInfo
     auto property = window_->GetWindowProperty();
     if (property) {
         window_->UpdateRect(rect, property->GetDecoStatus(), WindowSizeChangeReason::UNDEFINED);
+        TLOGD(WmsLogTag::WMS_KEYBOARD, "xyt test in agent, rect: %{public}s",
+            rect.ToString().c_str());
     }
     window_->UpdateOccupiedAreaChangeInfo(info, avoidAreas, rsTransaction);
     return WMError::WM_OK;
