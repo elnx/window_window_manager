@@ -1934,38 +1934,6 @@ ani_object AniWindow::SnapshotIgnorePrivacy(ani_env* env)
     return nativePixelMap;
 }
 
-void AniWindow::SetWindowContainerColor(ani_env* env, ani_string activeColor, ani_string inactiveColor)
-{
-    if (windowToken_ == nullptr) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] windowToken_ is nullptr");
-        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
-        return;
-    }
-    std::string stdActiveColor;
-    ani_status ret = AniWindowUtils::GetStdString(env, activeColor, stdActiveColor);
-    if (ret != ANI_OK) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Failed to convert parameter to window container activeColor");
-        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
-        return;
-    }
-    std::string stdInactiveColor;
-    ret = AniWindowUtils::GetStdString(env, inactiveColor, stdInactiveColor);
-    if (ret != ANI_OK) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Failed to convert parameter to window container inactiveColor");
-        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
-        return;
-    }
-    WmErrorCode errorCode = WM_JS_TO_ERROR_CODE_MAP.at(
-        windowToken_->SetWindowContainerColor(stdActiveColor, stdInactiveColor));
-    if (errorCode != WmErrorCode::WM_OK) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "set window container color failed, code: %{public}d", errorCode);
-        AniWindowUtils::AniThrowError(env, errorCode);
-        return;
-    }
-    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "window [%{public}u, %{public}s] SetWindowContainerColor end",
-        windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str());
-}
-
 ani_object AniWindow::GetStatusBarProperty(ani_env* env)
 {
     if (windowToken_ == nullptr) {
@@ -1996,6 +1964,7 @@ void AniWindow::SetStatusBarColor(ani_env* env, ani_long color)
     if (ret != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::WMS_IMMS, "set status bar property error: %{public}d", ret);
         AniWindowUtils::AniThrowError(env, ret, "SetStatusBarProperty failed");
+        return;
     }
 }
 
@@ -3665,20 +3634,6 @@ static ani_object SnapshotIgnorePrivacy(ani_env* env, ani_object obj, ani_long n
     return aniWindow->SnapshotIgnorePrivacy(env);
 }
 
-static void SetWindowContainerColor(ani_env* env, ani_object obj, ani_long nativeObj,
-    ani_string activeColor, ani_string inactiveColor)
-{
-    using namespace OHOS::Rosen;
-    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "[ANI]");
-    AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
-    if (aniWindow == nullptr) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] aniWindow is nullptr");
-        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
-        return;
-    }
-    aniWindow->SetWindowContainerColor(env, activeColor, inactiveColor);
-}
-
 static ani_object GetStatusBarProperty(ani_env* env, ani_object obj, ani_long nativeObj)
 {
     using namespace OHOS::Rosen;
@@ -4294,8 +4249,6 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void *>(SetSnapshotSkip)},
         ani_native_function {"snapshotIgnorePrivacy", "l:C{@ohos.multimedia.image.image.PixelMap}",
             reinterpret_cast<void *>(SnapshotIgnorePrivacy)},
-        ani_native_function {"setWindowContainerColor", "lC{std.core.String}C{std.core.String}:",
-            reinterpret_cast<void *>(SetWindowContainerColor)},
         ani_native_function {"getStatusBarProperty", "l:C{@ohos.window.window.StatusBarProperty}",
             reinterpret_cast<void *>(GetStatusBarProperty)},
         ani_native_function {"setStatusBarColor", "ll:",

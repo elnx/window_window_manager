@@ -2652,7 +2652,7 @@ export class WindowStageInternal implements WindowStage {
     public removeStartingWindow(): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
         taskpool.execute((): void => {
-          this.removeStartingWindow(this.nativeObj);
+          this.removeStartingWindowSync(this.nativeObj);
         }).then((ret: NullishType): void => {
           resolve(undefined);
         }).catch((err: NullishType): void => {
@@ -2767,7 +2767,6 @@ export class WindowInternal implements Window {
     private native setWakeUpScreen(nativeObj: long, wakeUp: boolean): void;
     private native setSnapshotSkip(nativeObj: long, isSkip: boolean): void;
     private native snapshotIgnorePrivacy(nativeObj: long): image.PixelMap;
-    private native setWindowContainerColor(nativeObj: long, activeColor: string, inactiveColor: string): void;
     private native getStatusBarProperty(nativeObj: long): StatusBarProperty;
     private native setStatusBarColor(nativeObj: long, color: long): void;
     private native isSystemAvoidAreaEnabled(nativeObj: long): boolean;
@@ -3435,10 +3434,6 @@ export class WindowInternal implements Window {
           reject(err as BusinessError);
         });
       });
-    }
-
-    public setWindowContainerColor(activeColor: string, inactiveColor: string): void {
-      return this.setWindowContainerColor(this.nativeObj, activeColor, inactiveColor);
     }
 
     public getStatusBarProperty(): StatusBarProperty {
@@ -4229,7 +4224,6 @@ export interface Window {
     setWakeUpScreen(wakeUp: boolean): void;
     setSnapshotSkip(isSkip: boolean): void;
     snapshotIgnorePrivacy(): Promise<image.PixelMap>;
-    setWindowContainerColor(activeColor: string, inactiveColor: string): void;
     getStatusBarProperty(): StatusBarProperty;
     setStatusBarColor(color: ColorMetrics): Promise<void>;
     isSystemAvoidAreaEnabled(): boolean;

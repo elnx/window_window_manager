@@ -133,7 +133,6 @@ public:
     void SetWakeUpScreen(ani_env* env, ani_boolean wakeUp);
     void SetSnapshotSkip(ani_env* env, ani_boolean isSkip);
     ani_object SnapshotIgnorePrivacy(ani_env* env);
-    void SetWindowContainerColor(ani_env* env, ani_string activeColor, ani_string inactiveColor);
     ani_object GetStatusBarProperty(ani_env* env);
     void SetStatusBarColor(ani_env* env, ani_long color);
     ani_boolean IsSystemAvoidAreaEnabled(ani_env* env);
