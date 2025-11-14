@@ -14,7 +14,7 @@
  */
 
 #include "screen_sensor_connector.h"
-
+#include "dms_global_mutex.h"
 #include <chrono>
 #include <securec.h>
 
@@ -126,6 +126,7 @@ void RotationMotionEventCallback(const MotionSensorEvent& motionData)
             break;
         }
     }
+    DmUtils::HoldLock callback_lock;
     ScreenRotationProperty::HandleSensorEventInput(motionRotation);
 }
 
