@@ -1700,7 +1700,6 @@ export interface GetWindowsByCoordinateParam {
 }
 
 export class GetWindowsByCoordinateParamInternal implements GetWindowsByCoordinateParam {
-
   displayId: long;
   windowNumber: int;
   x: int;
