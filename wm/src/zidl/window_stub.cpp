@@ -191,6 +191,9 @@ int WindowStub::OnRemoteRequest(uint32_t code, MessageParcel& data, MessageParce
                     return ERR_INVALID_VALUE;
                 }
                 avoidAreas[static_cast<AvoidAreaType>(type)] = *area;
+                TLOGD(WmsLogTag::WMS_KEYBOARD, "xyt test in stub wittout rect,"
+                    "type: %{public}u area: %{public}s",
+                    type, area->ToString().c_str());
             }
             bool hasRSTransaction = data.ReadBool();
             if (hasRSTransaction) {
@@ -250,6 +253,8 @@ int WindowStub::OnRemoteRequest(uint32_t code, MessageParcel& data, MessageParce
                     return ERR_INVALID_VALUE;
                 }
                 avoidAreas[static_cast<AvoidAreaType>(type)] = *area;
+                TLOGD(WmsLogTag::WMS_KEYBOARD, "xyt test in stub, type: %{public}u area: %{public}s",
+                    type, area->ToString().c_str());
             }
             bool hasRSTransaction = false;
             if (!data.ReadBool(hasRSTransaction)) {

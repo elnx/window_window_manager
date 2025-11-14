@@ -363,6 +363,9 @@ WMError WindowProxy::UpdateOccupiedAreaAndRect(const sptr<OccupiedAreaChangeInfo
             TLOGE(WmsLogTag::WMS_KEYBOARD, "Write avoid area failed");
             return WMError::WM_ERROR_IPC_FAILED;
         }
+        WLOGFD(WmsLogTag::WMS_KEYBOARD,
+            "xyt test in porxy type: %{public}u avoidarea: %{public}s",
+            type, avoidArea->ToString().c_str());
     }
 
     bool hasRSTransaction = rsTransaction != nullptr;
