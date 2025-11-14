@@ -859,7 +859,6 @@ void AniWindowManager::OnSetGestureNavigationEnabled(ani_env* env, ani_boolean e
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(
         SingletonContainer::Get<WindowManager>().SetGestureNavigationEnabled(enabled));
     if (ret != WmErrorCode::WM_OK) {
-
         TLOGE(WmsLogTag::WMS_IMMS, "failed, ret %{public}d", ret);
         AniWindowUtils::AniThrowError(env, ret, "SetGestureNavigationEnabled failed");
         return;
