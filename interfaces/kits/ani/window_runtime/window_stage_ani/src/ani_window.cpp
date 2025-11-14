@@ -22,6 +22,7 @@
 
 #include "ani.h"
 #include "ani_err_utils.h"
+#include "ani_transition_controller.h"
 #include "ani_window_utils.h"
 #include "ani_window_animation_utils.h"
 #include "interop_js/arkts_esvalue.h"
@@ -613,6 +614,51 @@ void AniWindow::OnSetShadow(ani_env* env, ani_double radius, ani_string color, a
         "radius=%{public}f, color=%{public}s, offsetX=%{public}f offsetY=%{public}f",
         window->GetWindowId(), window->GetWindowName().c_str(),
         radiusValue, colorValue.c_str(), offsetXValue, offsetYValue);
+}
+
+void AniWindow::SetCornerRadius(ani_env* env, ani_object obj, ani_long nativeObj, ani_double cornerRadius)
+{
+    TLOGI(WmsLogTag::WMS_ANIMATION, "[ANI] In");
+    AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
+    if (aniWindow != nullptr) {
+        aniWindow->OnSetCornerRadius(env, cornerRadius);
+    } else {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "[ANI] aniWindow is nullptr");
+    }
+}
+
+void AniWindow::OnSetCornerRadius(ani_env* env, ani_double cornerRadius)
+{
+    if (!Permission::IsSystemCalling() && !Permission::IsStartByHdcd()) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Permission denied!");
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_NOT_SYSTEM_APP);
+        return;
+    }
+    if (windowToken_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "windowToken is nullptr");
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+        return;
+    }
+    if (!WindowHelper::IsSystemWindow(windowToken_->GetType())) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Unexpected window type:%{public}d", windowToken_->GetType());
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING);
+        return;
+    }
+
+    double radius = static_cast<double>(cornerRadius);
+    if (MathHelper::LessNotEqual(radius, 0.0)) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Invalid radius:%{public}f", radius);
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return;
+    }
+    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->SetCornerRadius(radius));
+    if (ret != WmErrorCode::WM_OK) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "SetCornerRadius failed:%{public}d", ret);
+        AniWindowUtils::AniThrowError(env, ret);
+        return;
+    }
+    TLOGI(WmsLogTag::WMS_ANIMATION, "Window [%{public}u, %{public}s] set success, radius=%{public}f",
+        windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str(), radius);
 }
 
 void AniWindow::SetWindowPrivacyMode(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean isPrivacyMode)
@@ -1977,6 +2023,109 @@ void AniWindow::SetParentWindow(ani_env* env, ani_int windowId)
         TLOGI(WmsLogTag::WMS_SUB, "[ANI] windowId: %{public}u set parent window id: %{public}u end",
             windowToken_->GetWindowId(), newParentWindowId);
     }
+}
+
+ani_object AniWindow::GetTransitionController(ani_env* env, ani_object obj, ani_long nativeObj)
+{
+    TLOGI(WmsLogTag::WMS_ANIMATION, "[ANI] In");
+    AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
+    if (aniWindow == nullptr) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "[ANI] AniWindow is null");
+        return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+    }
+    return aniWindow->OnGetTransitionController(env, obj);
+}
+
+ani_object AniWindow::OnGetTransitionController(ani_env* env, ani_object obj)
+{
+    if (!Permission::IsSystemCalling()) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Not system app, permission denied");
+        return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_NOT_SYSTEM_APP);
+    }
+
+    if (windowToken_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Window is null");
+        return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+    }
+
+    if (!WindowHelper::IsSystemWindow(windowToken_->GetType())) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Unexpected window type: %{public}d", windowToken_->GetType());
+        return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING);
+    }
+
+    if (aniTransControllerObj_ == nullptr) {
+        WmErrorCode ret = CreateTransitionController(env, obj);
+        if (ret != WmErrorCode::WM_OK) {
+            TLOGE(WmsLogTag::WMS_ANIMATION, "CreateTransitionController failed, error code: %{public}d", ret);
+            return AniWindowUtils::AniThrowError(env, ret);
+        }
+    }
+    return aniTransControllerObj_;
+}
+
+WmErrorCode AniWindow::CreateTransitionController(ani_env* env, ani_object obj)
+{
+    if (windowToken_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "windowToken_ is null");
+        return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
+    }
+
+    if (!WindowHelper::IsSystemWindow(windowToken_->GetType())) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Unexpected window type: %{public}d", windowToken_->GetType());
+        return WmErrorCode::WM_ERROR_INVALID_CALLING;
+    }
+
+    auto windowName = windowToken_->GetWindowName();
+    ani_ref aniWindowObj = GetAniRef();
+    if (aniWindowObj == nullptr) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Find ani window %{public}s object failed", windowName.c_str());
+        return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
+    }
+
+    sptr<AniTransitionController> transController = AniTransitionController::CreateAniTransitionController(env,
+        aniWindowObj, windowToken_);
+    if (transController == nullptr) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "transition controller create failed");
+        return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
+    }
+    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->RegisterAnimationTransitionController(transController));
+    aniTransControllerObj_ = transController->GetAniTransControllerObj();
+    TLOGI(WmsLogTag::WMS_ANIMATION, "Transition controller create success for window %{public}s", windowName.c_str());
+    return ret;
+}
+
+void AniWindow::KeepKeyboardOnFocus(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean keepKeyboardFlag)
+{
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "[ANI]In");
+    AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
+    if (aniWindow != nullptr) {
+        aniWindow->OnKeepKeyboardOnFocus(env, keepKeyboardFlag);
+    } else {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] aniWindow is nullptr");
+    }
+}
+
+void AniWindow::OnKeepKeyboardOnFocus(ani_env* env, ani_boolean keepKeyboardFlag)
+{
+    if (windowToken_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "WindowToken_ is nullptr");
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+        return;
+    }
+    if (!WindowHelper::IsSystemWindow(windowToken_->GetType()) &&
+        !WindowHelper::IsSubWindow(windowToken_->GetType())) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "not allowed since window is not system window or app subwindow");
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING);
+        return;
+    }
+
+    WmErrorCode ret = windowToken_->KeepKeyboardOnFocus(keepKeyboardFlag);
+    if (ret != WmErrorCode::WM_OK) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "failed");
+        AniWindowUtils::AniThrowError(env, ret);
+    }
+    TLOGE(WmsLogTag::WMS_KEYBOARD, "end, window [%{public}u, %{public}s] keepKeyboardFlag=%{public}d",
+        windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str(), keepKeyboardFlag);
 }
 
 ani_object AniWindow::SetImmersiveModeEnabledState(ani_env* env, bool enable)
@@ -4152,6 +4301,8 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void *>(AniWindow::Rotate)},
         ani_native_function {"setShadow", "JDLstd/core/String;Lstd/core/Double;Lstd/core/Double;:V",
             reinterpret_cast<void *>(AniWindow::SetShadow)},
+        ani_native_function {"setCornerRadiusSync", "ld:",
+            reinterpret_cast<void *>(AniWindow::SetCornerRadius)},
         ani_native_function {"onSync", nullptr,
             reinterpret_cast<void *>(AniWindow::RegisterWindowCallback)},
         ani_native_function {"onNoInteractionDetected", "JLstd/core/String;JLstd/core/Object;:V",
@@ -4170,6 +4321,8 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void *>(AniWindow::DestroyWindow)},
         ani_native_function {"isWindowShowingSync", nullptr,
             reinterpret_cast<void *>(AniWindow::IsWindowShowing)},
+        ani_native_function {"getTransitionControllerSync", "l:C{@ohos.window.window.TransitionController}",
+            reinterpret_cast<void *>(AniWindow::GetTransitionController)},
         ani_native_function {"nativeTransferStatic", "Lstd/interop/ESValue;:Lstd/core/Object;",
             reinterpret_cast<void *>(AniWindow::NativeTransferStatic)},
         ani_native_function {"nativeTransferDynamic", "J:Lstd/interop/ESValue;",
@@ -4242,6 +4395,8 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
         ani_native_function {"getWindowTransitionAnimationSync",
             "lC{@ohos.window.window.WindowTransitionType}:C{@ohos.window.window.TransitionAnimation}",
             reinterpret_cast<void *>(AniWindow::GetWindowTransitionAnimation)},
+        ani_native_function {"keepKeyboardOnFocusSync", "lz:",
+            reinterpret_cast<void *>(AniWindow::KeepKeyboardOnFocus)},
     };
     for (auto method : methods) {
         if ((ret = env->Class_BindNativeMethods(cls, &method, 1u)) != ANI_OK) {

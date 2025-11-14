@@ -1663,8 +1663,47 @@ export interface TransitionContext {
 }
 
 export interface TransitionController {
-    animationForShown(context: window.TransitionContext): void;
-    animationForHidden(context: window.TransitionContext): void;
+    animationForShown: (context: window.TransitionContext) => void;
+    animationForHidden: (context: window.TransitionContext) => void;
+}
+
+export native function transContextFinalizerCallback(nativeObj: long): void;
+let transContextFinalizerRegister = new FinalizationRegistry<long>(transContextFinalizerCallback);
+export class TransitionContextInternal implements TransitionContext {
+    toWindow: Window;
+    private nativeObj: long = 0;
+
+    setNativeObj(nativeObj: long): void {
+      if (this.nativeObj) {
+        transContextFinalizerRegister.unregister(this);
+      }
+      transContextFinalizerRegister.register(this, nativeObj, this);
+      this.nativeObj = nativeObj;
+    }
+
+    private native completeTransitionSync(nativeObj: long, shouldHide: boolean): void;
+
+    public completeTransition(isCompleted: boolean): void {
+        this.completeTransitionSync(this.nativeObj, isCompleted);
+    }
+}
+
+export native function transControllerFinalizerCallback(nativeObj: long): void;
+let transControllerFinalizerRegister = new FinalizationRegistry<long>(transControllerFinalizerCallback);
+export class TransitionControllerInternal implements TransitionController {
+    static { loadLibrary('windowstageani_module.z') }
+    private nativeObj: long = 0;
+
+    setNativeObj(nativeObj: long): void {
+      if (this.nativeObj) {
+        transControllerFinalizerRegister.unregister(this);
+      }
+      transControllerFinalizerRegister.register(this, nativeObj, this);
+      this.nativeObj = nativeObj;
+    }
+
+    animationForShown: (context: window.TransitionContext) => void;
+    animationForHidden: (context: window.TransitionContext) => void;
 }
 
 export enum WindowTransitionType {
@@ -2693,7 +2732,8 @@ export class WindowInternal implements Window {
     private native setShadow(nativeObj: long, radius: double, color?: string,
       offsetX?: double, offsetY?: double): void;
     private native setTouchableAreas(nativeObj: long, rects: Array<Rect>): void;
-
+    private native setCornerRadiusSync(nativeObj: long, cornerRadius: double): void;
+    private native getTransitionControllerSync(nativeObj: long): TransitionController;
     private native setWindowColorSpaceSync(nativeObj: long, colorSpace: int): void;
     private native setPreferredOrientationSync(nativeObj: long, orientation: int): void;
     private native setWindowPrivacyModeSync(nativeObj: long, isPrivacyMode: boolean): void;
@@ -2763,6 +2803,7 @@ export class WindowInternal implements Window {
     private native isMainWindowFullScreenAcrossDisplaysSync(nativeObj: long): boolean;
     private native setWindowShadowEnabledSync(nativeObj: long, enable: boolean): void;
     private native isImmersiveLayoutSync(nativeObj: long): boolean;
+    private native keepKeyboardOnFocusSync(nativeObj: long, enable: boolean): void;
 
     private native setWindowTransitionAnimation(nativeObj: long, transitionType: WindowTransitionType,
         animation: TransitionAnimation): void;
@@ -3548,6 +3589,14 @@ export class WindowInternal implements Window {
       });
     }
 
+    public setCornerRadius(cornerRadius: double): void {
+      this.setCornerRadiusSync(this.nativeObj, cornerRadius);
+    }
+
+    public getTransitionController(): TransitionController {
+      return this.getTransitionControllerSync(this.nativeObj);
+    }
+
     public on<T>(type: string, callback: Callback<T>): void {
       this.onSync(this.nativeObj, type, callback);
     }
@@ -4130,6 +4179,10 @@ export class WindowInternal implements Window {
     public getWindowTransitionAnimation(transitionType: WindowTransitionType): TransitionAnimation | undefined {
       return this.getWindowTransitionAnimationSync(this.nativeObj, transitionType);
     }
+
+    public keepKeyboardOnFocus(keepKeyboardFlag: boolean): void {
+      this.keepKeyboardOnFocusSync(this.nativeObj, keepKeyboardFlag);
+    }
 }
 
 export enum GlobalWindowMode {
@@ -4237,6 +4290,8 @@ export interface Window {
     setShadow(radius: double, color?: string, offsetX?: double, offsetY?: double): void;
     onWindowHighlightChange(callback: Callback<boolean>): void;
     offWindowHighlightChange(callback?: Callback<boolean>): void;
+    setCornerRadius(cornerRadius: double): void;
+    getTransitionController(): TransitionController;
     on<T>(type: string, callback: Callback<T>): void;
     on<T>(type: 'noInteractionDetected', timeout: long, callback: Callback<T>): void;
     onTouchOutside(callback: Callback<void>): void;
@@ -4307,6 +4362,7 @@ export interface Window {
     offMainWindowFullScreenAcrossDisplaysChanged(callback?: Callback<boolean>): void;
     setWindowTransitionAnimation(transitionType: WindowTransitionType, animation: TransitionAnimation): Promise<void>;
     getWindowTransitionAnimation(transitionType: WindowTransitionType): TransitionAnimation | undefined;
+    keepKeyboardOnFocus(enable: boolean): void;
 }
 
 export native function CreateWindowStage(scene: long): WindowStageInternal;
