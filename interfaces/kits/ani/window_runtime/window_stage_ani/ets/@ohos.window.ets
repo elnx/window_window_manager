@@ -2649,7 +2649,7 @@ export class WindowStageInternal implements WindowStage {
       this.setDefaultDensityEnabledSync(this.nativeObj, enabled);
     }
 
-    public removeStartingWindow(): void {
+    public removeStartingWindow(): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
         taskpool.execute((): void => {
           this.removeStartingWindow(this.nativeObj);
