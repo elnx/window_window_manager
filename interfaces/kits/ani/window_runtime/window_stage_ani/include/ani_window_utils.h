@@ -193,6 +193,12 @@ public:
     static bool GetSpecificBarStatus(ani_env* env,
         ani_string aniName, ani_boolean aniEnable, ani_object aniAnimation,
         WindowType& type, SystemBarProperty& systemBarProperty, SystemBarPropertyFlag& systemBarPropertyFlag);
+    static bool ParseWindowMask(ani_env* env, ani_array windowMaskArray,
+        std::vector<std::vector<uint32_t>>& windowMask);
+    static bool ParseWindowMaskInnerValue(ani_env* env, ani_array innerArray, std::vector<uint32_t>& elementArray);
+    static WmErrorCode ParseTouchableAreas(ani_env* env, ani_array rects, const Rect& windowRect,
+        std::vector<Rect>& touchableAreas);
+    static bool ParseAndCheckRect(ani_env* env, ani_object rect, const Rect& windowRect, Rect& touchableRect);
     static ani_object CreateOptionalBool(ani_env *env, ani_boolean value);
     static ani_object CreateOptionalInt(ani_env *env, ani_int value);
     static void GetWindowSnapshotConfiguration(ani_env* env, ani_object config,
