@@ -897,10 +897,17 @@ void AniWindowManager::OnSetWaterMarkImage(ani_env* env, ani_object nativePixelM
     RSInterfaces::GetInstance().ShowWatermark(pixelMap, enable);
 }
 
+ani_object AniWindowManager::GetWindowsByCoordinate(ani_env* env, ani_long nativeObj, ani_object getWindowsParam)
+{
+    TLOGI(WmsLogTag::WMS_PC, "[ANI]");
+    AniWindowManager* aniWindowManager = reinterpret_cast<AniWindowManager*>(nativeObj);
+    return aniWindowManager != nullptr ? aniWindowManager->OnGetWindowsByCoordinate(env, getWindowsParam) : nullptr;
+}
+
 ani_object AniWindowManager::OnGetWindowsByCoordinate(ani_env* env, ani_object getWindowsParam)
 {
     uint64_t displayId = static_cast<int64_t>(DISPLAY_ID_INVALID);
-    ani_double aniDisplayId;
+    ani_long aniDisplayId;
     if (ANI_OK != env->Object_GetPropertyByName_Long(getWindowsParam, "displayId", &aniDisplayId)) {
         TLOGE(WmsLogTag::WMS_PC, "[ANI] Failed to convert parameter to displayId");
         return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
@@ -917,12 +924,12 @@ ani_object AniWindowManager::OnGetWindowsByCoordinate(ani_env* env, ani_object g
         windowNumber = static_cast<int32_t>(aniWindowNumber);
     }
     int32_t x = INVALID_COORDINATE;
-    ani_double aniX;
+    ani_int aniX;
     if (ANI_OK == env->Object_GetPropertyByName_Int(getWindowsParam, "x", &aniX)) {
         x = static_cast<int32_t>(aniX);
     }
     int32_t y = INVALID_COORDINATE;
-    ani_double aniY;
+    ani_int aniY;
     if (ANI_OK == env->Object_GetPropertyByName_Int(getWindowsParam, "y", &aniY)) {
         y = static_cast<int32_t>(aniY);
     }
