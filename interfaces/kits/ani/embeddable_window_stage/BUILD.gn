@@ -63,11 +63,11 @@ ohos_shared_library("embeddablewindowstageani_kit") {
   public_configs = [ ":windowstage_ani_public_config" ]
 
   deps = [
+    "../../../../interfaces/kits/napi/window_runtime:window_native_kit",
     "../../../../utils:libwmutil",
     "../../../../utils:libwmutil_base",
     "../../../../wm:libwm",
     "../window_runtime:windowstageani_kit",
-    "../../../../interfaces/kits/napi/window_runtime:window_native_kit",
   ]
 
   external_deps = [
@@ -98,9 +98,7 @@ ohos_shared_library("embeddablewindowstageani_module") {
     cfi_vcall_icall_only = true
     debug = false
   }
-  sources = [
-    "src/ani_embeddable_window_stage_module.cpp",
-  ]
+  sources = [ "src/ani_embeddable_window_stage_module.cpp" ]
 
   configs = [
     ":window_common_config",
@@ -111,12 +109,12 @@ ohos_shared_library("embeddablewindowstageani_module") {
   public_configs = [ ":windowstage_ani_public_config" ]
 
   deps = [
+    ":embeddablewindowstageani_kit",
+    "../../../../interfaces/kits/napi/window_runtime:window_native_kit",
     "../../../../utils:libwmutil",
     "../../../../utils:libwmutil_base",
     "../../../../wm:libwm",
-    ":embeddablewindowstageani_kit",
     "../window_runtime:windowstageani_kit",
-    "../../../../interfaces/kits/napi/window_runtime:window_native_kit",
   ]
 
   external_deps = [
