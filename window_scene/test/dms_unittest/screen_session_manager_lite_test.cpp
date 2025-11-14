@@ -103,8 +103,12 @@ HWTEST_F(ScreenSessionManagerLiteTest, UnregisterDisplayManagerAgent, TestSize.L
 HWTEST_F(ScreenSessionManagerLiteTest, GetFoldDisplayMode, TestSize.Level1)
 {
     ScreenSessionManagerLite screenSessionManagerLite = ScreenSessionManagerLite();
+    bool IsFoldable = screenSessionManagerLite.IsFoldable();
+    if(!IsFoldable) {
+        GTEST_SKIP();
+    }
     FoldDisplayMode ret = screenSessionManagerLite.GetFoldDisplayMode();
-    ASSERT_EQ(ret, FoldDisplayMode::UNKNOWN);
+    ASSERT_NE(ret, FoldDisplayMode::UNKNOWN);
 }
 
 /**
