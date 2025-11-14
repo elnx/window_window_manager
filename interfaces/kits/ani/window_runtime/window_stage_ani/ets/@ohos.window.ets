@@ -2663,6 +2663,7 @@ export class WindowInternal implements Window {
     private static native nativeTransferStatic(input: ESValue): Object;
     private static native nativeTransferDynamic(nativeObj: long): ESValue;
 
+    private native throwIfWindowInvalid(nativeObj: long): void;
     private native setWindowTopmost(nativeObj: long, isWindowTopmost: boolean): void;
     private native resize(nativeObj: long, width: int, height: int): void;
     private native moveWindowTo(nativeObj: long, x: int, y: int): void;
@@ -2738,7 +2739,10 @@ export class WindowInternal implements Window {
     private native getWindowLimitsVP(nativeObj: long): WindowLimits;
     private native setAspectRatio(nativeObj: long, ratio: double): void;
     private native resetAspectRatio(nativeObj: long): void;
+    private native getWindowStatus(nativeObj: long): int;
     private native maximize(nativeObj: long, presentation?: MaximizePresentation, acrossDisplay?: boolean): void;
+    private native startMoving(nativeObj: long): void;
+    private native startMoveWindowWithCoordinate(nativeObj: long, offsetX: int, offsetY: int): void;
     private native stopMoving(nativeObj: long): void;
     private native setResizeByDragEnabled(nativeObj: long, enable: boolean): void;
     private native enableDrag(nativeObj: long, enable: boolean): void;
@@ -3688,6 +3692,30 @@ export class WindowInternal implements Window {
       return this.isImmersiveLayoutSync(this.nativeObj);
     }
 
+    public onWindowSizeChange(callback: Callback<Size>): void {
+      this.onSync(this.nativeObj, 'windowSizeChange', callback);
+    }
+
+    public offWindowSizeChange(callback?: Callback<Size>): void {
+      this.offSync(this.nativeObj, 'windowSizeChange', callback);
+    }
+
+    public onWindowStatusChange(callback: Callback<WindowStatusType>): void {
+      this.onSync(this.nativeObj, 'windowStatusChange', callback);
+    }
+
+    public offWindowStatusChange(callback?: Callback<WindowStatusType>): void {
+      this.offSync(this.nativeObj, 'windowStatusChange', callback);
+    }
+
+    public onWindowRectChange(callback: Callback<RectChangeOptions>): void {
+      this.onSync(this.nativeObj, 'windowRectChange', callback);
+    }
+
+    public offWindowRectChange(callback?: Callback<RectChangeOptions>): void {
+      this.offSync(this.nativeObj, 'windowRectChange', callback);
+    }
+
     public onWindowStatusDidChange(callback: Callback<WindowStatusType>): void {
       this.onSync(this.nativeObj, 'windowStatusDidChange', callback);
     }
@@ -3872,6 +3900,10 @@ export class WindowInternal implements Window {
       });
     }
 
+    public getWindowStatus(): WindowStatusType {
+      return this.getWindowStatus(this.nativeObj) as WindowStatusType;
+    }
+
     public maximize(presentation?: MaximizePresentation, acrossDisplay?: boolean): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ): void => {
         taskpool.execute(() => {
@@ -3880,6 +3912,31 @@ export class WindowInternal implements Window {
           resolve(undefined);
         }).catch((err: NullishType) => {
           reject(err as BusinessError);
+        });
+      });
+    }
+
+    public startMoving(): Promise<void> {
+      this.throwIfWindowInvalid(this.nativeObj);
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ): void => {
+        taskpool.execute((): void => {
+          this.startMoving(this.nativeObj);
+        }).then((ret: NullishType): void => {
+            resolve(undefined);
+        }).catch((err: NullishType): void => {
+            reject(err as BusinessError);
+        });
+      });
+    }
+
+    public startMoving(offsetX: int, offsetY: int): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ): void => {
+        taskpool.execute((): void => {
+          this.startMoveWindowWithCoordinate(this.nativeObj, offsetX, offsetY);
+        }).then((ret: NullishType): void => {
+            resolve(undefined);
+        }).catch((err: NullishType): void => {
+            reject(err as BusinessError);
         });
       });
     }
@@ -4256,6 +4313,12 @@ export interface Window {
     offOcclusionStateChanged(callback?: Callback<OcclusionState>): void;
     onFrameMetricsMeasured(callback: Callback<FrameMetrics>): void;
     offFrameMetricsMeasured(callback: Callback<FrameMetrics>): void;
+    onWindowSizeChange(callback: Callback<Size>): void;
+    offWindowSizeChange(callback?: Callback<Size>): void;
+    onWindowStatusChange(callback: Callback<WindowStatusType>): void;
+    offWindowStatusChange(callback?: Callback<WindowStatusType>): void;
+    onWindowRectChange(callback: Callback<RectChangeOptions>): void;
+    offWindowRectChange(callback?: Callback<RectChangeOptions>): void;
     onWindowStatusDidChange(callback: Callback<WindowStatusType>): void;
     offWindowStatusDidChange(callback?: Callback<WindowStatusType>): void;
     onRectChangeInGlobalDisplay(callback: Callback<RectChangeOptions>): void;
@@ -4269,7 +4332,10 @@ export interface Window {
     setAspectRatio(ratio: double): Promise<void>;
     resetAspectRatio(callback: AsyncCallback<void>): void;
     resetAspectRatio(): Promise<void>;
+    getWindowStatus(): WindowStatusType;
     maximize(presentation?: MaximizePresentation, acrossDisplay?: boolean): Promise<void>;
+    startMoving(): Promise<void>;
+    startMoving(offsetX: int, offsetY: int): Promise<void>;
     stopMoving(): Promise<void>;
     setResizeByDragEnabled(enable: boolean, callback: AsyncCallback<void>): void;
     setResizeByDragEnabled(enable: boolean): Promise<void>;

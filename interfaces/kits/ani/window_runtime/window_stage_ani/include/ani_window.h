@@ -47,6 +47,7 @@ public:
 
     /* window obj stored in ANI */
     static AniWindow* GetWindowObjectFromEnv(ani_env* env, ani_object obj);
+    static void ThrowIfWindowInvalid(ani_env* env, ani_object obj, ani_long nativeObj);
 
     static void SetWindowColorSpace(ani_env* env, ani_object obj, ani_long nativeObj, ani_int colorSpace);
     static void SetPreferredOrientation(ani_env* env, ani_object obj, ani_long nativeObj, ani_int orientation);
@@ -100,8 +101,12 @@ public:
     static void SetContentAspectRatio(ani_env* env, ani_object obj, ani_long nativeObj,
                                       ani_double ratio, ani_boolean isPersistent, ani_boolean needUpdateRect);
     static ani_object CreateAniWindow(ani_env* env, OHOS::sptr<OHOS::Rosen::Window>& window);
+    static ani_int GetWindowStatus(ani_env* env, ani_object obj, ani_long nativeObj);
     static void Maximize(ani_env* env, ani_object obj, ani_long nativeObj,
                          ani_object aniPresentation, ani_object aniAcrossDisplay);
+    static void StartMoving(ani_env* env, ani_object obj, ani_long nativeObj);
+    static void StartMoveWindowWithCoordinate(ani_env* env, ani_object obj, ani_long nativeObj,
+                                              ani_int offsetX, ani_int offsetY);
     static void StopMoving(ani_env* env, ani_object obj, ani_long nativeObj);
     static void SetRotationLocked(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean locked);
     static ani_boolean GetRotationLocked(ani_env* env, ani_object obj, ani_long nativeObj);
@@ -238,7 +243,10 @@ private:
      */
     void OnSetContentAspectRatio(
         ani_env* env, ani_double ratio, ani_boolean isPersistent, ani_boolean needUpdateRect);
+    ani_int OnGetWindowStatus(ani_env* env);
     void OnMaximize(ani_env* env, ani_object aniPresentation, ani_object aniAcrossDisplay);
+    void OnStartMoving(ani_env* env);
+    void OnStartMoveWindowWithCoordinate(ani_env* env, ani_int offsetX, ani_int offsetY);
     void OnStopMoving(ani_env* env);
 
     /*
