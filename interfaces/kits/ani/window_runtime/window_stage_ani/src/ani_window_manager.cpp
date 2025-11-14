@@ -918,7 +918,7 @@ ani_object AniWindowManager::OnGetWindowsByCoordinate(ani_env* env, ani_object g
         return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
     }
     int32_t windowNumber = 0;
-    ani_double aniWindowNumber;
+    ani_int aniWindowNumber;
     if (ANI_OK == env->Object_GetPropertyByName_Int(getWindowsParam, "windowNumber", &aniWindowNumber)) {
         windowNumber = static_cast<int32_t>(aniWindowNumber);
     }
