@@ -3285,10 +3285,10 @@ export class WindowInternal implements Window {
       });
     }
 
-    public raiseMainWindowAboveTarget(windowId: int): Promise<void> {
+    public setWindowFocusable(isFocusable: boolean): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
         taskpool.execute((): void => {
-          this.raiseMainWindowAboveTargetSync(this.nativeObj, windowId);
+          this.setWindowFocusableSync(this.nativeObj, isFocusable);
         }).then((ret: NullishType) => {
           resolve(undefined);
         }).catch((err: NullishType) => {
@@ -3297,10 +3297,10 @@ export class WindowInternal implements Window {
       });
     }
 
-    public setWindowFocusable(isFocusable: boolean): Promise<void> {
+    public raiseMainWindowAboveTarget(windowId: int): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
         taskpool.execute((): void => {
-          this.setWindowFocusableSync(this.nativeObj, isFocusable);
+          this.raiseMainWindowAboveTargetSync(this.nativeObj, windowId);
         }).then((ret: NullishType) => {
           resolve(undefined);
         }).catch((err: NullishType) => {
