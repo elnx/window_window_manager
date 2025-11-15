@@ -2812,7 +2812,18 @@ std::shared_ptr<Media::PixelMap> Session::Snapshot(bool runInFfrt, float scalePa
         .useCurWindow = useCurWindow,
         .backGroundColor = backGroundColor,
     };
-    bool ret = RSInterfaces::GetInstance().TakeSurfaceCapture(surfaceNode, callback, config);
+    bool isPrivacyMode = GetIsPrivacyMode();
+    ControlInfo controlInfo = GetAppControlInfo(ControlAppType::APP_LOCK);
+    bool needUseBlurSnapshot = isPrivacyMode || controlInfo.isNeedControl;
+    bool ret = false;
+    if (needUseBlurSnapshot) {
+        TLOGI(WmsLogTag::WMS_PATTERN, "id: %{public}d, isPrivacyMode: %{public}d, isAppLock: %{public}d",
+            persistentId_, isPrivacyMode, controlInfo.isNeedControl);
+        float blurRadius = 200.0f;
+        ret = RSInterfaces::GetInstance().TakeSurfaceCaptureWithBlur(surfaceNode, callback, config, blurRadius);
+    } else {
+        ret = RSInterfaces::GetInstance().TakeSurfaceCapture(surfaceNode, callback, config);
+    }
     if (!ret) {
         TLOGE(WmsLogTag::WMS_MAIN, "TakeSurfaceCapture failed");
         return nullptr;
@@ -2833,6 +2844,32 @@ std::shared_ptr<Media::PixelMap> Session::Snapshot(bool runInFfrt, float scalePa
     }
     TLOGE(WmsLogTag::WMS_MAIN, "Save snapshot failed, id: %{public}d", persistentId_);
     return nullptr;
+}
+
+void Session::UpdateAppLockSnapshot(ControlAppType type, ControlInfo controlInfo)
+{
+    if (!WindowHelper::IsMainWindow(GetWindowType())) {
+        return;
+    }
+    if (type != ControlAppType::APP_LOCK) {
+        return;
+    }
+    TLOGI(WmsLogTag::WMS_PATTERN, "id: %{public}d, isAppLock: %{public}d", persistentId_, controlInfo.isNeedControl);
+    isAppLockControl_.store(controlInfo.isNeedControl);
+    if (controlInfo.isNeedControl == isSnapshotBlur_.load()) {
+        return;
+    }
+    if (IsPersistentImageFit()) {
+        return;
+    }
+    if (GetSessionState() != SessionState::STATE_BACKGROUND) {
+        if (!controlInfo.isNeedControl) {
+            NotifyRemoveSnapshot();
+        }
+        return;
+    }
+    NotifyAddSnapshot(true, false, false);
+    SaveSnapshot(true, true, nullptr, true);
 }
 
 uint32_t Session::GetBackgroundColor() const
@@ -2890,6 +2927,10 @@ void Session::SaveSnapshot(bool useFfrt, bool needPersist, std::shared_ptr<Media
         key = defaultStatus;
         rotate = DisplayOrientation::PORTRAIT;
     }
+    bool isPrivacyMode = GetIsPrivacyMode();
+    ControlInfo controlInfo = GetAppControlInfo(ControlAppType::APP_LOCK);
+    bool needUseBlurSnapshot = isPrivacyMode || controlInfo.isNeedControl;
+    isSnapshotBlur_.store(needUseBlurSnapshot);
     bool needCacheSnapshot = (SupportCacheLockedSessionSnapshot() && reason == LifeCycleChangeReason::SCREEN_LOCK);
     auto task = [weakThis = wptr(this), runInFfrt = useFfrt, requirePersist = needPersist, persistentPixelMap,
         updateSnapshot, key, rotate, needCacheSnapshot, reason]() {
@@ -2923,6 +2964,11 @@ void Session::SaveSnapshot(bool useFfrt, bool needPersist, std::shared_ptr<Media
             TLOGNE(WmsLogTag::WMS_PATTERN, "scenePersistence_ is null");
             return;
         }
+        if (updateSnapshot) {
+            session->DeleteHasSnapshot();
+            session->scenePersistence_->ClearSnapshot();
+            session->NotifyUpdateSnapshotWindow();
+        }
         if (session->freeMultiWindow_.load()) {
             session->scenePersistence_->SetHasSnapshotFreeMultiWindow(true);
             ScenePersistentStorage::Insert("Snapshot_" + session->GetSessionInfo().bundleName_ + "_"
@@ -2942,11 +2988,6 @@ void Session::SaveSnapshot(bool useFfrt, bool needPersist, std::shared_ptr<Media
         }
         session->scenePersistence_->SaveSnapshot(pixelMap, saveSnapshotCallback, key, rotate,
             session->freeMultiWindow_.load());
-        if (updateSnapshot) {
-            session->SetExitSplitOnBackground(false);
-            session->scenePersistence_->ClearSnapshot(key);
-            session->NotifyUpdateSnapshotWindow();
-        }
     };
     if (!useFfrt) {
         task();
