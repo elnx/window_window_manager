@@ -116,10 +116,10 @@ public:
     // normal
     virtual void SetAutoStartEnabled(bool enable) {}
     virtual void IsAutoStartEnabled(bool& enable) const {};
-    virtual void UpdateContentNodeRef(napi_ref nodeRef) {};
+    virtual void UpdateContentNodeRef(std::shared_ptr<NativeReference> nodeRef) {};
     virtual void PrepareSource() {};
-    virtual napi_ref GetCustomNodeController() { return nullptr; };
-    virtual napi_ref GetTypeNode() const { return nullptr; };
+    virtual std::shared_ptr<NativeReference> GetCustomNodeController() { return nullptr; };
+    virtual std::shared_ptr<NativeReference> GetTypeNode() const { return nullptr; };
     virtual bool IsTypeNodeEnabled() const { return false; };
 
     // web
@@ -172,7 +172,7 @@ protected:
 
     // normal
     virtual void ResetExtController() {};
-    virtual void NotifyNodeUpdate(napi_ref nodeRef) {};
+    virtual void NotifyNodeUpdate(std::shared_ptr<NativeReference> nodeRef) {};
 
     // web
     virtual WMError SetPipParentWindowId(uint32_t windowId) { return WMError::WM_ERROR_PIP_INTERNAL_ERROR; };

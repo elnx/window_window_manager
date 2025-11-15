@@ -28,7 +28,6 @@ class PipOption : virtual public RefBase {
 public:
     explicit PipOption();
     virtual ~PipOption() = default;
-    void ClearNapiRefs(napi_env env);
     void SetContext(void* contextPtr);
     void SetNavigationId(const std::string& navigationId);
     void SetPipTemplate(uint32_t templateType);
@@ -49,12 +48,12 @@ public:
     void GetContentSize(uint32_t& width, uint32_t& height);
     std::shared_ptr<XComponentController> GetXComponentController();
     bool GetCornerAdsorptionEnabled() const;
-    void SetNodeControllerRef(napi_ref ref);
-    napi_ref GetNodeControllerRef() const;
-    void SetTypeNodeRef(napi_ref ref);
-    napi_ref GetTypeNodeRef() const;
-    void SetStorageRef(napi_ref ref);
-    napi_ref GetStorageRef() const;
+    void SetNodeControllerRef(napi_std::shared_ptr<NativeReference>ref ref);
+    std::shared_ptr<NativeReference> GetNodeControllerRef() const;
+    void SetTypeNodeRef(nastd::shared_ptr<NativeReference>pi_ref ref);
+    std::shared_ptr<NativeReference> GetTypeNodeRef() const;
+    void SetStorageRef(std::shared_ptr<NativeReference> ref);
+    std::shared_ptr<NativeReference> GetStorageRef() const;
     void SetTypeNodeEnabled(bool enable);
     bool IsTypeNodeEnabled() const;
     uint32_t GetPipPriority(uint32_t pipTemplateType) const;
@@ -73,11 +72,11 @@ private:
     std::vector<PiPControlEnableInfo> pipControlEnableInfoList_;
     std::vector<std::uint32_t> controlGroup_;
     std::shared_ptr<XComponentController> xComponentController_ = nullptr;
-    napi_ref customNodeController_ = nullptr;
-    napi_ref typeNode_ = nullptr;
+    std::shared_ptr<NativeReference> customNodeController_ = nullptr;
+    std::shared_ptr<NativeReference> typeNode_ = nullptr;
     bool useTypeNode_ = false;
     bool cornerAdsorptionEnabled_ = true;
-    napi_ref storage_ = nullptr;
+    std::shared_ptr<NativeReference> storage_ = nullptr;
     int32_t handleId_ = -1;
 };
 }

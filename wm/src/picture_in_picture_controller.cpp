@@ -194,9 +194,9 @@ void PictureInPictureController::IsAutoStartEnabled(bool& enable) const
 void PictureInPictureController::SetUIContent() const
 {
     napi_value storage = nullptr;
-    napi_ref storageRef = pipOption_->GetStorageRef();
+    std::shared_ptr<NativeReference> storageRef = pipOption_->GetStorageRef();
     if (storageRef != nullptr) {
-        napi_get_reference_value(env_, storageRef, &storage);
+        storage = storageRef->GetNapiValue();
         TLOGI(WmsLogTag::WMS_PIP, "startPiP with localStorage");
     }
     window_->SetUIContentByAbc(PIP_CONTENT_PATH, env_, storage, nullptr);
@@ -249,7 +249,7 @@ void PictureInPictureController::UpdateContentSize(int32_t width, int32_t height
     SingletonContainer::Get<PiPReporter>().ReportPiPRatio(width, height);
 }
 
-void PictureInPictureController::UpdateContentNodeRef(napi_ref nodeRef)
+void PictureInPictureController::UpdateContentNodeRef(std::shared_ptr<NativeReference> nodeRef)
 {
     TLOGI(WmsLogTag::WMS_PIP, "in");
     if (pipOption_ == nullptr) {
@@ -278,7 +278,7 @@ void PictureInPictureController::UpdateContentNodeRef(napi_ref nodeRef)
     pipOption_->SetTypeNodeEnabled(true);
 }
 
-void PictureInPictureController::NotifyNodeUpdate(napi_ref nodeRef)
+void PictureInPictureController::NotifyNodeUpdate(std::shared_ptr<NativeReference> nodeRef)
 {
     TLOGI(WmsLogTag::WMS_PIP, "in");
     if (nodeRef == nullptr) {
@@ -499,12 +499,12 @@ std::string PictureInPictureController::GetPiPNavigationId()
     return (pipOption_ != nullptr && !IsTypeNodeEnabled()) ? pipOption_->GetNavigationId() : "";
 }
 
-napi_ref PictureInPictureController::GetCustomNodeController()
+std::shared_ptr<NativeReference> PictureInPictureController::GetCustomNodeController()
 {
     return pipOption_ == nullptr ? nullptr : pipOption_->GetNodeControllerRef();
 }
 
-napi_ref PictureInPictureController::GetTypeNode() const
+std::shared_ptr<NativeReference> PictureInPictureController::GetTypeNode() const
 {
     return pipOption_ == nullptr ? nullptr : pipOption_->GetTypeNodeRef();
 }

@@ -30,13 +30,13 @@ public:
     void SetAutoStartEnabled(bool enable) override;
     void IsAutoStartEnabled(bool& enable) const override;
     void UpdateContentSize(int32_t width, int32_t height) override;
-    void UpdateContentNodeRef(napi_ref nodeRef) override;
+    void UpdateContentNodeRef(std::shared_ptr<NativeReference> nodeRef) override;
     void PrepareSource() override;
     void RestorePictureInPictureWindow() override;
-    void NotifyNodeUpdate(napi_ref nodeRef) override;
+    void NotifyNodeUpdate(std::shared_ptr<NativeReference> nodeRef) override;
     WMError SetXComponentController(std::shared_ptr<XComponentController> xComponentController) override;
-    napi_ref GetCustomNodeController() override;
-    napi_ref GetTypeNode() const override;
+    std::shared_ptr<NativeReference> GetCustomNodeController() override;
+    std::shared_ptr<NativeReference> GetTypeNode() const override;
     bool IsTypeNodeEnabled() const override;
     bool IsPullPiPAndHandleNavigation();
     std::string GetPiPNavigationId();

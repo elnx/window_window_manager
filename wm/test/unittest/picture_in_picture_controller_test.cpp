@@ -1169,7 +1169,7 @@ HWTEST_F(PictureInPictureControllerTest, UpdateContentNodeRef, TestSize.Level1)
     sptr<PipOption> option = new PipOption();
     sptr<PictureInPictureController> pipControl = new PictureInPictureController(option, mw, 100, nullptr);
     pipControl->pipOption_ = nullptr;
-    napi_ref nodeRef = nullptr;
+    std::shared_ptr<NativeReference> nodeRef = nullptr;
     pipControl->UpdateContentNodeRef(nodeRef);
     pipControl->pipOption_ = option;
     pipControl->pipOption_->SetTypeNodeEnabled(true);

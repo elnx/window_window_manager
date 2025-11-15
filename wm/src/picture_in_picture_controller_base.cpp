@@ -48,9 +48,6 @@ PictureInPictureControllerBase::PictureInPictureControllerBase(sptr<PipOption> p
 
 PictureInPictureControllerBase::~PictureInPictureControllerBase()
 {
-    if (pipOption_) {
-        pipOption_->ClearNapiRefs(env_);
-    }
     TLOGI(WmsLogTag::WMS_PIP, "Destruction");
 }
 

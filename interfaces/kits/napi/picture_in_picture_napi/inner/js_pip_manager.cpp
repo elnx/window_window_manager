@@ -197,13 +197,12 @@ napi_value JsPipManager::OnGetCustomUIController(napi_env env, napi_callback_inf
         TLOGE(WmsLogTag::WMS_PIP, "Failed to get pictureInPictureController");
         return NapiGetUndefined(env);
     }
-    napi_ref ref = pipController->GetCustomNodeController();
+    std::shared_ptr<NativeReference> ref = pipController->GetCustomNodeController();
     if (ref == nullptr) {
         TLOGI(WmsLogTag::WMS_PIP, "invalid custom UI controller");
         return NapiGetUndefined(env);
     }
-    napi_value uiController = nullptr;
-    napi_get_reference_value(env, ref, &uiController);
+    napi_value uiController = ref->GetNapiValue();
     return uiController;
 }
 
@@ -228,13 +227,12 @@ napi_value JsPipManager::OnGetTypeNode(napi_env env, napi_callback_info info)
         TLOGE(WmsLogTag::WMS_PIP, "Failed to get pictureInPictureController");
         return NapiGetUndefined(env);
     }
-    napi_ref ref = pipController->GetTypeNode();
+    std::shared_ptr<NativeReference> ref = pipController->GetTypeNode();
     if (ref == nullptr) {
         TLOGI(WmsLogTag::WMS_PIP, "invalid typeNode");
         return NapiGetUndefined(env);
     }
-    napi_value typeNode = nullptr;
-    napi_get_reference_value(env, ref, &typeNode);
+    napi_value typeNode = ref->GetNapiValue();
     return typeNode;
 }
 
