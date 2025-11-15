@@ -97,6 +97,8 @@ std::array g_methods = {
         reinterpret_cast<void *>(AniWindowStage::SetCustomDensity)},
     ani_native_function {"setDefaultDensityEnabledSync", "lz:",
         reinterpret_cast<void *>(AniWindowStage::SetDefaultDensityEnabled)},
+    ani_native_function {"removeStartingWindow", "l:",
+        reinterpret_cast<void *>(AniWindowStage::RemoveStartingWindow)},
     ani_native_function {"setSupportedWindowModes", "lC{escompat.Array}:",
         reinterpret_cast<void *>(AniWindowStage::SetSupportedWindowModes)},
     ani_native_function {"setSupportedWindowModes", "lC{escompat.Array}z:",
