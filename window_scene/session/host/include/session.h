@@ -293,6 +293,14 @@ public:
     void SaveSnapshot(bool useFfrt, bool needPersist = true,
         std::shared_ptr<Media::PixelMap> persistentPixelMap = nullptr, bool updateSnapshot = false,
         LifeCycleChangeReason reason = LifeCycleChangeReason::DEFAULT);
+    void UpdateAppLockSnapshot(ControlAppType type, ControlInfo controlInfo);
+    virtual bool GetIsPrivacyMode() const { return false; };
+    virtual ControlInfo GetAppControlInfo(ControlAppType type) const
+    {
+        ControlInfo controlInfo = { .isNeedControl = false, .isControlRecentOnly = false };
+        return controlInfo;
+    };
+    bool GetAppLockControl() const { return isAppLockControl_.load(); };
     void SetSaveSnapshotCallback(Task&& task)
     {
         if (task) {
@@ -1190,6 +1198,8 @@ private:
     /*
      * Window Pattern
      */
+    std::atomic<bool> isSnapshotBlur_ { false };
+    std::atomic<bool> isAppLockControl_ { false };
     bool borderUnoccupied_ = false;
     uint32_t GetBackgroundColor() const;
 
