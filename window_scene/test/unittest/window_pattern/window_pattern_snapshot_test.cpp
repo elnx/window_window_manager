@@ -576,7 +576,7 @@ HWTEST_F(WindowPatternSnapshotTest, SaveSnapshot02, TestSize.Level1)
     ASSERT_EQ(session_->snapshot_, nullptr);
 
     auto pixelMap = std::make_shared<Media::PixelMap>();
-    session_->SaveSnapshot(false, true, pixelMap);
+    session_->SaveSnapshot(false, true, pixelMap, true);
     ASSERT_NE(session_->snapshot_, nullptr);
 
     session_->freeMultiWindow_.store(true);
@@ -901,8 +901,8 @@ HWTEST_F(WindowPatternSnapshotTest, ClearSnapshot, TestSize.Level1)
 {
     ASSERT_NE(scenePersistence, nullptr);
     auto key = defaultStatus;
-    scenePersistence->ClearSnapshot(key);
-    EXPECT_EQ(scenePersistence->hasSnapshot_[key], true);
+    scenePersistence->ClearSnapshot();
+    EXPECT_EQ(scenePersistence->hasSnapshot_[key], false);
 }
 
 /**
@@ -1013,6 +1013,47 @@ HWTEST_F(WindowPatternSnapshotTest, FindClosestFormSnapshot, TestSize.Level1)
     scenePersistence->hasSnapshot_[SCREEN_EXPAND] = false;
     ret = scenePersistence->FindClosestFormSnapshot(key);
     EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.name: UpdateAppLockSnapshot
+ * @tc.desc: UpdateAppLockSnapshot Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowPatternSnapshotTest, UpdateAppLockSnapshot, TestSize.Level1)
+{
+    g_logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
+    ASSERT_NE(session_, nullptr);
+    ControlAppType type = ControlAppType::CONTROL_APP_TYPE_BEGIN;
+    ControlInfo controlInfo = { .isNeedControl = false, .isControlRecentOnly = false };
+    session_->property_ = sptr<WindowSessionProperty>::MakeSptr();
+    session_->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    session_->UpdateAppLockSnapshot(type, controlInfo);
+    EXPECT_TRUE(g_logMsg.find("UpdateAppLockSnapshot") == std::string::npos);
+
+    session_->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    session_->UpdateAppLockSnapshot(type, controlInfo);
+    EXPECT_TRUE(g_logMsg.find("UpdateAppLockSnapshot") == std::string::npos);
+
+    type = ControlAppType::APP_LOCK;
+    session_->isSnapshotBlur_.store(false);
+    session_->UpdateAppLockSnapshot(type, controlInfo);
+    EXPECT_TRUE(g_logMsg.find("UpdateAppLockSnapshot") != std::string::npos);
+
+    session_->state_ = SessionState::STATE_ACTIVE;
+    controlInfo.isNeedControl = true;
+    session_->UpdateAppLockSnapshot(type, controlInfo);
+    EXPECT_EQ(session_->isAppLockControl_.load(), true);
+
+    controlInfo.isNeedControl = false;
+    session_->isSnapshotBlur_.store(true);
+    session_->UpdateAppLockSnapshot(type, controlInfo);
+    EXPECT_EQ(session_->isAppLockControl_.load(), false);
+    
+    session_->state_ = SessionState::STATE_BACKGROUND;
+    session_->UpdateAppLockSnapshot(type, controlInfo);
+    EXPECT_EQ(session_->isAppLockControl_.load(), false);
 }
 
 /**
