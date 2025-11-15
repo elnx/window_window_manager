@@ -8697,21 +8697,24 @@ WindowDecoration SceneSession::GetWindowDecoration() const
 {
     auto getTopDecorInPx = [&, where = __func__]() -> uint32_t {
         if (!IsDecorVisible() || !IsDecorEnable()) {
-            TLOGW(WmsLogTag::WMS_DECOR, "%{public}s: decor not visible or not enable", where);
+            TLOGNW(WmsLogTag::WMS_DECOR, "%{public}s: decor not visible or not enable", where);
             return 0;
         }
         auto displayId = GetDisplayId();
         auto display = DisplayManager::GetInstance().GetDisplayById(displayId);
         if (!display) {
-            TLOGW(WmsLogTag::WMS_DECOR, "%{public}s: display is null, displayId: %{public}" PRIu64, where, displayId);
+            TLOGNW(WmsLogTag::WMS_DECOR, "%{public}s: display is null, displayId: %{public}" PRIu64, where, displayId);
             return 0;
         }
         float vpr = display->GetVirtualPixelRatio();
         constexpr int32_t defaultTopDecorHeightVp = 37;
-        std::lock_guard lock(customDecorHeightMutex_);
-        auto decorHeightVp = customDecorHeight_ != 0 ? customDecorHeight_ : defaultTopDecorHeightVp;
-        TLOGD(WmsLogTag::WMS_DECOR, "%{public}s: decorHeight: %{public}d, vpr: %{public}f", where, decorHeightVp, vpr);
-        return static_cast<uint32_t>(decorHeightVp * vpr);
+        auto customDecorHeight = GetCustomDecorHeight();
+        auto decorHeightVp = customDecorHeight != 0 ? customDecorHeight : defaultTopDecorHeightVp;
+        auto decorHeightPx = static_cast<uint32_t>(std::round(decorHeightVp * vpr));
+        TLOGND(WmsLogTag::WMS_DECOR,
+               "%{public}s: vpr: %{public}f, decorHeightVp: %{public}d, decorHeightPx: %{public}u",
+               where, vpr, decorHeightVp, decorHeightPx);
+        return decorHeightPx;
     };
     // Only the top decoration (title bar) currently has height. Left, right, and bottom are set to 0 by default.
     // If future specifications introduce additional decorations, this return value should be updated accordingly.

@@ -3705,7 +3705,7 @@ WMError WindowSessionImpl::SetDecorHeight(int32_t decorHeight)
     if (err != WMError::WM_OK) {
         return err;
     }
-    int32_t decorHeightWithPx = static_cast<int32_t>(decorHeight * vpr);
+    int32_t decorHeightWithPx = static_cast<int32_t>(std::round(decorHeight * vpr));
     std::shared_ptr<Ace::UIContent> uiContent = GetUIContentSharedPtr();
     if (uiContent == nullptr) {
         TLOGE(WmsLogTag::WMS_DECOR, "uicontent is empty");
@@ -3717,7 +3717,8 @@ WMError WindowSessionImpl::SetDecorHeight(int32_t decorHeight)
         hostSession->SetCustomDecorHeight(decorHeight);
     }
     decorHeight_ = decorHeight;
-    TLOGD(WmsLogTag::WMS_DECOR, "end, height: %{public}d", decorHeight);
+    TLOGD(WmsLogTag::WMS_DECOR, "vpr: %{public}f, heightVp: %{public}d, heightPx: %{public}d",
+          vpr, decorHeight, decorHeightWithPx);
     return WMError::WM_OK;
 }
 
@@ -3731,8 +3732,8 @@ WMError WindowSessionImpl::GetDecorHeight(int32_t& height)
         TLOGE(WmsLogTag::WMS_DECOR, "uiContent is null, windowId: %{public}u", GetWindowId());
         return WMError::WM_ERROR_NULLPTR;
     }
-    height = uiContent->GetContainerModalTitleHeight();
-    if (height == -1) {
+    auto heightPx = uiContent->GetContainerModalTitleHeight();
+    if (heightPx == -1) {
         height = 0;
         TLOGD(WmsLogTag::WMS_DECOR, "Get app window decor height failed");
         return WMError::WM_OK;
@@ -3742,8 +3743,8 @@ WMError WindowSessionImpl::GetDecorHeight(int32_t& height)
     if (err != WMError::WM_OK) {
         return err;
     }
-    height = static_cast<int32_t>(height / vpr);
-    TLOGD(WmsLogTag::WMS_DECOR, "end, height: %{public}d", height);
+    height = static_cast<int32_t>(std::round(heightPx / vpr));
+    TLOGD(WmsLogTag::WMS_DECOR, "vpr: %{public}f, heightVp: %{public}d, heightPx: %{public}d", vpr, height, heightPx);
     return WMError::WM_OK;
 }
 
