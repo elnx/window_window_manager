@@ -14,8 +14,10 @@
  */
  
 #include <string>
+
 #include "ani.h"
 #include "window.h"
+
 #include "wm_common.h"
 #include "window_manager_hilog.h"
 #include "ani_fb_window_utils.h"
@@ -26,8 +28,7 @@
             TLOGE(WmsLogTag::WMS_LAYOUT, "The %{public}s is null", #param); \
             return __VA_ARGS__;                                             \
         }                                                                   \
-    } while (false)  
-
+    } while (false)
 
 namespace OHOS {
 namespace Rosen {
@@ -35,14 +36,8 @@ constexpr const char* WM_ERROR_MSG_OK = "ok";
 constexpr const char* WM_ERROR_MSG_DO_NOTHING = "do nothing";
 constexpr const char* WM_ERROR_MSG_NO_MEM = "no mem";
 constexpr const char* WM_ERROR_MSG_DESTROYED_OBJECT = "destroyed object";
-constexpr const char* WM_ERROR_MSG_INVALID_WINDOW = "invalid window";
-constexpr const char* WM_ERROR_MSG_INVALID_WINDOW_MODE_OR_SIZE = "invalid window mode or size";
-constexpr const char* WM_ERROR_MSG_INVALID_OPERATION = "invalid operation";
 constexpr const char* WM_ERROR_MSG_INVALID_PERMISSION = "invalid permission";
 constexpr const char* WM_ERROR_MSG_NOT_SYSTEM_APP = "not system app";
-constexpr const char* WM_ERROR_MSG_NO_REMOTE_ANIMATION = "no remote animation";
-constexpr const char* WM_ERROR_MSG_INVALID_DISPLAY = "invalid display";
-constexpr const char* WM_ERROR_MSG_INVALID_PARENT = "invalid parent";
 constexpr const char* WM_ERROR_MSG_REPEAT_OPERATION = "repeat operation";
 constexpr const char* WM_ERROR_MSG_INVALID_SESSION = "invalid session";
 constexpr const char* WM_ERROR_MSG_INVALID_CALLING = "invalid calling";
@@ -55,11 +50,49 @@ constexpr const char* WM_ERROR_MSG_SAMGR = "samgr";
 constexpr const char* WM_ERROR_MSG_IPC_FAILED = "ipc failed";
 constexpr const char* WM_ERROR_MSG_NEED_REPORT_END = "need report end";
 constexpr const char* WM_ERROR_MSG_START_ABILITY_FAILED = "start ability failed";
-constexpr const char* WM_ERROR_MSG_PIP_DESTROY_FAILED = "pip destroy failed";
-constexpr const char* WM_ERROR_MSG_PIP_STATE_ABNORMALLY = "pip state abnormally";
-constexpr const char* WM_ERROR_MSG_PIP_CREATE_FAILED = "pip create failed";
-constexpr const char* WM_ERROR_MSG_PIP_INTERNAL_ERROR = "pip internal error";
-constexpr const char* WM_ERROR_MSG_PIP_REPEAT_OPERATION = "pip repeat operation";
+constexpr const char* WM_ERROR_MSG_TIMEOUT = "API call timeout";
+constexpr const char* WM_ERROR_MSG_FB_PARAM_INVALID = "the parameters of floatingBall is invalid";
+constexpr const char* WM_ERROR_MSG_FB_CREATE_FAILED = "create floatingBall window failed";
+constexpr const char* WM_ERROR_MSG_FB_REPEAT_CONTROLLER = "start multiple floatingBall failed";
+constexpr const char* WM_ERROR_MSG_FB_REPEAT_OPERATION = "repeat the operation to floatingBall";
+constexpr const char* WM_ERROR_MSG_FB_INTERNAL_ERROR = "internal error in floatingBall";
+constexpr const char* WM_ERROR_MSG_FB_STATE_ABNORMALLY = "the status of floatingBall window is abnormal";
+constexpr const char* WM_ERROR_MSG_FB_INVALID_STATE = "this operation is not supported in the status of floatingBall";
+constexpr const char* WM_ERROR_MSG_FB_RESTORE_MAIN_WINDOW_FAILED = "floatingBall failed to restore main window";
+constexpr const char* WM_ERROR_MSG_FB_UPDATE_TEMPLATE_TYPE_DENIED = "not supported to change template of floatingBall while updating";
+constexpr const char* WM_ERROR_MSG_FB_UPDATE_STATIC_TEMPLATE_DENIED = "the static-template floatingBall is not supported to update";
+
+static std::map<WMError, const char*> WM_ERROR_TO_ERROR_MSG_MAP {
+    {WMError::WM_OK,                                      WM_ERROR_MSG_OK                                },
+    {WMError::WM_DO_NOTHING,                              WM_ERROR_MSG_DO_NOTHING                        },
+    {WMError::WM_ERROR_NO_MEM,                            WM_ERROR_MSG_NO_MEM                            },
+    {WMError::WM_ERROR_DESTROYED_OBJECT,                  WM_ERROR_MSG_DESTROYED_OBJECT                  },
+    {WMError::WM_ERROR_INVALID_PERMISSION,                WM_ERROR_MSG_INVALID_PERMISSION                },
+    {WMError::WM_ERROR_NOT_SYSTEM_APP,                    WM_ERROR_MSG_NOT_SYSTEM_APP                    },
+    {WMError::WM_ERROR_REPEAT_OPERATION,                  WM_ERROR_MSG_REPEAT_OPERATION                  },
+    {WMError::WM_ERROR_INVALID_SESSION,                   WM_ERROR_MSG_INVALID_SESSION                   },
+    {WMError::WM_ERROR_INVALID_CALLING,                   WM_ERROR_MSG_INVALID_CALLING                   },
+    {WMError::WM_ERROR_DEVICE_NOT_SUPPORT,                WM_ERROR_MSG_DEVICE_NOT_SUPPORT                },
+    {WMError::WM_ERROR_NEED_REPORT_BASE,                  WM_ERROR_MSG_NEED_REPORT_BASE                  },
+    {WMError::WM_ERROR_NULLPTR,                           WM_ERROR_MSG_NULLPTR                           },
+    {WMError::WM_ERROR_INVALID_TYPE,                      WM_ERROR_MSG_INVALID_TYPE                      },
+    {WMError::WM_ERROR_INVALID_PARAM,                     WM_ERROR_MSG_INVALID_PARAM                     },
+    {WMError::WM_ERROR_SAMGR,                             WM_ERROR_MSG_SAMGR                             },
+    {WMError::WM_ERROR_IPC_FAILED,                        WM_ERROR_MSG_IPC_FAILED                        },
+    {WMError::WM_ERROR_NEED_REPORT_END,                   WM_ERROR_MSG_NEED_REPORT_END                   },
+    {WMError::WM_ERROR_START_ABILITY_FAILED,              WM_ERROR_MSG_START_ABILITY_FAILED              },
+    {WMError::WM_ERROR_TIMEOUT,                           WM_ERROR_MSG_TIMEOUT                           },
+    {WMError::WM_ERROR_FB_PARAM_INVALID,                  WM_ERROR_MSG_FB_PARAM_INVALID                  },
+    {WMError::WM_ERROR_FB_CREATE_FAILED,                  WM_ERROR_MSG_FB_CREATE_FAILED                  },
+    {WMError::WM_ERROR_FB_REPEAT_CONTROLLER,              WM_ERROR_MSG_FB_REPEAT_CONTROLLER              },
+    {WMError::WM_ERROR_FB_REPEAT_OPERATION,               WM_ERROR_MSG_FB_REPEAT_OPERATION               },
+    {WMError::WM_ERROR_FB_INTERNAL_ERROR,                 WM_ERROR_MSG_FB_INTERNAL_ERROR                 },
+    {WMError::WM_ERROR_FB_STATE_ABNORMALLY,               WM_ERROR_MSG_FB_STATE_ABNORMALLY               },
+    {WMError::WM_ERROR_FB_INVALID_STATE,                  WM_ERROR_MSG_FB_INVALID_STATE                  },
+    {WMError::WM_ERROR_FB_RESTORE_MAIN_WINDOW_FAILED,     WM_ERROR_MSG_FB_RESTORE_MAIN_WINDOW_FAILED     },
+    {WMError::WM_ERROR_FB_UPDATE_TEMPLATE_TYPE_DENIED,    WM_ERROR_MSG_FB_UPDATE_TEMPLATE_TYPE_DENIED    },
+    {WMError::WM_ERROR_FB_UPDATE_STATIC_TEMPLATE_DENIED,  WM_ERROR_MSG_FB_UPDATE_STATIC_TEMPLATE_DENIED  },
+};
 
 constexpr const char* WM_ERROR_CODE_MSG_OK = "ok";
 constexpr const char* WM_ERROR_CODE_MSG_NO_PERMISSION = "Permission verification failed. "
@@ -70,84 +103,54 @@ constexpr const char* WM_ERROR_CODE_MSG_INVALID_PARAM = "Parameter error. Possib
     "1. Mandatory parameters are left unspecified; "
     "2. Incorrect parameter types; "
     "3. Parameter verification failed.";
-constexpr const char* WM_ERROR_CODE_MSG_DEVICE_NOT_SUPPORT = "Capability not supported. "
-    "Failed to call the API due to limited device capabilities.";
+constexpr const char* WM_ERROR_CODE_MSG_DEVICE_NOT_SUPPORT = "device not support";
 constexpr const char* WM_ERROR_CODE_MSG_REPEAT_OPERATION = "Repeated operation.";
-constexpr const char* WM_ERROR_CODE_MSG_STATE_ABNORMALLY = "This window state is abnormal.";
-constexpr const char* WM_ERROR_CODE_MSG_SYSTEM_ABNORMALLY = "This window manager service works abnormally.";
 constexpr const char* WM_ERROR_CODE_MSG_INVALID_CALLING = "Unauthorized operation.";
-constexpr const char* WM_ERROR_CODE_MSG_STAGE_ABNORMALLY = "This window stage is abnormal.";
-constexpr const char* WM_ERROR_CODE_MSG_CONTEXT_ABNORMALLY = "This window context is abnormal.";
 constexpr const char* WM_ERROR_CODE_MSG_START_ABILITY_FAILED = "Failed to start the ability.";
-constexpr const char* WM_ERROR_CODE_MSG_INVALID_DISPLAY = "The display device is abnormal.";
-constexpr const char* WM_ERROR_CODE_MSG_INVALID_PARENT = "The parent window is invalid.";
-constexpr const char* WM_ERROR_CODE_MSG_PIP_DESTROY_FAILED = "Failed to destroy the PiP window.";
-constexpr const char* WM_ERROR_CODE_MSG_PIP_STATE_ABNORMALLY = "The PiP window state is abnormal.";
-constexpr const char* WM_ERROR_CODE_MSG_PIP_CREATE_FAILED = "Failed to create the PiP window.";
-constexpr const char* WM_ERROR_CODE_MSG_PIP_INTERNAL_ERROR = "PiP internal error.";
-constexpr const char* WM_ERROR_CODE_MSG_PIP_REPEAT_OPERATION = "Repeated PiP operation.";
-constexpr const char* WM_ERROR_CODE_MSG_INVALID_OP_IN_CUR_STATUS = "Invalid operation in current status.";
+constexpr const char* WM_ERROR_CODE_MSG_SYSTEM_ABNORMALLY = "system service abnormal";
+constexpr const char* WM_ERROR_CODE_MSG_CONTEXT_ABNORMALLY = "Window context exception";
+constexpr const char* WM_ERROR_CODE_MSG_ILLEGAL_PARAM = "Parameter verification error";
+constexpr const char* WM_ERROR_CODE_MSG_TIMEOUT = "API call timeout";
+constexpr const char* WM_ERROR_CODE_MSG_FB_PARAM_INVALID = "the parameters of floatingBall is invalid";
+constexpr const char* WM_ERROR_CODE_MSG_FB_CREATE_FAILED = "create floatingBall window failed";
+constexpr const char* WM_ERROR_CODE_MSG_FB_REPEAT_CONTROLLER = "start multiple floatingBall failed";
+constexpr const char* WM_ERROR_CODE_MSG_FB_REPEAT_OPERATION = "repeat the operation to floatingBall";
+constexpr const char* WM_ERROR_CODE_MSG_FB_INTERNAL_ERROR = "internal error in floatingBall";
+constexpr const char* WM_ERROR_CODE_MSG_FB_STATE_ABNORMALLY = "the status of floatingBall window is abnormal";
+constexpr const char* WM_ERROR_CODE_MSG_FB_INVALID_STATE = "this operation is not supported in the status of floatingBall";
+constexpr const char* WM_ERROR_CODE_MSG_FB_RESTORE_MAIN_WINDOW_FAILED = "floatingBall failed to restore main window";
+constexpr const char* WM_ERROR_CODE_MSG_FB_UPDATE_TEMPLATE_TYPE_DENIED = "not supported to change template of floatingBall while updating";
+constexpr const char* WM_ERROR_CODE_MSG_FB_UPDATE_STATIC_TEMPLATE_DENIED = "the static-template floatingBall is not supported to update";
 
 static std::map<WmErrorCode, const char*> WM_ERROR_CODE_TO_ERROR_MSG_MAP {
-    {WmErrorCode::WM_OK,                              WM_ERROR_CODE_MSG_OK                       },
-    {WmErrorCode::WM_ERROR_NO_PERMISSION,             WM_ERROR_CODE_MSG_NO_PERMISSION            },
-    {WmErrorCode::WM_ERROR_NOT_SYSTEM_APP,            WM_ERROR_CODE_MSG_NOT_SYSTEM_APP           },
-    {WmErrorCode::WM_ERROR_INVALID_PARAM,             WM_ERROR_CODE_MSG_INVALID_PARAM            },
-    {WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT,        WM_ERROR_CODE_MSG_DEVICE_NOT_SUPPORT       },
-    {WmErrorCode::WM_ERROR_REPEAT_OPERATION,          WM_ERROR_CODE_MSG_REPEAT_OPERATION         },
-    {WmErrorCode::WM_ERROR_STATE_ABNORMALLY,          WM_ERROR_CODE_MSG_STATE_ABNORMALLY         },
-    {WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY,         WM_ERROR_CODE_MSG_SYSTEM_ABNORMALLY        },
-    {WmErrorCode::WM_ERROR_INVALID_CALLING,           WM_ERROR_CODE_MSG_INVALID_CALLING          },
-    {WmErrorCode::WM_ERROR_STAGE_ABNORMALLY,          WM_ERROR_CODE_MSG_STAGE_ABNORMALLY         },
-    {WmErrorCode::WM_ERROR_CONTEXT_ABNORMALLY,        WM_ERROR_CODE_MSG_CONTEXT_ABNORMALLY       },
-    {WmErrorCode::WM_ERROR_START_ABILITY_FAILED,      WM_ERROR_CODE_MSG_START_ABILITY_FAILED     },
-    {WmErrorCode::WM_ERROR_INVALID_DISPLAY,           WM_ERROR_CODE_MSG_INVALID_DISPLAY          },
-    {WmErrorCode::WM_ERROR_INVALID_PARENT,            WM_ERROR_CODE_MSG_INVALID_PARENT           },
-    {WmErrorCode::WM_ERROR_PIP_DESTROY_FAILED,        WM_ERROR_CODE_MSG_PIP_DESTROY_FAILED       },
-    {WmErrorCode::WM_ERROR_PIP_STATE_ABNORMALLY,      WM_ERROR_CODE_MSG_PIP_STATE_ABNORMALLY     },
-    {WmErrorCode::WM_ERROR_PIP_CREATE_FAILED,         WM_ERROR_CODE_MSG_PIP_CREATE_FAILED        },
-    {WmErrorCode::WM_ERROR_PIP_INTERNAL_ERROR,        WM_ERROR_CODE_MSG_PIP_INTERNAL_ERROR       },
-    {WmErrorCode::WM_ERROR_PIP_REPEAT_OPERATION,      WM_ERROR_CODE_MSG_PIP_REPEAT_OPERATION     },
-    {WmErrorCode::WM_ERROR_INVALID_OP_IN_CUR_STATUS,  WM_ERROR_CODE_MSG_INVALID_OP_IN_CUR_STATUS },
-};
-
-static std::map<WMError, const char*> WM_ERROR_TO_ERROR_MSG_MAP 
-{
-    {WMError::WM_OK,                                    WM_ERROR_MSG_OK                          },
-    {WMError::WM_DO_NOTHING,                            WM_ERROR_MSG_DO_NOTHING                  },
-    {WMError::WM_ERROR_NO_MEM,                          WM_ERROR_MSG_NO_MEM                      },
-    {WMError::WM_ERROR_DESTROYED_OBJECT,                WM_ERROR_MSG_DESTROYED_OBJECT            },
-    {WMError::WM_ERROR_INVALID_WINDOW,                  WM_ERROR_MSG_INVALID_WINDOW              },
-    {WMError::WM_ERROR_INVALID_WINDOW_MODE_OR_SIZE,     WM_ERROR_MSG_INVALID_WINDOW_MODE_OR_SIZE },
-    {WMError::WM_ERROR_INVALID_OPERATION,               WM_ERROR_MSG_INVALID_OPERATION           },
-    {WMError::WM_ERROR_INVALID_PERMISSION,              WM_ERROR_MSG_INVALID_PERMISSION          },
-    {WMError::WM_ERROR_NOT_SYSTEM_APP,                  WM_ERROR_MSG_NOT_SYSTEM_APP              },
-    {WMError::WM_ERROR_NO_REMOTE_ANIMATION,             WM_ERROR_MSG_NO_REMOTE_ANIMATION         },
-    {WMError::WM_ERROR_INVALID_DISPLAY,                 WM_ERROR_MSG_INVALID_DISPLAY             },
-    {WMError::WM_ERROR_INVALID_PARENT,                  WM_ERROR_MSG_INVALID_PARENT              },
-    {WMError::WM_ERROR_REPEAT_OPERATION,                WM_ERROR_MSG_REPEAT_OPERATION            },
-    {WMError::WM_ERROR_INVALID_SESSION,                 WM_ERROR_MSG_INVALID_SESSION             },
-    {WMError::WM_ERROR_INVALID_CALLING,                 WM_ERROR_MSG_INVALID_CALLING             },
-    {WMError::WM_ERROR_DEVICE_NOT_SUPPORT,              WM_ERROR_MSG_DEVICE_NOT_SUPPORT          },
-    {WMError::WM_ERROR_NEED_REPORT_BASE,                WM_ERROR_MSG_NEED_REPORT_BASE            },
-    {WMError::WM_ERROR_NULLPTR,                         WM_ERROR_MSG_NULLPTR                     },
-    {WMError::WM_ERROR_INVALID_TYPE,                    WM_ERROR_MSG_INVALID_TYPE                },
-    {WMError::WM_ERROR_INVALID_PARAM,                   WM_ERROR_MSG_INVALID_PARAM               },
-    {WMError::WM_ERROR_SAMGR,                           WM_ERROR_MSG_SAMGR                       },
-    {WMError::WM_ERROR_IPC_FAILED,                      WM_ERROR_MSG_IPC_FAILED                  },
-    {WMError::WM_ERROR_NEED_REPORT_END,                 WM_ERROR_MSG_NEED_REPORT_END             },
-    {WMError::WM_ERROR_START_ABILITY_FAILED,            WM_ERROR_MSG_START_ABILITY_FAILED        },
-    {WMError::WM_ERROR_PIP_DESTROY_FAILED,              WM_ERROR_MSG_PIP_DESTROY_FAILED          },
-    {WMError::WM_ERROR_PIP_STATE_ABNORMALLY,            WM_ERROR_MSG_PIP_STATE_ABNORMALLY        },
-    {WMError::WM_ERROR_PIP_CREATE_FAILED,               WM_ERROR_MSG_PIP_CREATE_FAILED           },
-    {WMError::WM_ERROR_PIP_INTERNAL_ERROR,              WM_ERROR_MSG_PIP_INTERNAL_ERROR          },
-    {WMError::WM_ERROR_PIP_REPEAT_OPERATION,            WM_ERROR_MSG_PIP_REPEAT_OPERATION        },
+    {WmErrorCode::WM_OK,                                      WM_ERROR_CODE_MSG_OK                                },
+    {WmErrorCode::WM_ERROR_NO_PERMISSION,                     WM_ERROR_CODE_MSG_NO_PERMISSION                     },
+    {WmErrorCode::WM_ERROR_NOT_SYSTEM_APP,                    WM_ERROR_CODE_MSG_NOT_SYSTEM_APP                    },
+    {WmErrorCode::WM_ERROR_INVALID_PARAM,                     WM_ERROR_CODE_MSG_INVALID_PARAM                     },
+    {WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT,                WM_ERROR_CODE_MSG_DEVICE_NOT_SUPPORT                },
+    {WmErrorCode::WM_ERROR_REPEAT_OPERATION,                  WM_ERROR_CODE_MSG_REPEAT_OPERATION                  },
+    {WmErrorCode::WM_ERROR_INVALID_CALLING,                   WM_ERROR_CODE_MSG_INVALID_CALLING                   },
+    {WmErrorCode::WM_ERROR_START_ABILITY_FAILED,              WM_ERROR_CODE_MSG_START_ABILITY_FAILED              },
+    {WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY,                 WM_ERROR_CODE_MSG_SYSTEM_ABNORMALLY                 },
+    {WmErrorCode::WM_ERROR_CONTEXT_ABNORMALLY,                WM_ERROR_CODE_MSG_CONTEXT_ABNORMALLY                },
+    {WmErrorCode::WM_ERROR_ILLEGAL_PARAM,                     WM_ERROR_CODE_MSG_ILLEGAL_PARAM                     },
+    {WmErrorCode::WM_ERROR_TIMEOUT,                           WM_ERROR_CODE_MSG_TIMEOUT                           },
+    {WmErrorCode::WM_ERROR_FB_PARAM_INVALID,                  WM_ERROR_CODE_MSG_FB_PARAM_INVALID                  },
+    {WmErrorCode::WM_ERROR_FB_CREATE_FAILED,                  WM_ERROR_CODE_MSG_FB_CREATE_FAILED                  },
+    {WmErrorCode::WM_ERROR_FB_REPEAT_CONTROLLER,              WM_ERROR_CODE_MSG_FB_REPEAT_CONTROLLER              },
+    {WmErrorCode::WM_ERROR_FB_REPEAT_OPERATION,               WM_ERROR_CODE_MSG_FB_REPEAT_OPERATION               },
+    {WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR,                 WM_ERROR_CODE_MSG_FB_INTERNAL_ERROR                 },
+    {WmErrorCode::WM_ERROR_FB_STATE_ABNORMALLY,               WM_ERROR_CODE_MSG_FB_STATE_ABNORMALLY               },
+    {WmErrorCode::WM_ERROR_FB_INVALID_STATE,                  WM_ERROR_CODE_MSG_FB_INVALID_STATE                  },
+    {WmErrorCode::WM_ERROR_FB_RESTORE_MAIN_WINDOW_FAILED,     WM_ERROR_CODE_MSG_FB_RESTORE_MAIN_WINDOW_FAILED     },
+    {WmErrorCode::WM_ERROR_FB_UPDATE_TEMPLATE_TYPE_DENIED,    WM_ERROR_CODE_MSG_FB_UPDATE_TEMPLATE_TYPE_DENIED    },
+    {WmErrorCode::WM_ERROR_FB_UPDATE_STATIC_TEMPLATE_DENIED,  WM_ERROR_CODE_MSG_FB_UPDATE_STATIC_TEMPLATE_DENIED  },
 };
 
 ani_ref AniGetUndefined(ani_env* env)
 {
     ani_ref res;
-    env -> GetUndefined(&res);
+    env->GetUndefined(&res);
     return res;
 }
 
@@ -254,14 +257,14 @@ ani_status GetStdString(ani_env *env, ani_string ani_str, std::string &result)
         return ret;
     }
     std::vector<char> buffer(strSize + 1);
-    char* utf8_buffer = buffer.data();
+    char* utf8Buffer = buffer.data();
     ani_size bytes_written = 0;
-    ret = env->String_GetUTF8(ani_str, utf8_buffer, strSize + 1, &bytes_written);
+    ret = env->String_GetUTF8(ani_str, utf8Buffer, strSize + 1, &bytes_written);
     if (ret != ANI_OK) {
         return ret;
     }
-    utf8_buffer[bytes_written] = '\0';
-    result = std::string(utf8_buffer);
+    utf8Buffer[bytes_written] = '\0';
+    result = std::string(utf8Buffer);
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] finish");
     return ret;
 }

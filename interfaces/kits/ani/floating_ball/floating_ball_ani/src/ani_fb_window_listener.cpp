@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,20 +13,21 @@
  * limitations under the License.
  */
 
-#include "ani_fb_window_listener.h"
 #include <hitrace_meter.h>
-#include "ani_fb_window_utils.h"
 #include "event_handler.h"
 #include "event_runner.h"
+
 #include "window_manager_hilog.h"
 #include "ani_fb_window_controller.h"
+#include "ani_fb_window_utils.h"
+#include "ani_fb_window_listener.h"
 
 namespace OHOS {
 namespace Rosen {
 using namespace AbilityRuntime;
 
-AniFbWindowListener::~AniFbWindowListener() 
-{   
+AniFbWindowListener::~AniFbWindowListener()
+{
     TLOGI(WmsLogTag::DEFAULT, "[ANI] ~AniFbWindowListener destroyed");
     ani_status ret = ANI_OK;
     if (env_ != nullptr && aniCallback_ != nullptr) {
@@ -35,7 +36,7 @@ AniFbWindowListener::~AniFbWindowListener()
     TLOGI(WmsLogTag::DEFAULT, "[ANI] ~AniFbWindowListener ret: %{public}u", ret);
 }
 
-void AniFbWindowListener::SetMainEventHandler() 
+void AniFbWindowListener::SetMainEventHandler()
 {
     auto mainRunner = AppExecFwk::EventRunner::GetMainEventRunner();
     if (mainRunner == nullptr) {
@@ -63,24 +64,20 @@ void AniFbWindowListener::OnClickEvent()
             return;
         }
         // working
-        CallAniFunctionVoid(env, "@ohos.window.floatingBall.floatingBall", "runOnClickEvent",nullptr, thisListener->aniCallback_);
+        CallAniFunctionVoid(env, "@ohos.window.floatingBall.floatingBall",
+                            "runOnClickEvent", nullptr, thisListener->aniCallback_);
     };
     if (!eventHandler_) {
         TLOGE(WmsLogTag::DEFAULT, "get main event handler failed!");
         return;
     }
-    eventHandler_->PostTask(task, "AniFbWindowListener::OnClickEvent", 0, AppExecFwk::EventQueue::Priority::IMMEDIATE);
+    eventHandler_->PostTask(task, "AniFbWindowListener::OnClickEvent", 0,
+                            AppExecFwk::EventQueue::Priority::IMMEDIATE);
 }
 
-void AniFbWindowListener::OnFloatingBallStart()
-{
-    OnFbListenerCallback(FloatingBallState::STARTED);
-}
+void AniFbWindowListener::OnFloatingBallStart() {OnFbListenerCallback(FloatingBallState::STARTED);}
 
-void AniFbWindowListener::OnFloatingBallStop()
-{
-    OnFbListenerCallback(FloatingBallState::STOPPED);
-}
+void AniFbWindowListener::OnFloatingBallStop() {OnFbListenerCallback(FloatingBallState::STOPPED);}
 
 void AniFbWindowListener::OnFbListenerCallback(const FloatingBallState& state)
 {
@@ -101,14 +98,15 @@ void AniFbWindowListener::OnFbListenerCallback(const FloatingBallState& state)
             return;
         }
         // working
-        CallAniFunctionVoid(env, "@ohos.window.floatingBall.floatingBall", "runOnStateChangeEvent", 
-        nullptr, thisListener->aniCallback_, state);
+        CallAniFunctionVoid(env, "@ohos.window.floatingBall.floatingBall", "runOnStateChangeEvent",
+                            nullptr, thisListener->aniCallback_, state);
     };
     if (!eventHandler_) {
         TLOGE(WmsLogTag::DEFAULT, "get main event handler failed!");
         return;
     }
-    eventHandler_->PostTask(task, "AniFbWindowListener::onStateChangeEvent", 0, AppExecFwk::EventQueue::Priority::IMMEDIATE);
+    eventHandler_->PostTask(task, "AniFbWindowListener::onStateChangeEvent", 0,
+                            AppExecFwk::EventQueue::Priority::IMMEDIATE);
 }
 
 } // namespace Rosen

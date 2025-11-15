@@ -13,8 +13,9 @@
  * limitations under the License.
  */
 
-#include <hitrace_meter.h>
 #include "ani.h"
+#include <hitrace_meter.h>
+
 #include "window_manager_hilog.h"
 #include "floating_ball_manager.h"
 #include "floating_ball_option.h"
@@ -24,6 +25,7 @@
 
 namespace OHOS {
 namespace Rosen {
+
 AniFbWindow::AniFbWindow() {TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start and finish");}
 AniFbWindow::~AniFbWindow() {TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start and finish");}
 
@@ -93,7 +95,8 @@ ani_ref AniFbWindow::CreateFbController(ani_env* env, void* contextPtr)
     if (mainWindow == nullptr) {
         return AniThrowError(env, WMError::WM_ERROR_PIP_INTERNAL_ERROR, "[ANI] Invalid mainWindow");
     }
-    sptr<FloatingBallController> fbController = new FloatingBallController(mainWindow, mainWindow->GetWindowId(), contextPtr);
+    sptr<FloatingBallController> fbController =
+        new FloatingBallController(mainWindow, mainWindow->GetWindowId(), contextPtr);
 
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] finish");
     return CreateAniFbControllerObject(env, fbController);
@@ -112,11 +115,11 @@ ani_boolean AniFbWindow::IsFloatingBallEnabledAni(ani_env* env)
 }  // namespace OHOS
 
 
-// 这个就是总的入口
+// total entrance
 extern "C" {
-ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)  // == OHOS::Rosen::ANI_Constructor
+ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
 {
-    // js ANI Construct
+    // ets ANI Construct
     using namespace OHOS::Rosen;
     ani_status ret;
     ani_env* env;
@@ -126,29 +129,33 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)  // == OHOS:
         return ANI_NOT_FOUND;
     }
 
-    // find js namespace from @ohos.window.floatingBall.ets
+    // find ets namespace from @ohos.window.floatingBall.ets
     ani_namespace nsp;
     if ((ret = env->FindNamespace("@ohos.window.floatingBall.floatingBall", &nsp)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] null env %{public}u", ret);
         return ANI_NOT_FOUND;
     }
 
-    // Bind js and cpp
+    // Bind ets and cpp
     std::array funcs = {
-        ani_native_function{"isFloatingBallEnabled", ":z", reinterpret_cast<void*>(AniFbWindow::IsFloatingBallEnabledAni)},
-        ani_native_function{"createSync", nullptr, reinterpret_cast<void*>(AniFbWindow::Create)},
-        ani_native_function{"fbControllerFinalizerCallback", nullptr, reinterpret_cast<void*>(AniFbController::Finalizer)},  // Optional method
+        ani_native_function{"isFloatingBallEnabled", ":z",
+            reinterpret_cast<void*>(AniFbWindow::IsFloatingBallEnabledAni)},
+        ani_native_function{"createSync", nullptr,
+            reinterpret_cast<void*>(AniFbWindow::Create)},
+        ani_native_function{"fbControllerFinalizerCallback", nullptr,
+            reinterpret_cast<void*>(AniFbController::Finalizer)},  // Optional method
     };
  
     // Bind each function in the array
     for (auto func : funcs) {
         if ((ret = env->Namespace_BindNativeFunctions(nsp, &func, 1u)) != ANI_OK) {
-            TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] bind namespace fail %{public}u, %{public}s, %{public}s", ret, func.name, func.signature);
+            TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] bind namespace fail %{public}u, %{public}s, %{public}s",
+                ret, func.name, func.signature);
             return ANI_NOT_FOUND;
         }
     }
  
-    // 这里注册OHOS::Rosen 的 manager和controller里面的 ani接口
+    // register APIs for ani_fb_window_controller.cpp
     ANI_Controller_Constructor(vm, result);
  
     AniFbWindow::Init(env, nsp);
@@ -157,4 +164,4 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)  // == OHOS:
     return ANI_OK;
     };
 
-}  // extern
+}  // extern "C"

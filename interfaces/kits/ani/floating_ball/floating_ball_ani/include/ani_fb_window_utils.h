@@ -16,9 +16,9 @@
 #ifndef ANI_FB_WINDOW_UTILS_H
 #define ANI_FB_WINDOW_UTILS_H
 
-#include "js_runtime_utils.h"
-#include "window.h"
 #include "ani.h"
+#include "window.h"
+#include "js_runtime_utils.h"
 
 namespace OHOS {
 namespace Rosen {
@@ -37,4 +37,4 @@ namespace Rosen {
     ani_status CallAniFunctionVoid(ani_env* env, const char* ns, const char* fn, const char* signature, ...);
     }
 }
-#endif //ANI_FB_WINDOW_UTILS_H
+#endif // ANI_FB_WINDOW_UTILS_H

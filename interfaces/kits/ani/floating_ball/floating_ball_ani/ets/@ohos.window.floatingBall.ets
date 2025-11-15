@@ -15,8 +15,8 @@
 
 import type image from '@ohos.multimedia.image';
 import type Want from '@ohos.app.ability.Want';
-import type { AsyncCallback, Callback} from '@ohos.base';
-import { BusinessError } from '@ohos.base';
+import type {Callback} from '@ohos.base';
+import {BusinessError} from '@ohos.base';
 import BaseContext from 'application.BaseContext';
 
 export type CallbackVoid<T> = (data: T) => void;
@@ -25,13 +25,13 @@ export type CallbackState = (state: int) => void;
 export default namespace floatingBall {
   static { loadLibrary('fbwindowani_kit.z'); }
 
-  export native function isFloatingBallEnabled(): boolean;
-
-  // nativeObj : Js Bridge
+  // nativeObj : the address of AniFbController
   let nativeObj: long;
   export function setNativeObj(nativeObject: long): void {
     nativeObj = nativeObject;
   }
+
+  export native function isFloatingBallEnabled(): boolean;
 
   export interface FloatingBallController {
     startFloatingBall(params: FloatingBallParams): Promise<void>;
@@ -49,7 +49,6 @@ export default namespace floatingBall {
   let fbControllerFinalizerRegister = new FinalizationRegistry<long>(fbControllerFinalizerCallback);
 
   export class FbControllerInternal implements FloatingBallController {
-    // constructor(){}  // default consructor method
     private nativeObj: long;
     public setNativeObj(nativeObject: long): void {
       if (this.nativeObj) {
@@ -62,10 +61,9 @@ export default namespace floatingBall {
     public native startFloatingBallNative(nativeObj: long, params: FloatingBallParams): void;
     public startFloatingBall(params: FloatingBallParams): Promise<void> {
         return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
-            console.info('[ANI][JS] begin');
+            console.info('[ANI][ets] startFloatingBall begin');
             taskpool.execute((): void => {
-                console.info('[ANI][JS] params =', JSON.stringify(params));
-                console.info('[ANI][JS] this.nativeObj =', JSON.stringify(this.nativeObj));
+                console.info('[ANI][ets] startFloatingBallNative prepare to start, params =', JSON.stringify(params));
                 this.startFloatingBallNative(this.nativeObj, params);
             }).then((ret: NullishType) :void => {
                 resolve(undefined);
@@ -78,10 +76,9 @@ export default namespace floatingBall {
     public native updateFloatingBallNative(nativeObj: long, params: FloatingBallParams): void;
     public updateFloatingBall(params: FloatingBallParams): Promise<void> {
         return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
-            console.info('[ANI][JS] begin');
+            console.info('[ANI][ets] updateFloatingBall begin');
             taskpool.execute((): void => {
-                console.info('[ANI][JS] params =', JSON.stringify(params));
-                console.info('[ANI][JS] this.nativeObj =', JSON.stringify(this.nativeObj));
+                console.info('[ANI][ets] updateFloatingBallNative prepare to start, params =', JSON.stringify(params));
                 this.updateFloatingBallNative(this.nativeObj, params);
             }).then((ret: NullishType) :void => {
                 resolve(undefined);
@@ -94,9 +91,9 @@ export default namespace floatingBall {
     public native stopFloatingBallNative(nativeObj: long): void;
     public stopFloatingBall(): Promise<void> {
         return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
-            console.info('[ANI][JS] begin');
-            console.info('[ANI][JS] this.nativeObj =', JSON.stringify(this.nativeObj));
+            console.info('[ANI][ets] stopFloatingBall begin');
             taskpool.execute((): void => {
+              console.info('[ANI][ets] stopFloatingBallNative prepare to start');
                 this.stopFloatingBallNative(this.nativeObj);
             }).then((ret: NullishType) :void => {
                 resolve(undefined);
@@ -109,9 +106,9 @@ export default namespace floatingBall {
     native getFloatingBallWindowInfoNative(nativeObj: long): FloatingBallWindowInfo;
     public getFloatingBallWindowInfo(): Promise<FloatingBallWindowInfo> {
         return new Promise<FloatingBallWindowInfo>((resolve: (value: FloatingBallWindowInfo) => void, reject: (error: BusinessError) => void): void => {
-            console.info('[ANI][JS] begin');
-            console.info('[ANI][JS] this.nativeObj =', JSON.stringify(this.nativeObj));
+            console.info('[ANI][ets] getFloatingBallWindowInfo begin');
             taskpool.execute((): FloatingBallWindowInfo => {
+              console.info('[ANI][ets] getFloatingBallWindowInfoNative prepare to start');
                 let res = this.getFloatingBallWindowInfoNative(this.nativeObj) as FloatingBallWindowInfo;
                 return res;
             }).then((ret: NullishType) :void => {
@@ -125,10 +122,9 @@ export default namespace floatingBall {
     public native restoreMainWindowNative(nativeObj: long, want: Want): void;
     public restoreMainWindow(want: Want): Promise<void> {
         return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
-            console.info('[ANI][ets] begin');
+            console.info('[ANI][ets] restoreMainWindow begin');
             taskpool.execute((): void => {
-                console.info('[ANI][ets] restoreMainWindowNative want =', JSON.stringify(want));
-                console.info('[ANI][ets] restoreMainWindowNative this.nativeObj =', JSON.stringify(this.nativeObj));
+                console.info('[ANI][ets] restoreMainWindowNative prepare to start, want =', JSON.stringify(want));
                 this.restoreMainWindowNative(this.nativeObj, want);
             }).then((ret: NullishType) :void => {
                 resolve(undefined);
@@ -140,6 +136,7 @@ export default namespace floatingBall {
 
     native onClickNative(nativeObj: long, callback: Object): void;
     public onClick(callback: Callback<void>): void {
+      console.info('[ANI][ets] onClick start');
         this.onClickNative(this.nativeObj, callback);
       }
 
@@ -151,6 +148,7 @@ export default namespace floatingBall {
 
     native offClickNative(nativeObj: long, callback?: Object): void;
     public offClick(callback?: Callback<void>): void {
+      console.info('[ANI][ets] offClick start');
         this.offClickNative(this.nativeObj, callback);
       }
 
@@ -159,17 +157,17 @@ export default namespace floatingBall {
         console.info('[ANI][ets] offStateChange start');
         this.offStateChangeNative(this.nativeObj, callback);
     }
-
-  }  // class FbControllerInternal implements FloatingBallController
+  }  // class FbControllerInternal
 
   export interface FloatingBallWindowInfo {
     windowId: int;
   }
+
   export class FloatingBallWindowInfoInner implements FloatingBallWindowInfo {
     windowId: int = 9999;
     constructor(windowId: int) {this.windowId = windowId;}
-    // setWindowId(value: int){this.windowId = value;}
 }
+
   export interface FloatingBallConfiguration {
       context: BaseContext;
     }
@@ -180,6 +178,7 @@ export default namespace floatingBall {
     EMPHATIC = 3,
     SIMPLE = 4,
   }
+
   export interface FloatingBallParams {
     template: FloatingBallTemplate;
     title: string;
@@ -197,8 +196,7 @@ export default namespace floatingBall {
   function create(config: FloatingBallConfiguration): Promise<FloatingBallController> {
     return new Promise<FloatingBallController>((resolve: (value: FloatingBallController) => void, reject: (error: BusinessError) => void ) => {
         taskpool.execute((): FloatingBallController => {
-            console.info('[ANI][JS] create floatingBallController begin');
-            console.info('[ANI][JS] create floatingBallController floatingBall::nativeObj =', JSON.stringify(nativeObj));
+            console.info('[ANI][ets] create floatingBallController begin, nativeObj =', JSON.stringify(nativeObj));
             return createSync(nativeObj, config);
         }).then((ret: NullishType) => {
             resolve(ret as FloatingBallController);
@@ -217,5 +215,4 @@ export default namespace floatingBall {
     const func = cb as (cbArg: FloatingBallState) => void;
     func(cbArg as FloatingBallState);
   }
-
 }  // namespace floatingBall
