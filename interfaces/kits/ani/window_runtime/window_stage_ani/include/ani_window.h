@@ -51,6 +51,7 @@ public:
 
     static void SetWindowColorSpace(ani_env* env, ani_object obj, ani_long nativeObj, ani_int colorSpace);
     static void SetPreferredOrientation(ani_env* env, ani_object obj, ani_long nativeObj, ani_int orientation);
+    static ani_int GetPreferredOrientation(ani_env* env, ani_object obj, ani_long nativeObj);
     static void SetWindowPrivacyMode(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean isPrivacyMode);
     static void Recover(ani_env* env, ani_object obj, ani_long nativeObj);
     static void SetUIContent(ani_env* env, ani_object obj, ani_long nativeObj, ani_string path);
@@ -98,6 +99,12 @@ public:
     static void SetShadow(ani_env* env, ani_object obj, ani_long nativeObj, ani_double radius,
         ani_string color, ani_object offsetX, ani_object offsetY);
     static void SetCornerRadius(ani_env* env, ani_object obj, ani_long nativeObj, ani_double cornerRadius);
+    static void SetBlur(ani_env* env, ani_object obj, ani_long nativeObj, ani_double radius);
+    static void SetBackdropBlurStyle(ani_env* env, ani_object obj, ani_long nativeObj, ani_int blurStyle);
+    static void SetBackdropBlur(ani_env* env, ani_object obj, ani_long nativeObj, ani_double radius);
+    static ani_double GetWindowCornerRadius(ani_env* env, ani_object obj, ani_long nativeObj);
+    static void SetWindowCornerRadius(ani_env* env, ani_object obj, ani_long nativeObj, ani_double cornerRadius);
+    static void SetWindowShadowRadius(ani_env* env, ani_object obj, ani_long nativeObj, ani_double radius);
     static void Finalizer(ani_env* env, ani_long nativeObj);
     static void SetContentAspectRatio(ani_env* env, ani_object obj, ani_long nativeObj,
                                       ani_double ratio, ani_boolean isPersistent, ani_boolean needUpdateRect);
@@ -196,6 +203,7 @@ public:
 private:
     void OnSetWindowColorSpace(ani_env* env, ani_int colorSpace);
     void OnSetPreferredOrientation(ani_env* env, ani_int orientation);
+    ani_int OnGetPreferredOrientation(ani_env* env);
     void OnSetWindowPrivacyMode(ani_env* env, ani_boolean isPrivacyMode);
     void OnRecover(ani_env* env);
     void OnSetUIContent(ani_env* env, ani_string path);
@@ -238,6 +246,12 @@ private:
     static bool ParseTranslateOption(ani_env* env, ani_object translateOptions, Transform& trans);
     static bool ParseRotateOption(ani_env* env, ani_object rotateOptions, Transform& trans);
     bool CheckWindowMaskParams(ani_env* env, ani_array windowMask);
+    void OnSetBlur(ani_env* env, ani_double radius);
+    void OnSetBackdropBlurStyle(ani_env* env, ani_int blurStyle);
+    void OnSetBackdropBlur(ani_env* env, ani_double radius);
+    ani_double OnGetWindowCornerRadius(ani_env* env);
+    void OnSetWindowCornerRadius(ani_env* env, ani_double cornerRadius);
+    void OnSetWindowShadowRadius(ani_env* env, ani_double radius);
     bool GetSystemBarStatus(std::map<WindowType, SystemBarProperty>& systemBarProperties,
         std::map<WindowType, SystemBarPropertyFlag>& systemBarpropertyFlags,
         const std::vector<std::string>& names, sptr<Window>& window);

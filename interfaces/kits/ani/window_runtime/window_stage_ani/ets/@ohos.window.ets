@@ -30,6 +30,7 @@ export type WindowVoidCallback = () => void;
 export type KeyboardHeightChangeCallback = (data: int) => void;
 export type KeyboardDidShowOrHideCallback = (data: window.KeyboardInfo) => void;
 export type KeyboardWillShowOrHideCallback = (data: window.KeyboardInfo) => void;
+export type RotationChangeCallback<T, U> = (info: T) => U;
 const DOMAIN = 0x4200;
 const TAG = '[ANI]';
 const WM_ERROR_INVALID_PARAM = 401;
@@ -896,6 +897,13 @@ export interface ShowWindowOptions {
 
 export class ShowWindowOptionsInternal implements ShowWindowOptions {
   focusOnShow?: boolean;
+}
+
+export enum BlurStyle {
+  OFF = 0,
+  THIN = 1,
+  REGULAR = 2,
+  THICK = 3
 }
 
 export interface SystemBarProperties {
@@ -2808,8 +2816,15 @@ export class WindowInternal implements Window {
     private native setTouchableAreas(nativeObj: long, rects: Array<Rect>): void;
     private native setCornerRadiusSync(nativeObj: long, cornerRadius: double): void;
     private native getTransitionControllerSync(nativeObj: long): TransitionController;
+    private native setBlur(nativeObj: long, radius: double): void;
+    private native setBackdropBlurStyle(nativeObj: long, blurStyle: int): void;
+    private native setBackdropBlur(nativeObj: long, radius: double): void;
+    private native getWindowCornerRadius(nativeObj: long): double;
+    private native setWindowCornerRadiusSync(nativeObj: long, cornerRadius: double): void;
+    private native setWindowShadowRadius(nativeObj: long, radius: double): void;
     private native setWindowColorSpaceSync(nativeObj: long, colorSpace: int): void;
     private native setPreferredOrientationSync(nativeObj: long, orientation: int): void;
+    private native getPreferredOrientation(nativeObj: long): int;
     private native setWindowPrivacyModeSync(nativeObj: long, isPrivacyMode: boolean): void;
     private native recoverSync(nativeObj: long): void;
     private native setUIContentSync(nativeObj: long, path: string): void;
@@ -3260,6 +3275,38 @@ export class WindowInternal implements Window {
       this.setTouchableAreas(this.nativeObj, rects);
     }
 
+    public setBlur(radius: double): void {
+      this.setBlur(this.nativeObj, radius);
+    }
+
+    public setBackdropBlurStyle(blurStyle: BlurStyle): void {
+      this.setBackdropBlurStyle(this.nativeObj, blurStyle);
+    }
+
+    public setBackdropBlur(radius: double): void {
+      this.setBackdropBlur(this.nativeObj, radius);
+    }
+
+    public getWindowCornerRadius(): double {
+      return this.getWindowCornerRadius(this.nativeObj);
+    }
+
+    public setWindowCornerRadius(cornerRadius: double): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+        taskpool.execute((): void => {
+          this.setWindowCornerRadiusSync(this.nativeObj, cornerRadius);
+        }).then((ret: NullishType) => {
+          resolve(undefined);
+        }).catch((err: NullishType) => {
+          reject(err as BusinessError);
+        });
+      });
+    }
+
+    public setWindowShadowRadius(radius: double): void {
+      this.setWindowShadowRadius(this.nativeObj, radius);
+    }
+
     public setWindowColorSpace(colorSpace: ColorSpace): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
         taskpool.execute((): void => {
@@ -3302,6 +3349,10 @@ export class WindowInternal implements Window {
       }).catch((err: NullishType) => {
         callback(err as BusinessError, undefined);
       });
+    }
+
+    public getPreferredOrientation(): Orientation {
+      return this.getPreferredOrientation(this.nativeObj) as Orientation;
     }
 
     public setWindowPrivacyMode(isPrivacyMode: boolean): Promise<void> {
@@ -3906,6 +3957,11 @@ export class WindowInternal implements Window {
       this.onSync(this.nativeObj, 'uiExtensionSecureLimitChange', callback);
     }
 
+    public onRotationChange(callback: RotationChangeCallback<RotationChangeInfo,
+      RotationChangeResult | undefined>): void {
+      this.onSync(this.nativeObj, "rotationChange", callback);
+    }
+
     public off<T>(type: string, callback?: Callback<T>): void {
       this.offSync(this.nativeObj, type, callback);
     }
@@ -3960,6 +4016,11 @@ export class WindowInternal implements Window {
 
     public offFrameMetricsMeasured(callback: Callback<FrameMetrics>): void {
       this.offSync(this.nativeObj, 'frameMetricsMeasured', callback);
+    }
+
+    public offRotationChange(callback?: RotationChangeCallback<RotationChangeInfo,
+      RotationChangeResult | undefined>): void {
+      this.offSync(this.nativeObj, "rotationChange", callback);
     }
 
     public setDefaultDensityEnabled(enabled: boolean): void {
@@ -4578,6 +4639,7 @@ export interface Window {
     setWindowColorSpace(colorSpace: ColorSpace, callback: AsyncCallback<void>): void;
     setPreferredOrientation(orientation: Orientation): Promise<void>;
     setPreferredOrientation(orientation: Orientation, callback: AsyncCallback<void>): void;
+    getPreferredOrientation(): Orientation;
     setWindowPrivacyMode(isPrivacyMode: boolean): Promise<void>;
     setWindowPrivacyMode(isPrivacyMode: boolean, callback: AsyncCallback<void>): void;
     recover(): Promise<void>;
@@ -4661,6 +4723,12 @@ export interface Window {
     offWindowHighlightChange(callback?: Callback<boolean>): void;
     setCornerRadius(cornerRadius: double): void;
     getTransitionController(): TransitionController;
+    setBlur(radius: double): void;
+    setBackdropBlurStyle(blurStyle: BlurStyle): void;
+    setBackdropBlur(radius: double): void;
+    getWindowCornerRadius(): double;
+    setWindowCornerRadius(cornerRadius: double): Promise<void>;
+    setWindowShadowRadius(radius: double): void;
     on<T>(type: string, callback: Callback<T>): void;
     on<T>(type: 'noInteractionDetected', timeout: long, callback: Callback<T>): void;
     onTouchOutside(callback: Callback<void>): void;
@@ -4672,6 +4740,8 @@ export interface Window {
     onKeyboardDidShow(callback: Callback<KeyboardInfo>): void;
     onKeyboardDidHide(callback: Callback<KeyboardInfo>): void;
     onUiExtensionSecureLimitChange(callback: Callback<boolean>): void;
+    onRotationChange(callback: RotationChangeCallback<RotationChangeInfo, RotationChangeResult |
+      undefined>): void;
     off<T>(type: string, callback?: Callback<T>): void;
     offTouchOutside(callback?: Callback<void>): void;
     offDialogTargetTouch(callback?: Callback<void>): void;
@@ -4682,6 +4752,8 @@ export interface Window {
     offKeyboardDidShow(callback?: Callback<KeyboardInfo>): void;
     offKeyboardDidHide(callback?: Callback<KeyboardInfo>): void;
     offUiExtensionSecureLimitChange(callback?: Callback<boolean>): void;
+    offRotationChange(callback?: RotationChangeCallback<RotationChangeInfo, RotationChangeResult |
+      undefined>): void;
     onOcclusionStateChanged(callback: Callback<OcclusionState>): void;
     offOcclusionStateChanged(callback?: Callback<OcclusionState>): void;
     onFrameMetricsMeasured(callback: Callback<FrameMetrics>): void;
