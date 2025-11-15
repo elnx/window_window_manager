@@ -6791,13 +6791,13 @@ bool WindowSessionImpl::FilterPointerEvent(const std::shared_ptr<MMI::PointerEve
     auto task = [&isFiltered, weak = wptr(this), sourceType, action, pointerEvent, where]() {
         auto window = weakThis.promote();
         if (window == nullptr) {
-            TLOGNI(WmsLogTag::WMS_INPUT_KEY_FLOW, "window is nullptr");
+            TLOGNE(WmsLogTag::WMS_INPUT_KEY_FLOW, "%{public}s window is nullptr", where);
             return;
         }
         if (sourceType == OHOS::MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN) {
             std::lock_guard<std::mutex> lock(window->touchEventFilterMutex_);
             if (window->touchEventFilter_ == nullptr) {
-                TLOGD(WmsLogTag::WMS_INPUT_KEY_FLOW, "touch event filter null");
+                TLOGND(WmsLogTag::WMS_INPUT_KEY_FLOW, "%{public}s touch event filter null", where);
                 return;
             }
             isFiltered = window->touchEventFilter_(*pointerEvent.get());
@@ -6807,7 +6807,7 @@ bool WindowSessionImpl::FilterPointerEvent(const std::shared_ptr<MMI::PointerEve
                     action != OHOS::MMI::PointerEvent::POINTER_ACTION_AXIS_END)) {
             std::lock_guard<std::mutex> lock(window->mouseEventFilterMutex_);
             if (window->mouseEventFilter_ == nullptr) {
-                TLOGD(WmsLogTag::WMS_INPUT_KEY_FLOW, "mouse event filter null");
+                TLOGND(WmsLogTag::WMS_INPUT_KEY_FLOW, "%{public}s mouse event filter null", where);
                 return;
             }
             isFiltered = window->mouseEventFilter_(*pointerEvent.get());
@@ -6817,11 +6817,11 @@ bool WindowSessionImpl::FilterPointerEvent(const std::shared_ptr<MMI::PointerEve
                 action == MMI::PointerEvent::POINTER_ACTION_UP ||
                 action == MMI::PointerEvent::POINTER_ACTION_BUTTON_DOWN ||
                 action == MMI::PointerEvent::POINTER_ACTION_BUTTON_UP) {
-                TLOGI(WmsLogTag::WMS_INPUT_KEY_FLOW, "id:%{public}d", pointerEvent->GetId());
+                TLOGNI(WmsLogTag::WMS_INPUT_KEY_FLOW, "%{public}s id:%{public}d", pointerEvent->GetId(), where);
             }
             pointerEvent->MarkProcessed();
         }
-        TLOGD(WmsLogTag::WMS_INPUT_KEY_FLOW, "event consumed:%{public}d", isFiltered);
+        TLOGND(WmsLogTag::WMS_INPUT_KEY_FLOW, "%{public}s event consumed:%{public}d", isFiltered, where);
     };
     if (handler_ == nullptr) {
         TLOGW(WmsLogTag::WMS_INPUT_KEY_FLOW, "handler is null!");
