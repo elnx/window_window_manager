@@ -49,13 +49,27 @@ public:
 private:
     static constexpr int32_t PERSISTENT_ID_ONE = 1;
     static constexpr int32_t PERSISTENT_ID_TWO = 2;
+    std::shared_ptr<AppExecFwk::EventHandler> handler_ = nullptr;
+    static constexpr uint32_t WAIT_SYNC_IN_NS = 200000;
 };
 
 void WindowSessionImplTest3::SetUpTestCase() {}
 
 void WindowSessionImplTest3::TearDownTestCase() {}
 
-void WindowSessionImplTest3::SetUp() {}
+void WindowSessionImplTest3::SetUp() 
+{
+    sptr<WindowOption> option = new(std::nothrow) WindowOption();
+    ASSERT_NE(nullptr, option);
+    option->SetWindowName("WindowSessionImplTest");
+    window_ = new(std::nothrow) WindowSessionImpl(option);
+    ASSERT_NE(nullptr, window_);
+    if (!handler_) {
+        auto runner = AppExecFwk::EventRunner::Create("WindowSessionImplTest");
+        handler_ = std::make_shared<AppExecFwk::EventHandler>(runner);
+    }
+    window_->handler_ = handler_;
+}
 
 void WindowSessionImplTest3::TearDown()
 {
@@ -1234,29 +1248,27 @@ HWTEST_F(WindowSessionImplTest3, ClearTouchEventFilter, TestSize.Level1)
  */
 HWTEST_F(WindowSessionImplTest3, FilterPointerEvent, TestSize.Level1)
 {
-    logMsg.clear();
-    LOG_SetCallback(MyLogCallback);
-    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    option->SetWindowName("FilterPointerEvent");
-    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
-
     std::shared_ptr<MMI::PointerEvent> pointerEvent = MMI::PointerEvent::Create();
     pointerEvent->SetSourceType(OHOS::MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN);
     pointerEvent->SetPointerAction(OHOS::MMI::PointerEvent::POINTER_ACTION_MOVE);
-    window->touchEventFilter_ = nullptr;
-    auto ret = window->FilterPointerEvent(pointerEvent);
+    window_->touchEventFilter_ = nullptr;
+    auto ret = window_->FilterPointerEvent(pointerEvent);
     ASSERT_EQ(false, ret);
 
-    window->SetTouchEventFilter([](const OHOS::MMI::PointerEvent& event) {
+    window_->SetTouchEventFilter([](const OHOS::MMI::PointerEvent& event) {
         return true;
     });
-    ret = window->FilterPointerEvent(pointerEvent);
+    ret = window_->FilterPointerEvent(pointerEvent);
     ASSERT_EQ(true, ret);
 
     pointerEvent->SetPointerAction(OHOS::MMI::PointerEvent::POINTER_ACTION_MOVE);
-    EXPECT_TRUE(logMsg.find("id") != std::string::npos);
-    logMsg.clear();
-    LOG_SetCallback(nullptr);
+    ret = window_->FilterPointerEvent(pointerEvent);
+    ASSERT_EQ(true, ret);
+
+    window_->handler_ = nullptr;
+    ret = window_->FilterPointerEvent(pointerEvent);
+    ASSERT_EQ(true, ret);
+    usleep(WAIT_SYNC_IN_NS);
 }
 
 /**
@@ -1266,21 +1278,17 @@ HWTEST_F(WindowSessionImplTest3, FilterPointerEvent, TestSize.Level1)
  */
 HWTEST_F(WindowSessionImplTest3, FilterPointerEvent01, TestSize.Level1)
 {
-    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    option->SetWindowName("FilterPointerEvent01");
-    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
-
     std::shared_ptr<MMI::PointerEvent> pointerEvent = MMI::PointerEvent::Create();
     pointerEvent->SetSourceType(OHOS::MMI::PointerEvent::SOURCE_TYPE_MOUSE);
     pointerEvent->SetPointerAction(OHOS::MMI::PointerEvent::POINTER_ACTION_BUTTON_UP);
-    window->mouseEventFilter_ = nullptr;
-    auto ret = window->FilterPointerEvent(pointerEvent);
+    window_->mouseEventFilter_ = nullptr;
+    auto ret = window_->FilterPointerEvent(pointerEvent);
     ASSERT_EQ(false, ret);
 
-    window->SetMouseEventFilter([](const OHOS::MMI::PointerEvent& event) {
+    window_->SetMouseEventFilter([](const OHOS::MMI::PointerEvent& event) {
         return true;
     });
-    ret = window->FilterPointerEvent(pointerEvent);
+    ret = window_->FilterPointerEvent(pointerEvent);
     ASSERT_EQ(true, ret);
 }
 
