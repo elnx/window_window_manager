@@ -24,6 +24,7 @@ bool g_setWriteInt32ErrorFlag = false;
 bool g_setWriteInt64ErrorFlag = false;
 bool g_setWriteUint32ErrorFlag = false;
 bool g_setWriteUint64ErrorFlag = false;
+bool g_setWriteUInt64VectorErrorFlag = false;
 bool g_setWriteFloatErrorFlag = false;
 bool g_setWriteString16ErrorFlag = false;
 bool g_setWriteStringErrorFlag = false;
@@ -37,6 +38,7 @@ bool g_setReadUint64ErrorFlag = false;
 bool g_setReadInt64ErrorFlag = false;
 bool g_setReadFloatErrorFlag = false;
 bool g_setReadStringVectorErrorFlag = false;
+bool g_setReadUInt64VectorErrorFlag = false;
 bool g_setReadStringErrorFlag = false;
 std::vector<int32_t> g_int32Cache;
 int32_t g_WriteInt32ErrorCount = 0;
@@ -58,6 +60,7 @@ void MockMessageParcel::ClearAllErrorFlag()
     g_setWriteInt64ErrorFlag = false;
     g_setWriteUint32ErrorFlag = false;
     g_setWriteUint64ErrorFlag = false;
+    g_setWriteUInt64VectorErrorFlag = false;
     g_setWriteFloatErrorFlag = false;
     g_setWriteString16ErrorFlag = false;
     g_setWriteStringErrorFlag = false;
@@ -71,6 +74,7 @@ void MockMessageParcel::ClearAllErrorFlag()
     g_setReadInt64ErrorFlag = false;
     g_setReadFloatErrorFlag = false;
     g_setReadStringVectorErrorFlag = false;
+    g_setReadUInt64VectorErrorFlag = false;
     g_setReadStringErrorFlag = false;
 }
 
@@ -97,6 +101,11 @@ void MockMessageParcel::SetWriteUint32ErrorFlag(bool flag)
 void MockMessageParcel::SetWriteUint64ErrorFlag(bool flag)
 {
     g_setWriteUint64ErrorFlag = flag;
+}
+
+void MockMessageParcel::SetWriteUInt64VectorErrorFlag(bool flag)
+{
+    g_setWriteUInt64VectorErrorFlag = flag;
 }
 
 void MockMessageParcel::SetWriteFloatErrorFlag(bool flag)
@@ -162,6 +171,11 @@ void MockMessageParcel::SetReadFloatErrorFlag(bool flag)
 void MockMessageParcel::SetReadStringVectorErrorFlag(bool flag)
 {
     g_setReadStringVectorErrorFlag = flag;
+}
+
+void MockMessageParcel::SetReadUInt64VectorErrorFlag(bool flag)
+{
+    g_setReadUInt64VectorErrorFlag = flag;
 }
 
 void MockMessageParcel::SetReadStringErrorFlag(bool flag)
@@ -332,6 +346,17 @@ bool Parcel::ReadFloat(float& value)
     return true;
 }
 
+#ifdef ENABLE_MOCK_WRITE_UINT64_VECTOR
+bool Parcel::WriteUInt64Vector(const std::vector<uint64_t>& value)
+{
+    (void)value;
+    if (g_setWriteUInt64VectorErrorFlag) {
+        return false;
+    }
+    return true;
+}
+#endif
+
 #ifdef ENABLE_MOCK_WRITE_STRING_VECTOR
 bool Parcel::WriteStringVector(const std::vector<std::string>& val)
 {
@@ -350,6 +375,16 @@ bool Parcel::ReadStringVector(std::vector<std::string>* val)
     }
     return true;
 }
+
+#ifdef ENABLE_MOCK_READ_UINT64_VECTOR
+bool Parcel::ReadUInt64Vector(std::vector<uint64_t>* val)
+{
+    if (g_setReadUInt64VectorErrorFlag) {
+        return false;
+    }
+    return true;
+}
+#endif
 
 bool Parcel::ReadString(std::string& val)
 {
