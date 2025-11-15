@@ -34,17 +34,15 @@
 #include "ani_extension_window_config.h"
 
 using OHOS::Rosen::WindowScene;
-
+using namespace OHOS::Rosen;
 static ani_object WindowStageCreate(ani_env* env, ani_long scene)
 {
-    using namespace OHOS::Rosen;
     std::shared_ptr<WindowScene> scenePtr;
     return CreateAniWindowStage(env, scenePtr); // just for test
 }
 
 static ani_ref WindowGetMainWindow(ani_env* env, ani_object obj, ani_long nativeObj)
 {
-    using namespace OHOS::Rosen;
     TLOGD(WmsLogTag::DEFAULT, "[ANI]");
     AniWindowStage* windowStage = reinterpret_cast<AniWindowStage*>(nativeObj);
     if (windowStage == nullptr || windowStage->GetWindowScene().lock() == nullptr) {
@@ -56,7 +54,6 @@ static ani_ref WindowGetMainWindow(ani_env* env, ani_object obj, ani_long native
 
 static ani_ref CreateSubWindow(ani_env* env, ani_object obj, ani_long nativeObj, ani_string name)
 {
-    using namespace OHOS::Rosen;
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     AniWindowStage* windowStage = reinterpret_cast<AniWindowStage*>(nativeObj);
     if (windowStage == nullptr || windowStage->GetWindowScene().lock() == nullptr) {
@@ -67,7 +64,6 @@ static ani_ref CreateSubWindow(ani_env* env, ani_object obj, ani_long nativeObj,
 }
 
 extern "C" {
-using namespace OHOS::Rosen;
 ANI_EXPORT ani_status ExtensionWindowConfig_ANI_Constructor(ani_vm *vm, uint32_t *result);
 std::array g_methods = {
     ani_native_function {"loadContentSync",
@@ -128,7 +124,6 @@ std::array g_functions = {
 
 ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
 {
-    using namespace OHOS::Rosen;
     ani_status ret;
     ani_env* env;
     if ((ret = vm->GetEnv(ANI_VERSION_1, &env)) != ANI_OK) {
