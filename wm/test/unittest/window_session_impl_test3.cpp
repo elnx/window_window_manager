@@ -57,7 +57,7 @@ void WindowSessionImplTest3::SetUpTestCase() {}
 
 void WindowSessionImplTest3::TearDownTestCase() {}
 
-void WindowSessionImplTest3::SetUp() 
+void WindowSessionImplTest3::SetUp()
 {
     sptr<WindowOption> option = new(std::nothrow) WindowOption();
     ASSERT_NE(nullptr, option);

@@ -6817,11 +6817,11 @@ bool WindowSessionImpl::FilterPointerEvent(const std::shared_ptr<MMI::PointerEve
                 action == MMI::PointerEvent::POINTER_ACTION_UP ||
                 action == MMI::PointerEvent::POINTER_ACTION_BUTTON_DOWN ||
                 action == MMI::PointerEvent::POINTER_ACTION_BUTTON_UP) {
-                TLOGNI(WmsLogTag::WMS_INPUT_KEY_FLOW, "%{public}s id:%{public}d", pointerEvent->GetId(), where);
+                TLOGNI(WmsLogTag::WMS_INPUT_KEY_FLOW, "%{public}s id:%{public}d", where, pointerEvent->GetId());
             }
             pointerEvent->MarkProcessed();
         }
-        TLOGND(WmsLogTag::WMS_INPUT_KEY_FLOW, "%{public}s event consumed:%{public}d", isFiltered, where);
+        TLOGND(WmsLogTag::WMS_INPUT_KEY_FLOW, "%{public}s event consumed:%{public}d", where, isFiltered);
     };
     if (handler_ == nullptr) {
         TLOGW(WmsLogTag::WMS_INPUT_KEY_FLOW, "handler is null!");
