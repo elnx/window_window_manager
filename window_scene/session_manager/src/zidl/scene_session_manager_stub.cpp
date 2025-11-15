@@ -278,6 +278,8 @@ int SceneSessionManagerStub::ProcessRemoteRequest(uint32_t code, MessageParcel& 
             return HandleMinimizeAllAppWindows(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_UPDATE_OUTLINE):
             return HandleUpdateOutline(data, reply);
+        case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_SUPPORT_ROTATION_REGISTERED):
+            return HandleNotifySupportRotationRegistered(data, reply);
         default:
             WLOGFE("Failed to find function handler!");
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
@@ -2670,6 +2672,11 @@ int SceneSessionManagerStub::HandleConvertToRelativeCoordinateExtended(MessagePa
         TLOGE(WmsLogTag::WMS_LAYOUT, "Write errCode failed.");
         return ERR_TRANSACTION_FAILED;
     }
+}
+
+int SceneSessionManagerStub::HandleNotifySupportRotationRegistered(MessageParcel& data, MessageParcel& reply)
+{
+    NotifySupportRotationRegistered(displayId);
     return ERR_NONE;
 }
 } // namespace OHOS::Rosen
