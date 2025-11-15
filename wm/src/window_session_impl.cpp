@@ -6787,34 +6787,48 @@ bool WindowSessionImpl::FilterPointerEvent(const std::shared_ptr<MMI::PointerEve
     bool isFiltered = false;
     auto sourceType = pointerEvent->GetSourceType();
     auto action = pointerEvent->GetPointerAction();
-    if (sourceType == OHOS::MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN) {
-        std::lock_guard<std::mutex> lock(touchEventFilterMutex_);
-        if (touchEventFilter_ == nullptr) {
-            TLOGD(WmsLogTag::WMS_INPUT_KEY_FLOW, "touch event filter null");
-            return false;
+    const char* const where = __func__;
+    auto task = [&isFiltered, weak = wptr(this), sourceType, action, pointerEvent, where]() {
+        auto window = weakThis.promote();
+        if (window == nullptr) {
+            TLOGNI(WmsLogTag::WMS_INPUT_KEY_FLOW, "window is nullptr");
+            return;
         }
-        isFiltered = touchEventFilter_(*pointerEvent.get());
-    } else if (sourceType == OHOS::MMI::PointerEvent::SOURCE_TYPE_MOUSE &&
-               (action != OHOS::MMI::PointerEvent::POINTER_ACTION_AXIS_BEGIN &&
-                action != OHOS::MMI::PointerEvent::POINTER_ACTION_AXIS_UPDATE &&
-                action != OHOS::MMI::PointerEvent::POINTER_ACTION_AXIS_END)) {
-        std::lock_guard<std::mutex> lock(mouseEventFilterMutex_);
-        if (mouseEventFilter_ == nullptr) {
-            TLOGD(WmsLogTag::WMS_INPUT_KEY_FLOW, "mouse event filter null");
-            return false;
+        if (sourceType == OHOS::MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN) {
+            std::lock_guard<std::mutex> lock(window->touchEventFilterMutex_);
+            if (window->touchEventFilter_ == nullptr) {
+                TLOGD(WmsLogTag::WMS_INPUT_KEY_FLOW, "touch event filter null");
+                return;
+            }
+            isFiltered = window->touchEventFilter_(*pointerEvent.get());
+        } else if (sourceType == OHOS::MMI::PointerEvent::SOURCE_TYPE_MOUSE &&
+                (action != OHOS::MMI::PointerEvent::POINTER_ACTION_AXIS_BEGIN &&
+                    action != OHOS::MMI::PointerEvent::POINTER_ACTION_AXIS_UPDATE &&
+                    action != OHOS::MMI::PointerEvent::POINTER_ACTION_AXIS_END)) {
+            std::lock_guard<std::mutex> lock(window->mouseEventFilterMutex_);
+            if (window->mouseEventFilter_ == nullptr) {
+                TLOGD(WmsLogTag::WMS_INPUT_KEY_FLOW, "mouse event filter null");
+                return;
+            }
+            isFiltered = window->mouseEventFilter_(*pointerEvent.get());
         }
-        isFiltered = mouseEventFilter_(*pointerEvent.get());
+        if (isFiltered) {
+            if (action == MMI::PointerEvent::POINTER_ACTION_DOWN ||
+                action == MMI::PointerEvent::POINTER_ACTION_UP ||
+                action == MMI::PointerEvent::POINTER_ACTION_BUTTON_DOWN ||
+                action == MMI::PointerEvent::POINTER_ACTION_BUTTON_UP) {
+                TLOGI(WmsLogTag::WMS_INPUT_KEY_FLOW, "id:%{public}d", pointerEvent->GetId());
+            }
+            pointerEvent->MarkProcessed();
+        }
+        TLOGD(WmsLogTag::WMS_INPUT_KEY_FLOW, "event consumed:%{public}d", isFiltered);
+    };
+    if (handler_ == nullptr) {
+        TLOGW(WmsLogTag::WMS_INPUT_KEY_FLOW, "handler is null!");
+        task();
+    } else {
+        handler_->PostSyncTask(task, "WMS_WindowSessionImpl_FilterPointerEvent");
     }
-    if (isFiltered) {
-        if (action == MMI::PointerEvent::POINTER_ACTION_DOWN ||
-            action == MMI::PointerEvent::POINTER_ACTION_UP ||
-            action == MMI::PointerEvent::POINTER_ACTION_BUTTON_DOWN ||
-            action == MMI::PointerEvent::POINTER_ACTION_BUTTON_UP) {
-            TLOGI(WmsLogTag::WMS_EVENT, "id:%{public}d", pointerEvent->GetId());
-        }
-        pointerEvent->MarkProcessed();
-    }
-    TLOGD(WmsLogTag::WMS_INPUT_KEY_FLOW, "event consumed:%{public}d", isFiltered);
     return isFiltered;
 }
 
