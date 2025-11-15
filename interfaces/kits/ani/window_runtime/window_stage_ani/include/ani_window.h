@@ -16,6 +16,7 @@
 #ifndef OHOS_ANI_WINDOW_H
 #define OHOS_ANI_WINDOW_H
 
+
 #include <functional>
 
 #include "ani.h"
