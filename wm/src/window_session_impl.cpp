@@ -6789,7 +6789,7 @@ bool WindowSessionImpl::FilterPointerEvent(const std::shared_ptr<MMI::PointerEve
     auto action = pointerEvent->GetPointerAction();
     const char* const where = __func__;
     auto task = [&isFiltered, weak = wptr(this), sourceType, action, pointerEvent, where]() {
-        auto window = weakThis.promote();
+        auto window = weak.promote();
         if (window == nullptr) {
             TLOGNE(WmsLogTag::WMS_INPUT_KEY_FLOW, "%{public}s window is nullptr", where);
             return;
