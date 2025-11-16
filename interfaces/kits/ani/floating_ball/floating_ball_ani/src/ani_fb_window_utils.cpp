@@ -59,8 +59,10 @@ constexpr const char* WM_ERROR_MSG_FB_INTERNAL_ERROR = "internal error in floati
 constexpr const char* WM_ERROR_MSG_FB_STATE_ABNORMALLY = "the status of floatingBall window is abnormal";
 constexpr const char* WM_ERROR_MSG_FB_INVALID_STATE = "this operation is not supported in the status of floatingBall";
 constexpr const char* WM_ERROR_MSG_FB_RESTORE_MAIN_WINDOW_FAILED = "floatingBall failed to restore main window";
-constexpr const char* WM_ERROR_MSG_FB_UPDATE_TEMPLATE_TYPE_DENIED = "not supported to change template of floatingBall while updating";
-constexpr const char* WM_ERROR_MSG_FB_UPDATE_STATIC_TEMPLATE_DENIED = "the static-template floatingBall is not supported to update";
+constexpr const char* WM_ERROR_MSG_FB_UPDATE_TEMPLATE_TYPE_DENIED =
+                                    "not supported to change template of floatingBall while updating";
+constexpr const char* WM_ERROR_MSG_FB_UPDATE_STATIC_TEMPLATE_DENIED =
+                                    "the static-template floatingBall is not supported to update";
 
 static std::map<WMError, const char*> WM_ERROR_TO_ERROR_MSG_MAP {
     {WMError::WM_OK,                                      WM_ERROR_MSG_OK                                },
@@ -117,10 +119,14 @@ constexpr const char* WM_ERROR_CODE_MSG_FB_REPEAT_CONTROLLER = "start multiple f
 constexpr const char* WM_ERROR_CODE_MSG_FB_REPEAT_OPERATION = "repeat the operation to floatingBall";
 constexpr const char* WM_ERROR_CODE_MSG_FB_INTERNAL_ERROR = "internal error in floatingBall";
 constexpr const char* WM_ERROR_CODE_MSG_FB_STATE_ABNORMALLY = "the status of floatingBall window is abnormal";
-constexpr const char* WM_ERROR_CODE_MSG_FB_INVALID_STATE = "this operation is not supported in the status of floatingBall";
-constexpr const char* WM_ERROR_CODE_MSG_FB_RESTORE_MAIN_WINDOW_FAILED = "floatingBall failed to restore main window";
-constexpr const char* WM_ERROR_CODE_MSG_FB_UPDATE_TEMPLATE_TYPE_DENIED = "not supported to change template of floatingBall while updating";
-constexpr const char* WM_ERROR_CODE_MSG_FB_UPDATE_STATIC_TEMPLATE_DENIED = "the static-template floatingBall is not supported to update";
+constexpr const char* WM_ERROR_CODE_MSG_FB_INVALID_STATE =
+                                    "this operation is not supported in the status of floatingBall";
+constexpr const char* WM_ERROR_CODE_MSG_FB_RESTORE_MAIN_WINDOW_FAILED =
+                                    "floatingBall failed to restore main window";
+constexpr const char* WM_ERROR_CODE_MSG_FB_UPDATE_TEMPLATE_TYPE_DENIED =
+                                    "not supported to change template of floatingBall while updating";
+constexpr const char* WM_ERROR_CODE_MSG_FB_UPDATE_STATIC_TEMPLATE_DENIED =
+                                    "the static-template floatingBall is not supported to update";
 
 static std::map<WmErrorCode, const char*> WM_ERROR_CODE_TO_ERROR_MSG_MAP {
     {WmErrorCode::WM_OK,                                      WM_ERROR_CODE_MSG_OK                                },

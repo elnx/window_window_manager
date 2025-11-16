@@ -64,8 +64,8 @@ void AniFbWindowListener::OnClickEvent()
             return;
         }
         // working
-        CallAniFunctionVoid(env, "@ohos.window.floatingBall.floatingBall",
-                            "runOnClickEvent", nullptr, thisListener->aniCallback_);
+        CallAniFunctionVoid(env, "@ohos.window.floatingBall.floatingBall", "runOnClickEvent",
+                            nullptr, thisListener->aniCallback_);
     };
     if (!eventHandler_) {
         TLOGE(WmsLogTag::DEFAULT, "get main event handler failed!");

@@ -25,6 +25,7 @@
 
 namespace OHOS {
 namespace Rosen {
+const std::string FLOATING_BALL_PERMISSION = "ohos.permission.USE_FLOAT_BALL";
 
 AniFbWindow::AniFbWindow() {TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start and finish");}
 AniFbWindow::~AniFbWindow() {TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start and finish");}
@@ -55,8 +56,11 @@ ani_status AniFbWindow::Init(ani_env* env, ani_namespace nsp)
 ani_ref AniFbWindow::Create(ani_env* env, ani_long nativeObj, ani_object floatingBallConfigurations)
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
+    if (!Permission::CheckCallingPermission(FLOATING_BALL_PERMISSION)) {
+        return AniThrowError(env, WmErrorCode::WM_ERROR_NO_PERMISSION, 
+            "no %{public}s to start floatingBall", FLOATING_BALL_PERMISSION.c_str());
+    }
     AniFbWindow* fbWindowAni = reinterpret_cast<AniFbWindow*>(nativeObj);
-    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] finish");
     return fbWindowAni != nullptr ? fbWindowAni->OnCreate(env, floatingBallConfigurations) : nullptr;
 }
 
@@ -74,7 +78,6 @@ ani_ref AniFbWindow::OnCreate(ani_env* env, ani_object floatingBallConfiguration
         return AniThrowError(env, WMError::WM_ERROR_INVALID_PARAM, errMsg);
     }
 
-    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] finish");
     return AniFbWindow::CreateFbController(env, contextPtr);
 }
 
@@ -88,17 +91,16 @@ ani_ref AniFbWindow::CreateFbController(ani_env* env, void* contextPtr)
 
     auto context = static_cast<std::weak_ptr<AbilityRuntime::Context>*>(contextPtr);
     if (context == nullptr) {
-        return AniThrowError(env, WMError::WM_ERROR_PIP_INTERNAL_ERROR, "[ANI] Invalid context");
+        return AniThrowError(env, WMError::WM_ERROR_FB_INTERNAL_ERROR, "[ANI] Invalid context");
     }
 
     sptr<Window> mainWindow = Window::GetMainWindowWithContext(context->lock());
     if (mainWindow == nullptr) {
-        return AniThrowError(env, WMError::WM_ERROR_PIP_INTERNAL_ERROR, "[ANI] Invalid mainWindow");
+        return AniThrowError(env, WMError::WM_ERROR_FB_INTERNAL_ERROR, "[ANI] Invalid mainWindow");
     }
     sptr<FloatingBallController> fbController =
         new FloatingBallController(mainWindow, mainWindow->GetWindowId(), contextPtr);
 
-    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] finish");
     return CreateAniFbControllerObject(env, fbController);
 }
 
@@ -107,7 +109,6 @@ ani_boolean AniFbWindow::IsFloatingBallEnabledAni(ani_env* env)
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
     bool isSupportFloatingBall = FloatingBallManager::IsSupportFloatingBall();
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] IsFloatingBallEnabledAni = %{public}u", isSupportFloatingBall);
-    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] finish");
     return static_cast<ani_boolean>(isSupportFloatingBall);
 }
 

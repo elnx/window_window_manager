@@ -198,36 +198,35 @@ int32_t GetFbOption(ani_env* env, ani_object paramsInterface, FbOption& option)
     return 1;
 }
 
-void AniFbController::startFloatingBallAni(ani_env* env, ani_object obj, ani_long nativeObj, ani_object paramsInterface)
+void AniFbController::startFloatingBallAni(ani_env* env,
+                                           ani_object obj,
+                                           ani_long nativeObj,
+                                           ani_object paramsInterface)
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
     
     // paramsInterface check
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] point paramsInterface = %{public}p", paramsInterface);
     if (paramsInterface == nullptr) {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] paramsInterface is nullptr");
-        return;
-    } else {
-        TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] paramsInterface is not nullptr");
+        return AniThrowError(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, "[ANI] paramsInterface is nullptr");
     }
     ani_boolean isUndefined = false;
     ani_boolean isNull = false;
     env->Reference_IsUndefined(paramsInterface, &isUndefined);
     env->Reference_IsNull(paramsInterface, &isNull);
     if (isUndefined || isNull) {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] paramsInterface is undefined or null");
-        return;
-    } else {
-        TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] paramsInterface is not Undefined , is not Null");
+        return AniThrowError(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, 
+            "[ANI] paramsInterface is undefined or null");
     }
-
+    
     // working
     AniFbController* aniFbController = reinterpret_cast<AniFbController*>(nativeObj);
     if (aniFbController != nullptr) {
         aniFbController->OnstartFloatingBallAni(env, paramsInterface);
         TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] finish");
     } else {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] aniFbController is nullptr");
+        std::string msg = "AniFbController* aniFbController for nativeObj is nullptr";
+        return AniThrowError(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, msg);
     }
 }
 
@@ -239,8 +238,7 @@ void AniFbController::OnstartFloatingBallAni(ani_env* env, ani_object paramsInte
     FbOption fbOption;
     if (GetFbOption(env, paramsInterface, fbOption) == -1) {
         std::string errMsg = "[ANI] Invalid parameters, please check if title is null, or parameter is invalid";
-        TLOGE(WmsLogTag::WMS_SYSTEM, "%{public}s", errMsg.c_str());
-        return;
+        return AniThrowError(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, errMsg);
     }
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] GetFbOption finish");
 
@@ -250,12 +248,14 @@ void AniFbController::OnstartFloatingBallAni(ani_env* env, ani_object paramsInte
     if (errCode != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] fbController_ is nullptr %{public}u",
             static_cast<int32_t>(WM_JS_TO_ERROR_CODE_MAP.at(errCode)));
-        return;
+        return AniThrowError(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, "[ANI] internal error");
     }
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] finish");
 }
 
-void AniFbController::updateFloatingBallAni(ani_env* env, ani_object obj, ani_long nativeObj,
+void AniFbController::updateFloatingBallAni(ani_env* env,
+                                            ani_object obj,
+                                            ani_long nativeObj,
                                             ani_object paramsInterface)
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
@@ -264,9 +264,9 @@ void AniFbController::updateFloatingBallAni(ani_env* env, ani_object obj, ani_lo
     AniFbController* aniFbController = reinterpret_cast<AniFbController*>(nativeObj);
     if (aniFbController != nullptr) {
         aniFbController->OnupdateFloatingBallAni(env, paramsInterface);
-        TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] finish");
     } else {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] aniFbController is nullptr");
+        std::string msg = "AniFbController* aniFbController for nativeObj is nullptr";
+        return AniThrowError(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, msg);
     }
 }
 
@@ -276,16 +276,14 @@ void AniFbController::OnupdateFloatingBallAni(ani_env* env, ani_object paramsInt
 
     // check
     if (fbController_ == nullptr) {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] AniFbController is nullptr");
-        return;
+        return AniThrowError(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, "[ANI] AniFbController is nullptr");
     }
     
     // fbOption
     FbOption fbOption;
     if (GetFbOption(env, paramsInterface, fbOption) == -1) {
         std::string errMsg = "[ANI] Invalid parameters, please check if title is null, or parameter is invalid";
-        TLOGE(WmsLogTag::WMS_SYSTEM, "%{public}s", errMsg.c_str());
-        return;
+        return AniThrowError(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, errMsg);
     }
 
     // working
@@ -294,7 +292,7 @@ void AniFbController::OnupdateFloatingBallAni(ani_env* env, ani_object paramsInt
     if (errCode != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] fbController_ is nullptr %{public}u",
             static_cast<int32_t>(WM_JS_TO_ERROR_CODE_MAP.at(errCode)));
-        return;
+        return AniThrowError(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, "[ANI] internal error");
     }
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] finish");
 }
@@ -307,7 +305,8 @@ void AniFbController::stopFloatingBallAni(ani_env* env, ani_object obj, ani_long
         aniFbController->OnstopFloatingBallAni();
         TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] finish");
     } else {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] aniFbController is nullptr");
+        std::string msg = "AniFbController* aniFbController for nativeObj is nullptr";
+        return AniThrowError(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, msg);
     }
 }
 
@@ -315,15 +314,14 @@ void AniFbController::OnstopFloatingBallAni()
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
     if (fbController_ == nullptr) {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] AniFbController is nullptr");
-        return;
+        return AniThrowError(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, "[ANI] AniFbController is nullptr");
     }
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] next");
     WMError errCode = fbController_->StopFloatingBallFromClient();
     if (errCode != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] AniFbController is nullptr %{public}u",
             static_cast<int32_t>(WM_JS_TO_ERROR_CODE_MAP.at(errCode)));
-        return;
+        return AniThrowError(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, "[ANI] internal error");
     }
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] finish");
 }
@@ -336,8 +334,8 @@ ani_object AniFbController::getFloatingBallWindowInfoAni(ani_env* env, ani_objec
         TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] finish");
         return aniFbController->OngetFloatingBallWindowInfoAni(env);
     } else {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] aniFbController is nullptr");
-        return static_cast<ani_object>(AniGetUndefined(env));
+        std::string msg = "AniFbController* aniFbController for nativeObj is nullptr";
+        return AniThrowError(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, msg);
     }
 }
 
@@ -414,9 +412,8 @@ void AniFbController::restoreMainWindowAni(ani_env* env, ani_object obj, ani_lon
     env->Reference_IsUndefined(want, &isUndefined);
     env->Reference_IsNull(want, &isNull);
     if (isUndefined || isNull) {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] want is undefined or null");
-        return;
-    } else {TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] want is not Undefined , is not Null");}
+        return AniThrowError(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, "[ANI] want is undefined or null");
+    }
 
     // working
     AniFbController* aniFbController = reinterpret_cast<AniFbController*>(nativeObj);
@@ -424,7 +421,8 @@ void AniFbController::restoreMainWindowAni(ani_env* env, ani_object obj, ani_lon
         aniFbController->OnrestoreMainWindowAni(env, want);
         TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] finish");
     } else {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] aniFbController is nullptr");
+        std::string msg = "AniFbController* aniFbController for nativeObj is nullptr";
+        return AniThrowError(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, msg);
     }
 
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] finish");
@@ -437,7 +435,7 @@ void AniFbController::OnrestoreMainWindowAni(ani_env* env, ani_object want)
     // get AAFwk::Want
     AAFwk::Want wantValue;
     if (!AppExecFwk::UnwrapWant(env, want, wantValue)) {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "unWrap want failed");
+        return AniThrowError(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, "unWrap want failed");
     }
     
     // working
@@ -446,6 +444,7 @@ void AniFbController::OnrestoreMainWindowAni(ani_env* env, ani_object want)
     if (errCode != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] fbController_->RestoreMainWindow failed: %{public}u",
             static_cast<int32_t>(WM_JS_TO_ERROR_CODE_MAP.at(errCode)));
+        return AniThrowError(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, "[ANI] internal error");
     }
 
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] finish");
@@ -480,7 +479,8 @@ void AniFbController::registerFbOnClickCallback(ani_env* env, ani_object obj, an
         aniFbController->OnRegisterFbOnClickCallback(env, callback, aniFbController);
         TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] finish");
     } else {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] aniFbController is nullptr");
+        std::string msg = "AniFbController* aniFbController for nativeObj is nullptr";
+        return AniThrowError(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, msg);
     }
 }
 
@@ -489,7 +489,7 @@ void AniFbController::OnRegisterFbOnClickCallback(ani_env* env, ani_ref callback
     TLOGI(WmsLogTag::DEFAULT, "[ANI] start");
     WmErrorCode ret = aniFbController->RegisterListenerOnClick(env, callback);
     if (ret != WmErrorCode::WM_OK) {
-        AniThrowError(env, ret, "[ANI] fbController_->RegisterListener failed");
+        return AniThrowError(env, ret, "[ANI] fbController_->RegisterListener failed");
     }
     TLOGI(WmsLogTag::DEFAULT, "[ANI] finish");
 }
@@ -556,7 +556,10 @@ WmErrorCode AniFbController::ProcessOnClickListener(sptr<AniFbWindowListener>& l
     return res;
 };
 
-void AniFbController::registerFbOnStateChangeCallback(ani_env* env, ani_object obj, ani_long nativeObj, ani_ref callback)
+void AniFbController::registerFbOnStateChangeCallback(ani_env* env,
+                                                      ani_object obj,
+                                                      ani_long nativeObj,
+                                                      ani_ref callback)
 {
     TLOGI(WmsLogTag::DEFAULT, "[ANI] start");
     AniFbController* aniFbController = reinterpret_cast<AniFbController*>(nativeObj);
@@ -565,16 +568,19 @@ void AniFbController::registerFbOnStateChangeCallback(ani_env* env, ani_object o
         aniFbController->OnRegisterFbOnStateChangeCallback(env, callback, aniFbController);
         TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] finish");
     } else {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] aniFbController is nullptr");
+        std::string msg = "AniFbController* aniFbController for nativeObj is nullptr";
+        return AniThrowError(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, msg);
     }
 }
 
-void AniFbController::OnRegisterFbOnStateChangeCallback(ani_env* env, ani_ref callback, AniFbController*& aniFbController)
+void AniFbController::OnRegisterFbOnStateChangeCallback(ani_env* env,
+                                                        ani_ref callback,
+                                                        AniFbController*& aniFbController)
 {
     TLOGI(WmsLogTag::DEFAULT, "[ANI] start");
     WmErrorCode ret = aniFbController->RegisterListenerOnStateChange(env, callback);
     if (ret != WmErrorCode::WM_OK) {
-        AniThrowError(env, ret, "[ANI] fbController_->RegisterListener failed");
+        return AniThrowError(env, ret, "[ANI] fbController_->RegisterListener failed");
     }
     TLOGI(WmsLogTag::DEFAULT, "[ANI] finish");
 }
@@ -623,7 +629,8 @@ WmErrorCode AniFbController::RegisterListenerOnStateChange(ani_env* env, ani_ref
     // save in typeCallbackListenerMap_
     typeCallbackListenerMap_[FbListenerType::STATE_CHANGE_CB][cbRef] = fbControllerListener;
 
-    TLOGI(WmsLogTag::DEFAULT, "[ANI] Register RegisterListenerOnStateChange success! callback map size: %{public}zu",
+    TLOGI(WmsLogTag::DEFAULT, 
+        "[ANI] Register RegisterListenerOnStateChange success! callback map size: %{public}zu",
         typeCallbackListenerMap_[FbListenerType::STATE_CHANGE_CB].size());
     TLOGI(WmsLogTag::DEFAULT, "[ANI] finish");
     return WmErrorCode::WM_OK;
@@ -642,7 +649,10 @@ WmErrorCode AniFbController::ProcessOnStateChangeListener(sptr<AniFbWindowListen
     return res;
 };
 
-void AniFbController::unRegisterFbOnClickCallback(ani_env* env, ani_object obj, ani_long nativeObj, ani_ref callback)
+void AniFbController::unRegisterFbOnClickCallback(ani_env* env,
+                                                  ani_object obj,
+                                                  ani_long nativeObj,
+                                                  ani_ref callback)
 {
     TLOGI(WmsLogTag::DEFAULT, "[ANI] start");
     AniFbController* aniFbController = reinterpret_cast<AniFbController*>(nativeObj);
@@ -650,11 +660,15 @@ void AniFbController::unRegisterFbOnClickCallback(ani_env* env, ani_object obj, 
         aniFbController->OnUnRegisterCallback(env, FbListenerType::CLICK_CB, callback, aniFbController);
         TLOGI(WmsLogTag::DEFAULT, "[ANI] finish");
     } else {
-        TLOGE(WmsLogTag::DEFAULT, "[ANI] AniFbController is nullptr");
-    }
+        std::string msg = "AniFbController* aniFbController for nativeObj is nullptr";
+        return AniThrowError(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, msg);
+   }
 }
 
-void AniFbController::unRegisterFbOnStateChangeCallback(ani_env* env, ani_object obj, ani_long nativeObj, ani_ref callback)
+void AniFbController::unRegisterFbOnStateChangeCallback(ani_env* env,
+                                                        ani_object obj,
+                                                        ani_long nativeObj,
+                                                        ani_ref callback)
 {
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     AniFbController* aniFbController = reinterpret_cast<AniFbController*>(nativeObj);
@@ -662,19 +676,22 @@ void AniFbController::unRegisterFbOnStateChangeCallback(ani_env* env, ani_object
         aniFbController->OnUnRegisterCallback(env, FbListenerType::STATE_CHANGE_CB, callback, aniFbController);
         TLOGI(WmsLogTag::DEFAULT, "[ANI] finish");
     } else {
-        TLOGE(WmsLogTag::DEFAULT, "[ANI] AniFbController is nullptr");
+        std::string msg = "AniFbController* aniFbController for nativeObj is nullptr";
+        return AniThrowError(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, msg);
     }
 }
 
-void AniFbController::OnUnRegisterCallback(ani_env* env, FbListenerType fbListenerType,
-    ani_ref callback, AniFbController*& aniFbController)
+void AniFbController::OnUnRegisterCallback(ani_env* env, 
+                                           FbListenerType fbListenerType,
+                                           ani_ref callback, 
+                                           AniFbController*& aniFbController)
 {
     TLOGI(WmsLogTag::DEFAULT, "[ANI] start");
     std::lock_guard<std::mutex> lock(mtx_);
 
     // registerted check
-    if (typeCallbackListenerMap_.empty()
-        || typeCallbackListenerMap_.find(fbListenerType) == typeCallbackListenerMap_.end()) {
+    if (typeCallbackListenerMap_.empty() ||
+        typeCallbackListenerMap_.find(fbListenerType) == typeCallbackListenerMap_.end()) {
         TLOGW(WmsLogTag::DEFAULT, "[ANI] FbListenerType Code %{public}u was not registerted", fbListenerType);
     }
     
@@ -682,7 +699,8 @@ void AniFbController::OnUnRegisterCallback(ani_env* env, FbListenerType fbListen
     ani_boolean isUndef = ANI_FALSE;
     env->Reference_IsUndefined(callback, &isUndef);
     if (isUndef == ANI_TRUE) {
-        TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] FbListenerType code %{public}u , start unregister all callback", fbListenerType);
+        TLOGI(WmsLogTag::WMS_SYSTEM,
+            "[ANI] FbListenerType code %{public}u , start unregister all callback", fbListenerType);
         for (auto it = typeCallbackListenerMap_[fbListenerType].begin();
             it != typeCallbackListenerMap_[fbListenerType].end();) {
             WMError ret = aniFbController->UnRegisterListener(fbListenerType, it->second);
@@ -693,9 +711,11 @@ void AniFbController::OnUnRegisterCallback(ani_env* env, FbListenerType fbListen
             it->second->SetAniCallback(nullptr);
             typeCallbackListenerMap_[fbListenerType].erase(it++);
         }
-        TLOGI(WmsLogTag::DEFAULT,  "[ANI] FbListenerType code %{public}u ,finish unregister all callback", fbListenerType);
+        TLOGI(WmsLogTag::DEFAULT,
+            "[ANI] FbListenerType code %{public}u ,finish unregister all callback", fbListenerType);
     } else {
-        TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] FbListenerType code %{public}u ,start unregister one callback", fbListenerType);
+        TLOGI(WmsLogTag::WMS_SYSTEM,
+            "[ANI] FbListenerType code %{public}u ,start unregister one callback", fbListenerType);
         for (auto it = typeCallbackListenerMap_[fbListenerType].begin();
             it != typeCallbackListenerMap_[fbListenerType].end();
             ++it) {
@@ -712,7 +732,8 @@ void AniFbController::OnUnRegisterCallback(ani_env* env, FbListenerType fbListen
             typeCallbackListenerMap_[fbListenerType].erase(it);
             break;
         }
-        TLOGI(WmsLogTag::DEFAULT,  "[ANI] FbListenerType code %{public}u ,finish unregister one callback", fbListenerType);
+        TLOGI(WmsLogTag::DEFAULT,
+            "[ANI] FbListenerType code %{public}u ,finish unregister one callback", fbListenerType);
     }
 
     // erase fbListenerType when there is no callback in one FbListenerType
@@ -765,7 +786,7 @@ ani_status OHOS::Rosen::ANI_Controller_Constructor(ani_vm *vm, uint32_t *result)
     ani_class cls = nullptr;
     if ((ret = env->FindClass("@ohos.window.floatingBall.floatingBall.FbControllerInternal", &cls)) != ANI_OK) {
         TLOGD(WmsLogTag::WMS_SYSTEM,
-            "[ANI] null class %{public}u, failed to find @ohos.window.floatingBall.floatingBall.FbControllerInternal",
+            "[ANI] no class %{public}u, failed to find @ohos.window.floatingBall.floatingBall.FbControllerInternal",
             ret);
         return ANI_NOT_FOUND;
     }

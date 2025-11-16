@@ -54,7 +54,7 @@ export default namespace floatingBall {
       if (this.nativeObj) {
         fbControllerFinalizerRegister.unregister(this);
       }
-      fbControllerFinalizerRegister.register(this, nativeObj, this);
+      fbControllerFinalizerRegister.register(this, this.nativeObj, this);
       this.nativeObj = nativeObject;
     }
 
@@ -136,26 +136,38 @@ export default namespace floatingBall {
 
     native onClickNative(nativeObj: long, callback: Object): void;
     public onClick(callback: Callback<void>): void {
+      if (!this.nativeObj || !callback) 
+        console.info('[ANI][ets] this.nativeObj or callback is null');
+        return;
       console.info('[ANI][ets] onClick start');
-        this.onClickNative(this.nativeObj, callback);
-      }
+      this.onClickNative(this.nativeObj, callback);
+    }
 
     native onStateChangeNative(nativeObj: long, callback: Object): void;
     public onStateChange(callback: Callback<FloatingBallState>): void {
-        console.info('[ANI][ets] onStateChange start');
-        this.onStateChangeNative(this.nativeObj, callback);
+      if (!this.nativeObj || !callback) 
+        console.info('[ANI][ets] this.nativeObj or callback is null');
+        return;
+      console.info('[ANI][ets] onStateChange start');
+      this.onStateChangeNative(this.nativeObj, callback);
     }
 
     native offClickNative(nativeObj: long, callback?: Object): void;
     public offClick(callback?: Callback<void>): void {
+      if (!this.nativeObj) 
+        console.info('[ANI][ets] this.nativeObj is null');
+        return;
       console.info('[ANI][ets] offClick start');
-        this.offClickNative(this.nativeObj, callback);
-      }
+      this.offClickNative(this.nativeObj, callback);
+    }
 
     native offStateChangeNative(nativeObj: long, callback?: Object): void;
     public offStateChange(callback?: Callback<FloatingBallState>): void {
-        console.info('[ANI][ets] offStateChange start');
-        this.offStateChangeNative(this.nativeObj, callback);
+      if (!this.nativeObj) 
+        console.info('[ANI][ets] this.nativeObj is null');
+        return;
+      console.info('[ANI][ets] offStateChange start');
+      this.offStateChangeNative(this.nativeObj, callback);
     }
   }  // class FbControllerInternal
 
