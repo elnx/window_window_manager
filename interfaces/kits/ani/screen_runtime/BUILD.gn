@@ -46,7 +46,7 @@ ohos_shared_library("screenani_kit") {
   }
   sources = [
     "screen_ani/src/ani_err_utils.cpp",
-    "screen_ani/src/screen_ani.cpp",
+    "screen_ani/src/screen_ani.cpp"，
     "screen_ani/src/screen_ani_listener.cpp",
     "screen_ani/src/screen_ani_manager.cpp",
     "screen_ani/src/screen_ani_utils.cpp",
@@ -76,8 +76,11 @@ ohos_shared_library("screenani_kit") {
     "graphic_surface:surface",  # use for SurfaceUtils
     "hilog:libhilog",
     "hitrace:hitrace_meter",
-    "napi:ace_napi",
+    "image_framework:image",
+    "image_framework:image_taihe",
+    "image_framework:image_native",
     "runtime_core:ani",
+    "napi:ace_napi",
     "runtime_core:ani_helpers",
   ]
 
