@@ -75,7 +75,7 @@ private:
     bool checkParams(ani_env* env, const FbOption& option);
     void OnstartFloatingBallAni(ani_env *env, ani_object paramsInterface);
     void OnupdateFloatingBallAni(ani_env *env, ani_object paramsInterface);
-    void OnstopFloatingBallAni(ani_env* env);
+    bool OnstopFloatingBallAni(ani_env* env);
     ani_object OngetFloatingBallWindowInfoAni(ani_env *env);
     ani_object CreateFloatingBallWindowInfoObject(ani_env *env, uint32_t &windowId);
     void OnrestoreMainWindowAni(ani_env *env, ani_object want);
