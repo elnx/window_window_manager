@@ -60,6 +60,8 @@ public:
     explicit ScreenshotManagerAni();
     static ani_object Save(ani_env* env, ani_object options);
     static ani_object SaveHdrPicture(ani_env* env, ani_object options);
+    static ani_object Capture(ani_env* env, ani_object options);
+    static ani_object Pick(ani_env* env);
     static void InitScreenshotManagerAni(ani_namespace nsp, ani_env* env);
     static void GetScreenshot(ani_env *env, std::unique_ptr<Param> &param);
     static void GetHdrScreenshot(ani_env* env, std::unique_ptr<HdrParam> &param);
