@@ -27,7 +27,6 @@
 #include "window.h"
 #include "color_parser.h"
 
-#include "permission.h"
 #include "wm_common.h"
 #include "window_manager_hilog.h"
 #include "floating_ball_controller.h"

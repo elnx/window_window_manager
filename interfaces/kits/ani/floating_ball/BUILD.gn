@@ -61,7 +61,6 @@ ohos_shared_library("fbwindowani_kit") {
     "../../../../utils:libwmutil_base",
     "../../../../interfaces/kits/napi/window_runtime:window_native_kit",
     "../../../../interfaces/kits/napi/window_runtime:windowstage_kit",
-    "//foundation/window/window_manager:window_manager_utils",
   ]
 
   external_deps = [
