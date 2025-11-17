@@ -94,16 +94,11 @@ ani_ref CreateAniFbControllerObject(ani_env* env, const sptr<FloatingBallControl
     return obj;
 }
 
-int32_t GetFbOption(ani_env* env, ani_object paramsInterface, FbOption& option)
-{
-    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
-
-    // paramsInterface check
+int32_t checkParamsInterface(ani_env* env, ani_object paramsInterface)
+{   
     if (paramsInterface == nullptr) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] paramsInterface is nullptr");
         return -1;
-    } else {
-        TLOGI(WmsLogTag::DEFAULT, "[ANI] paramsInterface is not nullptr");
     }
     ani_boolean isUndefined = false;
     ani_boolean isNull = false;
@@ -112,11 +107,13 @@ int32_t GetFbOption(ani_env* env, ani_object paramsInterface, FbOption& option)
     if (isUndefined || isNull) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] paramsInterface is undefined or null");
         return -1;
-    } else {
-        TLOGI(WmsLogTag::DEFAULT, "[ANI] paramsInterface is not Undefined , is not Null");
     }
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] point paramsInterface = %{public}p", paramsInterface);
+    return 1;
+}
 
+int32_t optionSetTitle(ani_env* env, ani_object paramsInterface, FbOption& option)
+{
     // option.SetTitle(title)
     ani_ref titleValue;
     env->Object_GetPropertyByName_Ref(paramsInterface, "title", &titleValue);
@@ -134,7 +131,10 @@ int32_t GetFbOption(ani_env* env, ani_object paramsInterface, FbOption& option)
     } else {
         return -1;
     }
+}
 
+int32_t optionSetTemplate(ani_env* env, ani_object paramsInterface, FbOption& option)
+{
     // option.SetTemplate(templateType)
     ani_ref templateTypeValue;
     env->Object_GetPropertyByName_Ref(paramsInterface, "template", &templateTypeValue);
@@ -149,7 +149,10 @@ int32_t GetFbOption(ani_env* env, ani_object paramsInterface, FbOption& option)
         TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] get template failed");
         return -1;
     }
+}
 
+int32_t optionSetContent(ani_env* env, ani_object paramsInterface, FbOption& option)
+{
     // option.SetContent(content)
     ani_ref contentValue;
     env->Object_GetPropertyByName_Ref(paramsInterface, "content", &contentValue);
@@ -163,7 +166,10 @@ int32_t GetFbOption(ani_env* env, ani_object paramsInterface, FbOption& option)
         TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] content: %{public}s", content.c_str());
         option.SetContent(content);
     }
+}
 
+int32_t optionSetBackgroundColor(ani_env* env, ani_object paramsInterface, FbOption& option)
+{
     // option.SetBackgroundColor(backgroundColor)
     ani_ref backgroundColorValue;
     env->Object_GetPropertyByName_Ref(paramsInterface, "backgroundColor", &backgroundColorValue);
@@ -177,7 +183,10 @@ int32_t GetFbOption(ani_env* env, ani_object paramsInterface, FbOption& option)
         TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] backgroundColor: %{public}s", backgroundColor.c_str());
         option.SetBackgroundColor(backgroundColor);
     }
+}
 
+int32_t optionSetIcon(ani_env* env, ani_object paramsInterface, FbOption& option)
+{
     // option.SetIcon(pixelMap)
     ani_ref iconValue;
     env->Object_GetPropertyByName_Ref(paramsInterface, "icon", &iconValue);
@@ -193,9 +202,61 @@ int32_t GetFbOption(ani_env* env, ani_object paramsInterface, FbOption& option)
         TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] icon extracted successfully");
         option.SetIcon(pixelMap);
     }
+}
 
+int32_t GetFbOption(ani_env* env, ani_object paramsInterface, FbOption& option)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
+    checkParamsInterfaceResult = checkParamsInterface(env, paramsInterface);
+    optionSetTitleResult = optionSetTitle(env, paramsInterface, option);
+    optionSetTemplateResult = optionSetTemplate(env, paramsInterface, option);
+    optionSetContent(env, paramsInterface, option);
+    optionSetBackgroundColor(env, paramsInterface, option);
+    optionSetIcon(env, paramsInterface, option);
+    // judge
+    if (checkParamsInterfaceResult == -1 &&
+        optionSetTitleResult == -1 &&
+        optionSetTemplateResult == -1) {
+        return -1;
+    }
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] finish");
     return 1;
+}
+
+bool AniFbController::checkParams(ani_env* env, const FbOption& option)
+{
+    if (option.GetTemplate() < static_cast<uint32_t>(FloatingBallTemplate::STATIC) ||
+        option.GetTemplate() >= static_cast<uint32_t>(FloatingBallTemplate::END)) {
+        AniThrowError(env, WmErrorCode::WM_ERROR_FB_PARAM_INVALID, "Template %{public}d is invalid");
+        return false;
+    }
+    if (option.GetTitle().length() < TITLE_MIN_LEN || option.GetTitle().length() > TITLE_MAX_LEN) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "Title length Exceed the limit %{public}zu", option.GetTitle().length());
+        AniThrowError(env, WmErrorCode::WM_ERROR_FB_PARAM_INVALID, "Template is invalid");
+        return false;
+    }
+    if (option.GetContent().length() > CONTENT_MAX_LEN) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "Content length Exceed the limit %{public}zu", option.GetContent().length());
+        AniThrowError(env, WmErrorCode::WM_ERROR_FB_PARAM_INVALID, "Content length Exceed the limit");
+        return false;
+    }
+    if (option.GetIcon() != nullptr && option.GetIcon()->GetByteCount() > PIXEL_MAP_MAX_SIZE) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "Icon size Exceed the limit %{public}d", option.GetIcon()->GetByteCount());
+        AniThrowError(env, WmErrorCode::WM_ERROR_FB_PARAM_INVALID, "Icon size Exceed the limit");
+        return false;
+    }
+    if (!option.GetBackgroundColor().empty() && !ColorParser::IsValidColorNoAlpha(option.GetBackgroundColor())) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "BackgroundColor is invalid");
+        AniThrowError(env, WmErrorCode::WM_ERROR_FB_PARAM_INVALID, "BackgroundColor is invalid");
+        return false;
+    }
+    if (option.GetTemplate() == static_cast<uint32_t>(FloatingBallTemplate::STATIC) &&
+        option.GetIcon() == nullptr) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "Template %{public}u need icon", option.GetTemplate());
+        AniThrowError(env, WmErrorCode::WM_ERROR_FB_PARAM_INVALID, "Current template need icon");
+        return false;
+    }
+    return true;
 }
 
 void AniFbController::startFloatingBallAni(ani_env* env,
@@ -225,7 +286,7 @@ void AniFbController::startFloatingBallAni(ani_env* env,
     if (aniFbController == nullptr) {
         std::string msg = "AniFbController* aniFbController for nativeObj is nullptr";
         AniThrowError(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, msg);
-        return
+        return;
     }
 
     // working
@@ -243,6 +304,12 @@ void AniFbController::OnstartFloatingBallAni(ani_env* env, ani_object paramsInte
         AniThrowError(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, errMsg);
         return;
     }
+
+    // check parameters
+   if (checkParams(env, fbOption) == false) {
+        AniThrowError(env, WmErrorCode::WM_ERROR_FB_PARAM_INVALID, "parameters is illegal");
+        return;
+   }
 
     // working
     sptr<FbOption> optionPtr = sptr<FbOption>::MakeSptr(fbOption);
@@ -294,6 +361,12 @@ void AniFbController::OnupdateFloatingBallAni(ani_env* env, ani_object paramsInt
         return;
     }
 
+    // check parameters
+   if (checkParams(env, fbOption) == false) {
+        AniThrowError(env, WmErrorCode::WM_ERROR_FB_PARAM_INVALID, "parameters is illegal");
+        return;
+   }
+
     // check nullptr
     sptr<FbOption> optionPtr = sptr<FbOption>::MakeSptr(fbOption);  // convert to sptr<FbOption>
     WMError errCode = fbController_->UpdateFloatingBall(optionPtr);
@@ -320,10 +393,10 @@ void AniFbController::stopFloatingBallAni(ani_env* env, ani_object obj, ani_long
     }
 
     // working
-    aniFbController->OnstopFloatingBallAni();
+    aniFbController->OnstopFloatingBallAni(env);
 }
 
-void AniFbController::OnstopFloatingBallAni()
+void AniFbController::OnstopFloatingBallAni(ani_env* env)
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
     // check nullptr
@@ -418,7 +491,7 @@ void AniFbController::restoreMainWindowAni(ani_env* env, ani_object obj, ani_lon
     if (want == nullptr) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] want is nullptr");
         return;
-    } else {TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] want is not nullptr");}
+    }
     ani_boolean isUndefined = false;
     ani_boolean isNull = false;
     env->Reference_IsUndefined(want, &isUndefined);
@@ -716,8 +789,7 @@ void AniFbController::OnUnRegisterCallback(ani_env* env,
         TLOGI(WmsLogTag::DEFAULT,
             "[ANI] FbListenerType code %{public}u ,finish unregister all callback", fbListenerType);
     } else {
-        TLOGI(WmsLogTag::WMS_SYSTEM,
-            "[ANI] FbListenerType code %{public}u ,start unregister one callback", fbListenerType);
+        TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] FbListenerType %{public}u,start unregister one callback", fbListenerType);
         for (auto it = typeCallbackListenerMap_[fbListenerType].begin();
             it != typeCallbackListenerMap_[fbListenerType].end();
             ++it) {
@@ -734,12 +806,16 @@ void AniFbController::OnUnRegisterCallback(ani_env* env,
             typeCallbackListenerMap_[fbListenerType].erase(it);
             break;
         }
-        TLOGI(WmsLogTag::DEFAULT,
-            "[ANI] FbListenerType code %{public}u ,finish unregister one callback", fbListenerType);
+        TLOGI(WmsLogTag::DEFAULT, "[ANI] FbListenerType %{public}u ,finish unregister one callback", fbListenerType);
     }
     // erase fbListenerType when there is no callback in one FbListenerType
     if (typeCallbackListenerMap_[fbListenerType].empty()) {typeCallbackListenerMap_.erase(fbListenerType);}
     // log
+    logTypeCallbackListenerMapSize(fbListenerType);
+}
+
+void logTypeCallbackListenerMapSize(FbListenerType fbListenerType)
+{
     switch (fbListenerType) {
         case FbListenerType::CLICK_CB:
             TLOGI(WmsLogTag::DEFAULT, "[ANI] latest CLICK_CB callback map size: %{public}zu",

@@ -25,6 +25,8 @@
 #include "pixel_map_taihe_ani.h"
 #include "ani_common_want.h"
 #include "window.h"
+#include "permission.h"
+#include "color_parser.h"
 
 #include "wm_common.h"
 #include "window_manager_hilog.h"
@@ -40,6 +42,11 @@ class AniFbController {
 public:
     explicit AniFbController(const sptr<FloatingBallController> &fbController);
     ~AniFbController();
+
+    static constexpr uint32_t TITLE_MIN_LEN = 1;
+    static constexpr uint32_t TITLE_MAX_LEN = 64;
+    static constexpr uint32_t CONTENT_MAX_LEN = 64;
+    static constexpr int32_t PIXEL_MAP_MAX_SIZE = 192 * 1024;
     
     static void Finalizer(ani_env *env, ani_long nativeObj);
     ani_ref GetAniRef() {return aniRef_;}
@@ -64,9 +71,10 @@ private:
     ani_ref aniRef_ = nullptr;
     std::mutex mtx_;
 
+    bool checkParams(ani_env* env, const FbOption& option);
     void OnstartFloatingBallAni(ani_env *env, ani_object paramsInterface);
     void OnupdateFloatingBallAni(ani_env *env, ani_object paramsInterface);
-    void OnstopFloatingBallAni();
+    void OnstopFloatingBallAni(ani_env* env);
     ani_object OngetFloatingBallWindowInfoAni(ani_env *env);
     ani_object CreateFloatingBallWindowInfoObject(ani_env *env, uint32_t &windowId);
     void OnrestoreMainWindowAni(ani_env *env, ani_object want);
