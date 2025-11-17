@@ -6195,6 +6195,8 @@ DMError ScreenSessionManager::MakeMirrorForRecord(const std::vector<ScreenId>& m
             SuperFoldStateManager::GetInstance().AddMirrorVirtualScreenIds(mirrorScreenIds);
         }
         return makeResult;
+    } else if (FoldScreenStateInternel::IsSuperFoldDisplayDevice() && mainScreenIds.size() == 1) {
+        return DoMakeMirror(mainScreenIds[0], mirrorScreenIds, DMRect::NONE(), screenGroupId);
     }
     return DMError::DM_ERROR_INVALID_PARAM;
 #else
