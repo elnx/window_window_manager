@@ -87,7 +87,7 @@ public:
  */
 class IPiPTypeNodeObserver : virtual public RefBase {
 public:
-    virtual void OnPipTypeNodeChange(const napi_ref nodeRef) {}
+    virtual void OnPipTypeNodeChange(const std::shared_ptr<NativeReference> nodeRef) {}
 };
 
 class IPiPStartObserver : virtual public RefBase {

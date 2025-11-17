@@ -164,12 +164,11 @@ void JsPiPWindowListener::OnPipSizeChange(const PiPWindowSize& size)
     }
 }
 
-void JsPiPWindowListener::OnPipTypeNodeChange(const napi_ref nodeRef)
+void JsPiPWindowListener::OnPipTypeNodeChange(const std::shared_ptr<NativeReference> nodeRef)
 {
     TLOGI(WmsLogTag::WMS_PIP, "called");
     auto napiTask = [jsCallback = jsCallBack_, nodeRef, env = env_]() {
-        napi_value typeNode = nullptr;
-        napi_get_reference_value(env, nodeRef, &typeNode);
+        napi_value typeNode = nodeRef->GetNapiValue();
         napi_value argv[] = {typeNode};
         CallJsFunction(env, jsCallback->GetNapiValue(), argv, 1);
     };
