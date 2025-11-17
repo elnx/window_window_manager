@@ -58,6 +58,16 @@ public:
     static void RaiseMainWindowAboveTarget(ani_env* env, ani_object obj, ani_long nativeObj, ani_int windowId);
     static void SetMainWindowRaiseByClickEnabled(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean enable);
     static void SetWindowFocusable(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean isFocusable);
+    static ani_int GetSubWindowZLevel(ani_env* env, ani_object obj, ani_long nativeObj);
+    static void SetSubWindowZLevel(ani_env* env, ani_object obj, ani_long nativeObj, ani_int zLevel);
+    static void RaiseAboveTarget(ani_env* env, ani_object obj, ani_long nativeObj, ani_int windowId);
+    static void RaiseToAppTop(ani_env* env, ani_object obj, ani_long nativeObj);
+    static void SetTopmost(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean isTopmost);
+    static void RequestFocus(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean isFocused);
+    static void SetSubWindowModal(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean isModal);
+    static void SetSubWindowModalType(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean isModal,
+        ani_int modalityType);
+    static ani_boolean IsFocused(ani_env* env, ani_object obj, ani_long nativeObj);
     static void LoadContent(ani_env* env, ani_object obj, ani_long nativeObj,
         ani_string path, ani_object storage);
     static void SetWindowSystemBarEnable(ani_env* env, ani_object obj, ani_long nativeObj, ani_object nameAry);
@@ -77,6 +87,7 @@ public:
         ani_object aniShowWindowOptions);
     static void DestroyWindow(ani_env* env, ani_object obj, ani_long nativeObj);
     static ani_boolean IsWindowShowing(ani_env* env, ani_object obj, ani_long nativeObj);
+    static ani_boolean IsWindowHighlighted(ani_env* env, ani_object obj, ani_long nativeObj);
     static void Opacity(ani_env* env, ani_object obj, ani_long nativeObj, ani_double opacity);
     static void Scale(ani_env* env, ani_object obj, ani_long nativeObj, ani_object scaleOptions);
     static void Translate(ani_env* env, ani_object obj, ani_long nativeObj, ani_object translateOptions);
@@ -122,6 +133,8 @@ public:
     ani_object GetWindowPropertiesSync(ani_env* env);
     ani_boolean IsWindowSupportWideGamut(ani_env* env);
     ani_object SetWindowLayoutFullScreen(ani_env* env, ani_boolean isLayoutFullScreen);
+    ani_object SetRaiseByClickEnabled(ani_env* env, ani_boolean enable);
+    ani_object SetExclusivelyHighlighted(ani_env* env, ani_boolean exclusivelyHighlighted);
     void SetSystemBarProperties(ani_env* env, ani_object aniSystemBarProperties);
     ani_object SetSpecificSystemBarEnabled(ani_env* env, ani_string name, ani_boolean enable,
         ani_object enableAnimation);
@@ -165,6 +178,15 @@ private:
     void OnRaiseMainWindowAboveTarget(ani_env* env, ani_int windowId);
     void OnSetMainWindowRaiseByClickEnabled(ani_env* env, ani_boolean enable);
     void OnSetWindowFocusable(ani_env* env, ani_boolean isFocusable);
+    ani_int OnGetSubWindowZLevel(ani_env* env);
+    ani_boolean OnIsFocused(ani_env* env);
+    void OnSetSubWindowZLevel(ani_env* env, ani_int zLevel);
+    void OnRaiseAboveTarget(ani_env* env, ani_int windowId);
+    void OnRaiseToAppTop(ani_env* env);
+    void OnSetTopmost(ani_env* env, ani_boolean isTopmost);
+    void OnRequestFocus(ani_env* env, ani_boolean isFocused);
+    void OnSetSubWindowModal(ani_env* env, ani_boolean isModal);
+    void OnSetSubWindowModalType(ani_env* env, ani_boolean isModal, ani_int modalityType);
     void OnLoadContent(ani_env* env, ani_string path, ani_object storage);
     void OnSetWindowSystemBarEnable(ani_env* env, ani_object nameAry);
     void OnSetWindowTouchable(ani_env* env, ani_boolean isTouchable);
@@ -177,6 +199,7 @@ private:
     void OnShowWindowWithOptions(ani_env* env, ani_object aniShowWindowOptions);
     void OnDestroyWindow(ani_env* env);
     ani_boolean OnIsWindowShowing(ani_env* env);
+    ani_boolean OnIsWindowHighlighted(ani_env* env);
     void OnOpacity(ani_env* env, ani_double opacity);
     void OnScale(ani_env* env, ani_object scaleOptions);
     void OnTranslate(ani_env* env, ani_object translateOptions);
