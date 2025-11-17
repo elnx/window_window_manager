@@ -40,7 +40,7 @@ constexpr const char* WM_ERROR_MSG_INVALID_PERMISSION = "invalid permission";
 constexpr const char* WM_ERROR_MSG_NOT_SYSTEM_APP = "not system app";
 constexpr const char* WM_ERROR_MSG_REPEAT_OPERATION = "repeat operation";
 constexpr const char* WM_ERROR_MSG_INVALID_SESSION = "invalid session";
-constexpr const char* WM_ERROR_MSG_INVALID_CALLING = "invalid calling";
+constexpr const char* WM_ERROR_MSG_INVALID_CALLING = "Unauthorized operation";
 constexpr const char* WM_ERROR_MSG_DEVICE_NOT_SUPPORT = "device not support";
 constexpr const char* WM_ERROR_MSG_NEED_REPORT_BASE = "need report base";
 constexpr const char* WM_ERROR_MSG_NULLPTR = "nullptr";
@@ -50,19 +50,19 @@ constexpr const char* WM_ERROR_MSG_SAMGR = "samgr";
 constexpr const char* WM_ERROR_MSG_IPC_FAILED = "ipc failed";
 constexpr const char* WM_ERROR_MSG_NEED_REPORT_END = "need report end";
 constexpr const char* WM_ERROR_MSG_START_ABILITY_FAILED = "start ability failed";
-constexpr const char* WM_ERROR_MSG_TIMEOUT = "API call timeout";
-constexpr const char* WM_ERROR_MSG_FB_PARAM_INVALID = "the parameters of floatingBall is invalid";
-constexpr const char* WM_ERROR_MSG_FB_CREATE_FAILED = "create floatingBall window failed";
-constexpr const char* WM_ERROR_MSG_FB_REPEAT_CONTROLLER = "start multiple floatingBall failed";
-constexpr const char* WM_ERROR_MSG_FB_REPEAT_OPERATION = "repeat the operation to floatingBall";
-constexpr const char* WM_ERROR_MSG_FB_INTERNAL_ERROR = "internal error in floatingBall";
-constexpr const char* WM_ERROR_MSG_FB_STATE_ABNORMALLY = "the status of floatingBall window is abnormal";
-constexpr const char* WM_ERROR_MSG_FB_INVALID_STATE = "this operation is not supported in the status of floatingBall";
-constexpr const char* WM_ERROR_MSG_FB_RESTORE_MAIN_WINDOW_FAILED = "floatingBall failed to restore main window";
+constexpr const char* WM_ERROR_MSG_TIMEOUT = "API call timed out";
+constexpr const char* WM_ERROR_MSG_FB_PARAM_INVALID = "wrong parameters for operating floating ball";
+constexpr const char* WM_ERROR_MSG_FB_CREATE_FAILED = "failed to create the floating ball window";
+constexpr const char* WM_ERROR_MSG_FB_REPEAT_CONTROLLER = "failed to start multiple floating ball windows";
+constexpr const char* WM_ERROR_MSG_FB_REPEAT_OPERATION = "repeated floating ball operation";
+constexpr const char* WM_ERROR_MSG_FB_INTERNAL_ERROR = "floating ball internal error";
+constexpr const char* WM_ERROR_MSG_FB_STATE_ABNORMALLY = "the floating ball window state is abnormal";
+constexpr const char* WM_ERROR_MSG_FB_INVALID_STATE = "the floating ball state does not support this operation";
+constexpr const char* WM_ERROR_MSG_FB_RESTORE_MAIN_WINDOW_FAILED = "failed to restore the main window";
 constexpr const char* WM_ERROR_MSG_FB_UPDATE_TEMPLATE_TYPE_DENIED =
-                                    "not supported to change template of floatingBall while updating";
+                                    "when updating the floating ball, the template type cannot be changed";
 constexpr const char* WM_ERROR_MSG_FB_UPDATE_STATIC_TEMPLATE_DENIED =
-                                    "the static-template floatingBall is not supported to update";
+                                    "updating static template-based floating ball is not supported";
 
 static std::map<WMError, const char*> WM_ERROR_TO_ERROR_MSG_MAP {
     {WMError::WM_OK,                                      WM_ERROR_MSG_OK                                },
@@ -109,24 +109,24 @@ constexpr const char* WM_ERROR_CODE_MSG_DEVICE_NOT_SUPPORT = "device not support
 constexpr const char* WM_ERROR_CODE_MSG_REPEAT_OPERATION = "Repeated operation.";
 constexpr const char* WM_ERROR_CODE_MSG_INVALID_CALLING = "Unauthorized operation.";
 constexpr const char* WM_ERROR_CODE_MSG_START_ABILITY_FAILED = "Failed to start the ability.";
-constexpr const char* WM_ERROR_CODE_MSG_SYSTEM_ABNORMALLY = "system service abnormal";
-constexpr const char* WM_ERROR_CODE_MSG_CONTEXT_ABNORMALLY = "Window context exception";
-constexpr const char* WM_ERROR_CODE_MSG_ILLEGAL_PARAM = "Parameter verification error";
-constexpr const char* WM_ERROR_CODE_MSG_TIMEOUT = "API call timeout";
-constexpr const char* WM_ERROR_CODE_MSG_FB_PARAM_INVALID = "the parameters of floatingBall is invalid";
-constexpr const char* WM_ERROR_CODE_MSG_FB_CREATE_FAILED = "create floatingBall window failed";
-constexpr const char* WM_ERROR_CODE_MSG_FB_REPEAT_CONTROLLER = "start multiple floatingBall failed";
-constexpr const char* WM_ERROR_CODE_MSG_FB_REPEAT_OPERATION = "repeat the operation to floatingBall";
-constexpr const char* WM_ERROR_CODE_MSG_FB_INTERNAL_ERROR = "internal error in floatingBall";
-constexpr const char* WM_ERROR_CODE_MSG_FB_STATE_ABNORMALLY = "the status of floatingBall window is abnormal";
-constexpr const char* WM_ERROR_CODE_MSG_FB_INVALID_STATE =
-                                    "this operation is not supported in the status of floatingBall";
+constexpr const char* WM_ERROR_CODE_MSG_SYSTEM_ABNORMALLY = "the window manager service works abnormally";
+constexpr const char* WM_ERROR_CODE_MSG_CONTEXT_ABNORMALLY = "this Window context is abnormal";
+constexpr const char* WM_ERROR_CODE_MSG_ILLEGAL_PARAM = "Parameter validation error";
+constexpr const char* WM_ERROR_CODE_MSG_TIMEOUT = "API call timed out";
+constexpr const char* WM_ERROR_CODE_MSG_FB_PARAM_INVALID = "wrong parameters for operating floating ball";
+constexpr const char* WM_ERROR_CODE_MSG_FB_CREATE_FAILED = "failed to create the floating ball window";
+constexpr const char* WM_ERROR_CODE_MSG_FB_REPEAT_CONTROLLER = "failed to start multiple floating ball windows";
+constexpr const char* WM_ERROR_CODE_MSG_FB_REPEAT_OPERATION = "repeated floating ball operation";
+constexpr const char* WM_ERROR_CODE_MSG_FB_INTERNAL_ERROR = "floating ball internal error";
+constexpr const char* WM_ERROR_CODE_MSG_FB_STATE_ABNORMALLY = "the floating ball window state is abnormal";
+constexpr const char* WM_ERROR_CODE_MSG_FB_INVALID_STATE = 
+                                        "the floating ball state does not support this operation";
 constexpr const char* WM_ERROR_CODE_MSG_FB_RESTORE_MAIN_WINDOW_FAILED =
-                                    "floatingBall failed to restore main window";
+                                        "failed to restore the main window";
 constexpr const char* WM_ERROR_CODE_MSG_FB_UPDATE_TEMPLATE_TYPE_DENIED =
-                                    "not supported to change template of floatingBall while updating";
+                                        "when updating the floating ball, the template type cannot be changed";
 constexpr const char* WM_ERROR_CODE_MSG_FB_UPDATE_STATIC_TEMPLATE_DENIED =
-                                    "the static-template floatingBall is not supported to update";
+                                        "updating static template-based floating ball is not supported";
 
 static std::map<WmErrorCode, const char*> WM_ERROR_CODE_TO_ERROR_MSG_MAP {
     {WmErrorCode::WM_OK,                                      WM_ERROR_CODE_MSG_OK                                },
