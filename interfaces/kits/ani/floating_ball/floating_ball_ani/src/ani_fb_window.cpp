@@ -129,14 +129,12 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
         TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] null env");
         return ANI_NOT_FOUND;
     }
-
     // find ets namespace from @ohos.window.floatingBall.ets
     ani_namespace nsp;
     if ((ret = env->FindNamespace("@ohos.window.floatingBall.floatingBall", &nsp)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] null env %{public}u", ret);
         return ANI_NOT_FOUND;
     }
-
     // Bind ets and cpp
     std::array funcs = {
         ani_native_function{"isFloatingBallEnabled", ":z",
@@ -146,7 +144,6 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
         ani_native_function{"fbControllerFinalizerCallback", nullptr,
             reinterpret_cast<void*>(AniFbController::Finalizer)},  // Optional method
     };
- 
     // Bind each function in the array
     for (auto func : funcs) {
         if ((ret = env->Namespace_BindNativeFunctions(nsp, &func, 1u)) != ANI_OK) {
@@ -155,14 +152,12 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
             return ANI_NOT_FOUND;
         }
     }
- 
     // register APIs for ani_fb_window_controller.cpp
     ANI_Controller_Constructor(vm, result);
- 
+    // Init and log
     AniFbWindow::Init(env, nsp);
     *result = ANI_VERSION_1;
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] ANI_Constructor finish");
     return ANI_OK;
     };
-
 }  // extern "C"
