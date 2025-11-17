@@ -323,19 +323,23 @@ WmErrorCode AniExtensionWindow::OnUnRegisterRectChangeCallback(ani_env* env, ani
 static ani_status ExtWindowSetRect(ani_env* env, ani_object obj, OHOS::Rosen::Rect& rect)
 {
     ani_status ret {};
-    if ((ret = env->Object_SetFieldByName_Int(obj, "<property>left", rect.posX_)) != ANI_OK) {
+    if ((ret = env->Object_SetFieldByName_Int(
+        obj, Builder::BuildPropertyName("left").c_str(), rect.posX_)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_UIEXT, "[ANI]Set left field failed, ret: %{public}u", ret);
         return ret;
     }
-    if ((ret = env->Object_SetFieldByName_Int(obj, "<property>top", rect.posY_)) != ANI_OK) {
+    if ((ret = env->Object_SetFieldByName_Int(
+        obj, Builder::BuildPropertyName("top").c_str(), rect.posY_)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_UIEXT, "[ANI]Set top field failed, ret: %{public}u", ret);
         return ret;
     }
-    if ((ret = env->Object_SetFieldByName_Int(obj, "<property>width", rect.width_)) != ANI_OK) {
+    if ((ret = env->Object_SetFieldByName_Int(
+        obj, Builder::BuildPropertyName("width").c_str(), rect.width_)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_UIEXT, "[ANI]Set width field failed, ret: %{public}u", ret);
         return ret;
     }
-    if ((ret = env->Object_SetFieldByName_Int(obj, "<property>height", rect.height_)) != ANI_OK) {
+    if ((ret = env->Object_SetFieldByName_Int(
+        obj, Builder::BuildPropertyName("height").c_str(), rect.height_)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_UIEXT, "[ANI]Set height field failed, ret: %{public}u", ret);
         return ret;
     }
@@ -380,8 +384,9 @@ static ani_int ExtWindowGetWindowAvoidArea(ani_env* env, ani_object obj, ani_lon
     }
     AvoidArea avoidArea {};
     ani_status ret {};
-    ret = env->Object_SetFieldByName_Boolean(area, "<property>visible", areaType !=
-        static_cast<int32_t>(AvoidAreaType::TYPE_CUTOUT));
+    ret = env->Object_SetFieldByName_Boolean(
+        area, Builder::BuildPropertyName("visible").c_str(),
+        areaType != static_cast<int32_t>(AvoidAreaType::TYPE_CUTOUT));
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::WMS_UIEXT, "[ANI]Set visible failed, ret: %{public}u", ret);
         return static_cast<ani_int>(ret);
