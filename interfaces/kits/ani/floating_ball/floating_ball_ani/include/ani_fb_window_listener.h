@@ -32,7 +32,7 @@
 namespace OHOS {
 namespace Rosen {
 
-class AniFbWindowListener:public IFbLifeCycle,
+class AniFbWindowListener : public IFbLifeCycle,
                         public IFbClickObserver {
 public:
     AniFbWindowListener(ani_env *env, ani_vm *vm, ani_ref callback)
@@ -54,8 +54,7 @@ private:
     wptr<AniFbWindowListener> weakRef_ = nullptr;
     std::shared_ptr<AppExecFwk::EventHandler> eventHandler_ = nullptr;
     void OnFbListenerCallback(const FloatingBallState &state);
-};  // class AniFbWindowListener
-
+}  // class AniFbWindowListener
 }  // namespace Rosen
 }  // namespace OHOS
 

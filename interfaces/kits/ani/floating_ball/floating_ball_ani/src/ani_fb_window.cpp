@@ -111,7 +111,6 @@ ani_boolean AniFbWindow::IsFloatingBallEnabledAni(ani_env* env)
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] IsFloatingBallEnabledAni = %{public}u", isSupportFloatingBall);
     return static_cast<ani_boolean>(isSupportFloatingBall);
 }
-
 }  // namespace Rosen
 }  // namespace OHOS
 

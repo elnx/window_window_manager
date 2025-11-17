@@ -37,6 +37,7 @@
 
 namespace OHOS {
 namespace Rosen {
+ani_status ANI_Controller_Constructor(ani_vm *vm, uint32_t *result);
 ani_ref CreateAniFbControllerObject(ani_env *env, const sptr<FloatingBallController> &fbController);
 class AniFbController {
 public:
@@ -89,10 +90,7 @@ private:
                               AniFbController *&aniFbController);
     WMError UnRegisterListener(FbListenerType fbListenerType, sptr<AniFbWindowListener> &listener);
     void logTypeCallbackListenerMapSize(FbListenerType fbListenerType);
-};  // class AniFbController
-
-ani_status ANI_Controller_Constructor(ani_vm *vm, uint32_t *result);
-
+}  // class AniFbController
 }  // namespace Rosen
 }  // namespace OHOS
 

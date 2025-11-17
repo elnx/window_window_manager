@@ -36,8 +36,7 @@ private:
     ani_ref OnCreate(ani_env* env, ani_object floatingBallConfigurationss);
     ani_ref CreateFbController(ani_env* env, void* contextPtr);
     ani_ref aniRef_ = nullptr;
-};
-
+}  // class AniFbWindow
 }  // namespace Rosen
 }  // namespace OHOS
 #endif

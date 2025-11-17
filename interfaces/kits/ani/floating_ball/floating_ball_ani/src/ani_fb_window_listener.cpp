@@ -108,6 +108,5 @@ void AniFbWindowListener::OnFbListenerCallback(const FloatingBallState& state)
     eventHandler_->PostTask(task, "AniFbWindowListener::onStateChangeEvent", 0,
                             AppExecFwk::EventQueue::Priority::IMMEDIATE);
 }
-
 } // namespace Rosen
 } // namespace OHOS

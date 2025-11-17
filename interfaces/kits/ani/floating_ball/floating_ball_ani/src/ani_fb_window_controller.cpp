@@ -839,7 +839,6 @@ WMError AniFbController::UnRegisterListener(FbListenerType fbListenerType, sptr<
             return WMError::WM_ERROR_FB_PARAM_INVALID;
     }
 }
-
 } // namespace Rosen
 } // namespace OHOS
 

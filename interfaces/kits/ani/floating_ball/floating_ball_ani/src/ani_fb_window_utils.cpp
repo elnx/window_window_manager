@@ -368,6 +368,5 @@ ani_status CallAniFunctionVoid(ani_env *env, const char* ns, const char* fn, con
     }
     return ret;
 }
-
 } // Rosen
 } // OHOS
