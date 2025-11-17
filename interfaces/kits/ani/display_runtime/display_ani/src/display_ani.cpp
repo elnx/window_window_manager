@@ -19,6 +19,7 @@
 
 #include "ani.h"
 #include "ani_err_utils.h"
+#include <ani_signature_builder.h>
 #include "display.h"
 #include "display_ani_manager.h"
 #include "display_ani_utils.h"
@@ -36,6 +37,7 @@
 
 namespace OHOS {
 namespace Rosen {
+using namespace arkts::ani_signature;
 
 // construct, set registerManager.
 DisplayAni::DisplayAni(const sptr<Display>& display) : display_(display)
@@ -46,10 +48,6 @@ void DisplayAni::GetCutoutInfo(ani_env* env, ani_object obj, ani_object cutoutIn
 {
     auto display = SingletonContainer::Get<DisplayManager>().GetDefaultDisplay();
     TLOGI(WmsLogTag::DMS, "[ANI] begin");
-    if (display == nullptr) {
-        AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_INVALID_SCREEN, "");
-        return;
-    }
     sptr<CutoutInfo> cutoutInfo = display->GetCutoutInfo();
     if (cutoutInfo == nullptr) {
         AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_INVALID_SCREEN, "");
@@ -57,7 +55,8 @@ void DisplayAni::GetCutoutInfo(ani_env* env, ani_object obj, ani_object cutoutIn
     std::vector<DMRect> rects = cutoutInfo->GetBoundingRects();
     // bounding rects
     ani_ref boundingRects = nullptr;
-    ani_status status = env->Object_GetFieldByName_Ref(cutoutInfoObj, "<property>boundingRects", &boundingRects);
+    ani_status status = env->Object_GetFieldByName_Ref(cutoutInfoObj,
+        Builder::BuildPropertyName("boundingRects").c_str(), &boundingRects);
     if (ANI_OK != status) {
         TLOGE(WmsLogTag::DMS, "[ANI] get field bounding rects fail, ani_status = %{public}d", status);
     }
@@ -68,7 +67,7 @@ void DisplayAni::GetCutoutInfo(ani_env* env, ani_object obj, ani_object cutoutIn
     for (int i = 0; i < std::min(int(length), static_cast<int>(rects.size())); i++) {
         ani_ref currentCutoutInfo;
         if (ANI_OK != env->Object_CallMethodByName_Ref(static_cast<ani_object>(boundingRects), "$_get",
-            "i:C{std.core.Object}", &currentCutoutInfo, (ani_int)i)) {
+            "i:Y", &currentCutoutInfo, (ani_int)i)) {
             TLOGE(WmsLogTag::DMS, "[ANI] get ani_array index %{public}u fail", (ani_int)i);
         }
         TLOGI(WmsLogTag::DMS, "current i: %{public}d", i);
@@ -76,16 +75,42 @@ void DisplayAni::GetCutoutInfo(ani_env* env, ani_object obj, ani_object cutoutIn
     }
     // waterfall area
     ani_ref waterfallObj = nullptr;
-    env->Object_GetFieldByName_Ref(cutoutInfoObj, "<property>waterfallDisplayAreaRects", &waterfallObj);
+    env->Object_GetFieldByName_Ref(cutoutInfoObj, Builder::BuildPropertyName("waterfallDisplayAreaRects").c_str(),
+        &waterfallObj);
     auto waterfallDisplayAreaRects = cutoutInfo->GetWaterfallDisplayAreaRects();
     DisplayAniUtils::ConvertWaterArea(waterfallDisplayAreaRects, static_cast<ani_object>(waterfallObj), env);
+}
+
+ani_string DisplayAni::GetDisplayCapability(ani_env* env)
+{
+    TLOGI(WmsLogTag::DMS, "[ANI] Start");
+    if (env == nullptr) {
+        TLOGE(WmsLogTag::DMS, "[ANI] env is nullptr");
+        return nullptr;
+    }
+    auto display = SingletonContainer::Get<DisplayManager>().GetDefaultDisplay();
+    std::string capabilitInfo;
+    DmErrorCode ret = DM_JS_TO_ERROR_CODE_MAP.at(display->GetDisplayCapability(capabilitInfo));
+    if (ret != DmErrorCode::DM_OK) {
+        TLOGE(WmsLogTag::DMS, "[ANI] Display get capability failed.");
+        AniErrUtils::ThrowBusinessError(env, ret, "GetDisplayCapability failed.");
+        return nullptr;
+    }
+    TLOGI(WmsLogTag::DMS, "[ANI] GetDisplayCapability = %{public}s", capabilitInfo.c_str());
+    ani_string capabilitInfoAni;
+    ani_status status = DisplayAniUtils::GetAniString(env, capabilitInfo, &capabilitInfoAni);
+    if (status != ANI_OK) {
+        TLOGE(WmsLogTag::DMS, "[ANI] GetAniString failed, ani_status = %{public}d", status);
+        return nullptr;
+    }
+    return capabilitInfoAni;
 }
 
 void DisplayAni::GetAvailableArea(ani_env* env, ani_object obj, ani_object availableAreaObj)
 {
     TLOGI(WmsLogTag::DMS, "[ANI] begin");
     ani_long id;
-    env->Object_GetFieldByName_Long(obj, "<property>id", &id);
+    env->Object_GetFieldByName_Long(obj, Builder::BuildPropertyName("id").c_str(), &id);
     auto display = SingletonContainer::Get<DisplayManager>().GetDisplayById(id);
     if (display == nullptr) {
         TLOGE(WmsLogTag::DMS, "[ANI] can not find display.");
@@ -103,39 +128,11 @@ void DisplayAni::GetAvailableArea(ani_env* env, ani_object obj, ani_object avail
     DisplayAniUtils::ConvertRect(area, availableAreaObj, env);
 }
 
-void DisplayAni::GetLiveCreaseRegion(ani_env* env, ani_object obj, ani_object foldCreaseRegionObj)
-{
-    TLOGI(WmsLogTag::DMS, "[ANI] begin");
-    if (env == nullptr) {
-        TLOGE(WmsLogTag::DMS, "[ANI] env is nullptr");
-        return;
-    }
-    ani_long id;
-    env->Object_GetFieldByName_Long(obj, "<property>id", &id);
-    auto display = SingletonContainer::Get<DisplayManager>().GetDisplayById(id);
-    if (display == nullptr) {
-        TLOGE(WmsLogTag::DMS, "[ANI] can not find display.");
-        AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_INVALID_SCREEN,
-            "JsDisplay::GetAvailableArea failed, can not find display.");
-        return;
-    }
-    FoldCreaseRegion region;
-    DMError nativeErrorCode = display->GetLiveCreaseRegion(region);
-    auto errorCodeMapping = DM_JS_TO_ERROR_CODE_MAP.find(nativeErrorCode);
-    if (errorCodeMapping == DM_JS_TO_ERROR_CODE_MAP.end()) {
-        TLOGE(WmsLogTag::DMS, "Unrecognized DMError: %{public}d", static_cast<int32_t>(nativeErrorCode));
-        AniErrUtils::ThrowBusinessError(env,
-            DmErrorCode::DM_ERROR_INVALID_PARAM, "JsDisplay::GetAvailableArea failed.");
-        return;
-    }
-    DisplayAniUtils::SetFoldCreaseRegion(env, region, foldCreaseRegionObj);
-}
-
 ani_boolean DisplayAni::HasImmersiveWindow(ani_env* env, ani_object obj)
 {
     TLOGI(WmsLogTag::DMS, "[ANI] begin");
     ani_long id;
-    env->Object_GetFieldByName_Long(obj, "<property>id", &id);
+    env->Object_GetFieldByName_Long(obj, Builder::BuildPropertyName("id").c_str(), &id);
     auto display = SingletonContainer::Get<DisplayManager>().GetDisplayById(id);
     if (display == nullptr) {
         TLOGE(WmsLogTag::DMS, "[ANI]can not find display.");
@@ -155,7 +152,6 @@ ani_boolean DisplayAni::HasImmersiveWindow(ani_env* env, ani_object obj)
 
 bool DisplayAni::IsCallbackRegistered(ani_env* env, const std::string& type, ani_ref callback)
 {
-    std::lock_guard<std::mutex> lock(mtx_);
     if (jsCbMap_.empty() || jsCbMap_.find(type) == jsCbMap_.end()) {
         TLOGI(WmsLogTag::DMS, "method %{public}s not registered.", type.c_str());
         return false;
@@ -196,14 +192,7 @@ void DisplayAni::OnRegisterCallback(ani_env* env, ani_object obj, ani_string typ
         AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_INVALID_PARAM, errMsg);
         return;
     }
-    ani_ref cbRef{};
-    if (ANI_OK != env->GlobalReference_Create(callback, &cbRef)) {
-        env->GlobalReference_Delete(cbRef);
-        TLOGE(WmsLogTag::DMS, "[ANI]create global ref fail");
-        return;
-    }
     if (IsCallbackRegistered(env, typeString, callback)) {
-        env->GlobalReference_Delete(cbRef);
         TLOGI(WmsLogTag::DMS, "Callback has already been registered!");
         return;
     }
@@ -211,12 +200,9 @@ void DisplayAni::OnRegisterCallback(ani_env* env, ani_object obj, ani_string typ
     sptr<DisplayAniListener> displayAniListener = new(std::nothrow) DisplayAniListener(env);
     if (displayAniListener == nullptr) {
         TLOGE(WmsLogTag::DMS, "[ANI]displayListener is nullptr");
-        env->GlobalReference_Delete(cbRef);
         AniErrUtils::ThrowBusinessError(env, DMError::DM_ERROR_INVALID_PARAM, "displayListener is nullptr");
         return;
     }
-    displayAniListener->AddCallback(typeString, cbRef);
-    displayAniListener->SetMainEventHandler();
     DMError ret = DMError::DM_OK;
     std::lock_guard<std::mutex> lock(mtx_);
     if (typeString == ANI_EVENT_AVAILABLE_AREA_CHANGED) {
@@ -229,12 +215,18 @@ void DisplayAni::OnRegisterCallback(ani_env* env, ani_object obj, ani_string typ
     DmErrorCode retCode = DM_JS_TO_ERROR_CODE_MAP.at(ret);
     if (retCode != DmErrorCode::DM_OK) {
         TLOGI(WmsLogTag::DMS, "Failed to register display listener with type");
-        env->GlobalReference_Delete(cbRef);
         std::string errMsg = "Failed to register display listener with type";
         AniErrUtils::ThrowBusinessError(env, DMError::DM_ERROR_INVALID_PARAM, errMsg);
         return;
     }
-    jsCbMap_[typeString][cbRef] = displayAniListener;
+    ani_ref cbRef{};
+    if (ANI_OK != env->GlobalReference_Create(callback, &cbRef)) {
+        TLOGE(WmsLogTag::DMS, "[ANI]create global ref fail");
+        return;
+    }
+    displayAniListener->AddCallback(typeString, cbRef);
+    displayAniListener->SetMainEventHandler();
+    jsCbMap_[typeString][callback] = displayAniListener;
 }
 
 void DisplayAni::UnRegisterCallback(ani_env* env, ani_object obj, ani_string type, ani_ref callback)
@@ -257,26 +249,20 @@ void DisplayAni::OnUnRegisterCallback(ani_env* env, ani_object obj, ani_string t
     DisplayAniUtils::GetStdString(env, type, typeString);
     ani_boolean callbackUndefined = 0;
     env->Reference_IsUndefined(callback, &callbackUndefined);
-    ani_ref cbRef{};
-    if (ANI_OK != env->GlobalReference_Create(callback, &cbRef)) {
-        TLOGE(WmsLogTag::DMS, "[ANI]create global ref fail");
-        env->GlobalReference_Delete(cbRef);
-        return;
-    }
     DmErrorCode ret;
     if (callbackUndefined) {
         TLOGI(WmsLogTag::DMS, "[ANI] for all");
         ret = DM_JS_TO_ERROR_CODE_MAP.at(UnregisterAllDisplayListenerWithType(typeString));
     } else {
         TLOGI(WmsLogTag::DMS, "[ANI] with type");
-        ret = DM_JS_TO_ERROR_CODE_MAP.at(UnregisterDisplayListenerWithType(typeString, env, cbRef));
+        ret = DM_JS_TO_ERROR_CODE_MAP.at(UnregisterDisplayListenerWithType(typeString, env, callback));
     }
+
     if (ret != DmErrorCode::DM_OK) {
         std::string errMsg = "[ANI] failed to unregister display listener with type";
         TLOGE(WmsLogTag::DMS, "[ANI] failed to unregister display listener with type");
         AniErrUtils::ThrowBusinessError(env, DMError::DM_ERROR_INVALID_PARAM, errMsg);
     }
-    env->GlobalReference_Delete(cbRef);
 }
 
 DMError DisplayAni::UnregisterAllDisplayListenerWithType(std::string type)
@@ -323,7 +309,6 @@ DMError DisplayAni::UnregisterDisplayListenerWithType(std::string type, ani_env*
         if (isEquals) {
             if (it->second == nullptr) {
                 TLOGE(WmsLogTag::DMS, "listener is null");
-                it++;
                 continue;
             }
             it->second->RemoveCallback(env, type, callback);
@@ -432,17 +417,23 @@ ani_status DisplayAni::NspBindNativeFunctions(ani_env* env, ani_namespace nsp)
 {
     std::array funcs = {
         ani_native_function {"isFoldable", ":z", reinterpret_cast<void *>(DisplayManagerAni::IsFoldableAni)},
+        ani_native_function {"setFoldDisplayModeReasonNative", nullptr,
+            reinterpret_cast<void *>(DisplayManagerAni::SetFoldDisplayModeReasonAni)},
+        ani_native_function {"setFoldDisplayModeNative", nullptr,
+            reinterpret_cast<void *>(DisplayManagerAni::SetFoldDisplayModeAni)},
         ani_native_function {"getFoldDisplayModeNative", ":i",
             reinterpret_cast<void *>(DisplayManagerAni::GetFoldDisplayModeAni)},
+        ani_native_function {"setFoldStatusLockedNative", nullptr,
+            reinterpret_cast<void *>(DisplayManagerAni::SetFoldStatusLockedAni)},
         ani_native_function {"getFoldStatusNative", ":i", reinterpret_cast<void *>(DisplayManagerAni::GetFoldStatus)},
         ani_native_function {"getCurrentFoldCreaseRegionNative", "C{std.core.Object}l:",
             reinterpret_cast<void *>(DisplayManagerAni::GetCurrentFoldCreaseRegion)},
+        ani_native_function {"getPrimaryDisplaySyncNative", "C{std.core.Object}:",
+            reinterpret_cast<void *>(DisplayManagerAni::GetPrimaryDisplaySyncAni)},
         ani_native_function {"getDisplayByIdSyncNative", "C{std.core.Object}l:",
             reinterpret_cast<void *>(DisplayManagerAni::GetDisplayByIdSyncAni)},
         ani_native_function {"getDefaultDisplaySyncNative", "C{std.core.Object}:",
             reinterpret_cast<void *>(DisplayManagerAni::GetDefaultDisplaySyncAni)},
-        ani_native_function {"getBrightnessInfoNative", nullptr,
-            reinterpret_cast<void *>(DisplayManagerAni::GetBrightnessInfoAni)},
         ani_native_function {"getAllDisplaysSyncNative", "C{escompat.Array}:",
             reinterpret_cast<void *>(DisplayManagerAni::GetAllDisplaysAni)},
         ani_native_function {"syncOn", nullptr,
@@ -453,10 +444,18 @@ ani_status DisplayAni::NspBindNativeFunctions(ani_env* env, ani_namespace nsp)
             reinterpret_cast<void *>(DisplayManagerAni::HasPrivateWindow)},
         ani_native_function {"getAllDisplayPhysicalResolutionNative", nullptr,
             reinterpret_cast<void *>(DisplayManagerAni::GetAllDisplayPhysicalResolution)},
-        ani_native_function {"convertGlobalToRelativeCoordinateNative", nullptr,
-            reinterpret_cast<void *>(DisplayManagerAni::ConvertGlobalToRelativeCoordinate)},
-        ani_native_function {"convertRelativeToGlobalCoordinateNative", nullptr,
-            reinterpret_cast<void *>(DisplayManagerAni::ConvertRelativeToGlobalCoordinate)},
+        ani_native_function {"createVirtualScreenNative", nullptr,
+            reinterpret_cast<void *>(DisplayManagerAni::CreateVirtualScreen)},
+        ani_native_function {"destroyVirtualScreenNative", nullptr,
+            reinterpret_cast<void *>(DisplayManagerAni::DestroyVirtualScreen)},
+        ani_native_function {"setVirtualScreenSurfaceNative", nullptr,
+            reinterpret_cast<void *>(DisplayManagerAni::SetVirtualScreenSurface)},
+        ani_native_function {"makeUniqueNative", nullptr,
+            reinterpret_cast<void *>(DisplayManagerAni::MakeUnique)},
+        ani_native_function {"addVirtualScreenBlocklistNative", nullptr,
+            reinterpret_cast<void *>(DisplayManagerAni::AddVirtualScreenBlocklist)},
+        ani_native_function {"removeVirtualScreenBlocklistNative", nullptr,
+            reinterpret_cast<void *>(DisplayManagerAni::RemoveVirtualScreenBlocklist)},
         ani_native_function {"isCaptured", nullptr, reinterpret_cast<void *>(DisplayManagerAni::IsCaptured)},
         ani_native_function {"finalizerDisplayNative", nullptr,
             reinterpret_cast<void *>(DisplayManagerAni::FinalizerDisplay)},
@@ -474,24 +473,31 @@ ani_status DisplayAni::ClassBindNativeFunctions(ani_env* env, ani_class displayC
     std::array methods = {
         ani_native_function {"getCutoutInfoInternal", "C{@ohos.display.display.CutoutInfo}:",
             reinterpret_cast<void *>(DisplayAni::GetCutoutInfo)},
+        ani_native_function {"getDisplayCapabilityInternal", nullptr,
+            reinterpret_cast<void *>(DisplayAni::GetDisplayCapability)},
         ani_native_function {"getAvailableAreaInternal", "C{@ohos.display.display.Rect}:",
             reinterpret_cast<void *>(DisplayAni::GetAvailableArea)},
-        ani_native_function {"getLiveCreaseRegionInternal", nullptr,
-            reinterpret_cast<void *>(DisplayAni::GetLiveCreaseRegion)},
         ani_native_function {"hasImmersiveWindowInternal", ":z",
             reinterpret_cast<void *>(DisplayAni::HasImmersiveWindow)},
         ani_native_function {"syncOn", nullptr,
             reinterpret_cast<void *>(DisplayAni::RegisterCallback)},
         ani_native_function {"syncOff", nullptr,
             reinterpret_cast<void *>(DisplayAni::UnRegisterCallback)},
+    };
+    auto ret = env->Class_BindNativeMethods(displayCls, methods.data(), methods.size());
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DMS, "[ANI] bind class methods fail %{public}u", ret);
+        return ANI_NOT_FOUND;
+    }
+    std::array staticMethods = {
         ani_native_function {"nativeTransferStatic", "C{std.interop.ESValue}C{std.core.Object}:z",
             reinterpret_cast<void *>(DisplayAni::TransferStatic)},
         ani_native_function {"nativeTransferDynamic", "l:C{std.interop.ESValue}",
             reinterpret_cast<void *>(DisplayAni::TransferDynamic)},
     };
-    auto ret = env->Class_BindNativeMethods(displayCls, methods.data(), methods.size());
+    ret = env->Class_BindStaticNativeMethods(displayCls, staticMethods.data(), staticMethods.size());
     if (ret != ANI_OK) {
-        TLOGE(WmsLogTag::DMS, "[ANI] bind class fail %{public}u", ret);
+        TLOGE(WmsLogTag::DMS, "[ANI] bind class static methods fail %{public}u", ret);
         return ANI_NOT_FOUND;
     }
     return ANI_OK;
