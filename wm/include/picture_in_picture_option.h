@@ -48,9 +48,9 @@ public:
     void GetContentSize(uint32_t& width, uint32_t& height);
     std::shared_ptr<XComponentController> GetXComponentController();
     bool GetCornerAdsorptionEnabled() const;
-    void SetNodeControllerRef(napi_std::shared_ptr<NativeReference>ref ref);
+    void SetNodeControllerRef(std::shared_ptr<NativeReference> ref);
     std::shared_ptr<NativeReference> GetNodeControllerRef() const;
-    void SetTypeNodeRef(nastd::shared_ptr<NativeReference>pi_ref ref);
+    void SetTypeNodeRef(std::shared_ptr<NativeReference> ref);
     std::shared_ptr<NativeReference> GetTypeNodeRef() const;
     void SetStorageRef(std::shared_ptr<NativeReference> ref);
     std::shared_ptr<NativeReference> GetStorageRef() const;
