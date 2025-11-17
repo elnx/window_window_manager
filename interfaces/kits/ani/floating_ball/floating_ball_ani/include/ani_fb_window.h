@@ -18,7 +18,6 @@
 
 #include "ani.h"
 
-#include "permission.h"
 #include "floating_ball_option.h"
 #include "ani_fb_window_controller.h"
 

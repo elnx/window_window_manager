@@ -267,6 +267,12 @@ void AniFbController::startFloatingBallAni(ani_env* env,
                                            ani_object paramsInterface)
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
+
+    if (!Permission::CheckCallingPermission("ohos.permission.USE_FLOAT_BALL")) {
+        AniThrowError(env, WmErrorCode::WM_ERROR_NO_PERMISSION,
+            "no permission ohos.permission.USE_FLOAT_BALL to start floatingBall");
+        return;
+    }
     
     // paramsInterface check
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] point paramsInterface = %{public}p", paramsInterface);

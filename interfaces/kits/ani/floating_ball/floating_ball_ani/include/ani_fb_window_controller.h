@@ -26,6 +26,7 @@
 #include "ani_common_want.h"
 #include "window.h"
 #include "color_parser.h"
+#include "permission.h"
 
 #include "wm_common.h"
 #include "window_manager_hilog.h"

@@ -25,8 +25,6 @@
 
 namespace OHOS {
 namespace Rosen {
-const std::string FLOATING_BALL_PERMISSION = "ohos.permission.USE_FLOAT_BALL";
-
 AniFbWindow::AniFbWindow() {TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start and finish");}
 AniFbWindow::~AniFbWindow() {TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start and finish");}
 
@@ -56,10 +54,6 @@ ani_status AniFbWindow::Init(ani_env* env, ani_namespace nsp)
 ani_ref AniFbWindow::Create(ani_env* env, ani_long nativeObj, ani_object floatingBallConfigurations)
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
-    if (!Permission::CheckCallingPermission(FLOATING_BALL_PERMISSION)) {
-        return AniThrowError(env, WmErrorCode::WM_ERROR_NO_PERMISSION,
-            "no permission ohos.permission.USE_FLOAT_BALL to start floatingBall");
-    }
     AniFbWindow* fbWindowAni = reinterpret_cast<AniFbWindow*>(nativeObj);
     return fbWindowAni != nullptr ? fbWindowAni->OnCreate(env, floatingBallConfigurations) : nullptr;
 }
