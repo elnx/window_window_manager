@@ -134,7 +134,10 @@ napi_value JsWindow::ShowWithAnimation(napi_env env, napi_callback_info info)
 {
     TLOGD(WmsLogTag::DEFAULT, "ShowWithAnimation");
     JsWindow* me = CheckParamsAndGetThis<JsWindow>(env, info);
-    return (me != nullptr) ? me->OnShowWithAnimation(env, info) : nullptr;
+    if (me != nullptr) {
+        return me->OnShowWithAnimation(env, info);
+    }
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
 }
 
 napi_value JsWindow::Destroy(napi_env env, napi_callback_info info)
@@ -162,7 +165,10 @@ napi_value JsWindow::HideWithAnimation(napi_env env, napi_callback_info info)
 {
     TLOGD(WmsLogTag::DEFAULT, "HideWithAnimation");
     JsWindow* me = CheckParamsAndGetThis<JsWindow>(env, info);
-    return (me != nullptr) ? me->OnHideWithAnimation(env, info) : nullptr;
+    if (me != nullptr) {
+        return me->OnHideWithAnimation(env, info);
+    }
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
 }
 
 napi_value JsWindow::Recover(napi_env env, napi_callback_info info)
@@ -695,14 +701,21 @@ napi_value JsWindow::SetPreferredOrientation(napi_env env, napi_callback_info in
 {
     TLOGD(WmsLogTag::DEFAULT, "SetPreferredOrientation");
     JsWindow* me = CheckParamsAndGetThis<JsWindow>(env, info);
-    return (me != nullptr) ? me->OnSetPreferredOrientation(env, info) : nullptr;
+    if (me != nullptr) {
+        return me->OnSetPreferredOrientation(env, info);
+    }
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
 }
 
 napi_value JsWindow::GetPreferredOrientation(napi_env env, napi_callback_info info)
 {
     TLOGD(WmsLogTag::WMS_ROTATION, "GetPreferredOrientation");
     JsWindow* me = CheckParamsAndGetThis<JsWindow>(env, info);
-    return (me != nullptr) ? me->OnGetPreferredOrientation(env, info) : nullptr;
+    if (me != nullptr) {
+        return me->OnGetPreferredOrientation(env, info);
+    }
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+
 }
 
 napi_value JsWindow::SetSnapshotSkip(napi_env env, napi_callback_info info)
@@ -780,91 +793,130 @@ napi_value JsWindow::Opacity(napi_env env, napi_callback_info info)
 {
     TLOGD(WmsLogTag::DEFAULT, "Opacity");
     JsWindow* me = CheckParamsAndGetThis<JsWindow>(env, info);
-    return (me != nullptr) ? me->OnOpacity(env, info) : nullptr;
+    if (me != nullptr) {
+        return me->OnOpacity(env, info);
+    }
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
 }
 
 napi_value JsWindow::Scale(napi_env env, napi_callback_info info)
 {
     TLOGD(WmsLogTag::DEFAULT, "Scale");
     JsWindow* me = CheckParamsAndGetThis<JsWindow>(env, info);
-    return (me != nullptr) ? me->OnScale(env, info) : nullptr;
+    if (me != nullptr) {
+        return me->OnScale(env, info);
+    }
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
 }
 
 napi_value JsWindow::Rotate(napi_env env, napi_callback_info info)
 {
     TLOGD(WmsLogTag::DEFAULT, "Rotate");
     JsWindow* me = CheckParamsAndGetThis<JsWindow>(env, info);
-    return (me != nullptr) ? me->OnRotate(env, info) : nullptr;
+    if (me != nullptr) {
+        return me->OnRotate(env, info);
+    }
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
 }
 
 napi_value JsWindow::Translate(napi_env env, napi_callback_info info)
 {
     TLOGD(WmsLogTag::DEFAULT, "Translate");
     JsWindow* me = CheckParamsAndGetThis<JsWindow>(env, info);
-    return (me != nullptr) ? me->OnTranslate(env, info) : nullptr;
+    if (me != nullptr) {
+        return me->OnTranslate(env, info);
+    }
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
 }
 
 napi_value JsWindow::GetTransitionController(napi_env env, napi_callback_info info)
 {
     TLOGD(WmsLogTag::DEFAULT, "GetTransitionController");
     JsWindow* me = CheckParamsAndGetThis<JsWindow>(env, info);
-    return (me != nullptr) ? me->OnGetTransitionController(env, info) : nullptr;
+    if (me != nullptr) {
+        return me->OnGetTransitionController(env, info);
+    }
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
 }
 
 napi_value JsWindow::SetCornerRadius(napi_env env, napi_callback_info info)
 {
     TLOGD(WmsLogTag::DEFAULT, "SetCornerRadius");
     JsWindow* me = CheckParamsAndGetThis<JsWindow>(env, info);
-    return (me != nullptr) ? me->OnSetCornerRadius(env, info) : nullptr;
+    if (me != nullptr) {
+        return me->OnSetCornerRadius(env, info);
+    }
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
 }
 
 napi_value JsWindow::SetWindowCornerRadius(napi_env env, napi_callback_info info)
 {
     TLOGD(WmsLogTag::WMS_ATTRIBUTE, "[NAPI]");
     JsWindow* me = CheckParamsAndGetThis<JsWindow>(env, info);
-    return (me != nullptr) ? me->OnSetWindowCornerRadius(env, info) : nullptr;
+    if (me != nullptr) {
+        return me->OnSetWindowCornerRadius(env, info);
+    }
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
 }
 
 napi_value JsWindow::GetWindowCornerRadius(napi_env env, napi_callback_info info)
 {
     TLOGD(WmsLogTag::WMS_ATTRIBUTE, "[NAPI]");
     JsWindow* me = CheckParamsAndGetThis<JsWindow>(env, info);
-    return (me != nullptr) ? me->OnGetWindowCornerRadius(env, info) : nullptr;
+    if (me != nullptr) {
+        return me->OnGetWindowCornerRadius(env, info);
+    }
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
 }
 
 napi_value JsWindow::SetShadow(napi_env env, napi_callback_info info)
 {
     TLOGD(WmsLogTag::DEFAULT, "SetShadow");
     JsWindow* me = CheckParamsAndGetThis<JsWindow>(env, info);
-    return (me != nullptr) ? me->OnSetShadow(env, info) : nullptr;
+    if (me != nullptr) {
+        return me->OnSetShadow(env, info);
+    }
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
 }
 
 napi_value JsWindow::SetWindowShadowRadius(napi_env env, napi_callback_info info)
 {
     TLOGD(WmsLogTag::WMS_ATTRIBUTE, "[NAPI]");
     JsWindow* me = CheckParamsAndGetThis<JsWindow>(env, info);
-    return (me != nullptr) ? me->OnSetWindowShadowRadius(env, info) : nullptr;
+    if (me != nullptr) {
+        return me->OnSetWindowShadowRadius(env, info);
+    }
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
 }
 
 napi_value JsWindow::SetBlur(napi_env env, napi_callback_info info)
 {
     TLOGD(WmsLogTag::DEFAULT, "SetBlur");
     JsWindow* me = CheckParamsAndGetThis<JsWindow>(env, info);
-    return (me != nullptr) ? me->OnSetBlur(env, info) : nullptr;
+    if (me != nullptr) {
+        return me->OnSetBlur(env, info);
+    }
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
 }
 
 napi_value JsWindow::SetBackdropBlur(napi_env env, napi_callback_info info)
 {
     TLOGD(WmsLogTag::DEFAULT, "SetBackdropBlur");
     JsWindow* me = CheckParamsAndGetThis<JsWindow>(env, info);
-    return (me != nullptr) ? me->OnSetBackdropBlur(env, info) : nullptr;
+    if (me != nullptr) {
+        return me->OnSetBackdropBlur(env, info);
+    }
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
 }
 
 napi_value JsWindow::SetBackdropBlurStyle(napi_env env, napi_callback_info info)
 {
     TLOGD(WmsLogTag::DEFAULT, "SetBackdropBlurStyle");
     JsWindow* me = CheckParamsAndGetThis<JsWindow>(env, info);
-    return (me != nullptr) ? me->OnSetBackdropBlurStyle(env, info) : nullptr;
+    if (me != nullptr) {
+        return me->OnSetBackdropBlurStyle(env, info);
+    }
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
 }
 
 napi_value JsWindow::SetWaterMarkFlag(napi_env env, napi_callback_info info)
@@ -1009,14 +1061,20 @@ napi_value JsWindow::SetWindowTransitionAnimation(napi_env env, napi_callback_in
 {
     TLOGD(WmsLogTag::WMS_ANIMATION, "[NAPI]");
     JsWindow* me = CheckParamsAndGetThis<JsWindow>(env, info);
-    return (me != nullptr) ? me->OnSetWindowTransitionAnimation(env, info) : nullptr;
+    if (me != nullptr) {
+        return me->OnSetWindowTransitionAnimation(env, info);
+    }
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
 }
 
 napi_value JsWindow::GetWindowTransitionAnimation(napi_env env, napi_callback_info info)
 {
     TLOGD(WmsLogTag::WMS_ANIMATION, "[NAPI]");
     JsWindow* me = CheckParamsAndGetThis<JsWindow>(env, info);
-    return (me != nullptr) ? me->OnGetWindowTransitionAnimation(env, info) : nullptr;
+    if (me != nullptr) {
+        return me->OnGetWindowTransitionAnimation(env, info);
+    }
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
 }
 
 napi_value JsWindow::SetWindowDecorHeight(napi_env env, napi_callback_info info)
@@ -1478,7 +1536,7 @@ napi_value JsWindow::OnShowWithAnimation(napi_env env, napi_callback_info info)
         if (ret == WmErrorCode::WM_OK) {
             task->Resolve(env, NapiGetUndefined(env));
         } else {
-            task->Reject(env, JsErrUtils::CreateJsError(env, ret, "Window show failed"));
+            task->Reject(env, JsErrUtils::CreateJsError(env, ret, "[window][showWithAnimation] Window show failed"));
         }
         TLOGNI(WmsLogTag::WMS_LIFE, "%{public}s Window [%{public}u, %{public}s] end, ret=%{public}d",
             where, weakWindow->GetWindowId(), weakWindow->GetWindowName().c_str(), ret);
@@ -3972,7 +4030,8 @@ napi_value JsWindow::OnSetPreferredOrientation(napi_env env, napi_callback_info 
     auto asyncTask = [windowToken = wptr<Window>(windowToken_), errCode, requestedOrientation, env,
             task = napiAsyncTask, where = __func__] {
         if (errCode != WmErrorCode::WM_OK) {
-            task->Reject(env, JsErrUtils::CreateJsError(env, errCode));
+            task->Reject(env, JsErrUtils::CreateJsError(env, errCode,
+                "[window][setPreferredOrientation] invalid param"));
             TLOGNE(WmsLogTag::WMS_ROTATION, "%{public}s: invalid param", where);
             return;
         }
@@ -3984,7 +4043,7 @@ napi_value JsWindow::OnSetPreferredOrientation(napi_env env, napi_callback_info 
         }
         if (requestedOrientation == Orientation::INVALID) {
             task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
-                    "Invalid param"));
+                    "[window][setPreferredOrientation] Invalid param"));
             return;
         }
         weakWindow->SetRequestedOrientation(requestedOrientation);
@@ -3994,8 +4053,8 @@ napi_value JsWindow::OnSetPreferredOrientation(napi_env env, napi_callback_info 
             static_cast<uint32_t>(requestedOrientation));
     };
     if (napi_send_event(env, asyncTask, napi_eprio_high, "OnSetPreferredOrientation") != napi_status::napi_ok) {
-        napiAsyncTask->Reject(env,
-            JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, "send event failed"));
+        napiAsyncTask->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
+            "[window][setPreferredOrientation] send event failed"));
     }
     return result;
 }
@@ -6089,7 +6148,7 @@ napi_value JsWindow::OnOpacity(napi_env env, napi_callback_info info)
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->SetAlpha(alpha));
     if (ret != WmErrorCode::WM_OK) {
         WLOGFE("Window Opacity failed");
-        return NapiThrowError(env, ret);
+        return NapiThrowError(env, ret, "[window][opacity] window Opacity failed");
     }
     WLOGFI("end, window [%{public}u, %{public}s] alpha=%{public}f",
         windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str(), alpha);
@@ -6379,7 +6438,8 @@ napi_value JsWindow::OnGetTransitionController(napi_env env, napi_callback_info 
         WmErrorCode ret = CreateTransitionController(env);
         if (ret != WmErrorCode::WM_OK) {
             TLOGE(WmsLogTag::WMS_SYSTEM, "CreateTransitionController failed, error code:%{public}d", ret);
-            napi_throw(env, JsErrUtils::CreateJsError(env, ret));
+            napi_throw(env, JsErrUtils::CreateJsError(env, ret,
+                "[window][getTransitionController] CreateTransitionController failed"));
         }
     }
     return jsTransControllerObj_ == nullptr ? nullptr : jsTransControllerObj_->GetNapiValue();
@@ -6425,7 +6485,7 @@ napi_value JsWindow::OnSetCornerRadius(napi_env env, napi_callback_info info)
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->SetCornerRadius(radius));
     if (ret != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "SetCornerRadius failed:%{public}d", ret);
-        return NapiThrowError(env, ret);
+        return NapiThrowError(env, ret, "[window][setCornerRadius] failed");
     }
     TLOGI(WmsLogTag::WMS_SYSTEM, "Window [%{public}u, %{public}s] set success, radius=%{public}f",
         windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str(), radius);
@@ -6477,9 +6537,8 @@ napi_value JsWindow::OnSetWindowCornerRadius(napi_env env, napi_callback_info in
     };
     napi_status status = napi_send_event(env, std::move(asyncTask), napi_eprio_high, "OnSetWindowCornerRadius");
     if (status != napi_status::napi_ok) {
-        napiAsyncTask->Reject(env,
-            CreateJsError(env, static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY),
-                "[window][setWindowCornerRadius]msg:send event failed"));
+        napiAsyncTask->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
+            "[window][setWindowCornerRadius] send event failed"));
     }
     return result;
 }
@@ -7733,7 +7792,7 @@ napi_value JsWindow::OnSetWindowTransitionAnimation(napi_env env, napi_callback_
     }
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->IsTransitionAnimationSupported());
     if (ret != WmErrorCode::WM_OK) {
-        return NapiThrowError(env, ret);
+        return NapiThrowError(env, ret,  "[window][setWindowTransitionAnimation] The operation is failed");
     }
     size_t argc = FOUR_PARAMS_SIZE;
     napi_value argv[FOUR_PARAMS_SIZE] = { nullptr };
@@ -7759,8 +7818,8 @@ napi_value JsWindow::OnSetWindowTransitionAnimation(napi_env env, napi_callback_
     auto asyncTask = [weakToken = wptr<Window>(windowToken_), task = napiAsyncTask, env, type, animation, where] {
         auto window = weakToken.promote();
         if (window == nullptr) {
-            task->Reject(env, CreateJsError(env, static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY),
-                "[window][setWindowTransitionAnimation]msg:native window is nullptr"));
+            task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
+                "[window][setWindowTransitionAnimation] native window is nullptr"));
             return;
         }
         WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(window->SetWindowTransitionAnimation(
@@ -7769,12 +7828,13 @@ napi_value JsWindow::OnSetWindowTransitionAnimation(napi_env env, napi_callback_
             task->Resolve(env, NapiGetUndefined(env));
         } else {
             TLOGNE(WmsLogTag::WMS_ANIMATION, "%{public}s set failed, ret is %{public}d", where, ret);
-            task->Reject(env, JsErrUtils::CreateJsError(env, ret, "Set window transition animation failed"));
+            task->Reject(env, JsErrUtils::CreateJsError(env, ret,
+                "[window][setWindowTransitionAnimation] Set window transition animation failed"));
         }
     };
     if (napi_send_event(env, asyncTask, napi_eprio_high, "OnSetWindowTransitionAnimation") != napi_status::napi_ok) {
-        napiAsyncTask->Reject(env, CreateJsError(env, static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY),
-            "[window][setWindowTransitionAnimation]msg:send event failed"));
+        napiAsyncTask->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
+            "[window][setWindowTransitionAnimation] send event failed"));
     }
     return result;
 }
