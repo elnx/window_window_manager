@@ -23,8 +23,10 @@ loadLibraryWithPermissionCheck("displayani_kit.z", "@ohos.display");
 
 const DISPLAY_ARRAY_LENGTH = 15;
 const CUTO_ARRAY_LENGTH = 5;
-const CREASE_RECTS_LENGTH = 10;
+const CREASE_RECTS_LENGTH = 10;	
 const DISPLAY_PHYSICAL_RESOLUTION_LENGTH = 15;
+const ERROR_INVALID_PARAM = 401;
+
 
 export interface Rect {
     left: long;
@@ -113,23 +115,23 @@ export class FoldCreaseRegionImpl implements FoldCreaseRegion {
 
 export interface Position {
     x: long;
- 
+ 	
     y: long;
 }
- 
+
 export class PostionImpl implements Position {
     x: long;
- 
+ 	
     y: long;
 }
- 
+
 export interface RelativePosition {
     displayId: long;
- 
+ 	
     position: Position;
 }
- 
-export class RelativePositionImpl implements RelativePosition {
+
+export class RelativePositionImpl implements RelativePosition {	
     constructor() {
         this.position = new PostionImpl();
     }
@@ -137,6 +139,30 @@ export class RelativePositionImpl implements RelativePosition {
     displayId: long;
  
     position: Position;
+}
+
+export interface VirtualScreenConfig {
+    name: string;
+ 
+    width: long;
+ 
+    height: long;
+ 
+    density: double;
+ 
+    surfaceId: string;
+}
+ 
+export class VirtualScreenConfigImpl implements VirtualScreenConfig {
+    name: string;
+ 
+    width: long;
+ 
+    height: long;
+ 
+    density: double;
+ 
+    surfaceId: string; 
 }
 
 export enum FoldDisplayMode {
@@ -278,9 +304,15 @@ export interface Display {
 
     hasImmersiveWindow(): Promise<boolean>;
 
+    onAvailableAreaChange(callback: Callback<Rect>): void;
+
+    offAvailableAreaChange(callback?: Callback<Rect>): void;
+
     on(type: string, callback: Callback<Rect>): void;
 
     off(type: string, callback?: Callback<Rect>): void;
+
+    getDisplayCapability(): string;
 }
 
 export class DisplayImpl implements Display {
@@ -408,19 +440,17 @@ export class DisplayImpl implements Display {
         })
     }
 
-    getLiveCreaseRegion(): FoldCreaseRegion {
-        let foldCreaseRegion: FoldCreaseRegion = new FoldCreaseRegionImpl();
-        this.getLiveCreaseRegionInternal(foldCreaseRegion as object);
-        minusCreaseRects(foldCreaseRegion);
-        return foldCreaseRegion;
+    onAvailableAreaChange(callback: Callback<Rect>): void {
+        this.syncOn('availableAreaChange', callback as object);
     }
 
-    on(type: string, callback: Callback<Rect>): void {
-        this.syncOn(type, callback as object);
+    offAvailableAreaChange(callback?: Callback<Rect>): void {
+        this.syncOff('availableAreaChange', callback);
     }
 
-    off(type: string, callback?: Callback<Rect>): void {
-        this.syncOff(type, callback);
+    getDisplayCapability(): string {
+        let displayCapability: string = this.getDisplayCapabilityInternal();
+        return displayCapability;
     }
 
     static transferStatic(input: Any): Object {
@@ -443,8 +473,8 @@ export class DisplayImpl implements Display {
     native syncOn(type: string, callback: object): void;
     native syncOff(type: string, callback?: object): void;
     native getAvailableAreaInternal(rect: Rect): void;
-    native getLiveCreaseRegionInternal(foldCreaseRegion: object):FoldCreaseRegion;
     native getCutoutInfoInternal(cutoutInfo: CutoutInfo): void;
+    native getDisplayCapabilityInternal(): string;
     native hasImmersiveWindowInternal(): boolean;
 
     native static nativeTransferStatic(input: ESValue, display: Object): boolean;
@@ -455,10 +485,10 @@ function minusRectArray(rectArr: Array<Rect>): void {
     let i = 0;
     for (; i < rectArr.length; i++) {
         if (rectArr[i].width == 0) {
-            rectArr.splice(i);
             break;
         }
     }
+    rectArr.splice(i);
 }
 
 export native function isFoldable(): boolean;
@@ -471,6 +501,17 @@ export function getFoldDisplayMode(): FoldDisplayMode {
 }
 
 export native function getFoldDisplayModeNative(): int;
+
+export function setFoldDisplayMode(mode: FoldDisplayMode, reason: string): void {
+    setFoldDisplayModeReasonNative(mode as int, reason, displayMgrRef);
+}
+
+export function setFoldDisplayMode(mode: FoldDisplayMode): void {
+    setFoldDisplayModeNative(mode as int, displayMgrRef);
+}
+
+export native function setFoldDisplayModeReasonNative(mode: int, reason: string, nativeObj: long): void;
+export native function setFoldDisplayModeNative(mode: int, nativeObj: long): void;
 
 export function getFoldStatus(): FoldStatus{
     let res = getFoldStatusNative();
@@ -493,13 +534,21 @@ function minusCreaseRects(foldCreaseRegionObj: FoldCreaseRegion): void {
     for (; i < creaseRects.length; i++) {
         if (creaseRects[i].left == 0 && creaseRects[i].top == 0 && 
             creaseRects[i].width == 0 && creaseRects[i].height == 0) {
-                creaseRects.splice(i);
                 break;
         }
     }
+    creaseRects.splice(i);
 }
 
 export native function getCurrentFoldCreaseRegionNative(foldCreaseRegion: object, nativeObj: long): void;
+
+export function getPrimaryDisplaySync(): Display {
+    let display = new DisplayImpl();
+    getPrimaryDisplaySyncNative(display as object);
+    return display;
+}
+
+export native function getPrimaryDisplaySyncNative(obj: object): void;
 
 // display sync interfaces
 export function getDisplayByIdSync(displayId: long): Display {
@@ -529,7 +578,8 @@ export function getAllDisplays(callback: AsyncCallback<Array<Display>>): void {
         getAllDisplaysSyncNative(res);
         minusDisplayArray(res);
         callback(null, res);
-    } catch (err: BusinessError) {
+    } catch (err) {
+        err = err as BusinessError;
         callback(err, res);
     }
     return;
@@ -556,36 +606,83 @@ function minusDisplayArray(displayArr: Array<Display>): void {
     let i = 0;
     for (; i < displayArr.length; i++) {
         if (displayArr[i].width == 0) {
-            displayArr.splice(i);
             break;
         }
         let dp = displayArr[i] as DisplayImpl;
     }
+    displayArr.splice(i);
 }
 
 export function getNewDisplay(): DisplayImpl {
     return new DisplayImpl();
 }
 
-export function on<T>(type: string, callback: Callback<T>): void {
-    syncOn(type, callback as object, displayMgrRef);
+export function onAdd(callback: Callback<long>): void {
+    syncOn('add', callback as object, displayMgrRef);
 }
 
-export function off<T>(type: string, callback?: Callback<T>): void {
-    syncOff(type, displayMgrRef, callback);
+export function onRemove(callback: Callback<long>): void {
+    syncOn('remove', callback as object, displayMgrRef);
 }
 
-export type BrightnessCallback<T1, T2> = (id:T1, data:T2) => void;
-
-export function onBrightnessInfoChange<T1, T2>(callback: BrightnessCallback<T1, T2>): void {
-    syncOn('brightnessInfoChange', callback as object, displayMgrRef);
+export function onChange(callback: Callback<long>): void {
+    syncOn('change', callback as object, displayMgrRef);
 }
 
-export function offBrightnessInfoChange<T1, T2>(callback?: BrightnessCallback<T1, T2>): void {
-    syncOff('brightnessInfoChange', displayMgrRef, callback);
+export function onPrivateModeChange(callback: Callback<boolean>): void {
+    syncOn('privateModeChange', callback as object, displayMgrRef);
+}
+
+export function onFoldStatusChange(callback: Callback<FoldStatus>): void {
+    syncOn('foldStatusChange', callback as object, displayMgrRef);
+}
+
+export function onFoldAngleChange(callback: Callback<Array<double>>): void {
+    syncOn('foldAngleChange', callback as object, displayMgrRef);
+}
+
+export function onCaptureStatusChange(callback: Callback<boolean>): void {
+    syncOn('captureStatusChange', callback as object, displayMgrRef);
+}
+
+export function onFoldDisplayModeChange(callback: Callback<FoldDisplayMode>): void {
+    syncOn('foldDisplayModeChange', callback as object, displayMgrRef);
 }
 
 export native function syncOn(type: string, callback: object, nativeObj: long): void;
+
+export function offAdd(callback?: Callback<long>): void {
+    syncOff('add', displayMgrRef, callback);
+}
+
+export function offRemove(callback?: Callback<long>): void {
+    syncOff('remove', displayMgrRef, callback);
+}
+
+export function offChange(callback?: Callback<long>): void {
+    syncOff('change', displayMgrRef, callback);
+}
+
+export function offPrivateModeChange(callback?: Callback<boolean>): void {
+    syncOff('privateModeChange', displayMgrRef, callback);
+}
+
+export function offFoldStatusChange(callback?: Callback<FoldStatus>): void {
+    syncOff('foldStatusChange', displayMgrRef, callback);
+}
+
+export function offFoldAngleChange(callback?: Callback<Array<double>>): void {
+    syncOff('foldAngleChange', displayMgrRef, callback);
+}
+
+export function offCaptureStatusChange(callback?: Callback<boolean>): void {
+    syncOff('captureStatusChange', displayMgrRef, callback);
+}
+
+export function offFoldDisplayModeChange(callback?: Callback<FoldDisplayMode>): void {
+    syncOff('foldDisplayModeChange', displayMgrRef, callback);
+}
+
 export native function syncOff(type: string, nativeObj: long, callback?: object) : void;
 
 export function displayEventCallBack(cb: object, cbArg: long): void {
@@ -624,8 +721,7 @@ export function getAllDisplayPhysicalResolution(): Promise<Array<DisplayPhysical
     return new Promise<Array<DisplayPhysicalResolution>>((resolve: (value: Array<DisplayPhysicalResolution>) => void,
         reject: (error: BusinessError) => void ) => {
             taskpool.execute((): Array<DisplayPhysicalResolution> => {
-                let res: Array<DisplayPhysicalResolution> =
-                    new Array<DisplayPhysicalResolution>(DISPLAY_PHYSICAL_RESOLUTION_LENGTH);
+                let res: Array<DisplayPhysicalResolution> = new Array<DisplayPhysicalResolution>(5);
                 for (let i = 0; i < res.length; i++) {
                     res[i] = new DisplayPhysicalResolutionImpl();
                 }
@@ -644,12 +740,12 @@ function minusResolutionArray(resolutions: Array<DisplayPhysicalResolution>): vo
     let index = 0;
     for (; index < resolutions.length; index++) {
         if (resolutions[index].physicalWidth == 0) {
-            resolutions.splice(index);
             break;
         }
         let resolution = resolutions[index] as DisplayPhysicalResolutionImpl;
         resolution.foldDisplayMode = resolution.foldDisplayMode_ as FoldDisplayMode;
     }
+    resolutions.splice(index);
 }
 
 export native function getAllDisplayPhysicalResolutionNative(PhysicalResolutions: Array<DisplayPhysicalResolution>, nativeObj: long): void;
@@ -671,52 +767,111 @@ export class DisplayPhysicalResolutionImpl implements DisplayPhysicalResolution{
     physicalHeight: long;
 }
 
-export function convertGlobalToRelativeCoordinate(position: Position, displayId?: long): RelativePosition {
-    let relativePostion: RelativePosition = new RelativePositionImpl();
-    convertGlobalToRelativeCoordinateNative(position, displayMgrRef, relativePostion, displayId);
-    return relativePostion;
+export function makeUnique(screenId: long): Promise<void> {
+    if (screenId < 0) {
+        throw new BusinessError(ERROR_INVALID_PARAM, new Error(`[ANI] screenId is invalid: ${screenId}`));
+    }
+    return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ) :void => {
+        taskpool.execute((): void => {
+            makeUniqueNative(screenId, displayMgrRef);
+        }).then((ret: NullishType) :void => {
+            resolve(undefined);
+        }).catch((err: NullishType) :void => {
+            reject(err as BusinessError);
+        });
+    });
 }
  
-export function convertRelativeToGlobalCoordinate(relativePosition: RelativePosition): Position {
-    let position: Position = new PostionImpl();
-    convertRelativeToGlobalCoordinateNative(relativePosition, displayMgrRef, position);
-    return position;
+export native function makeUniqueNative(screenId: long, nativeObj: long): void;
+
+export function addVirtualScreenBlocklist(windowIds: Array<int>): Promise<void> {
+    return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+        taskpool.execute((): void => {
+            addVirtualScreenBlocklistNative(windowIds, displayMgrRef);
+        }).then((ret: NullishType): void => {
+            resolve(undefined);
+        }).catch((err: NullishType): void => {
+            reject(err as BusinessError);
+        });
+    });
 }
  
-export native function convertGlobalToRelativeCoordinateNative(
-    position: Position, nativeObj: long, relativePostion: RelativePosition, displayId?: long): void;
+export function removeVirtualScreenBlocklist(windowIds: Array<int>): Promise<void> {
+    return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+        taskpool.execute((): void => {
+            removeVirtualScreenBlocklistNative(windowIds, displayMgrRef);
+        }).then((ret: NullishType): void => {
+            resolve(undefined);
+        }).catch((err: NullishType): void => {
+            reject(err as BusinessError);
+        });
+    });
+}
  
-export native function convertRelativeToGlobalCoordinateNative(
-    relativePosition: RelativePosition, nativeObj: long, position: Position): void;
+export native function addVirtualScreenBlocklistNative(windowIds: Array<int>, nativeObj: long): Promise<void>;
+export native function removeVirtualScreenBlocklistNative(windowIds: Array<int>, nativeObj: long): Promise<void>;
+ 
+export function setFoldStatusLocked(locked: boolean): void {
+    setFoldStatusLockedNative(locked, displayMgrRef);
+}
+ 
+export native function setFoldStatusLockedNative(locked: boolean, nativeObj: long):void;
+ 
+export function createVirtualScreen(config: VirtualScreenConfig): Promise<long> {
+    return new Promise<long>((resolve: (value: long) => void, reject: (error: BusinessError) => void ) :void => {
+        taskpool.execute((): long => {
+            let screenId: long;
+            screenId = createVirtualScreenNative(config as object, displayMgrRef);
+            return screenId;
+        }).then((ret: NullishType) :void => {
+            resolve(ret as long);
+        }).catch((err: NullishType) :void => {
+            reject(err as BusinessError);
+        });
+    });  
+}
+ 
+export native function createVirtualScreenNative(config: object, nativeObj: long): long;
+ 
+export function destroyVirtualScreen(screenId: long): Promise<void> {
+    if (screenId < 0) {
+        throw new BusinessError(ERROR_INVALID_PARAM, new Error(`[ANI] screenId is invalid: ${screenId}`));
+    }
+    return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ) :void => {
+        taskpool.execute((): void => {
+            destroyVirtualScreenNative(screenId, displayMgrRef);
+        }).then((ret: NullishType) :void => {
+            resolve(undefined);
+        }).catch((err: NullishType) :void => {
+            reject(err as BusinessError);
+        });
+    });
+}
+ 
+export native function destroyVirtualScreenNative(screenId: long, nativeObj: long): void;
+ 
+export function setVirtualScreenSurface(screenId: long, surfaceId: string): Promise<void> {
+    if (screenId < 0) {
+        throw new BusinessError(ERROR_INVALID_PARAM, new Error(`[ANI] screenId is invalid: ${screenId}`));
+    }
+    return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ) :void => {
+        taskpool.execute((): void => {
+            setVirtualScreenSurfaceNative(screenId, surfaceId, displayMgrRef);
+        }).then((ret: NullishType) :void => {
+            resolve(undefined);
+        }).catch((err: NullishType) :void => {
+            reject(err as BusinessError);
+        });
+    });
+}
+ 
+export native function setVirtualScreenSurfaceNative(screenId: long, surfaceId: string, nativeObj: long): void;
 
 export function disposeDisplay(display: DisplayImpl): void {
     finalizerDisplayNative(display as object, displayMgrRef);
 }
 
 export native function finalizerDisplayNative(obj: object, nativeObj: long): void
-
-export interface BrightnessInfo {
-    readonly sdrNits: double;
-    readonly currentHeadroom: double;
-    readonly maxHeadroom: double;
-}
-
-export class ScreenBrightnessInfoImpl implements BrightnessInfo {
-    readonly sdrNits: double;
-    readonly currentHeadroom: double;
-    readonly maxHeadroom: double;
-}
-
-export function getBrightnessInfo(displayId: long): BrightnessInfo {
-    return getBrightnessInfoNative(displayId, displayMgrRef);
-}
-
-export function brightnessInfoChangeCallback(cb: object, cbArg: long, cbArgBrightness: BrightnessInfo): void {
-    const func = cb as (cbArg: long, cbArgBrightness: BrightnessInfo) => void;
-    func(cbArg, cbArgBrightness);
-}
-
-export native function getBrightnessInfoNative(display: long, displayMgrRef: long): BrightnessInfo;
 
 export let displayMgrRef: long;
 
