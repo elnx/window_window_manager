@@ -119,7 +119,7 @@ constexpr const char* WM_ERROR_CODE_MSG_FB_REPEAT_CONTROLLER = "failed to start 
 constexpr const char* WM_ERROR_CODE_MSG_FB_REPEAT_OPERATION = "repeated floating ball operation";
 constexpr const char* WM_ERROR_CODE_MSG_FB_INTERNAL_ERROR = "floating ball internal error";
 constexpr const char* WM_ERROR_CODE_MSG_FB_STATE_ABNORMALLY = "the floating ball window state is abnormal";
-constexpr const char* WM_ERROR_CODE_MSG_FB_INVALID_STATE = 
+constexpr const char* WM_ERROR_CODE_MSG_FB_INVALID_STATE =
                                         "the floating ball state does not support this operation";
 constexpr const char* WM_ERROR_CODE_MSG_FB_RESTORE_MAIN_WINDOW_FAILED =
                                         "failed to restore the main window";

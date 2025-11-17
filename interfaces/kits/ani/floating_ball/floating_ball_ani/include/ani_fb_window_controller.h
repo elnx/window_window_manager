@@ -25,9 +25,9 @@
 #include "pixel_map_taihe_ani.h"
 #include "ani_common_want.h"
 #include "window.h"
-#include "permission.h"
 #include "color_parser.h"
 
+#include "permission.h"
 #include "wm_common.h"
 #include "window_manager_hilog.h"
 #include "floating_ball_controller.h"
@@ -88,6 +88,8 @@ private:
     void OnUnRegisterCallback(ani_env *env, FbListenerType fbListenerType, ani_ref callback,
                               AniFbController *&aniFbController);
     WMError UnRegisterListener(FbListenerType fbListenerType, sptr<AniFbWindowListener> &listener);
+    void logTypeCallbackListenerMapSize(FbListenerType fbListenerType);
+
 };  // class AniFbController
 
 ani_status ANI_Controller_Constructor(ani_vm *vm, uint32_t *result);

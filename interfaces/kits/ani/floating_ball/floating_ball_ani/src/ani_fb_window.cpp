@@ -57,7 +57,7 @@ ani_ref AniFbWindow::Create(ani_env* env, ani_long nativeObj, ani_object floatin
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
     if (!Permission::CheckCallingPermission(FLOATING_BALL_PERMISSION)) {
-        return AniThrowError(env, WmErrorCode::WM_ERROR_NO_PERMISSION, 
+        return AniThrowError(env, WmErrorCode::WM_ERROR_NO_PERMISSION,
             "no permission ohos.permission.USE_FLOAT_BALL to start floatingBall");
     }
     AniFbWindow* fbWindowAni = reinterpret_cast<AniFbWindow*>(nativeObj);

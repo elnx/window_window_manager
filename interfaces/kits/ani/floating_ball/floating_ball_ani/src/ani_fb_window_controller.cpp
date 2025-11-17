@@ -95,7 +95,7 @@ ani_ref CreateAniFbControllerObject(ani_env* env, const sptr<FloatingBallControl
 }
 
 int32_t checkParamsInterface(ani_env* env, ani_object paramsInterface)
-{   
+{
     if (paramsInterface == nullptr) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] paramsInterface is nullptr");
         return -1;
@@ -128,6 +128,7 @@ int32_t optionSetTitle(ani_env* env, ani_object paramsInterface, FbOption& optio
         GetStdString(env, anititleValue, title);
         TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] title: %{public}s", title.c_str());
         option.SetTitle(title);
+        return 1;
     } else {
         return -1;
     }
@@ -145,13 +146,14 @@ int32_t optionSetTemplate(ani_env* env, ani_object paramsInterface, FbOption& op
         uint32_t template1 = static_cast<uint32_t>(ret);
         TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] template: %{public}d", template1);
         option.SetTemplate(template1);
+        return 1;
     } else {
         TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] get template failed");
         return -1;
     }
 }
 
-int32_t optionSetContent(ani_env* env, ani_object paramsInterface, FbOption& option)
+void optionSetContent(ani_env* env, ani_object paramsInterface, FbOption& option)
 {
     // option.SetContent(content)
     ani_ref contentValue;
@@ -168,7 +170,7 @@ int32_t optionSetContent(ani_env* env, ani_object paramsInterface, FbOption& opt
     }
 }
 
-int32_t optionSetBackgroundColor(ani_env* env, ani_object paramsInterface, FbOption& option)
+void optionSetBackgroundColor(ani_env* env, ani_object paramsInterface, FbOption& option)
 {
     // option.SetBackgroundColor(backgroundColor)
     ani_ref backgroundColorValue;
@@ -185,7 +187,7 @@ int32_t optionSetBackgroundColor(ani_env* env, ani_object paramsInterface, FbOpt
     }
 }
 
-int32_t optionSetIcon(ani_env* env, ani_object paramsInterface, FbOption& option)
+void optionSetIcon(ani_env* env, ani_object paramsInterface, FbOption& option)
 {
     // option.SetIcon(pixelMap)
     ani_ref iconValue;
@@ -207,9 +209,9 @@ int32_t optionSetIcon(ani_env* env, ani_object paramsInterface, FbOption& option
 int32_t GetFbOption(ani_env* env, ani_object paramsInterface, FbOption& option)
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
-    checkParamsInterfaceResult = checkParamsInterface(env, paramsInterface);
-    optionSetTitleResult = optionSetTitle(env, paramsInterface, option);
-    optionSetTemplateResult = optionSetTemplate(env, paramsInterface, option);
+    int32_t checkParamsInterfaceResult = checkParamsInterface(env, paramsInterface);
+    int32_t optionSetTitleResult = optionSetTitle(env, paramsInterface, option);
+    int32_t optionSetTemplateResult = optionSetTemplate(env, paramsInterface, option);
     optionSetContent(env, paramsInterface, option);
     optionSetBackgroundColor(env, paramsInterface, option);
     optionSetIcon(env, paramsInterface, option);
@@ -304,17 +306,14 @@ void AniFbController::OnstartFloatingBallAni(ani_env* env, ani_object paramsInte
         AniThrowError(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, errMsg);
         return;
     }
-
     // check parameters
-   if (checkParams(env, fbOption) == false) {
+    if (checkParams(env, fbOption) == false) {
         AniThrowError(env, WmErrorCode::WM_ERROR_FB_PARAM_INVALID, "parameters is illegal");
         return;
-   }
-
+    }
     // working
     sptr<FbOption> optionPtr = sptr<FbOption>::MakeSptr(fbOption);
     WMError errCode = fbController_->StartFloatingBall(optionPtr);
-
     // check result
     if (errCode != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] fbController_ is nullptr %{public}u",
@@ -346,13 +345,11 @@ void AniFbController::updateFloatingBallAni(ani_env* env,
 void AniFbController::OnupdateFloatingBallAni(ani_env* env, ani_object paramsInterface)
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
-
     // check nullptr
     if (fbController_ == nullptr) {
         AniThrowError(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, "[ANI] AniFbController is nullptr");
         return;
     }
-    
     // get fbOption
     FbOption fbOption;
     if (GetFbOption(env, paramsInterface, fbOption) == -1) {
@@ -360,17 +357,14 @@ void AniFbController::OnupdateFloatingBallAni(ani_env* env, ani_object paramsInt
         AniThrowError(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, errMsg);
         return;
     }
-
     // check parameters
-   if (checkParams(env, fbOption) == false) {
+    if (checkParams(env, fbOption) == false) {
         AniThrowError(env, WmErrorCode::WM_ERROR_FB_PARAM_INVALID, "parameters is illegal");
         return;
-   }
-
+    }
     // check nullptr
     sptr<FbOption> optionPtr = sptr<FbOption>::MakeSptr(fbOption);  // convert to sptr<FbOption>
     WMError errCode = fbController_->UpdateFloatingBall(optionPtr);
-
     // check result
     if (errCode != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] fbController_ is nullptr %{public}u",
@@ -520,7 +514,7 @@ void AniFbController::OnrestoreMainWindowAni(ani_env* env, ani_object want)
         AniThrowError(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, "unWrap want failed");
         return;
     }
-    // working 
+    // working
     std::shared_ptr<AAFwk::Want> abilityWant = std::make_shared<AAFwk::Want>(wantValue);
     WMError errCode = fbController_->RestoreMainWindow(abilityWant);
     // check result
@@ -705,7 +699,7 @@ WmErrorCode AniFbController::RegisterListenerOnStateChange(ani_env* env, ani_ref
     // save in typeCallbackListenerMap_
     typeCallbackListenerMap_[FbListenerType::STATE_CHANGE_CB][cbRef] = fbControllerListener;
     // log
-    TLOGI(WmsLogTag::DEFAULT, 
+    TLOGI(WmsLogTag::DEFAULT,
         "[ANI] Register RegisterListenerOnStateChange success! callback map size: %{public}zu",
         typeCallbackListenerMap_[FbListenerType::STATE_CHANGE_CB].size());
     return WmErrorCode::WM_OK;
@@ -758,9 +752,9 @@ void AniFbController::unRegisterFbOnStateChangeCallback(ani_env* env,
     aniFbController->OnUnRegisterCallback(env, FbListenerType::STATE_CHANGE_CB, callback, aniFbController);
 }
 
-void AniFbController::OnUnRegisterCallback(ani_env* env, 
+void AniFbController::OnUnRegisterCallback(ani_env* env,
                                            FbListenerType fbListenerType,
-                                           ani_ref callback, 
+                                           ani_ref callback,
                                            AniFbController*& aniFbController)
 {
     TLOGI(WmsLogTag::DEFAULT, "[ANI] start");
@@ -814,7 +808,7 @@ void AniFbController::OnUnRegisterCallback(ani_env* env,
     logTypeCallbackListenerMapSize(fbListenerType);
 }
 
-void logTypeCallbackListenerMapSize(FbListenerType fbListenerType)
+void AniFbController::logTypeCallbackListenerMapSize(FbListenerType fbListenerType)
 {
     switch (fbListenerType) {
         case FbListenerType::CLICK_CB:
