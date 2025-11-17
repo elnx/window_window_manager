@@ -98,7 +98,9 @@ ohos_shared_library("embeddablewindowstageani_module") {
     cfi_vcall_icall_only = true
     debug = false
   }
-  sources = [ "src/ani_embeddable_window_stage_module.cpp" ]
+  sources = [
+    "src/ani_embeddable_window_stage_module.cpp",
+  ]
 
   configs = [
     ":window_common_config",
