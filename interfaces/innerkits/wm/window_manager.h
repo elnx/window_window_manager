@@ -651,7 +651,7 @@ public:
      * @return WM_OK means register success, others means register failed.
      */
     WMError RegisterFocusChangedListener(const sptr<IFocusChangedListener>& listener,
-        bool recoverableOnFault = false);
+        bool recoverableOnFault = true);
 
     /**
      * @brief Unregister focus changed listener.
