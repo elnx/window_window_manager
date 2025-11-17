@@ -6131,13 +6131,8 @@ DMError ScreenSessionManager::DoMakeMirror(ScreenId mainScreenId, std::vector<Sc
         return DMError::DM_ERROR_NULLPTR;
     }
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "dms:MakeMirror start");
-    auto task = [this, allMirrorScreenIds] {
-        for (ScreenId screenId : allMirrorScreenIds) {
-            OnVirtualScreenChange(screenId, ScreenEvent::DISCONNECTED);
-        }
-    };
-    if (ffrtQueueHelper_ != nullptr) {
-        ffrtQueueHelper_->SubmitTaskToHead(task);
+    for (ScreenId screenId : allMirrorScreenIds) {	
+        OnVirtualScreenChange(screenId, ScreenEvent::DISCONNECTED);	
     }
     DMError makeResult = MultiScreenManager::GetInstance().MirrorSwitch(mainScreenId,
         allMirrorScreenIds, mainScreenRegion, screenGroupId, rotationOption, forceMirror);
@@ -6195,6 +6190,8 @@ DMError ScreenSessionManager::MakeMirrorForRecord(const std::vector<ScreenId>& m
             SuperFoldStateManager::GetInstance().AddMirrorVirtualScreenIds(mirrorScreenIds);
         }
         return makeResult;
+    } else if (FoldScreenStateInternel::IsSuperFoldDisplayDevice() && mainScreenIds.size() == 1) {
+        return DoMakeMirror(mainScreenIds[0], mirrorScreenIds, DMRect::NONE(), screenGroupId);
     }
     return DMError::DM_ERROR_INVALID_PARAM;
 #else
