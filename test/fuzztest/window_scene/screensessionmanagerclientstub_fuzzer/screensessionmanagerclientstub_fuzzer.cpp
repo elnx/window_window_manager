@@ -176,6 +176,25 @@ void ScreenSessionMgrClientStubTest5(MessageParcel &parcel, MessageParcel &reply
     ScreenSessionManagerClient::GetInstance().OnRemoteRequest(
         static_cast<uint32_t>(Rosen::IScreenSessionManagerClient::
         ScreenSessionManagerClientMessage::TRANS_ID_ON_SCREEN_MODE_CHANGED), parcel, reply, option);
+    parcel.RewindRead(0);
+    ScreenSessionManagerClient::GetInstance().OnRemoteRequest(
+        static_cast<uint32_t>(Rosen::IScreenSessionManagerClient::
+        ScreenSessionManagerClientMessage::TRANS_ID_ON_ANIMATE_FINISH_TIMEOUT), parcel, reply, option);
+    parcel.RewindRead(0);
+    ScreenSessionManagerClient::GetInstance().OnRemoteRequest(
+        static_cast<uint32_t>(Rosen::IScreenSessionManagerClient::
+        ScreenSessionManagerClientMessage::TRANS_ID_SET_INTERNAL_CLIPTOBOUNDS), parcel, reply, option);
+    parcel.RewindRead(0);
+    ScreenSessionManagerClient::GetInstance().OnRemoteRequest(
+        static_cast<uint32_t>(Rosen::IScreenSessionManagerClient::
+        ScreenSessionManagerClientMessage::TRANS_ID_ON_FOLD_PROPERTY_CHANGED), parcel, reply, option);
+    parcel.RewindRead(0);
+    ScreenSessionManagerClient::GetInstance().OnRemoteRequest(
+        static_cast<uint32_t>(Rosen::IScreenSessionManagerClient::
+        ScreenSessionManagerClientMessage::TRANS_ID_SET_SURFACENODEIDS), parcel, reply, option);
+    ScreenSessionManagerClient::GetInstance().OnRemoteRequest(
+        static_cast<uint32_t>(Rosen::IScreenSessionManagerClient::
+        ScreenSessionManagerClientMessage::TRANS_ID_ON_VIRTUAL_SCREEN_DISCONNECTED), parcel, reply, option);
     return;
 }
 

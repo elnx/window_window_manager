@@ -652,6 +652,44 @@ bool DoSomethingInterestingWithMyAPI11(const uint8_t* data, size_t size)
     return true;
 }
 
+bool DoSomethingInterestingWithMyAPI12(const uint8_t* data, size_t size)
+{
+    if (data == nullptr || size < DATA_MIN_SIZE) {
+        return false;
+    }
+
+    MessageParcel parcel;
+    MessageParcel reply;
+    MessageOption option;
+
+    parcel.WriteInterfaceToken(ScreenSessionManagerStub::GetDescriptor());
+    parcel.WriteBuffer(data, size);
+
+    std::shared_ptr<ScreenSessionManagerStub> screenStub = std::make_shared<ScreenSessionManagerStub>();
+
+    parcel.RewindRead(0);
+    screenStub->OnRemoteRequest(
+        static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_SET_SCREEN_PRIVACY_WINDOW_TAG_SWITCH),
+        parcel, reply, option);
+    parcel.RewindRead(0);
+    screenStub->OnRemoteRequest(
+        static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_SYNCHRONIZED_POWER_STATUS),
+        parcel, reply, option);
+    parcel.RewindRead(0);
+    screenStub->OnRemoteRequest(
+        static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_NOTIFY_SWITCH_USER_ANIMATION_FINISH),
+        parcel, reply, option);
+    parcel.RewindRead(0);
+    screenStub->OnRemoteRequest(
+        static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_NOTIFY_IS_FULL_SCREEN_IN_FORCE_SPLIT),
+        parcel, reply, option);
+    parcel.RewindRead(0);
+    screenStub->OnRemoteRequest(
+        static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_UPDATE_SCREEN_PROPERTY_BY_FOLD_STATE_CHANGE),
+        parcel, reply, option);
+    return true;
+}
+
 } // namespace.OHOS
 
 /* Fuzzer entry point */
@@ -670,5 +708,6 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size)
     OHOS::DoSomethingInterestingWithMyAPI9(data, size);
     OHOS::DoSomethingInterestingWithMyAPI10(data, size);
     OHOS::DoSomethingInterestingWithMyAPI11(data, size);
+    OHOS::DoSomethingInterestingWithMyAPI12(data, size);
     return 0;
 }
