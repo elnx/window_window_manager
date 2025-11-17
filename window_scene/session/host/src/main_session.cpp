@@ -35,7 +35,7 @@ MainSession::MainSession(const SessionInfo& info, const sptr<SpecificSessionCall
 {
     scenePersistence_ = sptr<ScenePersistence>::MakeSptr(info.bundleName_, GetPersistentId(), capacity_);
     if (info.persistentId_ != 0 && info.persistentId_ != GetPersistentId()) {
-        // persistentId changed due to id conflicts. Need to rename the old snapshot if exists
+        // persistentId changed due to id conflicts. Need to rename the old snapshot if  exists
         scenePersistence_->RenameSnapshotFromOldPersistentId(info.persistentId_);
     }
     pcFoldScreenController_ = sptr<PcFoldScreenController>::MakeSptr(wptr(this), GetPersistentId());
