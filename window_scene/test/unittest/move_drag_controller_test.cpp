@@ -56,7 +56,7 @@ void MoveDragControllerTest::SetUp()
     info.moduleName_ = "testSession2";
     info.bundleName_ = "testSession3";
     session_ = sptr<Session>::MakeSptr(info);
-    moveDragController = sptr<MoveDragController>::MakeSptr(session_->GetPersistentId(), session_->GetWindowType());
+    moveDragController = sptr<MoveDragController>::MakeSptr(wptr(session_));
 }
 
 void MoveDragControllerTest::TearDown()
@@ -1845,7 +1845,7 @@ HWTEST_F(MoveDragControllerTest, UpdateSubWindowGravityWhenFollow01, TestSize.Le
     sptr<Session> followSession = sptr<Session>::MakeSptr(info);
 
     sptr<MoveDragController> followController =
-        sptr<MoveDragController>::MakeSptr(session_->GetPersistentId(), session_->GetWindowType());
+        sptr<MoveDragController>::MakeSptr(wptr(session_));
     struct RSSurfaceNodeConfig rsSurfaceNodeConfig;
     std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Create(rsSurfaceNodeConfig, RSSurfaceNodeType::DEFAULT);
 
@@ -1957,6 +1957,22 @@ HWTEST_F(MoveDragControllerTest, TestRestoreToPreDragGravity, TestSize.Level1)
     EXPECT_TRUE(res);
     EXPECT_EQ(gravity, Gravity::BOTTOM_RIGHT);
     EXPECT_EQ(moveDragController->preDragGravity_, std::nullopt);
+}
+
+/**
+ * @tc.name: TestIsSupportWindowDragCrossDisplay
+ * @tc.desc: Verify IsSupportWindowDragCrossDisplay
+ * @tc.type: FUNC
+ */
+HWTEST_F(MoveDragControllerTest, TestIsSupportWindowDragCrossDisplay, TestSize.Level1)
+{
+    // Case 1: sceneSession_ is not null and window type is APP_MAIN_WINDOW_BASE
+    session_->GetSessionProperty()->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
+    ASSERT_TRUE(moveDragController->IsSupportWindowDragCrossDisplay());
+
+    // Case 2: sceneSession_ is null
+    moveDragController->sceneSession_ = nullptr;
+    ASSERT_FALSE(moveDragController->IsSupportWindowDragCrossDisplay());
 }
 } // namespace
 } // namespace Rosen
