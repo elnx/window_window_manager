@@ -57,7 +57,6 @@ enum class MoveDirection : uint32_t {
 class MoveDragController : public ScreenManager::IScreenListener {
 public:
     MoveDragController(wptr<SceneSession> sceneSession);
-    MoveDragController(int32_t persistentId, WindowType winType);
     ~MoveDragController() = default;
 
     /*

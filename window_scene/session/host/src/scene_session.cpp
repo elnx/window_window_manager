@@ -4185,14 +4185,13 @@ void SceneSession::OnMoveDragCallback(SizeChangeReason reason)
         return;
     }
     UpdateKeyFrameState(reason, rect);
-    WSRect relativeRect = moveDragController_->GetTargetRect(
-        (reason == SizeChangeReason::DRAG_END && IsCrossDisplayDragSupported()) ?
-            MoveDragController::TargetRectCoordinate::RELATED_TO_END_DISPLAY :
-            MoveDragController::TargetRectCoordinate::RELATED_TO_START_DISPLAY);
-    WSRect globalRect =  moveDragController_->GetTargetRect(
-        (reason == SizeChangeReason::DRAG_END && IsCrossDisplayDragSupported()) ?
-            MoveDragController::TargetRectCoordinate::RELATED_TO_END_DISPLAY :
-            MoveDragController::TargetRectCoordinate::GLOBAL);
+    bool isRelatedToEndDisplay = (reason == SizeChangeReason::DRAG_END && IsCrossDisplayDragSupported());
+    WSRect relativeRect = moveDragController_->GetTargetRect(isRelatedToEndDisplay ?
+        MoveDragController::TargetRectCoordinate::RELATED_TO_END_DISPLAY :
+        MoveDragController::TargetRectCoordinate::RELATED_TO_START_DISPLAY);
+    WSRect globalRect = moveDragController_->GetTargetRect(isRelatedToEndDisplay ?
+        MoveDragController::TargetRectCoordinate::RELATED_TO_END_DISPLAY :
+        MoveDragController::TargetRectCoordinate::GLOBAL);
     HandleMoveDragSurfaceNode(reason);
     HandleMoveDragSurfaceBounds(relativeRect, globalRect, reason);
     if (reason == SizeChangeReason::DRAG_END) {
@@ -4239,12 +4238,13 @@ bool SceneSession::DragResizeWhenEndFilter(SizeChangeReason reason)
         } else {
             TLOGI(WmsLogTag::WMS_LAYOUT_PC, "trigger client rect change by scb, "
                 "isPcOrPcMode: %{public}d", systemConfig_.IsPcWindow());
+            bool isRelatedToStartDisplay = (systemConfig_.IsPcWindow() &&
+                                            GetDragResizeTypeDuringDrag() == DragResizeType::RESIZE_WHEN_DRAG_END) ||
+                                           !IsCrossDisplayDragSupported();
             WSRect relativeRect = moveDragController_->GetTargetRect(
-                (systemConfig_.IsPcWindow() &&
-                 GetDragResizeTypeDuringDrag() == DragResizeType::RESIZE_WHEN_DRAG_END &&
-                 IsCrossDisplayDragSupported()) ?
-                    MoveDragController::TargetRectCoordinate::RELATED_TO_START_DISPLAY :
-                    MoveDragController::TargetRectCoordinate::RELATED_TO_END_DISPLAY);
+                isRelatedToStartDisplay ?
+                MoveDragController::TargetRectCoordinate::RELATED_TO_START_DISPLAY :
+                MoveDragController::TargetRectCoordinate::RELATED_TO_END_DISPLAY);
             HandleMoveDragEnd(relativeRect, reason);
             SetUIFirstSwitch(RSUIFirstSwitch::NONE);
         }
