@@ -64,12 +64,6 @@ MoveDragController::MoveDragController(wptr<SceneSession> sceneSession) : sceneS
     }
 }
 
-MoveDragController::MoveDragController(int32_t persistentId, WindowType winType)
-{
-    persistentId_ = persistentId;
-    winType_ = winType;
-}
-
 void MoveDragController::OnConnect(ScreenId id)
 {
     TLOGW(WmsLogTag::WMS_LAYOUT, "Moving or dragging is interrupt due to new screen %{public}" PRIu64 " connection.",
