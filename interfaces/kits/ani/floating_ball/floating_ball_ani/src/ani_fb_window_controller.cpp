@@ -40,7 +40,7 @@ AniFbController::~AniFbController()
 void AniFbController::Finalizer(ani_env* env, ani_long nativeObj)
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
-    std::unique_ptr<AniFbController>(reinterpret_cast<AniFbController*>(nativeObj));
+    // std::unique_ptr<AniFbController>(reinterpret_cast<AniFbController*>(nativeObj));
     auto* ptr = reinterpret_cast<AniFbController*>(nativeObj);
     if (!ptr) {return;}
     for (auto it = localObjs.begin(); it != localObjs.end();) {
@@ -239,7 +239,7 @@ bool AniFbController::checkParams(ani_env* env, const FbOption& option)
 {
     if (option.GetTemplate() < static_cast<uint32_t>(FloatingBallTemplate::STATIC) ||
         option.GetTemplate() >= static_cast<uint32_t>(FloatingBallTemplate::END)) {
-        AniThrowError(env, WmErrorCode::WM_ERROR_FB_PARAM_INVALID, "Template %{public}d is invalid");
+        AniThrowError(env, WmErrorCode::WM_ERROR_FB_PARAM_INVALID, "Template is invalid");
         return false;
     }
     if (option.GetTitle().length() < TITLE_MIN_LEN || option.GetTitle().length() > TITLE_MAX_LEN) {
@@ -403,6 +403,8 @@ void AniFbController::stopFloatingBallAni(ani_env* env, ani_object obj, ani_long
         ani_ref undef = AniGetUndefined(env);
         aniFbController->OnUnRegisterCallback(env, FbListenerType::CLICK_CB, undef, aniFbController);
         aniFbController->OnUnRegisterCallback(env, FbListenerType::STATE_CHANGE_CB, undef, aniFbController);
+    } else {
+        AniThrowError(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, "OnstopFloatingBallAni failed");
     }
 }
 
