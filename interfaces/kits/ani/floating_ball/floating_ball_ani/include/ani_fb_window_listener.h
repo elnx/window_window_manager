@@ -54,7 +54,7 @@ private:
     wptr<AniFbWindowListener> weakRef_ = nullptr;
     std::shared_ptr<AppExecFwk::EventHandler> eventHandler_ = nullptr;
     void OnFbListenerCallback(const FloatingBallState &state);
-}  // class AniFbWindowListener
+};  // class AniFbWindowListener
 }  // namespace Rosen
 }  // namespace OHOS
 

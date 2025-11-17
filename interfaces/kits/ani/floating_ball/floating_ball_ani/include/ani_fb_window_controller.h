@@ -90,7 +90,7 @@ private:
                               AniFbController *&aniFbController);
     WMError UnRegisterListener(FbListenerType fbListenerType, sptr<AniFbWindowListener> &listener);
     void logTypeCallbackListenerMapSize(FbListenerType fbListenerType);
-}  // class AniFbController
+};  // class AniFbController
 }  // namespace Rosen
 }  // namespace OHOS
 
