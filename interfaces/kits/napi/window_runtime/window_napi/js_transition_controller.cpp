@@ -59,7 +59,7 @@ napi_value JsTransitionContext::CompleteTransition(napi_env env, napi_callback_i
     if (me != nullptr) {
         return me->OnCompleteTransition(env, info);
     }
-    return NapiThrowError(env, WmErrorCode::WMS_ERROR_STATE_ABNORMALLY);
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
 }
 
 napi_value JsTransitionContext::OnCompleteTransition(napi_env env, napi_callback_info info)
