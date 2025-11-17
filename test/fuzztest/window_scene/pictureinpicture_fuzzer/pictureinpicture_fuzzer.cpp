@@ -90,6 +90,7 @@ void PIPSessionTest(sptr<Session> sessionStub, MessageParcel& parcel, MessagePar
                                  option);
 
     parcel.RewindRead(0);
+<<<<<<< HEAD
     sessionStub->OnRemoteRequest(static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_NOTIFY_PIP_WINDOW_PREPARE_CLOSE),
                                  parcel, reply, option);
 
@@ -100,6 +101,18 @@ void PIPSessionTest(sptr<Session> sessionStub, MessageParcel& parcel, MessagePar
     parcel.RewindRead(0);
     sessionStub->OnRemoteRequest(static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_SET_PIP_PARENT_WINDOWID), parcel,
                                  reply, option);
+=======
+    sessionStub->OnRemoteRequest(static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_NOTIFY_PIP_WINDOW_PREPARE_CLOSE), parcel, reply,
+                                option);
+
+    parcel.RewindRead(0);
+    sessionStub->OnRemoteRequest(static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_UPDATE_PIP_RECT), parcel, reply,
+                                option);
+
+    parcel.RewindRead(0);
+    sessionStub->OnRemoteRequest(static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_SET_PIP_PARENT_WINDOWID), parcel, reply,
+                                option);
+>>>>>>> 4932364add3647f55a6b22713972c752810c5873
     return;
 }
 
@@ -140,12 +153,21 @@ void PIPSessionStageTest(sptr<WindowSessionImpl> stageStub, MessageParcel& parce
                                reply, option);
 
     parcel.RewindRead(0);
+<<<<<<< HEAD
     stageStub->OnRemoteRequest(static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_CLOSE_EXIST_PIP_WINDOW),
                                parcel, reply, option);
 
     parcel.RewindRead(0);
     stageStub->OnRemoteRequest(static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_SET_PIP_ACTION_EVENT), parcel,
                                reply, option);
+=======
+    stageStub->OnRemoteRequest(static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_CLOSE_EXIST_PIP_WINDOW), parcel,
+                            reply, option);
+
+    parcel.RewindRead(0);
+    stageStub->OnRemoteRequest(static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_SET_PIP_ACTION_EVENT), parcel,
+                            reply, option);
+>>>>>>> 4932364add3647f55a6b22713972c752810c5873
     return;
 }
 
@@ -179,6 +201,7 @@ void PIPSceneSessionMgrLiteStubTest(MessageParcel& parcel, MessageParcel& reply,
 {
     parcel.RewindRead(0);
     SceneSessionManagerLite::GetInstance().OnRemoteRequest(
+<<<<<<< HEAD
         static_cast<uint32_t>(
             ISceneSessionManagerLite::SceneSessionManagerLiteMessage::TRANS_ID_CLOSE_TARGET_FLOAT_WINDOW),
         parcel, reply, option);
@@ -212,6 +235,34 @@ void PIPSceneSessionMgrLiteStubTest(MessageParcel& parcel, MessageParcel& reply,
         static_cast<uint32_t>(
             ISceneSessionManagerLite::SceneSessionManagerLiteMessage::TRANS_ID_UNREGISTER_PIP_CHG_LISTENER),
         parcel, reply, option);
+=======
+        static_cast<uint32_t>(ISceneSessionManagerLite::SceneSessionManagerLiteMessage::TRANS_ID_CLOSE_TARGET_FLOAT_WINDOW), parcel,
+        reply, option);
+
+    SceneSessionManagerLite::GetInstance().OnRemoteRequest(
+        static_cast<uint32_t>(ISceneSessionManagerLite::SceneSessionManagerLiteMessage::TRANS_ID_CLOSE_TARGET_PIP_WINDOW), parcel,
+        reply, option);
+
+    SceneSessionManagerLite::GetInstance().OnRemoteRequest(
+        static_cast<uint32_t>(ISceneSessionManagerLite::SceneSessionManagerLiteMessage::TRANS_ID_GET_CURRENT_PIP_WINDOW_INFO), parcel,
+        reply, option);
+
+    SceneSessionManagerLite::GetInstance().OnRemoteRequest(
+        static_cast<uint32_t>(ISceneSessionManagerLite::SceneSessionManagerLiteMessage::TRANS_ID_SET_PIP_ENABLED_BY_SCREENID), parcel,
+        reply, option);
+
+    SceneSessionManagerLite::GetInstance().OnRemoteRequest(
+        static_cast<uint32_t>(ISceneSessionManagerLite::SceneSessionManagerLiteMessage::TRANS_ID_UNSET_PIP_ENABLED_BY_SCREENID), parcel,
+        reply, option);
+
+    SceneSessionManagerLite::GetInstance().OnRemoteRequest(
+        static_cast<uint32_t>(ISceneSessionManagerLite::SceneSessionManagerLiteMessage::TRANS_ID_REGISTER_PIP_CHG_LISTENER), parcel,
+        reply, option);
+
+    SceneSessionManagerLite::GetInstance().OnRemoteRequest(
+        static_cast<uint32_t>(ISceneSessionManagerLite::SceneSessionManagerLiteMessage::TRANS_ID_UNREGISTER_PIP_CHG_LISTENER), parcel,
+        reply, option);
+>>>>>>> 4932364add3647f55a6b22713972c752810c5873
     return;
 }
 
