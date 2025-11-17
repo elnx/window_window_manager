@@ -120,7 +120,7 @@ HWTEST_F(SceneSessionTest6, NotifyUpdateGravity01, TestSize.Level1)
     ASSERT_NE(nullptr, mainSession->notifySurfaceBoundsChangeFuncMap_[subSessionId]);
 
     sptr<MoveDragController> followController =
-        sptr<MoveDragController>::MakeSptr(subSessionId, subSession->GetWindowType());
+        sptr<MoveDragController>::MakeSptr(wptr(subSession));
     ASSERT_NE(nullptr, followController);
     struct RSSurfaceNodeConfig config;
     std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Create(config);
@@ -1463,8 +1463,7 @@ HWTEST_F(SceneSessionTest6, TestSetContentAspectRatio, TestSize.Level1)
     EXPECT_EQ(result, WSError::WS_OK);
 
     // Case 4: aspect ratio is valid, moveDragController is not null
-    session->moveDragController_ =
-        sptr<MoveDragController>::MakeSptr(session->GetPersistentId(), session->GetWindowType());
+    session->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(session));
     result = session->SetContentAspectRatio(2.0f, true, true);
     EXPECT_EQ(result, WSError::WS_OK);
 }
