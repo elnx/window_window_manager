@@ -56,7 +56,7 @@ void MoveDragControllerTest::SetUp()
     info.moduleName_ = "testSession2";
     info.bundleName_ = "testSession3";
     session_ = sptr<Session>::MakeSptr(info);
-    moveDragController = sptr<MoveDragController>::MakeSptr(session_->GetPersistentId(), session_->GetWindowType());
+    moveDragController = sptr<MoveDragController>::MakeSptr(wptr(session_));
 }
 
 void MoveDragControllerTest::TearDown()
@@ -1845,7 +1845,7 @@ HWTEST_F(MoveDragControllerTest, UpdateSubWindowGravityWhenFollow01, TestSize.Le
     sptr<Session> followSession = sptr<Session>::MakeSptr(info);
 
     sptr<MoveDragController> followController =
-        sptr<MoveDragController>::MakeSptr(session_->GetPersistentId(), session_->GetWindowType());
+        sptr<MoveDragController>::MakeSptr(wptr(session_));
     struct RSSurfaceNodeConfig rsSurfaceNodeConfig;
     std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Create(rsSurfaceNodeConfig, RSSurfaceNodeType::DEFAULT);
 
