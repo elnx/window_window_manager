@@ -9470,7 +9470,7 @@ void ScreenSessionManager::SwitchModeHandleExternalScreen(bool isSwitchToPcMode)
                     VirtualScreenFlag::DEFAULT : VirtualScreenFlag::CAST);
                 oss << screenId << ",";
                 SwitchModeOffScreenRenderingResetScreenProperty(screenSession, isSwitchToPcMode);
-                ScreenSession->SetDensityInCurResolution(densityDpi_);
+                screenSession->SetDensityInCurResolution(densityDpi_);
             }
         }
     }
