@@ -89,7 +89,6 @@ private:
                               AniFbController *&aniFbController);
     WMError UnRegisterListener(FbListenerType fbListenerType, sptr<AniFbWindowListener> &listener);
     void logTypeCallbackListenerMapSize(FbListenerType fbListenerType);
-
 };  // class AniFbController
 
 ani_status ANI_Controller_Constructor(ani_vm *vm, uint32_t *result);
