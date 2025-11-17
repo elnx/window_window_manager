@@ -281,6 +281,12 @@ export interface Display {
     on(type: string, callback: Callback<Rect>): void;
 
     off(type: string, callback?: Callback<Rect>): void;
+
+    onAvailableAreaChange(callback: Callback<Rect>): void;
+
+    offAvailableAreaChange(callback?: Callback<Rect>): void;
+
+    getDisplayCapability(): string;
 }
 
 export class DisplayImpl implements Display {
@@ -423,6 +429,19 @@ export class DisplayImpl implements Display {
         this.syncOff(type, callback);
     }
 
+    onAvailableAreaChange(callback: Callback<Rect>): void {
+        this.syncOn('availableAreaChange', callback as object);
+    }
+
+    offAvailableAreaChange(callback?: Callback<Rect>): void {
+        this.syncOff('availableAreaChange', callback);
+    }
+
+    getDisplayCapability(): string {
+        let displayCapability: string = this.getDisplayCapabilityInternal();
+        return displayCapability;
+    }
+
     static transferStatic(input: Any): Object {
         let display = new DisplayImpl();
         let display_input: ESValue = ESValue.wrap(input);
@@ -472,6 +491,17 @@ export function getFoldDisplayMode(): FoldDisplayMode {
 
 export native function getFoldDisplayModeNative(): int;
 
+export function setFoldDisplayMode(mode: FoldDisplayMode, reason: string): void {
+    setFoldDisplayModeReasonNative(mode as int, reason, displayMgrRef);
+}
+
+export function setFoldDisplayMode(mode: FoldDisplayMode): void {
+    setFoldDisplayModeNative(mode as int, displayMgrRef);
+}
+
+export native function setFoldDisplayModeReasonNative(mode: int, reason: string, nativeObj: long): void;
+export native function setFoldDisplayModeNative(mode: int, nativeObj: long): void;
+
 export function getFoldStatus(): FoldStatus{
     let res = getFoldStatusNative();
     return res as FoldStatus;
@@ -500,6 +530,14 @@ function minusCreaseRects(foldCreaseRegionObj: FoldCreaseRegion): void {
 }
 
 export native function getCurrentFoldCreaseRegionNative(foldCreaseRegion: object, nativeObj: long): void;
+
+export function getPrimaryDisplaySync(): Display {
+    let display = new DisplayImpl();
+    getPrimaryDisplaySyncNative(display as object);
+    return display;
+}
+
+export native function getPrimaryDisplaySyncNative(obj: object): void;
 
 // display sync interfaces
 export function getDisplayByIdSync(displayId: long): Display {
@@ -571,8 +609,72 @@ export function on<T>(type: string, callback: Callback<T>): void {
     syncOn(type, callback as object, displayMgrRef);
 }
 
+export function onAdd(callback: Callback<long>): void {
+    syncOn('add', callback as object, displayMgrRef);
+}
+
+export function onRemove(callback: Callback<long>): void {
+    syncOn('remove', callback as object, displayMgrRef);
+}
+
+export function onChange(callback: Callback<long>): void {
+    syncOn('change', callback as object, displayMgrRef);
+}
+
+export function onPrivateModeChange(callback: Callback<boolean>): void {
+    syncOn('privateModeChange', callback as object, displayMgrRef);
+}
+
+export function onFoldStatusChange(callback: Callback<FoldStatus>): void {
+    syncOn('foldStatusChange', callback as object, displayMgrRef);
+}
+
+export function onFoldAngleChange(callback: Callback<Array<double>>): void {
+    syncOn('foldAngleChange', callback as object, displayMgrRef);
+}
+
+export function onCaptureStatusChange(callback: Callback<boolean>): void {
+    syncOn('captureStatusChange', callback as object, displayMgrRef);
+}
+
+export function onFoldDisplayModeChange(callback: Callback<FoldDisplayMode>): void {
+    syncOn('foldDisplayModeChange', callback as object, displayMgrRef);
+}
+
 export function off<T>(type: string, callback?: Callback<T>): void {
     syncOff(type, displayMgrRef, callback);
+}
+
+export function offAdd(callback?: Callback<long>): void {
+    syncOff('add', displayMgrRef, callback);
+}
+
+export function offRemove(callback?: Callback<long>): void {
+    syncOff('remove', displayMgrRef, callback);
+}
+
+export function offChange(callback?: Callback<long>): void {
+    syncOff('change', displayMgrRef, callback);
+}
+
+export function offPrivateModeChange(callback?: Callback<boolean>): void {
+    syncOff('privateModeChange', displayMgrRef, callback);
+}
+
+export function offFoldStatusChange(callback?: Callback<FoldStatus>): void {
+    syncOff('foldStatusChange', displayMgrRef, callback);
+}
+
+export function offFoldAngleChange(callback?: Callback<Array<double>>): void {
+    syncOff('foldAngleChange', displayMgrRef, callback);
+}
+
+export function offCaptureStatusChange(callback?: Callback<boolean>): void {
+    syncOff('captureStatusChange', displayMgrRef, callback);
+}
+
+export function offFoldDisplayModeChange(callback?: Callback<FoldDisplayMode>): void {
+    syncOff('foldDisplayModeChange', displayMgrRef, callback);
 }
 
 export type BrightnessCallback<T1, T2> = (id:T1, data:T2) => void;
@@ -670,6 +772,106 @@ export class DisplayPhysicalResolutionImpl implements DisplayPhysicalResolution{
 
     physicalHeight: long;
 }
+
+export function makeUnique(screenId: long): Promise<void> {
+    if (screenId < 0) {
+        throw new BusinessError(ERROR_INVALID_PARAM, new Error(`[ANI] screenId is invalid: ${screenId}`));
+    }
+    return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ) :void => {
+        taskpool.execute((): void => {
+            makeUniqueNative(screenId, displayMgrRef);
+        }).then((ret: NullishType) :void => {
+            resolve(undefined);
+        }).catch((err: NullishType) :void => {
+            reject(err as BusinessError);
+        });
+    });
+}
+ 
+export native function makeUniqueNative(screenId: long, nativeObj: long): void;
+
+export function addVirtualScreenBlocklist(windowIds: Array<int>): Promise<void> {
+    return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+        taskpool.execute((): void => {
+            addVirtualScreenBlocklistNative(windowIds, displayMgrRef);
+        }).then((ret: NullishType): void => {
+            resolve(undefined);
+        }).catch((err: NullishType): void => {
+            reject(err as BusinessError);
+        });
+    });
+}
+ 
+export function removeVirtualScreenBlocklist(windowIds: Array<int>): Promise<void> {
+    return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+        taskpool.execute((): void => {
+            removeVirtualScreenBlocklistNative(windowIds, displayMgrRef);
+        }).then((ret: NullishType): void => {
+            resolve(undefined);
+        }).catch((err: NullishType): void => {
+            reject(err as BusinessError);
+        });
+    });
+}
+ 
+export native function addVirtualScreenBlocklistNative(windowIds: Array<int>, nativeObj: long): Promise<void>;
+export native function removeVirtualScreenBlocklistNative(windowIds: Array<int>, nativeObj: long): Promise<void>;
+
+export function setFoldStatusLocked(locked: boolean): void {
+    setFoldStatusLockedNative(locked, displayMgrRef);
+}
+
+export native function setFoldStatusLockedNative(locked: boolean, nativeObj: long):void;
+
+export function createVirtualScreen(config: VirtualScreenConfig): Promise<long> {
+    return new Promise<long>((resolve: (value: long) => void, reject: (error: BusinessError) => void ) :void => {
+        taskpool.execute((): long => {
+            let screenId: long;
+            screenId = createVirtualScreenNative(config as object, displayMgrRef);
+            return screenId;
+        }).then((ret: NullishType) :void => {
+            resolve(ret as long);
+        }).catch((err: NullishType) :void => {
+            reject(err as BusinessError);
+        });
+    });  
+}
+ 
+export native function createVirtualScreenNative(config: object, nativeObj: long): long;
+
+export function destroyVirtualScreen(screenId: long): Promise<void> {
+    if (screenId < 0) {
+        throw new BusinessError(ERROR_INVALID_PARAM, new Error(`[ANI] screenId is invalid: ${screenId}`));
+    }
+    return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ) :void => {
+        taskpool.execute((): void => {
+            destroyVirtualScreenNative(screenId, displayMgrRef);
+        }).then((ret: NullishType) :void => {
+            resolve(undefined);
+        }).catch((err: NullishType) :void => {
+            reject(err as BusinessError);
+        });
+    });
+}
+ 
+export native function destroyVirtualScreenNative(screenId: long, nativeObj: long): void;
+
+export function setVirtualScreenSurface(screenId: long, surfaceId: string): Promise<void> {
+    if (screenId < 0) {
+        throw new BusinessError(ERROR_INVALID_PARAM, new Error(`[ANI] screenId is invalid: ${screenId}`));
+    }
+    return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ) :void => {
+        taskpool.execute((): void => {
+            setVirtualScreenSurfaceNative(screenId, surfaceId, displayMgrRef);
+        }).then((ret: NullishType) :void => {
+            resolve(undefined);
+        }).catch((err: NullishType) :void => {
+            reject(err as BusinessError);
+        });
+    });
+}
+ 
+export native function setVirtualScreenSurfaceNative(screenId: long, surfaceId: string, nativeObj: long): void;
 
 export function convertGlobalToRelativeCoordinate(position: Position, displayId?: long): RelativePosition {
     let relativePostion: RelativePosition = new RelativePositionImpl();
