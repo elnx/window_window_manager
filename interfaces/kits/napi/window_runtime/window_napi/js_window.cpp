@@ -909,7 +909,8 @@ napi_value JsWindow::SetBlur(napi_env env, napi_callback_info info)
     if (me != nullptr) {
         return me->OnSetBlur(env, info);
     }
-    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
+		"[window][setBlur]msg: window is nullptr.");
 }
 
 napi_value JsWindow::SetBackdropBlur(napi_env env, napi_callback_info info)
@@ -1753,7 +1754,7 @@ napi_value JsWindow::OnHideWithAnimation(napi_env env, napi_callback_info info)
             task->Resolve(env, NapiGetUndefined(env));
         } else {
             task->Reject(env, JsErrUtils::CreateJsError(env, ret,
-				"[window][hideWithAnimation]msg: Window show failed"));
+				"[window][hideWithAnimation]msg: Window hide failed"));
         }
         TLOGNI(WmsLogTag::WMS_LIFE, "%{public}s end, window [%{public}u, %{public}s] ret=%{public}d",
             where, weakWindow->GetWindowId(), weakWindow->GetWindowName().c_str(), ret);
