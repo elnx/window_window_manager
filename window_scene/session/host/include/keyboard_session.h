@@ -113,6 +113,8 @@ private:
     bool CalculateOccupiedArea(const sptr<SceneSession>& callingSession, const WSRect& callingSessionRect,
         const WSRect& panelRect, sptr<OccupiedAreaChangeInfo>& occupiedAreaInfo);
     void CloseRSTransaction();
+    bool isNeedProcessKeyboardOccupiedAreaInfo(
+        const KeyboardLayoutParams& params, const KeyboardLayoutParams& lastParams);
     bool stateChanged_ = false;
     void CalculateOccupiedAreaAfterUIRefresh() override;
     WSRect CalculateScaledRect(WSRect sessionRect, float scaleX, float scaleY);

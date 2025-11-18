@@ -2544,6 +2544,11 @@ struct KeyboardLayoutParams : public Parcelable {
                LandscapePanelRect_.IsUninitializedRect() && PortraitPanelRect_.IsUninitializedRect();
     }
 
+    bool isValidAvoidHeight() const
+    {
+        return landscapeAvoidHeight_ >= 0 && portraitAvoidHeight_ >= 0;
+    }
+
     static inline bool WriteParcel(Parcel& parcel, const Rect& rect)
     {
         return parcel.WriteInt32(rect.posX_) && parcel.WriteInt32(rect.posY_) &&
