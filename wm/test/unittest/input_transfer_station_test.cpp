@@ -87,6 +87,8 @@ HWTEST_F(InputTransferStationTest, AddInputWindow, TestSize.Level0)
     InputTransferStation::GetInstance().AddInputWindow(window_);
     InputTransferStation::GetInstance().isGameControllerLoaded_ = false;
     InputTransferStation::GetInstance().AddInputWindow(window_);
+    InputTransferStation::GetInstance().LoadTouchPredictor();
+    InputTransferStation::GetInstance().LoadTouchPredictor();
     ASSERT_EQ(true, InputTransferStation::GetInstance().isGameControllerLoaded_);
 }
 
@@ -173,34 +175,6 @@ HWTEST_F(InputTransferStationTest, OnInputEvent3, TestSize.Level1)
     InputTransferStation::GetInstance().destroyed_ = true;
     auto channel = InputTransferStation::GetInstance().GetInputChannel(0);
     listener->OnInputEvent(pointerEvent);
-    ASSERT_EQ(channel, nullptr);
-}
-
-/**
- * @tc.name: OnInputEvent
- * @tc.desc: OnInputEvent pointerEvent
- * @tc.type: FUNC
- */
-HWTEST_F(InputTransferStationTest, OnInputEvent4, TestSize.Level1)
-{
-    auto pointerEvent = MMI::PointerEvent::Create();
-    pointerEvent->SetSourceType(MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN);
-    listener->OnInputEvent(pointerEvent);
-    pointerEvent->SetSourceType(MMI::PointerEvent::SOURCE_TYPE_MOUSE);
-    listener->OnInputEvent(pointerEvent);
-    InputTransferStation::GetInstance().LoadTouchPredictor();
-    InputTransferStation::GetInstance().LoadTouchPredictor();
-    listener->OnInputEvent(pointerEvent);
-    pointerEvent->SetSourceType(MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN);
-    pointerEvent->SetPointerAction(static_cast<int32_t>(MMI::PointerEvent::POINTER_ACTION_DOWN));
-    listener->OnInputEvent(pointerEvent);
-    pointerEvent->SetPointerAction(static_cast<int32_t>(MMI::PointerEvent::POINTER_ACTION_MOVE));
-    listener->OnInputEvent(pointerEvent);
-    pointerEvent->SetPointerAction(static_cast<int32_t>(MMI::PointerEvent::POINTER_ACTION_UP));
-    listener->OnInputEvent(pointerEvent);
-    pointerEvent = nullptr;
-    listener->OnInputEvent(pointerEvent);
-    auto channel = InputTransferStation::GetInstance().GetInputChannel(0);
     ASSERT_EQ(channel, nullptr);
 }
 
