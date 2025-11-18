@@ -2094,7 +2094,7 @@ CrossPlaneState SceneSession::UpdateCrossPlaneState(const WSRect &rect)
 void SceneSession::UpdatePrivateStateOfLayout(const WSRect &rect)
 {
     bool notifyPrivacy = false;
-    CrossPlaneState crossPlaneState = updateCrossPlaneState(rect);
+    CrossPlaneState crossPlaneState = UpdateCrossPlaneState(rect);
     notifyPrivacy = crossPlaneState_ != static_cast<uint32_t>(crossPlaneState);
     crossPlaneState_ = static_cast<uint32_t>(crossPlaneState);
 
