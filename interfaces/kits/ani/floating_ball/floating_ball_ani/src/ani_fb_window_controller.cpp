@@ -40,17 +40,7 @@ AniFbController::~AniFbController()
 void AniFbController::Finalizer(ani_env* env, ani_long nativeObj)
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
-    // std::unique_ptr<AniFbController>(reinterpret_cast<AniFbController*>(nativeObj));
-    auto* ptr = reinterpret_cast<AniFbController*>(nativeObj);
-    if (!ptr) {return;}
-    for (auto it = localObjs.begin(); it != localObjs.end();) {
-        if (it->second == ptr) {
-            it = localObjs.erase(it);
-        } else {
-            ++it;
-        }
-    }
-    delete ptr;
+    std::unique_ptr<AniFbController>(reinterpret_cast<AniFbController*>(nativeObj));
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] finish");
 }
 
@@ -277,13 +267,11 @@ void AniFbController::startFloatingBallAni(ani_env* env,
                                            ani_object paramsInterface)
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
-
     if (!Permission::CheckCallingPermission("ohos.permission.USE_FLOAT_BALL")) {
         AniThrowError(env, WmErrorCode::WM_ERROR_NO_PERMISSION,
             "no permission ohos.permission.USE_FLOAT_BALL to start floatingBall");
         return;
     }
-    
     // paramsInterface check
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] point paramsInterface = %{public}p", paramsInterface);
     if (paramsInterface == nullptr) {
@@ -298,7 +286,6 @@ void AniFbController::startFloatingBallAni(ani_env* env,
         AniThrowError(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, "[ANI] paramsInterface is undefined or null");
         return;
     }
-    
     // check nullptr
     AniFbController* aniFbController = reinterpret_cast<AniFbController*>(nativeObj);
     if (aniFbController == nullptr) {
@@ -306,7 +293,6 @@ void AniFbController::startFloatingBallAni(ani_env* env,
         AniThrowError(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, msg);
         return;
     }
-
     // working
     aniFbController->OnstartFloatingBallAni(env, paramsInterface);
 }
@@ -314,7 +300,6 @@ void AniFbController::startFloatingBallAni(ani_env* env,
 void AniFbController::OnstartFloatingBallAni(ani_env* env, ani_object paramsInterface)
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start,point paramsInterface = %{public}p", paramsInterface);
-
     // fbOption
     FbOption fbOption;
     if (GetFbOption(env, paramsInterface, fbOption) == -1) {
@@ -431,7 +416,6 @@ bool AniFbController::OnstopFloatingBallAni(ani_env* env)
 ani_object AniFbController::getFloatingBallWindowInfoAni(ani_env* env, ani_object obj, ani_long nativeObj)
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
-
     // check nullptr
     AniFbController* aniFbController = reinterpret_cast<AniFbController*>(nativeObj);
     if (aniFbController == nullptr) {
