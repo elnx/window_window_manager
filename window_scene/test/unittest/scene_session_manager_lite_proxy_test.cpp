@@ -178,6 +178,89 @@ HWTEST_F(sceneSessionManagerLiteProxyTest, UpdateAnimationSpeedWithPid, TestSize
 }
 
 /**
+ * @tc.name: SetGlobalDragResizeType
+ * @tc.desc: SetGlobalDragResizeType
+ * @tc.type: FUNC
+ */
+HWTEST_F(sceneSessionManagerLiteProxyTest, SetGlobalDragResizeType, TestSize.Level1)
+{
+    sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
+    sptr<SceneSessionManagerLiteProxy> sceneSessionManagerLiteProxy =
+        sptr<SceneSessionManagerLiteProxy>::MakeSptr(iRemoteObjectMocker);
+    ASSERT_TRUE(sceneSessionManagerLiteProxy != nullptr);
+    DragResizeType dragResizeType = DragResizeType::RESIZE_EACH_FRAME;
+    sceneSessionManagerLiteProxy->SetGlobalDragResizeType(dragResizeType);
+}
+
+/**
+ * @tc.name: GetGlobalDragResizeType
+ * @tc.desc: GetGlobalDragResizeType
+ * @tc.type: FUNC
+ */
+HWTEST_F(sceneSessionManagerLiteProxyTest, GetGlobalDragResizeType, TestSize.Level1)
+{
+    sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
+    sptr<SceneSessionManagerLiteProxy> sceneSessionManagerLiteProxy =
+        sptr<SceneSessionManagerLiteProxy>::MakeSptr(iRemoteObjectMocker);
+    ASSERT_TRUE(sceneSessionManagerLiteProxy != nullptr);
+    DragResizeType dragResizeType = DragResizeType::RESIZE_TYPE_UNDEFINED;
+    sceneSessionManagerLiteProxy->GetGlobalDragResizeType(dragResizeType);
+}
+
+/**
+ * @tc.name: SetAppDragResizeType
+ * @tc.desc: SetAppDragResizeType
+ * @tc.type: FUNC
+ */
+HWTEST_F(sceneSessionManagerLiteProxyTest, SetAppDragResizeType, TestSize.Level1)
+{
+    sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
+    sptr<SceneSessionManagerLiteProxy> sceneSessionManagerLiteProxy =
+        sptr<SceneSessionManagerLiteProxy>::MakeSptr(iRemoteObjectMocker);
+    ASSERT_TRUE(sceneSessionManagerLiteProxy != nullptr);
+    DragResizeType dragResizeType = DragResizeType::RESIZE_EACH_FRAME;
+    const std::string bundleName = "test";
+    sceneSessionManagerLiteProxy->SetAppDragResizeType(bundleName, dragResizeType);
+}
+
+/**
+ * @tc.name: GetAppDragResizeType
+ * @tc.desc: GetAppDragResizeType
+ * @tc.type: FUNC
+ */
+HWTEST_F(sceneSessionManagerLiteProxyTest, GetAppDragResizeType, TestSize.Level1)
+{
+    sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
+    sptr<SceneSessionManagerLiteProxy> sceneSessionManagerLiteProxy =
+        sptr<SceneSessionManagerLiteProxy>::MakeSptr(iRemoteObjectMocker);
+    ASSERT_TRUE(sceneSessionManagerLiteProxy != nullptr);
+    DragResizeType toDragResizeType = DragResizeType::RESIZE_EACH_FRAME;
+    DragResizeType dragResizeType = DragResizeType::RESIZE_TYPE_UNDEFINED;
+    const std::string bundleName = "test";
+    std::unordered_map<std::string, DragResizeType> appDragResizeTypeMap_;
+    appDragResizeTypeMap_[bundleName] = toDragResizeType;
+    sceneSessionManagerLiteProxy->GetAppDragResizeType(bundleName, dragResizeType);
+}
+
+/**
+ * @tc.name: SetAppKeyFramePolicy
+ * @tc.desc: SetAppKeyFramePolicy
+ * @tc.type: FUNC
+ */
+HWTEST_F(sceneSessionManagerLiteProxyTest, SetAppKeyFramePolicy, TestSize.Level1)
+{
+    sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
+    sptr<SceneSessionManagerLiteProxy> sceneSessionManagerLiteProxy =
+        sptr<SceneSessionManagerLiteProxy>::MakeSptr(iRemoteObjectMocker);
+    ASSERT_TRUE(sceneSessionManagerLiteProxy != nullptr);
+    const std::string bundleName = "test";
+    KeyFramePolicy keyFramePolicy;
+    keyFramePolicy.dragResizeType_ = DragResizeType::RESIZE_KEY_FRAME;
+    WMError res = sceneSessionManagerLiteProxy->SetAppKeyFramePolicy(bundleName, keyFramePolicy);
+    ASSERT_EQ(WMError::WM_OK, res);
+}
+
+/**
  * @tc.name: PendingSessionToBackgroundByPersistentId
  * @tc.desc: normal function
  * @tc.type: FUNC
