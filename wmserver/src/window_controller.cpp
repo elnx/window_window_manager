@@ -509,9 +509,7 @@ void WindowController::NotifyInputCallingWindowRectAndOccupiedAreaChange(const s
 
     FlushWindowInfo(callingWindow->GetWindowId());
     accessibilityConnection_->NotifyAccessibilityWindowInfo(callingWindow, WindowUpdateType::WINDOW_UPDATE_PROPERTY);
-    TLOGI(WmsLogTag::WMS_KEYBOARD, 
-        "xyt test in window_controller"
-        "Calling windowId: %{public}u, calling winRect: [%{public}d, %{public}d, %{public}u, %{public}u], "
+    WLOGFD("Calling windowId: %{public}u, calling winRect: [%{public}d, %{public}d, %{public}u, %{public}u], "
         "occupiedArea: [%{public}d, %{public}d, %{public}u, %{public}u], safeHeight: %{public}u",
         callingWindow->GetWindowId(), rect.posX_, rect.posY_, rect.width_, rect.height_,
         occupiedArea.posX_, occupiedArea.posY_, occupiedArea.width_, occupiedArea.height_, safeRect.height_);

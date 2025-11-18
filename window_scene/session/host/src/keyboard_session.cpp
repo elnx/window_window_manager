@@ -251,6 +251,32 @@ uint32_t KeyboardSession::GetCallingSessionId()
     return sessionProperty->GetCallingSessionId();
 }
 
+bool KeyboardSession::isNeedProcessKeyboardOccupiedAreaInfo(
+    const KeyboardLayoutParams& params, const KeyboardLayoutParams& lastParams)
+{
+    auto session = weakThis.promote();
+    if (!session) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "Keyboard Session is Null!");
+        return false;
+    }
+
+    bool isKeyboardParamsChanged = (
+        lastParams.LandscapeKeyboardRect_ != params.LandscapeKeyboardRect_ ||
+        lastParams.PortraitKeyboardRect_ != params.PortraitKeyboardRect_ ||
+        lastParams.LandscapePanelRect_ != params.LandscapePanelRect_ ||
+        lastParams.PortraitPanelRect_ != params.PortraitPanelRect_);
+    
+    bool isValidAvoidHeight = (
+        params.landscapeAvoidHeight_ >= 0 &&
+        params.portraitAvoidHeight_ >=0 &&
+        lastParams.landscapeAvoidHeight_ >=0 &&
+        lastParams.PortraitPanelRect_ >= 0);
+
+    return !isKeyboardParamsChanged && lastParams != params &&
+        session->IsSessionForeground() && isValidAvoidHeight;
+
+}
+
 WSError KeyboardSession::AdjustKeyboardLayout(const KeyboardLayoutParams& params)
 {
     PostTask([weakThis = wptr(this), params]() -> WSError {
@@ -273,10 +299,8 @@ WSError KeyboardSession::AdjustKeyboardLayout(const KeyboardLayoutParams& params
             }
             session->SetWindowAnimationFlag(true);
         }
-        // avoidHeight is set, notify avoidArea in case ui params don't flush
-        if (lastParams != params && session->IsSessionForeground() && params.landscapeAvoidHeight_ >= 0 &&
-            params.portraitAvoidHeight_ >= 0 && lastParams.landscapeAvoidHeight_ >= 0 &&
-            lastParams.portraitAvoidHeight_ >= 0) {
+        // avoidHeight is set and keyboardLayourParams is not changed, notify avoidArea in case ui params don't flush
+        if (isNeedProcessKeyboardOccupiedAreaInfo(params, lastParams)) {
             TLOGI(WmsLogTag::WMS_KEYBOARD, "Keyboard avoidHeight is set, id: %{public}d",
                 session->GetCallingSessionId());
             session->ProcessKeyboardOccupiedAreaInfo(session->GetCallingSessionId(), true, false);
