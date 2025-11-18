@@ -59,7 +59,7 @@ napi_value JsTransitionContext::CompleteTransition(napi_env env, napi_callback_i
     if (me != nullptr) {
         return me->OnCompleteTransition(env, info);
     }
-    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, 
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
         "[window][completeTransition]msg: window is nullptr.");
 }
 
@@ -67,7 +67,7 @@ napi_value JsTransitionContext::OnCompleteTransition(napi_env env, napi_callback
 {
     if (!Permission::IsSystemCalling()) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "not system app, permission denied!");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_NOT_SYSTEM_APP, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_NOT_SYSTEM_APP,
             "[window][completeTransition]msg: not system app, permission denied!");
     }
 
@@ -75,19 +75,19 @@ napi_value JsTransitionContext::OnCompleteTransition(napi_env env, napi_callback
     napi_value argv[4] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc < 1) {
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][completeTransition]msg: no params");
     }
     bool transitionCompleted = false;
     if (!ConvertFromJsValue(env, argv[0], transitionCompleted)) {
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][completeTransition]msg: parse param with error");
     }
 
     WMError ret = WMError::WM_OK;
     auto window = windowToken_.promote();
     if (window == nullptr) {
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
             "[window][completeTransition]msg: window is nullptr.");
     }
     auto state = window->GetWindowState();
@@ -112,7 +112,7 @@ napi_value JsTransitionContext::OnCompleteTransition(napi_env env, napi_callback
         }
     }
     if (ret != WMError::WM_OK) {
-        return NapiThrowError(env, WM_JS_TO_ERROR_CODE_MAP.at(ret), 
+        return NapiThrowError(env, WM_JS_TO_ERROR_CODE_MAP.at(ret),
             "[window][completeTransition]msg: " + JsErrUtils::GetErrorMsg(ret));
     }
     WLOGI("Window [%{public}u, %{public}s] CompleteTransition %{public}d end",
