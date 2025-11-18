@@ -719,7 +719,6 @@ napi_value JsWindow::GetPreferredOrientation(napi_env env, napi_callback_info in
     }
     return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, 
         "[window][getPreferredOrientation]msg: window is nullptr.");
-
 }
 
 napi_value JsWindow::SetSnapshotSkip(napi_env env, napi_callback_info info)
