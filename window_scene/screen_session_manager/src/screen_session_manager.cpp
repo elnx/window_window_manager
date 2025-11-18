@@ -7919,7 +7919,7 @@ DMError ScreenSessionManager::HasPrivateWindow(DisplayId id, bool& hasPrivateWin
     auto iter = std::find(screenIds.begin(), screenIds.end(), id);
     if (iter == screenIds.end()) {
         TLOGE(WmsLogTag::DMS, "invalid displayId");
-        return DMError::DM_ERROR_INVALID_PARAM; 
+        return DMError::DM_ERROR_INVALID_PARAM;
     }
     {
         std::lock_guard<std::mutex> lock(hasPrivateWindowForegroundMutex_);
