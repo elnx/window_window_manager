@@ -2973,6 +2973,27 @@ WMError WindowSessionImpl::SetRaiseByClickEnabled(bool raiseEnabled)
     return UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_RAISEENABLED);
 }
 
+/** @note @window.hierarchy */
+WMError WindowSessionImpl::SetMainWindowRaiseByClickEnabled(bool raiseEnabled)
+{
+    TLOGD(WmsLogTag::WMS_HIERARCHY, "id: %{public}d, enable: %{public}d", GetPersistentId(), raiseEnabled);
+    if (!WindowHelper::IsMainWindow(GetType())) {
+        TLOGE(WmsLogTag::WMS_HIERARCHY, "Window id: %{public}d Must be app main window!",
+              GetPersistentId());
+        return WMError::WM_ERROR_INVALID_CALLING;
+    }
+    if (state_ != WindowState::STATE_SHOWN) {
+        TLOGE(WmsLogTag::WMS_HIERARCHY, "Window id: %{public}d The main window must be shown!",
+              GetPersistentId());
+        return WMError::WM_DO_NOTHING;
+    }
+    if (IsWindowSessionInvalid()) {
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    property_->SetRaiseEnabled(raiseEnabled);
+    return UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_RAISEENABLED);
+}
+
 /** @note @window.immersive */
 WMError WindowSessionImpl::SetAvoidAreaOption(uint32_t avoidAreaOption)
 {
@@ -3934,6 +3955,30 @@ void WindowSessionImpl::NotifyWindowTitleButtonRectChange(TitleButtonRect titleB
     }
 }
 
+void WindowSessionImpl::UpdateRectChangeListenerRegisterStatus()
+{
+    auto windowId = GetPersistentId();
+    auto hostSession = GetHostSession();
+    if (!hostSession) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "hostSession is null, windowId: %{public}d", windowId);
+        return;
+    }
+
+    auto isRegisteredIn = [windowId](auto& listeners, auto& mutex) {
+        std::lock_guard<std::mutex> lock(mutex);
+        auto it = listeners.find(windowId);
+        return it != listeners.end() && !it->second.empty();
+    };
+    bool isRegistered = isRegisteredIn(windowRectChangeListeners_, windowRectChangeListenerMutex_) ||
+                        isRegisteredIn(rectChangeInGlobalDisplayListeners_, rectChangeInGlobalDisplayListenerMutex_);
+
+    auto ret = hostSession->UpdateRectChangeListenerRegistered(isRegistered);
+    if (ret != WSError::WS_OK) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed, ret: %{public}d, windowId: %{public}d, isRegistered: %{public}d",
+              static_cast<int32_t>(ret), windowId, isRegistered);
+    }
+}
+
 template<typename T>
 EnableIfSame<T, IWindowRectChangeListener,
     std::vector<sptr<IWindowRectChangeListener>>> WindowSessionImpl::GetListeners()
@@ -3947,31 +3992,26 @@ EnableIfSame<T, IWindowRectChangeListener,
 
 WMError WindowSessionImpl::RegisterWindowRectChangeListener(const sptr<IWindowRectChangeListener>& listener)
 {
-    WMError ret = WMError::WM_OK;
+    WMError ret = WMError::WM_DO_NOTHING;
     {
         std::lock_guard<std::mutex> lockListener(windowRectChangeListenerMutex_);
         ret = RegisterListener(windowRectChangeListeners_[GetPersistentId()], listener);
     }
-    auto hostSession = GetHostSession();
-    if (hostSession != nullptr && ret == WMError::WM_OK) {
-        hostSession->UpdateRectChangeListenerRegistered(true);
+    if (ret == WMError::WM_OK) {
+        UpdateRectChangeListenerRegisterStatus();
     }
     return ret;
 }
 
 WMError WindowSessionImpl::UnregisterWindowRectChangeListener(const sptr<IWindowRectChangeListener>& listener)
 {
-    WMError ret = WMError::WM_OK;
-    bool windowRectChangeListenersEmpty = false;
+    WMError ret = WMError::WM_DO_NOTHING;
     {
         std::lock_guard<std::mutex> lockListener(windowRectChangeListenerMutex_);
         ret = UnregisterListener(windowRectChangeListeners_[GetPersistentId()], listener);
-        windowRectChangeListenersEmpty = windowRectChangeListeners_.count(GetPersistentId()) == 0 ||
-                                         windowRectChangeListeners_[GetPersistentId()].empty();
     }
-    auto hostSession = GetHostSession();
-    if (hostSession != nullptr && windowRectChangeListenersEmpty) {
-        hostSession->UpdateRectChangeListenerRegistered(false);
+    if (ret == WMError::WM_OK) {
+        UpdateRectChangeListenerRegisterStatus();
     }
     return ret;
 }
@@ -3991,15 +4031,29 @@ EnableIfSame<T, IRectChangeInGlobalDisplayListener,
 WMError WindowSessionImpl::RegisterRectChangeInGlobalDisplayListener(
     const sptr<IRectChangeInGlobalDisplayListener>& listener)
 {
-    std::lock_guard<std::mutex> lock(rectChangeInGlobalDisplayListenerMutex_);
-    return RegisterListener(rectChangeInGlobalDisplayListeners_[GetPersistentId()], listener);
+    WMError ret = WMError::WM_DO_NOTHING;
+    {
+        std::lock_guard<std::mutex> lock(rectChangeInGlobalDisplayListenerMutex_);
+        ret = RegisterListener(rectChangeInGlobalDisplayListeners_[GetPersistentId()], listener);
+    }
+    if (ret == WMError::WM_OK) {
+        UpdateRectChangeListenerRegisterStatus();
+    }
+    return ret;
 }
 
 WMError WindowSessionImpl::UnregisterRectChangeInGlobalDisplayListener(
     const sptr<IRectChangeInGlobalDisplayListener>& listener)
 {
-    std::lock_guard<std::mutex> lock(rectChangeInGlobalDisplayListenerMutex_);
-    return UnregisterListener(rectChangeInGlobalDisplayListeners_[GetPersistentId()], listener);
+    WMError ret = WMError::WM_DO_NOTHING;
+    {
+        std::lock_guard<std::mutex> lock(rectChangeInGlobalDisplayListenerMutex_);
+        ret = UnregisterListener(rectChangeInGlobalDisplayListeners_[GetPersistentId()], listener);
+    }
+    if (ret == WMError::WM_OK) {
+        UpdateRectChangeListenerRegisterStatus();
+    }
+    return ret;
 }
 
 template<typename T>
@@ -4329,15 +4383,7 @@ void WindowSessionImpl::RecoverSessionListener()
             SingletonContainer::Get<WindowAdapter>().UpdateSessionOcclusionStateListener(persistentId, true);
         }
     }
-    {
-        std::lock_guard<std::mutex> lockListener(windowRectChangeListenerMutex_);
-        if (windowRectChangeListeners_.find(persistentId) != windowRectChangeListeners_.end() &&
-            !windowRectChangeListeners_[persistentId].empty()) {
-            if (auto hostSession = GetHostSession()) {
-                hostSession->UpdateRectChangeListenerRegistered(true);
-            }
-        }
-    }
+    UpdateRectChangeListenerRegisterStatus();
     {
         std::lock_guard<std::mutex> lockListener(windowRotationChangeListenerMutex_);
         if (windowRotationChangeListeners_.find(persistentId) != windowRotationChangeListeners_.end() &&
@@ -6763,22 +6809,30 @@ bool WindowSessionImpl::FilterPointerEvent(const std::shared_ptr<MMI::PointerEve
     auto sourceType = pointerEvent->GetSourceType();
     auto action = pointerEvent->GetPointerAction();
     if (sourceType == OHOS::MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN) {
-        std::lock_guard<std::mutex> lock(touchEventFilterMutex_);
-        if (touchEventFilter_ == nullptr) {
-            TLOGD(WmsLogTag::WMS_INPUT_KEY_FLOW, "touch event filter null");
-            return false;
+        TouchEventFilterFunc touchEventFilter = nullptr;
+        {
+            std::lock_guard<std::mutex> lock(touchEventFilterMutex_);
+            if (touchEventFilter_ == nullptr) {
+                TLOGD(WmsLogTag::WMS_INPUT_KEY_FLOW, "touch event filter null");
+                return false;
+            }
+            touchEventFilter = touchEventFilter_;
         }
-        isFiltered = touchEventFilter_(*pointerEvent.get());
+        isFiltered = touchEventFilter(*pointerEvent.get());
     } else if (sourceType == OHOS::MMI::PointerEvent::SOURCE_TYPE_MOUSE &&
                (action != OHOS::MMI::PointerEvent::POINTER_ACTION_AXIS_BEGIN &&
                 action != OHOS::MMI::PointerEvent::POINTER_ACTION_AXIS_UPDATE &&
                 action != OHOS::MMI::PointerEvent::POINTER_ACTION_AXIS_END)) {
-        std::lock_guard<std::mutex> lock(mouseEventFilterMutex_);
-        if (mouseEventFilter_ == nullptr) {
-            TLOGD(WmsLogTag::WMS_INPUT_KEY_FLOW, "mouse event filter null");
-            return false;
+        MouseEventFilterFunc mouseEventFilter = nullptr;
+        {
+            std::lock_guard<std::mutex> lock(mouseEventFilterMutex_);
+            if (mouseEventFilter_ == nullptr) {
+                TLOGD(WmsLogTag::WMS_INPUT_KEY_FLOW, "mouse event filter null");
+                return false;
+            }
+            mouseEventFilter = mouseEventFilter_;
         }
-        isFiltered = mouseEventFilter_(*pointerEvent.get());
+        isFiltered = mouseEventFilter(*pointerEvent.get());
     }
     if (isFiltered) {
         if (action == MMI::PointerEvent::POINTER_ACTION_DOWN ||
