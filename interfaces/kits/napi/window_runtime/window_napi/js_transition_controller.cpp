@@ -113,7 +113,7 @@ napi_value JsTransitionContext::OnCompleteTransition(napi_env env, napi_callback
     }
     if (ret != WMError::WM_OK) {
         return NapiThrowError(env, WM_JS_TO_ERROR_CODE_MAP.at(ret),
-            "[window][completeTransition]msg: " + JsErrUtils::GetErrorMsg(ret));
+            "[window][completeTransition]msg: " + std::to_string(static_cast<uint32_t>(ret)));
     }
     WLOGI("Window [%{public}u, %{public}s] CompleteTransition %{public}d end",
         window->GetWindowId(), window->GetWindowName().c_str(), transitionCompleted);
