@@ -137,7 +137,7 @@ napi_value JsWindow::ShowWithAnimation(napi_env env, napi_callback_info info)
     if (me != nullptr) {
         return me->OnShowWithAnimation(env, info);
     }
-    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, 
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
         "[window][showWithAnimation]msg: window is nullptr.");
 }
 
@@ -169,7 +169,7 @@ napi_value JsWindow::HideWithAnimation(napi_env env, napi_callback_info info)
     if (me != nullptr) {
         return me->OnHideWithAnimation(env, info);
     }
-    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, 
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
         "[window][hideWithAnimation]msg: window is nullptr.");
 }
 
@@ -706,7 +706,7 @@ napi_value JsWindow::SetPreferredOrientation(napi_env env, napi_callback_info in
     if (me != nullptr) {
         return me->OnSetPreferredOrientation(env, info);
     }
-    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, 
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
         "[window][setPreferredOrientation]msg: window is nullptr.");
 }
 
@@ -717,7 +717,7 @@ napi_value JsWindow::GetPreferredOrientation(napi_env env, napi_callback_info in
     if (me != nullptr) {
         return me->OnGetPreferredOrientation(env, info);
     }
-    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, 
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
         "[window][getPreferredOrientation]msg: window is nullptr.");
 }
 
@@ -799,7 +799,7 @@ napi_value JsWindow::Opacity(napi_env env, napi_callback_info info)
     if (me != nullptr) {
         return me->OnOpacity(env, info);
     }
-    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, 
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
         "[window][opacity]msg: window is nullptr.");
 }
 
@@ -810,7 +810,7 @@ napi_value JsWindow::Scale(napi_env env, napi_callback_info info)
     if (me != nullptr) {
         return me->OnScale(env, info);
     }
-    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, 
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
         "[window][scale]msg: window is nullptr.");
 }
 
@@ -821,7 +821,7 @@ napi_value JsWindow::Rotate(napi_env env, napi_callback_info info)
     if (me != nullptr) {
         return me->OnRotate(env, info);
     }
-    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, 
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
         "[window][rotate]msg: window is nullptr.");
 }
 
@@ -832,7 +832,7 @@ napi_value JsWindow::Translate(napi_env env, napi_callback_info info)
     if (me != nullptr) {
         return me->OnTranslate(env, info);
     }
-    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, 
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
         "[window][translate]msg: window is nullptr.");
 }
 
@@ -843,7 +843,7 @@ napi_value JsWindow::GetTransitionController(napi_env env, napi_callback_info in
     if (me != nullptr) {
         return me->OnGetTransitionController(env, info);
     }
-    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, 
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
         "[window][getTransitionController]msg: window is nullptr.");
 }
 
@@ -854,7 +854,7 @@ napi_value JsWindow::SetCornerRadius(napi_env env, napi_callback_info info)
     if (me != nullptr) {
         return me->OnSetCornerRadius(env, info);
     }
-    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, 
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
         "[window][setCornerRadius]msg: window is nullptr.");
 }
 
@@ -865,7 +865,7 @@ napi_value JsWindow::SetWindowCornerRadius(napi_env env, napi_callback_info info
     if (me != nullptr) {
         return me->OnSetWindowCornerRadius(env, info);
     }
-    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, 
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
         "[window][setWindowCornerRadius]msg: window is nullptr.");
 }
 
@@ -876,7 +876,7 @@ napi_value JsWindow::GetWindowCornerRadius(napi_env env, napi_callback_info info
     if (me != nullptr) {
         return me->OnGetWindowCornerRadius(env, info);
     }
-    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, 
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
         "[window][getWindowCornerRadius]msg: window is nullptr.");
 }
 
@@ -887,7 +887,7 @@ napi_value JsWindow::SetShadow(napi_env env, napi_callback_info info)
     if (me != nullptr) {
         return me->OnSetShadow(env, info);
     }
-    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, 
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
         "[window][setShadow]msg: Window is nullptr.");
 }
 
@@ -898,7 +898,7 @@ napi_value JsWindow::SetWindowShadowRadius(napi_env env, napi_callback_info info
     if (me != nullptr) {
         return me->OnSetWindowShadowRadius(env, info);
     }
-    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, 
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
         "[window][setWindowShadowRadius]msg: window is nullptr.");
 }
 
@@ -920,7 +920,7 @@ napi_value JsWindow::SetBackdropBlur(napi_env env, napi_callback_info info)
     if (me != nullptr) {
         return me->OnSetBackdropBlur(env, info);
     }
-    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, 
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
         "[window][setBackdropBlur]msg: window is nullptr.");
 }
 
@@ -931,7 +931,7 @@ napi_value JsWindow::SetBackdropBlurStyle(napi_env env, napi_callback_info info)
     if (me != nullptr) {
         return me->OnSetBackdropBlurStyle(env, info);
     }
-    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, 
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
         "[window][setBackdropBlurStyle]msg: window is nullptr.");
 }
 
@@ -1080,7 +1080,7 @@ napi_value JsWindow::SetWindowTransitionAnimation(napi_env env, napi_callback_in
     if (me != nullptr) {
         return me->OnSetWindowTransitionAnimation(env, info);
     }
-    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, 
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
         "[window][setWindowTransitionAnimation]msg: window is nullptr.");}
 
 napi_value JsWindow::GetWindowTransitionAnimation(napi_env env, napi_callback_info info)
@@ -1090,7 +1090,7 @@ napi_value JsWindow::GetWindowTransitionAnimation(napi_env env, napi_callback_in
     if (me != nullptr) {
         return me->OnGetWindowTransitionAnimation(env, info);
     }
-    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, 
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
         "[window][getWindowTransitionAnimation]msg: window is nullptr.");
 }
 
@@ -1539,14 +1539,14 @@ napi_value JsWindow::OnShowWithAnimation(napi_env env, napi_callback_info info)
     std::shared_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, lastParam, &result);
     auto asyncTask = [weakToken, errCode, where, env, task = napiAsyncTask] {
         if (errCode != WmErrorCode::WM_OK) {
-            task->Reject(env, JsErrUtils::CreateJsError(env, errCode, 
+            task->Reject(env, JsErrUtils::CreateJsError(env, errCode,
                 "[window][showWithAnimation]msg: window Type is not supported or window's state is abnormal."));
             return;
         }
         auto weakWindow = weakToken.promote();
         if (weakWindow == nullptr) {
             TLOGNE(WmsLogTag::WMS_LIFE, "window is nullptr");
-            task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, 
+            task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
                 "[window][showWithAnimation]msg: window is nullptr."));
             return;
         }
@@ -1738,14 +1738,14 @@ napi_value JsWindow::OnHideWithAnimation(napi_env env, napi_callback_info info)
     std::shared_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, lastParam, &result);
     auto asyncTask = [weakToken, errCode, where, env, task = napiAsyncTask] {
         if (errCode != WmErrorCode::WM_OK) {
-            task->Reject(env, JsErrUtils::CreateJsError(env, errCode, 
+            task->Reject(env, JsErrUtils::CreateJsError(env, errCode,
                 "[window][hideWithAnimation]msg: window Type is not supported or window's state is abnormal."));
             return;
         }
         auto weakWindow = weakToken.promote();
         if (weakWindow == nullptr) {
             TLOGNE(WmsLogTag::WMS_LIFE, "window is nullptr");
-            task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, 
+            task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
                 "[window][hideWithAnimation]msg: window is nullptr."));
             return;
         }
@@ -4020,18 +4020,18 @@ napi_value JsWindow::OnSetPreferredOrientation(napi_env env, napi_callback_info 
     if (argc < 1) { // 1: params num
         TLOGE(WmsLogTag::WMS_ROTATION, "Argc is invalid: %{public}zu", argc);
         errCode = WmErrorCode::WM_ERROR_INVALID_PARAM;
-        errMsg += "Argc is invalid."
+        errMsg += "Argc is invalid.";
     } else {
         if (argv[0] == nullptr) {
             errCode = WmErrorCode::WM_ERROR_INVALID_PARAM;
-            errMsg += "Failed to convert parameter to Orientation."
+            errMsg += "Failed to convert parameter to Orientation.";
             TLOGE(WmsLogTag::WMS_ROTATION, "Failed to convert parameter to Orientation");
         } else {
             uint32_t resultValue = 0;
             if (errCode == WmErrorCode::WM_OK && !ConvertFromJsValue(env, argv[0], resultValue)) {
                 TLOGE(WmsLogTag::WMS_ROTATION, "Failed to convert parameter to orientation");
                 errCode = WmErrorCode::WM_ERROR_INVALID_PARAM;
-                errMsg += "Failed to convert parameter to orientation."
+                errMsg += "Failed to convert parameter to orientation.";
             }
             auto apiOrientation = static_cast<ApiOrientation>(resultValue);
             if (apiOrientation < ApiOrientation::BEGIN ||
@@ -4039,7 +4039,7 @@ napi_value JsWindow::OnSetPreferredOrientation(napi_env env, napi_callback_info 
                 TLOGE(WmsLogTag::WMS_ROTATION, "Orientation %{public}u invalid!",
                     static_cast<uint32_t>(apiOrientation));
                 errCode = WmErrorCode::WM_ERROR_INVALID_PARAM;
-                errMsg += "Orientation invalid!"
+                errMsg += "Orientation invalid!";
             } else {
                 requestedOrientation = JS_TO_NATIVE_ORIENTATION_MAP.at(apiOrientation);
             }
@@ -4092,7 +4092,7 @@ napi_value JsWindow::OnGetPreferredOrientation(napi_env env, napi_callback_info 
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc >= 1) {
         TLOGE(WmsLogTag::WMS_ROTATION, "Argc is invalid: %{public}zu, expect zero params", argc);
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][getPreferredOrientation]msg: Argc is invalid, expect zero params.");
     }
     if (windowToken_ == nullptr) {
@@ -6147,34 +6147,34 @@ napi_value JsWindow::OnOpacity(napi_env env, napi_callback_info info)
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc < 1) {
         WLOGFE("Argc is invalid: %{public}zu", argc);
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][opacity]msg: argc is invalid.");
     }
     if (windowToken_ == nullptr) {
         WLOGFE("WindowToken_ is nullptr");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
             "[window][opacity]msg: WindowToken_ is nullptr.");
     }
     if (!WindowHelper::IsSystemWindow(windowToken_->GetType())) {
         WLOGFE("Opacity is not allowed since window is not system window");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING,
             "[window][opacity]msg: Opacity is not allowed since window is not system window.");
     }
     napi_value nativeVal = argv[0];
     if (nativeVal == nullptr) {
         WLOGFE("Failed to convert parameter to alpha");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][opacity]msg: Failed to convert parameter to alpha.");
     }
     double alpha = 0.0;
     napi_status statusCode = napi_get_value_double(env, nativeVal, &alpha);
     if (statusCode != napi_ok) {
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][opacity]msg: Failed to convert parameter to alpha.");
     }
     if (MathHelper::LessNotEqual(alpha, 0.0) || MathHelper::GreatNotEqual(alpha, 1.0)) {
         WLOGFE("alpha should greater than 0 or smaller than 1.0");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][opacity]msg: alpha should greater than 0 or smaller than 1.0");
     }
 
@@ -6238,7 +6238,7 @@ napi_value JsWindow::OnScale(napi_env env, napi_callback_info info)
 {
     if (!Permission::IsSystemCalling()) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "not system app, permission denied!");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_NOT_SYSTEM_APP, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_NOT_SYSTEM_APP,
             "[window][scale]msg: not system app, permission denied!");
     }
 
@@ -6247,29 +6247,29 @@ napi_value JsWindow::OnScale(napi_env env, napi_callback_info info)
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc < 1) {
         WLOGFE("Argc is invalid: %{public}zu", argc);
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][scale]msg: Argc is invalid.");
     }
     if (windowToken_ == nullptr) {
         WLOGFE("WindowToken_ is nullptr");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
             "[window][scale]msg: WindowToken_ is nullptr.");
     }
     if (!WindowHelper::IsSystemWindow(windowToken_->GetType())) {
         WLOGFE("Scale is not allowed since window is not system window");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING,
             "[window][scale]msg: Scale is not allowed since window is not system window");
     }
     napi_value nativeObj = argv[0];
     if (nativeObj == nullptr) {
         WLOGFE("Failed to convert object to ScaleOptions");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][scale]msg: Failed to convert object to ScaleOptions");
     }
     auto trans = windowToken_->GetTransform();
     if (!ParseScaleOption(env, nativeObj, trans)) {
         WLOGFE(" PivotX or PivotY should between 0.0 ~ 1.0, scale should greater than 0.0");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][scale]msg: PivotX or PivotY should between 0.0 ~ 1.0, scale should greater than 0.0");
     }
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->SetTransform(trans));
@@ -6315,7 +6315,7 @@ napi_value JsWindow::OnRotate(napi_env env, napi_callback_info info)
 {
     if (!Permission::IsSystemCalling()) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "not system app, permission denied!");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_NOT_SYSTEM_APP, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_NOT_SYSTEM_APP,
             "[window][rotate]msg: not system app, permission denied!");
     }
 
@@ -6324,30 +6324,30 @@ napi_value JsWindow::OnRotate(napi_env env, napi_callback_info info)
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc < 1) {
         WLOGFE("Argc is invalid: %{public}zu", argc);
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][rotate]msg: Argc is invalid.");
     }
     if (windowToken_ == nullptr) {
         WLOGFE("WindowToken_ is nullptr");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
             "[window][rotate]msg: WindowToken_ is nullptr.");
     }
     if (!WindowHelper::IsSystemWindow(windowToken_->GetType())) {
         WLOGFE("Rotate is not allowed since window is not system window");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING,
             "[window][rotate]msg: Rotate is not allowed since window is not system window");
     }
     napi_value nativeObj = argv[0];
     if (nativeObj == nullptr) {
         WLOGFE("Failed to convert object to RotateOptions");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][rotate]msg: Failed to convert object to RotateOptions");
     }
     // cannot use sync task since next transform base on current transform
     auto trans = windowToken_->GetTransform();
     if (!ParseRotateOption(env, nativeObj, trans)) {
         WLOGFE(" PivotX or PivotY should between 0.0 ~ 1.0");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][rotate]msg: PivotX or PivotY should between 0.0 ~ 1.0");
     }
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->SetTransform(trans));
@@ -6381,7 +6381,7 @@ napi_value JsWindow::OnTranslate(napi_env env, napi_callback_info info)
 {
     if (!Permission::IsSystemCalling()) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "not system app, permission denied!");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_NOT_SYSTEM_APP, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_NOT_SYSTEM_APP,
             "[window][translate]msg: not system app, permission denied!");
     }
 
@@ -6390,28 +6390,28 @@ napi_value JsWindow::OnTranslate(napi_env env, napi_callback_info info)
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc < 1) {
         WLOGFE("Argc is invalid: %{public}zu", argc);
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][translate]msg: Argc is invalid.");
     }
     if (windowToken_ == nullptr) {
         WLOGFE("WindowToken_ is nullptr");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
             "[window][translate]msg: WindowToken_ is nullptr");
     }
     if (!WindowHelper::IsSystemWindow(windowToken_->GetType())) {
         WLOGFE("Translate is not allowed since window is not system window");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING,
             "[window][translate]msg: Translate is not allowed since window is not system window");
     }
     napi_value nativeObj = argv[0];
     if (nativeObj == nullptr) {
         WLOGFE("Failed to convert object to TranslateOptions");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][translate]msg: Failed to convert object to TranslateOptions");
     }
     auto trans = windowToken_->GetTransform();
     if (!ParseTranslateOption(env, nativeObj, trans)) {
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][translate]msg: parse param with error");
     }
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->SetTransform(trans));
@@ -6474,18 +6474,18 @@ napi_value JsWindow::OnGetTransitionController(napi_env env, napi_callback_info 
 {
     if (!Permission::IsSystemCalling()) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "not system app, permission denied!");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_NOT_SYSTEM_APP, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_NOT_SYSTEM_APP,
             "[window][getTransitionController]msg: not system app, permission denied!");
     }
 
     if (windowToken_ == nullptr) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "windowToken is nullptr");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
             "[window][getTransitionController]msg: windowToken is nullptr");
     }
     if (!WindowHelper::IsSystemWindow(windowToken_->GetType())) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "Unexpected window type:%{public}d", windowToken_->GetType());
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING,
             "[window][getTransitionController]msg: Unexpected window type.");
     }
     if (jsTransControllerObj_ == nullptr || jsTransControllerObj_->GetNapiValue() == nullptr) {
@@ -6493,8 +6493,8 @@ napi_value JsWindow::OnGetTransitionController(napi_env env, napi_callback_info 
         if (ret != WmErrorCode::WM_OK) {
             TLOGE(WmsLogTag::WMS_SYSTEM, "CreateTransitionController failed, error code:%{public}d", ret);
             napi_throw(env, JsErrUtils::CreateJsError(env, ret,
-                "[window][getTransitionController] CreateTransitionController failed, error code: " + 
-                std::to_string(ret)));
+                "[window][getTransitionController] CreateTransitionController failed, error code: " +
+                std::to_string(static_cast<int32_t>(ret))));
         }
     }
     return jsTransControllerObj_ == nullptr ? nullptr : jsTransControllerObj_->GetNapiValue();
@@ -6504,7 +6504,7 @@ napi_value JsWindow::OnSetCornerRadius(napi_env env, napi_callback_info info)
 {
     if (!Permission::IsSystemCalling() && !Permission::IsStartByHdcd()) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "Permission denied!");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_NOT_SYSTEM_APP, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_NOT_SYSTEM_APP,
             "[window][setCornerRadius]msg: Permission denied.");
     }
 
@@ -6518,30 +6518,30 @@ napi_value JsWindow::OnSetCornerRadius(napi_env env, napi_callback_info info)
     }
     if (windowToken_ == nullptr) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "windowToken is nullptr");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
             "[window][setCornerRadius]msg: windowToken is nullptr");
     }
     if (!WindowHelper::IsSystemWindow(windowToken_->GetType())) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "Unexpected window type:%{public}d", windowToken_->GetType());
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING,
             "[window][setCornerRadius]msg: Unexpected window type.");
     }
     napi_value nativeVal = argv[0];
     if (nativeVal == nullptr) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "Invalid radius due to nativeVal is nullptr");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][setCornerRadius]msg: Invalid radius due to nativeVal is nullptr.");
     }
     double radius = 0.0;
     napi_status statusCode = napi_get_value_double(env, nativeVal, &radius);
     if (statusCode != napi_ok) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "napi get radius value failed");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][setCornerRadius]msg: napi get radius value failed");
     }
     if (MathHelper::LessNotEqual(radius, 0.0)) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "Invalid radius:%{public}f", radius);
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][setCornerRadius]msg: radius is less than zero.");
     }
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->SetCornerRadius(radius));
@@ -6561,19 +6561,19 @@ napi_value JsWindow::OnSetWindowCornerRadius(napi_env env, napi_callback_info in
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc != ARG_COUNT_ONE) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Argc is invalid: %{public}zu", argc);
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][setWindowCornerRadius]msg: argc is invalid.");
     }
     double radius = 0.0;
     if (!ConvertFromJsValue(env, argv[INDEX_ZERO], radius)) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Failed to convert parameter to radius");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][setWindowCornerRadius]msg: Failed to convert parameter to radius.");
     }
     float cornerRadius = static_cast<float>(radius);
     if (MathHelper::LessNotEqual(cornerRadius, 0.0f)) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "The corner radius is less than zero.");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][setWindowCornerRadius]msg: The corner radius is less than zero.");
     }
 
@@ -6615,7 +6615,7 @@ napi_value JsWindow::OnGetWindowCornerRadius(napi_env env, napi_callback_info in
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc > ARG_COUNT_ZERO) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Argc is invalid: %{public}zu", argc);
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][getWindowCornerRadius]msg:argc is invalid.");
     }
     if (windowToken_ == nullptr) {
@@ -6625,7 +6625,7 @@ napi_value JsWindow::OnGetWindowCornerRadius(napi_env env, napi_callback_info in
     }
     if (!WindowHelper::IsFloatOrSubWindow(windowToken_->GetType())) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "This is not sub window or float window.");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING,
             "[window][getWindowCornerRadius]msg:This is not sub window or float window.");
     }
 
@@ -6656,7 +6656,7 @@ napi_value JsWindow::OnSetShadow(napi_env env, napi_callback_info info)
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
 
     if (argc < 1) { // 1: min param num
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][setShadow]msg: no param.");
     }
     if (windowToken_ == nullptr) {
@@ -6664,21 +6664,21 @@ napi_value JsWindow::OnSetShadow(napi_env env, napi_callback_info info)
     }
     if (!WindowHelper::IsSystemWindow(windowToken_->GetType()) &&
         !WindowHelper::IsSubWindow(windowToken_->GetType())) {
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING,
             "[window][setShadow]msg: unsupported window type.");
     }
 
     if (argv[0] == nullptr) {
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][setShadow]msg: param is null.");
     }
     napi_status statusCode = napi_get_value_double(env, argv[0], &radius);
     if (statusCode != napi_ok) {
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
-            "[window][setShadow]msg: set failed: " + std::to_string(statusCode));
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][setShadow]msg: set failed: " + std::to_string(static_cast<int32_t>(statusCode)));
     }
     if (MathHelper::LessNotEqual(radius, 0.0)) {
-        return NapiThrowError(env,  WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env,  WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][setShadow]msg: radius is less than zero.");
     }
     ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->SetShadowRadius(radius));
@@ -6687,7 +6687,7 @@ napi_value JsWindow::OnSetShadow(napi_env env, napi_callback_info info)
 
     ParseShadowOptionalParameters(ret, shadowsInfo, env, argv, argc);
     if (ret != WmErrorCode::WM_OK) {
-        napi_throw(env, JsErrUtils::CreateJsError(env, ret, 
+        napi_throw(env, JsErrUtils::CreateJsError(env, ret,
             "[window][setShadow]msg: set failed."));
     }
 
@@ -6737,7 +6737,7 @@ napi_value JsWindow::OnSetWindowShadowRadius(napi_env env, napi_callback_info in
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc != ARG_COUNT_ONE) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Argc is invalid: %{public}zu", argc);
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][setWindowShadowRadius]msg:argc is invalid.");
     }
     if (windowToken_ == nullptr) {
@@ -6747,14 +6747,14 @@ napi_value JsWindow::OnSetWindowShadowRadius(napi_env env, napi_callback_info in
     }
     if (!WindowHelper::IsFloatOrSubWindow(windowToken_->GetType())) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "This is not sub window or float window.");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING,
             "[window][setWindowShadowRadius]msg: This is not sub window or float window.");
     }
 
     double result = 0.0;
     if (!ConvertFromJsValue(env, argv[INDEX_ZERO], result)) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Napi get radius value failed.");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][setWindowShadowRadius]msg: Napi get radius value failed.");
     }
     float radius = static_cast<float>(result);
@@ -6789,45 +6789,45 @@ napi_value JsWindow::OnSetBlur(napi_env env, napi_callback_info info)
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc < 1) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "Argc is invalid: %{public}zu", argc);
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][setBlur]msg: argc is invalid.");
     }
     if (windowToken_ == nullptr) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "windowToken is nullptr");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
             "[window][setBlur]msg: windowToken is nullptr.");
     }
     if (!WindowHelper::IsSystemWindow(windowToken_->GetType())) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "Unexpected window type:%{public}d", windowToken_->GetType());
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING,
             "[window][setBlur]msg: unexpected window type.");
     }
     napi_value nativeVal = argv[0];
     if (nativeVal == nullptr) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "nativeVal is nullptr");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][setBlur]msg: nativeVal is nullptr.");
     }
     double radius = 0.0;
     napi_status statusCode = napi_get_value_double(env, nativeVal, &radius);
     if (statusCode != napi_ok) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "napi get radius value failed");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][setBlur]msg: napi get radius value failed.");
     }
     if (MathHelper::LessNotEqual(radius, 0.0)) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "Invalid radius:%{public}f", radius);
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][setBlur]msg: Invalid radius.");
     }
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->SetBlur(radius));
     if (ret != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "failed:%{public}d", ret);
-        return NapiThrowError(env, ret, 
-            "[window][setBlur]msg: opereate fail: " + std::to_string(ret));
+        return NapiThrowError(env, ret,
+            "[window][setBlur]msg: opereate fail: " + std::to_string(static_cast<int32_t>(ret)));
     }
     TLOGI(WmsLogTag::WMS_SYSTEM, "end, window [%{public}u, %{public}s] radius=%{public}f",
-        windowToken_->6543Id(), windowToken_->GetWindowName().c_str(), radius);
+        windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str(), radius);
     return NapiGetUndefined(env);
 }
 
@@ -6838,42 +6838,42 @@ napi_value JsWindow::OnSetBackdropBlur(napi_env env, napi_callback_info info)
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc < 1) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "Argc is invalid: %{public}zu", argc);
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][setBackdropBlur]msg:argc is invalid");
     }
     if (windowToken_ == nullptr) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "windowToken is nullptr");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
             "[window][setBackdropBlur]msg: windowToken is nullptr.");
     }
     if (!WindowHelper::IsSystemWindow(windowToken_->GetType())) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "Unexpected window type:%{public}d", windowToken_->GetType());
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING,
             "[window][setBackdropBlur]msg: unexpected window type.");
     }
     napi_value nativeVal = argv[0];
     if (nativeVal == nullptr) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "Invalid radius due to nativeVal is nullptr");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][setBackdropBlur]msg: Invalid radius due to nativeVal is nullptr.");
     }
     double radius = 0.0;
     napi_status statusCode = napi_get_value_double(env, nativeVal, &radius);
     if (statusCode != napi_ok) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "napi get radius value failed");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][setBackdropBlur]msg: napi get radius value failed.");
     }
     if (MathHelper::LessNotEqual(radius, 0.0)) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "Invalid radius:%{public}f", radius);
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][setBackdropBlur]msg: Invalid radius.");
     }
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->SetBackdropBlur(radius));
     if (ret != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "failed:%{public}d", ret);
-        return NapiThrowError(env, ret, 
-            "[window][setBackdropBlur]msg: operate failed: " + std::to_string(ret));
+        return NapiThrowError(env, ret,
+            "[window][setBackdropBlur]msg: operate failed: " + std::to_string(static_cast<int32_t>(ret)));
     }
     TLOGI(WmsLogTag::WMS_SYSTEM, "Window [%{public}u, %{public}s] set success, radius=%{public}f",
         windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str(), radius);
@@ -6887,42 +6887,43 @@ napi_value JsWindow::OnSetBackdropBlurStyle(napi_env env, napi_callback_info inf
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc < 1) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "Argc is invalid: %{public}zu", argc);
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][setBackdropBlurStyle]msg: Argc is invalid.");
     }
     if (windowToken_ == nullptr) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "windowToken is nullptr");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
             "[window][setBackdropBlurStyle]msg: windowToken is nullptr.");
     }
     if (!WindowHelper::IsSystemWindow(windowToken_->GetType())) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "Unexpected window type:%{public}d", windowToken_->GetType());
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING,
             "[window][setBackdropBlurStyle]msg: Unexpected window type.");
     }
 
     napi_value nativeMode = argv[0];
     if (nativeMode == nullptr) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "nativeMode is nullptr");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][setBackdropBlurStyle]msg: nativeMode is nullptr.");
     }
     uint32_t resultValue = 0;
     napi_status statusCode = napi_get_value_uint32(env, nativeMode, &resultValue);
     if (statusCode != napi_ok) {
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
-            "[window][setBackdropBlurStyle]msg: set failed: " + std::to_string(statusCode));
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][setBackdropBlurStyle]msg: set failed: " + std::to_string(static_cast<int32_t>(statusCode)));
     }
     if (resultValue > static_cast<uint32_t>(WindowBlurStyle::WINDOW_BLUR_THICK)) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "Invalid window blur style:%{public}u", resultValue);
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][setBackdropBlurStyle]msg: Invalid window blur style.");
     }
     WindowBlurStyle style = static_cast<WindowBlurStyle>(resultValue);
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->SetBackdropBlurStyle(style));
     if (ret != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "set failed: %{public}d", ret);
-        return NapiThrowError(env, ret, "[window][setBackdropBlurStyle]msg: " + std::to_string(ret));
+        return NapiThrowError(env, ret, "[window][setBackdropBlurStyle]msg: " +
+			std::to_string(static_cast<int32_t>(ret)));
     }
 
     TLOGI(WmsLogTag::WMS_SYSTEM, "Window [%{public}u, %{public}s] set success, style=%{public}u",
@@ -7884,7 +7885,7 @@ napi_value JsWindow::OnSetWindowTransitionAnimation(napi_env env, napi_callback_
 {
     if (windowToken_ == nullptr) {
         TLOGE(WmsLogTag::WMS_ANIMATION, "Window instance not exist");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
             "[window][setWindowTransitionAnimation]msg: Window instance not exist");
     }
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->IsTransitionAnimationSupported());
@@ -7896,20 +7897,20 @@ napi_value JsWindow::OnSetWindowTransitionAnimation(napi_env env, napi_callback_
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc != ARG_COUNT_TWO) {
         TLOGE(WmsLogTag::WMS_ANIMATION, "Argc is invalid: %{public}zu", argc);
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][setWindowTransitionAnimation]msg: Argc is invalid.");
     }
     uint32_t type = 0;
     if (!ConvertFromJsValue(env, argv[INDEX_ZERO], type) || type >= static_cast<uint32_t>(WindowTransitionType::END)) {
         TLOGE(WmsLogTag::WMS_ANIMATION, "Failed to convert parameter to type");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_ILLEGAL_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_ILLEGAL_PARAM,
             "[window][setWindowTransitionAnimation]msg: Failed to convert parameter to type");
     }
     TransitionAnimation animation;
     WmErrorCode convertResult = WmErrorCode::WM_OK;
     if (!ConvertTransitionAnimationFromJsValue(env, argv[INDEX_ONE], animation, convertResult)) {
         TLOGE(WmsLogTag::WMS_ANIMATION, "Failed to convert parameter to animation");
-        return NapiThrowError(env, convertResult, 
+        return NapiThrowError(env, convertResult,
             "[window][setWindowTransitionAnimation]msg: Failed to convert parameter to animation");
     }
     const char* const where = __func__;
@@ -7957,13 +7958,13 @@ napi_value JsWindow::OnGetWindowTransitionAnimation(napi_env env, napi_callback_
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc != ARG_COUNT_ONE) {
         TLOGE(WmsLogTag::WMS_ANIMATION, "Argc is invalid: %{public}zu", argc);
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][getWindowTransitionAnimation]msg: Argc is invalid.");
     }
     WindowTransitionType type = WindowTransitionType::DESTROY;
     if (!ConvertFromJsValue(env, argv[INDEX_ZERO], type) || type >= WindowTransitionType::END) {
         TLOGE(WmsLogTag::WMS_ANIMATION, "Failed to convert parameter to type");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, 
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][getWindowTransitionAnimation]msg: Failed to convert parameter to type.");
     }
     napi_value result = ConvertTransitionAnimationToJsValue(env, windowToken_->GetWindowTransitionAnimation(type));
