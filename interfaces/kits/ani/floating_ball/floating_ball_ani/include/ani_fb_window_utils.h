@@ -35,6 +35,8 @@ namespace Rosen {
     int32_t GetContextPtr(ani_env* env, ani_object floatingBallConfigurations, void*& contextPtr);
     bool IsInstanceOf(ani_env* env, ani_object obj, const char* className);
     ani_status CallAniFunctionVoid(ani_env* env, const char* ns, const char* fn, const char* signature, ...);
+    ani_status GetAniString(ani_env* env, const std::string& str, ani_string* result);
+    ani_object CreateAniUndefined(ani_env* env);
     }
 }
 #endif // ANI_FB_WINDOW_UTILS_H
