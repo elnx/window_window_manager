@@ -674,7 +674,9 @@ int SessionStub::HandleTitleAndDockHoverShowChange(MessageParcel& data, MessageP
 
 int SessionStub::HandleRestoreMainWindow(MessageParcel& data, MessageParcel& reply)
 {
-    OnRestoreMainWindow();
+    uint32_t errCode = static_cast<uint32_t>(OnRestoreMainWindow());
+    TLOGD(WmsLogTag::WMS_MAIN, "Handle restore main window readResult: %{public}u", errCode);
+    reply.WriteUint32(errCode);
     return ERR_NONE;
 }
 
