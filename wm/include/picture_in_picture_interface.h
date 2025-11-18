@@ -17,6 +17,7 @@
 #define OHOS_PICTURE_IN_PICTURE_INTERFACE_H
 
 #include "napi/native_api.h"
+#include "native_engine/native_reference.h"
 #include "wm_common.h"
 
 namespace OHOS {
