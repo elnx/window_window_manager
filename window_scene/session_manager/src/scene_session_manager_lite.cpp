@@ -360,6 +360,36 @@ WMError SceneSessionManagerLite::UnregisterSessionLifecycleListener(const sptr<I
     return SceneSessionManager::GetInstance().UnregisterSessionLifecycleListener(listener);
 }
 
+WMError SetGlobalDragResizeType(DragResizeType dragResizeType)
+{
+    TLOGI(WmsLogTag::WMS_LAYOUT_PC, "in");
+    return SceneSessionManager::GetInstance().SetGlobalDragResizeType(dragResizeType);
+}
+
+WMError GetGlobalDragResizeType(DragResizeType& dragResizeType)
+{
+    TLOGI(WmsLogTag::WMS_LAYOUT_PC, "in");
+    return SceneSessionManager::GetInstance().GetGlobalDragResizeType(dragResizeType);
+}
+
+WMError SetAppDragResizeType(const std::string& bundleName, DragResizeType dragResizeType)
+{
+    TLOGI(WmsLogTag::WMS_LAYOUT_PC, "in");
+    return SceneSessionManager::GetInstance().SetAppDragResizeType(bundleName, dragResizeType);
+}
+
+WMError GetAppDragResizeType(const std::string& bundleName, DragResizeType& dragResizeType)
+{
+    TLOGI(WmsLogTag::WMS_LAYOUT_PC, "in");
+    return SceneSessionManager::GetInstance().GetAppDragResizeType(bundleName, dragResizeType);
+}
+
+WMError SetAppKeyFramePolicy(const std::string& bundleName, const KeyFramePolicy& keyFramePolicy)
+{
+    TLOGI(WmsLogTag::WMS_LAYOUT_PC, "in");
+    return SceneSessionManager::GetInstance().SetAppKeyFramePolicy(bundleName, dragResizeType);
+}
+
 WMError SceneSessionManagerLite::ListWindowInfo(const WindowInfoOption& windowInfoOption,
     std::vector<sptr<WindowInfo>>& infos)
 {
