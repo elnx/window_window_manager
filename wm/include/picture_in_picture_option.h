@@ -18,6 +18,7 @@
 #include <refbase.h>
 #include <string>
 #include "napi/native_api.h"
+#include "native_reference.h"
 #include "wm_common.h"
 #include "xcomponent_controller.h"
 

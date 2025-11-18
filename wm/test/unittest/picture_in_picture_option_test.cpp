@@ -14,6 +14,7 @@
  */
 
 #include <gtest/gtest.h>
+#include "native_reference.h"
 #include "picture_in_picture_option.h"
 #include "wm_common.h"
 using namespace testing;
