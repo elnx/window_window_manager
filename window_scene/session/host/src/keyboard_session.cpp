@@ -274,7 +274,6 @@ bool KeyboardSession::isNeedProcessKeyboardOccupiedAreaInfo(
 
     return !isKeyboardParamsChanged && lastParams != params &&
         session->IsSessionForeground() && isValidAvoidHeight;
-
 }
 
 WSError KeyboardSession::AdjustKeyboardLayout(const KeyboardLayoutParams& params)
