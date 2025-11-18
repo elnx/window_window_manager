@@ -42,7 +42,7 @@ public:
     void OnActionEvent(const std::string& actionEvent, int32_t statusCode) override;
     void OnControlEvent(PiPControlType controlType, PiPControlStatus statusCode) override;
     void OnPipSizeChange(const PiPWindowSize& size) override;
-    void OnPipTypeNodeChange(const napi_ref nodeRef) override;
+    void OnPipTypeNodeChange(const std::shared_ptr<NativeReference> nodeRef) override;
     void OnActiveStatusChange(bool status) override;
 
 private:
