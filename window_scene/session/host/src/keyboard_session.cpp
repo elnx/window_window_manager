@@ -254,12 +254,6 @@ uint32_t KeyboardSession::GetCallingSessionId()
 bool KeyboardSession::isNeedProcessKeyboardOccupiedAreaInfo(
     const KeyboardLayoutParams& params, const KeyboardLayoutParams& lastParams)
 {
-    auto session = wptr(this).promote();
-    if (!session) {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "Keyboard Session is Null!");
-        return false;
-    }
-
     bool isKeyboardParamsChanged = (
         lastParams.LandscapeKeyboardRect_ != params.LandscapeKeyboardRect_ ||
         lastParams.PortraitKeyboardRect_ != params.PortraitKeyboardRect_ ||
@@ -272,8 +266,8 @@ bool KeyboardSession::isNeedProcessKeyboardOccupiedAreaInfo(
         lastParams.landscapeAvoidHeight_ >=0 &&
         lastParams.portraitAvoidHeight_ >= 0);
 
-    return !isKeyboardParamsChanged && lastParams != params &&
-        session->IsSessionForeground() && isValidAvoidHeight;
+    return IsSessionForeground() && lastParams != params &&
+        isKeyboardParamsChanged && isValidAvoidHeight;
 }
 
 WSError KeyboardSession::AdjustKeyboardLayout(const KeyboardLayoutParams& params)
