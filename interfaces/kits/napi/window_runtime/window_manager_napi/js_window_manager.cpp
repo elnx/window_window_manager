@@ -1363,31 +1363,37 @@ napi_value JsWindowManager::OnSetStartWindowBackgroundColor(napi_env env, napi_c
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc != ARGC_THREE) {
         TLOGE(WmsLogTag::WMS_PATTERN, "Argc is invalid: %{public}zu", argc);
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][setStartWindowBackgroundColor]msg: Mandatory parameters are left unspecified");
     }
     constexpr uint32_t maxNameLength = 200;
     std::string moduleName;
     if (!ConvertFromJsValue(env, argv[INDEX_ZERO], moduleName)) {
         TLOGE(WmsLogTag::WMS_PATTERN, "Failed to convert parameter to moduleName");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][setStartWindowBackgroundColor]msg: ModuleName has incorrect parameter types");
     }
     if (moduleName.length() > maxNameLength) {
         TLOGE(WmsLogTag::WMS_PATTERN, "moduleName length out of range");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_ILLEGAL_PARAM);
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_ILLEGAL_PARAM,
+            "[window][setStartWindowBackgroundColor]msg: ModuleName has invalid parameter range");
     }
     std::string abilityName;
     if (!ConvertFromJsValue(env, argv[INDEX_ONE], abilityName)) {
         TLOGE(WmsLogTag::WMS_PATTERN, "Failed to convert parameter to abilityName");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][setStartWindowBackgroundColor]msg: AbilityName has incorrect parameter types");
     }
     if (abilityName.length() > maxNameLength) {
         TLOGE(WmsLogTag::WMS_PATTERN, "abilityName length out of range");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_ILLEGAL_PARAM);
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_ILLEGAL_PARAM,
+            "[window][setStartWindowBackgroundColor]msg: AbilityName has invalid parameter range");
     }
     uint32_t color = 0;
     if (!ParseColorMetrics(env, argv[ARGC_TWO], color)) {
         TLOGE(WmsLogTag::WMS_PATTERN, "Failed to convert parameter to color");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][setStartWindowBackgroundColor]msg: Failed to convert parameter to color");
     }
 
     napi_value result = nullptr;
@@ -1398,12 +1404,14 @@ napi_value JsWindowManager::OnSetStartWindowBackgroundColor(napi_env env, napi_c
         if (ret == WmErrorCode::WM_OK) {
             task->Resolve(env, NapiGetUndefined(env));
         } else {
-            task->Reject(env, JsErrUtils::CreateJsError(env, ret, "setStartWindowBackground failed"));
+            task->Reject(env, JsErrUtils::CreateJsError(env, ret,
+                "[window][setStartWindowBackgroundColor]msg: SetStartWindowBackground failed"));
         }
     };
     if (napi_send_event(env, asyncTask, napi_eprio_high, "OnSetStartWindowBackgroundColor") != napi_status::napi_ok) {
         napiAsyncTask->Reject(env,
-            CreateJsError(env, static_cast<int32_t>(WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY), "send event failed"));
+            JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY,
+                "[window][setStartWindowBackgroundColor]msg: Send event failed"));
     }
     return result;
 }

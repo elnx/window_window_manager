@@ -2648,14 +2648,14 @@ napi_value JsWindow::OnGetWindowPropertiesSync(napi_env env, napi_callback_info 
     if (windowToken_ == nullptr) {
         WLOGFW("window is nullptr or get invalid param");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-            "[window][getWindowProperties]msg: invalid window");
+            "[window][getWindowProperties]msg: The window is not created or destroyed");
     }
     WindowPropertyInfo windowPropertyInfo;
     WMError ret = windowToken_->GetWindowPropertyInfo(windowPropertyInfo);
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "get window properties failed");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-            "[window][getWindowProperties]msg: get property info failed");
+            "[window][getWindowProperties]msg: Get property info failed");
     }
     auto objValue = CreateJsWindowPropertiesObject(env, windowPropertyInfo);
     TLOGNI(WmsLogTag::WMS_ATTRIBUTE, "Get Prop, wid: %{public}u", windowToken_->GetWindowId());
@@ -2663,7 +2663,7 @@ napi_value JsWindow::OnGetWindowPropertiesSync(napi_env env, napi_callback_info 
         return objValue;
     } else {
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-            "[window][getWindowProperties]msg: create window property object failed");
+            "[window][getWindowProperties]msg: Create window property object failed");
     }
 }
 
@@ -3226,7 +3226,8 @@ napi_value JsWindow::OnSetTitleAndDockHoverShown(napi_env env, napi_callback_inf
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc > 2) { // 2: maximum params num
         TLOGE(WmsLogTag::WMS_LAYOUT_PC, "Argc is invalid: %{public}zu", argc);
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][setTitleAndDockHoverShown]msg: Mandatory parameters are left unspecified");
     }
     bool isTitleHoverShown = true;
     if (argc > 0 && !ConvertFromJsValue(env, argv[INDEX_ZERO], isTitleHoverShown)) {
@@ -3244,15 +3245,24 @@ napi_value JsWindow::OnSetTitleAndDockHoverShown(napi_env env, napi_callback_inf
         auto window = weakToken.promote();
         if (window == nullptr) {
             TLOGNE(WmsLogTag::WMS_LAYOUT_PC, "%{public}s window is nullptr", where);
-            task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY));
+            task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
+                "[window][setTitleAndDockHoverShown]msg: The window is not created or destroyed"));
             return;
         }
         WMError errCode = window->SetTitleAndDockHoverShown(isTitleHoverShown, isDockHoverShown);
         WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(errCode);
         if (ret != WmErrorCode::WM_OK) {
-            TLOGNE(WmsLogTag::WMS_LAYOUT_PC, "%{public}s set title and dock hover show failed!", where);
-            task->Reject(env, JsErrUtils::CreateJsError(env, ret,
-                "Window OnSetTitleAndDockHoverShown failed."));
+            TLOGNE(WmsLogTag::WMS_LAYOUT_PC, "%{public}s set title and dock hover show failed, ret:%{public}d", where, ret);
+            if (ret == WmErrorCode::WM_ERROR_STATE_ABNORMALLY) {
+                task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
+                    "[window][setTitleAndDockHoverShown]msg: The window is not created or destroyed"));
+            } else if (ret == WmErrorCode::WM_ERROR_INVALID_CALLING) {
+                task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_CALLING,
+                    "[window][setTitleAndDockHoverShown]msg: Invalid window type"));
+            } else {
+                task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT,
+                    "[window][setTitleAndDockHoverShown]msg: Device not support"));
+            }
             return;
         }
         task->Resolve(env, NapiGetUndefined(env));
@@ -3262,7 +3272,8 @@ napi_value JsWindow::OnSetTitleAndDockHoverShown(napi_env env, napi_callback_inf
     };
     if (napi_send_event(env, asyncTask, napi_eprio_high, "OnSetTitleAndDockHoverShown") != napi_status::napi_ok) {
         napiAsyncTask->Reject(env, CreateJsError(env,
-            static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY), "send event failed"));
+            static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY),
+            "[window][setTitleAndDockHoverShown]msg: Send event failed"));
     }
     return result;
 }
@@ -3275,21 +3286,21 @@ napi_value JsWindow::OnSetWindowLayoutFullScreen(napi_env env, napi_callback_inf
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc < 1) { // 1: params num
         TLOGE(WmsLogTag::WMS_IMMS, "Argc is invalid %{public}zu", argc);
-        errCode = WmErrorCode::WM_ERROR_INVALID_PARAM;
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][setWindowLayoutFullScreen]msg: Mandatory parameters are left unspecified");
     }
     bool isLayoutFullScreen = false;
-    if (errCode == WmErrorCode::WM_OK) {
-        napi_value nativeVal = argv[0];
-        if (nativeVal == nullptr) {
-            TLOGE(WmsLogTag::WMS_IMMS, "Failed to convert parameter to isLayoutFullScreen");
-            errCode = WmErrorCode::WM_ERROR_INVALID_PARAM;
-        } else {
-            CHECK_NAPI_RETCODE(errCode, WmErrorCode::WM_ERROR_INVALID_PARAM,
-                napi_get_value_bool(env, nativeVal, &isLayoutFullScreen));
-        }
+    napi_value nativeVal = argv[0];
+    if (nativeVal == nullptr) {
+        TLOGE(WmsLogTag::WMS_IMMS, "Failed to convert parameter to isLayoutFullScreen");
+        errCode = WmErrorCode::WM_ERROR_INVALID_PARAM;
+    } else {
+        CHECK_NAPI_RETCODE(errCode, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            napi_get_value_bool(env, nativeVal, &isLayoutFullScreen));
     }
     if (errCode != WmErrorCode::WM_OK) {
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][setWindowLayoutFullScreen]msg: Incorrect parameter types");
     }
     const char* const where = __func__;
     NapiAsyncTask::CompleteCallback complete =
@@ -3299,7 +3310,7 @@ napi_value JsWindow::OnSetWindowLayoutFullScreen(napi_env env, napi_callback_inf
             if (window == nullptr) {
                 TLOGNE(WmsLogTag::WMS_IMMS, "%{public}s window is nullptr", where);
                 task.Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-                    "[window][setWindowLayoutFullScreen]msg: invalid window"));
+                    "[window][setWindowLayoutFullScreen]msg: The window is nullptr"));
                 return;
             }
             // compatibleMode app adapt to immersive need apply avoidArea method
@@ -3315,7 +3326,7 @@ napi_value JsWindow::OnSetWindowLayoutFullScreen(napi_env env, napi_callback_inf
             } else {
                 TLOGNE(WmsLogTag::WMS_IMMS, "%{public}s failed, ret %{public}d", where, ret);
                 task.Reject(env, JsErrUtils::CreateJsError(env, ret,
-                    "[window][setWindowLayoutFullScreen]msg: set layout full screen failed"));
+                    "[window][setWindowLayoutFullScreen]msg: Set layout full screen failed"));
             }
         };
 
@@ -3379,9 +3390,15 @@ napi_value JsWindow::OnSetWindowSystemBarEnable(napi_env env, napi_callback_info
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     std::unordered_map<WindowType, SystemBarProperty> systemBarProperties;
     std::unordered_map<WindowType, SystemBarPropertyFlag> systemBarPropertyFlags;
-    if (argc < ARG_COUNT_ONE || !GetSystemBarStatus(env, info, systemBarProperties, systemBarPropertyFlags)) {
+    if (argc < ARG_COUNT_ONE) {
+        TLOGE(WmsLogTag::WMS_IMMS, "invalid argc");
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][setWindowSystemBarEnable]msg: Mandatory parameters are left unspecified");
+    }
+    if (!GetSystemBarStatus(env, info, systemBarProperties, systemBarPropertyFlags)) {
         TLOGE(WmsLogTag::WMS_IMMS, "failed to convert parameter to systemBarProperties");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][setSpecificSystemBarEnabled]msg: Incorrect parameter types");
     }
     napi_value lastParam = nullptr;
     if (argc >= ARG_COUNT_ONE && argv[INDEX_ZERO] != nullptr && GetType(env, argv[INDEX_ZERO]) == napi_function) {
@@ -3398,7 +3415,7 @@ napi_value JsWindow::OnSetWindowSystemBarEnable(napi_env env, napi_callback_info
         if (window == nullptr) {
             TLOGNE(WmsLogTag::WMS_IMMS, "window is nullptr");
             task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-                "[window][setWindowSystemBarEnable]msg: invalid window"));
+                "[window][setWindowSystemBarEnable]msg: The window is nullptr"));
             return;
         }
         auto errCode = WM_JS_TO_ERROR_CODE_MAP.at(
@@ -3408,13 +3425,13 @@ napi_value JsWindow::OnSetWindowSystemBarEnable(napi_env env, napi_callback_info
         } else {
             TLOGNE(WmsLogTag::WMS_IMMS, "set system bar enable failed, errcode: %{public}d", errCode);
             task->Reject(env, JsErrUtils::CreateJsError(env, errCode,
-                "[window][setWindowSystemBarEnable]msg: update system bar properties failed"));
+                "[window][setWindowSystemBarEnable]msg: Update system bar properties failed"));
         }
     };
     if (napi_send_event(env, asyncTask, napi_eprio_high, "OnSetWindowSystemBarEnable") != napi_status::napi_ok) {
         TLOGE(WmsLogTag::WMS_IMMS, "napi_send_event failed");
         napiAsyncTask->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-            "[window][setWindowSystemBarEnable]msg: send event failed"));
+            "[window][setWindowSystemBarEnable]msg: Send event failed"));
     }
     return result;
 }
@@ -3428,7 +3445,8 @@ napi_value JsWindow::OnSetSpecificSystemBarEnabled(napi_env env, napi_callback_i
     if (!ConvertFromJsValue(env, argv[INDEX_ZERO], name) ||
         (name.compare("status") != 0 && name.compare("navigation") != 0 && name.compare("navigationIndicator") != 0)) {
         TLOGE(WmsLogTag::WMS_IMMS, "invalid systemBar name");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][setSpecificSystemBarEnabled]msg: Incorrect parameter types");
     }
     auto systemBarType = name.compare("status") == 0 ? WindowType::WINDOW_TYPE_STATUS_BAR :
                     (name.compare("navigation") == 0 ? WindowType::WINDOW_TYPE_NAVIGATION_BAR :
@@ -3437,7 +3455,8 @@ napi_value JsWindow::OnSetSpecificSystemBarEnabled(napi_env env, napi_callback_i
     bool systemBarEnableAnimation = false;
     if (!GetSpecificBarStatus(env, info, systemBarEnable, systemBarEnableAnimation)) {
         TLOGE(WmsLogTag::WMS_IMMS, "invalid param or argc:%{public}zu", argc);
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][setSpecificSystemBarEnabled]msg: Mandatory parameters are left unspecified");
     }
     napi_value result = nullptr;
     const char* const where = __func__;
@@ -3448,7 +3467,7 @@ napi_value JsWindow::OnSetSpecificSystemBarEnabled(napi_env env, napi_callback_i
         if (window == nullptr) {
             TLOGNE(WmsLogTag::WMS_IMMS, "%{public}s window is nullptr", where);
             task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-                "[window][setSpecificSystemBarEnabled]msg: invalid window"));
+                "[window][setSpecificSystemBarEnabled]msg: The window is nullptr"));
             return;
         }
         auto property = window->GetSystemBarPropertyByType(systemBarType);
@@ -3464,13 +3483,13 @@ napi_value JsWindow::OnSetSpecificSystemBarEnabled(napi_env env, napi_callback_i
         } else {
             TLOGNE(WmsLogTag::WMS_IMMS, "%{public}s failed, ret %{public}d", where, errCode);
             task->Reject(env, JsErrUtils::CreateJsError(env, errCode,
-                "[window][setSpecificSystemBarEnabled]msg: set specific bar property failed"));
+                "[window][setSpecificSystemBarEnabled]msg: Set specific bar property failed"));
         }
     };
     if (napi_send_event(env, asyncTask, napi_eprio_high, "OnSetSpecificSystemBarEnabled") != napi_status::napi_ok) {
         TLOGE(WmsLogTag::WMS_IMMS, "napi_send_event failed");
         napiAsyncTask->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-            "[window][setSpecificSystemBarEnabled]msg: send event failed"));
+            "[window][setSpecificSystemBarEnabled]msg: Send event failed"));
     }
     return result;
 }
@@ -3526,10 +3545,16 @@ napi_value JsWindow::OnSetWindowSystemBarProperties(napi_env env, napi_callback_
     std::shared_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, lastParam, &result);
     std::unordered_map<WindowType, SystemBarProperty> systemBarProperties;
     std::unordered_map<WindowType, SystemBarPropertyFlag> systemBarPropertyFlags;
-    if (argc < ARG_COUNT_ONE || argv[INDEX_ZERO] == nullptr ||
-        !GetSystemBarPropertiesFromJs(env, argv[INDEX_ZERO], systemBarProperties, systemBarPropertyFlags)) {
-        TLOGE(WmsLogTag::WMS_IMMS, "argc is invalid or failed to convert parameter");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+    if (argc < ARG_COUNT_ONE) {
+        TLOGE(WmsLogTag::WMS_IMMS, "argc is invalid");
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][setSystemAvoidAreaEnabled]msg: Mandatory parameters are left unspecified");
+    }
+    if (argv[INDEX_ZERO] == nullptr || !GetSystemBarPropertiesFromJs(env,
+        argv[INDEX_ZERO], systemBarProperties, systemBarPropertyFlags)) {
+        TLOGE(WmsLogTag::WMS_IMMS, "failed to convert parameter");
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][setSystemAvoidAreaEnabled]msg: Incorrect parameter types");
     }
     auto asyncTask = [weakToken = wptr<Window>(windowToken_), env, task = napiAsyncTask,
         systemBarProperties = std::move(systemBarProperties),
@@ -3538,7 +3563,7 @@ napi_value JsWindow::OnSetWindowSystemBarProperties(napi_env env, napi_callback_
         if (window == nullptr) {
             TLOGNE(WmsLogTag::WMS_IMMS, "window is nullptr");
             task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-                "[window][setWindowSystemBarProperties]msg: invalid window"));
+                "[window][setWindowSystemBarProperties]msg: The window is nullptr"));
             return;
         }
         auto errCode = WM_JS_TO_ERROR_CODE_MAP.at(
@@ -3548,13 +3573,13 @@ napi_value JsWindow::OnSetWindowSystemBarProperties(napi_env env, napi_callback_
         } else {
             TLOGNE(WmsLogTag::WMS_IMMS, "set system bar properties failed, errcode: %{public}d", errCode);
             task->Reject(env, JsErrUtils::CreateJsError(env, errCode,
-                "[window][setWindowSystemBarProperties]msg: update system bar properties failed"));
+                "[window][setWindowSystemBarProperties]msg: Update system bar properties failed"));
         }
     };
     if (napi_send_event(env, asyncTask, napi_eprio_high, "OnSetWindowSystemBarProperties") != napi_status::napi_ok) {
         TLOGE(WmsLogTag::WMS_IMMS, "napi_send_event failed");
         napiAsyncTask->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-            "[window][setWindowSystemBarProperties]msg: send event failed"));
+            "[window][setWindowSystemBarProperties]msg: Send event failed"));
     }
     return result;
 }
@@ -3564,18 +3589,18 @@ napi_value JsWindow::OnGetWindowSystemBarPropertiesSync(napi_env env, napi_callb
     if (windowToken_ == nullptr) {
         TLOGE(WmsLogTag::WMS_IMMS, "window is null");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-            "[window][getWindowSystemBarProperties]msg: invalid window");
+            "[window][getWindowSystemBarProperties]msg: The window is nullptr");
     }
     if (!WindowHelper::IsMainWindow(windowToken_->GetType())) {
         TLOGE(WmsLogTag::WMS_IMMS, "only main window is allowed");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING,
-            "[window][getWindowSystemBarProperties]msg: not main window");
+            "[window][getWindowSystemBarProperties]msg: Invalid window type");
     }
     auto objValue = CreateJsSystemBarPropertiesObject(env, windowToken_);
     if (objValue == nullptr) {
         TLOGE(WmsLogTag::WMS_IMMS, "get properties failed");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY,
-            "[window][getWindowSystemBarProperties]msg: create system bar properties object failed");
+            "[window][getWindowSystemBarProperties]msg: Create system bar properties object failed");
     }
     return objValue;
 }
@@ -3587,12 +3612,14 @@ napi_value JsWindow::OnSetStatusBarColor(napi_env env, napi_callback_info info)
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc < ARG_COUNT_ONE || argv[INDEX_ZERO] == nullptr) {
         TLOGE(WmsLogTag::WMS_IMMS, "no enough arguments");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][setSystemAvoidAreaEnabled]msg: Invalid parameters");
     }
     uint32_t contentColor = 0;
     if (!ParseColorMetrics(env, argv[INDEX_ZERO], contentColor)) {
         TLOGE(WmsLogTag::WMS_IMMS, "parse color failed");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][setSystemAvoidAreaEnabled]msg: Invalid parameters");
     }
     napi_value result = nullptr;
     napi_value lastParam = (argc <= ARG_COUNT_ONE) ? nullptr :
@@ -3604,7 +3631,7 @@ napi_value JsWindow::OnSetStatusBarColor(napi_env env, napi_callback_info info)
         if (window == nullptr) {
             TLOGNE(WmsLogTag::WMS_IMMS, "window is null");
             task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-                "[window][setStatusBarColor]msg: invalid window"));
+                "[window][setStatusBarColor]msg: The window is nullptr"));
             return;
         }
         auto errCode = UpdateStatusBarProperty(window, contentColor);
@@ -3613,13 +3640,13 @@ napi_value JsWindow::OnSetStatusBarColor(napi_env env, napi_callback_info info)
         } else {
             TLOGNE(WmsLogTag::WMS_IMMS, "set status bar property error: %{public}d", errCode);
             task->Reject(env, JsErrUtils::CreateJsError(env, WM_JS_TO_ERROR_CODE_MAP.at(errCode),
-                "[window][setStatusBarColor]msg: update status bar property failed"));
+                "[window][setStatusBarColor]msg: Update status bar property failed"));
         }
     };
     if (napi_send_event(env, asyncTask, napi_eprio_high, "OnSetStatusBarColor") != napi_status::napi_ok) {
         TLOGE(WmsLogTag::WMS_IMMS, "napi_send_event failed");
         napiAsyncTask->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY,
-            "[window][setStatusBarColor]msg: send event failed"));
+            "[window][setStatusBarColor]msg: Send event failed"));
     }
     return result;
 }
@@ -3629,18 +3656,18 @@ napi_value JsWindow::OnGetStatusBarPropertySync(napi_env env, napi_callback_info
     if (windowToken_ == nullptr) {
         TLOGE(WmsLogTag::WMS_IMMS, "window is null");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-            "[window][getStatusBarProperty]msg: invalid window");
+            "[window][getStatusBarProperty]msg: The window is nullptr");
     }
     if (!WindowHelper::IsMainWindow(windowToken_->GetType())) {
         TLOGE(WmsLogTag::WMS_IMMS, "only main window is allowed");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING,
-            "[window][getStatusBarProperty]msg: not main window");
+            "[window][getStatusBarProperty]msg: Invalid window type");
     }
     auto objValue = GetStatusBarPropertyObject(env, windowToken_);
     if (objValue == nullptr) {
         TLOGE(WmsLogTag::WMS_IMMS, "get property failed");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY,
-            "[window][getStatusBarProperty]msg: get status bar property failed");
+            "[window][getStatusBarProperty]msg: Get status bar property failed");
     }
     return objValue;
 }
@@ -3794,29 +3821,32 @@ napi_value JsWindow::OnGetWindowAvoidAreaSync(napi_env env, napi_callback_info i
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc < 1) { // 1: params num
         TLOGE(WmsLogTag::WMS_IMMS, "invalid argc %{public}zu", argc);
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][getWindowAvoidArea]msg: Mandatory parameters are left unspecified");
     }
     AvoidAreaType avoidAreaType = AvoidAreaType::TYPE_SYSTEM;
     napi_value nativeMode = argv[0];
     if (nativeMode == nullptr) {
-        errCode = WmErrorCode::WM_ERROR_INVALID_PARAM;
-    } else {
-        uint32_t resultValue = 0;
-        CHECK_NAPI_RETCODE(errCode, WmErrorCode::WM_ERROR_INVALID_PARAM,
-            napi_get_value_uint32(env, nativeMode, &resultValue));
-        avoidAreaType = static_cast<AvoidAreaType>(resultValue);
-        errCode = avoidAreaType >= AvoidAreaType::TYPE_END ?
-            WmErrorCode::WM_ERROR_INVALID_PARAM : WmErrorCode::WM_OK;
+        TLOGE(WmsLogTag::WMS_IMMS, "invalid param");
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][getWindowAvoidArea]msg: Incorrect parameter types");
     }
+    uint32_t resultValue = 0;
+    CHECK_NAPI_RETCODE(errCode, WmErrorCode::WM_ERROR_INVALID_PARAM,
+        napi_get_value_uint32(env, nativeMode, &resultValue));
+    avoidAreaType = static_cast<AvoidAreaType>(resultValue);
+    errCode = avoidAreaType >= AvoidAreaType::TYPE_END ?
+        WmErrorCode::WM_ERROR_INVALID_PARAM : WmErrorCode::WM_OK;
     if (errCode == WmErrorCode::WM_ERROR_INVALID_PARAM) {
         TLOGE(WmsLogTag::WMS_IMMS, "invalid param");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][getWindowAvoidArea]msg: Parameter verification failed");
     }
 
     if (windowToken_ == nullptr) {
         TLOGE(WmsLogTag::WMS_IMMS, "window is nullptr");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-            "[window][getWindowAvoidArea]msg: invalid window");
+            "[window][getWindowAvoidArea]msg: The window is not created or destroyed");
     }
     // getAvoidRect by avoidAreaType
     AvoidArea avoidArea;
@@ -3834,7 +3864,7 @@ napi_value JsWindow::OnGetWindowAvoidAreaSync(napi_env env, napi_callback_info i
     } else {
         TLOGE(WmsLogTag::WMS_IMMS, "ConvertAvoidAreaToJsValue failed");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-            "[window][getWindowAvoidArea]msg: convert avoid area failed");
+            "[window][getWindowAvoidArea]msg: Convert avoid area failed");
     }
 }
 
@@ -3846,28 +3876,31 @@ napi_value JsWindow::OnGetWindowAvoidAreaIgnoringVisibilitySync(napi_env env, na
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc < 1) { // 1: params num
         TLOGE(WmsLogTag::WMS_IMMS, "invalid argc %{public}zu", argc);
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][getWindowAvoidAreaIgnoringVisibility]msg: Mandatory parameters are left unspecified");
     }
     AvoidAreaType avoidAreaType = AvoidAreaType::TYPE_SYSTEM;
     napi_value nativeType = argv[0];
     if (nativeType == nullptr) {
         errCode = WmErrorCode::WM_ERROR_INVALID_PARAM;
-    } else {
-        uint32_t resultValue = 0;
-        CHECK_NAPI_RETCODE(errCode, WmErrorCode::WM_ERROR_INVALID_PARAM,
-            napi_get_value_uint32(env, nativeType, &resultValue));
-        avoidAreaType = static_cast<AvoidAreaType>(resultValue);
-        errCode = avoidAreaType >= AvoidAreaType::TYPE_END ?
-            WmErrorCode::WM_ERROR_INVALID_PARAM : WmErrorCode::WM_OK;
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][getWindowAvoidAreaIgnoringVisibility]msg: Incorrect parameter types");
     }
+    uint32_t resultValue = 0;
+    CHECK_NAPI_RETCODE(errCode, WmErrorCode::WM_ERROR_INVALID_PARAM,
+        napi_get_value_uint32(env, nativeType, &resultValue));
+    avoidAreaType = static_cast<AvoidAreaType>(resultValue);
+    errCode = avoidAreaType >= AvoidAreaType::TYPE_END ?
+        WmErrorCode::WM_ERROR_INVALID_PARAM : WmErrorCode::WM_OK;
     if (errCode == WmErrorCode::WM_ERROR_INVALID_PARAM) {
         TLOGE(WmsLogTag::WMS_IMMS, "invalid param");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][getWindowAvoidAreaIgnoringVisibility]msg: Parameter verification failed");
     }
     if (windowToken_ == nullptr) {
         TLOGE(WmsLogTag::WMS_IMMS, "window is nullptr");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-            "[window][getWindowAvoidArea]msg: invalid window");
+            "[window][getWindowAvoidAreaIgnoringVisibility]msg: The window is not created or destroyed");
     }
 
     AvoidArea avoidArea;
@@ -3875,7 +3908,16 @@ napi_value JsWindow::OnGetWindowAvoidAreaIgnoringVisibilitySync(napi_env env, na
         windowToken_->GetAvoidAreaByTypeIgnoringVisibility(avoidAreaType, avoidArea));
     if (ret != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::WMS_IMMS, "failed, ret %{public}d", ret);
-        return NapiThrowError(env, ret);
+        if (ret == WmErrorCode::WM_ERROR_STATE_ABNORMALLY) {
+            return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
+                "[window][getWindowAvoidAreaIgnoringVisibility]msg: The window is not created or destroyed");
+        } else if (ret == WmErrorCode::WM_ERROR_ILLEGAL_PARAM) {
+            return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
+                "[window][getWindowAvoidAreaIgnoringVisibility]msg: Parameter verification failed");
+        } else {
+            return NapiThrowError(env, WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY,
+                "[window][getWindowAvoidAreaIgnoringVisibility]msg: The window is destroyed");
+        }
     }
     napi_value avoidAreaObj = ConvertAvoidAreaToJsValue(env, avoidArea, avoidAreaType, true);
     if (avoidAreaObj != nullptr) {
@@ -3883,7 +3925,7 @@ napi_value JsWindow::OnGetWindowAvoidAreaIgnoringVisibilitySync(napi_env env, na
     } else {
         TLOGE(WmsLogTag::WMS_IMMS, "ConvertAvoidAreaToJsValue failed");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-            "[window][getWindowAvoidArea]msg: convert avoid area failed");
+            "[window][getWindowAvoidAreaIgnoringVisibility]msg: Convert avoid area failed");
     }
 }
 
@@ -7701,7 +7743,7 @@ napi_value JsWindow::OnSetSubWindowModal(napi_env env, napi_callback_info info)
             TLOGNE(WmsLogTag::WMS_SUB, "%{public}s invalid call, type:%{public}d",
                 where, window->GetType());
             task->Reject(env, JsErrUtils::CreateJsError(env,
-                WmErrorCode::WM_ERROR_INVALID_CALLING, "[window][setSubWindowModal]msg: invalid window type."));
+                WmErrorCode::WM_ERROR_INVALID_CALLING, "[window][setSubWindowModal]msg: Invalid window type"));
             return;
         }
         WMError ret = window->SetSubWindowModal(isModal, modalityType);
@@ -8030,30 +8072,47 @@ napi_value JsWindow::OnSetWindowContainerColor(napi_env env, napi_callback_info 
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc != 2) {  // 2: params num
         TLOGE(WmsLogTag::WMS_DECOR, "Argc is invalid: %{public}zu", argc);
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][setWindowContainerColor]msg: mandatory parameters are left unspecified");
     }
     if (windowToken_ == nullptr) {
         TLOGE(WmsLogTag::WMS_DECOR, "WindowToken_ is nullptr");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-            "[window][setWindowContainerColor]msg: invalid window");
+            "[window][setWindowContainerColor]msg: The window is nullptr");
     }
     std::string activeColor;
     if (!ConvertFromJsValue(env, argv[INDEX_ZERO], activeColor)) {
         TLOGE(WmsLogTag::WMS_DECOR, "Failed to convert parameter to window container activeColor");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][setWindowContainerColor]msg: Failed to convert parameter to window container activeColor");
     }
     std::string inactiveColor;
     if (!ConvertFromJsValue(env, argv[INDEX_ONE], inactiveColor)) {
         TLOGE(WmsLogTag::WMS_DECOR, "Failed to convert parameter to window container inactiveColor");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][setWindowContainerColor]msg: Failed to convert parameter to window container inactiveColor");
     }
     WMError errCode = windowToken_->SetWindowContainerColor(activeColor, inactiveColor);
     TLOGI(WmsLogTag::WMS_DECOR, "winId: %{public}u set activeColor: %{public}s, inactiveColor: %{public}s"
         ", result: %{public}d", windowToken_->GetWindowId(), activeColor.c_str(), inactiveColor.c_str(), errCode);
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(errCode);
-    if (ret != WmErrorCode::WM_OK) {
+    if (ret != WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT) {
         TLOGE(WmsLogTag::WMS_DECOR, "set window container color failed!");
-        return NapiThrowError(env, ret, "[window][setWindowContainerColor]msg: set window container color failed");
+
+    }
+    std::string errMsg = "Set window container color failed";
+    if (ret != WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT) {
+        TLOGE(WmsLogTag::WMS_DECOR, "Device not support");
+        return NapiThrowError(env, ret, "[window][setWindowContainerColor]msg: Device not support");
+    } else if (ret != WmErrorCode::WM_ERROR_NO_PERMISSION) {
+        TLOGE(WmsLogTag::WMS_DECOR, "Permission verification failed");
+        return NapiThrowError(env, ret, "[window][setWindowContainerColor]msg: Permission verification failed");
+    } else if (ret != WmErrorCode::WM_ERROR_STATE_ABNORMALLY) {
+        TLOGE(WmsLogTag::WMS_DECOR, "The window is not created or destroyed");
+        return NapiThrowError(env, ret, "[window][setWindowContainerColor]msg: The window is not created or destroyed");
+    } else if (ret != WmErrorCode::WM_ERROR_INVALID_CALLING) {
+        TLOGE(WmsLogTag::WMS_DECOR, "Invalid window type");
+        return NapiThrowError(env, ret, "[window][setWindowContainerColor]msg: Invalid window type");
     }
     return NapiGetUndefined(env);
 }
@@ -8386,18 +8445,19 @@ napi_value JsWindow::OnSetImmersiveModeEnabledState(napi_env env, napi_callback_
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc != 1) {
         TLOGW(WmsLogTag::WMS_IMMS, "Argc is invalid %{public}zu", argc);
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][setImmersiveModeEnabledState]msg: Mandatory parameters are left unspecified");
     }
     if (windowToken_ == nullptr) {
         TLOGE(WmsLogTag::WMS_IMMS, "windowToken_ is nullptr");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-            "[window][setImmersiveModeEnabledState]msg: invalid window");
+            "[window][setImmersiveModeEnabledState]msg: The window is nullptr");
     }
     if (!WindowHelper::IsMainWindow(windowToken_->GetType()) &&
         !WindowHelper::IsSubWindow(windowToken_->GetType())) {
         TLOGE(WmsLogTag::WMS_IMMS, "not allowed since invalid window type");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING,
-            "[window][setImmersiveModeEnabledState]msg: not allowed window type");
+            "[window][setImmersiveModeEnabledState]msg: Invalid window type");
     }
     WmErrorCode ret = WmErrorCode::WM_OK;
     napi_value nativeVal = argv[0];
@@ -8415,13 +8475,14 @@ napi_value JsWindow::OnSetImmersiveModeEnabledState(napi_env env, napi_callback_
         return NapiGetUndefined(env);
     }
     if (ret != WmErrorCode::WM_OK) {
-        return NapiThrowError(env, ret);
+        return NapiThrowError(env, ret,
+            "[window][setImmersiveModeEnabledState]msg: Incorrect parameter types");
     }
     ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->SetImmersiveModeEnabledState(enable));
     if (ret != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::WMS_IMMS, "set failed, ret %{public}d", ret);
         return NapiThrowError(env, WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY,
-            "[window][setImmersiveModeEnabledState]msg: set immersive mode enable state failed");
+            "[window][setImmersiveModeEnabledState]msg: Set immersive mode enable state failed");
     }
     TLOGI(WmsLogTag::WMS_IMMS, "win %{public}u set end", windowToken_->GetWindowId());
     return NapiGetUndefined(env);
@@ -8432,13 +8493,13 @@ napi_value JsWindow::OnGetImmersiveModeEnabledState(napi_env env, napi_callback_
     if (windowToken_ == nullptr) {
         TLOGE(WmsLogTag::WMS_IMMS, "windowToken_ is nullptr");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-            "[window][getImmersiveModeEnabledState]msg: invalid window");
+            "[window][getImmersiveModeEnabledState]msg: The window is nullptr");
     }
     if (!WindowHelper::IsMainWindow(windowToken_->GetType()) &&
         !WindowHelper::IsSubWindow(windowToken_->GetType())) {
         TLOGE(WmsLogTag::WMS_IMMS, "not allowed since invalid window type");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING,
-            "[window][getImmersiveModeEnabledState]msg: not allowed window type");
+            "[window][getImmersiveModeEnabledState]msg: Invalid window type");
     }
 
     bool isEnabled = windowToken_->GetImmersiveModeEnabledState();
@@ -8451,13 +8512,13 @@ napi_value JsWindow::OnIsImmersiveLayout(napi_env env, napi_callback_info info)
     if (windowToken_ == nullptr) {
         TLOGE(WmsLogTag::WMS_IMMS, "windowToken_ is nullptr");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-            "[window][isImmersiveLayout]msg: invalid window");
+            "[window][isImmersiveLayout]msg: The window is nullptr");
     }
     bool isImmersiveLayout = false;
     auto ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->IsImmersiveLayout(isImmersiveLayout));
     if (ret != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::WMS_IMMS, "failed, ret %{public}d", ret);
-        return NapiThrowError(env, ret, "[window][isImmersiveLayout]msg: get immersive layout failed");
+        return NapiThrowError(env, ret, "[window][isImmersiveLayout]msg: Get immersive layout failed");
     }
     TLOGI(WmsLogTag::WMS_IMMS, "win %{public}u isImmersiveLayout %{public}u end",
         windowToken_->GetWindowId(), isImmersiveLayout);
@@ -8953,13 +9014,13 @@ napi_value JsWindow::OnGetWindowDensityInfo(napi_env env, napi_callback_info inf
     if (windowToken_ == nullptr) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "windowToken is null");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-            "[window][getWindowDensityInfo]msg: invalid window");
+            "[window][getWindowDensityInfo]msg: The window is not created or destroyed");
     }
     WindowDensityInfo densityInfo;
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->GetWindowDensityInfo(densityInfo));
     if (ret != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "get failed, result=%{public}d", ret);
-        return NapiThrowError(env, ret, "[window][getWindowDensityInfo]msg: get density info failed");
+        return NapiThrowError(env, ret, "[window][getWindowDensityInfo]msg: Get density info failed");
     }
     auto objValue = ConvertWindowDensityInfoToJsValue(env, densityInfo);
     if (objValue != nullptr) {
@@ -8969,7 +9030,7 @@ napi_value JsWindow::OnGetWindowDensityInfo(napi_env env, napi_callback_info inf
     } else {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "create js windowDensityInfo failed");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-            "[window][getWindowDensityInfo]msg: convert density info failed");
+            "[window][getWindowDensityInfo]msg: Convert density info failed");
     }
 }
 
@@ -9051,12 +9112,14 @@ napi_value JsWindow::OnSetSystemAvoidAreaEnabled(napi_env env, napi_callback_inf
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc < INDEX_ONE) {
         TLOGE(WmsLogTag::WMS_IMMS, "argc is invalid: %{public}zu", argc);
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][setSystemAvoidAreaEnabled]msg: Mandatory parameters are left unspecified");
     }
     bool enable = false;
     if (!ConvertFromJsValue(env, argv[INDEX_ZERO], enable)) {
         TLOGE(WmsLogTag::WMS_IMMS, "Failed to convert parameter to enable");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][setSystemAvoidAreaEnabled]msg: Incorrect parameter types");
     }
     std::shared_ptr<WmErrorCode> errCodePtr = std::make_shared<WmErrorCode>(WmErrorCode::WM_OK);
     const char* const where = __func__;
@@ -9089,7 +9152,16 @@ napi_value JsWindow::OnSetSystemAvoidAreaEnabled(napi_env env, napi_callback_inf
             task.Resolve(env, NapiGetUndefined(env));
         } else {
             TLOGNE(WmsLogTag::WMS_IMMS, "%{public}s failed, ret %{public}d", where, *errCodePtr);
-            task.Reject(env, JsErrUtils::CreateJsError(env, *errCodePtr, "set system avoid area enabled failed."));
+            if (*errCodePtr == WmErrorCode::WM_ERROR_STATE_ABNORMALLY) {
+                task.Reject(env, JsErrUtils::CreateJsError(env, *errCodePtr,
+                    "[window][setSystemAvoidAreaEnabled]msg: The window is not created or destroyed"));
+            } else if (*errCodePtr == WmErrorCode::WM_ERROR_INVALID_CALLING) {
+                task.Reject(env, JsErrUtils::CreateJsError(env, *errCodePtr,
+                    "[window][setSystemAvoidAreaEnabled]msg: Invalid window type"));
+            } else {
+                task.Reject(env, JsErrUtils::CreateJsError(env, *errCodePtr,
+                    "[window][setSystemAvoidAreaEnabled]msg: This window manager service works abnormally"));
+            }
         }
     };
     napi_value result = nullptr;
@@ -9103,18 +9175,18 @@ napi_value JsWindow::OnIsSystemAvoidAreaEnabled(napi_env env, napi_callback_info
     if (windowToken_ == nullptr) {
         TLOGE(WmsLogTag::WMS_IMMS, "windowToken is nullptr");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-            "[window][isSystemAvoidAreaEnabled]msg: invalid window");
+            "[window][isSystemAvoidAreaEnabled]msg: The window is not created or destroyed");
     }
     if (!WindowHelper::IsSystemWindow(windowToken_->GetType())) {
         TLOGE(WmsLogTag::WMS_IMMS, "only system window is valid");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING,
-            "[window][isSystemAvoidAreaEnabled]msg: not system window");
+            "[window][isSystemAvoidAreaEnabled]msg: Invalid window type");
     }
     uint32_t avoidAreaOption = 0;
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->GetAvoidAreaOption(avoidAreaOption));
     if (ret != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::WMS_IMMS, "get failed, ret %{public}d", ret);
-        return NapiThrowError(env, ret, "[window][isSystemAvoidAreaEnabled]msg: get avoid area option failed");
+        return NapiThrowError(env, ret, "[window][isSystemAvoidAreaEnabled]msg: The window is not created or destroyed");
     }
     bool enabled = avoidAreaOption & static_cast<uint32_t>(AvoidAreaOption::ENABLE_SYSTEM_WINDOW);
     if (auto objValue = CreateJsValue(env, enabled)) {
@@ -9123,7 +9195,7 @@ napi_value JsWindow::OnIsSystemAvoidAreaEnabled(napi_env env, napi_callback_info
     } else {
         TLOGE(WmsLogTag::WMS_IMMS, "create js object failed");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-            "[window][isSystemAvoidAreaEnabled]msg: create js value failed");
+            "[window][isSystemAvoidAreaEnabled]msg: Create js value failed");
     }
 }
 
