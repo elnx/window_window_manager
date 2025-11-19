@@ -12,7 +12,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#include "window_input_redistribute_log.h"
+
+#include "window_input_redistribute_impl.h"
 #include "window_manager_hilog.h"
 
 namespace OHOS {
@@ -30,13 +31,13 @@ std::optional<RecipientResources> WindowInputRedistributeImpl::GetRecipientResou
     }
     
     const auto& [recipientVectorRef, mutexRef] = it->second;
-    return RecipientResources{recipientVectorRef.get(), mutexRef.get()};
+    return RecipientResources{recipientVectorRef.get(), mutexRef.get()}; 
 }
 
 static void insertSorted(std::vector<IInputEventRecipientInfo>& vec, const IInputEventRecipientInfo& recipientInfo)
 {
     auto it = std::find_if(vec.begin(), vec.end(), [&recipientInfo](const IInputEventRecipientInfo& info) {
-        return info.identity = recipientInfo.identity;
+        return info.identity == recipientInfo.identity;
     });
     if (it != vec.end()) {
         *it = recipientInfo;
@@ -102,21 +103,21 @@ void WindowInputRedistributeImpl::UnRegisterInputEventRedistribute(const IInputE
     RemoveRecipientCallback(recipientInfo);
 }
 
-static void LogEvent(const std::shared_ptr<MMI::KeyEvent>& keyEvent, InputRedistributeIdentity identity) {
+static void LogEvent(const std::shared_ptr<MMI::KeyEvent>& keyEvent, const InputRedistributeIdentity& identity) {
     TLOGI(WmsLogTag::WMS_EVENT, "keyId:%{public}d,recipient:%{public}d",
-        keyEvent->GetId(), static_cast<uint32_t>(recipientInfo.identity));
+        keyEvent->GetId(), static_cast<uint32_t>(identity));
 }
 
-static void LogEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent, InputRedistributeIdentity identity) {
+static void LogEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent, const InputRedistributeIdentity& identity) {
     int32_t action = pointerEvent->GetPointerAction();
     if (action != MMI::PointerEvent::POINTER_ACTION_MOVE &&
         action != MMI::PointerEvent::POINTER_ACTION_PULL_MOVE &&
         action != MMI::PointerEvent::POINTER_ACTION_AXIS_UPDATE) {
         TLOGI(WmsLogTag::WMS_EVENT, "pointerId:%{public}d,recipient:%{public}d",
-            pointerEvent->GetId(), static_cast<uint32_t>(recipientInfo.identity));
+            pointerEvent->GetId(), static_cast<uint32_t>(identity));
     } else {
         TLOGD(WmsLogTag::WMS_EVENT, "pointerId:%{public}d,recipient:%{public}d",
-            pointerEvent->GetId(), static_cast<uint32_t>(recipientInfo.identity));
+            pointerEvent->GetId(), static_cast<uint32_t>(identity));
     }
 }
 
@@ -125,16 +126,16 @@ typename std::enable_if<
     std::is_same<EventType, MMI::KeyEvent>::value ||
     std::is_same<EventType, MMI::PointerEvent>::value,
     bool>::type
-processSendEvent(std::mutex& mtx, std::vector<IInputEventRecipientInfo>& recipientArray,
-    const std::shared_ptr<EventType>& event)
+processSendEvent(std::mutex& mtx,
+    std::vector<IInputEventRecipientInfo>& recipientArray, const std::shared_ptr<EventType>& event)
 {
     if (event == nullptr) {
         TLOGE(WmsLogTag::WMS_EVENT, "send event failed, event is nullptr");
-        return;
+        return false;
     }
     std::lock_guard<std::mutex> lock(mtx);
     for (const auto& recipientInfo : recipientArray) {
-        std::shared_ptr<IIputEventRecipientCallback> recipient = recipientInfo->recipient;
+        std::shared_ptr<IInputEventRecipientCallback> recipient = recipientInfo.recipient;
         if (recipient == nullptr) {
             continue;
         }
@@ -144,7 +145,7 @@ processSendEvent(std::mutex& mtx, std::vector<IInputEventRecipientInfo>& recipie
             return true;
         }
     }
-    return true;
+    return false;
 }
 
 bool WindowInputRedistributeImpl::SendEvent(
