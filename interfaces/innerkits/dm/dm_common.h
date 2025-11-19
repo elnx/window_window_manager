@@ -39,12 +39,17 @@ constexpr DisplayId DISPLAY_ID_FAKE = 999;
 constexpr ScreenId ERROR_ID_NO_PERMISSION = -201ULL;
 constexpr ScreenId ERROR_ID_NOT_SYSTEM_APP = -202ULL;
 constexpr bool IS_ROTATION_LOCKED_DEFAULT = false;
+constexpr bool IS_ROTATION_LOCKED_DEFAULT = false;
 constexpr int DOT_PER_INCH = 160;
 const static std::string DEFAULT_SCREEN_NAME = "buildIn";
 constexpr int DOT_PER_INCH_MAXIMUM_VALUE = 1000;
 constexpr int DOT_PER_INCH_MINIMUM_VALUE = 80;
 constexpr int32_t CONCURRENT_USER_ID_DEFAULT = -1;
 constexpr int32_t USER_ID_DEFAULT = 0;
+constexpr int32_t ROTATION_UNSET = -1;
+constexpr int32_t ROTATION_MIN = 0;
+constexpr int32_t ROTATION_MAX = 3;
+constexpr int32_t ROTATION_NUM = 4;
 constexpr int32_t ROTATION_UNSET = -1;
 constexpr int32_t ROTATION_MIN = 0;
 constexpr int32_t ROTATION_MAX = 3;
@@ -649,7 +654,7 @@ struct UniqueScreenRotationOptions {
 };
 
 /**
- * Used to print map
+ * Used to print map1
  */
 inline std::string MapToString(const std::map<int32_t, int32_t>& map)
 {
@@ -766,6 +771,9 @@ struct SessionOption {
     ScreenId screenId_;
     std::unordered_map<FoldDisplayMode, int32_t> rotationCorrectionMap_;
     bool supportsFocus_ {true};
+    bool isRotationLocked_;
+    init32_t rotation_;
+    std::map<int32_t, int32_t> rotationOrientationMap_;
     bool isRotationLocked_;
     init32_t rotation_;
     std::map<int32_t, int32_t> rotationOrientationMap_;
