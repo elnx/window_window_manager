@@ -43,6 +43,18 @@ public:
     MOCK_METHOD3(OnDrag, void(int32_t x, int32_t y, DragEvent event));
 };
 
+class TestAnimationTransitionController : public IAnimationTransitionController {
+public:
+    uint32_t testCount_ = 0;
+
+    void AnimationForShown() {
+        testCount_ = 1;
+    };
+    void AnimationForHidden() {
+        testCount_ = 2;
+    };
+};
+
 class WindowImplTest5 : public testing::Test {
 public:
     static void SetUpTestCase();
@@ -1330,6 +1342,65 @@ HWTEST_F(WindowImplTest5, GetVirtualPixelRatio01, TestSize.Level1)
     window->property_->SetDisplayId(-1);
     vpr = window->GetVirtualPixelRatio();
     ASSERT_EQ(vpr, 1.0f);
+}
+
+/**
+ * @tc.name: CustomHideAnimation
+ * @tc.desc: CustomHideAnimation test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowImplTest5, CustomHideAnimation, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("CustomHideAnimation");
+    option->SetDisplayId(1);
+    sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
+    window->property_->animationFlag_ = static_cast<uint32_t>(WindowAnimation::CUSTOM);
+
+    auto testController = sptr<TestAnimationTransitionController>::MakeSptr();
+    int result = 0;
+    window->CustomHideAnimation();
+    ASSERT_EQ(testController->testCount_, result);
+}
+
+/**
+ * @tc.name: CustomHideAnimation_CustomFlag
+ * @tc.desc: CustomHideAnimation_CustomFlag test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowImplTest5, CustomHideAnimation_CustomFlag, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("CustomHideAnimation");
+    option->SetDisplayId(1);
+    sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
+    window->property_->animationFlag_ = static_cast<uint32_t>(WindowAnimation::CUSTOM);
+
+    auto testController = sptr<TestAnimationTransitionController>::MakeSptr();
+    window->animationTransitionControllers_.push_back(testController);
+    int result = 2;
+    window->CustomHideAnimation();
+    ASSERT_EQ(testController->testCount_, result);
+}
+
+/**
+ * @tc.name: CustomHideAnimation_DefaultFlag
+ * @tc.desc: CustomHideAnimation_DefaultFlag test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowImplTest5, CustomHideAnimation_DefaultFlag, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("CustomHideAnimation");
+    option->SetDisplayId(1);
+    sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
+    window->property_->animationFlag_ = static_cast<uint32_t>(WindowAnimation::DEFAULT);
+
+    auto testController = sptr<TestAnimationTransitionController>::MakeSptr();
+    window->animationTransitionControllers_.push_back(testController);
+    int result = 0;
+    window->CustomHideAnimation();
+    ASSERT_EQ(testController->testCount_, result);
 }
 } // namespace
 } // namespace Rosen
