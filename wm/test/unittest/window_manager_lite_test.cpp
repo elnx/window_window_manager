@@ -1424,7 +1424,7 @@ HWTEST_F(WindowManagerLiteTest, SetGlobalDragResizeType, TestSize.Level1)
     ASSERT_NE(nullptr, instance_);
     DragResizeType dragResizeType = DragResizeType::RESIZE_EACH_FRAME;
     auto ret = instance_->SetGlobalDragResizeType(dragResizeType);
-    ASSERT_EQ(WMError::WM_ERROR_SAMGR, ret);
+    ASSERT_EQ(WMError::WM_OK, ret);
 }
 
 /**
@@ -1437,7 +1437,7 @@ HWTEST_F(WindowManagerLiteTest, GetGlobalDragResizeType, TestSize.Level1)
     ASSERT_NE(nullptr, instance_);
     DragResizeType dragResizeType = DragResizeType::RESIZE_TYPE_UNDEFINED;
     auto ret = instance_->GetGlobalDragResizeType(dragResizeType);
-    ASSERT_EQ(WMError::WM_ERROR_SAMGR, ret);
+    ASSERT_EQ(WMError::WM_OK, ret);
 }
 
 /**
@@ -1451,7 +1451,7 @@ HWTEST_F(WindowManagerLiteTest, SetAppDragResizeType, TestSize.Level1)
     DragResizeType dragResizeType = DragResizeType::RESIZE_EACH_FRAME;
     const std::string bundleName = "test";
     auto ret = instance_->SetAppDragResizeType(bundleName, dragResizeType);
-    ASSERT_EQ(WMError::WM_ERROR_SAMGR, ret);
+    ASSERT_EQ(WMError::WM_OK, ret);
 }
 
 /**
@@ -1465,7 +1465,7 @@ HWTEST_F(WindowManagerLiteTest, GetAppDragResizeType, TestSize.Level1)
     DragResizeType dragResizeType = DragResizeType::RESIZE_TYPE_UNDEFINED;
     const std::string bundleName = "test";
     auto ret = instance_->GetAppDragResizeType(bundleName, dragResizeType);
-    ASSERT_EQ(WMError::WM_ERROR_SAMGR, ret);
+    ASSERT_EQ(WMError::WM_OK, ret);
 }
 
 /**
@@ -1503,7 +1503,7 @@ HWTEST_F(WindowManagerLiteTest, SetAppKeyFramePolicy01, TestSize.Level1)
     keyFramePolicy.dragResizeType_ = DragResizeType::RESIZE_KEY_FRAME;
     keyFramePolicy.animationDelay_ = 200;
     auto ret = instance_->SetAppKeyFramePolicy(bundleName, keyFramePolicy);
-    ASSERT_EQ(WMError::WM_ERROR_SAMGR, ret);
+    ASSERT_EQ(WMError::WM_OK, ret);
 }
 
 /**
@@ -1518,7 +1518,7 @@ HWTEST_F(WindowManagerLiteTest, SetAppKeyFramePolicy02, TestSize.Level1)
     KeyFramePolicy keyFramePolicy;
     keyFramePolicy.dragResizeType_ = DragResizeType::RESIZE_TYPE_UNDEFINED;
     auto ret = instance_->SetAppKeyFramePolicy(bundleName, keyFramePolicy);
-    ASSERT_EQ(WMError::WM_ERROR_SAMGR, ret);
+    ASSERT_EQ(WMError::WM_OK, ret);
 }
 
 /**

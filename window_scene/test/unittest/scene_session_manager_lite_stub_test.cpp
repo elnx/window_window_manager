@@ -44,6 +44,26 @@ class MockSceneSessionManagerLiteStub : public SceneSessionManagerLiteStub {
     {
         return WSError::WS_OK;
     }
+    WMError SetGlobalDragResizeType(DragResizeType dragResizeType) override
+    {
+        return WSError::WS_OK;
+    }
+    WMError GetGlobalDragResizeType(DragResizeType& dragResizeType) override
+    {
+        return WSError::WS_OK;
+    }
+    WMError SetAppDragResizeType(const std::string& bundleName, DragResizeType dragResizeType) override
+    {
+        return WSError::WS_OK;
+    }
+    WMError GetAppDragResizeType(const std::string& bundleName, DragResizeType& dragResizeType) override
+    {
+        return WSError::WS_OK;
+    }
+    WMError SetAppKeyFramePolicy(const std::string& bundleName, const KeyFramePolicy& keyFramePolicy) override
+    {
+        return WSError::WS_OK;
+    }
     WSError PendingSessionToForeground(const sptr<IRemoteObject>& token, int32_t windowMode) override
     {
         return WSError::WS_OK;
