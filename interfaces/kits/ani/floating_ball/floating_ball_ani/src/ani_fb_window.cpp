@@ -47,7 +47,6 @@ ani_status AniFbWindow::Init(ani_env* env, ani_namespace nsp)
         TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] find setNativeObj func failed %{public}u", ret);
         return ret;
     }
-    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] finish");
     return ret;
 }
 
@@ -62,7 +61,6 @@ ani_ref AniFbWindow::OnCreate(ani_env* env, ani_object floatingBallConfiguration
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
     if (floatingBallConfigurations == nullptr) {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] floatingBallConfigurations is null");
         return AniThrowError(env, WMError::WM_ERROR_INVALID_PARAM, "[ANI] floatingBallConfigurations is null");
     }
     void* contextPtr = nullptr;
@@ -71,7 +69,6 @@ ani_ref AniFbWindow::OnCreate(ani_env* env, ani_object floatingBallConfiguration
         TLOGE(WmsLogTag::WMS_SYSTEM, "%{public}s", errMsg.c_str());
         return AniThrowError(env, WMError::WM_ERROR_INVALID_PARAM, errMsg);
     }
-
     return AniFbWindow::CreateFbController(env, contextPtr);
 }
 
@@ -150,7 +147,6 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
     // Init and log
     AniFbWindow::Init(env, nsp);
     *result = ANI_VERSION_1;
-    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] ANI_Constructor finish");
     return ANI_OK;
     };
 }  // extern "C"

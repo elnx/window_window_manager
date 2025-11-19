@@ -162,7 +162,6 @@ std::string GetErrorMsg(WMError error)
 {
     auto it = WM_ERROR_TO_ERROR_MSG_MAP.find(error);
     if (it == WM_ERROR_TO_ERROR_MSG_MAP.end()) {
-        TLOGW(WmsLogTag::DEFAULT, "[ANI]Undefined error code : %{public}d", static_cast<int32_t>(error));
         return "";
     }
     return it->second;
@@ -172,7 +171,6 @@ std::string GetErrorMsg(WmErrorCode error)
 {
     auto it = WM_ERROR_CODE_TO_ERROR_MSG_MAP.find(error);
     if (it == WM_ERROR_CODE_TO_ERROR_MSG_MAP.end()) {
-        TLOGW(WmsLogTag::DEFAULT, "[ANI]Undefined error code : %{public}d", static_cast<int32_t>(error));
         return "";
     }
     return it->second;
@@ -185,7 +183,6 @@ ani_status ThrowBusinessError(ani_env* env, WmErrorCode error, std::string messa
     CreateBusinessError(env, static_cast<int32_t>(error), message == "" ? GetErrorMsg(error) : message, &aniError);
     ani_status status = env->ThrowError(static_cast<ani_error>(aniError));
     if (status != ANI_OK) {
-        TLOGE(WmsLogTag::DEFAULT, "[ANI]fail to throw err, status:%{public}d", static_cast<int32_t>(status));
         return status;
     }
     return ANI_OK;
@@ -198,7 +195,6 @@ ani_status ThrowBusinessError(ani_env* env, WMError error, std::string message)
     CreateBusinessError(env, static_cast<int32_t>(error), message == "" ? GetErrorMsg(error) : message, &aniError);
     ani_status status = env->ThrowError(static_cast<ani_error>(aniError));
     if (status != ANI_OK) {
-        TLOGE(WmsLogTag::DEFAULT, "[ANI]fail to throw err, status:%{public}d", static_cast<int32_t>(status));
         return status;
     }
     return ANI_OK;
@@ -241,7 +237,6 @@ ani_status GetStdString(ani_env *env, ani_string ani_str, std::string &result)
     }
     utf8Buffer[bytes_written] = '\0';
     result = std::string(utf8Buffer);
-    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]finish");
     return ret;
 }
 
@@ -264,7 +259,6 @@ void* GetAbilityContext(ani_env *env, ani_object aniObj)
         TLOGE(WmsLogTag::WMS_SYSTEM,  "[ANI]get field fail, status : %{public}d", status);
         return nullptr;
     }
-    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]finish");
     return (void*)nativeContextLong;
 }
 
@@ -284,7 +278,6 @@ int32_t GetContextPtr(ani_env* env, ani_object floatingBallConfigurations, void*
             return -1;
         }
     }
-    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]finish");
     return 0;
 }
 
@@ -316,7 +309,6 @@ bool IsInstanceOf(ani_env* env, ani_object obj, const char* className)
 
 ani_status CallAniFunctionVoid(ani_env *env, const char* ns, const char* fn, const char* signature, ...)
 {
-    if (env) {TLOGI(WmsLogTag::DEFAULT, "[ANI]env is not null");}
     ani_status ret = ANI_OK;
     ani_namespace aniNamespace{};
     if ((ret = env->FindNamespace(ns, &aniNamespace)) != ANI_OK) {

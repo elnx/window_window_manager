@@ -53,7 +53,7 @@ void AniFbWindowListener::OnClickEvent()
         // check Listener
         auto thisListener = self.promote();
         if (thisListener == nullptr || vm == nullptr) {
-            TLOGE(WmsLogTag::DEFAULT, "[ANI]this listener or eng is nullptr");
+            TLOGE(WmsLogTag::DEFAULT, "[ANI]this listener or vm is nullptr");
             return;
         }
         // get env
@@ -87,7 +87,7 @@ void AniFbWindowListener::OnFbListenerCallback(const FloatingBallState& state)
         // check Listener
         auto thisListener = self.promote();
         if (thisListener == nullptr || vm == nullptr) {
-            TLOGE(WmsLogTag::DEFAULT, "[ANI]this listener or eng is nullptr");
+            TLOGE(WmsLogTag::DEFAULT, "[ANI]this listener or vm is nullptr");
             return;
         }
         // get env
