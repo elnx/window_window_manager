@@ -104,7 +104,7 @@ void InputEventListener::HandleInputEvent(std::shared_ptr<MMI::PointerEvent> poi
         return;
     }
     channel->HandlePointerEvent(pointerEvent);
-    WindowInputRedistributeImpl::GetInstance.sendEvent(
+    WindowInputRedistributeImpl::GetInstance().SendEvent(
         InputRedistributeTiming::REDISTRIBUTE_AFTER_SEND_TO_COMPONENT, pointerEvent);
     GtxInputEventSender::GetInstance().SetTouchEvent(channel->GetWindowRect(), pointerEvent);
 }
@@ -132,7 +132,7 @@ void InputEventListener::OnInputEvent(std::shared_ptr<MMI::PointerEvent> pointer
     if (WindowInputIntercept::GetInstance().IsInputIntercept(pointerEvent)) {
         return;
     }
-    if (WindowInputRedistributeImpl::GetInstance.sendEvent(
+    if (WindowInputRedistributeImpl::GetInstance().SendEvent(
         InputRedistributeTiming::REDISTRIBUTE_BEFORE_SEND_TO_COMPONENT, pointerEvent)) {
         return;
     }
