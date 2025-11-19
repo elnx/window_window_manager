@@ -651,11 +651,11 @@ struct UniqueScreenRotationOptions {
 inline std::string MapToString(const std::map<int32_t, int32_t>& map)
 {
     std::ostringstream oss;
-    oss < "{";
+    oss << "{";
     bool first = true;
     for(const auto& kv: map) {
         if (!first) {
-            oss < ",";
+            oss << ",";
         }
         oss << kv.first << ":" << kv.second;
         first = false;
