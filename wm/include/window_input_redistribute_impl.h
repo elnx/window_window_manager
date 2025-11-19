@@ -26,7 +26,7 @@ namespace OHOS {
 namespace Rosen {
 
 struct RecipientResources {
-    std::vector<IIputEventRecipientCallback>& recipientVector;
+    std::vector<IInputEventRecipientCallback>& recipientVector;
     std::mutex& mtx;
 };
 

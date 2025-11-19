@@ -22,7 +22,7 @@ namespace Rosen {
 constexpr uint32_t DEFAULT_REDISTRIBUTE_PRIORITY = 1000;
 
 /**
- * enum InputRedistributeIdentity
+ * @enum InputRedistributeIdentity
  * 
  * @brief the identity identifier of the input event receiving module.
  */
@@ -34,7 +34,7 @@ enum class InputRedistributeIdentity : uint32_t {
 };
 
 /**
- * enum InputRedistributeTiming
+ * @enum InputRedistributeTiming
  * 
  * @brief the timing of event redistribution: before or after the component.
  */
@@ -45,7 +45,7 @@ enum class InputRedistributeTiming : uint32_t {
 };
 
 /**
- * enum InputAfterRedistributeBehavior
+ * @enum InputAfterRedistributeBehavior
  * 
  * @brief the module's behavior after receiving input, 
  *  if return BEHAVIOR_INTERCEPT, it will not be distribute downwards.
@@ -62,10 +62,10 @@ enum class InputEventType : uint32_t {
     INVALID,
 };
 
-class IIputEventRecipientCallback {
+class IInputEventRecipientCallback {
 public:
-    IIputEventRecipientCallback() = default;
-    virtual ~IIputEventRecipientCallback() = default;
+    IInputEventRecipientCallback() = default;
+    virtual ~IInputEventRecipientCallback() = default;
     virtual InputAfterRedistributeBehavior OnInputEvent(std::shared_ptr<MMI::PointerEvent> pointerEvent) = 0;
     virtual InputAfterRedistributeBehavior OnInputEvent(std::shared_ptr<MMI::KeyEvent> keyEvent) = 0;
 };
@@ -83,9 +83,13 @@ struct IInputEventRecipientInfo {
     InputRedistributeTiming timing = InputRedistributeTiming::REDISTRIBUTE_INVALID_TIMING;
     InputEventType type = InputEventType::INVALID;
     uint32_t priority = DEFAULT_REDISTRIBUTE_PRIORITY;
-    std::shared_ptr<IIputEventRecipientCallback> recipient = nullptr;
+    std::shared_ptr<IInputEventRecipientCallback> recipient = nullptr;
 };
 
+/**
+ * @class WindowInputRedistributeClient
+ * @brief Used by all module want receive input event.
+ */
 class WindowInputRedistributeClient {
 public:
     /**
@@ -104,13 +108,13 @@ public:
      * Send key event.
      * @param keyEvent keyEvent of Multi-Model Input.
      */
-    static void SendInputEvent(std::shared_ptr<MMI::KeyEvent>& keyEvent);
+    static void SendInputEvent(const std::shared_ptr<MMI::KeyEvent>& keyEvent);
 
     /**
      * Send pointer event.
      * @param pointerEvent pointerEvent of Multi-Model Input.
      */
-    static void SendInputEvent(std::shared_ptr<MMI::PointerEvent>& pointerEvent);
+    static void SendInputEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
 };
 }
 }
