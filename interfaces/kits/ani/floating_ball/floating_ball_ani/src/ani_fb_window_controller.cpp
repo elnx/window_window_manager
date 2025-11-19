@@ -94,11 +94,11 @@ ani_ref CreateAniFbControllerObject(ani_env* env, const sptr<FloatingBallControl
     return obj;
 }
 
-int32_t CheckParamsInterface(ani_env* env, ani_object paramsInterface)
+bool CheckParamsInterface(ani_env* env, ani_object paramsInterface)
 {
     if (paramsInterface == nullptr) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI]paramsInterface is nullptr");
-        return -1;
+        return false;
     }
     ani_boolean isUndefined = false;
     ani_boolean isNull = false;
@@ -106,13 +106,13 @@ int32_t CheckParamsInterface(ani_env* env, ani_object paramsInterface)
     env->Reference_IsNull(paramsInterface, &isNull);
     if (isUndefined || isNull) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI]paramsInterface is undefined or null");
-        return -1;
+        return false;
     }
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]point paramsInterface = %{public}p", paramsInterface);
-    return 1;
+    return true;
 }
 
-int32_t OptionSetTitle(ani_env* env, ani_object paramsInterface, FbOption& option)
+bool OptionSetTitle(ani_env* env, ani_object paramsInterface, FbOption& option)
 {
     ani_ref titleValue;
     env->Object_GetPropertyByName_Ref(paramsInterface, "title", &titleValue);
@@ -126,13 +126,13 @@ int32_t OptionSetTitle(ani_env* env, ani_object paramsInterface, FbOption& optio
         std::string title;
         GetStdString(env, anititleValue, title);
         option.SetTitle(title);
-        return 1;
+        return true;
     } else {
-        return -1;
+        return false;
     }
 }
 
-int32_t OptionSetTemplate(ani_env* env, ani_object paramsInterface, FbOption& option)
+bool OptionSetTemplate(ani_env* env, ani_object paramsInterface, FbOption& option)
 {
     ani_ref templateTypeValue;
     env->Object_GetPropertyByName_Ref(paramsInterface, "template", &templateTypeValue);
@@ -143,10 +143,10 @@ int32_t OptionSetTemplate(ani_env* env, ani_object paramsInterface, FbOption& op
         uint32_t template1 = static_cast<uint32_t>(ret);
         TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]template: %{public}d", template1);
         option.SetTemplate(template1);
-        return 1;
+        return true;
     } else {
         TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]get template failed");
-        return -1;
+        return false;
     }
 }
 
@@ -199,7 +199,7 @@ void OptionSetIcon(ani_env* env, ani_object paramsInterface, FbOption& option)
     }
 }
 
-int32_t GetFbOption(ani_env* env, ani_object paramsInterface, FbOption& option)
+bool GetFbOption(ani_env* env, ani_object paramsInterface, FbOption& option)
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]start");
     int32_t checkParamsInterfaceResult = CheckParamsInterface(env, paramsInterface);
@@ -209,13 +209,13 @@ int32_t GetFbOption(ani_env* env, ani_object paramsInterface, FbOption& option)
     OptionSetBackgroundColor(env, paramsInterface, option);
     OptionSetIcon(env, paramsInterface, option);
     // judge
-    if (checkParamsInterfaceResult == -1 ||
-        optionSetTitleResult == -1 ||
-        optionSetTemplateResult == -1) {
-        return -1;
+    if (checkParamsInterfaceResult == false ||
+        optionSetTitleResult == false ||
+        optionSetTemplateResult == false) {
+        return false;
     }
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]finish");
-    return 1;
+    return true;
 }
 
 bool AniFbController::CheckParams(ani_env* env, const FbOption& option)
@@ -297,7 +297,7 @@ void AniFbController::OnstartFloatingBallAni(ani_env* env, ani_object paramsInte
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]start,point paramsInterface = %{public}p", paramsInterface);
     // fbOption
     FbOption fbOption;
-    if (GetFbOption(env, paramsInterface, fbOption) == -1) {
+    if (GetFbOption(env, paramsInterface, fbOption) == false) {
         std::string errMsg = "[ANI]Invalid parameters, please check if title is null, or parameter is invalid";
         AniThrowError(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, errMsg);
         return;
@@ -347,7 +347,7 @@ void AniFbController::OnupdateFloatingBallAni(ani_env* env, ani_object paramsInt
     }
     // get fbOption
     FbOption fbOption;
-    if (GetFbOption(env, paramsInterface, fbOption) == -1) {
+    if (GetFbOption(env, paramsInterface, fbOption) == false) {
         std::string errMsg = "[ANI]Invalid parameters, please check if title is null, or parameter is invalid";
         AniThrowError(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, errMsg);
         return;
