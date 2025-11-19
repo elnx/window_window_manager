@@ -174,8 +174,10 @@ public:
      *
      * @param screenIds Unique screen ids.
      * @return DM_OK means make unique screen success, others means make unique failed.
+     * @param rationOptions Parameter controlling whether screen rotation is locked when creating unique screen
      */
-    DMError MakeUniqueScreen(const std::vector<ScreenId>& screenIds);
+    DMError MakeUniqueScreen(const std::vector<ScreenId>& screenIds,
+                             UniqueScreenRotationOptions rotationOptions = UniqueScreenRotationOptions());
 
     /**
      * @brief Make screens as unique-screen.
@@ -183,8 +185,10 @@ public:
      * @param screenIds Unique screen ids.
      * @param displayIds Unique display ids.
      * @return DM_OK means make unique screen success, others means make unique failed.
+     * @param rationOptions Parameter controlling whether screen rotation is locked when creating unique screen
      */
-    DMError MakeUniqueScreen(const std::vector<ScreenId>& screenIds, std::vector<DisplayId>& displayIds);
+    DMError MakeUniqueScreen(const std::vector<ScreenId>& screenIds, std::vector<DisplayId>& displayIds,
+                             const UniqueScreenRotationOptions rotationOptions = UniqueScreenRotationOptions());
 
     /**
      * @brief Stop expand screens.
