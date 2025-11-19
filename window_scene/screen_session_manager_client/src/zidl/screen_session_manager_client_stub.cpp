@@ -227,6 +227,30 @@ int ScreenSessionManagerClientStub::HandleOnScreenConnectionChanged(MessageParce
         rotationCorrectionMap.insert({static_cast<FoldDisplayMode>(foldDisplayMode), offset});
     }
     bool supportsFocus = data.ReadBool();
+    UniqueScreenRotationOptions rotationOptions;
+    if (!data.ReadBool(rotationOptions.isRotationLocked_)) {
+        TLOGE(WmsLogTag::DMS, "Failed to read isRotationLocked");
+        return ERR_INVALID_DATA;
+    }
+    if (!data.ReadInt32(rotationOptions.rotation_)) {
+        TLOGE(WmsLogTag::DMS, "Failed to read rotation");
+        return ERR_INVALID_DATA;
+    }
+    uint32_t mapSize = 0;
+    if (!data.ReadUint32(mapSize)) {
+        TLOGE(WmsLogTag::DMS, "Failed to read rotationOrientationMap size");
+        return ERR_INVALID_DATA;
+    }
+    for (uint32_t i = 0; i < mapSize; ++i) {
+        int32_t key;
+        int32_t value;
+        if (!data.ReadInt32(key) || !data.ReadInt32(value)) {
+            TLOGE(WmsLogTag::DMS, "Failed to read rotationOrientationMap");
+            return ERR_INVALID_DATA;
+        }
+        rotationOptions.rotationOrientationMap_[key] = value;
+    }
+
     SessionOption option = {
         .rsId_ = rsId,
         .name_ = name,
@@ -234,8 +258,14 @@ int ScreenSessionManagerClientStub::HandleOnScreenConnectionChanged(MessageParce
         .innerName_ = innerName,
         .screenId_ = screenId,
         .rotationCorrectionMap_ = rotationCorrectionMap,
-        .supportsFocus_ = supportsFocus
+        .supportsFocus_ = supportsFocus,
+        .isRotationLocked_ = rotationOptions.isRotationLocked_,
+        .rotation_ = rotationOptions.rotation_,
+        .rotationOrientationMap_ = rotationOptions.rotationOrientationMap_
     };
+    TLOGD(WmsLogTag::DMS, "ClientStub received callback parameters, isRotationLocked: %{public}d, rotation: %{public}d,"
+          "rotationOrientationMap: %{public}s",
+          option.isRotationLocked_, option.rotation_, MapToString(option.rotationOrientationMap_).c_str());
     OnScreenConnectionChanged(option, screenEvent);
     return ERR_NONE;
 }
