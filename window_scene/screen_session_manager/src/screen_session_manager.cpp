@@ -7842,7 +7842,7 @@ void ScreenSessionManager::SetPrivacyStateByDisplayId(std::unordered_map<Display
     }
 }
 
-bool CheckNeedNotify(const std::vector<DisplayId>& displayIds,
+bool ScreenSessionManager::CheckNeedNotify(const std::vector<DisplayId>& displayIds,
         std::unordered_map<DisplayId, bool>& privacyBundleDisplayId)
 {
     bool isNeedNotify = false;

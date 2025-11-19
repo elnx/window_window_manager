@@ -1600,7 +1600,7 @@ WSError SceneSession::NotifyClientToUpdateRectTask(const std::string& updateReas
         UpdateCrossAxisOfLayout(winRect);
     }
     if (reason != SizeChangeReason::DRAG_MOVE && reason != SizeChangeReason::DRAG) {
-        UpdatePrivateStateOflayout(winRect);
+        UpdatePrivateStateOfLayout(winRect);
     }
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER,
         "SceneSession::NotifyClientToUpdateRect%d [%d, %d, %u, %u] reason:%u",
@@ -2065,8 +2065,8 @@ void SceneSession::HandleCrossMoveTo(WSRect& globalRect)
 CrossPlaneState SceneSession::UpdateCrossPlaneState(const WSRect &rect)
 {
     if (!PcFoldScreenManager::GetInstance().IsHalfFolded(GetScreenId()) ||
-        PcFoldScreeenManager::GetInstance().HasSystemKeyboard()) {
-        return CrossPlaneState::CROSS_DEFAUT_PLANE;
+        PcFoldScreenManager::GetInstance().HasSystemKeyboard()) {
+        return CrossPlaneState::CROSS_DEFAULT_PLANE;
     }
     const auto &[defaultDisplayRect, virtualDisplayRect, foldCreaseRect] =
         PcFoldScreenManager::GetInstance().GetDisplayRects();
@@ -2088,7 +2088,7 @@ CrossPlaneState SceneSession::UpdateCrossPlaneState(const WSRect &rect)
     if (rect.IsOverlap(foldCreaseRect)) {
         return CrossPlaneState::CROSS_CREASE_PLANE;
     }
-    return CrossPlaneState::CROSS_DEFAUT_PLANE;
+    return CrossPlaneState::CROSS_DEFAULT_PLANE;
 }
 
 void SceneSession::UpdatePrivateStateOfLayout(const WSRect &rect)
@@ -2099,7 +2099,7 @@ void SceneSession::UpdatePrivateStateOfLayout(const WSRect &rect)
     crossPlaneState_ = static_cast<uint32_t>(crossPlaneState);
 
     TLOGD(WmsLogTag::WMS_LAYOUT, "notifyPrivacy: %{public}u, winId: %{public}d, rect: %{public}s"
-        ", crossPlaneState: %{public}u", notifyPrivacy, GetPersistentId(), rect.ToString().c_str(), crossPlaneState_);
+        ", crossPlaneState: %{public}u", notifyPrivacy, GetPersistentId(), rect.ToString().c_str(), crossPlaneState);
     
     if (notifyPrivacy && updatePrivateStateAndNotifyFunc_) {
         updatePrivateStateAndNotifyFunc_(GetPersistentId());

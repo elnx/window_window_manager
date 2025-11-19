@@ -640,9 +640,9 @@ public:
         const std::unordered_set<std::string>& privacyWindowTags) override;
     WMError RemoveSessionBlackList(const std::unordered_set<std::string>& bundleNames,
         const std::unordered_set<std::string>& privacyWindowTags) override;
-    void UpdateSessionPrivacyForSuperFold(const sprt<SceneSession>& sceneSession, DisplayId displayId,
+    void UpdateSessionPrivacyForSuperFold(const sptr<SceneSession>& sceneSession, DisplayId displayId,
         std::unordered_map<DisplayId, std::unordered_set<std::string>>& privacyBundles);
-
+        
     /*
      * Multi Window
      */

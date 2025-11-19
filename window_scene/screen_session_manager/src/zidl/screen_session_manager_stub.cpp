@@ -1052,7 +1052,7 @@ int32_t ScreenSessionManagerStub::OnRemoteRequestInner(uint32_t code, MessagePar
         case DisplayManagerMessage::TRANS_ID_SET_SCREENID_PRIVACY_STATE: {
             std::unordered_map<DisplayId, bool> privacyBundleDisplayId;
             uint32_t mapSize = data.ReadUint32();
-            for (uint32_t i = 0; i < mapsize; i++) {
+            for (uint32_t i = 0; i < mapSize; i++) {
                 DisplayId displayId = static_cast<DisplayId>(data.ReadUint64());
                 auto hasPrivate = data.ReadBool();
                 privacyBundleDisplayId[displayId] = hasPrivate;

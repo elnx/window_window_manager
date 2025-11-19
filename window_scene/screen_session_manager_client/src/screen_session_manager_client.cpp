@@ -652,7 +652,7 @@ void ScreenSessionManagerClient::SetScreenPrivacyWindowList(
         TLOGE(WmsLogTag::DMS, "screenSessionManager_ is null");
         return;
     }
-    for (auto iter : privacyBundleList) {
+    for (const auto& iter : privacyBundleList) {
         TLOGD(WmsLogTag::DMS, "Begin calling the SetScreenPrivacyWindowList(), id: %{public}" PRIu64, iter.first);
         screenSessionManager_->SetScreenPrivacyWindowList(iter.first, iter.second);
     }

@@ -8915,7 +8915,7 @@ void SceneSessionManager::UpdatePrivateStateAndNotify(uint32_t persistentId)
     auto displayId = sceneSession->GetSessionProperty()->GetDisplayId();
     std::unordered_map<DisplayId, std::unordered_set<std::string>> privacyBundleList;
     GetSceneSessionPrivacyModeBundles(displayId, privacyBundleList);
-    for (auto iter : privacyBundleList) {
+    for (const auto& iter : privacyBundleList) {
         TLOGI(WmsLogTag::WMS_ATTRIBUTE, "display=%{public}" PRIu64 ", privacy bundle size=%{public}zu, uecPrivace:"
             "%{public}d", iter.first, iter.second.size(), specialExtWindowHasPrivacyMode_.load());
         for (const auto& bundle : iter.second) {
@@ -9007,7 +9007,7 @@ void SceneSessionManager::UpdateSessionPrivacyForSuperFold(const sptr<SceneSessi
 {
     const auto& [defaultDisplayRect, virtualDisplayRect, foldCreaseRect] =
         PcFoldScreenManager::GetInstance().GetDisplayRects();
-    auto sessionRect = seceneSession->GetSessionRect();
+    auto sessionRect = sceneSession->GetSessionRect();
     if (sessionRect.IsInvalid()) {
         TLOGI(WmsLogTag::WMS_ATTRIBUTE, "skip wid: %{public}d, invalid rect: %{public}s",
             sceneSession->GetPersistentId(), sessionRect.ToString().c_str());
@@ -13656,7 +13656,7 @@ WSError SceneSessionManager::UpdateSessionDisplayId(int32_t persistentId, uint64
     return WSError::WS_OK;
 }
 
-void sceneSessionManager::RegisterClientDisplayIdChangeNotifyManagerFunc(const sptr<SceneSession>& sceneSession)
+void SceneSessionManager::RegisterClientDisplayIdChangeNotifyManagerFunc(const sptr<SceneSession>& sceneSession)
 {
     if (sceneSession == nullptr) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "sceneSession is nullptr");
