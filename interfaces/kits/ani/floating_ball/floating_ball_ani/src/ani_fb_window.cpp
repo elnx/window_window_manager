@@ -25,8 +25,8 @@
 
 namespace OHOS {
 namespace Rosen {
-AniFbWindow::AniFbWindow() {TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start and finish");}
-AniFbWindow::~AniFbWindow() {TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start and finish");}
+AniFbWindow::AniFbWindow() {TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]AniFbWindow generate");}
+AniFbWindow::~AniFbWindow() {TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]~AniFbWindow destroy");}
 
 ani_status AniFbWindow::Init(ani_env* env, ani_namespace nsp)
 {
@@ -117,15 +117,15 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
     using namespace OHOS::Rosen;
     ani_status ret;
     ani_env* env;
-    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] ANI_Constructor start");
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]ANI_Constructor start");
     if ((ret = vm->GetEnv(ANI_VERSION_1, &env)) != ANI_OK) {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] null env");
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]null env");
         return ANI_NOT_FOUND;
     }
-    // find ets namespace from @ohos.window.floatingBall.ets
+    // find namespace from @ohos.window.floatingBall.ets
     ani_namespace nsp;
     if ((ret = env->FindNamespace("@ohos.window.floatingBall.floatingBall", &nsp)) != ANI_OK) {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] null env %{public}u", ret);
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]ANI_Constructor failed to find namespace, %{public}u", ret);
         return ANI_NOT_FOUND;
     }
     // Bind ets and cpp
@@ -138,7 +138,7 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void*>(AniFbController::Finalizer)},  // Optional method
     };
     // Bind each function in the array
-    for (auto func : funcs) {
+    for (const auto& func : funcs) {
         if ((ret = env->Namespace_BindNativeFunctions(nsp, &func, 1u)) != ANI_OK) {
             TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] bind namespace fail %{public}u, %{public}s, %{public}s",
                 ret, func.name, func.signature);

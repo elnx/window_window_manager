@@ -52,15 +52,15 @@ public:
     static void Finalizer(ani_env *env, ani_long nativeObj);
     ani_ref GetAniRef() {return aniRef_;}
     void SetAniRef(const ani_ref &aniRef) {aniRef_ = aniRef;}
-    static void startFloatingBallAni(ani_env *env, ani_object obj, ani_long nativeObj, ani_object paramsInterface);
-    static void updateFloatingBallAni(ani_env *env, ani_object obj, ani_long nativeObj, ani_object paramsInterface);
-    static void stopFloatingBallAni(ani_env *env, ani_object obj, ani_long nativeObj);
-    static ani_object getFloatingBallWindowInfoAni(ani_env *env, ani_object obj, ani_long nativeObj);
-    static void restoreMainWindowAni(ani_env *env, ani_object, ani_long nativeObj, ani_object want);
-    static void registerFbOnClickCallback(ani_env *env, ani_object, ani_long nativeObj, ani_ref callback);
-    static void registerFbOnStateChangeCallback(ani_env *env, ani_object, ani_long nativeObj, ani_ref callback);
-    static void unRegisterFbOnClickCallback(ani_env *env, ani_object obj, ani_long nativeObj, ani_ref callback);
-    static void unRegisterFbOnStateChangeCallback(ani_env *env, ani_object obj, ani_long nativeObj, ani_ref callback);
+    static void StartFloatingBallAni(ani_env *env, ani_object obj, ani_long nativeObj, ani_object paramsInterface);
+    static void UpdateFloatingBallAni(ani_env *env, ani_object obj, ani_long nativeObj, ani_object paramsInterface);
+    static void StopFloatingBallAni(ani_env *env, ani_object obj, ani_long nativeObj);
+    static ani_object GetFloatingBallWindowInfoAni(ani_env *env, ani_object obj, ani_long nativeObj);
+    static void RestoreMainWindowAni(ani_env *env, ani_object, ani_long nativeObj, ani_object want);
+    static void RegisterFbOnClickCallback(ani_env *env, ani_object, ani_long nativeObj, ani_ref callback);
+    static void RegisterFbOnStateChangeCallback(ani_env *env, ani_object, ani_long nativeObj, ani_ref callback);
+    static void UnRegisterFbOnClickCallback(ani_env *env, ani_object obj, ani_long nativeObj, ani_ref callback);
+    static void UnRegisterFbOnStateChangeCallback(ani_env *env, ani_object obj, ani_long nativeObj, ani_ref callback);
 
 private:
     enum class FbListenerType : uint32_t {
@@ -72,7 +72,7 @@ private:
     ani_ref aniRef_ = nullptr;
     std::mutex mtx_;
 
-    bool checkParams(ani_env* env, const FbOption& option);
+    bool CheckParams(ani_env* env, const FbOption& option);
     void OnstartFloatingBallAni(ani_env *env, ani_object paramsInterface);
     void OnupdateFloatingBallAni(ani_env *env, ani_object paramsInterface);
     bool OnstopFloatingBallAni(ani_env* env);
@@ -89,7 +89,7 @@ private:
     void OnUnRegisterCallback(ani_env *env, FbListenerType fbListenerType, ani_ref callback,
                               AniFbController *&aniFbController);
     WMError UnRegisterListener(FbListenerType fbListenerType, sptr<AniFbWindowListener> &listener);
-    void logTypeCallbackListenerMapSize(FbListenerType fbListenerType);
+    void LogTypeCallbackListenerMapSize(FbListenerType fbListenerType);
 };  // class AniFbController
 }  // namespace Rosen
 }  // namespace OHOS

@@ -28,12 +28,12 @@ using namespace AbilityRuntime;
 
 AniFbWindowListener::~AniFbWindowListener()
 {
-    TLOGI(WmsLogTag::DEFAULT, "[ANI] ~AniFbWindowListener destroyed");
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]~AniFbWindowListener destroyed");
     ani_status ret = ANI_OK;
     if (env_ != nullptr && aniCallback_ != nullptr) {
         ret = env_->GlobalReference_Delete(aniCallback_);
     }
-    TLOGI(WmsLogTag::DEFAULT, "[ANI] ~AniFbWindowListener ret: %{public}u", ret);
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]~AniFbWindowListener ret: %{public}u", ret);
 }
 
 void AniFbWindowListener::SetMainEventHandler()
