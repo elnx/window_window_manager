@@ -134,7 +134,7 @@ processSendEvent(std::mutex& mtx, std::vector<IInputEventRecipientInfo>& recipie
     }
     std::lock_guard<std::mutex> lock(mtx);
     for (const auto& recipientInfo : recipientArray) {
-        std::shared_ptr<IIputEventRecipientCallback> recipient = recipientInfo->recipient;
+        std::shared_ptr<IInputEventRecipientCallback> recipient = recipientInfo->recipient;
         if (recipient == nullptr) {
             continue;
         }
