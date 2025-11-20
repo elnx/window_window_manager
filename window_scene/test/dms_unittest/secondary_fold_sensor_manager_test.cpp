@@ -159,7 +159,6 @@ HWTEST_F(SecondaryFoldSensorManagerTest, UnRegisterHallCallback02, TestSize.Leve
     LOG_SetCallback(MyLogCallback);
 
     SecondaryFoldSensorManager manager;
-    // 假设在此测试环境中，UnSubscribeSensorCallback(SENSOR_TYPE_ID_POSTURE) 返回 SENSOR_SUCCESS
     manager.RegisterPostureCallback();
     manager.UnRegisterPostureCallback();
 
@@ -185,7 +184,6 @@ HWTEST_F(SecondaryFoldSensorManagerTest, UnRegisterPostureCallback03, TestSize.L
 
     SecondaryFoldSensorManager manager;
     manager.RegisterPostureCallback();
-    // 假设在此测试环境中，UnSubscribeSensorCallback(SENSOR_TYPE_ID_POSTURE) 返回 -1
     manager.UnRegisterPostureCallback();
 
     if (!(ssm_->IsFoldable())) {
