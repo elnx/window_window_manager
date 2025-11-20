@@ -93,7 +93,6 @@ HWTEST_F(FoldScreenSensorManagerTest, UnRegisterPostureCallback01, TestSize.Leve
     LOG_SetCallback(MyLogCallback);
 
     FoldScreenSensorManager manager;
-    // 假设在此测试环境中，UnSubscribeSensorCallback(SENSOR_TYPE_ID_POSTURE) 返回 -1
     manager.UnRegisterPostureCallback();
 
     if (!(ssm_->IsFoldable())) {
@@ -129,7 +128,6 @@ HWTEST_F(FoldScreenSensorManagerTest, UnRegisterHallCallback01, TestSize.Level1)
     LOG_SetCallback(MyLogCallback);
 
     FoldScreenSensorManager manager;
-    // 假设在此测试环境中，UnSubscribeSensorCallback(SENSOR_TYPE_ID_POSTURE) 返回 sensorSuccess
     manager.RegisterHallCallback();
     manager.UnRegisterHallCallback();
 
@@ -173,7 +171,7 @@ HWTEST_F(FoldScreenSensorManagerTest, CleanupCallback, TestSize.Level1)
 /**
 * @tc.name  : CleanupCallback_ShouldRemoveCallback_WhenSensorTypeIdExists
 * @tc.number: CleanupCallbackTest_001
-* @tc.desc  : 测试当sensorTypeId存在于sensorCallbacks_映射中时,CleanupCallback函数应移除对应的回调函数并记录日志
+* @tc.desc  : FUNC
 */
 HWTEST_F(FoldScreenSensorManagerTest, CleanupCallbackTest_001, TestSize.Level1) {
     int32_t sensorTypeId = 1;
@@ -187,7 +185,7 @@ HWTEST_F(FoldScreenSensorManagerTest, CleanupCallbackTest_001, TestSize.Level1) 
 /**
 * @tc.name  : CleanupCallback_ShouldLogNotFound_WhenSensorTypeIdDoesNotExist
 * @tc.number: CleanupCallbackTest_002
-* @tc.desc  : 测试当sensorTypeId不存在于sensorCallbacks_映射中时,CleanupCallback函数应记录没有找到需要清理的回调函数的信息
+* @tc.desc  : FUNC
 */
 HWTEST_F(FoldScreenSensorManagerTest, CleanupCallbackTest_002, TestSize.Level1) {
     int32_t sensorTypeId = 2;
@@ -199,7 +197,7 @@ HWTEST_F(FoldScreenSensorManagerTest, CleanupCallbackTest_002, TestSize.Level1) 
 /**
 * @tc.name  : UnSubscribeSensorCallback_ShouldReturnSensorFailure_WhenUserNotFound
 * @tc.number: UnSubscribeSensorCallbackTest_001
-* @tc.desc  : 当用户数据未找到时,UnSubscribeSensorCallback 应返回 sensorFailure
+* @tc.desc  : FUNC
 */
 HWTEST_F(FoldScreenSensorManagerTest, UnSubscribeSensorCallback, TestSize.Level1) {
     int32_t sensorTypeId = 1;
@@ -219,7 +217,7 @@ HWTEST_F(FoldScreenSensorManagerTest, UnSubscribeSensorCallback, TestSize.Level1
 /**
 * @tc.name  : UnSubscribeSensorCallback_ShouldReturnSensorSuccess_WhenDeactivateAndUnsubscribeSucceed
 * @tc.number: UnSubscribeSensorCallbackTest_002
-* @tc.desc  : 当取消激活和取消订阅都成功时,UnSubscribeSensorCallback 应返回 sensorSuccess
+* @tc.desc  : FUNC
 */
 HWTEST_F(FoldScreenSensorManagerTest, UnSubscribeSensorCallback_001, TestSize.Level1) {
     int sensorSuccess = 1;
@@ -229,14 +227,13 @@ HWTEST_F(FoldScreenSensorManagerTest, UnSubscribeSensorCallback_001, TestSize.Le
         GTEST_SKIP();
     }
     int32_t result = manager.UnSubscribeSensorCallback(SENSOR_TYPE_ID_HALL_EXT);
-    // 验证返回值为 sensorSuccess
     EXPECT_EQ(result, sensorSuccess);
 }
 
 /**
 * @tc.name  : UnSubscribeSensorCallback_ShouldReturnSensorFailure_WhenDeactivateFails
 * @tc.number: UnSubscribeSensorCallbackTest_003
-* @tc.desc  : 当取消激活失败时,UnSubscribeSensorCallback 应返回 sensorFailure
+* @tc.desc  : FUNC
 */
 HWTEST_F(FoldScreenSensorManagerTest, UnSubscribeSensorCallback_002, TestSize.Level1) {
     int32_t sensorTypeId = 1;
@@ -244,38 +241,34 @@ HWTEST_F(FoldScreenSensorManagerTest, UnSubscribeSensorCallback_002, TestSize.Le
     int sensorSuccess = 0;
     FoldScreenSensorManager manager;
 
-    // 模拟用户数据找到
     auto userIt = manager.users_.find(sensorTypeId);
     EXPECT_NE(userIt, manager.users_.end());
 
     int32_t result = manager.UnSubscribeSensorCallback(sensorTypeId);
-    // 验证返回值为 sensorFailure
     EXPECT_EQ(result, sensorFailure);
 }
 
 /**
 * @tc.name  : UnSubscribeSensorCallback_ShouldReturnSensorFailure_WhenUnsubscribeFails
 * @tc.number: UnSubscribeSensorCallbackTest_004
-* @tc.desc  : 当取消订阅失败时,UnSubscribeSensorCallback 应返回 sensorFailure
+* @tc.desc  : FUNC
 */
 HWTEST_F(FoldScreenSensorManagerTest, UnSubscribeSensorCallback_003, TestSize.Level1) {
     int32_t sensorTypeId = 1;
     FoldScreenSensorManager manager;
     int sensorFailure = 1;
     int sensorSuccess = 0;
-    // 模拟用户数据找到
     auto userIt = manager.users_.find(sensorTypeId);
     EXPECT_NE(userIt, manager.users_.end());
 
     int32_t result = manager.UnSubscribeSensorCallback(sensorTypeId);
-    // 验证返回值为 sensorFailure
     EXPECT_EQ(result, sensorFailure);
 }
 
 /**
 * @tc.name  : UnSubscribeSensorCallback
 * @tc.number: UnSubscribeSensorCallback_004
-* @tc.desc  : 当取消激活和取消订阅都成功时,UnSubscribeSensorCallback 应返回 sensorSuccess
+* @tc.desc  : FUNC
 */
 HWTEST_F(FoldScreenSensorManagerTest, UnSubscribeSensorCallback_004, TestSize.Level1)
 {
@@ -283,7 +276,6 @@ HWTEST_F(FoldScreenSensorManagerTest, UnSubscribeSensorCallback_004, TestSize.Le
     LOG_SetCallback(MyLogCallback);
 
     FoldScreenSensorManager manager;
-    // 假设在此测试环境中，UnSubscribeSensorCallback(SENSOR_TYPE_ID_POSTURE) 返回 -1
     manager.RegisterPostureCallback();
     if (!(ssm_->IsFoldable())) {
         GTEST_SKIP();
@@ -529,7 +521,7 @@ HWTEST_F(FoldScreenSensorManagerTest, SetGlobalHallWhenParamInValid, TestSize.Le
 /**
  * @tc.name  : SubscribeSensorCallback_ShouldReturnFailure_WhenAnyOperationFails
  * @tc.number: SubscribeSensorCallbackTest_002
- * @tc.desc  : 测试当任何一个操作（订阅传感器、设置批量处理间隔、激活传感器）失败时,SubscribeSensorCallback 返回
+ * @tc.desc  : FUNC
  * sensorFailure
  */
 HWTEST_F(FoldScreenSensorManagerTest, ATC_SubscribeSensorCallback_Fails, TestSize.Level0)
@@ -545,7 +537,7 @@ HWTEST_F(FoldScreenSensorManagerTest, ATC_SubscribeSensorCallback_Fails, TestSiz
 /**
  * @tc.name  : SubscribeSensorCallback_ShouldReturnFailure_WhenAllOperationsFail
  * @tc.number: SubscribeSensorCallbackTest_003
- * @tc.desc  : 测试当所有操作（订阅传感器、设置批量处理间隔、激活传感器）都失败时,SubscribeSensorCallback 返回
+ * @tc.desc  : FUNC
  * sensorFailure
  */
 HWTEST_F(FoldScreenSensorManagerTest, ATC_SubscribeSensorCallback_Fail, TestSize.Level0)
