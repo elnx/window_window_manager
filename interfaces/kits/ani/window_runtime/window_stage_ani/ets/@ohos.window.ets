@@ -2185,7 +2185,6 @@ export class TitleButtonRectInternal implements TitleButtonRect {
  * @syscap SystemCapability.Window.SessionManager
  * @atomicservice
  * @since 14
- * @arkts 1.1&1.2
  */
 export interface DecorButtonStyle {
   /**
@@ -3305,7 +3304,7 @@ export class WindowInternal implements Window {
         return this.getWindowDecorVisible(this.nativeObj);
     }
 
-        public onWindowWillClose(callback: Callback<Promise<boolean>>): void {
+    public onWindowWillClose(callback: Callback<Promise<boolean>>): void {
       this.onSync(this.nativeObj, 'windowWillClose', callback);
     }
 
