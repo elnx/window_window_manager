@@ -132,7 +132,6 @@ HWTEST_F(SuperFoldSensorManagerTest, UnRegisterHallCallback03, TestSize.Level1)
 
     SuperFoldSensorManager manager;
     manager.RegisterHallCallback();
-    // 假设在此测试环境中，UnSubscribeSensorCallback(SENSOR_TYPE_ID_POSTURE) 返回 SENSOR_SUCCESS
     manager.UnregisterHallCallback();
 
     if (!(ssm_->IsFoldable())) {
