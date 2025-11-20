@@ -465,7 +465,7 @@ ani_status AniWindowUtils::GetBooleanObject(ani_env* env, ani_object boolean_obj
         TLOGE(WmsLogTag::DEFAULT, "[ANI] Object_CallMethodByName_Boolean Failed!");
         return ret;
     }
-    result = static_cast(bool_value);
+    result = static_cast<bool>(bool_value);
     return ret;
 }
 
