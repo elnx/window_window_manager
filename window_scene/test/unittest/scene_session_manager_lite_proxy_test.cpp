@@ -590,6 +590,48 @@ HWTEST_F(sceneSessionManagerLiteProxyTest, UnsetPipEnableByScreenId_ReadIntFaile
     MockMessageParcel::SetReadInt32ErrorFlag(true);
     EXPECT_EQ(sceneSessionManagerLiteProxy_->UnsetPipEnableByScreenId(1), WMError::WM_ERROR_IPC_FAILED);
 }
+
+/**
+ * @tc.name: GetDisplayIdByWindowId
+ * @tc.desc: GetDisplayIdByWindowId
+ * @tc.type: FUNC
+ */
+HWTEST_F(sceneSessionManagerLiteProxyTest, GetDisplayIdByWindowId, TestSize.Level1)
+{
+    sptr<MockIRemoteObject> iRemoteObjectMocker = sptr<MockIRemoteObject>::MakeSptr();
+    sptr<SceneSessionManagerLiteProxy> sceneSessionManagerLiteProxy =
+        sptr<SceneSessionManagerLiteProxy>::MakeSptr(iRemoteObjectMocker);
+    ASSERT_TRUE(sceneSessionManagerLiteProxy != nullptr);
+    const std::vector<uint64_t> windowIds = {1, 2};
+    std::unordered_map<uint64_t, DisplayId> windowDisplayIdMap;
+    MockMessageParcel::ClearAllErrorFlag();
+
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+    WMError errCode = sceneSessionManagerLiteProxy->GetDisplayIdByWindowId(windowIds, windowDisplayIdMap);
+    EXPECT_EQ(errCode, WMError::WM_ERROR_IPC_FAILED);
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(false);
+
+    MockMessageParcel::SetWriteUInt64VectorErrorFlag(true);
+    errCode = sceneSessionManagerLiteProxy->GetDisplayIdByWindowId(windowIds, windowDisplayIdMap);
+    EXPECT_EQ(errCode, WMError::WM_ERROR_IPC_FAILED);
+    MockMessageParcel::SetWriteUInt64VectorErrorFlag(false);
+
+    iRemoteObjectMocker->SetRequestResult(1);
+    errCode = sceneSessionManagerLiteProxy->GetDisplayIdByWindowId(windowIds, windowDisplayIdMap);
+    EXPECT_EQ(errCode, WMError::WM_ERROR_IPC_FAILED);
+    iRemoteObjectMocker->SetRequestResult(0);
+
+    MockMessageParcel::SetReadInt32ErrorFlag(true);
+    errCode = sceneSessionManagerLiteProxy->GetDisplayIdByWindowId(windowIds, windowDisplayIdMap);
+    EXPECT_EQ(errCode, WMError::WM_ERROR_IPC_FAILED);
+    MockMessageParcel::SetReadInt32ErrorFlag(false);
+
+    MockMessageParcel::AddInt32Cache(1);
+    MockMessageParcel::SetReadUint64ErrorFlag(true);
+    errCode = sceneSessionManagerLiteProxy->GetDisplayIdByWindowId(windowIds, windowDisplayIdMap);
+    EXPECT_EQ(errCode, WMError::WM_ERROR_IPC_FAILED);
+    MockMessageParcel::SetReadUint64ErrorFlag(false);
+}
 }
 }
 }
