@@ -267,6 +267,10 @@ int32_t GetContextPtr(ani_env* env, ani_object floatingBallConfigurations, void*
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]start");
     ani_ref ContextPtrValue;
     env->Object_GetPropertyByName_Ref(floatingBallConfigurations, "context", &ContextPtrValue);
+    if (ContextPtrValue == nullptr) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]get context failed");
+        return -1;
+    }
     ani_boolean isContextUndefined = false;
     env->Reference_IsUndefined(ContextPtrValue, &isContextUndefined);
     if (!isContextUndefined) {

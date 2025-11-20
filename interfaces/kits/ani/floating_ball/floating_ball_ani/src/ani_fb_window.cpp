@@ -145,7 +145,10 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
     // register APIs for ani_fb_window_controller.cpp
     ANI_Controller_Constructor(vm, result);
     // Init and log
-    AniFbWindow::Init(env, nsp);
+    if ((ret = AniFbWindow::Init(env, nsp)) != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] AniFbWindow Init failed");
+        return ANI_FAILED;
+    }
     *result = ANI_VERSION_1;
     return ANI_OK;
     };

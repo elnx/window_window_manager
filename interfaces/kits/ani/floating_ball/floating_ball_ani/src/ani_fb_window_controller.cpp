@@ -127,8 +127,8 @@ bool OptionSetTemplate(ani_env* env, ani_object paramsInterface, FbOption& optio
     ani_ref templateTypeValue;
     env->Object_GetPropertyByName_Ref(paramsInterface, "template", &templateTypeValue);
     ani_int ret;
-    env->EnumItem_GetValue_Int(static_cast<ani_enum_item>(templateTypeValue), &ret);
-    if (ret) {
+    ani_status res = env->EnumItem_GetValue_Int(static_cast<ani_enum_item>(templateTypeValue), &ret);
+    if (res == ANI_OK) {
         TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]option.SetTemplate begin");
         uint32_t template1 = static_cast<uint32_t>(ret);
         option.SetTemplate(template1);
@@ -189,9 +189,9 @@ void OptionSetIcon(ani_env* env, ani_object paramsInterface, FbOption& option)
 bool GetFbOption(ani_env* env, ani_object paramsInterface, FbOption& option)
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]start");
-    int32_t checkParamsInterfaceResult = CheckParamsInterface(env, paramsInterface);
-    int32_t optionSetTitleResult = OptionSetTitle(env, paramsInterface, option);
-    int32_t optionSetTemplateResult = OptionSetTemplate(env, paramsInterface, option);
+    bool checkParamsInterfaceResult = CheckParamsInterface(env, paramsInterface);
+    bool optionSetTitleResult = OptionSetTitle(env, paramsInterface, option);
+    bool optionSetTemplateResult = OptionSetTemplate(env, paramsInterface, option);
     OptionSetContent(env, paramsInterface, option);
     OptionSetBackgroundColor(env, paramsInterface, option);
     OptionSetIcon(env, paramsInterface, option);
@@ -297,8 +297,7 @@ void AniFbController::OnstartFloatingBallAni(ani_env* env, ani_object paramsInte
     WMError errCode = fbController_->StartFloatingBall(optionPtr);
     // check result
     if (errCode != WMError::WM_OK) {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]fbController_ is nullptr %{public}u",
-            static_cast<int32_t>(WM_JS_TO_ERROR_CODE_MAP.at(errCode)));
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]fbController_->StartFloatingBall failed");
         AniThrowError(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, "[ANI]internal error");
         return;
     }
@@ -347,8 +346,7 @@ void AniFbController::OnupdateFloatingBallAni(ani_env* env, ani_object paramsInt
     WMError errCode = fbController_->UpdateFloatingBall(optionPtr);
     // check result
     if (errCode != WMError::WM_OK) {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]fbController_ is nullptr %{public}u",
-            static_cast<int32_t>(WM_JS_TO_ERROR_CODE_MAP.at(errCode)));
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]fbController_->UpdateFloatingBall failed");
         AniThrowError(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, "[ANI]internal error");
         return;
     }
@@ -849,7 +847,7 @@ ani_status OHOS::Rosen::ANI_Controller_Constructor(ani_vm *vm, uint32_t *result)
             return ANI_NOT_FOUND;
         }
     }
-    // Init and log
+    // result
     *result = ANI_VERSION_1;
     return ANI_OK;
 }
