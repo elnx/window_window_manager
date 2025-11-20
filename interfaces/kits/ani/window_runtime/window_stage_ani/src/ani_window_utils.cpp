@@ -422,7 +422,7 @@ bool AniWindowUtils::GetPropertyUIntObject(ani_env* env, const char* propertyNam
     ani_status ret = env->Object_GetPropertyByName_Ref(object, propertyName, &uint_ref);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] Object_GetPropertyByName_Ref %{public}s Failed, ret : %{public}u",
-        propertyName, static_cast<int32_t>(ret));
+            propertyName, static_cast<int32_t>(ret));
         return false;
     }
     ani_boolean isUndefined;

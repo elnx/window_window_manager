@@ -75,7 +75,7 @@ std::array g_methods = {
     ani_native_function {"setWindowRectAutoSave", "lzz:",
         reinterpret_cast<void *>(AniWindowStage::SetWindowRectAutoSave)},
     ani_native_function {"isWindowRectAutoSave", "l:z",
-        reinterpret_cast<void *>(AniWindowStage::IsWindowRectAutoSave)},  
+        reinterpret_cast<void *>(AniWindowStage::IsWindowRectAutoSave)},
     ani_native_function {"setShowOnLockScreenSync",
         nullptr, reinterpret_cast<void *>(AniWindowStage::SetShowOnLockScreen)},
     ani_native_function {"getMainWindowSync", "J:L@ohos/window/window/Window;",

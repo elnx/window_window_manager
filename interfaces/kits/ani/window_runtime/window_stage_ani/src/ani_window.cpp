@@ -2576,7 +2576,7 @@ void AniWindow::SetWindowTitleButtonVisible(ani_env* env, ani_object visiblePara
         return;
     }
     TLOGI(WmsLogTag::WMS_DECOR, "[ANI] Window [%{public}u, %{public}s] [%{public}d, %{public}d, %{public}d]",
-    windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str(),
+        windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str(),
         isMaximizeButtonVisible, isMinimizeButtonVisible, isCloseButtonVisible);
     WMError errCode = windowToken_->SetTitleButtonVisible(isMaximizeButtonVisible, isMinimizeButtonVisible,
         isMaximizeButtonVisible, isCloseButtonVisible);
