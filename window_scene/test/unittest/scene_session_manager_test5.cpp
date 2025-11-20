@@ -639,14 +639,15 @@ HWTEST_F(SceneSessionManagerTest5, UpdateFocusStatus, TestSize.Level1)
     SessionInfo info;
     info.abilityName_ = "test1";
     info.bundleName_ = "test2";
-    sptr<SceneSession> sceneSession = nullptr;
-    ssm_->UpdateFocusStatus(DEFAULT_DISPLAY_ID, sceneSession, false);
-    ssm_->UpdateFocusStatus(DEFAULT_DISPLAY_ID, sceneSession, true);
+    sptr<SceneSession> nextSession = nullptr;
+    auto focusNotifyInfo = sptr<FocusNotifyInfo>::MakeSptr();
+    ssm_->UpdateFocusStatus(DEFAULT_DISPLAY_ID, nextSession, false, focusNotifyInfo);
+    ssm_->UpdateFocusStatus(DEFAULT_DISPLAY_ID, nextSession, true, focusNotifyInfo);
 
     sptr<SceneSession> sceneSession1 = sptr<SceneSession>::MakeSptr(info, nullptr);
     ASSERT_NE(sceneSession1, nullptr);
-    ssm_->UpdateFocusStatus(DEFAULT_DISPLAY_ID, sceneSession1, true);
-    ssm_->UpdateFocusStatus(DEFAULT_DISPLAY_ID, sceneSession1, false);
+    ssm_->UpdateFocusStatus(DEFAULT_DISPLAY_ID, sceneSession1, false, focusNotifyInfo);
+    ssm_->UpdateFocusStatus(DEFAULT_DISPLAY_ID, sceneSession1, true, focusNotifyInfo);
 }
 
 /**
@@ -658,12 +659,13 @@ HWTEST_F(SceneSessionManagerTest5, UpdateFocusStatus01, TestSize.Level1)
 {
     ASSERT_NE(ssm_, nullptr);
     sptr<SceneSession> sceneSession = nullptr;
+    auto focusNotifyInfo = sptr<FocusNotifyInfo>::MakeSptr();
     auto focusGroup = ssm_->windowFocusController_->GetFocusGroup(DEFAULT_DISPLAY_ID);
     focusGroup->SetFocusedSessionId(1);
 
-    ssm_->UpdateFocusStatus(DEFAULT_DISPLAY_ID, sceneSession, false);
+    ssm_->UpdateFocusStatus(DEFAULT_DISPLAY_ID, sceneSession, false, focusNotifyInfo);
     ASSERT_EQ(focusGroup->GetFocusedSessionId(), 1);
-    ssm_->UpdateFocusStatus(DEFAULT_DISPLAY_ID, sceneSession, true);
+    ssm_->UpdateFocusStatus(DEFAULT_DISPLAY_ID, sceneSession, true, focusNotifyInfo);
     ASSERT_NE(focusGroup->GetFocusedSessionId(), 1);
 }
 
@@ -679,9 +681,12 @@ HWTEST_F(SceneSessionManagerTest5, UpdateFocusStatus02, TestSize.Level1)
     info.abilityName_ = "UpdateFocusStatus02";
     info.bundleName_ = "UpdateFocusStatus02";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    auto focusNotifyInfo = sptr<FocusNotifyInfo>::MakeSptr();
     auto focusGroup = ssm_->windowFocusController_->GetFocusGroup(DEFAULT_DISPLAY_ID);
     focusGroup->SetNeedBlockNotifyFocusStatusUntilForeground(true);
-    ssm_->UpdateFocusStatus(DEFAULT_DISPLAY_ID, sceneSession, true);
+    ssm_->UpdateFocusStatus(DEFAULT_DISPLAY_ID, sceneSession, true, focusNotifyInfo);
+    focusNotifyInfo = nullptr;
+    ssm_->UpdateFocusStatus(DEFAULT_DISPLAY_ID, sceneSession, true, focusNotifyInfo);
 }
 
 /**
@@ -758,9 +763,12 @@ HWTEST_F(SceneSessionManagerTest5, NotifyFocusStatus, TestSize.Level1)
     auto focusGroup = sptr<FocusGroup>::MakeSptr(DEFAULT_DISPLAY_ID);
     sptr<SceneSession> sceneSession1 = sptr<SceneSession>::MakeSptr(info, nullptr);
     ASSERT_NE(sceneSession1, nullptr);
-    ssm_->NotifyFocusStatus(sceneSession1, false, focusGroup);
+    auto focusNotifyInfo = sptr<FocusNotifyInfo>::MakeSptr();
+    ssm_->NotifyFocusStatus(sceneSession1, false, focusGroup, focusNotifyInfo);
     info.isSystem_ = true;
-    ssm_->NotifyFocusStatus(sceneSession1, true, focusGroup);
+    ssm_->NotifyFocusStatus(sceneSession1, true, focusNotifyInfo);
+    focusNotifyInfo = nullptr;
+    ssm_->NotifyFocusStatus(sceneSession1, true, focusNotifyInfo);
 }
 
 /**
