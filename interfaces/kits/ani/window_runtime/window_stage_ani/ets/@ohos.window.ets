@@ -2821,8 +2821,8 @@ export class WindowStageInternal implements WindowStage {
         });
     }
 
-    public setWindowRectAutoSave(enabled: boolean): Promise {
-        return new Promise((resolve: (value: undefined) => void, reject: (error: BusinessError) => void) => {
+    public setWindowRectAutoSave(enabled: boolean): Promise<void> {
+        return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void) => {
             taskpool.execute((): void => {
                 this.setWindowRectAutoSave(this.nativeObj, enabled, false);
             }).then((ret: NullishType) => {
