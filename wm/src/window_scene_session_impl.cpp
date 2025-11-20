@@ -1441,6 +1441,7 @@ void WindowSceneSessionImpl::GetConfigurationFromAbilityInfo()
         if (windowSystemConfig_.IsPhoneWindow() ||
             (windowSystemConfig_.IsPadWindow() && !windowSystemConfig_.IsFreeMultiWindowMode())) {
                 windowModeSupportType |= WindowModeSupport::WINDOW_MODE_SUPPORT_FULLSCREEN;
+        }
         property_->SetWindowModeSupportType(windowModeSupportType);
         TLOGI(WmsLogTag::WMS_LAYOUT, "windowId: %{public}u, windowModeSupportType: %{public}u",
             GetWindowId(), windowModeSupportType);
