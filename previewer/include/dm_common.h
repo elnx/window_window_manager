@@ -39,6 +39,7 @@ const static std::string DEFAULT_SCREEN_NAME = "buildIn";
 constexpr int DOT_PER_INCH_MAXIMUM_VALUE = 1000;
 constexpr int DOT_PER_INCH_MINIMUM_VALUE = 80;
 constexpr uint32_t BASELINE_DENSITY = 160;
+constexpr uint32_t VIRTUAL_SCREEN_DISPLAY_ID = 0xffffffff;
 }
 
 /**
