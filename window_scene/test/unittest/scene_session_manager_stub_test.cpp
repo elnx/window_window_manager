@@ -3024,6 +3024,20 @@ HWTEST_F(SceneSessionManagerStubTest, HandleRemoveSessionBlackList02, Function |
     int res = stub_->HandleRemoveSessionBlackList(data, reply);
     EXPECT_EQ(res, ERR_INVALID_DATA);
 }
+
+/**
+ * @tc.name: HandleNotifySupportRotationRegistered
+ * @tc.desc: Size is too big
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerStubTest, HandleNotifySupportRotationRegistered, Function | SmallTest | Level2)
+{
+    MessageParcel data;
+    MessageParcel reply;
+
+    int res = stub_->HandleNotifySupportRotationRegistered(data, reply);
+    EXPECT_EQ(res, ERR_NONE);
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS

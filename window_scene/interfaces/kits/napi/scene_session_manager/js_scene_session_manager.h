@@ -54,6 +54,7 @@ enum class ListenerFunctionType : uint32_t {
     UI_EFFECT_SET_PARAMS_CB,
     UI_EFFECT_ANIMATE_TO_CB,
     VIRTUAL_DENSITY_CHANGE_CB,
+    NOTIFY_SUPPORT_ROTATION_REGISTERED_CB,
 };
 
 class JsSceneSessionManager final {
