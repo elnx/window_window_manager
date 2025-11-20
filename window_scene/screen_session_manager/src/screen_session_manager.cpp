@@ -3902,7 +3902,7 @@ DMError ScreenSessionManager::GetBrightnessInfo(DisplayId displayId, ScreenBrigh
         TLOGE(WmsLogTag::DMS, "GetScreenSession failed");
         return DMError::DM_ERROR_ILLEGAL_PARAM;
     }
-    if (screenSession->rsId_ != SCREEN_ID_INVALID) {
+    if (screenSession->rsId_ < VIRTUAL_SCREEN_RSID) {
         displayId = screenSession->rsId_;
     }
     if (static_cast<uint64_t>(displayId) != HPR_SPECAIL_DISPLAY_ID) {
