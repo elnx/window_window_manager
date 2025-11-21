@@ -2693,7 +2693,6 @@ RealTimeSwitchInfo CompatibleModeProperty::GetRealTimeSwitchInfo() const
     return realTimeSwitchInfo_;
 }
 
-
 bool CompatibleModeProperty::Marshalling(Parcel& parcel) const
 {
     return parcel.WriteBool(isAdaptToImmersive_) &&
