@@ -7863,8 +7863,8 @@ bool ScreenSessionManager::CheckNeedNotify(const std::vector<DisplayId>& display
         auto iter = hasPrivateWindowForeground_.find(displayId);
         if (iter != hasPrivateWindowForeground_.end() && iter->second != hasPrivate) {
             isNeedNotify = true;
-            it->second = hasPrivate;
-        } else if (it == hasPrivateWindowForeground_.end()) {
+            iter->second = hasPrivate;
+        } else if (iter == hasPrivateWindowForeground_.end()) {
             isNeedNotify = true;
             hasPrivateWindowForeground_[displayId] = hasPrivate;
         }

@@ -150,7 +150,7 @@ HWTEST_F(SceneSessionTest3, UpdateCrossPlaneState, TestSize.Level1)
     EXPECT_EQ(CrossPlaneState::CROSS_ALL_PLANE, sceneSession->UpdateCrossPlaneState(rect));
 
     rect = { 0, 0, 100, 100 };
-    EXPECT_EQ(CrossPlaneState::CROSS_DEFAUT_PLANE, sceneSession->UpdateCrossPlaneState(rect));
+    EXPECT_EQ(CrossPlaneState::CROSS_DEFAULT_PLANE, sceneSession->UpdateCrossPlaneState(rect));
 
     rect = { 0, 1800, 100, 100 };
     EXPECT_EQ(CrossPlaneState::CROSS_VIRTUAL_PLANE, sceneSession->UpdateCrossPlaneState(rect));
@@ -159,7 +159,7 @@ HWTEST_F(SceneSessionTest3, UpdateCrossPlaneState, TestSize.Level1)
     EXPECT_EQ(CrossPlaneState::CROSS_VIRTUAL_CREASE_PLANE, sceneSession->UpdateCrossPlaneState(rect));
 
     rect = { 0, 1730, 20, 30 };
-    EXPECT_EQ(CrossPlaneState::CROSS_DEFAUT_CREASE_PLANE, sceneSession->UpdateCrossPlaneState(rect));
+    EXPECT_EQ(CrossPlaneState::CROSS_DEFAULT_CREASE_PLANE, sceneSession->UpdateCrossPlaneState(rect));
 
     rect = { 0, 1741, 1, 1 };
     EXPECT_EQ(CrossPlaneState::CROSS_CREASE_PLANE, sceneSession->UpdateCrossPlaneState(rect));
