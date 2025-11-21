@@ -147,7 +147,7 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
     // Init and log
     if ((ret = AniFbWindow::Init(env, nsp)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] AniFbWindow Init failed");
-        return ANI_FAILED;
+        return ANI_ERROR;
     }
     *result = ANI_VERSION_1;
     return ANI_OK;
