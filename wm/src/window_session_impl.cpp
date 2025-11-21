@@ -2232,7 +2232,7 @@ void WindowSessionImpl::RegisterKeyFrameCallback()
     });
 }
 
-WSError WindowSessionImpl::LinkKeyFrameNode(std::shared_ptr<RSWindowKeyFrameNode>& rsKeyFrameNode)
+WSError WindowSessionImpl::LinkKeyFrameNode(const std::shared_ptr<RSWindowKeyFrameNode>& rsKeyFrameNode)
 {
     TLOGD(WmsLogTag::WMS_LAYOUT, "in");
     auto uiContent = GetUIContentSharedPtr();

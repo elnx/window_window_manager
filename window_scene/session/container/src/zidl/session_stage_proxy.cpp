@@ -1762,7 +1762,7 @@ WSError SessionStageProxy::SendExtensionData(MessageParcel& data, MessageParcel&
     return WSError::WS_OK;
 }
 
-WSError SessionStageProxy::LinkKeyFrameNode(std::shared_ptr<RSWindowKeyFrameNode>& rsKeyFrameNode)
+WSError SessionStageProxy::LinkKeyFrameNode(const std::shared_ptr<RSWindowKeyFrameNode>& rsKeyFrameNode)
 {
     MessageParcel data;
     MessageParcel reply;

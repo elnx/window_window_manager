@@ -16,9 +16,9 @@
 #ifndef OHOS_WINDOW_SCENE_SESSION_STAGE_RPOXY_H
 #define OHOS_WINDOW_SCENE_SESSION_STAGE_RPOXY_H
 
+#include <feature/window_keyframe/rs_window_keyframe_node.h>
 #include <iremote_proxy.h>
 #include <transaction/rs_transaction.h>
-#include <feature/window_keyframe/rs_window_keyframe_node.h>
 
 #include "interfaces/include/ws_common.h"
 #include "session/container/include/zidl/session_stage_interface.h"
@@ -93,7 +93,7 @@ public:
     WSError NotifyDumpInfo(const std::vector<std::string>& params, std::vector<std::string>& info) override;
     WSError SendExtensionData(MessageParcel& data, MessageParcel& reply, MessageOption& option) override;
 
-    WSError LinkKeyFrameNode(std::shared_ptr<RSWindowKeyFrameNode>& rsKeyFrameNode) override;
+    WSError LinkKeyFrameNode(const std::shared_ptr<RSWindowKeyFrameNode>& rsKeyFrameNode) override;
     WSError SetStageKeyFramePolicy(const KeyFramePolicy& keyFramePolicy) override;
 
     WSError SetDragActivated(bool dragActivated) override;
