@@ -5001,7 +5001,7 @@ export interface Window {
     resize(width: int, height: int, callback: AsyncCallback<void>): void;
     moveWindowTo(x: int, y: int, callback: AsyncCallback<void>): void;
     getGlobalRect(): Rect;
-    setDecorButtonStyle(dectorStyle: DecorButtonStyle): void;
+    setDecorButtonStyle(decorStyle: DecorButtonStyle): void;
     setWindowTitle(titleName: string): Promise<void>;
     setWindowTitleButtonVisible(isMaximizeButtonVisible: boolean, isMinimizeButtonVisible: boolean,
       isCloseButtonVisible?: boolean): void;

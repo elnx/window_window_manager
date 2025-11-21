@@ -515,7 +515,7 @@ WmErrorCode AniWindowRegisterManager::ProcessWindowWillCloseRegister(const sptr<
         TLOGE(WmsLogTag::DEFAULT, "[ANI]Window is nullptr");
         return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
     }
-    sptr thisListener(listener);
+    sptr<IWindowWillCloseListener> thisListener(listener);
     WmErrorCode ret = WmErrorCode::WM_OK;
     if (isRegister) {
         ret = WM_JS_TO_ERROR_CODE_MAP.at(window->RegisterWindowWillCloseListeners(thisListener));
