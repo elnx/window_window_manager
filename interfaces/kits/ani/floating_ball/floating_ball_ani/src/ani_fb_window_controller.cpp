@@ -440,8 +440,7 @@ ani_object AniFbController::CreateFloatingBallWindowInfoObject(ani_env* env, uin
     }
     // init windowId of interface
     ani_object floatingBallWindowInfoObject = {};
-    int windowIdAsInt = static_cast<int>(windowId);
-    if ((ret = env->Object_New(cls, initFunc, &floatingBallWindowInfoObject, windowIdAsInt)) != ANI_OK) {
+    if ((ret = env->Object_New(cls, initFunc, &floatingBallWindowInfoObject, windowId)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]failed to create floatingBallWindowInfoObject %{public}p",
             floatingBallWindowInfoObject);
         return static_cast<ani_object>(AniGetUndefined(env));
@@ -498,6 +497,7 @@ void AniFbController::OnrestoreMainWindowAni(ani_env* env, ani_object want)
 
 bool AniFbController::IsCallbackRegistered(ani_env* env, FbListenerType fbListenerType, ani_ref callback)
 {
+    std::lock_guard<std::mutex> lock(mtx_);
     // check typeCallbackListenerMap_
     if (typeCallbackListenerMap_.empty() ||
         typeCallbackListenerMap_.find(fbListenerType) == typeCallbackListenerMap_.end()) {
@@ -724,6 +724,7 @@ void AniFbController::OnUnRegisterCallback(ani_env* env,
     // registerted check
     if (typeCallbackListenerMap_.empty() ||
         typeCallbackListenerMap_.find(fbListenerType) == typeCallbackListenerMap_.end()) {
+        return;
     }
     // working
     ani_boolean isUndef = ANI_FALSE;
