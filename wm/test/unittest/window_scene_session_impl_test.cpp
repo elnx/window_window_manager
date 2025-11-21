@@ -1319,6 +1319,107 @@ HWTEST_F(WindowSceneSessionImplTest, MaximizeForCompatibleMode, Function | Small
 }
 
 /**
+ * @tc.name: DEFAULT_LANDSCAPE
+ * @tc.desc: DEFAULT_LANDSCAPE
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest, DEFAULT_LANDSCAPE, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("DEFAULT_LANDSCAPE");
+    option->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    sptr<WindowSceneSessionImpl> windowSceneSession = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, windowSceneSession->DEFAULT_LANDSCAPE());
+ 
+    windowSceneSession->property_->SetPersistentId(1);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+ 
+    windowSceneSession->hostSession_ = session;
+    ASSERT_EQ(WMError::WM_OK, windowSceneSession->DEFAULT_LANDSCAPE());
+ 
+    option->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    windowSceneSession = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, windowSceneSession->DEFAULT_LANDSCAPE());
+}
+ 
+/**
+ * @tc.name: LANDSCAPE_2_3
+ * @tc.desc: LANDSCAPE_2_3
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest, LANDSCAPE_2_3, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("LANDSCAPE_2_3");
+    option->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    sptr<WindowSceneSessionImpl> windowSceneSession = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, windowSceneSession->LANDSCAPE_2_3());
+ 
+    windowSceneSession->property_->SetPersistentId(1);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+ 
+    windowSceneSession->hostSession_ = session;
+    ASSERT_EQ(WMError::WM_OK, windowSceneSession->LANDSCAPE_2_3());
+    
+    option->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    windowSceneSession = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, windowSceneSession->LANDSCAPE_2_3());
+}
+ 
+/**
+ * @tc.name: LANDSCAPE_1_1
+ * @tc.desc: LANDSCAPE_1_1
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest, LANDSCAPE_1_1, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("LANDSCAPE_1_1");
+    option->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    sptr<WindowSceneSessionImpl> windowSceneSession = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, windowSceneSession->LANDSCAPE_1_1());
+ 
+    windowSceneSession->property_->SetPersistentId(1);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+ 
+    windowSceneSession->hostSession_ = session;
+    ASSERT_EQ(WMError::WM_OK, windowSceneSession->LANDSCAPE_1_1());
+    
+    option->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    windowSceneSession = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, windowSceneSession->LANDSCAPE_1_1());
+}
+ 
+/**
+ * @tc.name: LANDSCAPE_18_9
+ * @tc.desc: LANDSCAPE_18_9
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest, LANDSCAPE_18_9, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("LANDSCAPE_18_9");
+    option->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    sptr<WindowSceneSessionImpl> windowSceneSession = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, windowSceneSession->LANDSCAPE_18_9());
+ 
+    windowSceneSession->property_->SetPersistentId(1);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+ 
+    windowSceneSession->hostSession_ = session;
+    ASSERT_EQ(WMError::WM_OK, windowSceneSession->LANDSCAPE_18_9());
+    
+    option->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    windowSceneSession = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, windowSceneSession->LANDSCAPE_18_9());
+}
+
+
+/**
  * @tc.name: RecoverForCompatibleMode
  * @tc.desc: RecoverForCompatibleMode
  * @tc.type: FUNC
