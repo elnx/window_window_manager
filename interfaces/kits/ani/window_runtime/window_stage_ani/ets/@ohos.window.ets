@@ -4958,11 +4958,11 @@ export interface Window {
     setDecorButtonStyle(dectorStyle: DecorButtonStyle): void;
     setWindowTitle(titleName: string): Promise<void>;
     setWindowTitleButtonVisible(isMaximizeButtonVisible: boolean, isMinimizeButtonVisible: boolean,
-    isCloseButtonVisible?: boolean): void;
+      isCloseButtonVisible?: boolean): void;
     setTitleButtonVisible(isMaximizeVisible: boolean, isMinimizeVisible: boolean,
-    isSplitVisible: boolean): void;
+      isSplitVisible: boolean): void;
     setTitleButtonVisible(isMaximizeVisible: boolean, isMinimizeVisible: boolean,
-    isSplitVisible: boolean, isCloseVisible: boolean): void;
+      isSplitVisible: boolean, isCloseVisible: boolean): void;
     setWindowTitleMoveEnabled(enabled: boolean): void;
     getTitleButtonRect(): TitleButtonRect;
     getDecorButtonStyle(): DecorButtonStyle;
