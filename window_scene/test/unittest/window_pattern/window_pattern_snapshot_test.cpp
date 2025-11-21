@@ -522,6 +522,10 @@ HWTEST_F(WindowPatternSnapshotTest, Snapshot02, TestSize.Level1)
     ASSERT_EQ(nullptr, session_->Snapshot(false, 0.0f));
 
     session_->surfaceNode_->bufferAvailable_ = true;
+    sceneSession->isPrivacyMode_ = false;
+    ASSERT_EQ(nullptr, session_->Snapshot(false, 0.0f));
+
+    sceneSession->isPrivacyMode_ = true;
     ASSERT_EQ(nullptr, session_->Snapshot(false, 0.0f));
 
     session_->surfaceNode_ = nullptr;
