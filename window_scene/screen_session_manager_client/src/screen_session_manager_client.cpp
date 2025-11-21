@@ -632,7 +632,7 @@ void ScreenSessionManagerClient::SetScreenPrivacyState(bool hasPrivate)
 }
 
 void ScreenSessionManagerClient::SetPrivacyStateByDisplayId(
-        std::unordered_map<DisplayId, bool>& privacyBundleDisplayId)
+    std::unordered_map<DisplayId, bool>& privacyBundleDisplayId)
 {
     if (!screenSessionManager_) {
         TLOGE(WmsLogTag::DMS, "screenSessionManager_ is null");
