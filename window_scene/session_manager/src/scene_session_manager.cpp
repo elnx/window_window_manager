@@ -13241,7 +13241,7 @@ void SceneSessionManager::ProcessFocusZOrderChange(uint32_t dirty)
           voiceInteractionSession->GetZOrder(), focusedSession->GetLastZOrder(), focusedSession->GetZOrder());
     if (focusedSession->GetLastZOrder() < voiceInteractionSession->GetZOrder() ||
         focusedSession->GetZOrder() > voiceInteractionSession->GetZOrder()) {
-        return;
+        return; 
     }
     RequestSessionFocus(voiceInteractionSession->GetPersistentId(), true, FocusChangeReason::VOICE_INTERACTION);
 }
