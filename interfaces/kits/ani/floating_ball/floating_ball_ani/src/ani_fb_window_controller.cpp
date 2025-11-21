@@ -185,7 +185,7 @@ bool GetFbOption(ani_env* env, ani_object paramsInterface, FbOption& option)
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]start");
     if (!CheckParamsInterface(env, paramsInterface)) {return false;}
     if (!OptionSetTitle(env, paramsInterface, option)) {return false;}
-    if (!OptionSetTemplate(env, paramsInterface, option)) {return false;}}
+    if (!OptionSetTemplate(env, paramsInterface, option)) {return false;}
     OptionSetContent(env, paramsInterface, option);
     OptionSetBackgroundColor(env, paramsInterface, option);
     OptionSetIcon(env, paramsInterface, option);
