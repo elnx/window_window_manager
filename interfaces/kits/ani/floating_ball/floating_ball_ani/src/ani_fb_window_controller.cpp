@@ -729,7 +729,9 @@ void AniFbController::OnUnRegisterCallback(ani_env* env,
             it != typeCallbackListenerMap_[fbListenerType].end();) {
             WMError ret = aniFbController->UnRegisterListener(fbListenerType, it->second);
             if (ret != WMError::WM_OK) {
-                TLOGE(WmsLogTag::DEFAULT, "[ANI]Unregister FbListenerType code %{public}u failed", fbListenerType);
+                TLOGE(WmsLogTag::DEFAULT, "[ANI]Unregister one FbListenerType code %{public}u failed", fbListenerType);
+                ++it;
+                continue;
             }
             env->GlobalReference_Delete(it->second->GetAniCallback());
             it->second->SetAniCallback(nullptr);
