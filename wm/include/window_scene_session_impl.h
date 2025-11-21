@@ -205,6 +205,10 @@ public:
     WMError IsWindowRectAutoSave(bool& enabled) override;
     WMError MaximizeFloating() override;
     WMError MaximizeForCompatibleMode();
+    WMError DEFAULT_LANDSCAPE();
+    WMError LANDSCAPE_18_9();
+    WMError LANDSCAPE_1_1();
+    WMError LANDSCAPE_2_3();
     WMError RecoverForCompatibleMode();
     WMError Maximize() override;
     WMError Maximize(MaximizePresentation presentation) override;
