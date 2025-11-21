@@ -96,10 +96,9 @@ HWTEST_F(WindowSessionPropertyTest, SetSessionInfo, TestSize.Level1)
 }
 
 /**
-
-@tc.name: GetRealTimeSwitchInfo
-@tc.desc: GetRealTimeSwitchInfo
-@tc.type: FUNC
+ *@tc.name: GetRealTimeSwitchInfo
+ *@tc.desc: GetRealTimeSwitchInfo
+ *@tc.type: FUNC
 */
 HWTEST_F(WindowSessionPropertyTest, GetRealTimeSwitchInfo, TestSize.Level1)
 {
