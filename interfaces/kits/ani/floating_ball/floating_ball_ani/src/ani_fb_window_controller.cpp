@@ -23,7 +23,7 @@ namespace OHOS {
 namespace Rosen {
 using namespace AbilityRuntime;
 namespace {
-    static std::map<ani_object, AniFbController*> localObjs;
+    static std::map<AniFbController*, ani_object> localObjs;
 }
 
 AniFbController::AniFbController(const sptr<FloatingBallController>& fbController)
@@ -40,50 +40,44 @@ AniFbController::~AniFbController()
 void AniFbController::Finalizer(ani_env* env, ani_long nativeObj)
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]Finalizer start");
-    std::unique_ptr<AniFbController>(reinterpret_cast<AniFbController*>(nativeObj));
+    AniFbController* controller = reinterpret_cast<AniFbController*>(nativeObj);
+    auto it = localObjs.find(controller);
+    if (it != localObjs.end()) {
+        localObjs.erase(it);
+        TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]Finalizer succeed");
+    }
+    delete controller;
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]Finalizer delete");
 }
 
 // Wrap the controller object into an object available for the ets layer
 ani_ref CreateAniFbControllerObject(ani_env* env, const sptr<FloatingBallController>& fbController)
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]start");
-
     ani_class cls = nullptr;
     ani_status ret;
     if ((ret = env->FindClass("@ohos.window.floatingBall.floatingBall.FbControllerInternal", &cls)) != ANI_OK) {
         TLOGD(WmsLogTag::WMS_SYSTEM, "[ANI]failed to find class FbControllerInternal %{public}u", ret);
         return AniGetUndefined(env);
     }
-
     std::unique_ptr<AniFbController> aniFbController = std::make_unique<AniFbController>(fbController);
-
     ani_method initFunc = nullptr;
     if ((ret = env->Class_FindMethod(cls, "<ctor>", ":", &initFunc)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]get ctor constructor failed %{public}u", ret);
         return AniGetUndefined(env);
     }
-
     ani_object obj = nullptr;
     if ((ret = env->Object_New(cls, initFunc, &obj)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]failed to create AniFbController obj %{public}p", obj);
         return AniGetUndefined(env);
     }
-
     ani_method setObjFunc = nullptr;
     if ((ret = env->Class_FindMethod(cls, "setNativeObj", "l:", &setObjFunc)) != ANI_OK) {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]get setNativeObj failed %{public}u", ret);
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]set setNativeObj failed %{public}u", ret);
         return AniGetUndefined(env);
     }
-    
     env->Object_CallMethod_Void(obj, setObjFunc, reinterpret_cast<ani_long>(aniFbController.get()));
-    localObjs.insert(std::pair(obj, aniFbController.release()));
-
-    // check obj
-    ani_boolean isNull = false;
-    ani_boolean isUndefined = false;
-    env->Reference_IsNull(obj, &isNull);
-    env->Reference_IsUndefined(obj, &isUndefined);
-    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]finish");
+    localObjs.insert(std::pair(aniFbController.release(), obj));
     return obj;
 }
 
@@ -196,9 +190,7 @@ bool GetFbOption(ani_env* env, ani_object paramsInterface, FbOption& option)
     OptionSetBackgroundColor(env, paramsInterface, option);
     OptionSetIcon(env, paramsInterface, option);
     // judge
-    if (checkParamsInterfaceResult == false ||
-        optionSetTitleResult == false ||
-        optionSetTemplateResult == false) {
+    if (!checkParamsInterfaceResult || !optionSetTitleResult || !optionSetTemplateResult) {
         return false;
     }
     return true;
@@ -807,7 +799,7 @@ ani_status OHOS::Rosen::ANI_Controller_Constructor(ani_vm *vm, uint32_t *result)
     // ets ANI Construct
     ani_status ret;
     ani_env* env;
-    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]start");
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]ANI_Controller_Constructor start");
     if ((ret = vm->GetEnv(ANI_VERSION_1, &env)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]null env");
         return ANI_NOT_FOUND;
@@ -849,5 +841,6 @@ ani_status OHOS::Rosen::ANI_Controller_Constructor(ani_vm *vm, uint32_t *result)
     }
     // result
     *result = ANI_VERSION_1;
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]ANI_Controller_Constructor finish");
     return ANI_OK;
 }

@@ -132,12 +132,12 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
         ani_native_function{"createSync", nullptr,
             reinterpret_cast<void*>(AniFbWindow::Create)},
         ani_native_function{"fbControllerFinalizerCallback", nullptr,
-            reinterpret_cast<void*>(AniFbController::Finalizer)},  // Optional method
+            reinterpret_cast<void*>(AniFbController::Finalizer)},
     };
     // Bind each function in the array
     for (const auto& func : funcs) {
         if ((ret = env->Namespace_BindNativeFunctions(nsp, &func, 1u)) != ANI_OK) {
-            TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] bind namespace fail %{public}u, %{public}s, %{public}s",
+            TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]bind namespace fail %{public}u, %{public}s, %{public}s",
                 ret, func.name, func.signature);
             return ANI_NOT_FOUND;
         }
@@ -146,10 +146,11 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
     ANI_Controller_Constructor(vm, result);
     // Init and log
     if ((ret = AniFbWindow::Init(env, nsp)) != ANI_OK) {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] AniFbWindow Init failed");
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]AniFbWindow Init failed");
         return ANI_ERROR;
     }
     *result = ANI_VERSION_1;
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]ANI_Constructor Init finish");
     return ANI_OK;
     };
 }  // extern "C"
