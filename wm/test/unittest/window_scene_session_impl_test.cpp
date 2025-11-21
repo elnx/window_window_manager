@@ -1418,7 +1418,6 @@ HWTEST_F(WindowSceneSessionImplTest, LANDSCAPE_18_9, TestSize.Level1)
     ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, windowSceneSession->LANDSCAPE_18_9());
 }
 
-
 /**
  * @tc.name: RecoverForCompatibleMode
  * @tc.desc: RecoverForCompatibleMode
