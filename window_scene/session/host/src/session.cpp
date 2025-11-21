@@ -2793,9 +2793,11 @@ std::shared_ptr<Media::PixelMap> Session::Snapshot(bool runInFfrt, float scalePa
     if (!CheckSurfaceNodeForSnapshot(surfaceNode)) {
         return nullptr;
     }
+    bool needBlurSnapshot = GetNeedUseBlurSnapshot();
     auto callback = std::make_shared<SurfaceCaptureFuture>();
     auto scaleValue = (scaleParam < 0.0f || std::fabs(scaleParam) < std::numeric_limits<float>::min()) ?
         snapshotScale_ : scaleParam;
+    scaleValue = needBlurSnapshot ? scaleValue * 0.5 : scaleValue;
     RSSurfaceCaptureConfig config = {
         .scaleX = scaleValue,
         .scaleY = scaleValue,
@@ -2804,7 +2806,7 @@ std::shared_ptr<Media::PixelMap> Session::Snapshot(bool runInFfrt, float scalePa
         .backGroundColor = GetBackgroundColor(),
     };
     bool ret = false;
-    if (GetNeedUseBlurSnapshot()) {
+    if (needBlurSnapshot) {
         float blurRadius = 200.0f;
         ret = RSInterfaces::GetInstance().TakeSurfaceCaptureWithBlur(surfaceNode, callback, config, blurRadius);
     } else {
