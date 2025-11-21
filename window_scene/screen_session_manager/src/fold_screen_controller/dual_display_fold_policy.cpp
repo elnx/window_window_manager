@@ -412,6 +412,10 @@ void DualDisplayFoldPolicy::ReportFoldStatusChangeBegin(int32_t offScreen, int32
 void DualDisplayFoldPolicy::ChangeScreenDisplayModeInner(sptr<ScreenSession> screenSession, ScreenId offScreenId,
     ScreenId onScreenId)
 {
+    if (ScreenSessionManager::GetInstance().IsNeedToWaitAodNotify()) {
+        TLOGI(WmsLogTag::DMS, "need to wait aod notify.");
+        ScreenSessionManager::GetInstance().WaitAodOpNotify();
+    }
     if (onBootAnimation_) {
         ChangeScreenDisplayModeOnBootAnimation(screenSession, onScreenId);
         return;

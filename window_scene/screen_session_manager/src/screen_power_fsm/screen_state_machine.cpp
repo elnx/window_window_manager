@@ -21,6 +21,8 @@ namespace OHOS::Rosen {
 
 const uint32_t SCREEN_STATE_NORMAL_TIMEOUT_MS = 1000;
 const uint32_t SCREEN_STATE_AOD_TIMEOUT_MS = 3000;
+const ScreenId SCREEN_ID_FULL = 0;
+const ScreenId SCREEN_ID_MAIN = 5;
 
 WM_IMPLEMENT_SINGLE_INSTANCE(ScreenStateMachine)
 
@@ -146,6 +148,12 @@ bool ScreenStateMachine::DoSetScreenPower(ScreenPowerEvent event, const ScreenPo
 {
     auto params = std::get<std::pair<ScreenId, ScreenPowerStatus>>(type);
     ScreenSessionManager::GetInstance().SetRSScreenPowerStatusExt(params.first, params.second);
+    ScreenId secondScreenId = params->first == SCREEN_ID_MAIN ? SCREEN_ID_FULL : SCREEN_ID_MAIN;
+    PanelPowerStatus secondScreenStatus = PanelPowerStatus::INVALID_PANEL_POWER_STATUS;
+    ScreenSessionManager::GetInstance().GetScreenLcdStatus(secondScreenId, secondScreenStatus);
+    if (event == ScreenPowerEvent::E_ADVANCED_ON && secondScreenStatus != PanelPowerStatus::PANEL_POWER_STATUS_ON) {
+        return false;
+    }
     ScreenStateMachine::GetInstance().SetCurrentPowerStatus(params.second);
     return true;
 }

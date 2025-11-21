@@ -20,6 +20,7 @@
 namespace OHOS::Rosen {
 namespace {
 constexpr uint32_t  MAX_CREASE_REGION_SIZE = 20;
+constexpr int32_t  AOD_NOTIFY_TIMEOUT_MS = 50;
 }
 
 sptr<DisplayInfo> OHOS::Rosen::ScreenSessionManagerProxy::GetDefaultDisplayInfo(int32_t userId)
@@ -3723,6 +3724,7 @@ void ScreenSessionManagerProxy::NotifyAodOpCompletion(AodOP operation, int32_t r
     }
 
     MessageOption option(MessageOption::TF_ASYNC);
+    option.SetWaitTime(AOD_NOTIFY_TIMEOUT_MS);
     MessageParcel reply;
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {

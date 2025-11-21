@@ -128,6 +128,7 @@ static const int32_t ROTATION_90 = 1;
 #ifdef FOLD_ABILITY_ENABLE
 static const int32_t ROTATION_270 = 3;
 constexpr int32_t REMOVE_DISPLAY_MODE = 0;
+const uint32_t SCREEN_STATE_AOD_OP_TIMEOUT_MS = 500;
 #endif
 const unsigned int XCOLLIE_TIMEOUT_10S = 10;
 constexpr int32_t CAST_WIRED_PROJECTION_START = 1005;
@@ -12229,6 +12230,30 @@ void ScreenSessionManager::SetRSScreenPowerStatus(ScreenId screenId, ScreenPower
 
 void ScreenSessionManager::SetRSScreenPowerStatusExt(ScreenId screenId, ScreenPowerStatus status)
 {
+#ifdef FOLD_ABILITY_ENABLE
+    if (!isCoordinationFlag_ && status == ScreenPowerStatus::POWER_STATUS_ON) {
+        TLOGI(WmsLogTag::DMS, "cpcp set screenId: %{public}" PRIu64 " on, check another screen status", screenId);
+        WaitAodOpNotify();
+        ScreenId secondScreenId = screenId == SCREEN_ID_MAIN ? SCREEN_ID_FULL : SCREEN_ID_MAIN;
+        PanelPowerStatus secondScreenStatus = PanelPowerStatus::INVALID_PANEL_POWER_STATUS;
+        GetScreenLcdStatus(secondScreenId, secondScreenStatus);
+        if (secondScreenStatus == PANEL_POWER_STATUS_ON) {
+            TLOGI(WmsLogTag::DMS, "cpcp another screen status is on, do on and off");
+            rsInterface_.SetScreenPowerStatus(secondScreenId, ScreenPowerStatus::POWER_STATUS_ON);
+            rsInterface_.SetScreenPowerStatus(secondScreenId, ScreenPowerStatus::POWER_STATUS_OFF);
+        }
+    } else if (!isCoordinationFlag_ && status == ScreenPowerStatus::POWER_STATUS_ON_ADVANCED) {
+        TLOGI(WmsLogTag::DMS, "cpcp set screenId: %{public}" PRIu64 " on advance, check another screen status", screenId);
+        WaitAodOpNotify();
+        ScreenId secondScreenId = screenId == SCREEN_ID_MAIN ? SCREEN_ID_FULL : SCREEN_ID_MAIN;
+        PanelPowerStatus secondScreenStatus = PanelPowerStatus::INVALID_PANEL_POWER_STATUS;
+        GetScreenLcdStatus(secondScreenId, secondScreenStatus);
+        if (secondScreenStatus == PANEL_POWER_STATUS_ON) {
+            TLOGI(WmsLogTag::DMS, "cpcp another screen status is on, cancel on advance");
+            return;
+        }
+    }
+#endif
     ScreenId rsScreenId = screenId;
     if (IsConcurrentUser()) {
         if (!screenIdManager_.ConvertToRsScreenId(screenId, rsScreenId)) {
@@ -13059,15 +13084,68 @@ void ScreenSessionManager::NotifyAodOpCompletion(AodOP operation, int32_t result
 {
     TLOGI(WmsLogTag::DMS, "AOD operation completed, operation: %{public}d, result: %{public}d", operation, result);
     ScreenPowerInfoType params;
-    if (operation == AodOP::ENTER) {
+    if (operation == AodOP::ENTER_FINISH) {
+        TLOGI(WmsLogTag::DMS, "AOD enter end, result: %{public}d", result);
         if (ScreenStateMachine::GetInstance().GetTransitionState() == ScreenTransitionState::WAIT_LOCK_SCREEN_IND) {
             aodNotifyFlag_ = (result == 0) ? AodStatus::SUCCESS : AodStatus::FAILURE;
         } else {
             ScreenStateMachine::GetInstance().HandlePowerStateChange(result == 0 ?
                 ScreenPowerEvent::AOD_ENTER_SUCCESS : ScreenPowerEvent::AOD_ENTER_FAIL, params);
         }
+        aodEntering_ = false;
+    } else if (operation == AodOP::ENTER_START) {
+        TLOGI(WmsLogTag::DMS, "cpcp AOD enter start, result: %{public}d", result);
+        aodEntering_ = true;
+    } else if (operation == AodOP::EXIT_START) {
+        TLOGI(WmsLogTag::DMS, "cpcp AOD exit start, result: %{public}d", result);
+        aodExiting_ = true;
+    } else if (operation == AodOP::EXIT_FINISH) {
+        TLOGI(WmsLogTag::DMS, "cpcp AOD exit end, result: %{public}d", result);
+        aodExiting_ = false;
     }
 }
+
+#ifdef FOLD_ABILITY_ENABLE
+bool ScreenSessionManager::WaitAodOpNotify()
+{
+    TLOGI(WmsLogTag::DMS, "cpcp start wait aod op notify");
+    auto start = std::chrono::steady_clock::now();
+    while (aodEntering_ || aodExiting_) {
+        auto now = std::chrono::steady_clock::now();
+        auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(now - start);
+        if (elapsed.count() >= SCREEN_STATE_AOD_OP_TIMEOUT_MS) {
+            TLOGW(WmsLogTag::DMS, "cpcp Screen: AOD operation timeout");
+            aodEntering_ = false;
+            aodExiting_ = false;
+            return false;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    TLOGI(WmsLogTag::DMS, "cpcp aod has notified");
+    return true;
+}
+
+bool ScreenSessionManager::IsNeedToWaitAodNotify()
+{
+    TLOGI(WmsLogTag::DMS, "cpcp Start check if need to wait aod notify");
+    if (aodEntering_ || aodExiting_) {
+        TLOGI(WmsLogTag::DMS, "cpcp need to wait aod notify because in aod operation");
+        return true;
+    }
+    // ScreenId screenId = foldScreenController_->GetCurrentScreenId();
+    // ScreenId secondScreenId = screenId == SCREEN_ID_MAIN ? SCREEN_ID_FULL : SCREEN_ID_MAIN;
+    // PanelPowerStatus secondScreenStatus = PanelPowerStatus::INVALID_PANEL_POWER_STATUS;
+    // if (!GetScreenLcdStatus(secondScreenId, secondScreenStatus)) {
+    //     TLOGW(WmsLogTag::DMS, "[cpcp] get second screen status failed!");
+    // }
+    // if (ScreenStateMachine::GetInstance().GetTransitionState() == ScreenTransitionState::SCREEN_ADVANCED_ON &&
+    //     aodExiting_ && secondScreenStatus != PanelPowerStatus::PANEL_POWER_STATUS_ON) {
+    //     TLOGI(WmsLogTag::DMS, "cpcp need to wait aod notify because SCREEN_ADVANCED_ON");
+    //     return true;
+    // }
+    return false;
+}
+#endif
 
 void ScreenSessionManager::DoAodExitAndSetPower(ScreenId screenId, ScreenPowerStatus status)
 {
@@ -13151,6 +13229,18 @@ DMError ScreenSessionManager::CheckSetResolutionIsValid(ScreenId screenId, uint3
         return DMError::DM_ERROR_INVALID_PARAM;
     }
     return DMError::DM_OK;
+}
+
+bool ScreenSessionManager::GetScreenLcdStatus(ScreenId screenId, PanelPowerStatus& status)
+{
+    TLOGI(WmsLogTag::DMS, "Enter, screenId: %{public}" PRIu64, screenId);
+    ScreenId rsScreenId = INVALID_SCREEN_ID;
+    if (!screenIdManager_.ConvertToRsScreenId(screenId, rsScreenId)) {
+        TLOGE(WmsLogTag::DMS, "No corresponding rsId");
+        return false;
+    }
+    status = rsInterface_.GetPanelPowerStatus(rsScreenId);
+    return true;
 }
 // LCOV_EXCL_STOP
 } // namespace OHOS::Rosen

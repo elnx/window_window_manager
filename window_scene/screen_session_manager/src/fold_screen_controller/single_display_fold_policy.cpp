@@ -411,6 +411,10 @@ void SingleDisplayFoldPolicy::ChangeScreenDisplayModeToMainWhenFoldScreenOff(spt
 void SingleDisplayFoldPolicy::ChangeScreenDisplayModeToMain(sptr<ScreenSession> screenSession,
     DisplayModeChangeReason reason)
 {
+    if (ScreenSessionManager::GetInstance().IsNeedToWaitAodNotify()) {
+        TLOGI(WmsLogTag::DMS, "need to wait aod notify.");
+        ScreenSessionManager::GetInstance().WaitAodOpNotify();
+    }
     if (onBootAnimation_) {
         SetdisplayModeChangeStatus(true, true);
         ChangeScreenDisplayModeToMainOnBootAnimation(screenSession);
@@ -481,6 +485,10 @@ void SingleDisplayFoldPolicy::ChangeScreenDisplayModeToFullWhenFoldScreenOff(spt
 void SingleDisplayFoldPolicy::ChangeScreenDisplayModeToFull(sptr<ScreenSession> screenSession,
     DisplayModeChangeReason reason)
 {
+    if (ScreenSessionManager::GetInstance().IsNeedToWaitAodNotify()) {
+        TLOGI(WmsLogTag::DMS, "need to wait aod notify.");
+        ScreenSessionManager::GetInstance().WaitAodOpNotify();
+    }
     if (onBootAnimation_) {
         SetdisplayModeChangeStatus(true, true);
         ChangeScreenDisplayModeToFullOnBootAnimation(screenSession);
