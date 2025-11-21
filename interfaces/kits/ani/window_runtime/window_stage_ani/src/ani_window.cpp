@@ -2470,10 +2470,10 @@ void AniWindow::SetHandwritingFlag(ani_env* env, ani_object obj, ani_long native
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
     if (aniWindow != nullptr) {
-    aniWindow->OnSetHandwritingFlag(env, enable);
+        aniWindow->OnSetHandwritingFlag(env, enable);
     } else {
-    TLOGE(WmsLogTag::DEFAULT, "[ANI] aniWindow is nullptr");
-    AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] aniWindow is nullptr");
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
     }
 }
 

@@ -2931,6 +2931,7 @@ export class WindowStageInternal implements WindowStage {
               reject(err as BusinessError);
           });
       });
+    }
     
     public on<T>(eventType: string, callback: Callback<T>): void {
       this.onSync(this.nativeObj, eventType, callback);
