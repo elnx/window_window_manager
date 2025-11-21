@@ -16,9 +16,9 @@
 #ifndef OHOS_WINDOW_SCENE_SESSION_STAGE_RPOXY_H
 #define OHOS_WINDOW_SCENE_SESSION_STAGE_RPOXY_H
 
+#include <feature/window_keyframe/rs_window_keyframe_node.h>
 #include <iremote_proxy.h>
 #include <transaction/rs_transaction.h>
-#include <feature/window_keyframe/rs_window_keyframe_node.h>
 
 #include "interfaces/include/ws_common.h"
 #include "session/container/include/zidl/session_stage_interface.h"
