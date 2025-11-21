@@ -3024,13 +3024,21 @@ void Session::SetHasSnapshot(SnapshotStatus key, DisplayOrientation rotate)
     }
     if (freeMultiWindow_.load()) {
         scenePersistence_->SetHasSnapshotFreeMultiWindow(true);
-        ScenePersistentStorage::Insert(GetSnapshotPersistentKey(), static_cast<int32_t>(GetWindowMode()),
+        ScenePersistentStorage::Insert(GetSnapshotPersistentKey(), IsExitSplitOnBackgroundRecover(),
             ScenePersistentStorageType::MAXIMIZE_STATE);
     } else {
         scenePersistence_->SetHasSnapshot(true, key);
         ScenePersistentStorage::Insert(GetSnapshotPersistentKey(key),
             static_cast<int32_t>(rotate), ScenePersistentStorageType::MAXIMIZE_STATE);
     }
+}
+
+bool Session::IsExitSplitOnBackgroundRecover()
+{
+    return GetWindowMode() == WindowMode::WINDOW_MODE_SPLIT_PRIMARY ||
+           GetWindowMode() == WindowMode::WINDOW_MODE_SPLIT_SECONDARY ||
+           IsExitSplitOnBackground();
+            
 }
 
 void Session::ResetLockedCacheSnapshot()
@@ -3110,13 +3118,10 @@ bool Session::HasSnapshotFreeMultiWindow()
     if (hasSnapshotFreeMultiWindow && scenePersistence_) {
         freeMultiWindow_.store(true);
         scenePersistence_->SetHasSnapshotFreeMultiWindow(true);
-        int32_t windowMode = 0;
+        int32_t isExitSplitOnBackgroundRecover = 0;
         ScenePersistentStorage::Get("Snapshot_" + sessionInfo_.bundleName_ +
-            "_" + std::to_string(persistentId_), windowMode, ScenePersistentStorageType::MAXIMIZE_STATE);
-        if (static_cast<WindowMode>(windowMode) == WindowMode::WINDOW_MODE_SPLIT_PRIMARY ||
-            static_cast<WindowMode>(windowMode) == WindowMode::WINDOW_MODE_SPLIT_SECONDARY) {
-            SetExitSplitOnBackground(true);
-        }
+            "_" + std::to_string(persistentId_), isExitSplitOnBackgroundRecover, ScenePersistentStorageType::MAXIMIZE_STATE);
+        SetExitSplitOnBackground(static_cast<bool>(isExitSplitOnBackgroundRecover));
     }
     return hasSnapshotFreeMultiWindow;
 }
