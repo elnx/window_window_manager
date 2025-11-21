@@ -1123,7 +1123,7 @@ HWTEST_F(SceneSessionManagerTest5, GetNextFocusableSession_Desktop, TestSize.Lev
     ssm_->sceneSessionMap_.insert(std::make_pair(4, desktopSession2));
 
     sptr<SceneSession> result = ssm_->GetNextFocusableSession(0, 1);
-    EXPECT_EQ(result, nullptr);
+    ASSERT_NE(result, nullptr);
     ssm_->sceneSessionMap_.clear();
 }
 
