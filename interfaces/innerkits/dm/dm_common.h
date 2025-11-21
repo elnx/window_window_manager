@@ -58,6 +58,15 @@ constexpr uint32_t DISPLAY_A_HEIGHT = 3296;
 constexpr uint32_t DISPLAY_B_HEIGHT = 1608;
 }
 constexpr uint32_t DISPLAY_A_WIDTH = 2472;
+/**
+
+@struct RealTimeSwitchInfo.
+@brief the information for compatible mode App when switching window style in real time.
+*/
+struct RealTimeSwitchInfo {
+bool isNeedChange_;
+uint32_t showTypes_;
+};
 
 /**
  * @struct HookInfo.
