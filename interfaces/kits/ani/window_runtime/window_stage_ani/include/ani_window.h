@@ -90,6 +90,16 @@ public:
     static void ShowWindow(ani_env* env, ani_object obj, ani_long nativeObj);
     static void ShowWindowWithOptions(ani_env* env, ani_object obj, ani_long nativeObj,
         ani_object aniShowWindowOptions);
+    static void SetWindowTitle(ani_env* env, ani_object obj, ani_long nativeObj, ani_string titleName);
+    static void SetTitleButtonVisible(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean isMaximizeVisible,
+        ani_boolean isMinimizeVisible, ani_boolean isSplitVisible, ani_boolean isCloseVisible);
+    static void SetWindowTitleMoveEnabled(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean enabled);
+    static ani_object GetTitleButtonRect(ani_env* env, ani_object obj, ani_long nativeObj);
+    static ani_object GetDecorButtonStyle(ani_env* env, ani_object obj, ani_long nativeObj);
+    static void SetTitleAndDockHoverShown(ani_env* env, ani_object obj, ani_long nativeObj,
+        ani_object isTitleHoverShown, ani_object isDockHoverShown);
+    static void SetHandwritingFlag(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean enable);
+    static ani_boolean GetWindowDecorVisible(ani_env* env, ani_object obj, ani_long nativeObj);
     static void DestroyWindow(ani_env* env, ani_object obj, ani_long nativeObj);
     static ani_boolean IsWindowShowing(ani_env* env, ani_object obj, ani_long nativeObj);
     static ani_boolean IsWindowHighlighted(ani_env* env, ani_object obj, ani_long nativeObj);
@@ -138,6 +148,8 @@ public:
 
     ani_ref GetParentWindow(ani_env* env);
     void SetParentWindow(ani_env* env, ani_int windowId);
+    void SetDecorButtonStyle(ani_env* env, ani_object decorStyle);
+    void SetWindowTitleButtonVisible(ani_env* env, ani_object visibleParam);
     /*
      * Window Layout
      */
@@ -237,6 +249,15 @@ private:
     void OnUnregisterWindowCallback(ani_env* env, ani_string type, ani_ref callback);
     void OnShowWindow(ani_env* env);
     void OnShowWindowWithOptions(ani_env* env, ani_object aniShowWindowOptions);
+    void OnSetWindowTitle(ani_env* env, ani_string titleName);
+    void OnSetTitleButtonVisible(ani_env* env, ani_boolean isMaximizeVisible,
+        ani_boolean isMinimizeVisible, ani_boolean isSplitVisible, ani_boolean isCloseVisible);
+    void OnSetWindowTitleMoveEnabled(ani_env* env, ani_boolean enabled);
+    ani_object OnGetTitleButtonRect(ani_env* env);
+    ani_object OnGetDecorButtonStyle(ani_env* env);
+    void OnSetTitleAndDockHoverShown(ani_env* env, ani_object isTitleHoverShown, ani_object isDockHoverShown);
+    void OnSetHandwritingFlag(ani_env* env, ani_boolean enable);
+    ani_boolean OnGetWindowDecorVisible(ani_env* env);
     void OnDestroyWindow(ani_env* env);
     ani_boolean OnIsWindowShowing(ani_env* env);
     ani_boolean OnIsWindowHighlighted(ani_env* env);
