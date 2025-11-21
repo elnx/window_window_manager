@@ -497,7 +497,6 @@ void AniFbController::OnrestoreMainWindowAni(ani_env* env, ani_object want)
 
 bool AniFbController::IsCallbackRegistered(ani_env* env, FbListenerType fbListenerType, ani_ref callback)
 {
-    std::lock_guard<std::mutex> lock(mtx_);
     // check typeCallbackListenerMap_
     if (typeCallbackListenerMap_.empty() ||
         typeCallbackListenerMap_.find(fbListenerType) == typeCallbackListenerMap_.end()) {
