@@ -58,3 +58,13 @@ bool RateLimitedLogger::logFunction(const std::string& functionName, int timeWin
         return false;
     }
 }
+
+void RateLimitedLogger::clear() {
+    std::lock_guard<std::mutex> lock(mutex_);
+    functionRecords_.clear();
+}
+
+void RateLimitedLogger::setEnabled(bool enabled) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    enabled_ = enabled;
+}
