@@ -17,6 +17,7 @@ import type image from '@ohos.multimedia.image';
 import type Want from '@ohos.app.ability.Want';
 import type {Callback} from '@ohos.base';
 import {BusinessError} from '@ohos.base';
+import hilog from '@ohos.hilog';
 import BaseContext from 'application.BaseContext';
 
 export type CallbackVoid<T> = (data: T) => void;
@@ -24,13 +25,7 @@ export type CallbackState = (state: int) => void;
 
 export default namespace floatingBall {
   static { loadLibrary('fbwindowani_kit.z'); }
-
-  // nativeObj : the address of AniFbController
-  let nativeObj: long;
-  export function setNativeObj(nativeObject: long): void {
-    nativeObj = nativeObject;
-  }
-
+  
   export native function isFloatingBallEnabled(): boolean;
 
   export interface FloatingBallController {
@@ -43,6 +38,68 @@ export default namespace floatingBall {
     onStateChange(callback: Callback<FloatingBallState>): void;
     offClick(callback?: Callback<void>): void;
     offStateChange(callback?: Callback<FloatingBallState>): void;
+  }
+
+  export interface FloatingBallWindowInfo {
+    windowId: int;
+  }
+
+  export class FloatingBallWindowInfoInner implements FloatingBallWindowInfo {
+    windowId: int = 0;
+    constructor(windowId: int) {this.windowId = windowId;}
+  }
+
+  export interface FloatingBallConfiguration {
+      context: BaseContext;
+    }
+
+  export enum FloatingBallTemplate {
+    STATIC = 1,
+    NORMAL = 2,
+    EMPHATIC = 3,
+    SIMPLE = 4,
+  }
+
+  export interface FloatingBallParams {
+    template: FloatingBallTemplate;
+    title: string;
+    content?: string;
+    backgroundColor?: string;
+    icon?: image.PixelMap;
+  }
+
+  export enum FloatingBallState {
+    STARTED = 1,
+    STOPPED = 2,
+  }
+
+  function runOnClickEvent(cb: object): void {
+    const func = cb as () => void;
+    func();
+  }
+
+  function runOnStateChangeEvent(cb: object, cbArg: int): void {
+    const func = cb as (cbArg: FloatingBallState) => void;
+    func(cbArg as FloatingBallState);
+  }
+
+  // nativeObj : the address of AniFbController
+  let nativeObj: long;
+  export function setNativeObj(nativeObject: long): void {
+    nativeObj = nativeObject;
+  }
+
+  export native function createSync(nativeObj: long, config: FloatingBallConfiguration): FloatingBallController;
+  function create(config: FloatingBallConfiguration): Promise<FloatingBallController> {
+    return new Promise<FloatingBallController>((resolve: (value: FloatingBallController) => void, reject: (error: BusinessError) => void ) => {
+        taskpool.execute((): FloatingBallController => {
+            return createSync(nativeObj, config);
+        }).then((ret: NullishType) => {
+            resolve(ret as FloatingBallController);
+        }).catch((err: NullishType) => {
+            reject(err as BusinessError);
+        });
+    });
   }
 
   export native function fbControllerFinalizerCallback(nativeObj: long): void;
@@ -156,60 +213,4 @@ export default namespace floatingBall {
       this.offStateChangeNative(this.nativeObj, callback);
     }
   }  // class FbControllerInternal
-
-  export interface FloatingBallWindowInfo {
-    windowId: int;
-  }
-
-  export class FloatingBallWindowInfoInner implements FloatingBallWindowInfo {
-    windowId: int = 0;
-    constructor(windowId: int) {this.windowId = windowId;}
-}
-
-  export interface FloatingBallConfiguration {
-      context: BaseContext;
-    }
-
-  export enum FloatingBallTemplate {
-    STATIC = 1,
-    NORMAL = 2,
-    EMPHATIC = 3,
-    SIMPLE = 4,
-  }
-
-  export interface FloatingBallParams {
-    template: FloatingBallTemplate;
-    title: string;
-    content?: string;
-    backgroundColor?: string;
-    icon?: image.PixelMap;
-  }
-
-  export enum FloatingBallState {
-    STARTED = 1,
-    STOPPED = 2,
-  }
-
-  export native function createSync(nativeObj: long, config: FloatingBallConfiguration): FloatingBallController;
-  function create(config: FloatingBallConfiguration): Promise<FloatingBallController> {
-    return new Promise<FloatingBallController>((resolve: (value: FloatingBallController) => void, reject: (error: BusinessError) => void ) => {
-        taskpool.execute((): FloatingBallController => {
-            return createSync(nativeObj, config);
-        }).then((ret: NullishType) => {
-            resolve(ret as FloatingBallController);
-        }).catch((err: NullishType) => {
-            reject(err as BusinessError);
-        });
-    });
-  }
-
-  function runOnClickEvent(cb: object): void {
-    const func = cb as () => void;
-    func();
-  }
-
-  function runOnStateChangeEvent(cb: object, cbArg: int): void {
-    const func = cb as (cbArg: FloatingBallState) => void;
-    func(cbArg as FloatingBallState);
-  }
 }  // namespace floatingBall

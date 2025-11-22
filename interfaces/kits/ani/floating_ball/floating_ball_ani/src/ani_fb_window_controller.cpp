@@ -276,10 +276,7 @@ void AniFbController::OnstartFloatingBallAni(ani_env* env, ani_object paramsInte
         return;
     }
     // check parameters
-    if (CheckParams(env, fbOption) == false) {
-        AniThrowError(env, WmErrorCode::WM_ERROR_FB_PARAM_INVALID, "parameters is illegal");
-        return;
-    }
+    if (CheckParams(env, fbOption) == false) {return;}
     // working
     sptr<FbOption> optionPtr = sptr<FbOption>::MakeSptr(fbOption);
     WMError errCode = fbController_->StartFloatingBall(optionPtr);
@@ -325,10 +322,7 @@ void AniFbController::OnupdateFloatingBallAni(ani_env* env, ani_object paramsInt
         return;
     }
     // check parameters
-    if (CheckParams(env, fbOption) == false) {
-        AniThrowError(env, WmErrorCode::WM_ERROR_FB_PARAM_INVALID, "parameters is illegal");
-        return;
-    }
+    if (CheckParams(env, fbOption) == false) {return;}
     // check nullptr
     sptr<FbOption> optionPtr = sptr<FbOption>::MakeSptr(fbOption);  // convert to sptr<FbOption>
     WMError errCode = fbController_->UpdateFloatingBall(optionPtr);
@@ -355,7 +349,6 @@ void AniFbController::StopFloatingBallAni(ani_env* env, ani_object obj, ani_long
     if (aniFbController->OnstopFloatingBallAni(env)) {
         ani_ref undef = AniGetUndefined(env);
         aniFbController->OnUnRegisterCallback(env, FbListenerType::CLICK_CB, undef, aniFbController);
-        aniFbController->OnUnRegisterCallback(env, FbListenerType::STATE_CHANGE_CB, undef, aniFbController);
     } else {
         AniThrowError(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, "OnstopFloatingBallAni failed");
     }
@@ -436,7 +429,8 @@ ani_object AniFbController::CreateFloatingBallWindowInfoObject(ani_env* env, uin
     }
     // init windowId of interface
     ani_object floatingBallWindowInfoObject = {};
-    if ((ret = env->Object_New(cls, initFunc, &floatingBallWindowInfoObject, windowId)) != ANI_OK) {
+    int windowIdAsInt = static_cast<int>(windowId);
+    if ((ret = env->Object_New(cls, initFunc, &floatingBallWindowInfoObject, windowIdAsInt)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]failed to create floatingBallWindowInfoObject %{public}p",
             floatingBallWindowInfoObject);
         return static_cast<ani_object>(AniGetUndefined(env));
@@ -735,23 +729,25 @@ void AniFbController::OnUnRegisterCallback(ani_env* env,
             }
             env->GlobalReference_Delete(it->second->GetAniCallback());
             it->second->SetAniCallback(nullptr);
-            typeCallbackListenerMap_[fbListenerType].erase(it++);
+            it = typeCallbackListenerMap_[fbListenerType].erase(it);
         }
     } else {
         TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]FbListenerType %{public}u,start unregister one callback", fbListenerType);
         for (auto it = typeCallbackListenerMap_[fbListenerType].begin();
-            it != typeCallbackListenerMap_[fbListenerType].end();
-            ++it) {
+            it != typeCallbackListenerMap_[fbListenerType].end();) {
             ani_boolean isEquals = 0;
             env->Reference_StrictEquals(callback, it->first, &isEquals);
-            if (!isEquals) {continue;}
+            if (!isEquals) {
+                ++it;
+                continue;
+            }
             WMError ret = aniFbController->UnRegisterListener(fbListenerType, it->second);
             if (ret != WMError::WM_OK) {
                 TLOGE(WmsLogTag::DEFAULT, "[ANI]Unregister FbListenerType code %{public}u failed", fbListenerType);
             }
             env->GlobalReference_Delete(it->second->GetAniCallback());
             it->second->SetAniCallback(nullptr);
-            typeCallbackListenerMap_[fbListenerType].erase(it);
+            it = typeCallbackListenerMap_[fbListenerType].erase(it);
             break;
         }
     }
@@ -763,18 +759,12 @@ void AniFbController::OnUnRegisterCallback(ani_env* env,
 
 void AniFbController::LogTypeCallbackListenerMapSize(FbListenerType fbListenerType)
 {
-    switch (fbListenerType) {
-        case FbListenerType::CLICK_CB:
-            TLOGI(WmsLogTag::DEFAULT, "[ANI]latest CLICK_CB callback map size: %{public}zu",
-                typeCallbackListenerMap_[FbListenerType::CLICK_CB].size());
-            break;
-        case FbListenerType::STATE_CHANGE_CB:
-            TLOGI(WmsLogTag::DEFAULT, "[ANI]latest STATE_CHANGE_CB map size: %{public}zu",
-                typeCallbackListenerMap_[FbListenerType::STATE_CHANGE_CB].size());
-            break;
-        default:
-            TLOGE(WmsLogTag::DEFAULT, "[ANI]FbListenerType code %{public}u is invalid", fbListenerType);
-            break;
+    auto it = typeCallbackListenerMap_.find(fbListenerType);
+    if (it != typeCallbackListenerMap_.end()) {
+        TLOGI(WmsLogTag::DEFAULT, "[ANI]latest 【%{public}u】 callback map size: %{public}zu",
+            fbListenerType, typeCallbackListenerMap_[fbListenerType].size());
+    } else {
+        TLOGI(WmsLogTag::DEFAULT, "[ANI]latest 【%{public}u】 callback map not found, size: 0", fbListenerType);
     }
 }
 
