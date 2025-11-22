@@ -183,6 +183,7 @@ ohos_shared_library("libwmutil_base") {
     "src/wm_math.cpp",
     "src/wm_occlusion_region.cpp",
     "src/xml_config_base.cpp",
+    "src/rate_limited_logger.cpp",
   ]
 
   configs = [ ":libwmutil_private_config" ]
