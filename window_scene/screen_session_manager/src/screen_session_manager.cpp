@@ -115,7 +115,7 @@ const std::string STATUS_FOLD_HALF = "-z";
 const std::string STATUS_EXPAND = "-y";
 const std::string STATUS_FOLD = "-p";
 const std::string SETTING_LOCKED_KEY = "settings.general.accelerometer_rotation_status";
-const ScreenId SCREEN_ID_DEFAULT = 0;
+      SCREEN_ID_DEFAULT = 0;
 const ScreenId RS_ID_DEFAULT = 0;
 const ScreenId SCREEN_ID_FULL = 0;
 const ScreenId SCREEN_ID_MAIN = 5;
@@ -1328,56 +1328,110 @@ void ScreenSessionManager::LockLandExtendIfScreenInfoNull(sptr<ScreenSession>& s
 #endif
 }
 
+/**
+ * @brief 恢复之前保存的多屏幕模式。
+ * 
+ * 当一个外部屏幕（如显示器、电视）被重新连接到设备时，此函数会被调用。
+ * 它的核心任务是检查系统是否为该屏幕保存过历史的多屏配置（如镜像、扩展、主屏设置等），
+ * 并根据保存的配置自动恢复到之前的状态，从而避免用户重复手动设置。
+ *
+ * @param screenSession 指向被重新连接的屏幕会话的智能指针。
+ * @return bool 如果成功恢复了配置，返回 true；否则返回 false。
+ */
 bool ScreenSessionManager::RecoverRestoredMultiScreenMode(sptr<ScreenSession> screenSession)
 {
 #ifdef WM_MULTI_SCREEN_ENABLE
+    // 1. 检查屏幕类型
+    //    只有物理屏幕（ScreenType::REAL）才需要恢复配置。
+    //    虚拟屏幕或其他类型的屏幕无需此操作。
     if (screenSession->GetScreenProperty().GetScreenType() != ScreenType::REAL) {
         TLOGI(WmsLogTag::DMS, "not real screen, return before recover.");
-        return true;
+        return true; // 虽然不恢复，但返回true表示处理成功，无需后续默认行为
     }
+
+    // 2. 获取保存的多屏配置信息
+    //    ScreenSettingHelper::GetMultiScreenInfo() 会从系统设置中读取所有屏幕的历史配置。
+    //    返回的是一个以屏幕序列号为key，以MultiScreenInfo为value的map。
     std::map<std::string, MultiScreenInfo> multiScreenInfoMap = ScreenSettingHelper::GetMultiScreenInfo();
+    
+    // 3. 查找当前屏幕的配置
+    //    获取重新连接屏幕的序列号，并在配置map中查找。
     std::string serialNumber = screenSession->GetSerialNumber();
     if (!CheckMultiScreenInfoMap(multiScreenInfoMap, serialNumber)) {
+        // 如果在保存的配置中找不到当前屏幕的信息，说明这是第一次连接或配置已被清除。
+        // LockLandExtendIfScreenInfoNull 可能是一个处理逻辑，比如在某些情况下锁定布局。
         LockLandExtendIfScreenInfoNull(screenSession);
-        return false;
+        return false; // 返回false，表示未能恢复配置，需要系统执行默认行为
     }
+
+    // 4. 获取并解析该屏幕的历史配置
     auto info = multiScreenInfoMap[serialNumber];
+
+    // 5. 恢复“仅外接屏”模式
+    //    如果历史配置是“仅外接屏”模式（outerOnly为true）
     if (info.outerOnly) {
-        SetIsOuterOnlyMode(true);
-        RecoverScreenActiveMode(info.secondaryScreenOption.screenId_);
-        MultiScreenModeChange(SCREEN_ID_OUTER_ONLY, SCREEN_ID_OUTER_ONLY, "off");
-        return true;
+        SetIsOuterOnlyMode(true); // 设置模式标志
+        RecoverScreenActiveMode(info.secondaryScreenOption.screenId_); // 恢复屏幕的激活状态
+        MultiScreenModeChange(SCREEN_ID_OUTER_ONLY, SCREEN_ID_OUTER_ONLY, "off"); // 通知系统切换模式
+        return true; // 恢复成功
     }
+
+    // 6. 准备恢复常规多屏模式（镜像/扩展）
+    //    获取内部屏幕（如手机主屏）的会话，作为恢复操作的参考。
     sptr<ScreenSession> internalSession = GetInternalScreenSession();
     if (internalSession == nullptr) {
-        TLOGE(WmsLogTag::DMS, "internalSession is nullptr");
+        TLOGE(WmsLogTag::DMS, "internalSession is nullptr"); // 如果内部屏会话获取失败，无法恢复
         return false;
     }
+
+    // 7. 确定主屏和副屏的角色
+    //    isExtendMain 这个标志表示在历史配置中，这个外部屏幕是否被设置为了“主屏”。
     if (info.isExtendMain) {
         TLOGI(WmsLogTag::DMS, "extend screen is main");
+        // 如果外部屏是主屏：
+        // - 则将当前重新连接的屏幕ID设为主屏ID
+        // - 将内部屏幕ID设为副屏ID
         info.mainScreenOption.screenId_ = screenSession->GetRSScreenId();
         info.secondaryScreenOption.screenId_ = internalSession->GetRSScreenId();
-        RecoverScreenActiveMode(info.mainScreenOption.screenId_);
+        RecoverScreenActiveMode(info.mainScreenOption.screenId_); // 恢复主屏的激活模式
     } else {
         TLOGI(WmsLogTag::DMS, "extend screen is not main");
+        // 如果外部屏是副屏：
+        // - 则将内部屏幕ID设为主屏ID
+        // - 将当前重新连接的屏幕ID设为副屏ID
         info.mainScreenOption.screenId_ = internalSession->GetRSScreenId();
         info.secondaryScreenOption.screenId_ = screenSession->GetRSScreenId();
-        RecoverScreenActiveMode(info.secondaryScreenOption.screenId_);
+        RecoverScreenActiveMode(info.secondaryScreenOption.screenId_); // 恢复副屏的激活模式
     }
+
+    // 8. 恢复镜像模式
     if (info.multiScreenMode == MultiScreenMode::SCREEN_MIRROR) {
+        // 调用核心方法设置镜像模式
         SetMultiScreenMode(info.mainScreenOption.screenId_, info.secondaryScreenOption.screenId_, info.multiScreenMode);
         TLOGW(WmsLogTag::DMS, "mirror, return befor OnScreenConnectionChanged");
+        // 上报屏幕连接事件
         ReportHandleScreenEvent(ScreenEvent::CONNECTED, ScreenCombination::SCREEN_MIRROR);
-        return true;
+        return true; // 恢复成功
     }
+
+    // 9. 恢复扩展模式 (如果不是镜像，那就是扩展)
+    // 调用核心方法设置扩展模式
     SetMultiScreenMode(info.mainScreenOption.screenId_, info.secondaryScreenOption.screenId_, info.multiScreenMode);
+    
+    // 尝试恢复屏幕的相对位置（例如，副屏在主屏的左边还是右边）
     auto ret = SetMultiScreenRelativePosition(info.mainScreenOption, info.secondaryScreenOption);
     if (ret != DMError::DM_OK) {
+        // 如果恢复位置失败（可能是配置无效），则设置为默认位置
+        TLOGW(WmsLogTag::DMS, "Failed to set relative position, use default.");
         SetMultiScreenDefaultRelativePosition();
     }
+    
+    // 上报屏幕连接事件
     ReportHandleScreenEvent(ScreenEvent::CONNECTED, ScreenCombination::SCREEN_EXTEND);
-    return true;
+    return true; // 恢复成功
+
 #else
+    // 如果多屏功能未开启，直接返回false
     return false;
 #endif
 }
@@ -10027,27 +10081,64 @@ void ScreenSessionManager::SetPhysicalRotationClientInner(ScreenId screenId, int
     TLOGI(WmsLogTag::DMS, "SetPhysicalRotationClientInner end");
 }
 
+/**
+ * @brief 处理默认的多屏幕模式。
+ * 
+ * 当系统检测到一个新的外部屏幕（如通过HDMI连接的显示器）被连接时，
+ * 此函数会被调用，以决定将系统设置为哪种默认的多屏模式（镜像或扩展）。
+ * 它会根据设备是否支持PC模式（IS_SUPPORT_PC_MODE）来做出判断。
+ *
+ * @param internalSession 指向内部屏幕（通常是设备的内置屏幕，如手机屏）会话的智能指针。
+ * @param screenSession   指向新连接的外部屏幕会话的智能指针。
+ */
 void ScreenSessionManager::HandleDefaultMultiScreenMode(sptr<ScreenSession> internalSession,
     sptr<ScreenSession> screenSession)
 {
+    // 1. 空指针检查
+    //    如果传入的任意一个屏幕会话指针为空，说明参数无效，直接返回，避免后续操作崩溃。
     if (internalSession == nullptr || screenSession == nullptr) {
-        TLOGE(WmsLogTag::DMS, "Session is nullptr");
+        TLOGE(WmsLogTag::DMS, "Session is nullptr"); // 记录错误日志
         return;
     }
+
+    // 2. 获取屏幕ID
+    //    从会话对象中获取内部屏幕和外部屏幕的Render Service屏幕ID。
+    //    这个ID是系统内部用来唯一标识一个物理或虚拟屏幕的。
     ScreenId innerRsId = internalSession->GetRSScreenId();
     ScreenId externalRsId = screenSession->GetRSScreenId();
+
+    // 3. 检查屏幕ID是否相同
+    //    如果内部屏和外部屏的ID相同，这通常是一个异常情况（一个物理屏幕被识别了两次），
+    //    此时无需进行多屏设置，记录一条警告日志后返回。
     if (innerRsId == externalRsId) {
-        TLOGW(WmsLogTag::DMS, "same rsId: %{public}" PRIu64, innerRsId);
+        TLOGW(WmsLogTag::DMS, "same rsId: %{public}" PRIu64, innerRsId); // 记录警告日志
         return;
     }
+
+    // 4. 根据设备能力决定默认模式
+    //    IS_SUPPORT_PC_MODE 是一个编译时宏，用于判断当前设备是否支持PC模式。
     if (IS_SUPPORT_PC_MODE) {
-        TLOGI(WmsLogTag::DMS, "default mode mirror");
+        // 4.1. 如果支持PC模式：
+        //     - 默认将新连接的屏幕设置为“镜像模式”。
+        //     - 这样在连接到投影仪或电视时，可以方便地展示手机屏幕上的内容。
+        TLOGI(WmsLogTag::DMS, "default mode mirror"); // 记录信息日志，表明进入镜像模式
         SetMultiScreenMode(innerRsId, externalRsId, MultiScreenMode::SCREEN_MIRROR);
+        
+        // 上报一个“屏幕已连接”的事件，并指明当前的组合模式是镜像。
+        // 这个事件会通知系统其他模块（如通知栏、设置应用等）更新UI或状态。
         ReportHandleScreenEvent(ScreenEvent::CONNECTED, ScreenCombination::SCREEN_MIRROR);
     } else {
-        TLOGI(WmsLogTag::DMS, "default mode extend");
+        // 4.2. 如果不支持PC模式（例如，一些专注于移动体验的平板或手机）：
+        //     - 默认将新连接的屏幕设置为“扩展模式”。
+        //     - 这样可以将外部屏幕作为一个独立的桌面，扩展显示空间。
+        TLOGI(WmsLogTag::DMS, "default mode extend"); // 记录信息日志，表明进入扩展模式
         SetMultiScreenMode(innerRsId, externalRsId, MultiScreenMode::SCREEN_EXTEND);
+
+        // 由于是扩展模式，需要为新屏幕设置一个默认的相对位置（例如，在主屏的右侧）。
+        // 这个函数会初始化外部屏幕在虚拟桌面坐标系中的位置。
         SetMultiScreenDefaultRelativePosition();
+        
+        // 同样上报“屏幕已连接”事件，但指明当前的组合模式是扩展。
         ReportHandleScreenEvent(ScreenEvent::CONNECTED, ScreenCombination::SCREEN_EXTEND);
     }
 }
@@ -10975,45 +11066,100 @@ void ScreenSessionManager::SetClientProxy(const sptr<IScreenSessionManagerClient
     clientProxy_ = client;
 }
 
+/**
+ * @brief 设置多屏幕模式（如镜像、扩展）
+ * 
+ * 该函数是屏幕会话管理的核心接口之一，负责根据传入的主副屏ID和目标模式，
+ * 来配置和切换系统的屏幕显示模式。它包含了权限检查、状态校验、模式切换和
+ * 通知等一系列完整的逻辑。
+ *
+ * @param mainScreenId 主屏幕ID，即主要显示输出的屏幕
+ * @param secondaryScreenId 副屏幕ID，即辅助显示输出的屏幕
+ * @param screenMode 目标多屏幕模式，定义在 MultiScreenMode 枚举中（如 SCREEN_MIRROR, SCREEN_EXTEND）
+ * 
+ * @return DMError 返回操作结果状态码。
+ *         - DM_OK: 成功
+ *         - DM_ERROR_NOT_SYSTEM_APP: 权限拒绝，调用者非系统应用
+ *         - DM_ERROR_INVALID_MODE_ID: 无效的模式ID（或当前硬件状态不支持）
+ */
 DMError ScreenSessionManager::SetMultiScreenMode(ScreenId mainScreenId, ScreenId secondaryScreenId,
     MultiScreenMode screenMode)
 {
 #ifdef WM_MULTI_SCREEN_ENABLE
+    // 如果宏 WM_MULTI_SCREEN_ENABLE 被定义，才编译执行以下多屏相关逻辑
+    
+    // 打印调试日志，记录请求的主副屏ID和目标模式
     TLOGW(WmsLogTag::DMS, "mainScreenId:%{public}" PRIu64",secondaryScreenId:%{public}" PRIu64",Mode:%{public}u",
         mainScreenId, secondaryScreenId, screenMode);
+
+    // 1. 权限检查：验证调用者是否有权限执行此操作
+    //    只有系统调用或者由 hdcd (Hardware Display Composition Daemon) 启动的进程可以调用
     if (!SessionPermission::IsSystemCalling() && !SessionPermission::IsStartByHdcd()) {
+        // 权限验证失败，记录错误日志，并返回权限拒绝错误码
         TLOGE(WmsLogTag::DMS, "permission denied! calling: %{public}s, pid: %{public}d",
             SysCapUtil::GetClientName().c_str(), IPCSkeleton::GetCallingPid());
         return DMError::DM_ERROR_NOT_SYSTEM_APP;
     }
+
+    // 2. 状态检查：检查主副屏是否已处于物理扩展模式
+    //    IsPhysicalExtendScreenInUse 函数会判断这两个屏幕是否已经通过物理方式连接并扩展
+    //    如果返回 DM_OK，意味着它们已在使用中，当前请求的模式可能无效或冲突
     if (IsPhysicalExtendScreenInUse(mainScreenId, secondaryScreenId) == DMError::DM_OK) {
         return DMError::DM_ERROR_INVALID_MODE_ID;
     }
+
+    // 3. 准备工作：为副屏创建一个扩展虚拟屏幕
+    //    在进行模式切换前，需要确保系统内部有一个对应的虚拟屏幕资源来代表副屏
     CreateExtendVirtualScreen(secondaryScreenId);
+
+    // 4. 特殊模式处理：处理 "仅外接屏" (Outer Only) 模式
+    //    这种模式下，系统只使用外接屏幕，主屏（如手机屏）会被关闭
     if (mainScreenId == secondaryScreenId && mainScreenId == SCREEN_ID_OUTER_ONLY) {
         TLOGW(WmsLogTag::DMS, "set to outer only mode.");
+        // 设置内部状态标志，标识当前为 "仅外接屏" 模式
         SetIsOuterOnlyMode(true);
+        // 通知系统模式变更，这里的 "off" 可能表示主屏已关闭
         MultiScreenModeChange(mainScreenId, mainScreenId, "off");
-        return DMError::DM_OK;
+        return DMError::DM_OK; // 操作成功
     }
+
+    // 5. 退出特殊模式：如果当前正处于 "仅外接屏" 模式，则先退出
     if (GetIsOuterOnlyMode()) {
+        // 重置 "仅外接屏" 模式标志
         SetIsOuterOnlyMode(false);
         TLOGI(WmsLogTag::DMS, "exit outer only mode.");
+        // 调用专门的函数来处理退出该模式的后续逻辑，比如重新初始化主屏
         ExitOuterOnlyMode(mainScreenId, secondaryScreenId, screenMode);
-        return DMError::DM_OK;
+        return DMError::DM_OK; // 退出模式即完成本次操作
     }
+
+    // 6. 核心逻辑：调用内部方法执行实际的模式切换
+    //    SetMultiScreenModeInner 是真正实现镜像、扩展等模式切换的核心函数
     SetMultiScreenModeInner(mainScreenId, secondaryScreenId, screenMode);
+
+    // 7. 折叠屏特殊处理：如果设备是超级折叠屏（如某些双屏折叠手机）
     if (FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
+        // 设置一个标志，记录当前是否为扩展模式，供其他模块查询
         SetIsExtendMode(screenMode == MultiScreenMode::SCREEN_EXTEND);
     }
+
+    // 8. 扩展模式后续处理：如果目标模式是扩展模式
     if (screenMode == MultiScreenMode::SCREEN_EXTEND) {
+        // 处理扩展屏幕连接后的一些初始化工作，比如窗口布局调整等
         HandleExtendScreenConnect(mainScreenId);
     }
+
+    // 9. 更新投屏信息：根据目标模式（镜像/扩展）设置投屏组合信息
     auto combination = screenMode == MultiScreenMode::SCREEN_MIRROR ?
         ScreenCombination::SCREEN_MIRROR : ScreenCombination::SCREEN_EXPAND;
     SetScreenCastInfo(secondaryScreenId, mainScreenId, combination);
+
+    // 10. 通知变更：向系统的其他部分（如窗口管理器、应用等）发送屏幕模式已变更的通知
     NotifyScreenModeChange();
-#endif
+
+#endif // WM_MULTI_SCREEN_ENABLE
+
+    // 如果多屏功能未启用（宏未定义），或者上述逻辑正常执行完毕，均返回成功
     return DMError::DM_OK;
 }
 
@@ -11077,63 +11223,146 @@ void ScreenSessionManager::ExitOuterOnlyMode(ScreenId mainScreenId, ScreenId sec
 #endif
 }
 
+/**
+ * @brief 检查是否有物理屏幕正在以扩展或镜像模式被使用。
+ * 
+ * 这个函数的主要目的是在尝试建立新的多屏幕连接（如扩展或镜像）之前，
+ * 确认当前系统中是否已经存在一个物理屏幕处于活动的多屏模式下。这可以防止
+ * 系统同时处理多个可能冲突的多屏请求。
+ *
+ * @param mainScreenId 主屏幕的Render Service ID。
+ * @param secondaryScreenId 副屏幕的Render Service ID。
+ * @return DMError 
+ *         - DM_OK: 表示当前有物理屏幕正在使用扩展或镜像模式。
+ *         - DM_ERROR_NULLPTR: 如果传入的屏幕ID无法找到对应的ScreenSession。
+ *         - DM_ERROR_UNKNOWN: 默认返回值，表示没有找到正在使用的物理扩展屏幕。
+ */
+// DM_OK 不代表操作成功，反而代表检查到冲突。
+// DM_ERROR_UNKNOWN 不代表操作失败，反而代表未检查到冲突。
 DMError ScreenSessionManager::IsPhysicalExtendScreenInUse(ScreenId mainScreenId, ScreenId secondaryScreenId)
 {
+    // 记录日志，标记函数开始执行
     TLOGI(WmsLogTag::DMS, "Enter");
+
+    // 1. 根据屏幕ID获取对应的屏幕会话(ScreenSession)
+    //    ScreenSession 包含了一个屏幕的所有信息和状态。
     sptr<ScreenSession> mainScreenSession = GetScreenSessionByRsId(mainScreenId);
     sptr<ScreenSession> secondaryScreenSession = GetScreenSessionByRsId(secondaryScreenId);
+
+    // 2. 检查会话是否有效
+    //    如果任一屏幕ID无效（例如，系统中不存在此ID的屏幕），则返回空指针错误。
     if (mainScreenSession == nullptr || secondaryScreenSession == nullptr) {
         TLOGE(WmsLogTag::DMS, "ScreenSession is null");
         return DMError::DM_ERROR_NULLPTR;
     }
+
+    // 3. 核心检查逻辑
+    //    只有当主屏或副屏中至少有一个是“虚拟屏幕”时，才需要进行后续检查。
+    //    这通常发生在以下场景：
+    //    - 正在将一个物理屏幕（如电视）扩展到一个虚拟桌面。
+    //    - 系统内部使用虚拟屏来管理多屏布局。
     if (mainScreenSession->GetScreenProperty().GetScreenType() == ScreenType::VIRTUAL ||
         secondaryScreenSession->GetScreenProperty().GetScreenType() == ScreenType::VIRTUAL) {
+        
+        // 3.1. 线程安全：锁定屏幕会话映射表
+        //     使用 std::lock_guard 自动管理锁的获取和释放，防止在遍历过程中数据被修改。
         std::lock_guard<std::recursive_mutex> lock(screenSessionMapMutex_);
+
+        // 3.2. 遍历系统中所有的屏幕会话
         for (auto sessionIt : screenSessionMap_) {
             auto screenSession = sessionIt.second;
+
+            // 跳过无效的会话
             if (screenSession == nullptr) {
                 TLOGE(WmsLogTag::DMS, "screenSession is nullptr!");
                 continue;
             }
+
+            // 3.3. 检查条件：
+            //     a. 屏幕类型是“物理屏幕” (REAL)。
+            //     b. 屏幕的组合模式是“镜像” (SCREEN_MIRROR) 或 “扩展” (SCREEN_EXTEND)。
             if (screenSession->GetScreenProperty().GetScreenType() == ScreenType::REAL &&
                 (screenSession->GetScreenCombination() == ScreenCombination::SCREEN_MIRROR ||
                  screenSession->GetScreenCombination() == ScreenCombination::SCREEN_EXTEND)) {
+                
+                // 如果找到符合条件的屏幕，记录日志并返回 DM_OK，表示“正在使用中”。
                 TLOGI(WmsLogTag::DMS, "physical extend screen in use screenId: %{public}" PRIu64,
                     screenSession->GetScreenId());
                 return DMError::DM_OK;
             }
         }
     }
+
+    // 4. 默认返回
+    //    如果函数执行到这里，说明：
+    //    - 主屏和副屏都不是虚拟屏，或者
+    //    - 遍历了所有屏幕，没有找到处于镜像/扩展模式的物理屏。
+    //    返回 DM_ERROR_UNKNOWN，表示“未找到正在使用的物理扩展屏幕”。
     return DMError::DM_ERROR_UNKNOWN;
 }
 
+/**
+ * @brief 创建扩展虚拟屏幕（核心初始化逻辑）
+ * 
+ * 该函数是多屏扩展功能的关键辅助方法，用于为指定的虚拟屏幕ID初始化完整的显示节点（DisplayNode）
+ * 及相关配置。虚拟屏幕是系统在多屏扩展/镜像场景中用于承载副屏显示内容的逻辑屏幕，需通过此函数
+ * 完成显示节点创建、属性配置后，才能参与实际的多屏显示流程。
+ * 
+ * 核心逻辑：仅对“虚拟屏幕”类型的ScreenSession进行初始化，若已存在DisplayNode则直接返回，
+ * 否则创建RS层显示节点并设置多屏扩展所需的核心属性，最后通知系统显示节点已创建。
+ *
+ * @param screenId 待创建扩展虚拟屏幕的唯一标识ID
+ */
 void ScreenSessionManager::CreateExtendVirtualScreen(ScreenId screenId)
 {
+    // 日志记录：标记函数进入，用于调试追踪
     TLOGI(WmsLogTag::DMS, "Enter");
+
+    // 1. 根据屏幕ID获取对应的屏幕会话（ScreenSession）
+    // ScreenSession封装了屏幕的所有状态（类型、显示节点、属性等），是操作屏幕的核心载体
     sptr<ScreenSession> screenSession = GetScreenSessionByRsId(screenId);
+
+    // 2. 空指针校验：若未找到对应屏幕会话，记录错误日志并返回（避免后续空指针崩溃）
     if (screenSession == nullptr) {
         TLOGE(WmsLogTag::DMS, "screenSession is nullptr!");
         return;
     }
+
+    // 3. 屏幕类型校验：仅处理“虚拟屏幕”（ScreenType::VIRTUAL）
+    // 物理屏幕（REAL）无需通过此函数创建扩展虚拟节点，直接返回
     if (screenSession->GetScreenProperty().GetScreenType() != ScreenType::VIRTUAL) {
         return;
     }
+
+    // 4. 显示节点校验：若已存在DisplayNode（已初始化），则无需重复创建，直接返回
     if (screenSession->GetDisplayNode() == nullptr) {
+        // 4.1. 初始化RS显示节点配置（RS：Render Service，负责渲染相关配置）
         Rosen::RSDisplayNodeConfig rsConfig;
+        // 获取该虚拟屏幕在RS层的唯一标识（与screenId可能不同，是渲染层的ID）
         ScreenId rsScreenId = screenSession->GetRSScreenId();
+        // 将RS层屏幕ID配置到显示节点中
         rsConfig.screenId = rsScreenId;
+
+        // 4.2. 创建显示节点（DisplayNode是实际承载显示内容的核心组件）
         screenSession->CreateDisplayNode(rsConfig);
-        screenSession->SetDisplayNodeScreenId(rsScreenId);
-        screenSession->SetDisplayNodeSecurity();
-        screenSession->SetIsCurrentInUse(true);
-        screenSession->SetIsExtend(true);
-        screenSession->SetScreenCombination(ScreenCombination::SCREEN_MIRROR);
-        screenSession->SetIsExtendVirtual(true);
-        screenSession->SetDisplayGroupId(DISPLAY_GROUP_ID_DEFAULT);
-        screenSession->SetMainDisplayIdOfGroup(DISPLAY_GROUP_ID_DEFAULT);
+
+        // 4.3. 配置屏幕会话的核心属性（为多屏扩展场景初始化必要状态）
+        screenSession->SetDisplayNodeScreenId(rsScreenId); // 绑定显示节点与RS屏幕ID
+        screenSession->SetDisplayNodeSecurity(); // 设置显示节点的安全属性（如权限控制）
+        screenSession->SetIsCurrentInUse(true); // 标记该屏幕当前处于使用中状态
+        screenSession->SetIsExtend(true); // 标记为“扩展屏幕”（区别于主屏）
+        screenSession->SetScreenCombination(ScreenCombination::SCREEN_MIRROR); // 默认初始化为“镜像模式”
+        screenSession->SetIsExtendVirtual(true); // 标记为“扩展虚拟屏”（明确屏幕类型场景）
+        screenSession->SetDisplayGroupId(DISPLAY_GROUP_ID_DEFAULT); // 加入默认显示组（多屏管理的分组标识）
+        screenSession->SetMainDisplayIdOfGroup(DISPLAY_GROUP_ID_DEFAULT); // 设置组内主屏ID（默认组使用默认ID）
+
+        // 4.4. 日志记录：输出初始化成功的屏幕ID和RS层ID，用于调试验证
         TLOGI(WmsLogTag::DMS, "screenId: %{public}" PRIu64", rsScreenId:%{public}" PRIu64"",
             screenId, rsScreenId);
     }
+
+    // 5. 通知系统：将创建好的虚拟屏幕信息（转换为DisplayInfo格式）广播给其他模块
+    // （如窗口管理器、显示服务等，让其他模块感知新显示节点的存在并同步处理）
     NotifyDisplayCreate(screenSession->ConvertToDisplayInfo());
 }
 
@@ -11242,86 +11471,167 @@ void ScreenSessionManager::SetRelativePositionForDisconnect(MultiScreenPositionO
 #endif
 }
 
+/**
+ * @brief 处理多屏幕模式变更的核心流程（切换/退出镜像/扩展模式）
+ * 
+ * 该函数是多屏模式切换的“调度中心”，负责统筹模式变更的全生命周期：从开始通知、PC设备特殊准备、
+ * 解析目标屏幕会话、调用核心切换逻辑，到模式切换的上报与系统通知，确保多屏模式变更的有序执行。
+ * 支持的操作模式（operateMode）通常包括："mirror"（镜像）、"extend"（扩展）、"off"（关闭副屏）等。
+ *
+ * @param mainScreenId 目标主屏ID（模式变更后作为主显示的屏幕）
+ * @param secondaryScreenId 目标副屏ID（模式变更后作为辅助显示的屏幕）
+ * @param operateMode 操作模式字符串（描述本次要执行的模式变更类型）
+ */
 void ScreenSessionManager::MultiScreenModeChange(ScreenId mainScreenId, ScreenId secondaryScreenId,
     const std::string& operateMode)
 {
-#ifdef WM_MULTI_SCREEN_ENABLE
+#ifdef WM_MULTI_SCREEN_ENABLE // 仅当多屏功能开启时，执行以下逻辑
+    // 1. 线程安全保护：锁定模式变更互斥锁，避免并发模式切换导致的状态混乱
     std::lock_guard<std::mutex> lock(screenModeChangeMutex_);
+
+    // 2. 日志记录：打印模式变更的关键参数（主副屏ID、操作模式），用于调试追踪
     TLOGW(WmsLogTag::DMS, "mainId=%{public}" PRIu64" secondId=%{public}" PRIu64" operateType: %{public}s",
         mainScreenId, secondaryScreenId, operateMode.c_str());
+
+    // 3. 模式变更生命周期开始：通知系统“多屏模式开始变更”（触发相关模块的前置准备，如暂停窗口渲染）
     OnScreenModeChange(ScreenModeChangeEvent::BEGIN);
-    if (g_isPcDevice) {
-        std::unique_lock<std::mutex> lock(screenMaskMutex_);
+
+    // 4. PC设备特殊处理：等待屏幕掩码（screenMask）准备就绪
+    if (g_isPcDevice) { // 判断当前设备是否为PC形态（PC设备的屏幕识别流程可能存在延迟）
+        std::unique_lock<std::mutex> lock(screenMaskMutex_); // 独占锁，配合条件变量等待
+        // 等待screenMaskCV_条件变量，超时时间为CV_WAIT_SCREEN_MASK_MS（避免无限等待）
         if (DmUtils::safe_wait_for(screenMaskCV_, lock,
             std::chrono::milliseconds(CV_WAIT_SCREEN_MASK_MS)) == std::cv_status::timeout) {
-            TLOGI(WmsLogTag::DMS, "wait screenMaskMutex_ timeout");
+            TLOGI(WmsLogTag::DMS, "wait screenMaskMutex_ timeout"); // 打印超时日志，不影响后续流程
         }
+        // 此处等待的目的：确保PC设备的外接屏幕掩码（用于识别屏幕连接状态）已初始化完成，避免模式切换时屏幕状态不一致
     }
-    sptr<ScreenSession> firstSession = nullptr;
-    sptr<ScreenSession> secondarySession = nullptr;
+
+    // 5. 解析目标屏幕会话：根据主副屏ID和操作模式，获取实际参与模式变更的两个屏幕会话
+    sptr<ScreenSession> firstSession = nullptr;  // 参与模式变更的第一个屏幕会话（可能是主屏或副屏，取决于操作模式）
+    sptr<ScreenSession> secondarySession = nullptr; // 参与模式变更的第二个屏幕会话（辅助显示）
+    // 核心辅助函数：解析参数，确定firstSession和secondarySession的角色（主屏/副屏），并做前置校验
     OperateModeChange(mainScreenId, secondaryScreenId, firstSession, secondarySession, operateMode);
+
+    // 6. 执行模式切换核心逻辑（仅当两个屏幕会话均有效时）
     if (firstSession != nullptr && secondarySession != nullptr) {
+        // 6.1. 获取当前两个屏幕的组合模式（记录切换前的模式，用于后续上报）
         ScreenCombination firstCombination = firstSession->GetScreenCombination();
         ScreenCombination secondaryCombination = secondarySession->GetScreenCombination();
+
+        // 6.2. 调用MultiScreenManager的核心方法，执行实际的模式切换（如调整显示布局、渲染策略）
         MultiScreenManager::GetInstance().MultiScreenModeChange(firstSession, secondarySession, operateMode);
+
+        // 6.3. 模式切换上报：当模式从“镜像”与“扩展”之间切换时，向RSS（Render Service）上报状态变更
+        // 场景1：之前是镜像模式，当前操作是切换到扩展模式
         if ((firstCombination == ScreenCombination::SCREEN_MIRROR ||
             secondaryCombination == ScreenCombination::SCREEN_MIRROR) &&
             operateMode == SCREEN_EXTEND) {
-            MultiScreenManager::GetInstance().MultiScreenReportDataToRss(SCREEN_MIRROR, MULTI_SCREEN_EXIT_STR);
-            MultiScreenManager::GetInstance().MultiScreenReportDataToRss(SCREEN_EXTEND, MULTI_SCREEN_ENTER_STR);
+            MultiScreenManager::GetInstance().MultiScreenReportDataToRss(SCREEN_MIRROR, MULTI_SCREEN_EXIT_STR); // 上报“退出镜像”
+            MultiScreenManager::GetInstance().MultiScreenReportDataToRss(SCREEN_EXTEND, MULTI_SCREEN_ENTER_STR); // 上报“进入扩展”
+            // 通知系统显示变更（原因：源模式改变），触发UI刷新、窗口重新布局等
             NotifyDisplayChanged(secondarySession->ConvertToDisplayInfo(),
                 DisplayChangeEvent::SOURCE_MODE_CHANGED);
-        } else if ((firstCombination == ScreenCombination::SCREEN_EXTEND ||
+        }
+        // 场景2：之前是扩展模式，当前操作是切换到镜像模式
+        else if ((firstCombination == ScreenCombination::SCREEN_EXTEND ||
             secondaryCombination == ScreenCombination::SCREEN_EXTEND) &&
             operateMode == SCREEN_MIRROR) {
-            MultiScreenManager::GetInstance().MultiScreenReportDataToRss(SCREEN_EXTEND, MULTI_SCREEN_EXIT_STR);
-            MultiScreenManager::GetInstance().MultiScreenReportDataToRss(SCREEN_MIRROR, MULTI_SCREEN_ENTER_STR);
+            MultiScreenManager::GetInstance().MultiScreenReportDataToRss(SCREEN_EXTEND, MULTI_SCREEN_EXIT_STR); // 上报“退出扩展”
+            MultiScreenManager::GetInstance().MultiScreenReportDataToRss(SCREEN_MIRROR, MULTI_SCREEN_ENTER_STR); // 上报“进入镜像”
+            // 通知系统显示变更（原因：源模式改变）
             NotifyDisplayChanged(secondarySession->ConvertToDisplayInfo(),
                 DisplayChangeEvent::SOURCE_MODE_CHANGED);
         }
     } else {
+        // 若屏幕会话无效（如ID错误、屏幕未连接），打印参数错误日志
         TLOGE(WmsLogTag::DMS, "params error");
     }
+
+    // 7. 广播模式变更事件：通知系统内所有相关模块（如窗口管理器、状态栏、设置应用）“多屏模式已变更”
     NotifyScreenModeChange();
+
+    // 8. 模式变更生命周期结束：通知系统“多屏模式变更完成”（触发相关模块的后置处理，如恢复窗口渲染）
     OnScreenModeChange(ScreenModeChangeEvent::END);
-#endif
+#endif // WM_MULTI_SCREEN_ENABLE
 }
 
+/**
+ * @brief 根据主副屏ID和操作模式，查找并赋值对应的屏幕会话（ScreenSession）
+ * 
+ * 该函数是多屏模式变更的辅助解析函数，核心职责是从系统维护的屏幕会话映射表（screenSessionMap_）中，
+ * 根据传入的主副屏RSScreenId和操作模式，筛选出“当前正在使用”的目标屏幕会话，赋值给输出参数（firstSession/secondarySession），
+ * 为后续的模式切换逻辑提供有效的会话实例。
+ * 
+ * 关键逻辑：
+ * 1. 双重遍历屏幕会话映射表，确保查找的可靠性；
+ * 2. 仅筛选“当前正在使用”（GetIsCurrentInUse()为true）的会话，避免使用无效/未激活的屏幕；
+ * 3. 针对“off/on”操作模式单独强化查找，适配屏幕启用/禁用场景的会话匹配需求。
+ *
+ * @param mainScreenId 目标主屏的RSScreenId（Render Service层的屏幕唯一标识）
+ * @param secondaryScreenId 目标副屏的RSScreenId
+ * @param firstSession 输出参数：匹配主屏ID的屏幕会话（用于后续模式切换的核心会话）
+ * @param secondarySession 输出参数：匹配副屏ID的屏幕会话（辅助显示会话）
+ * @param operateMode 操作模式字符串（如"off"关闭、"on"开启、"mirror"镜像、"extend"扩展等）
+ */
 void ScreenSessionManager::OperateModeChange(ScreenId mainScreenId, ScreenId secondaryScreenId,
     sptr<ScreenSession>& firstSession, sptr<ScreenSession>& secondarySession, const std::string& operateMode)
 {
+    // 第一遍遍历：基础查找（适用于所有操作模式）
     {
+        // 线程安全保护：锁定屏幕会话映射表互斥锁（递归锁，支持递归调用场景）
         std::lock_guard<std::recursive_mutex> lock(screenSessionMapMutex_);
+
+        // 遍历系统中所有已注册的屏幕会话
         for (auto sessionIt : screenSessionMap_) {
-            auto screenSession = sessionIt.second;
+            auto screenSession = sessionIt.second; // 当前遍历到的屏幕会话
+
+            // 跳过空会话（避免空指针操作）
             if (screenSession == nullptr) {
                 TLOGE(WmsLogTag::DMS, "screenSession is nullptr!");
                 continue;
             }
+
+            // 跳过未在使用中的屏幕会话（仅处理激活状态的屏幕）
             if (!screenSession->GetIsCurrentInUse()) {
                 TLOGE(WmsLogTag::DMS, "current screen: %{public}" PRIu64" is not in user!", sessionIt.first);
                 continue;
             }
+
+            // 匹配主屏ID：如果当前会话的RSScreenId与主屏ID一致，赋值给firstSession
             if (screenSession->GetRSScreenId() == mainScreenId) {
                 firstSession = screenSession;
             }
+
+            // 匹配副屏ID：如果当前会话的RSScreenId与副屏ID一致，赋值给secondarySession
             if (screenSession->GetRSScreenId() == secondaryScreenId) {
                 secondarySession = screenSession;
             }
         }
     }
+
+    // 第二遍遍历：针对"off/on"操作模式的强化查找（适配屏幕启用/禁用场景）
     if (operateMode == "off" || operateMode == "on") {
+        // 再次锁定映射表（递归锁支持重复加锁，避免与第一遍遍历冲突）
         std::lock_guard<std::recursive_mutex> lock(screenSessionMapMutex_);
+
+        // 重新遍历所有屏幕会话，确保未遗漏目标会话（针对启用/禁用场景的状态同步）
         for (auto sessionIt : screenSessionMap_) {
             auto screenSession = sessionIt.second;
+
+            // 跳过空会话
             if (screenSession == nullptr) {
                 TLOGE(WmsLogTag::DMS, "screenSession is nullptr!");
                 continue;
             }
+
+            // 未使用的屏幕会话仅打印警告（"off/on"模式可能涉及激活/停用，宽松校验）
             if (!screenSession->GetIsCurrentInUse()) {
                 TLOGW(WmsLogTag::DMS, "current screen: %{public}" PRIu64" is not in user!", sessionIt.first);
                 continue;
             }
+
+            // 重新匹配主副屏ID，覆盖第一遍遍历的结果（确保最新状态匹配）
             if (screenSession->GetRSScreenId() == mainScreenId) {
                 firstSession = screenSession;
             }
@@ -11330,7 +11640,6 @@ void ScreenSessionManager::OperateModeChange(ScreenId mainScreenId, ScreenId sec
             }
         }
     }
-}
 
 bool ScreenSessionManager::HasExtendVirtualScreen()
 {
