@@ -44,7 +44,7 @@ ani_status AniFbWindow::Init(ani_env* env, ani_namespace nsp)
     std::unique_ptr<AniFbWindow> aniFbWindow = std::make_unique<AniFbWindow>();
     ret = env->Function_Call_Void(setObjFunc, aniFbWindow.release());
     if (ret != ANI_OK) {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] find setNativeObj func failed %{public}u", ret);
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] call setNativeObj func failed %{public}u", ret);
         return ret;
     }
     return ret;
@@ -152,5 +152,5 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
     *result = ANI_VERSION_1;
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]ANI_Constructor Init finish");
     return ANI_OK;
-    };
+    }
 }  // extern "C"

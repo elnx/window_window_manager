@@ -46,7 +46,7 @@ void AniFbController::Finalizer(ani_env* env, ani_long nativeObj)
         localObjs.erase(it);
         TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]Finalizer succeed");
     }
-    delete controller;
+    std::unique_ptr<AniFbController> destroy_controller = std::unique_ptr<AniFbController>(controller);
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]Finalizer delete");
 }
 
@@ -268,6 +268,11 @@ void AniFbController::StartFloatingBallAni(ani_env* env,
 void AniFbController::OnstartFloatingBallAni(ani_env* env, ani_object paramsInterface)
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]start");
+    // check nullptr
+    if (fbController_ == nullptr) {
+        AniThrowError(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, "[ANI]fbController_ is nullptr");
+        return;
+    }
     // fbOption
     FbOption fbOption;
     if (GetFbOption(env, paramsInterface, fbOption) == false) {
@@ -311,7 +316,7 @@ void AniFbController::OnupdateFloatingBallAni(ani_env* env, ani_object paramsInt
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]start");
     // check nullptr
     if (fbController_ == nullptr) {
-        AniThrowError(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, "[ANI]AniFbController is nullptr");
+        AniThrowError(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, "[ANI]fbController_ is nullptr");
         return;
     }
     // get fbOption
@@ -734,21 +739,20 @@ void AniFbController::OnUnRegisterCallback(ani_env* env,
     } else {
         TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]FbListenerType %{public}u,start unregister one callback", fbListenerType);
         for (auto it = typeCallbackListenerMap_[fbListenerType].begin();
-            it != typeCallbackListenerMap_[fbListenerType].end();) {
+            it != typeCallbackListenerMap_[fbListenerType].end();
+            ++it) {
             ani_boolean isEquals = 0;
             env->Reference_StrictEquals(callback, it->first, &isEquals);
-            if (!isEquals) {
-                ++it;
-                continue;
+            if (isEquals) {
+                WMError ret = aniFbController->UnRegisterListener(fbListenerType, it->second);
+                if (ret != WMError::WM_OK) {
+                    TLOGE(WmsLogTag::DEFAULT, "[ANI]Unregister FbListenerType code %{public}u failed", fbListenerType);
+                }
+                env->GlobalReference_Delete(it->second->GetAniCallback());
+                it->second->SetAniCallback(nullptr);
+                it = typeCallbackListenerMap_[fbListenerType].erase(it);
+                break;
             }
-            WMError ret = aniFbController->UnRegisterListener(fbListenerType, it->second);
-            if (ret != WMError::WM_OK) {
-                TLOGE(WmsLogTag::DEFAULT, "[ANI]Unregister FbListenerType code %{public}u failed", fbListenerType);
-            }
-            env->GlobalReference_Delete(it->second->GetAniCallback());
-            it->second->SetAniCallback(nullptr);
-            it = typeCallbackListenerMap_[fbListenerType].erase(it);
-            break;
         }
     }
     // erase fbListenerType when there is no callback in one FbListenerType

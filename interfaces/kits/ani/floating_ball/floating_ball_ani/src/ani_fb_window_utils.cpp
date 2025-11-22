@@ -162,7 +162,7 @@ std::string GetErrorMsg(WMError error)
 {
     auto it = WM_ERROR_TO_ERROR_MSG_MAP.find(error);
     if (it == WM_ERROR_TO_ERROR_MSG_MAP.end()) {
-        return "unknow WMError";
+        return "unknown WMError";
     }
     return it->second;
 }
@@ -171,7 +171,7 @@ std::string GetErrorMsg(WmErrorCode error)
 {
     auto it = WM_ERROR_CODE_TO_ERROR_MSG_MAP.find(error);
     if (it == WM_ERROR_CODE_TO_ERROR_MSG_MAP.end()) {
-        return "unknow WmErrorCode";
+        return "unknown WmErrorCode";
     }
     return it->second;
 }
