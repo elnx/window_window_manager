@@ -1218,6 +1218,12 @@ private:
      * RS Client Multi Instance
      */
     std::shared_ptr<RSUIDirector> rsUIDirector_;
+
+    /*
+     * Compatible Mode
+     */
+    RegisterNavigateCallbackForPageCompatibleModeIfNeed();
+    HandleNavigateCallbackForPageCompatibleMode(const std::string fromPage, const std::string toPage);
 };
 } // namespace Rosen
 } // namespace OHOS
