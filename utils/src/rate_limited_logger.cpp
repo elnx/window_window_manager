@@ -43,7 +43,8 @@ bool RateLimitedLogger::logFunction(const std::string& functionName, int timeWin
     
     // If new record or time window expired, reset count
     if (record.count == 0 || 
-        std::chrono::duration_cast<std::chrono::milliseconds>(now - record.startTime).count() >= timeWindowMs) {
+        std::chrono::duration_cast<std::chrono::milliseconds>(now - record.startTime).count() >= 
+        ) {
         record.count = 0;
         record.startTime = now;
     }
@@ -57,4 +58,14 @@ bool RateLimitedLogger::logFunction(const std::string& functionName, int timeWin
         // Exceeded limit, don't log
         return false;
     }
+}
+
+void RateLimitedLogger::clear() {
+    std::lock_guard<std::mutex> lock(mutex_);
+    functionRecords_.clear();
+}
+
+void RateLimitedLogger::setEnabled(bool enabled) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    enabled_ = enabled;
 }
