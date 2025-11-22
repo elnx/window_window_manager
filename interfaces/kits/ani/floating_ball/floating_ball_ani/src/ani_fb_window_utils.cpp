@@ -279,7 +279,10 @@ int32_t GetContextPtr(ani_env* env, ani_object floatingBallConfigurations, void*
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]start");
     ani_ref ContextPtrValue;
-    env->Object_GetPropertyByName_Ref(floatingBallConfigurations, "context", &ContextPtrValue);
+    if ((env->Object_GetPropertyByName_Ref(floatingBallConfigurations, "context", &ContextPtrValue)) != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]get context failed");
+        return -1;
+    }
     if (ContextPtrValue == nullptr) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]get context failed");
         return -1;
@@ -329,12 +332,12 @@ ani_status CallAniFunctionVoid(ani_env *env, const char* ns, const char* fn, con
     ani_status ret = ANI_OK;
     ani_namespace aniNamespace{};
     if ((ret = env->FindNamespace(ns, &aniNamespace)) != ANI_OK) {
-        TLOGE(WmsLogTag::DEFAULT, "[ANI]cannot find ns %{public}d", ret);
+        TLOGE(WmsLogTag::DEFAULT, "[ANI]cannot find namespace");
         return ret;
     }
     ani_function func{};
     if ((ret = env->Namespace_FindFunction(aniNamespace, fn, signature, &func)) != ANI_OK) {
-        TLOGE(WmsLogTag::DEFAULT, "[ANI]cannot find callback %{public}d", ret);
+        TLOGE(WmsLogTag::DEFAULT, "[ANI]cannot find callback");
         return ret;
     }
     va_list args;
@@ -342,7 +345,7 @@ ani_status CallAniFunctionVoid(ani_env *env, const char* ns, const char* fn, con
     ret = env->Function_Call_Void_V(func, args);
     va_end(args);
     if (ret != ANI_OK) {
-        TLOGE(WmsLogTag::DEFAULT, "[ANI]cannot run callback %{public}d", ret);
+        TLOGE(WmsLogTag::DEFAULT, "[ANI]cannot run callback");
         return ret;
     }
     return ret;

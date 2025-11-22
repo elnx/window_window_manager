@@ -23,7 +23,7 @@ namespace OHOS {
 namespace Rosen {
 using namespace AbilityRuntime;
 namespace {
-    static std::map<AniFbController*, ani_object> localObjs;
+    static std::unordered_map<AniFbController*, ani_object> localObjs;
 }
 
 AniFbController::AniFbController(const sptr<FloatingBallController>& fbController)
@@ -40,14 +40,13 @@ AniFbController::~AniFbController()
 void AniFbController::Finalizer(ani_env* env, ani_long nativeObj)
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]Finalizer start");
-    AniFbController* controller = reinterpret_cast<AniFbController*>(nativeObj);
-    auto it = localObjs.find(controller);
+    AniFbController* aniFbController = reinterpret_cast<AniFbController*>(nativeObj);
+    auto it = localObjs.find(aniFbController);
     if (it != localObjs.end()) {
+        delete aniFbController;
         localObjs.erase(it);
         TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]Finalizer succeed");
     }
-    std::unique_ptr<AniFbController> destroy_controller = std::unique_ptr<AniFbController>(controller);
-    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]Finalizer delete");
 }
 
 // Wrap the controller object into an object available for the ets layer
@@ -73,10 +72,13 @@ ani_ref CreateAniFbControllerObject(ani_env* env, const sptr<FloatingBallControl
     }
     ani_method setObjFunc = nullptr;
     if ((ret = env->Class_FindMethod(cls, "setNativeObj", "l:", &setObjFunc)) != ANI_OK) {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]set setNativeObj failed %{public}u", ret);
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]find setNativeObj failed %{public}u", ret);
         return AniGetUndefined(env);
     }
-    env->Object_CallMethod_Void(obj, setObjFunc, reinterpret_cast<ani_long>(aniFbController.get()));
+    ret = env->Object_CallMethod_Void(obj, setObjFunc, reinterpret_cast<ani_long>(aniFbController.get()));
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]set setNativeObj failed %{public}u", ret);
+    }
     localObjs.insert(std::pair(aniFbController.release(), obj));
     return obj;
 }
@@ -743,16 +745,16 @@ void AniFbController::OnUnRegisterCallback(ani_env* env,
             ++it) {
             ani_boolean isEquals = 0;
             env->Reference_StrictEquals(callback, it->first, &isEquals);
-            if (isEquals) {
-                WMError ret = aniFbController->UnRegisterListener(fbListenerType, it->second);
-                if (ret != WMError::WM_OK) {
-                    TLOGE(WmsLogTag::DEFAULT, "[ANI]Unregister FbListenerType code %{public}u failed", fbListenerType);
-                }
-                env->GlobalReference_Delete(it->second->GetAniCallback());
-                it->second->SetAniCallback(nullptr);
-                it = typeCallbackListenerMap_[fbListenerType].erase(it);
+            if (!isEquals) {continue;}
+            WMError ret = aniFbController->UnRegisterListener(fbListenerType, it->second);
+            if (ret != WMError::WM_OK) {
+                TLOGE(WmsLogTag::DEFAULT, "[ANI]Unregister FbListenerType code %{public}u failed", fbListenerType);
                 break;
             }
+            env->GlobalReference_Delete(it->second->GetAniCallback());
+            it->second->SetAniCallback(nullptr);
+            it = typeCallbackListenerMap_[fbListenerType].erase(it);
+            break;
         }
     }
     // erase fbListenerType when there is no callback in one FbListenerType

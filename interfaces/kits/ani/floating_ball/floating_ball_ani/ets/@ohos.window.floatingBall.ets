@@ -106,7 +106,7 @@ export default namespace floatingBall {
   let fbControllerFinalizerRegister = new FinalizationRegistry<long>(fbControllerFinalizerCallback);
 
   export class FbControllerInternal implements FloatingBallController {
-    private nativeObj: long;
+    private nativeObj: long = 0;
     public setNativeObj(nativeObject: long): void {
       if (this.nativeObj) {
         fbControllerFinalizerRegister.unregister(this);
