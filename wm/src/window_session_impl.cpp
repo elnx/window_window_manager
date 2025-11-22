@@ -167,7 +167,7 @@ std::map<int32_t, std::vector<sptr<IWindowTitleButtonRectChangedListener>>>
     WindowSessionImpl::windowTitleButtonRectChangeListeners_;
 std::map<int32_t, std::vector<sptr<IWindowRectChangeListener>>> WindowSessionImpl::windowRectChangeListeners_;
 std::map<int32_t, std::vector<sptr<IWindowTitleChangeListener>>> WindowSessionImpl::windowTitleChangeListeners_;
-std::map<int32_t, std::vector<sptr<IWindowTitleOrHotAreasListener>>> 
+std::map<int32_t, std::vector<sptr<IWindowTitleOrHotAreasListener>>>
     WindowSessionImpl::windowTitleOrHotAreasListeners_;
 std::map<int32_t, std::vector<sptr<IRectChangeInGlobalDisplayListener>>>
     WindowSessionImpl::rectChangeInGlobalDisplayListeners_;
@@ -5801,7 +5801,7 @@ void WindowSessionImpl::NotifySizeChange(Rect rect, WindowSizeChangeReason reaso
     HookWindowSizeByHookWindowInfo(rect);
     if (reason != WindowSizeChangeReason::DRAG && reason != WindowSizeChangeReason::DRAG_MOVE) {
         NotifyTitleChange(true, 0);
-    } 
+    }
     {
         std::lock_guard<std::recursive_mutex> lockListener(windowChangeListenerMutex_);
         auto windowChangeListeners = GetListeners<IWindowChangeListener>();
@@ -5968,27 +5968,27 @@ std::vector<Rect> WindowSessionImpl::GetAncoWindowHotAreas()
  
     Rect titleRect = {posX, posY + statusBarHeight, width * compatScaleX_, decorHeight * compatScaleY_};
     rectAreas.push_back(titleRect);
-    Rect rectTop = {posX - outsideArea * compatScaleX_, posY - outsideArea * compatScaleY_, 
+    Rect rectTop = {posX - outsideArea * compatScaleX_, posY - outsideArea * compatScaleY_,
         (width + outsideArea * 2) * compatScaleX_, (outsideArea + insideArea) * compatScaleY_};
     rectAreas.push_back(rectTop);
-    Rect rectLeft = {posX - outsideArea * compatScaleX_, posY - outsideArea * compatScaleY_, 
+    Rect rectLeft = {posX - outsideArea * compatScaleX_, posY - outsideArea * compatScaleY_,
         (outsideArea + insideArea) * compatScaleX_, (height + outsideArea * 2) * compatScaleY_};
     rectAreas.push_back(rectLeft);
-    Rect rectRight = {posX + width * compatScaleX_ - insideArea, posY - outsideArea, 
+    Rect rectRight = {posX + width * compatScaleX_ - insideArea, posY - outsideArea,
         outsideArea + insideArea, height * compatScaleY_ + outsideArea * 2};
     rectAreas.push_back(rectRight);
-    Rect rectBottom = {posX - outsideArea * compatScaleX_, posY + (height - insideArea) * compatScaleY_, 
+    Rect rectBottom = {posX - outsideArea * compatScaleX_, posY + (height - insideArea) * compatScaleY_,
         (width + outsideArea * 2) * compatScaleX_, (outsideArea + insideArea) * compatScaleY_};
     rectAreas.push_back(rectBottom);
     Rect rectLeftTop = {posX, posY, cornerArea * compatScaleX_, cornerArea * compatScaleY_};
     rectAreas.push_back(rectLeftTop);
-    Rect rectRightTop = {posX + (width - cornerArea) * compatScaleX_, posY, 
+    Rect rectRightTop = {posX + (width - cornerArea) * compatScaleX_, posY,
         cornerArea * compatScaleX_, cornerArea * compatScaleY_};
     rectAreas.push_back(rectRightTop);
-    Rect rectLeftBottom = {posX, posY + (height - cornerArea) * compatScaleY_, 
+    Rect rectLeftBottom = {posX, posY + (height - cornerArea) * compatScaleY_,
         cornerArea * compatScaleX_, cornerArea * compatScaleY_};
     rectAreas.push_back(rectLeftBottom);
-    Rect rectRightBottom = {posX + (width - cornerArea) * compatScaleX_, posY + (height - cornerArea) * compatScaleY_, 
+    Rect rectRightBottom = {posX + (width - cornerArea) * compatScaleX_, posY + (height - cornerArea) * compatScaleY_,
         cornerArea * compatScaleX_, cornerArea * compatScaleY_};
     rectAreas.push_back(rectRightBottom);
     return rectAreas;
