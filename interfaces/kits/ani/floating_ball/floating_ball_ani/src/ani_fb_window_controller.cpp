@@ -78,6 +78,7 @@ ani_ref CreateAniFbControllerObject(ani_env* env, const sptr<FloatingBallControl
     ret = env->Object_CallMethod_Void(obj, setObjFunc, reinterpret_cast<ani_long>(aniFbController.get()));
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]set setNativeObj failed %{public}u", ret);
+        return AniGetUndefined(env);
     }
     localObjs.insert(std::pair(aniFbController.release(), obj));
     return obj;
@@ -366,7 +367,7 @@ bool AniFbController::OnstopFloatingBallAni(ani_env* env)
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]start");
     // check nullptr
     if (fbController_ == nullptr) {
-        AniThrowError(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, "[ANI]AniFbController is nullptr");
+        AniThrowError(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, "[ANI]fbController_ is nullptr");
         return false;
     }
     // working

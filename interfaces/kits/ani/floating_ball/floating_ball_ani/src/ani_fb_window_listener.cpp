@@ -31,9 +31,12 @@ AniFbWindowListener::~AniFbWindowListener()
     TLOGI(WmsLogTag::DEFAULT, "[ANI]~AniFbWindowListener destroyed");
     ani_status ret = ANI_OK;
     if (env_ != nullptr && aniCallback_ != nullptr) {
-        ret = env_->GlobalReference_Delete(aniCallback_);
+        TLOGI(WmsLogTag::DEFAULT, "[ANI]~AniFbWindowListener env_ or aniCallback_ is nullptr");
     }
-    TLOGI(WmsLogTag::DEFAULT, "[ANI]~AniFbWindowListener ret: %{public}u", ret);
+    if ((ret = env_->GlobalReference_Delete(aniCallback_)) != ANI_OK) {
+        TLOGI(WmsLogTag::DEFAULT, "[ANI]~AniFbWindowListener GlobalReference_Delete failed");
+    }
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]~AniFbWindowListener successfully");
 }
 
 void AniFbWindowListener::SetMainEventHandler()
