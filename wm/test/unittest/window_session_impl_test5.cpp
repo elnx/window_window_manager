@@ -2259,6 +2259,30 @@ HWTEST_F(WindowSessionImplTest5, NotifyTitleChange02, TestSize.Level1)
     ASSERT_EQ(WMError::WM_OK, window->Create(nullptr, session));
 }
 
+/**
+ * @tc.name: NotifyTitleChange
+ * @tc.desc: NotifyTitleChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest5, NotifyTitleChange03, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("NotifyTitleChange");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    window->property_->SetCollaboratorType(static_cast<int32_t>(CollaboratorType::RESERVE_TYPE));
+ 
+    SessionInfo sessionInfo = {"NotifyTitleBundle", "NotifyTitleModule", "NotifyTitleAbility"};
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    ASSERT_EQ(WMError::WM_OK, window->Create(nullptr, session));
+    bool isShow = false;
+    int32_t height = 0;
+    window->NotifyTitleChange(isShow, height);
+ 
+    sptr<IWindowTitleOrHotAreasListener> listener = sptr<IWindowTitleOrHotAreasListener>::MakeSptr();
+    window->RegisterWindowTitleOrHotAreasListener(listener);
+    window->NotifyTitleChange(isShow, height);
+    ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->Destroy());
+}
  
 /**
  * @tc.name: IsHitTitleBar
