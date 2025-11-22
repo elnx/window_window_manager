@@ -67,7 +67,7 @@ private:
         CLICK_CB = 0,
         STATE_CHANGE_CB = 1,
     };
-    std::map<FbListenerType, std::map<ani_ref, sptr<AniFbWindowListener>>> typeCallbackListenerMap_;
+    std::unordered_map<FbListenerType, std::unordered_map<ani_ref, sptr<AniFbWindowListener>>> typeCallbackListenerMap_;
     sptr<FloatingBallController> fbController_ = nullptr;
     ani_ref aniRef_ = nullptr;
     std::mutex mtx_;
