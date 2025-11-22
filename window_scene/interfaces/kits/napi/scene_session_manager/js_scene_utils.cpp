@@ -1366,7 +1366,7 @@ bool ConvertCompatibleModePropertyFromJs(napi_env env, napi_value value, Compati
     }
     RealTimeSwitchInfo realTimeSwitchInfo;
     if (ConvertRealTimeSwitchInfoFromJs(env, value, realTimeSwitchInfo)) {
-        property.SetRealTimeSwitchInfo(realTimeSwitchInfo);
+        compatibleModeProperty.SetRealTimeSwitchInfo(realTimeSwitchInfo);
         atLeastOneParam = true;
     }
     TLOGI(WmsLogTag::WMS_COMPAT, "property: %{public}s", compatibleModeProperty.ToString().c_str());
