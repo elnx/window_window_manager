@@ -352,6 +352,8 @@ public:
     bool IsAdaptToSimulationScale() const;
     void SetIsFullScreenInForceSplitMode(bool isFullScreenInForceSplitMode);
     bool IsFullScreenInForceSplitMode() const;
+    void SetCompatibleModePage(std::string compatibleModePage);
+    std::string GetCompatibleModePage() const;
 
     /*
      * Keyboard
@@ -543,6 +545,7 @@ private:
     bool isPcAppInLargeScreenDevice_ = false;
     mutable std::mutex compatibleModeMutex_;
     bool isFullScreenInForceSplitMode_;
+    std::string compatibleModePage_ = "";
     uint8_t backgroundAlpha_ = 0xff; // default alpha is opaque.
     mutable std::mutex atomicServiceMutex_;
     bool isAtomicService_ = false;
