@@ -11028,6 +11028,10 @@ DMError ScreenSessionManager::SetMultiScreenMode(ScreenId mainScreenId, ScreenId
             SysCapUtil::GetClientName().c_str(), IPCSkeleton::GetCallingPid());
         return DMError::DM_ERROR_NOT_SYSTEM_APP;
     }
+    if(mainScreenId < 0 || secondaryScreenId < 0) {
+        TLOGW(WmsLogTag::DMS, "invalid screenId");
+        return DMSError::DM_ERROR_INVALID_PARAM;
+    }
     if (IsPhysicalExtendScreenInUse(mainScreenId, secondaryScreenId) == DMError::DM_OK) {
         return DMError::DM_ERROR_INVALID_MODE_ID;
     }
