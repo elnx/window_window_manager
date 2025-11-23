@@ -131,7 +131,7 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void*>(AniFbWindow::IsFloatingBallEnabledAni)},
         ani_native_function{"createSync", nullptr,
             reinterpret_cast<void*>(AniFbWindow::Create)},
-        ani_native_function{"fbControllerFinalizerCallback", nullptr,
+        ani_native_function{"fbControllerFinalizerCallback", "l:",
             reinterpret_cast<void*>(AniFbController::Finalizer)},
     };
     // Bind each function in the array
