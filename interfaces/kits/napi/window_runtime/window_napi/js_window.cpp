@@ -1040,7 +1040,7 @@ napi_value JsWindow::SetWindowTransitionAnimation(napi_env env, napi_callback_in
         return me->OnSetWindowTransitionAnimation(env, info);
     }
     return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-        "[window][setWindowTransitionAnimation]msg: Window is nullptr.");}
+        "[window][setWindowTransitionAnimation]msg: Window is nullptr.");
 }
 
 napi_value JsWindow::GetWindowTransitionAnimation(napi_env env, napi_callback_info info)
