@@ -258,7 +258,8 @@ void AniFbController::StartFloatingBallAni(ani_env* env,
     env->Reference_IsUndefined(paramsInterface, &isUndefined);
     env->Reference_IsNull(paramsInterface, &isNull);
     if (isUndefined || isNull) {
-        AniThrowError<WmErrorCode>(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, "[ANI]paramsInterface is undefined or null");
+        AniThrowError<WmErrorCode>(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR,
+            "[ANI]paramsInterface is undefined or null");
         return;
     }
     // check nullptr

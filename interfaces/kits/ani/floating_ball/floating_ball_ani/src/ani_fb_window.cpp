@@ -77,7 +77,8 @@ ani_ref AniFbWindow::CreateFbController(ani_env* env, void* contextPtr)
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
 
     if (!AniFbWindow::IsFloatingBallEnabledAni(env)) {
-        return AniThrowError<WMError>(env, WMError::WM_ERROR_DEVICE_NOT_SUPPORT, "[ANI] device not support floatingBall");
+        return AniThrowError<WMError>(env, WMError::WM_ERROR_DEVICE_NOT_SUPPORT,
+            "[ANI] device not support floatingBall");
     }
 
     auto context = static_cast<std::weak_ptr<AbilityRuntime::Context>*>(contextPtr);
