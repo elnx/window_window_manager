@@ -61,13 +61,13 @@ ani_ref AniFbWindow::OnCreate(ani_env* env, ani_object floatingBallConfiguration
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
     if (floatingBallConfigurations == nullptr) {
-        return AniThrowError(env, WMError::WM_ERROR_INVALID_PARAM, "[ANI] floatingBallConfigurations is null");
+        return AniThrowError<WMError>(env, WMError::WM_ERROR_INVALID_PARAM, "[ANI] floatingBallConfigurations is null");
     }
     void* contextPtr = nullptr;
     if (GetContextPtr(env, floatingBallConfigurations, contextPtr) == -1) {
         std::string errMsg = "[ANI] Invalid parameters in config, please check if context is null";
         TLOGE(WmsLogTag::WMS_SYSTEM, "%{public}s", errMsg.c_str());
-        return AniThrowError(env, WMError::WM_ERROR_INVALID_PARAM, errMsg);
+        return AniThrowError<WMError>(env, WMError::WM_ERROR_INVALID_PARAM, errMsg);
     }
     return AniFbWindow::CreateFbController(env, contextPtr);
 }
@@ -77,17 +77,17 @@ ani_ref AniFbWindow::CreateFbController(ani_env* env, void* contextPtr)
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
 
     if (!AniFbWindow::IsFloatingBallEnabledAni(env)) {
-        return AniThrowError(env, WMError::WM_ERROR_DEVICE_NOT_SUPPORT, "[ANI] device not support floatingBall");
+        return AniThrowError<WMError>(env, WMError::WM_ERROR_DEVICE_NOT_SUPPORT, "[ANI] device not support floatingBall");
     }
 
     auto context = static_cast<std::weak_ptr<AbilityRuntime::Context>*>(contextPtr);
     if (context == nullptr) {
-        return AniThrowError(env, WMError::WM_ERROR_FB_INTERNAL_ERROR, "[ANI] Invalid context");
+        return AniThrowError<WMError>(env, WMError::WM_ERROR_FB_INTERNAL_ERROR, "[ANI] Invalid context");
     }
 
     sptr<Window> mainWindow = Window::GetMainWindowWithContext(context->lock());
     if (mainWindow == nullptr) {
-        return AniThrowError(env, WMError::WM_ERROR_FB_INTERNAL_ERROR, "[ANI] Invalid mainWindow");
+        return AniThrowError<WMError>(env, WMError::WM_ERROR_FB_INTERNAL_ERROR, "[ANI] Invalid mainWindow");
     }
     
     sptr<FloatingBallController> fbController =

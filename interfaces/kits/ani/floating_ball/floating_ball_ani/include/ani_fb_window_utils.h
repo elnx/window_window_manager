@@ -26,8 +26,6 @@ namespace Rosen {
     std::string GetErrorMsg(WMError error);
     std::string GetErrorMsg(WmErrorCode error);
     ani_status CreateBusinessError(ani_env* env, int32_t error, std::string message, ani_object* err);
-    ani_status ThrowBusinessError(ani_env* env, WMError error, std::string message);
-    ani_status ThrowBusinessError(ani_env* env, WmErrorCode error, std::string message);
     ani_object AniThrowError(ani_env* env, WMError errorCode, std::string msg = "");
     ani_object AniThrowError(ani_env* env, WmErrorCode errorCode, std::string msg = "");
     ani_status GetStdString(ani_env* env, ani_string ani_str, std::string &result);
@@ -37,6 +35,34 @@ namespace Rosen {
     ani_status CallAniFunctionVoid(ani_env* env, const char* ns, const char* fn, const char* signature, ...);
     ani_status GetAniString(ani_env* env, const std::string& str, ani_string* result);
     ani_object CreateAniUndefined(ani_env* env);
+
+    template <typename T>
+    ani_status ThrowBusinessError(ani_env* env, T errorCode, const std::string& message)
+    {
+        TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]start");
+        std::string errorMessage = message.empty() ? GetErrorMsg(errorCode) : message;
+        ani_object aniError;
+        ani_status status = CreateBusinessError(env, static_cast<int32_t>(errorCode), errorMessage, &aniError);
+        if (status != ANI_OK) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]fail to new aniError, status:%{public}d", static_cast<int32_t>(status));
+            return status;
+        }
+        status = env->ThrowError(static_cast<ani_error>(aniError));
+        if (status != ANI_OK) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]fail to ThrowAniError, status:%{public}d", static_cast<int32_t>(status));
+            return status;
+        }
+        return ANI_OK;
+    }
+
+    template <typename T>
+    ani_object AniThrowError(ani_env* env, T errorCode, const std::string& msg)
+    {
+        TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]start");
+        ThrowBusinessError<T>(env, errorCode, msg);
+        return CreateAniUndefined(env);
+    }
+
     }
 }
 #endif // ANI_FB_WINDOW_UTILS_H

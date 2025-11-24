@@ -176,61 +176,11 @@ std::string GetErrorMsg(WmErrorCode error)
     return it->second;
 }
 
-ani_status ThrowBusinessError(ani_env* env, WMError errorCode, std::string message)
-{
-    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]start");
-    ani_object aniError;
-    ani_status status = CreateBusinessError(env, static_cast<int32_t>(errorCode),
-        message == "" ? GetErrorMsg(errorCode) : message, &aniError);
-    if (status != ANI_OK) {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]fail to new aniError, status:%{public}d", static_cast<int32_t>(status));
-        return status;
-    }
-    status = env->ThrowError(static_cast<ani_error>(aniError));
-    if (status != ANI_OK) {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]fail to ThrowAniError, status:%{public}d", static_cast<int32_t>(status));
-        return status;
-    }
-    return ANI_OK;
-}
-
-ani_status ThrowBusinessError(ani_env* env, WmErrorCode errorCode, std::string message)
-{
-    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]start");
-    ani_object aniError;
-    ani_status status = CreateBusinessError(env, static_cast<int32_t>(errorCode),
-        message == "" ? GetErrorMsg(errorCode) : message, &aniError);
-    if (status != ANI_OK) {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]fail to new aniError, status:%{public}d", static_cast<int32_t>(status));
-        return status;
-    }
-    status = env->ThrowError(static_cast<ani_error>(aniError));
-    if (status != ANI_OK) {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]fail to ThrowAniError, status:%{public}d", static_cast<int32_t>(status));
-        return status;
-    }
-    return ANI_OK;
-}
-
 ani_object CreateAniUndefined(ani_env* env)
 {
     ani_ref aniRef;
     env->GetUndefined(&aniRef);
     return static_cast<ani_object>(aniRef);
-}
-
-ani_object AniThrowError(ani_env* env, WMError errorCode, std::string msg)
-{
-    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]start");
-    ThrowBusinessError(env, errorCode, msg);
-    return CreateAniUndefined(env);
-}
-
-ani_object AniThrowError(ani_env* env, WmErrorCode errorCode, std::string msg)
-{
-    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]start");
-    ThrowBusinessError(env, errorCode, msg);
-    return CreateAniUndefined(env);
 }
 
 ani_status GetStdString(ani_env *env, ani_string ani_str, std::string &result)
