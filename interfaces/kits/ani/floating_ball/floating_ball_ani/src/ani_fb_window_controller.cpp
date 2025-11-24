@@ -704,7 +704,7 @@ void AniFbController::UnRegisterFbOnStateChangeCallback(ani_env* env,
                                                         ani_long nativeObj,
                                                         ani_ref callback)
 {
-    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    TLOGI(WmsLogTag::DEFAULT, "[ANI] start");
     // check nullptr
     AniFbController* aniFbController = reinterpret_cast<AniFbController*>(nativeObj);
     if (aniFbController == nullptr) {
