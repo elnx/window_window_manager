@@ -557,14 +557,14 @@ WmErrorCode AniFbController::RegisterListenerOnClick(ani_env* env, ani_ref callb
     ani_status aniRet = env->GetVM(&vm);
     if (aniRet != ANI_OK || vm == nullptr) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI]Get VM failed, ret: %{public}u", aniRet);
-        env->GlobalReference_delete(cbRef);
+        env->GlobalReference_Delete(cbRef);
         return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
     }
     // listener to instance
     auto fbControllerListener = sptr<AniFbWindowListener>::MakeSptr(env, vm, cbRef);
     if (fbControllerListener == nullptr) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI]New AniFbWindowListener failed");
-        env->GlobalReference_delete(cbRef);
+        env->GlobalReference_Delete(cbRef);
         return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
     }
     // SetMainEventHandler
@@ -573,7 +573,7 @@ WmErrorCode AniFbController::RegisterListenerOnClick(ani_env* env, ani_ref callb
     WmErrorCode ret = ProcessOnClickListener(fbControllerListener);
     if (ret != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI]ProcessOnClickListener failed");
-        env->GlobalReference_delete(cbRef);
+        env->GlobalReference_Delete(cbRef);
         return ret;
     }
     // save in typeCallbackListenerMap_
@@ -644,14 +644,14 @@ WmErrorCode AniFbController::RegisterListenerOnStateChange(ani_env* env, ani_ref
     ani_status aniRet = env->GetVM(&vm);
     if (aniRet != ANI_OK || vm == nullptr) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI]Get VM failed, ret: %{public}u", aniRet);
-        env->GlobalReference_delete(cbRef);
+        env->GlobalReference_Delete(cbRef);
         return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
     }
     // listener to instance
     auto fbControllerListener = sptr<AniFbWindowListener>::MakeSptr(env, vm, cbRef);
     if (fbControllerListener == nullptr) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI]New AniFbWindowListener failed");
-        env->GlobalReference_delete(cbRef);
+        env->GlobalReference_Delete(cbRef);
         return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
     }
     // SetMainEventHandler
@@ -660,7 +660,7 @@ WmErrorCode AniFbController::RegisterListenerOnStateChange(ani_env* env, ani_ref
     WmErrorCode ret = ProcessOnStateChangeListener(fbControllerListener);
     if (ret != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI]ProcessOnStateChangeListener failed");
-        env->GlobalReference_delete(cbRef);
+        env->GlobalReference_Delete(cbRef);
         return ret;
     }
     // save in typeCallbackListenerMap_
