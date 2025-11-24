@@ -1579,7 +1579,9 @@ DisplayOrientation ScreenSession::CalcDisplayOrientation(Rotation rotation,
             FoldScreenStateInternel::IsSingleDisplaySuperFoldDevice()){
         isVerticalScreen = true;
     }
-    if (foldDisplayMode == FoldDisplayMode::GLOBAL_FULL) {
+    if  (foldDisplayMode == FoldDisplayMode::GLOBAL_FULL || 
+        (foldDisplayMode == FoldDisplayMode::FULL &&
+        FoldScreenStateInternel::IsSingleDisplaySuperFoldDevice())) {
         uint32_t temp = (static_cast<uint32_t>(rotation) + SECONDARY_ROTATION_270) % SECONDARY_ROTATION_MOD;
         rotation = static_cast<Rotation>(temp);
         isVerticalScreen = true;
