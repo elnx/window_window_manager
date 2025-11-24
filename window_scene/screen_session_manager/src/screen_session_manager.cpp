@@ -11028,7 +11028,7 @@ DMError ScreenSessionManager::SetMultiScreenMode(ScreenId mainScreenId, ScreenId
             SysCapUtil::GetClientName().c_str(), IPCSkeleton::GetCallingPid());
         return DMError::DM_ERROR_NOT_SYSTEM_APP;
     }
-    if(mainScreenId < 0 || secondaryScreenId < 0 ) {
+    if(static_cast<int64_t>(mainScreenId) < 0 || static_cast<int64_t>(secondaryScreenId) < 0 ) {
         TLOGW(WmsLogTag::DMS, "invalid screenId");
         return DMError::DM_ERROR_INVALID_PARAM;
     }
