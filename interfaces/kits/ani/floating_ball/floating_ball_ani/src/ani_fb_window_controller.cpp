@@ -41,6 +41,10 @@ void AniFbController::Finalizer(ani_env* env, ani_long nativeObj)
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]Finalizer start");
     AniFbController* aniFbController = reinterpret_cast<AniFbController*>(nativeObj);
+    if (aniFbController == nullptr) {
+        TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]aniFbController is nullptr,skip");
+        return;
+    }
     auto it = localObjs.find(aniFbController);
     if (it != localObjs.end()) {
         delete aniFbController;
