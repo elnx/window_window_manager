@@ -1275,5 +1275,13 @@ enum class SessionRecoverState : uint32_t {
     SESSION_FINISH_RECONNECT,
     SESSION_RECOVER_STATE_END,
 };
+
+/**
+ * @brief Set specific window zIndex reason
+ */
+enum class SetSpecificZIndexReason : uint32_t {
+    SET = 0,
+    RESET = 1,
+};
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_WS_COMMON_H
