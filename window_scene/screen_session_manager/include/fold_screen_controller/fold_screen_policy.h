@@ -80,7 +80,7 @@ public:
     bool GetIsFirstFrameCommitReported();
     void SetIsFirstFrameCommitReported(bool isFirstFrameCommitReported);
     
-    ScreenId screenId_ { SCREEN_ID_INVALID };
+    ScreenId screenId_ { 0 };
     ScreenProperty screenProperty_;
     mutable std::recursive_mutex displayModeMutex_;
     mutable std::mutex liveCreaseRegionMutex_;
