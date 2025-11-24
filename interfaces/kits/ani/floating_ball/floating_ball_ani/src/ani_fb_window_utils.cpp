@@ -225,7 +225,7 @@ void* GetAbilityContext(ani_env *env, ani_object aniObj)
     return (void*)nativeContextLong;
 }
 
-int32_t GetContextPtr(ani_env* env, ani_object floatingBallConfigurations, void*& contextPtr)
+int32_t GetContextPtr(ani_env* env, ani_object floatingBallConfigurations, void*& contextPtr)  //统一错误码 ANI_OK等
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]start");
     ani_ref ContextPtrValue;

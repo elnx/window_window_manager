@@ -24,7 +24,7 @@ export type CallbackVoid<T> = (data: T) => void;
 export type CallbackState = (state: int) => void;
 
 export default namespace floatingBall {
-  static { loadLibrary('fbwindowani_kit.z'); }
+  static { loadLibrary('fbwindowani_kit.z'); }  // to do 重复创建吗？
   
   export native function isFloatingBallEnabled(): boolean;
 
@@ -84,7 +84,7 @@ export default namespace floatingBall {
   }
 
   // nativeObj : the address of AniFbController
-  let nativeObj: long;
+  let nativeObj: long = 0;
   export function setNativeObj(nativeObject: long): void {
     nativeObj = nativeObject;
   }

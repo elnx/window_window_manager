@@ -23,7 +23,7 @@ namespace OHOS {
 namespace Rosen {
 using namespace AbilityRuntime;
 namespace {
-    static std::unordered_map<AniFbController*, ani_object> localObjs;
+    static std::unordered_map<AniFbController*, ani_object> localObjs;  // to do 加锁 与 inline
 }
 
 AniFbController::AniFbController(const sptr<FloatingBallController>& fbController)
@@ -32,7 +32,7 @@ AniFbController::AniFbController(const sptr<FloatingBallController>& fbControlle
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]AniFbController generate");
 }
 
-AniFbController::~AniFbController()
+AniFbController::~AniFbController()  // to do  // [ani]日志 → [FB]
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]~AniFbController destroy");
 }
@@ -265,7 +265,7 @@ void AniFbController::StartFloatingBallAni(ani_env* env,
     // check nullptr
     AniFbController* aniFbController = reinterpret_cast<AniFbController*>(nativeObj);
     if (aniFbController == nullptr) {
-        std::string msg = "AniFbController* aniFbController for nativeObj is nullptr";
+        std::string msg = "AniFbController* aniFbController for nativeObj is nullptr";  // to do 填下去
         AniThrowError<WmErrorCode>(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, msg);
         return;
     }
@@ -395,10 +395,10 @@ ani_object AniFbController::GetFloatingBallWindowInfoAni(ani_env* env, ani_objec
         return AniThrowError<WmErrorCode>(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, msg);
     }
     // working
-    return aniFbController->OngetFloatingBallWindowInfoAni(env);
+    return aniFbController->OnGetFloatingBallWindowInfoAni(env);
 }
 
-ani_object AniFbController::OngetFloatingBallWindowInfoAni(ani_env* env)
+ani_object AniFbController::OnGetFloatingBallWindowInfoAni(ani_env* env)
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]start");
     // check nullptr

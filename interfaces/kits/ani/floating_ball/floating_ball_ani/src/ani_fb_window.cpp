@@ -59,13 +59,13 @@ ani_ref AniFbWindow::Create(ani_env* env, ani_long nativeObj, ani_object floatin
 
 ani_ref AniFbWindow::OnCreate(ani_env* env, ani_object floatingBallConfigurations)
 {
-    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
+    // TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
     if (floatingBallConfigurations == nullptr) {
-        return AniThrowError<WMError>(env, WMError::WM_ERROR_INVALID_PARAM, "[ANI] floatingBallConfigurations is null");
+        return AniThrowError<WMError>(env, WMError::WM_ERROR_INVALID_PARAM, "[ANI]floatingBallConfigurations is null");
     }
     void* contextPtr = nullptr;
     if (GetContextPtr(env, floatingBallConfigurations, contextPtr) == -1) {
-        std::string errMsg = "[ANI] Invalid parameters in config, please check if context is null";
+        std::string errMsg = "[ANI]Invalid parameters in config, please check if context is null";
         TLOGE(WmsLogTag::WMS_SYSTEM, "%{public}s", errMsg.c_str());
         return AniThrowError<WMError>(env, WMError::WM_ERROR_INVALID_PARAM, errMsg);
     }

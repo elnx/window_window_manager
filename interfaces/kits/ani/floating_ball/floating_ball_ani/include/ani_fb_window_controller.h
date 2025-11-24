@@ -76,7 +76,7 @@ private:
     void OnstartFloatingBallAni(ani_env *env, ani_object paramsInterface);
     void OnupdateFloatingBallAni(ani_env *env, ani_object paramsInterface);
     bool OnstopFloatingBallAni(ani_env* env);
-    ani_object OngetFloatingBallWindowInfoAni(ani_env *env);
+    ani_object OnGetFloatingBallWindowInfoAni(ani_env *env);
     ani_object CreateFloatingBallWindowInfoObject(ani_env *env, uint32_t &windowId);
     void OnrestoreMainWindowAni(ani_env *env, ani_object want);
     bool IsCallbackRegistered(ani_env *env, FbListenerType fbListenerType, ani_ref callback);
