@@ -71,7 +71,7 @@ ani_ref CreateAniFbControllerObject(ani_env* env, const sptr<FloatingBallControl
     }
     ani_object obj = nullptr;
     if ((ret = env->Object_New(cls, initFunc, &obj)) != ANI_OK) {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]failed to create AniFbController obj %{public}p", obj);
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]failed to create AniFbController obj");
         return AniGetUndefined(env);
     }
     ani_method setObjFunc = nullptr;
@@ -379,8 +379,6 @@ bool AniFbController::OnstopFloatingBallAni(ani_env* env)
     WMError errCode = fbController_->StopFloatingBallFromClient();
     // check result
     if (errCode != WMError::WM_OK) {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]AniFbController is nullptr %{public}u",
-            static_cast<int32_t>(WM_JS_TO_ERROR_CODE_MAP.at(errCode)));
         AniThrowError<WmErrorCode>(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, "[ANI]internal error");
         return false;
     }
@@ -413,8 +411,6 @@ ani_object AniFbController::OngetFloatingBallWindowInfoAni(ani_env* env)
     uint32_t windowId;
     WMError errCode = fbController_->GetFloatingBallWindowInfo(windowId);
     if (errCode != WMError::WM_OK) {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]fbController_->GetFloatingBallWindowInfo failed: %{public}u",
-            static_cast<int32_t>(WM_JS_TO_ERROR_CODE_MAP.at(errCode)));
         AniThrowError<WMError>(env, WMError::WM_ERROR_FB_INTERNAL_ERROR, "[ANI]GetFloatingBallWindowInfo failed");
         return static_cast<ani_object>(AniGetUndefined(env));
     }
@@ -491,8 +487,6 @@ void AniFbController::OnrestoreMainWindowAni(ani_env* env, ani_object want)
     WMError errCode = fbController_->RestoreMainWindow(abilityWant);
     // check result
     if (errCode != WMError::WM_OK) {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]fbController_->RestoreMainWindow failed: %{public}u",
-            static_cast<int32_t>(WM_JS_TO_ERROR_CODE_MAP.at(errCode)));
         AniThrowError<WmErrorCode>(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, "[ANI]internal error");
         return;
     }
@@ -563,12 +557,14 @@ WmErrorCode AniFbController::RegisterListenerOnClick(ani_env* env, ani_ref callb
     ani_status aniRet = env->GetVM(&vm);
     if (aniRet != ANI_OK || vm == nullptr) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI]Get VM failed, ret: %{public}u", aniRet);
+        env->GlobalReference_delete(cbRef);
         return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
     }
     // listener to instance
     auto fbControllerListener = sptr<AniFbWindowListener>::MakeSptr(env, vm, cbRef);
     if (fbControllerListener == nullptr) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI]New AniFbWindowListener failed");
+        env->GlobalReference_delete(cbRef);
         return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
     }
     // SetMainEventHandler
@@ -577,6 +573,7 @@ WmErrorCode AniFbController::RegisterListenerOnClick(ani_env* env, ani_ref callb
     WmErrorCode ret = ProcessOnClickListener(fbControllerListener);
     if (ret != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI]ProcessOnClickListener failed");
+        env->GlobalReference_delete(cbRef);
         return ret;
     }
     // save in typeCallbackListenerMap_
@@ -647,12 +644,14 @@ WmErrorCode AniFbController::RegisterListenerOnStateChange(ani_env* env, ani_ref
     ani_status aniRet = env->GetVM(&vm);
     if (aniRet != ANI_OK || vm == nullptr) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI]Get VM failed, ret: %{public}u", aniRet);
+        env->GlobalReference_delete(cbRef);
         return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
     }
     // listener to instance
     auto fbControllerListener = sptr<AniFbWindowListener>::MakeSptr(env, vm, cbRef);
     if (fbControllerListener == nullptr) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI]New AniFbWindowListener failed");
+        env->GlobalReference_delete(cbRef);
         return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
     }
     // SetMainEventHandler
@@ -660,6 +659,8 @@ WmErrorCode AniFbController::RegisterListenerOnStateChange(ani_env* env, ani_ref
     // working
     WmErrorCode ret = ProcessOnStateChangeListener(fbControllerListener);
     if (ret != WmErrorCode::WM_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI]ProcessOnStateChangeListener failed");
+        env->GlobalReference_delete(cbRef);
         return ret;
     }
     // save in typeCallbackListenerMap_
