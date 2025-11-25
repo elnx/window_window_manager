@@ -546,6 +546,9 @@ napi_value OnSetMultiScreenMode(napi_env env, napi_callback_info info)
     if (!ConvertFromJsValue(env, argv[INDEX_ONE], secondaryScreenId)) {
         return NapiThrowError(env, DmErrorCode::DM_ERROR_INVALID_PARAM, "Failed to convert parameter to int");
     }
+    if(mainScreenId < 0 || secondaryScreenId < 0) {
+        return NapiThrowError(env, DmErrorCode::DM_ERROR_INVALID_PARAM, "Failed to convert parameter");
+    }
     MultiScreenMode screenMode;
     if (!ConvertFromJsValue(env, argv[INDEX_TWO], screenMode)) {
         return NapiThrowError(env, DmErrorCode::DM_ERROR_INVALID_PARAM, "Failed to convert parameter");
