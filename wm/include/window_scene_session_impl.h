@@ -194,6 +194,7 @@ public:
     WMError SetWindowMask(const std::vector<std::vector<uint32_t>>& windowMask) override;
     WMError SetFollowParentMultiScreenPolicy(bool enabled) override;
     WMError UseImplicitAnimation(bool useImplicit) override;
+    bool IsHitHotAreas(std::shared_ptr<MMI::PointerEvent>& pointerEvent) override;
 
     /*
      * PC Window Layout
@@ -494,7 +495,7 @@ private:
      * Window Animation
      */
     bool enableDefaultAnimation_ = true;
-    static std::mutex transitionControllerMutex_;
+    std::mutex transitionControllerMutex_;
     std::vector<sptr<IAnimationTransitionController>> animationTransitionControllers_;
     void CustomHideAnimation();
 
