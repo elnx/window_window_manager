@@ -412,7 +412,7 @@ void DualDisplayFoldPolicy::ReportFoldStatusChangeBegin(int32_t offScreen, int32
 void DualDisplayFoldPolicy::ChangeScreenDisplayModeInner(sptr<ScreenSession> screenSession, ScreenId offScreenId,
     ScreenId onScreenId)
 {
-    if (onBootAnimation_) {
+    if (onBootAnimation_ && !isClearingBootAnimation_) {
         ChangeScreenDisplayModeOnBootAnimation(screenSession, onScreenId);
         return;
     }
@@ -592,5 +592,11 @@ void DualDisplayFoldPolicy::TriggerSensorInSub(const sptr<ScreenSession>& screen
         FoldScreenStateInternel::FloatEqualAbs(sensorRotation, VERTICAL_ROTATION_REVERSE)) {
         screenSession->HandleSensorRotation(sensorRotation);
     }
+}
+
+void DualDisplayFoldPolicy::SetIsClearingBootAnimation(bool isClearingBootAnimation)
+{
+    TLOGI(WmsLogTag::DMS, "isClearingBootAnimation: %{public}d", isClearingBootAnimation);
+    isClearingBootAnimation_ = isClearingBootAnimation;
 }
 } // namespace OHOS::Rosen
