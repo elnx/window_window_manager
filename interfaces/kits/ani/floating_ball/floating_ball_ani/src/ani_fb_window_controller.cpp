@@ -47,6 +47,14 @@ void AniFbController::Finalizer(ani_env* env, ani_long nativeObj)
         TLOGI(WmsLogTag::WMS_SYSTEM, "[FB]aniFbController is nullptr,skip");
         return;
     }
+    if (!typeCallbackListenerMap_.empty()) {
+        for (auto& [listenerType, innerMap] : typeCallbackListenerMap_) {
+            for (auto& [ref, listener] : innerMap) {
+                env->GlobalReference_Delete(ref);
+            }
+        innerMap.clear();
+        }
+    }
     auto it = localObjs.find(aniFbController);
     if (it != localObjs.end()) {
         delete aniFbController;

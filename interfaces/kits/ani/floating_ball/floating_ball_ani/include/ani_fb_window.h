@@ -31,7 +31,7 @@ public:
     ani_ref GetAniRef() { return aniRef_; }
     void SetAniRef(const ani_ref& aniRef) { aniRef_ = aniRef; }
     static ani_status Init(ani_env* env, ani_namespace nsp);
-    static ani_ref Create(ani_env* env, ani_long nativeObj, ani_object floatingBallConfigurationss);
+    static ani_ref Create(ani_env* env, ani_long nativeObj, ani_object floatingBallConfigurations);
     static ani_boolean IsFloatingBallEnabledAni(ani_env* env);
 private:
     ani_ref OnCreate(ani_env* env, ani_object floatingBallConfigurationss);
