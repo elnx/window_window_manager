@@ -352,6 +352,12 @@ public:
     ScreenPowerState GetScreenPower();
 
     /**
+     * @brief Sync screen power on, only for PMS.
+     *
+     */
+    void SyncScreenPowerOn();
+
+    /**
      * @brief Set screen rotation lock status.
      *
      * @param isLocked True means forbid to rotate screen, false means the opposite.

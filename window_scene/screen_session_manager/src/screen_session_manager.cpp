@@ -5377,6 +5377,18 @@ ScreenPowerState ScreenSessionManager::GetScreenPower()
     return state;
 }
 
+void ScreenSessionManager::SyncScreenPowerOn()
+{
+    if (!SessionPermission::IsSystemCalling() && !SessionPermission::IsStartByHdcd()) {
+        TLOGE(WmsLogTag::DMS, "permission denied! calling: %{public}s, pid: %{public}d",
+            SysCapUtil::GetClientName().c_str(), IPCSkeleton::GetCallingPid());
+        return;
+    }
+    ScreenStateMachine::GetInstance().HandlePowerStateChange(
+        ScreenPowerEvent::SYNC_POWER_ON, PowerStateChangeReason::STATE_CHANGE_REASON_UNKNOWN);
+    TLOGI(WmsLogTag::DMS, "force sync power status");
+}
+
 DMError ScreenSessionManager::IsScreenRotationLocked(bool& isLocked)
 {
     if (!SessionPermission::IsSystemCalling() && !SessionPermission::IsStartByHdcd()) {
