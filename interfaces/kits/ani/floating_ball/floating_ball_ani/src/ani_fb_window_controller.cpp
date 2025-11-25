@@ -22,9 +22,9 @@
 namespace OHOS {
 namespace Rosen {
 using namespace AbilityRuntime;
-namespace{
-inline static std::unordered_map<AniFbController*, ani_object> localObjs;
-static std::mutex mtxController;
+namespace {
+    inline static std::unordered_map<AniFbController*, ani_object> localObjs;
+    static std::mutex mtxController;
 }
 
 AniFbController::AniFbController(const sptr<FloatingBallController>& fbController)

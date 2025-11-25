@@ -59,7 +59,6 @@ ani_ref AniFbWindow::Create(ani_env* env, ani_long nativeObj, ani_object floatin
 
 ani_ref AniFbWindow::OnCreate(ani_env* env, ani_object floatingBallConfigurations)
 {
-    // TLOGI(WmsLogTag::WMS_SYSTEM, "[FB]start");
     if (floatingBallConfigurations == nullptr) {
         return AniThrowError<WMError>(env, WMError::WM_ERROR_INVALID_PARAM, "[FB]floatingBallConfigurations is null");
     }
