@@ -24,7 +24,7 @@ export type CallbackVoid<T> = (data: T) => void;
 export type CallbackState = (state: int) => void;
 
 export default namespace floatingBall {
-  static { loadLibrary('fbwindowani_kit.z'); }  // to do 重复创建吗？
+  static { loadLibrary('fbwindowani_kit.z'); }
   
   export native function isFloatingBallEnabled(): boolean;
 

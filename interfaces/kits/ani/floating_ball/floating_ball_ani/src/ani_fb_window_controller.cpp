@@ -23,7 +23,7 @@ namespace OHOS {
 namespace Rosen {
 using namespace AbilityRuntime;
 namespace {
-    static std::unordered_map<AniFbController*, ani_object> localObjs;  // to do 加锁 与 inline
+    static std::unordered_map<AniFbController*, ani_object> localObjs;
 }
 
 AniFbController::AniFbController(const sptr<FloatingBallController>& fbController)
@@ -32,7 +32,7 @@ AniFbController::AniFbController(const sptr<FloatingBallController>& fbControlle
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]AniFbController generate");
 }
 
-AniFbController::~AniFbController()  // to do  // [ani]日志 → [FB]
+AniFbController::~AniFbController()
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]~AniFbController destroy");
 }
@@ -265,7 +265,7 @@ void AniFbController::StartFloatingBallAni(ani_env* env,
     // check nullptr
     AniFbController* aniFbController = reinterpret_cast<AniFbController*>(nativeObj);
     if (aniFbController == nullptr) {
-        std::string msg = "AniFbController* aniFbController for nativeObj is nullptr";  // to do 填下去
+        std::string msg = "AniFbController* aniFbController for nativeObj is nullptr";
         AniThrowError<WmErrorCode>(env, WmErrorCode::WM_ERROR_FB_INTERNAL_ERROR, msg);
         return;
     }
