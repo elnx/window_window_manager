@@ -27,6 +27,7 @@ class AniFbWindow {
 public:
     AniFbWindow();
     ~AniFbWindow();
+
     ani_ref GetAniRef() { return aniRef_; }
     void SetAniRef(const ani_ref& aniRef) { aniRef_ = aniRef; }
     static ani_status Init(ani_env* env, ani_namespace nsp);

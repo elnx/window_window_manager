@@ -39,12 +39,12 @@ namespace OHOS {
 namespace Rosen {
 ani_status ANI_Controller_Constructor(ani_vm *vm, uint32_t *result);
 ani_ref CreateAniFbControllerObject(ani_env *env, const sptr<FloatingBallController> &fbController);
+
 class AniFbController {
 public:
     explicit AniFbController(const sptr<FloatingBallController> &fbController);
     ~AniFbController();
-    
-    inline static std::unordered_map<AniFbController*, ani_object> localObjs;
+
     static constexpr uint32_t TITLE_MIN_LEN = 1;
     static constexpr uint32_t TITLE_MAX_LEN = 64;
     static constexpr uint32_t CONTENT_MAX_LEN = 64;
@@ -64,13 +64,15 @@ public:
     static void UnRegisterFbOnStateChangeCallback(ani_env *env, ani_object obj, ani_long nativeObj, ani_ref callback);
 
 private:
+    sptr<FloatingBallController> fbController_ = nullptr;
+    ani_ref aniRef_ = nullptr;
     enum class FbListenerType : uint32_t {
         CLICK_CB = 0,
         STATE_CHANGE_CB = 1,
     };
-    sptr<FloatingBallController> fbController_ = nullptr;
-    ani_ref aniRef_ = nullptr;
-    std::mutex mtx_Controller;
+    inline static std::unordered_map<FbListenerType, std::unordered_map<ani_ref, sptr<AniFbWindowListener>>>
+        typeCallbackListenerMap_;
+    std::mutex mtxListener;
 
     bool CheckParams(ani_env* env, const FbOption& option);
     void OnstartFloatingBallAni(ani_env *env, ani_object paramsInterface);
@@ -93,5 +95,4 @@ private:
 };  // class AniFbController
 }  // namespace Rosen
 }  // namespace OHOS
-
 #endif  // ANI_FB_WINDOW_CONTROLLER_H

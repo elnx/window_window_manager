@@ -22,8 +22,9 @@
 namespace OHOS {
 namespace Rosen {
 using namespace AbilityRuntime;
-namespace {
-    static std::unordered_map<AniFbController*, ani_object> localObjs;
+namespace{
+inline static std::unordered_map<AniFbController*, ani_object> localObjs;
+static std::mutex mtxController;
 }
 
 AniFbController::AniFbController(const sptr<FloatingBallController>& fbController)
@@ -40,7 +41,7 @@ AniFbController::~AniFbController()
 void AniFbController::Finalizer(ani_env* env, ani_long nativeObj)
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "[FB]Finalizer start");
-    std::lock_guard<std::mutex> lock(mtx_Controller);
+    std::lock_guard<std::mutex> lock(mtxController);
     AniFbController* aniFbController = reinterpret_cast<AniFbController*>(nativeObj);
     if (aniFbController == nullptr) {
         TLOGI(WmsLogTag::WMS_SYSTEM, "[FB]aniFbController is nullptr,skip");
@@ -58,7 +59,7 @@ void AniFbController::Finalizer(ani_env* env, ani_long nativeObj)
 ani_ref CreateAniFbControllerObject(ani_env* env, const sptr<FloatingBallController>& fbController)
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "[FB]start");
-    std::lock_guard<std::mutex> lock(mtx_Controller);
+    std::lock_guard<std::mutex> lock(mtxController);
     ani_class cls = nullptr;
     ani_status ret;
     if ((ret = env->FindClass("@ohos.window.floatingBall.floatingBall.FbControllerInternal", &cls)) != ANI_OK) {
@@ -543,7 +544,7 @@ void AniFbController::OnRegisterFbOnClickCallback(ani_env* env, ani_ref callback
 WmErrorCode AniFbController::RegisterListenerOnClick(ani_env* env, ani_ref callback)
 {
     TLOGI(WmsLogTag::DEFAULT, "[FB]start");
-    std::lock_guard<std::mutex> lock(mtx_listener);
+    std::lock_guard<std::mutex> lock(mtxListener);
 
     // IsCallbackRegistered
     if (IsCallbackRegistered(env, FbListenerType::CLICK_CB, callback)) {
@@ -631,7 +632,7 @@ void AniFbController::OnRegisterFbOnStateChangeCallback(ani_env* env,
 WmErrorCode AniFbController::RegisterListenerOnStateChange(ani_env* env, ani_ref callback)
 {
     TLOGI(WmsLogTag::DEFAULT, "[FB]start");
-    std::lock_guard<std::mutex> lock(mtx_listener);
+    std::lock_guard<std::mutex> lock(mtxListener);
     // IsCallbackRegistered
     if (IsCallbackRegistered(env, FbListenerType::STATE_CHANGE_CB, callback)) {
         return WmErrorCode::WM_OK;
@@ -725,7 +726,7 @@ void AniFbController::OnUnRegisterCallback(ani_env* env,
                                            AniFbController*& aniFbController)
 {
     TLOGI(WmsLogTag::DEFAULT, "[FB]start");
-    std::lock_guard<std::mutex> lock(mtx_listener);
+    std::lock_guard<std::mutex> lock(mtxListener);
     // registerted check
     if (typeCallbackListenerMap_.empty() ||
         typeCallbackListenerMap_.find(fbListenerType) == typeCallbackListenerMap_.end()) {

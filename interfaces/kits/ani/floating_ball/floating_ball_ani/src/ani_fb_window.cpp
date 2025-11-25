@@ -65,8 +65,8 @@ ani_ref AniFbWindow::OnCreate(ani_env* env, ani_object floatingBallConfiguration
     }
     void* contextPtr = nullptr;
     if (GetContextPtr(env, floatingBallConfigurations, contextPtr) == ANI_ERROR) {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "[FB]Invalid parameters in config, please check if context is null");
-        return AniThrowError<WMError>(env, WMError::WM_ERROR_INVALID_PARAM, errMsg);
+        return AniThrowError<WMError>(env, WMError::WM_ERROR_INVALID_PARAM,
+            "[FB]Invalid parameters in config, please check if context is null");
     }
     return AniFbWindow::CreateFbController(env, contextPtr);
 }

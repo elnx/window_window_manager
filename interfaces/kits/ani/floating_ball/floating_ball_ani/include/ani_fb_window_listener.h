@@ -40,24 +40,19 @@ public:
         weakRef_(wptr<AniFbWindowListener>(this)) {}
     ~AniFbWindowListener();
 
-    inline static std::unordered_map<FbListenerType, std::unordered_map<ani_ref, sptr<AniFbWindowListener>>>
-        typeCallbackListenerMap_;
-
     ani_ref GetAniCallback() {return aniCallback_;}
     void SetAniCallback(ani_ref aniCallback) {aniCallback_ = aniCallback;}
     void SetMainEventHandler();
     void OnClickEvent() override;
     void OnFloatingBallStart() override;
     void OnFloatingBallStop() override;
-
 private:
     ani_env *env_ = nullptr;
     [[maybe_unused]] ani_vm *vm_ = nullptr;
     ani_ref aniCallback_;
     wptr<AniFbWindowListener> weakRef_ = nullptr;
     std::shared_ptr<AppExecFwk::EventHandler> eventHandler_ = nullptr;
-    std::mutex mtx_listener;
-
+    
     void OnFbListenerCallback(const FloatingBallState &state);
 };  // class AniFbWindowListener
 }  // namespace Rosen
