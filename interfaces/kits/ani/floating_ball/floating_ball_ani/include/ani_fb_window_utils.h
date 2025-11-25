@@ -30,7 +30,7 @@ namespace Rosen {
     ani_object AniThrowError(ani_env* env, WmErrorCode errorCode, std::string msg = "");
     ani_status GetStdString(ani_env* env, ani_string ani_str, std::string &result);
     void* GetAbilityContext(ani_env* env, ani_object aniObj);
-    int32_t GetContextPtr(ani_env* env, ani_object floatingBallConfigurations, void*& contextPtr);
+    ani_status GetContextPtr(ani_env* env, ani_object floatingBallConfigurations, void*& contextPtr);
     bool IsInstanceOf(ani_env* env, ani_object obj, const char* className);
     ani_status CallAniFunctionVoid(ani_env* env, const char* ns, const char* fn, const char* signature, ...);
     ani_status GetAniString(ani_env* env, const std::string& str, ani_string* result);
@@ -39,17 +39,17 @@ namespace Rosen {
     template <typename T>
     ani_status ThrowBusinessError(ani_env* env, T errorCode, const std::string& message)
     {
-        TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]start");
+        TLOGI(WmsLogTag::WMS_SYSTEM, "[FB]start");
         std::string errorMessage = message.empty() ? GetErrorMsg(errorCode) : message;
         ani_object aniError;
         ani_status status = CreateBusinessError(env, static_cast<int32_t>(errorCode), errorMessage, &aniError);
         if (status != ANI_OK) {
-            TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]fail to new aniError, status:%{public}d", static_cast<int32_t>(status));
+            TLOGE(WmsLogTag::WMS_SYSTEM, "[FB]fail to new aniError, status:%{public}d", static_cast<int32_t>(status));
             return status;
         }
         status = env->ThrowError(static_cast<ani_error>(aniError));
         if (status != ANI_OK) {
-            TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]fail to ThrowAniError, status:%{public}d", static_cast<int32_t>(status));
+            TLOGE(WmsLogTag::WMS_SYSTEM, "[FB]fail to ThrowAniError, status:%{public}d", static_cast<int32_t>(status));
             return status;
         }
         return ANI_OK;
@@ -58,7 +58,7 @@ namespace Rosen {
     template <typename T>
     ani_object AniThrowError(ani_env* env, T errorCode, const std::string& msg)
     {
-        TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]start");
+        TLOGI(WmsLogTag::WMS_SYSTEM, "[FB]start");
         ThrowBusinessError<T>(env, errorCode, msg);
         return CreateAniUndefined(env);
     }

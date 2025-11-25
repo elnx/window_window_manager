@@ -43,12 +43,13 @@ class AniFbController {
 public:
     explicit AniFbController(const sptr<FloatingBallController> &fbController);
     ~AniFbController();
-
+    
+    inline static std::unordered_map<AniFbController*, ani_object> localObjs;
     static constexpr uint32_t TITLE_MIN_LEN = 1;
     static constexpr uint32_t TITLE_MAX_LEN = 64;
     static constexpr uint32_t CONTENT_MAX_LEN = 64;
     static constexpr int32_t PIXEL_MAP_MAX_SIZE = 192 * 1024;
-    
+
     static void Finalizer(ani_env *env, ani_long nativeObj);
     ani_ref GetAniRef() {return aniRef_;}
     void SetAniRef(const ani_ref &aniRef) {aniRef_ = aniRef;}
@@ -67,10 +68,9 @@ private:
         CLICK_CB = 0,
         STATE_CHANGE_CB = 1,
     };
-    std::unordered_map<FbListenerType, std::unordered_map<ani_ref, sptr<AniFbWindowListener>>> typeCallbackListenerMap_;
     sptr<FloatingBallController> fbController_ = nullptr;
     ani_ref aniRef_ = nullptr;
-    std::mutex mtx_;
+    std::mutex mtx_Controller;
 
     bool CheckParams(ani_env* env, const FbOption& option);
     void OnstartFloatingBallAni(ani_env *env, ani_object paramsInterface);

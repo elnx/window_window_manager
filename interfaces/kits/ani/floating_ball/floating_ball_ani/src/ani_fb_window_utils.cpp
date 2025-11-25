@@ -125,29 +125,29 @@ ani_ref AniGetUndefined(ani_env* env)
 
 ani_status CreateBusinessError(ani_env* env, int32_t error, std::string message, ani_object* err)
 {
-    TLOGI(WmsLogTag::DEFAULT, "[ANI]start");
+    TLOGI(WmsLogTag::DEFAULT, "[FB]start");
     ani_class aniClass = nullptr;
     ani_status status = env->FindClass("@ohos.base.BusinessError", &aniClass);
     if (status != ANI_OK) {
-        TLOGE(WmsLogTag::DEFAULT, "[ANI]class not found, status:%{public}d", static_cast<int32_t>(status));
+        TLOGE(WmsLogTag::DEFAULT, "[FB]class not found, status:%{public}d", static_cast<int32_t>(status));
         return status;
     }
     ani_method aniCtor = nullptr;
     status = env->Class_FindMethod(aniClass, "<ctor>", "C{std.core.String}C{escompat.ErrorOptions}:", &aniCtor);
     if (status != ANI_OK) {
-        TLOGE(WmsLogTag::DEFAULT, "[ANI]ctor not found, status:%{public}d", static_cast<int32_t>(status));
+        TLOGE(WmsLogTag::DEFAULT, "[FB]ctor not found, status:%{public}d", static_cast<int32_t>(status));
         return status;
     }
     ani_string aniMsg;
     GetAniString(env, message, &aniMsg);
     status = env->Object_New(aniClass, aniCtor, err, aniMsg, CreateAniUndefined(env));
     if (status != ANI_OK) {
-        TLOGE(WmsLogTag::DEFAULT, "[ANI]fail to new err, status:%{public}d", static_cast<int32_t>(status));
+        TLOGE(WmsLogTag::DEFAULT, "[FB]fail to new err, status:%{public}d", static_cast<int32_t>(status));
         return status;
     }
     status = env->Object_SetFieldByName_Int(*err, "code_", static_cast<ani_int>(error));
     if (status != ANI_OK) {
-        TLOGE(WmsLogTag::DEFAULT, "[ANI]fail to set code, status:%{public}d", static_cast<int32_t>(status));
+        TLOGE(WmsLogTag::DEFAULT, "[FB]fail to set code, status:%{public}d", static_cast<int32_t>(status));
         return status;
     }
     return ANI_OK;
@@ -162,7 +162,7 @@ std::string GetErrorMsg(WMError error)
 {
     auto it = WM_ERROR_TO_ERROR_MSG_MAP.find(error);
     if (it == WM_ERROR_TO_ERROR_MSG_MAP.end()) {
-        return "unknown WMError";
+        return "[FB]unknown WMError";
     }
     return it->second;
 }
@@ -171,7 +171,7 @@ std::string GetErrorMsg(WmErrorCode error)
 {
     auto it = WM_ERROR_CODE_TO_ERROR_MSG_MAP.find(error);
     if (it == WM_ERROR_CODE_TO_ERROR_MSG_MAP.end()) {
-        return "unknown WmErrorCode";
+        return "[FB]unknown WmErrorCode";
     }
     return it->second;
 }
@@ -185,7 +185,7 @@ ani_object CreateAniUndefined(ani_env* env)
 
 ani_status GetStdString(ani_env *env, ani_string ani_str, std::string &result)
 {
-    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]start");
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[FB]start");
     ani_size strSize;
     ani_status ret = env->String_GetUTF8Size(ani_str, &strSize);
     if (ret != ANI_OK) {
@@ -209,33 +209,33 @@ void* GetAbilityContext(ani_env *env, ani_object aniObj)
     ani_class cls = nullptr;
     ani_field contextField = nullptr;
     ani_status status = ANI_ERROR;
-    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]start");
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[FB]start");
     if ((status = env->FindClass("application.UIAbilityContext.UIAbilityContext", &cls)) != ANI_OK) {
-        TLOGE(WmsLogTag::WMS_SYSTEM,  "[ANI]find class fail, status : %{public}d", status);
+        TLOGE(WmsLogTag::WMS_SYSTEM,  "[FB]find class fail, status : %{public}d", status);
         return nullptr;
     }
     if ((status = env->Class_FindField(cls, "nativeContext", &contextField)) != ANI_OK) {
-        TLOGE(WmsLogTag::WMS_SYSTEM,  "[ANI]find field fail, status : %{public}d", status);
+        TLOGE(WmsLogTag::WMS_SYSTEM,  "[FB]find field fail, status : %{public}d", status);
         return nullptr;
     }
     if ((status = env->Object_GetField_Long(aniObj, contextField, &nativeContextLong)) != ANI_OK) {
-        TLOGE(WmsLogTag::WMS_SYSTEM,  "[ANI]get field fail, status : %{public}d", status);
+        TLOGE(WmsLogTag::WMS_SYSTEM,  "[FB]get field fail, status : %{public}d", status);
         return nullptr;
     }
     return (void*)nativeContextLong;
 }
 
-int32_t GetContextPtr(ani_env* env, ani_object floatingBallConfigurations, void*& contextPtr)  //统一错误码 ANI_OK等
+ani_status GetContextPtr(ani_env* env, ani_object floatingBallConfigurations, void*& contextPtr)
 {
-    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]start");
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[FB]start");
     ani_ref ContextPtrValue;
     if ((env->Object_GetPropertyByName_Ref(floatingBallConfigurations, "context", &ContextPtrValue)) != ANI_OK) {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]get context failed");
-        return -1;
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[FB]get context failed");
+        return ANI_ERROR;
     }
     if (ContextPtrValue == nullptr) {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]get context failed");
-        return -1;
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[FB]get context failed");
+        return ANI_ERROR;
     }
     ani_boolean isContextUndefined = false;
     env->Reference_IsUndefined(ContextPtrValue, &isContextUndefined);
@@ -244,11 +244,11 @@ int32_t GetContextPtr(ani_env* env, ani_object floatingBallConfigurations, void*
         contextPtr = GetAbilityContext(env, anicontextPtr);
         auto context = static_cast<std::weak_ptr<AbilityRuntime::Context>*>(contextPtr);
         if (context == nullptr) {
-            TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]context is nullptr");
-            return -1;
+            TLOGE(WmsLogTag::WMS_SYSTEM, "[FB]context is nullptr");
+            return ANI_ERROR;
         }
     }
-    return 0;
+    return ANI_OK;
 }
 
 bool IsInstanceOf(ani_env* env, ani_object obj, const char* className)
@@ -261,7 +261,7 @@ bool IsInstanceOf(ani_env* env, ani_object obj, const char* className)
     ani_status ret = env->FindClass(className, &cls);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT,
-              "[ANI]Failed to find class %{public}s, ret: %{public}d",
+              "[FB]Failed to find class %{public}s, ret: %{public}d",
               className, static_cast<int32_t>(ret));
         return false;
     }
@@ -270,7 +270,7 @@ bool IsInstanceOf(ani_env* env, ani_object obj, const char* className)
     ret = env->Object_InstanceOf(obj, cls, &isInstance);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT,
-              "[ANI]Failed to check instance of %{public}s, ret: %{public}d",
+              "[FB]Failed to check instance of %{public}s, ret: %{public}d",
               className, static_cast<int32_t>(ret));
         return false;
     }
@@ -282,12 +282,12 @@ ani_status CallAniFunctionVoid(ani_env *env, const char* ns, const char* fn, con
     ani_status ret = ANI_OK;
     ani_namespace aniNamespace{};
     if ((ret = env->FindNamespace(ns, &aniNamespace)) != ANI_OK) {
-        TLOGE(WmsLogTag::DEFAULT, "[ANI]cannot find namespace");
+        TLOGE(WmsLogTag::DEFAULT, "[FB]cannot find namespace");
         return ret;
     }
     ani_function func{};
     if ((ret = env->Namespace_FindFunction(aniNamespace, fn, signature, &func)) != ANI_OK) {
-        TLOGE(WmsLogTag::DEFAULT, "[ANI]cannot find callback");
+        TLOGE(WmsLogTag::DEFAULT, "[FB]cannot find callback");
         return ret;
     }
     va_list args;
@@ -295,7 +295,7 @@ ani_status CallAniFunctionVoid(ani_env *env, const char* ns, const char* fn, con
     ret = env->Function_Call_Void_V(func, args);
     va_end(args);
     if (ret != ANI_OK) {
-        TLOGE(WmsLogTag::DEFAULT, "[ANI]cannot run callback");
+        TLOGE(WmsLogTag::DEFAULT, "[FB]cannot run callback");
         return ret;
     }
     return ret;

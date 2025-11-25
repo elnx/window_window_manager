@@ -28,14 +28,14 @@ using namespace AbilityRuntime;
 
 AniFbWindowListener::~AniFbWindowListener()
 {
-    TLOGI(WmsLogTag::DEFAULT, "[ANI]~AniFbWindowListener destroyed");
+    TLOGI(WmsLogTag::DEFAULT, "[FB]~AniFbWindowListener destroyed");
     ani_status ret = ANI_OK;
     if (env_ == nullptr || aniCallback_ == nullptr) {
-        TLOGI(WmsLogTag::DEFAULT, "[ANI]env_ or aniCallback_ is nullptr,skip");
+        TLOGI(WmsLogTag::DEFAULT, "[FB]env_ or aniCallback_ is nullptr,skip");
         return;
     }
     if ((ret = env_->GlobalReference_Delete(aniCallback_)) != ANI_OK) {
-        TLOGE(WmsLogTag::DEFAULT, "[ANI]GlobalReference_Delete failed");
+        TLOGE(WmsLogTag::DEFAULT, "[FB]GlobalReference_Delete failed");
         return;
     }
     aniCallback_ = nullptr;
@@ -52,20 +52,20 @@ void AniFbWindowListener::SetMainEventHandler()
 
 void AniFbWindowListener::OnClickEvent()
 {
-    TLOGI(WmsLogTag::WMS_SYSTEM, "called, onClickEvent");
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[FB]called, onClickEvent");
     auto task = [self = weakRef_, vm = vm_] () {
-        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "AniFbWindowListener::OnClickEvent");
+        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "[FB]AniFbWindowListener::OnClickEvent");
         // check Listener
         auto thisListener = self.promote();
         if (thisListener == nullptr || vm == nullptr) {
-            TLOGE(WmsLogTag::DEFAULT, "[ANI]this listener or vm is nullptr");
+            TLOGE(WmsLogTag::DEFAULT, "[FB]this listener or vm is nullptr");
             return;
         }
         // get env
         ani_env* env = nullptr;
         ani_status ret = vm->GetEnv(ANI_VERSION_1, &env);
         if (ret != ANI_OK || env == nullptr) {
-            TLOGE(WmsLogTag::DEFAULT, "[ANI]Get env failed, ret:%{public}u", ret);
+            TLOGE(WmsLogTag::DEFAULT, "[FB]Get env failed, ret:%{public}u", ret);
             return;
         }
         // working
@@ -73,7 +73,7 @@ void AniFbWindowListener::OnClickEvent()
                             nullptr, thisListener->aniCallback_);
     };
     if (!eventHandler_) {
-        TLOGE(WmsLogTag::DEFAULT, "get main event handler failed!");
+        TLOGE(WmsLogTag::DEFAULT, "[FB]get main event handler failed!");
         return;
     }
     eventHandler_->PostTask(task, "AniFbWindowListener::OnClickEvent", 0,
@@ -86,20 +86,20 @@ void AniFbWindowListener::OnFloatingBallStop() {OnFbListenerCallback(FloatingBal
 
 void AniFbWindowListener::OnFbListenerCallback(const FloatingBallState& state)
 {
-    TLOGI(WmsLogTag::WMS_SYSTEM, "called, onStateChangeEvent");
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[FB]called, onStateChangeEvent");
     auto task = [self = weakRef_, vm = vm_, state] () {
-        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "AniFbWindowListener::onStateChangeEvent");
+        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "[FB]AniFbWindowListener::onStateChangeEvent");
         // check Listener
         auto thisListener = self.promote();
         if (thisListener == nullptr || vm == nullptr) {
-            TLOGE(WmsLogTag::DEFAULT, "[ANI]this listener or vm is nullptr");
+            TLOGE(WmsLogTag::DEFAULT, "[FB]this listener or vm is nullptr");
             return;
         }
         // get env
         ani_env* env = nullptr;
         ani_status ret = vm->GetEnv(ANI_VERSION_1, &env);
         if (ret != ANI_OK || env == nullptr) {
-            TLOGE(WmsLogTag::DEFAULT, "[ANI]Get env failed, ret:%{public}u", ret);
+            TLOGE(WmsLogTag::DEFAULT, "[FB]Get env failed, ret:%{public}u", ret);
             return;
         }
         // working
@@ -107,7 +107,7 @@ void AniFbWindowListener::OnFbListenerCallback(const FloatingBallState& state)
                             nullptr, thisListener->aniCallback_, state);
     };
     if (!eventHandler_) {
-        TLOGE(WmsLogTag::DEFAULT, "get main event handler failed!");
+        TLOGE(WmsLogTag::DEFAULT, "[FB]get main event handler failed!");
         return;
     }
     eventHandler_->PostTask(task, "AniFbWindowListener::onStateChangeEvent", 0,

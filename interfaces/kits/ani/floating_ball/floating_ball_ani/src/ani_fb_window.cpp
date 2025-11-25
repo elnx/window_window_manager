@@ -25,26 +25,26 @@
 
 namespace OHOS {
 namespace Rosen {
-AniFbWindow::AniFbWindow() {TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]AniFbWindow generate");}
-AniFbWindow::~AniFbWindow() {TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]~AniFbWindow destroy");}
+AniFbWindow::AniFbWindow() {TLOGI(WmsLogTag::WMS_SYSTEM, "[FB]AniFbWindow generate");}
+AniFbWindow::~AniFbWindow() {TLOGI(WmsLogTag::WMS_SYSTEM, "[FB]~AniFbWindow destroy");}
 
 ani_status AniFbWindow::Init(ani_env* env, ani_namespace nsp)
 {
-    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[FB]start");
     if (env == nullptr) {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] null env");
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[FB]null env");
         return ANI_ERROR;
     }
     ani_function setObjFunc = nullptr;
     ani_status ret = env->Namespace_FindFunction(nsp, "setNativeObj", "l:", &setObjFunc);
     if (ret != ANI_OK) {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] find setNativeObj func failed %{public}u", ret);
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[FB]find setNativeObj func failed %{public}u", ret);
         return ret;
     }
     std::unique_ptr<AniFbWindow> aniFbWindow = std::make_unique<AniFbWindow>();
     ret = env->Function_Call_Void(setObjFunc, aniFbWindow.release());
     if (ret != ANI_OK) {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI] call setNativeObj func failed %{public}u", ret);
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[FB]call setNativeObj func failed %{public}u", ret);
         return ret;
     }
     return ret;
@@ -52,21 +52,20 @@ ani_status AniFbWindow::Init(ani_env* env, ani_namespace nsp)
 
 ani_ref AniFbWindow::Create(ani_env* env, ani_long nativeObj, ani_object floatingBallConfigurations)
 {
-    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[FB]start");
     AniFbWindow* fbWindowAni = reinterpret_cast<AniFbWindow*>(nativeObj);
     return fbWindowAni != nullptr ? fbWindowAni->OnCreate(env, floatingBallConfigurations) : nullptr;
 }
 
 ani_ref AniFbWindow::OnCreate(ani_env* env, ani_object floatingBallConfigurations)
 {
-    // TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
+    // TLOGI(WmsLogTag::WMS_SYSTEM, "[FB]start");
     if (floatingBallConfigurations == nullptr) {
-        return AniThrowError<WMError>(env, WMError::WM_ERROR_INVALID_PARAM, "[ANI]floatingBallConfigurations is null");
+        return AniThrowError<WMError>(env, WMError::WM_ERROR_INVALID_PARAM, "[FB]floatingBallConfigurations is null");
     }
     void* contextPtr = nullptr;
-    if (GetContextPtr(env, floatingBallConfigurations, contextPtr) == -1) {
-        std::string errMsg = "[ANI]Invalid parameters in config, please check if context is null";
-        TLOGE(WmsLogTag::WMS_SYSTEM, "%{public}s", errMsg.c_str());
+    if (GetContextPtr(env, floatingBallConfigurations, contextPtr) == ANI_ERROR) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[FB]Invalid parameters in config, please check if context is null");
         return AniThrowError<WMError>(env, WMError::WM_ERROR_INVALID_PARAM, errMsg);
     }
     return AniFbWindow::CreateFbController(env, contextPtr);
@@ -74,21 +73,21 @@ ani_ref AniFbWindow::OnCreate(ani_env* env, ani_object floatingBallConfiguration
 
 ani_ref AniFbWindow::CreateFbController(ani_env* env, void* contextPtr)
 {
-    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[FB]start");
 
     if (!AniFbWindow::IsFloatingBallEnabledAni(env)) {
         return AniThrowError<WMError>(env, WMError::WM_ERROR_DEVICE_NOT_SUPPORT,
-            "[ANI] device not support floatingBall");
+            "[FB]device not support floatingBall");
     }
 
     auto context = static_cast<std::weak_ptr<AbilityRuntime::Context>*>(contextPtr);
     if (context == nullptr) {
-        return AniThrowError<WMError>(env, WMError::WM_ERROR_FB_INTERNAL_ERROR, "[ANI] Invalid context");
+        return AniThrowError<WMError>(env, WMError::WM_ERROR_FB_INTERNAL_ERROR, "[FB]Invalid context");
     }
 
     sptr<Window> mainWindow = Window::GetMainWindowWithContext(context->lock());
     if (mainWindow == nullptr) {
-        return AniThrowError<WMError>(env, WMError::WM_ERROR_FB_INTERNAL_ERROR, "[ANI] Invalid mainWindow");
+        return AniThrowError<WMError>(env, WMError::WM_ERROR_FB_INTERNAL_ERROR, "[FB]Invalid mainWindow");
     }
     
     sptr<FloatingBallController> fbController =
@@ -98,9 +97,9 @@ ani_ref AniFbWindow::CreateFbController(ani_env* env, void* contextPtr)
 
 ani_boolean AniFbWindow::IsFloatingBallEnabledAni(ani_env* env)
 {
-    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] start");
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[FB]start");
     bool isSupportFloatingBall = FloatingBallManager::IsSupportFloatingBall();
-    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI] IsFloatingBallEnabledAni = %{public}u", isSupportFloatingBall);
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[FB]IsFloatingBallEnabledAni = %{public}u", isSupportFloatingBall);
     return static_cast<ani_boolean>(isSupportFloatingBall);
 }
 }  // namespace Rosen
@@ -115,15 +114,15 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
     using namespace OHOS::Rosen;
     ani_status ret;
     ani_env* env;
-    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]ANI_Constructor start");
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[FB]ANI_Constructor start");
     if ((ret = vm->GetEnv(ANI_VERSION_1, &env)) != ANI_OK) {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]null env");
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[FB]null env");
         return ANI_NOT_FOUND;
     }
     // find namespace from ets file
     ani_namespace nsp;
     if ((ret = env->FindNamespace("@ohos.window.floatingBall.floatingBall", &nsp)) != ANI_OK) {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]ANI_Constructor failed to find namespace, %{public}u", ret);
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[FB]ANI_Constructor failed to find namespace, %{public}u", ret);
         return ANI_NOT_FOUND;
     }
     // Bind ets and cpp
@@ -138,7 +137,7 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
     // Bind each function in the array
     for (const auto& func : funcs) {
         if ((ret = env->Namespace_BindNativeFunctions(nsp, &func, 1u)) != ANI_OK) {
-            TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]bind namespace fail %{public}u, %{public}s, %{public}s",
+            TLOGE(WmsLogTag::WMS_SYSTEM, "[FB]bind namespace fail %{public}u, %{public}s, %{public}s",
                 ret, func.name, func.signature);
             return ANI_NOT_FOUND;
         }
@@ -147,11 +146,11 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
     ANI_Controller_Constructor(vm, result);
     // Init and log
     if ((ret = AniFbWindow::Init(env, nsp)) != ANI_OK) {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "[ANI]AniFbWindow Init failed");
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[FB]AniFbWindow Init failed");
         return ANI_ERROR;
     }
     *result = ANI_VERSION_1;
-    TLOGI(WmsLogTag::WMS_SYSTEM, "[ANI]ANI_Constructor Init finish");
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[FB]ANI_Constructor Init finish");
     return ANI_OK;
     }
 }  // extern "C"
