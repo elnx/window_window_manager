@@ -19,6 +19,8 @@
 #include "fold_screen_controller/fold_screen_controller.h"
 #include "screen_session_manager/include/screen_session_manager.h"
 #include "fold_screen_state_internel.h"
+#include "screen_session_manager.h"
+#include "window_manager_hilog.h"
 
 using namespace testing;
 using namespace testing::ext;
@@ -27,7 +29,16 @@ namespace OHOS {
 namespace Rosen {
 namespace {
 constexpr uint32_t SLEEP_TIME_US = 500000;
+constexpr uint32_t SLEEP_TIME_SCREEN = 2000000;
 const std::string DUAL_DISPLAY_FOLD_POLICY_TEST = "DualDisplayFoldPolicyTest";
+}
+namespace {
+    std::string g_errLog;
+    void MyLogCallback(const LogType type, const LogLevel level, const unsigned int domain, const char* tag,
+        const char* msg)
+        {
+            g_errLog += msg;
+        }
 }
 
 class DualDisplayFoldPolicyTest : public testing::Test {
@@ -55,6 +66,7 @@ void DualDisplayFoldPolicyTest::SetUp()
 
 void DualDisplayFoldPolicyTest::TearDown()
 {
+    g_errLog.clear();
     usleep(SLEEP_TIME_US);
 }
 
@@ -205,32 +217,46 @@ namespace {
     HWTEST_F(DualDisplayFoldPolicyTest, ChangeScreenDisplayModeInner01, TestSize.Level1)
     {
         std::recursive_mutex mutex;
-        DualDisplayFoldPolicy dualDisplayFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
-        dualDisplayFoldPolicy.onBootAnimation_ = true;
+        std::shared_ptr<TaskScheduler> screenPowerTaskScheduler = std::make_shared<TaskScheduler>(
+            DUAL_DISPLAY_FOLD_POLICY_TEST);
+        sptr<DualDisplayFoldPolicy> dualDisplayFoldPolicy = new DualDisplayFoldPolicy(
+            mutex, screenPowerTaskScheduler);
+        dualDisplayFoldPolicy->onBootAnimation_ = true;
+        dualDisplayFoldPolicy->isClearingBootAnimation_ = false;
         sptr<ScreenSession> screenSession = new ScreenSession();
         ScreenId offScreenId = 0;
         ScreenId onScreenId = 5;
-        dualDisplayFoldPolicy.ChangeScreenDisplayModeInner(screenSession, offScreenId, onScreenId);
-        ASSERT_EQ(dualDisplayFoldPolicy.GetCurrentScreenId(), 5);
+        dualDisplayFoldPolicy->ChangeScreenDisplayModeInner(screenSession, offScreenId, onScreenId);
+        ASSERT_EQ(dualDisplayFoldPolicy->GetCurrentScreenId(), 5);
+
+        dualDisplayFoldPolicy->isClearingBootAnimation_ = true;
+        screenSession->SetScreenId(5);
+        offScreenId = 5;
+        onScreenId = 0;
+        dualDisplayFoldPolicy->ChangeScreenDisplayModeInner(screenSession, offScreenId, onScreenId);
+        usleep(SLEEP_TIME_SCREEN);
+        ASSERT_EQ(dualDisplayFoldPolicy->GetCurrentScreenId(), 0);
+        ASSERT_TRUE(dualDisplayFoldPolicy->isClearingBootAnimation_);
     }
 
     /**
-     * @tc.name: ChangeScreenDisplayModeInner02
-     * @tc.desc: ChangeScreenDisplayModeInner02
+     * @tc.name: ChangeScreenDisplayModeInner_WhenBootAnimationIsFalse
+     * @tc.desc: ChangeScreenDisplayModeInner_WhenBootAnimationIsFalse
      * @tc.type: FUNC
      */
-    HWTEST_F(DualDisplayFoldPolicyTest, ChangeScreenDisplayModeInner02, TestSize.Level1)
+    HWTEST_F(DualDisplayFoldPolicyTest, ChangeScreenDisplayModeInner_WhenBootAnimationIsFalse, TestSize.Level1)
     {
         if (FoldScreenStateInternel::IsDualDisplayFoldDevice()) {
             std::recursive_mutex mutex;
-            std::shared_ptr<TaskScheduler> taskScheduler = std::make_shared<TaskScheduler>("dualTest");
-            DualDisplayFoldPolicy dualDisplayFoldPolicy(mutex, taskScheduler);
+            DualDisplayFoldPolicy dualDisplayFoldPolicy(mutex, nullptr);
             dualDisplayFoldPolicy.onBootAnimation_ = false;
+            dualDisplayFoldPolicy.isClearingBootAnimation_ = true;
             sptr<ScreenSession> screenSession = new ScreenSession();
             screenSession->SetScreenId(0);
             ScreenId offScreenId = 0;
             ScreenId onScreenId = 5;
             dualDisplayFoldPolicy.ChangeScreenDisplayModeInner(screenSession, offScreenId, onScreenId);
+            ASSERT_EQ(dualDisplayFoldPolicy.GetCurrentScreenId(), -1);
             ASSERT_FALSE(dualDisplayFoldPolicy.onBootAnimation_);
         }
     }
@@ -243,13 +269,16 @@ namespace {
     HWTEST_F(DualDisplayFoldPolicyTest, ChangeScreenDisplayModeToCoordination, TestSize.Level1)
     {
         if (FoldScreenStateInternel::IsDualDisplayFoldDevice()) {
+            g_errLog.clear();
+            LOG_SetCallback(MyLogCallback);
             std::recursive_mutex mutex;
             std::shared_ptr<TaskScheduler> screenPowerTaskScheduler = std::make_shared<TaskScheduler>(
             DUAL_DISPLAY_FOLD_POLICY_TEST);
             sptr<DualDisplayFoldPolicy> dualDisplayFoldPolicy = new DualDisplayFoldPolicy(
                 mutex, screenPowerTaskScheduler);
             dualDisplayFoldPolicy->ChangeScreenDisplayModeToCoordination();
-            EXPECT_TRUE(ssm_.keyguardDrawnDone_);
+            EXPECT_TRUE(g_errLog.find("ChangeScreenDisplayModeToCoordination") != std::string::npos);
+            LOG_SetCallback(nullptr);
         }
     }
 
@@ -512,6 +541,23 @@ namespace {
         if (screenSessionMapMainIter != ScreenSessionManager::GetInstance().screenSessionMap_.end()) {
             ScreenSessionManager::GetInstance().screenSessionMap_[0] = screenSessionMapMainIter->second;
         }
+    }
+
+    /**
+    * @tc.name: SetIsClearingBootAnimation
+    * @tc.desc: test function : SetIsClearingBootAnimation
+    * @tc.type: FUNC
+    */
+    HWTEST_F(DualDisplayFoldPolicyTest, SetIsClearingBootAnimation, TestSize.Level1)
+    {
+        std::recursive_mutex displayInfoMutex;
+        std::shared_ptr<TaskScheduler> screenPowerTaskScheduler = nullptr;
+        auto policy = sptr<DualDisplayFoldPolicy>::MakeSptr(displayInfoMutex, screenPowerTaskScheduler);
+    
+        policy->SetIsClearingBootAnimation(false);
+        EXPECT_FALSE(policy->isClearingBootAnimation_);
+        policy->SetIsClearingBootAnimation(true);
+        EXPECT_TRUE(policy->isClearingBootAnimation_);
     }
 }
 } // namespace Rosen

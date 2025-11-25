@@ -41,6 +41,7 @@ public:
     void AddOrRemoveDisplayNodeToTree(ScreenId screenId, int32_t command) override;
     FoldDisplayMode GetModeMatchStatus() override;
     void GetAllCreaseRegion(std::vector<FoldCreaseRegionItem>& foldCreaseRegionItems) const override;
+    void SetIsClearingBootAnimation(bool isClearingBootAnimation) override;
 
 private:
     bool CheckDisplayMode(FoldDisplayMode displayMode);
