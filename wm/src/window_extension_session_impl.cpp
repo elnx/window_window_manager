@@ -1684,6 +1684,25 @@ WMError WindowExtensionSessionImpl::ExtensionSetBrightness(float brightness)
     return WMError::WM_OK;
 }
 
+WMError AtomicServiceSetStatusBarColor(uint32_t color)
+{
+    if (AtomicServiceSetStatusBarColorInner(color) == OK) {
+        setcloloflag
+    }
+}
+
+WMError AtomicServiceSetStatusBarColorInner(uint32_t color)
+{
+    AAFwk::WantParams want;
+    want.SetParam(Extension::ATOMICSERVICE_KEY_FUNCTION, AAFwk::String::Box("setStatusBarColor"));
+    want.SetParam(Extension::ATOMICSERVICE_KEY_PARAM_COLOR_NUMERIC, AAFwk::Integer::Box(color));
+    if (TransferExtensionData(want) != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_UIEXT, "send failed");
+        return WMError::WM_ERROR_IPC_FAILED;
+    }
+    return WMError::WM_OK;
+}
+
 void WindowExtensionSessionImpl::ConsumePointerEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
 {
     if (pointerEvent == nullptr) {
