@@ -429,10 +429,9 @@ ani_object AniFbController::CreateFloatingBallWindowInfoObject(ani_env* env, uin
     ani_class cls = nullptr;
     ani_status ret;
     if ((ret = env->FindClass("@ohos.window.floatingBall.floatingBall.FloatingBallWindowInfoInner", &cls)) != ANI_OK) {
-        TLOGD(WmsLogTag::WMS_SYSTEM, "[FB]failed to find class FloatingBallWindowInfoInner %{public}u", ret);
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[FB]failed to find class FloatingBallWindowInfoInner %{public}u", ret);
         return static_cast<ani_object>(AniGetUndefined(env));
     }
-    TLOGI(WmsLogTag::WMS_SYSTEM, "[FB]FindClass result is %{public}u", ret);
     // find initFunc of interface
     ani_method initFunc = nullptr;
     if ((ret = env->Class_FindMethod(cls, "<ctor>", "i:", &initFunc)) != ANI_OK) {

@@ -40,7 +40,7 @@ private:
     static inline std::unordered_map<AniFbController*, ani_object> localObjs;
     static inline std::mutex mtxLocalObjs_;
 
-    ani_ref OnCreate(ani_env* env, ani_object floatingBallConfigurationss);
+    ani_ref OnCreate(ani_env* env, ani_object floatingBallConfigurations);
     ani_ref CreateFbController(ani_env* env, void* contextPtr);
     ani_ref aniRef_ = nullptr;
 };  // class AniFbWindow
