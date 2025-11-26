@@ -140,5 +140,19 @@ WSRect AdjustRectByAspectRatio(const WSRect& rect,
     }
     return adjustedRect;
 }
+
+void SessionUtils::SetMoveResampleEnabled(bool enable)
+{
+    std::string value = enable ? "true" : "false";
+    system::SetParameter("persist.windowlayout.enablemoveresample", value);
+    TLOGD(WmsLogTag::WMS_LAYOUT, "enable: %{public}s", value.c_str());
+}
+
+bool SessionUtils::IsMoveResampleEnabled() const
+{
+    bool enable = system::GetBoolParameter("persist.windowlayout.enablemoveresample", false);
+    TLOGD(WmsLogTag::WMS_LAYOUT, "enable: %{public}s", enable ? "true" : "false");
+    return enable;
+}
 } // namespace SessionUtils
 } // namespace OHOS::Rosen
