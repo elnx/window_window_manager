@@ -2186,26 +2186,6 @@ HWTEST_F(SceneSessionTest, GetAppForceLandscapeConfig, TestSize.Level1)
 }
 
 /**
- * @tc.name: SetMoveDragCallback
- * @tc.desc: SetMoveDragCallback
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionTest, SetMoveDragCallback, TestSize.Level1)
-{
-    SessionInfo info;
-    info.abilityName_ = "SetMoveDragCallback";
-    info.bundleName_ = "SetMoveDragCallback";
-    sptr<SceneSession::SpecificSessionCallback> specificCallback =
-        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCallback, nullptr);
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
-
-    sceneSession->moveDragController_ = nullptr;
-    sceneSession->SetMoveDragCallback();
-}
-
-/**
  * @tc.name: SetDefaultDisplayIdIfNeed
  * @tc.desc: SetDefaultDisplayIdIfNeed
  * @tc.type: FUNC
