@@ -28,6 +28,7 @@
 namespace OHOS {
 namespace Rosen {
 sptr<SettingObserver> ScreenSettingHelper::dpiObserver_;
+sptr<SettingObserver> ScreenSettingHelper::BrightnessObserver_;
 sptr<SettingObserver> ScreenSettingHelper::castObserver_;
 sptr<SettingObserver> ScreenSettingHelper::rotationObserver_;
 sptr<SettingObserver> ScreenSettingHelper::wireCastObserver_;
@@ -101,6 +102,44 @@ void ScreenSettingHelper::UnregisterSettingDpiObserver()
 bool ScreenSettingHelper::GetSettingDpi(uint32_t& dpi, const std::string& key)
 {
     return GetSettingValue(dpi, key);
+}
+
+void ScreenSettingHelper::RegisterSettingBrightnessObserver(SettingObserver::UpdateFunc func)
+{
+    if (BrightnessObserver_) {
+        TLOGD(WmsLogTag::WMS_ATTRIBUTE, "setting Brightness observer is registered");
+        return;
+    }
+    SettingProvider& provider = SettingProvider::GetInstance(WINDOW_MANAGER_SERVICE_ID);
+    BrightnessObserver_ = provider.CreateObserver(SETTING_BRIGHTNESS_KEY, func);
+    if (BrightnessObserver_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "create observer failed");
+    }
+    ErrCode ret = provider.RegisterObserver(BrightnessObserver_);
+    if (ret != ERR_OK) {
+        TLOGW(WmsLogTag::WMS_ATTRIBUTE, "failed, ret=%{public}d", ret);
+        BrightnessObserver_ = nullptr;
+    }
+}
+
+void ScreenSettingHelper::UnregisterSettingBrightnessObserver()
+{
+    if (BrightnessObserver_ == nullptr) {
+        TLOGD(WmsLogTag::WMS_ATTRIBUTE, "BrightnessObserver_ is nullptr");
+        return;
+    }
+    SettingProvider& provider = SettingProvider::GetInstance(WINDOW_MANAGER_SERVICE_ID);
+    ErrCode ret = provider.UnregisterObserver(BrightnessObserver_);
+    if (ret != ERR_OK) {
+        TLOGW(WmsLogTag::WMS_ATTRIBUTE, "failed, ret=%{public}d", ret);
+    }
+    BrightnessObserver_ = nullptr;
+}
+
+bool ScreenSettingHelper::GetSettingBrightnessMode(
+    std::string& brightnessMode, const std::string& key = SETTING_BRIGHTNESS_KEY)
+{
+    return GetSettingValue(brightnessMode, key);
 }
 
 bool ScreenSettingHelper::GetSettingValue(uint32_t& value, const std::string& key)
