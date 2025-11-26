@@ -285,6 +285,14 @@ private:
     void ResSchedReportData(int32_t type, bool onOffTag);
     void NotifyWindowInputPidChange(bool isServerPid);
 
+    /**
+     * @brief Determines whether move event resampling is allowed for the given event.
+     *
+     * @param pointerEvent MMI input event.
+     * @return True if resampling is allowed; false otherwise.
+     */
+    bool CanMoveResample(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) const;
+
     /*
      * Cross Display Move Drag
      */
@@ -379,6 +387,10 @@ private:
      * PC Window Layout
      */
     WSRect lastDragEndRect_ = { 0, 0, 0, 0 };
+
+    // Move Resample
+    bool enableMoveResample_ = false;
+    MoveResampler moveResampler_;
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_MOVE_DRAG_CONTROLLER_H
