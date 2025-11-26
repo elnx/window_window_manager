@@ -58,6 +58,7 @@ MoveDragController::MoveDragController(wptr<SceneSession> sceneSession) : sceneS
         persistentId_ = session->GetPersistentId();
         winType_ = session->GetWindowType();
     }
+    enableMoveResample_ = SessionUtils::IsMoveResampleEnabled();
 }
 
 void MoveDragController::OnConnect(ScreenId id)
@@ -1669,5 +1670,15 @@ void MoveDragController::ResSchedReportData(int32_t type, bool onOffTag)
     }
     WLOGFD("ResSchedReportData success type: %{public}d onOffTag: %{public}d", type, onOffTag);
 #endif
+}
+
+bool MoveDragController::CanMoveResample(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) const
+{
+    if (!enableMoveResample_ || !pointerEvent) {
+        return false;
+    }
+    // Currently, only touchscreen move events support move resample
+    return pointerEvent->GetSourceType() == MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN &&
+           pointerEvent->GetPointerAction() == MMI::PointerEvent::POINTER_ACTION_MOVE;
 }
 }  // namespace OHOS::Rosen
