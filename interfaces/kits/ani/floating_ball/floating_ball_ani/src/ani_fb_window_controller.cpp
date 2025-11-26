@@ -188,6 +188,7 @@ void OptionSetIcon(ani_env* env, ani_object paramsInterface, FbOption& option)
         pixelMap = Media::PixelMapTaiheAni::GetNativePixelMap(env, iconValueObject);
         if (pixelMap == nullptr) {
             TLOGE(WmsLogTag::WMS_SYSTEM, "[FB]failed to extract icon: invalid PixelMap");
+            return;
         }
         option.SetIcon(pixelMap);
     }

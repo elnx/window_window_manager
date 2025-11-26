@@ -118,7 +118,7 @@ ani_boolean AniFbWindow::IsFloatingBallEnabledAni(ani_env* env)
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "[FB]start");
     bool isSupportFloatingBall = FloatingBallManager::IsSupportFloatingBall();
-    TLOGI(WmsLogTag::WMS_SYSTEM, "[FB]IsFloatingBallEnabledAni = %{public}u", isSupportFloatingBall);
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[FB]IsFloatingBallEnabledAni = %{public}d", isSupportFloatingBall);
     return static_cast<ani_boolean>(isSupportFloatingBall);
 }
 }  // namespace Rosen
