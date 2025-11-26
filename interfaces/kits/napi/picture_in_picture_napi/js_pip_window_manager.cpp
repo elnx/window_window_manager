@@ -369,7 +369,7 @@ napi_value JsPipWindowManager::OnCreatePipController(napi_env env, napi_callback
     if (config == nullptr) {
         TLOGE(WmsLogTag::WMS_PIP, "config is null");
         return NapiThrowInvalidParam(env,
-            "[PiPWindow][create]msg: Failed to convert object to pipConfiguration or pipConfiguration is null");
+            "[PiPWindow][create]msg: The pipConfiguration is null");
     }
     PipOption pipOption;
     if (GetPictureInPictureOptionFromJs(env, config, pipOption) == -1) {
