@@ -28,6 +28,10 @@ public:
     AniFbWindow();
     ~AniFbWindow();
 
+    inline static std::unordered_map<AniFbController*, ani_object> localObjs;
+    static void AddAniFbControllerObj(AniFbController* aniFbController, ani_object obj);
+    static ani_status DelAniFbControllerObj(AniFbController* aniFbController);
+
     ani_ref GetAniRef() { return aniRef_; }
     void SetAniRef(const ani_ref& aniRef) { aniRef_ = aniRef; }
     static ani_status Init(ani_env* env, ani_namespace nsp);

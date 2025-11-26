@@ -18,12 +18,12 @@
 
 #include "floating_ball_option.h"
 #include "ani_fb_window_controller.h"
+#include "ani_fb_window.h"
 
 namespace OHOS {
 namespace Rosen {
 using namespace AbilityRuntime;
 namespace {
-    inline static std::unordered_map<AniFbController*, ani_object> localObjs;
     static std::mutex mtxController;
 }
 
@@ -55,11 +55,9 @@ void AniFbController::Finalizer(ani_env* env, ani_long nativeObj)
         innerMap.clear();
         }
     }
-    auto it = localObjs.find(aniFbController);
-    if (it != localObjs.end()) {
-        delete aniFbController;
-        localObjs.erase(it);
-        TLOGI(WmsLogTag::WMS_SYSTEM, "[FB]Finalizer succeed");
+    ani_status ret = AniFbWindow::DelAniFbControllerObj(aniFbController);
+    if (ret == ANI_OK) {
+        TLOGI(WmsLogTag::WMS_SYSTEM, "[FB]Finalizer finish");
     }
 }
 
@@ -95,7 +93,7 @@ ani_ref CreateAniFbControllerObject(ani_env* env, const sptr<FloatingBallControl
         TLOGE(WmsLogTag::WMS_SYSTEM, "[FB]set setNativeObj failed %{public}u", ret);
         return AniGetUndefined(env);
     }
-    localObjs.insert(std::pair(aniFbController.release(), obj));
+    AniFbWindow::AddAniFbControllerObj(aniFbController.release(), obj);
     return obj;
 }
 

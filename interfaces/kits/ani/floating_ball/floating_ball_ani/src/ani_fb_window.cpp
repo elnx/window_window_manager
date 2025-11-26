@@ -50,6 +50,24 @@ ani_status AniFbWindow::Init(ani_env* env, ani_namespace nsp)
     return ret;
 }
 
+void AniFbWindow::AddAniFbControllerObj(AniFbController* aniFbController, ani_object obj)
+{
+    localObjs.insert(std::pair(aniFbController, obj));
+}
+
+ani_status AniFbWindow::DelAniFbControllerObj(AniFbController* aniFbController)
+{
+    auto it = localObjs.find(aniFbController);
+    if (it != localObjs.end()) {
+        TLOGI(WmsLogTag::WMS_SYSTEM, "[FB]del aniFbController");
+        delete aniFbController;
+        AniFbWindow::localObjs.erase(it);
+        return ANI_OK;
+    }
+    TLOGE(WmsLogTag::WMS_SYSTEM, "[FB]del failed");
+    return ANI_ERROR;
+}
+
 ani_ref AniFbWindow::Create(ani_env* env, ani_long nativeObj, ani_object floatingBallConfigurations)
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "[FB]start");
