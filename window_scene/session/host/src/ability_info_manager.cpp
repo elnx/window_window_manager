@@ -21,7 +21,7 @@
 #include "window_manager_hilog.h"
 
 namespace OHOS::Rosen {
-WM_IMPLEMENT_SINGLE_INSTANCE(AbilityInfoManager);
+
 
 // LCOV_EXCL_START
 bool AbilityInfoManager::FindAbilityInfo(const AppExecFwk::BundleInfo& bundleInfo,
