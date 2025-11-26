@@ -1,0 +1,230 @@
+/*
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+#include "move_resampler.h"
+
+#include <gtest/gtest.h>
+
+using namespace testing;
+using namespace testing::ext;
+
+namespace OHOS {
+namespace Rosen {
+class MoveResamplerTest : public testing::Test {
+public:
+    static void SetUpTestCase();
+    static void TearDownTestCase();
+    void SetUp() override;
+    void TearDown() override;
+    MoveResampler moveResampler;
+};
+void MoveResamplerTest::SetUpTestCase() {}
+void MoveResamplerTest::TearDownTestCase() {}
+void MoveResamplerTest::SetUp() {}
+void MoveResamplerTest::TearDown() {}
+
+/**
+ * @tc.name: TestOneEuroFilterInitialBehavior
+ * @tc.desc: Verify OneEuroFilter reset, first input, and time reversal behavior
+ * @tc.type: FUNC
+ */
+HWTEST_F(MoveResamplerTest, TestOneEuroFilterInitialBehavior, TestSize::Level1)
+{
+    OneEuroFilter filter;
+
+    // Case 1: First input => return raw value
+    double v1 = filter.Filter(1000, 10.0);
+    EXPECT_DOUBLE_EQ(v1, 10.0);
+
+    // Case 2: Time goes backwards => reset and return raw value
+    double v2 = filter.Filter(900, 20.0);
+    EXPECT_DOUBLE_EQ(v2, 20.0);
+
+    // Case 3: Large jump (>50ms) => reset
+    double v3 = filter.Filter(200000, 30.0);
+    EXPECT_DOUBLE_EQ(v3, 30.0);
+}
+
+/**
+ * @tc.name: TestOneEuroFilterLowpassSmoothing
+ * @tc.desc: Verify OneEuroFilter smooths values
+ * @tc.type: FUNC
+ */
+HWTEST_F(MoveResamplerTest, TestOneEuroFilterLowpassSmoothing, TestSize::Level1)
+{
+    OneEuroFilter filter;
+
+    filter.Filter(0, 0.0);  // Init
+
+    // small change → smoothed result should be closer to previous
+    double r = filter.Filter(10000, 1.0);
+    EXPECT_LT(r, 1.0);
+    EXPECT_GT(r, 0.0);
+}
+
+/**
+ * @tc.name: TestMoveResamplerPushEventCleanup
+ * @tc.desc: Verify PushEvent removes old events outside max interval
+ * @tc.type: FUNC
+ */
+HWTEST_F(MoveResamplerTest, TestMoveResamplerPushEventCleanup, TestSize::Level1)
+{
+    MoveResampler r(10000); // 10ms window
+
+    r.PushEvent(1000, 0, 0);
+    r.PushEvent(5000, 1, 1);
+    r.PushEvent(20000, 2, 2); // should remove 1000 & 5000
+
+    EXPECT_EQ(r.events_.size(), 1);
+    EXPECT_EQ(r.events_.front().posX, 2);
+}
+
+/**
+ * @tc.name: TestMoveResamplerSampleAtEmpty
+ * @tc.desc: Verify SampleAt returns (0,0) when no events exist
+ * @tc.type: FUNC
+ */
+HWTEST_F(MoveResamplerTest, TestMoveResamplerSampleAtEmpty, TestSize::Level1)
+{
+    MoveResampler r;
+    MoveEvent e = r.SampleAt(1000);
+    EXPECT_EQ(e.posX, 0);
+    EXPECT_EQ(e.posY, 0);
+}
+
+/**
+ * @tc.name: TestMoveResamplerSampleAtSingleEvent
+ * @tc.desc: Verify SampleAt returns single event when only one exists
+ * @tc.type: FUNC
+ */
+HWTEST_F(MoveResamplerTest, TestMoveResamplerSampleAtSingleEvent, TestSize::Level1)
+{
+    MoveResampler r;
+    r.PushEvent(1000, 10, 20);
+
+    MoveEvent e = r.SampleAt(2000);
+    EXPECT_EQ(e.posX, 10);
+    EXPECT_EQ(e.posY, 20);
+}
+
+/**
+ * @tc.name: TestMoveResamplerLinearInterpolation
+ * @tc.desc: Verify interpolation between two points
+ * @tc.type: FUNC
+ */
+HWTEST_F(MoveResamplerTest, TestMoveResamplerLinearInterpolation, TestSize::Level1)
+{
+    MoveResampler r;
+
+    r.PushEvent(1000, 0, 0);
+    r.PushEvent(2000, 100, 200);
+
+    // halfway at 1500 → (50, 100)
+    MoveEvent e = r.SampleAt(1500);
+    EXPECT_NEAR(e.posX, 50, 1);
+    EXPECT_NEAR(e.posY, 100, 1);
+}
+
+/**
+ * @tc.name: TestMoveResamplerLinearExtrapolation
+ * @tc.desc: Verify extrapolation when target time > last event
+ * @tc.type: FUNC
+ */
+HWTEST_F(MoveResamplerTest, TestMoveResamplerLinearExtrapolation, TestSize::Level1)
+{
+    MoveResampler r;
+
+    r.PushEvent(0, 0, 0);
+    r.PushEvent(1000, 100, 100);
+
+    MoveEvent e = r.SampleAt(2000); // expect linear continuation
+    EXPECT_GT(e.posX, 100);
+    EXPECT_GT(e.posY, 100);
+}
+
+/**
+ * @tc.name: TestMoveResamplerLinearFittingFallback
+ * @tc.desc: Verify fitting fallback when timestamps are identical
+ * @tc.type: FUNC
+ */
+HWTEST_F(MoveResamplerTest, TestMoveResamplerLinearFittingFallback, TestSize::Level1)
+{
+    MoveResampler r;
+
+    r.PushEvent(1000, 10, 10);
+    r.PushEvent(1000, 20, 20);
+    r.PushEvent(1000, 30, 30); // timestamps identical → fallback
+
+    MoveEvent e = r.SampleAt(2000);
+    EXPECT_EQ(e.posX, 30);
+    EXPECT_EQ(e.posY, 30);
+}
+
+/**
+ * @tc.name: TestMoveResamplerReset
+ * @tc.desc: Verify Reset clears resampler and filters
+ * @tc.type: FUNC
+ */
+HWTEST_F(MoveResamplerTest, TestMoveResamplerReset, TestSize::Level1)
+{
+    MoveResampler r;
+
+    r.PushEvent(1000, 10, 20);
+    r.SampleAt(2000);
+
+    r.Reset();
+    EXPECT_TRUE(r.events_.empty());
+
+    MoveEvent e = r.SampleAt(3000);
+    EXPECT_EQ(e.posX, 0);
+}
+
+/**
+ * @tc.name: TestMoveResamplerInterpolationBoundary
+ * @tc.desc: Verify earliest boundary when SampleAt < first event
+ * @tc.type: FUNC
+ */
+HWTEST_F(MoveResamplerTest, TestMoveResamplerInterpolationBoundary, TestSize::Level1)
+{
+    MoveResampler r;
+
+    r.PushEvent(1000, 10, 10);
+    r.PushEvent(2000, 20, 20);
+
+    MoveEvent e = r.SampleAt(500); // clamp to first
+    EXPECT_EQ(e.posX, 10);
+    EXPECT_EQ(e.posY, 10);
+}
+
+/**
+ * @tc.name: TestMoveResamplerTriggersOneEuroFilter
+ * @tc.desc: Verify filtering modifies raw interpolation result
+ * @tc.type: FUNC
+ */
+HWTEST_F(MoveResamplerTest, TestMoveResamplerTriggersOneEuroFilter, TestSize::Level1)
+{
+    MoveResampler r;
+
+    r.PushEvent(1000, 0, 0);
+    r.PushEvent(2000, 100, 100);
+
+    MoveEvent e1 = r.SampleAt(1500); // interpolation mid
+    MoveEvent e2 = r.SampleAt(1501); // next sample triggers filter
+
+    // filtered should not equal the raw interpolation exactly
+    EXPECT_NE(e1.posX, e2.posX);
+    EXPECT_NE(e1.posY, e2.posY);
+}
+} // namespace Rosen
+} // namespace OHOS
