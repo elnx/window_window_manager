@@ -52,13 +52,13 @@ ani_status AniFbWindow::Init(ani_env* env, ani_namespace nsp)
 
 void AniFbWindow::AddAniFbControllerObj(AniFbController* aniFbController, ani_object obj)
 {
-    std::lock_guard<std::mutex> lock(mtxLocalObjs);
+    std::lock_guard<std::mutex> lock(mtxLocalObjs_);
     localObjs.insert(std::pair(aniFbController, obj));
 }
 
 ani_status AniFbWindow::DelAniFbControllerObj(AniFbController* aniFbController)
 {
-    std::lock_guard<std::mutex> lock(mtxLocalObjs);
+    std::lock_guard<std::mutex> lock(mtxLocalObjs_);
     auto it = localObjs.find(aniFbController);
     if (it != localObjs.end()) {
         TLOGI(WmsLogTag::WMS_SYSTEM, "[FB]del aniFbController");

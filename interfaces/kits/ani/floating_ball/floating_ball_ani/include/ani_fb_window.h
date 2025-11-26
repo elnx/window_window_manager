@@ -38,7 +38,7 @@ public:
     static ani_boolean IsFloatingBallEnabledAni(ani_env* env);
 private:
     static inline std::unordered_map<AniFbController*, ani_object> localObjs;
-    static inline std::mutex mtxLocalObjs;
+    static inline std::mutex mtxLocalObjs_;
 
     ani_ref OnCreate(ani_env* env, ani_object floatingBallConfigurationss);
     ani_ref CreateFbController(ani_env* env, void* contextPtr);
