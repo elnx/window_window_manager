@@ -42,12 +42,15 @@ void AniFbController::Finalizer(ani_env* env, ani_long nativeObj)
         TLOGI(WmsLogTag::WMS_SYSTEM, "[FB]aniFbController is nullptr,skip");
         return;
     }
-    if (!typeCallbackListenerMap_.empty()) {
-        for (auto& [listenerType, innerMap] : typeCallbackListenerMap_) {
-            for (auto& [ref, listener] : innerMap) {
-                env->GlobalReference_Delete(ref);
+    {
+        std::lock_guard<std::mutex> lock(mtxListener_);
+        if (!typeCallbackListenerMap_.empty()) {
+            for (auto& [listenerType, innerMap] : typeCallbackListenerMap_) {
+                for (auto& [ref, listener] : innerMap) {
+                    env->GlobalReference_Delete(ref);
+                }
+            innerMap.clear();
             }
-        innerMap.clear();
         }
     }
     ani_status ret = AniFbWindow::DelAniFbControllerObj(aniFbController);
@@ -442,8 +445,7 @@ ani_object AniFbController::CreateFloatingBallWindowInfoObject(ani_env* env, uin
     ani_object floatingBallWindowInfoObject = {};
     int windowIdAsInt = static_cast<int>(windowId);
     if ((ret = env->Object_New(cls, initFunc, &floatingBallWindowInfoObject, windowIdAsInt)) != ANI_OK) {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "[FB]failed to create floatingBallWindowInfoObject %{public}p",
-            floatingBallWindowInfoObject);
+        TLOGE(WmsLogTag::WMS_SYSTEM, "[FB]failed to create floatingBallWindowInfoObject");
         return static_cast<ani_object>(AniGetUndefined(env));
     }
     return floatingBallWindowInfoObject;
