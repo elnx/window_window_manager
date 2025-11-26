@@ -756,6 +756,7 @@ void SceneSessionManager::ConfigWindowSceneXml()
     ConfigAppsWithDeduplicatedWindowStatus();
     ConfigSnapshotScale();
     ConfigWindowSceneXml(config);
+    ConfigWindowLayout(config["windowLayout"]);
 }
 
 void SceneSessionManager::ConfigWindowSceneXml(const WindowSceneConfig::ConfigItem& config)
@@ -1499,6 +1500,25 @@ void SceneSessionManager::SetWindowStatusDeduplicationBySystemConfig(const Sessi
         deduplicationEnabled = true;
     }
     systemConfig.skipRedundantWindowStatusNotifications_ = deduplicationEnabled;
+}
+
+void SceneSessionManager::ConfigWindowLayout(const WindowSceneConfig::ConfigItem& windowLayoutConfig)
+{
+    if (!windowLayoutConfig.IsMap()) {
+        return;
+    }
+    ConfigMoveDragConfig(windowLayoutConfig["moveDrag"]);
+}
+
+void SceneSessionManager::ConfigMoveDrag(const WindowSceneConfig::ConfigItem& moveDragConfig)
+{
+    if (!moveDragConfig.IsMap()) {
+        return;
+    }
+    const auto& enableMoveResampleProp = moveDragConfig["moveResample"].GetProp("enable");
+    if (enableMoveResampleProp.IsBool()) {
+        SessionUtils::SetMoveResampleEnabled(enableMoveResampleProp.boolValue_);
+    }
 }
 
 void SceneSessionManager::ConfigWindowSizeLimits()
