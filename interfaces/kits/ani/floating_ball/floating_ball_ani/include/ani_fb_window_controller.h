@@ -70,9 +70,9 @@ private:
         CLICK_CB = 0,
         STATE_CHANGE_CB = 1,
     };
-    inline static std::unordered_map<FbListenerType, std::unordered_map<ani_ref, sptr<AniFbWindowListener>>>
+    static inline std::unordered_map<FbListenerType, std::unordered_map<ani_ref, sptr<AniFbWindowListener>>>
         typeCallbackListenerMap_;
-    std::mutex mtxListener;
+    static inline std::mutex mtxListener;
 
     bool CheckParams(ani_env* env, const FbOption& option);
     void OnstartFloatingBallAni(ani_env *env, ani_object paramsInterface);

@@ -23,10 +23,6 @@
 namespace OHOS {
 namespace Rosen {
 using namespace AbilityRuntime;
-namespace {
-    static std::mutex mtxController;
-}
-
 AniFbController::AniFbController(const sptr<FloatingBallController>& fbController)
     : fbController_(fbController)
 {
@@ -41,7 +37,6 @@ AniFbController::~AniFbController()
 void AniFbController::Finalizer(ani_env* env, ani_long nativeObj)
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "[FB]Finalizer start");
-    std::lock_guard<std::mutex> lock(mtxController);
     AniFbController* aniFbController = reinterpret_cast<AniFbController*>(nativeObj);
     if (aniFbController == nullptr) {
         TLOGI(WmsLogTag::WMS_SYSTEM, "[FB]aniFbController is nullptr,skip");
@@ -65,7 +60,6 @@ void AniFbController::Finalizer(ani_env* env, ani_long nativeObj)
 ani_ref CreateAniFbControllerObject(ani_env* env, const sptr<FloatingBallController>& fbController)
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "[FB]start");
-    std::lock_guard<std::mutex> lock(mtxController);
     ani_class cls = nullptr;
     ani_status ret;
     if ((ret = env->FindClass("@ohos.window.floatingBall.floatingBall.FbControllerInternal", &cls)) != ANI_OK) {
