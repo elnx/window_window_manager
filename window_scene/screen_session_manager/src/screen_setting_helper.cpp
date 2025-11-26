@@ -139,7 +139,7 @@ void ScreenSettingHelper::UnregisterSettingBrightnessObserver()
 bool ScreenSettingHelper::GetSettingBrightnessMode(
     std::string& brightnessMode, const std::string& key)
 {
-    return GetSettingValue(brightnessMode, key);
+    return GetSettingValue(key, brightnessMode);
 }
 
 bool ScreenSettingHelper::GetSettingValue(uint32_t& value, const std::string& key)
