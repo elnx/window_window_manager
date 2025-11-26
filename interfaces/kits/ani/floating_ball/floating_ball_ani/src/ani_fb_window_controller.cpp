@@ -733,7 +733,6 @@ void AniFbController::OnUnRegisterCallback(ani_env* env,
         typeCallbackListenerMap_.find(fbListenerType) == typeCallbackListenerMap_.end()) {
         return;
     }
-    // working
     ani_boolean isUndef = ANI_FALSE;
     env->Reference_IsUndefined(callback, &isUndef);
     if (isUndef == ANI_TRUE) {
@@ -768,9 +767,10 @@ void AniFbController::OnUnRegisterCallback(ani_env* env,
             break;
         }
     }
-    // erase fbListenerType when there is no callback in one FbListenerType
-    if (typeCallbackListenerMap_[fbListenerType].empty()) {typeCallbackListenerMap_.erase(fbListenerType);}
-    // log
+    auto it = typeCallbackListenerMap_.find(fbListenerType);
+    if (it != typeCallbackListenerMap_.end() && it->second.empty()) {
+        typeCallbackListenerMap_.erase(it);
+    }
     LogTypeCallbackListenerMapSize(fbListenerType);
 }
 
