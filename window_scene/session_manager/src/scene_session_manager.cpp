@@ -2139,7 +2139,7 @@ WMError SceneSessionManager::SetScreenPrivacyWindowTagSwitch(
 WMError SceneSessionManager::NotifyBrightnessModeChange(const std::string& brightnessMode)
 {
     if (GetDisplayBrightness() == UNDEFINED_BRIGHTNESS) {
-        return WM_DO_NOTHING;
+        return WMError::WM_DO_NOTHING;
     }
     auto brightnessSession = GetSceneSession(brightnessSessionId_);
     if (brightnessSession != nullptr && brightnessSession->IsSessionForeground()) {
