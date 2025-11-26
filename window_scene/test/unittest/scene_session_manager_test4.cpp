@@ -1440,6 +1440,8 @@ HWTEST_F(SceneSessionManagerTest4, RegisterSessionExceptionFunc, TestSize.Level1
     usleep(WAIT_SYNC_IN_NS);
 }
 
+
+
 /**
  * @tc.name: RegisterSessionSnapshotFunc
  * @tc.desc: RegisterSessionSnapshotFunc
