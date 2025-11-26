@@ -642,20 +642,23 @@ napi_value JsWindowManager::OnCreateWindow(napi_env env, napi_callback_info info
     napi_value argv[4] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc < 1) {
-        napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM));
+        napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][createWindow]msg: argc is invalid."));
         return NapiGetUndefined(env);
     }
     napi_value nativeObj = argv[0];
     if (nativeObj == nullptr) {
         TLOGE(WmsLogTag::WMS_LIFE, "Failed to convert object to CreateWindow");
-        napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM));
+        napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][createWindow]msg: Failed to convert object."));
         return NapiGetUndefined(env);
     }
     WindowOption option;
     void* contextPtr = nullptr;
     if (!ParseConfigOption(env, nativeObj, option, contextPtr)) {
         TLOGE(WmsLogTag::WMS_LIFE, "Failed to parse config");
-        napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM));
+        napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][createWindow]msg: Failed to parse config."));
         return NapiGetUndefined(env);
     }
     napi_value callback = nullptr;
@@ -760,7 +763,7 @@ napi_value JsWindowManager::OnFindWindow(napi_env env, napi_callback_info info)
     std::shared_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, lastParam, &result);
     auto asyncTask = [errCode, windowName, env, task = napiAsyncTask] {
         if (errCode != WMError::WM_OK) {
-            task->Reject(env, JsErrUtils::CreateJsError(env, errCode, "Invalidate params"));
+            task->Reject(env, JsErrUtils::CreateJsError(env, errCode, "[window][findWindow]msg: Invalidate params"));
             return;
         }
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "WM:Find %s", windowName.c_str());
@@ -772,7 +775,8 @@ napi_value JsWindowManager::OnFindWindow(napi_env env, napi_callback_info info)
             sptr<Window> window = Window::Find(windowName);
             if (window == nullptr) {
                 TLOGNE(WmsLogTag::WMS_LIFE, "Cannot find window: %{public}s", windowName.c_str());
-                task->Reject(env, JsErrUtils::CreateJsError(env, WMError::WM_ERROR_NULLPTR, "Cannot find window"));
+                task->Reject(env, JsErrUtils::CreateJsError(env, WMError::WM_ERROR_NULLPTR,
+                    "[window][findWindow]msg: Cannot find window"));
             } else {
                 task->Resolve(env, CreateJsWindowObject(env, window));
                 TLOGNI(WmsLogTag::WMS_LIFE, "Find window: %{public}s, create js window", windowName.c_str());
