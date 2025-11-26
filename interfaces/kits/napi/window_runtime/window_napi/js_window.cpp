@@ -7018,12 +7018,11 @@ napi_value JsWindow::OnSetAspectRatio(napi_env env, napi_callback_info info)
                     "[window][setAspectRatio]msg: window is nullptr"));
                 return;
             }
-            WMError ret = window->SetAspectRatio(aspectRatio);
-            if (ret == WMError::WM_OK) {
+            WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(window->SetAspectRatio(aspectRatio));
+            if (ret == WmErrorCode::WM_OK) {
                 task->Resolve(env, NapiGetUndefined(env));
             } else {
-                task->Reject(env, JsErrUtils::CreateJsError(env, WM_JS_TO_ERROR_CODE_MAP.at(ret),
-                    "[window][setAspectRatio]"));
+                task->Reject(env, JsErrUtils::CreateJsError(env, ret, "[window][setAspectRatio]"));
             }
             TLOGNI(WmsLogTag::WMS_LAYOUT, "%{public}s: end, window [%{public}u, %{public}s] ret=%{public}d",
                 where, window->GetWindowId(), window->GetWindowName().c_str(), ret);
@@ -7070,8 +7069,8 @@ napi_value JsWindow::OnResetAspectRatio(napi_env env, napi_callback_info info)
                 WmErrorCode::WM_ERROR_STATE_ABNORMALLY, "[window][resetAspectRatio]msg: window is nullptr"));
             return;
         }
-        WMError ret = window->ResetAspectRatio();
-        if (ret == WMError::WM_OK) {
+        WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(window->ResetAspectRatio());
+        if (ret == WmErrorCode::WM_OK) {
             task->Resolve(env, NapiGetUndefined(env));
         } else {
             task->Reject(env, JsErrUtils::CreateJsError(env, ret, "[window][resetAspectRatio]"));
@@ -7766,7 +7765,7 @@ static std::function<void()> GetFollowParentMultiScreenPolicyTask(const wptr<Win
         if (ret != WMError::WM_OK) {
             WmErrorCode wmErrorCode = WM_JS_TO_ERROR_CODE_MAP.at(ret);
             TLOGNE(WmsLogTag::WMS_MAIN, "OnSetFollowParentMultiScreenPolicy failed, ret is %{public}d", wmErrorCode);
-            task->Reject(env, JsErrUtils::CreateJsError(env, wmErrorCode,
+            task->Reject(env, JsErrUtils::CreateJsError(env, wmErrorCode, 
                 "[window][setFollowParentMultiScreenPolicy]"));
             return;
         }
