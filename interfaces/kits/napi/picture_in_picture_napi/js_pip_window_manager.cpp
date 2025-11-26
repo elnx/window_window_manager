@@ -363,17 +363,17 @@ napi_value JsPipWindowManager::OnCreatePipController(napi_env env, napi_callback
     napi_value argv[4] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc < 1) {
-        return NapiThrowInvalidParam(env, "[PiPWindow][create]Missing args when creating pipController");
+        return NapiThrowInvalidParam(env, "[PiPWindow][create]msg: Missing args when creating pipController");
     }
     napi_value config = argv[0];
     if (config == nullptr) {
         TLOGE(WmsLogTag::WMS_PIP, "config is null");
         return NapiThrowInvalidParam(env,
-            "[PiPWindow][create]Failed to convert object to pipConfiguration or pipConfiguration is null");
+            "[PiPWindow][create]msg: Failed to convert object to pipConfiguration or pipConfiguration is null");
     }
     PipOption pipOption;
     if (GetPictureInPictureOptionFromJs(env, config, pipOption) == -1) {
-        std::string errMsg = "[PiPWindow][create]Invalid parameters in config,"
+        std::string errMsg = "[PiPWindow][create]msg: Invalid parameters in config,"
             " please check if context/xComponentController is null,"
             " or controlGroup mismatch the corresponding pipTemplateType, or defaultWindowSizeType is invalid";
         TLOGE(WmsLogTag::WMS_PIP, "%{public}s", errMsg.c_str());
