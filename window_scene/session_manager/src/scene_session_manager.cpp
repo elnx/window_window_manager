@@ -2145,8 +2145,9 @@ WMError SceneSessionManager::NotifyBrightnessModeChange(const std::string& brigh
     if (brightnessSession != nullptr && brightnessSession->IsSessionForeground()) {
         PostBrightnessTask(UNDEFINED_BRIGHTNESS);
         brightnessSession->SetBrightness(UNDEFINED_BRIGHTNESS);
+        return WMError::WM_OK;
     }
-    return WMError::WM_OK;
+    return WMError::WM_DO_NOTHING;
 }
 
 void SceneSessionManager::SetSkipEventOnCastPlusInner(int32_t windowId, bool isSkip)

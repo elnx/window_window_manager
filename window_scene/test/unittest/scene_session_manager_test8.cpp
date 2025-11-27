@@ -1785,6 +1785,32 @@ HWTEST_F(SceneSessionManagerTest8, AddSkipSurfaceNodeWhenAttach01, TestSize.Leve
 }
 
 /**
+ * @tc.name: NotifyBrightnessModeChange01
+ * @tc.desc: test function : NotifyBrightnessModeChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest8, NotifyBrightnessModeChange01, TestSize.Level1)
+{
+    ASSERT_NE(nullptr, ssm_);
+
+    ssm_->SetDisplayBrightness(UNDEFINED_BRIGHTNESS);
+    EXPECT_EQ(WMError::WM_DO_NOTHING, ssm_->NotifyBrightnessModeChange(""));
+}
+
+/**
+ * @tc.name: NotifyBrightnessModeChange02
+ * @tc.desc: test function : NotifyBrightnessModeChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest8, NotifyBrightnessModeChange02, TestSize.Level1)
+{
+    ASSERT_NE(nullptr, ssm_);
+
+    ssm_->SetDisplayBrightness(UNDEFINED_BRIGHTNESS);
+    EXPECT_EQ(WMError::WM_DO_NOTHING, ssm_->NotifyBrightnessModeChange(""));
+}
+
+/**
  * @tc.name: RemoveSessionFromBlackListInfoSet
  * @tc.desc: test function : RemoveSessionFromBlackListInfoSet
  * @tc.type: FUNC
