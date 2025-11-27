@@ -850,14 +850,22 @@ WmErrorCode JsWindowManager::MinimizeAllParamParse(
         SingletonContainer::Get<DisplayManager>().GetDisplayById(static_cast<uint64_t>(displayId)) == nullptr) {
         errCode = WmErrorCode::WM_ERROR_INVALID_PARAM;
     }
-    if (argc > 1 && argv[1] != nullptr && GetType(env, argv[1]) == napi_number &&
-        errCode == WmErrorCode::WM_OK && !ConvertFromJsValue(env, argv[1], excludeWindowId)) {
-        TLOGE(WmsLogTag::WMS_LIFE, "Failed to convert parameter to excludeWindowId");
-        errCode = WmErrorCode::WM_ERROR_INVALID_PARAM;
+    if (argc > 1 && argv[1] != nullptr && GetType(env, argv[1]) == napi_number && errCode == WmErrorCode::WM_OK) {
+        if (!ConvertFromJsValue(env, argv[1], excludeWindowId)) {
+            TLOGE(WmsLogTag::WMS_LIFE, "Failed to convert parameter to excludeWindowId");
+            return WmErrorCode::WM_ERROR_INVALID_PARAM;
+        }
+        if (excludeWindowId < 0) {
+            return WmErrorCode::WM_ERROR_INVALID_PARAM;
+        }
+        auto window = Window::GetWindowWithId(excludeWindowId);
+        if (window == nullptr || window->GetDisplayId() != static_cast<uint64_t>(displayId)) {
+            TLOGE(WmsLogTag::WMS_LIFE,
+                "session:%{public}d is nullptr or not in display %{public}" PRIu64 "", excludeWindowId, displayId);
+            return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
+        }
     }
-    if (excludeWindowId < 0) {
-        errCode = WmErrorCode::WM_ERROR_INVALID_PARAM;
-    }
+
     return errCode;
 }
 
@@ -870,9 +878,9 @@ napi_value JsWindowManager::OnMinimizeAll(napi_env env, napi_callback_info info)
     int64_t displayId = static_cast<int64_t>(DISPLAY_ID_INVALID);
     int32_t excludeWindowId = static_cast<int32_t>(INVALID_WINDOW_ID);
     WmErrorCode errCode = MinimizeAllParamParse(env, argc, argv, displayId, excludeWindowId);
-    if (errCode == WmErrorCode::WM_ERROR_INVALID_PARAM) {
+    if (errCode != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::WMS_LIFE, "JsWindowManager::OnMinimizeAll failed, Invalidate params.");
-        napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM));
+        napi_throw(env, JsErrUtils::CreateJsError(env, errCode));
         return NapiGetUndefined(env);
     }
 
