@@ -7801,7 +7801,7 @@ WMError WindowSceneSessionImpl::SetReceiveDragEventEnabled(bool enabled)
     return result;
 }
 
-bool IsReceiveDragEventEnabled()
+bool WindowSceneSessionImpl::IsReceiveDragEventEnabled()
 {
     return isReceiveDragEventEnable_;
 }
