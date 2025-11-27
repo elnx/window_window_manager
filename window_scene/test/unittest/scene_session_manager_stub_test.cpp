@@ -2919,7 +2919,7 @@ HWTEST_F(SceneSessionManagerStubTest, HandleNotifyBrightnessModeChange, Function
     MessageParcel data;
     MessageParcel reply;
 
-    std::string brightnessMode = "aa";
+    std::string brightnessMode = "test";
     data.WriteString(brightnessMode);
 
     int res = stub_->HandleNotifyBrightnessModeChange(data, reply);
