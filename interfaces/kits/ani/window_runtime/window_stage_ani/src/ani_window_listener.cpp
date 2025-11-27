@@ -883,7 +883,7 @@ void AniWindowListener::OnFreeWindowModeChange(bool isInFreeWindowMode)
         ani_env* env = nullptr;
         ani_status ret = vm->GetEnv(ANI_VERSION_1, &env);
         if (ret != ANI_OK || env == nullptr) {
-            TLOGNE(WmsLogTag::DEFAULT, "[ANI]get env failed, ret:%{public}u", ret);
+            TLOGNE(WmsLogTag::DEFAULT, "[ANI]get env failed, ret: %{public}u", ret);
             return;
         }
         AniWindowUtils::CallAniFunctionVoid(env, "@ohos.window.window", "runWindowListenerBooleanArgCallback",
