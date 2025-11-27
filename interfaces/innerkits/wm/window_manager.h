@@ -610,6 +610,7 @@ public:
     virtual void OnPiPStateChanged(const std::string& bundleName, bool isForeground) = 0;
 };
 
+class WindowManagerAgent;
 /**
  * @class WindowManager
  *
