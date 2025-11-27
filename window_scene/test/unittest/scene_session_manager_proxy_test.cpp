@@ -1992,7 +1992,6 @@ HWTEST_F(sceneSessionManagerProxyTest, NotifyBrightnessModeChange, TestSize.Leve
     auto proxy = sptr<SceneSessionManagerProxy>::MakeSptr(remoteMocker);
 
     // ReadString failed
-    privacyWindowTags.push_back("test");
     MockMessageParcel::SetWriteStringErrorFlag(true);
     ret = proxy->NotifyBrightnessModeChange(brightnessMode);
     EXPECT_EQ(ret, WMError::WM_ERROR_IPC_FAILED);
