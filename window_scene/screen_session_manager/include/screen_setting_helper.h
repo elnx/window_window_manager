@@ -110,7 +110,7 @@ public:
     }
 private:
     static const constexpr char* SETTING_DPI_KEY {"user_set_dpi_value"};
-    static const constexpr char* SETTING_BRIGHTNESS_KEY {"setting.display.brightness_override_mode_change"};
+    static const constexpr char* SETTING_BRIGHTNESS_KEY {"settings.display.brightness_override_mode_change"};
     static const constexpr char* SETTING_CAST_KEY {"huaweicast.data.privacy_projection_state"};
     static const constexpr char* SETTING_ROTATION_KEY {"screen_rotation_value"};
     static const constexpr char* SETTING_ROTATION_SCREEN_ID_KEY {"screen_rotation_screen_id_value"};
