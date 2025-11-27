@@ -1993,7 +1993,7 @@ HWTEST_F(sceneSessionManagerProxyTest, NotifyBrightnessModeChange, TestSize.Leve
 
     // ReadString failed
     MockMessageParcel::SetWriteStringErrorFlag(true);
-    ret = proxy->NotifyBrightnessModeChange(brightnessMode);
+    auto ret = proxy->NotifyBrightnessModeChange(brightnessMode);
     EXPECT_EQ(ret, WMError::WM_ERROR_IPC_FAILED);
     MockMessageParcel::SetWriteStringErrorFlag(false);
     MockMessageParcel::ClearAllErrorFlag();
