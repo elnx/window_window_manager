@@ -1830,7 +1830,7 @@ HWTEST_F(SceneSessionManagerTest8, NotifyBrightnessModeChange03, TestSize.Level1
     sessionInfo1.bundleName_ = "test";
     sessionInfo1.persistentId_ = 1;
     sptr<SceneSession> sceneSession1 = sptr<SceneSession>::MakeSptr(sessionInfo1, nullptr);
-    sceneSession->state_ = SessionState::STATE_FOREGROUND;
+    sceneSession1->state_ = SessionState::STATE_FOREGROUND;
 
     ssm_->sceneSessionMap_.insert({1, sceneSession1});
     EXPECT_EQ(WMError::WM_DO_NOTHING, ssm_->NotifyBrightnessModeChange(""));
@@ -1853,7 +1853,7 @@ HWTEST_F(SceneSessionManagerTest8, NotifyBrightnessModeChange04, TestSize.Level1
     sessionInfo1.bundleName_ = "test";
     sessionInfo1.persistentId_ = 1;
     sptr<SceneSession> sceneSession1 = sptr<SceneSession>::MakeSptr(sessionInfo1, nullptr);
-    sceneSession->state_ = SessionState::STATE_DISCONNECT;
+    sceneSession1->state_ = SessionState::STATE_DISCONNECT;
 
     ssm_->sceneSessionMap_.insert({1, sceneSession1});
     EXPECT_EQ(WMError::WM_DO_NOTHING, ssm_->NotifyBrightnessModeChange(""));
