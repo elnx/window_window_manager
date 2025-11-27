@@ -1833,7 +1833,7 @@ HWTEST_F(SceneSessionManagerTest8, NotifyBrightnessModeChange03, TestSize.Level1
     sceneSession1->state_ = SessionState::STATE_FOREGROUND;
 
     ssm_->sceneSessionMap_.insert({1, sceneSession1});
-    EXPECT_EQ(WMError::WM_DO_NOTHING, ssm_->NotifyBrightnessModeChange(""));
+    EXPECT_EQ(WMError::WM_OK, ssm_->NotifyBrightnessModeChange(""));
 
     ssm_->sceneSessionMap_.clear();
 }
