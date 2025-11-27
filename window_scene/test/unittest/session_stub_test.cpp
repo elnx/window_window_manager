@@ -31,7 +31,7 @@
 #include "want.h"
 #include "wm_common.h"
 #include "ws_common.h"
-#include "ui/rs_canvas_node.h"
+#include "feature/window_keyframe/rs_window_keyframe_node.h"
 
 using namespace testing;
 using namespace testing::ext;
@@ -1409,9 +1409,9 @@ HWTEST_F(SessionStubTest, HandleUpdateKeyFrameCloneNode, Function | SmallTest | 
 {
     MessageParcel data;
     MessageParcel reply;
-    auto rsCanvasNode = RSCanvasNode::Create();
-    ASSERT_NE(rsCanvasNode, nullptr);
-    ASSERT_EQ(rsCanvasNode->Marshalling(data), true);
+    auto rsKeyFrameNode = RSWindowKeyFrameNode::Create();
+    ASSERT_NE(rsKeyFrameNode, nullptr);
+    ASSERT_EQ(rsKeyFrameNode->WriteToParcel(data), true);
     auto rsTransaction = std::make_shared<RSTransaction>();
     ASSERT_NE(rsTransaction, nullptr);
     ASSERT_EQ(data.WriteParcelable(rsTransaction.get()), true);
@@ -2268,6 +2268,37 @@ HWTEST_F(SessionStubTest, TestHandleSessionEventWithValidInputs, TestSize.Level1
         int ret = session->ProcessRemoteRequest(code, data, reply, option);
         EXPECT_EQ(ret, ERR_NONE);
 
+        uint32_t errCode = reply.ReadUint32();
+        EXPECT_EQ(errCode, static_cast<uint32_t>(WSError::WS_OK));
+    }
+}
+/**
+ * @tc.name: TestHandleSessionEventWithValidInputs
+ * @tc.desc: Verify that HandleSessionEvent correctly processes valid input data and writes proper response.
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStubTest, TestHandleSessionEventWithValidInputs02, TestSize.Level1)
+{
+    sptr<SessionStubMocker> session = sptr<SessionStubMocker>::MakeSptr();
+    uint32_t code = static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_SESSION_EVENT);
+    MessageOption option;
+ 
+    // Case 1: EVENT_MAXIMIZE with valid 'compatibleStyleMode' → should succeed and return WS_OK
+    {
+        MessageParcel data;
+        MessageParcel reply;
+        uint32_t eventId = static_cast<uint32_t>(SessionEvent::EVENT_SWITCH_COMPATIBLE_MODE);
+        uint32_t compatibleStyleMode = 0;
+        data.WriteUint32(eventId);
+        data.WriteUint32(compatibleStyleMode);
+ 
+        EXPECT_CALL(*session, OnSessionEvent(_, _))
+            .Times(1)
+            .WillOnce(testing::Return(WSError::WS_OK));
+ 
+        int ret = session->ProcessRemoteRequest(code, data, reply, option);
+        EXPECT_EQ(ret, ERR_NONE);
+ 
         uint32_t errCode = reply.ReadUint32();
         EXPECT_EQ(errCode, static_cast<uint32_t>(WSError::WS_OK));
     }

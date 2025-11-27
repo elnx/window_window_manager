@@ -717,6 +717,7 @@ HWTEST_F(WindowSceneSessionImplTest5, SwitchFreeMultiWindow02, TestSize.Level1)
     EXPECT_EQ(false, subWindow->IsPcOrPadFreeMultiWindowMode());
     EXPECT_EQ(WSError::WS_ERROR_NULLPTR, mainWindow->SwitchFreeMultiWindow(true));
     EXPECT_EQ(true, mainWindow->IsPcOrPadFreeMultiWindowMode());
+    floatWindow->windowSystemConfig_.freeMultiWindowEnable_ = false;
     EXPECT_EQ(WSError::WS_OK, floatWindow->SwitchFreeMultiWindow(true));
     EXPECT_EQ(true, floatWindow->IsPcOrPadFreeMultiWindowMode());
     EXPECT_EQ(WSError::WS_OK, subWindow->SwitchFreeMultiWindow(true));
@@ -2283,6 +2284,22 @@ HWTEST_F(WindowSceneSessionImplTest5, GetConfigurationFromAbilityInfo, TestSize.
     auto expceted = WindowModeSupport::WINDOW_MODE_SUPPORT_FULLSCREEN |
                     WindowModeSupport::WINDOW_MODE_SUPPORT_FLOATING;
     EXPECT_EQ(supportType & expceted, expceted);
+
+    compatibleModeProperty->SetIsAdaptToDragScale(false);
+    RealTimeSwitchInfo SwitchInfo;
+    SwitchInfo.isNeedChange_ = true;
+    SwitchInfo.showTypes_ = 1;
+    window->property_->compatibleModeProperty_->SetRealTimeSwitchInfo(SwitchInfo);
+    window->GetConfigurationFromAbilityInfo();
+    supportType = window->property_->GetWindowModeSupportType();
+    expected = WindowModeSupport::WINDOW_MODE_SUPPORT_FULLSCREEN |
+                    WindowModeSupport::WINDOW_MODE_SUPPORT_FLOATING |
+                    WindowModeSupport::WINDOW_MODE_SUPPORT_SPLIT_PRIMARY |
+                    WindowModeSupport::WINDOW_MODE_SUPPORT_SPLIT_SECONDARY;
+    EXPECT_EQ(supportType, expected);
+    SwitchInfo.showTypes_ = 0;
+    window->property_->compatibleModeProperty_->SetRealTimeSwitchInfo(SwitchInfo);
+    window->GetConfigurationFromAbilityInfo();
 }
 
 /**

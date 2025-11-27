@@ -170,7 +170,7 @@ HWTEST_F(SceneSessionManagerTest, GerPrivacyBundleListTwoWindow, TestSize.Level1
     sceneSessionSecond->GetSessionProperty()->isPrivacyMode_ = true;
     sceneSessionSecond->state_ = SessionState::STATE_FOREGROUND;
 
-    std::unordered_set<std::string> privacyBundleList;
+    std::unordered_map<DisplayId, std::unordered_set<std::string>> privacyBundleList;
     ssm_->GetSceneSessionPrivacyModeBundles(0, privacyBundleList);
     EXPECT_EQ(privacyBundleList.size(), 2);
 
@@ -2148,6 +2148,114 @@ HWTEST_F(SceneSessionManagerTest, NotifySessionTransferToTargetScreenEvent002, T
     g_logMsg.clear();
     ssm_->NotifySessionTransferToTargetScreenEvent(sceneSession->GetPersistentId(), 1, 1, 2);
     EXPECT_FALSE(g_logMsg.find("sceneSession is nullptr") != std::string::npos);
+}
+
+/**
+ *@tc.name: UpdateAppBoundSystemTrayStatus001
+ *@tc.desc: UpdateAppBoundSystemTrayStatusTest persistentId is invalid
+ *@tc.type: FUNC
+*/
+HWTEST_F(SceneSessionManagerTest, UpdateAppBoundSystemTrayStatus001, TestSize.Level1)
+{
+    g_logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
+
+    int32_t pid = 1000; // 初始 pid
+    uint32_t callingToken = 2000; // 初始 callingToken
+    std::string instanceKey = "app_instance_0";
+    // 插入 50 条记录，pid 和 callingToken 递增
+    for (int i = 0; i < 50; ++i) {
+        // 生成 key: callingToken + "-" + instanceKey
+        std::string key = std::to_string(callingToken) + "-" + instanceKey;
+        // 插入当前 pid 到对应的 unordered_set 中
+        ssm_->appsWithBoundSystemTrayMap_[key].insert(pid);
+        // pid 和 callingToken 自增
+        pid++;
+        callingToken++;
+    }
+
+    // pid=1049 callingToken=2049
+    ssm_->UpdateAppBoundSystemTrayStatus("2049-app_instance_0", 1049, true);
+    ASSERT_EQ(ssm_->appsWithBoundSystemTrayMap_.size() >= 50, true);
+    EXPECT_TRUE(g_logMsg.find("App bound tray map size exceeds") != std::string::npos);
+
+    ssm_->appsWithBoundSystemTrayMap_.erase("2049-app_instance_0");
+    ssm_->UpdateAppBoundSystemTrayStatus("2048-app_instance_0", 1048, true);
+    EXPECT_TRUE(g_logMsg.find("appsWithBoundSystemTrayMap_ has pid") != std::string::npos);
+
+    ssm_->UpdateAppBoundSystemTrayStatus("2049-app_instance_0", 1049, false);
+    EXPECT_TRUE(g_logMsg.find("appsWithBoundSystemTrayMap_ does not have pid") != std::string::npos);
+    ssm_->appsWithBoundSystemTrayMap_.clear();
+
+    ssm_->appsWithBoundSystemTrayMap_["2000-app_instance_0"].insert(1000);
+    ssm_->UpdateAppBoundSystemTrayStatus("2000-app_instance_0", 1000, false);
+    ssm_->appsWithBoundSystemTrayMap_.clear();
+
+    LOG_SetCallback(nullptr);
+}
+
+/**
+ *@tc.name: IsAppBoundSystemTray001
+ *@tc.desc: IsAppBoundSystemTrayTest persistentId is invalid
+ *@tc.type: FUNC
+*/
+HWTEST_F(SceneSessionManagerTest, IsAppBoundSystemTray001, TestSize.Level1)
+{
+    g_logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
+
+    ssm_->UpdateAppBoundSystemTrayStatus("2000-app_instance_0", 1000, true);
+    ASSERT_EQ(ssm_->IsAppBoundSystemTray(1000, 2000, "app_instance_0"), true);
+
+    ASSERT_EQ(ssm_->IsAppBoundSystemTray(1001, 2001, "app_instance_0"), false);
+    ssm_->appsWithBoundSystemTrayMap_.clear();
+    LOG_SetCallback(nullptr);
+}
+
+/**
+ * @tc.name: SetSupportRotationRegisteredListener
+ * @tc.desc: SetSupportRotationRegisteredListener
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest, SetSupportRotationRegisteredListener, TestSize.Level1)
+{
+    ssm_->sceneSessionMap_.clear();
+    SessionInfo info;
+    info.abilityName_ = "test";
+    info.bundleName_ = "test";
+    info.persistentId_ = 9527;
+    info.windowType_ = static_cast<uint32_t>(WindowType::APP_WINDOW_BASE);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ASSERT_NE(sceneSession, nullptr);
+    ssm_->sceneSessionMap_.insert({ sceneSession->GetPersistentId(), sceneSession });
+
+    g_logMsg.clear();
+    NotifySupportRotationRegisteredFunc func = [](){};
+    ssm_->SetSupportRotationRegisteredListener(std::move(func));
+    EXPECT_TRUE(ssm_->supportRotationRegisteredListener_ != nullptr);
+}
+
+/**
+ * @tc.name: NotifySupportRotationRegistered
+ * @tc.desc: NotifySupportRotationRegistered
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest, NotifySupportRotationRegistered, TestSize.Level1)
+{
+    ssm_->sceneSessionMap_.clear();
+    SessionInfo info;
+    info.abilityName_ = "test";
+    info.bundleName_ = "test";
+    info.persistentId_ = 9527;
+    info.windowType_ = static_cast<uint32_t>(WindowType::APP_WINDOW_BASE);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ASSERT_NE(sceneSession, nullptr);
+    ssm_->sceneSessionMap_.insert({ sceneSession->GetPersistentId(), sceneSession });
+
+    g_logMsg.clear();
+    WMError ret = WMError::WM_OK;
+    ret = ssm_->NotifySupportRotationRegistered();
+    EXPECT_EQ(ret, WMError::WM_OK);
 }
 } // namespace
 } // namespace Rosen

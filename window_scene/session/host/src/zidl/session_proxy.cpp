@@ -20,7 +20,7 @@
 #include <message_option.h>
 #include <transaction/rs_transaction.h>
 #include <ui/rs_surface_node.h>
-#include <ui/rs_canvas_node.h>
+#include <feature/window_keyframe/rs_window_keyframe_node.h>
 
 #include "parcel/accessibility_event_info_parcel.h"
 #include "process_options.h"
@@ -853,6 +853,11 @@ bool WriteEventParam(MessageParcel& data, SessionEvent event, const SessionEvent
             TLOGE(WmsLogTag::WMS_EVENT, "Failed to write waterfallResidentState");
             return false;
         }
+    } else if (event == SessionEvent::EVENT_SWITCH_COMPATIBLE_MODE) {
+        if (!data.WriteUint32(param.compatibleStyleMode)) {
+            TLOGE(WmsLogTag::WMS_EVENT, "Failed to write compatibleStyleMode");
+            return false;
+        }
     }
     return true;
 }
@@ -1026,7 +1031,7 @@ WSError SessionProxy::OnRestoreMainWindow()
 {
     MessageParcel data;
     MessageParcel reply;
-    MessageOption option(MessageOption::TF_ASYNC);
+    MessageOption option(MessageOption::TF_SYNC);
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         TLOGE(WmsLogTag::WMS_LAYOUT_PC, "WriteInterfaceToken failed");
         return WSError::WS_ERROR_IPC_FAILED;
@@ -1041,7 +1046,12 @@ WSError SessionProxy::OnRestoreMainWindow()
         TLOGE(WmsLogTag::WMS_LAYOUT_PC, "SendRequest failed");
         return WSError::WS_ERROR_IPC_FAILED;
     }
-    return WSError::WS_OK;
+    uint32_t ret = 0;
+    if (!reply.ReadUint32(ret)) {
+        TLOGE(WmsLogTag::WMS_LAYOUT_PC, "Read reply failed.");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
+    return static_cast<WSError>(ret);
 }
 
 /** @note @window.layout */
@@ -3201,7 +3211,7 @@ WSError SessionProxy::SetWindowTransitionAnimation(WindowTransitionType transiti
     return static_cast<WSError>(ret);
 }
 
-WSError SessionProxy::UpdateKeyFrameCloneNode(std::shared_ptr<RSCanvasNode>& rsCanvasNode,
+WSError SessionProxy::UpdateKeyFrameCloneNode(std::shared_ptr<RSWindowKeyFrameNode>& rsKeyFrameNode,
     std::shared_ptr<RSTransaction>& rsTransaction)
 {
     MessageParcel data;
@@ -3216,8 +3226,8 @@ WSError SessionProxy::UpdateKeyFrameCloneNode(std::shared_ptr<RSCanvasNode>& rsC
         TLOGE(WmsLogTag::WMS_LAYOUT, "remote is null");
         return WSError::WS_ERROR_IPC_FAILED;
     }
-    if (!rsCanvasNode || !rsCanvasNode->Marshalling(data)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "write rsCanvasNode failed");
+    if (!rsKeyFrameNode || !rsKeyFrameNode->WriteToParcel(data)) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "write rsKeyFrameNode failed");
         return WSError::WS_ERROR_IPC_FAILED;
     }
     if (!rsTransaction || !data.WriteParcelable(rsTransaction.get())) {

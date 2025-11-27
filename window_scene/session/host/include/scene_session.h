@@ -20,7 +20,7 @@
 #include <animation/rs_animation_timing_protocol.h>
 #include <animation/rs_symbol_animation.h>
 #include <pipeline/rs_node_map.h>
-#include <ui/rs_canvas_node.h>
+#include <feature/window_keyframe/rs_window_keyframe_node.h>
 #include <chrono>
 
 #include "display_manager.h"
@@ -712,6 +712,10 @@ public:
     WMError NotifyDisableDelegatorChange() override;
     virtual void SetRecentSessionState(RecentSessionInfo& info, const SessionState& state) {}
     void RegisterGetStartWindowConfigFunc(GetStartWindowTypeFunc&& func);
+    void RegisterIsAppBoundSystemTrayCallback(
+        const std::function<bool(int32_t callingPid, uint32_t callingToken, const std::string &instanceKey)>& callback);
+    std::function<bool(int32_t callingPid, uint32_t callingToken, const std::string &instanceKey)>
+        isAppBoundSystemTrayCallback_;
 
     /*
      * Window Decor
@@ -800,10 +804,10 @@ public:
     WSError SetMoveAvailableArea(DisplayId displayId);
     bool IsDragMoving() const override;
     bool IsDragZooming() const override;
+    bool IsCrossDisplayDragSupported() const;
     // KeyFrame
-    WSError UpdateKeyFrameCloneNode(std::shared_ptr<RSCanvasNode>& rsCanvasNode,
+    WSError UpdateKeyFrameCloneNode(std::shared_ptr<RSWindowKeyFrameNode>& rsKeyFrameNode,
         std::shared_ptr<RSTransaction>& rsTransaction) override;
-    void SetKeyFramePolicy(const KeyFramePolicy& keyFramePolicy);
     WSError SetDragKeyFramePolicy(const KeyFramePolicy& keyFramePolicy) override;
     WSError KeyFrameAnimateEnd() override;
 
@@ -1205,6 +1209,7 @@ private:
     void UpdateWinRectForSystemBar(WSRect& rect);
     bool IsMovableWindowType() const;
     bool IsFullScreenMovable() const;
+    bool IsSplitMovable() const;
     void HandleCastScreenConnection(SessionInfo& info, sptr<SceneSession> session);
     WMError HandleUpdatePropertyByAction(const sptr<WindowSessionProperty>& property,
         WSPropertyChangeAction action);
@@ -1388,9 +1393,11 @@ private:
     void OnKeyFrameNextVsync(uint64_t count);
     bool KeyFrameNotifyFilter(const WSRect& rect, SizeChangeReason reason);
     bool KeyFrameRectAlmostSame(const WSRect& rect1, const WSRect& rect2);
-    std::mutex keyFrameMutex_;
+    KeyFramePolicy GetKeyFramePolicy() const;
+    void UpdateKeyFramePolicy(bool running, bool stopping);
+    mutable std::mutex keyFrameMutex_;
     KeyFramePolicy keyFramePolicy_;
-    std::shared_ptr<RSCanvasNode> keyFrameCloneNode_ = nullptr;
+    std::shared_ptr<RSWindowKeyFrameNode> keyFrameCloneNode_ = nullptr;
     bool keyFrameAnimating_ = false;
     uint64_t lastKeyFrameStamp_ = 0;
     WSRect lastKeyFrameRect_;
@@ -1441,6 +1448,8 @@ private:
         const std::pair<RSAnimationTimingProtocol, RSAnimationTimingCurve>& animationParam,
         const WSRect& rect, const std::function<void()>& finishCallback = nullptr, bool isGlobal = false);
     virtual void UpdateCrossAxisOfLayout(const WSRect& rect);
+    CrossPlaneState UpdateCrossPlaneState(const WSRect& rect);
+    void UpdatePrivateStateOfLayout(const WSRect& rect);
     NotifyLayoutFullScreenChangeFunc onLayoutFullScreenChangeFunc_;
     WSRect requestRectWhenFollowParent_;
     MoveConfiguration requestMoveConfiguration_;

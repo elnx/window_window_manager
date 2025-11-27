@@ -194,6 +194,7 @@ public:
     WMError SetWindowMask(const std::vector<std::vector<uint32_t>>& windowMask) override;
     WMError SetFollowParentMultiScreenPolicy(bool enabled) override;
     WMError UseImplicitAnimation(bool useImplicit) override;
+    bool IsHitHotAreas(std::shared_ptr<MMI::PointerEvent>& pointerEvent) override;
 
     /*
      * PC Window Layout
@@ -205,6 +206,7 @@ public:
     WMError IsWindowRectAutoSave(bool& enabled) override;
     WMError MaximizeFloating() override;
     WMError MaximizeForCompatibleMode();
+    WMError SwitchCompatibleMode(CompatibleStyleMode styleMode);
     WMError RecoverForCompatibleMode();
     WMError Maximize() override;
     WMError Maximize(MaximizePresentation presentation) override;
@@ -477,8 +479,6 @@ private:
     void UpdateDefaultStatusBarColor();
     bool userLimitsSet_ = false;
     bool forceLimits_ = false;
-    bool enableDefaultAnimation_ = true;
-    sptr<IAnimationTransitionController> animationTransitionController_;
     uint32_t setSameSystembarPropertyCnt_ = 0;
     std::atomic<uint32_t> getAvoidAreaCnt_ = 0;
     std::atomic<bool> enableImmersiveMode_ = false;
@@ -491,6 +491,14 @@ private:
         const SystemBarProperty& systemBarProperty, const SystemBarPropertyFlag& systemBarPropertyFlag) override;
     std::mutex systemBarPropertyForPageMapMutex_;
     std::unordered_map<WindowType, std::optional<SystemBarProperty>> systemBarPropertyForPageMap_;
+
+    /*
+     * Window Animation
+     */
+    bool enableDefaultAnimation_ = true;
+    std::mutex transitionControllerMutex_;
+    std::vector<sptr<IAnimationTransitionController>> animationTransitionControllers_;
+    void CustomHideAnimation();
 
     /*
      * keyboard

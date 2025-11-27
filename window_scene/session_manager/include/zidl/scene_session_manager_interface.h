@@ -165,6 +165,8 @@ public:
         TRANS_ID_MINIMIZE_ALL_WINDOW,
         TRANS_ID_GLOBAL_COORDINATE_TO_RELATIVE_COORDINATE,
         TRANS_ID_UPDATE_OUTLINE,
+        TRANS_ID_SET_SPECIFIC_WINDOW_ZINDEX,
+        TRANS_ID_SUPPORT_ROTATION_REGISTERED,
     };
 
     virtual WSError SetSessionLabel(const sptr<IRemoteObject>& token, const std::string& label) = 0;
@@ -271,7 +273,7 @@ public:
         sptr<MoveDragProperty>& moveDragProperty) override {}
     void ProcessPointDown(uint32_t windowId, bool isPointDown) override {}
     void ProcessPointUp(uint32_t windowId) override {}
-    WMError MinimizeAllAppWindows(DisplayId displayId) override { return WMError::WM_OK; }
+    WMError MinimizeAllAppWindows(DisplayId displayId, int32_t excludeWindowId = 0) override { return WMError::WM_OK; }
     WMError ToggleShownStateForAllAppWindows() override { return WMError::WM_OK; }
     WMError SetWindowLayoutMode(WindowLayoutMode mode) override { return WMError::WM_OK; }
     WMError UpdateProperty(sptr<WindowProperty>& windowProperty, PropertyChangeAction action,
@@ -354,6 +356,10 @@ public:
      */
     WSError RaiseWindowToTop(int32_t persistentId) override { return WSError::WS_OK; }
     WSError ShiftAppWindowFocus(int32_t sourcePersistentId, int32_t targetPersistentId) override
+    {
+        return WSError::WS_OK;
+    }
+    WSError SetSpecificWindowZIndex(WindowType windowType, int32_t zIndex) override
     {
         return WSError::WS_OK;
     }
@@ -469,6 +475,7 @@ public:
     {
         return WMError::WM_OK;
     }
+    WMError NotifySupportRotationRegistered() override { return WMError::WM_OK; }
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_SESSION_MANAGER_INTERFACE_H

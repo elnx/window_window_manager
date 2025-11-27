@@ -131,6 +131,35 @@ HWTEST_F(SessionStageProxyTest, UpdateRect01, TestSize.Level1)
 }
 
 /**
+ * @tc.name: UpdateRect02
+ * @tc.desc: test function : UpdateRect02
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStageProxyTest, UpdateRect02, TestSize.Level1)
+{
+    WSRect rect;
+    SizeChangeReason reason = SizeChangeReason::UNDEFINED;
+    ASSERT_TRUE((sessionStage_ != nullptr));
+    std::shared_ptr<RSTransaction> rsTransaction = std::make_shared<RSTransaction>();
+    SceneAnimationConfig config{ rsTransaction, ROTATE_ANIMATION_DURATION,
+    0, WindowAnimationCurve::LINEAR, {0.0f, 0.0f, 0.0f, 0.0f} };
+
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetWriteInt32ErrorFlag(true);
+    MockMessageParcel::SetWriteInt32ErrorCount(2);
+    MockMessageParcel::SetWriteUint32ErrorFlag(true);
+    MockMessageParcel::SetWriteUint32ErrorCount(3);
+    MockMessageParcel::SetWriteBoolErrorFlag(true);
+    MockMessageParcel::SetWriteBoolErrorCount(1);
+    MockMessageParcel::SetWriteParcelableErrorFlag(true);
+    MockMessageParcel::SetWriteParcelableErrorCount(1);
+    MockMessageParcel::SetWriteBoolErrorFlag(true);
+    WSError res = sessionStage_->UpdateRect(rect, reason, config);
+    MockMessageParcel::ClearAllErrorFlag();
+    ASSERT_EQ(WSError::WS_ERROR_IPC_FAILED, res);
+}
+
+/**
  * @tc.name: UpdateDensity
  * @tc.desc: test function : UpdateDensity
  * @tc.type: FUNC
@@ -1012,29 +1041,33 @@ HWTEST_F(SessionStageProxyTest, ReadLittleStringVectorFromParcel, Function | Sma
 }
 
 /**
- * @tc.name: LinkKeyFrameCanvasNode
- * @tc.desc: test function : LinkKeyFrameCanvasNode
+ * @tc.name: LinkKeyFrameNode
+ * @tc.desc: test function : LinkKeyFrameNode
  * @tc.type: FUNC
  */
-HWTEST_F(SessionStageProxyTest, LinkKeyFrameCanvasNode, Function | SmallTest | Level1)
+HWTEST_F(SessionStageProxyTest, LinkKeyFrameNode, Function | SmallTest | Level1)
 {
     ASSERT_TRUE(sessionStage_ != nullptr);
-    auto rsCanvasNode = RSCanvasNode::Create();
-    ASSERT_NE(rsCanvasNode, nullptr);
-    WSError res = sessionStage_->LinkKeyFrameCanvasNode(rsCanvasNode);
+    auto rsKeyFrameNode = RSWindowKeyFrameNode::Create();
+    ASSERT_NE(rsKeyFrameNode, nullptr);
+    WSError res = sessionStage_->LinkKeyFrameNode(rsKeyFrameNode);
     ASSERT_EQ(WSError::WS_OK, res);
+
+    rsKeyFrameNode.reset();
+    res = sessionStage_->LinkKeyFrameNode(rsKeyFrameNode);
+    ASSERT_EQ(WSError::WS_ERROR_IPC_FAILED, res);
 }
 
 /**
- * @tc.name: SetKeyFramePolicy
- * @tc.desc: test function : SetKeyFramePolicy
+ * @tc.name: SetStageKeyFramePolicy
+ * @tc.desc: test function : SetStageKeyFramePolicy
  * @tc.type: FUNC
  */
-HWTEST_F(SessionStageProxyTest, SetKeyFramePolicy, Function | SmallTest | Level1)
+HWTEST_F(SessionStageProxyTest, SetStageKeyFramePolicy, Function | SmallTest | Level1)
 {
     ASSERT_TRUE(sessionStage_ != nullptr);
     KeyFramePolicy keyFramePolicy;
-    WSError res = sessionStage_->SetKeyFramePolicy(keyFramePolicy);
+    WSError res = sessionStage_->SetStageKeyFramePolicy(keyFramePolicy);
     ASSERT_EQ(WSError::WS_OK, res);
 }
 

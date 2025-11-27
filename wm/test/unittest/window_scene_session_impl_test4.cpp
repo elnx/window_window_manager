@@ -341,11 +341,11 @@ HWTEST_F(WindowSceneSessionImplTest4, AdjustWindowAnimationFlag, TestSize.Level1
     windowSceneSessionImpl->state_ = WindowState::STATE_SHOWN;
 
     windowSceneSessionImpl->property_->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
-    windowSceneSessionImpl->animationTransitionController_ = sptr<IAnimationTransitionController>::MakeSptr();
+    windowSceneSessionImpl->animationTransitionControllers_.push_back(sptr<IAnimationTransitionController>::MakeSptr());
     windowSceneSessionImpl->AdjustWindowAnimationFlag(true);
     auto ret = windowSceneSessionImpl->property_->GetAnimationFlag();
     EXPECT_EQ(3, ret);
-    windowSceneSessionImpl->animationTransitionController_ = nullptr;
+    windowSceneSessionImpl->animationTransitionControllers_.clear();
     windowSceneSessionImpl->AdjustWindowAnimationFlag(true);
     ret = windowSceneSessionImpl->property_->GetAnimationFlag();
     EXPECT_EQ(1, ret);
@@ -1889,6 +1889,51 @@ HWTEST_F(WindowSceneSessionImplTest4, OnContainerModalEvent, TestSize.Level1)
     option->SetWindowName("OnContainerModalEvent");
     sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
     ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->OnContainerModalEvent("not_waterfall_window_event", ""));
+}
+
+/**
+ * @tc.name: OnContainerModalEvent
+ * @tc.desc: test OnContainerModalEvent
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest4, OnContainerModalEvent02, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("OnContainerModalEvent02");
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(1);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    EXPECT_NE(nullptr, session);
+    window->hostSession_ = session;
+    ASSERT_EQ(WMError::WM_OK, window->OnContainerModalEvent("win_change_to_2_3_landscape", ""));
+    ASSERT_EQ(WMError::WM_OK, window->OnContainerModalEvent("win_change_to_1_1_landscape", ""));
+    ASSERT_EQ(WMError::WM_OK, window->OnContainerModalEvent("win_change_to_18_9_landscape", ""));
+    ASSERT_EQ(WMError::WM_OK, window->OnContainerModalEvent("win_change_to_default_landscape", ""));
+    ASSERT_EQ(WMError::WM_OK, window->OnContainerModalEvent("win_change_to_split_landscape", ""));
+    ASSERT_EQ(WMError::WM_DO_NOTHING, window->OnContainerModalEvent("win_change_to_split_landscape_error", ""));
+}
+
+/**
+ * @tc.name: HideTitleButton
+ * @tc.desc: test HideTitleButton
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest4, HideTitleButton, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("HideTitleButton");
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(1);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    EXPECT_NE(nullptr, session);
+    window->hostSession_ = session;
+    bool hideSplitButton = true;
+    bool hideMaximizeButton = true;
+    bool hideMinimizeButton = true;
+    bool hideCloseButton = true;
+    window->HideTitleButton(hideSplitButton, hideMaximizeButton, hideMinimizeButton, hideCloseButton);
 }
 
 /**
