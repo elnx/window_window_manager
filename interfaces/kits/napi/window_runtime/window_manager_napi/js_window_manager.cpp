@@ -858,6 +858,12 @@ WmErrorCode JsWindowManager::MinimizeAllParamParse(
     if (excludeWindowId < 0) {
         errCode = WmErrorCode::WM_ERROR_INVALID_PARAM;
     }
+    auto window = Window::GetWindowWithId(excludeWindowId);
+    if (window == nullptr || window->GetDisplayId() != displayId) {
+        TLOGE(WmsLogTag::WMS_LIFE,
+            "session:%{public}d is nullptr or not in display %{public}" PRIu64 "", excludeWindowId, displayId);
+        return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
+    }
     return errCode;
 }
 
