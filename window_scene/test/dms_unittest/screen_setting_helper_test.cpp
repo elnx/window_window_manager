@@ -114,8 +114,8 @@ namespace {
             TLOGI(WmsLogTag::DMS, "UT test");
         };
         ScreenSettingHelper::RegisterSettingBrightnessObserver(func);
-        ScreenSettingHelper::BrightnessObserver_  = nullptr;
-        EXPECT_EQ(ScreenSettingHelper::BrightnessObserver_ , nullptr);
+        ScreenSettingHelper::brightnessObserver_  = nullptr;
+        EXPECT_EQ(ScreenSettingHelper::brightnessObserver_ , nullptr);
     }
 
     /**
@@ -125,9 +125,9 @@ namespace {
      */
     HWTEST_F(ScreenSettingHelperTest, UnregisterSettingBrightnessObserver01, TestSize.Level1)
     {
-        ScreenSettingHelper::BrightnessObserver_  = new SettingObserver;
+        ScreenSettingHelper::brightnessObserver_  = new SettingObserver;
         ScreenSettingHelper::UnregisterSettingBrightnessObserver();
-        EXPECT_EQ(ScreenSettingHelper::BrightnessObserver_, nullptr);
+        EXPECT_EQ(ScreenSettingHelper::brightnessObserver_, nullptr);
     }
 
     /**
@@ -137,9 +137,9 @@ namespace {
      */
     HWTEST_F(ScreenSettingHelperTest, UnregisterSettingBrightnessObserver02, TestSize.Level1)
     {
-        ScreenSettingHelper::BrightnessObserver_  = nullptr;
+        ScreenSettingHelper::brightnessObserver_  = nullptr;
         ScreenSettingHelper::UnregisterSettingBrightnessObserver();
-        ASSERT_EQ(ScreenSettingHelper::BrightnessObserver_, nullptr);
+        ASSERT_EQ(ScreenSettingHelper::brightnessObserver_, nullptr);
     }
 
     /**

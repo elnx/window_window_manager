@@ -28,7 +28,7 @@
 namespace OHOS {
 namespace Rosen {
 sptr<SettingObserver> ScreenSettingHelper::dpiObserver_;
-sptr<SettingObserver> ScreenSettingHelper::BrightnessObserver_;
+sptr<SettingObserver> ScreenSettingHelper::brightnessObserver_;
 sptr<SettingObserver> ScreenSettingHelper::castObserver_;
 sptr<SettingObserver> ScreenSettingHelper::rotationObserver_;
 sptr<SettingObserver> ScreenSettingHelper::wireCastObserver_;
@@ -106,34 +106,34 @@ bool ScreenSettingHelper::GetSettingDpi(uint32_t& dpi, const std::string& key)
 
 void ScreenSettingHelper::RegisterSettingBrightnessObserver(SettingObserver::UpdateFunc func)
 {
-    if (BrightnessObserver_) {
+    if (brightnessObserver_) {
         TLOGD(WmsLogTag::WMS_ATTRIBUTE, "setting Brightness observer is registered");
         return;
     }
     SettingProvider& provider = SettingProvider::GetInstance(WINDOW_MANAGER_SERVICE_ID);
-    BrightnessObserver_ = provider.CreateObserver(SETTING_BRIGHTNESS_KEY, func);
-    if (BrightnessObserver_ == nullptr) {
+    brightnessObserver_ = provider.CreateObserver(SETTING_BRIGHTNESS_KEY, func);
+    if (brightnessObserver_ == nullptr) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "create observer failed");
     }
-    ErrCode ret = provider.RegisterObserver(BrightnessObserver_);
+    ErrCode ret = provider.RegisterObserver(brightnessObserver_);
     if (ret != ERR_OK) {
         TLOGW(WmsLogTag::WMS_ATTRIBUTE, "failed, ret=%{public}d", ret);
-        BrightnessObserver_ = nullptr;
+        brightnessObserver_ = nullptr;
     }
 }
 
 void ScreenSettingHelper::UnregisterSettingBrightnessObserver()
 {
-    if (BrightnessObserver_ == nullptr) {
-        TLOGD(WmsLogTag::WMS_ATTRIBUTE, "BrightnessObserver_ is nullptr");
+    if (brightnessObserver_ == nullptr) {
+        TLOGD(WmsLogTag::WMS_ATTRIBUTE, "brightnessObserver_ is nullptr");
         return;
     }
     SettingProvider& provider = SettingProvider::GetInstance(WINDOW_MANAGER_SERVICE_ID);
-    ErrCode ret = provider.UnregisterObserver(BrightnessObserver_);
+    ErrCode ret = provider.UnregisterObserver(brightnessObserver_);
     if (ret != ERR_OK) {
         TLOGW(WmsLogTag::WMS_ATTRIBUTE, "failed, ret=%{public}d", ret);
     }
-    BrightnessObserver_ = nullptr;
+    brightnessObserver_ = nullptr;
 }
 
 bool ScreenSettingHelper::GetSettingBrightnessMode(
