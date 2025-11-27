@@ -643,7 +643,7 @@ napi_value JsWindowManager::OnCreateWindow(napi_env env, napi_callback_info info
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc < 1) {
         napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
-            "[window][createWindow]msg: Number of parameters is invalid"));
+            "[window][createWindow]msg: Incorrect number of parameters."));
         return NapiGetUndefined(env);
     }
     napi_value nativeObj = argv[0];
@@ -823,7 +823,7 @@ napi_value JsWindowManager::OnFindWindowSync(napi_env env, napi_callback_info in
         sptr<Window> window = Window::Find(windowName);
         if (window == nullptr) {
             napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-                "[window][findWindow]msg: The window is not created or destroyed"));
+                "[window][findWindow]msg: The window is not created or destroyed."));
             return NapiGetUndefined(env);
         } else {
             return CreateJsWindowObject(env, window);
