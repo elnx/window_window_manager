@@ -23,6 +23,20 @@ void RootSceneSession::SetLoadContentFunc(const LoadContentFunc& loadContentFunc
     loadContentFunc_ = loadContentFunc;
 }
 
+void RootSceneSession::SetGetUIContentFunc(const GetUIContentFunc& getUIContentFunc)
+{
+    if (!getUIContentFunc_) {
+        getUIContentFunc_ = getUIContentFunc;
+    }
+}
+
+Ace::UIContent* RootSceneSession::GetUIContent(DisplayId displayId)
+{
+    if (getUIContentFunc_) {
+        return getUIContentFunc_(displayId);
+    }
+}
+
 void RootSceneSession::LoadContent(
     const std::string& contentUrl, napi_env env, napi_value storage, AbilityRuntime::Context* context)
 {

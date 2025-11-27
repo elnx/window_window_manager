@@ -10593,6 +10593,15 @@ WSError SceneSessionManager::GetUIContentRemoteObj(int32_t persistentId, sptr<IR
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "sceneSession is nullptr");
         return WSError::WS_ERROR_NULLPTR;
     }
+    if (sceneSession->GetSessionInfo().isSystem_) {
+        auto uiContent = rootSceneSession_->GetUIContent(sceneSession->GetSessionProperty()->GetDisplayId());
+        if (uiContent == nullptr) {
+            TLOGE(WmsLogTag::DEFAULT, "uiContent is nullptr");
+            return WSError::WS_ERROR_NULLPTR;
+        }
+        uiContentRemoteObj = uiContent->GetRemoteObj();
+        return uiContent->GetRemoteObj();
+    }
     return sceneSession->GetUIContentRemoteObj(uiContentRemoteObj);
 }
 
