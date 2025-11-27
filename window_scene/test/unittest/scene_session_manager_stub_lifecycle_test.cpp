@@ -238,6 +238,12 @@ HWTEST_F(SceneSessionManagerStubLifecycleTest, HandleMinimizeAllAppWindows, Test
 
     data.WriteUint64(0);
     EXPECT_EQ(stub_->HandleMinimizeAllAppWindows(data, reply), ERR_NONE);
+
+    data.WriteBool(true);
+    EXPECT_EQ(stub_->HandleMinimizeAllAppWindows(data, reply), ERR_INVALID_DATA);
+
+    data.WriteInt32(0);
+    EXPECT_EQ(stub_->HandleMinimizeAllAppWindows(data, reply), ERR_NONE);
 }
 
 /**
