@@ -9434,13 +9434,13 @@ napi_value JsWindow::OnIsReceiveDragEventEnabled(napi_env env, napi_callback_inf
 {
     if (windowToken_ == nullptr){
         TLOGE(WmsLogTag::WMS_EVENT, "IsReceiveDragEventEnabled");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY), 
-        "[window][isReceiveDragEventEnabled]msg: IsReceiveDragEventEnabled"
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, 
+            "[window][isReceiveDragEventEnabled]msg: IsReceiveDragEventEnabled");
     }
 
     bool isReceiveDragEventEnabled = windowToken_->IsReceiveDragEventEnabled();
     TLOGD(WmsLogTag::WMS_LIFE, "Id=%{public}u, state=%{public}u", windowToken_->GetWindowId(), isReceiveDragEventEnabled);
-    return CreateJsValue(env, state);
+    return CreateJsValue(env, isReceiveDragEventEnabled);
 }
 
 napi_value JsWindow::OnSetWindowShadowEnabled(napi_env env, napi_callback_info info)
