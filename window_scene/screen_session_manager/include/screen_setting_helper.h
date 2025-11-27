@@ -129,7 +129,7 @@ private:
     static sptr<SettingObserver> extendScreenDpiObserver_;
     static sptr<SettingObserver> duringCallStateObserver_;
     static sptr<SettingObserver> resolutionEffectObserver_;
-    static sptr<SettingObserver> correctionExemptionListObserver_;   
+    static sptr<SettingObserver> correctionExemptionListObserver_;
 };
 } // namespace Rosen
 } // namespace OHOS
