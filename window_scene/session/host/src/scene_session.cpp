@@ -10077,7 +10077,7 @@ WMError SceneSession::SetReceiveDragEventEnabled(const std::vector<int32_t>& par
         return WMError::WM_ERROR_ILLEGAL_PARAM;
     }
     bool enalbed = static_cast<bool>(parameters[1]);
-    SetSessionInfoAdvancedFeatureFlag(OHOS::Rosen::ADVANCED_FEATURE_BIT_RECEIVE_DRAG_EVENT, enalbed);
+    SetSessionInfoAdvancedFeatureFlag(OHOS::Rosen::ADVANCED_FEATURE_BIT_RECEIVE_DRAG_EVENT, !enalbed);
     NotifySessionInfoChange();
     return WMError::WM_OK;
 }
