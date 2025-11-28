@@ -479,6 +479,55 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, SetWindowLimits_Test_Diff_Unit, TestS
 }
 
 /**
+ * @tc.name: SetWindowLimits_Test_Device_Support
+ * @tc.desc: SetWindowLimits
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, SetWindowLimits_Test_Device_Support, TestSize.Level1)
+{
+    sptr<WindowOption> windowOption = sptr<WindowOption>::MakeSptr();
+    windowOption->SetWindowName("SetWindowLimits_Test_Device_Support");
+    sptr<WindowSceneSessionImpl> windowSceneSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(windowOption);
+    windowSceneSessionImpl->GetProperty()->SetPersistentId(1005);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> sessionMocker = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    windowSceneSessionImpl->hostSession_ = sessionMocker;
+    windowSceneSessionImpl->GetProperty()->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+
+    // Case1: set window limits API before 23
+    windowSceneSessionImpl->forceLimits_ = false;
+    WindowLimits windowLimitsPx = { 2000, 2000, 2000, 2000, 0.0f, 0.0f, 0.0f, PixelUnit::PX };
+    uint32_t version = 20;
+    windowSceneSessionImpl->SetTargetAPIVersion(version);
+    windowSceneSessionImpl->windowSystemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
+    EXPECT_EQ(WMError::WM_ERROR_DEVICE_NOT_SUPPORT, windowSceneSessionImpl->SetWindowLimits(windowLimitsPx, true));
+    windowSceneSessionImpl->windowSystemConfig_.windowUIType_ = WindowUIType::PAD_WINDOW;
+    windowSceneSessionImpl->windowSystemConfig_.freeMultiWindowEnable_ = false;
+    windowSceneSessionImpl->windowSystemConfig_.freeMultiWindowSupport_ = false;
+    EXPECT_EQ(WMError::WM_ERROR_DEVICE_NOT_SUPPORT, windowSceneSessionImpl->SetWindowLimits(windowLimitsPx, true));
+    windowSceneSessionImpl->windowSystemConfig_.freeMultiWindowEnable_ = true;
+    windowSceneSessionImpl->windowSystemConfig_.freeMultiWindowSupport_ = true;
+    EXPECT_EQ(WMError::WM_OK, windowSceneSessionImpl->SetWindowLimits(windowLimitsPx, true));
+    windowSceneSessionImpl->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
+    EXPECT_EQ(WMError::WM_OK, windowSceneSessionImpl->SetWindowLimits(windowLimitsPx, true));
+
+    // Case2: set window limits API above 23
+    version = 23;
+    windowSceneSessionImpl->SetTargetAPIVersion(version);
+    windowSceneSessionImpl->windowSystemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
+    EXPECT_EQ(WMError::WM_OK, windowSceneSessionImpl->SetWindowLimits(windowLimitsPx, true));
+    windowSceneSessionImpl->windowSystemConfig_.windowUIType_ = WindowUIType::PAD_WINDOW;
+    windowSceneSessionImpl->windowSystemConfig_.freeMultiWindowEnable_ = false;
+    windowSceneSessionImpl->windowSystemConfig_.freeMultiWindowSupport_ = false;
+    EXPECT_EQ(WMError::WM_OK, windowSceneSessionImpl->SetWindowLimits(windowLimitsPx, true));
+    windowSceneSessionImpl->windowSystemConfig_.freeMultiWindowEnable_ = true;
+    windowSceneSessionImpl->windowSystemConfig_.freeMultiWindowSupport_ = true;
+    EXPECT_EQ(WMError::WM_OK, windowSceneSessionImpl->SetWindowLimits(windowLimitsPx, true));
+    windowSceneSessionImpl->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
+    EXPECT_EQ(WMError::WM_OK, windowSceneSessionImpl->SetWindowLimits(windowLimitsPx, true));
+}
+
+/**
  * @tc.name: SetMinimumDimensions_Test_Other_Window_Type
  * @tc.desc: SetMinimumDimensions test other window types besides the main window, sub window,
  *           dialog window and system window
