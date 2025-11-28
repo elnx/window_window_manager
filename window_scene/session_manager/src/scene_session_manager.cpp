@@ -2143,6 +2143,7 @@ WMError SceneSessionManager::NotifyBrightnessModeChange(const std::string& brigh
     }
     auto brightnessSession = GetSceneSession(brightnessSessionId_);
     if (brightnessSession != nullptr && brightnessSession->IsSessionForeground()) {
+        TLOGI(WmsLogTag::WMS_ATTRIBUTE, "Restore brightness, wid: %{public}d", brightnessSession->GetWindowId());
         PostBrightnessTask(UNDEFINED_BRIGHTNESS);
         brightnessSession->SetBrightness(UNDEFINED_BRIGHTNESS);
         return WMError::WM_OK;
