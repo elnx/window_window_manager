@@ -2075,6 +2075,19 @@ WMError WindowSessionImpl::AniSetUIContent(const std::string& contentInfo, ani_e
     return SetUIContentInner(contentInfo, env, storage, setUIContentType, type, ability, 1u);
 }
 
+WMError WindowSessionImpl::AniSetUIContent(const std::string& contentInfo, ani_env* env, ani_object storage,
+    BackupAndRestoreType type, sptr<IRemoteObject> token, AppExecFwk::Ability* ability, void* abcRuntimeLinker)
+{
+    WindowSetUIContentType setUIContentType;
+    if (!navDestinationInfo_.empty()) {
+        setUIContentType = WindowSetUIContentType::BY_SHARED;
+    } else {
+        setUIContentType =
+            type == BackupAndRestoreType::NONE ? WindowSetUIContentType::DEFAULT : WindowSetUIContentType::RESTORE;
+    }
+    return SetUIContentInner(contentInfo, env, storage, setUIContentType, type, ability, 1u, abcRuntimeLinker);
+}
+
 WMError WindowSessionImpl::NapiSetUIContentByName(const std::string& contentName, napi_env env, napi_value storage,
     BackupAndRestoreType type, sptr<IRemoteObject> token, AppExecFwk::Ability* ability)
 {
@@ -2131,10 +2144,10 @@ Ace::UIContentErrorCode WindowSessionImpl::UIContentInitByName(Ace::UIContent* u
 
 template<typename T>
 Ace::UIContentErrorCode WindowSessionImpl::UIContentInit(Ace::UIContent* uiContent, T contentInfo,
-    void* storage, int isAni)
+    void* storage, int isAni, void* abcRuntimeLinker)
 {
     if (isAni) {
-        return uiContent->InitializeWithAniStorage(this, contentInfo, (ani_object)storage);
+        return uiContent->InitializeWithAniStorage(this, contentInfo, (ani_object)storage, abcRuntimeLinker);
     } else {
         return uiContent->Initialize(this, contentInfo, (napi_value)storage);
     }
@@ -2152,7 +2165,7 @@ Ace::UIContentErrorCode WindowSessionImpl::UIContentRestore(Ace::UIContent* uiCo
 
 WMError WindowSessionImpl::InitUIContent(const std::string& contentInfo, void* env, void* storage,
     WindowSetUIContentType setUIContentType, BackupAndRestoreType restoreType, AppExecFwk::Ability* ability,
-    OHOS::Ace::UIContentErrorCode& aceRet, int isAni)
+    OHOS::Ace::UIContentErrorCode& aceRet, int isAni, void* abcRuntimeLinker)
 {
     DestroyExistUIContent();
     std::unique_ptr<Ace::UIContent> uiContent = UIContentCreate(ability, (void*)env, isAni);
@@ -2181,7 +2194,7 @@ WMError WindowSessionImpl::InitUIContent(const std::string& contentInfo, void* e
                 uiContent->SetIntentParam(intentParam_, std::move(loadPageCallback_), isIntentColdStart_);
                 intentParam_ = "";
             }
-            aceRet = UIContentInit(uiContent.get(), contentInfo, storage, isAni);
+            aceRet = UIContentInit(uiContent.get(), contentInfo, storage, isAni, abcRuntimeLinker);
             break;
         }
         case WindowSetUIContentType::RESTORE:
@@ -2198,11 +2211,11 @@ WMError WindowSessionImpl::InitUIContent(const std::string& contentInfo, void* e
         case WindowSetUIContentType::BY_SHARED:
             TLOGI(WmsLogTag::WMS_LIFE, "By shared, restoreNavDestinationInfo, id:%{public}d", GetPersistentId());
             uiContent->RestoreNavDestinationInfo(navDestinationInfo_, true);
-            aceRet = UIContentInit(uiContent.get(), contentInfo, storage, isAni);
+            aceRet = UIContentInit(uiContent.get(), contentInfo, storage, isAni, abcRuntimeLinker);
             navDestinationInfo_ = "";
             break;
         case WindowSetUIContentType::BY_ABC:
-            aceRet = UIContentInit(uiContent.get(), GetAbcContent(contentInfo), storage, isAni);
+            aceRet = UIContentInit(uiContent.get(), GetAbcContent(contentInfo), storage, isAni, abcRuntimeLinker);
             break;
     }
     // make uiContent available after Initialize/Restore
@@ -2365,7 +2378,7 @@ void WindowSessionImpl::HookWindowSizeByHookWindowInfo(Rect& rect)
 
 WMError WindowSessionImpl::SetUIContentInner(const std::string& contentInfo, void* env, void* storage,
     WindowSetUIContentType setUIContentType, BackupAndRestoreType restoreType, AppExecFwk::Ability* ability,
-    int isAni)
+    int isAni, void* abcRuntimeLinker)
 {
     TLOGI(WmsLogTag::WMS_LIFE, "%{public}s, state:%{public}u, persistentId: %{public}d",
         contentInfo.c_str(), state_, GetPersistentId());
@@ -2380,7 +2393,7 @@ WMError WindowSessionImpl::SetUIContentInner(const std::string& contentInfo, voi
     NotifySetUIContentComplete();
     OHOS::Ace::UIContentErrorCode aceRet = OHOS::Ace::UIContentErrorCode::NO_ERRORS;
     WMError initUIContentRet = InitUIContent(contentInfo, env, storage, setUIContentType, restoreType, ability, aceRet,
-        isAni);
+        isAni, abcRuntimeLinker);
     if (initUIContentRet != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_LIFE, "Init UIContent fail, ret:%{public}u", initUIContentRet);
         return initUIContentRet;

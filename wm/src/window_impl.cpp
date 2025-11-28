@@ -633,6 +633,14 @@ WMError WindowImpl::AniSetUIContent(const std::string& contentInfo, ani_env* env
         type, ability, 1);
 }
 
+WMError WindowImpl::AniSetUIContent(const std::string& contentInfo, ani_env* env, ani_object storage,
+    BackupAndRestoreType type, sptr<IRemoteObject> token, AppExecFwk::Ability* ability, void* abcRuntimeLinker)
+{
+    return SetUIContentInner(contentInfo, env, storage,
+        type == BackupAndRestoreType::NONE ? WindowSetUIContentType::DEFAULT : WindowSetUIContentType::RESTORE,
+        type, ability, 1, abcRuntimeLinker);
+}
+
 WMError WindowImpl::NapiSetUIContentByName(const std::string& contentName, napi_env env, napi_value storage,
     BackupAndRestoreType type, sptr<IRemoteObject> token, AppExecFwk::Ability* ability)
 {
@@ -682,20 +690,21 @@ Ace::UIContentErrorCode WindowImpl::UIContentInitByName(Ace::UIContent* uiConten
 
 template<typename T>
 Ace::UIContentErrorCode WindowImpl::UIContentInit(Ace::UIContent* uiContent, T contentInfo,
-    void* storage, int isAni)
+    void* storage, int isAni, void* abcRuntimeLinker)
 {
     if (isAni) {
-        return uiContent->InitializeWithAniStorage(this, contentInfo, (ani_object)storage);
+        return uiContent->InitializeWithAniStorage(this, contentInfo, (ani_object)storage, abcRuntimeLinker);
     } else {
         return uiContent->Initialize(this, contentInfo, (napi_value)storage);
     }
 }
 template<typename T>
 Ace::UIContentErrorCode WindowImpl::UIContentInit(Ace::UIContent* uiContent, T contentInfo,
-    void* storage, const std::string& contentName, int isAni)
+    void* storage, const std::string& contentName, int isAni, void* abcRuntimeLinker)
 {
     if (isAni) {
-        return uiContent->InitializeWithAniStorage(this, contentInfo, (ani_object)storage, contentName);
+        return uiContent->InitializeWithAniStorage(this, contentInfo, (ani_object)storage,
+            contentName, abcRuntimeLinker);
     } else {
         return uiContent->Initialize(this, contentInfo, (napi_value)storage, contentName);
     }
@@ -713,7 +722,8 @@ Ace::UIContentErrorCode WindowImpl::UIContentRestore(Ace::UIContent* uiContent, 
 
 
 WMError WindowImpl::SetUIContentInner(const std::string& contentInfo, void* env, void* storage,
-    WindowSetUIContentType setUIContentType, BackupAndRestoreType restoreType, AppExecFwk::Ability* ability, int isAni)
+    WindowSetUIContentType setUIContentType, BackupAndRestoreType restoreType, AppExecFwk::Ability* ability,
+    int isAni, void* abcRuntimeLinker)
 {
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "loadContent");
     if (!IsWindowValid()) {
@@ -746,7 +756,7 @@ WMError WindowImpl::SetUIContentInner(const std::string& contentInfo, void* env,
                 uiContent->SetIntentParam(intentParam_, std::move(loadPageCallback_), isIntentColdStart_);
                 intentParam_ = "";
             }
-            aceRet = UIContentInit(uiContent.get(), contentInfo, storage, isAni);
+            aceRet = UIContentInit(uiContent.get(), contentInfo, storage, isAni, abcRuntimeLinker);
             break;
         }
         case WindowSetUIContentType::RESTORE:
@@ -761,7 +771,7 @@ WMError WindowImpl::SetUIContentInner(const std::string& contentInfo, void* env,
             aceRet = UIContentInitByName(uiContent.get(), contentInfo, storage, isAni);
             break;
         case WindowSetUIContentType::BY_ABC:
-            aceRet = UIContentInit(uiContent.get(), GetAbcContent(contentInfo), storage, contentInfo, isAni);
+            aceRet = UIContentInit(uiContent.get(), GetAbcContent(contentInfo), storage, contentInfo, isAni, abcRuntimeLinker);
             break;
     }
     // make uiContent available after Initialize/Restore
