@@ -144,7 +144,7 @@ HWTEST_F(CompatibleModeWindowSessionImplTest, HandleNavigateCallbackForPageCompa
     window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
     window->property_->SetCompatibleModePage(targetPage);
     window->HandleNavigateCallbackForPageCompatibleMode(targetPage, targetPage);
-    EXPECT_EQ(window->property_->GetPageCompatibleMode(), -1);
+    EXPECT_EQ(window->property_->GetPageCompatibleMode(), CompatibleStyleMode::INVALID_VALUE);
     GTEST_LOG_(INFO) << "HandleNavigateCallbackForPageCompatibleModeWithSameTargetPage test end";
 }
 
@@ -165,7 +165,7 @@ HWTEST_F(CompatibleModeWindowSessionImplTest, HandleNavigateCallbackForPageCompa
     window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
     window->property_->SetCompatibleModePage(targetPage);
     window->HandleNavigateCallbackForPageCompatibleMode("", "");
-    EXPECT_EQ(window->property_->GetPageCompatibleMode(), -1);
+    EXPECT_EQ(window->property_->GetPageCompatibleMode(), CompatibleStyleMode::INVALID_VALUE);
     GTEST_LOG_(INFO) << "HandleNavigateCallbackForPageCompatibleModeWithSameEmptyPage test end";
 }
 
@@ -186,7 +186,7 @@ HWTEST_F(CompatibleModeWindowSessionImplTest, HandleNavigateCallbackForPageCompa
     window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
     window->property_->SetCompatibleModePage(targetPage);
     window->HandleNavigateCallbackForPageCompatibleMode(targetPage, "");
-    EXPECT_EQ(window->property_->GetPageCompatibleMode(), -1);
+    EXPECT_EQ(window->property_->GetPageCompatibleMode(), CompatibleStyleMode::INVALID_VALUE);
     GTEST_LOG_(INFO) << "HandleNavigateCallbackForPageCompatibleModeWithTargetFromPage test end";
 }
 
@@ -207,7 +207,7 @@ HWTEST_F(CompatibleModeWindowSessionImplTest, HandleNavigateCallbackForPageCompa
     window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
     window->property_->SetCompatibleModePage(targetPage);
     window->HandleNavigateCallbackForPageCompatibleMode("", targetPage);
-    EXPECT_EQ(window->property_->GetPageCompatibleMode(), 1);
+    EXPECT_EQ(window->property_->GetPageCompatibleMode(), CompatibleStyleMode::LANDSCAPE_18_9);
     GTEST_LOG_(INFO) << "HandleNavigateCallbackForPageCompatibleModeWithTargetToPage test end";
 }
 
