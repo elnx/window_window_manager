@@ -114,6 +114,7 @@ void ScreenSettingHelper::RegisterSettingBrightnessObserver(SettingObserver::Upd
     brightnessObserver_ = provider.CreateObserver(SETTING_BRIGHTNESS_KEY, func);
     if (brightnessObserver_ == nullptr) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "create observer failed");
+        return;
     }
     ErrCode ret = provider.RegisterObserver(brightnessObserver_);
     if (ret != ERR_OK) {
@@ -132,6 +133,7 @@ void ScreenSettingHelper::UnregisterSettingBrightnessObserver()
     ErrCode ret = provider.UnregisterObserver(brightnessObserver_);
     if (ret != ERR_OK) {
         TLOGW(WmsLogTag::WMS_ATTRIBUTE, "failed, ret=%{public}d", ret);
+        return;
     }
     brightnessObserver_ = nullptr;
 }
