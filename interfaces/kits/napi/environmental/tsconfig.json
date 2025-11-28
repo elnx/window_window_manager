@@ -1,8 +1,8 @@
 {
     "files": [
       "./src/common.d.ts",
-      "./src/WindowSizeEnv.ts"
-
+      "./src/WindowSizeEnv.ts",
+      "./src/WindowAvoidAreaEnv.ts"
     ],
     "compilerOptions": {
       "module": "ESNext",
