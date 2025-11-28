@@ -5195,6 +5195,7 @@ void ScreenSessionManager::NotifyBrightnessModeChange()
     }
     TLOGD(WmsLogTag::WMS_ATTRIBUTE, "Notify success, brightnessMode: %{public}s", brightnessMode.c_str());
     MockSessionManagerService::GetInstance().NotifyBrightnessModeChange(brightnessMode);
+    brightnessMode_ = brightnessMode;
 }
 
 void ScreenSessionManager::SetDpiFromSettingData()
