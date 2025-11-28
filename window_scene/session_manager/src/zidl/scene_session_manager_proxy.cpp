@@ -3389,7 +3389,7 @@ WMError SceneSessionManagerProxy::NotifyBrightnessModeChange(const std::string& 
         return WMError::WM_ERROR_IPC_FAILED;
     }
     if (!data.WriteString(brightnessMode)) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "write screenId failed");
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "write brightnessMode failed");
         return WMError::WM_ERROR_IPC_FAILED;
     }
 
