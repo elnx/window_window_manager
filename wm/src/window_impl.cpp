@@ -633,7 +633,7 @@ WMError WindowImpl::AniSetUIContent(const std::string& contentInfo, ani_env* env
         type, ability, 1);
 }
 
-WMError WindowImpl::AniSetUIContent(const std::string& contentInfo, ani_env* env, ani_object storage,
+WMError WindowImpl::AniSetUIContentWithAbc(const std::string& contentInfo, ani_env* env, ani_object storage,
     BackupAndRestoreType type, sptr<IRemoteObject> token, AppExecFwk::Ability* ability, void* abcRuntimeLinker)
 {
     return SetUIContentInner(contentInfo, env, storage,
@@ -771,7 +771,8 @@ WMError WindowImpl::SetUIContentInner(const std::string& contentInfo, void* env,
             aceRet = UIContentInitByName(uiContent.get(), contentInfo, storage, isAni);
             break;
         case WindowSetUIContentType::BY_ABC:
-            aceRet = UIContentInit(uiContent.get(), GetAbcContent(contentInfo), storage, contentInfo, isAni, abcRuntimeLinker);
+            aceRet = UIContentInit(uiContent.get(), GetAbcContent(contentInfo), storage, contentInfo,
+                isAni, abcRuntimeLinker);
             break;
     }
     // make uiContent available after Initialize/Restore

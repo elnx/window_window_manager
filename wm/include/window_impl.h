@@ -318,7 +318,7 @@ public:
         BackupAndRestoreType type, sptr<IRemoteObject> token, AppExecFwk::Ability* ability) override;
     virtual WMError AniSetUIContent(const std::string& contentInfo, ani_env* env, ani_object storage,
         BackupAndRestoreType type, sptr<IRemoteObject> token, AppExecFwk::Ability* ability) override;
-    virtual WMError AniSetUIContent(const std::string& contentInfo, ani_env* env, ani_object storage,
+    virtual WMError AniSetUIContentWithAbc(const std::string& contentInfo, ani_env* env, ani_object storage,
         BackupAndRestoreType type, sptr<IRemoteObject> token, AppExecFwk::Ability* ability,
         void* abcRuntimeLinker) override;
     virtual WMError NapiSetUIContentByName(const std::string& contentName, napi_env env, napi_value storage,
