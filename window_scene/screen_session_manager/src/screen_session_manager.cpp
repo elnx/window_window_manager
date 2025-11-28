@@ -5179,7 +5179,7 @@ void ScreenSessionManager::RegisterSettingDpiObserver()
 void ScreenSessionManager::RegisterSettingBrightnessObserver()
 {
     TLOGI(WmsLogTag::WMS_ATTRIBUTE, "Register setting brightness observer");
-    SettingObserver::UpdateFunc updateFunc = [](const std::string& key) { NotifyBrightnessModeChange(); };
+    SettingObserver::UpdateFunc updateFunc = [this](const std::string& key) { NotifyBrightnessModeChange(); };
     ScreenSettingHelper::RegisterSettingBrightnessObserver(DmUtils::wrap_callback(updateFunc));
 }
 
