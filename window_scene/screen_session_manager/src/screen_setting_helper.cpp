@@ -118,7 +118,7 @@ void ScreenSettingHelper::RegisterSettingBrightnessObserver(SettingObserver::Upd
     }
     ErrCode ret = provider.RegisterObserver(brightnessObserver_);
     if (ret != ERR_OK) {
-        TLOGW(WmsLogTag::WMS_ATTRIBUTE, "failed, ret=%{public}d", ret);
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "failed, ret=%{public}d", ret);
         brightnessObserver_ = nullptr;
     }
 }
@@ -132,7 +132,7 @@ void ScreenSettingHelper::UnregisterSettingBrightnessObserver()
     SettingProvider& provider = SettingProvider::GetInstance(WINDOW_MANAGER_SERVICE_ID);
     ErrCode ret = provider.UnregisterObserver(brightnessObserver_);
     if (ret != ERR_OK) {
-        TLOGW(WmsLogTag::WMS_ATTRIBUTE, "failed, ret=%{public}d", ret);
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "failed, ret=%{public}d", ret);
         return;
     }
     brightnessObserver_ = nullptr;
