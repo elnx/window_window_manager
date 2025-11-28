@@ -2995,6 +2995,13 @@ public:
     virtual bool IsPcOrFreeMultiWindowCapabilityEnabled() const { return false; }
 
     /**
+     * @brief Is phone, pad, pc window or not.
+     *
+     * @return True means phone, pad or pc window, false means the opposite.
+     */
+    virtual bool IsPhonePadOrPcWindow() const { return false; }
+    
+    /**
      * @brief Is pc window or pad free multi-window.
      *
      * @return True means pc window or pad free multi-window, false means the opposite.
