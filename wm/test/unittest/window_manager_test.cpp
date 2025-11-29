@@ -31,7 +31,7 @@ namespace Rosen {
 // Mock the functions in WindowAdapter.
 class MockWindowAdapter : public WindowAdapter {
 public:
-    MockWindowAdapter(const int32_t userId) : WindowAdapter(userId) {}
+    explicit MockWindowAdapter(const int32_t userId) : WindowAdapter(userId) {}
     ~MockWindowAdapter() = default;
 
     WMError RegisterWindowManagerAgent(WindowManagerAgentType type,
@@ -1704,7 +1704,7 @@ HWTEST_F(WindowManagerTest, EffectiveDragResizeType, TestSize.Level1)
  */
 HWTEST_F(WindowManagerTest, SetAppKeyFramePolicy01, TestSize.Level1)
 {
-   ASSERT_NE(nullptr, instance_);
+    ASSERT_NE(nullptr, instance_);
     ASSERT_NE(nullptr, windowAdapter);
     windowAdapter->isProxyValid_ = true;
     windowAdapter->windowManagerServiceProxy_ = nullptr;
@@ -2124,17 +2124,14 @@ HWTEST_F(WindowManagerTest, RegisterWindowSystemBarPropertyChangedListener, Func
     instance_->pImpl_->windowSystemBarPropertyChangedListeners_.clear();
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, instance_->RegisterWindowSystemBarPropertyChangedListener(nullptr));
 
-    sptr<TestWindowSystemBarPropertyChangedListener> listener =
-        sptr<TestWindowSystemBarPropertyChangedListener>::MakeSptr();
-   EXPECT_EQ(WMError::WM_ERROR_SAMGR, instance_->RegisterWindowSystemBarPropertyChangedListener(listener));
+    auto listener = sptr<TestWindowSystemBarPropertyChangedListener>::MakeSptr();
+    EXPECT_EQ(WMError::WM_ERROR_SAMGR, instance_->RegisterWindowSystemBarPropertyChangedListener(listener));
 
-    sptr<TestWindowSystemBarPropertyChangedListener> listener2 =
-        sptr<TestWindowSystemBarPropertyChangedListener>::MakeSptr();
+    auto listener2 = sptr<TestWindowSystemBarPropertyChangedListener>::MakeSptr();
     instance_->pImpl_->windowSystemBarPropertyChangeAgent_ = new WindowManagerAgent();
     EXPECT_EQ(WMError::WM_ERROR_SAMGR, instance_->RegisterWindowSystemBarPropertyChangedListener(listener2));
 
-    sptr<TestWindowSystemBarPropertyChangedListener> listener3 =
-        sptr<TestWindowSystemBarPropertyChangedListener>::MakeSptr();
+    auto listener3 = sptr<TestWindowSystemBarPropertyChangedListener>::MakeSptr();
     instance_->RegisterWindowSystemBarPropertyChangedListener(listener3);
 
     instance_->pImpl_->windowSystemBarPropertyChangeAgent_ = oldWindowManagerAgent;
