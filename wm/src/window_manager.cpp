@@ -584,7 +584,7 @@ WindowManager::WindowManager(const int32_t userId) : userId_(userId),
 WindowManager::~WindowManager()
 {
     WindowAdapter::GetInstance(userId_).UnregisterOutlineRecoverCallbackFunc();
-    TLOGI(WmsLogTag::WMS_SCB, "destroyed");
+    TLOGI(WmsLogTag::WMS_SCB, "destroyed, userId: %{public}d", userId_);
 }
 
 WindowManager& WindowManager::GetInstance()
@@ -626,6 +626,21 @@ WMError WindowManager::RemoveInstanceByUserId(const int32_t userId)
     std::lock_guard<std::mutex> lock(windowManagerMapMutex_);
     windowManagerMap_.erase(userId);
     return WMError::WM_OK;
+}
+
+void WindowManager::ActiveFaultAgentReregister(const WindowManagerAgentType type,
+    const sptr<WindowManagerAgent>& agent, WMError& ret)
+{
+    // Note: Only the failure is caused by the sceneboard is restarting, activate the
+    // fault recovery solution and agents will be re-registered by independent recovery.
+    if (WindowAdapter::GetInstance(userId_).GetWindowManagerServiceProxy() == nullptr) {
+        TLOGI(WmsLogTag::WMS_SCB, "activate the re-register solution, type: %{public}d", type);
+        WindowAdapter::GetInstance(userId_).RegisterWindowManagerAgentWhenSCBFault(type, agent);
+        ret = WMError::WM_OK;
+    } else {
+        TLOGE(WmsLogTag::WMS_SCB, "not activated due to scb is ready");
+    }
+    return;
 }
 
 WMError WindowManager::RegisterWMSConnectionChangedListener(const sptr<IWMSConnectionChangedListener>& listener)
@@ -676,47 +691,31 @@ WMError WindowManager::UnregisterWMSConnectionChangedListener()
     return WMError::WM_OK;
 }
 
-WMError WindowManager::RegisterFocusChangedListener(const sptr<IFocusChangedListener>& listener,
-    bool recoverableOnFault)
+WMError WindowManager::RegisterFocusChangedListener(const sptr<IFocusChangedListener>& listener)
 {
     if (listener == nullptr) {
         TLOGE(WmsLogTag::WMS_FOCUS, "listener is null");
         return WMError::WM_ERROR_NULLPTR;
     }
+    WMError ret;
+    auto agentType = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_FOCUS;
 
-    sptr<WindowManagerAgent> focusChangedListenerAgentBack = nullptr;
-    WMError ret = WMError::WM_OK;
-    {
-        std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-        if (pImpl_->focusChangedListenerAgent_ == nullptr) {
-            pImpl_->focusChangedListenerAgent_ = sptr<WindowManagerAgent>::MakeSptr();
-        }
-        focusChangedListenerAgentBack = pImpl_->focusChangedListenerAgent_;
+    std::lock_guard<std::recursive_mutex> lock(pImpl_->mutex_);
+    if (pImpl_->focusChangedListenerAgent_ == nullptr) {
+        pImpl_->focusChangedListenerAgent_ = sptr<WindowManagerAgent>::MakeSptr();
     }
-    ret = WindowAdapter::GetInstance(userId_).RegisterWindowManagerAgent(
-        WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_FOCUS, focusChangedListenerAgentBack);
-    {
-        std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-        if (ret != WMError::WM_OK) {
-            if (recoverableOnFault) {
-                TLOGW(WmsLogTag::WMS_FOCUS, "sceneboard fault, activate the fallback solution");
-                WindowAdapter::GetInstance(userId_).RegisterWindowManagerAgentWhenSCBFault(
-                    WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_FOCUS, pImpl_->focusChangedListenerAgent_);
-                ret = WMError::WM_OK;
-            } else {
-                TLOGE(WmsLogTag::WMS_FOCUS, "RegisterWindowManagerAgent failed!");
-                pImpl_->focusChangedListenerAgent_ = nullptr;
-            }
-        }
-        if (ret == WMError::WM_OK) {
-            auto iter = std::find(
-                pImpl_->focusChangedListeners_.begin(), pImpl_->focusChangedListeners_.end(), listener);
-            if (iter != pImpl_->focusChangedListeners_.end()) {
-                TLOGW(WmsLogTag::WMS_FOCUS, "Listener is already registered.");
-                return WMError::WM_OK;
-            }
-            pImpl_->focusChangedListeners_.push_back(listener);
-        }
+    ret = WindowAdapter::GetInstance(userId_).RegisterWindowManagerAgent(agentType, pImpl_->focusChangedListenerAgent_);
+    if (ret != WMError::WM_OK) {
+        ActiveFaultAgentReregister(agentType, pImpl_->focusChangedListenerAgent_, ret);
+    }
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_FOCUS, "register failed");
+        pImpl_->focusChangedListenerAgent_ = nullptr;
+        return ret;
+    }
+    auto iter = std::find(pImpl_->focusChangedListeners_.begin(), pImpl_->focusChangedListeners_.end(), listener);
+    if (iter == pImpl_->focusChangedListeners_.end()) {
+        pImpl_->focusChangedListeners_.push_back(listener);
     }
     return ret;
 }
