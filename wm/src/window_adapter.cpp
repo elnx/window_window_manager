@@ -652,7 +652,7 @@ void WindowAdapter::ReregisterWindowManagerAgent()
     {
         std::lock_guard<std::mutex> lock(wmAgentMapMutex_);
         for (const auto& [type, agents] : windowManagerAgentMap_) {
-            TLOGI(WmsLogTag::WMS_RECOVER, "agent type: %{public}u, size: %{public}lu", type, agents.size());
+            TLOGI(WmsLogTag::WMS_RECOVER, "agent type: %{public}u, size: %{public}zu", type, agents.size());
             for (auto& agent : agents) {
                 agentsToRegister.emplace_back(type, agent);
             }
