@@ -179,15 +179,14 @@ WMError WindowAdapter::RegisterWindowManagerAgent(WindowManagerAgentType type,
     auto wmsProxy = GetWindowManagerServiceProxy();
     CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
 
-    {
-        std::lock_guard<std::mutex> lock(mutex_);
-        if (windowManagerAgentMap_.find(type) == windowManagerAgentMap_.end()) {
-            windowManagerAgentMap_[type] = std::set<sptr<IWindowManagerAgent>>();
-        }
+    auto ret = wmsProxy->RegisterWindowManagerAgent(type, windowManagerAgent);
+    if (ret == WMError::WM_OK) {
+        std::lock_guard<std::mutex> lock(wmAgentMapMutex_);
         windowManagerAgentMap_[type].insert(windowManagerAgent);
+    } else {
+        TLOGE(WmsLogTag::WMS_SCB, "failed due to proxy, type: %{public}d", type);
     }
-
-    return wmsProxy->RegisterWindowManagerAgent(type, windowManagerAgent);
+    return ret;
 }
 
 void WindowAdapter::RegisterWindowManagerAgentWhenSCBFault(WindowManagerAgentType type,
