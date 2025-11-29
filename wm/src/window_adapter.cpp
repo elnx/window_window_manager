@@ -256,7 +256,7 @@ WMError WindowAdapter::UnregisterWindowPropertyChangeAgent(WindowInfoKey windowI
     interestedFlags_ &= ~interestInfo;
 
     WindowManagerAgentType type = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_PROPERTY;
-    std::lock_guard<std::mutex> lock(mutex_);
+    std::lock_guard<std::mutex> lock(wmAgentMapMutex_);
     if (windowManagerAgentMap_.find(type) == windowManagerAgentMap_.end()) {
         TLOGW(WmsLogTag::WMS_ATTRIBUTE, "WINDOW_MANAGER_AGENT_TYPE_PROPERTY not found");
         return ret;
@@ -645,67 +645,54 @@ WMError  WindowAdapter::RecoverWindowPropertyChangeFlag()
 
 void WindowAdapter::ReregisterWindowManagerAgent()
 {
+    auto wmsProxy = GetWindowManagerServiceProxy();
+    CHECK_PROXY_RETURN_IF_NULL(wmsProxy);
+
+    std::vector<std::pair<WindowManagerAgentType, sptr<IWindowManagerAgent>>> agentsToRegister;
     {
-        std::lock_guard<std::mutex> lock(mutex_);
-        if (!windowManagerServiceProxy_ || !windowManagerServiceProxy_->AsObject()) {
-            TLOGE(WmsLogTag::WMS_RECOVER, "proxy is null");
-            return;
-        }
-        for (const auto& it : windowManagerAgentMap_) {
-            TLOGI(WmsLogTag::WMS_RECOVER, "Window manager agent type=%{public}" PRIu32 ", size=%{public}" PRIu64,
-                it.first, static_cast<uint64_t>(it.second.size()));
-            for (auto& agent : it.second) {
-                if (windowManagerServiceProxy_->RegisterWindowManagerAgent(it.first, agent) != WMError::WM_OK) {
-                    TLOGE(WmsLogTag::WMS_RECOVER, "failed");
-                }
+        std::lock_guard<std::mutex> lock(wmAgentMapMutex_);
+        for (const auto& [type, agents] : windowManagerAgentMap_) {
+            TLOGI(WmsLogTag::WMS_RECOVER, "agent type: %{public}u, size: %{public}lu", type, agents.size());
+            for (auto& agent : agents) {
+                agentsToRegister.emplace_back(type, agent);
             }
+        }
+    }
+    for (const auto& [type, agent] : agentsToRegister) {
+        if (wmsProxy->RegisterWindowManagerAgent(type, agent) != WMError::WM_OK) {
+            TLOGE(WmsLogTag::WMS_RECOVER, "register failed due to wms proxy, type: %{public}" PRIu32, type);
         }
     }
     // Note: Recover the listener that was registered during the SCB failure.
-    ReregisterWindowManagerFaultAgent();
+    ReregisterWindowManagerFaultAgent(wmsProxy);
 }
 
-void WindowAdapter::ReregisterWindowManagerFaultAgent()
+void WindowAdapter::ReregisterWindowManagerFaultAgent(const sptr<IWindowManager>& proxy)
 {
-    sptr<IWindowManager> proxy = nullptr;
-    {
-        std::lock_guard<std::mutex> lock(mutex_);
-        if (!windowManagerServiceProxy_ || !windowManagerServiceProxy_->AsObject()) {
-            TLOGE(WmsLogTag::WMS_RECOVER, "proxy is null");
-            return;
-        }
-        proxy = windowManagerServiceProxy_;
+    if (!proxy) {
+        TLOGE(WmsLogTag::WMS_RECOVER, "proxy is null");
+        return;
     }
-    std::map<WindowManagerAgentType, std::set<sptr<IWindowManagerAgent>>> tempMap;
     {
-        std::lock_guard<std::mutex> lock(windowManagerAgentFaultMapMutex_);
+        std::lock_guard<std::mutex> lock(wmAgentMapMutex_);
         if (windowManagerAgentFaultMap_.empty()) {
+            TLOGI(WmsLogTag::WMS_RECOVER, "no fault agent");
             return;
         }
-        tempMap = windowManagerAgentFaultMap_;
-        windowManagerAgentFaultMap_.clear();
-    }
-    TLOGI(WmsLogTag::WMS_RECOVER, "begin Re-register failure agent");
-    for (const auto& it : tempMap) {
-        TLOGI(WmsLogTag::WMS_RECOVER, "agent type: %{public}" PRIu32 ", size=%{public}zu",
-            it.first, it.second.size());
-        for (auto& agent : it.second) {
-            if (proxy->RegisterWindowManagerAgent(it.first, agent) != WMError::WM_OK) {
-                TLOGW(WmsLogTag::WMS_RECOVER, "register agent failed");
+        TLOGI(WmsLogTag::WMS_RECOVER, "begin Re-register fault agent");
+        for (auto& [type, faultAgents] : windowManagerAgentFaultMap_) {
+            TLOGI(WmsLogTag::WMS_RECOVER, "agent type: %{public}" PRIu32 ", size: %{public}zu",
+                type, faultAgents.size());
+            for (auto it = faultAgents.begin(); it != faultAgents.end();) {
+                if (proxy->RegisterWindowManagerAgent(type, *it) == WMError::WM_OK) {
+                    // Re-register success, move agent from fault map to normal.
+                    windowManagerAgentMap_[type].insert(*it);
+                    it = faultAgents.erase(it);
+                } else {
+                    TLOGE(WmsLogTag::WMS_RECOVER, "Re-register agent failed");
+                    ++it;
+                }
             }
-        }
-    }
-
-    // After register successfully, add the listener from fault agentMap to the normal agentMap.
-    std::lock_guard<std::mutex> lock(mutex_);
-    for (auto& pair : tempMap) {
-        auto key = pair.first;
-        auto& agentSet = pair.second;
-        auto it = windowManagerAgentMap_.find(key);
-        if (it != windowManagerAgentMap_.end()) {
-            it->second.insert(std::make_move_iterator(agentSet.begin()), std::make_move_iterator(agentSet.end()));
-        } else {
-            windowManagerAgentMap_.insert({ key, std::move(agentSet) });
         }
     }
     TLOGI(WmsLogTag::WMS_RECOVER, "end");
