@@ -288,7 +288,7 @@ private:
     std::mutex effectMutex_;
     std::map<int32_t, UIEffectRecoverCallbackFunc> uiEffectRecoverCallbackFuncMap_;
 
-    // Note: Currently, sptr does not support unordered_map<T, unordered_set<T>>.
+    // Note: Currently, sptr does not support unordered_map<T, unordered_set<sptr<T>>>.
     std::map<WindowManagerAgentType, std::set<sptr<IWindowManagerAgent>>> windowManagerAgentMap_;
     std::map<WindowManagerAgentType, std::set<sptr<IWindowManagerAgent>>> windowManagerAgentFaultMap_;
     std::mutex wmAgentMapMutex_;
