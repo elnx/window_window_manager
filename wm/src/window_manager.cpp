@@ -697,25 +697,31 @@ WMError WindowManager::RegisterFocusChangedListener(const sptr<IFocusChangedList
         TLOGE(WmsLogTag::WMS_FOCUS, "listener is null");
         return WMError::WM_ERROR_NULLPTR;
     }
+
     WMError ret;
     auto agentType = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_FOCUS;
+    sptr<WindowManagerAgent> tempAgent = nullptr; // for avoid holding locks to send ipc
+    {
+        std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
+        if (pImpl_->focusChangedListenerAgent_ == nullptr) {
+            pImpl_->focusChangedListenerAgent_ = sptr<WindowManagerAgent>::MakeSptr();
+        }
+        tempAgent = pImpl_->focusChangedListenerAgent_;
+    }
+    ret = WindowAdapter::GetInstance(userId_).RegisterWindowManagerAgent(agentType, tempAgent);
+    if (ret != WMError::WM_OK) {
+        ActiveFaultAgentReregister(agentType, tempAgent, ret);
+    }
 
-    std::lock_guard<std::recursive_mutex> lock(pImpl_->mutex_);
-    if (pImpl_->focusChangedListenerAgent_ == nullptr) {
-        pImpl_->focusChangedListenerAgent_ = sptr<WindowManagerAgent>::MakeSptr();
-    }
-    ret = WindowAdapter::GetInstance(userId_).RegisterWindowManagerAgent(agentType, pImpl_->focusChangedListenerAgent_);
-    if (ret != WMError::WM_OK) {
-        ActiveFaultAgentReregister(agentType, pImpl_->focusChangedListenerAgent_, ret);
-    }
-    if (ret != WMError::WM_OK) {
+    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
+    if (ret == WMError::WM_OK) {
+        auto iter = std::find(pImpl_->focusChangedListeners_.begin(), pImpl_->focusChangedListeners_.end(), listener);
+        if (iter == pImpl_->focusChangedListeners_.end()) {
+            pImpl_->focusChangedListeners_.push_back(listener);
+        }
+    } else {
         TLOGE(WmsLogTag::WMS_FOCUS, "register failed");
         pImpl_->focusChangedListenerAgent_ = nullptr;
-        return ret;
-    }
-    auto iter = std::find(pImpl_->focusChangedListeners_.begin(), pImpl_->focusChangedListeners_.end(), listener);
-    if (iter == pImpl_->focusChangedListeners_.end()) {
-        pImpl_->focusChangedListeners_.push_back(listener);
     }
     return ret;
 }
