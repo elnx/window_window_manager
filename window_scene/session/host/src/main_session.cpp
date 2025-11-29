@@ -290,32 +290,18 @@ WSError MainSession::OnTitleAndDockHoverShowChange(bool isTitleHoverShown, bool 
 WSError MainSession::OnRestoreMainWindow()
 {
     bool isAppSupportPhoneInPc = GetSessionProperty()->GetIsAppSupportPhoneInPc();
-    int32_t callingPid = IPCSkeleton::GetCallingPid();
-    uint32_t callingToken = IPCSkeleton::GetCallingTokenID();
-    std::string appInstanceKey = GetSessionProperty()->GetAppInstanceKey();
-    bool isAppBoundSystemTray = (SceneSession::isAppBoundSystemTrayCallback_ &&
-                                SceneSession::isAppBoundSystemTrayCallback_(callingPid, callingToken, appInstanceKey));
-    TLOGI(WmsLogTag::WMS_MAIN,
-        "isAppSupportPhoneInPc: %{public}d callingPid: %{public}d callingTokenId: %{public}u appInstanceKey: "
-        "%{public}s isAppBoundSystemTray: %{public}d",
-        isAppSupportPhoneInPc,
-        callingPid,
-        callingToken,
-        appInstanceKey.c_str(),
-        isAppBoundSystemTray);
-    // check if the application is bound to the system tray
-    if (isAppSupportPhoneInPc && !isAppBoundSystemTray) {
+    if (isAppSupportPhoneInPc && !IsSessionBoundedSystemTray()) {
         TLOGE(WmsLogTag::WMS_LAYOUT_PC, "The application is not bound to the system tray.");
         return WSError::WS_ERROR_INVALID_CALLING;
     }
-    PostTask([weakThis = wptr(this), isAppSupportPhoneInPc, callingPid, callingToken] {
+    PostTask([weakThis = wptr(this)] {
         auto session = weakThis.promote();
         if (!session) {
             TLOGNE(WmsLogTag::WMS_LAYOUT_PC, "session is null");
             return;
         }
         if (session->onRestoreMainWindowFunc_) {
-            session->onRestoreMainWindowFunc_(isAppSupportPhoneInPc, callingPid, callingToken);
+            session->onRestoreMainWindowFunc_();
         }
     }, __func__);
     return WSError::WS_OK;
@@ -653,5 +639,17 @@ bool MainSession::RestoreAspectRatio(float ratio)
         moveDragController_->SetAspectRatio(ratio);
     }
     return true;
+}
+
+bool MainSession::IsSessionBoundedSystemTray() const
+{
+    int32_t callingPid = IPCSkeleton::GetCallingPid();
+    uint32_t callingToken = IPCSkeleton::GetCallingTokenID();
+    std::string appInstanceKey = GetSessionProperty()->GetAppInstanceKey();
+    TLOGI(WmsLogTag::WMS_MAIN,
+        "callingPid: %{public}d callingTokenId: %{public}u appInstanceKey: %{public}s",
+        callingPid, callingToken, appInstanceKey.c_str());
+    return (isSessionBoundedSystemTrayCallback_ &&
+        isSessionBoundedSystemTrayCallback_(callingPid, callingToken, appInstanceKey));
 }
 } // namespace OHOS::Rosen

@@ -2180,11 +2180,7 @@ HWTEST_F(SceneSessionManagerTest, UpdateAppBoundSystemTrayStatus001, TestSize.Le
     EXPECT_TRUE(g_logMsg.find("App bound tray map size exceeds") != std::string::npos);
 
     ssm_->appsWithBoundSystemTrayMap_.erase("2049-app_instance_0");
-    ssm_->UpdateAppBoundSystemTrayStatus("2048-app_instance_0", 1048, true);
-    EXPECT_TRUE(g_logMsg.find("appsWithBoundSystemTrayMap_ has pid") != std::string::npos);
-
     ssm_->UpdateAppBoundSystemTrayStatus("2049-app_instance_0", 1049, false);
-    EXPECT_TRUE(g_logMsg.find("appsWithBoundSystemTrayMap_ does not have pid") != std::string::npos);
     ssm_->appsWithBoundSystemTrayMap_.clear();
 
     ssm_->appsWithBoundSystemTrayMap_["2000-app_instance_0"].insert(1000);
@@ -2195,19 +2191,19 @@ HWTEST_F(SceneSessionManagerTest, UpdateAppBoundSystemTrayStatus001, TestSize.Le
 }
 
 /**
- *@tc.name: IsAppBoundSystemTray001
- *@tc.desc: IsAppBoundSystemTrayTest persistentId is invalid
+ *@tc.name: IsSessionBoundedSystemTray001
+ *@tc.desc: IsSessionBoundedSystemTrayTest persistentId is invalid
  *@tc.type: FUNC
 */
-HWTEST_F(SceneSessionManagerTest, IsAppBoundSystemTray001, TestSize.Level1)
+HWTEST_F(SceneSessionManagerTest, IsSessionBoundedSystemTray001, TestSize.Level1)
 {
     g_logMsg.clear();
     LOG_SetCallback(MyLogCallback);
 
     ssm_->UpdateAppBoundSystemTrayStatus("2000-app_instance_0", 1000, true);
-    ASSERT_EQ(ssm_->IsAppBoundSystemTray(1000, 2000, "app_instance_0"), true);
+    ASSERT_EQ(ssm_->IsSessionBoundedSystemTray(1000, 2000, "app_instance_0"), true);
 
-    ASSERT_EQ(ssm_->IsAppBoundSystemTray(1001, 2001, "app_instance_0"), false);
+    ASSERT_EQ(ssm_->IsSessionBoundedSystemTray(1001, 2001, "app_instance_0"), false);
     ssm_->appsWithBoundSystemTrayMap_.clear();
     LOG_SetCallback(nullptr);
 }

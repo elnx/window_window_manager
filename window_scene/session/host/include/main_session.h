@@ -99,6 +99,8 @@ private:
 
     NotifySessionLockStateChangeCallback onSessionLockStateChangeCallback_;
     bool isLockedState_ = false;
+    bool IsSessionBoundedSystemTray() const;
+    
     /*
      * Window Layout
      */
