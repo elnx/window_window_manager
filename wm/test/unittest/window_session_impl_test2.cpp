@@ -1847,7 +1847,28 @@ HWTEST_F(WindowSessionImplTest2, SetDragKeyFramePolicy, TestSize.Level1)
     sptr<SessionMocker> hostSession = sptr<SessionMocker>::MakeSptr(sessionInfo);
     window->hostSession_ = hostSession;
     KeyFramePolicy keyFramePolicy;
+    // phone
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
+    ASSERT_EQ(window->StartMoveWindow(), WMError::WM_OK);
+    // pad
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::PAD_WINDOW;
+    ASSERT_EQ(window->StartMoveWindow(), WMError::WM_OK);
+    // other
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::INVALID_WINDOW;
+    ASSERT_EQ(window->StartMoveWindow(), WMError::WM_ERROR_DEVICE_NOT_SUPPORT);   
+    // pc
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
+    // subWindow
+    window->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    ASSERT_EQ(window->SetDragKeyFramePolicy(keyFramePolicy), WMError::WM_ERROR_INVALID_CALLING);
+    // mainWindow
+    window->property_->type_ = WindowType::WINDOW_TYPE_APP_MAIN_WINDOW;
     ASSERT_EQ(window->SetDragKeyFramePolicy(keyFramePolicy), WMError::WM_OK);
+    // invalid id
+    window->property_->SetPersistentId(0);
+    ASSERT_EQ(window->SetDragKeyFramePolicy(keyFramePolicy), WMError::WM_ERROR_INVALID_WINDOW);
+    // invalid session
+    window->property_->SetPersistentId(1);
     window->hostSession_ = nullptr;
     ASSERT_EQ(window->SetDragKeyFramePolicy(keyFramePolicy), WMError::WM_ERROR_NULLPTR);
 }
