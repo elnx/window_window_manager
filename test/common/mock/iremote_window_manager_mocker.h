@@ -31,8 +31,8 @@ public:
     ~IRemoteWindowManagerMocker() = default;
 
     // virtual (func) = 0 in IWindowManager
-    MOCK_METHOD(WMError, CreateWindow, (sptr<IWindow>& window, sptr<WindowProperty>& property, const std::shared_ptr<RSSurfaceNode>& surfaceNode,
-        uint32_t& windowId, sptr<IRemoteObject> token), (override));
+    MOCK_METHOD(WMError, CreateWindow, (sptr<IWindow>&, sptr<WindowProperty>&, const std::shared_ptr<RSSurfaceNode>&,
+        uint32_t&, sptr<IRemoteObject>), (override));
     MOCK_METHOD(WMError, AddWindow, (sptr<WindowProperty>& property), (override));
     MOCK_METHOD(WMError, RemoveWindow, (uint32_t windowId, bool isFromInnerkits), (override));
     MOCK_METHOD(WMError, DestroyWindow, (uint32_t, bool), (override));
@@ -50,11 +50,12 @@ public:
     MOCK_METHOD(WMError, UpdateProperty, (sptr<WindowProperty>&, PropertyChangeAction, bool), (override));
     MOCK_METHOD(WMError, SetWindowGravity, (uint32_t windowId, WindowGravity gravity, uint32_t percent), (override));
     MOCK_METHOD(WMError, GetAccessibilityWindowInfo, (std::vector<sptr<AccessibilityWindowInfo>>& infos), (override));
-    MOCK_METHOD(WMError, GetUnreliableWindowInfo, (int32_t windowId, std::vector<sptr<UnreliableWindowInfo>>& infos), (override));
+    MOCK_METHOD(WMError, GetUnreliableWindowInfo, (int32_t, std::vector<sptr<UnreliableWindowInfo>>&), (override));
     MOCK_METHOD(WMError, GetVisibilityWindowInfo, (std::vector<sptr<WindowVisibilityInfo>>& infos), (override));
-    MOCK_METHOD(WMError, SetWindowAnimationController, (const sptr<RSIWindowAnimationController>& controller), (override));
+    MOCK_METHOD(WMError, SetWindowAnimationController, (const sptr<RSIWindowAnimationController>&), (override));
     MOCK_METHOD(WMError, GetSystemConfig, (SystemConfig& systemConfig), (override));
-    MOCK_METHOD(WMError, NotifyWindowTransition, (sptr<WindowTransitionInfo>&, sptr<WindowTransitionInfo>&, bool), (override));
+    MOCK_METHOD(WMError, NotifyWindowTransition, (sptr<WindowTransitionInfo>&, sptr<WindowTransitionInfo>&,
+        bool), (override));
     MOCK_METHOD(WMError, GetModeChangeHotZones, (DisplayId displayId, ModeChangeHotZones& hotZones), (override));
     MOCK_METHOD(WMError, UpdateAvoidAreaListener, (uint32_t windowId, bool haveListener), (override));
     MOCK_METHOD(WMError, UpdateRsTree, (uint32_t windowId, bool isAdd), (override));
@@ -68,7 +69,8 @@ public:
     MOCK_METHOD(void, SetMaximizeMode, (MaximizeMode maximizeMode), (override));
     MOCK_METHOD(MaximizeMode, GetMaximizeMode, (), (override));
     MOCK_METHOD(void, GetFocusWindowInfo, (FocusChangeInfo&, DisplayId), (override));
-    MOCK_METHOD(void, MinimizeWindowsByLauncher, (std::vector<uint32_t> windowIds, bool isAnimated, sptr<RSIWindowAnimationFinishedCallback>& finishCallback), (override));
+    MOCK_METHOD(void, MinimizeWindowsByLauncher, (std::vector<uint32_t> windowIds, bool isAnimated,
+        sptr<RSIWindowAnimationFinishedCallback>& finishCallback), (override));
     MOCK_METHOD(void, SetAnchorAndScale, (int32_t x, int32_t y, float scale), (override));
     MOCK_METHOD(void, SetAnchorOffset, (int32_t deltaX, int32_t deltaY), (override));
     MOCK_METHOD(void, OffWindowZoom, (), (override));
