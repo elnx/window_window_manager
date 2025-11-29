@@ -127,7 +127,7 @@ HWTEST_F(SceneSessionManagerTest, IsPcSceneSessionLifecycle3, Function | SmallTe
 
 /**
  * @tc.name: InitUserInfo
- * @tc.desc: SceneSesionManager init user info
+ * @tc.desc: SceneSessionManager init user info
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, InitUserInfo, Function | SmallTest | Level3)

@@ -444,10 +444,10 @@ void SceneInputManager::NotifyMMIWindowPidChange(const sptr<SceneSession>& scene
     }
 }
 
-void SceneInputManager::NotifyWindowInfoChangeFromSession(const sptr<SceneSession>& sceneSesion)
+void SceneInputManager::NotifyWindowInfoChangeFromSession(const sptr<SceneSession>& sceneSession)
 {
     if (sceneSessionDirty_) {
-        sceneSessionDirty_->NotifyWindowInfoChange(sceneSesion, WindowUpdateType::WINDOW_UPDATE_PROPERTY);
+        sceneSessionDirty_->NotifyWindowInfoChange(sceneSession, WindowUpdateType::WINDOW_UPDATE_PROPERTY);
     } else {
         TLOGD(WmsLogTag::WMS_EVENT, "sceneSessionDirty is nullptr");
     }

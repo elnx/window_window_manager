@@ -44,7 +44,7 @@ void SessionManagerAgentControllerTest::TearDown() {}
 
 /**
  * @tc.name: RegisterWindowManagerAgent
- * @tc.desc: SesionManagerAgentController rigister window manager agent
+ * @tc.desc: SessionManagerAgentController rigister window manager agent
  * @tc.type: FUNC
  */
 HWTEST_F(SessionManagerAgentControllerTest, RegisterWindowManagerAgent, TestSize.Level1)

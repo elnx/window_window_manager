@@ -2455,7 +2455,7 @@ void SceneSessionManager::CreateKeyboardPanelSession(sptr<SceneSession> keyboard
     /*
      * Only 2 scenarios of panelSession is nullptr:
      * 1: neither keyboard panel session nor system keyboard panel session is created.
-     * 2: a panel session has been created already, but it's isSystemKeyboard is not match with the keyboardSesion's
+     * 2: a panel session has been created already, but it's isSystemKeyboard is not match with the keyboardSession's
      */
     if (panelSession == nullptr) {
         if (panelVec.size() >= 2) { // 2 is max number of keyboard panel, one input method and one system keyboard
@@ -12382,10 +12382,10 @@ WSError SceneSessionManager::PendingSessionToBackground(const sptr<IRemoteObject
     return taskScheduler_->PostSyncTask([this, &token, params] {
         sptr<SceneSession> session = nullptr;
         if (params.persistentId > INVALID_SESSION_ID) {
-            TLOGNI(WmsLogTag::WMS_LIFE, "Find scene sesion by persistentId: %{public}d", params.persistentId);
+            TLOGNI(WmsLogTag::WMS_LIFE, "Find scene session by persistentId: %{public}d", params.persistentId);
             session = GetSceneSession(params.persistentId);
         } else if (token != nullptr) {
-            TLOGNI(WmsLogTag::WMS_LIFE, "Find scene sesion by token");
+            TLOGNI(WmsLogTag::WMS_LIFE, "Find scene session by token");
             session = FindSessionByToken(token);
         }
         if (session == nullptr) {

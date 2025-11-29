@@ -125,7 +125,7 @@ int32_t SceneSessionManagerTest::GetTaskCount(sptr<SceneSession>& session)
 namespace {
 /**
  * @tc.name: SetBrightness
- * @tc.desc: ScreenSesionManager set session brightness
+ * @tc.desc: ScreenSessionManager set session brightness
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, SetBrightness, TestSize.Level1)
@@ -186,7 +186,7 @@ HWTEST_F(SceneSessionManagerTest, GerPrivacyBundleListTwoWindow, TestSize.Level1
 
 /**
  * @tc.name: SetWindowFlags01
- * @tc.desc: SceneSesionManager set window flags
+ * @tc.desc: SceneSessionManager set window flags
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, SetWindowFlags01, TestSize.Level1)
@@ -203,7 +203,7 @@ HWTEST_F(SceneSessionManagerTest, SetWindowFlags01, TestSize.Level1)
 
 /**
  * @tc.name: SetWindowFlags02
- * @tc.desc: SceneSesionManager set window flags
+ * @tc.desc: SceneSessionManager set window flags
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, SetWindowFlags02, TestSize.Level1)
@@ -220,7 +220,7 @@ HWTEST_F(SceneSessionManagerTest, SetWindowFlags02, TestSize.Level1)
 
 /**
  * @tc.name: SetWindowFlags03
- * @tc.desc: SceneSesionManager set window flags
+ * @tc.desc: SceneSessionManager set window flags
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, SetWindowFlags03, TestSize.Level1)
@@ -238,7 +238,7 @@ HWTEST_F(SceneSessionManagerTest, SetWindowFlags03, TestSize.Level1)
 
 /**
  * @tc.name: NotifyWaterMarkFlagChangedResult
- * @tc.desc: SceneSesionManager notify water mark flag changed result
+ * @tc.desc: SceneSessionManager notify water mark flag changed result
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, NotifyWaterMarkFlagChangedResult, TestSize.Level1)
@@ -255,7 +255,7 @@ HWTEST_F(SceneSessionManagerTest, NotifyWaterMarkFlagChangedResult, TestSize.Lev
 
 /**
  * @tc.name: IsValidSessionIds
- * @tc.desc: SceneSesionManager is valid session id
+ * @tc.desc: SceneSessionManager is valid session id
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, IsValidSessionIds, TestSize.Level1)
@@ -268,7 +268,7 @@ HWTEST_F(SceneSessionManagerTest, IsValidSessionIds, TestSize.Level1)
 
 /**
  * @tc.name: UnRegisterSessionListener
- * @tc.desc: SceneSesionManager un register session listener
+ * @tc.desc: SceneSessionManager un register session listener
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, UnRegisterSessionListener, TestSize.Level1)
@@ -282,7 +282,7 @@ HWTEST_F(SceneSessionManagerTest, UnRegisterSessionListener, TestSize.Level1)
 
 /**
  * @tc.name: GetSessionInfos01
- * @tc.desc: SceneSesionManager get session infos
+ * @tc.desc: SceneSessionManager get session infos
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, GetSessionInfos01, TestSize.Level1)
@@ -302,7 +302,7 @@ HWTEST_F(SceneSessionManagerTest, GetSessionInfos01, TestSize.Level1)
 
 /**
  * @tc.name: GetSessionInfos02
- * @tc.desc: SceneSesionManager get session infos
+ * @tc.desc: SceneSessionManager get session infos
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, GetSessionInfos02, TestSize.Level1)
@@ -323,7 +323,7 @@ HWTEST_F(SceneSessionManagerTest, GetSessionInfos02, TestSize.Level1)
 
 /**
  * @tc.name: GetUnreliableWindowInfo
- * @tc.desc: SceneSesionManager get unreliable window info
+ * @tc.desc: SceneSessionManager get unreliable window info
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, GetUnreliableWindowInfo, TestSize.Level1)
@@ -336,7 +336,7 @@ HWTEST_F(SceneSessionManagerTest, GetUnreliableWindowInfo, TestSize.Level1)
 
 /**
  * @tc.name: GetMainWindowStatesByPid
- * @tc.desc: SceneSesionManager get main window states
+ * @tc.desc: SceneSessionManager get main window states
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, GetMainWindowStatesByPid, TestSize.Level1)
@@ -362,7 +362,7 @@ HWTEST_F(SceneSessionManagerTest, CheckIsRemote01, TestSize.Level1)
 
 /**
  * @tc.name: CheckIsRemote02
- * @tc.desc: SceneSesionManager check is remote
+ * @tc.desc: SceneSessionManager check is remote
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, CheckIsRemote02, TestSize.Level1)
@@ -375,7 +375,7 @@ HWTEST_F(SceneSessionManagerTest, CheckIsRemote02, TestSize.Level1)
 
 /**
  * @tc.name: AnonymizeDeviceId01
- * @tc.desc: SceneSesionManager anonymize deviceId
+ * @tc.desc: SceneSessionManager anonymize deviceId
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, AnonymizeDeviceId01, TestSize.Level1)
@@ -387,7 +387,7 @@ HWTEST_F(SceneSessionManagerTest, AnonymizeDeviceId01, TestSize.Level1)
 
 /**
  * @tc.name: AnonymizeDeviceId02
- * @tc.desc: SceneSesionManager anonymize deviceId
+ * @tc.desc: SceneSessionManager anonymize deviceId
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, AnonymizeDeviceId02, TestSize.Level1)
@@ -400,7 +400,7 @@ HWTEST_F(SceneSessionManagerTest, AnonymizeDeviceId02, TestSize.Level1)
 
 /**
  * @tc.name: TerminateSessionNew01
- * @tc.desc: SceneSesionManager terminate session new
+ * @tc.desc: SceneSessionManager terminate session new
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, TerminateSessionNew01, TestSize.Level1)
@@ -413,7 +413,7 @@ HWTEST_F(SceneSessionManagerTest, TerminateSessionNew01, TestSize.Level1)
 
 /**
  * @tc.name: TerminateSessionNew02
- * @tc.desc: SceneSesionManager terminate session new
+ * @tc.desc: SceneSessionManager terminate session new
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, TerminateSessionNew, TestSize.Level1)
@@ -426,7 +426,7 @@ HWTEST_F(SceneSessionManagerTest, TerminateSessionNew, TestSize.Level1)
 
 /**
  * @tc.name: RegisterSessionListener01
- * @tc.desc: SceneSesionManager register session listener
+ * @tc.desc: SceneSessionManager register session listener
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, RegisterSessionListener01, TestSize.Level1)
@@ -488,7 +488,7 @@ HWTEST_F(SceneSessionManagerTest, ClearDisplayStatusBarTemporarilyFlags03, TestS
 
 /**
  * @tc.name: RequestSceneSessionByCall01
- * @tc.desc: SceneSesionManager request scene session by call
+ * @tc.desc: SceneSessionManager request scene session by call
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, RequestSceneSessionByCall01, TestSize.Level1)
@@ -500,7 +500,7 @@ HWTEST_F(SceneSessionManagerTest, RequestSceneSessionByCall01, TestSize.Level1)
 
 /**
  * @tc.name: RequestSceneSessionByCall02
- * @tc.desc: SceneSesionManager request scene session by call
+ * @tc.desc: SceneSessionManager request scene session by call
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, RequestSceneSessionByCall02, TestSize.Level1)
@@ -515,7 +515,7 @@ HWTEST_F(SceneSessionManagerTest, RequestSceneSessionByCall02, TestSize.Level1)
 
 /**
  * @tc.name: StartAbilityBySpecified
- * @tc.desc: SceneSesionManager start ability by specified
+ * @tc.desc: SceneSessionManager start ability by specified
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, StartAbilityBySpecified, TestSize.Level1)
@@ -536,7 +536,7 @@ HWTEST_F(SceneSessionManagerTest, StartAbilityBySpecified, TestSize.Level1)
 
 /**
  * @tc.name: FindMainWindowWithToken01
- * @tc.desc: SceneSesionManager find main window with token
+ * @tc.desc: SceneSessionManager find main window with token
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, FindMainWindowWithToken01, TestSize.Level1)
@@ -552,7 +552,7 @@ HWTEST_F(SceneSessionManagerTest, FindMainWindowWithToken01, TestSize.Level1)
 
 /**
  * @tc.name: FindMainWindowWithToken02
- * @tc.desc: SceneSesionManager find main window with token
+ * @tc.desc: SceneSessionManager find main window with token
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, FindMainWindowWithToken02, TestSize.Level1)
@@ -570,7 +570,7 @@ HWTEST_F(SceneSessionManagerTest, FindMainWindowWithToken02, TestSize.Level1)
 
 /**
  * @tc.name: FindMainWindowWithToken03
- * @tc.desc: SceneSesionManager find main window with token
+ * @tc.desc: SceneSessionManager find main window with token
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, FindMainWindowWithToken03, TestSize.Level1)
@@ -595,7 +595,7 @@ HWTEST_F(SceneSessionManagerTest, FindMainWindowWithToken03, TestSize.Level1)
 
 /**
  * @tc.name: UpdateParentSessionForDialog001
- * @tc.desc: SceneSesionManager update parent session for dialog
+ * @tc.desc: SceneSessionManager update parent session for dialog
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, UpdateParentSessionForDialog001, TestSize.Level1)
@@ -646,7 +646,7 @@ HWTEST_F(SceneSessionManagerTest, IsFreeMultiWindow, TestSize.Level1)
 
 /**
  * @tc.name: MoveSessionsToBackground01
- * @tc.desc: SceneSesionManager move sessions to background
+ * @tc.desc: SceneSessionManager move sessions to background
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, MoveSessionsToBackground01, TestSize.Level1)
@@ -659,7 +659,7 @@ HWTEST_F(SceneSessionManagerTest, MoveSessionsToBackground01, TestSize.Level1)
 
 /**
  * @tc.name: MoveSessionsToBackground02
- * @tc.desc: SceneSesionManager move sessions to background
+ * @tc.desc: SceneSessionManager move sessions to background
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, MoveSessionsToBackground02, TestSize.Level1)
@@ -674,7 +674,7 @@ HWTEST_F(SceneSessionManagerTest, MoveSessionsToBackground02, TestSize.Level1)
 
 /**
  * @tc.name: ClearAllCollaboratorSessions
- * @tc.desc: SceneSesionManager clear all collaborator sessions
+ * @tc.desc: SceneSessionManager clear all collaborator sessions
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, ClearAllCollaboratorSessions, TestSize.Level1)
@@ -701,7 +701,7 @@ HWTEST_F(SceneSessionManagerTest, ClearAllCollaboratorSessions, TestSize.Level1)
 
 /**
  * @tc.name: ClearAllCollaboratorSessions02
- * @tc.desc: SceneSesionManager clear all collaborator sessions
+ * @tc.desc: SceneSessionManager clear all collaborator sessions
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, ClearAllCollaboratorSessions02, TestSize.Level1)
@@ -728,7 +728,7 @@ HWTEST_F(SceneSessionManagerTest, ClearAllCollaboratorSessions02, TestSize.Level
 
 /**
  * @tc.name: ClearAllCollaboratorSessions03
- * @tc.desc: SceneSesionManager clear all collaborator sessions
+ * @tc.desc: SceneSessionManager clear all collaborator sessions
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, ClearAllCollaboratorSessions03, TestSize.Level1)
@@ -755,7 +755,7 @@ HWTEST_F(SceneSessionManagerTest, ClearAllCollaboratorSessions03, TestSize.Level
 
 /**
  * @tc.name: MoveSessionsToForeground
- * @tc.desc: SceneSesionManager move sessions to foreground
+ * @tc.desc: SceneSessionManager move sessions to foreground
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, MoveSessionsToForeground, TestSize.Level1)
@@ -770,7 +770,7 @@ HWTEST_F(SceneSessionManagerTest, MoveSessionsToForeground, TestSize.Level1)
 
 /**
  * @tc.name: UnlockSession
- * @tc.desc: SceneSesionManager unlock session
+ * @tc.desc: SceneSessionManager unlock session
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, UnlockSession, TestSize.Level1)
@@ -853,7 +853,7 @@ HWTEST_F(SceneSessionManagerTest, UpdateTopmostProperty, TestSize.Level1)
 
 /**
  * @tc.name: UpdateSessionWindowVisibilityListener
- * @tc.desc: SceneSesionManager update window visibility listener
+ * @tc.desc: SceneSessionManager update window visibility listener
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, UpdateSessionWindowVisibilityListener, TestSize.Level1)
@@ -866,7 +866,7 @@ HWTEST_F(SceneSessionManagerTest, UpdateSessionWindowVisibilityListener, TestSiz
 
 /**
  * @tc.name: GetSessionSnapshotPixelMap01
- * @tc.desc: SceneSesionManager get session snapshot pixelmap
+ * @tc.desc: SceneSessionManager get session snapshot pixelmap
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, GetSessionSnapshotPixelMap01, TestSize.Level1)
@@ -885,7 +885,7 @@ HWTEST_F(SceneSessionManagerTest, GetSessionSnapshotPixelMap01, TestSize.Level1)
 
 /**
  * @tc.name: GetSessionSnapshotPixelMap02
- * @tc.desc: SceneSesionManager get session snapshot pixelmap
+ * @tc.desc: SceneSessionManager get session snapshot pixelmap
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, GetSessionSnapshotPixelMap02, TestSize.Level1)
@@ -917,7 +917,7 @@ HWTEST_F(SceneSessionManagerTest, GetSessionSnapshotById, TestSize.Level1)
 
 /**
  * @tc.name: GetUIContentRemoteObj
- * @tc.desc: SceneSesionManager GetUIContentRemoteObj
+ * @tc.desc: SceneSessionManager GetUIContentRemoteObj
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, GetUIContentRemoteObj, TestSize.Level1)
@@ -935,7 +935,7 @@ HWTEST_F(SceneSessionManagerTest, GetUIContentRemoteObj, TestSize.Level1)
 
 /**
  * @tc.name: CalculateCombinedExtWindowFlags
- * @tc.desc: SceneSesionManager calculate combined extension window flags
+ * @tc.desc: SceneSessionManager calculate combined extension window flags
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, CalculateCombinedExtWindowFlags, TestSize.Level1)
@@ -950,7 +950,7 @@ HWTEST_F(SceneSessionManagerTest, CalculateCombinedExtWindowFlags, TestSize.Leve
 
 /**
  * @tc.name: UpdateSpecialExtWindowFlags
- * @tc.desc: SceneSesionManager update special extension window flags
+ * @tc.desc: SceneSessionManager update special extension window flags
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, UpdateSpecialExtWindowFlags, TestSize.Level1)
@@ -968,7 +968,7 @@ HWTEST_F(SceneSessionManagerTest, UpdateSpecialExtWindowFlags, TestSize.Level1)
 
 /**
  * @tc.name: HideNonSecureFloatingWindows
- * @tc.desc: SceneSesionManager hide non-secure floating windows
+ * @tc.desc: SceneSessionManager hide non-secure floating windows
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, HideNonSecureFloatingWindows, TestSize.Level1)
@@ -1014,7 +1014,7 @@ HWTEST_F(SceneSessionManagerTest, HideNonSecureFloatingWindows, TestSize.Level1)
 
 /**
  * @tc.name: HideNonSecureSubWindows
- * @tc.desc: SceneSesionManager hide non-secure sub windows
+ * @tc.desc: SceneSessionManager hide non-secure sub windows
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, HideNonSecureSubWindows, TestSize.Level1)
@@ -1047,7 +1047,7 @@ HWTEST_F(SceneSessionManagerTest, HideNonSecureSubWindows, TestSize.Level1)
 
 /**
  * @tc.name: HandleSecureSessionShouldHide
- * @tc.desc: SceneSesionManager handle secure session should hide
+ * @tc.desc: SceneSessionManager handle secure session should hide
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, HandleSecureSessionShouldHide, TestSize.Level1)
@@ -1090,7 +1090,7 @@ HWTEST_F(SceneSessionManagerTest, HandleSecureSessionShouldHide, TestSize.Level1
 
 /**
  * @tc.name: HandleSpecialExtWindowFlagsChange
- * @tc.desc: SceneSesionManager handle special uiextension window flags change
+ * @tc.desc: SceneSessionManager handle special uiextension window flags change
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, HandleSpecialExtWindowFlagsChange, TestSize.Level1)
@@ -1108,7 +1108,7 @@ HWTEST_F(SceneSessionManagerTest, HandleSpecialExtWindowFlagsChange, TestSize.Le
 
 /**
  * @tc.name: UpdateModalExtensionRect
- * @tc.desc: SceneSesionManager update modal extension rect
+ * @tc.desc: SceneSessionManager update modal extension rect
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, UpdateModalExtensionRect, TestSize.Level1)
@@ -1125,7 +1125,7 @@ HWTEST_F(SceneSessionManagerTest, UpdateModalExtensionRect, TestSize.Level1)
 
 /**
  * @tc.name: ProcessModalExtensionPointDown
- * @tc.desc: SceneSesionManager process modal extension point down
+ * @tc.desc: SceneSessionManager process modal extension point down
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, ProcessModalExtensionPointDown, TestSize.Level1)
@@ -1142,7 +1142,7 @@ HWTEST_F(SceneSessionManagerTest, ProcessModalExtensionPointDown, TestSize.Level
 
 /**
  * @tc.name: GetExtensionWindowIds
- * @tc.desc: SceneSesionManager get extension window ids
+ * @tc.desc: SceneSessionManager get extension window ids
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, GetExtensionWindowIds, TestSize.Level1)
@@ -1160,7 +1160,7 @@ HWTEST_F(SceneSessionManagerTest, GetExtensionWindowIds, TestSize.Level1)
 
 /**
  * @tc.name: AddOrRemoveSecureSession
- * @tc.desc: SceneSesionManager hide non-secure windows by scene session
+ * @tc.desc: SceneSessionManager hide non-secure windows by scene session
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, AddOrRemoveSecureSession, TestSize.Level1)
@@ -1176,7 +1176,7 @@ HWTEST_F(SceneSessionManagerTest, AddOrRemoveSecureSession, TestSize.Level1)
 
 /**
  * @tc.name: UpdateExtWindowFlags
- * @tc.desc: SceneSesionManager update uiextension window flags
+ * @tc.desc: SceneSessionManager update uiextension window flags
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, UpdateExtWindowFlags, TestSize.Level1)
@@ -1222,7 +1222,7 @@ HWTEST_F(SceneSessionManagerTest, SetScreenLocked001, TestSize.Level1)
 
 /**
  * @tc.name: AccessibilityFillEmptySceneSessionListToNotifyList
- * @tc.desc: SceneSesionManager fill empty scene session list to accessibilityList;
+ * @tc.desc: SceneSessionManager fill empty scene session list to accessibilityList;
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, AccessibilityFillEmptySceneSessionListToNotifyList, TestSize.Level1)
@@ -1236,7 +1236,7 @@ HWTEST_F(SceneSessionManagerTest, AccessibilityFillEmptySceneSessionListToNotify
 
 /**
  * @tc.name: AccessibilityFillOneSceneSessionListToNotifyList
- * @tc.desc: SceneSesionManager fill one sceneSession to accessibilityList;
+ * @tc.desc: SceneSessionManager fill one sceneSession to accessibilityList;
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, AccessibilityFillOneSceneSessionListToNotifyList, TestSize.Level1)
@@ -1261,7 +1261,7 @@ HWTEST_F(SceneSessionManagerTest, AccessibilityFillOneSceneSessionListToNotifyLi
 
 /**
  * @tc.name: AccessibilityFillTwoSceneSessionListToNotifyList
- * @tc.desc: SceneSesionManager fill two sceneSessions to accessibilityList;
+ * @tc.desc: SceneSessionManager fill two sceneSessions to accessibilityList;
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, AccessibilityFillTwoSceneSessionListToNotifyList, TestSize.Level1)
@@ -1292,7 +1292,7 @@ HWTEST_F(SceneSessionManagerTest, AccessibilityFillTwoSceneSessionListToNotifyLi
 
 /**
  * @tc.name: AccessibilityFillEmptyBundleName
- * @tc.desc: SceneSesionManager fill empty bundle name to accessibilityInfo;
+ * @tc.desc: SceneSessionManager fill empty bundle name to accessibilityInfo;
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, AccessibilityFillEmptyBundleName, TestSize.Level1)
@@ -1320,7 +1320,7 @@ HWTEST_F(SceneSessionManagerTest, AccessibilityFillEmptyBundleName, TestSize.Lev
 
 /**
  * @tc.name: AccessibilityFillBundleName
- * @tc.desc: SceneSesionManager fill bundle name to accessibilityInfo;
+ * @tc.desc: SceneSessionManager fill bundle name to accessibilityInfo;
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, AccessibilityFillBundleName, TestSize.Level1)
@@ -1349,7 +1349,7 @@ HWTEST_F(SceneSessionManagerTest, AccessibilityFillBundleName, TestSize.Level1)
 
 /**
  * @tc.name: AccessibilityFillFilterBundleName
- * @tc.desc: SceneSesionManager fill filter bundle name to accessibilityInfo;
+ * @tc.desc: SceneSessionManager fill filter bundle name to accessibilityInfo;
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, AccessibilityFillFilterBundleName, TestSize.Level1)
@@ -1374,7 +1374,7 @@ HWTEST_F(SceneSessionManagerTest, AccessibilityFillFilterBundleName, TestSize.Le
 
 /**
  * @tc.name: AccessibilityFillEmptyHotAreas
- * @tc.desc: SceneSesionManager fill empty hot areas to accessibilityInfo;
+ * @tc.desc: SceneSessionManager fill empty hot areas to accessibilityInfo;
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, AccessibilityFillEmptyHotAreas, TestSize.Level1)
@@ -1401,7 +1401,7 @@ HWTEST_F(SceneSessionManagerTest, AccessibilityFillEmptyHotAreas, TestSize.Level
 
 /**
  * @tc.name: AccessibilityFillOneHotAreas
- * @tc.desc: SceneSesionManager fill one hot areas to accessibilityInfo;
+ * @tc.desc: SceneSessionManager fill one hot areas to accessibilityInfo;
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, AccessibilityFillOneHotAreas, TestSize.Level1)
@@ -1442,7 +1442,7 @@ HWTEST_F(SceneSessionManagerTest, AccessibilityFillOneHotAreas, TestSize.Level1)
 
 /**
  * @tc.name: AccessibilityFillTwoHotAreas
- * @tc.desc: SceneSesionManager fill two hot areas to accessibilityInfo;
+ * @tc.desc: SceneSessionManager fill two hot areas to accessibilityInfo;
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, AccessibilityFillTwoHotAreas, TestSize.Level1)
@@ -1486,7 +1486,7 @@ HWTEST_F(SceneSessionManagerTest, AccessibilityFillTwoHotAreas, TestSize.Level1)
 
 /**
  * @tc.name: AccessibilityFilterEmptySceneSessionList
- * @tc.desc: SceneSesionManager filter empty scene session list;
+ * @tc.desc: SceneSessionManager filter empty scene session list;
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, AccessibilityFilterEmptySceneSessionList, TestSize.Level1)
@@ -1499,7 +1499,7 @@ HWTEST_F(SceneSessionManagerTest, AccessibilityFilterEmptySceneSessionList, Test
 
 /**
  * @tc.name: AccessibilityFilterOneWindow
- * @tc.desc: SceneSesionManager filter one window;
+ * @tc.desc: SceneSessionManager filter one window;
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, AccessibilityFilterOneWindow, TestSize.Level1)
@@ -1524,7 +1524,7 @@ HWTEST_F(SceneSessionManagerTest, AccessibilityFilterOneWindow, TestSize.Level1)
 
 /**
  * @tc.name: AccessibilityFilterTwoWindowNotCovered
- * @tc.desc: SceneSesionManager filter two windows that not covered each other;
+ * @tc.desc: SceneSessionManager filter two windows that not covered each other;
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, AccessibilityFilterTwoWindowNotCovered, TestSize.Level1)
@@ -1555,7 +1555,7 @@ HWTEST_F(SceneSessionManagerTest, AccessibilityFilterTwoWindowNotCovered, TestSi
 
 /**
  * @tc.name: AccessibilityFilterTwoWindowCovered
- * @tc.desc: SceneSesionManager filter two windows that covered each other;
+ * @tc.desc: SceneSessionManager filter two windows that covered each other;
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, AccessibilityFilterTwoWindowCovered, TestSize.Level1)
@@ -1588,7 +1588,7 @@ HWTEST_F(SceneSessionManagerTest, AccessibilityFilterTwoWindowCovered, TestSize.
 
 /**
  * @tc.name: GetMainWindowInfos
- * @tc.desc: SceneSesionManager get topN main window infos;
+ * @tc.desc: SceneSessionManager get topN main window infos;
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, GetMainWindowInfos, TestSize.Level1)
@@ -1609,7 +1609,7 @@ HWTEST_F(SceneSessionManagerTest, GetMainWindowInfos, TestSize.Level1)
 
 /**
  * @tc.name: GetAllWindowVisibilityInfos
- * @tc.desc: SceneSesionManager get all window visibility infos;
+ * @tc.desc: SceneSessionManager get all window visibility infos;
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, GetAllWindowVisibilityInfos, TestSize.Level1)
@@ -1874,7 +1874,7 @@ HWTEST_F(SceneSessionManagerTest, GetAllMainWindowInfos002, TestSize.Level1)
 
 /**
  * @tc.name: GetUnreliableWindowInfo01
- * @tc.desc: SceneSesionManager get unreliable window info, windowId correct
+ * @tc.desc: SceneSessionManager get unreliable window info, windowId correct
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, GetUnreliableWindowInfo01, TestSize.Level1)
@@ -1894,7 +1894,7 @@ HWTEST_F(SceneSessionManagerTest, GetUnreliableWindowInfo01, TestSize.Level1)
 
 /**
  * @tc.name: GetUnreliableWindowInfo02
- * @tc.desc: SceneSesionManager get unreliable window info, toast window
+ * @tc.desc: SceneSessionManager get unreliable window info, toast window
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, GetUnreliableWindowInfo02, TestSize.Level1)
@@ -1919,7 +1919,7 @@ HWTEST_F(SceneSessionManagerTest, GetUnreliableWindowInfo02, TestSize.Level1)
 
 /**
  * @tc.name: GetUnreliableWindowInfo03
- * @tc.desc: SceneSesionManager get unreliable window info, app sub window
+ * @tc.desc: SceneSessionManager get unreliable window info, app sub window
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, GetUnreliableWindowInfo03, TestSize.Level1)
@@ -1954,7 +1954,7 @@ HWTEST_F(SceneSessionManagerTest, GetUnreliableWindowInfo03, TestSize.Level1)
 
 /**
  * @tc.name: GetUnreliableWindowInfo04
- * @tc.desc: SceneSesionManager get unreliable window info, input method window
+ * @tc.desc: SceneSessionManager get unreliable window info, input method window
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, GetUnreliableWindowInfo04, TestSize.Level1)
@@ -1979,7 +1979,7 @@ HWTEST_F(SceneSessionManagerTest, GetUnreliableWindowInfo04, TestSize.Level1)
 
 /**
  * @tc.name: GetUnreliableWindowInfo05
- * @tc.desc: SceneSesionManager get unreliable window info, not correct window type, not visible
+ * @tc.desc: SceneSessionManager get unreliable window info, not correct window type, not visible
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, GetUnreliableWindowInfo05, TestSize.Level1)
@@ -2008,7 +2008,7 @@ HWTEST_F(SceneSessionManagerTest, GetUnreliableWindowInfo05, TestSize.Level1)
 
 /**
  * @tc.name: GetUnreliableWindowInfo06
- * @tc.desc: SceneSesionManager satisfy FillUnreliableWindowInfo branches coverage
+ * @tc.desc: SceneSessionManager satisfy FillUnreliableWindowInfo branches coverage
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, GetUnreliableWindowInfo06, TestSize.Level1)

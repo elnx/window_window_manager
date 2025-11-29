@@ -661,7 +661,7 @@ HWTEST_F(SceneSessionManagerTest6, RegisterAppStateObserver, TestSize.Level1)
 
 /**
  * @tc.name: SetScreenLocked && IsScreenLocked
- * @tc.desc: SceneSesionManager update screen locked state
+ * @tc.desc: SceneSessionManager update screen locked state
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest6, IsScreenLocked, TestSize.Level1)

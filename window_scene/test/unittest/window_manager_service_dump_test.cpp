@@ -126,7 +126,7 @@ HWTEST_F(WindowManagerServiceDumpTest, GetSessionDumpInfo02, TestSize.Level1)
 
 /**
  * @tc.name: DumpSessionInfo
- * @tc.desc: SceneSesionManager dump session info
+ * @tc.desc: SceneSessionManager dump session info
  * @tc.type: FUNC
  */
 HWTEST_F(WindowManagerServiceDumpTest, DumpSessionInfo, TestSize.Level1)
@@ -156,7 +156,7 @@ HWTEST_F(WindowManagerServiceDumpTest, DumpSessionInfo, TestSize.Level1)
 
 /**
  * @tc.name: DumpSessionAll
- * @tc.desc: ScreenSesionManager dump all session info
+ * @tc.desc: ScreenSessionManager dump all session info
  * @tc.type: FUNC
  */
 HWTEST_F(WindowManagerServiceDumpTest, DumpSessionAll, TestSize.Level1)
@@ -187,7 +187,7 @@ HWTEST_F(WindowManagerServiceDumpTest, GetFloatWidth, TestSize.Level1)
 
 /**
  * @tc.name: DumpSessionWithId
- * @tc.desc: ScreenSesionManager dump session with id
+ * @tc.desc: ScreenSessionManager dump session with id
  * @tc.type: FUNC
  */
 HWTEST_F(WindowManagerServiceDumpTest, DumpSessionWithId, TestSize.Level1)
@@ -206,7 +206,7 @@ HWTEST_F(WindowManagerServiceDumpTest, DumpSessionWithId, TestSize.Level1)
 
 /**
  * @tc.name: DumpSessionElementInfo
- * @tc.desc: SceneSesionManager dump session element info
+ * @tc.desc: SceneSessionManager dump session element info
  * @tc.type: FUNC
  */
 HWTEST_F(WindowManagerServiceDumpTest, DumpSessionElementInfo, TestSize.Level1)
@@ -235,7 +235,7 @@ HWTEST_F(WindowManagerServiceDumpTest, DumpSessionElementInfo, TestSize.Level1)
 
 /**
  * @tc.name: NotifyDumpInfoResult
- * @tc.desc: SceneSesionManager notify dump info result
+ * @tc.desc: SceneSessionManager notify dump info result
  * @tc.type: FUNC
  */
 HWTEST_F(WindowManagerServiceDumpTest, NotifyDumpInfoResult, TestSize.Level1)
@@ -259,7 +259,7 @@ HWTEST_F(WindowManagerServiceDumpTest, NotifyDumpInfoResult, TestSize.Level1)
 
 /**
  * @tc.name: GetAllSessionDumpInfo
- * @tc.desc: SceneSesionManager test GetAllSessionDumpInfo
+ * @tc.desc: SceneSessionManager test GetAllSessionDumpInfo
  * @tc.type: FUNC
  */
 HWTEST_F(WindowManagerServiceDumpTest, GetAllSessionDumpInfo01, TestSize.Level1)
@@ -345,7 +345,7 @@ HWTEST_F(WindowManagerServiceDumpTest, GetAllSessionDumpInfo03, TestSize.Level1)
 
 /**
  * @tc.name: GetAllSessionDumpDetailInfo
- * @tc.desc: SceneSesionManager test GetAllSessionDumpDetailInfo
+ * @tc.desc: SceneSessionManager test GetAllSessionDumpDetailInfo
  * @tc.type: FUNC
  */
 HWTEST_F(WindowManagerServiceDumpTest, GetAllSessionDumpDetailInfo, TestSize.Level1)
@@ -375,7 +375,7 @@ HWTEST_F(WindowManagerServiceDumpTest, GetAllSessionDumpDetailInfo, TestSize.Lev
 
 /**
  * @tc.name: GetSpecifiedSessionDumpInfo
- * @tc.desc: SceneSesionManager test GetSpecifiedSessionDumpInfo
+ * @tc.desc: SceneSessionManager test GetSpecifiedSessionDumpInfo
  * @tc.type: FUNC
  */
 HWTEST_F(WindowManagerServiceDumpTest, GetSpecifiedSessionDumpInfo, TestSize.Level1)

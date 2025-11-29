@@ -422,7 +422,7 @@ HWTEST_F(SSMgrSpecificWindowTest, DestroyDialogWithMainWindow02, TestSize.Level1
 
 /**
  * @tc.name: ConfigKeyboardAnimation
- * @tc.desc: SceneSesionManager config keyboard animation
+ * @tc.desc: SceneSessionManager config keyboard animation
  * @tc.type: FUNC
  */
 HWTEST_F(SSMgrSpecificWindowTest, ConfigKeyboardAnimation, TestSize.Level1)
@@ -464,7 +464,7 @@ HWTEST_F(SSMgrSpecificWindowTest, ConfigKeyboardAnimation, TestSize.Level1)
 
 /**
  * @tc.name: UpdateParentSessionForDialog
- * @tc.desc: SceneSesionManager UpdateParentSessionForDialog
+ * @tc.desc: SceneSessionManager UpdateParentSessionForDialog
  * @tc.type: FUNC
  */
 HWTEST_F(SSMgrSpecificWindowTest, UpdateParentSessionForDialog, TestSize.Level1)
@@ -504,7 +504,7 @@ HWTEST_F(SSMgrSpecificWindowTest, UpdateParentSessionForDialog, TestSize.Level1)
 
 /**
  * @tc.name: DestroyAndDisconnectSpecificSession
- * @tc.desc: SceneSesionManager destroy and disconnect specific session
+ * @tc.desc: SceneSessionManager destroy and disconnect specific session
  * @tc.type: FUNC
  */
 HWTEST_F(SSMgrSpecificWindowTest, DestroyAndDisconnectSpecificSession, TestSize.Level1)
@@ -516,7 +516,7 @@ HWTEST_F(SSMgrSpecificWindowTest, DestroyAndDisconnectSpecificSession, TestSize.
 
 /**
  * @tc.name: DestroyAndDisconnectSpecificSessionWithDetachCallback
- * @tc.desc: SceneSesionManager destroy and disconnect specific session with detach callback
+ * @tc.desc: SceneSessionManager destroy and disconnect specific session with detach callback
  * @tc.type: FUNC
  */
 HWTEST_F(SSMgrSpecificWindowTest, DestroyAndDisconnectSpecificSessionWithDetachCallback, TestSize.Level1)

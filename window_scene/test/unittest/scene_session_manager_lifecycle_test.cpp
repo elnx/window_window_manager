@@ -112,7 +112,7 @@ int32_t SceneSessionManagerLifecycleTest::GetTaskCount(sptr<SceneSession>& sessi
 namespace {
 /**
  * @tc.name: NotifySessionForeground
- * @tc.desc: SceneSesionManager NotifySessionForeground
+ * @tc.desc: SceneSessionManager NotifySessionForeground
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerLifecycleTest, NotifySessionForeground, TestSize.Level1)
@@ -129,7 +129,7 @@ HWTEST_F(SceneSessionManagerLifecycleTest, NotifySessionForeground, TestSize.Lev
 
 /**
  * @tc.name: NotifySessionForeground
- * @tc.desc: SceneSesionManager NotifySessionForeground
+ * @tc.desc: SceneSessionManager NotifySessionForeground
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerLifecycleTest, NotifySessionBackground, TestSize.Level1)
@@ -410,7 +410,7 @@ HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSessionDestruction, TestS
 
 /**
  * @tc.name: RequestSceneSessionBackground002
- * @tc.desc: SceneSesionManager request scene session background
+ * @tc.desc: SceneSessionManager request scene session background
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSessionBackground002, TestSize.Level1)
@@ -427,7 +427,7 @@ HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSessionBackground002, Tes
 
 /**
  * @tc.name: RequestSceneSessionDestruction002
- * @tc.desc: SceneSesionManager request scene session destruction
+ * @tc.desc: SceneSessionManager request scene session destruction
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSessionDestruction002, TestSize.Level1)
@@ -444,7 +444,7 @@ HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSessionDestruction002, Te
 
 /**
  * @tc.name: NotifyForegroundInteractiveStatus
- * @tc.desc: SceneSesionManager notify scene session interactive status
+ * @tc.desc: SceneSessionManager notify scene session interactive status
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerLifecycleTest, NotifyForegroundInteractiveStatus, TestSize.Level1)
@@ -463,7 +463,7 @@ HWTEST_F(SceneSessionManagerLifecycleTest, NotifyForegroundInteractiveStatus, Te
 
 /**
  * @tc.name: NotifySessionCreate
- * @tc.desc: SceneSesionManager notify session create
+ * @tc.desc: SceneSessionManager notify session create
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerLifecycleTest, NotifySessionCreate, TestSize.Level1)
@@ -517,7 +517,7 @@ HWTEST_F(SceneSessionManagerLifecycleTest, UpdateRecoveredSessionInfo02, TestSiz
 
 /**
  * @tc.name: RequestSceneSession01
- * @tc.desc: SceneSesionManager test RequestSceneSession
+ * @tc.desc: SceneSessionManager test RequestSceneSession
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSession01, TestSize.Level1)
@@ -534,7 +534,7 @@ HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSession01, TestSize.Level
 
 /**
  * @tc.name: RequestSceneSession02
- * @tc.desc: SceneSesionManager test RequestSceneSession
+ * @tc.desc: SceneSessionManager test RequestSceneSession
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSession02, TestSize.Level1)
@@ -558,7 +558,7 @@ HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSession02, TestSize.Level
 
 /**
  * @tc.name: RequestSceneSession03
- * @tc.desc: SceneSesionManager test RequestSceneSession
+ * @tc.desc: SceneSessionManager test RequestSceneSession
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSession03, TestSize.Level1)
@@ -579,7 +579,7 @@ HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSession03, TestSize.Level
 
 /**
  * @tc.name: RequestSceneSession04
- * @tc.desc: SceneSesionManager test RequestSceneSession
+ * @tc.desc: SceneSessionManager test RequestSceneSession
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSession04, TestSize.Level1)
@@ -597,7 +597,7 @@ HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSession04, TestSize.Level
 
 /**
  * @tc.name: RequestSceneSessionBackground01
- * @tc.desc: SceneSesionManager test RequestSceneSessionBackground
+ * @tc.desc: SceneSessionManager test RequestSceneSessionBackground
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSessionBackground01, TestSize.Level1)
@@ -617,7 +617,7 @@ HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSessionBackground01, Test
 
 /**
  * @tc.name: RequestSceneSessionBackground02
- * @tc.desc: SceneSesionManager test RequestSceneSessionBackground
+ * @tc.desc: SceneSessionManager test RequestSceneSessionBackground
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSessionBackground02, TestSize.Level1)
@@ -638,7 +638,7 @@ HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSessionBackground02, Test
 
 /**
  * @tc.name: RequestSceneSessionBackground03
- * @tc.desc: SceneSesionManager test RequestSceneSessionBackground
+ * @tc.desc: SceneSessionManager test RequestSceneSessionBackground
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSessionBackground03, TestSize.Level1)
@@ -660,7 +660,7 @@ HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSessionBackground03, Test
 
 /**
  * @tc.name: RequestSceneSessionBackground04
- * @tc.desc: SceneSesionManager test RequestSceneSessionBackground
+ * @tc.desc: SceneSessionManager test RequestSceneSessionBackground
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSessionBackground04, TestSize.Level1)
@@ -681,7 +681,7 @@ HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSessionBackground04, Test
 
 /**
  * @tc.name: RequestSceneSessionDestruction01
- * @tc.desc: SceneSesionManager test RequestSceneSessionDestruction
+ * @tc.desc: SceneSessionManager test RequestSceneSessionDestruction
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSessionDestruction01, TestSize.Level1)
@@ -697,7 +697,7 @@ HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSessionDestruction01, Tes
 
 /**
  * @tc.name: RequestSceneSessionDestruction02
- * @tc.desc: SceneSesionManager test RequestSceneSessionDestruction
+ * @tc.desc: SceneSessionManager test RequestSceneSessionDestruction
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSessionDestruction02, TestSize.Level1)
@@ -767,7 +767,7 @@ HWTEST_F(SceneSessionManagerLifecycleTest, StartOrMinimizeUIAbilityBySCB2, TestS
 
 /**
  * @tc.name: RequestSceneSessionByCall01
- * @tc.desc: SceneSesionManager test RequestSceneSessionByCall
+ * @tc.desc: SceneSessionManager test RequestSceneSessionByCall
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSessionByCall01, TestSize.Level1)
@@ -784,7 +784,7 @@ HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSessionByCall01, TestSize
 
 /**
  * @tc.name: RequestSceneSessionByCall02
- * @tc.desc: SceneSesionManager test RequestSceneSessionByCall
+ * @tc.desc: SceneSessionManager test RequestSceneSessionByCall
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSessionByCall02, TestSize.Level1)
@@ -802,7 +802,7 @@ HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSessionByCall02, TestSize
 
 /**
  * @tc.name: RequestSceneSessionByCall03
- * @tc.desc: SceneSesionManager test RequestSceneSessionByCall
+ * @tc.desc: SceneSessionManager test RequestSceneSessionByCall
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSessionByCall03, TestSize.Level1)

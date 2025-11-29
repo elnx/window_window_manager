@@ -1626,7 +1626,7 @@ HWTEST_F(SceneSessionManagerTest10, FilterForListWindowInfo08, TestSize.Level1)
 
 /**
  * @tc.name: NotifyNextAvoidRectInfo
- * @tc.desc: SceneSesionManager test NotifyNextAvoidRectInfo
+ * @tc.desc: SceneSessionManager test NotifyNextAvoidRectInfo
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest10, NotifyNextAvoidRectInfo, TestSize.Level0)
@@ -1645,7 +1645,7 @@ HWTEST_F(SceneSessionManagerTest10, NotifyNextAvoidRectInfo, TestSize.Level0)
 
 /**
  * @tc.name: NotifyNextAvoidRectInfo_01
- * @tc.desc: SceneSesionManager test NotifyNextAvoidRectInfo_01
+ * @tc.desc: SceneSessionManager test NotifyNextAvoidRectInfo_01
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest10, NotifyNextAvoidRectInfo_01, TestSize.Level0)
@@ -1679,7 +1679,7 @@ HWTEST_F(SceneSessionManagerTest10, NotifyNextAvoidRectInfo_01, TestSize.Level0)
 
 /**
  * @tc.name: NotifyNextAvoidRectInfo_statusBar
- * @tc.desc: SceneSesionManager test NotifyNextAvoidRectInfo_statusBar
+ * @tc.desc: SceneSessionManager test NotifyNextAvoidRectInfo_statusBar
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest10, NotifyNextAvoidRectInfo_statusBar, TestSize.Level0)
@@ -1721,7 +1721,7 @@ HWTEST_F(SceneSessionManagerTest10, NotifyNextAvoidRectInfo_statusBar, TestSize.
 
 /**
  * @tc.name: NotifyNextAvoidRectInfo_statusBar_01
- * @tc.desc: SceneSesionManager test NotifyNextAvoidRectInfo_statusBar_01
+ * @tc.desc: SceneSessionManager test NotifyNextAvoidRectInfo_statusBar_01
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest10, NotifyNextAvoidRectInfo_statusBar_01, TestSize.Level0)
@@ -1763,7 +1763,7 @@ HWTEST_F(SceneSessionManagerTest10, NotifyNextAvoidRectInfo_statusBar_01, TestSi
 
 /**
  * @tc.name: NotifyNextAvoidRectInfo_keyboard
- * @tc.desc: SceneSesionManager test NotifyNextAvoidRectInfo_keyboard
+ * @tc.desc: SceneSessionManager test NotifyNextAvoidRectInfo_keyboard
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest10, NotifyNextAvoidRectInfo_keyboard, TestSize.Level0)
@@ -1789,7 +1789,7 @@ HWTEST_F(SceneSessionManagerTest10, NotifyNextAvoidRectInfo_keyboard, TestSize.L
 
 /**
  * @tc.name: NotifyNextAvoidRectInfo_keyboard_01
- * @tc.desc: SceneSesionManager test NotifyNextAvoidRectInfo_keyboard_01
+ * @tc.desc: SceneSessionManager test NotifyNextAvoidRectInfo_keyboard_01
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest10, NotifyNextAvoidRectInfo_keyboard_01, TestSize.Level0)
@@ -1837,7 +1837,7 @@ HWTEST_F(SceneSessionManagerTest10, NotifyNextAvoidRectInfo_keyboard_01, TestSiz
 
 /**
  * @tc.name: NotifyNextAvoidRectInfo_AIBar
- * @tc.desc: SceneSesionManager test NotifyNextAvoidRectInfo_AIBar
+ * @tc.desc: SceneSessionManager test NotifyNextAvoidRectInfo_AIBar
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest10, NotifyNextAvoidRectInfo_AIBar, TestSize.Level0)
@@ -1888,7 +1888,7 @@ HWTEST_F(SceneSessionManagerTest10, NotifyNextAvoidRectInfo_AIBar, TestSize.Leve
 
 /**
  * @tc.name: NotifyWindowSystemBarPropertyChange
- * @tc.desc: SceneSesionManager test NotifyWindowSystemBarPropertyChange
+ * @tc.desc: SceneSessionManager test NotifyWindowSystemBarPropertyChange
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest10, NotifyWindowSystemBarPropertyChange, TestSize.Level0)

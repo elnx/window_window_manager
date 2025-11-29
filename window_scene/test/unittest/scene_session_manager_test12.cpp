@@ -856,7 +856,7 @@ HWTEST_F(SceneSessionManagerTest12, DestroyAndDisconnectSpecificSessionInner, Te
 
 /**
  * @tc.name: DestroyAndDisconnectSpecificSessionWithDetachCallback
- * @tc.desc: SceneSesionManager destroy and disconnect specific session with detach callback
+ * @tc.desc: SceneSessionManager destroy and disconnect specific session with detach callback
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest12, DestroyAndDetachCallback, TestSize.Level1)

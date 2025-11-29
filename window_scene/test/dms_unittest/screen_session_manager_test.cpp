@@ -734,7 +734,7 @@ HWTEST_F(ScreenSessionManagerTest, ScreenChange, TestSize.Level1)
 
 /**
  * @tc.name: ScreenPower
- * @tc.desc: ScreenSesionManager screen power
+ * @tc.desc: ScreenSessionManager screen power
  * @tc.type: FUNC
  */
 HWTEST_F(ScreenSessionManagerTest, ScreenPower, TestSize.Level1)
@@ -1000,7 +1000,7 @@ HWTEST_F(ScreenSessionManagerTest, SetRotationFromWindow, TestSize.Level1)
 
 /**
  * @tc.name: GetDisplaySnapshot
- * @tc.desc: ScreenSesionManager screen shot
+ * @tc.desc: ScreenSessionManager screen shot
  * @tc.type: FUNC
  */
 HWTEST_F(ScreenSessionManagerTest, GetDisplaySnapshot, TestSize.Level1)
@@ -1013,7 +1013,7 @@ HWTEST_F(ScreenSessionManagerTest, GetDisplaySnapshot, TestSize.Level1)
 
 /**
  * @tc.name: VirtualScreen
- * @tc.desc: ScreenSesionManager virtual screen
+ * @tc.desc: ScreenSessionManager virtual screen
  * @tc.type: FUNC
  */
 HWTEST_F(ScreenSessionManagerTest, VirtualScreen, TestSize.Level1)
@@ -1043,7 +1043,7 @@ HWTEST_F(ScreenSessionManagerTest, VirtualScreen, TestSize.Level1)
 
 /**
  * @tc.name: AutoRotate
- * @tc.desc: ScreenSesionManager SetVirtualMirrorScreenCanvasRotation test
+ * @tc.desc: ScreenSessionManager SetVirtualMirrorScreenCanvasRotation test
  * @tc.type: FUNC
  */
 HWTEST_F(ScreenSessionManagerTest, AutoRotate, TestSize.Level1)

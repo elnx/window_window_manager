@@ -1301,7 +1301,7 @@ HWTEST_F(SceneSessionManagerTest7, UpdateNormalSessionAvoidArea02, TestSize.Leve
 
 /**
  * @tc.name: SetSessionSnapshotSkipForAppProcess
- * @tc.desc: SceneSesionManager SetSessionSnapshotSkipForAppProcess
+ * @tc.desc: SceneSessionManager SetSessionSnapshotSkipForAppProcess
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest7, SetSessionSnapshotSkipForAppProcess, TestSize.Level1)
@@ -1382,7 +1382,7 @@ HWTEST_F(SceneSessionManagerTest7, TestReportIncompleteScreenFoldStatusChangeEve
 
 /**
  * @tc.name: SetAppForceLandscapeConfig
- * @tc.desc: SceneSesionManager SetAppForceLandscapeConfig
+ * @tc.desc: SceneSessionManager SetAppForceLandscapeConfig
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest7, SetAppForceLandscapeConfig, TestSize.Level1)
@@ -1459,7 +1459,7 @@ HWTEST_F(SceneSessionManagerTest7, SetAppForceLandscapeConfig03, TestSize.Level1
 
 /**
  * @tc.name: GetAppForceLandscapeConfig
- * @tc.desc: SceneSesionManager GetAppForceLandscapeConfig
+ * @tc.desc: SceneSessionManager GetAppForceLandscapeConfig
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest7, GetAppForceLandscapeConfig, TestSize.Level1)
@@ -1474,7 +1474,7 @@ HWTEST_F(SceneSessionManagerTest7, GetAppForceLandscapeConfig, TestSize.Level1)
 
 /**
  * @tc.name: SetSessionWatermarkForAppProcess
- * @tc.desc: SceneSesionManager SetSessionWatermarkForAppProcess
+ * @tc.desc: SceneSessionManager SetSessionWatermarkForAppProcess
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest7, SetSessionWatermarkForAppProcess, TestSize.Level0)
@@ -1490,7 +1490,7 @@ HWTEST_F(SceneSessionManagerTest7, SetSessionWatermarkForAppProcess, TestSize.Le
 
 /**
  * @tc.name: CloseTargetFloatWindow
- * @tc.desc: SceneSesionManager CloseTargetFloatWindow
+ * @tc.desc: SceneSessionManager CloseTargetFloatWindow
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest7, CloseTargetFloatWindow, TestSize.Level1)
@@ -1502,7 +1502,7 @@ HWTEST_F(SceneSessionManagerTest7, CloseTargetFloatWindow, TestSize.Level1)
 
 /**
  * @tc.name: CloseTargetPiPWindow
- * @tc.desc: SceneSesionManager CloseTargetPiPWindow
+ * @tc.desc: SceneSessionManager CloseTargetPiPWindow
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest7, CloseTargetPiPWindow, TestSize.Level1)
@@ -1514,7 +1514,7 @@ HWTEST_F(SceneSessionManagerTest7, CloseTargetPiPWindow, TestSize.Level1)
 
 /**
  * @tc.name: GetCurrentPiPWindowInfo01
- * @tc.desc: SceneSesionManager GetCurrentPiPWindowInfo
+ * @tc.desc: SceneSessionManager GetCurrentPiPWindowInfo
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest7, GetCurrentPiPWindowInfo01, TestSize.Level1)
@@ -1527,7 +1527,7 @@ HWTEST_F(SceneSessionManagerTest7, GetCurrentPiPWindowInfo01, TestSize.Level1)
 
 /**
  * @tc.name: GetCurrentPiPWindowInfo02
- * @tc.desc: SceneSesionManager GetCurrentPiPWindowInfo
+ * @tc.desc: SceneSessionManager GetCurrentPiPWindowInfo
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest7, GetCurrentPiPWindowInfo02, TestSize.Level1)
@@ -1594,7 +1594,7 @@ HWTEST_F(SceneSessionManagerTest7, SkipSnapshotByUserIdAndBundleNames, TestSize.
 
 /**
  * @tc.name: SetSessionSnapshotSkipForAppBundleName
- * @tc.desc: SceneSesionManager SetSessionSnapshotSkipForAppBundleName
+ * @tc.desc: SceneSessionManager SetSessionSnapshotSkipForAppBundleName
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest7, SetSessionSnapshotSkipForAppBundleName, TestSize.Level1)
@@ -1616,7 +1616,7 @@ HWTEST_F(SceneSessionManagerTest7, SetSessionSnapshotSkipForAppBundleName, TestS
 
 /**
  * @tc.name: GetRootMainWindowId
- * @tc.desc: SceneSesionManager GetRootMainWindowId
+ * @tc.desc: SceneSessionManager GetRootMainWindowId
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest7, GetRootMainWindowId, TestSize.Level1)
@@ -1645,7 +1645,7 @@ HWTEST_F(SceneSessionManagerTest7, GetRootMainWindowId, TestSize.Level1)
 
 /**
  * @tc.name: UpdateScreenLockStatusForApp
- * @tc.desc: SceneSesionManager UpdateScreenLockStatusForApp
+ * @tc.desc: SceneSessionManager UpdateScreenLockStatusForApp
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest7, UpdateScreenLockStatusForApp, TestSize.Level1)

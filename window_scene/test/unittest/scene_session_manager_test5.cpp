@@ -90,7 +90,7 @@ void SceneSessionManagerTest5::TearDown()
 namespace {
 /**
  * @tc.name: NotifySessionTouchOutside
- * @tc.desc: SceneSesionManager notify session touch outside
+ * @tc.desc: SceneSessionManager notify session touch outside
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest5, NotifySessionTouchOutside01, TestSize.Level1)
@@ -188,7 +188,7 @@ HWTEST_F(SceneSessionManagerTest5, OnConfigurationUpdated, TestSize.Level1)
 
 /**
  * @tc.name: PrepareTerminate
- * @tc.desc: SceneSesionManager prepare terminate
+ * @tc.desc: SceneSessionManager prepare terminate
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest5, PrepareTerminate, TestSize.Level1)
@@ -1300,7 +1300,7 @@ HWTEST_F(SceneSessionManagerTest5, RequestSceneSessionBackground02, TestSize.Lev
 
 /**
  * @tc.name: ConfigAppWindowShadow
- * @tc.desc: SceneSesionManager config app window shadow
+ * @tc.desc: SceneSessionManager config app window shadow
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest5, ConfigAppWindowShadow03, TestSize.Level1)
@@ -1466,7 +1466,7 @@ HWTEST_F(SceneSessionManagerTest5, CheckFloatWindowIsAnco01, TestSize.Level1)
 
 /**
  * @tc.name: RequestSceneSessionByCall
- * @tc.desc: SceneSesionManager request scene session by call
+ * @tc.desc: SceneSessionManager request scene session by call
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest5, RequestSceneSessionByCall02, TestSize.Level1)
@@ -1507,7 +1507,7 @@ HWTEST_F(SceneSessionManagerTest5, GetAllAbilityInfos02, TestSize.Level1)
 
 /**
  * @tc.name: FindMainWindowWithToken
- * @tc.desc: SceneSesionManager find main window with token
+ * @tc.desc: SceneSessionManager find main window with token
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest5, FindMainWindowWithToken02, TestSize.Level1)
@@ -1528,7 +1528,7 @@ HWTEST_F(SceneSessionManagerTest5, FindMainWindowWithToken02, TestSize.Level1)
 
 /**
  * @tc.name: FindSessionByToken
- * @tc.desc: SceneSesionManager FindSessionByToken
+ * @tc.desc: SceneSessionManager FindSessionByToken
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest5, FindSessionByToken, TestSize.Level1)
@@ -1584,7 +1584,7 @@ HWTEST_F(SceneSessionManagerTest5, RequestSceneSessionBackground03, TestSize.Lev
 
 /**
  * @tc.name: ConfigDecor
- * @tc.desc: SceneSesionManager config decor
+ * @tc.desc: SceneSessionManager config decor
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest5, ConfigDecor02, TestSize.Level1)
@@ -1642,7 +1642,7 @@ HWTEST_F(SceneSessionManagerTest5, InitSceneSession02, TestSize.Level1)
 
 /**
  * @tc.name: PrepareTerminate
- * @tc.desc: SceneSesionManager prepare terminate
+ * @tc.desc: SceneSessionManager prepare terminate
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest5, PrepareTerminate03, TestSize.Level1)
@@ -1659,7 +1659,7 @@ HWTEST_F(SceneSessionManagerTest5, PrepareTerminate03, TestSize.Level1)
 
 /**
  * @tc.name: AddClientDeathRecipient
- * @tc.desc: SceneSesionManager add client death recipient
+ * @tc.desc: SceneSessionManager add client death recipient
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest5, AddClientDeathRecipient02, TestSize.Level1)

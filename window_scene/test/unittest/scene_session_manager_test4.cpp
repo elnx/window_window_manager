@@ -95,7 +95,7 @@ void SceneSessionManagerTest4::TearDown()
 namespace {
 /**
  * @tc.name: UpdateSceneSessionWant01
- * @tc.desc: SceneSesionManager test UpdateSceneSessionWant
+ * @tc.desc: SceneSessionManager test UpdateSceneSessionWant
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest4, UpdateSceneSessionWant01, TestSize.Level1)
@@ -108,7 +108,7 @@ HWTEST_F(SceneSessionManagerTest4, UpdateSceneSessionWant01, TestSize.Level1)
 
 /**
  * @tc.name: UpdateSceneSessionWant02
- * @tc.desc: SceneSesionManager test UpdateSceneSessionWant
+ * @tc.desc: SceneSessionManager test UpdateSceneSessionWant
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest4, UpdateSceneSessionWant02, TestSize.Level1)
@@ -121,7 +121,7 @@ HWTEST_F(SceneSessionManagerTest4, UpdateSceneSessionWant02, TestSize.Level1)
 
 /**
  * @tc.name: UpdateSceneSessionWant03
- * @tc.desc: SceneSesionManager test UpdateSceneSessionWant
+ * @tc.desc: SceneSessionManager test UpdateSceneSessionWant
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest4, UpdateSceneSessionWant03, TestSize.Level1)
@@ -137,7 +137,7 @@ HWTEST_F(SceneSessionManagerTest4, UpdateSceneSessionWant03, TestSize.Level1)
 
 /**
  * @tc.name: UpdateSceneSessionWant04
- * @tc.desc: SceneSesionManager test UpdateSceneSessionWant
+ * @tc.desc: SceneSessionManager test UpdateSceneSessionWant
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest4, UpdateSceneSessionWant04, TestSize.Level1)
@@ -155,7 +155,7 @@ HWTEST_F(SceneSessionManagerTest4, UpdateSceneSessionWant04, TestSize.Level1)
 
 /**
  * @tc.name: UpdateSceneSessionWant05
- * @tc.desc: SceneSesionManager test UpdateSceneSessionWant
+ * @tc.desc: SceneSessionManager test UpdateSceneSessionWant
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest4, UpdateSceneSessionWant05, TestSize.Level1)
@@ -175,7 +175,7 @@ HWTEST_F(SceneSessionManagerTest4, UpdateSceneSessionWant05, TestSize.Level1)
 
 /**
  * @tc.name: UpdateSceneSessionWant06
- * @tc.desc: SceneSesionManager test UpdateSceneSessionWant
+ * @tc.desc: SceneSessionManager test UpdateSceneSessionWant
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest4, UpdateSceneSessionWant06, TestSize.Level1)
@@ -195,7 +195,7 @@ HWTEST_F(SceneSessionManagerTest4, UpdateSceneSessionWant06, TestSize.Level1)
 
 /**
  * @tc.name: GetSceneSessionByIdentityInfo01
- * @tc.desc: SceneSesionManager test GetSceneSessionByIdentityInfo
+ * @tc.desc: SceneSessionManager test GetSceneSessionByIdentityInfo
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest4, GetSceneSessionByIdentityInfo01, TestSize.Level1)
@@ -219,7 +219,7 @@ HWTEST_F(SceneSessionManagerTest4, GetSceneSessionByIdentityInfo01, TestSize.Lev
 
 /**
  * @tc.name: DestroyAndDisconnectSpecificSession01
- * @tc.desc: SceneSesionManager test DestroyAndDisconnectSpecificSession
+ * @tc.desc: SceneSessionManager test DestroyAndDisconnectSpecificSession
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest4, DestroyAndDisconnectSpecificSession01, TestSize.Level1)

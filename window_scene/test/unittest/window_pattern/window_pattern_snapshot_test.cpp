@@ -397,7 +397,7 @@ HWTEST_F(WindowPatternSnapshotTest, ResetSnapshotCache, TestSize.Level1)
 
 /**
  * @tc.name: GetSessionSnapshotPixelMap01
- * @tc.desc: SceneSesionManager get session snapshot pixelmap
+ * @tc.desc: SceneSessionManager get session snapshot pixelmap
  * @tc.type: FUNC
  */
 HWTEST_F(WindowPatternSnapshotTest, GetSessionSnapshotPixelMap01, TestSize.Level1)

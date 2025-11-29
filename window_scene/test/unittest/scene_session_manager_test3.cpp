@@ -123,7 +123,7 @@ void SceneSessionManagerTest3::TearDown()
 namespace {
 /**
  * @tc.name: ConfigDecor
- * @tc.desc: SceneSesionManager config decor
+ * @tc.desc: SceneSessionManager config decor
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, ConfigDecor, TestSize.Level1)
@@ -136,7 +136,7 @@ HWTEST_F(SceneSessionManagerTest3, ConfigDecor, TestSize.Level1)
 
 /**
  * @tc.name: ConfigWindowEffect
- * @tc.desc: SceneSesionManager config window effect
+ * @tc.desc: SceneSessionManager config window effect
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, ConfigWindowEffect, TestSize.Level1)
@@ -149,7 +149,7 @@ HWTEST_F(SceneSessionManagerTest3, ConfigWindowEffect, TestSize.Level1)
 
 /**
  * @tc.name: ConfigAppWindowCornerRadius
- * @tc.desc: SceneSesionManager config app window coener radius
+ * @tc.desc: SceneSessionManager config app window coener radius
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, ConfigAppWindowCornerRadius, TestSize.Level1)
@@ -170,7 +170,7 @@ HWTEST_F(SceneSessionManagerTest3, ConfigAppWindowCornerRadius, TestSize.Level1)
 
 /**
  * @tc.name: ConfigAppWindowShadow
- * @tc.desc: SceneSesionManager config app window shadow
+ * @tc.desc: SceneSessionManager config app window shadow
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, ConfigAppWindowShadow, TestSize.Level1)
@@ -230,7 +230,7 @@ HWTEST_F(SceneSessionManagerTest3, ConfigStatusBar, TestSize.Level1)
 
 /**
  * @tc.name: ConfigKeyboardAnimation
- * @tc.desc: SceneSesionManager config keyboard animation
+ * @tc.desc: SceneSessionManager config keyboard animation
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, ConfigWindowImmersive, TestSize.Level1)
@@ -273,7 +273,7 @@ HWTEST_F(SceneSessionManagerTest3, ConfigWindowImmersive, TestSize.Level1)
 
 /**
  * @tc.name: ConfigWindowAnimation
- * @tc.desc: SceneSesionManager config window animation
+ * @tc.desc: SceneSessionManager config window animation
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, ConfigWindowAnimation, TestSize.Level1)
@@ -339,7 +339,7 @@ HWTEST_F(SceneSessionManagerTest3, RecoverAndReconnectSceneSession, TestSize.Lev
 
 /**
  * @tc.name: ConfigStartingWindowAnimation
- * @tc.desc: SceneSesionManager config start window animation
+ * @tc.desc: SceneSessionManager config start window animation
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, ConfigStartingWindowAnimation, TestSize.Level1)
@@ -372,7 +372,7 @@ HWTEST_F(SceneSessionManagerTest3, ConfigStartingWindowAnimation, TestSize.Level
 
 /**
  * @tc.name: CreateCurve
- * @tc.desc: SceneSesionManager create curve
+ * @tc.desc: SceneSessionManager create curve
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, CreateCurve, TestSize.Level1)
@@ -402,7 +402,7 @@ HWTEST_F(SceneSessionManagerTest3, CreateCurve, TestSize.Level1)
 
 /**
  * @tc.name: GetRootSceneSession
- * @tc.desc: SceneSesionManager get root scene session
+ * @tc.desc: SceneSessionManager get root scene session
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, GetRootSceneSession, TestSize.Level1)
@@ -413,7 +413,7 @@ HWTEST_F(SceneSessionManagerTest3, GetRootSceneSession, TestSize.Level1)
 
 /**
  * @tc.name: GetSceneSession
- * @tc.desc: SceneSesionManager get scene session
+ * @tc.desc: SceneSessionManager get scene session
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, GetSceneSession, TestSize.Level1)
@@ -424,7 +424,7 @@ HWTEST_F(SceneSessionManagerTest3, GetSceneSession, TestSize.Level1)
 
 /**
  * @tc.name: GetSceneSession002
- * @tc.desc: SceneSesionManager get scene session
+ * @tc.desc: SceneSessionManager get scene session
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, GetSceneSession002, TestSize.Level1)
@@ -441,7 +441,7 @@ HWTEST_F(SceneSessionManagerTest3, GetSceneSession002, TestSize.Level1)
 
 /**
  * @tc.name: GetSceneSessionByIdentityInfo
- * @tc.desc: SceneSesionManager get scene session by name
+ * @tc.desc: SceneSessionManager get scene session by name
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, GetSceneSessionByIdentityInfo, TestSize.Level1)
@@ -478,7 +478,7 @@ HWTEST_F(SceneSessionManagerTest3, GetSceneSessionByIdentityInfo, TestSize.Level
 
 /**
  * @tc.name: GetSceneSessionVectorByTypeAndDisplayId
- * @tc.desc: SceneSesionManager get scene session vector by type
+ * @tc.desc: SceneSessionManager get scene session vector by type
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, GetSceneSessionVectorByTypeAndDisplayId, TestSize.Level1)
@@ -669,7 +669,7 @@ HWTEST_F(SceneSessionManagerTest3, ChangeUIAbilityVisibilityBySCB, TestSize.Leve
 
 /**
  * @tc.name: SetAbilitySessionInfo
- * @tc.desc: SceneSesionManager set ability session info
+ * @tc.desc: SceneSessionManager set ability session info
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, SetAbilitySessionInfo, TestSize.Level1)
@@ -688,7 +688,7 @@ HWTEST_F(SceneSessionManagerTest3, SetAbilitySessionInfo, TestSize.Level1)
 
 /**
  * @tc.name: SetAbilitySessionInfo2
- * @tc.desc: SceneSesionManager set ability session info
+ * @tc.desc: SceneSessionManager set ability session info
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, SetAbilitySessionInfo2, TestSize.Level1)
@@ -712,7 +712,7 @@ HWTEST_F(SceneSessionManagerTest3, SetAbilitySessionInfo2, TestSize.Level1)
 
 /**
  * @tc.name: SetAbilitySessionInfo3
- * @tc.desc: SceneSesionManager set ability session info
+ * @tc.desc: SceneSessionManager set ability session info
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, SetAbilitySessionInfo3, TestSize.Level1)
@@ -745,7 +745,7 @@ HWTEST_F(SceneSessionManagerTest3, SetAbilitySessionInfo3, TestSize.Level1)
  
 /**
  * @tc.name: AddRequestTaskInfo
- * @tc.desc: SceneSesionManager add request
+ * @tc.desc: SceneSessionManager add request
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, AddRequestTaskInfo, TestSize.Level1)
@@ -774,7 +774,7 @@ HWTEST_F(SceneSessionManagerTest3, AddRequestTaskInfo, TestSize.Level1)
 
 /**
  * @tc.name: RemoveRequestTaskInfo
- * @tc.desc: SceneSesionManager remove request task info
+ * @tc.desc: SceneSessionManager remove request task info
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, RemoveRequestTaskInfo, TestSize.Level1)
@@ -803,7 +803,7 @@ HWTEST_F(SceneSessionManagerTest3, RemoveRequestTaskInfo, TestSize.Level1)
  
 /**
  * @tc.name: GetRequestWantFromTaskInfoMap
- * @tc.desc: SceneSesionManager get request want from task info map
+ * @tc.desc: SceneSessionManager get request want from task info map
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, GetRequestWantFromTaskInfoMap, TestSize.Level1)
@@ -832,7 +832,7 @@ HWTEST_F(SceneSessionManagerTest3, GetRequestWantFromTaskInfoMap, TestSize.Level
 
 /**
  * @tc.name: PrepareTerminate
- * @tc.desc: SceneSesionManager prepare terminate
+ * @tc.desc: SceneSessionManager prepare terminate
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, PrepareTerminate, TestSize.Level1)
@@ -844,7 +844,7 @@ HWTEST_F(SceneSessionManagerTest3, PrepareTerminate, TestSize.Level1)
 
 /**
  * @tc.name: DestroyDialogWithMainWindow
- * @tc.desc: SceneSesionManager destroy dialog with main window
+ * @tc.desc: SceneSessionManager destroy dialog with main window
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, DestroyDialogWithMainWindow, TestSize.Level1)
@@ -860,7 +860,7 @@ HWTEST_F(SceneSessionManagerTest3, DestroyDialogWithMainWindow, TestSize.Level1)
 
 /**
  * @tc.name: AddClientDeathRecipient
- * @tc.desc: SceneSesionManager add client death recipient
+ * @tc.desc: SceneSessionManager add client death recipient
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, AddClientDeathRecipient, TestSize.Level1)
@@ -880,7 +880,7 @@ HWTEST_F(SceneSessionManagerTest3, AddClientDeathRecipient, TestSize.Level1)
 
 /**
  * @tc.name: DestroySpecificSession
- * @tc.desc: SceneSesionManager destroy specific session
+ * @tc.desc: SceneSessionManager destroy specific session
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, DestroySpecificSession, TestSize.Level1)
@@ -895,7 +895,7 @@ HWTEST_F(SceneSessionManagerTest3, DestroySpecificSession, TestSize.Level1)
 
 /**
  * @tc.name: SetCreateSystemSessionListener
- * @tc.desc: SceneSesionManager set create specific session listener
+ * @tc.desc: SceneSessionManager set create specific session listener
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, SetCreateSystemSessionListener, TestSize.Level1)
@@ -906,7 +906,7 @@ HWTEST_F(SceneSessionManagerTest3, SetCreateSystemSessionListener, TestSize.Leve
 
 /**
  * @tc.name: SetGestureNavigationEnabledChangeListener
- * @tc.desc: SceneSesionManager set gesture navigation enabled change listener
+ * @tc.desc: SceneSessionManager set gesture navigation enabled change listener
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, SetGestureNavigationEnabledChangeListener, TestSize.Level1)
@@ -917,7 +917,7 @@ HWTEST_F(SceneSessionManagerTest3, SetGestureNavigationEnabledChangeListener, Te
 
 /**
  * @tc.name: OnOutsideDownEvent
- * @tc.desc: SceneSesionManager on out side down event
+ * @tc.desc: SceneSessionManager on out side down event
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, OnOutsideDownEvent, TestSize.Level1)
@@ -966,7 +966,7 @@ HWTEST_F(SceneSessionManagerTest3, IsSameDisplayGroupId02, TestSize.Level1)
 
 /**
  * @tc.name: GetWindowSceneConfig
- * @tc.desc: SceneSesionManager get window scene config
+ * @tc.desc: SceneSessionManager get window scene config
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, GetWindowSceneConfig, TestSize.Level1)
@@ -977,7 +977,7 @@ HWTEST_F(SceneSessionManagerTest3, GetWindowSceneConfig, TestSize.Level1)
 
 /**
  * @tc.name: ProcessBackEvent
- * @tc.desc: SceneSesionManager process back event
+ * @tc.desc: SceneSessionManager process back event
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, ProcessBackEvent, TestSize.Level1)
@@ -988,7 +988,7 @@ HWTEST_F(SceneSessionManagerTest3, ProcessBackEvent, TestSize.Level1)
 
 /**
  * @tc.name: HandleUserSwitch
- * @tc.desc: SceneSesionManager notify switching user
+ * @tc.desc: SceneSessionManager notify switching user
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, HandleUserSwitch, TestSize.Level1)
@@ -1032,7 +1032,7 @@ HWTEST_F(SceneSessionManagerTest3, HandleUserSwitch1, TestSize.Level1)
 
 /**
  * @tc.name: GetSessionInfoByContinueSessionId
- * @tc.desc: SceneSesionManager GetSessionInfoByContinueSessionId
+ * @tc.desc: SceneSessionManager GetSessionInfoByContinueSessionId
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, GetSessionInfoByContinueSessionId, TestSize.Level1)
@@ -1047,7 +1047,7 @@ HWTEST_F(SceneSessionManagerTest3, GetSessionInfoByContinueSessionId, TestSize.L
 
 /**
  * @tc.name: PreHandleCollaborator
- * @tc.desc: SceneSesionManager prehandle collaborator
+ * @tc.desc: SceneSessionManager prehandle collaborator
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, PreHandleCollaborator, TestSize.Level1)
@@ -1095,7 +1095,7 @@ HWTEST_F(SceneSessionManagerTest3, PreHandleCollaborator, TestSize.Level1)
 
 /**
  * @tc.name: CheckCollaboratorType
- * @tc.desc: SceneSesionManager check collborator type
+ * @tc.desc: SceneSessionManager check collborator type
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, CheckCollaboratorType, TestSize.Level1)
@@ -1112,7 +1112,7 @@ HWTEST_F(SceneSessionManagerTest3, CheckCollaboratorType, TestSize.Level1)
 
 /**
  * @tc.name: NotifyUpdateSessionInfo
- * @tc.desc: SceneSesionManager notify update session info
+ * @tc.desc: SceneSessionManager notify update session info
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, NotifyUpdateSessionInfo, TestSize.Level1)
@@ -1134,7 +1134,7 @@ HWTEST_F(SceneSessionManagerTest3, NotifyUpdateSessionInfo, TestSize.Level1)
 
 /**
  * @tc.name: QueryAbilityInfoFromBMS
- * @tc.desc: SceneSesionManager QueryAbilityInfoFromBMS NotifyStartAbility
+ * @tc.desc: SceneSessionManager QueryAbilityInfoFromBMS NotifyStartAbility
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, QueryAbilityInfoFromBMS, TestSize.Level1)
@@ -1159,7 +1159,7 @@ HWTEST_F(SceneSessionManagerTest3, QueryAbilityInfoFromBMS, TestSize.Level1)
 
 /**
  * @tc.name: NotifyStartAbility
- * @tc.desc: SceneSesionManager NotifyStartAbility
+ * @tc.desc: SceneSessionManager NotifyStartAbility
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, NotifyStartAbility, TestSize.Level1)
@@ -1183,7 +1183,7 @@ HWTEST_F(SceneSessionManagerTest3, NotifyStartAbility, TestSize.Level1)
 
 /**
  * @tc.name: IsSessionClearable
- * @tc.desc: SceneSesionManager is session clearable
+ * @tc.desc: SceneSessionManager is session clearable
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, IsSessionClearable, TestSize.Level1)
@@ -1232,7 +1232,7 @@ HWTEST_F(SceneSessionManagerTest3, IsSessionClearable, TestSize.Level1)
 
 /**
  * @tc.name: HandleTurnScreenOn
- * @tc.desc: SceneSesionManager handle turn screen on and keep screen on
+ * @tc.desc: SceneSessionManager handle turn screen on and keep screen on
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, HandleTurnScreenOn, TestSize.Level0)
@@ -1252,7 +1252,7 @@ HWTEST_F(SceneSessionManagerTest3, HandleTurnScreenOn, TestSize.Level0)
 
 /**
  * @tc.name: HandleHideNonSystemFloatingWindows
- * @tc.desc: SceneSesionManager update hide non system floating windows
+ * @tc.desc: SceneSessionManager update hide non system floating windows
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, HandleHideNonSystemFloatingWindows, TestSize.Level1)
@@ -1282,7 +1282,7 @@ HWTEST_F(SceneSessionManagerTest3, HandleHideNonSystemFloatingWindows, TestSize.
 /**
 
 @tc.name: UpdateForceHideState
-@tc.desc: SceneSesionManager update Force Hide system state
+@tc.desc: SceneSessionManager update Force Hide system state
 @tc.type: FUNC
 */
 HWTEST_F(SceneSessionManagerTest3, UpdateForceHideState, TestSize.Level1)
@@ -1319,7 +1319,7 @@ HWTEST_F(SceneSessionManagerTest3, UpdateForceHideState, TestSize.Level1)
 
 /**
  * @tc.name: UpdateBrightness01
- * @tc.desc: SceneSesionManager update brightness
+ * @tc.desc: SceneSessionManager update brightness
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, UpdateBrightness01, TestSize.Level1)
@@ -1355,7 +1355,7 @@ HWTEST_F(SceneSessionManagerTest3, UpdateBrightness02, TestSize.Level1)
 
 /**
  * @tc.name: SetDisplayBrightness
- * @tc.desc: SceneSesionManager set display brightness
+ * @tc.desc: SceneSessionManager set display brightness
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, SetDisplayBrightness, TestSize.Level1)
@@ -1368,7 +1368,7 @@ HWTEST_F(SceneSessionManagerTest3, SetDisplayBrightness, TestSize.Level1)
 
 /**
  * @tc.name: SetGestureNavigationEnabled02
- * @tc.desc: SceneSesionManager set gesture navigation enable
+ * @tc.desc: SceneSessionManager set gesture navigation enable
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, SetGestureNavigationEnabled02, TestSize.Level1)
@@ -1388,7 +1388,7 @@ HWTEST_F(SceneSessionManagerTest3, SetGestureNavigationEnabled02, TestSize.Level
 
 /**
  * @tc.name: SetFocusedSessionId
- * @tc.desc: SceneSesionManager set focused session id
+ * @tc.desc: SceneSessionManager set focused session id
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, SetFocusedSessionId, TestSize.Level1)
@@ -1406,7 +1406,7 @@ HWTEST_F(SceneSessionManagerTest3, SetFocusedSessionId, TestSize.Level1)
 
 /**
  * @tc.name: RequestFocusStatus
- * @tc.desc: SceneSesionManager request focus status
+ * @tc.desc: SceneSessionManager request focus status
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, RequestFocusStatus, TestSize.Level1)
@@ -1436,7 +1436,7 @@ HWTEST_F(SceneSessionManagerTest3, RequestFocusStatus, TestSize.Level1)
 
 /**
  * @tc.name: RequestFocusStatusBySA
- * @tc.desc: SceneSesionManager request focus status by SA
+ * @tc.desc: SceneSessionManager request focus status by SA
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, RequestFocusStatusBySA, TestSize.Level1)
@@ -1472,7 +1472,7 @@ HWTEST_F(SceneSessionManagerTest3, NotifyRequestFocusStatusNotifyManager, TestSi
 
 /**
  * @tc.name: GetTopNearestBlockingFocusSession
- * @tc.desc: SceneSesionManager Gets the most recent session whose blockingType property is true
+ * @tc.desc: SceneSessionManager Gets the most recent session whose blockingType property is true
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, GetTopNearestBlockingFocusSession, TestSize.Level1)
@@ -1487,7 +1487,7 @@ HWTEST_F(SceneSessionManagerTest3, GetTopNearestBlockingFocusSession, TestSize.L
 
 /**
  * @tc.name: RaiseWindowToTop
- * @tc.desc: SceneSesionManager raise window to top
+ * @tc.desc: SceneSessionManager raise window to top
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, RaiseWindowToTop, TestSize.Level1)
@@ -1506,7 +1506,7 @@ HWTEST_F(SceneSessionManagerTest3, RaiseWindowToTop, TestSize.Level1)
 
 /**
  * @tc.name: ShiftAppWindowFocus
- * @tc.desc: SceneSesionManager shift app window focus
+ * @tc.desc: SceneSessionManager shift app window focus
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, ShiftAppWindowFocus, TestSize.Level1)
@@ -1540,7 +1540,7 @@ HWTEST_F(SceneSessionManagerTest3, ShiftAppWindowFocus, TestSize.Level1)
 
 /**
  * @tc.name: RegisterSessionExceptionFunc
- * @tc.desc: SceneSesionManager register session expection func
+ * @tc.desc: SceneSessionManager register session expection func
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, RegisterSessionExceptionFunc, TestSize.Level1)
@@ -1559,7 +1559,7 @@ HWTEST_F(SceneSessionManagerTest3, RegisterSessionExceptionFunc, TestSize.Level1
 
 /**
  * @tc.name: UpdateWindowMode
- * @tc.desc: SceneSesionManager update window mode
+ * @tc.desc: SceneSessionManager update window mode
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, UpdateWindowMode, TestSize.Level1)
@@ -1576,7 +1576,7 @@ HWTEST_F(SceneSessionManagerTest3, UpdateWindowMode, TestSize.Level1)
 
 /**
  * @tc.name: SetScreenLocked && IsScreenLocked
- * @tc.desc: SceneSesionManager update screen locked state
+ * @tc.desc: SceneSessionManager update screen locked state
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, IsScreenLocked, TestSize.Level1)
@@ -1592,7 +1592,7 @@ HWTEST_F(SceneSessionManagerTest3, IsScreenLocked, TestSize.Level1)
 
 /**
  * @tc.name: UpdatePrivateStateAndNotify
- * @tc.desc: SceneSesionManager update private state and notify
+ * @tc.desc: SceneSessionManager update private state and notify
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, UpdatePrivateStateAndNotify, TestSize.Level1)
@@ -1614,7 +1614,7 @@ HWTEST_F(SceneSessionManagerTest3, UpdatePrivateStateAndNotify, TestSize.Level1)
 
 /**
  * @tc.name: UpdatePrivateStateAndNotifyForAllScreens
- * @tc.desc: SceneSesionManager update private state and notify for all screens
+ * @tc.desc: SceneSessionManager update private state and notify for all screens
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, UpdatePrivateStateAndNotifyForAllScreens, TestSize.Level1)
@@ -1733,7 +1733,7 @@ HWTEST_F(SceneSessionManagerTest3, ConfigWindowImmersive01, TestSize.Level1)
 
 /**
  * @tc.name: ConfigDecor
- * @tc.desc: SceneSesionManager config decor
+ * @tc.desc: SceneSessionManager config decor
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, ConfigDecor02, TestSize.Level1)
@@ -1747,7 +1747,7 @@ HWTEST_F(SceneSessionManagerTest3, ConfigDecor02, TestSize.Level1)
 
 /**
  * @tc.name: ConfigAppWindowShadow
- * @tc.desc: SceneSesionManager config app window shadow
+ * @tc.desc: SceneSessionManager config app window shadow
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, ConfigAppWindowShadow02, TestSize.Level1)
@@ -1772,7 +1772,7 @@ HWTEST_F(SceneSessionManagerTest3, ConfigAppWindowShadow02, TestSize.Level1)
 
 /**
  * @tc.name: ConfigWindowAnimation
- * @tc.desc: SceneSesionManager config window animation
+ * @tc.desc: SceneSessionManager config window animation
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, ConfigWindowAnimation02, TestSize.Level1)
@@ -1790,7 +1790,7 @@ HWTEST_F(SceneSessionManagerTest3, ConfigWindowAnimation02, TestSize.Level1)
 
 /**
  * @tc.name: ConfigStartingWindowAnimation
- * @tc.desc: SceneSesionManager config start window animation
+ * @tc.desc: SceneSessionManager config start window animation
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, ConfigStartingWindowAnimation02, TestSize.Level1)

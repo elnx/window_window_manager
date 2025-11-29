@@ -1271,11 +1271,11 @@ HWTEST_F(WindowSessionTest2, SetChangeSessionVisibilityWithStatusBarEventListene
 }
 
 /**
- * @tc.name: UpdateSesionState
- * @tc.desc: UpdateSesionState
+ * @tc.name: UpdateSessionState
+ * @tc.desc: UpdateSessionState
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionTest2, UpdateSesionState, TestSize.Level1)
+HWTEST_F(WindowSessionTest2, UpdateSessionState, TestSize.Level1)
 {
     ASSERT_NE(session_, nullptr);
     SessionState state = SessionState::STATE_CONNECT;

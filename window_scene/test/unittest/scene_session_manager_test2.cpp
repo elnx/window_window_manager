@@ -147,7 +147,7 @@ HWTEST_F(SceneSessionManagerTest2, SetGestureNavigationEnabled, TestSize.Level1)
 
 /**
  * @tc.name: RegisterWindowManagerAgent01
- * @tc.desc: SceneSesionManager rigister window manager agent
+ * @tc.desc: SceneSessionManager rigister window manager agent
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest2, RegisterWindowManagerAgent01, TestSize.Level1)
@@ -161,7 +161,7 @@ HWTEST_F(SceneSessionManagerTest2, RegisterWindowManagerAgent01, TestSize.Level1
 
 /**
  * @tc.name: RegisterWindowManagerAgent02
- * @tc.desc: SceneSesionManager rigister window manager agent
+ * @tc.desc: SceneSessionManager rigister window manager agent
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest2, RegisterWindowManagerAgent02, TestSize.Level1)
@@ -1591,7 +1591,7 @@ HWTEST_F(SceneSessionManagerTest2, Init, TestSize.Level1)
 
 /**
  *@tc.name: HandleUserSwitching
- *@tc.desc: SceneSesionManager HandleUserSwitching
+ *@tc.desc: SceneSessionManager HandleUserSwitching
  *@tc.type: FUNC
 */
 HWTEST_F(SceneSessionManagerTest2, HandleUserSwitching, TestSize.Level1)
@@ -1607,7 +1607,7 @@ HWTEST_F(SceneSessionManagerTest2, HandleUserSwitching, TestSize.Level1)
 
 /**
  * @tc.name: LoadWindowSceneXml
- * @tc.desc: SceneSesionManager load window scene xml
+ * @tc.desc: SceneSessionManager load window scene xml
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest2, LoadWindowSceneXml, TestSize.Level1)
@@ -1693,7 +1693,7 @@ HWTEST_F(SceneSessionManagerTest2, NotifyCreateSubSession, TestSize.Level1)
 
 /**
  * @tc.name: SetSessionContinueState
- * @tc.desc: SceneSesionManager set session continue state
+ * @tc.desc: SceneSessionManager set session continue state
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest2, SetSessionContinueState, TestSize.Level1)
@@ -1710,7 +1710,7 @@ HWTEST_F(SceneSessionManagerTest2, SetSessionContinueState, TestSize.Level1)
 
 /**
  * @tc.name: SetSessionContinueState002
- * @tc.desc: SceneSesionManager set session continue state
+ * @tc.desc: SceneSessionManager set session continue state
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest2, SetSessionContinueState002, TestSize.Level1)
