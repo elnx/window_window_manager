@@ -1443,27 +1443,31 @@ WMError WindowManager::RegisterVisibilityStateChangedListener(const sptr<IWindow
         return WMError::WM_ERROR_NULLPTR;
     }
 
-    WMError ret;
+    auto ret = WMError::WM_OK;
     auto agentType = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_VISIBILITY;
+    sptr<WindowManagerAgent> tempAgent = nullptr;
+    {
+        std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
+        if (pImpl_->windowVisibilityStateListenerAgent_ == nullptr) {
+            pImpl_->windowVisibilityStateListenerAgent_ = sptr<WindowManagerAgent>::MakeSptr();
+        }
+        tempAgent = pImpl_->windowVisibilityStateListenerAgent_;
+    }
+    ret = WindowAdapter::GetInstance(userId_).RegisterWindowManagerAgent(agentType, tempAgent);
+    if (ret != WMError::WM_OK) {
+        ActiveFaultAgentReregister(agentType, tempAgent, ret);
+    }
 
     std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-    if (pImpl_->windowVisibilityStateListenerAgent_ == nullptr) {
-        pImpl_->windowVisibilityStateListenerAgent_ = sptr<WindowManagerAgent>::MakeSptr();
-    }
-    ret = WindowAdapter::GetInstance(userId_).RegisterWindowManagerAgent(
-        WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_VISIBILITY,
-        pImpl_->windowVisibilityStateListenerAgent_);
-    if (ret != WMError::WM_OK) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "RegisterWindowManagerAgent failed!");
-        pImpl_->windowVisibilityStateListenerAgent_ = nullptr;
-    } else {
+    if (ret == WMError::WM_OK) {
         auto iter = std::find(pImpl_->windowVisibilityStateListeners_.begin(),
             pImpl_->windowVisibilityStateListeners_.end(), listener);
-        if (iter != pImpl_->windowVisibilityStateListeners_.end()) {
-            TLOGW(WmsLogTag::WMS_ATTRIBUTE, "Listener is already registered.");
-            return WMError::WM_OK;
+        if (iter == pImpl_->windowVisibilityStateListeners_.end()) {
+            pImpl_->windowVisibilityStateListeners_.emplace_back(listener);
         }
-        pImpl_->windowVisibilityStateListeners_.emplace_back(listener);
+    } else {
+        pImpl_->windowVisibilityStateListenerAgent_ = nullptr;
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "register failed");
     }
     return ret;
 }
