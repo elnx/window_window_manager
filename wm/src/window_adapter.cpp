@@ -194,39 +194,29 @@ void WindowAdapter::RegisterWindowManagerAgentWhenSCBFault(WindowManagerAgentTyp
 {
     // Note: sceneboard is restarting due to a failure, the listener will be re-registered
     // during the "independent recovery" process.
-    TLOGI(WmsLogTag::WMS_SCB, "enter");
-    std::lock_guard<std::mutex> lock(windowManagerAgentFaultMapMutex_);
-    if (windowManagerAgentFaultMap_.find(type) == windowManagerAgentFaultMap_.end()) {
-        windowManagerAgentFaultMap_[type] = std::set<sptr<IWindowManagerAgent>>();
-    }
+    std::lock_guard<std::mutex> lock(wmAgentMapMutex_);
     windowManagerAgentFaultMap_[type].insert(windowManagerAgent);
 }
 
 WMError WindowAdapter::UnregisterWindowManagerAgent(WindowManagerAgentType type,
     const sptr<IWindowManagerAgent>& windowManagerAgent)
 {
-    TLOGD(WmsLogTag::DEFAULT, "called, type: %{public}d", type);
     INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
 
     auto wmsProxy = GetWindowManagerServiceProxy();
     CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
     auto ret = wmsProxy->UnregisterWindowManagerAgent(type, windowManagerAgent);
-
-    std::lock_guard<std::mutex> lock(mutex_);
-    if (windowManagerAgentMap_.find(type) == windowManagerAgentMap_.end()) {
-        WLOGFW("WindowManagerAgentType=%{public}d not found", type);
+    if (ret != WMError::WM_OK) {
+        TLOGW(WmsLogTag::WMS_SCB, "unregister failed due to proxy, ret: %{public}d", ret);
         return ret;
     }
 
-    auto& agentSet = windowManagerAgentMap_[type];
-    auto agent = std::find(agentSet.begin(), agentSet.end(), windowManagerAgent);
-    if (agent == agentSet.end()) {
-        WLOGFW("Cannot find agent, type=%{public}d", type);
-        return ret;
+    std::lock_guard<std::mutex> lock(wmAgentMapMutex_);
+    if (windowManagerAgentMap_[type].erase(windowManagerAgent)) {
+        TLOGI(WmsLogTag::WMS_SCB, "erase success, type: %{public}d", type);
+    } else {
+        TLOGW(WmsLogTag::WMS_SCB, "agent not found, type: %{public}d", type);
     }
-    agentSet.erase(agent);
-    TLOGD(WmsLogTag::DEFAULT, "success, type: %{public}d", type);
-
     return ret;
 }
 
@@ -238,19 +228,19 @@ WMError WindowAdapter::RegisterWindowPropertyChangeAgent(WindowInfoKey windowInf
     auto wmsProxy = GetWindowManagerServiceProxy();
     CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
 
-    {
-        std::lock_guard<std::mutex> lock(mutex_);
-        WindowManagerAgentType type = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_PROPERTY;
-        if (windowManagerAgentMap_.find(type) == windowManagerAgentMap_.end()) {
-            windowManagerAgentMap_[type] = std::set<sptr<IWindowManagerAgent>>();
-        }
-        windowManagerAgentMap_[type].insert(windowManagerAgent);
-    }
-
+    auto type = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_PROPERTY;
+    // Flags only used to independent recovery.
     observedFlags_ |= static_cast<uint32_t>(windowInfoKey);
     interestedFlags_ |= interestInfo;
 
-    return wmsProxy->RegisterWindowPropertyChangeAgent(windowInfoKey, interestInfo, windowManagerAgent);
+    auto ret = wmsProxy->RegisterWindowPropertyChangeAgent(windowInfoKey, interestInfo, windowManagerAgent);
+    if (ret == WMError::WM_OK) {
+        std::lock_guard<std::mutex> lock(wmAgentMapMutex_);
+        windowManagerAgentMap_[type].insert(windowManagerAgent);
+    } else {
+        TLOGE(WmsLogTag::WMS_SCB, "failed due to proxy, type: %{public}d", type);
+    }
+    return ret;
 }
 
 WMError WindowAdapter::UnregisterWindowPropertyChangeAgent(WindowInfoKey windowInfoKey,
