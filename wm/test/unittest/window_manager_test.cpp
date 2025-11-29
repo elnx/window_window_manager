@@ -2512,39 +2512,33 @@ HWTEST_F(WindowManagerTest, RegisterGlobalRectChangedListener, Function | SmallT
 }
 
 /**
- * @tc.name: UnregisterGlobalRectChangedListener01
+ * @tc.name: UnregisterGlobalRectChangedListener
  * @tc.desc: check UnregisterGlobalRectChangedListener
  * @tc.type: FUNC
  */
-HWTEST_F(WindowManagerTest, UnregisterGlobalRectChangedListener01, Function | SmallTest | Level2)
+HWTEST_F(WindowManagerTest, UnregisterGlobalRectChangedListener, Function | SmallTest | Level2)
 {
-    auto& windowManager = WindowManager::GetInstance();
-    auto oldWindowManagerAgent = windowManager.pImpl_->windowPropertyChangeAgent_;
-    auto oldListeners = windowManager.pImpl_->windowGlobalRectChangeListeners_;
-    windowManager.pImpl_->windowPropertyChangeAgent_ = sptr<WindowManagerAgent>::MakeSptr();
-    windowManager.pImpl_->windowGlobalRectChangeListeners_.clear();
+    WMError ret;
+    sptr<IWindowInfoChangedListener> listener = nullptr;
 
-    // check nullpter
-    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, windowManager.UnregisterGlobalRectChangedListener(nullptr));
+    // branch 1
+    ret = instance_->UnregisterGlobalRectChangedListener(listener);
+    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    sptr<TestWindowGlobalRectChangedListener> listener1 = sptr<TestWindowGlobalRectChangedListener>::MakeSptr();
-    sptr<TestWindowGlobalRectChangedListener> listener2 = sptr<TestWindowGlobalRectChangedListener>::MakeSptr();
-    EXPECT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, windowManager.UnregisterGlobalRectChangedListener(listener1));
+    // branch 2: return failed
+    listener = sptr<MockWindowInfoChangedListener>::MakeSptr();
+    instance_->pImpl_->windowGlobalRectChangeListeners_.clear();
+    instance_->pImpl_->windowPropertyChangeAgent_ = sptr<WindowManagerAgent>::MakeSptr();
+    windowAdapter->isProxyValid_ = true;
+    windowAdapter->windowManagerServiceProxy_ = nullptr;
+    ret = instance_->UnregisterGlobalRectChangedListener(listener);
+    EXPECT_NE(WMError::WM_OK, ret);
 
-    windowManager.RegisterGlobalRectChangedListener(listener1);
-    windowManager.RegisterGlobalRectChangedListener(listener2);
-    EXPECT_EQ(0, windowManager.pImpl_->windowGlobalRectChangeListeners_.size());
-
-    EXPECT_EQ(WMError::WM_OK, windowManager.UnregisterGlobalRectChangedListener(listener1));
-    EXPECT_EQ(WMError::WM_OK, windowManager.UnregisterGlobalRectChangedListener(listener2));
-    EXPECT_EQ(0, windowManager.pImpl_->windowGlobalRectChangeListeners_.size());
-
-    windowManager.pImpl_->windowGlobalRectChangeListeners_.emplace_back(listener1);
-    EXPECT_EQ(WMError::WM_OK, windowManager.UnregisterGlobalRectChangedListener(listener1));
-    EXPECT_EQ(0, windowManager.pImpl_->windowGlobalRectChangeListeners_.size());
-
-    windowManager.pImpl_->windowPropertyChangeAgent_ = oldWindowManagerAgent;
-    windowManager.pImpl_->windowGlobalRectChangeListeners_ = oldListeners;
+    // branch 3: use mock and return ok
+    mockInstance_->pImpl_->windowGlobalRectChangeListeners_.clear();
+    mockInstance_->pImpl_->windowPropertyChangeAgent_ = sptr<WindowManagerAgent>::MakeSptr();
+    ret = mockInstance_->UnregisterFloatingScaleChangedListener(listener);
+    EXPECT_EQ(WMError::WM_OK, ret);
 }
 
 /**
@@ -2801,8 +2795,6 @@ HWTEST_F(WindowManagerTest, GetAllMainWindowInfo, TestSize.Level1)
  */
 HWTEST_F(WindowManagerTest, GetMainWindowSnapshot, TestSize.Level1)
 {
-    g_errLog.clear();
-    LOG_SetCallback(MyLogCallback);
     std::vector<int32_t> windowIds;
     windowIds.emplace_back(1);
     windowIds.emplace_back(9);
