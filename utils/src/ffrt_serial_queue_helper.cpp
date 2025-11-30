@@ -16,7 +16,7 @@
 #include "ffrt_serial_queue_helper.h"
 
 namespace OHOS::Rosen {
-std::unordered_map<std::string, std::queue<std::unique_ptr<FfrtSerialTask>>> FfrtSerialQueueHelper::taskQueues_;
+std::unordered_map<std::string, std::queue<FfrtSerialTask>> FfrtSerialQueueHelper::taskQueues_;
 std::unordered_map<std::string, std::mutex> FfrtSerialQueueHelper::taskQueuesMutexes_;
 std::shared_mutex FfrtSerialQueueHelper::hashMtx_;
 std::shared_ptr<FfrtQueueHelper> FfrtSerialQueueHelper::ffrtQueueHelper_ = std::make_shared<FfrtQueueHelper>();
@@ -29,12 +29,11 @@ void FfrtSerialQueueHelper::SubmitTaskInSerialQueue(const std::string& taskName,
         queueMtx = &taskQueuesMutexes_[taskName];
     }
     std::lock_guard<std::mutex> queueLock(*queueMtx);
-    auto serialTask = std::make_unique<FfrtSerialTask>(std::move(task));
     if (taskQueues_[taskName].empty()) {
-        PushTask(taskName, serialTask);
-        SubmitTask(serialTask);
+        PushTask(taskName, std::move(task));
+        SubmitTask(std::move(task));
     } else {
-        PushTask(taskName, serialTask);
+        PushTask(taskName, std::move(task));
     }
 }
 
@@ -44,8 +43,8 @@ void FfrtSerialQueueHelper::PopAndSubmitNextTask(const std::string& taskName)
     PopTask(taskName);
     // check if next task exists
     if (!IsQueueEmpty(taskName)) {
-        auto nextTask = GetFrontTask(taskName);
-        SubmitTask(std::move(nextTask));
+        FfrtSerialTask nextTask = GetFrontTask(taskName);
+        SubmitTask(nextTask);
     }
 }
 
@@ -78,7 +77,7 @@ std::unique_ptr<FfrtSerialTask> FfrtSerialQueueHelper::PopTask(const std::string
     if (queueIter == taskQueues_.end() || queueIter->second.empty()) {
         return nullptr;
     }
-    auto poppedTask = std::move(queueIter->second.front());
+    FfrtSerialTask poppedTask = std::move(queueIter->second.front());
     queueIter->second.pop();
     if (queueIter->second.empty()) {
         needCleanup = true;

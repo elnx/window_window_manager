@@ -16,6 +16,13 @@
 #ifndef OHOS_ROSEN_WINDOW_SCENE_FFRT_SERIAL_QUEUE_HELPER_H
 #define OHOS_ROSEN_WINDOW_SCENE_FFRT_SERIAL_QUEUE_HELPER_H
 
+#include <functional>
+#include <unordered_map>
+#include <queue>
+#include <mutex>
+#include <memory>
+#include <shared_mutex>
+
 #include "ffrt_queue_helper.h"
 
 namespace OHOS::Rosen {
@@ -24,7 +31,6 @@ using FfrtSerialTask = std::function<void()>;
 // ffrt serial queue helper is used to make sure the tasks are executed in serial order in ffrt thread pool.
 class FfrtSerialQueueHelper {
 public:
-    template <typename Func, typename... Args>
     // Submit a task to the serial queue. If the queue is empty, the fftr task will be submitted immediately.
     static void SubmitTaskInSerialQueue(const std::string& taskName, std::function<void()>&& task);
     // Put this function in the end of each task execution function.
