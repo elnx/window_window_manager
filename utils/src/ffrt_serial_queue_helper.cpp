@@ -16,46 +16,113 @@
 #include "ffrt_serial_queue_helper.h"
 
 namespace OHOS::Rosen {
-std::unordered_map<std::string, std::queue<TaskPtr>> FfrtSerialQueueHelper::taskQueues_;
+std::unordered_map<std::string, std::queue<std::unique_ptr<FfrtSerialTask>>> FfrtSerialQueueHelper::taskQueues_;
 std::unordered_map<std::string, std::mutex> FfrtSerialQueueHelper::taskQueuesMutexes_;
 std::shared_mutex FfrtSerialQueueHelper::hashMtx_;
 std::shared_ptr<FfrtQueueHelper> FfrtSerialQueueHelper::ffrtQueueHelper_ = std::make_shared<FfrtQueueHelper>();
 
-FfrtSerialQueueHelper::FfrtSerialQueueHelper(const std::string& taskName) : taskName_(taskName) {
-    std::unique_lock<std::shared_mutex> lock(hashMtx_);
-    taskQueues_[taskName];
-    taskQueuesMutexes_[taskName];
-}
-
-FfrtSerialQueueHelper::~FfrtSerialQueueHelper() {
+void FfrtSerialQueueHelper::SubmitTaskInSerialQueue(const std::string& taskName, std::function<void()>&& task)
+{
     std::mutex* queueMtx = nullptr;
     {
         std::unique_lock<std::shared_mutex> hashLock(hashMtx_);
-        auto mutexIter = taskQueuesMutexes_.find(taskName_);
-        auto queueIter = taskQueues_.find(taskName_);
-        if (mutexIter == taskQueuesMutexes_.end() || queueIter == taskQueues_.end()) {
-            return;
+        queueMtx = &taskQueuesMutexes_[taskName];
+    }
+    std::lock_guard<std::mutex> queueLock(*queueMtx);
+    auto serialTask = std::make_unique<FfrtSerialTask>(std::move(task));
+    if (taskQueues_[taskName].empty()) {
+        PushTask(taskName, serialTask);
+        SubmitTask(serialTask);
+    } else {
+        PushTask(taskName, serialTask);
+    }
+}
+
+void FfrtSerialQueueHelper::PopAndSubmitNextTask(const std::string& taskName)
+{
+    // pop current task
+    PopTask(taskName);
+    // check if next task exists
+    if (!IsQueueEmpty(taskName)) {
+        auto nextTask = GetFrontTask(taskName);
+        SubmitTask(std::move(nextTask));
+    }
+}
+
+void FfrtSerialQueueHelper::PushTask(const std::string& taskName, std::unique_ptr<FfrtSerialTask> task)
+{
+    std::mutex* queueMtx = nullptr;
+    {
+        std::unique_lock<std::shared_mutex> hashLock(hashMtx_);
+        queueMtx = &taskQueuesMutexes_[taskName];
+    }
+    std::lock_guard<std::mutex> queueLock(*queueMtx);
+    taskQueues_[taskName].push(std::move(task));
+}
+
+std::unique_ptr<FfrtSerialTask> FfrtSerialQueueHelper::PopTask(const std::string& taskName)
+{
+    std::mutex* queueMtx = nullptr;
+    bool needCleanup = false;
+    { 
+        std::unique_lock<std::shared_mutex> hashLock(hashMtx_);
+        auto mutexIter = taskQueuesMutexes_.find(taskName);
+        auto queueIter = taskQueues_.find(taskName);
+        if (mutexIter == taskQueuesMutexes_.end() || queueIter == taskQueues_.end() || queueIter->second.empty()) {
+            return nullptr;
         }
         queueMtx = &mutexIter->second;
     }
-    
     std::lock_guard<std::mutex> queueLock(*queueMtx);
-    if (!IsQueueEmpty(taskName_)) {
-        PopTask(taskName_);
-        if (!IsQueueEmpty(taskName_) && ffrtQueueHelper_) {
-            ffrtQueueHelper_->SubmitTask(GetFrontTask(taskName_));
+    auto queueIter = taskQueues_.find(taskName);
+    if (queueIter == taskQueues_.end() || queueIter->second.empty()) {
+        return nullptr;
+    }
+    auto poppedTask = std::move(queueIter->second.front());
+    queueIter->second.pop();
+    if (queueIter->second.empty()) {
+        needCleanup = true;
+    }
+    if (needCleanup) {
+        std::unique_lock<std::shared_mutex> hashLock(hashMtx_);
+        taskQueuesMutexes_.erase(taskName);
+        taskQueues_.erase(taskName);
+    }
+    return poppedTask;
+}
+
+bool FfrtSerialQueueHelper::IsQueueEmpty(const std::string& taskName)
+{
+    std::shared_lock<std::shared_mutex> hashLock(hashMtx_);
+    auto it = taskQueues_.find(taskName);
+    return (it == taskQueues_.end()) || it->second.empty();
+}
+
+const std::unique_ptr<FfrtSerialTask> FfrtSerialQueueHelper::GetFrontTask(const std::string& taskName)
+{
+    std::mutex* queueMtx = nullptr;
+    {
+        std::unique_lock<std::shared_mutex> hashLock(hashMtx_);
+        auto mutexIter = taskQueuesMutexes_.find(taskName);
+        auto queueIter = taskQueues_.find(taskName);
+        if (mutexIter == taskQueuesMutexes_.end() || queueIter == taskQueues_.end() || queueIter->second.empty()) {
+            return nullptr;
         }
+        queueMtx = &mutexIter->second;
     }
+    std::lock_guard<std::mutex> queueLock(*queueMtx);
+    auto& queue = taskQueues_[taskName];
+    if (queue.empty()) {
+        return nullptr;
+    }
+    return queue.front();
 }
 
-bool FfrtSerialQueueHelper::SubmitTask(TaskPtr task) {
-    if (!task || !ffrtQueue_) {
-        return false;
+void FfrtSerialQueueHelper::SubmitTask(std::unique_ptr<FfrtSerialTask> task)
+{
+    if (!task || !ffrtQueueHelper_) {
+        return;
     }
-    auto ffrtTask = [task = std::move(task)]() mutable {
-        task->Execute();
-    };
-     ffrtQueueHelper_->SubmitTask(ffrtTask);
+    ffrtQueueHelper_->SubmitTask(std::move(*task));
 }
-
 } // namespace OHOS::Rosen
