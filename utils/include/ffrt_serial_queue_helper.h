@@ -138,7 +138,9 @@ public:
         if (taskQueues_[taskName].empty()) {
             taskQueues_[taskName].push(std::move(task));
             if (ffrtQueueHelper_) {
-                ffrtQueueHelper_->SubmitTask(taskQueues_[taskName].front());
+                TaskPtr task = GetFrontTask(taskName);
+                if (!task) return;
+                ffrtQueueHelper_->SubmitTask(std::move(task));
             }
         } else {
             taskQueues_[taskName].push(std::move(task));
@@ -147,6 +149,7 @@ public:
 
 private:
     std::string taskName_;
+    bool SubmitTask(TaskPtr task);
 };
 } // namespace OHOS::Rosen
 

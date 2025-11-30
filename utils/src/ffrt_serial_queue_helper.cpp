@@ -47,4 +47,15 @@ FfrtSerialQueueHelper::~FfrtSerialQueueHelper() {
         }
     }
 }
+
+bool FfrtSerialQueueHelper::SubmitTask(TaskPtr task) {
+    if (!task || !ffrtQueue_) {
+        return false;
+    }
+    auto ffrtTask = [task = std::move(task)]() mutable {
+        task->Execute();
+    };
+     ffrtQueueHelper_->SubmitTask(ffrtTask);
+}
+
 } // namespace OHOS::Rosen
