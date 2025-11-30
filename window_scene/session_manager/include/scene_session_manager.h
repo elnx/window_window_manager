@@ -51,6 +51,7 @@
 #include "session/host/include/root_scene_session.h"
 #include "session_listener_controller.h"
 #include "ffrt_queue_helper.h"
+#include "ffrt_serial_queue_helper.h"
 #include "session_manager/include/window_manager_lru.h"
 #include "session_manager/include/zidl/scene_session_manager_stub.h"
 #include "thread_safety_annotations.h"
