@@ -2300,7 +2300,7 @@ WSError SceneSessionManager::StartOrMinimizePcAppInPadUIAbilityBySCB(const sptr<
             sceneSession->GetWindowType(), sceneSession->GetSessionState());
         bool isColdStart = false;
         abilitySessionInfo->isNewWant = false;
-        int32_t errCode = StartUIAbilityBySCBTimeoutCheck(
+        int32_t errCode = StartUIAbilityBySCBTimeoutCheck(sceneSession,
             abilitySessionInfo, static_cast<uint32_t>(WindowStateChangeReason::NORMAL), isColdStart);
         if (errCode != ERR_OK) {
             TLOGE(WmsLogTag::WMS_LIFE, "start failed! errCode: %{public}d", errCode);
@@ -3587,7 +3587,7 @@ bool SceneSessionManager::IsPcSceneSessionLifecycle(const sptr<SceneSession>& sc
     bool isTrayApp = !trayAppList_.empty() && 
                      std::find(trayAppList_.begin(), trayAppList_.end(),sceneSession->GetSessionInfo().bundleName_) !=
                      trayAppList_.end();
-    TLOGI(WmsLogTag::WMS_PC, "isTrayApp: %{}  isScreenLocked:%{}", isTrayApp, isScreenLock);
+    TLOGI(WmsLogTag::WMS_PC, "isTrayApp: %{public}d  isScreenLocked:%{public}d", isTrayApp, isScreenLock);
     if (isScreenLock && isTrayApp) {
         return true;
     }
