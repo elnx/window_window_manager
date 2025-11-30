@@ -10600,7 +10600,7 @@ WSError SceneSessionManager::GetUIContentRemoteObj(int32_t persistentId, sptr<IR
             return WSError::WS_ERROR_NULLPTR;
         }
         uiContentRemoteObj = uiContent->GetRemoteObj();
-        return uiContent->GetRemoteObj();
+        return WSError::WS_OK;
     }
     return sceneSession->GetUIContentRemoteObj(uiContentRemoteObj);
 }

@@ -25,16 +25,34 @@ void RootSceneSession::SetLoadContentFunc(const LoadContentFunc& loadContentFunc
 
 void RootSceneSession::SetGetUIContentFunc(const GetUIContentFunc& getUIContentFunc)
 {
-    if (!getUIContentFunc_) {
-        getUIContentFunc_ = getUIContentFunc;
-    }
+    getUIContentFunc_ = getUIContentFunc;
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "isNullGetUIContentFunc=%{public}d", getUIContentFunc_ == nullptr);
 }
 
 Ace::UIContent* RootSceneSession::GetUIContent(DisplayId displayId)
 {
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "isNullGetUIContentFunc=%{public}d, displayId: %{public}" PRIu64,
+        getUIContentFunc_ == nullptr, displayId);
     if (getUIContentFunc_) {
         return getUIContentFunc_(displayId);
     }
+    return nullptr;
+}
+
+void RootSceneSession::SetGetWindowIdFunc(const GetWindowIdFunc& getWindowIdFunc)
+{
+    getWindowIdFunc_ = getWindowIdFunc;
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "isNullGetWindowIdFunc=%{public}d", getWindowIdFunc_ == nullptr);
+}
+
+uint32_t RootSceneSession::GetWindowId(DisplayId displayId)
+{
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "isNullGetWindowIdFunc=%{public}d, displayId: %{public}" PRIu64,
+        getWindowIdFunc_ == nullptr, displayId);
+    if (getWindowIdFunc_) {
+        return getWindowIdFunc_(displayId);
+    }
+    return INVALID_WINDOW_ID;
 }
 
 void RootSceneSession::LoadContent(

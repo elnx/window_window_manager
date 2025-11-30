@@ -2054,8 +2054,16 @@ napi_value JsSceneSessionManager::OnGetRootSceneSession(napi_env env, napi_callb
             SceneSessionManager::GetInstance().UpdateAllStartingWindowRdb();
         });
     rootSceneSession->SetGetUIContentFunc([rootScene = rootScene_](DisplayId displayId) -> Ace::UIContent* {
-            return rootScene->GetUIContentByDisplayId(displayId);
-        });
+        const auto& uiContent = rootScene->GetUIContentByDisplayId(displayId).first;
+        TLOGI(WmsLogTag::WMS_ATTRIBUTE, "isNullUiContent=%{public}d, displayId: %{public}" PRIu64,
+            uiContent == nullptr, displayId);
+        return uiContent;
+    });
+    rootSceneSession->SetGetWindowIdFunc([rootScene = rootScene_](DisplayId displayId) -> uint32_t {
+        const auto winId = rootScene->GetWindowIdByDisplayId(displayId);
+        TLOGI(WmsLogTag::WMS_ATTRIBUTE, "winId=%{public}u, displayId: %{public}" PRIu64, winId, displayId);
+        return winId;
+    });
     RegisterRootSceneCallbacksOnSSManager();
     RegisterSSManagerCallbacksOnRootScene();
     napi_value jsRootSceneSessionObj = JsRootSceneSession::Create(env, rootSceneSession);

@@ -523,6 +523,23 @@ UIContentResult RootScene::GetUIContentByDisplayId(DisplayId displayId)
     return std::make_pair(nullptr, true);
 }
 
+uint32_t RootScene::GetWindowIdByDisplayId(DisplayId displayId)
+{
+    auto iter = rootSceneMap_.find(displayId);
+    if (iter == rootSceneMap_.end()) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "no root scene for displayId: %{public}" PRIu64, displayId);
+        return INVALID_WINDOW_ID;
+    }
+    if (iter->second != nullptr) {
+        auto window = iter->second.promote();
+        if (window != nullptr) {
+            return window->GetWindowId();
+        }
+    }
+    TLOGE(WmsLogTag::WMS_ATTRIBUTE, "invalid root scene for displayId: %{public}" PRIu64, displayId);
+    return INVALID_WINDOW_ID;
+}
+
 void RootScene::AddRootScene(DisplayId displayId, wptr<Window> window)
 {
     auto iter = rootSceneMap_.find(displayId);

@@ -29,8 +29,8 @@ class RootSceneSession : public SceneSession {
 public:
     using LoadContentFunc =
         std::function<void(const std::string&, napi_env, napi_value, AbilityRuntime::Context*)>;
-    using GetUIContentFunc =
-        std::function<Ace::UIContent*(DisplayId displayId)>;
+    using GetUIContentFunc = std::function<Ace::UIContent*(DisplayId displayId)>;
+    using GetWindowIdFunc = std::function<uint32_t(DisplayId displayId)>;
     RootSceneSession() : SceneSession({}, nullptr) {}
     explicit RootSceneSession(const sptr<SpecificSessionCallback>& specificCallback)
         : SceneSession({}, specificCallback) {}
@@ -41,6 +41,8 @@ public:
         const std::string& contentUrl, napi_env env, napi_value storage, AbilityRuntime::Context* context);
     void SetGetUIContentFunc(const GetUIContentFunc& getUIContentFunc);
     Ace::UIContent* GetUIContent(DisplayId displayId);
+    void SetGetWindowIdFunc(const GetWindowIdFunc& getWindowIdFunc);
+    uint32_t GetWindowId(DisplayId displayId);
 
     /*
      * Window Layout
@@ -59,6 +61,7 @@ public:
 private:
     LoadContentFunc loadContentFunc_;
     GetUIContentFunc getUIContentFunc_;
+    GetWindowIdFunc getWindowIdFunc_;
 
     /*
      * Window Immersive

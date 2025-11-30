@@ -125,6 +125,8 @@ public:
 
     UIContentResult GetUIContentByDisplayId(DisplayId displayId);
 
+    uint32_t GetWindowIdByDisplayId(DisplayId displayId);
+
     void AddRootScene(DisplayId displayId, wptr<Window> window);
 
     void RemoveRootScene(DisplayId displayId);
