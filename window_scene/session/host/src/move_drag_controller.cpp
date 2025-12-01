@@ -1030,7 +1030,8 @@ bool MoveDragController::EventDownInit(const std::shared_ptr<MMI::PointerEvent>&
     pointerEvent->GetPointerItem(pointerId, pointerItem);
     InitMoveDragProperty();
     hasPointDown_ = true;
-    moveDragProperty_.originalRect_ = GetGlobalOrWinRect();
+    auto originalRect = GetGlobalOrWinRect();
+    moveDragProperty_.originalRect_ = originalRect;
     auto display = DisplayManager::GetInstance().GetDisplayById(
         static_cast<uint64_t>(pointerEvent->GetTargetDisplayId()));
     if (display) {
@@ -1627,19 +1628,19 @@ void MoveDragController::ResSchedReportData(int32_t type, bool onOffTag)
 }
 
 template <typename Ret, typename Func, typename... Args>
-Ret MoveDragController::CallWithSession(Func func, Ret defaultValue, Args&&... args) const
+Ret MoveDragController::CallWithSceneSession(Func func, Ret defaultValue, Args&&... args) const
 {
     if (auto session = sceneSession_.promote()) {
         return (session->*func)(std::forward<Args>(args)...);
     } else {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to get session");
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to get sceneSession, windowId: %{public}d", persistentId_);
         return defaultValue;
     }
 }
 
-sptr<SessionProperty> MoveDragController::GetSessionProperty() const
+sptr<WindowSessionProperty> MoveDragController::GetSessionProperty() const
 {
-    return CallWithSession(&SceneSession::GetSessionProperty, nullptr);
+    return CallWithSceneSession(&SceneSession::GetSessionProperty, nullptr);
 }
 
 WSRect MoveDragController::GetGlobalOrWinRect() const
