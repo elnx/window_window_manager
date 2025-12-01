@@ -417,6 +417,8 @@ public:
     void RegisterVirtualPixelChangeCallback(NotifyVirtualPixelChangeFunc&& func);
     NotifyVirtualPixelChangeFunc onVirtualPixelChangeCallback_;
     void ConfigDockAutoHide(bool isDockAutoHide);
+    void HandlePcAppInPadStatus(const bool isActive);
+    void SetTrayAppList(std::vector<std::string>&& trayAppList);
 
     /*
      * Sub Window
@@ -1076,6 +1078,8 @@ private:
      */
     WMError ShiftAppWindowPointerEventInner(
         int32_t sourceWindowId, int32_t targetWindowId, DisplayId targetDisplayId, int32_t fingerId);
+    WSError StartOrMinimizePcAppInPadUIAbilityBySCB(const sptr<SceneSession>& sceneSession, bool isActive);
+    std::vector<std::string> trayAppList_;
 
     /*
      * Window Animation
