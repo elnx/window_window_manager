@@ -2275,17 +2275,18 @@ WSError SceneSessionManager::StartOrMinimizePcAppInPadUIAbilityBySCB(const sptr<
     if (isInvalidMainSession) {
         return WSError::WS_DO_NOTHING;
     }
+    bool isTrayApp = !trayAppList_.empty() && 
+                     std::find(trayAppList_.begin(), trayAppList_.end(),sceneSession->GetSessionInfo().bundleName_) !=
+                     trayAppList_.end();
+    if (isTrayApp) {
+        return WSError::WS_DO_NOTHING;
+    }
     auto persistentId = sceneSession->GetPersistentId();
     auto abilitySessionInfo = SetAbilitySessionInfo(sceneSession);
     if (isActive) {
         TLOGI(WmsLogTag::WMS_LIFE,
             "MinimizePcAppInPadUIAbilityBySCB with persistentId: %{public}d, type: %{public}d, state: %{public}d", persistentId,
             sceneSession->GetWindowType(), sceneSession->GetSessionState());
-        if (!trayAppList_.empty() && 
-                std::find(trayAppList_.begin(), trayAppList_.end(),sceneSession->GetSessionInfo().bundleName_) !=
-                trayAppList_.end()) {
-            return WSError::WS_DO_NOTHING;
-        }
         bool isFromUser = false;
         sceneSession->UpdateLifecyclePausedInner();
         int32_t errCode = AAFwk::AbilityManagerClient::GetInstance()->MinimizeUIAbilityBySCB(
@@ -2297,14 +2298,9 @@ WSError SceneSessionManager::StartOrMinimizePcAppInPadUIAbilityBySCB(const sptr<
         TLOGI(WmsLogTag::WMS_LIFE,
             "StartPcAppInPadUIAbilityBySCB with persistentId: %{public}d, type: %{public}d, state: %{public}d", persistentId,
             sceneSession->GetWindowType(), sceneSession->GetSessionState());
-        if (!trayAppList_.empty() && 
-                std::find(trayAppList_.begin(), trayAppList_.end(),sceneSession->GetSessionInfo().bundleName_) !=
-                trayAppList_.end()) {
-            return WSError::WS_DO_NOTHING;
-        }
         bool isColdStart = false;
         abilitySessionInfo->isNewWant = false;
-        int32_t errCode = StartUIAbilityBySCBTimeoutCheck(
+        int32_t errCode = StartUIAbilityBySCBTimeoutCheck(sceneSession,
             abilitySessionInfo, static_cast<uint32_t>(WindowStateChangeReason::NORMAL), isColdStart);
         if (errCode != ERR_OK) {
             TLOGE(WmsLogTag::WMS_LIFE, "start failed! errCode: %{public}d", errCode);
