@@ -46,6 +46,7 @@ public:
 private:
     RSSurfaceNode::SharedPtr CreateRSSurfaceNode();
     sptr<SessionStageMocker> mockSessionStage_ = nullptr;
+    static constexpr uint32_t WAIT_SYNC_NS = 200000;
 };
 
 void SceneSessionLayoutTest::SetUpTestCase() {}
@@ -946,6 +947,86 @@ HWTEST_F(SceneSessionLayoutTest, UpdateWindowModeForUITest01, TestSize.Level1)
 }
 
 /**
+ * @tc.name: NotifyWindowStatusDidChangeAfterShowWindow
+ * @tc.desc: NotifyWindowStatusDidChangeAfterShowWindowForUITest
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionLayoutTest, NotifyWindowStatusDidChangeAfterShowWindow, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "NotifyWindowStatusDidChangeAfterShowWindow";
+    info.bundleName_ = "NotifyWindowStatusDidChangeAfterShowWindow";
+    auto specificCallback_ = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, specificCallback_);
+    sceneSession->SetRequestNextVsyncFunc([](const std::shared_ptr<VsyncCallback>& cb) {
+        cb->onCallback(0, 0);
+    });
+    ASSERT_NE(nullptr, sceneSession->requestNextVsyncFunc_);
+
+    sptr<SessionStageMocker> mockSessionStage = sptr<SessionStageMocker>::MakeSptr();
+    sceneSession->sessionStage_ = mockSessionStage;
+    sceneSession->handler_ = nullptr;
+    EXPECT_CALL(*mockSessionStage, NotifyLayoutFinishAfterWindowModeChange(_)).Times(1);
+    sceneSession->NotifyWindowStatusDidChangeAfterShowWindow();
+    sceneSession->ExecuteWindowStatusChangeNotification(wptr(sceneSession), "test");
+}
+
+/**
+ * @tc.name: NotifyWindowStatusDidChangeIfNeedWhenSessionEvent
+ * @tc.desc: NotifyWindowStatusDidChangeIfNeedWhenSessionEventForUITest
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionLayoutTest, NotifyWindowStatusDidChangeIfNeedWhenSessionEvent, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "NotifyWindowStatusDidChangeIfNeedWhenSessionEvent";
+    info.bundleName_ = "NotifyWindowStatusDidChangeIfNeedWhenSessionEvent";
+    auto specificCallback_ = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, specificCallback_);
+    sceneSession->SetRequestNextVsyncFunc([](const std::shared_ptr<VsyncCallback>& cb) {
+        cb->onCallback(0, 0);
+    });
+    ASSERT_NE(nullptr, sceneSession->requestNextVsyncFunc_);
+    sceneSession->RegisterGetIsDockAutoHideFunc([](){return true;});
+
+    sptr<SessionStageMocker> mockSessionStage = sptr<SessionStageMocker>::MakeSptr();
+    sceneSession->sessionStage_ = mockSessionStage;
+    sceneSession->handler_ = nullptr;
+    EXPECT_CALL(*mockSessionStage, NotifyLayoutFinishAfterWindowModeChange(_)).Times(1);
+    sceneSession->NotifyWindowStatusDidChangeIfNeedWhenSessionEvent(SessionEvent::EVENT_MAXIMIZE);
+}
+
+/**
+ * @tc.name: ExecuteWindowStatusChangeNotification
+ * @tc.desc: ExecuteWindowStatusChangeNotificationForUITest
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionLayoutTest, ExecuteWindowStatusChangeNotification, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "ExecuteWindowStatusChangeNotification";
+    info.bundleName_ = "ExecuteWindowStatusChangeNotification";
+    auto specificCallback_ = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, specificCallback_);
+    sceneSession->SetRequestNextVsyncFunc([](const std::shared_ptr<VsyncCallback>& cb) {
+        cb->onCallback(0, 0);
+    });
+    ASSERT_NE(nullptr, sceneSession->requestNextVsyncFunc_);
+    sceneSession->RegisterGetIsDockAutoHideFunc([](){return true;});
+
+    sptr<SessionStageMocker> mockSessionStage = sptr<SessionStageMocker>::MakeSptr();
+    EXPECT_CALL(*mockSessionStage, NotifyLayoutFinishAfterWindowModeChange(_)).Times(0);
+    sceneSession->ExecuteWindowStatusChangeNotification(wptr(sceneSession), "unittest");
+    usleep(WAIT_SYNC_NS);
+
+    sceneSession->sessionStage_ = mockSessionStage;
+    sceneSession->handler_ = nullptr;
+    EXPECT_CALL(*mockSessionStage, NotifyLayoutFinishAfterWindowModeChange(_)).Times(1);
+    sceneSession->ExecuteWindowStatusChangeNotification(wptr(sceneSession), "unittest");
+    usleep(WAIT_SYNC_NS);
+}
+
+/**
  * @tc.name: HandleMoveDragEnd
  * @tc.desc: HandleMoveDragEnd
  * @tc.type: FUNC
@@ -1118,7 +1199,7 @@ HWTEST_F(SceneSessionLayoutTest, GetAppHookWindowInfoFromServer, TestSize.Level1
     EXPECT_EQ(errCode, WMError::WM_ERROR_NULLPTR);
     EXPECT_EQ(hookWindowInfo.enableHookWindow, false);
 
-    sceneSession->getHookWindowInfoFunc_ = [](const std::string& bundleName) -> HookWindowInfo {
+    sceneSession->getHookWindowInfoFunc_ = [](const std::string& bundleName_) -> HookWindowInfo {
         HookWindowInfo hookInfo;
         hookInfo.enableHookWindow = true;
         return hookInfo;
@@ -1143,7 +1224,7 @@ HWTEST_F(SceneSessionLayoutTest, RegisterAppHookWindowInfoFunc, TestSize.Level1)
     sceneSession->getHookWindowInfoFunc_ = nullptr;
 
     // Case 1: func is not nullptr
-    sceneSession->RegisterAppHookWindowInfoFunc([](const std::string& bundleName) -> HookWindowInfo {
+    sceneSession->RegisterAppHookWindowInfoFunc([](const std::string& bundleName_) -> HookWindowInfo {
         HookWindowInfo hookInfo;
         hookInfo.enableHookWindow = true;
         return hookInfo;
