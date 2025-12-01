@@ -716,6 +716,32 @@ struct WSRectT {
     }
 
     /**
+     * @brief Offset the rectangle by (dx, dy).
+     *
+     * @param dx The offset in the x direction.
+     * @param dy The offset in the y direction.
+     * @return Reference to the updated WSRect instance.
+     */
+    WSRect& OffsetBy(T dx, T dy)
+    {
+        posX_ += dx;
+        posY_ += dy;
+        return *this;
+    }
+
+    /**
+     * @brief Create a new rectangle offset by (dx, dy).
+     *
+     * @param dx The offset in the x direction.
+     * @param dy The offset in the y direction.
+     * @return A new WSRect instance with updated position.
+     */
+    WSRect WithOffset(T dx, T dy) const
+    {
+        return { posX_ + dx, posY_ + dy, width_, height_ };
+    }
+
+    /**
      * @brief Compute the intersection area with another rectangle.
      *
      * @tparam F The result type for intersection area calculation.
