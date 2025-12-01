@@ -2259,7 +2259,6 @@ void SceneSessionManager::HandlePcAppInPadStatus(const bool isActive)
         }
         bool isPcAppInPad = sceneSession->GetSessionProperty()->GetIsPcAppInPad();
         if (!isPcAppInPad) {
-            TLOGE(WmsLogTag::WMS_LIFE, "session is not pc app");
             continue;
         }
         StartOrMinimizePcAppInPadUIAbilityBySCB(sceneSession, isActive);
@@ -3581,14 +3580,7 @@ bool SceneSessionManager::IsPcSceneSessionLifecycle(const sptr<SceneSession>& sc
         return true;
     }
     bool trayAppForeground = system::GetParameter("persist.window.tray_foreground", "") == "true";
-    if (!trayAppForeground || !isPcAppInLargeScreenDevice) {
-        return false;
-    }
-    bool isTrayApp = !trayAppList_.empty() && 
-                     std::find(trayAppList_.begin(), trayAppList_.end(),sceneSession->GetSessionInfo().bundleName_) !=
-                     trayAppList_.end();
-    TLOGI(WmsLogTag::WMS_PC, "isTrayApp: %{public}d  isScreenLocked:%{public}d", isTrayApp, isScreenLock);
-    if (isScreenLock && isTrayApp) {
+    if (trayAppForeground && isPcAppInLargeScreenDevice) {
         return true;
     }
     return false;
