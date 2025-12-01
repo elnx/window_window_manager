@@ -85,7 +85,6 @@ public:
     void SetOriginalMoveDragPos(int32_t pointerId, int32_t pointerType, int32_t pointerPosX,
                                 int32_t pointerPosY, int32_t pointerWindowX, int32_t pointerWindowY,
                                 const WSRect& winRect);
-    void SetAspectRatio(float ratio);
     bool ConsumeMoveEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent, const WSRect& originalRect);
     bool ConsumeDragEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent, const WSRect& originalRect,
         const sptr<WindowSessionProperty> property, const SystemSessionConfig& sysConfig);
@@ -129,7 +128,6 @@ public:
     void SetOriginalDisplayOffset(int32_t offsetX, int32_t offsetY);
     void SetOriginalPositionZ(float originalPositionZ) { originalPositionZ_ = originalPositionZ; }
     float GetOriginalPositionZ() const { return originalPositionZ_; }
-    bool IsSupportWindowDragCrossDisplay();
 
     /*
      * Monitor screen connection status
@@ -284,6 +282,44 @@ private:
         const sptr<WindowSessionProperty> property);
     void ResSchedReportData(int32_t type, bool onOffTag);
     void NotifyWindowInputPidChange(bool isServerPid);
+
+    /**
+     * @brief Calls a SceneSession method if available; returns default otherwise.
+     *
+     * Promotes `sceneSession_`. If valid, calls the given member function with
+     * arguments; otherwise returns `defaultValue`.
+     *
+     * @tparam Ret          Return type
+     * @tparam Func         Member function pointer type
+     * @tparam Args         Function argument types
+     * @param  func         Member function pointer
+     * @param  defaultValue Value returned if session is null
+     * @param  args         Arguments for the member function
+     * @return Ret          Function result or `defaultValue`
+     */
+    template <typename Ret, typename Func, typename... Args>
+    Ret CallWithSceneSession(Func func, Ret defaultValue, Args&&... args) const;
+
+    /**
+     * @brief Determines whether cross-display window drag is supported.
+     *
+     * @return True if supported; false otherwise.
+     */
+    bool IsCrossDisplayDragSupported() const;
+
+    /**
+     * @brief Gets the aspect ratio from the SceneSession.
+     *
+     * @return The aspect ratio; default 0.0f if session is null.
+     */
+    float GetAspectRatio() const;
+
+    /**
+     * @brief Gets the window decoration from the SceneSession.
+     *
+     * @return The window decoration; default {0, 0, 0, 0} if session is null.
+     */
+    WindowDecoration GetWindowDecoration() const;
 
     /**
      * @brief Determines whether move event resampling is allowed for the given event.

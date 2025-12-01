@@ -1457,13 +1457,11 @@ HWTEST_F(SceneSessionTest6, TestSetContentAspectRatio, TestSize.Level1)
     result = session->SetContentAspectRatio(0.5f, true, true);
     EXPECT_EQ(result, WSError::WS_ERROR_INVALID_PARAM);
 
-    // Case 3: aspect ratio is valid, moveDragController is null
-    session->moveDragController_ = nullptr;
+    // Case 3: aspect ratio is valid, isPersistent and needUpdateRect are false
     result = session->SetContentAspectRatio(2.0f, false, false);
     EXPECT_EQ(result, WSError::WS_OK);
 
-    // Case 4: aspect ratio is valid, moveDragController is not null
-    session->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(session));
+    // Case 4: aspect ratio is valid, isPersistent and needUpdateRect are true
     result = session->SetContentAspectRatio(2.0f, true, true);
     EXPECT_EQ(result, WSError::WS_OK);
 }
