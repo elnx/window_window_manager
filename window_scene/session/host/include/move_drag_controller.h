@@ -237,7 +237,7 @@ private:
 
     bool CalcMoveTargetRect(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
     void CalcDragTargetRect(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
-    bool EventDownInit(const std::shared_ptr<MMI::PointerEvent>& pointerEvent, const SystemSessionConfig& sysConfig);
+    bool EventDownInit(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
     bool CalcMoveInputBarRect(const std::shared_ptr<MMI::PointerEvent>& pointerEvent, const WSRect& originalRect);
     void AdjustTargetPositionByAvailableArea(int32_t& moveDragFinalX, int32_t& moveDragFinalY);
     MoveDirection CalcMoveDirection(DisplayId lastDisplayId, DisplayId currentDisplayId);
@@ -278,6 +278,11 @@ private:
     void ResSchedReportData(int32_t type, bool onOffTag);
     void NotifyWindowInputPidChange(bool isServerPid);
 
+    /*
+     * Cross Display Move Drag
+     */
+    std::pair<int32_t, int32_t> CalcUnifiedTranslate(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
+
     /**
      * @brief Calls a SceneSession method if available; returns default otherwise.
      *
@@ -300,7 +305,7 @@ private:
      *
      * @return The SessionProperty; nullptr if session is null.
      */
-    sptr<SessionProperty> GetSessionProperty() const;
+    sptr<WindowSessionProperty> GetSessionProperty() const;
 
     /**
      * @brief Gets the global or window rect from the SceneSession.
@@ -351,11 +356,6 @@ private:
      * @return True if resampling is allowed; false otherwise.
      */
     bool CanMoveResample(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) const;
-
-    /*
-     * Cross Display Move Drag
-     */
-    std::pair<int32_t, int32_t> CalcUnifiedTranslate(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
 
     wptr<SceneSession> sceneSession_ = nullptr;
     bool isStartMove_ = false;

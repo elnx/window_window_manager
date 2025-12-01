@@ -1637,7 +1637,7 @@ Ret MoveDragController::CallWithSession(Func func, Ret defaultValue, Args&&... a
     }
 }
 
-sptr<SessionProperty> MoveDragController::GetSessionProperty() const
+sptr<WindowSessionProperty> MoveDragController::GetSessionProperty() const
 {
     return CallWithSession(&SceneSession::GetSessionProperty, nullptr);
 }
