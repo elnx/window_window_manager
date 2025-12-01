@@ -237,7 +237,7 @@ private:
 
     bool CalcMoveTargetRect(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
     void CalcDragTargetRect(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
-    bool EventDownInit(const std::shared_ptr<MMI::PointerEvent>& pointerEvent, const SystemSessionConfig& sysConfig);
+    bool EventDownInit(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
     bool CalcMoveInputBarRect(const std::shared_ptr<MMI::PointerEvent>& pointerEvent, const WSRect& originalRect);
     void AdjustTargetPositionByAvailableArea(int32_t& moveDragFinalX, int32_t& moveDragFinalY);
     MoveDirection CalcMoveDirection(DisplayId lastDisplayId, DisplayId currentDisplayId);
