@@ -580,31 +580,25 @@ HWTEST_F(WindowSessionTest, ConsumeDragEvent01, TestSize.Level1)
     sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(sceneSession));
     ASSERT_TRUE(sceneSession->moveDragController_);
     sceneSession->moveDragController_->InitMoveDragProperty();
-    WSRect originalRect = { 100, 100, 1000, 1000 };
     SystemSessionConfig sessionConfig;
 
     std::shared_ptr<MMI::PointerEvent> pointerEvent = nullptr;
-    sptr<WindowSessionProperty> property = nullptr;
-    auto result =
-        sceneSession->moveDragController_->ConsumeDragEvent(pointerEvent, originalRect, property, sessionConfig);
-    ASSERT_EQ(result, false);
 
     pointerEvent = MMI::PointerEvent::Create();
     ASSERT_TRUE(pointerEvent);
     pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_UP);
-    property = sptr<WindowSessionProperty>::MakeSptr();
     sceneSession->moveDragController_->isStartDrag_ = false;
-    result = sceneSession->moveDragController_->ConsumeDragEvent(pointerEvent, originalRect, property, sessionConfig);
+    result = sceneSession->moveDragController_->ConsumeDragEvent(pointerEvent, sessionConfig);
     ASSERT_EQ(result, false);
 
     pointerEvent->SetPointerId(1);
     sceneSession->moveDragController_->moveDragProperty_.pointerId_ = 0;
     sceneSession->moveDragController_->isStartDrag_ = true;
-    result = sceneSession->moveDragController_->ConsumeDragEvent(pointerEvent, originalRect, property, sessionConfig);
+    result = sceneSession->moveDragController_->ConsumeDragEvent(pointerEvent, sessionConfig);
     ASSERT_EQ(result, false);
 
     pointerEvent->SetPointerId(0);
-    result = sceneSession->moveDragController_->ConsumeDragEvent(pointerEvent, originalRect, property, sessionConfig);
+    result = sceneSession->moveDragController_->ConsumeDragEvent(pointerEvent, sessionConfig);
     ASSERT_EQ(result, false);
 }
 
@@ -622,10 +616,6 @@ HWTEST_F(WindowSessionTest, ConsumeDragEvent02, TestSize.Level1)
     sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(sceneSession));
     ASSERT_TRUE(sceneSession->moveDragController_);
     sceneSession->moveDragController_->InitMoveDragProperty();
-    WSRect originalRect = { 100, 100, 1000, 1000 };
-    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    property->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
-    property->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     SystemSessionConfig sessionConfig;
     sessionConfig.isSystemDecorEnable_ = true;
     sessionConfig.backgroundswitch = true;
@@ -647,27 +637,27 @@ HWTEST_F(WindowSessionTest, ConsumeDragEvent02, TestSize.Level1)
     pointerItem.SetWindowX(0);
     pointerItem.SetWindowY(0);
     auto result =
-        sceneSession->moveDragController_->ConsumeDragEvent(pointerEvent, originalRect, property, sessionConfig);
+        sceneSession->moveDragController_->ConsumeDragEvent(pointerEvent, sessionConfig);
     ASSERT_EQ(result, true);
 
     sceneSession->moveDragController_->aspectRatio_ = 0.0f;
     pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_MOVE);
     pointerItem.SetDisplayX(150);
     pointerItem.SetDisplayY(150);
-    result = sceneSession->moveDragController_->ConsumeDragEvent(pointerEvent, originalRect, property, sessionConfig);
+    result = sceneSession->moveDragController_->ConsumeDragEvent(pointerEvent, sessionConfig);
     ASSERT_EQ(result, true);
 
     sceneSession->moveDragController_->aspectRatio_ = 1.0f;
     pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_MOVE);
     pointerItem.SetDisplayX(200);
     pointerItem.SetDisplayY(200);
-    result = sceneSession->moveDragController_->ConsumeDragEvent(pointerEvent, originalRect, property, sessionConfig);
+    result = sceneSession->moveDragController_->ConsumeDragEvent(pointerEvent, sessionConfig);
     ASSERT_EQ(result, true);
 
     pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_UP);
     pointerItem.SetDisplayX(250);
     pointerItem.SetDisplayY(250);
-    result = sceneSession->moveDragController_->ConsumeDragEvent(pointerEvent, originalRect, property, sessionConfig);
+    result = sceneSession->moveDragController_->ConsumeDragEvent(pointerEvent, sessionConfig);
     ASSERT_EQ(result, true);
 }
 
@@ -686,10 +676,6 @@ HWTEST_F(WindowSessionTest, ConsumeDragEvent03, TestSize.Level1)
     sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(sceneSession));
     ASSERT_TRUE(sceneSession->moveDragController_);
     sceneSession->moveDragController_->InitMoveDragProperty();
-    WSRect originalRect = { 100, 100, 1000, 1000 };
-    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    property->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
-    property->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     SystemSessionConfig sessionConfig;
     sessionConfig.isSystemDecorEnable_ = true;
     sessionConfig.backgroundswitch = true;
@@ -710,25 +696,25 @@ HWTEST_F(WindowSessionTest, ConsumeDragEvent03, TestSize.Level1)
     pointerItem.SetWindowX(0);
     pointerItem.SetWindowY(0);
     auto result =
-        sceneSession->moveDragController_->ConsumeDragEvent(pointerEvent, originalRect, property, sessionConfig);
+        sceneSession->moveDragController_->ConsumeDragEvent(pointerEvent, sessionConfig);
     ASSERT_EQ(result, true);
 
     // RIGHT_TOP
     pointerItem.SetWindowX(1000);
     pointerItem.SetWindowY(0);
-    result = sceneSession->moveDragController_->ConsumeDragEvent(pointerEvent, originalRect, property, sessionConfig);
+    result = sceneSession->moveDragController_->ConsumeDragEvent(pointerEvent, sessionConfig);
     ASSERT_EQ(result, true);
 
     // RIGHT_BOTTOM
     pointerItem.SetWindowX(1000);
     pointerItem.SetWindowY(1000);
-    result = sceneSession->moveDragController_->ConsumeDragEvent(pointerEvent, originalRect, property, sessionConfig);
+    result = sceneSession->moveDragController_->ConsumeDragEvent(pointerEvent, sessionConfig);
     ASSERT_EQ(result, true);
 
     // LEFT_BOTTOM
     pointerItem.SetWindowX(0);
     pointerItem.SetWindowY(1000);
-    result = sceneSession->moveDragController_->ConsumeDragEvent(pointerEvent, originalRect, property, sessionConfig);
+    result = sceneSession->moveDragController_->ConsumeDragEvent(pointerEvent, sessionConfig);
     ASSERT_EQ(result, true);
 }
 
@@ -747,10 +733,6 @@ HWTEST_F(WindowSessionTest, ConsumeDragEvent04, TestSize.Level1)
     sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(sceneSession));
     ASSERT_TRUE(sceneSession->moveDragController_);
     sceneSession->moveDragController_->InitMoveDragProperty();
-    WSRect originalRect = { 100, 100, 1000, 1000 };
-    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    property->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
-    property->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     SystemSessionConfig sessionConfig;
     sessionConfig.isSystemDecorEnable_ = true;
     sessionConfig.backgroundswitch = true;
@@ -771,25 +753,25 @@ HWTEST_F(WindowSessionTest, ConsumeDragEvent04, TestSize.Level1)
     pointerItem.SetWindowX(0);
     pointerItem.SetWindowY(500);
     auto result =
-        sceneSession->moveDragController_->ConsumeDragEvent(pointerEvent, originalRect, property, sessionConfig);
+        sceneSession->moveDragController_->ConsumeDragEvent(pointerEvent, sessionConfig);
     ASSERT_EQ(result, true);
 
     // TOP
     pointerItem.SetWindowX(500);
     pointerItem.SetWindowY(0);
-    result = sceneSession->moveDragController_->ConsumeDragEvent(pointerEvent, originalRect, property, sessionConfig);
+    result = sceneSession->moveDragController_->ConsumeDragEvent(pointerEvent, sessionConfig);
     ASSERT_EQ(result, true);
 
     // RIGHT
     pointerItem.SetWindowX(1000);
     pointerItem.SetWindowY(500);
-    result = sceneSession->moveDragController_->ConsumeDragEvent(pointerEvent, originalRect, property, sessionConfig);
+    result = sceneSession->moveDragController_->ConsumeDragEvent(pointerEvent, sessionConfig);
     ASSERT_EQ(result, true);
 
     // BOTTOM
     pointerItem.SetWindowX(500);
     pointerItem.SetWindowY(1000);
-    result = sceneSession->moveDragController_->ConsumeDragEvent(pointerEvent, originalRect, property, sessionConfig);
+    result = sceneSession->moveDragController_->ConsumeDragEvent(pointerEvent, sessionConfig);
     ASSERT_EQ(result, true);
 }
 
