@@ -18,6 +18,7 @@ config("session_public_config") {
   include_dirs = [
     "host/include",
     "${window_base_path}/window_scene",
+    "${window_base_path}/window_scene/screen_session_manager_client/include",
     "${window_base_path}/window_scene/intention_event/service/anr_manager/include",
     "${window_base_path}/window_scene/intention_event/framework/anr_handler/include",
     "${window_base_path}/window_scene/intention_event/utils/include",
