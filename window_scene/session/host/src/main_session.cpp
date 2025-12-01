@@ -73,7 +73,6 @@ void MainSession::OnFirstStrongRef(const void* objectId)
                   "init aspectRatio, bundleName:%{public}s, key:%{public}s, value:%{public}f",
                   sessionInfo_.bundleName_.c_str(), key.c_str(), aspectRatio);
             Session::SetAspectRatio(aspectRatio);
-            moveDragController_->SetAspectRatio(aspectRatio);
         }
     }
 }
@@ -636,9 +635,6 @@ bool MainSession::RestoreAspectRatio(float ratio)
         return false;
     }
     Session::SetAspectRatio(ratio);
-    if (moveDragController_) {
-        moveDragController_->SetAspectRatio(ratio);
-    }
     return true;
 }
 } // namespace OHOS::Rosen
