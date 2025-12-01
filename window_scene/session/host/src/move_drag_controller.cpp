@@ -58,6 +58,8 @@ MoveDragController::MoveDragController(wptr<SceneSession> sceneSession) : sceneS
         persistentId_ = session->GetPersistentId();
         winType_ = session->GetWindowType();
     }
+
+    // Move Resample
     enableMoveResample_ = SessionUtils::IsMoveResampleEnabled();
 }
 
@@ -181,56 +183,56 @@ WSRect MoveDragController::GetOriginalRect() const
 
 WSRect MoveDragController::GetTargetRect(TargetRectCoordinate coordinate) const
 {
-    DisplayId relatedDisplayId = DISPLAY_ID_INVALID;
+    const WSRect& rect = moveDragProperty_.targetRect_;
     switch (coordinate) {
         case TargetRectCoordinate::GLOBAL:
-            return {moveDragProperty_.targetRect_.posX_ + originalDisplayOffsetX_,
-                    moveDragProperty_.targetRect_.posY_ + originalDisplayOffsetY_,
-                    moveDragProperty_.targetRect_.width_,
-                    moveDragProperty_.targetRect_.height_};
+            return rect.WithOffset(originalDisplayOffsetX_, originalDisplayOffsetY_);
         case TargetRectCoordinate::RELATED_TO_START_DISPLAY:
-            return moveDragProperty_.targetRect_;
+            return rect;
         case TargetRectCoordinate::RELATED_TO_END_DISPLAY:
-            relatedDisplayId = moveDragEndDisplayId_;
-            break;
+            return GetTargetRectByDisplayId(moveDragEndDisplayId_);
         default:
-            return moveDragProperty_.targetRect_;
+            return rect;
     }
-    return GetTargetRectByDisplayId(relatedDisplayId);
+}
+
+std::optional<std::pair<int32_t, int32_t>> GetScreenOffset(DisplayId displayId)
+{
+    auto session = ScreenSessionManagerClient::GetInstance().GetScreenSessionById(displayId);
+    if (!session) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Screen session is null, cannot get display offset.");
+        return std::nullopt;
+    }
+    auto prop = session->GetScreenProperty();
+    int32_t x = static_cast<int32_t>(prop.GetStartX());
+    int32_t y = static_cast<int32_t>(prop.GetStartY());
+    return std::make_pair(x, y);
 }
 
 WSRect MoveDragController::GetTargetRectByDisplayId(DisplayId displayId) const
 {
-    sptr<ScreenSession> screenSession =
-        ScreenSessionManagerClient::GetInstance().GetScreenSessionById(displayId);
-    if (!screenSession) {
-        TLOGW(WmsLogTag::WMS_LAYOUT, "Screen session is null, return relative coordinates.");
+    auto offset = GetScreenOffset(displayId);
+    if (!offset) {
+        TLOGW(WmsLogTag::WMS_LAYOUT, "Screen offset is null, return relative coordinates.");
         return moveDragProperty_.targetRect_;
     }
-    ScreenProperty screenProperty = screenSession->GetScreenProperty();
-    int32_t currentDisplayOffsetX = static_cast<int32_t>(screenProperty.GetStartX());
-    int32_t currentDisplayOffsetY = static_cast<int32_t>(screenProperty.GetStartY());
-    return {moveDragProperty_.targetRect_.posX_ + originalDisplayOffsetX_ - currentDisplayOffsetX,
-            moveDragProperty_.targetRect_.posY_ + originalDisplayOffsetY_ - currentDisplayOffsetY,
-            moveDragProperty_.targetRect_.width_,
-            moveDragProperty_.targetRect_.height_};
+    auto [startX, startY] = *offset;
+    int32_t offsetX = originalDisplayOffsetX_ - startX;
+    int32_t offsetY = originalDisplayOffsetY_ - startY;
+    return moveDragProperty_.targetRect_.WithOffset(offsetX, offsetY);
 }
 
 WSRect MoveDragController::GetTargetDisplayRectRelatedToStartDisplay(WSRect rect, DisplayId displayId) const
 {
-    sptr<ScreenSession> screenSession =
-        ScreenSessionManagerClient::GetInstance().GetScreenSessionById(displayId);
-    if (!screenSession) {
-        TLOGW(WmsLogTag::WMS_LAYOUT_PC, "Screen session is null, return relative coordinates.");
+    auto offset = GetScreenOffset(displayId);
+    if (!offset) {
+        TLOGW(WmsLogTag::WMS_LAYOUT_PC, "Screen offset is null, return relative coordinates.");
         return rect;
     }
-    ScreenProperty screenProperty = screenSession->GetScreenProperty();
-    int32_t currentDisplayOffsetX = static_cast<int32_t>(screenProperty.GetStartX());
-    int32_t currentDisplayOffsetY = static_cast<int32_t>(screenProperty.GetStartY());
-    return { rect.posX_ + currentDisplayOffsetX - originalDisplayOffsetX_,
-             rect.posY_ + currentDisplayOffsetY - originalDisplayOffsetY_,
-             rect.width_,
-             rect.height_ };
+    auto [startX, startY] = *offset;
+    int32_t offsetX = startX - originalDisplayOffsetX_;
+    int32_t offsetY = startY - originalDisplayOffsetY_;
+    return rect.WithOffset(offsetX, offsetY);
 }
 
 void MoveDragController::UpdateSubWindowGravityWhenFollow(const sptr<MoveDragController>& followedController,
