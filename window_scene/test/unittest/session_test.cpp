@@ -583,6 +583,8 @@ HWTEST_F(WindowSessionTest, ConsumeDragEvent01, TestSize.Level1)
     sceneSession->GetSessionProperty()->SetWindowRect({ 100, 100, 1000, 1000 });
 
     std::shared_ptr<MMI::PointerEvent> pointerEvent = nullptr;
+    auto result = sceneSession->moveDragController_->ConsumeDragEvent(pointerEvent);
+    ASSERT_EQ(result, false);
 
     pointerEvent = MMI::PointerEvent::Create();
     ASSERT_TRUE(pointerEvent);

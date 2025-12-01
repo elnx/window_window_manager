@@ -1030,7 +1030,8 @@ bool MoveDragController::EventDownInit(const std::shared_ptr<MMI::PointerEvent>&
     pointerEvent->GetPointerItem(pointerId, pointerItem);
     InitMoveDragProperty();
     hasPointDown_ = true;
-    moveDragProperty_.originalRect_ = GetGlobalOrWinRect();
+    auto originalRect = GetGlobalOrWinRect();
+    moveDragProperty_.originalRect_ = originalRect;
     auto display = DisplayManager::GetInstance().GetDisplayById(
         static_cast<uint64_t>(pointerEvent->GetTargetDisplayId()));
     if (display) {
@@ -1637,7 +1638,7 @@ Ret MoveDragController::CallWithSession(Func func, Ret defaultValue, Args&&... a
     }
 }
 
-sptr<SessionProperty> MoveDragController::GetSessionProperty() const
+sptr<WindowSessionProperty> MoveDragController::GetSessionProperty() const
 {
     return CallWithSession(&SceneSession::GetSessionProperty, nullptr);
 }
