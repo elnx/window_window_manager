@@ -1975,19 +1975,19 @@ HWTEST_F(MoveDragControllerTest, TestMoveDragControllerCtor, TestSize.Level0)
 }
 
 /**
- * @tc.name: TestIsSupportWindowDragCrossDisplay
- * @tc.desc: Verify IsSupportWindowDragCrossDisplay
+ * @tc.name: TestIsCrossDisplayDragSupported
+ * @tc.desc: Verify IsCrossDisplayDragSupported
  * @tc.type: FUNC
  */
-HWTEST_F(MoveDragControllerTest, TestIsSupportWindowDragCrossDisplay, TestSize.Level1)
+HWTEST_F(MoveDragControllerTest, TestIsCrossDisplayDragSupported, TestSize.Level1)
 {
     // Case 1: sceneSession_ is not null and window type is APP_MAIN_WINDOW_BASE
     session_->GetSessionProperty()->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
-    ASSERT_TRUE(moveDragController->IsSupportWindowDragCrossDisplay());
+    ASSERT_TRUE(moveDragController->IsCrossDisplayDragSupported());
 
     // Case 2: sceneSession_ is null
     moveDragController->sceneSession_ = nullptr;
-    ASSERT_FALSE(moveDragController->IsSupportWindowDragCrossDisplay());
+    ASSERT_FALSE(moveDragController->IsCrossDisplayDragSupported());
 }
 } // namespace
 } // namespace Rosen

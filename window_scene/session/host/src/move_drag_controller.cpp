@@ -346,11 +346,6 @@ WSRect MoveDragController::GetFullScreenToFloatingRect(const WSRect& originalRec
     return targetRect;
 }
 
-void MoveDragController::SetAspectRatio(float ratio)
-{
-    aspectRatio_ = ratio;
-}
-
 bool MoveDragController::ConsumeMoveEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
     const WSRect& originalRect)
 {
@@ -510,35 +505,26 @@ void MoveDragController::UpdateGravityWhenDrag(const std::shared_ptr<MMI::Pointe
     }
 }
 
-bool MoveDragController::IsSupportWindowDragCrossDisplay()
-{
-    auto session = sceneSession_.promote();
-    if (session == nullptr) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to get session");
-        return false;
-    }
-    return session->IsCrossDisplayDragSupported();
-}
-
 /** @note @window.drag */
 void MoveDragController::CalcDragTargetRect(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
                                             SizeChangeReason reason)
 {
+    float aspectRatio = GetAspectRatio();
     if (reason == SizeChangeReason::DRAG_START) {
         moveDragProperty_.originalRect_ =
-            SessionUtils::AdjustRectByAspectRatio(moveDragProperty_.originalRect_, limits_, decoration_, aspectRatio_);
+            SessionUtils::AdjustRectByAspectRatio(moveDragProperty_.originalRect_, limits_, decoration_, aspectRatio);
         moveDragProperty_.targetRect_ = moveDragProperty_.originalRect_;
         TLOGD(WmsLogTag::WMS_LAYOUT, "Drag start, originalRect: %{public}s",
             moveDragProperty_.originalRect_.ToString().c_str());
         return;
     }
     std::pair<int32_t, int32_t> trans = CalcUnifiedTranslate(pointerEvent);
-    if (IsSupportWindowDragCrossDisplay() ||
+    if (IsCrossDisplayDragSupported() ||
         static_cast<uint64_t>(pointerEvent->GetTargetDisplayId()) == moveDragStartDisplayId_) {
         moveDragProperty_.targetRect_ =
-            MathHelper::GreatNotEqual(aspectRatio_, NEAR_ZERO) ?
+            MathHelper::GreatNotEqual(aspectRatio, NEAR_ZERO) ?
             CalcFixedAspectRatioTargetRect(type_, trans.first, trans.second,
-            aspectRatio_, moveDragProperty_.originalRect_):
+            aspectRatio, moveDragProperty_.originalRect_):
             CalcFreeformTargetRect(type_, trans.first, trans.second, moveDragProperty_.originalRect_);
     }
     TLOGD(WmsLogTag::WMS_LAYOUT, "drag rect:%{public}s, tranX:%{public}d, tranY:%{public}d",
@@ -1025,7 +1011,7 @@ bool MoveDragController::CalcMoveTargetRect(const std::shared_ptr<MMI::PointerEv
         InitializeMoveDragPropertyNotValid(pointerEvent, originalRect);
         return false;
     };
-    if (IsSupportWindowDragCrossDisplay() ||
+    if (IsCrossDisplayDragSupported() ||
         static_cast<uint64_t>(pointerEvent->GetTargetDisplayId()) == moveDragStartDisplayId_) {
         std::pair<int32_t, int32_t> trans = CalcUnifiedTranslate(pointerEvent);
         moveDragProperty_.targetRect_ = {
@@ -1081,7 +1067,7 @@ bool MoveDragController::EventDownInit(const std::shared_ptr<MMI::PointerEvent>&
     moveDragProperty_.pointerType_ = sourceType;
     moveDragProperty_.originalPointerPosX_ = pointerItem.GetDisplayX();
     moveDragProperty_.originalPointerPosY_ = pointerItem.GetDisplayY();
-    if (aspectRatio_ <= NEAR_ZERO) {
+    if (GetAspectRatio() <= NEAR_ZERO) {
         CalcFreeformTranslateLimits(type_);
     }
     moveDragProperty_.originalRect_.posX_ = (originalRect.posX_ - parentRect_.posX_) / moveDragProperty_.scaleX_;
@@ -1210,7 +1196,8 @@ void MoveDragController::CalcFreeformTranslateLimits(AreaType type)
 
 void MoveDragController::CalcFixedAspectRatioTranslateLimits(AreaType type)
 {
-    if (MathHelper::NearZero(aspectRatio_)) {
+    float aspectRatio = GetAspectRatio();
+    if (MathHelper::NearZero(aspectRatio)) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "aspectRatio is near 0, id:%{public}d", persistentId_);
         return;
     }
@@ -1218,7 +1205,7 @@ void MoveDragController::CalcFixedAspectRatioTranslateLimits(AreaType type)
     const int32_t origW = moveDragProperty_.originalRect_.width_;
     const int32_t origH = moveDragProperty_.originalRect_.height_;
 
-    auto adjustedLimits = SessionUtils::AdjustLimitsByAspectRatio(limits_, decoration_, aspectRatio_);
+    auto adjustedLimits = SessionUtils::AdjustLimitsByAspectRatio(limits_, decoration_, aspectRatio);
     const int32_t minW = static_cast<int32_t>(adjustedLimits.minWidth_);
     const int32_t maxW = static_cast<int32_t>(adjustedLimits.maxWidth_);
     const int32_t minH = static_cast<int32_t>(adjustedLimits.minHeight_);
@@ -1663,6 +1650,27 @@ void MoveDragController::ResSchedReportData(int32_t type, bool onOffTag)
     }
     WLOGFD("ResSchedReportData success type: %{public}d onOffTag: %{public}d", type, onOffTag);
 #endif
+}
+
+template <typename Ret, typename Func, typename... Args>
+Ret MoveDragController::CallWithSession(Func func, Ret defaultValue, Args&&... args) const
+{
+    if (auto session = sceneSession_.promote()) {
+        return (session->*func)(std::forward<Args>(args)...);
+    } else {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to get session");
+        return defaultValue;
+    }
+}
+
+bool MoveDragController::IsCrossDisplayDragSupported()
+{
+    return CallWithSceneSession(&SceneSession::IsCrossDisplayDragSupported, false);
+}
+
+float MoveDragController::GetAspectRatio() const
+{
+    return CallWithSceneSession(&SceneSession::GetAspectRatio, 0.0f);
 }
 
 bool MoveDragController::CanMoveResample(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) const
