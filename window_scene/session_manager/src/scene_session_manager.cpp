@@ -3587,7 +3587,7 @@ bool SceneSessionManager::IsPcSceneSessionLifecycle(const sptr<SceneSession>& sc
     bool isTrayApp = !trayAppList_.empty() && 
                      std::find(trayAppList_.begin(), trayAppList_.end(),sceneSession->GetSessionInfo().bundleName_) !=
                      trayAppList_.end();
-    TLOGI(WmsLogTag::WMS_PC, "isTrayApp: %{}  isScreenLocked:%{}", isTrayApp, isScreenLock);
+    TLOGI(WmsLogTag::WMS_PC, "isTrayApp: %{public}d  isScreenLocked:%{public}d", isTrayApp, isScreenLock);
     if (isScreenLock && isTrayApp) {
         return true;
     }
