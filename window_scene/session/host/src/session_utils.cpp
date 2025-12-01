@@ -21,7 +21,7 @@
 namespace OHOS::Rosen {
 namespace SessionUtils {
 namespace {
-// Parameter key for enabling window move event resampling
+// The system parameter key that enables resampling for window move events.
 constexpr const char* ENABLE_MOVE_RESAMPLE_PARAM_KEY = "persist.windowlayout.enablemoveresample";
 }
 
