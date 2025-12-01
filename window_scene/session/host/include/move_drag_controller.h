@@ -85,10 +85,8 @@ public:
     void SetOriginalMoveDragPos(int32_t pointerId, int32_t pointerType, int32_t pointerPosX,
                                 int32_t pointerPosY, int32_t pointerWindowX, int32_t pointerWindowY,
                                 const WSRect& winRect);
-    void SetAspectRatio(float ratio);
-    bool ConsumeMoveEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent, const WSRect& originalRect);
-    bool ConsumeDragEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent, const WSRect& originalRect,
-        const sptr<WindowSessionProperty> property, const SystemSessionConfig& sysConfig);
+    bool ConsumeMoveEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
+    bool ConsumeDragEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent, const SystemSessionConfig& sysConfig);
     void ModifyWindowCoordinatesWhenMoveEnd(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
     void CalcFirstMoveTargetRect(const WSRect& windowRect, bool useWindowRect);
     WSRect GetFullScreenToFloatingRect(const WSRect& originalRect, const WSRect& windowRect);
@@ -129,7 +127,6 @@ public:
     void SetOriginalDisplayOffset(int32_t offsetX, int32_t offsetY);
     void SetOriginalPositionZ(float originalPositionZ) { originalPositionZ_ = originalPositionZ; }
     float GetOriginalPositionZ() const { return originalPositionZ_; }
-    bool IsSupportWindowDragCrossDisplay();
 
     /*
      * Monitor screen connection status
@@ -241,8 +238,7 @@ private:
 
     bool CalcMoveTargetRect(const std::shared_ptr<MMI::PointerEvent>& pointerEvent, const WSRect& originalRect);
     void CalcDragTargetRect(const std::shared_ptr<MMI::PointerEvent>& pointerEvent, SizeChangeReason reason);
-    bool EventDownInit(const std::shared_ptr<MMI::PointerEvent>& pointerEvent, const WSRect& originalRect,
-        const sptr<WindowSessionProperty> property, const SystemSessionConfig& sysConfig);
+    bool EventDownInit(const std::shared_ptr<MMI::PointerEvent>& pointerEvent, const SystemSessionConfig& sysConfig);
     bool CalcMoveInputBarRect(const std::shared_ptr<MMI::PointerEvent>& pointerEvent, const WSRect& originalRect);
     void AdjustTargetPositionByAvailableArea(int32_t& moveDragFinalX, int32_t& moveDragFinalY);
     MoveDirection CalcMoveDirection(DisplayId lastDisplayId, DisplayId currentDisplayId);
@@ -272,7 +268,6 @@ private:
     void ConvertXYByAspectRatio(int32_t& tx, int32_t& ty, float aspectRatio);
     int32_t ConvertByAreaType(int32_t tran) const;
     void ProcessSessionRectChange(SizeChangeReason reason);
-    void InitDecorValue(const sptr<WindowSessionProperty> property, const SystemSessionConfig& sysConfig);
 
     float GetVirtualPixelRatio() const;
     void UpdateDragType(int32_t startPointPosX, int32_t startPointPosY);
@@ -280,10 +275,75 @@ private:
         int32_t sourceType, const WSRect& winRect);
     void CalculateStartRectExceptHotZone(float vpr, const WSRect& winRect);
     WSError UpdateMoveTempProperty(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
-    bool CheckDragEventLegal(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
-        const sptr<WindowSessionProperty> property);
+    bool CheckDragEventLegal(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
     void ResSchedReportData(int32_t type, bool onOffTag);
     void NotifyWindowInputPidChange(bool isServerPid);
+
+    /**
+     * @brief Calls a SceneSession method if available; returns default otherwise.
+     *
+     * Promotes `sceneSession_`. If valid, calls the given member function with
+     * arguments; otherwise returns `defaultValue`.
+     *
+     * @tparam Ret          Return type
+     * @tparam Func         Member function pointer type
+     * @tparam Args         Function argument types
+     * @param  func         Member function pointer
+     * @param  defaultValue Value returned if session is null
+     * @param  args         Arguments for the member function
+     * @return Ret          Function result or `defaultValue`
+     */
+    template <typename Ret, typename Func, typename... Args>
+    Ret CallWithSceneSession(Func func, Ret defaultValue, Args&&... args) const;
+
+    /**
+     * @brief Gets the SessionProperty from the SceneSession.
+     *
+     * @return The SessionProperty; nullptr if session is null.
+     */
+    sptr<SessionProperty> GetSessionProperty() const;
+
+    /**
+     * @brief Gets the global or window rect from the SceneSession.
+     *
+     * @return The global or window rect; empty rect if session is null.
+     */
+    WSRect GetGlobalOrWinRect() const;
+
+    /**
+     * @brief Gets the move rectangle for window drag from the SceneSession.
+     *
+     * @return The move rectangle; empty rect if session is null.
+     */
+    WSRect GetMoveRectForWindowDrag() const;
+
+    /**
+     * @brief Gets the window limits from the SceneSession.
+     *
+     * @return The window limits; default limits if session is null.
+     */
+    WindowLimits GetWindowLimits() const;
+
+    /**
+     * @brief Gets the window decoration from the SceneSession.
+     *
+     * @return The window decoration; default empty decoration if session is null.
+     */
+    WindowDecoration GetWindowDecoration() const;
+
+    /**
+     * @brief Gets the aspect ratio from the SceneSession.
+     *
+     * @return The aspect ratio; default 0.0f if session is null.
+     */
+    float GetAspectRatio() const;
+
+    /**
+     * @brief Determines whether cross-display window drag is supported.
+     *
+     * @return True if supported; false otherwise.
+     */
+    bool IsCrossDisplayDragSupported() const;
 
     /**
      * @brief Determines whether move event resampling is allowed for the given event.
@@ -302,7 +362,6 @@ private:
     bool isStartMove_ = false;
     bool isStartDrag_ = false;
     bool isMovable_ = true;
-    bool isDecorEnable_ = true;
     bool hasPointDown_ = false;
     bool isAdaptToDragScale_ = false;
     float aspectRatio_ = 0.0f;
@@ -314,6 +373,7 @@ private:
     AreaType type_ = AreaType::UNDEFINED;
     AreaType dragAreaType_ = AreaType::UNDEFINED;
     AxisType mainMoveAxis_ = AxisType::UNDEFINED;
+    // TODO: limits 改为从 session 中获取
     WindowLimits limits_;
     WindowDecoration decoration_;
     MoveDragProperty moveDragProperty_;

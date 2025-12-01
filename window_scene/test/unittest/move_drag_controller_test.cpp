@@ -40,7 +40,7 @@ public:
     void SetUp() override;
     void TearDown() override;
     sptr<MoveDragController> moveDragController;
-    sptr<Session> session_;
+    sptr<SceneSession> session_;
 };
 
 void MoveDragControllerTest::SetUpTestCase() {}
@@ -55,7 +55,7 @@ void MoveDragControllerTest::SetUp()
     info.abilityName_ = "testSession1";
     info.moduleName_ = "testSession2";
     info.bundleName_ = "testSession3";
-    session_ = sptr<Session>::MakeSptr(info);
+    session_ = sptr<SceneSession>::MakeSptr(info, nullptr);
     moveDragController = sptr<MoveDragController>::MakeSptr(wptr(session_));
 }
 
@@ -419,28 +419,27 @@ HWTEST_F(MoveDragControllerTest, AdjustTargetPositionByAvailableArea, TestSize.L
  */
 HWTEST_F(MoveDragControllerTest, EventDownInit, TestSize.Level1)
 {
-    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     SystemSessionConfig sysConfig;
     moveDragController->InitMoveDragProperty();
     std::shared_ptr<MMI::PointerEvent> pointerEvent = MMI::PointerEvent::Create();
-    WSRect originalRect = { 100, 100, 1000, 1000 };
+    session_->GetSessionProperty()->SetWindowRect({ 100, 100, 1000, 1000 });
 
     pointerEvent = MMI::PointerEvent::Create();
     pointerEvent->SetButtonId(MMI::PointerEvent::MOUSE_BUTTON_RIGHT);
     pointerEvent->SetSourceType(MMI::PointerEvent::SOURCE_TYPE_MOUSE);
 
-    auto res = moveDragController->EventDownInit(pointerEvent, originalRect, property, sysConfig);
+    auto res = moveDragController->EventDownInit(pointerEvent, sysConfig);
     ASSERT_EQ(false, res);
     pointerEvent->SetButtonId(MMI::PointerEvent::MOUSE_BUTTON_LEFT);
     pointerEvent->SetTargetDisplayId(0);
     MMI::PointerEvent::PointerItem pointerItem;
     pointerItem.SetPointerId(0);
     pointerItem.SetOriginPointerId(0);
-    originalRect = { 10, 10, 10, 10 };
     pointerItem.SetWindowX(100000000);
     pointerItem.SetWindowY(100000000);
     pointerEvent->AddPointerItem(pointerItem);
-    res = moveDragController->EventDownInit(pointerEvent, originalRect, property, sysConfig);
+    session_->GetSessionProperty()->SetWindowRect({ 10, 10, 10, 10 });
+    res = moveDragController->EventDownInit(pointerEvent, sysConfig);
     ASSERT_EQ(true, res);
 }
 
@@ -451,14 +450,9 @@ HWTEST_F(MoveDragControllerTest, EventDownInit, TestSize.Level1)
  */
 HWTEST_F(MoveDragControllerTest, EventDownInit01, TestSize.Level1)
 {
-    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    property->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
-    property->SetDecorEnable(true);
-
     SystemSessionConfig sysConfig;
     moveDragController->InitMoveDragProperty();
     std::shared_ptr<MMI::PointerEvent> pointerEvent = MMI::PointerEvent::Create();
-    WSRect originalRect = { 100, 100, 1000, 1000 };
     MMI::PointerEvent::PointerItem pointerItem;
     pointerItem.SetPointerId(1);
     pointerItem.SetOriginPointerId(1);
@@ -467,7 +461,8 @@ HWTEST_F(MoveDragControllerTest, EventDownInit01, TestSize.Level1)
     pointerEvent->AddPointerItem(pointerItem);
     pointerEvent->SetButtonId(MMI::PointerEvent::MOUSE_BUTTON_LEFT);
     pointerEvent->SetSourceType(MMI::PointerEvent::SOURCE_TYPE_MOUSE);
-    auto res = moveDragController->EventDownInit(pointerEvent, originalRect, property, sysConfig);
+    session_->GetSessionProperty()->SetWindowRect({ 100, 100, 1000, 1000 });
+    auto res = moveDragController->EventDownInit(pointerEvent, sysConfig);
     ASSERT_EQ(true, res);
 }
 
@@ -763,19 +758,6 @@ HWTEST_F(MoveDragControllerTest, ConvertXYByAspectRatio01, TestSize.Level1)
 }
 
 /**
- * @tc.name: InitDecorValue01
- * @tc.desc: test function : InitDecorValue01
- * @tc.type: FUNC
- */
-HWTEST_F(MoveDragControllerTest, InitDecorValue01, TestSize.Level1)
-{
-    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    SystemSessionConfig sysConfig;
-    ASSERT_TRUE((moveDragController != nullptr));
-    moveDragController->InitDecorValue(property, sysConfig);
-}
-
-/**
  *@tc.name: GetGravity_TopLeft
  *@tc.desc: test function : GetGravity
  *@tc.type: FUNC
@@ -810,7 +792,7 @@ HWTEST_F(MoveDragControllerTest, TestConsumeMoveEventWithEarlyReturns, TestSize.
         GTEST_SKIP() << "Skip test when SceneBoard is disabled.";
     }
 
-    WSRect originalRect = { 100, 100, 1000, 1000 };
+    session_->GetSessionProperty()->SetWindowRect({ 100, 100, 1000, 1000 });
     constexpr int32_t pointerId = 0;
     MMI::PointerEvent::PointerItem pointerItem;
     pointerItem.SetPointerId(pointerId);
@@ -820,27 +802,27 @@ HWTEST_F(MoveDragControllerTest, TestConsumeMoveEventWithEarlyReturns, TestSize.
     pointerEvent->AddPointerItem(pointerItem);
 
     // Case 1: Pointer event is null
-    EXPECT_FALSE(moveDragController->ConsumeMoveEvent(nullptr, originalRect));
+    EXPECT_FALSE(moveDragController->ConsumeMoveEvent(nullptr));
 
     // Case 2: Start drag flag is true
     moveDragController->SetStartDragFlag(true);
-    EXPECT_FALSE(moveDragController->ConsumeMoveEvent(pointerEvent, originalRect));
+    EXPECT_FALSE(moveDragController->ConsumeMoveEvent(pointerEvent));
     moveDragController->SetStartDragFlag(false);
 
     // Case 3: Failed to get pointer item
     std::shared_ptr<MMI::PointerEvent> noItemEvent = MMI::PointerEvent::Create();
     noItemEvent->SetPointerId(pointerId);
-    EXPECT_FALSE(moveDragController->ConsumeMoveEvent(noItemEvent, originalRect));
+    EXPECT_FALSE(moveDragController->ConsumeMoveEvent(noItemEvent));
 
     // Case 4: StartPointerId mismatch
     moveDragController->moveDragProperty_.pointerId_ = pointerId + 1;
-    EXPECT_FALSE(moveDragController->ConsumeMoveEvent(pointerEvent, originalRect));
+    EXPECT_FALSE(moveDragController->ConsumeMoveEvent(pointerEvent));
     moveDragController->moveDragProperty_.pointerId_ = pointerId;
 
     // Case 5: StartPointerType mismatch
     pointerEvent->SetSourceType(MMI::PointerEvent::SOURCE_TYPE_MOUSE);
     moveDragController->moveDragProperty_.pointerType_ = pointerEvent->GetSourceType() + 1;
-    EXPECT_FALSE(moveDragController->ConsumeMoveEvent(pointerEvent, originalRect));
+    EXPECT_FALSE(moveDragController->ConsumeMoveEvent(pointerEvent));
 }
 
 /**
@@ -854,7 +836,7 @@ HWTEST_F(MoveDragControllerTest, TestConsumeMoveEventWithNotStartMove, TestSize.
         GTEST_SKIP() << "Skip test when SceneBoard is disabled.";
     }
 
-    WSRect originalRect = { 100, 100, 1000, 1000 };
+    session_->GetSessionProperty()->SetWindowRect({ 100, 100, 1000, 1000 });
     constexpr int32_t pointerId = 0;
     MMI::PointerEvent::PointerItem pointerItem;
     pointerItem.SetPointerId(pointerId);
@@ -870,41 +852,41 @@ HWTEST_F(MoveDragControllerTest, TestConsumeMoveEventWithNotStartMove, TestSize.
 
     // Case 1: Mouse right button & not start move
     pointerEvent->SetButtonId(MMI::PointerEvent::MOUSE_BUTTON_RIGHT);
-    EXPECT_FALSE(moveDragController->ConsumeMoveEvent(pointerEvent, originalRect));
+    EXPECT_FALSE(moveDragController->ConsumeMoveEvent(pointerEvent));
 
     // Case 2: Mouse left button & not start move
     pointerEvent->SetButtonId(MMI::PointerEvent::MOUSE_BUTTON_LEFT);
     pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_UNKNOWN);
-    EXPECT_FALSE(moveDragController->ConsumeMoveEvent(pointerEvent, originalRect));
+    EXPECT_FALSE(moveDragController->ConsumeMoveEvent(pointerEvent));
 
     // Case 3: ACTION_DOWN sets hasPointDown_
     moveDragController->hasPointDown_ = false;
     pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_DOWN);
-    EXPECT_FALSE(moveDragController->ConsumeMoveEvent(pointerEvent, originalRect));
+    EXPECT_FALSE(moveDragController->ConsumeMoveEvent(pointerEvent));
     EXPECT_TRUE(moveDragController->hasPointDown_);
 
     // Case 4: ACTION_BUTTON_DOWN sets hasPointDown_
     moveDragController->hasPointDown_ = false;
     pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_BUTTON_DOWN);
-    EXPECT_FALSE(moveDragController->ConsumeMoveEvent(pointerEvent, originalRect));
+    EXPECT_FALSE(moveDragController->ConsumeMoveEvent(pointerEvent));
     EXPECT_TRUE(moveDragController->hasPointDown_);
 
     // Case 5: ACTION_UP resets hasPointDown_
     moveDragController->hasPointDown_ = true;
     pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_UP);
-    EXPECT_FALSE(moveDragController->ConsumeMoveEvent(pointerEvent, originalRect));
+    EXPECT_FALSE(moveDragController->ConsumeMoveEvent(pointerEvent));
     EXPECT_FALSE(moveDragController->hasPointDown_);
 
     // Case 6: ACTION_BUTTON_UP resets hasPointDown_
     moveDragController->hasPointDown_ = true;
     pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_BUTTON_UP);
-    EXPECT_FALSE(moveDragController->ConsumeMoveEvent(pointerEvent, originalRect));
+    EXPECT_FALSE(moveDragController->ConsumeMoveEvent(pointerEvent));
     EXPECT_FALSE(moveDragController->hasPointDown_);
 
     // Case 7: ACTION_CANCEL resets hasPointDown_
     moveDragController->hasPointDown_ = true;
     pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_CANCEL);
-    EXPECT_FALSE(moveDragController->ConsumeMoveEvent(pointerEvent, originalRect));
+    EXPECT_FALSE(moveDragController->ConsumeMoveEvent(pointerEvent));
     EXPECT_FALSE(moveDragController->hasPointDown_);
 }
 
@@ -919,7 +901,7 @@ HWTEST_F(MoveDragControllerTest, TestConsumeMoveEventWithStartMove, TestSize.Lev
         GTEST_SKIP() << "Skip test when SceneBoard is disabled.";
     }
 
-    WSRect originalRect = { 100, 100, 1000, 1000 };
+    session_->GetSessionProperty()->SetWindowRect({ 100, 100, 1000, 1000 });
     constexpr int32_t pointerId = 0;
     MMI::PointerEvent::PointerItem pointerItem;
     pointerItem.SetPointerId(pointerId);
@@ -936,12 +918,12 @@ HWTEST_F(MoveDragControllerTest, TestConsumeMoveEventWithStartMove, TestSize.Lev
     moveDragController->isStartMove_ = true;
     moveDragController->moveDragIsInterrupted_ = false;
     pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_MOVE);
-    EXPECT_TRUE(moveDragController->ConsumeMoveEvent(pointerEvent, originalRect));
+    EXPECT_TRUE(moveDragController->ConsumeMoveEvent(pointerEvent));
 
     // Case 2: MOVE interrupted
     moveDragController->isStartMove_ = true;
     moveDragController->moveDragIsInterrupted_ = true;
-    EXPECT_TRUE(moveDragController->ConsumeMoveEvent(pointerEvent, originalRect));
+    EXPECT_TRUE(moveDragController->ConsumeMoveEvent(pointerEvent));
     EXPECT_FALSE(moveDragController->isStartMove_);
 
     // Case 3: UP ends drag
@@ -949,7 +931,7 @@ HWTEST_F(MoveDragControllerTest, TestConsumeMoveEventWithStartMove, TestSize.Lev
     moveDragController->hasPointDown_ = true;
     moveDragController->moveDragIsInterrupted_ = false;
     pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_UP);
-    EXPECT_FALSE(moveDragController->ConsumeMoveEvent(pointerEvent, originalRect));
+    EXPECT_FALSE(moveDragController->ConsumeMoveEvent(pointerEvent));
     EXPECT_FALSE(moveDragController->hasPointDown_);
     EXPECT_FALSE(moveDragController->isStartMove_);
 
@@ -957,20 +939,20 @@ HWTEST_F(MoveDragControllerTest, TestConsumeMoveEventWithStartMove, TestSize.Lev
     moveDragController->isStartMove_ = true;
     moveDragController->hasPointDown_ = false;
     pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_CANCEL);
-    EXPECT_TRUE(moveDragController->ConsumeMoveEvent(pointerEvent, originalRect));
+    EXPECT_TRUE(moveDragController->ConsumeMoveEvent(pointerEvent));
 
     // Case 5: BUTTON_DOWN with moveDragIsInterrupted_ is true
     moveDragController->isStartMove_ = true;
     moveDragController->hasPointDown_ = true;
     moveDragController->moveDragIsInterrupted_ = true;
     pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_BUTTON_DOWN);
-    EXPECT_TRUE(moveDragController->ConsumeMoveEvent(pointerEvent, originalRect));
+    EXPECT_TRUE(moveDragController->ConsumeMoveEvent(pointerEvent));
     EXPECT_FALSE(moveDragController->isStartMove_);
 
     // Case 6: UNKNOWN action
     moveDragController->isStartMove_ = true;
     pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_UNKNOWN);
-    EXPECT_TRUE(moveDragController->ConsumeMoveEvent(pointerEvent, originalRect));
+    EXPECT_TRUE(moveDragController->ConsumeMoveEvent(pointerEvent));
 }
 
 /**
@@ -1003,18 +985,15 @@ HWTEST_F(MoveDragControllerTest, ConsumeDragEvent, TestSize.Level1)
     moveDragController->moveDragProperty_.pointerType_ = pointerEvent->GetSourceType();
     if (SceneBoardJudgement::IsSceneBoardEnabled()) {
         ASSERT_NE(nullptr, pointerEvent);
-        sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-        WSRect originalRect = { 100, 100, 1000, 1000 };
         SystemSessionConfig sysConfig;
         moveDragController->GetVirtualPixelRatio();
-        ASSERT_EQ(false, moveDragController->ConsumeDragEvent(nullptr, originalRect, property, sysConfig));
-        ASSERT_EQ(false, moveDragController->ConsumeDragEvent(pointerEvent, originalRect, nullptr, sysConfig));
-        ASSERT_EQ(false, moveDragController->ConsumeDragEvent(pointerEvent, originalRect, property, sysConfig));
+        ASSERT_EQ(false, moveDragController->ConsumeDragEvent(nullptr, sysConfig));
+        ASSERT_EQ(false, moveDragController->ConsumeDragEvent(pointerEvent, sysConfig));
         moveDragController->SetStartMoveFlag(true);
-        ASSERT_EQ(false, moveDragController->ConsumeDragEvent(pointerEvent, originalRect, property, sysConfig));
+        ASSERT_EQ(false, moveDragController->ConsumeDragEvent(pointerEvent, sysConfig));
         moveDragController->SetStartMoveFlag(false);
         pointerEvent->SetPointerAction(static_cast<int32_t>(MMI::PointerEvent::POINTER_ACTION_DOWN));
-        ASSERT_EQ(false, moveDragController->ConsumeDragEvent(pointerEvent, originalRect, property, sysConfig));
+        ASSERT_EQ(false, moveDragController->ConsumeDragEvent(pointerEvent, sysConfig));
         MMI::PointerEvent::PointerItem pointerItem;
         pointerItem.SetPointerId(0);
         pointerItem.SetOriginPointerId(0);
@@ -1023,21 +1002,21 @@ HWTEST_F(MoveDragControllerTest, ConsumeDragEvent, TestSize.Level1)
         pointerEvent->AddPointerItem(pointerItem);
         pointerEvent->SetPointerId(0);
         pointerEvent->SetPointerAction(static_cast<int32_t>(MMI::PointerEvent::POINTER_ACTION_DOWN));
-        ASSERT_EQ(true, moveDragController->ConsumeDragEvent(pointerEvent, originalRect, property, sysConfig));
+        ASSERT_EQ(true, moveDragController->ConsumeDragEvent(pointerEvent, sysConfig));
         pointerEvent->SetSourceType(MMI::PointerEvent::SOURCE_TYPE_MOUSE);
         pointerEvent->SetButtonId(MMI::PointerEvent::MOUSE_BUTTON_RIGHT);
-        ASSERT_EQ(false, moveDragController->ConsumeDragEvent(pointerEvent, originalRect, property, sysConfig));
+        ASSERT_EQ(false, moveDragController->ConsumeDragEvent(pointerEvent, sysConfig));
         pointerEvent->SetPointerAction(static_cast<int32_t>(MMI::PointerEvent::POINTER_ACTION_MOVE));
-        ASSERT_EQ(true, moveDragController->ConsumeDragEvent(pointerEvent, originalRect, property, sysConfig));
+        ASSERT_EQ(true, moveDragController->ConsumeDragEvent(pointerEvent, sysConfig));
         pointerEvent->SetPointerAction(static_cast<int32_t>(MMI::PointerEvent::POINTER_ACTION_UP));
-        ASSERT_EQ(true, moveDragController->ConsumeDragEvent(pointerEvent, originalRect, property, sysConfig));
+        ASSERT_EQ(true, moveDragController->ConsumeDragEvent(pointerEvent, sysConfig));
         pointerEvent->SetPointerAction(static_cast<int32_t>(MMI::PointerEvent::POINTER_ACTION_UNKNOWN));
-        ASSERT_EQ(false, moveDragController->ConsumeDragEvent(pointerEvent, originalRect, property, sysConfig));
+        ASSERT_EQ(false, moveDragController->ConsumeDragEvent(pointerEvent, sysConfig));
         moveDragController->moveDragProperty_.pointerId_ = pointerItem.GetOriginPointerId() + 1;
-        ASSERT_EQ(false, moveDragController->ConsumeDragEvent(pointerEvent, originalRect, property, sysConfig));
+        ASSERT_EQ(false, moveDragController->ConsumeDragEvent(pointerEvent, sysConfig));
         moveDragController->moveDragProperty_.pointerId_ = pointerItem.GetOriginPointerId();
         moveDragController->moveDragProperty_.pointerType_ = pointerEvent->GetSourceType() + 1;
-        ASSERT_EQ(false, moveDragController->ConsumeDragEvent(pointerEvent, originalRect, property, sysConfig));
+        ASSERT_EQ(false, moveDragController->ConsumeDragEvent(pointerEvent, sysConfig));
     }
 }
 
@@ -1051,18 +1030,15 @@ HWTEST_F(MoveDragControllerTest, ConsumeDragEvent2, TestSize.Level1)
     std::shared_ptr<MMI::PointerEvent> pointerEvent = MMI::PointerEvent::Create();
     if (SceneBoardJudgement::IsSceneBoardEnabled()) {
         ASSERT_NE(nullptr, pointerEvent);
-        sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-        WSRect originalRect = { 100, 100, 1000, 1000 };
         SystemSessionConfig sysConfig;
         moveDragController->GetVirtualPixelRatio();
-        ASSERT_EQ(false, moveDragController->ConsumeDragEvent(nullptr, originalRect, property, sysConfig));
-        ASSERT_EQ(false, moveDragController->ConsumeDragEvent(pointerEvent, originalRect, nullptr, sysConfig));
-        ASSERT_EQ(false, moveDragController->ConsumeDragEvent(pointerEvent, originalRect, property, sysConfig));
+        ASSERT_EQ(false, moveDragController->ConsumeDragEvent(nullptr, sysConfig));
+        ASSERT_EQ(false, moveDragController->ConsumeDragEvent(pointerEvent, sysConfig));
         moveDragController->SetStartMoveFlag(true);
-        ASSERT_EQ(false, moveDragController->ConsumeDragEvent(pointerEvent, originalRect, property, sysConfig));
+        ASSERT_EQ(false, moveDragController->ConsumeDragEvent(pointerEvent, sysConfig));
         moveDragController->SetStartMoveFlag(false);
         pointerEvent->SetPointerAction(static_cast<int32_t>(MMI::PointerEvent::POINTER_ACTION_DOWN));
-        ASSERT_EQ(false, moveDragController->ConsumeDragEvent(pointerEvent, originalRect, property, sysConfig));
+        ASSERT_EQ(false, moveDragController->ConsumeDragEvent(pointerEvent, sysConfig));
         MMI::PointerEvent::PointerItem pointerItem;
         pointerItem.SetPointerId(0);
         pointerItem.SetOriginPointerId(0);
@@ -1071,28 +1047,28 @@ HWTEST_F(MoveDragControllerTest, ConsumeDragEvent2, TestSize.Level1)
         pointerEvent->AddPointerItem(pointerItem);
         pointerEvent->SetPointerId(0);
         pointerEvent->SetPointerAction(static_cast<int32_t>(MMI::PointerEvent::POINTER_ACTION_DOWN));
-        ASSERT_EQ(true, moveDragController->ConsumeDragEvent(pointerEvent, originalRect, property, sysConfig));
+        ASSERT_EQ(true, moveDragController->ConsumeDragEvent(pointerEvent, sysConfig));
         pointerEvent->SetSourceType(MMI::PointerEvent::SOURCE_TYPE_MOUSE);
         moveDragController->moveDragProperty_.pointerId_ = pointerItem.GetOriginPointerId();
         moveDragController->moveDragProperty_.pointerType_ = pointerEvent->GetSourceType();
         pointerEvent->SetButtonId(MMI::PointerEvent::MOUSE_BUTTON_RIGHT);
-        ASSERT_EQ(false, moveDragController->ConsumeDragEvent(pointerEvent, originalRect, property, sysConfig));
+        ASSERT_EQ(false, moveDragController->ConsumeDragEvent(pointerEvent, sysConfig));
         pointerEvent->SetPointerAction(static_cast<int32_t>(MMI::PointerEvent::POINTER_ACTION_MOVE));
-        ASSERT_EQ(true, moveDragController->ConsumeDragEvent(pointerEvent, originalRect, property, sysConfig));
+        ASSERT_EQ(true, moveDragController->ConsumeDragEvent(pointerEvent, sysConfig));
         moveDragController->moveDragIsInterrupted_ = false;
-        ASSERT_EQ(true, moveDragController->ConsumeDragEvent(pointerEvent, originalRect, property, sysConfig));
+        ASSERT_EQ(true, moveDragController->ConsumeDragEvent(pointerEvent, sysConfig));
         moveDragController->moveDragIsInterrupted_ = true;
         pointerEvent->SetPointerAction(static_cast<int32_t>(MMI::PointerEvent::POINTER_ACTION_UP));
-        ASSERT_EQ(true, moveDragController->ConsumeDragEvent(pointerEvent, originalRect, property, sysConfig));
+        ASSERT_EQ(true, moveDragController->ConsumeDragEvent(pointerEvent, sysConfig));
         moveDragController->hasPointDown_ = false;
-        ASSERT_EQ(false, moveDragController->ConsumeDragEvent(pointerEvent, originalRect, property, sysConfig));
+        ASSERT_EQ(false, moveDragController->ConsumeDragEvent(pointerEvent, sysConfig));
         moveDragController->hasPointDown_ = true;
         moveDragController->moveDragIsInterrupted_ = false;
         ScreenProperty screenProperty0;
         ScreenSessionManagerClient::GetInstance().screenSessionMap_[0] =
             sptr<ScreenSession>::MakeSptr(0, screenProperty0, 0);
         moveDragController->moveDragStartDisplayId_ = 0;
-        ASSERT_EQ(false, moveDragController->ConsumeDragEvent(pointerEvent, originalRect, property, sysConfig));
+        ASSERT_EQ(false, moveDragController->ConsumeDragEvent(pointerEvent, sysConfig));
     }
 }
 
@@ -1318,27 +1294,21 @@ HWTEST_F(MoveDragControllerTest, CheckDragEventLegal, TestSize.Level1)
     auto pointerEvent = MMI::PointerEvent::Create();
     pointerEvent->SetPointerId(pointerId);
     pointerEvent->AddPointerItem(pointerItem);
-    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    auto result = moveDragController->CheckDragEventLegal(nullptr, property);
-    ASSERT_EQ(result, false);
-    result = moveDragController->CheckDragEventLegal(pointerEvent, nullptr);
-    ASSERT_EQ(result, false);
-    moveDragController->isStartMove_ = true;
-    result = moveDragController->CheckDragEventLegal(pointerEvent, property);
+    auto result = moveDragController->CheckDragEventLegal(nullptr);
     ASSERT_EQ(result, false);
     moveDragController->isStartMove_ = false;
     pointerEvent->SetPointerAction(static_cast<int32_t>(MMI::PointerEvent::POINTER_ACTION_UP));
-    result = moveDragController->CheckDragEventLegal(pointerEvent, property);
+    result = moveDragController->CheckDragEventLegal(pointerEvent);
     ASSERT_EQ(result, false);
     pointerEvent->SetPointerAction(static_cast<int32_t>(MMI::PointerEvent::POINTER_ACTION_DOWN));
-    result = moveDragController->CheckDragEventLegal(pointerEvent, property);
+    result = moveDragController->CheckDragEventLegal(pointerEvent);
     ASSERT_EQ(result, true);
     pointerEvent->SetPointerAction(static_cast<int32_t>(MMI::PointerEvent::POINTER_ACTION_BUTTON_DOWN));
-    result = moveDragController->CheckDragEventLegal(pointerEvent, property);
+    result = moveDragController->CheckDragEventLegal(pointerEvent);
     ASSERT_EQ(result, true);
     auto preMoveDragProperty = moveDragController->moveDragProperty_;
     moveDragController->moveDragProperty_.pointerId_ = -1;
-    result = moveDragController->CheckDragEventLegal(pointerEvent, property);
+    result = moveDragController->CheckDragEventLegal(pointerEvent);
     ASSERT_EQ(result, true);
     moveDragController->moveDragProperty_ = preMoveDragProperty;
 }
@@ -1842,10 +1812,10 @@ HWTEST_F(MoveDragControllerTest, SetCurrentScreenProperty, TestSize.Level1)
 HWTEST_F(MoveDragControllerTest, UpdateSubWindowGravityWhenFollow01, TestSize.Level1)
 {
     SessionInfo info;
-    sptr<Session> followSession = sptr<Session>::MakeSptr(info);
+    sptr<SceneSession> followSession = sptr<SceneSession>::MakeSptr(info, nullptr);
 
     sptr<MoveDragController> followController =
-        sptr<MoveDragController>::MakeSptr(wptr(session_));
+        sptr<MoveDragController>::MakeSptr(wptr(followSession));
     struct RSSurfaceNodeConfig rsSurfaceNodeConfig;
     std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Create(rsSurfaceNodeConfig, RSSurfaceNodeType::DEFAULT);
 
@@ -1975,19 +1945,19 @@ HWTEST_F(MoveDragControllerTest, TestMoveDragControllerCtor, TestSize.Level0)
 }
 
 /**
- * @tc.name: TestIsSupportWindowDragCrossDisplay
- * @tc.desc: Verify IsSupportWindowDragCrossDisplay
+ * @tc.name: TestIsCrossDisplayDragSupported
+ * @tc.desc: Verify IsCrossDisplayDragSupported
  * @tc.type: FUNC
  */
-HWTEST_F(MoveDragControllerTest, TestIsSupportWindowDragCrossDisplay, TestSize.Level1)
+HWTEST_F(MoveDragControllerTest, TestIsCrossDisplayDragSupported, TestSize.Level1)
 {
     // Case 1: sceneSession_ is not null and window type is APP_MAIN_WINDOW_BASE
     session_->GetSessionProperty()->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
-    ASSERT_TRUE(moveDragController->IsSupportWindowDragCrossDisplay());
+    ASSERT_TRUE(moveDragController->IsCrossDisplayDragSupported());
 
     // Case 2: sceneSession_ is null
     moveDragController->sceneSession_ = nullptr;
-    ASSERT_FALSE(moveDragController->IsSupportWindowDragCrossDisplay());
+    ASSERT_FALSE(moveDragController->IsCrossDisplayDragSupported());
 }
 } // namespace
 } // namespace Rosen
