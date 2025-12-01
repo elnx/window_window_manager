@@ -420,7 +420,6 @@ HWTEST_F(MoveDragControllerTest, AdjustTargetPositionByAvailableArea, TestSize.L
  */
 HWTEST_F(MoveDragControllerTest, EventDownInit, TestSize.Level1)
 {
-    SystemSessionConfig sysConfig;
     moveDragController->InitMoveDragProperty();
     std::shared_ptr<MMI::PointerEvent> pointerEvent = MMI::PointerEvent::Create();
     session_->GetSessionProperty()->SetWindowRect({ 100, 100, 1000, 1000 });
@@ -429,7 +428,7 @@ HWTEST_F(MoveDragControllerTest, EventDownInit, TestSize.Level1)
     pointerEvent->SetButtonId(MMI::PointerEvent::MOUSE_BUTTON_RIGHT);
     pointerEvent->SetSourceType(MMI::PointerEvent::SOURCE_TYPE_MOUSE);
 
-    auto res = moveDragController->EventDownInit(pointerEvent, sysConfig);
+    auto res = moveDragController->EventDownInit(pointerEvent);
     ASSERT_EQ(false, res);
     pointerEvent->SetButtonId(MMI::PointerEvent::MOUSE_BUTTON_LEFT);
     pointerEvent->SetTargetDisplayId(0);
@@ -440,7 +439,7 @@ HWTEST_F(MoveDragControllerTest, EventDownInit, TestSize.Level1)
     pointerItem.SetWindowY(100000000);
     pointerEvent->AddPointerItem(pointerItem);
     session_->GetSessionProperty()->SetWindowRect({ 10, 10, 10, 10 });
-    res = moveDragController->EventDownInit(pointerEvent, sysConfig);
+    res = moveDragController->EventDownInit(pointerEvent);
     ASSERT_EQ(true, res);
 }
 
@@ -451,7 +450,6 @@ HWTEST_F(MoveDragControllerTest, EventDownInit, TestSize.Level1)
  */
 HWTEST_F(MoveDragControllerTest, EventDownInit01, TestSize.Level1)
 {
-    SystemSessionConfig sysConfig;
     moveDragController->InitMoveDragProperty();
     std::shared_ptr<MMI::PointerEvent> pointerEvent = MMI::PointerEvent::Create();
     MMI::PointerEvent::PointerItem pointerItem;
@@ -463,7 +461,7 @@ HWTEST_F(MoveDragControllerTest, EventDownInit01, TestSize.Level1)
     pointerEvent->SetButtonId(MMI::PointerEvent::MOUSE_BUTTON_LEFT);
     pointerEvent->SetSourceType(MMI::PointerEvent::SOURCE_TYPE_MOUSE);
     session_->GetSessionProperty()->SetWindowRect({ 100, 100, 1000, 1000 });
-    auto res = moveDragController->EventDownInit(pointerEvent, sysConfig);
+    auto res = moveDragController->EventDownInit(pointerEvent);
     ASSERT_EQ(true, res);
 }
 
