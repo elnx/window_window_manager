@@ -31,14 +31,14 @@ namespace OHOS::Rosen {
 class FfrtSerialQueueHelper {
 public:
     // Submit a task to the serial queue. If the queue is empty, the fftr task will be submitted immediately.
-    void SubmitTask(std::function<void()>&& task);    
+    void SubmitTask(std::function<void()>&& task);
 
 private:
     std::queue<std::function<void()>> taskQueue_;
     std::mutex taskQueueMutex_;
     static std::shared_ptr<FfrtQueueHelper> ffrtQueueHelper_;
 
-    void SubmitCurrentTask(std::function<void()>&& task);
+    void SubmitCurrentTask(std::function<void()>& task);
     void PopCurrentTask();
     void SubmitNextTask();
 };

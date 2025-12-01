@@ -16,8 +16,6 @@
 #include "ffrt_serial_queue_helper.h"
 
 namespace OHOS::Rosen {
-std::queue<std::function<void()>> FfrtSerialQueueHelper::taskQueue_;
-std::mutex FfrtSerialQueueHelper::taskQueueMutex_;
 std::shared_ptr<FfrtQueueHelper> FfrtSerialQueueHelper::ffrtQueueHelper_ = std::make_shared<FfrtQueueHelper>();
 
 void FfrtSerialQueueHelper::SubmitTask(std::function<void()>&& task)
@@ -31,15 +29,18 @@ void FfrtSerialQueueHelper::SubmitTask(std::function<void()>&& task)
     }
 }
 
-void FfrtSerialQueueHelper::SubmitCurrentTask(std::function<void()>&& task)
+void FfrtSerialQueueHelper::SubmitCurrentTask(std::function<void()>& task)
 {
     if (!ffrtQueueHelper_) {
         return;
     }
-    auto taskWrapper = [task = task]() {
-        (task)();
-        PopCurrentTask();
-        SubmitNextTask();
+    auto taskWrapper = [this, task]() {
+        task();
+        std::lock_guard<std::mutex> queueLock(taskQueueMutex_);
+        {
+            PopCurrentTask();
+            SubmitNextTask();
+        }
     };
     ffrtQueueHelper_->SubmitTask(taskWrapper);
 }
