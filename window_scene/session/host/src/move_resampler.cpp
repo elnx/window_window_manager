@@ -159,6 +159,7 @@ std::pair<double, double> MoveResampler::SampleWithLinearInterpolation(int64_t t
         return { static_cast<double>(next.posX), static_cast<double>(next.posY) };
     }
 
+    // FIXME: 线性插值时，过去点使用平均点，不用最新点，减少抖动
     double ratio = (static_cast<double>(targetTimeUs - prev.timeUs) / span);
     double x = prev.posX + ratio * (next.posX - prev.posX);
     double y = prev.posY + ratio * (next.posY - prev.posY);
