@@ -346,6 +346,7 @@ napi_value JsSceneSessionManager::Init(napi_env env, napi_value exportObj)
         JsSceneSessionManager::GetPipDeviceCollaborationPolicy);
     BindNativeFunction(env, exportObj, "notifySupportRotationChange", moduleName,
         JsSceneSessionManager::NotifySupportRotationChange);
+        
     return NapiGetUndefined(env);
 }
 
