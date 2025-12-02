@@ -247,10 +247,8 @@ WSRect MoveDragController::GetTargetDisplayRectRelatedToStartDisplay(WSRect rect
 void MoveDragController::UpdateSubWindowGravityWhenFollow(const sptr<MoveDragController>& followedController,
     const std::shared_ptr<RSSurfaceNode>& surfaceNode)
 {
-    if (surfaceNode == nullptr || followedController == nullptr) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "surfaceNode or followedController is null");
-        return;
-    }
+    RETURN_IF_NULL(surfaceNode);
+    RETURN_IF_NULL(followedController);
     auto type = followedController->GetAreaType();
     if (type == AreaType::UNDEFINED) {
         TLOGI(WmsLogTag::WMS_LAYOUT, "type undefined");
@@ -356,10 +354,7 @@ WSRect MoveDragController::GetFullScreenToFloatingRect(const WSRect& originalRec
 
 bool MoveDragController::ConsumeMoveEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
 {
-    if (pointerEvent == nullptr) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "ConsumeMoveEvent stop because of nullptr");
-        return false;
-    }
+    RETURN_IF_NULL(pointerEvent, false);
     if (GetStartDragFlag()) {
         TLOGI(WmsLogTag::WMS_LAYOUT, "the window is being resized");
         return false;
@@ -516,15 +511,20 @@ void MoveDragController::UpdateGravityWhenDrag(const std::shared_ptr<MMI::Pointe
 /** @note @window.drag */
 void MoveDragController::CalcDragTargetRect(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
 {
-    std::pair<int32_t, int32_t> trans = CalcUnifiedTranslate(pointerEvent);
-    if (IsCrossDisplayDragSupported() ||
-        static_cast<uint64_t>(pointerEvent->GetTargetDisplayId()) == moveDragStartDisplayId_) {
-        float aspectRatio = GetAspectRatio();
-        moveDragProperty_.targetRect_ = MathHelper::GreatNotEqual(aspectRatio, NEAR_ZERO) ?
-            CalcFixedAspectRatioTargetRect(
-                type_, trans.first, trans.second, aspectRatio, moveDragProperty_.originalRect_) :
-            CalcFreeformTargetRect(type_, trans.first, trans.second, moveDragProperty_.originalRect_);
+    if (static_cast<uint64_t>(pointerEvent->GetTargetDisplayId()) != moveDragStartDisplayId_ &&
+        !IsCrossDisplayDragSupported()) {
+        TLOGD(WmsLogTag::WMS_LAYOUT,
+            "Drag event cross display is not supported, target displayId:%{public}" PRIu64
+            ", start displayId:%{public}" PRIu64,
+            static_cast<uint64_t>(pointerEvent->GetTargetDisplayId()), moveDragStartDisplayId_);
+        return;
     }
+    std::pair<int32_t, int32_t> trans = CalcUnifiedTranslate(pointerEvent);
+    float aspectRatio = GetAspectRatio();
+    moveDragProperty_.targetRect_ = MathHelper::GreatNotEqual(aspectRatio, NEAR_ZERO) ?
+        CalcFixedAspectRatioTargetRect(
+            type_, trans.first, trans.second, aspectRatio, moveDragProperty_.originalRect_) :
+        CalcFreeformTargetRect(type_, trans.first, trans.second, moveDragProperty_.originalRect_);
     TLOGD(WmsLogTag::WMS_LAYOUT, "drag rect:%{public}s, tranX:%{public}d, tranY:%{public}d",
         moveDragProperty_.targetRect_.ToString().c_str(), trans.first, trans.second);
 }
