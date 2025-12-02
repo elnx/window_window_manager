@@ -195,7 +195,8 @@ WSRect MoveDragController::GetTargetRect(TargetRectCoordinate coordinate) const
 }
 
 /**
- * @brief Get the display's offset in the legacy global coordinate system.
+ * @brief Get the display's offset in the legacy global coordinate system
+ *        (also known as "unified coordinate system").
  *
  * The legacy global coordinate system takes the top-left corner of the
  * minimum bounding rectangle that covers all displays as (0, 0).
@@ -247,10 +248,8 @@ WSRect MoveDragController::GetTargetDisplayRectRelatedToStartDisplay(WSRect rect
 void MoveDragController::UpdateSubWindowGravityWhenFollow(const sptr<MoveDragController>& followedController,
     const std::shared_ptr<RSSurfaceNode>& surfaceNode)
 {
-    if (surfaceNode == nullptr || followedController == nullptr) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "surfaceNode or followedController is null");
-        return;
-    }
+    RETURN_IF_NULL(surfaceNode);
+    RETURN_IF_NULL(followedController);
     auto type = followedController->GetAreaType();
     if (type == AreaType::UNDEFINED) {
         TLOGI(WmsLogTag::WMS_LAYOUT, "type undefined");
@@ -356,10 +355,7 @@ WSRect MoveDragController::GetFullScreenToFloatingRect(const WSRect& originalRec
 
 bool MoveDragController::ConsumeMoveEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
 {
-    if (pointerEvent == nullptr) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "ConsumeMoveEvent stop because of nullptr");
-        return false;
-    }
+    RETURN_IF_NULL(pointerEvent, false);
     if (GetStartDragFlag()) {
         TLOGI(WmsLogTag::WMS_LAYOUT, "the window is being resized");
         return false;
@@ -516,15 +512,20 @@ void MoveDragController::UpdateGravityWhenDrag(const std::shared_ptr<MMI::Pointe
 /** @note @window.drag */
 void MoveDragController::CalcDragTargetRect(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
 {
-    std::pair<int32_t, int32_t> trans = CalcUnifiedTranslate(pointerEvent);
-    if (IsCrossDisplayDragSupported() ||
-        static_cast<uint64_t>(pointerEvent->GetTargetDisplayId()) == moveDragStartDisplayId_) {
-        float aspectRatio = GetAspectRatio();
-        moveDragProperty_.targetRect_ = MathHelper::GreatNotEqual(aspectRatio, NEAR_ZERO) ?
-            CalcFixedAspectRatioTargetRect(
-                type_, trans.first, trans.second, aspectRatio, moveDragProperty_.originalRect_) :
-            CalcFreeformTargetRect(type_, trans.first, trans.second, moveDragProperty_.originalRect_);
+    if (static_cast<uint64_t>(pointerEvent->GetTargetDisplayId()) != moveDragStartDisplayId_ &&
+        !IsCrossDisplayDragSupported()) {
+        TLOGD(WmsLogTag::WMS_LAYOUT,
+            "Drag event cross display is not supported, target displayId:%{public}" PRIu64
+            ", start displayId:%{public}" PRIu64,
+            static_cast<uint64_t>(pointerEvent->GetTargetDisplayId()), moveDragStartDisplayId_);
+        return;
     }
+    std::pair<int32_t, int32_t> trans = CalcUnifiedTranslate(pointerEvent);
+    float aspectRatio = GetAspectRatio();
+    moveDragProperty_.targetRect_ = MathHelper::GreatNotEqual(aspectRatio, NEAR_ZERO) ?
+        CalcFixedAspectRatioTargetRect(
+            type_, trans.first, trans.second, aspectRatio, moveDragProperty_.originalRect_) :
+        CalcFreeformTargetRect(type_, trans.first, trans.second, moveDragProperty_.originalRect_);
     TLOGD(WmsLogTag::WMS_LAYOUT, "drag rect:%{public}s, tranX:%{public}d, tranY:%{public}d",
         moveDragProperty_.targetRect_.ToString().c_str(), trans.first, trans.second);
 }
@@ -722,6 +723,7 @@ void MoveDragController::SetCurrentScreenProperty(DisplayId targetDisplayId)
 
 void MoveDragController::SetScale(float scaleX, float scaleY)
 {
+    // TODO: handle scaleX/Y is 0
     if (MathHelper::NearZero(moveDragProperty_.scaleX_) || MathHelper::NearZero(moveDragProperty_.scaleY_)) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "scale ratio is 0");
         moveDragProperty_.scaleX_ = 1.0f;
@@ -738,33 +740,42 @@ void MoveDragController::SetParentRect(const Rect& parentRect)
     TLOGD(WmsLogTag::WMS_LAYOUT, "parentRect_:%{public}s", parentRect_.ToString().c_str());
 }
 
-std::pair<int32_t, int32_t> MoveDragController::CalcUnifiedTranslate(
-    const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
+std::pair<int32_t, int32_t>
+    MoveDragController::CalcUnifiedTranslate(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
 {
-    int32_t pointerId = pointerEvent->GetPointerId();
-    MMI::PointerEvent::PointerItem pointerItem;
-    pointerEvent->GetPointerItem(pointerId, pointerItem);
-    sptr<ScreenSession> screenSession = ScreenSessionManagerClient::GetInstance().GetScreenSessionById(
-        static_cast<uint64_t>(pointerEvent->GetTargetDisplayId()));
-    if (!screenSession) {
-        return std::make_pair(0, 0);
+    MMI::PointerEvent::PointerItem item;
+    if (!pointerEvent->GetPointerItem(pointerEvent->GetPointerId(), item)) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to get pointer item, pointerId: %{public}d", pointerId);
+        return { 0, 0 };
     }
-    ScreenProperty screenProperty = screenSession->GetScreenProperty();
+
+    auto offset = GetLegacyGlobalDisplayOffset(static_cast<DisplayId>(pointerEvent->GetTargetDisplayId()));
+    if (!offset) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Screen offset is null, cannot calculate unified translate.");
+        return { 0, 0 };
+    }
+    const auto [curDisplayOffsetX, curDisplayOffsetY] = *offset;
+
+    // The current position of the pointer in the unified coordinate system
+    const int32_t curUnifiedX = curDisplayOffsetX + item.GetDisplayX();
+    const int32_t curUnifiedY = curDisplayOffsetY + item.GetDisplayY();
+
+    // The unified coordinates of the initial pointer
+    const int32_t originUnifiedX = originalDisplayOffsetX_ + moveDragProperty_.originalPointerPosX_;
+    const int32_t originUnifiedY = originalDisplayOffsetY_ + moveDragProperty_.originalPointerPosY_;
+
     // calculate trans in unified coordinates
-    int32_t currentDisplayTranX = static_cast<int32_t>(screenProperty.GetStartX());
-    int32_t currentDisplayTranY = static_cast<int32_t>(screenProperty.GetStartY());
-    int32_t tranX = (pointerItem.GetDisplayX() + currentDisplayTranX) -
-        (moveDragProperty_.originalPointerPosX_ + originalDisplayOffsetX_);
-    int32_t tranY = (pointerItem.GetDisplayY() + currentDisplayTranY) -
-        (moveDragProperty_.originalPointerPosY_ + originalDisplayOffsetY_);
+    int32_t deltaX = curUnifiedX - originUnifiedX;
+    int32_t deltaY = curUnifiedY - originUnifiedY;
+
     if (isAdaptToProportionalScale_) {
-        return std::make_pair(tranX, tranY);
+        return std::make_pair(deltaX, deltaY);
     }
     if (MathHelper::NearZero(moveDragProperty_.scaleX_) || MathHelper::NearZero(moveDragProperty_.scaleY_)) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "scale ratio is 0");
-        return std::make_pair(tranX, tranY);
+        return std::make_pair(deltaX, deltaY);
     }
-    return std::make_pair(tranX / moveDragProperty_.scaleX_, tranY / moveDragProperty_.scaleY_);
+    return std::make_pair(deltaX / moveDragProperty_.scaleX_, deltaY / moveDragProperty_.scaleY_);
 }
 
 void MoveDragController::AdjustTargetPositionByAvailableArea(int32_t& moveDragFinalX, int32_t& moveDragFinalY)
@@ -1129,8 +1140,8 @@ WSRect MoveDragController::CalcFixedAspectRatioTargetRect(AreaType type, int32_t
     TLOGD(WmsLogTag::WMS_LAYOUT, "in");
     int32_t posX = originalRect.posX_;
     int32_t posY = originalRect.posY_;
-    int32_t width = static_cast<int32_t>(originalRect.width_);
-    int32_t height = static_cast<int32_t>(originalRect.height_);
+    int32_t width =  originalRect.width_;
+    int32_t height = originalRect.height_;
     if (mainMoveAxis_ == AxisType::UNDEFINED) {
         if (!InitMainAxis(type, tranX, tranY)) {
             return originalRect;
@@ -1294,6 +1305,10 @@ int32_t MoveDragController::ConvertByAreaType(int32_t tran) const
 
 void MoveDragController::ConvertXYByAspectRatio(int32_t& tx, int32_t& ty, float aspectRatio)
 {
+    if (MathHelper::NearZero(aspectRatio)) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "aspectRatio near zero");
+        return;
+    }
     if (mainMoveAxis_ == AxisType::X_AXIS) {
         ty = tx / aspectRatio;
         ty = ConvertByAreaType(ty);
