@@ -194,14 +194,25 @@ WSRect MoveDragController::GetTargetRect(TargetRectCoordinate coordinate) const
     }
 }
 
-std::optional<std::pair<int32_t, int32_t>> GetDisplayOffset(DisplayId displayId)
+/**
+ * @brief Get the display's offset in the legacy global coordinate system.
+ *
+ * The legacy global coordinate system takes the top-left corner of the
+ * minimum bounding rectangle that covers all displays as (0, 0).
+ *
+ * @param displayId The ID of the display whose offset is requested.
+ * @return std::optional<std::pair<int32_t, int32_t>>
+ *         (x, y) offset of the display in the legacy global coordinate system,
+ *         or std::nullopt if the display session is not available.
+ */
+std::optional<std::pair<int32_t, int32_t>> GetLegacyGlobalDisplayOffset(DisplayId displayId)
 {
     auto session = ScreenSessionManagerClient::GetInstance().GetScreenSessionById(displayId);
     if (!session) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "Screen session is null, cannot get display offset.");
         return std::nullopt;
     }
-    auto prop = session->GetScreenProperty();
+    const auto prop = session->GetScreenProperty();
     int32_t x = static_cast<int32_t>(prop.GetStartX());
     int32_t y = static_cast<int32_t>(prop.GetStartY());
     return std::make_pair(x, y);
@@ -209,9 +220,9 @@ std::optional<std::pair<int32_t, int32_t>> GetDisplayOffset(DisplayId displayId)
 
 WSRect MoveDragController::GetTargetRectByDisplayId(DisplayId displayId) const
 {
-    auto offset = GetDisplayOffset(displayId);
+    auto offset = GetLegacyGlobalDisplayOffset(displayId);
     if (!offset) {
-        TLOGW(WmsLogTag::WMS_LAYOUT, "Screen offset is null, return relative coordinates.");
+        TLOGW(WmsLogTag::WMS_LAYOUT, "Screen offset is null, return original targetRect.");
         return moveDragProperty_.targetRect_;
     }
     auto [startX, startY] = *offset;
@@ -222,9 +233,9 @@ WSRect MoveDragController::GetTargetRectByDisplayId(DisplayId displayId) const
 
 WSRect MoveDragController::GetTargetDisplayRectRelatedToStartDisplay(WSRect rect, DisplayId displayId) const
 {
-    auto offset = GetDisplayOffset(displayId);
+    auto offset = GetLegacyGlobalDisplayOffset(displayId);
     if (!offset) {
-        TLOGW(WmsLogTag::WMS_LAYOUT, "Screen offset is null, return relative coordinates.");
+        TLOGW(WmsLogTag::WMS_LAYOUT, "Screen offset is null, return original rect.");
         return rect;
     }
     auto [startX, startY] = *offset;
@@ -273,7 +284,7 @@ void MoveDragController::InitCrossDisplayProperty(DisplayId displayId, uint64_t 
     }
     initParentNodeId_ = initParentNodeId;
     moveDragStartDisplayId_ = displayId;
-    auto offset = GetDisplayOffset(moveDragStartDisplayId_);
+    auto offset = GetLegacyGlobalDisplayOffset(moveDragStartDisplayId_);
     if (!offset) {
         TLOGW(WmsLogTag::WMS_LAYOUT, "Screen offset is null, cannot init originalDisplayOffset.");
         return;
