@@ -3857,16 +3857,6 @@ bool SceneSession::SaveAspectRatio(float ratio)
     return false;
 }
 
-void SceneSession::SetMoveDragCallback()
-{
-    if (moveDragController_) {
-        MoveDragCallback callBack = [this](SizeChangeReason reason) {
-            this->OnMoveDragCallback(reason);
-        };
-        moveDragController_->RegisterMoveDragCallback(callBack);
-    }
-}
-
 /** @note @window.drag */
 void SceneSession::InitializeCrossMoveDrag()
 {
