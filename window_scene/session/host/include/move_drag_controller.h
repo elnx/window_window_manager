@@ -35,8 +35,6 @@ class PointerEvent;
 namespace OHOS::Rosen {
 class SceneSession;
 
-using MoveDragCallback = std::function<void(const SizeChangeReason)>;
-
 using NotifyWindowDragHotAreaFunc = std::function<void(DisplayId displayId, uint32_t type,
     SizeChangeReason reason)>;
 
@@ -68,7 +66,6 @@ public:
         GLOBAL
     };
 
-    void RegisterMoveDragCallback(const MoveDragCallback& callBack);
     void SetStartMoveFlag(bool flag);
     void SetStartDragFlag(bool flag);
     bool GetStartMoveFlag() const;
@@ -102,8 +99,28 @@ public:
     AreaType GetAreaType() const { return type_; };
     void SetScale(float scalex, float scaley);
     void SetParentRect(const Rect& parentRect);
+
+    /**
+     * @brief Get the Gravity based on the dragAreaType_.
+     *
+     * @return The corresponding Gravity value.
+     */
     Gravity GetGravity() const;
+
+    /**
+     * @brief Get the Gravity based on the AreaType.
+     *
+     * @param type The AreaType indicating the hot area.
+     * @return The corresponding Gravity value.
+     */
     Gravity GetGravity(AreaType type) const;
+
+    /**
+     * @brief Restore the gravity of the surfaceNode to the pre-drag state.
+     *
+     * @param surfaceNode The RSSurfaceNode of the window.
+     * @return true if the gravity is successfully restored; false otherwise.
+     */
     bool RestoreToPreDragGravity(const std::shared_ptr<RSSurfaceNode>& surfaceNode);
 
     /*
@@ -343,11 +360,18 @@ private:
     float GetAspectRatio() const;
 
     /**
-     * @brief Determines whether cross-display window drag is supported.
+     * @brief Determines whether cross-display window drag is supported from the SceneSession.
      *
      * @return True if supported; false otherwise.
      */
     bool IsCrossDisplayDragSupported() const;
+
+    /**
+     * @brief Callback function when move drag occurs.
+     *
+     * @param reason The reason for size change.
+     */
+    void OnMoveDragCallback(SizeChangeReason reason);
 
     /**
      * @brief Determines whether move event resampling is allowed for the given event.
@@ -376,7 +400,6 @@ private:
     WindowLimits limits_;
     WindowDecoration decoration_;
     MoveDragProperty moveDragProperty_;
-    MoveDragCallback moveDragCallback_;
     int32_t persistentId_ = INVALID_WINDOW_ID;
     WindowType winType_ = WindowType::APP_WINDOW_BASE;
 

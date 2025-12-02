@@ -82,11 +82,6 @@ void MoveDragController::OnChange(ScreenId id)
     moveDragIsInterrupted_ = true;
 }
 
-void MoveDragController::RegisterMoveDragCallback(const MoveDragCallback& callBack)
-{
-    moveDragCallback_ = callBack;
-}
-
 void MoveDragController::NotifyWindowInputPidChange(bool isServerPid)
 {
     if (pidChangeCallback_) {
@@ -300,7 +295,9 @@ void MoveDragController::ResetCrossMoveDragProperty()
     moveDragProperty_ = {-1, -1, -1, -1, -1, -1, 1.0f, 1.0f, {0, 0, 0, 0}, {0, 0, 0, 0}};
     DMError error = ScreenManager::GetInstance().UnregisterScreenListener(this);
     if (error != DMError::DM_OK) {
-        TLOGW(WmsLogTag::WMS_LAYOUT, "Register ScreenListener false.");
+        TLOGW(WmsLogTag::WMS_LAYOUT,
+              "Failed to unregister ScreenListener, windowId: %{public}d, error: %{public}d",
+              persistentId_, error);
     }
     {
         std::lock_guard<std::mutex> lock(displayIdSetDuringMoveDragMutex_);
@@ -442,13 +439,13 @@ bool MoveDragController::ConsumeMoveEvent(const std::shared_ptr<MMI::PointerEven
     auto originalRect = GetMoveRectForWindowDrag();
     if (WindowHelper::IsInputWindow(winType_) && CalcMoveInputBarRect(pointerEvent, originalRect)) {
         ModifyWindowCoordinatesWhenMoveEnd(pointerEvent);
-        ProcessSessionRectChange(reason);
+        OnMoveDragCallback(reason);
         return ret;
     }
 
     if (CalcMoveTargetRect(pointerEvent)) {
         ModifyWindowCoordinatesWhenMoveEnd(pointerEvent);
-        ProcessSessionRectChange(reason);
+        OnMoveDragCallback(reason);
     }
     return ret;
 }
@@ -577,6 +574,7 @@ bool MoveDragController::ConsumeDragEvent(const std::shared_ptr<MMI::PointerEven
             }
             reason = SizeChangeReason::DRAG_START;
             ResSchedReportData(OHOS::ResourceSchedule::ResType::RES_TYPE_RESIZE_WINDOW, true);
+            // TODO: 待优化
             float aspectRatio = GetAspectRatio();
             moveDragProperty_.originalRect_ = SessionUtils::AdjustRectByAspectRatio(
                 moveDragProperty_.originalRect_, limits_, decoration_, aspectRatio);
@@ -617,7 +615,7 @@ bool MoveDragController::ConsumeDragEvent(const std::shared_ptr<MMI::PointerEven
             return false;
     }
     CalcDragTargetRect(pointerEvent);
-    ProcessSessionRectChange(reason);
+    OnMoveDragCallback(reason);
     return true;
 }
 
@@ -639,7 +637,7 @@ void MoveDragController::MoveDragInterrupted(bool resetPosition)
         moveDragEndDisplayId_ = moveDragStartDisplayId_;
         moveDragProperty_.targetRect_ = moveDragProperty_.originalRect_;
     }
-    ProcessSessionRectChange(reason);
+    OnMoveDragCallback(reason);
 }
 
 void MoveDragController::StopMoving()
@@ -651,7 +649,7 @@ void MoveDragController::StopMoving()
         SetStartMoveFlag(false);
         ProcessWindowDragHotAreaFunc(windowDragHotAreaType_ != WINDOW_HOT_AREA_TYPE_UNDEFINED, reason);
     };
-    ProcessSessionRectChange(reason);
+    OnMoveDragCallback(reason);
 }
 
 WSRect MoveDragController::GetScreenRectById(DisplayId displayId)
@@ -1318,14 +1316,6 @@ void MoveDragController::ConvertXYByAspectRatio(int32_t& tx, int32_t& ty, float 
     }
 }
 
-/** @note @window.drag */
-void MoveDragController::ProcessSessionRectChange(SizeChangeReason reason)
-{
-    if (moveDragCallback_) {
-        moveDragCallback_(reason);
-    }
-}
-
 float MoveDragController::GetVirtualPixelRatio() const
 {
     float vpr = 1.5;
@@ -1471,7 +1461,7 @@ void MoveDragController::HandleStartMovingWithCoordinate(const MoveCoordinatePro
         property.displayId, targetRect.ToString().c_str());
     moveDragProperty_.targetRect_ = targetRect;
     moveDragEndDisplayId_ = property.displayId;
-    ProcessSessionRectChange(SizeChangeReason::DRAG_MOVE);
+    OnMoveDragCallback(SizeChangeReason::DRAG_MOVE);
 }
 
 /** @note @window.drag */
@@ -1521,7 +1511,7 @@ void MoveDragController::CalcFirstMoveTargetRect(const WSRect& windowRect, bool 
         persistentId_, targetRect.ToString().c_str());
     moveDragProperty_.targetRect_ = targetRect;
     isAdaptToProportionalScale_ = useWindowRect;
-    ProcessSessionRectChange(SizeChangeReason::DRAG_MOVE);
+    OnMoveDragCallback(SizeChangeReason::DRAG_MOVE);
 }
 
 bool MoveDragController::CheckDragEventLegal(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
@@ -1689,6 +1679,15 @@ float MoveDragController::GetAspectRatio() const
 bool MoveDragController::IsCrossDisplayDragSupported() const
 {
     return CallWithSceneSession(&SceneSession::IsCrossDisplayDragSupported, false);
+}
+
+void MoveDragController::OnMoveDragCallback(SizeChangeReason reason)
+{
+    if (auto session = sceneSession_.promote()) {
+        session->OnMoveDragCallback(reason);
+    } else {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to get sceneSession, windowId: %{public}d", persistentId_);
+    }
 }
 
 bool MoveDragController::CanMoveResample(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) const
