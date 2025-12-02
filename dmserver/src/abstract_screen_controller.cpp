@@ -28,7 +28,7 @@
 #include "sys_cap_util.h"
 #include "display_manager_agent_controller.h"
 #include "display_manager_service.h"
-#include "event_runner.h"
+#include "event_runner.h" 
 #include "rs_adapter.h"
 #include "screen_rotation_controller.h"
 #include "window_manager_hilog.h"
@@ -79,16 +79,20 @@ void AbstractScreenController::RegisterRsScreenConnectionChangeListener()
 std::vector<ScreenId> AbstractScreenController::GetAllScreenIds() const
 {
     std::lock_guard<std::recursive_mutex> lock(mutex_);
+    TLOGI(WmsLogTag::DMS, "zwb lock start");
+
     std::vector<ScreenId> res;
     for (const auto& iter : dmsScreenMap_) {
         res.emplace_back(iter.first);
     }
+    TLOGI(WmsLogTag::DMS, "zwb lock end");
     return res;
 }
 
 std::vector<ScreenId> AbstractScreenController::GetAllValidScreenIds(const std::vector<ScreenId>& screenIds) const
 {
     std::lock_guard<std::recursive_mutex> lock(mutex_);
+    TLOGI(WmsLogTag::DMS, "zwb lock start");
     std::vector<ScreenId> validScreenIds;
     for (ScreenId screenId : screenIds) {
         auto screenIdIter = std::find(validScreenIds.begin(), validScreenIds.end(), screenId);
@@ -100,6 +104,7 @@ std::vector<ScreenId> AbstractScreenController::GetAllValidScreenIds(const std::
             validScreenIds.emplace_back(screenId);
         }
     }
+    TLOGI(WmsLogTag::DMS, "zwb lock end");
     return validScreenIds;
 }
 
@@ -170,22 +175,26 @@ sptr<AbstractScreen> AbstractScreenController::GetAbstractScreen(ScreenId dmsScr
 {
     TLOGD(WmsLogTag::DMS, "GetAbstractScreen: screenId: %{public}" PRIu64"", dmsScreenId);
     std::lock_guard<std::recursive_mutex> lock(mutex_);
+    TLOGI(WmsLogTag::DMS, "zwb lock start");
     auto iter = dmsScreenMap_.find(dmsScreenId);
     if (iter == dmsScreenMap_.end()) {
         TLOGE(WmsLogTag::DMS, "did not find screen:%{public}" PRIu64"", dmsScreenId);
         return nullptr;
     }
+    TLOGI(WmsLogTag::DMS, "zwb lock end");
     return iter->second;
 }
 
 sptr<AbstractScreenGroup> AbstractScreenController::GetAbstractScreenGroup(ScreenId dmsScreenId)
 {
     std::lock_guard<std::recursive_mutex> lock(mutex_);
+    TLOGI(WmsLogTag::DMS, "zwb lock start");
     auto iter = dmsScreenGroupMap_.find(dmsScreenId);
     if (iter == dmsScreenGroupMap_.end()) {
         TLOGE(WmsLogTag::DMS, "did not find screen:%{public}" PRIu64"", dmsScreenId);
         return nullptr;
     }
+    TLOGI(WmsLogTag::DMS, "zwb lock end");
     return iter->second;
 }
 
@@ -199,6 +208,7 @@ ScreenId AbstractScreenController::GetDefaultAbstractScreenId()
         return SCREEN_ID_INVALID;
     }
     std::lock_guard<std::recursive_mutex> lock(mutex_);
+    TLOGI(WmsLogTag::DMS, "zwb lock start");
     ScreenId defaultDmsScreenId;
     if (screenIdManager_.ConvertToDmsScreenId(defaultRsScreenId_, defaultDmsScreenId)) {
         TLOGD(WmsLogTag::DMS, "GetDefaultAbstractScreenId, screen:%{public}" PRIu64"", defaultDmsScreenId);
@@ -206,6 +216,7 @@ ScreenId AbstractScreenController::GetDefaultAbstractScreenId()
     }
     TLOGI(WmsLogTag::DMS, "GetDefaultAbstractScreenId, default screen is null, try to get.");
     ProcessScreenConnected(defaultRsScreenId_);
+    TLOGI(WmsLogTag::DMS, "zwb lock end");
     return screenIdManager_.ConvertToDmsScreenId(defaultRsScreenId_);
 }
 
@@ -258,6 +269,7 @@ void AbstractScreenController::OnRsScreenConnectionChange(ScreenId rsScreenId, S
 void AbstractScreenController::ProcessDefaultScreenReconnected(ScreenId rsScreenId)
 {
     std::lock_guard<std::recursive_mutex> lock(mutex_);
+    TLOGI(WmsLogTag::DMS, "zwb lock start");
     if (rsScreenId != defaultRsScreenId_ || defaultRsScreenId_ == SCREEN_ID_INVALID) {
         return;
     }
@@ -300,12 +312,14 @@ void AbstractScreenController::ProcessDefaultScreenReconnected(ScreenId rsScreen
     } else {
         TLOGE(WmsLogTag::DMS, "can't find screen in dmsScreenMap, dmsScreenId: %{public}" PRIu64"", dmsScreenId);
     }
+    TLOGI(WmsLogTag::DMS, "zwb lock end");
 }
 
 void AbstractScreenController::ProcessScreenConnected(ScreenId rsScreenId)
 {
     TLOGI(WmsLogTag::DMS, "start");
     std::lock_guard<std::recursive_mutex> lock(mutex_);
+    TLOGI(WmsLogTag::DMS, "zwb lock in");
     if (screenIdManager_.HasRsScreenId(rsScreenId)) {
         TLOGD(WmsLogTag::DMS, "reconnect screen, screenId=%{public}" PRIu64"", rsScreenId);
         ProcessDefaultScreenReconnected(rsScreenId);
@@ -353,6 +367,7 @@ void AbstractScreenController::ProcessScreenConnected(ScreenId rsScreenId)
 sptr<AbstractScreen> AbstractScreenController::InitAndGetScreen(ScreenId rsScreenId)
 {
     ScreenId dmsScreenId = screenIdManager_.CreateAndGetNewScreenId(rsScreenId);
+    TLOGI(WmsLogTag::DMS, "zwb InitAndGetScreen in");
     RSScreenCapability screenCapability = rsInterface_.GetScreenCapability(rsScreenId);
     TLOGI(WmsLogTag::DMS, "Screen name is %{public}s, phyWidth is %{public}u, phyHeight is %{public}u",
         screenCapability.GetName().c_str(), screenCapability.GetPhyWidth(), screenCapability.GetPhyHeight());
@@ -380,6 +395,7 @@ void AbstractScreenController::ProcessScreenDisconnected(ScreenId rsScreenId)
 {
     ScreenId dmsScreenId;
     std::lock_guard<std::recursive_mutex> lock(mutex_);
+    TLOGI(WmsLogTag::DMS, "zwb lock start");
     if (!screenIdManager_.ConvertToDmsScreenId(rsScreenId, dmsScreenId)) {
         TLOGE(WmsLogTag::DMS, "disconnect screen, rsScreenId=%{public}" PRIu64" is not in rs2DmsScreenIdMap_",
             rsScreenId);
@@ -417,6 +433,7 @@ void AbstractScreenController::ProcessScreenDisconnected(ScreenId rsScreenId)
             MakeMirror(defaultScreenId, screens);
         }
     }
+    TLOGI(WmsLogTag::DMS, "zwb lock end");
     screenIdManager_.DeleteScreenId(dmsScreenId);
 }
 
@@ -467,6 +484,7 @@ sptr<AbstractScreenGroup> AbstractScreenController::AddToGroupLocked(sptr<Abstra
 void AbstractScreenController::RemoveDefaultScreenFromGroupLocked(sptr<AbstractScreen> screen)
 {
     std::lock_guard<std::recursive_mutex> lock(mutex_);
+    TLOGI(WmsLogTag::DMS, "zwb lock start");
     if (screen == nullptr) {
         return;
     }
@@ -485,11 +503,13 @@ void AbstractScreenController::RemoveDefaultScreenFromGroupLocked(sptr<AbstractS
     if (!res) {
         TLOGE(WmsLogTag::DMS, "RemoveDefaultScreen failed, rsScreenId: %{public}" PRIu64"", rsScreenId);
     }
+    TLOGI(WmsLogTag::DMS, "zwb lock end");
 }
 
 sptr<AbstractScreenGroup> AbstractScreenController::RemoveFromGroupLocked(sptr<AbstractScreen> screen)
 {
     std::lock_guard<std::recursive_mutex> lock(mutex_);
+    TLOGI(WmsLogTag::DMS, "zwb lock start");
     if (screen == nullptr) {
         return nullptr;
     }
@@ -504,6 +524,7 @@ sptr<AbstractScreenGroup> AbstractScreenController::RemoveFromGroupLocked(sptr<A
         TLOGE(WmsLogTag::DMS, "RemoveChildFromGroup failed");
         return nullptr;
     }
+    TLOGI(WmsLogTag::DMS, "zwb lock end");
     return screenGroup;
 }
 
@@ -527,6 +548,7 @@ bool AbstractScreenController::RemoveChildFromGroup(sptr<AbstractScreen> screen,
 bool AbstractScreenController::CheckScreenInScreenGroup(sptr<AbstractScreen> screen) const
 {
     std::lock_guard<std::recursive_mutex> lock(mutex_);
+    TLOGI(WmsLogTag::DMS, "zwb lock start");
     auto groupDmsId = screen->groupDmsId_;
     auto iter = dmsScreenGroupMap_.find(groupDmsId);
     if (iter == dmsScreenGroupMap_.end()) {
@@ -534,6 +556,7 @@ bool AbstractScreenController::CheckScreenInScreenGroup(sptr<AbstractScreen> scr
         return false;
     }
     sptr<AbstractScreenGroup> screenGroup = iter->second;
+    TLOGI(WmsLogTag::DMS, "zwb lock end");
     return screenGroup->HasChild(screen->dmsId_);
 }
 
@@ -1009,6 +1032,7 @@ DMError AbstractScreenController::SetScreenActiveMode(ScreenId screenId, uint32_
     uint32_t usedModeId = 0;
     {
         std::lock_guard<std::recursive_mutex> lock(mutex_);
+        TLOGI(WmsLogTag::DMS, "zwb lock start");
         auto screen = GetAbstractScreen(screenId);
         if (screen == nullptr) {
             TLOGE(WmsLogTag::DMS, "SGet AbstractScreen failed");
@@ -1022,6 +1046,7 @@ DMError AbstractScreenController::SetScreenActiveMode(ScreenId screenId, uint32_
         rsInterface_.SetScreenActiveMode(rsScreenId, modeId);
         usedModeId = static_cast<uint32_t>(screen->activeIdx_);
         screen->activeIdx_ = static_cast<int32_t>(modeId);
+        TLOGI(WmsLogTag::DMS, "zwb lock end");
     }
     // add thread to process mode change sync event
     if (usedModeId != modeId) {
@@ -1042,6 +1067,7 @@ void AbstractScreenController::ProcessScreenModeChanged(ScreenId dmsScreenId)
     sptr<SupportedScreenModes> activeScreenMode = nullptr;
     {
         std::lock_guard<std::recursive_mutex> lock(mutex_);
+        TLOGI(WmsLogTag::DMS, "zwb lock start");
         auto dmsScreenMapIter = dmsScreenMap_.find(dmsScreenId);
         if (dmsScreenMapIter == dmsScreenMap_.end()) {
             TLOGE(WmsLogTag::DMS, "dmsScreenId=%{public}" PRIu64" is not in dmsScreenMap", dmsScreenId);
@@ -1059,6 +1085,7 @@ void AbstractScreenController::ProcessScreenModeChanged(ScreenId dmsScreenId)
             return;
         }
         absScreenCallback = abstractScreenCallback_;
+        TLOGI(WmsLogTag::DMS, "zwb lock end");
     }
     uint32_t width = activeScreenMode->width_;
     uint32_t height = activeScreenMode->height_;
@@ -1108,6 +1135,7 @@ DMError AbstractScreenController::MakeMirror(ScreenId screenId, std::vector<Scre
 DMError AbstractScreenController::StopScreens(const std::vector<ScreenId>& screenIds, ScreenCombination stopCombination)
 {
     std::lock_guard<std::recursive_mutex> lock(mutex_);
+    TLOGI(WmsLogTag::DMS, "zwb lock start");
     for (ScreenId screenId : screenIds) {
         TLOGI(WmsLogTag::DMS, "ScreenId: %{public}" PRIu64"", screenId);
         auto screen = GetAbstractScreen(screenId);
@@ -1143,6 +1171,7 @@ DMError AbstractScreenController::StopScreens(const std::vector<ScreenId>& scree
             NotifyScreenGroupChanged(screen->ConvertToScreenInfo(), ScreenGroupChangeEvent::REMOVE_FROM_GROUP);
         }
     }
+    TLOGI(WmsLogTag::DMS, "zwb lock end");
     return DMError::DM_OK;
 }
 
@@ -1153,6 +1182,7 @@ void AbstractScreenController::ChangeScreenGroup(sptr<AbstractScreenGroup> group
     std::vector<ScreenId> addScreens;
     std::vector<Point> addChildPos;
     std::lock_guard<std::recursive_mutex> lock(mutex_);
+    TLOGI(WmsLogTag::DMS, "zwb lock start");
     for (uint64_t i = 0; i != screens.size(); i++) {
         ScreenId screenId = screens[i];
         TLOGI(WmsLogTag::DMS, "ScreenId: %{public}" PRIu64"", screenId);
@@ -1173,6 +1203,7 @@ void AbstractScreenController::ChangeScreenGroup(sptr<AbstractScreenGroup> group
         removeChildResMap[screenId] = originGroup != nullptr;
         addScreens.emplace_back(screenId);
     }
+    TLOGI(WmsLogTag::DMS, "zwb lock end");
     group->combination_ = combination;
     AddScreenToGroup(group, addScreens, addChildPos, removeChildResMap);
 }
@@ -1267,6 +1298,7 @@ bool AbstractScreenController::OnRemoteDied(const sptr<IRemoteObject>& agent)
         return false;
     }
     std::lock_guard<std::recursive_mutex> lock(mutex_);
+    TLOGI(WmsLogTag::DMS, "zwb lock start");
     auto agentIter = screenAgentMap_.find(agent);
     if (agentIter != screenAgentMap_.end()) {
         while (screenAgentMap_[agent].size() > 0) {
@@ -1279,6 +1311,7 @@ bool AbstractScreenController::OnRemoteDied(const sptr<IRemoteObject>& agent)
         }
         screenAgentMap_.erase(agent);
     }
+    TLOGI(WmsLogTag::DMS, "zwb lock end");
     return true;
 }
 
@@ -1483,11 +1516,13 @@ ScreenPowerState AbstractScreenController::GetScreenPower(ScreenId dmsScreenId) 
     while (retryTimes < MAX_RETRY_NUM) {
         {
             std::lock_guard<std::recursive_mutex> lock(mutex_);
+            TLOGI(WmsLogTag::DMS, "zwb lock start");
             if (dmsScreenMap_.find(dmsScreenId) != dmsScreenMap_.end()) {
                 TLOGI(WmsLogTag::DMS, "find screen %{public}" PRIu64"", dmsScreenId);
                 res = true;
                 break;
             }
+            TLOGI(WmsLogTag::DMS, "zwb lock end");
         }
         retryTimes++;
         TLOGW(WmsLogTag::DMS, "not find screen, retry %{public}u times", retryTimes);
@@ -1536,6 +1571,7 @@ bool AbstractScreenController::SetVirtualScreenAsDefault(ScreenId screenId)
 {
     // Lock the process of configuring default screen
     std::lock_guard<std::recursive_mutex> lock(mutex_);
+    TLOGI(WmsLogTag::DMS, "zwb lock start");
     auto rsScreenId = screenIdManager_.ConvertToRsScreenId(screenId);
     if (rsScreenId == SCREEN_ID_INVALID) {
         TLOGE(WmsLogTag::DMS, "Invalid screenId");
@@ -1573,6 +1609,7 @@ bool AbstractScreenController::SetVirtualScreenAsDefault(ScreenId screenId)
         break;
     }
     abstractScreenCallback_->onConnect_(absScreen);
+    TLOGI(WmsLogTag::DMS, "zwb lock end");
     return true;
 }
 } // namespace OHOS::Rosen
