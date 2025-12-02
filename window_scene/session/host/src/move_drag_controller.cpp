@@ -13,33 +13,33 @@
  * limitations under the License.
  */
 
-#include "session/host/include/move_drag_controller.h"
-
-#include <hitrace_meter.h>
-#include <pointer_event.h>
-#include <transaction/rs_transaction.h>
-#include <ui/rs_surface_node.h>
+#include "move_drag_controller.h"
 
 #include <algorithm>
 #include <cinttypes>
 #include <optional>
 
-#include "display_manager.h"
+#include "hitrace_meter.h"
 #include "input_manager.h"
-#include "rs_adapter.h"
-#include "screen_session_manager_client/include/screen_session_manager_client.h"
-#include "session/host/include/scene_persistent_storage.h"
-#include "session/host/include/scene_session.h"
-#include "session/host/include/session_utils.h"
-#include "session_helper.h"
-#include "window_helper.h"
-#include "window_manager_hilog.h"
-#include "wm_common_inner.h"
+#include "pointer_event.h"
+#include "transaction/rs_transaction.h"
+#include "ui/rs_surface_node.h"
 
 #ifdef RES_SCHED_ENABLE
 #include "res_sched_client.h"
 #include "res_type.h"
 #endif
+
+#include "display_manager.h"
+#include "rs_adapter.h"
+#include "scene_persistent_storage.h"
+#include "scene_session.h"
+#include "screen_session_manager_client.h"
+#include "session_helper.h"
+#include "session_utils.h"
+#include "window_helper.h"
+#include "window_manager_hilog.h"
+#include "wm_common_inner.h"
 
 #define RETURN_IF_NULL(param, ...)                                          \
     do {                                                                    \
@@ -50,9 +50,6 @@
     } while (false)                                                         \
 
 namespace OHOS::Rosen {
-namespace {
-constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "MoveDragController"};
-}
 
 MoveDragController::MoveDragController(wptr<SceneSession> sceneSession) : sceneSession_(sceneSession)
 {
@@ -1310,7 +1307,7 @@ float MoveDragController::GetVirtualPixelRatio() const
     if (displayInfo != nullptr) {
         vpr = displayInfo->GetVirtualPixelRatio();
     }
-    WLOGFD("vpr: %{public}f", vpr);
+    TLOGD(WmsLogTag::WMS_LAYOUT, "vpr: %{public}f", vpr);
     return vpr;
 }
 
@@ -1478,12 +1475,7 @@ void MoveDragController::CalcFirstMoveTargetRect(const WSRect& windowRect, bool 
 
     int32_t offsetX = moveTempProperty_.lastMovePointerPosX_ - moveTempProperty_.lastDownPointerPosX_;
     int32_t offsetY = moveTempProperty_.lastMovePointerPosY_ - moveTempProperty_.lastDownPointerPosY_;
-    WSRect targetRect = {
-        originalRect.posX_ + offsetX,
-        originalRect.posY_ + offsetY,
-        originalRect.width_,
-        originalRect.height_
-    };
+    WSRect targetRect = originalRect.WithOffset(offsetX, offsetY);
     bool isSpecifyMoveStart = false;
     {
         std::lock_guard<std::mutex> lock(specifyMoveStartMutex_);
@@ -1623,7 +1615,7 @@ void MoveDragController::ResSchedReportData(int32_t type, bool onOffTag)
     } else {
         OHOS::ResourceSchedule::ResSchedClient::GetInstance().ReportData(type, 1, payload);
     }
-    WLOGFD("ResSchedReportData success type: %{public}d onOffTag: %{public}d", type, onOffTag);
+    TLOGD(WmsLogTag::WMS_LAYOUT, "ResSchedReportData success type: %{public}d onOffTag: %{public}d", type, onOffTag);
 #endif
 }
 
