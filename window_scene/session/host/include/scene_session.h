@@ -964,7 +964,6 @@ public:
 
 protected:
     void NotifyIsCustomAnimationPlaying(bool isPlaying);
-    void SetMoveDragCallback();
     std::string GetRatioPreferenceKey();
     WSError NotifyClientToUpdateRectTask(const std::string& updateReason, std::shared_ptr<RSTransaction> rsTransaction);
     bool CheckPermissionWithPropertyAnimation(const sptr<WindowSessionProperty>& property) const;
