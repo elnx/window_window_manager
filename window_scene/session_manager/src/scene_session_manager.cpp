@@ -2756,8 +2756,9 @@ KeyFramePolicy SceneSessionManager::GetAppKeyFramePolicy(const std::string& bund
 
 sptr<SceneSession> SceneSessionManager::GetSceneSessionBySessionInfo(const SessionInfo& sessionInfo)
 {
-    if (sessionInfo.persistentId_ != 0 && !sessionInfo.isPersistentRecover_) {
-        if (auto session = GetSceneSession(sessionInfo.persistentId_)) {
+    if (!sessionInfo.isPersistentRecover_) {
+        if (sessionInfo.persistentId_ != INVALID_SESSION_ID) {
+            if (auto session = GetSceneSession(sessionInfo.persistentId_)) {
             TLOGI(WmsLogTag::WMS_LIFE, "get exist session persistentId: %{public}d", sessionInfo.persistentId_);
             return session;
         }
