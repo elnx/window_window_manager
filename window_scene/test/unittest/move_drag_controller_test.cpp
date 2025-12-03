@@ -1527,11 +1527,11 @@ HWTEST_F(MoveDragControllerTest, GetNewAddedDisplayIdsDuringMoveDrag02, TestSize
 }
 
 /**
- * @tc.name: CalcUnifiedTranslate
- * @tc.desc: test function : CalcUnifiedTranslate
+ * @tc.name: ComputeOffsetFromStart
+ * @tc.desc: test function : ComputeOffsetFromStart
  * @tc.type: FUNC
  */
-HWTEST_F(MoveDragControllerTest, CalcUnifiedTranslate, TestSize.Level1)
+HWTEST_F(MoveDragControllerTest, ComputeOffsetFromStart, TestSize.Level1)
 {
     moveDragController->InitMoveDragProperty();
     std::shared_ptr<MMI::PointerEvent> pointerEvent = MMI::PointerEvent::Create();
@@ -1542,29 +1542,29 @@ HWTEST_F(MoveDragControllerTest, CalcUnifiedTranslate, TestSize.Level1)
     pointerItem.SetDisplayX(10);
     pointerItem.SetDisplayY(30);
     pointerEvent->AddPointerItem(pointerItem);
-    std::pair<int32_t, int32_t> res = moveDragController->CalcUnifiedTranslate(pointerEvent);
+    std::pair<int32_t, int32_t> res = moveDragController->ComputeOffsetFromStart(pointerEvent);
     EXPECT_EQ(0, res.first);
     EXPECT_EQ(0, res.second);
     sptr<ScreenSession> screenSession = sptr<ScreenSession>::MakeSptr();
     ScreenSessionManagerClient::GetInstance().screenSessionMap_.clear();
     ScreenSessionManagerClient::GetInstance().screenSessionMap_.insert(std::make_pair(0, screenSession));
-    res = moveDragController->CalcUnifiedTranslate(pointerEvent);
+    res = moveDragController->ComputeOffsetFromStart(pointerEvent);
     EXPECT_EQ(1, res.first);
     EXPECT_EQ(1, res.second);
 
     moveDragController->moveDragProperty_.scaleX_ = 0.0001f;
-    res = moveDragController->CalcUnifiedTranslate(pointerEvent);
+    res = moveDragController->ComputeOffsetFromStart(pointerEvent);
     EXPECT_EQ(1, res.first);
     EXPECT_EQ(1, res.second);
 
     moveDragController->moveDragProperty_.scaleX_ = 0.5f;
     moveDragController->moveDragProperty_.scaleY_ = 0.5f;
-    res = moveDragController->CalcUnifiedTranslate(pointerEvent);
+    res = moveDragController->ComputeOffsetFromStart(pointerEvent);
     EXPECT_EQ(2, res.first);
     EXPECT_EQ(2, res.second);
 
     moveDragController->isAdaptToProportionalScale_ = true;
-    res = moveDragController->CalcUnifiedTranslate(pointerEvent);
+    res = moveDragController->ComputeOffsetFromStart(pointerEvent);
     EXPECT_EQ(1, res.first);
     EXPECT_EQ(1, res.second);
     ScreenSessionManagerClient::GetInstance().screenSessionMap_.clear();
