@@ -360,7 +360,7 @@ bool MoveDragController::ConsumeMoveEvent(const std::shared_ptr<MMI::PointerEven
     int32_t pointerId = pointerEvent->GetPointerId();
     MMI::PointerEvent::PointerItem pointerItem;
     if (!pointerEvent->GetPointerItem(pointerId, pointerItem)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to get pointer item, pointerId: %{public}d", pointerId);
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to get pointer item.");
         return false;
     }
     int32_t startPointerId = moveDragProperty_.pointerId_;
@@ -1022,12 +1022,17 @@ bool MoveDragController::CalcMoveTargetRect(const std::shared_ptr<MMI::PointerEv
     if (IsCrossDisplayDragSupported() ||
         static_cast<uint64_t>(pointerEvent->GetTargetDisplayId()) == moveDragStartDisplayId_) {
         std::pair<int32_t, int32_t> trans = CalcUnifiedTranslate(pointerEvent);
-        moveDragProperty_.targetRect_ = {
-            moveDragProperty_.originalRect_.posX_ + trans.first,
-            moveDragProperty_.originalRect_.posY_ + trans.second,
-            originalRect.width_,
-            originalRect.height_
-        };
+        if (CanMoveResample(pointerEvent)) {
+            auto eventTimeUs = pointerEvent->GetActionTime();
+            moveResampler_.PushEvent(eventTimeUs, trans.first, trans.second);
+        } else {
+            moveDragProperty_.targetRect_ = {
+                moveDragProperty_.originalRect_.posX_ + trans.first,
+                moveDragProperty_.originalRect_.posY_ + trans.second,
+                originalRect.width_,
+                originalRect.height_
+            };
+        }
     }
     TLOGD(WmsLogTag::WMS_LAYOUT, "move rect: %{public}s", moveDragProperty_.targetRect_.ToString().c_str());
     return true;
@@ -1648,7 +1653,7 @@ Ret MoveDragController::CallWithSceneSession(Func func, Ret defaultValue, Args&&
 }
 
 template <typename Func, typename... Args>
-void MoveDragController::CallWithSceneSession(Func func, Args&&... args) const
+void MoveDragController::CallVoidFuncWithSceneSession(Func func, Args&&... args) const
 {
     if (auto session = sceneSession_.promote()) {
         (session->*func)(std::forward<Args>(args)...);
@@ -1694,7 +1699,7 @@ bool MoveDragController::IsCrossDisplayDragSupported() const
 
 void MoveDragController::OnMoveDragCallback(SizeChangeReason reason)
 {
-    CallWithSceneSession(&SceneSession::OnMoveDragCallback, reason);
+    CallVoidFuncWithSceneSession(&SceneSession::OnMoveDragCallback, reason);
 }
 
 bool MoveDragController::CanMoveResample(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) const
