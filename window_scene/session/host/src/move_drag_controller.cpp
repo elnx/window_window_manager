@@ -51,6 +51,76 @@
 
 namespace OHOS::Rosen {
 
+/**
+ * @brief Get the display's offset in the legacy global coordinate system
+ *        (also known as the unified coordinate system).
+ *
+ * In this coordinate system, (0, 0) corresponds to the top-left corner of the
+ * minimum bounding rectangle that covers all displays. The returned offset
+ * represents the display's top-left position within this unified coordinate space.
+ *
+ * @param displayId The ID of the display whose offset is requested.
+ * @return std::optional<std::pair<int32_t, int32_t>>
+ *         (x, y) offset of the display in the legacy global coordinate system,
+ *         or std::nullopt if the display session is unavailable.
+ */
+std::optional<std::pair<int32_t, int32_t>> GetLegacyGlobalDisplayOffset(DisplayId displayId)
+{
+    auto session = ScreenSessionManagerClient::GetInstance().GetScreenSessionById(displayId);
+    RETURN_IF_NULL(session, std::nullopt);
+
+    const auto prop = session->GetScreenProperty();
+    int32_t x = static_cast<int32_t>(prop.GetStartX());
+    int32_t y = static_cast<int32_t>(prop.GetStartY());
+    return std::make_pair(x, y);
+}
+
+/**
+ * @brief Retrieve the PointerItem associated with the current pointerId from the given event.
+ *
+ * @param event The pointer event from which to extract the PointerItem.
+ * @return std::optional<MMI::PointerEvent::PointerItem>
+ *         The retrieved PointerItem, or std::nullopt if unavailable.
+ */
+std::optional<MMI::PointerEvent::PointerItem> GetPointerItem(const std::shared_ptr<MMI::PointerEvent>& event)
+{
+    RETURN_IF_NULL(event, std::nullopt);
+    const int32_t pointerId = event->GetPointerId();
+    MMI::PointerEvent::PointerItem item;
+    if (!event->GetPointerItem(pointerId, item)) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to get pointer item, pointerId: %{public}d", pointerId);
+        return std::nullopt;
+    }
+    return item;
+}
+
+/**
+ * @brief Check whether the pointerEvent's ID and source type match
+ *        the starting values stored in property.
+ *
+ * @param event    The pointer event to check.
+ * @param property The property containing the starting pointer info.
+ * @return true if they match; false otherwise.
+ */
+bool IsMatchingStartPointer(const std::shared_ptr<MMI::PointerEvent>& event,
+                            const MoveDragPointerProperty& property)
+{
+    RETURN_IF_NULL(event, false);
+
+    const int32_t startPointerType = property.pointerType_;
+    if (startPointerType != -1 && startPointerType != event->GetSourceType()) {
+        return false;
+    }
+
+    auto item = GetPointerItem(event);
+    RETURN_IF_NULL(item, false);
+    const int32_t startPointerId = property.pointerId_;
+    if (startPointerId != -1 && startPointerId != item->GetOriginPointerId()) {
+        return false;
+    }
+    return true;
+}
+
 MoveDragController::MoveDragController(wptr<SceneSession> sceneSession) : sceneSession_(sceneSession)
 {
     if (auto session = sceneSession.promote()) {
@@ -183,61 +253,37 @@ WSRect MoveDragController::GetTargetRect(TargetRectCoordinate coordinate) const
         case TargetRectCoordinate::RELATED_TO_START_DISPLAY:
             return moveDragProperty_.targetRect_;
         case TargetRectCoordinate::RELATED_TO_END_DISPLAY:
-            return GetTargetRectByDisplayId(moveDragEndDisplayId_);
+            return MapRectFromStartToTarget(moveDragProperty_.targetRect_, moveDragEndDisplayId_);
         default:
             return moveDragProperty_.targetRect_;
     }
 }
 
-/**
- * @brief Get the display's offset in the legacy global coordinate system
- *        (also known as "unified coordinate system").
- *
- * The legacy global coordinate system takes the top-left corner of the
- * minimum bounding rectangle that covers all displays as (0, 0).
- *
- * @param displayId The ID of the display whose offset is requested.
- * @return std::optional<std::pair<int32_t, int32_t>>
- *         (x, y) offset of the display in the legacy global coordinate system,
- *         or std::nullopt if the display session is not available.
- */
-std::optional<std::pair<int32_t, int32_t>> GetLegacyGlobalDisplayOffset(DisplayId displayId)
-{
-    auto session = ScreenSessionManagerClient::GetInstance().GetScreenSessionById(displayId);
-    if (!session) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "Screen session is null, cannot get display offset.");
-        return std::nullopt;
-    }
-    const auto prop = session->GetScreenProperty();
-    int32_t x = static_cast<int32_t>(prop.GetStartX());
-    int32_t y = static_cast<int32_t>(prop.GetStartY());
-    return std::make_pair(x, y);
-}
-
 WSRect MoveDragController::GetTargetRectByDisplayId(DisplayId displayId) const
 {
-    auto offset = GetLegacyGlobalDisplayOffset(displayId);
-    if (!offset) {
-        TLOGW(WmsLogTag::WMS_LAYOUT, "Screen offset is null, return original targetRect.");
-        return moveDragProperty_.targetRect_;
-    }
-    auto [startX, startY] = *offset;
-    int32_t offsetX = originalDisplayOffsetX_ - startX;
-    int32_t offsetY = originalDisplayOffsetY_ - startY;
-    return moveDragProperty_.targetRect_.WithOffset(offsetX, offsetY);
+    return MapRectFromStartToTarget(moveDragProperty_.targetRect_, displayId);
 }
 
-WSRect MoveDragController::GetTargetDisplayRectRelatedToStartDisplay(WSRect rect, DisplayId displayId) const
+WSRect MoveDragController::MapRectFromStartToTarget(WSRect relativeStartRect, DisplayId targetDisplayId) const
 {
-    auto offset = GetLegacyGlobalDisplayOffset(displayId);
-    if (!offset) {
-        TLOGW(WmsLogTag::WMS_LAYOUT, "Screen offset is null, return original rect.");
-        return rect;
-    }
-    auto [startX, startY] = *offset;
-    int32_t offsetX = startX - originalDisplayOffsetX_;
-    int32_t offsetY = startY - originalDisplayOffsetY_;
-    return rect.WithOffset(offsetX, offsetY);
+    auto targetDisplayOffset = GetLegacyGlobalDisplayOffset(targetDisplayId);
+    RETURN_IF_NULL(targetDisplayOffset, relativeStartRect);
+
+    auto [targetDisplayOffsetX, targetDisplayOffsetY] = *targetDisplayOffset;
+    int32_t offsetX = originalDisplayOffsetX_ - targetDisplayOffsetX;
+    int32_t offsetY = originalDisplayOffsetY_ - targetDisplayOffsetY;
+    return relativeStartRect.WithOffset(offsetX, offsetY);
+}
+
+WSRect MoveDragController::MapRectFromTargetToStart(WSRect relativeTargetRect, DisplayId targetDisplayId) const
+{
+    auto targetDisplayOffset = GetLegacyGlobalDisplayOffset(targetDisplayId);
+    RETURN_IF_NULL(targetDisplayOffset, relativeTargetRect);
+
+    auto [targetDisplayOffsetX, targetDisplayOffsetY] = *targetDisplayOffset;
+    int32_t offsetX = targetDisplayOffsetX - originalDisplayOffsetX_;
+    int32_t offsetY = targetDisplayOffsetY - originalDisplayOffsetY_;
+    return relativeTargetRect.WithOffset(offsetX, offsetY);
 }
 
 void MoveDragController::UpdateSubWindowGravityWhenFollow(const sptr<MoveDragController>& followedController,
@@ -264,13 +310,18 @@ void MoveDragController::InitMoveDragProperty()
 {
     moveDragProperty_ = {
         -1, -1, -1, -1, -1, -1, moveDragProperty_.scaleX_, moveDragProperty_.scaleY_, {0, 0, 0, 0}, {0, 0, 0, 0}};
+
+    // Sync properties from SceneSession
+    SyncPropertiesFromSceneSession();
 }
 
 void MoveDragController::InitCrossDisplayProperty(DisplayId displayId, uint64_t initParentNodeId)
 {
     DMError error = ScreenManager::GetInstance().RegisterScreenListener(this);
     if (error != DMError::DM_OK) {
-        TLOGW(WmsLogTag::WMS_LAYOUT, "Register ScreenListener false.");
+        TLOGW(WmsLogTag::WMS_LAYOUT,
+              "Failed to register ScreenListener, windowId: %{public}d, error: %{public}d",
+              persistentId_, error);
     }
     {
         std::lock_guard<std::mutex> lock(displayIdSetDuringMoveDragMutex_);
@@ -279,10 +330,7 @@ void MoveDragController::InitCrossDisplayProperty(DisplayId displayId, uint64_t 
     initParentNodeId_ = initParentNodeId;
     moveDragStartDisplayId_ = displayId;
     auto offset = GetLegacyGlobalDisplayOffset(moveDragStartDisplayId_);
-    if (!offset) {
-        TLOGW(WmsLogTag::WMS_LAYOUT, "Screen offset is null, cannot init originalDisplayOffset.");
-        return;
-    }
+    RETURN_IF_NULL(offset);
     std::tie(originalDisplayOffsetX_, originalDisplayOffsetY_) = *offset;
     TLOGI(WmsLogTag::WMS_LAYOUT,
           "moveDragStartDisplayId: %{public}" PRIu64 ", originalDisplayOffset: [%{public}d, %{public}d]",
@@ -357,22 +405,13 @@ bool MoveDragController::ConsumeMoveEvent(const std::shared_ptr<MMI::PointerEven
         TLOGI(WmsLogTag::WMS_LAYOUT, "the window is being resized");
         return false;
     }
-    int32_t pointerId = pointerEvent->GetPointerId();
-    MMI::PointerEvent::PointerItem pointerItem;
-    if (!pointerEvent->GetPointerItem(pointerId, pointerItem)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to get pointer item, pointerId: %{public}d", pointerId);
+
+    if (!IsMatchingStartPointer(pointerEvent, moveDragProperty_)) {
+        TLOGW(WmsLogTag::WMS_LAYOUT, "Ignoring pointer event, pointer ID or type mismatch");
         return false;
     }
-    int32_t startPointerId = moveDragProperty_.pointerId_;
-    int32_t startPointerType = moveDragProperty_.pointerType_;
-    int32_t sourceType = pointerEvent->GetSourceType();
-    if ((startPointerId != -1 && startPointerId != pointerItem.GetOriginPointerId()) ||
-        (startPointerType != -1 && startPointerType != sourceType)) {
-        TLOGI(WmsLogTag::WMS_LAYOUT, "block unnecessary pointer event inside the window");
-        return false;
-    }
-    if (sourceType == MMI::PointerEvent::SOURCE_TYPE_MOUSE &&
-        pointerEvent->GetButtonId() != MMI::PointerEvent::MOUSE_BUTTON_LEFT && !GetStartMoveFlag()) {
+
+    if (IsInvalidMouseEvent(pointerEvent) && !GetStartMoveFlag()) {
         TLOGD(WmsLogTag::WMS_LAYOUT, "invalid pointerEvent id:%{public}d", persistentId_);
         return false;
     }
@@ -443,10 +482,18 @@ bool MoveDragController::ConsumeMoveEvent(const std::shared_ptr<MMI::PointerEven
         return ret;
     }
 
-    if (CalcMoveTargetRect(pointerEvent)) {
-        ModifyWindowCoordinatesWhenMoveEnd(pointerEvent);
-        OnMoveDragCallback(reason);
-    }
+    // FIXME：待优化
+    if (moveDragProperty_.isEmpty()) {
+        // TODO: 存在窗口（协同窗口）在拖动过程中会 resize 的场景
+        auto originalRect = GetMoveRectForWindowDrag();
+        InitializeMoveDragPropertyNotValid(pointerEvent, originalRect);
+        return ret;
+    };
+
+    // TODO: 这里需要传递重采样标志位
+    auto state = UpdateTargetRectOnMoveEvent(pointerEvent);
+    ModifyWindowCoordinatesWhenMoveEnd(pointerEvent);
+    OnMoveDragCallback(reason, state);
     return ret;
 }
 
@@ -454,14 +501,15 @@ bool MoveDragController::ConsumeMoveEvent(const std::shared_ptr<MMI::PointerEven
 void MoveDragController::ModifyWindowCoordinatesWhenMoveEnd(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
 {
     // modify the window coordinates when move end
-    MMI::PointerEvent::PointerItem pointerItem;
+    auto pointerItemOpt = GetPointerItem(pointerEvent);
+    RETURN_IF_NULL(pointerItemOpt);
+    const auto& pointerItem = *pointerItemOpt;
+
     int32_t action = pointerEvent->GetPointerAction();
-    if ((action == MMI::PointerEvent::POINTER_ACTION_BUTTON_UP || action == MMI::PointerEvent::POINTER_ACTION_MOVE)
-        && pointerEvent->GetPointerItem(pointerEvent->GetPointerId(), pointerItem)) {
-        int32_t windowX =
-            pointerItem.GetDisplayX() - GetTargetRectByDisplayId(pointerEvent->GetTargetDisplayId()).posX_;
-        int32_t windowY =
-            pointerItem.GetDisplayY() - GetTargetRectByDisplayId(pointerEvent->GetTargetDisplayId()).posY_;
+    if (action == MMI::PointerEvent::POINTER_ACTION_BUTTON_UP || action == MMI::PointerEvent::POINTER_ACTION_MOVE) {
+        auto targetRect = MapRectFromStartToTarget(moveDragProperty_.targetRect_, pointerEvent->GetTargetDisplayId());
+        int32_t windowX = pointerItem.GetDisplayX() - targetRect.posX_;
+        int32_t windowY = pointerItem.GetDisplayY() - targetRect.posY_;
         TLOGD(WmsLogTag::WMS_EVENT, "move end position: windowX:%{private}d windowY:%{private}d action:%{public}d",
             windowX, windowY, action);
         pointerItem.SetWindowX(windowX);
@@ -506,25 +554,32 @@ void MoveDragController::UpdateGravityWhenDrag(const std::shared_ptr<MMI::Pointe
     }
 }
 
-/** @note @window.drag */
-void MoveDragController::CalcDragTargetRect(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
+bool MoveDragController::ShouldBlockCrossDisplay(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) const
 {
-    if (static_cast<uint64_t>(pointerEvent->GetTargetDisplayId()) != moveDragStartDisplayId_ &&
-        !IsCrossDisplayDragSupported()) {
+    const DisplayId targetDisplayId = static_cast<DisplayId>(pointerEvent->GetTargetDisplayId());
+    if (targetDisplayId != moveDragStartDisplayId_ && !supportCrossDisplay_) {
         TLOGD(WmsLogTag::WMS_LAYOUT,
-            "Drag event cross display is not supported, target displayId:%{public}" PRIu64
-            ", start displayId:%{public}" PRIu64,
-            static_cast<uint64_t>(pointerEvent->GetTargetDisplayId()), moveDragStartDisplayId_);
-        return;
+              "Cross display is not supported, startDisplayId:%{public}" PRIu64 ", targetDisplayId:%{public}" PRIu64,
+              moveDragStartDisplayId_, targetDisplayId);
+        return true;
     }
-    std::pair<int32_t, int32_t> trans = CalcUnifiedTranslate(pointerEvent);
-    float aspectRatio = GetAspectRatio();
-    moveDragProperty_.targetRect_ = MathHelper::GreatNotEqual(aspectRatio, NEAR_ZERO) ?
-        CalcFixedAspectRatioTargetRect(
-            type_, trans.first, trans.second, aspectRatio, moveDragProperty_.originalRect_) :
-        CalcFreeformTargetRect(type_, trans.first, trans.second, moveDragProperty_.originalRect_);
-    TLOGD(WmsLogTag::WMS_LAYOUT, "drag rect:%{public}s, tranX:%{public}d, tranY:%{public}d",
-        moveDragProperty_.targetRect_.ToString().c_str(), trans.first, trans.second);
+    return false;
+}
+
+/** @note @window.drag */
+TargetRectUpdateState MoveDragController::UpdateTargetRectOnDragEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
+{
+    if (ShouldBlockCrossDisplay(pointerEvent)) {
+        return TargetRectUpdateState::UNCHANGED;
+    }
+    const auto [offsetX, offsetY] = ComputeOffsetFromStart(pointerEvent);
+    moveDragProperty_.targetRect_ = MathHelper::GreatNotEqual(aspectRatio_, NEAR_ZERO) ?
+        CalcFixedAspectRatioTargetRect(type_, offsetX, offsetY, aspectRatio_, moveDragProperty_.originalRect_) :
+        CalcFreeformTargetRect(type_, offsetX, offsetY, moveDragProperty_.originalRect_);
+    TLOGD(WmsLogTag::WMS_LAYOUT,
+          "targetRect: %{public}s, offsetX: %{public}d, offsetY: %{public}d",
+          moveDragProperty_.targetRect_.ToString().c_str(), offsetX, offsetY);
+    return TargetRectUpdateState::UPDATED_DIRECTLY;
 }
 
 Gravity MoveDragController::GetGravity() const
@@ -575,9 +630,8 @@ bool MoveDragController::ConsumeDragEvent(const std::shared_ptr<MMI::PointerEven
             reason = SizeChangeReason::DRAG_START;
             ResSchedReportData(OHOS::ResourceSchedule::ResType::RES_TYPE_RESIZE_WINDOW, true);
             // TODO: 待优化
-            float aspectRatio = GetAspectRatio();
             moveDragProperty_.originalRect_ = SessionUtils::AdjustRectByAspectRatio(
-                moveDragProperty_.originalRect_, limits_, decoration_, aspectRatio);
+                moveDragProperty_.originalRect_, limits_, decoration_, aspectRatio_);
             TLOGD(WmsLogTag::WMS_LAYOUT,
                   "Drag start, originalRect: %{public}s",
                   moveDragProperty_.originalRect_.ToString().c_str());
@@ -614,7 +668,7 @@ bool MoveDragController::ConsumeDragEvent(const std::shared_ptr<MMI::PointerEven
         default:
             return false;
     }
-    CalcDragTargetRect(pointerEvent);
+    UpdateTargetRectOnDragEvent(pointerEvent);
     OnMoveDragCallback(reason);
     return true;
 }
@@ -654,11 +708,9 @@ void MoveDragController::StopMoving()
 
 WSRect MoveDragController::GetScreenRectById(DisplayId displayId)
 {
-    sptr<ScreenSession> screenSession = ScreenSessionManagerClient::GetInstance().GetScreenSessionById(displayId);
-    if (!screenSession) {
-        TLOGI(WmsLogTag::WMS_LAYOUT, "ScreenSession id null.");
-        return WSRect{-1, -1, -1, -1};
-    }
+    auto screenSession = ScreenSessionManagerClient::GetInstance().GetScreenSessionById(displayId);
+    RETURN_IF_NULL(screenSession, WSRect{ -1, -1, -1, -1 });
+
     ScreenProperty screenProperty = screenSession->GetScreenProperty();
     WSRect screenRect = {
         screenProperty.GetStartX(),
@@ -738,15 +790,12 @@ void MoveDragController::SetParentRect(const Rect& parentRect)
     TLOGD(WmsLogTag::WMS_LAYOUT, "parentRect_:%{public}s", parentRect_.ToString().c_str());
 }
 
-// TODO: 函数名字换一下
-std::pair<int32_t, int32_t> MoveDragController::CalcUnifiedTranslate(
+std::pair<int32_t, int32_t> MoveDragController::ComputeOffsetFromStart(
     const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
 {
-    MMI::PointerEvent::PointerItem item;
-    if (!pointerEvent->GetPointerItem(pointerEvent->GetPointerId(), item)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to get pointer item, pointerId: %{public}d", pointerId);
-        return { 0, 0 };
-    }
+    auto pointerItemOpt = GetPointerItem(pointerEvent);
+    RETURN_IF_NULL(pointerItemOpt, { 0, 0 });
+    const auto& pointerItem = *pointerItemOpt;
 
     auto offset = GetLegacyGlobalDisplayOffset(static_cast<DisplayId>(pointerEvent->GetTargetDisplayId()));
     if (!offset) {
@@ -756,8 +805,8 @@ std::pair<int32_t, int32_t> MoveDragController::CalcUnifiedTranslate(
     const auto [curDisplayOffsetX, curDisplayOffsetY] = *offset;
 
     // The current position of the pointer in the unified coordinate system
-    const int32_t curUnifiedX = curDisplayOffsetX + item.GetDisplayX();
-    const int32_t curUnifiedY = curDisplayOffsetY + item.GetDisplayY();
+    const int32_t curUnifiedX = curDisplayOffsetX + pointerItem.GetDisplayX();
+    const int32_t curUnifiedY = curDisplayOffsetY + pointerItem.GetDisplayY();
 
     // The unified coordinates of the initial pointer
     const int32_t originUnifiedX = originalDisplayOffsetX_ + moveDragProperty_.originalPointerPosX_;
@@ -767,11 +816,13 @@ std::pair<int32_t, int32_t> MoveDragController::CalcUnifiedTranslate(
     int32_t deltaX = curUnifiedX - originUnifiedX;
     int32_t deltaY = curUnifiedY - originUnifiedY;
 
+    // NOTE: Intrusive modification, should be optimized
     if (isAdaptToProportionalScale_) {
         return std::make_pair(deltaX, deltaY);
     }
+
     if (MathHelper::NearZero(moveDragProperty_.scaleX_) || MathHelper::NearZero(moveDragProperty_.scaleY_)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "scale ratio is 0");
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Scale ratio is near 0, fallback to raw delta.");
         return std::make_pair(deltaX, deltaY);
     }
     return std::make_pair(deltaX / moveDragProperty_.scaleX_, deltaY / moveDragProperty_.scaleY_);
@@ -839,7 +890,7 @@ void MoveDragController::SetInputBarCrossAttr(MoveDirection moveDirection, Displ
         UpdateMoveAvailableArea(targetDisplayId);
     }
     moveInputBarStartDisplayId_ = targetDisplayId;
-    originalDisplayOffsetX_ = screenSizeProperty_.currentDisplayStartX;;
+    originalDisplayOffsetX_ = screenSizeProperty_.currentDisplayStartX;
     originalDisplayOffsetY_ = screenSizeProperty_.currentDisplayStartY;
     screenSizeProperty_.Reset();
 }
@@ -847,9 +898,9 @@ void MoveDragController::SetInputBarCrossAttr(MoveDirection moveDirection, Displ
 void MoveDragController::InitializeMoveDragPropertyNotValid(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
                                                             const WSRect& originalRect)
 {
-    MMI::PointerEvent::PointerItem pointerItem;
-    int32_t pointerId = pointerEvent->GetPointerId();
-    pointerEvent->GetPointerItem(pointerId, pointerItem);
+    auto pointerItemOpt = GetPointerItem(pointerEvent);
+    RETURN_IF_NULL(pointerItemOpt);
+    const auto& pointerItem = *pointerItemOpt;
 
     int32_t pointerDisplayX = pointerItem.GetDisplayX();
     int32_t pointerDisplayY = pointerItem.GetDisplayY();
@@ -946,9 +997,10 @@ void MoveDragController::HandleBottomToUpCross(DisplayId targetDisplayId,
 void MoveDragController::CalcMoveForSameDisplay(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
                                                 int32_t& moveDragFinalX, int32_t& moveDragFinalY)
 {
-    MMI::PointerEvent::PointerItem pointerItem;
-    int32_t pointerId = pointerEvent->GetPointerId();
-    pointerEvent->GetPointerItem(pointerId, pointerItem);
+    auto pointerItemOpt = GetPointerItem(pointerEvent);
+    RETURN_IF_NULL(pointerItemOpt);
+    const auto& pointerItem = *pointerItemOpt;
+
     int32_t pointerDisplayX = pointerItem.GetDisplayX();
     int32_t pointerDisplayY = pointerItem.GetDisplayY();
     moveDragFinalX = pointerDisplayX - moveDragProperty_.originalPointerWindowX_;
@@ -963,9 +1015,10 @@ bool MoveDragController::CalcMoveInputBarRect(const std::shared_ptr<MMI::Pointer
         return false;
     }
 
-    MMI::PointerEvent::PointerItem pointerItem;
-    int32_t pointerId = pointerEvent->GetPointerId();
-    pointerEvent->GetPointerItem(pointerId, pointerItem);
+    auto pointerItemOpt = GetPointerItem(pointerEvent);
+    RETURN_IF_NULL(pointerItemOpt, false);
+    const auto& pointerItem = *pointerItemOpt;
+
     DisplayId targetDisplayId = static_cast<DisplayId>(pointerEvent->GetTargetDisplayId());
     int32_t moveDragFinalX = 0;
     int32_t moveDragFinalY = 0;
@@ -1009,43 +1062,75 @@ bool MoveDragController::CalcMoveInputBarRect(const std::shared_ptr<MMI::Pointer
     return true;
 }
 
-bool MoveDragController::CalcMoveTargetRect(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
+void MoveDragController::UpdateTargetRectWithOffset(int32_t offsetX, int32_t offsetY)
 {
-    MMI::PointerEvent::PointerItem pointerItem;
-    int32_t pointerId = pointerEvent->GetPointerId();
-    pointerEvent->GetPointerItem(pointerId, pointerItem);
-    auto originalRect = GetMoveRectForWindowDrag();
-    if (moveDragProperty_.isEmpty()) {
-        InitializeMoveDragPropertyNotValid(pointerEvent, originalRect);
-        return false;
+    // The position is updated relative to the move start offset, while the size
+    // must be refreshed because the window may resize during movement.
+    auto curRect = GetMoveRectForWindowDrag();
+    moveDragProperty_.targetRect_ = {
+        moveDragProperty_.originalRect_.posX_ + offsetX,
+        moveDragProperty_.originalRect_.posY_ + offsetY,
+        curRect.width_,
+        curRect.height_
     };
-    if (IsCrossDisplayDragSupported() ||
-        static_cast<uint64_t>(pointerEvent->GetTargetDisplayId()) == moveDragStartDisplayId_) {
-        std::pair<int32_t, int32_t> trans = CalcUnifiedTranslate(pointerEvent);
-        moveDragProperty_.targetRect_ = {
-            moveDragProperty_.originalRect_.posX_ + trans.first,
-            moveDragProperty_.originalRect_.posY_ + trans.second,
-            originalRect.width_,
-            originalRect.height_
-        };
+    TLOGD(WmsLogTag::WMS_LAYOUT, "targetRect: %{public}s",
+          moveDragProperty_.targetRect_.ToString().c_str());
+}
+
+TargetRectUpdateState MoveDragController::UpdateTargetRectOnMoveEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
+{
+    if (ShouldBlockCrossDisplay(pointerEvent)) {
+        return TargetRectUpdateState::UNCHANGED;
     }
-    TLOGD(WmsLogTag::WMS_LAYOUT, "move rect: %{public}s", moveDragProperty_.targetRect_.ToString().c_str());
-    return true;
+
+    const auto [offsetX, offsetY] = ComputeOffsetFromStart(pointerEvent);
+
+    // If resampling is necessary, do not update targetRect here. Instead, push
+    // the event into moveResampler so that targetRect can be updated on the next
+    // vsync using resampled data.
+    if (ShouldResampleMoveEvent(pointerEvent)) {
+        // FIXME: 不允许跨屏的窗口要怎么处理？
+        const int64_t eventTimeUs = pointerEvent->GetActionTime();
+        moveResampler_.PushEvent(eventTimeUs, offsetX, offsetY);
+        TLOGD(WmsLogTag::WMS_LAYOUT,
+              "eventTimeUs: %{public}" PRId64 ", offsetX: %{public}d, offsetY: %{public}d",
+              eventTimeUs, offsetX, offsetY);
+        return TargetRectUpdateState::RESAMPLE_REQUIRED;
+    }
+
+    // Otherwise, update targetRect with offset directly.
+    UpdateTargetRectWithOffset(offsetX, offsetY);
+    return TargetRectUpdateState::UPDATED_DIRECTLY;
+}
+
+TargetRectUpdateState MoveDragController::ComputeResampledTargetRectOnVsync(int64_t vsyncTimeUs)
+{
+    // If not in moving state, skip the resampled targetRect update.
+    if (!GetStartMoveFlag()) {
+        TLOGW(WmsLogTag::WMS_LAYOUT, "Not in moving state, skip resampled targetRect update.");
+        return TargetRectUpdateState::UNCHANGED;
+    }
+
+    auto sample = moveResampler_.SampleAt(vsyncTimeUs);
+    // 另外，如果拖到另一个屏幕上了，松手时应该加上屏幕偏移
+    UpdateTargetRectWithOffset(sample.posX, sample.posY);
+    return TargetRectUpdateState::UPDATED_DIRECTLY;
 }
 
 /** @note @window.drag */
 bool MoveDragController::EventDownInit(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
 {
-    const auto& sourceType = pointerEvent->GetSourceType();
-    if (sourceType == MMI::PointerEvent::SOURCE_TYPE_MOUSE &&
-        pointerEvent->GetButtonId() != MMI::PointerEvent::MOUSE_BUTTON_LEFT) {
-        TLOGD(WmsLogTag::WMS_LAYOUT, "Mouse click event but not left click");
+    if (IsInvalidMouseEvent(pointerEvent)) {
+        TLOGD(WmsLogTag::WMS_LAYOUT, "Invalid mouse event, buttonId: %{public}d", pointerEvent->GetButtonId());
         return false;
     }
+
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "MoveDragController::EventDownInit");
-    int32_t pointerId = pointerEvent->GetPointerId();
-    MMI::PointerEvent::PointerItem pointerItem;
-    pointerEvent->GetPointerItem(pointerId, pointerItem);
+
+    auto pointerItemOpt = GetPointerItem(pointerEvent);
+    RETURN_IF_NULL(pointerItemOpt, false);
+    const auto& pointerItem = *pointerItemOpt;
+
     InitMoveDragProperty();
     hasPointDown_ = true;
     auto originalRect = GetGlobalOrWinRect();
@@ -1057,8 +1142,8 @@ bool MoveDragController::EventDownInit(const std::shared_ptr<MMI::PointerEvent>&
     } else {
         vpr_ = 1.5f;  // 1.5f: default virtual pixel ratio
     }
+    const auto sourceType = pointerEvent->GetSourceType();
     int outside = (sourceType == MMI::PointerEvent::SOURCE_TYPE_MOUSE) ? HOTZONE_POINTER * vpr_ : HOTZONE_TOUCH * vpr_;
-    limits_ = GetWindowLimits();
     type_ = SessionHelper::GetAreaType(pointerItem.GetWindowX(), pointerItem.GetWindowY(), sourceType, outside, vpr_,
         moveDragProperty_.originalRect_, limits_);
     dragAreaType_ = SessionHelper::GetAreaTypeForScaleResize(pointerItem.GetWindowX(), pointerItem.GetWindowY(),
@@ -1076,7 +1161,7 @@ bool MoveDragController::EventDownInit(const std::shared_ptr<MMI::PointerEvent>&
     moveDragProperty_.pointerType_ = sourceType;
     moveDragProperty_.originalPointerPosX_ = pointerItem.GetDisplayX();
     moveDragProperty_.originalPointerPosY_ = pointerItem.GetDisplayY();
-    if (GetAspectRatio() <= NEAR_ZERO) {
+    if (aspectRatio_ <= NEAR_ZERO) {
         CalcFreeformTranslateLimits(type_);
     }
     moveDragProperty_.originalRect_.posX_ = (originalRect.posX_ - parentRect_.posX_) / moveDragProperty_.scaleX_;
@@ -1139,7 +1224,7 @@ WSRect MoveDragController::CalcFixedAspectRatioTargetRect(AreaType type, int32_t
     TLOGD(WmsLogTag::WMS_LAYOUT, "in");
     int32_t posX = originalRect.posX_;
     int32_t posY = originalRect.posY_;
-    int32_t width =  originalRect.width_;
+    int32_t width = originalRect.width_;
     int32_t height = originalRect.height_;
     if (mainMoveAxis_ == AxisType::UNDEFINED) {
         if (!InitMainAxis(type, tranX, tranY)) {
@@ -1205,8 +1290,7 @@ void MoveDragController::CalcFreeformTranslateLimits(AreaType type)
 
 void MoveDragController::CalcFixedAspectRatioTranslateLimits(AreaType type)
 {
-    float aspectRatio = GetAspectRatio();
-    if (MathHelper::NearZero(aspectRatio)) {
+    if (MathHelper::NearZero(aspectRatio_)) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "aspectRatio is near 0, id:%{public}d", persistentId_);
         return;
     }
@@ -1214,7 +1298,7 @@ void MoveDragController::CalcFixedAspectRatioTranslateLimits(AreaType type)
     const int32_t origW = moveDragProperty_.originalRect_.width_;
     const int32_t origH = moveDragProperty_.originalRect_.height_;
 
-    auto adjustedLimits = SessionUtils::AdjustLimitsByAspectRatio(limits_, decoration_, aspectRatio);
+    auto adjustedLimits = SessionUtils::AdjustLimitsByAspectRatio(limits_, decoration_, aspectRatio_);
     const int32_t minW = static_cast<int32_t>(adjustedLimits.minWidth_);
     const int32_t maxW = static_cast<int32_t>(adjustedLimits.maxWidth_);
     const int32_t minH = static_cast<int32_t>(adjustedLimits.minHeight_);
@@ -1346,7 +1430,7 @@ void MoveDragController::UpdateDragType(int32_t startPointPosX, int32_t startPoi
 }
 
 bool MoveDragController::IsPointInDragHotZone(int32_t startPointPosX, int32_t startPointPosY, int32_t sourceType,
-    const WSRect& winRect)
+                                              const WSRect& winRect)
 {
     // calculate rect with hotzone
     Rect rectWithHotzone;
@@ -1382,43 +1466,34 @@ void MoveDragController::CalculateStartRectExceptHotZone(float vpr, const WSRect
 
 WSError MoveDragController::UpdateMoveTempProperty(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
 {
-    int32_t pointerId = pointerEvent->GetPointerId();
-    int32_t startPointerId = moveTempProperty_.pointerId_;
-    int32_t pointerType = pointerEvent->GetSourceType();
-    int32_t startPointerType = moveDragProperty_.pointerType_;
-    MMI::PointerEvent::PointerItem pointerItem;
-    int32_t sourceType = pointerEvent->GetSourceType();
-    if (!pointerEvent->GetPointerItem(pointerId, pointerItem) ||
-        (sourceType == MMI::PointerEvent::SOURCE_TYPE_MOUSE &&
-        pointerEvent->GetButtonId() != MMI::PointerEvent::MOUSE_BUTTON_LEFT)) {
-        TLOGW(WmsLogTag::WMS_LAYOUT, "invalid pointerEvent");
+    if (IsInvalidMouseEvent(pointerEvent)) {
+        TLOGW(WmsLogTag::WMS_LAYOUT, "Invalid mouse event, buttonId: %{public}d", pointerEvent->GetButtonId());
         return WSError::WS_ERROR_NULLPTR;
     }
 
-    int32_t pointerDisplayX = pointerItem.GetDisplayX();
-    int32_t pointerDisplayY = pointerItem.GetDisplayY();
-    int32_t pointerDisplayWindowX = pointerItem.GetWindowX();
-    int32_t pointerDisplayWindowY = pointerItem.GetWindowY();
+    auto pointerItemOpt = GetPointerItem(pointerEvent);
+    RETURN_IF_NULL(pointerItemOpt, WSError::WS_ERROR_NULLPTR);
+    const auto& pointerItem = *pointerItemOpt;
+
     switch (pointerEvent->GetPointerAction()) {
         case MMI::PointerEvent::POINTER_ACTION_BUTTON_DOWN:
         case MMI::PointerEvent::POINTER_ACTION_DOWN:
             moveTempProperty_.pointerId_ = pointerItem.GetOriginPointerId();
-            moveTempProperty_.pointerType_ = pointerType;
-            moveTempProperty_.lastDownPointerPosX_ = pointerDisplayX;
-            moveTempProperty_.lastDownPointerPosY_ = pointerDisplayY;
-            moveTempProperty_.lastMovePointerPosX_ = pointerDisplayX;
-            moveTempProperty_.lastMovePointerPosY_ = pointerDisplayY;
+            moveTempProperty_.pointerType_ = pointerEvent->GetSourceType();
+            moveTempProperty_.lastDownPointerPosX_ = pointerItem.GetDisplayX();
+            moveTempProperty_.lastDownPointerPosY_ = pointerItem.GetDisplayY();
+            moveTempProperty_.lastMovePointerPosX_ = pointerItem.GetDisplayX();
+            moveTempProperty_.lastMovePointerPosY_ = pointerItem.GetDisplayY();
             moveTempProperty_.lastDownPointerWindowX_ = pointerItem.GetWindowX();
             moveTempProperty_.lastDownPointerWindowY_ = pointerItem.GetWindowY();
             break;
         case MMI::PointerEvent::POINTER_ACTION_MOVE:
-            if ((startPointerId != -1 && startPointerId != pointerItem.GetOriginPointerId()) ||
-                (startPointerType != -1 && pointerType != startPointerType)) {
-                TLOGI(WmsLogTag::WMS_LAYOUT, "block unnecessary pointer event inside the window");
+            if (!IsMatchingStartPointer(pointerEvent, moveTempProperty_)) {
+                TLOGW(WmsLogTag::WMS_LAYOUT, "Ignoring pointer event, pointer ID or type mismatch");
                 return WSError::WS_DO_NOTHING;
             }
-            moveTempProperty_.lastMovePointerPosX_ = pointerDisplayX;
-            moveTempProperty_.lastMovePointerPosY_ = pointerDisplayY;
+            moveTempProperty_.lastMovePointerPosX_ = pointerItem.GetDisplayX();
+            moveTempProperty_.lastMovePointerPosY_ = pointerItem.GetDisplayY();
             break;
         case MMI::PointerEvent::POINTER_ACTION_UP:
         case MMI::PointerEvent::POINTER_ACTION_BUTTON_UP:
@@ -1457,18 +1532,15 @@ void MoveDragController::HandleStartMovingWithCoordinate(const MoveCoordinatePro
     moveTempProperty_.lastDownPointerWindowX_ = property.pointerWindowX;
     moveTempProperty_.lastDownPointerWindowY_ = property.pointerWindowY;
 
-    WSRect targetRect = GetTargetDisplayRectRelatedToStartDisplay(property.winRect, property.displayId);
+    // Map the winRect from its display to the start display.
+    WSRect targetRect = MapRectFromTargetToStart(property.winRect, property.displayId);
     TLOGI(WmsLogTag::WMS_LAYOUT_PC, "displayId:%{public}" PRIu64 " targetRect: %{public}s",
         property.displayId, targetRect.ToString().c_str());
     moveDragProperty_.targetRect_ = targetRect;
     moveDragEndDisplayId_ = property.displayId;
-<<<<<<< HEAD
     if (isMovable) {
-        ProcessSessionRectChange(SizeChangeReason::DRAG_MOVE);
+        OnMoveDragCallback(SizeChangeReason::DRAG_MOVE, TargetRectUpdateState::UPDATED_DIRECTLY);
     }
-=======
-    OnMoveDragCallback(SizeChangeReason::DRAG_MOVE);
->>>>>>> 9b3cfae34e (feat: update some)
 }
 
 /** @note @window.drag */
@@ -1512,13 +1584,13 @@ void MoveDragController::CalcFirstMoveTargetRect(const WSRect& windowRect, bool 
             moveTempProperty_.lastDownPointerWindowY_ - parentRect_.posY_;
         targetRect.posX_ = moveDragProperty_.originalRect_.posX_ + offsetX;
         targetRect.posY_ = moveDragProperty_.originalRect_.posY_ + offsetY;
-        targetRect = GetTargetDisplayRectRelatedToStartDisplay(targetRect, specifyMoveStartDisplayId_);
+        targetRect = MapRectFromTargetToStart(targetRect, specifyMoveStartDisplayId_);
     }
     TLOGI(WmsLogTag::WMS_LAYOUT, "id:%{public}d, first move rect: %{public}s",
         persistentId_, targetRect.ToString().c_str());
     moveDragProperty_.targetRect_ = targetRect;
     isAdaptToProportionalScale_ = useWindowRect;
-    OnMoveDragCallback(SizeChangeReason::DRAG_MOVE);
+    OnMoveDragCallback(SizeChangeReason::DRAG_MOVE, TargetRectUpdateState::UPDATED_DIRECTLY);
 }
 
 bool MoveDragController::CheckDragEventLegal(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
@@ -1532,17 +1604,8 @@ bool MoveDragController::CheckDragEventLegal(const std::shared_ptr<MMI::PointerE
         pointerEvent->GetPointerAction() != MMI::PointerEvent::POINTER_ACTION_BUTTON_DOWN) {
         return false;
     }
-    int32_t pointerId = pointerEvent->GetPointerId();
-    MMI::PointerEvent::PointerItem pointerItem;
-    if (!pointerEvent->GetPointerItem(pointerId, pointerItem)) {
-        TLOGW(WmsLogTag::WMS_LAYOUT, "Failed to get pointer item, pointerId: %{public}d", pointerId);
-        return false;
-    }
-    int32_t startPointerId = moveDragProperty_.pointerId_;
-    int32_t startPointerType = moveDragProperty_.pointerType_;
-    if (GetStartDragFlag() && ((startPointerId != -1 && startPointerId != pointerItem.GetOriginPointerId()) ||
-                               (startPointerType != -1 && startPointerType != pointerEvent->GetSourceType()))) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "block unnecessary pointer event inside the window");
+    if (GetStartDragFlag() && !IsMatchingStartPointer(pointerEvent, moveDragProperty_)) {
+        TLOGW(WmsLogTag::WMS_LAYOUT, "Ignoring pointer event, pointer ID or type mismatch");
         return false;
     }
     return true;
@@ -1551,12 +1614,10 @@ bool MoveDragController::CheckDragEventLegal(const std::shared_ptr<MMI::PointerE
 /** @note @window.drag */
 void MoveDragController::UpdateHotAreaType(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
 {
-    int32_t pointerId = pointerEvent->GetPointerId();
-    MMI::PointerEvent::PointerItem pointerItem;
-    if (!pointerEvent->GetPointerItem(pointerId, pointerItem)) {
-        TLOGW(WmsLogTag::WMS_LAYOUT, "invalid pointerEvent");
-        return;
-    }
+    auto pointerItemOpt = GetPointerItem(pointerEvent);
+    RETURN_IF_NULL(pointerItemOpt);
+    const auto& pointerItem = *pointerItemOpt;
+
     int32_t pointerDisplayX = pointerItem.GetDisplayX();
     int32_t pointerDisplayY = pointerItem.GetDisplayY();
     DisplayId displayId = static_cast<uint64_t>(pointerEvent->GetTargetDisplayId());
@@ -1643,7 +1704,7 @@ void MoveDragController::ResSchedReportData(int32_t type, bool onOffTag)
 }
 
 template <typename Ret, typename Func, typename... Args>
-Ret MoveDragController::CallWithSceneSession(Func func, Ret defaultValue, Args&&... args) const
+Ret MoveDragController::CallWithSceneSession(Func func, Ret defaultValue, Args&& ...args) const
 {
     if (auto session = sceneSession_.promote()) {
         return (session->*func)(std::forward<Args>(args)...);
@@ -1654,7 +1715,7 @@ Ret MoveDragController::CallWithSceneSession(Func func, Ret defaultValue, Args&&
 }
 
 template <typename Func, typename... Args>
-void MoveDragController::CallWithSceneSession(Func func, Args&&... args) const
+void MoveDragController::CallVoidFuncWithSceneSession(Func func, Args&& ...args) const
 {
     if (auto session = sceneSession_.promote()) {
         (session->*func)(std::forward<Args>(args)...);
@@ -1678,38 +1739,48 @@ WSRect MoveDragController::GetMoveRectForWindowDrag() const
     return CallWithSceneSession(&SceneSession::GetMoveRectForWindowDrag, WSRect::EMPTY_RECT);
 }
 
-WindowLimits MoveDragController::GetWindowLimits() const
+void MoveDragController::OnMoveDragCallback(SizeChangeReason reason, TargetRectUpdateState state)
 {
-    return CallWithSceneSession(&SceneSession::GetWindowLimits, WindowLimits());
+    CallVoidFuncWithSceneSession(&SceneSession::OnMoveDragCallback, reason, state);
 }
 
-WindowDecoration MoveDragController::GetWindowDecoration() const
+bool MoveDragController::ShouldResampleMoveEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) const
 {
-    return CallWithSceneSession(&SceneSession::GetWindowDecoration, WindowDecoration());
-}
-
-float MoveDragController::GetAspectRatio() const
-{
-    return CallWithSceneSession(&SceneSession::GetAspectRatio, 0.0f);
-}
-
-bool MoveDragController::IsCrossDisplayDragSupported() const
-{
-    return CallWithSceneSession(&SceneSession::IsCrossDisplayDragSupported, false);
-}
-
-void MoveDragController::OnMoveDragCallback(SizeChangeReason reason)
-{
-    CallWithSceneSession(&SceneSession::OnMoveDragCallback, reason);
-}
-
-bool MoveDragController::CanMoveResample(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) const
-{
-    if (!enableMoveResample_ || !pointerEvent) {
+    if (!enableMoveResample_) {
         return false;
     }
+    RETURN_IF_NULL(pointerEvent, false);
     // Currently, only touchscreen move events support move resample
     return pointerEvent->GetSourceType() == MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN &&
            pointerEvent->GetPointerAction() == MMI::PointerEvent::POINTER_ACTION_MOVE;
 }
-}  // namespace OHOS::Rosen
+
+bool MoveDragController::IsInvalidMouseEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) const
+{
+    RETURN_IF_NULL(pointerEvent, false);
+    return pointerEvent->GetSourceType() == MMI::PointerEvent::SOURCE_TYPE_MOUSE &&
+           pointerEvent->GetButtonId() != MMI::PointerEvent::MOUSE_BUTTON_LEFT;
+}
+
+bool MoveDragController::SyncPropertiesFromSceneSession()
+{
+    auto session = sceneSession_.promote();
+    if (!session) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to get sceneSession, windowId: %{public}d", persistentId_);
+        return false;
+    }
+
+    aspectRatio_ = session->GetAspectRatio();
+    limits_ = session->GetWindowLimits();
+    decoration_ = session->GetWindowDecoration();
+    supportCrossDisplay_ = session->IsCrossDisplayDragSupported();
+    TLOGD(WmsLogTag::WMS_LAYOUT,
+          "windowId: %{public}d, aspectRatio: %{public}f, "
+          "limits: %{public}s, decoration: %{public}s, "
+          "supportCrossDisplay: %{public}d",
+          persistentId_, aspectRatio_,
+          limits_.ToString().c_str(), decoration_.ToString().c_str(),
+          supportCrossDisplay_);
+    return true;
+}
+} // namespace OHOS::Rosen
