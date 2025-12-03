@@ -308,18 +308,18 @@ HWTEST_F(MoveDragControllerTest, UpdateGravityWhenDrag, TestSize.Level0)
 }
 
 /**
- * @tc.name: CalcMoveTargetRect
- * @tc.desc: test function : CalcMoveTargetRect
+ * @tc.name: UpdateTargetRectOnMoveEvent
+ * @tc.desc: test function : UpdateTargetRectOnMoveEvent
  * @tc.type: FUNC
  */
-HWTEST_F(MoveDragControllerTest, CalcMoveTargetRect, TestSize.Level1)
+HWTEST_F(MoveDragControllerTest, UpdateTargetRectOnMoveEvent, TestSize.Level1)
 {
     moveDragController->InitMoveDragProperty();
     std::shared_ptr<MMI::PointerEvent> pointerEvent = MMI::PointerEvent::Create();
     WSRect originalRect = { 100, 100, 1000, 1000 };
 
     session_->GetSessionProperty()->SetWindowRect(originalRect);
-    EXPECT_FALSE(moveDragController->CalcMoveTargetRect(pointerEvent));
+    EXPECT_FALSE(moveDragController->UpdateTargetRectOnMoveEvent(pointerEvent));
 
     pointerEvent = MMI::PointerEvent::Create();
     int32_t pointerId = pointerEvent->GetPointerId();
@@ -330,7 +330,7 @@ HWTEST_F(MoveDragControllerTest, CalcMoveTargetRect, TestSize.Level1)
     int32_t pointerWindowY = 10;
     moveDragController->SetOriginalMoveDragPos(
         pointerId, pointerType, pointerPosX, pointerPosY, pointerWindowX, pointerWindowY, originalRect);
-    EXPECT_TRUE(moveDragController->CalcMoveTargetRect(pointerEvent));
+    EXPECT_TRUE(moveDragController->UpdateTargetRectOnMoveEvent(pointerEvent));
 }
 
 /**
@@ -1530,11 +1530,11 @@ HWTEST_F(MoveDragControllerTest, GetNewAddedDisplayIdsDuringMoveDrag02, TestSize
 }
 
 /**
- * @tc.name: CalcUnifiedTranslate
- * @tc.desc: test function : CalcUnifiedTranslate
+ * @tc.name: ComputeOffsetFromStart
+ * @tc.desc: test function : ComputeOffsetFromStart
  * @tc.type: FUNC
  */
-HWTEST_F(MoveDragControllerTest, CalcUnifiedTranslate, TestSize.Level1)
+HWTEST_F(MoveDragControllerTest, ComputeOffsetFromStart, TestSize.Level1)
 {
     moveDragController->InitMoveDragProperty();
     std::shared_ptr<MMI::PointerEvent> pointerEvent = MMI::PointerEvent::Create();
@@ -1545,29 +1545,29 @@ HWTEST_F(MoveDragControllerTest, CalcUnifiedTranslate, TestSize.Level1)
     pointerItem.SetDisplayX(10);
     pointerItem.SetDisplayY(30);
     pointerEvent->AddPointerItem(pointerItem);
-    std::pair<int32_t, int32_t> res = moveDragController->CalcUnifiedTranslate(pointerEvent);
+    std::pair<int32_t, int32_t> res = moveDragController->ComputeOffsetFromStart(pointerEvent);
     EXPECT_EQ(0, res.first);
     EXPECT_EQ(0, res.second);
     sptr<ScreenSession> screenSession = sptr<ScreenSession>::MakeSptr();
     ScreenSessionManagerClient::GetInstance().screenSessionMap_.clear();
     ScreenSessionManagerClient::GetInstance().screenSessionMap_.insert(std::make_pair(0, screenSession));
-    res = moveDragController->CalcUnifiedTranslate(pointerEvent);
+    res = moveDragController->ComputeOffsetFromStart(pointerEvent);
     EXPECT_EQ(1, res.first);
     EXPECT_EQ(1, res.second);
 
     moveDragController->moveDragProperty_.scaleX_ = 0.0001f;
-    res = moveDragController->CalcUnifiedTranslate(pointerEvent);
+    res = moveDragController->ComputeOffsetFromStart(pointerEvent);
     EXPECT_EQ(1, res.first);
     EXPECT_EQ(1, res.second);
 
     moveDragController->moveDragProperty_.scaleX_ = 0.5f;
     moveDragController->moveDragProperty_.scaleY_ = 0.5f;
-    res = moveDragController->CalcUnifiedTranslate(pointerEvent);
+    res = moveDragController->ComputeOffsetFromStart(pointerEvent);
     EXPECT_EQ(2, res.first);
     EXPECT_EQ(2, res.second);
 
     moveDragController->isAdaptToProportionalScale_ = true;
-    res = moveDragController->CalcUnifiedTranslate(pointerEvent);
+    res = moveDragController->ComputeOffsetFromStart(pointerEvent);
     EXPECT_EQ(1, res.first);
     EXPECT_EQ(1, res.second);
     ScreenSessionManagerClient::GetInstance().screenSessionMap_.clear();
@@ -1706,21 +1706,21 @@ HWTEST_F(MoveDragControllerTest, ClearSpecifyMoveStartDisplay, TestSize.Level1)
 }
 
 /**
- * @tc.name: GetTargetDisplayRectRelatedToStartDisplay
- * @tc.desc: test function : GetTargetDisplayRectRelatedToStartDisplay
+ * @tc.name: MapRectFromTargetToStart
+ * @tc.desc: test function : MapRectFromTargetToStart
  * @tc.type: FUNC
  */
-HWTEST_F(MoveDragControllerTest, GetTargetDisplayRectRelatedToStartDisplay, TestSize.Level1)
+HWTEST_F(MoveDragControllerTest, MapRectFromTargetToStart, TestSize.Level1)
 {
     WSRect winRect = { 200, 200, 1000, 1000 };
     ScreenSessionManagerClient::GetInstance().screenSessionMap_.clear();
-    WSRect ret = moveDragController->GetTargetDisplayRectRelatedToStartDisplay(winRect, 0);
+    WSRect ret = moveDragController->MapRectFromTargetToStart(winRect, 0);
     EXPECT_EQ(ret, winRect);
 
     ScreenProperty screenProperty0;
     ScreenSessionManagerClient::GetInstance().screenSessionMap_[0] =
         sptr<ScreenSession>::MakeSptr(0, screenProperty0, 0);
-    ret = moveDragController->GetTargetDisplayRectRelatedToStartDisplay(winRect, 0);
+    ret = moveDragController->MapRectFromTargetToStart(winRect, 0);
     int32_t currentDisplayOffsetX = static_cast<int32_t>(screenProperty0.GetStartX());
     int32_t currentDisplayOffsetY = static_cast<int32_t>(screenProperty0.GetStartY());
     WSRect testRect = { winRect.posX_ + currentDisplayOffsetX - moveDragController->originalDisplayOffsetX_,
@@ -1841,11 +1841,11 @@ HWTEST_F(MoveDragControllerTest, UpdateSubWindowGravityWhenFollow01, TestSize.Le
 }
 
 /**
- * @tc.name: TestCalcDragTargetRect
- * @tc.desc: Verify normal flows of CalcDragTargetRect
+ * @tc.name: TestUpdateTargetRectOnDragEvent
+ * @tc.desc: Verify normal flows of UpdateTargetRectOnDragEvent
  * @tc.type: FUNC
  */
-HWTEST_F(MoveDragControllerTest, TestCalcDragTargetRect, TestSize.Level1)
+HWTEST_F(MoveDragControllerTest, TestUpdateTargetRectOnDragEvent, TestSize.Level1)
 {
     WSRect originalRect = {0, 0, 200, 100};
     moveDragController->moveDragProperty_.originalRect_ = originalRect;
@@ -1860,14 +1860,14 @@ HWTEST_F(MoveDragControllerTest, TestCalcDragTargetRect, TestSize.Level1)
     moveDragController->moveDragProperty_.targetRect_ = WSRect::EMPTY_RECT;
     session_->GetSessionProperty()->SetWindowType(WindowType::SYSTEM_WINDOW_BASE);
     moveDragController->moveDragStartDisplayId_ = 1;
-    moveDragController->CalcDragTargetRect(pointerEvent);
+    moveDragController->UpdateTargetRectOnDragEvent(pointerEvent);
     EXPECT_EQ(moveDragController->moveDragProperty_.targetRect_, WSRect::EMPTY_RECT);
 
     // Case 2: Cross-display enabled but aspect ratio is 0
     moveDragController->moveDragProperty_.targetRect_ = WSRect::EMPTY_RECT;
     session_->GetSessionProperty()->SetWindowType(WindowType::WINDOW_TYPE_FLOAT);
     moveDragController->aspectRatio_ = 0.0f;
-    moveDragController->CalcDragTargetRect(pointerEvent);
+    moveDragController->UpdateTargetRectOnDragEvent(pointerEvent);
     EXPECT_NE(moveDragController->moveDragProperty_.targetRect_, WSRect::EMPTY_RECT);
 
     // Case 3: PointerEvent‘s displayId equals moveDragStartDisplayId and aspect ratio is not 0
@@ -1875,7 +1875,7 @@ HWTEST_F(MoveDragControllerTest, TestCalcDragTargetRect, TestSize.Level1)
     pointerEvent->SetTargetDisplayId(0);
     moveDragController->moveDragStartDisplayId_ = 0;
     moveDragController->aspectRatio_ = 1.0f;
-    moveDragController->CalcDragTargetRect(pointerEvent);
+    moveDragController->UpdateTargetRectOnDragEvent(pointerEvent);
     EXPECT_NE(moveDragController->moveDragProperty_.targetRect_, WSRect::EMPTY_RECT);
 }
 
