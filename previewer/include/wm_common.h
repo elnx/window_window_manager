@@ -1104,6 +1104,8 @@ public:
  */
 struct VsyncCallback {
     OnCallback onCallback;
+
+    explicit VsyncCallback(OnCallback callback) : onCallback(std::move(callback)) {}
 };
 
 /**
