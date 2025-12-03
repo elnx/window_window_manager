@@ -2708,7 +2708,7 @@ void ScreenSessionManager::UpdateSessionByActiveModeChange(sptr<ScreenSession> s
         if (phyScreenSession == nullptr) {
             TLOGE(WmsLogTag::DMS, "phyScreenSession is null");
             return;
-    }
+        }
         ScreenProperty property = screenSession->GetScreenProperty();
         uint32_t startXcopy = property.GetStartX();
         uint32_t startYcopy = property.GetStartY();
