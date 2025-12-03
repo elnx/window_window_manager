@@ -73,6 +73,14 @@
 #include <power_mgr_client.h>
 #endif
 
+#define RETURN_IF_NULL(param, ...)                                       \
+    do {                                                                 \
+        if (!param) {                                                    \
+            TLOGE(WmsLogTag::DEFAULT, "The %{public}s is null", #param); \
+            return __VA_ARGS__;                                          \
+        }                                                                \
+    } while (false)                                                      \
+
 namespace OHOS::Rosen {
 namespace {
 const std::string LOCK_WINDOW_CURSOR_PERMISSION = "ohos.permission.LOCK_WINDOW_CURSOR";
@@ -3878,7 +3886,8 @@ void SceneSession::InitializeCrossMoveDrag()
 }
 
 /** @note @window.drag */
-void SceneSession::HandleMoveDragSurfaceBounds(WSRect& rect, WSRect& globalRect, SizeChangeReason reason)
+void SceneSession::HandleMoveDragSurfaceBounds(
+    WSRect& rect, WSRect& globalRect, SizeChangeReason reason, TargetRectUpdateMode updateMode)
 {
     bool isGlobal = (reason != SizeChangeReason::DRAG_END);
     bool needFlush = (reason != SizeChangeReason::DRAG_END);
@@ -3900,7 +3909,8 @@ void SceneSession::HandleMoveDragSurfaceBounds(WSRect& rect, WSRect& globalRect,
         }
         pcFoldScreenController_->RecordMoveRects(rect);
     } else {
-        if (reason != SizeChangeReason::DRAG || GetKeyFramePolicy().running_) {
+        if (updateMode != TargetRectUpdateMode::Resample &&
+            (reason != SizeChangeReason::DRAG || GetKeyFramePolicy().running_)) {
             SetSurfaceBounds(globalRect, isGlobal, needFlush);
         } else {
             needSetBoundsNextVsync = true;
@@ -3918,6 +3928,23 @@ void SceneSession::HandleMoveDragSurfaceBounds(WSRect& rect, WSRect& globalRect,
             }
             session->OnNextVsyncReceivedWhenDrag(globalRect, isGlobal, needFlush, needSetBoundsNextVsync);
         };
+        if (requestNextVsyncFunc_) {
+            requestNextVsyncFunc_(nextVsyncDragCallback);
+        } else {
+            TLOGNE(WmsLogTag::WMS_LAYOUT, "Func is null, could not request vsync");
+        }
+    } else if (updateMode == TargetRectUpdateMode::Resample) {
+        // 需要判断上次的是否已经消费完毕
+        auto nextVsyncDragCallback = std::make_shared<VsyncCallback>(
+            OnCallback{ [weakThis = wptr(this), isGlobal, needFlush, where = __func__](int64_t frameTimeUs, int64_t frameCount) {
+                auto session = weakThis.promote();
+                if (!session) {
+                    TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s: session is null", where);
+                    return;
+                }
+                session->ResampleMoveTargetRectOnVsync(frameTimeUs, isGlobal, needFlush);
+            }
+        });
         if (requestNextVsyncFunc_) {
             requestNextVsyncFunc_(nextVsyncDragCallback);
         } else {
@@ -3952,6 +3979,17 @@ void SceneSession::OnNextVsyncReceivedWhenDrag(const WSRect& globalRect,
             session->ResetDirtyDragFlags();
         }
     });
+}
+
+void SceneSession::ResampleMoveTargetRectOnVsync(int64_t vsyncTimeUs, bool isGlobal, bool needFlush)
+{
+    RETURN_IF_NULL(moveDragController_);
+    moveDragController_->UpdateTargetRectOnVsync(vsyncTimeUs);
+    bool isRelatedToEndDisplay = !isGlobal && IsCrossDisplayDragSupported();
+    WSRect globalRect = moveDragController_->GetTargetRect(isRelatedToEndDisplay ?
+        MoveDragController::TargetRectCoordinate::RELATED_TO_END_DISPLAY :
+        MoveDragController::TargetRectCoordinate::GLOBAL);
+    SetSurfaceBounds(globalRect, isRelatedToEndDisplay, true);
 }
 
 /** @note @window.drag */
@@ -4244,21 +4282,14 @@ void SceneSession::ThrowSlipDirectly(ThrowSlipMode throwSlipMode, const WSRectF&
 }
 
 /** @note @window.drag */
-void SceneSession::OnMoveDragCallback(SizeChangeReason reason)
+void SceneSession::OnMoveDragCallback(SizeChangeReason reason, TargetRectUpdateMode updateMode)
 {
-    if (!moveDragController_) {
-        WLOGE("moveDragController_ is null");
-        return;
-    }
+    RETURN_IF_NULL(moveDragController_);
     auto property = GetSessionProperty();
-    if (property == nullptr) {
-        TLOGE(WmsLogTag::WMS_SCB, "property is null");
-        return;
-    }
+    RETURN_IF_NULL(property);
     if (reason == SizeChangeReason::DRAG_START) {
         InitializeCrossMoveDrag();
     }
-    bool isMainWindow = WindowHelper::IsMainWindow(property->GetWindowType());
     WSRect rect = moveDragController_->GetTargetRect(
         MoveDragController::TargetRectCoordinate::RELATED_TO_START_DISPLAY);
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER,
@@ -4283,7 +4314,7 @@ void SceneSession::OnMoveDragCallback(SizeChangeReason reason)
         MoveDragController::TargetRectCoordinate::RELATED_TO_END_DISPLAY :
         MoveDragController::TargetRectCoordinate::GLOBAL);
     HandleMoveDragSurfaceNode(reason);
-    HandleMoveDragSurfaceBounds(relativeRect, globalRect, reason);
+    HandleMoveDragSurfaceBounds(relativeRect, globalRect, reason, updateMode);
     if (reason == SizeChangeReason::DRAG_END) {
         HandleMoveDragEnd(relativeRect, reason);
         SetUIFirstSwitch(RSUIFirstSwitch::NONE);
