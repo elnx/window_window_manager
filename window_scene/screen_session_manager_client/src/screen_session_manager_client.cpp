@@ -306,7 +306,7 @@ bool ScreenSessionManagerClient::OnFoldPropertyChange(ScreenId screenId, const S
     Rotation rotation = Rotation::ROTATION_0;
     screenSession->AddRotationCorrection(rotation, property.GetDisplayMode());
     if (FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()) {
-         if (propertyplayMode() == FoldDisplayMode::MAIN) {
+         if (property.GetDisplayMode() == FoldDisplayMode::MAIN) {
             screenProperty.SetRotationAndScreenRotationOnly(rotation);
             TLOGI(WmsLogTag::DMS, "ProcPropertyChange : init rotation= %{public}u", rotation);
         }
