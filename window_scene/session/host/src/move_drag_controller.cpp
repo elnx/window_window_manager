@@ -190,8 +190,7 @@ WSRect MoveDragController::GetTargetRect(TargetRectCoordinate coordinate) const
 }
 
 /**
- * @brief Get the display's offset in the legacy global coordinate system
- *        (also known as "unified coordinate system").
+ * @brief Get the display's offset in the legacy global coordinate system (unified coordinate system).
  *
  * The legacy global coordinate system takes the top-left corner of the
  * minimum bounding rectangle that covers all displays as (0, 0).
@@ -360,7 +359,7 @@ bool MoveDragController::ConsumeMoveEvent(const std::shared_ptr<MMI::PointerEven
     int32_t pointerId = pointerEvent->GetPointerId();
     MMI::PointerEvent::PointerItem pointerItem;
     if (!pointerEvent->GetPointerItem(pointerId, pointerItem)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to get pointer item, pointerId: %{public}d", pointerId);
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to get pointer item.");
         return false;
     }
     int32_t startPointerId = moveDragProperty_.pointerId_;
@@ -443,10 +442,18 @@ bool MoveDragController::ConsumeMoveEvent(const std::shared_ptr<MMI::PointerEven
         return ret;
     }
 
-    if (CalcMoveTargetRect(pointerEvent)) {
-        ModifyWindowCoordinatesWhenMoveEnd(pointerEvent);
-        OnMoveDragCallback(reason);
-    }
+    // FIXME：待优化
+    if (moveDragProperty_.isEmpty()) {
+        // TODO: 存在窗口（协同窗口）在拖动过程中会 resize 的场景
+        auto originalRect = GetMoveRectForWindowDrag();
+        InitializeMoveDragPropertyNotValid(pointerEvent, originalRect);
+        return ret;
+    };
+
+    // TODO: 这里需要传递重采样标志位
+    CalcMoveTargetRect(pointerEvent);
+    ModifyWindowCoordinatesWhenMoveEnd(pointerEvent);
+    OnMoveDragCallback(reason);
     return ret;
 }
 
@@ -506,25 +513,33 @@ void MoveDragController::UpdateGravityWhenDrag(const std::shared_ptr<MMI::Pointe
     }
 }
 
+bool MoveDragController::ShouldBlockCrossDisplay(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) const
+{
+    const DisplayId targetDisplayId = static_cast<DisplayId>(pointerEvent->GetTargetDisplayId());
+    if (targetDisplayId != moveDragStartDisplayId_ && !IsCrossDisplayDragSupported()) {
+        TLOGD(WmsLogTag::WMS_LAYOUT,
+              "Cross display is not supported, startDisplayId:%{public}" PRIu64 ", targetDisplayId:%{public}" PRIu64,
+              moveDragStartDisplayId_, targetDisplayId);
+        return true;
+    }
+    return false;
+}
+
 /** @note @window.drag */
 void MoveDragController::CalcDragTargetRect(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
 {
-    if (static_cast<uint64_t>(pointerEvent->GetTargetDisplayId()) != moveDragStartDisplayId_ &&
-        !IsCrossDisplayDragSupported()) {
-        TLOGD(WmsLogTag::WMS_LAYOUT,
-            "Drag event cross display is not supported, target displayId:%{public}" PRIu64
-            ", start displayId:%{public}" PRIu64,
-            static_cast<uint64_t>(pointerEvent->GetTargetDisplayId()), moveDragStartDisplayId_);
+    if (ShouldBlockCrossDisplay(pointerEvent)) {
         return;
     }
-    std::pair<int32_t, int32_t> trans = CalcUnifiedTranslate(pointerEvent);
+    const auto [offsetX, offsetY] = ComputeOffsetFromStart(pointerEvent);
     float aspectRatio = GetAspectRatio();
-    moveDragProperty_.targetRect_ = MathHelper::GreatNotEqual(aspectRatio, NEAR_ZERO) ?
-        CalcFixedAspectRatioTargetRect(
-            type_, trans.first, trans.second, aspectRatio, moveDragProperty_.originalRect_) :
-        CalcFreeformTargetRect(type_, trans.first, trans.second, moveDragProperty_.originalRect_);
-    TLOGD(WmsLogTag::WMS_LAYOUT, "drag rect:%{public}s, tranX:%{public}d, tranY:%{public}d",
-        moveDragProperty_.targetRect_.ToString().c_str(), trans.first, trans.second);
+    moveDragProperty_.targetRect_ =
+        MathHelper::GreatNotEqual(aspectRatio, NEAR_ZERO) ?
+            CalcFixedAspectRatioTargetRect(type_, offsetX, offsetY, aspectRatio, moveDragProperty_.originalRect_) :
+            CalcFreeformTargetRect(type_, offsetX, offsetY, moveDragProperty_.originalRect_);
+    TLOGD(WmsLogTag::WMS_LAYOUT,
+          "targetRect: %{public}s, offsetX: %{public}d, offsetY: %{public}d",
+          moveDragProperty_.targetRect_.ToString().c_str(), offsetX, offsetY);
 }
 
 Gravity MoveDragController::GetGravity() const
@@ -738,13 +753,12 @@ void MoveDragController::SetParentRect(const Rect& parentRect)
     TLOGD(WmsLogTag::WMS_LAYOUT, "parentRect_:%{public}s", parentRect_.ToString().c_str());
 }
 
-// TODO: 函数名字换一下
-std::pair<int32_t, int32_t> MoveDragController::CalcUnifiedTranslate(
+std::pair<int32_t, int32_t> MoveDragController::ComputeOffsetFromStart(
     const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
 {
     MMI::PointerEvent::PointerItem item;
     if (!pointerEvent->GetPointerItem(pointerEvent->GetPointerId(), item)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to get pointer item, pointerId: %{public}d", pointerId);
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to get pointer item.");
         return { 0, 0 };
     }
 
@@ -767,11 +781,13 @@ std::pair<int32_t, int32_t> MoveDragController::CalcUnifiedTranslate(
     int32_t deltaX = curUnifiedX - originUnifiedX;
     int32_t deltaY = curUnifiedY - originUnifiedY;
 
+    // NOTE: Intrusive modification, should be optimized
     if (isAdaptToProportionalScale_) {
         return std::make_pair(deltaX, deltaY);
     }
+
     if (MathHelper::NearZero(moveDragProperty_.scaleX_) || MathHelper::NearZero(moveDragProperty_.scaleY_)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "scale ratio is 0");
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Scale ratio is near 0, fallback to raw delta.");
         return std::make_pair(deltaX, deltaY);
     }
     return std::make_pair(deltaX / moveDragProperty_.scaleX_, deltaY / moveDragProperty_.scaleY_);
@@ -839,7 +855,7 @@ void MoveDragController::SetInputBarCrossAttr(MoveDirection moveDirection, Displ
         UpdateMoveAvailableArea(targetDisplayId);
     }
     moveInputBarStartDisplayId_ = targetDisplayId;
-    originalDisplayOffsetX_ = screenSizeProperty_.currentDisplayStartX;;
+    originalDisplayOffsetX_ = screenSizeProperty_.currentDisplayStartX;
     originalDisplayOffsetY_ = screenSizeProperty_.currentDisplayStartY;
     screenSizeProperty_.Reset();
 }
@@ -1009,28 +1025,31 @@ bool MoveDragController::CalcMoveInputBarRect(const std::shared_ptr<MMI::Pointer
     return true;
 }
 
-bool MoveDragController::CalcMoveTargetRect(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
+TargetRectUpdateMode MoveDragController::CalcMoveTargetRect(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
 {
-    MMI::PointerEvent::PointerItem pointerItem;
-    int32_t pointerId = pointerEvent->GetPointerId();
-    pointerEvent->GetPointerItem(pointerId, pointerItem);
-    auto originalRect = GetMoveRectForWindowDrag();
-    if (moveDragProperty_.isEmpty()) {
-        InitializeMoveDragPropertyNotValid(pointerEvent, originalRect);
-        return false;
-    };
-    if (IsCrossDisplayDragSupported() ||
-        static_cast<uint64_t>(pointerEvent->GetTargetDisplayId()) == moveDragStartDisplayId_) {
-        std::pair<int32_t, int32_t> trans = CalcUnifiedTranslate(pointerEvent);
-        moveDragProperty_.targetRect_ = {
-            moveDragProperty_.originalRect_.posX_ + trans.first,
-            moveDragProperty_.originalRect_.posY_ + trans.second,
-            originalRect.width_,
-            originalRect.height_
-        };
+    if (ShouldBlockCrossDisplay(pointerEvent)) {
+        return TargetRectUpdateMode::None;
     }
-    TLOGD(WmsLogTag::WMS_LAYOUT, "move rect: %{public}s", moveDragProperty_.targetRect_.ToString().c_str());
-    return true;
+    const auto [offsetX, offsetY] = ComputeOffsetFromStart(pointerEvent);
+    if (CanMoveResample(pointerEvent)) {
+        // FIXME: 不允许跨屏的窗口要怎么处理？
+        const int64_t eventTimeUs = pointerEvent->GetActionTime();
+        moveResampler_.PushEvent(eventTimeUs, offsetX, offsetY);
+        TLOGD(WmsLogTag::WMS_LAYOUT,
+              "eventTimeUs: %{public}" PRId64 ", offsetX: %{public}d, offsetY: %{public}d",
+              eventTimeUs, offsetX, offsetY);
+        return TargetRectUpdateMode::Resample;
+    }
+    // The window may resize during movement, so fetch its latest size.
+    auto originalRect = GetMoveRectForWindowDrag();
+    moveDragProperty_.targetRect_ = {
+        moveDragProperty_.originalRect_.posX_ + offsetX,
+        moveDragProperty_.originalRect_.posY_ + offsetY,
+        originalRect.width_,
+        originalRect.height_
+    };
+    TLOGD(WmsLogTag::WMS_LAYOUT, "targetRect: %{public}s",moveDragProperty_.targetRect_.ToString().c_str());
+    return TargetRectUpdateMode::Direct;
 }
 
 /** @note @window.drag */
@@ -1139,7 +1158,7 @@ WSRect MoveDragController::CalcFixedAspectRatioTargetRect(AreaType type, int32_t
     TLOGD(WmsLogTag::WMS_LAYOUT, "in");
     int32_t posX = originalRect.posX_;
     int32_t posY = originalRect.posY_;
-    int32_t width =  originalRect.width_;
+    int32_t width = originalRect.width_;
     int32_t height = originalRect.height_;
     if (mainMoveAxis_ == AxisType::UNDEFINED) {
         if (!InitMainAxis(type, tranX, tranY)) {
@@ -1346,7 +1365,7 @@ void MoveDragController::UpdateDragType(int32_t startPointPosX, int32_t startPoi
 }
 
 bool MoveDragController::IsPointInDragHotZone(int32_t startPointPosX, int32_t startPointPosY, int32_t sourceType,
-    const WSRect& winRect)
+                                              const WSRect& winRect)
 {
     // calculate rect with hotzone
     Rect rectWithHotzone;
@@ -1390,7 +1409,7 @@ WSError MoveDragController::UpdateMoveTempProperty(const std::shared_ptr<MMI::Po
     int32_t sourceType = pointerEvent->GetSourceType();
     if (!pointerEvent->GetPointerItem(pointerId, pointerItem) ||
         (sourceType == MMI::PointerEvent::SOURCE_TYPE_MOUSE &&
-        pointerEvent->GetButtonId() != MMI::PointerEvent::MOUSE_BUTTON_LEFT)) {
+         pointerEvent->GetButtonId() != MMI::PointerEvent::MOUSE_BUTTON_LEFT)) {
         TLOGW(WmsLogTag::WMS_LAYOUT, "invalid pointerEvent");
         return WSError::WS_ERROR_NULLPTR;
     }
@@ -1462,13 +1481,9 @@ void MoveDragController::HandleStartMovingWithCoordinate(const MoveCoordinatePro
         property.displayId, targetRect.ToString().c_str());
     moveDragProperty_.targetRect_ = targetRect;
     moveDragEndDisplayId_ = property.displayId;
-<<<<<<< HEAD
     if (isMovable) {
-        ProcessSessionRectChange(SizeChangeReason::DRAG_MOVE);
+        OnMoveDragCallback(SizeChangeReason::DRAG_MOVE);
     }
-=======
-    OnMoveDragCallback(SizeChangeReason::DRAG_MOVE);
->>>>>>> 9b3cfae34e (feat: update some)
 }
 
 /** @note @window.drag */
@@ -1643,7 +1658,7 @@ void MoveDragController::ResSchedReportData(int32_t type, bool onOffTag)
 }
 
 template <typename Ret, typename Func, typename... Args>
-Ret MoveDragController::CallWithSceneSession(Func func, Ret defaultValue, Args&&... args) const
+Ret MoveDragController::CallWithSceneSession(Func func, Ret defaultValue, Args&& ...args) const
 {
     if (auto session = sceneSession_.promote()) {
         return (session->*func)(std::forward<Args>(args)...);
@@ -1654,7 +1669,7 @@ Ret MoveDragController::CallWithSceneSession(Func func, Ret defaultValue, Args&&
 }
 
 template <typename Func, typename... Args>
-void MoveDragController::CallWithSceneSession(Func func, Args&&... args) const
+void MoveDragController::CallVoidFuncWithSceneSession(Func func, Args&& ...args) const
 {
     if (auto session = sceneSession_.promote()) {
         (session->*func)(std::forward<Args>(args)...);
@@ -1700,7 +1715,7 @@ bool MoveDragController::IsCrossDisplayDragSupported() const
 
 void MoveDragController::OnMoveDragCallback(SizeChangeReason reason)
 {
-    CallWithSceneSession(&SceneSession::OnMoveDragCallback, reason);
+    CallVoidFuncWithSceneSession(&SceneSession::OnMoveDragCallback, reason);
 }
 
 bool MoveDragController::CanMoveResample(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) const
@@ -1712,4 +1727,4 @@ bool MoveDragController::CanMoveResample(const std::shared_ptr<MMI::PointerEvent
     return pointerEvent->GetSourceType() == MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN &&
            pointerEvent->GetPointerAction() == MMI::PointerEvent::POINTER_ACTION_MOVE;
 }
-}  // namespace OHOS::Rosen
+} // namespace OHOS::Rosen
