@@ -329,7 +329,7 @@ private:
      * @param  args         Arguments for the member function
      */
     template <typename Func, typename... Args>
-    void CallWithSceneSession(Func func, Args&&... args) const;
+    void CallVoidFuncWithSceneSession(Func func, Args&&... args) const;
 
     /**
      * @brief Gets the SessionProperty from the SceneSession.
