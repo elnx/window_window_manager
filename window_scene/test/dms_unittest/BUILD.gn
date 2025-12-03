@@ -40,6 +40,14 @@ group("unittest") {
     ":ws_screen_state_machine_test",
     ":ws_setting_observer_test",
     ":ws_setting_provider_test",
+    ":ws_screen_session_manager_test",
+    ":ws_screen_session_manager_test_two",
+    ":ws_screen_session_manager_test_three",
+    ":ws_screen_session_manager_test_four",
+    ":ws_screen_session_manager_test_five",
+    ":ws_screen_session_manager_test_six",
+    ":ws_screen_session_manager_test_seven",
+    ":ws_screen_session_manager_test_eight",
   ]
 
   if (!window_manager_use_sceneboard) {
@@ -48,14 +56,6 @@ group("unittest") {
     deps += [
       ":ws_screen_session_manager_proxy_test",
       ":ws_screen_session_manager_client_test",
-      ":ws_screen_session_manager_test",
-      ":ws_screen_session_manager_test_two",
-      ":ws_screen_session_manager_test_three",
-      ":ws_screen_session_manager_test_four",
-      ":ws_screen_session_manager_test_five",
-      ":ws_screen_session_manager_test_six",
-      ":ws_screen_session_manager_test_seven",
-      ":ws_screen_session_manager_test_eight",
     ]
   }
 
