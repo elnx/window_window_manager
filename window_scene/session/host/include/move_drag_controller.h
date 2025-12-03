@@ -252,6 +252,14 @@ private:
     enum AxisType { UNDEFINED, X_AXIS, Y_AXIS };
     constexpr static float NEAR_ZERO = 0.001f;
 
+    /**
+     * @brief Determine whether to block cross-display events.
+     *
+     * @param pointerEvent The pointer event to evaluate.
+     * @return true if the event should be blocked; false otherwise.
+     */
+    bool ShouldBlockCrossDisplay(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) const;
+
     bool CalcMoveTargetRect(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
     void CalcDragTargetRect(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
     bool EventDownInit(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
@@ -315,7 +323,7 @@ private:
      * @return Ret          Function result or `defaultValue`
      */
     template <typename Ret, typename Func, typename... Args>
-    Ret CallWithSceneSession(Func func, Ret defaultValue, Args&&... args) const;
+    Ret CallWithSceneSession(Func func, Ret defaultValue, Args&& ...args) const;
 
     /**
      * @brief Calls a SceneSession method if available.
@@ -329,7 +337,7 @@ private:
      * @param  args         Arguments for the member function
      */
     template <typename Func, typename... Args>
-    void CallWithSceneSession(Func func, Args&&... args) const;
+    void CallVoidFuncWithSceneSession(Func func, Args&& ...args) const;
 
     /**
      * @brief Gets the SessionProperty from the SceneSession.
