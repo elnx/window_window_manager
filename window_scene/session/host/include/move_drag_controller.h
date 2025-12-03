@@ -315,7 +315,7 @@ private:
      * @return Ret          Function result or `defaultValue`
      */
     template <typename Ret, typename Func, typename... Args>
-    Ret CallWithSceneSession(Func func, Ret defaultValue, Args&&... args) const;
+    Ret CallWithSceneSession(Func func, Ret defaultValue, Args&& ...args) const;
 
     /**
      * @brief Calls a SceneSession method if available.
@@ -329,7 +329,7 @@ private:
      * @param  args         Arguments for the member function
      */
     template <typename Func, typename... Args>
-    void CallWithSceneSession(Func func, Args&&... args) const;
+    void CallVoidFuncWithSceneSession(Func func, Args&& ...args) const;
 
     /**
      * @brief Gets the SessionProperty from the SceneSession.
