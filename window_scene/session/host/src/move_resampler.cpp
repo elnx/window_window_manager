@@ -126,8 +126,8 @@ std::pair<double, double> MoveResampler::SampleAtInternal(int64_t targetTimeUs)
         return SampleWithLinearInterpolation(targetTimeUs);
     }
 
-    // Otherwise: extrapolation using last known average velocity.
-    return SampleWithLinearExtrapolation(targetTimeUs);
+    // Otherwise: target time is newer than the latest event → extrapolation or fitting.
+    return SampleWithLinearFitting(targetTimeUs);
 }
 
 size_t MoveResampler::FindInterpolationSegment(int64_t targetTimeUs) const
@@ -159,7 +159,7 @@ std::pair<double, double> MoveResampler::SampleWithLinearInterpolation(int64_t t
         return { static_cast<double>(next.posX), static_cast<double>(next.posY) };
     }
 
-    // FIXME: 线性插值时，过去点使用平均点，不用最新点，减少抖动
+    // To be optimized: Use average of last few points for 'prev' to reduce jitter
     double ratio = (static_cast<double>(targetTimeUs - prev.timeUs) / span);
     double x = prev.posX + ratio * (next.posX - prev.posX);
     double y = prev.posY + ratio * (next.posY - prev.posY);
