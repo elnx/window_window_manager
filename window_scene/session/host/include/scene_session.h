@@ -851,6 +851,7 @@ public:
     WMError GetAppHookWindowInfoFromServer(HookWindowInfo& hookWindowInfo) override;
     void SetFindScenePanelRsNodeByZOrderFunc(FindScenePanelRsNodeByZOrderFunc&& func);
     WindowLimits GetWindowLimits() const;
+    void OnMoveDragCallback(SizeChangeReason reason, TargetRectUpdateMode updateMode = TargetRectUpdateMode::Direct);
 
     /*
      * Gesture Back
@@ -1173,7 +1174,6 @@ private:
      * Move Drag
      */
     virtual void HandleMoveDragSurfaceNode(SizeChangeReason reason);
-    void OnMoveDragCallback(SizeChangeReason reason);
     bool DragResizeWhenEndFilter(SizeChangeReason reason);
     void HandleMoveDragEvent(SizeChangeReason reason);
     bool IsDragResizeScale(SizeChangeReason reason);
