@@ -2035,10 +2035,9 @@ WSError SceneSession::UpdateSessionRect(
     if (isFromMoveToGlobal && WindowHelper::IsSubWindow(Session::GetWindowType()) && isAvailableWindow) {
         auto mainSession = GetMainSession();
         if (mainSession && mainSession->GetFloatingScale() != 0) {
-            Rect mainGlobalRect;
-            WMError errorCode = mainSession->GetGlobalScaledRect(mainGlobalRect);
-            newRect.posX_ = (newRect.posX_ - mainGlobalRect.posX_) / mainSession->GetFloatingScale();
-            newRect.posY_ = (newRect.posY_ - mainGlobalRect.posY_) / mainSession->GetFloatingScale();
+            WSRect mainRect = mainSession->GetSessionRect();
+            newRect.posX_ = (newRect.posX_ - mainRect.posX_) / mainSession->GetFloatingScale();
+            newRect.posY_ = (newRect.posY_ - mainRect.posY_) / mainSession->GetFloatingScale();
         }
     }
     PostTask([weakThis = wptr(this), newRect, reason, newMoveConfiguration, rectAnimationConfig, where = __func__] {
