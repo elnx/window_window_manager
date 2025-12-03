@@ -1892,6 +1892,8 @@ enum class FbWindowState : uint32_t {
  */
 struct VsyncCallback {
     OnCallback onCallback;
+
+    explicit VsyncCallback(OnCallback callback) : onCallback(std::move(callback)) {}
 };
 
 /**
