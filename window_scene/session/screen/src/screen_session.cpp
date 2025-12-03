@@ -3224,8 +3224,6 @@ void ScreenSession::ProcPropertyChange(ScreenProperty& screenProperty, const Scr
         return;
     }
 
-    Rotation rotation = Rotation::ROTATION_0;
-    AddRotationCorrection(rotation, eventPara.GetDisplayMode());
     screenProperty.SetDpiPhyBounds(eventPara.GetPhyWidth(), eventPara.GetPhyHeight());
     screenProperty.SetPhyBounds(eventPara.GetPhyBounds());
     screenProperty.SetBounds(eventPara.GetBounds());
@@ -3236,14 +3234,7 @@ void ScreenSession::ProcPropertyChange(ScreenProperty& screenProperty, const Scr
         screenProperty.SetDeviceOrientation(deviceOrientation);
         screenProperty.SetScreenAreaOffsetY(eventPara.GetScreenAreaOffsetY());
         screenProperty.SetScreenAreaHeight(eventPara.GetScreenAreaHeight());
-        if (eventPara.GetDisplayMode() == FoldDisplayMode::MAIN) {
-            screenProperty.SetRotationAndScreenRotationOnly(rotation);
-            TLOGI(WmsLogTag::DMS, "ProcPropertyChange : init rotation= %{public}u", rotation);
-        }
         TLOGI(WmsLogTag::DMS, "ProcPropertyChange : Orientation= %{public}u", deviceOrientation);
-    } else {
-        screenProperty.SetRotationAndScreenRotationOnly(rotation);
-        TLOGI(WmsLogTag::DMS, "ProcPropertyChange : init rotation= %{public}u", rotation);
     }
     screenProperty.SetPhysicalTouchBounds(GetRotationCorrection(eventPara.GetDisplayMode()));
     screenProperty.SetInputOffsetY();
