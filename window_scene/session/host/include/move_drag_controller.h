@@ -52,6 +52,12 @@ enum class MoveDirection : uint32_t {
     BOTTOM_TO_UP,
 };
 
+enum class TargetRectUpdateMode {
+    None,
+    Resample,
+    Direct
+};
+
 class MoveDragController : public ScreenManager::IScreenListener {
 public:
     MoveDragController(wptr<SceneSession> sceneSession);
@@ -252,7 +258,15 @@ private:
     enum AxisType { UNDEFINED, X_AXIS, Y_AXIS };
     constexpr static float NEAR_ZERO = 0.001f;
 
-    bool CalcMoveTargetRect(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
+    /**
+     * @brief Determine whether to block cross-display events.
+     *
+     * @param pointerEvent The pointer event to evaluate.
+     * @return true if the event should be blocked; false otherwise.
+     */
+    bool ShouldBlockCrossDisplay(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) const;
+
+    TargetRectUpdateMode CalcMoveTargetRect(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
     void CalcDragTargetRect(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
     bool EventDownInit(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
     bool CalcMoveInputBarRect(const std::shared_ptr<MMI::PointerEvent>& pointerEvent, const WSRect& originalRect);
@@ -295,10 +309,18 @@ private:
     void ResSchedReportData(int32_t type, bool onOffTag);
     void NotifyWindowInputPidChange(bool isServerPid);
 
-    /*
-     * Cross Display Move Drag
+    /**
+     * @brief Compute the pointer offset relative to the move or drag start position
+     *        in the legacy global coordinate system (unified coordinate system).
+     *
+     * The legacy global coordinate system uses the top-left corner of the
+     * minimum bounding rectangle covering all displays as (0, 0).
+     *
+     * @param pointerEvent The current pointer event.
+     * @return std::pair<int32_t, int32_t> Offset (deltaX, deltaY) from the move or drag start;
+     *         returns {0, 0} if the pointer item or display offset is unavailable.
      */
-    std::pair<int32_t, int32_t> CalcUnifiedTranslate(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
+    std::pair<int32_t, int32_t> ComputeOffsetFromStart(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
 
     /**
      * @brief Calls a SceneSession method if available; returns default otherwise.
@@ -315,7 +337,7 @@ private:
      * @return Ret          Function result or `defaultValue`
      */
     template <typename Ret, typename Func, typename... Args>
-    Ret CallWithSceneSession(Func func, Ret defaultValue, Args&&... args) const;
+    Ret CallWithSceneSession(Func func, Ret defaultValue, Args&& ...args) const;
 
     /**
      * @brief Calls a SceneSession method if available.
@@ -329,7 +351,7 @@ private:
      * @param  args         Arguments for the member function
      */
     template <typename Func, typename... Args>
-    void CallWithSceneSession(Func func, Args&&... args) const;
+    void CallVoidFuncWithSceneSession(Func func, Args&& ...args) const;
 
     /**
      * @brief Gets the SessionProperty from the SceneSession.
@@ -388,12 +410,12 @@ private:
     void OnMoveDragCallback(SizeChangeReason reason);
 
     /**
-     * @brief Determines whether move event resampling is allowed for the given event.
+     * @brief Determines whether resampling operations should be performed for the given movement event.
      *
      * @param pointerEvent MMI input event.
      * @return True if resampling is allowed; false otherwise.
      */
-    bool CanMoveResample(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) const;
+    bool ShouldResampleMoveEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) const;
 
     wptr<SceneSession> sceneSession_ = nullptr;
     bool isStartMove_ = false;
