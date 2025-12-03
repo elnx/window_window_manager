@@ -52,6 +52,21 @@ enum class MoveDirection : uint32_t {
     BOTTOM_TO_UP,
 };
 
+/**
+ * @brief Describes how the targetRect (in MoveDragProperty) was (or will be)
+ *        updated in response to a event during dragging or moving.
+ */
+enum class TargetRectUpdateState {
+    // No change was applied to the targetRect
+    UNCHANGED,
+
+    // The targetRect will be updated later on the next vsync using resampled data.
+    RESAMPLE_REQUIRED,
+
+    // The targetRect has been updated immediately.
+    UPDATED_DIRECTLY
+};
+
 class MoveDragController : public ScreenManager::IScreenListener {
 public:
     MoveDragController(wptr<SceneSession> sceneSession);
@@ -75,7 +90,47 @@ public:
     bool GetMovable() const;
     void SetNotifyWindowPidChangeCallback(const NotifyWindowPidChangeCallback& callback);
     WSRect GetTargetRect(TargetRectCoordinate coordinate) const;
+
+
+    /**
+     * @brief Map the targetRect (which relative to the start display) to the
+     *        coordinate space of the specified display.
+     *
+     * @param displayId The display ID to which the targetRect should be mapped.
+     * @return WSRect   The targetRect in the coordinate space of the specified display.
+     */
     WSRect GetTargetRectByDisplayId(DisplayId displayId) const;
+
+    /**
+     * @brief Map a rectangle from the start display's coordinate space
+     *        into the coordinate space of the target display.
+     *
+     * The input rect (relativeStartRect) is expressed relative to the top-left
+     * corner of the display where dragging started. This function converts it
+     * into the coordinate system of targetDisplayId by applying the offset
+     * difference between the two displays in the legacy global coordinate system.
+     *
+     * @param relativeStartRect The rect defined in the start display's coordinate space.
+     * @param targetDisplayId   The display to which the rect should be mapped.
+     * @return WSRect           The mapped rect in the target display's coordinate space.
+     */
+    WSRect MapRectFromStartToTarget(WSRect relativeStartRect, DisplayId targetDisplayId) const;
+
+    /**
+     * @brief Map a rectangle from the target display's coordinate space
+     *        back into the coordinate space of the start display.
+     *
+     * The input rect (relativeTargetRect) is expressed relative to the top-left
+     * corner of targetDisplayId. This function converts it into the coordinate
+     * system of the start display using the display offset difference derived
+     * from the legacy global coordinate system.
+     *
+     * @param relativeTargetRect The rect defined in the target display's coordinate space.
+     * @param targetDisplayId    The display where the rect is currently defined.
+     * @return WSRect            The mapped rect in the start display's coordinate space.
+     */
+    WSRect MapRectFromTargetToStart(WSRect relativeTargetRect, DisplayId targetDisplayId) const;
+
     void SetTargetRect(const WSRect& rect);
     WSRect GetOriginalRect() const;
     void InitMoveDragProperty();
@@ -165,7 +220,6 @@ public:
     void HandleStartMovingWithCoordinate(const MoveCoordinateProperty& property, bool isMovable = true);
     void SetSpecifyMoveStartDisplay(DisplayId displayId);
     void ClearSpecifyMoveStartDisplay();
-    WSRect GetTargetDisplayRectRelatedToStartDisplay(WSRect rect, DisplayId displayId) const;
     void StopMoving();
     void SetLastDragEndRect(const WSRect& rect) { lastDragEndRect_ = rect; }
     WSRect GetLastDragEndRect() const { return lastDragEndRect_; }
@@ -252,8 +306,45 @@ private:
     enum AxisType { UNDEFINED, X_AXIS, Y_AXIS };
     constexpr static float NEAR_ZERO = 0.001f;
 
-    bool CalcMoveTargetRect(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
-    void CalcDragTargetRect(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
+    /**
+     * @brief Determine whether to block cross-display events.
+     *
+     * @param pointerEvent The pointer event to evaluate.
+     * @return true if the event should be blocked; false otherwise.
+     */
+    bool ShouldBlockCrossDisplay(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) const;
+
+    /**
+     * @brief Update targetRect directly using the offset from the move start.
+     *
+     * @param offsetX X offset from the move start.
+     * @param offsetY Y offset from the move start.
+     */
+    void UpdateTargetRectWithOffset(int32_t offsetX, int32_t offsetY);
+
+    /**
+     * @brief Update targetRect on vsync using resampled moving data.
+     *
+     * @param vsyncTimeUs The vsync timestamp in microseconds used for resampling.
+     */
+    TargetRectUpdateState UpdateTargetRectOnVsync(int64_t vsyncTimeUs);
+
+    /**
+     * @brief Process a pointer event during window moving and update targetRect accordingly.
+     *
+    * @param pointerEvent The current pointer event.
+    * @return TargetRectUpdateState The state indicating how targetRect was (or will be) updated.
+     */
+    TargetRectUpdateState UpdateTargetRectOnMoveEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
+
+    /**
+     * @brief Process a pointer event during window dragging and update targetRect accordingly.
+     *
+    * @param pointerEvent The current pointer event.
+    * @return TargetRectUpdateState The state indicating how targetRect was (or will be) updated.
+     */
+    TargetRectUpdateState UpdateTargetRectOnDragEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
+
     bool EventDownInit(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
     bool CalcMoveInputBarRect(const std::shared_ptr<MMI::PointerEvent>& pointerEvent, const WSRect& originalRect);
     void AdjustTargetPositionByAvailableArea(int32_t& moveDragFinalX, int32_t& moveDragFinalY);
@@ -295,10 +386,18 @@ private:
     void ResSchedReportData(int32_t type, bool onOffTag);
     void NotifyWindowInputPidChange(bool isServerPid);
 
-    /*
-     * Cross Display Move Drag
+    /**
+     * @brief Compute the pointer offset relative to the move or drag start position
+     *        in the legacy global coordinate system (unified coordinate system).
+     *
+     * The legacy global coordinate system uses the top-left corner of the
+     * minimum bounding rectangle covering all displays as (0, 0).
+     *
+     * @param pointerEvent The current pointer event.
+     * @return std::pair<int32_t, int32_t> Offset (deltaX, deltaY) from the move or drag start;
+     *         returns {0, 0} if the pointer item or display offset is unavailable.
      */
-    std::pair<int32_t, int32_t> CalcUnifiedTranslate(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
+    std::pair<int32_t, int32_t> ComputeOffsetFromStart(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
 
     /**
      * @brief Calls a SceneSession method if available; returns default otherwise.
@@ -315,7 +414,7 @@ private:
      * @return Ret          Function result or `defaultValue`
      */
     template <typename Ret, typename Func, typename... Args>
-    Ret CallWithSceneSession(Func func, Ret defaultValue, Args&&... args) const;
+    Ret CallWithSceneSession(Func func, Ret defaultValue, Args&& ...args) const;
 
     /**
      * @brief Calls a SceneSession method if available.
@@ -329,7 +428,7 @@ private:
      * @param  args         Arguments for the member function
      */
     template <typename Func, typename... Args>
-    void CallWithSceneSession(Func func, Args&&... args) const;
+    void CallVoidFuncWithSceneSession(Func func, Args&& ...args) const;
 
     /**
      * @brief Gets the SessionProperty from the SceneSession.
@@ -381,19 +480,35 @@ private:
     bool IsCrossDisplayDragSupported() const;
 
     /**
-     * @brief Callback function when move drag occurs.
+     * @brief Invoked after a move/drag operation updates the target rectangle.
      *
-     * @param reason The reason for size change.
+     * The callback provides the reason for the size or position change and the
+     * resulting update state of targetRect (unchanged, resample-required, or updated directly).
+     *
+     * @param reason The reason for the size or position change.
+     * @param state  The targetRect update state.
      */
-    void OnMoveDragCallback(SizeChangeReason reason);
+    void OnMoveDragCallback(
+        SizeChangeReason reason, TargetRectUpdateState state = TargetRectUpdateState::UPDATED_DIRECTLY);
 
     /**
-     * @brief Determines whether move event resampling is allowed for the given event.
+     * @brief Determines whether resampling operations should be performed for the given event.
      *
      * @param pointerEvent MMI input event.
      * @return True if resampling is allowed; false otherwise.
      */
-    bool CanMoveResample(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) const;
+    bool ShouldResampleMoveEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) const;
+
+    /**
+     * @brief Check whether the pointer event is an invalid mouse event.
+     *
+     * A mouse event is considered invalid if it is from a mouse source but
+     * is not triggered by the left mouse button.
+     *
+     * @param pointerEvent The pointer event to check.
+     * @return true if the mouse event is invalid; false otherwise.
+     */
+    bool IsInvalidMouseEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) const;
 
     wptr<SceneSession> sceneSession_ = nullptr;
     bool isStartMove_ = false;
