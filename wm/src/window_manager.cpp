@@ -20,12 +20,11 @@
 #include <shared_mutex>
 
 #include "input_manager.h"
-
 #include "marshalling_helper.h"
 #include "window_adapter.h"
+#include "window_display_change_adapter.h"
 #include "window_manager_agent.h"
 #include "window_manager_hilog.h"
-#include "window_display_change_adapter.h"
 #include "wm_common.h"
 #include "ws_common.h"
 
@@ -33,12 +32,6 @@ namespace OHOS {
 namespace Rosen {
 namespace {
 constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "WindowManager"};
-struct WindowChecker : public MMI::IWindowChecker {
-public:
-    WindowChecker() = default;
-    ~WindowChecker() = default;
-    int32_t CheckWindowId(int32_t windowId) const override;
-};
 }
 std::unordered_map<int32_t, sptr<WindowManager>> WindowManager::windowManagerMap_ = {};
 std::mutex WindowManager::windowManagerMapMutex_;
@@ -84,7 +77,10 @@ public:
     void NotifyWindowPidVisibilityChanged(const sptr<WindowPidVisibilityInfo>& info);
     void NotifyWindowRectChange(
         const std::vector<std::unordered_map<WindowInfoKey, WindowChangeInfoType>>& windowInfoList);
+    void NotifyWindowGlobalRectChange(
+        const std::vector<std::unordered_map<WindowInfoKey, WindowChangeInfoType>>& windowInfoList);
     void NotifyWMSWindowDestroyed(const WindowLifeCycleInfo& lifeCycleInfo, void* jsWindowNapiValue);
+    void NotifySupportRotationChange(const SupportRotationInfo& supportRotationInfo);
 
     static inline SingletonDelegator<WindowManager> delegator_;
 
@@ -123,12 +119,15 @@ public:
     std::vector<sptr<IWindowInfoChangedListener>> windowDisplayIdChangeListeners_;
     sptr<WindowManagerAgent> windowPropertyChangeAgent_;
     std::vector<sptr<IWindowInfoChangedListener>> windowRectChangeListeners_;
+    std::vector<sptr<IWindowInfoChangedListener>> windowGlobalRectChangeListeners_;
     std::vector<sptr<IWindowInfoChangedListener>> windowModeChangeListeners_;
     std::vector<sptr<IWindowInfoChangedListener>> floatingScaleChangeListeners_;
     std::vector<sptr<IWindowInfoChangedListener>> midSceneStatusChangeListeners_;
     sptr<WindowManagerAgent> windowSystemBarPropertyChangeAgent_;
     std::vector<sptr<IWindowSystemBarPropertyChangedListener>> windowSystemBarPropertyChangedListeners_;
     sptr<IWindowLifeCycleListener> windowLifeCycleListener_;
+    std::vector<sptr<IWindowSupportRotationListener>> windowSupportRotationListeners_;
+    sptr<WindowManagerAgent> windowSupportRotationListenerAgent_;
 };
 
 void WindowManager::Impl::NotifyWMSConnected(int32_t userId, int32_t screenId)
@@ -533,6 +532,21 @@ void WindowManager::Impl::NotifyWindowRectChange(
     }
 }
 
+void WindowManager::Impl::NotifyWindowGlobalRectChange(
+    const std::vector<std::unordered_map<WindowInfoKey, WindowChangeInfoType>>& windowInfoList)
+{
+    std::vector<sptr<IWindowInfoChangedListener>> windowGlobalRectChangeListeners;
+    {
+        std::unique_lock<std::shared_mutex> lock(listenerMutex_);
+        windowGlobalRectChangeListeners = windowGlobalRectChangeListeners_;
+    }
+    for (auto &listener : windowGlobalRectChangeListeners) {
+        if (listener != nullptr) {
+            listener->OnWindowInfoChanged(windowInfoList);
+        }
+    }
+}
+
 void WindowManager::Impl::NotifyWMSWindowDestroyed(const WindowLifeCycleInfo& lifeCycleInfo, void* jsWindowNapiValue)
 {
     TLOGD(WmsLogTag::WMS_LIFE, "notify window destroyed");
@@ -549,59 +563,61 @@ void WindowManager::Impl::NotifyWMSWindowDestroyed(const WindowLifeCycleInfo& li
     wmsWindowDestroyedListener->OnWindowDestroyed(lifeCycleInfo, jsWindowNapiValue);
 }
 
+void WindowManager::Impl::NotifySupportRotationChange(const SupportRotationInfo& supportRotationInfo)
+{
+    std::vector<sptr<IWindowSupportRotationListener>> windowSupportRotationListener;
+    {
+        std::shared_lock<std::shared_mutex> lock(listenerMutex_);
+        windowSupportRotationListener = windowSupportRotationListeners_;
+    }
+    for (auto& listener : windowSupportRotationListener) {
+        TLOGD(WmsLogTag::WMS_ROTATION, "Notify supportRotationInfo to caller");
+        listener->OnSupportRotationChange(supportRotationInfo);
+    }
+}
+
 WindowManager::WindowManager(const int32_t userId) : userId_(userId),
     pImpl_(std::make_unique<Impl>())
 {
 }
 
-int32_t WindowChecker::CheckWindowId(int32_t windowId) const
-{
-    int32_t pid = INVALID_PID;
-    WMError ret = SingletonContainer::Get<WindowAdapter>().CheckWindowId(windowId, pid);
-    if (ret != WMError::WM_OK) {
-        WLOGFE("Window(%{public}d) do not allow styles to be set", windowId);
-    }
-    return pid;
-}
-
 WindowManager::~WindowManager()
 {
-    TLOGI(WmsLogTag::WMS_SCB, "destroyed");
-    std::lock_guard<std::recursive_mutex> lock(mutex_);
-    destroyed_ = true;
-    SingletonContainer::Get<WindowAdapter>().UnregisterOutlineRecoverCallbackFunc();
-    isOutlineRecoverRegistered_ = false;
+    WindowAdapter::GetInstance(userId_).UnregisterOutlineRecoverCallbackFunc();
+    TLOGI(WmsLogTag::WMS_SCB, "destroyed, userId: %{public}d", userId_);
 }
 
 WindowManager& WindowManager::GetInstance()
 {
-    static sptr<WindowManager> instance = new WindowManager();
+    static auto instance = sptr<WindowManager>::MakeSptr();
     return *instance;
 }
 
-sptr<WindowManager> WindowManager::GetInstance(const int32_t userId)
+WindowManager& WindowManager::GetInstance(const int32_t userId)
 {
     /**
      * Only system applications or services with a userId of 0 are allowed to communicate
      * with multiple WMS-Servers and are permitted to listen for WMS connection status.
      */
-    sptr<WindowManager> instance = nullptr;
-    int32_t clientUserId = GetUserIdByUid(getuid());
+    static int32_t clientUserId = GetUserIdByUid(getuid());
     if (clientUserId != SYSTEM_USERID || userId <= INVALID_USER_ID) {
-        instance = &WindowManager::GetInstance();
-        return instance;
+        return GetInstance();
     }
 
-    // multi-instance mode
+    /**
+     * multi-instance mode
+     * At present, the map does not have memory leak issues. In actual business scenarios,
+     * the number of instances created is limited (estimated to be less than 20).
+     */
     std::lock_guard<std::mutex> lock(windowManagerMapMutex_);
     auto iter = windowManagerMap_.find(userId);
-    if (iter != windowManagerMap_.end()) {
-        return iter->second;
+    if (iter != windowManagerMap_.end() && iter->second) {
+        return *iter->second;
     }
-    TLOGI(WmsLogTag::WMS_MULTI_USER, "create new instance userId: %{public}d", userId);
-    instance = new WindowManager(userId);
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "create new instance, userId: %{public}d", userId);
+    auto instance = sptr<WindowManager>::MakeSptr(userId);
     windowManagerMap_.insert({ userId, instance });
-    return instance;
+    return *windowManagerMap_[userId];
 }
 
 WMError WindowManager::RemoveInstanceByUserId(const int32_t userId)
@@ -610,6 +626,21 @@ WMError WindowManager::RemoveInstanceByUserId(const int32_t userId)
     std::lock_guard<std::mutex> lock(windowManagerMapMutex_);
     windowManagerMap_.erase(userId);
     return WMError::WM_OK;
+}
+
+void WindowManager::ActiveFaultAgentReregister(const WindowManagerAgentType type,
+    const sptr<WindowManagerAgent>& agent, WMError& ret)
+{
+    // Note: Only the failure is caused by the sceneboard is restarting, activate the
+    // fault recovery solution and agents will be re-registered by independent recovery.
+    if (WindowAdapter::GetInstance(userId_).GetWindowManagerServiceProxy() == nullptr) {
+        TLOGI(WmsLogTag::WMS_SCB, "activate the re-register solution, type: %{public}d", type);
+        WindowAdapter::GetInstance(userId_).RegisterWindowManagerAgentWhenSCBFault(type, agent);
+        ret = WMError::WM_OK;
+    } else {
+        TLOGE(WmsLogTag::WMS_SCB, "not activated due to scb is ready");
+    }
+    return;
 }
 
 WMError WindowManager::RegisterWMSConnectionChangedListener(const sptr<IWMSConnectionChangedListener>& listener)
@@ -634,7 +665,7 @@ WMError WindowManager::RegisterWMSConnectionChangedListener(const sptr<IWMSConne
         }
         pImpl_->wmsConnectionChangedListener_ = listener;
     }
-    auto ret = WindowAdapter::GetInstance(userId_)->RegisterWMSConnectionChangedListener(
+    auto ret = WindowAdapter::GetInstance(userId_).RegisterWMSConnectionChangedListener(
         [weakThis = wptr(this)](int32_t userId, int32_t screenId, bool isConnected) {
             auto windowManager = weakThis.promote();
             if (!windowManager) {
@@ -653,45 +684,44 @@ WMError WindowManager::RegisterWMSConnectionChangedListener(const sptr<IWMSConne
 
 WMError WindowManager::UnregisterWMSConnectionChangedListener()
 {
-    TLOGI(WmsLogTag::WMS_MULTI_USER, "Unregister enter");
     std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
     pImpl_->wmsConnectionChangedListener_ = nullptr;
-    WindowAdapter::GetInstance(userId_)->UnregisterWMSConnectionChangedListener();
+    WindowAdapter::GetInstance(userId_).UnregisterWMSConnectionChangedListener();
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "end unregister");
     return WMError::WM_OK;
 }
 
 WMError WindowManager::RegisterFocusChangedListener(const sptr<IFocusChangedListener>& listener)
 {
     if (listener == nullptr) {
-        WLOGFE("listener could not be null");
+        TLOGE(WmsLogTag::WMS_FOCUS, "listener is null");
         return WMError::WM_ERROR_NULLPTR;
     }
 
-    sptr<WindowManagerAgent> focusChangedListenerAgentBack = nullptr;
-    WMError ret = WMError::WM_OK;
+    WMError ret;
+    auto agentType = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_FOCUS;
+    sptr<WindowManagerAgent> tempAgent = nullptr; // for avoid holding locks to send ipc
     {
         std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
         if (pImpl_->focusChangedListenerAgent_ == nullptr) {
-            pImpl_->focusChangedListenerAgent_ = new WindowManagerAgent();
+            pImpl_->focusChangedListenerAgent_ = sptr<WindowManagerAgent>::MakeSptr();
         }
-        focusChangedListenerAgentBack = pImpl_->focusChangedListenerAgent_;
+        tempAgent = pImpl_->focusChangedListenerAgent_;
     }
-    ret = WindowAdapter::GetInstance(userId_)->RegisterWindowManagerAgent(
-        WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_FOCUS, focusChangedListenerAgentBack);
-    {
-        std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-        if (ret != WMError::WM_OK) {
-            TLOGE(WmsLogTag::WMS_FOCUS, "RegisterWindowManagerAgent failed!");
-            pImpl_->focusChangedListenerAgent_ = nullptr;
-        } else {
-            auto iter = std::find(
-                pImpl_->focusChangedListeners_.begin(), pImpl_->focusChangedListeners_.end(), listener);
-            if (iter != pImpl_->focusChangedListeners_.end()) {
-                TLOGW(WmsLogTag::WMS_FOCUS, "Listener is already registered.");
-                return WMError::WM_OK;
-            }
+    ret = WindowAdapter::GetInstance(userId_).RegisterWindowManagerAgent(agentType, tempAgent);
+    if (ret != WMError::WM_OK) {
+        ActiveFaultAgentReregister(agentType, tempAgent, ret);
+    }
+
+    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
+    if (ret == WMError::WM_OK) {
+        auto iter = std::find(pImpl_->focusChangedListeners_.begin(), pImpl_->focusChangedListeners_.end(), listener);
+        if (iter == pImpl_->focusChangedListeners_.end()) {
             pImpl_->focusChangedListeners_.push_back(listener);
         }
+    } else {
+        TLOGE(WmsLogTag::WMS_FOCUS, "register failed");
+        pImpl_->focusChangedListenerAgent_ = nullptr;
     }
     return ret;
 }
@@ -712,7 +742,7 @@ WMError WindowManager::UnregisterFocusChangedListener(const sptr<IFocusChangedLi
     pImpl_->focusChangedListeners_.erase(iter);
     WMError ret = WMError::WM_OK;
     if (pImpl_->focusChangedListeners_.empty() && pImpl_->focusChangedListenerAgent_ != nullptr) {
-        ret = WindowAdapter::GetInstance(userId_)->UnregisterWindowManagerAgent(
+        ret = WindowAdapter::GetInstance(userId_).UnregisterWindowManagerAgent(
             WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_FOCUS, pImpl_->focusChangedListenerAgent_);
         if (ret == WMError::WM_OK) {
             pImpl_->focusChangedListenerAgent_ = nullptr;
@@ -733,7 +763,7 @@ WMError WindowManager::RegisterWindowModeChangedListener(const sptr<IWindowModeC
     if (pImpl_->windowModeListenerAgent_ == nullptr) {
         pImpl_->windowModeListenerAgent_ = new WindowManagerAgent();
     }
-    ret = WindowAdapter::GetInstance(userId_)->RegisterWindowManagerAgent(
+    ret = WindowAdapter::GetInstance(userId_).RegisterWindowManagerAgent(
         WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_MODE, pImpl_->windowModeListenerAgent_);
     if (ret != WMError::WM_OK) {
         TLOGW(WmsLogTag::WMS_MAIN, "RegisterWindowManagerAgent failed!");
@@ -765,7 +795,7 @@ WMError WindowManager::UnregisterWindowModeChangedListener(const sptr<IWindowMod
     pImpl_->windowModeListeners_.erase(iter);
     WMError ret = WMError::WM_OK;
     if (pImpl_->windowModeListeners_.empty() && pImpl_->windowModeListenerAgent_ != nullptr) {
-        ret = WindowAdapter::GetInstance(userId_)->UnregisterWindowManagerAgent(
+        ret = WindowAdapter::GetInstance(userId_).UnregisterWindowManagerAgent(
             WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_MODE, pImpl_->windowModeListenerAgent_);
         if (ret == WMError::WM_OK) {
             pImpl_->windowModeListenerAgent_ = nullptr;
@@ -786,7 +816,7 @@ WMError WindowManager::RegisterSystemBarChangedListener(const sptr<ISystemBarCha
     if (pImpl_->systemBarChangedListenerAgent_ == nullptr) {
         pImpl_->systemBarChangedListenerAgent_ = new WindowManagerAgent();
     }
-    ret = WindowAdapter::GetInstance(userId_)->RegisterWindowManagerAgent(
+    ret = WindowAdapter::GetInstance(userId_).RegisterWindowManagerAgent(
         WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_SYSTEM_BAR, pImpl_->systemBarChangedListenerAgent_);
     if (ret != WMError::WM_OK) {
         WLOGFW("RegisterWindowManagerAgent failed!");
@@ -820,7 +850,7 @@ WMError WindowManager::UnregisterSystemBarChangedListener(const sptr<ISystemBarC
     pImpl_->systemBarChangedListeners_.erase(iter);
     WMError ret = WMError::WM_OK;
     if (pImpl_->systemBarChangedListeners_.empty() && pImpl_->systemBarChangedListenerAgent_ != nullptr) {
-        ret = WindowAdapter::GetInstance(userId_)->UnregisterWindowManagerAgent(
+        ret = WindowAdapter::GetInstance(userId_).UnregisterWindowManagerAgent(
             WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_SYSTEM_BAR, pImpl_->systemBarChangedListenerAgent_);
         if (ret == WMError::WM_OK) {
             pImpl_->systemBarChangedListenerAgent_ = nullptr;
@@ -829,22 +859,22 @@ WMError WindowManager::UnregisterSystemBarChangedListener(const sptr<ISystemBarC
     return ret;
 }
 
-WMError WindowManager::MinimizeAllAppWindows(DisplayId displayId)
+WMError WindowManager::MinimizeAllAppWindows(DisplayId displayId, int32_t excludeWindowId)
 {
-    WLOGFD("displayId %{public}" PRIu64"", displayId);
-    return WindowAdapter::GetInstance(userId_)->MinimizeAllAppWindows(displayId);
+    WLOGFD("displayId %{public}" PRIu64", excludeWindowId %{public}d", displayId, excludeWindowId);
+    return WindowAdapter::GetInstance(userId_).MinimizeAllAppWindows(displayId, excludeWindowId);
 }
 
 WMError WindowManager::ToggleShownStateForAllAppWindows()
 {
     WLOGFD("ToggleShownStateForAllAppWindows");
-    return WindowAdapter::GetInstance(userId_)->ToggleShownStateForAllAppWindows();
+    return WindowAdapter::GetInstance(userId_).ToggleShownStateForAllAppWindows();
 }
 
 WMError WindowManager::SetWindowLayoutMode(WindowLayoutMode mode)
 {
     WLOGFD("set window layout mode: %{public}u", mode);
-    WMError ret  = WindowAdapter::GetInstance(userId_)->SetWindowLayoutMode(mode);
+    WMError ret  = WindowAdapter::GetInstance(userId_).SetWindowLayoutMode(mode);
     if (ret != WMError::WM_OK) {
         WLOGFE("set layout mode failed");
     }
@@ -862,7 +892,7 @@ WMError WindowManager::RegisterWindowUpdateListener(const sptr<IWindowUpdateList
     if (pImpl_->windowUpdateListenerAgent_ == nullptr) {
         pImpl_->windowUpdateListenerAgent_ = new WindowManagerAgent();
     }
-    ret = WindowAdapter::GetInstance(userId_)->RegisterWindowManagerAgent(
+    ret = WindowAdapter::GetInstance(userId_).RegisterWindowManagerAgent(
         WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_UPDATE, pImpl_->windowUpdateListenerAgent_);
     if (ret != WMError::WM_OK) {
         WLOGFW("RegisterWindowManagerAgent failed!");
@@ -893,7 +923,7 @@ WMError WindowManager::UnregisterWindowUpdateListener(const sptr<IWindowUpdateLi
     pImpl_->windowUpdateListeners_.erase(iter);
     WMError ret = WMError::WM_OK;
     if (pImpl_->windowUpdateListeners_.empty() && pImpl_->windowUpdateListenerAgent_ != nullptr) {
-        ret = WindowAdapter::GetInstance(userId_)->UnregisterWindowManagerAgent(
+        ret = WindowAdapter::GetInstance(userId_).UnregisterWindowManagerAgent(
             WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_UPDATE, pImpl_->windowUpdateListenerAgent_);
         if (ret == WMError::WM_OK) {
             pImpl_->windowUpdateListenerAgent_ = nullptr;
@@ -905,27 +935,29 @@ WMError WindowManager::UnregisterWindowUpdateListener(const sptr<IWindowUpdateLi
 WMError WindowManager::RegisterVisibilityChangedListener(const sptr<IVisibilityChangedListener>& listener)
 {
     if (listener == nullptr) {
-        WLOGFE("listener could not be null");
+        TLOGE(WmsLogTag::WMS_SCB, "listener could not be null");
         return WMError::WM_ERROR_NULLPTR;
     }
+    auto ret = WMError::WM_OK;
+    auto agentType = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_VISIBILITY;
+
     std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-    WMError ret = WMError::WM_OK;
     if (pImpl_->windowVisibilityListenerAgent_ == nullptr) {
-        pImpl_->windowVisibilityListenerAgent_ = new WindowManagerAgent();
+        pImpl_->windowVisibilityListenerAgent_ = sptr<WindowManagerAgent>::MakeSptr();
     }
-    ret = WindowAdapter::GetInstance(userId_)->RegisterWindowManagerAgent(
-        WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_VISIBILITY,
-        pImpl_->windowVisibilityListenerAgent_);
+    ret = WindowAdapter::GetInstance(userId_).RegisterWindowManagerAgent(
+        agentType, pImpl_->windowVisibilityListenerAgent_);
     if (ret != WMError::WM_OK) {
-        WLOGFW("RegisterWindowManagerAgent failed!");
+        ActiveFaultAgentReregister(agentType, pImpl_->windowVisibilityListenerAgent_, ret);
+    }
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_SCB, "register failed");
         pImpl_->windowVisibilityListenerAgent_ = nullptr;
-    } else {
-        auto iter = std::find(pImpl_->windowVisibilityListeners_.begin(), pImpl_->windowVisibilityListeners_.end(),
-            listener);
-        if (iter != pImpl_->windowVisibilityListeners_.end()) {
-            WLOGFW("Listener is already registered.");
-            return WMError::WM_OK;
-        }
+        return ret;
+    }
+    auto iter = std::find(pImpl_->windowVisibilityListeners_.begin(),
+        pImpl_->windowVisibilityListeners_.end(), listener);
+    if (iter == pImpl_->windowVisibilityListeners_.end()) {
         pImpl_->windowVisibilityListeners_.emplace_back(listener);
     }
     return ret;
@@ -945,7 +977,7 @@ WMError WindowManager::UnregisterVisibilityChangedListener(const sptr<IVisibilit
 
     WMError ret = WMError::WM_OK;
     if (pImpl_->windowVisibilityListeners_.empty() && pImpl_->windowVisibilityListenerAgent_ != nullptr) {
-        ret = WindowAdapter::GetInstance(userId_)->UnregisterWindowManagerAgent(
+        ret = WindowAdapter::GetInstance(userId_).UnregisterWindowManagerAgent(
             WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_VISIBILITY,
             pImpl_->windowVisibilityListenerAgent_);
         if (ret == WMError::WM_OK) {
@@ -964,7 +996,7 @@ WMError WindowManager::RegisterDisplayIdChangedListener(const sptr<IWindowInfoCh
     std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
     WMError ret = WMError::WM_OK;
     if (pImpl_->windowPropertyChangeAgent_ == nullptr) {
-        pImpl_->windowPropertyChangeAgent_ = new WindowManagerAgent();
+        pImpl_->windowPropertyChangeAgent_ = sptr<WindowManagerAgent>::MakeSptr();
     }
     uint32_t interestInfo = 0;
     for (auto windowInfoKey : listener->GetInterestInfo()) {
@@ -975,8 +1007,12 @@ WMError WindowManager::RegisterDisplayIdChangedListener(const sptr<IWindowInfoCh
         }
         interestInfo |= static_cast<uint32_t>(windowInfoKey);
     }
-    ret = WindowAdapter::GetInstance(userId_)->RegisterWindowPropertyChangeAgent(
+    ret = WindowAdapter::GetInstance(userId_).RegisterWindowPropertyChangeAgent(
         WindowInfoKey::DISPLAY_ID, interestInfo, pImpl_->windowPropertyChangeAgent_);
+    if (ret != WMError::WM_OK) {
+        auto agentType = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_PROPERTY;
+        ActiveFaultAgentReregister(agentType, pImpl_->windowPropertyChangeAgent_, ret);
+    }
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "RegisterWindowPropertyChangeAgent failed!");
         pImpl_->windowPropertyChangeAgent_ = nullptr;
@@ -1016,7 +1052,7 @@ WMError WindowManager::UnregisterDisplayIdChangedListener(const sptr<IWindowInfo
     }
     WMError ret = WMError::WM_OK;
     if (pImpl_->windowDisplayIdChangeListeners_.empty() && pImpl_->windowPropertyChangeAgent_ != nullptr) {
-        ret = WindowAdapter::GetInstance(userId_)->UnregisterWindowPropertyChangeAgent(WindowInfoKey::DISPLAY_ID,
+        ret = WindowAdapter::GetInstance(userId_).UnregisterWindowPropertyChangeAgent(WindowInfoKey::DISPLAY_ID,
             interestInfo, pImpl_->windowPropertyChangeAgent_);
         if (ret == WMError::WM_OK) {
             pImpl_->windowPropertyChangeAgent_ = nullptr;
@@ -1034,7 +1070,7 @@ WMError WindowManager::RegisterRectChangedListener(const sptr<IWindowInfoChanged
     std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
     WMError ret = WMError::WM_OK;
     if (pImpl_->windowPropertyChangeAgent_ == nullptr) {
-        pImpl_->windowPropertyChangeAgent_ = new WindowManagerAgent();
+        pImpl_->windowPropertyChangeAgent_ = sptr<WindowManagerAgent>::MakeSptr();
     }
     uint32_t interestInfo = 0;
     for (auto windowInfoKey : listener->GetInterestInfo()) {
@@ -1045,8 +1081,12 @@ WMError WindowManager::RegisterRectChangedListener(const sptr<IWindowInfoChanged
         }
         interestInfo |= static_cast<uint32_t>(windowInfoKey);
     }
-    ret = WindowAdapter::GetInstance(userId_)->RegisterWindowPropertyChangeAgent(
+    ret = WindowAdapter::GetInstance(userId_).RegisterWindowPropertyChangeAgent(
         WindowInfoKey::WINDOW_RECT, interestInfo, pImpl_->windowPropertyChangeAgent_);
+    if (ret != WMError::WM_OK) {
+        auto agentType = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_PROPERTY;
+        ActiveFaultAgentReregister(agentType, pImpl_->windowPropertyChangeAgent_, ret);
+    }
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "RegisterWindowPropertyChangeAgent failed!");
         pImpl_->windowPropertyChangeAgent_ = nullptr;
@@ -1086,8 +1126,83 @@ WMError WindowManager::UnregisterRectChangedListener(const sptr<IWindowInfoChang
     }
     WMError ret = WMError::WM_OK;
     if (pImpl_->windowRectChangeListeners_.empty() && pImpl_->windowPropertyChangeAgent_ != nullptr) {
-        ret = WindowAdapter::GetInstance(userId_)->UnregisterWindowPropertyChangeAgent(WindowInfoKey::WINDOW_RECT,
+        ret = WindowAdapter::GetInstance(userId_).UnregisterWindowPropertyChangeAgent(WindowInfoKey::WINDOW_RECT,
             interestInfo, pImpl_->windowPropertyChangeAgent_);
+        if (ret == WMError::WM_OK) {
+            pImpl_->windowPropertyChangeAgent_ = nullptr;
+        }
+    }
+    return ret;
+}
+
+WMError WindowManager::RegisterGlobalRectChangedListener(const sptr<IWindowInfoChangedListener>& listener)
+{
+    if (listener == nullptr) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "listener is null");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
+    WMError ret = WMError::WM_OK;
+    if (pImpl_->windowPropertyChangeAgent_ == nullptr) {
+        pImpl_->windowPropertyChangeAgent_ = sptr<WindowManagerAgent>::MakeSptr();
+    }
+    uint32_t interestInfo = 0;
+    for (auto windowInfoKey : listener->GetInterestInfo()) {
+        if (interestInfoMap_.find(windowInfoKey) == interestInfoMap_.end()) {
+            interestInfoMap_[windowInfoKey] = 1;
+        } else {
+            interestInfoMap_[windowInfoKey]++;
+        }
+        interestInfo |= static_cast<uint32_t>(windowInfoKey);
+    }
+    ret = WindowAdapter::GetInstance(userId_).RegisterWindowPropertyChangeAgent(
+        WindowInfoKey::WINDOW_GLOBAL_RECT, interestInfo, pImpl_->windowPropertyChangeAgent_);
+    if (ret != WMError::WM_OK) {
+        auto agentType = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_PROPERTY;
+        ActiveFaultAgentReregister(agentType, pImpl_->windowPropertyChangeAgent_, ret);
+    }
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "RegisterWindowPropertyChangeAgent failed!");
+        pImpl_->windowPropertyChangeAgent_ = nullptr;
+    } else {
+        auto iter = std::find(pImpl_->windowGlobalRectChangeListeners_.begin(),
+            pImpl_->windowGlobalRectChangeListeners_.end(), listener);
+        if (iter != pImpl_->windowGlobalRectChangeListeners_.end()) {
+            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Listener is already registered.");
+            return WMError::WM_OK;
+        }
+        pImpl_->windowGlobalRectChangeListeners_.emplace_back(listener);
+    }
+    return ret;
+}
+
+WMError WindowManager::UnregisterGlobalRectChangedListener(const sptr<IWindowInfoChangedListener>& listener)
+{
+    if (listener == nullptr) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "listener is null");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
+    pImpl_->windowGlobalRectChangeListeners_.erase(std::remove_if(pImpl_->windowGlobalRectChangeListeners_.begin(),
+        pImpl_->windowGlobalRectChangeListeners_.end(),
+        [listener](sptr<IWindowInfoChangedListener> registeredListener) {
+            return registeredListener == listener;
+        }), pImpl_->windowGlobalRectChangeListeners_.end());
+    uint32_t interestInfo = 0;
+    for (auto windowInfoKey : listener->GetInterestInfo()) {
+        if (interestInfoMap_.find(windowInfoKey) == interestInfoMap_.end()) {
+            continue;
+        } else if (interestInfoMap_[windowInfoKey] == 1) {
+            interestInfoMap_.erase(windowInfoKey);
+            interestInfo |= static_cast<uint32_t>(windowInfoKey);
+        } else {
+            interestInfoMap_[windowInfoKey]--;
+        }
+    }
+    WMError ret = WMError::WM_OK;
+    if (pImpl_->windowGlobalRectChangeListeners_.empty() && pImpl_->windowPropertyChangeAgent_ != nullptr) {
+        ret = WindowAdapter::GetInstance(userId_).UnregisterWindowPropertyChangeAgent(
+            WindowInfoKey::WINDOW_GLOBAL_RECT, interestInfo, pImpl_->windowPropertyChangeAgent_);
         if (ret == WMError::WM_OK) {
             pImpl_->windowPropertyChangeAgent_ = nullptr;
         }
@@ -1105,7 +1220,7 @@ WMError WindowManager::RegisterWindowModeChangedListenerForPropertyChange(
     std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
     WMError ret = WMError::WM_OK;
     if (pImpl_->windowPropertyChangeAgent_ == nullptr) {
-        pImpl_->windowPropertyChangeAgent_ = new WindowManagerAgent();
+        pImpl_->windowPropertyChangeAgent_ = sptr<WindowManagerAgent>::MakeSptr();
     }
     uint32_t interestInfo = 0;
     for (auto windowInfoKey : listener->GetInterestInfo()) {
@@ -1116,8 +1231,12 @@ WMError WindowManager::RegisterWindowModeChangedListenerForPropertyChange(
         }
         interestInfo |= static_cast<uint32_t>(windowInfoKey);
     }
-    ret = WindowAdapter::GetInstance(userId_)->RegisterWindowPropertyChangeAgent(
+    ret = WindowAdapter::GetInstance(userId_).RegisterWindowPropertyChangeAgent(
         WindowInfoKey::WINDOW_MODE, interestInfo, pImpl_->windowPropertyChangeAgent_);
+    if (ret != WMError::WM_OK) {
+        auto agentType = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_PROPERTY;
+        ActiveFaultAgentReregister(agentType, pImpl_->windowPropertyChangeAgent_, ret);
+    }
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "RegisterWindowPropertyChangeAgent failed!");
         pImpl_->windowPropertyChangeAgent_ = nullptr;
@@ -1158,7 +1277,7 @@ WMError WindowManager::UnregisterWindowModeChangedListenerForPropertyChange(
     }
     WMError ret = WMError::WM_OK;
     if (pImpl_->windowModeChangeListeners_.empty() && pImpl_->windowPropertyChangeAgent_ != nullptr) {
-        ret = WindowAdapter::GetInstance(userId_)->UnregisterWindowPropertyChangeAgent(WindowInfoKey::WINDOW_MODE,
+        ret = WindowAdapter::GetInstance(userId_).UnregisterWindowPropertyChangeAgent(WindowInfoKey::WINDOW_MODE,
             interestInfo, pImpl_->windowPropertyChangeAgent_);
         if (ret == WMError::WM_OK) {
             pImpl_->windowPropertyChangeAgent_ = nullptr;
@@ -1176,7 +1295,7 @@ WMError WindowManager::RegisterFloatingScaleChangedListener(const sptr<IWindowIn
     std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
     WMError ret = WMError::WM_OK;
     if (pImpl_->windowPropertyChangeAgent_ == nullptr) {
-        pImpl_->windowPropertyChangeAgent_ = new WindowManagerAgent();
+        pImpl_->windowPropertyChangeAgent_ = sptr<WindowManagerAgent>::MakeSptr();
     }
     uint32_t interestInfo = 0;
     for (auto windowInfoKey : listener->GetInterestInfo()) {
@@ -1187,8 +1306,12 @@ WMError WindowManager::RegisterFloatingScaleChangedListener(const sptr<IWindowIn
         }
         interestInfo |= static_cast<uint32_t>(windowInfoKey);
     }
-    ret = WindowAdapter::GetInstance(userId_)->RegisterWindowPropertyChangeAgent(
+    ret = WindowAdapter::GetInstance(userId_).RegisterWindowPropertyChangeAgent(
         WindowInfoKey::FLOATING_SCALE, interestInfo, pImpl_->windowPropertyChangeAgent_);
+    if (ret != WMError::WM_OK) {
+        auto agentType = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_PROPERTY;
+        ActiveFaultAgentReregister(agentType, pImpl_->windowPropertyChangeAgent_, ret);
+    }
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "RegisterWindowPropertyChangeAgent failed!");
         pImpl_->windowPropertyChangeAgent_ = nullptr;
@@ -1228,7 +1351,7 @@ WMError WindowManager::UnregisterFloatingScaleChangedListener(const sptr<IWindow
     }
     WMError ret = WMError::WM_OK;
     if (pImpl_->floatingScaleChangeListeners_.empty() && pImpl_->windowPropertyChangeAgent_ != nullptr) {
-        ret = WindowAdapter::GetInstance(userId_)->UnregisterWindowPropertyChangeAgent(
+        ret = WindowAdapter::GetInstance(userId_).UnregisterWindowPropertyChangeAgent(
             WindowInfoKey::FLOATING_SCALE, interestInfo, pImpl_->windowPropertyChangeAgent_);
         if (ret == WMError::WM_OK) {
             pImpl_->windowPropertyChangeAgent_ = nullptr;
@@ -1247,7 +1370,7 @@ WMError WindowManager::RegisterMidSceneChangedListener(const sptr<IWindowInfoCha
     std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
     WMError ret = WMError::WM_OK;
     if (pImpl_->windowPropertyChangeAgent_ == nullptr) {
-        pImpl_->windowPropertyChangeAgent_ = new WindowManagerAgent();
+        pImpl_->windowPropertyChangeAgent_ = sptr<WindowManagerAgent>::MakeSptr();
     }
     uint32_t interestInfo = 0;
     for (auto windowInfoKey : listener->GetInterestInfo()) {
@@ -1258,8 +1381,12 @@ WMError WindowManager::RegisterMidSceneChangedListener(const sptr<IWindowInfoCha
         }
         interestInfo |= static_cast<uint32_t>(windowInfoKey);
     }
-    ret = WindowAdapter::GetInstance(userId_)->RegisterWindowPropertyChangeAgent(
+    ret = WindowAdapter::GetInstance(userId_).RegisterWindowPropertyChangeAgent(
         WindowInfoKey::MID_SCENE, interestInfo, pImpl_->windowPropertyChangeAgent_);
+    if (ret != WMError::WM_OK) {
+        auto agentType = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_PROPERTY;
+        ActiveFaultAgentReregister(agentType, pImpl_->windowPropertyChangeAgent_, ret);
+    }
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "RegisterWindowPropertyChangeAgent failed!");
         pImpl_->windowPropertyChangeAgent_ = nullptr;
@@ -1300,7 +1427,7 @@ WMError WindowManager::UnregisterMidSceneChangedListener(const sptr<IWindowInfoC
     }
     WMError ret = WMError::WM_OK;
     if (pImpl_->midSceneStatusChangeListeners_.empty() && pImpl_->windowPropertyChangeAgent_ != nullptr) {
-        ret = WindowAdapter::GetInstance(userId_)->UnregisterWindowPropertyChangeAgent(
+        ret = WindowAdapter::GetInstance(userId_).UnregisterWindowPropertyChangeAgent(
             WindowInfoKey::MID_SCENE, interestInfo, pImpl_->windowPropertyChangeAgent_);
         if (ret == WMError::WM_OK) {
             pImpl_->windowPropertyChangeAgent_ = nullptr;
@@ -1315,25 +1442,32 @@ WMError WindowManager::RegisterVisibilityStateChangedListener(const sptr<IWindow
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "listener is null");
         return WMError::WM_ERROR_NULLPTR;
     }
-    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-    WMError ret = WMError::WM_OK;
-    if (pImpl_->windowVisibilityStateListenerAgent_ == nullptr) {
-        pImpl_->windowVisibilityStateListenerAgent_ = new WindowManagerAgent();
+
+    auto ret = WMError::WM_OK;
+    auto agentType = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_VISIBILITY;
+    sptr<WindowManagerAgent> tempAgent = nullptr;
+    {
+        std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
+        if (pImpl_->windowVisibilityStateListenerAgent_ == nullptr) {
+            pImpl_->windowVisibilityStateListenerAgent_ = sptr<WindowManagerAgent>::MakeSptr();
+        }
+        tempAgent = pImpl_->windowVisibilityStateListenerAgent_;
     }
-    ret = WindowAdapter::GetInstance(userId_)->RegisterWindowManagerAgent(
-        WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_VISIBILITY,
-        pImpl_->windowVisibilityStateListenerAgent_);
+    ret = WindowAdapter::GetInstance(userId_).RegisterWindowManagerAgent(agentType, tempAgent);
     if (ret != WMError::WM_OK) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "RegisterWindowManagerAgent failed!");
-        pImpl_->windowVisibilityStateListenerAgent_ = nullptr;
-    } else {
+        ActiveFaultAgentReregister(agentType, tempAgent, ret);
+    }
+
+    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
+    if (ret == WMError::WM_OK) {
         auto iter = std::find(pImpl_->windowVisibilityStateListeners_.begin(),
             pImpl_->windowVisibilityStateListeners_.end(), listener);
-        if (iter != pImpl_->windowVisibilityStateListeners_.end()) {
-            TLOGW(WmsLogTag::WMS_ATTRIBUTE, "Listener is already registered.");
-            return WMError::WM_OK;
+        if (iter == pImpl_->windowVisibilityStateListeners_.end()) {
+            pImpl_->windowVisibilityStateListeners_.emplace_back(listener);
         }
-        pImpl_->windowVisibilityStateListeners_.emplace_back(listener);
+    } else {
+        pImpl_->windowVisibilityStateListenerAgent_ = nullptr;
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "register failed");
     }
     return ret;
 }
@@ -1352,7 +1486,7 @@ WMError WindowManager::UnregisterVisibilityStateChangedListener(const sptr<IWind
 
     WMError ret = WMError::WM_OK;
     if (pImpl_->windowVisibilityStateListeners_.empty() && pImpl_->windowVisibilityStateListenerAgent_ != nullptr) {
-        ret = WindowAdapter::GetInstance(userId_)->UnregisterWindowManagerAgent(
+        ret = WindowAdapter::GetInstance(userId_).UnregisterWindowManagerAgent(
             WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_VISIBILITY,
             pImpl_->windowVisibilityStateListenerAgent_);
         if (ret == WMError::WM_OK) {
@@ -1374,7 +1508,7 @@ WMError WindowManager::RegisterCameraFloatWindowChangedListener(const sptr<ICame
     if (pImpl_->cameraFloatWindowChangedListenerAgent_ == nullptr) {
         pImpl_->cameraFloatWindowChangedListenerAgent_ = new WindowManagerAgent();
     }
-    ret = WindowAdapter::GetInstance(userId_)->RegisterWindowManagerAgent(
+    ret = WindowAdapter::GetInstance(userId_).RegisterWindowManagerAgent(
         WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_CAMERA_FLOAT,
         pImpl_->cameraFloatWindowChangedListenerAgent_);
     if (ret != WMError::WM_OK) {
@@ -1411,7 +1545,7 @@ WMError WindowManager::UnregisterCameraFloatWindowChangedListener(
     WMError ret = WMError::WM_OK;
     if (pImpl_->cameraFloatWindowChangedListeners_.empty() &&
         pImpl_->cameraFloatWindowChangedListenerAgent_ != nullptr) {
-        ret = WindowAdapter::GetInstance(userId_)->UnregisterWindowManagerAgent(
+        ret = WindowAdapter::GetInstance(userId_).UnregisterWindowManagerAgent(
             WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_CAMERA_FLOAT,
             pImpl_->cameraFloatWindowChangedListenerAgent_);
         if (ret == WMError::WM_OK) {
@@ -1433,7 +1567,7 @@ WMError WindowManager::RegisterWaterMarkFlagChangedListener(const sptr<IWaterMar
     if (pImpl_->waterMarkFlagChangeAgent_ == nullptr) {
         pImpl_->waterMarkFlagChangeAgent_ = new WindowManagerAgent();
     }
-    ret = WindowAdapter::GetInstance(userId_)->RegisterWindowManagerAgent(
+    ret = WindowAdapter::GetInstance(userId_).RegisterWindowManagerAgent(
         WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WATER_MARK_FLAG,
         pImpl_->waterMarkFlagChangeAgent_);
     if (ret != WMError::WM_OK) {
@@ -1470,7 +1604,7 @@ WMError WindowManager::UnregisterWaterMarkFlagChangedListener(const sptr<IWaterM
     WMError ret = WMError::WM_OK;
     if (pImpl_->waterMarkFlagChangeListeners_.empty() &&
         pImpl_->waterMarkFlagChangeAgent_ != nullptr) {
-        ret = WindowAdapter::GetInstance(userId_)->UnregisterWindowManagerAgent(
+        ret = WindowAdapter::GetInstance(userId_).UnregisterWindowManagerAgent(
             WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WATER_MARK_FLAG,
             pImpl_->waterMarkFlagChangeAgent_);
         if (ret == WMError::WM_OK) {
@@ -1495,7 +1629,7 @@ WMError WindowManager::RegisterGestureNavigationEnabledChangedListener(
         pImpl_->gestureNavigationEnabledAgent_ = new (std::nothrow)WindowManagerAgent();
     }
     if (pImpl_->gestureNavigationEnabledAgent_ != nullptr) {
-        ret = WindowAdapter::GetInstance(userId_)->RegisterWindowManagerAgent(
+        ret = WindowAdapter::GetInstance(userId_).RegisterWindowManagerAgent(
             WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_GESTURE_NAVIGATION_ENABLED,
             pImpl_->gestureNavigationEnabledAgent_);
     } else {
@@ -1538,7 +1672,7 @@ WMError WindowManager::UnregisterGestureNavigationEnabledChangedListener(
     WMError ret = WMError::WM_OK;
     if (pImpl_->gestureNavigationEnabledListeners_.empty() &&
         pImpl_->gestureNavigationEnabledAgent_ != nullptr) {
-        ret = WindowAdapter::GetInstance(userId_)->UnregisterWindowManagerAgent(
+        ret = WindowAdapter::GetInstance(userId_).UnregisterWindowManagerAgent(
             WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_GESTURE_NAVIGATION_ENABLED,
             pImpl_->gestureNavigationEnabledAgent_);
         if (ret == WMError::WM_OK) {
@@ -1636,7 +1770,7 @@ WMError WindowManager::RegisterWindowPidVisibilityChangedListener(
             pImpl_->windowPidVisibilityListenerAgent_ = sptr<WindowManagerAgent>::MakeSptr();
         }
     
-        ret = WindowAdapter::GetInstance(userId_)->RegisterWindowManagerAgent(
+        ret = WindowAdapter::GetInstance(userId_).RegisterWindowManagerAgent(
             WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_PID_VISIBILITY,
             pImpl_->windowPidVisibilityListenerAgent_);
         if (ret != WMError::WM_OK) {
@@ -1683,7 +1817,7 @@ WMError WindowManager::UnregisterWindowPidVisibilityChangedListener(
     }
     std::unique_lock<std::shared_mutex> lock(pImpl_->visibilityListenerAgentListenerMutex_);
     if (isListenEmpty && pImpl_->windowPidVisibilityListenerAgent_ != nullptr) {
-        ret = WindowAdapter::GetInstance(userId_)->UnregisterWindowManagerAgent(
+        ret = WindowAdapter::GetInstance(userId_).UnregisterWindowManagerAgent(
             WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_PID_VISIBILITY,
             pImpl_->windowPidVisibilityListenerAgent_);
         if (ret == WMError::WM_OK) {
@@ -1708,7 +1842,7 @@ WMError WindowManager::NotifyDisplayInfoChange(const sptr<IRemoteObject>& token,
 
 void WindowManager::GetFocusWindowInfo(FocusChangeInfo& focusInfo, DisplayId displayId)
 {
-    WindowAdapter::GetInstance(userId_)->GetFocusWindowInfo(focusInfo, displayId);
+    WindowAdapter::GetInstance(userId_).GetFocusWindowInfo(focusInfo, displayId);
 }
 
 void WindowManager::OnWMSConnectionChanged(int32_t userId, int32_t screenId, bool isConnected) const
@@ -1742,7 +1876,7 @@ void WindowManager::UpdateWindowModeTypeInfo(WindowModeType type) const
 
 WMError WindowManager::GetWindowModeType(WindowModeType& windowModeType) const
 {
-    WMError ret = WindowAdapter::GetInstance(userId_)->GetWindowModeType(windowModeType);
+    WMError ret = WindowAdapter::GetInstance(userId_).GetWindowModeType(windowModeType);
     if (ret != WMError::WM_OK) {
         WLOGFE("get window mode type failed");
     }
@@ -1776,7 +1910,7 @@ void WindowManager::UpdateWindowDrawingContentInfo(
 
 WMError WindowManager::GetAccessibilityWindowInfo(std::vector<sptr<AccessibilityWindowInfo>>& infos) const
 {
-    WMError ret = WindowAdapter::GetInstance(userId_)->GetAccessibilityWindowInfo(infos);
+    WMError ret = WindowAdapter::GetInstance(userId_).GetAccessibilityWindowInfo(infos);
     if (ret != WMError::WM_OK) {
         WLOGFE("get window info failed");
     }
@@ -1785,8 +1919,7 @@ WMError WindowManager::GetAccessibilityWindowInfo(std::vector<sptr<Accessibility
 
 WMError WindowManager::ConvertToRelativeCoordinateExtended(const Rect& rect, Rect& newRect, DisplayId& newDisplayId)
 {
-    WMError ret =
-        SingletonContainer::Get<WindowAdapter>().ConvertToRelativeCoordinateExtended(rect, newRect, newDisplayId);
+    WMError ret = WindowAdapter::GetInstance(userId_).ConvertToRelativeCoordinateExtended(rect, newRect, newDisplayId);
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "Convert relative coordinate failed");
     }
@@ -1796,7 +1929,7 @@ WMError WindowManager::ConvertToRelativeCoordinateExtended(const Rect& rect, Rec
 WMError WindowManager::GetUnreliableWindowInfo(int32_t windowId,
     std::vector<sptr<UnreliableWindowInfo>>& infos) const
 {
-    WMError ret = WindowAdapter::GetInstance(userId_)->GetUnreliableWindowInfo(windowId, infos);
+    WMError ret = WindowAdapter::GetInstance(userId_).GetUnreliableWindowInfo(windowId, infos);
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::DEFAULT, "get unreliable window info failed");
     }
@@ -1810,7 +1943,7 @@ WMError WindowManager::ListWindowInfo(const WindowInfoOption& windowInfoOption,
         static_cast<WindowInfoFilterOptionDataType>(windowInfoOption.windowInfoFilterOption),
         static_cast<WindowInfoTypeOptionDataType>(windowInfoOption.windowInfoTypeOption),
         windowInfoOption.displayId, windowInfoOption.windowId);
-    WMError ret = WindowAdapter::GetInstance(userId_)->ListWindowInfo(windowInfoOption, infos);
+    WMError ret = WindowAdapter::GetInstance(userId_).ListWindowInfo(windowInfoOption, infos);
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "failed");
     }
@@ -1819,7 +1952,7 @@ WMError WindowManager::ListWindowInfo(const WindowInfoOption& windowInfoOption,
 
 WMError WindowManager::GetAllWindowLayoutInfo(DisplayId displayId, std::vector<sptr<WindowLayoutInfo>>& infos) const
 {
-    WMError ret = WindowAdapter::GetInstance(userId_)->GetAllWindowLayoutInfo(displayId, infos);
+    WMError ret = WindowAdapter::GetInstance(userId_).GetAllWindowLayoutInfo(displayId, infos);
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "failed");
     }
@@ -1828,17 +1961,17 @@ WMError WindowManager::GetAllWindowLayoutInfo(DisplayId displayId, std::vector<s
 
 WMError WindowManager::GetAllMainWindowInfo(std::vector<sptr<MainWindowInfo>>& infos) const
 {
-    WMError ret = SingletonContainer::Get<WindowAdapter>().GetAllMainWindowInfo(infos);
+    WMError ret = WindowAdapter::GetInstance(userId_).GetAllMainWindowInfo(infos);
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_LIFE, "failed");
     }
     return ret;
 }
- 
+
 WMError WindowManager::GetMainWindowSnapshot(const std::vector<int32_t>& windowIds,
     const WindowSnapshotConfiguration& config, const sptr<IRemoteObject>& callback) const
 {
-    WMError ret = SingletonContainer::Get<WindowAdapter>().GetMainWindowSnapshot(windowIds, config, callback);
+    WMError ret = WindowAdapter::GetInstance(userId_).GetMainWindowSnapshot(windowIds, config, callback);
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_LIFE, "failed");
     }
@@ -1847,22 +1980,22 @@ WMError WindowManager::GetMainWindowSnapshot(const std::vector<int32_t>& windowI
 
 WMError WindowManager::GetGlobalWindowMode(DisplayId displayId, GlobalWindowMode& globalWinMode) const
 {
-    return WindowAdapter::GetInstance(userId_)->GetGlobalWindowMode(displayId, globalWinMode);
+    return WindowAdapter::GetInstance(userId_).GetGlobalWindowMode(displayId, globalWinMode);
 }
 
 WMError WindowManager::GetTopNavDestinationName(int32_t windowId, std::string& topNavDestName) const
 {
-    return WindowAdapter::GetInstance(userId_)->GetTopNavDestinationName(windowId, topNavDestName);
+    return WindowAdapter::GetInstance(userId_).GetTopNavDestinationName(windowId, topNavDestName);
 }
 
 WMError WindowManager::SetWatermarkImageForApp(const std::shared_ptr<Media::PixelMap>& pixelMap)
 {
-    return SingletonContainer::Get<WindowAdapter>().SetWatermarkImageForApp(pixelMap);
+    return WindowAdapter::GetInstance(userId_).SetWatermarkImageForApp(pixelMap);
 }
 
 WMError WindowManager::GetVisibilityWindowInfo(std::vector<sptr<WindowVisibilityInfo>>& infos) const
 {
-    WMError ret = WindowAdapter::GetInstance(userId_)->GetVisibilityWindowInfo(infos);
+    WMError ret = WindowAdapter::GetInstance(userId_).GetVisibilityWindowInfo(infos);
     if (ret != WMError::WM_OK) {
         WLOGFE("get window visibility info failed");
     }
@@ -1871,7 +2004,7 @@ WMError WindowManager::GetVisibilityWindowInfo(std::vector<sptr<WindowVisibility
 
 WMError WindowManager::DumpSessionAll(std::vector<std::string>& infos)
 {
-    WMError ret = WindowAdapter::GetInstance(userId_)->DumpSessionAll(infos);
+    WMError ret = WindowAdapter::GetInstance(userId_).DumpSessionAll(infos);
     if (ret != WMError::WM_OK) {
         WLOGFE("dump session all failed");
     }
@@ -1880,7 +2013,7 @@ WMError WindowManager::DumpSessionAll(std::vector<std::string>& infos)
 
 WMError WindowManager::DumpSessionWithId(int32_t persistentId, std::vector<std::string>& infos)
 {
-    WMError ret = WindowAdapter::GetInstance(userId_)->DumpSessionWithId(persistentId, infos);
+    WMError ret = WindowAdapter::GetInstance(userId_).DumpSessionWithId(persistentId, infos);
     if (ret != WMError::WM_OK) {
         WLOGFE("dump session with id failed");
     }
@@ -1889,7 +2022,7 @@ WMError WindowManager::DumpSessionWithId(int32_t persistentId, std::vector<std::
 
 WMError WindowManager::GetUIContentRemoteObj(int32_t windowId, sptr<IRemoteObject>& uiContentRemoteObj)
 {
-    WMError ret = WindowAdapter::GetInstance(userId_)->GetUIContentRemoteObj(windowId, uiContentRemoteObj);
+    WMError ret = WindowAdapter::GetInstance(userId_).GetUIContentRemoteObj(windowId, uiContentRemoteObj);
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Failed to get UIContentRemoteObj. PersistentId=%{public}d; ret=%{public}u",
             windowId, static_cast<uint32_t>(ret));
@@ -1899,7 +2032,7 @@ WMError WindowManager::GetUIContentRemoteObj(int32_t windowId, sptr<IRemoteObjec
 
 WMError WindowManager::SetGestureNavigationEnabled(bool enable) const
 {
-    WMError ret = WindowAdapter::GetInstance(userId_)->SetGestureNavigationEnabled(enable);
+    WMError ret = WindowAdapter::GetInstance(userId_).SetGestureNavigationEnabled(enable);
     if (ret != WMError::WM_OK) {
         WLOGFE("set gesture navigation enabled failed");
     }
@@ -1908,7 +2041,7 @@ WMError WindowManager::SetGestureNavigationEnabled(bool enable) const
 
 WMError WindowManager::NotifyWindowExtensionVisibilityChange(int32_t pid, int32_t uid, bool visible)
 {
-    WMError ret = WindowAdapter::GetInstance(userId_)->NotifyWindowExtensionVisibilityChange(pid, uid, visible);
+    WMError ret = WindowAdapter::GetInstance(userId_).NotifyWindowExtensionVisibilityChange(pid, uid, visible);
     if (ret != WMError::WM_OK) {
         WLOGFE("notify WindowExtension visibility change failed");
     }
@@ -1937,7 +2070,7 @@ void WindowManager::NotifyWindowPidVisibilityChanged(const sptr<WindowPidVisibil
 
 WMError WindowManager::RaiseWindowToTop(int32_t persistentId)
 {
-    WMError ret = WindowAdapter::GetInstance(userId_)->RaiseWindowToTop(persistentId);
+    WMError ret = WindowAdapter::GetInstance(userId_).RaiseWindowToTop(persistentId);
     if (ret != WMError::WM_OK) {
         WLOGFE("raise window to top failed");
     }
@@ -1961,7 +2094,7 @@ WMError WindowManager::RegisterDrawingContentChangedListener(const sptr<IDrawing
     if (pImpl_->windowDrawingContentListenerAgent_ == nullptr) {
         pImpl_->windowDrawingContentListenerAgent_ = new WindowManagerAgent();
     }
-    ret = WindowAdapter::GetInstance(userId_)->RegisterWindowManagerAgent(
+    ret = WindowAdapter::GetInstance(userId_).RegisterWindowManagerAgent(
         WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_DRAWING_STATE,
         pImpl_->windowDrawingContentListenerAgent_);
     if (ret != WMError::WM_OK) {
@@ -1993,7 +2126,7 @@ WMError WindowManager::UnregisterDrawingContentChangedListener(const sptr<IDrawi
 
     WMError ret = WMError::WM_OK;
     if (pImpl_->windowDrawingContentListeners_.empty() && pImpl_->windowDrawingContentListenerAgent_ != nullptr) {
-        ret = WindowAdapter::GetInstance(userId_)->UnregisterWindowManagerAgent(
+        ret = WindowAdapter::GetInstance(userId_).UnregisterWindowManagerAgent(
             WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_DRAWING_STATE,
             pImpl_->windowDrawingContentListenerAgent_);
         if (ret == WMError::WM_OK) {
@@ -2015,7 +2148,7 @@ WMError WindowManager::RegisterWindowSystemBarPropertyChangedListener(
     if (pImpl_->windowSystemBarPropertyChangeAgent_ == nullptr) {
         pImpl_->windowSystemBarPropertyChangeAgent_ = new WindowManagerAgent();
     }
-    ret = WindowAdapter::GetInstance(userId_)->RegisterWindowManagerAgent(
+    ret = WindowAdapter::GetInstance(userId_).RegisterWindowManagerAgent(
         WindowManagerAgentType::WINDOW_MANAGER_AGENT_STATUS_BAR_PROPERTY,
         pImpl_->windowSystemBarPropertyChangeAgent_);
     if (ret != WMError::WM_OK) {
@@ -2050,7 +2183,7 @@ WMError WindowManager::UnregisterWindowSystemBarPropertyChangedListener(
     }
     WMError ret = WMError::WM_OK;
     if (pImpl_->windowSystemBarPropertyChangeAgent_ != nullptr) {
-        ret = WindowAdapter::GetInstance(userId_)->UnregisterWindowManagerAgent(
+        ret = WindowAdapter::GetInstance(userId_).UnregisterWindowManagerAgent(
             WindowManagerAgentType::WINDOW_MANAGER_AGENT_STATUS_BAR_PROPERTY,
             pImpl_->windowSystemBarPropertyChangeAgent_);
         if (ret == WMError::WM_OK) {
@@ -2083,9 +2216,18 @@ void WindowManager::Impl::NotifyWindowSystemBarPropertyChange(
 
 WMError WindowManager::ShiftAppWindowFocus(int32_t sourcePersistentId, int32_t targetPersistentId)
 {
-    WMError ret = WindowAdapter::GetInstance(userId_)->ShiftAppWindowFocus(sourcePersistentId, targetPersistentId);
+    WMError ret = WindowAdapter::GetInstance(userId_).ShiftAppWindowFocus(sourcePersistentId, targetPersistentId);
     if (ret != WMError::WM_OK) {
         WLOGFE("shift application window focus failed");
+    }
+    return ret;
+}
+
+WMError WindowManager::SetSpecificSystemWindowZIndex(WindowType windowType, int32_t zIndex)
+{
+    WMError ret = WindowAdapter::GetInstance(userId_).SetSpecificWindowZIndex(windowType, zIndex);
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_FOCUS, "set specific system window zIndex failed");
     }
     return ret;
 }
@@ -2101,7 +2243,7 @@ WMError WindowManager::RegisterVisibleWindowNumChangedListener(const sptr<IVisib
     if (pImpl_->visibleWindowNumChangedListenerAgent_ == nullptr) {
         pImpl_->visibleWindowNumChangedListenerAgent_ = new WindowManagerAgent();
     }
-    ret = WindowAdapter::GetInstance(userId_)->RegisterWindowManagerAgent(
+    ret = WindowAdapter::GetInstance(userId_).RegisterWindowManagerAgent(
         WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_VISIBLE_WINDOW_NUM,
         pImpl_->visibleWindowNumChangedListenerAgent_);
     if (ret != WMError::WM_OK) {
@@ -2121,7 +2263,7 @@ WMError WindowManager::RegisterVisibleWindowNumChangedListener(const sptr<IVisib
 
 WMError WindowManager::GetSnapshotByWindowId(int32_t windowId, std::shared_ptr<Media::PixelMap>& pixelMap)
 {
-    return WindowAdapter::GetInstance(userId_)->GetSnapshotByWindowId(windowId, pixelMap);
+    return WindowAdapter::GetInstance(userId_).GetSnapshotByWindowId(windowId, pixelMap);
 }
 
 WMError WindowManager::UnregisterVisibleWindowNumChangedListener(const sptr<IVisibleWindowNumChangedListener>& listener)
@@ -2140,7 +2282,7 @@ WMError WindowManager::UnregisterVisibleWindowNumChangedListener(const sptr<IVis
 
     WMError ret = WMError::WM_OK;
     if (pImpl_->visibleWindowNumChangedListeners_.empty() && pImpl_->visibleWindowNumChangedListenerAgent_ != nullptr) {
-        ret = WindowAdapter::GetInstance(userId_)->UnregisterWindowManagerAgent(
+        ret = WindowAdapter::GetInstance(userId_).UnregisterWindowManagerAgent(
             WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_VISIBLE_WINDOW_NUM,
             pImpl_->visibleWindowNumChangedListenerAgent_);
         if (ret == WMError::WM_OK) {
@@ -2176,7 +2318,7 @@ WMError WindowManager::RegisterWindowStyleChangedListener(const sptr<IWindowStyl
         pImpl_->windowStyleListeners_.push_back(listener);
     }
     WMError ret = WMError::WM_OK;
-    ret = WindowAdapter::GetInstance(userId_)->RegisterWindowManagerAgent(
+    ret = WindowAdapter::GetInstance(userId_).RegisterWindowManagerAgent(
         WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_STYLE, pImpl_->windowStyleListenerAgent_);
     if (ret != WMError::WM_OK) {
         TLOGW(WmsLogTag::WMS_MAIN, "RegisterWindowManagerAgent failed!");
@@ -2208,7 +2350,7 @@ WMError WindowManager::UnregisterWindowStyleChangedListener(const sptr<IWindowSt
     }
     WMError ret = WMError::WM_OK;
     if (pImpl_->windowStyleListeners_.empty() && pImpl_->windowStyleListenerAgent_ != nullptr) {
-        ret = WindowAdapter::GetInstance(userId_)->UnregisterWindowManagerAgent(
+        ret = WindowAdapter::GetInstance(userId_).UnregisterWindowManagerAgent(
             WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_STYLE, pImpl_->windowStyleListenerAgent_);
         if (ret == WMError::WM_OK) {
             std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
@@ -2221,7 +2363,7 @@ WMError WindowManager::UnregisterWindowStyleChangedListener(const sptr<IWindowSt
 WindowStyleType WindowManager::GetWindowStyleType()
 {
     WindowStyleType styleType;
-    if (WindowAdapter::GetInstance(userId_)->GetWindowStyleType(styleType) == WMError::WM_OK) {
+    if (WindowAdapter::GetInstance(userId_).GetWindowStyleType(styleType) == WMError::WM_OK) {
         return styleType;
     }
     return styleType;
@@ -2229,7 +2371,7 @@ WindowStyleType WindowManager::GetWindowStyleType()
 
 WMError WindowManager::SkipSnapshotForAppProcess(int32_t pid, bool skip)
 {
-    WMError ret = WindowAdapter::GetInstance(userId_)->SkipSnapshotForAppProcess(pid, skip);
+    WMError ret = WindowAdapter::GetInstance(userId_).SkipSnapshotForAppProcess(pid, skip);
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "skip failed");
     }
@@ -2238,7 +2380,7 @@ WMError WindowManager::SkipSnapshotForAppProcess(int32_t pid, bool skip)
 
 WMError WindowManager::SetProcessWatermark(int32_t pid, const std::string& watermarkName, bool isEnabled)
 {
-    WMError ret = WindowAdapter::GetInstance(userId_)->SetProcessWatermark(pid, watermarkName, isEnabled);
+    WMError ret = WindowAdapter::GetInstance(userId_).SetProcessWatermark(pid, watermarkName, isEnabled);
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "failed");
     }
@@ -2248,7 +2390,7 @@ WMError WindowManager::SetProcessWatermark(int32_t pid, const std::string& water
 WMError WindowManager::GetWindowIdsByCoordinate(DisplayId displayId, int32_t windowNumber,
     int32_t x, int32_t y, std::vector<int32_t>& windowIds) const
 {
-    WMError ret = WindowAdapter::GetInstance(userId_)->GetWindowIdsByCoordinate(
+    WMError ret = WindowAdapter::GetInstance(userId_).GetWindowIdsByCoordinate(
         displayId, windowNumber, x, y, windowIds);
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::DEFAULT, "get windowIds by coordinate failed");
@@ -2258,7 +2400,7 @@ WMError WindowManager::GetWindowIdsByCoordinate(DisplayId displayId, int32_t win
 
 WMError WindowManager::UpdateScreenLockStatusForApp(const std::string& bundleName, bool isRelease)
 {
-    WMError ret = WindowAdapter::GetInstance(userId_)->UpdateScreenLockStatusForApp(bundleName, isRelease);
+    WMError ret = WindowAdapter::GetInstance(userId_).UpdateScreenLockStatusForApp(bundleName, isRelease);
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "update screen lock status failed");
     }
@@ -2268,7 +2410,7 @@ WMError WindowManager::UpdateScreenLockStatusForApp(const std::string& bundleNam
 WMError WindowManager::GetDisplayIdByWindowId(const std::vector<uint64_t>& windowIds,
     std::unordered_map<uint64_t, DisplayId>& windowDisplayIdMap)
 {
-    WMError ret = WindowAdapter::GetInstance(userId_)->GetDisplayIdByWindowId(windowIds, windowDisplayIdMap);
+    WMError ret = WindowAdapter::GetInstance(userId_).GetDisplayIdByWindowId(windowIds, windowDisplayIdMap);
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "failed");
     }
@@ -2277,7 +2419,7 @@ WMError WindowManager::GetDisplayIdByWindowId(const std::vector<uint64_t>& windo
 
 WMError WindowManager::SetGlobalDragResizeType(DragResizeType dragResizeType)
 {
-    WMError ret = WindowAdapter::GetInstance(userId_)->SetGlobalDragResizeType(dragResizeType);
+    WMError ret = WindowAdapter::GetInstance(userId_).SetGlobalDragResizeType(dragResizeType);
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::DEFAULT, "failed");
     }
@@ -2286,7 +2428,7 @@ WMError WindowManager::SetGlobalDragResizeType(DragResizeType dragResizeType)
 
 WMError WindowManager::GetGlobalDragResizeType(DragResizeType& dragResizeType)
 {
-    WMError ret = WindowAdapter::GetInstance(userId_)->GetGlobalDragResizeType(dragResizeType);
+    WMError ret = WindowAdapter::GetInstance(userId_).GetGlobalDragResizeType(dragResizeType);
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::DEFAULT, "failed");
     }
@@ -2295,7 +2437,7 @@ WMError WindowManager::GetGlobalDragResizeType(DragResizeType& dragResizeType)
 
 WMError WindowManager::SetAppDragResizeType(const std::string& bundleName, DragResizeType dragResizeType)
 {
-    WMError ret = WindowAdapter::GetInstance(userId_)->SetAppDragResizeType(bundleName, dragResizeType);
+    WMError ret = WindowAdapter::GetInstance(userId_).SetAppDragResizeType(bundleName, dragResizeType);
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::DEFAULT, "failed");
     }
@@ -2304,7 +2446,7 @@ WMError WindowManager::SetAppDragResizeType(const std::string& bundleName, DragR
 
 WMError WindowManager::GetAppDragResizeType(const std::string& bundleName, DragResizeType& dragResizeType)
 {
-    WMError ret = WindowAdapter::GetInstance(userId_)->GetAppDragResizeType(bundleName, dragResizeType);
+    WMError ret = WindowAdapter::GetInstance(userId_).GetAppDragResizeType(bundleName, dragResizeType);
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::DEFAULT, "failed");
     }
@@ -2313,7 +2455,7 @@ WMError WindowManager::GetAppDragResizeType(const std::string& bundleName, DragR
 
 WMError WindowManager::SetAppKeyFramePolicy(const std::string& bundleName, const KeyFramePolicy& keyFramePolicy)
 {
-    WMError ret = WindowAdapter::GetInstance(userId_)->SetAppKeyFramePolicy(bundleName, keyFramePolicy);
+    WMError ret = WindowAdapter::GetInstance(userId_).SetAppKeyFramePolicy(bundleName, keyFramePolicy);
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::DEFAULT, "failed");
     }
@@ -2322,7 +2464,7 @@ WMError WindowManager::SetAppKeyFramePolicy(const std::string& bundleName, const
 
 WMError WindowManager::ShiftAppWindowPointerEvent(int32_t sourceWindowId, int32_t targetWindowId, int32_t fingerId)
 {
-    WMError ret = WindowAdapter::GetInstance(userId_)->ShiftAppWindowPointerEvent(
+    WMError ret = WindowAdapter::GetInstance(userId_).ShiftAppWindowPointerEvent(
         sourceWindowId, targetWindowId, fingerId);
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_PC, "failed");
@@ -2332,7 +2474,7 @@ WMError WindowManager::ShiftAppWindowPointerEvent(int32_t sourceWindowId, int32_
 
 WMError WindowManager::NotifyScreenshotEvent(ScreenshotEventType type)
 {
-    WMError ret = WindowAdapter::GetInstance(userId_)->NotifyScreenshotEvent(type);
+    WMError ret = WindowAdapter::GetInstance(userId_).NotifyScreenshotEvent(type);
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "failed");
     }
@@ -2343,7 +2485,7 @@ WMError WindowManager::SetStartWindowBackgroundColor(
     const std::string& moduleName, const std::string& abilityName, uint32_t color)
 {
     int32_t uid = static_cast<int32_t>(getuid());
-    WMError ret = WindowAdapter::GetInstance(userId_)->SetStartWindowBackgroundColor(
+    WMError ret = WindowAdapter::GetInstance(userId_).SetStartWindowBackgroundColor(
         moduleName, abilityName, color, uid);
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_PATTERN, "failed");
@@ -2361,7 +2503,7 @@ WMError WindowManager::RequestFocus(int32_t persistentId, bool isFocused,
         TLOGE(WmsLogTag::WMS_FOCUS, "could not find focus reason");
         return WMError::WM_ERROR_INVALID_PARAM;
     }
-    WMError ret = WindowAdapter::GetInstance(userId_)->RequestFocusStatusBySA(persistentId,
+    WMError ret = WindowAdapter::GetInstance(userId_).RequestFocusStatusBySA(persistentId,
         isFocused, byForeground, static_cast<FocusChangeReason>(curReason));
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_FOCUS, "failed");
@@ -2371,7 +2513,7 @@ WMError WindowManager::RequestFocus(int32_t persistentId, bool isFocused,
 
 WMError WindowManager::MinimizeByWindowId(const std::vector<int32_t>& windowIds)
 {
-    WMError ret = WindowAdapter::GetInstance(userId_)->MinimizeByWindowId(windowIds);
+    WMError ret = WindowAdapter::GetInstance(userId_).MinimizeByWindowId(windowIds);
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_LIFE, "failed");
     }
@@ -2380,7 +2522,7 @@ WMError WindowManager::MinimizeByWindowId(const std::vector<int32_t>& windowIds)
 
 WMError WindowManager::SetForegroundWindowNum(uint32_t windowNum)
 {
-    WMError ret = WindowAdapter::GetInstance(userId_)->SetForegroundWindowNum(windowNum);
+    WMError ret = WindowAdapter::GetInstance(userId_).SetForegroundWindowNum(windowNum);
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_PC, "failed");
     }
@@ -2403,6 +2545,8 @@ WMError WindowManager::ProcessRegisterWindowInfoChangeCallback(WindowInfoKey obs
             return RegisterFloatingScaleChangedListener(listener);
         case WindowInfoKey::MID_SCENE :
             return RegisterMidSceneChangedListener(listener);
+        case WindowInfoKey::WINDOW_GLOBAL_RECT :
+            return RegisterGlobalRectChangedListener(listener);
         default:
             TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Invalid observedInfo: %{public}d", static_cast<uint32_t>(observedInfo));
             return WMError::WM_ERROR_INVALID_PARAM;
@@ -2425,6 +2569,8 @@ WMError WindowManager::ProcessUnregisterWindowInfoChangeCallback(WindowInfoKey o
             return UnregisterFloatingScaleChangedListener(listener);
         case WindowInfoKey::MID_SCENE :
             return UnregisterMidSceneChangedListener(listener);
+        case WindowInfoKey::WINDOW_GLOBAL_RECT :
+            return UnregisterGlobalRectChangedListener(listener);
         default:
             TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Invalid observedInfo: %{public}d", static_cast<uint32_t>(observedInfo));
             return WMError::WM_ERROR_INVALID_PARAM;
@@ -2487,6 +2633,71 @@ WMError WindowManager::UnregisterWindowInfoChangeCallback(const std::unordered_s
     return ret;
 }
 
+WMError WindowManager::RegisterWindowSupportRotationListener(const sptr<IWindowSupportRotationListener>& listener)
+{
+    if (listener == nullptr) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "listener is null");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    {
+        std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
+        WMError ret = WMError::WM_OK;
+        if (pImpl_->windowSupportRotationListenerAgent_ == nullptr) {
+            pImpl_->windowSupportRotationListenerAgent_ = new WindowManagerAgent();
+        }
+        ret = WindowAdapter::GetInstance(userId_).RegisterWindowManagerAgent(
+            WindowManagerAgentType::WINDOW_MANAGER_AGENT_SUPPORT_ROTATION,
+            pImpl_->windowSupportRotationListenerAgent_);
+        if (ret != WMError::WM_OK) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "RegisterWindowManagerAgent failed.");
+        } else {
+            auto iter = std::find(pImpl_->windowSupportRotationListeners_.begin(),
+                pImpl_->windowSupportRotationListeners_.end(), listener);
+            if (iter != pImpl_->windowSupportRotationListeners_.end()) {
+                TLOGE(WmsLogTag::WMS_ROTATION, "Listener is already registered.");
+                return WMError::WM_OK;
+            }
+            pImpl_->windowSupportRotationListeners_.emplace_back(listener);
+        }
+    }
+
+    WMError ret = WindowAdapter::GetInstance(userId_).NotifySupportRotationRegistered();
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "NotifySupportRotationRegistered failed");
+    }
+    return ret;
+}
+
+WMError WindowManager::UnregisterWindowSupportRotationListener(const sptr<IWindowSupportRotationListener>& listener)
+{
+    if (listener == nullptr) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "Listener can not be null.");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    {
+        std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
+        pImpl_->windowSupportRotationListeners_.erase(std::remove_if(pImpl_->windowSupportRotationListeners_.begin(),
+        pImpl_->windowSupportRotationListeners_.end(),
+        [listener](sptr<IWindowSupportRotationListener>registeredListener) { return registeredListener == listener; }),
+            pImpl_->windowSupportRotationListeners_.end());
+        WMError ret = WMError::WM_OK;
+        if (pImpl_->windowSupportRotationListeners_.empty() && pImpl_->windowSupportRotationListenerAgent_ != nullptr) {
+            ret = WindowAdapter::GetInstance(userId_).UnregisterWindowManagerAgent(
+                WindowManagerAgentType::WINDOW_MANAGER_AGENT_SUPPORT_ROTATION,
+                pImpl_->windowSupportRotationListenerAgent_);
+            if (ret == WMError::WM_OK) {
+                pImpl_->windowSupportRotationListenerAgent_ = nullptr;
+            }
+        }
+    }
+    return WMError::WM_OK;
+}
+
+void WindowManager::NotifySupportRotationChange(const SupportRotationInfo& supportRotationInfo)
+{
+    pImpl_->NotifySupportRotationChange(supportRotationInfo);
+}
+
 void WindowManager::SetIsModuleHookOffToSet(const std::string& moduleName)
 {
     isModuleHookOffSet_.insert(moduleName);
@@ -2532,6 +2743,9 @@ void WindowManager::NotifyWindowPropertyChange(uint32_t propertyDirtyFlags,
     if (propertyDirtyFlags & static_cast<int32_t>(WindowInfoKey::MID_SCENE)) {
         pImpl_->NotifyMidSceneStatusChange(windowInfoList);
     }
+    if (propertyDirtyFlags & static_cast<int32_t>(WindowInfoKey::WINDOW_GLOBAL_RECT)) {
+        pImpl_->NotifyWindowGlobalRectChange(windowInfoList);
+    }
 }
 
 WMError WindowManager::AnimateTo(int32_t windowId, WindowAnimationProperty animationProperty,
@@ -2539,7 +2753,7 @@ WMError WindowManager::AnimateTo(int32_t windowId, WindowAnimationProperty anima
 {
     TLOGI(WmsLogTag::WMS_ANIMATION, "In, windowId: %{public}d, targetScale: %{public}f, animationOption: %{public}s",
         windowId, animationProperty.targetScale, animationOption.ToString().c_str());
-    WMError ret = WindowAdapter::GetInstance(userId_)->AnimateTo(windowId, animationProperty, animationOption);
+    WMError ret = WindowAdapter::GetInstance(userId_).AnimateTo(windowId, animationProperty, animationOption);
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_ANIMATION, "Failed, errorCode: %{public}d", static_cast<int32_t>(ret));
     }
@@ -2599,17 +2813,16 @@ void WindowManager::NotifyWMSWindowDestroyed(const WindowLifeCycleInfo& lifeCycl
 WMError WindowManager::AddSessionBlackList(
     const std::unordered_set<std::string>& bundleNames, const std::unordered_set<std::string>& privacyWindowTags)
 {
-    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "in");
-    auto ret = WindowAdapter::GetInstance(userId_)->AddSessionBlackList(bundleNames, privacyWindowTags);
+    TLOGD(WmsLogTag::WMS_ATTRIBUTE, "in");
+    auto ret = WindowAdapter::GetInstance(userId_).AddSessionBlackList(bundleNames, privacyWindowTags);
     return ret;
 }
 
 WMError WindowManager::RemoveSessionBlackList(
     const std::unordered_set<std::string>& bundleNames, const std::unordered_set<std::string>& privacyWindowTags)
 {
-    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "in");
-    auto ret = WindowAdapter::GetInstance(userId_)->
-        RemoveSessionBlackList(bundleNames, privacyWindowTags);
+    TLOGD(WmsLogTag::WMS_ATTRIBUTE, "in");
+    auto ret = WindowAdapter::GetInstance(userId_).RemoveSessionBlackList(bundleNames, privacyWindowTags);
     return ret;
 }
 
@@ -2654,7 +2867,7 @@ WMError WindowManager::UpdateOutline(const sptr<IRemoteObject>& remoteObject, co
         return ret;
     }
 
-    ret = SingletonContainer::Get<WindowAdapter>().UpdateOutline(remoteObject, outlineParams);
+    ret = WindowAdapter::GetInstance(userId_).UpdateOutline(remoteObject, outlineParams);
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_ANIMATION, "Update outline failed, ret: %{public}d.", ret);
         return ret;
@@ -2662,7 +2875,7 @@ WMError WindowManager::UpdateOutline(const sptr<IRemoteObject>& remoteObject, co
 
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     if (outlineParams.persistentIds_.size() == 0) {
-        SingletonContainer::Get<WindowAdapter>().UnregisterOutlineRecoverCallbackFunc();
+        WindowAdapter::GetInstance(userId_).UnregisterOutlineRecoverCallbackFunc();
         isOutlineRecoverRegistered_ = false;
         TLOGI(WmsLogTag::WMS_ANIMATION, "No window need to be highlight.");
         return ret;
@@ -2675,7 +2888,7 @@ WMError WindowManager::UpdateOutline(const sptr<IRemoteObject>& remoteObject, co
         return ret;
     }
 
-    SingletonContainer::Get<WindowAdapter>().RegisterOutlineRecoverCallbackFunc([weakThis = wptr(this)]() -> WMError {
+    WindowAdapter::GetInstance(userId_).RegisterOutlineRecoverCallbackFunc([weakThis = wptr(this)]() -> WMError {
         auto windowManager = weakThis.promote();
         if (!windowManager) {
             TLOGE(WmsLogTag::WMS_SCB, "window adapter is null");

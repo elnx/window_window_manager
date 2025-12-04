@@ -46,6 +46,9 @@ public:
     void SetUp() override;
     void TearDown() override;
     sptr<WindowSessionImpl> window_;
+private:
+    static constexpr int32_t PERSISTENT_ID_ONE = 1;
+    static constexpr int32_t PERSISTENT_ID_TWO = 2;
 };
 
 void WindowSessionImplTest3::SetUpTestCase() {}
@@ -174,16 +177,16 @@ HWTEST_F(WindowSessionImplTest3, SetForceSplitEnable, TestSize.Level1)
 
     int32_t FORCE_SPLIT_MODE = 5;
     int32_t NAV_FORCE_SPLIT_MODE = 6;
-    AppForceLandscapeConfig config = { FORCE_SPLIT_MODE, "MainPage", true, "ArkuiOptions" };
+    AppForceLandscapeConfig config = { FORCE_SPLIT_MODE, "MainPage", true, "ArkuiOptions", false };
     window_->SetForceSplitEnable(config);
 
-    config = { FORCE_SPLIT_MODE, "MainPage", false, "ArkuiOptions" };
+    config = { FORCE_SPLIT_MODE, "MainPage", false, "ArkuiOptions", false };
     window_->SetForceSplitEnable(config);
 
-    config = { NAV_FORCE_SPLIT_MODE, "MainPage", true, "ArkuiOptions" };
+    config = { NAV_FORCE_SPLIT_MODE, "MainPage", true, "ArkuiOptions", false };
     window_->SetForceSplitEnable(config);
 
-    config = { NAV_FORCE_SPLIT_MODE, "MainPage", false, "ArkuiOptions" };
+    config = { NAV_FORCE_SPLIT_MODE, "MainPage", false, "ArkuiOptions", false };
     window_->SetForceSplitEnable(config);
     EXPECT_TRUE(logMsg.find("uiContent is null!") != std::string::npos);
     LOG_SetCallback(nullptr);
@@ -245,7 +248,9 @@ HWTEST_F(WindowSessionImplTest3, IsFocused, TestSize.Level1)
 
     window_->property_->SetPersistentId(1);
     window_->state_ = WindowState::STATE_CREATED;
-    window_->UpdateFocus(true);
+    auto info = sptr<FocusNotifyInfo>::MakeSptr();
+    info->isSyncNotify_ = false;
+    window_->UpdateFocus(info, true);
     ret = window_->IsFocused();
     ASSERT_EQ(ret, true);
     GTEST_LOG_(INFO) << "WindowSessionImplTest: IsFocused end";
@@ -1492,6 +1497,102 @@ HWTEST_F(WindowSessionImplTest3, UpdateSubWindowInfo, TestSize.Level1)
     EXPECT_EQ(subWindow->context_, nullptr);
     EXPECT_EQ(WMError::WM_OK, subWindow->Destroy(true));
     EXPECT_EQ(WMError::WM_OK, window->Destroy(true));
+}
+
+/**
+ * @tc.name: RegisterFreeWindowModeChangeListener
+ * @tc.desc: RegisterFreeWindowModeChangeListener Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest3, RegisterFreeWindowModeChangeListener, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("freeWindow1");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(1);
+    sptr<IFreeWindowModeChangeListener> listener = sptr<IFreeWindowModeChangeListener>::MakeSptr();
+    auto ret = window->RegisterFreeWindowModeChangeListener(listener);
+    window->NotifyFreeWindowModeChange(true);
+    EXPECT_EQ(WMError::WM_OK, ret);
+ 
+    listener = nullptr;
+    window->NotifyFreeWindowModeChange(true);
+    ret = window->RegisterFreeWindowModeChangeListener(listener);
+    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    window->Destroy();
+}
+ 
+/**
+ * @tc.name: UnregisterFreeWindowModeChangeListener
+ * @tc.desc: UnregisterFreeWindowModeChangeListener Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest3, UnregisterFreeWindowModeChangeListener, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("freeWindow2");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(2);
+    sptr<IFreeWindowModeChangeListener> listener = sptr<IFreeWindowModeChangeListener>::MakeSptr();
+    auto ret = window->RegisterFreeWindowModeChangeListener(listener);
+    EXPECT_EQ(WMError::WM_OK, ret);
+ 
+    auto ret1 = window->UnregisterFreeWindowModeChangeListener((listener));
+    EXPECT_EQ(WMError::WM_OK, ret1);
+    window->Destroy();
+}
+
+/**
+ * @tc.name: SwitchSystemWindow
+ * @tc.desc: SwitchSystemWindow
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest3, SwitchSystemWindow, Function | SmallTest | Level1)
+{
+    window_ = GetTestWindowImpl("GetUIContentWithId");
+    ASSERT_NE(window_, nullptr);
+    window_->windowSessionMap_.clear();
+    sptr<WindowOption> sysOption = sptr<WindowOption>::MakeSptr();
+    sysOption->SetWindowName("SwitchSystemWindow");
+    sysOption->SetWindowType(WindowType::WINDOW_TYPE_FLOAT);
+    sptr<WindowSessionImpl> sysWindow = sptr<WindowSessionImpl>::MakeSptr(sysOption);
+    ASSERT_NE(sysWindow, nullptr);
+    ASSERT_NE(sysWindow->property_, nullptr);
+    sysWindow->property_->SetPersistentId(PERSISTENT_ID_TWO);
+    sysWindow->windowSystemConfig_.windowUIType_ = WindowUIType::PAD_WINDOW;
+    sysWindow->windowSystemConfig_.freeMultiWindowSupport_ = true;
+    sysWindow->windowSystemConfig_.isSystemDecorEnable_ = true;
+    // cover empty map
+    sysWindow->SwitchSystemWindow(false, PERSISTENT_ID_ONE);
+ 
+    std::vector<sptr<WindowSessionImpl>> vec;
+    window_->windowSessionMap_.insert(std::make_pair("SwitchSystemWindow",
+        std::make_pair(PERSISTENT_ID_ONE, sysWindow)));
+    window_->SwitchSystemWindow(true, PERSISTENT_ID_ONE);
+    EXPECT_EQ(sysWindow->windowSystemConfig_.freeMultiWindowEnable_, true);
+}
+
+/**
+ * @tc.name: NotifyUIExtHostRectChangeInGlobalDisplayListeners
+ * @tc.desc: NotifyUIExtHostRectChangeInGlobalDisplayListeners test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest3, NotifyUIExtHostRectChangeInGlobalDisplayListeners, TestSize.Level1)
+{
+    sptr<WindowSessionImpl> window = GetTestWindowImpl("NotifyUIExtHostRectChangeInGlobalDisplayListeners");
+    window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    Rect rect;
+    WindowSizeChangeReason reason = WindowSizeChangeReason::MOVE;
+    window->NotifyUIExtHostRectChangeInGlobalDisplayListeners(rect, reason);
+    window->rectChangeInGlobalDisplayUIExtListenerIds_.emplace(111);
+    ASSERT_FALSE(window->rectChangeInGlobalDisplayUIExtListenerIds_.empty());
+    window->NotifyUIExtHostRectChangeInGlobalDisplayListeners(rect, reason);
+
+    window->property_->SetWindowType(WindowType::WINDOW_TYPE_UI_EXTENSION);
+    window->NotifyUIExtHostRectChangeInGlobalDisplayListeners(rect, reason);
+    window->rectChangeInGlobalDisplayUIExtListenerIds_.clear();
+    ASSERT_TRUE(window->rectChangeInGlobalDisplayUIExtListenerIds_.empty());
+    window->NotifyUIExtHostRectChangeInGlobalDisplayListeners(rect, reason);
 }
 } // namespace
 } // namespace Rosen

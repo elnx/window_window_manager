@@ -347,23 +347,6 @@ HWTEST_F(WindowPatternSnapshotTest, SetSaveSnapshotCallback, TestSize.Level1)
 }
 
 /**
- * @tc.name: SetRemoveSnapshotCallback
- * @tc.desc: test function: SetRemoveSnapshotCallback
- * @tc.type: FUNC
- */
-HWTEST_F(WindowPatternSnapshotTest, SetRemoveSnapshotCallback, TestSize.Level1)
-{
-    std::string bundleName = "testBundleName";
-    SessionInfo info;
-    info.abilityName_ = bundleName;
-    info.bundleName_ = bundleName;
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(nullptr, sceneSession->removeSnapshotCallback_);
-    sceneSession->SetRemoveSnapshotCallback(nullptr);
-    ASSERT_NE(nullptr, sceneSession->removeSnapshotCallback_);
-}
-
-/**
  * @tc.name: SetAddSnapshotCallback
  * @tc.desc: test function: SetAddSnapshotCallback
  * @tc.type: FUNC
@@ -525,24 +508,29 @@ HWTEST_F(WindowPatternSnapshotTest, Snapshot01, TestSize.Level1)
  */
 HWTEST_F(WindowPatternSnapshotTest, Snapshot02, TestSize.Level1)
 {
-    ASSERT_NE(session_, nullptr);
+    SessionInfo info;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     int32_t persistentId = 1424;
     std::string bundleName = "testBundleName";
-    session_->scenePersistence_ = sptr<ScenePersistence>::MakeSptr(bundleName, persistentId);
-    ASSERT_NE(session_->scenePersistence_, nullptr);
+    sceneSession->scenePersistence_ = sptr<ScenePersistence>::MakeSptr(bundleName, persistentId);
+    ASSERT_NE(sceneSession->scenePersistence_, nullptr);
     struct RSSurfaceNodeConfig config;
-    session_->surfaceNode_ = RSSurfaceNode::Create(config);
-    ASSERT_NE(session_->surfaceNode_, nullptr);
-    ASSERT_EQ(nullptr, session_->Snapshot(false, 0.0f));
+    sceneSession->surfaceNode_ = RSSurfaceNode::Create(config);
+    ASSERT_NE(sceneSession->surfaceNode_, nullptr);
+    ASSERT_EQ(nullptr, sceneSession->Snapshot(false, 0.0f));
 
-    session_->bufferAvailable_ = true;
-    ASSERT_EQ(nullptr, session_->Snapshot(false, 0.0f));
+    sceneSession->bufferAvailable_ = true;
+    ASSERT_EQ(nullptr, sceneSession->Snapshot(false, 0.0f));
 
-    session_->surfaceNode_->bufferAvailable_ = true;
-    ASSERT_EQ(nullptr, session_->Snapshot(false, 0.0f));
+    sceneSession->surfaceNode_->bufferAvailable_ = true;
+    sceneSession->isPrivacyMode_ = false;
+    ASSERT_EQ(nullptr, sceneSession->Snapshot(false, 0.0f));
 
-    session_->surfaceNode_ = nullptr;
-    ASSERT_EQ(nullptr, session_->Snapshot(false, 0.0f));
+    sceneSession->isPrivacyMode_ = true;
+    ASSERT_EQ(nullptr, sceneSession->Snapshot(false, 0.0f));
+
+    sceneSession->surfaceNode_ = nullptr;
+    ASSERT_EQ(nullptr, sceneSession->Snapshot(false, 0.0f));
 }
 
 /**
@@ -585,13 +573,46 @@ HWTEST_F(WindowPatternSnapshotTest, SaveSnapshot02, TestSize.Level1)
     session_->SaveSnapshot(true);
     ASSERT_EQ(session_->snapshot_, nullptr);
 
+    session_->snapshotNeedCancel_ = false;
+    session_->SaveSnapshot(false, true, nullptr, false, LifeCycleChangeReason::QUICK_BATCH_BACKGROUND);
+    ASSERT_EQ(session_->snapshot_, nullptr);
+    session_->snapshotNeedCancel_ = true;
+    session_->SaveSnapshot(false, true, nullptr, false, LifeCycleChangeReason::QUICK_BATCH_BACKGROUND);
+    ASSERT_EQ(session_->snapshot_, nullptr);
+
     auto pixelMap = std::make_shared<Media::PixelMap>();
-    session_->SaveSnapshot(false, true, pixelMap);
+    session_->SaveSnapshot(false, true, pixelMap, true);
     ASSERT_NE(session_->snapshot_, nullptr);
 
     session_->freeMultiWindow_.store(true);
     session_->SaveSnapshot(false, true, pixelMap, false, LifeCycleChangeReason::EXPAND_TO_FOLD_SINGLE_POCKET);
     ASSERT_NE(session_->snapshot_, nullptr);
+
+    session_->systemConfig_.supportCacheLockedSessionSnapshot_ = true;
+    session_->SaveSnapshot(false, true, pixelMap, false, LifeCycleChangeReason::SCREEN_LOCK);
+    ASSERT_NE(session_->snapshot_, nullptr);
+}
+
+/**
+ * @tc.name: GetSnapshotPixelMap
+ * @tc.desc: GetSnapshotPixelMap Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowPatternSnapshotTest, ResetLockedCacheSnapshot, TestSize.Level1)
+{
+    ASSERT_NE(session_, nullptr);
+    session_->systemConfig_.supportCacheLockedSessionSnapshot_ = false;
+    session_->snapshot_ = std::make_shared<Media::PixelMap>();
+    session_->ResetLockedCacheSnapshot();
+    ASSERT_NE(session_->snapshot_, nullptr);
+
+    session_->systemConfig_.supportCacheLockedSessionSnapshot_ = true;
+    session_->ResetLockedCacheSnapshot();
+    ASSERT_EQ(session_->snapshot_, nullptr);
+
+    session_->snapshot_ = nullptr;
+    session_->ResetLockedCacheSnapshot();
+    ASSERT_EQ(session_->snapshot_, nullptr);
 }
 
 /**
@@ -694,6 +715,24 @@ HWTEST_F(WindowPatternSnapshotTest, InitSnapshotCapacity, TestSize.Level1)
     sceneSession->scenePersistence_ = sptr<ScenePersistence>::MakeSptr("bundleName", 1);
     sceneSession->InitSnapshotCapacity();
     EXPECT_EQ(sceneSession->scenePersistence_->capacity_, maxCapacity);
+}
+
+/**
+ * @tc.name: GetScreenSnapshotStatus
+ * @tc.desc: GetScreenSnapshotStatus Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowPatternSnapshotTest, GetScreenSnapshotStatus, TestSize.Level1)
+{
+    SessionInfo info;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    sceneSession->capacity_ = defaultCapacity;
+    auto ret = sceneSession->GetScreenSnapshotStatus();
+    EXPECT_EQ(ret, defaultStatus);
+
+    sceneSession->capacity_ = maxCapacity;
+    ret = sceneSession->GetScreenSnapshotStatus();
+    EXPECT_EQ(ret, WSSnapshotHelper::GetInstance()->GetScreenStatus());
 }
 
 /**
@@ -867,8 +906,8 @@ HWTEST_F(WindowPatternSnapshotTest, ClearSnapshot, TestSize.Level1)
 {
     ASSERT_NE(scenePersistence, nullptr);
     auto key = defaultStatus;
-    scenePersistence->ClearSnapshot(key);
-    EXPECT_EQ(scenePersistence->hasSnapshot_[key], true);
+    scenePersistence->ClearSnapshot();
+    EXPECT_EQ(scenePersistence->hasSnapshot_[key], false);
 }
 
 /**
@@ -887,15 +926,37 @@ HWTEST_F(WindowPatternSnapshotTest, DeleteHasSnapshot, TestSize.Level1)
     session_->SaveSnapshot(false, true, pixelMap);
 
     auto key = defaultStatus;
-    ScenePersistentStorage::Insert("Snapshot_" + std::to_string(session_->persistentId_) +
-        "_" + std::to_string(key), true, ScenePersistentStorageType::MAXIMIZE_STATE);
+    ScenePersistentStorage::Insert("Snapshot_" + session_->sessionInfo_.bundleName_ +
+        "_" + std::to_string(session_->persistentId_) + "_" + std::to_string(key),
+        0, ScenePersistentStorageType::MAXIMIZE_STATE);
     EXPECT_EQ(session_->HasSnapshot(), true);
     session_->DeleteHasSnapshot(key);
     session_->scenePersistence_ = nullptr;
     EXPECT_EQ(session_->HasSnapshot(key), false);
 
-    ScenePersistentStorage::Insert("Snapshot_" + std::to_string(session_->persistentId_),
-        true, ScenePersistentStorageType::MAXIMIZE_STATE);
+    ScenePersistentStorage::Insert("Snapshot_" + session_->sessionInfo_.bundleName_ +
+        "_" + std::to_string(session_->persistentId_), static_cast<int32_t>(WindowMode::WINDOW_MODE_FULLSCREEN),
+        ScenePersistentStorageType::MAXIMIZE_STATE);
+    session_->freeMultiWindow_.store(true);
+    session_->SaveSnapshot(false, true, pixelMap);
+    EXPECT_EQ(session_->HasSnapshot(), true);
+    session_->DeleteHasSnapshotFreeMultiWindow();
+    session_->scenePersistence_ = scenePersistence;
+    EXPECT_EQ(session_->HasSnapshot(), false);
+
+    ScenePersistentStorage::Insert("Snapshot_" + session_->sessionInfo_.bundleName_ +
+        "_" + std::to_string(session_->persistentId_), static_cast<int32_t>(WindowMode::WINDOW_MODE_SPLIT_PRIMARY),
+        ScenePersistentStorageType::MAXIMIZE_STATE);
+    session_->freeMultiWindow_.store(true);
+    session_->SaveSnapshot(false, true, pixelMap);
+    EXPECT_EQ(session_->HasSnapshot(), true);
+    session_->DeleteHasSnapshotFreeMultiWindow();
+    session_->scenePersistence_ = scenePersistence;
+    EXPECT_EQ(session_->HasSnapshot(), false);
+
+    ScenePersistentStorage::Insert("Snapshot_" + session_->sessionInfo_.bundleName_ +
+        "_" + std::to_string(session_->persistentId_), static_cast<int32_t>(WindowMode::WINDOW_MODE_SPLIT_SECONDARY),
+        ScenePersistentStorageType::MAXIMIZE_STATE);
     session_->freeMultiWindow_.store(true);
     session_->SaveSnapshot(false, true, pixelMap);
     EXPECT_EQ(session_->HasSnapshot(), true);
@@ -957,6 +1018,281 @@ HWTEST_F(WindowPatternSnapshotTest, FindClosestFormSnapshot, TestSize.Level1)
     scenePersistence->hasSnapshot_[SCREEN_EXPAND] = false;
     ret = scenePersistence->FindClosestFormSnapshot(key);
     EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.name: SetHasSnapshot
+ * @tc.desc: SetHasSnapshot Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowPatternSnapshotTest, SetHasSnapshot, TestSize.Level1)
+{
+    g_logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
+    ASSERT_NE(session_, nullptr);
+
+    session_->scenePersistence_ = nullptr;
+    session_->snapshot_ = nullptr;
+    SnapshotStatus key = defaultStatus;
+    DisplayOrientation rotate = DisplayOrientation::PORTRAIT;
+    session_->SetHasSnapshot(key, rotate);
+    EXPECT_TRUE(g_logMsg.find("SetHasSnapshot") != std::string::npos);
+
+    session_->scenePersistence_ =
+        sptr<ScenePersistence>::MakeSptr(session_->sessionInfo_.bundleName_, session_->persistentId_);
+    session_->freeMultiWindow_.store(true);
+    session_->SetHasSnapshot(key, rotate);
+    EXPECT_EQ(session_->scenePersistence_->hasSnapshotFreeMultiWindow_, true);
+
+    session_->freeMultiWindow_.store(false);
+    session_->SetHasSnapshot(key, rotate);
+    EXPECT_EQ(session_->scenePersistence_->hasSnapshot_[key], true);
+}
+
+/**
+ * @tc.name: CheckSurfaceNodeForSnapshot
+ * @tc.desc: CheckSurfaceNodeForSnapshot Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowPatternSnapshotTest, CheckSurfaceNodeForSnapshot, TestSize.Level1)
+{
+    ASSERT_NE(session_, nullptr);
+    session_->scenePersistence_ = nullptr;
+    session_->surfaceNode_ = nullptr;
+    EXPECT_EQ(session_->CheckSurfaceNodeForSnapshot(session_->surfaceNode_), false);
+
+    int32_t persistentId = 1424;
+    std::string bundleName = "testBundleName";
+    session_->scenePersistence_ = sptr<ScenePersistence>::MakeSptr(bundleName, persistentId);
+    EXPECT_EQ(session_->CheckSurfaceNodeForSnapshot(session_->surfaceNode_), false);
+
+    struct RSSurfaceNodeConfig config;
+    session_->surfaceNode_ = RSSurfaceNode::Create(config);
+    ASSERT_NE(session_->surfaceNode_, nullptr);
+    session_->surfaceNode_->bufferAvailable_ = false;
+    EXPECT_EQ(session_->CheckSurfaceNodeForSnapshot(session_->surfaceNode_), false);
+
+    session_->surfaceNode_->bufferAvailable_ = true;
+    EXPECT_EQ(session_->CheckSurfaceNodeForSnapshot(session_->surfaceNode_), true);
+
+    ScenePersistentStorage::InitDir("/data/Snapshot");
+    ScenePersistentStorage::Insert("SetImageForRecent_" + std::to_string(session_->persistentId_),
+        0, ScenePersistentStorageType::MAXIMIZE_STATE);
+    EXPECT_EQ(session_->CheckSurfaceNodeForSnapshot(session_->surfaceNode_), false);
+}
+
+/**
+ * @tc.name: GetNeedUseBlurSnapshot
+ * @tc.desc: GetNeedUseBlurSnapshot Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowPatternSnapshotTest, GetNeedUseBlurSnapshot, TestSize.Level1)
+{
+    SessionInfo info;
+    info.screenId_ = 0;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+
+    sceneSession->isPrivacyMode_ = false;
+    ControlInfo controlInfo = { .isNeedControl = false, .isControlRecentOnly = false };
+    sceneSession->appUseControlMap_[ControlAppType::APP_LOCK] = controlInfo;
+    EXPECT_EQ(sceneSession->GetNeedUseBlurSnapshot(), false);
+
+    sceneSession->isPrivacyMode_ = true;
+    controlInfo.isNeedControl = true;
+    sceneSession->appUseControlMap_[ControlAppType::APP_LOCK] = controlInfo;
+    EXPECT_EQ(sceneSession->GetNeedUseBlurSnapshot(), true);
+}
+
+/**
+ * @tc.name: UpdateAppLockSnapshot
+ * @tc.desc: UpdateAppLockSnapshot Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowPatternSnapshotTest, UpdateAppLockSnapshot, TestSize.Level1)
+{
+    g_logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
+    SessionInfo info;
+    info.screenId_ = 0;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ControlAppType type = ControlAppType::CONTROL_APP_TYPE_BEGIN;
+    ControlInfo controlInfo = { .isNeedControl = false, .isControlRecentOnly = false };
+    sceneSession->property_ = sptr<WindowSessionProperty>::MakeSptr();
+    sceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    sceneSession->UpdateAppLockSnapshot(type, controlInfo);
+    EXPECT_TRUE(g_logMsg.find("UpdateAppLockSnapshot") == std::string::npos);
+
+    sceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    sceneSession->UpdateAppLockSnapshot(type, controlInfo);
+    EXPECT_TRUE(g_logMsg.find("UpdateAppLockSnapshot") == std::string::npos);
+
+    type = ControlAppType::APP_LOCK;
+    sceneSession->isSnapshotBlur_.store(false);
+    sceneSession->UpdateAppLockSnapshot(type, controlInfo);
+    EXPECT_TRUE(g_logMsg.find("UpdateAppLockSnapshot") != std::string::npos);
+
+    sceneSession->state_ = SessionState::STATE_ACTIVE;
+    controlInfo.isNeedControl = true;
+    sceneSession->UpdateAppLockSnapshot(type, controlInfo);
+    EXPECT_EQ(sceneSession->isAppLockControl_.load(), true);
+
+    controlInfo.isNeedControl = false;
+    sceneSession->isSnapshotBlur_.store(true);
+    sceneSession->UpdateAppLockSnapshot(type, controlInfo);
+    EXPECT_EQ(sceneSession->isAppLockControl_.load(), false);
+
+    sceneSession->state_ = SessionState::STATE_BACKGROUND;
+    sceneSession->isPrivacyMode_ = true;
+    sceneSession->snapshotPrivacyMode_.store(true);
+    sceneSession->UpdateAppLockSnapshot(type, controlInfo);
+    EXPECT_EQ(sceneSession->isAppLockControl_.load(), false);
+
+    sceneSession->isPrivacyMode_ = true;
+    sceneSession->snapshotPrivacyMode_.store(false);
+    sceneSession->UpdateAppLockSnapshot(type, controlInfo);
+    EXPECT_EQ(sceneSession->isAppLockControl_.load(), false);
+
+    sceneSession->isPrivacyMode_ = false;
+    sceneSession->snapshotPrivacyMode_.store(true);
+    sceneSession->UpdateAppLockSnapshot(type, controlInfo);
+    EXPECT_EQ(sceneSession->isAppLockControl_.load(), false);
+
+    sceneSession->isPrivacyMode_ = false;
+    sceneSession->snapshotPrivacyMode_.store(false);
+    sceneSession->UpdateAppLockSnapshot(type, controlInfo);
+    EXPECT_EQ(sceneSession->isAppLockControl_.load(), false);
+}
+
+/**
+ * @tc.name: GetSnapshotPrivacyMode
+ * @tc.desc: GetSnapshotPrivacyMode Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowPatternSnapshotTest, GetSnapshotPrivacyMode, TestSize.Level1)
+{
+    ASSERT_NE(session_, nullptr);
+
+    session_->snapshotPrivacyMode_.store(true);
+    session_->state_ = SessionState::STATE_BACKGROUND;
+    EXPECT_EQ(session_->GetSnapshotPrivacyMode(), true);
+
+    session_->state_ = SessionState::STATE_ACTIVE;
+    EXPECT_EQ(session_->GetSnapshotPrivacyMode(), false);
+}
+
+/**
+ * @tc.name: SetImageForRecentPixelMap
+ * @tc.desc: SetImageForRecentPixelMap Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowPatternSnapshotTest, SetImageForRecentPixelMap, TestSize.Level1)
+{
+    std::shared_ptr<Media::PixelMap> pixelMap = nullptr;
+    ImageFit imageFit = ImageFit::FILL;
+    auto ret = ssm_->SetImageForRecentPixelMap(pixelMap, imageFit, 1);
+    EXPECT_EQ(ret, WMError::WM_ERROR_SYSTEM_ABNORMALLY);
+
+    SessionInfo info;
+    info.screenId_ = 0;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ssm_->sceneSessionMap_.insert({ sceneSession->GetPersistentId(), sceneSession });
+    ret = ssm_->SetImageForRecentPixelMap(pixelMap, imageFit, sceneSession->GetPersistentId());
+    EXPECT_EQ(ret, WMError::WM_ERROR_SYSTEM_ABNORMALLY);
+
+    std::string bundleName = "test";
+    int32_t persistentId = sceneSession->GetPersistentId();
+    sptr<ScenePersistence> scenePersistence = sptr<ScenePersistence>::MakeSptr(bundleName, persistentId);
+    sceneSession->scenePersistence_ = scenePersistence;
+    ret = ssm_->SetImageForRecentPixelMap(pixelMap, imageFit, sceneSession->GetPersistentId());
+    EXPECT_EQ(ret, WMError::WM_ERROR_SYSTEM_ABNORMALLY);
+
+    std::shared_ptr<AppExecFwk::AbilityInfo> abilityInfo = std::make_shared<AppExecFwk::AbilityInfo>();
+    AppExecFwk::ApplicationInfo applicationInfo;
+    applicationInfo.isSystemApp = false;
+    abilityInfo->applicationInfo = applicationInfo;
+    sceneSession->SetAbilitySessionInfo(abilityInfo);
+    ret = ssm_->SetImageForRecentPixelMap(pixelMap, imageFit, sceneSession->GetPersistentId());
+    EXPECT_EQ(ret, WMError::WM_ERROR_NOT_SYSTEM_APP);
+
+    applicationInfo.isSystemApp = true;
+    abilityInfo->applicationInfo = applicationInfo;
+    sceneSession->SetAbilitySessionInfo(abilityInfo);
+    sceneSession->state_ = SessionState::STATE_BACKGROUND;
+    ret = ssm_->SetImageForRecentPixelMap(pixelMap, imageFit, sceneSession->GetPersistentId());
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_WINDOW);
+
+    sceneSession->state_ = SessionState::STATE_ACTIVE;
+    ret = ssm_->SetImageForRecentPixelMap(pixelMap, imageFit, sceneSession->GetPersistentId());
+    EXPECT_EQ(ret, WMError::WM_ERROR_NULLPTR);
+
+    pixelMap = std::make_shared<Media::PixelMap>();
+    ret = ssm_->SetImageForRecentPixelMap(pixelMap, imageFit, sceneSession->GetPersistentId());
+    EXPECT_EQ(ret, WMError::WM_OK);
+    ssm_->sceneSessionMap_.erase(sceneSession->GetPersistentId());
+}
+
+/**
+ * @tc.name: RemoveImageForRecent
+ * @tc.desc: RemoveImageForRecent Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowPatternSnapshotTest, RemoveImageForRecent, TestSize.Level1)
+{
+    auto ret = ssm_->RemoveImageForRecent(1);
+    EXPECT_EQ(ret, WMError::WM_ERROR_SYSTEM_ABNORMALLY);
+
+    SessionInfo info;
+    info.screenId_ = 0;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ssm_->sceneSessionMap_.insert({ sceneSession->GetPersistentId(), sceneSession });
+    ret = ssm_->RemoveImageForRecent(sceneSession->GetPersistentId());
+    EXPECT_EQ(ret, WMError::WM_ERROR_SYSTEM_ABNORMALLY);
+
+    std::shared_ptr<AppExecFwk::AbilityInfo> abilityInfo = std::make_shared<AppExecFwk::AbilityInfo>();
+    AppExecFwk::ApplicationInfo applicationInfo;
+    applicationInfo.isSystemApp = false;
+    abilityInfo->applicationInfo = applicationInfo;
+    sceneSession->SetAbilitySessionInfo(abilityInfo);
+    ret = ssm_->RemoveImageForRecent(sceneSession->GetPersistentId());
+    EXPECT_EQ(ret, WMError::WM_ERROR_NOT_SYSTEM_APP);
+
+    applicationInfo.isSystemApp = true;
+    abilityInfo->applicationInfo = applicationInfo;
+    sceneSession->SetAbilitySessionInfo(abilityInfo);
+    ret = ssm_->RemoveImageForRecent(sceneSession->GetPersistentId());
+    EXPECT_EQ(ret, WMError::WM_OK);
+
+    std::string bundleName = "test";
+    int32_t persistentId = sceneSession->GetPersistentId();
+    sptr<ScenePersistence> scenePersistence = sptr<ScenePersistence>::MakeSptr(bundleName, persistentId);
+    sceneSession->scenePersistence_ = scenePersistence;
+    ret = ssm_->RemoveImageForRecent(sceneSession->GetPersistentId());
+    EXPECT_EQ(ret, WMError::WM_OK);
+    ssm_->sceneSessionMap_.erase(sceneSession->GetPersistentId());
+}
+
+/**
+ * @tc.name: NotifyAddOrRemoveSnapshotWindow
+ * @tc.desc: NotifyAddOrRemoveSnapshotWindow Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowPatternSnapshotTest, NotifyAddOrRemoveSnapshotWindow, TestSize.Level1)
+{
+    g_logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
+    SessionInfo info;
+    info.abilityName_ = "NotifyAddOrRemoveSnapshotWindow";
+    info.bundleName_ = "NotifyAddOrRemoveSnapshotWindow";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ScenePersistentStorage::InitDir("/data/Snapshot");
+
+    sceneSession->NotifyAddOrRemoveSnapshotWindow(true);
+    EXPECT_TRUE(g_logMsg.find("NotifyAddOrRemoveSnapshotWindow") == std::string::npos);
+
+    ScenePersistentStorage::Insert("SetImageForRecent_" + std::to_string(sceneSession->persistentId_),
+        0, ScenePersistentStorageType::MAXIMIZE_STATE);
+    sceneSession->NotifyAddOrRemoveSnapshotWindow(true);
+    EXPECT_TRUE(g_logMsg.find("NotifyAddOrRemoveSnapshotWindow") != std::string::npos);
 }
 } // namespace
 } // namespace Rosen

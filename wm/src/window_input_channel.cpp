@@ -67,8 +67,7 @@ __attribute__((no_sanitize("cfi"))) void WindowInputChannel::HandleKeyEvent(
         TLOGE(WmsLogTag::WMS_EVENT, "window_ is nullptr");
         return;
     }
-    WLOGFD("Receive key event, Id: %{public}u, keyCode: %{public}d",
-        window_->GetWindowId(), keyEvent->GetKeyCode());
+    WLOGFD("Receive key event, Id: %{public}u", window_->GetWindowId());
     if (window_->GetType() == WindowType::WINDOW_TYPE_DIALOG) {
         if (keyEvent->GetAgentWindowId() != keyEvent->GetTargetWindowId()) {
             window_->NotifyTouchDialogTarget();
@@ -147,7 +146,8 @@ void WindowInputChannel::HandlePointerEvent(std::shared_ptr<MMI::PointerEvent>& 
         return;
     }
 
-    if (window_->IsAnco() && !window_->IsHitTitleBar(pointerEvent)) {
+    bool isHitHotArea = window_->IsHitTitleBar(pointerEvent) || window_->IsHitHotAreas(pointerEvent);
+    if (window_->IsAnco() && !isHitHotArea) {
         ProcAncoEvent(pointerEvent);
         pointerEvent->MarkProcessed();
         return;
@@ -180,6 +180,10 @@ void WindowInputChannel::HandlePointerEvent(std::shared_ptr<MMI::PointerEvent>& 
 
 void WindowInputChannel::InjectTouchEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
 {
+    if (pointerEvent == nullptr) {
+        TLOGE(WmsLogTag::WMS_EVENT, "pointerEvent is nullptr at InjectTouchEvent");
+        return;
+    }
     if (window_ == nullptr) {
         TLOGE(WmsLogTag::WMS_EVENT, "window_ is nullptr, id:%{public}d", pointerEvent->GetId());
         return;

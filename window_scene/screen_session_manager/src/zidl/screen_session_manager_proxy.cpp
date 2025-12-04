@@ -1106,7 +1106,9 @@ ScreenId ScreenSessionManagerProxy::CreateVirtualScreen(VirtualScreenOption virt
         data.WriteUInt64Vector(virtualOption.missionIds_) &&
         data.WriteUint32(static_cast<uint32_t>(virtualOption.virtualScreenType_)) &&
         data.WriteBool(virtualOption.isSecurity_) &&
-        data.WriteUint32(static_cast<uint32_t>(virtualOption.virtualScreenFlag_));
+        data.WriteUint32(static_cast<uint32_t>(virtualOption.virtualScreenFlag_)) &&
+        data.WriteBool(virtualOption.supportsFocus_) &&
+        data.WriteBool(virtualOption.supportsInput_);
     if (virtualOption.surface_ != nullptr && virtualOption.surface_->GetProducer() != nullptr) {
         res = res &&
             data.WriteBool(true) &&
@@ -1438,8 +1440,8 @@ DMError ScreenSessionManagerProxy::MakeMirror(ScreenId mainScreenId, std::vector
     return ret;
 }
 
-DMError ScreenSessionManagerProxy::MakeMirrorForRecord(ScreenId mainScreenId,
-    std::vector<ScreenId> mirrorScreenIds, ScreenId& screenGroupId)
+DMError ScreenSessionManagerProxy::MakeMirrorForRecord(const std::vector<ScreenId>& mainScreenIds,
+    std::vector<ScreenId>& mirrorScreenIds, ScreenId& screenGroupId)
 {
     TLOGW(WmsLogTag::DMS, "SCB: ENTER");
     sptr<IRemoteObject> remote = Remote();
@@ -1455,7 +1457,7 @@ DMError ScreenSessionManagerProxy::MakeMirrorForRecord(ScreenId mainScreenId,
         TLOGE(WmsLogTag::DMS, "SCB: WriteInterfaceToken failed");
         return DMError::DM_ERROR_WRITE_INTERFACE_TOKEN_FAILED;
     }
-    bool res = data.WriteUint64(static_cast<uint64_t>(mainScreenId)) &&
+    bool res = data.WriteUInt64Vector(mainScreenIds) &&
         data.WriteUInt64Vector(mirrorScreenIds);
     if (!res) {
         TLOGE(WmsLogTag::DMS, "SCB: data write failed");
@@ -2118,6 +2120,53 @@ DMError ScreenSessionManagerProxy::GetScreenSupportedColorGamuts(ScreenId screen
     return ret;
 }
 
+DMError ScreenSessionManagerProxy::GetBrightnessInfo(DisplayId displayId, ScreenBrightnessInfo& brightnessInfo)
+{
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        TLOGW(WmsLogTag::DMS, "remote is nullptr");
+        return DMError::DM_ERROR_NULLPTR;
+    }
+
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        TLOGW(WmsLogTag::DMS, "WriteInterfaceToken failed");
+        return DMError::DM_ERROR_WRITE_INTERFACE_TOKEN_FAILED;
+    }
+    if (!data.WriteUint64(static_cast<uint64_t>(displayId))) {
+        TLOGW(WmsLogTag::DMS, "Write displayId failed");
+        return DMError::DM_ERROR_IPC_FAILED;
+    }
+    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_SCREEN_GET_SCREEN_BRIGHTNESS_INFO),
+        data, reply, option) != ERR_NONE) {
+        TLOGW(WmsLogTag::DMS, "SendRequest failed");
+        return DMError::DM_ERROR_IPC_FAILED;
+    }
+    int32_t ret = 0;
+    if (!reply.ReadInt32(ret)) {
+        TLOGE(WmsLogTag::DMS, "Read ret failed!");
+        return DMError::DM_ERROR_IPC_FAILED;
+    }
+    if (static_cast<DMError>(ret) != DMError::DM_OK) {
+        return static_cast<DMError>(ret);
+    }
+    if (!reply.ReadFloat(brightnessInfo.currentHeadroom)) {
+        TLOGE(WmsLogTag::DMS, "Read currentHeadroom failed!");
+        return DMError::DM_ERROR_IPC_FAILED;
+    }
+    if (!reply.ReadFloat(brightnessInfo.maxHeadroom)) {
+        TLOGE(WmsLogTag::DMS, "Read maxHeadroom failed!");
+        return DMError::DM_ERROR_IPC_FAILED;
+    }
+    if (!reply.ReadFloat(brightnessInfo.sdrNits)) {
+        TLOGE(WmsLogTag::DMS, "Read sdrNits failed!");
+        return DMError::DM_ERROR_IPC_FAILED;
+    }
+    return DMError::DM_OK;
+}
+
 DMError ScreenSessionManagerProxy::GetPhysicalScreenIds(std::vector<ScreenId>& screenIds)
 {
     sptr<IRemoteObject> remote = Remote();
@@ -2157,7 +2206,8 @@ DMError ScreenSessionManagerProxy::GetPhysicalScreenIds(std::vector<ScreenId>& s
     return ret;
 }
 
-DMError OHOS::Rosen::ScreenSessionManagerProxy::SetOrientation(ScreenId screenId, Orientation orientation)
+DMError OHOS::Rosen::ScreenSessionManagerProxy::SetOrientation(ScreenId screenId,
+    Orientation orientation, bool isFromNapi)
 {
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
@@ -2178,6 +2228,10 @@ DMError OHOS::Rosen::ScreenSessionManagerProxy::SetOrientation(ScreenId screenId
     }
     if (!data.WriteUint32(static_cast<uint32_t>(orientation))) {
         TLOGW(WmsLogTag::DMS, "Write orientation failed");
+        return DMError::DM_ERROR_IPC_FAILED;
+    }
+    if (!data.WriteBool(isFromNapi)) {
+        TLOGW(WmsLogTag::DMS, "Write isFromNapi failed");
         return DMError::DM_ERROR_IPC_FAILED;
     }
     if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_SET_ORIENTATION),
@@ -2953,7 +3007,7 @@ DMError ScreenSessionManagerProxy::GetLiveCreaseRegion(FoldCreaseRegion& region)
 }
 
 DMError ScreenSessionManagerProxy::MakeUniqueScreen(const std::vector<ScreenId>& screenIds,
-    std::vector<DisplayId>& displayIds)
+    std::vector<DisplayId>& displayIds, const UniqueScreenRotationOptions& rotationOptions)
 {
     TLOGI(WmsLogTag::DMS, "enter");
     sptr<IRemoteObject> remote = Remote();
@@ -2978,6 +3032,18 @@ DMError ScreenSessionManagerProxy::MakeUniqueScreen(const std::vector<ScreenId>&
         TLOGE(WmsLogTag::DMS, "write screens failed");
         return DMError::DM_ERROR_NULLPTR;
     }
+    if (!data.WriteBool(rotationOptions.isRotationLocked_)) {
+        TLOGE(WmsLogTag::DMS, "write isRotationLocked failed");
+        return DMError::DM_ERROR_WRITE_DATA_FAILED;
+    }
+    if (!data.WriteInt32(rotationOptions.rotation_)) {
+        TLOGE(WmsLogTag::DMS, "write rotation failed");
+        return DMError::DM_ERROR_WRITE_DATA_FAILED;
+    }
+    TLOGD(WmsLogTag::DMS,
+          "IPC Proxy sending parameters, isRotationLocked: %{public}d, rotation: %{public}d",
+          rotationOptions.isRotationLocked_, rotationOptions.rotation_);
+
     if (remote->SendRequest(
         static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_SCENE_BOARD_MAKE_UNIQUE_SCREEN),
         data, reply, option) != ERR_NONE) {
@@ -3326,7 +3392,7 @@ void ScreenSessionManagerProxy::SetScreenPrivacyState(bool hasPrivate)
     }
 }
 
-void ScreenSessionManagerProxy::SetPrivacyStateByDisplayId(DisplayId id, bool hasPrivate)
+void ScreenSessionManagerProxy::SetPrivacyStateByDisplayId(std::unordered_map<DisplayId, bool>& privacyBundleDisplayId)
 {
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
@@ -3341,13 +3407,19 @@ void ScreenSessionManagerProxy::SetPrivacyStateByDisplayId(DisplayId id, bool ha
         TLOGE(WmsLogTag::DMS, "WriteInterfaceToken failed");
         return;
     }
-    if (!data.WriteUint64(id)) {
-        TLOGE(WmsLogTag::DMS, "Write DisplayId failed");
+    if (!data.WriteUint32(privacyBundleDisplayId.size())) {
+        TLOGE(WmsLogTag::DMS, "Write privacyBundleDisplayId size failed");
         return;
     }
-    if (!data.WriteBool(hasPrivate)) {
-        TLOGE(WmsLogTag::DMS, "Write hasPrivate failed");
-        return;
+    for (const auto& iter : privacyBundleDisplayId) {
+        if (!data.WriteUint64(iter.first)) {
+            TLOGE(WmsLogTag::DMS, "Write DisplayId failed");
+            return;
+        }
+        if (!data.WriteBool(iter.second)) {
+            TLOGE(WmsLogTag::DMS, "Write hasPrivate failed");
+            return;
+        }
     }
     if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_SET_SCREENID_PRIVACY_STATE),
         data, reply, option) != ERR_NONE) {
@@ -4280,7 +4352,8 @@ std::shared_ptr<Media::PixelMap> ScreenSessionManagerProxy::GetScreenCapture(con
         return nullptr;
     }
     if (!data.WriteUint64(captureOption.displayId_) ||
-        !data.WriteBool(captureOption.isNeedNotify_) || !data.WriteBool(captureOption.isNeedPointer_)) {
+        !data.WriteBool(captureOption.isNeedNotify_) || !data.WriteBool(captureOption.isNeedPointer_) ||
+        !data.WriteUInt64Vector(captureOption.blackWindowIdList_)) {
         TLOGE(WmsLogTag::DMS, "Write displayId or isNeedNotify or isNeedPointer failed");
         return nullptr;
     }

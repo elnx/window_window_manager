@@ -502,7 +502,7 @@ HWTEST_F(WindowSessionTest, OnSessionEvent02, TestSize.Level1)
     info.bundleName_ = "testSession3";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
-    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(1, WindowType::WINDOW_TYPE_FLOAT);
+    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(sceneSession));
     ASSERT_TRUE(sceneSession->moveDragController_);
     sceneSession->moveDragController_->InitMoveDragProperty();
     WSRect targetRect = { 100, 100, 1000, 1000 };
@@ -523,7 +523,7 @@ HWTEST_F(WindowSessionTest, ConsumeMoveEvent02, TestSize.Level1)
     info.bundleName_ = "testSession3";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
-    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(1, WindowType::WINDOW_TYPE_FLOAT);
+    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(sceneSession));
     ASSERT_TRUE(sceneSession->moveDragController_);
     sceneSession->moveDragController_->InitMoveDragProperty();
     WSRect originalRect = { 100, 100, 1000, 1000 };
@@ -577,7 +577,7 @@ HWTEST_F(WindowSessionTest, ConsumeDragEvent01, TestSize.Level1)
     info.bundleName_ = "testSession3";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
-    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(1, WindowType::WINDOW_TYPE_FLOAT);
+    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(sceneSession));
     ASSERT_TRUE(sceneSession->moveDragController_);
     sceneSession->moveDragController_->InitMoveDragProperty();
     WSRect originalRect = { 100, 100, 1000, 1000 };
@@ -619,7 +619,7 @@ HWTEST_F(WindowSessionTest, ConsumeDragEvent02, TestSize.Level1)
     info.abilityName_ = "testSession1";
     info.bundleName_ = "testSession3";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(1, WindowType::WINDOW_TYPE_FLOAT);
+    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(sceneSession));
     ASSERT_TRUE(sceneSession->moveDragController_);
     sceneSession->moveDragController_->InitMoveDragProperty();
     WSRect originalRect = { 100, 100, 1000, 1000 };
@@ -683,7 +683,7 @@ HWTEST_F(WindowSessionTest, ConsumeDragEvent03, TestSize.Level1)
     info.bundleName_ = "testSession3";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
-    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(1, WindowType::WINDOW_TYPE_FLOAT);
+    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(sceneSession));
     ASSERT_TRUE(sceneSession->moveDragController_);
     sceneSession->moveDragController_->InitMoveDragProperty();
     WSRect originalRect = { 100, 100, 1000, 1000 };
@@ -744,7 +744,7 @@ HWTEST_F(WindowSessionTest, ConsumeDragEvent04, TestSize.Level1)
     info.bundleName_ = "testSession3";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
-    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(1, WindowType::WINDOW_TYPE_FLOAT);
+    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(sceneSession));
     ASSERT_TRUE(sceneSession->moveDragController_);
     sceneSession->moveDragController_->InitMoveDragProperty();
     WSRect originalRect = { 100, 100, 1000, 1000 };
@@ -1222,7 +1222,7 @@ HWTEST_F(WindowSessionTest, UpdateSessionLabel, TestSize.Level1)
     ASSERT_EQ(session_->label_, "test label");
 
     session_->label_ = "";
-    session_->UpdateSessionLabel("test label1");
+    session_->UpdateSessionLabel("");
     usleep(WAIT_SYNC_IN_NS);
     ASSERT_EQ(session_->label_, "");
 }
@@ -1765,11 +1765,13 @@ HWTEST_F(WindowSessionTest, SetExclusivelyHighlighted, TestSize.Level1)
 HWTEST_F(WindowSessionTest, UpdateHighlightStatus, TestSize.Level1)
 {
     ASSERT_NE(session_, nullptr);
-    EXPECT_EQ(session_->UpdateHighlightStatus(false, false), WSError::WS_DO_NOTHING);
+    auto info = sptr<HighlightNotifyInfo>::MakeSptr();
+    info->isSyncNotify_ = false;
+    EXPECT_EQ(session_->UpdateHighlightStatus(info, false, false), WSError::WS_DO_NOTHING);
 
-    EXPECT_EQ(session_->UpdateHighlightStatus(true, false), WSError::WS_OK);
+    EXPECT_EQ(session_->UpdateHighlightStatus(info, true, false), WSError::WS_OK);
     session_->isHighlighted_ = false;
-    EXPECT_EQ(session_->UpdateHighlightStatus(true, true), WSError::WS_OK);
+    EXPECT_EQ(session_->UpdateHighlightStatus(info, true, true), WSError::WS_OK);
 }
 
 /**
@@ -1781,14 +1783,16 @@ HWTEST_F(WindowSessionTest, NotifyHighlightChange, TestSize.Level1)
 {
     ASSERT_NE(session_, nullptr);
     session_->sessionInfo_.isSystem_ = true;
-    EXPECT_EQ(session_->NotifyHighlightChange(true), WSError::WS_ERROR_INVALID_SESSION);
+    auto info = sptr<HighlightNotifyInfo>::MakeSptr();
+    info->isSyncNotify_ = false;
+    EXPECT_EQ(session_->NotifyHighlightChange(info, true), WSError::WS_ERROR_INVALID_SESSION);
     session_->sessionInfo_.isSystem_ = false;
-    EXPECT_EQ(session_->NotifyHighlightChange(true), WSError::WS_ERROR_NULLPTR);
+    EXPECT_EQ(session_->NotifyHighlightChange(info, true), WSError::WS_ERROR_NULLPTR);
     session_->sessionStage_ = mockSessionStage_;
     session_->state_ = SessionState::STATE_CONNECT;
-    EXPECT_EQ(session_->NotifyHighlightChange(true), WSError::WS_OK);
+    EXPECT_EQ(session_->NotifyHighlightChange(info, true), WSError::WS_OK);
     session_->sessionStage_ = nullptr;
-    EXPECT_EQ(session_->NotifyHighlightChange(true), WSError::WS_ERROR_NULLPTR);
+    EXPECT_EQ(session_->NotifyHighlightChange(info, true), WSError::WS_ERROR_NULLPTR);
 }
 
 /**

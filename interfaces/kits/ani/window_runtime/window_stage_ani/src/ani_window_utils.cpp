@@ -32,6 +32,19 @@
 namespace OHOS {
 namespace Rosen {
 namespace {
+constexpr int32_t MAX_TOUCHABLE_AREAS = 10;
+ani_ref g_booleanCls {};
+ani_ref g_doubleCls {};
+ani_ref g_intCls {};
+ani_ref g_longCls {};
+
+ani_method unboxBoolean {};
+ani_method unboxDouble {};
+ani_method unboxInt {};
+ani_method unboxLong {};
+
+constexpr uint32_t ANIMATION_FOUR_PARAMS_SIZE = 4;
+const std::string INTERPOLATINGSPRING  = "interpolatingSpring";
 
 std::mutex g_aniCreatorsMutex;
 std::unordered_map<std::string, std::pair<ani_class, std::unordered_map<std::string, ani_method>>> globalAniCreators;
@@ -50,6 +63,126 @@ std::string GetHexColor(uint32_t color)
     return finalColor;
 }
 }
+
+template<typename T>
+ani_status unbox(ani_env* env, ani_object obj, T* result)
+{
+    return ANI_INVALID_TYPE;
+}
+
+template<>
+ani_status unbox<ani_double>(ani_env* env, ani_object obj, ani_double* result)
+{
+    if (g_doubleCls == nullptr) {
+        ani_class doubleCls {};
+        auto status = env->FindClass("std.core.Double", &doubleCls);
+        if (status != ANI_OK) {
+            return status;
+        }
+        status = env->GlobalReference_Create(doubleCls, &g_doubleCls);
+        if (status != ANI_OK) {
+            return status;
+        }
+        status = env->Class_FindMethod(doubleCls, "toDouble", ":d", &unboxDouble);
+        if (status != ANI_OK) {
+            return status;
+        }
+    }
+    return env->Object_CallMethod_Double(obj, unboxDouble, result);
+}
+
+template<>
+ani_status unbox<ani_boolean>(ani_env* env, ani_object obj, ani_boolean* result)
+{
+    if (g_booleanCls == nullptr) {
+        ani_class booleanCls {};
+        auto status = env->FindClass("std.core.Boolean", &booleanCls);
+        if (status != ANI_OK) {
+            return status;
+        }
+        status = env->GlobalReference_Create(booleanCls, &g_booleanCls);
+        if (status != ANI_OK) {
+            return status;
+        }
+        status = env->Class_FindMethod(booleanCls, "toBoolean", ":z", &unboxBoolean);
+        if (status != ANI_OK) {
+            return status;
+        }
+    }
+    return env->Object_CallMethod_Boolean(obj, unboxBoolean, result);
+}
+
+template<>
+ani_status unbox<ani_int>(ani_env* env, ani_object obj, ani_int* result)
+{
+    if (g_intCls == nullptr) {
+        ani_class intCls {};
+        auto status = env->FindClass("std.core.Integer", &intCls);
+        if (status != ANI_OK) {
+            return status;
+        }
+        status = env->GlobalReference_Create(intCls, &g_intCls);
+        if (status != ANI_OK) {
+            return status;
+        }
+        status = env->Class_FindMethod(intCls, "toInt", ":i", &unboxInt);
+        if (status != ANI_OK) {
+            return status;
+        }
+    }
+    return env->Object_CallMethod_Int(obj, unboxInt, result);
+}
+
+template<>
+ani_status unbox<ani_long>(ani_env* env, ani_object obj, ani_long* result)
+{
+    if (g_longCls == nullptr) {
+        ani_class longCls {};
+        auto status = env->FindClass("std.core.Long", &longCls);
+        if (status != ANI_OK) {
+            return status;
+        }
+        status = env->GlobalReference_Create(longCls, &g_longCls);
+        if (status != ANI_OK) {
+            return status;
+        }
+        status = env->Class_FindMethod(longCls, "toLong", ":l", &unboxLong);
+        if (status != ANI_OK) {
+            return status;
+        }
+    }
+    return env->Object_CallMethod_Long(obj, unboxLong, result);
+}
+
+ani_ref CreateDouble(ani_env* env, double value)
+{
+    static constexpr const char* className = "std.core.Double";
+    ani_class doubleCls {};
+    ani_status ret = env->FindClass(className, &doubleCls);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "[ANI] Find class double failed. %{public}d", ret);
+        ani_ref undefinedRef;
+        env->GetUndefined(&undefinedRef);
+        return undefinedRef;
+    }
+    ani_method ctor {};
+    ret = env->Class_FindMethod(doubleCls, "<ctor>", "d:", &ctor);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "[ANI] Find ctor method failed. %{public}d", ret);
+        ani_ref undefinedRef;
+        env->GetUndefined(&undefinedRef);
+        return undefinedRef;
+    }
+    ani_object obj {};
+    if (env->Object_New(doubleCls, ctor, &obj, static_cast<ani_double>(value)) != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "[ANI] new double object failed");
+        ani_ref undefinedRef;
+        env->GetUndefined(&undefinedRef);
+        return undefinedRef;
+    }
+    return obj;
+}
+
 ani_status AniWindowUtils::GetStdString(ani_env *env, ani_string ani_str, std::string &result)
 {
     ani_size strSize;
@@ -157,6 +290,38 @@ ani_status AniWindowUtils::GetPropertyDoubleObject(ani_env* env, const char* pro
     return ret;
 }
 
+ani_status AniWindowUtils::GetPropertyBoolObject(ani_env* env, const char* propertyName,
+    ani_object object, bool& result)
+{
+    ani_ref bool_ref;
+    ani_status ret = env->Object_GetPropertyByName_Ref(object, propertyName, &bool_ref);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Object_GetPropertyByName_Ref %{public}s Failed, ret : %{public}u",
+            propertyName, static_cast<int32_t>(ret));
+        return ret;
+    }
+    ani_boolean isUndefined;
+    ret = env->Reference_IsUndefined(bool_ref, &isUndefined);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Object_GetPropertyByName_Ref %{public}s Failed", propertyName);
+        return ret;
+    }
+    if (isUndefined) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] %{public}s is Undefined Now", propertyName);
+        return ANI_ERROR;
+    }
+
+    ani_boolean bool_value;
+    ret = env->Object_CallMethodByName_Boolean(static_cast<ani_object>(bool_ref), "unboxed", ":Z", &bool_value);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Object_GetPropertyByName_Ref %{public}s Failed", propertyName);
+        return ret;
+    }
+    result = static_cast<bool>(bool_value);
+    TLOGI(WmsLogTag::DEFAULT, "[ANI] %{public}s is: %{public}d", propertyName, result);
+    return ret;
+}
+
 ani_status AniWindowUtils::GetPropertyLongObject(ani_env* env, const char* propertyName, ani_object object,
                                                  int64_t& result)
 {
@@ -179,7 +344,6 @@ ani_status AniWindowUtils::GetPropertyLongObject(ani_env* env, const char* prope
         TLOGE(WmsLogTag::DEFAULT, "[ANI] %{public}s is Undefined Now", propertyName);
         return ANI_ERROR;
     }
-
     ani_long long_value;
     ret = env->Object_CallMethodByName_Long(static_cast<ani_object>(long_ref), "unboxed", ":J", &long_value);
     if (ret != ANI_OK) {
@@ -188,7 +352,7 @@ ani_status AniWindowUtils::GetPropertyLongObject(ani_env* env, const char* prope
         return ret;
     }
     result = static_cast<int64_t>(long_value);
-    TLOGD(WmsLogTag::DEFAULT, "[ANI] property name is %{public}s, value is:%{public}" PRIu64" ", propertyName, result);
+    TLOGD(WmsLogTag::DEFAULT, "[ANI] property name is %{public}s, value is:%{public}" PRIu64, propertyName, result);
     return ret;
 }
 
@@ -221,9 +385,9 @@ bool AniWindowUtils::GetPropertyRectObject(ani_env* env, const char* propertyNam
     int32_t width = 0;
     int32_t height = 0;
     bool ret_bool = GetIntObject(env, "left", static_cast<ani_object>(windowRect), posX);
-    ret_bool |= GetIntObject(env, "top", static_cast<ani_object>(windowRect), posY);
-    ret_bool |= GetIntObject(env, "width", static_cast<ani_object>(windowRect), width);
-    ret_bool |= GetIntObject(env, "height", static_cast<ani_object>(windowRect), height);
+    ret_bool &= GetIntObject(env, "top", static_cast<ani_object>(windowRect), posY);
+    ret_bool &= GetIntObject(env, "width", static_cast<ani_object>(windowRect), width);
+    ret_bool &= GetIntObject(env, "height", static_cast<ani_object>(windowRect), height);
     if (!ret_bool) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] GetIntObject Failed");
         return false;
@@ -249,6 +413,60 @@ bool AniWindowUtils::GetIntObject(ani_env* env, const char* propertyName,
     }
     result = static_cast<int32_t>(int_value);
     return true;
+}
+
+bool AniWindowUtils::GetPropertyUIntObject(ani_env* env, const char* propertyName,
+    ani_object object, uint32_t& result)
+{
+    ani_ref uint_ref;
+    ani_status ret = env->Object_GetPropertyByName_Ref(object, propertyName, &uint_ref);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Object_GetPropertyByName_Ref %{public}s Failed, ret : %{public}u",
+            propertyName, static_cast<int32_t>(ret));
+        return false;
+    }
+    ani_boolean isUndefined;
+    if (ANI_OK != env->Reference_IsUndefined(uint_ref, &isUndefined)) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Reference_IsUndefined %{public}s Failed", propertyName);
+        return false;
+    }
+
+    if (isUndefined) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] %{public}s is Undefined Now", propertyName);
+        return false;
+    }
+
+    ani_int int_value;
+    if (ANI_OK != env->Object_CallMethodByName_Int(static_cast<ani_object>(uint_ref),
+        "intValue", nullptr, &int_value)) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Object_GetPropertyByName_Ref %{public}s Failed", propertyName);
+        return false;
+    }
+    result = static_cast<uint32_t>(int_value);
+    TLOGI(WmsLogTag::DEFAULT, "[ANI] %{public}s is: %{public}u", propertyName, result);
+    return true;
+}
+
+ani_status AniWindowUtils::GetBooleanObject(ani_env* env, ani_object boolean_object, bool& result)
+{
+    ani_boolean isUndefined;
+    ani_status isUndefinedRet = env->Reference_IsUndefined(boolean_object, &isUndefined);
+    if (ANI_OK != isUndefinedRet) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Check boolean_object isUndefined fail");
+        return isUndefinedRet;
+    }
+    if (isUndefined) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] CallMeWithOptionalBoolean is undefined");
+        return ANI_OK;
+    }
+    ani_boolean bool_value;
+    ani_status ret = env->Object_CallMethodByName_Boolean(boolean_object, "toBoolean", ":z", &bool_value);
+    if (ANI_OK != ret) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Object_CallMethodByName_Boolean Failed!");
+        return ret;
+    }
+    result = static_cast<bool>(bool_value);
+    return ret;
 }
 
 ani_status AniWindowUtils::GetDoubleObject(ani_env* env, ani_object double_object, double& result)
@@ -370,6 +588,236 @@ ani_object AniWindowUtils::CreateAniSize(ani_env* env, int32_t width, int32_t he
     return aniSize;
 }
 
+ani_object AniWindowUtils::CreateAniStatusBarProperty(ani_env* env, const SystemBarProperty& prop)
+{
+    ani_class cls;
+    if (env->FindClass("@ohos.window.window.StatusBarPropertyInternal", &cls) != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_IMMS, "[ANI] class not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_method ctor;
+    if (env->Class_FindMethod(cls, "<ctor>", nullptr, &ctor) != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_IMMS, "[ANI] ctor not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_object statusBarProperty;
+    if (env->Object_New(cls, ctor, &statusBarProperty) != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_IMMS, "[ANI] fail to new obj");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_string contentColor;
+    if (GetAniString(env, GetHexColor(prop.contentColor_), &contentColor) != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_IMMS, "[ANI] create string failed");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    CallAniMethodVoid(env, statusBarProperty, cls, "<set>contentColor", nullptr, contentColor);
+    return statusBarProperty;
+}
+
+ani_object AniWindowUtils::CreateAniWindowDensityInfo(ani_env* env, const WindowDensityInfo& info)
+{
+    ani_class cls;
+    if (env->FindClass("@ohos.window.window.WindowDensityInfoInternal", &cls) != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] class not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_method ctor;
+    if (env->Class_FindMethod(cls, "<ctor>", nullptr, &ctor) != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] ctor not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_object windowDensityInfo;
+    if (env->Object_New(cls, ctor, &windowDensityInfo) != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] fail to new obj");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    CallAniMethodVoid(env, windowDensityInfo, cls, "<set>systemDensity", nullptr,
+        static_cast<double>(info.systemDensity));
+    CallAniMethodVoid(env, windowDensityInfo, cls, "<set>defaultDensity", nullptr,
+        static_cast<double>(info.defaultDensity));
+    CallAniMethodVoid(env, windowDensityInfo, cls, "<set>customDensity", nullptr,
+        static_cast<double>(info.customDensity));
+    return windowDensityInfo;
+}
+
+ani_object AniWindowUtils::CreateAniWindowSystemBarProperties(ani_env* env,
+    const SystemBarProperty& status, const SystemBarProperty& navi)
+{
+    ani_class cls;
+    if (env->FindClass("@ohos.window.window.SystemBarPropertiesInternal", &cls) != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_IMMS, "[ANI] class not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_method ctor;
+    if (env->Class_FindMethod(cls, "<ctor>", nullptr, &ctor) != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_IMMS, "[ANI] ctor not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_object systemBarProperties;
+    if (env->Object_New(cls, ctor, &systemBarProperties) != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_IMMS, "[ANI] fail to new obj");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_string backgroundColor;
+    if (GetAniString(env, GetHexColor(status.backgroundColor_), &backgroundColor) != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_IMMS, "[ANI] create string failed");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    CallAniMethodVoid(env, systemBarProperties, cls, "<set>statusBarColor", nullptr, backgroundColor);
+    ani_string statusBarContentColor;
+    if (GetAniString(env, GetHexColor(status.contentColor_), &statusBarContentColor) != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_IMMS, "[ANI] create string failed");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    CallAniMethodVoid(env, systemBarProperties, cls, "<set>statusBarContentColor", nullptr, statusBarContentColor);
+    CallAniMethodVoid(env, systemBarProperties, cls, "<set>isStatusBarLightIcon", nullptr,
+        status.contentColor_ == SYSTEM_COLOR_WHITE);
+    ani_string navigationBarColor;
+    if (GetAniString(env, GetHexColor(navi.backgroundColor_), &navigationBarColor) != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_IMMS, "[ANI] create string failed");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    CallAniMethodVoid(env, systemBarProperties, cls, "<set>navigationBarColor", nullptr, navigationBarColor);
+    ani_string navigationBarContentColor;
+    if (GetAniString(env, GetHexColor(navi.contentColor_), &navigationBarContentColor) != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_IMMS, "[ANI] create string failed");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    CallAniMethodVoid(env, systemBarProperties, cls, "<set>navigationBarContentColor",
+        nullptr, navigationBarContentColor);
+    CallAniMethodVoid(env, systemBarProperties, cls, "<set>isNavigationBarLightIcon", nullptr,
+        navi.contentColor_ == SYSTEM_COLOR_WHITE);
+    CallAniMethodVoid(env, systemBarProperties, cls, "<set>enableStatusBarAnimation", nullptr, status.enableAnimation_);
+    CallAniMethodVoid(env, systemBarProperties, cls, "<set>enableNavigationBarAnimation", nullptr,
+        navi.enableAnimation_);
+    return systemBarProperties;
+}
+
+ani_object AniWindowUtils::CreateAniWindowLayoutInfo(ani_env* env, const WindowLayoutInfo& info)
+{
+    ani_class cls;
+    if (env->FindClass("@ohos.window.window.WindowLayoutInfoInternal", &cls) != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] class not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_method ctor;
+    if (env->Class_FindMethod(cls, "<ctor>", nullptr, &ctor) != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] ctor not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_object windowLayoutInfo;
+    if (env->Object_New(cls, ctor, &windowLayoutInfo) != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] fail to new obj");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    CallAniMethodVoid(env, windowLayoutInfo, cls, "<set>windowRect", nullptr, CreateAniRect(env, info.rect));
+    return windowLayoutInfo;
+}
+
+ani_object AniWindowUtils::CreateAniWindowLayoutInfoArray(ani_env* env,
+    const std::vector<sptr<WindowLayoutInfo>>& infos)
+{
+    ani_class cls;
+    if (env->FindClass("@ohos.window.window.WindowLayoutInfoInternal", &cls) != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] class not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_array_ref windowLayoutInfoArray = nullptr;
+    if (env->Array_New_Ref(cls, infos.size(), CreateAniUndefined(env), &windowLayoutInfoArray) != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] create array failed");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    for (size_t i = 0; i < infos.size(); i++) {
+        if (env->Array_Set_Ref(windowLayoutInfoArray, i, CreateAniWindowLayoutInfo(env, *infos[i])) != ANI_OK) {
+            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] create windowLayoutInfoArray failed");
+            return AniWindowUtils::CreateAniUndefined(env);
+        }
+    }
+    return windowLayoutInfoArray;
+}
+
+ani_object AniWindowUtils::CreateAniWindowInfo(ani_env* env, const WindowVisibilityInfo& info)
+{
+    ani_class cls;
+    if (env->FindClass("@ohos.window.window.WindowInfoInternal", &cls) != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] class not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_method ctor;
+    if (env->Class_FindMethod(cls, "<ctor>", nullptr, &ctor) != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] ctor not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_object windowInfo;
+    if (env->Object_New(cls, ctor, &windowInfo) != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] fail to new obj");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    CallAniMethodVoid(env, windowInfo, cls, "<set>rect", nullptr, CreateAniRect(env, info.GetRect()));
+    CallAniMethodVoid(env, windowInfo, cls, "<set>globalDisplayRect", nullptr,
+        CreateAniRect(env, info.GetGlobalDisplayRect()));
+    ani_string bundleName;
+    if (GetAniString(env, info.GetBundleName(), &bundleName) != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] create string failed");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    CallAniMethodVoid(env, windowInfo, cls, "<set>bundleName", nullptr, bundleName);
+    ani_string abilityName;
+    if (GetAniString(env, info.GetAbilityName(), &abilityName) != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] create string failed");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    CallAniMethodVoid(env, windowInfo, cls, "<set>abilityName", nullptr, abilityName);
+    CallAniMethodVoid(env, windowInfo, cls, "<set>windowId", nullptr, info.GetWindowId());
+    env->Object_SetFieldByName_Int(windowInfo, "windowStatusTypeInternal", ani_int(info.GetWindowStatus()));
+    env->Object_SetFieldByName_Boolean(windowInfo, "isFocusedInternal", ani_boolean(info.IsFocused()));
+    return windowInfo;
+}
+
+ani_object AniWindowUtils::CreateAniWindowInfoArray(ani_env* env,
+    const std::vector<sptr<WindowVisibilityInfo>>& infos)
+{
+    ani_class cls;
+    if (env->FindClass("@ohos.window.window.WindowInfoInternal", &cls) != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] class not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_array_ref windowInfoArray = nullptr;
+    if (env->Array_New_Ref(cls, infos.size(), CreateAniUndefined(env), &windowInfoArray) != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] create array failed");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    for (size_t i = 0; i < infos.size(); i++) {
+        if (env->Array_Set_Ref(windowInfoArray, i, CreateAniWindowInfo(env, *infos[i])) != ANI_OK) {
+            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] CreateAniWindowInfo failed");
+            return AniWindowUtils::CreateAniUndefined(env);
+        }
+    }
+    return windowInfoArray;
+}
+
+ani_object AniWindowUtils::CreateAniWindowArray(ani_env* env, std::vector<ani_ref>& windows)
+{
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    ani_array_ref windowArray = nullptr;
+    ani_class windowCls;
+    if (env->FindClass("@ohos.window.window.WindowInternal", &windowCls) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    if (env->Array_New_Ref(windowCls, windows.size(), CreateAniUndefined(env), &windowArray) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] create array fail");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    for (size_t i = 0; i < windows.size(); i++) {
+        if (env->Array_Set_Ref(windowArray, i, windows[i]) != ANI_OK) {
+            TLOGE(WmsLogTag::DEFAULT, "[ANI] set window array failed");
+            return AniWindowUtils::CreateAniUndefined(env);
+        }
+    }
+    return windowArray;
+}
+
 ani_object AniWindowUtils::CreateAniRect(ani_env* env, const Rect& rect)
 {
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
@@ -421,6 +869,21 @@ ani_object AniWindowUtils::CreateAniWindowLimits(ani_env* env, const WindowLimit
         TLOGE(WmsLogTag::DEFAULT, "[ANI] fail to create new obj");
         return AniWindowUtils::CreateAniUndefined(env);
     }
+    ani_enum pixelUnit;
+    ret = env->FindEnum("L@ohos/window/window/PixelUnit;", &pixelUnit);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] fail to FindEnum");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+
+    ani_enum_item pixelUnitItem;
+    
+    std::string itemName = GetPixelUnitString(windowLimits.pixelUnit_);
+    ret = env->Enum_GetEnumItemByName(pixelUnit, itemName.c_str(), &pixelUnitItem);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Enum_GetEnumItemByName failed");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
 
     CallAniMethodVoid(env, aniLimits, aniClass, "<set>maxWidth", nullptr,
         CreateBaseTypeObject<int>(env, windowLimits.maxWidth_));
@@ -430,10 +893,12 @@ ani_object AniWindowUtils::CreateAniWindowLimits(ani_env* env, const WindowLimit
         CreateBaseTypeObject<int>(env, windowLimits.minWidth_));
     CallAniMethodVoid(env, aniLimits, aniClass, "<set>minHeight", nullptr,
         CreateBaseTypeObject<int>(env, windowLimits.minHeight_));
+    CallAniMethodVoid(env, aniLimits, aniClass, "<set>pixelUnit", nullptr, pixelUnitItem);
     return aniLimits;
 }
 
-ani_object AniWindowUtils::CreateAniAvoidArea(ani_env* env, const AvoidArea& avoidArea, AvoidAreaType type)
+ani_object AniWindowUtils::CreateAniAvoidArea(ani_env* env, const AvoidArea& avoidArea,
+    AvoidAreaType type, bool useActualVisibility)
 {
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     ani_class aniClass;
@@ -454,8 +919,13 @@ ani_object AniWindowUtils::CreateAniAvoidArea(ani_env* env, const AvoidArea& avo
         TLOGE(WmsLogTag::DEFAULT, "[ANI] fail to new obj");
         return AniWindowUtils::CreateAniUndefined(env);
     }
-    CallAniMethodVoid(env, aniAvoidArea, aniClass, "<set>visible", nullptr,
-        ani_boolean(type != AvoidAreaType::TYPE_CUTOUT));
+    if (useActualVisibility) {
+        CallAniMethodVoid(env, aniAvoidArea, aniClass, "<set>visible", nullptr,
+            ani_boolean(!avoidArea.isEmptyAvoidArea()));
+    } else {
+        CallAniMethodVoid(env, aniAvoidArea, aniClass, "<set>visible", nullptr,
+            ani_boolean(type != AvoidAreaType::TYPE_CUTOUT));
+    }
     CallAniMethodVoid(env, aniAvoidArea, aniClass, "<set>leftRect", nullptr,
         CreateAniRect(env, avoidArea.leftRect_));
     CallAniMethodVoid(env, aniAvoidArea, aniClass, "<set>topRect", nullptr,
@@ -465,6 +935,168 @@ ani_object AniWindowUtils::CreateAniAvoidArea(ani_env* env, const AvoidArea& avo
     CallAniMethodVoid(env, aniAvoidArea, aniClass, "<set>bottomRect", nullptr,
         CreateAniRect(env, avoidArea.bottomRect_));
     return aniAvoidArea;
+}
+
+ani_object AniWindowUtils::CreateAniTitleButtonRect(ani_env* env, const TitleButtonRect& rect)
+{
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    ani_class aniClass;
+    ani_status ret = env->FindClass("@ohos.window.window.TitleButtonRectInternal", &aniClass);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_method aniCtor;
+    ret = env->Class_FindMethod(aniClass, "<ctor>", nullptr, &aniCtor);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] ctor not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_object aniRect;
+    ret = env->Object_New(aniClass, aniCtor, &aniRect);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] fail to new obj");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    CallAniMethodVoid(env, aniRect, aniClass, "<set>right", nullptr, ani_int(rect.posX_));
+    CallAniMethodVoid(env, aniRect, aniClass, "<set>top", nullptr, ani_int(rect.posY_));
+    CallAniMethodVoid(env, aniRect, aniClass, "<set>width", nullptr, ani_int(rect.width_));
+    CallAniMethodVoid(env, aniRect, aniClass, "<set>height", nullptr, ani_int(rect.height_));
+    return aniRect;
+}
+ 
+ani_object AniWindowUtils::CreateAniDecorButtonStyle(ani_env* env, const DecorButtonStyle& style)
+{
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    ani_class aniClass;
+    ani_status ret = env->FindClass("@ohos.window.window.DecorButtonStyleInternal", &aniClass);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_method aniCtor;
+    ret = env->Class_FindMethod(aniClass, "<ctor>", nullptr, &aniCtor);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] ctor not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_object aniStyle;
+    ret = env->Object_New(aniClass, aniCtor, &aniStyle);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] fail to new obj");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_enum aniColorModeType;
+    ret = env->FindEnum("@ohos.app.ability.ConfigurationConstant.ConfigurationConstant.ColorMode", &aniColorModeType);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] failed to FindEnum");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    std::string itemName = "COLOR_MODE_NOT_SET";
+    if (style.colorMode == LIGHT_COLOR_MODE) {
+        itemName = "COLOR_MODE_DARK";
+    } else if (style.colorMode == DARK_COLOR_MODE) {
+        itemName = "COLOR_MODE_LIGHT";
+    }
+    ani_enum_item aniColorMode;
+    ret = env->Enum_GetEnumItemByName(aniColorModeType, itemName.c_str(), &aniColorMode);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Enum_GetEnumItemByName failed");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    CallAniMethodVoid(env, aniStyle, aniClass, "<set>colorMode", nullptr, aniColorMode);
+    SetOptionalFieldInt(env, aniStyle, aniClass, "<set>buttonBackgroundSize", ani_int(style.buttonBackgroundSize));
+    SetOptionalFieldInt(env, aniStyle, aniClass, "<set>spacingBetweenButtons", ani_int(style.spacingBetweenButtons));
+    SetOptionalFieldInt(env, aniStyle, aniClass, "<set>closeButtonRightMargin", ani_int(style.closeButtonRightMargin));
+    SetOptionalFieldInt(env, aniStyle, aniClass, "<set>buttonIconSize", ani_int(style.buttonIconSize));
+    SetOptionalFieldInt(env, aniStyle, aniClass, "<set>buttonBackgroundCornerRadius",
+        ani_int(style.buttonBackgroundCornerRadius));
+    return aniStyle;
+}
+ 
+ani_status AniWindowUtils::SetOptionalFieldInt(ani_env* env, ani_object obj,
+    ani_class cls, const char* method, ani_int aniInt)
+{
+    ani_class aniIntClass {};
+    ani_status ret = env->FindClass("std.core.Int", &aniIntClass);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_DECOR, "[ANI] class not found");
+        return ret;
+    }
+    ani_method aniCtor {};
+    ret = env->Class_FindMethod(aniIntClass, "<ctor>", "i:", &aniCtor);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_DECOR, "[ANI] ctor not found");
+        return ret;
+    }
+    ani_object intObj {};
+    if (env->Object_New(aniIntClass, aniCtor, &intObj, aniInt) != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_DECOR, "[ANI] fail to new obj: %{public}s", method);
+        return ret;
+    }
+    return CallAniMethodVoid(env, obj, cls, method, nullptr, intObj);
+}
+ 
+bool AniWindowUtils::SetDecorButtonStyleFromAni(ani_env* env, DecorButtonStyle& decorButtonStyle,
+                                                const ani_object& decorStyle)
+{
+    bool hasParam = false;
+    hasParam |= GetColorMode(env, decorStyle, decorButtonStyle.colorMode);
+    hasParam |= GetPropertyUIntObject(env, "buttonBackgroundSize", decorStyle, decorButtonStyle.buttonBackgroundSize);
+    hasParam |= GetPropertyUIntObject(env, "spacingBetweenButtons",
+        decorStyle, decorButtonStyle.spacingBetweenButtons);
+    hasParam |= GetPropertyUIntObject(env, "closeButtonRightMargin",
+        decorStyle, decorButtonStyle.closeButtonRightMargin);
+    hasParam |= GetPropertyUIntObject(env, "buttonIconSize", decorStyle, decorButtonStyle.buttonIconSize);
+    hasParam |= GetPropertyUIntObject(env, "buttonBackgroundCornerRadius",
+        decorStyle, decorButtonStyle.buttonBackgroundCornerRadius);
+    return hasParam;
+}
+ 
+bool AniWindowUtils::GetColorMode(ani_env* env, const ani_object& decorStyle, int32_t& colorMode)
+{
+    ani_ref colorModeRef;
+    ani_status ret = env->Object_GetPropertyByName_Ref(decorStyle, "colorMode", &colorModeRef);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Object_GetPropertyByName_Ref colorMode Failed, ret : %{public}u",
+            static_cast<int32_t>(ret));
+        return false;
+    }
+    ani_boolean isUndefined;
+    if (ANI_OK != env->Reference_IsUndefined(colorModeRef, &isUndefined)) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Reference_IsUndefined colorMode Failed");
+        return false;
+    }
+    if (isUndefined) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] colorMode is Undefined Now");
+        return false;
+    }
+ 
+    ani_int colorModeValue;
+    if (ANI_OK != env->EnumItem_GetValue_Int(static_cast<ani_enum_item>(colorModeRef), &colorModeValue)) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Object_GetPropertyByName_Ref colorMode Failed");
+        return false;
+    }
+    colorMode = static_cast<int32_t>(colorModeValue);
+    return true;
+}
+
+ani_object AniWindowUtils::CreateAniWindowsArray(ani_env* env, std::vector<ani_ref>& windows)
+{
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    ani_array windowArray = nullptr;
+
+    if (env->Array_New(windows.size(), CreateAniUndefined(env), &windowArray) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] create array fail");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    for (size_t i = 0; i < windows.size(); i++) {
+        if (env->Array_Set(windowArray, i, windows[i]) != ANI_OK) {
+            TLOGE(WmsLogTag::DEFAULT, "[ANI] set window array failed");
+            return AniWindowUtils::CreateAniUndefined(env);
+        }
+    }
+    return windowArray;
 }
 
 ani_object AniWindowUtils::CreateAniSystemBarTintState(ani_env* env, DisplayId displayId,
@@ -545,6 +1177,54 @@ ani_object AniWindowUtils::CreateAniSystemBarRegionTint(ani_env* env, const Syst
     CallAniMethodVoid(env, regionTint, regionTintCls, "<set>contentColor", nullptr, contentColor);
     CallAniMethodVoid(env, regionTint, regionTintCls, "<set>region", nullptr, CreateAniRect(env, tint.region_));
     return regionTint;
+}
+
+ani_object AniWindowUtils::CreateAniFrameMetrics(ani_env* env, const FrameMetrics& metrics)
+{
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "[ANI]");
+    ani_class aniClass;
+    ani_status ret = env->FindClass("L@ohos/window/window/FrameMetricsInternal;", &aniClass);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] class not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_method aniCtor;
+    ret = env->Class_FindMethod(aniClass, "<ctor>", nullptr, &aniCtor);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] ctor not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_object frameMetrics;
+    ret = env->Object_New(aniClass, aniCtor, &frameMetrics);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] failed to new obj");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ret = CallAniMethodVoid(env, frameMetrics, aniClass, "<set>firstDrawFrame", nullptr,
+        CreateOptionalBool(env, static_cast<ani_boolean>(metrics.firstDrawFrame_)));
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] failed to set firstDrawFrame");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ret = CallAniMethodVoid(env, frameMetrics, aniClass, "<set>inputHandlingDuration", nullptr,
+        ani_long(metrics.inputHandlingDuration_));
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] failed to set inputHandlingDuration");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ret = CallAniMethodVoid(env, frameMetrics, aniClass, "<set>layoutMeasureDuration", nullptr,
+        ani_long(metrics.layoutMeasureDuration_));
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] failed to set layoutMeasureDuration");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ret = CallAniMethodVoid(env, frameMetrics, aniClass, "<set>vsyncTimestamp", nullptr,
+        ani_long(metrics.vsyncTimestamp_));
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] failed to set vsyncTimestamp");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    return frameMetrics;
 }
 
 ani_object AniWindowUtils::CreateAniRotationChangeInfo(ani_env* env, const RotationChangeInfo& info)
@@ -649,10 +1329,144 @@ ani_object AniWindowUtils::CreateAniKeyboardInfo(ani_env* env, const KeyboardPan
         TLOGE(WmsLogTag::WMS_KEYBOARD, "[ANI] failed to new obj");
         return AniWindowUtils::CreateAniUndefined(env);
     }
-    CallAniMethodVoid(env, keyboardInfo, aniClass, "<set>beginRect", nullptr,
+    ret = CallAniMethodVoid(env, keyboardInfo, aniClass, "<set>beginRect", nullptr,
         CreateAniRect(env, keyboardPanelInfo.beginRect_));
-    CallAniMethodVoid(env, keyboardInfo, aniClass, "<set>endRect", nullptr,
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "[ANI] failed to set beginRect");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ret = CallAniMethodVoid(env, keyboardInfo, aniClass, "<set>endRect", nullptr,
         CreateAniRect(env, keyboardPanelInfo.endRect_));
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "[ANI] failed to set endRect");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    return keyboardInfo;
+}
+
+ani_object AniWindowUtils::CreateAniAnimationConfig(ani_env* env, const KeyboardAnimationCurve& curve)
+{
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "[ANI]");
+    ani_class aniClass;
+    ani_status ret = env->FindClass("L@ohos/window/window/WindowAnimationConfigInternal;", &aniClass);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "[ANI] class not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_method aniCtor;
+    ret = env->Class_FindMethod(aniClass, "<ctor>", nullptr, &aniCtor);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "[ANI] ctor not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_object aniConfig;
+    ret = env->Object_New(aniClass, aniCtor, &aniConfig);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "[ANI] fail to new obj");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    if (curve.curveType_ == INTERPOLATINGSPRING) {
+        ani_enum aniAnimationCurveType;
+        ret = env->FindEnum("@ohos.window.window.WindowAnimationCurve", &aniAnimationCurveType);
+        if (ret != ANI_OK) {
+            TLOGE(WmsLogTag::WMS_KEYBOARD, "[ANI] Find enum animationType failed");
+            return AniWindowUtils::CreateAniUndefined(env);
+        }
+        ani_enum_item animationCurveTypeItem;
+        std::string itemName = "INTERPOLATION_SPRING";
+        ret = env->Enum_GetEnumItemByName(aniAnimationCurveType, itemName.c_str(), &animationCurveTypeItem);
+        if (ret != ANI_OK) {
+            TLOGE(WmsLogTag::WMS_KEYBOARD, "[ANI] Get enum item %{public}s failed. ret: %{public}d",
+                itemName.c_str(), ret);
+            return AniWindowUtils::CreateAniUndefined(env);
+        }
+        ret = CallAniMethodVoid(env, aniConfig, aniClass, "<set>curve", nullptr, animationCurveTypeItem);
+        if (ret != ANI_OK) {
+            TLOGE(WmsLogTag::WMS_KEYBOARD, "[ANI] failed to set curve");
+            return AniWindowUtils::CreateAniUndefined(env);
+        }
+    }
+
+    ret = CallAniMethodVoid(env, aniConfig, aniClass, "<set>duration", nullptr,
+        CreateBaseTypeObject(env, curve.duration_));
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "[ANI] failed to set duration");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+
+    auto paramSize = curve.curveParams_.size();
+    if (paramSize == ANIMATION_FOUR_PARAMS_SIZE) {
+        ani_array_ref params = nullptr;
+        if (env->Array_New_Ref(aniClass, ANIMATION_PARAM_SIZE, static_cast<ani_ref>(CreateAniUndefined(env)),
+            &params) != ANI_OK) {
+            TLOGE(WmsLogTag::WMS_KEYBOARD, "[ANI] create array failed");
+            return AniWindowUtils::CreateAniUndefined(env);
+        }
+        for (uint32_t i = 0; i < ANIMATION_PARAM_SIZE; ++i) {
+            if (env->Array_Set_Ref(params, i, CreateDouble(env, curve.curveParams_[i])) != ANI_OK) {
+                TLOGE(WmsLogTag::WMS_KEYBOARD, "[ANI] set params failed at %{public}d", i);
+                return AniWindowUtils::CreateAniUndefined(env);
+            }
+        }
+        ret = CallAniMethodVoid(env, aniConfig, aniClass, "<set>param", nullptr, params);
+        if (ret != ANI_OK) {
+            TLOGE(WmsLogTag::WMS_KEYBOARD, "[ANI] failed to set param");
+            return AniWindowUtils::CreateAniUndefined(env);
+        }
+    }
+    return aniConfig;
+}
+
+ani_object AniWindowUtils::CreateAniAnimationInfo(ani_env* env, const KeyboardAnimationInfo& keyboardAnimationInfo,
+    const KeyboardAnimationCurve& curve)
+{
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "[ANI]");
+    ani_class aniClass;
+    ani_status ret = env->FindClass("L@ohos/window/window/KeyboardInfoInternal;", &aniClass);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "[ANI] class not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_method aniCtor;
+    ret = env->Class_FindMethod(aniClass, "<ctor>", nullptr, &aniCtor);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "[ANI] ctor not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_object keyboardInfo;
+    ret = env->Object_New(aniClass, aniCtor, &keyboardInfo);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "[ANI] failed to new obj");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+
+    ret = CallAniMethodVoid(env, keyboardInfo, aniClass, "<set>beginRect", nullptr,
+        CreateAniRect(env, keyboardAnimationInfo.beginRect));
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "[ANI] failed to set beginRect");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+
+    ret = CallAniMethodVoid(env, keyboardInfo, aniClass, "<set>endRect", nullptr,
+        CreateAniRect(env, keyboardAnimationInfo.endRect));
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "[ANI] failed to set endRect");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+
+    ret = CallAniMethodVoid(env, keyboardInfo, aniClass, "<set>animated", nullptr,
+        CreateOptionalBool(env, static_cast<ani_boolean>(keyboardAnimationInfo.withAnimation)));
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "[ANI] failed to set animated");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+
+    ret = CallAniMethodVoid(env, keyboardInfo, aniClass, "<set>config", nullptr,
+        CreateAniAnimationConfig(env, curve));
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "[ANI] failed to set config");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
     return keyboardInfo;
 }
 
@@ -872,14 +1686,24 @@ ani_object AniWindowUtils::CreateAniPixelMapArray(ani_env* env,
         return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY);
     }
     for (size_t i = 0; i < pixelMaps.size(); i++) {
+        if (pixelMaps[i] == nullptr) {
+            auto status = env->Array_Set_Ref(pixelMapArray, i, AniWindowUtils::CreateAniUndefined(env));
+            if (status != ANI_OK) {
+                TLOGW(WmsLogTag::WMS_LIFE, "[ANI] pixelMap is nullptr, status: %{public}d", status);
+            }
+            continue;
+        }
         auto nativePixelMap = OHOS::Media::PixelMapTaiheAni::CreateEtsPixelMap(env, pixelMaps[i]);
         if (nativePixelMap == nullptr) {
-            TLOGE(WmsLogTag::WMS_LIFE, "Create native pixelmap is nullptr!");
-            return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY);
-        }
-        if (env->Array_Set_Ref(pixelMapArray, i, nativePixelMap) != ANI_OK) {
-            TLOGE(WmsLogTag::WMS_LIFE, "[ANI] create pixelMapArray failed");
-            return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY);
+            auto status = env->Array_Set_Ref(pixelMapArray, i, AniWindowUtils::CreateAniUndefined(env));
+            if (status != ANI_OK) {
+                TLOGW(WmsLogTag::WMS_LIFE, "[ANI] nativePixelMap is nullptr, status: %{public}d", status);
+            }
+        } else {
+            auto status = env->Array_Set_Ref(pixelMapArray, i, nativePixelMap);
+            if (status != ANI_OK) {
+                TLOGE(WmsLogTag::WMS_LIFE, "[ANI] set nativePixelMap failed: %{public}d", status);
+            }
         }
     }
     return pixelMapArray;
@@ -938,6 +1762,119 @@ ani_object AniWindowUtils::CreateAniMainWindowInfo(ani_env* env, const MainWindo
     CallAniMethodVoid(env, mainWindowInfo, aniClass, "<set>windowId", nullptr, ani_double(info.persistentId_));
     CallAniMethodVoid(env, mainWindowInfo, aniClass, "<set>label", nullptr, label);
     return mainWindowInfo;
+}
+
+ani_status AniWindowUtils::CheckPropertyNameUndefined(ani_env* env, const char* propertyName,
+    ani_object object, bool& result)
+{
+    if (env == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT_PC, "[ANI] env is nullptr");
+        return ANI_ERROR;
+    }
+    result = false;
+    ani_ref ref;
+    ani_status ret = env->Object_GetPropertyByName_Ref(object, propertyName, &ref);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Object_GetPropertyByName_Ref %{public}s Failed, ret : %{public}u",
+            propertyName, static_cast<int32_t>(ret));
+        return ret;
+    }
+    ani_boolean isUndefined = false;
+    ret = env->Reference_IsUndefined(ref, &isUndefined);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Object_GetPropertyByName_Ref %{public}s Failed", propertyName);
+        return ret;
+    }
+    result = isUndefined;
+    return ANI_OK;
+}
+
+bool AniWindowUtils::ParseKeyFramePolicy(ani_env* env, ani_object aniKeyFramePolicy, KeyFramePolicy& keyFramePolicy)
+{
+    if (env == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT_PC, "[ANI] env is nullptr");
+        return false;
+    }
+
+    ani_boolean enable = false;
+    if (env->Object_GetPropertyByName_Boolean(aniKeyFramePolicy, "enable", &enable) != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_LAYOUT_PC, "[ANI] Failed to convert parameter to enable");
+        return false;
+    }
+    keyFramePolicy.dragResizeType_ = enable ? DragResizeType::RESIZE_KEY_FRAME :
+        DragResizeType::RESIZE_TYPE_UNDEFINED;
+    
+    bool propertyUndefined = false;
+    int32_t distance = 0;
+    if (CheckPropertyNameUndefined(env, "distance", aniKeyFramePolicy, propertyUndefined) != ANI_OK ||
+        !propertyUndefined) {
+        if (GetPropertyIntObject(env, "distance", aniKeyFramePolicy, distance) != ANI_OK || distance < 0) {
+            TLOGE(WmsLogTag::WMS_LAYOUT_PC, "[ANI] Failed to convert parameter to distance");
+            return false;
+        }
+        keyFramePolicy.distance_ = static_cast<uint32_t>(distance);
+    }
+
+    int64_t longData = 0;
+    if (CheckPropertyNameUndefined(env, "interval", aniKeyFramePolicy, propertyUndefined) != ANI_OK ||
+        !propertyUndefined) {
+        if (GetPropertyLongObject(env, "interval", aniKeyFramePolicy, longData) != ANI_OK || longData <= 0) {
+            TLOGE(WmsLogTag::WMS_LAYOUT_PC, "[ANI] Failed to convert parameter to interval");
+            return false;
+        }
+        keyFramePolicy.interval_ = static_cast<uint32_t>(longData);
+    }
+    if (CheckPropertyNameUndefined(env, "animationDelay", aniKeyFramePolicy, propertyUndefined) != ANI_OK ||
+        !propertyUndefined) {
+        if (GetPropertyLongObject(env, "animationDelay", aniKeyFramePolicy, longData) != ANI_OK || longData < 0) {
+            TLOGE(WmsLogTag::WMS_LAYOUT_PC, "[ANI] Failed to convert parameter to animationDelay");
+            return false;
+        }
+        keyFramePolicy.animationDelay_ = static_cast<uint32_t>(longData);
+    }
+    if (CheckPropertyNameUndefined(env, "animationDuration", aniKeyFramePolicy, propertyUndefined) != ANI_OK ||
+        !propertyUndefined) {
+        if (GetPropertyLongObject(env, "animationDuration", aniKeyFramePolicy, longData) != ANI_OK || longData < 0) {
+            TLOGE(WmsLogTag::WMS_LAYOUT_PC, "[ANI] Failed to convert parameter to animationDuration");
+            return false;
+        }
+        keyFramePolicy.animationDuration_ = static_cast<uint32_t>(longData);
+    }
+    return true;
+}
+
+ani_object AniWindowUtils::CreateKeyFramePolicy(ani_env* env, const KeyFramePolicy& keyFramePolicy)
+{
+    if (env == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT_PC, "[ANI] env is nullptr");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_class aniClass;
+    if (env->FindClass("@ohos.window.window.KeyFramePolicyInternal", &aniClass) != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_LAYOUT_PC, "[ANI] class not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_method ctor;
+    if (env->Class_FindMethod(aniClass, "<ctor>", nullptr, &ctor) != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_LAYOUT_PC, "[ANI] ctor not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_object aniKeyFramePolicy;
+    if (env->Object_New(aniClass, ctor, &aniKeyFramePolicy) != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_LAYOUT_PC, "[ANI] fail to new obj");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    CallAniMethodVoid(env, aniKeyFramePolicy, aniClass, "<set>enable", nullptr,
+        ani_boolean(keyFramePolicy.enabled()));
+    CallAniMethodVoid(env, aniKeyFramePolicy, aniClass, "<set>interval", nullptr,
+        CreateBaseTypeObject<long>(env, keyFramePolicy.interval_));
+    CallAniMethodVoid(env, aniKeyFramePolicy, aniClass, "<set>distance", nullptr,
+        CreateBaseTypeObject<int>(env, keyFramePolicy.distance_));
+    CallAniMethodVoid(env, aniKeyFramePolicy, aniClass, "<set>animationDuration", nullptr,
+        CreateBaseTypeObject<long>(env, keyFramePolicy.animationDuration_));
+    CallAniMethodVoid(env, aniKeyFramePolicy, aniClass, "<set>animationDelay", nullptr,
+        CreateBaseTypeObject<long>(env, keyFramePolicy.animationDelay_));
+    return aniKeyFramePolicy;
 }
 
 void AniWindowUtils::GetWindowSnapshotConfiguration(ani_env* env, ani_object config,
@@ -1191,27 +2128,38 @@ void AniWindowUtils::UpdateSystemBarProperties(std::map<WindowType, SystemBarPro
     return;
 }
 
-bool AniWindowUtils::SetSpecificSystemBarEnabled(ani_env* env,
-                                                 std::map<WindowType,
-                                                 SystemBarProperty>& systemBarProperties,
-                                                 ani_string aniName,
-                                                 ani_boolean aniEnable,
-                                                 ani_boolean aniEnableAnimation)
+bool AniWindowUtils::GetSpecificBarStatus(ani_env* env,
+    ani_string aniName, ani_boolean aniEnable, ani_object aniAnimation,
+    WindowType& type, SystemBarProperty& systemBarProperty, SystemBarPropertyFlag& systemBarPropertyFlag)
 {
     std::string barName;
     GetStdString(env, aniName, barName);
-    bool enable = static_cast<bool>(aniEnable);
-    bool enableAnimation = static_cast<bool>(aniEnableAnimation);
-
     if (barName.compare("status") == 0) {
-        systemBarProperties[WindowType::WINDOW_TYPE_STATUS_BAR].enable_ = enable;
-        systemBarProperties[WindowType::WINDOW_TYPE_STATUS_BAR].enableAnimation_ = enableAnimation;
+        type = WindowType::WINDOW_TYPE_STATUS_BAR;
     } else if (barName.compare("navigation") == 0) {
-        systemBarProperties[WindowType::WINDOW_TYPE_NAVIGATION_BAR].enable_ = enable;
-        systemBarProperties[WindowType::WINDOW_TYPE_NAVIGATION_BAR].enableAnimation_ = enableAnimation;
+        type = WindowType::WINDOW_TYPE_NAVIGATION_BAR;
     } else if (barName.compare("navigationIndicator") == 0) {
-        systemBarProperties[WindowType::WINDOW_TYPE_NAVIGATION_INDICATOR].enable_ = enable;
-        systemBarProperties[WindowType::WINDOW_TYPE_NAVIGATION_INDICATOR].enableAnimation_ = enableAnimation;
+        type = WindowType::WINDOW_TYPE_NAVIGATION_INDICATOR;
+    } else {
+        TLOGE(WmsLogTag::WMS_IMMS, "[ANI] name is invalid");
+        return false;
+    }
+    systemBarProperty.enable_ = static_cast<bool>(aniEnable);
+    systemBarPropertyFlag.enableFlag = true;
+
+    ani_boolean isUndefined;
+    if (env->Reference_IsUndefined(aniAnimation, &isUndefined) != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_IMMS, "[ANI] check boolean_object failed");
+        return false;
+    }
+    if (!isUndefined) {
+        ani_boolean bool_value;
+        if (env->Object_CallMethodByName_Boolean(aniAnimation, "unboxed", ":z", &bool_value) != ANI_OK) {
+            TLOGE(WmsLogTag::WMS_IMMS, "[ANI] Object_CallMethodByName_Boolean failed");
+            return false;
+        }
+        systemBarProperty.enableAnimation_ = static_cast<bool>(bool_value);
+        systemBarPropertyFlag.enableAnimationFlag = true;
     }
     return true;
 }
@@ -1237,38 +2185,48 @@ void* AniWindowUtils::GetAbilityContext(ani_env *env, ani_object aniObj)
     return (void*)nativeContextLong;
 }
 
-void AniWindowUtils::GetSpecificBarStatus(sptr<Window>& window, const std::string& name,
-    std::map<WindowType, SystemBarProperty>& newSystemBarProperties,
-    std::map<WindowType, SystemBarProperty>& systemBarProperties)
+bool AniWindowUtils::ParseWindowLimits(ani_env* env, ani_object aniWindowLimits, WindowLimits& windowLimits)
 {
-    auto type = (name.compare("status") == 0) ? WindowType::WINDOW_TYPE_STATUS_BAR :
-                (name.compare("navigation") == 0) ? WindowType::WINDOW_TYPE_NAVIGATION_BAR :
-                WindowType::WINDOW_TYPE_NAVIGATION_INDICATOR;
-    auto property = window->GetSystemBarPropertyByType(type);
-    systemBarProperties[type] = property;
-    systemBarProperties[type].enable_ = newSystemBarProperties[type].enable_;
-    systemBarProperties[type].enableAnimation_ = newSystemBarProperties[type].enableAnimation_;
-    systemBarProperties[type].settingFlag_ = systemBarProperties[type].settingFlag_ |
-        SystemBarSettingFlag::ENABLE_SETTING;
-}
-
-WindowLimits AniWindowUtils::ParseWindowLimits(ani_env* env, ani_object aniWindowLimits)
-{
-    WindowLimits windowLimits;
-    
-    auto getAndAssign = [&](const char* name, uint32_t& field) {
+    auto getAndAssign = [&, where = __func__](const char* name, uint32_t& field) -> ani_status {
         int value;
         ani_status ret = AniWindowUtils::GetPropertyIntObject(env, name, aniWindowLimits, value);
         if (ret == ANI_OK) {
-            field = static_cast<uint32_t>(value);
+            if (value >= 0) {
+                field = static_cast<uint32_t>(value);
+            } else {
+                field = 0;
+                TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s: [ANI] Invalid %{public}s: %{public}d", where, name, value);
+            }
         }
+        return ret;
     };
 
-    getAndAssign("maxWidth", windowLimits.maxWidth_);
-    getAndAssign("maxHeight", windowLimits.maxHeight_);
-    getAndAssign("minWidth", windowLimits.minWidth_);
-    getAndAssign("minHeight", windowLimits.minHeight_);
-    return windowLimits;
+    auto getAndAssignUnit = [&, where = __func__](const char* name, PixelUnit& field) -> ani_status {
+        uint32_t unitValue;
+        ani_ref unitValueObject;
+        ani_boolean isUndefined;
+        ani_status ret = env->Object_GetPropertyByName_Ref(aniWindowLimits, name, &unitValueObject);
+        env->Reference_IsUndefined(unitValueObject, &isUndefined);
+        if (isUndefined) {
+            field = PixelUnit::PX;
+            return ret;
+        }
+        ret = AniWindowUtils::GetEnumValue(env, static_cast<ani_enum_item>(unitValueObject), unitValue);
+        if (ret == ANI_OK) {
+            field = static_cast<PixelUnit>(unitValue);
+        } else {
+            TLOGE(WmsLogTag::WMS_LAYOUT, "%{public}s: [ANI] GetEnumValue failed, invalid %{public}s", where, name);
+        }
+        return ret;
+    };
+    if (getAndAssign("maxWidth", windowLimits.maxWidth_) != ANI_OK ||
+        getAndAssign("maxHeight", windowLimits.maxHeight_) != ANI_OK ||
+        getAndAssign("minWidth", windowLimits.minWidth_) != ANI_OK ||
+        getAndAssign("minHeight", windowLimits.minHeight_) != ANI_OK ||
+        getAndAssignUnit("pixelUnit", windowLimits.pixelUnit_) != ANI_OK) {
+        return false;
+    }
+    return true;
 }
 
 bool AniWindowUtils::CheckParaIsUndefined(ani_env* env, ani_object para)
@@ -1280,10 +2238,49 @@ bool AniWindowUtils::CheckParaIsUndefined(ani_env* env, ani_object para)
             static_cast<int32_t>(aniRet));
         return true;
     }
-    if (isUndefined) {
-        return true;
+    return static_cast<bool>(isUndefined);
+}
+
+ani_object AniWindowUtils::CreateAniPosition(ani_env* env, const Position& position)
+{
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    ani_class aniClass;
+    ani_status ret = env->FindClass("@ohos.window.window.PositionInternal", &aniClass);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found");
+        return AniWindowUtils::CreateAniUndefined(env);
     }
-    return false;
+
+    ani_method aniCtor;
+    ret = env->Class_FindMethod(aniClass, "<ctor>", nullptr, &aniCtor);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] ctor not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+
+    ani_object aniPosition;
+    ret = env->Object_New(aniClass, aniCtor, &aniPosition);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] fail to create new obj");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+
+    CallAniMethodVoid(env, aniPosition, aniClass, "<set>x", nullptr, ani_int(position.x));
+    CallAniMethodVoid(env, aniPosition, aniClass, "<set>y", nullptr, ani_int(position.y));
+    return aniPosition;
+}
+
+std::string AniWindowUtils::GetPixelUnitString(const PixelUnit& pixelUnit)
+{
+    switch (pixelUnit) {
+        case PixelUnit::PX:
+            return "PX";
+        case PixelUnit::VP:
+            return "VP";
+        default:
+            TLOGE(WmsLogTag::WMS_LAYOUT, "[ANI] GetPixelUnitString default");
+            return "PX";
+    }
 }
 
 WmErrorCode AniWindowUtils::ToErrorCode(WMError error, WmErrorCode defaultCode)
@@ -1297,5 +2294,512 @@ WmErrorCode AniWindowUtils::ToErrorCode(WMError error, WmErrorCode defaultCode)
         static_cast<int32_t>(error), static_cast<int32_t>(defaultCode));
     return defaultCode;
 }
+
+bool AniWindowUtils::ParseWindowMask(ani_env* env, ani_array windowMaskArray,
+    std::vector<std::vector<uint32_t>>& windowMask)
+{
+    ani_size size;
+    ani_status aniRet = env->Array_GetLength(windowMaskArray, &size);
+    if (aniRet != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_PC, "[ANI]Get windowMask rows failed, ret: %{public}u", aniRet);
+        return false;
+    }
+    TLOGI(WmsLogTag::WMS_PC, "[ANI]windowMask rows: %{public}zu", size);
+    for (ani_size i = 0; i < size; i++) {
+        ani_ref innerArrayRef;
+        aniRet = env->Array_Get(windowMaskArray, i, &innerArrayRef);
+        if (aniRet != ANI_OK) {
+            TLOGE(WmsLogTag::WMS_PC, "[ANI]Get windowMask cols ref failed, ret: %{public}u", aniRet);
+            return false;
+        }
+        std::vector<uint32_t> elementArray;
+        if (!ParseWindowMaskInnerValue(env, static_cast<ani_array>(innerArrayRef), elementArray)) {
+            TLOGE(WmsLogTag::WMS_PC, "[ANI]Failed to convert parameter to window mask!");
+            return false;
+        }
+        windowMask.emplace_back(elementArray);
+    }
+    aniRet = env->GlobalReference_Delete(g_longCls);
+    if (aniRet != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_PC, "[ANI]Failed to delete g_longCls ref, ret: %{public}u", aniRet);
+    }
+    return true;
+}
+
+bool AniWindowUtils::ParseWindowMaskInnerValue(ani_env* env, ani_array innerArray,
+    std::vector<uint32_t>& elementArray)
+{
+    ani_size size;
+    ani_status aniRet = env->Array_GetLength(innerArray, &size);
+    if (aniRet != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_PC, "[ANI]Get windowMask cols failed, ret: %{public}u", aniRet);
+        return false;
+    }
+    for (ani_size i = 0; i < size; i++) {
+        ani_ref maskValueRef;
+        aniRet = env->Array_Get(innerArray, i, &maskValueRef);
+        if (aniRet != ANI_OK) {
+            TLOGE(WmsLogTag::WMS_PC, "[ANI]Get maskValueRef failed, ret: %{public}u", aniRet);
+            return false;
+        }
+        ani_long maskValue = 0;
+        aniRet = unbox(env, static_cast<ani_object>(maskValueRef), &maskValue);
+        if (aniRet != ANI_OK) {
+            TLOGE(WmsLogTag::WMS_PC, "[ANI]Get maskValue failed, ret: %{public}u", aniRet);
+            return false;
+        }
+        elementArray.emplace_back(static_cast<uint32_t>(maskValue));
+    }
+    return true;
+}
+
+WmErrorCode AniWindowUtils::ParseTouchableAreas(ani_env* env, ani_array rects, const Rect& windowRect,
+    std::vector<Rect>& touchableAreas)
+{
+    WmErrorCode errCode = WmErrorCode::WM_ERROR_INVALID_PARAM;
+    ani_size size;
+    ani_status aniRet = env->Array_GetLength(rects, &size);
+    if (aniRet != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_EVENT, "[ANI]Get rects size failed, ret: %{public}u", aniRet);
+        return errCode;
+    }
+    if (size > static_cast<ani_size>(MAX_TOUCHABLE_AREAS)) {
+        TLOGE(WmsLogTag::WMS_EVENT, "[ANI]Exceed maximum rects limit, rects size: %{public}zu", size);
+        return errCode;
+    }
+    errCode = WmErrorCode::WM_OK;
+    for (ani_size i = 0; i < size; i++) {
+        ani_ref rectRef;
+        aniRet = env->Array_Get(rects, i, &rectRef);
+        if (aniRet != ANI_OK) {
+            TLOGE(WmsLogTag::WMS_EVENT, "[ANI]Get rect ref failed, ret: %{public}u", aniRet);
+            return WmErrorCode::WM_ERROR_INVALID_PARAM;
+        }
+        Rect touchableArea;
+        if (ParseAndCheckRect(env, static_cast<ani_object>(rectRef), windowRect, touchableArea)) {
+            touchableAreas.emplace_back(touchableArea);
+        } else {
+            errCode = WmErrorCode::WM_ERROR_INVALID_PARAM;
+            break;
+        }
+    }
+    return errCode;
+}
+
+bool AniWindowUtils::ParseAndCheckRect(ani_env* env, ani_object rect, const Rect& windowRect, Rect& touchableRect)
+{
+    int32_t data = 0;
+    if (AniWindowUtils::GetIntObject(env, "left", rect, data)) {
+        touchableRect.posX_ = data;
+    } else {
+        TLOGE(WmsLogTag::WMS_EVENT, "[ANI]Failed to parse rect:left");
+        return false;
+    }
+    if (AniWindowUtils::GetIntObject(env, "top", rect, data)) {
+        touchableRect.posY_ = data;
+    } else {
+        TLOGE(WmsLogTag::WMS_EVENT, "[ANI]Failed to parse rect:top");
+        return false;
+    }
+    if (AniWindowUtils::GetIntObject(env, "width", rect, data)) {
+        touchableRect.width_ = static_cast<uint32_t>(data);
+    } else {
+        TLOGE(WmsLogTag::WMS_EVENT, "[ANI]Failed to parse rect:width");
+        return false;
+    }
+    if (AniWindowUtils::GetIntObject(env, "height", rect, data)) {
+        touchableRect.height_ = static_cast<uint32_t>(data);
+    } else {
+        TLOGE(WmsLogTag::WMS_EVENT, "[ANI]Failed to parse rect:height");
+        return false;
+    }
+    if ((touchableRect.posX_ < 0) || (touchableRect.posY_ < 0) ||
+        (touchableRect.posX_ > static_cast<int32_t>(windowRect.width_)) ||
+        (touchableRect.posY_ > static_cast<int32_t>(windowRect.height_)) ||
+        (touchableRect.width_ > (windowRect.width_ - static_cast<uint32_t>(touchableRect.posX_))) ||
+        (touchableRect.height_ > (windowRect.height_ - static_cast<uint32_t>(touchableRect.posY_)))) {
+        TLOGE(WmsLogTag::WMS_EVENT, "[ANI]Outside the window area, "
+            "touchRect:[%{public}d %{public}d %{public}u %{public}u], "
+            "windowRect:[%{public}d %{public}d %{public}u %{public}u]",
+            touchableRect.posX_, touchableRect.posY_, touchableRect.width_, touchableRect.height_,
+            windowRect.posX_, windowRect.posY_, windowRect.width_, windowRect.height_);
+        return false;
+    }
+    return true;
+}
+
+bool AniWindowUtils::IsInstanceOf(ani_env* env, ani_object obj, const char* className)
+{
+    RETURN_IF_NULL(env, false);
+    RETURN_IF_NULL(obj, false);
+    RETURN_IF_NULL(className, false);
+
+    ani_class cls;
+    ani_status ret = env->FindClass(className, &cls);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT,
+              "[ANI] Failed to find class %{public}s, ret: %{public}d",
+              className, static_cast<int32_t>(ret));
+        return false;
+    }
+
+    ani_boolean isInstance = ANI_FALSE;
+    ret = env->Object_InstanceOf(obj, cls, &isInstance);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT,
+              "[ANI] Failed to check instance of %{public}s, ret: %{public}d",
+              className, static_cast<int32_t>(ret));
+        return false;
+    }
+    return static_cast<bool>(isInstance);
+}
+
+std::vector<ani_ref> AniWindowUtils::ExtractArrayElements(ani_env* env, ani_object arrayObj)
+{
+    std::vector<ani_ref> result;
+    RETURN_IF_NULL(env, result);
+    RETURN_IF_NULL(arrayObj, result);
+
+    if (!IsInstanceOf(env, arrayObj, "escompat.Array")) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] The arrayObj is not instance of escompat.Array");
+        return result;
+    }
+
+    ani_array aniArray = static_cast<ani_array>(arrayObj);
+    ani_int length = 0;
+    ani_status ret = env->Object_GetPropertyByName_Int(aniArray, "length", &length);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Failed to get array length, ret: %{public}d", static_cast<int32_t>(ret));
+        return result;
+    }
+    for (ani_int i = 0; i < length; ++i) {
+        ani_ref element = nullptr;
+        ret = env->Array_Get(aniArray, i, &element);
+        if (ret != ANI_OK) {
+            TLOGE(WmsLogTag::DEFAULT,
+                  "[ANI] Failed to get array element at index %{public}d, ret: %{public}d",
+                  i, static_cast<int32_t>(ret));
+            continue;
+        }
+        result.push_back(element);
+    }
+    return result;
+}
+
+ani_object AniWindowUtils::CreateOptionalBool(ani_env *env, ani_boolean value)
+{
+    ani_class intClass;
+    ani_status ret = env->FindClass("std.core.Boolean", &intClass);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_method aniCtor;
+    ret = env->Class_FindMethod(intClass, "<ctor>", "z:", &aniCtor);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] ctor not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_object obj {};
+    if (env->Object_New(intClass, aniCtor, &obj, value) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Failed to allocate Boolean");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    
+    return obj;
+}
+
+ani_object AniWindowUtils::CreateOptionalInt(ani_env *env, ani_int value)
+{
+    ani_class intClass;
+    ani_status ret = env->FindClass("std.core.Int", &intClass);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_method aniCtor;
+    ret = env->Class_FindMethod(intClass, "<ctor>", "i:", &aniCtor);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] ctor not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_object obj {};
+    if (env->Object_New(intClass, aniCtor, &obj, value) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Failed to allocate Int");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    
+    return obj;
+}
+
+bool AniWindowUtils::ParseSubWindowOptions(ani_env *env, ani_object aniObject, const sptr<WindowOption>& windowOption)
+{
+    if (aniObject == nullptr || windowOption == nullptr) {
+        TLOGE(WmsLogTag::WMS_SUB, "aniObject or windowOption is null");
+        return false;
+    }
+    ani_ref titleRef;
+    env->Object_GetPropertyByName_Ref(aniObject, "title", &titleRef);
+    std::string title;
+    ani_status ret = GetStdString(env, static_cast<ani_string>(titleRef), title);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_SUB, "Failed to convert parameter to title");
+        return false;
+    }
+    ani_boolean decorEnabled = false;
+    env->Object_GetPropertyByName_Boolean(aniObject, "decorEnabled", &decorEnabled);
+
+    // optional
+    bool maximizeSupported = false;
+    GetPropertyBoolObject(env, "maximizeSupported", aniObject, maximizeSupported);
+    bool outlineEnabled = false;
+    GetPropertyBoolObject(env, "outlineEnabled", aniObject, outlineEnabled);
+    windowOption->SetSubWindowTitle(title);
+    windowOption->SetSubWindowDecorEnable(decorEnabled);
+    windowOption->SetSubWindowMaximizeSupported(maximizeSupported);
+    windowOption->SetSubWindowOutlineEnabled(outlineEnabled);
+    if (!ParseRectParam(env, aniObject, windowOption)) {
+        return false;
+    }
+    if (!ParseModalityParam(env, aniObject, windowOption)) {
+        return false;
+    }
+    return ParseZLevelParam(env, aniObject, windowOption);
+}
+
+bool AniWindowUtils::ParseRectParam(ani_env *env, ani_object aniObject, const sptr<WindowOption>& windowOption)
+{
+    if (aniObject == nullptr || windowOption == nullptr) {
+        TLOGE(WmsLogTag::WMS_SUB, "aniObject or windowOption is null");
+        return false;
+    }
+    ani_ref windowRectRef;
+    ani_status ret = env->Object_GetPropertyByName_Ref(aniObject, "windowRect", &windowRectRef);
+    ani_boolean isUndefined = false;
+    env->Reference_IsUndefined(windowRectRef, &isUndefined);
+    if (ret != ANI_OK || isUndefined) {
+        return true;
+    }
+    Rect windowRect;
+    if (!GetPropertyRectObject(env, "windowRect", aniObject, windowRect)) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "[ANI] GetPropertyRectObject failed");
+        return false;
+    }
+    
+    if (windowRect.width_ <= 0 || windowRect.height_ <= 0) {
+        TLOGE(WmsLogTag::WMS_SUB, "width or height should greater than 0!");
+        return false;
+    }
+    windowOption->SetWindowRect(windowRect);
+    TLOGI(WmsLogTag::WMS_SUB, "windowRect: %{public}s", windowRect.ToString().c_str());
+    return true;
+}
+
+bool AniWindowUtils::ParseModalityParam(ani_env *env, ani_object aniObject, const sptr<WindowOption>& windowOption)
+{
+    if (aniObject == nullptr || windowOption == nullptr) {
+        TLOGE(WmsLogTag::WMS_SUB, "aniObject or windowOption is null");
+        return false;
+    }
+    bool isModal = false;
+    GetPropertyBoolObject(env, "isModal", aniObject, isModal);
+    if (isModal) {
+        windowOption->AddWindowFlag(WindowFlag::WINDOW_FLAG_IS_MODAL);
+    }
+
+    bool isTopmost = false;
+    GetPropertyBoolObject(env, "isTopmost", aniObject, isTopmost);
+    if (!isModal && isTopmost) {
+        TLOGE(WmsLogTag::WMS_SUB, "Normal subwindow not support topmost");
+        return false;
+    }
+    windowOption->SetWindowTopmost(isTopmost);
+    
+    ani_ref modalityTypeRef;
+    ani_status ret = env->Object_GetPropertyByName_Ref(aniObject, "modalityType", &modalityTypeRef);
+    ani_boolean isUndefined = false;
+    env->Reference_IsUndefined(modalityTypeRef, &isUndefined);
+    ani_int modalityType;
+    if (ret == ANI_OK && !isUndefined &&
+        env->EnumItem_GetValue_Int(static_cast<ani_enum_item>(modalityTypeRef), &modalityType) == ANI_OK) {
+        if (!isModal) {
+            TLOGE(WmsLogTag::WMS_SUB, "Normal subwindow not support modalityType");
+            return false;
+        }
+        using T = std::underlying_type_t<ApiModalityType>;
+        T apiModalityType = static_cast<T>(modalityType);
+        if (apiModalityType >= static_cast<T>(ApiModalityType::BEGIN) &&
+            apiModalityType <= static_cast<T>(ApiModalityType::END)) {
+            auto type = JS_TO_NATIVE_MODALITY_TYPE_MAP.at(static_cast<ApiModalityType>(apiModalityType));
+            if (type == ModalityType::APPLICATION_MODALITY) {
+                windowOption->AddWindowFlag(WindowFlag::WINDOW_FLAG_IS_APPLICATION_MODAL);
+            }
+        } else {
+            TLOGE(WmsLogTag::WMS_SUB, "Failed to convert parameter to modalityType");
+            return false;
+        }
+    }
+    TLOGI(WmsLogTag::WMS_SUB, "isModal: %{public}d, isTopmost: %{public}d, WindowFlag: %{public}d",
+        isModal, isTopmost, windowOption->GetWindowFlags());
+    return true;
+}
+
+bool AniWindowUtils::ParseZLevelParam(ani_env *env, ani_object aniObject, const sptr<WindowOption>& windowOption)
+{
+    if (aniObject == nullptr || windowOption == nullptr) {
+        TLOGE(WmsLogTag::WMS_SUB, "aniObject or windowOption is null");
+        return false;
+    }
+    int zLevel = 0;
+    bool isModal = false;
+    if (GetPropertyIntObject(env, "zLevel", aniObject, zLevel) == ANI_OK) {
+        if (zLevel < MINIMUM_Z_LEVEL || zLevel > MAXIMUM_Z_LEVEL) {
+            TLOGE(WmsLogTag::WMS_SUB, "zLevel value %{public}d exceeds valid range [-10000, 10000]!", zLevel);
+            return false;
+        }
+        if (GetPropertyBoolObject(env, "isModal", aniObject, isModal) == ANI_OK) {
+            if (isModal) {
+                TLOGE(WmsLogTag::WMS_SUB, "modal window not support custom zLevel");
+                return false;
+            }
+        }
+        windowOption->SetSubWindowZLevel(zLevel);
+    }
+    TLOGI(WmsLogTag::WMS_SUB, "zLevel: %{public}d", zLevel);
+    return true;
+}
+
+bool AniWindowUtils::ParseSubWindowOption(ani_env* env, ani_object jsObject, const sptr<WindowOption>& windowOption)
+{
+    if (env == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] null env");
+        return false;
+    }
+    if (jsObject == nullptr) {
+        TLOGE(WmsLogTag::WMS_SUB, "jsObject is null");
+        return false;
+    }
+    if (windowOption == nullptr) {
+        TLOGE(WmsLogTag::WMS_SUB, "windowOption is null");
+        return false;
+    }
+    std::string title;
+    ani_ref result;
+    ani_status titleResult = env->Object_GetPropertyByName_Ref(jsObject, "title", &result);
+    if (titleResult != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_SUB, "Failed to get title");
+        return false;
+    }
+    ani_string aniResult = reinterpret_cast<ani_string>(result);
+    ani_status optionFirst = AniWindowUtils::GetStdString(env, aniResult, title);
+    if (optionFirst != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_SUB, "Failed to convert parameter to title");
+        return false;
+    }
+    ani_boolean decorEnabled;
+    auto ret = env->Object_GetPropertyByName_Boolean(jsObject, "decorEnabled", &decorEnabled);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_SUB, "Failed to convert parameter to decorEnabled");
+        return false;
+    }
+    windowOption->SetSubWindowTitle(title);
+    windowOption->SetSubWindowDecorEnable(decorEnabled);
+    if (!ParseRectParams(env, jsObject, windowOption)) {
+        return false;
+    }
+    if (!ParseModalityParams(env, jsObject, windowOption)) {
+        return false;
+    }
+    return ParseZLevelParams(env, jsObject, windowOption);
+}
+
+bool AniWindowUtils::ParseModalityParams(ani_env* env, ani_object jsObject, const sptr<WindowOption>& windowOption)
+{
+    ani_boolean isModal { false };
+    env->Object_GetPropertyByName_Boolean(jsObject, "isModal", &isModal);
+    if (isModal) {
+        windowOption->AddWindowFlag(WindowFlag::WINDOW_FLAG_IS_MODAL);
+    }
+    ani_boolean isTopmost { false };
+    env->Object_GetPropertyByName_Boolean(jsObject, "isTopmost", &isTopmost);
+    if (!isModal && isTopmost) {
+        TLOGE(WmsLogTag::WMS_SUB, "Normal subwindow not support topmost");
+        return false;
+    }
+    windowOption->SetWindowTopmost(isTopmost);
+    ani_int aniModalityType { 0 };
+    auto ret = env->Object_GetPropertyByName_Int(jsObject, "modalityType", &aniModalityType);
+    ApiModalityType apiModalityType = static_cast<ApiModalityType>(static_cast<uint32_t>(aniModalityType));
+    if (ret == ANI_OK) {
+        if (!isModal) {
+            TLOGE(WmsLogTag::WMS_SUB, "Normal subwindow not support modalityType");
+            return false;
+        }
+        using T = std::underlying_type_t<ApiModalityType>;
+        T modalityType = static_cast<T>(apiModalityType);
+        if (modalityType >= static_cast<T>(ApiModalityType::BEGIN) &&
+            modalityType <= static_cast<T>(ApiModalityType::END)) {
+            auto type = JS_TO_NATIVE_MODALITY_TYPE_MAP.at(apiModalityType);
+            if (type == ModalityType::APPLICATION_MODALITY) {
+                windowOption->AddWindowFlag(WindowFlag::WINDOW_FLAG_IS_APPLICATION_MODAL);
+            }
+        } else {
+            TLOGE(WmsLogTag::WMS_SUB, "Failed to convert parameter to modalityType");
+            return false;
+        }
+    }
+    TLOGI(WmsLogTag::WMS_SUB, "isModal: %{public}d, isTopmost: %{public}d, WindowFlag: %{public}d",
+        isModal, isTopmost, windowOption->GetWindowFlags());
+    return true;
+}
+
+bool AniWindowUtils::ParseZLevelParams(ani_env* env, ani_object jsObject, const sptr<WindowOption>& windowOption)
+{
+    ani_int zLevel { 0 };
+    ani_status ani_zLevel = env->Object_GetPropertyByName_Int(jsObject, "zLevel", &zLevel);
+    ani_boolean isModal { 0 };
+    ani_status ani_isModal = env->Object_GetPropertyByName_Boolean(jsObject, "isModal", &isModal);
+    if (ani_zLevel == ANI_OK) {
+        if (zLevel < MINIMUM_Z_LEVEL || zLevel > MAXIMUM_Z_LEVEL) {
+            TLOGE(WmsLogTag::WMS_SUB, "zLevel value %{public}d exceeds valid range [-10000, 10000]!", zLevel);
+            return false;
+        }
+        if (ani_isModal == ANI_OK) {
+            if (isModal) {
+                TLOGE(WmsLogTag::WMS_SUB, "modal window not support custom zLevel");
+                return false;
+            }
+        }
+        windowOption->SetSubWindowZLevel(zLevel);
+    }
+    TLOGI(WmsLogTag::WMS_SUB, "zLevel: %{public}d", zLevel);
+    return true;
+}
+
+bool AniWindowUtils::ParseRectParams(ani_env* env, ani_object jsObject, const sptr<WindowOption>& windowOption)
+{
+    ani_ref rectRef;
+    if (ANI_OK != env->Object_GetPropertyByName_Ref(jsObject, "windowRect", &rectRef)) {
+        TLOGE(WmsLogTag::WMS_SUB, "get windowRect fail");
+        return false;
+    }
+    ani_boolean isUndefined;
+    if (ANI_OK != env->Reference_IsUndefined(rectRef, &isUndefined) || isUndefined) {
+        TLOGI(WmsLogTag::WMS_SUB, "windowRect is undefined");
+        return true;
+    }
+    Rect windowRect;
+    if (!GetPropertyRectObject(env, "windowRect", (ani_object)rectRef, windowRect)) {
+        return false;
+    }
+    if (windowRect.width_ <= 0 || windowRect.height_ <= 0) {
+        TLOGE(WmsLogTag::WMS_SUB, "width or height should greater than 0!");
+        return false;
+    }
+    TLOGI(WmsLogTag::WMS_SUB, "windowRect: %{public}s", windowRect.ToString().c_str());
+    windowOption->SetWindowRect(windowRect);
+    return true;
+}
+
 } // namespace Rosen
 } // namespace OHOS

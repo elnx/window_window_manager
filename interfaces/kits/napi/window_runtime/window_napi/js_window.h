@@ -106,12 +106,14 @@ public:
     static napi_value SetTouchableAreas(napi_env env, napi_callback_info info);
     static napi_value SetResizeByDragEnabled(napi_env env, napi_callback_info info);
     static napi_value SetRaiseByClickEnabled(napi_env env, napi_callback_info info);
+    static napi_value SetMainWindowRaiseByClickEnabled(napi_env env, napi_callback_info info);
     static napi_value HideNonSystemFloatingWindows(napi_env env, napi_callback_info info);
     static napi_value SetWindowTouchable(napi_env env, napi_callback_info info);
     static napi_value SetTransparent(napi_env env, napi_callback_info info);
-    static napi_value SetCallingWindow(napi_env env, napi_callback_info info);
+    static napi_value ChangeCallingWindowId(napi_env env, napi_callback_info info);
     static napi_value SetPreferredOrientation(napi_env env, napi_callback_info info);
     static napi_value GetPreferredOrientation(napi_env env, napi_callback_info info);
+    static napi_value ConvertOrientationAndRotation(napi_env env, napi_callback_info info);
     static napi_value SetSnapshotSkip(napi_env env, napi_callback_info info);
     static napi_value RaiseToAppTop(napi_env env, napi_callback_info info);
     static napi_value SetAspectRatio(napi_env env, napi_callback_info info);
@@ -122,6 +124,7 @@ public:
     static napi_value RaiseMainWindowAboveTarget(napi_env env, napi_callback_info info);
     static napi_value KeepKeyboardOnFocus(napi_env env, napi_callback_info info);
     static napi_value GetWindowLimits(napi_env env, napi_callback_info info);
+    static napi_value GetWindowLimitsVP(napi_env env, napi_callback_info info);
     static napi_value SetWindowLimits(napi_env env, napi_callback_info info);
     static napi_value SetSingleFrameComposerEnabled(napi_env env, napi_callback_info info);
     static napi_value EnableLandscapeMultiWindow(napi_env env, napi_callback_info info);
@@ -171,6 +174,8 @@ public:
     static napi_value SetWaterMarkFlag(napi_env env, napi_callback_info info);
     static napi_value SetHandwritingFlag(napi_env env, napi_callback_info info);
     static napi_value SetWindowGrayScale(napi_env env, napi_callback_info info);
+    static napi_value SetRotationLocked(napi_env env, napi_callback_info info);
+    static napi_value GetRotationLocked(napi_env env, napi_callback_info info);
 
     /*
      * Sub Window
@@ -192,6 +197,7 @@ public:
     static napi_value GetWindowStatus(napi_env env, napi_callback_info info);
     static napi_value SetWindowMask(napi_env env, napi_callback_info info);
     static napi_value SetFollowParentMultiScreenPolicy(napi_env env, napi_callback_info info);
+    static napi_value IsInFreeWindowMode(napi_env env, napi_callback_info info);
 
     /*
      * Window Transition Animation For PC
@@ -241,6 +247,7 @@ public:
     static napi_value GetStatusBarProperty(napi_env env, napi_callback_info info);
     static napi_value GetAvoidArea(napi_env env, napi_callback_info info);
     static napi_value GetWindowAvoidAreaSync(napi_env env, napi_callback_info info);
+    static napi_value GetWindowAvoidAreaIgnoringVisibilitySync(napi_env env, napi_callback_info info);
     static napi_value SetSpecificSystemBarEnabled(napi_env env, napi_callback_info info);
     static napi_value SetSystemAvoidAreaEnabled(napi_env env, napi_callback_info info);
     static napi_value IsSystemAvoidAreaEnabled(napi_env env, napi_callback_info info);
@@ -250,6 +257,12 @@ public:
     static napi_value SetRelativePositionToParentWindowEnabled(napi_env env, napi_callback_info info);
     static napi_value SetFollowParentWindowLayoutEnabled(napi_env env, napi_callback_info info);
     static napi_value SetWindowShadowEnabled(napi_env env, napi_callback_info info);
+
+    /*
+     * Window Event
+     */
+    static napi_value SetReceiveDragEventEnabled(napi_env env, napi_callback_info info);
+    static napi_value IsReceiveDragEventEnabled(napi_env env, napi_callback_info info);
 
 private:
     const std::string& GetWindowName() const;
@@ -305,6 +318,7 @@ private:
     napi_value OnIsWindowShowingSync(napi_env env, napi_callback_info info);
     napi_value OnSetPreferredOrientation(napi_env env, napi_callback_info info);
     napi_value OnGetPreferredOrientation(napi_env env, napi_callback_info info);
+    napi_value OnConvertOrientationAndRotation(napi_env env, napi_callback_info info);
     napi_value OnRaiseToAppTop(napi_env env, napi_callback_info info);
     napi_value OnSetAspectRatio(napi_env env, napi_callback_info info);
     napi_value OnSetContentAspectRatio(napi_env env, napi_callback_info info);
@@ -317,6 +331,7 @@ private:
     napi_value OnKeepKeyboardOnFocus(napi_env env, napi_callback_info info);
     napi_value OnSetWindowLimits(napi_env env, napi_callback_info info);
     napi_value OnGetWindowLimits(napi_env env, napi_callback_info info);
+    napi_value OnGetWindowLimitsVP(napi_env env, napi_callback_info info);
 
     napi_value OnIsFocused(napi_env env, napi_callback_info info);
     napi_value OnRequestFocus(napi_env env, napi_callback_info info);
@@ -355,10 +370,11 @@ private:
     napi_value OnSetTouchableAreas(napi_env env, napi_callback_info info);
     napi_value OnSetResizeByDragEnabled(napi_env env, napi_callback_info info);
     napi_value OnSetRaiseByClickEnabled(napi_env env, napi_callback_info info);
+    napi_value OnSetMainWindowRaiseByClickEnabled(napi_env env, napi_callback_info info);
     napi_value OnHideNonSystemFloatingWindows(napi_env env, napi_callback_info info);
     napi_value OnSetWindowTouchable(napi_env env, napi_callback_info info);
     napi_value OnSetTransparent(napi_env env, napi_callback_info info);
-    napi_value OnSetCallingWindow(napi_env env, napi_callback_info info);
+    napi_value OnChangeCallingWindowId(napi_env env, napi_callback_info info);
     napi_value OnDump(napi_env env, napi_callback_info info);
     napi_value OnSetForbidSplitMove(napi_env env, napi_callback_info info);
     napi_value OnSnapshot(napi_env env, napi_callback_info info);
@@ -394,6 +410,8 @@ private:
     napi_value OnEnableDrag(napi_env env, napi_callback_info info);
     napi_value OnStartMoving(napi_env env, napi_callback_info info);
     napi_value OnStopMoving(napi_env env, napi_callback_info info);
+    napi_value OnSetRotationLocked(napi_env env, napi_callback_info info);
+    napi_value OnGetRotationLocked(napi_env env, napi_callback_info info);
 
     /*
      * Sub Window
@@ -415,6 +433,7 @@ private:
     napi_value OnSetWindowMask(napi_env env, napi_callback_info info);
     napi_value OnGetWindowStatus(napi_env env, napi_callback_info info);
     napi_value OnSetFollowParentMultiScreenPolicy(napi_env env, napi_callback_info info);
+    napi_value OnIsInFreeWindowMode(napi_env env, napi_callback_info info);
 
     /*
      * Window Transition Animation For PC
@@ -470,6 +489,7 @@ private:
     napi_value OnGetStatusBarPropertySync(napi_env env, napi_callback_info info);
     napi_value OnGetAvoidArea(napi_env env, napi_callback_info info);
     napi_value OnGetWindowAvoidAreaSync(napi_env env, napi_callback_info info);
+    napi_value OnGetWindowAvoidAreaIgnoringVisibilitySync(napi_env env, napi_callback_info info);
     napi_value OnSetSpecificSystemBarEnabled(napi_env env, napi_callback_info info);
     napi_value OnSetImmersiveModeEnabledState(napi_env env, napi_callback_info info);
     napi_value OnGetImmersiveModeEnabledState(napi_env env, napi_callback_info info);
@@ -479,6 +499,12 @@ private:
     napi_value OnSetFollowParentWindowLayoutEnabled(napi_env env, napi_callback_info info);
     napi_value OnSetRelativePositionToParentWindowEnabled(napi_env env, napi_callback_info info);
     napi_value OnSetWindowShadowEnabled(napi_env env, napi_callback_info info);
+
+    /*
+     * Window Event
+     */
+    napi_value OnSetReceiveDragEventEnabled(napi_env env, napi_callback_info info);
+    napi_value OnIsReceiveDragEventEnabled(napi_env env, napi_callback_info info);
 };
 }  // namespace Rosen
 }  // namespace OHOS

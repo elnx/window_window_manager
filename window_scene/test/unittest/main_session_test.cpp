@@ -58,7 +58,7 @@ void MainSessionTest::SetUp()
     info.moduleName_ = "testMainSession2";
     info.bundleName_ = "testMainSession3";
     mainSession_ = sptr<MainSession>::MakeSptr(info, specificCallback);
-    EXPECT_NE(nullptr, mainSession_);
+    ASSERT_NE(nullptr, mainSession_);
 }
 
 void MainSessionTest::TearDown()
@@ -92,11 +92,11 @@ HWTEST_F(MainSessionTest, MainSession01, TestSize.Level1)
     info.moduleName_ = "";
     info.bundleName_ = "";
     pMainSession = sptr<MainSession>::MakeSptr(info, pSpecificCallback);
-    EXPECT_NE(nullptr, pMainSession);
+    ASSERT_NE(nullptr, pMainSession);
 
     info.persistentId_ = 0;
     pMainSession = sptr<MainSession>::MakeSptr(info, pSpecificCallback);
-    EXPECT_NE(nullptr, pMainSession);
+    ASSERT_NE(nullptr, pMainSession);
 
     info.persistentId_ = -1;
     info.abilityName_ = "MainSession01";
@@ -104,11 +104,11 @@ HWTEST_F(MainSessionTest, MainSession01, TestSize.Level1)
     info.bundleName_ = "MainSession03";
     pSpecificCallback = new (std::nothrow) MainSession::SpecificSessionCallback;
     pMainSession = sptr<MainSession>::MakeSptr(info, pSpecificCallback);
-    EXPECT_NE(nullptr, pMainSession);
+    ASSERT_NE(nullptr, pMainSession);
 
     info.persistentId_ = 0;
     pMainSession = sptr<MainSession>::MakeSptr(info, pSpecificCallback);
-    EXPECT_NE(nullptr, pMainSession);
+    ASSERT_NE(nullptr, pMainSession);
 }
 
 /**
@@ -305,21 +305,21 @@ HWTEST_F(MainSessionTest, CheckPointerEventDispatch, TestSize.Level1)
 
     mainSession_->SetSessionState(SessionState::STATE_FOREGROUND);
     bool res = mainSession_->CheckPointerEventDispatch(pointerEvent);
-    ASSERT_EQ(res, true);
+    EXPECT_EQ(res, true);
 
     mainSession_->SetSessionState(SessionState::STATE_ACTIVE);
     res = mainSession_->CheckPointerEventDispatch(pointerEvent);
-    ASSERT_EQ(res, true);
+    EXPECT_EQ(res, true);
 
     pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_LEAVE_WINDOW);
     mainSession_->SetSessionState(SessionState::STATE_DISCONNECT);
     res = mainSession_->CheckPointerEventDispatch(pointerEvent);
-    ASSERT_EQ(res, true);
+    EXPECT_EQ(res, true);
 
     pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_PULL_DOWN);
     mainSession_->SetSessionState(SessionState::STATE_DISCONNECT);
     res = mainSession_->CheckPointerEventDispatch(pointerEvent);
-    ASSERT_EQ(res, false);
+    EXPECT_EQ(res, false);
 }
 
 /**
@@ -401,7 +401,7 @@ HWTEST_F(MainSessionTest, IsExitSplitOnBackground01, TestSize.Level1)
     bool isExitSplitOnBackground = true;
     mainSession_->SetExitSplitOnBackground(isExitSplitOnBackground);
     bool ret = mainSession_->IsExitSplitOnBackground();
-    ASSERT_EQ(true, ret);
+    EXPECT_EQ(true, ret);
 }
 
 /**
@@ -414,7 +414,7 @@ HWTEST_F(MainSessionTest, IsExitSplitOnBackground02, TestSize.Level1)
     bool isExitSplitOnBackground = false;
     mainSession_->SetExitSplitOnBackground(isExitSplitOnBackground);
     bool ret = mainSession_->IsExitSplitOnBackground();
-    ASSERT_EQ(false, ret);
+    EXPECT_EQ(false, ret);
 }
 
 /**
@@ -471,7 +471,9 @@ HWTEST_F(MainSessionTest, OnRestoreMainWindow, TestSize.Level1)
     session->onRestoreMainWindowFunc_ = nullptr;
     EXPECT_EQ(WSError::WS_OK, session->OnRestoreMainWindow());
 
-    NotifyRestoreMainWindowFunc func = [] { return; };
+    NotifyRestoreMainWindowFunc func = [](bool isAppSupportPhoneInPc, int32_t callingPid, uint32_t callingToken) {
+        return;
+    };
     session->onRestoreMainWindowFunc_ = func;
     EXPECT_EQ(WSError::WS_OK, session->OnRestoreMainWindow());
 }
@@ -493,9 +495,33 @@ HWTEST_F(MainSessionTest, OnRestoreMainWindow02, TestSize.Level1)
     EXPECT_EQ(testSession->OnRestoreMainWindow(), WSError::WS_OK);
 
     auto callbackFlag = 1;
-    testSession->onRestoreMainWindowFunc_ = [&callbackFlag]() { callbackFlag += 1; };
+    testSession->onRestoreMainWindowFunc_ = [&callbackFlag](
+        bool isAppSupportPhoneInPc, int32_t callingPid, uint32_t callingToken) {
+        callbackFlag += 1;
+    };
     testSession->OnRestoreMainWindow();
     EXPECT_EQ(callbackFlag, 2);
+}
+
+/**
+ * @tc.name: OnRestoreMainWindow03
+ * @tc.desc: check func OnRestoreMainWindow
+ * @tc.type: FUNC
+ */
+HWTEST_F(MainSessionTest, OnRestoreMainWindow03, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "OnRestoreMainWindow03";
+    info.bundleName_ = "OnRestoreMainWindow03";
+    sptr<SceneSession> subSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    sptr<MainSession> sceneSession = sptr<MainSession>::MakeSptr(info, nullptr);
+    ASSERT_NE(sceneSession, nullptr);
+
+    sceneSession->property_->SetIsAppSupportPhoneInPc(true);
+    subSession->RegisterIsAppBoundSystemTrayCallback(
+        [](int32_t callingPid, uint32_t callingToken, const std::string &instanceKey) { return false; });
+    WSError result = sceneSession->OnRestoreMainWindow();
+    EXPECT_EQ(result, WSError::WS_ERROR_INVALID_CALLING);
 }
 
 /**
@@ -553,9 +579,9 @@ HWTEST_F(MainSessionTest, NotifyMainModalTypeChange, TestSize.Level1)
     info.abilityName_ = "NotifyMainModalTypeChange";
     info.bundleName_ = "NotifyMainModalTypeChange";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
+    ASSERT_NE(sceneSession, nullptr);
     sceneSession->RegisterMainModalTypeChangeCallback([](bool isModal) { return; });
-    EXPECT_NE(sceneSession->onMainModalTypeChange_, nullptr);
+    ASSERT_NE(sceneSession->onMainModalTypeChange_, nullptr);
     EXPECT_EQ(WSError::WS_OK, sceneSession->NotifyMainModalTypeChange(true));
 }
 
@@ -592,8 +618,8 @@ HWTEST_F(MainSessionTest, IsModal, TestSize.Level1)
     info.abilityName_ = "IsModal";
     info.bundleName_ = "IsModal";
     sptr<MainSession> sceneSession = sptr<MainSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
-    EXPECT_EQ(sceneSession->IsModal(), false);
+    ASSERT_NE(sceneSession, nullptr);
+    ASSERT_EQ(sceneSession->IsModal(), false);
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     property->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     property->AddWindowFlag(WindowFlag::WINDOW_FLAG_IS_MODAL);
@@ -795,7 +821,7 @@ HWTEST_F(MainSessionTest, RegisterSessionLockStateChangeCallback, TestSize.Level
     bool isLockedState = true;
     session->SetSessionLockState(isLockedState);
     session->RegisterSessionLockStateChangeCallback([](bool isLockedState) {});
-    EXPECT_NE(session->onSessionLockStateChangeCallback_, nullptr);
+    ASSERT_NE(session->onSessionLockStateChangeCallback_, nullptr);
     EXPECT_EQ(session->GetSessionLockState(), isLockedState);
 }
 
@@ -809,31 +835,31 @@ HWTEST_F(MainSessionTest, SetRecentSessionState, TestSize.Level1)
     RecentSessionInfo info;
     SessionState state = SessionState::STATE_DISCONNECT;
     mainSession_->SetRecentSessionState(info, state);
-    ASSERT_EQ(info.sessionState, RecentSessionState::DISCONNECT);
+    EXPECT_EQ(info.sessionState, RecentSessionState::DISCONNECT);
 
     state = SessionState::STATE_CONNECT;
     mainSession_->SetRecentSessionState(info, state);
-    ASSERT_EQ(info.sessionState, RecentSessionState::CONNECT);
+    EXPECT_EQ(info.sessionState, RecentSessionState::CONNECT);
 
     state = SessionState::STATE_FOREGROUND;
     mainSession_->SetRecentSessionState(info, state);
-    ASSERT_EQ(info.sessionState, RecentSessionState::FOREGROUND);
+    EXPECT_EQ(info.sessionState, RecentSessionState::FOREGROUND);
 
     state = SessionState::STATE_BACKGROUND;
     mainSession_->SetRecentSessionState(info, state);
-    ASSERT_EQ(info.sessionState, RecentSessionState::BACKGROUND);
+    EXPECT_EQ(info.sessionState, RecentSessionState::BACKGROUND);
 
     state = SessionState::STATE_ACTIVE;
     mainSession_->SetRecentSessionState(info, state);
-    ASSERT_EQ(info.sessionState, RecentSessionState::ACTIVE);
+    EXPECT_EQ(info.sessionState, RecentSessionState::ACTIVE);
 
     state = SessionState::STATE_INACTIVE;
     mainSession_->SetRecentSessionState(info, state);
-    ASSERT_EQ(info.sessionState, RecentSessionState::INACTIVE);
+    EXPECT_EQ(info.sessionState, RecentSessionState::INACTIVE);
 
     state = SessionState::STATE_END;
     mainSession_->SetRecentSessionState(info, state);
-    ASSERT_EQ(info.sessionState, RecentSessionState::END);
+    EXPECT_EQ(info.sessionState, RecentSessionState::END);
 }
 
 /**
@@ -847,10 +873,10 @@ HWTEST_F(MainSessionTest, UpdateFlag, TestSize.Level1)
     info.abilityName_ = "UpdateFlag";
     info.bundleName_ = "UpdateFlag";
     sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(nullptr, session);
+    ASSERT_NE(nullptr, session);
 
     session->onUpdateFlagFunc_ = nullptr;
-    EXPECT_EQ(nullptr, session->onUpdateFlagFunc_);
+    ASSERT_EQ(nullptr, session->onUpdateFlagFunc_);
 
     std::string flag = "test";
     EXPECT_EQ(WSError::WS_OK, session->UpdateFlag(flag));
@@ -880,7 +906,7 @@ HWTEST_F(MainSessionTest, NotifySubAndDialogFollowRectChange01, TestSize.Level1)
     WSRect rect;
     subSession->isFollowParentLayout_ = false;
     mainSession->NotifySubAndDialogFollowRectChange(rect, false, false);
-    ASSERT_NE(false, isCall);
+    EXPECT_NE(false, isCall);
 
     subSession->isFollowParentLayout_ = true;
     sptr<SceneSession::SpecificSessionCallback> callBack = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
@@ -888,7 +914,7 @@ HWTEST_F(MainSessionTest, NotifySubAndDialogFollowRectChange01, TestSize.Level1)
     auto getSessionCallBack = [&subSession](int32_t persistentId) { return subSession; };
     callBack->onGetSceneSessionByIdCallback_ = getSessionCallBack;
     mainSession->NotifySubAndDialogFollowRectChange(rect, false, false);
-    ASSERT_EQ(true, isCall);
+    EXPECT_EQ(true, isCall);
 }
 
 /**
@@ -934,14 +960,14 @@ HWTEST_F(MainSessionTest, NotifySubAndDialogFollowRectChange_scaleMode, TestSize
     WSRect updateRect2;
     auto task2 = [&updateRect2](const WSRect& rect, bool isGlobal, bool needFlush) { updateRect2 = rect; };
     mainSession->RegisterNotifySurfaceBoundsChangeFunc(subSession2->GetPersistentId(), std::move(task2));
-    EXPECT_NE(nullptr, mainSession->notifySurfaceBoundsChangeFuncMap_[subSession1->GetPersistentId()]);
+    ASSERT_NE(nullptr, mainSession->notifySurfaceBoundsChangeFuncMap_[subSession1->GetPersistentId()]);
     WSRect rect = { 100, 100, 400, 400 };
     WSRect resultRect = { 200, 200, 200, 200 };
     float scaleX = 0.5f;
     float scaleY = 0.5f;
     mainSession->SetScale(scaleX, scaleY, 0.5f, 0.5f);
     mainSession->SetSessionRect(rect);
-    EXPECT_EQ(rect, mainSession->GetSessionRect());
+    ASSERT_EQ(rect, mainSession->GetSessionRect());
     sptr<CompatibleModeProperty> compatibleModeProperty = sptr<CompatibleModeProperty>::MakeSptr();
     compatibleModeProperty->SetIsAdaptToProportionalScale(true);
     mainSession->property_->SetCompatibleModeProperty(compatibleModeProperty);
@@ -959,7 +985,63 @@ HWTEST_F(MainSessionTest, NotifySubAndDialogFollowRectChange_scaleMode, TestSize
     };
     callBack->onGetSceneSessionByIdCallback_ = getSessionCallBack;
     mainSession->NotifySubAndDialogFollowRectChange(rect, false, false);
+    mainSession->callingPid_ = 1;
+    subSession1->callingPid_ = 2;
+    subSession2->callingPid_ = 3;
     EXPECT_EQ(resultRect, updateRect1);
+    EXPECT_EQ(resultRect, updateRect2);
+}
+
+/**
+ * @tc.name: NotifySubAndDialogFollowRectChange_compatMode
+ * @tc.desc: NotifySubAndDialogFollowRectChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(MainSessionTest, NotifySubAndDialogFollowRectChange_compatMode, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "NotifySubAndDialogFollowRectChange_compatMode";
+    info.bundleName_ = "NotifySubAndDialogFollowRectChange_compatMode";
+    sptr<MainSession> mainSession = sptr<MainSession>::MakeSptr(info, nullptr);
+    sptr<SceneSession> subSession1 = sptr<SceneSession>::MakeSptr(info, nullptr);
+    sptr<SceneSession> subSession2 = sptr<SceneSession>::MakeSptr(info, nullptr);
+
+    WSRect updateRect1;
+    auto task1 = [&updateRect1](const WSRect& rect, bool isGlobal, bool needFlush) { updateRect1 = rect; };
+    mainSession->RegisterNotifySurfaceBoundsChangeFunc(subSession1->GetPersistentId(), std::move(task1));
+    WSRect updateRect2;
+    auto task2 = [&updateRect2](const WSRect& rect, bool isGlobal, bool needFlush) { updateRect2 = rect; };
+    mainSession->RegisterNotifySurfaceBoundsChangeFunc(subSession2->GetPersistentId(), std::move(task2));
+    ASSERT_NE(nullptr, mainSession->notifySurfaceBoundsChangeFuncMap_[subSession1->GetPersistentId()]);
+    float scaleX = 0.5f;
+    float scaleY = 0.5f;
+    mainSession->SetScale(scaleX, scaleY, 0.5f, 0.5f);
+    WSRect rect = { 100, 100, 400, 400 };
+    subSession1->isFollowParentLayout_ = true;
+    subSession2->isFollowParentLayout_ = true;
+    sptr<SceneSession::SpecificSessionCallback> callBack = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    mainSession->specificCallback_ = callBack;
+    auto getSessionCallBack = [&subSession1, &subSession2](int32_t persistentId) {
+        if (subSession1->GetPersistentId() == persistentId) {
+            return subSession1;
+        } else {
+            return subSession2;
+        }
+    };
+    callBack->onGetSceneSessionByIdCallback_ = getSessionCallBack;
+    mainSession->NotifySubAndDialogFollowRectChange(rect, false, false);
+    EXPECT_EQ(rect, updateRect1);
+    EXPECT_EQ(rect, updateRect2);
+
+    sptr<CompatibleModeProperty> compatibleModeProperty = sptr<CompatibleModeProperty>::MakeSptr();
+    compatibleModeProperty->SetIsAdaptToProportionalScale(true);
+    mainSession->property_->SetCompatibleModeProperty(compatibleModeProperty);
+    WSRect resultRect = { 200, 200, 200, 200 };
+    mainSession->callingPid_ = 1;
+    subSession1->callingPid_ = 1;
+    subSession2->callingPid_ = 2;
+    mainSession->NotifySubAndDialogFollowRectChange(rect, false, false);
+    EXPECT_NE(resultRect, updateRect1);
     EXPECT_EQ(resultRect, updateRect2);
 }
 
@@ -979,6 +1061,43 @@ HWTEST_F(MainSessionTest, NotifyIsFullScreenInForceSplitMode, TestSize.Level3)
     testSession->RegisterForceSplitFullScreenChangeCallback([](uint32_t uid, bool isFullScreen) {});
     ret = testSession->NotifyIsFullScreenInForceSplitMode(true);
     EXPECT_EQ(ret, WSError::WS_OK);
+}
+
+/**
+ * @tc.name: RestoreAspectRatioTest
+ * @tc.desc: Verify RestoreAspectRatio behavior under different conditions.
+ * @tc.type: FUNC
+ */
+HWTEST_F(MainSessionTest, RestoreAspectRatioTest, TestSize.Level1)
+{
+    SessionInfo info;
+    sptr<MainSession> session = sptr<MainSession>::MakeSptr(info, nullptr);
+    session->Session::SetAspectRatio(0.0f);
+
+    // Case 1: ratio nearly zero
+    {
+        float ratio = 0.0f;
+        bool ret = session->RestoreAspectRatio(ratio);
+        EXPECT_FALSE(ret);
+        EXPECT_FLOAT_EQ(session->GetAspectRatio(), 0.0f);
+    }
+
+    // Case 2: ratio valid, moveDragController_ is not nullptr
+    {
+        float ratio = 1.6f;
+        bool ret = session->RestoreAspectRatio(ratio);
+        EXPECT_TRUE(ret);
+        EXPECT_FLOAT_EQ(session->GetAspectRatio(), ratio);
+    }
+
+    // Case 3: ratio valid, moveDragController_ is nullptr
+    {
+        float ratio = 1.33f;
+        session->moveDragController_ = nullptr;
+        bool ret = session->RestoreAspectRatio(ratio);
+        EXPECT_TRUE(ret);
+        EXPECT_FLOAT_EQ(session->GetAspectRatio(), ratio);
+    }
 }
 } // namespace
 } // namespace Rosen

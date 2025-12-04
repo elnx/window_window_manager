@@ -18,7 +18,7 @@
 #include "ability_start_setting.h"
 #include <ipc_types.h>
 #include <transaction/rs_transaction.h>
-#include <ui/rs_canvas_node.h>
+#include <feature/window_keyframe/rs_window_keyframe_node.h>
 #include <ui/rs_surface_node.h>
 #include "want.h"
 #include "pointer_event.h"
@@ -137,10 +137,14 @@ int SessionStub::ProcessRemoteRequest(uint32_t code, MessageParcel& data, Messag
             return HandleNeedAvoid(data, reply);
         case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_GET_AVOID_AREA):
             return HandleGetAvoidAreaByType(data, reply);
+        case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_GET_AVOID_AREA_IGNORING_VISIBILITY):
+            return HandleGetAvoidAreaByTypeIgnoringVisibility(data, reply);
         case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_GET_ALL_AVOID_AREAS):
             return HandleGetAllAvoidAreas(data, reply);
         case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_GET_TARGET_ORIENTATION_CONFIG_INFO):
             return HandleGetTargetOrientationConfigInfo(data, reply);
+        case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_CONVERT_ORIENTATION_AND_ROTATION):
+            return HandleConvertOrientationAndRotation(data, reply);
         case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_SET_ASPECT_RATIO):
             return HandleSetAspectRatio(data, reply);
         case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_SET_CONTENT_ASPECT_RATIO):
@@ -217,6 +221,8 @@ int SessionStub::ProcessRemoteRequest(uint32_t code, MessageParcel& data, Messag
             return HandleSetAutoStartPiP(data, reply);
         case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_UPDATE_PIP_TEMPLATE_INFO):
             return HandleUpdatePiPTemplateInfo(data, reply);
+        case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_SET_PIP_PARENT_WINDOWID):
+            return HandleSetPipParentWindowId(data, reply);
         case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_UPDATE_FLOATING_BALL):
             return HandleUpdateFloatingBall(data, reply);
         case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_NOTIFY_FLOATING_BALL_PREPARE_CLOSE):
@@ -327,6 +333,12 @@ int SessionStub::ProcessRemoteRequest(uint32_t code, MessageParcel& data, Messag
             return HandleSetFrameRectForPartialZoomIn(data, reply);
         case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_NOTIFY_IS_FULL_SCREEN_IN_FORCE_SPLIT):
             return HandleNotifyIsFullScreenInForceSplitMode(data, reply);
+        case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_NOTIFY_COMPATIBLE_MODE_CHANGE):
+            return HandleNotifyCompatibleModeChange(data, reply);
+        case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_RESTART_APP):
+            return HandleRestartApp(data, reply);
+        case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_SEND_COMMAND_EVENT):
+            return HandleSendCommonEvent(data, reply);
         default:
             WLOGFE("Failed to find function handler!");
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
@@ -516,6 +528,7 @@ int SessionStub::HandleConnect(MessageParcel& data, MessageParcel& reply)
         MissionInfo missionInfo = property->GetMissionInfo();
         reply.WriteParcelable(&missionInfo);
         reply.WriteBool(property->GetIsShowDecorInFreeMultiWindow());
+        reply.WriteString(property->GetCompatibleModePage());
     }
     reply.WriteUint32(static_cast<uint32_t>(errCode));
     return ERR_NONE;
@@ -559,6 +572,22 @@ int SessionStub::HandleRemoveStartingWindow(MessageParcel& data, MessageParcel& 
 }
 // LCOV_EXCL_STOP
 
+bool ReadEventParam(MessageParcel& data, SessionEvent event, SessionEventParam& param)
+{
+    if (event == SessionEvent::EVENT_MAXIMIZE) {
+        if (!data.ReadUint32(param.waterfallResidentState)) {
+            TLOGE(WmsLogTag::WMS_EVENT, "Failed to read waterfallResidentState");
+            return false;
+        }
+    } else if (event == SessionEvent::EVENT_SWITCH_COMPATIBLE_MODE) {
+        if (!data.ReadUint32(param.compatibleStyleMode)) {
+            TLOGE(WmsLogTag::WMS_EVENT, "Failed to read compatibleStyleMode");
+            return false;
+        }
+    }
+    return true;
+}
+
 int SessionStub::HandleSessionEvent(MessageParcel& data, MessageParcel& reply)
 {
     TLOGD(WmsLogTag::WMS_EVENT, "In!");
@@ -568,12 +597,16 @@ int SessionStub::HandleSessionEvent(MessageParcel& data, MessageParcel& reply)
         return ERR_INVALID_DATA;
     }
     TLOGD(WmsLogTag::WMS_EVENT, "eventId: %{public}d", eventId);
-    if (eventId < static_cast<uint32_t>(SessionEvent::EVENT_MAXIMIZE) ||
-        eventId >= static_cast<uint32_t>(SessionEvent::EVENT_END)) {
+    auto event = static_cast<SessionEvent>(eventId);
+    if (event < SessionEvent::EVENT_MAXIMIZE || event >= SessionEvent::EVENT_END) {
         TLOGE(WmsLogTag::WMS_EVENT, "Invalid eventId: %{public}d", eventId);
         return ERR_INVALID_DATA;
     }
-    WSError errCode = OnSessionEvent(static_cast<SessionEvent>(eventId));
+    SessionEventParam param;
+    if (!ReadEventParam(data, event, param)) {
+        return ERR_INVALID_DATA;
+    }
+    WSError errCode = OnSessionEvent(event, param);
     reply.WriteUint32(static_cast<uint32_t>(errCode));
     return ERR_NONE;
 }
@@ -651,7 +684,12 @@ int SessionStub::HandleTitleAndDockHoverShowChange(MessageParcel& data, MessageP
 
 int SessionStub::HandleRestoreMainWindow(MessageParcel& data, MessageParcel& reply)
 {
-    OnRestoreMainWindow();
+    uint32_t errCode = static_cast<uint32_t>(OnRestoreMainWindow());
+    TLOGD(WmsLogTag::WMS_MAIN, "Handle restore main window readResult: %{public}u", errCode);
+    if (!reply.WriteUint32(errCode)) {
+        TLOGE(WmsLogTag::WMS_MAIN, "write errCode fail.");
+        return ERR_INVALID_DATA;
+    }
     return ERR_NONE;
 }
 
@@ -848,6 +886,10 @@ int SessionStub::HandlePendingSessionActivation(MessageParcel& data, MessageParc
         return ERR_INVALID_DATA;
     }
     abilitySessionInfo->windowCreateParams.reset(data.ReadParcelable<WindowCreateParams>());
+    if (!data.ReadBool(abilitySessionInfo->isPrelaunch)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read isPrelaunch failed.");
+        return ERR_INVALID_DATA;
+    }
     WSError errCode = PendingSessionActivation(abilitySessionInfo);
     reply.WriteUint32(static_cast<uint32_t>(errCode));
     return ERR_NONE;
@@ -1194,6 +1236,26 @@ int SessionStub::HandleGetAvoidAreaByType(MessageParcel& data, MessageParcel& re
     return ERR_NONE;
 }
 
+int SessionStub::HandleGetAvoidAreaByTypeIgnoringVisibility(MessageParcel& data, MessageParcel& reply)
+{
+    uint32_t typeId = 0;
+    if (!data.ReadUint32(typeId) ||
+        typeId >= static_cast<uint32_t>(AvoidAreaType::TYPE_END)) {
+        TLOGE(WmsLogTag::WMS_IMMS, "read typeId error");
+        return ERR_INVALID_DATA;
+    }
+    WSRect rect {};
+    if (!data.ReadInt32(rect.posX_) || !data.ReadInt32(rect.posY_) ||
+        !data.ReadInt32(rect.width_) || !data.ReadInt32(rect.height_)) {
+        TLOGE(WmsLogTag::WMS_IMMS, "read rect error");
+        return ERR_INVALID_DATA;
+    }
+    AvoidAreaType type = static_cast<AvoidAreaType>(typeId);
+    AvoidArea avoidArea = GetAvoidAreaByTypeIgnoringVisibility(type, rect);
+    reply.WriteParcelable(&avoidArea);
+    return ERR_NONE;
+}
+
 int SessionStub::HandleGetAllAvoidAreas(MessageParcel& data, MessageParcel& reply)
 {
     TLOGD(WmsLogTag::WMS_IMMS, "in");
@@ -1212,30 +1274,145 @@ int SessionStub::HandleGetTargetOrientationConfigInfo(MessageParcel& data, Messa
 {
     TLOGD(WmsLogTag::WMS_ROTATION, "in");
     Orientation targetOrientation = static_cast<Orientation>(data.ReadUint32());
-    std::map<Rosen::WindowType, Rosen::SystemBarProperty> properties;
-    uint32_t size = data.ReadUint32();
-    constexpr uint32_t maxMapSize = 100;
-    if (size > maxMapSize) {
+    std::map<Rosen::WindowType, Rosen::SystemBarProperty> targetProperties;
+    std::map<Rosen::WindowType, Rosen::SystemBarProperty> currentProperties;
+    uint32_t targetPropertiesSize = 0;
+    if (!data.ReadUint32(targetPropertiesSize)) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "read targetPropertiesSize error");
+        return ERR_INVALID_DATA;
+    }
+    constexpr uint32_t WINDOW_TYPE_MAX_SIZE = 100;
+    if (targetPropertiesSize > WINDOW_TYPE_MAX_SIZE) {
         TLOGE(WmsLogTag::WMS_ROTATION, "size is invalid");
         return ERR_INVALID_DATA;
     }
-    for (uint32_t i = 0; i < size; i++) {
-        uint32_t type = data.ReadUint32();
-        if (type < static_cast<uint32_t>(WindowType::APP_WINDOW_BASE) ||
-            type > static_cast<uint32_t>(WindowType::WINDOW_TYPE_UI_EXTENSION)) {
-            TLOGD(WmsLogTag::WMS_ROTATION, "read type failed");
+    for (uint32_t i = 0; i < targetPropertiesSize; i++) {
+        uint32_t type = 0;
+        if (!data.ReadUint32(type)) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "read type error");
             return ERR_INVALID_DATA;
         }
-        bool enable = data.ReadBool();
-        uint32_t backgroundColor = data.ReadUint32();
-        uint32_t contentColor = data.ReadUint32();
-        bool enableAnimation = data.ReadBool();
-        SystemBarSettingFlag settingFlag = static_cast<SystemBarSettingFlag>(data.ReadUint32());
+        if (type < static_cast<uint32_t>(WindowType::APP_WINDOW_BASE) ||
+            type > static_cast<uint32_t>(WindowType::WINDOW_TYPE_UI_EXTENSION)) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "type is invalid");
+            return ERR_INVALID_DATA;
+        }
+        bool enable = false;
+        uint32_t backgroundColor = 0;
+        uint32_t contentColor = 0;
+        bool enableAnimation = false;
+        uint32_t settingFlagNumber = 0;
+        if (!data.ReadBool(enable)) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "read enable error");
+            return ERR_INVALID_DATA;
+        }
+        if (!data.ReadUint32(backgroundColor)) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "read backgroundColor error");
+            return ERR_INVALID_DATA;
+        }
+        if (!data.ReadUint32(contentColor)) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "read contentColor error");
+            return ERR_INVALID_DATA;
+        }
+        if (!data.ReadBool(enableAnimation)) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "read enableAnimation error");
+            return ERR_INVALID_DATA;
+        }
+        if (!data.ReadUint32(settingFlagNumber)) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "read settingFlagNumber error");
+            return ERR_INVALID_DATA;
+        }
+        SystemBarSettingFlag settingFlag = static_cast<SystemBarSettingFlag>(settingFlagNumber);
         SystemBarProperty property = { enable, backgroundColor, contentColor, enableAnimation, settingFlag };
-        properties[static_cast<WindowType>(type)] = property;
+        targetProperties[static_cast<WindowType>(type)] = property;
     }
-    WSError errCode = GetTargetOrientationConfigInfo(targetOrientation, properties);
+
+    uint32_t currentPropertiesSize = 0;
+    if (!data.ReadUint32(currentPropertiesSize)) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "read currentPropertiesSize error");
+        return ERR_INVALID_DATA;
+    }
+    if (currentPropertiesSize > WINDOW_TYPE_MAX_SIZE) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "currentPropertiesSize is invalid");
+        return ERR_INVALID_DATA;
+    }
+    for (uint32_t i = 0; i < currentPropertiesSize; i++) {
+        uint32_t type = 0;
+        if (!data.ReadUint32(type)) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "read current type error");
+            return ERR_INVALID_DATA;
+        }
+        if (type < static_cast<uint32_t>(WindowType::APP_WINDOW_BASE) ||
+            type > static_cast<uint32_t>(WindowType::WINDOW_TYPE_UI_EXTENSION)) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "current type is invalid");
+            return ERR_INVALID_DATA;
+        }
+        bool enable = false;
+        uint32_t backgroundColor = 0;
+        uint32_t contentColor = 0;
+        bool enableAnimation = false;
+        uint32_t settingFlagNumber = 0;
+        if (!data.ReadBool(enable)) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "read current enable error");
+            return ERR_INVALID_DATA;
+        }
+        if (!data.ReadUint32(backgroundColor)) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "read current backgroundColor error");
+            return ERR_INVALID_DATA;
+        }
+        if (!data.ReadUint32(contentColor)) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "read current contentColor error");
+            return ERR_INVALID_DATA;
+        }
+        if (!data.ReadBool(enableAnimation)) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "read current enableAnimation error");
+            return ERR_INVALID_DATA;
+        }
+        if (!data.ReadUint32(settingFlagNumber)) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "read current settingFlagNumber error");
+            return ERR_INVALID_DATA;
+        }
+        SystemBarSettingFlag settingFlag = static_cast<SystemBarSettingFlag>(settingFlagNumber);
+        SystemBarProperty property = { enable, backgroundColor, contentColor, enableAnimation, settingFlag };
+        currentProperties[static_cast<WindowType>(type)] = property;
+    }
+    WSError errCode = GetTargetOrientationConfigInfo(targetOrientation, targetProperties, currentProperties);
     reply.WriteUint32(static_cast<uint32_t>(errCode));
+    return ERR_NONE;
+}
+
+int SessionStub::HandleConvertOrientationAndRotation(MessageParcel& data, MessageParcel& reply)
+{
+    TLOGD(WmsLogTag::WMS_ROTATION, "in");
+    uint32_t from;
+    uint32_t to;
+    int32_t value;
+    int32_t convertedValue;
+    if (!data.ReadUint32(from) || !data.ReadUint32(to) || !data.ReadInt32(value)) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "read value failed");
+        return ERR_INVALID_DATA;
+    }
+    RotationInfoType fromRotationInfoType = static_cast<RotationInfoType>(from);
+    if (fromRotationInfoType < RotationInfoType::WINDOW_ORIENTATION ||
+        fromRotationInfoType > RotationInfoType::DISPLAY_ROTATION) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "Invalid fromRotationInfoType: %{public}u", fromRotationInfoType);
+        return ERR_INVALID_DATA;
+    }
+    RotationInfoType toRotationInfoType = static_cast<RotationInfoType>(to);
+    if (toRotationInfoType < RotationInfoType::WINDOW_ORIENTATION ||
+        toRotationInfoType > RotationInfoType::DISPLAY_ROTATION) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "Invalid toRotationInfoType: %{public}u", toRotationInfoType);
+        return ERR_INVALID_DATA;
+    }
+    WSError errCode = ConvertOrientationAndRotation(fromRotationInfoType, toRotationInfoType, value, convertedValue);
+    if (!reply.WriteInt32(convertedValue)) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "Write failed");
+        return ERR_INVALID_DATA;
+    }
+    if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "write errCode fail.");
+        return ERR_INVALID_DATA;
+    }
     return ERR_NONE;
 }
 
@@ -1506,6 +1683,22 @@ int SessionStub::HandleUpdatePiPTemplateInfo(MessageParcel& data, MessageParcel&
     return ERR_NONE;
 }
 
+int SessionStub::HandleSetPipParentWindowId(MessageParcel& data, MessageParcel& reply)
+{
+    TLOGD(WmsLogTag::WMS_PIP, "in");
+    uint32_t pipParentWindowId = 0;
+    if (!data.ReadUint32(pipParentWindowId)) {
+        TLOGE(WmsLogTag::WMS_PIP, "read pipParentWindowId error");
+        return ERR_INVALID_DATA;
+    }
+    WSError errCode = SetPipParentWindowId(pipParentWindowId);
+    if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
+        TLOGE(WmsLogTag::WMS_PIP, "write errCode fail.");
+        return ERR_INVALID_DATA;
+    }
+    return ERR_NONE;
+}
+
 int SessionStub::HandleUpdateFloatingBall(MessageParcel& data, MessageParcel& reply)
 {
     TLOGD(WmsLogTag::WMS_SYSTEM, "HandleUpdateFloatingBall");
@@ -1665,8 +1858,7 @@ int SessionStub::HandleSetDecorVisible(MessageParcel& data, MessageParcel& reply
         TLOGE(WmsLogTag::WMS_DECOR, "Failed to read isVisible");
         return ERR_INVALID_DATA;
     }
-    WSError ret = SetDecorVisible(isVisible);
-    reply.WriteInt32(static_cast<int32_t>(ret));
+    SetDecorVisible(isVisible);
     return ERR_NONE;
 }
 
@@ -2001,9 +2193,9 @@ int SessionStub::HandleKeyFrameAnimateEnd(MessageParcel& data, MessageParcel& re
 int SessionStub::HandleUpdateKeyFrameCloneNode(MessageParcel& data, MessageParcel& reply)
 {
     TLOGD(WmsLogTag::WMS_LAYOUT, "In");
-    auto rsCanvasNode = RSCanvasNode::Unmarshalling(data);
-    if (rsCanvasNode == nullptr) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "fail get rsCanvasNode");
+    auto rsKeyFrameNode = RSWindowKeyFrameNode::ReadFromParcel(data);
+    if (rsKeyFrameNode == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "fail get rsKeyFrameNode");
         return ERR_INVALID_DATA;
     }
     std::shared_ptr<RSTransaction> tranaction(data.ReadParcelable<RSTransaction>());
@@ -2011,7 +2203,7 @@ int SessionStub::HandleUpdateKeyFrameCloneNode(MessageParcel& data, MessageParce
         TLOGE(WmsLogTag::WMS_LAYOUT, "fail get tranaction");
         return ERR_INVALID_DATA;
     }
-    WSError errCode = UpdateKeyFrameCloneNode(rsCanvasNode, tranaction);
+    WSError errCode = UpdateKeyFrameCloneNode(rsKeyFrameNode, tranaction);
     if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "write errCode fail.");
         return ERR_INVALID_DATA;
@@ -2373,6 +2565,89 @@ int SessionStub::HandleNotifyIsFullScreenInForceSplitMode(MessageParcel& data, M
     WSError errCode = NotifyIsFullScreenInForceSplitMode(isFullScreen);
     if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
         TLOGE(WmsLogTag::WMS_COMPAT, "write errCode fail.");
+        return ERR_INVALID_DATA;
+    }
+    return ERR_NONE;
+}
+
+int SessionStub::HandleNotifyCompatibleModeChange(MessageParcel& data, MessageParcel& reply)
+{
+    int32_t mode = 0;
+    if (!data.ReadInt32(mode)) {
+        TLOGE(WmsLogTag::WMS_COMPAT, "Read mode failed.");
+        return ERR_INVALID_DATA;
+    }
+    WSError errCode = NotifyCompatibleModeChange(static_cast<CompatibleStyleMode>(mode));
+    if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
+        TLOGE(WmsLogTag::WMS_COMPAT, "write errCode fail.");
+        return ERR_INVALID_DATA;
+    }
+    return ERR_NONE;
+}
+
+int SessionStub::HandleRestartApp(MessageParcel& data, MessageParcel& reply)
+{
+    TLOGD(WmsLogTag::WMS_LIFE, "in");
+    std::shared_ptr<AAFwk::Want> want = std::shared_ptr<AAFwk::Want>(data.ReadParcelable<AAFwk::Want>());
+    if (!want) {
+        TLOGE(WmsLogTag::WMS_LIFE, "read want error");
+        return ERR_INVALID_DATA;
+    }
+    WSError errCode = RestartApp(want);
+    if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
+        TLOGE(WmsLogTag::WMS_LIFE, "write errCode fail.");
+        return ERR_INVALID_DATA;
+    }
+    return ERR_NONE;
+}
+
+int SessionStub::HandleSendCommonEvent(MessageParcel& data, MessageParcel& reply)
+{
+    int32_t command = 0;
+    if (!data.ReadInt32(command)) {
+        TLOGE(WmsLogTag::WMS_EVENT, "Read size failed");
+        return ERR_INVALID_DATA;
+    }
+
+    std::vector<int32_t> parameters;
+    int32_t length = 0;
+    if (!data.ReadInt32(length)) {
+        TLOGE(WmsLogTag::WMS_EVENT, "Read size failed");
+        return ERR_INVALID_DATA;
+    }
+    if (length > COMMON_EVENT_COMMAND_MAX_LENGTH || length < 0) {
+        TLOGE(WmsLogTag::WMS_EVENT, "Out of range.");
+        return ERR_INVALID_DATA;
+    }
+    parameters.emplace_back(length);
+
+    int32_t info = 0;
+    for (int i = 0; i < length; i++) {
+        if (!data.ReadInt32(info)) {
+            TLOGE(WmsLogTag::WMS_EVENT, "Read size failed");
+            return ERR_INVALID_DATA;
+        }
+        parameters.emplace_back(info);
+    }
+
+    WMError ret = WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    switch (command) {
+        case static_cast<uint32_t>(CommonEventCommand::LOCK_CURSOR):
+            ret = LockCursor(parameters);
+            break;
+        case static_cast<uint32_t>(CommonEventCommand::UNLOCK_CURSOR):
+            ret = UnlockCursor(parameters);
+            break;
+        case static_cast<uint32_t>(CommonEventCommand::SET_RECEIVE_DRAG_EVENT):
+            ret = SetReceiveDragEventEnabled(parameters);
+            break;
+        default:
+            ret = WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+            break;
+    }
+
+    if (!reply.WriteUint32(static_cast<uint32_t>(ret))) {
+        TLOGE(WmsLogTag::WMS_EVENT, "Write errCode failed.");
         return ERR_INVALID_DATA;
     }
     return ERR_NONE;

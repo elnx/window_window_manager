@@ -52,6 +52,7 @@ public:
     void ConstructKeyboardCallingWindowTestData(sptr<SceneSession>& callingSession,
                                                 sptr<KeyboardSession>& keyboardSession,
                                                 sptr<SceneSession>& statusBarSession);
+    RSSurfaceNode::SharedPtr CreateRSSurfaceNode();
 
 private:
     sptr<KeyboardSession> GetKeyboardSession(const std::string& abilityName, const std::string& bundleName);
@@ -150,6 +151,17 @@ sptr<KSSceneSessionMocker> KeyboardSessionTest2::GetSceneSessionMocker(const std
     sptr<KSSceneSessionMocker> mockSession = sptr<KSSceneSessionMocker>::MakeSptr(info, nullptr);
 
     return mockSession;
+}
+
+RSSurfaceNode::SharedPtr KeyboardSessionTest2::CreateRSSurfaceNode()
+{
+    struct RSSurfaceNodeConfig rsSurfaceNodeConfig;
+    rsSurfaceNodeConfig.SurfaceNodeName = "KeyboardSessionTest2SurfaceNode";
+    auto surfaceNode = RSSurfaceNode::Create(rsSurfaceNodeConfig);
+    if (surfaceNode == nullptr) {
+        GTEST_LOG_(INFO) << "KeyboardSessionTest2::CreateRSSurfaceNode surfaceNode is nullptr";
+    }
+    return surfaceNode;
 }
 
 namespace {
@@ -397,6 +409,8 @@ HWTEST_F(KeyboardSessionTest2, HandleMoveDragSurfaceNode01, Function | SmallTest
     sptr<SceneSession> panelSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     ASSERT_NE(panelSession, nullptr);
     keyboardSession->BindKeyboardPanelSession(panelSession);
+    keyboardSession->SetFindScenePanelRsNodeByZOrderFunc(
+        [this](uint64_t screenId, uint32_t targetZOrder) { return CreateRSSurfaceNode(); });
     keyboardSession->HandleMoveDragSurfaceNode(SizeChangeReason::DRAG_MOVE);
     EXPECT_TRUE(g_logMsg.find("keyboardPanelSurfaceNode is null") != std::string::npos);
 
@@ -884,6 +898,32 @@ HWTEST_F(KeyboardSessionTest2, RaiseCallingSession09, TestSize.Level1)
     EXPECT_EQ(ret, true);
     ASSERT_NE(nullptr, occupiedAreaInfo);
     EXPECT_EQ(60, occupiedAreaInfo->safeHeight_);
+}
+
+/**
+ * @tc.name: isNeedProcessKeyboardOccupiedAreaInfo
+ * @tc.desc: isNeedProcessKeyboardOccupiedAreaInfo test
+ * @tc.type: FUNC
+ */
+HWTEST_F(KeyboardSessionTest2, isNeedProcessKeyboardOccupiedAreaInfo, Function | SmallTest | Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "isNeedProcessKeyboardOccupiedAreaInfo";
+    info.bundleName_ = "isNeedProcessKeyboardOccupiedAreaInfo";
+    sptr<KeyboardSession::KeyboardSessionCallback> keyboardCb =
+        sptr<KeyboardSession::KeyboardSessionCallback>::MakeSptr();
+    EXPECT_NE(keyboardCb, nullptr);
+    sptr<SceneSession::SpecificSessionCallback> specificCb =
+        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    EXPECT_NE(specificCb, nullptr);
+    sptr<KeyboardSession> keyboardSession = sptr<KeyboardSession>::MakeSptr(info, specificCb, keyboardCb);
+    EXPECT_NE(keyboardSession, nullptr);
+    KeyboardLayoutParams params;
+    KeyboardLayoutParams lastParams = params;
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    property->SetWindowType(WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT);
+    keyboardSession->SetSessionProperty(property);
+    EXPECT_FALSE(keyboardSession->isNeedProcessKeyboardOccupiedAreaInfo(params, lastParams));
 }
 } // namespace
 } // namespace Rosen

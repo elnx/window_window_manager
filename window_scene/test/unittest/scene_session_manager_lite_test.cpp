@@ -55,6 +55,20 @@ HWTEST_F(SceneSessionManagerLiteTest, GetInstance, TestSize.Level1)
 }
 
 /**
+ * @tc.name: UpdateScreenLockStatusForApp
+ * @tc.desc: test function : UpdateScreenLockStatusForApp
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerLiteTest, UpdateScreenLockStatusForApp, TestSize.Level1)
+{
+    std::string bundleName = "aaa";
+    bool isRelease = false;
+    auto expectRet = SceneSessionManager::GetInstance().UpdateScreenLockStatusForApp(bundleName, isRelease);
+    auto ret = SceneSessionManagerLite::GetInstance().UpdateScreenLockStatusForApp(bundleName, isRelease);
+    EXPECT_EQ(ret, expectRet);
+}
+
+/**
  * @tc.name: SendPointerEventForHover
  * @tc.desc: test function : SendPointerEventForHover
  * @tc.type: FUNC
@@ -116,6 +130,19 @@ HWTEST_F(SceneSessionManagerLiteTest, UnsetPipEnableByScreenId_ShouldRetOk_WhenS
 {
     EXPECT_EQ(SceneSessionManagerLite::GetInstance().SetPipEnableByScreenId(1, true), WMError::WM_OK);
     EXPECT_EQ(SceneSessionManagerLite::GetInstance().UnsetPipEnableByScreenId(1), WMError::WM_OK);
+}
+
+/**
+ * @tc.name: GetDisplayIdByWindowId01
+ * @tc.desc: test function : GetDisplayIdByWindowId
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerLiteTest, GetDisplayIdByWindowId01, TestSize.Level1)
+{
+    std::vector<uint64_t> windowIds;
+    std::unordered_map<uint64_t, DisplayId> windowDisplayIdMap;
+    EXPECT_EQ(SceneSessionManagerLite::GetInstance().GetDisplayIdByWindowId(windowIds, windowDisplayIdMap),
+        WMError::WM_OK);
 }
 } // namespace
 } // namespace Rosen

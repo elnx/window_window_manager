@@ -41,30 +41,30 @@ void ScreenSessionManagerClientProxy::OnScreenConnectionChanged(SessionOption Se
     }
 }
 
-bool ScreenSessionManagerClientProxy::ScreenConnectWriteParam(SessionOption& SessionOption,
+bool ScreenSessionManagerClientProxy::ScreenConnectWriteParam(const SessionOption& sessionOption,
     ScreenEvent screenEvent, MessageParcel& data)
 {
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         TLOGE(WmsLogTag::DMS, "WriteInterfaceToken failed");
         return false;
     }
-    if (!data.WriteUint64(SessionOption.rsId_)) {
+    if (!data.WriteUint64(sessionOption.rsId_)) {
         TLOGE(WmsLogTag::DMS, "Write rsId failed");
         return false;
     }
-    if (!data.WriteString(SessionOption.name_)) {
+    if (!data.WriteString(sessionOption.name_)) {
         TLOGE(WmsLogTag::DMS, "Write name failed");
         return false;
     }
-    if (!data.WriteBool(SessionOption.isExtend_)) {
+    if (!data.WriteBool(sessionOption.isExtend_)) {
         TLOGE(WmsLogTag::DMS, "Write isExtended failed");
         return false;
     }
-    if (!data.WriteString(SessionOption.innerName_)) {
+    if (!data.WriteString(sessionOption.innerName_)) {
         TLOGE(WmsLogTag::DMS, "Write innerName failed");
         return false;
     }
-    if (!data.WriteUint64(SessionOption.screenId_)) {
+    if (!data.WriteUint64(sessionOption.screenId_)) {
         TLOGE(WmsLogTag::DMS, "Write screenId failed");
         return false;
     }
@@ -72,17 +72,43 @@ bool ScreenSessionManagerClientProxy::ScreenConnectWriteParam(SessionOption& Ses
         TLOGE(WmsLogTag::DMS, "Write screenEvent failed");
         return false;
     }
-    if (!data.WriteUint64(static_cast<uint64_t>(SessionOption.rotationCorrectionMap_.size()))) {
+    if (!data.WriteUint64(static_cast<uint64_t>(sessionOption.rotationCorrectionMap_.size()))) {
         TLOGE(WmsLogTag::DMS, "Write size failed");
         return false;
     }
-    for (auto& iter : SessionOption.rotationCorrectionMap_) {
+    for (auto& iter : sessionOption.rotationCorrectionMap_) {
         if (!data.WriteUint32(static_cast<uint32_t>(iter.first))) {
             TLOGE(WmsLogTag::DMS, "Write displayMode failed");
             return false;
         }
         if (!data.WriteUint32(static_cast<uint32_t>(iter.second))) {
             TLOGE(WmsLogTag::DMS, "Write offset failed");
+            return false;
+        }
+    }
+    if (!data.WriteBool(sessionOption.supportsFocus_)) {
+        TLOGE(WmsLogTag::DMS, "Write supportsFocus failed");
+        return false;
+    }
+    if (!data.WriteBool(sessionOption.isRotationLocked_)) {
+        TLOGE(WmsLogTag::DMS, "Write isRotationLocked failed");
+        return false;
+    }
+    if (!data.WriteInt32(sessionOption.rotation_)) {
+        TLOGE(WmsLogTag::DMS, "Write rotation failed");
+        return false;
+    }
+    if (!data.WriteUint64(static_cast<uint64_t>(sessionOption.rotationOrientationMap_.size()))) {
+        TLOGE(WmsLogTag::DMS, "Write rotationOrientationMap size failed");
+        return false;
+    }
+    for (const auto& pair : sessionOption.rotationOrientationMap_) {
+        if (!data.WriteInt32(pair.first)) {
+            TLOGE(WmsLogTag::DMS, "Write rotationOrientationMap key failed");
+            return false;
+        }
+        if (!data.WriteInt32(pair.second)) {
+            TLOGE(WmsLogTag::DMS, "Write rotationOrientationMap value failed");
             return false;
         }
     }
@@ -186,13 +212,13 @@ void ScreenSessionManagerClientProxy::OnPropertyChanged(ScreenId screenId,
     }
 }
 
-void ScreenSessionManagerClientProxy::OnFoldPropertyChanged(ScreenId screenId, const ScreenProperty& property,
-    ScreenPropertyChangeReason reason, FoldDisplayMode displayMode)
+bool ScreenSessionManagerClientProxy::OnFoldPropertyChange(ScreenId screenId, const ScreenProperty& property,
+    ScreenPropertyChangeReason reason, FoldDisplayMode displayMode, ScreenProperty& midProperty)
 {
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
         TLOGE(WmsLogTag::DMS, "remote is nullptr");
-        return;
+        return false;
     }
 
     MessageParcel data;
@@ -200,30 +226,35 @@ void ScreenSessionManagerClientProxy::OnFoldPropertyChanged(ScreenId screenId, c
     MessageOption option(MessageOption::TF_SYNC);
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         TLOGE(WmsLogTag::DMS, "WriteInterfaceToken failed");
-        return;
+        return false;
     }
     if (!data.WriteUint64(screenId)) {
         TLOGE(WmsLogTag::DMS, "Write screenId failed");
-        return;
+        return false;
     }
     if (!RSMarshallingHelper::Marshalling(data, property)) {
         TLOGE(WmsLogTag::DMS, "Write property failed");
-        return;
+        return false;
     }
     if (!data.WriteUint32(static_cast<uint32_t>(reason))) {
         TLOGE(WmsLogTag::DMS, "Write reason failed");
-        return;
+        return false;
     }
     if (!data.WriteUint32(static_cast<uint32_t>(displayMode))) {
         TLOGE(WmsLogTag::DMS, "Write displayMode failed");
-        return;
+        return false;
     }
     if (remote->SendRequest(
         static_cast<uint32_t>(ScreenSessionManagerClientMessage::TRANS_ID_ON_FOLD_PROPERTY_CHANGED),
         data, reply, option) != ERR_NONE) {
         TLOGE(WmsLogTag::DMS, "SendRequest failed");
-        return;
+        return false;
     }
+    if (!RSMarshallingHelper::Unmarshalling(reply, midProperty)) {
+        TLOGE(WmsLogTag::DMS, "read property failed");
+        return false;
+    }
+    return true;
 }
 
 void ScreenSessionManagerClientProxy::OnPowerStatusChanged(DisplayPowerEvent event, EventStatus status,
@@ -261,7 +292,8 @@ void ScreenSessionManagerClientProxy::OnPowerStatusChanged(DisplayPowerEvent eve
     }
 }
 
-void ScreenSessionManagerClientProxy::OnSensorRotationChanged(ScreenId screenId, float sensorRotation)
+void ScreenSessionManagerClientProxy::OnSensorRotationChanged(ScreenId screenId,
+    float sensorRotation, bool isSwitchUser)
 {
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
@@ -282,6 +314,10 @@ void ScreenSessionManagerClientProxy::OnSensorRotationChanged(ScreenId screenId,
     }
     if (!data.WriteFloat(sensorRotation)) {
         TLOGE(WmsLogTag::DMS, "Write sensorRotation failed");
+        return;
+    }
+    if (!data.WriteBool(isSwitchUser)) {
+        TLOGE(WmsLogTag::DMS, "Write isSwitchUser failed");
         return;
     }
     if (remote->SendRequest(
@@ -441,7 +477,7 @@ void ScreenSessionManagerClientProxy::OnDisplayStateChanged(DisplayId defaultDis
 }
 
 void ScreenSessionManagerClientProxy::OnGetSurfaceNodeIdsFromMissionIdsChanged(std::vector<uint64_t>& missionIds,
-    std::vector<uint64_t>& surfaceNodeIds, bool isBlackList)
+    std::vector<uint64_t>& surfaceNodeIds, const std::vector<uint32_t>& needWindowTypeList, bool isNeedForceCheck)
 {
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
@@ -464,8 +500,12 @@ void ScreenSessionManagerClientProxy::OnGetSurfaceNodeIdsFromMissionIdsChanged(s
         TLOGE(WmsLogTag::DMS, "Write surfaceNodeIds failed");
         return;
     }
-    if (!data.WriteBool(isBlackList)) {
-        TLOGE(WmsLogTag::DMS, "Write isBlackList failed");
+    if (!data.WriteUInt32Vector(needWindowTypeList)) {
+        TLOGE(WmsLogTag::DMS, "Write needWindowTypeList failed");
+        return;
+    }
+    if (!data.WriteBool(isNeedForceCheck)) {
+        TLOGE(WmsLogTag::DMS, "Write isNeedForceCheck failed");
         return;
     }
     if (remote->SendRequest(static_cast<uint32_t>(
@@ -1058,6 +1098,37 @@ void ScreenSessionManagerClientProxy::OnAnimationFinish()
     }
     if (remote->SendRequest(static_cast<uint32_t>(
         ScreenSessionManagerClientMessage::TRANS_ID_ON_ANIMATE_FINISH_TIMEOUT), data, reply, option) != ERR_NONE) {
+        TLOGE(WmsLogTag::DMS, "SendRequest failed");
+        return;
+    }
+}
+ 
+void ScreenSessionManagerClientProxy::SetInternalClipToBounds(ScreenId screenId, bool clipToBounds)
+{
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        TLOGE(WmsLogTag::DMS, "remote is nullptr");
+        return;
+    }
+ 
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option(MessageOption::TF_SYNC);
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        TLOGE(WmsLogTag::DMS, "WriteInterfaceToken failed");
+        return;
+    }
+    if (!data.WriteUint64(static_cast<uint64_t>(screenId))) {
+        TLOGE(WmsLogTag::DMS, "Write screenId failed");
+        return;
+    }
+    if (!data.WriteBool(clipToBounds)) {
+        TLOGE(WmsLogTag::DMS, "Write clipToBounds failed");
+        return;
+    }
+    if (remote->SendRequest(
+        static_cast<uint32_t>(ScreenSessionManagerClientMessage::TRANS_ID_SET_INTERNAL_CLIPTOBOUNDS),
+        data, reply, option) != ERR_NONE) {
         TLOGE(WmsLogTag::DMS, "SendRequest failed");
         return;
     }

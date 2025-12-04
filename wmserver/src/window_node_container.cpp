@@ -25,6 +25,7 @@
 #include <transaction/rs_interfaces.h>
 #include <transaction/rs_transaction.h>
 #include <transaction/rs_sync_transaction_controller.h>
+#include <type_traits>
 
 #ifdef POWERMGR_DISPLAY_MANAGER_ENABLE
 #include <display_power_mgr_client.h>
@@ -1429,14 +1430,25 @@ void WindowNodeContainer::NotifyIfKeyboardRegionChanged(const sptr<WindowNode>& 
         }
         sptr<OccupiedAreaChangeInfo> info = new OccupiedAreaChangeInfo(OccupiedAreaType::TYPE_INPUT,
             overlapRect, textFieldPositionY, textFieldHeight);
+        std::map<AvoidAreaType, AvoidArea> avoidAreas = {};
+        using T = std::underlying_type_t<AvoidAreaType>;
+        for (T type = static_cast<T>(AvoidAreaType::TYPE_START);
+            type < static_cast<T>(AvoidAreaType::TYPE_END); type++) {
+            auto avoidAreaType = static_cast<AvoidAreaType>(type);
+            AvoidArea area = GetAvoidAreaByType(callingWindow, avoidAreaType);
+            avoidAreas[avoidAreaType] = area;
+        }
+        if (callingWindow->GetWindowType() == WindowType::WINDOW_TYPE_DESKTOP) {
+            avoidAreas = {};
+        }
         if (isAnimateTransactionEnabled_) {
             auto rsTransaction = RSSyncTransactionAdapter::GetRSTransaction(node->GetRSUIContext());
-            callingWindow->GetWindowToken()->UpdateOccupiedAreaChangeInfo(info, rsTransaction);
+            callingWindow->GetWindowToken()->UpdateOccupiedAreaChangeInfo(info, avoidAreas, rsTransaction);
         } else {
-            callingWindow->GetWindowToken()->UpdateOccupiedAreaChangeInfo(info);
+            callingWindow->GetWindowToken()->UpdateOccupiedAreaChangeInfo(info, avoidAreas);
         }
 
-        WLOGD("keyboard size change callingWindow: [%{public}s, %{public}u], "
+        WLOGI("keyboard size change callingWindow: [%{public}s, %{public}u], "
             "overlap rect: [%{public}d, %{public}d, %{public}u, %{public}u]",
             callingWindow->GetWindowName().c_str(), callingWindow->GetWindowId(),
             overlapRect.posX_, overlapRect.posY_, overlapRect.width_, overlapRect.height_);
@@ -1930,7 +1942,7 @@ void WindowNodeContainer::ExitSplitMode(DisplayId displayId)
     windowPair->ExitSplitMode();
 }
 
-void WindowNodeContainer::MinimizeAllAppWindows(DisplayId displayId)
+void WindowNodeContainer::MinimizeAllAppWindows(DisplayId displayId, int32_t excludeWindowId)
 {
     WMError ret = MinimizeAppNodeExceptOptions(MinimizeReason::MINIMIZE_ALL);
     SwitchLayoutPolicy(WindowLayoutMode::CASCADE, displayId);

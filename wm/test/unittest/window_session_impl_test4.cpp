@@ -486,6 +486,40 @@ HWTEST_F(WindowSessionImplTest4, IsPcWindow, TestSize.Level1)
 }
 
 /**
+ * @tc.name: IsPhonePadOrPcWindow
+ * @tc.desc: IsPhonePadOrPcWindow
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest4, IsPhonePadOrPcWindow, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "WindowSessionImplTest4: IsPhonePadOrPcWindow start";
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("IsPhonePadOrPcWindow");
+    option->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(1);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->hostSession_ = session;
+    // Case 1: Test phone window
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
+    EXPECT_EQ(true, window->IsPhonePadOrPcWindow());
+
+    // Case 2: Test pad window
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::PAD_WINDOW;
+    EXPECT_EQ(true, window->IsPhonePadOrPcWindow());
+
+    // Case 3: Test pc window
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
+    EXPECT_EQ(true, window->IsPhonePadOrPcWindow());
+
+    // Case 4: Test invalid window
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::INVALID_WINDOW;
+    EXPECT_EQ(false, window->IsPhonePadOrPcWindow());
+    GTEST_LOG_(INFO) << "WindowSessionImplTest4: IsPhonePadOrPcWindow end";
+}
+
+/**
  * @tc.name: IsPadAndNotFreeMultiWindowCompatibleMode
  * @tc.desc: IsPadAndNotFreeMultiWindowCompatibleMode
  * @tc.type: FUNC
@@ -814,6 +848,22 @@ HWTEST_F(WindowSessionImplTest4, SetPiPControlEvent, TestSize.Level1)
 }
 
 /**
+ * @tc.name: NotifyPiPActiveStatusChange
+ * @tc.desc: NotifyPiPActiveStatusChange Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest4, NotifyPiPActiveStatusChange, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "WindowSessionImplTest4: NotifyPiPActiveStatusChange start";
+    auto option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("NotifyPiPActiveStatusChange");
+    auto window = sptr<WindowSessionImpl>::MakeSptr(option);
+    WSError res = window->NotifyPiPActiveStatusChange(true);
+    ASSERT_EQ(res, WSError::WS_OK);
+    GTEST_LOG_(INFO) << "WindowSessionImplTest4: NotifyPiPActiveStatusChange end";
+}
+
+/**
  * @tc.name: SetUIContentInner
  * @tc.desc: SetUIContentInner Test
  * @tc.type: FUNC
@@ -871,14 +921,15 @@ HWTEST_F(WindowSessionImplTest4, GetCallingWindowRect, TestSize.Level1)
     option->SetWindowName("GetCallingWindowRect");
     sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
     Rect rect = { 0, 0, 0, 0 };
-    WMError retCode = window->GetCallingWindowRect(rect);
+    WMError retCode = window->GetCallingWindowRect(1, rect);
     ASSERT_EQ(retCode, WMError::WM_ERROR_INVALID_WINDOW);
     window->property_->SetPersistentId(1);
     SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
     sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
     window->hostSession_ = session;
     window->state_ = WindowState::STATE_CREATED;
-    window->GetCallingWindowRect(rect);
+    retCode = window->GetCallingWindowRect(1, rect);
+    ASSERT_EQ(retCode, WMError::WM_ERROR_INVALID_PERMISSION);
 }
 
 /**
@@ -893,7 +944,7 @@ HWTEST_F(WindowSessionImplTest4, GetCallingWindowWindowStatus, TestSize.Level1)
     sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
     ASSERT_NE(nullptr, window);
     WindowStatus windowStatus = WindowStatus::WINDOW_STATUS_UNDEFINED;
-    WMError retCode = window->GetCallingWindowWindowStatus(windowStatus);
+    WMError retCode = window->GetCallingWindowWindowStatus(1, windowStatus);
     ASSERT_EQ(retCode, WMError::WM_ERROR_INVALID_WINDOW);
     window->property_->SetPersistentId(1);
     SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
@@ -901,7 +952,8 @@ HWTEST_F(WindowSessionImplTest4, GetCallingWindowWindowStatus, TestSize.Level1)
     ASSERT_NE(nullptr, session);
     window->hostSession_ = session;
     window->state_ = WindowState::STATE_CREATED;
-    window->GetCallingWindowWindowStatus(windowStatus);
+    retCode = window->GetCallingWindowWindowStatus(1, windowStatus);
+    ASSERT_EQ(retCode, WMError::WM_ERROR_INVALID_PERMISSION);
 }
 
 /**
@@ -2724,13 +2776,65 @@ HWTEST_F(WindowSessionImplTest4, NotifyHighlightChange, TestSize.Level1)
     window->property_->SetPersistentId(1);
 
     bool highlight = false;
-    WSError res = window->NotifyHighlightChange(highlight);
+    sptr<HighlightNotifyInfo> info = nullptr;
+    WSError res = window->NotifyHighlightChange(info, highlight);
+    info = sptr<HighlightNotifyInfo>::MakeSptr();
+    info->isSyncNotify_ = false;
+    res = window->NotifyHighlightChange(info, highlight);
     EXPECT_EQ(res, WSError::WS_OK);
     sptr<IWindowHighlightChangeListener> listener = sptr<IWindowHighlightChangeListener>::MakeSptr();
     window->RegisterWindowHighlightChangeListeners(listener);
-    res = window->NotifyHighlightChange(highlight);
+    res = window->NotifyHighlightChange(info, highlight);
     EXPECT_EQ(res, WSError::WS_OK);
     window->UnregisterWindowHighlightChangeListeners(listener);
+}
+
+/**
+ * @tc.name: NotifyHighlightChange01
+ * @tc.desc: NotifyHighlightChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest4, NotifyHighlightChange01, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("NotifyHighlightChange01");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(1);
+    window->updateHighlightTimeStamp_.store(2);
+    bool highlight = false;
+    auto info = sptr<HighlightNotifyInfo>::MakeSptr();
+    info->isSyncNotify_ = true;
+    info->timeStamp_ = 1;
+    WSError res = window->NotifyHighlightChange(info, highlight);
+    EXPECT_EQ(window->updateHighlightTimeStamp_.load(), 2);
+    info->timeStamp_ = 3;
+    res = window->NotifyHighlightChange(info, highlight);
+    EXPECT_EQ(window->updateHighlightTimeStamp_.load(), 3);
+    EXPECT_EQ(res, WSError::WS_OK);
+}
+
+/**
+ * @tc.name: NotifyHighlightChange02
+ * @tc.desc: NotifyHighlightChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest4, NotifyHighlightChange02, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("NotifyHighlightChange02");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    sptr<WindowSessionImpl> window1 = sptr<WindowSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(1);
+    window1->property_->SetPersistentId(2);
+    window->updateHighlightTimeStamp_.store(2);
+    bool highlight = false;
+    auto info = sptr<HighlightNotifyInfo>::MakeSptr(3, std::vector<int32_t>(1, 2), 2, true);
+    WSError res = window->NotifyHighlightChange(info, highlight);
+    EXPECT_EQ(window->updateHighlightTimeStamp_.load(), 3);
+    info->timeStamp_ = 4;
+    res = window->NotifyHighlightChange(info, highlight);
+    EXPECT_EQ(window->updateHighlightTimeStamp_.load(), 4);
+    EXPECT_EQ(res, WSError::WS_OK);
 }
 
 /**
@@ -2938,6 +3042,62 @@ HWTEST_F(WindowSessionImplTest4, NotifyAppForceLandscapeConfigUpdated, TestSize.
     EXPECT_EQ(res, WSError::WS_DO_NOTHING);
     EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->Destroy());
     GTEST_LOG_(INFO) << "WindowSessionImplTest4: NotifyAppForceLandscapeConfigUpdated end";
+}
+
+/**
+ * @tc.name: IsStageDefaultDensityEnabled01
+ * @tc.desc: Main Window
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest4, IsStageDefaultDensityEnabled01, TestSize.Level1)
+{
+    sptr<WindowOption> mainWindowOption = sptr<WindowOption>::MakeSptr();
+    mainWindowOption->SetWindowName("mainWindow");
+    sptr<WindowSessionImpl> mainWindowSession = sptr<WindowSessionImpl>::MakeSptr(mainWindowOption);
+    mainWindowSession->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
+    mainWindowSession->context_ = abilityContext_;
+    mainWindowSession->defaultDensityEnabledStageConfig_.store(false);
+    mainWindowSession->windowSessionMap_.["mainWindow"] =
+        std::pair<int32_t, sptr<WindowSessionImpl>>(1, mainWindowSession);
+
+    mainWindowSession->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
+    mainWindowSession->defaultDensityEnabledStageConfig_.store(true);
+    EXPECT_TRUE(mainWindowSession->IsStageDefaultDensityEnabled());
+
+    window->defaultDensityEnabledStageConfig_.store(false);
+    EXPECT_FALSE(mainWindowSession->IsStageDefaultDensityEnabled());
+}
+
+/**
+ * @tc.name: IsStageDefaultDensityEnabled02
+ * @tc.desc: Sub Window
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest4, IsStageDefaultDensityEnabled02, TestSize.Level1)
+{
+    sptr<WindowOption> mainWindowOption = sptr<WindowOption>::MakeSptr();
+    mainWindowOption->SetWindowName("mainWindow");
+    sptr<WindowSessionImpl> mainWindowSession = sptr<WindowSessionImpl>::MakeSptr(mainWindowOption);
+    mainWindowSession->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
+    mainWindowSession->context_ = abilityContext_;
+    mainWindowSession->defaultDensityEnabledStageConfig_.store(false);
+    mainWindowSession->windowSessionMap_.["mainWindow"] =
+        std::pair<int32_t, sptr<WindowSessionImpl>>(1, mainWindowSession);
+
+    sptr<WindowOption> subWindowOption = sptr<WindowOption>::MakeSptr();
+    subWindowOption->SetWindowName("subWindow");
+    sptr<WindowSessionImpl> subWindowSession = sptr<WindowSessionImpl>::MakeSptr(subWindowOption);
+    subWindowSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    subWindowSession->context_ = abilityContext_;
+    subWindowSession->defaultDensityEnabledStageConfig_.store(true);
+    WindowSessionImpl::windowSessionMap_.insert(std::make_pair("subWindow", subWindowSession));
+    subWindowSession->windowSessionMap_.["subWindow"] =
+        std::pair<int32_t, sptr<WindowSessionImpl>>(2, subWindowSession);
+
+    EXPECT_FALSE(subWindowSession->IsStageDefaultDensityEnabled());
+
+    mainWindowSession->defaultDensityEnabledStageConfig_.store(true);
+    EXPECT_TRUE(subWindowSession->IsStageDefaultDensityEnabled());
 }
 }
 } // namespace
