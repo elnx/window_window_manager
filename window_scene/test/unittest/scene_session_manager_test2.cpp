@@ -1779,6 +1779,74 @@ HWTEST_F(SceneSessionManagerTest2, GetFocusWindowInfo2, TestSize.Level1)
 }
 
 /**
+ * @tc.name: GetAllGroupInfo_SACalling
+ * @tc.desc: Test if display group info could be gotten within non-SA-callng
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest2, GetAllGroupInfo_SACalling, TestSize.Level1)
+{
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->sceneSessionMap_.clear();
+    SessionInfo info;
+    info.abilityName_ = "GetAllGroupInfo_SACalling";
+    info.bundleName_ = "GetAllGroupInfo_SACalling";
+    sptr<SceneSession> focusedSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ssm_->sceneSessionMap_.insert({ 1, focusedSession });
+    ssm_->windowFocusController_->AddFocusGroup(0, 0);
+    ssm_->windowFocusController_->UpdateFocusedSessionId(0, 1);
+
+    std::unordered_map<DisplayId, DisplayGroupId> displayId2GroupIdMap;
+    std::vector<sptr<FocusChangeInfo>> allFocusInfoList;
+    MockAccesstokenKit::MockIsSACalling(false);
+    ssm_->GetAllGroupInfo(displayId2GroupIdMap, allFocusInfoList);
+    EXPECT_TRUE(displayId2GroupIdMap.empty());
+    EXPECT_TRUE(allFocusInfoList.empty());
+
+    MockAccesstokenKit::MockIsSACalling(true);
+    ssm_->GetAllGroupInfo(displayId2GroupIdMap, allFocusInfoList);
+    EXPECT_FALSE(displayId2GroupIdMap.empty());
+    EXPECT_FALSE(allFocusInfoList.empty());
+
+    ssm_->windowFocusController->RemoveFocusGroup(0, 0);
+    ssm_->sceneSessionMap_.clear();
+}
+
+/**
+ * @tc.name: GetAllGroupInfo_null_info_test
+ * @tc.desc: Test if null display group info could be gotten
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest2, GetAllGroupInfo_null_info_test, TestSize.Level1)
+{
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->sceneSessionMap_.clear();
+
+    std::unordered_map<DisplayId, DisplayGroupId> displayId2GroupIdMap;
+    std::vector<sptr<FocusChangeInfo>> allFocusInfoList;
+    MockAccesstokenKit::MockIsSACalling(true);
+    ssm_->GetAllGroupInfo(displayId2GroupIdMap, allFocusInfoList);
+    EXPECT_TRUE(displayId2GroupIdMap.empty());
+
+    ssm_->windowFocusController_->AddFocusGroup(0, 0);
+    ssm_->GetAllGroupInfo(displayId2GroupIdMap, allFocusInfoList);
+    EXPECT_FALSE(displayId2GroupIdMap.empty());
+    EXPECT_TRUE(allFocusInfoList.empty());
+
+    SessionInfo info;
+    info.abilityName_ = "GetAllGroupInfo_null_info_test";
+    info.bundleName_ = "GetAllGroupInfo_null_info_test";
+    sptr<SceneSession> focusedSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ssm_->sceneSessionMap_.insert({ 1, focusedSession });
+    ssm_->windowFocusController_->UpdateFocusedSessionId(0, 1);
+
+    ssm_->GetAllGroupInfo(displayId2GroupIdMap, allFocusInfoList);
+    EXPECT_FALSE(allFocusInfoList.empty());
+
+    ssm_->windowFocusController->RemoveFocusGroup(0, 0);
+    ssm_->sceneSessionMap_.clear();
+}
+
+/**
  * @tc.name: SetSessionLabel
  * @tc.desc: Test if pip window can be created;
  * @tc.type: FUNC

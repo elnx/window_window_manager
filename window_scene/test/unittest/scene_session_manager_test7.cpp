@@ -689,6 +689,9 @@ HWTEST_F(SceneSessionManagerTest7, UnregisterWindowManagerAgent, TestSize.Level1
     type = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_FOCUS;
     ret = ssm_->UnregisterWindowManagerAgent(type, windowManagerAgent);
     EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_PERMISSION);
+    type = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_DISPLAYGROUP_INFO;
+    ret = ssm_->UnregisterWindowManagerAgent(type, windowManagerAgent);
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_PERMISSION);
     type = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_MODE;
     ret = ssm_->UnregisterWindowManagerAgent(type, windowManagerAgent);
     EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_PERMISSION);

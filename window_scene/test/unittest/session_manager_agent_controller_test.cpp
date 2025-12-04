@@ -96,6 +96,26 @@ HWTEST_F(SessionManagerAgentControllerTest, UpdateFocusChangeInfo, TestSize.Leve
 }
 
 /**
+ * @tc.name: UpdateDisplayGroupInfo
+ * @tc.desc: UpdateDisplayGroupInfo Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionManagerAgentControllerTest, UpdateDisplayGroupInfo, TestSize.Level1)
+{
+    sptr<IWindowManagerAgent> windowManagerAgent = sptr<WindowManagerAgent>::MakeSptr();
+    WindowManagerAgentType type = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_DISPLAYGROUP_INFO;
+    int32_t pid = 65535;
+    ASSERT_EQ(WMError::WM_OK,
+              SessionManagerAgentController::GetInstance().RegisterWindowManagerAgent(windowManagerAgent, type, pid));
+    DisplayGroupId displayGroupId = 0;
+    DisplayId displayId = 0;
+    bool isAdd = true;
+    SessionManagerAgentController::GetInstance().UpdateDisplayGroupInfo(displayGroupId, displayId, isAdd);
+    ASSERT_EQ(WMError::WM_OK,
+              SessionManagerAgentController::GetInstance().UnregisterWindowManagerAgent(windowManagerAgent, type, pid));
+}
+
+/**
  * @tc.name: UpdateWindowModeTypeInfo
  * @tc.desc: UpdateWindowModeTypeInfo Test
  * @tc.type: FUNC
