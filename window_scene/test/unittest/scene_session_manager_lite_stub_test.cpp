@@ -35,9 +35,37 @@ class MockSceneSessionManagerLiteStub : public SceneSessionManagerLiteStub {
     {
         return WSError::WS_OK;
     }
+    WSError SetSessionIconForThirdParty(
+        const sptr<IRemoteObject>& token, const std::shared_ptr<Media::PixelMap>& icon) override
+    {
+        return WSError::WS_OK;
+    }
     WSError IsValidSessionIds(const std::vector<int32_t>& sessionIds, std::vector<bool>& results) override
     {
         return WSError::WS_OK;
+    }
+    WMError SetGlobalDragResizeType(DragResizeType dragResizeType) override
+    {
+        return WMError::WM_OK;
+    }
+    WMError GetGlobalDragResizeType(DragResizeType& dragResizeType) override
+    {
+        return WMError::WM_OK;
+    }
+    WMError SetAppDragResizeType(const std::string& bundleName,
+        DragResizeType dragResizeType) override
+    {
+        return WMError::WM_OK;
+    }
+    WMError GetAppDragResizeType(const std::string& bundleName,
+        DragResizeType& dragResizeType) override
+    {
+        return WMError::WM_OK;
+    }
+    WMError SetAppKeyFramePolicy(const std::string& bundleName,
+        const KeyFramePolicy& keyFramePolicy) override
+    {
+        return WMError::WM_OK;
     }
     WSError PendingSessionToForeground(const sptr<IRemoteObject>& token, int32_t windowMode) override
     {
@@ -157,19 +185,8 @@ class MockSceneSessionManagerLiteStub : public SceneSessionManagerLiteStub {
         topNInfo.push_back(mainWindowInfo);
         return WMError::WM_OK;
     }
-    WMError GetAllMainWindowInfos(std::vector<MainWindowInfo>& infos) override
+    WMError GetMainWindowInfoByToken(const sptr<IRemoteObject>& abilityToken, MainWindowInfo& windowInfo) override
     {
-        MainWindowInfo mainWindowInfo;
-        infos.push_back(mainWindowInfo);
-        return WMError::WM_OK;
-    }
-    WMError GetCallingWindowInfo(CallingWindowInfo& callingWindowInfo) override
-    {
-        return WMError::WM_OK;
-    }
-    WMError ClearMainSessions(const std::vector<int32_t>& persistentIds, std::vector<int32_t>& clearFailedIds) override
-    {
-        clearFailedIds.push_back(1);
         return WMError::WM_OK;
     }
     WSError RaiseWindowToTop(int32_t persistentId) override
@@ -184,6 +201,21 @@ class MockSceneSessionManagerLiteStub : public SceneSessionManagerLiteStub {
     WSError UnregisterIAbilityManagerCollaborator(int32_t type) override
     {
         return WSError::WS_OK;
+    }
+    WMError GetAllMainWindowInfos(std::vector<MainWindowInfo>& infos) override
+    {
+        MainWindowInfo mainWindowInfo;
+        infos.push_back(mainWindowInfo);
+        return WMError::WM_OK;
+    }
+    WMError GetCallingWindowInfo(CallingWindowInfo& callingWindowInfo) override
+    {
+        return WMError::WM_OK;
+    }
+    WMError ClearMainSessions(const std::vector<int32_t>& persistentIds, std::vector<int32_t>& clearFailedIds) override
+    {
+        clearFailedIds.push_back(1);
+        return WMError::WM_OK;
     }
     WMError GetWindowStyleType(WindowStyleType& windowStyleType) override
     {
@@ -309,7 +341,10 @@ class MockSceneSessionManagerLiteStub : public SceneSessionManagerLiteStub {
     {
         return WMError::WM_OK;
     }
+    WMError GetParentMainWindowId(int32_t windowId, int32_t& mainWindowId) override { return WMError::WM_OK; }
     WMError UnregisterPipChgListenerByScreenId(int32_t screenId) override { return WMError::WM_OK; }
+    WMError GetDisplayIdByWindowId(const std::vector<uint64_t>& windowIds,
+        std::unordered_map<uint64_t, DisplayId>& windowDisplayIdMap) override { return WMError::WM_OK; }
 };
 
 class SceneSessionManagerLiteStubTest : public testing::Test {
@@ -390,16 +425,137 @@ HWTEST_F(SceneSessionManagerLiteStubTest, HandleIsValidSessionIds, TestSize.Leve
 }
 
 /**
- * @tc.name: HandlePendingSessionToForeground
- * @tc.desc: test function : HandlePendingSessionToForeground
+ * @tc.name: HandleSetGlobalDragResizeType
+ * @tc.desc: test HandleSetGlobalDragResizeType
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerLiteStubTest, HandlePendingSessionToForeground, TestSize.Level1)
+HWTEST_F(SceneSessionManagerLiteStubTest, HandleSetGlobalDragResizeType, TestSize.Level1)
 {
     MessageParcel data;
     MessageParcel reply;
-    auto res = sceneSessionManagerLiteStub_->SceneSessionManagerLiteStub::HandlePendingSessionToForeground(data, reply);
+    int res = sceneSessionManagerLiteStub_->SceneSessionManagerLiteStub::HandleSetGlobalDragResizeType(data, reply);
+    EXPECT_EQ(res, ERR_INVALID_DATA);
+
+    DragResizeType dragResizeType = DragResizeType::RESIZE_EACH_FRAME;
+    data.WriteUint32(static_cast<uint32_t>(dragResizeType));
+    res = sceneSessionManagerLiteStub_->SceneSessionManagerLiteStub::HandleSetGlobalDragResizeType(data, reply);
+    EXPECT_EQ(res, ERR_NONE);
+}
+
+/**
+ * @tc.name: HandleGetGlobalDragResizeType
+ * @tc.desc: test HandleGetGlobalDragResizeType
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerLiteStubTest, HandleGetGlobalDragResizeType, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    int res = sceneSessionManagerLiteStub_->SceneSessionManagerLiteStub::HandleGetGlobalDragResizeType(data, reply);
+    EXPECT_EQ(res, ERR_NONE);
+}
+
+/**
+ * @tc.name: HandleSetAppDragResizeType
+ * @tc.desc: test HandleSetAppDragResizeType
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerLiteStubTest, HandleSetAppDragResizeType, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    int res = sceneSessionManagerLiteStub_->SceneSessionManagerLiteStub::HandleSetAppDragResizeType(data, reply);
+    EXPECT_EQ(res, ERR_INVALID_DATA);
+
+    DragResizeType dragResizeType = DragResizeType::RESIZE_EACH_FRAME;
+    const std::string bundleName = "test";
+    data.WriteString(bundleName);
+    data.WriteUint32(static_cast<uint32_t>(dragResizeType));
+    res = sceneSessionManagerLiteStub_->SceneSessionManagerLiteStub::HandleSetAppDragResizeType(data, reply);
+    EXPECT_EQ(res, ERR_NONE);
+}
+
+/**
+ * @tc.name: HandleGetAppDragResizeType
+ * @tc.desc: test HandleGetAppDragResizeType
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerLiteStubTest, HandleGetAppDragResizeType, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    const std::string bundleName = "test";
+    data.WriteString(bundleName);
+    int res = sceneSessionManagerLiteStub_->SceneSessionManagerLiteStub::HandleGetAppDragResizeType(data, reply);
+    EXPECT_EQ(res, ERR_NONE);
+}
+
+/**
+ * @tc.name: HandleSetAppKeyFramePolicy
+ * @tc.desc: test HandleSetAppKeyFramePolicy
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerLiteStubTest, HandleSetAppKeyFramePolicy, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    int res = sceneSessionManagerLiteStub_->SceneSessionManagerLiteStub::HandleSetAppKeyFramePolicy(data, reply);
+    EXPECT_EQ(res, ERR_INVALID_DATA);
+    
+    const std::string bundleName = "test";
+    KeyFramePolicy keyFramePolicy;
+    data.WriteString(bundleName);
+    data.WriteParcelable(&keyFramePolicy);
+    res = sceneSessionManagerLiteStub_->SceneSessionManagerLiteStub::HandleSetAppKeyFramePolicy(data, reply);
+    EXPECT_EQ(res, ERR_NONE);
+}
+
+/**
+ * @tc.name: HandlePendingSessionToForeground_InvalidToken
+ * @tc.desc: test function : HandlePendingSessionToForeground
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerLiteStubTest, HandlePendingSessionToForeground_InvalidToken, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    auto res = sceneSessionManagerLiteStub_->
+        SceneSessionManagerLiteStub::HandlePendingSessionToForeground(data, reply);
     EXPECT_EQ(ERR_INVALID_DATA, res);
+}
+
+/**
+ * @tc.name: HandlePendingSessionToForeground_Fail
+ * @tc.desc: test function : HandlePendingSessionToForeground
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerLiteStubTest, HandlePendingSessionToForeground_Fail, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    sptr<IRemoteObject> token = sptr<IRemoteObjectMocker>::MakeSptr();
+    data.WriteRemoteObject(token);
+    auto res = sceneSessionManagerLiteStub_->
+        SceneSessionManagerLiteStub::HandlePendingSessionToForeground(data, reply);
+    EXPECT_EQ(ERR_INVALID_DATA, res);
+}
+
+/**
+ * @tc.name: HandlePendingSessionToForeground_Success
+ * @tc.desc: test function : HandlePendingSessionToForeground
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerLiteStubTest, HandlePendingSessionToForeground_Success, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    sptr<IRemoteObject> token = sptr<IRemoteObjectMocker>::MakeSptr();
+    int32_t windowMode = static_cast<int32_t>(WindowMode::WINDOW_MODE_FULLSCREEN);
+    data.WriteRemoteObject(token);
+    data.WriteInt32(windowMode);
+    auto res = sceneSessionManagerLiteStub_->
+        SceneSessionManagerLiteStub::HandlePendingSessionToForeground(data, reply);
+    EXPECT_EQ(ERR_NONE, res);
 }
 
 /**
@@ -711,6 +867,21 @@ HWTEST_F(SceneSessionManagerLiteStubTest, HandleClearAllSessions, TestSize.Level
 }
 
 /**
+ * @tc.name: HandleGetParentMainWindowId
+ * @tc.desc: test function : HandleGetParentMainWindowId
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerLiteStubTest, HandleGetParentMainWindowId, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    int32_t windowId = 0;
+    data.WriteInt32(windowId);
+    auto res = sceneSessionManagerLiteStub_->SceneSessionManagerLiteStub::HandleGetParentMainWindowId(data, reply);
+    EXPECT_EQ(ERR_NONE, res);
+}
+
+/**
  * @tc.name: HandleLockSession
  * @tc.desc: test function : HandleLockSession
  * @tc.type: FUNC
@@ -908,6 +1079,32 @@ HWTEST_F(SceneSessionManagerLiteStubTest, HandleUnregisterWindowManagerAgent, Te
 }
 
 /**
+ * @tc.name: HandleUpdateAnimationSpeedWithPid
+ * @tc.desc: test HandleUpdateAnimationSpeedWithPid
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerLiteStubTest, HandleUpdateAnimationSpeedWithPid, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+
+    int res = sceneSessionManagerLiteStub_->
+        SceneSessionManagerLiteStub::HandleUpdateAnimationSpeedWithPid(data, reply);
+    EXPECT_EQ(res, ERR_INVALID_DATA);
+
+    data.WriteInt32(10000);
+    res = sceneSessionManagerLiteStub_->
+        SceneSessionManagerLiteStub::HandleUpdateAnimationSpeedWithPid(data, reply);
+    EXPECT_EQ(res, ERR_INVALID_DATA);
+
+    data.WriteInt32(10000);
+    data.WriteFloat(2.0f);
+    res = sceneSessionManagerLiteStub_->
+        SceneSessionManagerLiteStub::HandleUpdateAnimationSpeedWithPid(data, reply);
+    EXPECT_EQ(res, ERR_NONE);
+}
+
+/**
  * @tc.name: HandleListWindowInfo
  * @tc.desc: test function : HandleListWindowInfo
  * @tc.type: FUNC
@@ -922,7 +1119,8 @@ HWTEST_F(SceneSessionManagerLiteStubTest, HandleListWindowInfo, TestSize.Level1)
     data.WriteUint8(static_cast<WindowInfoTypeOptionDataType>(WindowInfoTypeOption::ALL));
     data.WriteUint64(displayId);
     data.WriteInt32(windowId);
-    auto res = sceneSessionManagerLiteStub_->SceneSessionManagerLiteStub::HandleListWindowInfo(data, reply);
+    auto res = sceneSessionManagerLiteStub_->
+        SceneSessionManagerLiteStub::HandleListWindowInfo(data, reply);
     EXPECT_EQ(ERR_NONE, res);
 }
 
@@ -935,7 +1133,8 @@ HWTEST_F(SceneSessionManagerLiteStubTest, HandleGetVisibilityWindowInfo, TestSiz
 {
     MessageParcel data;
     MessageParcel reply;
-    auto res = sceneSessionManagerLiteStub_->SceneSessionManagerLiteStub::HandleGetVisibilityWindowInfo(data, reply);
+    auto res = sceneSessionManagerLiteStub_->
+        SceneSessionManagerLiteStub::HandleGetVisibilityWindowInfo(data, reply);
     EXPECT_EQ(ERR_NONE, res);
 }
 
@@ -950,7 +1149,23 @@ HWTEST_F(SceneSessionManagerLiteStubTest, HandleGetMainWinodowInfo, TestSize.Lev
     MessageParcel reply;
     int32_t numMax = 100;
     data.WriteInt32(numMax);
-    auto res = sceneSessionManagerLiteStub_->SceneSessionManagerLiteStub::HandleGetMainWinodowInfo(data, reply);
+    auto res = sceneSessionManagerLiteStub_->
+        SceneSessionManagerLiteStub::HandleGetMainWinodowInfo(data, reply);
+    EXPECT_EQ(ERR_NONE, res);
+}
+
+/**
+ * @tc.name: HandleRaiseWindowToTop
+ * @tc.desc: test function : HandleRaiseWindowToTop
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerLiteStubTest, HandleRaiseWindowToTop, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    int32_t persistentId = 65535;
+    data.WriteInt32(persistentId);
+    auto res = sceneSessionManagerLiteStub_->SceneSessionManagerLiteStub::HandleRaiseWindowToTop(data, reply);
     EXPECT_EQ(ERR_NONE, res);
 }
 
@@ -968,6 +1183,21 @@ HWTEST_F(SceneSessionManagerLiteStubTest, HandleGetAllMainWindowInfos, TestSize.
 }
 
 /**
+ * @tc.name: HandleGetMainWindowInfoByToken
+ * @tc.desc: test function : HandleGetMainWindowInfoByToken
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerLiteStubTest, HandleGetMainWindowInfoByToken, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    sptr<IRemoteObject> token = sptr<MockIRemoteObject>::MakeSptr();
+    data.WriteRemoteObject(token);
+    auto res = sceneSessionManagerLiteStub_->HandleGetMainWindowInfoByToken(data, reply);
+    EXPECT_EQ(ERR_NONE, res);
+}
+
+/**
  * @tc.name: HandleClearMainSessions
  * @tc.desc: test function : HandleClearMainSessions
  * @tc.type: FUNC
@@ -979,21 +1209,6 @@ HWTEST_F(SceneSessionManagerLiteStubTest, HandleClearMainSessions, TestSize.Leve
     std::vector<int32_t> persistentIds = { 1, 2, 3 };
     data.WriteInt32Vector(persistentIds);
     auto res = sceneSessionManagerLiteStub_->SceneSessionManagerLiteStub::HandleClearMainSessions(data, reply);
-    EXPECT_EQ(ERR_NONE, res);
-}
-
-/**
- * @tc.name: HandleRaiseWindowToTop
- * @tc.desc: test function : HandleRaiseWindowToTop
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerLiteStubTest, HandleRaiseWindowToTop, TestSize.Level1)
-{
-    MessageParcel data;
-    MessageParcel reply;
-    int32_t persistentId = 65535;
-    data.WriteInt32(persistentId);
-    auto res = sceneSessionManagerLiteStub_->SceneSessionManagerLiteStub::HandleRaiseWindowToTop(data, reply);
     EXPECT_EQ(ERR_NONE, res);
 }
 
@@ -1217,6 +1432,23 @@ HWTEST_F(SceneSessionManagerLiteStubTest, HandleGetRecentMainSessionInfoList, Fu
 }
 
 /**
+ * @tc.name: HandleCreateNewInstanceKey
+ * @tc.desc: test function : HandleCreateNewInstanceKey
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerLiteStubTest, HandleCreateNewInstanceKey, Function | SmallTest | Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+
+    std::string bundleName = "bundleName";
+    data.WriteString(bundleName);
+    auto res = sceneSessionManagerLiteStub_->
+        SceneSessionManagerLiteStub::HandleCreateNewInstanceKey(data, reply);
+    EXPECT_EQ(ERR_NONE, res);
+}
+
+/**
  * @tc.name: HandlePendingSessionToBackgroundByPersistentId
  * @tc.desc: test function : HandlePendingSessionToBackgroundByPersistentId
  * @tc.type: FUNC
@@ -1240,6 +1472,76 @@ HWTEST_F(SceneSessionManagerLiteStubTest, HandlePendingSessionToBackgroundByPers
     res = sceneSessionManagerLiteStub_->
         SceneSessionManagerLiteStub::HandlePendingSessionToBackgroundByPersistentId(data2, reply);
     EXPECT_EQ(ERR_NONE, res);
+}
+
+/**
+ * @tc.name: HandleRemoveInstanceKey
+ * @tc.desc: test function : HandleRemoveInstanceKey
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerLiteStubTest, HandleRemoveInstanceKey, Function | SmallTest | Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+
+    std::string bundleName = "bundleName";
+    std::string instanceKey = "instanceKey";
+    data.WriteString(bundleName);
+    data.WriteString(instanceKey);
+    auto res = sceneSessionManagerLiteStub_->
+        SceneSessionManagerLiteStub::HandleRemoveInstanceKey(data, reply);
+    EXPECT_EQ(ERR_NONE, res);
+}
+
+/**
+ * @tc.name: HandlePendingSessionToBackground_ShouldReturnInvalidData_WhenTokenIsNull
+ * @tc.desc: test function : HandlePendingSessionToBackgroundTest_001
+ * @tc.type: 测试当 token 为 nullptr 时,函数应返回 ERR_INVALID_DATA
+ */
+HWTEST_F(SceneSessionManagerLiteStubTest, HandlePendingSessionToBackgroundTest_001, Function | SmallTest | Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+
+    int result = sceneSessionManagerLiteStub_->
+        SceneSessionManagerLiteStub::HandlePendingSessionToBackground(data, reply);
+    EXPECT_EQ(result, ERR_INVALID_DATA);
+}
+
+/**
+ * @tc.name: HandlePendingSessionToBackground_ShouldReturnInvalidData_WhenReadBoolFailed
+ * @tc.desc: test function : HandlePendingSessionToBackgroundTest_002
+ * @tc.type: 测试当读取 shouldBackToCaller 失败时,函数应返回 ERR_INVALID_DATA
+ */
+HWTEST_F(SceneSessionManagerLiteStubTest, HandlePendingSessionToBackgroundTest_002, Function | SmallTest | Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    sptr<IRemoteObject> token = sptr<IRemoteObjectMocker>::MakeSptr();
+    data.WriteRemoteObject(token);
+
+    int result = sceneSessionManagerLiteStub_->
+        SceneSessionManagerLiteStub::HandlePendingSessionToBackground(data, reply);
+    EXPECT_EQ(result, ERR_INVALID_DATA);
+}
+
+/**
+ * @tc.name: HandlePendingSessionToBackground_ShouldReturnInvalidData_WhenPendingSessionToBackgroundSucceeds
+ * @tc.desc: test function : HandlePendingSessionToBackgroundTest_003
+ * @tc.type: 测试当 wantParams 为 nullptr 时,函数应返回 ERR_NONE
+ */
+HWTEST_F(SceneSessionManagerLiteStubTest, HandlePendingSessionToBackgroundTest_003, Function | SmallTest | Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    sptr<IRemoteObject> token = sptr<IRemoteObjectMocker>::MakeSptr();
+    data.WriteRemoteObject(token);
+    data.WriteInt32(1);
+    data.writebool(true);
+
+    int result = sceneSessionManagerLiteStub_->
+        SceneSessionManagerLiteStub::HandlePendingSessionToBackground(data, reply);
+    EXPECT_EQ(result, ERR_NONE);
 }
 
 /**
@@ -1305,6 +1607,25 @@ HWTEST_F(SceneSessionManagerLiteStubTest, ProcessRemoteRequest_Hover, Function |
     auto res = sceneSessionManagerLiteStub_->
         SceneSessionManagerLiteStub::ProcessRemoteRequest(code, data, reply, option);
     EXPECT_EQ(ERR_INVALID_DATA, res);
+}
+
+/**
+ * @tc.name: HandleUpdateSessionScreenLock
+ * @tc.desc: handle update session screen lock
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerLiteStubTest, HandleUpdateSessionScreenLock, Function | SmallTest | Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+
+    ASSERT_NE(sceneSessionManagerLiteStub_, nullptr);
+
+    uint32_t code = static_cast<uint32_t>(
+        ISceneSessionManagerLite::SceneSessionManagerLiteMessage::TRANS_ID_UPDATE_SESSION_SCREEN_LOCK);
+    auto res = sceneSessionManagerLiteStub_->ProcessRemoteRequest(code, data, reply, option);
+    EXPECT_EQ(res, ERR_INVALID_DATA);
 }
 
 /**
@@ -1414,6 +1735,22 @@ HWTEST_F(SceneSessionManagerLiteStubTest, HandleUnsetPipEnableByScreenId_ReadInt
     EXPECT_EQ(sceneSessionManagerLiteStub_->HandleUnsetPipEnableByScreenId(data, reply), ERR_INVALID_DATA);
 }
 
+/**
+ * @tc.name: HandleGetDisplayIdByWindowId
+ * @tc.desc: test HandleGetDisplayIdByWindowId
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerLiteStubTest, HandleGetDisplayIdByWindowId, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    const std::vector<uint64_t> windowIds = { 1, 2 };
+    data.WriteUInt64Vector(windowIds);
+
+    int res = sceneSessionManagerLiteStub_->HandleGetDisplayIdByWindowId(data, reply);
+    EXPECT_EQ(res, ERR_NONE);
+}
+
 HWTEST_F(SceneSessionManagerLiteStubTest, HandleSetPipEnableByScreenId_Success, Function | SmallTest | Level1)
 {
     MessageParcel data;
@@ -1442,6 +1779,38 @@ HWTEST_F(SceneSessionManagerLiteStubTest, HandleSetPipEnableByScreenId_ReadBoolF
     MessageParcel reply;
     data.WriteInt32(1);
     EXPECT_EQ(sceneSessionManagerLiteStub_->HandleSetPipEnableByScreenId(data, reply), ERR_INVALID_DATA);
+}
+
+/**
+ * @tc.name: HandleGetDisplayIdByWindowId01
+ * @tc.desc: test HandleGetDisplayIdByWindowId01
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerLiteStubTest, HandleGetDisplayIdByWindowId01, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    const std::vector<uint64_t> windowIds = (200, 0);
+    data.WriteUInt64Vector(windowIds);
+
+    int res = sceneSessionManagerLiteStub_->HandleGetDisplayIdByWindowId(data, reply);
+    EXPECT_EQ(ERR_INVALID_DATA, res);
+}
+
+/**
+ * @tc.name: HandleGetDisplayIdByWindowId02
+ * @tc.desc: test HandleGetDisplayIdByWindowId02
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerLiteStubTest, HandleGetDisplayIdByWindowId02, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    const std::vector<uint64_t> windowIds = {1, 2};
+    data.WriteUInt64Vector(windowIds);
+
+    int res = sceneSessionManagerLiteStub_->HandleGetDisplayIdByWindowId(data, reply);
+    EXPECT_EQ(ERR_NONE, res);
 }
 } // namespace
 } // namespace Rosen

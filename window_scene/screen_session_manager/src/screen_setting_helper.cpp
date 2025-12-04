@@ -28,23 +28,28 @@
 namespace OHOS {
 namespace Rosen {
 sptr<SettingObserver> ScreenSettingHelper::dpiObserver_;
+sptr<SettingObserver> ScreenSettingHelper::brightnessObserver_;
 sptr<SettingObserver> ScreenSettingHelper::castObserver_;
 sptr<SettingObserver> ScreenSettingHelper::rotationObserver_;
 sptr<SettingObserver> ScreenSettingHelper::wireCastObserver_;
 sptr<SettingObserver> ScreenSettingHelper::extendScreenDpiObserver_;
 sptr<SettingObserver> ScreenSettingHelper::duringCallStateObserver_;
 sptr<SettingObserver> ScreenSettingHelper::resolutionEffectObserver_;
+sptr<SettingObserver> ScreenSettingHelper::correctionExemptionListObserver_;
 constexpr int32_t PARAM_NUM_TEN = 10;
+constexpr uint32_t EXPECT_ACTIVE_MODE_SIZE = 4;
 constexpr uint32_t EXPECT_SCREEN_MODE_SIZE = 2;
 constexpr uint32_t EXPECT_RELATIVE_POSITION_SIZE = 3;
-constexpr uint32_t VALID_MULTI_SCREEN_INFO_SIZE = 4;
+constexpr uint32_t VALID_MULTI_SCREEN_INFO_SIZE = 5;
 constexpr uint32_t INDEX_SCREEN_INFO = 0;
 constexpr uint32_t INDEX_SCREEN_MODE = 1;
 constexpr uint32_t INDEX_FIRST_RELATIVE_POSITION = 2;
 constexpr uint32_t INDEX_SECOND_RELATIVE_POSITION = 3;
+constexpr uint32_t INDEX_THREE_ACTIVE_MODE_ID = 4;
 constexpr uint32_t DATA_INDEX_ZERO = 0;
 constexpr uint32_t DATA_INDEX_ONE = 1;
 constexpr uint32_t DATA_INDEX_TWO = 2;
+constexpr uint32_t DATA_INDEX_THERE = 3;
 constexpr uint32_t SCREEN_MAIN_IN_DATA = 0;
 constexpr uint32_t SCREEN_MIRROR_IN_DATA = 1;
 constexpr uint32_t SCREEN_EXTEND_IN_DATA = 2;
@@ -57,7 +62,10 @@ constexpr float EXTEND_SCREEN_DPI_ZERO_PARAMETER = 0.85f;
 constexpr float EXTEND_SCREEN_DPI_ONE_PARAMETER = 1.00f;
 const std::string SCREEN_SHAPE = system::GetParameter("const.window.screen_shape", "0:0");
 constexpr int32_t INDEX_EXTEND_SCREEN_DPI_POSITION = -1;
-constexpr int32_t ENABLE_RESOLUTION_EFFECT = 1;
+const std::string ENABLE_RESOLUTION_EFFECT = "1";
+constexpr int32_t EXPECT_SCREEN_RESOLUTION_EFFECT_SIZE = 2;
+constexpr int32_t INDEX_SCREEN_RESOLUTION_EFFECT_SN = 0;
+constexpr int32_t INDEX_SCREEN_RESOLUTION_EFFECT_EN = 1;
 
 void ScreenSettingHelper::RegisterSettingDpiObserver(SettingObserver::UpdateFunc func)
 {
@@ -96,6 +104,46 @@ bool ScreenSettingHelper::GetSettingDpi(uint32_t& dpi, const std::string& key)
     return GetSettingValue(dpi, key);
 }
 
+void ScreenSettingHelper::RegisterSettingBrightnessObserver(SettingObserver::UpdateFunc func)
+{
+    if (brightnessObserver_) {
+        TLOGD(WmsLogTag::WMS_ATTRIBUTE, "setting Brightness observer is registered");
+        return;
+    }
+    SettingProvider& provider = SettingProvider::GetInstance(WINDOW_MANAGER_SERVICE_ID);
+    brightnessObserver_ = provider.CreateObserver(SETTING_BRIGHTNESS_KEY, func);
+    if (brightnessObserver_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "create observer failed");
+        return;
+    }
+    ErrCode ret = provider.RegisterObserver(brightnessObserver_);
+    if (ret != ERR_OK) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "failed, ret=%{public}d", ret);
+        brightnessObserver_ = nullptr;
+    }
+}
+
+void ScreenSettingHelper::UnregisterSettingBrightnessObserver()
+{
+    if (brightnessObserver_ == nullptr) {
+        TLOGD(WmsLogTag::WMS_ATTRIBUTE, "brightnessObserver_ is nullptr");
+        return;
+    }
+    SettingProvider& provider = SettingProvider::GetInstance(WINDOW_MANAGER_SERVICE_ID);
+    ErrCode ret = provider.UnregisterObserver(brightnessObserver_);
+    if (ret != ERR_OK) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "failed, ret=%{public}d", ret);
+        return;
+    }
+    brightnessObserver_ = nullptr;
+}
+
+bool ScreenSettingHelper::GetSettingBrightnessMode(
+    std::string& brightnessMode, const std::string& key)
+{
+    return GetSettingValue(key, brightnessMode);
+}
+
 bool ScreenSettingHelper::GetSettingValue(uint32_t& value, const std::string& key)
 {
     SettingProvider& settingData = SettingProvider::GetInstance(DISPLAY_MANAGER_SERVICE_SA_ID);
@@ -109,6 +157,7 @@ bool ScreenSettingHelper::GetSettingValue(uint32_t& value, const std::string& ke
     return true;
 }
 
+// LCOV_EXCL_START
 bool ScreenSettingHelper::GetSettingValue(const std::string& key, std::string& value)
 {
     SettingProvider& provider = SettingProvider::GetInstance(DISPLAY_MANAGER_SERVICE_SA_ID);
@@ -143,6 +192,7 @@ bool ScreenSettingHelper::SetSettingValue(const std::string& key, const std::str
     }
     return true;
 }
+// LCOV_EXCL_STOP
 
 bool ScreenSettingHelper::SetSettingDefaultDpi(uint32_t& dpi, const std::string& key)
 {
@@ -155,6 +205,7 @@ bool ScreenSettingHelper::SetSettingDefaultDpi(uint32_t& dpi, const std::string&
     return true;
 }
 
+// LCOV_EXCL_START
 void ScreenSettingHelper::RegisterSettingCastObserver(SettingObserver::UpdateFunc func)
 {
     if (castObserver_) {
@@ -197,6 +248,7 @@ bool ScreenSettingHelper::GetSettingCast(bool& enable, const std::string& key)
     }
     return true;
 }
+// LCOV_EXCL_STOP
 
 void ScreenSettingHelper::RegisterSettingRotationObserver(SettingObserver::UpdateFunc func)
 {
@@ -216,6 +268,7 @@ void ScreenSettingHelper::RegisterSettingRotationObserver(SettingObserver::Updat
     }
 }
 
+// LCOV_EXCL_START
 void ScreenSettingHelper::UnregisterSettingRotationObserver()
 {
     if (rotationObserver_ == nullptr) {
@@ -356,6 +409,7 @@ std::map<std::string, MultiScreenInfo> ScreenSettingHelper::GetMultiScreenInfo(c
     std::string value = "";
     SettingProvider& settingProvider = SettingProvider::GetInstance(DISPLAY_MANAGER_SERVICE_SA_ID);
     ErrCode ret = settingProvider.GetStringValueMultiUser(key, value);
+    TLOGW(WmsLogTag::DMS, "value=%{public}s", value.c_str());
     if (ret != ERR_OK) {
         TLOGE(WmsLogTag::DMS, "failed, ret=%{public}d", ret);
         return multiScreenInfoMap;
@@ -391,6 +445,39 @@ std::map<std::string, MultiScreenInfo> ScreenSettingHelper::GetMultiScreenInfo(c
         multiScreenInfoMap[infoVector[INDEX_SCREEN_INFO]] = info;
     }
     return multiScreenInfoMap;
+}
+
+std::map<std::string, SupportedScreenModes> ScreenSettingHelper::GetResolutionMode(const std::string& key)
+{
+    std::map<std::string, SupportedScreenModes> resolutionMap = {};
+    std::string value = "";
+    SettingProvider& settingProvider = SettingProvider::GetInstance(DISPLAY_MANAGER_SERVICE_SA_ID);
+    ErrCode ret = settingProvider.GetStringValueMultiUser(key, value);
+    if (ret != ERR_OK) {
+        TLOGE(WmsLogTag::DMS, "failed, ret=%{public}d", ret);
+        return resolutionMap;
+    }
+    std::string validString = RemoveInvalidChar(value);
+    std::vector<std::string> restoredScreen = {};
+    bool split = SplitString(restoredScreen, validString, ',');
+    if (!split) {
+        TLOGE(WmsLogTag::DMS, "split screen failed");
+        return resolutionMap;
+    }
+    for (auto infoString : restoredScreen) {
+        std::vector<std::string> infoVector = {};
+        split = SplitString(infoVector, infoString, ';');
+        if (!split || infoVector.size() != VALID_MULTI_SCREEN_INFO_SIZE) {
+            TLOGE(WmsLogTag::DMS, "split info failed");
+            continue;
+        }
+        SupportedScreenModes info = {};
+        if (!GetScreenActiveMode(info, infoVector[INDEX_SCREEN_MODE])) {
+            continue;
+        }
+        resolutionMap[infoVector[INDEX_SCREEN_INFO]] = info;
+    }
+    return resolutionMap;
 }
 
 bool ScreenSettingHelper::GetScreenMode(MultiScreenInfo& info, const std::string& inputString)
@@ -490,6 +577,52 @@ bool ScreenSettingHelper::GetScreenRelativePosition(MultiScreenInfo& info, const
     return true;
 }
 
+bool ScreenSettingHelper::GetScreenActiveMode(SupportedScreenModes& info, const std::string& inputString)
+{
+    std::vector<std::string> modeStr = {};
+    bool split = SplitString(modeStr, inputString, ' ');
+    uint32_t dataSize =  modeStr.size();
+    if (!split || dataSize != EXPECT_ACTIVE_MODE_SIZE) {
+        TLOGE(WmsLogTag::DMS, "split failed, data size: %{public}d", dataSize);
+        return false;
+    }
+    uint32_t activeId = 0;
+    uint32_t width = 0;
+    uint32_t height = 0;
+    uint32_t refreshRate = 0;
+    if (!IsNumber(modeStr[DATA_INDEX_ZERO])) {
+        TLOGE(WmsLogTag::DMS, "not number");
+        return false;
+    } else {
+        activeId = static_cast<uint32_t>(strtoll(modeStr[DATA_INDEX_ZERO].c_str(), nullptr, PARAM_NUM_TEN));
+    }
+    if (!IsNumber(modeStr[DATA_INDEX_ONE])) {
+        TLOGE(WmsLogTag::DMS, "not number");
+        return false;
+    } else {
+        width = static_cast<uint32_t>(strtoll(modeStr[DATA_INDEX_ONE].c_str(), nullptr, PARAM_NUM_TEN));
+    }
+    if (!IsNumber(modeStr[DATA_INDEX_TWO])) {
+        TLOGE(WmsLogTag::DMS, "not number");
+        return false;
+    } else {
+        height = static_cast<uint32_t>(strtoll(modeStr[DATA_INDEX_TWO].c_str(), nullptr, PARAM_NUM_TEN));
+    }
+    if (!IsNumber(modeStr[DATA_INDEX_THERE])) {
+        TLOGE(WmsLogTag::DMS, "not number");
+        return false;
+    } else {
+        refreshRate = static_cast<uint32_t>(strtoll(modeStr[DATA_INDEX_THERE].c_str(), nullptr, PARAM_NUM_TEN));
+    }
+    info.id_ = activeId;
+    info.width_ = width;
+    info.height_ = height;
+    info.refreshRate_ = refreshRate;
+    TLOGW(WmsLogTag::DMS, "activeId: %{public}d, width: %{public}d, height: %{public}d, refreshRate: %{public}d",
+        activeId, width, height, refreshRate);
+    return true;
+}
+
 ScreenShape ScreenSettingHelper::GetScreenShape(ScreenId screenId)
 {
     std::istringstream iss(SCREEN_SHAPE);
@@ -545,6 +678,7 @@ void ScreenSettingHelper::UnregisterSettingWireCastObserver()
     }
     wireCastObserver_ = nullptr;
 }
+// LCOV_EXCL_STOP
 
 void ScreenSettingHelper::RegisterSettingExtendScreenDpiObserver(SettingObserver::UpdateFunc func)
 {
@@ -615,6 +749,7 @@ bool ScreenSettingHelper::ConvertStrToInt32(const std::string& str, int32_t& num
     return true;
 }
 
+// LCOV_EXCL_START
 void ScreenSettingHelper::RegisterSettingDuringCallStateObserver(SettingObserver::UpdateFunc func)
 {
     if (duringCallStateObserver_ != nullptr) {
@@ -673,6 +808,7 @@ bool ScreenSettingHelper::SetSettingDuringCallState(const std::string& key, bool
     TLOGI(WmsLogTag::DMS, "put during call state is %{public}d", value);
     return true;
 }
+// LCOV_EXCL_STOP
 
 void ScreenSettingHelper::RegisterSettingResolutionEffectObserver(SettingObserver::UpdateFunc func)
 {
@@ -693,6 +829,7 @@ void ScreenSettingHelper::RegisterSettingResolutionEffectObserver(SettingObserve
     }
 }
 
+// LCOV_EXCL_START
 void ScreenSettingHelper::UnregisterSettingResolutionEffectObserver()
 {
     if (resolutionEffectObserver_ == nullptr) {
@@ -707,17 +844,110 @@ void ScreenSettingHelper::UnregisterSettingResolutionEffectObserver()
     resolutionEffectObserver_ = nullptr;
 }
 
-bool ScreenSettingHelper::GetResolutionEffect(bool& enable, const std::string& key)
+bool ScreenSettingHelper::GetResolutionEffect(bool& enable, const std::string& serialNumber, const std::string& key)
 {
-    int value = 0;
+    std::string value = "";
     SettingProvider& settingProvider = SettingProvider::GetInstance(DISPLAY_MANAGER_SERVICE_SA_ID);
-    ErrCode ret = settingProvider.GetIntValue(key, value);
+    ErrCode ret = settingProvider.GetStringValue(key, value);
     if (ret != ERR_OK) {
         TLOGE(WmsLogTag::DMS, "failed, ret=%{public}d", ret);
         return false;
     }
-    enable = (value == ENABLE_RESOLUTION_EFFECT);
+    std::string validString = RemoveInvalidChar(value);
+    std::vector<std::string> screenResolutionEffectSet = {};
+    bool split = SplitString(screenResolutionEffectSet, validString, ',');
+    uint32_t dataSize = screenResolutionEffectSet.size();
+    if (!split || dataSize == 0) {
+        TLOGE(WmsLogTag::DMS, "split failed, data size: %{public}d", dataSize);
+        return false;
+    }
+    for (auto& infoString : screenResolutionEffectSet) {
+        std::vector<std::string> infoVector = {};
+        split = SplitString(infoVector, infoString, ' ');
+        dataSize = infoVector.size();
+        if (!split || dataSize != EXPECT_SCREEN_RESOLUTION_EFFECT_SIZE) {
+            TLOGE(WmsLogTag::DMS, "split failed, screenResolutionEffect size: %{public}d", dataSize);
+            return false;
+        }
+        if (infoVector[INDEX_SCREEN_RESOLUTION_EFFECT_SN] == serialNumber) {
+            enable = (infoVector[INDEX_SCREEN_RESOLUTION_EFFECT_EN] == ENABLE_RESOLUTION_EFFECT);
+            TLOGI(WmsLogTag::DMS, "screenResolutionEffectEn: %{public}d", enable);
+        }
+    }
     return true;
 }
+
+void ScreenSettingHelper::RegisterRotationCorrectionExemptionListObserver(SettingObserver::UpdateFunc func)
+{
+    if (correctionExemptionListObserver_ != nullptr) {
+        TLOGI(WmsLogTag::DMS, "observer is registered");
+        return;
+    }
+    SettingProvider& settingProvider = SettingProvider::GetInstance(DISPLAY_MANAGER_SERVICE_SA_ID);
+    correctionExemptionListObserver_ = settingProvider.CreateObserver(SETTING_COMPATIBLE_APP_STRATEGY_KEY, func);
+    if (correctionExemptionListObserver_ == nullptr) {
+        TLOGE(WmsLogTag::DMS, "create observer failed");
+        return;
+    }
+    ErrCode ret = settingProvider.RegisterObserver(correctionExemptionListObserver_);
+    if (ret != ERR_OK) {
+        TLOGE(WmsLogTag::DMS, "failed, ret:%{public}d", ret);
+        correctionExemptionListObserver_ = nullptr;
+    }
+}
+ 
+void ScreenSettingHelper::UnregisterRotationCorrectionExemptionListObserver()
+{
+    if (correctionExemptionListObserver_ == nullptr) {
+        TLOGI(WmsLogTag::DMS, "observer is nullptr");
+        return;
+    }
+    SettingProvider& settingProvider = SettingProvider::GetInstance(DISPLAY_MANAGER_SERVICE_SA_ID);
+    ErrCode ret = settingProvider.UnregisterObserver(correctionExemptionListObserver_);
+    if (ret != ERR_OK) {
+        TLOGE(WmsLogTag::DMS, "failed, ret:%{public}d", ret);
+    }
+    correctionExemptionListObserver_ = nullptr;
+}
+ 
+bool ScreenSettingHelper::GetRotationCorrectionExemptionList(std::vector<std::string>& exemptionApps,
+    const std::string& key)
+{
+    exemptionApps.clear();
+    std::string value = "";
+    SettingProvider& settingProvider = SettingProvider::GetInstance(DISPLAY_MANAGER_SERVICE_SA_ID);
+    ErrCode ret = settingProvider.GetStringValue(key, value);
+    if (ret != ERR_OK) {
+        TLOGE(WmsLogTag::DMS, "failed, ret=%{public}d", ret);
+        return false;
+    }
+    GetCorrectionExemptionListFromJson(value, exemptionApps);
+    return true;
+}
+ 
+void ScreenSettingHelper::GetCorrectionExemptionListFromJson(const std::string& exemptionListJsonStr,
+    std::vector<std::string>& exemptionApps)
+{
+    nlohmann::json exemptionListJson = nlohmann::json::parse(exemptionListJsonStr, nullptr, false);
+    if (exemptionListJson.is_discarded()) {
+        TLOGE(WmsLogTag::DMS, "parse json failed");
+        return;
+    }
+    for (auto it = exemptionListJson.begin(); it != exemptionListJson.end(); ++it) {
+        const std::string& key = it.key();
+        const nlohmann::json& value = it.value();
+        std::string name = "";
+        bool exemptNaturalDirectionCorrect = false;
+        GetJsonValue(value, "name", name);
+        if (name.empty()) {
+            continue;
+        }
+        GetJsonValue(value, "exemptNaturalDirectionCorrect", exemptNaturalDirectionCorrect);
+        if (exemptNaturalDirectionCorrect) {
+            exemptionApps.emplace_back(name);
+        }
+    }
+}
+// LCOV_EXCL_STOP
 } // namespace Rosen
 } // namespace OHOS

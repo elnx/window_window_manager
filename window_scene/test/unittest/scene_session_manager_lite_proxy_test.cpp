@@ -132,6 +132,278 @@ HWTEST_F(sceneSessionManagerLiteProxyTest, PendingSessionToBackground, TestSize.
 }
 
 /**
+ * @tc.name: UpdateAnimationSpeedWithPid
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(sceneSessionManagerLiteProxyTest, UpdateAnimationSpeedWithPid, TestSize.Level1)
+{
+    sptr<MockIRemoteObject> iRemoteObjectMocker = sptr<MockIRemoteObject>::MakeSptr();
+    ASSERT_NE(iRemoteObjectMocker, nullptr);
+    sptr<SceneSessionManagerLiteProxy> sceneSessionManagerLiteProxy =
+        sptr<SceneSessionManagerLiteProxy>::MakeSptr(iRemoteObjectMocker);
+    ASSERT_NE(sceneSessionManagerLiteProxy, nullptr);
+
+    MockMessageParcel::ClearAllErrorFlag();
+    EXPECT_EQ(WMError::WM_OK, sceneSessionManagerLiteProxy->UpdateAnimationSpeedWithPid(10000, 2.0f));
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+    WMError errCode = sceneSessionManagerLiteProxy->UpdateAnimationSpeedWithPid(10000, 2.0f);
+    EXPECT_EQ(errCode, WMError::WM_ERROR_IPC_FAILED);
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(false);
+
+    MockMessageParcel::SetWriteInt32ErrorFlag(true);
+    errCode = sceneSessionManagerLiteProxy->UpdateAnimationSpeedWithPid(10000, 2.0f);
+    EXPECT_EQ(errCode, WMError::WM_ERROR_IPC_FAILED);
+    MockMessageParcel::SetWriteInt32ErrorFlag(false);
+
+    MockMessageParcel::SetWriteFloatErrorFlag(true);
+    errCode = sceneSessionManagerLiteProxy->UpdateAnimationSpeedWithPid(10000, 2.0f);
+    EXPECT_EQ(errCode, WMError::WM_ERROR_IPC_FAILED);
+    MockMessageParcel::SetWriteFloatErrorFlag(false);
+
+    sptr<SceneSessionManagerLiteProxy> nullptrProxy =
+        sptr<SceneSessionManagerLiteProxy>::MakeSptr(nullptr);
+    errCode = nullptrProxy->UpdateAnimationSpeedWithPid(10000, 2.0f);
+    EXPECT_EQ(errCode, WMError::WM_ERROR_IPC_FAILED);
+
+    iRemoteObjectMocker->SetRequestResult(1);
+    errCode = sceneSessionManagerLiteProxy->UpdateAnimationSpeedWithPid(10000, 2.0f);
+    EXPECT_EQ(errCode, WMError::WM_ERROR_IPC_FAILED);
+    iRemoteObjectMocker->SetRequestResult(0);
+
+    MockMessageParcel::SetReadInt32ErrorFlag(true);
+    errCode = sceneSessionManagerLiteProxy->UpdateAnimationSpeedWithPid(10000, 2.0f);
+    EXPECT_EQ(errCode, WMError::WM_ERROR_IPC_FAILED);
+    MockMessageParcel::ClearAllErrorFlag();
+}
+
+/**
+ * @tc.name: SetGlobalDragResizeType
+ * @tc.desc: SetGlobalDragResizeType
+ * @tc.type: FUNC
+ */
+HWTEST_F(sceneSessionManagerLiteProxyTest, SetGlobalDragResizeType, TestSize.Level1)
+{
+    DragResizeType dragResizeType = DragResizeType::RESIZE_EACH_FRAME;
+    // remote nullptr
+    sptr<SceneSessionManagerLiteProxy> nullptrProxy =
+        sptr<SceneSessionManagerLiteProxy>::MakeSptr(nullptr);
+    auto errCode = nullptrProxy->SetGlobalDragResizeType(dragResizeType);
+    EXPECT_EQ(errCode, WMError::WM_ERROR_IPC_FAILED);
+
+    sptr<MockIRemoteObject> iRemoteObjectMocker = sptr<MockIRemoteObject>::MakeSptr();
+    sptr<SceneSessionManagerLiteProxy> sceneSessionManagerLiteProxy =
+        sptr<SceneSessionManagerLiteProxy>::MakeSptr(iRemoteObjectMocker);
+    ASSERT_TRUE(sceneSessionManagerLiteProxy != nullptr);
+    // write token failed
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+    errCode = sceneSessionManagerLiteProxy->SetGlobalDragResizeType(dragResizeType);
+    EXPECT_EQ(errCode, WMError::WM_ERROR_IPC_FAILED);
+    // write value failed
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetWriteUint32ErrorFlag(true);
+    errCode = sceneSessionManagerLiteProxy->SetGlobalDragResizeType(dragResizeType);
+    EXPECT_EQ(errCode, WMError::WM_ERROR_IPC_FAILED);
+    // send failed
+    MockMessageParcel::ClearAllErrorFlag();
+    iRemoteObjectMocker->SetRequestResult(1);
+    errCode = sceneSessionManagerLiteProxy->SetGlobalDragResizeType(dragResizeType);
+    EXPECT_EQ(errCode, WMError::WM_ERROR_IPC_FAILED);
+    iRemoteObjectMocker->SetRequestResult(0);
+    // read failed
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetReadInt32ErrorFlag(1);
+    errCode = sceneSessionManagerLiteProxy->SetGlobalDragResizeType(dragResizeType);
+    EXPECT_EQ(errCode, WMError::WM_ERROR_IPC_FAILED);
+    // pass
+    MockMessageParcel::ClearAllErrorFlag();
+    errCode = sceneSessionManagerLiteProxy->SetGlobalDragResizeType(dragResizeType);
+    EXPECT_EQ(errCode, WMError::WM_OK);
+}
+
+/**
+ * @tc.name: GetGlobalDragResizeType
+ * @tc.desc: GetGlobalDragResizeType
+ * @tc.type: FUNC
+ */
+HWTEST_F(sceneSessionManagerLiteProxyTest, GetGlobalDragResizeType, TestSize.Level1)
+{
+    DragResizeType dragResizeType = DragResizeType::RESIZE_TYPE_UNDEFINED;
+    // remote nullptr
+    sptr<SceneSessionManagerLiteProxy> nullptrProxy =
+        sptr<SceneSessionManagerLiteProxy>::MakeSptr(nullptr);
+    auto errCode = nullptrProxy->GetGlobalDragResizeType(dragResizeType);
+    EXPECT_EQ(errCode, WMError::WM_ERROR_IPC_FAILED);
+
+    sptr<MockIRemoteObject> iRemoteObjectMocker = sptr<MockIRemoteObject>::MakeSptr();
+    sptr<SceneSessionManagerLiteProxy> sceneSessionManagerLiteProxy =
+        sptr<SceneSessionManagerLiteProxy>::MakeSptr(iRemoteObjectMocker);
+    ASSERT_TRUE(sceneSessionManagerLiteProxy != nullptr);
+    // write token failed
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+    errCode = sceneSessionManagerLiteProxy->GetGlobalDragResizeType(dragResizeType);
+    EXPECT_EQ(errCode, WMError::WM_ERROR_IPC_FAILED);
+    // send failed
+    MockMessageParcel::ClearAllErrorFlag();
+    iRemoteObjectMocker->SetRequestResult(1);
+    errCode = sceneSessionManagerLiteProxy->GetGlobalDragResizeType(dragResizeType);
+    EXPECT_EQ(errCode, WMError::WM_ERROR_IPC_FAILED);
+    iRemoteObjectMocker->SetRequestResult(0);
+    // read failed
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetReadInt32ErrorFlag(1);
+    errCode = sceneSessionManagerLiteProxy->GetGlobalDragResizeType(dragResizeType);
+    EXPECT_EQ(errCode, WMError::WM_ERROR_IPC_FAILED);
+    MockMessageParcel::ClearAllErrorFlag();
+}
+
+/**
+ * @tc.name: SetAppDragResizeType
+ * @tc.desc: SetAppDragResizeType
+ * @tc.type: FUNC
+ */
+HWTEST_F(sceneSessionManagerLiteProxyTest, SetAppDragResizeType, TestSize.Level1)
+{
+    DragResizeType dragResizeType = DragResizeType::RESIZE_EACH_FRAME;
+    const std::string bundleName = "test";
+    // remote nullptr
+    sptr<SceneSessionManagerLiteProxy> nullptrProxy =
+        sptr<SceneSessionManagerLiteProxy>::MakeSptr(nullptr);
+    auto errCode = nullptrProxy->SetAppDragResizeType(bundleName, dragResizeType);
+    EXPECT_EQ(errCode, WMError::WM_ERROR_IPC_FAILED);
+
+    sptr<MockIRemoteObject> iRemoteObjectMocker = sptr<MockIRemoteObject>::MakeSptr();
+    sptr<SceneSessionManagerLiteProxy> sceneSessionManagerLiteProxy =
+        sptr<SceneSessionManagerLiteProxy>::MakeSptr(iRemoteObjectMocker);
+    ASSERT_TRUE(sceneSessionManagerLiteProxy != nullptr);
+    // write token failed
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+    errCode = sceneSessionManagerLiteProxy->SetAppDragResizeType(bundleName, dragResizeType);
+    EXPECT_EQ(errCode, WMError::WM_ERROR_IPC_FAILED);
+    // write value failed
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetWriteStringErrorFlag(true);
+    errCode = sceneSessionManagerLiteProxy->SetAppDragResizeType(bundleName, dragResizeType);
+    EXPECT_EQ(errCode, WMError::WM_ERROR_IPC_FAILED);
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetWriteUint32ErrorFlag(true);
+    errCode = sceneSessionManagerLiteProxy->SetAppDragResizeType(bundleName, dragResizeType);
+    EXPECT_EQ(errCode, WMError::WM_ERROR_IPC_FAILED);
+    // send failed
+    MockMessageParcel::ClearAllErrorFlag();
+    iRemoteObjectMocker->SetRequestResult(1);
+    errCode = sceneSessionManagerLiteProxy->SetAppDragResizeType(bundleName, dragResizeType);
+    EXPECT_EQ(errCode, WMError::WM_ERROR_IPC_FAILED);
+    iRemoteObjectMocker->SetRequestResult(0);
+    // read failed
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetReadInt32ErrorFlag(1);
+    errCode = sceneSessionManagerLiteProxy->SetAppDragResizeType(bundleName, dragResizeType);
+    EXPECT_EQ(errCode, WMError::WM_ERROR_IPC_FAILED);
+    // pass
+    MockMessageParcel::ClearAllErrorFlag();
+    errCode = sceneSessionManagerLiteProxy->SetAppDragResizeType(bundleName, dragResizeType);
+    EXPECT_EQ(errCode, WMError::WM_OK);
+}
+
+/**
+ * @tc.name: GetAppDragResizeType
+ * @tc.desc: GetAppDragResizeType
+ * @tc.type: FUNC
+ */
+HWTEST_F(sceneSessionManagerLiteProxyTest, GetAppDragResizeType, TestSize.Level1)
+{
+    DragResizeType dragResizeType = DragResizeType::RESIZE_TYPE_UNDEFINED;
+    const std::string bundleName = "test";
+    // remote nullptr
+    sptr<SceneSessionManagerLiteProxy> nullptrProxy =
+        sptr<SceneSessionManagerLiteProxy>::MakeSptr(nullptr);
+    auto errCode = nullptrProxy->GetAppDragResizeType(bundleName, dragResizeType);
+    EXPECT_EQ(errCode, WMError::WM_ERROR_IPC_FAILED);
+
+    sptr<MockIRemoteObject> iRemoteObjectMocker = sptr<MockIRemoteObject>::MakeSptr();
+    sptr<SceneSessionManagerLiteProxy> sceneSessionManagerLiteProxy =
+        sptr<SceneSessionManagerLiteProxy>::MakeSptr(iRemoteObjectMocker);
+    ASSERT_TRUE(sceneSessionManagerLiteProxy != nullptr);
+    // write token failed
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+    errCode = sceneSessionManagerLiteProxy->GetAppDragResizeType(bundleName, dragResizeType);
+    EXPECT_EQ(errCode, WMError::WM_ERROR_IPC_FAILED);
+    // write failed
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetWriteStringErrorFlag(true);
+    errCode = sceneSessionManagerLiteProxy->GetAppDragResizeType(bundleName, dragResizeType);
+    EXPECT_EQ(errCode, WMError::WM_ERROR_IPC_FAILED);
+    // send failed
+    MockMessageParcel::ClearAllErrorFlag();
+    iRemoteObjectMocker->SetRequestResult(1);
+    errCode = sceneSessionManagerLiteProxy->GetAppDragResizeType(bundleName, dragResizeType);
+    EXPECT_EQ(errCode, WMError::WM_ERROR_IPC_FAILED);
+    iRemoteObjectMocker->SetRequestResult(0);
+    // read failed
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetReadInt32ErrorFlag(1);
+    errCode = sceneSessionManagerLiteProxy->GetAppDragResizeType(bundleName, dragResizeType);
+    EXPECT_EQ(errCode, WMError::WM_ERROR_IPC_FAILED);
+    MockMessageParcel::ClearAllErrorFlag();
+}
+
+/**
+ * @tc.name: SetAppKeyFramePolicy
+ * @tc.desc: SetAppKeyFramePolicy
+ * @tc.type: FUNC
+ */
+HWTEST_F(sceneSessionManagerLiteProxyTest, SetAppKeyFramePolicy, TestSize.Level1)
+{
+    const std::string bundleName = "test";
+    KeyFramePolicy keyFramePolicy;
+    keyFramePolicy.dragResizeType_ = DragResizeType::RESIZE_EACH_FRAME;
+    // remote nullptr
+    sptr<SceneSessionManagerLiteProxy> nullptrProxy =
+        sptr<SceneSessionManagerLiteProxy>::MakeSptr(nullptr);
+    auto errCode = nullptrProxy->SetAppKeyFramePolicy(bundleName, keyFramePolicy);
+    EXPECT_EQ(errCode, WMError::WM_ERROR_IPC_FAILED);
+
+    sptr<MockIRemoteObject> iRemoteObjectMocker = sptr<MockIRemoteObject>::MakeSptr();
+    sptr<SceneSessionManagerLiteProxy> sceneSessionManagerLiteProxy =
+        sptr<SceneSessionManagerLiteProxy>::MakeSptr(iRemoteObjectMocker);
+    ASSERT_TRUE(sceneSessionManagerLiteProxy != nullptr);
+    // write token failed
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+    errCode = sceneSessionManagerLiteProxy->SetAppKeyFramePolicy(bundleName, keyFramePolicy);
+    EXPECT_EQ(errCode, WMError::WM_ERROR_IPC_FAILED);
+    // write value failed
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetWriteStringErrorFlag(true);
+    errCode = sceneSessionManagerLiteProxy->SetAppKeyFramePolicy(bundleName, keyFramePolicy);
+    EXPECT_EQ(errCode, WMError::WM_ERROR_IPC_FAILED);
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetWriteParcelableErrorFlag(true);
+    errCode = sceneSessionManagerLiteProxy->SetAppKeyFramePolicy(bundleName, keyFramePolicy);
+    EXPECT_EQ(errCode, WMError::WM_ERROR_IPC_FAILED);
+    // send failed
+    MockMessageParcel::ClearAllErrorFlag();
+    iRemoteObjectMocker->SetRequestResult(1);
+    errCode = sceneSessionManagerLiteProxy->SetAppKeyFramePolicy(bundleName, keyFramePolicy);
+    EXPECT_EQ(errCode, WMError::WM_ERROR_IPC_FAILED);
+    iRemoteObjectMocker->SetRequestResult(0);
+    // read failed
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetReadInt32ErrorFlag(1);
+    errCode = sceneSessionManagerLiteProxy->SetAppKeyFramePolicy(bundleName, keyFramePolicy);
+    EXPECT_EQ(errCode, WMError::WM_ERROR_IPC_FAILED);
+    // pass
+    MockMessageParcel::ClearAllErrorFlag();
+    errCode = sceneSessionManagerLiteProxy->SetAppKeyFramePolicy(bundleName, keyFramePolicy);
+    EXPECT_EQ(errCode, WMError::WM_OK);
+}
+
+/**
  * @tc.name: PendingSessionToBackgroundByPersistentId
  * @tc.desc: normal function
  * @tc.type: FUNC
@@ -221,6 +493,47 @@ HWTEST_F(sceneSessionManagerLiteProxyTest, UpdateWindowModeByIdForUITest01, Test
     errCode = sceneSessionManagerLiteProxy->UpdateWindowModeByIdForUITest(windowId, updateMode);
     MockMessageParcel::SetReadInt32ErrorFlag(false);
     EXPECT_EQ(errCode, WMError::WM_OK);
+    MockMessageParcel::ClearAllErrorFlag();
+}
+
+/**
+ * @tc.name: UpdateScreenLockStatusForApp
+ * @tc.desc: update screen lock status
+ * @tc.type: FUNC
+ */
+HWTEST_F(sceneSessionManagerLiteProxyTest, UpdateScreenLockStatusForApp, TestSize.Level1)
+{
+    auto tempProxy = sptr<SceneSessionManagerLiteProxy>::MakeSptr(nullptr);
+    auto ret = tempProxy->UpdateScreenLockStatusForApp("", true);
+    EXPECT_EQ(ret, WMError::WM_ERROR_IPC_FAILED);
+
+    sptr<MockIRemoteObject> remoteMocker = sptr<MockIRemoteObject>::MakeSptr();
+    auto proxy = sptr<SceneSessionManagerLiteProxy>::MakeSptr(remoteMocker);
+    ASSERT_NE(proxy, nullptr);
+
+    MockMessageParcel::ClearAllErrorFlag();
+    EXPECT_EQ(proxy->UpdateScreenLockStatusForApp("", true), WMError::WM_OK);
+
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+    ret = proxy->UpdateScreenLockStatusForApp("a", true);
+    EXPECT_EQ(ret, WMError::WM_ERROR_IPC_FAILED);
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(false);
+
+    MockMessageParcel::SetWriteStringErrorFlag(true);
+    ret = proxy->UpdateScreenLockStatusForApp("b", false);
+    EXPECT_EQ(ret, WMError::WM_ERROR_IPC_FAILED);
+    MockMessageParcel::SetWriteStringErrorFlag(false);
+
+    MockMessageParcel::SetWriteBoolErrorFlag(true);
+    ret = proxy->UpdateScreenLockStatusForApp("c", false);
+    EXPECT_EQ(ret, WMError::WM_ERROR_IPC_FAILED);
+    MockMessageParcel::SetWriteBoolErrorFlag(false);
+
+    remoteMocker->SetRequestResult(ERR_INVALID_DATA);
+    ret = proxy->UpdateScreenLockStatusForApp("d", true);
+    EXPECT_EQ(ret, WMError::WM_ERROR_IPC_FAILED);
+    remoteMocker->SetRequestResult(ERR_NONE);
+
     MockMessageParcel::ClearAllErrorFlag();
 }
 
@@ -319,6 +632,42 @@ HWTEST_F(sceneSessionManagerLiteProxyTest, NotifyAppUseControlList, TestSize.Lev
     MockMessageParcel::SetWriteParcelableErrorFlag(true);
     errCode = sceneSessionManagerLiteProxy->NotifyAppUseControlList(type, userId, controlList);
     EXPECT_EQ(errCode, WSError::WS_ERROR_INVALID_PARAM);
+}
+
+/**
+ * @tc.name: PendingSessionToForeground_Fail
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(sceneSessionManagerLiteProxyTest, PendingSessionToForeground_Fail, TestSize.Level1)
+{
+    sptr<IRemoteObject> token = sptr<IRemoteObjectMocker>::MakeSptr();
+    int32_t windowMode = static_cast<int32_t>(WindowMode::WINDOW_MODE_FULLSCREEN);
+    sptr<SceneSessionManagerLiteProxy> sceneSessionManagerLiteProxy =
+        sptr<SceneSessionManagerLiteProxy>::MakeSptr(token);
+    ASSERT_NE(sceneSessionManagerLiteProxy, nullptr);
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetWriteInt32ErrorFlag(true);
+    WSError errCode = sceneSessionManagerLiteProxy->PendingSessionToForeground(token, windowMode);
+    EXPECT_EQ(errCode, WSError::WS_ERROR_IPC_FAILED);
+    MockMessageParcel::ClearAllErrorFlag();
+}
+
+/**
+ * @tc.name: PendingSessionToForeground_Success
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(sceneSessionManagerLiteProxyTest, PendingSessionToForeground_Success, TestSize.Level1)
+{
+    sptr<IRemoteObject> token = sptr<IRemoteObjectMocker>::MakeSptr();
+    int32_t windowMode = static_cast<int32_t>(WindowMode::WINDOW_MODE_FULLSCREEN);
+    sptr<SceneSessionManagerLiteProxy> sceneSessionManagerLiteProxy =
+        sptr<SceneSessionManagerLiteProxy>::MakeSptr(token);
+    ASSERT_NE(sceneSessionManagerLiteProxy, nullptr);
+    MockMessageParcel::ClearAllErrorFlag();
+    WSError errCode = sceneSessionManagerLiteProxy->PendingSessionToForeground(token, windowMode);
+    EXPECT_EQ(errCode, WSError::WS_OK);
 }
 
 HWTEST_F(sceneSessionManagerLiteProxyTest, UnregPipChgListenerByScreenId_WriteTokenFailed, TestSize.Level1)

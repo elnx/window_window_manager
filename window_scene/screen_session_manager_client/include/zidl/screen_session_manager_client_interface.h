@@ -61,17 +61,18 @@ public:
         TRANS_ID_ON_SCREEN_MODE_CHANGED,
         TRANS_ID_ON_ANIMATE_FINISH_TIMEOUT,
         TRANS_ID_ON_FOLD_PROPERTY_CHANGED,
+        TRANS_ID_SET_INTERNAL_CLIPTOBOUNDS,
     };
 
     virtual void SwitchUserCallback(std::vector<int32_t> oldScbPids, int32_t currentScbPid) = 0;
     virtual void OnScreenConnectionChanged(SessionOption option, ScreenEvent screenEvent) = 0;
     virtual void OnPropertyChanged(ScreenId screenId,
         const ScreenProperty& property, ScreenPropertyChangeReason reason) = 0;
-    virtual void OnFoldPropertyChanged(ScreenId screenId, const ScreenProperty& property,
-            ScreenPropertyChangeReason reason, FoldDisplayMode displayMode) = 0;
+    virtual bool OnFoldPropertyChange(ScreenId screenId, const ScreenProperty& property,
+            ScreenPropertyChangeReason reason, FoldDisplayMode displayMode, ScreenProperty& midProperty) = 0;
     virtual void OnPowerStatusChanged(DisplayPowerEvent event, EventStatus status,
         PowerStateChangeReason reason) = 0;
-    virtual void OnSensorRotationChanged(ScreenId screenId, float sensorRotation) = 0;
+    virtual void OnSensorRotationChanged(ScreenId screenId, float sensorRotation, bool isSwitchUser) = 0;
     virtual void OnHoverStatusChanged(ScreenId screenId, int32_t hoverStatus, bool needRotate = true) = 0;
     virtual void OnScreenOrientationChanged(ScreenId screenId, float screenOrientation) = 0;
     virtual void OnScreenRotationLockedChanged(ScreenId screenId, bool isLocked) = 0;
@@ -86,7 +87,8 @@ public:
     virtual void OnImmersiveStateChanged(ScreenId screenId, bool& immersive) = 0;
     virtual void SetDisplayNodeScreenId(ScreenId screenId, ScreenId displayNodeScreenId) = 0;
     virtual void OnGetSurfaceNodeIdsFromMissionIdsChanged(std::vector<uint64_t>& missionIds,
-        std::vector<uint64_t>& surfaceNodeIds, bool isBlackList = false) = 0;
+        std::vector<uint64_t>& surfaceNodeIds, const std::vector<uint32_t>& needWindowTypeList = {},
+        bool isNeedForceCheck = false) = 0;
     virtual void OnSetSurfaceNodeIdsChanged(DisplayId displayId, const std::vector<uint64_t>& surfaceNodeIds) = 0;
     virtual void OnVirtualScreenDisconnected(DisplayId displayId) = 0;
     virtual void OnUpdateFoldDisplayMode(FoldDisplayMode displayMode) = 0;
@@ -105,6 +107,7 @@ public:
     virtual std::string OnDumperClientScreenSessions() = 0;
     virtual void OnScreenModeChanged(ScreenModeChangeEvent screenModeChangeEvent) = 0;
     virtual void OnAnimationFinish() = 0;
+    virtual void SetInternalClipToBounds(ScreenId screenId, bool clipToBounds) = 0;
 };
 } // namespace OHOS::Rosen
 

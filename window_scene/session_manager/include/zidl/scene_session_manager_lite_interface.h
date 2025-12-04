@@ -70,8 +70,14 @@ public:
         TRANS_ID_UNREGISTER_WINDOW_MANAGER_AGENT,
         TRANS_ID_GET_WINDOW_INFO,
         TRANS_ID_CHECK_WINDOW_ID,
+        TRANS_ID_SET_GLOBAL_DRAG_RESIZE_TYPE,
+        TRANS_ID_GET_GLOBAL_DRAG_RESIZE_TYPE,
+        TRANS_ID_SET_APP_DRAG_RESIZE_TYPE,
+        TRANS_ID_GET_APP_DRAG_RESIZE_TYPE,
+        TRANS_ID_SET_APP_KEY_FRAME_POLICY,
         TRANS_ID_LIST_WINDOW_INFO,
         TRANS_ID_GET_VISIBILITY_WINDOW_INFO_ID,
+        TRANS_ID_UPDATE_SESSION_SCREEN_LOCK,
         TRANS_ID_GET_WINDOW_MODE_TYPE,
         TRANS_ID_GET_TOPN_MAIN_WINDOW_INFO,
         TRANS_ID_GET_ALL_MAIN_WINDOW_INFO,
@@ -99,6 +105,7 @@ public:
         TRANS_ID_PENDING_SESSION_TO_BACKGROUND_BY_PERSISTENTID,
         TRANS_ID_CREATE_NEW_INSTANCE_KEY,
         TRANS_ID_GET_ROUTER_STACK_INFO,
+        TRANS_ID_GET_DISPLAYID_BY_WINDOWID,
         TRANS_ID_REMOVE_INSTANCE_KEY,
         TRANS_ID_TRANSFER_SESSION_TO_TARGET_SCREEN,
         TRANS_ID_PENDING_SESSION_TO_BACKGROUND,
@@ -114,6 +121,10 @@ public:
         TRANS_ID_UNSET_PIP_ENABLED_BY_SCREENID,
         TRANS_ID_REGISTER_PIP_CHG_LISTENER,
         TRANS_ID_UNREGISTER_PIP_CHG_LISTENER,
+        TRANS_ID_UPDATE_ANIMATION_SPEED_WITH_PID,
+        TRANS_ID_GET_PARENT_WINDOW_ID,
+        TRANS_ID_SET_SESSION_ICON_FOR_THIRD_PARTY,
+        TRANS_ID_GET_MAIN_WINDOW_INFO_BY_TOKEN,
     };
 
     /*
@@ -136,8 +147,11 @@ public:
         const sptr<AAFwk::SessionInfo> info, bool needStartCaller, bool isFromBroker = false) = 0;
     virtual WSError ClearSession(int32_t persistentId) = 0;
     virtual WSError ClearAllSessions() = 0;
+    virtual WMError GetParentMainWindowId(int32_t windowId, int32_t& mainWindowId) = 0;
     virtual WSError SetSessionLabel(const sptr<IRemoteObject>& token, const std::string& label) = 0;
     virtual WSError SetSessionIcon(const sptr<IRemoteObject>& token, const std::shared_ptr<Media::PixelMap>& icon) = 0;
+    virtual WSError SetSessionIconForThirdParty(
+        const sptr<IRemoteObject>& token, const std::shared_ptr<Media::PixelMap>& icon) = 0;
     virtual WSError RegisterIAbilityManagerCollaborator(int32_t type,
         const sptr<AAFwk::IAbilityManagerCollaborator>& impl) = 0;
     virtual WSError UnregisterIAbilityManagerCollaborator(int32_t type) = 0;
@@ -160,6 +174,14 @@ public:
     virtual WSError UnlockSession(int32_t sessionId) = 0;
     virtual WSError RaiseWindowToTop(int32_t persistentId) = 0;
     virtual WMError GetWindowStyleType(WindowStyleType& windowStyleType) = 0;
+    virtual WMError SetGlobalDragResizeType(DragResizeType dragResizeType) { return WMError::WM_OK; }
+    virtual WMError GetGlobalDragResizeType(DragResizeType& dragResizeType) { return WMError::WM_OK; }
+    virtual WMError SetAppDragResizeType(const std::string& bundleName,
+        DragResizeType dragResizeType) { return WMError::WM_OK; }
+    virtual WMError GetAppDragResizeType(const std::string& bundleName,
+        DragResizeType& dragResizeType) { return WMError::WM_OK; }
+    virtual WMError SetAppKeyFramePolicy(const std::string& bundleName,
+        const KeyFramePolicy& keyFramePolicy) { return WMError::WM_OK; }
     virtual WMError ListWindowInfo(const WindowInfoOption& windowInfoOption,
         std::vector<sptr<WindowInfo>>& infos) = 0;
 

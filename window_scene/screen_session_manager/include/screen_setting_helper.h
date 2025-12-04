@@ -26,6 +26,7 @@
 #include "screen_edid_parse.h"
 #include "setting_observer.h"
 #include "dm_common.h"
+#include "nlohmann/json.hpp"
 
 namespace OHOS {
 namespace Rosen {
@@ -35,6 +36,9 @@ public:
     static void UnregisterSettingDpiObserver();
     static bool GetSettingDpi(uint32_t& dpi, const std::string& key = SETTING_DPI_KEY);
     static bool SetSettingDefaultDpi(uint32_t& dpi, const std::string& key);
+    static void RegisterSettingBrightnessObserver(SettingObserver::UpdateFunc func);
+    static void UnregisterSettingBrightnessObserver();
+    static bool GetSettingBrightnessMode(std::string& brightnessMode, const std::string& key = SETTING_BRIGHTNESS_KEY);
     static bool GetSettingValue(uint32_t& value, const std::string& key);
     static bool SetSettingValue(const std::string& key, uint32_t value);
     static bool GetSettingValue(const std::string& key, std::string& value);
@@ -52,8 +56,11 @@ public:
     static bool SplitString(std::vector<std::string>& splitValues, const std::string& input, char delimiter = ',');
     static bool IsNumber(const std::string& str);
     static std::map<std::string, MultiScreenInfo> GetMultiScreenInfo(const std::string& key = SETTING_SCREEN_MODE_KEY);
+    static std::map<std::string, SupportedScreenModes> GetResolutionMode(const std::string& key =
+        SETTING_SCREEN_RESOLUTION_MODE_KEY);
     static bool GetScreenMode(MultiScreenInfo& info, const std::string& inputString);
     static bool UpdateScreenMode(MultiScreenInfo& info, uint32_t mode, bool isExternal);
+    static bool GetScreenActiveMode(SupportedScreenModes& info, const std::string& inputString);
     static bool GetScreenRelativePosition(MultiScreenInfo& info, const std::string& inputString);
     static ScreenShape GetScreenShape(ScreenId screenId);
     static void RegisterSettingWireCastObserver(SettingObserver::UpdateFunc func);
@@ -67,12 +74,43 @@ public:
     static bool GetSettingExtendScreenDpi(float& coef, const std::string& key = SETTING_EXTEND_DPI_KEY);
     static bool ConvertStrToUint64(const std::string& str, uint64_t& num);
     static bool ConvertStrToInt32(const std::string& str, int32_t& num);
-    static bool GetResolutionEffect(bool& enable,
+    static bool GetResolutionEffect(bool& enable, const std::string& serialNumber,
         const std::string& key = SETTING_RESOLUTION_EFFECT_KEY);
     static void RegisterSettingResolutionEffectObserver(SettingObserver::UpdateFunc func);
     static void UnregisterSettingResolutionEffectObserver();
+    static void RegisterRotationCorrectionExemptionListObserver(SettingObserver::UpdateFunc func);
+    static void UnregisterRotationCorrectionExemptionListObserver();
+    static bool GetRotationCorrectionExemptionList(std::vector<std::string>& exemptionApps,
+        const std::string& key = SETTING_COMPATIBLE_APP_STRATEGY_KEY);
+    static void GetCorrectionExemptionListFromJson(const std::string& exemptionListJsonStr,
+        std::vector<std::string>& exemptionApps);
+    template<typename T>
+    static bool GetJsonValue(const nlohmann::json& payload, const std::string& key, T& result)
+    {
+        if (!payload.contains(key)) {
+            return false;
+        }
+        if constexpr (std::is_same_v<T, std::string>) {
+            if (payload[key].is_string()) {
+                result = payload[key].get<std::string>();
+                return true;
+            }
+        } else if constexpr (std::is_same_v<T, bool>) {
+            if (payload[key].is_boolean()) {
+                result = payload[key].get<bool>();
+                return true;
+            }
+        } else if constexpr (std::is_arithmetic_v<T>) {
+            if (payload[key].is_number()) {
+                result = payload[key].get<int32_t>();
+                return true;
+            }
+        }
+        return false;
+    }
 private:
     static const constexpr char* SETTING_DPI_KEY {"user_set_dpi_value"};
+    static const constexpr char* SETTING_BRIGHTNESS_KEY {"settings.display.brightness_override_mode_change"};
     static const constexpr char* SETTING_CAST_KEY {"huaweicast.data.privacy_projection_state"};
     static const constexpr char* SETTING_ROTATION_KEY {"screen_rotation_value"};
     static const constexpr char* SETTING_ROTATION_SCREEN_ID_KEY {"screen_rotation_screen_id_value"};
@@ -80,14 +118,18 @@ private:
     static const constexpr char* SETTING_EXTEND_DPI_KEY {"user_set_dpi_extend"};
     static const constexpr char* SETTING_DURING_CALL_KEY {"during_call_state"};
     static const constexpr char* SETTING_RESOLUTION_EFFECT_KEY {"user_set_resolution_effect_select"};
+    static const constexpr char* SETTING_COMPATIBLE_APP_STRATEGY_KEY {"COMPATIBLE_APP_STRATEGY"};
+    static const constexpr char* SETTING_SCREEN_RESOLUTION_MODE_KEY {"user_set_resolution_mode"};
     static const constexpr uint32_t BASE_TEN = 10;
     static sptr<SettingObserver> dpiObserver_;
+    static sptr<SettingObserver> brightnessObserver_;
     static sptr<SettingObserver> castObserver_;
     static sptr<SettingObserver> rotationObserver_;
     static sptr<SettingObserver> wireCastObserver_;
     static sptr<SettingObserver> extendScreenDpiObserver_;
     static sptr<SettingObserver> duringCallStateObserver_;
     static sptr<SettingObserver> resolutionEffectObserver_;
+    static sptr<SettingObserver> correctionExemptionListObserver_;
 };
 } // namespace Rosen
 } // namespace OHOS

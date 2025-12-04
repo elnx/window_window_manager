@@ -254,6 +254,39 @@ HWTEST_F(WindowSceneSessionImplTest3, AdjustKeyboardLayout, TestSize.Level1)
 }
 
 /**
+ * @tc.name: TestWindowScreenListenerOnDisconnectBehavior
+ * @tc.desc: TestWindowScreenListenerOnDisconnectBehavior
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest3, TestWindowScreenListenerOnDisconnectBehavior, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("WindowScreenListenerTest");
+
+    sptr<WindowSceneSessionImpl> windowSession1 = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ASSERT_NE(nullptr, windowSession1);
+    windowSession1->property_->SetPersistentId(1);
+    windowSession1->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
+    windowSession1->property_->keyboardLayoutParamsMap_[0] = {};
+
+    sptr<WindowSceneSessionImpl> windowSession2 = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ASSERT_NE(nullptr, windowSession2);
+    windowSession2->property_->SetPersistentId(2);
+    windowSession2->property_->SetWindowType(WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT);
+    windowSession2->property_->keyboardLayoutParamsMap_[0] = {};
+
+    WindowSceneSessionImpl::windowSessionMap_["WindowName1"] = {1, windowSession1};
+    WindowSceneSessionImpl::windowSessionMap_["WindowName2"] = {2, windowSession2};
+
+    WindowSceneSessionImpl::WindowScreenListener listener;
+    listener.OnDisconnect(0);
+    EXPECT_EQ(windowSession1->property_->keyboardLayoutParamsMap_.size(), 1); // should not clear the layout
+    EXPECT_EQ(windowSession2->property_->keyboardLayoutParamsMap_.size(), 0); // should clear the layout
+    WindowSceneSessionImpl::windowSessionMap_.erase("WindowName1");
+    WindowSceneSessionImpl::windowSessionMap_.erase("WindowName2");
+}
+
+/**
  * @tc.name: UpdateSubWindowState
  * @tc.desc: UpdateSubWindowState
  * @tc.type: FUNC
@@ -481,18 +514,18 @@ HWTEST_F(WindowSceneSessionImplTest3, SetDefaultProperty, TestSize.Level1)
 }
 
 /**
- * @tc.name: SetCallingWindow
- * @tc.desc: SetCallingWindow
+ * @tc.name: ChangeCallingWindowId
+ * @tc.desc: ChangeCallingWindowId
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSceneSessionImplTest3, SetCallingWindow, TestSize.Level1)
+HWTEST_F(WindowSceneSessionImplTest3, ChangeCallingWindowId, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    option->SetWindowName("SetCallingWindow");
+    option->SetWindowName("ChangeCallingWindowId");
     sptr<WindowSceneSessionImpl> windowSceneSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option);
 
     windowSceneSessionImpl->hostSession_ = nullptr;
-    auto ret = windowSceneSessionImpl->SetCallingWindow(0);
+    auto ret = windowSceneSessionImpl->ChangeCallingWindowId(0);
     EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, ret);
 
     SessionInfo sessionInfo = { "CreateTestBundle0", "CreateTestModule0", "CreateTestAbility0" };
@@ -500,9 +533,36 @@ HWTEST_F(WindowSceneSessionImplTest3, SetCallingWindow, TestSize.Level1)
     windowSceneSessionImpl->hostSession_ = session;
     windowSceneSessionImpl->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_END);
     windowSceneSessionImpl->property_->SetPersistentId(1);
-    ret = windowSceneSessionImpl->SetCallingWindow(0);
-    EXPECT_EQ(WMError::WM_OK, ret);
+    ret = windowSceneSessionImpl->ChangeCallingWindowId(10);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_OPERATION, ret);
     EXPECT_EQ(0, windowSceneSessionImpl->property_->callingSessionId_);
+}
+
+/**
+ * @tc.name: ChangeCallingWindowId01
+ * @tc.desc: ChangeCallingWindowId01
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest3, ChangeCallingWindowId01, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("ChangeCallingWindowId01");
+    sptr<WindowSceneSessionImpl> windowSceneSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+
+    windowSceneSessionImpl->hostSession_ = nullptr;
+    auto ret = windowSceneSessionImpl->ChangeCallingWindowId(0);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, ret);
+
+    SessionInfo sessionInfo = { "CreateTestBundle0", "CreateTestModule0", "CreateTestAbility0" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    windowSceneSessionImpl->hostSession_ = session;
+    windowSceneSessionImpl->property_->SetWindowType(WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT);
+    windowSceneSessionImpl->property_->SetPersistentId(1);
+    windowSceneSessionImpl->property_->SetParentPersistentId(2);
+    windowSceneSessionImpl->state_ = WindowState::STATE_SHOWN;
+    ret = windowSceneSessionImpl->ChangeCallingWindowId(10);
+    EXPECT_EQ(WMError::WM_OK, ret);
+    EXPECT_EQ(10, windowSceneSessionImpl->property_->callingSessionId_);
 }
 
 /**
@@ -1137,7 +1197,7 @@ HWTEST_F(WindowSceneSessionImplTest3, RestorePcMainWindow, TestSize.Level1)
     windowSceneSessionImpl->property_->SetIsPcAppInPad(false);
     windowSceneSessionImpl->property_->SetIsAppSupportPhoneInPc(true);
     ret = windowSceneSessionImpl->Restore();
-    EXPECT_EQ(WMError::WM_ERROR_INVALID_CALLING, ret);
+    EXPECT_EQ(WMError::WM_OK, ret);
 }
 
 /**
@@ -1870,6 +1930,31 @@ HWTEST_F(WindowSceneSessionImplTest3, PreLayoutOnShow, TestSize.Level1)
     window->PreLayoutOnShow(window->property_->GetWindowType());
     ASSERT_EQ(WindowState::STATE_SHOWN, window->state_);
     ASSERT_EQ(WindowState::STATE_SHOWN, window->requestState_);
+}
+
+/**
+ * @tc.name: InitSystemSessionDragEnable_IsSubOrNot
+ * @tc.desc: InitSystemSessionDragEnable Test, is Sub window or not
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest3, InitSystemSessionDragEnable_IsSubOrNot, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(1);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->hostSession_ = session;
+
+    window->property_->SetDragEnabled(true);
+    window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    window->InitSystemSessionDragEnable();
+    ASSERT_EQ(window->property_->GetDragEnabled(), false);
+
+    window->property_->SetDragEnabled(true);
+    window->property_->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
+    window->InitSystemSessionDragEnable();
+    ASSERT_EQ(window->property_->GetDragEnabled(), true);
 }
 
 /**

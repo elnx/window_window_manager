@@ -43,6 +43,7 @@
 #include "session/host/include/pc_fold_screen_manager.h"
 #include "perform_reporter.h"
 #include "session/host/include/scene_persistent_storage.h"
+#include "screen_manager.h"
 
 namespace OHOS::Rosen {
 namespace {
@@ -56,10 +57,12 @@ constexpr float INNER_ANGLE_VP = 16.0f;
 constexpr uint32_t MAX_LIFE_CYCLE_TASK_IN_QUEUE = 15;
 constexpr int64_t LIFE_CYCLE_TASK_EXPIRED_TIME_LIMIT = 350;
 static bool g_enableForceUIFirst = system::GetParameter("window.forceUIFirst.enabled", "1") == "1";
-constexpr int64_t STATE_DETECT_DELAYTIME = 3 * 1000;
+constexpr int64_t STATE_DETECT_DELAYTIME = 6 * 1000;
 constexpr DisplayId VIRTUAL_DISPLAY_ID = 999;
 constexpr int32_t TIMES_TO_WAIT_FOR_VSYNC_ONECE = 1;
 constexpr int32_t TIMES_TO_WAIT_FOR_VSYNC_TWICE = 2;
+const uint64_t PRELAUNCH_DONE_TIME = system::GetIntParameter("window.prelaunchDoneTime", 6000);
+
 const std::map<SessionState, bool> ATTACH_MAP = {
     { SessionState::STATE_DISCONNECT, false },
     { SessionState::STATE_CONNECT, false },
@@ -80,6 +83,8 @@ const bool CORRECTION_ENABLE = system::GetIntParameter<int32_t>("const.system.se
 const uint32_t ROTATION_90 = 90;
 const uint32_t ROTATION_360 = 360;
 const uint32_t ROTATION_LANDSCAPE_INVERTED = 3;
+const std::string APP_CAST_SCREEN_NAME = "HwCast_AppModeDisplay";
+constexpr float BLUR_SNAPSHOT_SCALE = 0.5f;
 } // namespace
 
 std::shared_ptr<AppExecFwk::EventHandler> Session::mainHandler_;
@@ -385,6 +390,71 @@ void Session::SetSessionInfoWindowInputType(uint32_t windowInputType)
     NotifySessionInfoChange();
 }
 
+void Session::SetSessionInfoExpandInputFlag(uint32_t expandInputFlag)
+{
+    {
+        std::lock_guard<std::recursive_mutex> lock(sessionInfoMutex_);
+        if (sessionInfo_.expandInputFlag_ != expandInputFlag) {
+            sessionInfo_.expandInputFlag_ = expandInputFlag;
+            TLOGI(WmsLogTag::WMS_EVENT, "id:%{public}d, flag:%{public}u", GetPersistentId(), expandInputFlag);
+        }
+    }
+    NotifySessionInfoChange();
+}
+
+uint32_t Session::GetSessionInfoExpandInputFlag() const
+{
+    return sessionInfo_.expandInputFlag_;
+}
+
+void Session::SetSessionInfoCursorDragCount(int32_t count)
+{
+    std::lock_guard<std::recursive_mutex> lock(sessionInfoMutex_);
+    sessionInfo_.cursorDragCount_ = count;
+}
+
+int32_t Session::GetSessionInfoCursorDragCount()
+{
+    std::lock_guard<std::recursive_mutex> lock(sessionInfoMutex_);
+    return sessionInfo_.cursorDragCount_;
+}
+
+void Session::SetSessionInfoCursorDragFlag(bool value)
+{
+    std::lock_guard<std::recursive_mutex> lock(sessionInfoMutex_);
+    sessionInfo_.cursorDragFlag_ = value;
+}
+
+bool Session::GetSessionInfoCursorDragFlag()
+{
+    std::lock_guard<std::recursive_mutex> lock(sessionInfoMutex_);
+    return sessionInfo_.cursorDragFlag_;
+}
+
+void Session::SetSessionInfoAdvancedFeatureFlag(uint32_t bitPosition, bool value)
+{
+    if (bitPosition >= ADVANCED_FEATURE_BIT_MAX) {
+        TLOGE(WmsLogTag::WMS_EVENT, "id:%{public}d, bitPosition:%{public}u", GetPersistentId(), bitPosition);
+        return;
+    }
+    {
+        std::lock_guard<std::recursive_mutex> lock(sessionInfoMutex_);
+        sessionInfo_.advancedFeatureFlag_.set(bitPosition, value);
+    }
+}
+
+bool Session::GetSessionInfoAdvancedFeatureFlag(uint32_t bitPosition)
+{
+    if (bitPosition >= ADVANCED_FEATURE_BIT_MAX) {
+        TLOGE(WmsLogTag::WMS_EVENT, "id:%{public}d, bitPosition:%{public}u", GetPersistentId(), bitPosition);
+        return false;
+    }
+    {
+        std::lock_guard<std::recursive_mutex> lock(sessionInfoMutex_);
+        return sessionInfo_.advancedFeatureFlag_.test(bitPosition);
+    }
+}
+
 void Session::SetSessionInfoWindowMode(int32_t windowMode)
 {
     sessionInfo_.windowMode = windowMode;
@@ -407,6 +477,12 @@ void Session::SetScreenId(uint64_t screenId)
 void Session::SetAppInstanceKey(const std::string& appInstanceKey)
 {
     sessionInfo_.appInstanceKey_ = appInstanceKey;
+}
+
+std::shared_ptr<AppExecFwk::AbilityInfo> Session::GetSessionInfoAbilityInfo()
+{
+    std::lock_guard<std::recursive_mutex> lock(sessionInfoMutex_);
+    return sessionInfo_.abilityInfo;
 }
 
 std::string Session::GetAppInstanceKey() const
@@ -472,6 +548,7 @@ void Session::NotifyActivation()
             listenerPtr->OnActivation();
         }
     }
+    snapshotNeedCancel_.store(true);
 }
 
 void Session::NotifyConnect()
@@ -544,6 +621,16 @@ void Session::NotifyPreLoadStartingWindowFinished()
     }
 }
 
+void Session::NotifyRestart()
+{
+    auto lifecycleListeners = GetListeners<ILifecycleListener>();
+    for (auto& listener : lifecycleListeners) {
+        if (auto listenerPtr = listener.lock()) {
+            listenerPtr->OnRestart();
+        }
+    }
+}
+
 void Session::NotifyAddSnapshot(bool useFfrt, bool needPersist, bool needSaveSnapshot)
 {
     /*
@@ -576,6 +663,10 @@ void Session::NotifyAddSnapshot(bool useFfrt, bool needPersist, bool needSaveSna
 
 void Session::NotifyRemoveSnapshot()
 {
+    if (GetAppLockControl()) {
+        TLOGI(WmsLogTag::WMS_PATTERN, "not allowed");
+        return;
+    }
     auto lifecycleListeners = GetListeners<ILifecycleListener>();
     for (auto& listener : lifecycleListeners) {
         if (auto listenerPtr = listener.lock()) {
@@ -1089,6 +1180,11 @@ bool Session::IsDraggingReason(SizeChangeReason reason) const
            reason == SizeChangeReason::DRAG_START;
 }
 
+void Session::SetClientDisplayIdChangeListener(const NotifyClientDisplayIdChangeFunc& func)
+{
+    clientDisplayIdChangeFunc_ = func;
+}
+
 WSError Session::UpdateClientDisplayId(DisplayId displayId)
 {
     if (sessionStage_ == nullptr) {
@@ -1243,7 +1339,13 @@ WSError Session::UpdateRectWithLayoutInfo(const WSRect& rect, SizeChangeReason r
     }
     if (sessionStage_ != nullptr) {
         int32_t rotateAnimationDuration = GetRotateAnimationDuration();
-        SceneAnimationConfig config { .rsTransaction_ = rsTransaction, .animationDuration_ = rotateAnimationDuration };
+        SceneAnimationConfig config;
+        config.rsTransaction_ = rsTransaction;
+        config.animationDuration_ = rotateAnimationDuration;
+        if (reason == SizeChangeReason::SCENE_WITH_ANIMATION) {
+            TLOGI(WmsLogTag::WMS_LAYOUT_PC, "UpdateRectWithLayoutInfo %{public}d", reason);
+            config = sceneAnimationConfig_;
+        }
         UpdateClientRectPosYAndDisplayId(updateRect);
         sessionStage_->UpdateRect(updateRect, reason, config, avoidAreas);
         SetClientRect(rect);
@@ -1401,7 +1503,7 @@ void Session::InitSessionPropertyWhenConnect(const sptr<WindowSessionProperty>& 
     property->SetMobileAppInPadLayoutFullScreen(GetSessionProperty()->GetMobileAppInPadLayoutFullScreen());
     const bool isPcMode = system::GetBoolParameter("persist.sceneboard.ispcmode", false);
     const bool isShow = !(isScreenLockedCallback_ && isScreenLockedCallback_() &&
-        systemConfig_.IsFreeMultiWindowMode() && !isPcMode);
+        systemConfig_.freeMultiWindowSupport_ && !isPcMode);
     property->SetIsShowDecorInFreeMultiWindow(isShow);
     SetSessionProperty(property);
     GetSessionProperty()->SetIsNeedUpdateWindowMode(false);
@@ -1587,19 +1689,15 @@ WSError Session::Disconnect(bool isFromClient, const std::string& identityToken)
     if (mainHandler_) {
         std::shared_ptr<RSSurfaceNode> surfaceNode;
         std::shared_ptr<RSSurfaceNode> shadowSurfaceNode;
-        std::shared_ptr<RSSurfaceNode> leashWinShadowSurfaceNode;
         {
             std::lock_guard<std::mutex> lock(surfaceNodeMutex_);
             surfaceNode_.swap(surfaceNode);
             shadowSurfaceNode.swap(shadowSurfaceNode_);
-            leashWinShadowSurfaceNode.swap(leashWinShadowSurfaceNode_);
         }
         mainHandler_->PostTask([surfaceNode = std::move(surfaceNode),
-                                shadowSurfaceNode = std::move(shadowSurfaceNode),
-                                leashWinShadowSurfaceNode = std::move(leashWinShadowSurfaceNode)]() mutable {
+                                shadowSurfaceNode = std::move(shadowSurfaceNode)]() mutable {
             surfaceNode.reset();
             shadowSurfaceNode.reset();
-            leashWinShadowSurfaceNode.reset();
         });
     }
     UpdateSessionState(SessionState::STATE_BACKGROUND);
@@ -1903,6 +2001,19 @@ void Session::SetTerminateSessionListener(NotifyTerminateSessionFunc&& func)
     }, where);
 }
 
+void Session::SetRestartAppListener(NotifyRestartAppFunc&& func)
+{
+    const char* const where = __func__;
+    PostTask([weakThis = wptr(this), func = std::move(func), where] {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGE(WmsLogTag::WMS_LIFE, "%{public}s session is nullptr", where);
+            return;
+        }
+        session->restartAppFunc_ = std::move(func);
+    }, where);
+}
+
 void Session::RemoveLifeCycleTask(const LifeCycleTaskType& taskType)
 {
     sptr<SessionLifeCycleTask> frontLifeCycleTask = nullptr;
@@ -1930,6 +2041,13 @@ void Session::RemoveLifeCycleTask(const LifeCycleTaskType& taskType)
         }
     }
     PostTask(std::move(frontLifeCycleTask->task), frontLifeCycleTask->name);
+}
+
+void Session::ClearLifeCycleTask()
+{
+    TLOGI(WmsLogTag::WMS_LIFE, "Clear LifeCycleTask, PersistentId=%{public}d", persistentId_);
+    std::lock_guard<std::mutex> lock(lifeCycleTaskQueueMutex_);
+    lifeCycleTaskQueue_.clear();
 }
 
 void Session::PostLifeCycleTask(Task&& task, const std::string& name, const LifeCycleTaskType& taskType)
@@ -2471,7 +2589,7 @@ void Session::PresentFocusIfPointDown()
         FocusChangeReason reason = FocusChangeReason::CLICK;
         NotifyRequestFocusStatusNotifyManager(true, false, reason);
     }
-    NotifyClick();
+    NotifyClickIfNeed();
 }
 
 void Session::HandlePointDownDialog()
@@ -2570,7 +2688,7 @@ WSError Session::HandlePointerEventForFocus(const std::shared_ptr<MMI::PointerEv
         if (!isFocused_ && GetFocusable()) {
             NotifyRequestFocusStatusNotifyManager(true, false, FocusChangeReason::CLICK);
         }
-        NotifyClick();
+        NotifyClickIfNeed();
     }
     return WSError::WS_OK;
 }
@@ -2705,40 +2823,35 @@ WSError Session::TransferFocusStateEvent(bool focusState)
 std::shared_ptr<Media::PixelMap> Session::Snapshot(bool runInFfrt, float scaleParam, bool useCurWindow) const
 {
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "Snapshot[%d][%s]", persistentId_, sessionInfo_.bundleName_.c_str());
-    if (scenePersistence_ == nullptr) {
-        return nullptr;
-    }
     auto surfaceNode = GetSurfaceNode();
-    auto key = GetSessionSnapshotStatus();
-    auto isPersistentImageFit = IsPersistentImageFit();
-    if (isPersistentImageFit) key = defaultStatus;
-    if (!surfaceNode || !surfaceNode->IsBufferAvailable()) {
-        scenePersistence_->SetHasSnapshot(false, key);
-        scenePersistence_->SetHasSnapshotFreeMultiWindow(false);
+    if (!CheckSurfaceNodeForSnapshot(surfaceNode)) {
         return nullptr;
     }
+    bool needBlurSnapshot = GetNeedUseBlurSnapshot();
     auto callback = std::make_shared<SurfaceCaptureFuture>();
     auto scaleValue = (scaleParam < 0.0f || std::fabs(scaleParam) < std::numeric_limits<float>::min()) ?
         snapshotScale_ : scaleParam;
-    uint32_t backGroundColor = GetBackgroundColor();
+    scaleValue = needBlurSnapshot ? scaleValue * BLUR_SNAPSHOT_SCALE : scaleValue;
     RSSurfaceCaptureConfig config = {
         .scaleX = scaleValue,
         .scaleY = scaleValue,
         .useDma = true,
         .useCurWindow = useCurWindow,
-        .backGroundColor = backGroundColor,
+        .backGroundColor = GetBackgroundColor(),
     };
-    bool ret = RSInterfaces::GetInstance().TakeSurfaceCapture(surfaceNode, callback, config);
+    bool ret = false;
+    if (needBlurSnapshot) {
+        float blurRadius = 200.0f;
+        ret = RSInterfaces::GetInstance().TakeSurfaceCaptureWithBlur(surfaceNode, callback, config, blurRadius);
+    } else {
+        ret = RSInterfaces::GetInstance().TakeSurfaceCapture(surfaceNode, callback, config);
+    }
     if (!ret) {
         TLOGE(WmsLogTag::WMS_MAIN, "TakeSurfaceCapture failed");
         return nullptr;
     }
     constexpr int32_t FFRT_SNAPSHOT_TIMEOUT_MS = 5000;
     auto pixelMap = callback->GetResult(runInFfrt ? FFRT_SNAPSHOT_TIMEOUT_MS : SNAPSHOT_TIMEOUT_MS);
-    if (isPersistentImageFit && GetSnapshot()) {
-        TLOGI(WmsLogTag::WMS_PATTERN, "id: %{public}d", persistentId_);
-        pixelMap = GetSnapshot();
-    }
     if (pixelMap != nullptr) {
         TLOGI(WmsLogTag::WMS_MAIN, "Save snapshot WxH=%{public}dx%{public}d, id: %{public}d, uniqueId: %{public}d",
             pixelMap->GetWidth(), pixelMap->GetHeight(), persistentId_, pixelMap->GetUniqueId());
@@ -2749,6 +2862,73 @@ std::shared_ptr<Media::PixelMap> Session::Snapshot(bool runInFfrt, float scalePa
     }
     TLOGE(WmsLogTag::WMS_MAIN, "Save snapshot failed, id: %{public}d", persistentId_);
     return nullptr;
+}
+
+bool Session::GetNeedUseBlurSnapshot() const
+{
+    bool isPrivacyMode = GetIsPrivacyMode();
+    bool snapshotPrivacyMode = GetSnapshotPrivacyMode();
+    ControlInfo controlInfo;
+    bool isAppControl = GetAppControlInfo(ControlAppType::APP_LOCK, controlInfo);
+    bool needUseBlurSnapshot = isPrivacyMode || snapshotPrivacyMode || (isAppControl && controlInfo.isNeedControl);
+    if (needUseBlurSnapshot) {
+        TLOGI(WmsLogTag::WMS_PATTERN, "id: %{public}d, isPrivacyMode: %{public}d, snapshotPrivacyMode: %{public}d, "
+            "isAppLock: %{public}d", persistentId_, isPrivacyMode, snapshotPrivacyMode, controlInfo.isNeedControl);
+    }
+    return needUseBlurSnapshot;
+}
+
+bool Session::CheckSurfaceNodeForSnapshot(std::shared_ptr<RSSurfaceNode> surfaceNode) const
+{
+    if (scenePersistence_ == nullptr) {
+        return false;
+    }
+    if (IsPersistentImageFit()) {
+        return false;
+    }
+    auto key = GetSessionSnapshotStatus();
+    if (!surfaceNode || !surfaceNode->IsBufferAvailable()) {
+        scenePersistence_->SetHasSnapshot(false, key);
+        scenePersistence_->SetHasSnapshotFreeMultiWindow(false);
+        return false;
+    }
+    return true;
+}
+
+void Session::UpdateAppLockSnapshot(ControlAppType type, ControlInfo controlInfo)
+{
+    if (!WindowHelper::IsMainWindow(GetWindowType())) {
+        return;
+    }
+    if (type != ControlAppType::APP_LOCK) {
+        return;
+    }
+    TLOGI(WmsLogTag::WMS_PATTERN, "id: %{public}d, isAppLock: %{public}d", persistentId_, controlInfo.isNeedControl);
+    isAppLockControl_.store(controlInfo.isNeedControl);
+    if (controlInfo.isNeedControl) {
+        if (IsPersistentImageFit()) {
+            NotifyAddSnapshot(false, false, false);
+            return;
+        }
+        NotifyAddSnapshot(true, false, false);
+        SaveSnapshot(true, true, nullptr, true);
+        return;
+    }
+    if (IsSessionForeground()) {
+        NotifyRemoveSnapshot();
+        return;
+    }
+    if (!GetIsPrivacyMode() && !GetSnapshotPrivacyMode()) {
+        SaveSnapshot(true, true, nullptr, true);
+    }
+}
+
+bool Session::GetSnapshotPrivacyMode() const
+{
+    if (IsSessionForeground()) {
+        return false;
+    }
+    return snapshotPrivacyMode_.load();
 }
 
 uint32_t Session::GetBackgroundColor() const
@@ -2790,6 +2970,12 @@ bool Session::GetEnableAddSnapshot() const
     return enableAddSnapshot_;
 }
 
+void Session::SetBufferNameForPixelMap(const char* functionName, const std::shared_ptr<Media::PixelMap>& pixelMap)
+{
+    std::string functionNameStr = (functionName != nullptr) ? functionName : "unknown";
+    pixelMap->SetMemoryName(functionNameStr + '_' + std::to_string(GetPersistentId()));
+}
+
 void Session::SaveSnapshot(bool useFfrt, bool needPersist, std::shared_ptr<Media::PixelMap> persistentPixelMap,
     bool updateSnapshot, LifeCycleChangeReason reason)
 {
@@ -2801,27 +2987,31 @@ void Session::SaveSnapshot(bool useFfrt, bool needPersist, std::shared_ptr<Media
     if (CORRECTION_ENABLE && key == 0) {
         rotation = (rotation + ROTATION_90) % ROTATION_360;
     }
-    if (FoldScreenStateInternel::IsSingleDisplayPocketFoldDevice() &&
-        WSSnapshotHelper::GetInstance()->GetScreenStatus() == SCREEN_FOLDED) {
-        rotation = ROTATION_LANDSCAPE_INVERTED;
-    }
     auto rotate = WSSnapshotHelper::GetDisplayOrientation(rotation);
-    if (persistentPixelMap) {
+    if (persistentPixelMap || !SupportSnapshotAllSessionStatus()) {
         key = defaultStatus;
         rotate = DisplayOrientation::PORTRAIT;
     }
+    isSnapshotBlur_.store(GetNeedUseBlurSnapshot());
+    bool needCacheSnapshot = (SupportCacheLockedSessionSnapshot() && reason == LifeCycleChangeReason::SCREEN_LOCK);
+    const char* const where = __func__;
     auto task = [weakThis = wptr(this), runInFfrt = useFfrt, requirePersist = needPersist, persistentPixelMap,
-        updateSnapshot, key, rotate]() {
+        updateSnapshot, key, rotate, needCacheSnapshot, reason, where]() {
         auto session = weakThis.promote();
         if (session == nullptr) {
             TLOGNE(WmsLogTag::WMS_LIFE, "session is null");
             return;
         }
+        if (reason == LifeCycleChangeReason::QUICK_BATCH_BACKGROUND && session->snapshotNeedCancel_.load()) {
+            TLOGNW(WmsLogTag::WMS_LIFE, "snapshot canceled id %{public}d", session->GetPersistentId());
+            return;
+        }
         session->lastLayoutRect_ = session->layoutRect_;
-        auto pixelMap = persistentPixelMap ? persistentPixelMap : session->Snapshot(runInFfrt);
+        auto pixelMap = persistentPixelMap ? persistentPixelMap : session->Snapshot(runInFfrt, 0.0f, updateSnapshot);
         if (pixelMap == nullptr) {
             return;
         }
+        session->SetBufferNameForPixelMap(where, pixelMap);
         {
             std::lock_guard<std::mutex> lock(session->snapshotMutex_);
             session->snapshot_ = pixelMap;
@@ -2831,10 +3021,6 @@ void Session::SaveSnapshot(bool useFfrt, bool needPersist, std::shared_ptr<Media
             session->addSnapshotCallback_();
         }
         session->SetAddSnapshotCallback([]() {});
-        {
-            std::lock_guard<std::mutex> lock(session->saveSnapshotCallbackMutex_);
-            session->saveSnapshotCallback_();
-        }
         if (!requirePersist) {
             return;
         }
@@ -2842,28 +3028,20 @@ void Session::SaveSnapshot(bool useFfrt, bool needPersist, std::shared_ptr<Media
             TLOGNE(WmsLogTag::WMS_PATTERN, "scenePersistence_ is null");
             return;
         }
-        if (session->freeMultiWindow_.load()) {
-            session->scenePersistence_->SetHasSnapshotFreeMultiWindow(true);
-            ScenePersistentStorage::Insert("Snapshot_" + std::to_string(session->persistentId_), true,
-                ScenePersistentStorageType::MAXIMIZE_STATE);
-        } else {
-            session->scenePersistence_->SetHasSnapshot(true, key);
-            ScenePersistentStorage::Insert("Snapshot_" + std::to_string(session->persistentId_) +
-                "_" + std::to_string(key), true, ScenePersistentStorageType::MAXIMIZE_STATE);
-        }
-        session->scenePersistence_->ResetSnapshotCache();
-        Task removeSnapshotCallback = []() {};
-        {
-            std::lock_guard lock(session->removeSnapshotCallbackMutex_);
-            removeSnapshotCallback = session->removeSnapshotCallback_;
-        }
-        session->scenePersistence_->SaveSnapshot(pixelMap, removeSnapshotCallback, key, rotate,
-            session->freeMultiWindow_.load());
         if (updateSnapshot) {
-            session->SetExitSplitOnBackground(false);
-            session->scenePersistence_->ClearSnapshot(key);
+            session->DeleteHasSnapshot();
+            session->scenePersistence_->ClearSnapshot();
             session->NotifyUpdateSnapshotWindow();
         }
+        session->SetHasSnapshot(key, rotate);
+        session->scenePersistence_->ResetSnapshotCache();
+        Task saveSnapshotCallback = []() {};
+        if (!needCacheSnapshot) {
+            std::lock_guard lock(session->saveSnapshotCallbackMutex_);
+            saveSnapshotCallback = session->saveSnapshotCallback_;
+        }
+        session->scenePersistence_->SaveSnapshot(pixelMap, saveSnapshotCallback, key, rotate,
+            session->freeMultiWindow_.load());
     };
     if (!useFfrt) {
         task();
@@ -2873,6 +3051,48 @@ void Session::SaveSnapshot(bool useFfrt, bool needPersist, std::shared_ptr<Media
     std::string taskName = "Session::SaveSnapshot" + std::to_string(persistentId_);
     snapshotFfrtHelper->CancelTask(taskName);
     snapshotFfrtHelper->SubmitTask(std::move(task), taskName);
+}
+
+std::string Session::GetSnapshotPersistentKey()
+{
+    return "Snapshot_" + sessionInfo_.bundleName_ + "_" + std::to_string(persistentId_);
+}
+
+std::string Session::GetSnapshotPersistentKey(SnapshotStatus key)
+{
+    return "Snapshot_" + sessionInfo_.bundleName_ + "_"+ std::to_string(persistentId_) + "_" + std::to_string(key);
+}
+
+void Session::SetHasSnapshot(SnapshotStatus key, DisplayOrientation rotate)
+{
+    if (!scenePersistence_) {
+        TLOGE(WmsLogTag::WMS_PATTERN, "scenePersistence is null");
+        return;
+    }
+    if (freeMultiWindow_.load()) {
+        scenePersistence_->SetHasSnapshotFreeMultiWindow(true);
+        ScenePersistentStorage::Insert(GetSnapshotPersistentKey(), static_cast<int32_t>(GetWindowMode()),
+            ScenePersistentStorageType::MAXIMIZE_STATE);
+    } else {
+        scenePersistence_->SetHasSnapshot(true, key);
+        ScenePersistentStorage::Insert(GetSnapshotPersistentKey(key),
+            static_cast<int32_t>(rotate), ScenePersistentStorageType::MAXIMIZE_STATE);
+    }
+}
+
+void Session::ResetLockedCacheSnapshot()
+{
+    if (!SupportCacheLockedSessionSnapshot()) {
+        return;
+    }
+    if (snapshot_) {
+        ResetSnapshot();
+    }
+}
+
+bool Session::SupportCacheLockedSessionSnapshot() const
+{
+    return systemConfig_.supportCacheLockedSessionSnapshot_;
 }
 
 void Session::SetFreeMultiWindow()
@@ -2897,53 +3117,66 @@ void Session::DeleteHasSnapshot()
 
 void Session::DeleteHasSnapshot(SnapshotStatus key)
 {
-    auto hasSnapshot = ScenePersistentStorage::HasKey("Snapshot_" + std::to_string(persistentId_) +
-        "_" + std::to_string(key), ScenePersistentStorageType::MAXIMIZE_STATE);
+    auto hasSnapshot = ScenePersistentStorage::HasKey("Snapshot_" + sessionInfo_.bundleName_ +
+        "_" + std::to_string(persistentId_) + "_" + std::to_string(key), ScenePersistentStorageType::MAXIMIZE_STATE);
     if (hasSnapshot) {
-        ScenePersistentStorage::Delete("Snapshot_" + std::to_string(persistentId_) +
+        ScenePersistentStorage::Delete("Snapshot_" + sessionInfo_.bundleName_ + "_" + std::to_string(persistentId_) +
             "_" + std::to_string(key), ScenePersistentStorageType::MAXIMIZE_STATE);
     }
 }
 
 void Session::DeleteHasSnapshotFreeMultiWindow()
 {
-    auto hasSnapshotFreeMultiWindow = ScenePersistentStorage::HasKey("Snapshot_" + std::to_string(persistentId_),
-        ScenePersistentStorageType::MAXIMIZE_STATE);
+    auto hasSnapshotFreeMultiWindow = ScenePersistentStorage::HasKey("Snapshot_" + sessionInfo_.bundleName_ +
+        "_" + std::to_string(persistentId_), ScenePersistentStorageType::MAXIMIZE_STATE);
     if (hasSnapshotFreeMultiWindow) {
-        ScenePersistentStorage::Delete("Snapshot_" + std::to_string(persistentId_),
+        ScenePersistentStorage::Delete("Snapshot_" + sessionInfo_.bundleName_ + "_" + std::to_string(persistentId_),
             ScenePersistentStorageType::MAXIMIZE_STATE);
     }
 }
 
 bool Session::HasSnapshot(SnapshotStatus key)
 {
-    auto hasSnapshot = ScenePersistentStorage::HasKey("Snapshot_" + std::to_string(persistentId_) +
-        "_" + std::to_string(key), ScenePersistentStorageType::MAXIMIZE_STATE);
+    auto hasSnapshot = ScenePersistentStorage::HasKey("Snapshot_" + sessionInfo_.bundleName_ +
+        "_" + std::to_string(persistentId_) + "_" + std::to_string(key), ScenePersistentStorageType::MAXIMIZE_STATE);
     if (hasSnapshot && scenePersistence_) {
         scenePersistence_->SetHasSnapshot(true, key);
+        int32_t rotate = 0;
+        ScenePersistentStorage::Get("Snapshot_" + sessionInfo_.bundleName_ +
+            "_" + std::to_string(persistentId_) + "_" + std::to_string(key),
+            rotate, ScenePersistentStorageType::MAXIMIZE_STATE);
+        scenePersistence_->rotate_[key] = static_cast<DisplayOrientation>(rotate);
     }
     return hasSnapshot;
 }
 
 bool Session::HasSnapshotFreeMultiWindow()
 {
-    auto hasSnapshotFreeMultiWindow = ScenePersistentStorage::HasKey("Snapshot_" + std::to_string(persistentId_),
-        ScenePersistentStorageType::MAXIMIZE_STATE);
+    auto hasSnapshotFreeMultiWindow = ScenePersistentStorage::HasKey("Snapshot_" + sessionInfo_.bundleName_ +
+        "_"  + std::to_string(persistentId_), ScenePersistentStorageType::MAXIMIZE_STATE);
     if (hasSnapshotFreeMultiWindow && scenePersistence_) {
         freeMultiWindow_.store(true);
         scenePersistence_->SetHasSnapshotFreeMultiWindow(true);
+        int32_t windowMode = 0;
+        ScenePersistentStorage::Get("Snapshot_" + sessionInfo_.bundleName_ +
+            "_" + std::to_string(persistentId_), windowMode, ScenePersistentStorageType::MAXIMIZE_STATE);
+        if (static_cast<WindowMode>(windowMode) == WindowMode::WINDOW_MODE_SPLIT_PRIMARY ||
+            static_cast<WindowMode>(windowMode) == WindowMode::WINDOW_MODE_SPLIT_SECONDARY) {
+            SetExitSplitOnBackground(true);
+        }
     }
     return hasSnapshotFreeMultiWindow;
 }
 
 bool Session::HasSnapshot()
 {
+    HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "HasSnapshot[%d][%s]",
+        persistentId_, sessionInfo_.bundleName_.c_str());
+    bool hasSnapshot = false;
     for (uint32_t screenStatus = SCREEN_UNKNOWN; screenStatus < SCREEN_COUNT; screenStatus++) {
-        if (HasSnapshot(screenStatus)) {
-            return true;
-        }
+        hasSnapshot |= HasSnapshot(screenStatus);
     }
-    return HasSnapshotFreeMultiWindow();
+    return hasSnapshot || HasSnapshotFreeMultiWindow();
 }
 
 void Session::InitSnapshotCapacity()
@@ -2966,6 +3199,14 @@ bool Session::IsPersistentImageFit() const
 bool Session::SupportSnapshotAllSessionStatus() const
 {
     return (!IsPersistentImageFit() && (capacity_ != defaultCapacity));
+}
+
+SnapshotStatus Session::GetScreenSnapshotStatus() const
+{
+    if (!SupportSnapshotAllSessionStatus()) {
+        return defaultStatus;
+    }
+    return WSSnapshotHelper::GetInstance()->GetScreenStatus();
 }
 
 SnapshotStatus Session::GetSessionSnapshotStatus(LifeCycleChangeReason reason) const
@@ -3120,8 +3361,10 @@ void Session::UnregisterSessionChangeListeners()
     sessionInfoLockedStateChangeFunc_ = nullptr;
     contextTransparentFunc_ = nullptr;
     sessionRectChangeFunc_ = nullptr;
+    sessionWindowLimitsChangeFunc_ = nullptr;
     updateSessionLabelAndIconFunc_ = nullptr;
     onRaiseMainWindowAboveTarget_ = nullptr;
+    callingSessionIdChangeFunc_ = nullptr;
     WLOGFD("UnregisterSessionChangeListenser, id: %{public}d", GetPersistentId());
 }
 
@@ -3183,7 +3426,9 @@ void Session::NotifySessionStateChange(const SessionState& state)
             static_cast<uint32_t>(state), session->GetPersistentId());
         if (session->GetWindowType() == WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT &&
             session->keyboardStateChangeFunc_) {
-            session->keyboardStateChangeFunc_(state, session->GetSessionProperty()->GetKeyboardEffectOption());
+            const sptr<WindowSessionProperty>& property = session->GetSessionProperty();
+            session->keyboardStateChangeFunc_(
+                state, property->GetKeyboardEffectOption(), property->GetCallingSessionId(), property->GetDisplayId());
         } else if (session->sessionStateChangeFunc_) {
             session->sessionStateChangeFunc_(state);
         } else {
@@ -3305,7 +3550,21 @@ void Session::PresentFocusIfNeed(int32_t pointerAction, int32_t sourceType)
             FocusChangeReason reason = FocusChangeReason::CLICK;
             NotifyRequestFocusStatusNotifyManager(true, false, reason);
         }
-        NotifyClick();
+        NotifyClickIfNeed();
+    }
+}
+
+bool Session::IsNeedRequestToTop() const
+{
+    return WindowHelper::IsMainWindow(GetWindowType()) ? GetSessionProperty()->GetRaiseEnabled() : true;
+}
+
+void Session::NotifyClickIfNeed()
+{
+    if (IsNeedRequestToTop()) {
+        NotifyClick(false);
+    } else {
+        TLOGI(WmsLogTag::WMS_FOCUS, "do not need to request to top");
     }
 }
 
@@ -3324,7 +3583,7 @@ WSError Session::UpdateFocus(bool isFocused)
     return WSError::WS_OK;
 }
 
-WSError Session::NotifyFocusStatus(bool isFocused)
+WSError Session::NotifyFocusStatus(const sptr<FocusNotifyInfo>& focusNotifyInfo, bool isFocused)
 {
     if (!IsSessionValid()) {
         TLOGD(WmsLogTag::WMS_FOCUS, "Session is invalid, id: %{public}d state: %{public}u",
@@ -3336,7 +3595,7 @@ WSError Session::NotifyFocusStatus(bool isFocused)
             GetPersistentId(), GetSessionState());
         return WSError::WS_ERROR_NULLPTR;
     }
-    sessionStage_->UpdateFocus(isFocused);
+    sessionStage_->UpdateFocus(focusNotifyInfo, isFocused);
 
     return WSError::WS_OK;
 }
@@ -3367,7 +3626,8 @@ void Session::SetExclusivelyHighlighted(bool isExclusivelyHighlighted)
     property->SetExclusivelyHighlighted(isExclusivelyHighlighted);
 }
 
-WSError Session::UpdateHighlightStatus(bool isHighlight, bool needBlockHighlightNotify)
+WSError Session::UpdateHighlightStatus(const sptr<HighlightNotifyInfo>& highlightNotifyInfo, bool isHighlight,
+    bool needBlockHighlightNotify)
 {
     TLOGD(WmsLogTag::WMS_FOCUS,
         "windowId: %{public}d, currHighlight: %{public}d, nextHighlight: %{public}d, needBlockNotify:%{public}d",
@@ -3376,8 +3636,8 @@ WSError Session::UpdateHighlightStatus(bool isHighlight, bool needBlockHighlight
         return WSError::WS_DO_NOTHING;
     }
     isHighlighted_ = isHighlight;
-    if (needBlockHighlightNotify) {
-        NotifyHighlightChange(isHighlight);
+    if (!needBlockHighlightNotify) {
+        NotifyHighlightChange(highlightNotifyInfo, isHighlight);
     }
     std::lock_guard lock(highlightChangeFuncMutex_);
     if (highlightChangeFunc_ != nullptr) {
@@ -3386,7 +3646,7 @@ WSError Session::UpdateHighlightStatus(bool isHighlight, bool needBlockHighlight
     return WSError::WS_OK;
 }
 
-WSError Session::NotifyHighlightChange(bool isHighlight)
+WSError Session::NotifyHighlightChange(const sptr<HighlightNotifyInfo>& highlightNotifyInfo, bool isHighlight)
 {
     if (IsSystemSession()) {
         TLOGW(WmsLogTag::WMS_FOCUS, "Invalid [%{public}d, %{public}u]", persistentId_, GetSessionState());
@@ -3396,7 +3656,7 @@ WSError Session::NotifyHighlightChange(bool isHighlight)
         TLOGE(WmsLogTag::WMS_FOCUS, "sessionStage is null");
         return WSError::WS_ERROR_NULLPTR;
     }
-    sessionStage_->NotifyHighlightChange(isHighlight);
+    sessionStage_->NotifyHighlightChange(highlightNotifyInfo, isHighlight);
     return WSError::WS_OK;
 }
 
@@ -3782,6 +4042,7 @@ void Session::SetSessionGlobalRect(const WSRect& rect)
 {
     if (layoutController_->SetSessionGlobalRect(rect)) {
         dirtyFlags_ |= static_cast<uint32_t>(SessionUIDirtyFlag::GLOBAL_RECT);
+        AddPropertyDirtyFlags(static_cast<uint32_t>(SessionPropertyFlag::WINDOW_GLOBAL_RECT));
     }
 }
 
@@ -3831,6 +4092,36 @@ void Session::SetHidingStartingWindow(bool hidingStartWindow)
 bool Session::GetHidingStartingWindow() const
 {
     return hidingStartWindow_;
+}
+
+void Session::SetRestartApp(bool restartApp)
+{
+    sessionInfo_.isRestartApp_ = restartApp;
+}
+
+bool Session::GetRestartApp() const
+{
+    return sessionInfo_.isRestartApp_;
+}
+
+void Session::SetRestartInSameProcess(bool restartInSameProcess)
+{
+    sessionInfo_.isRestartInSameProcess_ = restartInSameProcess;
+}
+
+bool Session::GetRestartInSameProcess() const
+{
+    return sessionInfo_.isRestartInSameProcess_;
+}
+
+void Session::SetRestartCallerPersistentId(int32_t restartCallerPersistentId)
+{
+    sessionInfo_.restartCallerPersistentId_ = restartCallerPersistentId;
+}
+
+int32_t Session::GetRestartCallerPersistentId() const
+{
+    return sessionInfo_.restartCallerPersistentId_;
 }
 
 WSError Session::SetLeashWindowAlpha(bool hidingStartWindow)
@@ -4003,6 +4294,11 @@ bool Session::CheckEmptyKeyboardAvoidAreaIfNeeded() const
     bool isPhoneOrPadNotFreeMultiWindow = isPhoneNotFreeMultiWindow || isPadNotFreeMultiWindow;
     TLOGI(WmsLogTag::WMS_LIFE, "check keyboard avoid area, isPhoneNotFreeMultiWindow: %{public}d, "
         "isPadNotFreeMultiWindow: %{public}d", isPhoneNotFreeMultiWindow, isPadNotFreeMultiWindow);
+    auto screen = ScreenManager::GetInstance().GetScreenById(property_->GetDisplayId());
+    if (screen != nullptr && screen->GetName() == APP_CAST_SCREEN_NAME) {
+        TLOGI(WmsLogTag::WMS_LIFE, "app cast screen");
+        return true;
+    }
     return (isMainFloating || isParentFloating) && !isMidScene && isPhoneOrPadNotFreeMultiWindow;
 }
 
@@ -4026,6 +4322,19 @@ void Session::SetKeyboardStateChangeListener(const NotifyKeyboardStateChangeFunc
         session->NotifySessionStateChange(newState);
         TLOGNI(WmsLogTag::WMS_KEYBOARD, "%{public}s id: %{public}d, state_: %{public}d, newState: %{public}d",
             where, session->GetPersistentId(), session->GetSessionState(), newState);
+    }, __func__);
+}
+
+void Session::SetCallingSessionIdSessionListenser(const ProcessCallingSessionIdChangeFunc&& func)
+{
+    TLOGD(WmsLogTag::DEFAULT, "in");
+    PostTask([weakThis = wptr(this), func = std::move(func), where = __func__]() {
+        auto session = weakThis.promote();
+        if (session == nullptr || func == nullptr) {
+            TLOGNE(WmsLogTag::WMS_KEYBOARD, "%{public}s session or func is null", where);
+            return;
+        }
+        session->callingSessionIdChangeFunc_ = std::move(func);
     }, __func__);
 }
 
@@ -4637,7 +4946,7 @@ std::shared_ptr<Media::PixelMap> Session::GetSnapshotPixelMap(const float oriSca
     if (scenePersistence_ == nullptr) {
         return nullptr;
     }
-    auto key = WSSnapshotHelper::GetInstance()->GetScreenStatus();
+    auto key = GetScreenSnapshotStatus();
     return scenePersistence_->IsSavingSnapshot(key, freeMultiWindow_.load()) ? GetSnapshot() :
         scenePersistence_->GetLocalSnapshotPixelMap(oriScale, newScale, key, freeMultiWindow_.load());
 }
@@ -4897,7 +5206,7 @@ void Session::PostSpecificSessionLifeCycleTimeoutTask(const std::string& eventNa
         TLOGNI(WmsLogTag::DEFAULT, "%{public}s report msg: %{public}s", where, reportInfo.ToString().c_str());
         WindowInfoReporter::GetInstance().ReportSpecWindowLifeCycleChange(reportInfo);
     };
-    PostTask(task, eventName, THRESHOLD);
+    handler_->PostTask(task, "wms:" + eventName, THRESHOLD, AppExecFwk::EventQueue::Priority::IMMEDIATE);
 }
 
 void Session::DeletePersistentImageFit()
@@ -4908,6 +5217,9 @@ void Session::DeletePersistentImageFit()
         TLOGI(WmsLogTag::WMS_PATTERN, "delete persistent ImageFit");
         Rosen::ScenePersistentStorage::Delete("SetImageForRecent_" + std::to_string(GetPersistentId()),
             Rosen::ScenePersistentStorageType::MAXIMIZE_STATE);
+    }
+    if (scenePersistence_) {
+        scenePersistence_->ClearSnapshotPath();
     }
 }
 
@@ -4988,11 +5300,6 @@ std::shared_ptr<RSUIContext> Session::GetRSUIContext(const char* caller)
 {
     RETURN_IF_RS_CLIENT_MULTI_INSTANCE_DISABLED(nullptr);
     auto screenId = GetScreenId();
-    if (screenId == SCREEN_ID_INVALID) {
-        TLOGW(WmsLogTag::WMS_SCB,
-              "invalid screenId, %{public}s: %{public}s, sessionId: %{public}d, screenId:%{public}" PRIu64,
-              caller, RSAdapterUtil::RSUIContextToStr(rsUIContext_).c_str(), GetPersistentId(), screenId);
-    }
     if (screenIdOfRSUIContext_ != screenId) {
         // Note: For the window corresponding to UIExtAbility, RSUIContext cannot be obtained
         // directly here because its server side is not SceneBoard. The acquisition of RSUIContext
@@ -5001,8 +5308,12 @@ std::shared_ptr<RSUIContext> Session::GetRSUIContext(const char* caller)
         rsUIContext_ = ScreenSessionManagerClient::GetInstance().GetRSUIContext(screenId);
         screenIdOfRSUIContext_ = screenId;
     }
+    if (rsUIContext_ == nullptr) {
+        TLOGI(WmsLogTag::WMS_SCB, "%{public}s: %{public}s, sessionId: %{public}d, screenId:%{public}" PRIu64,
+            caller, RSAdapterUtil::RSUIContextToStr(rsUIContext_).c_str(), GetPersistentId(), screenId);
+    }
     TLOGD(WmsLogTag::WMS_SCB, "%{public}s: %{public}s, sessionId: %{public}d, screenId:%{public}" PRIu64,
-          caller, RSAdapterUtil::RSUIContextToStr(rsUIContext_).c_str(), GetPersistentId(), screenId);
+            caller, RSAdapterUtil::RSUIContextToStr(rsUIContext_).c_str(), GetPersistentId(), screenId);
     return rsUIContext_;
 }
 
@@ -5043,5 +5354,23 @@ WSError Session::SetIsShowDecorInFreeMultiWindow(bool isShow)
         return sessionStage_->UpdateIsShowDecorInFreeMultiWindow(isShow);
     }
     return WSError::WS_OK;
+}
+
+void Session::SetPrelaunch()
+{
+    prelaunchStart_ = static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::system_clock::now().time_since_epoch()).count());
+    TLOGI(WmsLogTag::WMS_LIFE, "SetPrelaunch timestamp: %{public}" PRIu64, prelaunchStart_);
+    sessionInfo_.isPrelaunch_ = true;
+}
+
+bool Session::IsPrelaunch() const
+{
+    uint64_t nowTimeStamp = static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::system_clock::now().time_since_epoch()).count());
+    if (sessionInfo_.isPrelaunch_) {
+        TLOGI(WmsLogTag::WMS_LIFE, "IsPrelaunch now - start: %{public}" PRIu64, nowTimeStamp - prelaunchStart_);
+    }
+    return sessionInfo_.isPrelaunch_ && nowTimeStamp - prelaunchStart_ > PRELAUNCH_DONE_TIME;
 }
 } // namespace OHOS::Rosen

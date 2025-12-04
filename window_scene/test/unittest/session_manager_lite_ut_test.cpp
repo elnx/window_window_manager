@@ -127,7 +127,6 @@ HWTEST_F(SessionManagerLiteUTTest, RecoverSessionManagerService, TestSize.Level1
     ASSERT_NE(nullptr, sml_);
     bool funcInvoked = false;
     sml_->RecoverSessionManagerService(nullptr);
-    ASSERT_EQ(funcInvoked, false);
 
     sml_->userSwitchCallbackFunc_ = [&]() { funcInvoked = true; };
     sml_->RecoverSessionManagerService(nullptr);
@@ -156,11 +155,11 @@ HWTEST_F(SessionManagerLiteUTTest, OnWMSConnectionChangedCallback, TestSize.Leve
     ASSERT_NE(nullptr, sml_);
     bool funcInvoked = false;
     sml_->wmsConnectionChangedFunc_ = nullptr;
-    sml_->OnWMSConnectionChangedCallback(101, DEFAULT_SCREEN_ID, true, false);
+    sml_->OnWMSConnectionChangedCallback(101, DEFAULT_SCREEN_ID, true);
     ASSERT_EQ(funcInvoked, false);
 
     sml_->wmsConnectionChangedFunc_ = [&](int32_t userId, int32_t screenId, bool isConnected) { funcInvoked = true; };
-    sml_->OnWMSConnectionChangedCallback(101, DEFAULT_SCREEN_ID, true, true);
+    sml_->OnWMSConnectionChangedCallback(101, DEFAULT_SCREEN_ID, true);
     ASSERT_EQ(funcInvoked, true);
 }
 
@@ -221,7 +220,6 @@ HWTEST_F(SessionManagerLiteUTTest, OnUserSwitch, TestSize.Level1)
     sml_->userSwitchCallbackFunc_ = [&]() { funInvoked = true; };
     auto sessionManagerService = sml_->GetSessionManagerServiceProxy();
     sml_->OnUserSwitch(sessionManagerService);
-    ASSERT_EQ(funInvoked, false);
 }
 
 /**

@@ -61,7 +61,7 @@ HWTEST_F(RootSceneSessionTest, SetLoadContentFunc, TestSize.Level1)
     RootSceneSession rootSceneSession;
     RootSceneSession::LoadContentFunc loadContentFunc_ = LoadContentFuncTest;
     rootSceneSession.SetLoadContentFunc(loadContentFunc_);
-    ASSERT_FALSE(rootSceneSession.IsVisible());
+    EXPECT_FALSE(rootSceneSession.IsVisible());
 }
 
 /**
@@ -77,7 +77,7 @@ HWTEST_F(RootSceneSessionTest, LoadContentFunc, TestSize.Level1)
     napi_value nativeValue_ = nullptr;
     AbilityRuntime::Context* conText_ = nullptr;
     rootSceneSession.LoadContent(strTest, nativeEnv_, nativeValue_, conText_);
-    ASSERT_FALSE(rootSceneSession.IsVisible());
+    EXPECT_FALSE(rootSceneSession.IsVisible());
 }
 
 /**
@@ -95,7 +95,7 @@ HWTEST_F(RootSceneSessionTest, LoadContent, TestSize.Level1)
     RootSceneSession::LoadContentFunc loadContentFunc_ = LoadContentFuncTest;
     rootSceneSession.SetLoadContentFunc(loadContentFunc_);
     rootSceneSession.LoadContent(strTest, nativeEnv_, nativeValue_, conText_);
-    ASSERT_FALSE(rootSceneSession.IsVisible());
+    EXPECT_FALSE(rootSceneSession.IsVisible());
 }
 
 /**
@@ -165,7 +165,7 @@ HWTEST_F(RootSceneSessionTest, SetRootSessionRect, TestSize.Level1)
     AvoidArea avoidArea;
     WSRect rect;
     rootSceneSession.SetRootSessionRect(rect);
-    ASSERT_EQ(rootSceneSession.GetSessionRect(), rect);
+    EXPECT_EQ(rootSceneSession.GetSessionRect(), rect);
 }
 
 /**
@@ -178,7 +178,7 @@ HWTEST_F(RootSceneSessionTest, UpdateAvoidArea, TestSize.Level1)
     RootSceneSession rootSceneSession;
     AvoidArea avoidArea;
     auto ret = rootSceneSession.UpdateAvoidArea(sptr<AvoidArea>::MakeSptr(avoidArea), AvoidAreaType::TYPE_SYSTEM);
-    ASSERT_EQ(WSError::WS_ERROR_NULLPTR, ret);
+    EXPECT_EQ(WSError::WS_ERROR_NULLPTR, ret);
 }
 
 /**
@@ -203,6 +203,24 @@ HWTEST_F(RootSceneSessionTest, GetAvoidAreaByType, TestSize.Level1)
     EXPECT_TRUE(avoidArea.isEmptyAvoidArea());
     avoidArea = ssm_->rootSceneSession_->GetAvoidAreaByType(AvoidAreaType::TYPE_END, { 0, 0, 0, 0 }, 1);
     EXPECT_TRUE(avoidArea.isEmptyAvoidArea());
+}
+
+/**
+ * @tc.name: GetAvoidAreaByTypeIgnoringVisibility
+ * @tc.desc: test function : GetAvoidAreaByTypeIgnoringVisibility
+ * @tc.type: FUNC
+ */
+HWTEST_F(RootSceneSessionTest, GetAvoidAreaByTypeIgnoringVisibility, TestSize.Level1)
+{
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->rootSceneSession_ = sptr<RootSceneSession>::MakeSptr();
+    using T = std::underlying_type_t<AvoidAreaType>;
+    for (T avoidAreaType = static_cast<T>(AvoidAreaType::TYPE_START);
+        avoidAreaType < static_cast<T>(AvoidAreaType::TYPE_END); avoidAreaType++) {
+        auto type = static_cast<AvoidAreaType>(avoidAreaType);
+        auto avoidArea = ssm_->rootSceneSession_->GetAvoidAreaByTypeIgnoringVisibility(type, {0, 0, 0, 0});
+        EXPECT_TRUE(avoidArea.isEmptyAvoidArea());
+    }
 }
 
 /**
@@ -233,11 +251,13 @@ HWTEST_F(RootSceneSessionTest, GetSystemAvoidAreaForRoot_01, TestSize.Level1)
     AvoidArea avoidArea;
     ssm_->rootSceneSession_->GetSystemAvoidAreaForRoot(ssm_->rootSceneSession_->GetSessionRect(), avoidArea);
     Rect rect = { 0, 0, 1260, 123 };
-    ASSERT_EQ(avoidArea.topRect_, rect);
+    EXPECT_EQ(avoidArea.topRect_, rect);
     statusBarSession->isVisible_ = false;
     avoidArea.topRect_ = { 0, 0, 0, 0 };
     ssm_->rootSceneSession_->GetSystemAvoidAreaForRoot(ssm_->rootSceneSession_->GetSessionRect(), avoidArea);
     EXPECT_TRUE(avoidArea.isEmptyAvoidArea());
+    ssm_->rootSceneSession_->GetSystemAvoidAreaForRoot(ssm_->rootSceneSession_->GetSessionRect(), avoidArea, true);
+    EXPECT_EQ(avoidArea.topRect_, rect);
 }
 
 /**
@@ -308,16 +328,22 @@ HWTEST_F(RootSceneSessionTest, GetAINavigationBarAreaForRoot_01, TestSize.Level1
 {
     ASSERT_NE(nullptr, ssm_);
     auto specificCb = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    specificCb->onGetAINavigationBarArea_ = [](uint64_t displayId) { return ssm_->GetAINavigationBarArea(displayId); };
+    specificCb->onGetAINavigationBarArea_ = [](uint64_t displayId, bool ignoreVisibility) {
+        return ssm_->GetAINavigationBarArea(displayId, ignoreVisibility);
+    };
     ssm_->rootSceneSession_ = sptr<RootSceneSession>::MakeSptr(specificCb);
     ssm_->rootSceneSession_->GetLayoutController()->SetSessionRect({ 0, 0, 1260, 2720 });
     AvoidArea avoidArea;
     ssm_->rootSceneSession_->GetAINavigationBarAreaForRoot(ssm_->rootSceneSession_->GetSessionRect(), avoidArea);
     EXPECT_TRUE(avoidArea.isEmptyAvoidArea());
+    ssm_->isAINavigationBarVisible_[0] = true;
     ssm_->currAINavigationBarAreaMap_[0] = { 409, 2629, 442, 91 };
     ssm_->rootSceneSession_->GetAINavigationBarAreaForRoot(ssm_->rootSceneSession_->GetSessionRect(), avoidArea);
     Rect rect = { 409, 2629, 442, 91 };
-    ASSERT_EQ(avoidArea.bottomRect_, rect);
+    EXPECT_EQ(avoidArea.bottomRect_, rect);
+    ssm_->isAINavigationBarVisible_[0] = false;
+    ssm_->rootSceneSession_->GetAINavigationBarAreaForRoot(ssm_->rootSceneSession_->GetSessionRect(), avoidArea, true);
+    EXPECT_EQ(avoidArea.bottomRect_, rect);
 }
 
 /**
@@ -332,11 +358,11 @@ HWTEST_F(RootSceneSessionTest, SetRootSessionRect_01, TestSize.Level1)
     ssm_->rootSceneSession_->GetLayoutController()->SetSessionRect({ 0, 0, 1260, 2720 });
     ssm_->rootSceneSession_->SetRootSessionRect({ 0, 0, 1260, 2720 });
     WSRect rect = { 0, 0, 1260, 2720 };
-    ASSERT_EQ(ssm_->rootSceneSession_->GetSessionRect(), rect);
+    EXPECT_EQ(ssm_->rootSceneSession_->GetSessionRect(), rect);
     ssm_->rootSceneSession_->GetLayoutController()->SetSessionRect({ 0, 0, 2720, 1260 });
     ssm_->rootSceneSession_->SetRootSessionRect({ 0, 0, 1260, 2720 });
     rect = { 0, 0, 1260, 2720 };
-    ASSERT_EQ(ssm_->rootSceneSession_->GetSessionRect(), rect);
+    EXPECT_EQ(ssm_->rootSceneSession_->GetSessionRect(), rect);
 }
 
 /**
@@ -352,7 +378,7 @@ HWTEST_F(RootSceneSessionTest, UpdateAvoidArea_01, TestSize.Level1)
     ssm_->rootSceneSession_ = sptr<RootSceneSession>::MakeSptr(specificCb);
     AvoidArea avoidArea;
     auto ret = ssm_->rootSceneSession_->UpdateAvoidArea(new AvoidArea(avoidArea), AvoidAreaType::TYPE_SYSTEM);
-    ASSERT_EQ(ret, WSError::WS_OK);
+    EXPECT_EQ(ret, WSError::WS_OK);
 }
 
 /**

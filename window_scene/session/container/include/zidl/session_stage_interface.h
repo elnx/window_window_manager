@@ -20,6 +20,8 @@
 #include <list>
 #include <map>
 #include "common/include/window_session_property.h"
+#include "focus_notify_info.h"
+#include "highlight_notify_info.h"
 #include "interfaces/include/ws_common.h"
 #include "occupied_area_change_info.h"
 
@@ -33,7 +35,7 @@ class AccessibilityElementInfo;
 }
 namespace OHOS::Rosen {
 class RSTransaction;
-class RSCanvasNode;
+class RSWindowKeyFrameNode;
 
 class ISessionStage : public IRemoteBroker {
 public:
@@ -53,7 +55,8 @@ public:
      * @return Returns WSError::WS_OK if called success, otherwise failed.
      */
     virtual WSError UpdateRect(const WSRect& rect, SizeChangeReason reason,
-        const SceneAnimationConfig& config = { nullptr, ROTATE_ANIMATION_DURATION },
+        const SceneAnimationConfig& config = { nullptr, ROTATE_ANIMATION_DURATION,
+            0, WindowAnimationCurve::LINEAR, {0.0f, 0.0f, 0.0f, 0.0f} },
         const std::map<AvoidAreaType, AvoidArea>& avoidAreas = {}) = 0;
 
     /**
@@ -99,13 +102,14 @@ public:
      *
      * Notify window session to update focus status.
      *
+     * @param focusNotifyInfo focus notify information when shift focus.
      * @param isFocused set isFocused.
      * @return Returns WSError::WS_OK if called success, otherwise failed.
      */
-    virtual WSError UpdateFocus(bool isFocused) = 0;
+    virtual WSError UpdateFocus(const sptr<FocusNotifyInfo>& focusNotifyInfo, bool isFocused) = 0;
     virtual WSError NotifyDestroy() = 0;
     virtual WSError NotifyExtensionSecureLimitChange(bool isLimit) = 0;
-    virtual WSError NotifyHighlightChange(bool isHighlight) = 0;
+    virtual WSError NotifyHighlightChange(const sptr<HighlightNotifyInfo>& highlightNotifyInfo, bool isHighlight) = 0;
 
     /**
      * @brief Notify client to close the existing pip window.
@@ -128,6 +132,7 @@ public:
     virtual void DumpSessionElementInfo(const std::vector<std::string>& params) = 0;
     virtual WSError NotifyTouchOutside() = 0;
     virtual WSError NotifyWindowVisibility(bool isVisible) = 0;
+    virtual WSError NotifyWindowOcclusionState(const WindowVisibilityState state) = 0;
     virtual WSError UpdateWindowMode(WindowMode mode) = 0;
     virtual WSError GetTopNavDestinationName(std::string& topNavDestName) = 0;
     virtual WSError NotifyLayoutFinishAfterWindowModeChange(WindowMode mode) = 0;
@@ -182,6 +187,7 @@ public:
      * @return Returns WSError::WS_OK if called success, otherwise failed.
      */
     virtual WSError NotifyPipWindowSizeChange(double width, double height, double scale) = 0;
+    virtual WSError NotifyPiPActiveStatusChange(bool status) = 0;
 
     /**
      * @brief Set the media control event to client.
@@ -206,6 +212,7 @@ public:
         return WSError::WS_OK;
     }
     virtual void SetUniqueVirtualPixelRatio(bool useUniqueDensity, float virtualPixelRatio) = 0;
+    virtual void UpdateAnimationSpeed(float speed) = 0;
     virtual void NotifySessionFullScreen(bool fullScreen) {}
 
     // **Non** IPC interface
@@ -251,8 +258,8 @@ public:
         return WSError::WS_OK;
     }
 
-    virtual WSError LinkKeyFrameCanvasNode(std::shared_ptr<RSCanvasNode>& rsCanvasNode) = 0;
-    virtual WSError SetKeyFramePolicy(KeyFramePolicy& keyFramePolicy) = 0;
+    virtual WSError LinkKeyFrameNode(std::shared_ptr<RSWindowKeyFrameNode>& rsKeyFrameNode) = 0;
+    virtual WSError SetStageKeyFramePolicy(const KeyFramePolicy& keyFramePolicy) = 0;
 
     virtual WSError SetSplitButtonVisible(bool isVisible) = 0;
 
@@ -268,7 +275,11 @@ public:
     virtual void NotifyKeyboardAnimationCompleted(const KeyboardPanelInfo& keyboardPanelInfo) {}
     virtual void NotifyKeyboardAnimationWillBegin(const KeyboardAnimationInfo& keyboardAnimationInfo,
         const std::shared_ptr<RSTransaction>& rsTransaction) {};
-    virtual WSError NotifyTargetRotationInfo(OrientationInfo& info) { return WSError::WS_DO_NOTHING; }
+    virtual WSError NotifyTargetRotationInfo(OrientationInfo& info, OrientationInfo& currentInfo)
+    {
+        return WSError::WS_DO_NOTHING;
+    }
+    virtual WSError NotifyPageRotationIsIgnored() { return WSError::WS_DO_NOTHING; }
     virtual RotationChangeResult NotifyRotationChange(const RotationChangeInfo& rotationChangeInfo)
     {
         return { RectType::RELATIVE_TO_SCREEN, { 0, 0, 0, 0, } };

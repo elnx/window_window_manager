@@ -15,6 +15,7 @@
 
 #include "js_scene_utils.h"
 #include "js_scene_session.h"
+#include "js_window_scene_config.h"
 #include "napi_common_want.h"
 #include "pixel_map_napi.h"
 #include "session/host/include/ability_info_manager.h"
@@ -35,6 +36,7 @@ const std::string UPDATE_TRANSITION_ANIMATION_CB = "updateTransitionAnimation";
 const std::string BUFFER_AVAILABLE_CHANGE_CB = "bufferAvailableChange";
 const std::string SESSION_EVENT_CB = "sessionEvent";
 const std::string SESSION_RECT_CHANGE_CB = "sessionRectChange";
+const std::string SESSION_WINDOW_LIMITS_CHANGE_CB = "sessionWindowLimitsChange";
 const std::string FLOATING_BALL_UPDATE_CB = "updateFbTemplateInfo";
 const std::string FLOATING_BALL_STOP_CB = "prepareRemoveFb";
 const std::string FLOATING_BALL_RESTORE_MAIN_WINDOW_CB = "restoreFbMainWindow";
@@ -42,6 +44,7 @@ const std::string WINDOW_MOVING_CB = "windowMoving";
 const std::string SESSION_PIP_CONTROL_STATUS_CHANGE_CB = "sessionPiPControlStatusChange";
 const std::string SESSION_AUTO_START_PIP_CB = "autoStartPiP";
 const std::string UPDATE_PIP_TEMPLATE_INFO_CB = "updatePiPTemplateInfo";
+const std::string SET_PIP_PARENT_WINDOWID_CB = "setPiPParentWindowId";
 const std::string CREATE_SUB_SESSION_CB = "createSpecificSession";
 const std::string CLEAR_SUB_SESSION_CB = "clearSubSession";
 const std::string WINDOW_ANCHOR_INFO_CHANGE_CB = "windowAnchorInfoChange";
@@ -113,6 +116,11 @@ const std::string SET_SUB_WINDOW_SOURCE_CB = "setSubWindowSource";
 const std::string ANIMATE_TO_CB = "animateToTargetProperty";
 const std::string BATCH_PENDING_SCENE_ACTIVE_CB = "batchPendingSceneSessionsActivation";
 const std::string SCENE_OUTLINE_PARAMS_CHANGE_CB = "sceneOutlineParamsChange";
+const std::string RESTART_APP_CB = "restartApp";
+const std::string CALLING_SESSION_ID_CHANGE_CB = "callingWindowIdChange";
+const std::string ROTATION_LOCK_CHANGE_CB = "rotationLockChange";
+const std::string SNAPSHOT_SKIP_CHANGE_CB = "snapshotSkipChange";
+const std::string COMPATIBLE_MODE_CHANGE_CB = "compatibleModeChange";
 
 constexpr int ARG_COUNT_1 = 1;
 constexpr int ARG_COUNT_2 = 2;
@@ -138,6 +146,7 @@ const std::map<std::string, ListenerFuncType> ListenerFuncMap {
     {BUFFER_AVAILABLE_CHANGE_CB,            ListenerFuncType::BUFFER_AVAILABLE_CHANGE_CB},
     {SESSION_EVENT_CB,                      ListenerFuncType::SESSION_EVENT_CB},
     {SESSION_RECT_CHANGE_CB,                ListenerFuncType::SESSION_RECT_CHANGE_CB},
+    {SESSION_WINDOW_LIMITS_CHANGE_CB,       ListenerFuncType::SESSION_WINDOW_LIMITS_CHANGE_CB},
     {SESSION_PIP_CONTROL_STATUS_CHANGE_CB,  ListenerFuncType::SESSION_PIP_CONTROL_STATUS_CHANGE_CB},
     {SESSION_AUTO_START_PIP_CB,             ListenerFuncType::SESSION_AUTO_START_PIP_CB},
     {CREATE_SUB_SESSION_CB,                 ListenerFuncType::CREATE_SUB_SESSION_CB},
@@ -208,6 +217,7 @@ const std::map<std::string, ListenerFuncType> ListenerFuncMap {
     {UPDATE_FLAG_CB,                        ListenerFuncType::UPDATE_FLAG_CB},
     {Z_LEVEL_CHANGE_CB,                     ListenerFuncType::Z_LEVEL_CHANGE_CB},
     {UPDATE_PIP_TEMPLATE_INFO_CB,           ListenerFuncType::UPDATE_PIP_TEMPLATE_INFO_CB},
+    {SET_PIP_PARENT_WINDOWID_CB,            ListenerFuncType::SET_PIP_PARENT_WINDOWID_CB},
     {UPDATE_FOLLOW_SCREEN_CHANGE_CB,        ListenerFuncType::UPDATE_FOLLOW_SCREEN_CHANGE_CB},
     {USE_IMPLICITANIMATION_CB,              ListenerFuncType::USE_IMPLICIT_ANIMATION_CB},
     {WINDOW_ANCHOR_INFO_CHANGE_CB,          ListenerFuncType::WINDOW_ANCHOR_INFO_CHANGE_CB},
@@ -219,6 +229,11 @@ const std::map<std::string, ListenerFuncType> ListenerFuncMap {
     {FLOATING_BALL_STOP_CB,                 ListenerFuncType::FLOATING_BALL_STOP_CB},
     {FLOATING_BALL_RESTORE_MAIN_WINDOW_CB,      ListenerFuncType::FLOATING_BALL_RESTORE_MAIN_WINDOW_CB},
     {SCENE_OUTLINE_PARAMS_CHANGE_CB,        ListenerFuncType::SCENE_OUTLINE_PARAMS_CHANGE_CB},
+    {RESTART_APP_CB,                        ListenerFuncType::RESTART_APP_CB},
+    {CALLING_SESSION_ID_CHANGE_CB,          ListenerFuncType::CALLING_SESSION_ID_CHANGE_CB},
+    {ROTATION_LOCK_CHANGE_CB,               ListenerFuncType::ROTATION_LOCK_CHANGE_CB},
+    {SNAPSHOT_SKIP_CHANGE_CB,               ListenerFuncType::SNAPSHOT_SKIP_CHANGE_CB},
+    {COMPATIBLE_MODE_CHANGE_CB,             ListenerFuncType::COMPATIBLE_MODE_CHANGE_CB},
 };
 
 const std::vector<std::string> g_syncGlobalPositionPermission {
@@ -271,6 +286,8 @@ static napi_value CreatePipTemplateInfo(napi_env env, const PiPTemplateInfo& pip
         CreateJsValue(env, pipTemplateInfo.priority));
     napi_set_named_property(env, pipTemplateInfoValue, "defaultWindowSizeType",
         CreateJsValue(env, pipTemplateInfo.defaultWindowSizeType));
+    napi_set_named_property(env, pipTemplateInfoValue, "cornerAdsorptionEnabled",
+        CreateJsValue(env, pipTemplateInfo.cornerAdsorptionEnabled));
     napi_value controlArrayValue = nullptr;
     std::vector<std::uint32_t> controlGroups = pipTemplateInfo.controlGroup;
     napi_create_array_with_length(env, controlGroups.size(), &controlArrayValue);
@@ -431,6 +448,8 @@ napi_value JsSceneSession::Create(napi_env env, const sptr<SceneSession>& sessio
         CreateJsValue(env, static_cast<int32_t>(session->IsSystemKeyboard())));
     napi_set_named_property(env, objValue, "bundleName",
         CreateJsValue(env, session->GetSessionInfo().bundleName_));
+    napi_set_named_property(env, objValue, "startWindowType",
+        CreateJsValue(env, session->GetSessionInfo().startWindowType_));
     napi_set_named_property(env, objValue, "windowName",
         CreateJsValue(env, session->GetWindowName()));
     napi_set_named_property(env, objValue, "zLevel",
@@ -481,6 +500,7 @@ void JsSceneSession::BindNativeMethod(napi_env env, napi_value objValue, const c
     BindNativeFunction(env, objValue, "getZOrder", moduleName, JsSceneSession::GetZOrder);
     BindNativeFunction(env, objValue, "setTouchable", moduleName, JsSceneSession::SetTouchable);
     BindNativeFunction(env, objValue, "setWindowInputType", moduleName, JsSceneSession::SetWindowInputType);
+    BindNativeFunction(env, objValue, "setExpandInputFlag", moduleName, JsSceneSession::SetExpandInputFlag);
     BindNativeFunction(env, objValue, "setSystemActive", moduleName, JsSceneSession::SetSystemActive);
     BindNativeFunction(env, objValue, "setPrivacyMode", moduleName, JsSceneSession::SetPrivacyMode);
     BindNativeFunction(env, objValue, "setSystemSceneOcclusionAlpha",
@@ -505,6 +525,8 @@ void JsSceneSession::BindNativeMethod(napi_env env, napi_value objValue, const c
     BindNativeFunction(env, objValue, "setPiPControlEvent", moduleName, JsSceneSession::SetPiPControlEvent);
     BindNativeFunction(env, objValue, "notifyPipOcclusionChange", moduleName, JsSceneSession::NotifyPipOcclusionChange);
     BindNativeFunction(env, objValue, "notifyPipSizeChange", moduleName, JsSceneSession::NotifyPipSizeChange);
+    BindNativeFunction(env, objValue, "notifyPipActiveStatusChange", moduleName,
+        JsSceneSession::NotifyPipActiveWindowStatusChange);
     BindNativeFunction(env, objValue, "notifyDisplayStatusBarTemporarily", moduleName,
         JsSceneSession::NotifyDisplayStatusBarTemporarily);
     BindNativeFunction(env, objValue, "setTemporarilyShowWhenLocked", moduleName,
@@ -558,6 +580,8 @@ void JsSceneSession::BindNativeMethod(napi_env env, napi_value objValue, const c
     BindNativeFunction(env, objValue, "addSidebarBlur", moduleName, JsSceneSession::AddSidebarBlur);
     BindNativeFunction(env, objValue, "setSidebarBlur", moduleName, JsSceneSession::SetSidebarBlur);
     BindNativeFunction(env, objValue, "notifyRotationProperty", moduleName, JsSceneSession::NotifyRotationProperty);
+    BindNativeFunction(env, objValue, "notifyPageRotationIsIgnored", moduleName,
+        JsSceneSession::NotifyPageRotationIsIgnored);
     BindNativeFunction(env, objValue, "setCurrentRotation", moduleName, JsSceneSession::SetCurrentRotation);
     BindNativeFunction(env, objValue, "setSidebarBlurMaximize", moduleName, JsSceneSession::SetSidebarBlurMaximize);
     BindNativeFunction(env, objValue, "toggleCompatibleMode", moduleName, JsSceneSession::ToggleCompatibleMode);
@@ -570,6 +594,8 @@ void JsSceneSession::BindNativeMethod(napi_env env, napi_value objValue, const c
         moduleName, JsSceneSession::SetPcAppInpadOrientationLandscape);
     BindNativeFunction(env, objValue, "setIsPcAppInpadCompatibleMode",
         moduleName, JsSceneSession::SetPcAppInpadCompatibleMode);
+    BindNativeFunction(env, objValue, "updateSceneAnimationConfig", moduleName,
+        JsSceneSession::UpdateSceneAnimationConfig);
     BindNativeFunction(env, objValue, "setMobileAppInPadLayoutFullScreen",
         moduleName, JsSceneSession::SetMobileAppInPadLayoutFullScreen);
 }
@@ -1068,21 +1094,23 @@ void JsSceneSession::ProcessRestoreMainWindowRegister()
         return;
     }
     const char* const funcName = __func__;
-    session->SetRestoreMainWindowCallback([weakThis = wptr(this), funcName] {
+    session->SetRestoreMainWindowCallback([weakThis = wptr(this), funcName]
+        (bool isAppSupportPhoneInPc, int32_t callingPid, uint32_t callingToken) {
         auto jsSceneSession = weakThis.promote();
         if (!jsSceneSession) {
             TLOGNE(WmsLogTag::WMS_LAYOUT_PC, "%{public}s jsSceneSession is null", funcName);
             return;
         }
-        jsSceneSession->RestoreMainWindow();
+        jsSceneSession->RestoreMainWindow(isAppSupportPhoneInPc, callingPid, callingToken);
     });
     TLOGD(WmsLogTag::WMS_LAYOUT_PC, "success");
 }
 
-void JsSceneSession::RestoreMainWindow()
+void JsSceneSession::RestoreMainWindow(bool isAppSupportPhoneInPc, int32_t callingPid, uint32_t callingToken)
 {
     const char* const funcName = __func__;
-    auto task = [weakThis = wptr(this), persistentId = persistentId_, env = env_, funcName] {
+    auto task = [weakThis = wptr(this), persistentId = persistentId_, env = env_, funcName,
+        isAppSupportPhoneInPc, callingPid, callingToken] {
         auto jsSceneSession = weakThis.promote();
         if (!jsSceneSession || jsSceneSessionMap_.find(persistentId) == jsSceneSessionMap_.end()) {
             TLOGNE(WmsLogTag::WMS_LAYOUT_PC, "%{public}s jsSceneSession id:%{public}d has been destroyed",
@@ -1094,7 +1122,11 @@ void JsSceneSession::RestoreMainWindow()
             TLOGNE(WmsLogTag::WMS_LAYOUT_PC, "%{public}s jsCallBack is nullptr", funcName);
             return;
         }
-        napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), 0, {}, nullptr);
+        napi_value jsIsAppSupportPhoneInPc = CreateJsValue(env, isAppSupportPhoneInPc);
+        napi_value jsCallingPid = CreateJsValue(env, callingPid);
+        napi_value jsCallingToken = CreateJsValue(env, callingToken);
+        napi_value argv[] = {jsIsAppSupportPhoneInPc, jsCallingPid, jsCallingToken};
+        napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
     };
     taskScheduler_->PostMainThreadTask(task, funcName);
 }
@@ -1366,6 +1398,24 @@ void JsSceneSession::ProcessSessionRectChangeRegister()
     TLOGD(WmsLogTag::DEFAULT, "success");
 }
 
+void JsSceneSession::ProcessSessionWindowLimitsChangeRegister()
+{
+    auto session = weakSession_.promote();
+    if (session == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "session is nullptr, id:%{public}d", persistentId_);
+        return;
+    }
+    session->SetSessionWindowLimitsChangeCallback([weakThis = wptr(this)](const WindowLimits& windowLimits) {
+        auto jsSceneSession = weakThis.promote();
+        if (!jsSceneSession) {
+            TLOGNE(WmsLogTag::WMS_LAYOUT, "ProcessSessionWindowLimitsChangeRegister jsSceneSession is null");
+            return;
+        }
+        jsSceneSession->OnSessionWindowLimitsChange(windowLimits);
+    });
+    TLOGD(WmsLogTag::WMS_LAYOUT, "success");
+}
+
 void JsSceneSession::ProcessFloatingBallUpdateRegister()
 {
     auto session = weakSession_.promote();
@@ -1508,6 +1558,24 @@ void JsSceneSession::ProcessUpdatePiPTemplateInfoRegister()
             return;
         }
         jsSceneSession->OnUpdatePiPTemplateInfo(pipTemplateInfo);
+    });
+    TLOGI(WmsLogTag::WMS_PIP, "success");
+}
+
+void JsSceneSession::ProcessSetPiPParentWindowIdRegister()
+{
+    auto session = weakSession_.promote();
+    if (session == nullptr) {
+        TLOGE(WmsLogTag::WMS_PIP, "session is nullptr, id:%{public}d", persistentId_);
+        return;
+    }
+    session->SetPipParentWindowIdCallback([weakThis = wptr(this)](uint32_t windowId) {
+        auto jsSceneSession = weakThis.promote();
+        if (!jsSceneSession) {
+            TLOGNE(WmsLogTag::WMS_PIP, "jsSceneSession is null");
+            return;
+        }
+        jsSceneSession->OnSetPiPParentWindowId(windowId);
     });
     TLOGI(WmsLogTag::WMS_PIP, "success");
 }
@@ -2498,6 +2566,12 @@ napi_value JsSceneSession::SetWindowInputType(napi_env env, napi_callback_info i
     return (me != nullptr) ? me->OnSetWindowInputType(env, info): nullptr;
 }
 
+napi_value JsSceneSession::SetExpandInputFlag(napi_env env, napi_callback_info info)
+{
+    JsSceneSession* me = CheckParamsAndGetThis<JsSceneSession>(env, info);
+    return (me != nullptr) ? me->OnSetExpandInputFlag(env, info): nullptr;
+}
+
 napi_value JsSceneSession::SetSystemActive(napi_env env, napi_callback_info info)
 {
     JsSceneSession* me = CheckParamsAndGetThis<JsSceneSession>(env, info);
@@ -2574,6 +2648,13 @@ napi_value JsSceneSession::NotifyPipSizeChange(napi_env env, napi_callback_info 
     TLOGD(WmsLogTag::WMS_PIP, "[NAPI]");
     JsSceneSession* me = CheckParamsAndGetThis<JsSceneSession>(env, info);
     return (me != nullptr) ? me->OnNotifyPipSizeChange(env, info) : nullptr;
+}
+
+napi_value JsSceneSession::NotifyPipActiveWindowStatusChange(napi_env env, napi_callback_info info)
+{
+    TLOGD(WmsLogTag::WMS_PIP, "[NAPI]");
+    JsSceneSession* me = CheckParamsAndGetThis<JsSceneSession>(env, info);
+    return (me != nullptr) ? me->OnNotifyPiPActiveStatusChange(env, info) : nullptr;
 }
 
 napi_value JsSceneSession::NotifyDisplayStatusBarTemporarily(napi_env env, napi_callback_info info)
@@ -2817,6 +2898,13 @@ napi_value JsSceneSession::NotifyRotationProperty(napi_env env, napi_callback_in
     return (me != nullptr) ? me->OnNotifyRotationProperty(env, info) : nullptr;
 }
 
+napi_value JsSceneSession::NotifyPageRotationIsIgnored(napi_env env, napi_callback_info info)
+{
+    TLOGD(WmsLogTag::WMS_ROTATION, "[NAPI]");
+    JsSceneSession* me = CheckParamsAndGetThis<JsSceneSession>(env, info);
+    return (me != nullptr) ? me->OnNotifyPageRotationIsIgnored(env, info) : nullptr;
+}
+
 napi_value JsSceneSession::SetSnapshotSkip(napi_env env, napi_callback_info info)
 {
     TLOGD(WmsLogTag::WMS_ATTRIBUTE, "[NAPI]");
@@ -2885,6 +2973,13 @@ napi_value JsSceneSession::SetPcAppInpadOrientationLandscape(napi_env env, napi_
     TLOGD(WmsLogTag::WMS_PC, "[NAPI]");
     JsSceneSession* me = CheckParamsAndGetThis<JsSceneSession>(env, info);
     return (me != nullptr) ? me->OnSetPcAppInpadOrientationLandscape(env, info) : nullptr;
+}
+
+napi_value JsSceneSession::UpdateSceneAnimationConfig(napi_env env, napi_callback_info info)
+{
+    TLOGD(WmsLogTag::WMS_PC, "[NAPI]");
+    JsSceneSession* me = CheckParamsAndGetThis<JsSceneSession>(env, info);
+    return (me != nullptr) ? me->OnUpdateSceneAnimationConfig(env, info) : nullptr;
 }
 
 bool JsSceneSession::IsCallbackRegistered(napi_env env, const std::string& type, napi_value jsListenerObject)
@@ -2982,6 +3077,9 @@ void JsSceneSession::ProcessRegisterCallback(ListenerFuncType listenerFuncType)
         case static_cast<uint32_t>(ListenerFuncType::SESSION_RECT_CHANGE_CB):
             ProcessSessionRectChangeRegister();
             break;
+        case static_cast<uint32_t>(ListenerFuncType::SESSION_WINDOW_LIMITS_CHANGE_CB):
+            ProcessSessionWindowLimitsChangeRegister();
+            break;
         case static_cast<uint32_t>(ListenerFuncType::WINDOW_MOVING_CB):
             ProcessWindowMovingRegister();
             break;
@@ -2996,6 +3094,9 @@ void JsSceneSession::ProcessRegisterCallback(ListenerFuncType listenerFuncType)
             break;
         case static_cast<uint32_t>(ListenerFuncType::UPDATE_PIP_TEMPLATE_INFO_CB):
             ProcessUpdatePiPTemplateInfoRegister();
+            break;
+        case static_cast<uint32_t>(ListenerFuncType::SET_PIP_PARENT_WINDOWID_CB):
+            ProcessSetPiPParentWindowIdRegister();
             break;
         case static_cast<uint32_t>(ListenerFuncType::CREATE_SUB_SESSION_CB):
             ProcessCreateSubSessionRegister();
@@ -3212,6 +3313,21 @@ void JsSceneSession::ProcessRegisterCallback(ListenerFuncType listenerFuncType)
             break;
         case static_cast<uint32_t>(ListenerFuncType::SCENE_OUTLINE_PARAMS_CHANGE_CB):
             ProcessSceneOutlineParamsChangeRegister();
+            break;
+        case static_cast<uint32_t>(ListenerFuncType::RESTART_APP_CB):
+            ProcessRestartAppRegister();
+            break;
+        case static_cast<uint32_t>(ListenerFuncType::CALLING_SESSION_ID_CHANGE_CB):
+            ProcessCallingSessionIdChangeRegister();
+            break;
+        case static_cast<uint32_t>(ListenerFuncType::ROTATION_LOCK_CHANGE_CB):
+            ProcessRotationLockChangeRegister();
+            break;
+        case static_cast<uint32_t>(ListenerFuncType::SNAPSHOT_SKIP_CHANGE_CB):
+            ProcessSnapshotSkipChangeRegister();
+            break;
+        case static_cast<uint32_t>(ListenerFuncType::COMPATIBLE_MODE_CHANGE_CB):
+            ProcessCompatibleModeChangeRegister();
             break;
         default:
             break;
@@ -3984,6 +4100,33 @@ void JsSceneSession::OnSessionRectChange(const WSRect& rect, SizeChangeReason re
     taskScheduler_->PostMainThreadTask(task, rectInfo);
 }
 
+/** @note @window.layout */
+void JsSceneSession::OnSessionWindowLimitsChange(const WindowLimits& windowLimits)
+{
+    TLOGD(WmsLogTag::WMS_LAYOUT, "[NAPI]");
+    auto task = [weakThis = wptr(this), persistentId = persistentId_, windowLimits, env = env_, funcName = __func__] {
+        auto jsSceneSession = weakThis.promote();
+        if (!jsSceneSession || jsSceneSessionMap_.find(persistentId) == jsSceneSessionMap_.end()) {
+            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s: jsSceneSession id:%{public}d has been destroyed",
+                funcName, persistentId);
+            return;
+        }
+        auto jsCallBack = jsSceneSession->GetJSCallback(SESSION_WINDOW_LIMITS_CHANGE_CB);
+        if (!jsCallBack) {
+            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s: jsCallBack is nullptr", funcName);
+            return;
+        }
+        napi_value jsSessionWindowLimits = JsWindowSceneConfig::CreateWindowLimits(env, windowLimits);
+        napi_value argv[] = { jsSessionWindowLimits };
+        napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
+    };
+    std::string windowLimitsInfo = std::string(__func__) + " [" + std::to_string(windowLimits.maxWidth_) + ", " +
+        std::to_string(windowLimits.maxHeight_) + ", " + std::to_string(windowLimits.minWidth_) + ", " +
+        std::to_string(windowLimits.minHeight_) + ", " + std::to_string(static_cast<uint32_t>(windowLimits.pixelUnit_))
+        + "] id:" + std::to_string(persistentId_);
+    taskScheduler_->PostMainThreadTask(task, windowLimitsInfo);
+}
+
 void JsSceneSession::OnFloatingBallUpdate(const FloatingBallTemplateInfo& fbTemplateInfo)
 {
     auto task = [weakThis = wptr(this), persistentId = persistentId_, fbTemplateInfo, env = env_] {
@@ -4179,8 +4322,9 @@ void JsSceneSession::OnAutoStartPiPStatusChange(bool isAutoStart, uint32_t prior
 void JsSceneSession::OnUpdatePiPTemplateInfo(PiPTemplateInfo& pipTemplateInfo)
 {
     TLOGI(WmsLogTag::WMS_PIP, "pipTemplateType: %{public}u, priority: %{public}d, "
-        "defaultWindowSizeType: %{public}d", pipTemplateInfo.pipTemplateType, pipTemplateInfo.priority,
-        pipTemplateInfo.defaultWindowSizeType);
+        "defaultWindowSizeType: %{public}d, cornerAdsorptionEnabled: %{public}d",
+        pipTemplateInfo.pipTemplateType, pipTemplateInfo.priority, pipTemplateInfo.defaultWindowSizeType,
+        pipTemplateInfo.cornerAdsorptionEnabled);
     auto task = [weakThis = wptr(this), persistentId = persistentId_,
         pipTemplateInfo = std::move(pipTemplateInfo), env = env_] {
         auto jsSceneSession = weakThis.promote();
@@ -4195,6 +4339,28 @@ void JsSceneSession::OnUpdatePiPTemplateInfo(PiPTemplateInfo& pipTemplateInfo)
         }
         napi_value pipTemplateInfoValue = CreatePipTemplateInfo(env, pipTemplateInfo);
         napi_value argv[] = {pipTemplateInfoValue};
+        napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
+    };
+    taskScheduler_->PostMainThreadTask(task, __func__);
+}
+
+void JsSceneSession::OnSetPiPParentWindowId(uint32_t windowId)
+{
+    TLOGI(WmsLogTag::WMS_PIP, "PiPParentWindowId: %{public}u", windowId);
+    auto task = [weakThis = wptr(this), persistentId = persistentId_,
+        windowId, env = env_] {
+        auto jsSceneSession = weakThis.promote();
+        if (!jsSceneSession || jsSceneSessionMap_.find(persistentId) == jsSceneSessionMap_.end()) {
+            TLOGNE(WmsLogTag::WMS_PIP, "jsSceneSession id:%{public}d has been destroyed", persistentId);
+            return;
+        }
+        auto jsCallBack = jsSceneSession->GetJSCallback(SET_PIP_PARENT_WINDOWID_CB);
+        if (!jsCallBack) {
+            TLOGNE(WmsLogTag::WMS_PIP, "jsCallBack is nullptr");
+            return;
+        }
+        napi_value parentWindowIdValue = CreateJsValue(env, windowId);
+        napi_value argv[] = {parentWindowIdValue};
         napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
     };
     taskScheduler_->PostMainThreadTask(task, __func__);
@@ -4619,30 +4785,11 @@ sptr<SceneSession> JsSceneSession::GenSceneSession(SessionInfo& info, bool needA
             TLOGE(WmsLogTag::WMS_LIFE, "BrokerStates not started");
             return nullptr;
         }
-        if (info.reuse || info.isAtomicService_ || !info.specifiedFlag_.empty()) {
-            TLOGI(WmsLogTag::WMS_LIFE, "session need to be reusesd.");
-            if (SceneSessionManager::GetInstance().CheckCollaboratorType(info.collaboratorType_)) {
-                sceneSession = SceneSessionManager::GetInstance().FindSessionByAffinity(info.sessionAffinity);
-            } else {
-                SessionIdentityInfo identityInfo = { info.bundleName_, info.moduleName_, info.abilityName_,
-                    info.appIndex_, info.appInstanceKey_, info.windowType_, info.isAtomicService_,
-                    info.specifiedFlag_ };
-                sceneSession = SceneSessionManager::GetInstance().GetSceneSessionByIdentityInfo(identityInfo);
-            }
+        if (result == BrokerStates::BROKER_STARTED && info.collaboratorType_ == CollaboratorType::REDIRECT_TYPE) {
+            TLOGW(WmsLogTag::WMS_LIFE, "redirect and not create session.");
+            return nullptr;
         }
-        if (sceneSession == nullptr) {
-            TLOGI(WmsLogTag::WMS_LIFE, "SceneSession not exist, request a new one.");
-            sceneSession = SceneSessionManager::GetInstance().RequestSceneSession(info);
-            if (sceneSession == nullptr) {
-                TLOGE(WmsLogTag::WMS_LIFE, "RequestSceneSession return nullptr");
-                return nullptr;
-            }
-        } else {
-            sceneSession->SetSessionInfo(info);
-            AddRequestTaskInfo(sceneSession, info, needAddRequestInfo);
-        }
-        info.persistentId_ = sceneSession->GetPersistentId();
-        sceneSession->SetSessionInfoPersistentId(sceneSession->GetPersistentId());
+        ReuseSession(sceneSession, info);
     } else {
         sceneSession = SceneSessionManager::GetInstance().GetSceneSession(info.persistentId_);
         if (sceneSession == nullptr) {
@@ -4656,10 +4803,37 @@ sptr<SceneSession> JsSceneSession::GenSceneSession(SessionInfo& info, bool needA
             sceneSession->SetSessionInfoPersistentId(sceneSession->GetPersistentId());
         } else {
             sceneSession->SetSessionInfo(info);
-            AddRequestTaskInfo(sceneSession, info, needAddRequestInfo);
         }
     }
+    AddRequestTaskInfo(sceneSession, info.requestId, needAddRequestInfo);
     return sceneSession;
+}
+
+void JsSceneSession::ReuseSession(sptr<SceneSession>& sceneSession, SessionInfo& info)
+{
+    if (info.reuse || info.isAtomicService_ || !info.specifiedFlag_.empty()) {
+        TLOGI(WmsLogTag::WMS_LIFE, "session need to be reusesd.");
+        if (SceneSessionManager::GetInstance().CheckCollaboratorType(info.collaboratorType_)) {
+            sceneSession = SceneSessionManager::GetInstance().FindSessionByAffinity(info.sessionAffinity);
+        } else {
+            SessionIdentityInfo identityInfo = { info.bundleName_, info.moduleName_, info.abilityName_,
+                info.appIndex_, info.appInstanceKey_, info.windowType_, info.isAtomicService_,
+                info.specifiedFlag_ };
+            sceneSession = SceneSessionManager::GetInstance().GetSceneSessionByIdentityInfo(identityInfo);
+        }
+    }
+    if (sceneSession == nullptr) {
+        TLOGI(WmsLogTag::WMS_LIFE, "SceneSession not exist, request a new one.");
+        sceneSession = SceneSessionManager::GetInstance().RequestSceneSession(info);
+        if (sceneSession == nullptr) {
+            TLOGE(WmsLogTag::WMS_LIFE, "RequestSceneSession return nullptr");
+            return;
+        }
+    } else {
+        sceneSession->SetSessionInfo(info);
+    }
+    info.persistentId_ = sceneSession->GetPersistentId();
+    sceneSession->SetSessionInfoPersistentId(sceneSession->GetPersistentId());
 }
 
 void JsSceneSession::PendingSessionActivation(SessionInfo& info)
@@ -5757,6 +5931,36 @@ napi_value JsSceneSession::OnSetWindowInputType(napi_env env, napi_callback_info
     return NapiGetUndefined(env);
 }
 
+napi_value JsSceneSession::OnSetExpandInputFlag(napi_env env, napi_callback_info info)
+{
+    size_t argc = 4;
+    napi_value argv[4] = { nullptr };
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    if (argc != 1) {
+        TLOGE(WmsLogTag::WMS_EVENT, "Argc is invalid: %{public}zu", argc);
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+            "Input Parameter is missing or invalid"));
+        return NapiGetUndefined(env);
+    }
+
+    uint32_t expandInputFlag = 0;
+    if (!ConvertFromJsValue(env, argv[0], expandInputFlag)) {
+        TLOGE(WmsLogTag::WMS_EVENT, "Failed to convert parameter to expandInputFlag");
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+            "Input parameter is missing or invalid"));
+        return NapiGetUndefined(env);
+    }
+
+    auto session = weakSession_.promote();
+    if (session == nullptr) {
+        TLOGE(WmsLogTag::WMS_EVENT, "session is null, id:%{public}d", persistentId_);
+        return NapiGetUndefined(env);
+    }
+
+    session->SetSessionInfoExpandInputFlag(expandInputFlag);
+    return NapiGetUndefined(env);
+}
+
 napi_value JsSceneSession::SetScale(napi_env env, napi_callback_info info)
 {
     if (Session::IsScbCoreEnabled()) {
@@ -6124,6 +6328,37 @@ napi_value JsSceneSession::OnNotifyPipSizeChange(napi_env env, napi_callback_inf
           persistentId_, width, height, scale);
     // Maybe expand with session visibility&state change
     session->NotifyPipWindowSizeChange(width, height, scale);
+    return NapiGetUndefined(env);
+}
+
+napi_value JsSceneSession::OnNotifyPiPActiveStatusChange(napi_env env, napi_callback_info info)
+{
+    size_t argc = ARG_COUNT_1;
+    napi_value argv[ARG_COUNT_1] = {nullptr};
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    if (argc != ARG_COUNT_1) {
+        TLOGE(WmsLogTag::WMS_PIP, "Argc count is invalid: %{public}zu", argc);
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+            "Input parameter is missing or invalid"));
+        return NapiGetUndefined(env);
+    }
+
+    bool status = false;
+    if (!ConvertFromJsValue(env, argv[ARG_INDEX_0], status)) {
+        TLOGE(WmsLogTag::WMS_PIP, "Failed to convert parameter, keep default: false");
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+            "Input parameter is missing or invalid"));
+        return NapiGetUndefined(env);
+    }
+
+    auto session = weakSession_.promote();
+    if (session == nullptr) {
+        TLOGE(WmsLogTag::WMS_PIP, "session is nullptr, id:%{public}d", persistentId_);
+        return NapiGetUndefined(env);
+    }
+
+    TLOGI(WmsLogTag::WMS_PIP, "persistId:%{public}d", persistentId_);
+    session->NotifyPiPActiveStatusChange(status);
     return NapiGetUndefined(env);
 }
 
@@ -6649,6 +6884,33 @@ napi_value JsSceneSession::OnSetPcAppInpadOrientationLandscape(napi_env env, nap
         return NapiGetUndefined(env);
     }
     session->SetPcAppInpadOrientationLandscape(isPcAppInpadOrientationLandscape);
+    return NapiGetUndefined(env);
+}
+
+napi_value JsSceneSession::OnUpdateSceneAnimationConfig(napi_env env, napi_callback_info info)
+{
+    size_t argc = ARGC_FOUR;
+    napi_value argv[ARGC_FOUR] = { nullptr };
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    if (argc != ARGC_ONE) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Argc is invalid: %{public}zu", argc);
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+            "Input parameter is missing or invalid"));
+        return NapiGetUndefined(env);
+    }
+    SceneAnimationConfig animationConfig;
+    if (!convertAnimConfigFromJs(env, argv[0], animationConfig)) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to convert parameter to animationConfig.");
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+            "Input parameter is invalid."));
+        return NapiGetUndefined(env);
+    }
+    auto session = weakSession_.promote();
+    if (session == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "session is nullptr, id:%{public}d", persistentId_);
+        return NapiGetUndefined(env);
+    }
+    session->SetSceneAnimationConfig(animationConfig);
     return NapiGetUndefined(env);
 }
 
@@ -7449,6 +7711,17 @@ napi_value JsSceneSession::OnNotifyRotationProperty(napi_env env, napi_callback_
     return NapiGetUndefined(env);
 }
 
+napi_value JsSceneSession::OnNotifyPageRotationIsIgnored(napi_env env, napi_callback_info info)
+{
+    auto session = weakSession_.promote();
+    if (session == nullptr) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "session is nullptr, id:%{public}d", persistentId_);
+        return NapiGetUndefined(env);
+    }
+    session->NotifyPageRotationIsIgnored();
+    return NapiGetUndefined(env);
+}
+
 void JsSceneSession::ProcessUpdateSessionLabelAndIconRegister()
 {
     TLOGD(WmsLogTag::WMS_MAIN, "in");
@@ -7510,26 +7783,29 @@ void JsSceneSession::ProcessKeyboardStateChangeRegister()
         return;
     }
     session->SetKeyboardStateChangeListener(
-        [weakThis = wptr(this), where = __func__](SessionState state, const KeyboardEffectOption& effectOption) {
+        [weakThis = wptr(this), where = __func__](
+            SessionState state, const KeyboardEffectOption& effectOption, uint32_t callingSessionId,
+            DisplayId targetDisplayId) {
         auto jsSceneSession = weakThis.promote();
         if (!jsSceneSession) {
             TLOGNE(WmsLogTag::WMS_KEYBOARD, "%{public}s: jsSceneSession is null", where);
             return;
         }
-        jsSceneSession->OnKeyboardStateChange(state, effectOption);
+        jsSceneSession->OnKeyboardStateChange(state, effectOption, callingSessionId, targetDisplayId);
     });
     TLOGD(WmsLogTag::WMS_KEYBOARD, "success");
 }
 
-void JsSceneSession::OnKeyboardStateChange(SessionState state, const KeyboardEffectOption& effectOption)
+void JsSceneSession::OnKeyboardStateChange(SessionState state, const KeyboardEffectOption& effectOption,
+    const uint32_t callingSessionId, DisplayId targetDisplayId)
 {
     auto session = weakSession_.promote();
     if (session == nullptr) {
         TLOGW(WmsLogTag::WMS_KEYBOARD, "session is nullptr, id:%{public}d", persistentId_);
         return;
     }
-    auto task = [weakThis = wptr(this), persistentId = persistentId_, state, env = env_, effectOption,
-        where = __func__] {
+    auto task = [weakThis = wptr(this), persistentId = persistentId_, state, env = env_, effectOption, callingSessionId,
+        targetDisplayId, where = __func__] {
         auto jsSceneSession = weakThis.promote();
         if (!jsSceneSession || jsSceneSessionMap_.find(persistentId) == jsSceneSessionMap_.end()) {
             TLOGNE(WmsLogTag::WMS_KEYBOARD, "OnKeyboardStateChange jsSceneSession id:%{public}d has been destroyed",
@@ -7543,12 +7819,80 @@ void JsSceneSession::OnKeyboardStateChange(SessionState state, const KeyboardEff
         }
         napi_value jsKeyboardStateObj = CreateJsValue(env, state);
         napi_value jsKeyboardEffectOptionObj = ConvertKeyboardEffectOptionToJsValue(env, effectOption);
-        napi_value argv[] = { jsKeyboardStateObj, jsKeyboardEffectOptionObj };
-        napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
-        TLOGNI(WmsLogTag::WMS_KEYBOARD, "%{public}s: id: %{public}d, state: %{public}d", where, persistentId, state);
+        napi_value jsKeyboardCallingIdObj = CreateJsValue(env, callingSessionId);
+        napi_value jsKeyboardTargetDisplayId = CreateJsNumber(env, static_cast<int64_t>(targetDisplayId));
+        napi_value argv[] = {
+            jsKeyboardStateObj,
+            jsKeyboardEffectOptionObj,
+            jsKeyboardCallingIdObj,
+            jsKeyboardTargetDisplayId,
+        };
+        napi_handle_scope scope = nullptr;
+        napi_open_handle_scope(env, &scope);
+        auto value = jsCallBack->GetNapiValue();
+        if (value == nullptr) {
+            TLOGNE(WmsLogTag::WMS_KEYBOARD, "%{public}s: jsCallBack->GetNapiValue() is null", where);
+            napi_close_handle_scope(env, scope);
+            return;
+        }
+        auto ret = napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), ArraySize(argv),
+            argv, nullptr);
+        napi_close_handle_scope(env, scope);
+        if (ret != napi_ok) {
+            TLOGNE(WmsLogTag::WMS_KEYBOARD, "%{public}s: napi_call_function result is error", where);
+            return;
+        }
+        TLOGNI(WmsLogTag::WMS_KEYBOARD, "%{public}s: id: %{public}d, state: %{public}d, callingSessionId: %{public}u",
+            where, persistentId, state, callingSessionId);
     };
     taskScheduler_->PostMainThreadTask(task, "OnKeyboardStateChange, state:" +
         std::to_string(static_cast<uint32_t>(state)));
+}
+
+void JsSceneSession::ProcessCallingSessionIdChangeRegister()
+{
+    auto session = weakSession_.promote();
+    if (session == nullptr) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "session is nullptr, id:%{public}d", persistentId_);
+        return;
+    }
+    session->SetCallingSessionIdSessionListenser([weakThis = wptr(this), where = __func__](uint32_t callingSessionId) {
+        auto jsSceneSession = weakThis.promote();
+        if (!jsSceneSession) {
+            TLOGNE(WmsLogTag::WMS_KEYBOARD, "%{public}s: jsSceneSession is null", where);
+            return;
+        }
+        jsSceneSession->OnCallingSessionIdChange(callingSessionId);
+    });
+    TLOGD(WmsLogTag::WMS_KEYBOARD, "success");
+}
+
+void JsSceneSession::OnCallingSessionIdChange(uint32_t callingSessionId)
+{
+    auto session = weakSession_.promote();
+    if (session == nullptr) {
+        TLOGW(WmsLogTag::WMS_KEYBOARD, "session is nullptr, id:%{public}d", persistentId_);
+        return;
+    }
+    auto task = [weakThis = wptr(this), persistentId = persistentId_, callingSessionId, env = env_, where = __func__] {
+        auto jsSceneSession = weakThis.promote();
+        if (!jsSceneSession || jsSceneSessionMap_.find(persistentId) == jsSceneSessionMap_.end()) {
+            TLOGNE(WmsLogTag::WMS_KEYBOARD, "OnCallingSessionIdChange jsSceneSession id:%{public}d has been destroyed",
+                persistentId);
+            return;
+        }
+        auto jsCallBack = jsSceneSession->GetJSCallback(CALLING_SESSION_ID_CHANGE_CB);
+        if (!jsCallBack) {
+            TLOGNE(WmsLogTag::WMS_KEYBOARD, "jsCallBack is nullptr");
+            return;
+        }
+        napi_value argv[] = { CreateJsValue(env, callingSessionId) };
+        napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
+        TLOGNI(WmsLogTag::WMS_KEYBOARD, "%{public}s: id: %{public}d, newCallingId: %{public}d",
+            where, persistentId, callingSessionId);
+    };
+    taskScheduler_->PostMainThreadTask(std::move(task),
+        "OnCallingSessionIdChange, callingId:" + std::to_string(callingSessionId));
 }
 
 void JsSceneSession::ProcessKeyboardEffectOptionChangeRegister()
@@ -7867,6 +8211,43 @@ napi_value JsSceneSession::OnSetSnapshotSkip(napi_env env, napi_callback_info in
         return NapiGetUndefined(env);
     }
     return NapiGetUndefined(env);
+}
+
+void JsSceneSession::ProcessSnapshotSkipChangeRegister()
+{
+    auto session = weakSession_.promote();
+    if (session == nullptr) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "session is nullptr, id:%{public}d", persistentId_);
+        return;
+    }
+    session->RegisterSnapshotSkipChangeCallback([weakThis = wptr(this)](bool isSkip) {
+        auto jsSceneSession = weakThis.promote();
+        if (!jsSceneSession) {
+            TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "jsSceneSession is null");
+            return;
+        }
+        jsSceneSession->OnSnapshotSkipChange(isSkip);
+    });
+}
+
+void JsSceneSession::OnSnapshotSkipChange(bool isSkip)
+{
+    taskScheduler_->PostMainThreadTask([weakThis = wptr(this), persistentId = persistentId_, isSkip, env = env_] {
+        auto jsSceneSession = weakThis.promote();
+        if (!jsSceneSession || jsSceneSessionMap_.find(persistentId) == jsSceneSessionMap_.end()) {
+            TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "jsSceneSession id:%{public}d has been destroyed", persistentId);
+            return;
+        }
+        auto jsCallBack = jsSceneSession->GetJSCallback(SNAPSHOT_SKIP_CHANGE_CB);
+        if (!jsCallBack) {
+            TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "jsCallBack is nullptr");
+            return;
+        }
+        TLOGNI(WmsLogTag::WMS_ATTRIBUTE, "isSkip change to %{public}d", isSkip);
+        napi_value jsIsSkip = CreateJsValue(env, isSkip);
+        napi_value argv[] = { jsIsSkip };
+        napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
+    }, __func__);
 }
 
 napi_value JsSceneSession::OnAddSidebarBlur(napi_env env, napi_callback_info info)
@@ -8255,11 +8636,152 @@ void JsSceneSession::OnOutlineParamsChange(bool isOutlineEnabled, const OutlineS
     taskScheduler_->PostMainThreadTask(task, __func__);
 }
 
-void JsSceneSession::AddRequestTaskInfo(sptr<SceneSession> sceneSession,
-    SessionInfo& info, bool needAddRequestInfo)
+void JsSceneSession::AddRequestTaskInfo(sptr<SceneSession> sceneSession, int32_t requestId, bool needAddRequestInfo)
 {
     if (needAddRequestInfo && sceneSession != nullptr) {
-        SceneSessionManager::GetInstance().AddRequestTaskInfo(sceneSession->GetPersistentId(), info);
+        SceneSessionManager::GetInstance().AddRequestTaskInfo(sceneSession, requestId);
     }
+}
+
+void JsSceneSession::ProcessRestartAppRegister()
+{
+    auto session = weakSession_.promote();
+    if (session == nullptr) {
+        TLOGE(WmsLogTag::WMS_LIFE, "session is nullptr, id:%{public}d", persistentId_);
+        return;
+    }
+    session->SetRestartAppListener([weakThis = wptr(this)](const SessionInfo& info, int32_t callingPid) {
+        auto jsSceneSession = weakThis.promote();
+        if (!jsSceneSession) {
+            TLOGE(WmsLogTag::WMS_LIFE, "jsSceneSession is null");
+            return;
+        }
+        jsSceneSession->OnRestartApp(info, callingPid);
+    });
+}
+
+void JsSceneSession::OnRestartApp(const SessionInfo& info, int32_t callingPid)
+{
+    TLOGD(WmsLogTag::WMS_LIFE, "[NAPI]");
+    std::shared_ptr<SessionInfo> sessionInfo = std::make_shared<SessionInfo>(info);
+    if (!info.isRestartApp_) {
+        SessionIdentityInfo identityInfo = { info.bundleName_, info.moduleName_, info.abilityName_,
+            info.appIndex_, info.appInstanceKey_, info.windowType_, info.isAtomicService_,
+            info.specifiedFlag_ };
+        sptr<SceneSession> sceneSession =
+            SceneSessionManager::GetInstance().GetSceneSessionByIdentityInfo(identityInfo);
+        if (!sceneSession) {
+            sceneSession = SceneSessionManager::GetInstance().RequestSceneSession(info);
+        } else {
+            if (sceneSession->GetCallingPid() == callingPid) {
+                sceneSession->NotifyRestart();
+            } else {
+                TLOGI(WmsLogTag::WMS_LIFE, "restart app callerSession not in same process:%{public}d", callingPid);
+                sceneSession->SetRestartInSameProcess(false);
+            }
+        }
+        if (!sceneSession) {
+            TLOGE(WmsLogTag::WMS_LIFE, "sceneSession is nullptr");
+            return;
+        }
+        sceneSession->SetRestartCallerPersistentId(info.restartCallerPersistentId_);
+        sceneSession->SetRestartApp(true);
+        sessionInfo = std::make_shared<SessionInfo>(sceneSession->GetSessionInfo());
+    }
+    auto task = [weakThis = wptr(this), sessionInfo, persistentId = persistentId_, where = __func__, env = env_] {
+        auto jsSceneSession = weakThis.promote();
+        if (!jsSceneSession || jsSceneSessionMap_.find(persistentId) == jsSceneSessionMap_.end()) {
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s: jsSceneSession id:%{public}d has been destroyed",
+                where, persistentId);
+            return;
+        }
+        auto jsCallBack = jsSceneSession->GetJSCallback(RESTART_APP_CB);
+        if (!jsCallBack) {
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s: jsCallBack is nullptr", where);
+            return;
+        }
+        napi_value jsSessionInfo = CreateJsSessionInfo(env, *sessionInfo);
+        if (jsSessionInfo == nullptr) {
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s: target sessionInfo is nullptr", where);
+            return;
+        }
+        napi_value argv[] = {jsSessionInfo};
+        napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
+    };
+    taskScheduler_->PostMainThreadTask(task, __func__);
+}
+
+void JsSceneSession::ProcessRotationLockChangeRegister()
+{
+    auto session = weakSession_.promote();
+    if (session == nullptr) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "session is nullptr, id:%{public}d", persistentId_);
+        return;
+    }
+    session->RegisterRotationLockChangeCallback([weakThis = wptr(this)](bool locked) {
+        auto jsSceneSession = weakThis.promote();
+        if (!jsSceneSession) {
+            TLOGNE(WmsLogTag::WMS_ROTATION, "jsSceneSession is null");
+            return;
+        }
+        jsSceneSession->OnRotationLockChange(locked);
+    });
+}
+ 
+void JsSceneSession::OnRotationLockChange(bool locked)
+{
+    TLOGI(WmsLogTag::WMS_ROTATION, "rotation lock change to: %{public}d", locked);
+    std::string info = "OnRotationLockChange, locked:" + std::to_string(locked);
+    taskScheduler_->PostMainThreadTask([weakThis = wptr(this), persistentId = persistentId_, locked, env = env_] {
+        auto jsSceneSession = weakThis.promote();
+        if (!jsSceneSession || jsSceneSessionMap_.find(persistentId) == jsSceneSessionMap_.end()) {
+            TLOGNE(WmsLogTag::WMS_ROTATION, "jsSceneSession id:%{public}d has been destroyed", persistentId);
+            return;
+        }
+        auto jsCallBack = jsSceneSession->GetJSCallback(ROTATION_LOCK_CHANGE_CB);
+        if (!jsCallBack) {
+            TLOGNE(WmsLogTag::WMS_ROTATION, "jsCallBack is nullptr");
+            return;
+        }
+        napi_value rotationLockChangeObj = CreateJsValue(env, locked);
+        napi_value argv[] = { rotationLockChangeObj };
+        napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
+    }, info);
+}
+
+void JsSceneSession::ProcessCompatibleModeChangeRegister()
+{
+    auto session = weakSession_.promote();
+    if (session == nullptr) {
+        TLOGE(WmsLogTag::WMS_COMPAT, "session is nullptr, id:%{public}d", persistentId_);
+        return;
+    }
+    session->RegisterCompatibleModeChangeCallback([weakThis = wptr(this)](CompatibleStyleMode mode) {
+        auto jsSceneSession = weakThis.promote();
+        if (!jsSceneSession) {
+            TLOGNE(WmsLogTag::WMS_COMPAT, "jsSceneSession is null");
+            return;
+        }
+        jsSceneSession->OnCompatibleModeChange(mode);
+    });
+}
+
+void JsSceneSession::OnCompatibleModeChange(CompatibleStyleMode mode)
+{
+    TLOGI(WmsLogTag::WMS_COMPAT, "compatible mode change to: %{public}d", mode);
+    taskScheduler_->PostMainThreadTask([weakThis = wptr(this), persistentId = persistentId_, mode, env = env_] {
+        auto jsSceneSession = weakThis.promote();
+        if (!jsSceneSession || jsSceneSessionMap_.find(persistentId) == jsSceneSessionMap_.end()) {
+            TLOGNE(WmsLogTag::WMS_COMPAT, "jsSceneSession id:%{public}d has been destroyed", persistentId);
+            return;
+        }
+        auto jsCallBack = jsSceneSession->GetJSCallback(COMPATIBLE_MODE_CHANGE_CB);
+        if (!jsCallBack) {
+            TLOGNE(WmsLogTag::WMS_COMPAT, "jsCallBack is nullptr");
+            return;
+        }
+        napi_value argv[] = { CreateJsValue(env, mode) };
+        napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
+    }, __func__);
 }
 } // namespace OHOS::Rosen

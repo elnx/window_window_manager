@@ -479,13 +479,15 @@ HWTEST_F(WindowSceneSessionImplTest2, GetTopNavDestinationName01, TestSize.Level
 HWTEST_F(WindowSceneSessionImplTest2, UpdateDefaultStatusBarColor01, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    option->SetWindowName("UpdateDefaultStatusBarColor01");
-    option->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     sptr<WindowSceneSessionImpl> windowSceneSession = sptr<WindowSceneSessionImpl>::MakeSptr(option);
-    ASSERT_NE(windowSceneSession, nullptr);
+    windowSceneSession->property_ = sptr<WindowSessionProperty>::MakeSptr();
+    windowSceneSession->property_->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
+    windowSceneSession->UpdateDefaultStatusBarColor();
+    windowSceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     windowSceneSession->UpdateDefaultStatusBarColor();
     windowSceneSession->specifiedColorMode_ = "light";
     windowSceneSession->UpdateDefaultStatusBarColor();
+    EXPECT_EQ(windowSceneSession->specifiedColorMode_, "light");
 }
 
 /**
@@ -786,19 +788,19 @@ HWTEST_F(WindowSceneSessionImplTest2, GetSystemSizeLimits01, TestSize.Level1)
     windowSceneSession->windowSystemConfig_.miniWidthOfSubWindow_ = minSubWidth;
     windowSceneSession->windowSystemConfig_.miniHeightOfSubWindow_ = minSubHeight;
 
-    WindowLimits limits = windowSceneSession->GetSystemSizeLimits(displayWidth, displayHeight, displayVpr);
-    ASSERT_EQ(limits.minWidth_, minMainWidth);
-    ASSERT_EQ(limits.minHeight_, minMainHeight);
+    const auto& [limits, _] = windowSceneSession->GetSystemSizeLimits(displayWidth, displayHeight, displayVpr);
+    EXPECT_EQ(limits.minWidth_, minMainWidth);
+    EXPECT_EQ(limits.minHeight_, minMainHeight);
 
     windowSceneSession->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
-    limits = windowSceneSession->GetSystemSizeLimits(displayWidth, displayHeight, displayVpr);
-    ASSERT_EQ(limits.minWidth_, minMainWidth);
-    ASSERT_EQ(limits.minHeight_, minMainHeight);
+    const auto& [limits2, _2] = windowSceneSession->GetSystemSizeLimits(displayWidth, displayHeight, displayVpr);
+    EXPECT_EQ(limits2.minWidth_, minMainWidth);
+    EXPECT_EQ(limits2.minHeight_, minMainHeight);
 
     windowSceneSession->SetWindowType(WindowType::SYSTEM_WINDOW_BASE);
-    limits = windowSceneSession->GetSystemSizeLimits(displayWidth, displayHeight, displayVpr);
-    ASSERT_EQ(limits.minWidth_, minMainWidth);
-    ASSERT_EQ(limits.minHeight_, minMainHeight);
+    const auto& [limits3, _3] = windowSceneSession->GetSystemSizeLimits(displayWidth, displayHeight, displayVpr);
+    EXPECT_EQ(limits3.minWidth_, minMainWidth);
+    EXPECT_EQ(limits3.minHeight_, minMainHeight);
 }
 
 /**
@@ -1828,6 +1830,7 @@ HWTEST_F(WindowSceneSessionImplTest2, GetDefaultDensityEnabled02, TestSize.Level
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("GetDefaultDensityEnabled02");
     sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->isDefaultDensityEnabled_ = true;
     ASSERT_EQ(true, window->GetDefaultDensityEnabled());
 }
 
@@ -1965,6 +1968,8 @@ HWTEST_F(WindowSceneSessionImplTest2, GetVirtualPixelRatio03, TestSize.Level1)
     sptr<WindowSceneSessionImpl> subWindow = sptr<WindowSceneSessionImpl>::MakeSptr(subOption);
     subWindow->property_->SetParentPersistentId(window->GetWindowId());
 
+    displayInfo->SetDefaultVirtualPixelRatio(defautDensity);
+    displayInfo->SetVirtualPixelRatio(defautDensity);
     WindowSceneSessionImpl::windowSessionMap_.insert(std::make_pair(
         window->GetWindowName(), std::pair<uint64_t, sptr<WindowSessionImpl>>(window->GetWindowId(), window)));
     ASSERT_EQ(defautDensity, subWindow->GetVirtualPixelRatio(displayInfo));
@@ -2005,6 +2010,8 @@ HWTEST_F(WindowSceneSessionImplTest2, GetVirtualPixelRatio04, TestSize.Level1)
 
     WindowSceneSessionImpl::windowSessionMap_.insert(std::make_pair(
         window->GetWindowName(), std::pair<uint64_t, sptr<WindowSessionImpl>>(window->GetWindowId(), window)));
+    displayInfo->SetDefaultVirtualPixelRatio(defautDensity);
+    displayInfo->SetVirtualPixelRatio(defautDensity);
     ASSERT_EQ(defautDensity, subWindow->GetVirtualPixelRatio(displayInfo));
     WindowSceneSessionImpl::windowSessionMap_.erase(window->GetWindowName());
 }

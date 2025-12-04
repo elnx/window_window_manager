@@ -301,13 +301,161 @@ HWTEST_F(WindowSessionImplTest2, RecoverSessionListener, TestSize.Level1)
     window->avoidAreaChangeListeners_.insert({ id, iAvoidAreaChangedListeners });
     window->acrossDisplaysChangeListeners_.insert({ id, iAcrossDisplaysChangeListener });
     window->touchOutsideListeners_.insert({ id, iTouchOutsideListeners });
+    std::vector<sptr<IOcclusionStateChangedListener>> occlusionStateChangeListeners;
+    occlusionStateChangeListeners.push_back(nullptr);
+    window->occlusionStateChangeListeners_.clear();
+    window->occlusionStateChangeListeners_.insert({ id, occlusionStateChangeListeners });
     window->RecoverSessionListener();
+    window->occlusionStateChangeListeners_.clear();
     ASSERT_TRUE(window->avoidAreaChangeListeners_.find(id) != window->avoidAreaChangeListeners_.end() &&
                 !window->avoidAreaChangeListeners_[id].empty());
     ASSERT_TRUE(window->touchOutsideListeners_.find(id) != window->touchOutsideListeners_.end() &&
                 !window->touchOutsideListeners_[id].empty());
     ASSERT_TRUE(window->acrossDisplaysChangeListeners_.find(id) != window->acrossDisplaysChangeListeners_.end() &&
                 !window->acrossDisplaysChangeListeners_[id].empty());
+    window->Destroy();
+}
+
+/**
+ * @tc.name: RegisterOcclusionStateChangeListener
+ * @tc.desc: register occlusion state change listener
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest2, RegisterOcclusionStateChangeListener, TestSize.Level1)
+{
+    auto window = GetTestWindowImpl("RegisterOcclusionStateChangeListener");
+    ASSERT_NE(window, nullptr);
+    window->property_->SetPersistentId(1);
+    window->occlusionStateChangeListeners_.clear();
+    EXPECT_NE(window->RegisterOcclusionStateChangeListener(nullptr), WMError::WM_OK);
+    sptr<IOcclusionStateChangedListener> listener = sptr<IOcclusionStateChangedListener>::MakeSptr();
+    EXPECT_EQ(window->RegisterOcclusionStateChangeListener(listener), WMError::WM_OK);
+    EXPECT_EQ(window->occlusionStateChangeListeners_.size(), 1);
+    window->occlusionStateChangeListeners_[window->GetPersistentId()].push_back(nullptr);
+    sptr<IOcclusionStateChangedListener> listener2 = sptr<IOcclusionStateChangedListener>::MakeSptr();
+    EXPECT_EQ(window->RegisterOcclusionStateChangeListener(listener2), WMError::WM_OK);
+    window->occlusionStateChangeListeners_.clear();
+    window->Destroy();
+}
+
+/**
+ * @tc.name: UnregisterOcclusionStateChangeListener
+ * @tc.desc: unregister occlusion state change listener
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest2, UnregisterOcclusionStateChangeListener, TestSize.Level1)
+{
+    auto window = GetTestWindowImpl("UnregisterOcclusionStateChangeListener");
+    ASSERT_NE(window, nullptr);
+    window->occlusionStateChangeListeners_.clear();
+    EXPECT_NE(window->UnregisterOcclusionStateChangeListener(nullptr), WMError::WM_OK);
+    sptr<IOcclusionStateChangedListener> listener = sptr<IOcclusionStateChangedListener>::MakeSptr();
+    EXPECT_EQ(window->RegisterOcclusionStateChangeListener(listener), WMError::WM_OK);
+    sptr<IOcclusionStateChangedListener> listener2 = sptr<IOcclusionStateChangedListener>::MakeSptr();
+    EXPECT_EQ(window->RegisterOcclusionStateChangeListener(listener2), WMError::WM_OK);
+    EXPECT_EQ(window->UnregisterOcclusionStateChangeListener(listener), WMError::WM_OK);
+    EXPECT_EQ(window->occlusionStateChangeListeners_.size(), 1);
+    EXPECT_EQ(window->UnregisterOcclusionStateChangeListener(listener2), WMError::WM_OK);
+    window->occlusionStateChangeListeners_.clear();
+    EXPECT_EQ(window->occlusionStateChangeListeners_.size(), 0);
+    window->Destroy();
+}
+
+/**
+ * @tc.name: NotifyWindowOcclusionState
+ * @tc.desc: unregister occlusion state change listener
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest2, NotifyWindowOcclusionState, TestSize.Level1)
+{
+    auto window = GetTestWindowImpl("NotifyWindowOcclusionState");
+    ASSERT_NE(window, nullptr);
+    window->occlusionStateChangeListeners_.clear();
+    sptr<IOcclusionStateChangedListener> listener = sptr<IOcclusionStateChangedListener>::MakeSptr();
+    EXPECT_EQ(window->RegisterOcclusionStateChangeListener(listener), WMError::WM_OK);
+    EXPECT_EQ(window->occlusionStateChangeListeners_.size(), 1);
+    EXPECT_EQ(window->NotifyWindowOcclusionState(WindowVisibilityState::END), WSError::WS_OK);
+    EXPECT_EQ(window->lastVisibilityState_, WindowVisibilityState::WINDOW_VISIBILITY_STATE_TOTALLY_OCCUSION);
+    EXPECT_EQ(window->NotifyWindowOcclusionState(WindowVisibilityState::WINDOW_VISIBILITY_STATE_NO_OCCLUSION),
+        WSError::WS_OK);
+    EXPECT_EQ(window->lastVisibilityState_, WindowVisibilityState::WINDOW_VISIBILITY_STATE_NO_OCCLUSION);
+    window->occlusionStateChangeListeners_.clear();
+    window->Destroy();
+}
+
+/**
+ * @tc.name: RegisterFrameMetricsChangeListener
+ * @tc.desc: register frame metrics change listener
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest2, RegisterFrameMetricsChangeListener, TestSize.Level1)
+{
+    auto window = GetTestWindowImpl("RegisterFrameMetricsChangeListener");
+    ASSERT_NE(window, nullptr);
+    window->property_->SetPersistentId(1);
+    window->frameMetricsChangeListeners_.clear();
+    window->uiContent_ = nullptr;
+    EXPECT_NE(window->RegisterFrameMetricsChangeListener(nullptr), WMError::WM_OK);
+    window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    EXPECT_NE(window->RegisterFrameMetricsChangeListener(nullptr), WMError::WM_OK);
+    Ace::UIContentMocker* content = reinterpret_cast<Ace::UIContentMocker*>(window->uiContent_.get());
+    EXPECT_CALL(*content, SetFrameMetricsCallBack(_));
+    sptr<IFrameMetricsChangedListener> listener = sptr<IFrameMetricsChangedListener>::MakeSptr();
+    EXPECT_EQ(window->RegisterFrameMetricsChangeListener(listener), WMError::WM_OK);
+    EXPECT_EQ(window->frameMetricsChangeListeners_.size(), 1);
+    sptr<IFrameMetricsChangedListener> listener2 = sptr<IFrameMetricsChangedListener>::MakeSptr();
+    window->frameMetricsChangeListeners_[window->GetPersistentId()].push_back(listener2);
+    sptr<IFrameMetricsChangedListener> listener3 = sptr<IFrameMetricsChangedListener>::MakeSptr();
+    EXPECT_EQ(window->RegisterFrameMetricsChangeListener(listener3), WMError::WM_OK);
+    window->frameMetricsChangeListeners_.clear();
+    window->Destroy();
+}
+
+/**
+ * @tc.name: UnregisterFrameMetricsChangeListener
+ * @tc.desc: unregister frame metrics change listener
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest2, UnregisterFrameMetricsChangeListener, TestSize.Level1)
+{
+    auto window = GetTestWindowImpl("UnregisterFrameMetricsChangeListener");
+    ASSERT_NE(window, nullptr);
+    window->property_->SetPersistentId(1);
+    window->frameMetricsChangeListeners_.clear();
+    window->uiContent_ = nullptr;
+    EXPECT_NE(window->RegisterFrameMetricsChangeListener(nullptr), WMError::WM_OK);
+    window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    EXPECT_NE(window->UnregisterFrameMetricsChangeListener(nullptr), WMError::WM_OK);
+    Ace::UIContentMocker* content = reinterpret_cast<Ace::UIContentMocker*>(window->uiContent_.get());
+    EXPECT_CALL(*content, SetFrameMetricsCallBack(_));
+    sptr<IFrameMetricsChangedListener> listener = sptr<IFrameMetricsChangedListener>::MakeSptr();
+    EXPECT_EQ(window->RegisterFrameMetricsChangeListener(listener), WMError::WM_OK);
+    sptr<IFrameMetricsChangedListener> listener2 = sptr<IFrameMetricsChangedListener>::MakeSptr();
+    EXPECT_EQ(window->RegisterFrameMetricsChangeListener(listener2), WMError::WM_OK);
+    EXPECT_EQ(window->UnregisterFrameMetricsChangeListener(listener), WMError::WM_OK);
+    EXPECT_CALL(*content, SetFrameMetricsCallBack(_));
+    EXPECT_EQ(window->UnregisterFrameMetricsChangeListener(listener2), WMError::WM_OK);
+    window->frameMetricsChangeListeners_.clear();
+    EXPECT_EQ(window->frameMetricsChangeListeners_.size(), 0);
+    window->Destroy();
+}
+
+/**
+ * @tc.name: NotifyFrameMetrics
+ * @tc.desc: unregister frame metrics change listener
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest2, NotifyFrameMetrics, TestSize.Level1)
+{
+    auto window = GetTestWindowImpl("NotifyFrameMetrics");
+    ASSERT_NE(window, nullptr);
+    window->property_->SetPersistentId(1);
+    window->frameMetricsChangeListeners_.clear();
+    sptr<IFrameMetricsChangedListener> listener = sptr<IFrameMetricsChangedListener>::MakeSptr();
+    window->frameMetricsChangeListeners_[window->GetPersistentId()].push_back(listener);
+    Ace::FrameMetrics metric;
+    window->NotifyFrameMetrics(metric);
+    window->frameMetricsChangeListeners_.clear();
     window->Destroy();
 }
 
@@ -324,7 +472,7 @@ HWTEST_F(WindowSessionImplTest2, UpdateViewportConfig_KeyFrame, TestSize.Level1)
     sptr<DisplayInfo> displayInfo = sptr<DisplayInfo>::MakeSptr();
     std::map<AvoidAreaType, AvoidArea> avoidAreas;
     KeyFramePolicy keyFramePolicy;
-    window->SetKeyFramePolicy(keyFramePolicy);
+    window->SetStageKeyFramePolicy(keyFramePolicy);
     WindowSizeChangeReason reason = WindowSizeChangeReason::UNDEFINED;
     window->UpdateViewportConfig(rect, reason, nullptr, displayInfo, avoidAreas);
     ASSERT_EQ(window->keyFramePolicy_.stopping_, false);
@@ -351,41 +499,41 @@ HWTEST_F(WindowSessionImplTest2, RegisterKeyFrameCallback, TestSize.Level1)
 }
 
 /**
- * @tc.name: LinkKeyFrameCanvasNode
- * @tc.desc: LinkKeyFrameCanvasNode
+ * @tc.name: LinkKeyFrameNode
+ * @tc.desc: LinkKeyFrameNode
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, LinkKeyFrameCanvasNode, TestSize.Level1)
+HWTEST_F(WindowSessionImplTest2, LinkKeyFrameNode, TestSize.Level1)
 {
-    auto window = GetTestWindowImpl("LinkKeyFrameCanvasNode");
+    auto window = GetTestWindowImpl("LinkKeyFrameNode");
     ASSERT_NE(window, nullptr);
     SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
     auto hostSession = sptr<SessionMocker>::MakeSptr(sessionInfo);
-    auto rsCanvasNode = RSCanvasNode::Create();
+    auto rsKeyFrameNode = RSWindowKeyFrameNode::Create();
     window->uiContent_ = nullptr;
     window->hostSession_ = nullptr;
-    ASSERT_EQ(window->LinkKeyFrameCanvasNode(rsCanvasNode), WSError::WS_ERROR_NULLPTR);
+    ASSERT_EQ(window->LinkKeyFrameNode(rsKeyFrameNode), WSError::WS_ERROR_NULLPTR);
     window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
-    ASSERT_EQ(window->LinkKeyFrameCanvasNode(rsCanvasNode), WSError::WS_ERROR_NULLPTR);
+    ASSERT_EQ(window->LinkKeyFrameNode(rsKeyFrameNode), WSError::WS_ERROR_NULLPTR);
     window->uiContent_ = nullptr;
     window->hostSession_ = hostSession;
-    ASSERT_EQ(window->LinkKeyFrameCanvasNode(rsCanvasNode), WSError::WS_ERROR_NULLPTR);
+    ASSERT_EQ(window->LinkKeyFrameNode(rsKeyFrameNode), WSError::WS_ERROR_NULLPTR);
     window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
-    ASSERT_EQ(window->LinkKeyFrameCanvasNode(rsCanvasNode), WSError::WS_OK);
+    ASSERT_EQ(window->LinkKeyFrameNode(rsKeyFrameNode), WSError::WS_OK);
     window->Destroy();
 }
 
 /**
- * @tc.name: SetKeyFramePolicy
- * @tc.desc: SetKeyFramePolicy
+ * @tc.name: SetStageKeyFramePolicy
+ * @tc.desc: SetStageKeyFramePolicy
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, SetKeyFramePolicy, TestSize.Level1)
+HWTEST_F(WindowSessionImplTest2, SetStageKeyFramePolicy, TestSize.Level1)
 {
-    auto window = GetTestWindowImpl("SetKeyFramePolicy");
+    auto window = GetTestWindowImpl("SetStageKeyFramePolicy");
     ASSERT_NE(window, nullptr);
     KeyFramePolicy keyFramePolicy;
-    ASSERT_EQ(window->SetKeyFramePolicy(keyFramePolicy), WSError::WS_OK);
+    ASSERT_EQ(window->SetStageKeyFramePolicy(keyFramePolicy), WSError::WS_OK);
     ASSERT_EQ(window->keyFramePolicy_, keyFramePolicy);
     window->Destroy();
 }
@@ -541,9 +689,9 @@ HWTEST_F(WindowSessionImplTest2, HandleEscKeyEvent003, TestSize.Level1)
     ASSERT_NE(keyEvent, nullptr);
     bool isConsumed = true;
     keyEvent->SetKeyCode(MMI::KeyEvent::KEYCODE_A);
-    EXPECT_EQ(WMError::WM_OK, window->HandleEscKeyEvent(keyEvent, isConsumed));
+    EXPECT_EQ(WMError::WM_DO_NOTHING, window->HandleEscKeyEvent(keyEvent, isConsumed));
     isConsumed = false;
-    EXPECT_EQ(WMError::WM_OK, window->HandleEscKeyEvent(keyEvent, isConsumed));
+    EXPECT_EQ(WMError::WM_DO_NOTHING, window->HandleEscKeyEvent(keyEvent, isConsumed));
 
     keyEvent->SetKeyCode(MMI::KeyEvent::KEYCODE_ESCAPE);
     keyEvent->AddFlag(MMI::InputEvent::EVENT_FLAG_KEYBOARD_ESCAPE);

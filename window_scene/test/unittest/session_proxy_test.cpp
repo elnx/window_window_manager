@@ -20,7 +20,7 @@
 #include "ws_common.h"
 #include "mock_message_parcel.h"
 #include "pointer_event.h"
-#include "ui/rs_canvas_node.h"
+#include "feature/window_keyframe/rs_window_keyframe_node.h"
 #include "transaction/rs_transaction.h"
 #include "window_manager_hilog.h"
 
@@ -45,21 +45,86 @@ public:
     ~SessionProxyTest() {}
 };
 namespace {
-
 /**
- * @tc.name: OnSessionEvent
- * @tc.desc: normal function
+ * @tc.name: TestOnSessionEvent
+ * @tc.desc: Verify OnSessionEvent handles various IPC conditions correctly
  * @tc.type: FUNC
  */
-HWTEST_F(SessionProxyTest, OnSessionEvent, TestSize.Level1)
+HWTEST_F(SessionProxyTest, TestOnSessionEvent, TestSize.Level1)
 {
-    GTEST_LOG_(INFO) << "SessionProxyTest: OnSessionEvent start";
-    sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
-    sptr<SessionProxy> sProxy = sptr<SessionProxy>::MakeSptr(iRemoteObjectMocker);
+    auto mockRemote = sptr<MockIRemoteObject>::MakeSptr();
+    auto sessionProxy = sptr<SessionProxy>::MakeSptr(mockRemote);
     SessionEvent event = SessionEvent::EVENT_MAXIMIZE;
-    WSError res = sProxy->OnSessionEvent(event);
-    ASSERT_EQ(res, WSError::WS_OK);
-    GTEST_LOG_(INFO) << "SessionProxyTest: OnSessionEvent end";
+    SessionEventParam param { .waterfallResidentState = 0 };
+
+    // Case 1: Failed to write interface token
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, sessionProxy->OnSessionEvent(event, param));
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(false);
+
+    // Case 2: Failed to write eventId or waterfallResidentState
+    MockMessageParcel::SetWriteUint32ErrorFlag(true);
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, sessionProxy->OnSessionEvent(event, param));
+    MockMessageParcel::SetWriteUint32ErrorFlag(false);
+
+    // Case 3: remote is nullptr
+    sptr<SessionProxy> nullProxy = sptr<SessionProxy>::MakeSptr(nullptr);
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, nullProxy->OnSessionEvent(event, param));
+
+    // Case 4: Failed to send request
+    mockRemote->sendRequestResult_ = ERR_TRANSACTION_FAILED;
+    sptr<SessionProxy> failProxy = sptr<SessionProxy>::MakeSptr(mockRemote);
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, failProxy->OnSessionEvent(event, param));
+
+    // Case 5: Success when event is EVENT_MAXIMIZE
+    mockRemote->sendRequestResult_ = ERR_NONE;
+    sptr<SessionProxy> okProxy = sptr<SessionProxy>::MakeSptr(mockRemote);
+    EXPECT_EQ(WSError::WS_OK, okProxy->OnSessionEvent(event, param));
+
+    // Case 6: Success when event is not EVENT_MAXIMIZE
+    event = SessionEvent::EVENT_MINIMIZE;
+    EXPECT_EQ(WSError::WS_OK, okProxy->OnSessionEvent(event, param));
+}
+
+/**
+ * @tc.name: TestOnSessionEvent
+ * @tc.desc: Verify OnSessionEvent handles various IPC conditions correctly
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionProxyTest, TestOnSessionEvent02, TestSize.Level1)
+{
+    auto mockRemote = sptr<MockIRemoteObject>::MakeSptr();
+    auto sessionProxy = sptr<SessionProxy>::MakeSptr(mockRemote);
+    SessionEvent event = SessionEvent::EVENT_SWITCH_COMPATIBLE_MODE;
+    SessionEventParam param { .compatibleStyleMode = 0 };
+ 
+    // Case 1: Failed to write interface token
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, sessionProxy->OnSessionEvent(event, param));
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(false);
+ 
+    // Case 2: Failed to write eventId or compatibleStyleMode
+    MockMessageParcel::SetWriteUint32ErrorFlag(true);
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, sessionProxy->OnSessionEvent(event, param));
+    MockMessageParcel::SetWriteUint32ErrorFlag(false);
+ 
+    // Case 3: remote is nullptr
+    sptr<SessionProxy> nullProxy = sptr<SessionProxy>::MakeSptr(nullptr);
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, nullProxy->OnSessionEvent(event, param));
+ 
+    // Case 4: Failed to send request
+    mockRemote->sendRequestResult_ = ERR_TRANSACTION_FAILED;
+    sptr<SessionProxy> failProxy = sptr<SessionProxy>::MakeSptr(mockRemote);
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, failProxy->OnSessionEvent(event, param));
+ 
+    // Case 5: Success when event is EVENT_MAXIMIZE
+    mockRemote->sendRequestResult_ = ERR_NONE;
+    sptr<SessionProxy> okProxy = sptr<SessionProxy>::MakeSptr(mockRemote);
+    EXPECT_EQ(WSError::WS_OK, okProxy->OnSessionEvent(event, param));
+ 
+    // Case 6: Success when event is not EVENT_MAXIMIZE
+    event = SessionEvent::EVENT_MINIMIZE;
+    EXPECT_EQ(WSError::WS_OK, okProxy->OnSessionEvent(event, param));
 }
 
 /**
@@ -172,6 +237,23 @@ HWTEST_F(SessionProxyTest, OnNeedAvoid, TestSize.Level1)
     ASSERT_EQ(res, WSError::WS_OK);
 
     GTEST_LOG_(INFO) << "SessionProxyTest: OnNeedAvoid end";
+}
+
+/**
+ * @tc.name: GetAvoidAreaByTypeIgnoringVisibility
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionProxyTest, GetAvoidAreaByTypeIgnoringVisibility, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "SessionProxyTest: GetAvoidAreaByTypeIgnoringVisibility start";
+    sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
+    sptr<SessionProxy> sProxy = sptr<SessionProxy>::MakeSptr(iRemoteObjectMocker);
+    AvoidAreaType type = AvoidAreaType::TYPE_SYSTEM;
+    AvoidArea res = sProxy->GetAvoidAreaByTypeIgnoringVisibility(type);
+    AvoidArea empty;
+    EXPECT_EQ(res, empty);
+    GTEST_LOG_(INFO) << "SessionProxyTest: GetAvoidAreaByTypeIgnoringVisibility end";
 }
 
 /**
@@ -451,6 +533,43 @@ HWTEST_F(SessionProxyTest, UpdatePiPTemplateInfo, Function | SmallTest | Level2)
     PiPTemplateInfo templateInfo;
     ASSERT_EQ(WSError::WS_OK, sProxy->UpdatePiPTemplateInfo(templateInfo));
     GTEST_LOG_(INFO) << "UpdatePiPTemplateInfo: UpdatePiPTemplateInfo end";
+}
+
+/**
+ * @tc.name: SetPipParentWindowId
+ * @tc.desc: sessionStub sessionStubTest
+ * @tc.type: FUNC
+ * @tc.require: #I6JLSI
+ */
+HWTEST_F(SessionProxyTest, SetPipParentWindowId, Function | SmallTest | Level2)
+{
+    auto mockRemote = sptr<MockIRemoteObject>::MakeSptr();
+    auto sessionProxy = sptr<SessionProxy>::MakeSptr(mockRemote);
+    uint32_t windowId = 100;
+ 
+    // Case 1: Failed to write interface token
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, sessionProxy->SetPipParentWindowId(windowId));
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(false);
+ 
+    // Case 2: Failed to write windowId
+    MockMessageParcel::SetWriteUint32ErrorFlag(true);
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, sessionProxy->SetPipParentWindowId(windowId));
+    MockMessageParcel::SetWriteUint32ErrorFlag(false);
+ 
+    // Case 3: remote is nullptr
+    sptr<SessionProxy> nullProxy = sptr<SessionProxy>::MakeSptr(nullptr);
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, nullProxy->SetPipParentWindowId(windowId));
+ 
+    // Case 4: Failed to send request
+    mockRemote->sendRequestResult_ = ERR_TRANSACTION_FAILED;
+    sptr<SessionProxy> failProxy = sptr<SessionProxy>::MakeSptr(mockRemote);
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, failProxy->SetPipParentWindowId(windowId));
+ 
+    // Case 5: Success
+    mockRemote->sendRequestResult_ = ERR_NONE;
+    sptr<SessionProxy> okProxy = sptr<SessionProxy>::MakeSptr(mockRemote);
+    EXPECT_EQ(WSError::WS_OK, okProxy->SetPipParentWindowId(windowId));
 }
 
 /**
@@ -1664,11 +1783,67 @@ HWTEST_F(SessionProxyTest, GetTargetOrientationConfigInfo, Function | SmallTest 
     ASSERT_NE(iRemoteObjectMocker, nullptr);
     auto sProxy = sptr<SessionProxy>::MakeSptr(iRemoteObjectMocker);
     ASSERT_NE(sProxy, nullptr);
-    std::map<Rosen::WindowType, Rosen::SystemBarProperty> properties;
-    Rosen::SystemBarProperty statusBarProperty;
-    properties[Rosen::WindowType::WINDOW_TYPE_STATUS_BAR] = statusBarProperty;
-    WSError res = sProxy->GetTargetOrientationConfigInfo(Orientation::USER_ROTATION_PORTRAIT, properties);
+
+    std::map<Rosen::WindowType, Rosen::SystemBarProperty> targetProperties;
+    Rosen::SystemBarProperty targetStatusBarProperty;
+    targetProperties[Rosen::WindowType::WINDOW_TYPE_STATUS_BAR] = targetStatusBarProperty;
+
+    std::map<Rosen::WindowType, Rosen::SystemBarProperty> currentProperties;
+    Rosen::SystemBarProperty currentStatusBarProperty;
+    currentProperties[Rosen::WindowType::WINDOW_TYPE_STATUS_BAR] = currentStatusBarProperty;
+    WSError res = sProxy->GetTargetOrientationConfigInfo(Orientation::USER_ROTATION_PORTRAIT,
+        targetProperties, currentProperties);
     ASSERT_EQ(res, WSError::WS_OK);
+}
+
+/**
+ * @tc.name: ConvertOrientationAndRotation
+ * @tc.desc: Test ConvertOrientationAndRotation behavior in various IPC scenarios
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionProxyTest, ConvertOrientationAndRotation, Function | SmallTest | Level1)
+{
+    auto mockRemote = sptr<MockIRemoteObject>::MakeSptr();
+    auto sessionProxy = sptr<SessionProxy>::MakeSptr(mockRemote);
+    RotationInfoType from = RotationInfoType::DISPLAY_ORIENTATION;
+    RotationInfoType to = RotationInfoType::DISPLAY_ORIENTATION;
+    int32_t value = 0;
+    int32_t convertedValue = 0;
+
+    // Case 1: Failed to write interface token
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED,
+        sessionProxy->ConvertOrientationAndRotation(from, to, value, convertedValue));
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(false);
+
+    // Case 2: Failed to write RotationInfoType
+    MockMessageParcel::SetWriteUint32ErrorFlag(true);
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED,
+        sessionProxy->ConvertOrientationAndRotation(from, to, value, convertedValue));
+    MockMessageParcel::SetWriteUint32ErrorFlag(false);
+
+    // Case 3: Failed to write convert value
+    MockMessageParcel::SetWriteInt32ErrorFlag(true);
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED,
+        sessionProxy->ConvertOrientationAndRotation(from, to, value, convertedValue));
+    MockMessageParcel::SetWriteInt32ErrorFlag(false);
+
+    // Case 4: remote is nullptr
+    sptr<SessionProxy> nullProxy = sptr<SessionProxy>::MakeSptr(nullptr);
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED,
+        nullProxy->ConvertOrientationAndRotation(from, to, value, convertedValue));
+
+    // Case 5: Failed to send request
+    mockRemote->sendRequestResult_ = ERR_TRANSACTION_FAILED;
+    sptr<SessionProxy> failProxy = sptr<SessionProxy>::MakeSptr(mockRemote);
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED,
+        failProxy->ConvertOrientationAndRotation(from, to, value, convertedValue));
+
+    // Case 6: Success
+    mockRemote->sendRequestResult_ = ERR_NONE;
+    sptr<SessionProxy> okProxy = sptr<SessionProxy>::MakeSptr(mockRemote);
+    EXPECT_EQ(WSError::WS_OK,
+        okProxy->ConvertOrientationAndRotation(from, to, value, convertedValue));
 }
 
 /**
@@ -1696,11 +1871,15 @@ HWTEST_F(SessionProxyTest, UpdateKeyFrameCloneNode, Function | SmallTest | Level
     ASSERT_NE(iRemoteObjectMocker, nullptr);
     auto sProxy = sptr<SessionProxy>::MakeSptr(iRemoteObjectMocker);
     ASSERT_NE(sProxy, nullptr);
-    auto rsCanvasNode = RSCanvasNode::Create();
-    ASSERT_NE(rsCanvasNode, nullptr);
+    auto rsKeyFrameNode = RSWindowKeyFrameNode::Create();
+    ASSERT_NE(rsKeyFrameNode, nullptr);
     auto rsTransaction = std::make_shared<RSTransaction>();
     ASSERT_NE(rsTransaction, nullptr);
-    ASSERT_EQ(sProxy->UpdateKeyFrameCloneNode(rsCanvasNode, rsTransaction), WSError::WS_OK);
+    ASSERT_EQ(sProxy->UpdateKeyFrameCloneNode(rsKeyFrameNode, rsTransaction), WSError::WS_OK);
+
+    rsKeyFrameNode.reset();
+    rsTransaction.reset();
+    ASSERT_EQ(sProxy->UpdateKeyFrameCloneNode(rsKeyFrameNode, rsTransaction), WSError::WS_ERROR_IPC_FAILED);
 }
 
 /**
@@ -2177,6 +2356,42 @@ HWTEST_F(SessionProxyTest, NotifyIsFullScreenInForceSplitMode, TestSize.Level3)
     mockRemote->sendRequestResult_ = ERR_NONE;
     sptr<SessionProxy> okProxy = sptr<SessionProxy>::MakeSptr(mockRemote);
     EXPECT_EQ(WSError::WS_OK, okProxy->NotifyIsFullScreenInForceSplitMode(isFullScreen));
+}
+
+/**
+ * @tc.name: RestartApp
+ * @tc.desc: RestartApp test
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionProxyTest, RestartApp, TestSize.Level3)
+{
+    auto mockRemote = sptr<MockIRemoteObject>::MakeSptr();
+    auto sessionProxy = sptr<SessionProxy>::MakeSptr(mockRemote);
+    std::shared_ptr<AAFwk::Want> want = nullptr;
+
+    MockMessageParcel::ClearAllErrorFlag();
+    EXPECT_EQ(WSError::WS_ERROR_INVALID_PARAM, sessionProxy->RestartApp(want));
+
+    want = std::make_shared<AAFwk::Want>();
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, sessionProxy->RestartApp(want));
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(false);
+
+    MockMessageParcel::SetWriteParcelableErrorFlag(true);
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, sessionProxy->RestartApp(want));
+    MockMessageParcel::SetWriteParcelableErrorFlag(false);
+
+    sptr<SessionProxy> nullProxy = sptr<SessionProxy>::MakeSptr(nullptr);
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, nullProxy->RestartApp(want));
+
+    mockRemote->sendRequestResult_ = ERR_TRANSACTION_FAILED;
+    sptr<SessionProxy> failProxy = sptr<SessionProxy>::MakeSptr(mockRemote);
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, failProxy->RestartApp(want));
+
+    mockRemote->sendRequestResult_ = ERR_NONE;
+    sptr<SessionProxy> okProxy = sptr<SessionProxy>::MakeSptr(mockRemote);
+    EXPECT_EQ(WSError::WS_OK, okProxy->RestartApp(want));
+    MockMessageParcel::ClearAllErrorFlag();
 }
 } // namespace
 } // namespace Rosen

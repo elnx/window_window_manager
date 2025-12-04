@@ -1113,7 +1113,7 @@ HWTEST_F(SceneSessionTest4, SetMovable01, TestSize.Level1)
     sceneSession->SetMovable(true);
     sceneSession->leashWinSurfaceNode_ = nullptr;
     SessionEvent event = SessionEvent::EVENT_START_MOVE;
-    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(1, WindowType::WINDOW_TYPE_FLOAT);
+    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(sceneSession));
     sceneSession->SetMovable(true);
     sceneSession->OnSessionEvent(event);
     sceneSession->moveDragController_->isStartDrag_ = true;
@@ -1233,7 +1233,7 @@ HWTEST_F(SceneSessionTest4, IsMovable02, TestSize.Level1)
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     sceneSession->SetSessionProperty(property);
-    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(2024, WindowType::WINDOW_TYPE_FLOAT);
+    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(sceneSession));
     ASSERT_EQ(WSError::WS_DO_NOTHING, sceneSession->UpdateFocus(false));
     ASSERT_EQ(false, sceneSession->IsMovable());
     ASSERT_EQ(WSError::WS_OK, sceneSession->UpdateFocus(true));
@@ -1251,7 +1251,7 @@ HWTEST_F(SceneSessionTest4, IsMovable03, TestSize.Level1)
     info.bundleName_ = "IsMovable03";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(2024, WindowType::WINDOW_TYPE_FLOAT);
+    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(sceneSession));
     ASSERT_EQ(WSError::WS_OK, sceneSession->UpdateFocus(true));
     ASSERT_EQ(false, sceneSession->IsMovable());
 }
@@ -1542,6 +1542,14 @@ HWTEST_F(SceneSessionTest4, CheckGetMainWindowAvoidAreaAvailable, TestSize.Level
     session->SetSystemConfig(systemConfig);
     EXPECT_EQ(false, session->CheckGetMainWindowAvoidAreaAvailable(WindowMode::WINDOW_MODE_FLOATING,
         AvoidAreaType::TYPE_SYSTEM));
+    
+    // pc
+    systemConfig.windowUIType_ = WindowUIType::PC_WINDOW;
+    systemConfig.freeMultiWindowEnable_ = false;
+    systemConfig.freeMultiWindowSupport_ = false;
+    session->SetSystemConfig(systemConfig);
+    EXPECT_EQ(false, session->CheckGetMainWindowAvoidAreaAvailable(WindowMode::WINDOW_MODE_FLOATING,
+        AvoidAreaType::TYPE_SYSTEM));
 
     // phone
     systemConfig.windowUIType_ = WindowUIType::PHONE_WINDOW;
@@ -1630,6 +1638,15 @@ HWTEST_F(SceneSessionTest4, CheckGetSubWindowAvoidAreaAvailable, TestSize.Level1
     systemConfig.windowUIType_ = WindowUIType::PAD_WINDOW;
     systemConfig.freeMultiWindowEnable_ = true;
     systemConfig.freeMultiWindowSupport_ = true;
+    session->SetSystemConfig(systemConfig);
+    property->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    session->SetSessionProperty(property);
+    EXPECT_EQ(false, session->CheckGetSubWindowAvoidAreaAvailable(WindowMode::WINDOW_MODE_FLOATING,
+        AvoidAreaType::TYPE_SYSTEM));
+    
+    systemConfig.windowUIType_ = WindowUIType::PC_WINDOW;
+    systemConfig.freeMultiWindowEnable_ = false;
+    systemConfig.freeMultiWindowSupport_ = false;
     session->SetSystemConfig(systemConfig);
     property->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
     session->SetSessionProperty(property);
@@ -1858,7 +1875,7 @@ HWTEST_F(SceneSessionTest4, SyncSessionEventTest002, TestSize.Level1)
     property->isSystemCalling_ = true;
     sceneSession->SetSessionProperty(property);
     sceneSession->isActive_ = false;
-    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(2024, sceneSession->GetWindowType());
+    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(sceneSession));
 
     SessionEvent event = SessionEvent::EVENT_END_MOVE;
     sceneSession->moveDragController_->isStartMove_ = true;
@@ -1882,7 +1899,7 @@ HWTEST_F(SceneSessionTest4, SyncSessionEventTest003, TestSize.Level1)
     property->isSystemCalling_ = true;
     sceneSession->SetSessionProperty(property);
     sceneSession->isActive_ = false;
-    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(2024, sceneSession->GetWindowType());
+    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(sceneSession));
 
     SessionEvent event = SessionEvent::EVENT_END_MOVE;
     sceneSession->moveDragController_->isStartMove_ = false;
@@ -1906,7 +1923,7 @@ HWTEST_F(SceneSessionTest4, SyncSessionEventTest004, TestSize.Level1)
     property->isSystemCalling_ = true;
     sceneSession->SetSessionProperty(property);
     sceneSession->isActive_ = false;
-    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(2024, sceneSession->GetWindowType());
+    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(sceneSession));
 
     SessionEvent event = SessionEvent::EVENT_START_MOVE;
     sceneSession->moveDragController_->isStartMove_ = false;
@@ -1930,7 +1947,7 @@ HWTEST_F(SceneSessionTest4, SyncSessionEventTest005, TestSize.Level1)
     property->isSystemCalling_ = true;
     sceneSession->SetSessionProperty(property);
     sceneSession->isActive_ = false;
-    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(2024, sceneSession->GetWindowType());
+    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(sceneSession));
 
     SessionEvent event = SessionEvent::EVENT_START_MOVE;
     sceneSession->moveDragController_->isStartMove_ = true;
@@ -2011,6 +2028,33 @@ HWTEST_F(SceneSessionTest4, SetWinRectWhenUpdateRectTest003, TestSize.Level1)
 }
 
 /**
+ * @tc.name: SetPipParentWindowIdTest
+ * @tc.desc: SetPipParentWindowId function test
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest4, SetPipParentWindowIdTest, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    info.abilityName_ = "SetPipParentWindowId";
+    info.bundleName_ = "SetPipParentWindowId";
+    sptr<SceneSession> sceneSession = sptr<MainSession>::MakeSptr(info, nullptr);
+    sceneSession->isTerminating_ = false;
+    uint32_t id = 100;
+    auto result = sceneSession->SetPipParentWindowId(id);
+    ASSERT_EQ(result, WSError::WS_OK);
+ 
+    auto cb = [](uint32_t windowId) {};
+    sceneSession->SetPipParentWindowIdCallback(cb);
+ 
+    result = sceneSession->SetPipParentWindowId(id);
+    ASSERT_EQ(result, WSError::WS_OK);
+ 
+    sceneSession->isTerminating_ = true;
+    result = sceneSession->SetPipParentWindowId(id);
+    ASSERT_EQ(result, WSError::WS_OK);
+}
+
+/**
  * @tc.name: UpdatePiPTemplateInfoTest
  * @tc.desc: UpdatePiPTemplateInfo function test
  * @tc.type: FUNC
@@ -2025,6 +2069,22 @@ HWTEST_F(SceneSessionTest4, UpdatePiPTemplateInfoTest, Function | SmallTest | Le
     PiPTemplateInfo templateInfo;
     auto result = sceneSession->UpdatePiPTemplateInfo(templateInfo);
     ASSERT_EQ(result, WSError::WS_OK);
+}
+
+/**
+ * @tc.name: RegisterGetIsDockAutoHideFunc
+ * @tc.desc: RegisterGetIsDockAutoHideFunc function test
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest4, RegisterGetIsDockAutoHideFunc, Function | SmallTest | Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "test";
+    info.bundleName_ = "test";
+    sptr<SceneSession> sceneSession = sptr<MainSession>::MakeSptr(info, nullptr);
+    EXPECT_NE(sceneSession, nullptr);
+    sceneSession->RegisterGetIsDockAutoHideFunc([](){ return false; });
+    EXPECT_NE(sceneSession->onGetIsDockAutoHideFunc_, nullptr);
 }
 }
 }

@@ -260,6 +260,15 @@ int WindowManagerAgentStub::OnRemoteRequest(uint32_t code, MessageParcel& data,
             NotifyWindowPropertyChange(propertyDirtyFlags, windowInfoList);
             break;
         }
+        case WindowManagerAgentMsg::TRANS_ID_NOTIFY_WINDOW_SUPPORT_ROTATION_CHANGE: {
+            sptr<SupportRotationInfo> supportRotationInfo = data.ReadParcelable<SupportRotationInfo>();
+            if (supportRotationInfo == nullptr) {
+                TLOGE(WmsLogTag::WMS_ROTATION, "fail to read supportRotationInfo.");
+                return ERR_INVALID_DATA;
+            }
+            NotifySupportRotationChange(*supportRotationInfo);
+            break;
+        }
         default:
             WLOGFW("unknown transaction code %{public}d", code);
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
@@ -394,6 +403,16 @@ bool WindowManagerAgentStub::ReadWindowInfo(MessageParcel& data,
                 return false;
             }
             windowInfo[windowInfoKey] = value;
+            break;
+        }
+        case WindowInfoKey::WINDOW_GLOBAL_RECT : {
+            Rect globalRect = Rect::EMPTY_RECT;
+            if (!data.ReadInt32(globalRect.posX_) || !data.ReadInt32(globalRect.posY_) ||
+                !data.ReadUint32(globalRect.width_) || !data.ReadUint32(globalRect.height_)) {
+                TLOGE(WmsLogTag::WMS_ATTRIBUTE, "read globalRect failed");
+                return false;
+            }
+            windowInfo[windowInfoKey] = globalRect;
             break;
         }
         default : {
