@@ -41,7 +41,7 @@ class WindowManagerLite : public RefBase {
     friend class WMSDeathRecipient;
     friend class SSMDeathRecipient;
 public:
-    static sptr<WindowManagerLite> GetInstance(const int32_t userId);
+    static WindowManagerLite& GetInstance(const int32_t userId);
     static WMError RemoveInstanceByUserId(const int32_t userId);
 
     /**
@@ -83,6 +83,15 @@ public:
      * @return WM_OK means get success, others means get failed.
      */
     WMError GetVisibilityWindowInfo(std::vector<sptr<WindowVisibilityInfo>>& infos) const;
+
+    /**
+     * @brief update screen lock status.
+     *
+     * @param bundleName bundle name of app.
+     * @param isRelease whether release the screen lock.
+     * @return WM_OK means update success, others means update failed.
+     */
+    WMError UpdateScreenLockStatusForApp(const std::string& bundleName, bool isRelease);
 
     /**
      * @brief Get focus window.
@@ -158,6 +167,15 @@ public:
     WMError GetMainWindowInfos(int32_t topNum, std::vector<MainWindowInfo>& topNInfo);
 
     /**
+     * @brief Set the animation speed for a specific process.
+     *
+     * @param pid process id.
+     * @param speed The animation speed.
+     * @return WM_OK means set success, others means set failed.
+     */
+    WMError UpdateAnimationSpeedWithPid(pid_t pid, float speed);
+
+    /**
      * @brief Get keyboard calling window information.
      *
      * @param callingWindowInfo calling window information
@@ -172,6 +190,15 @@ public:
      * @return WM_OK means get success, others means get failed.
      */
     WMError GetAllMainWindowInfos(std::vector<MainWindowInfo>& infos) const;
+
+    /**
+     * @brief Get main window info by ability token
+     *
+     * @param abilityToken ability token
+     * @param windowInfo main window info
+     * @return WM_OK means get success, others means get failed.
+     */
+    WMError GetMainWindowInfoByToken(const sptr<IRemoteObject>& abilityToken, MainWindowInfo& windowInfo);
 
     /**
      * @brief Clear a specified set of sessions.
@@ -352,6 +379,60 @@ public:
         const sptr<IWindowInfoChangedListener>& listener);
 
     /**
+     * @brief Set global drag resize type.
+     * this priority is highest.
+     *
+     * @param dragResizeType global drag resize type to set
+     * @return WM_OK means set success, others means failed.
+     */
+    WMError SetGlobalDragResizeType(DragResizeType dragResizeType);
+
+    /**
+     * @brief Get global drag resize type.
+     * if it is RESIZE_TYPE_UNDEFINED, return default value.
+     *
+     * @param dragResizeType global drag resize type to get
+     * @return WM_OK means get success, others means failed.
+     */
+    WMError GetGlobalDragResizeType(DragResizeType& dragResizeType);
+
+    /**
+     * @brief Set drag resize type of specific app.
+     * only when global value is RESIZE_TYPE_UNDEFINED, this value take effect.
+     *
+     * @param bundleName bundleName of specific app
+     * @param dragResizeType drag resize type to set
+     * @return WM_OK means set success, others means failed.
+     */
+    WMError SetAppDragResizeType(const std::string& bundleName, DragResizeType dragResizeType);
+
+    /**
+     * @brief Get drag resize type of specific app.
+     * effective order:
+     *  1. global value
+     *  2. app value
+     *  3. default value
+     *
+     * @param bundleName bundleName of specific app
+     * @param dragResizeType drag resize type to get
+     * @return WM_OK means get success, others means failed.
+     */
+    WMError GetAppDragResizeType(const std::string& bundleName, DragResizeType& dragResizeType);
+
+    /**
+     * @brief Set drag key frame type of specific app.
+     * effective order:
+     *  1. resize when drag
+     *  2. key frame
+     *  3. default value
+     *
+     * @param bundleName bundleName of specific app
+     * @param keyFramePolicy param of key frame
+     * @return WM_OK means set success, others means failed.
+     */
+    WMError SetAppKeyFramePolicy(const std::string& bundleName, const KeyFramePolicy& keyFramePolicy);
+
+    /**
      * @brief List window info.
      *
      * @param windowInfoOption Option for selecting window info.
@@ -368,19 +449,28 @@ public:
      */
     WMError SendPointerEventForHover(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
 
-    ~WindowManagerLite() override;
+    /**
+     * @brief Get displayId by windowId.
+     *
+     * @param windowIds list of window ids that need to get screen ids
+     * @param windowDisplayIdMap map of windows and displayIds
+     * @return WM_OK means get success, others means failed.
+     */
+    WMError GetDisplayIdByWindowId(const std::vector<uint64_t>& windowIds,
+        std::unordered_map<uint64_t, DisplayId>& windowDisplayIdMap);
 
 private:
-    WindowManagerLite(const int32_t userId = INVALID_USER_ID);
-
     std::recursive_mutex mutex_;
     class Impl;
     std::unique_ptr<Impl> pImpl_;
-    bool destroyed_ = false;
 
     /**
      * Multi user and multi screen
      */
+    friend class sptr<WindowManagerLite>;
+    WindowManagerLite(const int32_t userId = INVALID_USER_ID);
+    ~WindowManagerLite() override;
+
     int32_t userId_;
     static std::unordered_map<int32_t, sptr<WindowManagerLite>> windowManagerLiteMap_;
     static std::mutex windowManagerLiteMapMutex_;

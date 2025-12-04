@@ -36,6 +36,9 @@ constexpr int POINTER_CHANGE_AREA_DEFAULT = 0;
 constexpr int POINTER_CHANGE_AREA_FIVE = 5;
 constexpr unsigned int TRANSFORM_DATA_LEN = 9;
 constexpr int UPDATE_TASK_DURATION = 10;
+constexpr uint32_t MMI_FLAG_BIT_LOCK_CURSOR_NOT_FOLLOW_MOVEMENT = 0x08;
+constexpr uint32_t MMI_FLAG_BIT_LOCK_CURSOR_FOLLOW_MOVEMENT = 0x10;
+constexpr uint32_t MMI_FLAG_BIT_LOCK_RECEIVE_DRAG_EVENT = 0x800;
 const std::string UPDATE_WINDOW_INFO_TASK = "UpdateWindowInfoTask";
 static int32_t g_screenRotationOffset = system::GetIntParameter<int32_t>("const.fold.screen_rotation.offset", 0);
 constexpr float ZORDER_UIEXTENSION_INDEX = 0.1;
@@ -46,6 +49,8 @@ const std::string SCREENSHOT_WINDOW_NAME_PREFIX = "ScreenShotWindow";
 const std::string PREVIEW_WINDOW_NAME_PREFIX = "PreviewWindow";
 const std::string VOICEINPUT_WINDOW_NAME_PREFIX = "__VoiceHardwareInput";
 const std::string SCREEN_LOCK_WINDOW = "scbScreenLock";
+const std::string COOPERATION_DISPLAY_NAME = "Cooperation";
+constexpr int32_t CURSOR_DRAG_COUNT_MAX = 1;
 } // namespace
 
 static bool operator==(const MMI::Rect left, const MMI::Rect right)
@@ -248,16 +253,16 @@ void SceneSessionDirtyManager::CalTransform(const sptr<SceneSession>& sceneSessi
     bool displayModeIsFull = static_cast<MMI::DisplayMode>(displayMode) == MMI::DisplayMode::FULL;
     bool displayModeIsGlobalFull = displayMode == FoldDisplayMode::GLOBAL_FULL;
     bool displayModeIsMain = static_cast<MMI::DisplayMode>(displayMode) == MMI::DisplayMode::MAIN;
+    bool displayModeIsCoordination = static_cast<MMI::DisplayMode>(displayMode) == MMI::DisplayMode::COORDINATION;
     bool foldScreenStateInternel = FoldScreenStateInternel::IsSingleDisplayPocketFoldDevice() ||
         FoldScreenStateInternel::IsSecondaryDisplayFoldDevice();
     TLOGD(WmsLogTag::WMS_EVENT, "wid:%{public}d, isRotate:%{public}d, isSystem:%{public}d,"
-        " displayModeIsFull:%{public}d, displayModeIsGlobalFull:%{public}d, displayModeIsMain:%{public}d,"
-        " foldScreenStateInternel:%{public}d, isRotateWindow:%{public}d, isScreenLockWindow:%{public}d",
-        sceneSession->GetWindowId(), isRotate, isSystem, displayModeIsFull, displayModeIsGlobalFull,
-        displayModeIsMain, foldScreenStateInternel, isRotateWindow, isScreenLockWindow);
+        " displayMode:%{public}d, foldScreenStateInternel:%{public}d, isRotateWindow:%{public}d,"
+        " isScreenLockWindow:%{public}d", sceneSession->GetWindowId(), isRotate, isSystem,
+        displayMode, foldScreenStateInternel, isRotateWindow, isScreenLockWindow);
 
     if (isRotate || !isSystem || displayModeIsFull || displayModeIsGlobalFull ||
-        (displayModeIsMain && foldScreenStateInternel)) {
+        (displayModeIsMain && foldScreenStateInternel) || displayModeIsCoordination) {
         if (isScreenLockWindow && isRotateWindow && ((displayModeIsMain && foldScreenStateInternel) ||
             (displayModeIsFull && FoldScreenStateInternel::IsSingleDisplayPocketFoldDevice()))) {
             CalSpecialNotRotateTransform(sceneSession, screenProperty, transform, useUIExtension);
@@ -327,8 +332,10 @@ void SceneSessionDirtyManager::UpdateDefaultHotAreas(sptr<SceneSession> sceneSes
         sceneSession->IsDragAccessible();
     bool isSingleHandAffectedWindow = singleHandData.mode != SingleHandMode::MIDDLE &&
         windowSessionProperty->GetWindowMode() == WindowMode::WINDOW_MODE_FULLSCREEN;
+    bool isWindowSplit = windowSessionProperty->GetWindowMode() == WindowMode::WINDOW_MODE_SPLIT_PRIMARY ||
+        windowSessionProperty->GetWindowMode() == WindowMode::WINDOW_MODE_SPLIT_SECONDARY;
     if ((isAppPipWindow || isAppMainWindow || (isSystemOrSubWindow && isDragAccessibleWindow)) &&
-        !isMidScene && !isSingleHandAffectedWindow) {
+        !isMidScene && !isSingleHandAffectedWindow && !isWindowSplit) {
         float vpr = 1.5f; // 1.5: default vp
         auto sessionProperty = sceneSession->GetSessionProperty();
         if (sessionProperty != nullptr) {
@@ -366,15 +373,21 @@ static void UpdateKeyboardHotAreasInner(const sptr<SceneSession>& sceneSession, 
         sceneSession->GetKeyboardSession() : sceneSession;
     auto sessionProperty = session->GetSessionProperty();
     KeyboardTouchHotAreas keyboardTouchHotAreas = sessionProperty->GetKeyboardTouchHotAreas();
-    auto displayId = sessionProperty->GetDisplayId();
+    auto displayId = (keyboardTouchHotAreas.displayId_ == DISPLAY_ID_INVALID) ?
+                     sessionProperty->GetDisplayId() :
+                     keyboardTouchHotAreas.displayId_;
     std::map<ScreenId, ScreenProperty> screensProperties =
         ScreenSessionManagerClient::GetInstance().GetAllScreensProperties();
     if (screensProperties.find(displayId) == screensProperties.end()) {
+        TLOGW(WmsLogTag::WMS_KEYBOARD, "Set k-hotAreas failed: %{public}" PRIu64, displayId);
         return;
     }
     const auto& screenProperty = screensProperties[displayId];
-    bool isLandscape = screenProperty.GetBounds().rect_.GetWidth() > screenProperty.GetBounds().rect_.GetHeight();
-    if (screenProperty.GetBounds().rect_.GetWidth() == screenProperty.GetBounds().rect_.GetHeight()) {
+    auto displayRect = screenProperty.GetBounds().rect_;
+    int32_t displayWidth = displayRect.GetWidth();
+    int32_t displayHeight = displayRect.GetHeight();
+    bool isLandscape = displayWidth > displayHeight;
+    if (displayWidth == displayHeight) {
         DisplayOrientation orientation = screenProperty.GetDisplayOrientation();
         if (orientation == DisplayOrientation::UNKNOWN) {
             TLOGW(WmsLogTag::WMS_KEYBOARD, "Display orientation is UNKNOWN");
@@ -382,6 +395,9 @@ static void UpdateKeyboardHotAreasInner(const sptr<SceneSession>& sceneSession, 
         isLandscape = (orientation == DisplayOrientation::LANDSCAPE ||
             orientation == DisplayOrientation::LANDSCAPE_INVERTED);
     }
+    auto display = DisplayManager::GetInstance().GetDisplayById(displayId);
+    std::string dispName = (display != nullptr) ? display->GetName() : "UNKNOWN";
+    isLandscape = isLandscape || (dispName == COOPERATION_DISPLAY_NAME);
     if (sceneSession->GetWindowType() == WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT) {
         if (keyboardTouchHotAreas.isKeyboardEmpty()) {
             return;
@@ -833,6 +849,60 @@ void SceneSessionDirtyManager::UpdateWindowFlags(DisplayId displayId, const sptr
     }
 }
 
+void SceneSessionDirtyManager::UpdateWindowFlagsForReceiveDragEventEnabled(const sptr<SceneSession>& sceneSession,
+    MMI::WindowInfo& windowInfo) const
+{
+    if (sceneSession == nullptr) {
+        TLOGE(WmsLogTag::WMS_EVENT, "sceneSession is null");
+        return;
+    }
+    if (sceneSession->GetSessionInfoAdvancedFeatureFlag(ADVANCED_FEATURE_BIT_RECEIVE_DRAG_EVENT)) {
+        windowInfo.flags |= MMI::WindowInputPolicy::FLAG_DRAG_DISABLED;
+    }
+}
+
+void SceneSessionDirtyManager::UpdateWindowFlagsForLockCursor(const sptr<SceneSession>& sceneSession,
+    MMI::WindowInfo& windowInfo) const
+{
+    if (sceneSession == nullptr) {
+        TLOGE(WmsLogTag::WMS_EVENT, "sceneSession is null");
+        return;
+    }
+    auto lastLockCursor = sceneSession->GetSessionInfoAdvancedFeatureFlag(ADVANCED_FEATURE_BIT_LOCK_CURSOR);
+    if (!sceneSession->IsFocused()) {
+        if (lastLockCursor) {
+            sceneSession->SetSessionInfoAdvancedFeatureFlag(ADVANCED_FEATURE_BIT_LOCK_CURSOR, false);
+            TLOGW(WmsLogTag::WMS_EVENT, "LockCursor:Inconsistent focus ID:%{public}d", sceneSession->GetWindowId());
+        }
+        return;
+    }
+    if (!sceneSession->GetSessionInfoAdvancedFeatureFlag(ADVANCED_FEATURE_BIT_LOCK_CURSOR)) {
+        return;
+    }
+    if (sceneSession->IsDragMoving() || sceneSession->IsDragZooming()) {
+        sceneSession->SetSessionInfoCursorDragFlag(true);
+        sceneSession->SetSessionInfoCursorDragCount(0);
+        TLOGI(WmsLogTag::WMS_EVENT, "in moving or drag WId:%{public}d", sceneSession->GetWindowId());
+        return;
+    }
+    if (sceneSession->GetSessionInfoCursorDragFlag()) {
+        int32_t count = sceneSession->GetSessionInfoCursorDragCount();
+        sceneSession->SetSessionInfoCursorDragCount(++count);
+        windowInfo.agentPid = getpid();
+        if (count > CURSOR_DRAG_COUNT_MAX) {
+            sceneSession->SetSessionInfoCursorDragFlag(false);
+            sceneSession->SetSessionInfoCursorDragCount(0);
+        }
+        TLOGI(WmsLogTag::WMS_EVENT, "cursorDragFlag_ delay 1 time, WId:%{public}d", sceneSession->GetWindowId());
+        return;
+    }
+    if (sceneSession->GetSessionInfoAdvancedFeatureFlag(ADVANCED_FEATURE_BIT_CURSOR_FOLLOW_MOVEMENT)) {
+        windowInfo.flags |= MMI_FLAG_BIT_LOCK_CURSOR_FOLLOW_MOVEMENT;
+    } else {
+        windowInfo.flags |= MMI_FLAG_BIT_LOCK_CURSOR_NOT_FOLLOW_MOVEMENT;
+    }
+}
+
 std::pair<MMI::WindowInfo, std::shared_ptr<Media::PixelMap>> SceneSessionDirtyManager::GetWindowInfo(
     const sptr<SceneSession>& sceneSession, const WindowAction& action) const
 {
@@ -902,6 +972,12 @@ std::pair<MMI::WindowInfo, std::shared_ptr<Media::PixelMap>> SceneSessionDirtyMa
     if (windowSessionProperty->GetWindowFlags() & static_cast<uint32_t>(WindowFlag::WINDOW_FLAG_HANDWRITING)) {
         windowInfo.flags |= MMI::WindowInfo::FLAG_BIT_HANDWRITING;
     }
+    auto expandInputFlag = sceneSession->GetSessionInfoExpandInputFlag();
+    if (expandInputFlag & static_cast<uint32_t>(ExpandInputFlag::WINDOW_DISABLE_USER_ACTION)) {
+        windowInfo.flags |= MMI::WindowInfo::FLAG_BIT_DISABLE_USER_ACTION;
+    }
+    UpdateWindowFlagsForReceiveDragEventEnabled(sceneSession, windowInfo);
+    UpdateWindowFlagsForLockCursor(sceneSession, windowInfo);
     UpdatePrivacyMode(sceneSession, windowInfo);
     windowInfo.uiExtentionWindowInfo = GetSecSurfaceWindowinfoList(sceneSession, windowInfo, transform);
     return {windowInfo, pixelMap};

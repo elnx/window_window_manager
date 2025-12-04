@@ -121,8 +121,8 @@ public:
      * @param screenGroupId Screen group id.
      * @return DM_OK means make mirror success, others means make mirror failed.
      */
-    DMError MakeMirrorForRecord(ScreenId mainScreenId, std::vector<ScreenId> mirrorScreenId,
-        ScreenId& screenGroupId);
+    DMError MakeMirrorForRecord(const std::vector<ScreenId>& mainScreenIds,
+        std::vector<ScreenId>& mirrorScreenIds, ScreenId& screenGroupId);
 
     /**
      * @brief Make screen as mirror-screen for region of main screen.
@@ -173,9 +173,30 @@ public:
      * @brief Make screens as unique-screen.
      *
      * @param screenIds Unique screen ids.
+     * @param rotationOptions Parameter controlling whether screen rotation is locked when creating unique screen
+     * @return DM_OK means make unique screen success, others means make unique failed.
+     */
+    DMError MakeUniqueScreen(const std::vector<ScreenId>& screenIds,
+        const UniqueScreenRotationOptions& rotationOptions);
+
+    /**
+     * @brief Make screens as unique-screen.
+     *
+     * @param screenIds Unique screen ids.
      * @return DM_OK means make unique screen success, others means make unique failed.
      */
     DMError MakeUniqueScreen(const std::vector<ScreenId>& screenIds);
+
+    /**
+     * @brief Make screens as unique-screen.
+     *
+     * @param screenIds Unique screen ids.
+     * @param displayIds Unique display ids.
+     * @param rotationOptions Parameter controlling whether screen rotation is locked when creating unique screen
+     * @return DM_OK means make unique screen success, others means make unique failed.
+     */
+    DMError MakeUniqueScreen(const std::vector<ScreenId>& screenIds, std::vector<DisplayId>& displayIds,
+        const UniqueScreenRotationOptions& rotationOptions);
 
     /**
      * @brief Make screens as unique-screen.

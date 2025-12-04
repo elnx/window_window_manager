@@ -675,6 +675,9 @@ bool ConvertSessionInfoState(napi_env env, napi_value jsObject, SessionInfo& ses
     if (!ConvertFromJsValueProperty(env, jsObject, "windowMode", sessionInfo.windowMode)) {
         return false;
     }
+    if (!ConvertFromJsValueProperty(env, jsObject, "compatibleModePage", sessionInfo.compatibleModePage)) {
+        return false;
+    }
     return true;
 }
 
@@ -1279,6 +1282,63 @@ bool ConvertInfoFromJsValue(napi_env env, napi_value jsObject, RotationChangeInf
     return true;
 }
 
+
+bool ConvertSupportRotationInfoFromJsValue(napi_env env, napi_value jsObject,
+    SupportRotationInfo& suppoortRotationInfo)
+{
+    napi_value jsDisplayId = nullptr;
+    napi_value jsPersistentId = nullptr;
+    napi_value jsContainerSupportRotation = nullptr;
+    napi_value jsSceneSupportRotation = nullptr;
+    napi_value jsSupportRotationChangeReason = nullptr;
+    napi_get_named_property(env, jsObject, "displayId", &jsDisplayId);
+    napi_get_named_property(env, jsObject, "persistentId", &jsPersistentId);
+    napi_get_named_property(env, jsObject, "containerSupportRotation", &jsContainerSupportRotation);
+    napi_get_named_property(env, jsObject, "sceneSupportRotation", &jsSceneSupportRotation);
+    napi_get_named_property(env, jsObject, "supportRotationChangeReason", &jsSupportRotationChangeReason);
+    if (GetType(env, jsDisplayId) != napi_undefined) {
+        uint32_t displayId;
+        if (!ConvertFromJsValue(env, jsDisplayId, displayId)) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "Failed to convert parameter to displayId");
+            return false;
+        }
+        suppoortRotationInfo.displayId_ = static_cast<uint64_t>(displayId);
+    }
+    if (GetType(env, jsPersistentId) != napi_undefined) {
+        uint32_t persistentId;
+        if (!ConvertFromJsValue(env, jsPersistentId, persistentId)) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "Failed to convert parameter to persistentId");
+            return false;
+        }
+        suppoortRotationInfo.persistentId_ = persistentId;
+    }
+    if (GetType(env, jsContainerSupportRotation) != napi_undefined) {
+        std::vector<bool> containerSupportRotation;
+        if (!ParseBoolArrayValueFromJsValue(env, jsContainerSupportRotation, containerSupportRotation)) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "Failed to convert parameter to containerSupportRotation");
+            return false;
+        }
+        suppoortRotationInfo.containerSupportRotation_ = containerSupportRotation;
+    }
+    if (GetType(env, jsSceneSupportRotation) != napi_undefined) {
+        std::vector<bool> sceneSupportRotation;
+        if (!ParseBoolArrayValueFromJsValue(env, jsSceneSupportRotation, sceneSupportRotation)) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "Failed to convert parameter to sceneSupportRotation");
+            return false;
+        }
+        suppoortRotationInfo.sceneSupportRotation_ = sceneSupportRotation;
+    }
+    if (GetType(env, jsSupportRotationChangeReason) != napi_undefined) {
+        std::string supportRotationChangeReason;
+        if (!ConvertFromJsValue(env, jsSupportRotationChangeReason, supportRotationChangeReason)) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "Failed to convert parameter to supportRotationChangeReason");
+            return false;
+        }
+        suppoortRotationInfo.supportRotationChangeReason_ = supportRotationChangeReason;
+    }
+    return true;
+}
+
 bool ConvertDragResizeTypeFromJs(napi_env env, napi_value value, DragResizeType& dragResizeType)
 {
     uint32_t dragResizeTypeValue;
@@ -1307,6 +1367,33 @@ bool ConvertThrowSlipModeFromJs(napi_env env, napi_value value, ThrowSlipMode& t
     return true;
 }
 
+bool ConvertRealTimeSwitchInfoFromJs(napi_env env, napi_value value, RealTimeSwitchInfo& switchInfo)
+{
+    napi_value realTimeSwitchInfo = nullptr;
+    napi_value jsIsNeedChange = nullptr;
+    napi_value jsShowTypes = nullptr;
+    napi_get_named_property(env, value, "realTimeSwitchInfo", &realTimeSwitchInfo);
+    if (!realTimeSwitchInfo) {
+        TLOGE(WmsLogTag::WMS_COMPAT, "Failed to convert parameter to realTimeSwitchInfo");
+        return false;
+    }
+    napi_get_named_property(env, realTimeSwitchInfo, "isNeedChange", &jsIsNeedChange);
+    napi_get_named_property(env, realTimeSwitchInfo, "showTypes", &jsShowTypes);
+    bool isNeedChange = false;
+    if (realTimeSwitchInfo == nullptr || !ConvertFromJsValue(env, jsIsNeedChange, isNeedChange)) {
+        TLOGE(WmsLogTag::WMS_COMPAT, "Failed to convert parameter to isNeedChange");
+        return false;
+    }
+    switchInfo.isNeedChange_ = isNeedChange;
+    uint32_t showTypes = 0;
+    if (realTimeSwitchInfo == nullptr || !ConvertFromJsValue(env, jsShowTypes, showTypes)) {
+        TLOGE(WmsLogTag::WMS_COMPAT, "Failed to convert parameter to showTypes");
+        return false;
+    }
+    switchInfo.showTypes_ = showTypes;
+    return true;
+}
+
 bool ConvertCompatibleModePropertyFromJs(napi_env env, napi_value value, CompatibleModeProperty& compatibleModeProperty)
 {
     std::map<std::string, void (CompatibleModeProperty::*)(bool)> funcs = {
@@ -1321,6 +1408,7 @@ bool ConvertCompatibleModePropertyFromJs(napi_env env, napi_value value, Compati
         {"disableSplit", &CompatibleModeProperty::SetDisableSplit},
         {"disableWindowLimit", &CompatibleModeProperty::SetDisableWindowLimit},
         {"disableDecorFullscreen", &CompatibleModeProperty::SetDisableDecorFullscreen},
+        {"isFullScreenStart", &CompatibleModeProperty::SetIsFullScreenStart},
         {"isSupportRotateFullScreen", &CompatibleModeProperty::SetIsSupportRotateFullScreen},
         {"isAdaptToSubWindow", &CompatibleModeProperty::SetIsAdaptToSubWindow},
         {"isAdaptToSimulationScale", &CompatibleModeProperty::SetIsAdaptToSimulationScale},
@@ -1335,6 +1423,11 @@ bool ConvertCompatibleModePropertyFromJs(napi_env env, napi_value value, Compati
             (compatibleModeProperty.*func)(ret);
             atLeastOneParam = true;
         }
+    }
+    RealTimeSwitchInfo realTimeSwitchInfo;
+    if (ConvertRealTimeSwitchInfoFromJs(env, value, realTimeSwitchInfo)) {
+        compatibleModeProperty.SetRealTimeSwitchInfo(realTimeSwitchInfo);
+        atLeastOneParam = true;
     }
     TLOGI(WmsLogTag::WMS_COMPAT, "property: %{public}s", compatibleModeProperty.ToString().c_str());
     return atLeastOneParam;
@@ -1365,6 +1458,37 @@ bool ParseArrayStringValue(napi_env env, napi_value array, std::vector<std::stri
         if (!ConvertFromJsValue(env, jsValue, strItem)) {
             WLOGFW("Failed to ConvertFromJsValue, index: %{public}u", i);
             continue;
+        }
+        vector.emplace_back(std::move(strItem));
+    }
+    return true;
+}
+
+bool ParseBoolArrayValueFromJsValue(napi_env env, napi_value array, std::vector<bool>& vector)
+{
+    if (array == nullptr) {
+        WLOGFE("array is nullptr!");
+        return false;
+    }
+    bool isArray = false;
+    if (napi_is_array(env, array, &isArray) != napi_ok || isArray == false) {
+        WLOGFE("not array!");
+        return false;
+    }
+
+    uint32_t arrayLen = 0;
+    napi_get_array_length(env, array, &arrayLen);
+    if (arrayLen == 0) {
+        return true;
+    }
+    vector.reserve(arrayLen);
+    for (uint32_t i = 0; i < arrayLen; i++) {
+        bool strItem;
+        napi_value jsValue = nullptr;
+        napi_get_element(env, array, i, &jsValue);
+        if (!ConvertFromJsValue(env, jsValue, strItem)) {
+            WLOGFW("Failed to ConvertFromJsValue, index: %{public}u", i);
+            return false;
         }
         vector.emplace_back(std::move(strItem));
     }
@@ -1443,6 +1567,8 @@ napi_value CreateJsSessionInfo(napi_env env, const SessionInfo& sessionInfo,
         CreateJsValue(env, static_cast<uint32_t>(GetApiType(static_cast<WindowType>(sessionInfo.windowType_)))));
     napi_set_named_property(env, objValue, "sessionState",
         CreateJsValue(env, static_cast<int32_t>(sessionInfo.sessionState_)));
+    napi_set_named_property(env, objValue, "startWindowType",
+        CreateJsValue(env, sessionInfo.startWindowType_));
     napi_set_named_property(env, objValue, "requestOrientation",
         CreateJsValue(env, sessionInfo.requestOrientation_));
     napi_set_named_property(env, objValue, "isCalledRightlyByCallerId",
@@ -1574,6 +1700,8 @@ napi_value CreateJsSessionRecoverInfo(
     napi_set_named_property(env, objValue, "currentRotation", CreateJsValue(env, sessionInfo.currentRotation_));
     napi_set_named_property(env, objValue, "supportWindowModes",
         CreateSupportWindowModes(env, sessionInfo.supportedWindowModes));
+    napi_set_named_property(env, objValue,
+        "pageCompatibleMode", CreateJsValue(env, property->GetPageCompatibleMode()));
 
     napi_value jsTransitionAnimationMapValue = nullptr;
     napi_create_object(env, &jsTransitionAnimationMapValue);
@@ -1770,6 +1898,8 @@ napi_value CreateJsSessionSizeChangeReason(napi_env env)
         static_cast<int32_t>(SizeChangeReason::RECOVER_IN_IMPLICIT)));
     napi_set_named_property(env, objValue, "SNAPSHOT_ROTATION", CreateJsValue(env,
         static_cast<int32_t>(SizeChangeReason::SNAPSHOT_ROTATION)));
+    napi_set_named_property(env, objValue, "SCENE_WITH_ANIMATION", CreateJsValue(env,
+        static_cast<int32_t>(SizeChangeReason::SCENE_WITH_ANIMATION)));
     napi_set_named_property(env, objValue, "END", CreateJsValue(env,
         static_cast<int32_t>(SizeChangeReason::END)));
 
@@ -2058,6 +2188,8 @@ napi_value CreateJsSessionEventParam(napi_env env, const SessionEventParam& para
     napi_set_named_property(env, objValue, "sessionHeight", CreateJsValue(env, param.sessionHeight_));
     napi_set_named_property(env, objValue, "dragResizeType", CreateJsValue(env, param.dragResizeType));
     napi_set_named_property(env, objValue, "gravity", CreateJsValue(env, param.gravity));
+    napi_set_named_property(env, objValue, "waterfallResidentState", CreateJsValue(env, param.waterfallResidentState));
+    napi_set_named_property(env, objValue, "compatibleStyleMode", CreateJsValue(env, param.compatibleStyleMode));
     return objValue;
 }
 
@@ -2590,6 +2722,75 @@ napi_value CreateWindowAnchorType(napi_env env)
     return objValue;
 }
 
+napi_value CreatePixelUnitType(napi_env env)
+{
+    if (env == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Env is nullptr");
+        return nullptr;
+    }
+    napi_value objValue = nullptr;
+    napi_create_object(env, &objValue);
+    if (objValue == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to get object");
+        return NapiGetUndefined(env);
+    }
+    napi_set_named_property(env, objValue, "PX",
+        CreateJsValue(env, static_cast<uint32_t>(PixelUnit::PX)));
+    napi_set_named_property(env, objValue, "VP",
+        CreateJsValue(env, static_cast<uint32_t>(PixelUnit::VP)));
+    return objValue;
+}
+
+napi_value CreateWaterfallResidentState(napi_env env)
+{
+    if (env == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "env is nullptr");
+        return nullptr;
+    }
+    napi_value objValue = nullptr;
+    napi_create_object(env, &objValue);
+    if (objValue == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to create object");
+        return NapiGetUndefined(env);
+    }
+    napi_set_named_property(env, objValue, "UNCHANGED",
+        CreateJsValue(env, static_cast<uint32_t>(WaterfallResidentState::UNCHANGED)));
+    napi_set_named_property(env, objValue, "OPEN",
+        CreateJsValue(env, static_cast<uint32_t>(WaterfallResidentState::OPEN)));
+    napi_set_named_property(env, objValue, "CLOSE",
+        CreateJsValue(env, static_cast<uint32_t>(WaterfallResidentState::CLOSE)));
+    napi_set_named_property(env, objValue, "CANCEL",
+        CreateJsValue(env, static_cast<uint32_t>(WaterfallResidentState::CANCEL)));
+    return objValue;
+}
+
+napi_value CreateCompatibleStyleMode(napi_env env)
+{
+    if (env == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "env is nullptr");
+        return nullptr;
+    }
+    napi_value objValue = nullptr;
+    napi_create_object(env, &objValue);
+    if (objValue == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to create object");
+        return NapiGetUndefined(env);
+    }
+    napi_set_named_property(env, objValue, "INVALID_VALUE",
+        CreateJsValue(env, static_cast<uint32_t>(CompatibleStyleMode::INVALID_VALUE)));
+    napi_set_named_property(env, objValue, "LANDSCAPE_DEFAULT",
+        CreateJsValue(env, static_cast<uint32_t>(CompatibleStyleMode::LANDSCAPE_DEFAULT)));
+    napi_set_named_property(env, objValue, "LANDSCAPE_18_9",
+        CreateJsValue(env, static_cast<uint32_t>(CompatibleStyleMode::LANDSCAPE_18_9)));
+    napi_set_named_property(env, objValue, "LANDSCAPE_1_1",
+        CreateJsValue(env, static_cast<uint32_t>(CompatibleStyleMode::LANDSCAPE_1_1)));
+    napi_set_named_property(env, objValue, "LANDSCAPE_2_3",
+        CreateJsValue(env, static_cast<uint32_t>(CompatibleStyleMode::LANDSCAPE_2_3)));
+    napi_set_named_property(env, objValue, "LANDSCAPE_SPLIT",
+        CreateJsValue(env, static_cast<uint32_t>(CompatibleStyleMode::LANDSCAPE_SPLIT)));
+    return objValue;
+}
+ 
 MainThreadScheduler::MainThreadScheduler(napi_env env)
     : env_(env)
 {
@@ -2636,5 +2837,53 @@ void MainThreadScheduler::RemoveMainThreadTaskByName(const std::string taskName)
     if (handler_ && !handler_->GetEventRunner()->IsCurrentRunnerThread()) {
         handler_->RemoveTask("wms:" + taskName);
     }
+}
+
+bool convertAnimConfigFromJs(napi_env env, napi_value jsObject, SceneAnimationConfig& config)
+{
+    napi_value jsDelay = nullptr;
+    napi_get_named_property(env, jsObject, "delay", &jsDelay);
+    napi_value jsDuration = nullptr;
+    napi_get_named_property(env, jsObject, "duration", &jsDuration);
+    napi_value jsAnimationCurve = nullptr;
+    napi_get_named_property(env, jsObject, "curve", &jsAnimationCurve);
+    napi_value jsParams = nullptr;
+    napi_get_named_property(env, jsObject, "param", &jsParams);
+    int32_t delay = 0;
+    int32_t duration = 0;
+    WindowAnimationCurve curve = WindowAnimationCurve::LINEAR;
+    if (GetType(env, jsDelay) != napi_undefined && !ConvertFromJsValue(env, jsDelay, delay)) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Failed to convert parameter to delay");
+        return false;
+    }
+    config.animationDelay_ = delay > 0 ? delay : 0;
+    if (GetType(env, jsDuration) != napi_undefined && !ConvertFromJsValue(env, jsDuration, duration)) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Failed to convert parameter to duration");
+        return false;
+    }
+    config.animationDuration_ = duration > 0 ? duration : 0;
+    if (GetType(env, jsAnimationCurve) != napi_undefined && !ConvertFromJsValue(env, jsAnimationCurve, curve)) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Failed to convert parameter to curve");
+        return false;
+    }
+    config.animationCurve_ = static_cast<WindowAnimationCurve>(curve);
+    if (jsParams != nullptr && GetType(env, jsParams) != napi_undefined) {
+        bool isArray = false;
+        if (napi_is_array(env, jsParams, &isArray) != napi_ok || !isArray) {
+            TLOGE(WmsLogTag::WMS_ANIMATION, "Params is not array");
+            return false;
+        }
+        for (uint32_t i = 0; i < ANIMATION_PARAM_SIZE; ++i) {
+            napi_value element = nullptr;
+            double paramValue = 0.0;
+            if (napi_get_element(env, jsParams, i, &element) == napi_ok &&
+                napi_get_value_double(env, element, &paramValue) == napi_ok && paramValue >= 0) {
+                config.animationParam_[i] = static_cast<float>(paramValue);
+            } else {
+                config.animationParam_[i] = static_cast<float>(paramValue);
+            }
+        }
+    }
+    return true;
 }
 } // namespace OHOS::Rosen

@@ -36,6 +36,7 @@ namespace OHOS::Rosen {
 namespace {
     constexpr float MOVE_DRAG_POSITION_Z = 100.5f;
     constexpr int32_t INSERT_TO_THE_END = -1;
+    const std::string COOPERATION_DISPLAY_NAME = "Cooperation";
 }
 KeyboardSession::KeyboardSession(const SessionInfo& info, const sptr<SpecificSessionCallback>& specificCallback,
     const sptr<KeyboardSessionCallback>& keyboardCallback)
@@ -101,11 +102,17 @@ WSError KeyboardSession::Show(sptr<WindowSessionProperty> property)
         if (session->GetKeyboardGravity() == SessionGravity::SESSION_GRAVITY_BOTTOM) {
             session->NotifySystemKeyboardAvoidChange(SystemKeyboardAvoidChangeReason::KEYBOARD_SHOW);
         }
-        session->GetSessionProperty()->SetKeyboardEffectOption(property->GetKeyboardEffectOption());
-        session->UseFocusIdIfCallingSessionIdInvalid();
+        const auto targetDisplayId = property->GetDisplayId();
+        auto sessionProperty = session->GetSessionProperty();
+        sessionProperty->SetKeyboardEffectOption(property->GetKeyboardEffectOption());
+        sessionProperty->SetDisplayId(targetDisplayId);
+        session->UseFocusIdIfCallingSessionIdInvalid(property->GetCallingSessionId());
         TLOGNI(WmsLogTag::WMS_KEYBOARD,
-            "Show keyboard session, id: %{public}d, calling id: %{public}d, effectOption: %{public}s",
-            session->GetPersistentId(), session->GetCallingSessionId(),
+            "Show keyboard session, id: %{public}d, calling id: %{public}d, targetDisplayId: %{public}" PRIu64 ", "
+            "effectOption: %{public}s",
+            session->GetPersistentId(),
+            session->GetCallingSessionId(),
+            targetDisplayId,
             property->GetKeyboardEffectOption().ToString().c_str());
         return session->SceneSession::Foreground(property);
     }, "Show");
@@ -160,15 +167,15 @@ WSError KeyboardSession::Disconnect(bool isFromClient, const std::string& identi
         }
         TLOGI(WmsLogTag::WMS_KEYBOARD, "Disconnect keyboard session, id: %{public}d, isFromClient: %{public}d",
             session->GetPersistentId(), isFromClient);
+        if (session->keyboardPanelSession_) {
+            std::vector<Rect> keyboardPanelHotAreas;
+            session->keyboardPanelSession_->GetSessionProperty()->SetTouchHotAreas(keyboardPanelHotAreas);
+        }
         session->SceneSession::Disconnect(isFromClient);
         WSRect rect = {0, 0, 0, 0};
         session->NotifyKeyboardPanelInfoChange(rect, false);
         !session->IsSystemKeyboard() ? session->RestoreCallingSession(session->GetCallingSessionId(), nullptr) :
             session->NotifySystemKeyboardAvoidChange(SystemKeyboardAvoidChangeReason::KEYBOARD_DISCONNECT);
-        auto sessionProperty = session->GetSessionProperty();
-        if (sessionProperty) {
-            sessionProperty->SetCallingSessionId(INVALID_WINDOW_ID);
-        }
         return WSError::WS_OK;
     }, "Disconnect");
     return WSError::WS_OK;
@@ -225,12 +232,11 @@ void KeyboardSession::SetCallingSessionId(uint32_t callingSessionId)
         }
         session->GetSessionProperty()->SetCallingSessionId(callingSessionId);
 
-        if (session->keyboardCallback_ == nullptr ||
-            session->keyboardCallback_->onCallingSessionIdChange == nullptr) {
+        if (session->callingSessionIdChangeFunc_ == nullptr) {
             TLOGE(WmsLogTag::WMS_KEYBOARD, "KeyboardCallback_, callingSessionId: %{public}d", callingSessionId);
             return;
         }
-        session->keyboardCallback_->onCallingSessionIdChange(callingSessionId);
+        session->callingSessionIdChangeFunc_(callingSessionId);
     }, "SetCallingSessionId");
     return;
 }
@@ -243,6 +249,19 @@ uint32_t KeyboardSession::GetCallingSessionId()
         return INVALID_SESSION_ID;
     }
     return sessionProperty->GetCallingSessionId();
+}
+
+bool KeyboardSession::isNeedProcessKeyboardOccupiedAreaInfo(
+    const KeyboardLayoutParams& lastParams, const KeyboardLayoutParams& params)
+{
+    bool isKeyboardRectsChanged = (
+        lastParams.LandscapeKeyboardRect_ != params.LandscapeKeyboardRect_ ||
+        lastParams.PortraitKeyboardRect_ != params.PortraitKeyboardRect_ ||
+        lastParams.LandscapePanelRect_ != params.LandscapePanelRect_ ||
+        lastParams.PortraitPanelRect_ != params.PortraitPanelRect_);
+    
+    return IsSessionForeground() && lastParams != params && !isKeyboardRectsChanged &&
+        lastParams.isValidAvoidHeight() && params.isValidAvoidHeight();
 }
 
 WSError KeyboardSession::AdjustKeyboardLayout(const KeyboardLayoutParams& params)
@@ -267,10 +286,8 @@ WSError KeyboardSession::AdjustKeyboardLayout(const KeyboardLayoutParams& params
             }
             session->SetWindowAnimationFlag(true);
         }
-        // avoidHeight is set, notify avoidArea in case ui params don't flush
-        if (lastParams != params && session->IsSessionForeground() && params.landscapeAvoidHeight_ >= 0 &&
-            params.portraitAvoidHeight_ >= 0 && lastParams.landscapeAvoidHeight_ >= 0 &&
-            lastParams.portraitAvoidHeight_ >= 0) {
+        // avoidHeight is set and keyboardLayourParams is not changed, notify avoidArea in case ui params don't flush
+        if (session->isNeedProcessKeyboardOccupiedAreaInfo(lastParams, params)) {
             TLOGI(WmsLogTag::WMS_KEYBOARD, "Keyboard avoidHeight is set, id: %{public}d",
                 session->GetCallingSessionId());
             session->ProcessKeyboardOccupiedAreaInfo(session->GetCallingSessionId(), true, false);
@@ -282,11 +299,11 @@ WSError KeyboardSession::AdjustKeyboardLayout(const KeyboardLayoutParams& params
         TLOGNI(WmsLogTag::WMS_KEYBOARD, "Adjust keyboard layout, keyboardId: %{public}d, gravity: %{public}u, "
             "landscapeAvoidHeight: %{public}d, portraitAvoidHeight: %{public}d, "
             "Landscape: %{public}s, Portrait: %{public}s, LandscapePanel: %{public}s, "
-            "PortraitPanel: %{public}s, request: %{public}s", session->GetPersistentId(),
+            "PortraitPanel: %{public}s, dispId: %{public}" PRIu64, session->GetPersistentId(),
             static_cast<uint32_t>(params.gravity_), params.landscapeAvoidHeight_, params.portraitAvoidHeight_,
             params.LandscapeKeyboardRect_.ToString().c_str(), params.PortraitKeyboardRect_.ToString().c_str(),
             params.LandscapePanelRect_.ToString().c_str(), params.PortraitPanelRect_.ToString().c_str(),
-            session->GetSessionRequestRect().ToString().c_str());
+            params.displayId_);
         return WSError::WS_OK;
     }, "AdjustKeyboardLayout");
     return WSError::WS_OK;
@@ -598,10 +615,9 @@ void KeyboardSession::RestoreCallingSession(uint32_t callingId, const std::share
     callingSession->SetOriPosYBeforeRaisedByKeyboard(0); // 0: default value
 }
 
-void KeyboardSession::NotifySessionRectChange(const WSRect& rect,
-    SizeChangeReason reason, DisplayId displayId, const RectAnimationConfig& rectAnimationConfig)
+void KeyboardSession::HandleKeyboardMoveDragEnd(const WSRect& rect, SizeChangeReason reason, DisplayId displayId)
 {
-    PostTask([weakThis = wptr(this), rect, reason, displayId, rectAnimationConfig, where = __func__] {
+    PostTask([weakThis = wptr(this), rect, reason, displayId, where = __func__] {
         auto session = weakThis.promote();
         if (session == nullptr) {
             TLOGNE(WmsLogTag::WMS_KEYBOARD, "%{public}s session is null", where);
@@ -643,20 +659,25 @@ void KeyboardSession::NotifySessionRectChange(const WSRect& rect,
 }
 
 // Use focused session id when calling session id is invalid.
-void KeyboardSession::UseFocusIdIfCallingSessionIdInvalid()
+void KeyboardSession::UseFocusIdIfCallingSessionIdInvalid(uint32_t callingSessionId)
 {
-    if (GetSceneSession(GetCallingSessionId()) != nullptr) {
-        return;
+    const auto focusedSessionId = static_cast<uint32_t>(GetFocusedSessionId());
+    if (const auto callingSession = GetSceneSession(callingSessionId)) {
+        GetSessionProperty()->SetCallingSessionId(callingSessionId);
+        // callingSession 合法时，并且当下面两个条件同时满足时；替换 callingSessionId 为 focusedSessionId
+        if (!(GetDisplayId() != callingSession->GetDisplayId() && callingSessionId != focusedSessionId)) {
+            // 有条件不满足，保持 callingSessionId 不变，直接返回
+            TLOGI(WmsLogTag::WMS_KEYBOARD, "continue using callingSession id: %{public}d", callingSessionId);
+            return;
+        }
     }
-    uint32_t focusedSessionId = static_cast<uint32_t>(GetFocusedSessionId());
+
+    // 进行替换
     if (GetSceneSession(focusedSessionId) == nullptr) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "Focused session is null, id: %{public}d", focusedSessionId);
     } else {
         TLOGI(WmsLogTag::WMS_KEYBOARD, "Using focusedSession id: %{public}d", focusedSessionId);
         GetSessionProperty()->SetCallingSessionId(focusedSessionId);
-        if (keyboardCallback_ != nullptr && keyboardCallback_->onCallingSessionIdChange != nullptr) {
-            keyboardCallback_->onCallingSessionIdChange(focusedSessionId);
-        }
     }
 }
 
@@ -697,7 +718,10 @@ void KeyboardSession::OpenKeyboardSyncTransaction()
         }
         TLOGNI(WmsLogTag::WMS_KEYBOARD, "Open keyboard sync");
         session->isKeyboardSyncTransactionOpen_ = true;
-        RSSyncTransactionAdapter::OpenSyncTransaction(session->GetRSUIContext(), session->GetEventHandler());
+        auto transactionController = RSSyncTransactionController::GetInstance();
+        if (transactionController) {
+            transactionController->OpenSyncTransaction(session->GetEventHandler());
+        }
         session->PostKeyboardAnimationSyncTimeoutTask();
         return WSError::WS_OK;
     };
@@ -773,14 +797,18 @@ void KeyboardSession::CloseRSTransaction()
         TLOGI(WmsLogTag::WMS_KEYBOARD, "cancelled");
         handler->RemoveTask(KEYBOARD_ANIM_SYNC_EVENT_NAME);
     }
-    RSSyncTransactionAdapter::CloseSyncTransaction(GetRSUIContext(), handler);
+    auto transactionController = RSSyncTransactionController::GetInstance();
+    if (transactionController) {
+        transactionController->CloseSyncTransaction(GetEventHandler());
+    }
 }
 
 std::shared_ptr<RSTransaction> KeyboardSession::GetRSTransaction()
 {
+    auto transactionController = RSSyncTransactionController::GetInstance();
     std::shared_ptr<RSTransaction> rsTransaction = nullptr;
-    if (isKeyboardSyncTransactionOpen_) {
-        rsTransaction = RSSyncTransactionAdapter::GetRSTransaction(GetRSUIContext());
+    if (transactionController) {
+        rsTransaction = transactionController->GetRSTransaction();
     }
     return rsTransaction;
 }
@@ -1102,6 +1130,7 @@ void KeyboardSession::CalculateOccupiedAreaAfterUIRefresh()
         static_cast<uint32_t>(SessionUIDirtyFlag::NONE) ||
         (keyboardDirtyFlags & static_cast<uint32_t>(SessionUIDirtyFlag::RECT)) !=
         static_cast<uint32_t>(SessionUIDirtyFlag::NONE) || stateChanged_) {
+        HandleLayoutAvoidAreaUpdate(AvoidAreaType::TYPE_KEYBOARD);
         TLOGD(WmsLogTag::WMS_KEYBOARD, "Keyboard panel rect has changed");
         needRecalculateOccupiedArea = true;
     }
@@ -1136,7 +1165,31 @@ WMError KeyboardSession::HandleActionUpdateKeyboardTouchHotArea(const sptr<Windo
     if (GetWindowType() != WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT) {
         return WMError::WM_ERROR_INVALID_TYPE;
     }
-    auto displayId = GetSessionProperty()->GetDisplayId();
+    auto sessionProperty = GetSessionProperty();
+    KeyboardTouchHotAreas keyboardTouchHotAreas = property->GetKeyboardTouchHotAreas();
+    auto displayId = (keyboardTouchHotAreas.displayId_ == DISPLAY_ID_INVALID) ?
+        sessionProperty->GetDisplayId() : keyboardTouchHotAreas.displayId_;
+    bool isLandscape = false;
+    WMError ret = IsLandscape(displayId, isLandscape);
+    if (ret != WMError::WM_OK) {
+        return ret;
+    }
+    std::vector<Rect>& keyboardHotAreas = isLandscape ?
+        keyboardTouchHotAreas.landscapeKeyboardHotAreas_ : keyboardTouchHotAreas.portraitKeyboardHotAreas_;
+    std::vector<Rect>& panelHotAreas = isLandscape ?
+        keyboardTouchHotAreas.landscapePanelHotAreas_ : keyboardTouchHotAreas.portraitPanelHotAreas_;
+    if (keyboardTouchHotAreas != sessionProperty->GetKeyboardTouchHotAreas()) {
+        PrintRectsInfo(keyboardHotAreas, "keyboardHotAreas");
+        PrintRectsInfo(panelHotAreas, "panelHotAreas");
+    }
+    sessionProperty->SetTouchHotAreas(keyboardHotAreas);
+    keyboardPanelSession_->GetSessionProperty()->SetTouchHotAreas(panelHotAreas);
+    sessionProperty->SetKeyboardTouchHotAreas(keyboardTouchHotAreas);
+    return WMError::WM_OK;
+}
+
+WMError KeyboardSession::IsLandscape(uint64_t displayId, bool& isLandscape)
+{
     ScreenProperty screenProperty;
     std::map<ScreenId, ScreenProperty> screensProperties =
         ScreenSessionManagerClient::GetInstance().GetAllScreensProperties();
@@ -1148,13 +1201,17 @@ WMError KeyboardSession::HandleActionUpdateKeyboardTouchHotArea(const sptr<Windo
             ",invalid displayId: %{public}" PRIu64"", screenId, displayId);
         if (screensProperties.find(screenId) != screensProperties.end()) {
             screenProperty = screensProperties[screenId];
+            displayId = screenId;
         } else {
             TLOGE(WmsLogTag::WMS_KEYBOARD, "invalid screen id: %{public}" PRIu64, screenId);
             return WMError::WM_ERROR_INVALID_DISPLAY;
         }
     }
-    bool isLandscape = screenProperty.GetBounds().rect_.GetWidth() > screenProperty.GetBounds().rect_.GetHeight();
-    if (screenProperty.GetBounds().rect_.GetWidth() == screenProperty.GetBounds().rect_.GetHeight()) {
+    auto displayRect = screenProperty.GetBounds().rect_;
+    int32_t displayWidth = displayRect.GetWidth();
+    int32_t displayHeight = displayRect.GetHeight();
+    isLandscape = displayWidth > displayHeight;
+    if (displayWidth == displayHeight) {
         DisplayOrientation orientation = screenProperty.GetDisplayOrientation();
         if (orientation == DisplayOrientation::UNKNOWN) {
             TLOGW(WmsLogTag::WMS_KEYBOARD, "Display orientation is UNKNOWN");
@@ -1162,20 +1219,20 @@ WMError KeyboardSession::HandleActionUpdateKeyboardTouchHotArea(const sptr<Windo
         isLandscape = (orientation == DisplayOrientation::LANDSCAPE ||
             orientation == DisplayOrientation::LANDSCAPE_INVERTED);
     }
-    if (isLandscape) {
-        GetSessionProperty()->SetTouchHotAreas(property->GetKeyboardTouchHotAreas().landscapeKeyboardHotAreas_);
-        keyboardPanelSession_->GetSessionProperty()->SetTouchHotAreas(
-            property->GetKeyboardTouchHotAreas().landscapePanelHotAreas_);
-    } else {
-        GetSessionProperty()->SetTouchHotAreas(property->GetKeyboardTouchHotAreas().portraitKeyboardHotAreas_);
-        keyboardPanelSession_->GetSessionProperty()->SetTouchHotAreas(
-            property->GetKeyboardTouchHotAreas().portraitPanelHotAreas_);
-    }
-    GetSessionProperty()->SetKeyboardTouchHotAreas(property->GetKeyboardTouchHotAreas());
-    if (specificCallback_ != nullptr && specificCallback_->onWindowInfoUpdate_ != nullptr) {
-        TLOGD(WmsLogTag::WMS_ATTRIBUTE, "id=%{public}d", GetPersistentId());
-        specificCallback_->onWindowInfoUpdate_(GetPersistentId(), WindowUpdateType::WINDOW_UPDATE_PROPERTY);
-    }
+    auto display = DisplayManager::GetInstance().GetDisplayById(displayId);
+    std::string dispName = (display != nullptr) ? display->GetName() : "UNKNOWN";
+    isLandscape = isLandscape || (dispName == COOPERATION_DISPLAY_NAME);
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "s-displayInfo: %{public}" PRIu64 ", %{public}d|%{public}d|%{public}d|%{public}s",
+        displayId, displayWidth, displayHeight, isLandscape, dispName.c_str());
     return WMError::WM_OK;
+}
+
+void KeyboardSession::PrintRectsInfo(const std::vector<Rect>& rects, const std::string& infoTag)
+{
+    std::ostringstream oss;
+    for (const auto& rect : rects) {
+        oss << "[" << rect.posX_ << "," << rect.posY_ << "," << rect.width_ << "," << rect.height_ << "]";
+    }
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "%{public}s: %{public}s", infoTag.c_str(), oss.str().c_str());
 }
 } // namespace OHOS::Rosen

@@ -19,7 +19,7 @@
 #include <map>
 
 #include <iremote_stub.h>
-#include <ui/rs_canvas_node.h>
+#include <feature/window_keyframe/rs_window_keyframe_node.h>
 
 #include "session/container/include/zidl/session_stage_interface.h"
 
@@ -67,6 +67,7 @@ private:
     int HandleUpdateTitleInTargetPos(MessageParcel& data, MessageParcel& reply);
     int HandleNotifyDensityFollowHost(MessageParcel& data, MessageParcel& reply);
     int HandleNotifyWindowVisibilityChange(MessageParcel& data, MessageParcel& reply);
+    int HandleNotifyWindowOcclusionState(MessageParcel& data, MessageParcel& reply);
     int HandleNotifyTransformChange(MessageParcel& data, MessageParcel& reply);
     int HandleNotifySingleHandTransformChange(MessageParcel& data, MessageParcel& reply);
     int HandleNotifyDialogStateChange(MessageParcel& data, MessageParcel& reply);
@@ -80,11 +81,12 @@ private:
     int HandlePcAppInPadNormalClose(MessageParcel& data, MessageParcel& reply);
     int HandleNotifyCompatibleModePropertyChange(MessageParcel& data, MessageParcel& reply);
     int HandleSetUniqueVirtualPixelRatio(MessageParcel& data, MessageParcel& reply);
+    int HandleUpdateAnimationSpeed(MessageParcel& data, MessageParcel& reply);
     int HandleNotifySessionFullScreen(MessageParcel& data, MessageParcel& reply);
     int HandleNotifyDumpInfo(MessageParcel& data, MessageParcel& reply);
     int HandleExtensionHostData(MessageParcel& data, MessageParcel& reply, MessageOption& option);
-    int HandleLinkKeyFrameCanvasNode(MessageParcel& data, MessageParcel& reply);
-    int HandleSetKeyFramePolicy(MessageParcel& data, MessageParcel& reply);
+    int HandleLinkKeyFrameNode(MessageParcel& data, MessageParcel& reply);
+    int HandleSetStageKeyFramePolicy(MessageParcel& data, MessageParcel& reply);
     int HandleSetDragActivated(MessageParcel& data, MessageParcel& reply);
     int HandleSetSplitButtonVisible(MessageParcel& data, MessageParcel& reply);
     int HandleSetEnableDragBySystem(MessageParcel& data, MessageParcel& reply);
@@ -94,7 +96,9 @@ private:
     int HandleNotifyHighlightChange(MessageParcel& data, MessageParcel& reply);
     int HandleNotifyWindowCrossAxisChange(MessageParcel& data, MessageParcel& reply);
     int HandleNotifyPipSizeChange(MessageParcel& data, MessageParcel& reply);
+    int HandleNotifyPiPActiveStatusChange(MessageParcel& data, MessageParcel& reply);
     int HandleNotifyRotationProperty(MessageParcel& data, MessageParcel& reply);
+    int HandleNotifyPageRotationIsIgnored(MessageParcel& data, MessageParcel& reply);
     int HandleNotifyWindowAttachStateChange(MessageParcel& data, MessageParcel& reply);
     int HandleNotifyKeyboardAnimationCompleted(MessageParcel& data, MessageParcel& reply);
     int HandleNotifyKeyboardAnimationWillBegin(MessageParcel& data, MessageParcel& reply);

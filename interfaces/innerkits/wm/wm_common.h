@@ -62,6 +62,7 @@ constexpr uint32_t MAX_SIZE_PIP_CONTROL_GROUP = 8;
 constexpr uint32_t MAX_SIZE_PIP_CONTROL = 9;
 constexpr int32_t SPECIFIC_ZINDEX_INVALID = -1;
 constexpr double POS_ZERO = 0.001f;
+constexpr uint32_t SUPPORT_ROTATION_SIZE = 4;
 /*
  * PC Window Sidebar Blur
  */
@@ -94,7 +95,7 @@ constexpr float COMPACT_NORMAL_SCALE = 1.0f;
 /*
  * Window outline
  */
-constexpr uint32_t OUTLINE_COLOR_DEFAULT = 0xff64bb5c; // Default color, ARGB formate.
+constexpr uint32_t OUTLINE_COLOR_DEFAULT = 0xff64bb5c; // Default color, ARGB format.
 constexpr uint32_t OUTLINE_WIDTH_MIN = 1; // vp
 constexpr uint32_t OUTLINE_WIDTH_DEFAULT = 4; // vp
 constexpr uint32_t OUTLINE_WIDTH_MAX = 8; // vp
@@ -107,6 +108,31 @@ constexpr uint32_t OUTLINE_COLOR_OPAQUE = 0xff; // Color opaque byte.
  */
 constexpr uint32_t MAX_SUB_WINDOW_LEVEL = 10;
 }
+
+/**
+ * @brief Enumerates type of window manager agent.
+ */
+enum class WindowManagerAgentType : uint32_t {
+    WINDOW_MANAGER_AGENT_TYPE_FOCUS,
+    WINDOW_MANAGER_AGENT_TYPE_SYSTEM_BAR,
+    WINDOW_MANAGER_AGENT_TYPE_WINDOW_UPDATE,
+    WINDOW_MANAGER_AGENT_TYPE_WINDOW_VISIBILITY,
+    WINDOW_MANAGER_AGENT_TYPE_WINDOW_DRAWING_STATE,
+    WINDOW_MANAGER_AGENT_TYPE_CAMERA_FLOAT,
+    WINDOW_MANAGER_AGENT_TYPE_WATER_MARK_FLAG,
+    WINDOW_MANAGER_AGENT_TYPE_VISIBLE_WINDOW_NUM = 7,
+    WINDOW_MANAGER_AGENT_TYPE_GESTURE_NAVIGATION_ENABLED,
+    WINDOW_MANAGER_AGENT_TYPE_CAMERA_WINDOW,
+    WINDOW_MANAGER_AGENT_TYPE_WINDOW_MODE,
+    WINDOW_MANAGER_AGENT_TYPE_WINDOW_STYLE,
+    WINDOW_MANAGER_AGENT_TYPE_WINDOW_PID_VISIBILITY,
+    WINDOW_MANAGER_AGENT_TYPE_PIP,
+    WINDOW_MANAGER_AGENT_TYPE_CALLING_DISPLAY,
+    WINDOW_MANAGER_AGENT_TYPE_PROPERTY,
+    WINDOW_MANAGER_AGENT_STATUS_BAR_PROPERTY,
+    WINDOW_MANAGER_AGENT_SUPPORT_ROTATION,
+    WINDOW_MANAGER_AGENT_TYPE_END,
+};
 
 /**
  * @brief Enumerates type of window.
@@ -187,6 +213,16 @@ enum class WindowType : uint32_t {
     SYSTEM_WINDOW_END = SYSTEM_SUB_WINDOW_END,
 
     WINDOW_TYPE_UI_EXTENSION = 3000
+};
+ 
+/**
+ * @struct RealTimeSwitchInfo.
+ *
+ * @brief the information for compatible mode App when switching window style in real time.
+ */
+struct RealTimeSwitchInfo {
+    bool isNeedChange_{false};
+    uint32_t showTypes_{0};
 };
 
 /**
@@ -375,6 +411,7 @@ enum class WMError : int32_t {
     WM_ERROR_FB_RESTORE_MAIN_WINDOW_FAILED,
     WM_ERROR_FB_UPDATE_TEMPLATE_TYPE_DENIED,
     WM_ERROR_FB_UPDATE_STATIC_TEMPLATE_DENIED,
+    WM_ERROR_INVALID_WINDOW_TYPE,
 };
 
 /**
@@ -414,6 +451,7 @@ enum class WmErrorCode : int32_t {
     WM_ERROR_FB_RESTORE_MAIN_WINDOW_FAILED = 1300026,
     WM_ERROR_FB_UPDATE_TEMPLATE_TYPE_DENIED = 1300027,
     WM_ERROR_FB_UPDATE_STATIC_TEMPLATE_DENIED = 1300028,
+    WM_ERROR_INVALID_WINDOW_TYPE = 1300029,
 };
 
 /**
@@ -574,6 +612,7 @@ enum class WindowSizeChangeReason : uint32_t {
     SCREEN_RELATIVE_POSITION_CHANGE,
     ROOT_SCENE_CHANGE,
     SNAPSHOT_ROTATION = 37,
+    SCENE_WITH_ANIMATION,
     FULL_SCREEN_IN_FORCE_SPLIT,
     END,
 };
@@ -1548,6 +1587,50 @@ struct ExceptionInfo : public Parcelable {
 };
 
 /**
+ * @struct FrameMetrics
+ *
+ * @brief frame metrics info.
+ */
+struct FrameMetrics : public Parcelable {
+    bool firstDrawFrame_ = false;
+    uint64_t inputHandlingDuration_ = 0;
+    uint64_t layoutMeasureDuration_ = 0;
+    uint64_t vsyncTimestamp_ = 0;
+
+    /**
+     * @brief Marshalling FrameMetrics.
+     *
+     * @param parcel Package of FrameMetrics.
+     * @return True means marshall success, false means marshall failed.
+     */
+    bool Marshalling(Parcel& parcel) const override
+    {
+        return parcel.WriteBool(firstDrawFrame_) &&
+               parcel.WriteUint64(inputHandlingDuration_) &&
+               parcel.WriteUint64(layoutMeasureDuration_) &&
+               parcel.WriteUint64(vsyncTimestamp_);
+    }
+
+    /**
+     * @brief Unmarshalling FrameMetrics.
+     *
+     * @param parcel Package of FrameMetrics.
+     * @return FrameMetrics object.
+     */
+    static FrameMetrics* Unmarshalling(Parcel& parcel)
+    {
+        auto info = std::make_unique<FrameMetrics>();
+        if (!parcel.ReadBool(info->firstDrawFrame_) ||
+            !parcel.ReadUint64(info->inputHandlingDuration_) ||
+            !parcel.ReadUint64(info->layoutMeasureDuration_) ||
+            !parcel.ReadUint64(info->vsyncTimestamp_)) {
+            return nullptr;
+        }
+        return info.release();
+    }
+};
+
+/**
  * @brief Enumerates window update type.
  */
 enum class WindowUpdateType : int32_t {
@@ -1670,6 +1753,7 @@ struct PiPTemplateInfo : public Parcelable {
     std::vector<PiPControlStatusInfo> pipControlStatusInfoList;
     std::vector<PiPControlEnableInfo> pipControlEnableInfoList;
     uint32_t defaultWindowSizeType{0};
+    bool cornerAdsorptionEnabled{true};
 
     PiPTemplateInfo() {}
 
@@ -1702,6 +1786,9 @@ struct PiPTemplateInfo : public Parcelable {
             }
         }
         if (!parcel.WriteUint32(defaultWindowSizeType)) {
+            return false;
+        }
+        if (!parcel.WriteBool(cornerAdsorptionEnabled)) {
             return false;
         }
         return true;
@@ -1749,6 +1836,10 @@ struct PiPTemplateInfo : public Parcelable {
             pipTemplateInfo->pipControlEnableInfoList.emplace_back(info);
         }
         if (!parcel.ReadUint32(pipTemplateInfo->defaultWindowSizeType)) {
+            delete pipTemplateInfo;
+            return nullptr;
+        }
+        if (!parcel.ReadBool(pipTemplateInfo->cornerAdsorptionEnabled)) {
             delete pipTemplateInfo;
             return nullptr;
         }
@@ -1803,6 +1894,14 @@ struct VsyncCallback {
     OnCallback onCallback;
 };
 
+/**
+ * @brief Enumerates window size unit type.
+ */
+enum class PixelUnit : uint32_t {
+    PX = 0, // Physical pixel
+    VP = 1, // Virtual pixel
+};
+
 struct WindowLimits {
     uint32_t maxWidth_ = static_cast<uint32_t>(INT32_MAX); // The width and height are no larger than INT32_MAX.
     uint32_t maxHeight_ = static_cast<uint32_t>(INT32_MAX);
@@ -1811,6 +1910,7 @@ struct WindowLimits {
     float maxRatio_ = FLT_MAX;
     float minRatio_ = 0.0f;
     float vpRatio_ = 1.0f;
+    PixelUnit pixelUnit_ = PixelUnit::PX;
 
     WindowLimits() {}
     WindowLimits(uint32_t maxWidth, uint32_t maxHeight, uint32_t minWidth, uint32_t minHeight, float maxRatio,
@@ -1819,6 +1919,10 @@ struct WindowLimits {
     WindowLimits(uint32_t maxWidth, uint32_t maxHeight, uint32_t minWidth, uint32_t minHeight, float maxRatio,
         float minRatio, float vpRatio) : maxWidth_(maxWidth), maxHeight_(maxHeight), minWidth_(minWidth),
         minHeight_(minHeight), maxRatio_(maxRatio), minRatio_(minRatio), vpRatio_(vpRatio) {}
+    WindowLimits(uint32_t maxWidth, uint32_t maxHeight, uint32_t minWidth, uint32_t minHeight, float maxRatio,
+        float minRatio, float vpRatio, PixelUnit pixelUnit) : maxWidth_(maxWidth), maxHeight_(maxHeight),
+        minWidth_(minWidth), minHeight_(minHeight), maxRatio_(maxRatio), minRatio_(minRatio), vpRatio_(vpRatio),
+        pixelUnit_(pixelUnit) {}
 
     void Clip(uint32_t clipWidth, uint32_t clipHeight)
     {
@@ -1854,13 +1958,27 @@ struct WindowLimits {
         return minWidth_ <= maxWidth_ && minHeight_ <= maxHeight_;
     }
 
+    static const WindowLimits DEFAULT_VP_LIMITS()
+    {
+        return {
+            static_cast<uint32_t>(INT32_MAX),  // maxWidth
+            static_cast<uint32_t>(INT32_MAX),  // maxHeight
+            1,                                 // minWidth
+            1,                                 // minHeight
+            FLT_MAX,                           // maxRatio
+            0.0f,                              // minRatio
+            1.0f,                              // vpRatio
+            PixelUnit::VP                      // pixelUnit
+        };
+    }
+
     std::string ToString() const
     {
         constexpr int precision = 6;
         std::ostringstream oss;
         oss << "[" << maxWidth_ << " " << maxHeight_ << " " << minWidth_ << " " << minHeight_
             << " " << std::fixed << std::setprecision(precision) << maxRatio_ << " " << minRatio_
-            << " " << vpRatio_ << "]";
+            << " " << vpRatio_ << " " << static_cast<uint32_t>(pixelUnit_) << "]";
         return oss.str();
     }
 };
@@ -2461,6 +2579,11 @@ struct KeyboardLayoutParams : public Parcelable {
         return LandscapeKeyboardRect_.IsUninitializedRect() && PortraitKeyboardRect_.IsUninitializedRect() &&
                LandscapePanelRect_.IsUninitializedRect() && PortraitPanelRect_.IsUninitializedRect();
     }
+    
+    bool isValidAvoidHeight() const
+    {
+        return landscapeAvoidHeight_ >= 0 && portraitAvoidHeight_ >= 0;
+    }
 
     static inline bool WriteParcel(Parcel& parcel, const Rect& rect)
     {
@@ -2477,6 +2600,7 @@ struct KeyboardLayoutParams : public Parcelable {
     virtual bool Marshalling(Parcel& parcel) const override
     {
         return (parcel.WriteUint32(static_cast<uint32_t>(gravity_)) &&
+                parcel.WriteUint64(displayId_) &&
                 parcel.WriteInt32(landscapeAvoidHeight_) &&
                 parcel.WriteInt32(portraitAvoidHeight_) &&
                 WriteParcel(parcel, LandscapeKeyboardRect_) &&
@@ -2490,6 +2614,7 @@ struct KeyboardLayoutParams : public Parcelable {
         KeyboardLayoutParams* params = new KeyboardLayoutParams();
         uint32_t gravity;
         if (parcel.ReadUint32(gravity) &&
+            parcel.ReadUint64(params->displayId_) &&
             parcel.ReadInt32(params->landscapeAvoidHeight_) &&
             parcel.ReadInt32(params->portraitAvoidHeight_) &&
             ReadParcel(parcel, params->LandscapeKeyboardRect_) &&
@@ -2514,6 +2639,7 @@ struct KeyboardTouchHotAreas {
     std::vector<Rect> portraitKeyboardHotAreas_;
     std::vector<Rect> landscapePanelHotAreas_;
     std::vector<Rect> portraitPanelHotAreas_;
+    uint64_t displayId_ = DISPLAY_ID_INVALID;
 
     bool isKeyboardEmpty() const
     {
@@ -2523,6 +2649,20 @@ struct KeyboardTouchHotAreas {
     bool isPanelEmpty() const
     {
         return (landscapePanelHotAreas_.empty() || portraitPanelHotAreas_.empty());
+    }
+
+    bool operator==(const KeyboardTouchHotAreas& other) const
+    {
+        return (landscapeKeyboardHotAreas_ == other.landscapeKeyboardHotAreas_ &&
+                portraitKeyboardHotAreas_ == other.portraitKeyboardHotAreas_ &&
+                landscapePanelHotAreas_ == other.landscapePanelHotAreas_ &&
+                portraitPanelHotAreas_ == other.portraitPanelHotAreas_ &&
+                displayId_ == other.displayId_);
+    }
+
+    bool operator!=(const KeyboardTouchHotAreas& other) const
+    {
+        return !this->operator==(other);
     }
 };
 
@@ -2551,6 +2691,11 @@ struct KeyboardEffectOption : public Parcelable {
     KeyboardFlowLightMode flowLightMode_ = KeyboardFlowLightMode::NONE;
     KeyboardGradientMode gradientMode_ = KeyboardGradientMode::NONE;
     uint32_t blurHeight_ = 0;
+
+    KeyboardEffectOption() {}
+    KeyboardEffectOption(KeyboardViewMode viewMode, KeyboardFlowLightMode flowLightMode,
+        KeyboardGradientMode gradientMode, uint32_t blurHeight) : viewMode_(viewMode), flowLightMode_(flowLightMode),
+        gradientMode_(gradientMode), blurHeight_(blurHeight) {}
 
     virtual bool Marshalling(Parcel& parcel) const override
     {
@@ -2736,6 +2881,7 @@ enum class WindowInfoKey : int32_t {
     WINDOW_MODE = 1 << 7,
     FLOATING_SCALE = 1 << 8,
     MID_SCENE = 1 << 9,
+    WINDOW_GLOBAL_RECT = 1 << 10,
 };
 
 /**
@@ -3162,9 +3308,6 @@ struct OutlineParams : public Parcelable {
     static OutlineParams* Unmarshalling(Parcel& parcel)
     {
         std::unique_ptr<OutlineParams> params = std::make_unique<OutlineParams>();
-        if (params == nullptr) {
-            return nullptr;
-        }
 
         uint32_t type = 0;
         if (!parcel.ReadUint32(type)) {
@@ -3188,7 +3331,7 @@ struct OutlineParams : public Parcelable {
             return nullptr;
         }
         for (uint32_t i = 0; i < size; i++) {
-            int32_t persistentId;
+            int32_t persistentId = 0;
             if (!parcel.ReadInt32(persistentId)) {
                 return nullptr;
             }
@@ -3220,6 +3363,114 @@ struct OutlineParams : public Parcelable {
         oss << "], outlineStyleParams=";
         return oss.str() + outlineStyleParams_.ToString();
     }
+};
+
+/**
+ * @brief support rotation of current application
+ */
+struct SupportRotationInfo : public Parcelable {
+    DisplayId displayId_ = DISPLAY_ID_INVALID;
+    int32_t persistentId_ = 0;
+    // ture means support rotate to index*90 rotation
+    std::vector<bool> containerSupportRotation_ = {true, false, false, false};
+    std::vector<bool> sceneSupportRotation_ = {true, false, false, false};
+    std::string supportRotationChangeReason_ = "";
+
+    SupportRotationInfo() {}
+
+    bool Marshalling(Parcel& parcel) const
+    {
+        if (!parcel.WriteUint64(static_cast<uint64_t>(displayId_))) {
+            return false;
+        }
+        if (!parcel.WriteInt32(persistentId_)) {
+            return false;
+        }
+        for (uint32_t i = 0; i < SUPPORT_ROTATION_SIZE; i++) {
+            if (!parcel.WriteBool(containerSupportRotation_[i])) {
+                return false;
+            }
+        }
+        for (uint32_t i = 0; i < SUPPORT_ROTATION_SIZE; i++) {
+            if (!parcel.WriteBool(sceneSupportRotation_[i])) {
+                return false;
+            }
+        }
+        if (!parcel.WriteString(supportRotationChangeReason_)) {
+            return false;
+        }
+        return true;
+    }
+
+    static SupportRotationInfo* Unmarshalling(Parcel& parcel)
+    {
+        SupportRotationInfo* supportRotationInfo = new SupportRotationInfo();
+        if (!parcel.ReadUint64(supportRotationInfo->displayId_)) {
+            delete supportRotationInfo;
+            return nullptr;
+        }
+        if (!parcel.ReadInt32(supportRotationInfo->persistentId_)) {
+            delete supportRotationInfo;
+            return nullptr;
+        }
+        for (uint32_t i = 0; i < SUPPORT_ROTATION_SIZE; i++) {
+            bool isSupport = false;
+            if (!parcel.ReadBool(isSupport)) {
+                delete supportRotationInfo;
+                return nullptr;
+            }
+            supportRotationInfo->containerSupportRotation_[i] = isSupport;
+        }
+        for (uint32_t i = 0; i < SUPPORT_ROTATION_SIZE; i++) {
+            bool isSupport = false;
+            if (!parcel.ReadBool(isSupport)) {
+                delete supportRotationInfo;
+                return nullptr;
+            }
+            supportRotationInfo->sceneSupportRotation_[i] = isSupport;
+        }
+        if (!parcel.ReadString(supportRotationInfo->supportRotationChangeReason_)) {
+            delete supportRotationInfo;
+            return nullptr;
+        }
+        return supportRotationInfo;
+    }
+};
+
+/**
+ * @enum WaterfallResidentState
+ * @brief Represents the resident (persistent) state control of the waterfall layout.
+ */
+enum class WaterfallResidentState : uint32_t {
+    /** The resident state and the current waterfall state remain unchanged. */
+    UNCHANGED = 0,
+
+    /** Enable the resident state and enter the waterfall layout. */
+    OPEN = 1,
+
+    /** Disable the resident state and exit the waterfall layout. */
+    CLOSE = 2,
+
+    /** Disable the resident state but keep the current waterfall layout state unchanged. */
+    CANCEL = 3,
+};
+
+/**
+ * @enum CompatibleMode
+ * @brief Controls the compatible aspect ratio modes for window display.
+ */
+enum class CompatibleStyleMode : uint32_t {
+    INVALID_VALUE = -1,
+    // Default aspect ratio
+    LANDSCAPE_DEFAULT = 0,
+    // 18:9 aspect ratio
+    LANDSCAPE_18_9 = 1,
+    // 1:1 aspect ratio
+    LANDSCAPE_1_1 = 3,
+    // 2:3 aspect ratio
+    LANDSCAPE_2_3 = 4,
+    // split aspect ratio
+    LANDSCAPE_SPLIT = 5,
 };
 }
 }

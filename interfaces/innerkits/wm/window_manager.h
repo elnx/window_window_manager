@@ -610,6 +610,24 @@ public:
     virtual void OnPiPStateChanged(const std::string& bundleName, bool isForeground) = 0;
 };
 
+/*
+ * @class IWindowSupportRotationListener
+ *
+ * @brief IWindowSupportRotationListener is used to observe the window support rotation change.
+ */
+class IWindowSupportRotationListener : virtual public RefBase {
+public:
+    /**
+     * @brief Notify caller when window support rotation change
+     *
+     * @param supportRotationInfo information of support rotation
+     *
+     */
+    virtual void OnSupportRotationChange(const SupportRotationInfo& supportRotationInfo) = 0;
+};
+
+class WindowManagerAgent;
+
 /**
  * @class WindowManager
  *
@@ -621,7 +639,7 @@ class WindowManager : public RefBase {
     friend class WMSDeathRecipient;
     friend class SSMDeathRecipient;
 public:
-    static sptr<WindowManager> GetInstance(const int32_t userId);
+    static WindowManager& GetInstance(const int32_t userId);
     static WMError RemoveInstanceByUserId(const int32_t userId);
 
     /**
@@ -889,9 +907,10 @@ public:
      * @brief Minimize all app window.
      *
      * @param displayId Display id.
+     * @param excludeWindowId Exclude window id.
      * @return WM_OK means minimize success, others means minimize failed.
      */
-    WMError MinimizeAllAppWindows(DisplayId displayId);
+    WMError MinimizeAllAppWindows(DisplayId displayId, int32_t excludeWindowId = 0);
 
     /**
      * @brief Toggle all app windows to the foreground.
@@ -1075,6 +1094,15 @@ public:
     WMError ShiftAppWindowFocus(int32_t sourcePersistentId, int32_t targetPersistentId);
 
     /**
+     * @brief Set zIndex of the specific system window with window type.
+     *
+     * @param windowType Window type of the specific system window
+     * @param zIndex  The value of ZIndex
+     * @return WM_OK means set zIndex success, others means failed.
+     */
+    WMError SetSpecificSystemWindowZIndex(WindowType windowType, int32_t zIndex);
+
+    /**
      * @brief Set start window background color.
      *
      * @param moduleName Module name that needs to be set
@@ -1214,7 +1242,7 @@ public:
      * this priority is highest.
      *
      * @param dragResizeType global drag resize type to set
-     * @return WM_OK means get success, others means failed.
+     * @return WM_OK means set success, others means failed.
      */
     WMError SetGlobalDragResizeType(DragResizeType dragResizeType);
 
@@ -1233,7 +1261,7 @@ public:
      *
      * @param bundleName bundleName of specific app
      * @param dragResizeType drag resize type to set
-     * @return WM_OK means get success, others means failed.
+     * @return WM_OK means set success, others means failed.
      */
     WMError SetAppDragResizeType(const std::string& bundleName, DragResizeType dragResizeType);
 
@@ -1259,7 +1287,7 @@ public:
      *
      * @param bundleName bundleName of specific app
      * @param keyFramePolicy param of key frame
-     * @return WM_OK means get success, others means failed.
+     * @return WM_OK means set success, others means failed.
      */
     WMError SetAppKeyFramePolicy(const std::string& bundleName, const KeyFramePolicy& keyFramePolicy);
 
@@ -1364,6 +1392,27 @@ public:
     WMError UnregisterWindowLifeCycleCallback(const sptr<IWindowLifeCycleListener>& listener);
 
     /**
+     * @brief Register window support rotation change listener.
+     *
+     * @param listener IWindowSupportRotationListener.
+     * @return WM_OK means register success, others means register failed.
+     */
+    WMError RegisterWindowSupportRotationListener(const sptr<IWindowSupportRotationListener>& listener);
+
+    /**
+     * @brief Unregister window support rotation change listener.
+     *
+     * @param listener IWindowSupportRotationListener.
+     * @return WM_OK means unregister success, others means unregister failed.
+     */
+    WMError UnregisterWindowSupportRotationListener(const sptr<IWindowSupportRotationListener>& listener);
+
+    /*
+     * notify support rotation change to listener
+     */
+    void NotifySupportRotationChange(const SupportRotationInfo& supportRotationInfo);
+
+    /**
      * @brief Register get js window callback.
      * @param getJSWindowFunc get js window obj callback.
      */
@@ -1401,13 +1450,14 @@ public:
      */
     WMError UpdateOutline(const sptr<IRemoteObject>& remoteObject, const OutlineParams& outlineParams);
 
-    ~WindowManager() override;
-
 private:
     /**
      * multi user and multi screen
      */
+    friend class sptr<WindowManager>;
     WindowManager(const int32_t userId = INVALID_USER_ID);
+    ~WindowManager() override;
+
     int32_t userId_;
     static std::unordered_map<int32_t, sptr<WindowManager>> windowManagerMap_;
     static std::mutex windowManagerMapMutex_;
@@ -1415,7 +1465,6 @@ private:
     std::recursive_mutex mutex_;
     class Impl;
     std::unique_ptr<Impl> pImpl_;
-    bool destroyed_ = false;
     std::unordered_set<std::string> isModuleHookOffSet_;
     std::unordered_map<WindowInfoKey, uint32_t> interestInfoMap_;
     GetJSWindowObjFunc getJSWindowObjFunc_;
@@ -1456,6 +1505,8 @@ private:
     WMError UnregisterDisplayIdChangedListener(const sptr<IWindowInfoChangedListener>& listener);
     WMError RegisterRectChangedListener(const sptr<IWindowInfoChangedListener>& listener);
     WMError UnregisterRectChangedListener(const sptr<IWindowInfoChangedListener>& listener);
+    WMError RegisterGlobalRectChangedListener(const sptr<IWindowInfoChangedListener>& listener);
+    WMError UnregisterGlobalRectChangedListener(const sptr<IWindowInfoChangedListener>& listener);
     WMError RegisterWindowModeChangedListenerForPropertyChange(const sptr<IWindowInfoChangedListener>& listener);
     WMError UnregisterWindowModeChangedListenerForPropertyChange(const sptr<IWindowInfoChangedListener>& listener);
     WMError RegisterFloatingScaleChangedListener(const sptr<IWindowInfoChangedListener>& listener);
@@ -1464,6 +1515,10 @@ private:
     WMError UnregisterMidSceneChangedListener(const sptr<IWindowInfoChangedListener>& listener);
     void SetIsModuleHookOffToSet(const std::string& moduleName);
     bool GetIsModuleHookOffFromSet(const std::string& moduleName);
+
+    // For fault agent re-register.
+    void ActiveFaultAgentReregister(const WindowManagerAgentType type,
+        const sptr<WindowManagerAgent>& agent, WMError& ret);
 };
 } // namespace Rosen
 } // namespace OHOS

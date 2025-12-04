@@ -99,6 +99,8 @@ public:
         TRANS_ID_GET_UNRELIABLE_WINDOW_INFO_ID,
         TRANS_ID_GET_FREE_MULTI_WINDOW_ENABLE_STATE,
         TRANS_ID_SET_IMAGE_FOR_RECENT,
+        TRANS_ID_SET_IMAGE_FOR_RECENT_PIXELMAP,
+        TRANS_ID_REMOVE_IMAGE_FOR_RECENT,
     };
     virtual WMError CreateWindow(sptr<IWindow>& window, sptr<WindowProperty>& property,
         const std::shared_ptr<RSSurfaceNode>& surfaceNode,
@@ -114,7 +116,7 @@ public:
         sptr<MoveDragProperty>& moveDragProperty) = 0;
     virtual void ProcessPointDown(uint32_t windowId, bool isPointDown) = 0;
     virtual void ProcessPointUp(uint32_t windowId) = 0;
-    virtual WMError MinimizeAllAppWindows(DisplayId displayId) = 0;
+    virtual WMError MinimizeAllAppWindows(DisplayId displayId, int32_t excludeWindowId = 0) = 0;
     virtual WMError ToggleShownStateForAllAppWindows() = 0;
     virtual WMError SetWindowLayoutMode(WindowLayoutMode mode) = 0;
     virtual WMError NotifyScreenshotEvent(ScreenshotEventType type) = 0;
@@ -206,7 +208,19 @@ public:
     {
         return WSError::WS_OK;
     }
+    virtual WMError UpdateSessionOcclusionStateListener(int32_t persistentId, bool haveListener)
+    {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
     virtual WSError ShiftAppWindowFocus(int32_t sourcePersistentId, int32_t targetPersistentId)
+    {
+        return WSError::WS_ERROR_DEVICE_NOT_SUPPORT;
+    }
+    virtual WSError SetSpecificWindowZIndex(WindowType windowType, int32_t zIndex)
+    {
+        return WSError::WS_ERROR_DEVICE_NOT_SUPPORT;
+    }
+    virtual WSError ResetSpecificWindowZIndex(int32_t pid)
     {
         return WSError::WS_ERROR_DEVICE_NOT_SUPPORT;
     }
@@ -280,11 +294,11 @@ public:
         return WSError::WS_OK;
     }
     virtual WSError GetFreeMultiWindowEnableState(bool& enable) { return WSError::WS_OK; }
-    virtual WMError GetCallingWindowWindowStatus(int32_t persistentId, WindowStatus& windowStatus)
+    virtual WMError GetCallingWindowWindowStatus(uint32_t callingWindowId, WindowStatus& windowStatus)
     {
         return WMError::WM_OK;
     }
-    virtual WMError GetCallingWindowRect(int32_t persistentId, Rect& rect)
+    virtual WMError GetCallingWindowRect(uint32_t callingWindowId, Rect& rect)
     {
         return WMError::WM_OK;
     }
@@ -296,6 +310,7 @@ public:
     {
         return WMError::WM_OK;
     };
+    virtual WMError NotifySupportRotationRegistered() { return WMError::WM_OK; }
     virtual WMError SkipSnapshotForAppProcess(int32_t pid, bool skip) { return WMError::WM_OK; }
     virtual WMError SetProcessWatermark(int32_t pid, const std::string& watermarkName,
         bool isEnabled) { return WMError::WM_OK; }
@@ -311,6 +326,9 @@ public:
         int persistentId) { return WMError::WM_OK; }
     virtual WMError SetImageForRecent(uint32_t imgResourceId, ImageFit imageFit,
         int32_t persistentId) { return WMError::WM_OK; }
+    virtual WMError SetImageForRecentPixelMap(const std::shared_ptr<Media::PixelMap>& pixelMap, ImageFit imageFit,
+        int32_t persistentId) { return WMError::WM_OK; }
+    virtual WMError RemoveImageForRecent(int32_t persistentId) { return WMError::WM_OK; }
     virtual WMError GetDisplayIdByWindowId(const std::vector<uint64_t>& windowIds,
         std::unordered_map<uint64_t, DisplayId>& windowDisplayIdMap) { return WMError::WM_OK; }
     virtual WMError SetGlobalDragResizeType(DragResizeType dragResizeType) { return WMError::WM_OK; }

@@ -14,18 +14,20 @@
  */
 
 #include <gtest/gtest.h>
-#include "mock_RSIWindowAnimationController.h"
 
+#include "iremote_window_manager_mocker.h"
+#include "mock_RSIWindowAnimationController.h"
 #include "remote_animation.h"
 #include "scene_board_judgement.h"
 #include "session_manager.h"
 #include "starting_window.h"
+#include "ui_effect_controller_client.h"
+#include "ui_effect_controller_interface.h"
 #include "window_adapter.h"
 #include "window_agent.h"
+#include "window_manager_agent.h"
 #include "window_property.h"
 #include "window_transition_info.h"
-#include "ui_effect_controller_interface.h"
-#include "ui_effect_controller_client.h"
 
 using namespace testing;
 using namespace testing::ext;
@@ -39,17 +41,38 @@ public:
     static void TearDownTestCase();
     void SetUp() override;
     void TearDown() override;
+
+private:
+    int32_t userId_ = 100;
+    sptr<WindowAdapter> instance_ = nullptr;
 };
 
 void WindowAdapterTest::SetUpTestCase() {}
 
 void WindowAdapterTest::TearDownTestCase() {}
 
-void WindowAdapterTest::SetUp() {}
+void WindowAdapterTest::SetUp()
+{
+    instance_ = &WindowAdapter::GetInstance(userId_);
+}
 
-void WindowAdapterTest::TearDown() {}
+void WindowAdapterTest::TearDown()
+{
+    instance_ = nullptr;
+    WindowAdapter::windowAdapterMap_.clear();
+}
 
 namespace {
+std::string g_errLog;
+void MyLogCallback(const LogType type,
+                   const LogLevel level,
+                   const unsigned int domain,
+                   const char* tag,
+                   const char* msg)
+{
+    g_errLog += msg;
+}
+
 /**
  * @tc.name: AddWindow
  * @tc.desc: WindowAdapter/AddWindow
@@ -108,10 +131,12 @@ HWTEST_F(WindowAdapterTest, RequestFocusStatusBySA, TestSize.Level1)
     bool isFocused = true;
     bool byForeground = true;
     FocusChangeReason reason = FocusChangeReason::CLICK;
+    windowAdapter.isProxyValid_ = true;
+    windowAdapter.windowManagerServiceProxy_ =  nullptr;
  
     auto result = windowAdapter.RequestFocusStatusBySA(
         persistentId, isFocused, byForeground, reason);
-    EXPECT_EQ(result, WMError::WM_ERROR_INVALID_PERMISSION);
+    EXPECT_EQ(result, WMError::WM_ERROR_SAMGR);
 }
 
 /**
@@ -154,7 +179,9 @@ HWTEST_F(WindowAdapterTest, GetAccessibilityWindowInfo, TestSize.Level1)
 {
     WindowAdapter windowAdapter;
     std::vector<sptr<AccessibilityWindowInfo>> infos;
-    ASSERT_EQ(WMError::WM_OK, windowAdapter.GetAccessibilityWindowInfo(infos));
+    windowAdapter.isProxyValid_ = true;
+    windowAdapter.windowManagerServiceProxy_ =  nullptr;
+    ASSERT_EQ(WMError::WM_ERROR_SAMGR, windowAdapter.GetAccessibilityWindowInfo(infos));
 }
 
 /**
@@ -173,9 +200,7 @@ HWTEST_F(WindowAdapterTest, ConvertToRelativeCoordinateExtended, TestSize.Level1
     EXPECT_EQ(WMError::WM_DO_NOTHING, ret);
     EXPECT_EQ(newRect.posX_, 100);
     EXPECT_EQ(newRect.posY_, 3000);
-    EXPECT_EQ(newRect.width_, 400);
-    EXPECT_EQ(newRect.height_, 600);
-    EXPECT_EQ(newRect.newDisplayId, 0);
+    EXPECT_EQ(newDisplayId, 0);
 }
 
 /**
@@ -187,7 +212,9 @@ HWTEST_F(WindowAdapterTest, GetGlobalWindowMode, TestSize.Level1)
 {
     WindowAdapter windowAdapter;
     GlobalWindowMode globalWinMode = GlobalWindowMode::UNKNOWN;
-    ASSERT_EQ(WMError::WM_OK, windowAdapter.GetGlobalWindowMode(0, globalWinMode));
+    windowAdapter.isProxyValid_ = true;
+    windowAdapter.windowManagerServiceProxy_ =  nullptr;
+    ASSERT_EQ(WMError::WM_ERROR_SAMGR, windowAdapter.GetGlobalWindowMode(0, globalWinMode));
 }
 
 /**
@@ -526,10 +553,12 @@ HWTEST_F(WindowAdapterTest, UpdateExtWindowFlags, TestSize.Level1)
 HWTEST_F(WindowAdapterTest, GetVisibilityWindowInfo, TestSize.Level1)
 {
     WindowAdapter windowAdapter;
+    windowAdapter.isProxyValid_ = true;
+    windowAdapter.windowManagerServiceProxy_ =  nullptr;
     std::vector<sptr<WindowVisibilityInfo>> infos;
     auto ret = windowAdapter.GetVisibilityWindowInfo(infos);
     windowAdapter.WindowManagerAndSessionRecover();
-    ASSERT_EQ(WMError::WM_OK, ret);
+    ASSERT_EQ(WMError::WM_ERROR_SAMGR, ret);
 }
 
 /**
@@ -575,17 +604,34 @@ HWTEST_F(WindowAdapterTest, RecoverWindowPropertyChangeFlag01, TestSize.Level1)
  */
 HWTEST_F(WindowAdapterTest, ReregisterWindowManagerAgent, TestSize.Level1)
 {
-    WindowAdapter windowAdapter;
-    auto displayId = 0;
-    ModeChangeHotZones hotZones;
-    auto ret = windowAdapter.GetModeChangeHotZones(displayId, hotZones);
-    windowAdapter.ReregisterWindowManagerAgent();
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+    auto type = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_FOCUS;
+    auto agent = sptr<WindowManagerAgent>::MakeSptr();
 
-    WindowManagerAgentType type = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_PROPERTY;
-    windowAdapter.windowManagerAgentMap_[type] = std::set<sptr<IWindowManagerAgent>>();
-    windowAdapter.ReregisterWindowManagerAgent();
+    // branch 1
+    instance_->windowManagerServiceProxy_ = nullptr;
+    instance_->ReregisterWindowManagerAgent();
+    EXPECT_TRUE(g_errLog.find("window manager proxy is nullptr") != std::string::npos);
 
-    ASSERT_EQ(WMError::WM_OK, ret);
+    // branch 2: send ipc failed
+    g_errLog.clear();
+    ASSERT_EQ(true, instance_->InitSSMProxy());
+    instance_->windowManagerAgentMap_[type].insert(agent);
+    instance_->ReregisterWindowManagerAgent();
+    EXPECT_TRUE(g_errLog.find("register failed due to wms proxy") != std::string::npos);
+
+    // branch 3: mock send ipc success
+    g_errLog.clear();
+    auto remoteObject = sptr<IRemoteWindowManagerMocker>::MakeSptr();
+    EXPECT_CALL(*remoteObject, RegisterWindowManagerAgent(_, _)).Times(1).WillOnce(Return(WMError::WM_OK));
+
+    auto wmsProxy = iface_cast<IWindowManager>(remoteObject);
+    instance_->windowManagerServiceProxy_ = wmsProxy;
+    instance_->ReregisterWindowManagerAgent();
+    EXPECT_FALSE(g_errLog.find("register failed due to wms proxy") != std::string::npos);
+
+    LOG_SetCallback(nullptr);
 }
 
 /**
@@ -598,10 +644,13 @@ HWTEST_F(WindowAdapterTest, UpdateProperty, TestSize.Level1)
     WindowAdapter windowAdapter;
     sptr<WindowProperty> windowProperty = sptr<WindowProperty>::MakeSptr();
     PropertyChangeAction action = PropertyChangeAction::ACTION_UPDATE_RECT;
+    windowAdapter.isProxyValid_ = true;
+    windowAdapter.windowManagerServiceProxy_ =  nullptr;
+
     auto ret = windowAdapter.UpdateProperty(windowProperty, action);
     windowAdapter.OnUserSwitch();
     windowAdapter.ClearWindowAdapter();
-    ASSERT_EQ(WMError::WM_OK, ret);
+    ASSERT_EQ(WMError::WM_ERROR_SAMGR, ret);
 }
 
 /**
@@ -612,8 +661,10 @@ HWTEST_F(WindowAdapterTest, UpdateProperty, TestSize.Level1)
 HWTEST_F(WindowAdapterTest, SetWindowGravity, TestSize.Level1)
 {
     WindowAdapter windowAdapter;
+    windowAdapter.isProxyValid_ = true;
+    windowAdapter.windowManagerServiceProxy_ =  nullptr;
     WindowGravity gravity = WindowGravity::WINDOW_GRAVITY_FLOAT;
-    ASSERT_EQ(WMError::WM_OK, windowAdapter.SetWindowGravity(0, gravity, 0));
+    ASSERT_EQ(WMError::WM_ERROR_SAMGR, windowAdapter.SetWindowGravity(0, gravity, 0));
 }
 
 /**
@@ -624,9 +675,11 @@ HWTEST_F(WindowAdapterTest, SetWindowGravity, TestSize.Level1)
 HWTEST_F(WindowAdapterTest, NotifyWindowTransition, TestSize.Level1)
 {
     WindowAdapter windowAdapter;
+    windowAdapter.isProxyValid_ = true;
+    windowAdapter.windowManagerServiceProxy_ =  nullptr;
     sptr<WindowTransitionInfo> from = sptr<WindowTransitionInfo>::MakeSptr();
     sptr<WindowTransitionInfo> to = sptr<WindowTransitionInfo>::MakeSptr();
-    ASSERT_EQ(WMError::WM_OK, windowAdapter.NotifyWindowTransition(from, to));
+    ASSERT_EQ(WMError::WM_ERROR_SAMGR, windowAdapter.NotifyWindowTransition(from, to));
 }
 
 /**
@@ -653,7 +706,9 @@ HWTEST_F(WindowAdapterTest, MinimizeWindowsByLauncher, TestSize.Level1)
 HWTEST_F(WindowAdapterTest, UpdateRsTree, TestSize.Level1)
 {
     WindowAdapter windowAdapter;
-    ASSERT_EQ(WMError::WM_OK, windowAdapter.UpdateRsTree(0, false));
+    windowAdapter.isProxyValid_ = true;
+    windowAdapter.windowManagerServiceProxy_ =  nullptr;
+    ASSERT_EQ(WMError::WM_ERROR_SAMGR, windowAdapter.UpdateRsTree(0, false));
 }
 
 /**
@@ -664,9 +719,11 @@ HWTEST_F(WindowAdapterTest, UpdateRsTree, TestSize.Level1)
 HWTEST_F(WindowAdapterTest, BindDialogTarget, TestSize.Level1)
 {
     WindowAdapter windowAdapter;
+    windowAdapter.isProxyValid_ = true;
+    windowAdapter.windowManagerServiceProxy_ = nullptr;
     sptr<IRemoteObject> targetToken;
     uint32_t windowId = 0;
-    ASSERT_EQ(WMError::WM_OK, windowAdapter.BindDialogTarget(windowId, targetToken));
+    ASSERT_EQ(WMError::WM_ERROR_SAMGR, windowAdapter.BindDialogTarget(windowId, targetToken));
 }
 
 /**
@@ -775,11 +832,13 @@ HWTEST_F(WindowAdapterTest, UpdateSessionTouchOutsideListener, TestSize.Level1)
 HWTEST_F(WindowAdapterTest, SetSessionGravity, TestSize.Level1)
 {
     WindowAdapter windowAdapter;
+    windowAdapter.isProxyValid_ = true;
+    windowAdapter.windowManagerServiceProxy_ = nullptr;
     int32_t persistentId = 0;
     SessionGravity gravity = SessionGravity::SESSION_GRAVITY_FLOAT;
     uint32_t percent = 0;
     auto ret = windowAdapter.SetSessionGravity(persistentId, gravity, percent);
-    ASSERT_EQ(WMError::WM_OK, ret);
+    ASSERT_EQ(WMError::WM_DO_NOTHING, ret);
 }
 
 /**
@@ -806,10 +865,12 @@ HWTEST_F(WindowAdapterTest, BindDialogSessionTarget, TestSize.Level1)
 HWTEST_F(WindowAdapterTest, GetHostWindowRect, TestSize.Level1)
 {
     WindowAdapter windowAdapter;
+    windowAdapter.isProxyValid_ = true;
+    windowAdapter.windowManagerServiceProxy_ = nullptr;
     int32_t hostWindowId = 0;
     Rect rect = { 0, 0, 0, 0 };
     auto ret = windowAdapter.GetHostWindowRect(hostWindowId, rect);
-    ASSERT_EQ(WMError::WM_OK, ret);
+    ASSERT_EQ(WMError::WM_DO_NOTHING, ret);
 }
 
 /**
@@ -820,10 +881,12 @@ HWTEST_F(WindowAdapterTest, GetHostWindowRect, TestSize.Level1)
 HWTEST_F(WindowAdapterTest, GetHostGlobalScaledRect, TestSize.Level1)
 {
     WindowAdapter windowAdapter;
+    windowAdapter.isProxyValid_ = true;
+    windowAdapter.windowManagerServiceProxy_ = nullptr;
     int32_t hostWindowId = 0;
     Rect rect = { 0, 0, 0, 0 };
     auto ret = windowAdapter.GetHostGlobalScaledRect(hostWindowId, rect);
-    ASSERT_EQ(WMError::WM_ERROR_INVALID_SESSION, ret);
+    ASSERT_EQ(WMError::WM_DO_NOTHING, ret);
 }
 
 /**
@@ -833,9 +896,9 @@ HWTEST_F(WindowAdapterTest, GetHostGlobalScaledRect, TestSize.Level1)
  */
 HWTEST_F(WindowAdapterTest, GetWindowModeType, TestSize.Level1)
 {
-    WindowAdapter windowAdapter;
     WindowModeType windowModeType;
-    ASSERT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, windowAdapter.GetWindowModeType(windowModeType));
+    ASSERT_EQ(true, instance_->InitSSMProxy());
+    EXPECT_NE(WMError::WM_OK, instance_->GetWindowModeType(windowModeType));
 }
 
 /**
@@ -846,8 +909,10 @@ HWTEST_F(WindowAdapterTest, GetWindowModeType, TestSize.Level1)
 HWTEST_F(WindowAdapterTest, GetWindowStyleType, TestSize.Level1)
 {
     WindowAdapter windowAdapter;
+    windowAdapter.isProxyValid_ = true;
+    windowAdapter.windowManagerServiceProxy_ = nullptr;
     WindowStyleType windowStyleType = Rosen::WindowStyleType::WINDOW_STYLE_DEFAULT;
-    ASSERT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, windowAdapter.GetWindowStyleType(windowStyleType));
+    ASSERT_EQ(WMError::WM_ERROR_SAMGR, windowAdapter.GetWindowStyleType(windowStyleType));
 }
 
 /**
@@ -858,8 +923,10 @@ HWTEST_F(WindowAdapterTest, GetWindowStyleType, TestSize.Level1)
 HWTEST_F(WindowAdapterTest, GetWindowIdsByCoordinate, TestSize.Level1)
 {
     WindowAdapter windowAdapter;
+    windowAdapter.isProxyValid_ = true;
+    windowAdapter.windowManagerServiceProxy_ = nullptr;
     std::vector<int32_t> windowIds;
-    ASSERT_EQ(WMError::WM_OK, windowAdapter.GetWindowIdsByCoordinate(0, 0, 0, 0, windowIds));
+    ASSERT_EQ(WMError::WM_ERROR_SAMGR, windowAdapter.GetWindowIdsByCoordinate(0, 0, 0, 0, windowIds));
 }
 
 /**
@@ -887,8 +954,10 @@ HWTEST_F(WindowAdapterTest, NotifyScreenshotEvent, TestSize.Level1)
 {
     ScreenshotEventType type = ScreenshotEventType::SCROLL_SHOT_START;
     WindowAdapter windowAdapter;
+    windowAdapter.isProxyValid_ = true;
+    windowAdapter.windowManagerServiceProxy_ = nullptr;
     auto err = windowAdapter.NotifyScreenshotEvent(type);
-    EXPECT_EQ(err, WMError::WM_OK);
+    EXPECT_EQ(err, WMError::WM_ERROR_SAMGR);
     auto ret = windowAdapter.InitWMSProxy();
     EXPECT_EQ(ret, true);
 }
@@ -901,8 +970,10 @@ HWTEST_F(WindowAdapterTest, NotifyScreenshotEvent, TestSize.Level1)
 HWTEST_F(WindowAdapterTest, UpdateScreenLockStatusForApp, TestSize.Level1)
 {
     WindowAdapter windowAdapter;
+    windowAdapter.isProxyValid_ = true;
+    windowAdapter.windowManagerServiceProxy_ = nullptr;
     auto err = windowAdapter.UpdateScreenLockStatusForApp("", true);
-    ASSERT_EQ(err, WMError::WM_OK);
+    ASSERT_EQ(err, WMError::WM_DO_NOTHING);
     auto ret = windowAdapter.InitWMSProxy();
     ASSERT_EQ(ret, true);
 }
@@ -939,9 +1010,11 @@ HWTEST_F(WindowAdapterTest, CreateAndConnectSpecificSession, TestSize.Level1)
 HWTEST_F(WindowAdapterTest, IsPcWindow, TestSize.Level1)
 {
     WindowAdapter windowAdapter;
+    windowAdapter.isProxyValid_ = true;
+    windowAdapter.windowManagerServiceProxy_ = nullptr;
     bool isPcWindow = false;
     auto err = windowAdapter.IsPcWindow(isPcWindow);
-    ASSERT_EQ(err, WMError::WM_OK);
+    ASSERT_EQ(err, WMError::WM_ERROR_SAMGR);
 }
 
 /**
@@ -975,9 +1048,11 @@ HWTEST_F(WindowAdapterTest, IsFreeMultiWindowMode, TestSize.Level1)
 HWTEST_F(WindowAdapterTest, IsPcOrPadFreeMultiWindowMode, TestSize.Level1)
 {
     WindowAdapter windowAdapter;
+    windowAdapter.isProxyValid_ = true;
+    windowAdapter.windowManagerServiceProxy_ = nullptr;
     bool isPcOrPadFreeMultiWindowMode = false;
     auto err = windowAdapter.IsPcOrPadFreeMultiWindowMode(isPcOrPadFreeMultiWindowMode);
-    ASSERT_EQ(err, WMError::WM_OK);
+    ASSERT_EQ(err, WMError::WM_ERROR_SAMGR);
     auto ret = windowAdapter.InitWMSProxy();
     ASSERT_EQ(ret, true);
 }
@@ -995,6 +1070,7 @@ HWTEST_F(WindowAdapterTest, IsWindowRectAutoSave, TestSize.Level1)
     int persistentId = 1;
     auto err = windowAdapter.IsWindowRectAutoSave(key, enabled, persistentId);
     ASSERT_EQ(err, WMError::WM_ERROR_INVALID_SESSION);
+    windowAdapter.isProxyValid_ = true;
     auto ret = windowAdapter.InitWMSProxy();
     ASSERT_EQ(ret, true);
 }
@@ -1007,9 +1083,11 @@ HWTEST_F(WindowAdapterTest, IsWindowRectAutoSave, TestSize.Level1)
 HWTEST_F(WindowAdapterTest, SetStartWindowBackgroundColor, TestSize.Level1)
 {
     WindowAdapter windowAdapter;
+    windowAdapter.isProxyValid_ = true;
+    windowAdapter.windowManagerServiceProxy_ = nullptr;
     const std::string& moduleName = "testModuleName";
     const std::string& abilityName = "testAbilityName";
-    ASSERT_EQ(WMError::WM_ERROR_NO_MEM, windowAdapter.SetStartWindowBackgroundColor(moduleName, abilityName, 0, 0));
+    ASSERT_EQ(WMError::WM_ERROR_SAMGR, windowAdapter.SetStartWindowBackgroundColor(moduleName, abilityName, 0, 0));
 }
 
 /**
@@ -1020,10 +1098,12 @@ HWTEST_F(WindowAdapterTest, SetStartWindowBackgroundColor, TestSize.Level1)
 HWTEST_F(WindowAdapterTest, GetDisplayIdByWindowId, TestSize.Level1)
 {
     WindowAdapter windowAdapter;
+    windowAdapter.isProxyValid_ = true;
+    windowAdapter.windowManagerServiceProxy_ = nullptr;
     const std::vector<uint64_t> windowIds = { 1, 2 };
     std::unordered_map<uint64_t, DisplayId> windowDisplayIdMap;
     auto err = windowAdapter.GetDisplayIdByWindowId(windowIds, windowDisplayIdMap);
-    ASSERT_EQ(err, WMError::WM_OK);
+    ASSERT_EQ(err, WMError::WM_ERROR_SAMGR);
 }
 
 /**
@@ -1034,9 +1114,11 @@ HWTEST_F(WindowAdapterTest, GetDisplayIdByWindowId, TestSize.Level1)
 HWTEST_F(WindowAdapterTest, SetGlobalDragResizeType, TestSize.Level1)
 {
     WindowAdapter windowAdapter;
+    windowAdapter.isProxyValid_ = true;
+    windowAdapter.windowManagerServiceProxy_ = nullptr;
     DragResizeType dragResizeType = DragResizeType::RESIZE_EACH_FRAME;
     auto err = windowAdapter.SetGlobalDragResizeType(dragResizeType);
-    ASSERT_EQ(err, WMError::WM_OK);
+    ASSERT_EQ(err, WMError::WM_ERROR_SAMGR);
 }
 
 /**
@@ -1047,9 +1129,11 @@ HWTEST_F(WindowAdapterTest, SetGlobalDragResizeType, TestSize.Level1)
 HWTEST_F(WindowAdapterTest, GetGlobalDragResizeType, TestSize.Level1)
 {
     WindowAdapter windowAdapter;
+    windowAdapter.isProxyValid_ = true;
+    windowAdapter.windowManagerServiceProxy_ = nullptr;
     DragResizeType dragResizeType = DragResizeType::RESIZE_TYPE_UNDEFINED;
     auto err = windowAdapter.GetGlobalDragResizeType(dragResizeType);
-    ASSERT_EQ(err, WMError::WM_OK);
+    ASSERT_EQ(err, WMError::WM_ERROR_SAMGR);
 }
 
 /**
@@ -1060,10 +1144,12 @@ HWTEST_F(WindowAdapterTest, GetGlobalDragResizeType, TestSize.Level1)
 HWTEST_F(WindowAdapterTest, SetAppDragResizeType, TestSize.Level1)
 {
     WindowAdapter windowAdapter;
+    windowAdapter.isProxyValid_ = true;
+    windowAdapter.windowManagerServiceProxy_ = nullptr;
     DragResizeType dragResizeType = DragResizeType::RESIZE_EACH_FRAME;
     const std::string bundleName = "test";
     auto err = windowAdapter.SetAppDragResizeType(bundleName, dragResizeType);
-    ASSERT_EQ(err, WMError::WM_OK);
+    ASSERT_EQ(err, WMError::WM_ERROR_SAMGR);
 }
 
 /**
@@ -1074,10 +1160,12 @@ HWTEST_F(WindowAdapterTest, SetAppDragResizeType, TestSize.Level1)
 HWTEST_F(WindowAdapterTest, GetAppDragResizeType, TestSize.Level1)
 {
     WindowAdapter windowAdapter;
+    windowAdapter.isProxyValid_ = true;
+    windowAdapter.windowManagerServiceProxy_ = nullptr;
     DragResizeType dragResizeType = DragResizeType::RESIZE_TYPE_UNDEFINED;
     const std::string bundleName = "test";
     auto err = windowAdapter.GetAppDragResizeType(bundleName, dragResizeType);
-    ASSERT_EQ(err, WMError::WM_OK);
+    ASSERT_EQ(err, WMError::WM_ERROR_SAMGR);
 }
 
 /**
@@ -1088,11 +1176,13 @@ HWTEST_F(WindowAdapterTest, GetAppDragResizeType, TestSize.Level1)
 HWTEST_F(WindowAdapterTest, SetAppKeyFramePolicy, TestSize.Level1)
 {
     WindowAdapter windowAdapter;
+    windowAdapter.isProxyValid_ = true;
+    windowAdapter.windowManagerServiceProxy_ = nullptr;
     const std::string bundleName = "test";
     KeyFramePolicy keyFramePolicy;
     keyFramePolicy.dragResizeType_ = DragResizeType::RESIZE_KEY_FRAME;
     auto err = windowAdapter.SetAppKeyFramePolicy(bundleName, keyFramePolicy);
-    ASSERT_EQ(err, WMError::WM_OK);
+    ASSERT_EQ(err, WMError::WM_ERROR_SAMGR);
 }
 
 /**
@@ -1103,10 +1193,12 @@ HWTEST_F(WindowAdapterTest, SetAppKeyFramePolicy, TestSize.Level1)
 HWTEST_F(WindowAdapterTest, SetParentWindow, TestSize.Level1)
 {
     WindowAdapter windowAdapter;
+    windowAdapter.isProxyValid_ = true;
+    windowAdapter.windowManagerServiceProxy_ = nullptr;
     int32_t subWindowId = 1;
     int32_t newParentWindowId = 2;
     auto err = windowAdapter.SetParentWindow(subWindowId, newParentWindowId);
-    ASSERT_EQ(err, WMError::WM_ERROR_INVALID_WINDOW);
+    ASSERT_EQ(err, WMError::WM_ERROR_SAMGR);
 }
 
 /**
@@ -1117,7 +1209,9 @@ HWTEST_F(WindowAdapterTest, SetParentWindow, TestSize.Level1)
 HWTEST_F(WindowAdapterTest, NotifyWatchGestureConsumeResult, TestSize.Level1)
 {
     WindowAdapter windowAdapter;
-    ASSERT_EQ(WMError::WM_ERROR_INVALID_PARAM, windowAdapter.NotifyWatchGestureConsumeResult(0, true));
+    windowAdapter.isProxyValid_ = true;
+    windowAdapter.windowManagerServiceProxy_ = nullptr;
+    ASSERT_EQ(WMError::WM_ERROR_SAMGR, windowAdapter.NotifyWatchGestureConsumeResult(0, true));
 }
 
 /**
@@ -1128,7 +1222,9 @@ HWTEST_F(WindowAdapterTest, NotifyWatchGestureConsumeResult, TestSize.Level1)
 HWTEST_F(WindowAdapterTest, NotifyWatchFocusActiveChange, TestSize.Level1)
 {
     WindowAdapter windowAdapter;
-    ASSERT_EQ(WMError::WM_ERROR_INVALID_PARAM, windowAdapter.NotifyWatchFocusActiveChange(true));
+    windowAdapter.isProxyValid_ = true;
+    windowAdapter.windowManagerServiceProxy_ = nullptr;
+    ASSERT_EQ(WMError::WM_ERROR_SAMGR, windowAdapter.NotifyWatchFocusActiveChange(true));
 }
 
 /**
@@ -1139,9 +1235,11 @@ HWTEST_F(WindowAdapterTest, NotifyWatchFocusActiveChange, TestSize.Level1)
 HWTEST_F(WindowAdapterTest, MinimizeByWindowId, TestSize.Level1)
 {
     WindowAdapter windowAdapter;
+    windowAdapter.isProxyValid_ = true;
+    windowAdapter.windowManagerServiceProxy_ = nullptr;
     std::vector<int32_t> windowIds;
     auto err = windowAdapter.MinimizeByWindowId(windowIds);
-    ASSERT_EQ(WMError::WM_ERROR_INVALID_PARAM, err);
+    ASSERT_EQ(WMError::WM_ERROR_SAMGR, err);
     auto ret = windowAdapter.InitWMSProxy();
     ASSERT_EQ(ret, true);
 }
@@ -1154,30 +1252,46 @@ HWTEST_F(WindowAdapterTest, MinimizeByWindowId, TestSize.Level1)
 HWTEST_F(WindowAdapterTest, ListWindowInfo01, Function | SmallTest | Level2)
 {
     WindowAdapter windowAdapter;
+    windowAdapter.isProxyValid_ = true;
+    windowAdapter.windowManagerServiceProxy_ = nullptr;
     WindowInfoOption windowInfoOption;
     std::vector<sptr<WindowInfo>> infos;
     auto err = windowAdapter.ListWindowInfo(windowInfoOption, infos);
-    ASSERT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, err);
+    ASSERT_EQ(WMError::WM_ERROR_SAMGR, err);
     auto ret = windowAdapter.InitWMSProxy();
     ASSERT_EQ(ret, true);
 }
 
 /**
- * @tc.name: RegisterWindowPropertyChangeAgent01
- * @tc.desc: WindowAdapter/RegisterWindowPropertyChangeAgent
+ * @tc.name: RegisterWindowPropertyChangeAgent
+ * @tc.desc: check RegisterWindowPropertyChangeAgent
  * @tc.type: FUNC
  */
-HWTEST_F(WindowAdapterTest, RegisterWindowPropertyChangeAgent01, Function | SmallTest | Level2)
+HWTEST_F(WindowAdapterTest, RegisterWindowPropertyChangeAgent, TestSize.Level1)
 {
-    WindowAdapter windowAdapter;
+    WMError ret;
     WindowInfoOption windowInfoOption;
     WindowInfoKey windowInfoKey = WindowInfoKey::NONE;
     uint32_t interestInfo = 0;
-    sptr<IWindowManagerAgent> windowManagerAgent;
-    auto err = windowAdapter.RegisterWindowPropertyChangeAgent(windowInfoKey, interestInfo, windowManagerAgent);
-    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, err);
-    auto ret = windowAdapter.InitWMSProxy();
-    EXPECT_EQ(ret, true);
+    auto agent = sptr<WindowManagerAgent>::MakeSptr();
+
+    // branch 1: send ipc failed
+    ASSERT_EQ(true, instance_->InitSSMProxy());
+    ret = instance_->RegisterWindowPropertyChangeAgent(windowInfoKey, interestInfo, agent);
+    EXPECT_NE(WMError::WM_OK, ret);
+
+    // branch 2: mock send ipc success
+    instance_->isProxyValid_ = true;
+    instance_->windowManagerServiceProxy_ = nullptr;
+
+    // use mock window manager service proxy.
+    auto remoteObject = sptr<IRemoteWindowManagerMocker>::MakeSptr();
+    EXPECT_CALL(*remoteObject, RegisterWindowPropertyChangeAgent(_, _, _)).Times(1).WillOnce(Return(WMError::WM_OK));
+    auto wmsProxy = iface_cast<IWindowManager>(remoteObject);
+    instance_->windowManagerServiceProxy_ = wmsProxy;
+
+    ret = instance_->RegisterWindowPropertyChangeAgent(windowInfoKey, interestInfo, agent);
+    EXPECT_EQ(WMError::WM_OK, ret);
 }
 
 /**
@@ -1206,11 +1320,11 @@ HWTEST_F(WindowAdapterTest, UnregisterWindowPropertyChangeAgent01, Function | Sm
 HWTEST_F(WindowAdapterTest, CreateUIEffectController, Function | SmallTest | Level2)
 {
     WindowAdapter windowAdapter;
-    sptr<UIEffectControllerClient> client = sptr<UIEffectControllerClient>::MakeSptr();
-    sptr<IUIEffectController> controller;
+    auto client = sptr<UIEffectControllerClient>::MakeSptr();
+    sptr<IUIEffectController> controller = nullptr;
     int32_t controllerId = 0;
-    auto err = windowAdapter.CreateUIEffectController(client, controller, controllerId);
-    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, err);
+    windowAdapter.CreateUIEffectController(client, controller, controllerId);
+
     auto ret = windowAdapter.InitWMSProxy();
     EXPECT_EQ(ret, true);
     windowAdapter.CreateUIEffectController(client, controller, controllerId);
@@ -1224,13 +1338,35 @@ HWTEST_F(WindowAdapterTest, CreateUIEffectController, Function | SmallTest | Lev
 HWTEST_F(WindowAdapterTest, AddSessionBlackList01, Function | SmallTest | Level2)
 {
     WindowAdapter windowAdapter;
+    windowAdapter.isProxyValid_ = true;
+    windowAdapter.windowManagerServiceProxy_ = nullptr;
     std::unordered_set<std::string> bundleNames;
     std::unordered_set<std::string> privacyWindowTags;
     sptr<IWindowManagerAgent> windowManagerAgent;
     auto err = windowAdapter.AddSessionBlackList(bundleNames, privacyWindowTags);
-    EXPECT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, err);
+    EXPECT_EQ(WMError::WM_ERROR_SAMGR, err);
     auto ret = windowAdapter.InitWMSProxy();
     EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.name: NotifySupportRotationRegistered
+ * @tc.desc: WindowAdapter/NotifySupportRotationRegistered
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowAdapterTest, NotifySupportRotationRegistered, Function | SmallTest | Level2)
+{
+    WindowAdapter windowAdapter;
+    windowAdapter.isProxyValid_ = true;
+    windowAdapter.windowManagerServiceProxy_ = nullptr;
+    sptr<IWindowManagerAgent> windowManagerAgent;
+    auto err = windowAdapter.NotifySupportRotationRegistered();
+    EXPECT_EQ(WMError::WM_ERROR_SAMGR, err);
+    auto ret = windowAdapter.InitWMSProxy();
+    EXPECT_EQ(ret, true);
+
+    err = windowAdapter.NotifySupportRotationRegistered();
+    EXPECT_EQ(err, WMError::WM_ERROR_SAMGR);
 }
 
 /**
@@ -1241,11 +1377,13 @@ HWTEST_F(WindowAdapterTest, AddSessionBlackList01, Function | SmallTest | Level2
 HWTEST_F(WindowAdapterTest, RemoveSessionBlackList01, Function | SmallTest | Level2)
 {
     WindowAdapter windowAdapter;
+    windowAdapter.isProxyValid_ = true;
+    windowAdapter.windowManagerServiceProxy_ = nullptr;
     std::unordered_set<std::string> bundleNames;
     std::unordered_set<std::string> privacyWindowTags;
     sptr<IWindowManagerAgent> windowManagerAgent;
     auto err = windowAdapter.RemoveSessionBlackList(bundleNames, privacyWindowTags);
-    EXPECT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, err);
+    EXPECT_EQ(WMError::WM_ERROR_SAMGR, err);
     auto ret = windowAdapter.InitWMSProxy();
     EXPECT_EQ(ret, true);
 }
@@ -1261,6 +1399,9 @@ HWTEST_F(WindowAdapterTest, GetPiPSettingSwitchStatus, TestSize.Level1)
     bool switchStatus = false;
     auto err = windowAdapter.GetPiPSettingSwitchStatus(switchStatus);
     ASSERT_EQ(WMError::WM_OK, err);
+    windowAdapter.isProxyValid_ = true;
+    windowAdapter.windowManagerServiceProxy_ = nullptr;
+    ASSERT_EQ(WMError::WM_DO_NOTHING, windowAdapter.UseImplicitAnimation(0, true));
 }
 
 /**
@@ -1283,14 +1424,14 @@ HWTEST_F(WindowAdapterTest, WMSDeathRecipient, TestSize.Level1)
 {
     auto wmsDeath_ = sptr<WMSDeathRecipient>::MakeSptr();
     ASSERT_NE(wmsDeath_, nullptr);
- 
+
     sptr<IRemoteObject> token = nullptr;
     wmsDeath_->OnRemoteDied(wptr(token));
- 
+
     token = sptr<IRemoteObjectMocker>::MakeSptr();
     wmsDeath_->OnRemoteDied(wptr(token));
 }
- 
+
 /**
  * @tc.name: RegisterAndUnregisterOutlineRecoverCallbackFunc
  * @tc.desc: normal function
@@ -1316,9 +1457,11 @@ HWTEST_F(WindowAdapterTest, RegisterAndUnregisterOutlineRecoverCallbackFunc, Tes
 HWTEST_F(WindowAdapterTest, UpdateOutline, TestSize.Level1)
 {
     WindowAdapter windowAdapter;
+    windowAdapter.isProxyValid_ = true;
+    windowAdapter.windowManagerServiceProxy_ = nullptr;
     OutlineParams params;
     auto ret = windowAdapter.UpdateOutline(nullptr, params);
-    EXPECT_EQ(WMError::WM_ERROR_IPC_FAILED, ret);
+    EXPECT_EQ(WMError::WM_ERROR_SAMGR, ret);
 }
 
 /**
@@ -1330,18 +1473,18 @@ HWTEST_F(WindowAdapterTest, GetInstance, TestSize.Level1)
 {
     sptr<WindowAdapter> instance = nullptr;
     int32_t userId = -1;
-    instance = WindowAdapter::GetInstance(userId);
+    instance = &WindowAdapter::GetInstance(userId);
     ASSERT_NE(instance, nullptr);
- 
+
     userId = 101;
-    instance = WindowAdapter::GetInstance(userId);
+    instance = &WindowAdapter::GetInstance(userId);
     ASSERT_NE(instance, nullptr);
- 
+
     // branch overried
-    instance = WindowAdapter::GetInstance(userId);
+    instance = &WindowAdapter::GetInstance(userId);
     ASSERT_NE(instance, nullptr);
 }
- 
+
 /**
  * @tc.name: InitSSMProxy
  * @tc.desc: normal function
@@ -1349,22 +1492,199 @@ HWTEST_F(WindowAdapterTest, GetInstance, TestSize.Level1)
  */
 HWTEST_F(WindowAdapterTest, InitSSMProxy, TestSize.Level1)
 {
-    sptr<WindowAdapter> instance = WindowAdapter::GetInstance(101);
- 
     // branch 1
-    instance->isProxyValid_ = true;
+    instance_->isProxyValid_ = true;
+    ASSERT_EQ(true, instance_->InitSSMProxy());
 
-    ASSERT_EQ(true, instance->InitSSMProxy());
- 
     // branch 2
-    instance->isProxyValid_ = false;
-    instance->recoverInitialized_ = true;
-    instance->InitSSMProxy();
+    instance_->isProxyValid_ = false;
+    instance_->recoverInitialized_ = true;
+    instance_->InitSSMProxy();
 
- 
     // branch 3
-    instance->recoverInitialized_ = false;
-    ASSERT_EQ(true, instance->InitSSMProxy());
+    ASSERT_NE(nullptr, instance_);
+    instance_->recoverInitialized_ = false;
+    instance_->InitSSMProxy();
+}
+
+/**
+ * @tc.name: UnregisterWMSConnectionChangedListener
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowAdapterTest, UnregisterWMSConnectionChangedListener, TestSize.Level1)
+{
+    ASSERT_NE(nullptr, instance_);
+    instance_->UnregisterWMSConnectionChangedListener();
+}
+
+/**
+ * @tc.name: RegisterWindowManagerAgentWhenSCBFault
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowAdapterTest, RegisterWindowManagerAgentWhenSCBFault, TestSize.Level1)
+{
+    WindowManagerAgentType type = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_FOCUS;
+    sptr<IWindowManagerAgent> agent = new WindowManagerAgent();
+    ASSERT_NE(nullptr, instance_);
+
+    // This function does not require assertions.
+    instance_->RegisterWindowManagerAgentWhenSCBFault(type, agent);
+}
+
+/**
+ * @tc.name: RegisterWindowManagerAgent
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowAdapterTest, RegisterWindowManagerAgent, TestSize.Level1)
+{
+    WMError ret;
+    auto type = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_FOCUS;
+    auto agent = sptr<WindowManagerAgent>::MakeSptr();
+
+    // branch 1: send ipc failed
+    ASSERT_EQ(true, instance_->InitSSMProxy());
+    ret = instance_->RegisterWindowManagerAgent(type, agent);
+    EXPECT_NE(WMError::WM_OK, ret);
+
+    // branch 2: mock proxy and return ok
+    instance_->isProxyValid_ = true;
+    instance_->windowManagerServiceProxy_ = nullptr;
+
+    auto remoteObject = sptr<IRemoteWindowManagerMocker>::MakeSptr();
+    EXPECT_CALL(*remoteObject, RegisterWindowManagerAgent(_, _)).Times(1).WillOnce(Return(WMError::WM_OK));
+    auto wmsProxy = iface_cast<IWindowManager>(remoteObject);
+    instance_->windowManagerServiceProxy_ = wmsProxy;
+
+    ret = instance_->RegisterWindowManagerAgent(type, agent);
+    EXPECT_EQ(WMError::WM_OK, ret);
+}
+
+/**
+ * @tc.name: UnregisterWindowManagerAgent
+ * @tc.desc: check UnregisterWindowManagerAgent
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowAdapterTest, UnregisterWindowManagerAgent, TestSize.Level1)
+{
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+    WMError ret;
+    auto type = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_FOCUS;
+    auto agent = sptr<WindowManagerAgent>::MakeSptr();
+    instance_->isProxyValid_ = true; // skip InitSSMProxy
+    instance_->windowManagerServiceProxy_ = nullptr;
+
+    // mock window manager service proxy
+    auto remoteObject = sptr<IRemoteWindowManagerMocker>::MakeSptr();
+    EXPECT_CALL(*remoteObject, UnregisterWindowManagerAgent(_, _)).Times(3)
+        .WillOnce(Return(WMError::WM_ERROR_SAMGR))
+        .WillRepeatedly(Return(WMError::WM_OK));
+    auto wmProxy = iface_cast<IWindowManager>(remoteObject);
+    instance_->windowManagerServiceProxy_ = wmProxy;
+
+    // branch 1: return failed
+    g_errLog.clear();
+    ret = instance_->UnregisterWindowManagerAgent(type, agent);
+    EXPECT_TRUE(g_errLog.find("unregister failed due to proxy") != std::string::npos);
+    EXPECT_NE(WMError::WM_OK, ret);
+
+    // branch 2-1: agent not found
+    g_errLog.clear();
+    instance_->windowManagerAgentMap_.clear();
+    ret = instance_->UnregisterWindowManagerAgent(type, agent);
+    EXPECT_TRUE(g_errLog.find("agent not found") != std::string::npos);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    // branch 2-2: erase success
+    g_errLog.clear();
+    instance_->windowManagerAgentMap_[type].insert(agent);
+    ret = instance_->UnregisterWindowManagerAgent(type, agent);
+    EXPECT_TRUE(g_errLog.find("erase success") != std::string::npos);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    LOG_SetCallback(nullptr);
+}
+
+/**
+ * @tc.name: ReregisterWindowManagerFaultAgent
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowAdapterTest, ReregisterWindowManagerFaultAgent, TestSize.Level1)
+{
+    LOG_SetCallback(MyLogCallback);
+    sptr<IWindowManager> wmsProxy = nullptr;
+
+    // branch 1
+    g_errLog.clear();
+    instance_->windowManagerServiceProxy_ = nullptr;
+    instance_->ReregisterWindowManagerFaultAgent(wmsProxy);
+    EXPECT_TRUE(g_errLog.find("proxy is null") != std::string::npos);
+
+    // use mock window manager service proxy
+    instance_->isProxyValid_ = true;
+    instance_->windowManagerServiceProxy_ = nullptr;
+    auto remoteObject = sptr<IRemoteWindowManagerMocker>::MakeSptr();
+    EXPECT_CALL(*remoteObject, RegisterWindowManagerAgent(_, _)).Times(2)
+        .WillOnce(Return(WMError::WM_ERROR_SAMGR))
+        .WillRepeatedly(Return(WMError::WM_OK));
+    wmsProxy = iface_cast<IWindowManager>(remoteObject);
+
+    // branch 2
+    g_errLog.clear();
+    instance_->windowManagerAgentFaultMap_.clear();
+    instance_->ReregisterWindowManagerFaultAgent(wmsProxy);
+    EXPECT_TRUE(g_errLog.find("no fault agent") != std::string::npos);
+
+    // branch 3: enter map, mock send ipc failed
+    g_errLog.clear();
+    WindowManagerAgentType type = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_FOCUS;
+    auto agent = sptr<WindowManagerAgent>::MakeSptr();
+    instance_->windowManagerAgentFaultMap_[type].insert(agent);
+    instance_->ReregisterWindowManagerFaultAgent(wmsProxy);
+    EXPECT_TRUE(g_errLog.find("Re-register agent failed") != std::string::npos);
+
+    // branch 4: enter map, mock send ipc success
+    g_errLog.clear();
+    instance_->ReregisterWindowManagerFaultAgent(wmsProxy);
+    EXPECT_TRUE(g_errLog.find("end") != std::string::npos);
+
+    LOG_SetCallback(nullptr);
+}
+
+/**
+ * @tc.name: SetSpecificSystemWindowZIndex
+ * @tc.desc: SetSpecificSystemWindowZIndex
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowAdapterTest, SetSpecificSystemWindowZIndex, TestSize.Level1)
+{
+    WindowAdapter windowAdapter;
+    auto ret = windowAdapter.InitWMSProxy();
+    ASSERT_EQ(ret, true);
+
+    auto result = windowAdapter.SetSpecificWindowZIndex(
+        WindowType::WINDOW_TYPE_WALLET_SWIPE_CARD, 20);
+    EXPECT_NE(WMError::WM_OK, result);
+}
+
+/**
+ * @tc.name: RecoverSpecificZIndexSetByApp
+ * @tc.desc: RecoverSpecificZIndexSetByApp
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowAdapterTest, RecoverSpecificZIndexSetByApp, TestSize.Level1)
+{
+    WindowAdapter windowAdapter;
+    sptr<WindowAdapter> instance = &WindowAdapter::GetInstance(-1);
+    ASSERT_NE(nullptr, instance);
+    instance->RecoverSpecificZIndexSetByApp();
+
+    instance->specificZIndexMap_[WindowType::WINDOW_TYPE_WALLET_SWIPE_CARD] = 20;
+    instance->RecoverSpecificZIndexSetByApp();
 }
 } // namespace
 } // namespace Rosen

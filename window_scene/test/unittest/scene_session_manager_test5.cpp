@@ -126,36 +126,6 @@ HWTEST_F(SceneSessionManagerTest5, SetStartWindowBackgroundColor, TestSize.Level
 }
 
 /**
- * @tc.name: UpdateCachedColorToAppSet
- * @tc.desc: SceneSessionManager set update cached color to app set
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest5, UpdateCachedColorToAppSet, TestSize.Level1)
-{
-    ASSERT_NE(ssm_, nullptr);
-    ssm_->startingWindowMap_.clear();
-    ssm_->startingWindowColorFromAppMap_.clear();
-    std::string bundleName = "testBundleName";
-    std::string moduleName = "testModuleName";
-    std::string abilityName = "testAbilityName";
-    std::string key = moduleName + abilityName;
-    StartingWindowInfo info;
-    StartingWindowInfo tempInfo;
-    info.backgroundColor_ = 0x00000000;
-    ssm_->startingWindowMap_[bundleName][key] = info;
-    ssm_->UpdateCachedColorToAppSet(bundleName, moduleName, abilityName, tempInfo);
-    EXPECT_EQ(0x00000000, ssm_->startingWindowMap_[bundleName][key].backgroundColor_);
-
-    ssm_->startingWindowColorFromAppMap_[bundleName][key] = 0xffffffff;
-    ssm_->UpdateCachedColorToAppSet(bundleName, moduleName, abilityName, tempInfo);
-    EXPECT_EQ(0xffffffff, ssm_->startingWindowMap_[bundleName][key].backgroundColor_);
-
-    ssm_->startingWindowMap_.clear();
-    ssm_->UpdateCachedColorToAppSet(bundleName, moduleName, abilityName, tempInfo);
-    EXPECT_EQ(0, ssm_->startingWindowMap_.size());
-}
-
-/**
  * @tc.name: OnBundleUpdated
  * @tc.desc: Erase cached info when bundle update
  * @tc.type: FUNC
@@ -175,14 +145,14 @@ HWTEST_F(SceneSessionManagerTest5, OnBundleUpdated, TestSize.Level1)
     StartingWindowInfo startingWindowInfo;
     std::map<std::string, StartingWindowInfo> startingWindowInfoMap{ { key, startingWindowInfo } };
     ssm_->startingWindowMap_.insert({ sessionInfo.bundleName_, startingWindowInfoMap });
-    ASSERT_NE(ssm_->startingWindowMap_.size(), 0);
+    EXPECT_NE(ssm_->startingWindowMap_.size(), 0);
 
     /**
      * @tc.steps: step2. On bundle updated and check map.
      */
     ssm_->OnBundleUpdated(sessionInfo.bundleName_, 0);
     usleep(WAIT_SYNC_IN_NS);
-    ASSERT_EQ(ssm_->startingWindowMap_.size(), 0);
+    EXPECT_EQ(ssm_->startingWindowMap_.size(), 0);
 }
 
 /**
@@ -205,7 +175,7 @@ HWTEST_F(SceneSessionManagerTest5, OnConfigurationUpdated, TestSize.Level1)
     StartingWindowInfo startingWindowInfo;
     std::map<std::string, StartingWindowInfo> startingWindowInfoMap{ { key, startingWindowInfo } };
     ssm_->startingWindowMap_.insert({ sessionInfo.bundleName_, startingWindowInfoMap });
-    ASSERT_NE(ssm_->startingWindowMap_.size(), 0);
+    EXPECT_NE(ssm_->startingWindowMap_.size(), 0);
 
     /**
      * @tc.steps: step2. On configuration updated and check map.
@@ -213,7 +183,7 @@ HWTEST_F(SceneSessionManagerTest5, OnConfigurationUpdated, TestSize.Level1)
     auto configuration = std::make_shared<AppExecFwk::Configuration>();
     ssm_->OnConfigurationUpdated(configuration);
     usleep(WAIT_SYNC_IN_NS);
-    ASSERT_EQ(ssm_->startingWindowMap_.size(), 0);
+    EXPECT_EQ(ssm_->startingWindowMap_.size(), 0);
 }
 
 /**
@@ -227,7 +197,7 @@ HWTEST_F(SceneSessionManagerTest5, PrepareTerminate, TestSize.Level1)
     bool isPrepareTerminate = true;
     SceneSessionManager* sceneSessionManager = sptr<SceneSessionManager>::MakeSptr();
     ASSERT_NE(sceneSessionManager, nullptr);
-    ASSERT_EQ(WSError::WS_OK, sceneSessionManager->PrepareTerminate(persistentId, isPrepareTerminate));
+    EXPECT_EQ(WSError::WS_OK, sceneSessionManager->PrepareTerminate(persistentId, isPrepareTerminate));
 }
 
 /**
@@ -415,9 +385,9 @@ HWTEST_F(SceneSessionManagerTest5, RequestSessionFocus, TestSize.Level0)
 {
     FocusChangeReason reason = FocusChangeReason::DEFAULT;
     WSError ret = ssm_->RequestSessionFocus(0, true, reason);
-    ASSERT_EQ(ret, WSError::WS_ERROR_INVALID_SESSION);
+    EXPECT_EQ(ret, WSError::WS_ERROR_INVALID_SESSION);
     ret = ssm_->RequestSessionFocus(100, true, reason);
-    ASSERT_EQ(ret, WSError::WS_ERROR_INVALID_SESSION);
+    EXPECT_EQ(ret, WSError::WS_ERROR_INVALID_SESSION);
 
     SessionInfo info;
     info.abilityName_ = "test1";
@@ -441,8 +411,8 @@ HWTEST_F(SceneSessionManagerTest5, RequestSessionFocus, TestSize.Level0)
     focusGroup->SetFocusedSessionId(2);
     ssm_->sceneSessionMap_.insert({ sceneSession1->GetPersistentId(), sceneSession1 });
     ret = ssm_->RequestSessionFocus(1, true, reason);
-    ASSERT_EQ(ret, WSError::WS_OK);
-    ASSERT_EQ(focusGroup->GetFocusedSessionId(), 1);
+    EXPECT_EQ(ret, WSError::WS_OK);
+    EXPECT_EQ(focusGroup->GetFocusedSessionId(), 1);
     ssm_->sceneSessionMap_.clear();
 }
 
@@ -598,8 +568,6 @@ HWTEST_F(SceneSessionManagerTest5, SetShiftFocusListener, TestSize.Level1)
     ssm_->SetShiftFocusListener(fun);
     ssm_->SetSCBFocusedListener(func);
     ssm_->SetSCBUnfocusedListener(func);
-    ProcessCallingSessionIdChangeFunc func1;
-    ssm_->SetCallingSessionIdSessionListenser(func1);
     ProcessStartUIAbilityErrorFunc func2;
     ssm_->SetStartUIAbilityErrorListener(func2);
     ssm_->ShiftFocus(DEFAULT_DISPLAY_ID, sceneSession1, false, reason);
@@ -639,14 +607,15 @@ HWTEST_F(SceneSessionManagerTest5, UpdateFocusStatus, TestSize.Level1)
     SessionInfo info;
     info.abilityName_ = "test1";
     info.bundleName_ = "test2";
-    sptr<SceneSession> sceneSession = nullptr;
-    ssm_->UpdateFocusStatus(DEFAULT_DISPLAY_ID, sceneSession, false);
-    ssm_->UpdateFocusStatus(DEFAULT_DISPLAY_ID, sceneSession, true);
+    sptr<SceneSession> nextSession = nullptr;
+    auto focusNotifyInfo = sptr<FocusNotifyInfo>::MakeSptr();
+    ssm_->UpdateFocusStatus(DEFAULT_DISPLAY_ID, nextSession, false, focusNotifyInfo);
+    ssm_->UpdateFocusStatus(DEFAULT_DISPLAY_ID, nextSession, true, focusNotifyInfo);
 
     sptr<SceneSession> sceneSession1 = sptr<SceneSession>::MakeSptr(info, nullptr);
     ASSERT_NE(sceneSession1, nullptr);
-    ssm_->UpdateFocusStatus(DEFAULT_DISPLAY_ID, sceneSession1, true);
-    ssm_->UpdateFocusStatus(DEFAULT_DISPLAY_ID, sceneSession1, false);
+    ssm_->UpdateFocusStatus(DEFAULT_DISPLAY_ID, sceneSession1, true, focusNotifyInfo);
+    ssm_->UpdateFocusStatus(DEFAULT_DISPLAY_ID, sceneSession1, false, focusNotifyInfo);
 }
 
 /**
@@ -658,12 +627,13 @@ HWTEST_F(SceneSessionManagerTest5, UpdateFocusStatus01, TestSize.Level1)
 {
     ASSERT_NE(ssm_, nullptr);
     sptr<SceneSession> sceneSession = nullptr;
+    auto focusNotifyInfo = sptr<FocusNotifyInfo>::MakeSptr();
     auto focusGroup = ssm_->windowFocusController_->GetFocusGroup(DEFAULT_DISPLAY_ID);
     focusGroup->SetFocusedSessionId(1);
 
-    ssm_->UpdateFocusStatus(DEFAULT_DISPLAY_ID, sceneSession, false);
+    ssm_->UpdateFocusStatus(DEFAULT_DISPLAY_ID, sceneSession, false, focusNotifyInfo);
     ASSERT_EQ(focusGroup->GetFocusedSessionId(), 1);
-    ssm_->UpdateFocusStatus(DEFAULT_DISPLAY_ID, sceneSession, true);
+    ssm_->UpdateFocusStatus(DEFAULT_DISPLAY_ID, sceneSession, true, focusNotifyInfo);
     ASSERT_NE(focusGroup->GetFocusedSessionId(), 1);
 }
 
@@ -679,9 +649,12 @@ HWTEST_F(SceneSessionManagerTest5, UpdateFocusStatus02, TestSize.Level1)
     info.abilityName_ = "UpdateFocusStatus02";
     info.bundleName_ = "UpdateFocusStatus02";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    auto focusNotifyInfo = sptr<FocusNotifyInfo>::MakeSptr();
     auto focusGroup = ssm_->windowFocusController_->GetFocusGroup(DEFAULT_DISPLAY_ID);
     focusGroup->SetNeedBlockNotifyFocusStatusUntilForeground(true);
-    ssm_->UpdateFocusStatus(DEFAULT_DISPLAY_ID, sceneSession, true);
+    ssm_->UpdateFocusStatus(DEFAULT_DISPLAY_ID, sceneSession, true, focusNotifyInfo);
+    focusNotifyInfo = nullptr;
+    ssm_->UpdateFocusStatus(DEFAULT_DISPLAY_ID, sceneSession, true, focusNotifyInfo);
 }
 
 /**
@@ -758,9 +731,12 @@ HWTEST_F(SceneSessionManagerTest5, NotifyFocusStatus, TestSize.Level1)
     auto focusGroup = sptr<FocusGroup>::MakeSptr(DEFAULT_DISPLAY_ID);
     sptr<SceneSession> sceneSession1 = sptr<SceneSession>::MakeSptr(info, nullptr);
     ASSERT_NE(sceneSession1, nullptr);
-    ssm_->NotifyFocusStatus(sceneSession1, false, focusGroup);
+    auto focusNotifyInfo = sptr<FocusNotifyInfo>::MakeSptr();
+    ssm_->NotifyFocusStatus(sceneSession1, false, focusGroup, focusNotifyInfo);
     info.isSystem_ = true;
-    ssm_->NotifyFocusStatus(sceneSession1, true, focusGroup);
+    ssm_->NotifyFocusStatus(sceneSession1, true, focusGroup, focusNotifyInfo);
+    focusNotifyInfo = nullptr;
+    ssm_->NotifyFocusStatus(sceneSession1, true, focusGroup, focusNotifyInfo);
 }
 
 /**
@@ -1050,6 +1026,65 @@ HWTEST_F(SceneSessionManagerTest5, GetNextFocusableSession, TestSize.Level1)
 }
 
 /**
+ * @tc.name: GetNextFocusableSession_Desktop
+ * @tc.desc: Get desktop with extend screen
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest5, GetNextFocusableSession_Desktop, TestSize.Level1)
+{
+    int32_t persistentId = 0;
+    ASSERT_NE(ssm_, nullptr);
+    ssm_->sceneSessionMap_.clear();
+
+    SessionInfo info1;
+    info1.abilityName_ = "testWindow1";
+    info1.bundleName_ = "testWindow1";
+    sptr<SceneSession> sceneSession1 = sptr<SceneSession>::MakeSptr(info1, nullptr);
+    sceneSession1->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    sceneSession1->persistentId_ = 1;
+    sceneSession1->SetZOrder(120);
+
+    SessionInfo info2;
+    info2.abilityName_ = "testWindow2";
+    info2.bundleName_ = "testWindow2";
+    sptr<SceneSession> sceneSession2 = sptr<SceneSession>::MakeSptr(info2, nullptr);
+    sceneSession2->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    sceneSession2->persistentId_ = 2;
+    sceneSession2->SetZOrder(130);
+
+    SessionInfo info3;
+    info3.abilityName_ = "desktop1";
+    info3.bundleName_ = "desktop1";
+    sptr<SceneSession> desktopSession1 = sptr<SceneSession>::MakeSptr(info3, nullptr);
+    desktopSession1->property_->SetWindowType(WindowType::WINDOW_TYPE_DESKTOP);
+    desktopSession1->persistentId_ = 3;
+    desktopSession1->UpdateVisibilityInner(true);
+    desktopSession1->SetSessionState(SessionState::STATE_FOREGROUND);
+    desktopSession1->SetZOrder(1);
+    desktopSession1->property_->SetDisplayId(0);
+
+    SessionInfo info4;
+    info4.abilityName_ = "desktop2";
+    info4.bundleName_ = "desktop2";
+    sptr<SceneSession> desktopSession2 = sptr<SceneSession>::MakeSptr(info4, nullptr);
+    desktopSession2->property_->SetWindowType(WindowType::WINDOW_TYPE_DESKTOP);
+    desktopSession2->persistentId_ = 4;
+    desktopSession2->UpdateVisibilityInner(true);
+    desktopSession2->SetSessionState(SessionState::STATE_FOREGROUND);
+    desktopSession2->SetZOrder(1);
+    desktopSession2->property_->SetDisplayId(11);
+
+    ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession1));
+    ssm_->sceneSessionMap_.insert(std::make_pair(2, sceneSession2));
+    ssm_->sceneSessionMap_.insert(std::make_pair(3, desktopSession1));
+    ssm_->sceneSessionMap_.insert(std::make_pair(4, desktopSession2));
+
+    sptr<SceneSession> result = ssm_->GetNextFocusableSession(0, 1);
+    EXPECT_EQ(result, nullptr);
+    ssm_->sceneSessionMap_.clear();
+}
+
+/**
  * @tc.name: GetTopNearestBlockingFocusSession
  * @tc.desc: GetTopNearestBlockingFocusSession
  * @tc.type: FUNC
@@ -1129,9 +1164,9 @@ HWTEST_F(SceneSessionManagerTest5, InitSnapshotCache, TestSize.Level1)
     if (ssm_->systemConfig_.windowUIType_ == WindowUIType::PC_WINDOW) {
         ASSERT_EQ(ssm_->snapshotCapacity_, 50);
     } else if (ssm_->systemConfig_.windowUIType_ == WindowUIType::PAD_WINDOW) {
-        ASSERT_EQ(ssm_->snapshotCapacity_, 8);
+        ASSERT_EQ(ssm_->snapshotCapacity_, 0);
     } else {
-        ASSERT_EQ(ssm_->snapshotCapacity_, 3);
+        ASSERT_EQ(ssm_->snapshotCapacity_, 0);
     }
 }
 
@@ -1182,9 +1217,9 @@ HWTEST_F(SceneSessionManagerTest5, VisitSnapshotFromCache, TestSize.Level1)
     for (int32_t id = 30; id < 30 + ssm_->snapshotCapacity_; ++id) {
         ssm_->PutSnapshotToCache(id);
     }
-    ssm_->VisitSnapshotFromCache(30);
     ssm_->PutSnapshotToCache(30 + ssm_->snapshotCapacity_);
-    ASSERT_NE(sceneSession->snapshot_, nullptr);
+    ssm_->VisitSnapshotFromCache(30);
+    ASSERT_EQ(sceneSession->snapshot_, nullptr);
 }
 
 /**
@@ -1209,9 +1244,8 @@ HWTEST_F(SceneSessionManagerTest5, RemoveSnapshotFromCache, TestSize.Level1)
     for (int32_t id = 30; id < 30 + ssm_->snapshotCapacity_; ++id) {
         ssm_->PutSnapshotToCache(id);
     }
-    ssm_->RemoveSnapshotFromCache(31);
-    ssm_->PutSnapshotToCache(30 + ssm_->snapshotCapacity_);
-    ASSERT_NE(sceneSession->snapshot_, nullptr);
+    ssm_->RemoveSnapshotFromCache(30);
+    ASSERT_EQ(sceneSession->snapshot_, nullptr);
 }
 
 /**
@@ -1814,27 +1848,6 @@ HWTEST_F(SceneSessionManagerTest5, RegisterSaveSnapshotFunc, TestSize.Level1)
 }
 
 /**
- * @tc.name: RegisterRemoveSnapshotFunc
- * @tc.desc: RegisterRemoveSnapshotFunc Test
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest5, RegisterRemoveSnapshotFunc, TestSize.Level1)
-{
-    ASSERT_NE(ssm_, nullptr);
-    sptr<SceneSession> sceneSession = nullptr;
-    ASSERT_EQ(WSError::WS_ERROR_NULLPTR, ssm_->RegisterSaveSnapshotFunc(sceneSession));
-
-    SessionInfo info;
-    info.windowType_ = 1000;
-    sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    sceneSession->property_->SetPersistentId(1);
-    ASSERT_EQ(WSError::WS_ERROR_INVALID_WINDOW, ssm_->RegisterSaveSnapshotFunc(sceneSession));
-
-    sceneSession->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
-    ASSERT_EQ(WSError::WS_OK, ssm_->RegisterSaveSnapshotFunc(sceneSession));
-}
-
-/**
  * @tc.name: GetDelayRemoveSnapshot
  * @tc.desc: GetDelayRemoveSnapshot Test
  * @tc.type: FUNC
@@ -1917,6 +1930,7 @@ HWTEST_F(SceneSessionManagerTest5, GetNextFocusableSessionWhenFloatWindowExist, 
     EXPECT_EQ(result, nullptr);
     ssm_->systemConfig_.windowUIType_ = WindowUIType::PAD_WINDOW;
     ssm_->systemConfig_.freeMultiWindowEnable_ = true;
+    ssm_->systemConfig_.freeMultiWindowSupport_ = true;
     result = ssm_->GetNextFocusableSessionWhenFloatWindowExist(DEFAULT_DISPLAY_ID, sceneSession->GetPersistentId());
     EXPECT_EQ(result, nullptr);
     ssm_->systemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
@@ -1936,6 +1950,7 @@ HWTEST_F(SceneSessionManagerTest5, GetNextFocusableSessionWhenFloatWindowExist, 
     EXPECT_EQ(result, nullptr);
     sceneSession->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
     sceneSession->property_->windowMode_ = WindowMode::WINDOW_MODE_FULLSCREEN;
+    ssm_->systemConfig_.freeMultiWindowEnable_ = false;
     result = ssm_->GetNextFocusableSessionWhenFloatWindowExist(DEFAULT_DISPLAY_ID, sceneSession->GetPersistentId());
     ASSERT_NE(result, nullptr);
     EXPECT_EQ(result->GetPersistentId(), sceneSession1->GetPersistentId());

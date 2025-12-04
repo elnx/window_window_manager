@@ -335,6 +335,22 @@ HWTEST_F(WindowSessionTest3, PresentFocusIfPointDown, TestSize.Level1)
 }
 
 /**
+ * @tc.name: PresentFocusIfPointDown01
+ * @tc.desc: PresentFocusIfPointDown Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest3, PresentFocusIfPointDown01, TestSize.Level1)
+{
+    ASSERT_NE(session_, nullptr);
+    session_->property_->SetWindowType(WindowType::SYSTEM_WINDOW_BASE);
+    session_->PresentFocusIfPointDown();
+
+    session_->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    session_->property_->SetRaiseEnabled(false);
+    session_->PresentFocusIfPointDown();
+}
+
+/**
  * @tc.name: TransferPointerEvent06
  * @tc.desc: TransferPointerEvent Test
  * @tc.type: FUNC
@@ -740,6 +756,41 @@ HWTEST_F(WindowSessionTest3, PresentFocusIfNeed02, TestSize.Level1)
 }
 
 /**
+ * @tc.name: PresentFocusIfNeed03
+ * @tc.desc: PresentFocusIfNeed Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest3, PresentFocusIfNeed03, TestSize.Level1)
+{
+    ASSERT_NE(session_, nullptr);
+    int32_t pointerAction = MMI::PointerEvent::POINTER_ACTION_DOWN;
+    int32_t sourceType = MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN;
+    session_->property_->SetWindowType(WindowType::SYSTEM_WINDOW_BASE);
+    session_->PresentFocusIfNeed(pointerAction, sourceType);
+
+    session_->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    session_->property_->SetRaiseEnabled(false);
+    session_->PresentFocusIfNeed(pointerAction, sourceType);
+}
+
+/**
+ * @tc.name: IsNeedRequestToTop
+ * @tc.desc: IsNeedRequestToTop Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest3, IsNeedRequestToTop, TestSize.Level1)
+{
+    ASSERT_NE(session_, nullptr);
+    session_->property_->SetWindowType(WindowType::SYSTEM_WINDOW_BASE);
+    EXPECT_EQ(session_->IsNeedRequestToTop(), true);
+    session_->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    session_->property_->SetRaiseEnabled(false);
+    EXPECT_EQ(session_->IsNeedRequestToTop(), false);
+    session_->property_->SetRaiseEnabled(true);
+    EXPECT_EQ(session_->IsNeedRequestToTop(), true);
+}
+
+/**
  * @tc.name: UpdateFocus03
  * @tc.desc: UpdateFocus Test
  * @tc.type: FUNC
@@ -762,10 +813,11 @@ HWTEST_F(WindowSessionTest3, NotifyFocusStatus, TestSize.Level1)
     session_->state_ = SessionState::STATE_CONNECT;
     sptr<SessionStageMocker> mockSessionStage = sptr<SessionStageMocker>::MakeSptr();
     EXPECT_NE(nullptr, mockSessionStage);
+    auto info = sptr<FocusNotifyInfo>::MakeSptr();
     session_->sessionStage_ = mockSessionStage;
-    EXPECT_EQ(WSError::WS_OK, session_->NotifyFocusStatus(true));
+    EXPECT_EQ(WSError::WS_OK, session_->NotifyFocusStatus(info, true));
     session_->sessionStage_ = nullptr;
-    EXPECT_EQ(WSError::WS_ERROR_NULLPTR, session_->NotifyFocusStatus(true));
+    EXPECT_EQ(WSError::WS_ERROR_NULLPTR, session_->NotifyFocusStatus(info, true));
 }
 
 /**

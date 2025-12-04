@@ -41,8 +41,8 @@ public:
     DMError UnregisterScreenModeChangeManagerAgent();
     DMError RegisterAbnormalScreenConnectChangeListener(sptr<IAbnormalScreenConnectChangeListener> listener);
     DMError UnregisterAbnormalScreenConnectChangeListener(sptr<IAbnormalScreenConnectChangeListener> listener);
-    DMError GetPhysicalScreenInfos(std::vector<sptr<ScreenInfo>>& screenInfos);
     void OnRemoteDied();
+    void DlcloseClearResource();
 
 private:
     void NotifyScreenConnect(sptr<ScreenInfo> info);
@@ -282,7 +282,7 @@ DMError ScreenManagerLite::Impl::RegisterScreenModeChangeListener(sptr<IScreenMo
         screenModeChangeListeners_.insert(listener);
     }
     std::vector<sptr<ScreenInfo>> screenInfos;
-    DMError ret = GetPhysicalScreenInfos(screenInfos);
+    DMError ret = SingletonContainer::Get<ScreenManagerAdapterLite>().GetAllScreenInfos(screenInfos);
     if (ret == DMError::DM_OK) {
         TLOGI(WmsLogTag::DMS, "RegisterScreenListener notify");
         listener->NotifyScreenModeChange(screenInfos);
@@ -409,6 +409,11 @@ ScreenPowerState ScreenManagerLite::GetScreenPower()
     return SingletonContainer::Get<ScreenManagerAdapterLite>().GetScreenPower();
 }
 
+void ScreenManagerLite::SyncScreenPowerState(ScreenPowerState state)
+{
+    SingletonContainer::Get<ScreenManagerAdapterLite>().SyncScreenPowerState(state);
+}
+
 DMError ScreenManagerLite::GetPhysicalScreenIds(std::vector<ScreenId>& screenIds)
 {
     TLOGI(WmsLogTag::DMS, "enter");
@@ -420,25 +425,17 @@ DMError ScreenManagerLite::GetPhysicalScreenIds(std::vector<ScreenId>& screenIds
     return DMError::DM_OK;
 }
 
-DMError ScreenManagerLite::Impl::GetPhysicalScreenInfos(std::vector<sptr<ScreenInfo>>& screenInfos)
-{
-    std::vector<sptr<ScreenInfo>> allScreenInfos;
-    DMError ret = SingletonContainer::Get<ScreenManagerAdapterLite>().GetAllScreenInfos(allScreenInfos);
-    if (ret != DMError::DM_OK) {
-        TLOGE(WmsLogTag::DMS, "GetPhysicalScreenInfos failed");
-        return ret;
-    }
-    for (const auto& screenInfo : allScreenInfos) {
-        if (screenInfo->GetType() == ScreenType::REAL) {
-            screenInfos.push_back(screenInfo);
-        }
-    }
-    return DMError::DM_OK;
-}
-
 sptr<ScreenInfo> ScreenManagerLite::GetScreenInfoById(ScreenId screenId)
 {
     return SingletonContainer::Get<ScreenManagerAdapterLite>().GetScreenInfo(screenId);
+}
+
+extern "C" __attribute__((destructor)) void ScreenManagerLite::Impl::DlcloseClearResource()
+{
+    // clear stub callback when dlclose
+    TLOGI(WmsLogTag::DMS, "enter");
+    SingletonContainer::Get<ScreenManagerAdapterLite>().Clear();
+    ScreenManagerLite::DestroyInstance();
 }
 
 void ScreenManagerLite::Impl::OnRemoteDied()
@@ -459,6 +456,19 @@ bool ScreenManagerLite::SynchronizePowerStatus(ScreenPowerState state)
 {
     TLOGD(WmsLogTag::DMS, "state: %{public}u", state);
     return SingletonContainer::Get<ScreenManagerAdapterLite>().SynchronizePowerStatus(state);
+}
+
+DMError ScreenManagerLite::SetResolution(uint32_t width, uint32_t height, uint32_t dpi)
+{
+    if (width <= 0 || height <= 0 || dpi > DOT_PER_INCH_MAXIMUM_VALUE || dpi < DOT_PER_INCH_MINIMUM_VALUE) {
+        TLOGE(WmsLogTag::DMS, "Invalid param, w:%{public}u h:%{public}u dpi:%{public}u", width, height, dpi);
+        return DMError::DM_ERROR_INVALID_PARAM;
+    }
+    // Calculate display density, Density = Dpi / 160.
+    // 160 is the coefficient between density and dpi.
+    float density = static_cast<float>(dpi) / 160;
+    ScreenId defaultId = 0;
+    return SingletonContainer::Get<ScreenManagerAdapterLite>().SetResolution(defaultId, width, height, density);
 }
 
 } // namespace OHOS::Rosen

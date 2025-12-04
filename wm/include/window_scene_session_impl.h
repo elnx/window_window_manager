@@ -18,6 +18,7 @@
 
 #include "window_session_impl.h"
 #include "window_manager.h"
+#include "screen_manager.h"
 
 namespace OHOS {
 namespace Rosen {
@@ -34,13 +35,14 @@ public:
         bool isModuleAbilityHookEnd = false) override;
     WMError Show(uint32_t reason = 0, bool withAnimation = false, bool withFocus = true) override;
     WMError Show(uint32_t reason, bool withAnimation, bool withFocus, bool waitAttach) override;
-    WMError ShowKeyboard(KeyboardEffectOption effectOption) override;
+    WMError ShowKeyboard(uint32_t callingWindowId, uint64_t tgtDisplayId, KeyboardEffectOption effectOption) override;
     WMError Hide(uint32_t reason, bool withAnimation, bool isFromInnerkits) override;
     WMError Hide(uint32_t reason, bool withAnimation, bool isFromInnerkits, bool waitDetach) override;
     WMError Destroy(bool needNotifyServer, bool needClearListener = true, uint32_t reason = 0) override;
     WMError DestroyHookWindow();
     WMError NotifyDrawingCompleted() override;
     WMError SetTextFieldAvoidInfo(double textFieldPositionY, double textFieldHeight) override;
+    void UpdateAnimationSpeedIfEnabled();
     void PreProcessCreate();
     void SetDefaultProperty();
     WMError Minimize() override;
@@ -48,6 +50,12 @@ public:
     bool IsStartMoving() override;
     WindowMode GetWindowMode() const override;
     WMError SetHookTargetElementInfo(const AppExecFwk::ElementName& elementName) override;
+    class WindowScreenListener : public ScreenManager::IScreenListener {
+    public:
+        void OnConnect(ScreenId screenId) override {};
+        void OnDisconnect(ScreenId screenId) override;
+        void OnChange(ScreenId screenId) override {};
+    };
 
     /*
      * Window Layout
@@ -86,7 +94,7 @@ public:
 
     WMError BindDialogTarget(sptr<IRemoteObject> targetToken) override;
     WMError SetDialogBackGestureEnabled(bool isEnabled) override;
-    WMError GetWindowLimits(WindowLimits& windowLimits) override;
+    WMError GetWindowLimits(WindowLimits& windowLimits, bool getVirtualPixel = false) override;
     WMError SetWindowLimits(WindowLimits& windowLimits, bool isForce) override;
     static void UpdateConfigurationForAll(const std::shared_ptr<AppExecFwk::Configuration>& configuration,
         const std::vector<std::shared_ptr<AbilityRuntime::Context>>& ignoreWindowContexts = {});
@@ -122,7 +130,7 @@ public:
     WMError SetTouchHotAreas(const std::vector<Rect>& rects) override;
     WMError SetKeyboardTouchHotAreas(const KeyboardTouchHotAreas& hotAreas) override;
     virtual WmErrorCode KeepKeyboardOnFocus(bool keepKeyboardFlag) override;
-    virtual WMError SetCallingWindow(uint32_t callingSessionId) override;
+    WMError ChangeCallingWindowId(uint32_t callingWindowId) override;
     WMError ChangeKeyboardEffectOption(KeyboardEffectOption effectOption) override;
 
     virtual bool IsTransparent() const override;
@@ -163,9 +171,11 @@ public:
     void UpdateDensity() override;
     WSError UpdateOrientation() override;
     WMError GetTargetOrientationConfigInfo(Orientation targetOrientation,
-        const std::map<Rosen::WindowType, Rosen::SystemBarProperty>& properties, Ace::ViewportConfig& config,
-        std::map<AvoidAreaType, AvoidArea>& avoidAreas) override;
-    WSError NotifyTargetRotationInfo(OrientationInfo& info) override;
+        const std::map<Rosen::WindowType, Rosen::SystemBarProperty>& targetProperties,
+        const std::map<Rosen::WindowType, Rosen::SystemBarProperty>& currentProperties,
+        ViewportConfigAndAvoidArea& targetViewportConfigAndAvoidArea,
+        ViewportConfigAndAvoidArea& currentViewportConfigAndAvoidArea) override;
+    WSError NotifyTargetRotationInfo(OrientationInfo& info, OrientationInfo& currentInfo) override;
     WSError UpdateDisplayId(uint64_t displayId) override;
     WMError AdjustKeyboardLayout(const KeyboardLayoutParams params) override;
     WMError CheckAndModifyWindowRect(uint32_t& width, uint32_t& height) override;
@@ -184,6 +194,7 @@ public:
     WMError SetWindowMask(const std::vector<std::vector<uint32_t>>& windowMask) override;
     WMError SetFollowParentMultiScreenPolicy(bool enabled) override;
     WMError UseImplicitAnimation(bool useImplicit) override;
+    bool IsHitHotAreas(std::shared_ptr<MMI::PointerEvent>& pointerEvent) override;
 
     /*
      * PC Window Layout
@@ -195,9 +206,11 @@ public:
     WMError IsWindowRectAutoSave(bool& enabled) override;
     WMError MaximizeFloating() override;
     WMError MaximizeForCompatibleMode();
+    WMError SwitchCompatibleMode(CompatibleStyleMode styleMode);
     WMError RecoverForCompatibleMode();
     WMError Maximize() override;
     WMError Maximize(MaximizePresentation presentation) override;
+    WMError Maximize(MaximizePresentation presentation, WaterfallResidentState state) override;
     WMError Recover() override;
     WMError Recover(uint32_t reason) override;
     WSError UpdateMaximizeMode(MaximizeMode mode) override;
@@ -248,6 +261,7 @@ public:
     WSError SetFullScreenWaterfallMode(bool isWaterfallMode) override;
     WSError SetSupportEnterWaterfallMode(bool isSupportEnter) override;
     WMError OnContainerModalEvent(const std::string& eventName, const std::string& value) override;
+    void ReportHoverMaximizeMenu(const std::string& bundleName, const std::string& hoverType);
 
     /*
      * Window Property
@@ -273,6 +287,8 @@ public:
     WMError GetWindowDensityInfo(WindowDensityInfo& densityInfo) override;
     WMError IsMainWindowFullScreenAcrossDisplays(bool& isAcrossDisplays) override;
     WMError GetWindowPropertyInfo(WindowPropertyInfo& windowPropertyInfo) override;
+    WMError SetRotationLocked(bool locked) override;
+    WMError GetRotationLocked(bool& locked) override;
 
     /*
      * Window Decor
@@ -300,6 +316,8 @@ public:
      */
     WMError GetAvoidAreaByType(AvoidAreaType type, AvoidArea& avoidArea, const Rect& rect = Rect::EMPTY_RECT,
         int32_t apiVersion = API_VERSION_INVALID) override;
+    WMError GetAvoidAreaByTypeIgnoringVisibility(AvoidAreaType type, AvoidArea& avoidArea,
+        const Rect& rect = Rect::EMPTY_RECT) override;
     SystemBarProperty GetSystemBarPropertyByType(WindowType type) const override;
     WMError SetSystemBarProperty(WindowType type, const SystemBarProperty& property) override;
     WMError SetLayoutFullScreen(bool status) override;
@@ -311,6 +329,9 @@ public:
      * Window Pattern
      */
     WMError SetImageForRecent(uint32_t imgResourceId, ImageFit imageFit) override;
+    WMError SetImageForRecentPixelMap(const std::shared_ptr<Media::PixelMap>& pixelMap, ImageFit imageFit) override;
+    WMError RemoveImageForRecent() override;
+
     /**
      * Window Transition Animation For PC
      */
@@ -328,6 +349,14 @@ public:
     WSError CloseSpecificScene() override;
     WMError SetSubWindowSource(SubWindowSource source) override;
 
+    /*
+     * Window Event
+     */
+    WMError LockCursor(int32_t windowId, bool isCursorFollowMovement) override;
+    WMError UnlockCursor(int32_t windowId) override;
+    WMError SetReceiveDragEventEnabled(bool enabled) override;
+    bool IsReceiveDragEventEnabled() override;
+
 protected:
     WMError CreateAndConnectSpecificSession();
     WMError CreateSystemWindow(WindowType type);
@@ -340,7 +369,9 @@ protected:
     WMError NotifyWindowNeedAvoid(bool status = false);
     WMError SetLayoutFullScreenByApiVersion(bool status) override;
     void UpdateWindowSizeLimits();
-    WindowLimits GetSystemSizeLimits(uint32_t displayWidth, uint32_t displayHeight, float vpr);
+    // First windowLimits uses px(physical pixels), second uses vp(virtual pixels)
+    std::pair<WindowLimits, WindowLimits> GetSystemSizeLimits(uint32_t displayWidth,
+        uint32_t displayHeight, float vpr);
     void GetConfigurationFromAbilityInfo();
     std::vector<AppExecFwk::SupportWindowMode> ExtractSupportWindowModeFromMetaData(
         const std::shared_ptr<AppExecFwk::AbilityInfo>& abilityInfo);
@@ -368,10 +399,9 @@ private:
     void AdjustWindowAnimationFlag(bool withAnimation = false);
     WMError UpdateAnimationFlagProperty(bool withAnimation);
     WMError UpdateWindowModeImmediately(WindowMode mode);
-    uint32_t UpdateConfigVal(uint32_t minVal, uint32_t maxVal, uint32_t configVal, uint32_t defaultVal, float vpr);
     void UpdateWindowState();
     void UpdateNewSize();
-    void fillWindowLimits(WindowLimits& windowLimits);
+    void FillWindowLimits(WindowLimits& windowLimits, PixelUnit pixelUnit);
     void UpdateSupportWindowModesWhenSwitchFreeMultiWindow();
     void PendingUpdateSupportWindowModesWhenSwitchMultiWindow();
     void ConsumePointerEventInner(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
@@ -392,9 +422,6 @@ private:
     bool HandlePointDownEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
         const MMI::PointerEvent::PointerItem& pointerItem);
     std::unique_ptr<Media::PixelMap> HandleWindowMask(const std::vector<std::vector<uint32_t>>& windowMask);
-    void CalculateNewLimitsByLimits(
-        WindowLimits& newLimits, WindowLimits& customizedLimits, float& virtualPixelRatio);
-    void CalculateNewLimitsByRatio(WindowLimits& newLimits, WindowLimits& customizedLimits);
     void NotifyDisplayInfoChange(const sptr<DisplayInfo>& info = nullptr);
     void UpdateDensityInner(const sptr<DisplayInfo>& info = nullptr);
     sptr<DisplayInfo> GetDisplayInfo() const;
@@ -421,10 +448,30 @@ private:
     void UpdateEnableDragWhenSwitchMultiWindow(bool enable);
     WMError GetAppHookWindowInfoFromServer(HookWindowInfo& hookWindowInfo) override;
     bool ShouldSkipSupportWindowModeCheck(uint32_t windowModeSupportType, WindowMode mode);
+    uint32_t UpdateConfigVal(uint32_t minVal, uint32_t maxVal, uint32_t configVal, uint32_t defaultVal, float vpr);
+    uint32_t UpdateConfigValInVP(uint32_t minVal, uint32_t maxVal, uint32_t configVal, uint32_t defaultVal, float vpr);
+    void CalculateNewLimitsByLimits(
+        WindowLimits& newLimits, WindowLimits& newLimitsVP, WindowLimits& customizedLimits, float& virtualPixelRatio);
+    void ProcessVirtualPixelLimits(WindowLimits& newLimits, WindowLimits& newLimitsVP,
+        const WindowLimits& customizedLimits, const WindowLimits& systemLimitsVP, float virtualPixelRatio);
+    void ProcessPhysicalPixelLimits(WindowLimits& newLimits, WindowLimits& newLimitsVP,
+        const WindowLimits& customizedLimits, const WindowLimits& systemLimits, float virtualPixelRatio);
+    void SetMinimumDimensions(WindowLimits& systemLimits, WindowLimits& systemLimitsVP,
+        uint32_t displayWidth, uint32_t displayHeight, float vpr);
+    void ApplyConfiguredMinSizeToLimits(WindowLimits& systemLimits, WindowLimits& systemLimitsVP,
+        uint32_t displayWidth, uint32_t displayHeight, float vpr, uint32_t configMinWidth, uint32_t configMinHeight);
+    void CalculateNewLimitsByRatio(WindowLimits& newLimits, WindowLimits& newLimitsVP,
+        const WindowLimits& customizedLimits);
+    void CalculateInitialRatioBounds(const WindowLimits& currentLimits, double& maxRatio, double& minRatio);
+    void ApplyCustomRatioConstraints(const WindowLimits& customizedLimits, double& maxRatio, double& minRatio);
+    void RecalculateSizeLimitsWithRatios(WindowLimits& limits, WindowLimits& limitsVP, double maxRatio,
+        double minRatio, PixelUnit pixelUnit);
 
     /*
      * PC Window Layout
      */
+    bool CheckWaterfallResidentState(WaterfallResidentState state) const;
+    void ApplyMaximizePresentation(MaximizePresentation presentation);
     std::shared_ptr<MMI::PointerEvent> lastPointerEvent_ = nullptr;
     bool IsFullScreenSizeWindow(uint32_t width, uint32_t height);
     bool isResizedByLimit_ = false;
@@ -432,13 +479,9 @@ private:
     /*
      * Window Immersive
      */
-    void UpdateDefaultStatusBarColor();
-    bool IsLandscape();
-    WMError MoveAndResizeKeyboard(const KeyboardLayoutParams& params);
+    void UpdateDefaultStatusBarColor() override;
     bool userLimitsSet_ = false;
     bool forceLimits_ = false;
-    bool enableDefaultAnimation_ = true;
-    sptr<IAnimationTransitionController> animationTransitionController_;
     uint32_t setSameSystembarPropertyCnt_ = 0;
     std::atomic<uint32_t> getAvoidAreaCnt_ = 0;
     std::atomic<bool> enableImmersiveMode_ = false;
@@ -447,6 +490,25 @@ private:
     bool dockHoverShowEnabled_ = true;
     void PreLayoutOnShow(WindowType type, const sptr<DisplayInfo>& info = nullptr);
     void MobileAppInPadLayoutFullScreenChange(bool statusBarEnable, bool navigationEnable);
+    WMError UpdateSystemBarPropertyForPage(WindowType type,
+        const SystemBarProperty& systemBarProperty, const SystemBarPropertyFlag& systemBarPropertyFlag) override;
+    std::mutex systemBarPropertyForPageMapMutex_;
+    std::unordered_map<WindowType, std::optional<SystemBarProperty>> systemBarPropertyForPageMap_;
+
+    /*
+     * Window Animation
+     */
+    bool enableDefaultAnimation_ = true;
+    std::mutex transitionControllerMutex_;
+    std::vector<sptr<IAnimationTransitionController>> animationTransitionControllers_;
+    void CustomHideAnimation();
+
+    /*
+     * keyboard
+     */
+    WMError MoveAndResizeKeyboard(const KeyboardLayoutParams& params);
+    bool IsLandscape(uint64_t screenId);
+    void RegisterListenerForKeyboard();
 
     /*
      * Gesture Back
@@ -459,12 +521,12 @@ private:
     void RecoverSessionProperty();
     WMError UpdateColorMode(const std::shared_ptr<AppExecFwk::Configuration>& configuration = nullptr);
     void InitSystemSessionDragEnable();
+    void InitSubSessionDragEnable();
     bool IsSystemDensityChanged(const sptr<DisplayInfo>& displayInfo);
     bool IsDefaultDensityEnabled();
     float GetMainWindowCustomDensity();
     float customDensity_ = UNDEFINED_DENSITY;
     bool isEnableDefaultDensityWhenCreate_ = false;
-    std::string specifiedColorMode_;
     WMError SetPcAppInpadSpecificSystemBarInvisible();
     WMError SetPcAppInpadOrientationLandscape();
 
@@ -542,6 +604,11 @@ private:
      * Window Transition Animation For PC
      */
     std::mutex transitionAnimationConfigMutex_;
+
+    /*
+     * Window Event
+     */
+    bool isReceiveDragEventEnable_ = true;
 
     /*
      * Window Decor

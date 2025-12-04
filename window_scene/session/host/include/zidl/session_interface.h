@@ -29,9 +29,20 @@ class AccessibilityEventInfo;
 }
 namespace OHOS::Rosen {
 class RSSurfaceNode;
-class RSCanvasNode;
+class RSWindowKeyFrameNode;
 class RSTransaction;
 enum class ImageFit;
+
+enum class CommonEventCommand : int32_t {
+    LOCK_CURSOR = 0,
+    UNLOCK_CURSOR,
+    SET_RECEIVE_DRAG_EVENT,
+};
+constexpr int32_t COMMON_EVENT_COMMAND_MAX_LENGTH = 5;
+constexpr int32_t LOCK_CURSOR_LENGTH = 2;
+constexpr int32_t UNLOCK_CURSOR_LENGTH = 1;
+constexpr int32_t SET_RECEIVE_DRAG_EVENT_LENGTH = 1;
+
 class ISession : public IRemoteBroker {
 public:
     DECLARE_INTERFACE_DESCRIPTOR(u"OHOS.ISession");
@@ -57,9 +68,10 @@ public:
      * This interface will take effect after touch down event.
      *
      * @param event Indicates the {@link SessionEvent}
+     * @param param Indicates the {@link SessionEventParam}
      * @return Returns WSError::WS_OK if called success, otherwise failed.
      */
-    virtual WSError OnSessionEvent(SessionEvent event) { return WSError::WS_OK; }
+    virtual WSError OnSessionEvent(SessionEvent event, const SessionEventParam& param = {}) { return WSError::WS_OK; }
 
     /**
      * @brief Receive session event from application.
@@ -155,8 +167,13 @@ public:
     virtual WSError OnNeedAvoid(bool status) { return WSError::WS_OK; }
     virtual AvoidArea GetAvoidAreaByType(AvoidAreaType type, const WSRect& rect = WSRect::EMPTY_RECT,
         int32_t apiVersion = API_VERSION_INVALID) { return {}; }
+    virtual AvoidArea GetAvoidAreaByTypeIgnoringVisibility(AvoidAreaType type,
+        const WSRect& rect = WSRect::EMPTY_RECT) { return {}; }
     virtual WSError GetTargetOrientationConfigInfo(Orientation targetOrientation,
-        const std::map<Rosen::WindowType, Rosen::SystemBarProperty>& properties) { return WSError::WS_OK; }
+        const std::map<Rosen::WindowType, Rosen::SystemBarProperty>& targetProperties,
+        const std::map<Rosen::WindowType, Rosen::SystemBarProperty>& currentProperties) { return WSError::WS_OK; }
+    virtual WSError ConvertOrientationAndRotation(const RotationInfoType from, const RotationInfoType to,
+        const int32_t value, int32_t& convertedValue) { return WSError::WS_OK; }
     virtual WSError GetAllAvoidAreas(std::map<AvoidAreaType, AvoidArea>& avoidAreas) { return WSError::WS_OK; }
     virtual WSError RequestSessionBack(bool needMoveToBackground) { return WSError::WS_OK; }
     virtual WSError MarkProcessed(int32_t eventId) { return WSError::WS_OK; }
@@ -265,7 +282,7 @@ public:
      * @return Returns WSError::WS_OK if called success, otherwise failed.
      */
     virtual WSError KeyFrameAnimateEnd() { return WSError::WS_OK; }
-    virtual WSError UpdateKeyFrameCloneNode(std::shared_ptr<RSCanvasNode>& rsCanvasNode,
+    virtual WSError UpdateKeyFrameCloneNode(std::shared_ptr<RSWindowKeyFrameNode>& rsKeyFrameNode,
         std::shared_ptr<RSTransaction>& rsTransaction) { return WSError::WS_OK; }
     virtual WSError SetDragKeyFramePolicy(const KeyFramePolicy& keyFramePolicy) { return WSError::WS_OK; }
 
@@ -343,6 +360,17 @@ public:
      * @return Returns WSError::WS_OK if called success, otherwise failed.
      */
     virtual WSError UpdatePiPTemplateInfo(PiPTemplateInfo& pipTemplateInfo)
+    {
+        return WSError::WS_OK;
+    }
+
+    /**
+     * @brief Set parent windowId of picture-in-picture window.
+     *
+     * @param windowId parent windowId of picture-in-picture window.
+     * @return Returns WSError::WS_OK if called success, otherwise failed.
+     */
+    virtual WSError SetPipParentWindowId(uint32_t windowId)
     {
         return WSError::WS_OK;
     }
@@ -435,6 +463,25 @@ public:
      * @return Returns WSError::WS_OK if called success, otherwise failed.
      */
     virtual WSError OnSetImageForRecent(uint32_t imgResourceId, ImageFit ImageFit) { return WSError::WS_OK; }
+
+    /**
+     * @brief Callback for set image for recent.
+     *
+     * @param pixelMap recent image.
+     * @param imageFit imageFit.
+     * @return Returns WSError::WS_OK if called success, otherwise failed.
+     */
+    virtual WSError OnSetImageForRecentPixelMap(const std::shared_ptr<Media::PixelMap>& pixelMap, ImageFit ImageFit)
+    {
+        return WSError::WS_OK;
+    }
+
+    /**
+     * @brief Callback for remove image for recent.
+     *
+     * @return Returns WSError::WS_OK if called success, otherwise failed.
+     */
+    virtual WSError OnSetImageForRecent() { return WSError::WS_OK; }
 
     /**
      * @brief Callback for setting to radius of window.
@@ -611,6 +658,42 @@ public:
     virtual WSError NotifyIsFullScreenInForceSplitMode(bool isFullScreen)
     {
         return WSError::WS_OK;
+    }
+
+    /**
+     * @brief notify session when compatible mode change
+     *
+     * @param mode compatible mode.
+     * @return WSError::WS_OK means notify success, otherwise failed.
+     */
+    virtual WSError NotifyCompatibleModeChange(CompatibleStyleMode mode)
+    {
+        return WSError::WS_OK;
+    }
+
+    virtual WSError RestartApp(const std::shared_ptr<AAFwk::Want>& want)
+    {
+        return WSError::WS_OK;
+    }
+    
+    /*
+     * Window event
+     */
+    virtual WMError SendCommonEvent(int32_t command, const std::vector<int32_t>& parameters)
+    {
+        return WMError::WM_OK;
+    }
+    virtual WMError SetReceiveDragEventEnabled(const std::vector<int32_t>& parameters)
+    {
+        return WMError::WM_OK;
+    }
+    virtual WMError LockCursor(const std::vector<int32_t>& parameters)
+    {
+        return WMError::WM_OK;
+    }
+    virtual WMError UnlockCursor(const std::vector<int32_t>& parameters)
+    {
+        return WMError::WM_OK;
     }
 };
 } // namespace OHOS::Rosen

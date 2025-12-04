@@ -22,6 +22,7 @@
 
 #include "display_manager_adapter.h"
 #include "display_manager_agent_default.h"
+#include "string_util.h"
 #include "permission.h"
 #include "singleton_delegator.h"
 #include "window_manager_hilog.h"
@@ -464,15 +465,24 @@ DMError ScreenManager::MakeExpand(const std::vector<ExpandOption>& options, Scre
     return ret;
 }
 
-DMError ScreenManager::MakeUniqueScreen(const std::vector<ScreenId>& screenIds)
+DMError ScreenManager::MakeUniqueScreen(const std::vector<ScreenId>& screenIds,
+    const UniqueScreenRotationOptions& rotationOptions)
 {
     std::vector<DisplayId> displayIds;
-    return MakeUniqueScreen(screenIds, displayIds);
+    TLOGD(WmsLogTag::DMS, "Start passing parameters from DMS side, isRotationLocked: %{public}d, rotation: %{public}d",
+        rotationOptions.isRotationLocked_, rotationOptions.rotation_);
+    return MakeUniqueScreen(screenIds, displayIds, rotationOptions);
 }
 
-DMError ScreenManager::MakeUniqueScreen(const std::vector<ScreenId>& screenIds, std::vector<DisplayId>& displayIds)
+DMError ScreenManager::MakeUniqueScreen(const std::vector<ScreenId>& screenIds)
 {
-    TLOGD(WmsLogTag::DMS, "start Make UniqueScreen");
+    return MakeUniqueScreen(screenIds, UniqueScreenRotationOptions());
+}
+
+DMError ScreenManager::MakeUniqueScreen(const std::vector<ScreenId>& screenIds, std::vector<DisplayId>& displayIds,
+    const UniqueScreenRotationOptions& rotationOptions)
+{
+    TLOGD(WmsLogTag::DMS, "start make unique screen");
     if (screenIds.empty()) {
         TLOGE(WmsLogTag::DMS, "screenIds is null");
         return DMError::DM_ERROR_INVALID_PARAM;
@@ -481,8 +491,14 @@ DMError ScreenManager::MakeUniqueScreen(const std::vector<ScreenId>& screenIds, 
         TLOGW(WmsLogTag::DMS, "Make UniqueScreen failed. ScreenIds size bigger than %{public}u.", MAX_SCREEN_SIZE);
         return DMError::DM_ERROR_INVALID_PARAM;
     }
-    DMError ret = SingletonContainer::Get<ScreenManagerAdapter>().MakeUniqueScreen(screenIds, displayIds);
+    DMError ret = SingletonContainer::Get<ScreenManagerAdapter>().MakeUniqueScreen(screenIds, displayIds,
+        rotationOptions);
     return ret;
+}
+
+DMError ScreenManager::MakeUniqueScreen(const std::vector<ScreenId>& screenIds, std::vector<DisplayId>& displayIds)
+{
+    return MakeUniqueScreen(screenIds, displayIds, UniqueScreenRotationOptions());
 }
 
 DMError ScreenManager::MakeMirror(ScreenId mainScreenId, std::vector<ScreenId> mirrorScreenId, ScreenId& screenGroupId)
@@ -500,15 +516,18 @@ DMError ScreenManager::MakeMirror(ScreenId mainScreenId, std::vector<ScreenId> m
     return ret;
 }
 
-DMError ScreenManager::MakeMirrorForRecord(ScreenId mainScreenId, std::vector<ScreenId> mirrorScreenId,
-    ScreenId& screenGroupId)
+DMError ScreenManager::MakeMirrorForRecord(const std::vector<ScreenId>& mainScreenIds,
+    std::vector<ScreenId>& mirrorScreenIds, ScreenId& screenGroupId)
 {
-    TLOGI(WmsLogTag::DMS, "Make mirror for screen: %{public}" PRIu64"", mainScreenId);
-    if (mirrorScreenId.size() > MAX_SCREEN_SIZE) {
+    std::string mainScreenIdsStr = "";
+    if (StringUtil::VectorToString(mainScreenIds, mainScreenIdsStr)) {
+        TLOGI(WmsLogTag::DMS, "Make mirror for screens: %{public}s", mainScreenIdsStr.c_str());
+    }
+    if (mirrorScreenIds.size() > MAX_SCREEN_SIZE) {
         TLOGW(WmsLogTag::DMS, "Make Mirror failed. MirrorScreenId size bigger than %{public}u.", MAX_SCREEN_SIZE);
         return DMError::DM_ERROR_INVALID_PARAM;
     }
-    DMError ret = SingletonContainer::Get<ScreenManagerAdapter>().MakeMirrorForRecord(mainScreenId, mirrorScreenId,
+    DMError ret = SingletonContainer::Get<ScreenManagerAdapter>().MakeMirrorForRecord(mainScreenIds, mirrorScreenIds,
         screenGroupId);
     if (screenGroupId == SCREEN_ID_INVALID) {
         TLOGE(WmsLogTag::DMS, "create mirror failed");
