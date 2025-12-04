@@ -1394,41 +1394,74 @@ bool ScreenSessionManager::RecoverRestoredMultiScreenMode(sptr<ScreenSession> sc
 #endif
 }
 
+/**
+ * @brief 恢复指定屏幕的活跃显示模式
+ * @param rsScreenId 目标屏幕的唯一标识ID
+ * @return 无返回值
+ * @note 函数流程：检查屏幕电源状态→获取屏幕会话→计算活跃模式ID→设置活跃模式
+ */
 void ScreenSessionManager::RecoverScreenActiveMode(ScreenId rsScreenId)
 {
+    // 打印性能埋点日志（窗口管理器标签），标记"获取屏幕电源状态"操作
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "ssm:GetScreenPower");
+    
+    // 通过RS接口实例获取指定屏幕的电源状态
     auto state = RSInterfaces::GetInstance().GetScreenPowerStatus(rsScreenId);
+    
+    // 检查屏幕电源状态：若屏幕未开机（非POWER_STATUS_ON），打印警告日志并直接返回
     if(state != ScreenPowerStatus::POWER_STATUS_ON){
         TLOGW(WmsLogTag::DMS,"rsid:%{public}" PRIu64",screen power is : %{public}u,on need recover",
             rsScreenId,static_cast<uint32_t>(state));
         return;
     }
+
+    // 根据屏幕ID获取对应的屏幕会话对象（ScreenSession封装了屏幕的会话信息）
     sptr<ScreenSession> screenSession = GetScreenSessionByRsId(rsScreenId);
+    // 屏幕会话对象为空，打印错误日志并返回
     if (!screenSession) {
         TLOGE(WmsLogTag::DMS, "screenSession is nullptr, rsid: %{public}" PRIu64, rsScreenId);
         return;
     }
+
+    // 获取该屏幕支持的所有显示模式列表（分辨率、刷新率等参数）
     std::vector<sptr<SupportedScreenModes>> modes = screenSession->GetScreenModes();
+    // 显示模式列表为空，打印错误日志并返回
     if(modes.empty()) {
         TLOGE(WmsLogTag::DMS, "mode is empty");
         return;
     }
+
+    // 初始化活跃模式ID为无效值（-1）
     int32_t activeId = -1;
+    // 获取系统中保存的分辨率模式配置映射表（键：屏幕序列号，值：对应的分辨率模式）
     std::map<std::string, SupportedScreenModes> resolutionMap = ScreenSettingHelper::GetResolutionMode();
+    // 获取当前屏幕的序列号（用于匹配分辨率配置）
     std::string serialNumber = screenSession->GetSerialNumber();
+
+    // 检查当前屏幕是否有已配置的分辨率模式
     if(CheckResolutionMode(resolutionMap, serialNumber)) {
+        // 从配置表中获取当前屏幕的分辨率模式信息
         auto info = resolutionMap[serialNumber];
+        // 根据分辨率信息，在屏幕支持的模式列表中匹配对应的活跃模式ID
         activeId = GetActiveIdxInModes(modes,info);
     } else {
-        // interface not support parameter zero
+        // 若无配置的分辨率模式：采用默认规则计算活跃模式ID
+        // 注：原逻辑为"列表长度-2"，规避接口不支持0参数的问题，但存在越界风险
         activeId = static_cast<int32_t>(modes.size()) - 2;
     }
+
+    // 打印最终确定的活跃模式ID
     TLOGI(WmsLogTag::DMS, "activeId: %{public}d", activeId);
+    
+    // 活跃模式ID仍为无效值（<0），打印错误日志并返回
     if(activeId < 0) {
         TLOGE(WmsLogTag::DMS, "no matching resolution, activeId: %{public}d", activeId);
         return;
     }
+
+    // 调用接口设置屏幕的活跃显示模式
     DMError ret = SetScreenActiveMode(screenSession->GetScreenId(), static_cast<uint32_t>(activeId));
+    // 设置失败时打印错误日志（包含屏幕ID和活跃模式ID）
     if (ret != DMError::DM_OK) {
         TLOGE(WmsLogTag::DMS, "recover error, rsid:%{public}"  PRIu64", activeIdx:%{public}d",
             rsScreenId, activeId);
@@ -2641,57 +2674,93 @@ void ScreenSessionManager::CheckAndNotifyChangeMode(const RRect& bounds, sptr<Sc
 }
 
 
+/**
+ * @brief 设置指定屏幕的活跃显示模式（仅在WM_SCREEN_ACTIVE_MODE_ENABLE宏开启时生效）
+ * @param screenId 目标屏幕的逻辑ID（上层使用的屏幕标识）
+ * @param modeId 要设置的活跃模式索引（对应屏幕支持的模式列表中的下标）
+ * @return DMError 错误码：DM_OK表示成功，其他值表示对应错误类型
+ * @note 核心流程：权限校验→参数合法性检查→屏幕ID转换→会话获取→RS接口设置→结果处理→状态更新/通知
+ */
 DMError ScreenSessionManager::SetScreenActiveMode(ScreenId screenId, uint32_t modeId)
 {
-#ifdef WM_SCREEN_ACTIVE_MODE_ENABLE
+#ifdef WM_SCREEN_ACTIVE_MODE_ENABLE // 宏控：仅开启该功能时执行逻辑
+    // 打印日志：记录要设置的屏幕ID和模式ID
     TLOGI(WmsLogTag::DMS, "ScreenId: %{public}" PRIu64", modeId: %{public}u", screenId, modeId);
+
+    // 1. 权限校验：仅系统应用或由HDCD启动的进程可调用，否则返回权限错误
     if (!SessionPermission::IsSystemCalling() && !SessionPermission::IsStartByHdcd()) {
         TLOGE(WmsLogTag::DMS, "Permission Denied!  calling: %{public}s, calling pid: %{public}d",
             SysCapUtil::GetClientName().c_str(), IPCSkeleton::GetCallingPid());
         return DMError::DM_ERROR_NOT_SYSTEM_APP;
     }
+
+    // 2. 基础参数校验：屏幕ID无效（SCREEN_ID_INVALID），返回空指针错误
     if (screenId == SCREEN_ID_INVALID) {
         TLOGE(WmsLogTag::DMS, "invalid screenId");
         return DMError::DM_ERROR_NULLPTR;
     }
+
+    // 3. 屏幕ID转换：将上层逻辑屏幕ID转换为RS（RenderService）层的屏幕ID
     ScreenId rsScreenId = SCREEN_ID_INVALID;
     if (!screenIdManager_.ConvertToRsScreenId(screenId, rsScreenId)) {
         TLOGE(WmsLogTag::DMS, "No corresponding rsId");
         return DMError::DM_ERROR_NULLPTR;
     }
+
+    // 4. 获取屏幕会话对象：通过RS屏幕ID获取逻辑/物理屏幕会话（代码中变量重复赋值，疑似笔误）
     sptr<ScreenSession> screenSession = GetScreenSessionByRsId(rsScreenId);
-    sptr<ScreenSession> phyScreenSession = GetScreenSessionByRsId(rsScreenId);
+    sptr<ScreenSession> phyScreenSession = GetScreenSessionByRsId(rsScreenId); // 注：此处与screenSession赋值相同，疑似代码笔误
+    // 会话对象为空，返回空指针错误
     if (screenSession == nullptr || phyScreenSession == nullptr) {
         TLOGE(WmsLogTag::DMS, "screenSession is nullptr");
         return DMError::DM_ERROR_NULLPTR;
     }
-    RRect screenBounds = screenSession->GetScreenProperty().GetBounds();
-    uint32_t refreshRate = screenSession->GetRefreshRate();
-    RSScreenModeInfo screenMode = RSScreenModeInfo();
+
+    // 5. 预存屏幕当前状态：用于后续对比/通知
+    RRect screenBounds = screenSession->GetScreenProperty().GetBounds(); // 屏幕边界矩形
+    uint32_t refreshRate = screenSession->GetRefreshRate();              // 屏幕当前刷新率
+    RSScreenModeInfo screenMode = RSScreenModeInfo();                    // 初始化RS屏幕模式信息对象
+
+    // 6. 性能埋点：记录"设置屏幕活跃模式"操作（窗口管理器标签）
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "ssm:SetScreenActiveMode(%" PRIu64", %u)", screenId, modeId);
+
+    // 7. 核心操作：调用RS接口设置屏幕活跃模式（modeId是模式列表的索引）
     auto ret = rsInterface_.SetScreenActiveMode(rsScreenId, modeId); // modeId is activeIdx;
-    const char* logPreFix = (ret = StatusCode::SUCCESS) ? "RS success" : "RS fail";
+    // 构建日志前缀：根据RS接口返回值标记成功/失败
+    const char* logPreFix = (ret == StatusCode::SUCCESS) ? "RS success" : "RS fail";
+    // 打印RS接口调用结果日志（警告级别，实际成功应为信息级别）
     TLOGW(WmsLogTag::DMS, "%{public}s, rsScreenId: %{public}" PRIu64",modeId:%{public}u, ret%{public}d",
         logPreFix, rsScreenId, modeId, ret);
+
+    // 8. RS接口调用失败处理
     if (ret != StatusCode::SUCCESS) {
-        ReportScreenModeChangeEvent(screenMode, ret);
+        ReportScreenModeChangeEvent(screenMode, ret); // 上报屏幕模式变更失败事件
+        // 根据RS错误码返回对应DM错误码
         if (ret == StatusCode::HDI_ERR_NOT_SUPPORT) {
-            return DMError::DM_ERROR_INVALID_MODE_ID;
+            return DMError::DM_ERROR_INVALID_MODE_ID; // 不支持的模式ID
         } else {
-            return DMError::DM_ERROR_RENDER_SERVICE_FAILED;
+            return DMError::DM_ERROR_RENDER_SERVICE_FAILED; // RS服务调用失败
         }
     }
-    int setScreenActiveId = HiviewDFX::XCollie::GetInstance().SetTimer("SetScreenActiveModeCallRS",
-        XCOLLIE_TIMEOUT_10S, nullptr, nullptr, HiviewDFX::XCOLLIE_FLAG_LOG);
+
+    // 9. RS接口调用成功：获取实际生效的屏幕活跃模式（加定时器防止接口阻塞）
+    // 设置10秒定时器（XCollie是鸿蒙的看门狗/超时监控工具），防止GetScreenActiveMode阻塞
+    int setScreenActiveId = HiviewDFX::XCollie::GetInstance().SetTimer(
+        "SetScreenActiveModeCallRS", XCOLLIE_TIMEOUT_10S, nullptr, nullptr, HiviewDFX::XCOLLIE_FLAG_LOG);
     TLOGW(WmsLogTag::DMS, "Call rsInterface_ GetScreenActiveMode rsid: %{public}" PRIu64, rsScreenId);
+    // 调用RS接口获取当前生效的屏幕活跃模式（验证设置结果）
     screenMode = rsInterface_.GetScreenActiveMode(rsScreenId);
+    // 取消定时器（接口调用完成，无需监控超时）
     HiviewDFX::XCollie::GetInstance().CancelTimer(setScreenActiveId);
-    ReportScreenModeChangeEvent(screenMode, ret);
-    int32_t activeId = screenMode.GetScreenModeId();
-    UpdateSessionByActiveModeChange(screenSession, phyScreenSession, activeId);
-    CheckAndNotifyChangeMode(screenBounds, screenSession);
-    CheckAndNotifyRefreshRate(refreshRate, screenSession);
+
+    // 10. 后续处理：上报事件+更新会话+通知变更
+    ReportScreenModeChangeEvent(screenMode, ret); // 上报屏幕模式变更成功事件
+    int32_t activeId = screenMode.GetScreenModeId(); // 获取实际生效的模式ID
+    UpdateSessionByActiveModeChange(screenSession, phyScreenSession, activeId); // 更新屏幕会话的活跃模式状态
+    CheckAndNotifyChangeMode(screenBounds, screenSession); // 检查并通知屏幕模式变更
+    CheckAndNotifyRefreshRate(refreshRate, screenSession); // 检查并通知刷新率变更
 #endif
+    // 函数正常退出（宏关闭或逻辑执行成功），返回成功码
     return DMError::DM_OK;
 }
 

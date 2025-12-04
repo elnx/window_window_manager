@@ -46,15 +46,27 @@ constexpr const char *SETTINGS_DATA_EXT_URI = "datashare:///com.ohos.settingsdat
 constexpr int32_t PARAM_NUM_TEN = 10;
 } // namespace
 
+// SettingProvider类的单例获取方法，入参为鸿蒙系统的系统能力ID（systemAbilityId）
+// 返回值：SettingProvider类的单例实例的引用（保证全局唯一）
 SettingProvider& SettingProvider::GetInstance(int32_t systemAbilityId)
 {
+    // 第一层检查：实例未创建时才进入加锁逻辑，避免每次调用都加锁的性能损耗
     if (instance_ == nullptr) {
+        // RAII风格的互斥锁守卫：作用域内自动加锁，离开作用域自动解锁，防止死锁
+        // lock是局部变量，生命周期仅在当前if块内，解锁时机由析构函数保证
         std::lock_guard<std::mutex> lock(instanceMutex_);
+        
+        // 第二层检查（双重检查锁定/DCL）：防止多线程同时通过第一层检查后重复创建实例
         if (instance_ == nullptr) {
+            // 创建SettingProvider的智能指针实例（sptr是鸿蒙系统的共享指针，MakeSptr为自定义创建方法）
+            // instance_是SettingProvider类的静态成员变量，存储单例实例的指针
             instance_ = sptr<SettingProvider>::MakeSptr();
+            
+            // 调用初始化函数，传入系统能力ID完成实例的初始化（如注册系统能力、初始化配置等）
             Initialize(systemAbilityId);
         }
     }
+    // 返回单例实例的引用（而非副本），确保全局使用同一个实例
     return *instance_;
 }
 
@@ -231,44 +243,77 @@ ErrCode SettingProvider::GetStringValue(const std::string& key, std::string& val
     return ERR_OK;
 }
 
+/**
+ * @brief 多用户场景下从设置提供器中获取指定key对应的字符串类型值
+ * @param key 要查询的设置项键名（唯一标识）
+ * @param value 输出参数：查询到的设置项字符串值（成功时赋值）
+ * @return ErrCode 错误码：ERR_OK表示成功，其他值表示对应错误类型
+ * @note 核心流程：IPC身份管理→创建DataShare助手→构建查询条件→执行查询→解析结果集→释放资源
+ */
 ErrCode SettingProvider::GetStringValueMultiUser(const std::string& key, std::string& value)
-{
+{                   
+    // 1. IPC身份处理：重置调用者身份并保存原始身份（鸿蒙/安卓IPC通信规范，防止权限越界）
+    // ResetCallingIdentity会返回当前的调用者身份标识，后续需恢复
     std::string callingIdentity = IPCSkeleton::ResetCallingIdentity();
+
+    // 2. 创建多用户场景下的DataShare辅助对象（DataShare是鸿蒙系统的跨进程数据共享组件）
     auto helper = CreateDataShareHelperMultiUser();
+    // 若辅助对象创建失败，恢复IPC身份并返回"未初始化"错误
     if (helper == nullptr) {
         IPCSkeleton::SetCallingIdentity(callingIdentity);
         return ERR_NO_INIT;
     }
+
+    // 3. 构建查询条件：仅查询"value"列（SETTING_COLUMN_VALUE为预定义列名）
     std::vector<std::string> columns = {SETTING_COLUMN_VALUE};
+    // 创建DataShare查询谓词（用于筛选数据）
     DataShare::DataSharePredicates predicates;
+    // 设置筛选条件：关键字列（SETTING_COLUMN_KEYWORD）等于传入的key
     predicates.EqualTo(SETTING_COLUMN_KEYWORD, key);
+
+    // 4. 组装多用户场景下的查询URI（统一资源标识，定位要查询的设置数据）
     Uri uri(AssembleUriMultiUser(key));
+    // 执行查询：通过DataShare助手查询指定URI、筛选条件、列的数据集
     auto resultSet = helper->Query(uri, predicates, columns);
+    // 释放DataShare辅助对象（避免资源泄漏）
     ReleaseDataShareHelper(helper);
+
+    // 5. 结果集校验：查询返回空结果集，打印错误日志，恢复IPC身份并返回"无效操作"错误
     if (resultSet == nullptr) {
         TLOGE(WmsLogTag::DMS, "helper->Query return nullptr");
         IPCSkeleton::SetCallingIdentity(callingIdentity);
         return ERR_INVALID_OPERATION;
     }
+
+    // 6. 检查结果集行数：获取结果集的总行数
     int32_t count;
     resultSet->GetRowCount(count);
+    // 行数为0（未找到对应key的配置），打印警告日志，恢复IPC身份，关闭结果集并返回"名称未找到"错误
     if (count == 0) {
         TLOGW(WmsLogTag::DMS, "not found value, key=%{public}s, count=%{public}d", key.c_str(), count);
         IPCSkeleton::SetCallingIdentity(callingIdentity);
-        resultSet->Close();
+        resultSet->Close(); // 必须关闭结果集，防止资源泄漏
         return ERR_NAME_NOT_FOUND;
     }
+
+    // 7. 解析结果集：取第一行（索引0）的数据
     const int32_t INDEX = 0;
-    resultSet->GoToRow(INDEX);
+    resultSet->GoToRow(INDEX); // 定位到结果集第一行
+    // 从第一行的第0列读取字符串值，赋值给输出参数value
     int32_t ret = resultSet->GetString(INDEX, value);
+    // 读取字符串失败，打印警告日志，恢复IPC身份，关闭结果集并返回"无效值"错误
     if (ret != NativeRdb::E_OK) {
         TLOGW(WmsLogTag::DMS, "resultSet->GetString return not ok, ret=%{public}d", ret);
         IPCSkeleton::SetCallingIdentity(callingIdentity);
         resultSet->Close();
         return ERR_INVALID_VALUE;
     }
+
+    // 8. 资源释放与身份恢复：关闭结果集，恢复原始IPC调用身份
     resultSet->Close();
     IPCSkeleton::SetCallingIdentity(callingIdentity);
+
+    // 9. 执行成功，返回无错误码
     return ERR_OK;
 }
 

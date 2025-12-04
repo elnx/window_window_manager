@@ -447,36 +447,65 @@ std::map<std::string, MultiScreenInfo> ScreenSettingHelper::GetMultiScreenInfo(c
     return multiScreenInfoMap;
 }
 
+// 函数功能：根据指定的配置键（key）从系统设置中读取并解析屏幕分辨率模式配置
+// 参数：key - 用于查询分辨率模式的配置键名（对应系统设置中的配置项）
+// 返回值：键为屏幕信息字符串、值为SupportedScreenModes结构体的map，解析失败时返回空map
 std::map<std::string, SupportedScreenModes> ScreenSettingHelper::GetResolutionMode(const std::string& key)
 {
+    // 初始化返回的分辨率模式映射表，默认为空
     std::map<std::string, SupportedScreenModes> resolutionMap = {};
+    // 存储从设置提供者读取的原始配置字符串
     std::string value = "";
+
+    // 获取SettingProvider单例实例（传入显示管理器服务的SA ID，定位对应服务）
     SettingProvider& settingProvider = SettingProvider::GetInstance(DISPLAY_MANAGER_SERVICE_SA_ID);
+    // 从设置提供者中读取多用户场景下key对应的字符串值，结果存入value
     ErrCode ret = settingProvider.GetStringValueMultiUser(key, value);
+    
+    // 错误处理：配置读取失败时打印错误日志，返回空map
     if (ret != ERR_OK) {
-        TLOGE(WmsLogTag::DMS, "failed, ret=%{public}d", ret);
+        TLOGE(WmsLogTag::DMS, "failed, ret=%{public}d", ret); // 打印错误码，%{public}d是安全格式化输出
         return resolutionMap;
     }
+
+    // 清理原始字符串中的无效字符（如特殊符号、空格等），得到可解析的有效字符串
     std::string validString = RemoveInvalidChar(value);
+    // 存储按逗号分割后的多个屏幕模式信息字符串
     std::vector<std::string> restoredScreen = {};
+    // 一级分割：将有效字符串按逗号分割成独立的屏幕模式信息，split标记分割是否成功
     bool split = SplitString(restoredScreen, validString, ',');
+    
+    // 错误处理：逗号分割失败（数据格式异常），打印日志并返回空map
     if (!split) {
         TLOGE(WmsLogTag::DMS, "split screen failed");
         return resolutionMap;
     }
+
+    // 遍历每个分割后的屏幕模式信息字符串
     for (auto infoString : restoredScreen) {
+        // 存储单条屏幕模式信息按分号分割后的字段列表
         std::vector<std::string> infoVector = {};
+        // 二级分割：将单条信息按分号分割成具体字段
         split = SplitString(infoVector, infoString, ';');
+        
+        // 错误处理：分号分割失败 或 字段数量不符合预期，打印日志并跳过当前数据
         if (!split || infoVector.size() != VALID_MULTI_SCREEN_INFO_SIZE) {
             TLOGE(WmsLogTag::DMS, "split info failed");
-            continue;
+            continue; // 跳过无效数据，继续处理下一条
         }
+
+        // 初始化屏幕模式结构体（存储分辨率、刷新率等核心信息）
         SupportedScreenModes info = {};
+        // 解析屏幕模式字段（指定索引的字段），填充到info结构体中；解析失败则跳过
         if (!GetScreenActiveMode(info, infoVector[INDEX_SCREEN_MODE])) {
             continue;
         }
+
+        // 将解析成功的屏幕信息（键）和模式结构体（值）存入map
         resolutionMap[infoVector[INDEX_SCREEN_INFO]] = info;
     }
+
+    // 返回最终构建的分辨率模式映射表（可能包含部分有效数据，或为空）
     return resolutionMap;
 }
 
@@ -577,49 +606,78 @@ bool ScreenSettingHelper::GetScreenRelativePosition(MultiScreenInfo& info, const
     return true;
 }
 
+/**
+ * @brief 解析屏幕活跃模式的字符串，提取参数并填充到SupportedScreenModes对象中
+ * @param info 输出参数：填充后的屏幕活跃模式信息（包含ID、宽、高、刷新率）
+ * @param inputString 输入参数：待解析的字符串（格式应为"activeId width height refreshRate"，空格分隔）
+ * @return bool 解析成功返回true，失败返回false
+ * @note 输入字符串必须包含4个数字参数，否则解析失败；所有参数均为无符号整数
+ */
 bool ScreenSettingHelper::GetScreenActiveMode(SupportedScreenModes& info, const std::string& inputString)
 {
+    // 初始化存储分割后字符串的容器
     std::vector<std::string> modeStr = {};
+    // 按空格分割输入字符串，结果存入modeStr；split标记分割是否成功
     bool split = SplitString(modeStr, inputString, ' ');
+    // 获取分割后的字符串数量
     uint32_t dataSize =  modeStr.size();
+
+    // 校验分割结果：分割失败 或 分割后的参数数量不等于预期值（EXPECT_ACTIVE_MODE_SIZE应为4），打印错误日志并返回false
     if (!split || dataSize != EXPECT_ACTIVE_MODE_SIZE) {
         TLOGE(WmsLogTag::DMS, "split failed, data size: %{public}d", dataSize);
         return false;
     }
-    uint32_t activeId = 0;
-    uint32_t width = 0;
-    uint32_t height = 0;
-    uint32_t refreshRate = 0;
+
+    // 初始化屏幕模式参数（无符号整数）
+    uint32_t activeId = 0;    // 活跃模式ID
+    uint32_t width = 0;       // 屏幕宽度
+    uint32_t height = 0;      // 屏幕高度
+    uint32_t refreshRate = 0; // 屏幕刷新率
+
+    // 解析第一个参数（索引0，DATA_INDEX_ZERO=0）：活跃模式ID
     if (!IsNumber(modeStr[DATA_INDEX_ZERO])) {
-        TLOGE(WmsLogTag::DMS, "not number");
+        TLOGE(WmsLogTag::DMS, "not number"); // 非数字，打印错误日志
         return false;
     } else {
+        // 字符串转十进制无符号整数（strtoll处理大数，再强转为uint32_t）
         activeId = static_cast<uint32_t>(strtoll(modeStr[DATA_INDEX_ZERO].c_str(), nullptr, PARAM_NUM_TEN));
     }
+
+    // 解析第二个参数（索引1，DATA_INDEX_ONE=1）：屏幕宽度
     if (!IsNumber(modeStr[DATA_INDEX_ONE])) {
         TLOGE(WmsLogTag::DMS, "not number");
         return false;
     } else {
         width = static_cast<uint32_t>(strtoll(modeStr[DATA_INDEX_ONE].c_str(), nullptr, PARAM_NUM_TEN));
     }
+
+    // 解析第三个参数（索引2，DATA_INDEX_TWO=2）：屏幕高度
     if (!IsNumber(modeStr[DATA_INDEX_TWO])) {
         TLOGE(WmsLogTag::DMS, "not number");
         return false;
     } else {
         height = static_cast<uint32_t>(strtoll(modeStr[DATA_INDEX_TWO].c_str(), nullptr, PARAM_NUM_TEN));
     }
+
+    // 解析第四个参数（索引3，DATA_INDEX_THERE=3）：屏幕刷新率
     if (!IsNumber(modeStr[DATA_INDEX_THERE])) {
         TLOGE(WmsLogTag::DMS, "not number");
         return false;
     } else {
         refreshRate = static_cast<uint32_t>(strtoll(modeStr[DATA_INDEX_THERE].c_str(), nullptr, PARAM_NUM_TEN));
     }
+
+    // 将解析后的参数赋值给输出对象info的成员变量
     info.id_ = activeId;
     info.width_ = width;
     info.height_ = height;
     info.refreshRate_ = refreshRate;
+
+    // 打印解析结果日志（警告级别，实际应为INFO更合理，此处保留原日志级别）
     TLOGW(WmsLogTag::DMS, "activeId: %{public}d, width: %{public}d, height: %{public}d, refreshRate: %{public}d",
         activeId, width, height, refreshRate);
+
+    // 所有参数解析成功，返回true
     return true;
 }
 
