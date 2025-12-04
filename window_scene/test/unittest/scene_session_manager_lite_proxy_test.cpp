@@ -27,6 +27,14 @@
  
 using namespace testing;
 using namespace testing::ext;
+namespace {
+    std::string g_logMsg;
+    void MyLogCallback(const LogType type, const LogLevel level, const unsigned int domain, const char* tag,
+        const char* msg)
+    {
+        g_logMsg = msg;
+    }
+}
 namespace OHOS {
 namespace Rosen {
 class sceneSessionManagerLiteProxyTest : public testing::Test {
@@ -401,6 +409,47 @@ HWTEST_F(sceneSessionManagerLiteProxyTest, SetAppKeyFramePolicy, TestSize.Level1
     MockMessageParcel::ClearAllErrorFlag();
     errCode = sceneSessionManagerLiteProxy->SetAppKeyFramePolicy(bundleName, keyFramePolicy);
     EXPECT_EQ(errCode, WMError::WM_OK);
+}
+
+/**
+ * @tc.name: GetAllGroupInfo
+ * @tc.desc: GetAllGroupInfo
+ * @tc.type: FUNC
+ */
+HWTEST_F(sceneSessionManagerLiteProxyTest, GetAllGroupInfo, TestSize.Level1)
+{
+    std::unordered_map<DisplayId, DisplayGroupId> displayId2GroupIdMap;
+    std::vector<sptr<FocusChangeInfo>> allFocusInfoList;
+    sptr<MockIRemoteObject> iRemoteObjectMockerNull = nullptr;
+    sptr<SceneSessionManagerLiteProxy> sceneSessionManagerLiteProxyNullRemote =
+        sptr<SceneSessionManagerLiteProxy>::MakeSptr(iRemoteObjectMockerNull);
+    ASSERT_NE(sceneSessionManagerLiteProxyNullRemote, nullptr);
+    g_logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
+    MockMessageParcel::ClearAllErrorFlag();
+
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(false);
+    sceneSessionManagerLiteProxyNullRemote->GetAllGroupInfo(displayId2GroupIdMap, allFocusInfoList);
+    EXPECT_TRUE(g_logMsg.find("WriteInterfaceToken failed") != std::string::npos);
+
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+    sceneSessionManagerLiteProxyNullRemote->GetAllGroupInfo(displayId2GroupIdMap, allFocusInfoList);
+    EXPECT_TRUE(g_logMsg.find("remote is null") != std::string::npos);
+    
+    sptr<MockIRemoteObject> iRemoteObjectMocker = sptr<MockIRemoteObject>::MakeSptr();
+    sptr<SceneSessionManagerLiteProxy> sceneSessionManagerLiteProxy =
+        sptr<SceneSessionManagerLiteProxy>::MakeSptr(iRemoteObjectMocker);
+    ASSERT_NE(sceneSessionManagerLiteProxy, nullptr);
+    iRemoteObjectMocker->SetRequestResult(1);
+    sceneSessionManagerLiteProxy->GetAllGroupInfo(displayId2GroupIdMap, allFocusInfoList);
+    EXPECT_TRUE(g_logMsg.find("SendRequest failed") != std::string::npos);
+
+    iRemoteObjectMocker->SetRequestResult(0);
+    sceneSessionManagerLiteProxy->GetAllGroupInfo(displayId2GroupIdMap, allFocusInfoList);
+    EXPECT_TRUE(g_logMsg.find("read window info failed") != std::string::npos);
+
+    g_logMsg.clear();
+    LOG_SetCallback(nullptr);
 }
 
 /**

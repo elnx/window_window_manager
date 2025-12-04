@@ -652,6 +652,19 @@ HWTEST_F(SceneSessionManagerLiteStubTest, HandleGetSessionInfo, TestSize.Level1)
 }
 
 /**
+ * @tc.name: HandleGetAllGroupInfo
+ * @tc.desc: test function : HandleGetAllGroupInfo
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerLiteStubTest, HandleGetAllGroupInfo, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    auto res = sceneSessionManagerLiteStub_->SceneSessionManagerLiteStub::HandleGetAllGroupInfo(data, reply);
+    EXPECT_EQ(ERR_INVALID_DATA, res);
+}
+
+/**
  * @tc.name: HandleGetSessionInfoByContinueSessionId
  * @tc.desc: test function : HandleGetSessionInfoByContinueSessionId
  * @tc.type: FUNC

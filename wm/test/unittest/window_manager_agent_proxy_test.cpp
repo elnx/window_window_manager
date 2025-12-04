@@ -44,6 +44,7 @@ public:
 
 private:
     static constexpr uint32_t WAIT_SYNC_IN_NS = 200000;
+    static constexpr uint32_t WAIT_ASYNC_US = 100000; // 100000us
 };
 
 void WindowManagerAgentProxyTest::SetUpTestSuite()
@@ -1046,6 +1047,50 @@ HWTEST_F(WindowManagerAgentProxyTest, NotifySupportRotationChange03, TestSize.Le
     MockMessageParcel::ClearAllErrorFlag();
 
     windowManagerAgentProxy->NotifySupportRotationChange(supportRotationInfo);
+}
+
+/**
+ * @tc.name: UpdateDisplayGroupInfo
+ * @tc.desc: test UpdateDisplayGroupInfo
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerAgentProxyTest, UpdateDisplayGroupInfo, TestSize.Level1)
+{
+    g_logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
+    MockMessageParcel::ClearAllErrorFlag();
+    ASSERT_NE(windowManagerAgentProxy, nullptr);
+    auto tempProxy = sptr<WindowManagerAgentProxy>::MakeSptr(nullptr);
+    ASSERT_NE(tempProxy, nullptr);
+    DisplayGroupId displayGroupId = 0;
+    DisplayId displayId = 0;
+    bool isAdd = true;
+
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(false);
+    tempProxy->UpdateDisplayGroupInfo(displayGroupId, displayId, isAdd);
+    EXPECT_TRUE(g_logMsg.find("WriteInterfaceToken failed") != std::string::npos);
+
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+    MockMessageParcel::SetWriteUint64ErrorFlag(false);
+    tempProxy->UpdateDisplayGroupInfo(displayGroupId, displayId, isAdd);
+    EXPECT_TRUE(g_logMsg.find("Write displayGroupId failed") != std::string::npos);
+
+    MockMessageParcel::SetWriteUint64ErrorFlag(true);
+    MockMessageParcel::SetWriteBoolErrorFlag(false);
+    tempProxy->UpdateDisplayGroupInfo(displayGroupId, displayId, isAdd);
+    EXPECT_TRUE(g_logMsg.find("Write isAdd failed") != std::string::npos);
+
+    MockMessageParcel::SetWriteBoolErrorFlag(true);
+    tempProxy->UpdateDisplayGroupInfo(displayGroupId, displayId, isAdd);
+    EXPECT_TRUE(g_logMsg.find("remote is null") != std::string::npos);
+
+    iRemoteObjectMocker->SetRequestResult(1);
+    windowManagerAgentProxy->UpdateDisplayGroupInfo(displayGroupId, displayId, isAdd);
+    usleep(WAIT_ASYNC_US);
+    EXPECT_TRUE(g_logMsg.find("SendRequest failed") != std::string::npos);
+    
+    g_logMsg.clear();
+    LOG_SetCallback(nullptr);
 }
 } // namespace
 } // namespace Rosen

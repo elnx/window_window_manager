@@ -485,6 +485,31 @@ HWTEST_F(WindowManagerAgentStubTest, OnRemoteRequest23, TestSize.Level1)
 }
 
 /**
+ * @tc.name: OnRemoteRequest24
+ * @tc.desc: test TRANS_ID_NOTIFY_DISPLAY_GROUP_INFO_CHANGE success
+ */
+HWTEST_F(WindowManagerAgentStubTest, OnRemoteRequest24, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+
+    data.WriteInterfaceToken(WindowManagerAgentStub::GetDescriptor());
+    DisplayGroupId displayGroupId = 0;
+    DisplayId displayId = 0;
+    bool isAdd = true;
+    data.WriteUint64(displayGroupId);
+    data.WriteUint64(displayId);
+    data.WriteBool(isAdd);
+    uint32_t code = static_cast<uint32_t>(
+        IWindowManagerAgent::WindowManagerAgentMsg::TRANS_ID_NOTIFY_DISPLAY_GROUP_INFO_CHANGE);
+    int res = stub_->OnRemoteRequest(code, data, reply, option);
+    EXPECT_EQ(res, ERR_NONE);
+
+
+}
+
+/**
  * @tc.name: ReadWindowInfoList01
  * @tc.desc: test ReadWindowInfoList
  * @tc.type: FUNC

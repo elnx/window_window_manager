@@ -971,6 +971,10 @@ HWTEST_F(SceneSessionManagerTest6, RegisterWindowManagerAgent, TestSize.Level1)
     ASSERT_NE(nullptr, ssm_);
     ret = ssm_->RegisterWindowManagerAgent(type, windowManagerAgent);
     EXPECT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, ret);
+    type = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_DISPLAYGROUP_INFO;
+    ASSERT_NE(nullptr, ssm_);
+    ret = ssm_->RegisterWindowManagerAgent(type, windowManagerAgent);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, ret);
     type = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_CAMERA_FLOAT;
     ASSERT_NE(nullptr, ssm_);
     ret = ssm_->RegisterWindowManagerAgent(type, windowManagerAgent);
