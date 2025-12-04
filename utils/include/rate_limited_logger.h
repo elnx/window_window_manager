@@ -16,18 +16,19 @@
 #ifndef RATE_LIMITED_LOGGER_H
 #define RATE_LIMITED_LOGGER_H
 
+#include <chrono>
+#include <functional>
+#include <mutex>
+#include <parameters.h>
+#include <sstream>
 #include <string>
 #include <unordered_map>
-#include <chrono>
-#include <mutex>
-#include <sstream>
-#include <functional>
 #include "window_manager_hilog.h"
 
 class RateLimitedLogger {
 private:
     struct FunctionRecord {
-        int count;  // Current count in time window
+        int count = 0;                                    // Current count in time window
         std::chrono::steady_clock::time_point startTime;  // Time window start
     };
 
@@ -36,11 +37,15 @@ private:
     static std::mutex instanceMutex_;
 
     std::unordered_map<std::string, FunctionRecord> functionRecords_;
-    std::mutex mutex_;
+    std::mutex functionRecordsMutex_;
     bool enabled_;
 
     // Private constructor for singleton
-    RateLimitedLogger() : enabled_(true) {}
+    RateLimitedLogger()
+    {
+        std::string parameterStr = OHOS::system::GetParameter("persist.window.windowLogLimit", "1");
+        enabled_ = (parameterStr == "1");
+    }
     
 public:
     // Delete copy constructor and assignment operator
