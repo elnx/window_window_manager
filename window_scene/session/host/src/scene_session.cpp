@@ -3889,50 +3889,52 @@ void SceneSession::InitializeCrossMoveDrag()
 void SceneSession::HandleMoveDragSurfaceBounds(
     WSRect& rect, WSRect& globalRect, SizeChangeReason reason, TargetRectUpdateState state)
 {
+    // NOTE: This method currently mixes multiple responsibilities (drag state
+    // handling, slip animation logic, vsync scheduling, and resample dispatch).
+    // It should be refactored to separate concerns and improve maintainability.
+
     bool isGlobal = (reason != SizeChangeReason::DRAG_END);
     bool needFlush = (reason != SizeChangeReason::DRAG_END);
     bool needSetBoundsNextVsync = false;
+
     throwSlipToFullScreenAnimCount_.store(0);
     UpdateSizeChangeReason(reason);
-    if (moveDragController_ && moveDragController_->GetPointerType() == MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN &&
-        pcFoldScreenController_ && pcFoldScreenController_->IsAllowThrowSlip(GetScreenId()) &&
-        (reason == SizeChangeReason::DRAG_MOVE || reason == SizeChangeReason::DRAG_END)) {
+
+    const bool isTouchDrag = moveDragController_ &&
+                             moveDragController_->GetPointerType() == MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN;
+    const bool allowThrowSlip = pcFoldScreenController_ && pcFoldScreenController_->IsAllowThrowSlip(GetScreenId());
+    const bool isDragMoveOrEnd = reason == SizeChangeReason::DRAG_MOVE || reason == SizeChangeReason::DRAG_END;
+
+    if (isTouchDrag && allowThrowSlip && isDragMoveOrEnd) {
+        // Foldable PC Slip Animation Path
         bool hasAnimation = reason == SizeChangeReason::DRAG_END && pcFoldScreenController_->NeedFollowHandAnimation();
         TLOGD(WmsLogTag::WMS_ATTRIBUTE, "reason=%{public}u, hasAnimation=%{public}d",
-            static_cast<uint32_t>(reason), hasAnimation);
+              static_cast<uint32_t>(reason), hasAnimation);
         if (hasAnimation) {
             auto movingPair = std::make_pair(pcFoldScreenController_->GetMovingTimingProtocol(),
-                pcFoldScreenController_->GetMovingTimingCurve());
+                                             pcFoldScreenController_->GetMovingTimingCurve());
             SetSurfaceBoundsWithAnimation(movingPair, globalRect, nullptr, isGlobal);
         } else if (reason != SizeChangeReason::DRAG_START) {
             SetSurfaceBounds(globalRect, isGlobal, needFlush);
         }
         pcFoldScreenController_->RecordMoveRects(rect);
+    } else if (state != TargetRectUpdateState::RESAMPLE_REQUIRED &&
+               (reason != SizeChangeReason::DRAG || GetKeyFramePolicy().running_)) {
+        SetSurfaceBounds(globalRect, isGlobal, needFlush);
     } else {
-        if (state != TargetRectUpdateState::RESAMPLE_REQUIRED &&
-            (reason != SizeChangeReason::DRAG || GetKeyFramePolicy().running_)) {
-            SetSurfaceBounds(globalRect, isGlobal, needFlush);
-        } else {
-            needSetBoundsNextVsync = true;
-        }
+        needSetBoundsNextVsync = true;
     }
     if (reason != SizeChangeReason::DRAG_MOVE && !KeyFrameNotifyFilter(rect, reason)) {
         UpdateRectForDrag(rect);
-        std::shared_ptr<VsyncCallback> nextVsyncDragCallback = std::make_shared<VsyncCallback>();
-        nextVsyncDragCallback->onCallback = [weakThis = wptr(this),
-            globalRect, isGlobal, needFlush, needSetBoundsNextVsync, where = __func__](int64_t, int64_t) {
+        RunOnNextVsync([weakThis = wptr(this), globalRect, isGlobal,
+                        needFlush, needSetBoundsNextVsync, where = __func__](int64_t, int64_t) {
             auto session = weakThis.promote();
             if (!session) {
                 TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s: session is null", where);
                 return;
             }
             session->OnNextVsyncReceivedWhenDrag(globalRect, isGlobal, needFlush, needSetBoundsNextVsync);
-        };
-        if (requestNextVsyncFunc_) {
-            requestNextVsyncFunc_(nextVsyncDragCallback);
-        } else {
-            TLOGNE(WmsLogTag::WMS_LAYOUT, "Func is null, could not request vsync");
-        }
+        });
     }
 
     // Allow resample requests after drag start.

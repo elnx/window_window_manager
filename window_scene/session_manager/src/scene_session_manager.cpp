@@ -1522,7 +1522,7 @@ void SceneSessionManager::ConfigMoveDrag(const WindowSceneConfig::ConfigItem& mo
     if (enableMoveResampleProp.IsBool()) {
         SessionUtils::SetMoveResampleEnabled(enableMoveResampleProp.boolValue_);
     } else {
-        TLOGW(WmsLogTag::WMS_LAYOUT, "moveResample.enable is invalid, use default false");
+        TLOGW(WmsLogTag::WMS_LAYOUT, "enableMoveResampleProp is invalid, use default false");
         SessionUtils::SetMoveResampleEnabled(false);
     }
 }

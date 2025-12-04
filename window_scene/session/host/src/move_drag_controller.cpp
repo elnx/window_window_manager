@@ -653,53 +653,77 @@ bool MoveDragController::ConsumeDragEvent(const std::shared_ptr<MMI::PointerEven
     const auto action = pointerEvent->GetPointerAction();
     switch (action) {
         case MMI::PointerEvent::POINTER_ACTION_BUTTON_DOWN:
-        case MMI::PointerEvent::POINTER_ACTION_DOWN: {
-            if (!EventDownInit(pointerEvent)) {
-                return false;
-            }
-            ResSchedReportData(OHOS::ResourceSchedule::ResType::RES_TYPE_RESIZE_WINDOW, true);
-            moveDragProperty_.originalRect_ = SessionUtils::AdjustRectByAspectRatio(
-                moveDragProperty_.originalRect_, limits_, decoration_, aspectRatio_);
-            TLOGD(WmsLogTag::WMS_LAYOUT,
-                  "Drag start, originalRect: %{public}s",
-                  moveDragProperty_.originalRect_.ToString().c_str());
-            UpdateTargetRectOnDragEvent(pointerEvent);
-            OnMoveDragCallback(SizeChangeReason::DRAG_START);
-            break;
-        }
-        case MMI::PointerEvent::POINTER_ACTION_MOVE: {
-            if (moveDragIsInterrupted_) {
-                MoveDragInterrupted();
-                return true;
-            }
-            UpdateTargetRectOnDragEvent(pointerEvent);
-            OnMoveDragCallback(SizeChangeReason::DRAG);
-            break;
-        }
+        case MMI::PointerEvent::POINTER_ACTION_DOWN:
+            return HandleDragStartEvent(pointerEvent);
+        case MMI::PointerEvent::POINTER_ACTION_MOVE:
+            return HandleDraggingEvent(pointerEvent);
         case MMI::PointerEvent::POINTER_ACTION_UP:
         case MMI::PointerEvent::POINTER_ACTION_BUTTON_UP:
-        case MMI::PointerEvent::POINTER_ACTION_CANCEL: {
-            if (!hasPointDown_) {
-                return true;
-            }
-            auto screenRect = GetScreenRectById(moveDragStartDisplayId_);
-            if (moveDragIsInterrupted_ || screenRect == WSRect{ -1, -1, -1, -1 }) {
-                MoveDragInterrupted();
-                return true;
-            }
-            SetStartDragFlag(false);
-            hasPointDown_ = false;
-            moveDragEndDisplayId_ = GetTargetRect(TargetRectCoordinate::GLOBAL).IsOverlap(screenRect) ?
-                moveDragStartDisplayId_ : static_cast<DisplayId>(pointerEvent->GetTargetDisplayId());
-            ResSchedReportData(OHOS::ResourceSchedule::ResType::RES_TYPE_RESIZE_WINDOW, false);
-            NotifyWindowInputPidChange(isStartDrag_);
-            UpdateTargetRectOnDragEvent(pointerEvent);
-            OnMoveDragCallback(SizeChangeReason::DRAG_END);
-            break;
-        }
+        case MMI::PointerEvent::POINTER_ACTION_CANCEL:
+            return HandleDragEndEvent(pointerEvent);
         default:
             return false;
     }
+}
+
+bool MoveDragController::HandleDragStartEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
+{
+    if (!EventDownInit(pointerEvent)) {
+        return false;
+    }
+
+    ResSchedReportData(OHOS::ResourceSchedule::ResType::RES_TYPE_RESIZE_WINDOW, true);
+
+    moveDragProperty_.originalRect_ = SessionUtils::AdjustRectByAspectRatio(
+        moveDragProperty_.originalRect_, limits_, decoration_, aspectRatio_);
+
+    TLOGD(WmsLogTag::WMS_LAYOUT, "Drag start, originalRect: %{public}s",
+          moveDragProperty_.originalRect_.ToString().c_str());
+
+    UpdateTargetRectOnDragEvent(pointerEvent);
+    OnMoveDragCallback(SizeChangeReason::DRAG_START);
+    return true;
+}
+
+bool MoveDragController::HandleDraggingEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
+{
+    if (moveDragIsInterrupted_) {
+        MoveDragInterrupted();
+        return true;
+    }
+
+    UpdateTargetRectOnDragEvent(pointerEvent);
+    OnMoveDragCallback(SizeChangeReason::DRAG);
+    return true;
+}
+
+bool MoveDragController::HandleDragEndEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
+{
+    if (!hasPointDown_) {
+        return true;
+    }
+
+    const auto screenRect = GetScreenRectById(moveDragStartDisplayId_);
+    if (moveDragIsInterrupted_ || screenRect == WSRect{ -1, -1, -1, -1 }) {
+        MoveDragInterrupted();
+        return true;
+    }
+
+    SetStartDragFlag(false);
+    hasPointDown_ = false;
+
+    // Determine final displayId
+    const bool isInOriginalDisplay = GetTargetRect(TargetRectCoordinate::GLOBAL).IsOverlap(screenRect);
+
+    moveDragEndDisplayId_ = isInOriginalDisplay ?
+        moveDragStartDisplayId_ : static_cast<DisplayId>(pointerEvent->GetTargetDisplayId());
+
+    ResSchedReportData(OHOS::ResourceSchedule::ResType::RES_TYPE_RESIZE_WINDOW, false);
+    NotifyWindowInputPidChange(isStartDrag_);
+
+    UpdateTargetRectOnDragEvent(pointerEvent);
+    OnMoveDragCallback(SizeChangeReason::DRAG_END);
+    return true;
 }
 
 void MoveDragController::MoveDragInterrupted(bool resetPosition)

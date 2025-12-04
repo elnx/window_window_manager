@@ -404,6 +404,30 @@ private:
      */
     bool IsValidDragEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
 
+    /**
+     * @brief Handles the drag start event (pointer down).
+     *
+     * @param pointerEvent Pointer event representing the drag start.
+     * @return true if the event was processed successfully; false if initialization failed.
+     */
+    bool HandleDragStartEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
+
+    /**
+     * @brief Handles the dragging event (pointer move).
+     *
+     * @param pointerEvent Pointer event representing the drag movement.
+     * @return true always, since drag-move events are consumed regardless of interruption state.
+     */
+    bool HandleDraggingEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
+
+    /**
+     * @brief Handles the drag end event (pointer up/cancel).
+     *
+     * @param pointerEvent Pointer event representing the drag end or cancellation.
+     * @return true always, since drag-end events should be consumed regardless of state validity.
+     */
+    bool HandleDragEndEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
+
     void ResSchedReportData(int32_t type, bool onOffTag);
     void NotifyWindowInputPidChange(bool isServerPid);
 
