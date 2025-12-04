@@ -22,6 +22,7 @@
 #include "window_helper.h"
 #include "session_helper.h"
 #include "session/host/include/scene_persistent_storage.h"
+#include "wm_math.h"
 
 namespace OHOS::Rosen {
 namespace {
@@ -38,23 +39,6 @@ MainSession::MainSession(const SessionInfo& info, const sptr<SpecificSessionCall
         scenePersistence_->RenameSnapshotFromOldPersistentId(info.persistentId_);
     }
     pcFoldScreenController_ = sptr<PcFoldScreenController>::MakeSptr(wptr(this), GetPersistentId());
-    moveDragController_ = sptr<MoveDragController>::MakeSptr(GetPersistentId(), GetWindowType());
-    if (specificCallback != nullptr &&
-        specificCallback->onWindowInputPidChangeCallback_ != nullptr) {
-        moveDragController_->SetNotifyWindowPidChangeCallback(specificCallback->onWindowInputPidChangeCallback_);
-    }
-    SetMoveDragCallback();
-    std::string key = GetRatioPreferenceKey();
-    if (!key.empty()) {
-        if (ScenePersistentStorage::HasKey(key, ScenePersistentStorageType::ASPECT_RATIO)) {
-            float aspectRatio = 0.f;
-            ScenePersistentStorage::Get(key, aspectRatio, ScenePersistentStorageType::ASPECT_RATIO);
-            TLOGI(WmsLogTag::WMS_LAYOUT, "init aspectRatio, bundleName:%{public}s, key:%{public}s, value:%{public}f",
-                info.bundleName_.c_str(), key.c_str(), aspectRatio);
-            Session::SetAspectRatio(aspectRatio);
-            moveDragController_->SetAspectRatio(aspectRatio);
-        }
-    }
     auto isPersistentImageFit = ScenePersistentStorage::HasKey(
         "SetImageForRecent_" + std::to_string(GetPersistentId()), ScenePersistentStorageType::MAXIMIZE_STATE);
     if (isPersistentImageFit) {
@@ -67,6 +51,31 @@ MainSession::MainSession(const SessionInfo& info, const sptr<SpecificSessionCall
 MainSession::~MainSession()
 {
     WLOGD("~MainSession, id: %{public}d", GetPersistentId());
+}
+
+void MainSession::OnFirstStrongRef(const void* objectId)
+{
+    // OnFirstStrongRef is overridden in the parent class IPCObjectStub,
+    // so its parent implementation must be invoked here to avoid IPC communication issues.
+    SceneSession::OnFirstStrongRef(objectId);
+    
+    moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(this));
+    if (specificCallback_ != nullptr && specificCallback_->onWindowInputPidChangeCallback_ != nullptr) {
+        moveDragController_->SetNotifyWindowPidChangeCallback(specificCallback_->onWindowInputPidChangeCallback_);
+    }
+    SetMoveDragCallback();
+    std::string key = GetRatioPreferenceKey();
+    if (!key.empty()) {
+        if (ScenePersistentStorage::HasKey(key, ScenePersistentStorageType::ASPECT_RATIO)) {
+            float aspectRatio = 0.f;
+            ScenePersistentStorage::Get(key, aspectRatio, ScenePersistentStorageType::ASPECT_RATIO);
+            TLOGI(WmsLogTag::WMS_LAYOUT,
+                  "init aspectRatio, bundleName:%{public}s, key:%{public}s, value:%{public}f",
+                  sessionInfo_.bundleName_.c_str(), key.c_str(), aspectRatio);
+            Session::SetAspectRatio(aspectRatio);
+            moveDragController_->SetAspectRatio(aspectRatio);
+        }
+    }
 }
 
 WSError MainSession::Reconnect(const sptr<ISessionStage>& sessionStage, const sptr<IWindowEventChannel>& eventChannel,
@@ -95,6 +104,7 @@ WSError MainSession::Reconnect(const sptr<ISessionStage>& sessionStage, const sp
         if (session->pcFoldScreenController_) {
             session->pcFoldScreenController_->OnConnect();
         }
+        session->RestoreAspectRatio(property->GetAspectRatio());
         return ret;
     });
 }
@@ -279,14 +289,33 @@ WSError MainSession::OnTitleAndDockHoverShowChange(bool isTitleHoverShown, bool 
 
 WSError MainSession::OnRestoreMainWindow()
 {
-    PostTask([weakThis = wptr(this)] {
+    bool isAppSupportPhoneInPc = GetSessionProperty()->GetIsAppSupportPhoneInPc();
+    int32_t callingPid = IPCSkeleton::GetCallingPid();
+    uint32_t callingToken = IPCSkeleton::GetCallingTokenID();
+    std::string appInstanceKey = GetSessionProperty()->GetAppInstanceKey();
+    bool isAppBoundSystemTray = (SceneSession::isAppBoundSystemTrayCallback_ &&
+                                SceneSession::isAppBoundSystemTrayCallback_(callingPid, callingToken, appInstanceKey));
+    TLOGI(WmsLogTag::WMS_MAIN,
+        "isAppSupportPhoneInPc: %{public}d callingPid: %{public}d callingTokenId: %{public}u appInstanceKey: "
+        "%{public}s isAppBoundSystemTray: %{public}d",
+        isAppSupportPhoneInPc,
+        callingPid,
+        callingToken,
+        appInstanceKey.c_str(),
+        isAppBoundSystemTray);
+    // check if the application is bound to the system tray
+    if (isAppSupportPhoneInPc && !isAppBoundSystemTray) {
+        TLOGE(WmsLogTag::WMS_LAYOUT_PC, "The application is not bound to the system tray.");
+        return WSError::WS_ERROR_INVALID_CALLING;
+    }
+    PostTask([weakThis = wptr(this), isAppSupportPhoneInPc, callingPid, callingToken] {
         auto session = weakThis.promote();
         if (!session) {
             TLOGNE(WmsLogTag::WMS_LAYOUT_PC, "session is null");
             return;
         }
         if (session->onRestoreMainWindowFunc_) {
-            session->onRestoreMainWindowFunc_();
+            session->onRestoreMainWindowFunc_(isAppSupportPhoneInPc, callingPid, callingToken);
         }
     }, __func__);
     return WSError::WS_OK;
@@ -378,13 +407,20 @@ void MainSession::NotifySubAndDialogFollowRectChange(const WSRect& rect, bool is
         funcMap = notifySurfaceBoundsChangeFuncMap_;
     }
     WSRect newRect;
+    bool isCompatMode = IsInCompatScaleMode();
     for (const auto& [sessionId, func] : funcMap) {
         auto subSession = GetSceneSessionById(sessionId);
         if (subSession && subSession->GetIsFollowParentLayout() && func) {
+            if (!isCompatMode) {
+                func(rect, isGlobal, needFlush);
+                continue;
+            }
             if (newRect.IsEmpty()) {
                 HookStartMoveRect(newRect, rect);
             }
-            func(newRect, isGlobal, needFlush);
+            if (GetCallingPid() != subSession->GetCallingPid()) {
+                func(newRect, isGlobal, needFlush);
+            }
         }
     }
 }
@@ -487,6 +523,7 @@ WSError MainSession::SetSessionLabelAndIconInner(const std::string& label,
             TLOGNE(WmsLogTag::WMS_MAIN, "%{public}s session is nullptr", where);
             return WSError::WS_ERROR_NULLPTR;
         }
+        session->label_ = label;
         if (session->updateSessionLabelAndIconFunc_) {
             session->updateSessionLabelAndIconFunc_(label, icon);
         }
@@ -587,5 +624,34 @@ WSError MainSession::NotifyIsFullScreenInForceSplitMode(bool isFullScreen)
 bool MainSession::IsFullScreenInForceSplit()
 {
     return isFullScreenInForceSplit_.load();
+}
+
+void MainSession::RegisterCompatibleModeChangeCallback(CompatibleModeChangeCallback&& callback)
+{
+    compatibleModeChangeCallback_ = callback;
+}
+
+WSError MainSession::NotifyCompatibleModeChange(CompatibleStyleMode mode)
+{
+    if (compatibleModeChangeCallback_) {
+        compatibleModeChangeCallback_(mode);
+    }
+    return WSError::WS_OK;
+}
+
+bool MainSession::RestoreAspectRatio(float ratio)
+{
+    TLOGD(WmsLogTag::WMS_LAYOUT, "windowId: %{public}d, ratio: %{public}f", GetPersistentId(), ratio);
+
+    // If ratio is nearly zero, no aspect ratio needs to be restored.
+    // This avoids overwriting the persistent configuration.
+    if (MathHelper::NearZero(ratio)) {
+        return false;
+    }
+    Session::SetAspectRatio(ratio);
+    if (moveDragController_) {
+        moveDragController_->SetAspectRatio(ratio);
+    }
+    return true;
 }
 } // namespace OHOS::Rosen

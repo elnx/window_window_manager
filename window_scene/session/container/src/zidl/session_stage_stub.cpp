@@ -152,6 +152,8 @@ int SessionStageStub::OnRemoteRequest(uint32_t code, MessageParcel& data, Messag
             return HandleNotifyDensityFollowHost(data, reply);
         case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_WINDOW_VISIBILITY_CHANGE):
             return HandleNotifyWindowVisibilityChange(data, reply);
+        case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_WINDOW_OCCLUSION_STATE):
+            return HandleNotifyWindowOcclusionState(data, reply);
         case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_TRANSFORM_CHANGE):
             return HandleNotifyTransformChange(data, reply);
         case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_SINGLE_HAND_TRANSFORM):
@@ -192,10 +194,10 @@ int SessionStageStub::OnRemoteRequest(uint32_t code, MessageParcel& data, Messag
             return HandleSetSupportEnterWaterfallMode(data, reply);
         case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_SEND_EXTENSION_DATA):
             return HandleExtensionHostData(data, reply, option);
-        case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_LINK_KEYFRAME_CANVAS_NODE):
-            return HandleLinkKeyFrameCanvasNode(data, reply);
-        case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_SET_KEYFRAME_POLICY):
-            return HandleSetKeyFramePolicy(data, reply);
+        case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_LINK_KEYFRAME_NODE):
+            return HandleLinkKeyFrameNode(data, reply);
+        case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_SET_STAGE_KEYFRAME_POLICY):
+            return HandleSetStageKeyFramePolicy(data, reply);
         case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_SEND_CONTAINER_MODAL_EVENT):
             return HandleSendContainerModalEvent(data, reply);
         case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_SET_DRAG_ACTIVATED):
@@ -206,6 +208,8 @@ int SessionStageStub::OnRemoteRequest(uint32_t code, MessageParcel& data, Messag
             return HandleNotifyWindowCrossAxisChange(data, reply);
         case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_PIPSIZE_CHANGE):
             return HandleNotifyPipSizeChange(data, reply);
+        case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_ACTIVE_STATUS_CHANGE):
+            return HandleNotifyPiPActiveStatusChange(data, reply);
         case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_WINDOW_ATTACH_STATE_CHANGE):
             return HandleNotifyWindowAttachStateChange(data, reply);
         case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_KEYBOARD_ANIMATION_COMPLETED):
@@ -214,6 +218,8 @@ int SessionStageStub::OnRemoteRequest(uint32_t code, MessageParcel& data, Messag
             return HandleNotifyKeyboardAnimationWillBegin(data, reply);
         case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_ROTATION_PROPERTY):
             return HandleNotifyRotationProperty(data, reply);
+        case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_PAGE_ROTATION_ISIGNORED):
+            return HandleNotifyPageRotationIsIgnored(data, reply);
         case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_ROTATION_CHANGE):
             return HandleNotifyRotationChange(data, reply);
         case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_SET_CURRENT_ROTATION):
@@ -238,6 +244,8 @@ int SessionStageStub::OnRemoteRequest(uint32_t code, MessageParcel& data, Messag
             return HandleSendFbActionEvent(data, reply);
         case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_UPDATE_SHOW_DECOR_IN_FREE_MULTI_WINDOW):
             return HandleUpdateIsShowDecorInFreeMultiWindow(data, reply);
+        case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_UPDATE_ANIMATION_SPEED):
+            return HandleUpdateAnimationSpeed(data, reply);
         default:
             WLOGFE("Failed to find function handler!");
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
@@ -276,18 +284,23 @@ int SessionStageStub::HandleUpdateRect(MessageParcel& data, MessageParcel& reply
         TLOGE(WmsLogTag::WMS_LAYOUT, "read hasRSTransaction failed.");
         return -1;
     }
-    SceneAnimationConfig config { .rsTransaction_ = nullptr, .animationDuration_ = 0 };
-    if (hasRSTransaction) {
+    sptr<SceneAnimationConfig> configPtr = data.ReadParcelable<SceneAnimationConfig>();
+    if (configPtr == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Read SceneAnimationConfig failed");
+        return -1;
+    }
+    bool isInnerProcess = false;
+    if (!data.ReadBool(isInnerProcess)) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "read isInnerProcess failed.");
+        return -1;
+    }
+    if (hasRSTransaction && !isInnerProcess) {
         std::shared_ptr<RSTransaction> transaction(data.ReadParcelable<RSTransaction>());
         if (!transaction) {
             TLOGE(WmsLogTag::WMS_LAYOUT, "transaction unMarsh failed.");
             return -1;
         }
-        config.rsTransaction_ = transaction;
-    }
-    if (!data.ReadInt32(config.animationDuration_)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "read animationDuration failed");
-        return -1;
+        configPtr->rsTransaction_ = transaction;
     }
     std::map<AvoidAreaType, AvoidArea> avoidAreas;
     uint32_t size = 0;
@@ -314,7 +327,7 @@ int SessionStageStub::HandleUpdateRect(MessageParcel& data, MessageParcel& reply
         }
         avoidAreas[static_cast<AvoidAreaType>(type)] = *area;
     }
-    WSError errCode = UpdateRect(rect, reason, config, avoidAreas);
+    WSError errCode = UpdateRect(rect, reason, *configPtr, avoidAreas);
     reply.WriteUint32(static_cast<uint32_t>(errCode));
     return ERR_NONE;
 }
@@ -401,8 +414,17 @@ int SessionStageStub::HandleNotifyCloseExistPipWindow(MessageParcel& data, Messa
 int SessionStageStub::HandleUpdateFocus(MessageParcel& data, MessageParcel& reply)
 {
     WLOGFD("UpdateFocus!");
-    bool isFocused = data.ReadBool();
-    WSError errCode = UpdateFocus(isFocused);
+    sptr<FocusNotifyInfo> focusNotifyInfo = data.ReadParcelable<FocusNotifyInfo>();
+    if (focusNotifyInfo == nullptr) {
+        TLOGE(WmsLogTag::WMS_FOCUS, "Failed to read focusNotifyInfo");
+        return ERR_INVALID_DATA;
+    }
+    bool isFocused = false;
+    if (!data.ReadBool(isFocused)) {
+        TLOGE(WmsLogTag::WMS_FOCUS, "Failed to read isFocused");
+        return ERR_INVALID_DATA;
+    }
+    WSError errCode = UpdateFocus(focusNotifyInfo, isFocused);
     reply.WriteUint32(static_cast<uint32_t>(errCode));
     return ERR_NONE;
 }
@@ -637,6 +659,25 @@ int SessionStageStub::HandleNotifyWindowVisibilityChange(MessageParcel& data, Me
     return ERR_NONE;
 }
 
+int SessionStageStub::HandleNotifyWindowOcclusionState(MessageParcel& data, MessageParcel& reply)
+{
+    uint32_t state = static_cast<uint32_t>(WindowVisibilityState::WINDOW_VISIBILITY_STATE_NO_OCCLUSION);
+    if (!data.ReadUint32(state)) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "read visibility state failed");
+        return ERR_INVALID_DATA;
+    }
+    if (state > static_cast<uint32_t>(WindowVisibilityState::END)) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "invalid visibility state: %{public}u", state);
+        return ERR_INVALID_DATA;
+    }
+    auto errCode = NotifyWindowOcclusionState(static_cast<WindowVisibilityState>(state));
+    if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "write failed: errCode=%{public}d", static_cast<int32_t>(errCode));
+        return ERR_INVALID_DATA;
+    }
+    return ERR_NONE;
+}
+
 int SessionStageStub::HandleNotifyForegroundInteractiveStatus(MessageParcel& data, MessageParcel& reply)
 {
     WLOGFD("NotifyForegroundInteractiveStatus!");
@@ -865,6 +906,18 @@ int SessionStageStub::HandleSetUniqueVirtualPixelRatio(MessageParcel& data, Mess
     return ERR_NONE;
 }
 
+int SessionStageStub::HandleUpdateAnimationSpeed(MessageParcel& data, MessageParcel& reply)
+{
+    TLOGD(WmsLogTag::WMS_ANIMATION, "HandleUpdateAnimationSpeed!");
+    float speed = 0.0f;
+    if (!data.ReadFloat(speed)) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Read speed failed!");
+        return ERR_INVALID_DATA;
+    }
+    UpdateAnimationSpeed(speed);
+    return ERR_NONE;
+}
+
 int SessionStageStub::HandleSetSplitButtonVisible(MessageParcel& data, MessageParcel& reply)
 {
     TLOGD(WmsLogTag::WMS_LAYOUT, "in");
@@ -963,19 +1016,19 @@ int SessionStageStub::HandleExtensionHostData(MessageParcel& data, MessageParcel
     return ERR_NONE;
 }
 
-int SessionStageStub::HandleLinkKeyFrameCanvasNode(MessageParcel& data, MessageParcel& reply)
+int SessionStageStub::HandleLinkKeyFrameNode(MessageParcel& data, MessageParcel& reply)
 {
     TLOGD(WmsLogTag::WMS_LAYOUT, "in");
-    auto rsCanvasNode = RSCanvasNode::Unmarshalling(data);
-    if (!rsCanvasNode) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "fail get rsCanvasNode");
+    auto rsKeyFrameNode = RSWindowKeyFrameNode::ReadFromParcel(data);
+    if (!rsKeyFrameNode) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "fail get rsKeyFrameNode");
         return ERR_INVALID_DATA;
     }
-    LinkKeyFrameCanvasNode(rsCanvasNode);
+    LinkKeyFrameNode(rsKeyFrameNode);
     return ERR_NONE;
 }
 
-int SessionStageStub::HandleSetKeyFramePolicy(MessageParcel& data, MessageParcel& reply)
+int SessionStageStub::HandleSetStageKeyFramePolicy(MessageParcel& data, MessageParcel& reply)
 {
     TLOGD(WmsLogTag::WMS_LAYOUT, "in");
     sptr<KeyFramePolicy> keyFramePolicy = data.ReadParcelable<KeyFramePolicy>();
@@ -983,7 +1036,7 @@ int SessionStageStub::HandleSetKeyFramePolicy(MessageParcel& data, MessageParcel
         TLOGE(WmsLogTag::WMS_LAYOUT, "Read keyFramePolicy failed.");
         return ERR_INVALID_DATA;
     }
-    SetKeyFramePolicy(*keyFramePolicy);
+    SetStageKeyFramePolicy(*keyFramePolicy);
     return ERR_NONE;
 }
 
@@ -1007,12 +1060,17 @@ int SessionStageStub::HandleSendContainerModalEvent(MessageParcel& data, Message
 int SessionStageStub::HandleNotifyHighlightChange(MessageParcel& data, MessageParcel& reply)
 {
     TLOGD(WmsLogTag::WMS_FOCUS, "called!");
+    sptr<HighlightNotifyInfo> highlightNotifyInfo = data.ReadParcelable<HighlightNotifyInfo>();
+    if (highlightNotifyInfo == nullptr) {
+        TLOGE(WmsLogTag::WMS_FOCUS, "Failed to read highlightNotifyInfo");
+        return ERR_INVALID_DATA;
+    }
     bool isHighlight = false;
     if (!data.ReadBool(isHighlight)) {
         TLOGE(WmsLogTag::WMS_FOCUS, "Read isHighlight failed.");
         return ERR_INVALID_DATA;
     }
-    NotifyHighlightChange(isHighlight);
+    NotifyHighlightChange(highlightNotifyInfo, isHighlight);
     return ERR_NONE;
 }
 
@@ -1048,6 +1106,18 @@ int SessionStageStub::HandleNotifyPipSizeChange(MessageParcel& data, MessageParc
         return ERR_INVALID_VALUE;
     }
     NotifyPipWindowSizeChange(width, height, scale);
+    return ERR_NONE;
+}
+
+int SessionStageStub::HandleNotifyPiPActiveStatusChange(MessageParcel& data, MessageParcel& reply)
+{
+    TLOGD(WmsLogTag::WMS_PIP, "in");
+    bool status;
+    if (!data.ReadBool(status)) {
+        TLOGE(WmsLogTag::WMS_PIP, "Read active status failed.");
+        return ERR_INVALID_VALUE;
+    }
+    NotifyPiPActiveStatusChange(status);
     return ERR_NONE;
 }
 
@@ -1115,8 +1185,57 @@ int SessionStageStub::HandleNotifyRotationProperty(MessageParcel& data, MessageP
         avoidAreas[static_cast<AvoidAreaType>(type)] = *area;
     }
 
+    uint32_t currentRotation = 0;
+    if (!data.ReadUint32(currentRotation)) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "read current rotation failed");
+        return ERR_INVALID_VALUE;
+    }
+
+    Rect currentRect = {0, 0, 0, 0};
+    if (!data.ReadInt32(currentRect.posX_) || !data.ReadInt32(currentRect.posY_) ||
+        !data.ReadUint32(currentRect.width_) ||!data.ReadUint32(currentRect.height_)) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "read current rect failed");
+        return ERR_INVALID_VALUE;
+    }
+    std::map<AvoidAreaType, AvoidArea> currentAvoidAreas;
+    uint32_t currentSize = 0;
+    if (!data.ReadUint32(currentSize)) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "read current avoid area size failed");
+        return ERR_INVALID_VALUE;
+    }
+    if (currentSize > AVOID_AREA_TYPE_MAX_SIZE) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "current avoid area size is invalid");
+        return ERR_INVALID_VALUE;
+    }
+    for (uint32_t i = 0; i < currentSize; i++) {
+        uint32_t type = 0;
+        if (!data.ReadUint32(type)) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "read current avoid area type failed");
+            return ERR_INVALID_VALUE;
+        }
+        if (type < static_cast<uint32_t>(AvoidAreaType::TYPE_START) ||
+            type >= static_cast<uint32_t>(AvoidAreaType::TYPE_END)) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "current avoid area type invalid");
+            return ERR_INVALID_VALUE;
+        }
+        sptr<AvoidArea> currentArea = data.ReadParcelable<AvoidArea>();
+        if (currentArea == nullptr) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "read current avoid area failed");
+            return ERR_INVALID_VALUE;
+        }
+        currentAvoidAreas[static_cast<AvoidAreaType>(type)] = *currentArea;
+    }
+
     OrientationInfo info = { rotation, rect, avoidAreas };
-    NotifyTargetRotationInfo(info);
+    OrientationInfo currentInfo = { currentRotation, currentRect, currentAvoidAreas };
+    NotifyTargetRotationInfo(info, currentInfo);
+    return ERR_NONE;
+}
+
+int SessionStageStub::HandleNotifyPageRotationIsIgnored(MessageParcel& data, MessageParcel& reply)
+{
+    TLOGD(WmsLogTag::WMS_ROTATION, "in");
+    NotifyPageRotationIsIgnored();
     return ERR_NONE;
 }
 

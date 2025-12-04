@@ -463,6 +463,27 @@ HWTEST_F(WindowManagerAgentStubTest, OnRemoteRequest22, TestSize.Level1)
     EXPECT_EQ(res, 5);
 }
 
+
+/**
+ * @tc.name: OnRemoteRequest23
+ * @tc.desc: test TRANS_ID_NOTIFY_WINDOW_SUPPORT_ROTATION_CHANGE success
+ */
+HWTEST_F(WindowManagerAgentStubTest, OnRemoteRequest23, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+
+    data.WriteInterfaceToken(WindowManagerAgentStub::GetDescriptor());
+    sptr<SupportRotationInfo> supportRotationInfo = sptr<SupportRotationInfo>::MakeSptr();
+    data.WriteParcelable(supportRotationInfo);
+
+    uint32_t code = static_cast<uint32_t>(
+        IWindowManagerAgent::WindowManagerAgentMsg::TRANS_ID_NOTIFY_WINDOW_SUPPORT_ROTATION_CHANGE);
+    int res = stub_->OnRemoteRequest(code, data, reply, option);
+    EXPECT_EQ(res, ERR_NONE);
+}
+
 /**
  * @tc.name: ReadWindowInfoList01
  * @tc.desc: test ReadWindowInfoList
@@ -676,6 +697,27 @@ HWTEST_F(WindowManagerAgentStubTest, ReadWindowInfo10, TestSize.Level1)
     EXPECT_FALSE(stub_->ReadWindowInfo(data, windowInfo));
     data.WriteInt32(static_cast<int32_t>(WindowInfoKey::MID_SCENE));
     data.WriteBool(true);
+    EXPECT_TRUE(stub_->ReadWindowInfo(data, windowInfo));
+}
+
+/**
+ * @tc.name: ReadWindowInfo11
+ * @tc.desc: test WINDOW_GLOBAL_RECT
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerAgentStubTest, ReadWindowInfo11, TestSize.Level1)
+{
+    MessageParcel data;
+    std::unordered_map<WindowInfoKey, WindowChangeInfoType> windowInfo;
+
+    EXPECT_FALSE(stub_->ReadWindowInfo(data, windowInfo));
+    data.WriteInt32(static_cast<int32_t>(WindowInfoKey::WINDOW_GLOBAL_RECT));
+    EXPECT_FALSE(stub_->ReadWindowInfo(data, windowInfo));
+    data.WriteInt32(static_cast<int32_t>(WindowInfoKey::WINDOW_GLOBAL_RECT));
+    data.WriteInt32(0);
+    data.WriteInt32(0);
+    data.WriteUint32(0);
+    data.WriteUint32(0);
     EXPECT_TRUE(stub_->ReadWindowInfo(data, windowInfo));
 }
 } // namespace

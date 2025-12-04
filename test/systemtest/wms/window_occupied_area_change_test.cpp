@@ -16,7 +16,6 @@
 // gtest
 #include <gtest/gtest.h>
 #include "display_manager_proxy.h"
-#include "modifier_render_thread/rs_modifiers_draw_thread.h"
 #include "window_test_utils.h"
 #include "wm_common.h"
 using namespace testing;
@@ -79,9 +78,6 @@ void WindowOccupiedAreaChangeTest::SetUpTestCase()
 
 void WindowOccupiedAreaChangeTest::TearDownTestCase()
 {
-#ifdef RS_ENABLE_VK
-    RSModifiersDrawThread::Destroy();
-#endif
 }
 
 void WindowOccupiedAreaChangeTest::SetUp()
@@ -124,7 +120,7 @@ HWTEST_F(WindowOccupiedAreaChangeTest, KeyboardHeightChangeTest01, TestSize.Leve
     ASSERT_NE(nullptr, window2);
 
     ASSERT_EQ(WMError::WM_OK, window1->Show());
-    ASSERT_EQ(WMError::WM_OK, window2->SetCallingWindow(window1->GetWindowId()));
+    ASSERT_EQ(WMError::WM_OK, window2->ChangeCallingWindowId(window1->GetWindowId()));
     ASSERT_EQ(WMError::WM_OK, window2->Show());
     // Await 100ms and get callback result in listener.
     usleep(WAIT_ASYNC_US);
@@ -153,7 +149,7 @@ HWTEST_F(WindowOccupiedAreaChangeTest, KeyboardHeightChangeTest02, TestSize.Leve
     ASSERT_NE(nullptr, window2);
 
     ASSERT_EQ(WMError::WM_OK, window1->Show());
-    ASSERT_EQ(WMError::WM_OK, window2->SetCallingWindow(window1->GetWindowId()));
+    ASSERT_EQ(WMError::WM_OK, window2->ChangeCallingWindowId(window1->GetWindowId()));
     ASSERT_EQ(WMError::WM_OK, window2->Show());
     ASSERT_EQ(WMError::WM_OK, window2->Hide());
     // Await 100ms and get callback result in listener.
@@ -182,7 +178,7 @@ HWTEST_F(WindowOccupiedAreaChangeTest, KeyboardHeightChangeTest03, TestSize.Leve
     ASSERT_NE(nullptr, window2);
 
     ASSERT_EQ(WMError::WM_OK, window1->Show());
-    ASSERT_EQ(WMError::WM_OK, window2->SetCallingWindow(window1->GetWindowId()));
+    ASSERT_EQ(WMError::WM_OK, window2->ChangeCallingWindowId(window1->GetWindowId()));
     ASSERT_EQ(WMError::WM_OK, window2->Show());
     ASSERT_EQ(WMError::WM_OK, window2->Destroy());
     // Await 100ms and get callback result in listener.

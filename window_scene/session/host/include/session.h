@@ -55,6 +55,7 @@ class RSTransaction;
 class Session;
 using NotifySessionRectChangeFunc = std::function<void(const WSRect& rect,
     SizeChangeReason reason, DisplayId displayId, const RectAnimationConfig& rectAnimationConfig)>;
+using NotifySessionWindowLimitsChangeFunc = std::function<void(const WindowLimits& windowLimits)>;
 using NotifySessionDisplayIdChangeFunc = std::function<void(uint64_t displayId)>;
 using NotifyUpdateFloatingBallFunc = std::function<void(const FloatingBallTemplateInfo& fbTemplateInfo)>;
 using NotifyStopFloatingBallFunc = std::function<void()>;
@@ -102,6 +103,7 @@ using NotifySystemSessionKeyEventFunc = std::function<bool(std::shared_ptr<MMI::
     bool isPreImeEvent)>;
 using NotifyContextTransparentFunc = std::function<void()>;
 using NotifyFrameLayoutFinishFunc = std::function<void()>;
+using NotifyClientDisplayIdChangeFunc = std::function<void(uint32_t windowId)>;
 using VisibilityChangedDetectFunc = std::function<void(int32_t pid, bool isVisible, bool newIsVisible)>;
 using AcquireRotateAnimationConfigFunc = std::function<void(RotateAnimationConfig& config)>;
 using RequestVsyncFunc = std::function<void(const std::shared_ptr<VsyncCallback>& callback)>;
@@ -110,13 +112,16 @@ using UpdateTransitionAnimationFunc = std::function<void(WindowTransitionType ty
 using NofitySessionLabelAndIconUpdatedFunc =
     std::function<void(const std::string& label, const std::shared_ptr<Media::PixelMap>& icon)>;
 using NotifySessionGetTargetOrientationConfigInfoFunc = std::function<void(uint32_t targetOrientation)>;
-using NotifyKeyboardStateChangeFunc = std::function<void(SessionState state, const KeyboardEffectOption& effectOption)>;
+using NotifyKeyboardStateChangeFunc = std::function<void(SessionState state, const KeyboardEffectOption& effectOption,
+    const uint32_t callingSessionId, const DisplayId targetDisplayId)>;
 using NotifyHighlightChangeFunc = std::function<void(bool isHighlight)>;
 using NotifySurfaceBoundsChangeFunc = std::function<void(const WSRect& rect, bool isGlobal, bool needFlush)>;
 using HasRequestedVsyncFunc = std::function<WSError(bool& hasRequestedVsync)>;
 using RequestNextVsyncWhenModeChangeFunc = std::function<WSError(const std::shared_ptr<VsyncCallback>& vsyncCallback)>;
 using NotifyClearSubSessionFunc = std::function<void(const int32_t subPersistentId)>;
 using OutlineParamsChangeCallbackFunc = std::function<void(bool enabled, const OutlineStyleParams& outlineStyleParams)>;
+using NotifyRestartAppFunc = std::function<void(const SessionInfo& info, int32_t callingPid)>;
+using ProcessCallingSessionIdChangeFunc = std::function<void(uint32_t callingSessionId)>;
 class ILifecycleListener {
 public:
     virtual void OnActivation() {}
@@ -137,6 +142,7 @@ public:
     virtual void OnAppRemoveStartingWindow() {}
     virtual void OnUpdateSnapshotWindow() {}
     virtual void OnPreLoadStartingWindowFinished() {}
+    virtual void OnRestart() {}
 };
 
 enum class LifeCycleTaskType : uint32_t {
@@ -208,6 +214,7 @@ public:
     WSError TerminateSessionNew(const sptr<AAFwk::SessionInfo> info, bool needStartCaller, bool isFromBroker);
     WSError TerminateSessionTotal(const sptr<AAFwk::SessionInfo> info, TerminateType terminateType);
     std::string GetSessionLabel() const;
+    void SetRestartAppListener(NotifyRestartAppFunc&& func);
 
     /*
      * App Use Control
@@ -237,6 +244,7 @@ public:
     void NotifyRemoveSnapshot();
     void NotifyUpdateSnapshotWindow();
     void NotifyPreLoadStartingWindowFinished();
+    void NotifyRestart();
     void NotifyExtensionDied() override;
     void NotifyExtensionTimeout(int32_t errorCode) override;
     void NotifyTransferAccessibilityEvent(const Accessibility::AccessibilityEventInfo& info,
@@ -286,18 +294,26 @@ public:
     void SaveSnapshot(bool useFfrt, bool needPersist = true,
         std::shared_ptr<Media::PixelMap> persistentPixelMap = nullptr, bool updateSnapshot = false,
         LifeCycleChangeReason reason = LifeCycleChangeReason::DEFAULT);
+    bool CheckSurfaceNodeForSnapshot(std::shared_ptr<RSSurfaceNode> surfaceNode) const;
+    bool GetNeedUseBlurSnapshot() const;
+    void UpdateAppLockSnapshot(ControlAppType type, ControlInfo controlInfo);
+    virtual bool GetIsPrivacyMode() const { return false; };
+    void SetSnapshotPrivacyMode(bool privacyMode) { snapshotPrivacyMode_.store(privacyMode); };
+    bool GetSnapshotPrivacyMode() const;
+    std::atomic<bool> snapshotPrivacyMode_ { false };
+
+    virtual void SetAppControlInfo(ControlAppType type, ControlInfo controlInfo) {};
+    virtual bool GetAppControlInfo(ControlAppType type, ControlInfo& controlInfo) const
+    {
+        controlInfo = { .isNeedControl = false, .isControlRecentOnly = false };
+        return false;
+    };
+    bool GetAppLockControl() const { return isAppLockControl_.load(); };
     void SetSaveSnapshotCallback(Task&& task)
     {
         if (task) {
             std::lock_guard lock(saveSnapshotCallbackMutex_);
             saveSnapshotCallback_ = std::move(task);
-        }
-    }
-    void SetRemoveSnapshotCallback(Task&& task)
-    {
-        if (task) {
-            std::lock_guard lock(removeSnapshotCallbackMutex_);
-            removeSnapshotCallback_ = std::move(task);
         }
     }
     void SetAddSnapshotCallback(Task&& task)
@@ -328,6 +344,14 @@ public:
     void GetCloseAbilityWantAndClean(AAFwk::Want& outWant);
     void SetSessionInfo(const SessionInfo& info);
     void SetSessionInfoWindowInputType(uint32_t windowInputType);
+    void SetSessionInfoExpandInputFlag(uint32_t expandInputFlag);
+    uint32_t GetSessionInfoExpandInputFlag() const;
+    void SetSessionInfoCursorDragCount(int32_t count);
+    int32_t GetSessionInfoCursorDragCount();
+    void SetSessionInfoCursorDragFlag(bool value);
+    bool GetSessionInfoCursorDragFlag();
+    void SetSessionInfoAdvancedFeatureFlag(uint32_t bitPosition, bool value);
+    bool GetSessionInfoAdvancedFeatureFlag(uint32_t bitPosition);
     void SetSessionInfoWindowMode(int32_t windowMode);
     const SessionInfo& GetSessionInfo() const;
     SessionInfo& EditSessionInfo();
@@ -355,6 +379,12 @@ public:
     WSRect GetLayoutRect() const;
     bool GetSkipSelfWhenShowOnVirtualScreen() const;
     DisplayId GetDisplayId() const { return GetSessionProperty()->GetDisplayId(); }
+    void SetRestartApp(bool restartApp);
+    bool GetRestartApp() const;
+    void SetRestartInSameProcess(bool restartInSameProcess);
+    bool GetRestartInSameProcess() const;
+    void SetRestartCallerPersistentId(int32_t restartCallerPersistentId);
+    int32_t GetRestartCallerPersistentId() const;
 
     virtual WSError SetActive(bool active);
     virtual WSError UpdateSizeChangeReason(SizeChangeReason reason);
@@ -493,6 +523,8 @@ public:
     bool GetStartingBeforeVisible() const;
     bool IsFocused() const;
     bool GetFocused() const;
+    bool IsNeedRequestToTop() const;
+    void NotifyClickIfNeed();
     virtual WSError UpdateFocus(bool isFocused);
     virtual void PresentFocusIfPointDown();
     WSError RequestFocus(bool isFocused) override;
@@ -500,10 +532,11 @@ public:
         FocusChangeReason reason = FocusChangeReason::DEFAULT);
     void NotifyUIRequestFocus();
     virtual void NotifyUILostFocus();
-    WSError NotifyFocusStatus(bool isFocused);
+    WSError NotifyFocusStatus(const sptr<FocusNotifyInfo>& focusNotifyInfo, bool isFocused);
     void SetExclusivelyHighlighted(bool isExclusivelyHighlighted);
-    virtual WSError UpdateHighlightStatus(bool isHighlight, bool needBlockHighlightNotify);
-    WSError NotifyHighlightChange(bool isHighlight);
+    virtual WSError UpdateHighlightStatus(const sptr<HighlightNotifyInfo>& highlightNotifyInfo, bool isHighlight,
+        bool needBlockHighlightNotify);
+    WSError NotifyHighlightChange(const sptr<HighlightNotifyInfo>& highlightNotifyInfo, bool isHighlight);
     WSError GetIsHighlighted(bool& isHighlighted) override;
     WSError HandlePointerEventForFocus(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
         bool isExecuteDelayRaise = false);
@@ -546,6 +579,7 @@ public:
     void SetAbilityToken(sptr<IRemoteObject> token);
     sptr<IRemoteObject> GetAbilityToken() const;
     WindowMode GetWindowMode() const;
+    void SetCallingSessionIdSessionListenser(const ProcessCallingSessionIdChangeFunc&& func);
 
     /*
      * Window ZOrder
@@ -570,6 +604,7 @@ public:
     void SetFrameLayoutFinishListener(const NotifyFrameLayoutFinishFunc& func);
     void NotifyScreenshot();
     void RemoveLifeCycleTask(const LifeCycleTaskType& taskType);
+    void ClearLifeCycleTask();
     void PostLifeCycleTask(Task &&task, const std::string& name, const LifeCycleTaskType& taskType);
     WSError UpdateMaximizeMode(bool isMaximize);
     void NotifySessionForeground(uint32_t reason, bool withAnimation);
@@ -654,6 +689,7 @@ public:
     virtual bool IsNeedSyncScenePanelGlobalPosition() { return true; }
     void SetAppInstanceKey(const std::string& appInstanceKey);
     std::string GetAppInstanceKey() const;
+    std::shared_ptr<AppExecFwk::AbilityInfo> GetSessionInfoAbilityInfo();
 
     /*
      * Starting Window
@@ -736,6 +772,7 @@ public:
     WindowDisplayInfo GetWindowDisplayInfoForWindowInfo() const;
     WindowLayoutInfo GetWindowLayoutInfoForWindowInfo() const;
     WindowMetaInfo GetWindowMetaInfoForWindowInfo() const;
+    void SetClientDisplayIdChangeListener(const NotifyClientDisplayIdChangeFunc& func);
     uint32_t GetPropertyDirtyFlags() const { return propertyDirtyFlags_; };
     void SetPropertyDirtyFlags(uint32_t dirtyFlags) { propertyDirtyFlags_ = dirtyFlags; }
     void AddPropertyDirtyFlags(uint32_t dirtyFlags) { propertyDirtyFlags_ |= dirtyFlags; }
@@ -747,18 +784,26 @@ public:
     void SetBorderUnoccupied(bool borderUnoccupied = false);
     bool GetBorderUnoccupied() const;
     bool IsPersistentImageFit() const;
+    void DeletePersistentImageFit();
     bool SupportSnapshotAllSessionStatus() const;
+    bool SupportCacheLockedSessionSnapshot() const;
+    void ResetLockedCacheSnapshot();
     void InitSnapshotCapacity();
+    SnapshotStatus GetScreenSnapshotStatus() const;
     SnapshotStatus GetSessionSnapshotStatus(LifeCycleChangeReason reason = LifeCycleChangeReason::DEFAULT) const;
     uint32_t GetWindowSnapshotOrientation() const;
     uint32_t GetLastOrientation() const;
     bool HasSnapshotFreeMultiWindow();
     bool HasSnapshot(SnapshotStatus key);
     bool HasSnapshot();
+    void SetHasSnapshot(SnapshotStatus key, DisplayOrientation rotate);
+    std::string GetSnapshotPersistentKey();
+    std::string GetSnapshotPersistentKey(SnapshotStatus key);
     void DeleteHasSnapshot();
     void DeleteHasSnapshot(SnapshotStatus key);
     void DeleteHasSnapshotFreeMultiWindow();
     void SetFreeMultiWindow();
+    void SetBufferNameForPixelMap(const char* functionName, const std::shared_ptr<Media::PixelMap>& pixelMap);
     std::atomic<bool> freeMultiWindow_ { false };
 
     /*
@@ -778,6 +823,12 @@ public:
     void SetOutlineParamsChangeCallback(OutlineParamsChangeCallbackFunc&& func);
 
     WSError SetIsShowDecorInFreeMultiWindow(bool isShow);
+
+    /*
+     * Prelaunch check
+     */
+    void SetPrelaunch();
+    bool IsPrelaunch() const;
 
 protected:
     class SessionLifeCycleTask : public virtual RefBase {
@@ -850,6 +901,7 @@ protected:
     std::shared_ptr<RSSurfaceNode> shadowSurfaceNode_;
     mutable std::mutex snapshotMutex_;
     std::shared_ptr<Media::PixelMap> snapshot_;
+    std::atomic<bool> snapshotNeedCancel_ = false;
     sptr<ISessionStage> sessionStage_;
     std::mutex lifeCycleTaskQueueMutex_;
     std::list<sptr<SessionLifeCycleTask>> lifeCycleTaskQueue_;
@@ -908,6 +960,7 @@ protected:
     NofitySessionLabelAndIconUpdatedFunc updateSessionLabelAndIconFunc_;
     NotifySessionGetTargetOrientationConfigInfoFunc sessionGetTargetOrientationConfigInfoFunc_;
     NotifyClearSubSessionFunc clearSubSessionFunc_;
+    NotifyRestartAppFunc restartAppFunc_;
 
     /*
      * Window Rotate Animation
@@ -927,12 +980,14 @@ protected:
     WSRect lastLayoutRect_; // rect saved when go background
     WSRect layoutRect_;     // rect of root view
     NotifySessionRectChangeFunc sessionRectChangeFunc_;
+    NotifySessionWindowLimitsChangeFunc sessionWindowLimitsChangeFunc_;
     NotifySessionDisplayIdChangeFunc sessionDisplayIdChangeFunc_;
     NotifyUpdateFloatingBallFunc updateFloatingBallFunc_;
     NotifyStopFloatingBallFunc stopFloatingBallFunc_;
     NotifyRestoreFloatingBallMainWindowFunc restoreFloatingBallMainWindowFunc_;
     sptr<LayoutController> layoutController_ = nullptr;
     void SetClientScale(float scaleX, float scaleY, float pivotX, float pivotY);
+    std::atomic<uint32_t> crossPlaneState_ = 0;
     DisplayId clientDisplayId_ = 0; // Window displayId on the client
     DisplayId configDisplayId_ = DISPLAY_ID_INVALID;
     SuperFoldStatus lastScreenFoldStatus_ = SuperFoldStatus::UNKNOWN;
@@ -966,6 +1021,7 @@ protected:
     uint32_t uiNodeId_ = 0;
     std::map<MMI::WindowArea, WSRectF> windowAreas_;
     bool isTerminating_ = false;
+    SceneAnimationConfig sceneAnimationConfig_;
     float floatingScale_ = 1.0f;
     bool scbKeepKeyboardFlag_ = false;
     mutable std::shared_mutex dialogVecMutex_;
@@ -1010,6 +1066,7 @@ protected:
      * Keyboard Window
      */
     NotifyKeyboardStateChangeFunc keyboardStateChangeFunc_;
+    ProcessCallingSessionIdChangeFunc callingSessionIdChangeFunc_;
 
     /*
      * Window Property
@@ -1041,6 +1098,7 @@ private:
     /*
      * Window Property
      */
+    NotifyClientDisplayIdChangeFunc clientDisplayIdChangeFunc_;
     void InitSessionPropertyWhenConnect(const sptr<WindowSessionProperty>& property);
     void InitSystemSessionDragEnable(const sptr<WindowSessionProperty>& property);
 
@@ -1154,17 +1212,16 @@ private:
      */
     std::atomic<bool> enableAddSnapshot_ = true;
     Task saveSnapshotCallback_ = []() {};
-    Task removeSnapshotCallback_ = []() {};
     Task addSnapshotCallback_ = []() {};
     std::mutex saveSnapshotCallbackMutex_;
-    std::mutex removeSnapshotCallbackMutex_;
     std::mutex addSnapshotCallbackMutex_;
 
     /*
      * Window Pattern
      */
+    std::atomic<bool> isSnapshotBlur_ { false };
+    std::atomic<bool> isAppLockControl_ { false };
     bool borderUnoccupied_ = false;
-    void DeletePersistentImageFit();
     uint32_t GetBackgroundColor() const;
 
     /*
@@ -1184,6 +1241,12 @@ private:
     bool isOutlineEnabled_ = false;
     OutlineStyleParams outlineStyleParams_;
     OutlineParamsChangeCallbackFunc outlineParamsChangeCallback_;
+
+    /*
+     * Prelaunch check
+     */
+    uint64_t prelaunchStart_ = 0;
+    bool prelaunchEnable_ = false;
 };
 } // namespace OHOS::Rosen
 

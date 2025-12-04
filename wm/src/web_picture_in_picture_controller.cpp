@@ -14,6 +14,7 @@
  */
 
 #include "singleton_container.h"
+#include "parameters.h"
 #include "picture_in_picture_manager.h"
 #include "web_picture_in_picture_controller.h"
 #include "window_manager_hilog.h"
@@ -47,8 +48,6 @@ WMError WebPictureInPictureController::CreatePictureInPictureWindow(StartPipType
     }
     TLOGI(WmsLogTag::WMS_PIP, "mainWindow:%{public}u, mainWindowState:%{public}u",
         mainWindowId_, mainWindow_->GetWindowState());
-    mainWindowLifeCycleListener_ = sptr<PictureInPictureControllerBase::WindowLifeCycleListener>::MakeSptr();
-    mainWindow_->RegisterLifeCycleListener(mainWindowLifeCycleListener_);
     if (mainWindow_->GetWindowState() != WindowState::STATE_SHOWN) {
         TLOGE(WmsLogTag::WMS_PIP, "mainWindow is not shown. create failed.");
         return WMError::WM_ERROR_PIP_CREATE_FAILED;
@@ -196,6 +195,32 @@ uint8_t WebPictureInPictureController::GetWebRequestId()
         webRequestId_++;
     }
     return res;
+}
+
+WMError WebPictureInPictureController::SetPipParentWindowId(uint32_t windowId)
+{
+    const std::string multiWindowUIType = system::GetParameter("const.window.multiWindowUIType", "");
+    if (multiWindowUIType != "FreeFormMultiWindow") {
+        TLOGE(WmsLogTag::WMS_PIP, "device not support");
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+    if (mainWindow_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_PIP, "mainWindow is null");
+        return WMError::WM_ERROR_PIP_INTERNAL_ERROR;
+    }
+    auto newMainWindow = WindowSceneSessionImpl::GetMainWindowWithId(windowId);
+    if (newMainWindow == nullptr) {
+        TLOGE(WmsLogTag::WMS_PIP, "mainWindow not found: %{public}u", windowId);
+        return WMError::WM_ERROR_INVALID_PARAM;
+    }
+    mainWindow_ = newMainWindow;
+    mainWindowId_ = windowId;
+    if (window_ == nullptr) {
+        TLOGI(WmsLogTag::WMS_PIP, "window is null");
+        return WMError::WM_OK;
+    }
+    TLOGI(WmsLogTag::WMS_PIP, "parentWindowId: %{public}u", windowId);
+    return window_->SetPipParentWindowId(windowId);
 }
 } // namespace Rosen
 } // namespace OHOS

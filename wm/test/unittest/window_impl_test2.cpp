@@ -1339,7 +1339,7 @@ HWTEST_F(WindowImplTest2, ShowHide, TestSize.Level1)
 
     window->property_->SetWindowType(WindowType::WINDOW_TYPE_DESKTOP);
     ASSERT_EQ(WindowType::WINDOW_TYPE_DESKTOP, window->GetType());
-    EXPECT_CALL(m->Mock(), MinimizeAllAppWindows(_));
+    EXPECT_CALL(m->Mock(), MinimizeAllAppWindows(_, _));
     ASSERT_EQ(WMError::WM_OK, window->Show());
 
     EXPECT_CALL(m->Mock(), UpdateProperty(_, _)).WillOnce(Return(WMError::WM_DO_NOTHING));
@@ -1411,7 +1411,7 @@ HWTEST_F(WindowImplTest2, InvalidWindow, TestSize.Level1)
     sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
     ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->MoveTo(0, 0));
     ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->Resize(0, 0));
-    ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->SetCallingWindow(INVALID_WINDOW_ID));
+    ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->ChangeCallingWindowId(INVALID_WINDOW_ID));
     ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->SetBackgroundColor(std::string("???")));
     ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->Close());
 }

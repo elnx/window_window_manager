@@ -328,7 +328,7 @@ HWTEST_F(SceneSessionTest5, TransferPointerEventInnerTest001, TestSize.Level1)
     session->property_->SetWindowMode(WindowMode::WINDOW_MODE_SPLIT_PRIMARY);
     session->property_->SetMaximizeMode(MaximizeMode::MODE_RECOVER);
     session->ClearDialogVector();
-    session->moveDragController_ = sptr<MoveDragController>::MakeSptr(2024, session->GetWindowType());
+    session->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(session));
     SystemSessionConfig systemConfig;
     systemConfig.isSystemDecorEnable_ = false;
     systemConfig.decorWindowModeSupportType_ = 2;
@@ -629,7 +629,7 @@ HWTEST_F(SceneSessionTest5, OnMoveDragCallback, TestSize.Level1)
     session->moveDragController_ = nullptr;
     SizeChangeReason reason = { SizeChangeReason::DRAG };
     session->OnMoveDragCallback(reason);
-    session->moveDragController_ = sptr<MoveDragController>::MakeSptr(2024, session->GetWindowType());
+    session->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(session));
     session->OnMoveDragCallback(reason);
 
     reason = SizeChangeReason::DRAG_END;
@@ -642,7 +642,7 @@ HWTEST_F(SceneSessionTest5, OnMoveDragCallback, TestSize.Level1)
     session->OnMoveDragCallback(reason);
     EXPECT_EQ(WSError::WS_OK, session->UpdateSizeChangeReason(reason));
 
-    session->moveDragController_ = sptr<MoveDragController>::MakeSptr(2024, session->GetWindowType());
+    session->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(session));
     EXPECT_NE(session->moveDragController_, nullptr);
 }
 
@@ -660,7 +660,7 @@ HWTEST_F(SceneSessionTest5, OnMoveDragCallback02, Function | SmallTest | Level2)
     info.isSystem_ = false;
     sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(nullptr, session);
-    session->moveDragController_ = sptr<MoveDragController>::MakeSptr(2024, session->GetWindowType());
+    session->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(session));
     EXPECT_NE(nullptr, session->moveDragController_);
     SizeChangeReason reason = { SizeChangeReason::DRAG };
     session->OnMoveDragCallback(reason);
@@ -684,7 +684,7 @@ HWTEST_F(SceneSessionTest5, OnMoveDragCallback03, TestSize.Level1)
     info.isSystem_ = false;
     sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(nullptr, session);
-    session->moveDragController_ = sptr<MoveDragController>::MakeSptr(2024, session->GetWindowType());
+    session->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(session));
     EXPECT_NE(nullptr, session->moveDragController_);
     SizeChangeReason reason = { SizeChangeReason::DRAG };
     WSRect windowRect = { 1, 10, 3, 4 };
@@ -711,8 +711,8 @@ HWTEST_F(SceneSessionTest5, OnMoveDragCallback03, TestSize.Level1)
     session->OnMoveDragCallback(reason);
     WSRect newRect = session->moveDragController_->GetTargetRect(
         MoveDragController::TargetRectCoordinate::RELATED_TO_START_DISPLAY);
-    ASSERT_EQ(4, windowRect.height_);
-    ASSERT_EQ(10, windowRect.posY_);
+    ASSERT_EQ(4, newRect.height_);
+    ASSERT_EQ(10, newRect.posY_);
 
     compatibleModeProperty->SetIsAdaptToDragScale(false);
     session->property_->SetCompatibleModeProperty(compatibleModeProperty);
@@ -740,7 +740,7 @@ HWTEST_F(SceneSessionTest5, DragResizeWhenEndFilter, Function | SmallTest | Leve
     EXPECT_NE(nullptr, session);
     auto oriProperty = session->GetSessionProperty();
     EXPECT_NE(nullptr, oriProperty);
-    auto moveDragController = sptr<MoveDragController>::MakeSptr(2024, session->GetWindowType());
+    auto moveDragController = sptr<MoveDragController>::MakeSptr(wptr(session));
     EXPECT_NE(nullptr, moveDragController);
     SizeChangeReason reason = { SizeChangeReason::DRAG };
     // null
@@ -792,7 +792,7 @@ HWTEST_F(SceneSessionTest5, HandleSessionDragEvent, TestSize.Level1)
  
     auto oriProperty = session->GetSessionProperty();
     session->property_ = oriProperty;
-    auto moveDragController = sptr<MoveDragController>::MakeSptr(2024, session->GetWindowType());
+    auto moveDragController = sptr<MoveDragController>::MakeSptr(wptr(session));
     session->moveDragController_ = moveDragController;
     SessionEvent event = { SessionEvent::EVENT_DRAG };
  
@@ -875,21 +875,21 @@ HWTEST_F(SceneSessionTest5, UpdateKeyFrameCloneNode, Function | SmallTest | Leve
     EXPECT_NE(session, nullptr);
     auto sessionStage = sptr<SessionStageMocker>::MakeSptr();
     EXPECT_NE(nullptr, sessionStage);
-    auto rsCanvasNode = RSCanvasNode::Create();
-    EXPECT_NE(nullptr, rsCanvasNode);
-    std::shared_ptr<RSCanvasNode> rsCanvasNodeNull = nullptr;
+    auto rsKeyFrameNode = RSWindowKeyFrameNode::Create();
+    EXPECT_NE(nullptr, rsKeyFrameNode);
+    std::shared_ptr<RSWindowKeyFrameNode> rsKeyFrameNodeNull = nullptr;
     auto rsTransaction = std::make_shared<RSTransaction>();
     EXPECT_NE(nullptr, rsTransaction);
     std::shared_ptr<RSTransaction> rsTransactionNull = nullptr;
 
-    session->keyFrameCloneNode_ = rsCanvasNode;
-    EXPECT_EQ(session->UpdateKeyFrameCloneNode(rsCanvasNode, rsTransaction), WSError::WS_OK);
+    session->keyFrameCloneNode_ = rsKeyFrameNode;
+    EXPECT_EQ(session->UpdateKeyFrameCloneNode(rsKeyFrameNode, rsTransaction), WSError::WS_OK);
     session->keyFrameCloneNode_ = nullptr;
-    EXPECT_EQ(session->UpdateKeyFrameCloneNode(rsCanvasNodeNull, rsTransaction), WSError::WS_ERROR_NULLPTR);
-    EXPECT_EQ(session->UpdateKeyFrameCloneNode(rsCanvasNode, rsTransaction), WSError::WS_ERROR_NULLPTR);
+    EXPECT_EQ(session->UpdateKeyFrameCloneNode(rsKeyFrameNodeNull, rsTransaction), WSError::WS_ERROR_NULLPTR);
+    EXPECT_EQ(session->UpdateKeyFrameCloneNode(rsKeyFrameNode, rsTransaction), WSError::WS_ERROR_NULLPTR);
     session->sessionStage_ = sessionStage;
-    EXPECT_EQ(session->UpdateKeyFrameCloneNode(rsCanvasNode, rsTransactionNull), WSError::WS_OK);
-    EXPECT_EQ(session->UpdateKeyFrameCloneNode(rsCanvasNode, rsTransaction), WSError::WS_OK);
+    EXPECT_EQ(session->UpdateKeyFrameCloneNode(rsKeyFrameNode, rsTransactionNull), WSError::WS_OK);
+    EXPECT_EQ(session->UpdateKeyFrameCloneNode(rsKeyFrameNode, rsTransaction), WSError::WS_OK);
 }
 
 /**
@@ -904,12 +904,12 @@ HWTEST_F(SceneSessionTest5, UpdateKeyFrameState, Function | SmallTest | Level2)
     info.bundleName_ = "keyframe";
     sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(session, nullptr);
-    auto moveDragController = sptr<MoveDragController>::MakeSptr(2024, session->GetWindowType());
+    auto moveDragController = sptr<MoveDragController>::MakeSptr(wptr(session));
     EXPECT_NE(nullptr, moveDragController);
     auto sessionStage = sptr<SessionStageMocker>::MakeSptr();
     EXPECT_NE(nullptr, sessionStage);
-    auto rsCanvasNode = RSCanvasNode::Create();
-    EXPECT_NE(nullptr, rsCanvasNode);
+    auto rsKeyFrameNode = RSWindowKeyFrameNode::Create();
+    EXPECT_NE(nullptr, rsKeyFrameNode);
     auto rsTransaction = std::make_shared<RSTransaction>();
     EXPECT_NE(nullptr, rsTransaction);
 
@@ -929,7 +929,7 @@ HWTEST_F(SceneSessionTest5, UpdateKeyFrameState, Function | SmallTest | Level2)
     EXPECT_EQ(session->keyFramePolicy_.running_, false);
     session->moveDragController_->isStartDrag_ = true;
     session->UpdateKeyFrameState(reason, rect);
-    session->SetKeyFramePolicy(keyFramePolicy);
+    session->SetDragKeyFramePolicy(keyFramePolicy);
     session->UpdateKeyFrameState(reason, rect);
     EXPECT_EQ(session->keyFramePolicy_.running_, true);
     session->SetAppDragResizeType(DragResizeType::RESIZE_WHEN_DRAG_END);
@@ -938,7 +938,7 @@ HWTEST_F(SceneSessionTest5, UpdateKeyFrameState, Function | SmallTest | Level2)
     session->SetAppDragResizeType(DragResizeType::RESIZE_TYPE_UNDEFINED);
     session->UpdateKeyFrameState(reason, rect);
     EXPECT_EQ(session->keyFramePolicy_.running_, true);
-    session->keyFrameCloneNode_ = rsCanvasNode;
+    session->keyFrameCloneNode_ = rsKeyFrameNode;
     reason = SizeChangeReason::DRAG;
     session->UpdateKeyFrameState(reason, rect);
     EXPECT_EQ(session->lastKeyFrameDragRect_, rect);
@@ -1573,6 +1573,31 @@ HWTEST_F(SceneSessionTest5, SetUniqueDensityDpi, TestSize.Level1)
 }
 
 /**
+ * @tc.name: UpdateAnimationSpeed
+ * @tc.desc: UpdateAnimationSpeed function01
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest5, UpdateAnimationSpeed, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "UpdateAnimationSpeed";
+    info.bundleName_ = "UpdateAnimationSpeed";
+    sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
+    EXPECT_NE(session, nullptr);
+    session->sessionStage_ = nullptr;
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_SESSION, session->UpdateAnimationSpeed(2.0f));
+    session->sessionInfo_.isSystem_ = false;
+    session->state_ = SessionState::STATE_DISCONNECT;
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_SESSION, session->UpdateAnimationSpeed(2.0f));
+    session->state_ = SessionState::STATE_CONNECT;
+    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, session->UpdateAnimationSpeed(2.0f));
+
+    session->sessionStage_ = sptr<SessionStageMocker>::MakeSptr();
+    EXPECT_NE(nullptr, session->sessionStage_);
+    EXPECT_EQ(WMError::WM_OK, session->UpdateAnimationSpeed(2.0f));
+}
+
+/**
  * @tc.name: HandleActionUpdateWindowModeSupportType
  * @tc.desc: HandleActionUpdateWindowModeSupportType function01
  * @tc.type: FUNC
@@ -1858,7 +1883,7 @@ HWTEST_F(SceneSessionTest5, HandleMoveDragSurfaceNode, TestSize.Level1)
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     EXPECT_NE(property, nullptr);
 
-    session->moveDragController_ = sptr<MoveDragController>::MakeSptr(2024, session->GetWindowType());
+    session->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(session));
     EXPECT_NE(session->moveDragController_, nullptr);
 
     session->HandleMoveDragSurfaceNode(SizeChangeReason::DRAG_START);
@@ -1878,7 +1903,7 @@ HWTEST_F(SceneSessionTest5, HandleMoveDragSurfaceBounds, TestSize.Level1)
     info.abilityName_ = "HandleMoveDragSurfaceBounds";
     info.bundleName_ = "HandleMoveDragSurfaceBounds";
     sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
-    session->moveDragController_ = sptr<MoveDragController>::MakeSptr(1000, session->GetWindowType());
+    session->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(session));
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
 
     WSRect preRect = { 0, 0, 50, 50 };
@@ -1914,7 +1939,7 @@ HWTEST_F(SceneSessionTest5, HandleMoveDragSurfaceBounds02, TestSize.Level1)
     info.abilityName_ = "HandleMoveDragSurfaceBounds02";
     info.bundleName_ = "HandleMoveDragSurfaceBounds02";
     sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
-    session->moveDragController_ = sptr<MoveDragController>::MakeSptr(1000, session->GetWindowType());
+    session->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(session));
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     WSRect preRect = { 0, 0, 50, 50 };
     WSRect rect = { 0, 0, 100, 100 };
@@ -1937,6 +1962,36 @@ HWTEST_F(SceneSessionTest5, HandleMoveDragSurfaceBounds02, TestSize.Level1)
     EXPECT_EQ(rect, session->GetSessionRect());
     session->HandleMoveDragSurfaceBounds(rect, globalRect, SizeChangeReason::DRAG_END);
     EXPECT_EQ(true, session->moveDragController_->GetStartDragFlag());
+}
+
+/**
+ * @tc.name: HandleMoveDragSurfaceBounds03
+ * @tc.desc: HandleMoveDragSurfaceBounds for fold pc
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest5, HandleMoveDragSurfaceBounds03, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "HandleMoveDragSurfaceBounds03";
+    info.bundleName_ = "HandleMoveDragSurfaceBounds03";
+    sptr<MainSession> session = sptr<MainSession>::MakeSptr(info, nullptr);
+    session->SetScreenId(0);
+    session->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(session));
+    session->moveDragController_->moveDragProperty_.pointerType_ = MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN;
+    session->moveDragController_->SetStartDragFlag(true);
+    ASSERT_NE(session->pcFoldScreenController_, nullptr);
+    auto oldDisplayId = PcFoldScreenManager::GetInstance().displayId_;
+    auto oldScreenFoldStatus = PcFoldScreenManager::GetInstance().screenFoldStatus_;
+    PcFoldScreenManager::GetInstance().displayId_ = session->GetScreenId();
+    PcFoldScreenManager::GetInstance().screenFoldStatus_ = SuperFoldStatus::HALF_FOLDED;
+    WSRect rect = { 0, 0, 100, 100 };
+    WSRect globalRect = { 0, 0, 100, 100 };
+    session->HandleMoveDragSurfaceBounds(rect, globalRect, SizeChangeReason::DRAG_END);
+    EXPECT_EQ(session->moveDragController_->GetStartDragFlag(), true);
+    session->HandleMoveDragSurfaceBounds(rect, globalRect, SizeChangeReason::DRAG_MOVE);
+    EXPECT_EQ(session->moveDragController_->GetStartDragFlag(), true);
+    PcFoldScreenManager::GetInstance().displayId_ = oldDisplayId;
+    PcFoldScreenManager::GetInstance().screenFoldStatus_ = oldScreenFoldStatus;
 }
 
 /**
@@ -2520,7 +2575,7 @@ HWTEST_F(SceneSessionTest5, StartMovingWithCoordinate_02, TestSize.Level1)
 {
     const SessionInfo info;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(2024, sceneSession->GetWindowType());
+    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(sceneSession));
     sceneSession->moveDragController_->isStartMove_ = true;
     WSError result = sceneSession->StartMovingWithCoordinate(100, 50, 300, 500, 0);
     EXPECT_EQ(result, WSError::WS_ERROR_REPEAT_OPERATION);
@@ -2535,7 +2590,7 @@ HWTEST_F(SceneSessionTest5, StartMovingWithCoordinate_03, TestSize.Level1)
 {
     const SessionInfo info;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(2024, sceneSession->GetWindowType());
+    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(sceneSession));
     sceneSession->moveDragController_->isStartMove_ = false;
     WSError result = sceneSession->StartMovingWithCoordinate(100, 50, 300, 500, 0);
     EXPECT_EQ(result, WSError::WS_OK);
@@ -2550,7 +2605,7 @@ HWTEST_F(SceneSessionTest5, StartMovingWithCoordinate_04, TestSize.Level1)
 {
     const SessionInfo info;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(2024, sceneSession->GetWindowType());
+    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(sceneSession));
     sceneSession->moveDragController_->isStartMove_ = false;
     WSError result = sceneSession->StartMovingWithCoordinate(100, 50, 300, 500, 999);
     EXPECT_EQ(result, WSError::WS_OK);
@@ -2843,10 +2898,11 @@ HWTEST_F(SceneSessionTest5, GetTargetOrientationConfigInfo, Function | SmallTest
     EXPECT_NE(sceneSession, nullptr);
 
     Orientation orientation = Orientation::USER_ROTATION_PORTRAIT;
-    std::map<Rosen::WindowType, Rosen::SystemBarProperty> properties;
+    std::map<Rosen::WindowType, Rosen::SystemBarProperty> targetProperties;
+    std::map<Rosen::WindowType, Rosen::SystemBarProperty> currentProperties;
     NotifySessionGetTargetOrientationConfigInfoFunc func = [](uint32_t targetOrientation) {};
     sceneSession->sessionGetTargetOrientationConfigInfoFunc_ = func;
-    sceneSession->GetTargetOrientationConfigInfo(orientation, properties);
+    sceneSession->GetTargetOrientationConfigInfo(orientation, targetProperties, currentProperties);
     EXPECT_NE(sceneSession->sessionGetTargetOrientationConfigInfoFunc_, nullptr);
 }
 
@@ -2908,15 +2964,14 @@ HWTEST_F(SceneSessionTest5, ConvertRotationToOrientation, Function | SmallTest |
     ScreenSessionManagerClient::GetInstance().screenSessionMap_.emplace(1001, screenSession);
 
     uint32_t orientation = 0;
-    WSError result = sceneSession->ConvertRotationToOrientation(90, orientation);
+    WSError result = sceneSession->ConvertRotationToOrientation(90, 1, 1, orientation);
     EXPECT_EQ(result, WSError::WS_OK);
-    EXPECT_EQ(orientation, 1);
-
+    
     sceneSession->GetSessionProperty()->SetDisplayId(1024);
     ScreenSessionManagerClient::GetInstance().screenSessionMap_.emplace(1024, nullptr);
     uint32_t orientation1 = 0;
-    sceneSession->ConvertRotationToOrientation(90, orientation1);
-    EXPECT_EQ(orientation1, 0);
+    WSError result1 = sceneSession->ConvertRotationToOrientation(90, 1, 1, orientation1);
+    EXPECT_EQ(result1, WSError::WS_ERROR_INVALID_DISPLAY);
     EXPECT_TRUE(g_errLog.find("Screen session is null") != std::string::npos);
 }
 

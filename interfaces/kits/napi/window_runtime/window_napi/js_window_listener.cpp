@@ -705,7 +705,7 @@ void JsWindowListener::OnAcrossDisplaysChanged(bool isAcrossDisplays)
         napi_value argv[] = { CreateJsValue(env, isAcrossDisplays) };
         thisListener->CallJsMethod(ACROSS_DISPLAYS_CHANGE_CB.c_str(), argv, ArraySize(argv));
     };
-    if (napi_status::napi_ok != napi_send_event(env_, jsCallback, napi_eprio_high)) {
+    if (napi_send_event(env_, jsCallback, napi_eprio_high, "OnAcrossDisplaysChanged") != napi_status::napi_ok) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Failed to send event");
     }
 }
@@ -724,6 +724,54 @@ void JsWindowListener::OnWindowVisibilityChangedCallback(const bool isVisible)
     napi_status status = napi_send_event(env_, jsCallback, napi_eprio_high, "OnWindowVisibilityChangedCallback");
     if (status != napi_status::napi_ok) {
         TLOGE(WmsLogTag::WMS_IMMS, "Failed to send event");
+    }
+}
+
+void JsWindowListener::OnOcclusionStateChanged(const WindowVisibilityState state)
+{
+    const char* const where = __func__;
+    auto jsCallback = [self = weakRef_, state, where, env = env_] {
+        auto thisListener = self.promote();
+        if (thisListener == nullptr || env == nullptr) {
+            TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "%{public}s: listener or env is null", where);
+            return;
+        }
+        HandleScope handleScope(env);
+        napi_value argv[] = { CreateJsValue(env, static_cast<uint32_t>(state)) };
+        thisListener->CallJsMethod(OCCLUSION_STATE_CHANGE_CB.c_str(), argv, ArraySize(argv));
+        TLOGNI(WmsLogTag::WMS_ATTRIBUTE, "%{public}s: occlusionState=%{public}u", where, static_cast<uint32_t>(state));
+    };
+    napi_status status = napi_send_event(env_, jsCallback, napi_eprio_high, "OnOcclusionStateChanged");
+    if (status != napi_status::napi_ok) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "failed to send event: retStatus=%{public}d", static_cast<int32_t>(status));
+    }
+}
+
+void JsWindowListener::OnFrameMetricsChanged(const FrameMetrics& metrics)
+{
+    const char* const where = __func__;
+    auto jsCallback = [self = weakRef_, metrics, where, env = env_] {
+        auto thisListener = self.promote();
+        if (thisListener == nullptr || env == nullptr) {
+            TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "%{public}s: listener or env is null", where);
+            return;
+        }
+        HandleScope handleScope(env);
+        napi_value metricsValue = ConvertFrameMetricsToJsValue(env, metrics);
+        if (metricsValue == nullptr) {
+            TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "%{public}s: ConvertFrameMetricsToJsValue failed", where);
+            return;
+        }
+        napi_value argv[] = { metricsValue };
+        thisListener->CallJsMethod(FRAME_METRICS_MEASURED_CHANGE_CB.c_str(), argv, ArraySize(argv));
+        TLOGND(WmsLogTag::WMS_ATTRIBUTE, "%{public}s: firstDrawFrame=%{public}d"
+            ", inputHandlingDuration=%{public}" PRIu64 ", layoutMeasureDuration=%{public}" PRIu64
+            ", vsyncTimestamp=%{public}" PRIu64, where, metrics.firstDrawFrame_, metrics.inputHandlingDuration_,
+            metrics.layoutMeasureDuration_, metrics.vsyncTimestamp_);
+    };
+    napi_status status = napi_send_event(env_, jsCallback, napi_eprio_immediate, "OnFrameMetricsChanged");
+    if (status != napi_status::napi_ok) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "failed to send event: retStatus=%{public}d", static_cast<int32_t>(status));
     }
 }
 
@@ -828,7 +876,7 @@ void JsWindowListener::OnRectChangeInGlobalDisplay(const Rect& rect, WindowSizeC
         napi_value argv[] = { jsRectChangeOptions };
         listener->CallJsMethod(RECT_CHANGE_IN_GLOBAL_DISPLAY_CB.c_str(), argv, ArraySize(argv));
     };
-    if (napi_send_event(env_, jsCallback, napi_eprio_immediate) != napi_ok) {
+    if (napi_send_event(env_, jsCallback, napi_eprio_immediate, "OnRectChangeInGlobalDisplay") != napi_ok) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to send event");
     }
 }
@@ -1037,6 +1085,24 @@ void JsWindowListener::OnRotationChange(const RotationChangeInfo& rotationChange
     }
     eventHandler_->PostSyncTask(jsCallback, "wms:JsWindowListener::OnRotationChange",
         AppExecFwk::EventQueue::Priority::IMMEDIATE);
+}
+
+void JsWindowListener::OnFreeWindowModeChange(bool isInFreeWindowMode)
+{
+    auto jsCallback = [self = weakRef_, isInFreeWindowMode, env = env_] {
+        auto thisListener = self.promote();
+        if (thisListener == nullptr || env == nullptr) {
+            TLOGE(WmsLogTag::WMS_LAYOUT_PC, "this listener or env is nullptr");
+            return;
+        }
+        HandleScope handleScope(env);
+        napi_value argv[] = { CreateJsValue(env, isInFreeWindowMode) };
+        thisListener->CallJsMethod(FREE_WINDOW_MODE_CHANGE_CB.c_str(), argv, ArraySize(argv));
+    };
+    napi_status status = napi_send_event(env_, jsCallback, napi_eprio_high, "OnFreeWindowModeChange");
+    if (status != napi_status::napi_ok) {
+        TLOGE(WmsLogTag::WMS_LAYOUT_PC, "Failed to send event");
+    }
 }
 } // namespace Rosen
 } // namespace OHOS

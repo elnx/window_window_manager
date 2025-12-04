@@ -23,9 +23,12 @@
 #include "mock_session_manager_interface_stub.h"
 #include "wm_single_instance.h"
 #include "zidl/session_manager_service_recover_interface.h"
+#include "scene_session_manager_lite_interface.h"
+#include "scene_session_manager_interface.h"
 
 namespace OHOS {
 namespace Rosen {
+using SMSRecoverListenerMap = std::map<int32_t, sptr<ISessionManagerServiceRecoverListener>>;
 class MockSessionManagerService : public SystemAbility, public MockSessionManagerInterfaceStub {
 DECLARE_SYSTEM_ABILITY(MockSessionManagerService);
 WM_DECLARE_SINGLE_INSTANCE_BASE(MockSessionManagerService);
@@ -40,6 +43,7 @@ public:
     void RemoveSkipSelfWhenShowOnVirtualScreenList(const std::vector<int32_t>& persistentIds, int32_t userId);
     void SetScreenPrivacyWindowTagSwitch(
         uint64_t screenId, const std::vector<std::string>& privacyWindowTags, bool enable);
+    void NotifyBrightnessModeChange(const std::string& brightnessMode);
 
     /*
      * Multi User
@@ -47,19 +51,21 @@ public:
     bool SetSessionManagerService(const sptr<IRemoteObject>& sessionManagerService);
     ErrCode GetSessionManagerService(sptr<IRemoteObject>& sessionManagerService) override;
     ErrCode GetSessionManagerServiceByUserId(int32_t userId, sptr<IRemoteObject>& sessionManagerService) override;
-    void NotifyWMSConnected(int32_t userId, int32_t screenId, bool isColdStart);
+    void NotifyWMSConnected(int32_t userId, DisplayId screenId, bool isColdStart);
     void NotifyNotKillService() {}
+    ErrCode GetSceneSessionManagerLiteByClient(int32_t userId, sptr<IRemoteObject>& sceneSessionManagerLite) override;
+    ErrCode GetSceneSessionManagerByClient(int32_t userId, sptr<IRemoteObject>& sceneSessionManager) override;
+    sptr<ISceneSessionManagerLite> GetSceneSessionManagerLiteBySA(int32_t userId);
+    sptr<ISceneSessionManager> GetSceneSessionManagerBySA(int32_t userId);
 
     /*
      * Window Recover
      */
     ErrCode NotifySceneBoardAvailable() override;
-    ErrCode RegisterSMSRecoverListener(const sptr<IRemoteObject>& listener, int32_t userId) override;
-    ErrCode UnregisterSMSRecoverListener(int32_t userId) override;
-    void UnregisterSMSRecoverListener(int32_t clientUserId, int32_t displayId, int32_t pid);
-    ErrCode RegisterSMSLiteRecoverListener(const sptr<IRemoteObject>& listener, int32_t userId) override;
-    ErrCode UnregisterSMSLiteRecoverListener(int32_t userId) override;
-    void UnregisterSMSLiteRecoverListener(int32_t clientUserId, int32_t displayId, int32_t pid);
+    ErrCode RegisterSMSRecoverListener(const sptr<IRemoteObject>& listener, int32_t userId, bool isLite) override;
+    ErrCode UnregisterSMSRecoverListener(int32_t userId, bool isLite) override;
+    void UnregisterSMSRecoverListenerInner(int32_t clientUserId, DisplayId displayId, int32_t pid, bool isLite);
+    void ResetSpecificWindowZIndex(int32_t clientUserId, int32_t pid);
 
     /*
      * Window Snapshot
@@ -69,14 +75,9 @@ public:
     ErrCode SetSnapshotSkipByIdNamesMap(const std::unordered_map<int32_t,
         std::vector<std::string>>& userIdAndBunldeNames) override;
 
-    ErrCode GetSceneSessionManagerLiteByUserId(int32_t userId,
-        sptr<IRemoteObject>& sceneSessionManagerLite) override;
-    ErrCode GetSceneSessionManagerByUserId(int32_t userId,
-        sptr<IRemoteObject>& sceneSessionManager) override;
-
 protected:
     MockSessionManagerService();
-    virtual ~MockSessionManagerService() = default;
+    virtual ~MockSessionManagerService();
 
 private:
     /*
@@ -96,34 +97,34 @@ private:
     };
     sptr<SMSDeathRecipient> GetSMSDeathRecipientByUserId(int32_t userId);
     void RemoveSMSDeathRecipientByUserId(int32_t userId);
-    sptr<IRemoteObject> GetSessionManagerServiceByUserId(int32_t userId);
+    virtual sptr<IRemoteObject> GetSessionManagerServiceInner(int32_t userId);
     void RemoveSessionManagerServiceByUserId(int32_t userId);
     bool RegisterMockSessionManagerService();
-    ErrCode ValidateParameters(int32_t clientUserId, int32_t userId) const;
     ErrCode GetForegroundOsAccountDisplayId(int32_t userId, DisplayId& displayId) const;
     ErrCode NotifyWMSConnectionStatus(int32_t userId, const sptr<ISessionManagerServiceRecoverListener>& smsListener);
     virtual int32_t GetUserIdByCallingUid();
-    std::map<int32_t, sptr<ISessionManagerServiceRecoverListener>>* GetSMSRecoverListenerMap(int32_t userId);
-    std::map<int32_t, sptr<ISessionManagerServiceRecoverListener>>* GetSystemAppSMSRecoverListenerMap(
-        int32_t displayId);
-    std::map<int32_t, sptr<ISessionManagerServiceRecoverListener>>* GetSMSLiteRecoverListenerMap(int32_t userId);
-    std::map<int32_t, sptr<ISessionManagerServiceRecoverListener>>* GetSystemAppSMSLiteRecoverListenerMap(
-        int32_t displayId);
-    void NotifySceneBoardAvailableToClient(int32_t userId);
-    void NotifySceneBoardAvailableToSystemAppClient(int32_t userId);
-    void NotifySceneBoardAvailableToLiteClient(int32_t userId);
-    void NotifySceneBoardAvailableToSystemAppLiteClient(int32_t userId);
-    void NotifyWMSConnectionChanged(int32_t wmsUserId, int32_t screenId, bool isConnected);
-    void NotifyWMSConnectionChangedToClient(int32_t wmsUserId, int32_t screenId, bool isConnected);
-    void NotifyWMSConnectionChangedToLiteClient(int32_t wmsUserId, int32_t screenId, bool isConnected);
+
+    SMSRecoverListenerMap* GetSMSRecoverListenerMap(int32_t userId, bool isLite);
+    SMSRecoverListenerMap* GetSystemAppSMSRecoverListenerMap(DisplayId displayId, bool isLite);
+
+    void NotifySceneBoardAvailableToClient(int32_t userId, bool isLite);
+    void NotifySceneBoardAvailableToSystemAppClient(int32_t userId, bool isLite);
+
+    void NotifyWMSConnectionChanged(int32_t wmsUserId, DisplayId screenId, bool isConnected);
+    void NotifyWMSConnectionChangedToClient(int32_t wmsUserId, DisplayId screenId, bool isConnected, bool isLite);
 
     int DumpSessionInfo(const std::vector<std::string>& args, std::string& dumpInfo);
     void ShowHelpInfo(std::string& dumpInfo);
     void ShowAceDumpHelp(std::string& dumpInfo);
     void ShowIllegalArgsInfo(std::string& dumpInfo);
+    virtual sptr<IRemoteObject> GetSceneSessionManagerInner(int32_t userId, bool isLite);
+    virtual ErrCode CheckClientIsSystemUser();
+    sptr<IRemoteObject> GetSceneSessionManagerFromCache(int32_t userId, bool isLite);
+    void UpdateSceneSessionManagerFromCache(int32_t userId, bool isLite, sptr<IRemoteObject>& sceneSessionManager);
+    template <typename T>
+    ErrCode GetSceneSessionManagerByUserIdImpl(int32_t userId, sptr<T>& result, bool isLite, bool checkClient);
+    void RemoveFromMap(std::map<int32_t, sptr<IRemoteObject>>& map, std::mutex& mutex, int32_t userId);
 
-    ErrCode GetSceneSessionManagerCommon(int32_t userId, sptr<IRemoteObject>& result, bool isLite);
-    
     /*
      * Window Snapshot
      */
@@ -143,30 +144,33 @@ private:
      * Multi User
      */
     int32_t defaultWMSUserId_;
-    int32_t defaultScreenId_;
+    std::mutex defaultWMSUserIdMutex_;
+    DisplayId defaultScreenId_;
     std::mutex userId2ScreenIdMapMutex_;
-    std::map<int32_t, int32_t> userId2ScreenIdMap_;
+    std::map<int32_t, DisplayId> userId2ScreenIdMap_;
     std::shared_mutex smsDeathRecipientMapLock_;
     std::map<int32_t, sptr<SMSDeathRecipient>> smsDeathRecipientMap_;
-    std::shared_mutex sessionManagerServiceMapLock_;
+    std::mutex sessionManagerServiceMapMutex_;
     std::map<int32_t, sptr<IRemoteObject>> sessionManagerServiceMap_;
     std::mutex wmsConnectionStatusLock_;
     std::map<int32_t, bool> wmsConnectionStatusMap_;
+    std::mutex sceneSessionManagerLiteMapMutex_;
+    std::map<int32_t, sptr<IRemoteObject>> sceneSessionManagerLiteMap_;
+    std::mutex sceneSessionManagerMapMutex_;
+    std::map<int32_t, sptr<IRemoteObject>> sceneSessionManagerMap_;
 
     /*
      * Window Recover
      */
-    std::shared_mutex smsRecoverListenerLock_;
-    std::map<int32_t, std::map<int32_t, sptr<ISessionManagerServiceRecoverListener>>> smsRecoverListenerMap_;
-    std::shared_mutex smsLiteRecoverListenerLock_;
-    std::map<int32_t, std::map<int32_t, sptr<ISessionManagerServiceRecoverListener>>> smsLiteRecoverListenerMap_;
+    std::map<int32_t, SMSRecoverListenerMap> recoverListenerMap_;
+    std::mutex recoverListenerMutex_;
+    std::map<int32_t, SMSRecoverListenerMap> liteRecoverListenerMap_;
+    std::mutex liteRecoverListenerMutex_;
 
-    std::shared_mutex systemAppSmsRecoverListenerLock_;
-    std::map<DisplayId, std::map<int32_t, sptr<ISessionManagerServiceRecoverListener>>>
-        systemAppSmsRecoverListenerMap_;
-    std::shared_mutex systemAppSmsLiteRecoverListenerLock_;
-    std::map<DisplayId, std::map<int32_t, sptr<ISessionManagerServiceRecoverListener>>>
-        systemAppSmsLiteRecoverListenerMap_;
+    std::map<DisplayId, SMSRecoverListenerMap> systemAppRecoverListenerMap_;
+    std::mutex systemAppRecoverListenerMutex_;
+    std::map<DisplayId, SMSRecoverListenerMap> liteSystemAppRecoverListenerMap_;
+    std::mutex liteSystemAppRecoverListenerMutex_;
 
     /*
      * Window Snapshot

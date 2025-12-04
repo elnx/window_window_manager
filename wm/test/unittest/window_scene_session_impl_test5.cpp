@@ -162,6 +162,73 @@ HWTEST_F(WindowSceneSessionImplTest5, HandleDownForCompatibleMode, TestSize.Leve
 }
 
 /**
+ * @tc.name: TestCheckWaterfallResidentState
+ * @tc.desc: Verify CheckWaterfallResidentState validates states correctly based on window type
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest5, TestCheckWaterfallResidentState, TestSize.Level1)
+{
+    auto option = sptr<WindowOption>::MakeSptr();
+    auto window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+
+    // Case 1: Main window, any state should return true
+    window->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
+    EXPECT_TRUE(window->CheckWaterfallResidentState(WaterfallResidentState::UNCHANGED));
+    EXPECT_TRUE(window->CheckWaterfallResidentState(WaterfallResidentState::OPEN));
+    EXPECT_TRUE(window->CheckWaterfallResidentState(WaterfallResidentState::CLOSE));
+    EXPECT_TRUE(window->CheckWaterfallResidentState(WaterfallResidentState::CANCEL));
+
+    // Case 2: Sub window, only UNCHANGED or CANCEL should return true
+    window->property_->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
+    EXPECT_TRUE(window->CheckWaterfallResidentState(WaterfallResidentState::UNCHANGED));
+    EXPECT_TRUE(window->CheckWaterfallResidentState(WaterfallResidentState::CANCEL));
+    EXPECT_FALSE(window->CheckWaterfallResidentState(WaterfallResidentState::OPEN));
+    EXPECT_FALSE(window->CheckWaterfallResidentState(WaterfallResidentState::CLOSE));
+}
+
+/**
+ * @tc.name: TestApplyMaximizePresentation
+ * @tc.desc: Verify ApplyMaximizePresentation sets immersive mode and hover flags correctly for all presentations
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest5, TestApplyMaximizePresentation, TestSize.Level1)
+{
+    auto option = sptr<WindowOption>::MakeSptr();
+    auto window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+
+    // Case 1: ENTER_IMMERSIVE
+    window->ApplyMaximizePresentation(MaximizePresentation::ENTER_IMMERSIVE);
+    EXPECT_TRUE(window->enableImmersiveMode_);
+    EXPECT_TRUE(window->titleHoverShowEnabled_);
+    EXPECT_TRUE(window->dockHoverShowEnabled_);
+
+    // Case 2: EXIT_IMMERSIVE
+    window->ApplyMaximizePresentation(MaximizePresentation::EXIT_IMMERSIVE);
+    EXPECT_FALSE(window->enableImmersiveMode_);
+    EXPECT_TRUE(window->titleHoverShowEnabled_);
+    EXPECT_TRUE(window->dockHoverShowEnabled_);
+
+    // Case 3: ENTER_IMMERSIVE_DISABLE_TITLE_AND_DOCK_HOVER
+    window->ApplyMaximizePresentation(MaximizePresentation::ENTER_IMMERSIVE_DISABLE_TITLE_AND_DOCK_HOVER);
+    EXPECT_TRUE(window->enableImmersiveMode_);
+    EXPECT_FALSE(window->titleHoverShowEnabled_);
+    EXPECT_FALSE(window->dockHoverShowEnabled_);
+
+    // Case 4: FOLLOW_APP_IMMERSIVE_SETTING
+    window->enableImmersiveMode_ = false;
+    window->ApplyMaximizePresentation(MaximizePresentation::FOLLOW_APP_IMMERSIVE_SETTING);
+    EXPECT_FALSE(window->enableImmersiveMode_);
+    EXPECT_TRUE(window->titleHoverShowEnabled_);
+    EXPECT_TRUE(window->dockHoverShowEnabled_);
+
+    // Case 5: Invalid enum value (default branch)
+    auto invalidPresentation = static_cast<MaximizePresentation>(999);
+    window->ApplyMaximizePresentation(invalidPresentation);
+    EXPECT_TRUE(window->titleHoverShowEnabled_);
+    EXPECT_TRUE(window->dockHoverShowEnabled_);
+}
+
+/**
  * @tc.name: Maximize
  * @tc.desc: Maximize
  * @tc.type: FUNC
@@ -203,6 +270,14 @@ HWTEST_F(WindowSceneSessionImplTest5, Maximize01, TestSize.Level1)
     window->property_->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
     auto ret = window->Maximize(presentation);
     ASSERT_EQ(ret, WMError::WM_ERROR_INVALID_CALLING);
+
+    // waterfallResidentState is invalid and windowType is invalid
+    ret = window->Maximize(presentation, WaterfallResidentState::OPEN);
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_CALLING);
+
+    // waterfallResidentState is valid but windowType is invalid
+    ret = window->Maximize(presentation, WaterfallResidentState::UNCHANGED);
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_CALLING);
 
     window->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
     window->property_->SetWindowModeSupportType(0);
@@ -416,7 +491,6 @@ HWTEST_F(WindowSceneSessionImplTest5, IsDefaultDensityEnabled02, TestSize.Level1
     window->isEnableDefaultDensityWhenCreate_ = true;
     EXPECT_EQ(window->IsDefaultDensityEnabled(), true);
 }
-
 
 /**
  * @tc.name: GetCustomDensity01
@@ -643,6 +717,7 @@ HWTEST_F(WindowSceneSessionImplTest5, SwitchFreeMultiWindow02, TestSize.Level1)
     EXPECT_EQ(false, subWindow->IsPcOrPadFreeMultiWindowMode());
     EXPECT_EQ(WSError::WS_ERROR_NULLPTR, mainWindow->SwitchFreeMultiWindow(true));
     EXPECT_EQ(true, mainWindow->IsPcOrPadFreeMultiWindowMode());
+    floatWindow->windowSystemConfig_.freeMultiWindowEnable_ = false;
     EXPECT_EQ(WSError::WS_OK, floatWindow->SwitchFreeMultiWindow(true));
     EXPECT_EQ(true, floatWindow->IsPcOrPadFreeMultiWindowMode());
     EXPECT_EQ(WSError::WS_OK, subWindow->SwitchFreeMultiWindow(true));
@@ -740,13 +815,13 @@ HWTEST_F(WindowSceneSessionImplTest5, ShowKeyboard01, TestSize.Level1)
     effectOption.flowLightMode_ = KeyboardFlowLightMode::BACKGROUND_FLOW_LIGHT;
     effectOption.gradientMode_ = KeyboardGradientMode::LINEAR_GRADIENT;
     // normal value
-    ASSERT_EQ(keyboardWindow->ShowKeyboard(effectOption), WMError::WM_ERROR_INVALID_WINDOW);
+    ASSERT_EQ(keyboardWindow->ShowKeyboard(1000, 0, effectOption), WMError::WM_ERROR_INVALID_WINDOW);
 
     effectOption.viewMode_ = KeyboardViewMode::VIEW_MODE_END;
     effectOption.flowLightMode_ = KeyboardFlowLightMode::END;
     effectOption.gradientMode_ = KeyboardGradientMode::END;
     // exception value
-    ASSERT_EQ(keyboardWindow->ShowKeyboard(effectOption), WMError::WM_ERROR_INVALID_WINDOW);
+    ASSERT_EQ(keyboardWindow->ShowKeyboard(1000, 0, effectOption), WMError::WM_ERROR_INVALID_WINDOW);
     auto lastOption = keyboardWindow->property_->GetKeyboardEffectOption();
     ASSERT_EQ(lastOption.viewMode_, KeyboardViewMode::NON_IMMERSIVE_MODE);
 }
@@ -949,50 +1024,61 @@ HWTEST_F(WindowSceneSessionImplTest5, UpdateSystemBarProperties, TestSize.Level0
     option->SetWindowMode(WindowMode::WINDOW_MODE_PIP);
     option->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
     sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    window->hostSession_ = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->property_->SetPersistentId(1);
+    window->state_ = WindowState::STATE_SHOWN;
     std::unordered_map<WindowType, SystemBarProperty> systemBarProperties;
+    systemBarProperties[WindowType::WINDOW_TYPE_STATUS_BAR] = SystemBarProperty();
     std::unordered_map<WindowType, SystemBarPropertyFlag> systemBarPropertyFlags;
-    ASSERT_EQ(WMError::WM_OK, window->UpdateSystemBarProperties(systemBarProperties, systemBarPropertyFlags));
+    systemBarPropertyFlags[WindowType::WINDOW_TYPE_STATUS_BAR] = { false, false, false, false };
+    EXPECT_EQ(WMError::WM_OK, window->UpdateSystemBarProperties(systemBarProperties, systemBarPropertyFlags));
+    systemBarPropertyFlags[WindowType::WINDOW_TYPE_STATUS_BAR] = { true, false, true, false };
+    EXPECT_EQ(WMError::WM_OK, window->UpdateSystemBarProperties(systemBarProperties, systemBarPropertyFlags));
+    window->state_ = WindowState::STATE_DESTROYED;
+    systemBarPropertyFlags[WindowType::WINDOW_TYPE_STATUS_BAR] = { true, true, false, false };
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW,
+        window->UpdateSystemBarProperties(systemBarProperties, systemBarPropertyFlags));
+    window->state_ = WindowState::STATE_SHOWN;
+    systemBarPropertyFlags[WindowType::ABOVE_APP_SYSTEM_WINDOW_BASE] = { false, false, false, false };
+    EXPECT_EQ(WMError::WM_DO_NOTHING, window->UpdateSystemBarProperties(systemBarProperties, systemBarPropertyFlags));
 }
 
 /**
- * @tc.name: UpdateSystemBarProperties02
- * @tc.desc: UpdateSystemBarProperties02 test
+ * @tc.name: UpdateSystemBarPropertyForPage
+ * @tc.desc: UpdateSystemBarPropertyForPage test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSceneSessionImplTest5, UpdateSystemBarProperties02, TestSize.Level0)
+HWTEST_F(WindowSceneSessionImplTest5, UpdateSystemBarPropertyForPage, TestSize.Level0)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    option->SetWindowName("UpdateSystemBarProperties02");
+    option->SetWindowName("UpdateSystemBarProperty");
     option->SetWindowMode(WindowMode::WINDOW_MODE_PIP);
     option->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
-    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
-    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
-
     sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
-    window->hostSession_ = session;
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    window->hostSession_ = sptr<SessionMocker>::MakeSptr(sessionInfo);
     window->property_->SetPersistentId(1);
-    window->state_ = WindowState::STATE_CREATED;
-
-    WindowType windowType1 = WindowType::WINDOW_TYPE_STATUS_BAR;
-    WindowType windowType2 = WindowType::WINDOW_TYPE_NAVIGATION_INDICATOR;
-    SystemBarProperty systemBarProperty1 = SystemBarProperty();
-    SystemBarProperty systemBarProperty2 = SystemBarProperty(true, 100, 200);
-    SystemBarPropertyFlag systemBarPropertyFlag1 = {true, true, true, true};
-    SystemBarPropertyFlag systemBarPropertyFlag2 = {false, false, false, false};
-
-    std::unordered_map<WindowType, SystemBarProperty> systemBarProperties;
-    std::unordered_map<WindowType, SystemBarPropertyFlag> systemBarPropertyFlags;
-    systemBarProperties.insert({windowType1, systemBarProperty1});
-    systemBarPropertyFlags.insert({windowType2, systemBarPropertyFlag2});
-    ASSERT_EQ(WMError::WM_DO_NOTHING, window->UpdateSystemBarProperties(systemBarProperties, systemBarPropertyFlags));
-
-    systemBarProperties.insert({windowType2, systemBarProperty2});
-    systemBarPropertyFlags.insert({windowType1, systemBarPropertyFlag1});
-    ASSERT_EQ(WMError::WM_OK, window->UpdateSystemBarProperties(systemBarProperties, systemBarPropertyFlags));
-
-    window->state_ = WindowState::STATE_BOTTOM;
-    ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW,
-            window->UpdateSystemBarProperties(systemBarProperties, systemBarPropertyFlags));
+    window->state_ = WindowState::STATE_DESTROYED;
+    auto type = WindowType::WINDOW_TYPE_STATUS_BAR;
+    SystemBarProperty systemBarProperty;
+    SystemBarPropertyFlag systemBarPropertyFlag;
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW,
+        window->UpdateSystemBarPropertyForPage(type, systemBarProperty, systemBarPropertyFlag));
+    window->state_ = WindowState::STATE_SHOWN;
+    EXPECT_EQ(WMError::WM_OK, window->UpdateSystemBarPropertyForPage(type, systemBarProperty, systemBarPropertyFlag));
+    window->systemBarPropertyForPageMap_[type] = std::nullopt;
+    EXPECT_EQ(WMError::WM_OK, window->UpdateSystemBarPropertyForPage(type, systemBarProperty, systemBarPropertyFlag));
+    window->systemBarPropertyForPageMap_[type] = systemBarProperty;
+    EXPECT_EQ(WMError::WM_OK, window->UpdateSystemBarPropertyForPage(type, systemBarProperty, systemBarPropertyFlag));
+    systemBarPropertyFlag = { true, false, false, false };
+    EXPECT_EQ(WMError::WM_OK, window->UpdateSystemBarPropertyForPage(type, systemBarProperty, systemBarPropertyFlag));
+    systemBarPropertyFlag = { true, true, false, false };
+    EXPECT_EQ(WMError::WM_OK, window->UpdateSystemBarPropertyForPage(type, systemBarProperty, systemBarPropertyFlag));
+    systemBarPropertyFlag = { true, true, true, false };
+    EXPECT_EQ(WMError::WM_OK, window->UpdateSystemBarPropertyForPage(type, systemBarProperty, systemBarPropertyFlag));
+    systemBarPropertyFlag = { true, true, true, true };
+    EXPECT_EQ(WMError::WM_OK, window->UpdateSystemBarPropertyForPage(type, systemBarProperty, systemBarPropertyFlag));
 }
 
 /**
@@ -1199,9 +1285,6 @@ HWTEST_F(WindowSceneSessionImplTest5, GetParentWindow01, TestSize.Level1)
     window->property_->SetPersistentId(1);
     window->property_->SetParentPersistentId(2);
     window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
-    window->windowSystemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
-    res = window->GetParentWindow(parentWindow);
-    EXPECT_EQ(res, WMError::WM_ERROR_DEVICE_NOT_SUPPORT);
 
     window->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
     res = window->GetParentWindow(parentWindow);
@@ -1279,6 +1362,8 @@ HWTEST_F(WindowSceneSessionImplTest5, SetParentWindow01, TestSize.Level1)
     window->property_->SetParentPersistentId(2);
     window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     window->windowSystemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
+    window->windowSystemConfig_.freeMultiWindowEnable_ = false;
+    window->windowSystemConfig_.freeMultiWindowSupport_ = false;
     res = window->SetParentWindow(newParentWindowId);
     EXPECT_EQ(res, WMError::WM_ERROR_DEVICE_NOT_SUPPORT);
 
@@ -1399,6 +1484,8 @@ HWTEST_F(WindowSceneSessionImplTest5, SetParentWindow03, TestSize.Level1)
     EXPECT_EQ(subWindow->SetParentWindow(newParentWindowId), mockerResult);
     subWindow->windowSystemConfig_.windowUIType_ = WindowUIType::PAD_WINDOW;
     subWindow->property_->SetPcAppInpadCompatibleMode(true);
+    subWindow->windowSystemConfig_.freeMultiWindowEnable_ = true;
+    subWindow->windowSystemConfig_.freeMultiWindowSupport_ = true;
     EXPECT_EQ(subWindow->SetParentWindow(newParentWindowId), WMError::WM_OK);
     EXPECT_EQ(WMError::WM_OK, subWindow->Destroy(true));
 }
@@ -1689,11 +1776,21 @@ HWTEST_F(WindowSceneSessionImplTest5, GetTargetOrientationConfigInfo, Function |
     option->SetDisplayId(0);
     sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
     Orientation targetOrientation = Orientation::USER_ROTATION_PORTRAIT;
-    std::map<Rosen::WindowType, Rosen::SystemBarProperty> properties;
-    Rosen::SystemBarProperty statusBarProperty;
-    properties[Rosen::WindowType::WINDOW_TYPE_STATUS_BAR] = statusBarProperty;
-    Ace::ViewportConfig config;
-    std::map<AvoidAreaType, AvoidArea> avoidAreas;
+
+    std::map<Rosen::WindowType, Rosen::SystemBarProperty> targetProperties;
+    Rosen::SystemBarProperty targetStatusBarProperty;
+    targetProperties[Rosen::WindowType::WINDOW_TYPE_STATUS_BAR] = targetStatusBarProperty;
+    std::make_shared<Ace::ViewportConfig> targetConfig;
+    std::map<AvoidAreaType, AvoidArea> targetAvoidAreas;
+    Rosen::ViewportConfigAndAvoidArea targetViewportConfigAndAvoidArea = { targetConfig, targetAvoidAreas };
+
+    std::map<Rosen::WindowType, Rosen::SystemBarProperty> currentProperties;
+    Rosen::SystemBarProperty currentStatusBarProperty;
+    currentProperties[Rosen::WindowType::WINDOW_TYPE_STATUS_BAR] = currentStatusBarProperty;
+    std::make_shared<Ace::ViewportConfig> currentConfig;
+    std::map<AvoidAreaType, AvoidArea> currentAvoidAreas;
+    Rosen::ViewportConfigAndAvoidArea currentViewportConfigAndAvoidArea = { currentConfig, currentAvoidAreas };
+
     window->getTargetInfoCallback_ = sptr<FutureCallback>::MakeSptr();
 
     window->property_->SetPersistentId(1);
@@ -1704,10 +1801,12 @@ HWTEST_F(WindowSceneSessionImplTest5, GetTargetOrientationConfigInfo, Function |
     window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     window->state_ = WindowState::STATE_CREATED;
     EXPECT_EQ(WMError::WM_OK,
-    window->GetTargetOrientationConfigInfo(targetOrientation, properties, config, avoidAreas));
+    window->GetTargetOrientationConfigInfo(targetOrientation, targetProperties,
+        currentProperties, targetViewportConfigAndAvoidArea, currentViewportConfigAndAvoidArea));
     targetOrientation = Orientation::INVALID;
     EXPECT_EQ(WMError::WM_OK,
-    window->GetTargetOrientationConfigInfo(targetOrientation, properties, config, avoidAreas));
+    window->GetTargetOrientationConfigInfo(targetOrientation, targetProperties,
+        currentProperties, targetViewportConfigAndAvoidArea, currentViewportConfigAndAvoidArea));
 }
 
 /**
@@ -1938,6 +2037,12 @@ HWTEST_F(WindowSceneSessionImplTest5, NotifyTargetRotationInfo, Function | Small
     std::map<AvoidAreaType, AvoidArea> avoidAreas;
     info.avoidAreas = avoidAreas;
 
+    OrientationInfo currentInfo;
+    currentInfo.rotation = 90;
+    currentInfo.rect = {0, 0, 50, 50};
+    std::map<AvoidAreaType, AvoidArea> currentAvoidAreas;
+    currentInfo.avoidAreas = currentAvoidAreas;
+
     window->property_->SetPersistentId(1);
     SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
     sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
@@ -1945,7 +2050,7 @@ HWTEST_F(WindowSceneSessionImplTest5, NotifyTargetRotationInfo, Function | Small
     window->property_->SetWindowName("NotifyTargetRotationInfo");
     window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     window->state_ = WindowState::STATE_CREATED;
-    EXPECT_EQ(WSError::WS_DO_NOTHING, window->NotifyTargetRotationInfo(info));
+    EXPECT_EQ(WSError::WS_DO_NOTHING, window->NotifyTargetRotationInfo(info, currentInfo));
 }
 
 /**
@@ -2180,6 +2285,22 @@ HWTEST_F(WindowSceneSessionImplTest5, GetConfigurationFromAbilityInfo, TestSize.
     auto expceted = WindowModeSupport::WINDOW_MODE_SUPPORT_FULLSCREEN |
                     WindowModeSupport::WINDOW_MODE_SUPPORT_FLOATING;
     EXPECT_EQ(supportType & expceted, expceted);
+
+    compatibleModeProperty->SetIsAdaptToDragScale(false);
+    RealTimeSwitchInfo SwitchInfo;
+    SwitchInfo.isNeedChange_ = true;
+    SwitchInfo.showTypes_ = 1;
+    window->property_->compatibleModeProperty_->SetRealTimeSwitchInfo(SwitchInfo);
+    window->GetConfigurationFromAbilityInfo();
+    supportType = window->property_->GetWindowModeSupportType();
+    expected = WindowModeSupport::WINDOW_MODE_SUPPORT_FULLSCREEN |
+                    WindowModeSupport::WINDOW_MODE_SUPPORT_FLOATING |
+                    WindowModeSupport::WINDOW_MODE_SUPPORT_SPLIT_PRIMARY |
+                    WindowModeSupport::WINDOW_MODE_SUPPORT_SPLIT_SECONDARY;
+    EXPECT_EQ(supportType, expected);
+    SwitchInfo.showTypes_ = 0;
+    window->property_->compatibleModeProperty_->SetRealTimeSwitchInfo(SwitchInfo);
+    window->GetConfigurationFromAbilityInfo();
 }
 
 /**
@@ -2273,8 +2394,14 @@ HWTEST_F(WindowSceneSessionImplTest5, GetDragAreaByDownEvent02, TestSize.Level2)
     pointerItem.SetWindowX(1);
     pointerItem.SetWindowY(1);
     windowSceneSessionImpl->property_->SetWindowMode(Rosen::WindowMode::WINDOW_MODE_FLOATING);
+    windowSceneSessionImpl->property_->SetDragEnabled(true);
+    windowSceneSessionImpl->SetDragActivated(true);
     AreaType dragType = windowSceneSessionImpl->GetDragAreaByDownEvent(pointerEvent, pointerItem);
     EXPECT_EQ(dragType, AreaType::LEFT_TOP);
+    windowSceneSessionImpl->property_->SetDragEnabled(false);
+    windowSceneSessionImpl->SetDragActivated(false);
+    dragType = windowSceneSessionImpl->GetDragAreaByDownEvent(pointerEvent, pointerItem);
+    EXPECT_EQ(dragType, AreaType::UNDEFINED);
 }
 
 /**
@@ -2323,6 +2450,51 @@ HWTEST_F(WindowSceneSessionImplTest5, GetDragAreaByDownEvent04, TestSize.Level2)
     windowSceneSessionImpl->property_->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
     windowSceneSessionImpl->property_->SetDragEnabled(false);
     AreaType dragType = windowSceneSessionImpl->GetDragAreaByDownEvent(pointerEvent, pointerItem);
+    EXPECT_EQ(dragType, AreaType::UNDEFINED);
+}
+
+/**
+ * @tc.name: GetDragAreaByDownEvent05
+ * @tc.desc: Test corner finger touch drag hot zone
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest5, GetDragAreaByDownEvent05, TestSize.Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("GetDragAreaByDownEvent05");
+    sptr<WindowSceneSessionImpl> windowSceneSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    std::shared_ptr<MMI::PointerEvent> pointerEvent = MMI::PointerEvent::Create();
+    ASSERT_NE(nullptr, pointerEvent);
+    pointerEvent->SetSourceType(2);
+    MMI::PointerEvent::PointerItem pointerItem;
+
+    windowSceneSessionImpl->SetUniqueVirtualPixelRatio(true, 1.0f);
+    Rect rect = {100, 100, 1000, 1000};
+    windowSceneSessionImpl->property_->SetWindowRect(rect);
+    
+    pointerItem.SetWindowX(10);
+    pointerItem.SetWindowY(30);
+    windowSceneSessionImpl->property_->SetWindowMode(Rosen::WindowMode::WINDOW_MODE_FLOATING);
+    AreaType dragType = windowSceneSessionImpl->GetDragAreaByDownEvent(pointerEvent, pointerItem);
+    EXPECT_EQ(dragType, AreaType::LEFT_TOP);
+
+    pointerItem.SetWindowX(990);
+    pointerItem.SetWindowY(30);
+    dragType = windowSceneSessionImpl->GetDragAreaByDownEvent(pointerEvent, pointerItem);
+    EXPECT_EQ(dragType, AreaType::RIGHT_TOP);
+
+    pointerItem.SetWindowX(990);
+    pointerItem.SetWindowY(970);
+    dragType = windowSceneSessionImpl->GetDragAreaByDownEvent(pointerEvent, pointerItem);
+    EXPECT_EQ(dragType, AreaType::RIGHT_BOTTOM);
+
+    pointerItem.SetWindowX(10);
+    pointerItem.SetWindowY(970);
+    dragType = windowSceneSessionImpl->GetDragAreaByDownEvent(pointerEvent, pointerItem);
+    EXPECT_EQ(dragType, AreaType::LEFT_BOTTOM);
+
+    pointerEvent->SetSourceType(1);
+    dragType = windowSceneSessionImpl->GetDragAreaByDownEvent(pointerEvent, pointerItem);
     EXPECT_EQ(dragType, AreaType::UNDEFINED);
 }
 
@@ -2426,6 +2598,13 @@ HWTEST_F(WindowSceneSessionImplTest5, TestSetContentAspectRatio, TestSize.Level1
         .Times(1).WillOnce(Return(WSError::WS_OK));
     ret = window->SetContentAspectRatio(ratio, isPersistent, needUpdateRect);
     EXPECT_EQ(ret, WMError::WM_OK);
+
+    // Case 6: is compatibility mode => WM_OK
+    sptr<CompatibleModeProperty> compatibleModeProperty = sptr<CompatibleModeProperty>::MakeSptr();
+    compatibleModeProperty->SetIsAdaptToProportionalScale(true);
+    property->SetCompatibleModeProperty(compatibleModeProperty);
+    ret = window->SetContentAspectRatio(ratio, isPersistent, needUpdateRect);
+    EXPECT_EQ(ret, WMError::WM_OK);
 }
 
 /**
@@ -2437,9 +2616,10 @@ HWTEST_F(WindowSceneSessionImplTest5, CalculateNewLimitsByLimits, TestSize.Level
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     sptr<WindowSceneSessionImpl> testImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option);
-    WindowLimits customizedLimits = {200, 200, 10, 10, 0.0f, 0.0f, 1.0f};
+    WindowLimits customizedLimits = {200, 200, 10, 10, 0.0f, 0.0f, 1.0f, PixelUnit::VP};
     WindowLimits expectLimits;
     WindowLimits newLimits;
+    WindowLimits newLimitsVP = WindowLimits::DEFAULT_VP_LIMITS();
     auto display = SingletonContainer::Get<DisplayManager>().GetDisplayById(0);
     ASSERT_NE(nullptr, display);
     auto displayInfo = display->GetDisplayInfo();
@@ -2447,7 +2627,7 @@ HWTEST_F(WindowSceneSessionImplTest5, CalculateNewLimitsByLimits, TestSize.Level
     float virtualPixelRatio = testImpl->GetVirtualPixelRatio(displayInfo);
     testImpl->property_->SetDisplayId(0);
     testImpl->property_->SetConfigWindowLimitsVP(customizedLimits);
-    
+
     // set system limits
     testImpl->windowSystemConfig_.maxFloatingWindowSize_ = 6240;
     testImpl->windowSystemConfig_.miniWidthOfMainWindow_ = 1;
@@ -2462,32 +2642,61 @@ HWTEST_F(WindowSceneSessionImplTest5, CalculateNewLimitsByLimits, TestSize.Level
     customizedLimits = {200, 200, 10, 10, 0.0f, 0.0f, 1.0f};
     expectLimits ={200, 200, 10, 10, 0.0f, 0.0f, 1.0f};
     testImpl->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
-    testImpl->CalculateNewLimitsByLimits(newLimits, customizedLimits, virtualPixelRatio);
-    EXPECT_EQ(customizedLimits.maxWidth_, static_cast<uint32_t>(expectLimits.maxWidth_ * virtualPixelRatio));
-    EXPECT_EQ(customizedLimits.maxHeight_, static_cast<uint32_t>(expectLimits.maxHeight_ * virtualPixelRatio));
-    EXPECT_EQ(customizedLimits.minWidth_, static_cast<uint32_t>(expectLimits.minWidth_ * virtualPixelRatio));
-    EXPECT_EQ(customizedLimits.minHeight_, static_cast<uint32_t>(expectLimits.minHeight_ * virtualPixelRatio));
+    testImpl->CalculateNewLimitsByLimits(newLimits, newLimitsVP, customizedLimits, virtualPixelRatio);
+    EXPECT_EQ(customizedLimits.maxWidth_, expectLimits.maxWidth_);
+    EXPECT_EQ(customizedLimits.maxHeight_, expectLimits.maxHeight_);
+    EXPECT_EQ(customizedLimits.minWidth_, expectLimits.minWidth_);
+    EXPECT_EQ(customizedLimits.minHeight_, expectLimits.minHeight_);
 
     // user set flag is false, window type is sys window
     testImpl->property_->SetWindowType(WindowType::WINDOW_TYPE_GLOBAL_SEARCH);
     customizedLimits = {200, 200, 10, 10, 0.0f, 0.0f, 1.0f};
     expectLimits ={200, 200, 10, 10, 0.0f, 0.0f, 1.0f};
-    testImpl->CalculateNewLimitsByLimits(newLimits, customizedLimits, virtualPixelRatio);
-    testImpl->CalculateNewLimitsByLimits(newLimits, customizedLimits, virtualPixelRatio);
-    EXPECT_EQ(customizedLimits.maxWidth_, static_cast<uint32_t>(expectLimits.maxWidth_ * virtualPixelRatio));
-    EXPECT_EQ(customizedLimits.maxHeight_, static_cast<uint32_t>(expectLimits.maxHeight_ * virtualPixelRatio));
+    testImpl->CalculateNewLimitsByLimits(newLimits, newLimitsVP, customizedLimits, virtualPixelRatio);
+    testImpl->CalculateNewLimitsByLimits(newLimits, newLimitsVP, customizedLimits, virtualPixelRatio);
+    EXPECT_EQ(customizedLimits.maxWidth_, expectLimits.maxWidth_);
+    EXPECT_EQ(customizedLimits.maxHeight_, expectLimits.maxHeight_);
     EXPECT_EQ(customizedLimits.minWidth_, expectLimits.minWidth_);
     EXPECT_EQ(customizedLimits.minHeight_, expectLimits.minHeight_);
+
     // user set flag is true
     testImpl->userLimitsSet_ = true;
     customizedLimits = {200, 200, 10, 10, 0.0f, 0.0f, 1.0f};
     WindowLimits userLimits = {900, 900, 100, 100, 0.0f, 0.0f, 1.0f};
     testImpl->property_->SetUserWindowLimits(userLimits);
-    testImpl->CalculateNewLimitsByLimits(newLimits, customizedLimits, virtualPixelRatio);
+    testImpl->CalculateNewLimitsByLimits(newLimits, newLimitsVP, customizedLimits, virtualPixelRatio);
     EXPECT_EQ(customizedLimits.maxWidth_, userLimits.maxWidth_);
     EXPECT_EQ(customizedLimits.maxHeight_, userLimits.maxHeight_);
     EXPECT_EQ(customizedLimits.minWidth_, userLimits.minWidth_);
     EXPECT_EQ(customizedLimits.minHeight_, userLimits.minHeight_);
+}
+
+/**
+ * @tc.name: SetDefaultDensityEnabled_forCompatMode
+ * @tc.desc: SetDefaultDensityEnabled
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest5, SetDefaultDensityEnabled_forCompatMode, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("SetDefaultDensityEnabled_forCompatMode");
+    option->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->defaultDensityEnabledStageConfig_.store(false);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->property_->SetPersistentId(1);
+    window->hostSession_ = session;
+    window->state_ = WindowState::STATE_SHOWN;
+    EXPECT_EQ(WMError::WM_OK, window->SetDefaultDensityEnabled(true));
+    EXPECT_TRUE(window->IsStageDefaultDensityEnabled());
+    sptr<CompatibleModeProperty> compatibleModeProperty = sptr<CompatibleModeProperty>::MakeSptr();
+    compatibleModeProperty->SetIsAdaptToSimulationScale(true);
+    window->property_->SetCompatibleModeProperty(compatibleModeProperty);
+    EXPECT_EQ(window->IsAdaptToSimulationScale(), true);
+    window->defaultDensityEnabledStageConfig_.store(false);
+    EXPECT_EQ(WMError::WM_OK, window->SetDefaultDensityEnabled(true));
+    EXPECT_FALSE(window->IsStageDefaultDensityEnabled());
 }
 
 /**
@@ -2581,6 +2790,49 @@ HWTEST_F(WindowSceneSessionImplTest5, ShouldSkipSupportWindowModeCheck03, TestSi
     result = window->ShouldSkipSupportWindowModeCheck(windowModeSupportType, WindowMode::WINDOW_MODE_SPLIT_PRIMARY);
     EXPECT_EQ(result, true);
     result = window->ShouldSkipSupportWindowModeCheck(windowModeSupportType, WindowMode::WINDOW_MODE_SPLIT_SECONDARY);
+    EXPECT_EQ(result, true);
+}
+
+/**
+ * @tc.name: ShouldSkipSupportWindowModeCheck04
+ * @tc.desc: ShouldSkipSupportWindowModeCheck04
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest5, ShouldSkipSupportWindowModeCheck04, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("ShouldSkipSupportWindowModeCheck");
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::PAD_WINDOW;
+    window->windowSystemConfig_.freeMultiWindowEnable_ = true;
+    window->windowSystemConfig_.freeMultiWindowSupport_ = true;
+    sptr<CompatibleModeProperty> property = sptr<CompatibleModeProperty>::MakeSptr();
+    property->isAdaptToDragScale_ = false;
+    window->property_->compatibleModeProperty_ = property;
+    uint32_t windowModeSupportType = WindowModeSupport::WINDOW_MODE_SUPPORT_FULLSCREEN;
+    bool result = window->ShouldSkipSupportWindowModeCheck(windowModeSupportType, WindowMode::WINDOW_MODE_FLOATING);
+    EXPECT_EQ(result, false);
+    result = window->ShouldSkipSupportWindowModeCheck(windowModeSupportType, WindowMode::WINDOW_MODE_SPLIT_PRIMARY);
+    EXPECT_EQ(result, false);
+    result = window->ShouldSkipSupportWindowModeCheck(windowModeSupportType, WindowMode::WINDOW_MODE_SPLIT_SECONDARY);
+    EXPECT_EQ(result, false);
+
+    windowModeSupportType = WindowModeSupport::WINDOW_MODE_SUPPORT_FLOATING;
+    result = window->ShouldSkipSupportWindowModeCheck(windowModeSupportType, WindowMode::WINDOW_MODE_FULLSCREEN);
+    EXPECT_EQ(result, false);
+
+    property->isAdaptToDragScale_ = true;
+    window->property_->compatibleModeProperty_ = property;
+    windowModeSupportType = WindowModeSupport::WINDOW_MODE_SUPPORT_FULLSCREEN;
+    result = window->ShouldSkipSupportWindowModeCheck(windowModeSupportType, WindowMode::WINDOW_MODE_FLOATING);
+    EXPECT_EQ(result, true);
+    result = window->ShouldSkipSupportWindowModeCheck(windowModeSupportType, WindowMode::WINDOW_MODE_SPLIT_PRIMARY);
+    EXPECT_EQ(result, false);
+    result = window->ShouldSkipSupportWindowModeCheck(windowModeSupportType, WindowMode::WINDOW_MODE_SPLIT_SECONDARY);
+    EXPECT_EQ(result, false);
+
+    windowModeSupportType = WindowModeSupport::WINDOW_MODE_SUPPORT_FLOATING;
+    result = window->ShouldSkipSupportWindowModeCheck(windowModeSupportType, WindowMode::WINDOW_MODE_FULLSCREEN);
     EXPECT_EQ(result, true);
 }
 }

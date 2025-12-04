@@ -830,6 +830,11 @@ HWTEST_F(WindowManagerAgentProxyTest, WriteWindowChangeInfoValue01, TestSize.Lev
     ret = windowManagerAgentProxy->WriteWindowChangeInfoValue(data, windowInfoPair);
     EXPECT_EQ(ret, true);
 
+    windowInfo = Rect({0, 0, 0, 0});
+    windowInfoPair = std::make_pair(WindowInfoKey::WINDOW_GLOBAL_RECT, windowInfo);
+    ret = windowManagerAgentProxy->WriteWindowChangeInfoValue(data, windowInfoPair);
+    EXPECT_EQ(ret, true);
+
     windowInfo = 0;
     windowInfoPair = std::make_pair(WindowInfoKey::NONE, windowInfo);
     ret = windowManagerAgentProxy->WriteWindowChangeInfoValue(data, windowInfoPair);
@@ -910,6 +915,13 @@ HWTEST_F(WindowManagerAgentProxyTest, WriteWindowChangeInfoValue03, TestSize.Lev
     ret = windowManagerAgentProxy->WriteWindowChangeInfoValue(data, windowInfoPair);
     EXPECT_EQ(ret, false);
 
+    MockMessageParcel::SetWriteUint32ErrorFlag(true);
+    MockMessageParcel::SetWriteInt32ErrorFlag(true);
+    windowInfo = Rect({0, 0, 0, 0});
+    windowInfoPair = std::make_pair(WindowInfoKey::WINDOW_GLOBAL_RECT, windowInfo);
+    ret = windowManagerAgentProxy->WriteWindowChangeInfoValue(data, windowInfoPair);
+    EXPECT_EQ(ret, false);
+
     MockMessageParcel::SetWriteFloatErrorFlag(true);
     windowInfo = 1.0f;
     windowInfoPair = std::make_pair(WindowInfoKey::FLOATING_SCALE, windowInfo);
@@ -955,6 +967,85 @@ HWTEST_F(WindowManagerAgentProxyTest, WriteWindowChangeInfoValue04_MidScene_Writ
     windowInfoPair = std::make_pair(WindowInfoKey::MID_SCENE, windowInfo);
     auto ret = windowManagerAgentProxy->WriteWindowChangeInfoValue(data, windowInfoPair);
     EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.name: NotifySupportRotationChange
+ * @tc.desc: test NotifySupportRotationChange01
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerAgentProxyTest, NotifySupportRotationChange01, TestSize.Level1)
+{
+    g_logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
+    MockMessageParcel::ClearAllErrorFlag();
+    MessageParcel data;
+
+    SupportRotationInfo supportRotationInfo;
+    supportRotationInfo.displayId_ = 0;
+    supportRotationInfo.persistentId_ = 0;
+    supportRotationInfo.containerSupportRotation_ = {false, false, false, false};
+    supportRotationInfo.sceneSupportRotation_ = {false, false, false, false};
+    supportRotationInfo.supportRotationChangeReason_ = "test";
+
+    // remote == nullptr
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(false);
+    MockMessageParcel::SetWriteParcelableErrorFlag(false);
+    auto tempProxy = sptr<WindowManagerAgentProxy>::MakeSptr(nullptr);
+    tempProxy->NotifySupportRotationChange(supportRotationInfo);
+    EXPECT_TRUE(g_logMsg.find("remote is null") != std::string::npos);
+}
+
+/**
+ * @tc.name: NotifySupportRotationChange
+ * @tc.desc: test NotifySupportRotationChange02
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerAgentProxyTest, NotifySupportRotationChange02, TestSize.Level1)
+{
+    g_logMsg.clear();
+    SupportRotationInfo supportRotationInfo;
+    supportRotationInfo.displayId_ = 0;
+    supportRotationInfo.persistentId_ = 0;
+    supportRotationInfo.containerSupportRotation_ = {false, false, false, false};
+    supportRotationInfo.sceneSupportRotation_ = {false, false, false, false};
+    supportRotationInfo.supportRotationChangeReason_ = "test";
+
+    // WriteInterfaceToken failed
+    sptr<MockIRemoteObject> remoteMocker = sptr<MockIRemoteObject>::MakeSptr();
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+    ASSERT_NE(windowManagerAgentProxy, nullptr);
+    windowManagerAgentProxy->NotifySupportRotationChange(supportRotationInfo);
+    EXPECT_TRUE(g_logMsg.find("WriteInterfaceToken failed") != std::string::npos);
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(false);
+}
+
+/**
+ * @tc.name: NotifySupportRotationChange
+ * @tc.desc: test NotifySupportRotationChange03
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerAgentProxyTest, NotifySupportRotationChange03, TestSize.Level1)
+{
+    g_logMsg.clear();
+    SupportRotationInfo supportRotationInfo;
+    supportRotationInfo.displayId_ = 0;
+    supportRotationInfo.persistentId_ = 0;
+    supportRotationInfo.containerSupportRotation_ = {false, false, false, false};
+    supportRotationInfo.sceneSupportRotation_ = {false, false, false, false};
+    supportRotationInfo.supportRotationChangeReason_ = "test";
+
+    // WriteParcelable failed
+    sptr<MockIRemoteObject> remoteMocker = sptr<MockIRemoteObject>::MakeSptr();
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetWriteParcelableErrorFlag(true);
+    windowManagerAgentProxy->NotifySupportRotationChange(supportRotationInfo);
+    EXPECT_TRUE(g_logMsg.find("supportRotationInfo marshalling failed") != std::string::npos);
+    MockMessageParcel::SetWriteParcelableErrorFlag(false);
+    MockMessageParcel::ClearAllErrorFlag();
+
+    windowManagerAgentProxy->NotifySupportRotationChange(supportRotationInfo);
 }
 } // namespace
 } // namespace Rosen
