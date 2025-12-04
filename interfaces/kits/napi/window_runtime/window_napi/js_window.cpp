@@ -7523,25 +7523,26 @@ napi_value CreateJsWindowArrayObject(napi_env env, const std::vector<sptr<Window
 bool JsWindow::ParseWindowLimits(napi_env env, napi_value jsObject, WindowLimits& windowLimits)
 {
     uint32_t data = 0;
-    if (ParseJsValue(jsObject, env, "maxWidth", data)) {
+    uint32_t defaultValue = 0;
+    if (ParseJsValueOrGetDefault(jsObject, env, "maxWidth", data, defaultValue)) {
         windowLimits.maxWidth_ = data;
     } else {
         TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to convert object to maxWidth");
         return false;
     }
-    if (ParseJsValue(jsObject, env, "minWidth", data)) {
+    if (ParseJsValueOrGetDefault(jsObject, env, "minWidth", data, defaultValue)) {
         windowLimits.minWidth_ = data;
     } else {
         TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to convert object to minWidth");
         return false;
     }
-    if (ParseJsValue(jsObject, env, "maxHeight", data)) {
+    if (ParseJsValueOrGetDefault(jsObject, env, "maxHeight", data, defaultValue)) {
         windowLimits.maxHeight_ = data;
     } else {
         TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to convert object to maxHeight");
         return false;
     }
-    if (ParseJsValue(jsObject, env, "minHeight", data)) {
+    if (ParseJsValueOrGetDefault(jsObject, env, "minHeight", data, defaultValue)) {
         windowLimits.minHeight_ = data;
     } else {
         TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to convert object to minHeight");
