@@ -12,11 +12,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+#include "rate_limited_logger.h"
 
+#include <chrono>
 #include <gtest/gtest.h>
 #include <thread>
-#include <chrono>
-#include "rate_limited_logger.h"
 
 using namespace testing;
 using namespace testing::ext;
