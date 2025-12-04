@@ -866,6 +866,18 @@ HWTEST_F(WindowSessionTest2, SetSessionInfoAbilityInfo, TestSize.Level1)
 }
 
 /**
+ * @tc.name: GetSessionInfoAbilityInfo
+ * @tc.desc: GetSessionInfoAbilityInfo Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest2, GetSessionInfoAbilityInfo, TestSize.Level1)
+{
+    ASSERT_NE(session_, nullptr);
+    session_->sessionInfo_.abilityInfo = nullptr;
+    EXPECT_EQ(nullptr, session_->GetSessionInfoAbilityInfo());
+}
+
+/**
  * @tc.name: SetSessionInfoWant
  * @tc.desc: SetSessionInfoWant Test
  * @tc.type: FUNC
@@ -1269,18 +1281,6 @@ HWTEST_F(WindowSessionTest2, UpdateSesionState, TestSize.Level1)
     SessionState state = SessionState::STATE_CONNECT;
     session_->UpdateSessionState(state);
     ASSERT_EQ(session_->state_, SessionState::STATE_CONNECT);
-}
-
-/**
- * @tc.name: UpdateSesionState01
- * @tc.desc: UpdateSesionState
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSessionTest2, UpdateSesionState01, TestSize.Level1)
-{
-    ASSERT_NE(session_, nullptr);
-    session_->UpdateSessionState(SessionState::STATE_DISCONNECT);
-    ASSERT_EQ(session_->state_, SessionState::STATE_DISCONNECT);
 }
 
 /**

@@ -16,7 +16,6 @@
 #include <gtest/gtest.h>
 #include <transaction/rs_sync_transaction_controller.h>
 
-#include "modifier_render_thread/rs_modifiers_draw_thread.h"
 #include "rs_adapter.h"
 #include "window_agent.h"
 #include "window_manager_hilog.h"
@@ -47,9 +46,6 @@ void WindowAgentTest::SetUpTestCase() {}
 
 void WindowAgentTest::TearDownTestCase()
 {
-#ifdef RS_ENABLE_VK
-    RSModifiersDrawThread::Destroy();
-#endif
 }
 
 void WindowAgentTest::SetUp()
@@ -200,11 +196,11 @@ HWTEST_F(WindowAgentTest, UpdateOccupiedAreaChangeInfo, TestSize.Level1)
 {
     Rect overlapRect = { 0, 0, 0, 0 };
     sptr<OccupiedAreaChangeInfo> info = new OccupiedAreaChangeInfo(OccupiedAreaType::TYPE_INPUT, overlapRect);
-    WMError err = windowAgent_->UpdateOccupiedAreaChangeInfo(info);
+    WMError err = windowAgent_->UpdateOccupiedAreaChangeInfo(info, {});
     ASSERT_EQ(err, WMError::WM_OK);
 
     windowAgent_->window_ = nullptr;
-    err = windowAgent_->UpdateOccupiedAreaChangeInfo(info);
+    err = windowAgent_->UpdateOccupiedAreaChangeInfo(info, {});
     ASSERT_EQ(err, WMError::WM_ERROR_NULLPTR);
 }
 
@@ -223,11 +219,11 @@ HWTEST_F(WindowAgentTest, UpdateOccupiedAreaAndRect, TestSize.Level1)
     }
     auto rsTransaction = RSSyncTransactionAdapter::GetRSTransaction(rsUIContext);
 
-    WMError err = windowAgent_->UpdateOccupiedAreaAndRect(info, overlapRect, rsTransaction);
+    WMError err = windowAgent_->UpdateOccupiedAreaAndRect(info, overlapRect, {}, rsTransaction);
     ASSERT_EQ(err, WMError::WM_OK);
 
     windowAgent_->window_ = nullptr;
-    err = windowAgent_->UpdateOccupiedAreaAndRect(info, overlapRect, rsTransaction);
+    err = windowAgent_->UpdateOccupiedAreaAndRect(info, overlapRect, {}, rsTransaction);
     ASSERT_EQ(err, WMError::WM_ERROR_NULLPTR);
 }
 

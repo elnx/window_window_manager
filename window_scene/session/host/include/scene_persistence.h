@@ -44,7 +44,8 @@ public:
     void SetHasSnapshotFreeMultiWindow(bool hasSnapshot);
     bool HasSnapshot() const;
     bool HasSnapshot(SnapshotStatus key, bool freeMultiWindow = false) const;
-    void ClearSnapshot(SnapshotStatus key);
+    void ClearSnapshotPath();
+    void ClearSnapshot();
     bool IsSnapshotExisted(SnapshotStatus key = defaultStatus);
     std::string GetSnapshotFilePath(SnapshotStatus& key, bool useKey = false, bool freeMultiWindow = false);
     bool FindClosestFormSnapshot(SnapshotStatus& key);

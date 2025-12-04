@@ -943,8 +943,11 @@ napi_value OnCreateVirtualScreen(napi_env env, napi_callback_info info)
         auto screen = SingletonContainer::Get<ScreenManager>().GetScreenById(screenId);
         if (screen == nullptr) {
             DmErrorCode ret = DmErrorCode::DM_ERROR_INVALID_SCREEN;
+            TLOGNI(WmsLogTag::DMS, "screenId is %{public}" PRIu64"", screenId);
             if (screenId == ERROR_ID_NOT_SYSTEM_APP) {
                 ret = DmErrorCode::DM_ERROR_NOT_SYSTEM_APP;
+            } else if (screenId == ERROR_ID_NO_PERMISSION) {
+                ret = DmErrorCode::DM_ERROR_NO_PERMISSION;
             }
             task->Reject(env, CreateJsError(env, static_cast<int32_t>(ret), "CreateVirtualScreen failed."));
             TLOGNE(WmsLogTag::DMS, "ScreenManager::CreateVirtualScreen failed.");
@@ -991,6 +994,16 @@ DmErrorCode GetVirtualScreenOptionFromJs(napi_env env, napi_value optionObject, 
     napi_get_named_property(env, optionObject, "surfaceId", &surfaceIdNapiValue);
     if (!GetSurfaceFromJs(env, surfaceIdNapiValue, option.surface_)) {
         return DmErrorCode::DM_ERROR_INVALID_PARAM;
+    }
+
+    napi_value supportsFocus = nullptr;
+    napi_status status = napi_get_named_property(env, optionObject, "supportsFocus", &supportsFocus);
+    if (status != napi_ok) {
+        TLOGE(WmsLogTag::DMS, "Failed to get parameter to supportsFocus.");
+        return DmErrorCode::DM_ERROR_INVALID_PARAM;
+    }
+    if (!ConvertFromJsValue(env, supportsFocus, option.supportsFocus_)) {
+        TLOGE(WmsLogTag::DMS, "No supportsFocus parameter to convert");
     }
     return DmErrorCode::DM_OK;
 }

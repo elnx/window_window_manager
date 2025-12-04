@@ -555,6 +555,32 @@ void WindowManagerAgentProxy::NotifyWindowPropertyChange(uint32_t propertyDirtyF
     }
 }
 
+void WindowManagerAgentProxy::NotifySupportRotationChange(const SupportRotationInfo& supportRotationInfo)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option(MessageOption::TF_ASYNC);
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "WriteInterfaceToken failed");
+        return;
+    }
+    if (!data.WriteParcelable(&supportRotationInfo)) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "supportRotationInfo marshalling failed");
+        return;
+    }
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "remote is null");
+        return;
+    }
+    int sendCode = remote->SendRequest(
+        static_cast<uint32_t>(WindowManagerAgentMsg::TRANS_ID_NOTIFY_WINDOW_SUPPORT_ROTATION_CHANGE),
+        data, reply, option);
+    if (sendCode != ERR_NONE) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "SendRequest failed, code: %{public}d", sendCode);
+    }
+}
+
 bool WindowManagerAgentProxy::WriteWindowChangeInfoValue(MessageParcel& data,
     const std::pair<WindowInfoKey, WindowChangeInfoType>& windowInfoPair)
 {
@@ -636,6 +662,26 @@ bool WindowManagerAgentProxy::WriteWindowChangeInfoValue(MessageParcel& data,
         case WindowInfoKey::MID_SCENE : {
             if (!data.WriteBool(std::get<bool>(windowInfoPair.second))) {
                 TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Write bool failed");
+                return false;
+            }
+            break;
+        }
+        case WindowInfoKey::WINDOW_GLOBAL_RECT : {
+            Rect globalRect = std::get<Rect>(windowInfoPair.second);
+            if (!data.WriteInt32(globalRect.posX_)) {
+                TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Write posX failed");
+                return false;
+            }
+            if (!data.WriteInt32(globalRect.posY_)) {
+                TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Write posY failed");
+                return false;
+            }
+            if (!data.WriteUint32(globalRect.width_)) {
+                TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Write Width failed");
+                return false;
+            }
+            if (!data.WriteUint32(globalRect.height_)) {
+                TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Write Height failed");
                 return false;
             }
             break;

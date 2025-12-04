@@ -111,6 +111,17 @@ constexpr int32_t TOUCH_SLOP_RATIO = 25;
 const std::string BACK_WINDOW_EVENT = "scb_back_window_event";
 const std::string COMPATIBLE_MAX_WINDOW_EVENT = "win_compatible_max_event";
 const std::string COMPATIBLE_RECOVER_WINDOW_EVENT = "win_compatible_recover_event";
+const std::string NAME_LANDSCAPE_2_3_CLICK = "win_change_to_2_3_landscape";
+const std::string NAME_LANDSCAPE_1_1_CLICK = "win_change_to_1_1_landscape";
+const std::string NAME_LANDSCAPE_18_9_CLICK = "win_change_to_18_9_landscape";
+const std::string NAME_LANDSCAPE_SPLIT_CLICK = "win_change_to_split_landscape";
+const std::string NAME_DEFAULT_LANDSCAPE_CLICK = "win_change_to_default_landscape";
+const std::string EVENT_NAME_HOVER = "win_hover_event";
+const std::string MOUSE_HOVER = "mouseHover";
+const std::string TOUCH_HOVER = "touchHover";
+const std::string EXIT_HOVER = "exitHover";
+constexpr char SCENE_BOARD_UE_DOMAIN[] = "SCENE_BOARD_UE";
+constexpr char HOVER_MAXIMIZE_MENU[] = "PC_HOVER_MAXIMIZE_MENU";
 const std::unordered_set<WindowType> INVALID_SYSTEM_WINDOW_TYPE = {
     WindowType::WINDOW_TYPE_NEGATIVE_SCREEN,
     WindowType::WINDOW_TYPE_THEME_EDITOR,
@@ -137,8 +148,68 @@ constexpr float INVALID_DEFAULT_DENSITY = 1.0f;
 constexpr uint32_t FORCE_LIMIT_MIN_FLOATING_WIDTH = 40;
 constexpr uint32_t FORCE_LIMIT_MIN_FLOATING_HEIGHT = 40;
 constexpr int32_t API_VERSION_18 = 18;
+constexpr int32_t API_VERSION_23 = 23;
 constexpr uint32_t SNAPSHOT_TIMEOUT = 2000; // MS
 constexpr uint32_t REASON_MAXIMIZE_MODE_CHANGE = 1;
+const std::string COOPERATION_DISPLAY_NAME = "Cooperation";
+
+bool IsValueInRange(double value, double lowerBound, double upperBound)
+{
+    return !MathHelper::GreatNotEqual(lowerBound, value) &&
+           !MathHelper::GreatNotEqual(value, upperBound);
+}
+
+void RecalculatePxLimitsByVp(const WindowLimits& RefreshLimitsVp, WindowLimits& RefreshLimitsPx, float vpr)
+{
+    RefreshLimitsPx.maxWidth_ = static_cast<uint32_t>(RefreshLimitsVp.maxWidth_ * vpr);
+    RefreshLimitsPx.maxHeight_ = static_cast<uint32_t>(RefreshLimitsVp.maxHeight_ * vpr);
+    RefreshLimitsPx.minWidth_ = static_cast<uint32_t>(RefreshLimitsVp.minWidth_ * vpr);
+    RefreshLimitsPx.minHeight_ = static_cast<uint32_t>(RefreshLimitsVp.minHeight_ * vpr);
+}
+
+// Must ensure that vpr is non-zero
+void RecalculateVpLimitsByPx(const WindowLimits& limits, WindowLimits& limitsVP, float vpr)
+{
+    if (MathHelper::NearZero(vpr)) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "vpr is zero");
+        return;
+    }
+    limitsVP.maxWidth_ = static_cast<uint32_t>(std::round(limits.maxWidth_ / vpr));
+    limitsVP.maxHeight_ = static_cast<uint32_t>(std::round(limits.maxHeight_ / vpr));
+    limitsVP.minWidth_ = static_cast<uint32_t>(std::round(limits.minWidth_ / vpr));
+    limitsVP.minHeight_ = static_cast<uint32_t>(std::round(limits.minHeight_ / vpr));
+}
+
+uint32_t SafelyRoundToUint32(double value)
+{
+    return (value > static_cast<double>(UINT32_MAX)) ? UINT32_MAX : std::round(value);
+}
+
+void RecalculateLimits(double maxRatio, double minRatio, WindowLimits& limits)
+{
+    if (MathHelper::NearZero(maxRatio) || MathHelper::NearZero(minRatio)) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "ratio is zero");
+        return;
+    }
+    const uint32_t newMaxWidth = SafelyRoundToUint32(limits.maxHeight_ * maxRatio);
+    const uint32_t newMinWidth = SafelyRoundToUint32(limits.minHeight_ * minRatio);
+    const uint32_t newMaxHeight = MathHelper::NearZero(minRatio) ?
+        UINT32_MAX : SafelyRoundToUint32(limits.maxWidth_ / minRatio);
+    const uint32_t newMinHeight = MathHelper::NearZero(maxRatio) ?
+        UINT32_MAX : SafelyRoundToUint32(limits.minWidth_ / maxRatio);
+
+    limits.maxWidth_ = std::min(newMaxWidth, limits.maxWidth_);
+    limits.minWidth_ = std::max(newMinWidth, limits.minWidth_);
+    limits.maxHeight_ = std::min(newMaxHeight, limits.maxHeight_);
+    limits.minHeight_ = std::max(newMinHeight, limits.minHeight_);
+}
+
+void UpdateLimitIfInRange(uint32_t& currentLimit, uint32_t newLimit, uint32_t minBound, uint32_t maxBound)
+{
+    if (minBound <= newLimit && newLimit <= maxBound) {
+        currentLimit = newLimit;
+    }
+}
 }
 std::mutex WindowSceneSessionImpl::keyboardPanelInfoChangeListenerMutex_;
 using WindowSessionImplMap = std::map<std::string, std::pair<int32_t, sptr<WindowSessionImpl>>>;
@@ -492,7 +563,7 @@ WMError WindowSceneSessionImpl::RecoverAndReconnectSceneSession()
         property_->GetWindowMode(), property_->GetWindowType(), GetPersistentId(), state_, requestState_);
 
     if (isFocused_) {
-        UpdateFocus(false);
+        UpdateFocusState(false);
     }
     auto context = GetContext();
     auto abilityContext = AbilityRuntime::Context::ConvertTo<AbilityRuntime::AbilityContext>(context);
@@ -671,6 +742,7 @@ WMError WindowSceneSessionImpl::Create(const std::shared_ptr<AbilityRuntime::Con
             TLOGI(WmsLogTag::WMS_LIFE, "create failed not system or sub type, type: %{public}d", type);
             return WMError::WM_ERROR_INVALID_CALLING;
         }
+        InitSubSessionDragEnable();
         isEnableDefaultDensityWhenCreate_ = windowOption_->IsDefaultDensityEnabled();
         ret = CreateAndConnectSpecificSession();
     }
@@ -699,12 +771,38 @@ WMError WindowSceneSessionImpl::Create(const std::shared_ptr<AbilityRuntime::Con
         UpdateColorMode();
         SetPcAppInpadSpecificSystemBarInvisible();
         SetPcAppInpadOrientationLandscape();
+        SetDefaultDensityEnabledValue(IsStageDefaultDensityEnabled());
+        RegisterListenerForKeyboard();
     }
+    UpdateAnimationSpeedIfEnabled();
     TLOGI(WmsLogTag::WMS_LIFE, "Window Create success [name:%{public}s, id:%{public}d], state:%{public}u, "
         "mode:%{public}u, enableDefaultDensity:%{public}d, displayId:%{public}" PRIu64,
         property_->GetWindowName().c_str(), property_->GetPersistentId(), state_, GetWindowMode(),
         isEnableDefaultDensityWhenCreate_, property_->GetDisplayId());
     return ret;
+}
+
+void WindowSceneSessionImpl::RegisterListenerForKeyboard()
+{
+    if (GetType() != WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT) {
+        return;
+    }
+    SingletonContainer::Get<ScreenManager>().RegisterScreenListener(sptr<WindowScreenListener>::MakeSptr());
+}
+
+void WindowSceneSessionImpl::UpdateAnimationSpeedIfEnabled()
+{
+    if (!isEnableAnimationSpeed_.load()) {
+        return;
+    }
+
+    TLOGI(WmsLogTag::WMS_ANIMATION, "isEnableAnimationSpeed_ is true");
+    auto rsUIContext = WindowSessionImpl::GetRSUIContext();
+    auto implicitAnimator = rsUIContext ? rsUIContext->GetRSImplicitAnimator() : nullptr;
+    if (implicitAnimator != nullptr) {
+        implicitAnimator->ApplyAnimationSpeedMultiplier(animationSpeed_.load());
+        TLOGI(WmsLogTag::WMS_ANIMATION, "update animation speed success");
+    }
 }
 
 WMError WindowSceneSessionImpl::SetPcAppInpadSpecificSystemBarInvisible()
@@ -814,7 +912,7 @@ WMError WindowSceneSessionImpl::SetParentWindow(int32_t newParentWindowId)
         TLOGE(WmsLogTag::WMS_SUB, "This is PcAppInPad, not Supported");
         return WMError::WM_OK;
     }
-    if (!IsPcWindow()) {
+    if (!IsPcOrPadFreeMultiWindowMode()) {
         TLOGE(WmsLogTag::WMS_SUB, "winId: %{public}d device not support", subWindowId);
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
     }
@@ -863,10 +961,6 @@ WMError WindowSceneSessionImpl::GetParentWindow(sptr<Window>& parentWindow)
         TLOGE(WmsLogTag::WMS_SUB, "This is PcAppInPad, not Supported");
         return WMError::WM_OK;
     }
-    if (!IsPcWindow()) {
-        TLOGE(WmsLogTag::WMS_SUB, "winId: %{public}d device not support", GetPersistentId());
-        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
-    }
     if (IsWindowSessionInvalid()) {
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
@@ -890,55 +984,32 @@ WMError WindowSceneSessionImpl::GetParentWindow(sptr<Window>& parentWindow)
 
 void WindowSceneSessionImpl::UpdateDefaultStatusBarColor()
 {
-    SystemBarProperty statusBarProp = GetSystemBarPropertyByType(WindowType::WINDOW_TYPE_STATUS_BAR);
-    if (static_cast<SystemBarSettingFlag>(static_cast<uint32_t>(statusBarProp.settingFlag_) &
-        static_cast<uint32_t>(SystemBarSettingFlag::COLOR_SETTING)) == SystemBarSettingFlag::COLOR_SETTING) {
-        TLOGD(WmsLogTag::WMS_IMMS, "user has set color");
-        return;
-    }
     if (!WindowHelper::IsMainWindow(GetType())) {
-        TLOGD(WmsLogTag::WMS_IMMS, "not main window");
+        TLOGD(WmsLogTag::WMS_IMMS, "win %{public}u not main window", GetPersistentId());
         return;
     }
-    uint32_t contentColor;
-    constexpr uint32_t BLACK = 0xFF000000;
-    constexpr uint32_t WHITE = 0xFFFFFFFF;
-    bool isColorModeSetByApp = !specifiedColorMode_.empty();
-    std::string colorMode = specifiedColorMode_;
-    if (isColorModeSetByApp) {
-        TLOGI(WmsLogTag::WMS_IMMS, "win %{public}u type %{public}u colorMode %{public}s",
-            GetPersistentId(), GetType(), colorMode.c_str());
-        contentColor = colorMode == AppExecFwk::ConfigurationInner::COLOR_MODE_LIGHT ? BLACK : WHITE;
-    } else {
-        auto appContext = AbilityRuntime::Context::GetApplicationContext();
-        if (appContext == nullptr) {
-            TLOGE(WmsLogTag::WMS_IMMS, "app context is nullptr");
-            return;
-        }
-        std::shared_ptr<AppExecFwk::Configuration> config = appContext->GetConfiguration();
-        if (config == nullptr) {
-            TLOGE(WmsLogTag::WMS_IMMS, "config is null, winId: %{public}d", GetPersistentId());
-            return;
-        }
-        colorMode = config->GetItem(AAFwk::GlobalConfigurationKey::SYSTEM_COLORMODE);
-        isColorModeSetByApp = !config->GetItem(AAFwk::GlobalConfigurationKey::COLORMODE_IS_SET_BY_APP).empty();
-        if (isColorModeSetByApp) {
-            TLOGI(WmsLogTag::WMS_ATTRIBUTE, "win=%{public}u, appColor=%{public}s", GetWindowId(), colorMode.c_str());
-            contentColor = colorMode == AppExecFwk::ConfigurationInner::COLOR_MODE_LIGHT ? BLACK : WHITE;
-        } else {
-            bool hasDarkRes = false;
-            appContext->AppHasDarkRes(hasDarkRes);
-            TLOGI(WmsLogTag::WMS_IMMS, "win %{public}u type %{public}u hasDarkRes %{public}u colorMode %{public}s",
-                GetPersistentId(), GetType(), hasDarkRes, colorMode.c_str());
-            contentColor = colorMode == AppExecFwk::ConfigurationInner::COLOR_MODE_LIGHT ? BLACK :
-                (hasDarkRes ? WHITE : BLACK);
-        }
+    uint32_t contentColor = 0;
+    auto ret = UpdateStatusBarColorByColorMode(contentColor);
+    if (ret != WMError::WM_OK) {
+        TLOGD(WmsLogTag::WMS_IMMS, "win %{public}u no need update", GetPersistentId());
+        return;
     }
+    SystemBarProperty statusBarProp = GetSystemBarPropertyByType(WindowType::WINDOW_TYPE_STATUS_BAR);
     statusBarProp.contentColor_ = contentColor;
     statusBarProp.settingFlag_ = static_cast<SystemBarSettingFlag>(
         static_cast<uint32_t>(statusBarProp.settingFlag_) |
         static_cast<uint32_t>(SystemBarSettingFlag::FOLLOW_SETTING));
-    SetSpecificBarProperty(WindowType::WINDOW_TYPE_STATUS_BAR, statusBarProp);
+    SystemBarPropertyFlag systemBarPropertyFlag = { false, false, true, false };
+    UpdateSystemBarPropertyForPage(WindowType::WINDOW_TYPE_STATUS_BAR, statusBarProp, systemBarPropertyFlag);
+}
+
+void WindowSceneSessionImpl::InitSubSessionDragEnable()
+{
+    if (WindowHelper::IsSubWindow(GetType()) && !IsPcOrPadFreeMultiWindowMode()) {
+        TLOGI(WmsLogTag::WMS_LAYOUT, "windId: %{public}d init subWindow dragEnable false",
+            property_->GetPersistentId());
+        property_->SetDragEnabled(false);
+    }
 }
 
 void WindowSceneSessionImpl::InitSystemSessionDragEnable()
@@ -1087,9 +1158,15 @@ AreaType WindowSceneSessionImpl::GetDragAreaByDownEvent(const std::shared_ptr<MM
     int32_t winY = pointerItem.GetWindowY();
     WindowType windowType = property_->GetWindowType();
     bool isSystemDraggableType = WindowHelper::IsSystemWindow(windowType) && IsWindowDraggable();
+    bool isFloatingDraggableType =
+        property_->GetWindowMode() == WindowMode::WINDOW_MODE_FLOATING && IsWindowDraggable();
     const auto& rect = SessionHelper::TransferToWSRect(GetRect());
-    if (property_->GetWindowMode() == WindowMode::WINDOW_MODE_FLOATING || isSystemDraggableType) {
-        dragType = SessionHelper::GetAreaType(winX, winY, sourceType, outside, vpr, rect);
+    auto limits = property_->GetWindowLimits();
+    TLOGD(WmsLogTag::WMS_EVENT, "%{public}s [minWidth,maxWidth,minHeight,maxHeight]: %{public}d,"
+        " %{public}d, %{public}d, %{public}d", GetWindowName().c_str(), limits.minWidth_,
+        limits.maxWidth_, limits.minHeight_, limits.maxHeight_);
+    if (isFloatingDraggableType || isSystemDraggableType) {
+        dragType = SessionHelper::GetAreaType(winX, winY, sourceType, outside, vpr, rect, limits);
     }
     return dragType;
 }
@@ -1245,8 +1322,7 @@ bool WindowSceneSessionImpl::PreNotifyKeyEvent(const std::shared_ptr<MMI::KeyEve
     if ((keyEvent->GetKeyCode() == MMI::KeyEvent::KEYCODE_TAB ||
          keyEvent->GetKeyCode() == MMI::KeyEvent::KEYCODE_ENTER) && isConsumed &&
         keyEvent->GetKeyAction() == MMI::KeyEvent::KEY_ACTION_DOWN) {
-        TLOGD(WmsLogTag::WMS_EVENT, "wid:%{public}u, keyCode:%{public}d, isConsumed:%{public}d",
-            GetWindowId(), keyEvent->GetKeyCode(), isConsumed);
+        TLOGD(WmsLogTag::WMS_EVENT, "wid:%{public}u, isConsumed:%{public}d", GetWindowId(), isConsumed);
         NotifyWatchGestureConsumeResult(keyEvent->GetKeyCode(), isConsumed);
     }
     SetWatchGestureConsumed(isConsumed);
@@ -1316,7 +1392,8 @@ void WindowSceneSessionImpl::GetConfigurationFromAbilityInfo()
         property_->SetConfigWindowLimitsVP({
             windowSizeLimits.maxWindowWidth, windowSizeLimits.maxWindowHeight,
             windowSizeLimits.minWindowWidth, windowSizeLimits.minWindowHeight,
-            static_cast<float>(abilityInfo->maxWindowRatio), static_cast<float>(abilityInfo->minWindowRatio)
+            static_cast<float>(abilityInfo->maxWindowRatio), static_cast<float>(abilityInfo->minWindowRatio),
+            1.0f, PixelUnit::VP
         });
         UpdateWindowSizeLimits();
         UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_LIMITS);
@@ -1342,9 +1419,11 @@ void WindowSceneSessionImpl::GetConfigurationFromAbilityInfo()
             TLOGI(WmsLogTag::WMS_LAYOUT_PC, "winId: %{public}u, windowModeSupportType: %{public}u",
                 GetWindowId(), windowModeSupportType);
         }
-        if (property_->IsSupportRotateFullScreen()) {
-            windowModeSupportType = (WindowModeSupport::WINDOW_MODE_SUPPORT_FULLSCREEN |
+        RealTimeSwitchInfo switchInfo = property_->GetRealTimeSwitchInfo();
+        if (switchInfo.showTypes_ != 0) {
+            uint32_t compatibleModeWindowNeed = (WindowModeSupport::WINDOW_MODE_SUPPORT_FULLSCREEN |
                                      WindowModeSupport::WINDOW_MODE_SUPPORT_FLOATING);
+            windowModeSupportType |= compatibleModeWindowNeed;
         }
         property_->SetWindowModeSupportType(windowModeSupportType);
         TLOGI(WmsLogTag::WMS_LAYOUT, "windowId: %{public}u, windowModeSupportType: %{public}u",
@@ -1357,7 +1436,7 @@ void WindowSceneSessionImpl::GetConfigurationFromAbilityInfo()
             !WindowHelper::IsWindowModeSupported(windowModeSupportType, WindowMode::WINDOW_MODE_FLOATING));
         auto mainWindow = FindMainWindowWithContext();
         bool isAnco = mainWindow != nullptr && mainWindow->IsAnco();
-        bool onlySupportFullScreen = (isWindowModeSupportFullscreen || isAnco) &&
+        bool onlySupportFullScreen = (isWindowModeSupportFullscreen || (isAnco && !windowSystemConfig_.IsPcWindow())) &&
             ((!windowSystemConfig_.IsPhoneWindow() && !windowSystemConfig_.IsPadWindow()) || IsFreeMultiWindowMode());
         bool compatibleDisableFullScreen = property_->IsFullScreenDisabled();
         if ((onlySupportFullScreen || property_->GetFullScreenStart()) && !compatibleDisableFullScreen) {
@@ -1368,6 +1447,7 @@ void WindowSceneSessionImpl::GetConfigurationFromAbilityInfo()
     }
 }
 
+/** @note @window.layout */
 uint32_t WindowSceneSessionImpl::UpdateConfigVal(uint32_t minVal, uint32_t maxVal, uint32_t configVal,
                                                  uint32_t defaultVal, float vpr)
 {
@@ -1375,55 +1455,99 @@ uint32_t WindowSceneSessionImpl::UpdateConfigVal(uint32_t minVal, uint32_t maxVa
     return validConfig ? static_cast<uint32_t>(configVal * vpr) : static_cast<uint32_t>(defaultVal * vpr);
 }
 
-WindowLimits WindowSceneSessionImpl::GetSystemSizeLimits(uint32_t displayWidth,
-    uint32_t displayHeight, float vpr)
+/** @note @window.layout */
+uint32_t WindowSceneSessionImpl::UpdateConfigValInVP(uint32_t minVal, uint32_t maxVal, uint32_t configVal,
+                                                     uint32_t defaultVal, float vpr)
 {
-    WindowLimits systemLimits;
-    systemLimits.maxWidth_ = static_cast<uint32_t>(windowSystemConfig_.maxFloatingWindowSize_ * vpr);
-    systemLimits.maxHeight_ = static_cast<uint32_t>(windowSystemConfig_.maxFloatingWindowSize_ * vpr);
-
-    if (WindowHelper::IsMainWindow(GetType())) {
-        systemLimits.minWidth_ = UpdateConfigVal(0, displayWidth, windowSystemConfig_.miniWidthOfMainWindow_,
-                                                 MIN_FLOATING_WIDTH, vpr);
-        systemLimits.minHeight_ = UpdateConfigVal(0, displayHeight, windowSystemConfig_.miniHeightOfMainWindow_,
-                                                  MIN_FLOATING_HEIGHT, vpr);
-    } else if (WindowHelper::IsSubWindow(GetType())) {
-        systemLimits.minWidth_ = UpdateConfigVal(0, displayWidth, windowSystemConfig_.miniWidthOfSubWindow_,
-                                                 MIN_FLOATING_WIDTH, vpr);
-        systemLimits.minHeight_ = UpdateConfigVal(0, displayHeight, windowSystemConfig_.miniHeightOfSubWindow_,
-                                                  MIN_FLOATING_HEIGHT, vpr);
-    } else if (WindowHelper::IsDialogWindow(GetType())) {
-        systemLimits.minWidth_ = UpdateConfigVal(0, displayWidth, windowSystemConfig_.miniWidthOfDialogWindow_,
-                                                 MIN_FLOATING_WIDTH, vpr);
-        systemLimits.minHeight_ = UpdateConfigVal(0, displayHeight, windowSystemConfig_.miniHeightOfDialogWindow_,
-                                                  MIN_FLOATING_HEIGHT, vpr);
-    } else if (WindowHelper::IsSystemWindow(GetType())) {
-        systemLimits.minWidth_ = 0;
-        systemLimits.minHeight_ = 0;
-    } else {
-        systemLimits.minWidth_ = static_cast<uint32_t>(MIN_FLOATING_WIDTH * vpr);
-        systemLimits.minHeight_ = static_cast<uint32_t>(MIN_FLOATING_HEIGHT * vpr);
-    }
-    TLOGI(WmsLogTag::WMS_LAYOUT, "min[%{public}u,%{public}u] max[%{public}u,%{public}u] configMax:%{public}u "
-        "vpr:%{public}f", systemLimits.minWidth_, systemLimits.minHeight_, systemLimits.maxWidth_,
-        systemLimits.maxHeight_, windowSystemConfig_.maxFloatingWindowSize_, vpr);
-    return systemLimits;
+    bool validConfig = minVal < (configVal * vpr) && (configVal * vpr) < maxVal;
+    return validConfig ? configVal : defaultVal;
 }
 
 /** @note @window.layout */
-void WindowSceneSessionImpl::CalculateNewLimitsByLimits(
-    WindowLimits& newLimits, WindowLimits& customizedLimits, float& virtualPixelRatio)
+std::pair<WindowLimits, WindowLimits> WindowSceneSessionImpl::GetSystemSizeLimits(uint32_t displayWidth,
+                                                                                  uint32_t displayHeight,
+                                                                                  float vpr)
+{
+    WindowLimits systemLimits;                                            // Physical pixels
+    WindowLimits systemLimitsVP = WindowLimits::DEFAULT_VP_LIMITS();      // Virtual pixels
+
+    // Set maximum dimensions
+    const uint32_t configMaxSize = windowSystemConfig_.maxFloatingWindowSize_;
+    systemLimits.maxWidth_ = static_cast<uint32_t>(configMaxSize * vpr);
+    systemLimits.maxHeight_ = static_cast<uint32_t>(configMaxSize * vpr);
+    systemLimitsVP.maxWidth_ = configMaxSize;
+    systemLimitsVP.maxHeight_ = configMaxSize;
+
+    SetMinimumDimensions(systemLimits, systemLimitsVP, displayWidth, displayHeight, vpr);
+
+    TLOGI(WmsLogTag::WMS_LAYOUT, "px[%{public}u,%{public}u,%{public}u,%{public}u], "
+        "vp[%{public}u,%{public}u,%{public}u,%{public}u], configMax:%{public}u, vpr:%{public}f, "
+        "winType:%{public}u", systemLimits.maxWidth_, systemLimits.maxHeight_, systemLimits.minWidth_,
+        systemLimits.minHeight_, systemLimitsVP.maxWidth_, systemLimitsVP.maxHeight_, systemLimitsVP.minWidth_,
+        systemLimitsVP.minHeight_, configMaxSize, vpr, GetType());
+    return std::make_pair(systemLimits, systemLimitsVP);
+}
+
+/** @note @window.layout */
+void WindowSceneSessionImpl::SetMinimumDimensions(WindowLimits& systemLimits, WindowLimits& systemLimitsVP,
+                                                  uint32_t displayWidth, uint32_t displayHeight, float vpr)
+{
+    const WindowType windowType = GetType();
+    // Set minimum dimensions based on window type
+    if (WindowHelper::IsMainWindow(windowType)) {
+        ApplyConfiguredMinSizeToLimits(systemLimits, systemLimitsVP, displayWidth, displayHeight, vpr,
+                                       windowSystemConfig_.miniWidthOfMainWindow_,
+                                       windowSystemConfig_.miniHeightOfMainWindow_);
+    } else if (WindowHelper::IsSubWindow(windowType)) {
+        ApplyConfiguredMinSizeToLimits(systemLimits, systemLimitsVP, displayWidth, displayHeight, vpr,
+                                       windowSystemConfig_.miniWidthOfSubWindow_,
+                                       windowSystemConfig_.miniHeightOfSubWindow_);
+    } else if (WindowHelper::IsDialogWindow(windowType)) {
+        ApplyConfiguredMinSizeToLimits(systemLimits, systemLimitsVP, displayWidth, displayHeight, vpr,
+                                       windowSystemConfig_.miniWidthOfDialogWindow_,
+                                       windowSystemConfig_.miniHeightOfDialogWindow_);
+    } else if (WindowHelper::IsSystemWindow(windowType)) {
+        systemLimits.minWidth_ = 0;
+        systemLimits.minHeight_ = 0;
+        systemLimitsVP.minWidth_ = 0;
+        systemLimitsVP.minHeight_ = 0;
+    } else {
+        systemLimits.minWidth_ = static_cast<uint32_t>(MIN_FLOATING_WIDTH * vpr);
+        systemLimits.minHeight_ = static_cast<uint32_t>(MIN_FLOATING_HEIGHT * vpr);
+        systemLimitsVP.minWidth_ = MIN_FLOATING_WIDTH;
+        systemLimitsVP.minHeight_ = MIN_FLOATING_HEIGHT;
+    }
+}
+
+/** @note @window.layout */
+void WindowSceneSessionImpl::ApplyConfiguredMinSizeToLimits(WindowLimits& systemLimits, WindowLimits& systemLimitsVP,
+                                                            uint32_t displayWidth, uint32_t displayHeight, float vpr,
+                                                            uint32_t configMinWidth, uint32_t configMinHeight)
+{
+    systemLimits.minWidth_ = UpdateConfigVal(0, displayWidth, configMinWidth, MIN_FLOATING_WIDTH, vpr);
+    systemLimits.minHeight_ = UpdateConfigVal(0, displayHeight, configMinHeight, MIN_FLOATING_HEIGHT, vpr);
+    systemLimitsVP.minWidth_ = UpdateConfigValInVP(0, displayWidth, configMinWidth, MIN_FLOATING_WIDTH, vpr);
+    systemLimitsVP.minHeight_ = UpdateConfigValInVP(0, displayHeight, configMinHeight, MIN_FLOATING_HEIGHT, vpr);
+}
+
+/** @note @window.layout */
+void WindowSceneSessionImpl::CalculateNewLimitsByLimits(WindowLimits& newLimits,
+                                                        WindowLimits& newLimitsVP,
+                                                        WindowLimits& customizedLimits,
+                                                        float& virtualPixelRatio)
 {
     auto display = SingletonContainer::Get<DisplayManager>().GetDisplayById(property_->GetDisplayId());
     if (display == nullptr) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "display is null");
         return;
     }
+
     auto displayInfo = display->GetDisplayInfo();
     if (displayInfo == nullptr) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "displayInfo is null");
         return;
     }
+
     uint32_t displayWidth = static_cast<uint32_t>(displayInfo->GetWidth());
     uint32_t displayHeight = static_cast<uint32_t>(displayInfo->GetHeight());
     if (displayWidth == 0 || displayHeight == 0) {
@@ -1431,96 +1555,153 @@ void WindowSceneSessionImpl::CalculateNewLimitsByLimits(
             property_->GetDisplayId());
         return;
     }
+
     virtualPixelRatio = GetVirtualPixelRatio(displayInfo);
-    const auto& systemLimits = GetSystemSizeLimits(displayWidth, displayHeight, virtualPixelRatio);
-    if (userLimitsSet_) {
-        customizedLimits = property_->GetUserWindowLimits();
-    } else {
-        customizedLimits = property_->GetConfigWindowLimitsVP();
-        customizedLimits.maxWidth_ = static_cast<uint32_t>(customizedLimits.maxWidth_ * virtualPixelRatio);
-        customizedLimits.maxHeight_ = static_cast<uint32_t>(customizedLimits.maxHeight_ * virtualPixelRatio);
-        // system window maintains default limits
-        customizedLimits.minWidth_ = WindowHelper::IsSystemWindow(GetType()) ? customizedLimits.minWidth_ :
-            static_cast<uint32_t>(customizedLimits.minWidth_ * virtualPixelRatio);
-        customizedLimits.minHeight_ = WindowHelper::IsSystemWindow(GetType()) ? customizedLimits.minHeight_ :
-            static_cast<uint32_t>(customizedLimits.minHeight_ * virtualPixelRatio);
+    if (MathHelper::NearZero(virtualPixelRatio)) {
+        return;
     }
+
+    // systemLimits: physical pixels, systemLimitsVP: virtual pixels
+    const auto& [systemLimits, systemLimitsVP] = GetSystemSizeLimits(displayWidth, displayHeight, virtualPixelRatio);
+
+    customizedLimits = userLimitsSet_ ? property_->GetUserWindowLimits() : property_->GetConfigWindowLimitsVP();
+
     newLimits = systemLimits;
-    uint32_t limitMinWidth = systemLimits.minWidth_;
-    uint32_t limitMinHeight = systemLimits.minHeight_;
-    if (forceLimits_ && IsPcOrFreeMultiWindowCapabilityEnabled()) {
-        uint32_t forceLimitMinWidth = static_cast<uint32_t>(FORCE_LIMIT_MIN_FLOATING_WIDTH * virtualPixelRatio);
-        uint32_t forceLimitMinHeight = static_cast<uint32_t>(FORCE_LIMIT_MIN_FLOATING_HEIGHT * virtualPixelRatio);
-        limitMinWidth = std::min(forceLimitMinWidth, limitMinWidth);
-        limitMinHeight = std::min(forceLimitMinHeight, limitMinHeight);
-        newLimits.minWidth_ = limitMinWidth;
-        newLimits.minHeight_ = limitMinHeight;
-    }
-    // calculate new limit size
-    if (limitMinWidth <= customizedLimits.maxWidth_ &&
-        customizedLimits.maxWidth_ <= systemLimits.maxWidth_) {
-        newLimits.maxWidth_ = customizedLimits.maxWidth_;
-    }
-    if (limitMinHeight <= customizedLimits.maxHeight_ &&
-        customizedLimits.maxHeight_ <= systemLimits.maxHeight_) {
-        newLimits.maxHeight_ = customizedLimits.maxHeight_;
-    }
-    if (limitMinWidth <= customizedLimits.minWidth_ &&
-        customizedLimits.minWidth_ <= newLimits.maxWidth_) {
-        newLimits.minWidth_ = customizedLimits.minWidth_;
-    }
-    if (limitMinHeight <= customizedLimits.minHeight_ &&
-        customizedLimits.minHeight_ <= newLimits.maxHeight_) {
-        newLimits.minHeight_ = customizedLimits.minHeight_;
+    newLimitsVP = systemLimitsVP;
+
+    // Processing limits based on the pixel unit type
+    if (customizedLimits.pixelUnit_ == PixelUnit::VP) {
+        ProcessVirtualPixelLimits(newLimits, newLimitsVP, customizedLimits, systemLimitsVP, virtualPixelRatio);
+    } else {
+        ProcessPhysicalPixelLimits(newLimits, newLimitsVP, customizedLimits, systemLimits, virtualPixelRatio);
     }
 }
 
 /** @note @window.layout */
-void WindowSceneSessionImpl::CalculateNewLimitsByRatio(WindowLimits& newLimits, WindowLimits& customizedLimits)
+void WindowSceneSessionImpl::ProcessVirtualPixelLimits(WindowLimits& newLimits, WindowLimits& newLimitsVP,
+                                                       const WindowLimits& customizedLimits,
+                                                       const WindowLimits& systemLimitsVP, float virtualPixelRatio)
 {
+    const uint32_t limitMinWidth = systemLimitsVP.minWidth_;
+    const uint32_t limitMinHeight = systemLimitsVP.minHeight_;
+
+    // Update the maximum width and height limitations
+    UpdateLimitIfInRange(newLimitsVP.maxWidth_, customizedLimits.maxWidth_, limitMinWidth, systemLimitsVP.maxWidth_);
+    UpdateLimitIfInRange(newLimitsVP.maxHeight_, customizedLimits.maxHeight_, limitMinHeight,
+        systemLimitsVP.maxHeight_);
+
+    // Update the minimum width and height limitations
+    UpdateLimitIfInRange(newLimitsVP.minWidth_, customizedLimits.minWidth_, limitMinWidth, newLimitsVP.maxWidth_);
+    UpdateLimitIfInRange(newLimitsVP.minHeight_, customizedLimits.minHeight_, limitMinHeight, newLimitsVP.maxHeight_);
+
+    // Convert virtual pixels to physical pixels
+    RecalculatePxLimitsByVp(newLimitsVP, newLimits, virtualPixelRatio);
+}
+
+/** @note @window.layout */
+void WindowSceneSessionImpl::ProcessPhysicalPixelLimits(WindowLimits& newLimits, WindowLimits& newLimitsVP,
+                                                        const WindowLimits& customizedLimits,
+                                                        const WindowLimits& systemLimits, float virtualPixelRatio)
+{
+    uint32_t limitMinWidth = systemLimits.minWidth_;
+    uint32_t limitMinHeight = systemLimits.minHeight_;
+
+    // Breaking through system limitations
+    if (forceLimits_ && IsPcOrFreeMultiWindowCapabilityEnabled()) {
+        const uint32_t forceLimitMinWidth =
+            static_cast<uint32_t>(FORCE_LIMIT_MIN_FLOATING_WIDTH * virtualPixelRatio);
+        const uint32_t forceLimitMinHeight =
+            static_cast<uint32_t>(FORCE_LIMIT_MIN_FLOATING_HEIGHT * virtualPixelRatio);
+
+        limitMinWidth = std::min(forceLimitMinWidth, limitMinWidth);
+        limitMinHeight = std::min(forceLimitMinHeight, limitMinHeight);
+
+        newLimits.minWidth_ = limitMinWidth;
+        newLimits.minHeight_ = limitMinHeight;
+    }
+
+    // Update the maximum width and height limitations
+    UpdateLimitIfInRange(newLimits.maxWidth_, customizedLimits.maxWidth_, limitMinWidth, systemLimits.maxWidth_);
+    UpdateLimitIfInRange(newLimits.maxHeight_, customizedLimits.maxHeight_, limitMinHeight, systemLimits.maxHeight_);
+
+    // Update the minimum width and height limitations
+    UpdateLimitIfInRange(newLimits.minWidth_, customizedLimits.minWidth_, limitMinWidth, newLimits.maxWidth_);
+    UpdateLimitIfInRange(newLimits.minHeight_, customizedLimits.minHeight_, limitMinHeight, newLimits.maxHeight_);
+
+    // Convert physical pixel to virtual pixels
+    RecalculateVpLimitsByPx(newLimits, newLimitsVP, virtualPixelRatio);
+}
+
+/** @note @window.layout */
+void WindowSceneSessionImpl::CalculateNewLimitsByRatio(WindowLimits& newLimits,
+                                                       WindowLimits& newLimitsVP,
+                                                       const WindowLimits& customizedLimits)
+{
+    // Copy ratio constraints from customized limits
     newLimits.maxRatio_ = customizedLimits.maxRatio_;
     newLimits.minRatio_ = customizedLimits.minRatio_;
+    newLimitsVP.maxRatio_ = customizedLimits.maxRatio_;
+    newLimitsVP.minRatio_ = customizedLimits.minRatio_;
 
-    // calculate new limit ratio
+    // Calculate initial ratio bounds based on current size limits
     double maxRatio = FLT_MAX;
-    double minRatio = 0.0f;
-    if (newLimits.minHeight_ != 0) {
-        maxRatio = static_cast<double>(newLimits.maxWidth_) / static_cast<double>(newLimits.minHeight_);
+    double minRatio = 0.0;
+    CalculateInitialRatioBounds(newLimits, maxRatio, minRatio);
+
+    // Apply customized ratio constraints if they are within feasible range
+    ApplyCustomRatioConstraints(customizedLimits, maxRatio, minRatio);
+
+    // Recalculate size limits using the final ratio values
+    RecalculateSizeLimitsWithRatios(newLimits, newLimitsVP, maxRatio, minRatio, customizedLimits.pixelUnit_);
+}
+
+/** @note @window.layout */
+void WindowSceneSessionImpl::CalculateInitialRatioBounds(const WindowLimits& currentLimits,
+                                                         double& maxRatio, double& minRatio)
+{
+    // Calculate maximum possible ratio (maxWidth / minHeight)
+    if (currentLimits.minHeight_ != 0) {
+        maxRatio = static_cast<double>(currentLimits.maxWidth_) /
+                   static_cast<double>(currentLimits.minHeight_);
     }
-    if (newLimits.maxHeight_ != 0) {
-        minRatio = static_cast<double>(newLimits.minWidth_) / static_cast<double>(newLimits.maxHeight_);
+
+    // Calculate minimum possible ratio (minWidth / maxHeight)
+    if (currentLimits.maxHeight_ != 0) {
+        minRatio = static_cast<double>(currentLimits.minWidth_) /
+                   static_cast<double>(currentLimits.maxHeight_);
     }
-    if (!MathHelper::GreatNotEqual(minRatio, customizedLimits.maxRatio_) &&
-        !MathHelper::GreatNotEqual(customizedLimits.maxRatio_, maxRatio)) {
+}
+
+/** @note @window.layout */
+void WindowSceneSessionImpl::ApplyCustomRatioConstraints(const WindowLimits& customizedLimits,
+                                                         double& maxRatio, double& minRatio)
+{
+    // Apply customized max ratio if it's within the feasible range
+    if (IsValueInRange(customizedLimits.maxRatio_, minRatio, maxRatio)) {
         maxRatio = customizedLimits.maxRatio_;
     }
-    if (!MathHelper::GreatNotEqual(minRatio, customizedLimits.minRatio_) &&
-        !MathHelper::GreatNotEqual(customizedLimits.minRatio_, maxRatio)) {
+
+    // Apply customized min ratio if it's within the feasible range
+    if (IsValueInRange(customizedLimits.minRatio_, minRatio, maxRatio)) {
         minRatio = customizedLimits.minRatio_;
     }
+}
 
-    // recalculate limit size by new ratio
-    double newMaxWidthFloat = static_cast<double>(newLimits.maxHeight_) * maxRatio;
-    uint32_t newMaxWidth = (newMaxWidthFloat > static_cast<double>(UINT32_MAX)) ? UINT32_MAX :
-        std::round(newMaxWidthFloat);
-    newLimits.maxWidth_ = std::min(newMaxWidth, newLimits.maxWidth_);
-
-    double newMinWidthFloat = static_cast<double>(newLimits.minHeight_) * minRatio;
-    uint32_t newMinWidth = (newMinWidthFloat > static_cast<double>(UINT32_MAX)) ? UINT32_MAX :
-        std::round(newMinWidthFloat);
-    newLimits.minWidth_ = std::max(newMinWidth, newLimits.minWidth_);
-
-    double newMaxHeightFloat = MathHelper::NearZero(minRatio) ? UINT32_MAX :
-        static_cast<double>(newLimits.maxWidth_) / minRatio;
-    uint32_t newMaxHeight = (newMaxHeightFloat > static_cast<double>(UINT32_MAX)) ? UINT32_MAX :
-        std::round(newMaxHeightFloat);
-    newLimits.maxHeight_ = std::min(newMaxHeight, newLimits.maxHeight_);
-
-    double newMinHeightFloat = MathHelper::NearZero(maxRatio) ? UINT32_MAX :
-        static_cast<double>(newLimits.minWidth_) / maxRatio;
-    uint32_t newMinHeight = (newMinHeightFloat > static_cast<double>(UINT32_MAX)) ? UINT32_MAX :
-        std::round(newMinHeightFloat);
-    newLimits.minHeight_ = std::max(newMinHeight, newLimits.minHeight_);
+/** @note @window.layout */
+void WindowSceneSessionImpl::RecalculateSizeLimitsWithRatios(WindowLimits& limits,
+                                                             WindowLimits& limitsVP,
+                                                             double maxRatio,
+                                                             double minRatio,
+                                                             PixelUnit pixelUnit)
+{
+    const float vpr = limits.vpRatio_; // limits.vpRatio_ == limitsVP.vpRatio_
+    if (pixelUnit == PixelUnit::VP) {
+        RecalculateLimits(maxRatio, minRatio, limitsVP);
+        RecalculatePxLimitsByVp(limitsVP, limits, vpr);
+    } else {
+        RecalculateLimits(maxRatio, minRatio, limits);
+        RecalculateVpLimitsByPx(limits, limitsVP, vpr);
+    }
 }
 
 /** @note @window.layout */
@@ -1528,18 +1709,30 @@ void WindowSceneSessionImpl::UpdateWindowSizeLimits()
 {
     WindowLimits customizedLimits;
     WindowLimits newLimits;
+    WindowLimits newLimitsVP = WindowLimits::DEFAULT_VP_LIMITS();
     float virtualPixelRatio = 0.0f;
 
-    CalculateNewLimitsByLimits(newLimits, customizedLimits, virtualPixelRatio);
+    CalculateNewLimitsByLimits(newLimits, newLimitsVP, customizedLimits, virtualPixelRatio);
     if (MathHelper::NearZero(virtualPixelRatio)) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "windowId: %{public}u, virtual pixel ratio is zero",
             GetWindowId());
         return;
     }
     newLimits.vpRatio_ = virtualPixelRatio;
-    CalculateNewLimitsByRatio(newLimits, customizedLimits);
+    newLimitsVP.vpRatio_ = virtualPixelRatio;
+    CalculateNewLimitsByRatio(newLimits, newLimitsVP, customizedLimits);
+
+    // When the system window has not been set with 'setWindowLimits',
+    // manually change its minimum width and height limit to 1 px.
+    if (WindowHelper::IsSystemWindowButNotDialog(GetType()) && !userLimitsSet_) {
+        TLOGD(WmsLogTag::WMS_LAYOUT, "Id:%{public}d, set min limits to 1 px, preMinW:%{public}u, preMinH:%{public}u",
+            GetPersistentId(), newLimits.minWidth_, newLimits.minHeight_);
+        newLimits.minWidth_ = 1;
+        newLimits.minHeight_ = 1;
+    }
 
     property_->SetWindowLimits(newLimits);
+    property_->SetWindowLimitsVP(newLimitsVP);
     property_->SetLastLimitsVpr(virtualPixelRatio);
 }
 
@@ -1549,6 +1742,19 @@ void WindowSceneSessionImpl::PreLayoutOnShow(WindowType type, const sptr<Display
     if (uiContent == nullptr) {
         TLOGW(WmsLogTag::WMS_LIFE, "uiContent is null");
         return;
+    }
+    if (type == WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT && info != nullptr) {
+        uint64_t screenId = info->GetScreenId();
+        KeyboardLayoutParams params;
+        property_->GetKeyboardLayoutParamsByScreenId(screenId, params);
+        if (params.isEmpty()) {
+            TLOGE(WmsLogTag::WMS_KEYBOARD, "Update prelayout failed, %{public}" PRIu64, screenId);
+        } else {
+            std::string dispName = info->GetName();
+            Rect newRect = (info->GetWidth() > info->GetHeight() || dispName == COOPERATION_DISPLAY_NAME) ?
+                            params.LandscapeKeyboardRect_ : params.PortraitKeyboardRect_;
+            property_->SetRequestRect(newRect);
+        }
     }
     const auto& requestRect = GetRequestRect();
     TLOGI(WmsLogTag::WMS_LIFE, "name: %{public}s, id: %{public}d, type: %{public}u, requestRect:%{public}s",
@@ -1690,9 +1896,11 @@ sptr<DisplayInfo> WindowSceneSessionImpl::GetDisplayInfo() const
     return display->GetDisplayInfo();
 }
 
-WMError WindowSceneSessionImpl::ShowKeyboard(KeyboardEffectOption effectOption)
+WMError WindowSceneSessionImpl::ShowKeyboard(
+    uint32_t callingWindowId, uint64_t tgtDisplayId, KeyboardEffectOption effectOption)
 {
-    TLOGI(WmsLogTag::WMS_KEYBOARD, "Effect option: %{public}s", effectOption.ToString().c_str());
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "CallingWindowId: %{public}d, effect option: %{public}s, %{public}" PRIu64,
+        callingWindowId, effectOption.ToString().c_str(), tgtDisplayId);
     if (effectOption.viewMode_ >= KeyboardViewMode::VIEW_MODE_END) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "Invalid view mode: %{public}u. Use default mode",
             static_cast<uint32_t>(effectOption.viewMode_));
@@ -1709,6 +1917,8 @@ WMError WindowSceneSessionImpl::ShowKeyboard(KeyboardEffectOption effectOption)
         effectOption.gradientMode_ = KeyboardGradientMode::NONE;
     }
     property_->SetKeyboardEffectOption(effectOption);
+    property_->SetCallingSessionId(callingWindowId);
+    property_->SetDisplayId(tgtDisplayId);
     return Show();
 }
 
@@ -1817,17 +2027,32 @@ WMError WindowSceneSessionImpl::Hide(uint32_t reason, bool withAnimation, bool i
             hasFirstNotifyInteractive_ = false;
         }
     }
-    uint32_t animationFlag = property_->GetAnimationFlag();
-    if (animationFlag == static_cast<uint32_t>(WindowAnimation::CUSTOM)) {
-        animationTransitionController_->AnimationForHidden();
-        RSTransactionAdapter::FlushImplicitTransaction(surfaceNode_);
-    }
+    CustomHideAnimation();
+    
     NotifyWindowStatusChange(GetWindowMode());
     NotifyWindowStatusDidChange(GetWindowMode());
     escKeyEventTriggered_ = false;
     TLOGI(WmsLogTag::WMS_LIFE, "Window hide success [id:%{public}d, type: %{public}d",
         property_->GetPersistentId(), type);
     return res;
+}
+
+void WindowSceneSessionImpl::CustomHideAnimation()
+{
+    uint32_t animationFlag = property_->GetAnimationFlag();
+    if (animationFlag == static_cast<uint32_t>(WindowAnimation::CUSTOM)) {
+        std::vector<sptr<IAnimationTransitionController>> animationTransitionControllers;
+        {
+            std::lock_guard<std::mutex> lockListener(transitionControllerMutex_);
+            animationTransitionControllers = animationTransitionControllers_;
+        }
+        for (auto animationTransitionController : animationTransitionControllers) {
+            if (animationTransitionController != nullptr) {
+                animationTransitionController->AnimationForHidden();
+            }
+        }
+        RSTransactionAdapter::FlushImplicitTransaction(surfaceNode_);
+    }
 }
 
 WMError WindowSceneSessionImpl::NotifyDrawingCompleted()
@@ -2346,9 +2571,12 @@ void WindowSceneSessionImpl::UpdateFloatingWindowSizeBySizeLimits(uint32_t& widt
     }
     // get new limit config with the settings of system and app
     const auto& sizeLimits = property_->GetWindowLimits();
-    // limit minimum size of floating window
-    width = std::max(sizeLimits.minWidth_, width);
-    height = std::max(sizeLimits.minHeight_, height);
+    // limit minimum size of floating (not system type) window
+    if (!WindowHelper::IsSystemWindow(property_->GetWindowType()) ||
+        property_->GetWindowType() == WindowType::WINDOW_TYPE_DIALOG) {
+        width = std::max(sizeLimits.minWidth_, width);
+        height = std::max(sizeLimits.minHeight_, height);
+    }
     width = std::min(sizeLimits.maxWidth_, width);
     height = std::min(sizeLimits.maxHeight_, height);
     if (height == 0) {
@@ -2529,15 +2757,19 @@ WMError WindowSceneSessionImpl::UpdateWindowModeForUITest(int32_t updateMode)
 }
 
 WMError WindowSceneSessionImpl::GetTargetOrientationConfigInfo(Orientation targetOrientation,
-    const std::map<WindowType, SystemBarProperty>& properties, Ace::ViewportConfig& config,
-    std::map<AvoidAreaType, AvoidArea>& avoidAreas)
+    const std::map<WindowType, SystemBarProperty>& targetProperties,
+    const std::map<WindowType, SystemBarProperty>& currentProperties,
+    ViewportConfigAndAvoidArea& targetViewportConfigAndAvoidArea,
+    ViewportConfigAndAvoidArea& currentViewportConfigAndAvoidArea)
 {
     if (IsWindowSessionInvalid()) {
         TLOGE(WmsLogTag::WMS_ROTATION, "Session is invalid");
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
-    std::map<WindowType, SystemBarProperty> pageProperties;
-    GetSystemBarPropertyForPage(properties, pageProperties);
+    std::map<WindowType, SystemBarProperty> targetPageProperties;
+    std::map<WindowType, SystemBarProperty> currentPageProperties;
+    GetSystemBarPropertyForPage(targetProperties, targetPageProperties);
+    GetSystemBarPropertyForPage(currentProperties, currentPageProperties);
     auto hostSession = GetHostSession();
     CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_NULLPTR);
 
@@ -2554,21 +2786,30 @@ WMError WindowSceneSessionImpl::GetTargetOrientationConfigInfo(Orientation targe
     WSError ret;
     if (targetOrientation == Orientation::INVALID) {
         Orientation requestedOrientation = ConvertInvalidOrientation();
-        ret = hostSession->GetTargetOrientationConfigInfo(requestedOrientation, pageProperties);
+        ret = hostSession->GetTargetOrientationConfigInfo(requestedOrientation,
+            targetPageProperties, currentPageProperties);
     } else {
-        ret = hostSession->GetTargetOrientationConfigInfo(targetOrientation, pageProperties);
+        ret = hostSession->GetTargetOrientationConfigInfo(targetOrientation,
+            targetPageProperties, currentPageProperties);
     }
     getTargetInfoCallback_->ResetGetTargetRotationLock();
-    OrientationInfo info = getTargetInfoCallback_->GetTargetOrientationResult(WINDOW_PAGE_ROTATION_TIMEOUT);
-    avoidAreas = info.avoidAreas;
-    config = FillTargetOrientationConfig(info, displayInfo, GetDisplayId());
+    std::pair<OrientationInfo, OrientationInfo> infoResult =
+        getTargetInfoCallback_->GetTargetOrientationResult(WINDOW_PAGE_ROTATION_TIMEOUT);
+    OrientationInfo info = infoResult.first;
+    OrientationInfo currentInfo = infoResult.second;
+    Ace::ViewportConfig config = FillTargetOrientationConfig(info, displayInfo, GetDisplayId());
+    targetViewportConfigAndAvoidArea.config = std::make_shared<Ace::ViewportConfig>(config);
+    targetViewportConfigAndAvoidArea.avoidAreas = info.avoidAreas;
+    Ace::ViewportConfig currentConfig = FillTargetOrientationConfig(currentInfo, displayInfo, GetDisplayId());
+    currentViewportConfigAndAvoidArea.config = std::make_shared<Ace::ViewportConfig>(currentConfig);
+    currentViewportConfigAndAvoidArea.avoidAreas = currentInfo.avoidAreas;
     TLOGI(WmsLogTag::WMS_ROTATION,
         "win:%{public}u, rotate:%{public}d, rect:%{public}s, avoidAreas:%{public}s,%{public}s,%{public}s,%{public}s",
         GetWindowId(), info.rotation, info.rect.ToString().c_str(),
-        avoidAreas[AvoidAreaType::TYPE_SYSTEM].ToString().c_str(),
-        avoidAreas[AvoidAreaType::TYPE_CUTOUT].ToString().c_str(),
-        avoidAreas[AvoidAreaType::TYPE_KEYBOARD].ToString().c_str(),
-        avoidAreas[AvoidAreaType::TYPE_NAVIGATION_INDICATOR].ToString().c_str());
+        info.avoidAreas[AvoidAreaType::TYPE_SYSTEM].ToString().c_str(),
+        info.avoidAreas[AvoidAreaType::TYPE_CUTOUT].ToString().c_str(),
+        info.avoidAreas[AvoidAreaType::TYPE_KEYBOARD].ToString().c_str(),
+        info.avoidAreas[AvoidAreaType::TYPE_NAVIGATION_INDICATOR].ToString().c_str());
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER,
         "GetTargetOrientationConfigInfo: targetOrientation:%u, rotation:%d, rect:%s",
         static_cast<uint32_t>(targetOrientation), info.rotation, info.rect.ToString().c_str());
@@ -2599,11 +2840,11 @@ Ace::ViewportConfig WindowSceneSessionImpl::FillTargetOrientationConfig(
     return config;
 }
 
-WSError WindowSceneSessionImpl::NotifyTargetRotationInfo(OrientationInfo& info)
+WSError WindowSceneSessionImpl::NotifyTargetRotationInfo(OrientationInfo& info, OrientationInfo& cuurentInfo)
 {
     WSError ret = WSError::WS_OK;
     if (getTargetInfoCallback_) {
-        ret = getTargetInfoCallback_->OnUpdateTargetOrientationInfo(info);
+        ret = getTargetInfoCallback_->OnUpdateTargetOrientationInfo(info, cuurentInfo);
     }
     return ret;
 }
@@ -2614,7 +2855,10 @@ WMError WindowSceneSessionImpl::SetAspectRatio(float ratio)
         TLOGE(WmsLogTag::DEFAULT, "Session is invalid");
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
-
+    if (IsAdaptToProportionalScale()) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Window is in compatibility mode, windowId: %{public}u", GetWindowId());
+        return WMError::WM_OK;
+    }
     auto hostSession = GetHostSession();
     if (hostSession == nullptr) {
         WLOGFE("failed, because of nullptr");
@@ -2627,6 +2871,7 @@ WMError WindowSceneSessionImpl::SetAspectRatio(float ratio)
     if (hostSession->SetAspectRatio(ratio) != WSError::WS_OK) {
         return WMError::WM_ERROR_INVALID_PARAM;
     }
+    property_->SetAspectRatio(ratio);
     return WMError::WM_OK;
 }
 
@@ -2634,7 +2879,14 @@ WMError WindowSceneSessionImpl::ResetAspectRatio()
 {
     auto hostSession = GetHostSession();
     CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_NULLPTR);
-    return static_cast<WMError>(hostSession->SetAspectRatio(0.0f));
+    WSError ret = hostSession->SetAspectRatio(0.0f);
+    if (ret != WSError::WS_OK) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed, windowId: %{public}u, ret: %{public}d",
+            GetWindowId(), static_cast<int32_t>(ret));
+        return WMError::WM_ERROR_INVALID_OPERATION;
+    }
+    property_->SetAspectRatio(0.0f);
+    return WMError::WM_OK;
 }
 
 WMError WindowSceneSessionImpl::SetContentAspectRatio(float ratio, bool isPersistent, bool needUpdateRect)
@@ -2648,6 +2900,10 @@ WMError WindowSceneSessionImpl::SetContentAspectRatio(float ratio, bool isPersis
         TLOGE(WmsLogTag::WMS_LAYOUT, "Invalid session, windowId: %{public}u", windowId);
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
+    if (IsAdaptToProportionalScale()) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Window is in compatibility mode, windowId: %{public}u", windowId);
+        return WMError::WM_OK;
+    }
     auto hostSession = GetHostSession();
     CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_NULLPTR);
     if (ratio == MathHelper::INF || ratio == MathHelper::NAG_INF || std::isnan(ratio) || MathHelper::NearZero(ratio)) {
@@ -2660,6 +2916,7 @@ WMError WindowSceneSessionImpl::SetContentAspectRatio(float ratio, bool isPersis
     if (hostSession->SetContentAspectRatio(ratio, isPersistent, needUpdateRect) != WSError::WS_OK) {
         return WMError::WM_ERROR_ILLEGAL_PARAM;
     }
+    property_->SetAspectRatio(ratio);
     return WMError::WM_OK;
 }
 
@@ -2867,6 +3124,26 @@ WMError WindowSceneSessionImpl::GetAvoidAreaByType(AvoidAreaType type, AvoidArea
     return WMError::WM_OK;
 }
 
+WMError WindowSceneSessionImpl::GetAvoidAreaByTypeIgnoringVisibility(AvoidAreaType type,
+    AvoidArea& avoidArea, const Rect& rect)
+{
+    if (IsWindowSessionInvalid()) {
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    if (type == AvoidAreaType::TYPE_KEYBOARD) {
+        return WMError::WM_ERROR_ILLEGAL_PARAM;
+    }
+    auto hostSession = GetHostSession();
+    CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_SYSTEM_ABNORMALLY);
+    WSRect sessionRect = {
+        rect.posX_, rect.posY_, static_cast<int32_t>(rect.width_), static_cast<int32_t>(rect.height_)
+    };
+    avoidArea = hostSession->GetAvoidAreaByTypeIgnoringVisibility(type, sessionRect);
+    TLOGI(WmsLogTag::WMS_IMMS, "win [%{public}u %{public}s] type %{public}d area %{public}s",
+          GetWindowId(), GetWindowName().c_str(), type, avoidArea.ToString().c_str());
+    return WMError::WM_OK;
+}
+
 WMError WindowSceneSessionImpl::NotifyWindowNeedAvoid(bool status)
 {
     TLOGD(WmsLogTag::WMS_IMMS, "win %{public}u status %{public}d",
@@ -3035,10 +3312,12 @@ bool WindowSceneSessionImpl::IsLayoutFullScreen() const
     }
     WindowType winType = property_->GetWindowType();
     if (WindowHelper::IsMainWindow(winType)) {
-        return (GetWindowMode() == WindowMode::WINDOW_MODE_FULLSCREEN && isIgnoreSafeArea_);
+        return (GetWindowMode() == WindowMode::WINDOW_MODE_FULLSCREEN &&
+            (IsPcOrPadFreeMultiWindowMode() ? enableImmersiveMode_.load() : isIgnoreSafeArea_));
     }
     if (WindowHelper::IsSubWindow(winType)) {
-        return (isIgnoreSafeAreaNeedNotify_ && isIgnoreSafeArea_);
+        return IsPcOrPadFreeMultiWindowMode() ? enableImmersiveMode_.load() :
+            (isIgnoreSafeAreaNeedNotify_ && isIgnoreSafeArea_);
     }
     return false;
 }
@@ -3133,10 +3412,12 @@ WMError WindowSceneSessionImpl::SetSpecificBarProperty(WindowType type, const Sy
         return WMError::WM_OK;
     }
     setSameSystembarPropertyCnt_ = 0;
-    TLOGI(WmsLogTag::WMS_IMMS, "win [%{public}u %{public}s] type %{public}u "
-        "%{public}u %{public}x %{public}x %{public}u %{public}u",
-        GetWindowId(), GetWindowName().c_str(), static_cast<uint32_t>(type), property.enable_,
-        property.backgroundColor_, property.contentColor_, property.enableAnimation_, property.settingFlag_);
+    if (!(GetSystemBarPropertyByType(type) == property)) {
+        TLOGI(WmsLogTag::WMS_IMMS, "win [%{public}u %{public}s] type %{public}u "
+            "%{public}u %{public}x %{public}x %{public}u %{public}u",
+            GetWindowId(), GetWindowName().c_str(), static_cast<uint32_t>(type), property.enable_,
+            property.backgroundColor_, property.contentColor_, property.enableAnimation_, property.settingFlag_);
+    }
 
     isSystembarPropertiesSet_ = true;
     property_->SetSystemBarProperty(type, property);
@@ -3160,25 +3441,22 @@ WMError WindowSceneSessionImpl::UpdateSystemBarProperties(
         auto property = GetSystemBarPropertyByType(systemBarType);
         property.enable_ = systemBarPropertyFlag.enableFlag ?
             systemBarProperties.at(systemBarType).enable_ : property.enable_;
+        property.settingFlag_ |= systemBarPropertyFlag.enableFlag ?
+            SystemBarSettingFlag::ENABLE_SETTING : SystemBarSettingFlag::DEFAULT_SETTING;
         property.backgroundColor_ = systemBarPropertyFlag.backgroundColorFlag ?
             systemBarProperties.at(systemBarType).backgroundColor_ : property.backgroundColor_;
         property.contentColor_ = systemBarPropertyFlag.contentColorFlag ?
             systemBarProperties.at(systemBarType).contentColor_ : property.contentColor_;
+        property.settingFlag_ |=
+            (systemBarPropertyFlag.backgroundColorFlag || systemBarPropertyFlag.contentColorFlag) ?
+            SystemBarSettingFlag::COLOR_SETTING : SystemBarSettingFlag::DEFAULT_SETTING;
         property.enableAnimation_ = systemBarPropertyFlag.enableAnimationFlag ?
             systemBarProperties.at(systemBarType).enableAnimation_ : property.enableAnimation_;
 
-        if (systemBarPropertyFlag.enableFlag) {
-            property.settingFlag_ |= SystemBarSettingFlag::ENABLE_SETTING;
-        }
-        if (systemBarPropertyFlag.backgroundColorFlag || systemBarPropertyFlag.contentColorFlag) {
-            property.settingFlag_ |= SystemBarSettingFlag::COLOR_SETTING;
-        }
-        if (systemBarPropertyFlag.enableFlag || systemBarPropertyFlag.backgroundColorFlag ||
-            systemBarPropertyFlag.contentColorFlag || systemBarPropertyFlag.enableAnimationFlag) {
-            auto err = SetSystemBarProperty(systemBarType, property);
-            if (err != WMError::WM_OK) {
-                return err;
-            }
+        auto ret = UpdateSystemBarPropertyForPage(systemBarType, property, systemBarPropertyFlag);
+        if (ret != WMError::WM_OK) {
+            TLOGE(WmsLogTag::WMS_IMMS, "set failed");
+            return ret;
         }
     }
     SystemBarProperty statusProperty = GetSystemBarPropertyByType(WindowType::WINDOW_TYPE_STATUS_BAR);
@@ -3186,6 +3464,34 @@ WMError WindowSceneSessionImpl::UpdateSystemBarProperties(
         GetSystemBarPropertyByType(WindowType::WINDOW_TYPE_NAVIGATION_INDICATOR);
     MobileAppInPadLayoutFullScreenChange(statusProperty.enable_, navigationIndicatorPorperty.enable_);
     return WMError::WM_OK;
+}
+
+WMError WindowSceneSessionImpl::UpdateSystemBarPropertyForPage(WindowType type,
+    const SystemBarProperty& systemBarProperty, const SystemBarPropertyFlag& systemBarPropertyFlag)
+{
+    bool isUsedPageEnabled = false;
+    {
+        std::lock_guard<std::mutex> lock(systemBarPropertyForPageMapMutex_);
+        auto iter = systemBarPropertyForPageMap_.find(type);
+        if (iter != systemBarPropertyForPageMap_.end() && iter->second.has_value()) {
+            auto& prop = *iter->second;
+            prop.enable_ =  systemBarPropertyFlag.enableFlag ? systemBarProperty.enable_ : prop.enable_;
+            prop.backgroundColor_ =  systemBarPropertyFlag.backgroundColorFlag ?
+                systemBarProperty.backgroundColor_ : prop.backgroundColor_;
+            prop.contentColor_ =  systemBarPropertyFlag.contentColorFlag ?
+                systemBarProperty.contentColor_ : prop.contentColor_;
+            prop.enableAnimation_ =  systemBarPropertyFlag.enableAnimationFlag ?
+                systemBarProperty.enableAnimation_ : prop.enableAnimation_;
+            prop.settingFlag_ |=  systemBarProperty.settingFlag_;
+            isUsedPageEnabled = true;
+        }
+    }
+    auto ret = SetSystemBarProperty(type,
+        isUsedPageEnabled ? systemBarPropertyForPageMap_[type].value() : systemBarProperty);
+    if (ret == WMError::WM_OK) {
+        property_->SetSystemBarProperty(type, systemBarProperty);
+    }
+    return ret;
 }
 
 void WindowSceneSessionImpl::MobileAppInPadLayoutFullScreenChange(bool statusBarEnable, bool navigationEnable)
@@ -3246,6 +3552,10 @@ WMError WindowSceneSessionImpl::SetSystemBarPropertyForPage(WindowType type, std
         return WMError::WM_DO_NOTHING;
     }
     if (property == std::nullopt) {
+        {
+            std::lock_guard<std::mutex> lock(systemBarPropertyForPageMapMutex_);
+            systemBarPropertyForPageMap_[type] = std::nullopt;
+        }
         TLOGI(WmsLogTag::WMS_IMMS, "win %{public}u property is nullptr use main window prop", GetWindowId());
         return NotifySpecificWindowSessionProperty(type, GetSystemBarPropertyByType(type));
     }
@@ -3254,6 +3564,10 @@ WMError WindowSceneSessionImpl::SetSystemBarPropertyForPage(WindowType type, std
         GetWindowId(), GetWindowName().c_str(), static_cast<uint32_t>(type),
         property->enable_, property->backgroundColor_,
         property->contentColor_, property->enableAnimation_, property->settingFlag_);
+    {
+        std::lock_guard<std::mutex> lock(systemBarPropertyForPageMapMutex_);
+        systemBarPropertyForPageMap_[type] = property;
+    }
     auto lastProperty = GetSystemBarPropertyByType(type);
     property_->SetSystemBarProperty(type, property.value());
     auto ret = NotifySpecificWindowSessionProperty(type, property.value());
@@ -3443,6 +3757,26 @@ WMError WindowSceneSessionImpl::RecoverForCompatibleMode()
     return WMError::WM_OK;
 }
 
+WMError WindowSceneSessionImpl::SwitchCompatibleMode(CompatibleStyleMode styleMode)
+{
+    if (IsWindowSessionInvalid()) {
+        TLOGE(WmsLogTag::WMS_LAYOUT_PC, "session is invalid");
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    if (!WindowHelper::IsMainWindow(GetType())) {
+        TLOGE(WmsLogTag::WMS_LAYOUT_PC, "switch compatible style fail, not main");
+        return WMError::WM_ERROR_INVALID_CALLING;
+    }
+
+    SessionEventParam param;
+    param.compatibleStyleMode = static_cast<uint32_t>(styleMode);
+
+    auto hostSession = GetHostSession();
+    CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_NULLPTR);
+    hostSession->OnSessionEvent(SessionEvent::EVENT_SWITCH_COMPATIBLE_MODE, param);
+    return WMError::WM_OK;
+}
+
 WMError WindowSceneSessionImpl::Maximize()
 {
     TLOGI(WmsLogTag::WMS_LAYOUT_PC, "id: %{public}d", GetPersistentId());
@@ -3459,8 +3793,52 @@ WMError WindowSceneSessionImpl::Maximize()
 
 WMError WindowSceneSessionImpl::Maximize(MaximizePresentation presentation)
 {
+    return Maximize(presentation, WaterfallResidentState::CANCEL);
+}
+
+bool WindowSceneSessionImpl::CheckWaterfallResidentState(WaterfallResidentState state) const
+{
+    if (WindowHelper::IsSubWindow(GetType())) {
+        return state == WaterfallResidentState::UNCHANGED || state == WaterfallResidentState::CANCEL;
+    }
+    return true;
+}
+
+void WindowSceneSessionImpl::ApplyMaximizePresentation(MaximizePresentation presentation)
+{
+    titleHoverShowEnabled_ = true;
+    dockHoverShowEnabled_ = true;
+    switch (presentation) {
+        case MaximizePresentation::ENTER_IMMERSIVE:
+            enableImmersiveMode_ = true;
+            break;
+        case MaximizePresentation::EXIT_IMMERSIVE:
+            enableImmersiveMode_ = false;
+            break;
+        case MaximizePresentation::ENTER_IMMERSIVE_DISABLE_TITLE_AND_DOCK_HOVER:
+            enableImmersiveMode_ = true;
+            titleHoverShowEnabled_ = false;
+            dockHoverShowEnabled_ = false;
+            break;
+        case MaximizePresentation::FOLLOW_APP_IMMERSIVE_SETTING:
+            break;
+        default:
+            TLOGE(WmsLogTag::WMS_LAYOUT_PC,
+                  "Invalid presentation. windowId: %{public}u, presentation: %{public}u",
+                  GetWindowId(), static_cast<uint32_t>(presentation));
+            break;
+    }
+}
+
+WMError WindowSceneSessionImpl::Maximize(MaximizePresentation presentation, WaterfallResidentState state)
+{
     if (IsWindowSessionInvalid()) {
         return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    if (!CheckWaterfallResidentState(state)) {
+        TLOGE(WmsLogTag::WMS_LAYOUT_PC, "Invalid waterfallResidentState. windowId: %{public}u, state: %{public}u",
+              GetWindowId(), static_cast<uint32_t>(state));
+        return WMError::WM_ERROR_INVALID_CALLING;
     }
     if (!WindowHelper::IsMainWindow(GetType())) {
         if (IsSubWindowMaximizeSupported()) {
@@ -3478,33 +3856,18 @@ WMError WindowSceneSessionImpl::Maximize(MaximizePresentation presentation)
         TLOGW(WmsLogTag::WMS_LAYOUT_PC, "The device is not supported");
         return WMError::WM_OK;
     }
-    titleHoverShowEnabled_ = true;
-    dockHoverShowEnabled_ = true;
-    switch (presentation) {
-        case MaximizePresentation::ENTER_IMMERSIVE:
-            enableImmersiveMode_ = true;
-            break;
-        case MaximizePresentation::EXIT_IMMERSIVE:
-            enableImmersiveMode_ = false;
-            break;
-        case MaximizePresentation::ENTER_IMMERSIVE_DISABLE_TITLE_AND_DOCK_HOVER:
-            enableImmersiveMode_ = true;
-            titleHoverShowEnabled_ = false;
-            dockHoverShowEnabled_ = false;
-            break;
-        case MaximizePresentation::FOLLOW_APP_IMMERSIVE_SETTING:
-            break;
-    }
+    ApplyMaximizePresentation(presentation);
     UpdateIsShowDecorInFreeMultiWindow(true);
     property_->SetIsLayoutFullScreen(enableImmersiveMode_);
     auto hostSession = GetHostSession();
     CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_NULLPTR);
     hostSession->OnLayoutFullScreenChange(enableImmersiveMode_);
     hostSession->OnTitleAndDockHoverShowChange(titleHoverShowEnabled_, dockHoverShowEnabled_);
-    SetLayoutFullScreenByApiVersion(enableImmersiveMode_);
     TLOGI(WmsLogTag::WMS_LAYOUT_PC, "present: %{public}d, enableImmersiveMode_:%{public}d!",
         presentation, enableImmersiveMode_.load());
-    hostSession->OnSessionEvent(SessionEvent::EVENT_MAXIMIZE);
+    SessionEventParam param;
+    param.waterfallResidentState = static_cast<uint32_t>(state);
+    hostSession->OnSessionEvent(SessionEvent::EVENT_MAXIMIZE, param);
     return SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
 }
 
@@ -3639,13 +4002,13 @@ WMError WindowSceneSessionImpl::Restore()
         TLOGE(WmsLogTag::WMS_LAYOUT_PC, "This is not PC or PcAppInPad, not supported");
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
     }
-    if (property_->GetIsAppSupportPhoneInPc()) {
-        TLOGE(WmsLogTag::WMS_LAYOUT_PC, "This is PhoneAppSupportOnPc, not supported");
-        return WMError::WM_ERROR_INVALID_CALLING;
-    }
     auto hostSession = GetHostSession();
     CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_SYSTEM_ABNORMALLY);
-    hostSession->OnRestoreMainWindow();
+    WSError ret = hostSession->OnRestoreMainWindow();
+    if (ret != WSError::WS_OK) {
+        TLOGE(WmsLogTag::WMS_LAYOUT_PC, "OnRestoreMainWindow result is: %{public}d", static_cast<int32_t>(ret));
+        return WMError::WM_ERROR_INVALID_CALLING;
+    }
     return WMError::WM_OK;
 }
 
@@ -3901,6 +4264,19 @@ WMError WindowSceneSessionImpl::SetImageForRecent(uint32_t imgResourceId, ImageF
     return SingletonContainer::Get<WindowAdapter>().SetImageForRecent(imgResourceId, imageFit, persistentId);
 }
 
+WMError WindowSceneSessionImpl::SetImageForRecentPixelMap(const std::shared_ptr<Media::PixelMap>& pixelMap,
+    ImageFit imageFit)
+{
+    int32_t persistentId = GetPersistentId();
+    return SingletonContainer::Get<WindowAdapter>().SetImageForRecentPixelMap(pixelMap, imageFit, persistentId);
+}
+
+WMError WindowSceneSessionImpl::RemoveImageForRecent()
+{
+    int32_t persistentId = GetPersistentId();
+    return SingletonContainer::Get<WindowAdapter>().RemoveImageForRecent(persistentId);
+}
+
 /** @note @window.drag */
 void WindowSceneSessionImpl::StartMove()
 {
@@ -3974,8 +4350,11 @@ bool WindowSceneSessionImpl::CheckCanMoveWindowTypeByDevice()
 
 bool WindowSceneSessionImpl::CheckIsPcAppInPadFullScreenOnMobileWindowMode()
 {
+    auto mode = property_->GetWindowMode();
     if (property_->GetIsPcAppInPad() &&
-        property_->GetWindowMode() == WindowMode::WINDOW_MODE_FULLSCREEN &&
+        (mode == WindowMode::WINDOW_MODE_FULLSCREEN ||
+         mode == WindowMode::WINDOW_MODE_SPLIT_PRIMARY ||
+         mode == WindowMode::WINDOW_MODE_SPLIT_SECONDARY) &&
         !IsFreeMultiWindowMode()) {
         return true;
     }
@@ -4792,8 +5171,9 @@ WMError WindowSceneSessionImpl::GetWindowCornerRadius(float& cornerRadius)
     if (IsWindowSessionInvalid()) {
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
-    if (!IsPcOrFreeMultiWindowCapabilityEnabled()) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "This is not PC or Pad, not supported.");
+    if (!windowSystemConfig_.IsPcWindow() && !windowSystemConfig_.IsPadWindow() &&
+            !windowSystemConfig_.IsPhoneWindow()) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "This is not PC, pad or phone, not supported.");
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
     }
     if (!WindowHelper::IsFloatOrSubWindow(GetType())) {
@@ -4805,7 +5185,7 @@ WMError WindowSceneSessionImpl::GetWindowCornerRadius(float& cornerRadius)
     if (MathHelper::LessNotEqual(cornerRadius, 0.0f)) {
         // Invalid corner radius means app has not set corner radius of the window, return the default corner radius
         TLOGI(WmsLogTag::WMS_ANIMATION, "System config radius: %{public}f, property radius: %{public}f, id: %{public}d",
-              windowSystemConfig_.defaultCornerRadius_, cornerRadius, GetPersistentId());
+            windowSystemConfig_.defaultCornerRadius_, cornerRadius, GetPersistentId());
         cornerRadius = MathHelper::LessNotEqual(windowSystemConfig_.defaultCornerRadius_, 0.0f) ?
             0.0f : windowSystemConfig_.defaultCornerRadius_;
     }
@@ -5231,9 +5611,16 @@ WMError WindowSceneSessionImpl::RegisterAnimationTransitionController(
         TLOGE(WmsLogTag::WMS_SYSTEM, "listener is nullptr");
         return WMError::WM_ERROR_NULLPTR;
     }
-    animationTransitionController_ = listener;
+    {
+        std::lock_guard<std::mutex> lockListener(transitionControllerMutex_);
+        if (std::find(animationTransitionControllers_.begin(), animationTransitionControllers_.end(), listener) ==
+            animationTransitionControllers_.end()) {
+            animationTransitionControllers_.push_back(listener);
+        }
+    }
+
     wptr<WindowSessionProperty> propertyWeak(property_);
-    wptr<IAnimationTransitionController> animationTransitionControllerWeak(animationTransitionController_);
+    wptr<IAnimationTransitionController> animationTransitionControllerWeak(listener);
 
     if (auto uiContent = GetUIContentSharedPtr()) {
         uiContent->SetNextFrameLayoutCallback([propertyWeak, animationTransitionControllerWeak]() {
@@ -5245,7 +5632,7 @@ WMError WindowSceneSessionImpl::RegisterAnimationTransitionController(
             }
             uint32_t animationFlag = property->GetAnimationFlag();
             if (animationFlag == static_cast<uint32_t>(WindowAnimation::CUSTOM)) {
-                // CustomAnimation is enabled when animationTransitionController_ exists
+                // CustomAnimation is enabled when animationTransitionController exists
                 animationTransitionController->AnimationForShown();
             }
             TLOGI(WmsLogTag::WMS_SYSTEM, "AnimationForShown excute sucess %{public}d!", property->GetPersistentId());
@@ -5287,10 +5674,10 @@ void WindowSceneSessionImpl::AdjustWindowAnimationFlag(bool withAnimation)
     // use custom animation when transitionController exists; else use default animation
     WindowType winType = property_->GetWindowType();
     bool isAppWindow = WindowHelper::IsAppWindow(winType);
-    if (withAnimation && !isAppWindow && animationTransitionController_) {
+    if (withAnimation && !isAppWindow && !animationTransitionControllers_.empty()) {
         // use custom animation
         property_->SetAnimationFlag(static_cast<uint32_t>(WindowAnimation::CUSTOM));
-    } else if ((isAppWindow && enableDefaultAnimation_) || (withAnimation && !animationTransitionController_)) {
+    } else if ((isAppWindow && enableDefaultAnimation_) || (withAnimation && animationTransitionControllers_.empty())) {
         // use default animation
         property_->SetAnimationFlag(static_cast<uint32_t>(WindowAnimation::DEFAULT));
     } else {
@@ -5386,7 +5773,7 @@ WMError WindowSceneSessionImpl::SetKeyboardTouchHotAreas(const KeyboardTouchHotA
     std::vector<Rect> lastTouchHotAreas;
     property_->GetTouchHotAreas(lastTouchHotAreas);
     KeyboardTouchHotAreas lastKeyboardTouchHotAreas = property_->GetKeyboardTouchHotAreas();
-    if (IsLandscape()) {
+    if (IsLandscape(hotAreas.displayId_)) {
         property_->SetTouchHotAreas(hotAreas.landscapeKeyboardHotAreas_);
     } else {
         property_->SetTouchHotAreas(hotAreas.portraitKeyboardHotAreas_);
@@ -5407,16 +5794,22 @@ WmErrorCode WindowSceneSessionImpl::KeepKeyboardOnFocus(bool keepKeyboardFlag)
     return WmErrorCode::WM_OK;
 }
 
-WMError WindowSceneSessionImpl::SetCallingWindow(uint32_t callingSessionId)
+WMError WindowSceneSessionImpl::ChangeCallingWindowId(uint32_t callingSessionId)
 {
     if (IsWindowSessionInvalid()) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "session is invalid!");
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
-    if (callingSessionId != property_->GetCallingSessionId()) {
-        TLOGI(WmsLogTag::WMS_KEYBOARD, "from %{public}d to: %{public}d",
-            property_->GetCallingSessionId(), callingSessionId);
+    WindowType type = GetType();
+    uint32_t curCallingSessionId = property_->GetCallingSessionId();
+    if (type != WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT || callingSessionId == curCallingSessionId ||
+        state_ != WindowState::STATE_SHOWN) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "set calling window id failed, type: %{public}d, newId: %{public}u,"
+            " state: %{public}d", type, callingSessionId, state_);
+        return WMError::WM_ERROR_INVALID_OPERATION;
     }
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "id: %{public}d, curId: %{public}u, newId: %{public}u",
+        property_->GetPersistentId(), curCallingSessionId, callingSessionId);
     if (auto hostSession = GetHostSession()) {
         hostSession->SetCallingSessionId(callingSessionId);
     }
@@ -5511,6 +5904,14 @@ bool WindowSceneSessionImpl::ShouldSkipSupportWindowModeCheck(uint32_t windowMod
     bool isAvailableDevice =
         (windowSystemConfig_.IsPhoneWindow() || windowSystemConfig_.IsPadWindow()) && !IsFreeMultiWindowMode();
     if (isAvailableDevice && isMultiWindowMode) {
+        return true;
+    }
+
+    // padMode to FreeMultiWindowMode, the compatible mode application supports MODE_FLOATING and MODE_FULLSCREEN.
+    bool isCompatibleWindow = mode == WindowMode::WINDOW_MODE_FLOATING ||
+                              mode == WindowMode::WINDOW_MODE_FULLSCREEN;
+    bool isDragScale = property_->IsAdaptToDragScale();
+    if (IsFreeMultiWindowMode() && isCompatibleWindow && isDragScale) {
         return true;
     }
     return false;
@@ -5693,6 +6094,7 @@ WSError WindowSceneSessionImpl::SwitchFreeMultiWindow(bool enable)
         return WSError::WS_ERROR_REPEAT_OPERATION;
     }
     NotifySwitchFreeMultiWindow(enable);
+    NotifyFreeWindowModeChange(enable);
     // Switch process finish, update system config
     SetFreeMultiWindowMode(enable);
     if (enable) {
@@ -5864,21 +6266,28 @@ WMError WindowSceneSessionImpl::NotifyPrepareClosePiPWindow()
     return WMError::WM_OK;
 }
 
-WMError WindowSceneSessionImpl::GetWindowLimits(WindowLimits& windowLimits)
+WMError WindowSceneSessionImpl::GetWindowLimits(WindowLimits& windowLimits, bool getVirtualPixel)
 {
     if (IsWindowSessionInvalid()) {
-        WLOGFE("session is invalid");
+        TLOGE(WmsLogTag::WMS_LAYOUT, "session is invalid");
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
-    const auto& customizedLimits = property_->GetWindowLimits();
+    WindowLimits customizedLimits;
+    if (getVirtualPixel) {
+        customizedLimits = property_->GetWindowLimitsVP();
+    } else {
+        customizedLimits = property_->GetWindowLimits();
+    }
     windowLimits.minWidth_ = customizedLimits.minWidth_;
     windowLimits.minHeight_ = customizedLimits.minHeight_;
     windowLimits.maxWidth_ = customizedLimits.maxWidth_;
     windowLimits.maxHeight_ = customizedLimits.maxHeight_;
     windowLimits.vpRatio_ = customizedLimits.vpRatio_;
-    TLOGI(WmsLogTag::WMS_LAYOUT, "Id:%{public}u, minWidth:%{public}u, minHeight:%{public}u, "
-        "maxWidth:%{public}u, maxHeight:%{public}u, vpRatio:%{public}f", GetWindowId(), windowLimits.minWidth_,
-        windowLimits.minHeight_, windowLimits.maxWidth_, windowLimits.maxHeight_, windowLimits.vpRatio_);
+    windowLimits.pixelUnit_ = customizedLimits.pixelUnit_;
+    TLOGI(WmsLogTag::WMS_LAYOUT, "Id:%{public}u, minW:%{public}u, minH:%{public}u, "
+        "maxW:%{public}u, maxH:%{public}u, vpRatio:%{public}f, pixelUnit:%{public}u", GetWindowId(),
+        windowLimits.minWidth_, windowLimits.minHeight_, windowLimits.maxWidth_, windowLimits.maxHeight_,
+        windowLimits.vpRatio_, windowLimits.pixelUnit_);
     return WMError::WM_OK;
 }
 
@@ -5898,6 +6307,9 @@ void WindowSceneSessionImpl::UpdateNewSize()
                 GetWindowId());
             return;
         }
+    }
+    if (GetType() == WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT) {
+        return;
     }
 
     uint32_t width = windowRect.width_;
@@ -5931,9 +6343,10 @@ void WindowSceneSessionImpl::UpdateNewSize()
 
 WMError WindowSceneSessionImpl::SetWindowLimits(WindowLimits& windowLimits, bool isForcible)
 {
-    TLOGI(WmsLogTag::WMS_LAYOUT, "Id:%{public}u, minWidth:%{public}u, minHeight:%{public}u, "
-        "maxWidth:%{public}u, maxHeight:%{public}u, isForcible:%{public}u", GetWindowId(), windowLimits.minWidth_,
-        windowLimits.minHeight_, windowLimits.maxWidth_, windowLimits.maxHeight_, isForcible);
+    TLOGI(WmsLogTag::WMS_LAYOUT, "Id:%{public}u, minW:%{public}u, minH:%{public}u, "
+        "maxW:%{public}u, maxH:%{public}u, pixelUnit:%{public}u, isForcible:%{public}u", GetWindowId(),
+        windowLimits.minWidth_, windowLimits.minHeight_, windowLimits.maxWidth_, windowLimits.maxHeight_,
+        windowLimits.pixelUnit_, isForcible);
     if (IsWindowSessionInvalid()) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "session is invalid");
         return WMError::WM_ERROR_INVALID_WINDOW;
@@ -5948,17 +6361,26 @@ WMError WindowSceneSessionImpl::SetWindowLimits(WindowLimits& windowLimits, bool
         return WMError::WM_ERROR_INVALID_CALLING;
     }
 
-    const auto& customizedLimits = property_->GetWindowLimits();
+    WindowLimits customizedLimits;
+    if (windowLimits.pixelUnit_ == PixelUnit::VP) {
+        customizedLimits = property_->GetWindowLimitsVP();
+        forceLimits_ = false;
+    } else {
+        customizedLimits = property_->GetWindowLimits();
+        forceLimits_ = isForcible;
+    }
+    userLimitsSet_ = true;
+
     uint32_t minWidth = windowLimits.minWidth_ ? windowLimits.minWidth_ : customizedLimits.minWidth_;
     uint32_t minHeight = windowLimits.minHeight_ ? windowLimits.minHeight_ : customizedLimits.minHeight_;
     uint32_t maxWidth = windowLimits.maxWidth_ ? windowLimits.maxWidth_ : customizedLimits.maxWidth_;
     uint32_t maxHeight = windowLimits.maxHeight_ ? windowLimits.maxHeight_ : customizedLimits.maxHeight_;
 
     property_->SetUserWindowLimits({
-        maxWidth, maxHeight, minWidth, minHeight, customizedLimits.maxRatio_, customizedLimits.minRatio_
+        maxWidth, maxHeight, minWidth, minHeight, customizedLimits.maxRatio_, customizedLimits.minRatio_,
+        customizedLimits.vpRatio_, windowLimits.pixelUnit_
     });
-    forceLimits_ = isForcible;
-    userLimitsSet_ = true;
+
     UpdateWindowSizeLimits();
     WMError ret = UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_LIMITS);
     if (ret != WMError::WM_OK) {
@@ -5967,20 +6389,26 @@ WMError WindowSceneSessionImpl::SetWindowLimits(WindowLimits& windowLimits, bool
     }
     UpdateNewSize();
 
-    fillWindowLimits(windowLimits);
+    FillWindowLimits(windowLimits, windowLimits.pixelUnit_);
     return WMError::WM_OK;
 }
 
-void WindowSceneSessionImpl::fillWindowLimits(WindowLimits& windowLimits)
+void WindowSceneSessionImpl::FillWindowLimits(WindowLimits& windowLimits, PixelUnit pixelUnit)
 {
-    const auto& newLimits = property_->GetWindowLimits();
+    WindowLimits newLimits;
+    if (pixelUnit == PixelUnit::VP) {
+        newLimits = property_->GetWindowLimitsVP();
+    } else {
+        newLimits = property_->GetWindowLimits();
+    }
     windowLimits.minWidth_ = newLimits.minWidth_;
     windowLimits.minHeight_ = newLimits.minHeight_;
     windowLimits.maxWidth_ = newLimits.maxWidth_;
     windowLimits.maxHeight_ = newLimits.maxHeight_;
-    WLOGFI("success! Id:%{public}u, minWidth:%{public}u, minHeight:%{public}u, "
-        "maxWidth:%{public}u, maxHeight:%{public}u", GetWindowId(), windowLimits.minWidth_,
-        windowLimits.minHeight_, windowLimits.maxWidth_, windowLimits.maxHeight_);
+    windowLimits.pixelUnit_ = newLimits.pixelUnit_;
+    TLOGI(WmsLogTag::WMS_LAYOUT, "success! Id:%{public}u, minW:%{public}u, minH:%{public}u, "
+        "maxW:%{public}u, maxH:%{public}u, pixelUnit:%{public}u", GetWindowId(), windowLimits.minWidth_,
+        windowLimits.minHeight_, windowLimits.maxWidth_, windowLimits.maxHeight_, windowLimits.pixelUnit_);
 }
 
 WSError WindowSceneSessionImpl::NotifyDialogStateChange(bool isForeground)
@@ -6030,8 +6458,13 @@ WMError WindowSceneSessionImpl::SetDefaultDensityEnabled(bool enabled)
         return WMError::WM_ERROR_INVALID_CALLING;
     }
 
-    if (defaultDensityEnabledGlobalConfig_ == enabled) {
+    if (IsStageDefaultDensityEnabled() == enabled) {
         TLOGI(WmsLogTag::WMS_ATTRIBUTE, "defaultDensityEnabledGlobalConfig not change");
+        return WMError::WM_OK;
+    }
+
+    if (property_->IsAdaptToSimulationScale()) {
+        TLOGI(WmsLogTag::WMS_COMPAT, "compat mode not use default density");
         return WMError::WM_OK;
     }
 
@@ -6039,7 +6472,7 @@ WMError WindowSceneSessionImpl::SetDefaultDensityEnabled(bool enabled)
         hostSession->OnDefaultDensityEnabled(enabled);
     }
 
-    defaultDensityEnabledGlobalConfig_ = enabled;
+    defaultDensityEnabledStageConfig_.store(enabled);
     SetDefaultDensityEnabledValue(enabled);
 
     std::shared_lock<std::shared_mutex> lock(windowSessionMutex_);
@@ -6049,8 +6482,9 @@ WMError WindowSceneSessionImpl::SetDefaultDensityEnabled(bool enabled)
             TLOGE(WmsLogTag::WMS_ATTRIBUTE, "window is nullptr");
             continue;
         }
-        TLOGD(WmsLogTag::WMS_ATTRIBUTE, "Id=%{public}d UpdateDensity", window->GetWindowId());
-        window->SetDefaultDensityEnabledValue(enabled);
+        TLOGD(WmsLogTag::WMS_ATTRIBUTE, "Id=%{public}u set=%{public}u",
+            window->GetWindowId(), window->IsStageDefaultDensityEnabled());
+        window->SetDefaultDensityEnabledValue(window->IsStageDefaultDensityEnabled());
         window->UpdateDensity();
     }
     return WMError::WM_OK;
@@ -6172,7 +6606,8 @@ WMError WindowSceneSessionImpl::SetFollowParentMultiScreenPolicy(bool enabled)
         TLOGE(WmsLogTag::WMS_SUB, "This is PcAppInpad, not Suppored");
         return WMError::WM_OK;
     }
-    if (!IsPcOrPadFreeMultiWindowMode()) {
+    if ((GetTargetAPIVersion() >= API_VERSION_23 && !IsPhonePadOrPcWindow()) ||
+        (GetTargetAPIVersion() < API_VERSION_23 && !IsPcOrPadFreeMultiWindowMode())) {
         TLOGE(WmsLogTag::WMS_SUB, "device not support");
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
     }
@@ -6206,14 +6641,29 @@ void WindowSceneSessionImpl::UpdateDensity()
 
 void WindowSceneSessionImpl::UpdateDensityInner(const sptr<DisplayInfo>& info)
 {
-    if (!userLimitsSet_) {
+    if (property_->GetUserWindowLimits().pixelUnit_ == PixelUnit::VP) {
         UpdateWindowSizeLimits();
         UpdateNewSize();
-        WMError ret = UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_LIMITS);
+    } else {
+        WindowLimits limitsPx = property_->GetWindowLimits();
+        WindowLimits limitsVp = WindowLimits::DEFAULT_VP_LIMITS();
+        float vpr = 1.0f;
+        WMError ret = WindowSessionImpl::GetVirtualPixelRatio(vpr);
         if (ret != WMError::WM_OK) {
-            WLOGFE("update window proeprty failed! id: %{public}u.", GetWindowId());
+            TLOGE(WmsLogTag::DEFAULT, "Id:%{public}d, get vpr failed", GetPersistentId());
             return;
         }
+        RecalculateVpLimitsByPx(limitsPx, limitsVp, vpr);
+        limitsPx.vpRatio_ = vpr;
+        limitsVp.vpRatio_ = vpr;
+        property_->SetWindowLimits(limitsPx);
+        property_->SetWindowLimitsVP(limitsVp);
+        property_->SetLastLimitsVpr(vpr);
+    }
+    WMError ret = UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_LIMITS);
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "update window property failed! id: %{public}u.", GetWindowId());
+        return;
     }
 
     NotifyDisplayInfoChange(info);
@@ -6376,14 +6826,17 @@ void WindowSceneSessionImpl::NotifyDisplayInfoChange(const sptr<DisplayInfo>& in
     SingletonContainer::Get<WindowManager>().NotifyDisplayInfoChange(token, displayId, density, orientation);
 }
 
-bool WindowSceneSessionImpl::IsLandscape()
+bool WindowSceneSessionImpl::IsLandscape(uint64_t displayId)
 {
     int32_t displayWidth = 0;
     int32_t displayHeight = 0;
-    auto display = SingletonContainer::Get<DisplayManager>().GetDisplayById(property_->GetDisplayId());
+    std::string dispName = "UNKNOWN";
+    displayId = (displayId == DISPLAY_ID_INVALID) ? property_->GetDisplayId() : displayId;
+    auto display = SingletonContainer::Get<DisplayManager>().GetDisplayById(displayId);
     if (display != nullptr) {
         displayWidth = display->GetWidth();
         displayHeight = display->GetHeight();
+        dispName = display->GetName();
     } else {
         auto defaultDisplayInfo = DisplayManager::GetInstance().GetDefaultDisplay();
         if (defaultDisplayInfo != nullptr) {
@@ -6392,7 +6845,7 @@ bool WindowSceneSessionImpl::IsLandscape()
         }
     }
     bool isLandscape = displayWidth > displayHeight;
-    if (displayWidth == displayHeight) {
+    if (displayWidth == displayHeight && display != nullptr) {
         sptr<DisplayInfo> displayInfo = display->GetDisplayInfo();
         if (displayInfo == nullptr) {
             TLOGE(WmsLogTag::DMS, "displayInfo is nullptr");
@@ -6405,12 +6858,15 @@ bool WindowSceneSessionImpl::IsLandscape()
         isLandscape = (orientation == DisplayOrientation::LANDSCAPE ||
             orientation == DisplayOrientation::LANDSCAPE_INVERTED);
     }
+    isLandscape = isLandscape || (dispName == COOPERATION_DISPLAY_NAME);
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "c-displayInfo: %{public}" PRIu64 ", %{public}d|%{public}d|%{public}d, %{public}s",
+        displayId, displayWidth, displayHeight, isLandscape, dispName.c_str());
     return isLandscape;
 }
 
 WMError WindowSceneSessionImpl::MoveAndResizeKeyboard(const KeyboardLayoutParams& params)
 {
-    bool isLandscape = IsLandscape();
+    bool isLandscape = IsLandscape(params.displayId_);
     Rect newRect = isLandscape ? params.LandscapeKeyboardRect_ : params.PortraitKeyboardRect_;
     property_->SetRequestRect(newRect);
     TLOGI(WmsLogTag::WMS_KEYBOARD, "Id: %{public}d, newRect: %{public}s, isLandscape: %{public}d",
@@ -6423,11 +6879,12 @@ WMError WindowSceneSessionImpl::AdjustKeyboardLayout(const KeyboardLayoutParams 
     TLOGI(WmsLogTag::WMS_KEYBOARD, "g: %{public}u, "
         "LAvoid: %{public}d, PAvoid: %{public}d, "
         "LRect: %{public}s, PRect: %{public}s, "
-        "LPRect: %{public}s, PPRect: %{public}s",
+        "LPRect: %{public}s, PPRect: %{public}s, dispId: %{public}" PRIu64,
         static_cast<uint32_t>(params.gravity_), params.landscapeAvoidHeight_, params.portraitAvoidHeight_,
         params.LandscapeKeyboardRect_.ToString().c_str(), params.PortraitKeyboardRect_.ToString().c_str(),
-        params.LandscapePanelRect_.ToString().c_str(), params.PortraitPanelRect_.ToString().c_str());
+        params.LandscapePanelRect_.ToString().c_str(), params.PortraitPanelRect_.ToString().c_str(), params.displayId_);
     property_->SetKeyboardLayoutParams(params);
+    property_->AddKeyboardLayoutParams(params.displayId_, params);
     auto ret = MoveAndResizeKeyboard(params);
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "keyboard move and resize failed");
@@ -6437,6 +6894,19 @@ WMError WindowSceneSessionImpl::AdjustKeyboardLayout(const KeyboardLayoutParams 
         return static_cast<WMError>(hostSession->AdjustKeyboardLayout(params));
     }
     return WMError::WM_OK;
+}
+
+void WindowSceneSessionImpl::WindowScreenListener::OnDisconnect(ScreenId screenId)
+{
+    std::shared_lock<std::shared_mutex> lock(windowSessionMutex_);
+    for (const auto& [_, windPair] : windowSessionMap_) {
+        if (windPair.second->GetType() == WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT) {
+            auto& window = windPair.second;
+            window->GetProperty()->ClearCachedKeyboardParamsOnScreenDisconnected(screenId);
+            TLOGI(WmsLogTag::WMS_KEYBOARD, "Clear cached keyboardParams: %{public}d, dispId: %{public}" PRIu64,
+                window->GetProperty()->GetPersistentId(), screenId);
+        }
+    }
 }
 
 WMError WindowSceneSessionImpl::SetImmersiveModeEnabledState(bool enable)
@@ -6458,12 +6928,6 @@ WMError WindowSceneSessionImpl::SetImmersiveModeEnabledState(bool enable)
 
     enableImmersiveMode_ = enable;
     hostSession->OnLayoutFullScreenChange(enableImmersiveMode_);
-    AAFwk::Want want;
-    want.SetParam(Extension::IMMERSIVE_MODE_ENABLED, enable);
-    if (auto uiContent = GetUIContentSharedPtr()) {
-        uiContent->SendUIExtProprty(static_cast<uint32_t>(Extension::Businesscode::SYNC_HOST_IMMERSIVE_MODE_ENABLED),
-            want, static_cast<uint8_t>(SubSystemId::WM_UIEXT));
-    }
     WindowMode mode = GetWindowMode();
     if (!windowSystemConfig_.IsPcWindow() || mode == WindowMode::WINDOW_MODE_FULLSCREEN) {
         return SetLayoutFullScreen(enableImmersiveMode_);
@@ -6806,8 +7270,35 @@ WMError WindowSceneSessionImpl::OnContainerModalEvent(const std::string& eventNa
     } else if (eventName == COMPATIBLE_RECOVER_WINDOW_EVENT) {
         RecoverForCompatibleMode();
         return WMError::WM_OK;
+    }  else if (eventName == NAME_LANDSCAPE_18_9_CLICK) {
+        SwitchCompatibleMode(CompatibleStyleMode::LANDSCAPE_18_9);
+        return WMError::WM_OK;
+    } else if (eventName == NAME_LANDSCAPE_1_1_CLICK) {
+        SwitchCompatibleMode(CompatibleStyleMode::LANDSCAPE_1_1);
+        return WMError::WM_OK;
+    } else if (eventName == NAME_LANDSCAPE_2_3_CLICK) {
+        SwitchCompatibleMode(CompatibleStyleMode::LANDSCAPE_2_3);
+        return WMError::WM_OK;
+    } else if (eventName == NAME_DEFAULT_LANDSCAPE_CLICK) {
+        SwitchCompatibleMode(CompatibleStyleMode::LANDSCAPE_DEFAULT);
+        return WMError::WM_OK;
+    } else if (eventName == NAME_LANDSCAPE_SPLIT_CLICK) {
+        SwitchCompatibleMode(CompatibleStyleMode::LANDSCAPE_SPLIT);
+        return WMError::WM_OK;
+    } else if (eventName == EVENT_NAME_HOVER) {
+        std::string bundleName = property_->GetSessionInfo().bundleName_;
+        ReportHoverMaximizeMenu(bundleName, value);
+        return WMError::WM_OK;
     }
     return WMError::WM_DO_NOTHING;
+}
+
+void WindowSceneSessionImpl::ReportHoverMaximizeMenu(const std::string& bundleName, const std::string& hoverType)
+{
+    HiSysEventWrite(SCENE_BOARD_UE_DOMAIN, HOVER_MAXIMIZE_MENU,
+        OHOS::HiviewDFX::HiSysEvent::EventType::BEHAVIOR,
+        "BUNDLENAME", bundleName,
+        "HOVERTYPE", hoverType);
 }
 
 bool WindowSceneSessionImpl::IsSystemDensityChanged(const sptr<DisplayInfo>& displayInfo)
@@ -6911,6 +7402,7 @@ WMError WindowSceneSessionImpl::SetFollowParentWindowLayoutEnabled(bool isFollow
         return WMError::WM_ERROR_INVALID_SESSION;
     }
     WSError ret = GetHostSession()->SetFollowParentWindowLayoutEnabled(isFollow);
+    TLOGI(WmsLogTag::WMS_SUB, "id:%{public}d, isFollow:%{public}d", GetPersistentId(), isFollow);
     if (ret == WSError::WS_ERROR_DEVICE_NOT_SUPPORT) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "windowId: %{public}u, device not support", GetWindowId());
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
@@ -6988,7 +7480,7 @@ WMError WindowSceneSessionImpl::SetCustomDensity(float density, bool applyToSubW
         TLOGI(WmsLogTag::WMS_ATTRIBUTE, "winId=%{public}u set density not change", GetWindowId());
         return WMError::WM_OK;
     }
-    defaultDensityEnabledGlobalConfig_ = false;
+    defaultDensityEnabledStageConfig_.store(false);
     SetDefaultDensityEnabledValue(false);
     customDensity_ = density;
     UpdateDensity();
@@ -7101,6 +7593,46 @@ WMError WindowSceneSessionImpl::GetWindowPropertyInfo(WindowPropertyInfo& window
     return WMError::WM_OK;
 }
 
+WMError WindowSceneSessionImpl::SetRotationLocked(bool locked)
+{
+    if (IsWindowSessionInvalid()) {
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    if (!windowSystemConfig_.IsPcWindow() && !windowSystemConfig_.IsPadWindow() &&
+        !windowSystemConfig_.IsPhoneWindow()) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "window is not pc, pad or phone, not supported.");
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+    if (!(WindowHelper::IsSystemWindow(GetType()) && !WindowHelper::IsWindowInApp(GetType()))) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "is not system window.");
+        return WMError::WM_ERROR_INVALID_WINDOW_TYPE;
+    }
+ 
+    TLOGI(WmsLogTag::WMS_ROTATION, "set id %{public}u rotation lock %{public}d.", GetWindowId(), locked);
+    property_->SetRotationLocked(locked);
+    return UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_ROTATION_LOCK_CHANGE);
+}
+ 
+WMError WindowSceneSessionImpl::GetRotationLocked(bool& locked)
+{
+    if (IsWindowSessionInvalid()) {
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    if (!windowSystemConfig_.IsPcWindow() && !windowSystemConfig_.IsPadWindow() &&
+        !windowSystemConfig_.IsPhoneWindow()) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "window is not pc, pad or phone, not supported.");
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+    if (!(WindowHelper::IsSystemWindow(GetType()) && !WindowHelper::IsWindowInApp(GetType()))) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "is not system window.");
+        return WMError::WM_ERROR_INVALID_WINDOW_TYPE;
+    }
+ 
+    locked = property_->GetRotationLocked();
+    TLOGI(WmsLogTag::WMS_ROTATION, "get id %{public}u rotation lock %{public}d.", GetWindowId(), locked);
+    return WMError::WM_OK;
+}
+
 WMError WindowSceneSessionImpl::SetHookTargetElementInfo(const AppExecFwk::ElementName& elementName)
 {
     auto context = GetContext();
@@ -7205,6 +7737,115 @@ WSError WindowSceneSessionImpl::CloseSpecificScene()
         window->Close();
     }, __func__);
     return WSError::WS_OK;
+}
+
+/*
+ * Window Event
+ */
+WMError WindowSceneSessionImpl::LockCursor(int32_t windowId, bool isCursorFollowMovement)
+{
+    if (IsWindowSessionInvalid()) {
+        TLOGE(WmsLogTag::WMS_EVENT, "session is invalid");
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    std::vector<int32_t> parameters;
+    parameters.emplace_back(LOCK_CURSOR_LENGTH);
+    parameters.emplace_back(windowId);
+    parameters.emplace_back(static_cast<int32_t>(isCursorFollowMovement));
+    auto hostSession = GetHostSession();
+    CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_INVALID_WINDOW);
+    return hostSession->SendCommonEvent(static_cast<int32_t>(CommonEventCommand::LOCK_CURSOR), parameters);
+}
+
+WMError WindowSceneSessionImpl::UnlockCursor(int32_t windowId)
+{
+    if (IsWindowSessionInvalid()) {
+        TLOGE(WmsLogTag::WMS_EVENT, "session is invalid");
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    std::vector<int32_t> parameters;
+    parameters.emplace_back(UNLOCK_CURSOR_LENGTH);
+    parameters.emplace_back(windowId);
+    auto hostSession = GetHostSession();
+    CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_INVALID_WINDOW);
+    return hostSession->SendCommonEvent(static_cast<int32_t>(CommonEventCommand::UNLOCK_CURSOR), parameters);
+}
+
+WMError WindowSceneSessionImpl::SetReceiveDragEventEnabled(bool enabled)
+{
+    if (IsWindowSessionInvalid()) {
+        TLOGE(WmsLogTag::WMS_EVENT, "session is invalid");
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    std::vector<int32_t> parameters;
+    parameters.emplace_back(SET_RECEIVE_DRAG_EVENT_LENGTH);
+    parameters.emplace_back(static_cast<int32_t>(enabled));
+    auto hostSession = GetHostSession();
+    CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_INVALID_WINDOW);
+    auto result = hostSession->SendCommonEvent(static_cast<int32_t>(CommonEventCommand::SET_RECEIVE_DRAG_EVENT),
+        parameters);
+    if (result == WMError::WM_OK) {
+        isReceiveDragEventEnable_ = enabled;
+    }
+    return result;
+}
+
+bool WindowSceneSessionImpl::IsReceiveDragEventEnabled()
+{
+    return isReceiveDragEventEnable_;
+}
+
+bool WindowSceneSessionImpl::IsHitHotAreas(std::shared_ptr<MMI::PointerEvent>& pointerEvent)
+	
+{
+    std::shared_ptr<Ace::UIContent> uiContent = GetUIContentSharedPtr();
+    if (!IsPcOrPadFreeMultiWindowMode()) {
+        return false;
+    }
+    if (uiContent == nullptr) {
+        TLOGE(WmsLogTag::WMS_DECOR, "uiContent is null, windowId: %{public}u", GetWindowId());
+        return false;
+    }
+    Rect windowRect = property_->GetWindowRect();
+    MMI::PointerEvent::PointerItem pointerItem;
+    bool isValidPointItem = pointerEvent->GetPointerItem(pointerEvent->GetPointerId(), pointerItem);
+    
+    int32_t width = windowRect.width_;
+    int32_t height = windowRect.height_;
+    int32_t posX = windowRect.posX_;
+    int32_t posY = windowRect.posY_;
+    float vpr = WindowSessionImpl::GetVirtualPixelRatio();
+    float scaleX = compatScaleX_;
+    float scaleY = compatScaleY_;
+    float outsideArea = HOTZONE_TOUCH * vpr * scaleX;
+    float insideArea = WINDOW_FRAME_WIDTH * vpr * scaleX;
+ 
+    bool isHitTopHotArea = pointerItem.GetDisplayX() > posX - outsideArea * scaleX &&
+        pointerItem.GetDisplayX() < posX + (width + outsideArea) * scaleX &&
+        pointerItem.GetDisplayY() > posY - outsideArea * scaleY &&
+        pointerItem.GetDisplayY() < posY + (insideArea + outsideArea) * scaleY;
+ 
+    bool isHitLeftHotArea = pointerItem.GetDisplayX() > posX - outsideArea * scaleX &&
+        pointerItem.GetDisplayX() < posX + (insideArea + outsideArea) * scaleX &&
+        pointerItem.GetDisplayY() > posY - outsideArea * scaleY &&
+        pointerItem.GetDisplayY() < posY + (height + outsideArea) * scaleY;
+ 
+    bool isHitRightHotArea = pointerItem.GetDisplayX() > posX + (width - insideArea) * scaleX &&
+        pointerItem.GetDisplayX() < posX + (width + outsideArea) * scaleX &&
+        pointerItem.GetDisplayY() > posY - outsideArea * scaleY &&
+        pointerItem.GetDisplayY() < posY + (height + outsideArea) * scaleY;
+    
+    bool isHitBottomHotArea = pointerItem.GetDisplayX() > posX - outsideArea * scaleX &&
+        pointerItem.GetDisplayX() < posX + (width + outsideArea) * scaleX &&
+        pointerItem.GetDisplayY() > posY + (height - insideArea) * scaleY &&
+        pointerItem.GetDisplayY() < posY + (height + outsideArea) * scaleY;
+ 
+    bool isHitHotAreas = isHitTopHotArea || isHitLeftHotArea || isHitRightHotArea || isHitBottomHotArea;
+    if (isValidPointItem && isHitHotAreas) {
+        TLOGI(WmsLogTag::WMS_DECOR, "hitHotAreas success");
+        return true;
+    }
+    return false;
 }
 } // namespace Rosen
 } // namespace OHOS

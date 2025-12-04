@@ -14,7 +14,7 @@
       "subsystem": "window",
       "syscap": [
         "SystemCapability.WindowManager.WindowManager.Core",
-        "SystemCapability.Window.SessionManager"
+        "SystemCapability.Window.SessionManager = false"
       ],
       "features": [
         "window_manager_use_sceneboard",
@@ -32,7 +32,9 @@
         "window_manager_feature_cam_mode",
         "window_manager_feature_multi_usr",
         "window_manager_feature_screenless",
-        "window_manager_feature_asbng_path"
+        "window_manager_feature_asbng_path",
+        "window_manager_feature_support_dsoftbus",
+        "window_manager_feature_support_dmsfwk"
       ],
       "adapted_system_type": [ "standard" ],
       "rom": "8000KB",
@@ -129,7 +131,6 @@
             "//foundation/window/window_manager/wm:libpip_ndk"
           ],
           "service_group": [
-            "//foundation/window/window_manager/product:libdms_ext",
             "//foundation/window/window_manager/sa_profile:wms_sa_profile",
             "//foundation/window/window_manager/dmserver:libdms",
             "//foundation/window/window_manager/wmserver:libwms"
@@ -511,6 +512,16 @@
               ],
               "header_base": "//foundation/window/window_manager/interfaces/innerkits/wm"
             }
+          },
+          {
+            "type": "so",
+            "name": "//foundation/window/window_manager/interfaces/kits/ani/window_animation:ani_window_animation_utils",
+            "header": {
+              "header_files": [
+                "wm_animation_common.h"
+              ],
+              "header_base": "//foundation/window/window_manager/interfaces/innerkits/wm"
+            }
           }
         ],
         "test": [
@@ -523,8 +534,7 @@
           "//foundation/window/window_manager/wmserver:test",
           "//foundation/window/window_manager/test:test",
           "//foundation/window/window_manager/extension/window_extension:test",
-          "//foundation/window/window_manager/window_scene:test",
-          "//foundation/window/window_manager/product:test"
+          "//foundation/window/window_manager/window_scene:test"
         ]
       }
     }

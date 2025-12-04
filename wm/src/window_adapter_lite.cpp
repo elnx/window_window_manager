@@ -68,28 +68,25 @@ WindowAdapterLite::WindowAdapterLite(const int32_t userId) : userId_(userId) {}
 
 WindowAdapterLite& WindowAdapterLite::GetInstance()
 {
-    static sptr<WindowAdapterLite> instance = new WindowAdapterLite();
+    static auto instance = sptr<WindowAdapterLite>::MakeSptr();
     return *instance;
 }
 
-sptr<WindowAdapterLite> WindowAdapterLite::GetInstance(const int32_t userId)
+WindowAdapterLite& WindowAdapterLite::GetInstance(const int32_t userId)
 {
-    sptr<WindowAdapterLite> instance = nullptr;
-
     if (userId <= INVALID_USER_ID) {
-        instance = &WindowAdapterLite::GetInstance();
-        return instance;
+        return GetInstance();
     }
     // multi-instance mode
     std::lock_guard<std::mutex> lock(windowAdapterLiteMapMutex_);
     auto iter = windowAdapterLiteMap_.find(userId);
-    if (iter != windowAdapterLiteMap_.end()) {
-        return iter->second;
+    if (iter != windowAdapterLiteMap_.end() && iter->second) {
+        return *iter->second;
     }
-    TLOGI(WmsLogTag::WMS_MULTI_USER, "create new instance userId: %{public}d", userId);
-    instance = new WindowAdapterLite(userId);
+    auto instance = sptr<WindowAdapterLite>::MakeSptr(userId);
     windowAdapterLiteMap_.insert({ userId, instance });
-    return instance;
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "get new instance, userId: %{public}d", userId);
+    return *windowAdapterLiteMap_[userId];
 }
 
 WMError WindowAdapterLite::RegisterWindowManagerAgent(WindowManagerAgentType type,
@@ -171,13 +168,21 @@ WMError WindowAdapterLite::GetVisibilityWindowInfo(std::vector<sptr<WindowVisibi
     return wmsProxy->GetVisibilityWindowInfo(infos);
 }
 
+WMError WindowAdapterLite::UpdateScreenLockStatusForApp(const std::string& bundleName, bool isRelease)
+{
+    INIT_PROXY_CHECK_RETURN(WMError::WM_DO_NOTHING);
+    auto wmsProxy = GetWindowManagerServiceProxy();
+    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_DO_NOTHING);
+    return wmsProxy->UpdateScreenLockStatusForApp(bundleName, isRelease);
+}
+
 bool WindowAdapterLite::InitSSMProxy()
 {
     std::lock_guard<std::mutex> lock(mutex_);
     if (isProxyValid_) {
         return true;
     }
-    windowManagerServiceProxy_ = SessionManagerLite::GetInstance(userId_)->GetSceneSessionManagerLiteProxy();
+    windowManagerServiceProxy_ = SessionManagerLite::GetInstance(userId_).GetSceneSessionManagerLiteProxy();
     if (!windowManagerServiceProxy_) {
         TLOGE(WmsLogTag::WMS_SCB, "windowManagerServiceProxy_ is null");
         return false;
@@ -195,7 +200,7 @@ bool WindowAdapterLite::InitSSMProxy()
     // U0 system user needs to subscribe OnUserSwitch event
     int32_t clientUserId = GetUserIdByUid(getuid());
     if (clientUserId == SYSTEM_USERID && !isRegisteredUserSwitchListener_) {
-        SessionManagerLite::GetInstance(userId_)->RegisterUserSwitchListener([weakThis = wptr(this)] {
+        SessionManagerLite::GetInstance(userId_).RegisterUserSwitchListener([weakThis = wptr(this)] {
             auto windowAdapter = weakThis.promote();
             if (!windowAdapter) {
                 TLOGE(WmsLogTag::WMS_SCB, "window adapter is null");
@@ -242,8 +247,8 @@ void WMSDeathRecipient::OnRemoteDied(const wptr<IRemoteObject>& wptrDeath)
         return;
     }
     TLOGI(WmsLogTag::WMS_SCB, "wms lite OnRemoteDied");
-    WindowAdapterLite::GetInstance(userId_)->ClearWindowAdapter();
-    SessionManagerLite::GetInstance(userId_)->ClearSessionManagerProxy();
+    WindowAdapterLite::GetInstance(userId_).ClearWindowAdapter();
+    SessionManagerLite::GetInstance(userId_).ClearSessionManagerProxy();
 }
 
 void WindowAdapterLite::GetFocusWindowInfo(FocusChangeInfo& focusInfo, DisplayId displayId)
@@ -278,6 +283,26 @@ WMError WindowAdapterLite::GetMainWindowInfos(int32_t topNum, std::vector<MainWi
     auto wmsProxy = GetWindowManagerServiceProxy();
     CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
     return wmsProxy->GetMainWindowInfos(topNum, topNInfo);
+}
+
+WMError WindowAdapterLite::GetMainWindowInfoByToken(const sptr<IRemoteObject>& abilityToken,
+    MainWindowInfo& windowInfo)
+{
+    INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
+    TLOGD(WmsLogTag::WMS_MAIN, "get main window info by token");
+
+    auto wmsProxy = GetWindowManagerServiceProxy();
+    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
+    return wmsProxy->GetMainWindowInfoByToken(abilityToken, windowInfo);
+}
+
+WMError WindowAdapterLite::UpdateAnimationSpeedWithPid(pid_t pid, float speed)
+{
+    INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
+    TLOGD(WmsLogTag::WMS_ANIMATION, "update animation speed with pid");
+    auto wmsProxy = GetWindowManagerServiceProxy();
+    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
+    return wmsProxy->UpdateAnimationSpeedWithPid(pid, speed);
 }
 
 WMError WindowAdapterLite::GetCallingWindowInfo(CallingWindowInfo& callingWindowInfo)
@@ -334,13 +359,13 @@ WMError WindowAdapterLite::RaiseWindowToTop(int32_t persistentId)
 WMError WindowAdapterLite::RegisterWMSConnectionChangedListener(const WMSConnectionChangedCallbackFunc& callbackFunc)
 {
     TLOGD(WmsLogTag::WMS_MULTI_USER, "register listener");
-    return SessionManagerLite::GetInstance(userId_)->RegisterWMSConnectionChangedListener(callbackFunc);
+    return SessionManagerLite::GetInstance(userId_).RegisterWMSConnectionChangedListener(callbackFunc);
 }
 
 WMError WindowAdapterLite::UnregisterWMSConnectionChangedListener()
 {
     TLOGD(WmsLogTag::WMS_MULTI_USER, "unregister wms connection changed listener");
-    return SessionManagerLite::GetInstance(userId_)->UnregisterWMSConnectionChangedListener();
+    return SessionManagerLite::GetInstance(userId_).UnregisterWMSConnectionChangedListener();
 }
 
 WMError WindowAdapterLite::GetWindowStyleType(WindowStyleType& windowStyleType)
@@ -399,6 +424,46 @@ WMError WindowAdapterLite::GetAccessibilityWindowInfo(std::vector<sptr<Accessibi
     return wmsProxy->GetAccessibilityWindowInfo(infos);
 }
 
+WMError WindowAdapterLite::SetGlobalDragResizeType(DragResizeType dragResizeType)
+{
+    INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
+    auto wmsProxy = GetWindowManagerServiceProxy();
+    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
+    return wmsProxy->SetGlobalDragResizeType(dragResizeType);
+}
+
+WMError WindowAdapterLite::GetGlobalDragResizeType(DragResizeType& dragResizeType)
+{
+    INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
+    auto wmsProxy = GetWindowManagerServiceProxy();
+    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
+    return wmsProxy->GetGlobalDragResizeType(dragResizeType);
+}
+
+WMError WindowAdapterLite::SetAppDragResizeType(const std::string& bundleName, DragResizeType dragResizeType)
+{
+    INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
+    auto wmsProxy = GetWindowManagerServiceProxy();
+    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
+    return wmsProxy->SetAppDragResizeType(bundleName, dragResizeType);
+}
+
+WMError WindowAdapterLite::GetAppDragResizeType(const std::string& bundleName, DragResizeType& dragResizeType)
+{
+    INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
+    auto wmsProxy = GetWindowManagerServiceProxy();
+    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
+    return wmsProxy->GetAppDragResizeType(bundleName, dragResizeType);
+}
+
+WMError WindowAdapterLite::SetAppKeyFramePolicy(const std::string& bundleName, const KeyFramePolicy& keyFramePolicy)
+{
+    INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
+    auto wmsProxy = GetWindowManagerServiceProxy();
+    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
+    return wmsProxy->SetAppKeyFramePolicy(bundleName, keyFramePolicy);
+}
+
 WMError WindowAdapterLite::ListWindowInfo(const WindowInfoOption& windowInfoOption,
     std::vector<sptr<WindowInfo>>& infos)
 {
@@ -415,5 +480,15 @@ WMError WindowAdapterLite::SendPointerEventForHover(const std::shared_ptr<MMI::P
     CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
     return static_cast<WMError>(wmsProxy->SendPointerEventForHover(pointerEvent));
 }
+
+WMError WindowAdapterLite::GetDisplayIdByWindowId(const std::vector<uint64_t>& windowIds,
+    std::unordered_map<uint64_t, DisplayId>& windowDisplayIdMap)
+{
+    INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
+    auto wmsProxy = GetWindowManagerServiceProxy();
+    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
+    return wmsProxy->GetDisplayIdByWindowId(windowIds, windowDisplayIdMap);
+}
+
 } // namespace Rosen
 } // namespace OHOS

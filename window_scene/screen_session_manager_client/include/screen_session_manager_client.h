@@ -66,15 +66,16 @@ public:
     uint32_t GetCurvedCompressionArea();
     ScreenProperty GetPhyScreenProperty(ScreenId screenId);
     void SetScreenPrivacyState(bool hasPrivate);
-    void SetPrivacyStateByDisplayId(DisplayId id, bool hasPrivate);
-    void SetScreenPrivacyWindowList(DisplayId id, std::vector<std::string> privacyWindowList);
+    void SetPrivacyStateByDisplayId(std::unordered_map<DisplayId, bool>& privacyBundleDisplayId);
+    void SetScreenPrivacyWindowList(std::unordered_map<DisplayId, std::vector<std::string>>& privacyBundleList);
     void NotifyDisplayChangeInfoChanged(const sptr<DisplayChangeInfo>& info);
     void OnDisplayStateChanged(DisplayId defaultDisplayId, sptr<DisplayInfo> displayInfo,
         const std::map<DisplayId, sptr<DisplayInfo>>& displayInfoMap, DisplayStateChangeType type) override;
     void OnScreenshot(DisplayId displayId) override;
     void OnImmersiveStateChanged(ScreenId screenId, bool& immersive) override;
     void OnGetSurfaceNodeIdsFromMissionIdsChanged(std::vector<uint64_t>& missionIds,
-        std::vector<uint64_t>& surfaceNodeIds, bool isBlackList = false) override;
+        std::vector<uint64_t>& surfaceNodeIds, const std::vector<uint32_t>& needWindowTypeList = {},
+        bool isNeedForceCheck = false) override;
     void OnSetSurfaceNodeIdsChanged(DisplayId displayId, const std::vector<uint64_t>& surfaceNodeIds) override;
     void OnVirtualScreenDisconnected(DisplayId displayId) override;
     void OnUpdateFoldDisplayMode(FoldDisplayMode displayMode) override;
@@ -125,21 +126,24 @@ public:
     void NotifyExtendScreenDestroyFinish();
     void NotifyScreenMaskAppear();
     void NotifySwitchUserAnimationFinish(const std::string& description);
+    void NotifySwitchUserAnimationFinishByWindow();
     void RegisterSwitchUserAnimationNotification(const std::string& description);
     void OnAnimationFinish() override;
+    void SetInternalClipToBounds(ScreenId screenId, bool clipToBounds) override;
     DMError SetPrimaryDisplaySystemDpi(float dpi);
     void FreezeScreen(ScreenId screenId, bool isFreeze);
     std::shared_ptr<Media::PixelMap> GetScreenSnapshotWithAllWindows(ScreenId screenId, float scaleX, float scaleY,
         bool isNeedCheckDrmAndSurfaceLock);
     void OnScreenPropertyChanged(ScreenId screenId, float rotation, RRect bounds);
-    void OnFoldPropertyChanged(ScreenId screenId, const ScreenProperty& property, ScreenPropertyChangeReason reason,
-        FoldDisplayMode displayMode) override;
+    bool OnFoldPropertyChange(ScreenId screenId, const ScreenProperty& property,
+        ScreenPropertyChangeReason reason, FoldDisplayMode displayMode, ScreenProperty& midProperty) override;
 
     /*
      * RS Client Multi Instance
      */
     std::shared_ptr<RSUIDirector> GetRSUIDirector(ScreenId screenId);
     std::shared_ptr<RSUIContext> GetRSUIContext(ScreenId screenId);
+    bool GetSupportsFocus(DisplayId displayId);
 
 protected:
     ScreenSessionManagerClient() = default;
@@ -157,7 +161,7 @@ private:
         const ScreenProperty& property, ScreenPropertyChangeReason reason) override;
     void OnPowerStatusChanged(DisplayPowerEvent event, EventStatus status,
         PowerStateChangeReason reason) override;
-    void OnSensorRotationChanged(ScreenId screenId, float sensorRotation) override;
+    void OnSensorRotationChanged(ScreenId screenId, float sensorRotation, bool isSwitchUser) override;
     void OnHoverStatusChanged(ScreenId screenId, int32_t hoverStatus, bool needRotate = true) override;
     void OnScreenOrientationChanged(ScreenId screenId, float screenOrientation) override;
     void OnScreenRotationLockedChanged(ScreenId screenId, bool isLocked) override;
@@ -180,12 +184,7 @@ private:
     sptr<ScreenSession> CreateTempScreenSession(
         ScreenId screenId, ScreenId rsId, const std::shared_ptr<RSDisplayNode>& displayNode);
 
-    void HandleKeyboardOnPropertyChange(sptr<ScreenSession>& screenSession, int32_t height);
-    void HandleKeyboardOffPropertyChange(sptr<ScreenSession>& screenSession);
-    void HandleSystemKeyboardOnPropertyChange(sptr<ScreenSession>& screenSession, SuperFoldStatus currentStatus,
-        bool isKeyboardOn, int32_t validHeight);
-    void HandleSystemKeyboardOffPropertyChange(sptr<ScreenSession>& screenSession, SuperFoldStatus currentStatus,
-        bool isKeyboardOn);
+    void UpdateWidthAndHeight(const sptr<ScreenSession>& screenSession, const RRect* bounds, ScreenId screenId);
 
     mutable std::mutex screenSessionMapMutex_;
     std::map<ScreenId, sptr<ScreenSession>> screenSessionMap_;

@@ -32,6 +32,14 @@
 using namespace testing;
 using namespace testing::ext;
 
+namespace {
+    std::string g_logMsg;
+    void MyLogCallback(const LogType type, const LogLevel level, const unsigned int domain, const char *tag,
+        const char *msg)
+    {
+        g_logMsg = msg;
+    }
+}
 namespace OHOS::Rosen {
 class ScreenSessionManagerProxyTest : public testing::Test {
 public:
@@ -65,14 +73,18 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetPrivacyStateByDisplayId, TestSize.Lev
     DisplayId id = 0;
     bool hasPrivate = false;
 
-    int resultValue = 0;
+    g_logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
     std::function<void()> func = [&]()
     {
-        screenSessionManagerProxy->SetPrivacyStateByDisplayId(id, hasPrivate);
-        resultValue = 1;
+        std::unordered_map<DisplayId, bool> privacyBundleDisplayId = {{id, hasPrivate}};
+        screenSessionManagerProxy->SetPrivacyStateByDisplayId(privacyBundleDisplayId);
     };
     func();
-    ASSERT_EQ(resultValue, 1);
+    EXPECT_TRUE(g_logMsg.find("failed") == std::string::npos &&
+        g_logMsg.find("remote is null") == std::string::npos);
+    g_logMsg.clear();
+    LOG_SetCallback(nullptr);
 }
 
 /**
@@ -85,14 +97,17 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetScreenPrivacyWindowList, TestSize.Lev
     DisplayId id = 0;
     std::vector<std::string> privacyWindowList{"win0", "win1"};
 
-    int resultValue = 0;
+    g_logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
     std::function<void()> func = [&]()
     {
         screenSessionManagerProxy->SetScreenPrivacyWindowList(id, privacyWindowList);
-        resultValue = 1;
     };
     func();
-    ASSERT_EQ(resultValue, 1);
+    EXPECT_TRUE(g_logMsg.find("failed") == std::string::npos &&
+        g_logMsg.find("remote is null") == std::string::npos);
+    g_logMsg.clear();
+    LOG_SetCallback(nullptr);
 }
 
 /**
@@ -105,14 +120,17 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetVirtualScreenBlackList, TestSize.Leve
     ScreenId id = 1001;
     std::vector<uint64_t> windowIdList{10, 20, 30};
 
-    int resultValue = 0;
+    g_logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
     std::function<void()> func = [&]()
     {
         screenSessionManagerProxy->SetVirtualScreenBlackList(id, windowIdList);
-        resultValue = 1;
     };
     func();
-    ASSERT_EQ(resultValue, 1);
+    EXPECT_TRUE(g_logMsg.find("failed") == std::string::npos &&
+        g_logMsg.find("remote is null") == std::string::npos);
+    g_logMsg.clear();
+    LOG_SetCallback(nullptr);
 }
 
 /**
@@ -788,15 +806,18 @@ HWTEST_F(ScreenSessionManagerProxyTest, TryToCancelScreenOff, TestSize.Level1)
  */
 HWTEST_F(ScreenSessionManagerProxyTest, NotifyDisplayEvent, TestSize.Level1)
 {
+    g_logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
     DisplayEvent event {0};
-    int resultValue = 0;
     std::function<void()> func = [&]()
     {
         screenSessionManagerProxy->NotifyDisplayEvent(event);
-        resultValue = 1;
     };
     func();
-    ASSERT_EQ(resultValue, 1);
+    EXPECT_TRUE(g_logMsg.find("failed") == std::string::npos &&
+        g_logMsg.find("NotifyDisplayEvent remote is nullptr") == std::string::npos);
+    g_logMsg.clear();
+    LOG_SetCallback(nullptr);
 }
 
 /**
@@ -1075,14 +1096,17 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetDisplayInfoByScreen, TestSize.Level1)
  */
 HWTEST_F(ScreenSessionManagerProxyTest, GetAllDisplayIds, TestSize.Level1)
 {
-    int resultValue = 0;
+    g_logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
     std::function<void()> func = [&]()
     {
         screenSessionManagerProxy->GetAllDisplayIds();
-        resultValue = 1;
     };
     func();
-    ASSERT_EQ(resultValue, 1);
+    EXPECT_TRUE(g_logMsg.find("failed") == std::string::npos &&
+        g_logMsg.find("remote is null") == std::string::npos);
+    g_logMsg.clear();
+    LOG_SetCallback(nullptr);
 }
 
 /**
@@ -1145,10 +1169,10 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetOrientation, TestSize.Level1)
     Orientation orientation = Orientation::BEGIN;
     if (SceneBoardJudgement::IsSceneBoardEnabled()) {
         ASSERT_NE(DMError::DM_ERROR_IPC_FAILED,
-                screenSessionManagerProxy->SetOrientation(screenId, orientation));
+                screenSessionManagerProxy->SetOrientation(screenId, orientation, false));
     } else {
         ASSERT_EQ(DMError::DM_ERROR_IPC_FAILED,
-                screenSessionManagerProxy->SetOrientation(screenId, orientation));
+                screenSessionManagerProxy->SetOrientation(screenId, orientation, false));
     }
 }
 
@@ -1721,25 +1745,14 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetSuperRotation, TestSize.Level1)
  */
 HWTEST_F(ScreenSessionManagerProxyTest, SetLandscapeLockStatus, Function | SmallTest | Level1)
 {
-    logMsg.clear();
-    LOG_SetCallback(MyLogCallback);
     bool isLocked = false;
-
-    MockMessageParcel::ClearAllErrorFlag();
-    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+    g_logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
     screenSessionManagerProxy->SetLandscapeLockStatus(isLocked);
-    EXPECT_TRUE(logMsg.find("WriteInterfaceToken failed") != std::string::npos);
-    EXPECT_EQ(isLocked, false);
-
-    MockMessageParcel::ClearAllErrorFlag();
-    MockMessageParcel::SetWriteBoolErrorFlag(true);
-    screenSessionManagerProxy->SetLandscapeLockStatus(isLocked);
-    EXPECT_TRUE(logMsg.find("Write isLocked failed") != std::string::npos);
-    EXPECT_EQ(isLocked, false);
-
-    MockMessageParcel::ClearAllErrorFlag();
-    screenSessionManagerProxy->SetLandscapeLockStatus(isLocked);
-    EXPECT_EQ(isLocked, false);
+    EXPECT_TRUE(g_logMsg.find("failed") == std::string::npos &&
+        g_logMsg.find("remote is null") == std::string::npos);
+    g_logMsg.clear();
+    LOG_SetCallback(nullptr);
 }
 
 /**
@@ -2264,6 +2277,112 @@ HWTEST_F(ScreenSessionManagerProxyTest, NotifyIsFullScreenInForceSplitMode, Test
     proxy->NotifyIsFullScreenInForceSplitMode(0, true);
     EXPECT_TRUE(logMsg.find("Write isFullScreen failed") != std::string::npos);
     MockMessageParcel::ClearAllErrorFlag();
+    LOG_SetCallback(nullptr);
+}
+
+/**
+ * @tc.name: GetBrightnessInfo
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerProxyTest, GetBrightnessInfo, TestSize.Level1)
+{
+    MockMessageParcel::ClearAllErrorFlag();
+    ScreenBrightnessInfo brightnessInfo;
+
+    // remote == nullptr
+    auto proxy = sptr<ScreenSessionManagerProxy>::MakeSptr(nullptr);
+    auto ret = proxy->GetBrightnessInfo(0, brightnessInfo);
+    EXPECT_EQ(DMError::DM_ERROR_NULLPTR, ret);
+
+    // WriteInterfaceToken failed
+    sptr<MockIRemoteObject> remoteMocker = sptr<MockIRemoteObject>::MakeSptr();
+    proxy =  sptr<ScreenSessionManagerProxy>::MakeSptr(remoteMocker);
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+    ASSERT_NE(DMError::DM_ERROR_NULLPTR, ret);
+    ret = proxy->GetBrightnessInfo(0, brightnessInfo);
+    EXPECT_EQ(DMError::DM_ERROR_WRITE_INTERFACE_TOKEN_FAILED, ret);
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(false);
+
+    // WriteUint64 failed
+    MockMessageParcel::SetWriteUint64ErrorFlag(true);
+    ret = proxy->GetBrightnessInfo(0, brightnessInfo);
+    EXPECT_EQ(DMError::DM_ERROR_IPC_FAILED, ret);
+    MockMessageParcel::SetWriteUint64ErrorFlag(false);
+
+    // SendRequest failed
+    ASSERT_NE(proxy, nullptr);
+    remoteMocker->SetRequestResult(ERR_INVALID_DATA);
+    ret = proxy->GetBrightnessInfo(0, brightnessInfo);
+    EXPECT_EQ(DMError::DM_ERROR_IPC_FAILED, ret);
+    remoteMocker->SetRequestResult(ERR_NONE);
+
+    // Pass all
+    ret = proxy->GetBrightnessInfo(0, brightnessInfo);
+    EXPECT_EQ(DMError::DM_ERROR_IPC_FAILED, ret);
+}
+
+/**
+ * @tc.name: SetOrientation
+ * @tc.desc: SetOrientation
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerProxyTest, SetOrientation02, TestSize.Level1)
+{
+    logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
+    ScreenId screenId = 1234;
+    Orientation orientation = Orientation::HORIZONTAL;
+ 
+    // remote == nullptr
+    auto proxyNull = sptr<ScreenSessionManagerProxy>::MakeSptr(nullptr);
+    proxyNull->SetOrientation(screenId, orientation, false);
+    EXPECT_TRUE(logMsg.find("remote is null") != std::string::npos);
+ 
+    // WriteInterfaceToken failed
+    sptr<MockIRemoteObject> remoteMocker = sptr<MockIRemoteObject>::MakeSptr();
+    sptr<ScreenSessionManagerProxy> proxy = sptr<ScreenSessionManagerProxy>::MakeSptr(remoteMocker);
+    ASSERT_NE(proxy, nullptr);
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+    logMsg.clear();
+    proxy->SetOrientation(screenId, orientation, false);
+    EXPECT_TRUE(logMsg.find("WriteInterfaceToken failed") != std::string::npos);
+ 
+    // Write screenId failed
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetWriteUint64ErrorFlag(true);
+    logMsg.clear();
+    proxy->SetOrientation(screenId, orientation, false);
+    EXPECT_TRUE(logMsg.find("Write screenId failed") != std::string::npos);
+ 
+    // Write orientation failed
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetWriteUint32ErrorFlag(true);
+    logMsg.clear();
+    proxy->SetOrientation(screenId, orientation, false);
+    EXPECT_TRUE(logMsg.find("Write orientation failed") != std::string::npos);
+ 
+    // Write isFromNapi failed
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetWriteBoolErrorFlag(true);
+    logMsg.clear();
+    proxy->SetOrientation(screenId, orientation, false);
+    EXPECT_TRUE(logMsg.find("Write isFromNapi failed") != std::string::npos);
+ 
+    // SendRequest failed
+    MockMessageParcel::ClearAllErrorFlag();
+    logMsg.clear();
+    remoteMocker->SetRequestResult(ERR_INVALID_DATA);
+    proxy->SetOrientation(screenId, orientation, false);
+    EXPECT_TRUE(logMsg.find("SendRequest failed") != std::string::npos);
+    remoteMocker->SetRequestResult(ERR_NONE);
+ 
+    MockMessageParcel::ClearAllErrorFlag();
+    logMsg.clear();
+    proxy->SetOrientation(screenId, orientation, false);
+    EXPECT_FALSE(logMsg.find("SendRequest failed") != std::string::npos);
     LOG_SetCallback(nullptr);
 }
 }

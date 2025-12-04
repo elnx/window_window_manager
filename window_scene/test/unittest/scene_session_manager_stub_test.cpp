@@ -389,12 +389,14 @@ HWTEST_F(SceneSessionManagerStubTest, TransIdPendingSessionToForeground, TestSiz
 
     data.WriteInterfaceToken(SceneSessionManagerStub::GetDescriptor());
     sptr<IWindowManagerAgent> windowManagerAgent = sptr<WindowManagerAgent>::MakeSptr();
+    int32_t windowMode = static_cast<int32_t>(WindowMode::WINDOW_MODE_FULLSCREEN);
     ASSERT_NE(nullptr, windowManagerAgent);
     data.WriteRemoteObject(windowManagerAgent->AsObject());
-
+    data.WriteInt32(windowMode);
     uint32_t code =
         static_cast<uint32_t>(ISceneSessionManager::SceneSessionManagerMessage::TRANS_ID_PENDING_SESSION_TO_FOREGROUND);
 
+    data.WriteInt32(1);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, ERR_NONE);
 }
@@ -1679,11 +1681,19 @@ HWTEST_F(SceneSessionManagerStubTest, HandleSetGestureNavigationEnabled, TestSiz
  */
 HWTEST_F(SceneSessionManagerStubTest, HandleConvertToRelativeCoordinateExtended, TestSize.Level1)
 {
-    MessageParcel data1;
+    MessageParcel data0;
     MessageParcel reply;
 
     Rect rect = {200, 100, 400, 600};
+    DisplayId newDisplayId = 0;
+    data0.WriteInt32(rect.posX_);
+    data0.WriteInt32(rect.posY_);
+    data0.WriteInt32(rect.width_);
+    data0.WriteInt32(rect.height_);
+    data0.WriteInt64(newDisplayId);
+    int res0 = stub_->HandleConvertToRelativeCoordinateExtended(data0, reply);
 
+    MessageParcel data1;
     data1.WriteInt32(rect.posX_);
     data1.WriteInt32(rect.posY_);
     data1.WriteInt32(rect.width_);
@@ -2154,6 +2164,7 @@ HWTEST_F(SceneSessionManagerStubTest, HandleAddExtensionWindowStageToSCB, TestSi
     data.WriteRemoteObject(token);
     data.WriteUint64(12345);
     data.WriteBool(false);
+    data.WriteInt64(0);
     res = stub_->HandleAddExtensionWindowStageToSCB(data, reply);
     EXPECT_EQ(res, ERR_NONE);
 }
@@ -2583,6 +2594,70 @@ HWTEST_F(SceneSessionManagerStubTest, HandleSetImageForRecent, TestSize.Level1)
 }
 
 /**
+ * @tc.name: HandleSetImageForRecentPixelMap
+ * @tc.desc: test HandleSetImageForRecentPixelMap
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerStubTest, HandleSetImageForRecentPixelMap, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    ImageFit imageFit = ImageFit::FILL;
+    int32_t persistentId = 1;
+    std::shared_ptr<Media::PixelMap> pixelMap = nullptr;
+    data.WriteParcelable(pixelMap.get());
+    data.WriteUint32(static_cast<uint32_t>(imageFit));
+    data.WriteInt32(persistentId);
+    int res = stub_->HandleSetImageForRecentPixelMap(data, reply);
+    EXPECT_EQ(res, ERR_INVALID_DATA);
+
+    // create pixelMap
+    const uint32_t colors[1] = { 0x6f0000ff };
+    uint32_t colorsLength = sizeof(colors) / sizeof(colors[0]);
+    const int32_t offset = 0;
+    Media::InitializationOptions opts;
+    opts.size.width = 1;
+    opts.size.height = 1;
+    opts.pixelFormat = Media::PixelFormat::RGBA_8888;
+    opts.alphaType = Media::AlphaType::IMAGE_ALPHA_TYPE_OPAQUE;
+    int32_t stride = opts.size.width;
+    std::shared_ptr<Media::PixelMap> pixelMap1 = Media::PixelMap::Create(colors, colorsLength, offset, stride, opts);
+
+    data.WriteParcelable(pixelMap.get());
+    res = stub_->HandleSetImageForRecentPixelMap(data, reply);
+    EXPECT_EQ(res, ERR_INVALID_DATA);
+
+    data.WriteParcelable(pixelMap.get());
+    data.WriteUint32(static_cast<uint32_t>(imageFit));
+    res = stub_->HandleSetImageForRecentPixelMap(data, reply);
+    EXPECT_EQ(res, ERR_INVALID_DATA);
+
+    data.WriteParcelable(pixelMap.get());
+    data.WriteUint32(static_cast<uint32_t>(imageFit));
+    data.WriteInt32(persistentId);
+    res = stub_->HandleSetImageForRecentPixelMap(data, reply);
+    EXPECT_EQ(res, ERR_NONE);
+}
+
+/**
+ * @tc.name: HandleRemoveImageForRecent
+ * @tc.desc: test HandleRemoveImageForRecent
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerStubTest, HandleRemoveImageForRecent, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    int32_t persistentId = 1;
+    data.WriteInt32(persistentId);
+    int res = stub_->HandleRemoveImageForRecent(data, reply);
+    EXPECT_EQ(res, ERR_NONE);
+
+    res = stub_->HandleRemoveImageForRecent(data, reply);
+    EXPECT_EQ(res, ERR_INVALID_DATA);
+}
+
+/**
  * @tc.name: HandleGetDisplayIdByWindowId
  * @tc.desc: test HandleGetDisplayIdByWindowId
  * @tc.type: FUNC
@@ -2835,6 +2910,23 @@ HWTEST_F(SceneSessionManagerStubTest, HandleSetScreenPrivacyWindowTagSwitch02, F
 }
 
 /**
+ * @tc.name: HandleNotifyBrightnessModeChange
+ * @tc.desc: test HandleNotifyBrightnessModeChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerStubTest, HandleNotifyBrightnessModeChange, Function | SmallTest | Level2)
+{
+    MessageParcel data;
+    MessageParcel reply;
+
+    std::string brightnessMode = "test";
+    data.WriteString(brightnessMode);
+
+    int res = stub_->HandleNotifyBrightnessModeChange(data, reply);
+    EXPECT_EQ(res, ERR_NONE);
+}
+
+/**
  * @tc.name: HandleAddSessionBlackList01
  * @tc.desc: test HandleAddSessionBlackList
  * @tc.type: FUNC
@@ -2956,6 +3048,67 @@ HWTEST_F(SceneSessionManagerStubTest, HandleRemoveSessionBlackList02, Function |
 
     int res = stub_->HandleRemoveSessionBlackList(data, reply);
     EXPECT_EQ(res, ERR_INVALID_DATA);
+}
+
+/**
+ * @tc.name: HandleSetSpecificWindowZIndex
+ * @tc.desc: HandleSetSpecificWindowZIndex
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerStubTest, HandleSetSpecificWindowZIndex, Function | SmallTest | Level2)
+{
+    MessageParcel data;
+    MessageParcel reply;
+
+    int ret = stub_->HandleSetSpecificWindowZIndex(data, reply);
+    EXPECT_EQ(ret, ERR_INVALID_DATA);
+
+    data.WriteUint64(2106);
+    ret = stub_->HandleSetSpecificWindowZIndex(data, reply);
+    EXPECT_EQ(ret, ERR_NONE);
+
+    data.WriteInt32(20);
+    ret = stub_->HandleSetSpecificWindowZIndex(data, reply);
+    EXPECT_EQ(ret, ERR_INVALID_DATA);
+}
+
+/**
+ * @tc.name: ResetSpecificWindowZIndex
+ * @tc.desc: ResetSpecificWindowZIndex
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerStubTest, ResetSpecificWindowZIndex, Function | SmallTest | Level2)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+
+    data.WriteInterfaceToken(SceneSessionManagerStub::GetDescriptor());
+    uint32_t code = static_cast<uint32_t>(
+        ISceneSessionManager::SceneSessionManagerMessage::TRANS_ID_RESET_SPECIFIC_WINDOW_ZINDEX);
+    int res = stub_->OnRemoteRequest(code, data, reply, option);
+    EXPECT_EQ(res, ERR_INVALID_DATA);
+
+    int ret = stub_->HandleResetSpecificWindowZIndex(data, reply);
+    EXPECT_EQ(ret, ERR_INVALID_DATA);
+
+    data.WriteInt32(20);
+    ret = stub_->HandleSetSpecificWindowZIndex(data, reply);
+    EXPECT_EQ(ret, ERR_INVALID_DATA);
+}
+
+/**
+ * @tc.name: HandleNotifySupportRotationRegistered
+ * @tc.desc: HandleNotifySupportRotationRegistered
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerStubTest, HandleNotifySupportRotationRegistered, Function | SmallTest | Level2)
+{
+    MessageParcel data;
+    MessageParcel reply;
+
+    int res = stub_->HandleNotifySupportRotationRegistered(data, reply);
+    EXPECT_EQ(res, ERR_NONE);
 }
 } // namespace
 } // namespace Rosen

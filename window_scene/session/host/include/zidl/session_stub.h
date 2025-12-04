@@ -54,8 +54,10 @@ private:
     int HandleGetGlobalMaximizeMode(MessageParcel& data, MessageParcel& reply);
     int HandleNeedAvoid(MessageParcel& data, MessageParcel& reply);
     int HandleGetAvoidAreaByType(MessageParcel& data, MessageParcel& reply);
+    int HandleGetAvoidAreaByTypeIgnoringVisibility(MessageParcel& data, MessageParcel& reply);
     int HandleGetAllAvoidAreas(MessageParcel& data, MessageParcel& reply);
     int HandleGetTargetOrientationConfigInfo(MessageParcel& data, MessageParcel& reply);
+    int HandleConvertOrientationAndRotation(MessageParcel& data, MessageParcel& reply);
     int HandleSetAspectRatio(MessageParcel& data, MessageParcel& reply);
     int HandleSetContentAspectRatio(MessageParcel& data, MessageParcel& reply);
     int HandleSetWindowAnimationFlag(MessageParcel& data, MessageParcel& reply);
@@ -124,6 +126,7 @@ private:
     int HandleUpdatePiPControlStatus(MessageParcel& data, MessageParcel& reply);
     int HandleSetAutoStartPiP(MessageParcel& data, MessageParcel& reply);
     int HandleUpdatePiPTemplateInfo(MessageParcel& data, MessageParcel& reply);
+    int HandleSetPipParentWindowId(MessageParcel& data, MessageParcel& reply);
 
     // Floating Ball
     int HandleUpdateFloatingBall(MessageParcel& data, MessageParcel& reply);
@@ -182,6 +185,12 @@ private:
 
     // Compatible Mode
     int HandleNotifyIsFullScreenInForceSplitMode(MessageParcel& data, MessageParcel& reply);
+    int HandleNotifyCompatibleModeChange(MessageParcel& data, MessageParcel& reply);
+    
+    int HandleRestartApp(MessageParcel& data, MessageParcel& reply);
+
+    // Window Event
+    int HandleSendCommonEvent(MessageParcel& data, MessageParcel& reply);
 };
 } // namespace OHOS::Rosen
 

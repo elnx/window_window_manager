@@ -19,12 +19,19 @@
 #include "screen_session_manager/include/screen_session_manager.h"
 #include "display_manager_agent_default.h"
 #include "common_test_utils.h"
-#include "modifier_render_thread/rs_modifiers_draw_thread.h"
 #include "test_client.h"
 
 using namespace testing;
 using namespace testing::ext;
 
+namespace {
+    std::string g_logMsg;
+    void MyLogCallback(const LogType type, const LogLevel level, const unsigned int domain, const char *tag,
+        const char *msg)
+    {
+        g_logMsg = msg;
+    }
+}
 namespace OHOS {
 namespace Rosen {
 namespace {
@@ -50,9 +57,6 @@ void MultiScreenManagerTest::SetUpTestCase()
 
 void MultiScreenManagerTest::TearDownTestCase()
 {
-#ifdef RS_ENABLE_VK
-    RSModifiersDrawThread::Destroy();
-#endif
     usleep(SLEEP_TIME_IN_US);
 }
 
@@ -513,7 +517,8 @@ HWTEST_F(MultiScreenManagerTest, VirtualScreenUniqueSwitch01, TestSize.Level1)
 {
     sptr<ScreenSession> screenSession =new ScreenSession();
     std::vector<ScreenId> screenIds = {2, 3};
-    DMError ret = MultiScreenManager::GetInstance().VirtualScreenUniqueSwitch(screenSession, screenIds);
+    DMError ret = MultiScreenManager::GetInstance().VirtualScreenUniqueSwitch(screenSession, screenIds,
+        UniqueScreenRotationOptions());
     EXPECT_EQ(ret, DMError::DM_ERROR_NULLPTR);
 }
 
@@ -526,7 +531,8 @@ HWTEST_F(MultiScreenManagerTest, VirtualScreenUniqueSwitch02, TestSize.Level1)
 {
     sptr<ScreenSession> screenSession =nullptr;
     std::vector<ScreenId> screenIds = {2, 3};
-    DMError ret = MultiScreenManager::GetInstance().VirtualScreenUniqueSwitch(screenSession, screenIds);
+    DMError ret = MultiScreenManager::GetInstance().VirtualScreenUniqueSwitch(screenSession, screenIds,
+        UniqueScreenRotationOptions());
     EXPECT_EQ(ret, DMError::DM_ERROR_NULLPTR);
 }
 
@@ -539,7 +545,8 @@ HWTEST_F(MultiScreenManagerTest, VirtualScreenUniqueSwitch03, TestSize.Level1)
 {
     sptr<ScreenSession> screenSession =nullptr;
     std::vector<ScreenId> screenIds = {1012, 1002};
-    DMError ret = MultiScreenManager::GetInstance().VirtualScreenUniqueSwitch(screenSession, screenIds);
+    DMError ret = MultiScreenManager::GetInstance().VirtualScreenUniqueSwitch(screenSession, screenIds,
+        UniqueScreenRotationOptions());
     EXPECT_EQ(ret, DMError::DM_ERROR_NULLPTR);
 }
 
@@ -552,7 +559,8 @@ HWTEST_F(MultiScreenManagerTest, VirtualScreenUniqueSwitch04, TestSize.Level1)
 {
     sptr<ScreenSession> screenSession =nullptr;
     std::vector<ScreenId> screenIds = {12, 1001};
-    DMError ret = MultiScreenManager::GetInstance().VirtualScreenUniqueSwitch(screenSession, screenIds);
+    DMError ret = MultiScreenManager::GetInstance().VirtualScreenUniqueSwitch(screenSession, screenIds,
+        UniqueScreenRotationOptions());
     EXPECT_EQ(ret, DMError::DM_ERROR_NULLPTR);
 }
 
@@ -565,7 +573,8 @@ HWTEST_F(MultiScreenManagerTest, VirtualScreenUniqueSwitch05, TestSize.Level1)
 {
     sptr<ScreenSession> screenSession =nullptr;
     std::vector<ScreenId> screenIds = {12, 1002};
-    DMError ret = MultiScreenManager::GetInstance().VirtualScreenUniqueSwitch(screenSession, screenIds);
+    DMError ret = MultiScreenManager::GetInstance().VirtualScreenUniqueSwitch(screenSession, screenIds,
+        UniqueScreenRotationOptions());
     EXPECT_EQ(ret, DMError::DM_ERROR_NULLPTR);
 }
 
@@ -578,7 +587,8 @@ HWTEST_F(MultiScreenManagerTest, VirtualScreenUniqueSwitch06, TestSize.Level1)
 {
     sptr<ScreenSession> screenSession =nullptr;
     std::vector<ScreenId> screenIds = {12, 1003};
-    DMError ret = MultiScreenManager::GetInstance().VirtualScreenUniqueSwitch(screenSession, screenIds);
+    DMError ret = MultiScreenManager::GetInstance().VirtualScreenUniqueSwitch(screenSession, screenIds,
+        UniqueScreenRotationOptions());
     EXPECT_EQ(ret, DMError::DM_ERROR_NULLPTR);
 }
 
@@ -591,7 +601,8 @@ HWTEST_F(MultiScreenManagerTest, VirtualScreenUniqueSwitch07, TestSize.Level1)
 {
     sptr<ScreenSession> screenSession =nullptr;
     std::vector<ScreenId> screenIds = {1003, 1003};
-    DMError ret = MultiScreenManager::GetInstance().VirtualScreenUniqueSwitch(screenSession, screenIds);
+    DMError ret = MultiScreenManager::GetInstance().VirtualScreenUniqueSwitch(screenSession, screenIds,
+        UniqueScreenRotationOptions());
     EXPECT_EQ(ret, DMError::DM_ERROR_NULLPTR);
 }
 
@@ -604,7 +615,8 @@ HWTEST_F(MultiScreenManagerTest, VirtualScreenUniqueSwitch08, TestSize.Level1)
 {
     sptr<ScreenSession> screenSession =nullptr;
     std::vector<ScreenId> screenIds = {1003, 1002};
-    DMError ret = MultiScreenManager::GetInstance().VirtualScreenUniqueSwitch(screenSession, screenIds);
+    DMError ret = MultiScreenManager::GetInstance().VirtualScreenUniqueSwitch(screenSession, screenIds,
+        UniqueScreenRotationOptions());
     EXPECT_EQ(ret, DMError::DM_ERROR_NULLPTR);
 }
 
@@ -617,7 +629,8 @@ HWTEST_F(MultiScreenManagerTest, VirtualScreenUniqueSwitch09, TestSize.Level1)
 {
     sptr<ScreenSession> screenSession =nullptr;
     std::vector<ScreenId> screenIds = {1003, 1001};
-    DMError ret = MultiScreenManager::GetInstance().VirtualScreenUniqueSwitch(screenSession, screenIds);
+    DMError ret = MultiScreenManager::GetInstance().VirtualScreenUniqueSwitch(screenSession, screenIds,
+        UniqueScreenRotationOptions());
     EXPECT_EQ(ret, DMError::DM_ERROR_NULLPTR);
 }
 
@@ -630,7 +643,8 @@ HWTEST_F(MultiScreenManagerTest, VirtualScreenUniqueSwitch010, TestSize.Level1)
 {
     sptr<ScreenSession> screenSession =nullptr;
     std::vector<ScreenId> screenIds = {1004, 1001};
-    DMError ret = MultiScreenManager::GetInstance().VirtualScreenUniqueSwitch(screenSession, screenIds);
+    DMError ret = MultiScreenManager::GetInstance().VirtualScreenUniqueSwitch(screenSession, screenIds,
+        UniqueScreenRotationOptions());
     EXPECT_EQ(ret, DMError::DM_ERROR_NULLPTR);
 }
 
@@ -643,7 +657,8 @@ HWTEST_F(MultiScreenManagerTest, VirtualScreenUniqueSwitch11, TestSize.Level1)
 {
     sptr<ScreenSession> screenSession = new ScreenSession();
     std::vector<ScreenId> screenIds = {1003, 11};
-    DMError ret = MultiScreenManager::GetInstance().VirtualScreenUniqueSwitch(screenSession, screenIds);
+    DMError ret = MultiScreenManager::GetInstance().VirtualScreenUniqueSwitch(screenSession, screenIds,
+        UniqueScreenRotationOptions());
     EXPECT_EQ(ret, DMError::DM_ERROR_NULLPTR);
 }
 
@@ -656,7 +671,8 @@ HWTEST_F(MultiScreenManagerTest, VirtualScreenUniqueSwitch12, TestSize.Level1)
 {
     sptr<ScreenSession> screenSession = new ScreenSession();
     std::vector<ScreenId> screenIds = {1004, 1001};
-    DMError ret = MultiScreenManager::GetInstance().VirtualScreenUniqueSwitch(screenSession, screenIds);
+    DMError ret = MultiScreenManager::GetInstance().VirtualScreenUniqueSwitch(screenSession, screenIds,
+        UniqueScreenRotationOptions());
     EXPECT_EQ(ret, DMError::DM_ERROR_NULLPTR);
 }
 
@@ -672,7 +688,8 @@ HWTEST_F(MultiScreenManagerTest, VirtualScreenUniqueSwitch13, TestSize.Level1)
     screenSession->SetInnerName("CustomScbScreen");
     ScreenSessionManager::GetInstance().screenSessionMap_[
        1002] = screenSession;
-    DMError ret = MultiScreenManager::GetInstance().VirtualScreenUniqueSwitch(screenSession, screenIds);
+    DMError ret = MultiScreenManager::GetInstance().VirtualScreenUniqueSwitch(screenSession, screenIds,
+        UniqueScreenRotationOptions());
     EXPECT_EQ(ret, DMError::DM_ERROR_NULLPTR);
 }
 
@@ -698,7 +715,7 @@ HWTEST_F(MultiScreenManagerTest, UniqueSwitch01, TestSize.Level1)
 {
     std::vector<ScreenId> screenIds = {};
     std::vector<DisplayId> displayIds;
-    DMError ret = MultiScreenManager::GetInstance().UniqueSwitch(screenIds, displayIds);
+    DMError ret = MultiScreenManager::GetInstance().UniqueSwitch(screenIds, displayIds, UniqueScreenRotationOptions());
     EXPECT_EQ(ret, DMError::DM_OK);
 }
 
@@ -711,7 +728,7 @@ HWTEST_F(MultiScreenManagerTest, UniqueSwitch02, TestSize.Level1)
 {
     std::vector<ScreenId> screenIds = {1001, 1002};
     std::vector<DisplayId> displayIds;
-    DMError ret = MultiScreenManager::GetInstance().UniqueSwitch(screenIds, displayIds);
+    DMError ret = MultiScreenManager::GetInstance().UniqueSwitch(screenIds, displayIds, UniqueScreenRotationOptions());
     EXPECT_EQ(ret, DMError::DM_ERROR_INVALID_PARAM);
 }
 
@@ -908,11 +925,14 @@ HWTEST_F(MultiScreenManagerTest, DoFirstMainChange01, TestSize.Level1)
     auto screenId1 = ScreenSessionManager::GetInstance().CreateVirtualScreen(
         virtualOption1, displayManagerAgent1->AsObject());
     auto secondarySession = ScreenSessionManager::GetInstance().GetScreenSession(screenId1);
-    ScreenCombination secondaryCombination = secondarySession->GetScreenCombination();
 
+    g_logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
     ScreenSessionManager::GetInstance().clientProxy_ = nullptr;
     MultiScreenManager::GetInstance().DoFirstMainChange(firstSession, secondarySession, "unknown");
-    ASSERT_EQ(secondarySession->GetScreenCombination(), secondaryCombination);
+    EXPECT_TRUE(g_logMsg.find("param error") == std::string::npos);
+    g_logMsg.clear();
+    LOG_SetCallback(nullptr);
 
     ScreenSessionManager::GetInstance().DestroyVirtualScreen(screenId);
     ScreenSessionManager::GetInstance().DestroyVirtualScreen(screenId1);
@@ -938,13 +958,17 @@ HWTEST_F(MultiScreenManagerTest, DoFirstMainChange02, TestSize.Level1)
     auto screenId1 = ScreenSessionManager::GetInstance().CreateVirtualScreen(
         virtualOption1, displayManagerAgent1->AsObject());
     auto secondarySession = ScreenSessionManager::GetInstance().GetScreenSession(screenId1);
-    ScreenCombination secondaryCombination = secondarySession->GetScreenCombination();
 
     testClient_ = new ScreenSessionManagerClientTest();
     ScreenSessionManager::GetInstance().SetClient(testClient_);
     ASSERT_NE(ScreenSessionManager::GetInstance().GetClientProxy(), nullptr);
+
+    g_logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
     MultiScreenManager::GetInstance().DoFirstMainChange(firstSession, secondarySession, "unknown");
-    ASSERT_EQ(secondarySession->GetScreenCombination(), secondaryCombination);
+    EXPECT_TRUE(g_logMsg.find("param error") == std::string::npos);
+    g_logMsg.clear();
+    LOG_SetCallback(nullptr);
 
     ScreenSessionManager::GetInstance().DestroyVirtualScreen(screenId);
     ScreenSessionManager::GetInstance().DestroyVirtualScreen(screenId1);
@@ -1090,11 +1114,15 @@ HWTEST_F(MultiScreenManagerTest, DoFirstMirrorChange01, TestSize.Level1)
     auto screenId1 = ScreenSessionManager::GetInstance().CreateVirtualScreen(
         virtualOption1, displayManagerAgent1->AsObject());
     auto secondarySession = ScreenSessionManager::GetInstance().GetScreenSession(screenId1);
-    ScreenCombination secondaryCombination = secondarySession->GetScreenCombination();
 
+    g_logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
     ScreenSessionManager::GetInstance().clientProxy_ = nullptr;
     MultiScreenManager::GetInstance().DoFirstMirrorChange(firstSession, secondarySession, "unknown");
-    ASSERT_EQ(secondarySession->GetScreenCombination(), secondaryCombination);
+    EXPECT_FALSE(g_logMsg.find("scbClient null") != std::string::npos ||
+        g_logMsg.find("param error") != std::string::npos);
+    g_logMsg.clear();
+    LOG_SetCallback(nullptr);
 
     ScreenSessionManager::GetInstance().DestroyVirtualScreen(screenId);
     ScreenSessionManager::GetInstance().DestroyVirtualScreen(screenId1);
@@ -1120,13 +1148,18 @@ HWTEST_F(MultiScreenManagerTest, DoFirstMirrorChange02, TestSize.Level1)
     auto screenId1 = ScreenSessionManager::GetInstance().CreateVirtualScreen(
         virtualOption1, displayManagerAgent1->AsObject());
     auto secondarySession = ScreenSessionManager::GetInstance().GetScreenSession(screenId1);
-    ScreenCombination secondaryCombination = secondarySession->GetScreenCombination();
 
     testClient_ = new ScreenSessionManagerClientTest();
     ScreenSessionManager::GetInstance().SetClient(testClient_);
     ASSERT_NE(ScreenSessionManager::GetInstance().GetClientProxy(), nullptr);
+
+    g_logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
     MultiScreenManager::GetInstance().DoFirstMirrorChange(firstSession, secondarySession, "unknown");
-    ASSERT_EQ(secondarySession->GetScreenCombination(), secondaryCombination);
+    EXPECT_TRUE(g_logMsg.find("scbClient null") == std::string::npos &&
+        g_logMsg.find("aram error") == std::string::npos);
+    g_logMsg.clear();
+    LOG_SetCallback(nullptr);
 
     ScreenSessionManager::GetInstance().DestroyVirtualScreen(screenId);
     ScreenSessionManager::GetInstance().DestroyVirtualScreen(screenId1);
@@ -1210,10 +1243,13 @@ HWTEST_F(MultiScreenManagerTest, DoFirstExtendChange01, TestSize.Level1)
     auto screenId1 = ScreenSessionManager::GetInstance().CreateVirtualScreen(
         virtualOption1, displayManagerAgent1->AsObject());
     auto secondarySession = ScreenSessionManager::GetInstance().GetScreenSession(screenId1);
-    ScreenCombination secondaryCombination = secondarySession->GetScreenCombination();
 
+    g_logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
     MultiScreenManager::GetInstance().DoFirstExtendChange(firstSession, secondarySession, "unknown");
-    ASSERT_EQ(secondarySession->GetScreenCombination(), secondaryCombination);
+    EXPECT_TRUE(g_logMsg.find("param error") != std::string::npos);
+    g_logMsg.clear();
+    LOG_SetCallback(nullptr);
 
     ScreenSessionManager::GetInstance().DestroyVirtualScreen(screenId);
     ScreenSessionManager::GetInstance().DestroyVirtualScreen(screenId1);

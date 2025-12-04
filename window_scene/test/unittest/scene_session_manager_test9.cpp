@@ -617,7 +617,7 @@ HWTEST_F(SceneSessionManagerTest9, RequestSessionUnfocus02, TestSize.Level0)
     ASSERT_NE(nullptr, ssm_);
     ssm_->sceneSessionMap_.clear();
     WSError ret = ssm_->RequestSessionUnfocus(0, FocusChangeReason::DEFAULT);
-    ASSERT_EQ(ret, WSError::WS_ERROR_INVALID_SESSION);
+    EXPECT_EQ(ret, WSError::WS_ERROR_INVALID_SESSION);
 
     SessionInfo sessionInfo;
     sessionInfo.bundleName_ = "SceneSessionManagerTest9";
@@ -626,7 +626,7 @@ HWTEST_F(SceneSessionManagerTest9, RequestSessionUnfocus02, TestSize.Level0)
     ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession));
     ssm_->windowFocusController_->UpdateFocusedSessionId(DEFAULT_DISPLAY_ID, 0);
     ret = ssm_->RequestSessionUnfocus(1, FocusChangeReason::DEFAULT);
-    ASSERT_EQ(ret, WSError::WS_DO_NOTHING);
+    EXPECT_EQ(ret, WSError::WS_DO_NOTHING);
     ssm_->windowFocusController_->UpdateFocusedSessionId(DEFAULT_DISPLAY_ID, 2);
     sceneSession->persistentId_ = 1;
     sceneSession->SetZOrder(50);
@@ -636,30 +636,29 @@ HWTEST_F(SceneSessionManagerTest9, RequestSessionUnfocus02, TestSize.Level0)
 
     SessionInfo sessionInfo1;
     sptr<SceneSession> sceneSession1 = sptr<SceneSession>::MakeSptr(sessionInfo1, nullptr);
-    ASSERT_NE(nullptr, sceneSession1);
     sceneSession1->GetSessionProperty()->SetParentPersistentId(1);
     sceneSession1->persistentId_ = 2;
     sceneSession1->SetZOrder(100);
     ssm_->sceneSessionMap_.insert(std::make_pair(2, sceneSession1));
     ret = ssm_->RequestSessionUnfocus(2, FocusChangeReason::DEFAULT);
-    ASSERT_EQ(ret, WSError::WS_OK);
+    EXPECT_EQ(ret, WSError::WS_OK);
     auto focusGroup = ssm_->windowFocusController_->GetFocusGroup(DEFAULT_DISPLAY_ID);
-    ASSERT_EQ(focusGroup->GetFocusedSessionId(), 1);
+    EXPECT_EQ(focusGroup->GetFocusedSessionId(), 1);
 
     focusGroup->SetLastFocusedSessionId(4);
     sceneSession1->GetSessionProperty()->SetWindowType(WindowType::WINDOW_TYPE_SYSTEM_FLOAT);
     SessionInfo sessionInfo2;
     sptr<SceneSession> sceneSession2 = sptr<SceneSession>::MakeSptr(sessionInfo2, nullptr);
-    ASSERT_NE(nullptr, sceneSession2);
     sceneSession2->GetSessionProperty()->SetWindowType(WindowType::WINDOW_TYPE_DESKTOP);
     sceneSession2->SetZOrder(20);
     sceneSession2->state_ = SessionState::STATE_FOREGROUND;
     sceneSession2->isVisible_ = true;
     sceneSession2->persistentId_ = 4;
     ssm_->sceneSessionMap_.insert(std::make_pair(4, sceneSession2));
+
     ret = ssm_->RequestSessionUnfocus(1, FocusChangeReason::DEFAULT);
-    ASSERT_EQ(ret, WSError::WS_OK);
-    ASSERT_EQ(focusGroup->GetFocusedSessionId(), 4);
+    EXPECT_EQ(ret, WSError::WS_OK);
+    EXPECT_EQ(focusGroup->GetFocusedSessionId(), 4);
 }
 
 /**
@@ -736,6 +735,27 @@ HWTEST_F(SceneSessionManagerTest9, ProcessFocusWhenForeground01, TestSize.Level1
     sceneSession->SetSessionState(SessionState::STATE_FOREGROUND);
     ssm_->ProcessFocusWhenForeground(sceneSession);
     EXPECT_EQ(sceneSession->IsFocusedOnShow(), true);
+}
+
+/**
+ * @tc.name: ProcessFocusWhenForeground02
+ * @tc.desc: ProcessFocusWhenForeground
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest9, ProcessFocusWhenForeground02, TestSize.Level1)
+{
+    ASSERT_NE(nullptr, ssm_);
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "SceneSessionManagerTest9";
+    sessionInfo.abilityName_ = "ProcessFocusWhenForeground02";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    sceneSession->persistentId_ = 1;
+    sceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    auto focusGroup = ssm_->windowFocusController_->GetFocusGroup(DEFAULT_DISPLAY_ID);
+    focusGroup->SetFocusedSessionId(1);
+    focusGroup->SetNeedBlockNotifyFocusStatusUntilForeground(true);
+    ssm_->ProcessFocusWhenForeground(sceneSession);
+    EXPECT_EQ(focusGroup->GetNeedBlockNotifyFocusStatusUntilForeground(), false);
 }
 
 /**
@@ -1256,8 +1276,10 @@ HWTEST_F(SceneSessionManagerTest9, GetSessionRSVisible, TestSize.Level1)
     sceneSession02->persistentId_ = windowId;
     ssm_->sceneSessionMap_.insert(std::make_pair(0, sceneSession02));
 
-    bool actual = ssm_->GetSessionRSVisible(sceneSession01, currVisibleData);
+    WindowVisibilityState visibleState = WindowVisibilityState::WINDOW_VISIBILITY_STATE_TOTALLY_OCCUSION;
+    bool actual = ssm_->GetSessionRSVisible(sceneSession01, currVisibleData, visibleState);
     EXPECT_EQ(actual, true);
+    EXPECT_EQ(visibleState, WindowVisibilityState::WINDOW_VISIBILITY_STATE_NO_OCCLUSION);
 }
 
 /**
@@ -1436,6 +1458,7 @@ HWTEST_F(SceneSessionManagerTest9, ShiftFocus, TestSize.Level1)
     ASSERT_EQ(ret, WSError::WS_OK);
     ASSERT_EQ(focusedSession->isFocused_, false);
     ASSERT_EQ(nextSession->isFocused_, true);
+    ret = ssm_->ShiftFocus(100, nextSession, false, FocusChangeReason::DEFAULT);
 }
 
 /**
@@ -1699,6 +1722,58 @@ HWTEST_F(SceneSessionManagerTest9, SetSkipEventOnCastPlusInner01, TestSize.Level
     ssm_->isUserBackground_ = true;
     ssm_->SetSkipEventOnCastPlusInner(sceneSession->GetPersistentId(), false);
     EXPECT_EQ(false, sceneSession->GetSessionProperty()->GetSkipEventOnCastPlus());
+}
+
+/**
+ * @tc.name: SetParentWindowInner
+ * @tc.desc: SetParentWindowInner
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest9, SetParentWindowInner, TestSize.Level1)
+{
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->sceneSessionMap_.clear();
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "SceneSessionManagerTest9";
+    sessionInfo.abilityName_ = "SetParentWindowInner";
+    sptr<SceneSession> subSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    sptr<SceneSession> oldParentSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    sptr<SceneSession> newParentSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    oldParentSession->property_->SetSubWindowLevel(10);
+    oldParentSession->persistentId_ = 10;
+    newParentSession->property_->SetSubWindowLevel(1);
+    newParentSession->persistentId_ = 1;
+    subSession->persistentId_ = 100;
+    subSession->isFocused_ = true;
+    subSession->SetExclusivelyHighlighted(false);
+    ssm_->SetParentWindowInner(subSession, oldParentSession, newParentSession);
+}
+
+/**
+ * @tc.name: ResetSpecificWindowZIndex
+ * @tc.desc: test function : ResetSpecificWindowZIndex
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest9, ResetSpecificWindowZIndex, TestSize.Level1)
+{
+    WSError ret = ssm_->ResetSpecificWindowZIndex(123);
+    EXPECT_EQ(ret, WSError::WS_ERROR_NULLPTR);
+
+    ssm_->specificZIndexByPidMap_[WindowType::WINDOW_TYPE_WALLET_SWIPE_CARD] = 123;
+    ret = ssm_->ResetSpecificWindowZIndex(123);
+    EXPECT_EQ(ret, WSError::WS_OK);
+
+    SetSpecificZIndexReason setReason = SetSpecificZIndexReason::SET;
+    NotifySetSpecificWindowZIndexFunc func = [&setReason](WindowType windowType, int32_t zIndex,
+        SetSpecificZIndexReason reason) {
+        setReason = reason;
+    };
+    ssm_->SetSpecificWindowZIndexListener(func);
+    ret = ssm_->ResetSpecificWindowZIndex(123);
+    EXPECT_EQ(ret, WSError::WS_OK);
+    EXPECT_EQ(setReason, SetSpecificZIndexReason::RESET);
+    ssm_->SetSpecificWindowZIndexListener(nullptr);
+    ssm_->specificZIndexByPidMap_.clear();
 }
 } // namespace
 } // namespace Rosen

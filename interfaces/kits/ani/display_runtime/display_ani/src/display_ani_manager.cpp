@@ -56,9 +56,84 @@ ani_status DisplayManagerAni::InitDisplayManagerAni(ani_namespace displayNameSpa
     return ret;
 }
 
+void DisplayManagerAni::SetFoldDisplayModeReasonAni(ani_env* env, ani_int mode, ani_string reason, ani_long nativeObj)
+{
+    TLOGI(WmsLogTag::DMS, "[ANI]");
+    if (env == nullptr) {
+        TLOGE(WmsLogTag::DMS, "[ANI] env is nullptr");
+        return;
+    }
+    DisplayManagerAni* displayManagerAni = reinterpret_cast<DisplayManagerAni*>(nativeObj);
+    if (displayManagerAni != nullptr) {
+        displayManagerAni->OnSetFoldDisplayModeReasonAni(env, mode, reason);
+    } else {
+        TLOGI(WmsLogTag::DMS, "[ANI] null ptr");
+    }
+}
+
+void DisplayManagerAni::SetFoldDisplayModeAni(ani_env* env, ani_int mode, ani_long nativeObj)
+{
+    TLOGI(WmsLogTag::DMS, "[ANI]");
+    if (env == nullptr) {
+        TLOGE(WmsLogTag::DMS, "[ANI] env is nullptr");
+        return;
+    }
+    DisplayManagerAni* displayManagerAni = reinterpret_cast<DisplayManagerAni*>(nativeObj);
+    if (displayManagerAni != nullptr) {
+        std::string reason = "";
+        ani_string reasonAni;
+        ani_status status = DisplayAniUtils::GetAniString(env, reason, &reasonAni);
+        if (status != ANI_OK) {
+            TLOGE(WmsLogTag::DMS, "[ANI] GetAniString failed, ani_status = %{public}d", status);
+            return;
+        }
+        displayManagerAni->OnSetFoldDisplayModeReasonAni(env, mode, reasonAni);
+    } else {
+        TLOGI(WmsLogTag::DMS, "[ANI] null ptr");
+    }
+}
+
+void DisplayManagerAni::OnSetFoldDisplayModeReasonAni(ani_env* env, ani_int mode, ani_string reason)
+{
+    TLOGI(WmsLogTag::DMS, "[ANI]");
+    std::string reasonStr;
+    DisplayAniUtils::GetStdString(env, reason, reasonStr);
+    DmErrorCode errCode = DM_JS_TO_ERROR_CODE_MAP.at(
+        SingletonContainer::Get<DisplayManager>().SetFoldDisplayModeFromJs(
+            static_cast<FoldDisplayMode>(mode), reasonStr));
+    if (errCode != DmErrorCode::DM_OK) {
+        AniErrUtils::ThrowBusinessError(env, errCode, "SetFoldDisplayModeAni failed");
+    }
+}
+ 
+void DisplayManagerAni::SetFoldStatusLockedAni(ani_env* env, ani_boolean locked, ani_long nativeObj)
+{
+    TLOGI(WmsLogTag::DMS, "[ANI]");
+    if (env == nullptr) {
+        TLOGE(WmsLogTag::DMS, "[ANI] env is nullptr");
+        return;
+    }
+    DisplayManagerAni* displayManagerAni = reinterpret_cast<DisplayManagerAni*>(nativeObj);
+    if (displayManagerAni != nullptr) {
+        displayManagerAni->OnSetFoldStatusLockedAni(env, locked);
+    } else {
+        TLOGI(WmsLogTag::DMS, "[ANI] null ptr");
+    }
+}
+ 
+void DisplayManagerAni::OnSetFoldStatusLockedAni(ani_env* env, ani_boolean locked)
+{
+    TLOGI(WmsLogTag::DMS, "[ANI] locked: %{public}d", static_cast<bool>(locked));
+    DmErrorCode errCode = DM_JS_TO_ERROR_CODE_MAP.at(
+        SingletonContainer::Get<DisplayManager>().SetFoldStatusLockedFromJs(static_cast<bool>(locked)));
+    if (errCode != DmErrorCode::DM_OK) {
+        AniErrUtils::ThrowBusinessError(env, errCode, "SetFoldDisplayModeAni failed");
+    }
+}
+
 ani_int DisplayManagerAni::GetFoldDisplayModeAni(ani_env* env)
 {
-    auto mode = SingletonContainer::Get<DisplayManager>().GetFoldDisplayMode();
+    auto mode = SingletonContainer::Get<DisplayManager>().GetFoldDisplayModeForExternal();
     TLOGI(WmsLogTag::DMS, "[ANI]" PRIu64", getFoldDisplayMode = %{public}u", mode);
     return static_cast<ani_int>(mode);
 }
@@ -108,11 +183,13 @@ void DisplayManagerAni::OnGetCurrentFoldCreaseRegion(ani_env* env, ani_object ob
         return;
     }
     TLOGI(WmsLogTag::DMS, "[ANI] DisplayManager GetCurrentFoldCreaseRegion success %{public}d", (int)displayId);
-    if (ANI_OK != env->Object_SetFieldByName_Long(obj, "<property>displayId", (ani_long)displayId)) {
+    if (ANI_OK != env->Object_SetFieldByName_Long(obj, "<property>displayId",
+        (ani_long)displayId)) {
         TLOGE(WmsLogTag::DMS, "[ANI] set displayId field fail");
     }
     ani_ref creaseRectsObj{};
-    if (ANI_OK != env->Object_GetFieldByName_Ref(obj, "<property>creaseRects", &creaseRectsObj)) {
+    if (ANI_OK != env->Object_GetFieldByName_Ref(obj, "<property>creaseRects",
+        &creaseRectsObj)) {
         TLOGE(WmsLogTag::DMS, "[ANI] get ani_array len fail");
     }
     ani_int length;
@@ -123,7 +200,7 @@ void DisplayManagerAni::OnGetCurrentFoldCreaseRegion(ani_env* env, ani_object ob
     for (int i = 0; i < std::min(int(length), static_cast<int>(rects.size())); i++) {
         ani_ref currentCrease;
         if (ANI_OK != env->Object_CallMethodByName_Ref(static_cast<ani_object>(creaseRectsObj),
-            "$_get", "i:C{std.core.Object}", &currentCrease, (ani_int)i)) {
+            "$_get", "I:Lstd/core/Object;", &currentCrease, (ani_int)i)) {
             TLOGE(WmsLogTag::DMS, "[ANI] get ani_array index %{public}u fail", (ani_int)i);
         }
         TLOGI(WmsLogTag::DMS, "current i: %{public}d", i);
@@ -145,7 +222,7 @@ void DisplayManagerAni::GetAllDisplaysAni(ani_env* env, ani_object arrayObj)
 
     for (int i = 0; i < std::min(int(length), static_cast<int>(displays.size())); i++) {
         ani_ref currentDisplay;
-        if (ANI_OK != env->Object_CallMethodByName_Ref(arrayObj, "$_get", "i:C{std.core.Object}",
+        if (ANI_OK != env->Object_CallMethodByName_Ref(arrayObj, "$_get", "I:Lstd/core/Object;",
             &currentDisplay, (ani_int)i)) {
             TLOGE(WmsLogTag::DMS, "[ANI] get ani_array index %{public}u fail", (ani_int)i);
         }
@@ -154,6 +231,23 @@ void DisplayManagerAni::GetAllDisplaysAni(ani_env* env, ani_object arrayObj)
         DisplayAni::CreateDisplayAni(displays[i], static_cast<ani_object>(currentDisplay), env);
     }
     TLOGI(WmsLogTag::DMS, "[ANI] GetAllDisplaysAni end");
+}
+
+void DisplayManagerAni::GetPrimaryDisplaySyncAni(ani_env* env, ani_object obj)
+{
+    TLOGI(WmsLogTag::DMS, "[ANI] begin");
+    if (env == nullptr) {
+        TLOGE(WmsLogTag::DMS, "[ANI] env is nullptr");
+        return;
+    }
+    sptr<Display> display = SingletonContainer::Get<DisplayManager>().GetPrimaryDisplaySync();
+    if (display == nullptr) {
+        TLOGE(WmsLogTag::DMS, "[ANI] Display null");
+        AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_SYSTEM_INNORMAL, "");
+        return;
+    }
+    DisplayAniUtils::CvtDisplay(display, env, obj);
+    DisplayAni::CreateDisplayAni(display, static_cast<ani_object>(obj), env);
 }
 
 void DisplayManagerAni::GetDisplayByIdSyncAni(ani_env* env, ani_object obj, ani_long displayId)
@@ -289,6 +383,9 @@ DmErrorCode DisplayManagerAni::ProcessRegisterCallback(ani_env* env, std::string
     } else if (typeStr == ANI_EVENT_PRIVATE_MODE_CHANGE) {
         ret = DM_JS_TO_ERROR_CODE_MAP.at(
             SingletonContainer::Get<DisplayManager>().RegisterPrivateWindowListener(displayAniListener));
+    } else if (typeStr == ANI_EVENT_BRIGHTNESS_INFO_CHANGED) {
+        ret = DM_JS_TO_ERROR_CODE_MAP.at(
+            SingletonContainer::Get<DisplayManager>().RegisterBrightnessInfoListener(displayAniListener));
     }
     return ret;
 }
@@ -379,6 +476,10 @@ DMError DisplayManagerAni::UnRegisterDisplayListenerWithType(std::string type, a
                 sptr<DisplayManager::IPrivateWindowListener> thisListener(it->second);
                 ret = SingletonContainer::Get<DisplayManager>().UnregisterPrivateWindowListener(thisListener);
                 TLOGI(WmsLogTag::DMS, "[ANI] UnRegisterDisplayListener privateWindowListener success");
+            } else if (type == ANI_EVENT_BRIGHTNESS_INFO_CHANGED) {
+                sptr<DisplayManager::IBrightnessInfoListener> thisListener(it->second);
+                ret = SingletonContainer::Get<DisplayManager>().UnregisterBrightnessInfoListener(thisListener);
+                TLOGI(WmsLogTag::DMS, "[ANI] UnRegisterDisplayListener brightnessInfoListener success");
             }
             jsCbMap_[type].erase(it);
             break;
@@ -422,6 +523,9 @@ DMError DisplayManagerAni::UnregisterAllDisplayListenerWithType(std::string type
         } else if (type == ANI_EVENT_PRIVATE_MODE_CHANGE) {
             sptr<DisplayManager::IPrivateWindowListener> thisListener(it->second);
             ret = SingletonContainer::Get<DisplayManager>().UnregisterPrivateWindowListener(thisListener);
+        } else if (type == ANI_EVENT_BRIGHTNESS_INFO_CHANGED) {
+            sptr<DisplayManager::IBrightnessInfoListener> thisListener(it->second);
+            ret = SingletonContainer::Get<DisplayManager>().UnregisterBrightnessInfoListener(thisListener);
         }
         jsCbMap_[type].erase(it++);
     }
@@ -452,7 +556,11 @@ void DisplayManagerAni::GetAllDisplayPhysicalResolution(ani_env* env, ani_object
 {
     TLOGI(WmsLogTag::DMS, "[ANI] begin");
     DisplayManagerAni* displayManagerAni = reinterpret_cast<DisplayManagerAni*>(nativeObj);
-    displayManagerAni->OnGetAllDisplayPhysicalResolution(env, arrayObj);
+    if (displayManagerAni != nullptr) {
+        displayManagerAni->OnGetAllDisplayPhysicalResolution(env, arrayObj);
+    } else {
+        TLOGI(WmsLogTag::DMS, "[ANI] null ptr");
+    }
 }
 
 void DisplayManagerAni::OnGetAllDisplayPhysicalResolution(ani_env* env, ani_object arrayObj)
@@ -468,11 +576,322 @@ void DisplayManagerAni::OnGetAllDisplayPhysicalResolution(ani_env* env, ani_obje
     }
 }
 
+void DisplayManagerAni::ConvertGlobalToRelativeCoordinate(
+    ani_env* env, ani_object positionObj, ani_long nativeObj, ani_object relativePostionObj, ani_object displayId)
+{
+    TLOGI(WmsLogTag::DMS, "[ANI] begin");
+    if (env == nullptr) {
+        TLOGE(WmsLogTag::DMS, "[ANI] env is nullptr");
+        return;
+    }
+    DisplayManagerAni* displayManagerAni = reinterpret_cast<DisplayManagerAni*>(nativeObj);
+    if (displayManagerAni != nullptr) {
+        displayManagerAni->OnConvertGlobalToRelativeCoordinate(env, positionObj, displayId, relativePostionObj);
+    } else {
+        TLOGI(WmsLogTag::DMS, "[ANI] null ptr");
+    }
+}
+ 
+void DisplayManagerAni::OnConvertGlobalToRelativeCoordinate(
+    ani_env* env, ani_object positionObj, ani_object displayId, ani_object relativePostionObj)
+{
+    TLOGI(WmsLogTag::DMS, "[ANI] begin");
+    Position globalPosition;
+    RelativePosition relativePosition;
+    ani_long displayIdTmp;
+    DmErrorCode errCode = DisplayAniUtils::GetPositionFromAni(env, globalPosition, positionObj);
+    if (errCode != DmErrorCode::DM_OK) {
+        TLOGE(WmsLogTag::DMS, "Failed to get position");
+        AniErrUtils::ThrowBusinessError(env, errCode, "Failed to get position");
+        return;
+    }
+    ani_boolean isUndefined;
+    ani_status ret = env->Reference_IsUndefined(static_cast<ani_ref>(displayId), &isUndefined);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DMS, "Failed to check ref is undefined, ret %{public}d", ret);
+        return;
+    }
+    if (isUndefined) {
+        errCode = DM_JS_TO_ERROR_CODE_MAP.at(
+            SingletonContainer::Get<DisplayManager>().ConvertGlobalCoordinateToRelative(
+                globalPosition, relativePosition));
+    } else {
+        env->Object_CallMethodByName_Long(displayId, "unboxed", ":l", &displayIdTmp);
+        if (displayIdTmp < 0) {
+            AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_ILLEGAL_PARAM, "displayID less than 0");
+            return;
+        }
+        errCode = DM_JS_TO_ERROR_CODE_MAP.at(
+            SingletonContainer::Get<DisplayManager>().ConvertGlobalCoordinateToRelativeWithDisplayId(globalPosition,
+                static_cast<DisplayId>(displayIdTmp), relativePosition));
+    }
+    if (errCode != DmErrorCode::DM_OK) {
+        TLOGE(WmsLogTag::DMS, "Failed to convert global coordinare to relative");
+        AniErrUtils::ThrowBusinessError(env, errCode, "Failed to convert global coordinare to relative");
+        return;
+    }
+    errCode = DisplayAniUtils::SetRelativePostionObj(env, relativePosition, relativePostionObj);
+    if (errCode != DmErrorCode::DM_OK) {
+        TLOGE(WmsLogTag::DMS, "Failed to set relative Postion");
+        AniErrUtils::ThrowBusinessError(env, errCode, "Failed to set relative Postion");
+        return;
+    }
+}
+ 
+void DisplayManagerAni::ConvertRelativeToGlobalCoordinate(
+    ani_env* env, ani_object relativePostionObj, ani_long nativeObj, ani_object positionObj)
+{
+    TLOGI(WmsLogTag::DMS, "[ANI] begin");
+    if (env == nullptr) {
+        TLOGE(WmsLogTag::DMS, "[ANI] env is nullptr");
+        return;
+    }
+    DisplayManagerAni* displayManagerAni = reinterpret_cast<DisplayManagerAni*>(nativeObj);
+    if (displayManagerAni != nullptr) {
+        displayManagerAni->OnConvertRelativeToGlobalCoordinate(env, relativePostionObj, positionObj);
+    } else {
+        TLOGI(WmsLogTag::DMS, "[ANI] null ptr");
+    }
+}
+ 
+void DisplayManagerAni::OnConvertRelativeToGlobalCoordinate(
+    ani_env* env, ani_object relativePostionObj, ani_object positionObj)
+{
+    TLOGI(WmsLogTag::DMS, "[ANI] begin");
+    Position globalPosition;
+    RelativePosition relativePosition;
+    DmErrorCode errCode = DisplayAniUtils::GetRelativePostionFromAni(env, relativePosition, relativePostionObj);
+    if (errCode != DmErrorCode::DM_OK) {
+        TLOGE(WmsLogTag::DMS, "Failed to get relativePostion");
+        AniErrUtils::ThrowBusinessError(env, errCode, "Failed to get relativePostion");
+        return;
+    }
+    errCode = DM_JS_TO_ERROR_CODE_MAP.at(
+        SingletonContainer::Get<DisplayManager>().ConvertRelativeCoordinateToGlobal(relativePosition, globalPosition));
+    if (errCode != DmErrorCode::DM_OK) {
+        TLOGE(WmsLogTag::DMS, "Failed to convert relativeCoordinate to globalPosition");
+        AniErrUtils::ThrowBusinessError(env, errCode, "Failed to convert relativeCoordinate to globalPosition");
+        return;
+    }
+    errCode = DisplayAniUtils::SetPositionObj(env, globalPosition, positionObj);
+    if (errCode != DmErrorCode::DM_OK) {
+        TLOGE(WmsLogTag::DMS, "Failed to set globalPosition");
+        AniErrUtils::ThrowBusinessError(env, errCode, "Failed to set globalPosition");
+    }
+}
+
+void DisplayManagerAni::CreateVirtualScreen(ani_env* env, ani_object virtualScreenConfig, ani_long nativeObj)
+{
+    TLOGI(WmsLogTag::DMS, "[ANI] begin");
+    if (env == nullptr) {
+        TLOGE(WmsLogTag::DMS, "[ANI] env is nullptr");
+        return;
+    }
+    DisplayManagerAni* displayManagerAni = reinterpret_cast<DisplayManagerAni*>(nativeObj);
+    if (displayManagerAni != nullptr) {
+        displayManagerAni->OnCreateVirtualScreen(env, virtualScreenConfig);
+    } else {
+        TLOGI(WmsLogTag::DMS, "[ANI] null ptr");
+    }
+}
+ 
+ani_long DisplayManagerAni::OnCreateVirtualScreen(ani_env* env, ani_object virtualScreenConfig)
+{
+    ScreenId screenId = SCREEN_ID_INVALID;
+    TLOGI(WmsLogTag::DMS, "[ANI] begin");
+    if (virtualScreenConfig == nullptr) {
+        TLOGE(WmsLogTag::DMS, "[ANI] Invalid param");
+        AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_ILLEGAL_PARAM, "Invalid param");
+        return static_cast<ani_long>(screenId);
+    }
+    VirtualScreenOption option;
+    DmErrorCode errCode = DisplayAniUtils::GetVirtualScreenOptionFromAni(env, virtualScreenConfig, option);
+    if (errCode == DmErrorCode::DM_ERROR_INVALID_PARAM) {
+        TLOGE(WmsLogTag::DMS, "[ANI] Get virtual screen option from ani failed");
+        AniErrUtils::ThrowBusinessError(env, errCode, "Get virtual screen option from ani failed.");
+        return static_cast<ani_long>(screenId);
+    }
+    screenId = SingletonContainer::Get<ScreenManager>().CreateVirtualScreen(option);
+    auto screen = SingletonContainer::Get<ScreenManager>().GetScreenById(screenId);
+    if (screen == nullptr) {
+        DmErrorCode ret = DmErrorCode::DM_ERROR_INVALID_SCREEN;
+        if (screenId == ERROR_ID_NOT_SYSTEM_APP) {
+            ret = DmErrorCode::DM_ERROR_NO_PERMISSION;
+        } else if (screenId == ERROR_ID_NO_PERMISSION) {
+            ret =  DmErrorCode::DM_ERROR_NO_PERMISSION;
+        }
+        AniErrUtils::ThrowBusinessError(env, ret, "Get screen by id failed.");
+        return static_cast<ani_long>(screenId);
+    }
+    return static_cast<ani_long>(screenId);
+}
+ 
+void DisplayManagerAni::DestroyVirtualScreen(ani_env* env, ani_long screenId, ani_long nativeObj)
+{
+    TLOGI(WmsLogTag::DMS, "[ANI] begin");
+    if (env == nullptr) {
+        TLOGE(WmsLogTag::DMS, "[ANI] env is nullptr");
+        return;
+    }
+    DisplayManagerAni* displayManagerAni = reinterpret_cast<DisplayManagerAni*>(nativeObj);
+    if (displayManagerAni != nullptr) {
+        displayManagerAni->OnDestroyVirtualScreen(env, screenId);
+    } else {
+        TLOGI(WmsLogTag::DMS, "[ANI] null ptr");
+    }
+}
+ 
+void DisplayManagerAni::OnDestroyVirtualScreen(ani_env* env, ani_long screenId)
+{
+    TLOGI(WmsLogTag::DMS, "[ANI] begin");
+    auto ret = DM_JS_TO_ERROR_CODE_MAP.at(
+        SingletonContainer::Get<ScreenManager>().DestroyVirtualScreen(static_cast<ScreenId>(screenId)));
+    ret = (ret == DmErrorCode::DM_ERROR_NOT_SYSTEM_APP) ? DmErrorCode::DM_ERROR_NO_PERMISSION : ret;
+    if (ret != DmErrorCode::DM_OK) {
+        TLOGE(WmsLogTag::DMS, "[ANI] Destroy virtual screen failed.");
+        AniErrUtils::ThrowBusinessError(env, ret, "Destroy virtual screen failed.");
+    }
+}
+ 
+void DisplayManagerAni::SetVirtualScreenSurface(
+    ani_env* env, ani_long screenId, ani_string surfaceId, ani_long nativeObj)
+{
+    TLOGI(WmsLogTag::DMS, "[ANI] begin");
+    if (env == nullptr) {
+        TLOGE(WmsLogTag::DMS, "[ANI] env is nullptr");
+        return;
+    }
+    DisplayManagerAni* displayManagerAni = reinterpret_cast<DisplayManagerAni*>(nativeObj);
+    if (displayManagerAni != nullptr) {
+        displayManagerAni->OnSetVirtualScreenSurface(env, screenId, surfaceId);
+    } else {
+        TLOGI(WmsLogTag::DMS, "[ANI] null ptr");
+    }
+}
+ 
+void DisplayManagerAni::OnSetVirtualScreenSurface(ani_env* env, ani_long screenId, ani_string surfaceId)
+{
+    TLOGI(WmsLogTag::DMS, "[ANI] begin");
+    std::vector<ScreenId> screenIds;
+    screenIds.emplace_back(static_cast<ScreenId>(screenId));
+    sptr<Surface> surface;
+    if (!DisplayAniUtils::GetSurfaceFromAni(env, surfaceId, surface)) {
+        TLOGE(WmsLogTag::DMS, "[ANI] Failed to convert surface.");
+        AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_INVALID_PARAM, "Failed to convert surface.");
+        return;
+    }
+    auto ret = DM_JS_TO_ERROR_CODE_MAP.at(
+        SingletonContainer::Get<ScreenManager>().SetVirtualScreenSurface(screenId, surface));
+    ret = (ret == DmErrorCode::DM_ERROR_NOT_SYSTEM_APP) ? DmErrorCode::DM_ERROR_NO_PERMISSION : ret;
+    if (ret != DmErrorCode::DM_OK) {
+        TLOGE(WmsLogTag::DMS, "[ANI] Set virtual screen surface failed.");
+        AniErrUtils::ThrowBusinessError(env, ret, "set virtual screen surface failed.");
+    }
+}
+ 
+void DisplayManagerAni::MakeUnique(ani_env* env, ani_long screenId, ani_long nativeObj)
+{
+    TLOGI(WmsLogTag::DMS, "[ANI] begin");
+    if (env == nullptr) {
+        TLOGE(WmsLogTag::DMS, "[ANI] env is nullptr");
+        return;
+    }
+    DisplayManagerAni* displayManagerAni = reinterpret_cast<DisplayManagerAni*>(nativeObj);
+    if (displayManagerAni != nullptr) {
+        displayManagerAni->OnMakeUnique(env, screenId);
+    } else {
+        TLOGI(WmsLogTag::DMS, "[ANI] null ptr");
+    }
+}
+ 
+void DisplayManagerAni::OnMakeUnique(ani_env* env, ani_long screenId)
+{
+    TLOGI(WmsLogTag::DMS, "[ANI] begin");
+    std::vector<ScreenId> screenIds;
+    screenIds.emplace_back(static_cast<ScreenId>(screenId));
+    std::vector<DisplayId> displayIds;
+    DmErrorCode ret = DM_JS_TO_ERROR_CODE_MAP.at(
+        SingletonContainer::Get<ScreenManager>().MakeUniqueScreen(screenIds, displayIds));
+    ret = (ret == DmErrorCode::DM_ERROR_NOT_SYSTEM_APP) ? DmErrorCode::DM_ERROR_NO_PERMISSION : ret;
+    if (ret != DmErrorCode::DM_OK) {
+        TLOGE(WmsLogTag::DMS, "[ANI] Make unique failed.");
+        AniErrUtils::ThrowBusinessError(env, ret, "MakeUnique failed.");
+    }
+}
+
+void DisplayManagerAni::AddVirtualScreenBlocklist(ani_env* env, ani_object windowIdsObj, ani_long nativeObj)
+{
+    TLOGI(WmsLogTag::DMS, "[ANI] begin");
+    if (env == nullptr) {
+        TLOGE(WmsLogTag::DMS, "[ANI] env is nullptr");
+        return;
+    }
+    DisplayManagerAni* displayManagerAni = reinterpret_cast<DisplayManagerAni*>(nativeObj);
+    if (displayManagerAni != nullptr) {
+        displayManagerAni->OnAddVirtualScreenBlocklist(env, windowIdsObj);
+    } else {
+        TLOGI(WmsLogTag::DMS, "[ANI] null ptr");
+    }
+}
+ 
+void DisplayManagerAni::OnAddVirtualScreenBlocklist(ani_env* env, ani_object windowIdsObj)
+{
+    TLOGI(WmsLogTag::DMS, "[ANI] begin");
+    std::vector<int32_t> persistentIds;
+    ani_status ret = DisplayAniUtils::GetAniArrayInt(env, windowIdsObj, persistentIds);
+    if (ANI_OK != ret) {
+        TLOGE(WmsLogTag::DMS, "[ANI] GetAniArrayInt fail");
+        return;
+    }
+    auto res = DM_JS_TO_ERROR_CODE_MAP.at(
+        SingletonContainer::Get<ScreenManager>().AddVirtualScreenBlockList(persistentIds));
+    if (res != DmErrorCode::DM_OK) {
+        TLOGE(WmsLogTag::DMS, "[ANI] on add virtual screen blocklist failed.");
+        AniErrUtils::ThrowBusinessError(env, res, "OnAddVirtualScreenBlocklist failed.");
+    }
+}
+ 
+void DisplayManagerAni::RemoveVirtualScreenBlocklist(ani_env* env, ani_object windowIdsObj, ani_long nativeObj)
+{
+    TLOGI(WmsLogTag::DMS, "[ANI] begin");
+    if (env == nullptr) {
+        TLOGE(WmsLogTag::DMS, "[ANI] env is nullptr");
+        return;
+    }
+    DisplayManagerAni* displayManagerAni = reinterpret_cast<DisplayManagerAni*>(nativeObj);
+    if (displayManagerAni != nullptr) {
+        displayManagerAni->OnRemoveVirtualScreenBlocklist(env, windowIdsObj);
+    } else {
+        TLOGI(WmsLogTag::DMS, "[ANI] null ptr");
+    }
+}
+ 
+void DisplayManagerAni::OnRemoveVirtualScreenBlocklist(ani_env* env, ani_object windowIdsObj)
+{
+    TLOGI(WmsLogTag::DMS, "[ANI] begin");
+    std::vector<int32_t> persistentIds;
+    ani_status ret = DisplayAniUtils::GetAniArrayInt(env, windowIdsObj, persistentIds);
+    if (ANI_OK != ret) {
+        TLOGE(WmsLogTag::DMS, "[ANI] GetAniArrayInt fail");
+        return;
+    }
+    auto res = DM_JS_TO_ERROR_CODE_MAP.at(
+        SingletonContainer::Get<ScreenManager>().RemoveVirtualScreenBlockList(persistentIds));
+    if (res != DmErrorCode::DM_OK) {
+        TLOGE(WmsLogTag::DMS, "[ANI] on remove virtual screen blocklist failed.");
+        AniErrUtils::ThrowBusinessError(env, res, "OnRemoveVirtualScreenBlocklist failed.");
+    }
+}
+
 void DisplayManagerAni::FinalizerDisplay(ani_env* env, ani_object displayObj, ani_long nativeObj)
 {
     TLOGI(WmsLogTag::DMS, "[ANI] DMS FinalizerDisplayNative begin");
     DisplayManagerAni* displayManagerAni = reinterpret_cast<DisplayManagerAni*>(nativeObj);
-    displayManagerAni->OnFinalizerDisplay(env, displayObj);
+    if (displayManagerAni != nullptr) {
+        displayManagerAni->OnFinalizerDisplay(env, displayObj);
+    } else {
+        TLOGI(WmsLogTag::DMS, "[ANI] null ptr");
+    }
 }
  
 void DisplayManagerAni::OnFinalizerDisplay(ani_env* env, ani_object displayObj)
@@ -484,6 +903,38 @@ void DisplayManagerAni::OnFinalizerDisplay(ani_env* env, ani_object displayObj)
         return;
     }
     DisplayAniUtils::DisposeAniDisplayObject(static_cast<DisplayId>(displayId));
+}
+
+ani_object DisplayManagerAni::GetBrightnessInfoAni(ani_env* env, ani_long displayId, ani_long nativeObj)
+{
+    TLOGI(WmsLogTag::DMS, "[ANI] begin");
+    DisplayManagerAni* displayManagerAni = reinterpret_cast<DisplayManagerAni*>(nativeObj);
+    if (displayManagerAni == nullptr) {
+        TLOGE(WmsLogTag::DMS, "[ANI] displayManagerAni is nullptr");
+        return nullptr;
+    }
+    return displayManagerAni->OnGetBrightnessInfoAni(env, displayId);
+}
+
+ani_object DisplayManagerAni::OnGetBrightnessInfoAni(ani_env* env, ani_long displayId)
+{
+    TLOGI(WmsLogTag::DMS, "[ANI] begin");
+    ScreenBrightnessInfo brightnessInfo;
+    auto ret = SingletonContainer::Get<DisplayManager>().GetBrightnessInfo(displayId, brightnessInfo);
+    if (ret != DMError::DM_OK) {
+        if (ret == DMError::DM_ERROR_ILLEGAL_PARAM) {
+            AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_ILLEGAL_PARAM,
+                "JsDisplayManager::OnGetBrightnessInfoAni failed.");
+        } else {
+            AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_SYSTEM_INNORMAL,
+                "JsDisplayManager::OnGetBrightnessInfoAni failed.");
+        }
+        return nullptr;
+    } else {
+        ani_object brightnessObj = DisplayAniUtils::CreateBrightnessInfoObject(env);
+        DisplayAniUtils::CvtBrightnessInfo(env, brightnessObj, brightnessInfo);
+        return brightnessObj;
+    }
 }
 }
 }

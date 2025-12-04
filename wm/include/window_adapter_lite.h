@@ -38,7 +38,7 @@ private:
 class WindowAdapterLite : public RefBase {
     WM_DECLARE_SINGLE_INSTANCE_BASE(WindowAdapterLite);
 public:
-    static sptr<WindowAdapterLite> GetInstance(const int32_t userId);
+    static WindowAdapterLite& GetInstance(const int32_t userId);
 
     using WMSConnectionChangedCallbackFunc = std::function<void(int32_t, int32_t, bool)>;
     virtual void GetFocusWindowInfo(FocusChangeInfo& focusInfo, DisplayId displayId = DEFAULT_DISPLAY_ID);
@@ -48,14 +48,17 @@ public:
         const sptr<IWindowManagerAgent>& windowManagerAgent);
     virtual WMError CheckWindowId(int32_t windowId, int32_t& pid);
     virtual WMError GetVisibilityWindowInfo(std::vector<sptr<WindowVisibilityInfo>>& infos);
+    virtual WMError UpdateScreenLockStatusForApp(const std::string& bundleName, bool isRelease);
     virtual void ClearWindowAdapter();
     virtual WMError GetWindowModeType(WindowModeType& windowModeType);
     virtual WMError RaiseWindowToTop(int32_t persistentId);
     virtual WMError GetMainWindowInfos(int32_t topNum, std::vector<MainWindowInfo>& topNInfo);
+    virtual WMError UpdateAnimationSpeedWithPid(pid_t pid, float speed);
     virtual WMError GetCallingWindowInfo(CallingWindowInfo& callingWindowInfo);
     WMError RegisterWMSConnectionChangedListener(const WMSConnectionChangedCallbackFunc& callbackFunc);
     WMError UnregisterWMSConnectionChangedListener();
     virtual WMError GetAllMainWindowInfos(std::vector<MainWindowInfo>& infos);
+    virtual WMError GetMainWindowInfoByToken(const sptr<IRemoteObject>& abilityToken, MainWindowInfo& windowInfo);
     virtual WMError ClearMainSessions(const std::vector<int32_t>& persistentIds);
     virtual WMError ClearMainSessions(const std::vector<int32_t>& persistentIds, std::vector<int32_t>& clearFailedIds);
     virtual WMError GetWindowStyleType(WindowStyleType& windowStyleType);
@@ -64,13 +67,21 @@ public:
     virtual WMError CloseTargetPiPWindow(const std::string& bundleName);
     virtual WMError GetCurrentPiPWindowInfo(std::string& bundleName);
     virtual WMError GetAccessibilityWindowInfo(std::vector<sptr<AccessibilityWindowInfo>>& infos);
+    virtual WMError SetGlobalDragResizeType(DragResizeType dragResizeType);
+    virtual WMError GetGlobalDragResizeType(DragResizeType& dragResizeType);
+    virtual WMError SetAppDragResizeType(const std::string& bundleName, DragResizeType dragResizeType);
+    virtual WMError GetAppDragResizeType(const std::string& bundleName, DragResizeType& dragResizeType);
+    virtual WMError SetAppKeyFramePolicy(const std::string& bundleName, const KeyFramePolicy& keyFramePolicy);
     virtual WMError ListWindowInfo(const WindowInfoOption& windowInfoOption, std::vector<sptr<WindowInfo>>& infos);
     virtual WMError SendPointerEventForHover(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
-
-    ~WindowAdapterLite() override;
+    virtual WMError GetDisplayIdByWindowId(const std::vector<uint64_t>& windowIds,
+       std::unordered_map<uint64_t, DisplayId>& windowDisplayIdMap);
 
 private:
+    friend class sptr<WindowAdapterLite>;
+    ~WindowAdapterLite() override;
     WindowAdapterLite(const int32_t userId = INVALID_USER_ID);
+
     static inline SingletonDelegator<WindowAdapterLite> delegator;
     bool InitSSMProxy();
 
