@@ -25,6 +25,7 @@ ohos_ndk_headers("window_manager_header") {
   ]
 }
 
+
 ohos_ndk_library("native_window_manager") {
   output_name = "native_window_manager"
   output_extension = "so"
