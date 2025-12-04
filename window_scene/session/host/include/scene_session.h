@@ -830,8 +830,28 @@ public:
     void ResetDirtyDragFlags();
     void ResetSizeChangeReasonIfDirty();
     void SetRequestNextVsyncFunc(RequestVsyncFunc&& func);
-    void OnNextVsyncReceivedWhenDrag(const WSRect& globalRect,
-        bool isGlobal, bool needFlush, bool needSetBoundsNextVsync);
+
+    /**
+     * @brief Request a vsync event for drag operation.
+     *
+     * @param globalRect The global rectangle of the window.
+     * @param isGlobal Whether the rect is in global coordinates.
+     * @param needFlush Whether a surface flush is required.
+     * @param needSetBoundsNextVsync Whether to set bounds on the next vsync.
+     */
+    void RequestNextVsyncWhenDrag(
+        const WSRect& globalRect, bool isGlobal, bool needFlush, bool needSetBoundsNextVsync);
+
+    /**
+     * @brief Handle the vsync event for drag operation.
+     *
+     * @param globalRect The global rectangle of the window.
+     * @param isGlobal Whether the rect is in global coordinates.
+     * @param needFlush Whether a surface flush is required.
+     * @param needSetBoundsNextVsync Whether to set bounds on the next vsync.
+     */
+    void OnNextVsyncReceivedWhenDrag(
+        const WSRect& globalRect, bool isGlobal, bool needFlush, bool needSetBoundsNextVsync);
 
     /**
      * @brief Request a move-resample operation to run on the next vsync.

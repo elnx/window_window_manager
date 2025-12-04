@@ -3926,15 +3926,7 @@ void SceneSession::HandleMoveDragSurfaceBounds(
     }
     if (reason != SizeChangeReason::DRAG_MOVE && !KeyFrameNotifyFilter(rect, reason)) {
         UpdateRectForDrag(rect);
-        RunOnNextVsync([weakThis = wptr(this), globalRect, isGlobal,
-                        needFlush, needSetBoundsNextVsync, where = __func__](int64_t, int64_t) {
-            auto session = weakThis.promote();
-            if (!session) {
-                TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s: session is null", where);
-                return;
-            }
-            session->OnNextVsyncReceivedWhenDrag(globalRect, isGlobal, needFlush, needSetBoundsNextVsync);
-        });
+        RequestNextVsyncWhenDrag(globalRect, isGlobal, needFlush, needSetBoundsNextVsync);
     }
 
     // Allow resample requests after drag start.
@@ -3948,8 +3940,22 @@ void SceneSession::HandleMoveDragSurfaceBounds(
     }
 }
 
-void SceneSession::OnNextVsyncReceivedWhenDrag(const WSRect& globalRect,
-    bool isGlobal, bool needFlush, bool needSetBoundsNextVsync)
+void SceneSession::RequestNextVsyncWhenDrag(
+    const WSRect& globalRect, bool isGlobal, bool needFlush, bool needSetBoundsNextVsync)
+{
+    RunOnNextVsync([weakThis = wptr(this), globalRect, isGlobal,
+                    needFlush, needSetBoundsNextVsync, where = __func__](int64_t, int64_t) {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s: session is null", where);
+            return;
+        }
+        session->OnNextVsyncReceivedWhenDrag(globalRect, isGlobal, needFlush, needSetBoundsNextVsync);
+    });
+}
+
+void SceneSession::OnNextVsyncReceivedWhenDrag(
+    const WSRect& globalRect, bool isGlobal, bool needFlush, bool needSetBoundsNextVsync)
 {
     PostTask([weakThis = wptr(this), globalRect, isGlobal, needFlush, needSetBoundsNextVsync, where = __func__] {
         auto session = weakThis.promote();
