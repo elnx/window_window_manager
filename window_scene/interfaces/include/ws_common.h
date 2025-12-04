@@ -1174,5 +1174,10 @@ enum class SessionRecoverState : uint32_t {
     SESSION_FINISH_RECONNECT,
     SESSION_RECOVER_STATE_END,
 };
+
+enum class SendTouchIdentity : uint32_t {
+    IDENTITY_UNDIFINE = 0,
+    IDENTITY_GESTURE_BACK = 1,
+};
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_WS_COMMON_H
