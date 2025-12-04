@@ -4808,6 +4808,12 @@ public:
         return WMError::WM_OK;
     }
 
+    virtual WMError AniSetUIContentByAbc(const std::string& abcPath, ani_env* env, ani_object storage,
+        AppExecFwk::Ability* ability = nullptr)
+    {
+        return WMError::WM_OK;
+    }
+
     /**
      * @brief UIExtension get host status bar content color, only for NAPI Call.
      *
