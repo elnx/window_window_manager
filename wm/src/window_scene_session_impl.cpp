@@ -6375,9 +6375,12 @@ void WindowSceneSessionImpl::UpdateNewSize()
 
 WMError WindowSceneSessionImpl::SetWindowLimits(WindowLimits& windowLimits, bool isForcible)
 {
-    TLOGI(WmsLogTag::WMS_LAYOUT, "Id:%{public}u, minW:%{public}u, minH:%{public}u, "
-        "maxW:%{public}u, maxH:%{public}u, pixelUnit:%{public}u, isForcible:%{public}u", GetWindowId(),
-        windowLimits.minWidth_, windowLimits.minHeight_, windowLimits.maxWidth_, windowLimits.maxHeight_,
+    TLOGI(WmsLogTag::WMS_LAYOUT, "Id:%{public}u, minW:%{public}s, minH:%{public}s, "
+        "maxW:%{public}s, maxH:%{public}s, pixelUnit:%{public}u, isForcible:%{public}u", GetWindowId(),
+        windowLimits.minWidth_ ? std::to_string(windowLimits.minWidth_).c_str() : "default",
+        windowLimits.minHeight_ ? std::to_string(windowLimits.minWidth_).c_str() : "default",
+        windowLimits.maxWidth_ ? std::to_string(windowLimits.minWidth_).c_str() : "default",
+        windowLimits.maxHeight_ ? std::to_string(windowLimits.minWidth_).c_str() : "default",
         windowLimits.pixelUnit_, isForcible);
     if (IsWindowSessionInvalid()) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "session is invalid");
