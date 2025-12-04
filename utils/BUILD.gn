@@ -193,6 +193,7 @@ ohos_shared_library("libwmutil_base") {
     "c_utils:utils",
     "hilog:libhilog",
     "ipc:ipc_single",
+    "init:libbegetutil",
   ]
 
   innerapi_tags = [ "platformsdk" ]
