@@ -665,7 +665,9 @@ void KeyboardSession::UseFocusIdIfCallingSessionIdInvalid(uint32_t callingSessio
     if (const auto callingSession = GetSceneSession(callingSessionId)) {
         GetSessionProperty()->SetCallingSessionId(callingSessionId);
         // callingSession 合法时，并且当下面两个条件同时满足时；替换 callingSessionId 为 focusedSessionId
-        if (!(GetDisplayId() != callingSession->GetDisplayId() && callingSessionId != focusedSessionId)) {
+        const auto callingDisplayId = callingSession->GetDisplayId();
+        if (!(GetDisplayId() != callingDisplayId &&
+            !ScreenSessionManagerClient::GetInstance().GetSupportsFocus(callingDisplayId))) {
             // 有条件不满足，保持 callingSessionId 不变，直接返回
             TLOGI(WmsLogTag::WMS_KEYBOARD, "continue using callingSession id: %{public}d", callingSessionId);
             return;
