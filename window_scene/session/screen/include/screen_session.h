@@ -50,7 +50,7 @@ public:
             ScreenPropertyChangeReason reason, FoldDisplayMode mode) {}
     virtual void OnPowerStatusChange(DisplayPowerEvent event, EventStatus status,
         PowerStateChangeReason reason) {}
-    virtual void OnSensorRotationChange(float sensorRotation, ScreenId screenId) {}
+    virtual void OnSensorRotationChange(float sensorRotation, ScreenId screenId, bool isSwitchUser) {}
     virtual void OnScreenOrientationChange(float screenOrientation, ScreenId screenId) {}
     virtual void OnScreenRotationLockedChange(bool isLocked, ScreenId screenId) {}
     virtual void OnScreenExtendChange(ScreenId mainScreenId, ScreenId extendScreenId) {}
@@ -112,6 +112,7 @@ public:
     void SetDisplayNodeScreenId(ScreenId screenId);
     void RegisterScreenChangeListener(IScreenChangeListener* screenChangeListener);
     void UnregisterScreenChangeListener(IScreenChangeListener* screenChangeListener);
+    void UpdateScbScreenPropertyToServer(const ScreenProperty& screenProperty);
 
     sptr<DisplayInfo> ConvertToDisplayInfo();
     sptr<DisplayInfo> ConvertToRealDisplayInfo();
@@ -155,14 +156,21 @@ public:
     void SetFakeScreenSession(sptr<ScreenSession> screenSession);
     sptr<ScreenSession> GetFakeScreenSession() const;
     void UpdatePropertyByActiveMode();
+    void UpdatePropertyByActiveModeChange();
     std::shared_ptr<RSDisplayNode> GetDisplayNode() const;
     void ReleaseDisplayNode();
 
-    Rotation CalcRotation(Orientation orientation, FoldDisplayMode foldDisplayMode) const;
+    Rotation CalcRotation(Orientation orientation, FoldDisplayMode foldDisplayMode);
+    DisplayOrientation CalcOrientationToDisplayOrientation(Orientation orientation);
+    Rotation CalcRotationByDeviceOrientation(DisplayOrientation displayRotation,
+        FoldDisplayMode foldDisplayMode, const RRect& boundsInRotationZero);
+    Rotation CalcRotationSystemInner(Orientation orientation, FoldDisplayMode foldDisplayMode) const;
     DisplayOrientation CalcDisplayOrientation(Rotation rotation, FoldDisplayMode foldDisplayMode);
     DisplayOrientation CalcDeviceOrientation(Rotation rotation, FoldDisplayMode foldDisplayMode);
     DisplayOrientation CalcDeviceOrientationWithBounds(Rotation rotation,
         FoldDisplayMode foldDisplayMode, const RRect& bounds);
+    RRect CalcBoundsInRotationZero();
+    RRect CalcBoundsByRotation(Rotation rotation);
     void FillScreenInfo(sptr<ScreenInfo> info) const;
     void SetDisplayNodeSecurity();
     void InitRSDisplayNode(RSDisplayNodeConfig& config, Point& startPoint, bool isExtend = false,
@@ -189,8 +197,6 @@ public:
     void HandleCameraBackSelfieChange(bool isCameraBackSelfie);
     float ConvertRotationToFloat(Rotation sensorRotation);
 
-    bool HasPrivateSessionForeground() const;
-    void SetPrivateSessionForeground(bool hasPrivate);
     void SetDisplayBoundary(const RectF& rect, const uint32_t& offsetY);
     void SetExtendProperty(RRect bounds, bool isCurrentOffScreenRendering);
     void SetScreenRotationLocked(bool isLocked);
@@ -294,9 +300,17 @@ public:
 
     void Connect();
     void Disconnect();
+    void HandleKeyboardOnPropertyChange(ScreenProperty& screenProperty, int32_t height);
+    void HandleKeyboardOffPropertyChange(ScreenProperty& screenProperty);
+    void HandleSystemKeyboardOnPropertyChange(ScreenProperty& screenProperty,
+        SuperFoldStatus currentStatus, bool isKeyboardOn, int32_t validHeight);
+    void HandleSystemKeyboardOffPropertyChange(ScreenProperty& screenProperty,
+        SuperFoldStatus currentStatus, bool isKeyboardOn);
+    void ProcPropertyChange(ScreenProperty& screenProperty, const ScreenProperty& eventPara);
+    void ProcPropertyChangedForSuperFold(ScreenProperty& screenProperty, const ScreenProperty& eventPara);
+    void NotifyListenerPropertyChange(const ScreenProperty& newProperty, ScreenPropertyChangeReason reason);
     void PropertyChange(const ScreenProperty& newProperty, ScreenPropertyChangeReason reason);
-    void NotifyClientPropertyChange(const ScreenProperty& newProperty, ScreenPropertyChangeReason reason);
-    void NotifyFoldPropertyChange(const ScreenProperty& newProperty, ScreenPropertyChangeReason reason,
+    void NotifyFoldPropertyChange(ScreenProperty& newProperty, ScreenPropertyChangeReason reason,
         FoldDisplayMode displayMode);
     void UpdateSuperFoldStatusChangeEvent(SuperFoldStatusChangeEvents changeEvent);
     SuperFoldStatusChangeEvents GetSuperFoldStatusChangeEvent();
@@ -304,10 +318,11 @@ public:
     // notify scb
     void SensorRotationChange(Rotation sensorRotation);
     void SensorRotationChange(float sensorRotation);
+    void SensorRotationChange(float sensorRotation, bool isSwitchUser);
     float GetValidSensorRotation();
     void HoverStatusChange(int32_t hoverStatus, bool needRotate = true);
     void CameraBackSelfieChange(bool isCameraBackSelfie);
-    void ScreenOrientationChange(Orientation orientation, FoldDisplayMode foldDisplayMode);
+    void ScreenOrientationChange(Orientation orientation, FoldDisplayMode foldDisplayMode, bool isFromNapi);
     void ScreenOrientationChange(float orientation);
     void ScreenExtendChange(ScreenId mainScreenId, ScreenId extendScreenId);
     DMRect GetAvailableArea();
@@ -371,6 +386,8 @@ public:
     void SetRotationCorrectionMap(std::unordered_map<FoldDisplayMode, int32_t>& rotationCorrectionMap);
     std::unordered_map<FoldDisplayMode, int32_t> GetRotationCorrectionMap();
     Rotation GetRotationCorrection(FoldDisplayMode foldDisplayMode);
+    void SetCurrentRotationCorrection(Rotation currentRotationCorrection);
+    Rotation GetCurrentRotationCorrection() const;
 
     /*
      * RS Client Multi Instance
@@ -396,6 +413,30 @@ public:
 
     void UpdateMirrorWidth(uint32_t mirrorWidth);
     void UpdateMirrorHeight(uint32_t mirrorHeight);
+    void SetCurrentValidHeight(int32_t currentValidHeight);
+    int32_t GetCurrentValidHeight() const;
+    void SetIsDestroyDisplay(bool isPreFakeInUse);
+    bool GetIsDestroyDisplay() const;
+    void SetIsKeyboardOn(bool isKeyboardOn);
+    bool GetIsKeyboardOn() const;
+    void SetFloatRotation(float rotation);
+    void ModifyScreenPropertyWithLock(float rotation, RRect bounds);
+    bool GetSupportsFocus() const;
+    void SetSupportsFocus(bool focus);
+    bool GetSupportsInput() const;
+    void SetSupportsInput(bool input);
+
+    bool GetUniqueRotationLock() const;
+    void SetUniqueRotationLock(bool isRotationLocked);
+    int32_t GetUniqueRotation() const;
+    void SetUniqueRotation(int32_t rotation);
+    const std::map<int32_t, int32_t>& GetUniqueRotationOrientationMap() const;
+    bool UpdateRotationOrientationMap(UniqueScreenRotationOptions& rotationOptions, int32_t rotation,
+                                            int32_t orientation);
+    void SetUniqueRotationOrientationMap(const std::map<int32_t, int32_t>& rotationOrientationMap);
+
+    void SetVprScaleRatio(float vprScaleRatio);
+    float GetVprScaleRatio() const;
 
 private:
     bool IsVertical(Rotation rotation) const;
@@ -412,7 +453,6 @@ private:
     mutable std::mutex combinationMutex_; // above guarded by clientProxyMutex_
     VirtualScreenFlag screenFlag_ { VirtualScreenFlag::DEFAULT };
     VirtualScreenType screenType_ { VirtualScreenType::UNKNOWN };
-    bool hasPrivateWindowForeground_ = false;
     bool isFakeInUse_ = false;  // is fakeScreenSession can be used
     bool isBScreenHalf_ = false;
     bool isPhysicalMirrorSwitch_ = false;
@@ -453,11 +493,21 @@ private:
     uint64_t sessionId_;
     bool lastCloseHdrStatus_ = false;
     mutable std::shared_mutex modesMutex_;
+    float vprScaleRatio_ { 1.0f };
 
     void RemoveRotationCorrection(Rotation& rotation, FoldDisplayMode foldDisplayMode);
     void AddRotationCorrection(Rotation& rotation, FoldDisplayMode displayMode);
+    Rotation GetTargetRotationWithBounds(Rotation rotation, const RRect& bounds, uint32_t rotationOffset);
     std::unordered_map<FoldDisplayMode, int32_t> rotationCorrectionMap_;
     std::shared_mutex rotationCorrectionMutex_;
+    std::atomic<Rotation> currentRotationCorrection_ { Rotation::ROTATION_0 };
+
+    /*
+     * Create Unique Screen Locked Rotation Parameters
+     */
+    bool isUniqueRotationLocked_;
+    int32_t uniqueRotation_;
+    std::map<int32_t, int32_t> uniqueRotationOrientationMap_;
 
     /*
      * RS Client Multi Instance
@@ -465,6 +515,8 @@ private:
     std::shared_ptr<RSUIDirector> rsUIDirector_;
 
     inline static std::atomic<uint64_t> sessionIdGenerator_ { 0 };
+    std::atomic<bool> supportsFocus_ { true };
+    std::atomic<bool> supportsInput_ { true };
 };
 
 class ScreenSessionGroup : public ScreenSession {

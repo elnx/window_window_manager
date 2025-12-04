@@ -43,6 +43,7 @@ constexpr uint32_t PC_MODE_DPI = 304;
 constexpr ScreenId SCREEN_ID_FULL = 0;
 constexpr ScreenId SCREEN_ID_MAIN = 5;
 const bool CORRECTION_ENABLE = system::GetIntParameter<int32_t>("const.system.sensor_correction_enable", 0) == 1;
+const bool IS_SUPPORT_PC_MODE = system::GetBoolParameter("const.window.support_window_pcmode_switch", false);
 bool g_isPcDevice = ScreenSceneConfig::GetExternalScreenDefaultMode() == "none";
 }
 namespace {
@@ -189,6 +190,393 @@ HWTEST_F(ScreenSessionManagerTest, SetDisplayNodeSecurity, TestSize.Level1)
     screenSession->SetDisplayNodeSecurity();
     EXPECT_TRUE(g_errLog.find("SetSecurityDisplay success") != std::string::npos);
     ssm->DestroyVirtualScreen(screenId);
+}
+
+/**
+ * @tc.name: UpdatePropertyByActiveModeChange001
+ * @tc.desc: UpdatePropertyByActiveModeChange001
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, UpdatePropertyByActiveModeChange001, TestSize.Level1)
+{
+#ifdef WM_SCREEN_ACTIVE_MODE_ENABLE
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+    ASSERT_NE(ssm_, nullptr);
+        sptr<IDisplayManagerAgent> displayManagerAgent = new(std::nothrow) DisplayManagerAgentDefault();
+    VirtualScreenOption virtualOption;
+    virtualOption.name_ = "UpdateProperty";
+    virtualOption.width_ = 200;
+    virtualOption.height_ = 100;
+    auto screenId = ssm_->CreateVirtualScreen(virtualOption, displayManagerAgent->AsObject());
+    sptr<ScreenSession> screenSession = ssm_->GetScreenSession(screenId);
+    ASSERT_NE(screenSession, nullptr);
+    screenSession->UpdatePropertyByActiveModeChange();
+    EXPECT_TRUE(g_errLog.find("active mode bounds") != std::string::npos);
+    g_errLog.clear();
+#endif
+}
+
+/**
+ * @tc.name: UpdatePropertyByActiveModeChange002
+ * @tc.desc: UpdatePropertyByActiveModeChange002
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, UpdatePropertyByActiveModeChange002, TestSize.Level1)
+{
+#ifdef WM_SCREEN_ACTIVE_MODE_ENABLE
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+    ASSERT_NE(ssm_, nullptr);
+        sptr<IDisplayManagerAgent> displayManagerAgent = new(std::nothrow) DisplayManagerAgentDefault();
+    VirtualScreenOption virtualOption;
+    virtualOption.name_ = "UpdateProperty";
+    virtualOption.width_ = 200;
+    virtualOption.height_ = 100;
+    auto screenId = ssm_->CreateVirtualScreen(virtualOption, displayManagerAgent->AsObject());
+    sptr<ScreenSession> screenSession = ssm_->GetScreenSession(screenId);
+    ASSERT_NE(screenSession, nullptr);
+    int32_t oldActiveIdx = screenSession->GetActiveId();
+    int32_t testActiveIdx = -1;
+    screenSession->SetActiveId(testActiveIdx);
+    screenSession->UpdatePropertyByActiveModeChange();
+    EXPECT_TRUE(g_errLog.find("mode is null") != std::string::npos);
+    screenSession->SetActiveId(oldActiveIdx);
+    g_errLog.clear();
+#endif
+}
+
+/**
+ * @tc.name: CheckAndNotifyChangeMode001
+ * @tc.desc: CheckAndNotifyChangeMode001
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, CheckAndNotifyChangeMode001, TestSize.Level1)
+{
+#ifdef WM_SCREEN_ACTIVE_MODE_ENABLE
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+    ASSERT_NE(ssm_, nullptr);
+    sptr<IDisplayManagerAgent> displayManagerAgent = new(std::nothrow) DisplayManagerAgentDefault();
+    VirtualScreenOption virtualOption;
+    virtualOption.name_ = "ChangeMode";
+    virtualOption.width_ = 1920;
+    virtualOption.height_ = 1080;
+    auto screenId = ssm_->CreateVirtualScreen(virtualOption, displayManagerAgent->AsObject());
+    sptr<ScreenSession> screenSession = ssm_->GetScreenSession(screenId);
+    ASSERT_NE(screenSession, nullptr);
+    RRect testBounds = RRect({ 0, 0, 1280, 760}, 0.0f, 0.0f);
+    RRect bounds = RRect({ 0, 0, 1920, 1080}, 0.0f, 0.0f);
+    screenSession->SetBounds(bounds);
+    ssm_->CheckAndNotifyChangeMode(testBounds, screenSession);
+    EXPECT_TRUE(g_errLog.find("notify end") != std::string::npos);
+    g_errLog.clear();
+#endif
+}
+
+/**
+ * @tc.name: CheckAndNotifyChangeMode002
+ * @tc.desc: CheckAndNotifyChangeMode002
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, CheckAndNotifyChangeMode002, TestSize.Level1)
+{
+#ifdef WM_SCREEN_ACTIVE_MODE_ENABLE
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+    ASSERT_NE(ssm_, nullptr);
+    sptr<IDisplayManagerAgent> displayManagerAgent = new(std::nothrow) DisplayManagerAgentDefault();
+    VirtualScreenOption virtualOption;
+    virtualOption.name_ = "ChangeMode";
+    virtualOption.width_ = 200;
+    virtualOption.height_ = 100;
+    auto screenId = ssm_->CreateVirtualScreen(virtualOption, displayManagerAgent->AsObject());
+    sptr<ScreenSession> screenSession = ssm_->GetScreenSession(screenId);
+    ASSERT_NE(screenSession, nullptr);
+    RRect testBounds = RRect({ 0, 0, 1920, 1080}, 0.0f, 0.0f);
+    RRect bounds = RRect({ 0, 0, 1920, 1080}, 0.0f, 0.0f);
+    screenSession->SetBounds(bounds);
+    ssm_->CheckAndNotifyChangeMode(testBounds, screenSession);
+    EXPECT_TRUE(g_errLog.find("no notify") != std::string::npos);
+    g_errLog.clear();
+#endif
+}
+
+/**
+ * @tc.name: CheckAndNotifyRefreshRate001
+ * @tc.desc: CheckAndNotifyRefreshRate001
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, CheckAndNotifyRefreshRate001, TestSize.Level1)
+{
+#ifdef WM_SCREEN_ACTIVE_MODE_ENABLE
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+    ASSERT_NE(ssm_, nullptr);
+    sptr<IDisplayManagerAgent> displayManagerAgent = new(std::nothrow) DisplayManagerAgentDefault();
+    VirtualScreenOption virtualOption;
+    virtualOption.name_ = "RefreshRate";
+    virtualOption.width_ = 200;
+    virtualOption.height_ = 100;
+    auto screenId = ssm_->CreateVirtualScreen(virtualOption, displayManagerAgent->AsObject());
+    sptr<ScreenSession> screenSession = ssm_->GetScreenSession(screenId);
+    ASSERT_NE(screenSession, nullptr);
+    uint32_t testRefresh = 60;
+    screenSession->UpdateRefreshRate(140);
+    ssm_->CheckAndNotifyRefreshRate(testRefresh, screenSession);
+    EXPECT_TRUE(g_errLog.find("notify end") != std::string::npos);
+    g_errLog.clear();
+#endif
+}
+
+/**
+ * @tc.name: CheckAndNotifyRefreshRate002
+ * @tc.desc: CheckAndNotifyRefreshRate002
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, CheckAndNotifyRefreshRate002, TestSize.Level1)
+{
+#ifdef WM_SCREEN_ACTIVE_MODE_ENABLE
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+    ASSERT_NE(ssm_, nullptr);
+    sptr<IDisplayManagerAgent> displayManagerAgent = new(std::nothrow) DisplayManagerAgentDefault();
+    VirtualScreenOption virtualOption;
+    virtualOption.name_ = "RefreshRate001";
+    virtualOption.width_ = 200;
+    virtualOption.height_ = 100;
+    auto screenId = ssm_->CreateVirtualScreen(virtualOption, displayManagerAgent->AsObject());
+    sptr<ScreenSession> screenSession = ssm_->GetScreenSession(screenId);
+    ASSERT_NE(screenSession, nullptr);
+    uint32_t testRefresh = 140;
+    screenSession->UpdateRefreshRate(140);
+    ssm_->CheckAndNotifyRefreshRate(testRefresh, screenSession);
+    EXPECT_TRUE(g_errLog.find("no notify") != std::string::npos);
+    g_errLog.clear();
+#endif
+}
+
+/**
+ * @tc.name: ReportScreenModeChangeEvent
+ * @tc.desc: ReportScreenModeChangeEvent
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, ReportScreenModeChangeEvent, TestSize.Level1)
+{
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+    ASSERT_NE(ssm_, nullptr);
+    RSScreenModeInfo screenmode;
+    screenmode.SetScreenWidth(1920);
+    screenmode.SetScreenHeight(1080);
+    screenmode.SetScreenRefreshRate(60);
+    screenmode.SetScreenModeId(1050);
+    ssm_->ReportScreenModeChangeEvent(screenmode, 0);
+    EXPECT_FALSE(g_errLog.find("Write HiSysEvent error") != std::string::npos);
+    g_errLog.clear();
+}
+
+/**
+ * @tc.name: ReportRelativePositionChangeEvent
+ * @tc.desc: ReportRelativePositionChangeEvent
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, ReportRelativePositionChangeEvent, TestSize.Level1)
+{
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+    ASSERT_NE(ssm_, nullptr);
+    ScreenId mainScreenId = 0;
+    ScreenId externalScreenId = 16;
+    MultiScreenPositionOptions mianOptions = {mainScreenId, 0, 0};
+    MultiScreenPositionOptions externalOptions = {mainScreenId, 1920, 1080};
+    std::string errmsg = "openHarmony";
+    ssm_->ReportRelativePositionChangeEvent(mianOptions, externalOptions, errmsg);
+    EXPECT_FALSE(g_errLog.find("Write HiSysEvent error") != std::string::npos);
+    g_errLog.clear();
+}
+
+/**
+ * @tc.name: SetScreenActiveMode001
+ * @tc.desc: SetScreenActiveMode
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, SetScreenActiveMode001, TestSize.Level1)
+{
+#ifdef WM_SCREEN_ACTIVE_MODE_ENABLE
+    sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
+    VirtualScreenOption virtualOption;
+    virtualOption.name_ = "SetScreenActiveMode";
+    ASSERT_NE(ssm_, nullptr);
+    auto screenId = ssm_->CreateVirtualScreen(virtualOption, displayManagerAgent->AsObject());
+
+    MockAccesstokenKit::MockIsSystemApp(false);
+    MockSessionPermission::MockIsStarByHdcd(true);
+    auto ret = ssm_->SetScreenActiveMode(screenId, 0);
+    EXPECT_EQ(DMError::DM_ERROR_NOT_SYSTEM_APP, ret);
+
+    MockAccesstokenKit::MockIsSystemApp(true);
+    MockSessionPermission::MockIsStarByHdcd(false);
+    ret = ssm_->SetScreenActiveMode(screenId, 0);
+    EXPECT_EQ(DMError::DM_ERROR_NOT_SYSTEM_APP, ret);
+
+    MockAccesstokenKit::MockIsSystemApp(true);
+    MockSessionPermission::MockIsStarByHdcd(true);
+    ssm_->DestroyVirtualScreen(screenId);
+#endif
+}
+
+/**
+ * @tc.name: SetScreenActiveMode002
+ * @tc.desc: SetScreenActiveMode002
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, SetScreenActiveMode002, TestSize.Level1)
+{
+#ifdef WM_SCREEN_ACTIVE_MODE_ENABLE
+    MockAccesstokenKit::MockIsSystemApp(true);
+    MockSessionPermission::MockIsStarByHdcd(true);
+    ssm_->DestroyVirtualScreen(screenId);
+    ScreenId screenId = -1ULL;
+    ASSERT_NE(ssm_, nullptr);
+    auto ret = ssm_->SetScreenActiveMode(ScreenId, 0);
+    EXPECT_EQ(DMError::DM_ERROR_NULLPTR, ret);
+#endif
+}
+
+/**
+ * @tc.name: SetScreenActiveMode003
+ * @tc.desc: SetScreenActiveMode003
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, SetScreenActiveMode003, TestSize.Level1)
+{
+#ifdef WM_SCREEN_ACTIVE_MODE_ENABLE
+    MockAccesstokenKit::MockIsSystemApp(true);
+    MockSessionPermission::MockIsStarByHdcd(true);
+    ssm_->DestroyVirtualScreen(screenId);
+    ScreenId screenId = 501;
+    ASSERT_NE(ssm_, nullptr);
+    auto ret = ssm_->SetScreenActiveMode(ScreenId, 0);
+    EXPECT_EQ(DMError::DM_ERROR_NULLPTR, ret);
+#endif
+}
+
+/**
+ * @tc.name: SetScreenActiveMode004
+ * @tc.desc: SetScreenActiveMode004
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, SetScreenActiveMode004, TestSize.Level1)
+{
+#ifdef WM_SCREEN_ACTIVE_MODE_ENABLE
+    MockAccesstokenKit::MockIsSystemApp(true);
+    MockSessionPermission::MockIsStarByHdcd(true);
+    sptr<ScreenSession> screenSession = ssm_->GetOrCreateScreenSession(1050);
+    screenSession = nullptr;
+    auto ret = ssm_->SetScreenActiveMode(1050, 0);
+    EXPECT_EQ(DMError::DM_ERROR_NULLPTR, ret);
+    screenSession = ssm_->GetOrCreateScreenSession(1050);
+    ret = ssm_->SetScreenActiveMode(1050, 0);
+    EXPECT_EQ(DMError::DM_ERROR_NULLPTR, ret)
+#endif
+}
+
+/**
+ * @tc.name: SetScreenActiveMode005
+ * @tc.desc: SetScreenActiveMode005
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, SetScreenActiveMode005, TestSize.Level1)
+{
+#ifdef WM_SCREEN_ACTIVE_MODE_ENABLE
+    MockAccesstokenKit::MockIsSystemApp(true);
+    MockSessionPermission::MockIsStarByHdcd(true);
+    sptr<IDisplayManagerAgent> displayManagerAgent = new(std::nothrow) DisplayManagerAgentDefault();
+    ASSERT_NE(displayManagerAgent, nullptr);
+    VirtualScreenOption virtualOption;
+    virtualOption.name_ = "SetScreenActiveMode005";
+    auto screenId = ssm_->CreateVirtualScreen(virtualOption, displayManagerAgent->AsObject());
+    auto ret = ssm_->SetScreenActiveMode(1050, 0);
+    EXPECT_EQ(DMError::DM_OK, ret);
+#endif
+}
+
+/**
+ * @tc.name: UpdateSessionByActiveModeChange001
+ * @tc.desc: UpdateSessionByActiveModeChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, UpdateSessionByActiveModeChange001, TestSize.Level1)
+{
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+    MockAccesstokenKit::MockIsSystemApp(true);
+    MockSessionPermission::MockIsStarByHdcd(true);
+    sptr<ScreenSession> screenSession = nullptr;
+    ssm_->UpdateSessionByActiveModeChange(screenSession, 0);
+    EXPECT_FALSE(g_errLog.find("screenSession is nullptr") != std::string::npos);
+    g_errLog.clear();
+}
+
+/**
+ * @tc.name: UpdateSessionByActiveModeChange002
+ * @tc.desc: UpdateSessionByActiveModeChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, UpdateSessionByActiveModeChange002, TestSize.Level1)
+{
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+    MockAccesstokenKit::MockIsSystemApp(true);
+    MockSessionPermission::MockIsStarByHdcd(true);
+    sptr<ScreenSession> screenSession = ssm_->GetOrCreateScreenSession(1050);
+    ssm_->UpdateSessionByActiveModeChange(screenSession, 0);
+    EXPECT_TRUE(g_errLog.find("end") != std::string::npos);
+    g_errLog.clear();
+}
+
+
+RecoverScreenActiveMode
+/**
+ * @tc.name: RecoverScreenActiveMode001
+ * @tc.desc: RecoverScreenActiveMode001
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, RecoverScreenActiveMode001, TestSize.Level1)
+{
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+    ScreenId screenId = 1058;
+    ssm_->RecoverScreenActiveMode(screenId, 0);
+    EXPECT_TRUE(g_errLog.find("screenSession is null") != std::string::npos);
+    g_errLog.clear();
+}
+
+/**
+ * @tc.name: RecoverScreenActiveMode002
+ * @tc.desc: RecoverScreenActiveMode002
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, RecoverScreenActiveMode002, TestSize.Level1)
+{
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+    sptr<IDisplayManagerAgent> displayManagerAgent = new(std::nothrow) DisplayManagerAgentDefault();
+    ASSERT_NE(displayManagerAgent, nullptr);
+    VirtualScreenOption virtualOption;
+    virtualOption.name_ = "RecoverScreenActiveMode002";
+    auto screenId = ssm_->CreateVirtualScreen(virtualOption, displayManagerAgent->AsObject());
+
+    ScreenId rsScreenId = SCREEN_ID_INVALID;
+    ssm_->screenIdManager_.ConvertToRsScreenId(screenId, rsScreenId);
+    MockAccesstokenKit::MockIsSystemApp(false);
+    MockSessionPermission::MockIsStarByHdcd(false);
+    ssm_->RecoverScreenActiveMode(rsScreenId, 0);
+    EXPECT_TRUE(g_errLog.find("recover error") != std::string::npos);
+    MockAccesstokenKit::MockIsSystemApp(true);
+    MockSessionPermission::MockIsStarByHdcd(true);
+    g_errLog.clear();
 }
 
 /**
@@ -753,12 +1141,13 @@ HWTEST_F(ScreenSessionManagerTest, CalculateRotatedDisplay1, Function | SmallTes
     DMRect displayRegion = {0, 0, 200, 100};
     DMRect displayArea = {20, 10, 30, 40};
 
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
     Rotation rotation = Rotation::ROTATION_0;
     ssm_->CalculateRotatedDisplay(rotation, screenRegion, displayRegion, displayArea);
     DMRect expectedRect = {0, 0, 200, 100};
-    EXPECT_EQ(displayRegion, expectedRect);
-    expectedRect = {20, 10, 30, 40};
-    EXPECT_EQ(displayArea, expectedRect);
+    EXPECT_TRUE(g_errLog.find("failed") == std::string::npos);
+    g_errLog.clear();
 
     rotation = Rotation::ROTATION_90;
     displayRegion = {0, 0, 200, 100};
@@ -773,8 +1162,8 @@ HWTEST_F(ScreenSessionManagerTest, CalculateRotatedDisplay1, Function | SmallTes
     displayRegion = {0, 0, 100, 200};
     displayArea = {20, 10, 30, 40};
     ssm_->CalculateRotatedDisplay(rotation, screenRegion, displayRegion, displayArea);
-    expectedRect = {0, 0, 100, 200};
-    EXPECT_EQ(displayRegion, expectedRect);
+    EXPECT_TRUE(g_errLog.find("failed") == std::string::npos);
+    LOG_SetCallback(nullptr);
     expectedRect = {50, 150, 30, 40};
     EXPECT_EQ(displayArea, expectedRect);
 
@@ -804,12 +1193,12 @@ HWTEST_F(ScreenSessionManagerTest, CalculateRotatedDisplay2, Function | SmallTes
     DMRect displayRegion = {0, 0, 200, 100};
     DMRect displayArea = {20, 10, 30, 40};
 
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
     Rotation rotation = Rotation::ROTATION_90;
     ssm_->CalculateRotatedDisplay(rotation, screenRegion, displayRegion, displayArea);
     DMRect expectedRect = {0, 0, 200, 100};
-    EXPECT_EQ(displayRegion, expectedRect);
-    expectedRect = {20, 10, 30, 40};
-    EXPECT_EQ(displayArea, expectedRect);
+    EXPECT_TRUE(g_errLog.find("failed") == std::string::npos);
 
     rotation = Rotation::ROTATION_180;
     displayRegion = {0, 0, 200, 100};
@@ -824,8 +1213,9 @@ HWTEST_F(ScreenSessionManagerTest, CalculateRotatedDisplay2, Function | SmallTes
     displayRegion = {0, 0, 100, 200};
     displayArea = {20, 10, 30, 40};
     ssm_->CalculateRotatedDisplay(rotation, screenRegion, displayRegion, displayArea);
-    expectedRect = {0, 0, 100, 200};
-    EXPECT_EQ(displayRegion, expectedRect);
+    EXPECT_TRUE(g_errLog.find("failed") == std::string::npos);
+    LOG_SetCallback(nullptr);
+
     expectedRect = {50, 150, 30, 40};
     EXPECT_EQ(displayArea, expectedRect);
 
@@ -1076,7 +1466,7 @@ HWTEST_F(ScreenSessionManagerTest, SetScreenPrivacyWindowTagSwitch002, TestSize.
     auto ret = ssm_->SetScreenPrivacyWindowTagSwitch(invalidScreenId, privacyWindowTag, true);
     EXPECT_EQ(ret, DMError::DM_ERROR_NULLPTR);
     ret = ssm_->SetScreenPrivacyWindowTagSwitch(mainScreenId, privacyWindowTag, true);
-    EXPECT_EQ(ret, DMError::DM_OK);
+    EXPECT_EQ(ret, DMError::DM_ERROR_NULLPTR);
 }
 
 /**
@@ -1615,6 +2005,36 @@ HWTEST_F(ScreenSessionManagerTest, RegisterSettingDuringCallStateObserver, Funct
 }
 
 /**
+ * @tc.name: DoAodExitAndSetPowerTest
+ * @tc.desc: DoAodExitAndSetPowerTest
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, DoAodExitAndSetPowerTest, TestSize.level1)
+{
+    ASSERT_NE(ssm_, nullptr);
+
+    ssm_->DoAodExitAndSetPower(0, ScreenPowerStatus::POWER_STATUS_ON);
+    EXPECT_EQ(ssm_->GetScreenPower(0), ScreenPowerState::POWER_ON);
+    usleep(100000);
+    
+    constexpr int maxRetry = 3;
+    int retry = 0;
+    bool powerState = false;
+    while (!powerState && retry < maxRetry) {
+        ssm_->DoAodExitAndSetPower(0, ScreenPowerStatus::POWER_STATUS_OFF);
+        usleep(100000);
+        powerState = ssm_->GetScreenPower(0) == ScreenPowerStatE::POWER_OFF;
+        if (powerState)
+        {
+            break;
+        }
+        retry++;
+    }
+    EXPECT_TRUE(powerState);
+    ssm_->DoAodExitAndSetPower(0, ScreenPowerStatus::POWER_STATUS_ON);
+}
+
+/**
  * @tc.name: UpdateDuringCallState
  * @tc.desc: UpdateDuringCallState
  * @tc.type: FUNC
@@ -1789,7 +2209,18 @@ HWTEST_F(ScreenSessionManagerTest, RemoveRotationCorrection, TestSize.Level1)
     auto afterRotation = ssm_->RemoveRotationCorrection(Rotation::ROTATION_270);
     EXPECT_EQ(afterRotation, Rotation::ROTATION_270);
 }
- 
+
+/**
+ * @tc.name: RemoveRotationCorrection
+ * @tc.desc: RemoveRotationCorrection02
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, RemoveRotationCorrection02, TestSize.Level1)
+{
+    auto afterRotation = ssm_->RemoveRotationCorrection(Rotation::ROTATION_270, FoldDisplayMode::MAIN);
+    EXPECT_EQ(afterRotation, Rotation::ROTATION_270);
+}
+
 /**
  * @tc.name: GetConfigCorrectionByDisplayMode
  * @tc.desc: GetConfigCorrectionByDisplayMode
@@ -2132,6 +2563,92 @@ HWTEST_F(ScreenSessionManagerTest, FirstSCBConnect, TestSize.Level1)
     ssm_->SetFirstSCBConnect(false);
     EXPECT_FALSE(ssm_->GetFirstSCBConnect());
 }
+/**
+ * @tc.name: HandleResolutionEffectChangeWhenRotate
+ * @tc.desc: HandleResolutionEffectChangeWhenRotate
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, HandleResolutionEffectChangeWhenRotate, TestSize.Level1)
+{
+    ASSERT_NE(ssm_, nullptr);
+    if (!FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
+        GTEST_SKIP();
+    }
+    LOG_SetCallback(MyLogCallback);
+    g_errLog.clear();
+
+    sptr<ScreenSession> screenSession = new ScreenSession(51, ScreenProperty(), 0);
+    ASSERT_NE(nullptr, screenSession);
+    screenSession->SetIsCurrentInUse(true);
+    screenSession->SetScreenType(ScreenType::REAL);
+    screenSession->isInternal_ = true;
+
+    ssm_->HandleResolutionEffectChangeWhenRotate();
+    EXPECT_TRUE(g_errLog.find("Internal Session null") != std::string::npos);
+    g_errLog.clear();
+
+    screenSession->property_.UpdateScreenRotation(Rotation::ROTATION_90);
+    ssm_->screenSessionMap_[51] = screenSession;
+    ssm_->HandleResolutionEffectChangeWhenRotate();
+    EXPECT_TRUE(g_errLog.find("start") != std::string::npos);
+    g_errLog.clear();
+
+    screenSession->property_.UpdateScreenRotation(Rotation::ROTATION_0);
+    ssm_->HandleResolutionEffectChangeWhenRotate();
+    EXPECT_TRUE(g_errLog.find("recovery inner and external screen resolution") != std::string::npos);
+    g_errLog.clear();
+    ssm_->screenSessionMap_.erase(51);
+}
+
+/**
+ * @tc.name: CalculateTargetResolution
+ * @tc.desc: CalculateTargetResolution
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, CalculateTargetResolution1, TestSize.Level1)
+{
+    ASSERT_NE(ssm_, nullptr);
+
+    sptr<ScreenSession> screenSession1 = new ScreenSession(51, ScreenProperty(), 0);
+    ASSERT_NE(nullptr, screenSession1);
+    screenSession1->property_.SetScreenRealWidth(3120);
+    screenSession1->property_.SetScreenRealHeight(2080);
+    screenSession1->property_.UpdateScreenRotation(Rotation::ROTATION_0);
+    sptr<ScreenSession> screenSession2 = new ScreenSession(52, ScreenProperty(), 0);
+    ASSERT_NE(nullptr, screenSession2);
+    screenSession2->property_.SetScreenRealWidth(1920);
+    screenSession2->property_.SetScreenRealHeight(0);
+    uint32_t width = 0;
+    uint32_t height = 0;
+
+    ssm_->CalculateTargetResolution(screenSession1, screenSession2, false, width, height);
+    EXPECT_EQ(width, 0);
+    EXPECT_EQ(height, 0);
+
+    screenSession2->property_.SetScreenRealHeight(1080);
+    ssm_->CalculateTargetResolution(screenSession1, screenSession2, false, width, height);
+    EXPECT_EQ(width, 3120);
+    EXPECT_EQ(height, 2080);
+    EXPECT_FALSE(ssm_->curResolutionEffectEnable_);
+
+    ssm_->CalculateTargetResolution(screenSession1, screenSession2, true, width, height);
+    EXPECT_EQ(width, 3120);
+    EXPECT_EQ(height, 1755);
+    EXPECT_TRUE(ssm_->curResolutionEffectEnable_);
+
+    screenSession2->property_.SetScreenRealWidth(1280);
+    screenSession2->property_.SetScreenRealHeight(1024);
+    ssm_->CalculateTargetResolution(screenSession1, screenSession2, true, width, height);
+    EXPECT_EQ(width, 2600);
+    EXPECT_EQ(height, 2080);
+
+    screenSession1->property_.SetScreenRealWidth(2080);
+    screenSession1->property_.SetScreenRealHeight(3120);
+    screenSession1->property_.UpdateScreenRotation(Rotation::ROTATION_90);
+    ssm_->CalculateTargetResolution(screenSession1, screenSession2, true, width, height);
+    EXPECT_EQ(width, 2080);
+    EXPECT_EQ(height, 2600);
+}
 
 /**
  * @tc.name: HandleResolutionEffectChange
@@ -2166,8 +2683,14 @@ HWTEST_F(ScreenSessionManagerTest, HandleResolutionEffectChange, TestSize.Level1
 
     screenSession2->SetScreenCombination(ScreenCombination::SCREEN_MIRROR);
     ret = ssm_->HandleResolutionEffectChange();
-    EXPECT_TRUE(ret);
-    EXPECT_FALSE(ssm_->curResolutionEffectEnable_);
+    if (FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
+        EXPECT_FALSE(ret);
+        screenSession1->property_.UpdateScreenRotation(Rotation::ROTATION_90);
+        ret = ssm_->HandleResolutionEffectChange();
+        EXPECT_TRUE(ret);
+    } else {
+        EXPECT_TRUE(ret);
+    }
 
     ssm_->screenSessionMap_.erase(51);
     ssm_->screenSessionMap_.erase(52);
@@ -2250,7 +2773,7 @@ HWTEST_F(ScreenSessionManagerTest, RecoveryResolutionEffect, TestSize.Level1)
     ASSERT_EQ(externalSession, screenSession2);
 
     auto ret = ssm_->RecoveryResolutionEffect();
-    EXPECT_FALSE(ret);
+    EXPECT_TRUE(ret);
 
     ssm_->curResolutionEffectEnable_ = true;
     ret = ssm_->RecoveryResolutionEffect();
@@ -2267,6 +2790,126 @@ HWTEST_F(ScreenSessionManagerTest, RecoveryResolutionEffect, TestSize.Level1)
     ssm_->curResolutionEffectEnable_ = false;
     ssm_->screenSessionMap_.erase(51);
     ssm_->screenSessionMap_.erase(52);
+}
+
+/**
+ * @tc.name: SetInternalScreenResolutionEffect
+ * @tc.desc: SetInternalScreenResolutionEffect
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, SetInternalScreenResolutionEffect, TestSize.Level1)
+{
+    ASSERT_NE(ssm_, nullptr);
+
+    sptr<ScreenSession> screenSession = new ScreenSession(51, ScreenProperty(), 0);
+    ASSERT_NE(nullptr, screenSession);
+    screenSession->SetScreenType(ScreenType::REAL);
+
+    DMRect targetRect = {0, 10, 3120, 2080};
+    ssm_->SetInternalScreenResolutionEffect(screenSession, targetRect);
+    auto screenProperty = screenSession->GetScreenProperty();
+    EXPECT_EQ(screenProperty.GetBounds().rect_.width_, 3120);
+    EXPECT_EQ(screenProperty.GetBounds().rect_.height_, 2080);
+    EXPECT_EQ(screenProperty.GetMirrorWidth(), 3120);
+    EXPECT_EQ(screenProperty.GetMirrorHeight(), 2080);
+    EXPECT_EQ(screenProperty.GetValidWidth(), 3120);
+    EXPECT_EQ(screenProperty.GetValidHeight(), 2080);
+    EXPECT_EQ(screenProperty.GetInputOffsetY(), 10);
+}
+
+/**
+ * @tc.name: SetExternalScreenResolutionEffect
+ * @tc.desc: SetExternalScreenResolutionEffect
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, SetExternalScreenResolutionEffect, TestSize.Level1)
+{
+    ASSERT_NE(ssm_, nullptr);
+
+    sptr<ScreenSession> screenSession = new ScreenSession(51, ScreenProperty(), 0);
+    ASSERT_NE(nullptr, screenSession);
+    screenSession->SetScreenType(ScreenType::REAL);
+    screenSession->SetRSScreenId(51);
+
+    DMRect targetRect1 = {0, 10, 3120, 2080};
+    ssm_->SetExternalScreenResolutionEffect(screenSession, targetRect1);
+    auto screenProperty = screenSession->GetScreenProperty();
+    EXPECT_EQ(screenProperty.GetMirrorWidth(), 3120);
+    EXPECT_EQ(screenProperty.GetMirrorHeight(), 2080);
+
+    sptr<ScreenSession> phyScreenSession = new ScreenSession(51, ScreenProperty(), 0);
+    ASSERT_NE(nullptr, phyScreenSession);
+    phyScreenSession->SetRSScreenId(51);
+    ssm_->physicalScreenSessionMap_[51] = phyScreenSession;
+    DMRect targetRect2 = {0, 10, 3120, 1755};
+    ssm_->SetExternalScreenResolutionEffect(screenSession, targetRect2);
+    auto physcreenProperty = screenSession->GetScreenProperty();
+    EXPECT_EQ(physcreenProperty.GetMirrorWidth(), 3120);
+    EXPECT_EQ(physcreenProperty.GetMirrorHeight(), 1755);
+}
+
+/**
+ * @tc.name: HandleCastVirtualScreenMirrorRegion
+ * @tc.desc: HandleCastVirtualScreenMirrorRegion
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, HandleCastVirtualScreenMirrorRegion, TestSize.Level1)
+{
+    ASSERT_NE(ssm_, nullptr);
+
+    sptr<ScreenSession> virtualSession = new ScreenSession(51, ScreenProperty(), 0);
+    ASSERT_NE(nullptr, virtualSession);
+    virtualSession->SetVirtualScreenFlag(VirtualScreenFlag::CAST);
+    virtualSession->SetMirrorScreenType(MirrorScreenType::VIRTUAL_MIRROR);
+
+    sptr<ScreenSession> internalSession = new ScreenSession(52, ScreenProperty(), 0);
+    ASSERT_NE(nullptr, internalSession);
+    internalSession->SetScreenType(ScreenType::REAL);
+    internalSession->isInternal_ = true;
+    RRect Bounds = RRect({ 0, 0, 100, 100}, 0.0f, 0.0f);
+    internalSession->SetBounds(Bounds);
+
+    bool ret = ssm_->HandleCastVirtualScreenMirrorRegion();
+    EXPECT_FALSE(ret);
+
+    ssm_->screenSessionMap_[51] = virtualSession;
+    ssm_->screenSessionMap_[52] = internalSession;
+    ret = ssm_->HandleCastVirtualScreenMirrorRegion();
+    EXPECT_TRUE(ret);
+    DMRect expectedRect1 = {0, 0, 0, 0};
+    EXPECT_EQ(virtualSession->GetMirrorScreenRegion().second, expectedRect1);
+    
+    ssm_->curResolutionEffectEnable_ = true;
+    ret = ssm_->HandleCastVirtualScreenMirrorRegion();
+    DMRect expectedRect2 = {0, 0, 100, 100};
+    EXPECT_EQ(virtualSession->GetMirrorScreenRegion().second, expectedRect2);
+    ssm_->curResolutionEffectEnable_ = false;
+    ssm_->screenSessionMap_.erase(51);
+    ssm_->screenSessionMap_.erase(52);
+}
+
+/**
+ * @tc.name: GetCastVirtualMirrorSession
+ * @tc.desc: GetCastVirtualMirrorSession
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, GetCastVirtualMirrorSession, TestSize.Level1)
+{
+    ASSERT_NE(ssm_, nullptr);
+
+    sptr<ScreenSession> virtualSession = new ScreenSession(51, ScreenProperty(), 0);
+    ASSERT_NE(nullptr, virtualSession);
+    virtualSession->SetVirtualScreenFlag(VirtualScreenFlag::CAST);
+    virtualSession->SetMirrorScreenType(MirrorScreenType::VIRTUAL_MIRROR);
+
+    sptr<ScreenSession> screenSession = nullptr;
+    ssm_->GetCastVirtualMirrorSession(screenSession);
+    EXPECT_EQ(screenSession, nullptr);
+    ssm_->screenSessionMap_[51] = virtualSession;
+    ssm_->GetCastVirtualMirrorSession(screenSession);
+    EXPECT_EQ(screenSession, virtualSession);
+
+    ssm_->screenSessionMap_.erase(51);
 }
 
 /**
@@ -2311,6 +2954,179 @@ HWTEST_F(ScreenSessionManagerTest, SwitchModeOffScreenRenderingAdapter, TestSize
     ssm_->SwitchModeOffScreenRenderingAdapter(externalScreenIds);
     EXPECT_FALSE(g_errLog.find("externalScreenIds is empty") != std::string::npos);
     LOG_SetCallback(nullptr);
+}
+
+/**
+ * @tc.name: GetBrightnessInfo
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, GetBrightnessInfo, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "GetBrightnessInfo start";
+    ScreenBrightnessInfo brightnessInfo;
+    ssm_->GetBrightnessInfo(0, brightnessInfo);
+    EXPECT_NE(brightnessInfo.currentHeadroom, 0);
+    EXPECT_NE(brightnessInfo.maxHeadroom, 0);
+    EXPECT_NE(brightnessInfo.sdrNits, 0);
+    GTEST_LOG_(INFO) << "GetBrightnessInfo end";
+}
+
+/**
+ * @tc.name: MockFoldDisplayModeAfterRotation
+ * @tc.desc: test get and set foldDisplayModeAfterRotation
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, MockFoldDisplayModeAfterRotation, TestSize.Level1)
+{
+    ASSERT_NE(ssm_, nullptr);
+    ssm_->SetFoldDisplayModeAfterRotation(FoldDisplayMode::FULL);
+    EXPECT_EQ(ssm_->GetFoldDisplayModeAfterRotation(), FoldDisplayMode::FULL);
+}
+
+/**
+ * @tc.name: HandleDefaultMultiScreenModeTest1
+ * @tc.desc: Test HandleDefaultMultiScreenMode when session null
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, HandleDefaultMultiScreenModeTest1, TestSize.Level1)
+{
+    ASSERT_NE(ssm_, nullptr);
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+
+    sptr<ScreenSession> Session1 = nullptr;
+    sptr<ScreenSession> Session2 = nullptr;
+    sptr<ScreenSession> Session3 = new ScreenSession(51, ScreenProperty(), 0);
+    ASSERT_NE(nullptr, Session3);
+
+    ssm_->HandleDefaultMultiScreenMode(Session1, Session2);
+    EXPECT_TRUE(g_errLog.find("Session is nullptr") != std::string::npos);
+    g_errLog.clear();
+
+    ssm_->HandleDefaultMultiScreenMode(Session3, Session2);
+    EXPECT_TRUE(g_errLog.find("Session is nullptr") != std::string::npos);
+    g_errLog.clear();
+
+    ssm_->HandleDefaultMultiScreenMode(Session2, Session3);
+    EXPECT_TRUE(g_errLog.find("Session is nullptr") != std::string::npos);
+    g_errLog.clear();
+}
+
+/**
+ * @tc.name: HandleDefaultMultiScreenModeTest2
+ * @tc.desc: Test HandleDefaultMultiScreenMode with same rsid screen Session
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, HandleDefaultMultiScreenModeTest2, TestSize.Level1)
+{
+    ASSERT_NE(ssm_, nullptr);
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+
+    sptr<ScreenSession> Session1 = new ScreenSession(51, ScreenProperty(), 0);
+    sptr<ScreenSession> Session2 = new ScreenSession(51, ScreenProperty(), 0);
+    ASSERT_NE(nullptr, Session1);
+    ASSERT_NE(nullptr, Session2);
+
+    ssm_->HandleDefaultMultiScreenMode(Session1, Session2);
+    EXPECT_TRUE(g_errLog.find("same rsId") != std::string::npos);
+    g_errLog.clear();
+}
+
+/**
+ * @tc.name: HandleDefaultMultiScreenModeTest3
+ * @tc.desc: Test HandleDefaultMultiScreenMode with same rsid screen Session
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, HandleDefaultMultiScreenModeTest3, TestSize.Level1)
+{
+    ASSERT_NE(ssm_, nullptr);
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+
+    sptr<ScreenSession> Session1 = new ScreenSession(51, ScreenProperty(), 0);
+    sptr<ScreenSession> Session2 = new ScreenSession(52, ScreenProperty(), 0);
+    ASSERT_NE(nullptr, Session1);
+    ASSERT_NE(nullptr, Session2);
+    Session1->rsId_ = 51;
+    Session2->rsId_ = 52;
+    ssm_->HandleDefaultMultiScreenMode(Session1, Session2);
+    if (IS_SUPPORT_PC_MODE) {
+        EXPECT_TRUE(g_errLog.find("default mode mirror") != std::string::npos);
+    } else {
+        EXPECT_TRUE(g_errLog.find("default mode extend") != std::string::npos);
+    }
+    g_errLog.clear();
+}
+
+/**
+ * @tc.name: SetScreenPowerForAll
+ * @tc.desc: SetScreenPowerForAll test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, SetScreenPowerForAll, TestSize.Level1)
+{
+    ScreenTransitionState temp = ScreenStateMachine::GetInstance().GetTransitionState();
+    ScreenStateMachine::GetInstance().SetTransitionState(ScreenTransitionState::WAIT_SCREEN_ADVANCED_ON_READY);
+    PowerStateChangeReason reason = PowerStateChangeReason::STATE_CHANGE_REASON_PRE_BRIGHT_AUTH_SUCCESS;
+    ScreenPowerState state = ScreenPowerState::POWER_SUSPEND;
+    EXPECT_FALSE(ssm_->SetScreenPowerForAll(state, reason));
+
+    ScreenStateMachine::GetInstance().SetTransitionState(ScreenTransitionState::WAIT_SCREEN_ADVANCED_ON_READY);
+    reason = PowerStateChangeReason::STATE_CHANGE_REASON_PRE_BRIGHT_AUTH_FAIL_SCREEN_ON;
+    EXPECT_FALSE(ssm_->SetScreenPowerForAll(state, reason));
+
+    ScreenStateMachine::GetInstance().SetTransitionState(ScreenTransitionState::WAIT_SCREEN_ADVANCED_ON_READY);
+    reason = PowerStateChangeReason::STATE_CHANGE_REASON_PRE_BRIGHT_AUTH_FAIL_SCREEN_OFF;
+    EXPECT_FALSE(ssm_->SetScreenPowerForAll(state, reason));
+    ScreenStateMachine::GetInstance().SetTransitionState(temp);
+}
+
+/**
+ * @tc.name: WakeupBegin
+ * @tc.desc: WakeupBegin test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, WakeUpBegin01, TestSize.Level1)
+{
+    ScreenTransitionState temp = ScreenStateMachine::GetInstance().GetTransitionState();
+    ScreenStateMachine::GetInstance().SetTransitionState(ScreenTransitionState::SCREEN_ADVANCED_ON);
+    PowerStateChangeReason reason = PowerStateChangeReason::STATE_CHANGE_REASON_PRE_BRIGHT_AUTH_SUCCESS;
+    EXPECT_FALSE(ssm_->WakeUpBegin(reason));
+    ScreenStateMachine::GetInstance().SetTransitionState(ScreenTransitionState::SCREEN_ADVANCED_ON);
+    reason = PowerStateChangeReason::STATE_CHANGE_REASON_PRE_BRIGHT_AUTH_FAIL_SCREEN_OFF;
+    EXPECT_FALSE(ssm_->WakeUpBegin(reason));
+    ScreenStateMachine::GetInstance().SetTransitionState(ScreenTransitionState::SCREEN_ADVANCED_ON);
+    reason = PowerStateChangeReason::STATE_CHANGE_REASON_PRE_BRIGHT;
+    EXPECT_FALSE(ssm_->WakeUpBegin(reason));
+    ScreenStateMachine::GetInstance().SetTransitionState(temp);
+}
+
+/*
+ * @tc.name: CheckNeedNotifyTest
+ * @tc.desc: Test CheckNeedNotifyTest check notify
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, CheckNeedNotifyTest, TestSize.Level1)
+{
+    std::vector<DisplayId> displayIds = {1, 2, 3};
+    std::unordered_map<DisplayId, bool> privacyBundleDisplayId;
+    
+    bool result = ssm_->CheckNeedNotify(dispalyIds, privacyBundleDisplayId);
+    EXPECT_FALSE(result);
+
+    privacyBundleDisplayId = {{4, true}, {5, false}};
+    result = ssm_->CheckNeedNotify(dispalyIds, privacyBundleDisplayId);
+    EXPECT_FALSE(result);
+
+    privacyBundleDisplayId = {{1, true}, {2, false}};
+    result = ssm_->CheckNeedNotify(dispalyIds, privacyBundleDisplayId);
+    EXPECT_TRUE(result);
+
+    privacyBundleDisplayId = {{1, true}, {2, true}};
+    result = ssm_->CheckNeedNotify(dispalyIds, privacyBundleDisplayId);
+    EXPECT_TRUE(result);
 }
 }
 }

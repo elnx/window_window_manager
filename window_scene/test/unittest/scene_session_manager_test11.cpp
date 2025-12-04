@@ -1028,8 +1028,16 @@ HWTEST_F(SceneSessionManagerTest11, SetHighlightSessionIds, TestSize.Level1)
     currSceneSession->property_->SetPersistentId(1);
     currSceneSession->persistentId_ = 1;
     ssm_->highlightIds_.clear();
-    ssm_->SetHighlightSessionIds(currSceneSession, false);
-    ASSERT_EQ(ssm_->highlightIds_.count(1) == 1, true);
+    auto timeStamp = std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::system_clock::now().time_since_epoch()).count();
+    ssm_->SetHighlightSessionIds(currSceneSession, false, timeStamp);
+    EXPECT_EQ(ssm_->highlightIds_.count(1) == 1, true);
+    auto samePidSession = sptr<SceneSession>::MakeSptr(info1, nullptr);
+    samePidSession->SetCallingPid(currSceneSession->GetCallingPid());
+    samePidSession->persistentId_ = 321;
+    ssm_->AddHighlightSessionIds(samePidSession, false);
+    ssm_->SetHighlightSessionIds(currSceneSession, false, timeStamp);
+    EXPECT_EQ(ssm_->highlightIds_.count(1) == 1, true);
 }
 
 /**
@@ -1706,6 +1714,64 @@ HWTEST_F(SceneSessionManagerTest11, ConfigSupportCreateFloatWindow, TestSize.Lev
 
     usleep(WAIT_SYNC_IN_NS);
     EXPECT_TRUE(ssm_->systemConfig_.supportCreateFloatWindow_);
+}
+
+/**
+ * @tc.name: ConfigDockAutoHide
+ * @tc.desc: test function : ConfigDockAutoHide
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest11, ConfigDockAutoHide, TestSize.Level0)
+{
+    ssm_->ConfigDockAutoHide(true);
+    usleep(WAIT_SYNC_IN_NS);
+    EXPECT_TRUE(ssm_->systemConfig_.isDockAutoHide_);
+
+    ssm_->ConfigDockAutoHide(false);
+    usleep(WAIT_SYNC_IN_NS);
+    EXPECT_FALSE(ssm_->systemConfig_.isDockAutoHide_);
+}
+
+/**
+ * @tc.name: SetSpecificWindowZIndexListener
+ * @tc.desc: test function : SetSpecificWindowZIndexListener
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest11, SetSpecificWindowZIndexListener, TestSize.Level1)
+{
+    int value = 0;
+    NotifySetSpecificWindowZIndexFunc func = [&value](WindowType windowType, int32_t zIndex,
+        SetSpecificZIndexReason reason) {
+        value = zIndex;
+    };
+    ssm_->SetSpecificWindowZIndexListener(func);
+    ssm_->setSpecificWindowZIndexFunc_(WindowType::WINDOW_TYPE_WALLET_SWIPE_CARD, 20, SetSpecificZIndexReason::SET);
+    EXPECT_EQ(value, 20);
+    ssm_->SetSpecificWindowZIndexListener(nullptr);
+}
+
+/**
+ * @tc.name: SetSpecificWindowZIndex
+ * @tc.desc: test function : SetSpecificWindowZIndex
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest11, SetSpecificWindowZIndex, TestSize.Level1)
+{
+    MockAccesstokenKit::MockIsSystemApp(false);
+    WSError ret = ssm_->SetSpecificWindowZIndex(WindowType::WINDOW_TYPE_WALLET_SWIPE_CARD, 20);
+    EXPECT_EQ(ret, WSError::WS_ERROR_NOT_SYSTEM_APP);
+
+    MockAccesstokenKit::MockIsSystemApp(true);
+    int value = 0;
+    NotifySetSpecificWindowZIndexFunc func = [&value](WindowType windowType, int32_t zIndex,
+        SetSpecificZIndexReason reason) {
+        value = zIndex;
+    };
+    ssm_->SetSpecificWindowZIndexListener(func);
+    ret = ssm_->SetSpecificWindowZIndex(WindowType::WINDOW_TYPE_WALLET_SWIPE_CARD, 20);
+    EXPECT_EQ(ret, WSError::WS_OK);
+    EXPECT_EQ(value, 20);
+    ssm_->SetSpecificWindowZIndexListener(nullptr);
 }
 } // namespace
 } // namespace Rosen

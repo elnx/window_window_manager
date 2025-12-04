@@ -225,6 +225,32 @@ HWTEST_F(SceneSessionLayoutTest, UpdateRectInner02, TestSize.Level0)
 }
 
 /**
+ * @tc.name: UpdateRectInner03
+ * @tc.desc: UpdateRectInner03
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionLayoutTest, UpdateRectInner03, TestSize.Level0)
+{
+    SessionInfo info;
+    info.abilityName_ = "UpdateRectInner03";
+    info.bundleName_ = "UpdateRectInner03";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    SessionUIParam uiParam;
+    // test drag move reason return false
+    SizeChangeReason reason = SizeChangeReason::DRAG_MOVE;
+    EXPECT_EQ(false, sceneSession->UpdateRectInner(uiParam, reason));
+    // test other reason return false
+    sceneSession->isVisible_ = true;
+    sceneSession->state_ = SessionState::STATE_FOREGROUND;
+    reason = SizeChangeReason::UNDEFINED;
+    sceneSession->SetForegroundInteractiveStatus(true);
+    sceneSession->dirtyFlags_ |= static_cast<uint32_t>(SessionUIDirtyFlag::RECT);
+    sceneSession->isSubWindowResizingOrMoving_ = true;
+    sceneSession->GetSessionProperty()->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
+    EXPECT_EQ(true, sceneSession->UpdateRectInner(uiParam, reason));
+}
+
+/**
  * @tc.name: NotifyClientToUpdateRect
  * @tc.desc: NotifyClientToUpdateRect function01
  * @tc.type: FUNC
@@ -286,7 +312,7 @@ HWTEST_F(SceneSessionLayoutTest, NotifyClientToUpdateRectTask, TestSize.Level0)
     EXPECT_EQ(WSError::WS_ERROR_INVALID_SESSION,
               session->NotifyClientToUpdateRectTask("SceneSessionLayoutTest", nullptr));
 
-    session->moveDragController_ = sptr<MoveDragController>::MakeSptr(2024, session->GetWindowType());
+    session->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(session));
     session->moveDragController_->isStartDrag_ = true;
     session->moveDragController_->isStartMove_ = true;
     session->Session::UpdateSizeChangeReason(SizeChangeReason::MOVE);
@@ -329,6 +355,70 @@ HWTEST_F(SceneSessionLayoutTest, HandleActionUpdateWindowLimits, TestSize.Level1
 }
 
 /**
+ * @tc.name: HandleActionUpdateWindowLimits2
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionLayoutTest, HandleActionUpdateWindowLimits2, TestSize.Level1)
+{
+    SessionInfo info;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    WindowLimits windowLimitsPX = { 2000, 2000, 2000, 2000, 0.0f, 0.0f, 0.0f, PixelUnit::PX };
+    property->SetWindowLimits(windowLimitsPX);
+    WSPropertyChangeAction action = WSPropertyChangeAction::ACTION_UPDATE_WINDOW_LIMITS;
+    WMError res = sceneSession->HandleActionUpdateWindowLimits(property, action);
+    EXPECT_EQ(WMError::WM_OK, res);
+
+    WindowLimits windowLimitsVP = { 1000, 1000, 1000, 1000, 0.0f, 0.0f, 0.0f, PixelUnit::VP };
+    property->SetWindowLimitsVP(windowLimitsVP);
+    res = sceneSession->HandleActionUpdateWindowLimits(property, action);
+    EXPECT_EQ(WMError::WM_OK, res);
+}
+
+/**
+ * @tc.name: NotifySessionWindowLimitschange
+ * @tc.desc: NotifySessionWindowLimitschange
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionLayoutTest, NotifySessionWindowLimitschange, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "SetSessionRectChangeCallback";
+    info.bundleName_ = "SetSessionRectChangeCallback";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    EXPECT_NE(sceneSession, nullptr);
+
+    WindowLimits expectedMainLimits = { 2000, 2000, 100, 100, 0.0f, 0.0f, 0.0f, PixelUnit::VP };
+    bool callbackTriggered = false;
+    WindowLimits receivedMainLimits;
+
+    // Case 1: sessionWindowLimitsChangeFunc_ is null
+    sceneSession->NotifySessionWindowLimitsChange(expectedMainLimits);
+    EXPECT_TRUE(callbackTriggered == false);
+    EXPECT_NE(receivedMainLimits.minWidth_, expectedMainLimits.minWidth_);
+    EXPECT_NE(receivedMainLimits.minHeight_, expectedMainLimits.minHeight_);
+    EXPECT_NE(receivedMainLimits.maxWidth_, expectedMainLimits.maxWidth_);
+    EXPECT_NE(receivedMainLimits.maxHeight_, expectedMainLimits.maxHeight_);
+    EXPECT_NE(receivedMainLimits.pixelUnit_, expectedMainLimits.pixelUnit_);
+
+    // Case 2: sessionWindowLimitsChangeFunc_ is not null
+    sceneSession->SetSessionWindowLimitsChangeCallback(
+        [&](const WindowLimits& mainLimits) {
+            callbackTriggered = true;
+            receivedMainLimits = mainLimits;
+        }
+    );
+    sceneSession->NotifySessionWindowLimitsChange(expectedMainLimits);
+    EXPECT_TRUE(callbackTriggered);
+    EXPECT_EQ(receivedMainLimits.minWidth_, expectedMainLimits.minWidth_);
+    EXPECT_EQ(receivedMainLimits.minHeight_, expectedMainLimits.minHeight_);
+    EXPECT_EQ(receivedMainLimits.maxWidth_, expectedMainLimits.maxWidth_);
+    EXPECT_EQ(receivedMainLimits.maxHeight_, expectedMainLimits.maxHeight_);
+    EXPECT_EQ(receivedMainLimits.pixelUnit_, expectedMainLimits.pixelUnit_);
+}
+
+/**
  * @tc.name: SetAspectRatio2
  * @tc.desc: normal function
  * @tc.type: FUNC
@@ -347,7 +437,7 @@ HWTEST_F(SceneSessionLayoutTest, SetAspectRatio2, TestSize.Level0)
     ASSERT_EQ(result, WSError::WS_OK);
     ASSERT_EQ(sceneSession->GetAspectRatio(), ratio);
 
-    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(0, sceneSession->GetWindowType());
+    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(sceneSession));
     result = sceneSession->SetAspectRatio(ratio);
     ASSERT_EQ(result, WSError::WS_OK);
     ASSERT_EQ(sceneSession->GetAspectRatio(), ratio);
@@ -630,7 +720,7 @@ HWTEST_F(SceneSessionLayoutTest, IsNeedConvertToRelativeRect, TestSize.Level1)
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     sceneSession->GetSessionProperty()->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     sceneSession->moveDragController_ =
-        sptr<MoveDragController>::MakeSptr(sceneSession->GetPersistentId(), sceneSession->GetWindowType());
+        sptr<MoveDragController>::MakeSptr(wptr(sceneSession));
     info.abilityName_ = "IsNeedConvertToRelativeRect_subSession";
     info.bundleName_ = "IsNeedConvertToRelativeRect_subSession";
     sptr<SceneSession> subSceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
@@ -676,7 +766,7 @@ HWTEST_F(SceneSessionLayoutTest, IsDraggable, TestSize.Level1)
     EXPECT_EQ(sceneSession->IsDraggable(), false);
 
     sceneSession->moveDragController_ =
-        sptr<MoveDragController>::MakeSptr(sceneSession->GetPersistentId(), sceneSession->GetWindowType());
+        sptr<MoveDragController>::MakeSptr(wptr(sceneSession));
     EXPECT_EQ(sceneSession->IsDraggable(), true);
 }
 
@@ -692,7 +782,7 @@ HWTEST_F(SceneSessionLayoutTest, IsMovable, TestSize.Level1)
     info.bundleName_ = "IsMovable";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     sceneSession->GetSessionProperty()->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
-    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(2025, WindowType::WINDOW_TYPE_FLOAT);
+    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(sceneSession));
     EXPECT_EQ(WSError::WS_OK, sceneSession->UpdateFocus(true));
     sceneSession->moveDragController_->isStartMove_ = false;
     sceneSession->moveDragController_->isStartDrag_ = false;
@@ -718,7 +808,7 @@ HWTEST_F(SceneSessionLayoutTest, IsAnyParentSessionDragMoving, TestSize.Level1)
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     sceneSession->GetSessionProperty()->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     sceneSession->moveDragController_ =
-        sptr<MoveDragController>::MakeSptr(sceneSession->GetPersistentId(), sceneSession->GetWindowType());
+        sptr<MoveDragController>::MakeSptr(wptr(sceneSession));
     info.abilityName_ = "IsAnyParentSessionDragMoving_subSession";
     info.bundleName_ = "IsAnyParentSessionDragMoving_subSession";
     sptr<SceneSession> subSceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
@@ -747,7 +837,7 @@ HWTEST_F(SceneSessionLayoutTest, IsAnyParentSessionDragZooming, TestSize.Level1)
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     sceneSession->GetSessionProperty()->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     sceneSession->moveDragController_ =
-        sptr<MoveDragController>::MakeSptr(sceneSession->GetPersistentId(), sceneSession->GetWindowType());
+        sptr<MoveDragController>::MakeSptr(wptr(sceneSession));
     info.abilityName_ = "IsAnyParentSessionDragZooming_subSession";
     info.bundleName_ = "IsAnyParentSessionDragZooming_subSession";
     sptr<SceneSession> subSceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
@@ -776,7 +866,7 @@ HWTEST_F(SceneSessionLayoutTest, HandleSubSessionSurfaceNode, TestSize.Level1)
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     sceneSession->GetSessionProperty()->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     sceneSession->moveDragController_ =
-        sptr<MoveDragController>::MakeSptr(sceneSession->GetPersistentId(), sceneSession->GetWindowType());
+        sptr<MoveDragController>::MakeSptr(wptr(sceneSession));
     info.abilityName_ = "HandleSubSessionSurfaceNode_subSession";
     info.bundleName_ = "HandleSubSessionSurfaceNode_subSession";
     sptr<SubSession> subSceneSession = sptr<SubSession>::MakeSptr(info, nullptr);
@@ -856,6 +946,71 @@ HWTEST_F(SceneSessionLayoutTest, UpdateWindowModeForUITest01, TestSize.Level1)
 }
 
 /**
+ * @tc.name: HandleMoveDragEnd
+ * @tc.desc: HandleMoveDragEnd
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionLayoutTest, HandleMoveDragEnd, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "HandleMoveDragEnd";
+    info.bundleName_ = "HandleMoveDragEnd";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    sptr<SceneSession> subSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    sceneSession->subSession_.push_back(subSession);
+    sceneSession->moveDragController_ =
+        sptr<MoveDragController>::MakeSptr(wptr(sceneSession));
+    subSession->state_ = SessionState::STATE_FOREGROUND;
+    const uint64_t startDisplayId = 0;
+    const uint64_t endDisplayId = 12;
+    WSRect rect = { 0, 0, 1000, 1000 };
+
+    // Case1: Not cross screen
+    sceneSession->GetSessionProperty()->SetDisplayId(startDisplayId);
+    sceneSession->GetSessionProperty()->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    sceneSession->GetMoveDragController()->winType_ = WindowType::WINDOW_TYPE_APP_MAIN_WINDOW;
+    subSession->GetSessionProperty()->SetDisplayId(startDisplayId);
+    sceneSession->GetMoveDragController()->moveDragStartDisplayId_ = startDisplayId;
+    sceneSession->GetMoveDragController()->moveDragEndDisplayId_ = startDisplayId;
+    subSession->SetShouldFollowParentWhenShow(true);
+    sceneSession->HandleMoveDragEnd(rect, SizeChangeReason::UNDEFINED);
+    EXPECT_EQ(subSession->GetShouldFollowParentWhenShow(), true);
+
+    // Case2: Not supported across screen
+    sceneSession->GetSessionProperty()->SetDisplayId(startDisplayId);
+    sceneSession->GetSessionProperty()->SetWindowType(WindowType::WINDOW_TYPE_DESKTOP);
+    sceneSession->GetMoveDragController()->winType_ = WindowType::WINDOW_TYPE_DESKTOP;
+    subSession->GetSessionProperty()->SetDisplayId(startDisplayId);
+    sceneSession->GetMoveDragController()->moveDragStartDisplayId_ = startDisplayId;
+    sceneSession->GetMoveDragController()->moveDragEndDisplayId_ = endDisplayId;
+    subSession->SetShouldFollowParentWhenShow(true);
+    sceneSession->HandleMoveDragEnd(rect, SizeChangeReason::UNDEFINED);
+    EXPECT_EQ(subSession->GetShouldFollowParentWhenShow(), true);
+
+    // Case3: Support cross screen and cross screen
+    sceneSession->GetSessionProperty()->SetDisplayId(startDisplayId);
+    sceneSession->GetSessionProperty()->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    sceneSession->GetMoveDragController()->winType_ = WindowType::WINDOW_TYPE_APP_MAIN_WINDOW;
+    subSession->GetSessionProperty()->SetDisplayId(startDisplayId);
+    sceneSession->GetMoveDragController()->moveDragStartDisplayId_ = startDisplayId;
+    sceneSession->GetMoveDragController()->moveDragEndDisplayId_ = endDisplayId;
+    subSession->SetShouldFollowParentWhenShow(true);
+    sceneSession->HandleMoveDragEnd(rect, SizeChangeReason::UNDEFINED);
+    EXPECT_EQ(subSession->GetShouldFollowParentWhenShow(), false);
+
+    // Case4: Not cross screen and not supported across screen
+    sceneSession->GetSessionProperty()->SetDisplayId(startDisplayId);
+    sceneSession->GetSessionProperty()->SetWindowType(WindowType::WINDOW_TYPE_DESKTOP);
+    sceneSession->GetMoveDragController()->winType_ = WindowType::WINDOW_TYPE_DESKTOP;
+    subSession->GetSessionProperty()->SetDisplayId(startDisplayId);
+    sceneSession->GetMoveDragController()->moveDragStartDisplayId_ = startDisplayId;
+    sceneSession->GetMoveDragController()->moveDragEndDisplayId_ = startDisplayId;
+    subSession->SetShouldFollowParentWhenShow(true);
+    sceneSession->HandleMoveDragEnd(rect, SizeChangeReason::UNDEFINED);
+    EXPECT_EQ(subSession->GetShouldFollowParentWhenShow(), true);
+}
+
+/**
  * @tc.name: SetMoveAvailableArea01
  * @tc.desc: SetMoveAvailableArea01
  * @tc.type: FUNC
@@ -870,7 +1025,7 @@ HWTEST_F(SceneSessionLayoutTest, SetMoveAvailableArea01, TestSize.Level1)
     WSError res = sceneSession->SetMoveAvailableArea(-1);
     EXPECT_EQ(res, WSError::WS_ERROR_INVALID_DISPLAY);
 
-    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(2024, sceneSession->GetWindowType());
+    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(sceneSession));
     int32_t screenId = 0;
     sceneSession->SetScreenId(screenId);
     res = sceneSession->SetMoveAvailableArea(0);
@@ -934,13 +1089,13 @@ HWTEST_F(SceneSessionLayoutTest, SetMoveAvailableArea02, TestSize.Level1)
     
     systemConfig.windowUIType_ = WindowUIType::PHONE_WINDOW;
     sceneSession->SetSystemConfig(systemConfig);
-    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(2024, sceneSession->GetWindowType());
+    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(sceneSession));
     WSError res = sceneSession->SetMoveAvailableArea(0);
     EXPECT_EQ(res, WSError::WS_OK);
 
     systemConfig.windowUIType_ = WindowUIType::PC_WINDOW;
     sceneSession->SetSystemConfig(systemConfig);
-    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(2024, sceneSession->GetWindowType());
+    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(sceneSession));
     res = sceneSession->SetMoveAvailableArea(0);
     EXPECT_EQ(res, WSError::WS_OK);
 }

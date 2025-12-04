@@ -237,6 +237,20 @@ HWTEST_F(PictureInPictureOptionTest, TypeNodeEnabled, TestSize.Level1)
 }
 
 /**
+ * @tc.name: CornerAdsorptionEnabled
+ * @tc.desc: SetCornerAdsorptionEnabled/GetCornerAdsorptionEnabled
+ * @tc.type: FUNC
+ */
+HWTEST_F(PictureInPictureOptionTest, CornerAdsorptionEnabled, TestSize.Level1)
+{
+    sptr<PipOption> option = sptr<PipOption>::MakeSptr();
+    option->SetCornerAdsorptionEnabled(true);
+    ASSERT_TRUE(option->GetCornerAdsorptionEnabled());
+    option->SetCornerAdsorptionEnabled(false);
+    ASSERT_FALSE(option->GetCornerAdsorptionEnabled());
+}
+
+/**
  * @tc.name: GetPiPTemplateInfo
  * @tc.desc: GetPiPTemplateInfo/GetPipPriority
  * @tc.type: FUNC
@@ -254,6 +268,34 @@ HWTEST_F(PictureInPictureOptionTest, GetPiPTemplateInfo, TestSize.Level1)
     option->SetDefaultWindowSizeType(testValue = 2);
     option->GetPiPTemplateInfo(pipTemplateInfo);
     ASSERT_EQ(testValue, pipTemplateInfo.defaultWindowSizeType);
+}
+
+/**
+ * @tc.name: SetHandleId
+ * @tc.desc: SetHandleId
+ * @tc.type: FUNC
+ */
+HWTEST_F(PictureInPictureOptionTest, SetHandleId, TestSize.Level1)
+{
+    sptr<PipOption> option = sptr<PipOption>::MakeSptr();
+    int handleId = 10;
+    option->SetHandleId(handleId);
+    EXPECT_EQ(handleId, option->GetHandleId());
+}
+
+/**
+ * @tc.name: GetHandleId
+ * @tc.desc: GetHandleId
+ * @tc.type: FUNC
+ */
+HWTEST_F(PictureInPictureOptionTest, GetHandleId, TestSize.Level1)
+{
+    sptr<PipOption> option = sptr<PipOption>::MakeSptr();
+    EXPECT_EQ(-1, option->GetHandleId());
+
+    int handleId = 8;
+    option->SetHandleId(handleId);
+    EXPECT_EQ(handleId, option->GetHandleId());
 }
 } // namespace
 } // namespace Rosen

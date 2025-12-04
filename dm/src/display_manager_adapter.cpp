@@ -578,12 +578,12 @@ ScreenPowerState ScreenManagerAdapter::GetScreenPower()
     return ScreenPowerState::INVALID_STATE;
 }
 
-DMError ScreenManagerAdapter::SetOrientation(ScreenId screenId, Orientation orientation)
+DMError ScreenManagerAdapter::SetOrientation(ScreenId screenId, Orientation orientation, bool isFromNapi)
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
     if (screenSessionManagerServiceProxy_) {
-        return screenSessionManagerServiceProxy_->SetOrientation(screenId, orientation);
+        return screenSessionManagerServiceProxy_->SetOrientation(screenId, orientation, isFromNapi);
     }
 
     int32_t dmError;
@@ -601,6 +601,10 @@ DMError BaseAdapter::RegisterDisplayManagerAgent(const sptr<IDisplayManagerAgent
         return screenSessionManagerServiceProxy_->RegisterDisplayManagerAgent(displayManagerAgent, type);
     }
 
+    if (type == DisplayManagerAgentType::BRIGHTNESS_INFO_CHANGED_LISTENER) {
+        return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+
     int32_t dmError;
     ErrCode errCode = displayManagerServiceProxy_->RegisterDisplayManagerAgent(displayManagerAgent,
         static_cast<uint32_t>(type), dmError);
@@ -614,6 +618,10 @@ DMError BaseAdapter::UnregisterDisplayManagerAgent(const sptr<IDisplayManagerAge
 
     if (screenSessionManagerServiceProxy_) {
         return screenSessionManagerServiceProxy_->UnregisterDisplayManagerAgent(displayManagerAgent, type);
+    }
+
+    if (type == DisplayManagerAgentType::BRIGHTNESS_INFO_CHANGED_LISTENER) {
+        return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
     }
 
     int32_t dmError;
@@ -876,13 +884,13 @@ DMError ScreenManagerAdapter::MakeMirror(ScreenId mainScreenId, std::vector<Scre
     return ConvertToDMError(errCode, dmError);
 }
 
-DMError ScreenManagerAdapter::MakeMirrorForRecord(ScreenId mainScreenId, std::vector<ScreenId> mirrorScreenId,
-    ScreenId& screenGroupId)
+DMError ScreenManagerAdapter::MakeMirrorForRecord(const std::vector<ScreenId>& mainScreenIds,
+    std::vector<ScreenId>& mirrorScreenIds, ScreenId& screenGroupId)
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
     if (screenSessionManagerServiceProxy_) {
-        return screenSessionManagerServiceProxy_->MakeMirrorForRecord(mainScreenId, mirrorScreenId, screenGroupId);
+        return screenSessionManagerServiceProxy_->MakeMirrorForRecord(mainScreenIds, mirrorScreenIds, screenGroupId);
     }
 
     return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
@@ -1411,12 +1419,12 @@ DMError ScreenManagerAdapter::ResizeVirtualScreen(ScreenId screenId, uint32_t wi
 }
 
 DMError ScreenManagerAdapter::MakeUniqueScreen(const std::vector<ScreenId>& screenIds,
-    std::vector<DisplayId>& displayIds)
+    std::vector<DisplayId>& displayIds, const UniqueScreenRotationOptions& rotationOptions)
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
     if (screenSessionManagerServiceProxy_) {
-        return screenSessionManagerServiceProxy_->MakeUniqueScreen(screenIds, displayIds);
+        return screenSessionManagerServiceProxy_->MakeUniqueScreen(screenIds, displayIds, rotationOptions);
     }
 
     return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
@@ -1690,6 +1698,15 @@ DMError DisplayManagerAdapter::GetScreenAreaOfDisplayArea(DisplayId displayId, c
             screenArea);
     }
     return DMError::DM_OK;
+}
+
+DMError DisplayManagerAdapter::GetBrightnessInfo(DisplayId displayId, ScreenBrightnessInfo& brightnessInfo)
+{
+    INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->GetBrightnessInfo(displayId, brightnessInfo);
+    }
+    return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
 }
 
 DMError ScreenManagerAdapter::SetVirtualScreenAutoRotation(ScreenId screenId, bool enable)

@@ -23,6 +23,7 @@
 #include "screen_session_manager.h"
 #include "session_permission.h"
 #include "screen_rotation_property.h"
+#include "screen_scene_config.h"
 #include "screen_sensor_connector.h"
 #include "parameters.h"
 #include "fold_screen_controller/super_fold_state_manager.h"
@@ -47,6 +48,7 @@ const std::string ARG_DUMP_FOLD_STATUS = "-f";
 constexpr int MOTION_SENSOR_PARAM_SIZE = 2;
 const std::string STATUS_FOLD_HALF = "-z";
 const std::string STATUS_EXPAND = "-y";
+const std::string STATUS_EXPAND_WITH_SECOND_EXPAND = "-yy";
 const std::string STATUS_FOLD = "-p";
 const std::string ARG_SET_ROTATION_SENSOR = "-motion"; // rotation event inject
 const std::string ARG_SET_ROTATION_LOCK = "-rotationlock";
@@ -125,6 +127,11 @@ bool ScreenSessionDumper::IsNumber(std::string str)
     return true;
 }
 
+bool ScreenSessionDumper::IsConcurrentUser()
+{
+    return ScreenSceneConfig::IsConcurrentUser();
+}
+
 void ScreenSessionDumper::OutputDumpInfo()
 {
     if (fd_ < 0) {
@@ -158,6 +165,10 @@ void ScreenSessionDumper::ExecuteDumpCmd()
         ShowAllScreenInfo();
         ShowVisibleAreaDisplayInfo();
         ShowClientScreenInfo();
+        if (IsConcurrentUser()) {
+            ShowUserScreenRelation();
+        }
+        AppendSectionLine();
     } else if (params_[0] == ARG_DUMP_FOLD_STATUS) {
         DumpFoldStatus();
     }
@@ -219,7 +230,8 @@ bool ScreenSessionDumper::IsDeveloperModeCommand()
         if (SetFoldDisplayMode() != 0) {
             ShowIllegalArgsInfo();
         }
-    } else if (params_[0] == STATUS_FOLD_HALF || params_[0] == STATUS_EXPAND || params_[0] == STATUS_FOLD) {
+    } else if (params_[0] == STATUS_FOLD_HALF || params_[0] == STATUS_EXPAND || params_[0] == STATUS_FOLD ||
+        params_[0] == STATUS_EXPAND_WITH_SECOND_EXPAND) {
         ShowNotifyFoldStatusChangedInfo();
     } else if (params_[0].find(ARG_SET_ROTATION_SENSOR) != std::string::npos) {
         SetMotionSensorValue(params_[0]);
@@ -301,6 +313,8 @@ void ScreenSessionDumper::ShowHelpInfo()
         .append("|switch to fold half status\n")
         .append(" -y                             ")
         .append("|switch to expand status\n")
+        .append(" -yy                            ")
+        .append("|switch to both first and second axes expand status\n")
         .append(" -p                             ")
         .append("|switch to fold status\n")
         .append(" -f                             ")
@@ -354,6 +368,21 @@ void ScreenSessionDumper::ShowClientScreenInfo()
 {
     std::string clientInfos = ScreenSessionManager::GetInstance().DumperClientScreenSessions();
     dumpInfo_.append(clientInfos);
+}
+
+void ScreenSessionDumper::ShowUserScreenRelation()
+{
+    std::ostringstream oss;
+    dumpInfo_.append("------- ConcurrentUser-Screen Relation --------\n");
+    std::vector<ScreenId> screenIds = ScreenSessionManager::GetInstance().GetAllScreenIds();
+    for (auto screenId : screenIds) {
+        DumpScreenUserRelation(screenId);
+    }
+}
+
+void ScreenSessionDumper::AppendSectionLine()
+{
+    dumpInfo_.append("-----------------------------------------------\n");
 }
 
 void ScreenSessionDumper::ShowVisibleAreaDisplayInfo()
@@ -712,6 +741,40 @@ void ScreenSessionDumper::DumpScreenPropertyById(ScreenId id)
     dumpInfo_.append(oss.str());
 }
 
+void ScreenSessionDumper::DumpScreenUserRelation(ScreenId id)
+{
+    const auto& manager = ScreenSessionManager::GetInstance();
+    const std::map<DisplayId, std::map<int32_t, ScreenSessionManager::UserInfo>> tempMap
+        = manager.GetDisplayConcurrentUserMap();
+    std::vector<int32_t> userVector;
+    auto it = tempMap.find(id);
+    if (it == tempMap.end()) {
+        return;
+    }
+    const auto& userMap = it->second;
+    for (const auto& [userId, UserInfo] : userMap) {
+        if (!manager.CheckPidInDeathPidVector(UserInfo.pid)) {
+            userVector.push_back(userId);
+        }
+    }
+    if (userVector.empty()) {
+        return;
+    }
+ 
+    std::ostringstream oss;
+    oss << std::left << std::setw(LINE_WIDTH) << "DisplayId:" << id << std::endl;
+    oss << std::left << std::setw(LINE_WIDTH) << "User:";
+    for (size_t i = 0; i < userVector.size(); i++) {
+        if (i != 0) {
+            oss << " ";
+        }
+        oss << userVector[i];
+    }
+    oss << std::endl;
+
+    dumpInfo_.append(oss.str());
+}
+
 /**
  * hidumper inject methods
  */
@@ -1057,9 +1120,9 @@ void ScreenSessionDumper::SetLandscapeLock(std::string input)
         }
         int32_t value = std::stoi(valueStr);
         if (value) {
-            ScreenSessionManager::GetInstance().HandleExtendScreenConnect(0);
+            ScreenSessionManager::GetInstance().SetExpandAndHorizontalLocked(true);
         } else {
-            ScreenSessionManager::GetInstance().HandleExtendScreenDisconnect(0);
+            ScreenSessionManager::GetInstance().SetExpandAndHorizontalLocked(false);
         }
         TLOGI(WmsLogTag::DMS, "landscape lock: %{public}d", value);
     }

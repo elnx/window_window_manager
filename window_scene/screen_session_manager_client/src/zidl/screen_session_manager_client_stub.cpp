@@ -157,6 +157,10 @@ void ScreenSessionManagerClientStub::InitScreenChangeMap()
         [this](MessageParcel& data, MessageParcel& reply) {
         return HandleOnAnimationFinish(data, reply);
     };
+    HandleScreenChangeMap_[ScreenSessionManagerClientMessage::TRANS_ID_SET_INTERNAL_CLIPTOBOUNDS] =
+        [this](MessageParcel& data, MessageParcel& reply) {
+        return HandleSetInternalClipToBounds(data, reply);
+    };
 }
 
 ScreenSessionManagerClientStub::ScreenSessionManagerClientStub()
@@ -203,12 +207,49 @@ int ScreenSessionManagerClientStub::HandleOnScreenConnectionChanged(MessageParce
     auto innerName = data.ReadString();
     auto screenId = static_cast<ScreenId>(data.ReadUint64());
     auto screenEvent = static_cast<ScreenEvent>(data.ReadUint8());
+
+    std::unordered_map<FoldDisplayMode, int32_t> rotationCorrectionMap;
+    if (ReadRotationCorrectionMap(data, rotationCorrectionMap) != ERR_NONE) {
+        return ERR_INVALID_DATA;
+    }
+    bool supportsFocus = data.ReadBool();
+    UniqueScreenRotationOptions rotationOptions;
+    if (ReadRotationOptions(data, rotationOptions) != ERR_NONE) {
+        return ERR_INVALID_DATA;
+    }
+    std::map<int32_t, int32_t> rotationOrientationMap;
+    if (ReadRotationOrientationMap(data, rotationOrientationMap) != ERR_NONE) {
+        return ERR_INVALID_DATA;
+    }
+
+    SessionOption option = {
+        .rsId_ = rsId,
+        .name_ = name,
+        .isExtend_ = isExtend,
+        .innerName_ = innerName,
+        .screenId_ = screenId,
+        .rotationCorrectionMap_ = rotationCorrectionMap,
+        .supportsFocus_ = supportsFocus,
+        .isRotationLocked_ = rotationOptions.isRotationLocked_,
+        .rotation_ = rotationOptions.rotation_,
+        .rotationOrientationMap_ = rotationOrientationMap
+    };
+    TLOGD(WmsLogTag::DMS,
+        "ClientStub received callback parameters, isRotationLocked: %{public}d, rotation: %{public}d, "
+        "rotationOrientationMap: %{public}s",
+        option.isRotationLocked_, option.rotation_, MapToString(option.rotationOrientationMap_).c_str());
+    OnScreenConnectionChanged(option, screenEvent);
+    return ERR_NONE;
+}
+
+int ScreenSessionManagerClientStub::ReadRotationCorrectionMap(MessageParcel& data,
+    std::unordered_map<FoldDisplayMode, int32_t>& rotationCorrectionMap)
+{
     uint64_t size = 0;
     if (!data.ReadUint64(size)) {
         TLOGE(WmsLogTag::DMS, "Failed to read size");
         return ERR_INVALID_DATA;
     }
-    std::unordered_map<FoldDisplayMode, int32_t> rotationCorrectionMap;
     for (uint64_t i = 0; i < size; i++) {
         uint32_t foldDisplayMode = 0;
         if (!data.ReadUint32(foldDisplayMode)) {
@@ -222,15 +263,40 @@ int ScreenSessionManagerClientStub::HandleOnScreenConnectionChanged(MessageParce
         }
         rotationCorrectionMap.insert({static_cast<FoldDisplayMode>(foldDisplayMode), offset});
     }
-    SessionOption option = {
-        .rsId_ = rsId,
-        .name_ = name,
-        .isExtend_ = isExtend,
-        .innerName_ = innerName,
-        .screenId_ = screenId,
-        .rotationCorrectionMap_ = rotationCorrectionMap
-    };
-    OnScreenConnectionChanged(option, screenEvent);
+    return ERR_NONE;
+}
+
+int ScreenSessionManagerClientStub::ReadRotationOptions(MessageParcel& data,
+    UniqueScreenRotationOptions& rotationOptions)
+{
+    if (!data.ReadBool(rotationOptions.isRotationLocked_)) {
+        TLOGE(WmsLogTag::DMS, "Failed to read isRotationLocked");
+        return ERR_INVALID_DATA;
+    }
+    if (!data.ReadInt32(rotationOptions.rotation_)) {
+        TLOGE(WmsLogTag::DMS, "Failed to read rotation");
+        return ERR_INVALID_DATA;
+    }
+    return ERR_NONE;
+}
+
+int ScreenSessionManagerClientStub::ReadRotationOrientationMap(MessageParcel& data,
+    std::map<int32_t, int32_t>& rotationOrientationMap)
+{
+    uint64_t mapSize = 0;
+    if (!data.ReadUint64(mapSize)) {
+        TLOGE(WmsLogTag::DMS, "Failed to read rotationOrientationMap size");
+        return ERR_INVALID_DATA;
+    }
+    for (uint64_t i = 0; i < mapSize; ++i) {
+        int32_t key;
+        int32_t value;
+        if (!data.ReadInt32(key) || !data.ReadInt32(value)) {
+            TLOGE(WmsLogTag::DMS, "Failed to read rotationOrientationMap");
+            return ERR_INVALID_DATA;
+        }
+        rotationOrientationMap[key] = value;
+    }
     return ERR_NONE;
 }
 
@@ -263,7 +329,12 @@ int ScreenSessionManagerClientStub::HandleOnFoldPropertyChanged(MessageParcel& d
     }
     auto reason = static_cast<ScreenPropertyChangeReason>(data.ReadUint32());
     auto displayMode = static_cast<FoldDisplayMode>(data.ReadUint32());
-    OnFoldPropertyChanged(screenId, property, reason, displayMode);
+    ScreenProperty midProperty;
+    bool valid = OnFoldPropertyChange(screenId, property, reason, displayMode, midProperty);
+    if (!valid || !RSMarshallingHelper::Marshalling(reply, midProperty)) {
+        TLOGE(WmsLogTag::DMS, "Write screenProperty failed");
+        return ERR_TRANSACTION_FAILED;
+    }
     return ERR_NONE;
 }
 
@@ -282,7 +353,8 @@ int ScreenSessionManagerClientStub::HandleOnSensorRotationChanged(MessageParcel&
     TLOGD(WmsLogTag::DMS, "enter");
     auto screenId = static_cast<ScreenId>(data.ReadUint64());
     auto sensorRotation = data.ReadFloat();
-    OnSensorRotationChanged(screenId, sensorRotation);
+    auto isSwitchUser = data.ReadBool();
+    OnSensorRotationChanged(screenId, sensorRotation, isSwitchUser);
     return ERR_NONE;
 }
 
@@ -346,8 +418,10 @@ int ScreenSessionManagerClientStub::HandleOnGetSurfaceNodeIdsFromMissionIdsChang
     data.ReadUInt64Vector(&missionIds);
     std::vector<uint64_t> surfaceNodeIds;
     data.ReadUInt64Vector(&surfaceNodeIds);
-    bool isBlackList = data.ReadBool();
-    OnGetSurfaceNodeIdsFromMissionIdsChanged(missionIds, surfaceNodeIds, isBlackList);
+    std::vector<uint32_t> needWindowTypeList;
+    data.ReadUInt32Vector(&needWindowTypeList);
+    bool isNeedForceCheck = data.ReadBool();
+    OnGetSurfaceNodeIdsFromMissionIdsChanged(missionIds, surfaceNodeIds, needWindowTypeList, isNeedForceCheck);
     if (!reply.WriteUInt64Vector(surfaceNodeIds)) {
         TLOGE(WmsLogTag::DMS, "Write surfaceNodeIds failed");
         return ERR_TRANSACTION_FAILED;
@@ -549,6 +623,15 @@ int ScreenSessionManagerClientStub::HandleOnScreenModeChanged(MessageParcel& dat
 int ScreenSessionManagerClientStub::HandleOnAnimationFinish(MessageParcel& data, MessageParcel& reply)
 {
     OnAnimationFinish();
+    return ERR_NONE;
+}
+
+int ScreenSessionManagerClientStub::HandleSetInternalClipToBounds(MessageParcel& data, MessageParcel& reply)
+{
+    TLOGD(WmsLogTag::DMS, "enter");
+    auto mainScreenId = static_cast<ScreenId>(data.ReadUint64());
+    auto clipToBounds = data.ReadBool();
+    SetInternalClipToBounds(mainScreenId, clipToBounds);
     return ERR_NONE;
 }
 } // namespace OHOS::Rosen

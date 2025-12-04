@@ -120,7 +120,7 @@ HWTEST_F(SceneSessionTest6, NotifyUpdateGravity01, TestSize.Level1)
     ASSERT_NE(nullptr, mainSession->notifySurfaceBoundsChangeFuncMap_[subSessionId]);
 
     sptr<MoveDragController> followController =
-        sptr<MoveDragController>::MakeSptr(subSessionId, subSession->GetWindowType());
+        sptr<MoveDragController>::MakeSptr(wptr(subSession));
     ASSERT_NE(nullptr, followController);
     struct RSSurfaceNodeConfig config;
     std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Create(config);
@@ -164,6 +164,87 @@ HWTEST_F(SceneSessionTest6, GetSceneSessionById01, TestSize.Level1)
     callBack->onGetSceneSessionByIdCallback_ = task;
     ret = sceneSession->GetSceneSessionById(findSession->GetPersistentId());
     ASSERT_EQ(findSession->GetPersistentId(), ret->GetPersistentId());
+}
+
+/**
+ * @tc.name: CheckAndGetAbilityInfoByWant
+ * @tc.desc: CheckAndGetAbilityInfoByWant
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, CheckAndGetAbilityInfoByWant, TestSize.Level1)
+{
+    SessionInfo info;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    auto want = std::make_shared<AAFwk::Want>();
+    AppExecFwk::AbilityInfo abilityInfo;
+
+    sceneSession->specificCallback_ = nullptr;
+    bool ret = sceneSession->CheckAndGetAbilityInfoByWant(want, abilityInfo);
+    EXPECT_FALSE(ret);
+
+    sptr<SceneSession::SpecificSessionCallback> callBack = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    sceneSession->specificCallback_ = callBack;
+    ret = sceneSession->CheckAndGetAbilityInfoByWant(want, abilityInfo);
+    EXPECT_FALSE(ret);
+
+    auto task = [](const std::shared_ptr<AAFwk::Want>& want, AppExecFwk::AbilityInfo& abilityInfo) {
+        return true;
+    };
+    callBack->onCheckAndGetAbilityInfoByWantCallback_ = task;
+    ret = sceneSession->CheckAndGetAbilityInfoByWant(want, abilityInfo);
+    EXPECT_TRUE(ret);
+}
+
+/**
+ * @tc.name: GetSessionInfoByWant
+ * @tc.desc: GetSessionInfoByWant
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, GetSessionInfoByWant, TestSize.Level1)
+{
+    SessionInfo info;
+    info.bundleName_ = "GetSessionInfoByWant";
+    info.moduleName_ = "GetSessionInfoByWant";
+    info.abilityName_ = "GetSessionInfoByWant";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    auto want = std::make_shared<AAFwk::Want>();
+    want->SetElementName("GetSessionInfoByWant", "GetSessionInfoByWant",
+        "GetSessionInfoByWant", "GetSessionInfoByWant");
+    SessionInfo ret = SceneSession::GetSessionInfoByWant(want, sceneSession);
+    EXPECT_EQ(ret.bundleName_, info.bundleName_);
+
+    want->SetElementName("deviceId", "bundleName",
+        "moduleName", "abilityName");
+    ret = SceneSession::GetSessionInfoByWant(want, sceneSession);
+    EXPECT_EQ(ret.bundleName_, want->GetElement().GetBundleName());
+}
+
+/**
+ * @tc.name: RestartApp
+ * @tc.desc: RestartApp
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, RestartApp, TestSize.Level1)
+{
+    SessionInfo info;
+    info.bundleName_ = "RestartApp";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    std::shared_ptr<AAFwk::Want> want = nullptr;
+    EXPECT_EQ(sceneSession->RestartApp(want), WSError::WS_ERROR_INVALID_PARAM);
+
+    want = std::make_shared<AAFwk::Want>();
+    sceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    EXPECT_EQ(sceneSession->RestartApp(want), WSError::WS_ERROR_INVALID_SESSION);
+
+    sceneSession->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
+    sceneSession->state_ = SessionState::STATE_BACKGROUND;
+    EXPECT_EQ(sceneSession->RestartApp(want), WSError::WS_ERROR_INVALID_PERMISSION);
+
+    sceneSession->state_ = SessionState::STATE_FOREGROUND;
+    EXPECT_EQ(sceneSession->RestartApp(want), WSError::WS_ERROR_INVALID_OPERATION);
+
+    want->SetBundle(info.bundleName_);
+    EXPECT_EQ(sceneSession->RestartApp(want), WSError::WS_ERROR_INVALID_OPERATION);
 }
 
 /**
@@ -1290,6 +1371,30 @@ HWTEST_F(SceneSessionTest6, SetWindowTransitionAnimation, Function | SmallTest |
 }
 
 /**
+ * @tc.name: SetSceneAnimationConfig01
+ * @tc.desc: SetSceneAnimationConfig01
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, SetSceneAnimationConfig01, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "SetSceneAnimationConfig01";
+    info.bundleName_ = "SetSceneAnimationConfig01";
+    sptr<SceneSession> sceneSession = sptr<MainSession>::MakeSptr(info, nullptr);
+ 
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    property->SetWindowType(WindowType::WINDOW_TYPE_GLOBAL_SEARCH);
+    sceneSession->SetSessionProperty(property);
+    SceneAnimationConfig animationConfig;
+    animationConfig.animationDelay_ = 0;
+    animationConfig.animationDuration_ = 300;
+    animationConfig.animationCurve_ = WindowAnimationCurve::LINEAR;
+    animationConfig.animationParam_ = {0.0f, 0.0f, 0.0f, 0.0f};
+    auto result = sceneSession->SetSceneAnimationConfig(animationConfig);
+    EXPECT_EQ(result, WSError::WS_OK);
+}
+
+/**
  * @tc.name: SetSupportEnterWaterfallMode
  * @tc.desc: SetSupportEnterWaterfallMode
  * @tc.type: FUNC
@@ -1306,6 +1411,28 @@ HWTEST_F(SceneSessionTest6, SetSupportEnterWaterfallMode, Function | SmallTest |
     session->GetSessionProperty()->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
     session->SetSupportEnterWaterfallMode(true);
     EXPECT_TRUE(session->sessionStage_ != nullptr);
+}
+
+/**
+ * @tc.name: SetSecurityLayerWhenEnterForeground
+ * @tc.desc: SetSecurityLayerWhenEnterForeground function
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, SetSecurityLayerWhenEnterForeground, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "SetSecurityLayerWhenEnterForeground";
+    info.bundleName_ = "SetSecurityLayerWhenEnterForeground";
+    sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
+    EXPECT_EQ(nullptr, session->GetLeashWinShadowSurfaceNode());
+    session->SetSecurityLayerWhenEnterForeground();
+
+    struct RSSurfaceNodeConfig config;
+    std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Create(config);
+    EXPECT_NE(nullptr, surfaceNode);
+    session->SetLeashWinSurfaceNode(surfaceNode);
+    EXPECT_NE(nullptr, session->GetLeashWinShadowSurfaceNode());
+    session->SetSecurityLayerWhenEnterForeground();
 }
 
 /**
@@ -1336,8 +1463,7 @@ HWTEST_F(SceneSessionTest6, TestSetContentAspectRatio, TestSize.Level1)
     EXPECT_EQ(result, WSError::WS_OK);
 
     // Case 4: aspect ratio is valid, moveDragController is not null
-    session->moveDragController_ =
-        sptr<MoveDragController>::MakeSptr(session->GetPersistentId(), session->GetWindowType());
+    session->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(session));
     result = session->SetContentAspectRatio(2.0f, true, true);
     EXPECT_EQ(result, WSError::WS_OK);
 }
@@ -1413,6 +1539,470 @@ HWTEST_F(SceneSessionTest6, TestRunAfterNVsyncs, TestSize.Level1)
     // Case 4: RestoreGravityWhenDragEnd will not crash
     session->RestoreGravityWhenDragEnd();
     SUCCEED();
+}
+
+/**
+ * @tc.name: DisableUIFirstIfNeed
+ * @tc.desc: DisableUIFirstIfNeed function
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, DisableUIFirstIfNeed, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "DisableUIFirstIfNeed";
+    info.bundleName_ = "DisableUIFirstIfNeed";
+    sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
+    EXPECT_EQ(false, session->isUIFirstEnabled_);
+    EXPECT_EQ(nullptr, session->GetLeashWinShadowSurfaceNode());
+    session->DisableUIFirstIfNeed();
+    EXPECT_EQ(false, session->isUIFirstEnabled_);
+
+    session->isUIFirstEnabled_ = true;
+    EXPECT_EQ(true, session->isUIFirstEnabled_);
+    EXPECT_EQ(nullptr, session->GetLeashWinShadowSurfaceNode());
+    session->DisableUIFirstIfNeed();
+    EXPECT_EQ(true, session->isUIFirstEnabled_);
+
+    session->isUIFirstEnabled_ = true;
+    EXPECT_EQ(true, session->isUIFirstEnabled_);
+    struct RSSurfaceNodeConfig config;
+    std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Create(config);
+    EXPECT_NE(nullptr, surfaceNode);
+    session->SetLeashWinSurfaceNode(surfaceNode);
+    EXPECT_NE(nullptr, session->GetLeashWinShadowSurfaceNode());
+    session->DisableUIFirstIfNeed();
+    EXPECT_EQ(false, session->isUIFirstEnabled_);
+}
+
+/**
+ * @tc.name: RegisterRotationLockChangeCallback
+ * @tc.desc: RegisterRotationLockChangeCallback
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, RegisterRotationLockChangeCallback, TestSize.Level0)
+{
+    SessionInfo info;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    EXPECT_NE(nullptr, sceneSession);
+    sceneSession->specificCallback_ = nullptr;
+    auto task = [] (bool locked) {};
+    sceneSession->RegisterRotationLockChangeCallback(std::move(task));
+    EXPECT_EQ(nullptr, sceneSession->specificCallback_);
+
+    sptr<SceneSession::SpecificSessionCallback> callback = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    EXPECT_NE(nullptr, callback);
+    sceneSession->specificCallback_ = callback;
+    sceneSession->RegisterRotationLockChangeCallback(nullptr);
+    EXPECT_EQ(nullptr, callback->onRotationLockChange_);
+    sceneSession->RegisterRotationLockChangeCallback(std::move(task));
+    EXPECT_NE(nullptr, callback->onRotationLockChange_);
+}
+
+/**
+ * @tc.name: HandleActionUpdateRotationLockChange
+ * @tc.desc: HandleActionUpdateRotationLockChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, HandleActionUpdateRotationLockChange, TestSize.Level0)
+{
+    SessionInfo info;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    EXPECT_NE(nullptr, sceneSession);
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    property->SetRotationLocked(false);
+    sceneSession->specificCallback_ = nullptr;
+    WSPropertyChangeAction action = WSPropertyChangeAction::ACTION_UPDATE_ROTATION_LOCK_CHANGE;
+    WMError ret = sceneSession->HandleActionUpdateRotationLockChange(property, action);
+    EXPECT_EQ(ret, WMError::WM_OK);
+
+    sptr<SceneSession::SpecificSessionCallback> callback = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    EXPECT_NE(nullptr, callback);
+    sceneSession->specificCallback_ = callback;
+    ret = sceneSession->HandleActionUpdateRotationLockChange(property, action);
+    EXPECT_EQ(ret, WMError::WM_OK);
+
+    auto task = [] (bool locked) {};
+    callback->onRotationLockChange_ = task;
+    ret = sceneSession->HandleActionUpdateRotationLockChange(property, action);
+    EXPECT_EQ(ret, WMError::WM_OK);
+}
+
+/**
+ * @tc.name: NotifyPageRotationIsIgnored
+ * @tc.desc: NotifyPageRotationIsIgnored function
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, NotifyPageRotationIsIgnored, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "NotifyPageRotationIsIgnored";
+    info.bundleName_ = "NotifyPageRotationIsIgnored";
+    sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ASSERT_NE(nullptr, session);
+    auto ret = session->NotifyPageRotationIsIgnored();
+    EXPECT_EQ(WSError::WS_OK, ret);
+}
+
+/**
+ * @tc.name: ConvertOrientationAndRotation
+ * @tc.desc: ConvertOrientationAndRotation function
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, ConvertOrientationAndRotation, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "ConvertOrientationAndRotation";
+    info.bundleName_ = "ConvertOrientationAndRotation";
+    sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ASSERT_NE(nullptr, session);
+    session->GetSessionProperty()->SetDisplayId(1001);
+    ScreenSessionConfig config;
+    sptr<ScreenSession> screenSession = sptr<ScreenSession>::MakeSptr(config,
+        ScreenSessionReason::CREATE_SESSION_FOR_CLIENT);
+    ScreenSessionManagerClient::GetInstance().screenSessionMap_.emplace(1001, screenSession);
+
+    RotationInfoType from = RotationInfoType::DISPLAY_ORIENTATION;
+    RotationInfoType to = RotationInfoType::DISPLAY_ORIENTATION;
+    int32_t value = -1;
+    int32_t convertedValue = 0;
+    auto ret = session->ConvertOrientationAndRotation(from, to, value, convertedValue);
+    EXPECT_EQ(WSError::WS_ERROR_INVALID_PARAM, ret);
+
+    value = 4;
+    ret = session->ConvertOrientationAndRotation(from, to, value, convertedValue);
+    EXPECT_EQ(WSError::WS_ERROR_INVALID_PARAM, ret);
+
+    value = 2;
+    from = RotationInfoType::DISPLAY_ROTATION;
+    to = RotationInfoType::DISPLAY_ROTATION;
+    ret = session->ConvertOrientationAndRotation(from, to, value, convertedValue);
+    EXPECT_EQ(WSError::WS_OK, ret);
+
+    from = RotationInfoType::DISPLAY_ROTATION;
+    to = RotationInfoType::WINDOW_ORIENTATION;
+    ret = session->ConvertOrientationAndRotation(from, to, value, convertedValue);
+    EXPECT_EQ(WSError::WS_OK, ret);
+
+    from = RotationInfoType::DISPLAY_ROTATION;
+    to = RotationInfoType::DISPLAY_ORIENTATION;
+    ret = session->ConvertOrientationAndRotation(from, to, value, convertedValue);
+    EXPECT_EQ(WSError::WS_OK, ret);
+
+    from = RotationInfoType::DISPLAY_ORIENTATION;
+    to = RotationInfoType::WINDOW_ORIENTATION;
+    ret = session->ConvertOrientationAndRotation(from, to, value, convertedValue);
+    EXPECT_EQ(WSError::WS_OK, ret);
+
+    from = RotationInfoType::DISPLAY_ORIENTATION;
+    to = RotationInfoType::DISPLAY_ROTATION;
+    ret = session->ConvertOrientationAndRotation(from, to, value, convertedValue);
+    EXPECT_EQ(WSError::WS_OK, ret);
+
+    from = RotationInfoType::WINDOW_ORIENTATION;
+    to = RotationInfoType::DISPLAY_ORIENTATION;
+    ret = session->ConvertOrientationAndRotation(from, to, value, convertedValue);
+    EXPECT_EQ(WSError::WS_OK, ret);
+
+    from = RotationInfoType::WINDOW_ORIENTATION;
+    to = RotationInfoType::DISPLAY_ROTATION;
+    ret = session->ConvertOrientationAndRotation(from, to, value, convertedValue);
+    EXPECT_EQ(WSError::WS_OK, ret);
+}
+
+/**
+ * @tc.name: ConvertDisplayOrientationToWindowOrientation
+ * @tc.desc: ConvertDisplayOrientationToWindowOrientation function
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, ConvertDisplayOrientationToWindowOrientation, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "ConvertDisplayOrientationToWindowOrientation";
+    info.bundleName_ = "ConvertDisplayOrientationToWindowOrientation";
+    sptr<SceneSession> session = nullptr;
+    int32_t value = 4;
+    int32_t convertedValue = 0;
+
+    auto ret = session->ConvertDisplayOrientationToWindowOrientation(value, convertedValue);
+    EXPECT_EQ(WSError::WS_ERROR_INVALID_PARAM, ret);
+    value = 5;
+    ret = session->ConvertDisplayOrientationToWindowOrientation(value, convertedValue);
+    EXPECT_EQ(WSError::WS_ERROR_INVALID_PARAM, ret);
+    value = 2;
+    ret = session->ConvertDisplayOrientationToWindowOrientation(value, convertedValue);
+    EXPECT_EQ(WSError::WS_OK, ret);
+}
+
+/**
+ * @tc.name: ConvertWindowOrientationToDisplayOrientation
+ * @tc.desc: ConvertWindowOrientationToDisplayOrientation function
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, ConvertWindowOrientationToDisplayOrientation, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "ConvertWindowOrientationToDisplayOrientation";
+    info.bundleName_ = "ConvertWindowOrientationToDisplayOrientation";
+    sptr<SceneSession> session = nullptr;
+    int32_t value = 4;
+    int32_t convertedValue = 0;
+    value = 5;
+    auto ret = session->ConvertWindowOrientationToDisplayOrientation(value, convertedValue);
+    EXPECT_EQ(WSError::WS_ERROR_INVALID_PARAM, ret);
+    value = 2;
+    ret = session->ConvertWindowOrientationToDisplayOrientation(value, convertedValue);
+    EXPECT_EQ(WSError::WS_OK, ret);
+}
+
+/**
+ * @tc.name: ConvertDisplayRotationToDisplayOrientation
+ * @tc.desc: ConvertDisplayRotationToDisplayOrientation
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, ConvertDisplayRotationToDisplayOrientation, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    info.abilityName_ = "ConvertDisplayRotationToDisplayOrientation";
+    info.bundleName_ = "ConvertDisplayRotationToDisplayOrientation";
+
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    EXPECT_NE(sceneSession, nullptr);
+    sceneSession->GetSessionProperty()->SetDisplayId(1001);
+    ScreenSessionConfig config;
+    sptr<ScreenSession> screenSession = sptr<ScreenSession>::MakeSptr(config,
+        ScreenSessionReason::CREATE_SESSION_FOR_CLIENT);
+    ScreenSessionManagerClient::GetInstance().screenSessionMap_.emplace(1001, screenSession);
+
+    int32_t value = 2;
+    int32_t convertedValue = 0;
+    WSError result = sceneSession->ConvertDisplayRotationToDisplayOrientation(value, convertedValue);
+    EXPECT_EQ(result, WSError::WS_OK);
+    
+    sceneSession->GetSessionProperty()->SetDisplayId(1024);
+    ScreenSessionManagerClient::GetInstance().screenSessionMap_.emplace(1024, nullptr);
+    WSError result1 = sceneSession->ConvertDisplayRotationToDisplayOrientation(value, convertedValue);
+    EXPECT_EQ(result1, WSError::WS_ERROR_INVALID_DISPLAY);
+}
+
+/**
+ * @tc.name: ConvertDisplayOrientationToDisplayRotation
+ * @tc.desc: ConvertDisplayOrientationToDisplayRotation
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, ConvertDisplayOrientationToDisplayRotation, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    info.abilityName_ = "ConvertDisplayOrientationToDisplayRotation";
+    info.bundleName_ = "ConvertDisplayOrientationToDisplayRotation";
+
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    EXPECT_NE(sceneSession, nullptr);
+    sceneSession->GetSessionProperty()->SetDisplayId(1001);
+    ScreenSessionConfig config;
+    sptr<ScreenSession> screenSession = sptr<ScreenSession>::MakeSptr(config,
+        ScreenSessionReason::CREATE_SESSION_FOR_CLIENT);
+    ScreenSessionManagerClient::GetInstance().screenSessionMap_.emplace(1001, screenSession);
+
+    int32_t value = 2;
+    int32_t convertedValue = 0;
+    WSError result = sceneSession->ConvertDisplayOrientationToDisplayRotation(value, convertedValue);
+    EXPECT_EQ(result, WSError::WS_OK);
+    
+    sceneSession->GetSessionProperty()->SetDisplayId(1024);
+    ScreenSessionManagerClient::GetInstance().screenSessionMap_.emplace(1024, nullptr);
+    WSError result1 = sceneSession->ConvertDisplayOrientationToDisplayRotation(value, convertedValue);
+    EXPECT_EQ(result1, WSError::WS_ERROR_INVALID_DISPLAY);
+}
+
+/**
+ * @tc.name: ConvertDisplayRotationToWindowOrientation
+ * @tc.desc: ConvertDisplayRotationToWindowOrientation
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, ConvertDisplayRotationToWindowOrientation, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    info.abilityName_ = "ConvertDisplayRotationToWindowOrientation";
+    info.bundleName_ = "ConvertDisplayRotationToWindowOrientation";
+
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    EXPECT_NE(sceneSession, nullptr);
+    sceneSession->GetSessionProperty()->SetDisplayId(1001);
+    ScreenSessionConfig config;
+    sptr<ScreenSession> screenSession = sptr<ScreenSession>::MakeSptr(config,
+        ScreenSessionReason::CREATE_SESSION_FOR_CLIENT);
+    ScreenSessionManagerClient::GetInstance().screenSessionMap_.emplace(1001, screenSession);
+
+    int32_t value = 2;
+    int32_t convertedValue = 0;
+    WSError result = sceneSession->ConvertDisplayRotationToWindowOrientation(value, convertedValue);
+    EXPECT_EQ(result, WSError::WS_OK);
+    
+    sceneSession->GetSessionProperty()->SetDisplayId(1024);
+    ScreenSessionManagerClient::GetInstance().screenSessionMap_.emplace(1024, nullptr);
+    WSError result1 = sceneSession->ConvertDisplayRotationToWindowOrientation(value, convertedValue);
+    EXPECT_EQ(result1, WSError::WS_ERROR_INVALID_DISPLAY);
+}
+
+/**
+ * @tc.name: ConvertWindowOrientationToDisplayRotation
+ * @tc.desc: ConvertWindowOrientationToDisplayRotation
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, ConvertWindowOrientationToDisplayRotation, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    info.abilityName_ = "ConvertWindowOrientationToDisplayRotation";
+    info.bundleName_ = "ConvertWindowOrientationToDisplayRotation";
+
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    EXPECT_NE(sceneSession, nullptr);
+    sceneSession->GetSessionProperty()->SetDisplayId(1001);
+    ScreenSessionConfig config;
+    sptr<ScreenSession> screenSession = sptr<ScreenSession>::MakeSptr(config,
+        ScreenSessionReason::CREATE_SESSION_FOR_CLIENT);
+    ScreenSessionManagerClient::GetInstance().screenSessionMap_.emplace(1001, screenSession);
+
+    int32_t value = 2;
+    int32_t convertedValue = 0;
+    WSError result = sceneSession->ConvertWindowOrientationToDisplayRotation(value, convertedValue);
+    EXPECT_EQ(result, WSError::WS_OK);
+    
+    sceneSession->GetSessionProperty()->SetDisplayId(1024);
+    ScreenSessionManagerClient::GetInstance().screenSessionMap_.emplace(1024, nullptr);
+    WSError result1 = sceneSession->ConvertWindowOrientationToDisplayRotation(value, convertedValue);
+    EXPECT_EQ(result1, WSError::WS_ERROR_INVALID_DISPLAY);
+}
+
+/*
+ * @tc.name: RegisterSnapshotSkipChangeCallback
+ * @tc.desc: RegisterSnapshotSkipChangeCallback
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, RegisterSnapshotSkipChangeCallback, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "RegisterSnapshotSkipChangeCallback";
+    info.bundleName_ = "RegisterSnapshotSkipChangeCallback";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    sceneSession->onSnapshotSkipChangeFunc_ = nullptr;
+    sceneSession->RegisterSnapshotSkipChangeCallback(nullptr);
+    EXPECT_EQ(sceneSession->onSnapshotSkipChangeFunc_, nullptr);
+    NotifySnapshotSkipChangeFunc func = [](bool isSkip) {};
+    sceneSession->RegisterSnapshotSkipChangeCallback(std::move(func));
+    EXPECT_NE(sceneSession->onSnapshotSkipChangeFunc_, nullptr);
+}
+ 
+/**
+ * @tc.name: HandleActionUpdateSnapshotSkip
+ * @tc.desc: HandleActionUpdateSnapshotSkip
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, HandleActionUpdateSnapshotSkip, TestSize.Level1)
+{
+    SessionInfo info;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    EXPECT_NE(nullptr, sceneSession);
+    struct RSSurfaceNodeConfig config;
+    std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Create(config);
+    sceneSession->shadowSurfaceNode_ = surfaceNode;
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    property->SetSnapshotSkip(false);
+    WSPropertyChangeAction action = WSPropertyChangeAction::ACTION_UPDATE_SNAPSHOT_SKIP;
+    WMError ret = sceneSession->HandleActionUpdateSnapshotSkip(property, action);
+    EXPECT_EQ(ret, WMError::WM_OK);
+ 
+    NotifySnapshotSkipChangeFunc func = [](bool isSkip) {};
+    sceneSession->RegisterSnapshotSkipChangeCallback(std::move(func));
+    ret = sceneSession->HandleActionUpdateSnapshotSkip(property, action);
+    EXPECT_EQ(ret, WMError::WM_OK);
+}
+
+/**
+ * @tc.name: NotifySnapshotUpdate
+ * @tc.desc: NotifySnapshotUpdate
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, NotifySnapshotUpdate, TestSize.Level1)
+{
+    SessionInfo info;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    EXPECT_NE(nullptr, sceneSession);
+    sceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    WMError ret = sceneSession->NotifySnapshotUpdate();
+    EXPECT_EQ(ret, WMError::WM_OK);
+
+    sceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    ret = sceneSession->NotifySnapshotUpdate();
+    EXPECT_EQ(ret, WMError::WM_OK);
+
+    sceneSession->collaboratorType_ = static_cast<int32_t>(CollaboratorType::RESERVE_TYPE);
+    ret = sceneSession->NotifySnapshotUpdate();
+    EXPECT_EQ(ret, WMError::WM_OK);
+}
+
+/**
+ * @tc.name: GetMoveRectForWindowDrag_Test
+ * @tc.desc: GetMoveRectForWindowDrag_Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, GetMoveRectForWindowDrag, TestSize.Level0)
+{
+    SessionInfo info;
+    // Case 1: sessionProperty is null
+    sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
+    session->property_ = nullptr;
+    WSRect rect1 = session->GetMoveRectForWindowDrag();
+    EXPECT_EQ(rect1, session->GetGlobalOrWinRect());
+
+    // Case 2: Window type is WINDOW_TYPE_INPUT_METHOD_FLOAT and keyboardPanelSession_ is not null
+    session->property_ = sptr<WindowSessionProperty>::MakeSptr();
+    session->property_->SetWindowType(WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT);
+    session->keyboardPanelSession_ = sptr<SceneSession>::MakeSptr(info, nullptr);
+    WSRect rect2 = session->GetMoveRectForWindowDrag();
+    EXPECT_EQ(rect2, session->keyboardPanelSession_->GetSessionRect());
+
+    // Case 3: Window type is WINDOW_TYPE_INPUT_METHOD_FLOAT and keyboardPanelSession_ is null
+    session->keyboardPanelSession_ = nullptr;
+    WSRect rect3 = session->GetMoveRectForWindowDrag();
+    EXPECT_EQ(rect3, session->GetGlobalOrWinRect());
+
+    // Case 4: Window type is not WINDOW_TYPE_INPUT_METHOD_FLOAT
+    session->property_->SetWindowType(WindowType::WINDOW_TYPE_FLOAT);
+    WSRect rect4 = session->GetMoveRectForWindowDrag();
+    EXPECT_EQ(rect4, session->GetGlobalOrWinRect());
+}
+
+/**
+ * @tc.name: TestIsCrossDisplayDragSupported
+ * @tc.desc: Verify IsCrossDisplayDragSupported with different window types.
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, TestIsCrossDisplayDragSupported, TestSize.Level1)
+{
+    SessionInfo info;
+    sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
+
+    // Case 1: ANCO windows are not supported
+    session->SetCollaboratorType(static_cast<int32_t>(CollaboratorType::RESERVE_TYPE));
+    EXPECT_FALSE(session->IsCrossDisplayDragSupported());
+    session->SetCollaboratorType(static_cast<int32_t>(CollaboratorType::DEFAULT_TYPE));
+
+    // Case 2: Normal system windows are not supported
+    session->GetSessionProperty()->SetWindowType(WindowType::SYSTEM_WINDOW_BASE);
+    EXPECT_FALSE(session->IsCrossDisplayDragSupported());
+
+    // Case 3: WINDOW_TYPE_FLOAT windows are supported
+    session->GetSessionProperty()->SetWindowType(WindowType::WINDOW_TYPE_FLOAT);
+    EXPECT_TRUE(session->IsCrossDisplayDragSupported());
+
+    // Case 4: WINDOW_TYPE_SCREENSHOT windows are supported
+    session->GetSessionProperty()->SetWindowType(WindowType::WINDOW_TYPE_SCREENSHOT);
+    EXPECT_TRUE(session->IsCrossDisplayDragSupported());
+
+    // Case 5: Input Windows are supported
+    session->GetSessionProperty()->SetWindowType(WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT);
+    EXPECT_TRUE(session->IsCrossDisplayDragSupported());
 }
 } // namespace
 } // namespace Rosen

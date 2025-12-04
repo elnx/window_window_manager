@@ -30,12 +30,23 @@
 #include "window_helper.h"
 #include "window_session_impl.h"
 #include "wm_common.h"
+#include "window_manager_hilog.h"
+#include <transaction/rs_transaction.h>
 
 using namespace testing;
 using namespace testing::ext;
 
 namespace OHOS {
 namespace Rosen {
+namespace {
+    std::string g_errLog;
+    void MyLogCallback(const LogType type, const LogLevel level, const unsigned int domain, const char* tag,
+        const char* msg)
+    {
+        g_errLog += msg;
+    }
+}
+static constexpr uint32_t WAIT_SYNC_IN_NS = 200000;
 class WindowSessionImplTest5 : public testing::Test {
 public:
     static void SetUpTestCase();
@@ -425,7 +436,8 @@ HWTEST_F(WindowSessionImplTest5, UpdateRectForPageRotation, Function | SmallTest
     Rect preRect = { 0, 0, 0, 0 };
     WindowSizeChangeReason wmReason = WindowSizeChangeReason::PAGE_ROTATION;
     std::shared_ptr<RSTransaction> rsTransaction;
-    SceneAnimationConfig config { .rsTransaction_ = rsTransaction };
+    SceneAnimationConfig config = {rsTransaction, ROTATE_ANIMATION_DURATION,
+    0, WindowAnimationCurve::LINEAR, {0.0f, 0.0f, 0.0f, 0.0f} };
     std::map<AvoidAreaType, AvoidArea> avoidAreas;
     std::shared_ptr<AvoidArea> avoidArea = std::make_shared<AvoidArea>();
     avoidArea->topRect_ = { 1, 0, 0, 0 };
@@ -447,6 +459,128 @@ HWTEST_F(WindowSessionImplTest5, UpdateRectForPageRotation, Function | SmallTest
     GTEST_LOG_(INFO) << "WindowSessionImplTest4: UpdateRectForPageRotation end";
 }
 
+/**
+ * @tc.name: UpdateRectForResizeAnimation
+ * @tc.desc: UpdateRectForResizeAnimation
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest5, UpdateRectForResizeAnimation, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "WindowSessionImplTest5: UpdateRectForResizeAnimation start";
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetDisplayId(0);
+    option->SetWindowName("UpdateRectForResizeAnimation");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    auto runner = AppExecFwk::EventRunner::Create("UpdateRectForResizeAnimation");
+    std::shared_ptr<AppExecFwk::EventHandler> handler = std::make_shared<AppExecFwk::EventHandler>(runner);
+    runner->Run();
+    window->handler_ = handler;
+    std::shared_ptr<RSTransaction> rsTransaction;
+    SceneAnimationConfig config{ rsTransaction, ROTATE_ANIMATION_DURATION,
+    0, WindowAnimationCurve::LINEAR, {0.0f, 0.0f, 0.0f, 0.0f} };
+    std::map<AvoidAreaType, AvoidArea> avoidAreas;
+    std::shared_ptr<AvoidArea> avoidArea = std::make_shared<AvoidArea>();
+    Rect preRect = { 0, 0, 0, 0 };
+    avoidArea->topRect_ = { 1, 0, 0, 0 };
+    avoidArea->leftRect_ = { 0, 1, 0, 0 };
+    avoidArea->rightRect_ = { 0, 0, 1, 0 };
+    avoidArea->bottomRect_ = { 0, 0, 0, 1 };
+    AvoidAreaType type = AvoidAreaType::TYPE_SYSTEM;
+    avoidAreas[type] = *avoidArea;
+    window->property_->SetWindowRect(preRect);
+    window->postTaskDone_ = false;
+    WSRect rect = { 0, 0, 50, 50 };
+    SizeChangeReason reason = SizeChangeReason::SCENE_WITH_ANIMATION;
+    auto res = window->UpdateRect(rect, reason, config, avoidAreas);
+    EXPECT_EQ(res, WSError::WS_OK);
+    GTEST_LOG_(INFO) << "WindowSessionImplTest5: UpdateRectForResizeAnimation end";
+}
+ 
+/**
+ * @tc.name: UpdateRectForResizeAnimation01
+ * @tc.desc: UpdateRectForResizeAnimation01
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest5, UpdateRectForResizeAnimation01, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "WindowSessionImplTest5: UpdateRectForResizeAnimation01 start";
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetDisplayId(0);
+    option->SetWindowName("UpdateRectForResizeAnimation01");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    auto runner = AppExecFwk::EventRunner::Create("UpdateRectForResizeAnimation01");
+    std::shared_ptr<AppExecFwk::EventHandler> handler = std::make_shared<AppExecFwk::EventHandler>(runner);
+    runner->Run();
+    window->handler_ = handler;
+    WindowSizeChangeReason wmReason = WindowSizeChangeReason::SCENE_WITH_ANIMATION;
+    std::shared_ptr<RSTransaction> rsTransaction = std::make_shared<RSTransaction>();
+    SceneAnimationConfig config = { rsTransaction, ROTATE_ANIMATION_DURATION,
+    0, WindowAnimationCurve::LINEAR, {0.0f, 0.0f, 0.0f, 0.0f} };
+    std::map<AvoidAreaType, AvoidArea> avoidAreas;
+    std::shared_ptr<AvoidArea> avoidArea = std::make_shared<AvoidArea>();
+    Rect wmRect = { 0, 0, 0, 0 };
+    Rect preRect = { 0, 0, 0, 0 };
+    avoidArea->topRect_ = { 1, 0, 0, 0 };
+    avoidArea->leftRect_ = { 0, 1, 0, 0 };
+    avoidArea->rightRect_ = { 0, 0, 1, 0 };
+    avoidArea->bottomRect_ = { 0, 0, 0, 1 };
+    AvoidAreaType type = AvoidAreaType::TYPE_SYSTEM;
+    avoidAreas[type] = *avoidArea;
+    window->property_->SetWindowRect(preRect);
+    window->postTaskDone_ = false;
+    window->UpdateRectForResizeAnimation(wmRect, preRect, wmReason, config, avoidAreas);
+    usleep(WAIT_SYNC_IN_NS);
+ 
+    config.animationCurve_ = WindowAnimationCurve::INTERPOLATION_SPRING;
+    window->UpdateRectForResizeAnimation(wmRect, preRect, wmReason, config, avoidAreas);
+    usleep(WAIT_SYNC_IN_NS);
+ 
+    config.animationCurve_ = WindowAnimationCurve::CUBIC_BEZIER;
+    window->UpdateRectForResizeAnimation(wmRect, preRect, wmReason, config, avoidAreas);
+    usleep(WAIT_SYNC_IN_NS);
+    
+    EXPECT_EQ(window->postTaskDone_, true);
+    GTEST_LOG_(INFO) << "WindowSessionImplTest5: UpdateRectForResizeAnimation01 end";
+}
+ 
+/**
+ * @tc.name: UpdateRectForResizeAnimation02
+ * @tc.desc: UpdateRectForResizeAnimation02
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest5, UpdateRectForResizeAnimation02, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "WindowSessionImplTest5: UpdateRectForResizeAnimation02 start";
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetDisplayId(0);
+    option->SetWindowName("UpdateRectForResizeAnimation02");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    auto runner = AppExecFwk::EventRunner::Create("UpdateRectForResizeAnimation02");
+    std::shared_ptr<AppExecFwk::EventHandler> handler = std::make_shared<AppExecFwk::EventHandler>(runner);
+    runner->Run();
+    window->handler_ = handler;
+    WindowSizeChangeReason wmReason = WindowSizeChangeReason::SCENE_WITH_ANIMATION;
+    std::shared_ptr<RSTransaction> rsTransaction;
+    SceneAnimationConfig config = { rsTransaction, ROTATE_ANIMATION_DURATION,
+        0, WindowAnimationCurve::LINEAR, {0.0f, 0.0f, 0.0f, 0.0f} };
+    std::map<AvoidAreaType, AvoidArea> avoidAreas;
+    std::shared_ptr<AvoidArea> avoidArea = std::make_shared<AvoidArea>();
+    Rect wmRect = { 0, 0, 0, 0 };
+    Rect preRect = { 0, 0, 0, 0 };
+    avoidArea->topRect_ = { 1, 0, 0, 0 };
+    avoidArea->leftRect_ = { 0, 1, 0, 0 };
+    avoidArea->rightRect_ = { 0, 0, 1, 0 };
+    avoidArea->bottomRect_ = { 0, 0, 0, 1 };
+    AvoidAreaType type = AvoidAreaType::TYPE_SYSTEM;
+    avoidAreas[type] = *avoidArea;
+    window->property_->SetWindowRect(preRect);
+    window->postTaskDone_ = false;
+    window->UpdateRectForResizeAnimation(wmRect, preRect, wmReason, config, avoidAreas);
+    usleep(WAIT_SYNC_IN_NS);
+    EXPECT_EQ(window->postTaskDone_, true);
+    GTEST_LOG_(INFO) << "WindowSessionImplTest5: UpdateRectForResizeAnimation02 end";
+}
+ 
 /**
  * @tc.name: RegisterPreferredOrientationChangeListener
  * @tc.desc: RegisterPreferredOrientationChangeListener Test
@@ -732,6 +866,99 @@ HWTEST_F(WindowSessionImplTest5, ConvertInvalidOrientation, Function | SmallTest
 }
 
 /**
+ * @tc.name: NotifyPageRotationIsIgnored()
+ * @tc.desc: NotifyPageRotationIsIgnored()
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest5, NotifyPageRotationIsIgnored, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "WindowSessionImplTest5: NotifyPageRotationIsIgnored start";
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetDisplayId(0);
+    option->SetWindowName("NotifyPageRotationIsIgnored");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->hostSession_ = session;
+    window->property_->SetPersistentId(1);
+    window->state_ = WindowState::STATE_CREATED;
+
+    EXPECT_EQ(window->NotifyPageRotationIsIgnored(), WSError::WS_OK);
+    GTEST_LOG_(INFO) << "WindowSessionImplTest5: NotifyPageRotationIsIgnored end";
+}
+
+/**
+ * @tc.name: ConvertOrientationAndRotation()
+ * @tc.desc: ConvertOrientationAndRotation()
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest5, ConvertOrientationAndRotation, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "WindowSessionImplTest5: ConvertOrientationAndRotation start";
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetDisplayId(0);
+    option->SetWindowName("ConvertOrientationAndRotation");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->hostSession_ = session;
+    window->property_->SetPersistentId(INVALID_SESSION_ID);
+    RotationInfoType from = RotationInfoType::DISPLAY_ORIENTATION;
+    RotationInfoType to = RotationInfoType::DISPLAY_ORIENTATION;
+    int32_t value = -1;
+    int32_t convertedValue = 0;
+    ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW,
+        window->ConvertOrientationAndRotation(from, to, value, convertedValue));
+    window->property_->SetPersistentId(1);
+    window->state_ = WindowState::STATE_CREATED;
+    ASSERT_EQ(WMError::WM_ERROR_DEVICE_NOT_SUPPORT,
+        window->ConvertOrientationAndRotation(from, to, value, convertedValue));
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
+    value = -1;
+    ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW,
+        window->ConvertOrientationAndRotation(from, to, value, convertedValue));
+    value = 8;
+    ASSERT_EQ(WMError::WM_ERROR_INVALID_PARAM, window->ConvertOrientationAndRotation(from, to, value, convertedValue));
+    value = 0;
+    ASSERT_EQ(WMError::WM_OK, window->ConvertOrientationAndRotation(from, to, value, convertedValue));
+    to = RotationInfoType::DISPLAY_ROTATION;
+    ASSERT_EQ(WMError::WM_OK, window->ConvertOrientationAndRotation(from, to, value, convertedValue));
+    GTEST_LOG_(INFO) << "WindowSessionImplTest5: ConvertOrientationAndRotation end";
+}
+
+/**
+ * @tc.name: BeginRSTransaction()
+ * @tc.desc: BeginRSTransaction()
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest5, BeginRSTransaction, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "WindowSessionImplTest5: BeginRSTransaction start";
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetDisplayId(0);
+    option->SetWindowName("NotifyPageRotationIsIgnored");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->hostSession_ = session;
+    window->property_->SetPersistentId(1);
+    window->state_ = WindowState::STATE_CREATED;
+
+    std::shared_ptr<RSTransaction> rsTransaction = nullptr;
+    window->BeginRSTransaction(rsTransaction);
+    EXPECT_TRUE(g_errLog.find("rsTransaction is null") != std::string::npos);
+    
+    std::shared_ptr<RSTransaction> rsTransaction1 = std::make_shared<RSTransaction>();
+    rsTransaction1->syncId_ = 1;
+    rsTransaction1->isOpenSyncTransaction_ = true;
+    window->BeginRSTransaction(rsTransaction1);
+    EXPECT_TRUE(g_errLog.find("rsTransaction begin") != std::string::npos);
+    GTEST_LOG_(INFO) << "WindowSessionImplTest5: BeginRSTransaction end";
+}
+
+/**
  * @tc.name: IsUserPageOrientation()
  * @tc.desc: IsUserPageOrientation()
  * @tc.type: FUNC
@@ -854,7 +1081,7 @@ HWTEST_F(WindowSessionImplTest5, GetWindowScaleCoordinate01, Function | SmallTes
     int32_t id = 1;
     mainWindow->property_->SetPersistentId(id);
     mainWindow->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
-    CursorInfo cursorInfo;
+    CursorInfo cursorInfo { 1, 1, 1, 1 };
     auto res = mainWindow->GetWindowScaleCoordinate(id, cursorInfo);
     EXPECT_EQ(res, WMError::WM_ERROR_INVALID_WINDOW);
     WindowSessionImpl::windowSessionMap_.clear();
@@ -911,6 +1138,16 @@ HWTEST_F(WindowSessionImplTest5, GetWindowScaleCoordinate02, Function | SmallTes
     int32_t id = 1;
     CursorInfo cursorInfo;
     auto res = extensionWindow->GetWindowScaleCoordinate(id, cursorInfo);
+    EXPECT_EQ(res, WMError::WM_ERROR_INVALID_PARAM);
+    cursorInfo.width = 1;
+    res = extensionWindow->GetWindowScaleCoordinate(id, cursorInfo);
+    EXPECT_EQ(res, WMError::WM_ERROR_INVALID_PARAM);
+    cursorInfo.width = -1;
+    cursorInfo.height = 1;
+    res = extensionWindow->GetWindowScaleCoordinate(id, cursorInfo);
+    EXPECT_EQ(res, WMError::WM_ERROR_INVALID_PARAM);
+    cursorInfo.width = 1;
+    res = extensionWindow->GetWindowScaleCoordinate(id, cursorInfo);
     EXPECT_EQ(res, WMError::WM_ERROR_INVALID_WINDOW);
     extensionWindow->property_->SetParentPersistentId(id);
     extensionWindow->property_->SetParentId(id);
@@ -1780,10 +2017,19 @@ HWTEST_F(WindowSessionImplTest5, TestRegisterRectChangeInGlobalDisplayListener, 
     sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
     window->property_->SetPersistentId(123);
 
+    // Case 1: Register successfully
     auto listener = sptr<MockRectChangeInGlobalDisplayListener>::MakeSptr();
-
     auto result = window->RegisterRectChangeInGlobalDisplayListener(listener);
     EXPECT_EQ(result, WMError::WM_OK);
+
+    // Case 2: Register the same listener again
+    result = window->RegisterRectChangeInGlobalDisplayListener(listener);
+    EXPECT_EQ(result, WMError::WM_OK);
+
+    // Case 3: Register nullptr listener
+    sptr<IRectChangeInGlobalDisplayListener> nullListener = nullptr;
+    result = window->RegisterRectChangeInGlobalDisplayListener(nullListener);
+    EXPECT_EQ(result, WMError::WM_ERROR_NULLPTR);
 
     {
         std::lock_guard<std::mutex> lock(window->rectChangeInGlobalDisplayListenerMutex_);
@@ -1805,8 +2051,18 @@ HWTEST_F(WindowSessionImplTest5, TestUnregisterRectChangeInGlobalDisplayListener
     auto listener = sptr<MockRectChangeInGlobalDisplayListener>::MakeSptr();
     window->RegisterRectChangeInGlobalDisplayListener(listener);
 
+    // Case 1: Unregister successfully
     auto result = window->UnregisterRectChangeInGlobalDisplayListener(listener);
     EXPECT_EQ(result, WMError::WM_OK);
+
+    // Case 2: Unregister the same listener again
+    result = window->UnregisterRectChangeInGlobalDisplayListener(listener);
+    EXPECT_EQ(result, WMError::WM_OK);
+
+    // Case 3: Unregister nullptr listener
+    sptr<IRectChangeInGlobalDisplayListener> nullListener = nullptr;
+    result = window->UnregisterRectChangeInGlobalDisplayListener(nullListener);
+    EXPECT_EQ(result, WMError::WM_ERROR_NULLPTR);
 
     {
         std::lock_guard<std::mutex> lock(window->rectChangeInGlobalDisplayListenerMutex_);
@@ -1919,7 +2175,7 @@ HWTEST_F(WindowSessionImplTest5, SwitchSubWindow, Function | SmallTest | Level1)
     subWindow->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
     // freemultiwindowmode start
     EXPECT_EQ(subWindow->IsDecorEnable(), false);
-    // cover emprty map
+    // cover empty map
     subWindow->SwitchSubWindow(false, PERSISTENT_ID_ONE);
 
     std::vector<sptr<WindowSessionImpl>> vec;
@@ -2042,6 +2298,30 @@ HWTEST_F(WindowSessionImplTest5, NotifyTitleChange02, TestSize.Level1)
     ASSERT_EQ(WMError::WM_OK, window->Create(nullptr, session));
 }
 
+/**
+ * @tc.name: NotifyTitleChange
+ * @tc.desc: NotifyTitleChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest5, NotifyTitleChange03, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("NotifyTitleChange");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    window->property_->SetCollaboratorType(static_cast<int32_t>(CollaboratorType::RESERVE_TYPE));
+ 
+    SessionInfo sessionInfo = {"NotifyTitleBundle", "NotifyTitleModule", "NotifyTitleAbility"};
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    ASSERT_EQ(WMError::WM_OK, window->Create(nullptr, session));
+    bool isShow = false;
+    int32_t height = 0;
+    window->NotifyTitleChange(isShow, height);
+ 
+    sptr<IWindowTitleOrHotAreasListener> listener = sptr<IWindowTitleOrHotAreasListener>::MakeSptr();
+    window->RegisterWindowTitleOrHotAreasListener(listener);
+    window->NotifyTitleChange(isShow, height);
+    ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->Destroy());
+}
  
 /**
  * @tc.name: IsHitTitleBar
@@ -2111,6 +2391,95 @@ HWTEST_F(WindowSessionImplTest5, RegisterWindowTitleChangeListener, TestSize.Lev
     sptr<IWindowTitleChangeListener> listener = nullptr;
     WMError ret = window->RegisterWindowTitleChangeListener(listener);
     EXPECT_EQ(ret, WMError::WM_ERROR_NULLPTR);
+}
+
+/**
+ * @tc.name: RegisterWindowTitleOrHotAreasListener
+ * @tc.desc: RegisterWindowTitleOrHotAreasListener
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest5, RegisterWindowTitleOrHotAreasListener, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("RegisterWindowTitleOrHotAreasListener");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    sptr<IWindowTitleOrHotAreasListener> listener = nullptr;
+    WMError ret = window->RegisterWindowTitleOrHotAreasListener(listener);
+    EXPECT_EQ(ret, WMError::WM_ERROR_NULLPTR);
+}
+ 
+/**
+ * @tc.name: GetListeners
+ * @tc.desc: GetListeners
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest5, GetTitleOrHotAreasListeners, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("GetListeners");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(502);
+    window->windowTitleOrHotAreasListeners_[502] = std::vector<sptr<IWindowTitleOrHotAreasListener>>();
+ 
+    ASSERT_FALSE(window_->windowTitleOrHotAreasListeners_[window_->GetPersistentId()].empty());
+}
+ 
+/**
+ * @tc.name: IsHitHotAreas
+ * @tc.desc: IsHitHotAreas
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest5, IsHitHotAreas01, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("IsHitHotAreas01");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
+    std::shared_ptr<MMI::PointerEvent> pointerEvent = MMI::PointerEvent::Create();
+    window->uiContent_ = nullptr;
+    bool isHitHotAreas = window->IsHitHotAreas(pointerEvent);
+    EXPECT_EQ(isHitHotAreas, false);
+ 
+    window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    window->uiContent_->SetContainerModalTitleHeight(100);
+    MMI::PointerEvent::PointerItem pointerItem;
+    Rect rect = { 0, 0, 200, 200 };
+    window->property_->SetWindowRect(rect);
+    pointerItem.SetDisplayX(0);
+    pointerItem.SetDisplayY(0);
+    pointerEvent->AddPointerItem(pointerItem);
+    pointerEvent->GetPointerItem(pointerEvent->GetPointerId(), pointerItem);
+    isHitHotAreas = window->IsHitHotAreas(pointerEvent);
+    EXPECT_EQ(isHitHotAreas, true);
+}
+ 
+/**
+ * @tc.name: IsHitHotAreas
+ * @tc.desc: IsHitHotAreas
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest5, IsHitHotAreas02, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("IsHitHotAreas02");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
+    std::shared_ptr<MMI::PointerEvent> pointerEvent = MMI::PointerEvent::Create();
+    window->uiContent_ = nullptr;
+    bool isHitHotAreas = window->IsHitHotAreas(pointerEvent);
+    EXPECT_EQ(isHitHotAreas, false);
+ 
+    window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    window->uiContent_->SetContainerModalTitleHeight(100);
+    MMI::PointerEvent::PointerItem pointerItem;
+    Rect rect = { 0, 0, 200, 200 };
+    window->property_->SetWindowRect(rect);
+    pointerItem.SetDisplayX(1000);
+    pointerItem.SetDisplayY(1000);
+    pointerEvent->AddPointerItem(pointerItem);
+    pointerEvent->GetPointerItem(pointerEvent->GetPointerId(), pointerItem);
+    isHitHotAreas = window->IsHitHotAreas(pointerEvent);
+    EXPECT_EQ(isHitHotAreas, false);
 }
 } // namespace
 } // namespace Rosen

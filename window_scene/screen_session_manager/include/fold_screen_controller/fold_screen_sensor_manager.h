@@ -55,7 +55,9 @@ public:
 
     void HandleSensorData(const SensorEvent* const event);
 
-    void UnSubscribeSensorCallback();
+    int32_t  UnSubscribeSensorCallback(int32_t sensorTypeId);
+
+    void CleanupCallback(int32_t sensorTypeId);
 
     typedef bool (*IsFwdSensorEvent)(const SensorEvent* event);
 
@@ -115,11 +117,8 @@ private:
 
     FoldStatus mState_ = FoldStatus::UNKNOWN;
 
-    SensorUser postureUser {};
-
-    SensorUser hallUser {};
-
     void NotifyFoldAngleChanged(float foldAngle);
+    bool HandleAbnormalAngle();
 
     FoldScreenSensorManager();
 

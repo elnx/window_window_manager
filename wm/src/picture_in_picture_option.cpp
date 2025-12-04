@@ -51,6 +51,11 @@ void PipOption::SetNavigationId(const std::string& navigationId)
     navigationId_ = navigationId;
 }
 
+void PipOption::SetHandleId(const int32_t handleId)
+{
+    handleId_ = handleId;
+}
+
 void PipOption::SetPipTemplate(uint32_t templateType)
 {
     templateType_ = templateType;
@@ -107,6 +112,16 @@ void PipOption::SetStorageRef(napi_ref ref)
     storage_ = ref;
 }
 
+void PipOption::SetCornerAdsorptionEnabled(bool cornerAdsorptionEnabled)
+{
+    cornerAdsorptionEnabled_ = cornerAdsorptionEnabled;
+}
+ 
+bool PipOption::GetCornerAdsorptionEnabled() const
+{
+    return cornerAdsorptionEnabled_;
+}
+
 napi_ref PipOption::GetNodeControllerRef() const
 {
     return customNodeController_;
@@ -136,6 +151,11 @@ void* PipOption::GetContext() const
 std::string PipOption::GetNavigationId() const
 {
     return navigationId_;
+}
+
+int32_t PipOption::GetHandleId() const
+{
+    return handleId_;
 }
 
 uint32_t PipOption::GetPipTemplate()
@@ -214,6 +234,7 @@ void PipOption::GetPiPTemplateInfo(PiPTemplateInfo& pipTemplateInfo)
     pipTemplateInfo.defaultWindowSizeType = defaultWindowSizeType_;
     pipTemplateInfo.pipControlStatusInfoList = pipControlStatusInfoList_;
     pipTemplateInfo.pipControlEnableInfoList = pipControlEnableInfoList_;
+    pipTemplateInfo.cornerAdsorptionEnabled = cornerAdsorptionEnabled_;
 }
 // LCOV_EXCL_STOP
 } // namespace Rosen

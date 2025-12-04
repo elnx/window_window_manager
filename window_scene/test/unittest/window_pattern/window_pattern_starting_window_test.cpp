@@ -84,7 +84,7 @@ void WindowPatternStartingWindowTest::InitTestStartingWindowRdb()
     WmsRdbConfig config;
     config.dbName = TEST_RDB_NAME;
     config.dbPath = TEST_RDB_PATH;
-    ssm_->startingWindowRdbMgr_ = std::make_unique<StartingWindowRdbManager>(config);
+    ssm_->startingWindowRdbMgr_ = std::make_shared<StartingWindowRdbManager>(config);
 }
 
 void WindowPatternStartingWindowTest::CreateSession(SessionInfo sessionInfo, int32_t persistentId)
@@ -552,7 +552,29 @@ HWTEST_F(WindowPatternStartingWindowTest, PreLoadStartingWindow, TestSize.Level1
     ssm_->PreLoadStartingWindow(sceneSession);
     sceneSession->state_ = SessionState::STATE_DISCONNECT;
     ssm_->PreLoadStartingWindow(sceneSession);
+
+    StartingWindowInfo startingWindowInfo;
+    startingWindowInfo.configFileEnabled_ = false;
+    startingWindowInfo.iconPathEarlyVersion_ = "resource:///12345678.png";
+    std::string keyForCached = info.moduleName_ + info.abilityName_ + std::to_string(true);
+    ssm_->startingWindowMap_[info.bundleName_][keyForCached] = startingWindowInfo;
+    ssm_->PreLoadStartingWindow(sceneSession);
     ASSERT_NE(nullptr, sceneSession);
+}
+
+/**
+ * @tc.name: GetCropInfoByDisplaySize
+ * @tc.desc: GetCropInfoByDisplaySize
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowPatternStartingWindowTest, GetCropInfoByDisplaySize, TestSize.Level1)
+{
+    ASSERT_NE(ssm_, nullptr);
+    Media::ImageInfo imageInfo;
+    imageInfo.size.width = imageInfo.size.height = 3200;
+    Media::DecodeOptions decodeOpts;
+    ssm_->GetCropInfoByDisplaySize(imageInfo, decodeOpts);
+    EXPECT_EQ(decodeOpts.CropRect.top, 0);
 }
 
 /**
@@ -680,6 +702,38 @@ HWTEST_F(WindowPatternStartingWindowTest, GetStartWindowColorFollowApp, TestSize
     EXPECT_EQ(true, res);
     ssm_->startingWindowFollowAppMap_.clear();
     EXPECT_EQ(true, ssm_->startingWindowFollowAppMap_.empty());
+}
+
+/**
+ * @tc.name: UpdateCachedColorToAppSet
+ * @tc.desc: SceneSessionManager set update cached color to app set
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowPatternStartingWindowTest, UpdateCachedColorToAppSet, TestSize.Level0)
+{
+    ASSERT_NE(ssm_, nullptr);
+    ssm_->startingWindowMap_.clear();
+    ssm_->startingWindowColorFromAppMap_.clear();
+    std::string bundleName = "testBundleName";
+    std::string moduleName = "testModuleName";
+    std::string abilityName = "testAbilityName";
+    std::string keyForCached = moduleName + abilityName + std::to_string(true);
+    std::string keyForAppSet = moduleName + abilityName;
+    StartingWindowInfo info;
+    StartingWindowInfo tempInfo;
+    info.backgroundColor_ = 0x00000000;
+    ssm_->startingWindowMap_[bundleName][keyForCached] = info;
+    ssm_->startingWindowMap_[bundleName][keyForAppSet + std::to_string(false)] = info;
+    ssm_->UpdateCachedColorToAppSet(bundleName, moduleName, abilityName, tempInfo);
+    EXPECT_EQ(0x00000000, ssm_->startingWindowMap_[bundleName][keyForCached].backgroundColor_);
+
+    ssm_->startingWindowColorFromAppMap_[bundleName][keyForAppSet] = 0xffffffff;
+    ssm_->UpdateCachedColorToAppSet(bundleName, moduleName, abilityName, tempInfo);
+    EXPECT_EQ(0xffffffff, ssm_->startingWindowMap_[bundleName][keyForCached].backgroundColor_);
+
+    ssm_->startingWindowMap_.clear();
+    ssm_->UpdateCachedColorToAppSet(bundleName, moduleName, abilityName, tempInfo);
+    EXPECT_EQ(0, ssm_->startingWindowMap_.size());
 }
 } // namespace
 } // namespace Rosen

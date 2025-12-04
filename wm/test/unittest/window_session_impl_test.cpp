@@ -21,6 +21,7 @@
 
 #include "ability_context_impl.h"
 #include "accessibility_event_info.h"
+#include "application_context.h"
 #include "color_parser.h"
 #include "extension/extension_business_info.h"
 #include "mock_session.h"
@@ -102,6 +103,61 @@ HWTEST_F(WindowSessionImplTest, CreateWindowAndDestroy01, TestSize.Level1)
     window = sptr<WindowSessionImpl>::MakeSptr(option);
     ASSERT_EQ(WMError::WM_OK, window->Create(abilityContext_, session));
     ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->Destroy(false));
+}
+
+/**
+ * @tc.name: UpdateDefaultStatusBarColor
+ * @tc.desc: UpdateDefaultStatusBarColor Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest, UpdateDefaultStatusBarColor, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    window->property_ = sptr<WindowSessionProperty>::MakeSptr();
+    window->property_->SetPersistentId(1);
+    window->state_ = WindowState::STATE_SHOWN;
+    window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    SystemBarProperty property = SystemBarProperty();
+    property.settingFlag_ = SystemBarSettingFlag::COLOR_SETTING;
+    window->property_->sysBarPropMap_[WindowType::WINDOW_TYPE_STATUS_BAR] = property;
+    uint32_t contentColor = 0;
+    EXPECT_EQ(window->UpdateStatusBarColorByColorMode(contentColor), WMError::WM_DO_NOTHING);
+
+    property.settingFlag_ = SystemBarSettingFlag::DEFAULT_SETTING;
+    window->property_->sysBarPropMap_[WindowType::WINDOW_TYPE_STATUS_BAR] = property;
+    EXPECT_EQ(window->UpdateStatusBarColorByColorMode(contentColor), WMError::WM_ERROR_NULLPTR);
+
+    std::shared_ptr<AbilityRuntime::Context> context = std::make_shared<AbilityRuntime::AbilityContextImpl>();
+    context->applicationContext_ = std::make_shared<AbilityRuntime::ApplicationContext>();
+    ASSERT_EQ(WMError::WM_OK, window->Create(context, nullptr));
+    EXPECT_EQ(window->UpdateStatusBarColorByColorMode(contentColor), WMError::WM_ERROR_NULLPTR);
+
+    context->applicationContext_->contextImpl_ = std::make_shared<AbilityRuntime::ContextImpl>();
+    context->applicationContext_->contextImpl_->config_ = std::make_shared<AppExecFwk::Configuration>();
+    ASSERT_EQ(WMError::WM_OK, window->Create(context, nullptr));
+    EXPECT_EQ(window->UpdateStatusBarColorByColorMode(contentColor), WMError::WM_ERROR_NULLPTR);
+
+    std::string key = AAFwk::GlobalConfigurationKey::SYSTEM_COLORMODE;
+    std::string value = AppExecFwk::ConfigurationInner::COLOR_MODE_LIGHT;
+    context->applicationContext_->contextImpl_->config_->configParameter_[key] = value;
+    EXPECT_EQ(window->UpdateStatusBarColorByColorMode(contentColor), WMError::WM_ERROR_NULLPTR);
+
+    value = AppExecFwk::ConfigurationInner::COLOR_MODE_DARK;
+    context->applicationContext_->contextImpl_->config_->configParameter_[key] = value;
+    EXPECT_EQ(window->UpdateStatusBarColorByColorMode(contentColor), WMError::WM_ERROR_NULLPTR);
+
+    key = AAFwk::GlobalConfigurationKey::COLORMODE_IS_SET_BY_APP;
+    value = AppExecFwk::ConfigurationInner::COLOR_MODE_LIGHT;
+    context->applicationContext_->contextImpl_->config_->configParameter_[key] = value;
+    EXPECT_EQ(window->UpdateStatusBarColorByColorMode(contentColor), WMError::WM_ERROR_NULLPTR);
+
+    value = AppExecFwk::ConfigurationInner::COLOR_MODE_DARK;
+    context->applicationContext_->contextImpl_->config_->configParameter_[key] = value;
+    EXPECT_EQ(window->UpdateStatusBarColorByColorMode(contentColor), WMError::WM_ERROR_NULLPTR);
+
+    window->specifiedColorMode_ = "light";
+    EXPECT_EQ(window->UpdateStatusBarColorByColorMode(contentColor), WMError::WM_ERROR_NULLPTR);
 }
 
 /**
@@ -513,16 +569,68 @@ HWTEST_F(WindowSessionImplTest, UpdateFocus, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "WindowSessionImplTest: UpdateFocus start";
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    option->SetWindowName("WindowSessionCreateCheck");
+    option->SetWindowName("UpdateFocus");
     sptr<WindowSessionImpl> window = new (std::nothrow) WindowSessionImpl(option);
     ASSERT_NE(window, nullptr);
-
-    WSError res = window->UpdateFocus(true);
-    ASSERT_EQ(res, WSError::WS_OK);
-    res = window->UpdateFocus(false);
-    ASSERT_EQ(res, WSError::WS_OK);
+    sptr<FocusNotifyInfo> info = nullptr;
+    WSError res = window->UpdateFocus(info, true);
+    info = sptr<FocusNotifyInfo>::MakeSptr();
+    info->isSyncNotify_ = false;
+    res = window->UpdateFocus(info, true);
+    EXPECT_EQ(res, WSError::WS_OK);
+    res = window->UpdateFocus(info, false);
+    EXPECT_EQ(res, WSError::WS_OK);
 
     GTEST_LOG_(INFO) << "WindowSessionImplTest: UpdateFocus end";
+}
+
+/**
+ * @tc.name: UpdateFocus01
+ * @tc.desc: UpdateFocus
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest, UpdateFocus01, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("UpdateFocus01");
+    sptr<WindowSessionImpl> window = new (std::nothrow) WindowSessionImpl(option);
+    ASSERT_NE(window, nullptr);
+    window->updateFocusTimeStamp_.store(2);
+    auto info = sptr<FocusNotifyInfo>::MakeSptr();
+    info->isSyncNotify_ = true;
+    info->timeStamp_ = 1;
+    WSError res = window->UpdateFocus(info, true);
+    EXPECT_EQ(window->updateFocusTimeStamp_.load(), 2);
+    info->timeStamp_ = 3;
+    res = window->UpdateFocus(info, false);
+    EXPECT_EQ(window->updateFocusTimeStamp_.load(), 3);
+    res = window->UpdateFocus(info, true);
+    EXPECT_EQ(res, WSError::WS_OK);
+}
+
+/**
+ * @tc.name: UpdateFocus02
+ * @tc.desc: UpdateFocus
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest, UpdateFocus02, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("UpdateFocus02");
+    sptr<WindowSessionImpl> window = new (std::nothrow) WindowSessionImpl(option);
+    ASSERT_NE(window, nullptr);
+    sptr<WindowSessionImpl> window1 = new (std::nothrow) WindowSessionImpl(option);
+    ASSERT_NE(window1, nullptr);
+    window->property_->SetPersistentId(1);
+    window1->property_->SetPersistentId(2);
+    window->updateFocusTimeStamp_.store(2);
+    auto info = sptr<FocusNotifyInfo>::MakeSptr(3, window->GetWindowId(), window1->GetWindowId(), true);
+    WSError res = window->UpdateFocus(info, true);
+    EXPECT_EQ(window->updateFocusTimeStamp_.load(), 3);
+    info->timeStamp_ = 4;
+    res = window->UpdateFocus(info, false);
+    EXPECT_EQ(window->updateFocusTimeStamp_.load(), 4);
+    EXPECT_EQ(res, WSError::WS_OK);
 }
 
 /**
@@ -1861,6 +1969,40 @@ HWTEST_F(WindowSessionImplTest, SetRaiseByClickEnabled01, TestSize.Level1)
 }
 
 /**
+ * @tc.name: SetMainWindowRaiseByClickEnabled
+ * @tc.desc: SetMainWindowRaiseByClickEnabled test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest, SetMainWindowRaiseByClickEnabled, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("SetMainWindowRaiseByClickEnabled");
+    option->SetWindowType(WindowType::WINDOW_TYPE_FLOAT);
+    sptr<WindowSessionImpl> window = new (std::nothrow) WindowSessionImpl(option);
+    ASSERT_NE(nullptr, window);
+
+    WMError retCode = window->SetMainWindowRaiseByClickEnabled(true);
+    EXPECT_EQ(retCode, WMError::WM_ERROR_INVALID_CALLING);
+
+    window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    window->state_ = WindowState::STATE_CREATED;
+    retCode = window->SetMainWindowRaiseByClickEnabled(true);
+    EXPECT_EQ(retCode, WMError::WM_DO_NOTHING);
+
+    window->state_ = WindowState::STATE_SHOWN;
+    window->property_->SetParentPersistentId(0);
+    retCode = window->SetMainWindowRaiseByClickEnabled(true);
+    EXPECT_EQ(retCode, WMError::WM_ERROR_INVALID_WINDOW);
+
+    window->property_->SetParentPersistentId(1);
+    SessionInfo sessionInfo;
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->hostSession_ = session;
+    window->SetMainWindowRaiseByClickEnabled(false);
+    EXPECT_EQ(window->property_->GetRaiseEnabled(), false);
+}
+
+/**
  * @tc.name: HideNonSystemFloatingWindows01
  * @tc.desc: HideNonSystemFloatingWindows and check the retCode
  * @tc.type: FUNC
@@ -1982,6 +2124,48 @@ HWTEST_F(WindowSessionImplTest, SetUniqueVirtualPixelRatio, TestSize.Level1)
     ASSERT_NE(window, nullptr);
     window->SetUniqueVirtualPixelRatio(true, 3.25f);
     window->SetUniqueVirtualPixelRatio(false, 3.25f);
+}
+
+/**
+ * @tc.name: UpdateAnimationSpeed
+ * @tc.desc: UpdateAnimationSpeed
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest, UpdateAnimationSpeed, TestSize.Level1)
+{
+    sptr<WindowOption> option = new (std::nothrow) WindowOption();
+    ASSERT_NE(option, nullptr);
+    option->SetWindowName("UpdateAnimationSpeed");
+    sptr<WindowSessionImpl> window = new (std::nothrow) WindowSessionImpl(option);
+    ASSERT_NE(window, nullptr);
+    window->UpdateAnimationSpeed(1.0f);
+    window->UpdateAnimationSpeed(2.0f);
+    usleep(WAIT_SYNC_IN_NS);
+}
+
+/**
+ * @tc.name: UpdateAllWindowSpeed
+ * @tc.desc: UpdateAllWindowSpeed
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest, UpdateAllWindowSpeed, TestSize.Level1)
+{
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+    sptr<WindowOption> option = new (std::nothrow) WindowOption();
+    ASSERT_NE(option, nullptr);
+    option->SetWindowName("UpdateAllWindowSpeed");
+    sptr<WindowSessionImpl> window = new (std::nothrow) WindowSessionImpl(option);
+    ASSERT_NE(window, nullptr);
+    window->UpdateAllWindowSpeed(2.0f);
+    WindowSessionImpl::windowSessionMap_.clear();
+    window->windowSessionMap_.insert(std::make_pair("test1", std::make_pair(1, nullptr)));
+    window->UpdateAllWindowSpeed(2.0f);
+    WindowSessionImpl::windowSessionMap_.clear();
+    window->windowSessionMap_.insert(std::make_pair("test2", std::make_pair(1, window)));
+    window->rsUIDirector_ = nullptr;
+    window->UpdateAllWindowSpeed(2.0f);
+    EXPECT_TRUE(g_errLog.find("Failed to open implicit animation") != std::string::npos);
 }
 
 /**
@@ -2365,6 +2549,10 @@ HWTEST_F(WindowSessionImplTest, OnExtensionMessage, TestSize.Level1)
     code = static_cast<uint32_t>(Extension::Businesscode::REGISTER_HOST_WINDOW_RECT_CHANGE_LISTENER);
     EXPECT_EQ(WMError::WM_OK, window->OnExtensionMessage(code, persistentId, want));
     code = static_cast<uint32_t>(Extension::Businesscode::UNREGISTER_HOST_WINDOW_RECT_CHANGE_LISTENER);
+    EXPECT_EQ(WMError::WM_OK, window->OnExtensionMessage(code, persistentId, want));
+    code = static_cast<uint32_t>(Extension::Businesscode::REGISTER_HOST_RECT_CHANGE_IN_GLOBAL_DISPLAY_LISTENER);
+    EXPECT_EQ(WMError::WM_OK, window->OnExtensionMessage(code, persistentId, want));
+    code = static_cast<uint32_t>(Extension::Businesscode::UNREGISTER_HOST_RECT_CHANGE_IN_GLOBAL_DISPLAY_LISTENER);
     EXPECT_EQ(WMError::WM_OK, window->OnExtensionMessage(code, persistentId, want));
 }
 

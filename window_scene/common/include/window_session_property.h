@@ -82,11 +82,14 @@ public:
     void SetMaximizeMode(MaximizeMode mode);
     void SetWindowMode(WindowMode mode);
     void SetWindowLimits(const WindowLimits& windowLimits);
+    void SetWindowLimitsVP(const WindowLimits& windowLimits);
     void SetUserWindowLimits(const WindowLimits& windowLimits);
     void SetConfigWindowLimitsVP(const WindowLimits& windowLimitsVP);
     void SetLastLimitsVpr(float vpr);
     void SetSystemBarProperty(WindowType type, const SystemBarProperty& property);
     void SetKeyboardLayoutParams(const KeyboardLayoutParams& params);
+    void AddKeyboardLayoutParams(const uint64_t screenId, const KeyboardLayoutParams& params);
+    void ClearCachedKeyboardParamsOnScreenDisconnected(const uint64_t screenId);
     void SetDecorEnable(bool isDecorEnable);
     void SetAnimationFlag(uint32_t animationFlag);
     void SetTransform(const Transform& trans);
@@ -157,6 +160,7 @@ public:
     MaximizeMode GetMaximizeMode() const;
     WindowMode GetWindowMode() const;
     WindowLimits GetWindowLimits() const;
+    WindowLimits GetWindowLimitsVP() const;
     WindowLimits GetUserWindowLimits() const;
     WindowLimits GetConfigWindowLimitsVP() const;
     float GetLastLimitsVpr() const;
@@ -175,6 +179,8 @@ public:
     std::shared_ptr<Media::PixelMap> GetWindowMask() const;
     bool GetIsShaped() const;
     KeyboardLayoutParams GetKeyboardLayoutParams() const;
+    void GetKeyboardLayoutParamsByScreenId(
+        const uint64_t screenId, KeyboardLayoutParams& keyboardLayoutParams);
     bool GetIsAppSupportPhoneInPc() const;
     bool GetIsPcAppInPad() const;
     bool GetIsAtomicService() const;
@@ -231,6 +237,8 @@ public:
     bool GetIsAbilityHook() const;
     void SetFollowScreenChange(bool isFollowScreenChange);
     bool GetFollowScreenChange() const;
+    void SetStatusBarHeightInImmersive(int32_t statusBarHeightInImmersive);
+    int32_t GetStatusBarHeightInImmersive() const;
 
     /*
      * Sub Window
@@ -267,6 +275,8 @@ public:
     bool GetPcAppInpadOrientationLandscape() const;
     void SetMobileAppInPadLayoutFullScreen(bool isMobileAppInPadLayoutFullScreen);
     bool GetMobileAppInPadLayoutFullScreen() const;
+    void SetRotationLocked(bool locked);
+    bool GetRotationLocked() const;
 
     /*
      * Window Lifecycle
@@ -336,11 +346,17 @@ public:
     bool IsSplitDisabled() const;
     bool IsWindowLimitDisabled() const;
     bool IsDecorFullscreenDisabled() const;
+    bool IsFullScreenStart() const;
     bool IsSupportRotateFullScreen() const;
     bool IsAdaptToSubWindow() const;
     bool IsAdaptToSimulationScale() const;
     void SetIsFullScreenInForceSplitMode(bool isFullScreenInForceSplitMode);
     bool IsFullScreenInForceSplitMode() const;
+    RealTimeSwitchInfo GetRealTimeSwitchInfo() const;
+    void SetCompatibleModePage(const std::string& compatibleModePage);
+    std::string GetCompatibleModePage() const;
+    void SetPageCompatibleMode(CompatibleStyleMode compatibleMode);
+    CompatibleStyleMode GetPageCompatibleMode() const;
 
     /*
      * Keyboard
@@ -362,6 +378,12 @@ public:
 
     void SetIsShowDecorInFreeMultiWindow(bool isShow);
     bool GetIsShowDecorInFreeMultiWindow() const;
+
+    /*
+     * Window Layout
+     */
+    void SetAspectRatio(float ratio);
+    float GetAspectRatio() const;
 
 private:
     void setTouchHotAreasInner(const std::vector<Rect>& rects, std::vector<Rect>& touchHotAreas);
@@ -403,6 +425,8 @@ private:
     bool WriteActionUpdateBackgroundAlpha(Parcel& parcel);
     bool WriteActionUpdateExclusivelyHighlighted(Parcel& parcel);
     bool WriteActionUpdateFollowScreenChange(Parcel& parcel);
+    bool WriteActionUpdateAspectRatio(Parcel& parcel);
+    bool WriteActionUpdateRotationLockChange(Parcel& parcel);
     void ReadActionUpdateTurnScreenOn(Parcel& parcel);
     void ReadActionUpdateKeepScreenOn(Parcel& parcel);
     void ReadActionUpdateViewKeepScreenOn(Parcel& parcel);
@@ -435,6 +459,8 @@ private:
     void ReadActionUpdateBackgroundAlpha(Parcel& parcel);
     void ReadActionUpdateExclusivelyHighlighted(Parcel& parcel);
     void ReadActionUpdateFollowScreenChange(Parcel& parcel);
+    void ReadActionUpdateAspectRatio(Parcel& parcel);
+    void ReadActionUpdateRotationLockChange(Parcel& parcel);
     std::string windowName_;
     SessionInfo sessionInfo_;
     mutable std::mutex windowRectMutex_;
@@ -475,12 +501,15 @@ private:
     WindowMode windowMode_ = WindowMode::WINDOW_MODE_FULLSCREEN;
     WindowState windowState_ = WindowState::STATE_INITIAL;
     WindowLimits limits_;
-    WindowLimits userLimits_;
-    WindowLimits configLimitsVP_;
+    WindowLimits limitsVP_ = WindowLimits::DEFAULT_VP_LIMITS();
+    WindowLimits userLimits_ = WindowLimits::DEFAULT_VP_LIMITS();
+    WindowLimits configLimitsVP_ = WindowLimits::DEFAULT_VP_LIMITS();
     float lastVpr_ = 0.0f;
     PiPTemplateInfo pipTemplateInfo_ = {};
     FloatingBallTemplateInfo fbTemplateInfo_ = {};
+    mutable std::mutex fbTemplateMutex_;
     KeyboardLayoutParams keyboardLayoutParams_;
+    std::map<uint64_t, KeyboardLayoutParams> keyboardLayoutParamsMap_;
     uint32_t windowModeSupportType_ {WindowModeSupport::WINDOW_MODE_SUPPORT_ALL};
     std::unordered_map<WindowType, SystemBarProperty> sysBarPropMap_ {
         { WindowType::WINDOW_TYPE_STATUS_BAR,           SystemBarProperty(true, 0x00FFFFFF, 0xFF000000) },
@@ -493,6 +522,7 @@ private:
     Transform trans_;
     bool isFloatingWindowAppType_ = false;
     mutable std::mutex touchHotAreasMutex_;
+    mutable std::mutex keyboardParamsMutex_;
     std::vector<Rect> touchHotAreas_;  // coordinates relative to window.
     KeyboardTouchHotAreas keyboardTouchHotAreas_;  // coordinates relative to window.
     bool hideNonSystemFloatingWindows_ = false;
@@ -517,7 +547,9 @@ private:
     bool isAppSupportPhoneInPc_ = false;
     bool isPcAppInLargeScreenDevice_ = false;
     mutable std::mutex compatibleModeMutex_;
-    bool isFullScreenInForceSplitMode_;
+    bool isFullScreenInForceSplitMode_ = false;
+    std::string compatibleModePage_ = "";
+    CompatibleStyleMode pageCompatibleMode_ = CompatibleStyleMode::INVALID_VALUE;
     uint8_t backgroundAlpha_ = 0xff; // default alpha is opaque.
     mutable std::mutex atomicServiceMutex_;
     bool isAtomicService_ = false;
@@ -579,6 +611,8 @@ private:
      */
     uint32_t avoidAreaOption_ = 0;
 
+    int32_t statusBarHeightInImmersive_ = 0;
+    
     /*
      * Window Focus
      */
@@ -608,6 +642,7 @@ private:
     bool isPcAppInpadSpecificSystemBarInvisible_ = false;
     bool isPcAppInpadOrientationLandscape_ = false;
     bool isMobileAppInPadLayoutFullScreen_ = false;
+    bool isRotationLock_ = false;
 
     sptr<CompatibleModeProperty> compatibleModeProperty_ = nullptr;
 
@@ -617,6 +652,11 @@ private:
     std::unordered_map<WindowTransitionType, std::shared_ptr<TransitionAnimation>> transitionAnimationConfig_;
 
     bool isShowDecorInFreeMultiWindow_ { true };
+
+    /*
+     * Window Layout
+     */
+    float aspectRatio_ { 0.0f };
 };
 
 class CompatibleModeProperty : public Parcelable {
@@ -654,6 +694,9 @@ public:
     void SetDisableDecorFullscreen(bool disableDecorFullscreen);
     bool IsDecorFullscreenDisabled() const;
 
+    void SetIsFullScreenStart(bool isFullScreenStart);
+    bool IsFullScreenStart() const;
+
     void SetIsSupportRotateFullScreen(bool isSupportRotateFullScreen);
     bool IsSupportRotateFullScreen() const;
 
@@ -662,6 +705,9 @@ public:
 
     void SetIsAdaptToSimulationScale(bool isAdaptToSimulationScale);
     bool IsAdaptToSimulationScale() const;
+
+    void SetRealTimeSwitchInfo(const RealTimeSwitchInfo& switchInfo);
+    RealTimeSwitchInfo GetRealTimeSwitchInfo() const;
 
     bool Marshalling(Parcel& parcel) const override;
     static CompatibleModeProperty* Unmarshalling(Parcel& parcel);
@@ -681,9 +727,12 @@ public:
         ss << "disableFullScreen_:" << disableFullScreen_<< " ";
         ss << "disableWindowLimit_:" << disableWindowLimit_<< " ";
         ss << "disableDecorFullscreen_:" << disableDecorFullscreen_<< " ";
+        ss << "isFullScreenStart_:" << isFullScreenStart_<< " ";
         ss << "isSupportRotateFullScreen_:" << isSupportRotateFullScreen_ << " ";
         ss << "isAdaptToSubWindow_:" << isAdaptToSubWindow_ << " ";
         ss << "isAdaptToSimulationScale_:" << isAdaptToSimulationScale_ << " ";
+        ss << "realTimeSwitchInfo_.isNeedChange_:" << realTimeSwitchInfo_.isNeedChange_ << " ";
+        ss << "realTimeSwitchInfo_.showTypes_:" << realTimeSwitchInfo_.showTypes_ << " ";
         return ss.str();
     }
 
@@ -699,9 +748,11 @@ private:
     bool disableSplit_ { false };
     bool disableWindowLimit_ { false };
     bool disableDecorFullscreen_ { false };
+    bool isFullScreenStart_ { false };
     bool isSupportRotateFullScreen_ { false };
     bool isAdaptToSubWindow_ { false };
     bool isAdaptToSimulationScale_ { false };
+    RealTimeSwitchInfo realTimeSwitchInfo_;
 };
 
 struct FreeMultiWindowConfig : public Parcelable {
@@ -752,18 +803,20 @@ struct AppForceLandscapeConfig : public Parcelable {
     std::string homePage_ = "";
     int32_t supportSplit_ = -1;
     std::string arkUIOptions_ = "";
+    bool ignoreOrientation_ = false;
 
     AppForceLandscapeConfig() {}
     AppForceLandscapeConfig(int32_t mode, const std::string& homePage, int32_t supportSplit,
-        const std::string& arkUIOptions) : mode_(mode), homePage_(homePage), supportSplit_(supportSplit),
-        arkUIOptions_(arkUIOptions) {}
+        const std::string& arkUIOptions, bool isIgnoreOrientation) : mode_(mode), homePage_(homePage),
+        supportSplit_(supportSplit), arkUIOptions_(arkUIOptions), ignoreOrientation_(isIgnoreOrientation) {}
 
     virtual bool Marshalling(Parcel& parcel) const override
     {
         if (!parcel.WriteInt32(mode_) ||
             !parcel.WriteString(homePage_) ||
             !parcel.WriteInt32(supportSplit_) ||
-            !parcel.WriteString(arkUIOptions_)) {
+            !parcel.WriteString(arkUIOptions_) ||
+            !parcel.WriteBool(ignoreOrientation_)) {
             return false;
         }
         return true;
@@ -778,7 +831,8 @@ struct AppForceLandscapeConfig : public Parcelable {
         if (!parcel.ReadInt32(config->mode_) ||
             !parcel.ReadString(config->homePage_) ||
             !parcel.ReadInt32(config->supportSplit_) ||
-            !parcel.ReadString(config->arkUIOptions_)) {
+            !parcel.ReadString(config->arkUIOptions_) ||
+            !parcel.ReadBool(config->ignoreOrientation_)) {
             return nullptr;
         }
         return config.release();
@@ -817,10 +871,12 @@ struct SystemSessionConfig : public Parcelable {
     // Product configuration
     bool supportFollowParentWindowLayout_ = false;
     bool supportFollowRelativePositionToParent_ = false;
+    bool isDockAutoHide_ = false;
     bool supportZLevel_ = false;
     bool skipRedundantWindowStatusNotifications_ = false;
     uint32_t supportFunctionType_ = 0;
     bool supportSnapshotAllSessionStatus_ = false;
+    bool supportCacheLockedSessionSnapshot_ = false;
     bool supportPreloadStartingWindow_ = false;
     bool supportCreateFloatWindow_ = false;
     float defaultCornerRadius_ = 0.0f; // default corner radius of window set by system config
@@ -878,11 +934,17 @@ struct SystemSessionConfig : public Parcelable {
         if (!parcel.WriteBool(supportFollowRelativePositionToParent_)) {
             return false;
         }
+        if (!parcel.WriteBool(isDockAutoHide_)) {
+            return false;
+        }
         if (!parcel.WriteBool(supportZLevel_) ||
             !parcel.WriteBool(skipRedundantWindowStatusNotifications_) || !parcel.WriteUint32(supportFunctionType_)) {
             return false;
         }
         if (!parcel.WriteBool(supportSnapshotAllSessionStatus_)) {
+            return false;
+        }
+        if (!parcel.WriteBool(supportCacheLockedSessionSnapshot_)) {
             return false;
         }
         if (!parcel.WriteBool(supportPreloadStartingWindow_)) {
@@ -937,10 +999,12 @@ struct SystemSessionConfig : public Parcelable {
         config->maxMidSceneNum_ = parcel.ReadUint32();
         config->supportFollowParentWindowLayout_ = parcel.ReadBool();
         config->supportFollowRelativePositionToParent_ = parcel.ReadBool();
+        config->isDockAutoHide_ = parcel.ReadBool();
         config->supportZLevel_ = parcel.ReadBool();
         config->skipRedundantWindowStatusNotifications_ = parcel.ReadBool();
         config->supportFunctionType_ = parcel.ReadUint32();
         config->supportSnapshotAllSessionStatus_ = parcel.ReadBool();
+        config->supportCacheLockedSessionSnapshot_ = parcel.ReadBool();
         config->supportPreloadStartingWindow_ = parcel.ReadBool();
         if (!parcel.ReadFloat(config->defaultCornerRadius_)) {
             delete config;

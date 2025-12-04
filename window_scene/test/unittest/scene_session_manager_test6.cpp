@@ -626,57 +626,37 @@ HWTEST_F(SceneSessionManagerTest6, ClearWatermarkForSession, TestSize.Level1)
 }
 
 /**
- * @tc.name: ClearWatermarkRecordWhenAppExit
- * @tc.desc: clare watermark record for app
+ * @tc.name: ClearProcessRecordWhenAppExit
+ * @tc.desc: clare process record for app
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerTest6, ClearWatermarkRecordWhenAppExit, TestSize.Level1)
+HWTEST_F(SceneSessionManagerTest6, ClearProcessRecordWhenAppExit, TestSize.Level1)
 {
     ASSERT_NE(nullptr, ssm_);
-    int32_t pid = IPCSkeleton::GetCallingRealPid();
+    int32_t pid = 100;
     std::string bundleName = "setAppWatermark";
     ssm_->appWatermarkPidMap_.clear();
-    auto oldSceneSessionMap = ssm_->sceneSessionMap_;
-    ssm_->sceneSessionMap_.clear();
-    ssm_->sceneSessionMap_.insert(std::make_pair(0, nullptr));
-
-    SessionInfo sessionInfo1;
-    sessionInfo1.bundleName_ = bundleName;
-    sessionInfo1.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
-    auto session1 = sptr<SceneSession>::MakeSptr(sessionInfo1, nullptr);
-    session1->SetCallingPid(pid);
-    session1->persistentId_ = 1;
-    ssm_->sceneSessionMap_.insert(std::make_pair(session1->GetPersistentId(), session1));
-
-    SessionInfo sessionInfo2;
-    sessionInfo2.bundleName_ = bundleName;
-    sessionInfo2.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
-    auto session2 = sptr<SceneSession>::MakeSptr(sessionInfo2, nullptr);
-    session2->SetCallingPid(pid);
-    ssm_->sceneSessionMap_.insert(std::make_pair(session2->GetPersistentId(), session2));
-
-    SessionInfo sessionInfo3;
-    sessionInfo3.bundleName_ = bundleName;
-    sessionInfo3.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
-    auto session3 = sptr<SceneSession>::MakeSptr(sessionInfo3, nullptr);
-    session3->SetCallingPid(pid);
-    session3->persistentId_ = 3;
-    ssm_->sceneSessionMap_.insert(std::make_pair(session3->GetPersistentId(), session3));
-
     ssm_->appWatermarkPidMap_[pid] = "watermarkName#1";
-    ssm_->ClearWatermarkRecordWhenAppExit(nullptr);
+    ssm_->ClearProcessRecordWhenAppExit({});
     EXPECT_EQ(ssm_->appWatermarkPidMap_.size(), 1);
-    ssm_->ClearWatermarkRecordWhenAppExit(session2);
-    EXPECT_EQ(ssm_->appWatermarkPidMap_.size(), 1);
-    ssm_->ClearWatermarkRecordWhenAppExit(session1);
-    EXPECT_EQ(ssm_->appWatermarkPidMap_.size(), 1);
-    ssm_->sceneSessionMap_.erase(session3->GetPersistentId());
-    ssm_->ClearWatermarkRecordWhenAppExit(session1);
-    EXPECT_EQ(ssm_->appWatermarkPidMap_.size(), 0);
-
     ssm_->appWatermarkPidMap_.clear();
-    ssm_->sceneSessionMap_.clear();
-    ssm_->sceneSessionMap_ = oldSceneSessionMap;
+}
+
+/**
+ * @tc.name: RegisterAppStateObserver
+ * @tc.desc: register app state ovserver
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest6, RegisterAppStateObserver, TestSize.Level1)
+{
+    ASSERT_NE(ssm_, nullptr);
+    ssm_->appStateObserver_ = nullptr;
+    ssm_->RegisterAppStateObserver();
+    ASSERT_NE(ssm_->appStateObserver_, nullptr);
+    ssm_->appStateObserver_->OnProcessDied({});
+    ssm_->appStateObserver_->RegisterProcessDiedNotifyFunc(nullptr);
+    ssm_->appStateObserver_->OnProcessDied({});
+    ssm_->appStateObserver_ = nullptr;
 }
 
 /**
@@ -872,7 +852,7 @@ HWTEST_F(SceneSessionManagerTest6, GetSceneSessionPrivacyModeBundles, TestSize.L
     ASSERT_NE(nullptr, ssm_);
     ssm_->sceneSessionMap_.clear();
     DisplayId displayId = 0;
-    std::unordered_set<std::string> privacyBundles;
+    std::unordered_map<DisplayId, std::unordered_set<std::string>> privacyBundles;
     ssm_->GetSceneSessionPrivacyModeBundles(displayId, privacyBundles);
     SessionInfo sessionInfoFirst;
     sessionInfoFirst.bundleName_ = "";
@@ -904,7 +884,7 @@ HWTEST_F(SceneSessionManagerTest6, GetSceneSessionPrivacyModeBundles, TestSize.L
 HWTEST_F(SceneSessionManagerTest6, GetSceneSessionPrivacyModeBundles01, TestSize.Level1)
 {
     DisplayId displayId = 0;
-    std::unordered_set<std::string> privacyBundles;
+    std::unordered_map<DisplayId, std::unordered_set<std::string>> privacyBundles;
     ssm_->GetSceneSessionPrivacyModeBundles(displayId, privacyBundles);
     SessionInfo sessionInfoFirst;
     sessionInfoFirst.bundleName_ = "privacy.test.first";
@@ -942,7 +922,7 @@ HWTEST_F(SceneSessionManagerTest6, GetSceneSessionPrivacyModeBundles01, TestSize
 HWTEST_F(SceneSessionManagerTest6, GetSceneSessionPrivacyModeBundles02, TestSize.Level1)
 {
     DisplayId displayId = 0;
-    std::unordered_set<std::string> privacyBundles;
+    std::unordered_map<DisplayId, std::unordered_set<std::string>> privacyBundles;
     ASSERT_NE(nullptr, ssm_);
     ssm_->GetSceneSessionPrivacyModeBundles(displayId, privacyBundles);
     SessionInfo sessionInfoFirst;
@@ -1618,9 +1598,57 @@ HWTEST_F(SceneSessionManagerTest6, SetSessionVisibilityInfo02, TestSize.Level1)
     ssm_->sceneSessionMap_.insert({ 2, session2 });
     ssm_->windowVisibilityListenerSessionSet_.clear();
     ssm_->windowVisibilityListenerSessionSet_.insert(1);
+    ssm_->occlusionStateListenerSessionSet_.clear();
+    ssm_->occlusionStateListenerSessionSet_.insert(1);
     ssm_->SetSessionVisibilityInfo(session1, visibleState, windowVisibilityInfos, visibilityInfo);
     EXPECT_NE(windowVisibilityInfos.size(), 0);
     ssm_->sceneSessionMap_.clear();
+    ssm_->occlusionStateListenerSessionSet_.clear();
+}
+
+/**
+ * @tc.name: UpdateSessionOcclusionStateListener
+ * @tc.desc: update window occlusion state
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest6, UpdateSessionOcclusionStateListener, TestSize.Level1)
+{
+    ASSERT_NE(nullptr, ssm_);
+    auto oldSceneSessionMap = ssm_->sceneSessionMap_;
+    ssm_->sceneSessionMap_.clear();
+    ssm_->occlusionStateListenerSessionSet_.clear();
+    auto result = ssm_->UpdateSessionOcclusionStateListener(100, false);
+    EXPECT_EQ(result, WMError::WM_DO_NOTHING);
+    EXPECT_EQ(ssm_->occlusionStateListenerSessionSet_.size(), 0);
+
+    SessionInfo sessionInfo1;
+    auto session1 = sptr<SceneSession>::MakeSptr(sessionInfo1, nullptr);
+    session1->persistentId_ = 1;
+    session1->sessionStage_ = nullptr;
+    ssm_->sceneSessionMap_.insert(std::make_pair(1, session1));
+    result = ssm_->UpdateSessionOcclusionStateListener(session1->persistentId_, true);
+    EXPECT_EQ(result, WMError::WM_OK);
+    EXPECT_EQ(ssm_->occlusionStateListenerSessionSet_.size(), 1);
+
+    SessionInfo sessionInfo2;
+    sessionInfo2.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    auto session2 = sptr<SceneSession>::MakeSptr(sessionInfo2, nullptr);
+    session2->persistentId_ = 2;
+    sptr<SessionStageMocker> mockSessionStage = sptr<SessionStageMocker>::MakeSptr();
+    ASSERT_NE(mockSessionStage, nullptr);
+    session2->sessionStage_ = mockSessionStage;
+    ssm_->sceneSessionMap_.insert(std::make_pair(2, session2));
+    result = ssm_->UpdateSessionOcclusionStateListener(session2->persistentId_, true);
+    EXPECT_EQ(result, WMError::WM_OK);
+    EXPECT_EQ(ssm_->occlusionStateListenerSessionSet_.size(), 2);
+
+    result = ssm_->UpdateSessionOcclusionStateListener(session1->persistentId_, false);
+    EXPECT_EQ(result, WMError::WM_OK);
+    EXPECT_EQ(ssm_->occlusionStateListenerSessionSet_.size(), 1);
+
+    ssm_->occlusionStateListenerSessionSet_.clear();
+    ssm_->sceneSessionMap_.clear();
+    ssm_->sceneSessionMap_ = oldSceneSessionMap;
 }
 
 /**
@@ -1907,6 +1935,112 @@ HWTEST_F(SceneSessionManagerTest6, IsValidSessionIds, TestSize.Level1)
     std::vector<uint64_t> missionIds;
     std::vector<uint64_t> surfaceNodeIds;
     listener.OnGetSurfaceNodeIdsFromMissionIds(missionIds, surfaceNodeIds);
+}
+
+/**
+*@tc.name:GetSurfaceNodeIdsFromMissionIds01
+*@tc.desc:IsValidSessionIds
+*@tc.type:FUNC
+*/
+HWTEST_F(SceneSessionManagerTest6, GetSurfaceNodeIdsFromMissionIds01, TestSize.Level1)
+{
+    std::vector<int32_t> sessionIds = {1, 2, 3, 4, 5};
+    // sessionInfo是闪控球的id 1并且有surfaceNode
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "SceneSessionManagerTest2";
+    sessionInfo.abilityName_ = "DumpSessionWithId";
+    sessionInfo.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_FB);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    // 设置surfaceNode
+    struct RSSurfaceNodeConfig config;
+    std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Create(config);
+    sceneSession->SetSurfaceNode(surfaceNode);
+
+    ASSERT_NE(nullptr, sceneSession);
+    ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession));
+
+    // sessionInfo1是空指针
+    sptr<SceneSession> sceneSession1 = nullptr;
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->sceneSessionMap_.insert(std::make_pair(2, sceneSession1));
+
+    // sessionInfo3是pip类型的id 3 surfaceNode为空
+    SessionInfo sessionInfo3;
+    sessionInfo3.bundleName_ = "SceneSessionManagerTest3";;
+    sessionInfo3.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_PIP);
+    auto session3 = sptr<SceneSession>::MakeSptr(sessionInfo3, nullptr);
+    session3->SetSurfaceNode(nullptr);
+    ssm_->sceneSessionMap_.insert(std::make_pair(3, session3));
+
+    // sessionInfo5是selection的id 5并且有surfacenNode
+    SessionInfo sessionInfo5;
+    sessionInfo5.bundleName_ = "SceneSessionManagerTest5";
+    sessionInfo5.abilityName_ = "DumpSessionWithId5";
+    sessionInfo5.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_SELECTION);
+    sptr<SceneSession> sceneSession5 = sptr<SceneSession>::MakeSptr(sessionInfo5, nullptr);
+    ASSERT_NE(nullptr, sceneSession5);
+    // 设置surfaceNode
+    struct RSSurfaceNodeConfig config5;
+    std::shared_ptr<RSSurfaceNode> surfaceNode5 = RSSurfaceNode::Create(config5);
+    sceneSession5->SetSurfaceNode(surfaceNode5);
+    ssm_->sceneSessionMap_.insert(std::make_pair(5, sceneSession5));
+    // 设置公共参数
+    const std::vector<uint32_t> needWindowTypeList = { 2145 };
+    WMError error = WMError::WM_OK;
+
+    // 测试正常过滤的流程
+    std::vector<uint64_t> surfaceNodesListNormal;
+    std::vector<uint64_t> missionIdNormal = {1};
+    error = ssm_->GetSurfaceNodeIdsFromMissionIds(missionIdNormal, surfaceNodesListNormal,
+        needWindowTypeList);
+    EXPECT_EQ(error, WMError::WM_OK);
+
+    // 测试不存在的ID的流程的流程
+    std::vector<uint64_t> surfaceNodesListNoExist;
+    std::vector<uint64_t> missionIdNoExist = {100};
+    error = ssm_->GetSurfaceNodeIdsFromMissionIds(missionIdNoExist, surfaceNodesListNoExist,
+        needWindowTypeList, true);
+    EXPECT_EQ(error, WMError::WM_ERROR_INVALID_WINDOW);
+    error = ssm_->GetSurfaceNodeIdsFromMissionIds(missionIdNoExist, surfaceNodesListNoExist,
+        needWindowTypeList, false);
+    EXPECT_EQ(error, WMError::WM_OK);
+
+    // 测试scensession为空的流程的流程
+    std::vector<uint64_t> surfaceNodesListSceneNull;
+    std::vector<uint64_t> missionIdSceneNull = {2};
+    error = ssm_->GetSurfaceNodeIdsFromMissionIds(missionIdSceneNull, surfaceNodesListSceneNull,
+        needWindowTypeList, true);
+    EXPECT_EQ(error, WMError::WM_ERROR_INVALID_WINDOW);
+    error = ssm_->GetSurfaceNodeIdsFromMissionIds(missionIdSceneNull, surfaceNodesListSceneNull,
+        needWindowTypeList, false);
+    EXPECT_EQ(error, WMError::WM_OK);
+
+    // 测试GetSurfaceNode为空的流程的流程
+    std::vector<uint64_t> surfaceNodesListSurfaceNull;
+    std::vector<uint64_t> missionIdSurfaceNull = {3};
+    error = ssm_->GetSurfaceNodeIdsFromMissionIds(missionIdSurfaceNull, surfaceNodesListSurfaceNull,
+        needWindowTypeList, true);
+    EXPECT_EQ(error, WMError::WM_ERROR_INVALID_WINDOW);
+    error = ssm_->GetSurfaceNodeIdsFromMissionIds(missionIdSurfaceNull, surfaceNodesListSurfaceNull,
+        needWindowTypeList, false);
+    EXPECT_EQ(error, WMError::WM_OK);
+
+    // 测试list为空正常的流程的流程
+    std::vector<uint64_t> surfaceNodesListOKEmpty;
+    std::vector<uint64_t> missionIdOKEmpty = {1};
+    error = ssm_->GetSurfaceNodeIdsFromMissionIds(missionIdOKEmpty, surfaceNodesListOKEmpty);
+    EXPECT_EQ(error, WMError::WM_OK);
+
+    // 测试转换闪控球为空的流程的流程
+    std::vector<uint64_t> surfaceNodesListFBAndAnother;
+    std::vector<uint64_t> missionIdFBAndAnother = {1, 5};
+    error = ssm_->GetSurfaceNodeIdsFromMissionIds(missionIdFBAndAnother, surfaceNodesListFBAndAnother,
+        needWindowTypeList, true);
+    EXPECT_EQ(error, WMError::WM_ERROR_INVALID_WINDOW);
+    error = ssm_->GetSurfaceNodeIdsFromMissionIds(missionIdFBAndAnother, surfaceNodesListFBAndAnother,
+        needWindowTypeList, false);
+    EXPECT_EQ(error, WMError::WM_OK);
 }
 
 /**
@@ -2422,6 +2556,37 @@ HWTEST_F(SceneSessionManagerTest6, CheckIfReuseSession05, TestSize.Level1)
     ASSERT_EQ(ret4, BrokerStates::BROKER_UNKOWN);
     ssm_->abilityInfoMap_.erase(list);
     ssm_->collaboratorMap_.erase(1);
+}
+
+/**
+ * @tc.name: CheckIfReuseSession06
+ * @tc.desc: Test if CollaboratorType is RESERVE_TYPE and collaboratorMap_ not exist
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest6, CheckIfReuseSession06, TestSize.Level1)
+{
+    EXPECT_NE(ssm_, nullptr);
+    ssm_->bundleMgr_ = ssm_->GetBundleManager();
+    ssm_->currentUserId_ = 123;
+
+    SessionInfo sessionInfo;
+    sessionInfo.moduleName_ = "SceneSessionManager";
+    sessionInfo.bundleName_ = "SceneSessionManagerTest6";
+    sessionInfo.abilityName_ = "CheckIfReuseSession06";
+    sessionInfo.want = std::make_shared<AAFwk::Want>();
+
+    SceneSessionManager::SessionInfoList list = { .uid_ = 123,
+                                                  .bundleName_ = "SceneSessionManagerTest6",
+                                                  .abilityName_ = "CheckIfReuseSession06",
+                                                  .moduleName_ = "SceneSessionManager" };
+
+    std::shared_ptr<AppExecFwk::AbilityInfo> abilityInfo = std::make_shared<AppExecFwk::AbilityInfo>();
+    EXPECT_NE(abilityInfo, nullptr);
+    abilityInfo->applicationInfo.codePath = std::to_string(CollaboratorType::REDIRECT_TYPE);
+    ssm_->abilityInfoMap_[list] = abilityInfo;
+    auto ret2 = ssm_->CheckIfReuseSession(sessionInfo);
+    EXPECT_EQ(ret2, BrokerStates::BROKER_UNKOWN);
+    ssm_->abilityInfoMap_.erase(list);
 }
 
 /**

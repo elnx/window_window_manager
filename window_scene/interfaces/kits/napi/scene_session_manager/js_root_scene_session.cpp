@@ -403,13 +403,16 @@ static int32_t GetRealCallerSessionId(const sptr<SceneSession>& sceneSession)
 void JsRootSceneSession::PendingSessionActivation(SessionInfo& info)
 {
     TLOGI(WmsLogTag::WMS_LIFE, "bundleName %{public}s, moduleName %{public}s, abilityName %{public}s, "
-        "appIndex %{public}d, reuse %{public}d, specifiedFlag %{public}s, requestId %{public}d",
+        "appIndex %{public}d, reuse %{public}d, specifiedFlag %{public}s, requestId %{public}d, prelaunch %{public}d",
         info.bundleName_.c_str(), info.moduleName_.c_str(), info.abilityName_.c_str(), info.appIndex_,
-        info.reuse, info.specifiedFlag_.c_str(), info.requestId);
+        info.reuse, info.specifiedFlag_.c_str(), info.requestId, info.isPrelaunch_);
     sptr<SceneSession> sceneSession = GenSceneSession(info);
     if (sceneSession == nullptr) {
         TLOGE(WmsLogTag::WMS_LIFE, "sceneSession is nullptr");
         return;
+    }
+    if (info.isPrelaunch_) {
+        sceneSession->SetPrelaunch();
     }
 
     if (info.want != nullptr) {
@@ -444,7 +447,7 @@ void JsRootSceneSession::PendingSessionActivation(SessionInfo& info)
 
     sceneSession->SetSessionInfo(info);
     std::shared_ptr<SessionInfo> sessionInfo = std::make_shared<SessionInfo>(info);
-    SceneSessionManager::GetInstance().AddRequestTaskInfo(info);
+    SceneSessionManager::GetInstance().AddRequestTaskInfo(sceneSession, info.requestId);
     auto task = [this, sessionInfo]() {
         PendingSessionActivationInner(sessionInfo);
     };
@@ -508,6 +511,11 @@ sptr<SceneSession> JsRootSceneSession::GenSceneSession(SessionInfo& info)
             return nullptr;
         }
 
+        if (result == BrokerStates::BROKER_STARTED && info.collaboratorType_ == CollaboratorType::REDIRECT_TYPE) {
+            TLOGW(WmsLogTag::WMS_LIFE, "redirect and not create session.");
+            return nullptr;
+        }
+
         if (info.reuse || info.isAtomicService_ || !info.specifiedFlag_.empty()) {
             if (SceneSessionManager::GetInstance().CheckCollaboratorType(info.collaboratorType_)) {
                 sceneSession = SceneSessionManager::GetInstance().FindSessionByAffinity(
@@ -542,6 +550,7 @@ sptr<SceneSession> JsRootSceneSession::GenSceneSession(SessionInfo& info)
             info.persistentId_ = sceneSession->GetPersistentId();
             sceneSession->SetSessionInfoPersistentId(sceneSession->GetPersistentId());
         }
+        sceneSession->SetDefaultDisplayIdIfNeed();
     }
     return sceneSession;
 }

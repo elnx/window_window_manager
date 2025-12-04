@@ -31,7 +31,7 @@
 #include "want.h"
 #include "wm_common.h"
 #include "ws_common.h"
-#include "ui/rs_canvas_node.h"
+#include "feature/window_keyframe/rs_window_keyframe_node.h"
 
 using namespace testing;
 using namespace testing::ext;
@@ -131,10 +131,6 @@ HWTEST_F(SessionStubTest, ProcessRemoteRequestTest01, TestSize.Level1)
     res = session_->ProcessRemoteRequest(
         static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_CONNECT), data, reply, option);
     ASSERT_EQ(ERR_INVALID_DATA, res);
-    ASSERT_EQ(data.WriteUint32(100), true);
-    res = session_->ProcessRemoteRequest(
-        static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_SESSION_EVENT), data, reply, option);
-    ASSERT_EQ(ERR_NONE, res);
     AAFwk::Want options;
     EXPECT_NE(data.WriteString("HandleSessionException"), false);
     EXPECT_NE(data.WriteParcelable(&options), false);
@@ -719,6 +715,22 @@ HWTEST_F(SessionStubTest, HandleUpdatePiPTemplateInfo, Function | SmallTest | Le
 }
 
 /**
+ * @tc.name: HandleSetPipParentWindowId
+ * @tc.desc: sessionStub HandleSetPipParentWindowId
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStubTest, HandleSetPipParentWindowId, Function | SmallTest | Level2)
+
+{
+    ASSERT_NE(session_, nullptr);
+    MessageParcel data;
+    MessageParcel reply;
+    ASSERT_EQ(ERR_INVALID_DATA, session_->HandleSetPipParentWindowId(data, reply));
+    data.WriteUint32(100);
+    ASSERT_EQ(ERR_NONE, session_->HandleSetPipParentWindowId(data, reply));
+}
+
+/**
  * @tc.name: HandleSetWindowTransitionAnimation
  * @tc.desc: sessionStub sessionStubTest
  * @tc.type: FUNC
@@ -1286,8 +1298,135 @@ HWTEST_F(SessionStubTest, HandleGetTargetOrientationConfigInfo, Function | Small
     data.WriteUint32(1);
     data.WriteBool(true);
     data.WriteUint32(1);
+    
+    data.WriteUint32(1);
+    data.WriteUint32(1);
+    data.WriteBool(true);
+    data.WriteUint32(1);
+    data.WriteUint32(1);
+    data.WriteBool(true);
+    data.WriteUint32(1);
     auto result1 = session_->HandleGetTargetOrientationConfigInfo(data, reply);
     EXPECT_EQ(result1, ERR_NONE);
+}
+
+/**
+ * @tc.name: HandleConvertOrientationAndRotationWithInvalidFrom
+ * @tc.desc: Verify HandleConvertOrientationAndRotation with invalid from
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStubTest, HandleConvertOrientationAndRotationWithInvalidFrom, TestSize.Level1)
+{
+    uint32_t code = static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_CONVERT_ORIENTATION_AND_ROTATION);
+    MessageParcel reply;
+    MessageOption option;
+    MessageParcel data;
+    // missing FromRotationInfoType from
+    EXPECT_EQ(ERR_INVALID_DATA, session_->ProcessRemoteRequest(code, data, reply, option));
+}
+
+/**
+ * @tc.name: HandleConvertOrientationAndRotationWithInvalidTo
+ * @tc.desc: Verify  HandleConvertOrientationAndRotation with invalid to
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStubTest, HandleConvertOrientationAndRotationWithInvalidTo, TestSize.Level1)
+{
+    uint32_t code = static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_CONVERT_ORIENTATION_AND_ROTATION);
+    MessageParcel reply;
+    MessageOption option;
+    MessageParcel data;
+    // missing FromRotationInfoType to
+    data.WriteUint32(0);
+    EXPECT_EQ(ERR_INVALID_DATA, session_->ProcessRemoteRequest(code, data, reply, option));
+}
+
+/**
+ * @tc.name:  HandleConvertOrientationAndRotationWithInvalidConvertValue
+ * @tc.desc: Verify  HandleConvertOrientationAndRotation with invalid convert value
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStubTest,  HandleConvertOrientationAndRotationWithInvalidConvertValue, TestSize.Level1)
+{
+    uint32_t code = static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_CONVERT_ORIENTATION_AND_ROTATION);
+    MessageParcel reply;
+    MessageOption option;
+    MessageParcel data;
+    // missing convert value
+    data.WriteUint32(0);
+    data.WriteUint32(0);
+    EXPECT_EQ(ERR_INVALID_DATA, session_->ProcessRemoteRequest(code, data, reply, option));
+}
+
+/**
+ * @tc.name:  HandleConvertOrientationAndRotationWithInvalidRotationInfoType
+ * @tc.desc: Verify that ProcessRemoteRequest rejects invalid RotationInfoType values
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStubTest, HandleConvertOrientationAndRotationWithInvalidRotationInfoType, TestSize.Level1)
+{
+    constexpr uint32_t code = static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_CONVERT_ORIENTATION_AND_ROTATION);
+    MessageOption option;
+
+    // Case 1: from < RotationInfoType::WINDOW_ORIENTATION
+    {
+        MessageParcel data;
+        MessageParcel reply;
+        data.WriteUint32(static_cast<uint32_t>(RotationInfoType::WINDOW_ORIENTATION) - 1);
+        data.WriteUint32(0);
+        data.WriteInt32(0);
+        EXPECT_EQ(session_->ProcessRemoteRequest(code, data, reply, option), ERR_INVALID_DATA);
+    }
+
+    // Case 2: from > RotationInfoType::DISPLAY_ROTATION
+    {
+        MessageParcel data;
+        MessageParcel reply;
+        data.WriteUint32(static_cast<uint32_t>(RotationInfoType::DISPLAY_ROTATION) + 1);
+        data.WriteUint32(0);
+        data.WriteInt32(0);
+        EXPECT_EQ(session_->ProcessRemoteRequest(code, data, reply, option), ERR_INVALID_DATA);
+    }
+
+    // Case 3: to < RotationInfoType::WINDOW_ORIENTATION
+    {
+        MessageParcel data;
+        MessageParcel reply;
+        data.WriteUint32(0);
+        data.WriteUint32(static_cast<uint32_t>(RotationInfoType::WINDOW_ORIENTATION) - 1);
+        data.WriteInt32(0);
+        EXPECT_EQ(session_->ProcessRemoteRequest(code, data, reply, option), ERR_INVALID_DATA);
+    }
+
+    // Case 4: to > RotationInfoType::DISPLAY_ROTATION
+    {
+        MessageParcel data;
+        MessageParcel reply;
+        data.WriteUint32(0);
+        data.WriteUint32(static_cast<uint32_t>(RotationInfoType::DISPLAY_ROTATION) + 1);
+        data.WriteInt32(0);
+        EXPECT_EQ(session_->ProcessRemoteRequest(code, data, reply, option), ERR_INVALID_DATA);
+    }
+}
+
+/**
+ * @tc.name: HandleConvertOrientationAndRotationSuccess
+ * @tc.desc: Verify that ProcessRemoteRequest accepts Success
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStubTest, HandleConvertOrientationAndRotationSuccess, TestSize.Level1)
+{
+    constexpr uint32_t code = static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_CONVERT_ORIENTATION_AND_ROTATION);
+
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+
+    data.WriteUint32(1);
+    data.WriteUint32(1);
+    data.WriteInt32(1);
+
+    EXPECT_EQ(session_->ProcessRemoteRequest(code, data, reply, option), ERR_NONE);
 }
 
 /**
@@ -1389,9 +1528,9 @@ HWTEST_F(SessionStubTest, HandleUpdateKeyFrameCloneNode, Function | SmallTest | 
 {
     MessageParcel data;
     MessageParcel reply;
-    auto rsCanvasNode = RSCanvasNode::Create();
-    ASSERT_NE(rsCanvasNode, nullptr);
-    ASSERT_EQ(rsCanvasNode->Marshalling(data), true);
+    auto rsKeyFrameNode = RSWindowKeyFrameNode::Create();
+    ASSERT_NE(rsKeyFrameNode, nullptr);
+    ASSERT_EQ(rsKeyFrameNode->WriteToParcel(data), true);
     auto rsTransaction = std::make_shared<RSTransaction>();
     ASSERT_NE(rsTransaction, nullptr);
     ASSERT_EQ(data.WriteParcelable(rsTransaction.get()), true);
@@ -2134,6 +2273,153 @@ HWTEST_F(SessionStubTest, HandleNotifyIsFullScreenInForceSplitMode, TestSize.Lev
         bool isFullScreen = true;
         data.WriteBool(isFullScreen);
         EXPECT_EQ(session->HandleNotifyIsFullScreenInForceSplitMode(code, data, reply, option), ERR_NONE);
+    }
+}
+
+/**
+ * @tc.name: HandleRestartApp
+ * @tc.desc: HandleRestartApp test
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStubTest, HandleRestartApp, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+
+    data.WriteParcelable(nullptr);
+    ASSERT_EQ(session_->HandleRestartApp(data, reply), ERR_INVALID_DATA);
+
+    std::shared_ptr<AAFwk::Want> want = std::make_shared<AAFwk::Want>();
+    data.WriteParcelable(want.get());
+    ASSERT_EQ(session_->HandleRestartApp(data, reply), ERR_NONE);
+}
+
+/**
+ * @tc.name: TestHandleSessionEventWithInvalidInputs
+ * @tc.desc: Verify that HandleSessionEvent correctly rejects invalid input data.
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStubTest, TestHandleSessionEventWithInvalidInputs, TestSize.Level1)
+{
+    sptr<SessionStubMocker> session = sptr<SessionStubMocker>::MakeSptr();
+    uint32_t code = static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_SESSION_EVENT);
+    MessageOption option;
+
+    // Case 1: Missing eventId → should fail before invoking OnSessionEvent()
+    {
+        MessageParcel data;
+        MessageParcel reply;
+        EXPECT_CALL(*session, OnSessionEvent(_, _)).Times(0);
+        EXPECT_EQ(session->ProcessRemoteRequest(code, data, reply, option), ERR_INVALID_DATA);
+    }
+
+    // Case 2: eventId below EVENT_MAXIMIZE → treated as invalid
+    {
+        MessageParcel data;
+        MessageParcel reply;
+        data.WriteUint32(static_cast<uint32_t>(SessionEvent::EVENT_MAXIMIZE) - 1);
+        EXPECT_CALL(*session, OnSessionEvent(_, _)).Times(0);
+        EXPECT_EQ(session->ProcessRemoteRequest(code, data, reply, option), ERR_INVALID_DATA);
+    }
+
+    // Case 3: eventId equal or beyond EVENT_END → treated as invalid
+    {
+        MessageParcel data;
+        MessageParcel reply;
+        data.WriteUint32(static_cast<uint32_t>(SessionEvent::EVENT_END));
+        EXPECT_CALL(*session, OnSessionEvent(_, _)).Times(0);
+        EXPECT_EQ(session->ProcessRemoteRequest(code, data, reply, option), ERR_INVALID_DATA);
+    }
+
+    // Case 4: EVENT_MAXIMIZE but missing 'waterfallResidentState' parameter → should fail
+    {
+        MessageParcel data;
+        MessageParcel reply;
+        data.WriteUint32(static_cast<uint32_t>(SessionEvent::EVENT_MAXIMIZE));
+        EXPECT_CALL(*session, OnSessionEvent(_, _)).Times(0);
+        EXPECT_EQ(session->ProcessRemoteRequest(code, data, reply, option), ERR_INVALID_DATA);
+    }
+}
+
+/**
+ * @tc.name: TestHandleSessionEventWithValidInputs
+ * @tc.desc: Verify that HandleSessionEvent correctly processes valid input data and writes proper response.
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStubTest, TestHandleSessionEventWithValidInputs, TestSize.Level1)
+{
+    sptr<SessionStubMocker> session = sptr<SessionStubMocker>::MakeSptr();
+    uint32_t code = static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_SESSION_EVENT);
+    MessageOption option;
+
+    // Case 1: EVENT_MAXIMIZE with valid 'waterfallResidentState' → should succeed and return WS_OK
+    {
+        MessageParcel data;
+        MessageParcel reply;
+        uint32_t eventId = static_cast<uint32_t>(SessionEvent::EVENT_MAXIMIZE);
+        uint32_t waterfallResidentState = 0;
+        data.WriteUint32(eventId);
+        data.WriteUint32(waterfallResidentState);
+
+        EXPECT_CALL(*session, OnSessionEvent(_, _))
+            .Times(1)
+            .WillOnce(testing::Return(WSError::WS_OK));
+
+        int ret = session->ProcessRemoteRequest(code, data, reply, option);
+        EXPECT_EQ(ret, ERR_NONE);
+
+        uint32_t errCode = reply.ReadUint32();
+        EXPECT_EQ(errCode, static_cast<uint32_t>(WSError::WS_OK));
+    }
+
+    // Case 2: Non-EVENT_MAXIMIZE event (e.g. EVENT_MINIMIZE) → should succeed without reading extra params
+    {
+        MessageParcel data;
+        MessageParcel reply;
+        uint32_t eventId = static_cast<uint32_t>(SessionEvent::EVENT_MINIMIZE);
+        uint32_t waterfallResidentState = 1;
+        data.WriteUint32(eventId);
+
+        EXPECT_CALL(*session, OnSessionEvent(_, _))
+            .Times(1)
+            .WillOnce(testing::Return(WSError::WS_OK));
+
+        int ret = session->ProcessRemoteRequest(code, data, reply, option);
+        EXPECT_EQ(ret, ERR_NONE);
+
+        uint32_t errCode = reply.ReadUint32();
+        EXPECT_EQ(errCode, static_cast<uint32_t>(WSError::WS_OK));
+    }
+}
+/**
+ * @tc.name: TestHandleSessionEventWithValidInputs
+ * @tc.desc: Verify that HandleSessionEvent correctly processes valid input data and writes proper response.
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStubTest, TestHandleSessionEventWithValidInputs02, TestSize.Level1)
+{
+    sptr<SessionStubMocker> session = sptr<SessionStubMocker>::MakeSptr();
+    uint32_t code = static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_SESSION_EVENT);
+    MessageOption option;
+ 
+    // Case 1: EVENT_MAXIMIZE with valid 'compatibleStyleMode' → should succeed and return WS_OK
+    {
+        MessageParcel data;
+        MessageParcel reply;
+        uint32_t eventId = static_cast<uint32_t>(SessionEvent::EVENT_SWITCH_COMPATIBLE_MODE);
+        uint32_t compatibleStyleMode = 0;
+        data.WriteUint32(eventId);
+        data.WriteUint32(compatibleStyleMode);
+ 
+        EXPECT_CALL(*session, OnSessionEvent(_, _))
+            .Times(1)
+            .WillOnce(testing::Return(WSError::WS_OK));
+ 
+        int ret = session->ProcessRemoteRequest(code, data, reply, option);
+        EXPECT_EQ(ret, ERR_NONE);
+ 
+        uint32_t errCode = reply.ReadUint32();
+        EXPECT_EQ(errCode, static_cast<uint32_t>(WSError::WS_OK));
     }
 }
 } // namespace

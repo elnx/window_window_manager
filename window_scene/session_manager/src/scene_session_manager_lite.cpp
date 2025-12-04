@@ -47,6 +47,13 @@ WSError SceneSessionManagerLite::SetSessionIcon(const sptr<IRemoteObject>& token
     return SceneSessionManager::GetInstance().SetSessionIcon(token, icon);
 }
 
+WSError SceneSessionManagerLite::SetSessionIconForThirdParty(const sptr<IRemoteObject>& token,
+    const std::shared_ptr<Media::PixelMap>& icon)
+{
+    TLOGD(WmsLogTag::WMS_MAIN, "in");
+    return SceneSessionManager::GetInstance().SetSessionIconForThirdParty(token, icon);
+}
+
 WSError SceneSessionManagerLite::IsValidSessionIds(
     const std::vector<int32_t>& sessionIds, std::vector<bool>& results)
 {
@@ -220,6 +227,11 @@ WMError SceneSessionManagerLite::GetVisibilityWindowInfo(std::vector<sptr<Window
     return SceneSessionManager::GetInstance().GetVisibilityWindowInfo(infos);
 }
 
+WMError SceneSessionManagerLite::UpdateScreenLockStatusForApp(const std::string& bundleName, bool isRelease)
+{
+    return SceneSessionManager::GetInstance().UpdateScreenLockStatusForApp(bundleName, isRelease);
+}
+
 WSError SceneSessionManagerLite::UpdateWindowMode(int32_t persistentId, int32_t windowMode)
 {
     return SceneSessionManager::GetInstance().UpdateWindowMode(persistentId, windowMode);
@@ -235,6 +247,11 @@ WMError SceneSessionManagerLite::GetMainWindowInfos(int32_t topNum, std::vector<
     return SceneSessionManager::GetInstance().GetMainWindowInfos(topNum, topNInfo);
 }
 
+WMError SceneSessionManagerLite::UpdateAnimationSpeedWithPid(pid_t pid, float speed)
+{
+    return SceneSessionManager::GetInstance().UpdateAnimationSpeedWithPid(pid, speed);
+}
+
 WMError SceneSessionManagerLite::GetCallingWindowInfo(CallingWindowInfo& callingWindowInfo)
 {
     return SceneSessionManager::GetInstance().GetCallingWindowInfo(callingWindowInfo);
@@ -243,6 +260,12 @@ WMError SceneSessionManagerLite::GetCallingWindowInfo(CallingWindowInfo& calling
 WMError SceneSessionManagerLite::GetAllMainWindowInfos(std::vector<MainWindowInfo>& infos)
 {
     return SceneSessionManager::GetInstance().GetAllMainWindowInfos(infos);
+}
+
+WMError SceneSessionManagerLite::GetMainWindowInfoByToken(const sptr<IRemoteObject>& abilityToken,
+    MainWindowInfo& windowInfo)
+{
+    return SceneSessionManager::GetInstance().GetMainWindowInfoByToken(abilityToken, windowInfo);
 }
 
 WMError SceneSessionManagerLite::ClearMainSessions(const std::vector<int32_t>& persistentIds,
@@ -342,6 +365,40 @@ WMError SceneSessionManagerLite::UnregisterSessionLifecycleListener(const sptr<I
     return SceneSessionManager::GetInstance().UnregisterSessionLifecycleListener(listener);
 }
 
+WMError SceneSessionManagerLite::SetGlobalDragResizeType(DragResizeType dragResizeType)
+{
+    TLOGI(WmsLogTag::WMS_LAYOUT_PC, "set global drag resize lite in: %{public}d",
+        static_cast<int32_t>(dragResizeType));
+    return SceneSessionManager::GetInstance().SetGlobalDragResizeType(dragResizeType);
+}
+
+WMError SceneSessionManagerLite::GetGlobalDragResizeType(DragResizeType& dragResizeType)
+{
+    TLOGI(WmsLogTag::WMS_LAYOUT_PC, "get global drag resize lite in");
+    return SceneSessionManager::GetInstance().GetGlobalDragResizeType(dragResizeType);
+}
+
+WMError SceneSessionManagerLite::SetAppDragResizeType(const std::string& bundleName, DragResizeType dragResizeType)
+{
+    TLOGI(WmsLogTag::WMS_LAYOUT_PC, "set app drag resize lite in: %{public}s %{public}d",
+        bundleName.c_str(), static_cast<int32_t>(dragResizeType));
+    return SceneSessionManager::GetInstance().SetAppDragResizeType(bundleName, dragResizeType);
+}
+
+WMError SceneSessionManagerLite::GetAppDragResizeType(const std::string& bundleName, DragResizeType& dragResizeType)
+{
+    TLOGI(WmsLogTag::WMS_LAYOUT_PC, "get app drag resize lite in: %{public}s", bundleName.c_str());
+    return SceneSessionManager::GetInstance().GetAppDragResizeType(bundleName, dragResizeType);
+}
+
+WMError SceneSessionManagerLite::SetAppKeyFramePolicy(const std::string& bundleName,
+    const KeyFramePolicy& keyFramePolicy)
+{
+    TLOGI(WmsLogTag::WMS_LAYOUT_PC, "set app key frame lite in: %{public}s %{public}d",
+        bundleName.c_str(), keyFramePolicy.enabled());
+    return SceneSessionManager::GetInstance().SetAppKeyFramePolicy(bundleName, keyFramePolicy);
+}
+
 WMError SceneSessionManagerLite::ListWindowInfo(const WindowInfoOption& windowInfoOption,
     std::vector<sptr<WindowInfo>>& infos)
 {
@@ -424,5 +481,18 @@ WMError SceneSessionManagerLite::UnregisterPipChgListenerByScreenId(int32_t scre
 {
     WLOGFD("in");
     return SceneSessionManager::GetInstance().UnregisterPipChgListenerByScreenId(screenId);
+}
+
+WMError SceneSessionManagerLite::GetDisplayIdByWindowId(const std::vector<uint64_t>& windowIds,
+    std::unordered_map<uint64_t, DisplayId>& windowDisplayIdMap)
+{
+    WLOGFD("in");
+    return SceneSessionManager::GetInstance().GetDisplayIdByWindowId(windowIds, windowDisplayIdMap);
+}
+
+WMError SceneSessionManagerLite::GetParentMainWindowId(int32_t windowId, int32_t& mainWindowId)
+{
+    TLOGI(WmsLogTag::WMS_LIFE, "in");
+    return SceneSessionManager::GetInstance().GetParentMainWindowId(windowId, mainWindowId);
 }
 } // namespace OHOS::Rosen

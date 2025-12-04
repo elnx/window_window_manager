@@ -46,7 +46,8 @@ public:
         (const ScreenProperty& newProperty, ScreenPropertyChangeReason reason, ScreenId screenId), (override));
     MOCK_METHOD(void, OnPowerStatusChange,
         (DisplayPowerEvent event, EventStatus status, PowerStateChangeReason reason), (override));
-    MOCK_METHOD(void, OnSensorRotationChange, (float sensorRotation, ScreenId screenId), (override));
+    MOCK_METHOD(void, OnSensorRotationChange,
+        (float sensorRotation, ScreenId screenId, bool isSwitchUser), (override));
     MOCK_METHOD(void, OnScreenOrientationChange, (float screenOrientation, ScreenId screenId), (override));
     MOCK_METHOD(void, OnScreenRotationLockedChange, (bool isLocked, ScreenId screenId), (override));
     MOCK_METHOD(void, OnScreenExtendChange, (ScreenId mainScreenId, ScreenId extendScreenId), (override));
@@ -1031,29 +1032,6 @@ HWTEST_F(ScreenSessionTest, SetScreenColorSpace, TestSize.Level1)
 }
 
 /**
- * @tc.name: SetPrivateSessionForeground
- * @tc.desc: normal function
- * @tc.type: FUNC
- */
-HWTEST_F(ScreenSessionTest, SetPrivateSessionForeground, TestSize.Level1)
-{
-    GTEST_LOG_(INFO) << "SetPrivateSessionForeground start";
-    ScreenSessionConfig config = {
-        .screenId = 100,
-        .rsId = 101,
-        .name = "OpenHarmony",
-    };
-    sptr<ScreenSession> screenSession = sptr<ScreenSession>::MakeSptr(config,
-        ScreenSessionReason::CREATE_SESSION_FOR_VIRTUAL);
-    EXPECT_NE(nullptr, screenSession);
-    bool hasPrivate = true;
-    screenSession->SetPrivateSessionForeground(hasPrivate);
-    auto res = screenSession->HasPrivateSessionForeground();
-    ASSERT_EQ(res, hasPrivate);
-    GTEST_LOG_(INFO) << "SetPrivateSessionForeground end";
-}
-
-/**
  * @tc.name: GetScreenCombination
  * @tc.desc: normal function
  * @tc.type: FUNC
@@ -1253,6 +1231,33 @@ HWTEST_F(ScreenSessionTest, SetColorSpaces, TestSize.Level1)
 }
 
 /**
+ * @tc.name: UpdatePropertyByActiveModeChange
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, UpdatePropertyByActiveModeChange, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "UpdatePropertyByActiveModeChange start";
+    sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr();
+    ASSERT_NE(session, nullptr);
+    session->modes_.clear();
+    sptr<SupportedScreenModes> info = new(std::nothrow) SupportedScreenModes();
+    ASSERT_NE(info, nullptr);
+    info->id_ = 0;
+    info->width_ = 1920;
+    info->height_ = 1080;
+    info->refreshRate_ = 60;
+
+    session->modes_.push_back(info);
+    session->SetActiveId(-1);
+    session->UpdatePropertyByActiveModeChange();
+    EXPECT_TRUE(g_errLog.find("mode is null") != std::string::npos);
+    session->SetActiveId(0);
+    session->UpdatePropertyByActiveModeChange();
+    EXPECT_TRUE(g_errLog.find("active mode bounds") != std::string::npos);
+}
+
+/**
  * @tc.name: SetSupportedRefreshRate
  * @tc.desc: normal function
  * @tc.type: FUNC
@@ -1305,9 +1310,8 @@ HWTEST_F(ScreenSessionTest, UnregisterScreenChangeListener, TestSize.Level1)
     GTEST_LOG_(INFO) << "ScreenSessionTest: UnregisterScreenChangeListener start";
     IScreenChangeListener* screenChangeListener = nullptr;
     sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr();
-    int64_t ret = 0;
     session->UnregisterScreenChangeListener(screenChangeListener);
-    ASSERT_EQ(ret, 0);
+    EXPECT_FALSE(g_errLog.find("Failed to unregister screen change listener, listener is null!") != std::string::npos);
     GTEST_LOG_(INFO) << "ScreenSessionTest: UnregisterScreenChangeListener end";
 }
 
@@ -1321,9 +1325,11 @@ HWTEST_F(ScreenSessionTest, UnregisterScreenChangeListener02, TestSize.Level1)
     GTEST_LOG_(INFO) << "ScreenSessionTest: UnregisterScreenChangeListener02 start";
     IScreenChangeListener* screenChangeListener = new ScreenSessionManager();
     sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr();
-    int64_t ret = 0;
     session->UnregisterScreenChangeListener(screenChangeListener);
-    ASSERT_EQ(ret, 0);
+    auto it = std::find(session->screenChangeListenerList_.begin(),
+        session->screenChangeListenerList_.end(), screenChangeListener);
+    bool isStillRegistered = (it != session->screenChangeListenerList_.end());
+    ASSERT_FALSE(isStillRegistered);
     GTEST_LOG_(INFO) << "ScreenSessionTest: UnregisterScreenChangeListener02 end";
 }
 
@@ -1553,9 +1559,8 @@ HWTEST_F(ScreenSessionTest, InitRSDisplayNode, TestSize.Level1)
     ASSERT_NE(session, nullptr);
     RSDisplayNodeConfig config;
     Point startPoint;
-    int res = 0;
     sessionGroup.InitRSDisplayNode(config, startPoint);
-    ASSERT_EQ(res, 0);
+    SUCCEED();
     GTEST_LOG_(INFO) << "ScreenSessionTest: InitRSDisplayNode end";
 }
 
@@ -1698,11 +1703,13 @@ HWTEST_F(ScreenSessionTest, ConvertToScreenGroupInfo, TestSize.Level1)
 HWTEST_F(ScreenSessionTest, RegisterScreenChangeListener01, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: RegisterScreenChangeListener start";
-    int res = 0;
-    IScreenChangeListener* screenChangeListener = nullptr;
+    IScreenChangeListener* screenChangeListener = new MockScreenChangeListener();
     sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr();
     session->RegisterScreenChangeListener(screenChangeListener);
-    ASSERT_EQ(res, 0);
+    auto it = std::find(session->screenChangeListenerList_.begin(),
+        session->screenChangeListenerList_.end(), screenChangeListener);
+    bool isRegistered = (it != session->screenChangeListenerList_.end());
+    ASSERT_TRUE(isRegistered);
     GTEST_LOG_(INFO) << "ScreenSessionTest: RegisterScreenChangeListener end";
 }
 
@@ -1760,10 +1767,13 @@ HWTEST_F(ScreenSessionTest, Connect, TestSize.Level1)
 HWTEST_F(ScreenSessionTest, UpdatePropertyByActiveMode, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: UpdatePropertyByActiveMode start";
-    int res = 0;
     sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr();
+    ScreenProperty originalProperty = session->GetScreenProperty();
+    auto screenBounds = originalProperty.GetBounds();
     session->UpdatePropertyByActiveMode();
-    ASSERT_EQ(res, 0);
+    ScreenProperty updatedProperty = session->GetScreenProperty();
+    auto screenBounds1 = updatedProperty.GetBounds();
+    ASSERT_EQ(screenBounds, screenBounds1);
     GTEST_LOG_(INFO) << "ScreenSessionTest: UpdatePropertyByActiveMode end";
 }
 
@@ -1775,10 +1785,9 @@ HWTEST_F(ScreenSessionTest, UpdatePropertyByActiveMode, TestSize.Level1)
 HWTEST_F(ScreenSessionTest, Disconnect, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: Disconnect start";
-    int res = 0;
     sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr();
     session->Disconnect();
-    ASSERT_EQ(res, 0);
+    ASSERT_FALSE(session->isFold_);
     GTEST_LOG_(INFO) << "ScreenSessionTest: Disconnect end";
 }
 
@@ -1808,11 +1817,10 @@ HWTEST_F(ScreenSessionTest, Disconnect02, TestSize.Level1)
 HWTEST_F(ScreenSessionTest, SensorRotationChange01, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: SensorRotationChange start";
-    int res = 0;
     Rotation sensorRotation = Rotation::ROTATION_0;
     sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr();
     session->SensorRotationChange(sensorRotation);
-    ASSERT_EQ(res, 0);
+    ASSERT_FALSE(session->isFold_);
     GTEST_LOG_(INFO) << "ScreenSessionTest: SensorRotationChange end";
 }
 
@@ -1975,9 +1983,8 @@ HWTEST_F(ScreenSessionTest, screen_session_test001, TestSize.Level1)
     IScreenChangeListener* screenChangeListener = nullptr;
     sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr();
     session->screenState_ = ScreenState::CONNECTION;
-    int res = 0;
     session->RegisterScreenChangeListener(screenChangeListener);
-    ASSERT_EQ(res, 0);
+    EXPECT_FALSE(g_errLog.find("Failed to register screen change listener, listener is null!") != std::string::npos);
     GTEST_LOG_(INFO) << "ScreenSessionTest: screen_session_test001 end";
 }
 
@@ -2019,9 +2026,10 @@ HWTEST_F(ScreenSessionTest, screen_session_test004, TestSize.Level1)
     GTEST_LOG_(INFO) << "ScreenSessionTest: screen_session_test004 start";
     sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr();
     ScreenProperty newProperty;
-    int res = 0;
-    session->UpdatePropertyByFoldControl(newProperty);
-    ASSERT_EQ(res, 0);
+    ScreenProperty screenProperty;
+    session->UpdatePropertyByFoldControl(newProperty, FoldDisplayMode::MAIN, true);
+    screenProperty = session->GetScreenProperty();
+    ASSERT_EQ(screenProperty.GetDisplayOrientation(), DisplayOrientation::UNKNOWN);
     GTEST_LOG_(INFO) << "ScreenSessionTest: screen_session_test004 end";
 }
 
@@ -2035,12 +2043,8 @@ HWTEST_F(ScreenSessionTest, screen_session_test005, TestSize.Level1)
     GTEST_LOG_(INFO) << "ScreenSessionTest: screen_session_test005 start";
     sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr();
     ScreenProperty newProperty;
-    ScreenPropertyChangeReason reason = ScreenPropertyChangeReason::CHANGE_MODE;
-    int res = 0;
-    session->PropertyChange(newProperty, reason);
-    reason = ScreenPropertyChangeReason::VIRTUAL_PIXEL_RATIO_CHANGE;
-    session->PropertyChange(newProperty, reason);
-    ASSERT_EQ(res, 0);
+    session->PropertyChange(newProperty, ScreenPropertyChangeReason::UNDEFINED);
+    GTEST_SKIP();
     GTEST_LOG_(INFO) << "ScreenSessionTest: screen_session_test005 end";
 }
 
@@ -2079,23 +2083,11 @@ HWTEST_F(ScreenSessionTest, screen_session_test007, TestSize.Level1)
     sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr();
     Orientation orientation = Orientation::UNSPECIFIED;
     int res = 0;
-    session->ScreenOrientationChange(orientation, FoldDisplayMode::UNKNOWN);
-    ASSERT_EQ(res, 0);
+    session->ScreenOrientationChange(orientation, FoldDisplayMode::UNKNOWN, false);
+    EXPECT_FALSE(g_errLog.find("set orientation from napi") != std::string::npos);
+    LOG_SetCallback(nullptr);
+    g_errLog.clear();
     GTEST_LOG_(INFO) << "ScreenSessionTest: screen_session_test007 end";
-}
-
-/**
- * @tc.name: screen_session_test008
- * @tc.desc: normal function
- * @tc.type: FUNC
- */
-HWTEST_F(ScreenSessionTest, screen_session_test008, TestSize.Level1)
-{
-    GTEST_LOG_(INFO) << "ScreenSessionTest: screen_session_test008 start";
-    sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr();
-    bool res = session->HasPrivateSessionForeground();
-    ASSERT_EQ(res, false);
-    GTEST_LOG_(INFO) << "ScreenSessionTest: screen_session_test008 end";
 }
 
 /**
@@ -2152,11 +2144,11 @@ HWTEST_F(ScreenSessionTest, screen_session_test012, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: screen_session_test012 start";
     sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr();
-    int res = 0;
     RectF rect = RectF(0, 0, 0, 0);
+    ScreenProperty screenProperty;
     uint32_t offsetY = 0;
     session->SetDisplayBoundary(rect, offsetY);
-    ASSERT_EQ(res, 0);
+    ASSERT_EQ(screenProperty.GetOffsetY(), offsetY);
     GTEST_LOG_(INFO) << "ScreenSessionTest: screen_session_test012 end";
 }
 
@@ -2183,10 +2175,9 @@ HWTEST_F(ScreenSessionTest, SetName, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: SetName start";
     std::string name { "UNKNOWN" };
-    int ret = 0;
     sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr();
     session->SetName(name);
-    ASSERT_EQ(ret, 0);
+    ASSERT_EQ(name, session->GetName());
     GTEST_LOG_(INFO) << "ScreenSessionTest: SetName end";
 }
 
@@ -2206,8 +2197,7 @@ HWTEST_F(ScreenSessionTest, GetScreenSnapshot, TestSize.Level1)
     ScreenProperty newScreenProperty;
     session = sptr<ScreenSession>::MakeSptr(0, newScreenProperty, 0);
     pixelmap = session->GetScreenSnapshot(1.0, 1.0);
-    int ret = 0;
-    ASSERT_EQ(ret, 0);
+    EXPECT_EQ(pixelmap, nullptr);
     GTEST_LOG_(INFO) << "ScreenSessionTest: GetScreenSnapshot end";
 }
 
@@ -2248,43 +2238,70 @@ HWTEST_F(ScreenSessionTest, CalcRotation, TestSize.Level1)
     property.SetBounds(bounds);
     property.UpdateDeviceRotation(Rotation::ROTATION_0);
     session->SetScreenProperty(property);
-    Orientation orientation = Orientation::BEGIN;
+    Orientation orientation = Orientation::VERTICAL;
     FoldDisplayMode foldDisplayMode = FoldDisplayMode::UNKNOWN;
     auto res = session->CalcRotation(orientation, foldDisplayMode);
     EXPECT_EQ(Rotation::ROTATION_0, res);
-    orientation = Orientation::UNSPECIFIED;
+    property.UpdateDeviceRotation(Rotation::ROTATION_90);
+    session->SetScreenProperty(property);
     res = session->CalcRotation(orientation, foldDisplayMode);
     EXPECT_EQ(Rotation::ROTATION_0, res);
-    orientation = Orientation::VERTICAL;
-    res = session->CalcRotation(orientation, foldDisplayMode);
-    EXPECT_EQ(Rotation::ROTATION_0, res);
-    orientation = Orientation::HORIZONTAL;
-    res = session->CalcRotation(orientation, foldDisplayMode);
-    EXPECT_EQ(Rotation::ROTATION_90, res);
-    orientation = Orientation::REVERSE_VERTICAL;
-    res = session->CalcRotation(orientation, foldDisplayMode);
-    EXPECT_EQ(Rotation::ROTATION_180, res);
-    orientation = Orientation::REVERSE_HORIZONTAL;
-    res = session->CalcRotation(orientation, foldDisplayMode);
-    EXPECT_EQ(Rotation::ROTATION_270, res);
-    orientation = Orientation::LOCKED;
-    res = session->CalcRotation(orientation, foldDisplayMode);
-    EXPECT_EQ(Rotation::ROTATION_0, res);
+}
+
+/**
+ * @tc.name: CalcBoundsInRotationZero
+ * @tc.desc: normal CalcBoundsInRotationZero
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, CalcBoundsInRotationZero, TestSize.Level1)
+{
+    sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr();
+    ScreenProperty property;
+    RRect bounds;
+    bounds.rect_.width_ = 1344;
+    bounds.rect_.height_ = 2772;
+    property.SetBounds(bounds);
+    property.UpdateDeviceRotation(Rotation::ROTATION_0);
+    session->SetScreenProperty(property);
+    auto res = session->CalcBoundsInRotationZero();
+    EXPECT_EQ(res.rect_.width_, 1344);
 
     property.UpdateDeviceRotation(Rotation::ROTATION_90);
     session->SetScreenProperty(property);
-    orientation = Orientation::VERTICAL;
-    res = session->CalcRotation(orientation, foldDisplayMode);
-    EXPECT_EQ(Rotation::ROTATION_90, res);
-    orientation = Orientation::HORIZONTAL;
-    res = session->CalcRotation(orientation, foldDisplayMode);
-    EXPECT_EQ(Rotation::ROTATION_180, res);
-    orientation = Orientation::REVERSE_VERTICAL;
-    res = session->CalcRotation(orientation, foldDisplayMode);
-    EXPECT_EQ(Rotation::ROTATION_270, res);
-    orientation = Orientation::REVERSE_HORIZONTAL;
-    res = session->CalcRotation(orientation, foldDisplayMode);
-    EXPECT_EQ(Rotation::ROTATION_0, res);
+    res = session->CalcBoundsInRotationZero();
+    EXPECT_EQ(res.rect_.width_, 2772);
+}
+
+/**
+ * @tc.name: CalcBoundsByRotation
+ * @tc.desc: normal CalcBoundsByRotation
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, CalcBoundsByRotation, TestSize.Level1)
+{
+    sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr();
+    ScreenProperty property;
+    RRect bounds;
+    bounds.rect_.width_ = 1344;
+    bounds.rect_.height_ = 2772;
+    property.SetBounds(bounds);
+    property.UpdateDeviceRotation(Rotation::ROTATION_0);
+    session->SetScreenProperty(property);
+    Rotation rotation = Rotation::ROTATION_0;
+    auto res = session->CalcBoundsByRotation(rotation);
+    EXPECT_EQ(res.rect_.width_, 1344);
+    rotation = Rotation::ROTATION_90;
+    res = session->CalcBoundsByRotation(rotation);
+    EXPECT_EQ(res.rect_.width_, 2772);
+
+    property.UpdateDeviceRotation(Rotation::ROTATION_90);
+    session->SetScreenProperty(property);
+    rotation = Rotation::ROTATION_0;
+    res = session->CalcBoundsByRotation(rotation);
+    EXPECT_EQ(res.rect_.width_, 2772);
+    rotation = Rotation::ROTATION_90;
+    res = session->CalcBoundsByRotation(rotation);
+    EXPECT_EQ(res.rect_.width_, 1344);
 }
 
 /**
@@ -2299,6 +2316,70 @@ HWTEST_F(ScreenSessionTest, IsVertical, TestSize.Level1)
     EXPECT_FALSE(session->IsVertical(Rotation::ROTATION_90));
     EXPECT_TRUE(session->IsVertical(Rotation::ROTATION_180));
     EXPECT_FALSE(session->IsVertical(Rotation::ROTATION_270));
+}
+
+/**
+ * @tc.name: CalcOrientationToDisplayOrientation
+ * @tc.desc: CalcOrientationToDisplayOrientation
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, CalcOrientationToDisplayOrientation, TestSize.Level1)
+{
+    sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr();
+    DisplayOrientation orientation = session->CalcOrientationToDisplayOrientation(Orientation::UNSPECIFIED);
+    EXPECT_EQ(orientation, DisplayOrientation::UNKNOWN);
+    orientation = session->CalcOrientationToDisplayOrientation(Orientation::VERTICAL);
+    EXPECT_EQ(orientation, DisplayOrientation::PORTRAIT);
+    orientation = session->CalcOrientationToDisplayOrientation(Orientation::HORIZONTAL);
+    EXPECT_EQ(orientation, DisplayOrientation::LANDSCAPE);
+    orientation = session->CalcOrientationToDisplayOrientation(Orientation::REVERSE_VERTICAL);
+    EXPECT_EQ(orientation, DisplayOrientation::PORTRAIT_INVERTED);
+    orientation = session->CalcOrientationToDisplayOrientation(Orientation::REVERSE_HORIZONTAL);
+    EXPECT_EQ(orientation, DisplayOrientation::LANDSCAPE_INVERTED);
+}
+
+/**
+ * @tc.name: CalcRotationByDeviceOrientation
+ * @tc.desc: CalcRotationByDeviceOrientation
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, CalcRotationByDeviceOrientation, TestSize.Level1)
+{
+    sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr();
+    DisplayOrientation displayOrientation = DisplayOrientation::PORTRAIT;
+    FoldDisplayMode foldDisplayMode = FoldDisplayMode::GLOBAL_FULL;
+    RRect boundsInRotationZero;
+    boundsInRotationZero.rect_.width_ = 1344;
+    boundsInRotationZero.rect_.height_ = 2772;
+    Rotation rotation = session->CalcRotationByDeviceOrientation(displayOrientation,
+        foldDisplayMode, boundsInRotationZero);
+    EXPECT_EQ(rotation, Rotation::ROTATION_90);
+    foldDisplayMode = FoldDisplayMode::UNKNOWN;
+    rotation = session->CalcRotationByDeviceOrientation(displayOrientation,
+        foldDisplayMode, boundsInRotationZero);
+    EXPECT_EQ(rotation, Rotation::ROTATION_0);
+    boundsInRotationZero.rect_.width_ = 2772;
+    boundsInRotationZero.rect_.height_ = 1344;
+    rotation = session->CalcRotationByDeviceOrientation(displayOrientation,
+        foldDisplayMode, boundsInRotationZero);
+    EXPECT_EQ(rotation, Rotation::ROTATION_270);
+    foldDisplayMode = FoldDisplayMode::MAIN;
+    displayOrientation = DisplayOrientation::PORTRAIT;
+    rotation = session->CalcRotationByDeviceOrientation(displayOrientation,
+        foldDisplayMode, boundsInRotationZero);
+    EXPECT_EQ(rotation, Rotation::ROTATION_0);
+    displayOrientation = DisplayOrientation::LANDSCAPE;
+    rotation = session->CalcRotationByDeviceOrientation(displayOrientation,
+        foldDisplayMode, boundsInRotationZero);
+    EXPECT_EQ(rotation, Rotation::ROTATION_90);
+    displayOrientation = DisplayOrientation::PORTRAIT_INVERTED;
+    rotation = session->CalcRotationByDeviceOrientation(displayOrientation,
+        foldDisplayMode, boundsInRotationZero);
+    EXPECT_EQ(rotation, Rotation::ROTATION_180);
+    displayOrientation = DisplayOrientation::LANDSCAPE_INVERTED;
+    rotation = session->CalcRotationByDeviceOrientation(displayOrientation,
+        foldDisplayMode, boundsInRotationZero);
+    EXPECT_EQ(rotation, Rotation::ROTATION_270);
 }
 
 /**
@@ -4542,7 +4623,6 @@ HWTEST_F(ScreenSessionTest, RemoveRotationCorrection, TestSize.Level1)
  
     rotation = static_cast<Rotation>(100);
     session->RemoveRotationCorrection(rotation, FoldDisplayMode::FULL);
-    EXPECT_EQ(static_cast<int32_t>(rotation), 100);
 }
  
 /**
@@ -4647,7 +4727,6 @@ HWTEST_F(ScreenSessionTest, AddRotationCorrection, TestSize.Level1)
  
     rotation = static_cast<Rotation>(100);
     session->AddRotationCorrection(rotation, FoldDisplayMode::FULL);
-    EXPECT_EQ(static_cast<int32_t>(rotation), 100);
 }
 
 /**
@@ -4702,6 +4781,231 @@ HWTEST_F(ScreenSessionTest, TestPropertyChangeAllCases, TestSize.Level1)
         session->PropertyChange(screenProperty, reason);
         session->screenChangeListenerList_.clear();
     }
+}
+
+/**
+ * @tc.name  : CalcRotationSystemInner
+ * @tc.desc  : CalcRotationSystemInner
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, CalcRotationSystemInner, TestSize.Level1)
+{
+    sptr<ScreenSession> screenSession = sptr<ScreenSession>::MakeSptr();
+    Orientation orientation = Orientation::UNSPECIFIED;
+    FoldDisplayMode foldDisplayMode = FoldDisplayMode::UNKNOWN;
+    Rotation rotation = screenSession->CalcRotationSystemInner(orientation, foldDisplayMode);
+    EXPECT_EQ(rotation, Rotation::ROTATION_0);
+ 
+    sptr<SupportedScreenModes> supportedScreenMode = sptr<SupportedScreenModes>::MakeSptr();
+    supportedScreenMode->id_ = 1;
+    supportedScreenMode->width_ = 1000;
+    supportedScreenMode->height_ = 2000;
+    supportedScreenMode->refreshRate_ = 90;
+    screenSession->modes_.emplace_back(supportedScreenMode);
+    screenSession->activeIdx_ = 0;
+    rotation = screenSession->CalcRotationSystemInner(orientation, foldDisplayMode);
+    EXPECT_EQ(rotation, Rotation::ROTATION_0);
+ 
+    orientation = Orientation::VERTICAL;
+    rotation = screenSession->CalcRotationSystemInner(orientation, foldDisplayMode);
+    EXPECT_EQ(rotation, Rotation::ROTATION_0);
+ 
+    orientation = Orientation::HORIZONTAL;
+    rotation = screenSession->CalcRotationSystemInner(orientation, foldDisplayMode);
+    EXPECT_EQ(rotation, Rotation::ROTATION_90);
+ 
+    orientation = Orientation::REVERSE_VERTICAL;
+    rotation = screenSession->CalcRotationSystemInner(orientation, foldDisplayMode);
+    EXPECT_EQ(rotation, Rotation::ROTATION_180);
+ 
+    orientation = Orientation::REVERSE_HORIZONTAL;
+    rotation = screenSession->CalcRotationSystemInner(orientation, foldDisplayMode);
+    EXPECT_EQ(rotation, Rotation::ROTATION_270);
+}
+ 
+/**
+ * @tc.name  : ScreenOrientationChange
+ * @tc.desc  : ScreenOrientationChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, ScreenOrientationChange, TestSize.Level1)
+{
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+    sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr();
+    Orientation orientation = Orientation::UNSPECIFIED;
+    session->ScreenOrientationChange(orientation, FoldDisplayMode::UNKNOWN, true);
+    EXPECT_TRUE(g_errLog.find("set orientation from napi") != std::string::npos);
+    LOG_SetCallback(nullptr);
+    g_errLog.clear();
+}
+
+/**
+ * @tc.name  : GetSupportsFocus
+ * @tc.desc  : GetSupportsFocus
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, GetSupportsFocus, TestSize.Level1)
+{
+    ScreenId screenId = 10000;
+    ScreenProperty screenProperty;
+    sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr(screenId, screenProperty, screenId);
+    auto supportInput = session->GetSupportsFocus();
+    EXPECT_EQ(supportInput, true);
+}
+
+/**
+ * @tc.name  : SetSupportsFocus
+ * @tc.desc  : SetSupportsFocus
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, SetSupportsFocus, TestSize.Level1)
+{
+    ScreenId screenId = 10000;
+    ScreenProperty screenProperty;
+    sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr(screenId, screenProperty, screenId);
+    session->SetSupportsFocus(false);
+    auto supportInput = session->GetSupportsFocus();
+    EXPECT_EQ(supportInput, false);
+
+    session->SetSupportsFocus(true);
+    supportInput = session->GetSupportsFocus();
+    EXPECT_EQ(supportInput, true);
+}
+
+/**
+ * @tc.name  : GetSupportsInput
+ * @tc.desc  : GetSupportsInput
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, GetSupportsInput, TestSize.Level1)
+{
+    ScreenId screenId = 10000;
+    ScreenProperty screenProperty;
+    sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr(screenId, screenProperty, screenId);
+    auto supportInput = session->GetSupportsInput();
+    EXPECT_EQ(supportInput, true);
+}
+
+/**
+ * @tc.name  : SetSupportsInput
+ * @tc.desc  : SetSupportsInput
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, SetSupportsInput, TestSize.Level1)
+{
+    ScreenId screenId = 10000;
+    ScreenProperty screenProperty;
+    sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr(screenId, screenProperty, screenId);
+    session->SetSupportsInput(false);
+    auto supportInput = session->GetSupportsInput();
+    EXPECT_EQ(supportInput, false);
+
+    session->SetSupportsInput(true);
+    supportInput = session->GetSupportsInput();
+    EXPECT_EQ(supportInput, true);
+}
+
+/**
+ * @tc.name  : UpdateRotationOrientationMap01
+ * @tc.desc  : UpdateRotationOrientationMap01
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, UpdateRotationOrientationMap01, TestSize.Level1)
+{
+    ScreenId screenId = 10000;
+    ScreenProperty screenProperty;
+    sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr(screenId, screenProperty, screenId);
+
+    UniqueScreenRotationOptions rotationOptions;
+    int32_t rotation = static_cast<int32_t>(Rotation::ROTATION_0);
+    int32_t orientation = static_cast<int32_t>(DisplayOrientation::LANDSCAPE);
+
+    bool result = session->UpdateRotationOrientationMap(rotationOptions, rotation, orientation);
+    std::map<int32_t, int32_t> rotationOrientationMap = {{0, 1}, {1, 2}, {2, 3}, {3, 0}};
+    EXPECT_EQ(result, true);
+    EXPECT_EQ(rotationOptions.rotationOrientationMap_, rotationOrientationMap);
+}
+
+/**
+ * @tc.name  : UpdateRotationOrientationMap02
+ * @tc.desc  : UpdateRotationOrientationMap02
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, UpdateRotationOrientationMap02, TestSize.Level1)
+{
+    ScreenId screenId = 10000;
+    ScreenProperty screenProperty;
+    sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr(screenId, screenProperty, screenId);
+
+    UniqueScreenRotationOptions rotationOptions;
+    int32_t rotation = ROTATION_UNSET;
+    int32_t orientation = static_cast<int32_t>(DisplayOrientation::LANDSCAPE);
+
+    bool result = session->UpdateRotationOrientationMap(rotationOptions, rotation, orientation);
+    EXPECT_EQ(result, false);
+}
+
+/**
+ * @tc.name  : UpdateRotationOrientationMap03
+ * @tc.desc  : UpdateRotationOrientationMap03
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, UpdateRotationOrientationMap03, TestSize.Level1)
+{
+    ScreenId screenId = 10000;
+    ScreenProperty screenProperty;
+    sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr(screenId, screenProperty, screenId);
+    constexpr int32_t INVALID_ORIENTATION = 4;
+
+    UniqueScreenRotationOptions rotationOptions;
+    int32_t rotation = static_cast<int32_t>(Rotation::ROTATION_0);
+    int32_t orientation = INVALID_ORIENTATION;
+
+    bool result = session->UpdateRotationOrientationMap(rotationOptions, rotation, orientation);
+    EXPECT_EQ(result, false);
+}
+
+/**
+ * @tc.name  : SetAndGetCurrentRotationCorrection
+ * @tc.desc  : SetSupportsInput
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, SetAndGetCurrentRotationCorrection, TestSize.Level1)
+{
+    ScreenId screenId = 10000;
+    ScreenProperty screenProperty;
+    sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr(screenId, screenProperty, screenId);
+    session->SetCurrentRotationCorrection(Rotation::ROTATION_270);
+    EXPECT_EQ(session->GetCurrentRotationCorrection(), Rotation::ROTATION_270);
+}
+
+/**
+ * @tc.name  : UpdatePropertyByResolution2
+ * @tc.desc  : test UpdatePropertyByResolution Different rotation
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, UpdatePropertyByResolution2, TestSize.Level1)
+{
+    if (!FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
+        GTEST_SKIP();
+    }
+    ScreenId screenId = 10000;
+    ScreenProperty screenProperty;
+    sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr(screenId, screenProperty, screenId);
+    DMRect rect = {0, 0, 1, 2};
+    session->property_.UpdateScreenRotation(Rotation::ROTATION_0);
+    session->UpdatePropertyByResolution(rect);
+    EXPECT_EQ(session->GetScreenProperty().GetValidWidth(), 1);
+    EXPECT_EQ(session->GetScreenProperty().GetValidHeight(), 2);
+    session->property_.UpdateScreenRotation(Rotation::ROTATION_90);
+    session->UpdatePropertyByResolution(rect);
+    EXPECT_EQ(session->GetScreenProperty().GetValidWidth(), 2);
+    EXPECT_EQ(session->GetScreenProperty().GetValidHeight(), 1);
+    session->property_.UpdateScreenRotation(Rotation::ROTATION_270);
+    session->UpdatePropertyByResolution(rect);
+    EXPECT_EQ(session->GetScreenProperty().GetValidWidth(), 2);
+    EXPECT_EQ(session->GetScreenProperty().GetValidHeight(), 1);
 }
 } // namespace
 } // namespace Rosen

@@ -23,6 +23,11 @@
 #include "refbase.h"
  
 namespace OHOS::Rosen {
+
+static const uint32_t PIXMAP_VECTOR_ONLY_SDR_SIZE = 1;
+static const uint32_t PIXMAP_VECTOR_SIZE = 2;
+static const uint32_t HDR_PIXMAP = 1;
+
 ani_status ScreenshotAniUtils::GetStdString(ani_env* env, ani_string ani_str, std::string& result)
 {
     ani_size strSize;
@@ -47,6 +52,68 @@ ani_object ScreenshotAniUtils::CreateAniUndefined(ani_env* env)
     ani_ref aniRef;
     env->GetUndefined(&aniRef);
     return static_cast<ani_object>(aniRef);
+}
+
+ani_object ScreenshotAniUtils::CreateRectObject(ani_env* env)
+{
+    ani_class aniClass{};
+    ani_status status = env->FindClass("@ohos.screenshot.screenshot.RectImpl", &aniClass);
+    if (status != ANI_OK) {
+        TLOGE(WmsLogTag::DMS, "[ANI] class not found, status:%{public}d", static_cast<int32_t>(status));
+        return nullptr;
+    }
+    ani_method aniCtor;
+    auto ret = env->Class_FindMethod(aniClass, "<ctor>", ":", &aniCtor);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DMS, "[ANI] Class_FindMethod failed");
+        return nullptr;
+    }
+    ani_object rectObj;
+    status = env->Object_New(aniClass, aniCtor, &rectObj);
+    if (status != ANI_OK) {
+        TLOGE(WmsLogTag::DMS, "[ANI] Object_New failed");
+        return nullptr;
+    }
+    return rectObj;
+}
+
+void ScreenshotAniUtils::ConvertRect(ani_env* env, Media::Rect rect, ani_object rectObj)
+{
+    TLOGI(WmsLogTag::DMS, "[ANI] rect area info: %{public}d, %{public}d, %{public}u, %{public}u",
+        rect.left, rect.width, rect.top, rect.height);
+    env->Object_SetFieldByName_Long(rectObj, "<property>left", rect.left);
+    env->Object_SetFieldByName_Long(rectObj, "<property>top", rect.top);
+    env->Object_SetFieldByName_Long(rectObj, "<property>width", rect.width);
+    env->Object_SetFieldByName_Long(rectObj, "<property>height", rect.height);
+}
+ 
+ani_object ScreenshotAniUtils::CreateScreenshotPickInfo(ani_env* env, std::unique_ptr<Param>& param)
+{
+    ani_class aniClass{};
+    ani_status status = env->FindClass("@ohos.screenshot.screenshot.PickInfoImpl", &aniClass);
+    if (status != ANI_OK) {
+        TLOGE(WmsLogTag::DMS, "[ANI] class not found, status:%{public}d", static_cast<int32_t>(status));
+        return nullptr;
+    }
+    ani_method aniCtor;
+    auto ret = env->Class_FindMethod(aniClass, "<ctor>", ":", &aniCtor);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DMS, "[ANI] Class_FindMethod failed");
+        return nullptr;
+    }
+    ani_object pickInfoObj;
+    status = env->Object_New(aniClass, aniCtor, &pickInfoObj);
+    if (status != ANI_OK) {
+        TLOGE(WmsLogTag::DMS, "[ANI] Object_New failed");
+        return nullptr;
+    }
+    ani_object rectObj = ScreenshotAniUtils::CreateRectObject(env);
+    ScreenshotAniUtils::ConvertRect(env, param->imageRect, rectObj);
+    env->Object_SetFieldByName_Ref(pickInfoObj, "<property>pickRect", static_cast<ani_ref>(rectObj));
+ 
+    auto nativePixelMap = Media::PixelMapTaiheAni::CreateEtsPixelMap(env, param->image);
+    env->Object_SetFieldByName_Ref(pickInfoObj, "<property>pixelMap", static_cast<ani_ref>(nativePixelMap));
+    return pickInfoObj;
 }
  
 ani_status ScreenshotAniUtils::GetAniString(ani_env* env, const std::string& str, ani_string* result)
@@ -134,6 +201,69 @@ ani_status ScreenshotAniUtils::GetScreenshotParam(ani_env* env, const std::uniqu
         TLOGE(WmsLogTag::DMS, "[ANI] get screenshot rect failed");
         return ret;
     }
+    return ANI_OK;
+}
+
+ani_object ScreenshotAniUtils::CreateArrayPixelMap(
+    ani_env* env, std::vector<std::shared_ptr<Media::PixelMap>> imageVec)
+{
+    TLOGI(WmsLogTag::DMS, "[ANI] begin");
+    ani_class cls;
+    if (env->FindClass("L@ohos/multimedia/image/image/PixelMap;", &cls) != ANI_OK) {
+        TLOGE(WmsLogTag::DMS, "[ANI] class not found");
+        return nullptr;
+    }
+    ani_size arrayLength = static_cast<ani_size>(PIXMAP_VECTOR_ONLY_SDR_SIZE);
+    if (imageVec[HDR_PIXMAP] != nullptr) {
+        arrayLength = static_cast<ani_size>(PIXMAP_VECTOR_SIZE);
+    }
+    ani_array_ref pixelMapArray = nullptr;
+    if (env->Array_New_Ref(cls, arrayLength, ScreenshotAniUtils::CreateAniUndefined(env), &pixelMapArray) != ANI_OK) {
+        TLOGE(WmsLogTag::DMS, "[ANI] create array failed");
+        return nullptr;
+    }
+    for (size_t i = 0; i < arrayLength; i++) {
+        auto nativePixelMap = Media::PixelMapTaiheAni::CreateEtsPixelMap(env, imageVec[i]);
+        if (nativePixelMap == nullptr) {
+            TLOGE(WmsLogTag::DMS, "[ANI] Create native pixelmap is nullptr!");
+            return nullptr;
+        }
+        if (env->Array_Set_Ref(pixelMapArray, i, nativePixelMap) != ANI_OK) {
+            TLOGE(WmsLogTag::DMS, "[ANI] create pixelMapArray failed!");
+            return nullptr;
+        }
+    }
+    return pixelMapArray;
+}
+ 
+ani_status ScreenshotAniUtils::GetHdrScreenshotParam(ani_env* env, const std::unique_ptr<HdrParam>& param,
+    ani_object options)
+{
+    TLOGI(WmsLogTag::DMS, "[ANI] begin");
+    if (param == nullptr) {
+        TLOGI(WmsLogTag::DMS, "[ANI] null param");
+        return ANI_INVALID_ARGS;
+    }
+    ani_long displayId = 0;
+    ani_status ret = ReadOptionalLongField(env, options, "displayId", displayId);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DMS, "[ANI] get displayId failed");
+        return ret;
+    }
+    param->option.displayId = static_cast<DisplayId>(displayId);
+ 
+    ret = ReadOptionalBoolField(env, options, "isNotificationNeeded", param->option.isNeedNotify);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DMS, "[ANI] get isNotificationNeeded failed");
+        return ret;
+    }
+ 
+    ret = ReadOptionalBoolField(env, options, "isCaptureFullOfScreen", param->option.isCaptureFullOfScreen);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DMS, "[ANI] get isCaptureFullOfScreen failed");
+        return ret;
+    }
+ 
     return ANI_OK;
 }
 
