@@ -403,21 +403,33 @@ WSRect MoveDragController::GetFullScreenToFloatingRect(const WSRect& originalRec
     return targetRect;
 }
 
-bool MoveDragController::ConsumeMoveEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
+bool MoveDragController::IsValidMoveEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
 {
     RETURN_IF_NULL(pointerEvent, false);
+
+    // Reject events if the window is currently being resized.
     if (GetStartDragFlag()) {
-        TLOGI(WmsLogTag::WMS_LAYOUT, "the window is being resized");
+        TLOGI(WmsLogTag::WMS_LAYOUT, "Invalid event: window is being resized");
         return false;
     }
 
+    // Ensure the event corresponds to the initial pointer used for moving.
     if (!IsMatchingStartPointer(pointerEvent, moveDragProperty_.pointerId_, moveDragProperty_.pointerType_)) {
-        TLOGW(WmsLogTag::WMS_LAYOUT, "Ignoring pointer event, pointer ID or type mismatch");
+        TLOGW(WmsLogTag::WMS_LAYOUT, "Invalid event: pointer ID/type mismatch");
         return false;
     }
 
-    if (IsInvalidMouseEvent(pointerEvent) && !GetStartMoveFlag()) {
-        TLOGD(WmsLogTag::WMS_LAYOUT, "invalid pointerEvent id:%{public}d", persistentId_);
+    // For a new move operation, ignore invalid mouse events
+    if (!GetStartMoveFlag() && IsInvalidMouseEvent(pointerEvent)) {
+        TLOGD(WmsLogTag::WMS_LAYOUT, "Invalid event: invalid pointer event, windowId: %{public}d", persistentId_);
+        return false;
+    }
+    return true;
+}
+
+bool MoveDragController::ConsumeMoveEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
+{
+    if (!IsValidMoveEvent(pointerEvent)) {
         return false;
     }
 
@@ -430,8 +442,8 @@ bool MoveDragController::ConsumeMoveEvent(const std::shared_ptr<MMI::PointerEven
             TLOGD(WmsLogTag::WMS_LAYOUT, "Move event hasPointDown");
             hasPointDown_ = true;
         } else if (action == MMI::PointerEvent::POINTER_ACTION_UP ||
-            action == MMI::PointerEvent::POINTER_ACTION_BUTTON_UP ||
-            action == MMI::PointerEvent::POINTER_ACTION_CANCEL) {
+                   action == MMI::PointerEvent::POINTER_ACTION_BUTTON_UP ||
+                   action == MMI::PointerEvent::POINTER_ACTION_CANCEL) {
             TLOGD(WmsLogTag::WMS_LAYOUT, "Reset hasPointDown_ when point up or cancel");
             hasPointDown_ = false;
         }
@@ -490,7 +502,7 @@ bool MoveDragController::ConsumeMoveEvent(const std::shared_ptr<MMI::PointerEven
     if (moveDragProperty_.isEmpty()) {
         InitializeMoveDragPropertyNotValid(pointerEvent, originalRect);
         return ret;
-    };
+    }
 
     auto state = UpdateTargetRectOnMoveEvent(pointerEvent);
     ModifyWindowCoordinatesWhenMoveEnd(pointerEvent);
@@ -622,7 +634,7 @@ bool MoveDragController::IsValidDragEvent(const std::shared_ptr<MMI::PointerEven
 
     // Reject events if the window is currently being moved.
     if (GetStartMoveFlag()) {
-        TLOGD(WmsLogTag::WMS_LAYOUT, "Ignoring drag event: window is being moved");
+        TLOGD(WmsLogTag::WMS_LAYOUT, "Invalid event: window is being moved");
         return false;
     }
 
@@ -631,14 +643,14 @@ bool MoveDragController::IsValidDragEvent(const std::shared_ptr<MMI::PointerEven
     if (!GetStartDragFlag() &&
         action != MMI::PointerEvent::POINTER_ACTION_DOWN &&
         action != MMI::PointerEvent::POINTER_ACTION_BUTTON_DOWN) {
-        TLOGD(WmsLogTag::WMS_LAYOUT, "Ignoring drag event: invalid start action");
+        TLOGD(WmsLogTag::WMS_LAYOUT, "Invalid event: invalid start action");
         return false;
     }
 
     // For an ongoing drag, ensure pointer ID and type remain consistent.
     if (GetStartDragFlag() &&
         !IsMatchingStartPointer(pointerEvent, moveDragProperty_.pointerId_, moveDragProperty_.pointerType_)) {
-        TLOGW(WmsLogTag::WMS_LAYOUT, "Ignoring drag event: pointer ID/type mismatch");
+        TLOGW(WmsLogTag::WMS_LAYOUT, "Invalid event: pointer ID/type mismatch");
         return false;
     }
     return true;
@@ -654,19 +666,19 @@ bool MoveDragController::ConsumeDragEvent(const std::shared_ptr<MMI::PointerEven
     switch (action) {
         case MMI::PointerEvent::POINTER_ACTION_BUTTON_DOWN:
         case MMI::PointerEvent::POINTER_ACTION_DOWN:
-            return HandleDragStartEvent(pointerEvent);
+            return HandleDragStart(pointerEvent);
         case MMI::PointerEvent::POINTER_ACTION_MOVE:
-            return HandleDraggingEvent(pointerEvent);
+            return HandleDragging(pointerEvent);
         case MMI::PointerEvent::POINTER_ACTION_UP:
         case MMI::PointerEvent::POINTER_ACTION_BUTTON_UP:
         case MMI::PointerEvent::POINTER_ACTION_CANCEL:
-            return HandleDragEndEvent(pointerEvent);
+            return HandleDragEnd(pointerEvent);
         default:
             return false;
     }
 }
 
-bool MoveDragController::HandleDragStartEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
+bool MoveDragController::HandleDragStart(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
 {
     if (!EventDownInit(pointerEvent)) {
         return false;
@@ -685,7 +697,7 @@ bool MoveDragController::HandleDragStartEvent(const std::shared_ptr<MMI::Pointer
     return true;
 }
 
-bool MoveDragController::HandleDraggingEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
+bool MoveDragController::HandleDragging(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
 {
     if (moveDragIsInterrupted_) {
         MoveDragInterrupted();
@@ -697,7 +709,7 @@ bool MoveDragController::HandleDraggingEvent(const std::shared_ptr<MMI::PointerE
     return true;
 }
 
-bool MoveDragController::HandleDragEndEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
+bool MoveDragController::HandleDragEnd(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
 {
     if (!hasPointDown_) {
         return true;
