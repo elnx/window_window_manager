@@ -2002,6 +2002,48 @@ HWTEST_F(SceneSessionTest6, TestIsCrossDisplayDragSupported, TestSize.Level1)
     session->GetSessionProperty()->SetWindowType(WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT);
     EXPECT_TRUE(session->IsCrossDisplayDragSupported());
 }
+
+/**
+ * @tc.name: TestRequestMoveResampleOnNextVsync
+ * @tc.desc: Covers all branches of RequestMoveResampleOnNextVsync
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, TestRequestMoveResampleOnNextVsync, TestSize.Level1)
+{
+    SessionInfo info;
+    auto session = sptr<SceneSession>::MakeSptr(info, nullptr);
+    session->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(session));
+
+    // Force PostTask to execute immediately
+    session->handler_ = nullptr;
+
+    bool called = false;
+    session->requestNextVsyncFunc_ = [&](auto cb) {
+        cb->onCallback(100000, 0);
+        called = true;
+    };
+
+    // Case 1: Normal call → should run callback
+    session->canRequestMoveResampleVsync_ = true;
+    session->moveDragController_->isStartMove_ = false;
+    session->RequestMoveResampleOnNextVsync(true, true);
+    EXPECT_TRUE(called);
+
+    called = false;
+    session->canRequestMoveResampleVsync_ = true;
+    session->moveDragController_->isStartMove_ = true;
+    session->RequestMoveResampleOnNextVsync(true, true);
+    EXPECT_TRUE(called);
+
+
+    // Case 2: Multiple requests before next vsync → ignored
+    called = false;
+    session->canRequestMoveResampleVsync_ = true;
+    session->requestNextVsyncFunc_ = [&](auto cb) {};
+    session->RequestMoveResampleOnNextVsync(false, false);
+    session->RequestMoveResampleOnNextVsync(false, false);
+    EXPECT_FALSE(called);
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS

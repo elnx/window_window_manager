@@ -2398,6 +2398,43 @@ HWTEST_F(SceneSessionTest, GetGlobalOrWinRect, Function | SmallTest | Level2)
     EXPECT_EQ(2, rect.posX_);
     EXPECT_EQ(2, rect.posY_);
 }
+
+/**
+ * @tc.name: GetWindowLimits
+ * @tc.desc: Verify GetWindowLimits handles null property and valid property
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest, GetWindowLimits, TestSize.Level1)
+{
+    SessionInfo info;
+    auto sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+
+    // Case 1: property_ is null → return default WindowLimits()
+    {
+        sceneSession->property_ = nullptr;
+        WindowLimits limits = sceneSession->GetWindowLimits();
+
+        EXPECT_EQ(limits.maxWidth_, static_cast<uint32_t>(INT32_MAX));
+        EXPECT_EQ(limits.maxHeight_, static_cast<uint32_t>(INT32_MAX));
+        EXPECT_EQ(limits.minWidth_, 1);
+        EXPECT_EQ(limits.minHeight_, 1);
+    }
+
+    // Case 2: property_ valid → return property->limits_
+    {
+        auto property = sptr<WindowSessionProperty>::MakeSptr();
+        WindowLimits expectedLimits(800, 600, 200, 100, 0.0, 0.0);
+
+        property->SetWindowLimits(expectedLimits);
+        sceneSession->property_ = property;
+        WindowLimits limits = sceneSession->GetWindowLimits();
+
+        EXPECT_EQ(limits.maxWidth_, 800);
+        EXPECT_EQ(limits.maxHeight_, 600);
+        EXPECT_EQ(limits.minWidth_, 200);
+        EXPECT_EQ(limits.minHeight_, 100);
+    }
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS
