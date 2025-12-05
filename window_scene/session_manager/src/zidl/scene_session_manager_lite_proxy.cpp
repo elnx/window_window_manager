@@ -997,8 +997,8 @@ void SceneSessionManagerLiteProxy::GetFocusWindowInfo(FocusChangeInfo& focusInfo
     }
 }
 
-void SceneSessionManagerLiteProxy::GetAllDisplayGroupInfo(
-    std::unordered_map<DisplayId, DisplayGroupId>& displayIdToGroupIdMap,
+void SceneSessionManagerLiteProxy::GetAllGroupInfo(
+    std::unordered_map<DisplayId, DisplayGroupId>& displayId2GroupIdMap,
     std::vector<sptr<FocusChangeInfo>>& allFocusInfoList)
 {
     TLOGD(WmsLogTag::WMS_FOCUS, "request on lite proxy");
@@ -1039,9 +1039,9 @@ void SceneSessionManagerLiteProxy::GetAllDisplayGroupInfo(
             TLOGE(WmsLogTag::WMS_FOCUS, "Failed to read displayGroupId");
             return;
         }
-        displayIdToGroupIdMap[displayId] = displayGroupId;
+        displayId2GroupIdMap[displayId] = displayGroupId;
     }
-    if (displayIdToGroupIdMap.empty() || allFocusInfoList.empty()) {
+    if (displayId2GroupIdMap.empty() || allFocusInfoList.empty()) {
         TLOGE(WmsLogTag::WMS_FOCUS, "ipc reply is empty");
         return;
     }

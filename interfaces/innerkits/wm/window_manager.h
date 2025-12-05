@@ -131,11 +131,11 @@ public:
 };
 
 /**
- * @class IAllDisplayGroupInfoChangedListener
+ * @class IAllGroupInfoChangedListener
  * 
  * @brief Listener to observe display added and removed.
  */
-class IAllDisplayGroupInfoChangedListener : virtual public RefBase {
+class IAllGroupInfoChangedListener : virtual public RefBase {
 public:
     /**
      * @brief Notify caller when a display is connected or disconnected.
