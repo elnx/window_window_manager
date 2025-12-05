@@ -63,6 +63,10 @@ double OneEuroFilter::Filter(int64_t curTimeUs, double curValue)
 
 double OneEuroFilter::Alpha(double cutoff, double dt) const
 {
+    constexpr double MIN_VAL = 1e-6;
+    cutoff = std::max(cutoff, MIN_VAL);
+    dt = std::max(dt, MIN_VAL);
+
     const double tau = 1.0 / (2.0 * M_PI * cutoff);
     return 1.0 / (1.0 + tau / dt);
 }
