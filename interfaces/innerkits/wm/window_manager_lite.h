@@ -70,7 +70,7 @@ public:
 
     /**
      * @brief Unregister all display group info changed listener.
-     * 
+     *
      * @param listener IAllGroupInfoChangedListener.
      * @return WM_OK means unregister success, others mean unregister failure.
      */
