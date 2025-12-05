@@ -897,10 +897,6 @@ public:
     void RegisterAppHookWindowInfoFunc(GetHookWindowInfoFunc&& func);
     WMError GetAppHookWindowInfoFromServer(HookWindowInfo& hookWindowInfo) override;
     void SetFindScenePanelRsNodeByZOrderFunc(FindScenePanelRsNodeByZOrderFunc&& func);
-    WindowLimits GetWindowLimits() const;
-    WSRect GetGlobalOrWinRect();
-    void OnMoveDragCallback(SizeChangeReason reason,
-                            TargetRectUpdateState state = TargetRectUpdateState::UPDATED_DIRECTLY);
 
     /*
      * Gesture Back
@@ -1098,8 +1094,11 @@ protected:
      * Window Layout
      */
     NotifyDefaultDensityEnabledFunc onDefaultDensityEnabledFunc_;
+
+    friend class MoveDragController;
     sptr<MoveDragController> moveDragController_ = nullptr;
     std::atomic<bool> canRequestMoveResampleVsync_ = true;
+
     std::mutex displayIdSetDuringMoveToMutex_;
     std::set<uint64_t> displayIdSetDuringMoveTo_;
     NotifyFollowParentRectFunc followParentRectFunc_ = nullptr;
@@ -1224,6 +1223,8 @@ private:
      * Move Drag
      */
     virtual void HandleMoveDragSurfaceNode(SizeChangeReason reason);
+    void OnMoveDragCallback(SizeChangeReason reason,
+                            TargetRectUpdateState state = TargetRectUpdateState::UPDATED_DIRECTLY);
     bool DragResizeWhenEndFilter(SizeChangeReason reason);
     void HandleMoveDragEvent(SizeChangeReason reason);
     bool IsDragResizeScale(SizeChangeReason reason);
@@ -1428,6 +1429,8 @@ private:
     virtual void AddSurfaceNodeToScreen(DisplayId draggingOrMovingParentDisplayId) {}
     virtual void RemoveSurfaceNodeFromScreen() {}
     void SetParentRect();
+    WSRect GetGlobalOrWinRect();
+    WindowLimits GetWindowLimits() const;
 
     /*
      * Window Decor

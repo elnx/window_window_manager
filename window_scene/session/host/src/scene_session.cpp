@@ -931,6 +931,17 @@ WSRect SceneSession::GetGlobalOrWinRect()
     return GetSessionGlobalRect();
 }
 
+WindowLimits SceneSession::GetWindowLimits() const
+{
+    WindowLimits limits;
+    if (auto property = GetSessionProperty()) {
+        limits = property->GetWindowLimits();
+    } else {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to get window limits, property is null");
+    }
+    return limits;
+}
+
 void SceneSession::ApplySessionEventParam(SessionEvent event, const SessionEventParam& param)
 {
     switch (event) {
@@ -1727,17 +1738,6 @@ void SceneSession::SetSessionRectChangeCallback(const NotifySessionRectChangeFun
         }
         return WSError::WS_OK;
     }, __func__);
-}
-
-WindowLimits SceneSession::GetWindowLimits() const
-{
-    WindowLimits limits;
-    if (auto property = GetSessionProperty()) {
-        limits = property->GetWindowLimits();
-    } else {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to get window limits, property is null");
-    }
-    return limits;
 }
 
 void SceneSession::SetSessionWindowLimitsChangeCallback(const NotifySessionWindowLimitsChangeFunc& func)
@@ -3929,11 +3929,11 @@ void SceneSession::HandleMoveDragSurfaceBounds(
         RequestNextVsyncWhenDrag(globalRect, isGlobal, needFlush, needSetBoundsNextVsync);
     }
 
+    // NOTE: Intrusive modification, should be optimized.
     // Allow resample requests after drag start.
     if (reason == SizeChangeReason::DRAG_START) {
         canRequestMoveResampleVsync_ = true;
     }
-
     // Request resample on next vsync if needed.
     if (state == TargetRectUpdateState::RESAMPLE_REQUIRED) {
         RequestMoveResampleOnNextVsync(isGlobal, needFlush);
