@@ -3929,11 +3929,11 @@ void SceneSession::HandleMoveDragSurfaceBounds(
         RequestNextVsyncWhenDrag(globalRect, isGlobal, needFlush, needSetBoundsNextVsync);
     }
 
+    // NOTE: Intrusive modification, should be optimized.
     // Allow resample requests after drag start.
     if (reason == SizeChangeReason::DRAG_START) {
         canRequestMoveResampleVsync_ = true;
     }
-
     // Request resample on next vsync if needed.
     if (state == TargetRectUpdateState::RESAMPLE_REQUIRED) {
         RequestMoveResampleOnNextVsync(isGlobal, needFlush);
