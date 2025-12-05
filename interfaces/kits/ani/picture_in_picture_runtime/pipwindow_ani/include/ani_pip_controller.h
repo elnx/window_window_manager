@@ -32,7 +32,7 @@ public:
     ~AniPipController();
     static void Finalizer(ani_env* env, ani_long nativeObj);
     sptr<PiPWindowController> GetPiPWindowController() { 
-        if(pipController_ == nullptr){
+        if (pipController_ == nullptr) {
             TLOGI(WmsLogTag::WMS_PIP, "[ANI]pipController_ is null");
         } else {
             TLOGI(WmsLogTag::WMS_PIP, "[ANI]pipController_ is not null");

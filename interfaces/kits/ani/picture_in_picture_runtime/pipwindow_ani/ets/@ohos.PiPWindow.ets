@@ -13,27 +13,27 @@
  * limitations under the License.
  */
 
-import type { AsyncCallback, Callback} from '@ohos.base';
+// import type { AsyncCallback, Callback } from '@ohos.base';
+// import { FrameNode } from '@ohos.arkui.node';
+// import hilog from '@ohos.hilog';
 import { BusinessError } from '@ohos.base';
-import { NodeController, XComponentController} from '@ohos.arkui.component';
-import common from '@ohos.app.ability.common';
+import { XComponentController } from '@ohos.arkui.component';
 import { LocalStorage } from '@ohos.arkui.stateManagement';
-import { FrameNode, typeNode } from '@ohos.arkui.node';
-import hilog from '@ohos.hilog';
+import { typeNode, NodeController } from '@ohos.arkui.node';
+import common from '@ohos.app.ability.common';
 
 export type CallbackVoid<T> = (data: T) => void;
 export type CallbackState = (state: int) => void;
 export type OnCallback = CallbackVoid<typeNode.XComponent> | CallbackState;
 
-
 export namespace PiPWindow {
   static { loadLibrary('pipwindowani_kit.z') };
-  console.info('stateChange:' + curState + ' reason:' + reason);
+  console.info('[ani][ets]PiPWindow load pipwindowani_kit.z finish');
 
   export native function isPiPEnabled(): boolean;
 
   let nativeObj: long;
-  export function setNativeObj(nativeObject: long):void {
+  export function setNativeObj(nativeObject: long): void {
     nativeObj = nativeObject;
   }
   
@@ -42,47 +42,6 @@ export namespace PiPWindow {
     stopPiP(): Promise<void>;
   }
   
-  export native function pipControllerFinalizerCallback(nativeObj: long): void;
-  let pipControllerFinalizerRegister = new FinalizationRegistry<long>(pipControllerFinalizerCallback);
-
-  export class PiPControllerInternal implements PiPController {
-    private nativeObj: long;
-    public setNativeObj(nativeObject: long): void {
-      if (this.nativeObj) {
-        pipControllerFinalizerRegister.unregister(this);
-      }
-      pipControllerFinalizerRegister.register(this, nativeObj, this);
-      this.nativeObj = nativeObject;
-    }
-
-    public native startPiPNative(nativeObj: long): void;
-    public native stopPiPNative(nativeObj: long): void;
-
-    public startPiP(): Promise<void> {
-        return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
-            taskpool.execute((): void => {
-                this.startPiPNative(this.nativeObj);
-            }).then((ret: NullishType) :void => {
-                resolve(undefined);
-            }).catch((err: NullishType) :void => {
-                reject(err as BusinessError);
-            });
-        });
-    }
-
-    public stopPiP(): Promise<void> {
-        return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
-            taskpool.execute((): void => {
-                this.stopPiPNative(this.nativeObj);
-            }).then((ret: NullishType) :void => {
-                resolve(undefined);
-            }).catch((err: NullishType) :void => {
-                reject(err as BusinessError);
-            });
-        });
-    }
-  }
-
   export enum PiPTemplateType {
     VIDEO_PLAY,
     VIDEO_CALL,
@@ -114,6 +73,12 @@ export namespace PiPWindow {
   export enum VideoLiveControlGroup {
     VIDEO_PLAY_PAUSE = 401,
     MUTE_SWITCH = 402,
+  }
+
+  export interface PiPWindowSize {
+    width: int,
+    height: int,
+    scale: int
   }
 
   export interface PiPConfiguration {
@@ -154,14 +119,55 @@ export namespace PiPWindow {
         });
     });
   }
-}
+
+  export native function pipControllerFinalizerCallback(nativeObj: long): void;
+  let pipControllerFinalizerRegister = new FinalizationRegistry<long>(pipControllerFinalizerCallback);
+  export class PiPControllerInternal implements PiPController {
+    private nativeObj: long;
+    public setNativeObj(nativeObject: long): void {
+      if (this.nativeObj) {
+        pipControllerFinalizerRegister.unregister(this);
+      }
+      pipControllerFinalizerRegister.register(this, nativeObj, this);
+      this.nativeObj = nativeObject;
+    }
+
+    public native startPiPNative(nativeObj: long): void;
+    public native stopPiPNative(nativeObj: long): void;
+
+    public startPiP(): Promise<void> {
+        return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+            taskpool.execute((): void => {
+                this.startPiPNative(this.nativeObj);
+            }).then((ret: NullishType) :void => {
+                resolve(undefined);
+            }).catch((err: NullishType) :void => {
+                reject(err as BusinessError);
+            });
+        });
+    }
+
+    public stopPiP(): Promise<void> {
+        return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+            taskpool.execute((): void => {
+                this.stopPiPNative(this.nativeObj);
+            }).then((ret: NullishType) :void => {
+                resolve(undefined);
+            }).catch((err: NullishType) :void => {
+                reject(err as BusinessError);
+            });
+        });
+    }
+  }  // class PiPControllerInternal
+}  // namespace PiPWindow
 
 
 export namespace PiPManager {
   static { loadLibrary('pipwindowani_kit.z') };
+  console.info('[ani][ets]PiPManager load pipwindowani_kit.z finish');
 
   let nativeObj: long;
-  export function setNativeObj(nativeObject: long):void {
+  export function setNativeObj(nativeObject: long): void {
     nativeObj = nativeObject;
   }
 
@@ -200,4 +206,4 @@ export namespace PiPManager {
   export function off(type: string): void {
     return UnregisterCallback(nativeObj, type);
   }
-}
+}  // namespace PiPManager

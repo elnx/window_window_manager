@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
+ 
 #include "ani_pip_manager.h"
 #include <sstream>
 #include "window_manager_hilog.h"
@@ -323,9 +323,9 @@ void AniPipManager::OnUnregisterCallback(ani_env* env, ani_string type)
 
 ani_status OHOS::Rosen::ANI_Manager_Constructor(ani_vm *vm, uint32_t *result)
 {
+    TLOGI(WmsLogTag::WMS_PIP, "[ANI]start");
     ani_status ret;
     ani_env* env;
-    TLOGI(WmsLogTag::WMS_PIP, "[ANI]start");
     if ((ret = vm->GetEnv(ANI_VERSION_1, &env)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_PIP, "[ANI]GetEnv failed");
         return ANI_NOT_FOUND;
@@ -348,7 +348,7 @@ ani_status OHOS::Rosen::ANI_Manager_Constructor(ani_vm *vm, uint32_t *result)
 
     for (auto func : funcs) {
         if ((ret = env->Namespace_BindNativeFunctions(nsp, &func, 1u)) != ANI_OK) {
-            TLOGE(WmsLogTag::DEFAULT, "[ANI]bind namespace fail %{public}u, %{public}s, %{public}s",
+            TLOGE(WmsLogTag::WMS_PIP, "[ANI]bind namespace fail %{public}u, %{public}s, %{public}s",
                 ret, func.name, func.signature);
             return ANI_NOT_FOUND;
         }

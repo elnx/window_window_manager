@@ -1,10 +1,10 @@
 /*
- * Copyright (c) 2025-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- *     http://www.apache.org/licenses/LICENSE-2.0
+ * http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -12,14 +12,16 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+'use static'
 
 import {Entry, Text, Column, Row, Component, Button, ClickEvent, XComponentController, 
   Context, XComponentOptions, XComponentType, Builder, Stack, Color, XComponent, NodeContainer
-  } from '@ohos.arkui.component';
+} from '@ohos.arkui.component';
 import { State } from '@ohos.arkui.stateManagement';
 import { FrameNode, typeNode, NodeController } from '@ohos.arkui.node';
 import { UIContext } from '@ohos.arkui.UIContext';
 import { PiPManager } from './@ohos.PiPWindow'
+
 
 const TAG: string = '[ANI] PiPContent';
 const ABOUT_TO_STOP = 3;

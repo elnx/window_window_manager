@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
+ 
 #include <hitrace_meter.h>
 #include "ani_pip_window.h"
 #include "ani.h"
@@ -58,7 +58,7 @@ namespace {
 
 ani_status AniPiPWindow::Init(ani_env* env, ani_namespace nsp)
 {
-    TLOGI(WmsLogTag::WMS_PIP, "[ANI]AniPiPWindow Init");
+    TLOGI(WmsLogTag::WMS_PIP, "[ANI]start");
     if (env == nullptr) {
         TLOGE(WmsLogTag::WMS_PIP, "[ANI]null env");
         return ANI_ERROR;
@@ -72,7 +72,7 @@ ani_status AniPiPWindow::Init(ani_env* env, ani_namespace nsp)
     std::unique_ptr<AniPiPWindow> aniPiPWindow = std::make_unique<AniPiPWindow>();
     ret = env->Function_Call_Void(setObjFunc, aniPiPWindow.release());
     if (ret != ANI_OK) {
-        TLOGE(WmsLogTag::WMS_PIP, "[ANI]find setNativeObj func fail %{public}u", ret);
+        TLOGE(WmsLogTag::WMS_PIP, "[ANI]call setNativeObj func failed: %{public}u", ret);
         return ret;
     }
     return ret;
@@ -179,7 +179,7 @@ int32_t GetPiPOption(ani_env* env, ani_object optionObject, PipWindowOption& opt
         contextPtr = GetAbilityContext(env, aniContextPtr);
         auto context = static_cast<std::weak_ptr<AbilityRuntime::Context>*>(contextPtr);
         if (context == nullptr) {
-            TLOGE(WmsLogTag::DEFAULT, "[ANI]context is nullptr");
+            TLOGE(WmsLogTag::WMS_PIP, "[ANI]context is nullptr");
             return -1;
         }
     }
@@ -193,7 +193,7 @@ int32_t GetPiPOption(ani_env* env, ani_object optionObject, PipWindowOption& opt
         ani_string aniNavigationIdValue = reinterpret_cast<ani_string>(navigationIdValue);
         std::string navigationId;
         GetStdString(env, aniNavigationIdValue, navigationId);
-        TLOGI(WmsLogTag::DEFAULT, "[ANI]navigationId: %{public}s", navigationId.c_str());
+        TLOGI(WmsLogTag::WMS_PIP, "[ANI]navigationId: %{public}s", navigationId.c_str());
         option.SetNavigationId(navigationId);
     }
 
@@ -352,10 +352,12 @@ ani_ref AniPiPWindow::OnCreate(ani_env* env, ani_object configuration, ani_objec
 
 ani_boolean AniPiPWindow::IsPiPEnabledAni(ani_env* env)
 {
-    bool isPiPEnabled = true;
+    TLOGI(WmsLogTag::WMS_PIP, "[ANI]start");
+    bool isPiPEnabled = PiPWindowManager::IsSupportPiP();
     TLOGI(WmsLogTag::WMS_PIP, "[ANI]isPiPEnabled = %{public}u", isPiPEnabled);
     return static_cast<ani_boolean>(isPiPEnabled);
 }
+
 }  // namespace Rosen
 }  // namespace OHOS
 
@@ -367,7 +369,7 @@ ANI_EXPORT ani_status OHOS::Rosen::ANI_Constructor(ani_vm *vm, uint32_t *result)
     using namespace OHOS::Rosen;
     ani_status ret;
     ani_env* env;
-    TLOGI(WmsLogTag::WMS_PIP, "[ANI]ANI_Constructor");
+    TLOGI(WmsLogTag::WMS_PIP, "[ANI]start");
     if ((ret = vm->GetEnv(ANI_VERSION_1, &env)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_PIP, "[ANI]GetEnv failed");
         return ANI_NOT_FOUND;
@@ -387,7 +389,7 @@ ANI_EXPORT ani_status OHOS::Rosen::ANI_Constructor(ani_vm *vm, uint32_t *result)
 
     for (auto func : funcs) {
         if ((ret = env->Namespace_BindNativeFunctions(nsp, &func, 1u)) != ANI_OK) {
-            TLOGE(WmsLogTag::DEFAULT, "[ANI]bind namespace fail %{public}u, %{public}s, %{public}s",
+            TLOGE(WmsLogTag::WMS_PIP, "[ANI]bind namespace fail %{public}u, %{public}s, %{public}s",
                 ret, func.name, func.signature);
             return ANI_NOT_FOUND;
         }
@@ -399,5 +401,5 @@ ANI_EXPORT ani_status OHOS::Rosen::ANI_Constructor(ani_vm *vm, uint32_t *result)
     AniPiPWindow::Init(env, nsp);
     *result = ANI_VERSION_1;
     return ANI_OK;
-}
-}
+}  // ANI_Constructor
+}  // extern

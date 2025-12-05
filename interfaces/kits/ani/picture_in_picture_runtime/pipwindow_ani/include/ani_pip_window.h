@@ -12,7 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 #ifndef ANI_PIPWINDOW_H
 #define ANI_PIPWINDOW_H
 

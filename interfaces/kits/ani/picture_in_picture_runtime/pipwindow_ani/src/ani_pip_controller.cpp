@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+
 #include "ani_pip_controller.h"
 #include "ani_pip_utils.h"
 #include "pip_window_manager.h"
@@ -163,10 +164,11 @@ void AniPipController::OnstopPiPAni(ani_env* env)
 
 ani_status OHOS::Rosen::ANI_Controller_Constructor(ani_vm *vm, uint32_t *result)
 {
+    TLOGD(WmsLogTag::WMS_PIP, "[ANI]start");
     ani_status ret;
     ani_env* env;
     if ((ret = vm->GetEnv(ANI_VERSION_1, &env)) != ANI_OK) {
-        TLOGE(WmsLogTag::DEFAULT, "[ANI]null env");
+        TLOGE(WmsLogTag::WMS_PIP, "[ANI]null env");
         return ANI_NOT_FOUND;
     }
 
@@ -183,7 +185,7 @@ ani_status OHOS::Rosen::ANI_Controller_Constructor(ani_vm *vm, uint32_t *result)
 
     for (auto method: methods) {
         if ((ret = env->Class_BindNativeMethods(cls, &method, 1u)) != ANI_OK) {
-            TLOGE(WmsLogTag::DEFAULT, "[ANI]bind window method fail %{public}u, %{public}s, %{public}s",
+            TLOGE(WmsLogTag::WMS_PIP, "[ANI]bind window method fail %{public}u, %{public}s, %{public}s",
                 ret, method.name, method.signature);
             return ANI_NOT_FOUND;
         }
