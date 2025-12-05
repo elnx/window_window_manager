@@ -1506,7 +1506,7 @@ void SceneSessionManager::SetWindowStatusDeduplicationBySystemConfig(const Sessi
 void SceneSessionManager::ConfigWindowLayout(const WindowSceneConfig::ConfigItem& windowLayoutConfig)
 {
     if (!windowLayoutConfig.IsMap()) {
-        TLOGW(WmsLogTag::WMS_LAYOUT, "windowLayoutConfig is invalid");
+        TLOGW(WmsLogTag::WMS_LAYOUT, "The windowLayoutConfig is invalid.");
         return;
     }
     ConfigMoveDrag(windowLayoutConfig["moveDrag"]);
@@ -1515,15 +1515,14 @@ void SceneSessionManager::ConfigWindowLayout(const WindowSceneConfig::ConfigItem
 void SceneSessionManager::ConfigMoveDrag(const WindowSceneConfig::ConfigItem& moveDragConfig)
 {
     if (!moveDragConfig.IsMap()) {
-        TLOGW(WmsLogTag::WMS_LAYOUT, "moveDragConfig is invalid");
+        TLOGW(WmsLogTag::WMS_LAYOUT, "The moveDragConfig is invalid.");
         return;
     }
     const auto& enableMoveResampleProp = moveDragConfig["moveResample"].GetProp("enable");
     if (enableMoveResampleProp.IsBool()) {
         SessionUtils::SetMoveResampleEnabled(enableMoveResampleProp.boolValue_);
     } else {
-        TLOGW(WmsLogTag::WMS_LAYOUT, "enableMoveResampleProp is invalid, use default false");
-        SessionUtils::SetMoveResampleEnabled(false);
+        TLOGW(WmsLogTag::WMS_LAYOUT, "The moveResampleConfig or its enableProp is invalid.");
     }
 }
 
