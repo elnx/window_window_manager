@@ -36,9 +36,7 @@ class PointerEvent;
 namespace OHOS::Rosen {
 class SceneSession;
 
-using NotifyWindowDragHotAreaFunc = std::function<void(DisplayId displayId, uint32_t type,
-    SizeChangeReason reason)>;
-
+using NotifyWindowDragHotAreaFunc = std::function<void(DisplayId displayId, uint32_t type, SizeChangeReason reason)>;
 using NotifyWindowPidChangeCallback = std::function<void(int32_t windowId, bool startMoving)>;
 
 const uint32_t WINDOW_HOT_AREA_TYPE_UNDEFINED = 0;
@@ -91,20 +89,27 @@ public:
     bool GetMovable() const;
     void SetNotifyWindowPidChangeCallback(const NotifyWindowPidChangeCallback& callback);
 
+    WSRect GetOriginalRect() const;
+
+    void SetTargetRect(const WSRect& rect);
+
     /**
-     * @brief Get the Target Rect.
+     * @brief Gets the targetRect stored in MoveDragProperty.
      *
-     * @param coordinate The coordinate space in which the targetRect is expressed.
-     * @return WSRect   The targetRect in the specified coordinate space.
+     * The targetRect represents the window's position and size during
+     * drag-move or drag-resize operations.
+     *
+     * @param coordinate The coordinate space to convert the targetRect into.
+     * @return WSRect The targetRect in the specified coordinate space.
      */
     WSRect GetTargetRect(TargetRectCoordinate coordinate) const;
 
     /**
-     * @brief Map the targetRect (which relative to the start display) to the
-     *        coordinate space of the specified display.
+     * @brief Maps the targetRect (originally defined relative to the start display)
+     *        into the coordinate space of the specified display.
      *
-     * @param displayId The display ID to which the targetRect should be mapped.
-     * @return WSRect   The targetRect in the coordinate space of the specified display.
+     * @param displayId The display whose coordinate space the targetRect should be mapped to.
+     * @return WSRect The targetRect expressed in the coordinate space of the given display.
      */
     WSRect GetTargetRectByDisplayId(DisplayId displayId) const;
 
@@ -138,8 +143,6 @@ public:
      */
     WSRect MapRectFromTargetToStart(WSRect relativeTargetRect, DisplayId targetDisplayId) const;
 
-    void SetTargetRect(const WSRect& rect);
-
     /**
      * @brief Compute the resampled target rectangle at the given vsync timestamp.
      *
@@ -151,24 +154,28 @@ public:
      */
     TargetRectUpdateState ComputeResampledTargetRectOnVsync(int64_t vsyncTimeUs);
 
-    WSRect GetOriginalRect() const;
     void InitMoveDragProperty();
     void SetOriginalMoveDragPos(int32_t pointerId, int32_t pointerType, int32_t pointerPosX,
                                 int32_t pointerPosY, int32_t pointerWindowX, int32_t pointerWindowY,
                                 const WSRect& winRect);
 
     /**
-     * @brief Handle pointer move events.
+     * @brief Handles pointer events related to window movement.
      *
-     * @param pointerEvent The pointer event to be processed.
-     * @return true if the event was successfully handled; false otherwise.
+     * Processes pointer actions used to drag and move the window on screen.
+     *
+     * @param pointerEvent Pointer event to be processed.
+     * @return true if the event is handled; false otherwise.
      */
     bool ConsumeMoveEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
 
-    /** @brief Handle pointer drag events.
+    /**
+     * @brief Handles pointer events related to window resizing.
      *
-     * @param pointerEvent The pointer event to be processed.
-     * @return true if the event was successfully handled; false otherwise.
+     * Processes pointer actions used to drag window edges or corners to resize the window.
+     *
+     * @param pointerEvent Pointer event to be processed.
+     * @return true if the event is handled; false otherwise.
      */
     bool ConsumeDragEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
 
@@ -256,7 +263,6 @@ public:
     void StopMoving();
     void SetLastDragEndRect(const WSRect& rect) { lastDragEndRect_ = rect; }
     WSRect GetLastDragEndRect() const { return lastDragEndRect_; }
-    void SetWindowDecoration(const WindowDecoration& decoration) { decoration_ = decoration; }
 
 private:
     struct MoveDragProperty {
@@ -336,8 +342,8 @@ private:
             return ss.str();
         }
     };
+
     enum AxisType { UNDEFINED, X_AXIS, Y_AXIS };
-    constexpr static float NEAR_ZERO = 0.001f;
 
     /**
      * @brief Determine whether to block cross-display events.
@@ -400,13 +406,6 @@ private:
     bool InitMainAxis(AreaType type, int32_t tranX, int32_t tranY);
     void ConvertXYByAspectRatio(int32_t& tx, int32_t& ty, float aspectRatio);
     int32_t ConvertByAreaType(int32_t tran) const;
-    void ProcessSessionRectChange(SizeChangeReason reason);
-
-    float GetVirtualPixelRatio() const;
-    void UpdateDragType(int32_t startPointPosX, int32_t startPointPosY);
-    bool IsPointInDragHotZone(int32_t startPointPosX, int32_t startPointPosY,
-        int32_t sourceType, const WSRect& winRect);
-    void CalculateStartRectExceptHotZone(float vpr, const WSRect& winRect);
     WSError UpdateMoveTempProperty(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
 
     /**
@@ -624,11 +623,7 @@ private:
         {DragType::DRAG_LEFT_TOP_CORNER,  MMI::MOUSE_ICON::NORTH_WEST_SOUTH_EAST},
         {DragType::DRAG_RIGHT_TOP_CORNER, MMI::MOUSE_ICON::NORTH_EAST_SOUTH_WEST}
     };
-    Rect rectExceptFrame_ { 0, 0, 0, 0 };
-    Rect rectExceptCorner_ { 0, 0, 0, 0 };
     Rect parentRect_ { 0, 0, 0, 0};
-    uint32_t mouseStyleID_ = 0;
-    DragType dragType_ = DragType::DRAG_UNDEFINED;
     MoveTempProperty moveTempProperty_;
 
     void UpdateHotAreaType(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);

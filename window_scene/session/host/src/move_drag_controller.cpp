@@ -240,14 +240,14 @@ bool MoveDragController::GetMovable() const
     return isMovable_;
 }
 
-void MoveDragController::SetTargetRect(const WSRect& rect)
-{
-    moveDragProperty_.targetRect_ = rect;
-}
-
 WSRect MoveDragController::GetOriginalRect() const
 {
     return moveDragProperty_.originalRect_;
+}
+
+void MoveDragController::SetTargetRect(const WSRect& rect)
+{
+    moveDragProperty_.targetRect_ = rect;
 }
 
 WSRect MoveDragController::GetTargetRect(TargetRectCoordinate coordinate) const
@@ -599,7 +599,7 @@ TargetRectUpdateState MoveDragController::UpdateTargetRectOnDragEvent(
         return TargetRectUpdateState::UNCHANGED;
     }
     const auto [offsetX, offsetY] = ComputeOffsetFromStart(pointerEvent);
-    moveDragProperty_.targetRect_ = MathHelper::GreatNotEqual(aspectRatio_, NEAR_ZERO) ?
+    moveDragProperty_.targetRect_ = !MathHelper::NearZero(aspectRatio_) ?
         CalcFixedAspectRatioTargetRect(type_, offsetX, offsetY, aspectRatio_, moveDragProperty_.originalRect_) :
         CalcFreeformTargetRect(type_, offsetX, offsetY, moveDragProperty_.originalRect_);
     TLOGD(WmsLogTag::WMS_LAYOUT,
@@ -1238,7 +1238,7 @@ bool MoveDragController::EventDownInit(const std::shared_ptr<MMI::PointerEvent>&
     moveDragProperty_.pointerType_ = sourceType;
     moveDragProperty_.originalPointerPosX_ = pointerItem.GetDisplayX();
     moveDragProperty_.originalPointerPosY_ = pointerItem.GetDisplayY();
-    if (aspectRatio_ <= NEAR_ZERO) {
+    if (MathHelper::NearZero(aspectRatio_)) {
         CalcFreeformTranslateLimits(type_);
     }
     moveDragProperty_.originalRect_.posX_ = (originalRect.posX_ - parentRect_.posX_) / moveDragProperty_.scaleX_;
@@ -1476,69 +1476,6 @@ void MoveDragController::ConvertXYByAspectRatio(int32_t& tx, int32_t& ty, float 
         tx = ty * aspectRatio;
         tx = ConvertByAreaType(tx);
     }
-}
-
-float MoveDragController::GetVirtualPixelRatio() const
-{
-    float vpr = 1.5;
-    auto displayInfo = DisplayManager::GetInstance().GetDefaultDisplay();
-    if (displayInfo != nullptr) {
-        vpr = displayInfo->GetVirtualPixelRatio();
-    }
-    TLOGD(WmsLogTag::WMS_LAYOUT, "vpr: %{public}f", vpr);
-    return vpr;
-}
-
-void MoveDragController::UpdateDragType(int32_t startPointPosX, int32_t startPointPosY)
-{
-    if (startPointPosX > rectExceptCorner_.posX_ &&
-        (startPointPosX < rectExceptCorner_.posX_ + static_cast<int32_t>(rectExceptCorner_.width_))) {
-        dragType_ = DragType::DRAG_BOTTOM_OR_TOP;
-    } else if (startPointPosY > rectExceptCorner_.posY_ &&
-        (startPointPosY < rectExceptCorner_.posY_ + static_cast<int32_t>(rectExceptCorner_.height_))) {
-        dragType_ = DragType::DRAG_LEFT_OR_RIGHT;
-    } else if ((startPointPosX <= rectExceptCorner_.posX_ && startPointPosY <= rectExceptCorner_.posY_) ||
-        (startPointPosX >= rectExceptCorner_.posX_ + static_cast<int32_t>(rectExceptCorner_.width_) &&
-        startPointPosY >= rectExceptCorner_.posY_ + static_cast<int32_t>(rectExceptCorner_.height_))) {
-        dragType_ = DragType::DRAG_LEFT_TOP_CORNER;
-    } else {
-        dragType_ = DragType::DRAG_RIGHT_TOP_CORNER;
-    }
-}
-
-bool MoveDragController::IsPointInDragHotZone(int32_t startPointPosX, int32_t startPointPosY, int32_t sourceType,
-                                              const WSRect& winRect)
-{
-    // calculate rect with hotzone
-    Rect rectWithHotzone;
-    rectWithHotzone.posX_ = winRect.posX_ - static_cast<int32_t>(HOTZONE_POINTER);
-    rectWithHotzone.posY_ = winRect.posY_ - static_cast<int32_t>(HOTZONE_POINTER);
-    rectWithHotzone.width_ = winRect.width_ + HOTZONE_POINTER * 2u;    // double hotZone
-    rectWithHotzone.height_ = winRect.height_ + HOTZONE_POINTER * 2u;  // double hotZone
-
-    if (sourceType == MMI::PointerEvent::SOURCE_TYPE_MOUSE &&
-        !WindowHelper::IsPointInTargetRectWithBound(startPointPosX, startPointPosY, rectWithHotzone)) {
-        return false;
-    } else if ((!WindowHelper::IsPointInTargetRect(startPointPosX, startPointPosY, rectExceptFrame_)) ||
-        (!WindowHelper::IsPointInWindowExceptCorner(startPointPosX, startPointPosY, rectExceptCorner_))) {
-        return true;
-    }
-    return false;
-}
-
-void MoveDragController::CalculateStartRectExceptHotZone(float vpr, const WSRect& winRect)
-{
-    rectExceptFrame_.posX_ = winRect.posX_ + static_cast<int32_t>(WINDOW_FRAME_WIDTH * vpr);
-    rectExceptFrame_.posY_ = winRect.posY_ + static_cast<int32_t>(WINDOW_FRAME_WIDTH * vpr);
-    rectExceptFrame_.width_ = winRect.width_ - static_cast<uint32_t>((WINDOW_FRAME_WIDTH + WINDOW_FRAME_WIDTH) * vpr);
-    rectExceptFrame_.height_ = winRect.height_ - static_cast<uint32_t>((WINDOW_FRAME_WIDTH + WINDOW_FRAME_WIDTH) * vpr);
-
-    rectExceptCorner_.posX_ = winRect.posX_ + static_cast<int32_t>(WINDOW_FRAME_CORNER_WIDTH * vpr);
-    rectExceptCorner_.posY_ = winRect.posY_ + static_cast<int32_t>(WINDOW_FRAME_CORNER_WIDTH * vpr);
-    rectExceptCorner_.width_ =
-        winRect.width_ - static_cast<uint32_t>((WINDOW_FRAME_CORNER_WIDTH + WINDOW_FRAME_CORNER_WIDTH) * vpr);
-    rectExceptCorner_.height_ =
-        winRect.height_ - static_cast<uint32_t>((WINDOW_FRAME_CORNER_WIDTH + WINDOW_FRAME_CORNER_WIDTH) * vpr);
 }
 
 WSError MoveDragController::UpdateMoveTempProperty(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
