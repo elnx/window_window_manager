@@ -397,6 +397,14 @@ private:
     WSError UpdateMoveTempProperty(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
 
     /**
+     * @brief Validate whether the given pointer event can be used to start or continue a move operation.
+     *
+     * @param pointerEvent Incoming pointer event.
+     * @return true if the event is valid for the current move state; false otherwise.
+     */
+    bool IsValidMoveEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
+
+    /**
      * @brief Validate whether the given pointer event can be used to start or continue a drag operation.
      *
      * @param pointerEvent Incoming pointer event.
@@ -410,7 +418,7 @@ private:
      * @param pointerEvent Pointer event representing the drag start.
      * @return true if the event was processed successfully; false if initialization failed.
      */
-    bool HandleDragStartEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
+    bool HandleDragStart(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
 
     /**
      * @brief Handles the dragging event (pointer move).
@@ -418,7 +426,7 @@ private:
      * @param pointerEvent Pointer event representing the drag movement.
      * @return true always, since drag-move events are consumed regardless of interruption state.
      */
-    bool HandleDraggingEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
+    bool HandleDragging(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
 
     /**
      * @brief Handles the drag end event (pointer up/cancel).
@@ -426,7 +434,7 @@ private:
      * @param pointerEvent Pointer event representing the drag end or cancellation.
      * @return true always, since drag-end events should be consumed regardless of state validity.
      */
-    bool HandleDragEndEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
+    bool HandleDragEnd(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
 
     void ResSchedReportData(int32_t type, bool onOffTag);
     void NotifyWindowInputPidChange(bool isServerPid);
