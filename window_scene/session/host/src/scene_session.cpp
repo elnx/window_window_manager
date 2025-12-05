@@ -3546,9 +3546,6 @@ WSError SceneSession::TransferPointerEventInner(const std::shared_ptr<MMI::Point
             TLOGD(WmsLogTag::WMS_LAYOUT, "moveDragController_ is null");
             return Session::TransferPointerEvent(pointerEvent, needNotifyClient, isExecuteDelayRaise);
         }
-        if (isPointDown) {
-            moveDragController_->SetWindowDecoration(GetWindowDecoration());
-        }
         moveDragController_->SetScale(GetScaleX(), GetScaleY()); // need scale ratio to calculate translate
         SetParentRect();
         if (IsDraggable() && moveDragController_->ConsumeDragEvent(pointerEvent)) {
