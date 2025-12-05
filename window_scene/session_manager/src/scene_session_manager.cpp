@@ -1503,20 +1503,21 @@ void SceneSessionManager::SetWindowStatusDeduplicationBySystemConfig(const Sessi
     systemConfig.skipRedundantWindowStatusNotifications_ = deduplicationEnabled;
 }
 
-void SceneSessionManager::ConfigWindowLayout(const WindowSceneConfig::ConfigItem& windowLayoutConfig)
+bool SceneSessionManager::ConfigWindowLayout(const WindowSceneConfig::ConfigItem& windowLayoutConfig)
 {
     if (!windowLayoutConfig.IsMap()) {
         TLOGW(WmsLogTag::WMS_LAYOUT, "The windowLayoutConfig is invalid.");
-        return;
+        return false;
     }
     ConfigMoveDrag(windowLayoutConfig["moveDrag"]);
+    return true;
 }
 
-void SceneSessionManager::ConfigMoveDrag(const WindowSceneConfig::ConfigItem& moveDragConfig)
+bool SceneSessionManager::ConfigMoveDrag(const WindowSceneConfig::ConfigItem& moveDragConfig)
 {
     if (!moveDragConfig.IsMap()) {
         TLOGW(WmsLogTag::WMS_LAYOUT, "The moveDragConfig is invalid.");
-        return;
+        return false;
     }
     const auto& enableMoveResampleProp = moveDragConfig["moveResample"].GetProp("enable");
     if (enableMoveResampleProp.IsBool()) {
@@ -1524,6 +1525,7 @@ void SceneSessionManager::ConfigMoveDrag(const WindowSceneConfig::ConfigItem& mo
     } else {
         TLOGW(WmsLogTag::WMS_LAYOUT, "The moveResampleConfig or its enableProp is invalid.");
     }
+    return true;
 }
 
 void SceneSessionManager::ConfigWindowSizeLimits()
