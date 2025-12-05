@@ -37,8 +37,9 @@ double OneEuroFilter::Filter(int64_t curTimeUs, double curValue)
     // Calculate time delta in seconds
     double dt = (curTimeUs - preTimeUs) / 1e6; // us to s
     // Protect against extremely small time deltas leading to huge noise
-    if (dt < 1e-4) {
-        dt = 1e-4;
+    constexpr double MIN_DT = 1e-4;
+    if (dt < MIN_DT) {
+        dt = MIN_DT;
     }
 
     const auto& [minCutoff, beta, dCutoff] = filterParam_;
@@ -63,6 +64,10 @@ double OneEuroFilter::Filter(int64_t curTimeUs, double curValue)
 
 double OneEuroFilter::Alpha(double cutoff, double dt) const
 {
+    if (cutoff <= 0.0 || dt <= 0.0) { // protect against division by zero
+        return 1.0;
+    }
+
     const double tau = 1.0 / (2.0 * M_PI * cutoff);
     return 1.0 / (1.0 + tau / dt);
 }
