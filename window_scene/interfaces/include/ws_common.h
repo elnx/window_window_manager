@@ -722,20 +722,6 @@ struct WSRectT {
     }
 
     /**
-     * @brief Offset the rectangle by (dx, dy).
-     *
-     * @param dx The offset in the x direction.
-     * @param dy The offset in the y direction.
-     * @return Reference to the updated WSRectT<T> instance.
-     */
-    WSRectT<T>& OffsetBy(T dx, T dy)
-    {
-        posX_ += dx;
-        posY_ += dy;
-        return *this;
-    }
-
-    /**
      * @brief Create a new rectangle offset by (dx, dy).
      *
      * @param dx The offset in the x direction.
