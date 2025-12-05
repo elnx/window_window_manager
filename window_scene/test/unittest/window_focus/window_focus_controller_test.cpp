@@ -251,6 +251,45 @@ HWTEST_F(WindowFocusControllerTest, GetDisplayGroupId, TestSize.Level1)
     GTEST_LOG_(INFO) << "WindowFocusControllerTest::GetDisplayGroupId end";
 }
 
+/**
+ * @tc.name: GetDisplayIdToGroupIdMap
+ * @tc.desc: GetDisplayIdToGroupIdMap
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowFocusControllerTest, GetDisplayIdToGroupIdMap, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "WindowFocusControllerTest::GetDisplayIdToGroupIdMap start";
+    EXPECT_NE(ssm_, nullptr);
+    ssm_->windowFocusController_->displayIdToGroupIdMap_.clear();
+    ssm_->windowFocusController_->displayIdToGroupIdMap_.insert({0, 0});
+
+    std::unordered_map<DisplayId, DisplayGroupId> ret = ssm_->windowFocusController_->GetDisplayIdToGroupIdMap();
+    ASSERT_FALSE(ret.empty());
+    EXPECT_EQ(ret[0], 0);
+    GTEST_LOG_(INFO) << "WindowFocusControllerTest::GetDisplayIdToGroupIdMap end";
+}
+
+/**
+ * @tc.name: GetAllFocusGroup
+ * @tc.desc: GetAllFocusGroup
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowFocusControllerTest, GetAllFocusGroup, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "WindowFocusControllerTest::GetAllFocusGroup start";
+    EXPECT_NE(ssm_, nullptr);
+    ssm_->windowFocusController_->focusGroupMap_.clear();
+
+    sptr<FocusGroup> focusGroup = sptr<FocusGroup>::MakeSptr(0);
+    focusGroup->displayIds_.insert(0);
+    ssm_->windowFocusController_->focusGroupMap_.insert({0, focusGroup});
+
+    std::unordered_map<DisplayGroupId, sptr<FocusGroup>> ret;
+    ssm_->windowFocusController_->GetAllFocusGroup(ret);
+    ASSERT_FALSE(ret.empty());
+    GTEST_LOG_(INFO) << "WindowFocusControllerTest::GetAllFocusGroup end";
+}
+
 } // namespace
 } // namespace Rosen
 } // namespace OHOS
