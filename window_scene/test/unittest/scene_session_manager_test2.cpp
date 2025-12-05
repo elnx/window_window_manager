@@ -50,7 +50,7 @@ namespace {
 namespace {
 const std::string EMPTY_DEVICE_ID = "";
 constexpr int WAIT_SLEEP_TIME = 1;
-using ConfigItem = WindowSceneConfig::ConfigItem;
+using ConfigItem = ConfigItem;
 ConfigItem ReadConfig(const std::string& xmlStr)
 {
     ConfigItem config;
@@ -193,6 +193,105 @@ HWTEST_F(SceneSessionManagerTest2, RegisterWindowPropertyChangeAgent01, TestSize
         ssm_->UnregisterWindowPropertyChangeAgent(WindowInfoKey::DISPLAY_ID, interestInfo, windowManagerAgent));
     EXPECT_EQ(0, ssm_->observedFlags_);
     EXPECT_EQ(0, ssm_->interestedFlags_);
+}
+
+/**
+ * @tc.name: ConfigWindowLayout
+ * @tc.desc: Verify ConfigWindowLayout handles invalid/valid configs correctly
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest2, ConfigWindowLayout, TestSize.Level1)
+{
+    // Case 1: windowLayoutConfig is NOT a MAP → return false
+    {
+        ConfigItem layout;
+        EXPECT_FALSE(layout.IsMap());
+
+        bool ret = ssm_->ConfigWindowLayout(layout);
+        EXPECT_FALSE(ret);
+    }
+
+    // Case 2: windowLayoutConfig is MAP → call ConfigMoveDrag → return true
+    {
+        ConfigItem layout;
+        ConfigItem moveDrag;
+
+        // Construct map: { "moveDrag": moveDrag }
+        layout.SetValue({ { "moveDrag", moveDrag } });
+        EXPECT_TRUE(layout.IsMap());
+
+        bool ret = ssm_->ConfigWindowLayout(layout);
+        EXPECT_TRUE(ret);
+    }
+}
+
+/**
+ * @tc.name: ConfigMoveDrag
+ * @tc.desc: Verify ConfigMoveDrag handles all input cases and returns correct values
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest3, ConfigMoveDrag, TestSize.Level1)
+{
+    // Case 1: moveDragConfig is NOT a MAP → return false
+    {
+        ConfigItem moveDrag;
+        EXPECT_FALSE(moveDrag.IsMap());
+
+        bool ret = ssm_->ConfigMoveDrag(moveDrag);
+        EXPECT_FALSE(ret);
+    }
+
+    // Case 2: moveResample.enable MISSING → return true + warning path
+    {
+        ConfigItem moveDrag;
+        ConfigItem moveResample;
+
+        // moveResample = {} (MAP)
+        moveResample.SetValue(std::map<std::string, ConfigItem>{});
+        // moveDrag = { "moveResample": moveResample }
+        moveDrag.SetValue({ { "moveResample", moveResample } });
+
+        bool ret = ssm_->ConfigMoveDrag(moveDrag);
+        EXPECT_TRUE(ret);  // return true even if enable is invalid
+    }
+
+    // Case 3: enable exists but NOT BOOL → warning, return true
+    {
+        ConfigItem moveDrag;
+        ConfigItem moveResample;
+        ConfigItem enableProp;
+
+        enableProp.SetValue(std::string("not_bool")); // STRING → NOT BOOL
+        // moveResample.property = { "enable": STRING }
+        moveResample.SetValue(std::map<std::string, ConfigItem>{});
+        moveResample.SetProperty({ { "enable", enableProp } });
+        moveDrag.SetValue({ { "moveResample", moveResample } });
+
+        bool ret = ssm_->ConfigMoveDrag(moveDrag);
+        EXPECT_TRUE(ret);  // still true, just warns
+    }
+
+    // Case 4: enable is BOOL → call SetMoveResampleEnabled → return true
+    {
+        bool before = SessionUtils::IsMoveResampleEnabled();
+
+        ConfigItem moveDrag;
+        ConfigItem moveResample;
+        ConfigItem enableProp;
+
+        enableProp.SetValue(true);  // valid bool
+        moveResample.SetValue(std::map<std::string, ConfigItem>{});
+        moveResample.SetProperty({ { "enable", enableProp } });
+        moveDrag.SetValue({ { "moveResample", moveResample } });
+
+        bool ret = ssm_->ConfigMoveDrag(moveDrag);
+        EXPECT_TRUE(ret);
+
+        bool after = SessionUtils::IsMoveResampleEnabled();
+        EXPECT_NE(before, after);  // should be changed
+
+        SessionUtils::SetMoveResampleEnabled(before);  // restore
+    }
 }
 
 /**
