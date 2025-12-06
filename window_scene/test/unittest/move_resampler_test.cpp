@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#include "move_resampler_.h"
+#include "move_resampler.h"
 
 #include <gtest/gtest.h>
 
@@ -112,59 +112,59 @@ HWTEST_F(MoveResamplerTest, TestMoveResamplerPushEventCleanup, TestSize.Level1)
 }
 
 /**
- * @tc.name: TestMoveResamplerSampleAtEmpty
- * @tc.desc: Verify SampleAt returns (0,0) when no events exist
+ * @tc.name: TestMoveResamplerResampleAtEmpty
+ * @tc.desc: Verify ResampleAt returns (0,0) when no events exist
  * @tc.type: FUNC
  */
-HWTEST_F(MoveResamplerTest, TestMoveResamplerSampleAtEmpty, TestSize.Level1)
+HWTEST_F(MoveResamplerTest, TestMoveResamplerResampleAtEmpty, TestSize.Level1)
 {
-    MoveEvent e = moveResampler_.SampleAt(1000);
+    MoveEvent e = moveResampler_.ResampleAt(1000);
     EXPECT_EQ(e.posX, 0);
     EXPECT_EQ(e.posY, 0);
 }
 
 /**
- * @tc.name: TestMoveResamplerSampleAtSingleEvent
- * @tc.desc: Verify SampleAt returns single event when only one exists
+ * @tc.name: TestMoveResamplerResampleAtSingleEvent
+ * @tc.desc: Verify ResampleAt returns single event when only one exists
  * @tc.type: FUNC
  */
-HWTEST_F(MoveResamplerTest, TestMoveResamplerSampleAtSingleEvent, TestSize.Level1)
+HWTEST_F(MoveResamplerTest, TestMoveResamplerResampleAtSingleEvent, TestSize.Level1)
 {
     moveResampler_.PushEvent(1000, 10, 20);
 
-    MoveEvent e = moveResampler_.SampleAt(2000);
+    MoveEvent e = moveResampler_.ResampleAt(2000);
     EXPECT_EQ(e.posX, 10);
     EXPECT_EQ(e.posY, 20);
 }
 
 /**
- * @tc.name: TestMoveResamplerSampleAtBoundary
- * @tc.desc: Verify earliest boundary when SampleAt < first event
+ * @tc.name: TestMoveResamplerResampleAtBoundary
+ * @tc.desc: Verify earliest boundary when ResampleAt < first event
  * @tc.type: FUNC
  */
-HWTEST_F(MoveResamplerTest, TestMoveResamplerSampleAtBoundary, TestSize.Level1)
+HWTEST_F(MoveResamplerTest, TestMoveResamplerResampleAtBoundary, TestSize.Level1)
 {
     moveResampler_.PushEvent(1000, 10, 10);
     moveResampler_.PushEvent(2000, 20, 20);
 
-    MoveEvent e = moveResampler_.SampleAt(500); // clamp to first
+    MoveEvent e = moveResampler_.ResampleAt(500); // clamp to first
     EXPECT_EQ(e.posX, 10);
     EXPECT_EQ(e.posY, 10);
 }
 
 /**
- * @tc.name: TestSampleAtInternalLinearFittingPath
- * @tc.desc: Ensure SampleAtInternal enters the final branch (SampleWithLinearFitting)
+ * @tc.name: TestResampleRawExtrapolateFitPath
+ * @tc.desc: Ensure ResampleRaw enters the final branch (ExtrapolateFit)
  * @tc.type: FUNC
  */
-HWTEST_F(MoveResamplerTest, TestSampleAtInternalLinearFittingPath, TestSize.Level1)
+HWTEST_F(MoveResamplerTest, TestResampleRawExtrapolateFitPath, TestSize.Level1)
 {
     moveResampler_.PushEvent(1000, 10, 10);
     moveResampler_.PushEvent(2000, 20, 20);
     moveResampler_.PushEvent(3000, 30, 30);
 
     // Target beyond last → should trigger Linear Fitting branch
-    auto result = moveResampler_.SampleAtInternal(5000);
+    auto result = moveResampler_.ResampleRaw(5000);
 
     // Linear fitting of:
     // t: 1000, 2000, 3000
@@ -179,11 +179,11 @@ HWTEST_F(MoveResamplerTest, TestSampleAtInternalLinearFittingPath, TestSize.Leve
 }
 
 /**
- * @tc.name: TestFindInterpolationSegmentFullBranch
- * @tc.desc: Verify FindInterpolationSegment covers both mid < target and mid >= target branches
+ * @tc.name: TestFindSegmentIndexFullBranch
+ * @tc.desc: Verify FindSegmentIndex covers both mid < target and mid >= target branches
  * @tc.type: FUNC
  */
-HWTEST_F(MoveResamplerTest, TestFindInterpolationSegmentFullBranch, TestSize.Level1)
+HWTEST_F(MoveResamplerTest, TestFindSegmentIndexFullBranch, TestSize.Level1)
 {
     moveResampler_.PushEvent(1000, 0, 0);
     moveResampler_.PushEvent(2000, 0, 0);
@@ -191,87 +191,130 @@ HWTEST_F(MoveResamplerTest, TestFindInterpolationSegmentFullBranch, TestSize.Lev
     moveResampler_.PushEvent(4000, 0, 0);
     moveResampler_.PushEvent(5000, 0, 0);
 
-    size_t idx = moveResampler_.FindInterpolationSegment(3500);
+    size_t idx = moveResampler_.FindSegmentIndex(3500);
 
     EXPECT_EQ(idx, 3); // events[3] = 4000 is the first >= 3500
 }
 
 /**
- * @tc.name: TestMoveResamplerLinearInterpolation
- * @tc.desc: Verify interpolation between two points
+ * @tc.name: TestLinearFit
+ * @tc.desc: Verify LinearFitAt with various scenarios
  * @tc.type: FUNC
  */
-HWTEST_F(MoveResamplerTest, TestMoveResamplerLinearInterpolation, TestSize.Level1)
+HWTEST_F(MoveResamplerTest, TestLinearFit, TestSize.Level1)
 {
-    moveResampler_.PushEvent(1000, 0, 0);
-    moveResampler_.PushEvent(2000, 100, 200);
 
-    // halfway at 1500 → (50, 100)
-    auto e = moveResampler_.SampleWithLinearInterpolation(1500);
-    EXPECT_NEAR(e.first, 50, 1);
-    EXPECT_NEAR(e.second, 100, 1);
+    // Case 1: events_.empty() → return (0,0)
+    auto e1 = moveResampler_.LinearFitAt(0, 0, 1000);
+    EXPECT_DOUBLE_EQ(e1.first, 0.0);
+    EXPECT_DOUBLE_EQ(e1.second, 0.0);
+
+    // Prepare some events for remaining cases
+    moveResampler_.PushEvent(1000, 10, 10);
+    moveResampler_.PushEvent(1000, 20, 20);
+    moveResampler_.PushEvent(1000, 30, 30);
+
+    // Case 2: startIdx > endIdx → return last event
+    auto e2 = moveResampler_.LinearFitAt(2, 1, 4000);
+    EXPECT_DOUBLE_EQ(e2.first, 30.0);
+    EXPECT_DOUBLE_EQ(e2.second, 30.0);
+
+    // Case 3: endIdx >= size → return last event
+    auto e3 = moveResampler_.LinearFitAt(0, 999, 5000);
+    EXPECT_DOUBLE_EQ(e3.first, 30.0);
+    EXPECT_DOUBLE_EQ(e3.second, 30.0);
+
+    // Case 4: sumTT == 0 → all timestamps identical → slope=0
+    // meanX = 20, meanY = 20; slope = 0
+    auto e4 = moveResampler_.LinearFitAt(0, 2, 5000);
+    EXPECT_DOUBLE_EQ(e4.first, 20.0); // no slope → always mean
+    EXPECT_DOUBLE_EQ(e4.second, 20.0);
+
+    // Case 5: Normal slope != 0 (strictly increasing timestamps)
+    moveResampler_.Reset();
+    moveResampler_.PushEvent(1000, 10, 10);
+    moveResampler_.PushEvent(2000, 20, 20);
+    moveResampler_.PushEvent(3000, 30, 30);
+    // Linear relationship: x = 0.01 * t, y = 0.01 * t
+    auto e5 = moveResampler_.LinearFitAt(0, 2, 5000);
+    EXPECT_NEAR(e5.first, 50.0, 1e-6);
+    EXPECT_NEAR(e5.second, 50.0, 1e-6);
+
+    // Case 7: targetTimeUs < meanT → negative tQuery → backward extrapolation
+    // meanT = (1000 + 2000 + 3000) / 3 = 2000
+    // x = 0.01 * t → at 0 → expect 0
+    auto e6 = moveResampler_.LinearFitAt(0, 2, 0);
+    EXPECT_NEAR(e6.first, 0.0, 1e-6);
+    EXPECT_NEAR(e6.second, 0.0, 1e-6);
+
+    // Case 8: Partial range fit (startIdx > 0)
+    // Fit only last two points: (2000,20), (3000,30)
+    // slope = (30-20)/(3000-2000)=10/1000=0.01
+    // meanT = 2500, meanX = 25
+    // target = 4000:
+    //   tQuery = 4000 - 2500 = 1500 → x=25 + 0.01 * 1500 = 40
+    auto e7 = moveResampler_.LinearFitAt(1, 2, 4000);
+    EXPECT_NEAR(e7.first, 40.0, 1e-6);
+    EXPECT_NEAR(e7.second, 40.0, 1e-6);
 }
 
 /**
- * @tc.name: TestLinearInterpolationDegenerateSpan
+ * @tc.name: TestMoveResamplerInterpolateLinear
+ * @tc.desc: Verify interpolation between two points
+ * @tc.type: FUNC
+ */
+HWTEST_F(MoveResamplerTest, TestMoveResamplerInterpolateLinear, TestSize.Level1)
+{
+    auto e1 = moveResampler_.InterpolateLinear(1500);
+    EXPECT_DOUBLE_EQ(e1.first, 0);
+    EXPECT_DOUBLE_EQ(e1.second, 0);
+
+    moveResampler_.PushEvent(1000, 0, 0);
+    auto e2 = moveResampler_.InterpolateLinear(1500);
+    EXPECT_DOUBLE_EQ(e2.first, 0);
+    EXPECT_DOUBLE_EQ(e2.second, 0);
+
+    moveResampler_.PushEvent(2000, 100, 200);
+    // halfway at 1500 → (50, 100)
+    auto e3 = moveResampler_.InterpolateLinear(1500);
+    EXPECT_NEAR(e3.first, 50, 1);
+    EXPECT_NEAR(e3.second, 100, 1);
+}
+
+/**
+ * @tc.name: TestInterpolateLinearDegenerateSpan
  * @tc.desc: Verify interpolation fallback when span <= 0
  * @tc.type: FUNC
  */
-HWTEST_F(MoveResamplerTest, TestLinearInterpolationDegenerateSpan, TestSize.Level1)
+HWTEST_F(MoveResamplerTest, TestInterpolateLinearDegenerateSpan, TestSize.Level1)
 {
     // timestamps equal → span = 0
     moveResampler_.PushEvent(1000, 10, 10);
     moveResampler_.PushEvent(1000, 99, 99);
 
-    auto e = moveResampler_.SampleWithLinearInterpolation(1000);
+    auto e = moveResampler_.InterpolateLinear(1000);
     EXPECT_EQ(e.first, 99);
     EXPECT_EQ(e.second, 99);
 }
 
 /**
- * @tc.name: TestMoveResamplerLinearExtrapolation
- * @tc.desc: Verify extrapolation when target time > last event
- * @tc.type: FUNC
- */
-HWTEST_F(MoveResamplerTest, TestMoveResamplerLinearExtrapolation, TestSize.Level1)
-{
-    moveResampler_.PushEvent(0, 0, 0);
-    moveResampler_.PushEvent(1000, 100, 100);
-
-    auto e = moveResampler_.SampleWithLinearExtrapolation(2000); // expect linear continuation
-    EXPECT_GT(e.first, 100);
-    EXPECT_GT(e.second, 100);
-}
-
-/**
- * @tc.name: TestLinearExtrapolationDegenerateDt
- * @tc.desc: Verify extrapolation fallback when dt <= 0
- * @tc.type: FUNC
- */
-HWTEST_F(MoveResamplerTest, TestLinearExtrapolationDegenerateDt, TestSize.Level1)
-{
-    moveResampler_.PushEvent(1000, 10, 10);
-    moveResampler_.PushEvent(1000, 99, 99); // same timestamp → dt = 0
-
-    auto e = moveResampler_.SampleWithLinearExtrapolation(2000); // force extrapolation
-    EXPECT_EQ(e.first, 99);
-    EXPECT_EQ(e.second, 99);
-}
-
-/**
- * @tc.name: TestMoveResamplerLinearFittingFallback
+ * @tc.name: TestMoveResamplerExtrapolateFitFallback
  * @tc.desc: Verify fitting fallback when timestamps are identical
  * @tc.type: FUNC
  */
-HWTEST_F(MoveResamplerTest, TestMoveResamplerLinearFittingFallback, TestSize.Level1)
+HWTEST_F(MoveResamplerTest, TestMoveResamplerExtrapolateFitFallback, TestSize.Level1)
 {
+    auto e1 = moveResampler_.ExtrapolateFit(2000);
+    EXPECT_DOUBLE_EQ(e1.first, 0);
+    EXPECT_DOUBLE_EQ(e1.second, 0);
+
     moveResampler_.PushEvent(1000, 10, 10);
     moveResampler_.PushEvent(1000, 20, 20);
     moveResampler_.PushEvent(1000, 30, 30); // timestamps identical → fallback
 
-    auto e = moveResampler_.SampleWithLinearFitting(2000);
-    EXPECT_EQ(e.first, 30);
-    EXPECT_EQ(e.second, 30);
+    auto e2 = moveResampler_.ExtrapolateFit(2000);
+    EXPECT_EQ(e2.first, 30);
+    EXPECT_EQ(e2.second, 30);
 }
 
 /**
@@ -282,12 +325,12 @@ HWTEST_F(MoveResamplerTest, TestMoveResamplerLinearFittingFallback, TestSize.Lev
 HWTEST_F(MoveResamplerTest, TestMoveResamplerReset, TestSize.Level1)
 {
     moveResampler_.PushEvent(1000, 10, 20);
-    moveResampler_.SampleAt(2000);
+    moveResampler_.ResampleAt(2000);
 
     moveResampler_.Reset();
     EXPECT_TRUE(moveResampler_.events_.empty());
 
-    MoveEvent e = moveResampler_.SampleAt(3000);
+    MoveEvent e = moveResampler_.ResampleAt(3000);
     EXPECT_EQ(e.posX, 0);
 }
 
@@ -301,8 +344,8 @@ HWTEST_F(MoveResamplerTest, TestMoveResamplerTriggersOneEuroFilter, TestSize.Lev
     moveResampler_.PushEvent(1000, 0, 0);
     moveResampler_.PushEvent(2000, 100, 100);
 
-    MoveEvent e1 = moveResampler_.SampleAt(1500); // interpolation mid
-    MoveEvent e2 = moveResampler_.SampleAt(1501); // next sample triggers filter
+    MoveEvent e1 = moveResampler_.ResampleAt(1500); // interpolation mid
+    MoveEvent e2 = moveResampler_.ResampleAt(1501); // next sample triggers filter
 
     // filtered should not equal the raw interpolation exactly
     EXPECT_NE(e1.posX, e2.posX);
