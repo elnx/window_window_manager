@@ -1184,6 +1184,8 @@ HWTEST_F(MoveDragControllerTest, IsValidDragEvent, TestSize.Level1)
     pointerEvent->AddPointerItem(pointerItem);
     auto result = moveDragController->IsValidDragEvent(nullptr);
     EXPECT_EQ(result, false);
+    result = moveDragController->IsValidDragEvent(pointerEvent);
+    EXPECT_EQ(result, false);
     moveDragController->isStartMove_ = true;
     result = moveDragController->IsValidDragEvent(pointerEvent);
     EXPECT_EQ(result, false);
