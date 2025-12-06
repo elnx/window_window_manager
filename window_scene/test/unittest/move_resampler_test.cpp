@@ -190,7 +190,6 @@ HWTEST_F(MoveResamplerTest, TestFindSegmentIndexFullBranch, TestSize.Level1)
  */
 HWTEST_F(MoveResamplerTest, TestLinearFit, TestSize.Level1)
 {
-
     // Case 1: events_.empty() → return (0,0)
     auto e1 = moveResampler_.LinearFitAt(0, 0, 1000);
     EXPECT_DOUBLE_EQ(e1.first, 0.0);
@@ -212,7 +211,7 @@ HWTEST_F(MoveResamplerTest, TestLinearFit, TestSize.Level1)
     EXPECT_DOUBLE_EQ(e3.second, 30.0);
 
     // Case 4: sumTT == 0 → all timestamps identical → slope=0
-    // meanX = 20, meanY = 20; slope = 0
+    // meanX = 20, meanY = 20, slope = 0
     auto e4 = moveResampler_.LinearFitAt(0, 2, 5000);
     EXPECT_DOUBLE_EQ(e4.first, 20.0); // no slope → always mean
     EXPECT_DOUBLE_EQ(e4.second, 20.0);
