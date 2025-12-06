@@ -3911,16 +3911,21 @@ void SceneSession::HandleMoveDragSurfaceBounds(
             auto movingPair = std::make_pair(pcFoldScreenController_->GetMovingTimingProtocol(),
                                              pcFoldScreenController_->GetMovingTimingCurve());
             SetSurfaceBoundsWithAnimation(movingPair, globalRect, nullptr, isGlobal);
-        } else if (reason != SizeChangeReason::DRAG_START) {
+        } else {
             SetSurfaceBounds(globalRect, isGlobal, needFlush);
         }
         pcFoldScreenController_->RecordMoveRects(rect);
-    } else if (state != TargetRectUpdateState::RESAMPLE_REQUIRED &&
-               (reason != SizeChangeReason::DRAG || GetKeyFramePolicy().running_)) {
-        SetSurfaceBounds(globalRect, isGlobal, needFlush);
+    } else if (reason == SizeChangeReason::DRAG_START) {
+        TLOGD(WmsLogTag::WMS_LAYOUT, "Drag-start event doesn't set surface bounds");
     } else {
-        needSetBoundsNextVsync = true;
+        if (state != TargetRectUpdateState::RESAMPLE_REQUIRED &&
+            (reason != SizeChangeReason::DRAG || GetKeyFramePolicy().running_)) {
+            SetSurfaceBounds(globalRect, isGlobal, needFlush);
+        } else {
+            needSetBoundsNextVsync = true;
+        }
     }
+
     if (reason != SizeChangeReason::DRAG_MOVE && !KeyFrameNotifyFilter(rect, reason)) {
         UpdateRectForDrag(rect);
         RequestNextVsyncWhenDrag(globalRect, isGlobal, needFlush, needSetBoundsNextVsync);

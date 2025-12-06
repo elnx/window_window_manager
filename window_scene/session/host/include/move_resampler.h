@@ -128,8 +128,8 @@ public:
      * @param filterParam        Parameters for the One Euro Filter.
      */
     explicit MoveResampler(int64_t maxEventIntervalUs = DEFAULT_MAX_EVENT_INTERVAL_US,
-                           const FilterParam& filterParam = DEFAULT_FILTER_PARAM) :
-        maxEventIntervalUs_(maxEventIntervalUs), filterX_(filterParam), filterY_(filterParam) {}
+                           const FilterParam& filterParam = DEFAULT_FILTER_PARAM)
+        : maxEventIntervalUs_(maxEventIntervalUs), filterX_(filterParam), filterY_(filterParam) {}
 
     /**
      * @brief Pushs a new input event to the buffer and discards outdated events.

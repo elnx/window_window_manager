@@ -253,7 +253,7 @@ WSRect MoveDragController::GetTargetRect(TargetRectCoordinate coordinate) const
         case TargetRectCoordinate::RELATED_TO_START_DISPLAY:
             return moveDragProperty_.targetRect_;
         case TargetRectCoordinate::RELATED_TO_END_DISPLAY:
-            return MapRectFromStartToTarget(moveDragProperty_.targetRect_, moveDragEndDisplayId_);
+            return GetTargetRectByDisplayId(moveDragEndDisplayId_);
         default:
             return moveDragProperty_.targetRect_;
     }
@@ -428,7 +428,7 @@ void MoveDragController::ProcessMoveRectUpdate(const std::shared_ptr<MMI::Pointe
     auto originalRect = GetMoveRectForWindowDrag();
     // NOTE: Special handling for input windows; Intrusive modification, should be optimized.
     if (WindowHelper::IsInputWindow(winType_) && CalcMoveInputBarRect(pointerEvent, originalRect)) {
-        ModifyWindowCoordinatesWhenMoveEnd(pointerEvent);
+        ModifyWindowCoordinates(pointerEvent);
         OnMoveDragCallback(reason);
         return;
     }
@@ -441,7 +441,7 @@ void MoveDragController::ProcessMoveRectUpdate(const std::shared_ptr<MMI::Pointe
 
     // Regular update process
     auto state = UpdateTargetRectOnMoveEvent(pointerEvent);
-    ModifyWindowCoordinatesWhenMoveEnd(pointerEvent);
+    ModifyWindowCoordinates(pointerEvent);
     OnMoveDragCallback(reason, state);
 }
 
@@ -517,16 +517,15 @@ bool MoveDragController::ConsumeMoveEvent(const std::shared_ptr<MMI::PointerEven
 }
 
 /** @note @window.drag */
-void MoveDragController::ModifyWindowCoordinatesWhenMoveEnd(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
+void MoveDragController::ModifyWindowCoordinates(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
 {
-    // modify the window coordinates when move end
     auto pointerItemOpt = GetPointerItem(pointerEvent);
     RETURN_IF_NULL(pointerItemOpt);
     auto& pointerItem = *pointerItemOpt;
 
     int32_t action = pointerEvent->GetPointerAction();
     if (action == MMI::PointerEvent::POINTER_ACTION_BUTTON_UP || action == MMI::PointerEvent::POINTER_ACTION_MOVE) {
-        auto targetRect = MapRectFromStartToTarget(moveDragProperty_.targetRect_, pointerEvent->GetTargetDisplayId());
+        auto targetRect = GetTargetRectByDisplayId(pointerEvent->GetTargetDisplayId());
         int32_t windowX = pointerItem.GetDisplayX() - targetRect.posX_;
         int32_t windowY = pointerItem.GetDisplayY() - targetRect.posY_;
         TLOGD(WmsLogTag::WMS_EVENT, "move end position: windowX:%{private}d windowY:%{private}d action:%{public}d",
