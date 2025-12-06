@@ -119,7 +119,7 @@ public:
     void ReportStartWindow(const std::string& bundleName, const std::string& windowName);
     void ReportRecordedInfos();
     void ReportContainerStartBegin(int32_t missionId, const std::string& bundleName, int64_t timestamp);
-    int32_t ReportWindowProfileInfo(const WindowProfileInfo& windowProfileInfo);
+    int32_t ReportWindowProfileInfo(const WindowProfileSum& windowProfileSum);
     void ReportWindowException(int32_t detectionType, int32_t pid, const std::string& windowInfo);
     int32_t ReportUIExtensionException(int32_t exceptionType, int32_t pid, int32_t persistentId,
         const std::string& uiextInfo);
