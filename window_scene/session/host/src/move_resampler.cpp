@@ -92,9 +92,9 @@ void MoveResampler::PushEvent(int64_t timeUs, int32_t posX, int32_t posY)
     CleanupOldEvents(timeUs);
 }
 
-MoveEvent MoveResampler::SampleAt(int64_t targetTimeUs)
+MoveEvent MoveResampler::ResampleAt(int64_t targetTimeUs)
 {
-    auto [rawX, rawY] = SampleAtInternal(targetTimeUs);
+    auto [rawX, rawY] = ResampleRaw(targetTimeUs);
     auto filteredX = filterX_.Filter(targetTimeUs, rawX);
     auto filteredY = filterY_.Filter(targetTimeUs, rawY);
     return {
@@ -111,7 +111,7 @@ void MoveResampler::Reset()
     filterY_.Reset();
 }
 
-std::pair<double, double> MoveResampler::SampleAtInternal(int64_t targetTimeUs)
+std::pair<double, double> MoveResampler::ResampleRaw(int64_t targetTimeUs)
 {
     // Clear old events first
     CleanupOldEvents(targetTimeUs);
@@ -129,14 +129,14 @@ std::pair<double, double> MoveResampler::SampleAtInternal(int64_t targetTimeUs)
 
     // If target time is inside the recorded range → linear interpolation.
     if (targetTimeUs < events_.back().timeUs) {
-        return SampleWithLinearInterpolation(targetTimeUs);
+        return InterpolateLinear(targetTimeUs);
     }
 
     // Otherwise: target time is newer than the latest event → extrapolation or fitting.
-    return SampleWithLinearFitting(targetTimeUs);
+    return ExtrapolateFit(targetTimeUs);
 }
 
-size_t MoveResampler::FindInterpolationSegment(int64_t targetTimeUs) const
+size_t MoveResampler::FindSegmentIndex(int64_t targetTimeUs) const
 {
     size_t left = 1;
     size_t right = events_.size() - 1;
@@ -152,98 +152,117 @@ size_t MoveResampler::FindInterpolationSegment(int64_t targetTimeUs) const
     return left;
 }
 
-std::pair<double, double> MoveResampler::SampleWithLinearInterpolation(int64_t targetTimeUs) const
+std::pair<double, double> MoveResampler::LinearFitAt(size_t startIdx, size_t endIdx, int64_t targetTimeUs) const
 {
-    size_t idx = FindInterpolationSegment(targetTimeUs);
+    if (events_.empty()) {
+        return { 0.0, 0.0 };
+    }
 
+    if (startIdx > endIdx || endIdx >= events_.size()) {
+        const auto& e = events_.back();
+        return {static_cast<double>(e.posX), static_cast<double>(e.posY)};
+    }
+
+    size_t n = endIdx - startIdx + 1;
+
+    // First pass: compute means
+    double sumT = 0.0;
+    double sumX = 0.0;
+    double sumY = 0.0;
+
+    for (size_t i = startIdx; i <= endIdx; ++i) {
+        const auto& e = events_[i];
+        sumT += static_cast<double>(e.timeUs);
+        sumX += static_cast<double>(e.posX);
+        sumY += static_cast<double>(e.posY);
+    }
+
+    double meanT = sumT / n;
+    double meanX = sumX / n;
+    double meanY = sumY / n;
+
+    // Second pass: least-squares mean-centered
+    double sumTT = 0.0;  // Σ (t^2)
+    double sumTdx = 0.0; // Σ (t * (x - meanX))
+    double sumTdy = 0.0; // Σ (t * (y - meanY))
+
+    for (size_t i = startIdx; i <= endIdx; ++i) {
+        const auto& e = events_[i];
+        double t = static_cast<double>(e.timeUs) - meanT;
+        double dx = static_cast<double>(e.posX) - meanX;
+        double dy = static_cast<double>(e.posY) - meanY;
+
+        sumTT += t * t;
+        sumTdx += t * dx;
+        sumTdy += t * dy;
+    }
+
+    constexpr double EPS = 1e-12;
+    double slopeX = 0.0;
+    double slopeY = 0.0;
+
+    if (std::abs(sumTT) >= EPS) {
+        slopeX = sumTdx / sumTT;
+        slopeY = sumTdy / sumTT;
+    }
+
+    // Evaluate at target time (mean-centered)
+    double tQuery = static_cast<double>(targetTimeUs) - meanT;
+    double x = meanX + slopeX * tQuery;
+    double y = meanY + slopeY * tQuery;
+    return { x, y };
+}
+
+std::pair<double, double> MoveResampler::InterpolateLinear(int64_t targetTimeUs) const
+{
+    if (events_.empty()) {
+        return { 0.0, 0.0 };
+    }
+
+    if (events_.size() == 1) {
+        const auto& e = events_.back();
+        return { static_cast<double>(e.posX), static_cast<double>(e.posY) };
+    }
+
+    size_t idx = FindSegmentIndex(targetTimeUs);
     const MoveEvent& prev = events_[idx - 1];
     const MoveEvent& next = events_[idx];
 
     double span = static_cast<double>(next.timeUs - prev.timeUs);
     if (span <= 0.0) {
-        // Degenerate case: timestamps equal, fallback to next point
         return { static_cast<double>(next.posX), static_cast<double>(next.posY) };
     }
 
-    // To be optimized: Use average of last few points for 'prev' to reduce jitter
+    // Smooth prev using LinearFitAt, using up to last 4 points
+    size_t prevStart = (idx >= 4) ? (idx - 4) : 0;
+    size_t prevEnd = idx - 1;
+
+    auto [prevSmoothX, prevSmoothY] = LinearFitAt(prevStart, prevEnd, prev.timeUs);
+
+    // Smooth next using LinearFitAt, using up to next 3 points
+    size_t nextStart = (idx >= 3) ? (idx - 3) : 0;
+    size_t nextEnd = idx;
+
+    auto [nextSmoothX, nextSmoothY] = LinearFitAt(nextStart, nextEnd, next.timeUs);
+
+    // Standard linear interpolation
     double ratio = (static_cast<double>(targetTimeUs - prev.timeUs) / span);
-    double x = prev.posX + ratio * (next.posX - prev.posX);
-    double y = prev.posY + ratio * (next.posY - prev.posY);
+    double x = prevSmoothX + ratio * (nextSmoothX - prevSmoothX);
+    double y = prevSmoothY + ratio * (nextSmoothY - prevSmoothY);
     return { x, y };
 }
 
-std::pair<double, double> MoveResampler::SampleWithLinearExtrapolation(int64_t targetTimeUs) const
+std::pair<double, double> MoveResampler::ExtrapolateFit(int64_t targetTimeUs) const
 {
-    const MoveEvent& older = events_.front();
-    const MoveEvent& latest = events_.back();
-    double dt = static_cast<double>(latest.timeUs - older.timeUs) * 1e-3; // us to ms
-    if (dt <= 0.0) {
-        // Invalid time delta, fallback to last event
-        return { static_cast<double>(latest.posX), static_cast<double>(latest.posY) };
+    if (events_.empty()) {
+        return { 0.0, 0.0 };
     }
-
-    // Estimate velocity
-    double vx = static_cast<double>(latest.posX - older.posX) / dt;
-    double vy = static_cast<double>(latest.posY - older.posY) / dt;
-
-    // Linear extrapolation
-    double targetDt = static_cast<double>(targetTimeUs - latest.timeUs) * 1e-3;
-    double x = static_cast<double>(latest.posX) + vx * targetDt;
-    double y = static_cast<double>(latest.posY) + vy * targetDt;
-    return { x, y };
-}
-
-std::pair<double, double> MoveResampler::SampleWithLinearFitting(int64_t targetTimeUs) const
-{
+    // Use up to last MAX_EVENTS for linear fitting
     constexpr size_t MAX_EVENTS = 5;
-    const size_t nEvents = events_.size();
-
-    // Determine the start index for sampling the last MAX_EVENTS events
-    const size_t startIdx = nEvents > MAX_EVENTS ? nEvents - MAX_EVENTS : 0;
-    const size_t n = nEvents - startIdx;
-
-    double sumT = 0.0;
-    double sumX = 0.0;
-    double sumY = 0.0;
-    double sumTT = 0.0;
-    double sumTX = 0.0;
-    double sumTY = 0.0;
-
-    // Accumulate sums for least squares calculation
-    for (size_t i = startIdx; i < nEvents; ++i) {
-        const auto& e = events_[i];
-        const double t = static_cast<double>(e.timeUs);
-        const double x = static_cast<double>(e.posX);
-        const double y = static_cast<double>(e.posY);
-
-        sumT += t;
-        sumX += x;
-        sumY += y;
-        sumTT += t * t;
-        sumTX += t * x;
-        sumTY += t * y;
-    }
-
-    // Calculate denominator, avoid division by zero using small epsilon
-    constexpr double EPSILON = 1e-9;
-    double denom = n * sumTT - sumT * sumT;
-
-    // All events have the same timestamp, fallback to last event
-    if (std::abs(denom) < EPSILON) {
-        const auto& e = events_.back();
-        return { static_cast<double>(e.posX), static_cast<double>(e.posY) };
-    }
-
-    // Linear fitting coefficients for X and Y
-    double aX = (n * sumTX - sumT * sumX) / denom;
-    double bX = (sumX - aX * sumT) / n;
-    double aY = (n * sumTY - sumT * sumY) / denom;
-    double bY = (sumY - aY * sumT) / n;
-
-    // Sample position at target time
-    double x = aX * static_cast<double>(targetTimeUs) + bX;
-    double y = aY * static_cast<double>(targetTimeUs) + bY;
-    return { x, y };
+    size_t nEvents = events_.size();
+    size_t startIdx = std::max(static_cast<size_t>(0), nEvents - MAX_EVENTS);
+    size_t endIdx = nEvents - 1;
+    return LinearFitAt(startIdx, endIdx, targetTimeUs);
 }
 
 void MoveResampler::CleanupOldEvents(int64_t currentTimeUs)
