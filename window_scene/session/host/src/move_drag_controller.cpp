@@ -240,11 +240,6 @@ bool MoveDragController::GetMovable() const
     return isMovable_;
 }
 
-WSRect MoveDragController::GetOriginalRect() const
-{
-    return moveDragProperty_.originalRect_;
-}
-
 void MoveDragController::SetTargetRect(const WSRect& rect)
 {
     moveDragProperty_.targetRect_ = rect;
@@ -427,13 +422,12 @@ bool MoveDragController::IsValidMoveEvent(const std::shared_ptr<MMI::PointerEven
     return true;
 }
 
-void MoveDragController::ProcessMoveRectUpdate(
-    const std::shared_ptr<MMI::PointerEvent>& pointerEvent, SizeChangeReason reason)
+void MoveDragController::ProcessMoveRectUpdate(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
+                                               SizeChangeReason reason)
 {
     auto originalRect = GetMoveRectForWindowDrag();
     // NOTE: Special handling for input windows; Intrusive modification, should be optimized.
-    if (WindowHelper::IsInputWindow(winType_) &&
-        CalcMoveInputBarRect(pointerEvent, originalRect)) {
+    if (WindowHelper::IsInputWindow(winType_) && CalcMoveInputBarRect(pointerEvent, originalRect)) {
         ModifyWindowCoordinatesWhenMoveEnd(pointerEvent);
         OnMoveDragCallback(reason);
         return;
@@ -1187,7 +1181,7 @@ TargetRectUpdateState MoveDragController::ComputeResampledTargetRectOnVsync(int6
         return TargetRectUpdateState::UNCHANGED;
     }
 
-    auto sample = moveResampler_.SampleAt(vsyncTimeUs);
+    auto sample = moveResampler_.ResampleAt(vsyncTimeUs);
     // NOTE: When the drag ends on a different display, the screen offset should
     // be applied. To be optimized later.
     UpdateTargetRectWithOffset(sample.posX, sample.posY);
