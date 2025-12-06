@@ -23,9 +23,8 @@
 
 namespace OHOS {
 namespace Rosen {
-
 /**
- * Represents a move event with timestamp and position.
+ * @brief Represents a move event with timestamp and position.
  */
 struct MoveEvent {
     int64_t timeUs = 0;
@@ -41,7 +40,7 @@ struct MoveEvent {
 };
 
 /**
- * Parameters for One Euro Filter.
+ * @brief Parameters for One Euro Filter.
  */
 struct FilterParam {
     double minCutoff;
@@ -49,11 +48,13 @@ struct FilterParam {
     double dCutoff;
 };
 
-// Recommended One Euro Filter parameters
+/**
+ * @brief Recommended One Euro Filter parameters
+ */
 const FilterParam DEFAULT_FILTER_PARAM = { 0.8, 0.005, 1.0 };
 
 /**
- * One Euro Filter implementation for smoothing input signals.
+ * @brief One Euro Filter implementation for smoothing input signals.
  */
 class OneEuroFilter {
 public:
@@ -70,6 +71,7 @@ public:
      *
      * @param curTimeUs Current timestamp in microseconds.
      * @param curValue Current input value to be filtered.
+     * @return The filtered output value.
      */
     double Filter(int64_t curTimeUs, double curValue);
 
@@ -81,11 +83,20 @@ public:
 private:
     /**
      * @brief Computes the smoothing factor α for a given cutoff frequency.
+     *
+     * @param cutoff Cutoff frequency.
+     * @param dt Time difference since last update.
+     * @return The smoothing factor α.
      */
     double Alpha(double cutoff, double dt) const;
 
     /**
      * @brief Applies a first-order low-pass filter.
+     *
+     * @param prev Previous filtered value.
+     * @param curr Current input value.
+     * @param alpha Smoothing factor.
+     * @return The filtered output value.
      */
     double Lowpass(double prev, double curr, double alpha) const;
 
@@ -97,25 +108,26 @@ private:
 };
 
 /**
- * Move Resampler that buffers move events and provides resampled positions
- * at requested timestamps using interpolation/extrapolation and One Euro Filtering.
+ * @brief Move resampler that buffers input events and produces smooth positions
+ *        at requested timestamps via interpolation, extrapolation, and filtering.
+ *
+ * The resampler can generate positions for timestamps within or near the range
+ * of buffered events, depending on available data.
  */
 class MoveResampler {
 public:
     /**
-     * @brief Constructs a MoveResampler with specified maximum event interval and filter parameters.
+     * @brief Creates a MoveResampler with the given event retention time and filter parameters.
      *
-     * @param maxEventIntervalUs Maximum time interval (in microseconds) to keep events in the buffer.
-     *                           Defaults to 60ms.
-     * @param filterParam Parameters for the One Euro Filter.
+     * @param maxEventIntervalUs Maximum age of events to keep, in microseconds (default 60ms).
+     * @param filterParam        Parameters for the One Euro Filter.
      */
     explicit MoveResampler(int64_t maxEventIntervalUs = 60 * 1000,
                            const FilterParam& filterParam = DEFAULT_FILTER_PARAM)
         : maxEventIntervalUs_(maxEventIntervalUs), filterX_(filterParam), filterY_(filterParam) {}
 
     /**
-     * @brief Pushes a new pointer/move event into the buffer.
-     *        Old events outside of maxEventIntervalUs_ will be removed.
+     * @brief Pushs a new input event to the buffer and discards outdated events.
      *
      * @param timeUs Timestamp of the event in microseconds.
      * @param posX X coordinate of the event.
@@ -124,13 +136,13 @@ public:
     void PushEvent(int64_t timeUs, int32_t posX, int32_t posY);
 
     /**
-     * @brief Samples the position at the specified target time using interpolation/extrapolation.
-     *        The sampled position is further smoothed using the One Euro Filter.
+     * @brief Returns a smoothed position at the given timestamp.
+     *        Internally performs interpolation or extrapolation, then applies filtering.
      *
      * @param targetTimeUs The target timestamp to sample at (in microseconds).
      * @return The resampled MoveEvent at the target time.
      */
-    MoveEvent SampleAt(int64_t targetTimeUs);
+    MoveEvent ResampleAt(int64_t targetTimeUs);
 
     /**
      * @brief Resets the resampler state, clearing all buffered events and filter states.
@@ -139,32 +151,50 @@ public:
 
 private:
     /**
-     * @brief Core sampling logic (no filtering). Produces an interpolated or extrapolated value.
+     * @brief Computes an unfiltered sample at the given timestamp using
+     *        interpolation or extrapolation.
+     *
+     * @param targetTimeUs The target timestamp to sample at (in microseconds).
+     * @return A pair of (posX, posY) representing the raw resampled position.
      */
-    std::pair<double, double> SampleAtInternal(int64_t targetTimeUs);
+    std::pair<double, double> ResampleRaw(int64_t targetTimeUs);
 
     /**
      * @brief Finds the index of the first event with timestamp >= targetTimeUs.
      */
-    size_t FindInterpolationSegment(int64_t targetTimeUs) const;
+    size_t FindSegmentIndex(int64_t targetTimeUs) const;
 
     /**
-     * @brief Samples the position at the specified target time using linear interpolation.
+     * @brief Performs linear regression over the given event range and evaluates
+     *        the fitted line at targetTimeUs.
+     *
+     * @param startIdx     Start index of the event range (inclusive).
+     * @param endIdx       End index of the event range (inclusive).
+     * @param targetTimeUs The timestamp to evaluate the fitted line at (in microseconds).
+     * @return A pair of (posX, posY) representing the fitted position.
      */
-    std::pair<double, double> SampleWithLinearInterpolation(int64_t targetTimeUs) const;
+    std::pair<double, double> LinearFitAt(size_t startIdx, size_t endIdx, int64_t targetTimeUs) const;
 
     /**
-     * @brief Samples the position at the specified target time using linear extrapolation.
+     * @brief Computes an interpolated position at targetTimeUs using nearby events.
+     *
+     * @param targetTimeUs The timestamp to interpolate at (in microseconds).
+     * @return A pair of (posX, posY) representing the interpolated position.
      */
-    std::pair<double, double> SampleWithLinearExtrapolation(int64_t targetTimeUs) const;
+    std::pair<double, double> InterpolateLinear(int64_t targetTimeUs) const;
 
     /**
-     * @brief Samples the position at the specified target time using linear fitting.
+     * @brief Computes an extrapolated position at targetTimeUs using linear fitting.
+     *
+     * @param targetTimeUs The timestamp to extrapolate at (in microseconds).
+     * @return A pair of (posX, posY) representing the extrapolated position.
      */
-    std::pair<double, double> SampleWithLinearFitting(int64_t targetTimeUs) const;
+    std::pair<double, double> ExtrapolateFit(int64_t targetTimeUs) const;
 
     /**
-     * @brief Removes outdated events based on the current time window.
+     * @brief Removes events older than (currentTimeUs - maxEventIntervalUs_).
+     *
+     * @param currentTimeUs The current timestamp in microseconds.
      */
     void CleanupOldEvents(int64_t currentTimeUs);
 
