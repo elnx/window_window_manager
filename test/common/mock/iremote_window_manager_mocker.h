@@ -74,7 +74,8 @@ public:
     MOCK_METHOD(void, SetAnchorAndScale, (int32_t x, int32_t y, float scale), (override));
     MOCK_METHOD(void, SetAnchorOffset, (int32_t deltaX, int32_t deltaY), (override));
     MOCK_METHOD(void, OffWindowZoom, (), (override));
-
+    MOCK_METHOD(void, GetAllGroupInfo, ((std::unordered_map<DisplayId, DisplayGroupId>)& displayId2GroupIdMap,
+        std::vector<sptr<FocusChangeInfo>>& allFocusInfoList), (override));
     // func mocked and will be tested
     MOCK_METHOD(WMError, RegisterWindowManagerAgent, (WindowManagerAgentType type,
         const sptr<IWindowManagerAgent>& windowManagerAgent), (override));
