@@ -1187,7 +1187,7 @@ TargetRectUpdateState MoveDragController::ComputeResampledTargetRectOnVsync(int6
         return TargetRectUpdateState::UNCHANGED;
     }
 
-    auto sample = moveResampler_.SampleAt(vsyncTimeUs);
+    auto sample = moveResampler_.ResampleAt(vsyncTimeUs);
     // NOTE: When the drag ends on a different display, the screen offset should
     // be applied. To be optimized later.
     UpdateTargetRectWithOffset(sample.posX, sample.posY);
