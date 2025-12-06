@@ -1809,6 +1809,312 @@ HWTEST_F(MoveDragControllerTest, TestMoveDragControllerCtor, TestSize.Level0)
     sptr<MoveDragController> moveDragControllerNull = sptr<MoveDragController>::MakeSptr(wptr<SceneSession>(nullptr));
     ASSERT_EQ(moveDragControllerNull->persistentId_, INVALID_WINDOW_ID);
 }
+
+/**
+ * @tc.name: TestConvertXYByAspectRatio
+ * @tc.desc: Verify aspect-ratio-based coordinate conversion with area type adjustment
+ * @tc.type: FUNC
+ */
+HWTEST_F(MoveDragControllerTest, TestConvertXYByAspectRatio, TestSize.Level1)
+{
+    int32_t tx, ty;
+
+    // Case 1: aspectRatio near zero → no modification
+    {
+        tx = 100;
+        ty = 50;
+        moveDragController->mainMoveAxis_ = AxisType::X_AXIS;
+        moveDragController->type_ = AreaType::RIGHT;
+        moveDragController->ConvertXYByAspectRatio(tx, ty, 0.0f);
+
+        EXPECT_EQ(tx, 100);
+        EXPECT_EQ(ty, 50);
+    }
+
+    // Case 2: mainMoveAxis = X_AXIS, positive correlation
+    {
+        tx = 120;
+        ty = 0;
+        moveDragController->mainMoveAxis_ = AxisType::X_AXIS;
+        moveDragController->type_ = AreaType::RIGHT; // POSITIVE_CORRELATION
+        moveDragController->ConvertXYByAspectRatio(tx, ty, 2.0f);
+        // ty = tx / ratio = 120 / 2 = 60 → positive correlation → 60
+        EXPECT_EQ(tx, 120);
+        EXPECT_EQ(ty, 60);
+    }
+
+    // Case 3: mainMoveAxis = X_AXIS, negative correlation
+    {
+        tx = 90;
+        ty = 0;
+        moveDragController->mainMoveAxis_ = AxisType::X_AXIS;
+        moveDragController->type_ = AreaType::LEFT; // NEGATIVE_CORRELATION
+        moveDragController->ConvertXYByAspectRatio(tx, ty, 3.0f);
+        // temp ty = 90 / 3 = 30 → negative correlation → -30
+        EXPECT_EQ(tx, 90);
+        EXPECT_EQ(ty, -30);
+    }
+
+    // Case 4: mainMoveAxis = Y_AXIS, positive correlation
+    {
+        tx = 0;
+        ty = 50;
+        moveDragController->mainMoveAxis_ = AxisType::Y_AXIS;
+        moveDragController->type_ = AreaType::BOTTOM; // POSITIVE_CORRELATION
+        moveDragController->ConvertXYByAspectRatio(tx, ty, 1.5f);
+        // tx = ty * ratio = 50 * 1.5 = 75 → positive correlation → 75
+        EXPECT_EQ(tx, 75);
+        EXPECT_EQ(ty, 50);
+    }
+
+    // Case 5: mainMoveAxis = Y_AXIS, negative correlation
+    {
+        tx = 0;
+        ty = 40;
+        moveDragController->mainMoveAxis_ = AxisType::Y_AXIS;
+        moveDragController->type_ = AreaType::TOP; // NEGATIVE_CORRELATION
+        moveDragController->ConvertXYByAspectRatio(tx, ty, 0.5f);
+        // temp tx = 40 * 0.5 = 20 → negative correlation → -20
+        EXPECT_EQ(tx, -20);
+        EXPECT_EQ(ty, 40);
+    }
+}
+
+
+/**
+ * @tc.name: TestShouldBlockCrossDisplay
+ * @tc.desc: Verify the blocking rule for cross-display dragging
+ * @tc.type: FUNC
+ */
+HWTEST_F(MoveDragControllerTest, TestShouldBlockCrossDisplay, TestSize.Level1)
+{
+    std::shared_ptr<MMI::PointerEvent> pointerEvent = MMI::PointerEvent::Create();
+
+    // Case 1: targetDisplayId != moveDragStartDisplayId_ AND supportCrossDisplay_ == false → should block
+    {
+        pointerEvent->SetTargetDisplayId(1);
+        moveDragController->moveDragStartDisplayId_ = 0;
+        moveDragController->supportCrossDisplay_ = false;
+
+        bool ret = moveDragController->ShouldBlockCrossDisplay(pointerEvent);
+        EXPECT_TRUE(ret);
+    }
+
+    // Case 2: targetDisplayId != moveDragStartDisplayId_ AND supportCrossDisplay_ == true → should NOT block
+    {
+        pointerEvent->SetTargetDisplayId(2);
+        moveDragController->moveDragStartDisplayId_ = 0;
+        moveDragController->supportCrossDisplay_ = true;
+
+        bool ret = moveDragController->ShouldBlockCrossDisplay(pointerEvent);
+        EXPECT_FALSE(ret);
+    }
+
+    // Case 3: targetDisplayId == moveDragStartDisplayId_ → never block, regardless of supportCrossDisplay_
+    {
+        pointerEvent->SetTargetDisplayId(5);
+        moveDragController->moveDragStartDisplayId_ = 5;
+        moveDragController->supportCrossDisplay_ = false; // or true
+
+        bool ret = moveDragController->ShouldBlockCrossDisplay(pointerEvent);
+        EXPECT_FALSE(ret);
+    }
+}
+
+/**
+ * @tc.name: TestComputeOffsetFromStart
+ * @tc.desc: Verify deltaX/deltaY calculation in unified coordinates
+ * @tc.type: FUNC
+ */
+HWTEST_F(MoveDragControllerTest, TestComputeOffsetFromStart, TestSize.Level1)
+{
+    // Prepare pointer event + item
+    auto pointerEvent = MMI::PointerEvent::Create();
+    MMI::PointerEvent::PointerItem pointerItem;
+    pointerItem.SetPointerId(1);
+    pointerItem.SetOriginPointerId(1);
+    pointerItem.SetDisplayX(100);  // Current pointer position
+    pointerItem.SetDisplayY(200);
+    pointerEvent->AddPointerItem(pointerItem);
+    pointerEvent->SetTargetDisplayId(0);
+
+    // Prepare ScreenSessionManagerClient screen offset
+    ScreenSessionManagerClient::GetInstance().screenSessionMap_.clear();
+    auto screenSession = sptr<ScreenSession>::MakeSptr();
+    ScreenProperty prop;
+    prop.SetStartX(10);  // We define the screen offset
+    prop.SetStartY(20);
+    screenSession->SetScreenProperty(prop);
+    ScreenSessionManagerClient::GetInstance().screenSessionMap_.insert(std::make_pair(0, screenSession));
+
+    // Setup MoveDragController internal state
+    // Assume original pointer position was at (50, 80)
+    moveDragController->moveDragProperty_.originalPointerPosX_ = 50;
+    moveDragController->moveDragProperty_.originalPointerPosY_ = 80;
+    // Assume original display offset at drag start was (0, 0)
+    moveDragController->originalDisplayOffsetX_ = 0;
+    moveDragController->originalDisplayOffsetY_ = 0;
+    // Normal scaling
+    moveDragController->moveDragProperty_.scaleX_ = 2.0f;
+    moveDragController->moveDragProperty_.scaleY_ = 4.0f;
+    // Disable special path
+    moveDragController->isAdaptToProportionalScale_ = false;
+
+    // Case 1: Normal path, with scaling
+    {
+        auto [dx, dy] = moveDragController->ComputeOffsetFromStart(pointerEvent);
+
+        // Unified current coordinates: (10 + 100, 20 + 200) = (110, 220)
+        // Unified origin: (0 + 50, 0 + 80) = (50, 80)
+        // Raw delta: (60, 140)
+        // With scale: (60 / 2.0, 140 / 4.0) = (30, 35)
+        EXPECT_EQ(dx, 30);
+        EXPECT_EQ(dy, 35);
+    }
+
+    // Case 2: scaleX or scaleY is near zero → fallback raw delta
+    {
+        moveDragController->moveDragProperty_.scaleX_ = 0.0f; // near zero
+        moveDragController->moveDragProperty_.scaleY_ = 1.0f;
+
+        auto [dx, dy] = moveDragController->ComputeOffsetFromStart(pointerEvent);
+
+        // Raw delta = (60, 140)
+        EXPECT_EQ(dx, 60);
+        EXPECT_EQ(dy, 140);
+    }
+
+    // Case 3: isAdaptToProportionalScale_ = true → no scaling
+    {
+        moveDragController->isAdaptToProportionalScale_ = true;
+
+        auto [dx, dy] = moveDragController->ComputeOffsetFromStart(pointerEvent);
+
+        // Raw delta still (60, 140)
+        EXPECT_EQ(dx, 60);
+        EXPECT_EQ(dy, 140);
+    }
+}
+
+/**
+ * @tc.name: TestShouldResampleMoveEvent
+ * @tc.desc: Verify the decision logic for move-event resampling
+ * @tc.type: FUNC
+ */
+HWTEST_F(MoveDragControllerTest, TestShouldResampleMoveEvent, TestSize.Level1)
+{
+    std::shared_ptr<MMI::PointerEvent> pointerEvent = MMI::PointerEvent::Create();
+
+    // Case 1: Resample disabled → always false
+    {
+        moveDragController->enableMoveResample_ = false;
+        pointerEvent->SetSourceType(MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN);
+        pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_MOVE);
+
+        bool ret = moveDragController->ShouldResampleMoveEvent(pointerEvent);
+        EXPECT_FALSE(ret);
+    }
+
+    // Case 2: Resample enabled but not touchscreen → false
+    {
+        moveDragController->enableMoveResample_ = true;
+        pointerEvent->SetSourceType(MMI::PointerEvent::SOURCE_TYPE_MOUSE);
+        pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_MOVE);
+
+        bool ret = moveDragController->ShouldResampleMoveEvent(pointerEvent);
+        EXPECT_FALSE(ret);
+    }
+
+    // Case 3: Resample enabled, touchscreen, but action != MOVE → false
+    {
+        moveDragController->enableMoveResample_ = true;
+        pointerEvent->SetSourceType(MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN);
+        pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_BUTTON_DOWN);
+
+        bool ret = moveDragController->ShouldResampleMoveEvent(pointerEvent);
+        EXPECT_FALSE(ret);
+    }
+
+    // Case 4: Resample enabled, touchscreen, action == MOVE → true
+    {
+        moveDragController->enableMoveResample_ = true;
+        pointerEvent->SetSourceType(MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN);
+        pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_MOVE);
+
+        bool ret = moveDragController->ShouldResampleMoveEvent(pointerEvent);
+        EXPECT_TRUE(ret);
+    }
+}
+
+/**
+ * @tc.name: TestSyncPropertiesFromSceneSession
+ * @tc.desc: Verify MoveDragController correctly syncs properties from SceneSession
+ * @tc.type: FUNC
+ */
+HWTEST_F(MoveDragControllerTest, TestSyncPropertiesFromSceneSession, TestSize.Level1)
+{
+    // Case 1: session is null → return false
+    {
+        moveDragController->sceneSession_ = nullptr;
+        bool ret = moveDragController->SyncPropertiesFromSceneSession();
+        EXPECT_FALSE(ret);
+    }
+
+    // Case 2: session is valid → properties copied correctly
+    {
+        moveDragController->sceneSession_ = wptr(session_)
+        bool ret = moveDragController->SyncPropertiesFromSceneSession();
+        EXPECT_TRUE(ret);
+    }
+}
+
+/**
+ * @tc.name: TestUpdateTargetRectOnMoveEvent
+ * @tc.desc: Verify return values of UpdateTargetRectOnMoveEvent without mocking
+ * @tc.type: FUNC
+ */
+HWTEST_F(MoveDragControllerTest, TestUpdateTargetRectOnMoveEvent, TestSize.Level1)
+{
+    std::shared_ptr<MMI::PointerEvent> pointerEvent = MMI::PointerEvent::Create();
+    pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_MOVE);
+    pointerEvent->SetSourceType(MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN);
+    pointerEvent->SetActionTime(123456);
+
+    // Case 1: Cross-display is blocked → UNCHANGED
+    {
+        moveDragController->moveDragStartDisplayId_ = 0;
+        moveDragController->supportCrossDisplay_ = false; // Disable cross-display
+        pointerEvent->SetTargetDisplayId(1);              // Different display → block
+
+        auto state = moveDragController->UpdateTargetRectOnMoveEvent(pointerEvent);
+        EXPECT_EQ(state, TargetRectUpdateState::UNCHANGED);
+    }
+
+    // Case 2: Resample required → RESAMPLE_REQUIRED
+    {
+        moveDragController->moveDragStartDisplayId_ = 0;
+        moveDragController->supportCrossDisplay_ = true; // Not blocked now
+        pointerEvent->SetTargetDisplayId(0);             // Same display
+        moveDragController->enableMoveResample_ = true;  // Enable resample
+        pointerEvent->SetSourceType(MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN);
+        pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_MOVE);
+
+        auto state = moveDragController->UpdateTargetRectOnMoveEvent(pointerEvent);
+        EXPECT_EQ(state, TargetRectUpdateState::RESAMPLE_REQUIRED);
+    }
+
+    // Case 3: Direct update → UPDATED_DIRECTLY
+    {
+        moveDragController->moveDragStartDisplayId_ = 0;
+        moveDragController->supportCrossDisplay_ = true; // Allowed
+        moveDragController->enableMoveResample_ = false; // Disable resample
+        pointerEvent->SetTargetDisplayId(0);             // Same display
+
+        auto state = moveDragController->UpdateTargetRectOnMoveEvent(pointerEvent);
+        EXPECT_EQ(state, TargetRectUpdateState::UPDATED_DIRECTLY);
+    }
+}
+
 } // namespace
 } // namespace Rosen
 } // namespace OHOS
