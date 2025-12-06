@@ -203,13 +203,17 @@ HWTEST_F(MoveResamplerTest, TestFindInterpolationSegmentFullBranch, TestSize.Lev
  */
 HWTEST_F(MoveResamplerTest, TestMoveResamplerLinearInterpolation, TestSize.Level1)
 {
+    auto e1 = moveResampler_.SampleWithLinearInterpolation(1500);
+    EXPECT_DOUBLE_EQ(e1.first, 0);
+    EXPECT_DOUBLE_EQ(e1.second, 0);
+
     moveResampler_.PushEvent(1000, 0, 0);
     moveResampler_.PushEvent(2000, 100, 200);
 
     // halfway at 1500 → (50, 100)
-    auto e = moveResampler_.SampleWithLinearInterpolation(1500);
-    EXPECT_NEAR(e.first, 50, 1);
-    EXPECT_NEAR(e.second, 100, 1);
+    auto e2 = moveResampler_.SampleWithLinearInterpolation(1500);
+    EXPECT_NEAR(e2.first, 50, 1);
+    EXPECT_NEAR(e2.second, 100, 1);
 }
 
 /**
@@ -235,12 +239,16 @@ HWTEST_F(MoveResamplerTest, TestLinearInterpolationDegenerateSpan, TestSize.Leve
  */
 HWTEST_F(MoveResamplerTest, TestMoveResamplerLinearExtrapolation, TestSize.Level1)
 {
+    auto e1 = moveResampler_.SampleWithLinearExtrapolation(2000);
+    EXPECT_DOUBLE_EQ(e1.first, 0);
+    EXPECT_DOUBLE_EQ(e1.second, 0);
+
     moveResampler_.PushEvent(0, 0, 0);
     moveResampler_.PushEvent(1000, 100, 100);
 
-    auto e = moveResampler_.SampleWithLinearExtrapolation(2000); // expect linear continuation
-    EXPECT_GT(e.first, 100);
-    EXPECT_GT(e.second, 100);
+    auto e2 = moveResampler_.SampleWithLinearExtrapolation(2000); // expect linear continuation
+    EXPECT_GT(e2.first, 100);
+    EXPECT_GT(e2.second, 100);
 }
 
 /**
@@ -265,13 +273,17 @@ HWTEST_F(MoveResamplerTest, TestLinearExtrapolationDegenerateDt, TestSize.Level1
  */
 HWTEST_F(MoveResamplerTest, TestMoveResamplerLinearFittingFallback, TestSize.Level1)
 {
+    auto e1 = moveResampler_.SampleWithLinearFitting(2000);
+    EXPECT_DOUBLE_EQ(e1.first, 0);
+    EXPECT_DOUBLE_EQ(e1.second, 0);
+
     moveResampler_.PushEvent(1000, 10, 10);
     moveResampler_.PushEvent(1000, 20, 20);
     moveResampler_.PushEvent(1000, 30, 30); // timestamps identical → fallback
 
-    auto e = moveResampler_.SampleWithLinearFitting(2000);
-    EXPECT_EQ(e.first, 30);
-    EXPECT_EQ(e.second, 30);
+    auto e2 = moveResampler_.SampleWithLinearFitting(2000);
+    EXPECT_EQ(e2.first, 30);
+    EXPECT_EQ(e2.second, 30);
 }
 
 /**

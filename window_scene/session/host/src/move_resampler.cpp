@@ -154,6 +154,10 @@ size_t MoveResampler::FindInterpolationSegment(int64_t targetTimeUs) const
 
 std::pair<double, double> MoveResampler::SampleWithLinearInterpolation(int64_t targetTimeUs) const
 {
+    if (events_.empty()) {
+        return { 0.0, 0.0 };
+    }
+
     size_t idx = FindInterpolationSegment(targetTimeUs);
 
     const MoveEvent& prev = events_[idx - 1];
@@ -174,6 +178,10 @@ std::pair<double, double> MoveResampler::SampleWithLinearInterpolation(int64_t t
 
 std::pair<double, double> MoveResampler::SampleWithLinearExtrapolation(int64_t targetTimeUs) const
 {
+    if (events_.empty()) {
+        return { 0.0, 0.0 };
+    }
+
     const MoveEvent& older = events_.front();
     const MoveEvent& latest = events_.back();
     double dt = static_cast<double>(latest.timeUs - older.timeUs) * 1e-3; // us to ms
@@ -195,56 +203,65 @@ std::pair<double, double> MoveResampler::SampleWithLinearExtrapolation(int64_t t
 
 std::pair<double, double> MoveResampler::SampleWithLinearFitting(int64_t targetTimeUs) const
 {
+    if (events_.empty()) {
+        return { 0.0, 0.0 };
+    }
+
+    // Restrict to last MAX_EVENTS
     constexpr size_t MAX_EVENTS = 5;
-    const size_t nEvents = events_.size();
+    const size_t startIdx = std::max<size_t>(0, events_.size() - MAX_EVENTS);
+    const size_t n = events_.size() - startIdx;
 
-    // Determine the start index for sampling the last MAX_EVENTS events
-    const size_t startIdx = nEvents > MAX_EVENTS ? nEvents - MAX_EVENTS : 0;
-    const size_t n = nEvents - startIdx;
-
+    // First pass: compute means
     double sumT = 0.0;
     double sumX = 0.0;
     double sumY = 0.0;
-    double sumTT = 0.0;
-    double sumTX = 0.0;
-    double sumTY = 0.0;
 
-    // Accumulate sums for least squares calculation
-    for (size_t i = startIdx; i < nEvents; ++i) {
+    for (size_t i = startIdx; i < events_.size(); ++i) {
         const auto& e = events_[i];
-        const double t = static_cast<double>(e.timeUs);
-        const double x = static_cast<double>(e.posX);
-        const double y = static_cast<double>(e.posY);
+        sumT += static_cast<double>(e.timeUs);
+        sumX += static_cast<double>(e.posX);
+        sumY += static_cast<double>(e.posY);
+    }
 
-        sumT += t;
-        sumX += x;
-        sumY += y;
+    const double meanT = sumT / n;
+    const double meanX = sumX / n;
+    const double meanY = sumY / n;
+
+    // Second pass: least-squares terms using mean-centered time & position
+    double sumTT = 0.0;  // Σ (t^2)
+    double sumTdx = 0.0; // Σ (t * (x - meanX))
+    double sumTdy = 0.0; // Σ (t * (y - meanY))
+
+    for (size_t i = startIdx; i < events_.size(); ++i) {
+        const auto& e = events_[i];
+        const double t = static_cast<double>(e.timeUs) - meanT;
+        const double dx = static_cast<double>(e.posX) - meanX;
+        const double dy = static_cast<double>(e.posY) - meanY;
+
         sumTT += t * t;
-        sumTX += t * x;
-        sumTY += t * y;
+        sumTdx += t * dx;
+        sumTdy += t * dy;
     }
 
-    // Calculate denominator, avoid division by zero using small epsilon
-    constexpr double EPSILON = 1e-9;
-    double denom = n * sumTT - sumT * sumT;
-
-    // All events have the same timestamp, fallback to last event
-    if (std::abs(denom) < EPSILON) {
+    // Degenerate case: all timestamps identical
+    constexpr double eps = 1e-12;
+    if (std::abs(sumTT) < eps) {
         const auto& e = events_.back();
-        return { static_cast<double>(e.posX), static_cast<double>(e.posY) };
+        return {static_cast<double>(e.posX), static_cast<double>(e.posY)};
     }
 
-    // Linear fitting coefficients for X and Y
-    double aX = (n * sumTX - sumT * sumX) / denom;
-    double bX = (sumX - aX * sumT) / n;
-    double aY = (n * sumTY - sumT * sumY) / denom;
-    double bY = (sumY - aY * sumT) / n;
+    // Slopes from least-squares regression
+    const double slopeX = sumTdx / sumTT;
+    const double slopeY = sumTdy / sumTT;
 
-    // Sample position at target time
-    double x = aX * static_cast<double>(targetTimeUs) + bX;
-    double y = aY * static_cast<double>(targetTimeUs) + bY;
-    return { x, y };
+    // Evaluate at target time (mean-centered)
+    const double tQuery = static_cast<double>(targetTimeUs) - meanT;
+    const double x = meanX + slopeX * tQuery;
+    const double y = meanY + slopeY * tQuery;
+    return {x, y};
 }
+
 
 void MoveResampler::CleanupOldEvents(int64_t currentTimeUs)
 {
