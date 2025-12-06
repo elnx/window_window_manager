@@ -1809,6 +1809,46 @@ HWTEST_F(MoveDragControllerTest, TestMoveDragControllerCtor, TestSize.Level0)
     sptr<MoveDragController> moveDragControllerNull = sptr<MoveDragController>::MakeSptr(wptr<SceneSession>(nullptr));
     ASSERT_EQ(moveDragControllerNull->persistentId_, INVALID_WINDOW_ID);
 }
+
+/**
+ * @tc.name: TestShouldBlockCrossDisplay
+ * @tc.desc: Verify the blocking rule for cross-display dragging
+ * @tc.type: FUNC
+ */
+HWTEST_F(MoveDragControllerTest, TestShouldBlockCrossDisplay, TestSize.Level1)
+{
+    std::shared_ptr<MMI::PointerEvent> pointerEvent = MMI::PointerEvent::Create();
+
+    // Case 1: targetDisplayId != moveDragStartDisplayId_ AND supportCrossDisplay_ == false → should block
+    {
+        pointerEvent->SetTargetDisplayId(1);
+        moveDragController->moveDragStartDisplayId_ = 0;
+        moveDragController->supportCrossDisplay_ = false;
+
+        bool ret = moveDragController->ShouldBlockCrossDisplay(pointerEvent);
+        EXPECT_TRUE(ret);
+    }
+
+    // Case 2: targetDisplayId != moveDragStartDisplayId_ AND supportCrossDisplay_ == true → should NOT block
+    {
+        pointerEvent->SetTargetDisplayId(2);
+        moveDragController->moveDragStartDisplayId_ = 0;
+        moveDragController->supportCrossDisplay_ = true;
+
+        bool ret = moveDragController->ShouldBlockCrossDisplay(pointerEvent);
+        EXPECT_FALSE(ret);
+    }
+
+    // Case 3: targetDisplayId == moveDragStartDisplayId_ → never block, regardless of supportCrossDisplay_
+    {
+        pointerEvent->SetTargetDisplayId(5);
+        moveDragController->moveDragStartDisplayId_ = 5;
+        moveDragController->supportCrossDisplay_ = false; // or true
+
+        bool ret = moveDragController->ShouldBlockCrossDisplay(pointerEvent);
+        EXPECT_FALSE(ret);
+    }
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS
