@@ -673,7 +673,7 @@ private:
     WSRect lastDragEndRect_ = { 0, 0, 0, 0 };
 
     /**
-     * @brief Whether move-resample is enabled for window moving.
+     * @brief Resampler used to compute vsync-aligned move positions.
      *
      * Move resampling improves drag smoothness by compensating for the mismatch
      * between MMI (input) event frequency and display vsync frequency. Even with
@@ -682,15 +682,17 @@ private:
      * can cause visible jitter during window movement.
      *
      * Resampling computes a vsync-aligned position to produce smoother, more
-     * stable motion. Note that even when this flag is true, resampling only
-     * occurs if ShouldResampleMoveEvent() also returns true.
-     */
-    bool enableMoveResample_ = false;
-
-    /**
-     * @brief Resampler used to compute vsync-aligned move positions.
+     * stable motion.
      */
     MoveResampler moveResampler_;
+
+    /**
+     * @brief Whether move-resample is enabled for window moving.
+     *
+     * Note that even when this flag is true, resampling only
+     * occurs if @ref ShouldResampleMoveEvent() also returns true.
+     */
+    bool enableMoveResample_ = false;
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_MOVE_DRAG_CONTROLLER_H
