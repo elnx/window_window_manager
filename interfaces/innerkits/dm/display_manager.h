@@ -991,6 +991,24 @@ public:
      */
     DMError ConvertGlobalCoordinateToRelativeWithDisplayId(const Position& globalPosition, DisplayId displayId,
         RelativePosition& relativePosition);
+    
+    /**
+     * @brief Get supportsInput of display
+     *
+     * @param DisplayId displayId.
+     * @param bool supportsInput.
+     * @return DM_OK means process get supportsInput success.
+     */
+    DMError GetSupportsInput(DisplayId displayId, bool& supportsInput);
+
+    /**
+     * @brief Set supportsInput of display
+     *
+     * @param DisplayId displayId.
+     * @param bool supportsInput.
+     * @return DM_OK means process set supportsInput success.
+     */
+    DMError SetSupportsInput(DisplayId displayId, bool supportsInput);
 
 private:
     DisplayManager();
