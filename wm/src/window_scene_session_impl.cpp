@@ -122,6 +122,9 @@ const std::string TOUCH_HOVER = "touchHover";
 const std::string EXIT_HOVER = "exitHover";
 constexpr char SCENE_BOARD_UE_DOMAIN[] = "SCENE_BOARD_UE";
 constexpr char HOVER_MAXIMIZE_MENU[] = "PC_HOVER_MAXIMIZE_MENU";
+constexpr uint32_t ADVANCED_FEATURE_BIT_MAX = 32;
+constexpr uint32_t ADVANCED_FEATURE_BIT_WINDOW_SEPARATION_TOUCH_ENABLED = 0x02;
+constexpr uint32_t ADVANCED_FEATURE_BIT_RECEIVE_DRAG_EVENT = 0x03;
 const std::unordered_set<WindowType> INVALID_SYSTEM_WINDOW_TYPE = {
     WindowType::WINDOW_TYPE_NEGATIVE_SCREEN,
     WindowType::WINDOW_TYPE_THEME_EDITOR,
@@ -1083,6 +1086,7 @@ void WindowSceneSessionImpl::OnWindowRecoverStateChange(bool isSpecificSession, 
     switch (state) {
         case WindowRecoverState::WINDOW_START_RECONNECT:
             UpdateStartRecoverProperty(isSpecificSession);
+            UpdateStartRecoverEventFlag();
             break;
         case WindowRecoverState::WINDOW_FINISH_RECONNECT:
             UpdateFinishRecoverProperty(isSpecificSession);
@@ -1092,6 +1096,15 @@ void WindowSceneSessionImpl::OnWindowRecoverStateChange(bool isSpecificSession, 
         default:
             break;
     }
+}
+
+void WindowSceneSessionImpl::UpdateStartRecoverEventFlag(){
+    {
+        std::unique_lock<std::shared_mutex> lock(windowSessionMutex_);
+        advancedFeatureFlag_.set(ADVANCED_FEATURE_BIT_WINDOW_SEPARATION_TOUCH_ENABLED, isReceiveDragEventEnable_);
+        advancedFeatureFlag_.set(ADVANCED_FEATURE_BIT_RECEIVE_DRAG_EVENT, isSeparationTouchEnabled_);
+    }
+    property_->EditSessionInfo().advancedFeatureFlag_ = advancedFeatureFlag_;
 }
 
 void WindowSceneSessionImpl::UpdateStartRecoverProperty(bool isSpecificSession)
