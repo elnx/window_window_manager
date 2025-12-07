@@ -1083,6 +1083,7 @@ void WindowSceneSessionImpl::OnWindowRecoverStateChange(bool isSpecificSession, 
     switch (state) {
         case WindowRecoverState::WINDOW_START_RECONNECT:
             UpdateStartRecoverProperty(isSpecificSession);
+            UpdateStartRecoverEventFlag();
             break;
         case WindowRecoverState::WINDOW_FINISH_RECONNECT:
             UpdateFinishRecoverProperty(isSpecificSession);
@@ -1092,6 +1093,15 @@ void WindowSceneSessionImpl::OnWindowRecoverStateChange(bool isSpecificSession, 
         default:
             break;
     }
+}
+
+void WindowSceneSessionImpl::UpdateStartRecoverEventFlag(){
+    {
+        std::unique_lock<std::shared_mutex> lock(windowSessionMutex_);
+        advancedFeatureFlag_.set(ADVANCED_FEATURE_BIT_WINDOW_SEPARATION_TOUCH_ENABLED, isReceiveDragEventEnable_);
+        advancedFeatureFlag_.set(ADVANCED_FEATURE_BIT_RECEIVE_DRAG_EVENT, isSeparationTouchEnabled_);
+    }
+    property_->EditSessionInfo().advancedFeatureFlag_ = advancedFeatureFlag_;
 }
 
 void WindowSceneSessionImpl::UpdateStartRecoverProperty(bool isSpecificSession)
