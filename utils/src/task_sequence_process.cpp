@@ -20,7 +20,7 @@ namespace OHOS::Rosen {
 TaskSequenceProcess::TaskSequenceProcess(uint64_t maxQueueSize /* =1 */)
     : maxQueueSize_(maxQueueSize), taskCallback(callback)
     {
-        if (maxQueueSize_ <= 0){
+        if (maxQueueSize_ <= 0) {
             maxQueueSize_ = 1;
         }
         taskRunningFlag_.store(false);
