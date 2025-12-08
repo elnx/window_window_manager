@@ -17,7 +17,7 @@
 #include "window_manager_hilog.h"
 
 namespace OHOS::Rosen {
-TaskSequenceProcess::TaskSequenceProcess(uint64_t maxQueueSize /* =1 */)
+TaskSequenceProcess::TaskSequenceProcess(uint32_t maxQueueSize /* =1 */)
     : maxQueueSize_(maxQueueSize)
     {
         if (maxQueueSize_ <= 0) {
