@@ -337,7 +337,6 @@ napi_value JsWindowStage::OnGetMainWindowSync(napi_env env, napi_callback_info i
 napi_value JsWindowStage::OnEvent(napi_env env, napi_callback_info info)
 {
     auto weakScene = windowScene_.lock();
-    TLOGE("mainWindowId_ = %{public}u", GetMainWindowId());
     if (weakScene == nullptr) {
         WLOGFE("Window scene is null");
         napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
