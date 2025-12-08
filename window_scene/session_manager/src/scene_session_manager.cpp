@@ -2993,6 +2993,7 @@ void SceneSessionManager::PerformRegisterInRequestSceneSession(sptr<SceneSession
     RegisterSceneSessionDestructNotifyManagerFunc(sceneSession);
     RegisterSessionPropertyChangeNotifyManagerFunc(sceneSession);
     RegisterClientDisplayIdChangeNotifyManagerFunc(sceneSession);
+    RegisterGetRsCmdBlockingCountFunc(sceneSession);
 }
 
 void SceneSessionManager::UpdateSceneSessionWant(const SessionInfo& sessionInfo)
@@ -13829,6 +13830,18 @@ void SceneSessionManager::RegisterClientDisplayIdChangeNotifyManagerFunc(const s
     });
 }
 
+void SceneSessionManager::RegisterGetRsCmdBlockingCountFunc(const sptr<SceneSession>& sceneSession)
+{
+    if (sceneSession == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "session is nullptr");
+        return;
+    }
+    sceneSession->SetGetRsCmdBlockingCountFunc([this]() {
+        return GetRsCmdBlockingCount();
+    });
+    TLOGD(WmsLogTag::WMS_LAYOUT, "success");
+}
+
 WSError SceneSessionManager::NotifyStackEmpty(int32_t persistentId)
 {
     TLOGI(WmsLogTag::WMS_LIFE, "persistentId %{public}d", persistentId);
@@ -13963,6 +13976,37 @@ void SceneSessionManager::SetRequestVsyncByRootSceneWhenModeChangeFunc(
         return;
     }
     requestVsyncByRootSceneWhenModeChangeFunc_ = std::move(func);
+}
+
+void SceneSessionManager::RunAfterNVsyncs(uint32_t vsyncCount, OnCallback&& callback)
+{
+    if (!vsyncStation_) {
+        TLOGE(WmsLogTag::DEFAULT, "could not request next vsync");
+        return;
+    }
+    auto counter = std::make_shared<std::atomic<uint32_t>>(0);
+    auto vsyncCallback = std::make_shared<VsyncCallback>();
+
+    vsyncCallback->onCallback = [weakStation = std::make_ptr<VsyncStation>(vsyncStation_),
+                                 weakVsyncCallbcak = std::weak_ptr<VsyncCallback>(vsyncCallback),
+                                 counter,
+                                 vsyncCount,
+                                 callback = std::move(callback),
+                                 where =  __func__](int64_t timestamp, int64_t frameCount) mutable {
+        if (++(*counter) >= vsyncCount) {
+            callback(timestamp, frameCount);
+            return;
+        }
+        auto vsyncStation = weakStation.lock();
+        if (!vsyncStation) {
+            TLOGE(WmsLogTag::DEFAULT, "Could not request next vsync");
+            return;
+        }
+        if (auto nextCallback = weakVsyncCallback.lock()) {
+            vsyncStation->RequestVsync(nextCallback);
+        }
+    };
+    vsyncStation_->RequestVsync(vsyncCallback);
 }
 
 WMError SceneSessionManager::UpdateWindowModeByIdForUITest(int32_t windowId, int32_t updateMode)
@@ -16418,6 +16462,30 @@ void SceneSessionManager::UpdateAppHookWindowInfoWhenSwitchFreeMultiWindow(bool 
             }
         }
     }
+}
+
+void SceneSessionManager::UpdateRsCmdBlockingCount(bool enable)
+{
+    TLOGI(WmsLogTag::WMS_LAYOUT, "enable: %p{public}d", enable);
+    if (enable) {
+        rsCmdBlockingCount_++;
+        constexpr uint32_t rsCmdDelayVsyncs = 2;
+        RunAfterNVsyncs(rsCmdDelayVsyncs, [this] (int64_t, int64_t) {
+            taskScheduler_->PostAsyncTask([this]() {
+                TLOGNI(WmsLogTag::WMS_LAYOUT, "update rsCmdBlockingCount after vsyncs");
+                rsCmdBlockingCount_--;
+            }, __func__);
+        });
+    } else {
+        taskScheduler_->PostAsyncTask([this]() {
+            rsCmdBlockingCount_--;
+        }, __func__);
+    }
+}
+
+int32_t SceneSessionManager::GetRsCmdBlockingCount() const
+{
+    return rsCmdBlockingCount.load();
 }
 
 WMError SceneSessionManager::NotifyHookOrientationChange(int32_t persistentId)
