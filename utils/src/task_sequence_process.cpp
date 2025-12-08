@@ -18,7 +18,8 @@
 
 namespace OHOS::Rosen {
 TaskSequenceProcess::TaskSequenceProcess(uint64_t maxQueueSize /* =1 */)
-    : maxQueueSize_(maxQueueSize), taskCallback(callback) {
+    : maxQueueSize_(maxQueueSize), taskCallback(callback)
+    {
         if (maxQueueSize_ <= 0){
             maxQueueSize_ = 1;
         }
@@ -27,7 +28,8 @@ TaskSequenceProcess::TaskSequenceProcess(uint64_t maxQueueSize /* =1 */)
     }
 TaskSequenceProcess::~TaskSequenceProcess() = default;
 
-void TaskSequenceProcess::Notify() {
+void TaskSequenceProcess::Notify()
+{
     std::lock_guard<std::mutex> lock(queueMutex_);
     
     if (!taskRunningFlag_.load() && !taskQueue_.empty()) {
@@ -38,7 +40,8 @@ void TaskSequenceProcess::Notify() {
     }
 }
 
-void TaskSequenceProcess::Push(const TaskSequencEventInfo& eventInfo) {
+void TaskSequenceProcess::Push(const TaskSequencEventInfo& eventInfo)
+{
     std::lock_guard<std::mutex> lock(queueMutex_);
     if (taskQueue_.size() >= maxQueueSize_) {
         taskQueue_.pop();
@@ -46,7 +49,8 @@ void TaskSequenceProcess::Push(const TaskSequencEventInfo& eventInfo) {
     taskQueue_.push(eventInfo);
 }
 
-void TaskSequenceProcess::Exec(const TaskSequencEventInfo& task) {
+void TaskSequenceProcess::Exec(const TaskSequencEventInfo& task)
+{
     if (task.taskInfo) {
         task.taskInfo();
     }
