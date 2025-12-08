@@ -19,7 +19,7 @@
 #include <mutex>
 #include <refbase.h>
 #include <chrono>
-
+#include "task_sequence_process.h"
 #include "common/include/task_scheduler.h"
 #include "dm_common.h"
 #include "fold_screen_controller/fold_screen_policy.h"
@@ -72,6 +72,7 @@ private:
 
     void ProcessNotifyFoldStatusChange(FoldStatus currentStatus, FoldStatus nextStatus,
         const std::vector<float>& angles, sptr<FoldScreenPolicy> foldScreenPolicy);
+    TaskSequenceProcess taskProcessor_;
 };
 } // namespace OHOS::Rosen
 #endif //OHOS_ROSEN_SMALL_DEVICE_SCREEN_SENSOR_MANAGER_H
