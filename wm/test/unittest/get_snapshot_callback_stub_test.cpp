@@ -139,6 +139,7 @@ HWTEST_F(GetSnapshotCallbackTest, HandleOnReceived01, TestSize.Level1)
     data.WriteInt32(0);
     data.WriteInt32(2);
     EXPECT_TRUE(logMsg.find("pixelMaps size") != std::string::npos);
+    LOG_SetCallback(nullptr);
 }
 }
 } // namespace Rosen
