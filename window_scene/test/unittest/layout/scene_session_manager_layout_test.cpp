@@ -46,6 +46,39 @@ private:
     static constexpr uint32_t WAIT_SYNC_IN_NS = 200000;
 };
 
+class MockTaskScheduler : public TaskScheduler {
+public:
+    std::function<void(std::function<void()>, const char*)> PostSyncTaskCallback;
+    std::function<void(std::function<void()>, const char*)> PostAsyncTaskCallback;
+    
+    void PostSyncTask(std::function<void()> task, const char* funcName) override {
+        if (PostSyncTaskCallback) {
+            PostSyncTaskCallback(task, funcName);
+        } else {
+            task();
+        }
+    }
+    
+    void PostAsyncTask(std::function<void()> task, const char* funcName) override {
+        if (PostAsyncTaskCallback) {
+            PostAsyncTaskCallback(task, funcName);
+        } else {
+            task();
+        }
+    }
+};
+
+class MockVsyncStation : public VsyncStation {
+public:
+    std::function<void(std::shared_ptr<VsyncCallback>)> RequestVsyncCallback;
+    
+    void RequestVsync(std::shared_ptr<VsyncCallback> callback) override {
+        if (RequestVsyncCallback) {
+            RequestVsyncCallback(callback);
+        }
+    }
+};
+
 sptr<SceneSessionManager> SceneSessionManagerLayoutTest::ssm_ = nullptr;
 
 void SceneSessionManagerLayoutTest::SetUpTestCase()
@@ -454,6 +487,82 @@ HWTEST_F(SceneSessionManagerLayoutTest, UpdateAppHookWindowInfoWhenSwitchFreeMul
     // Case 2: close freeMultiWindow
     ssm_->UpdateAppHookWindowInfoWhenSwitchFreeMultiWindow(false);
     EXPECT_EQ(ssm_->appHookWindowInfoMap_[bundleName].enableHookWindow, true);
+}
+
+/**
+ * @tc.name: UpdateRsCmdBlockingCount
+ * @tc.desc: test function : UpdateRsCmdBlockingCount
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerLayoutTest, UpdateRsCmdBlockingCount, TestSize.Level1)
+{
+    ssm_->rsCmdBlockingFlag_.count = 0;
+    ssm_->rsCmdBlockingFlag_.startTime = 0;
+
+    bool enable = true;   
+    ssm_->UpdateRsCmdBlockingCount(enable);
+    EXPECT_EQ(ssm_->GetOrResetRsCmdBlockingCount(), 1);
+
+    bool enable = false;
+    ssm_->UpdateRsCmdBlockingCount(enable);
+    EXPECT_EQ(ssm_->GetOrResetRsCmdBlockingCount(), 0);
+}
+
+/**
+ * @tc.name: RegisterGetRsCmdBlockingCount
+ * @tc.desc: test function : RegisterGetRsCmdBlockingCount
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerLayoutTest, RegisterGetRsCmdBlockingCount, TestSize.Level1)
+{
+    ssm_->RegisterGetRsCmdBlockingCountFunc(nullptr);
+    SessionInfo info;
+    info.abilityName_ = "RegisterGetRsCmdBlockingCount";
+    info.bundleName_ = "RegisterGetRsCmdBlockingCount";
+    sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ssm_->RegisterGetRsCmdBlockingCountFunc(session);
+    EXPECT_NE(nullptr, session->getRsCmdBlockingCountFunc_);
+}
+
+/**
+ * @tc.name: TestRunAfterNVsyncs
+ * @tc.desc: test function : TestRunAfterNVsyncs
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerLayoutTest, TestRunAfterNVsyncs, TestSize.Level1)
+{
+    ssm_->vsyncStation_ = nullptr;
+    bool callbackExecuted = false;
+    ssm_->RunAfterNVsyncs(1, [&callbackExecuted](int64_t, int64_t) {
+        callbackExecuted = true;
+    });
+    EXPECT_FALSE(callbackExecuted);
+
+    auto mockVsyncStation = std::make_shared<MockVsyncStation>();
+    ssm_->vsyncStation_ = mockVsyncStation;
+    bool vsyncRequested = false;
+    mockVsyncStation->RequestVsyncCallback = [&vsyncRequested](std::shared_ptr<VsyncCallback> cb) {
+        vsyncRequested = true;
+        if (cb && cb->onCallback) {
+            cb->onCallback(0, 0);
+        }
+    };
+
+    callbackExecuted = false;
+    ssm_->RunAfterNVsyncs(0, [&callbackExecuted](int64_t, int64_t) {
+        callbackExecuted = true;
+    });
+    EXPECT_TRUE(vsyncRequested);
+    EXPECT_TRUE(callbackExecuted);
+
+    vsyncRequested = false;
+    callbackExecuted = false;
+    ssm_->RunAfterNVsyncs(1, [&callbackExecuted](int64_t, int64_t) {
+        callbackExecuted = true;
+    });
+    EXPECT_TRUE(vsyncRequested);
+    EXPECT_TRUE(callbackExecuted);
+
 }
 
 /**
