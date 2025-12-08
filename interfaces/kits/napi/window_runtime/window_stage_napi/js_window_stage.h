@@ -115,11 +115,7 @@ private:
     napi_value OnRemoveImageForRecent(napi_env env, napi_callback_info info);
 
     std::weak_ptr<WindowScene> windowScene_;
-<<<<<<< HEAD
-    uint32_t mainWindowId_ = ;
-=======
     uint32_t mainWindowId_ = 0;
->>>>>>> 9125e036341ec16de39926ca1240cd49dac31bd3
 };
 }  // namespace Rosen
 }  // namespace OHOS
