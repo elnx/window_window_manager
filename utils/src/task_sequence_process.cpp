@@ -36,6 +36,7 @@ void TaskSequenceProcess::Notify()
         TaskSequencEventInfo task = taskQueue_.front();
         taskQueue_.pop();
         taskRunningFlag_.store(true);
+        TLOGI(WmsLogTag::DMS, "TaskSequenceProcess execute task");
         Exec(task);
     }
 }
@@ -44,6 +45,7 @@ void TaskSequenceProcess::Push(const TaskSequencEventInfo& eventInfo)
 {
     std::lock_guard<std::mutex> lock(queueMutex_);
     if (taskQueue_.size() >= maxQueueSize_) {
+        TLOGI(WmsLogTag::DMS, "TaskSequenceProcess pop task");
         taskQueue_.pop();
     }
     taskQueue_.push(eventInfo);
