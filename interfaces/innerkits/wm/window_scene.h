@@ -210,6 +210,8 @@ public:
      */
     WMError SetHookedWindowElementInfo(const AppExecFwk::ElementName& elementName);
 
+    uint32_t GetMainWindowId();
+
 public:
     static const DisplayId DEFAULT_DISPLAY_ID = 0;
 

@@ -319,5 +319,10 @@ WMError WindowScene::SetHookedWindowElementInfo(const AppExecFwk::ElementName& e
     TLOGI(WmsLogTag::WMS_MAIN, "set hooked window element info");
     return mainWindow->SetHookTargetElementInfo(elementName);
 }
+
+uint32_t WindowScene::GetMainWindowId()
+{
+    return mainWindowId_;
+}
 } // namespace Rosen
 } // namespace OHOS

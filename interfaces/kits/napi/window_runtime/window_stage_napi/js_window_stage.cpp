@@ -59,6 +59,12 @@ std::unique_ptr<JsWindowRegisterManager> g_listenerManager = std::make_unique<Js
 JsWindowStage::JsWindowStage(const std::shared_ptr<Rosen::WindowScene>& windowScene)
     : windowScene_(windowScene)
 {
+    if (windowScene_ != nullptr) {
+        mainWindowId_ = windowScene_->GetMainWindowId();
+        TLOGE(WmsLogTag::WMS_LIFE, "mainWindowId:[%{public}u]", mainWindowId_);
+    } else {
+        TLOGE(WmsLogTag::WMS_LIFE, "windowScene_ is null");
+    }
 }
 
 JsWindowStage::~JsWindowStage()
@@ -240,6 +246,7 @@ napi_value JsWindowStage::OnSetUIContent(napi_env env, napi_callback_info info)
     napi_value argv[4] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc < 2) { // 2: minimum param num
+        TLOGE("mainWindowId_ = %{public}u", GetMainWindowId());
         WLOGFE("Argc is invalid: %{public}zu", argc);
         return NapiGetUndefined(env);
     }
@@ -247,6 +254,7 @@ napi_value JsWindowStage::OnSetUIContent(napi_env env, napi_callback_info info)
     // Parse info->argv[0] as abilitycontext
     auto objContext = argv[0];
     if (objContext == nullptr) {
+        TLOGE("mainWindowId_ = %{public}u", GetMainWindowId());
         WLOGFE("Context is nullptr");
         return NapiGetUndefined(env);
     }
@@ -255,12 +263,14 @@ napi_value JsWindowStage::OnSetUIContent(napi_env env, napi_callback_info info)
     std::string contextUrl;
     if (!ConvertFromJsValue(env, argv[1], contextUrl)) {
         WLOGFE("Failed to convert parameter to url");
+        TLOGE("mainWindowId_ = %{public}u", GetMainWindowId());
         return NapiGetUndefined(env);
     }
 
     auto weakScene = windowScene_.lock();
     if (weakScene == nullptr || weakScene->GetMainWindow() == nullptr) {
         WLOGFE("WindowScene is null or window is null");
+        TLOGE("mainWindowId_ = %{public}u", GetMainWindowId());
         return NapiGetUndefined(env);
     }
     weakScene->GetMainWindow()->NapiSetUIContent(contextUrl, env, argv[CONTENT_STORAGE_ARG]);
@@ -308,6 +318,7 @@ napi_value JsWindowStage::OnGetMainWindowSync(napi_env env, napi_callback_info i
         WLOGFE("WindowScene is null");
         napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STAGE_ABNORMALLY,
             "[window][getMainWindowSync]msg: Window scene is nullptr."));
+        TLOGE("mainWindowId_ = %{public}u", GetMainWindowId());
         return NapiGetUndefined(env);
     }
     auto window = weakScene->GetMainWindow();
@@ -315,6 +326,7 @@ napi_value JsWindowStage::OnGetMainWindowSync(napi_env env, napi_callback_info i
         WLOGFE("Window is null");
         napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
             "[window][getMainWindowSync]msg: Get main window failed."));
+        TLOGE("mainWindowId_ = %{public}u", GetMainWindowId());
         return NapiGetUndefined(env);
     }
 
@@ -328,6 +340,7 @@ napi_value JsWindowStage::OnEvent(napi_env env, napi_callback_info info)
         WLOGFE("Window scene is null");
         napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
             "[window][on]msg: Window scene is nullptr."));
+        TLOGE("mainWindowId_ = %{public}u", GetMainWindowId());
         return NapiGetUndefined(env);
     }
     size_t argc = 4;
@@ -336,6 +349,7 @@ napi_value JsWindowStage::OnEvent(napi_env env, napi_callback_info info)
     if (argc < 2) { // 2: minimum param nums
         WLOGFE("Argc is invalid: %{public}zu", argc);
         napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM));
+        TLOGE("mainWindowId_ = %{public}u", GetMainWindowId());
         return NapiGetUndefined(env);
     }
 
@@ -344,12 +358,14 @@ napi_value JsWindowStage::OnEvent(napi_env env, napi_callback_info info)
     if (!ConvertFromJsValue(env, argv[0], eventString)) {
         WLOGFE("Failed to convert parameter to string");
         napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM));
+        TLOGE("mainWindowId_ = %{public}u", GetMainWindowId());
         return NapiGetUndefined(env);
     }
     napi_value value = argv[1];
     if (!NapiIsCallable(env, value)) {
         WLOGFE("Callback(argv[1]) is not callable");
         napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM));
+        TLOGE("mainWindowId_ = %{public}u", GetMainWindowId());
         return NapiGetUndefined(env);
     }
 
@@ -358,12 +374,14 @@ napi_value JsWindowStage::OnEvent(napi_env env, napi_callback_info info)
         WLOGFE("Get window failed");
         napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
             "[window][on]msg: Get window failed."));
+        TLOGE("mainWindowId_ = %{public}u", GetMainWindowId());
         return NapiGetUndefined(env);
     }
     auto ret = g_listenerManager->RegisterListener(window, eventString, CaseType::CASE_STAGE, env, value);
     if (ret != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::DEFAULT, "register event %{public}s failed, ret=%{public}d", eventString.c_str(), ret);
         napi_throw(env, JsErrUtils::CreateJsError(env, ret, "[window][on]msg: Register event listener failed."));
+        TLOGE("mainWindowId_ = %{public}u", GetMainWindowId());
         return NapiGetUndefined(env);
     }
     WLOGI("Window [%{public}u, %{public}s] register event %{public}s",
@@ -379,6 +397,7 @@ napi_value JsWindowStage::OffEvent(napi_env env, napi_callback_info info)
         WLOGFE("Window scene is null");
         napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
             "[window][off]msg: Window scene is nullptr."));
+        TLOGE("mainWindowId_ = %{public}u", GetMainWindowId());
         return NapiGetUndefined(env);
     }
     size_t argc = 4;
@@ -389,6 +408,7 @@ napi_value JsWindowStage::OffEvent(napi_env env, napi_callback_info info)
     if (!ConvertFromJsValue(env, argv[0], eventString)) {
         WLOGFE("Failed to convert parameter to string");
         napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM));
+        TLOGE("mainWindowId_ = %{public}u", GetMainWindowId());
         return NapiGetUndefined(env);
     }
 
@@ -397,6 +417,7 @@ napi_value JsWindowStage::OffEvent(napi_env env, napi_callback_info info)
         WLOGFE("Get window failed");
         napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
             "[window][off]msg: Get main window failed."));
+        TLOGE("mainWindowId_ = %{public}u", GetMainWindowId());
         return NapiGetUndefined(env);
     }
     napi_value value = nullptr;
@@ -414,6 +435,7 @@ napi_value JsWindowStage::OffEvent(napi_env env, napi_callback_info info)
     if (ret != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::DEFAULT, "unregister event %{public}s failed, ret=%{public}d", eventString.c_str(), ret);
         napi_throw(env, JsErrUtils::CreateJsError(env, ret, "[window][off]msg: Unregister event listener failed."));
+        TLOGE("mainWindowId_ = %{public}u", GetMainWindowId());
         return NapiGetUndefined(env);
     }
     WLOGI("Window [%{public}u, %{public}s] unregister event %{public}s",
@@ -469,6 +491,7 @@ napi_value JsWindowStage::OnLoadContent(napi_env env, napi_callback_info info, b
     if (errCode == WmErrorCode::WM_ERROR_INVALID_PARAM) {
         TLOGE(WmsLogTag::WMS_LIFE, "Window scene is null or get invalid param");
         napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM));
+        TLOGE("mainWindowId_ = %{public}u", GetMainWindowId());
         return NapiGetUndefined(env);
     }
 
@@ -488,12 +511,14 @@ napi_value JsWindowStage::OnLoadContent(napi_env env, napi_callback_info info, b
             task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
                 "[window][loadContent]msg: Window is nullptr."));
             TLOGNE(WmsLogTag::WMS_LIFE, "Get window failed");
+            TLOGE("mainWindowId_ = %{public}u", GetMainWindowId());
             return;
         }
         LoadContentTask(contentStorage, contextUrl, win, env, *task, isLoadedByName);
     };
     if (napi_send_event(env, asyncTask, napi_eprio_high, "OnLoadContent") != napi_status::napi_ok) {
         TLOGE(WmsLogTag::WMS_LIFE, "napi send event failed, window state is abnormal");
+        TLOGE("mainWindowId_ = %{public}u", GetMainWindowId());
     }
     return result;
 }
@@ -545,11 +570,13 @@ napi_value JsWindowStage::OnCreateSubWindow(napi_env env, napi_callback_info inf
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (!ConvertFromJsValue(env, argv[0], windowName)) {
         TLOGE(WmsLogTag::WMS_LIFE, "Failed to convert parameter to windowName");
+        TLOGE("mainWindowId_ = %{public}u", GetMainWindowId());
         errCode = WmErrorCode::WM_ERROR_INVALID_PARAM;
     }
     if (errCode == WmErrorCode::WM_ERROR_INVALID_PARAM) {
         TLOGE(WmsLogTag::WMS_LIFE, "Get invalid param");
         napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM));
+        TLOGE("mainWindowId_ = %{public}u", GetMainWindowId());
         return NapiGetUndefined(env);
     }
     napi_value callback = (argv[1] != nullptr && GetType(env, argv[1]) == napi_function) ? argv[1] : nullptr;
@@ -561,6 +588,7 @@ napi_value JsWindowStage::OnCreateSubWindow(napi_env env, napi_callback_info inf
             TLOGNE(WmsLogTag::WMS_LIFE, "Window scene is null");
             task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
                 "[window][createSubWindow]msg: Window scene is nullptr."));
+            TLOGE("mainWindowId_ = %{public}u", GetMainWindowId());
             return;
         }
         sptr<Rosen::WindowOption> windowOption = new Rosen::WindowOption();
@@ -571,6 +599,7 @@ napi_value JsWindowStage::OnCreateSubWindow(napi_env env, napi_callback_info inf
             TLOGNE(WmsLogTag::WMS_LIFE, "Create window failed");
             task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
                 "[window][createSubWindow]msg: Create window failed."));
+            TLOGE("mainWindowId_ = %{public}u", GetMainWindowId());
             return;
         }
         task->Resolve(env, CreateJsWindowObject(env, window));
@@ -578,6 +607,7 @@ napi_value JsWindowStage::OnCreateSubWindow(napi_env env, napi_callback_info inf
     };
     if (napi_send_event(env, asyncTask, napi_eprio_high, "OnCreateSubWindow") != napi_status::napi_ok) {
         TLOGE(WmsLogTag::WMS_LIFE, "napi send event failed, window state is abnormal");
+        TLOGE("mainWindowId_ = %{public}u", GetMainWindowId());
     }
     return result;
 }
@@ -612,6 +642,7 @@ napi_value JsWindowStage::OnGetSubWindow(napi_env env, napi_callback_info info)
             TLOGNE(WmsLogTag::WMS_LIFE, "Window scene is nullptr");
             task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
                 "[window][getSubWindow]msg: Window scene is nullptr."));
+            TLOGE("mainWindowId_ = %{public}u", GetMainWindowId());
             return;
         }
         std::vector<sptr<Window>> subWindowVec = weakScene->GetSubWindow();
@@ -620,6 +651,7 @@ napi_value JsWindowStage::OnGetSubWindow(napi_env env, napi_callback_info info)
     };
     if (napi_send_event(env, asyncTask, napi_eprio_high, "OnGetSubWindow") != napi_status::napi_ok) {
         TLOGE(WmsLogTag::WMS_LIFE, "napi send event failed, window state is abnormal");
+        TLOGE("mainWindowId_ = %{public}u", GetMainWindowId());
     }
     return result;
 }
@@ -816,6 +848,7 @@ napi_value JsWindowStage::OnSetCustomDensity(napi_env env, napi_callback_info in
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc < ARG_COUNT_ONE || argc > ARG_COUNT_TWO) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Argc is invalid: %{public}zu", argc);
+        TLOGE("mainWindowId_ = %{public}u", GetMainWindowId());
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][setCustomDensity]msg: Mandatory parameters are left unspecified");
     }
@@ -823,6 +856,7 @@ napi_value JsWindowStage::OnSetCustomDensity(napi_env env, napi_callback_info in
     double density = UNDEFINED_DENSITY;
     if (!ConvertFromJsValue(env, argv[INDEX_ZERO], density)) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Failed to convert parameter to double");
+        TLOGE("mainWindowId_ = %{public}u", GetMainWindowId());
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][setCustomDensity]msg: Incorrect parameter types");
     }
@@ -831,6 +865,7 @@ napi_value JsWindowStage::OnSetCustomDensity(napi_env env, napi_callback_info in
     if (GetType(env, argv[INDEX_ONE]) != napi_undefined && GetType(env, argv[INDEX_ONE]) != napi_null) {
         if (!ConvertFromJsValue(env, argv[INDEX_ONE], applyToSubWindow)) {
             TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Failed to convert parameter to boolean");
+            TLOGE("mainWindowId_ = %{public}u", GetMainWindowId());
             return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
                 "[window][setCustomDensity]msg: Incorrect parameter types");
         }
@@ -839,12 +874,14 @@ napi_value JsWindowStage::OnSetCustomDensity(napi_env env, napi_callback_info in
     auto windowScene = windowScene_.lock();
     if (windowScene == nullptr) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "windowScene is null");
+        TLOGE("mainWindowId_ = %{public}u", GetMainWindowId());
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STAGE_ABNORMALLY,
             "[window][setCustomDensity]msg: The window stage is not created or destroyed");
     }
     auto window = windowScene->GetMainWindow();
     if (window == nullptr) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Window is null");
+        TLOGE("mainWindowId_ = %{public}u", GetMainWindowId());
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
             "[window][setCustomDensity]msg: The main window is not created or destroyed");
     }
