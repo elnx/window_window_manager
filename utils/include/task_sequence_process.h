@@ -26,12 +26,12 @@ struct TaskSequencEventInfo {
 
 class TaskSequenceProcess {
 public:
-    explicit TaskSequenceProcess(uint64_t maxQueueSize);
+    explicit TaskSequenceProcess(uint32_t maxQueueSize);
     ~TaskSequenceProcess();
     void Notify();
     void Push(const TaskSequencEventInfo& eventInfo);
 private:
-    uint64_t maxQueueSize_ {1};
+    uint32_t maxQueueSize_ {1};
     std::atomic<bool> taskRunningFlag_ {false};
     std::queue<TaskSequencEventInfo> taskQueue_;
     std::mutex queueMutex_;
