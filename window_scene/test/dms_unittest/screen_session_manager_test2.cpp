@@ -3062,6 +3062,97 @@ HWTEST_F(ScreenSessionManagerTest, HandleDefaultMultiScreenModeTest3, TestSize.L
     }
     g_errLog.clear();
 }
+
+/**
+ * @tc.name: GetScreenLcdStatus
+ * @tc.desc: GetScreenLcdStatus
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, GetScreenLcdStatus, TestSize.Level1)
+{
+    ScreenId screenId = SCREEN_ID_MAIN;
+    PanelPowerStatus secondScreenStatus = PanelPowerStatus::INVALID_PANEL_POWER_STATUS;
+    ssm_->screenIdManager_.UpdateScreenId(SCREEN_ID_MAIN, SCREEN_ID_MAIN);
+    ssm_->SetRSScreenPowerStatusExt(SCREEN_ID_MAIN, ScreenPowerStatus::POWER_STATUS_ON);
+    ssm_->GetScreenLcdStatus(screenId, secondScreenStatus);
+    EXPECT_EQ(secondScreenStatus, PanelPowerStatus::PANEL_POWER_STATUS_ON);
+ 
+    screenId = 1248;
+    secondScreenStatus = PanelPowerStatus::INVALID_PANEL_POWER_STATUS;
+    ssm_->GetScreenLcdStatus(screenId, secondScreenStatus);
+    EXPECT_EQ(secondScreenStatus, PanelPowerStatus::INVALID_PANEL_POWER_STATUS);
+}
+
+/**
+ * @tc.name: WaitAodOpNotify
+ * @tc.desc: WaitAodOpNotify
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, WaitAodOpNotify, TestSize.Level1)
+{
+    if (!FoldScreenStateInternel::IsFoldScreenDevice()) {
+        GTEST_SKIP();
+    }
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+    ScreenSessionManager::GetInstance().aodEntering_ = true;
+    ScreenSessionManager::GetInstance().aodExiting_ = false;
+    ScreenSessionManager::GetInstance().WaitAodOpNotify();
+    EXPECT_TRUE(g_errLog.find("AOD operation timeout") != std::string::npos);
+    g_errLog.clear();
+ 
+    ScreenSessionManager::GetInstance().aodEntering_ = false;
+    ScreenSessionManager::GetInstance().aodExiting_ = true;
+    ScreenSessionManager::GetInstance().WaitAodOpNotify();
+    EXPECT_TRUE(g_errLog.find("AOD operation timeout") != std::string::npos);
+    g_errLog.clear();
+ 
+    ScreenSessionManager::GetInstance().aodEntering_ = false;
+    ScreenSessionManager::GetInstance().aodExiting_ = false;
+    ScreenSessionManager::GetInstance().WaitAodOpNotify();
+    EXPECT_TRUE(g_errLog.find("aod has notified") != std::string::npos);
+    g_errLog.clear();
+}
+ 
+/**
+ * @tc.name: SetRSScreenPowerStatusExt
+ * @tc.desc: SetScreenPowerForFold test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, SetRSScreenPowerStatusExt, TestSize.Level1)
+{
+    if (!FoldScreenStateInternel::IsFoldScreenDevice()) {
+        GTEST_SKIP();
+    }
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+    ssm_->SetRSScreenPowerStatusExt(SCREEN_ID_MAIN, ScreenPowerStatus::POWER_STATUS_ON);
+    ssm_->SetRSScreenPowerStatusExt(SCREEN_ID_FULL, ScreenPowerStatus::POWER_STATUS_ON);
+    EXPECT_TRUE(g_errLog.find("on, check another screen status") != std::string::npos);
+ 
+    g_errLog.clear();
+    ssm_->SetRSScreenPowerStatusExt(SCREEN_ID_MAIN, ScreenPowerStatus::POWER_STATUS_ON);
+    ssm_->SetRSScreenPowerStatusExt(SCREEN_ID_FULL, ScreenPowerStatus::POWER_STATUS_ON_ADVANCED);
+    EXPECT_TRUE(g_errLog.find("on advance, check another screen status") != std::string::npos);
+}
+ 
+/**
+ * @tc.name: NotifyAodOpCompletionTest02
+ * @tc.desc: NotifyAodOpCompletionTest
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, NotifyAodOpCompletionTest02, TestSize.Level1)
+{
+    ASSERT_NE(ssm_, nullptr);
+ 
+    ssm_->NotifyAodOpCompletion(AodOP::EXIT_START, 0);
+    EXPECT_EQ(ssm_->aodExiting_, true);
+    ssm_->NotifyAodOpCompletion(AodOP::ENTER_START, 0);
+    EXPECT_EQ(ssm_->aodEntering_, true);
+ 
+    ssm_->NotifyAodOpCompletion(AodOP::EXIT_FINISH, 0);
+    EXPECT_EQ(ssm_->aodExiting_, false);
+}
 }
 }
 }
