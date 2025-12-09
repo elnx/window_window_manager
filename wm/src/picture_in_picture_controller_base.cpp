@@ -645,6 +645,14 @@ bool PictureInPictureControllerBase::IsPiPActive()
     if (curState_ != PiPWindowState::STATE_STARTED) {
         return false;
     }
+    bool status;
+    WMError ret = windowSessionImpl->IsPiPActive(status);
+    if (errcode != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_PIP, "get switch error.");
+        return false;
+    }
+    TLOGI(WmsLogTag::WMS_PIP, "active status: %{public}d", status);
+    return status;
 }
 // LCOV_EXCL_STOP
 } // namespace Rosen

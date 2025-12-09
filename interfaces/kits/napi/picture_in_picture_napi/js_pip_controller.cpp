@@ -457,6 +457,8 @@ napi_value JsPipController::OnIsPiPActive(napi_env env, napi_callback_info info)
                 "PiP internal error."));
             return;
         }
+        bool status = pipController.IsPiPActive();
+        task->Resolve(env, CreateJsValue(env, status));
     };
     if (napi_send_event(env, asyncTask, napi_eprio_immediate, "OnIsPiPActive") != napi_status::napi_ok) {
         napiAsyncTask->Reject(env, CreateJsError(env,
