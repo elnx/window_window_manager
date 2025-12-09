@@ -1010,7 +1010,7 @@ static napi_value GetTopWindowTask(std::shared_ptr<NativeReference>& contextRef,
     };
     std::shared_ptr<TopWindowInfoList> lists = std::make_shared<TopWindowInfoList>();
     bool isOldApi = GetAPI7Ability(env, lists->ability);
-    NapiAsyncTask::ExecuteCallback execute = [lists, isOldApi, newApi, contextRef]() {
+    NapiAsyncTask::ExecuteCallback execute = [lists, isOldApi, newApi, contextRef, env]() {
         if (lists == nullptr) {
             return;
         }
@@ -1091,8 +1091,10 @@ static napi_value GetTopWindowTask(std::shared_ptr<NativeReference>& contextRef,
 napi_value JsWindowManager::OnGetTopWindow(napi_env env, napi_callback_info info)
 {
     WLOGFD("[NAPI]");
+    WMError errCode = WMError::WM_OK;
     napi_value nativeContext = nullptr;
     napi_value nativeCallback = nullptr;
+    void* contextPtr = nullptr;
     std::shared_ptr<NativeReference> contextRef;
     size_t argc = 4;
     napi_value argv[4] = {nullptr};
@@ -1109,6 +1111,7 @@ napi_value JsWindowManager::OnGetTopWindow(napi_env env, napi_callback_info info
             nativeCallback = (argc == 0) ? nullptr :
                 (GetType(env, argv[0]) == napi_function ? argv[0] : nullptr);
         }
+        GetNativeContext(env, nativeContext, contextPtr, errCode);
     }
     napi_ref result = nullptr;
     napi_create_reference(env, nativeContext, 1, &result);
@@ -1119,8 +1122,10 @@ napi_value JsWindowManager::OnGetTopWindow(napi_env env, napi_callback_info info
 napi_value JsWindowManager::OnGetLastWindow(napi_env env, napi_callback_info info)
 {
     WLOGFD("[NAPI]");
+    WMError errCode = WMError::WM_OK;
     napi_value nativeContext = nullptr;
     napi_value nativeCallback = nullptr;
+    void* contextPtr = nullptr;
     std::shared_ptr<NativeReference> contextRef;
     size_t argc = 4;
     napi_value argv[4] = {nullptr};
@@ -1133,10 +1138,17 @@ napi_value JsWindowManager::OnGetLastWindow(napi_env env, napi_callback_info inf
     } else {
         nativeContext = argv[0];
         nativeCallback = (argc == 1) ? nullptr : argv[1];
+        GetNativeContext(env, nativeContext, contextPtr, errCode);
         napi_ref result = nullptr;
         napi_create_reference(env, nativeContext, 1, &result);
         contextRef.reset(reinterpret_cast<NativeReference*>(result));
     }
+    if (errCode != WMError::WM_OK) {	
+        napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][getLastWindow]"));
+        return NapiGetUndefined(env);
+    }
+
     return GetTopWindowTask(contextRef, env, nativeCallback, true);
 }
 
