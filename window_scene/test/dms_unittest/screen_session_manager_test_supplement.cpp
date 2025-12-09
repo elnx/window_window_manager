@@ -100,7 +100,7 @@ namespace {
  * @tc.desc: Test GetPcStatus when PC mode is true
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetPcStatus01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetPcStatus01, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ssm_->SetPcStatus(true);
@@ -112,7 +112,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetPcStatus01, TestSize.Lev
  * @tc.desc: Test GetPcStatus when PC mode is false
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetPcStatus02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetPcStatus02, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ssm_->SetPcStatus(false);
@@ -124,7 +124,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetPcStatus02, TestSize.Lev
  * @tc.desc: Test SetPcStatus with true value
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetPcStatus01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetPcStatus01, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ssm_->SetPcStatus(true);
@@ -136,7 +136,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetPcStatus01, TestSize.Lev
  * @tc.desc: Test SetPcStatus with false value
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetPcStatus02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetPcStatus02, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ssm_->SetPcStatus(false);
@@ -148,7 +148,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetPcStatus02, TestSize.Lev
  * @tc.desc: Test IsSupportCoordination basic functionality
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, IsSupportCoordination01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, IsSupportCoordination01, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     auto result = ssm_->IsSupportCoordination();
@@ -160,7 +160,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, IsSupportCoordination01, Te
  * @tc.desc: Test GenerateSmsScreenId with valid screen ID
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GenerateSmsScreenId01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GenerateSmsScreenId01, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ScreenId rsScreenId = DEFAULT_SCREEN_ID;
@@ -173,7 +173,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GenerateSmsScreenId01, Test
  * @tc.desc: Test GenerateSmsScreenId with different screen ID
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GenerateSmsScreenId02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GenerateSmsScreenId02, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ScreenId rsScreenId = SCREEN_ID_MAIN;
@@ -186,7 +186,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GenerateSmsScreenId02, Test
  * @tc.desc: Test IsLapTopLidOpen when lid is open
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, IsLapTopLidOpen01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, IsLapTopLidOpen01, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ssm_->SetLapTopLidOpenStatus(true);
@@ -198,7 +198,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, IsLapTopLidOpen01, TestSize
  * @tc.desc: Test IsLapTopLidOpen when lid is closed
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, IsLapTopLidOpen02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, IsLapTopLidOpen02, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ssm_->SetLapTopLidOpenStatus(false);
@@ -210,7 +210,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, IsLapTopLidOpen02, TestSize
  * @tc.desc: Test SetLapTopLidOpenStatus with true
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetLapTopLidOpenStatus01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetLapTopLidOpenStatus01, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ssm_->SetLapTopLidOpenStatus(true);
@@ -222,7 +222,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetLapTopLidOpenStatus01, T
  * @tc.desc: Test SetLapTopLidOpenStatus with false
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetLapTopLidOpenStatus02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetLapTopLidOpenStatus02, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ssm_->SetLapTopLidOpenStatus(false);
@@ -234,7 +234,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetLapTopLidOpenStatus02, T
  * @tc.desc: Test GetPhysicalScreenIds with valid screen IDs
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetPhysicalScreenIds01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetPhysicalScreenIds01, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     std::vector<ScreenId> screenIds;
@@ -247,7 +247,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetPhysicalScreenIds01, Tes
  * @tc.desc: Test GetInternalScreenId basic functionality
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetInternalScreenId01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetInternalScreenId01, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ScreenId screenId = ssm_->GetInternalScreenId();
@@ -259,7 +259,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetInternalScreenId01, Test
  * @tc.desc: Test ConvertScreenIdToRsScreenId with valid screen ID
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, ConvertScreenIdToRsScreenId01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, ConvertScreenIdToRsScreenId01, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ScreenId screenId = DEFAULT_SCREEN_ID;
@@ -273,7 +273,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, ConvertScreenIdToRsScreenId
  * @tc.desc: Test ConvertScreenIdToRsScreenId with invalid screen ID
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, ConvertScreenIdToRsScreenId02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, ConvertScreenIdToRsScreenId02, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ScreenId screenId = INVALID_SCREEN_ID;
@@ -287,7 +287,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, ConvertScreenIdToRsScreenId
  * @tc.desc: Test GetExtendScreenConnectStatus basic functionality
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetExtendScreenConnectStatus01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetExtendScreenConnectStatus01, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     auto status = ssm_->GetExtendScreenConnectStatus();
@@ -301,7 +301,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetExtendScreenConnectStatu
  * @tc.desc: Test SetIsPhysicalExtendScreenConnected with true
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetIsPhysicalExtendScreenConnected01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetIsPhysicalExtendScreenConnected01, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ssm_->SetIsPhysicalExtendScreenConnected(true);
@@ -313,7 +313,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetIsPhysicalExtendScreenCo
  * @tc.desc: Test SetIsPhysicalExtendScreenConnected with false
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetIsPhysicalExtendScreenConnected02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetIsPhysicalExtendScreenConnected02, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ssm_->SetIsPhysicalExtendScreenConnected(false);
@@ -325,7 +325,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetIsPhysicalExtendScreenCo
  * @tc.desc: Test GetIsPhysicalExtendScreenConnected when connected
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetIsPhysicalExtendScreenConnected01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetIsPhysicalExtendScreenConnected01, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ssm_->SetIsPhysicalExtendScreenConnected(true);
@@ -337,7 +337,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetIsPhysicalExtendScreenCo
  * @tc.desc: Test GetIsPhysicalExtendScreenConnected when disconnected
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetIsPhysicalExtendScreenConnected02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetIsPhysicalExtendScreenConnected02, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ssm_->SetIsPhysicalExtendScreenConnected(false);
@@ -349,7 +349,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetIsPhysicalExtendScreenCo
  * @tc.desc: Test SetIsOuterOnlyMode with true
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetIsOuterOnlyMode01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetIsOuterOnlyMode01, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ssm_->SetIsOuterOnlyMode(true);
@@ -361,7 +361,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetIsOuterOnlyMode01, TestS
  * @tc.desc: Test SetIsOuterOnlyMode with false
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetIsOuterOnlyMode02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetIsOuterOnlyMode02, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ssm_->SetIsOuterOnlyMode(false);
@@ -373,7 +373,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetIsOuterOnlyMode02, TestS
  * @tc.desc: Test GetIsOuterOnlyMode when mode is active
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetIsOuterOnlyMode01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetIsOuterOnlyMode01, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ssm_->SetIsOuterOnlyMode(true);
@@ -385,7 +385,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetIsOuterOnlyMode01, TestS
  * @tc.desc: Test GetIsOuterOnlyMode when mode is inactive
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetIsOuterOnlyMode02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetIsOuterOnlyMode02, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ssm_->SetIsOuterOnlyMode(false);
@@ -397,7 +397,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetIsOuterOnlyMode02, TestS
  * @tc.desc: Test SetIsOuterOnlyModeBeforePowerOff with true
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetIsOuterOnlyModeBeforePowerOff01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetIsOuterOnlyModeBeforePowerOff01, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ssm_->SetIsOuterOnlyModeBeforePowerOff(true);
@@ -409,7 +409,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetIsOuterOnlyModeBeforePow
  * @tc.desc: Test SetIsOuterOnlyModeBeforePowerOff with false
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetIsOuterOnlyModeBeforePowerOff02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetIsOuterOnlyModeBeforePowerOff02, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ssm_->SetIsOuterOnlyModeBeforePowerOff(false);
@@ -421,7 +421,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetIsOuterOnlyModeBeforePow
  * @tc.desc: Test GetIsOuterOnlyModeBeforePowerOff when true
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetIsOuterOnlyModeBeforePowerOff01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetIsOuterOnlyModeBeforePowerOff01, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ssm_->SetIsOuterOnlyModeBeforePowerOff(true);
@@ -433,7 +433,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetIsOuterOnlyModeBeforePow
  * @tc.desc: Test GetIsOuterOnlyModeBeforePowerOff when false
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetIsOuterOnlyModeBeforePowerOff02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetIsOuterOnlyModeBeforePowerOff02, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ssm_->SetIsOuterOnlyModeBeforePowerOff(false);
@@ -445,7 +445,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetIsOuterOnlyModeBeforePow
  * @tc.desc: Test SetIsFoldStatusLocked with true
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetIsFoldStatusLocked01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetIsFoldStatusLocked01, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ssm_->SetIsFoldStatusLocked(true);
@@ -457,7 +457,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetIsFoldStatusLocked01, Te
  * @tc.desc: Test SetIsFoldStatusLocked with false
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetIsFoldStatusLocked02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetIsFoldStatusLocked02, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ssm_->SetIsFoldStatusLocked(false);
@@ -469,7 +469,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetIsFoldStatusLocked02, Te
  * @tc.desc: Test GetIsFoldStatusLocked when locked
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetIsFoldStatusLocked01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetIsFoldStatusLocked01, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ssm_->SetIsFoldStatusLocked(true);
@@ -481,7 +481,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetIsFoldStatusLocked01, Te
  * @tc.desc: Test GetIsFoldStatusLocked when unlocked
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetIsFoldStatusLocked02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetIsFoldStatusLocked02, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ssm_->SetIsFoldStatusLocked(false);
@@ -493,7 +493,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetIsFoldStatusLocked02, Te
  * @tc.desc: Test SetIsLandscapeLockStatus with true
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetIsLandscapeLockStatus01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetIsLandscapeLockStatus01, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ssm_->SetIsLandscapeLockStatus(true);
@@ -505,7 +505,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetIsLandscapeLockStatus01,
  * @tc.desc: Test SetIsLandscapeLockStatus with false
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetIsLandscapeLockStatus02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetIsLandscapeLockStatus02, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ssm_->SetIsLandscapeLockStatus(false);
@@ -517,7 +517,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetIsLandscapeLockStatus02,
  * @tc.desc: Test GetIsLandscapeLockStatus when locked
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetIsLandscapeLockStatus01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetIsLandscapeLockStatus01, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ssm_->SetIsLandscapeLockStatus(true);
@@ -529,7 +529,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetIsLandscapeLockStatus01,
  * @tc.desc: Test GetIsLandscapeLockStatus when unlocked
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetIsLandscapeLockStatus02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetIsLandscapeLockStatus02, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ssm_->SetIsLandscapeLockStatus(false);
@@ -541,7 +541,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetIsLandscapeLockStatus02,
  * @tc.desc: Test GetCameraStatus basic functionality
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetCameraStatus01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetCameraStatus01, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     auto status = ssm_->GetCameraStatus();
@@ -553,7 +553,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetCameraStatus01, TestSize
  * @tc.desc: Test GetCameraPosition basic functionality
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetCameraPosition01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetCameraPosition01, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     auto position = ssm_->GetCameraPosition();
@@ -565,7 +565,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetCameraPosition01, TestSi
  * @tc.desc: Test SetCameraStatus with valid values
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetCameraStatus01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetCameraStatus01, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ssm_->SetCameraStatus(1, 0);
@@ -578,7 +578,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetCameraStatus01, TestSize
  * @tc.desc: Test SetCameraStatus with different values
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetCameraStatus02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetCameraStatus02, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ssm_->SetCameraStatus(0, 1);
@@ -591,7 +591,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetCameraStatus02, TestSize
  * @tc.desc: Test SetKeyguardDrawnDoneFlag with true
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetKeyguardDrawnDoneFlag01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetKeyguardDrawnDoneFlag01, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ssm_->SetKeyguardDrawnDoneFlag(true);
@@ -604,7 +604,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetKeyguardDrawnDoneFlag01,
  * @tc.desc: Test SetKeyguardDrawnDoneFlag with false
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetKeyguardDrawnDoneFlag02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetKeyguardDrawnDoneFlag02, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ssm_->SetKeyguardDrawnDoneFlag(false);
@@ -617,7 +617,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetKeyguardDrawnDoneFlag02,
  * @tc.desc: Test SetCoordinationFlag with true
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetCoordinationFlag01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetCoordinationFlag01, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ssm_->SetCoordinationFlag(true);
@@ -629,7 +629,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetCoordinationFlag01, Test
  * @tc.desc: Test SetCoordinationFlag with false
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetCoordinationFlag02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetCoordinationFlag02, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ssm_->SetCoordinationFlag(false);
@@ -641,7 +641,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetCoordinationFlag02, Test
  * @tc.desc: Test GetCoordinationFlag when true
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetCoordinationFlag01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetCoordinationFlag01, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ssm_->SetCoordinationFlag(true);
@@ -653,7 +653,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetCoordinationFlag01, Test
  * @tc.desc: Test GetCoordinationFlag when false
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetCoordinationFlag02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetCoordinationFlag02, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ssm_->SetCoordinationFlag(false);
@@ -665,7 +665,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetCoordinationFlag02, Test
  * @tc.desc: Test GetFirstSCBConnect basic functionality
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetFirstSCBConnect01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetFirstSCBConnect01, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     auto result = ssm_->GetFirstSCBConnect();
@@ -677,7 +677,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetFirstSCBConnect01, TestS
  * @tc.desc: Test SetFirstSCBConnect with true
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetFirstSCBConnect01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetFirstSCBConnect01, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ssm_->SetFirstSCBConnect(true);
@@ -689,7 +689,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetFirstSCBConnect01, TestS
  * @tc.desc: Test SetFirstSCBConnect with false
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetFirstSCBConnect02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetFirstSCBConnect02, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ssm_->SetFirstSCBConnect(false);
@@ -701,7 +701,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, SetFirstSCBConnect02, TestS
  * @tc.desc: Test IsSystemSleep basic functionality
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, IsSystemSleep01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, IsSystemSleep01, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     auto result = ssm_->IsSystemSleep();
@@ -713,7 +713,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, IsSystemSleep01, TestSize.L
  * @tc.desc: Test GetScreenSession with valid screen ID
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetScreenSession01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetScreenSession01, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     auto screenSession = ssm_->GetScreenSession(DEFAULT_SCREEN_ID);
@@ -725,7 +725,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetScreenSession01, TestSiz
  * @tc.desc: Test GetScreenSession with invalid screen ID
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetScreenSession02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetScreenSession02, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     auto screenSession = ssm_->GetScreenSession(INVALID_SCREEN_ID);
@@ -737,7 +737,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetScreenSession02, TestSiz
  * @tc.desc: Test GetDefaultScreenSession basic functionality
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetDefaultScreenSession01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetDefaultScreenSession01, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     auto screenSession = ssm_->GetDefaultScreenSession();
@@ -749,7 +749,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetDefaultScreenSession01, 
  * @tc.desc: Test GetAllScreenIds basic functionality
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetAllScreenIds01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetAllScreenIds01, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     auto screenIds = ssm_->GetAllScreenIds();
@@ -761,7 +761,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, GetAllScreenIds01, TestSize
  * @tc.desc: Test IsCaptured basic functionality
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, IsCaptured01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, IsCaptured01, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     auto result = ssm_->IsCaptured();
@@ -773,7 +773,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, IsCaptured01, TestSize.Leve
  * @tc.desc: Test IsFoldable basic functionality
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, IsFoldable01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, IsFoldable01, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     auto result = ssm_->IsFoldable();
@@ -785,7 +785,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, IsFoldable01, TestSize.Leve
  * @tc.desc: Test CheckSetResolutionIsValid with valid parameters
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, CheckSetResolutionIsValid01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, CheckSetResolutionIsValid01, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ScreenId screenId = DEFAULT_SCREEN_ID;
@@ -801,7 +801,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, CheckSetResolutionIsValid01
  * @tc.desc: Test CheckSetResolutionIsValid with zero width
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, CheckSetResolutionIsValid02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, CheckSetResolutionIsValid02, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ScreenId screenId = DEFAULT_SCREEN_ID;
@@ -817,7 +817,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, CheckSetResolutionIsValid02
  * @tc.desc: Test CheckSetResolutionIsValid with zero height
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, CheckSetResolutionIsValid03, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, CheckSetResolutionIsValid03, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ScreenId screenId = DEFAULT_SCREEN_ID;
@@ -833,7 +833,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, CheckSetResolutionIsValid03
  * @tc.desc: Test CheckSetResolutionIsValid with invalid pixel ratio
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, CheckSetResolutionIsValid04, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, CheckSetResolutionIsValid04, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ScreenId screenId = DEFAULT_SCREEN_ID;
@@ -849,7 +849,7 @@ HWTEST_F(ScreenSessionManagerSupplementCoverageTest, CheckSetResolutionIsValid04
  * @tc.desc: Test CheckSetResolutionIsValid with invalid screen ID
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerSupplementCoverageTest, CheckSetResolutionIsValid05, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerSupplementCoverageTest, CheckSetResolutionIsValid05, TestSize.Level0)
 {
     ASSERT_NE(ssm_, nullptr);
     ScreenId screenId = INVALID_SCREEN_ID;
