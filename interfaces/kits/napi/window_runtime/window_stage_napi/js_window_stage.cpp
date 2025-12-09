@@ -69,7 +69,7 @@ JsWindowStage::JsWindowStage(const std::shared_ptr<Rosen::WindowScene>& windowSc
 
 JsWindowStage::~JsWindowStage()
 {
-    TLOGE(WmsLogTag::WMS_LIFE,"mainWindowId : %{public}u",mainWindowId_);
+    TLOGE(WmsLogTag::WMS_LIFE,"mainWindowId : %{public}u", mainWindowId_);
 }
 
 void JsWindowStage::Finalizer(napi_env env, void* data, void* hint)
@@ -247,27 +247,27 @@ napi_value JsWindowStage::OnSetUIContent(napi_env env, napi_callback_info info)
     napi_value argv[4] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc < 2) { // 2: minimum param num
-        TLOGE("Argc is invalid: %{public}zu, id: %{public}u", argc, mainWindowId_);
+        TLOGE(WmsLogTag::DEFAULT, "Argc is invalid: %{public}zu, id: %{public}u", argc, mainWindowId_);
         return NapiGetUndefined(env);
     }
 
     // Parse info->argv[0] as abilitycontext
     auto objContext = argv[0];
     if (objContext == nullptr) {
-        TLOGE("Context is nullptr, id: %{public}u", mainWindowId_);
+        TLOGE(WmsLogTag::DEFAULT, "Context is nullptr, id: %{public}u", mainWindowId_);
         return NapiGetUndefined(env);
     }
 
     // Parse info->argv[1] as url
     std::string contextUrl;
     if (!ConvertFromJsValue(env, argv[1], contextUrl)) {
-        TLOGE("Failed to convert parameter to url, id: %{public}u", mainWindowId_);
+        TLOGE(WmsLogTag::DEFAULT, "Failed to convert parameter to url, id: %{public}u", mainWindowId_);
         return NapiGetUndefined(env);
     }
 
     auto weakScene = windowScene_.lock();
     if (weakScene == nullptr || weakScene->GetMainWindow() == nullptr) {
-        TLOGE("WindowScene is null or window is null, id: %{public}u", mainWindowId_);
+        TLOGE(WmsLogTag::DEFAULT, "WindowScene is null or window is null, id: %{public}u", mainWindowId_);
         return NapiGetUndefined(env);
     }
     weakScene->GetMainWindow()->NapiSetUIContent(contextUrl, env, argv[CONTENT_STORAGE_ARG]);
@@ -332,7 +332,7 @@ napi_value JsWindowStage::OnEvent(napi_env env, napi_callback_info info)
 {
     auto weakScene = windowScene_.lock();
     if (weakScene == nullptr) {
-        TLOGE("Window scene is null, id: %{public}u", mainWindowId_);
+        TLOGE(WmsLogTag::DEFAULT, "Window scene is null, id: %{public}u", mainWindowId_);
         napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
             "[window][on]msg: Window scene is nullptr."));
         return NapiGetUndefined(env);
@@ -341,7 +341,7 @@ napi_value JsWindowStage::OnEvent(napi_env env, napi_callback_info info)
     napi_value argv[4] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc < 2) { // 2: minimum param nums
-        TLOGE("Argc is invalid: %{public}zu, id: %{public}u", argc, mainWindowId_);
+        TLOGE(WmsLogTag::DEFAULT, "Argc is invalid: %{public}zu, id: %{public}u", argc, mainWindowId_);
         napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM));
         return NapiGetUndefined(env);
     }
@@ -349,20 +349,20 @@ napi_value JsWindowStage::OnEvent(napi_env env, napi_callback_info info)
     // Parse argv[0] as string
     std::string eventString;
     if (!ConvertFromJsValue(env, argv[0], eventString)) {
-        TLOGE("Failed to convert parameter to string, id: %{public}u", mainWindowId_);
+        TLOGE(WmsLogTag::DEFAULT, "Failed to convert parameter to string, id: %{public}u", mainWindowId_);
         napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM));
         return NapiGetUndefined(env);
     }
     napi_value value = argv[1];
     if (!NapiIsCallable(env, value)) {
-        TLOGE("Callback(argv[1]) is not callable, id: %{public}u", mainWindowId_);
+        TLOGE(WmsLogTag::DEFAULT, "Callback(argv[1]) is not callable, id: %{public}u", mainWindowId_);
         napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM));
         return NapiGetUndefined(env);
     }
 
     auto window = weakScene->GetMainWindow();
     if (window == nullptr) {
-        TLOGE("Get window failed, id: %{public}u", mainWindowId_);
+        TLOGE(WmsLogTag::DEFAULT, "Get window failed, id: %{public}u", mainWindowId_);
         napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
             "[window][on]msg: Get window failed."));
         return NapiGetUndefined(env);
@@ -384,7 +384,7 @@ napi_value JsWindowStage::OffEvent(napi_env env, napi_callback_info info)
 {
     auto weakScene = windowScene_.lock();
     if (weakScene == nullptr) {
-        TLOGE("Window scene is null, id: %{public}u", mainWindowId_);
+        TLOGE(WmsLogTag::DEFAULT, "Window scene is null, id: %{public}u", mainWindowId_);
         napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
             "[window][off]msg: Window scene is nullptr."));
         return NapiGetUndefined(env);
@@ -395,14 +395,14 @@ napi_value JsWindowStage::OffEvent(napi_env env, napi_callback_info info)
     // Parse argv[0] as string
     std::string eventString;
     if (!ConvertFromJsValue(env, argv[0], eventString)) {
-        TLOGE("Failed to convert parameter to string, id: %{public}u", mainWindowId_);
+        TLOGE(WmsLogTag::DEFAULT, "Failed to convert parameter to string, id: %{public}u", mainWindowId_);
         napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM));
         return NapiGetUndefined(env);
     }
 
     auto window = weakScene->GetMainWindow();
     if (window == nullptr) {
-        TLOGE("Get window failed, id: %{public}u", mainWindowId_);
+        TLOGE(WmsLogTag::DEFAULT, "Get window failed, id: %{public}u", mainWindowId_);
         napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
             "[window][off]msg: Get main window failed."));
         return NapiGetUndefined(env);
@@ -421,7 +421,7 @@ napi_value JsWindowStage::OffEvent(napi_env env, napi_callback_info info)
     }
     if (ret != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::DEFAULT, "unregister event %{public}s failed, ret=%{public}d, id: %{public}d",
-             eventString.c_str(), ret, mainWindowId_);
+              eventString.c_str(), ret, mainWindowId_);
         napi_throw(env, JsErrUtils::CreateJsError(env, ret, "[window][off]msg: Unregister event listener failed."));
         return NapiGetUndefined(env);
     }
@@ -467,28 +467,22 @@ napi_value JsWindowStage::OnLoadContent(napi_env env, napi_callback_info info, b
     napi_value callBack = nullptr;
     napi_value value1 = argv[1];
     napi_value value2 = argv[2]; // 2: param index
-    if (GetType(env, value1) == napi_function) {
-        callBack = value1;
-    } else if (GetType(env, value1) == napi_object) {
-        storage = value1;
-    }
-    if (GetType(env, value2) == napi_function) {
-        callBack = value2;
-    }
+    callback = (GetType(env, value1) == napi_function)   ? value1
+               : (GetType(env, value2) == napi_function) ? value2
+                                                         : nullptr;
+    storage = (GetType(env, value1) == napi_object) ? value1 : nullptr;
     if (errCode == WmErrorCode::WM_ERROR_INVALID_PARAM) {
         TLOGE(WmsLogTag::WMS_LIFE, "Window scene is null or get invalid param, id: %{public}u",
             mainWindowId_);
         napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM));
         return NapiGetUndefined(env);
     }
-
     std::shared_ptr<NativeReference> contentStorage = nullptr;
     if (storage != nullptr) {
         napi_ref result = nullptr;
         napi_create_reference(env, storage, 1, &result);
         contentStorage = std::shared_ptr<NativeReference>(reinterpret_cast<NativeReference*>(result));
     }
-
     napi_value result = nullptr;
     std::shared_ptr<WsNapiAsyncTask> napiAsyncTask = CreateEmptyWsNapiAsyncTask(env, callBack, &result);
     auto asyncTask = [weak = windowScene_, contentStorage, contextUrl, isLoadedByName, env, task = napiAsyncTask] {
@@ -503,8 +497,8 @@ napi_value JsWindowStage::OnLoadContent(napi_env env, napi_callback_info info, b
         LoadContentTask(contentStorage, contextUrl, win, env, *task, isLoadedByName);
     };
     if (napi_send_event(env, asyncTask, napi_eprio_high, "OnLoadContent") != napi_status::napi_ok) {
-        TLOGE(WmsLogTag::WMS_LIFE, "napi send event failed, window state is abnormal, id: %{public}u",
-             mainWindowId_);
+        TLOGE(WmsLogTag::WMS_LIFE, "napi send event failed, window state is abnormal, id: %{public",
+              mainWindowId_);
     }
     return result;
 }
