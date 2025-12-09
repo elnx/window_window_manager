@@ -1035,7 +1035,7 @@ static napi_value GetTopWindowTask(std::shared_ptr<NativeReference>& contextRef,
                 lists->errMsg = "[window][getLatsWindow]msg: Get native context failed";
                 return;
             }
-            auto context = static_cast<std::weak_ptr<AbilityRuntime::Context>*>(contextPtr);	
+            auto context = static_cast<std::weak_ptr<AbilityRuntime::Context>*>(contextPtr);
             if (contextPtr == nullptr || context == nullptr) {
                 lists->errorCode = newApi ? static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY) :
                     static_cast<int32_t>(WMError::WM_ERROR_NULLPTR);
