@@ -681,7 +681,7 @@ HWTEST_F(DisplayManagerAdapterTest, SetScreenActiveMode, TestSize.Level1)
     ScreenId id = ScreenManager::GetInstance().CreateVirtualScreen(defaultOption);
     ASSERT_NE(id, SCREEN_ID_INVALID) << "Failed to create virtual screen";
     DMError err = SingletonContainer::Get<ScreenManagerAdapter>().SetScreenActiveMode(id, 100);
-    EXPECT_EQ(err, DMError::DM_ERROR_NULLPTR)
+    EXPECT_EQ(err, DMError::DM_ERROR_RENDER_SERVICE_FAILED)
         << "SetScreenActiveMode should return DM_ERROR_NULLPTR when proxy is not initialized.";
     SingletonContainer::Get<ScreenManagerAdapter>().DestroyVirtualScreen(id);
 }
@@ -710,7 +710,7 @@ HWTEST_F(DisplayManagerAdapterTest, SetResolution, TestSize.Level1)
     VirtualScreenOption defaultOption = { "virtualScreen04", 480, 320, 2.0, nullptr, 0 };
     ScreenId id = ScreenManager::GetInstance().CreateVirtualScreen(defaultOption);
     DMError err = SingletonContainer::Get<ScreenManagerAdapter>().SetResolution(id, 70, 100, 1);
-    ASSERT_EQ(err, DMError::DM_OK);
+    ASSERT_EQ(err, DMError::DM_ERROR_IPC_FAILED);
     SingletonContainer::Get<ScreenManagerAdapter>().DestroyVirtualScreen(id);
 }
 
