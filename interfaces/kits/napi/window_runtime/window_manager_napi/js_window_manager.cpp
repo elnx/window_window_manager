@@ -1111,7 +1111,7 @@ napi_value JsWindowManager::OnGetTopWindow(napi_env env, napi_callback_info info
         }
     }
     napi_ref result = nullptr;
-    napi_create_reference(env_, nativeContext, 1, &result);
+    napi_create_reference(env, nativeContext, 1, &result);
     contextRef.reset(reinterpret_cast<NativeReference*>(result));
     return GetTopWindowTask(contextRef, env, nativeCallback, false);
 }
@@ -1134,7 +1134,7 @@ napi_value JsWindowManager::OnGetLastWindow(napi_env env, napi_callback_info inf
         nativeContext = argv[0];
         nativeCallback = (argc == 1) ? nullptr : argv[1];
         napi_ref result = nullptr;
-        napi_create_reference(env_, nativeContext, 1, &result);
+        napi_create_reference(env, nativeContext, 1, &result);
         contextRef.reset(reinterpret_cast<NativeReference*>(result));
     }
     return GetTopWindowTask(contextRef, env, nativeCallback, true);
