@@ -106,7 +106,6 @@ public:
     bool GetPipSettingSwitchStatusEnabled();
     bool GetPiPSettingSwitchStatus();
     bool isWeb_ = false;
-    bool IsPiPActive();
 
     // diffrent between normal and web
     virtual WMError StartPictureInPicture(StartPipType startType) = 0;
@@ -122,6 +121,7 @@ public:
     virtual napi_ref GetCustomNodeController() { return nullptr; };
     virtual napi_ref GetTypeNode() const { return nullptr; };
     virtual bool IsTypeNodeEnabled() const { return false; };
+    virtual bool IsPiPActive() const { return false; };
 
     // web
     virtual uint8_t GetWebRequestId() { return 0; };
