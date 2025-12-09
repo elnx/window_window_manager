@@ -645,6 +645,19 @@ bool PictureInPictureControllerBase::IsPiPActive()
     if (curState_ != PiPWindowState::STATE_STARTED) {
         return false;
     }
+    sptr<WindowSessionImpl> windowSessionImpl = WindowSessionImpl::GetWindowWithId(mainWindowId_);
+    if (windowSessionImpl == nullptr) {
+        TLOGE(WmsLogTag::WMS_PIP, "windowId not found.");
+        return false;
+    }
+    bool status;
+    WMError ret = windowSessionImpl->IsPiPActive(status);
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_PIP, "get switch error.");
+        return false;
+    }
+    TLOGI(WmsLogTag::WMS_PIP, "active status: %{public}d", status);
+    return status;
 }
 // LCOV_EXCL_STOP
 } // namespace Rosen
