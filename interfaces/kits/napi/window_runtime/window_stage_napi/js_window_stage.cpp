@@ -69,7 +69,7 @@ JsWindowStage::JsWindowStage(const std::shared_ptr<Rosen::WindowScene>& windowSc
 
 JsWindowStage::~JsWindowStage()
 {
-    TLOGE(WmsLogTag::WMS_LIFE,"mainWindowId : %{public}u", mainWindowId_);
+    TLOGE(WmsLogTag::WMS_LIFE, "mainWindowId : %{public}u", mainWindowId_);
 }
 
 void JsWindowStage::Finalizer(napi_env env, void* data, void* hint)
