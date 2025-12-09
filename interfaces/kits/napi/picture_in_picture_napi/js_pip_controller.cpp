@@ -44,7 +44,7 @@ void BindFunctions(napi_env env, napi_value object, const char* moduleName)
     BindNativeFunction(env, object, "setPiPControlEnabled", moduleName, JsPipController::SetPiPControlEnabled);
     BindNativeFunction(env, object, "getPiPWindowInfo", moduleName, JsPipController::GetPiPWindowInfo);
     BindNativeFunction(env, object, "getPiPSettingSwitch", moduleName, JsPipController::GetPiPSettingSwitch);
-    BindNativeFunction(env, object, "isPiPActive", moduleName, JsPipController::);
+    BindNativeFunction(env, object, "isPiPActive", moduleName, JsPipController::IsPiPActive);
     BindNativeFunction(env, object, "on", moduleName, JsPipController::RegisterCallback);
     BindNativeFunction(env, object, "off", moduleName, JsPipController::UnregisterCallback);
     // test api
@@ -457,6 +457,8 @@ napi_value JsPipController::OnIsPiPActive(napi_env env, napi_callback_info info)
                 "PiP internal error."));
             return;
         }
+        bool status = pipController.IsPiPActive();
+        task->Resolve(env, CreateJsValue(env, status));
     };
     if (napi_send_event(env, asyncTask, napi_eprio_immediate, "OnIsPiPActive") != napi_status::napi_ok) {
         napiAsyncTask->Reject(env, CreateJsError(env,
