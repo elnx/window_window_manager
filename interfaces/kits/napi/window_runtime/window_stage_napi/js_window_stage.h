@@ -74,6 +74,7 @@ public:
     static napi_value SetImageForRecent(napi_env env, napi_callback_info info);
     static napi_value RemoveImageForRecent(napi_env env, napi_callback_info info);
     std::weak_ptr<WindowScene> GetWindowScene() { return windowScene_; }
+
 private:
     napi_value OnSetUIContent(napi_env env, napi_callback_info info);
     napi_value OnGetMainWindow(napi_env env, napi_callback_info info);
