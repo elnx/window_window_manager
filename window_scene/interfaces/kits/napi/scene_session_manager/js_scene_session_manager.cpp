@@ -4483,7 +4483,7 @@ napi_value JsSceneSessionManager::OnSetAppForceLandscapeConfigEnable(napi_env en
     }
 
     bool enableForceSplit = false;
-    if (GetType(env, argv[ARG_INDEX_ONE]) != napi_boolean) {
+    if (GetType(env, argv[ARG_INDEX_ONE]) == napi_boolean) {
         RETURN_IF_CONVERT_FAIL(env, argv[ARG_INDEX_ONE], enableForceSplit, "enableForceSplit", WmsLogTag::DEFAULT);
     }
 
