@@ -37,6 +37,7 @@
 #include "fold_screen_controller/super_fold_state_manager.h"
 #include "input_transfer_station.h"
 #include "perform_reporter.h"
+#include "rate_limited_logger.h"
 #include "rs_adapter.h"
 #include "session_helper.h"
 #include "session_permission.h"
@@ -59,7 +60,6 @@
 #include "picture_in_picture_manager.h"
 #include "window_session_impl.h"
 #include "sys_cap_util.h"
-#include "rate_limited_logger.h"
 
 namespace OHOS {
 namespace Rosen {
@@ -1179,8 +1179,8 @@ AreaType WindowSceneSessionImpl::GetDragAreaByDownEvent(const std::shared_ptr<MM
         return dragType;
     }
     const auto& sourceType = pointerEvent->GetSourceType();
-    int outside = (sourceType == MMI::PointerEvent::SOURCE_TYPE_MOUSE) ? static_cast<int>(HOTZONE_POINTER * vpr) :
-        static_cast<int>(HOTZONE_TOUCH * vpr);
+    int32_t outside = (sourceType == MMI::PointerEvent::SOURCE_TYPE_MOUSE) ? static_cast<int32_t>(HOTZONE_POINTER * vpr) :
+        static_cast<int32_t>(HOTZONE_TOUCH * vpr);
     int32_t winX = pointerItem.GetWindowX();
     int32_t winY = pointerItem.GetWindowY();
     WindowType windowType = property_->GetWindowType();
@@ -2240,7 +2240,7 @@ WMError WindowSceneSessionImpl::SyncDestroyAndDisconnectSpecificSession(int32_t 
     auto waitTime = endTime - startTime;
     if (waitTime >= WINDOW_DETACH_TIMEOUT) {
         TLOGW(WmsLogTag::WMS_LIFE, "Destroy window timeout, persistentId:%{public}d", persistentId);
-        callback->GetResult(std::numeric_limits<int>::max());
+        callback->GetResult(std::numeric_limits<int32_t>::max());
     }
     TLOGI(WmsLogTag::WMS_LIFE, "Destroy window persistentId:%{public}d waitTime:%{public}lld", persistentId, waitTime);
     return ret;
@@ -2358,7 +2358,8 @@ void WindowSceneSessionImpl::CheckMoveConfiguration(MoveConfiguration& moveConfi
 /** @note @window.layout */
 WMError WindowSceneSessionImpl::MoveTo(int32_t x, int32_t y, bool isMoveToGlobal, MoveConfiguration moveConfiguration)
 {
-    TLOGI_LMT(60000, 10, WmsLogTag::WMS_LAYOUT, "Id:%{public}d MoveTo:(%{public}d %{public}d) global:%{public}d cfg:%{public}s",
+    TLOGI_LMT(TEN_SECONDS, RECORD_200_TIMES, WmsLogTag::WMS_LAYOUT,
+        "Id:%{public}d MoveTo:(%{public}d %{public}d) global:%{public}d cfg:%{public}s",
         property_->GetPersistentId(), x, y, isMoveToGlobal, moveConfiguration.ToString().c_str());
     if (IsWindowSessionInvalid()) {
         return WMError::WM_ERROR_INVALID_WINDOW;
@@ -2380,7 +2381,7 @@ WMError WindowSceneSessionImpl::MoveTo(int32_t x, int32_t y, bool isMoveToGlobal
         }
     }
     Rect newRect = { x, y, requestRect.width_, requestRect.height_ }; // must keep x/y
-    TLOGI_LMTKEY(60000, 10, "WindowSceneSessionImpl::MoveTo", WmsLogTag::WMS_LAYOUT,
+    TLOGI_LMT(TEN_SECONDS, RECORD_200_TIMES, "WindowSceneSessionImpl::MoveTo", WmsLogTag::WMS_LAYOUT,
         "Id:%{public}d state:%{public}d type:%{public}d mode:%{public}d rect:"
         "%{public}s->%{public}s req=%{public}s", property_->GetPersistentId(), state_, GetType(), GetWindowMode(),
         windowRect.ToString().c_str(), newRect.ToString().c_str(), requestRect.ToString().c_str());
@@ -2672,8 +2673,8 @@ WMError WindowSceneSessionImpl::CheckAndModifyWindowRect(uint32_t& width, uint32
 }
 
 /** @note @window.layout */
-WMError WindowSceneSessionImpl::Resize(uint32_t width, uint32_t height, const RectAnimationConfig& rectAnimationConfig)
 {
+WMError WindowSceneSessionImpl::Resize(uint32_t width, uint32_t height, const RectAnimationConfig& rectAnimationConfig)
     auto reason = SizeChangeReason::RESIZE;
     if (isResizedByLimit_) {
         reason = SizeChangeReason::RESIZE_BY_LIMIT;
@@ -4135,7 +4136,7 @@ WMError WindowSceneSessionImpl::IsWindowRectAutoSave(bool& enabled)
         bundleName = context->GetBundleName();
     }
     std::string key = bundleName + moduleName + abilityName;
-    int persistentId = GetPersistentId();
+    int32_t persistentId = GetPersistentId();
     auto ret = SingletonContainer::Get<WindowAdapter>().IsWindowRectAutoSave(key, enabled, persistentId);
     return ret;
 }
@@ -4382,7 +4383,7 @@ WmErrorCode WindowSceneSessionImpl::StartMoveWindow()
     if (auto hostSession = GetHostSession()) {
         WSError errorCode = hostSession->SyncSessionEvent(SessionEvent::EVENT_START_MOVE);
         TLOGD(WmsLogTag::WMS_LAYOUT, "id:%{public}d, errorCode:%{public}d",
-            GetPersistentId(), static_cast<int>(errorCode));
+            GetPersistentId(), static_cast<int32_t>(errorCode));
         switch (errorCode) {
             case WSError::WS_ERROR_REPEAT_OPERATION: {
                 return WmErrorCode::WM_ERROR_REPEAT_OPERATION;
@@ -4439,7 +4440,7 @@ WmErrorCode WindowSceneSessionImpl::StartMoveWindowWithCoordinate(int32_t offset
         errorCode = hostSession->SyncSessionEvent(SessionEvent::EVENT_START_MOVE);
     }
     TLOGD(WmsLogTag::WMS_LAYOUT_PC, "id:%{public}d, errorCode:%{public}d",
-          GetPersistentId(), static_cast<int>(errorCode));
+          GetPersistentId(), static_cast<int32_t>(errorCode));
     switch (errorCode) {
         case WSError::WS_ERROR_REPEAT_OPERATION: {
             return WmErrorCode::WM_ERROR_REPEAT_OPERATION;
@@ -4474,7 +4475,7 @@ WmErrorCode WindowSceneSessionImpl::StopMoveWindow()
     }
     WSError errorCode = hostSession->SyncSessionEvent(SessionEvent::EVENT_END_MOVE);
     TLOGD(WmsLogTag::WMS_LAYOUT_PC, "id:%{public}d, errorCode:%{public}d",
-          GetPersistentId(), static_cast<int>(errorCode));
+          GetPersistentId(), static_cast<int32_t>(errorCode));
     return errorCode == WSError::WS_ERROR_NULLPTR ? WmErrorCode::WM_ERROR_STATE_ABNORMALLY : WmErrorCode::WM_OK;
 }
 
@@ -5373,7 +5374,7 @@ WMError WindowSceneSessionImpl::SetBackdropBlurStyle(WindowBlurStyle blurStyle)
             return WMError::WM_ERROR_INVALID_PARAM;
         }
         surfaceNode_->SetBackgroundFilter(RSFilter::CreateMaterialFilter(
-            static_cast<int>(blurStyle), GetVirtualPixelRatio(displayInfo)));
+            static_cast<int32_t>(blurStyle), GetVirtualPixelRatio(displayInfo)));
     }
 
     RSTransactionAdapter::FlushImplicitTransaction(surfaceNode_);
