@@ -1143,7 +1143,7 @@ napi_value JsWindowManager::OnGetLastWindow(napi_env env, napi_callback_info inf
         napi_create_reference(env, nativeContext, 1, &result);
         contextRef.reset(reinterpret_cast<NativeReference*>(result));
     }
-    if (errCode != WMError::WM_OK) {	
+    if (errCode != WMError::WM_OK) {
         napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][getLastWindow]"));
         return NapiGetUndefined(env);
