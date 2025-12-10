@@ -70,7 +70,7 @@ namespace {
      * @tc.desc: test function :GetFoldScreenPolicy
      * @tc.type: FUNC
      */
-    HWTEST_F(FoldScreenControllerTest, GetFoldScreenPolicy, TestSize.Level1)
+    HWTEST_F(FoldScreenControllerTest, GetFoldScreenPolicy, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
@@ -97,7 +97,7 @@ namespace {
      * @tc.desc: test function :SetDisplayMode
      * @tc.type: FUNC
      */
-    HWTEST_F(FoldScreenControllerTest, SetDisplayMode01, TestSize.Level1)
+    HWTEST_F(FoldScreenControllerTest, SetDisplayMode01, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
@@ -113,7 +113,7 @@ namespace {
      * @tc.desc: test function :SetDisplayMode
      * @tc.type: FUNC
      */
-    HWTEST_F(FoldScreenControllerTest, SetDisplayMode02, TestSize.Level1)
+    HWTEST_F(FoldScreenControllerTest, SetDisplayMode02, TestSize.Level0)
     {
         if (FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
             GTEST_SKIP();
@@ -138,7 +138,7 @@ namespace {
      * @tc.desc: test function :LockDisplayStatus
      * @tc.type: FUNC
      */
-    HWTEST_F(FoldScreenControllerTest, LockDisplayStatus01, TestSize.Level1)
+    HWTEST_F(FoldScreenControllerTest, LockDisplayStatus01, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
@@ -154,7 +154,7 @@ namespace {
      * @tc.desc: test function :LockDisplayStatus
      * @tc.type: FUNC
      */
-    HWTEST_F(FoldScreenControllerTest, LockDisplayStatus02, TestSize.Level1)
+    HWTEST_F(FoldScreenControllerTest, LockDisplayStatus02, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
@@ -170,7 +170,7 @@ namespace {
      * @tc.desc: test function :GetDisplayMode
      * @tc.type: FUNC
      */
-    HWTEST_F(FoldScreenControllerTest, GetDisplayMode01, TestSize.Level1)
+    HWTEST_F(FoldScreenControllerTest, GetDisplayMode01, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
@@ -185,7 +185,7 @@ namespace {
      * @tc.desc: foldScreenPolicy_ is not nullptr
      * @tc.type: FUNC
      */
-    HWTEST_F(FoldScreenControllerTest, GetDisplayMode02, TestSize.Level1)
+    HWTEST_F(FoldScreenControllerTest, GetDisplayMode02, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
@@ -200,7 +200,7 @@ namespace {
      * @tc.desc: test function :GetFoldStatus
      * @tc.type: FUNC
      */
-    HWTEST_F(FoldScreenControllerTest, GetFoldStatus, TestSize.Level1)
+    HWTEST_F(FoldScreenControllerTest, GetFoldStatus, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
@@ -215,7 +215,7 @@ namespace {
      * @tc.desc: test function :SetFoldStatus
      * @tc.type: FUNC
      */
-    HWTEST_F(FoldScreenControllerTest, SetFoldStatus01, TestSize.Level1)
+    HWTEST_F(FoldScreenControllerTest, SetFoldStatus01, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
@@ -232,7 +232,7 @@ namespace {
      * @tc.desc: test function :SetFoldStatus
      * @tc.type: FUNC
      */
-    HWTEST_F(FoldScreenControllerTest, SetFoldStatus02, TestSize.Level1)
+    HWTEST_F(FoldScreenControllerTest, SetFoldStatus02, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
@@ -248,7 +248,7 @@ namespace {
      * @tc.desc: test function :GetCurrentFoldCreaseRegion
      * @tc.type: FUNC
      */
-    HWTEST_F(FoldScreenControllerTest, GetCurrentFoldCreaseRegion01, TestSize.Level1)
+    HWTEST_F(FoldScreenControllerTest, GetCurrentFoldCreaseRegion01, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
@@ -263,7 +263,7 @@ namespace {
      * @tc.desc: test function :GetCurrentFoldCreaseRegion
      * @tc.type: FUNC
      */
-    HWTEST_F(FoldScreenControllerTest, GetCurrentFoldCreaseRegion02, TestSize.Level1)
+    HWTEST_F(FoldScreenControllerTest, GetCurrentFoldCreaseRegion02, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
@@ -278,7 +278,7 @@ namespace {
      * @tc.desc: test function :GetCurrentScreenId
      * @tc.type: FUNC
      */
-    HWTEST_F(FoldScreenControllerTest, GetCurrentScreenId01, TestSize.Level1)
+    HWTEST_F(FoldScreenControllerTest, GetCurrentScreenId01, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
@@ -293,7 +293,7 @@ namespace {
      * @tc.desc: test function :GetCurrentScreenId
      * @tc.type: FUNC
      */
-    HWTEST_F(FoldScreenControllerTest, GetCurrentScreenId02, TestSize.Level1)
+    HWTEST_F(FoldScreenControllerTest, GetCurrentScreenId02, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
@@ -308,7 +308,7 @@ namespace {
      * @tc.desc: test function :GetCurrentScreenId
      * @tc.type: FUNC
      */
-    HWTEST_F(FoldScreenControllerTest, GetCurrentScreenId03, TestSize.Level1)
+    HWTEST_F(FoldScreenControllerTest, GetCurrentScreenId03, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
@@ -327,7 +327,7 @@ namespace {
      * @tc.desc: test function :SetOnBootAnimation
      * @tc.type: FUNC
      */
-    HWTEST_F(FoldScreenControllerTest, SetOnBootAnimation01, TestSize.Level1)
+    HWTEST_F(FoldScreenControllerTest, SetOnBootAnimation01, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
@@ -347,7 +347,7 @@ namespace {
      * @tc.desc: test function :SetOnBootAnimation
      * @tc.type: FUNC
      */
-    HWTEST_F(FoldScreenControllerTest, SetOnBootAnimation02, TestSize.Level1)
+    HWTEST_F(FoldScreenControllerTest, SetOnBootAnimation02, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
@@ -367,7 +367,7 @@ namespace {
      * @tc.desc: test function :SetOnBootAnimation
      * @tc.type: FUNC
      */
-    HWTEST_F(FoldScreenControllerTest, SetOnBootAnimation03, TestSize.Level1)
+    HWTEST_F(FoldScreenControllerTest, SetOnBootAnimation03, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
@@ -387,7 +387,7 @@ namespace {
      * @tc.desc: test function :UpdateForPhyScreenPropertyChange
      * @tc.type: FUNC
      */
-    HWTEST_F(FoldScreenControllerTest, UpdateForPhyScreenPropertyChange01, TestSize.Level1)
+    HWTEST_F(FoldScreenControllerTest, UpdateForPhyScreenPropertyChange01, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
@@ -402,7 +402,7 @@ namespace {
      * @tc.desc: test function :UpdateForPhyScreenPropertyChange
      * @tc.type: FUNC
      */
-    HWTEST_F(FoldScreenControllerTest, UpdateForPhyScreenPropertyChange02, TestSize.Level1)
+    HWTEST_F(FoldScreenControllerTest, UpdateForPhyScreenPropertyChange02, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
@@ -417,7 +417,7 @@ namespace {
      * @tc.desc: test function :AddOrRemoveDisplayNodeToTree
      * @tc.type: FUNC
      */
-    HWTEST_F(FoldScreenControllerTest, AddOrRemoveDisplayNodeToTree01, TestSize.Level1)
+    HWTEST_F(FoldScreenControllerTest, AddOrRemoveDisplayNodeToTree01, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
@@ -435,7 +435,7 @@ namespace {
      * @tc.desc: test function :AddOrRemoveDisplayNodeToTree
      * @tc.type: FUNC
      */
-    HWTEST_F(FoldScreenControllerTest, AddOrRemoveDisplayNodeToTree02, TestSize.Level1)
+    HWTEST_F(FoldScreenControllerTest, AddOrRemoveDisplayNodeToTree02, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
@@ -453,7 +453,7 @@ namespace {
      * @tc.desc: test function :GetdisplayModeRunningStatus&SetdisplayModeChangeStatus
      * @tc.type: FUNC
      */
-    HWTEST_F(FoldScreenControllerTest, ModeChangeStatusTest01, TestSize.Level1)
+    HWTEST_F(FoldScreenControllerTest, ModeChangeStatusTest01, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
@@ -471,7 +471,7 @@ namespace {
      * @tc.desc: test function :GetdisplayModeRunningStatus&SetdisplayModeChangeStatus
      * @tc.type: FUNC
      */
-    HWTEST_F(FoldScreenControllerTest, ModeChangeStatusTest02, TestSize.Level1)
+    HWTEST_F(FoldScreenControllerTest, ModeChangeStatusTest02, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
@@ -489,7 +489,7 @@ namespace {
      * @tc.desc: test function :GetLastCacheDisplayMode
      * @tc.type: FUNC
      */
-    HWTEST_F(FoldScreenControllerTest, GetLastCacheDisplayMode01, TestSize.Level1)
+    HWTEST_F(FoldScreenControllerTest, GetLastCacheDisplayMode01, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
@@ -506,7 +506,7 @@ namespace {
      * @tc.desc: test function :GetLastCacheDisplayMode
      * @tc.type: FUNC
      */
-    HWTEST_F(FoldScreenControllerTest, GetLastCacheDisplayMode02, TestSize.Level1)
+    HWTEST_F(FoldScreenControllerTest, GetLastCacheDisplayMode02, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
@@ -523,7 +523,7 @@ namespace {
      * @tc.desc: test function :GetModeChangeRunningStatus
      * @tc.type: FUNC
      */
-    HWTEST_F(FoldScreenControllerTest, GetModeChangeRunningStatus, TestSize.Level1)
+    HWTEST_F(FoldScreenControllerTest, GetModeChangeRunningStatus, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
@@ -538,7 +538,7 @@ namespace {
      * @tc.desc: test function :ExitCoordination
      * @tc.type: FUNC
      */
-    HWTEST_F(FoldScreenControllerTest, ExitCoordination01, TestSize.Level1)
+    HWTEST_F(FoldScreenControllerTest, ExitCoordination01, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
@@ -554,7 +554,7 @@ namespace {
      * @tc.desc: test function :ExitCoordination
      * @tc.type: FUNC
      */
-    HWTEST_F(FoldScreenControllerTest, ExitCoordination02, TestSize.Level1)
+    HWTEST_F(FoldScreenControllerTest, ExitCoordination02, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
@@ -570,7 +570,7 @@ namespace {
      * @tc.desc: test function :GetTentMode
      * @tc.type: FUNC
      */
-    HWTEST_F(FoldScreenControllerTest, GetTentMode, TestSize.Level1)
+    HWTEST_F(FoldScreenControllerTest, GetTentMode, TestSize.Level0)
     {
         if (!ssm_.IsFoldable() || FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
             GTEST_SKIP();
@@ -585,7 +585,7 @@ namespace {
      * @tc.desc: test function :OnTentModeChanged
      * @tc.type: FUNC
      */
-    HWTEST_F(FoldScreenControllerTest, OnTentModeChanged01, TestSize.Level1)
+    HWTEST_F(FoldScreenControllerTest, OnTentModeChanged01, TestSize.Level0)
     {
         if (!FoldScreenStateInternel::IsSingleDisplayPocketFoldDevice()||
             !FoldScreenStateInternel::IsDualDisplayFoldDevice()) {
@@ -601,7 +601,7 @@ namespace {
      * @tc.desc: test function :OnTentModeChanged
      * @tc.type: FUNC
      */
-    HWTEST_F(FoldScreenControllerTest, OnTentModeChanged02, TestSize.Level1)
+    HWTEST_F(FoldScreenControllerTest, OnTentModeChanged02, TestSize.Level0)
     {
         if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
             return;
@@ -619,7 +619,7 @@ namespace {
      * @tc.type: FUNC
      */
     HWTEST_F(FoldScreenControllerTest, GetModeMatchStatus_ShouldReturnUnknow_WhenFoldScreenPolicyNull,
-        TestSize.Level1)
+        TestSize.Level0)
     {
         //Arrange
         std::recursive_mutex displayInfoMutex;
@@ -640,7 +640,7 @@ namespace {
      * @tc.type: FUNC
      */
     HWTEST_F(FoldScreenControllerTest, GetModeMatchStatus_ShouldReturnUnknow_WhenFoldScreenPolicyIsNotNull,
-        TestSize.Level1)
+        TestSize.Level0)
     {
         //Arrange
         std::recursive_mutex displayInfoMutex;
@@ -663,7 +663,7 @@ namespace {
      * @tc.desc: test function :GetScreenSnapshotRect
      * @tc.type: FUNC
      */
-    HWTEST_F(FoldScreenControllerTest, GetScreenSnapshotRect_NullPolicy, TestSize.Level1)
+    HWTEST_F(FoldScreenControllerTest, GetScreenSnapshotRect_NullPolicy, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         auto screenPowerTaskScheduler = std::shared_ptr<TaskScheduler>();
@@ -684,7 +684,7 @@ namespace {
      * @tc.desc: test function :GetScreenSnapshotRect
      * @tc.type: FUNC
      */
-    HWTEST_F(FoldScreenControllerTest, GetScreenSnapshotRect_ValidPolicy, TestSize.Level1)
+    HWTEST_F(FoldScreenControllerTest, GetScreenSnapshotRect_ValidPolicy, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         auto screenPowerTaskScheduler = std::shared_ptr<TaskScheduler>();
@@ -705,7 +705,7 @@ namespace {
      * @tc.type: FUNC
      */
     HWTEST_F(FoldScreenControllerTest, SetMainScreenRegion_ShouldSetMainScreenRegion_WhenFoldScreenPolicyIsNotNull,
-        TestSize.Level1)
+        TestSize.Level0)
     {
         //Arrange
         LOG_SetCallback(MyLogCallback);
@@ -728,7 +728,7 @@ namespace {
      * @tc.type: FUNC
      */
     HWTEST_F(FoldScreenControllerTest, SetMainScreenRegion_ShouldSetMainScreenRegion_WhenFoldScreenPolicyIsNull,
-        TestSize.Level1)
+        TestSize.Level0)
     {
         //Arrange
         LOG_SetCallback(MyLogCallback);
@@ -752,7 +752,7 @@ namespace {
      * @tc.type: FUNC
      */
     HWTEST_F(FoldScreenControllerTest, GetTentMode_ShouldReturnFalse_WhenSensorFoldStateManagerIsNull,
-        TestSize.Level1)
+        TestSize.Level0)
     {
         std::recursive_mutex displayInfoMutex;
         std::shared_ptr<TaskScheduler> screenPowerTaskScheduler = std::shared_ptr<TaskScheduler>();
@@ -767,7 +767,7 @@ namespace {
      * @tc.type: FUNC
      */
     HWTEST_F(FoldScreenControllerTest, GetTentMode_ShouldReturnFalse_WhenSensorFoldStateManagerIsNotNull,
-        TestSize.Level1)
+        TestSize.Level0)
     {
         std::recursive_mutex displayInfoMutex;
         std::shared_ptr<TaskScheduler> screenPowerTaskScheduler = std::shared_ptr<TaskScheduler>();
@@ -782,7 +782,7 @@ namespace {
      * @tc.desc: test function :SetIsClearingBootAnimation
      * @tc.type: FUNC
      */
-    HWTEST_F(FoldScreenControllerTest, SetIsClearingBootAnimation, TestSize.Level1)
+    HWTEST_F(FoldScreenControllerTest, SetIsClearingBootAnimation, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         auto fsc_ = sptr<FoldScreenController>::MakeSptr(mutex, std::shared_ptr<TaskScheduler>());

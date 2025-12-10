@@ -61,7 +61,7 @@ namespace {
  * @tc.desc: test function : HandleAngleChange
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySensorSuperFoldStateManagerTest, HandleAngleChange, TestSize.Level1)
+HWTEST_F(SingleDisplaySensorSuperFoldStateManagerTest, HandleAngleChange, TestSize.Level0)
 {
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
         GTEST_SKIP() << "SceneBoard is not enabled, skipping test.";
@@ -79,7 +79,7 @@ HWTEST_F(SingleDisplaySensorSuperFoldStateManagerTest, HandleAngleChange, TestSi
  * @tc.desc: test function : HandleHallChange
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySensorSuperFoldStateManagerTest, HandleHallChange, TestSize.Level1)
+HWTEST_F(SingleDisplaySensorSuperFoldStateManagerTest, HandleHallChange, TestSize.Level0)
 {
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
         GTEST_SKIP() << "SceneBoard is not enabled, skipping test.";
@@ -98,7 +98,7 @@ HWTEST_F(SingleDisplaySensorSuperFoldStateManagerTest, HandleHallChange, TestSiz
  * @tc.type: FUNC
  */
 HWTEST_F(SingleDisplaySensorSuperFoldStateManagerTest, UpdateSwitchScreenBoundaryForLargeFoldDevice,
-        TestSize.Level1)
+        TestSize.Level0)
 {
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
         GTEST_SKIP() << "SceneBoard is not enabled, skipping test.";
@@ -120,7 +120,7 @@ HWTEST_F(SingleDisplaySensorSuperFoldStateManagerTest, UpdateSwitchScreenBoundar
  * @tc.desc: test function : GetNextFoldState
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySensorSuperFoldStateManagerTest, GetNextFoldState01, TestSize.Level1)
+HWTEST_F(SingleDisplaySensorSuperFoldStateManagerTest, GetNextFoldState01, TestSize.Level0)
 {
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
         GTEST_SKIP() << "SceneBoard is not enabled, skipping test.";
@@ -168,7 +168,7 @@ HWTEST_F(SingleDisplaySensorSuperFoldStateManagerTest, GetNextFoldState01, TestS
  * @tc.desc: test function : GetNextFoldState
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySensorSuperFoldStateManagerTest, GetNextFoldState02, TestSize.Level1)
+HWTEST_F(SingleDisplaySensorSuperFoldStateManagerTest, GetNextFoldState02, TestSize.Level0)
 {
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
         GTEST_SKIP() << "SceneBoard is not enabled, skipping test.";
@@ -218,7 +218,7 @@ HWTEST_F(SingleDisplaySensorSuperFoldStateManagerTest, GetNextFoldState02, TestS
  * @tc.desc: test function : HandleAngleChange02
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySensorSuperFoldStateManagerTest, HandleAngleChange02, TestSize.Level1)
+HWTEST_F(SingleDisplaySensorSuperFoldStateManagerTest, HandleAngleChange02, TestSize.Level0)
 {
     SingleDisplaySensorSuperFoldStateManager manager;
     float angle = 90.0f;
@@ -234,7 +234,7 @@ HWTEST_F(SingleDisplaySensorSuperFoldStateManagerTest, HandleAngleChange02, Test
  * @tc.desc: test function : HandleHallChange02
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySensorSuperFoldStateManagerTest, HandleHallChange02, TestSize.Level1)
+HWTEST_F(SingleDisplaySensorSuperFoldStateManagerTest, HandleHallChange02, TestSize.Level0)
 {
     SingleDisplaySensorSuperFoldStateManager manager;
     float angle = 90.0f;
@@ -250,7 +250,7 @@ HWTEST_F(SingleDisplaySensorSuperFoldStateManagerTest, HandleHallChange02, TestS
  * @tc.desc: test function : HandleTentChange
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySensorSuperFoldStateManagerTest, HandleTentChange, TestSize.Level1)
+HWTEST_F(SingleDisplaySensorSuperFoldStateManagerTest, HandleTentChange, TestSize.Level0)
 {
     SingleDisplaySensorSuperFoldStateManager mgr;
     mgr.SetTentMode(0);
@@ -290,7 +290,7 @@ HWTEST_F(SingleDisplaySensorSuperFoldStateManagerTest, HandleTentChange, TestSiz
  * @tc.desc: test function : TriggerTentExit
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySensorSuperFoldStateManagerTest, TriggerTentExit, TestSize.Level1)
+HWTEST_F(SingleDisplaySensorSuperFoldStateManagerTest, TriggerTentExit, TestSize.Level0)
 {
     float angle = 0.0F;
     int hall;
@@ -322,7 +322,7 @@ HWTEST_F(SingleDisplaySensorSuperFoldStateManagerTest, TriggerTentExit, TestSize
  * @tc.desc: test function : TentModeHandleSensorChange
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySensorSuperFoldStateManagerTest, TentModeHandleSensorChange, TestSize.Level1)
+HWTEST_F(SingleDisplaySensorSuperFoldStateManagerTest, TentModeHandleSensorChange, TestSize.Level0)
 {
     SingleDisplaySensorSuperFoldStateManager stateManager;
     
@@ -339,7 +339,7 @@ HWTEST_F(SingleDisplaySensorSuperFoldStateManagerTest, TentModeHandleSensorChang
  * @tc.desc: test function : ReportTentStatusChange
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySensorSuperFoldStateManagerTest, ReportTentStatusChange, TestSize.Level1)
+HWTEST_F(SingleDisplaySensorSuperFoldStateManagerTest, ReportTentStatusChange, TestSize.Level0)
 {
     SingleDisplaySensorSuperFoldStateManager stateManager;
     ReportTentModeStatus tentStatus = ReportTentModeStatus::NORMAL_ENTER_TENT_MODE;

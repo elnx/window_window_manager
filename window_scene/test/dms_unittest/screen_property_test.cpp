@@ -84,7 +84,7 @@ HWTEST_F(ScreenPropertyTest, SetScreenRotation, TestSize.Level0)
  * @tc.desc: SetRotationAndScreenRotationOnly001 test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenPropertyTest, SetRotationAndScreenRotationOnly001, Function | SmallTest | Level2)
+HWTEST_F(ScreenPropertyTest, SetRotationAndScreenRotationOnly001, Function | SmallTest | Level0)
 {
     GTEST_LOG_(INFO) << "ScreenPropertyTest: SetRotationAndScreenRotationOnly001 start";
     ScreenProperty* property = new(std::nothrow) ScreenProperty();
@@ -118,7 +118,7 @@ HWTEST_F(ScreenPropertyTest, SetRotationAndScreenRotationOnly001, Function | Sma
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenPropertyTest, UpdateDeviceRotation, TestSize.Level1)
+HWTEST_F(ScreenPropertyTest, UpdateDeviceRotation, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "ScreenPropertyTest: UpdateDeviceRotation start";
     ScreenProperty* property = new(std::nothrow) ScreenProperty();
@@ -151,7 +151,7 @@ HWTEST_F(ScreenPropertyTest, UpdateDeviceRotation, TestSize.Level1)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenPropertyTest, SetDeviceOrientation, TestSize.Level1)
+HWTEST_F(ScreenPropertyTest, SetDeviceOrientation, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "ScreenPropertyTest: SetDeviceOrientation start";
     ScreenProperty* property = new(std::nothrow) ScreenProperty();
@@ -184,7 +184,7 @@ HWTEST_F(ScreenPropertyTest, SetDeviceOrientation, TestSize.Level1)
  * @tc.desc: UpdateScreenRotation test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenPropertyTest, UpdateScreenRotation, Function | SmallTest | Level2)
+HWTEST_F(ScreenPropertyTest, UpdateScreenRotation, Function | SmallTest | Level0)
 {
     GTEST_LOG_(INFO) << "ScreenPropertyTest: UpdateScreenRotation start";
     ScreenProperty* property = new(std::nothrow) ScreenProperty();
@@ -218,7 +218,7 @@ HWTEST_F(ScreenPropertyTest, UpdateScreenRotation, Function | SmallTest | Level2
  * @tc.desc: SetOrientation test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenPropertyTest, SetOrientation, Function | SmallTest | Level2)
+HWTEST_F(ScreenPropertyTest, SetOrientation, Function | SmallTest | Level0)
 {
     GTEST_LOG_(INFO) << "ScreenPropertyTest: SetOrientation start";
     ScreenProperty* property = new(std::nothrow) ScreenProperty();
@@ -237,7 +237,7 @@ HWTEST_F(ScreenPropertyTest, SetOrientation, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenPropertyTest, GetOrientation, Function | SmallTest | Level2)
+HWTEST_F(ScreenPropertyTest, GetOrientation, Function | SmallTest | Level0)
 {
     GTEST_LOG_(INFO) << "ScreenPropertyTest: GetOrientation start";
     ScreenProperty* property = new(std::nothrow) ScreenProperty();
@@ -256,7 +256,7 @@ HWTEST_F(ScreenPropertyTest, GetOrientation, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenPropertyTest, UpdateVirtualPixelRatio, TestSize.Level1)
+HWTEST_F(ScreenPropertyTest, UpdateVirtualPixelRatio, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "ScreenPropertyTest: UpdateVirtualPixelRatio start";
     ScreenProperty* property = new(std::nothrow) ScreenProperty();
@@ -289,7 +289,7 @@ HWTEST_F(ScreenPropertyTest, UpdateVirtualPixelRatio, TestSize.Level1)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenPropertyTest, SetBounds, TestSize.Level1)
+HWTEST_F(ScreenPropertyTest, SetBounds, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "ScreenPropertyTest: SetBounds start";
     ScreenProperty* property = new(std::nothrow) ScreenProperty();
@@ -325,7 +325,7 @@ HWTEST_F(ScreenPropertyTest, SetBounds, TestSize.Level1)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenPropertyTest, CalculateXYDpi, TestSize.Level1)
+HWTEST_F(ScreenPropertyTest, CalculateXYDpi, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "ScreenPropertyTest: CalculateXYDpi start";
     ScreenProperty* property = new(std::nothrow) ScreenProperty();
@@ -476,7 +476,7 @@ HWTEST_F(ScreenPropertyTest, GetRotation, TestSize.Level0)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenPropertyTest, SetPhysicalRotation, TestSize.Level1)
+HWTEST_F(ScreenPropertyTest, SetPhysicalRotation, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "ScreenPropertyTest: SetPhysicalRotation start";
     ScreenProperty* property = new(std::nothrow) ScreenProperty();
@@ -493,7 +493,7 @@ HWTEST_F(ScreenPropertyTest, SetPhysicalRotation, TestSize.Level1)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenPropertyTest, GetPhysicalRotation, TestSize.Level1)
+HWTEST_F(ScreenPropertyTest, GetPhysicalRotation, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "ScreenPropertyTest: GetPhysicalRotation start";
     ScreenProperty* property = new(std::nothrow) ScreenProperty();
@@ -509,7 +509,7 @@ HWTEST_F(ScreenPropertyTest, GetPhysicalRotation, TestSize.Level1)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenPropertyTest, SetScreenComponentRotation, TestSize.Level1)
+HWTEST_F(ScreenPropertyTest, SetScreenComponentRotation, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "ScreenPropertyTest: SetScreenComponentRotation start";
     ScreenProperty* property = new(std::nothrow) ScreenProperty();
@@ -526,7 +526,7 @@ HWTEST_F(ScreenPropertyTest, SetScreenComponentRotation, TestSize.Level1)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenPropertyTest, GetScreenComponentRotation, TestSize.Level1)
+HWTEST_F(ScreenPropertyTest, GetScreenComponentRotation, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "ScreenPropertyTest: GetScreenComponentRotation start";
     ScreenProperty* property = new(std::nothrow) ScreenProperty();
@@ -542,7 +542,7 @@ HWTEST_F(ScreenPropertyTest, GetScreenComponentRotation, TestSize.Level1)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenPropertyTest, GetBounds, TestSize.Level1)
+HWTEST_F(ScreenPropertyTest, GetBounds, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "ScreenPropertyTest: GetBounds start";
     ScreenProperty* property = new(std::nothrow) ScreenProperty();
@@ -558,7 +558,7 @@ HWTEST_F(ScreenPropertyTest, GetBounds, TestSize.Level1)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenPropertyTest, SetPhyBounds, TestSize.Level1)
+HWTEST_F(ScreenPropertyTest, SetPhyBounds, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "ScreenPropertyTest: SetPhyBounds start";
     ScreenProperty* property = new(std::nothrow) ScreenProperty();
@@ -577,7 +577,7 @@ HWTEST_F(ScreenPropertyTest, SetPhyBounds, TestSize.Level1)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenPropertyTest, GetPhyBounds, TestSize.Level1)
+HWTEST_F(ScreenPropertyTest, GetPhyBounds, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "ScreenPropertyTest: GetPhyBounds start";
     ScreenProperty* property = new(std::nothrow) ScreenProperty();
@@ -593,7 +593,7 @@ HWTEST_F(ScreenPropertyTest, GetPhyBounds, TestSize.Level1)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenPropertyTest, GetDensity, TestSize.Level1)
+HWTEST_F(ScreenPropertyTest, GetDensity, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "ScreenPropertyTest: GetDensity start";
     ScreenProperty* property = new(std::nothrow) ScreenProperty();
@@ -609,7 +609,7 @@ HWTEST_F(ScreenPropertyTest, GetDensity, TestSize.Level1)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenPropertyTest, GetDefaultDensity, TestSize.Level1)
+HWTEST_F(ScreenPropertyTest, GetDefaultDensity, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "ScreenPropertyTest: GetDefaultDensity start";
     ScreenProperty* property = new(std::nothrow) ScreenProperty();
@@ -625,7 +625,7 @@ HWTEST_F(ScreenPropertyTest, GetDefaultDensity, TestSize.Level1)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenPropertyTest, SetDefaultDensity, TestSize.Level1)
+HWTEST_F(ScreenPropertyTest, SetDefaultDensity, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "ScreenPropertyTest: SetDefaultDensity start";
     ScreenProperty* property = new(std::nothrow) ScreenProperty();
@@ -642,7 +642,7 @@ HWTEST_F(ScreenPropertyTest, SetDefaultDensity, TestSize.Level1)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenPropertyTest, GetDensityInCurResolution, TestSize.Level1)
+HWTEST_F(ScreenPropertyTest, GetDensityInCurResolution, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "ScreenPropertyTest: GetDensityInCurResolution start";
     ScreenProperty* property = new(std::nothrow) ScreenProperty();
@@ -658,7 +658,7 @@ HWTEST_F(ScreenPropertyTest, GetDensityInCurResolution, TestSize.Level1)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenPropertyTest, SetDensityInCurResolution, TestSize.Level1)
+HWTEST_F(ScreenPropertyTest, SetDensityInCurResolution, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "ScreenPropertyTest: SetDensityInCurResolution start";
     ScreenProperty* property = new(std::nothrow) ScreenProperty();
@@ -675,7 +675,7 @@ HWTEST_F(ScreenPropertyTest, SetDensityInCurResolution, TestSize.Level1)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenPropertyTest, GetPropertyChangeReason, TestSize.Level1)
+HWTEST_F(ScreenPropertyTest, GetPropertyChangeReason, TestSize.Level0)
 {
     ScreenProperty* property = new(std::nothrow) ScreenProperty();
     ASSERT_NE(property, nullptr);
@@ -691,7 +691,7 @@ HWTEST_F(ScreenPropertyTest, GetPropertyChangeReason, TestSize.Level1)
  * @tc.desc: bounds_.rect_.width_ > bounds_.rect_.height_
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenPropertyTest, CalcDefaultDisplayOrientation, TestSize.Level1)
+HWTEST_F(ScreenPropertyTest, CalcDefaultDisplayOrientation, TestSize.Level0)
 {
     ScreenProperty* property = new(std::nothrow) ScreenProperty();
     ASSERT_NE(property, nullptr);
@@ -710,7 +710,7 @@ HWTEST_F(ScreenPropertyTest, CalcDefaultDisplayOrientation, TestSize.Level1)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenPropertyTest, SetStartX, TestSize.Level1)
+HWTEST_F(ScreenPropertyTest, SetStartX, TestSize.Level0)
 {
     ScreenProperty* property = new(std::nothrow) ScreenProperty();
     ASSERT_NE(property, nullptr);
@@ -726,7 +726,7 @@ HWTEST_F(ScreenPropertyTest, SetStartX, TestSize.Level1)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenPropertyTest, SetStartY, TestSize.Level1)
+HWTEST_F(ScreenPropertyTest, SetStartY, TestSize.Level0)
 {
     ScreenProperty* property = new(std::nothrow) ScreenProperty();
     ASSERT_NE(property, nullptr);
@@ -742,7 +742,7 @@ HWTEST_F(ScreenPropertyTest, SetStartY, TestSize.Level1)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenPropertyTest, SetStartPosition, TestSize.Level1)
+HWTEST_F(ScreenPropertyTest, SetStartPosition, TestSize.Level0)
 {
     ScreenProperty* property = new(std::nothrow) ScreenProperty();
     ASSERT_NE(property, nullptr);
@@ -778,7 +778,7 @@ HWTEST_F(ScreenPropertyTest, SetScreenShape, TestSize.Level0)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenPropertyTest, GetScreenShape, TestSize.Level1)
+HWTEST_F(ScreenPropertyTest, GetScreenShape, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "ScreenPropertyTest: GetScreenShape start";
     ScreenProperty* property = new(std::nothrow) ScreenProperty();
@@ -795,7 +795,7 @@ HWTEST_F(ScreenPropertyTest, GetScreenShape, TestSize.Level1)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenPropertyTest, SetPointerActiveWidth, Function | SmallTest | Level2)
+HWTEST_F(ScreenPropertyTest, SetPointerActiveWidth, Function | SmallTest | Level0)
 {
     GTEST_LOG_(INFO) << "ScreenPropertyTest: SetPointerActiveWidth start";
     ScreenProperty* property = new(std::nothrow) ScreenProperty();
@@ -812,7 +812,7 @@ HWTEST_F(ScreenPropertyTest, SetPointerActiveWidth, Function | SmallTest | Level
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenPropertyTest, GetPointerActiveWidth, Function | SmallTest | Level2)
+HWTEST_F(ScreenPropertyTest, GetPointerActiveWidth, Function | SmallTest | Level0)
 {
     GTEST_LOG_(INFO) << "ScreenPropertyTest: GetPointerActiveWidth start";
     ScreenProperty* property = new(std::nothrow) ScreenProperty();
@@ -829,7 +829,7 @@ HWTEST_F(ScreenPropertyTest, GetPointerActiveWidth, Function | SmallTest | Level
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenPropertyTest, SetPointerActiveHeight, Function | SmallTest | Level2)
+HWTEST_F(ScreenPropertyTest, SetPointerActiveHeight, Function | SmallTest | Level0)
 {
     GTEST_LOG_(INFO) << "ScreenPropertyTest: SetPointerActiveHeight start";
     ScreenProperty* property = new(std::nothrow) ScreenProperty();
@@ -846,7 +846,7 @@ HWTEST_F(ScreenPropertyTest, SetPointerActiveHeight, Function | SmallTest | Leve
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenPropertyTest, GetPointerActiveHeight, Function | SmallTest | Level2)
+HWTEST_F(ScreenPropertyTest, GetPointerActiveHeight, Function | SmallTest | Level0)
 {
     GTEST_LOG_(INFO) << "ScreenPropertyTest: GetPointerActiveHeight start";
     ScreenProperty* property = new(std::nothrow) ScreenProperty();
@@ -863,7 +863,7 @@ HWTEST_F(ScreenPropertyTest, GetPointerActiveHeight, Function | SmallTest | Leve
 * @tc.desc: normal function
 * @tc.type: FUNC
 */
-HWTEST_F(ScreenPropertyTest, SetX, TestSize.Level1)
+HWTEST_F(ScreenPropertyTest, SetX, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "ScreenPropertyTest: SetX start";
     ScreenProperty* property = new(std::nothrow) ScreenProperty();
@@ -882,7 +882,7 @@ HWTEST_F(ScreenPropertyTest, SetX, TestSize.Level1)
 * @tc.desc: normal function
 * @tc.type: FUNC
 */
-HWTEST_F(ScreenPropertyTest, SetY, TestSize.Level1)
+HWTEST_F(ScreenPropertyTest, SetY, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "ScreenPropertyTest: SetY start";
     ScreenProperty* property = new(std::nothrow) ScreenProperty();
@@ -901,7 +901,7 @@ HWTEST_F(ScreenPropertyTest, SetY, TestSize.Level1)
 * @tc.desc: normal function
 * @tc.type: FUNC
 */
-HWTEST_F(ScreenPropertyTest, SetXYPosition, TestSize.Level1)
+HWTEST_F(ScreenPropertyTest, SetXYPosition, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "ScreenPropertyTest: SetXYPosition start";
     ScreenProperty* property = new(std::nothrow) ScreenProperty();
@@ -923,7 +923,7 @@ HWTEST_F(ScreenPropertyTest, SetXYPosition, TestSize.Level1)
  * @tc.desc: SetVirtualPixelRatio test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenPropertyTest, SetVirtualPixelRatio, Function | SmallTest | Level2)
+HWTEST_F(ScreenPropertyTest, SetVirtualPixelRatio, Function | SmallTest | Level0)
 {
     GTEST_LOG_(INFO) << "ScreenPropertyTest: SetVirtualPixelRatio start";
     ScreenProperty* property = new(std::nothrow) ScreenProperty();
@@ -942,7 +942,7 @@ HWTEST_F(ScreenPropertyTest, SetVirtualPixelRatio, Function | SmallTest | Level2
  * @tc.desc: GetVirtualPixelRatio test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenPropertyTest, GetVirtualPixelRatio, Function | SmallTest | Level2)
+HWTEST_F(ScreenPropertyTest, GetVirtualPixelRatio, Function | SmallTest | Level0)
 {
     GTEST_LOG_(INFO) << "ScreenPropertyTest: GetVirtualPixelRatio start";
     ScreenProperty* property = new(std::nothrow) ScreenProperty();
@@ -961,7 +961,7 @@ HWTEST_F(ScreenPropertyTest, GetVirtualPixelRatio, Function | SmallTest | Level2
  * @tc.desc: SetRotationAndScreenRotationOnly test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenPropertyTest, SetRotationAndScreenRotationOnly, Function | SmallTest | Level2)
+HWTEST_F(ScreenPropertyTest, SetRotationAndScreenRotationOnly, Function | SmallTest | Level0)
 {
     GTEST_LOG_(INFO) << "ScreenPropertyTest: SetRotationAndScreenRotationOnly start";
     std::shared_ptr<ScreenProperty> property = std::make_shared<ScreenProperty>();
@@ -985,7 +985,7 @@ HWTEST_F(ScreenPropertyTest, SetRotationAndScreenRotationOnly, Function | SmallT
  * @tc.desc: SetPhysicalTouchBounds
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenPropertyTest, SetPhysicalTouchBounds, TestSize.Level1)
+HWTEST_F(ScreenPropertyTest, SetPhysicalTouchBounds, TestSize.Level0)
 {
     if (!FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()) {
         GTEST_SKIP();
@@ -1014,7 +1014,7 @@ HWTEST_F(ScreenPropertyTest, SetPhysicalTouchBounds, TestSize.Level1)
  * @tc.desc: SetInputOffset
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenPropertyTest, SetInputOffset, TestSize.Level1)
+HWTEST_F(ScreenPropertyTest, SetInputOffset, TestSize.Level0)
 {
     std::shared_ptr<ScreenProperty> property = std::make_shared<ScreenProperty>();
     property->SetInputOffset(0, 0);
@@ -1033,7 +1033,7 @@ HWTEST_F(ScreenPropertyTest, SetInputOffset, TestSize.Level1)
 @tc.desc : SetIsDestroyDisplay
 @tc.type: FUNC
 */
-HWTEST_F(ScreenPropertyTest, SetIsDestroyDisplay, TestSize.Level1) {
+HWTEST_F(ScreenPropertyTest, SetIsDestroyDisplay, TestSize.Level0) {
     GTEST_LOG_(INFO) << "ScreenPropertyTest: SetIsDestroyDisplay start";
     ScreenProperty* property = new(std::nothrow) ScreenProperty();
     ASSERT_NE(property, nullptr);
@@ -1048,7 +1048,7 @@ HWTEST_F(ScreenPropertyTest, SetIsDestroyDisplay, TestSize.Level1) {
 @tc.desc : GetIsDestroyDisplay
 @tc.type: FUNC
 */
-HWTEST_F(ScreenPropertyTest, GetIsDestroyDisplay, TestSize.Level1)
+HWTEST_F(ScreenPropertyTest, GetIsDestroyDisplay, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "ScreenPropertyTest: GetIsDestroyDisplay start";
 
@@ -1072,7 +1072,7 @@ HWTEST_F(ScreenPropertyTest, GetIsDestroyDisplay, TestSize.Level1)
     GTEST_LOG_(INFO) << "ScreenPropertyTest: GetIsDestroyDisplay end";
 }
 
-HWTEST_F(ScreenPropertyTest, SetPhysicalTouchBoundsDirectly, TestSize.Level1)
+HWTEST_F(ScreenPropertyTest, SetPhysicalTouchBoundsDirectly, TestSize.Level0)
 {
     std::shared_ptr<ScreenProperty> property = std::make_shared<ScreenProperty>();
 

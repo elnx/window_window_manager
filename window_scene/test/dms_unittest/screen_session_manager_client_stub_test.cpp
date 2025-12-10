@@ -46,7 +46,7 @@ void ScreenSessionManagerClientStubTest::TearDown()
  * @tc.desc: TRANS_ID_ON_SCREEN_CONNECTION_CHANGED
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest01, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -73,7 +73,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest01, TestSize.Level1)
  * @tc.desc: TRANS_ID_ON_PROPERTY_CHANGED
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest02, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -96,7 +96,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest02, TestSize.Level1)
  * @tc.desc: TRANS_ID_ON_POWER_STATUS_CHANGED
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest03, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest03, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -121,7 +121,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest03, TestSize.Level1)
  * @tc.desc: TRANS_ID_ON_SENSOR_ROTATION_CHANGED
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest04, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest04, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -144,7 +144,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest04, TestSize.Level1)
  * @tc.desc: TRANS_ID_ON_SCREEN_ORIENTATION_CHANGED
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest05, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest05, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -167,7 +167,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest05, TestSize.Level1)
  * @tc.desc: TRANS_ID_ON_SCREEN_ROTATION_LOCKED_CHANGED
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest06, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest06, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -190,7 +190,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest06, TestSize.Level1)
  * @tc.desc: TRANS_ID_ON_DISPLAY_STATE_CHANGED
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest07, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest07, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -222,7 +222,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest07, TestSize.Level1)
  * @tc.desc: TRANS_ID_ON_SCREEN_SHOT
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest08, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest08, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -243,7 +243,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest08, TestSize.Level1)
  * @tc.desc: TRANS_ID_ON_IMMERSIVE_STATE_CHANGED
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest09, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest09, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -263,7 +263,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest09, TestSize.Level1)
  * @tc.desc: TRANS_ID_SET_DISPLAY_NODE_SCREEN_ID
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest10, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest10, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -286,7 +286,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest10, TestSize.Level1)
  * @tc.desc: TRANS_ID_GET_SURFACENODEID_FROM_MISSIONID
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest11, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest11, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -309,7 +309,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest11, TestSize.Level1)
  * @tc.desc: TRANS_ID_SET_FOLD_DISPLAY_MODE
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest12, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest12, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -330,7 +330,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest12, TestSize.Level1)
  * @tc.desc: TRANS_ID_ON_SWITCH_USER_CMD
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest13, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest13, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -353,7 +353,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest13, TestSize.Level1)
  * @tc.desc: TRANS_ID_SET_VIRTUAL_PIXEL_RATIO_SYSTEM
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest14, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest14, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -376,7 +376,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest14, TestSize.Level1)
  * @tc.desc: TRANS_ID_ON_FOLDSTATUS_CHANGED_REPORT_UE
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest15, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest15, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -397,7 +397,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest15, TestSize.Level1)
  * @tc.desc: default
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest16, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest16, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -415,7 +415,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest16, TestSize.Level1)
  * @tc.desc: TRANS_ID_ON_SCREEN_EXTEND_CHANGED
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest17, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest17, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -439,7 +439,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest17, TestSize.Level1)
  * @tc.desc: TRANS_ID_ON_HOVER_STATUS_CHANGED
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest18, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest18, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -463,7 +463,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest18, TestSize.Level1)
  * @tc.desc: TRANS_ID_ON_SUPER_FOLD_STATUS_CHANGED
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest19, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest19, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -487,7 +487,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest19, TestSize.Level1)
  * @tc.desc: TRANS_ID_ON_SCREEN_MODE_CHANGED
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest20, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest20, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -508,7 +508,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest20, TestSize.Level1)
  * @tc.desc: HandleOnScreenConnectionChanged test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnScreenConnectionChanged, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnScreenConnectionChanged, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -548,7 +548,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnScreenConnectionChanged, Te
  * @tc.desc: HandleOnPropertyChanged test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnPropertyChanged, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnPropertyChanged, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -570,7 +570,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnPropertyChanged, TestSize.L
  * @tc.desc: HandleOnSuperFoldStatusChanged test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnSuperFoldStatusChanged, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnSuperFoldStatusChanged, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -592,7 +592,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnSuperFoldStatusChanged, Tes
  * @tc.desc: HandleOnHoverStatusChanged test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnHoverStatusChanged, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnHoverStatusChanged, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -612,7 +612,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnHoverStatusChanged, TestSiz
  * @tc.desc: HandleOnSensorRotationChanged test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnSensorRotationChanged, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnSensorRotationChanged, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -632,7 +632,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnSensorRotationChanged, Test
  * @tc.desc: HandleOnScreenExtendChanged test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnScreenExtendChanged, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnScreenExtendChanged, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -652,7 +652,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnScreenExtendChanged, TestSi
  * @tc.desc: HandleOnScreenOrientationChanged test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnScreenOrientationChanged, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnScreenOrientationChanged, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -673,7 +673,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnScreenOrientationChanged, T
  * @tc.desc: HandleOnScreenRotationLockedChanged test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnScreenRotationLockedChanged, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnScreenRotationLockedChanged, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -693,7 +693,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnScreenRotationLockedChanged
  * @tc.desc: HandleOnDisplayStateChanged test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnDisplayStateChanged, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnDisplayStateChanged, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -716,7 +716,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnDisplayStateChanged, TestSi
  * @tc.desc: HandleOnScreenshot test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnScreenshot, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnScreenshot, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -734,7 +734,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnScreenshot, TestSize.Level1
  * @tc.desc: HandleOnImmersiveStateChanged test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnImmersiveStateChanged, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnImmersiveStateChanged, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -750,7 +750,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnImmersiveStateChanged, Test
  * @tc.desc: HandleOnPowerStatusChanged test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnPowerStatusChanged, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnPowerStatusChanged, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -767,7 +767,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnPowerStatusChanged, TestSiz
  * @tc.type: FUNC
  */
 HWTEST_F(ScreenSessionManagerClientStubTest,
-    HandleOnGetSurfaceNodeIdsFromMissionIdsChanged, TestSize.Level1)
+    HandleOnGetSurfaceNodeIdsFromMissionIdsChanged, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -783,7 +783,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest,
  * @tc.desc: HandleOnSetSurfaceNodeIdsChanged test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnSetSurfaceNodeIdsChanged, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnSetSurfaceNodeIdsChanged, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -797,7 +797,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnSetSurfaceNodeIdsChanged, T
  * @tc.desc: HandleOnVirtualScreenDisconnected test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnVirtualScreenDisconnected, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnVirtualScreenDisconnected, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -811,7 +811,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnVirtualScreenDisconnected, 
  * @tc.desc: HandleOnSetDisplayNodeScreenId test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnSetDisplayNodeScreenId, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnSetDisplayNodeScreenId, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -827,7 +827,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnSetDisplayNodeScreenId, Tes
  * @tc.desc: HandleSwitchUserCallback test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, HandleSwitchUserCallback, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, HandleSwitchUserCallback, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -847,7 +847,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, HandleSwitchUserCallback, TestSize.
  * @tc.desc: HandleOnUpdateFoldDisplayMode test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnUpdateFoldDisplayMode, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnUpdateFoldDisplayMode, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -865,7 +865,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnUpdateFoldDisplayMode, Test
  * @tc.desc: HandleSetVirtualPixelRatioSystem test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, HandleSetVirtualPixelRatioSystem, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, HandleSetVirtualPixelRatioSystem, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -885,7 +885,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, HandleSetVirtualPixelRatioSystem, T
  * @tc.desc: HandleOnFoldStatusChangedReportUE test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnFoldStatusChangedReportUE, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnFoldStatusChangedReportUE, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -903,7 +903,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnFoldStatusChangedReportUE, 
  * @tc.desc: HandleScreenCaptureNotify test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, HandleScreenCaptureNotify, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, HandleScreenCaptureNotify, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -924,7 +924,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, HandleScreenCaptureNotify, TestSize
  * @tc.desc: HandleOnExtendDisplayNodeChange test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnExtendDisplayNodeChange, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnExtendDisplayNodeChange, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -945,7 +945,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnExtendDisplayNodeChange, Te
  * @tc.desc: HandleOnDumperClientScreenSessions test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnDumperClientScreenSessions, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnDumperClientScreenSessions, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -961,7 +961,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnDumperClientScreenSessions,
  * @tc.desc: HandleOnBeforeScreenPropertyChange test err
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnBeforeScreenPropertyChange01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnBeforeScreenPropertyChange01, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -978,7 +978,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnBeforeScreenPropertyChange0
  * @tc.desc: HandleOnBeforeScreenPropertyChange test normal
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnBeforeScreenPropertyChange02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnBeforeScreenPropertyChange02, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -995,7 +995,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnBeforeScreenPropertyChange0
  * @tc.desc: HandleSyncScreenCombination test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, HandleSyncScreenCombination, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, HandleSyncScreenCombination, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -1018,7 +1018,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, HandleSyncScreenCombination, TestSi
  * @tc.desc: HandleOnScreenModeChanged test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnScreenModeChanged, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnScreenModeChanged, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -1037,7 +1037,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnScreenModeChanged, TestSize
  * @tc.desc: HandleOnAnimationFinish test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnAnimationFinish, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnAnimationFinish, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -1053,7 +1053,7 @@ HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnAnimationFinish, TestSize.L
  * @tc.desc: HandleSetInternalClipToBounds test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientStubTest, HandleSetInternalClipToBounds, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientStubTest, HandleSetInternalClipToBounds, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;

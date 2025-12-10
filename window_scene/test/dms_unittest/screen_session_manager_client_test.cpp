@@ -104,7 +104,7 @@ void ScreenSessionManagerClientTest::TearDown()
  * @tc.desc: RegisterScreenConnectionListener test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, RegisterScreenConnectionListener, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, RegisterScreenConnectionListener, TestSize.Level0)
 {
     IScreenConnectionListener* listener = nullptr;
     screenSessionManagerClient_->RegisterScreenConnectionListener(listener);
@@ -116,7 +116,7 @@ HWTEST_F(ScreenSessionManagerClientTest, RegisterScreenConnectionListener, TestS
  * @tc.desc: RegisterTentModeChangeListener test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, RegisterTentModeChangeListener, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, RegisterTentModeChangeListener, TestSize.Level0)
 {
     logMsg.clear();
     LOG_SetCallback(MyLogCallback);
@@ -135,7 +135,7 @@ HWTEST_F(ScreenSessionManagerClientTest, RegisterTentModeChangeListener, TestSiz
  * @tc.desc: OnTentModeChange test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, OnTentModeChange, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, OnTentModeChange, TestSize.Level0)
 {
     logMsg.clear();
     LOG_SetCallback(MyLogCallback);
@@ -155,7 +155,7 @@ HWTEST_F(ScreenSessionManagerClientTest, OnTentModeChange, TestSize.Level1)
  * @tc.desc: GetScreenSession test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, GetScreenSession, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, GetScreenSession, TestSize.Level0)
 {
     ScreenId screenId = 0;
     sptr<ScreenSession> screenSession = nullptr;
@@ -178,7 +178,7 @@ HWTEST_F(ScreenSessionManagerClientTest, GetScreenSession, TestSize.Level1)
  * @tc.desc: GetScreenSessionExtra test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, GetScreenSessionExtra, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, GetScreenSessionExtra, TestSize.Level0)
 {
     ScreenId screenId = 0;
     sptr<ScreenSession> screenSession = nullptr;
@@ -201,7 +201,7 @@ HWTEST_F(ScreenSessionManagerClientTest, GetScreenSessionExtra, TestSize.Level1)
  * @tc.desc: OnScreenConnectionChanged test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, OnScreenConnectionChanged01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, OnScreenConnectionChanged01, TestSize.Level0)
 {
     EXPECT_EQ(screenSessionManagerClient_->screenSessionManager_, nullptr);
     sptr<IRemoteObject> iRemoteObjectMocker = new IRemoteObjectMocker();
@@ -225,7 +225,7 @@ HWTEST_F(ScreenSessionManagerClientTest, OnScreenConnectionChanged01, TestSize.L
  * @tc.desc: OnScreenConnectionChanged test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, OnScreenConnectionChanged02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, OnScreenConnectionChanged02, TestSize.Level0)
 {
     EXPECT_NE(screenSessionManagerClient_->screenSessionManager_, nullptr);
 
@@ -246,7 +246,7 @@ HWTEST_F(ScreenSessionManagerClientTest, OnScreenConnectionChanged02, TestSize.L
  * @tc.desc: CheckIfNeedConnectScreen test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, CheckIfNeedConnectScreen01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, CheckIfNeedConnectScreen01, TestSize.Level0)
 {
     EXPECT_NE(screenSessionManagerClient_->screenSessionManager_, nullptr);
 
@@ -266,7 +266,7 @@ HWTEST_F(ScreenSessionManagerClientTest, CheckIfNeedConnectScreen01, TestSize.Le
  * @tc.desc: CheckIfNeedConnectScreen test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, CheckIfNeedConnectScreen02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, CheckIfNeedConnectScreen02, TestSize.Level0)
 {
     EXPECT_NE(screenSessionManagerClient_->screenSessionManager_, nullptr);
     SessionOption option = {
@@ -285,7 +285,7 @@ HWTEST_F(ScreenSessionManagerClientTest, CheckIfNeedConnectScreen02, TestSize.Le
  * @tc.desc: CheckIfNeedConnectScreen test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, CheckIfNeedConnectScreen03, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, CheckIfNeedConnectScreen03, TestSize.Level0)
 {
     EXPECT_NE(screenSessionManagerClient_->screenSessionManager_, nullptr);
     SessionOption option = {
@@ -304,7 +304,7 @@ HWTEST_F(ScreenSessionManagerClientTest, CheckIfNeedConnectScreen03, TestSize.Le
  * @tc.desc: CheckIfNeedConnectScreen test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, CheckIfNeedConnectScreen04, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, CheckIfNeedConnectScreen04, TestSize.Level0)
 {
     EXPECT_NE(screenSessionManagerClient_->screenSessionManager_, nullptr);
     SessionOption option = {
@@ -323,7 +323,7 @@ HWTEST_F(ScreenSessionManagerClientTest, CheckIfNeedConnectScreen04, TestSize.Le
  * @tc.desc: CheckIfNeedConnectScreen test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, CheckIfNeedConnectScreen05, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, CheckIfNeedConnectScreen05, TestSize.Level0)
 {
     EXPECT_NE(screenSessionManagerClient_->screenSessionManager_, nullptr);
     SessionOption option = {
@@ -342,7 +342,7 @@ HWTEST_F(ScreenSessionManagerClientTest, CheckIfNeedConnectScreen05, TestSize.Le
  * @tc.desc: CheckIfNeedConnectScreen test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, CheckIfNeedConnectScreen06, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, CheckIfNeedConnectScreen06, TestSize.Level0)
 {
     EXPECT_NE(screenSessionManagerClient_->screenSessionManager_, nullptr);
     SessionOption option = {
@@ -361,7 +361,7 @@ HWTEST_F(ScreenSessionManagerClientTest, CheckIfNeedConnectScreen06, TestSize.Le
  * @tc.desc: OnPowerStatusChanged test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, OnPowerStatusChanged, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, OnPowerStatusChanged, TestSize.Level0)
 {
     EXPECT_NE(screenSessionManagerClient_->screenSessionManager_, nullptr);
     ScreenId screenId = 0;
@@ -380,7 +380,7 @@ HWTEST_F(ScreenSessionManagerClientTest, OnPowerStatusChanged, TestSize.Level1)
  * @tc.desc: GetAllScreensProperties test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, GetAllScreensProperties, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, GetAllScreensProperties, TestSize.Level0)
 {
     EXPECT_NE(screenSessionManagerClient_->screenSessionManager_, nullptr);
     screenSessionManagerClient_->screenSessionMap_.clear();
@@ -395,7 +395,7 @@ HWTEST_F(ScreenSessionManagerClientTest, GetAllScreensProperties, TestSize.Level
  * @tc.desc: SetPrivacyStateByDisplayId01 test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, SetPrivacyStateByDisplayId01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, SetPrivacyStateByDisplayId01, TestSize.Level0)
 {
     EXPECT_NE(screenSessionManagerClient_->screenSessionManager_, nullptr);
     screenSessionManagerClient_->screenSessionManager_ = nullptr;
@@ -425,7 +425,7 @@ HWTEST_F(ScreenSessionManagerClientTest, SetPrivacyStateByDisplayId01, TestSize.
  * @tc.desc: SetPrivacyStateByDisplayId02 test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, SetPrivacyStateByDisplayId02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, SetPrivacyStateByDisplayId02, TestSize.Level0)
 {
     EXPECT_NE(screenSessionManagerClient_->screenSessionManager_, nullptr);
     DisplayId id = 0;
@@ -446,7 +446,7 @@ HWTEST_F(ScreenSessionManagerClientTest, SetPrivacyStateByDisplayId02, TestSize.
  * @tc.desc: SetScreenPrivacyWindowList test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, SetScreenPrivacyWindowList, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, SetScreenPrivacyWindowList, TestSize.Level0)
 {
     screenSessionManagerClient_->screenSessionManager_ = nullptr;
     EXPECT_EQ(screenSessionManagerClient_->screenSessionManager_, nullptr);
@@ -474,7 +474,7 @@ HWTEST_F(ScreenSessionManagerClientTest, SetScreenPrivacyWindowList, TestSize.Le
  * @tc.desc: GetFoldDisplayMode test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, GetFoldDisplayMode01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, GetFoldDisplayMode01, TestSize.Level0)
 {
     EXPECT_NE(screenSessionManagerClient_->screenSessionManager_, nullptr);
     if (FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
@@ -495,7 +495,7 @@ HWTEST_F(ScreenSessionManagerClientTest, GetFoldDisplayMode01, TestSize.Level1)
  * @tc.desc: GetFoldDisplayMode test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, GetFoldDisplayMode02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, GetFoldDisplayMode02, TestSize.Level0)
 {
     screenSessionManagerClient_->screenSessionManager_ = nullptr;
     ScreenId screenId = 0;
@@ -518,7 +518,7 @@ HWTEST_F(ScreenSessionManagerClientTest, GetFoldDisplayMode02, TestSize.Level1)
  * @tc.desc: UpdateScreenRotationProperty test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, UpdateScreenRotationProperty, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, UpdateScreenRotationProperty, TestSize.Level0)
 {
     ScreenId screenId = 0;
     ScreenId displayNodeScreenId = 0;
@@ -552,7 +552,7 @@ HWTEST_F(ScreenSessionManagerClientTest, UpdateScreenRotationProperty, TestSize.
  * @tc.desc: GetScreenSnapshot test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, GetScreenSnapshot, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, GetScreenSnapshot, TestSize.Level0)
 {
     screenSessionManagerClient_->screenSessionMap_.clear();
     ScreenId screenId = 0;
@@ -579,7 +579,7 @@ HWTEST_F(ScreenSessionManagerClientTest, GetScreenSnapshot, TestSize.Level1)
  * @tc.desc: SetScreenOffDelayTime test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, SetScreenOffDelayTime, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, SetScreenOffDelayTime, TestSize.Level0)
 {
     screenSessionManagerClient_->screenSessionManager_ = nullptr;
     int32_t ret = screenSessionManagerClient_->SetScreenOffDelayTime(1);
@@ -591,7 +591,7 @@ HWTEST_F(ScreenSessionManagerClientTest, SetScreenOffDelayTime, TestSize.Level1)
  * @tc.desc: GetDeviceScreenConfig test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, GetDeviceScreenConfig, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, GetDeviceScreenConfig, TestSize.Level0)
 {
     DeviceScreenConfig deviceScreenConfig = screenSessionManagerClient_->GetDeviceScreenConfig();
     EXPECT_FALSE(deviceScreenConfig.rotationPolicy_.empty());
@@ -602,7 +602,7 @@ HWTEST_F(ScreenSessionManagerClientTest, GetDeviceScreenConfig, TestSize.Level1)
  * @tc.desc: OnUpdateFoldDisplayMode test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, GetFoldDisplayMode, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, GetFoldDisplayMode, TestSize.Level0)
 {
     screenSessionManagerClient_->OnUpdateFoldDisplayMode(FoldDisplayMode::UNKNOWN);
     auto ret1 = screenSessionManagerClient_->GetFoldDisplayMode();
@@ -620,7 +620,7 @@ HWTEST_F(ScreenSessionManagerClientTest, GetFoldDisplayMode, TestSize.Level1)
  * @tc.desc: GetScreenSessionById test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, GetScreenSessionById, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, GetScreenSessionById, TestSize.Level0)
 {
     ScreenId screenId = 0;
     sptr<ScreenSession> ret = screenSessionManagerClient_->GetScreenSessionById(screenId);
@@ -632,7 +632,7 @@ HWTEST_F(ScreenSessionManagerClientTest, GetScreenSessionById, TestSize.Level1)
  * @tc.desc: ConnectToServer test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, ConnectToServer01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, ConnectToServer01, TestSize.Level0)
 {
     ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
     
@@ -645,7 +645,7 @@ HWTEST_F(ScreenSessionManagerClientTest, ConnectToServer01, TestSize.Level1)
  * @tc.desc: OnPropertyChanged test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, OnPropertyChanged, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, OnPropertyChanged, TestSize.Level0)
 {
     ScreenId screenId = 0;
     ScreenProperty property;
@@ -660,7 +660,7 @@ HWTEST_F(ScreenSessionManagerClientTest, OnPropertyChanged, TestSize.Level1)
  * @tc.desc: OnFoldPropertyChanged test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, OnFoldPropertyChanged, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, OnFoldPropertyChanged, TestSize.Level0)
 {
     ScreenId screenId = 0;
     ScreenProperty property;
@@ -677,7 +677,7 @@ HWTEST_F(ScreenSessionManagerClientTest, OnFoldPropertyChanged, TestSize.Level1)
  * @tc.desc: OnSensorRotationChanged test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, OnSensorRotationChanged01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, OnSensorRotationChanged01, TestSize.Level0)
 {
     ScreenId screenId = 0;
     float sensorRotation = 0;
@@ -691,7 +691,7 @@ HWTEST_F(ScreenSessionManagerClientTest, OnSensorRotationChanged01, TestSize.Lev
  * @tc.desc: OnSensorRotationChanged test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, OnSensorRotationChanged02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, OnSensorRotationChanged02, TestSize.Level0)
 {
     ScreenId screenId = 1;
     float sensorRotation = 90.0f;
@@ -705,7 +705,7 @@ HWTEST_F(ScreenSessionManagerClientTest, OnSensorRotationChanged02, TestSize.Lev
  * @tc.desc: OnHoverStatusChanged test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, OnHoverStatusChanged01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, OnHoverStatusChanged01, TestSize.Level0)
 {
     ScreenId screenId = 0;
     int32_t hoverStatus = 0;
@@ -719,7 +719,7 @@ HWTEST_F(ScreenSessionManagerClientTest, OnHoverStatusChanged01, TestSize.Level1
  * @tc.desc: OnScreenOrientationChanged test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, OnScreenOrientationChanged01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, OnScreenOrientationChanged01, TestSize.Level0)
 {
     ScreenId screenId = 0;
     float screenOrientation = 0;
@@ -733,7 +733,7 @@ HWTEST_F(ScreenSessionManagerClientTest, OnScreenOrientationChanged01, TestSize.
  * @tc.desc: OnScreenOrientationChanged test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, OnScreenOrientationChanged02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, OnScreenOrientationChanged02, TestSize.Level0)
 {
     ScreenId screenId = 1;
     float screenOrientation = 90.0f;
@@ -747,7 +747,7 @@ HWTEST_F(ScreenSessionManagerClientTest, OnScreenOrientationChanged02, TestSize.
  * @tc.desc: OnScreenRotationLockedChanged test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, OnScreenRotationLockedChanged01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, OnScreenRotationLockedChanged01, TestSize.Level0)
 {
     ScreenId screenId = 0;
     bool isLocked = false;
@@ -761,7 +761,7 @@ HWTEST_F(ScreenSessionManagerClientTest, OnScreenRotationLockedChanged01, TestSi
  * @tc.desc: OnScreenRotationLockedChanged test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, OnScreenRotationLockedChanged02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, OnScreenRotationLockedChanged02, TestSize.Level0)
 {
     ScreenId screenId = 1;
     bool isLocked = true;
@@ -775,7 +775,7 @@ HWTEST_F(ScreenSessionManagerClientTest, OnScreenRotationLockedChanged02, TestSi
  * @tc.desc: OnSuperFoldStatusChanged test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, OnSuperFoldStatusChanged, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, OnSuperFoldStatusChanged, TestSize.Level0)
 {
     ScreenId screenId = 0;
     SuperFoldStatus superFoldStatus = SuperFoldStatus::UNKNOWN;
@@ -789,7 +789,7 @@ HWTEST_F(ScreenSessionManagerClientTest, OnSuperFoldStatusChanged, TestSize.Leve
  * @tc.desc: RegisterDisplayChangeListener test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, RegisterDisplayChangeListener, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, RegisterDisplayChangeListener, TestSize.Level0)
 {
     ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
     screenSessionManagerClient_->RegisterDisplayChangeListener(nullptr);
@@ -800,7 +800,7 @@ HWTEST_F(ScreenSessionManagerClientTest, RegisterDisplayChangeListener, TestSize
  * @tc.desc: OnDisplayStateChanged test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, OnDisplayStateChanged01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, OnDisplayStateChanged01, TestSize.Level0)
 {
     DisplayId defaultDisplayId = 0;
     sptr<DisplayInfo> displayInfo = new DisplayInfo();
@@ -818,7 +818,7 @@ HWTEST_F(ScreenSessionManagerClientTest, OnDisplayStateChanged01, TestSize.Level
  * @tc.desc: OnDisplayStateChanged test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, OnDisplayStateChanged02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, OnDisplayStateChanged02, TestSize.Level0)
 {
     DisplayId defaultDisplayId = 0;
     sptr<DisplayInfo> displayInfo = new DisplayInfo();
@@ -837,7 +837,7 @@ HWTEST_F(ScreenSessionManagerClientTest, OnDisplayStateChanged02, TestSize.Level
  * @tc.desc: OnGetSurfaceNodeIdsFromMissionIdsChanged test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, OnGetSurfaceNodeIdsFromMissionIdsChanged01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, OnGetSurfaceNodeIdsFromMissionIdsChanged01, TestSize.Level0)
 {
     std::vector<uint64_t> missionIds = {0, 1};
     std::vector<uint64_t> surfaceNodeIds;
@@ -851,7 +851,7 @@ HWTEST_F(ScreenSessionManagerClientTest, OnGetSurfaceNodeIdsFromMissionIdsChange
  * @tc.desc: OnGetSurfaceNodeIdsFromMissionIdsChanged test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, OnGetSurfaceNodeIdsFromMissionIdsChanged02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, OnGetSurfaceNodeIdsFromMissionIdsChanged02, TestSize.Level0)
 {
     std::vector<uint64_t> missionIds = {0, 1, 2};
     std::vector<uint64_t> surfaceNodeIds;
@@ -865,7 +865,7 @@ HWTEST_F(ScreenSessionManagerClientTest, OnGetSurfaceNodeIdsFromMissionIdsChange
  * @tc.desc: OnGetSurfaceNodeIdsFromMissionIdsChanged test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, OnGetSurfaceNodeIdsFromMissionIdsChanged03, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, OnGetSurfaceNodeIdsFromMissionIdsChanged03, TestSize.Level0)
 {
     std::vector<uint64_t> missionIds = {0, 1};
     std::vector<uint64_t> surfaceNodeIds;
@@ -882,7 +882,7 @@ HWTEST_F(ScreenSessionManagerClientTest, OnGetSurfaceNodeIdsFromMissionIdsChange
  * @tc.desc: OnSetSurfaceNodeIdsChanged test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, OnSetSurfaceNodeIdsChanged01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, OnSetSurfaceNodeIdsChanged01, TestSize.Level0)
 {
     sptr<ScreenSessionManagerClient> client = sptr<ScreenSessionManagerClient>::MakeSptr();
     ASSERT_NE(nullptr, client);
@@ -902,7 +902,7 @@ HWTEST_F(ScreenSessionManagerClientTest, OnSetSurfaceNodeIdsChanged01, TestSize.
  * @tc.desc: OnVirtualScreenDisconnected test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, OnVirtualScreenDisconnected01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, OnVirtualScreenDisconnected01, TestSize.Level0)
 {
     sptr<ScreenSessionManagerClient> client = sptr<ScreenSessionManagerClient>::MakeSptr();
     ASSERT_NE(nullptr, client);
@@ -921,7 +921,7 @@ HWTEST_F(ScreenSessionManagerClientTest, OnVirtualScreenDisconnected01, TestSize
  * @tc.desc: OnScreenshot test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, OnScreenshot01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, OnScreenshot01, TestSize.Level0)
 {
     DisplayId displayId = 0;
 
@@ -934,7 +934,7 @@ HWTEST_F(ScreenSessionManagerClientTest, OnScreenshot01, TestSize.Level1)
  * @tc.desc: OnScreenshot test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, OnScreenshot02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, OnScreenshot02, TestSize.Level0)
 {
     DisplayId displayId = 0;
 
@@ -948,7 +948,7 @@ HWTEST_F(ScreenSessionManagerClientTest, OnScreenshot02, TestSize.Level1)
  * @tc.desc: OnImmersiveStateChanged test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, OnImmersiveStateChanged01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, OnImmersiveStateChanged01, TestSize.Level0)
 {
     bool immersive = false;
 
@@ -961,7 +961,7 @@ HWTEST_F(ScreenSessionManagerClientTest, OnImmersiveStateChanged01, TestSize.Lev
  * @tc.desc: OnImmersiveStateChanged test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, OnImmersiveStateChanged02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, OnImmersiveStateChanged02, TestSize.Level0)
 {
     bool immersive = false;
 
@@ -975,7 +975,7 @@ HWTEST_F(ScreenSessionManagerClientTest, OnImmersiveStateChanged02, TestSize.Lev
  * @tc.desc: SetDisplayNodeScreenId test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, SetDisplayNodeScreenId, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, SetDisplayNodeScreenId, TestSize.Level0)
 {
     ScreenId screenId = 0;
     ScreenId displayNodeScreenId = 0;
@@ -989,7 +989,7 @@ HWTEST_F(ScreenSessionManagerClientTest, SetDisplayNodeScreenId, TestSize.Level1
  * @tc.desc: GetCurvedCompressionArea test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, GetCurvedCompressionArea, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, GetCurvedCompressionArea, TestSize.Level0)
 {
     ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
     screenSessionManagerClient_->GetCurvedCompressionArea();
@@ -1000,7 +1000,7 @@ HWTEST_F(ScreenSessionManagerClientTest, GetCurvedCompressionArea, TestSize.Leve
  * @tc.desc: GetPhyScreenProperty test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, GetPhyScreenProperty, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, GetPhyScreenProperty, TestSize.Level0)
 {
     ScreenId screenId = 0;
     ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
@@ -1012,7 +1012,7 @@ HWTEST_F(ScreenSessionManagerClientTest, GetPhyScreenProperty, TestSize.Level1)
  * @tc.desc: NotifyDisplayChangeInfoChanged test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, NotifyDisplayChangeInfoChanged, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, NotifyDisplayChangeInfoChanged, TestSize.Level0)
 {
     sptr<DisplayChangeInfo> info = new DisplayChangeInfo();
     ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
@@ -1024,7 +1024,7 @@ HWTEST_F(ScreenSessionManagerClientTest, NotifyDisplayChangeInfoChanged, TestSiz
  * @tc.desc: SetScreenPrivacyState test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, SetScreenPrivacyState01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, SetScreenPrivacyState01, TestSize.Level0)
 {
     bool hasPrivate = false;
     ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
@@ -1036,7 +1036,7 @@ HWTEST_F(ScreenSessionManagerClientTest, SetScreenPrivacyState01, TestSize.Level
  * @tc.desc: SetScreenPrivacyState test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, SetScreenPrivacyState02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, SetScreenPrivacyState02, TestSize.Level0)
 {
     bool hasPrivate = false;
     ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
@@ -1051,7 +1051,7 @@ HWTEST_F(ScreenSessionManagerClientTest, SetScreenPrivacyState02, TestSize.Level
  * @tc.desc: SetPrivacyStateByDisplayId test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, SetPrivacyStateByDisplayId, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, SetPrivacyStateByDisplayId, TestSize.Level0)
 {
     DisplayId id = 0;
     bool hasPrivate = false;
@@ -1065,7 +1065,7 @@ HWTEST_F(ScreenSessionManagerClientTest, SetPrivacyStateByDisplayId, TestSize.Le
  * @tc.desc: UpdateAvailableArea test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, UpdateAvailableArea, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, UpdateAvailableArea, TestSize.Level0)
 {
     ScreenId screenId = 0;
     DMRect area;
@@ -1079,7 +1079,7 @@ HWTEST_F(ScreenSessionManagerClientTest, UpdateAvailableArea, TestSize.Level1)
  * @tc.desc: NotifyFoldToExpandCompletion test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, NotifyFoldToExpandCompletion, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, NotifyFoldToExpandCompletion, TestSize.Level0)
 {
     bool foldToExpand = true;
 
@@ -1092,7 +1092,7 @@ HWTEST_F(ScreenSessionManagerClientTest, NotifyFoldToExpandCompletion, TestSize.
  * @tc.desc: NotifyScreenConnectCompletion test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, NotifyScreenConnectCompletion, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, NotifyScreenConnectCompletion, TestSize.Level0)
 {
     ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
     screenSessionManagerClient_->NotifyScreenConnectCompletion(1001);
@@ -1103,7 +1103,7 @@ HWTEST_F(ScreenSessionManagerClientTest, NotifyScreenConnectCompletion, TestSize
  * @tc.desc: SwitchUserCallback test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, SwitchUserCallback01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, SwitchUserCallback01, TestSize.Level0)
 {
     std::vector<int32_t> oldScbPids = {0, 1};
     int32_t currentScbPid = 1;
@@ -1117,7 +1117,7 @@ HWTEST_F(ScreenSessionManagerClientTest, SwitchUserCallback01, TestSize.Level1)
  * @tc.desc: SwitchUserCallback test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, SwitchUserCallback02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, SwitchUserCallback02, TestSize.Level0)
 {
     std::vector<int32_t> oldScbPids = {};
     int32_t currentScbPid = 1;
@@ -1131,7 +1131,7 @@ HWTEST_F(ScreenSessionManagerClientTest, SwitchUserCallback02, TestSize.Level1)
  * @tc.desc: SwitchUserCallback test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, SwitchUserCallback03, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, SwitchUserCallback03, TestSize.Level0)
 {
     logMsg.clear();
     LOG_SetCallback(MyLogCallback);
@@ -1160,7 +1160,7 @@ HWTEST_F(ScreenSessionManagerClientTest, SwitchUserCallback03, TestSize.Level1)
  * @tc.desc: SwitchingCurrentUser test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, SwitchingCurrentUser, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, SwitchingCurrentUser, TestSize.Level0)
 {
     ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
     screenSessionManagerClient_->SwitchingCurrentUser();
@@ -1171,7 +1171,7 @@ HWTEST_F(ScreenSessionManagerClientTest, SwitchingCurrentUser, TestSize.Level1)
  * @tc.desc: GetFoldStatus test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, GetFoldStatus, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, GetFoldStatus, TestSize.Level0)
 {
     ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
     screenSessionManagerClient_->GetFoldStatus();
@@ -1182,7 +1182,7 @@ HWTEST_F(ScreenSessionManagerClientTest, GetFoldStatus, TestSize.Level1)
  * @tc.desc: GetSuperFoldStatus test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, GetSuperFoldStatus, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, GetSuperFoldStatus, TestSize.Level0)
 {
     ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
     screenSessionManagerClient_->GetSuperFoldStatus();
@@ -1193,7 +1193,7 @@ HWTEST_F(ScreenSessionManagerClientTest, GetSuperFoldStatus, TestSize.Level1)
  * @tc.desc: SetLandscapeLockStatus test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, SetLandscapeLockStatus, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionManagerClientTest, SetLandscapeLockStatus, Function | SmallTest | Level0)
 {
     bool isLocked = false;
     ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
@@ -1205,7 +1205,7 @@ HWTEST_F(ScreenSessionManagerClientTest, SetLandscapeLockStatus, Function | Smal
  * @tc.desc: GetDefaultScreenId test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, GetDefaultScreenId, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, GetDefaultScreenId, TestSize.Level0)
 {
     ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
     screenSessionManagerClient_->GetDefaultScreenId();
@@ -1216,7 +1216,7 @@ HWTEST_F(ScreenSessionManagerClientTest, GetDefaultScreenId, TestSize.Level1)
  * @tc.desc: IsFoldable test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, IsFoldable, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, IsFoldable, TestSize.Level0)
 {
     ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
     screenSessionManagerClient_->IsFoldable();
@@ -1227,7 +1227,7 @@ HWTEST_F(ScreenSessionManagerClientTest, IsFoldable, TestSize.Level1)
  * @tc.desc: SetVirtualPixelRatioSystem test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, SetVirtualPixelRatioSystem, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, SetVirtualPixelRatioSystem, TestSize.Level0)
 {
     ScreenId screenId = 0;
     float virtualPixelRatio = 1.0f;
@@ -1241,7 +1241,7 @@ HWTEST_F(ScreenSessionManagerClientTest, SetVirtualPixelRatioSystem, TestSize.Le
  * @tc.desc: UpdateDisplayHookInfo test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, UpdateDisplayHookInfo, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, UpdateDisplayHookInfo, TestSize.Level0)
 {
     int32_t uid = 0;
     bool enable = false;
@@ -1250,7 +1250,7 @@ HWTEST_F(ScreenSessionManagerClientTest, UpdateDisplayHookInfo, TestSize.Level1)
     screenSessionManagerClient_->UpdateDisplayHookInfo(uid, enable, hookInfo);
 }
 
-HWTEST_F(ScreenSessionManagerClientTest, GetDisplayHookInfo, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionManagerClientTest, GetDisplayHookInfo, Function | SmallTest | Level0)
 {
     int32_t uid = 0;
     DMHookInfo hookInfo;
@@ -1275,7 +1275,7 @@ HWTEST_F(ScreenSessionManagerClientTest, GetDisplayHookInfo, Function | SmallTes
  * @tc.desc: OnFoldStatusChangedReportUE test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, OnFoldStatusChangedReportUE, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, OnFoldStatusChangedReportUE, TestSize.Level0)
 {
     std::vector<std::string> screenFoldInfo;
 
@@ -1288,7 +1288,7 @@ HWTEST_F(ScreenSessionManagerClientTest, OnFoldStatusChangedReportUE, TestSize.L
  * @tc.desc: UpdateDisplayScale test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, UpdateDisplayScale01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, UpdateDisplayScale01, TestSize.Level0)
 {
     ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
     const float scaleX = 1.0f;
@@ -1307,7 +1307,7 @@ HWTEST_F(ScreenSessionManagerClientTest, UpdateDisplayScale01, TestSize.Level1)
  * @tc.desc: UpdateDisplayScale test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, UpdateDisplayScale02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, UpdateDisplayScale02, TestSize.Level0)
 {
     ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
     const float scaleX = 1.0f;
@@ -1326,7 +1326,7 @@ HWTEST_F(ScreenSessionManagerClientTest, UpdateDisplayScale02, TestSize.Level1)
  * @tc.desc: RegisterScreenConnectionListener test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, RegisterScreenConnectionListener02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, RegisterScreenConnectionListener02, TestSize.Level0)
 {
     IScreenConnectionListener* listener = nullptr;
     screenSessionManagerClient_->RegisterScreenConnectionListener(listener);
@@ -1338,7 +1338,7 @@ HWTEST_F(ScreenSessionManagerClientTest, RegisterScreenConnectionListener02, Tes
  * @tc.desc: GetScreenSession test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, GetScreenSession02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, GetScreenSession02, TestSize.Level0)
 {
     ScreenId screenId = 0;
     sptr<ScreenSession> screenSession = nullptr;
@@ -1361,7 +1361,7 @@ HWTEST_F(ScreenSessionManagerClientTest, GetScreenSession02, TestSize.Level1)
  * @tc.desc: SwitchingCurrentUser test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, SwitchingCurrentUser02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, SwitchingCurrentUser02, TestSize.Level0)
 {
     ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
     screenSessionManagerClient_->SwitchingCurrentUser();
@@ -1372,7 +1372,7 @@ HWTEST_F(ScreenSessionManagerClientTest, SwitchingCurrentUser02, TestSize.Level1
  * @tc.desc: GetFoldStatus test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, GetFoldStatus02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, GetFoldStatus02, TestSize.Level0)
 {
     ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
     screenSessionManagerClient_->GetFoldStatus();
@@ -1383,7 +1383,7 @@ HWTEST_F(ScreenSessionManagerClientTest, GetFoldStatus02, TestSize.Level1)
  * @tc.desc: GetDefaultScreenId test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, GetDefaultScreenId02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, GetDefaultScreenId02, TestSize.Level0)
 {
     ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
     screenSessionManagerClient_->GetDefaultScreenId();
@@ -1394,7 +1394,7 @@ HWTEST_F(ScreenSessionManagerClientTest, GetDefaultScreenId02, TestSize.Level1)
  * @tc.desc: IsFoldable test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, IsFoldable02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, IsFoldable02, TestSize.Level0)
 {
     ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
     screenSessionManagerClient_->IsFoldable();
@@ -1405,7 +1405,7 @@ HWTEST_F(ScreenSessionManagerClientTest, IsFoldable02, TestSize.Level1)
  * @tc.desc: SetVirtualPixelRatioSystem test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, SetVirtualPixelRatioSystem02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, SetVirtualPixelRatioSystem02, TestSize.Level0)
 {
     ScreenId screenId = 0;
     float virtualPixelRatio = 1.0f;
@@ -1419,7 +1419,7 @@ HWTEST_F(ScreenSessionManagerClientTest, SetVirtualPixelRatioSystem02, TestSize.
  * @tc.desc: UpdateDisplayHookInfo test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, UpdateDisplayHookInfo02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, UpdateDisplayHookInfo02, TestSize.Level0)
 {
     int32_t uid = 0;
     bool enable = false;
@@ -1433,7 +1433,7 @@ HWTEST_F(ScreenSessionManagerClientTest, UpdateDisplayHookInfo02, TestSize.Level
  * @tc.desc: OnFoldStatusChangedReportUE test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, OnFoldStatusChangedReportUE02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, OnFoldStatusChangedReportUE02, TestSize.Level0)
 {
     std::vector<std::string> screenFoldInfo;
 
@@ -1446,7 +1446,7 @@ HWTEST_F(ScreenSessionManagerClientTest, OnFoldStatusChangedReportUE02, TestSize
  * @tc.desc: SetPrivacyStateByDisplayId test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, SetPrivacyStateByDisplayId03, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, SetPrivacyStateByDisplayId03, TestSize.Level0)
 {
     DisplayId id = 0;
     bool hasPrivate = false;
@@ -1459,7 +1459,7 @@ HWTEST_F(ScreenSessionManagerClientTest, SetPrivacyStateByDisplayId03, TestSize.
  * @tc.desc: UpdateAvailableArea test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, UpdateAvailableArea02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, UpdateAvailableArea02, TestSize.Level0)
 {
     ScreenId screenId = 0;
     DMRect area;
@@ -1473,7 +1473,7 @@ HWTEST_F(ScreenSessionManagerClientTest, UpdateAvailableArea02, TestSize.Level1)
  * @tc.desc: NotifyFoldToExpandCompletion test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, NotifyFoldToExpandCompletion02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, NotifyFoldToExpandCompletion02, TestSize.Level0)
 {
     bool foldToExpand = true;
 
@@ -1486,7 +1486,7 @@ HWTEST_F(ScreenSessionManagerClientTest, NotifyFoldToExpandCompletion02, TestSiz
  * @tc.desc: OnPowerStatusChanged test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, OnPowerStatusChanged02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, OnPowerStatusChanged02, TestSize.Level0)
 {
     EXPECT_NE(screenSessionManagerClient_->screenSessionManager_, nullptr);
     ScreenId screenId = 0;
@@ -1505,7 +1505,7 @@ HWTEST_F(ScreenSessionManagerClientTest, OnPowerStatusChanged02, TestSize.Level1
  * @tc.desc: GetAllScreensProperties test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, GetAllScreensProperties02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, GetAllScreensProperties02, TestSize.Level0)
 {
     EXPECT_NE(screenSessionManagerClient_->screenSessionManager_, nullptr);
     screenSessionManagerClient_->screenSessionMap_.clear();
@@ -1520,7 +1520,7 @@ HWTEST_F(ScreenSessionManagerClientTest, GetAllScreensProperties02, TestSize.Lev
  * @tc.desc: SetScreenPrivacyWindowList test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, SetScreenPrivacyWindowList02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, SetScreenPrivacyWindowList02, TestSize.Level0)
 {
     screenSessionManagerClient_->screenSessionManager_ = nullptr;
     EXPECT_EQ(screenSessionManagerClient_->screenSessionManager_, nullptr);
@@ -1547,7 +1547,7 @@ HWTEST_F(ScreenSessionManagerClientTest, SetScreenPrivacyWindowList02, TestSize.
  * @tc.desc: UpdateScreenRotationProperty test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, UpdateScreenRotationProperty02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, UpdateScreenRotationProperty02, TestSize.Level0)
 {
     ScreenId screenId = 0;
     ScreenId displayNodeScreenId = 0;
@@ -1581,7 +1581,7 @@ HWTEST_F(ScreenSessionManagerClientTest, UpdateScreenRotationProperty02, TestSiz
  * @tc.desc: ScreenCaptureNotify test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, ScreenCaptureNotify, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, ScreenCaptureNotify, TestSize.Level0)
 {
     ScreenId screenId = 0;
     int32_t uid = 0;
@@ -1595,7 +1595,7 @@ HWTEST_F(ScreenSessionManagerClientTest, ScreenCaptureNotify, TestSize.Level1)
  * @tc.desc: HandleScreenConnection test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, HandleScreenConnection, TestSize.Level2)
+HWTEST_F(ScreenSessionManagerClientTest, HandleScreenConnection, TestSize.Level0)
 {
     SessionOption option1 = {
         .rsId_ = -1ULL,
@@ -1619,7 +1619,7 @@ HWTEST_F(ScreenSessionManagerClientTest, HandleScreenConnection, TestSize.Level2
  * @tc.desc: HandleScreenDisconnection test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, HandleScreenDisconnection, TestSize.Level2)
+HWTEST_F(ScreenSessionManagerClientTest, HandleScreenDisconnection, TestSize.Level0)
 {
     sptr<ScreenSessionManagerClient> client = new ScreenSessionManagerClient();
     ASSERT_TRUE(client != nullptr);
@@ -1644,7 +1644,7 @@ HWTEST_F(ScreenSessionManagerClientTest, HandleScreenDisconnection, TestSize.Lev
  * @tc.desc: OnCreateScreenSessionOnly test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, OnCreateScreenSessionOnly, TestSize.Level2)
+HWTEST_F(ScreenSessionManagerClientTest, OnCreateScreenSessionOnly, TestSize.Level0)
 {
     sptr<ScreenSessionManagerClient> client = sptr<ScreenSessionManagerClient>::MakeSptr();
     client->ConnectToServer();
@@ -1671,7 +1671,7 @@ HWTEST_F(ScreenSessionManagerClientTest, OnCreateScreenSessionOnly, TestSize.Lev
  * @tc.desc: OnExtendDisplayNodeChange test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, OnExtendDisplayNodeChange, TestSize.Level2)
+HWTEST_F(ScreenSessionManagerClientTest, OnExtendDisplayNodeChange, TestSize.Level0)
 {
     ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
     screenSessionManagerClient_->ConnectToServer();
@@ -1717,7 +1717,7 @@ HWTEST_F(ScreenSessionManagerClientTest, OnExtendDisplayNodeChange, TestSize.Lev
  * @tc.desc: OnMainDisplayNodeChange test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, OnMainDisplayNodeChange, TestSize.Level2)
+HWTEST_F(ScreenSessionManagerClientTest, OnMainDisplayNodeChange, TestSize.Level0)
 {
     ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
     screenSessionManagerClient_->screenSessionManager_ = nullptr;
@@ -1761,7 +1761,7 @@ HWTEST_F(ScreenSessionManagerClientTest, OnMainDisplayNodeChange, TestSize.Level
  * @tc.desc: SetScreenCombination test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, SetScreenCombination, TestSize.Level2)
+HWTEST_F(ScreenSessionManagerClientTest, SetScreenCombination, TestSize.Level0)
 {
     sptr<ScreenSessionManagerClient> client = new ScreenSessionManagerClient();
     ASSERT_TRUE(client != nullptr);
@@ -1787,7 +1787,7 @@ HWTEST_F(ScreenSessionManagerClientTest, SetScreenCombination, TestSize.Level2)
  * @tc.desc: ExtraDestroyScreen test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, ExtraDestroyScreen, TestSize.Level2)
+HWTEST_F(ScreenSessionManagerClientTest, ExtraDestroyScreen, TestSize.Level0)
 {
     logMsg.clear();
     LOG_SetCallback(MyLogCallback);
@@ -1812,7 +1812,7 @@ HWTEST_F(ScreenSessionManagerClientTest, ExtraDestroyScreen, TestSize.Level2)
  * @tc.desc: OnDumperClientScreenSessions test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, OnDumperClientScreenSessions, TestSize.Level2)
+HWTEST_F(ScreenSessionManagerClientTest, OnDumperClientScreenSessions, TestSize.Level0)
 {
     sptr<ScreenSessionManagerClient> client = new ScreenSessionManagerClient();
     ASSERT_TRUE(client != nullptr);
@@ -1840,7 +1840,7 @@ HWTEST_F(ScreenSessionManagerClientTest, OnDumperClientScreenSessions, TestSize.
  * @tc.desc: OnBeforeScreenPropertyChanged test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, OnBeforeScreenPropertyChanged, TestSize.Level2)
+HWTEST_F(ScreenSessionManagerClientTest, OnBeforeScreenPropertyChanged, TestSize.Level0)
 {
     sptr<ScreenSessionManagerClient> client = new ScreenSessionManagerClient();
     client->ConnectToServer();
@@ -1869,7 +1869,7 @@ HWTEST_F(ScreenSessionManagerClientTest, OnBeforeScreenPropertyChanged, TestSize
  * @tc.desc: SetPrimaryDisplaySystemDpi test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, SetPrimaryDisplaySystemDpi, TestSize.Level2)
+HWTEST_F(ScreenSessionManagerClientTest, SetPrimaryDisplaySystemDpi, TestSize.Level0)
 {
     sptr<ScreenSessionManagerClient> client = new ScreenSessionManagerClient();
     ASSERT_TRUE(client != nullptr);
@@ -1893,7 +1893,7 @@ HWTEST_F(ScreenSessionManagerClientTest, SetPrimaryDisplaySystemDpi, TestSize.Le
  * @tc.desc: DisconnectAllExternalScreen test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, DisconnectAllExternalScreen, TestSize.Level2)
+HWTEST_F(ScreenSessionManagerClientTest, DisconnectAllExternalScreen, TestSize.Level0)
 {
     logMsg.clear();
     LOG_SetCallback(MyLogCallback);
@@ -1918,7 +1918,7 @@ HWTEST_F(ScreenSessionManagerClientTest, DisconnectAllExternalScreen, TestSize.L
  * @tc.desc: CreateTempScreenSession test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, CreateTempScreenSession, TestSize.Level2)
+HWTEST_F(ScreenSessionManagerClientTest, CreateTempScreenSession, TestSize.Level0)
 {
     ASSERT_NE(screenSessionManagerClient_, nullptr);
     RSDisplayNodeConfig config;
@@ -1941,7 +1941,7 @@ HWTEST_F(ScreenSessionManagerClientTest, CreateTempScreenSession, TestSize.Level
  * @tc.desc: FreezeScreen test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, FreezeScreen, TestSize.Level2)
+HWTEST_F(ScreenSessionManagerClientTest, FreezeScreen, TestSize.Level0)
 {
     LOG_SetCallback(MyLogCallback);
     logMsg.clear();
@@ -1964,7 +1964,7 @@ HWTEST_F(ScreenSessionManagerClientTest, FreezeScreen, TestSize.Level2)
  * @tc.desc: GetScreenSnapshotWithAllWindows01 test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, GetScreenSnapshotWithAllWindows01, TestSize.Level2)
+HWTEST_F(ScreenSessionManagerClientTest, GetScreenSnapshotWithAllWindows01, TestSize.Level0)
 {
     LOG_SetCallback(MyLogCallback);
     logMsg.clear();
@@ -1985,7 +1985,7 @@ HWTEST_F(ScreenSessionManagerClientTest, GetScreenSnapshotWithAllWindows01, Test
  * @tc.desc: GetScreenSnapshotWithAllWindows02 test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, GetScreenSnapshotWithAllWindows02, TestSize.Level2)
+HWTEST_F(ScreenSessionManagerClientTest, GetScreenSnapshotWithAllWindows02, TestSize.Level0)
 {
     screenSessionManagerClient_->screenSessionMap_.clear();
     ScreenProperty screenProperty;
@@ -2006,7 +2006,7 @@ HWTEST_F(ScreenSessionManagerClientTest, GetScreenSnapshotWithAllWindows02, Test
  * @tc.desc: NotifySwitchUserAnimationFinish test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, NotifySwitchUserAnimationFinish, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, NotifySwitchUserAnimationFinish, TestSize.Level0)
 {
     sptr<ScreenSessionManagerClient> client = sptr<ScreenSessionManagerClient>::MakeSptr();
     ASSERT_NE(client, nullptr);
@@ -2047,7 +2047,7 @@ HWTEST_F(ScreenSessionManagerClientTest, NotifySwitchUserAnimationFinish, TestSi
  * @tc.desc: RegisterSwitchUserAnimationNotification test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, RegisterSwitchUserAnimationNotification, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, RegisterSwitchUserAnimationNotification, TestSize.Level0)
 {
     sptr<ScreenSessionManagerClient> client = sptr<ScreenSessionManagerClient>::MakeSptr();
     ASSERT_NE(client, nullptr);
@@ -2067,7 +2067,7 @@ HWTEST_F(ScreenSessionManagerClientTest, RegisterSwitchUserAnimationNotification
  * @tc.desc: NotifyIsFullScreenInForceSplitMode test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, NotifyIsFullScreenInForceSplitMode, TestSize.Level3)
+HWTEST_F(ScreenSessionManagerClientTest, NotifyIsFullScreenInForceSplitMode, TestSize.Level0)
 {
     logMsg.clear();
     LOG_SetCallback(MyLogCallback);
@@ -2085,7 +2085,7 @@ HWTEST_F(ScreenSessionManagerClientTest, NotifyIsFullScreenInForceSplitMode, Tes
 @tc.desc: HandleSystemKeyboardOffPropertyChange01 Test
 @tc.type: FUNC
 */
-HWTEST_F(ScreenSessionManagerClientTest, HandleSystemKeyboardOffPropertyChange01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, HandleSystemKeyboardOffPropertyChange01, TestSize.Level0)
 {
     sptr<ScreenSession> screenSession = sptr<ScreenSession>::MakeSptr();
     SuperFoldStatus currentState = SuperFoldStatus::HALF_FOLDED;
@@ -2100,7 +2100,7 @@ HWTEST_F(ScreenSessionManagerClientTest, HandleSystemKeyboardOffPropertyChange01
 @tc.desc: HandleSystemKeyboardOffPropertyChange02 Test
 @tc.type: FUNC
 */
-HWTEST_F(ScreenSessionManagerClientTest, HandleSystemKeyboardOffPropertyChange02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, HandleSystemKeyboardOffPropertyChange02, TestSize.Level0)
 {
     sptr<ScreenSession> screenSession = sptr<ScreenSession>::MakeSptr();
     SuperFoldStatus currentState = SuperFoldStatus::FOLDED;
@@ -2115,7 +2115,7 @@ HWTEST_F(ScreenSessionManagerClientTest, HandleSystemKeyboardOffPropertyChange02
 @tc.desc: HandleSystemKeyboardOnPropertyChange01 Test
 @tc.type: FUNC
 */
-HWTEST_F(ScreenSessionManagerClientTest, HandleSystemKeyboardOnPropertyChange01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, HandleSystemKeyboardOnPropertyChange01, TestSize.Level0)
 {
     sptr<ScreenSession> screenSession = sptr<ScreenSession>::MakeSptr();
     SuperFoldStatus currentState = SuperFoldStatus::HALF_FOLDED;
@@ -2143,7 +2143,7 @@ HWTEST_F(ScreenSessionManagerClientTest, HandleSystemKeyboardOnPropertyChange01,
 @tc.desc: HandleSystemKeyboardOnPropertyChange02 Test
 @tc.type: FUNC
 */
-HWTEST_F(ScreenSessionManagerClientTest, HandleSystemKeyboardOnPropertyChange02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, HandleSystemKeyboardOnPropertyChange02, TestSize.Level0)
 {
     sptr<ScreenSession> screenSession = sptr<ScreenSession>::MakeSptr();
     SuperFoldStatus currentState = SuperFoldStatus::FOLDED;
@@ -2171,7 +2171,7 @@ HWTEST_F(ScreenSessionManagerClientTest, HandleSystemKeyboardOnPropertyChange02,
 @tc.desc: HandleKeyboardOnPropertyChange01 Test
 @tc.type: FUNC
 */
-HWTEST_F(ScreenSessionManagerClientTest, HandleKeyboardOnPropertyChange01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, HandleKeyboardOnPropertyChange01, TestSize.Level0)
 {
     sptr<ScreenSession> screenSession = sptr<ScreenSession>::MakeSptr();
     ScreenProperty screenProperty;
@@ -2194,7 +2194,7 @@ HWTEST_F(ScreenSessionManagerClientTest, HandleKeyboardOnPropertyChange01, TestS
 @tc.desc: HandleKeyboardOnPropertyChange02 Test
 @tc.type: FUNC
 */
-HWTEST_F(ScreenSessionManagerClientTest, HandleKeyboardOnPropertyChange02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, HandleKeyboardOnPropertyChange02, TestSize.Level0)
 {
     sptr<ScreenSession> screenSession = sptr<ScreenSession>::MakeSptr();
     ScreenProperty screenProperty;
@@ -2214,7 +2214,7 @@ HWTEST_F(ScreenSessionManagerClientTest, HandleKeyboardOnPropertyChange02, TestS
 @tc.desc: HandleKeyboardOffPropertyChange Test
 @tc.type: FUNC
 */
-HWTEST_F(ScreenSessionManagerClientTest, HandleKeyboardOffPropertyChange, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, HandleKeyboardOffPropertyChange, TestSize.Level0)
 {
     sptr<ScreenSession> screenSession = sptr<ScreenSession>::MakeSptr();
     ScreenProperty screenProperty;
@@ -2238,7 +2238,7 @@ HWTEST_F(ScreenSessionManagerClientTest, HandleKeyboardOffPropertyChange, TestSi
 @tc.desc: OnScreenPropertyChanged test
 @tc.type: FUNC
 */
-HWTEST_F(ScreenSessionManagerClientTest, OnScreenPropertyChanged, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, OnScreenPropertyChanged, TestSize.Level0)
 {
     logMsg.clear();
     LOG_SetCallback(MyLogCallback);
@@ -2280,7 +2280,7 @@ HWTEST_F(ScreenSessionManagerClientTest, OnScreenPropertyChanged, TestSize.Level
 @tc.desc: OnPropertyChanged01 test
 @tc.type: FUNC
 */
-HWTEST_F(ScreenSessionManagerClientTest, OnPropertyChanged01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, OnPropertyChanged01, TestSize.Level0)
 {
     logMsg.clear();
     LOG_SetCallback(MyLogCallback);
@@ -2310,7 +2310,7 @@ HWTEST_F(ScreenSessionManagerClientTest, OnPropertyChanged01, TestSize.Level1)
 @tc.desc: OnPropertyChanged02 test
 @tc.type: FUNC
 */
-HWTEST_F(ScreenSessionManagerClientTest, OnPropertyChanged02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, OnPropertyChanged02, TestSize.Level0)
 {
     ScreenId screenId = 1234;
     ScreenProperty screenProperty;
@@ -2346,7 +2346,7 @@ HWTEST_F(ScreenSessionManagerClientTest, OnPropertyChanged02, TestSize.Level1)
  * @tc.desc: SetInternalClipToBounds test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, SetInternalClipToBounds, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, SetInternalClipToBounds, TestSize.Level0)
 {
     logMsg.clear();
     LOG_SetCallback(MyLogCallback);
@@ -2380,7 +2380,7 @@ HWTEST_F(ScreenSessionManagerClientTest, SetInternalClipToBounds, TestSize.Level
  * @tc.desc: GetSupportsFocus test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, GetSupportsFocus, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, GetSupportsFocus, TestSize.Level0)
 {
     sptr<ScreenSessionManagerClient> client = sptr<ScreenSessionManagerClient>::MakeSptr();
     ASSERT_NE(client, nullptr);
@@ -2399,7 +2399,7 @@ HWTEST_F(ScreenSessionManagerClientTest, GetSupportsFocus, TestSize.Level1)
 @tc.desc: ProcPropertyChangedForSuperFold test
 @tc.type: FUNC
 */
-HWTEST_F(ScreenSessionManagerClientTest, ProcPropertyChangedForSuperFold, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerClientTest, ProcPropertyChangedForSuperFold, TestSize.Level0)
 {
     logMsg.clear();
     LOG_SetCallback(MyLogCallback);

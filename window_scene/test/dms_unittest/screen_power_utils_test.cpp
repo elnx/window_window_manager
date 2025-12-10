@@ -42,7 +42,7 @@ void ScreenPowerUtilsTest::TearDown(void)
  * @tc.desc: Test the EnablePowerForceTimingOut/DisablePowerForceTimingOut function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenPowerUtilsTest, ForceTimingOut_001, TestSize.Level1)
+HWTEST_F(ScreenPowerUtilsTest, ForceTimingOut_001, TestSize.Level0)
 {
     TLOGI(WmsLogTag::DMS, "EnableForceTimingOut_001");
     EXPECT_FALSE(ScreenPowerUtils::GetEnablePowerForceTimingOut());

@@ -66,7 +66,7 @@ namespace {
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerLiteStubTest, OnRemoteRequest01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerLiteStubTest, OnRemoteRequest01, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -90,7 +90,7 @@ HWTEST_F(ScreenSessionManagerLiteStubTest, OnRemoteRequest01, TestSize.Level1)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerLiteStubTest, OnRemoteRequest02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerLiteStubTest, OnRemoteRequest02, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -114,7 +114,7 @@ HWTEST_F(ScreenSessionManagerLiteStubTest, OnRemoteRequest02, TestSize.Level1)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerLiteStubTest, OnRemoteRequest03, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerLiteStubTest, OnRemoteRequest03, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -134,7 +134,7 @@ HWTEST_F(ScreenSessionManagerLiteStubTest, OnRemoteRequest03, TestSize.Level1)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerLiteStubTest, OnRemoteRequest04, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerLiteStubTest, OnRemoteRequest04, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -154,7 +154,7 @@ HWTEST_F(ScreenSessionManagerLiteStubTest, OnRemoteRequest04, TestSize.Level1)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerLiteStubTest, OnRemoteRequest05, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerLiteStubTest, OnRemoteRequest05, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -174,7 +174,7 @@ HWTEST_F(ScreenSessionManagerLiteStubTest, OnRemoteRequest05, TestSize.Level1)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerLiteStubTest, OnRemoteRequest06, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerLiteStubTest, OnRemoteRequest06, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -194,7 +194,7 @@ HWTEST_F(ScreenSessionManagerLiteStubTest, OnRemoteRequest06, TestSize.Level1)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerLiteStubTest, OnRemoteRequest07, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerLiteStubTest, OnRemoteRequest07, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -216,7 +216,7 @@ HWTEST_F(ScreenSessionManagerLiteStubTest, OnRemoteRequest07, TestSize.Level1)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerLiteStubTest, OnRemoteRequest08, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerLiteStubTest, OnRemoteRequest08, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -238,7 +238,7 @@ HWTEST_F(ScreenSessionManagerLiteStubTest, OnRemoteRequest08, TestSize.Level1)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerLiteStubTest, OnRemoteRequest09, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerLiteStubTest, OnRemoteRequest09, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -260,7 +260,7 @@ HWTEST_F(ScreenSessionManagerLiteStubTest, OnRemoteRequest09, TestSize.Level1)
  * @tc.desc: HandleSetFoldDisplayMode test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerLiteStubTest, HandleSetFoldDisplayMode, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerLiteStubTest, HandleSetFoldDisplayMode, TestSize.Level0)
 {
     MessageParcel data;
     MessageParcel reply;

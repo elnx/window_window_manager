@@ -74,7 +74,7 @@ namespace {
  * @tc.desc: InitMultiScreenPowerChangeMap func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenPowerChangeManagerTest, InitMultiScreenPowerChangeMap, TestSize.Level1)
+HWTEST_F(MultiScreenPowerChangeManagerTest, InitMultiScreenPowerChangeMap, TestSize.Level0)
 {
     multiSPCM_.handleScreenPowerChangeMap_.clear();
     ASSERT_TRUE(multiSPCM_.handleScreenPowerChangeMap_.empty());
@@ -88,7 +88,7 @@ HWTEST_F(MultiScreenPowerChangeManagerTest, InitMultiScreenPowerChangeMap, TestS
  * @tc.desc: OnMultiScreenPowerChangeRequest func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenPowerChangeManagerTest, OnMultiScreenPowerChangeRequest, TestSize.Level1)
+HWTEST_F(MultiScreenPowerChangeManagerTest, OnMultiScreenPowerChangeRequest, TestSize.Level0)
 {
     sptr<ScreenSession> innerScreen = nullptr;
     sptr<ScreenSession> externalScreen = nullptr;
@@ -129,7 +129,7 @@ HWTEST_F(MultiScreenPowerChangeManagerTest, OnMultiScreenPowerChangeRequest, Tes
  * @tc.desc: HandleScreenOnChange func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenPowerChangeManagerTest, HandleScreenOnChange, TestSize.Level1)
+HWTEST_F(MultiScreenPowerChangeManagerTest, HandleScreenOnChange, TestSize.Level0)
 {
     sptr<ScreenSession> innerScreen = nullptr;
     sptr<ScreenSession> externalScreen = nullptr;
@@ -161,7 +161,7 @@ HWTEST_F(MultiScreenPowerChangeManagerTest, HandleScreenOnChange, TestSize.Level
  * @tc.desc: HandleScreenOffChange func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenPowerChangeManagerTest, HandleScreenOffChange, TestSize.Level1)
+HWTEST_F(MultiScreenPowerChangeManagerTest, HandleScreenOffChange, TestSize.Level0)
 {
     sptr<ScreenSession> innerScreen = nullptr;
     sptr<ScreenSession> externalScreen = nullptr;
@@ -193,7 +193,7 @@ HWTEST_F(MultiScreenPowerChangeManagerTest, HandleScreenOffChange, TestSize.Leve
  * @tc.desc: InitRecoveryMultiScreenModeChangeMap func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenPowerChangeManagerTest, InitRecoveryMultiScreenModeChangeMap, TestSize.Level1)
+HWTEST_F(MultiScreenPowerChangeManagerTest, InitRecoveryMultiScreenModeChangeMap, TestSize.Level0)
 {
     ASSERT_FALSE(multiSPCM_.handleScreenPowerChangeMap_.empty());
     multiSPCM_.handleScreenPowerChangeMap_.clear();
@@ -206,7 +206,7 @@ HWTEST_F(MultiScreenPowerChangeManagerTest, InitRecoveryMultiScreenModeChangeMap
  * @tc.desc: InitMultiScreenModeOffChangeMap func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenPowerChangeManagerTest, InitMultiScreenModeOffChangeMap, TestSize.Level1)
+HWTEST_F(MultiScreenPowerChangeManagerTest, InitMultiScreenModeOffChangeMap, TestSize.Level0)
 {
     multiSPCM_.handleScreenPowerChangeMap_.clear();
     ASSERT_TRUE(multiSPCM_.handleScreenPowerChangeMap_.empty());
@@ -218,7 +218,7 @@ HWTEST_F(MultiScreenPowerChangeManagerTest, InitMultiScreenModeOffChangeMap, Tes
  * @tc.desc: HandleScreenOnlyExternalModeChange func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenPowerChangeManagerTest, HandleScreenOnlyExternalModeChange, TestSize.Level1)
+HWTEST_F(MultiScreenPowerChangeManagerTest, HandleScreenOnlyExternalModeChange, TestSize.Level0)
 {
     sptr<ScreenSession> innerScreen = nullptr;
     sptr<ScreenSession> externalScreen = nullptr;
@@ -250,7 +250,7 @@ HWTEST_F(MultiScreenPowerChangeManagerTest, HandleScreenOnlyExternalModeChange, 
  * @tc.desc: ScreenDisplayNodeRemove func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenPowerChangeManagerTest, ScreenDisplayNodeRemove, TestSize.Level1)
+HWTEST_F(MultiScreenPowerChangeManagerTest, ScreenDisplayNodeRemove, TestSize.Level0)
 {
     sptr<ScreenSession> screenScreen = new ScreenSession();
     ASSERT_NE(nullptr, screenScreen);
@@ -262,7 +262,7 @@ HWTEST_F(MultiScreenPowerChangeManagerTest, ScreenDisplayNodeRemove, TestSize.Le
  * @tc.desc: HandleInnerMirrorExternalMainChange func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenPowerChangeManagerTest, HandleInnerMirrorExternalMainChange, TestSize.Level1)
+HWTEST_F(MultiScreenPowerChangeManagerTest, HandleInnerMirrorExternalMainChange, TestSize.Level0)
 {
     sptr<ScreenSession> innerScreen = nullptr;
     sptr<ScreenSession> externalScreen = nullptr;
@@ -297,7 +297,7 @@ HWTEST_F(MultiScreenPowerChangeManagerTest, HandleInnerMirrorExternalMainChange,
  * @tc.desc: HandleInnerMainExternalExtendChange func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenPowerChangeManagerTest, HandleInnerMainExternalExtendChange, TestSize.Level1)
+HWTEST_F(MultiScreenPowerChangeManagerTest, HandleInnerMainExternalExtendChange, TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -328,7 +328,7 @@ HWTEST_F(MultiScreenPowerChangeManagerTest, HandleInnerMainExternalExtendChange,
  * @tc.desc: HandleInnerMainExternalMirrorChange func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenPowerChangeManagerTest, HandleInnerMainExternalMirrorChange, TestSize.Level1)
+HWTEST_F(MultiScreenPowerChangeManagerTest, HandleInnerMainExternalMirrorChange, TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -358,7 +358,7 @@ HWTEST_F(MultiScreenPowerChangeManagerTest, HandleInnerMainExternalMirrorChange,
  * @tc.desc: HandleInnerExtendExternalMainChange func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenPowerChangeManagerTest, HandleInnerExtendExternalMainChange, TestSize.Level1)
+HWTEST_F(MultiScreenPowerChangeManagerTest, HandleInnerExtendExternalMainChange, TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -388,7 +388,7 @@ HWTEST_F(MultiScreenPowerChangeManagerTest, HandleInnerExtendExternalMainChange,
  * @tc.desc: HandleRecoveryInnerMainExternalExtendChange func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenPowerChangeManagerTest, HandleRecoveryInnerMainExternalExtendChange, TestSize.Level1)
+HWTEST_F(MultiScreenPowerChangeManagerTest, HandleRecoveryInnerMainExternalExtendChange, TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -418,7 +418,7 @@ HWTEST_F(MultiScreenPowerChangeManagerTest, HandleRecoveryInnerMainExternalExten
  * @tc.desc: HandleRecoveryInnerMainExternalMirrorChange func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenPowerChangeManagerTest, HandleRecoveryInnerMainExternalMirrorChange, TestSize.Level1)
+HWTEST_F(MultiScreenPowerChangeManagerTest, HandleRecoveryInnerMainExternalMirrorChange, TestSize.Level0)
 {
     sptr<ScreenSession> innerScreen = new ScreenSession();
     sptr<ScreenSession> externalScreen = new ScreenSession();
@@ -431,7 +431,7 @@ HWTEST_F(MultiScreenPowerChangeManagerTest, HandleRecoveryInnerMainExternalMirro
  * @tc.desc: HandleRecoveryInnerExtendExternalMainChange func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenPowerChangeManagerTest, HandleRecoveryInnerExtendExternalMainChange, TestSize.Level1)
+HWTEST_F(MultiScreenPowerChangeManagerTest, HandleRecoveryInnerExtendExternalMainChange, TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -461,7 +461,7 @@ HWTEST_F(MultiScreenPowerChangeManagerTest, HandleRecoveryInnerExtendExternalMai
  * @tc.desc: ScreenToExtendChange func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenPowerChangeManagerTest, ScreenToExtendChange, TestSize.Level1)
+HWTEST_F(MultiScreenPowerChangeManagerTest, ScreenToExtendChange, TestSize.Level0)
 {
     sptr<IScreenSessionManagerClient> ssmClient = ScreenSessionManager::GetInstance().GetClientProxy();
     sptr<ScreenSession> screenSession = nullptr;
@@ -482,7 +482,7 @@ HWTEST_F(MultiScreenPowerChangeManagerTest, ScreenToExtendChange, TestSize.Level
  * @tc.desc: CreateExternalScreenDisplayNodeOnly func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenPowerChangeManagerTest, CreateExternalScreenDisplayNodeOnly, TestSize.Level1)
+HWTEST_F(MultiScreenPowerChangeManagerTest, CreateExternalScreenDisplayNodeOnly, TestSize.Level0)
 {
     sptr<ScreenSession> innerScreen = new ScreenSession();
     sptr<ScreenSession> externalScreen = new ScreenSession();
@@ -500,7 +500,7 @@ HWTEST_F(MultiScreenPowerChangeManagerTest, CreateExternalScreenDisplayNodeOnly,
  * @tc.desc: OnRecoveryScreenModeByPowerChange func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenPowerChangeManagerTest, OnRecoveryScreenModeByPowerChange, TestSize.Level1)
+HWTEST_F(MultiScreenPowerChangeManagerTest, OnRecoveryScreenModeByPowerChange, TestSize.Level0)
 {
     sptr<ScreenSession> innerScreen = nullptr;
     sptr<ScreenSession> externalScreen = nullptr;
@@ -530,7 +530,7 @@ HWTEST_F(MultiScreenPowerChangeManagerTest, OnRecoveryScreenModeByPowerChange, T
  * @tc.desc: HandleRecoveryInnerMirrorExternalMainChange func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenPowerChangeManagerTest, HandleRecoveryInnerMirrorExternalMainChange, TestSize.Level1)
+HWTEST_F(MultiScreenPowerChangeManagerTest, HandleRecoveryInnerMirrorExternalMainChange, TestSize.Level0)
 {
     sptr<ScreenSession> innerScreen = new ScreenSession();
     sptr<ScreenSession> externalScreen = new ScreenSession();

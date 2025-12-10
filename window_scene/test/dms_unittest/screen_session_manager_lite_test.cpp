@@ -60,7 +60,7 @@ namespace {
  * @tc.desc: ConnectToServer
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerLiteTest, ConnectToServer, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerLiteTest, ConnectToServer, TestSize.Level0)
 {
     ScreenSessionManagerLite screenSessionManagerLite = ScreenSessionManagerLite();
     screenSessionManagerLite.ConnectToServer();
@@ -72,7 +72,7 @@ HWTEST_F(ScreenSessionManagerLiteTest, ConnectToServer, TestSize.Level1)
  * @tc.desc: RegisterDisplayManagerAgent
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerLiteTest, RegisterDisplayManagerAgent, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerLiteTest, RegisterDisplayManagerAgent, TestSize.Level0)
 {
     ScreenSessionManagerLite screenSessionManagerLite = ScreenSessionManagerLite();
     sptr<IDisplayManagerAgent> displayManagerAgent= new DisplayManagerAgentDefault();
@@ -86,7 +86,7 @@ HWTEST_F(ScreenSessionManagerLiteTest, RegisterDisplayManagerAgent, TestSize.Lev
  * @tc.desc: UnregisterDisplayManagerAgent
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerLiteTest, UnregisterDisplayManagerAgent, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerLiteTest, UnregisterDisplayManagerAgent, TestSize.Level0)
 {
     ScreenSessionManagerLite screenSessionManagerLite = ScreenSessionManagerLite();
     sptr<IDisplayManagerAgent> displayManagerAgent= new DisplayManagerAgentDefault();
@@ -100,7 +100,7 @@ HWTEST_F(ScreenSessionManagerLiteTest, UnregisterDisplayManagerAgent, TestSize.L
  * @tc.desc: GetFoldDisplayMode
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerLiteTest, GetFoldDisplayMode, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerLiteTest, GetFoldDisplayMode, TestSize.Level0)
 {
     ScreenSessionManagerLite screenSessionManagerLite = ScreenSessionManagerLite();
     bool isFoldable = screenSessionManagerLite.IsFoldable();
@@ -116,7 +116,7 @@ HWTEST_F(ScreenSessionManagerLiteTest, GetFoldDisplayMode, TestSize.Level1)
  * @tc.desc: GetDefaultDisplayInfo
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerLiteTest, GetDefaultDisplayInfo, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerLiteTest, GetDefaultDisplayInfo, TestSize.Level0)
 {
     ScreenSessionManagerLite screenSessionManagerLite = ScreenSessionManagerLite();
     sptr<DisplayInfo> ret = screenSessionManagerLite.GetDefaultDisplayInfo();
@@ -128,7 +128,7 @@ HWTEST_F(ScreenSessionManagerLiteTest, GetDefaultDisplayInfo, TestSize.Level1)
  * @tc.desc: GetDisplayInfoById
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerLiteTest, GetDisplayInfoById, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerLiteTest, GetDisplayInfoById, TestSize.Level0)
 {
     ScreenSessionManagerLite screenSessionManagerLite = ScreenSessionManagerLite();
     DisplayId displayId = 0;
@@ -141,7 +141,7 @@ HWTEST_F(ScreenSessionManagerLiteTest, GetDisplayInfoById, TestSize.Level1)
  * @tc.desc: GetCutoutInfo
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerLiteTest, GetCutoutInfo, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerLiteTest, GetCutoutInfo, TestSize.Level0)
 {
     ScreenSessionManagerLite screenSessionManagerLite = ScreenSessionManagerLite();
     DisplayId displayId = 0;
@@ -154,7 +154,7 @@ HWTEST_F(ScreenSessionManagerLiteTest, GetCutoutInfo, TestSize.Level1)
  * @tc.desc: Clear
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerLiteTest, Clear, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerLiteTest, Clear, TestSize.Level0)
 {
     ScreenSessionManagerLite screenSessionManagerLite = ScreenSessionManagerLite();
     screenSessionManagerLite.Clear();
@@ -166,7 +166,7 @@ HWTEST_F(ScreenSessionManagerLiteTest, Clear, TestSize.Level1)
  * @tc.desc: Test if GetInstance creates a new instance when instance is nullptr
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerLiteTest, GetInstance_ShouldCreateNewInstance_WhenInstanceIsNull, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerLiteTest, GetInstance_ShouldCreateNewInstance_WhenInstanceIsNull, TestSize.Level0)
 {
     ScreenSessionManagerLite& instance = ScreenSessionManagerLite::GetInstance();
 
@@ -179,7 +179,7 @@ HWTEST_F(ScreenSessionManagerLiteTest, GetInstance_ShouldCreateNewInstance_WhenI
  * @tc.type: FUNC
  */
 HWTEST_F(ScreenSessionManagerLiteTest, GetInstance_ShouldReturnExistingInstance_WhenInstanceIsNotNull,
-    TestSize.Level1)
+    TestSize.Level0)
 {
     ScreenSessionManagerLite& instance1 = ScreenSessionManagerLite::GetInstance();
 

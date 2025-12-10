@@ -86,7 +86,7 @@ namespace {
  * @tc.desc: OnAbilityConnectDone func test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionAbilityConnectionTest, OnAbilityConnectDone, TestSize.Level1)
+HWTEST_F(ScreenSessionAbilityConnectionTest, OnAbilityConnectDone, TestSize.Level0)
 {
     sptr<ScreenSessionAbilityConnectionStub> abilityConnectionStub(
         new (std::nothrow) ScreenSessionAbilityConnectionStub());
@@ -118,7 +118,7 @@ HWTEST_F(ScreenSessionAbilityConnectionTest, OnAbilityConnectDone, TestSize.Leve
  * @tc.desc: OnAbilityDisconnectDone func
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionAbilityConnectionTest, OnAbilityDisconnectDone, TestSize.Level1)
+HWTEST_F(ScreenSessionAbilityConnectionTest, OnAbilityDisconnectDone, TestSize.Level0)
 {
     sptr<ScreenSessionAbilityConnectionStub> abilityConnectionStub(
         new (std::nothrow) ScreenSessionAbilityConnectionStub());
@@ -146,7 +146,7 @@ HWTEST_F(ScreenSessionAbilityConnectionTest, OnAbilityDisconnectDone, TestSize.L
  * @tc.desc: AddObjectDeathRecipient func
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionAbilityConnectionTest, AddObjectDeathRecipient, TestSize.Level1)
+HWTEST_F(ScreenSessionAbilityConnectionTest, AddObjectDeathRecipient, TestSize.Level0)
 {
     sptr<ScreenSessionAbilityConnectionStub> abilityConnectionStub(
         new (std::nothrow) ScreenSessionAbilityConnectionStub());
@@ -161,7 +161,7 @@ HWTEST_F(ScreenSessionAbilityConnectionTest, AddObjectDeathRecipient, TestSize.L
  * @tc.desc: SendMessage func test02
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionAbilityConnectionTest, SendMessage02, TestSize.Level1)
+HWTEST_F(ScreenSessionAbilityConnectionTest, SendMessage02, TestSize.Level0)
 {
     ScreenSessionAbilityConnection screenSessionAbilityConnection;
     int32_t transCode = 0;
@@ -176,7 +176,7 @@ HWTEST_F(ScreenSessionAbilityConnectionTest, SendMessage02, TestSize.Level1)
  * @tc.desc: IsConnected func
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionAbilityConnectionTest, IsConnected, TestSize.Level1)
+HWTEST_F(ScreenSessionAbilityConnectionTest, IsConnected, TestSize.Level0)
 {
     ScreenSessionAbilityConnection screenSessionAbilityConnection;
     auto ret = screenSessionAbilityConnection.IsConnected();
@@ -188,7 +188,7 @@ HWTEST_F(ScreenSessionAbilityConnectionTest, IsConnected, TestSize.Level1)
  * @tc.desc: IsAbilityConnected func
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionAbilityConnectionTest, IsAbilityConnected, TestSize.Level1)
+HWTEST_F(ScreenSessionAbilityConnectionTest, IsAbilityConnected, TestSize.Level0)
 {
     sptr<ScreenSessionAbilityConnectionStub> abilityConnectionStub(
         new (std::nothrow) ScreenSessionAbilityConnectionStub());
@@ -203,7 +203,7 @@ HWTEST_F(ScreenSessionAbilityConnectionTest, IsAbilityConnected, TestSize.Level1
  * @tc.desc: SendMessageSync func
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionAbilityConnectionTest, SendMessageSync, TestSize.Level1)
+HWTEST_F(ScreenSessionAbilityConnectionTest, SendMessageSync, TestSize.Level0)
 {
     sptr<ScreenSessionAbilityConnectionStub> abilityConnectionStub(
         new (std::nothrow) ScreenSessionAbilityConnectionStub());
@@ -245,7 +245,7 @@ HWTEST_F(ScreenSessionAbilityConnectionTest, SendMessageSync, TestSize.Level1)
  * @tc.desc: OnRemoteDied func
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionAbilityConnectionTest, OnRemoteDied, TestSize.Level1)
+HWTEST_F(ScreenSessionAbilityConnectionTest, OnRemoteDied, TestSize.Level0)
 {
     sptr<ScreenSessionAbilityConnectionStub> abilityConnectionStub(
         new (std::nothrow) ScreenSessionAbilityConnectionStub());
@@ -273,7 +273,7 @@ HWTEST_F(ScreenSessionAbilityConnectionTest, OnRemoteDied, TestSize.Level1)
  * @tc.desc: IsAbilityConnectedSync func
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionAbilityConnectionTest, IsAbilityConnectedSync, TestSize.Level1)
+HWTEST_F(ScreenSessionAbilityConnectionTest, IsAbilityConnectedSync, TestSize.Level0)
 {
     sptr<ScreenSessionAbilityConnectionStub> abilityConnectionStub(
         new (std::nothrow) ScreenSessionAbilityConnectionStub());
@@ -288,7 +288,7 @@ HWTEST_F(ScreenSessionAbilityConnectionTest, IsAbilityConnectedSync, TestSize.Le
  * @tc.desc: ScreenSessionConnectExtension func
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionAbilityConnectionTest, ScreenSessionConnectExtension, TestSize.Level1)
+HWTEST_F(ScreenSessionAbilityConnectionTest, ScreenSessionConnectExtension, TestSize.Level0)
 {
     sptr<ScreenSessionAbilityConnectionStub> abilityConnectionStub(
         new (std::nothrow) ScreenSessionAbilityConnectionStub());
@@ -315,7 +315,7 @@ HWTEST_F(ScreenSessionAbilityConnectionTest, ScreenSessionConnectExtension, Test
  * @tc.desc: ScreenSessionConnectExtension02 func
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionAbilityConnectionTest, ScreenSessionConnectExtension02, TestSize.Level1)
+HWTEST_F(ScreenSessionAbilityConnectionTest, ScreenSessionConnectExtension02, TestSize.Level0)
 {
     sptr<ScreenSessionAbilityConnectionStub> abilityConnectionStub(
         new (std::nothrow) ScreenSessionAbilityConnectionStub());
@@ -345,7 +345,7 @@ HWTEST_F(ScreenSessionAbilityConnectionTest, ScreenSessionConnectExtension02, Te
  * @tc.desc: ScreenSessionDisconnectExtension func test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionAbilityConnectionTest, ScreenSessionDisconnectExtension, TestSize.Level1)
+HWTEST_F(ScreenSessionAbilityConnectionTest, ScreenSessionDisconnectExtension, TestSize.Level0)
 {
     sptr<ScreenSessionAbilityConnectionStub> abilityConnectionStub(
         new (std::nothrow) ScreenSessionAbilityConnectionStub());
@@ -377,7 +377,7 @@ HWTEST_F(ScreenSessionAbilityConnectionTest, ScreenSessionDisconnectExtension, T
  * @tc.desc: SendMessage func test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionAbilityConnectionTest, SendMessage, TestSize.Level1)
+HWTEST_F(ScreenSessionAbilityConnectionTest, SendMessage, TestSize.Level0)
 {
     sptr<ScreenSessionAbilityConnectionStub> abilityConnectionStub(
         new (std::nothrow) ScreenSessionAbilityConnectionStub());
@@ -419,7 +419,7 @@ HWTEST_F(ScreenSessionAbilityConnectionTest, SendMessage, TestSize.Level1)
  * @tc.desc: SendMessageBlock func test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionAbilityConnectionTest, SendMessageBlock, TestSize.Level1)
+HWTEST_F(ScreenSessionAbilityConnectionTest, SendMessageBlock, TestSize.Level0)
 {
     sptr<ScreenSessionAbilityConnectionStub> abilityConnectionStub(
         new (std::nothrow) ScreenSessionAbilityConnectionStub());
@@ -461,7 +461,7 @@ HWTEST_F(ScreenSessionAbilityConnectionTest, SendMessageBlock, TestSize.Level1)
  * @tc.desc: OnRemoteRequest func test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionAbilityConnectionTest, OnRemoteRequest, TestSize.Level1)
+HWTEST_F(ScreenSessionAbilityConnectionTest, OnRemoteRequest, TestSize.Level0)
 {
     sptr<ScreenSessionAbilityConnectionStub> abilityConnectionStub(
         new (std::nothrow) ScreenSessionAbilityConnectionStub());
@@ -504,7 +504,7 @@ HWTEST_F(ScreenSessionAbilityConnectionTest, OnRemoteRequest, TestSize.Level1)
  * @tc.desc: GetScreenId func test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionAbilityConnectionTest, GetScreenId, TestSize.Level1)
+HWTEST_F(ScreenSessionAbilityConnectionTest, GetScreenId, TestSize.Level0)
 {
     sptr<ScreenSessionAbilityConnectionStub> abilityConnectionStub(
         new (std::nothrow) ScreenSessionAbilityConnectionStub());
@@ -520,7 +520,7 @@ HWTEST_F(ScreenSessionAbilityConnectionTest, GetScreenId, TestSize.Level1)
  * @tc.desc: GetLeft func test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionAbilityConnectionTest, GetLeft, TestSize.Level1)
+HWTEST_F(ScreenSessionAbilityConnectionTest, GetLeft, TestSize.Level0)
 {
     sptr<ScreenSessionAbilityConnectionStub> abilityConnectionStub(
         new (std::nothrow) ScreenSessionAbilityConnectionStub());
@@ -536,7 +536,7 @@ HWTEST_F(ScreenSessionAbilityConnectionTest, GetLeft, TestSize.Level1)
  * @tc.desc: GetTop func test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionAbilityConnectionTest, GetTop, TestSize.Level1)
+HWTEST_F(ScreenSessionAbilityConnectionTest, GetTop, TestSize.Level0)
 {
     sptr<ScreenSessionAbilityConnectionStub> abilityConnectionStub(
         new (std::nothrow) ScreenSessionAbilityConnectionStub());
@@ -552,7 +552,7 @@ HWTEST_F(ScreenSessionAbilityConnectionTest, GetTop, TestSize.Level1)
  * @tc.desc: GetWidth func test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionAbilityConnectionTest, GetWidth, TestSize.Level1)
+HWTEST_F(ScreenSessionAbilityConnectionTest, GetWidth, TestSize.Level0)
 {
     sptr<ScreenSessionAbilityConnectionStub> abilityConnectionStub(
         new (std::nothrow) ScreenSessionAbilityConnectionStub());
@@ -568,7 +568,7 @@ HWTEST_F(ScreenSessionAbilityConnectionTest, GetWidth, TestSize.Level1)
  * @tc.desc: GetHeight func test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionAbilityConnectionTest, GetHeight, TestSize.Level1)
+HWTEST_F(ScreenSessionAbilityConnectionTest, GetHeight, TestSize.Level0)
 {
     sptr<ScreenSessionAbilityConnectionStub> abilityConnectionStub(
         new (std::nothrow) ScreenSessionAbilityConnectionStub());
@@ -584,7 +584,7 @@ HWTEST_F(ScreenSessionAbilityConnectionTest, GetHeight, TestSize.Level1)
  * @tc.desc: GetErrCode func test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionAbilityConnectionTest, GetErrCode, TestSize.Level1)
+HWTEST_F(ScreenSessionAbilityConnectionTest, GetErrCode, TestSize.Level0)
 {
     sptr<ScreenSessionAbilityConnectionStub> abilityConnectionStub(
         new (std::nothrow) ScreenSessionAbilityConnectionStub());
@@ -600,7 +600,7 @@ HWTEST_F(ScreenSessionAbilityConnectionTest, GetErrCode, TestSize.Level1)
  * @tc.desc: EraseErrCode func test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionAbilityConnectionTest, EraseErrCode, TestSize.Level1)
+HWTEST_F(ScreenSessionAbilityConnectionTest, EraseErrCode, TestSize.Level0)
 {
     sptr<ScreenSessionAbilityConnectionStub> abilityConnectionStub(
         new (std::nothrow) ScreenSessionAbilityConnectionStub());
@@ -618,7 +618,7 @@ HWTEST_F(ScreenSessionAbilityConnectionTest, EraseErrCode, TestSize.Level1)
  * @tc.desc: EraseErrCode func test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionAbilityConnectionTest, OnAbilityConnectDone01, TestSize.Level1)
+HWTEST_F(ScreenSessionAbilityConnectionTest, OnAbilityConnectDone01, TestSize.Level0)
 {
     LOG_SetCallback(ScreenSessionLogCallback);
     auto abilityConnectionStub = sptr<ScreenSessionAbilityConnectionStub>::MakeSptr();
@@ -641,7 +641,7 @@ HWTEST_F(ScreenSessionAbilityConnectionTest, OnAbilityConnectDone01, TestSize.Le
  * @tc.desc: EraseErrCode func test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionAbilityConnectionTest, OnAbilityDisconnectDone01, TestSize.Level1)
+HWTEST_F(ScreenSessionAbilityConnectionTest, OnAbilityDisconnectDone01, TestSize.Level0)
 {
     LOG_SetCallback(ScreenSessionLogCallback);
     auto abilityConnectionStub = sptr<ScreenSessionAbilityConnectionStub>::MakeSptr();
@@ -661,7 +661,7 @@ HWTEST_F(ScreenSessionAbilityConnectionTest, OnAbilityDisconnectDone01, TestSize
  * @tc.desc: EraseErrCode func test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionAbilityConnectionTest, AddObjectDeathRecipient01, TestSize.Level1)
+HWTEST_F(ScreenSessionAbilityConnectionTest, AddObjectDeathRecipient01, TestSize.Level0)
 {
     auto abilityConnectionStub = sptr<ScreenSessionAbilityConnectionStub>::MakeSptr();
     auto ret = abilityConnectionStub->AddObjectDeathRecipient();
@@ -681,7 +681,7 @@ HWTEST_F(ScreenSessionAbilityConnectionTest, AddObjectDeathRecipient01, TestSize
  * @tc.desc: EraseErrCode func test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionAbilityConnectionTest, IsConnected01, TestSize.Level1)
+HWTEST_F(ScreenSessionAbilityConnectionTest, IsConnected01, TestSize.Level0)
 {
     ScreenSessionAbilityConnection abilityConnection;
     abilityConnection.abilityConnectionStub_ = nullptr;
@@ -698,7 +698,7 @@ HWTEST_F(ScreenSessionAbilityConnectionTest, IsConnected01, TestSize.Level1)
  * @tc.desc: EraseErrCode func test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionAbilityConnectionTest, SendMessageBlock01, TestSize.Level1)
+HWTEST_F(ScreenSessionAbilityConnectionTest, SendMessageBlock01, TestSize.Level0)
 {
     int32_t transCode = 0;
     MessageParcel data;
@@ -718,7 +718,7 @@ HWTEST_F(ScreenSessionAbilityConnectionTest, SendMessageBlock01, TestSize.Level1
  * @tc.desc: EraseErrCode func test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionAbilityConnectionTest, SendMessage01, TestSize.Level1)
+HWTEST_F(ScreenSessionAbilityConnectionTest, SendMessage01, TestSize.Level0)
 {
     int32_t transCode = 0;
     MessageParcel data;
@@ -738,7 +738,7 @@ HWTEST_F(ScreenSessionAbilityConnectionTest, SendMessage01, TestSize.Level1)
  * @tc.desc: EraseErrCode func test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionAbilityConnectionTest, OnRemoteDied01, TestSize.Level1)
+HWTEST_F(ScreenSessionAbilityConnectionTest, OnRemoteDied01, TestSize.Level0)
 {
     wptr<IRemoteObject> remoteObject = nullptr;
     std::function<void(void)> deathHandler;

@@ -75,7 +75,7 @@ namespace {
  * @tc.desc: test function : ChangeScreenDisplayMode
  * @tc.type: FUNC
  */
-HWTEST_F(SecondaryDisplayFoldPolicyTest, ChangeScreenDisplayMode, TestSize.Level1)
+HWTEST_F(SecondaryDisplayFoldPolicyTest, ChangeScreenDisplayMode, TestSize.Level0)
 {
     ONLY_FOR_SECONDARY_DISPLAY_FOLD
     std::recursive_mutex displayInfoMutex;
@@ -118,7 +118,7 @@ HWTEST_F(SecondaryDisplayFoldPolicyTest, ChangeScreenDisplayMode, TestSize.Level
  * @tc.desc: test function : SendSensorResult
  * @tc.type: FUNC
  */
-HWTEST_F(SecondaryDisplayFoldPolicyTest, SendSensorResult, TestSize.Level1)
+HWTEST_F(SecondaryDisplayFoldPolicyTest, SendSensorResult, TestSize.Level0)
 {
     ONLY_FOR_SECONDARY_DISPLAY_FOLD
     std::recursive_mutex displayInfoMutex;
@@ -135,7 +135,7 @@ HWTEST_F(SecondaryDisplayFoldPolicyTest, SendSensorResult, TestSize.Level1)
  * @tc.desc: test function : SetOnBootAnimation
  * @tc.type: FUNC
  */
-HWTEST_F(SecondaryDisplayFoldPolicyTest, SetOnBootAnimation, TestSize.Level1)
+HWTEST_F(SecondaryDisplayFoldPolicyTest, SetOnBootAnimation, TestSize.Level0)
 {
     ONLY_FOR_SECONDARY_DISPLAY_FOLD
     std::recursive_mutex displayInfoMutex;
@@ -154,7 +154,7 @@ HWTEST_F(SecondaryDisplayFoldPolicyTest, SetOnBootAnimation, TestSize.Level1)
  * @tc.desc: test function : RecoverWhenBootAnimationExit
  * @tc.type: FUNC
  */
-HWTEST_F(SecondaryDisplayFoldPolicyTest, RecoverWhenBootAnimationExit, TestSize.Level1)
+HWTEST_F(SecondaryDisplayFoldPolicyTest, RecoverWhenBootAnimationExit, TestSize.Level0)
 {
     ONLY_FOR_SECONDARY_DISPLAY_FOLD
     std::recursive_mutex displayInfoMutex;
@@ -183,7 +183,7 @@ HWTEST_F(SecondaryDisplayFoldPolicyTest, RecoverWhenBootAnimationExit, TestSize.
  * @tc.desc: test function : GetModeMatchStatus
  * @tc.type: FUNC
  */
-HWTEST_F(SecondaryDisplayFoldPolicyTest, GetModeMatchStatus, TestSize.Level1)
+HWTEST_F(SecondaryDisplayFoldPolicyTest, GetModeMatchStatus, TestSize.Level0)
 {
     ONLY_FOR_SECONDARY_DISPLAY_FOLD
     std::recursive_mutex displayInfoMutex;
@@ -233,7 +233,7 @@ HWTEST_F(SecondaryDisplayFoldPolicyTest, GetModeMatchStatus, TestSize.Level1)
  * @tc.desc: test function : ChangeSuperScreenDisplayMode
  * @tc.type: FUNC
  */
-HWTEST_F(SecondaryDisplayFoldPolicyTest, ChangeSuperScreenDisplayMode01, TestSize.Level1)
+HWTEST_F(SecondaryDisplayFoldPolicyTest, ChangeSuperScreenDisplayMode01, TestSize.Level0)
 {
     ONLY_FOR_SECONDARY_DISPLAY_FOLD
     std::recursive_mutex displayInfoMutex;
@@ -274,7 +274,7 @@ HWTEST_F(SecondaryDisplayFoldPolicyTest, ChangeSuperScreenDisplayMode01, TestSiz
  * @tc.desc: test function : SendPropertyChangeResult
  * @tc.type: FUNC
  */
-HWTEST_F(SecondaryDisplayFoldPolicyTest, SendPropertyChangeResult01, TestSize.Level1)
+HWTEST_F(SecondaryDisplayFoldPolicyTest, SendPropertyChangeResult01, TestSize.Level0)
 {
     ONLY_FOR_SECONDARY_DISPLAY_FOLD
     std::recursive_mutex displayInfoMutex;
@@ -299,7 +299,7 @@ HWTEST_F(SecondaryDisplayFoldPolicyTest, SendPropertyChangeResult01, TestSize.Le
  * @tc.desc: test function : SendPropertyChangeResult
  * @tc.type: FUNC
  */
-HWTEST_F(SecondaryDisplayFoldPolicyTest, SendPropertyChangeResult06, TestSize.Level1)
+HWTEST_F(SecondaryDisplayFoldPolicyTest, SendPropertyChangeResult06, TestSize.Level0)
 {
     ONLY_FOR_SECONDARY_DISPLAY_FOLD
     std::recursive_mutex displayInfoMutex;
@@ -330,7 +330,7 @@ HWTEST_F(SecondaryDisplayFoldPolicyTest, SendPropertyChangeResult06, TestSize.Le
  * @tc.desc: test function : SetStatusFullActiveRectAndTpFeature
  * @tc.type: FUNC
  */
-HWTEST_F(SecondaryDisplayFoldPolicyTest, SetStatusFullActiveRectAndTpFeature, TestSize.Level1)
+HWTEST_F(SecondaryDisplayFoldPolicyTest, SetStatusFullActiveRectAndTpFeature, TestSize.Level0)
 {
     ONLY_FOR_SECONDARY_DISPLAY_FOLD
     std::recursive_mutex displayInfoMutex;
@@ -348,7 +348,7 @@ HWTEST_F(SecondaryDisplayFoldPolicyTest, SetStatusFullActiveRectAndTpFeature, Te
  * @tc.desc: test function : SetStatusMainActiveRectAndTpFeature
  * @tc.type: FUNC
  */
-HWTEST_F(SecondaryDisplayFoldPolicyTest, SetStatusMainActiveRectAndTpFeature, TestSize.Level1)
+HWTEST_F(SecondaryDisplayFoldPolicyTest, SetStatusMainActiveRectAndTpFeature, TestSize.Level0)
 {
     ONLY_FOR_SECONDARY_DISPLAY_FOLD
     std::recursive_mutex displayInfoMutex;
@@ -366,7 +366,7 @@ HWTEST_F(SecondaryDisplayFoldPolicyTest, SetStatusMainActiveRectAndTpFeature, Te
  * @tc.desc: test function : SetStatusGlobalFullActiveRectAndTpFeature
  * @tc.type: FUNC
  */
-HWTEST_F(SecondaryDisplayFoldPolicyTest, SetStatusGlobalFullActiveRectAndTpFeature, TestSize.Level1)
+HWTEST_F(SecondaryDisplayFoldPolicyTest, SetStatusGlobalFullActiveRectAndTpFeature, TestSize.Level0)
 {
     ONLY_FOR_SECONDARY_DISPLAY_FOLD
     std::recursive_mutex displayInfoMutex;
@@ -384,7 +384,7 @@ HWTEST_F(SecondaryDisplayFoldPolicyTest, SetStatusGlobalFullActiveRectAndTpFeatu
  * @tc.desc: test function : ReportFoldDisplayModeChange
  * @tc.type: FUNC
  */
-HWTEST_F(SecondaryDisplayFoldPolicyTest, ReportFoldDisplayModeChange, TestSize.Level1)
+HWTEST_F(SecondaryDisplayFoldPolicyTest, ReportFoldDisplayModeChange, TestSize.Level0)
 {
     if (!FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()) {
         return;
@@ -411,7 +411,7 @@ HWTEST_F(SecondaryDisplayFoldPolicyTest, ReportFoldDisplayModeChange, TestSize.L
  * @tc.desc: test function : GetCurrentFoldCreaseRegion
  * @tc.type: FUNC
  */
-HWTEST_F(SecondaryDisplayFoldPolicyTest, GetCurrentFoldCreaseRegion, TestSize.Level1)
+HWTEST_F(SecondaryDisplayFoldPolicyTest, GetCurrentFoldCreaseRegion, TestSize.Level0)
 {
     ONLY_FOR_SECONDARY_DISPLAY_FOLD
     std::recursive_mutex displayInfoMutex;
@@ -428,7 +428,7 @@ HWTEST_F(SecondaryDisplayFoldPolicyTest, GetCurrentFoldCreaseRegion, TestSize.Le
  * @tc.desc: test function : InitScreenParams
  * @tc.type: FUNC
  */
-HWTEST_F(SecondaryDisplayFoldPolicyTest, InitScreenParams, TestSize.Level1)
+HWTEST_F(SecondaryDisplayFoldPolicyTest, InitScreenParams, TestSize.Level0)
 {
     ONLY_FOR_SECONDARY_DISPLAY_FOLD
     std::recursive_mutex displayInfoMutex;
@@ -444,7 +444,7 @@ HWTEST_F(SecondaryDisplayFoldPolicyTest, InitScreenParams, TestSize.Level1)
  * @tc.desc: test function : SetSecondaryDisplayModeChangeStatus
  * @tc.type: FUNC
  */
-HWTEST_F(SecondaryDisplayFoldPolicyTest, SetSecondaryDisplayModeChangeStatus01, TestSize.Level1)
+HWTEST_F(SecondaryDisplayFoldPolicyTest, SetSecondaryDisplayModeChangeStatus01, TestSize.Level0)
 {
     ONLY_FOR_SECONDARY_DISPLAY_FOLD
     std::recursive_mutex displayInfoMutex;
@@ -466,7 +466,7 @@ HWTEST_F(SecondaryDisplayFoldPolicyTest, SetSecondaryDisplayModeChangeStatus01, 
  * @tc.desc: test function : GetScreenSnapshotRect
  * @tc.type: FUNC
  */
-HWTEST_F(SecondaryDisplayFoldPolicyTest, GetScreenSnapshotRect, TestSize.Level1)
+HWTEST_F(SecondaryDisplayFoldPolicyTest, GetScreenSnapshotRect, TestSize.Level0)
 {
     ONLY_FOR_SECONDARY_DISPLAY_FOLD
     std::recursive_mutex displayInfoMutex;
@@ -499,7 +499,7 @@ HWTEST_F(SecondaryDisplayFoldPolicyTest, GetScreenSnapshotRect, TestSize.Level1)
  * @tc.desc: test function : SetMainScreenRegion
  * @tc.type: FUNC
  */
-HWTEST_F(SecondaryDisplayFoldPolicyTest, SetMainScreenRegion, TestSize.Level1)
+HWTEST_F(SecondaryDisplayFoldPolicyTest, SetMainScreenRegion, TestSize.Level0)
 {
     ONLY_FOR_SECONDARY_DISPLAY_FOLD
     std::recursive_mutex displayInfoMutex;
@@ -536,7 +536,7 @@ HWTEST_F(SecondaryDisplayFoldPolicyTest, SetMainScreenRegion, TestSize.Level1)
  * @tc.desc: ChangeScreenDisplayModeToCoordinationFeatureTest
  * @tc.type: FUNC
  */
-HWTEST_F(SecondaryDisplayFoldPolicyTest, ChangeScreenDisplayModeToCoordinationFeatureTest, TestSize.Level1)
+HWTEST_F(SecondaryDisplayFoldPolicyTest, ChangeScreenDisplayModeToCoordinationFeatureTest, TestSize.Level0)
 {
     if (!FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()) {
         GTEST_SKIP();
@@ -555,7 +555,7 @@ HWTEST_F(SecondaryDisplayFoldPolicyTest, ChangeScreenDisplayModeToCoordinationFe
  * @tc.desc: CloseCoordinationScreenFeatureTest
  * @tc.type: FUNC
  */
-HWTEST_F(SecondaryDisplayFoldPolicyTest, CloseCoordinationScreenFeatureTest, TestSize.Level1)
+HWTEST_F(SecondaryDisplayFoldPolicyTest, CloseCoordinationScreenFeatureTest, TestSize.Level0)
 {
     if (FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()) {
         std::recursive_mutex displayInfoMutex;
@@ -574,7 +574,7 @@ HWTEST_F(SecondaryDisplayFoldPolicyTest, CloseCoordinationScreenFeatureTest, Tes
  * @tc.desc: AddOrRemoveDisplayNodeToTreeFeatureTest
  * @tc.type: FUNC
  */
-HWTEST_F(SecondaryDisplayFoldPolicyTest, AddOrRemoveDisplayNodeToTreeFeatureTest, TestSize.Level1)
+HWTEST_F(SecondaryDisplayFoldPolicyTest, AddOrRemoveDisplayNodeToTreeFeatureTest, TestSize.Level0)
 {
     if (!FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()) {
         GTEST_SKIP();
@@ -606,7 +606,7 @@ HWTEST_F(SecondaryDisplayFoldPolicyTest, AddOrRemoveDisplayNodeToTreeFeatureTest
  * @tc.desc: ExitCoordinationFeatureTest
  * @tc.type: FUNC
  */
-HWTEST_F(SecondaryDisplayFoldPolicyTest, ExitCoordinationFeatureTest, TestSize.Level1)
+HWTEST_F(SecondaryDisplayFoldPolicyTest, ExitCoordinationFeatureTest, TestSize.Level0)
 {
     if (FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()) {
         std::recursive_mutex displayInfoMutex;
@@ -625,7 +625,7 @@ HWTEST_F(SecondaryDisplayFoldPolicyTest, ExitCoordinationFeatureTest, TestSize.L
  * @tc.desc: test function : SetStatusGlobalFullActiveRectAndTpFeature
  * @tc.type: FUNC
  */
-HWTEST_F(SecondaryDisplayFoldPolicyTest, SetStatusConditionalActiveRectAndTpFeature, TestSize.Level1)
+HWTEST_F(SecondaryDisplayFoldPolicyTest, SetStatusConditionalActiveRectAndTpFeature, TestSize.Level0)
 {
     if (!FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()) {
         GTEST_SKIP();
@@ -644,7 +644,7 @@ HWTEST_F(SecondaryDisplayFoldPolicyTest, SetStatusConditionalActiveRectAndTpFeat
  * @tc.desc: test function : InitPositionZInfosFeature
  * @tc.type: FUNC
  */
-HWTEST_F(SecondaryDisplayFoldPolicyTest, InitPositionZInfosFeature, TestSize.Level1)
+HWTEST_F(SecondaryDisplayFoldPolicyTest, InitPositionZInfosFeature, TestSize.Level0)
 {
     if (!FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()) {
         GTEST_SKIP();
@@ -666,7 +666,7 @@ HWTEST_F(SecondaryDisplayFoldPolicyTest, InitPositionZInfosFeature, TestSize.Lev
  * @tc.desc: test function : UpdatePositionZForDualDisplayNodeFeature
  * @tc.type: FUNC
  */
-HWTEST_F(SecondaryDisplayFoldPolicyTest, UpdatePositionZForDualDisplayNodeFeature, TestSize.Level1)
+HWTEST_F(SecondaryDisplayFoldPolicyTest, UpdatePositionZForDualDisplayNodeFeature, TestSize.Level0)
 {
     if (!FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()) {
         GTEST_SKIP();

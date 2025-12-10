@@ -73,7 +73,7 @@ namespace {
  * @tc.desc: test function : IsNumber
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, IsNumber, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, IsNumber, TestSize.Level0)
 {
     bool result = ScreenSceneConfig::IsNumber("123");
     ASSERT_EQ(true, result);
@@ -92,7 +92,7 @@ HWTEST_F(ScreenSceneConfigTest, IsNumber, TestSize.Level1)
  * @tc.desc: test function : GetConfigPath
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, GetConfigPath1, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, GetConfigPath1, TestSize.Level0)
 {
     auto result = ScreenSceneConfig::GetConfigPath("");
     ASSERT_STRNE("/system/", result.c_str());
@@ -103,7 +103,7 @@ HWTEST_F(ScreenSceneConfigTest, GetConfigPath1, TestSize.Level1)
  * @tc.desc: test function : GetConfigPath
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, GetConfigPath2, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, GetConfigPath2, TestSize.Level0)
 {
     auto result = ScreenSceneConfig::GetConfigPath("a.xml");
     ASSERT_STREQ("/system/a.xml", result.c_str());
@@ -115,7 +115,7 @@ HWTEST_F(ScreenSceneConfigTest, GetConfigPath2, TestSize.Level1)
  * @tc.desc: test function : IsValidNode
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, IsValidNode1, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, IsValidNode1, TestSize.Level0)
 {
     xmlNode node;
     auto result = ScreenSceneConfig::IsValidNode(node);
@@ -127,7 +127,7 @@ HWTEST_F(ScreenSceneConfigTest, IsValidNode1, TestSize.Level1)
  * @tc.desc: test function : IsValidNode
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, IsValidNode2, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, IsValidNode2, TestSize.Level0)
 {
     const xmlChar xmlStringText[] = { 't', 'e', 'x', 't', 0 };
     xmlNode node;
@@ -142,7 +142,7 @@ HWTEST_F(ScreenSceneConfigTest, IsValidNode2, TestSize.Level1)
  * @tc.desc: test function : IsValidNode
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, IsValidNode3, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, IsValidNode3, TestSize.Level0)
 {
     const xmlChar xmlStringText[] = { 't', 'e', 'x', 't', 0 };
     xmlNode node;
@@ -157,7 +157,7 @@ HWTEST_F(ScreenSceneConfigTest, IsValidNode3, TestSize.Level1)
  * @tc.desc: test function : ReadIntNumbersConfigInfo
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, ReadIntNumbersConfigInfo, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, ReadIntNumbersConfigInfo, TestSize.Level0)
 {
     ScreenSceneConfig::enableConfig_.clear();
 
@@ -198,7 +198,7 @@ HWTEST_F(ScreenSceneConfigTest, ReadIntNumbersConfigInfo, TestSize.Level1)
  * @tc.desc: Test ReadIntNumbersConfigInfo method when node content is nullptr.
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, ReadIntNumbersConfigInfo02, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, ReadIntNumbersConfigInfo02, TestSize.Level0)
 {
     xmlNodePtr currNode = xmlNewNode(nullptr, BAD_CAST "testNode");
     ASSERT_NE(currNode, nullptr);
@@ -211,7 +211,7 @@ HWTEST_F(ScreenSceneConfigTest, ReadIntNumbersConfigInfo02, TestSize.Level1)
  * @tc.desc: Test ReadIntNumbersConfigInfo method when node content is empty.
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, ReadIntNumbersConfigInfo03, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, ReadIntNumbersConfigInfo03, TestSize.Level0)
 {
     xmlNodePtr currNode = xmlNewNode(nullptr, BAD_CAST "testNode");
     ASSERT_NE(currNode, nullptr);
@@ -225,7 +225,7 @@ HWTEST_F(ScreenSceneConfigTest, ReadIntNumbersConfigInfo03, TestSize.Level1)
  * @tc.desc: Test ReadIntNumbersConfigInfo method when node content contains non-number.
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, ReadIntNumbersConfigInfo04, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, ReadIntNumbersConfigInfo04, TestSize.Level0)
 {
     xmlNodePtr currNode = xmlNewNode(nullptr, BAD_CAST "testNode");
     ASSERT_NE(currNode, nullptr);
@@ -239,7 +239,7 @@ HWTEST_F(ScreenSceneConfigTest, ReadIntNumbersConfigInfo04, TestSize.Level1)
  * @tc.desc: Test ReadIntNumbersConfigInfo method when node content is valid.
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, ReadIntNumbersConfigInfo05, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, ReadIntNumbersConfigInfo05, TestSize.Level0)
 {
     xmlNodePtr currNode = xmlNewNode(nullptr, BAD_CAST "testNode");
     ASSERT_NE(currNode, nullptr);
@@ -253,7 +253,7 @@ HWTEST_F(ScreenSceneConfigTest, ReadIntNumbersConfigInfo05, TestSize.Level1)
  * @tc.desc: test function : ReadEnableConfigInfo
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, ReadEnableConfigInfo, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, ReadEnableConfigInfo, TestSize.Level0)
 {
     ScreenSceneConfig::enableConfig_.clear();
 
@@ -300,7 +300,7 @@ HWTEST_F(ScreenSceneConfigTest, ReadEnableConfigInfo, TestSize.Level1)
  * @tc.desc: test function : ReadStringConfigInfo
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, ReadStringConfigInfo, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, ReadStringConfigInfo, TestSize.Level0)
 {
     ScreenSceneConfig::enableConfig_.clear();
 
@@ -359,7 +359,7 @@ HWTEST_F(ScreenSceneConfigTest, ReadStringConfigInfo, TestSize.Level1)
  * @tc.desc: test function : GetEnableConfig
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, GetEnableConfig, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, GetEnableConfig, TestSize.Level0)
 {
     auto result = ScreenSceneConfig::GetEnableConfig();
     ASSERT_EQ(true, result.size() == 0);
@@ -370,7 +370,7 @@ HWTEST_F(ScreenSceneConfigTest, GetEnableConfig, TestSize.Level1)
  * @tc.desc: test function : GetIntNumbersConfig
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, GetIntNumbersConfig, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, GetIntNumbersConfig, TestSize.Level0)
 {
     auto result = ScreenSceneConfig::GetIntNumbersConfig();
     ASSERT_NE(true, result.size() == 0);
@@ -381,7 +381,7 @@ HWTEST_F(ScreenSceneConfigTest, GetIntNumbersConfig, TestSize.Level1)
  * @tc.desc: test function : GetStringConfig
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, GetStringConfig, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, GetStringConfig, TestSize.Level0)
 {
     auto result = ScreenSceneConfig::GetStringConfig();
     ASSERT_NE(0, result.size());
@@ -392,7 +392,7 @@ HWTEST_F(ScreenSceneConfigTest, GetStringConfig, TestSize.Level1)
  * @tc.desc: test function : GetStringListConfig
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, GetStringListConfig, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, GetStringListConfig, TestSize.Level0)
 {
     auto result = ScreenSceneConfig::GetStringListConfig();
     ASSERT_EQ(0, result.size());
@@ -403,7 +403,7 @@ HWTEST_F(ScreenSceneConfigTest, GetStringListConfig, TestSize.Level1)
  * @tc.desc: test function : GetCurvedScreenBoundaryConfig
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, GetCurvedScreenBoundaryConfig, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, GetCurvedScreenBoundaryConfig, TestSize.Level0)
 {
     auto result = ScreenSceneConfig::GetCurvedScreenBoundaryConfig();
     if ((ScreenSessionManager::GetInstance().GetCurvedCompressionArea() == 0) &&
@@ -419,7 +419,7 @@ HWTEST_F(ScreenSceneConfigTest, GetCurvedScreenBoundaryConfig, TestSize.Level1)
  * @tc.desc: GetCutoutBoundaryRect func
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, GetCutoutBoundaryRect, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, GetCutoutBoundaryRect, TestSize.Level0)
 {
     uint64_t displayId = -1;
     auto result = ScreenSceneConfig::GetCutoutBoundaryRect(displayId);
@@ -431,7 +431,7 @@ HWTEST_F(ScreenSceneConfigTest, GetCutoutBoundaryRect, TestSize.Level1)
  * @tc.desc: GetSubCutoutBoundaryRect func
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, GetSubCutoutBoundaryRect, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, GetSubCutoutBoundaryRect, TestSize.Level0)
 {
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
         return;
@@ -449,7 +449,7 @@ HWTEST_F(ScreenSceneConfigTest, GetSubCutoutBoundaryRect, TestSize.Level1)
  * @tc.desc: IsWaterfallDisplay func
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, IsWaterfallDisplay, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, IsWaterfallDisplay, TestSize.Level0)
 {
     auto result = ScreenSceneConfig::IsWaterfallDisplay();
     if (result) {
@@ -462,7 +462,7 @@ HWTEST_F(ScreenSceneConfigTest, IsWaterfallDisplay, TestSize.Level1)
  * @tc.desc: GetCurvedCompressionAreaInLandscape func
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, GetCurvedCompressionAreaInLandscape, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, GetCurvedCompressionAreaInLandscape, TestSize.Level0)
 {
     auto result = ScreenSceneConfig::GetCurvedCompressionAreaInLandscape();
     ASSERT_TRUE(result == 0);
@@ -473,7 +473,7 @@ HWTEST_F(ScreenSceneConfigTest, GetCurvedCompressionAreaInLandscape, TestSize.Le
  * @tc.desc: Split01 func
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, Split01, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, Split01, TestSize.Level0)
 {
     auto result = ScreenSceneConfig::Split("oo", "+9");
     ASSERT_NE(0, result.size());
@@ -484,7 +484,7 @@ HWTEST_F(ScreenSceneConfigTest, Split01, TestSize.Level1)
  * @tc.desc: Test Split function when no pattern is found in the string
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, Split02, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, Split02, TestSize.Level0)
 {
     std::string str = "HelloWorld";
     std::string pattern = "::";
@@ -498,7 +498,7 @@ HWTEST_F(ScreenSceneConfigTest, Split02, TestSize.Level1)
  * @tc.desc: Test Split function when one pattern is found in the string
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, Split03, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, Split03, TestSize.Level0)
 {
     std::string str = "Hello::World";
     std::string pattern = "::";
@@ -513,7 +513,7 @@ HWTEST_F(ScreenSceneConfigTest, Split03, TestSize.Level1)
  * @tc.desc: Test Split function when multiple patterns are found in the string
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, Split04, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, Split04, TestSize.Level0)
 {
     std::string str = "Hello::World::This::Is::A::Test";
     std::string pattern = "::";
@@ -532,7 +532,7 @@ HWTEST_F(ScreenSceneConfigTest, Split04, TestSize.Level1)
  * @tc.desc: Test Split function when the string ends with the pattern.
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, Split05, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, Split05, TestSize.Level0)
 {
     std::string str = "Hello::World::";
     std::string pattern = "::";
@@ -548,7 +548,7 @@ HWTEST_F(ScreenSceneConfigTest, Split05, TestSize.Level1)
  * @tc.desc: Test Split function when the input string is the same as the pattern.
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, Split06, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, Split06, TestSize.Level0)
 {
     std::string str = "::";
     std::string pattern = "::";
@@ -563,7 +563,7 @@ HWTEST_F(ScreenSceneConfigTest, Split06, TestSize.Level1)
  * @tc.desc: GetAllDisplayPhysicalConfig01 func
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, GetAllDisplayPhysicalConfig01, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, GetAllDisplayPhysicalConfig01, TestSize.Level0)
 {
     ScreenSceneConfig::displayPhysicalResolution_.clear();
     std::vector<DisplayPhysicalResolution> actual = ScreenSceneConfig::GetAllDisplayPhysicalConfig();
@@ -575,7 +575,7 @@ HWTEST_F(ScreenSceneConfigTest, GetAllDisplayPhysicalConfig01, TestSize.Level1)
  * @tc.desc: CalcCutoutBoundaryRect func
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, CalcCutoutBoundaryRect, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, CalcCutoutBoundaryRect, TestSize.Level0)
 {
     DMRect emptyRect = {0, 0, 0, 0};
     auto result = ScreenSceneConfig::CalcCutoutBoundaryRect("oo");
@@ -587,7 +587,7 @@ HWTEST_F(ScreenSceneConfigTest, CalcCutoutBoundaryRect, TestSize.Level1)
  * @tc.desc: Test scenario where svg parsing fails and an empty rectangle is expected.
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, CalcCutoutBoundaryRect02, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, CalcCutoutBoundaryRect02, TestSize.Level0)
 {
     std::string invalidSvgPath = "invalid_svg_path";
     DMRect result = ScreenSceneConfig::CalcCutoutBoundaryRect(invalidSvgPath);
@@ -602,7 +602,7 @@ HWTEST_F(ScreenSceneConfigTest, CalcCutoutBoundaryRect02, TestSize.Level1)
  * @tc.desc: Test scenario where SkRect is empty and an empty rectangle is expected.
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, CalcCutoutBoundaryRect03, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, CalcCutoutBoundaryRect03, TestSize.Level0)
 {
     std::string emptySvgPath = "M0 0";
     DMRect result = ScreenSceneConfig::CalcCutoutBoundaryRect(emptySvgPath);
@@ -617,7 +617,7 @@ HWTEST_F(ScreenSceneConfigTest, CalcCutoutBoundaryRect03, TestSize.Level1)
  * @tc.desc: Test scenario where svg is valid and a valid rectangle is expected.
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, CalcCutoutBoundaryRect04, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, CalcCutoutBoundaryRect04, TestSize.Level0)
 {
     std::string validSvgPath = "M10 10 L20 20";
     DMRect result = ScreenSceneConfig::CalcCutoutBoundaryRect(validSvgPath);
@@ -632,7 +632,7 @@ HWTEST_F(ScreenSceneConfigTest, CalcCutoutBoundaryRect04, TestSize.Level1)
  * @tc.desc: GetFoldDisplayMode func
  * @tc.type: FUNC
 */
-HWTEST_F(ScreenSceneConfigTest, GetFoldDisplayMode, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, GetFoldDisplayMode, TestSize.Level0)
 {
     DisplayPhysicalResolution physicalSize1{ FoldDisplayMode::MAIN, 100, 200 };
     ScreenSceneConfig::displayPhysicalResolution_.emplace_back(physicalSize1);
@@ -658,7 +658,7 @@ HWTEST_F(ScreenSceneConfigTest, GetFoldDisplayMode, TestSize.Level1)
  * @tc.desc: SetCutoutSvgPath func
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, SetCutoutSvgPath, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, SetCutoutSvgPath, TestSize.Level0)
 {
     uint64_t displayId = 0;
     ScreenSceneConfig::SetCutoutSvgPath(displayId, "");
@@ -672,7 +672,7 @@ HWTEST_F(ScreenSceneConfigTest, SetCutoutSvgPath, TestSize.Level1)
  * @tc.desc: SetSubCutoutSvgPath func
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, SetSubCutoutSvgPath, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, SetSubCutoutSvgPath, TestSize.Level0)
 {
     ScreenSceneConfig::SetSubCutoutSvgPath("");
     ScreenSceneConfig::SetSubCutoutSvgPath("oo");
@@ -685,7 +685,7 @@ HWTEST_F(ScreenSceneConfigTest, SetSubCutoutSvgPath, TestSize.Level1)
  * @tc.desc: SetSubCutoutSvgPath func
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, SetSubCutoutSvgPath01, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, SetSubCutoutSvgPath01, TestSize.Level0)
 {
     ScreenSceneConfig::SetSubCutoutSvgPath("M507 18 L573 18 v 66 h -66 Z");
     std::vector<DMRect> result = ScreenSceneConfig::GetSubCutoutBoundaryRect();
@@ -704,7 +704,7 @@ HWTEST_F(ScreenSceneConfigTest, SetSubCutoutSvgPath01, TestSize.Level1)
  * @tc.desc: SetCurvedCompressionAreaInLandscape func
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, SetCurvedCompressionAreaInLandscape, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, SetCurvedCompressionAreaInLandscape, TestSize.Level0)
 {
     g_logMsg.clear();
     LOG_SetCallback(MyLogCallback);
@@ -719,7 +719,7 @@ HWTEST_F(ScreenSceneConfigTest, SetCurvedCompressionAreaInLandscape, TestSize.Le
  * @tc.desc: IsSupportRotateWithSensor
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, IsSupportRotateWithSensor01, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, IsSupportRotateWithSensor01, TestSize.Level0)
 {
     ScreenSceneConfig::enableConfig_["supportRotateWithSensor"] = true;
     bool res = ScreenSceneConfig::IsSupportRotateWithSensor();
@@ -731,7 +731,7 @@ HWTEST_F(ScreenSceneConfigTest, IsSupportRotateWithSensor01, TestSize.Level1)
  * @tc.desc: IsSupportRotateWithSensor
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, IsSupportRotateWithSensor02, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, IsSupportRotateWithSensor02, TestSize.Level0)
 {
     ScreenSceneConfig::enableConfig_.erase("supportRotateWithSensor");
     bool res = ScreenSceneConfig::IsSupportRotateWithSensor();
@@ -743,7 +743,7 @@ HWTEST_F(ScreenSceneConfigTest, IsSupportRotateWithSensor02, TestSize.Level1)
  * @tc.desc: GetExternalScreenDefaultMode
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, GetExternalScreenDefaultMode01, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, GetExternalScreenDefaultMode01, TestSize.Level0)
 {
     ScreenSceneConfig::stringConfig_["externalScreenDefaultMode"] = "mirror";
     std::string res = ScreenSceneConfig::GetExternalScreenDefaultMode();
@@ -755,7 +755,7 @@ HWTEST_F(ScreenSceneConfigTest, GetExternalScreenDefaultMode01, TestSize.Level1)
  * @tc.desc: GetExternalScreenDefaultMode
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, GetExternalScreenDefaultMode02, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, GetExternalScreenDefaultMode02, TestSize.Level0)
 {
     ScreenSceneConfig::stringConfig_.erase("externalScreenDefaultMode");
     std::string res = ScreenSceneConfig::GetExternalScreenDefaultMode();
@@ -767,7 +767,7 @@ HWTEST_F(ScreenSceneConfigTest, GetExternalScreenDefaultMode02, TestSize.Level1)
  * @tc.desc: GetCurvedCompressionAreaInLandscape
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, GetCurvedCompressionAreaInLandscape01, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, GetCurvedCompressionAreaInLandscape01, TestSize.Level0)
 {
     ScreenSceneConfig::isWaterfallDisplay_ = false;
     ScreenSceneConfig::isScreenCompressionEnableInLandscape_ = false;
@@ -780,7 +780,7 @@ HWTEST_F(ScreenSceneConfigTest, GetCurvedCompressionAreaInLandscape01, TestSize.
  * @tc.desc: GetCurvedCompressionAreaInLandscape
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, GetCurvedCompressionAreaInLandscape02, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, GetCurvedCompressionAreaInLandscape02, TestSize.Level0)
 {
     ScreenSceneConfig::isWaterfallDisplay_ = true;
     ScreenSceneConfig::isScreenCompressionEnableInLandscape_ = false;
@@ -793,7 +793,7 @@ HWTEST_F(ScreenSceneConfigTest, GetCurvedCompressionAreaInLandscape02, TestSize.
  * @tc.desc: Test GetCurvedCompressionAreaInLandscape method
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, GetCurvedCompressionAreaInLandscape03, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, GetCurvedCompressionAreaInLandscape03, TestSize.Level0)
 {
     ScreenSceneConfig::isWaterfallDisplay_ = true;
     ScreenSceneConfig::isScreenCompressionEnableInLandscape_ = true;
@@ -806,7 +806,7 @@ HWTEST_F(ScreenSceneConfigTest, GetCurvedCompressionAreaInLandscape03, TestSize.
  * @tc.desc: ReadStringListConfigInfo
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, ReadStringListConfigInfo01, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, ReadStringListConfigInfo01, TestSize.Level0)
 {
     g_logMsg.clear();
     LOG_SetCallback(MyLogCallback);
@@ -824,7 +824,7 @@ HWTEST_F(ScreenSceneConfigTest, ReadStringListConfigInfo01, TestSize.Level1)
  * @tc.desc: ReadStringListConfigInfo
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, ReadStringListConfigInfo02, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, ReadStringListConfigInfo02, TestSize.Level0)
 {
     xmlNodePtr rootNode = xmlNewNode(nullptr, BAD_CAST "testNode");
     ASSERT_NE(rootNode, nullptr);
@@ -839,7 +839,7 @@ HWTEST_F(ScreenSceneConfigTest, ReadStringListConfigInfo02, TestSize.Level1)
  * @tc.desc: ReadStringListConfigInfo
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, ReadStringListConfigInfo03, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, ReadStringListConfigInfo03, TestSize.Level0)
 {
     xmlNodePtr rootNode = xmlNewNode(nullptr, BAD_CAST "testNode");
     ASSERT_NE(rootNode, nullptr);
@@ -853,7 +853,7 @@ HWTEST_F(ScreenSceneConfigTest, ReadStringListConfigInfo03, TestSize.Level1)
  * @tc.desc: ReadStringListConfigInfo
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, ReadStringListConfigInfo04, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, ReadStringListConfigInfo04, TestSize.Level0)
 {
     xmlNodePtr rootNode = xmlNewNode(nullptr, BAD_CAST "testNode");
     ASSERT_NE(rootNode, nullptr);
@@ -871,7 +871,7 @@ HWTEST_F(ScreenSceneConfigTest, ReadStringListConfigInfo04, TestSize.Level1)
  * @tc.desc: ReadStringListConfigInfo
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, ReadStringListConfigInfo05, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, ReadStringListConfigInfo05, TestSize.Level0)
 {
     xmlNodePtr rootNode = xmlNewNode(nullptr, BAD_CAST "testNode");
     ASSERT_NE(rootNode, nullptr);
@@ -890,7 +890,7 @@ HWTEST_F(ScreenSceneConfigTest, ReadStringListConfigInfo05, TestSize.Level1)
  * @tc.desc: ReadPhysicalDisplayConfigInfo
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, ReadPhysicalDisplayConfigInfo01, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, ReadPhysicalDisplayConfigInfo01, TestSize.Level0)
 {
     xmlNodePtr currNode = xmlNewNode(nullptr, reinterpret_cast<const xmlChar*> ("displayMode"));
     ASSERT_NE(currNode, nullptr);
@@ -903,7 +903,7 @@ HWTEST_F(ScreenSceneConfigTest, ReadPhysicalDisplayConfigInfo01, TestSize.Level1
  * @tc.desc: ReadPhysicalDisplayConfigInfo
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, ReadPhysicalDisplayConfigInfo02, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, ReadPhysicalDisplayConfigInfo02, TestSize.Level0)
 {
     xmlNodePtr currNode = xmlNewNode(nullptr, reinterpret_cast<const xmlChar*>("displayMode"));
     ASSERT_NE(currNode, nullptr);
@@ -917,7 +917,7 @@ HWTEST_F(ScreenSceneConfigTest, ReadPhysicalDisplayConfigInfo02, TestSize.Level1
  * @tc.desc: ReadPhysicalDisplayConfigInfo
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, ReadPhysicalDisplayConfigInfo03, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, ReadPhysicalDisplayConfigInfo03, TestSize.Level0)
 {
     xmlNodePtr currNode = xmlNewNode(nullptr, reinterpret_cast<const xmlChar*>("displayMode"));
     ASSERT_NE(currNode, nullptr);
@@ -931,7 +931,7 @@ HWTEST_F(ScreenSceneConfigTest, ReadPhysicalDisplayConfigInfo03, TestSize.Level1
  * @tc.desc: ReadPhysicalDisplayConfigInfo
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, ReadPhysicalDisplayConfigInfo04, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, ReadPhysicalDisplayConfigInfo04, TestSize.Level0)
 {
     xmlNodePtr currNode = xmlNewNode(nullptr, reinterpret_cast<const xmlChar*>("displayMode"));
     ASSERT_NE(currNode, nullptr);
@@ -945,7 +945,7 @@ HWTEST_F(ScreenSceneConfigTest, ReadPhysicalDisplayConfigInfo04, TestSize.Level1
  * @tc.desc: ReadPhysicalDisplayConfigInfo
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, ReadPhysicalDisplayConfigInfo05, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, ReadPhysicalDisplayConfigInfo05, TestSize.Level0)
 {
     xmlNodePtr currNode = xmlNewNode(nullptr, reinterpret_cast<const xmlChar*>("displayMode"));
     ASSERT_NE(currNode, nullptr);
@@ -959,7 +959,7 @@ HWTEST_F(ScreenSceneConfigTest, ReadPhysicalDisplayConfigInfo05, TestSize.Level1
  * @tc.desc: ReadPhysicalDisplayConfigInfo
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, ReadPhysicalDisplayConfigInfo0, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, ReadPhysicalDisplayConfigInfo0, TestSize.Level0)
 {
     xmlNodePtr currNode = xmlNewNode(nullptr, reinterpret_cast<const xmlChar*>("displayMode"));
     ASSERT_NE(currNode, nullptr);
@@ -973,7 +973,7 @@ HWTEST_F(ScreenSceneConfigTest, ReadPhysicalDisplayConfigInfo0, TestSize.Level1)
  * @tc.desc: ReadPhysicalDisplayConfigInfo
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, ReadPhysicalDisplayConfigInfo07, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, ReadPhysicalDisplayConfigInfo07, TestSize.Level0)
 {
     xmlNodePtr currNode = xmlNewNode(nullptr, reinterpret_cast<const xmlChar*>("displayMode"));
     ASSERT_NE(currNode, nullptr);
@@ -987,7 +987,7 @@ HWTEST_F(ScreenSceneConfigTest, ReadPhysicalDisplayConfigInfo07, TestSize.Level1
  * @tc.desc: ReadPhysicalDisplayConfigInfo
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, ReadPhysicalDisplayConfigInfo08, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, ReadPhysicalDisplayConfigInfo08, TestSize.Level0)
 {
     xmlNodePtr currNode = xmlNewNode(nullptr, reinterpret_cast<const xmlChar*>("displayMode"));
     ASSERT_NE(currNode, nullptr);
@@ -1001,7 +1001,7 @@ HWTEST_F(ScreenSceneConfigTest, ReadPhysicalDisplayConfigInfo08, TestSize.Level1
  * @tc.desc: ReadScrollableParam
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, ReadScrollableParam01, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, ReadScrollableParam01, TestSize.Level0)
 {
     xmlNodePtr currNode = xmlNewNode(nullptr, reinterpret_cast<const xmlChar*>("displayMode"));
     ASSERT_NE(currNode, nullptr);
@@ -1014,7 +1014,7 @@ HWTEST_F(ScreenSceneConfigTest, ReadScrollableParam01, TestSize.Level1)
  * @tc.desc: ReadScrollableParam
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, ReadScrollableParam02, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, ReadScrollableParam02, TestSize.Level0)
 {
     xmlNodePtr currNode = xmlNewNode(nullptr, reinterpret_cast<const xmlChar*>("displayMode"));
     ASSERT_NE(currNode, nullptr);
@@ -1028,7 +1028,7 @@ HWTEST_F(ScreenSceneConfigTest, ReadScrollableParam02, TestSize.Level1)
  * @tc.desc: ReadScrollableParam
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, ReadScrollableParam03, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, ReadScrollableParam03, TestSize.Level0)
 {
     xmlNodePtr currNode = xmlNewNode(nullptr, reinterpret_cast<const xmlChar*>("displayMode"));
     ASSERT_NE(currNode, nullptr);
@@ -1042,7 +1042,7 @@ HWTEST_F(ScreenSceneConfigTest, ReadScrollableParam03, TestSize.Level1)
  * @tc.desc: ReadScrollableParam
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, ReadScrollableParam04, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, ReadScrollableParam04, TestSize.Level0)
 {
     xmlNodePtr currNode = xmlNewNode(nullptr, reinterpret_cast<const xmlChar*>("displayMode"));
     ASSERT_NE(currNode, nullptr);
@@ -1056,7 +1056,7 @@ HWTEST_F(ScreenSceneConfigTest, ReadScrollableParam04, TestSize.Level1)
  * @tc.desc: ReadScrollableParam
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, ReadScrollableParam05, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, ReadScrollableParam05, TestSize.Level0)
 {
     xmlNodePtr currNode = xmlNewNode(nullptr, reinterpret_cast<const xmlChar*>("displayMode"));
     ASSERT_NE(currNode, nullptr);
@@ -1070,7 +1070,7 @@ HWTEST_F(ScreenSceneConfigTest, ReadScrollableParam05, TestSize.Level1)
  * @tc.desc: ReadScrollableParam
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, ReadScrollableParam06, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, ReadScrollableParam06, TestSize.Level0)
 {
     xmlNodePtr currNode = xmlNewNode(nullptr, reinterpret_cast<const xmlChar*>("displayMode"));
     ASSERT_NE(currNode, nullptr);
@@ -1084,7 +1084,7 @@ HWTEST_F(ScreenSceneConfigTest, ReadScrollableParam06, TestSize.Level1)
  * @tc.desc: ReadScrollableParam
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, ReadScrollableParam07, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, ReadScrollableParam07, TestSize.Level0)
 {
     xmlNodePtr currNode = xmlNewNode(nullptr, reinterpret_cast<const xmlChar*>("displayMode"));
     ASSERT_NE(currNode, nullptr);
@@ -1098,7 +1098,7 @@ HWTEST_F(ScreenSceneConfigTest, ReadScrollableParam07, TestSize.Level1)
  * @tc.desc: ReadScrollableParam
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, ReadScrollableParam08, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, ReadScrollableParam08, TestSize.Level0)
 {
     xmlNodePtr currNode = xmlNewNode(nullptr, reinterpret_cast<const xmlChar*>("displayMode"));
     ASSERT_NE(currNode, nullptr);
@@ -1112,7 +1112,7 @@ HWTEST_F(ScreenSceneConfigTest, ReadScrollableParam08, TestSize.Level1)
  * @tc.desc: ReadScrollableParam
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, ReadScrollableParam09, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, ReadScrollableParam09, TestSize.Level0)
 {
     xmlNodePtr currNode = xmlNewNode(nullptr, reinterpret_cast<const xmlChar*>("displayMode"));
     ASSERT_NE(currNode, nullptr);
@@ -1126,7 +1126,7 @@ HWTEST_F(ScreenSceneConfigTest, ReadScrollableParam09, TestSize.Level1)
  * @tc.desc: Test if ParseNodeConfig correctly calls ReadEnableConfigInfo when node name matches.
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, ParseNodeConfig01, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, ParseNodeConfig01, TestSize.Level0)
 {
     xmlNodePtr currNode = xmlNewNode(nullptr, reinterpret_cast<const xmlChar*>("IS_WATERFALL_DISPLAY"));
     ASSERT_NE(currNode, nullptr);
@@ -1139,7 +1139,7 @@ HWTEST_F(ScreenSceneConfigTest, ParseNodeConfig01, TestSize.Level1)
  * @tc.desc: Test if ParseNodeConfig correctly calls ReadIntNumbersConfigInfo when node name matches.
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, ParseNodeConfig02, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, ParseNodeConfig02, TestSize.Level0)
 {
     xmlNodePtr currNode = xmlNewNode(nullptr, reinterpret_cast<const xmlChar*>("DPI"));
     ASSERT_NE(currNode, nullptr);
@@ -1152,7 +1152,7 @@ HWTEST_F(ScreenSceneConfigTest, ParseNodeConfig02, TestSize.Level1)
  * @tc.desc: Test if ParseNodeConfig correctly calls ReadStringConfigInfo when node name matches.
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, ParseNodeConfig03, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, ParseNodeConfig03, TestSize.Level0)
 {
     xmlNodePtr currNode = xmlNewNode(nullptr, reinterpret_cast<const xmlChar*>("DEFAULT_DISPLAY_CUTOUT_PATH"));
     ASSERT_NE(currNode, nullptr);
@@ -1165,7 +1165,7 @@ HWTEST_F(ScreenSceneConfigTest, ParseNodeConfig03, TestSize.Level1)
  * @tc.desc: Test if ParseNodeConfig correctly calls ReadStringListConfigInfo when node name matches.
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, ParseNodeConfig04, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, ParseNodeConfig04, TestSize.Level0)
 {
     xmlNodePtr currNode = xmlNewNode(nullptr, reinterpret_cast<const xmlChar*>("HALL_SWITCH_APP"));
     ASSERT_NE(currNode, nullptr);
@@ -1178,7 +1178,7 @@ HWTEST_F(ScreenSceneConfigTest, ParseNodeConfig04, TestSize.Level1)
  * @tc.desc: Test if ParseNodeConfig correctly calls ReadPhysicalDisplayConfigInfo when node name matches.
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, ParseNodeConfig05, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, ParseNodeConfig05, TestSize.Level0)
 {
     xmlNodePtr currNode = xmlNewNode(nullptr, reinterpret_cast<const xmlChar*>("PHYSICAL_DISPLAY_RESOLUTION"));
     ASSERT_NE(currNode, nullptr);
@@ -1191,7 +1191,7 @@ HWTEST_F(ScreenSceneConfigTest, ParseNodeConfig05, TestSize.Level1)
  * @tc.desc: Test if ParseNodeConfig correctly calls ReadScrollableParam when node name matches.
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, ParseNodeConfig06, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, ParseNodeConfig06, TestSize.Level0)
 {
     xmlNodePtr currNode = xmlNewNode(nullptr, reinterpret_cast<const xmlChar*>("SCROLLABLE_PARAM"));
     ASSERT_NE(currNode, nullptr);
@@ -1204,7 +1204,7 @@ HWTEST_F(ScreenSceneConfigTest, ParseNodeConfig06, TestSize.Level1)
  * @tc.desc: Test if ParseNodeConfig logs a warning when node name does not match any known node.
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, ParseNodeConfig07, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, ParseNodeConfig07, TestSize.Level0)
 {
     xmlNodePtr currNode = xmlNewNode(nullptr, reinterpret_cast<const xmlChar*>("UNKNOWN_NODE"));
     ASSERT_NE(currNode, nullptr);
@@ -1217,7 +1217,7 @@ HWTEST_F(ScreenSceneConfigTest, ParseNodeConfig07, TestSize.Level1)
  * @tc.desc: Test GetOffScreenPPIThreshold when the array is not empty.
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, GetOffScreenPPIThreshold01, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, GetOffScreenPPIThreshold01, TestSize.Level0)
 {
     uint32_t result = ScreenSceneConfig::GetOffScreenPPIThreshold();
     EXPECT_EQ(result, 0);
@@ -1228,7 +1228,7 @@ HWTEST_F(ScreenSceneConfigTest, GetOffScreenPPIThreshold01, TestSize.Level1)
  * @tc.desc: Test GetOffScreenPPIThreshold when the array is empty.
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, GetOffScreenPPIThreshold02, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, GetOffScreenPPIThreshold02, TestSize.Level0)
 {
     ScreenSceneConfig::xmlNodeMap_.clear();
     uint32_t result = ScreenSceneConfig::GetOffScreenPPIThreshold();
@@ -1240,7 +1240,7 @@ HWTEST_F(ScreenSceneConfigTest, GetOffScreenPPIThreshold02, TestSize.Level1)
  * @tc.desc: IsSupportOffScreenRendering01
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, IsSupportOffScreenRendering01, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, IsSupportOffScreenRendering01, TestSize.Level0)
 {
     ScreenSceneConfig::enableConfig_["isSupportOffScreenRendering"] = true;
     bool res = ScreenSceneConfig::IsSupportOffScreenRendering();
@@ -1252,7 +1252,7 @@ HWTEST_F(ScreenSceneConfigTest, IsSupportOffScreenRendering01, TestSize.Level1)
  * @tc.desc: IsSupportOffScreenRendering02
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, IsSupportOffScreenRendering02, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, IsSupportOffScreenRendering02, TestSize.Level0)
 {
     ScreenSceneConfig::enableConfig_.erase("isSupportOffScreenRendering");
     bool res = ScreenSceneConfig::IsSupportOffScreenRendering();
@@ -1264,7 +1264,7 @@ HWTEST_F(ScreenSceneConfigTest, IsSupportOffScreenRendering02, TestSize.Level1)
  * @tc.desc: IsSupportDuringCall01
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, IsSupportDuringCall01, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, IsSupportDuringCall01, TestSize.Level0)
 {
     ScreenSceneConfig::enableConfig_["supportDuringCall"] = true;
     bool res = ScreenSceneConfig::IsSupportDuringCall();
@@ -1276,7 +1276,7 @@ HWTEST_F(ScreenSceneConfigTest, IsSupportDuringCall01, TestSize.Level1)
  * @tc.desc: IsSupportDuringCall02
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, IsSupportDuringCall02, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, IsSupportDuringCall02, TestSize.Level0)
 {
     ScreenSceneConfig::enableConfig_.erase("supportDuringCall");
     bool res = ScreenSceneConfig::IsSupportDuringCall();
@@ -1288,7 +1288,7 @@ HWTEST_F(ScreenSceneConfigTest, IsSupportDuringCall02, TestSize.Level1)
  * @tc.desc: GetNumberConfigValue
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, GetNumberConfigValue, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, GetNumberConfigValue, TestSize.Level0)
 {
     std::vector<int> test_config;
     test_config.push_back(10);
@@ -1302,7 +1302,7 @@ HWTEST_F(ScreenSceneConfigTest, GetNumberConfigValue, TestSize.Level1)
  * @tc.desc: GetNumberConfigValue_default
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, GetNumberConfigValue_default, TestSize.Level1)
+HWTEST_F(ScreenSceneConfigTest, GetNumberConfigValue_default, TestSize.Level0)
 {
     ScreenSceneConfig::intNumbersConfig_.erase("halfFoldedBuffer");
     uint32_t res = ScreenSceneConfig::GetNumberConfigValue("halfFoldedBuffer", 1);

@@ -93,7 +93,7 @@ namespace {
  * @tc.desc: test function : RegisterPostureCallback
  * @tc.type: FUNC
  */
-HWTEST_F(SecondaryFoldSensorManagerTest, RegisterPostureCallback01, TestSize.Level1)
+HWTEST_F(SecondaryFoldSensorManagerTest, RegisterPostureCallback01, TestSize.Level0)
 {
     ONLY_FOR_SECONDARY_DISPLAY_FOLD
     SecondaryFoldSensorManager::GetInstance().RegisterPostureCallback();
@@ -105,7 +105,7 @@ HWTEST_F(SecondaryFoldSensorManagerTest, RegisterPostureCallback01, TestSize.Lev
  * @tc.desc: test function : UnRegisterPostureCallback
  * @tc.type: FUNC
  */
-HWTEST_F(SecondaryFoldSensorManagerTest, UnRegisterPostureCallback01, TestSize.Level1)
+HWTEST_F(SecondaryFoldSensorManagerTest, UnRegisterPostureCallback01, TestSize.Level0)
 {
     ONLY_FOR_SECONDARY_DISPLAY_FOLD
     SecondaryFoldSensorManager::GetInstance().UnRegisterPostureCallback();
@@ -117,7 +117,7 @@ HWTEST_F(SecondaryFoldSensorManagerTest, UnRegisterPostureCallback01, TestSize.L
  * @tc.desc: test function : RegisterHallCallback
  * @tc.type: FUNC
  */
-HWTEST_F(SecondaryFoldSensorManagerTest, RegisterHallCallback01, TestSize.Level1)
+HWTEST_F(SecondaryFoldSensorManagerTest, RegisterHallCallback01, TestSize.Level0)
 {
     ONLY_FOR_SECONDARY_DISPLAY_FOLD
     SecondaryFoldSensorManager::GetInstance().RegisterHallCallback();
@@ -129,7 +129,7 @@ HWTEST_F(SecondaryFoldSensorManagerTest, RegisterHallCallback01, TestSize.Level1
  * @tc.desc: test function : UnRegisterHallCallback
  * @tc.type: FUNC
  */
-HWTEST_F(SecondaryFoldSensorManagerTest, UnRegisterHallCallback01, TestSize.Level1)
+HWTEST_F(SecondaryFoldSensorManagerTest, UnRegisterHallCallback01, TestSize.Level0)
 {
     ONLY_FOR_SECONDARY_DISPLAY_FOLD
     SecondaryFoldSensorManager::GetInstance().UnRegisterHallCallback();
@@ -157,7 +157,7 @@ static std::vector<float> HandlePostureData(float postureBc, float postureAb, fl
 * @tc.desc: test function : UnRegisterHallCallback
 * @tc.type: FUNC
 */
-HWTEST_F(SecondaryFoldSensorManagerTest, UnRegisterHallCallback02, TestSize.Level1)
+HWTEST_F(SecondaryFoldSensorManagerTest, UnRegisterHallCallback02, TestSize.Level0)
 {
     g_logMsg.clear();
     LOG_SetCallback(MyLogCallback);
@@ -181,7 +181,7 @@ HWTEST_F(SecondaryFoldSensorManagerTest, UnRegisterHallCallback02, TestSize.Leve
 * @tc.desc: test function : UnRegisterPostureCallback
 * @tc.type: FUNC
 */
-HWTEST_F(SecondaryFoldSensorManagerTest, UnRegisterPostureCallback03, TestSize.Level1)
+HWTEST_F(SecondaryFoldSensorManagerTest, UnRegisterPostureCallback03, TestSize.Level0)
 {
     g_logMsg.clear();
     LOG_SetCallback(MyLogCallback);
@@ -205,7 +205,7 @@ HWTEST_F(SecondaryFoldSensorManagerTest, UnRegisterPostureCallback03, TestSize.L
 * @tc.desc: test function : UnRegisterHallCallback
 * @tc.type: FUNC
 */
-HWTEST_F(SecondaryFoldSensorManagerTest, UnRegisterHallCallback03, TestSize.Level1)
+HWTEST_F(SecondaryFoldSensorManagerTest, UnRegisterHallCallback03, TestSize.Level0)
 {
     g_logMsg.clear();
     LOG_SetCallback(MyLogCallback);
@@ -229,7 +229,7 @@ HWTEST_F(SecondaryFoldSensorManagerTest, UnRegisterHallCallback03, TestSize.Leve
 * @tc.desc: test function : UnRegisterHallCallback
 * @tc.type: FUNC
 */
-HWTEST_F(SecondaryFoldSensorManagerTest, UnRegisterHallCallback04, TestSize.Level1)
+HWTEST_F(SecondaryFoldSensorManagerTest, UnRegisterHallCallback04, TestSize.Level0)
 {
     g_logMsg.clear();
     LOG_SetCallback(MyLogCallback);
@@ -253,7 +253,7 @@ HWTEST_F(SecondaryFoldSensorManagerTest, UnRegisterHallCallback04, TestSize.Leve
  * @tc.desc: test function : HandlePostureData
  * @tc.type: FUNC
  */
-HWTEST_F(SecondaryFoldSensorManagerTest, HandlePostureData01, TestSize.Level1)
+HWTEST_F(SecondaryFoldSensorManagerTest, HandlePostureData01, TestSize.Level0)
 {
     ONLY_FOR_SECONDARY_DISPLAY_FOLD
     OHOS::Rosen::SecondaryFoldSensorManager::GetInstance().HandlePostureData(nullptr);
@@ -269,7 +269,7 @@ HWTEST_F(SecondaryFoldSensorManagerTest, HandlePostureData01, TestSize.Level1)
  * @tc.desc: test function : HandlePostureData
  * @tc.type: FUNC
  */
-HWTEST_F(SecondaryFoldSensorManagerTest, HandlePostureData02, TestSize.Level1)
+HWTEST_F(SecondaryFoldSensorManagerTest, HandlePostureData02, TestSize.Level0)
 {
     ONLY_FOR_SECONDARY_DISPLAY_FOLD
     SensorEvent postureEvent = {
@@ -289,7 +289,7 @@ HWTEST_F(SecondaryFoldSensorManagerTest, HandlePostureData02, TestSize.Level1)
  * @tc.desc: test function : HandlePostureData
  * @tc.type: FUNC
  */
-HWTEST_F(SecondaryFoldSensorManagerTest, HandlePostureData03, TestSize.Level1)
+HWTEST_F(SecondaryFoldSensorManagerTest, HandlePostureData03, TestSize.Level0)
 {
     ONLY_FOR_SECONDARY_DISPLAY_FOLD
     float postureBc = 181.0F;
@@ -307,7 +307,7 @@ HWTEST_F(SecondaryFoldSensorManagerTest, HandlePostureData03, TestSize.Level1)
  * @tc.desc: test function : HandlePostureData
  * @tc.type: FUNC
  */
-HWTEST_F(SecondaryFoldSensorManagerTest, HandlePostureData04, TestSize.Level1)
+HWTEST_F(SecondaryFoldSensorManagerTest, HandlePostureData04, TestSize.Level0)
 {
     ONLY_FOR_SECONDARY_DISPLAY_FOLD
     std::vector<float> postures = HandlePostureData(CORRECT_POSTURE_BC, CORRECT_POSTURE_AB, CORRECT_POSTURE_AB_ANTI);
@@ -338,7 +338,7 @@ static std::vector<uint16_t> HandleHallDataExt(uint16_t hallBc, uint16_t hallAb)
  * @tc.desc: test function : HandleHallDataExt
  * @tc.type: FUNC
  */
-HWTEST_F(SecondaryFoldSensorManagerTest, HandleHallDataExt01, TestSize.Level1)
+HWTEST_F(SecondaryFoldSensorManagerTest, HandleHallDataExt01, TestSize.Level0)
 {
     ONLY_FOR_SECONDARY_DISPLAY_FOLD
     OHOS::Rosen::SecondaryFoldSensorManager::GetInstance().HandleHallDataExt(nullptr);
@@ -353,7 +353,7 @@ HWTEST_F(SecondaryFoldSensorManagerTest, HandleHallDataExt01, TestSize.Level1)
  * @tc.desc: test function : HandleHallDataExt
  * @tc.type: FUNC
  */
-HWTEST_F(SecondaryFoldSensorManagerTest, HandleHallDataExt02, TestSize.Level1)
+HWTEST_F(SecondaryFoldSensorManagerTest, HandleHallDataExt02, TestSize.Level0)
 {
     ONLY_FOR_SECONDARY_DISPLAY_FOLD
     SensorEvent hallEvent = {
@@ -372,7 +372,7 @@ HWTEST_F(SecondaryFoldSensorManagerTest, HandleHallDataExt02, TestSize.Level1)
  * @tc.desc: test function : HandleHallDataExt
  * @tc.type: FUNC
  */
-HWTEST_F(SecondaryFoldSensorManagerTest, HandleHallDataExt03, TestSize.Level1)
+HWTEST_F(SecondaryFoldSensorManagerTest, HandleHallDataExt03, TestSize.Level0)
 {
     ONLY_FOR_SECONDARY_DISPLAY_FOLD
     uint16_t hallBc = 2;
@@ -388,7 +388,7 @@ HWTEST_F(SecondaryFoldSensorManagerTest, HandleHallDataExt03, TestSize.Level1)
  * @tc.desc: test function : HandleHallDataExt
  * @tc.type: FUNC
  */
-HWTEST_F(SecondaryFoldSensorManagerTest, HandleHallDataExt04, TestSize.Level1)
+HWTEST_F(SecondaryFoldSensorManagerTest, HandleHallDataExt04, TestSize.Level0)
 {
     ONLY_FOR_SECONDARY_DISPLAY_FOLD
     std::vector<uint16_t> halls = HandleHallDataExt(CORRECT_HALL_BC, CORRECT_HALL_AB);

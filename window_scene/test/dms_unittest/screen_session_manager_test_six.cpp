@@ -124,7 +124,7 @@ namespace {
  * @tc.desc: GetIsCurrentInUseById02
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, GetIsCurrentInUseById02, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, GetIsCurrentInUseById02, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -143,7 +143,7 @@ HWTEST_F(ScreenSessionManagerTest, GetIsCurrentInUseById02, Function | SmallTest
  * @tc.desc: GetIsCurrentInUseById03
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, GetIsCurrentInUseById03, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, GetIsCurrentInUseById03, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -162,7 +162,7 @@ HWTEST_F(ScreenSessionManagerTest, GetIsCurrentInUseById03, Function | SmallTest
  * @tc.desc: ReportHandleScreenEvent01
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, ReportHandleScreenEvent01, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, ReportHandleScreenEvent01, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -176,7 +176,7 @@ HWTEST_F(ScreenSessionManagerTest, ReportHandleScreenEvent01, Function | SmallTe
  * @tc.desc: ReportHandleScreenEvent02
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, ReportHandleScreenEvent02, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, ReportHandleScreenEvent02, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -190,7 +190,7 @@ HWTEST_F(ScreenSessionManagerTest, ReportHandleScreenEvent02, Function | SmallTe
  * @tc.desc: RegisterSettingWireCastObserver01
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, RegisterSettingWireCastObserver01, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, RegisterSettingWireCastObserver01, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -204,7 +204,7 @@ HWTEST_F(ScreenSessionManagerTest, RegisterSettingWireCastObserver01, Function |
  * @tc.desc: UnregisterSettingWireCastObserver01
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, UnregisterSettingWireCastObserver01, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, UnregisterSettingWireCastObserver01, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -221,7 +221,7 @@ HWTEST_F(ScreenSessionManagerTest, UnregisterSettingWireCastObserver01, Function
  * @tc.desc: UnregisterSettingWireCastObserver02
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, UnregisterSettingWireCastObserver02, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, UnregisterSettingWireCastObserver02, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -240,7 +240,7 @@ HWTEST_F(ScreenSessionManagerTest, UnregisterSettingWireCastObserver02, Function
  * @tc.desc: UnregisterSettingWireCastObserver03
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, UnregisterSettingWireCastObserver03, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, UnregisterSettingWireCastObserver03, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -259,7 +259,7 @@ HWTEST_F(ScreenSessionManagerTest, UnregisterSettingWireCastObserver03, Function
  * @tc.desc: IsPhysicalScreenAndInUse01
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, IsPhysicalScreenAndInUse01, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, IsPhysicalScreenAndInUse01, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -279,7 +279,7 @@ HWTEST_F(ScreenSessionManagerTest, IsPhysicalScreenAndInUse01, Function | SmallT
  * @tc.desc: IsPhysicalScreenAndInUse02
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, IsPhysicalScreenAndInUse02, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, IsPhysicalScreenAndInUse02, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -299,7 +299,7 @@ HWTEST_F(ScreenSessionManagerTest, IsPhysicalScreenAndInUse02, Function | SmallT
  * @tc.desc: IsPhysicalScreenAndInUse03
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, IsPhysicalScreenAndInUse03, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, IsPhysicalScreenAndInUse03, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -319,7 +319,7 @@ HWTEST_F(ScreenSessionManagerTest, IsPhysicalScreenAndInUse03, Function | SmallT
  * @tc.desc: IsPhysicalScreenAndInUse04
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, IsPhysicalScreenAndInUse04, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, IsPhysicalScreenAndInUse04, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -339,7 +339,7 @@ HWTEST_F(ScreenSessionManagerTest, IsPhysicalScreenAndInUse04, Function | SmallT
  * @tc.desc: IsPhysicalScreenAndInUse05
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, IsPhysicalScreenAndInUse05, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, IsPhysicalScreenAndInUse05, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -354,7 +354,7 @@ HWTEST_F(ScreenSessionManagerTest, IsPhysicalScreenAndInUse05, Function | SmallT
  * @tc.desc: HookDisplayInfo by uid01
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, HookDisplayInfoByUid01, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, HookDisplayInfoByUid01, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -371,7 +371,7 @@ HWTEST_F(ScreenSessionManagerTest, HookDisplayInfoByUid01, Function | SmallTest 
  * @tc.desc: GetDisplayInfoById01
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, GetDisplayInfoById01, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, GetDisplayInfoById01, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -389,7 +389,7 @@ HWTEST_F(ScreenSessionManagerTest, GetDisplayInfoById01, Function | SmallTest | 
  * @tc.desc: GetVisibleAreaDisplayInfoById01
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, GetVisibleAreaDisplayInfoById01, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, GetVisibleAreaDisplayInfoById01, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -407,7 +407,7 @@ HWTEST_F(ScreenSessionManagerTest, GetVisibleAreaDisplayInfoById01, Function | S
  * @tc.desc: GetVisibleAreaDisplayInfoById02
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, GetVisibleAreaDisplayInfoById02, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, GetVisibleAreaDisplayInfoById02, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -425,7 +425,7 @@ HWTEST_F(ScreenSessionManagerTest, GetVisibleAreaDisplayInfoById02, Function | S
  * @tc.desc: GetDisplayInfoByScreen01
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, GetDisplayInfoByScreen01, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, GetDisplayInfoByScreen01, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -443,7 +443,7 @@ HWTEST_F(ScreenSessionManagerTest, GetDisplayInfoByScreen01, Function | SmallTes
  * @tc.desc: GetDisplayInfoByScreen02
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, GetDisplayInfoByScreen02, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, GetDisplayInfoByScreen02, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -461,7 +461,7 @@ HWTEST_F(ScreenSessionManagerTest, GetDisplayInfoByScreen02, Function | SmallTes
  * @tc.desc: GetFakeDisplayId01
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, GetFakeDisplayId01, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, GetFakeDisplayId01, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -482,7 +482,7 @@ HWTEST_F(ScreenSessionManagerTest, GetFakeDisplayId01, Function | SmallTest | Le
  * @tc.desc: GetFakeDisplayId02
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, GetFakeDisplayId02, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, GetFakeDisplayId02, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -503,7 +503,7 @@ HWTEST_F(ScreenSessionManagerTest, GetFakeDisplayId02, Function | SmallTest | Le
  * @tc.desc: CalculateXYPosition01
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, CalculateXYPosition01, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, CalculateXYPosition01, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -520,7 +520,7 @@ HWTEST_F(ScreenSessionManagerTest, CalculateXYPosition01, Function | SmallTest |
  * @tc.desc: CalculateXYPosition02
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, CalculateXYPosition02, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, CalculateXYPosition02, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -539,7 +539,7 @@ HWTEST_F(ScreenSessionManagerTest, CalculateXYPosition02, Function | SmallTest |
  * @tc.desc: CalculateXYPosition03
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, CalculateXYPosition03, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, CalculateXYPosition03, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -565,7 +565,7 @@ HWTEST_F(ScreenSessionManagerTest, CalculateXYPosition03, Function | SmallTest |
  * @tc.desc: NotifyAndPublishEvent01
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, NotifyAndPublishEvent01, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, NotifyAndPublishEvent01, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -582,7 +582,7 @@ HWTEST_F(ScreenSessionManagerTest, NotifyAndPublishEvent01, Function | SmallTest
  * @tc.desc: NotifyAndPublishEvent02
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, NotifyAndPublishEvent02, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, NotifyAndPublishEvent02, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -599,7 +599,7 @@ HWTEST_F(ScreenSessionManagerTest, NotifyAndPublishEvent02, Function | SmallTest
  * @tc.desc: NotifyAndPublishEvent03
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, NotifyAndPublishEvent03, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, NotifyAndPublishEvent03, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -616,7 +616,7 @@ HWTEST_F(ScreenSessionManagerTest, NotifyAndPublishEvent03, Function | SmallTest
  * @tc.desc: UpdateScreenDirectionInfo01
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, UpdateScreenDirectionInfo01, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, UpdateScreenDirectionInfo01, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -641,7 +641,7 @@ HWTEST_F(ScreenSessionManagerTest, UpdateScreenDirectionInfo01, Function | Small
  * @tc.desc: UpdateScreenDirectionInfo02
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, UpdateScreenDirectionInfo02, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, UpdateScreenDirectionInfo02, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -666,7 +666,7 @@ HWTEST_F(ScreenSessionManagerTest, UpdateScreenDirectionInfo02, Function | Small
  * @tc.desc: UpdateScreenDirectionInfo03
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, UpdateScreenDirectionInfo03, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, UpdateScreenDirectionInfo03, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -691,7 +691,7 @@ HWTEST_F(ScreenSessionManagerTest, UpdateScreenDirectionInfo03, Function | Small
  * @tc.desc: GetRSDisplayNodeByScreenId01
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, GetRSDisplayNodeByScreenId01, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, GetRSDisplayNodeByScreenId01, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -709,7 +709,7 @@ HWTEST_F(ScreenSessionManagerTest, GetRSDisplayNodeByScreenId01, Function | Smal
  * @tc.desc: GetRSDisplayNodeByScreenId02
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, GetRSDisplayNodeByScreenId02, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, GetRSDisplayNodeByScreenId02, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -728,7 +728,7 @@ HWTEST_F(ScreenSessionManagerTest, GetRSDisplayNodeByScreenId02, Function | Smal
  * @tc.desc: OnScreenConnect
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, OnScreenConnect, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, OnScreenConnect, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -742,7 +742,7 @@ HWTEST_F(ScreenSessionManagerTest, OnScreenConnect, Function | SmallTest | Level
  * @tc.desc: TransferPropertyChangeTypeToString05
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, TransferPropertyChangeTypeToString05, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, TransferPropertyChangeTypeToString05, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -757,7 +757,7 @@ HWTEST_F(ScreenSessionManagerTest, TransferPropertyChangeTypeToString05, Functio
  * @tc.desc: TransferPropertyChangeTypeToString06
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, TransferPropertyChangeTypeToString06, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, TransferPropertyChangeTypeToString06, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -772,7 +772,7 @@ HWTEST_F(ScreenSessionManagerTest, TransferPropertyChangeTypeToString06, Functio
  * @tc.desc: UpdateDisplayScaleState01
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, UpdateDisplayScaleState01, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, UpdateDisplayScaleState01, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -789,7 +789,7 @@ HWTEST_F(ScreenSessionManagerTest, UpdateDisplayScaleState01, Function | SmallTe
  * @tc.desc: UpdateDisplayScaleState02
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, UpdateDisplayScaleState02, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, UpdateDisplayScaleState02, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -813,7 +813,7 @@ HWTEST_F(ScreenSessionManagerTest, UpdateDisplayScaleState02, Function | SmallTe
  * @tc.desc: SetDisplayScaleInner
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, SetDisplayScaleInner, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, SetDisplayScaleInner, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -834,7 +834,7 @@ HWTEST_F(ScreenSessionManagerTest, SetDisplayScaleInner, Function | SmallTest | 
  * @tc.desc: CalcDisplayNodeTranslateOnFoldableRotation01
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnFoldableRotation01, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnFoldableRotation01, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -858,7 +858,7 @@ HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnFoldableRotation01,
  * @tc.desc: CalcDisplayNodeTranslateOnFoldableRotation02
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnFoldableRotation02, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnFoldableRotation02, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -883,7 +883,7 @@ HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnFoldableRotation02,
  * @tc.desc: CalcDisplayNodeTranslateOnFoldableRotation03
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnFoldableRotation03, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnFoldableRotation03, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -908,7 +908,7 @@ HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnFoldableRotation03,
  * @tc.desc: CalcDisplayNodeTranslateOnFoldableRotation04
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnFoldableRotation04, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnFoldableRotation04, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -933,7 +933,7 @@ HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnFoldableRotation04,
  * @tc.desc: CalcDisplayNodeTranslateOnFoldableRotation05
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnFoldableRotation05, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnFoldableRotation05, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -958,7 +958,7 @@ HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnFoldableRotation05,
  * @tc.desc: CalcDisplayNodeTranslateOnPocketFoldRotation01
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnPocketFoldRotation01, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnPocketFoldRotation01, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -982,7 +982,7 @@ HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnPocketFoldRotation0
  * @tc.desc: CalcDisplayNodeTranslateOnPocketFoldRotation02
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnPocketFoldRotation02, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnPocketFoldRotation02, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -1007,7 +1007,7 @@ HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnPocketFoldRotation0
  * @tc.desc: CalcDisplayNodeTranslateOnPocketFoldRotation03
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnPocketFoldRotation03, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnPocketFoldRotation03, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -1032,7 +1032,7 @@ HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnPocketFoldRotation0
  * @tc.desc: CalcDisplayNodeTranslateOnPocketFoldRotation04
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnPocketFoldRotation04, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnPocketFoldRotation04, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -1057,7 +1057,7 @@ HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnPocketFoldRotation0
  * @tc.desc: CalcDisplayNodeTranslateOnPocketFoldRotation05
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnPocketFoldRotation05, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnPocketFoldRotation05, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -1082,7 +1082,7 @@ HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnPocketFoldRotation0
  * @tc.desc: CalcDisplayNodeTranslateOnRotation01
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnRotation01, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnRotation01, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -1106,7 +1106,7 @@ HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnRotation01, Functio
  * @tc.desc: CalcDisplayNodeTranslateOnRotation02
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnRotation02, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnRotation02, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);
@@ -1131,7 +1131,7 @@ HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnRotation02, Functio
  * @tc.desc: CalcDisplayNodeTranslateOnRotation03
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnRotation03, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, CalcDisplayNodeTranslateOnRotation03, Function | SmallTest | Level0)
 {
     ScreenSessionManager* ssm = new ScreenSessionManager();
     ASSERT_NE(ssm, nullptr);

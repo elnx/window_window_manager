@@ -68,7 +68,7 @@ namespace {
  * @tc.desc: HandleSensorChange
  * @tc.type: FUNC
  */
-HWTEST_F(SensorFoldStateManagerTest, HandleSensorChange, TestSize.Level1)
+HWTEST_F(SensorFoldStateManagerTest, HandleSensorChange, TestSize.Level0)
 {
     g_errLog.clear();
     LOG_SetCallback(MyLogCallback);
@@ -93,7 +93,7 @@ HWTEST_F(SensorFoldStateManagerTest, HandleSensorChange, TestSize.Level1)
  * @tc.desc: HandleSensorChange1
  * @tc.type: FUNC
  */
-HWTEST_F(SensorFoldStateManagerTest, HandleSensorChange1, TestSize.Level1)
+HWTEST_F(SensorFoldStateManagerTest, HandleSensorChange1, TestSize.Level0)
 {
     g_errLog.clear();
     LOG_SetCallback(MyLogCallback);
@@ -114,7 +114,7 @@ HWTEST_F(SensorFoldStateManagerTest, HandleSensorChange1, TestSize.Level1)
  * @tc.desc: HandleSensorChange2
  * @tc.type: FUNC
  */
-HWTEST_F(SensorFoldStateManagerTest, HandleSensorChange2, TestSize.Level1)
+HWTEST_F(SensorFoldStateManagerTest, HandleSensorChange2, TestSize.Level0)
 {
     g_errLog.clear();
     LOG_SetCallback(MyLogCallback);
@@ -135,7 +135,7 @@ HWTEST_F(SensorFoldStateManagerTest, HandleSensorChange2, TestSize.Level1)
  * @tc.desc: HandleSensorChange3
  * @tc.type: FUNC
  */
-HWTEST_F(SensorFoldStateManagerTest, HandleSensorChange3, TestSize.Level1)
+HWTEST_F(SensorFoldStateManagerTest, HandleSensorChange3, TestSize.Level0)
 {
     g_errLog.clear();
     LOG_SetCallback(MyLogCallback);
@@ -156,7 +156,7 @@ HWTEST_F(SensorFoldStateManagerTest, HandleSensorChange3, TestSize.Level1)
  * @tc.desc: ReportNotifyFoldStatusChange
  * @tc.type: FUNC
  */
-HWTEST_F(SensorFoldStateManagerTest, ReportNotifyFoldStatusChange, TestSize.Level1)
+HWTEST_F(SensorFoldStateManagerTest, ReportNotifyFoldStatusChange, TestSize.Level0)
 {
     SensorFoldStateManager mgr = SensorFoldStateManager();
     int32_t currentStatus = 0;
@@ -171,7 +171,7 @@ HWTEST_F(SensorFoldStateManagerTest, ReportNotifyFoldStatusChange, TestSize.Leve
  * @tc.desc: ClearState
  * @tc.type: FUNC
  */
-HWTEST_F(SensorFoldStateManagerTest, ClearState, TestSize.Level1)
+HWTEST_F(SensorFoldStateManagerTest, ClearState, TestSize.Level0)
 {
     SensorFoldStateManager mgr = SensorFoldStateManager();
     sptr<FoldScreenPolicy> foldScreenPolicy = new FoldScreenPolicy();
@@ -184,7 +184,7 @@ HWTEST_F(SensorFoldStateManagerTest, ClearState, TestSize.Level1)
  * @tc.desc: NotifyReportFoldStatusToScb
  * @tc.type: FUNC
  */
-HWTEST_F(SensorFoldStateManagerTest, NotifyReportFoldStatusToScb, TestSize.Level1)
+HWTEST_F(SensorFoldStateManagerTest, NotifyReportFoldStatusToScb, TestSize.Level0)
 {
     SensorFoldStateManager mgr = SensorFoldStateManager();
     FoldStatus currentStatus = FoldStatus::UNKNOWN;
@@ -199,7 +199,7 @@ HWTEST_F(SensorFoldStateManagerTest, NotifyReportFoldStatusToScb, TestSize.Level
  * @tc.desc: IsTentMode
  * @tc.type: FUNC
  */
-HWTEST_F(SensorFoldStateManagerTest, IsTentMode, TestSize.Level1)
+HWTEST_F(SensorFoldStateManagerTest, IsTentMode, TestSize.Level0)
 {
     SensorFoldStateManager mgr = SensorFoldStateManager();
     mgr.tentModeType_ = 1;
@@ -212,7 +212,7 @@ HWTEST_F(SensorFoldStateManagerTest, IsTentMode, TestSize.Level1)
  * @tc.desc: SetTentMode
  * @tc.type: FUNC
  */
-HWTEST_F(SensorFoldStateManagerTest, SetTentMode, TestSize.Level1)
+HWTEST_F(SensorFoldStateManagerTest, SetTentMode, TestSize.Level0)
 {
     SensorFoldStateManager mgr = SensorFoldStateManager();
     mgr.tentModeType_ = 0;

@@ -69,7 +69,7 @@ namespace {
  * @tc.desc: InitPublishEvents
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionPublishTest, InitPublishEvents, TestSize.Level1)
+HWTEST_F(ScreenSessionPublishTest, InitPublishEvents, TestSize.Level0)
 {
     auto screenSessionPublish = ScreenSessionPublish::GetInstance();
     screenSessionPublish.InitPublishEvents();
@@ -90,7 +90,7 @@ HWTEST_F(ScreenSessionPublishTest, InitPublishEvents, TestSize.Level1)
  * @tc.desc: PublishEvents
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionPublishTest, PublishEvents, TestSize.Level1)
+HWTEST_F(ScreenSessionPublishTest, PublishEvents, TestSize.Level0)
 {
     auto screenSessionPublish = ScreenSessionPublish::GetInstance();
     EventFwk::CommonEventData eventData;
@@ -112,7 +112,7 @@ HWTEST_F(ScreenSessionPublishTest, PublishEvents, TestSize.Level1)
  * @tc.desc: PublishCastPluggedEvent
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionPublishTest, PublishCastPluggedEvent, TestSize.Level1)
+HWTEST_F(ScreenSessionPublishTest, PublishCastPluggedEvent, TestSize.Level0)
 {
     auto screenSessionPublish = ScreenSessionPublish::GetInstance();
     bool isEnable = false;
@@ -131,7 +131,7 @@ HWTEST_F(ScreenSessionPublishTest, PublishCastPluggedEvent, TestSize.Level1)
  * @tc.desc: PublishDisplayRotationEvent
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionPublishTest, PublishDisplayRotationEvent, TestSize.Level1)
+HWTEST_F(ScreenSessionPublishTest, PublishDisplayRotationEvent, TestSize.Level0)
 {
     auto screenSessionPublish = ScreenSessionPublish::GetInstance();
     screenSessionPublish.cesWantMap_.clear();
@@ -152,7 +152,7 @@ HWTEST_F(ScreenSessionPublishTest, PublishDisplayRotationEvent, TestSize.Level1)
  * @tc.desc: PublishSmartNotificationEvent
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionPublishTest, PublishSmartNotificationEvent, TestSize.Level1)
+HWTEST_F(ScreenSessionPublishTest, PublishSmartNotificationEvent, TestSize.Level0)
 {
     auto screenSessionPublish = ScreenSessionPublish::GetInstance();
     screenSessionPublish.cesWantMap_.clear();
@@ -171,7 +171,7 @@ HWTEST_F(ScreenSessionPublishTest, PublishSmartNotificationEvent, TestSize.Level
  * @tc.desc: RegisterLowTempSubscriber
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionPublishTest, RegisterLowTempSubscriber, TestSize.Level1)
+HWTEST_F(ScreenSessionPublishTest, RegisterLowTempSubscriber, TestSize.Level0)
 {
     auto screenSessionPublish = ScreenSessionPublish::GetInstance();
     screenSessionPublish.subscriber_ = nullptr;
@@ -184,7 +184,7 @@ HWTEST_F(ScreenSessionPublishTest, RegisterLowTempSubscriber, TestSize.Level1)
  * @tc.desc: UnRegisterLowTempSubscriber
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionPublishTest, UnRegisterLowTempSubscriber, TestSize.Level1)
+HWTEST_F(ScreenSessionPublishTest, UnRegisterLowTempSubscriber, TestSize.Level0)
 {
     auto screenSessionPublish = ScreenSessionPublish::GetInstance();
     screenSessionPublish.RegisterLowTempSubscriber();
@@ -198,7 +198,7 @@ HWTEST_F(ScreenSessionPublishTest, UnRegisterLowTempSubscriber, TestSize.Level1)
  * @tc.desc: RegisterUserSwitchedSubscriber
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionPublishTest, RegisterUserSwitchedSubscriber, TestSize.Level1)
+HWTEST_F(ScreenSessionPublishTest, RegisterUserSwitchedSubscriber, TestSize.Level0)
 {
     auto screenSessionPublish = ScreenSessionPublish::GetInstance();
     screenSessionPublish.userSwitchedSubscriber_ = nullptr;
@@ -211,7 +211,7 @@ HWTEST_F(ScreenSessionPublishTest, RegisterUserSwitchedSubscriber, TestSize.Leve
  * @tc.desc: UnRegisterUserSwitchedSubscriber
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionPublishTest, UnRegisterUserSwitchedSubscriber, TestSize.Level1)
+HWTEST_F(ScreenSessionPublishTest, UnRegisterUserSwitchedSubscriber, TestSize.Level0)
 {
     auto screenSessionPublish = ScreenSessionPublish::GetInstance();
     screenSessionPublish.RegisterUserSwitchedSubscriber();

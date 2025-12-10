@@ -77,7 +77,7 @@ namespace {
  * @tc.desc: test function : ANGLE_CHANGE_EXPANDED
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange01, TestSize.Level1)
+HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange01, TestSize.Level0)
 {
     ONLY_FOR_SUPERFOLD_DISPLAY_DEVICE
     SuperFoldStatusChangeEvents events = SuperFoldStatusChangeEvents::ANGLE_CHANGE_EXPANDED;
@@ -99,7 +99,7 @@ HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange01, TestSize.Leve
  * @tc.desc: test function : ANGLE_CHANGE_HALF_FOLDED
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange02, TestSize.Level1)
+HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange02, TestSize.Level0)
 {
     ONLY_FOR_SUPERFOLD_DISPLAY_DEVICE
     SuperFoldStatusChangeEvents events = SuperFoldStatusChangeEvents::ANGLE_CHANGE_HALF_FOLDED;
@@ -121,7 +121,7 @@ HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange02, TestSize.Leve
  * @tc.desc: test function : ANGLE_CHANGE_HALF_FOLDED
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange03, TestSize.Level1)
+HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange03, TestSize.Level0)
 {
     ONLY_FOR_SUPERFOLD_DISPLAY_DEVICE
     SuperFoldStatusChangeEvents events = SuperFoldStatusChangeEvents::ANGLE_CHANGE_HALF_FOLDED;
@@ -143,7 +143,7 @@ HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange03, TestSize.Leve
  * @tc.desc: test function : ANGLE_CHANGE_FOLDED
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange04, TestSize.Level1)
+HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange04, TestSize.Level0)
 {
     ONLY_FOR_SUPERFOLD_DISPLAY_DEVICE
     SuperFoldStatusChangeEvents events = SuperFoldStatusChangeEvents::ANGLE_CHANGE_FOLDED;
@@ -165,7 +165,7 @@ HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange04, TestSize.Leve
  * @tc.desc: test function : KEYBOARD_ON
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange05, TestSize.Level1)
+HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange05, TestSize.Level0)
 {
     ONLY_FOR_SUPERFOLD_DISPLAY_DEVICE
     SuperFoldStatusChangeEvents events = SuperFoldStatusChangeEvents::KEYBOARD_ON;
@@ -187,7 +187,7 @@ HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange05, TestSize.Leve
  * @tc.desc: test function : KEYBOARD_ON
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange06, TestSize.Level1)
+HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange06, TestSize.Level0)
 {
     ONLY_FOR_SUPERFOLD_DISPLAY_DEVICE
     SuperFoldStatusChangeEvents events = SuperFoldStatusChangeEvents::KEYBOARD_ON;
@@ -211,7 +211,7 @@ HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange06, TestSize.Leve
  * @tc.desc: test function : KEYBOARD_OFF
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange07, TestSize.Level1)
+HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange07, TestSize.Level0)
 {
     ONLY_FOR_SUPERFOLD_DISPLAY_DEVICE
     SuperFoldStatusChangeEvents events = SuperFoldStatusChangeEvents::KEYBOARD_OFF;
@@ -233,7 +233,7 @@ HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange07, TestSize.Leve
  * @tc.desc: test function : SYSTEM_KEYBOARD_ON
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange08, Function | SmallTest | Level1)
+HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange08, Function | SmallTest | Level0)
 {
     ONLY_FOR_SUPERFOLD_DISPLAY_DEVICE
     SuperFoldStatusChangeEvents events = SuperFoldStatusChangeEvents::SYSTEM_KEYBOARD_ON;
@@ -255,7 +255,7 @@ HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange08, Function | Sm
  * @tc.desc: test function : SYSTEM_KEYBOARD_OFF
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange09, Function | SmallTest | Level1)
+HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange09, Function | SmallTest | Level0)
 {
     ONLY_FOR_SUPERFOLD_DISPLAY_DEVICE
     SuperFoldStatusChangeEvents events = SuperFoldStatusChangeEvents::SYSTEM_KEYBOARD_OFF;
@@ -277,7 +277,7 @@ HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange09, Function | Sm
  * @tc.desc: test function : EXPANDED
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldStateManagerTest, MatchSuperFoldStatusToFoldStatus01, TestSize.Level1)
+HWTEST_F(SuperFoldStateManagerTest, MatchSuperFoldStatusToFoldStatus01, TestSize.Level0)
 {
     ONLY_FOR_SUPERFOLD_DISPLAY_DEVICE
     SuperFoldStatus superFoldStatus = SuperFoldStatus::EXPANDED;
@@ -297,7 +297,7 @@ HWTEST_F(SuperFoldStateManagerTest, MatchSuperFoldStatusToFoldStatus01, TestSize
  * @tc.desc: test function : HALF_FOLDED
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldStateManagerTest, MatchSuperFoldStatusToFoldStatus02, TestSize.Level1)
+HWTEST_F(SuperFoldStateManagerTest, MatchSuperFoldStatusToFoldStatus02, TestSize.Level0)
 {
     ONLY_FOR_SUPERFOLD_DISPLAY_DEVICE
     SuperFoldStatus superFoldStatus = SuperFoldStatus::HALF_FOLDED;
@@ -317,7 +317,7 @@ HWTEST_F(SuperFoldStateManagerTest, MatchSuperFoldStatusToFoldStatus02, TestSize
  * @tc.desc: test function : FOLDED
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldStateManagerTest, MatchSuperFoldStatusToFoldStatus03, TestSize.Level1)
+HWTEST_F(SuperFoldStateManagerTest, MatchSuperFoldStatusToFoldStatus03, TestSize.Level0)
 {
     ONLY_FOR_SUPERFOLD_DISPLAY_DEVICE
     SuperFoldStatus superFoldStatus = SuperFoldStatus::FOLDED;
@@ -337,7 +337,7 @@ HWTEST_F(SuperFoldStateManagerTest, MatchSuperFoldStatusToFoldStatus03, TestSize
  * @tc.desc: test function : KEYBOARD
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldStateManagerTest, MatchSuperFoldStatusToFoldStatus04, TestSize.Level1)
+HWTEST_F(SuperFoldStateManagerTest, MatchSuperFoldStatusToFoldStatus04, TestSize.Level0)
 {
     ONLY_FOR_SUPERFOLD_DISPLAY_DEVICE
     SuperFoldStatus superFoldStatus = SuperFoldStatus::KEYBOARD;
@@ -357,7 +357,7 @@ HWTEST_F(SuperFoldStateManagerTest, MatchSuperFoldStatusToFoldStatus04, TestSize
  * @tc.desc: test function : UNKNOWN
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldStateManagerTest, MatchSuperFoldStatusToFoldStatus05, TestSize.Level1)
+HWTEST_F(SuperFoldStateManagerTest, MatchSuperFoldStatusToFoldStatus05, TestSize.Level0)
 {
     ONLY_FOR_SUPERFOLD_DISPLAY_DEVICE
     SuperFoldStatus superFoldStatus = SuperFoldStatus::UNKNOWN;
@@ -377,7 +377,7 @@ HWTEST_F(SuperFoldStateManagerTest, MatchSuperFoldStatusToFoldStatus05, TestSize
  * @tc.desc: SetSystemKeyboardStatus with true as parameter
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldStateManagerTest, SetSystemKeyboardStatus01, Function | SmallTest | Level1)
+HWTEST_F(SuperFoldStateManagerTest, SetSystemKeyboardStatus01, Function | SmallTest | Level0)
 {
     ONLY_FOR_SUPERFOLD_DISPLAY_DEVICE
     SuperFoldStateManager::GetInstance().SetCurrentStatus(SuperFoldStatus::HALF_FOLDED);
@@ -398,7 +398,7 @@ HWTEST_F(SuperFoldStateManagerTest, SetSystemKeyboardStatus01, Function | SmallT
  * @tc.desc: SetSystemKeyboardStatus with false as parameter
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldStateManagerTest, SetSystemKeyboardStatus02, Function | SmallTest | Level1)
+HWTEST_F(SuperFoldStateManagerTest, SetSystemKeyboardStatus02, Function | SmallTest | Level0)
 {
     ONLY_FOR_SUPERFOLD_DISPLAY_DEVICE
     SuperFoldStateManager::GetInstance().SetCurrentStatus(SuperFoldStatus::HALF_FOLDED);
@@ -419,7 +419,7 @@ HWTEST_F(SuperFoldStateManagerTest, SetSystemKeyboardStatus02, Function | SmallT
  * @tc.desc: Test GetCurrentStatus function when isHalfScreen_ is false.
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldStateManagerTest, GetCurrentStatus_ShouldReturnKeyboard_WhenHalfScreenIsFalse, TestSize.Level1)
+HWTEST_F(SuperFoldStateManagerTest, GetCurrentStatus_ShouldReturnKeyboard_WhenHalfScreenIsFalse, TestSize.Level0)
 {
     SuperFoldStateManager superFoldStateManager = SuperFoldStateManager();
     superFoldStateManager.SetCurrentStatus(SuperFoldStatus::UNKNOWN);
@@ -435,7 +435,7 @@ HWTEST_F(SuperFoldStateManagerTest, GetCurrentStatus_ShouldReturnKeyboard_WhenHa
 * @tc.desc  : GetFoldCreaseHeight
 * @tc.type: FUNC
 */
-HWTEST_F(SuperFoldStateManagerTest, GetFoldCreaseHeight, TestSize.Level1)
+HWTEST_F(SuperFoldStateManagerTest, GetFoldCreaseHeight, TestSize.Level0)
 {
     SuperFoldStateManager superFoldStateManager = SuperFoldStateManager();
     const uint32_t DEFAULT_FOLD_REGION_HEIGHT = 82;
@@ -459,7 +459,7 @@ HWTEST_F(SuperFoldStateManagerTest, GetFoldCreaseHeight, TestSize.Level1)
 * @tc.desc  : Test When null, return expect
 * @tc.type: FUNC
 */
-HWTEST_F(SuperFoldStateManagerTest, RefreshMirrorRegionInner_NullptrScreenSession, TestSize.Level1)
+HWTEST_F(SuperFoldStateManagerTest, RefreshMirrorRegionInner_NullptrScreenSession, TestSize.Level0)
 {
     ONLY_FOR_SUPERFOLD_DISPLAY_DEVICE
     sptr<ScreenSession> mainScreenSession = nullptr;
@@ -477,7 +477,7 @@ HWTEST_F(SuperFoldStateManagerTest, RefreshMirrorRegionInner_NullptrScreenSessio
 * @tc.desc  : Test When NormalCase, return DMError::OK
 * @tc.type: FUNC
 */
-HWTEST_F(SuperFoldStateManagerTest, RefreshMirrorRegionInner_NormalCase, TestSize.Level1)
+HWTEST_F(SuperFoldStateManagerTest, RefreshMirrorRegionInner_NormalCase, TestSize.Level0)
 {
     ONLY_FOR_SUPERFOLD_DISPLAY_DEVICE
     SuperFoldStateManager superFoldStateManager;
@@ -500,7 +500,7 @@ HWTEST_F(SuperFoldStateManagerTest, RefreshMirrorRegionInner_NormalCase, TestSiz
  * @tc.desc  : When the extended screen is not connected, the function should return DM_OK and ignore the refresh.
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldStateManagerTest, RefreshExternalRegion_ShouldReturnOk_WhenNoExtendScreenConnected, TestSize.Level1)
+HWTEST_F(SuperFoldStateManagerTest, RefreshExternalRegion_ShouldReturnOk_WhenNoExtendScreenConnected, TestSize.Level0)
 {
     ONLY_FOR_SUPERFOLD_DISPLAY_DEVICE
     ssm_.SetIsPhysicalExtendScreenConnected(false);
@@ -551,7 +551,7 @@ HWTEST_F(SuperFoldStateManagerTest, RefreshExternalRegion_ShouldReturnOk_WhenNoE
  * @tc.desc: test function : GetFoldCreaseRect01
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldStateManagerTest, GetFoldCreaseRect01, TestSize.Level1)
+HWTEST_F(SuperFoldStateManagerTest, GetFoldCreaseRect01, TestSize.Level0)
 {
     g_errLog.clear();
     LOG_SetCallback(MyLogCallback);
@@ -578,7 +578,7 @@ HWTEST_F(SuperFoldStateManagerTest, GetFoldCreaseRect01, TestSize.Level1)
  * @tc.desc: test function : GetFoldCreaseRect02
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldStateManagerTest, GetFoldCreaseRect02, TestSize.Level1)
+HWTEST_F(SuperFoldStateManagerTest, GetFoldCreaseRect02, TestSize.Level0)
 {
     g_errLog.clear();
     LOG_SetCallback(MyLogCallback);
@@ -605,7 +605,7 @@ HWTEST_F(SuperFoldStateManagerTest, GetFoldCreaseRect02, TestSize.Level1)
 @tc.desc : HandleSuperFoldDisplayCallback test.
 @tc.type: FUNC
 */
-HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldDisplayCallback, TestSize.Level1)
+HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldDisplayCallback, TestSize.Level0)
 {
     g_errLog.clear();
     LOG_SetCallback(MyLogCallback);
@@ -645,7 +645,7 @@ HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldDisplayCallback, TestSize.Lev
 @tc.desc : HandleKeyboardOnDisplayNotify01 test.
 @tc.type: FUNC
 */
-HWTEST_F(SuperFoldStateManagerTest, HandleKeyboardOnDisplayNotify01, TestSize.Level1)
+HWTEST_F(SuperFoldStateManagerTest, HandleKeyboardOnDisplayNotify01, TestSize.Level0)
 {
     sptr<ScreenSession> screenSession = ssm_.GetOrCreateScreenSession(0);
     screenSession->SetIsFakeInUse(true);
@@ -665,7 +665,7 @@ HWTEST_F(SuperFoldStateManagerTest, HandleKeyboardOnDisplayNotify01, TestSize.Le
 @tc.desc : HandleKeyboardOnDisplayNotify02 test.
 @tc.type: FUNC
 */
-HWTEST_F(SuperFoldStateManagerTest, HandleKeyboardOnDisplayNotify02, TestSize.Level1)
+HWTEST_F(SuperFoldStateManagerTest, HandleKeyboardOnDisplayNotify02, TestSize.Level0)
 {
     sptr<ScreenSession> screenSession= ssm_.GetOrCreateScreenSession(0);
     screenSession->SetIsFakeInUse(true);

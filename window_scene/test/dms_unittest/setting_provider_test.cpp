@@ -59,7 +59,7 @@ namespace {
  * @tc.desc: test function : GetIntValue
  * @tc.type: FUNC
  */
-HWTEST_F(SettingProviderTest, GetIntValue, TestSize.Level1)
+HWTEST_F(SettingProviderTest, GetIntValue, TestSize.Level0)
 {
     std::string key = "";
     int32_t value = 0;
@@ -71,7 +71,7 @@ HWTEST_F(SettingProviderTest, GetIntValue, TestSize.Level1)
  * @tc.desc: test function : GetLongValue
  * @tc.type: FUNC
  */
-HWTEST_F(SettingProviderTest, GetLongValue, TestSize.Level1)
+HWTEST_F(SettingProviderTest, GetLongValue, TestSize.Level0)
 {
     std::string key = "";
     int64_t value = 0;
@@ -83,7 +83,7 @@ HWTEST_F(SettingProviderTest, GetLongValue, TestSize.Level1)
  * @tc.desc: test function : GetBoolValue
  * @tc.type: FUNC
  */
-HWTEST_F(SettingProviderTest, GetBoolValue, TestSize.Level1)
+HWTEST_F(SettingProviderTest, GetBoolValue, TestSize.Level0)
 {
     std::string key = "";
     bool value = false;
@@ -95,7 +95,7 @@ HWTEST_F(SettingProviderTest, GetBoolValue, TestSize.Level1)
  * @tc.desc: test function : ExecRegisterCb
  * @tc.type: FUNC
  */
-HWTEST_F(SettingProviderTest, ExecRegisterCb01, TestSize.Level1)
+HWTEST_F(SettingProviderTest, ExecRegisterCb01, TestSize.Level0)
 {
     sptr<SettingObserver> observer = nullptr;
     SettingProvider::GetInstance(POWER_MANAGER_SERVICE_ID).ExecRegisterCb(observer);
@@ -107,7 +107,7 @@ HWTEST_F(SettingProviderTest, ExecRegisterCb01, TestSize.Level1)
  * @tc.desc: test function : ExecRegisterCb
  * @tc.type: FUNC
  */
-HWTEST_F(SettingProviderTest, ExecRegisterCb02, TestSize.Level1)
+HWTEST_F(SettingProviderTest, ExecRegisterCb02, TestSize.Level0)
 {
     SettingObserver::UpdateFunc updateFunc = [&](const std::string&) {};
     auto observer = SettingProvider::GetInstance(POWER_MANAGER_SERVICE_ID).CreateObserver(
@@ -121,7 +121,7 @@ HWTEST_F(SettingProviderTest, ExecRegisterCb02, TestSize.Level1)
  * @tc.desc: test function : UnregisterObserver
  * @tc.type: FUNC
  */
-HWTEST_F(SettingProviderTest, UnregisterObserver, TestSize.Level1)
+HWTEST_F(SettingProviderTest, UnregisterObserver, TestSize.Level0)
 {
     SettingObserver::UpdateFunc updateFunc = [&](const std::string&) {};
     auto observer = SettingProvider::GetInstance(POWER_MANAGER_SERVICE_ID).CreateObserver(
@@ -134,7 +134,7 @@ HWTEST_F(SettingProviderTest, UnregisterObserver, TestSize.Level1)
  * @tc.desc: test function : PutStringValue
  * @tc.type: FUNC
  */
-HWTEST_F(SettingProviderTest, PutStringValue01, TestSize.Level1)
+HWTEST_F(SettingProviderTest, PutStringValue01, TestSize.Level0)
 {
     SettingObserver::UpdateFunc updateFunc = [&](const std::string&) {};
     std::string key = "key";
@@ -152,7 +152,7 @@ HWTEST_F(SettingProviderTest, PutStringValue01, TestSize.Level1)
  * @tc.desc: test function : PutStringValue
  * @tc.type: FUNC
  */
-HWTEST_F(SettingProviderTest, PutStringValue02, TestSize.Level1)
+HWTEST_F(SettingProviderTest, PutStringValue02, TestSize.Level0)
 {
     SettingObserver::UpdateFunc updateFunc = [&](const std::string&) {};
     std::string key = "key";
@@ -170,7 +170,7 @@ HWTEST_F(SettingProviderTest, PutStringValue02, TestSize.Level1)
  * @tc.desc: test function : AssembleUriMultiUser
  * @tc.type: FUNC
  */
-HWTEST_F(SettingProviderTest, AssembleUriMultiUser, TestSize.Level1)
+HWTEST_F(SettingProviderTest, AssembleUriMultiUser, TestSize.Level0)
 {
     int32_t saveSettings = ScreenSessionManager::GetInstance().currentUserIdForSettings_;
     ScreenSessionManager::GetInstance().currentUserIdForSettings_ = 1;

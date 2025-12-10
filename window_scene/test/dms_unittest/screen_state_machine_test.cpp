@@ -67,7 +67,7 @@ namespace {
  * @tc.desc: ConstructorSetsInitialState func
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenStateMachineTest, ConstructorSetsInitialState, TestSize.Level1)
+HWTEST_F(ScreenStateMachineTest, ConstructorSetsInitialState, TestSize.Level0)
 {
     EXPECT_EQ(fsm_->GetTransitionState(), ScreenTransitionState::SCREEN_INIT);
 }
@@ -77,7 +77,7 @@ HWTEST_F(ScreenStateMachineTest, ConstructorSetsInitialState, TestSize.Level1)
  * @tc.desc: InitStateMachine func
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenStateMachineTest, InitStateMachineTest01, TestSize.Level1)
+HWTEST_F(ScreenStateMachineTest, InitStateMachineTest01, TestSize.Level0)
 {
     uint32_t refCnt = 0;
     fsm_->InitStateMachine(refCnt);
@@ -95,7 +95,7 @@ HWTEST_F(ScreenStateMachineTest, InitStateMachineTest01, TestSize.Level1)
  * @tc.desc: SetTransitionState func
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenStateMachineTest, SetTransitionStateTest01, TestSize.Level1)
+HWTEST_F(ScreenStateMachineTest, SetTransitionStateTest01, TestSize.Level0)
 {
     fsm_->SetTransitionState(ScreenTransitionState::SCREEN_OFF);
     EXPECT_EQ(fsm_->GetTransitionState(), ScreenTransitionState::SCREEN_OFF);
@@ -109,7 +109,7 @@ HWTEST_F(ScreenStateMachineTest, SetTransitionStateTest01, TestSize.Level1)
  * @tc.desc: TransferState func
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenStateMachineTest, TransferStateTest01, TestSize.Level1)
+HWTEST_F(ScreenStateMachineTest, TransferStateTest01, TestSize.Level0)
 {
     fsm_->TransferState(ScreenTransitionState::SCREEN_OFF);
     EXPECT_EQ(fsm_->GetTransitionState(), ScreenTransitionState::SCREEN_OFF);
@@ -123,7 +123,7 @@ HWTEST_F(ScreenStateMachineTest, TransferStateTest01, TestSize.Level1)
  * @tc.desc: SetCurrentPowerStatus func
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenStateMachineTest, SetCurrentPowerStatusTest01, TestSize.Level1)
+HWTEST_F(ScreenStateMachineTest, SetCurrentPowerStatusTest01, TestSize.Level0)
 {
     fsm_->SetCurrentPowerStatus(ScreenPowerStatus::POWER_STATUS_ON);
     EXPECT_EQ(fsm_->GetCurrentPowerStatus(), ScreenPowerStatus::POWER_STATUS_ON);
@@ -137,7 +137,7 @@ HWTEST_F(ScreenStateMachineTest, SetCurrentPowerStatusTest01, TestSize.Level1)
  * @tc.desc: HandlePowerStateChange func
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenStateMachineTest, HandlePowerStateChangeTestInvalidTransition, TestSize.Level1)
+HWTEST_F(ScreenStateMachineTest, HandlePowerStateChangeTestInvalidTransition, TestSize.Level0)
 {
     fsm_->TransferState(ScreenTransitionState::SCREEN_OFF);
     ScreenPowerInfoType type;

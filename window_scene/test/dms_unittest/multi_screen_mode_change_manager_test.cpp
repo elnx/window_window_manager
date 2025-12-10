@@ -74,7 +74,7 @@ namespace {
  * @tc.desc: InitMultiScreenModeChangeMap func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenModeChangeManagerTest, InitMultiScreenModeChangeMap, TestSize.Level1)
+HWTEST_F(MultiScreenModeChangeManagerTest, InitMultiScreenModeChangeMap, TestSize.Level0)
 {
     multiSMCM_.InitMultiScreenModeChangeMap();
     multiSMCM_.handleMultiScreenModeChangeMap_.clear();
@@ -87,7 +87,7 @@ HWTEST_F(MultiScreenModeChangeManagerTest, InitMultiScreenModeChangeMap, TestSiz
  * @tc.desc: OnMultiScreenModeChangeRequest func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenModeChangeManagerTest, OnMultiScreenModeChangeRequest, TestSize.Level1)
+HWTEST_F(MultiScreenModeChangeManagerTest, OnMultiScreenModeChangeRequest, TestSize.Level0)
 {
     sptr<ScreenSession> innerScreen = nullptr;
     sptr<ScreenSession> externalScreen = nullptr;
@@ -120,7 +120,7 @@ HWTEST_F(MultiScreenModeChangeManagerTest, OnMultiScreenModeChangeRequest, TestS
  * @tc.desc: InitMultiScreenInnerMainExternalExtendModeModeChangeMap
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenModeChangeManagerTest, InitMultiScreenInnerMainExternalExtendModeModeChangeMap, TestSize.Level1)
+HWTEST_F(MultiScreenModeChangeManagerTest, InitMultiScreenInnerMainExternalExtendModeModeChangeMap, TestSize.Level0)
 {
     ASSERT_FALSE(multiSMCM_.handleMultiScreenInnerMainExternalExtendModeChangeMap_.empty());
     multiSMCM_.handleMultiScreenInnerMainExternalExtendModeChangeMap_.clear();
@@ -135,7 +135,7 @@ HWTEST_F(MultiScreenModeChangeManagerTest, InitMultiScreenInnerMainExternalExten
  * @tc.desc: InitMultiScreenInnerMainExternalMirrorModeModeChangeMap
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenModeChangeManagerTest, InitMultiScreenInnerMainExternalMirrorModeModeChangeMap, TestSize.Level1)
+HWTEST_F(MultiScreenModeChangeManagerTest, InitMultiScreenInnerMainExternalMirrorModeModeChangeMap, TestSize.Level0)
 {
     ASSERT_FALSE(multiSMCM_.handleMultiScreenInnerMainExternalMirrorModeChangeMap_.empty());
     multiSMCM_.handleMultiScreenInnerMainExternalMirrorModeChangeMap_.clear();
@@ -150,7 +150,7 @@ HWTEST_F(MultiScreenModeChangeManagerTest, InitMultiScreenInnerMainExternalMirro
  * @tc.desc: InitMultiScreenInnerExtendExternalMainModeModeChangeMap
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenModeChangeManagerTest, InitMultiScreenInnerExtendExternalMainModeModeChangeMap, TestSize.Level1)
+HWTEST_F(MultiScreenModeChangeManagerTest, InitMultiScreenInnerExtendExternalMainModeModeChangeMap, TestSize.Level0)
 {
     ASSERT_FALSE(multiSMCM_.handleMultiScreenInnerExtendExternalMainModeChangeMap_.empty());
     multiSMCM_.handleMultiScreenInnerExtendExternalMainModeChangeMap_.clear();
@@ -165,7 +165,7 @@ HWTEST_F(MultiScreenModeChangeManagerTest, InitMultiScreenInnerExtendExternalMai
  * @tc.desc: InitMultiScreenInnerMirrorExternalMainModeModeChangeMap
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenModeChangeManagerTest, InitMultiScreenInnerMirrorExternalMainModeModeChangeMap, TestSize.Level1)
+HWTEST_F(MultiScreenModeChangeManagerTest, InitMultiScreenInnerMirrorExternalMainModeModeChangeMap, TestSize.Level0)
 {
     ASSERT_FALSE(multiSMCM_.handleMultiScreenInnerMirrorExternalMainModeChangeMap_.empty());
     multiSMCM_.handleMultiScreenInnerMirrorExternalMainModeChangeMap_.clear();
@@ -180,7 +180,7 @@ HWTEST_F(MultiScreenModeChangeManagerTest, InitMultiScreenInnerMirrorExternalMai
  * @tc.desc: HandleInnerMainExternalExtendChange func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenModeChangeManagerTest, HandleInnerMainExternalExtendChange, TestSize.Level1)
+HWTEST_F(MultiScreenModeChangeManagerTest, HandleInnerMainExternalExtendChange, TestSize.Level0)
 {
     sptr<ScreenSession> innerScreen = nullptr;
     sptr<ScreenSession> externalScreen = nullptr;
@@ -226,7 +226,7 @@ HWTEST_F(MultiScreenModeChangeManagerTest, HandleInnerMainExternalExtendChange, 
  * @tc.desc: HandleInnerMainExternalMirrorChange func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenModeChangeManagerTest, HandleInnerMainExternalMirrorChange, TestSize.Level1)
+HWTEST_F(MultiScreenModeChangeManagerTest, HandleInnerMainExternalMirrorChange, TestSize.Level0)
 {
     sptr<ScreenSession> innerScreen = nullptr;
     sptr<ScreenSession> externalScreen = nullptr;
@@ -272,7 +272,7 @@ HWTEST_F(MultiScreenModeChangeManagerTest, HandleInnerMainExternalMirrorChange, 
  * @tc.desc: HandleInnerExtendExternalMainChange func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenModeChangeManagerTest, HandleInnerExtendExternalMainChange, TestSize.Level1)
+HWTEST_F(MultiScreenModeChangeManagerTest, HandleInnerExtendExternalMainChange, TestSize.Level0)
 {
     sptr<ScreenSession> innerScreen = nullptr;
     sptr<ScreenSession> externalScreen = nullptr;
@@ -318,7 +318,7 @@ HWTEST_F(MultiScreenModeChangeManagerTest, HandleInnerExtendExternalMainChange, 
  * @tc.desc: HandleInnerMirrorExternalMainChange func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenModeChangeManagerTest, HandleInnerMirrorExternalMainChange, TestSize.Level1)
+HWTEST_F(MultiScreenModeChangeManagerTest, HandleInnerMirrorExternalMainChange, TestSize.Level0)
 {
     sptr<ScreenSession> innerScreen = nullptr;
     sptr<ScreenSession> externalScreen = nullptr;
@@ -364,7 +364,7 @@ HWTEST_F(MultiScreenModeChangeManagerTest, HandleInnerMirrorExternalMainChange, 
  * @tc.desc: NotifyClientCreateExtendSessionOnly
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenModeChangeManagerTest, NotifyClientCreateExtendSessionOnly, TestSize.Level1)
+HWTEST_F(MultiScreenModeChangeManagerTest, NotifyClientCreateExtendSessionOnly, TestSize.Level0)
 {
     sptr<IScreenSessionManagerClient> ssmClient = nullptr;
     sptr<ScreenSession> screenSession = nullptr;
@@ -394,7 +394,7 @@ HWTEST_F(MultiScreenModeChangeManagerTest, NotifyClientCreateExtendSessionOnly, 
  * @tc.desc: NotifyClientCreateMirrorSessionOnly
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenModeChangeManagerTest, NotifyClientCreateMirrorSessionOnly, TestSize.Level1)
+HWTEST_F(MultiScreenModeChangeManagerTest, NotifyClientCreateMirrorSessionOnly, TestSize.Level0)
 {
     sptr<IScreenSessionManagerClient> ssmClient = nullptr;
     sptr<ScreenSession> screenSession = nullptr;
@@ -432,7 +432,7 @@ HWTEST_F(MultiScreenModeChangeManagerTest, NotifyClientCreateMirrorSessionOnly, 
  * @tc.desc: ScreenChangeToMirrorMode
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenModeChangeManagerTest, ScreenChangeToMirrorMode, TestSize.Level1)
+HWTEST_F(MultiScreenModeChangeManagerTest, ScreenChangeToMirrorMode, TestSize.Level0)
 {
     sptr<IScreenSessionManagerClient> ssmClient = nullptr;
     sptr<ScreenSession> screenSession = nullptr;
@@ -460,7 +460,7 @@ HWTEST_F(MultiScreenModeChangeManagerTest, ScreenChangeToMirrorMode, TestSize.Le
  * @tc.desc: ScreenDisplayNodeChangeNotify
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenModeChangeManagerTest, ScreenDisplayNodeChangeNotify, TestSize.Level1)
+HWTEST_F(MultiScreenModeChangeManagerTest, ScreenDisplayNodeChangeNotify, TestSize.Level0)
 {
     sptr<IScreenSessionManagerClient> ssmClient = nullptr;
     sptr<ScreenSession> innerSession = ssm_.GetDefaultScreenSession();
@@ -483,7 +483,7 @@ HWTEST_F(MultiScreenModeChangeManagerTest, ScreenDisplayNodeChangeNotify, TestSi
  * @tc.type: FUNC
  */
 HWTEST_F(MultiScreenModeChangeManagerTest, HandleInnerMainExternalExtendToInnerMainExternalMirrorChange,
-    TestSize.Level1)
+    TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -530,7 +530,7 @@ HWTEST_F(MultiScreenModeChangeManagerTest, HandleInnerMainExternalExtendToInnerM
  * @tc.type: FUNC
  */
 HWTEST_F(MultiScreenModeChangeManagerTest, HandleInnerMainExternalExtendToInnerExtendExternalMainChange,
-    TestSize.Level1)
+    TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -578,7 +578,7 @@ HWTEST_F(MultiScreenModeChangeManagerTest, HandleInnerMainExternalExtendToInnerE
  * @tc.type: FUNC
  */
 HWTEST_F(MultiScreenModeChangeManagerTest, HandleInnerMainExternalExtendToInnerMirrorExternalMainChange,
-    TestSize.Level1)
+    TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -626,7 +626,7 @@ HWTEST_F(MultiScreenModeChangeManagerTest, HandleInnerMainExternalExtendToInnerM
  * @tc.type: FUNC
  */
 HWTEST_F(MultiScreenModeChangeManagerTest, HandleInnerMainExternalMirrorToInnerMainExternalExtendChange,
-    TestSize.Level1)
+    TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -674,7 +674,7 @@ HWTEST_F(MultiScreenModeChangeManagerTest, HandleInnerMainExternalMirrorToInnerM
  * @tc.type: FUNC
  */
 HWTEST_F(MultiScreenModeChangeManagerTest, HandleInnerMainExternalMirrorToInnerMirrorExternalMainChange,
-    TestSize.Level1)
+    TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -722,7 +722,7 @@ HWTEST_F(MultiScreenModeChangeManagerTest, HandleInnerMainExternalMirrorToInnerM
  * @tc.type: FUNC
  */
 HWTEST_F(MultiScreenModeChangeManagerTest, HandleInnerMainExternalMirrorToInnerExtendExternalMainChange,
-    TestSize.Level1)
+    TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -769,7 +769,7 @@ HWTEST_F(MultiScreenModeChangeManagerTest, HandleInnerMainExternalMirrorToInnerE
  * @tc.type: FUNC
  */
 HWTEST_F(MultiScreenModeChangeManagerTest, HandleInnerExtendExternalMainToInnerMirrorExternalMainChange,
-    TestSize.Level1)
+    TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -816,7 +816,7 @@ HWTEST_F(MultiScreenModeChangeManagerTest, HandleInnerExtendExternalMainToInnerM
  * @tc.type: FUNC
  */
 HWTEST_F(MultiScreenModeChangeManagerTest, HandleInnerExtendExternalMainToInnerMainExternalExtendChange,
-    TestSize.Level1)
+    TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -864,7 +864,7 @@ HWTEST_F(MultiScreenModeChangeManagerTest, HandleInnerExtendExternalMainToInnerM
  * @tc.type: FUNC
  */
 HWTEST_F(MultiScreenModeChangeManagerTest, HandleInnerExtendExternalMainToInnerMainExternalMirrorChange,
-    TestSize.Level1)
+    TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -912,7 +912,7 @@ HWTEST_F(MultiScreenModeChangeManagerTest, HandleInnerExtendExternalMainToInnerM
  * @tc.type: FUNC
  */
 HWTEST_F(MultiScreenModeChangeManagerTest, HandleInnerMirrorExternalMainToInnerExtendExternalMainChange,
-    TestSize.Level1)
+    TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -959,7 +959,7 @@ HWTEST_F(MultiScreenModeChangeManagerTest, HandleInnerMirrorExternalMainToInnerE
  * @tc.type: FUNC
  */
 HWTEST_F(MultiScreenModeChangeManagerTest, HandleInnerMirrorExternalMainToInnerMainExternalMirrorChange,
-    TestSize.Level1)
+    TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -1007,7 +1007,7 @@ HWTEST_F(MultiScreenModeChangeManagerTest, HandleInnerMirrorExternalMainToInnerM
  * @tc.type: FUNC
  */
 HWTEST_F(MultiScreenModeChangeManagerTest, HandleInnerMirrorExternalMainToInnerMainExternalExtendChange,
-    TestSize.Level1)
+    TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;

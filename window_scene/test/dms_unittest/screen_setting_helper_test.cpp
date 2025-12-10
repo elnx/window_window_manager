@@ -69,7 +69,7 @@ namespace {
      * @tc.desc: RegisterSettingDpiObserver
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, RegisterSettingDpiObserver, TestSize.Level1)
+    HWTEST_F(ScreenSettingHelperTest, RegisterSettingDpiObserver, TestSize.Level0)
     {
         auto func = [] (const std::string&) {
             TLOGI(WmsLogTag::DMS, "UT test");
@@ -84,7 +84,7 @@ namespace {
      * @tc.desc: UnregisterSettingDpiObserver01
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, UnregisterSettingDpiObserver01, TestSize.Level1)
+    HWTEST_F(ScreenSettingHelperTest, UnregisterSettingDpiObserver01, TestSize.Level0)
     {
         ScreenSettingHelper::dpiObserver_ = new SettingObserver;
         ScreenSettingHelper::UnregisterSettingDpiObserver();
@@ -96,7 +96,7 @@ namespace {
      * @tc.desc: UnregisterSettingDpiObserver02
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, UnregisterSettingDpiObserver02, TestSize.Level1)
+    HWTEST_F(ScreenSettingHelperTest, UnregisterSettingDpiObserver02, TestSize.Level0)
     {
         ScreenSettingHelper::dpiObserver_ = nullptr;
         ScreenSettingHelper::UnregisterSettingDpiObserver();
@@ -108,7 +108,7 @@ namespace {
      * @tc.desc: RegisterSettingBrightnessObserver
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, RegisterSettingBrightnessObserver, TestSize.Level1)
+    HWTEST_F(ScreenSettingHelperTest, RegisterSettingBrightnessObserver, TestSize.Level0)
     {
         auto func = [] (const std::string&) {
             TLOGI(WmsLogTag::DMS, "UT test");
@@ -123,7 +123,7 @@ namespace {
      * @tc.desc: UnregisterSettingBrightnessObserver01
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, UnregisterSettingBrightnessObserver01, TestSize.Level1)
+    HWTEST_F(ScreenSettingHelperTest, UnregisterSettingBrightnessObserver01, TestSize.Level0)
     {
         ScreenSettingHelper::brightnessObserver_  = new SettingObserver;
         ScreenSettingHelper::UnregisterSettingBrightnessObserver();
@@ -135,7 +135,7 @@ namespace {
      * @tc.desc: UnregisterSettingBrightnessObserver02
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, UnregisterSettingBrightnessObserver02, TestSize.Level1)
+    HWTEST_F(ScreenSettingHelperTest, UnregisterSettingBrightnessObserver02, TestSize.Level0)
     {
         ScreenSettingHelper::brightnessObserver_  = nullptr;
         ScreenSettingHelper::UnregisterSettingBrightnessObserver();
@@ -147,7 +147,7 @@ namespace {
      * @tc.desc: GetSettingDpi01
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, GetSettingDpi01, TestSize.Level1)
+    HWTEST_F(ScreenSettingHelperTest, GetSettingDpi01, TestSize.Level0)
     {
         uint32_t dpi = 0;
         std::string key = "test";
@@ -160,7 +160,7 @@ namespace {
      * @tc.desc: RegisterSettingCastObserver
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, RegisterSettingCastObserver01, TestSize.Level1)
+    HWTEST_F(ScreenSettingHelperTest, RegisterSettingCastObserver01, TestSize.Level0)
     {
         auto func = [] (const std::string&) {
             TLOGI(WmsLogTag::DMS, "UT test");
@@ -175,7 +175,7 @@ namespace {
      * @tc.desc: RegisterSettingCastObserver02
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, RegisterSettingCastObserver02, TestSize.Level1)
+    HWTEST_F(ScreenSettingHelperTest, RegisterSettingCastObserver02, TestSize.Level0)
     {
         auto func = [] (const std::string&) {
             TLOGI(WmsLogTag::DMS, "UT test");
@@ -190,7 +190,7 @@ namespace {
      * @tc.desc: UnregisterSettingCastObserver01
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, UnregisterSettingCastObserver01, TestSize.Level1)
+    HWTEST_F(ScreenSettingHelperTest, UnregisterSettingCastObserver01, TestSize.Level0)
     {
         ScreenSettingHelper::castObserver_ = nullptr;
         ScreenSettingHelper::UnregisterSettingCastObserver();
@@ -202,7 +202,7 @@ namespace {
      * @tc.desc: UnregisterSettingCastObserver02
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, UnregisterSettingCastObserver02, TestSize.Level1)
+    HWTEST_F(ScreenSettingHelperTest, UnregisterSettingCastObserver02, TestSize.Level0)
     {
         ScreenSettingHelper::castObserver_ = new SettingObserver;
         ScreenSettingHelper::UnregisterSettingCastObserver();
@@ -214,7 +214,7 @@ namespace {
      * @tc.desc: GetSettingCast01
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, GetSettingCast01, TestSize.Level1)
+    HWTEST_F(ScreenSettingHelperTest, GetSettingCast01, TestSize.Level0)
     {
         bool enable = true;
         std::string key = "test";
@@ -227,7 +227,7 @@ namespace {
      * @tc.desc: GetSettingCast02
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, GetSettingCast02, TestSize.Level1)
+    HWTEST_F(ScreenSettingHelperTest, GetSettingCast02, TestSize.Level0)
     {
         if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
             GTEST_SKIP() << "SceneBoard is not enabled, skipping test.";
@@ -243,7 +243,7 @@ namespace {
      * @tc.desc: UnregisterSettingRotationObserver01
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, UnregisterSettingRotationObserver01, TestSize.Level1)
+    HWTEST_F(ScreenSettingHelperTest, UnregisterSettingRotationObserver01, TestSize.Level0)
     {
         ScreenSettingHelper::rotationObserver_ = nullptr;
         ASSERT_EQ(ScreenSettingHelper::rotationObserver_, nullptr);
@@ -254,7 +254,7 @@ namespace {
      * @tc.desc: UnregisterSettingRotationObserver02
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, UnregisterSettingRotationObserver02, TestSize.Level1)
+    HWTEST_F(ScreenSettingHelperTest, UnregisterSettingRotationObserver02, TestSize.Level0)
     {
         ScreenSettingHelper::rotationObserver_ = new SettingObserver;
         ASSERT_NE(ScreenSettingHelper::rotationObserver_, nullptr);
@@ -265,7 +265,7 @@ namespace {
      * @tc.desc: SetSettingRotation
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, SetSettingRotation, TestSize.Level1)
+    HWTEST_F(ScreenSettingHelperTest, SetSettingRotation, TestSize.Level0)
     {
         int32_t rotation = 180;
         ScreenSettingHelper::SetSettingRotation(rotation);
@@ -277,7 +277,7 @@ namespace {
      * @tc.desc: GetSettingRotation01
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, GetSettingRotation01, TestSize.Level1)
+    HWTEST_F(ScreenSettingHelperTest, GetSettingRotation01, TestSize.Level0)
     {
         int32_t rotation = 0;
         std::string key = "test";
@@ -290,7 +290,7 @@ namespace {
      * @tc.desc: GetSettingRotation02
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, GetSettingRotation02, TestSize.Level1)
+    HWTEST_F(ScreenSettingHelperTest, GetSettingRotation02, TestSize.Level0)
     {
         if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
             GTEST_SKIP() << "SceneBoard is not enabled, skipping test.";
@@ -306,7 +306,7 @@ namespace {
      * @tc.desc: SetSettingRotationScreenId
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, SetSettingRotationScreenId, TestSize.Level1)
+    HWTEST_F(ScreenSettingHelperTest, SetSettingRotationScreenId, TestSize.Level0)
     {
         int32_t screenId = 0;
         ScreenSettingHelper::SetSettingRotationScreenId(screenId);
@@ -318,7 +318,7 @@ namespace {
      * @tc.desc: GetSettingRotationScreenID01
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, GetSettingRotationScreenID01, TestSize.Level1)
+    HWTEST_F(ScreenSettingHelperTest, GetSettingRotationScreenID01, TestSize.Level0)
     {
         int32_t screenId = 0;
         std::string key = "test";
@@ -331,7 +331,7 @@ namespace {
      * @tc.desc: GetSettingRotationScreenID02
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, GetSettingRotationScreenID02, TestSize.Level1)
+    HWTEST_F(ScreenSettingHelperTest, GetSettingRotationScreenID02, TestSize.Level0)
     {
         int32_t screenId = 0;
         std::string key = "screen_rotation_screen_id_value";
@@ -344,7 +344,7 @@ namespace {
      * @tc.desc: GetSettingValue
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, GetSettingValue, TestSize.Level1)
+    HWTEST_F(ScreenSettingHelperTest, GetSettingValue, TestSize.Level0)
     {
         ScreenSettingHelper screenSettingHelper = ScreenSettingHelper();
         uint32_t value = 0;
@@ -358,7 +358,7 @@ namespace {
      * @tc.desc: RemoveInvalidChar Test01
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, RemoveInvalidChar01, TestSize.Level1)
+    HWTEST_F(ScreenSettingHelperTest, RemoveInvalidChar01, TestSize.Level0)
     {
         ScreenSettingHelper screenSettingHelper = ScreenSettingHelper();
         std::string test_str = "test";
@@ -371,7 +371,7 @@ namespace {
      * @tc.desc: RemoveInvalidChar Test02
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, RemoveInvalidChar02, TestSize.Level1)
+    HWTEST_F(ScreenSettingHelperTest, RemoveInvalidChar02, TestSize.Level0)
     {
         ScreenSettingHelper screenSettingHelper = ScreenSettingHelper();
         std::string test_str = "test 2.0 ,";
@@ -384,7 +384,7 @@ namespace {
      * @tc.desc: SplitString Test01
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, SplitString01, TestSize.Level1)
+    HWTEST_F(ScreenSettingHelperTest, SplitString01, TestSize.Level0)
     {
         ScreenSettingHelper screenSettingHelper = ScreenSettingHelper();
         std::vector<std::string> splitValues = {"split", "test"};
@@ -399,7 +399,7 @@ namespace {
      * @tc.desc: SplitString Test02
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, SplitString02, TestSize.Level1)
+    HWTEST_F(ScreenSettingHelperTest, SplitString02, TestSize.Level0)
     {
         ScreenSettingHelper screenSettingHelper = ScreenSettingHelper();
         std::vector<std::string> splitValues = {};
@@ -414,7 +414,7 @@ namespace {
      * @tc.desc: IsNumber01 Test
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, IsNumber01, TestSize.Level1)
+    HWTEST_F(ScreenSettingHelperTest, IsNumber01, TestSize.Level0)
     {
         ScreenSettingHelper screenSettingHelper = ScreenSettingHelper();
         std::string test_str = "12.34";
@@ -427,7 +427,7 @@ namespace {
      * @tc.desc: IsNumber02 Test
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, IsNumber02, TestSize.Level1)
+    HWTEST_F(ScreenSettingHelperTest, IsNumber02, TestSize.Level0)
     {
         ScreenSettingHelper screenSettingHelper = ScreenSettingHelper();
         std::string test_str = "test";
@@ -440,7 +440,7 @@ namespace {
      * @tc.desc: ConvertStrToUInt64Test01
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, ConvertStrToUInt64Test01, TestSize.Level1)
+    HWTEST_F(ScreenSettingHelperTest, ConvertStrToUInt64Test01, TestSize.Level0)
     {
         uint64_t num = 0;
         std::string str = "fvcea";
@@ -454,7 +454,7 @@ namespace {
      * @tc.desc: ConvertStrToUInt64Test02
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, ConvertStrToUInt64Test02, TestSize.Level1)
+    HWTEST_F(ScreenSettingHelperTest, ConvertStrToUInt64Test02, TestSize.Level0)
     {
         uint64_t num = 0;
         std::string str = "2349z";
@@ -468,7 +468,7 @@ namespace {
      * @tc.desc: ConvertStrToUInt64Test03
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, ConvertStrToUint64Test03, TestSize.Level1)
+    HWTEST_F(ScreenSettingHelperTest, ConvertStrToUint64Test03, TestSize.Level0)
     {
         uint64_t num = 0;
         std::string str = "2349";
@@ -482,7 +482,7 @@ namespace {
      * @tc.desc: RegisterSettingWireCastObserver01
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, RegisterSettingWireCastObserver01, TestSize.Level1)
+    HWTEST_F(ScreenSettingHelperTest, RegisterSettingWireCastObserver01, TestSize.Level0)
     {
         auto func = [] (const std::string&) {
             TLOGI(WmsLogTag::DMS, "UT test");
@@ -497,7 +497,7 @@ namespace {
      * @tc.desc: UnregisterSettingWireCastObserver01
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, UnregisterSettingWireCastObserver01, TestSize.Level1)
+    HWTEST_F(ScreenSettingHelperTest, UnregisterSettingWireCastObserver01, TestSize.Level0)
     {
         ScreenSettingHelper::wireCastObserver_ = nullptr;
         ScreenSettingHelper::UnregisterSettingWireCastObserver();
@@ -509,7 +509,7 @@ namespace {
      * @tc.desc: UnregisterSettingWireCastObserver02
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, UnregisterSettingWireCastObserver02, TestSize.Level1)
+    HWTEST_F(ScreenSettingHelperTest, UnregisterSettingWireCastObserver02, TestSize.Level0)
     {
         ScreenSettingHelper::wireCastObserver_ = new SettingObserver;
         ScreenSettingHelper::UnregisterSettingWireCastObserver();
@@ -521,7 +521,7 @@ namespace {
      * @tc.desc: Test UpdateScreenMode for mode not equl nomal mode then return false
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, UpdateScreenMode, Function | SmallTest | Level3)
+    HWTEST_F(ScreenSettingHelperTest, UpdateScreenMode, Function | SmallTest | Level0)
     {
         MultiScreenInfo info;
         uint32_t mode = 3; //unnomal mode
@@ -535,7 +535,7 @@ namespace {
      * @tc.desc: Test UpdateScreenMode for mode equl SCREEN_MAIN_IN_DATA then return true
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, UpdateScreenModeTest001, Function | SmallTest | Level3)
+    HWTEST_F(ScreenSettingHelperTest, UpdateScreenModeTest001, Function | SmallTest | Level0)
     {
         MultiScreenInfo info;
         uint32_t mode = 0; //mode is SCREEN_MAIN_IN_DATA
@@ -550,7 +550,7 @@ namespace {
      * @tc.desc: Test UpdateScreenMode for mode not equl SCREEN_MIRROR_IN_DATA then return true
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, UpdateScreenModeTest002, Function | SmallTest | Level3)
+    HWTEST_F(ScreenSettingHelperTest, UpdateScreenModeTest002, Function | SmallTest | Level0)
     {
         MultiScreenInfo info;
         uint32_t mode = 1; //mode is SCREEN_MIRROR_IN_DATA
@@ -565,7 +565,7 @@ namespace {
      * @tc.desc: Test UpdateScreenMode for mode not equl SCREEN_EXTEND_IN_DATA then return true
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, UpdateScreenModeTest003, Function | SmallTest | Level3)
+    HWTEST_F(ScreenSettingHelperTest, UpdateScreenModeTest003, Function | SmallTest | Level0)
     {
         MultiScreenInfo info;
         uint32_t mode = 2; //mode is SCREEN_EXTEND_IN_DATA
@@ -580,7 +580,7 @@ namespace {
      * @tc.desc: Test GetScreenActiveMode func
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, GetScreenActiveMode001, Function | SmallTest | Level3)
+    HWTEST_F(ScreenSettingHelperTest, GetScreenActiveMode001, Function | SmallTest | Level0)
     {
         SupportedScreenModes info;
         string inputString = "1 11";
@@ -593,7 +593,7 @@ namespace {
      * @tc.desc: Test GetScreenActiveMode func
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, GetScreenActiveMode002, Function | SmallTest | Level3)
+    HWTEST_F(ScreenSettingHelperTest, GetScreenActiveMode002, Function | SmallTest | Level0)
     {
         SupportedScreenModes info;
         string inputString = "E";
@@ -606,7 +606,7 @@ namespace {
      * @tc.desc: Test GetScreenActiveMode func
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, GetScreenActiveMode003, Function | SmallTest | Level3)
+    HWTEST_F(ScreenSettingHelperTest, GetScreenActiveMode003, Function | SmallTest | Level0)
     {
         SupportedScreenModes info;
         string inputString = "1";
@@ -619,7 +619,7 @@ namespace {
      * @tc.desc: Test GetScreenMode func
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, GetScreenModeTest, Function | SmallTest | Level3)
+    HWTEST_F(ScreenSettingHelperTest, GetScreenModeTest, Function | SmallTest | Level0)
     {
         MultiScreenInfo info;
         string inputString;
@@ -632,7 +632,7 @@ namespace {
      * @tc.desc: Test GetScreenMode func
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, GetScreenModeTest001, Function | SmallTest | Level3)
+    HWTEST_F(ScreenSettingHelperTest, GetScreenModeTest001, Function | SmallTest | Level0)
     {
         MultiScreenInfo info;
         string inputString = "1 ";
@@ -645,7 +645,7 @@ namespace {
      * @tc.desc: Test GetScreenMode func
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, GetScreenModeTest002, Function | SmallTest | Level3)
+    HWTEST_F(ScreenSettingHelperTest, GetScreenModeTest002, Function | SmallTest | Level0)
     {
         MultiScreenInfo info;
         string inputString = "1 2";
@@ -658,7 +658,7 @@ namespace {
      * @tc.desc: Test GetScreenMode func
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, GetScreenModeTest003, Function | SmallTest | Level3)
+    HWTEST_F(ScreenSettingHelperTest, GetScreenModeTest003, Function | SmallTest | Level0)
     {
         MultiScreenInfo info;
         string inputString = "1 2 3";
@@ -671,7 +671,7 @@ namespace {
      * @tc.desc: Test GetScreenMode func
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, GetScreenModeTest004, Function | SmallTest | Level3)
+    HWTEST_F(ScreenSettingHelperTest, GetScreenModeTest004, Function | SmallTest | Level0)
     {
         MultiScreenInfo info;
         string inputString = "3 2";
@@ -684,7 +684,7 @@ namespace {
      * @tc.desc: Test GetScreenMode func
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, GetScreenModeTest005, Function | SmallTest | Level3)
+    HWTEST_F(ScreenSettingHelperTest, GetScreenModeTest005, Function | SmallTest | Level0)
     {
         MultiScreenInfo info;
         string inputString = "1 3";
@@ -697,7 +697,7 @@ namespace {
      * @tc.desc: Test GetScreenMode func
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, GetScreenModeTest006, Function | SmallTest | Level3)
+    HWTEST_F(ScreenSettingHelperTest, GetScreenModeTest006, Function | SmallTest | Level0)
     {
         MultiScreenInfo info;
         string inputString = "e 1";
@@ -710,7 +710,7 @@ namespace {
      * @tc.desc: Test GetScreenMode func
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, GetScreenModeTest007, Function | SmallTest | Level3)
+    HWTEST_F(ScreenSettingHelperTest, GetScreenModeTest007, Function | SmallTest | Level0)
     {
         MultiScreenInfo info;
         string inputString = "1 e";
@@ -723,7 +723,7 @@ namespace {
      * @tc.desc: Test GetScreenRelativePosition func
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, GetScreenRelativePositionTest, Function | SmallTest | Level3)
+    HWTEST_F(ScreenSettingHelperTest, GetScreenRelativePositionTest, Function | SmallTest | Level0)
     {
         MultiScreenInfo info;
         string inputString;
@@ -736,7 +736,7 @@ namespace {
      * @tc.desc: Test GetScreenRelativePosition func
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, GetScreenRelativePositionTest001, Function | SmallTest | Level3)
+    HWTEST_F(ScreenSettingHelperTest, GetScreenRelativePositionTest001, Function | SmallTest | Level0)
     {
         MultiScreenInfo info;
         string inputString = "1 2";
@@ -749,7 +749,7 @@ namespace {
      * @tc.desc: Test GetScreenRelativePosition func
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, GetScreenRelativePositionTest002, Function | SmallTest | Level3)
+    HWTEST_F(ScreenSettingHelperTest, GetScreenRelativePositionTest002, Function | SmallTest | Level0)
     {
         MultiScreenInfo info;
         string inputString = "1 2 3";
@@ -766,7 +766,7 @@ namespace {
      * @tc.desc: Test GetScreenRelativePosition func
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, GetScreenRelativePositionTest003, Function | SmallTest | Level3)
+    HWTEST_F(ScreenSettingHelperTest, GetScreenRelativePositionTest003, Function | SmallTest | Level0)
     {
         MultiScreenInfo info;
         string inputString = "1 2 3 4";
@@ -779,7 +779,7 @@ namespace {
      * @tc.desc: Test GetScreenRelativePosition func
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, GetScreenRelativePositionTest004, Function | SmallTest | Level3)
+    HWTEST_F(ScreenSettingHelperTest, GetScreenRelativePositionTest004, Function | SmallTest | Level0)
     {
         MultiScreenInfo info;
         string inputString = "E 1 2";
@@ -792,7 +792,7 @@ namespace {
      * @tc.desc: Test GetScreenRelativePosition func
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, GetScreenRelativePositionTest005, Function | SmallTest | Level3)
+    HWTEST_F(ScreenSettingHelperTest, GetScreenRelativePositionTest005, Function | SmallTest | Level0)
     {
         MultiScreenInfo info;
         string inputString = "1 E 2";
@@ -805,7 +805,7 @@ namespace {
      * @tc.desc: Test GetScreenRelativePosition func
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, GetScreenRelativePositionTest006, Function | SmallTest | Level3)
+    HWTEST_F(ScreenSettingHelperTest, GetScreenRelativePositionTest006, Function | SmallTest | Level0)
     {
         MultiScreenInfo info;
         string inputString = "1 2 E";
@@ -819,7 +819,7 @@ namespace {
      * @tc.desc: Test GetScreenRelativePosition func
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, GetScreenRelativePositionTest007, Function | SmallTest | Level3)
+    HWTEST_F(ScreenSettingHelperTest, GetScreenRelativePositionTest007, Function | SmallTest | Level0)
     {
         ScreenId screenId = 1001;
         ScreenSessionConfig config = {
@@ -850,7 +850,7 @@ namespace {
      * @tc.desc: Test GetScreenRelativePosition func
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, GetScreenRelativePositionTest008, Function | SmallTest | Level3)
+    HWTEST_F(ScreenSettingHelperTest, GetScreenRelativePositionTest008, Function | SmallTest | Level0)
     {
         ScreenId screenId = 1001;
         ScreenSessionConfig config = {
@@ -881,7 +881,7 @@ namespace {
      * @tc.desc: Test GetScreenRelativePosition func
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, GetScreenRelativePositionTest009, Function | SmallTest | Level3)
+    HWTEST_F(ScreenSettingHelperTest, GetScreenRelativePositionTest009, Function | SmallTest | Level0)
     {
         ScreenId screenId = 1001;
         ScreenSessionConfig config = {
@@ -912,7 +912,7 @@ namespace {
      * @tc.desc: Test GetScreenRelativePosition func
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, GetScreenRelativePositionTest0010, Function | SmallTest | Level3)
+    HWTEST_F(ScreenSettingHelperTest, GetScreenRelativePositionTest0010, Function | SmallTest | Level0)
     {
         ScreenId screenId = 1001;
         ScreenSessionConfig config = {
@@ -943,7 +943,7 @@ namespace {
      * @tc.desc: Test GetMultiScreenInfo func
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, GetMultiScreenInfoTest, Function | SmallTest | Level3)
+    HWTEST_F(ScreenSettingHelperTest, GetMultiScreenInfoTest, Function | SmallTest | Level0)
     {
         ScreenSettingHelper screenSettingHelper = ScreenSettingHelper();
         std::string value = "";
@@ -960,7 +960,7 @@ namespace {
      * @tc.desc: Test ConvertStrToInt32 func
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, ConvertStrToInt32, Function | SmallTest | Level3)
+    HWTEST_F(ScreenSettingHelperTest, ConvertStrToInt32, Function | SmallTest | Level0)
     {
         ScreenSettingHelper screenSettingHelper = ScreenSettingHelper();
         std::string str = "not_a_number";
@@ -976,7 +976,7 @@ namespace {
      * @tc.desc: RegisterSettingDuringCallStateObserver
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, RegisterSettingDuringCallStateObserver, TestSize.Level1)
+    HWTEST_F(ScreenSettingHelperTest, RegisterSettingDuringCallStateObserver, TestSize.Level0)
     {
         bool flag = false;
         auto func = [&flag] (const std::string&) {
@@ -1003,7 +1003,7 @@ namespace {
      * @tc.desc: UnregisterSettingDuringCallStateObserver
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, UnregisterSettingDuringCallStateObserver, TestSize.Level1)
+    HWTEST_F(ScreenSettingHelperTest, UnregisterSettingDuringCallStateObserver, TestSize.Level0)
     {
         ScreenSettingHelper::UnregisterSettingDuringCallStateObserver();
         ASSERT_EQ(ScreenSettingHelper::duringCallStateObserver_, nullptr);
@@ -1020,7 +1020,7 @@ namespace {
      * @tc.desc: Test GetSettingDuringCallState func
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, GetSettingDuringCallStateTest, Function | SmallTest | Level3)
+    HWTEST_F(ScreenSettingHelperTest, GetSettingDuringCallStateTest, Function | SmallTest | Level0)
     {
         if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
             return;
@@ -1038,7 +1038,7 @@ namespace {
      * @tc.desc: RegisterSettingResolutionEffectObserver
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, RegisterSettingResolutionEffectObserver, TestSize.Level1)
+    HWTEST_F(ScreenSettingHelperTest, RegisterSettingResolutionEffectObserver, TestSize.Level0)
     {
         bool flag = false;
         auto func = [&flag] (const std::string&) {
@@ -1066,7 +1066,7 @@ namespace {
      * @tc.desc: UnRegisterSettingResolutionEffectObserver
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, UnregisterSettingResolutionEffectObserver, TestSize.Level1)
+    HWTEST_F(ScreenSettingHelperTest, UnregisterSettingResolutionEffectObserver, TestSize.Level0)
     {
         ScreenSettingHelper::resolutionEffectObserver_ = new SettingObserver;
         ScreenSettingHelper::UnregisterSettingResolutionEffectObserver();
@@ -1082,7 +1082,7 @@ namespace {
      * @tc.desc: UnRegisterSettingResolutionEffectObserver
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, UnregisterSettingResolutionEffectObserver02, TestSize.Level1)
+    HWTEST_F(ScreenSettingHelperTest, UnregisterSettingResolutionEffectObserver02, TestSize.Level0)
     {
         ScreenSettingHelper::resolutionEffectObserver_ = nullptr;
         ScreenSettingHelper::UnregisterSettingResolutionEffectObserver();
@@ -1094,7 +1094,7 @@ namespace {
      * @tc.desc: Test GetResolutionEffectTest func
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, GetResolutionEffectTestTest, Function | SmallTest | Level3)
+    HWTEST_F(ScreenSettingHelperTest, GetResolutionEffectTestTest, Function | SmallTest | Level0)
     {
         ScreenSettingHelper screenSettingHelper = ScreenSettingHelper();
         bool value = false;
@@ -1108,7 +1108,7 @@ namespace {
      * @tc.desc: RegisterRotationCorrectionExemptionListObserver
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, RegisterRotationCorrectionExemptionListObserver, TestSize.Level1)
+    HWTEST_F(ScreenSettingHelperTest, RegisterRotationCorrectionExemptionListObserver, TestSize.Level0)
     {
         g_errLog.clear();
         LOG_SetCallback(MyLogCallback);
@@ -1138,7 +1138,7 @@ namespace {
      * @tc.desc: UnregisterRotationCorrectionExemptionListObserver
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, UnregisterRotationCorrectionExemptionListObserver, TestSize.Level1)
+    HWTEST_F(ScreenSettingHelperTest, UnregisterRotationCorrectionExemptionListObserver, TestSize.Level0)
     {
         ScreenSettingHelper::correctionExemptionListObserver_ = sptr<SettingObserver>::MakeSptr();
         ScreenSettingHelper::UnregisterRotationCorrectionExemptionListObserver();
@@ -1157,7 +1157,7 @@ namespace {
      * @tc.desc: Test GetRotationCorrectionExemptionList func
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, GetRotationCorrectionExemptionList, Function | SmallTest | Level3)
+    HWTEST_F(ScreenSettingHelperTest, GetRotationCorrectionExemptionList, Function | SmallTest | Level0)
     {
         g_errLog.clear();
         LOG_SetCallback(MyLogCallback);
@@ -1175,7 +1175,7 @@ namespace {
      * @tc.desc: Test json is not array
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, GetCorrectionExemptionListFromJson01, Function | SmallTest | Level3)
+    HWTEST_F(ScreenSettingHelperTest, GetCorrectionExemptionListFromJson01, Function | SmallTest | Level0)
     {
         g_errLog.clear();
         LOG_SetCallback(MyLogCallback);
@@ -1193,7 +1193,7 @@ namespace {
      * @tc.desc: Test json is array
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, GetCorrectionExemptionListFromJson02, Function | SmallTest | Level3)
+    HWTEST_F(ScreenSettingHelperTest, GetCorrectionExemptionListFromJson02, Function | SmallTest | Level0)
     {
         GTEST_LOG_(INFO) << "GetCorrectionExemptionListFromJson02 start";
         ScreenSettingHelper screenSettingHelper = ScreenSettingHelper();
@@ -1235,7 +1235,7 @@ namespace {
      * @tc.desc: Test GetJsonValue failed
      * @tc.type: FUNC
      */
-    HWTEST_F(ScreenSettingHelperTest, GetJsonValue, Function | SmallTest | Level3)
+    HWTEST_F(ScreenSettingHelperTest, GetJsonValue, Function | SmallTest | Level0)
     {
         ScreenSettingHelper screenSettingHelper = ScreenSettingHelper();
         std::string json_str = R"({"testKey": 1})";

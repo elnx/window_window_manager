@@ -66,7 +66,7 @@ namespace {
  * @tc.desc: RegisterDisplayManagerAgent
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerLiteProxyTest, RegisterDisplayManagerAgent, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerLiteProxyTest, RegisterDisplayManagerAgent, TestSize.Level0)
 {
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     MessageParcel reply;
@@ -82,7 +82,7 @@ HWTEST_F(ScreenSessionManagerLiteProxyTest, RegisterDisplayManagerAgent, TestSiz
  * @tc.desc: UnregisterDisplayManagerAgent
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerLiteProxyTest, UnregisterDisplayManagerAgent, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerLiteProxyTest, UnregisterDisplayManagerAgent, TestSize.Level0)
 {
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
 
@@ -98,7 +98,7 @@ HWTEST_F(ScreenSessionManagerLiteProxyTest, UnregisterDisplayManagerAgent, TestS
  * @tc.desc: GetFoldDisplayMode
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerLiteProxyTest, GetFoldDisplayMode, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerLiteProxyTest, GetFoldDisplayMode, TestSize.Level0)
 {
     FoldDisplayMode res = screenSessionManagerLiteProxy_->GetFoldDisplayMode();
     EXPECT_EQ(res, FoldDisplayMode::UNKNOWN);
@@ -109,7 +109,7 @@ HWTEST_F(ScreenSessionManagerLiteProxyTest, GetFoldDisplayMode, TestSize.Level1)
  * @tc.desc: IsFoldable
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerLiteProxyTest, IsFoldable, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerLiteProxyTest, IsFoldable, TestSize.Level0)
 {
     bool res = screenSessionManagerLiteProxy_->IsFoldable();
     ASSERT_FALSE(res);
@@ -120,7 +120,7 @@ HWTEST_F(ScreenSessionManagerLiteProxyTest, IsFoldable, TestSize.Level1)
  * @tc.desc: GetFoldStatus
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerLiteProxyTest, GetFoldStatus, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerLiteProxyTest, GetFoldStatus, TestSize.Level0)
 {
     FoldStatus res = screenSessionManagerLiteProxy_->GetFoldStatus();
     ASSERT_EQ(FoldStatus::UNKNOWN, res);
@@ -131,7 +131,7 @@ HWTEST_F(ScreenSessionManagerLiteProxyTest, GetFoldStatus, TestSize.Level1)
  * @tc.desc: GetDefaultDisplayInfo
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerLiteProxyTest, GetDefaultDisplayInfo, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerLiteProxyTest, GetDefaultDisplayInfo, TestSize.Level0)
 {
     auto res = screenSessionManagerLiteProxy_->GetDefaultDisplayInfo();
     ASSERT_EQ(nullptr, res);
@@ -142,7 +142,7 @@ HWTEST_F(ScreenSessionManagerLiteProxyTest, GetDefaultDisplayInfo, TestSize.Leve
  * @tc.desc: GetDisplayInfoById
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerLiteProxyTest, GetDisplayInfoById, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerLiteProxyTest, GetDisplayInfoById, TestSize.Level0)
 {
     DisplayId displayId = 1001;
     auto res = screenSessionManagerLiteProxy_->GetDisplayInfoById(displayId);
@@ -154,7 +154,7 @@ HWTEST_F(ScreenSessionManagerLiteProxyTest, GetDisplayInfoById, TestSize.Level1)
  * @tc.desc: GetCutoutInfo
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerLiteProxyTest, GetCutoutInfo, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerLiteProxyTest, GetCutoutInfo, TestSize.Level0)
 {
     DisplayId displayId = 1001;
     auto res = screenSessionManagerLiteProxy_->GetCutoutInfo(displayId);
@@ -166,7 +166,7 @@ HWTEST_F(ScreenSessionManagerLiteProxyTest, GetCutoutInfo, TestSize.Level1)
  * @tc.desc: SetResolution
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerLiteProxyTest, SetResolution, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerLiteProxyTest, SetResolution, TestSize.Level0)
 {
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
 

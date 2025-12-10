@@ -124,7 +124,7 @@ namespace {
  * @tc.desc: GetDisplayInfoById virtual screen
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, GetDisplayInfoById, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, GetDisplayInfoById, TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -137,7 +137,7 @@ HWTEST_F(ScreenSessionManagerTest, GetDisplayInfoById, TestSize.Level1)
  * @tc.desc: GetDisplayInfoByScreen virtual screen
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, GetDisplayInfoByScreen, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, GetDisplayInfoByScreen, TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -150,7 +150,7 @@ HWTEST_F(ScreenSessionManagerTest, GetDisplayInfoByScreen, TestSize.Level1)
  * @tc.desc: GetScreenInfoById virtual screen
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, GetScreenInfoById, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, GetScreenInfoById, TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -163,7 +163,7 @@ HWTEST_F(ScreenSessionManagerTest, GetScreenInfoById, TestSize.Level1)
  * @tc.desc: NotifyDisplayEvent  virtual screen
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, NotifyDisplayEvent, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, NotifyDisplayEvent, TestSize.Level0)
 {
     DisplayEvent event = DisplayEvent::KEYGUARD_DRAWN;
     ssm_->NotifyDisplayEvent(event);
@@ -192,7 +192,7 @@ HWTEST_F(ScreenSessionManagerTest, NotifyDisplayEvent, TestSize.Level1)
  * @tc.desc: GetScreenInfoByDisplayId  virtual screen
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, GetScreenInfoByDisplayId, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, GetScreenInfoByDisplayId, TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -209,7 +209,7 @@ HWTEST_F(ScreenSessionManagerTest, GetScreenInfoByDisplayId, TestSize.Level1)
  * @tc.desc: GetScreenModesByDisplayId  virtual screen
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, GetScreenModesByDisplayId, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, GetScreenModesByDisplayId, TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -226,7 +226,7 @@ HWTEST_F(ScreenSessionManagerTest, GetScreenModesByDisplayId, TestSize.Level1)
  * @tc.desc: UpdateDisplayHookInfo by uid
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, UpdateDisplayHookInfo001, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, UpdateDisplayHookInfo001, TestSize.Level0)
 {
     uint32_t uid = 20020001;
     DMHookInfo dmHookInfo;
@@ -247,7 +247,7 @@ HWTEST_F(ScreenSessionManagerTest, UpdateDisplayHookInfo001, TestSize.Level1)
  * @tc.desc: UpdateDisplayHookInfo by uid
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, UpdateDisplayHookInfo002, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, UpdateDisplayHookInfo002, TestSize.Level0)
 {
     uint32_t uid = 20020001;
     DMHookInfo dmHookInfo;
@@ -265,7 +265,7 @@ HWTEST_F(ScreenSessionManagerTest, UpdateDisplayHookInfo002, TestSize.Level1)
  * @tc.desc: GetDisplayHookInfo by uid
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, GetDisplayHookInfo, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionManagerTest, GetDisplayHookInfo, Function | SmallTest | Level0)
 {
     int32_t uid = 10086;
     DMHookInfo hookInfo;
@@ -297,7 +297,7 @@ HWTEST_F(ScreenSessionManagerTest, GetDisplayHookInfo, Function | SmallTest | Le
  * @tc.desc: NotifyIsFullScreenInForceSplitMode
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, NotifyIsFullScreenInForceSplitMode, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionManagerTest, NotifyIsFullScreenInForceSplitMode, Function | SmallTest | Level0)
 {
     int32_t uid = 0;
     MockAccesstokenKit::MockIsSystemApp(false);
@@ -328,7 +328,7 @@ HWTEST_F(ScreenSessionManagerTest, NotifyIsFullScreenInForceSplitMode, Function 
  * @tc.desc: SetVirtualPixelRatio virtual screen
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, SetVirtualPixelRatio, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, SetVirtualPixelRatio, TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -343,7 +343,7 @@ HWTEST_F(ScreenSessionManagerTest, SetVirtualPixelRatio, TestSize.Level1)
  * @tc.desc: SetVirtualPixelRatioSystem virtual screen
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, SetVirtualPixelRatioSystem, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, SetVirtualPixelRatioSystem, TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -358,7 +358,7 @@ HWTEST_F(ScreenSessionManagerTest, SetVirtualPixelRatioSystem, TestSize.Level1)
  * @tc.desc: SetDefaultDensityDpi virtual screen
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, SetDefaultDensityDpi, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, SetDefaultDensityDpi, TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -373,7 +373,7 @@ HWTEST_F(ScreenSessionManagerTest, SetDefaultDensityDpi, TestSize.Level1)
  * @tc.desc: SetResolution virtual screen
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, SetResolution, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, SetResolution, TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -400,7 +400,7 @@ HWTEST_F(ScreenSessionManagerTest, SetResolution, TestSize.Level1)
  * @tc.desc: GetScreenColorGamut virtual screen
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, GetScreenColorGamut, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, GetScreenColorGamut, TestSize.Level0)
 {
 #ifdef WM_SCREEN_COLOR_GAMUT_ENABLE
     ScreenColorGamut colorGamut = ScreenColorGamut::COLOR_GAMUT_SRGB;
@@ -421,7 +421,7 @@ HWTEST_F(ScreenSessionManagerTest, GetScreenColorGamut, TestSize.Level1)
  * @tc.desc: GetScreenGamutMap virtual screen
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, GetScreenGamutMap, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, GetScreenGamutMap, TestSize.Level0)
 {
 #ifdef WM_SCREEN_COLOR_GAMUT_ENABLE
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
@@ -442,7 +442,7 @@ HWTEST_F(ScreenSessionManagerTest, GetScreenGamutMap, TestSize.Level1)
  * @tc.desc: MakeExpand virtual screen
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, MakeExpand, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, MakeExpand, TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -463,7 +463,7 @@ HWTEST_F(ScreenSessionManagerTest, MakeExpand, TestSize.Level1)
  * @tc.desc: DeleteScreenId virtual screen
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, DeleteScreenId, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, DeleteScreenId, TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -482,7 +482,7 @@ HWTEST_F(ScreenSessionManagerTest, DeleteScreenId, TestSize.Level1)
  * @tc.desc: HasRsScreenId virtual screen
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, HasRsScreenId, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, HasRsScreenId, TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -502,7 +502,7 @@ HWTEST_F(ScreenSessionManagerTest, HasRsScreenId, TestSize.Level1)
  * @tc.desc: AddAsFirstScreenLocked virtual screen
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, AddAsFirstScreenLocked, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, AddAsFirstScreenLocked, TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -523,7 +523,7 @@ HWTEST_F(ScreenSessionManagerTest, AddAsFirstScreenLocked, TestSize.Level1)
  * @tc.desc: AddAsSuccedentScreenLocked virtual screen
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, AddAsSuccedentScreenLocked, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, AddAsSuccedentScreenLocked, TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -544,7 +544,7 @@ HWTEST_F(ScreenSessionManagerTest, AddAsSuccedentScreenLocked, TestSize.Level1)
  * @tc.desc: SetMirror virtual screen
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, SetMirror, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, SetMirror, TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -576,7 +576,7 @@ HWTEST_F(ScreenSessionManagerTest, SetMirror, TestSize.Level1)
  * @tc.desc: GetAbstractScreenGroup virtual screen
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, GetAbstractScreenGroup, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, GetAbstractScreenGroup, TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -596,7 +596,7 @@ HWTEST_F(ScreenSessionManagerTest, GetAbstractScreenGroup, TestSize.Level1)
  * @tc.desc: InitAbstractScreenModesInfo virtual screen
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, InitAbstractScreenModesInfo, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, InitAbstractScreenModesInfo, TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -616,7 +616,7 @@ HWTEST_F(ScreenSessionManagerTest, InitAbstractScreenModesInfo, TestSize.Level1)
  * @tc.desc: AddToGroupLocked virtual screen
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, AddToGroupLocked, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, AddToGroupLocked, TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -637,7 +637,7 @@ HWTEST_F(ScreenSessionManagerTest, AddToGroupLocked, TestSize.Level1)
  * @tc.desc: InitVirtualScreen virtual screen
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, InitVirtualScreen, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, InitVirtualScreen, TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -659,7 +659,7 @@ HWTEST_F(ScreenSessionManagerTest, InitVirtualScreen, TestSize.Level1)
  * @tc.desc: InitAndGetScreen virtual screen
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, InitAndGetScreen, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, InitAndGetScreen, TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -679,7 +679,7 @@ HWTEST_F(ScreenSessionManagerTest, InitAndGetScreen, TestSize.Level1)
  * @tc.desc: RemoveFromGroupLocked virtual screen
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, RemoveFromGroupLocked, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, RemoveFromGroupLocked, TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -700,7 +700,7 @@ HWTEST_F(ScreenSessionManagerTest, RemoveFromGroupLocked, TestSize.Level1)
  * @tc.desc: CreateAndGetNewScreenId virtual screen
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, CreateAndGetNewScreenId, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, CreateAndGetNewScreenId, TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -716,7 +716,7 @@ HWTEST_F(ScreenSessionManagerTest, CreateAndGetNewScreenId, TestSize.Level1)
  * @tc.desc: AddScreenToGroup virtual screen
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, AddScreenToGroup, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, AddScreenToGroup, TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -740,7 +740,7 @@ HWTEST_F(ScreenSessionManagerTest, AddScreenToGroup, TestSize.Level1)
  * @tc.desc: GetRSDisplayNodeByScreenId virtual screen
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, GetRSDisplayNodeByScreenId, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, GetRSDisplayNodeByScreenId, TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -780,7 +780,7 @@ HWTEST_F(ScreenSessionManagerTest, GetAllDisplayIds, TestSize.Level0)
  * @tc.desc: SetScreenGamutMap virtual screen
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, SetScreenGamutMap, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, SetScreenGamutMap, TestSize.Level0)
 {
 #ifdef WM_SCREEN_COLOR_GAMUT_ENABLE
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
@@ -802,7 +802,7 @@ HWTEST_F(ScreenSessionManagerTest, SetScreenGamutMap, TestSize.Level1)
  * @tc.desc: StopExpand virtual screen
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, StopExpand, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, StopExpand, TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -821,7 +821,7 @@ HWTEST_F(ScreenSessionManagerTest, StopExpand, TestSize.Level1)
  * @tc.desc: OnScreenDisconnect virtual screen
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, OnScreenDisconnect, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, OnScreenDisconnect, TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -841,7 +841,7 @@ HWTEST_F(ScreenSessionManagerTest, OnScreenDisconnect, TestSize.Level1)
  * @tc.desc: SetScreenColorGamut virtual screen
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, SetScreenColorGamut, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, SetScreenColorGamut, TestSize.Level0)
 {
 #ifdef WM_SCREEN_COLOR_GAMUT_ENABLE
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
@@ -862,7 +862,7 @@ HWTEST_F(ScreenSessionManagerTest, SetScreenColorGamut, TestSize.Level1)
  * @tc.desc: SetScreenColorTransform virtual screen
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, SetScreenColorTransform, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, SetScreenColorTransform, TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -884,7 +884,7 @@ HWTEST_F(ScreenSessionManagerTest, SetScreenColorTransform, TestSize.Level1)
  * @tc.desc: SetScreenRotationLocked virtual screen
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, SetScreenRotationLocked, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, SetScreenRotationLocked, TestSize.Level0)
 {
     ScreenId id = 0;
     ssm_->screenSessionMap_[id] = nullptr;
@@ -899,7 +899,7 @@ HWTEST_F(ScreenSessionManagerTest, SetScreenRotationLocked, TestSize.Level1)
  * @tc.desc: UpdateScreenRotationProperty virtual screen
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, UpdateScreenRotationProperty, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, UpdateScreenRotationProperty, TestSize.Level0)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     VirtualScreenOption virtualOption;
@@ -933,7 +933,7 @@ HWTEST_F(ScreenSessionManagerTest, UpdateScreenRotationProperty, TestSize.Level1
  * @tc.desc: Make unique screen
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, MakeUniqueScreen, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, MakeUniqueScreen, TestSize.Level0)
 {
 #ifdef WM_MULTI_SCREEN_ENABLE
     vector<ScreenId> screenIds;
@@ -949,7 +949,7 @@ HWTEST_F(ScreenSessionManagerTest, MakeUniqueScreen, TestSize.Level1)
  * @tc.desc: convert screen id to RS screen id
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, ConvertScreenIdToRsScreenId, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, ConvertScreenIdToRsScreenId, TestSize.Level0)
 {
     ScreenId rsScreenId = VIRTUAL_SCREEN_RS_ID;
     ssm_->screenIdManager_.rs2SmsScreenIdMap_.erase(rsScreenId);
@@ -967,7 +967,7 @@ HWTEST_F(ScreenSessionManagerTest, ConvertScreenIdToRsScreenId, TestSize.Level1)
  * @tc.desc: DisableMirror test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, DisableMirror, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, DisableMirror, TestSize.Level0)
 {
     ASSERT_EQ(DMError::DM_OK, ssm_->DisableMirror(false));
 }
@@ -977,7 +977,7 @@ HWTEST_F(ScreenSessionManagerTest, DisableMirror, TestSize.Level1)
  * @tc.desc: HasImmersiveWindow test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, HasImmersiveWindow, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, HasImmersiveWindow, TestSize.Level0)
 {
     bool immersive = false;
     ASSERT_EQ(DMError::DM_ERROR_NULLPTR, ssm_->HasImmersiveWindow(0u, immersive));
@@ -990,7 +990,7 @@ HWTEST_F(ScreenSessionManagerTest, HasImmersiveWindow, TestSize.Level1)
  * @tc.desc: ScreenSessionManager screen power
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, SetSpecifiedScreenPower, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, SetSpecifiedScreenPower, TestSize.Level0)
 {
     ScreenId mainScreenId(DEFAULT_SCREEN_ID);
     ScreenPowerState state = ScreenPowerState::POWER_ON;
@@ -1006,7 +1006,7 @@ HWTEST_F(ScreenSessionManagerTest, SetSpecifiedScreenPower, TestSize.Level1)
  * @tc.desc: ScreenSessionManager notify foldStatus changed
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, NotifyFoldStatusChanged, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, NotifyFoldStatusChanged, TestSize.Level0)
 {
     const std::string& dumpParam = "-p";
     if (ssm_ != nullptr)
@@ -1023,7 +1023,7 @@ HWTEST_F(ScreenSessionManagerTest, NotifyFoldStatusChanged, TestSize.Level1)
  * @tc.desc: ScreenSessionManager notify PrivateWindowList changed
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, NotifyPrivateWindowListChanged, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, NotifyPrivateWindowListChanged, TestSize.Level0)
 {
     g_logMsg.clear();
     LOG_SetCallback(MyLogCallback);
@@ -1042,7 +1042,7 @@ HWTEST_F(ScreenSessionManagerTest, NotifyPrivateWindowListChanged, TestSize.Leve
  * @tc.desc: SetPrivacyStateByDisplayId true test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, SetPrivacyStateByDisplayId01, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, SetPrivacyStateByDisplayId01, TestSize.Level0)
 {
     DisplayId id = 0;
     bool hasPrivate = true;
@@ -1061,7 +1061,7 @@ HWTEST_F(ScreenSessionManagerTest, SetPrivacyStateByDisplayId01, TestSize.Level1
  * @tc.desc: SetPrivacyStateByDisplayId false test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, SetPrivacyStateByDisplayId02, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, SetPrivacyStateByDisplayId02, TestSize.Level0)
 {
     DisplayId id = 0;
     bool hasPrivate = false;
@@ -1080,7 +1080,7 @@ HWTEST_F(ScreenSessionManagerTest, SetPrivacyStateByDisplayId02, TestSize.Level1
  * @tc.desc: SetScreenPrivacyWindowList test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, SetScreenPrivacyWindowList, Function | SmallTest | Level1)
+HWTEST_F(ScreenSessionManagerTest, SetScreenPrivacyWindowList, Function | SmallTest | Level0)
 {
     g_logMsg.clear();
     LOG_SetCallback(MyLogCallback);
@@ -1105,7 +1105,7 @@ HWTEST_F(ScreenSessionManagerTest, SetScreenPrivacyWindowList, Function | SmallT
  * @tc.desc: GetAllScreenIds screen power
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, GetAllScreenIds, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, GetAllScreenIds, TestSize.Level0)
 {
     sptr<ScreenSession> screenSession = new ScreenSession();
     ASSERT_NE(nullptr, screenSession);
@@ -1118,7 +1118,7 @@ HWTEST_F(ScreenSessionManagerTest, GetAllScreenIds, TestSize.Level1)
  * @tc.desc: GetAllScreenInfos test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, GetAllScreenInfos, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, GetAllScreenInfos, TestSize.Level0)
 {
     ScreenId id = 0;
     sptr<ScreenSession> screenSession = new (std::nothrow) ScreenSession(id, ScreenProperty(), 0);
@@ -1133,7 +1133,7 @@ HWTEST_F(ScreenSessionManagerTest, GetAllScreenInfos, TestSize.Level1)
  * @tc.desc: GetScreenSupportedColorGamuts test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, GetScreenSupportedColorGamuts, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, GetScreenSupportedColorGamuts, TestSize.Level0)
 {
     std::vector<ScreenColorGamut> colorGamuts;
     EXPECT_EQ(DMError::DM_ERROR_INVALID_PARAM, ssm_->GetScreenSupportedColorGamuts(SCREEN_ID_INVALID, colorGamuts));
@@ -1150,7 +1150,7 @@ HWTEST_F(ScreenSessionManagerTest, GetScreenSupportedColorGamuts, TestSize.Level
  * @tc.desc: GetPixelFormat test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, GetPixelFormat, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, GetPixelFormat, TestSize.Level0)
 {
     GraphicPixelFormat pixelFormat;
     EXPECT_EQ(DMError::DM_ERROR_INVALID_PARAM, ssm_->GetPixelFormat(SCREEN_ID_INVALID, pixelFormat));
@@ -1166,7 +1166,7 @@ HWTEST_F(ScreenSessionManagerTest, GetPixelFormat, TestSize.Level1)
  * @tc.desc: SetPixelFormat test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, SetPixelFormat, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, SetPixelFormat, TestSize.Level0)
 {
     GraphicPixelFormat pixelFormat = GraphicPixelFormat{GRAPHIC_PIXEL_FMT_CLUT8};
     EXPECT_EQ(DMError::DM_ERROR_INVALID_PARAM, ssm_->SetPixelFormat(SCREEN_ID_INVALID, pixelFormat));
@@ -1182,7 +1182,7 @@ HWTEST_F(ScreenSessionManagerTest, SetPixelFormat, TestSize.Level1)
  * @tc.desc: GetSupportedHDRFormats test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, GetSupportedHDRFormats, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, GetSupportedHDRFormats, TestSize.Level0)
 {
 #ifdef WM_SCREEN_HDR_FORMAT_ENABLE
     std::vector<ScreenHDRFormat> hdrFormats;

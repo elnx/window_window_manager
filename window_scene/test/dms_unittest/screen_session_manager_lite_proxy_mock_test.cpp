@@ -61,7 +61,7 @@ namespace {
  * @tc.desc: SetResolution
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerLiteProxyMockTest, SetResolution, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerLiteProxyMockTest, SetResolution, TestSize.Level0)
 {
     logMsg.clear();
     LOG_SetCallback(MyLogCallback);

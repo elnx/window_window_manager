@@ -65,7 +65,7 @@ namespace {
  * @tc.desc: test function : ChangeScreenDisplayMode
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySuperFoldPolicyTest, ChangeScreenDisplayMode, TestSize.Level1)
+HWTEST_F(SingleDisplaySuperFoldPolicyTest, ChangeScreenDisplayMode, TestSize.Level0)
 {
     std::recursive_mutex displayInfoMutex;
     std::shared_ptr<TaskScheduler> screenPowerTaskScheduler = nullptr;
@@ -93,7 +93,7 @@ HWTEST_F(SingleDisplaySuperFoldPolicyTest, ChangeScreenDisplayMode, TestSize.Lev
  * @tc.desc: test function : SendSensorResult
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySuperFoldPolicyTest, SendSensorResult, TestSize.Level1)
+HWTEST_F(SingleDisplaySuperFoldPolicyTest, SendSensorResult, TestSize.Level0)
 {
     std::recursive_mutex displayInfoMutex;
     std::shared_ptr<TaskScheduler> screenPowerTaskScheduler = nullptr;
@@ -109,7 +109,7 @@ HWTEST_F(SingleDisplaySuperFoldPolicyTest, SendSensorResult, TestSize.Level1)
  * @tc.desc: test function : GetCurrentFoldCreaseRegion
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySuperFoldPolicyTest, GetCurrentFoldCreaseRegion, TestSize.Level1)
+HWTEST_F(SingleDisplaySuperFoldPolicyTest, GetCurrentFoldCreaseRegion, TestSize.Level0)
 {
     std::recursive_mutex displayInfoMutex;
     std::shared_ptr<TaskScheduler> screenPowerTaskScheduler = nullptr;
@@ -125,7 +125,7 @@ HWTEST_F(SingleDisplaySuperFoldPolicyTest, GetCurrentFoldCreaseRegion, TestSize.
  * @tc.desc: test function : LockDisplayStatus
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySuperFoldPolicyTest, LockDisplayStatus, TestSize.Level1)
+HWTEST_F(SingleDisplaySuperFoldPolicyTest, LockDisplayStatus, TestSize.Level0)
 {
     std::recursive_mutex displayInfoMutex;
     std::shared_ptr<TaskScheduler> screenPowerTaskScheduler = nullptr;
@@ -140,7 +140,7 @@ HWTEST_F(SingleDisplaySuperFoldPolicyTest, LockDisplayStatus, TestSize.Level1)
  * @tc.desc: test function : SetOnBootAnimation
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySuperFoldPolicyTest, SetOnBootAnimation, TestSize.Level1)
+HWTEST_F(SingleDisplaySuperFoldPolicyTest, SetOnBootAnimation, TestSize.Level0)
 {
     std::recursive_mutex displayInfoMutex;
     std::shared_ptr<TaskScheduler> screenPowerTaskScheduler = nullptr;
@@ -158,7 +158,7 @@ HWTEST_F(SingleDisplaySuperFoldPolicyTest, SetOnBootAnimation, TestSize.Level1)
  * @tc.desc: test function : RecoverWhenBootAnimationExit
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySuperFoldPolicyTest, RecoverWhenBootAnimationExit, TestSize.Level1)
+HWTEST_F(SingleDisplaySuperFoldPolicyTest, RecoverWhenBootAnimationExit, TestSize.Level0)
 {
     std::recursive_mutex displayInfoMutex;
     std::shared_ptr<TaskScheduler> screenPowerTaskScheduler = nullptr;
@@ -190,7 +190,7 @@ HWTEST_F(SingleDisplaySuperFoldPolicyTest, RecoverWhenBootAnimationExit, TestSiz
  * @tc.desc: test function : UpdateForPhyScreenPropertyChange
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySuperFoldPolicyTest, UpdateForPhyScreenPropertyChange, TestSize.Level1)
+HWTEST_F(SingleDisplaySuperFoldPolicyTest, UpdateForPhyScreenPropertyChange, TestSize.Level0)
 {
     std::recursive_mutex displayInfoMutex;
     std::shared_ptr<TaskScheduler> screenPowerTaskScheduler = nullptr;
@@ -222,7 +222,7 @@ HWTEST_F(SingleDisplaySuperFoldPolicyTest, UpdateForPhyScreenPropertyChange, Tes
  * @tc.desc: test function : GetModeMatchStatus
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySuperFoldPolicyTest, GetModeMatchStatus, TestSize.Level1)
+HWTEST_F(SingleDisplaySuperFoldPolicyTest, GetModeMatchStatus, TestSize.Level0)
 {
     std::recursive_mutex displayInfoMutex;
     std::shared_ptr<TaskScheduler> screenPowerTaskScheduler = nullptr;
@@ -251,7 +251,7 @@ HWTEST_F(SingleDisplaySuperFoldPolicyTest, GetModeMatchStatus, TestSize.Level1)
  * @tc.desc: test function : ReportFoldDisplayModeChange
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySuperFoldPolicyTest, ReportFoldDisplayModeChange, TestSize.Level1)
+HWTEST_F(SingleDisplaySuperFoldPolicyTest, ReportFoldDisplayModeChange, TestSize.Level0)
 {
     std::recursive_mutex displayInfoMutex;
     std::shared_ptr<TaskScheduler> screenPowerTaskScheduler = nullptr;
@@ -275,7 +275,7 @@ HWTEST_F(SingleDisplaySuperFoldPolicyTest, ReportFoldDisplayModeChange, TestSize
  * @tc.desc: test function : ReportFoldStatusChangeBegin
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySuperFoldPolicyTest, ReportFoldStatusChangeBegin, TestSize.Level1)
+HWTEST_F(SingleDisplaySuperFoldPolicyTest, ReportFoldStatusChangeBegin, TestSize.Level0)
 {
     std::recursive_mutex displayInfoMutex;
     std::shared_ptr<TaskScheduler> screenPowerTaskScheduler = nullptr;
@@ -295,7 +295,7 @@ HWTEST_F(SingleDisplaySuperFoldPolicyTest, ReportFoldStatusChangeBegin, TestSize
  * @tc.desc: test function : ChangeScreenDisplayModeToMain
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySuperFoldPolicyTest, ChangeScreenDisplayModeToMain, TestSize.Level1)
+HWTEST_F(SingleDisplaySuperFoldPolicyTest, ChangeScreenDisplayModeToMain, TestSize.Level0)
 {
     std::recursive_mutex displayInfoMutex;
     std::shared_ptr<TaskScheduler> screenPowerTaskScheduler = nullptr;
@@ -315,7 +315,7 @@ HWTEST_F(SingleDisplaySuperFoldPolicyTest, ChangeScreenDisplayModeToMain, TestSi
  * @tc.desc: test function : ChangeScreenDisplayModeToFull
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySuperFoldPolicyTest, ChangeScreenDisplayModeToFull, TestSize.Level1)
+HWTEST_F(SingleDisplaySuperFoldPolicyTest, ChangeScreenDisplayModeToFull, TestSize.Level0)
 {
     std::recursive_mutex displayInfoMutex;
     std::shared_ptr<TaskScheduler> screenPowerTaskScheduler = nullptr;
@@ -335,7 +335,7 @@ HWTEST_F(SingleDisplaySuperFoldPolicyTest, ChangeScreenDisplayModeToFull, TestSi
  * @tc.desc: test function : ChangeScreenDisplayModePower
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySuperFoldPolicyTest, ChangeScreenDisplayModePower, TestSize.Level1)
+HWTEST_F(SingleDisplaySuperFoldPolicyTest, ChangeScreenDisplayModePower, TestSize.Level0)
 {
     std::recursive_mutex displayInfoMutex;
     std::shared_ptr<TaskScheduler> screenPowerTaskScheduler = nullptr;
@@ -348,7 +348,7 @@ HWTEST_F(SingleDisplaySuperFoldPolicyTest, ChangeScreenDisplayModePower, TestSiz
  * @tc.desc: test function : SendPropertyChangeResult
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySuperFoldPolicyTest, SendPropertyChangeResult, TestSize.Level1)
+HWTEST_F(SingleDisplaySuperFoldPolicyTest, SendPropertyChangeResult, TestSize.Level0)
 {
     std::recursive_mutex displayInfoMutex;
     std::shared_ptr<TaskScheduler> screenPowerTaskScheduler = nullptr;
@@ -366,7 +366,7 @@ HWTEST_F(SingleDisplaySuperFoldPolicyTest, SendPropertyChangeResult, TestSize.Le
  * @tc.desc: test function : ChangeScreenDisplayModeToMainOnBootAnimation
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySuperFoldPolicyTest, ChangeScreenDisplayModeToMainOnBootAnimation, TestSize.Level1)
+HWTEST_F(SingleDisplaySuperFoldPolicyTest, ChangeScreenDisplayModeToMainOnBootAnimation, TestSize.Level0)
 {
     std::recursive_mutex displayInfoMutex;
     std::shared_ptr<TaskScheduler> screenPowerTaskScheduler = nullptr;
@@ -382,7 +382,7 @@ HWTEST_F(SingleDisplaySuperFoldPolicyTest, ChangeScreenDisplayModeToMainOnBootAn
  * @tc.desc: test function : ChangeScreenDisplayModeToFullOnBootAnimation
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySuperFoldPolicyTest, ChangeScreenDisplayModeToFullOnBootAnimation, TestSize.Level1)
+HWTEST_F(SingleDisplaySuperFoldPolicyTest, ChangeScreenDisplayModeToFullOnBootAnimation, TestSize.Level0)
 {
     std::recursive_mutex displayInfoMutex;
     std::shared_ptr<TaskScheduler> screenPowerTaskScheduler = nullptr;
@@ -398,7 +398,7 @@ HWTEST_F(SingleDisplaySuperFoldPolicyTest, ChangeScreenDisplayModeToFullOnBootAn
  * @tc.desc: test function : SetdisplayModeChangeStatus01
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySuperFoldPolicyTest, SetdisplayModeChangeStatus01, TestSize.Level1)
+HWTEST_F(SingleDisplaySuperFoldPolicyTest, SetdisplayModeChangeStatus01, TestSize.Level0)
 {
     std::recursive_mutex displayInfoMutex;
     std::shared_ptr<TaskScheduler> screenPowerTaskScheduler = nullptr;
@@ -415,7 +415,7 @@ HWTEST_F(SingleDisplaySuperFoldPolicyTest, SetdisplayModeChangeStatus01, TestSiz
  * @tc.desc: test function : SetdisplayModeChangeStatus02
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySuperFoldPolicyTest, SetdisplayModeChangeStatus02, TestSize.Level1)
+HWTEST_F(SingleDisplaySuperFoldPolicyTest, SetdisplayModeChangeStatus02, TestSize.Level0)
 {
     std::recursive_mutex displayInfoMutex;
     std::shared_ptr<TaskScheduler> screenPowerTaskScheduler = nullptr;
@@ -432,7 +432,7 @@ HWTEST_F(SingleDisplaySuperFoldPolicyTest, SetdisplayModeChangeStatus02, TestSiz
  * @tc.desc: test function : ChangeScreenDisplayMode02
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySuperFoldPolicyTest, ChangeScreenDisplayMode02, TestSize.Level1)
+HWTEST_F(SingleDisplaySuperFoldPolicyTest, ChangeScreenDisplayMode02, TestSize.Level0)
 {
     std::recursive_mutex displayInfoMutex;
     std::shared_ptr<TaskScheduler> screenPowerTaskScheduler = nullptr;
@@ -461,7 +461,7 @@ HWTEST_F(SingleDisplaySuperFoldPolicyTest, ChangeScreenDisplayMode02, TestSize.L
  * @tc.desc: test function : ChangeScreenDisplayModeInner
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySuperFoldPolicyTest, ChangeScreenDisplayModeInner, TestSize.Level1)
+HWTEST_F(SingleDisplaySuperFoldPolicyTest, ChangeScreenDisplayModeInner, TestSize.Level0)
 {
     std::recursive_mutex displayInfoMutex;
     std::shared_ptr<TaskScheduler> screenPowerTaskScheduler = nullptr;
@@ -490,7 +490,7 @@ HWTEST_F(SingleDisplaySuperFoldPolicyTest, ChangeScreenDisplayModeInner, TestSiz
  * @tc.desc: test function : SetIsClearingBootAnimation
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySuperFoldPolicyTest, SetIsClearingBootAnimation, TestSize.Level1)
+HWTEST_F(SingleDisplaySuperFoldPolicyTest, SetIsClearingBootAnimation, TestSize.Level0)
 {
     std::recursive_mutex displayInfoMutex;
     std::shared_ptr<TaskScheduler> screenPowerTaskScheduler = nullptr;
@@ -507,7 +507,7 @@ HWTEST_F(SingleDisplaySuperFoldPolicyTest, SetIsClearingBootAnimation, TestSize.
  * @tc.desc: test function : ChangeScreenDisplayMode
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySuperFoldPolicyTest, ChangeScreenDisplayMode03, TestSize.Level1)
+HWTEST_F(SingleDisplaySuperFoldPolicyTest, ChangeScreenDisplayMode03, TestSize.Level0)
 {
     std::recursive_mutex displayInfoMutex;
     std::shared_ptr<TaskScheduler> screenPowerTaskScheduler = nullptr;
@@ -528,7 +528,7 @@ HWTEST_F(SingleDisplaySuperFoldPolicyTest, ChangeScreenDisplayMode03, TestSize.L
  * @tc.desc: test function : ChangeOnTentMode
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySuperFoldPolicyTest, ChangeOnTentMode, TestSize.Level1)
+HWTEST_F(SingleDisplaySuperFoldPolicyTest, ChangeOnTentMode, TestSize.Level0)
 {
     std::recursive_mutex displayInfoMutex;
     std::shared_ptr<TaskScheduler> screenPowerTaskScheduler = nullptr;
@@ -556,7 +556,7 @@ HWTEST_F(SingleDisplaySuperFoldPolicyTest, ChangeOnTentMode, TestSize.Level1)
  * @tc.desc: test function : ChangeOffTentMode
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySuperFoldPolicyTest, ChangeOffTentMode, TestSize.Level1)
+HWTEST_F(SingleDisplaySuperFoldPolicyTest, ChangeOffTentMode, TestSize.Level0)
 {
     std::recursive_mutex displayInfoMutex;
     std::shared_ptr<TaskScheduler> screenPowerTaskScheduler = nullptr;

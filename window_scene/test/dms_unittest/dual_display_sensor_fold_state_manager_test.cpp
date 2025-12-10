@@ -82,7 +82,7 @@ namespace {
      * @tc.desc: DualDisplaySensorFoldStateManager
      * @tc.type: FUNC
      */
-    HWTEST_F(DualDisplaySensorFoldStateManagerTest, DualDisplaySensorFoldStateManager, TestSize.Level1)
+    HWTEST_F(DualDisplaySensorFoldStateManagerTest, DualDisplaySensorFoldStateManager, TestSize.Level0)
     {
         if (!FoldScreenStateInternel::IsDualDisplayFoldDevice()) {
             GTEST_SKIP();
@@ -97,7 +97,7 @@ namespace {
      * @tc.desc: HandleAngleChange
      * @tc.type: FUNC
      */
-    HWTEST_F(DualDisplaySensorFoldStateManagerTest, HandleAngleChange, TestSize.Level1)
+    HWTEST_F(DualDisplaySensorFoldStateManagerTest, HandleAngleChange, TestSize.Level0)
     {
         std::shared_ptr<TaskScheduler> screenPowerTaskScheduler = nullptr;
         DualDisplaySensorFoldStateManager mgr = DualDisplaySensorFoldStateManager(screenPowerTaskScheduler);
@@ -129,7 +129,7 @@ namespace {
      * @tc.desc: HandleHallChangeInner
      * @tc.type: FUNC
      */
-    HWTEST_F(DualDisplaySensorFoldStateManagerTest, HandleHallChangeInner, TestSize.Level1)
+    HWTEST_F(DualDisplaySensorFoldStateManagerTest, HandleHallChangeInner, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         std::shared_ptr<TaskScheduler> screenPowerTaskScheduler = nullptr;
@@ -161,7 +161,7 @@ namespace {
      */
     HWTEST_F(DualDisplaySensorFoldStateManagerTest,
         HandleHallChangeWhenHallIs1NormalHallChange,
-        TestSize.Level1)
+        TestSize.Level0)
     {
         // test hall = 1
         std::recursive_mutex mutex;
@@ -181,7 +181,7 @@ namespace {
      */
     HWTEST_F(DualDisplaySensorFoldStateManagerTest,
         HandleHallChangeWhenAngleLess170,
-        TestSize.Level1)
+        TestSize.Level0)
     {
         // test angle < 170
         std::recursive_mutex mutex;
@@ -201,7 +201,7 @@ namespace {
      */
     HWTEST_F(DualDisplaySensorFoldStateManagerTest,
         HandleHallChangeWhenHallIs0AndAngleMore170HallChanged,
-        TestSize.Level1)
+        TestSize.Level0)
     {
         // test hall = 0 angle > 170 and hall change to 1
         std::recursive_mutex mutex;
@@ -223,7 +223,7 @@ namespace {
      */
     HWTEST_F(DualDisplaySensorFoldStateManagerTest,
         HandleHallChangeWhenHallIs0AndAngleMore170HallNotChanged,
-        TestSize.Level1)
+        TestSize.Level0)
     {
         // test hall = 0 angle > 170 and angle not change
         std::recursive_mutex mutex;
@@ -246,7 +246,7 @@ namespace {
      */
     HWTEST_F(DualDisplaySensorFoldStateManagerTest,
         HandleHallChangeWhenHallIs0AndAngleMore170AngleChangedToLess170,
-        TestSize.Level1)
+        TestSize.Level0)
     {
         // test hall = 0 angle < 170 and angle change less 170
         std::recursive_mutex mutex;
@@ -269,7 +269,7 @@ namespace {
      */
     HWTEST_F(DualDisplaySensorFoldStateManagerTest,
         HandleHallChangeWhenHallIs0AndAngleMore170AngleChangedToMore170,
-        TestSize.Level1)
+        TestSize.Level0)
     {
         // test hall = 0 angle > 170 and angle change more than 170
         std::recursive_mutex mutex;
@@ -292,7 +292,7 @@ namespace {
      */
     HWTEST_F(DualDisplaySensorFoldStateManagerTest,
         HandleHallChangeWhenHallIs0AndAngleMore170ChangedToLess170InWaitting,
-        TestSize.Level1)
+        TestSize.Level0)
     {
         // test hall = 0 angle > 170 and angle change more than 170, report angle when in task
         std::recursive_mutex mutex;
@@ -313,7 +313,7 @@ namespace {
      */
     HWTEST_F(DualDisplaySensorFoldStateManagerTest,
         CheckUpdateAngleShouldBeFalseWhenHallIsFold1AndAngleGreaterThan170,
-        TestSize.Level1)
+        TestSize.Level0)
     {
         // test hall = 0 angle > 170 and angle change more than 170, report angle when in task
         std::recursive_mutex mutex;
@@ -333,7 +333,7 @@ namespace {
      */
     HWTEST_F(DualDisplaySensorFoldStateManagerTest,
         HandleAngleChangeInTaskDoNothingWhenAngleLessThan0AndHallIs1,
-        TestSize.Level1)
+        TestSize.Level0)
     {
         // test hall = 0 angle > 170 and angle change more than 170, report angle when in task
         std::recursive_mutex mutex;
@@ -351,7 +351,7 @@ namespace {
      * @tc.desc: GetNextFoldState
      * @tc.type: FUNC
      */
-    HWTEST_F(DualDisplaySensorFoldStateManagerTest, GetNextFoldState, TestSize.Level1)
+    HWTEST_F(DualDisplaySensorFoldStateManagerTest, GetNextFoldState, TestSize.Level0)
     {
         std::shared_ptr<TaskScheduler> screenPowerTaskScheduler = nullptr;
         DualDisplaySensorFoldStateManager mgr = DualDisplaySensorFoldStateManager(screenPowerTaskScheduler);
@@ -387,7 +387,7 @@ namespace {
      * @tc.desc: RegisterApplicationStateObserver
      * @tc.type: FUNC
      */
-    HWTEST_F(DualDisplaySensorFoldStateManagerTest, RegisterApplicationStateObserver, TestSize.Level1)
+    HWTEST_F(DualDisplaySensorFoldStateManagerTest, RegisterApplicationStateObserver, TestSize.Level0)
     {
         std::shared_ptr<TaskScheduler> screenPowerTaskScheduler = nullptr;
         DualDisplaySensorFoldStateManager mgr = DualDisplaySensorFoldStateManager(screenPowerTaskScheduler);
@@ -400,7 +400,7 @@ namespace {
     * @tc.desc: test function : ReportDualTentModeStatus
     * @tc.type: FUNC
     */
-    HWTEST_F(DualDisplaySensorFoldStateManagerTest, ReportDualTentModeStatus, TestSize.Level1)
+    HWTEST_F(DualDisplaySensorFoldStateManagerTest, ReportDualTentModeStatus, TestSize.Level0)
     {
         g_logMsg.clear();
         LOG_SetCallback(MyLogCallback);

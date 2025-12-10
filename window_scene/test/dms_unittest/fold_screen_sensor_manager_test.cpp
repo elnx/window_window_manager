@@ -79,7 +79,7 @@ namespace {
  * @tc.desc: test function : UnRegisterPostureCallback
  * @tc.type: FUNC
  */
-HWTEST_F(FoldScreenSensorManagerTest, UnRegisterPostureCallback, TestSize.Level1)
+HWTEST_F(FoldScreenSensorManagerTest, UnRegisterPostureCallback, TestSize.Level0)
 {
     FoldScreenSensorManager mgr = FoldScreenSensorManager();
     mgr.UnRegisterPostureCallback();
@@ -91,7 +91,7 @@ HWTEST_F(FoldScreenSensorManagerTest, UnRegisterPostureCallback, TestSize.Level1
 * @tc.desc: test function : UnRegisterPostureCallback
 * @tc.type: FUNC
 */
-HWTEST_F(FoldScreenSensorManagerTest, UnRegisterPostureCallback01, TestSize.Level1)
+HWTEST_F(FoldScreenSensorManagerTest, UnRegisterPostureCallback01, TestSize.Level0)
 {
     g_logMsg.clear();
     LOG_SetCallback(MyLogCallback);
@@ -113,7 +113,7 @@ HWTEST_F(FoldScreenSensorManagerTest, UnRegisterPostureCallback01, TestSize.Leve
  * @tc.desc: test function : UnRegisterHallCallback
  * @tc.type: FUNC
  */
-HWTEST_F(FoldScreenSensorManagerTest, UnRegisterHallCallback, TestSize.Level1)
+HWTEST_F(FoldScreenSensorManagerTest, UnRegisterHallCallback, TestSize.Level0)
 {
     FoldScreenSensorManager mgr = FoldScreenSensorManager();
     mgr.UnRegisterHallCallback();
@@ -125,7 +125,7 @@ HWTEST_F(FoldScreenSensorManagerTest, UnRegisterHallCallback, TestSize.Level1)
 * @tc.desc: test function : UnRegisterHallCallback
 * @tc.type: FUNC
 */
-HWTEST_F(FoldScreenSensorManagerTest, UnRegisterHallCallback01, TestSize.Level1)
+HWTEST_F(FoldScreenSensorManagerTest, UnRegisterHallCallback01, TestSize.Level0)
 {
     g_logMsg.clear();
     LOG_SetCallback(MyLogCallback);
@@ -149,7 +149,7 @@ HWTEST_F(FoldScreenSensorManagerTest, UnRegisterHallCallback01, TestSize.Level1)
  * @tc.desc: test function : CleanupCallback
  * @tc.type: FUNC
  */
-HWTEST_F(FoldScreenSensorManagerTest, CleanupCallback, TestSize.Level1)
+HWTEST_F(FoldScreenSensorManagerTest, CleanupCallback, TestSize.Level0)
 {
     g_logMsg.clear();
     LOG_SetCallback(MyLogCallback);
@@ -176,7 +176,7 @@ HWTEST_F(FoldScreenSensorManagerTest, CleanupCallback, TestSize.Level1)
 * @tc.number: CleanupCallbackTest_001
 * @tc.desc  : FUNC
 */
-HWTEST_F(FoldScreenSensorManagerTest, CleanupCallbackTest_001, TestSize.Level1) {
+HWTEST_F(FoldScreenSensorManagerTest, CleanupCallbackTest_001, TestSize.Level0) {
     int32_t sensorTypeId = 1;
     FoldScreenSensorManager manager = FoldScreenSensorManager();
     auto callback = [](SensorEvent* /*event*/) { TLOGI(WmsLogTag::DMS, "Test callback"); };
@@ -190,7 +190,7 @@ HWTEST_F(FoldScreenSensorManagerTest, CleanupCallbackTest_001, TestSize.Level1) 
 * @tc.number: CleanupCallbackTest_002
 * @tc.desc  : FUNC
 */
-HWTEST_F(FoldScreenSensorManagerTest, CleanupCallbackTest_002, TestSize.Level1) {
+HWTEST_F(FoldScreenSensorManagerTest, CleanupCallbackTest_002, TestSize.Level0) {
     int32_t sensorTypeId = 2;
     FoldScreenSensorManager manager = FoldScreenSensorManager();
     manager.CleanupCallback(sensorTypeId);
@@ -202,7 +202,7 @@ HWTEST_F(FoldScreenSensorManagerTest, CleanupCallbackTest_002, TestSize.Level1) 
 * @tc.number: UnSubscribeSensorCallbackTest_001
 * @tc.desc  : FUNC
 */
-HWTEST_F(FoldScreenSensorManagerTest, UnSubscribeSensorCallback, TestSize.Level1) {
+HWTEST_F(FoldScreenSensorManagerTest, UnSubscribeSensorCallback, TestSize.Level0) {
     int32_t sensorTypeId = 1;
     FoldScreenSensorManager manager = FoldScreenSensorManager();
     auto userIt = manager.users_.find(sensorTypeId);
@@ -222,7 +222,7 @@ HWTEST_F(FoldScreenSensorManagerTest, UnSubscribeSensorCallback, TestSize.Level1
 * @tc.number: UnSubscribeSensorCallbackTest_002
 * @tc.desc  : FUNC
 */
-HWTEST_F(FoldScreenSensorManagerTest, UnSubscribeSensorCallback_001, TestSize.Level1) {
+HWTEST_F(FoldScreenSensorManagerTest, UnSubscribeSensorCallback_001, TestSize.Level0) {
     int sensorSuccess = 1;
     FoldScreenSensorManager manager = FoldScreenSensorManager();
     manager.RegisterHallCallback();
@@ -238,7 +238,7 @@ HWTEST_F(FoldScreenSensorManagerTest, UnSubscribeSensorCallback_001, TestSize.Le
 * @tc.number: UnSubscribeSensorCallbackTest_003
 * @tc.desc  : FUNC
 */
-HWTEST_F(FoldScreenSensorManagerTest, UnSubscribeSensorCallback_002, TestSize.Level1) {
+HWTEST_F(FoldScreenSensorManagerTest, UnSubscribeSensorCallback_002, TestSize.Level0) {
     int32_t sensorTypeId = 1;
     int sensorFailure = 1;
     int sensorSuccess = 0;
@@ -256,7 +256,7 @@ HWTEST_F(FoldScreenSensorManagerTest, UnSubscribeSensorCallback_002, TestSize.Le
 * @tc.number: UnSubscribeSensorCallbackTest_004
 * @tc.desc  : FUNC
 */
-HWTEST_F(FoldScreenSensorManagerTest, UnSubscribeSensorCallback_003, TestSize.Level1) {
+HWTEST_F(FoldScreenSensorManagerTest, UnSubscribeSensorCallback_003, TestSize.Level0) {
     int32_t sensorTypeId = 1;
     FoldScreenSensorManager manager;
     int sensorFailure = 1;
@@ -273,7 +273,7 @@ HWTEST_F(FoldScreenSensorManagerTest, UnSubscribeSensorCallback_003, TestSize.Le
 * @tc.number: UnSubscribeSensorCallback_004
 * @tc.desc  : FUNC
 */
-HWTEST_F(FoldScreenSensorManagerTest, UnSubscribeSensorCallback_004, TestSize.Level1)
+HWTEST_F(FoldScreenSensorManagerTest, UnSubscribeSensorCallback_004, TestSize.Level0)
 {
     g_logMsg.clear();
     LOG_SetCallback(MyLogCallback);
@@ -294,7 +294,7 @@ HWTEST_F(FoldScreenSensorManagerTest, UnSubscribeSensorCallback_004, TestSize.Le
  * @tc.desc: test function : HandlePostureData
  * @tc.type: FUNC
  */
-HWTEST_F(FoldScreenSensorManagerTest, HandlePostureData, TestSize.Level1)
+HWTEST_F(FoldScreenSensorManagerTest, HandlePostureData, TestSize.Level0)
 {
     FoldScreenSensorManager mgr = FoldScreenSensorManager();
     mgr.HandlePostureData(nullptr);
@@ -321,7 +321,7 @@ HWTEST_F(FoldScreenSensorManagerTest, HandlePostureData, TestSize.Level1)
  * @tc.desc: test function : NotifyFoldAngleChanged
  * @tc.type: FUNC
  */
-HWTEST_F(FoldScreenSensorManagerTest, NotifyFoldAngleChanged, TestSize.Level1)
+HWTEST_F(FoldScreenSensorManagerTest, NotifyFoldAngleChanged, TestSize.Level0)
 {
     FoldScreenSensorManager mgr = FoldScreenSensorManager();
     float foldAngle = 0.0F;
@@ -339,7 +339,7 @@ HWTEST_F(FoldScreenSensorManagerTest, NotifyFoldAngleChanged, TestSize.Level1)
  * @tc.desc: test function : HandleHallData
  * @tc.type: FUNC
  */
-HWTEST_F(FoldScreenSensorManagerTest, HandleHallData, TestSize.Level1)
+HWTEST_F(FoldScreenSensorManagerTest, HandleHallData, TestSize.Level0)
 {
     FoldScreenSensorManager mgr = FoldScreenSensorManager();
     mgr.HandleHallData(nullptr);
@@ -372,7 +372,7 @@ HWTEST_F(FoldScreenSensorManagerTest, HandleHallData, TestSize.Level1)
  * @tc.desc: test function : HandleHallData
  * @tc.type: FUNC
  */
-HWTEST_F(FoldScreenSensorManagerTest, HandleHallDataWhenAngleMinusOne, TestSize.Level1)
+HWTEST_F(FoldScreenSensorManagerTest, HandleHallDataWhenAngleMinusOne, TestSize.Level0)
 {
     FoldScreenSensorManager mgr = FoldScreenSensorManager();
     mgr.SetSensorFoldStateManager(new SensorFoldStateManager());
@@ -397,7 +397,7 @@ HWTEST_F(FoldScreenSensorManagerTest, HandleHallDataWhenAngleMinusOne, TestSize.
  * @tc.desc: test function : HandleAbnormalAngle
  * @tc.type: FUNC
  */
-HWTEST_F(FoldScreenSensorManagerTest, HandleAbnormalAngleTest, TestSize.Level1)
+HWTEST_F(FoldScreenSensorManagerTest, HandleAbnormalAngleTest, TestSize.Level0)
 {
     FoldScreenSensorManager mgr = FoldScreenSensorManager();
     mgr.SetSensorFoldStateManager(new SensorFoldStateManager());
@@ -414,7 +414,7 @@ HWTEST_F(FoldScreenSensorManagerTest, HandleAbnormalAngleTest, TestSize.Level1)
  * @tc.desc: test function : TriggerDisplaySwitch
  * @tc.type: FUNC
  */
-HWTEST_F(FoldScreenSensorManagerTest, TriggerDisplaySwitch, TestSize.Level1)
+HWTEST_F(FoldScreenSensorManagerTest, TriggerDisplaySwitch, TestSize.Level0)
 {
     FoldScreenSensorManager mgr = FoldScreenSensorManager();
     mgr.SetSensorFoldStateManager(new SensorFoldStateManager());
@@ -439,7 +439,7 @@ HWTEST_F(FoldScreenSensorManagerTest, TriggerDisplaySwitch, TestSize.Level1)
  * @tc.desc: test function : GetGlobalAngle
  * @tc.type: FUNC
  */
-HWTEST_F(FoldScreenSensorManagerTest, GetGlobalAngle, TestSize.Level1)
+HWTEST_F(FoldScreenSensorManagerTest, GetGlobalAngle, TestSize.Level0)
 {
     FoldScreenSensorManager mgr = FoldScreenSensorManager();
     mgr.SetSensorFoldStateManager(new SensorFoldStateManager());
@@ -455,7 +455,7 @@ HWTEST_F(FoldScreenSensorManagerTest, GetGlobalAngle, TestSize.Level1)
  * @tc.desc: test function : SetGlobalAngle
  * @tc.type: FUNC
  */
-HWTEST_F(FoldScreenSensorManagerTest, SetGlobalAngle, TestSize.Level1)
+HWTEST_F(FoldScreenSensorManagerTest, SetGlobalAngle, TestSize.Level0)
 {
     FoldScreenSensorManager mgr = FoldScreenSensorManager();
     mgr.SetSensorFoldStateManager(new SensorFoldStateManager());
@@ -474,7 +474,7 @@ HWTEST_F(FoldScreenSensorManagerTest, SetGlobalAngle, TestSize.Level1)
  * @tc.desc: test function : SetGlobalAngle
  * @tc.type: FUNC
  */
-HWTEST_F(FoldScreenSensorManagerTest, SetGlobalAngleWhenParamInValid, TestSize.Level1)
+HWTEST_F(FoldScreenSensorManagerTest, SetGlobalAngleWhenParamInValid, TestSize.Level0)
 {
     FoldScreenSensorManager mgr = FoldScreenSensorManager();
     mgr.SetSensorFoldStateManager(new SensorFoldStateManager());
@@ -490,7 +490,7 @@ HWTEST_F(FoldScreenSensorManagerTest, SetGlobalAngleWhenParamInValid, TestSize.L
  * @tc.desc: test function : GetGlobalHall
  * @tc.type: FUNC
  */
-HWTEST_F(FoldScreenSensorManagerTest, GetGlobalHall, TestSize.Level1)
+HWTEST_F(FoldScreenSensorManagerTest, GetGlobalHall, TestSize.Level0)
 {
     FoldScreenSensorManager mgr = FoldScreenSensorManager();
     mgr.SetSensorFoldStateManager(new SensorFoldStateManager());
@@ -505,7 +505,7 @@ HWTEST_F(FoldScreenSensorManagerTest, GetGlobalHall, TestSize.Level1)
  * @tc.desc: test function : SetGlobalHall
  * @tc.type: FUNC
  */
-HWTEST_F(FoldScreenSensorManagerTest, SetGlobalHall, TestSize.Level1)
+HWTEST_F(FoldScreenSensorManagerTest, SetGlobalHall, TestSize.Level0)
 {
     FoldScreenSensorManager mgr = FoldScreenSensorManager();
     mgr.SetSensorFoldStateManager(new SensorFoldStateManager());
@@ -521,7 +521,7 @@ HWTEST_F(FoldScreenSensorManagerTest, SetGlobalHall, TestSize.Level1)
  * @tc.desc: test function : SetGlobalHall
  * @tc.type: FUNC
  */
-HWTEST_F(FoldScreenSensorManagerTest, SetGlobalHallWhenParamInValid, TestSize.Level1)
+HWTEST_F(FoldScreenSensorManagerTest, SetGlobalHallWhenParamInValid, TestSize.Level0)
 {
     FoldScreenSensorManager mgr = FoldScreenSensorManager();
     mgr.SetSensorFoldStateManager(new SensorFoldStateManager());

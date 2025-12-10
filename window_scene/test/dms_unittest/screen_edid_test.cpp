@@ -59,7 +59,7 @@ namespace {
  * @tc.desc: LoadEdidPlugin01 test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenEdidTest, LoadEdidPlugin01, Function | SmallTest | Level3)
+HWTEST_F(ScreenEdidTest, LoadEdidPlugin01, Function | SmallTest | Level0)
 {
     bool result = LoadEdidPlugin();
     ASSERT_TRUE(result);
@@ -74,7 +74,7 @@ HWTEST_F(ScreenEdidTest, LoadEdidPlugin01, Function | SmallTest | Level3)
  * @tc.desc: GetEdid01 test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenEdidTest, GetEdid01, Function | SmallTest | Level3)
+HWTEST_F(ScreenEdidTest, GetEdid01, Function | SmallTest | Level0)
 {
     ScreenId screenId = 1;
     BaseEdid edid;
@@ -86,7 +86,7 @@ HWTEST_F(ScreenEdidTest, GetEdid01, Function | SmallTest | Level3)
  * @tc.desc: GetEdidCheckCode01 test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenEdidTest, GetEdidCheckCode01, Function | SmallTest | Level3)
+HWTEST_F(ScreenEdidTest, GetEdidCheckCode01, Function | SmallTest | Level0)
 {
     std::vector<uint8_t> edidData = {1, 2, 3, 4, 5};
     int32_t result = GetEdidCheckCode(edidData);
@@ -99,7 +99,7 @@ HWTEST_F(ScreenEdidTest, GetEdidCheckCode01, Function | SmallTest | Level3)
  * @tc.desc: GetEdidCheckCode02 test
  * @tc.type: FUNC
  */
- HWTEST_F(ScreenEdidTest, GetEdidCheckCode02, Function | SmallTest | Level3)
+ HWTEST_F(ScreenEdidTest, GetEdidCheckCode02, Function | SmallTest | Level0)
  {
     std::vector<uint8_t> edidData(20, 0);
     for (uint32_t i = 0; i < edidData.size(); i++) {

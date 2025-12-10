@@ -79,7 +79,7 @@ namespace {
  * @tc.desc: ScreenPropertyChangeNotify func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenChangeUtilsTest, ScreenPropertyChangeNotify, TestSize.Level1)
+HWTEST_F(MultiScreenChangeUtilsTest, ScreenPropertyChangeNotify, TestSize.Level0)
 {
     sptr<ScreenSession> innerScreen = nullptr;
     sptr<ScreenSession> externalScreen = nullptr;
@@ -109,7 +109,7 @@ HWTEST_F(MultiScreenChangeUtilsTest, ScreenPropertyChangeNotify, TestSize.Level1
  * @tc.desc: ScreenDensityChangeNotify func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenChangeUtilsTest, ScreenDensityChangeNotify, TestSize.Level1)
+HWTEST_F(MultiScreenChangeUtilsTest, ScreenDensityChangeNotify, TestSize.Level0)
 {
     sptr<ScreenSession> innerScreen = nullptr;
     sptr<ScreenSession> externalScreen = nullptr;
@@ -139,7 +139,7 @@ HWTEST_F(MultiScreenChangeUtilsTest, ScreenDensityChangeNotify, TestSize.Level1)
  * @tc.desc: ScreenExtendPositionChange func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenChangeUtilsTest, ScreenExtendPositionChange, TestSize.Level1)
+HWTEST_F(MultiScreenChangeUtilsTest, ScreenExtendPositionChange, TestSize.Level0)
 {
     sptr<ScreenSession> innerScreen = nullptr;
     sptr<ScreenSession> externalScreen = nullptr;
@@ -169,7 +169,7 @@ HWTEST_F(MultiScreenChangeUtilsTest, ScreenExtendPositionChange, TestSize.Level1
  * @tc.desc: SetScreenAvailableStatus func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenChangeUtilsTest, SetScreenAvailableStatus, TestSize.Level1)
+HWTEST_F(MultiScreenChangeUtilsTest, SetScreenAvailableStatus, TestSize.Level0)
 {
     sptr<ScreenSession> screenSession = nullptr;
     bool isScreenAvailable = true;
@@ -189,7 +189,7 @@ HWTEST_F(MultiScreenChangeUtilsTest, SetScreenAvailableStatus, TestSize.Level1)
  * @tc.desc: ScreenMainPositionChange func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenChangeUtilsTest, ScreenMainPositionChange, TestSize.Level1)
+HWTEST_F(MultiScreenChangeUtilsTest, ScreenMainPositionChange, TestSize.Level0)
 {
     sptr<ScreenSession> innerScreen = nullptr;
     sptr<ScreenSession> externalScreen = nullptr;
@@ -219,7 +219,7 @@ HWTEST_F(MultiScreenChangeUtilsTest, ScreenMainPositionChange, TestSize.Level1)
  * @tc.desc: SetExternalScreenOffScreenRendering func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenChangeUtilsTest, SetExternalScreenOffScreenRendering, TestSize.Level1)
+HWTEST_F(MultiScreenChangeUtilsTest, SetExternalScreenOffScreenRendering, TestSize.Level0)
 {
     sptr<ScreenSession> innerScreen = nullptr;
     sptr<ScreenSession> externalScreen = nullptr;
@@ -249,7 +249,7 @@ HWTEST_F(MultiScreenChangeUtilsTest, SetExternalScreenOffScreenRendering, TestSi
  * @tc.desc: ScreenCombinationChange func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenChangeUtilsTest, ScreenCombinationChange, TestSize.Level1)
+HWTEST_F(MultiScreenChangeUtilsTest, ScreenCombinationChange, TestSize.Level0)
 {
     sptr<ScreenSession> innerScreen = nullptr;
     sptr<ScreenSession> externalScreen = nullptr;
@@ -280,7 +280,7 @@ HWTEST_F(MultiScreenChangeUtilsTest, ScreenCombinationChange, TestSize.Level1)
  * @tc.desc: ScreenSerialNumberChange func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenChangeUtilsTest, ScreenSerialNumberChange, TestSize.Level1)
+HWTEST_F(MultiScreenChangeUtilsTest, ScreenSerialNumberChange, TestSize.Level0)
 {
     sptr<ScreenSession> innerScreen = nullptr;
     sptr<ScreenSession> externalScreen = nullptr;
@@ -310,7 +310,7 @@ HWTEST_F(MultiScreenChangeUtilsTest, ScreenSerialNumberChange, TestSize.Level1)
  * @tc.desc: ScreenActiveModesChange func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenChangeUtilsTest, ScreenActiveModesChange, TestSize.Level1)
+HWTEST_F(MultiScreenChangeUtilsTest, ScreenActiveModesChange, TestSize.Level0)
 {
     sptr<ScreenSession> innerScreen = nullptr;
     sptr<ScreenSession> externalScreen = nullptr;
@@ -340,7 +340,7 @@ HWTEST_F(MultiScreenChangeUtilsTest, ScreenActiveModesChange, TestSize.Level1)
  * @tc.desc: ScreenRSIdChange func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenChangeUtilsTest, ScreenRSIdChange, TestSize.Level1)
+HWTEST_F(MultiScreenChangeUtilsTest, ScreenRSIdChange, TestSize.Level0)
 {
     sptr<ScreenSession> innerScreen = nullptr;
     sptr<ScreenSession> externalScreen = nullptr;
@@ -370,7 +370,7 @@ HWTEST_F(MultiScreenChangeUtilsTest, ScreenRSIdChange, TestSize.Level1)
  * @tc.desc: ScreenNameChange func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenChangeUtilsTest, ScreenNameChange, TestSize.Level1)
+HWTEST_F(MultiScreenChangeUtilsTest, ScreenNameChange, TestSize.Level0)
 {
     sptr<ScreenSession> innerScreen = nullptr;
     sptr<ScreenSession> externalScreen = nullptr;
@@ -400,7 +400,7 @@ HWTEST_F(MultiScreenChangeUtilsTest, ScreenNameChange, TestSize.Level1)
  * @tc.desc: ScreenPropertyChange func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenChangeUtilsTest, ScreenPropertyChange, TestSize.Level1)
+HWTEST_F(MultiScreenChangeUtilsTest, ScreenPropertyChange, TestSize.Level0)
 {
     sptr<ScreenSession> innerScreen = nullptr;
     sptr<ScreenSession> externalScreen = nullptr;
@@ -430,7 +430,7 @@ HWTEST_F(MultiScreenChangeUtilsTest, ScreenPropertyChange, TestSize.Level1)
  * @tc.desc: ExchangeScreenSupportedRefreshRate func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenChangeUtilsTest, ExchangeScreenSupportedRefreshRate, TestSize.Level1)
+HWTEST_F(MultiScreenChangeUtilsTest, ExchangeScreenSupportedRefreshRate, TestSize.Level0)
 {
     sptr<ScreenSession> innerScreen = nullptr;
     sptr<ScreenSession> externalScreen = nullptr;
@@ -460,7 +460,7 @@ HWTEST_F(MultiScreenChangeUtilsTest, ExchangeScreenSupportedRefreshRate, TestSiz
  * @tc.desc: ExchangeScreenSupportedRefreshRate func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenChangeUtilsTest, ExchangeScreenSupportedRefreshRate01, TestSize.Level1)
+HWTEST_F(MultiScreenChangeUtilsTest, ExchangeScreenSupportedRefreshRate01, TestSize.Level0)
 {
     sptr<ScreenSession> innerScreen = nullptr;
     sptr<ScreenSession> externalScreen = nullptr;
@@ -492,7 +492,7 @@ HWTEST_F(MultiScreenChangeUtilsTest, ExchangeScreenSupportedRefreshRate01, TestS
  * @tc.desc: ScreenPhysicalInfoChange func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenChangeUtilsTest, ScreenPhysicalInfoChange, TestSize.Level1)
+HWTEST_F(MultiScreenChangeUtilsTest, ScreenPhysicalInfoChange, TestSize.Level0)
 {
     sptr<ScreenSession> innerScreen = nullptr;
     sptr<ScreenSession> externalScreen = nullptr;
@@ -522,7 +522,7 @@ HWTEST_F(MultiScreenChangeUtilsTest, ScreenPhysicalInfoChange, TestSize.Level1)
  * @tc.desc: CreateMirrorSession func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenChangeUtilsTest, CreateMirrorSession, TestSize.Level1)
+HWTEST_F(MultiScreenChangeUtilsTest, CreateMirrorSession, TestSize.Level0)
 {
     sptr<ScreenSession> innerScreen = nullptr;
     sptr<ScreenSession> externalScreen = nullptr;
@@ -552,7 +552,7 @@ HWTEST_F(MultiScreenChangeUtilsTest, CreateMirrorSession, TestSize.Level1)
  * @tc.desc: CreateExtendSession func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenChangeUtilsTest, CreateExtendSession, TestSize.Level1)
+HWTEST_F(MultiScreenChangeUtilsTest, CreateExtendSession, TestSize.Level0)
 {
     sptr<ScreenSession> screenSession = nullptr;
     multiSCU_.CreateExtendSession(screenSession);

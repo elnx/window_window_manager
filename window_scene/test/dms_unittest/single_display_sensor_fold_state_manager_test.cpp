@@ -58,7 +58,7 @@ namespace {
  * @tc.desc: test function : HandleAngleChange
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySensorFoldStateManagerTest, HandleAngleChange, TestSize.Level1)
+HWTEST_F(SingleDisplaySensorFoldStateManagerTest, HandleAngleChange, TestSize.Level0)
 {
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
         GTEST_SKIP() << "SceneBoard is not enabled, skipping test.";
@@ -76,7 +76,7 @@ HWTEST_F(SingleDisplaySensorFoldStateManagerTest, HandleAngleChange, TestSize.Le
  * @tc.desc: test function : HandleHallChange
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySensorFoldStateManagerTest, HandleHallChange, TestSize.Level1)
+HWTEST_F(SingleDisplaySensorFoldStateManagerTest, HandleHallChange, TestSize.Level0)
 {
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
         GTEST_SKIP() << "SceneBoard is not enabled, skipping test.";
@@ -95,7 +95,7 @@ HWTEST_F(SingleDisplaySensorFoldStateManagerTest, HandleHallChange, TestSize.Lev
  * @tc.type: FUNC
  */
 HWTEST_F(SingleDisplaySensorFoldStateManagerTest, UpdateSwitchScreenBoundaryForLargeFoldDevice,
-        TestSize.Level1)
+        TestSize.Level0)
 {
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
         GTEST_SKIP() << "SceneBoard is not enabled, skipping test.";
@@ -117,7 +117,7 @@ HWTEST_F(SingleDisplaySensorFoldStateManagerTest, UpdateSwitchScreenBoundaryForL
  * @tc.desc: test function : GetNextFoldState
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySensorFoldStateManagerTest, GetNextFoldState01, TestSize.Level1)
+HWTEST_F(SingleDisplaySensorFoldStateManagerTest, GetNextFoldState01, TestSize.Level0)
 {
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
         GTEST_SKIP() << "SceneBoard is not enabled, skipping test.";
@@ -165,7 +165,7 @@ HWTEST_F(SingleDisplaySensorFoldStateManagerTest, GetNextFoldState01, TestSize.L
  * @tc.desc: test function : GetNextFoldState
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySensorFoldStateManagerTest, GetNextFoldState02, TestSize.Level1)
+HWTEST_F(SingleDisplaySensorFoldStateManagerTest, GetNextFoldState02, TestSize.Level0)
 {
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
         GTEST_SKIP() << "SceneBoard is not enabled, skipping test.";

@@ -73,7 +73,7 @@ namespace {
      * @tc.desc: ChangeScreenDisplayMode
      * @tc.type: FUNC
      */
-    HWTEST_F(DualDisplayFoldPolicyTest, ChangeScreenDisplayMode, TestSize.Level1)
+    HWTEST_F(DualDisplayFoldPolicyTest, ChangeScreenDisplayMode, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         DualDisplayFoldPolicy dualDisplayFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
@@ -95,7 +95,7 @@ namespace {
      * @tc.desc: ChangeScreenDisplayMode
      * @tc.type: FUNC
      */
-    HWTEST_F(DualDisplayFoldPolicyTest, ChangeScreenDisplayMode02, TestSize.Level1)
+    HWTEST_F(DualDisplayFoldPolicyTest, ChangeScreenDisplayMode02, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         DualDisplayFoldPolicy dualDisplayFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
@@ -124,7 +124,7 @@ namespace {
      * @tc.desc: SendSensorResult
      * @tc.type: FUNC
      */
-    HWTEST_F(DualDisplayFoldPolicyTest, SendSensorResult, TestSize.Level1)
+    HWTEST_F(DualDisplayFoldPolicyTest, SendSensorResult, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         DualDisplayFoldPolicy dualDisplayFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
@@ -137,7 +137,7 @@ namespace {
      * @tc.desc: SetOnBootAnimation
      * @tc.type: FUNC
      */
-    HWTEST_F(DualDisplayFoldPolicyTest, SetOnBootAnimation, TestSize.Level1)
+    HWTEST_F(DualDisplayFoldPolicyTest, SetOnBootAnimation, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         DualDisplayFoldPolicy dualDisplayFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
@@ -153,7 +153,7 @@ namespace {
      * @tc.desc: GetCurrentFoldCreaseRegion
      * @tc.type: FUNC
      */
-    HWTEST_F(DualDisplayFoldPolicyTest, GetCurrentFoldCreaseRegion, TestSize.Level1)
+    HWTEST_F(DualDisplayFoldPolicyTest, GetCurrentFoldCreaseRegion, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         DualDisplayFoldPolicy dualDisplayFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
@@ -166,7 +166,7 @@ namespace {
      * @tc.desc: LockDisplayStatus
      * @tc.type: FUNC
      */
-    HWTEST_F(DualDisplayFoldPolicyTest, LockDisplayStatus, TestSize.Level1)
+    HWTEST_F(DualDisplayFoldPolicyTest, LockDisplayStatus, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         DualDisplayFoldPolicy dualDisplayFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
@@ -180,7 +180,7 @@ namespace {
      * @tc.desc: RecoverWhenBootAnimationExit0
      * @tc.type: FUNC
      */
-    HWTEST_F(DualDisplayFoldPolicyTest, RecoverWhenBootAnimationExit0, TestSize.Level1)
+    HWTEST_F(DualDisplayFoldPolicyTest, RecoverWhenBootAnimationExit0, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         DualDisplayFoldPolicy dualDisplayFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
@@ -195,7 +195,7 @@ namespace {
      * @tc.desc: UpdateForPhyScreenPropertyChange0
      * @tc.type: FUNC
      */
-    HWTEST_F(DualDisplayFoldPolicyTest, UpdateForPhyScreenPropertyChange0, TestSize.Level1)
+    HWTEST_F(DualDisplayFoldPolicyTest, UpdateForPhyScreenPropertyChange0, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         DualDisplayFoldPolicy dualDisplayFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
@@ -210,7 +210,7 @@ namespace {
      * @tc.desc: ChangeScreenDisplayModeInner01
      * @tc.type: FUNC
      */
-    HWTEST_F(DualDisplayFoldPolicyTest, ChangeScreenDisplayModeInner01, TestSize.Level1)
+    HWTEST_F(DualDisplayFoldPolicyTest, ChangeScreenDisplayModeInner01, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         DualDisplayFoldPolicy dualDisplayFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
@@ -227,7 +227,7 @@ namespace {
      * @tc.desc: ChangeScreenDisplayModeInner02
      * @tc.type: FUNC
      */
-    HWTEST_F(DualDisplayFoldPolicyTest, ChangeScreenDisplayModeInner02, TestSize.Level1)
+    HWTEST_F(DualDisplayFoldPolicyTest, ChangeScreenDisplayModeInner02, TestSize.Level0)
     {
         if (FoldScreenStateInternel::IsDualDisplayFoldDevice()) {
             std::recursive_mutex mutex;
@@ -248,7 +248,7 @@ namespace {
      * @tc.desc: ChangeScreenDisplayModeToCoordination
      * @tc.type: FUNC
      */
-    HWTEST_F(DualDisplayFoldPolicyTest, ChangeScreenDisplayModeToCoordination, TestSize.Level1)
+    HWTEST_F(DualDisplayFoldPolicyTest, ChangeScreenDisplayModeToCoordination, TestSize.Level0)
     {
         if (FoldScreenStateInternel::IsDualDisplayFoldDevice()) {
             std::recursive_mutex mutex;
@@ -266,7 +266,7 @@ namespace {
      * @tc.desc: UpdateForPhyScreenPropertyChange
      * @tc.type: FUNC
      */
-    HWTEST_F(DualDisplayFoldPolicyTest, UpdateForPhyScreenPropertyChange, TestSize.Level1)
+    HWTEST_F(DualDisplayFoldPolicyTest, UpdateForPhyScreenPropertyChange, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         DualDisplayFoldPolicy dualDisplayFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
@@ -279,7 +279,7 @@ namespace {
      * @tc.desc: GetModeMatchStatus
      * @tc.type: FUNC
      */
-    HWTEST_F(DualDisplayFoldPolicyTest, GetModeMatchStatus, TestSize.Level1)
+    HWTEST_F(DualDisplayFoldPolicyTest, GetModeMatchStatus, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         DualDisplayFoldPolicy dualDisplayFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
@@ -304,7 +304,7 @@ namespace {
      * @tc.desc: ReportFoldDisplayModeChange
      * @tc.type: FUNC
      */
-    HWTEST_F(DualDisplayFoldPolicyTest, ReportFoldDisplayModeChange, TestSize.Level1)
+    HWTEST_F(DualDisplayFoldPolicyTest, ReportFoldDisplayModeChange, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         DualDisplayFoldPolicy dualDisplayFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
@@ -320,7 +320,7 @@ namespace {
      * @tc.desc: ReportFoldStatusChangeBegin
      * @tc.type: FUNC
      */
-    HWTEST_F(DualDisplayFoldPolicyTest, ReportFoldStatusChangeBegin, TestSize.Level1)
+    HWTEST_F(DualDisplayFoldPolicyTest, ReportFoldStatusChangeBegin, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         DualDisplayFoldPolicy dualDisplayFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
@@ -336,7 +336,7 @@ namespace {
      * @tc.desc: ChangeScreenDisplayModeOnBootAnimation
      * @tc.type: FUNC
      */
-    HWTEST_F(DualDisplayFoldPolicyTest, ChangeScreenDisplayModeOnBootAnimation, TestSize.Level1)
+    HWTEST_F(DualDisplayFoldPolicyTest, ChangeScreenDisplayModeOnBootAnimation, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         DualDisplayFoldPolicy dualDisplayFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
@@ -353,7 +353,7 @@ namespace {
      * @tc.desc: ChangeScreenDisplayModeOnBootAnimation2
      * @tc.type: FUNC
      */
-    HWTEST_F(DualDisplayFoldPolicyTest, ChangeScreenDisplayModeOnBootAnimation2, TestSize.Level1)
+    HWTEST_F(DualDisplayFoldPolicyTest, ChangeScreenDisplayModeOnBootAnimation2, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         DualDisplayFoldPolicy dualDisplayFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
@@ -370,7 +370,7 @@ namespace {
      * @tc.desc: SetdisplayModeChangeStatus
      * @tc.type: FUNC
      */
-    HWTEST_F(DualDisplayFoldPolicyTest, SetdisplayModeChangeStatus01, TestSize.Level1)
+    HWTEST_F(DualDisplayFoldPolicyTest, SetdisplayModeChangeStatus01, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         DualDisplayFoldPolicy dualDisplayFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
@@ -385,7 +385,7 @@ namespace {
      * @tc.desc: SetdisplayModeChangeStatus
      * @tc.type: FUNC
      */
-    HWTEST_F(DualDisplayFoldPolicyTest, SetdisplayModeChangeStatus02, TestSize.Level1)
+    HWTEST_F(DualDisplayFoldPolicyTest, SetdisplayModeChangeStatus02, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         DualDisplayFoldPolicy dualDisplayFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
@@ -400,7 +400,7 @@ namespace {
      * @tc.desc: CheckDisplayMode
      * @tc.type: FUNC
      */
-    HWTEST_F(DualDisplayFoldPolicyTest, CheckDisplayMode01, TestSize.Level1)
+    HWTEST_F(DualDisplayFoldPolicyTest, CheckDisplayMode01, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         DualDisplayFoldPolicy dualDisplayFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
@@ -415,7 +415,7 @@ namespace {
      * @tc.desc: CheckDisplayMode
      * @tc.type: FUNC
      */
-    HWTEST_F(DualDisplayFoldPolicyTest, CheckDisplayMode02, TestSize.Level1)
+    HWTEST_F(DualDisplayFoldPolicyTest, CheckDisplayMode02, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         DualDisplayFoldPolicy dualDisplayFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
@@ -430,7 +430,7 @@ namespace {
      * @tc.desc: CheckDisplayMode
      * @tc.type: FUNC
      */
-    HWTEST_F(DualDisplayFoldPolicyTest, CheckDisplayMode03, TestSize.Level1)
+    HWTEST_F(DualDisplayFoldPolicyTest, CheckDisplayMode03, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         DualDisplayFoldPolicy dualDisplayFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
@@ -445,7 +445,7 @@ namespace {
      * @tc.desc: ChangeScreenDisplayMode
      * @tc.type: FUNC
      */
-    HWTEST_F(DualDisplayFoldPolicyTest, ChangeScreenDisplayMode03, TestSize.Level1)
+    HWTEST_F(DualDisplayFoldPolicyTest, ChangeScreenDisplayMode03, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         DualDisplayFoldPolicy dualDisplayFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
@@ -468,7 +468,7 @@ namespace {
      * @tc.desc: TriggerSensorInSub
      * @tc.type: FUNC
      */
-    HWTEST_F(DualDisplayFoldPolicyTest, TriggerSensorInSubWhenSessionNull, TestSize.Level1)
+    HWTEST_F(DualDisplayFoldPolicyTest, TriggerSensorInSubWhenSessionNull, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         DualDisplayFoldPolicy dualDisplayFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
@@ -485,7 +485,7 @@ namespace {
      * @tc.desc: TriggerSensorInSub
      * @tc.type: FUNC
      */
-    HWTEST_F(DualDisplayFoldPolicyTest, TriggerSensorInSubWhenSessionNotNull, TestSize.Level1)
+    HWTEST_F(DualDisplayFoldPolicyTest, TriggerSensorInSubWhenSessionNotNull, TestSize.Level0)
     {
         std::recursive_mutex mutex;
         auto screenSessionMapMainIter = ScreenSessionManager::GetInstance().screenSessionMap_.find(0);

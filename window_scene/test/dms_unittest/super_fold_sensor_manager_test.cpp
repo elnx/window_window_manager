@@ -78,7 +78,7 @@ namespace {
  * @tc.desc: test function : UnregisterPostureCallback
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldSensorManagerTest, UnregisterPostureCallback01, TestSize.Level1)
+HWTEST_F(SuperFoldSensorManagerTest, UnregisterPostureCallback01, TestSize.Level0)
 {
     SuperFoldSensorManager mgr = SuperFoldSensorManager();
     mgr.UnregisterPostureCallback();
@@ -90,7 +90,7 @@ HWTEST_F(SuperFoldSensorManagerTest, UnregisterPostureCallback01, TestSize.Level
  * @tc.desc: test function : UnregisterPostureCallback
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldSensorManagerTest, UnregisterPostureCallback02, TestSize.Level1)
+HWTEST_F(SuperFoldSensorManagerTest, UnregisterPostureCallback02, TestSize.Level0)
 {
     SuperFoldSensorManager mgr = SuperFoldSensorManager();
     mgr.UnregisterPostureCallback();
@@ -103,7 +103,7 @@ HWTEST_F(SuperFoldSensorManagerTest, UnregisterPostureCallback02, TestSize.Level
  * @tc.desc: test function : UnregisterHallCallback
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldSensorManagerTest, UnregisterHallCallback01, TestSize.Level1)
+HWTEST_F(SuperFoldSensorManagerTest, UnregisterHallCallback01, TestSize.Level0)
 {
     SuperFoldSensorManager mgr = SuperFoldSensorManager();
     mgr.UnregisterHallCallback();
@@ -115,7 +115,7 @@ HWTEST_F(SuperFoldSensorManagerTest, UnregisterHallCallback01, TestSize.Level1)
  * @tc.desc: test function : UnregisterHallCallback
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldSensorManagerTest, UnregisterHallCallback02, TestSize.Level1)
+HWTEST_F(SuperFoldSensorManagerTest, UnregisterHallCallback02, TestSize.Level0)
 {
     SuperFoldSensorManager mgr = SuperFoldSensorManager();
     mgr.UnregisterHallCallback();
@@ -128,7 +128,7 @@ HWTEST_F(SuperFoldSensorManagerTest, UnregisterHallCallback02, TestSize.Level1)
  * @tc.desc: test function : UnRegisterHallCallback
  * @tc.type: FUNC
 */
-HWTEST_F(SuperFoldSensorManagerTest, UnRegisterHallCallback03, TestSize.Level1)
+HWTEST_F(SuperFoldSensorManagerTest, UnRegisterHallCallback03, TestSize.Level0)
 {
     g_logMsg.clear();
     LOG_SetCallback(MyLogCallback);
@@ -152,7 +152,7 @@ HWTEST_F(SuperFoldSensorManagerTest, UnRegisterHallCallback03, TestSize.Level1)
  * @tc.desc: test function : HandlePostureData
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldSensorManagerTest, HandlePostureData01, TestSize.Level1)
+HWTEST_F(SuperFoldSensorManagerTest, HandlePostureData01, TestSize.Level0)
 {
     SuperFoldSensorManager mgr = SuperFoldSensorManager();
     mgr.HandlePostureData(nullptr);
@@ -164,7 +164,7 @@ HWTEST_F(SuperFoldSensorManagerTest, HandlePostureData01, TestSize.Level1)
  * @tc.desc: test function : HandlePostureData
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldSensorManagerTest, HandlePostureData02, TestSize.Level1)
+HWTEST_F(SuperFoldSensorManagerTest, HandlePostureData02, TestSize.Level0)
 {
     SuperFoldSensorManager mgr = SuperFoldSensorManager();
     mgr.HandlePostureData(nullptr);
@@ -182,7 +182,7 @@ HWTEST_F(SuperFoldSensorManagerTest, HandlePostureData02, TestSize.Level1)
  * @tc.desc: test function : HandlePostureData
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldSensorManagerTest, HandlePostureData03, TestSize.Level1)
+HWTEST_F(SuperFoldSensorManagerTest, HandlePostureData03, TestSize.Level0)
 {
     SuperFoldSensorManager mgr = SuperFoldSensorManager();
     mgr.HandlePostureData(nullptr);
@@ -205,7 +205,7 @@ HWTEST_F(SuperFoldSensorManagerTest, HandlePostureData03, TestSize.Level1)
  * @tc.desc: test function : HandlePostureData
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldSensorManagerTest, HandlePostureData04, TestSize.Level1)
+HWTEST_F(SuperFoldSensorManagerTest, HandlePostureData04, TestSize.Level0)
 {
     SuperFoldSensorManager mgr = SuperFoldSensorManager();
     mgr.HandlePostureData(nullptr);
@@ -232,7 +232,7 @@ HWTEST_F(SuperFoldSensorManagerTest, HandlePostureData04, TestSize.Level1)
  * @tc.desc: test function: HandlePostureData when taskScheduler is valid.
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldSensorManagerTest, HandlePostureData05, TestSize.Level1)
+HWTEST_F(SuperFoldSensorManagerTest, HandlePostureData05, TestSize.Level0)
 {
     SuperFoldSensorManager mgr = SuperFoldSensorManager();
     auto scheduler = std::make_shared<TaskScheduler>("task_test");
@@ -252,7 +252,7 @@ HWTEST_F(SuperFoldSensorManagerTest, HandlePostureData05, TestSize.Level1)
  * @tc.desc: test function: HandlePostureData when taskScheduler is nullptr.
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldSensorManagerTest, HandlePostureData06, TestSize.Level1)
+HWTEST_F(SuperFoldSensorManagerTest, HandlePostureData06, TestSize.Level0)
 {
     SuperFoldSensorManager mgr = SuperFoldSensorManager();
 
@@ -272,7 +272,7 @@ HWTEST_F(SuperFoldSensorManagerTest, HandlePostureData06, TestSize.Level1)
  * @tc.desc: test function : NotifyFoldAngleChanged
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldSensorManagerTest, NotifyFoldAngleChanged01, TestSize.Level1)
+HWTEST_F(SuperFoldSensorManagerTest, NotifyFoldAngleChanged01, TestSize.Level0)
 {
     SuperFoldSensorManager mgr = SuperFoldSensorManager();
     float foldAngle = 0.0F;
@@ -286,7 +286,7 @@ HWTEST_F(SuperFoldSensorManagerTest, NotifyFoldAngleChanged01, TestSize.Level1)
  * @tc.desc: test function : NotifyFoldAngleChanged
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldSensorManagerTest, NotifyFoldAngleChanged02, TestSize.Level1)
+HWTEST_F(SuperFoldSensorManagerTest, NotifyFoldAngleChanged02, TestSize.Level0)
 {
     SuperFoldSensorManager mgr = SuperFoldSensorManager();
     float foldAngle = 30.0F;
@@ -300,7 +300,7 @@ HWTEST_F(SuperFoldSensorManagerTest, NotifyFoldAngleChanged02, TestSize.Level1)
  * @tc.desc: test function : NotifyFoldAngleChanged
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldSensorManagerTest, NotifyFoldAngleChanged03, TestSize.Level1)
+HWTEST_F(SuperFoldSensorManagerTest, NotifyFoldAngleChanged03, TestSize.Level0)
 {
     SuperFoldSensorManager mgr = SuperFoldSensorManager();
     float foldAngle = 165.0F;
@@ -314,7 +314,7 @@ HWTEST_F(SuperFoldSensorManagerTest, NotifyFoldAngleChanged03, TestSize.Level1)
  * @tc.desc: test function : NotifyFoldAngleChanged
  * @tc.type: FUNC
  */
- HWTEST_F(SuperFoldSensorManagerTest, NotifyFoldAngleChanged04, Function | SmallTest | Level3)
+ HWTEST_F(SuperFoldSensorManagerTest, NotifyFoldAngleChanged04, Function | SmallTest | Level0)
  {
      SuperFoldSensorManager mgr = SuperFoldSensorManager();
      float foldAngle = 90.0F;
@@ -328,7 +328,7 @@ HWTEST_F(SuperFoldSensorManagerTest, NotifyFoldAngleChanged03, TestSize.Level1)
  * @tc.desc: test function : NotifyFoldAngleChanged
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldSensorManagerTest, NotifyFoldAngleChanged05, Function | SmallTest | Level3)
+HWTEST_F(SuperFoldSensorManagerTest, NotifyFoldAngleChanged05, Function | SmallTest | Level0)
 {
     SuperFoldSensorManager mgr = SuperFoldSensorManager();
     float foldAngle = 135.0F;
@@ -342,7 +342,7 @@ HWTEST_F(SuperFoldSensorManagerTest, NotifyFoldAngleChanged05, Function | SmallT
  * @tc.desc: test function : HandleHallData
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldSensorManagerTest, HandleHallData01, TestSize.Level1)
+HWTEST_F(SuperFoldSensorManagerTest, HandleHallData01, TestSize.Level0)
 {
     SuperFoldSensorManager mgr = SuperFoldSensorManager();
     mgr.HandleHallData(nullptr);
@@ -354,7 +354,7 @@ HWTEST_F(SuperFoldSensorManagerTest, HandleHallData01, TestSize.Level1)
  * @tc.desc: test function : HandleHallData
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldSensorManagerTest, HandleHallData02, TestSize.Level1)
+HWTEST_F(SuperFoldSensorManagerTest, HandleHallData02, TestSize.Level0)
 {
     SuperFoldSensorManager mgr = SuperFoldSensorManager();
     mgr.HandleHallData(nullptr);
@@ -370,7 +370,7 @@ HWTEST_F(SuperFoldSensorManagerTest, HandleHallData02, TestSize.Level1)
  * @tc.desc: test function : HandleHallData
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldSensorManagerTest, HandleHallData03, TestSize.Level1)
+HWTEST_F(SuperFoldSensorManagerTest, HandleHallData03, TestSize.Level0)
 {
     SuperFoldSensorManager mgr = SuperFoldSensorManager();
     mgr.HandleHallData(nullptr);
@@ -391,7 +391,7 @@ HWTEST_F(SuperFoldSensorManagerTest, HandleHallData03, TestSize.Level1)
  * @tc.desc: test function : HandleHallData
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldSensorManagerTest, HandleHallData04, TestSize.Level1)
+HWTEST_F(SuperFoldSensorManagerTest, HandleHallData04, TestSize.Level0)
 {
     SuperFoldSensorManager mgr = SuperFoldSensorManager();
     mgr.HandleHallData(nullptr);
@@ -416,7 +416,7 @@ HWTEST_F(SuperFoldSensorManagerTest, HandleHallData04, TestSize.Level1)
  * @tc.desc: test function : HandleHallData
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldSensorManagerTest, HandleHallData05, TestSize.Level1)
+HWTEST_F(SuperFoldSensorManagerTest, HandleHallData05, TestSize.Level0)
 {
     SuperFoldSensorManager mgr = SuperFoldSensorManager();
     mgr.HandleHallData(nullptr);
@@ -445,7 +445,7 @@ HWTEST_F(SuperFoldSensorManagerTest, HandleHallData05, TestSize.Level1)
  * @tc.desc: test function : HandleHallData
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldSensorManagerTest, HandleHallData06, TestSize.Level1)
+HWTEST_F(SuperFoldSensorManagerTest, HandleHallData06, TestSize.Level0)
 {
     SuperFoldSensorManager mgr = SuperFoldSensorManager();
     mgr.HandleHallData(nullptr);
@@ -478,7 +478,7 @@ HWTEST_F(SuperFoldSensorManagerTest, HandleHallData06, TestSize.Level1)
  * @tc.desc: test function : HandleHallData when taskScheduler is valid.
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldSensorManagerTest, HandleHallData07, TestSize.Level1)
+HWTEST_F(SuperFoldSensorManagerTest, HandleHallData07, TestSize.Level0)
 {
     SuperFoldSensorManager mgr = SuperFoldSensorManager();
     SensorEvent event;
@@ -497,7 +497,7 @@ HWTEST_F(SuperFoldSensorManagerTest, HandleHallData07, TestSize.Level1)
  * @tc.desc: test function : HandleHallData when taskScheduler is nullptr.
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldSensorManagerTest, HandleHallData08, TestSize.Level1)
+HWTEST_F(SuperFoldSensorManagerTest, HandleHallData08, TestSize.Level0)
 {
     SuperFoldSensorManager mgr = SuperFoldSensorManager();
     SensorEvent event;
@@ -515,7 +515,7 @@ HWTEST_F(SuperFoldSensorManagerTest, HandleHallData08, TestSize.Level1)
  * @tc.desc: test function : NotifyHallChanged
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldSensorManagerTest, NotifyHallChanged, Function | SmallTest | Level3)
+HWTEST_F(SuperFoldSensorManagerTest, NotifyHallChanged, Function | SmallTest | Level0)
 {
     SuperFoldSensorManager mgr = SuperFoldSensorManager();
     mgr.NotifyHallChanged(0B0000);
@@ -534,7 +534,7 @@ HWTEST_F(SuperFoldSensorManagerTest, NotifyHallChanged, Function | SmallTest | L
  * @tc.desc: test function : HandleSuperSensorChange
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldSensorManagerTest, HandleSuperSensorChange, Function | SmallTest | Level3)
+HWTEST_F(SuperFoldSensorManagerTest, HandleSuperSensorChange, Function | SmallTest | Level0)
 {
     SuperFoldSensorManager mgr = SuperFoldSensorManager();
     ScreenSessionManager::GetInstance().isExtendScreenConnected_ = true;
@@ -550,7 +550,7 @@ HWTEST_F(SuperFoldSensorManagerTest, HandleSuperSensorChange, Function | SmallTe
  * @tc.desc: test function : GetCurAngle
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldSensorManagerTest, GetCurAngle, Function | SmallTest | Level3)
+HWTEST_F(SuperFoldSensorManagerTest, GetCurAngle, Function | SmallTest | Level0)
 {
     SuperFoldSensorManager mgr = SuperFoldSensorManager();
     mgr.curAngle_ = 110.0F;
@@ -563,7 +563,7 @@ HWTEST_F(SuperFoldSensorManagerTest, GetCurAngle, Function | SmallTest | Level3)
  * @tc.desc: test function : DriveStateMachineToExpand
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldSensorManagerTest, DriveStateMachineToExpand, TestSize.Level1)
+HWTEST_F(SuperFoldSensorManagerTest, DriveStateMachineToExpand, TestSize.Level0)
 {
     SuperFoldSensorManager mgr = SuperFoldSensorManager();
     mgr.DriveStateMachineToExpand();
@@ -575,7 +575,7 @@ HWTEST_F(SuperFoldSensorManagerTest, DriveStateMachineToExpand, TestSize.Level1)
  * @tc.desc: test function : HandleSuperSensorChange001
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldSensorManagerTest, HandleSuperSensorChange001, TestSize.Level1)
+HWTEST_F(SuperFoldSensorManagerTest, HandleSuperSensorChange001, TestSize.Level0)
 {
     SuperFoldSensorManager mgr = SuperFoldSensorManager();
     SuperFoldStatusChangeEvents events = SuperFoldStatusChangeEvents::ANGLE_CHANGE_FOLDED;
@@ -592,7 +592,7 @@ HWTEST_F(SuperFoldSensorManagerTest, HandleSuperSensorChange001, TestSize.Level1
  * @tc.desc: test function : HandleSuperSensorChange002
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldSensorManagerTest, HandleSuperSensorChange002, TestSize.Level1)
+HWTEST_F(SuperFoldSensorManagerTest, HandleSuperSensorChange002, TestSize.Level0)
 {
     SuperFoldSensorManager mgr = SuperFoldSensorManager();
     SuperFoldStatusChangeEvents events = SuperFoldStatusChangeEvents::ANGLE_CHANGE_FOLDED;
@@ -609,7 +609,7 @@ HWTEST_F(SuperFoldSensorManagerTest, HandleSuperSensorChange002, TestSize.Level1
  * @tc.desc: test function : HandleSuperSensorChange003
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldSensorManagerTest, HandleSuperSensorChange003, TestSize.Level1)
+HWTEST_F(SuperFoldSensorManagerTest, HandleSuperSensorChange003, TestSize.Level0)
 {
     SuperFoldSensorManager mgr = SuperFoldSensorManager();
     SuperFoldStatusChangeEvents events = SuperFoldStatusChangeEvents::ANGLE_CHANGE_FOLDED;
@@ -626,7 +626,7 @@ HWTEST_F(SuperFoldSensorManagerTest, HandleSuperSensorChange003, TestSize.Level1
  * @tc.desc: test function : SetStateMachineToActived
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldSensorManagerTest, SetStateMachineToActived, TestSize.Level1)
+HWTEST_F(SuperFoldSensorManagerTest, SetStateMachineToActived, TestSize.Level0)
 {
     SuperFoldSensorManager mgr = SuperFoldSensorManager();
     mgr.SetStateMachineToActived();
@@ -642,7 +642,7 @@ HWTEST_F(SuperFoldSensorManagerTest, SetStateMachineToActived, TestSize.Level1)
  * @tc.number: SetTaskSchedulerTest_001
  * @tc.desc: taskScheduler_ could be properly set when the input is valid.
  */
-HWTEST_F(SuperFoldSensorManagerTest, SetTaskScheduler01, TestSize.Level1)
+HWTEST_F(SuperFoldSensorManagerTest, SetTaskScheduler01, TestSize.Level0)
 {
     SuperFoldSensorManager mgr = SuperFoldSensorManager();
     auto scheduler = std::make_shared<TaskScheduler>("task_test");
@@ -656,7 +656,7 @@ HWTEST_F(SuperFoldSensorManagerTest, SetTaskScheduler01, TestSize.Level1)
  * @tc.number: SetTaskSchedulerTest_002
  * @tc.desc: taskScheduler_ could be properly set when the input is nullptr.
  */
-HWTEST_F(SuperFoldSensorManagerTest, SetTaskScheduler02, TestSize.Level1)
+HWTEST_F(SuperFoldSensorManagerTest, SetTaskScheduler02, TestSize.Level0)
 {
     SuperFoldSensorManager mgr = SuperFoldSensorManager();
 

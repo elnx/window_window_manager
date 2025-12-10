@@ -73,7 +73,7 @@ namespace {
  * @tc.desc: GetCutoutArea func
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenCutoutControllerTest, GetCutoutArea, TestSize.Level1)
+HWTEST_F(ScreenCutoutControllerTest, GetCutoutArea, TestSize.Level0)
 {
     uint32_t width = 1276;
     uint32_t height = 2848;
@@ -97,7 +97,7 @@ HWTEST_F(ScreenCutoutControllerTest, GetCutoutArea, TestSize.Level1)
  * @tc.desc: CalcCutoutRects func
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenCutoutControllerTest, CalcCutoutRects, TestSize.Level1)
+HWTEST_F(ScreenCutoutControllerTest, CalcCutoutRects, TestSize.Level0)
 {
     DMRect emptyRect = { 0, 0, 0, 0 };
     uint32_t width = 2224;
@@ -141,7 +141,7 @@ HWTEST_F(ScreenCutoutControllerTest, CalcCutoutRects, TestSize.Level1)
  * @tc.desc: GetWaterfallArea func
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenCutoutControllerTest, GetWaterfallArea, TestSize.Level1)
+HWTEST_F(ScreenCutoutControllerTest, GetWaterfallArea, TestSize.Level0)
 {
     DMRect emptyRect = { 0, 0, 0, 0 };
     uint32_t width = 1276;
@@ -163,7 +163,7 @@ HWTEST_F(ScreenCutoutControllerTest, GetWaterfallArea, TestSize.Level1)
  * @tc.desc: CalcCutoutRects func
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenCutoutControllerTest, CalcWaterfallRects0, TestSize.Level1)
+HWTEST_F(ScreenCutoutControllerTest, CalcWaterfallRects0, TestSize.Level0)
 {
     DMRect emptyRect = { 0, 0, 0, 0 };
     const std::vector numberVec = { 0, 0, 0, 0 };
@@ -184,7 +184,7 @@ HWTEST_F(ScreenCutoutControllerTest, CalcWaterfallRects0, TestSize.Level1)
  * @tc.desc: CalcCutoutRects func
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenCutoutControllerTest, CalcWaterfallRects1, TestSize.Level1)
+HWTEST_F(ScreenCutoutControllerTest, CalcWaterfallRects1, TestSize.Level0)
 {
     DMRect emptyRect = { 0, 0, 0, 0 };
     const std::vector numberVec = { 1276, 0, 0, 0 };
@@ -205,7 +205,7 @@ HWTEST_F(ScreenCutoutControllerTest, CalcWaterfallRects1, TestSize.Level1)
  * @tc.desc: CalcCutoutRects func
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenCutoutControllerTest, CalcWaterfallRects2, TestSize.Level1)
+HWTEST_F(ScreenCutoutControllerTest, CalcWaterfallRects2, TestSize.Level0)
 {
     DMRect emptyRect = { 0, 0, 0, 0 };
     const std::vector numberVec = { 1, 2, 1, 2 };
@@ -266,7 +266,7 @@ HWTEST_F(ScreenCutoutControllerTest, CalcWaterfallRects2, TestSize.Level1)
  * @tc.desc: InitRect func
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenCutoutControllerTest, InitRect, TestSize.Level1)
+HWTEST_F(ScreenCutoutControllerTest, InitRect, TestSize.Level0)
 {
     DMRect emptyRect = { 0, 0, 0, 0 };
     sptr<ScreenCutoutController> controller = sptr<ScreenCutoutController>::MakeSptr();
@@ -287,7 +287,7 @@ HWTEST_F(ScreenCutoutControllerTest, InitRect, TestSize.Level1)
  * @tc.desc: ScreenCutoutController check boundary rects
  * @tc.type: FUNC
 */
-HWTEST_F(ScreenCutoutControllerTest, CheckBoundaryRects01, TestSize.Level1)
+HWTEST_F(ScreenCutoutControllerTest, CheckBoundaryRects01, TestSize.Level0)
 {
     sptr<ScreenCutoutController> controller = new ScreenCutoutController();
     DMRect emptyRect = {-15, -15, 8, 8};
@@ -307,7 +307,7 @@ HWTEST_F(ScreenCutoutControllerTest, CheckBoundaryRects01, TestSize.Level1)
  * @tc.desc: ScreenCutoutController check boundary rects
  * @tc.type: FUNC
 */
-HWTEST_F(ScreenCutoutControllerTest, CheckBoundaryRects02, TestSize.Level1)
+HWTEST_F(ScreenCutoutControllerTest, CheckBoundaryRects02, TestSize.Level0)
 {
     sptr<ScreenCutoutController> controller = new ScreenCutoutController();
     DMRect emptyRect = {1, 1, 7, 7};
@@ -327,7 +327,7 @@ HWTEST_F(ScreenCutoutControllerTest, CheckBoundaryRects02, TestSize.Level1)
  * @tc.desc: ScreenCutoutController check boundary rects
  * @tc.type: FUNC
 */
-HWTEST_F(ScreenCutoutControllerTest, CheckBoundaryRects03, TestSize.Level1)
+HWTEST_F(ScreenCutoutControllerTest, CheckBoundaryRects03, TestSize.Level0)
 {
     sptr<ScreenCutoutController> controller = new ScreenCutoutController();
     DMRect emptyRect = {1, 1, 7, 7};
@@ -345,7 +345,7 @@ HWTEST_F(ScreenCutoutControllerTest, CheckBoundaryRects03, TestSize.Level1)
  * @tc.desc: ScreenCutoutController check boundary rects
  * @tc.type: FUNC
 */
-HWTEST_F(ScreenCutoutControllerTest, CheckBoundaryRects04, TestSize.Level1)
+HWTEST_F(ScreenCutoutControllerTest, CheckBoundaryRects04, TestSize.Level0)
 {
     sptr<ScreenCutoutController> controller = new ScreenCutoutController();
     DMRect emptyRect = {1, 0, 8, 8};
@@ -365,7 +365,7 @@ HWTEST_F(ScreenCutoutControllerTest, CheckBoundaryRects04, TestSize.Level1)
  * @tc.desc: ScreenCutoutController check boundary rects
  * @tc.type: FUNC
 */
-HWTEST_F(ScreenCutoutControllerTest, CheckBoundaryRects05, TestSize.Level1)
+HWTEST_F(ScreenCutoutControllerTest, CheckBoundaryRects05, TestSize.Level0)
 {
     sptr<ScreenCutoutController> controller = new ScreenCutoutController();
     DMRect emptyRect = {0, 0, 0, 0};
