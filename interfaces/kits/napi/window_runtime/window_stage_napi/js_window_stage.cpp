@@ -820,14 +820,14 @@ napi_value JsWindowStage::OnSetCustomDensity(napi_env env, napi_callback_info in
     napi_value argv[FOUR_PARAMS_SIZE] = { nullptr };
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc < ARG_COUNT_ONE || argc > ARG_COUNT_TWO) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Argc is invalid: %{public}zu, id : %{public}u", argc, mainWindowId_);
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Argc is invalid: %{public}zu,", argc);
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][setCustomDensity]msg: Mandatory parameters are left unspecified");
     }
 
     double density = UNDEFINED_DENSITY;
     if (!ConvertFromJsValue(env, argv[INDEX_ZERO], density)) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Failed to convert parameter to double, id : %{public}u", mainWindowId_);
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Failed to convert parameter to double");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][setCustomDensity]msg: Incorrect parameter types");
     }
@@ -835,7 +835,7 @@ napi_value JsWindowStage::OnSetCustomDensity(napi_env env, napi_callback_info in
     bool applyToSubWindow = false;
     if (GetType(env, argv[INDEX_ONE]) != napi_undefined && GetType(env, argv[INDEX_ONE]) != napi_null) {
         if (!ConvertFromJsValue(env, argv[INDEX_ONE], applyToSubWindow)) {
-            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Failed to convert parameter to boolean, id: %{public}u", mainWindowId_);
+            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Failed to convert parameter to boolean");
             return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
                 "[window][setCustomDensity]msg: Incorrect parameter types");
         }
@@ -843,13 +843,13 @@ napi_value JsWindowStage::OnSetCustomDensity(napi_env env, napi_callback_info in
 
     auto windowScene = windowScene_.lock();
     if (windowScene == nullptr) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "windowScene is null, id: %{public}u", mainWindowId_);
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "windowScene is null");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STAGE_ABNORMALLY,
             "[window][setCustomDensity]msg: The window stage is not created or destroyed");
     }
     auto window = windowScene->GetMainWindow();
     if (window == nullptr) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Window is null, id: %{public}u", mainWindowId_);
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Window is null");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
             "[window][setCustomDensity]msg: The main window is not created or destroyed");
     }
