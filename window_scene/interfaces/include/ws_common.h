@@ -726,6 +726,18 @@ struct WSRectT {
     }
 
     /**
+     * @brief Create a new rectangle offset by (dx, dy).
+     *
+     * @param dx The offset in the x direction.
+     * @param dy The offset in the y direction.
+     * @return A new WSRectT<T> instance with updated position.
+     */
+    WSRectT<T> WithOffset(T dx, T dy) const
+    {
+        return { posX_ + dx, posY_ + dy, width_, height_ };
+    }
+
+    /**
      * @brief Compute the intersection area with another rectangle.
      *
      * @tparam F The result type for intersection area calculation.
@@ -1311,6 +1323,11 @@ enum class CrossPlaneState : uint32_t {
     CROSS_VIRTUAL_CREASE_PLANE,
     CROSS_VIRTUAL_PLANE,
     CROSS_ALL_PLANE,
+};
+
+enum class SendTouchAction : uint32_t {
+    ACTION_NORMAL = 0,
+    ACTION_NOT_RECEIVE_PULL_CANCEL = 1,
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_WS_COMMON_H
