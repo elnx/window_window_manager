@@ -58,11 +58,12 @@ void MainSession::OnFirstStrongRef(const void* objectId)
     // OnFirstStrongRef is overridden in the parent class IPCObjectStub,
     // so its parent implementation must be invoked here to avoid IPC communication issues.
     SceneSession::OnFirstStrongRef(objectId);
-
+    
     moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(this));
     if (specificCallback_ != nullptr && specificCallback_->onWindowInputPidChangeCallback_ != nullptr) {
         moveDragController_->SetNotifyWindowPidChangeCallback(specificCallback_->onWindowInputPidChangeCallback_);
     }
+    SetMoveDragCallback();
     std::string key = GetRatioPreferenceKey();
     if (!key.empty()) {
         if (ScenePersistentStorage::HasKey(key, ScenePersistentStorageType::ASPECT_RATIO)) {
@@ -72,6 +73,7 @@ void MainSession::OnFirstStrongRef(const void* objectId)
                   "init aspectRatio, bundleName:%{public}s, key:%{public}s, value:%{public}f",
                   sessionInfo_.bundleName_.c_str(), key.c_str(), aspectRatio);
             Session::SetAspectRatio(aspectRatio);
+            moveDragController_->SetAspectRatio(aspectRatio);
         }
     }
 }
@@ -635,24 +637,6 @@ WSError MainSession::NotifyCompatibleModeChange(CompatibleStyleMode mode)
         compatibleModeChangeCallback_(mode);
     }
     return WSError::WS_OK;
-}
-
-WMError MainSession::GetAppForceLandscapeConfigEnable(bool& enableForceSplit)
-{
-    if (forceSplitEnableFunc_ == nullptr) {
-        TLOGNE(WmsLogTag::WMS_LAYOUT, "forceSplitEnableFunc_ is null");
-        return WMError::WM_ERROR_NULLPTR;
-    }
-    enableForceSplit = forceSplitEnableFunc_(sessionInfo_.bundleName_);
-    return WMError::WM_OK;
-}
-
-WSError MainSession::NotifyAppForceLandscapeConfigEnableUpdated()
-{
-    if (!sessionStage_) {
-        return WSError::WS_ERROR_NULLPTR;
-    }
-    return sessionStage_->NotifyAppForceLandscapeConfigEnableUpdated();
 }
 
 bool MainSession::RestoreAspectRatio(float ratio)
