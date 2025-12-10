@@ -497,7 +497,7 @@ napi_value JsWindowStage::OnLoadContent(napi_env env, napi_callback_info info, b
         LoadContentTask(contentStorage, contextUrl, win, env, *task, isLoadedByName);
     };
     if (napi_send_event(env, asyncTask, napi_eprio_high, "OnLoadContent") != napi_status::napi_ok) {
-        TLOGE(WmsLogTag::WMS_LIFE, "napi send event failed, window state is abnormal, id: %{public",
+        TLOGE(WmsLogTag::WMS_LIFE, "napi send event failed, window state is abnormal, id: %{public}u",
               mainWindowId_);
     }
     return result;
