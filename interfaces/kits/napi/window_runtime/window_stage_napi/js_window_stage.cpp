@@ -59,12 +59,12 @@ std::unique_ptr<JsWindowRegisterManager> g_listenerManager = std::make_unique<Js
 JsWindowStage::JsWindowStage(const std::shared_ptr<Rosen::WindowScene>& windowScene)
     : windowScene_(windowScene)
 {
-    if (nullptr != windowScene_) {
-        mainWindowId_ = windowScene_->mainWindowId_;
-        TLOGE(WmsLogTag::WMS_LIFE, "mainWindowId: %{public}u", mainWindowId_);
-    } else {
+    if (nullptr == windowScene_) {
         TLOGE(WmsLogTag::WMS_LIFE, "windowScene_ is null");
+        return;
     }
+    mainWindowId_ = windowScene_->mainWindowId_;
+    TLOGE(WmsLogTag::WMS_LIFE, "mainWindowId: %{public}u", mainWindowId_);
 }
 
 JsWindowStage::~JsWindowStage()
