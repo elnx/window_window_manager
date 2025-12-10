@@ -60,7 +60,7 @@ JsWindowStage::JsWindowStage(const std::shared_ptr<Rosen::WindowScene>& windowSc
     : windowScene_(windowScene)
 {
     if (nullptr == windowScene_) {
-        TLOGE(WmsLogTag::WMS_LIFE, "windowScene_ is null");
+        TLOGE(WmsLogTag::WMS_LIFE, "windowScene is null");
         return;
     }
     mainWindowId_ = windowScene_->mainWindowId_;
