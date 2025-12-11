@@ -1000,7 +1000,7 @@ napi_value JsWindowManager::OnUnregisterWindowManagerCallback(napi_env env, napi
     return NapiGetUndefined(env);
 }
 
-static napi_value GetTopWindowTask(void* contextPtr, napi_env env, napi_value callback, bool newApi)
+static napi_value GetTopWindowTask(napi_value nativeContext, napi_env env, napi_value callback, bool newApi)
 {
     struct TopWindowInfoList {
         sptr<Window> window = nullptr;
@@ -1008,9 +1008,16 @@ static napi_value GetTopWindowTask(void* contextPtr, napi_env env, napi_value ca
         int32_t errorCode = 0;
         std::string errMsg = "";
     };
+    std::shared_ptr<NativeReference> ctxRef = nullptr;
     std::shared_ptr<TopWindowInfoList> lists = std::make_shared<TopWindowInfoList>();
     bool isOldApi = GetAPI7Ability(env, lists->ability);
-    NapiAsyncTask::ExecuteCallback execute = [lists, isOldApi, newApi, contextPtr]() {
+    // Note: Fix the stability problem of the context.
+    if (nativeContext) {
+        napi_ref tmp = nullptr;
+        napi_create_reference(env, nativeContext, 1, &tmp);
+        ctxRef.reset(reinterpret_cast<NativeReference*>(tmp));
+    }
+    NapiAsyncTask::ExecuteCallback execute = [lists, isOldApi, newApi, ctxRef, env]() {
         if (lists == nullptr) {
             return;
         }
@@ -1018,21 +1025,26 @@ static napi_value GetTopWindowTask(void* contextPtr, napi_env env, napi_value ca
             if (lists->ability->GetWindow() == nullptr) {
                 lists->errorCode = newApi ? static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY) :
                     static_cast<int32_t>(WMError::WM_ERROR_NULLPTR);
-                lists->errMsg = "[window][getLatsWindow]msg: FA mode can not get ability window";
+                lists->errMsg = "[window][getLastWindow]msg: FA mode can not get ability window";
                 return;
             }
             lists->window = Window::GetTopWindowWithId(lists->ability->GetWindow()->GetWindowId());
-        } else {
-            auto context = static_cast<std::weak_ptr<AbilityRuntime::Context>*>(contextPtr);
-            if (contextPtr == nullptr || context == nullptr) {
-                lists->errorCode = newApi ? static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY) :
-                    static_cast<int32_t>(WMError::WM_ERROR_NULLPTR);
-                lists->errMsg = "[window][getLatsWindow]msg: Stage mode without context";
-                return;
-            }
-            lists->window = Window::GetTopWindowWithContext(context->lock());
+            return;
         }
+        void* contextRaw = nullptr;
+        if (ctxRef && ctxRef->GetNapiValue()) {
+            napi_unwrap(env, ctxRef->GetNapiValue(), &contextRaw);
+            if (contextRaw) {
+                auto context = static_cast<std::weak_ptr<AbilityRuntime::Context>*>(contextRaw);
+                lists->window = Window::GetTopWindowWithContext(context->lock());
+                return; // get context success
+            }
+        }
+        lists->errorCode = newApi ? static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY)
+                                  : static_cast<int32_t>(WMError::WM_ERROR_NULLPTR);
+        lists->errMsg = "[window][getLastWindow]msg: Stage mode without context";
     };
+
     NapiAsyncTask::CompleteCallback complete = [lists, newApi](napi_env env, NapiAsyncTask& task, int32_t status) {
         if (lists == nullptr) {
             if (newApi) {
@@ -1079,16 +1091,13 @@ static napi_value GetTopWindowTask(void* contextPtr, napi_env env, napi_value ca
 napi_value JsWindowManager::OnGetTopWindow(napi_env env, napi_callback_info info)
 {
     WLOGFD("[NAPI]");
-    WMError errCode = WMError::WM_OK;
     napi_value nativeContext = nullptr;
     napi_value nativeCallback = nullptr;
-    void* contextPtr = nullptr;
     size_t argc = 4;
     napi_value argv[4] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc > 2) { // 2: maximum params num
         WLOGFE("Argc is invalid: %{public}zu", argc);
-        errCode = WMError::WM_ERROR_INVALID_PARAM;
     } else {
         if (argc > 0 && GetType(env, argv[0]) == napi_object) { // (context, callback?)
             nativeContext = argv[0];
@@ -1098,18 +1107,15 @@ napi_value JsWindowManager::OnGetTopWindow(napi_env env, napi_callback_info info
             nativeCallback = (argc == 0) ? nullptr :
                 (GetType(env, argv[0]) == napi_function ? argv[0] : nullptr);
         }
-        GetNativeContext(env, nativeContext, contextPtr, errCode);
     }
-    return GetTopWindowTask(contextPtr, env, nativeCallback, false);
+    return GetTopWindowTask(nativeContext, env, nativeCallback, false);
 }
 
 napi_value JsWindowManager::OnGetLastWindow(napi_env env, napi_callback_info info)
 {
     WLOGFD("[NAPI]");
-    WMError errCode = WMError::WM_OK;
     napi_value nativeContext = nullptr;
     napi_value nativeCallback = nullptr;
-    void* contextPtr = nullptr;
     size_t argc = 4;
     napi_value argv[4] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
@@ -1118,18 +1124,10 @@ napi_value JsWindowManager::OnGetLastWindow(napi_env env, napi_callback_info inf
         napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][getLastWindow]msg: Argc is invalid"));
         return NapiGetUndefined(env);
-    } else {
-        nativeContext = argv[0];
-        nativeCallback = (argc == 1) ? nullptr : argv[1];
-        GetNativeContext(env, nativeContext, contextPtr, errCode);
     }
-    if (errCode != WMError::WM_OK) {
-        napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
-            "[window][getLastWindow]"));
-        return NapiGetUndefined(env);
-    }
-
-    return GetTopWindowTask(contextPtr, env, nativeCallback, true);
+    nativeContext = argv[0];
+    nativeCallback = (argc == 1) ? nullptr : argv[1];
+    return GetTopWindowTask(nativeContext, env, nativeCallback, true);
 }
 
 /** @note @window.layout */
