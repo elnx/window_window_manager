@@ -259,9 +259,14 @@ void SuperFoldSensorManager::SetStateMachineToActived()
         TLOGW(WmsLogTag::DMS, "Landscape status is still locked.");
         return;
     }
-    TLOGW(WmsLogTag::DMS, "All locks have been unlocked to start statemachine.");
-    NotifyHallChanged(curHall_);
-    NotifyFoldAngleChanged(curAngle_);
+    TLOGW(WmsLogTag::DMS, "All locks have been unlocked to start statemachine");
+    auto task = [this, curHall = curHall_, curAngle = curAngle_] {
+        NotifyFoldAngleChanged(curAngle);
+        NotifyHallChanged(curHall);
+    };
+    if (taskScheduler_) {
+        taskScheduler_->PostAsyncTask(task, "DMSHandleHall");
+    }
 }
 
 void SuperFoldSensorManager::HandleFoldStatusLockedToExpand()
