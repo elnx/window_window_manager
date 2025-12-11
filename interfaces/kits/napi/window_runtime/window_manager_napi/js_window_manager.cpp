@@ -1008,9 +1008,16 @@ static napi_value GetTopWindowTask(napi_value nativeContext, napi_env env, napi_
         int32_t errorCode = 0;
         std::string errMsg = "";
     };
+    std::shared_ptr<NativeReference> ctxRef = nullptr;
     std::shared_ptr<TopWindowInfoList> lists = std::make_shared<TopWindowInfoList>();
     bool isOldApi = GetAPI7Ability(env, lists->ability);
-    NapiAsyncTask::ExecuteCallback execute = [lists, isOldApi, newApi, contextPtr]() {
+    // Note: Fix the stability problem of the context.
+    if (nativeContext) {
+        napi_ref tmp = nullptr;
+        napi_create_reference(env, nativeContext, 1, &tmp);
+        ctxRef.reset(reinterpret_cast<NativeReference*>(tmp));
+    }
+    NapiAsyncTask::ExecuteCallback execute = [lists, isOldApi, newApi, ctxRef, env]() {
         if (lists == nullptr) {
             return;
         }
@@ -1018,21 +1025,26 @@ static napi_value GetTopWindowTask(napi_value nativeContext, napi_env env, napi_
             if (lists->ability->GetWindow() == nullptr) {
                 lists->errorCode = newApi ? static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY) :
                     static_cast<int32_t>(WMError::WM_ERROR_NULLPTR);
-                lists->errMsg = "[window][getLatsWindow]msg: FA mode can not get ability window";
+                lists->errMsg = "[window][getLastWindow]msg: FA mode can not get ability window";
                 return;
             }
             lists->window = Window::GetTopWindowWithId(lists->ability->GetWindow()->GetWindowId());
-        } else {
-            auto context = static_cast<std::weak_ptr<AbilityRuntime::Context>*>(contextPtr);
-            if (contextPtr == nullptr || context == nullptr) {
-                lists->errorCode = newApi ? static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY) :
-                    static_cast<int32_t>(WMError::WM_ERROR_NULLPTR);
-                lists->errMsg = "[window][getLatsWindow]msg: Stage mode without context";
-                return;
-            }
-            lists->window = Window::GetTopWindowWithContext(context->lock());
+            return;
         }
+        void* contextRaw = nullptr;
+        if (ctxRef && ctxRef->GetNapiValue()) {
+            napi_unwrap(env, ctxRef->GetNapiValue(), &contextRaw);
+            if (contextRaw) {
+                auto context = static_cast<std::weak_ptr<AbilityRuntime::Context>*>(contextRaw);
+                lists->window = Window::GetTopWindowWithContext(context->lock());
+                return; // get context success
+            }
+        }
+        lists->errorCode = newApi ? static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY)
+                                  : static_cast<int32_t>(WMError::WM_ERROR_NULLPTR);
+        lists->errMsg = "[window][getLastWindow]msg: Stage mode without context";
     };
+
     NapiAsyncTask::CompleteCallback complete = [lists, newApi](napi_env env, NapiAsyncTask& task, int32_t status) {
         if (lists == nullptr) {
             if (newApi) {
