@@ -1000,7 +1000,7 @@ napi_value JsWindowManager::OnUnregisterWindowManagerCallback(napi_env env, napi
     return NapiGetUndefined(env);
 }
 
-static napi_value GetTopWindowTask(void* contextPtr, napi_env env, napi_value callback, bool newApi)
+static napi_value GetTopWindowTask(napi_value nativeContext, napi_env env, napi_value callback, bool newApi)
 {
     struct TopWindowInfoList {
         sptr<Window> window = nullptr;
