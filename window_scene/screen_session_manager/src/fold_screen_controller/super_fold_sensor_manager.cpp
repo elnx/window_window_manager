@@ -261,7 +261,7 @@ void SuperFoldSensorManager::SetStateMachineToActived()
     }
     TLOGW(WmsLogTag::DMS, "All locks have been unlocked to start statemachine");
     auto task = [this, curHall = curHall_, curAngle = curAngle_] {
-        NotifyHallChanged(curAngle);
+        NotifyFoldAngleChanged(curAngle);
         NotifyHallChanged(curHall);
     };
     if (taskScheduler_) {
