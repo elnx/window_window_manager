@@ -2534,7 +2534,7 @@ export class ExtensionWindowConfigInternal implements ExtensionWindowConfig {
     return this.getWindowRect(this.nativeObj);
   }
 
-  set subWindowOptions(value: SubWindowOptions | undefined) {
+  set subWindowOptions(value?: SubWindowOptions) {
     this.setSubWindowOptions(this.nativeObj, value);
   }
 
@@ -2542,7 +2542,7 @@ export class ExtensionWindowConfigInternal implements ExtensionWindowConfig {
     return this.getSubWindowOptions(this.nativeObj);
   }
 
-  set systemWindowOptions(value: SystemWindowOptions | undefined) {
+  set systemWindowOptions(value?: SystemWindowOptions) {
     this.setSystemWindowOptions(this.nativeObj, value);
   }
 
@@ -2644,7 +2644,7 @@ export class ExtConfigSubWindowOptions implements SubWindowOptions {
     return this.getDecorEnabled(this.nativeObj);
   }
 
-  set isModal(value: boolean | undefined) {
+  set isModal(value?: boolean) {
     this.setIsModal(this.nativeObj, value ?? false);
   }
 
@@ -2652,7 +2652,7 @@ export class ExtConfigSubWindowOptions implements SubWindowOptions {
     return this.getIsModal(this.nativeObj);
   }
 
-  set isTopmost(value: boolean | undefined) {
+  set isTopmost(value?: boolean) {
     this.setIsTopmost(this.nativeObj, value ?? false);
   }
 
