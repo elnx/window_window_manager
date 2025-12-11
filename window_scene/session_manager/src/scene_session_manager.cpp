@@ -2624,6 +2624,7 @@ void SceneSessionManager::SetBufferAvailable(sptr<SceneSession>& sceneSession)
             TLOGE(WmsLogTag::WMS_SCB, "surface node is nullptr");
             return;
         }
+        TLOGI(WmsLogTag::WMS_SCB, "config surface node");
         surfaceNode->SetBufferAvailableCallback([where = __func__]() {
             TLOGNE(WmsLogTag::WMS_SCB, "%{public}s BufferAvailableCallback called", where);
             ScreenSessionManagerClient::GetInstance().NotifySwitchUserAnimationFinishByWindow();
