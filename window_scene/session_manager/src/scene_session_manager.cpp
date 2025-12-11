@@ -758,7 +758,6 @@ void SceneSessionManager::ConfigWindowSceneXml()
     ConfigAppsWithDeduplicatedWindowStatus();
     ConfigSnapshotScale();
     ConfigWindowSceneXml(config);
-    ConfigWindowLayout(config["windowLayout"]);
 }
 
 void SceneSessionManager::ConfigWindowSceneXml(const WindowSceneConfig::ConfigItem& config)
@@ -1504,31 +1503,6 @@ void SceneSessionManager::SetWindowStatusDeduplicationBySystemConfig(const Sessi
     systemConfig.skipRedundantWindowStatusNotifications_ = deduplicationEnabled;
 }
 
-bool SceneSessionManager::ConfigWindowLayout(const WindowSceneConfig::ConfigItem& windowLayoutConfig)
-{
-    if (!windowLayoutConfig.IsMap()) {
-        TLOGW(WmsLogTag::WMS_LAYOUT, "The windowLayoutConfig is invalid.");
-        return false;
-    }
-    ConfigMoveDrag(windowLayoutConfig["moveDrag"]);
-    return true;
-}
-
-bool SceneSessionManager::ConfigMoveDrag(const WindowSceneConfig::ConfigItem& moveDragConfig)
-{
-    if (!moveDragConfig.IsMap()) {
-        TLOGW(WmsLogTag::WMS_LAYOUT, "The moveDragConfig is invalid.");
-        return false;
-    }
-    const auto& enableMoveResampleProp = moveDragConfig["moveResample"].GetProp("enable");
-    if (enableMoveResampleProp.IsBool()) {
-        SessionUtils::SetMoveResampleEnabled(enableMoveResampleProp.boolValue_);
-    } else {
-        TLOGW(WmsLogTag::WMS_LAYOUT, "The moveResampleConfig or its enableProp is invalid.");
-    }
-    return true;
-}
-
 void SceneSessionManager::ConfigWindowSizeLimits()
 {
     const auto& config = WindowSceneConfig::GetConfig();
@@ -2262,11 +2236,10 @@ WMError SceneSessionManager::GetWindowLimits(int32_t windowId, WindowLimits& win
     WindowLimits userWindowLimits = sessionProperty->GetUserWindowLimits();
     bool useVPLimits = (userWindowLimits.pixelUnit_ == PixelUnit::VP);
     windowLimits = useVPLimits ? sessionProperty->GetWindowLimitsVP() : sessionProperty->GetWindowLimits();
-    bool isInitialized = !windowLimits.IsUninitialized();
     TLOGI(WmsLogTag::WMS_LAYOUT_PC, "GetWindowLimits minWidth:%{public}u, minHeight:%{public}u, "
-        "maxWidth:%{public}u, maxHeight:%{public}u, vpRatio:%{public}f, pixelUnit:%{public}u, "
-        "isInitialized:%{public}u", windowLimits.minWidth_, windowLimits.minHeight_, windowLimits.maxWidth_,
-        windowLimits.maxHeight_, windowLimits.vpRatio_, windowLimits.pixelUnit_, isInitialized);
+        "maxWidth:%{public}u, maxHeight:%{public}u, vpRatio:%{public}f, pixelUnit:%{public}u", windowLimits.minWidth_,
+        windowLimits.minHeight_, windowLimits.maxWidth_, windowLimits.maxHeight_, windowLimits.vpRatio_,
+        windowLimits.pixelUnit_);
     return WMError::WM_OK;
 }
 
@@ -8082,57 +8055,8 @@ bool SceneSessionManager::CheckClickFocusIsDownThroughFullScreen(const sptr<Scen
         TLOGD(WmsLogTag::WMS_FOCUS, "click on the different screen");
         return false;
     }
-    if (IsBlockingFocusWindowType(focusedSession)) {
+    if (focusedSession->IsBlockingFocusWindowType()) {
         return sceneSession->GetZOrder() < focusedSession->GetZOrder();
-    }
-    return false;
-}
-
-bool SceneSessionManager::IsBlockingFocusWindowType(const sptr<SceneSession>& sceneSession) const
-{
-    if (sceneSession == nullptr) {
-        TLOGD(WmsLogTag::WMS_FOCUS, "session is nullptr");
-        return false;
-    }
-    if (!(systemConfig_.IsPhoneWindow() || systemConfig_.IsPadWindow())) {
-        TLOGD(WmsLogTag::WMS_FOCUS, "device type unmatched");
-        return false;
-    }
-    bool blockingFocus = sceneSession->GetBlockingFocus();
-    WindowType windowType = sceneSession->GetWindowType();
-    bool isBlockingSystemWindowType =
-        blockingFocus && (windowType == WindowType::WINDOW_TYPE_PANEL ||
-        windowType == WindowType::WINDOW_TYPE_GLOBAL_SEARCH ||
-        windowType == WindowType::WINDOW_TYPE_NEGATIVE_SCREEN);
-    if (!isBlockingSystemWindowType && !WindowHelper::IsMainWindow(windowType)) {
-        TLOGD(WmsLogTag::WMS_FOCUS, "not blocking focus window type");
-        return false;
-    }
-    //Get height and width of current screen
-    uint64_t displayId = sceneSession->GetDisplayId();
-    auto display = DisplayManager::GetInstance().GetDisplayById(displayId);
-    if (display == nullptr) {
-        TLOGE(WmsLogTag::WMS_FOCUS, "get display object failed of display: %{public}" PRIu64, displayId);
-        return false;
-    }
-    auto displayInfo = display->GetDisplayInfo();
-    if (displayInfo == nullptr) {
-        TLOGE(WmsLogTag::WMS_FOCUS, "get display info failed of display: %{public}" PRIu64, displayId);
-        return false;
-    }
-    std::vector<MMI::Rect> touchHotAreas;
-    std::vector<MMI::Rect> pointerHotAreas;
-    SceneInputManager::GetInstance().UpdateHotAreas(sceneSession, touchHotAreas, pointerHotAreas);
-    auto posX = sceneSession->GetSessionRect().posX_;
-    auto posY = sceneSession->GetSessionRect().posY_;
-    for (const auto& area : touchHotAreas) {
-        if (posX + area.x <= 0 && posX + area.width >= displayInfo->GetWidth() && posY + area.y <= 0 &&
-            posY + area.height >= displayInfo->GetHeight()) {
-            TLOGI(WmsLogTag::WMS_FOCUS, "current session is full-screen, screen w: %{public}d, h: %{public}d, "
-                "window x: %{public}d, y: %{public}d, w: %{public}d, h: %{public}d", displayInfo->GetWidth(),
-                displayInfo->GetHeight(), area.x, area.y, area.width, area.height);
-            return true;
-        }
     }
     return false;
 }

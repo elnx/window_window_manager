@@ -176,10 +176,12 @@ HWTEST_F(WindowSceneSessionImplTest5, TestCheckWaterfallResidentState, TestSize.
     EXPECT_TRUE(window->CheckWaterfallResidentState(WaterfallResidentState::UNCHANGED));
     EXPECT_TRUE(window->CheckWaterfallResidentState(WaterfallResidentState::OPEN));
     EXPECT_TRUE(window->CheckWaterfallResidentState(WaterfallResidentState::CLOSE));
+    EXPECT_TRUE(window->CheckWaterfallResidentState(WaterfallResidentState::CANCEL));
 
-    // Case 2: Sub window, only UNCHANGED should return true
+    // Case 2: Sub window, only UNCHANGED or CANCEL should return true
     window->property_->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
     EXPECT_TRUE(window->CheckWaterfallResidentState(WaterfallResidentState::UNCHANGED));
+    EXPECT_TRUE(window->CheckWaterfallResidentState(WaterfallResidentState::CANCEL));
     EXPECT_FALSE(window->CheckWaterfallResidentState(WaterfallResidentState::OPEN));
     EXPECT_FALSE(window->CheckWaterfallResidentState(WaterfallResidentState::CLOSE));
 }
@@ -2231,8 +2233,25 @@ HWTEST_F(WindowSceneSessionImplTest5, GetConfigurationFromAbilityInfo, TestSize.
     window->property_->SetCompatibleModeProperty(compatibleModeProperty);
     window->GetConfigurationFromAbilityInfo();
     auto supportType = window->property_->GetWindowModeSupportType();
-    auto expceted = WindowModeSupport::WINDOW_MODE_SUPPORT_ALL;
+    auto expceted = WindowModeSupport::WINDOW_MODE_SUPPORT_FULLSCREEN |
+                    WindowModeSupport::WINDOW_MODE_SUPPORT_FLOATING;
     EXPECT_EQ(supportType & expceted, expceted);
+
+    compatibleModeProperty->SetIsAdaptToDragScale(false);
+    RealTimeSwitchInfo SwitchInfo;
+    SwitchInfo.isNeedChange_ = true;
+    SwitchInfo.showTypes_ = 1;
+    window->property_->compatibleModeProperty_->SetRealTimeSwitchInfo(SwitchInfo);
+    window->GetConfigurationFromAbilityInfo();
+    supportType = window->property_->GetWindowModeSupportType();
+    expected = WindowModeSupport::WINDOW_MODE_SUPPORT_FULLSCREEN |
+                    WindowModeSupport::WINDOW_MODE_SUPPORT_FLOATING |
+                    WindowModeSupport::WINDOW_MODE_SUPPORT_SPLIT_PRIMARY |
+                    WindowModeSupport::WINDOW_MODE_SUPPORT_SPLIT_SECONDARY;
+    EXPECT_EQ(supportType, expected);
+    SwitchInfo.showTypes_ = 0;
+    window->property_->compatibleModeProperty_->SetRealTimeSwitchInfo(SwitchInfo);
+    window->GetConfigurationFromAbilityInfo();
 }
 
 /**

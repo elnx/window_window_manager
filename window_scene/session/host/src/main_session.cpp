@@ -649,6 +649,9 @@ bool MainSession::RestoreAspectRatio(float ratio)
         return false;
     }
     Session::SetAspectRatio(ratio);
+    if (moveDragController_) {
+        moveDragController_->SetAspectRatio(ratio);
+    }
     return true;
 }
 } // namespace OHOS::Rosen
