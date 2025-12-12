@@ -1254,6 +1254,11 @@ private:
      */
     void RegisterNavigateCallbackForPageCompatibleModeIfNeed();
     void HandleNavigateCallbackForPageCompatibleMode(const std::string& fromPage, const std::string& toPage);
+
+    /*
+     * Window Decor Visible
+     */
+    bool isDecorVisible_ = true;
 };
 } // namespace Rosen
 } // namespace OHOS
