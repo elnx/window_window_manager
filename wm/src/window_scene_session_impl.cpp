@@ -5933,6 +5933,14 @@ bool WindowSceneSessionImpl::ShouldSkipSupportWindowModeCheck(uint32_t windowMod
     if (IsFreeMultiWindowMode() && isCompatibleWindow && isDragScale) {
         return true;
     }
+
+    // the full screen mode must be supported in not pc window and not free multi window mode.
+    bool isSupportedFullScreen = !windowSystemConfig_.IsPcWindow() &&
+                                 !windowSystemConfig_.IsFreeMultiWindowMode() &&
+                                 mode == WindowMode::WINDOW_MODE_FULLSCREEN;
+    if (isSupportedFullScreen) {
+        return true;
+    }
     return false;
 }
 
