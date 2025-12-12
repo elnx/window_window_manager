@@ -16,7 +16,7 @@ limitations under the License.
 #define OHOS_ROSEN_WINDOW_SCENE_FOLD_SCREEN_BASE_POLICY_H
 
 #include <refbase.h>
-#include
+#include <mutex>
 
 #include "dm_common.h"
 #include "session/screen/include/screen_property.h"
@@ -27,116 +27,115 @@ limitations under the License.
 
 namespace OHOS::Rosen::DMS {
 namespace {
-static const uint32_t FOLD_TASK_NUM = 3;
-static const uint32_t FOLD_TASK_NUM_ONBOOTANIMATION = 1;
+    static const uint32_t FOLD_TASK_NUM = 3;
+    static const uint32_t FOLD_TASK_NUM_ONBOOTANIMATION = 1;
 }
 class FoldScreenBasePolicy : public RefBase {
 public:
-FoldScreenBasePolicy();
-virtual ~FoldScreenBasePolicy();
-static FoldScreenBasePolicy& GetInstance();
-virtual ScreenId GetCurrentScreenId();
-virtual Drawing::Rect GetScreenSnapshotRect();
+    FoldScreenBasePolicy();
+    virtual ~FoldScreenBasePolicy();
+    static FoldScreenBasePolicy& GetInstance();
+    virtual ScreenId GetCurrentScreenId();
+    virtual Drawing::Rect GetScreenSnapshotRect();
 
-void ClearState();
-FoldDisplayMode GetScreenDisplayMode();
-FoldStatus GetFoldStatus();
-void SetFoldStatus(FoldStatus foldStatus);
-std::chrono::steady_clock::time_point GetStartTimePoint();
-bool GetIsFirstFrameCommitReported();
-void SetIsFirstFrameCommitReported(bool isFirstFrameCommitReported);
+    void ClearState();
+    FoldDisplayMode GetScreenDisplayMode();
+    FoldStatus GetFoldStatus();
+    void SetFoldStatus(FoldStatus foldStatus);
+    std::chrono::steady_clock::time_point GetStartTimePoint();
+    bool GetIsFirstFrameCommitReported();
+    void SetIsFirstFrameCommitReported(bool isFirstFrameCommitReported);
 
-ScreenId screenId_ { SCREEN_ID_INVALID };
-ScreenProperty screenProperty_;
-mutable std::recursive_mutex displayModeMutex_;
-mutable std::mutex liveCreaseRegionMutex_;
-FoldDisplayMode currentDisplayMode_ = FoldDisplayMode::UNKNOWN;
-FoldStatus currentFoldStatus_ = FoldStatus::UNKNOWN;
-FoldDisplayMode lastDisplayMode_ = FoldDisplayMode::UNKNOWN;
-FoldStatus lastFoldStatus_ = FoldStatus::UNKNOWN;
-sptr<FoldCreaseRegion> currentFoldCreaseRegion_ = nullptr;
-FoldCreaseRegion liveCreaseRegion_ = FoldCreaseRegion(0, {});
-bool lockDisplayStatus_ = false;
-bool onBootAnimation_ = false;
-std::atomic<bool> isClearingBootAnimation_ = false;
-bool isFirstFrameCommitReported_ = false;
-std::vector<uint32_t> screenParams_ = {};
-/*
- *    Avoid fold to expand process queues public interface
- */
-bool GetModeChangeRunningStatus();
-virtual void SetSecondaryDisplayModeChangeStatus(bool status){};
-bool GetdisplayModeRunningStatus();
-FoldDisplayMode GetLastCacheDisplayMode();
-virtual std::vector<uint32_t> GetScreenParams() { return screenParams_; };
+    ScreenId screenId_ { SCREEN_ID_INVALID };
+    ScreenProperty screenProperty_;
+    mutable std::recursive_mutex displayModeMutex_;
+    mutable std::mutex liveCreaseRegionMutex_;
+    FoldDisplayMode currentDisplayMode_ = FoldDisplayMode::UNKNOWN;
+    FoldStatus currentFoldStatus_ = FoldStatus::UNKNOWN;
+    FoldDisplayMode lastDisplayMode_ = FoldDisplayMode::UNKNOWN;
+    FoldStatus lastFoldStatus_ = FoldStatus::UNKNOWN;
+    sptr<FoldCreaseRegion> currentFoldCreaseRegion_ = nullptr;
+    FoldCreaseRegion liveCreaseRegion_ = FoldCreaseRegion(0, {});
+    bool lockDisplayStatus_ = false;
+    bool onBootAnimation_ = false;
+    std::atomic<bool> isClearingBootAnimation_ = false;
+    bool isFirstFrameCommitReported_ = false;
+    std::vector<uint32_t> screenParams_ = {};
+    /*
+    *    Avoid fold to expand process queues public interface
+    */
+    bool GetModeChangeRunningStatus();
+    virtual void SetSecondaryDisplayModeChangeStatus(bool status){};
+    bool GetdisplayModeRunningStatus();
+    FoldDisplayMode GetLastCacheDisplayMode();
+    virtual std::vector<uint32_t> GetScreenParams() { return screenParams_; };
 
-// tentMode
-void ChangeOnTentMode(FoldStatus currentState);
-void ChangeOffTentMode();
-// coordinationMode
-void ChangeScreenDisplayModeToCoordination();
-void CloseCoordinationScreen();
-void ExitCoordination();
-void NotifyRefreshRateEvent(bool isEventStatus);
-void AddOrRemoveDisplayNodeToTree(ScreenId screenId, int32_t command);
-// report
-void ReportFoldDisplayModeChange(FoldDisplayMode displayMode);
-void ReportFoldStatusChangeBegin(int32_t offScreen, int32_t onScreen);
-// bootAnimation
-void SetOnBootAnimation(bool onBootAnimation);
-void RecoverWhenBootAnimationExit();
-void UpdateForPhyScreenPropertyChange();
-void ChangeScreenDisplayModeToMainOnBootAnimation(sptr<ScreenSession> screenSession);
-void ChangeScreenDisplayModeToFullOnBootAnimation(sptr<ScreenSession> screenSession);
-virtual void SetIsClearingBootAnimation(bool isClearingBootAnimation);
-virtual void BootAnimationFinishPowerInit() {};
-//fold or expand
-bool CheckDisplayModeChange(FoldDisplayMode displayMode, bool isForce);
-void ChangeScreenDisplayMode(FoldDisplayMode displayMode, bool isForce,
-    DisplayModeChangeReason reason = DisplayModeChangeReason::DEFAULT);
-void ChangeScreenDisplayMode(FoldDisplayMode displayMode,
-    DisplayModeChangeReason reason = DisplayModeChangeReason::DEFAULT);
-void SendSensorResult(FoldStatus foldStatus);
-void UpdateDeviceStatus(FoldDisplayMode displayMode);
-void ChangeScreenDisplayModeInner(FoldDisplayMode displayMode, DisplayModeChangeReason reason);
-void ChangeScreenDisplayModeToMain(sptr<ScreenSession> screenSession,
-    DisplayModeChangeReason reason = DisplayModeChangeReason::DEFAULT);
-void ChangeScreenDisplayModeToFull(sptr<ScreenSession> screenSession,
-    DisplayModeChangeReason reason = DisplayModeChangeReason::DEFAULT);
-void ChangeScreenDisplayModeToMainWhenFoldScreenOn(sptr<ScreenSession> screenSession);
-void ChangeScreenDisplayModeToMainWhenFoldScreenOff(sptr<ScreenSession> screenSession);
-void ChangeScreenDisplayModeToFullWhenFoldScreenOn(sptr<ScreenSession> screenSession);
-void ChangeScreenDisplayModeToFullWhenFoldScreenOff(sptr<ScreenSession> screenSession,
-    DisplayModeChangeReason reason);
-void ChangeScreenDisplayModePower(ScreenId screenId, ScreenPowerStatus screenPowerStatus);
-void SendPropertyChangeResult(sptr<ScreenSession> screenSession, ScreenId screenId,
-    ScreenPropertyChangeReason reason);
-void SetdisplayModeChangeStatus(bool status, bool isOnBootAnimation = false);
-// common
-void LockDisplayStatus(bool locked);
-FoldDisplayMode GetModeMatchStatus();
-// FoldCreaseRegion
-sptr<FoldCreaseRegion> GetCurrentFoldCreaseRegion();
-FoldCreaseRegion GetLiveCreaseRegion() const;
-void GetAllCreaseRegion(std::vector<FoldCreaseRegionItem>& foldCreaseRegionItems) const;
+    // tentMode
+    void ChangeOnTentMode(FoldStatus currentState);
+    void ChangeOffTentMode();
+    // coordinationMode
+    void ChangeScreenDisplayModeToCoordination();
+    void CloseCoordinationScreen();
+    void ExitCoordination();
+    void NotifyRefreshRateEvent(bool isEventStatus);
+    void AddOrRemoveDisplayNodeToTree(ScreenId screenId, int32_t command);
+    // report
+    void ReportFoldDisplayModeChange(FoldDisplayMode displayMode);
+    void ReportFoldStatusChangeBegin(int32_t offScreen, int32_t onScreen);
+    // bootAnimation
+    void SetOnBootAnimation(bool onBootAnimation);
+    void RecoverWhenBootAnimationExit();
+    void UpdateForPhyScreenPropertyChange();
+    void ChangeScreenDisplayModeToMainOnBootAnimation(sptr<ScreenSession> screenSession);
+    void ChangeScreenDisplayModeToFullOnBootAnimation(sptr<ScreenSession> screenSession);
+    virtual void SetIsClearingBootAnimation(bool isClearingBootAnimation);
+    virtual void BootAnimationFinishPowerInit() {};
+    //fold or expand
+    bool CheckDisplayModeChange(FoldDisplayMode displayMode, bool isForce);
+    void ChangeScreenDisplayMode(FoldDisplayMode displayMode, bool isForce,
+        DisplayModeChangeReason reason = DisplayModeChangeReason::DEFAULT);
+    void ChangeScreenDisplayMode(FoldDisplayMode displayMode,
+        DisplayModeChangeReason reason = DisplayModeChangeReason::DEFAULT);
+    void SendSensorResult(FoldStatus foldStatus);
+    void UpdateDeviceStatus(FoldDisplayMode displayMode);
+    void ChangeScreenDisplayModeInner(FoldDisplayMode displayMode, DisplayModeChangeReason reason);
+    void ChangeScreenDisplayModeToMain(sptr<ScreenSession> screenSession,
+        DisplayModeChangeReason reason = DisplayModeChangeReason::DEFAULT);
+    void ChangeScreenDisplayModeToFull(sptr<ScreenSession> screenSession,
+        DisplayModeChangeReason reason = DisplayModeChangeReason::DEFAULT);
+    void ChangeScreenDisplayModeToMainWhenFoldScreenOn(sptr<ScreenSession> screenSession);
+    void ChangeScreenDisplayModeToMainWhenFoldScreenOff(sptr<ScreenSession> screenSession);
+    void ChangeScreenDisplayModeToFullWhenFoldScreenOn(sptr<ScreenSession> screenSession);
+    void ChangeScreenDisplayModeToFullWhenFoldScreenOff(sptr<ScreenSession> screenSession,
+        DisplayModeChangeReason reason);
+    void ChangeScreenDisplayModePower(ScreenId screenId, ScreenPowerStatus screenPowerStatus);
+    void SendPropertyChangeResult(sptr<ScreenSession> screenSession, ScreenId screenId,
+        ScreenPropertyChangeReason reason);
+    void SetdisplayModeChangeStatus(bool status, bool isOnBootAnimation = false);
+    // common
+    void LockDisplayStatus(bool locked);
+    FoldDisplayMode GetModeMatchStatus();
+    // FoldCreaseRegion
+    sptr<FoldCreaseRegion> GetCurrentFoldCreaseRegion();
+    FoldCreaseRegion GetLiveCreaseRegion() const;
+    void GetAllCreaseRegion(std::vector<FoldCreaseRegionItem>& foldCreaseRegionItems) const;
 
-virtual void SetMainScreenRegion(DMRect& mainScreenRegion) {};
+    virtual void SetMainScreenRegion(DMRect& mainScreenRegion) {};
 
-protected:
-/*
-* Avoid fold to expand process queues private variable
-*/
-std::atomic pendingTask_{FOLD_TASK_NUM};
-std::atomic displayModeChangeRunning_ = false;
-std::atomic lastCachedisplayMode_ = FoldDisplayMode::UNKNOWN;
-std::chrono::steady_clock::time_point startTimePoint_ = std::chrono::steady_clock::now();
-std::chrono::steady_clock::time_point endTimePoint_ = std::chrono::steady_clock::now();
-void SetLastCacheDisplayMode(FoldDisplayMode mode);
-int64_t getFoldingElapsedMs();
+    protected:
+    /*
+    * Avoid fold to expand process queues private variable
+    */
+    std::atomic pendingTask_{FOLD_TASK_NUM};
+    std::atomic displayModeChangeRunning_ = false;
+    std::atomic lastCachedisplayMode_ = FoldDisplayMode::UNKNOWN;
+    std::chrono::steady_clock::time_point startTimePoint_ = std::chrono::steady_clock::now();
+    std::chrono::steady_clock::time_point endTimePoint_ = std::chrono::steady_clock::now();
+    void SetLastCacheDisplayMode(FoldDisplayMode mode);
+    int64_t getFoldingElapsedMs();
 
-std::mutex coordinationMutex_;
-std::shared_ptr<TaskScheduler> screenPowerTaskScheduler_;
-
+    std::mutex coordinationMutex_;
+    std::shared_ptr<TaskScheduler> screenPowerTaskScheduler_;
 };
 } // namespace OHOS::Rosen
 #endif //OHOS_ROSEN_WINDOW_SCENE_FOLD_SCREEN_BASE_POLICY_H
