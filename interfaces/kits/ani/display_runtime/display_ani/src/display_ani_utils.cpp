@@ -131,6 +131,41 @@ void DisplayAniUtils::ConvertDisplayPhysicalResolution(std::vector<DisplayPhysic
     }
 }
 
+void DisplayAniUtils::CovertRoundedCorner(const std::vector<RoundedCorner>& roundedCornerArray,
+    ani_object arrayObj, ani_env *env)
+{
+    ani_int arrayObjLen;
+    env->Object_GetPropertyByName_Int(arrayObj, "length", &arrayObjLen);
+    for (uint32_t i = 0; i < displayPhysicalArray.size() && i < static_cast<uint32_t>(arrayObjLen); i++) {
+        ani_ref obj;
+        if (ANI_OK != env->Object_CallMethodByName_Ref(arrayObj, "$_get", "I:Lstd/core/Object;", &obj, (ani_int)i)) {
+            return DmErrorCode::DM_ERROR_ILLEGAL_PARAM;
+        }
+        if (ANI_OK != env->Object_SetFieldByName_Ref(static_cast<ani_object>(obj), "<property>type", 
+            DisplayAniUtils::CreateAniEnum( env, "@ohos.display.display.CornerType",
+            static_cast<ani_size>(roundedCornerArray[i].type)))) {
+            return DmErrorCode::DM_ERROR_ILLEGAL_PARAM;
+        }
+
+        ani_object positionObj = CreatePositionObject(env);
+        if (positionObj == nullptr) {
+            TLOGE(WmsLogTag::DMS, "[ANI] Create position object failed");
+            return DmErrorCode::DM_ERROR_ILLEGAL_PARAM;
+        }
+        if (ANI_OK != env->Object_SetFieldByName_Long(positionObj, "<property>x", relativePosition.position.x)) {
+            return DmErrorCode::DM_ERROR_ILLEGAL_PARAM;
+        }
+        if (ANI_OK != env->Object_SetFieldByName_Long(positionObj, "<property>y", relativePosition.position.y)) {
+            return DmErrorCode::DM_ERROR_ILLEGAL_PARAM;
+        }
+        if (ANI_OK != env->Object_SetFieldByName_Ref(static_cast<ani_object>(obj), "<property>position", positionObj)) {
+            return DmErrorCode::DM_ERROR_ILLEGAL_PARAM;
+        }
+        env->Object_SetFieldByName_Int(static_cast<ani_object>(obj), "<property>radius",
+            displayPhysicalArray[i].radius);
+    }
+}
+
 ani_enum_item DisplayAniUtils::CreateAniEnum(ani_env* env, const char* enum_descriptor, ani_size index)
 {
     ani_enum enumType;
