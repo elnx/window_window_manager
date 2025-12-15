@@ -25,6 +25,8 @@ struct AbilityInfo;
 struct ApplicationInfo;
 enum ApplicationFlag;
 struct BundleInfo;
+struct JsonProfileInfo;
+enum ProfileType;
 } // namespace OHOS::AppExecFwk
 
 namespace OHOS {
@@ -44,6 +46,10 @@ public:
         AppExecFwk::BundleInfo& bundleInfo, int32_t userId));
     MOCK_METHOD3(QueryLauncherAbilityInfos, ErrCode(const AAFwk::Want &want, int32_t userId,
         std::vector<AppExecFwk::AbilityInfo>& abilityInfos));
+    MOCK_METHOD3(GetAllJsonProfile, bool(AppExecFwk::ProfileType profileType, int32_t userId,
+        std::vector<AppExecFwk::JsonProfileInfo>& jsonProfileInfos));
+    MOCK_METHOD5(GetJsonProfile, bool(AppExecFwk::ProfileType profileType, const std::string& bundleName,
+        const std::string& moduleName, std::string& profileInfo, int32_t userId));
 };
 } // namespace Rosen
 } // namespace OHOS

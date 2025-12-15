@@ -14,10 +14,12 @@
  */
 
 #include <gtest/gtest.h>
+#include <bundle_mgr_interface.h>
 
 #include "interfaces/include/ws_common.h"
 #include "iremote_object_mocker.h"
 #include "mock/mock_accesstoken_kit.h"
+#include "mock/mock_ibundle_mgr.h"
 #include "session_manager/include/scene_session_manager.h"
 #include "session_info.h"
 #include "session/host/include/scene_session.h"
@@ -1352,6 +1354,82 @@ HWTEST_F(SceneSessionManagerTest7, GetAppForceLandscapeConfig, TestSize.Level1)
 }
 
 /**
+ * @tc.name: SetAppForceLandscapeConfig04
+ * @tc.desc: SetAppForceLandscapeConfig with different initial values
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, SetAppForceLandscapeConfig04, TestSize.Level1)
+{
+    std::string bundleName = "SetAppForceLandscapeConfig";
+    AppForceLandscapeConfig config = { 5, 5, true, "", "", "", false, false, false, false };
+    WSError result = ssm_->SetAppForceLandscapeConfig(bundleName, config);
+    ASSERT_EQ(result, WSError::WS_OK);
+}
+
+/**
+ * @tc.name: SetAppForceLandscapeConfigEnable
+ * @tc.desc: SetAppForceLandscapeConfigEnable
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, SetAppForceLandscapeConfigEnable, TestSize.Level1)
+{
+    std::string bundleName = "com.example.app";
+    bool enableForceSplit = true;
+    WSError result = ssm_->SetAppForceLandscapeConfigEnable(bundleName, enableForceSplit);
+    ASSERT_EQ(result, WSError::WS_OK);
+}
+
+/**
+ * @tc.name: SetAppForceLandscapeConfigEnable01
+ * @tc.desc: SetAppForceLandscapeConfigEnable
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, SetAppForceLandscapeConfigEnable01, TestSize.Level1)
+{
+    std::string bundleName = "";
+    bool enableForceSplit = true;
+    WSError result = ssm_->SetAppForceLandscapeConfigEnable(bundleName, enableForceSplit);
+    EXPECT_EQ(result, WSError::WS_ERROR_NULLPTR);
+}
+
+/**
+ * @tc.name: SetAppForceLandscapeConfigEnable02
+ * @tc.desc: SetAppForceLandscapeConfigEnable
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, SetAppForceLandscapeConfigEnable02, TestSize.Level1)
+{
+    std::string bundleName = "SetAppForceLandscapeConfigEnable02";
+    bool enableForceSplit = true;
+    WSError result = ssm_->SetAppForceLandscapeConfigEnable(bundleName, enableForceSplit);
+    EXPECT_EQ(result, WSError::WS_OK);
+}
+
+/**
+ * @tc.name: GetAppForceLandscapeConfigEnable
+ * @tc.desc: GetAppForceLandscapeConfigEnable
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, GetAppForceLandscapeConfigEnable, TestSize.Level1)
+{
+    std::string bundleName = "GetAppForceLandscapeConfigEnable";
+    ASSERT_FALSE(ssm_->GetAppForceLandscapeConfigEnable(bundleName));
+    bundleName = "com.example.app";
+    ASSERT_TRUE(ssm_->GetAppForceLandscapeConfigEnable(bundleName));
+}
+
+/**
+ * @tc.name: GetAppForceLandscapeConfigEnable01
+ * @tc.desc: GetAppForceLandscapeConfigEnable
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, GetAppForceLandscapeConfigEnable01, TestSize.Level1)
+{
+    std::string bundleName = "";
+    ASSERT_FALSE(ssm_->GetAppForceLandscapeConfigEnable(bundleName));
+}
+
+/**
  * @tc.name: SetSessionWatermarkForAppProcess
  * @tc.desc: SceneSesionManager SetSessionWatermarkForAppProcess
  * @tc.type: FUNC
@@ -2257,6 +2335,164 @@ HWTEST_F(SceneSessionManagerTest7, IsSameForceSplitConfig14, TestSize.Level1)
     ASSERT_TRUE(SceneSessionManager::IsSameForceSplitConfig(preConfig, config));
 }
 
+/**
+ * @tc.name: GetAllJsonProfile
+ * @tc.desc: SceneSessionManager GetAllJsonProfile
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, GetAllJsonProfile, TestSize.Level1)
+{
+    AppExecFwk::ProfileType profileType = AppExecFwk::ProfileType::JSON_PROFILE_TYPE_APP;
+    int32_t userId = 100;
+    std::vector<AppExecFwk::JsonProfileInfo> jsonProfileInfos;
+    
+    // Test with nullptr bundleMgr_
+    sptr<AppExecFwk::IBundleMgr> originalBundleMgr = ssm_->bundleMgr_;
+    ssm_->bundleMgr_ = nullptr;
+    WMError result = ssm_->GetAllJsonProfile(profileType, userId, jsonProfileInfos);
+    EXPECT_EQ(result, WMError::WM_ERROR_NULLPTR);
+    ssm_->bundleMgr_ = originalBundleMgr;
+    
+    // Test with valid bundleMgr_ returning false (success)
+    sptr<IBundleMgrMocker> bundleMgrMocker = sptr<IBundleMgrMocker>::MakeSptr();
+    AppExecFwk::JsonProfileInfo profileInfo;
+    profileInfo.bundleName = "test.bundle";
+    profileInfo.moduleName = "test.module";
+    std::vector<AppExecFwk::JsonProfileInfo> mockProfiles = { profileInfo };
+    EXPECT_CALL(*bundleMgrMocker, GetAllJsonProfile(_, _, _))
+        .WillOnce(DoAll(SetArgReferee<2>(mockProfiles), Return(false)));
+    ssm_->bundleMgr_ = bundleMgrMocker;
+    jsonProfileInfos.clear();
+    result = ssm_->GetAllJsonProfile(profileType, userId, jsonProfileInfos);
+    EXPECT_EQ(result, WMError::WM_OK);
+    EXPECT_EQ(jsonProfileInfos.size(), 1);
+    EXPECT_EQ(jsonProfileInfos[0].bundleName, "test.bundle");
+    
+    // Test with bundleMgr_ returning true (failure)
+    EXPECT_CALL(*bundleMgrMocker, GetAllJsonProfile(_, _, _))
+        .WillOnce(Return(true));
+    jsonProfileInfos.clear();
+    result = ssm_->GetAllJsonProfile(profileType, userId, jsonProfileInfos);
+    EXPECT_EQ(result, WMError::WM_ERROR_SYSTEM_ABNORMALLY);
+    
+    ssm_->bundleMgr_ = originalBundleMgr;
+}
+
+/**
+ * @tc.name: GetAllJsonProfile01
+ * @tc.desc: SceneSessionManager GetAllJsonProfile with different profile types
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, GetAllJsonProfile01, TestSize.Level1)
+{
+    int32_t userId = 100;
+    std::vector<AppExecFwk::JsonProfileInfo> jsonProfileInfos;
+    
+    sptr<IBundleMgrMocker> bundleMgrMocker = sptr<IBundleMgrMocker>::MakeSptr();
+    EXPECT_CALL(*bundleMgrMocker, GetAllJsonProfile(_, _, _))
+        .WillOnce(Return(false));
+    sptr<AppExecFwk::IBundleMgr> originalBundleMgr = ssm_->bundleMgr_;
+    ssm_->bundleMgr_ = bundleMgrMocker;
+    
+    AppExecFwk::ProfileType profileType = AppExecFwk::ProfileType::JSON_PROFILE_TYPE_MODULE;
+    WMError result = ssm_->GetAllJsonProfile(profileType, userId, jsonProfileInfos);
+    EXPECT_EQ(result, WMError::WM_OK);
+    
+    ssm_->bundleMgr_ = originalBundleMgr;
+}
+
+/**
+ * @tc.name: GetJsonProfile
+ * @tc.desc: SceneSessionManager GetJsonProfile
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, GetJsonProfile, TestSize.Level1)
+{
+    AppExecFwk::ProfileType profileType = AppExecFwk::ProfileType::JSON_PROFILE_TYPE_APP;
+    std::string bundleName = "test.bundle";
+    std::string moduleName = "test.module";
+    int32_t userId = 100;
+    std::string profileInfo;
+    
+    // Test with nullptr bundleMgr_
+    sptr<AppExecFwk::IBundleMgr> originalBundleMgr = ssm_->bundleMgr_;
+    ssm_->bundleMgr_ = nullptr;
+    WMError result = ssm_->GetJsonProfile(profileType, bundleName, moduleName, userId, profileInfo);
+    EXPECT_EQ(result, WMError::WM_ERROR_NULLPTR);
+    ssm_->bundleMgr_ = originalBundleMgr;
+    
+    // Test with valid bundleMgr_ returning false (success)
+    sptr<IBundleMgrMocker> bundleMgrMocker = sptr<IBundleMgrMocker>::MakeSptr();
+    std::string mockProfileInfo = "{\"test\": \"data\"}";
+    EXPECT_CALL(*bundleMgrMocker, GetJsonProfile(_, _, _, _, _))
+        .WillOnce(DoAll(SetArgReferee<3>(mockProfileInfo), Return(false)));
+    ssm_->bundleMgr_ = bundleMgrMocker;
+    profileInfo.clear();
+    result = ssm_->GetJsonProfile(profileType, bundleName, moduleName, userId, profileInfo);
+    EXPECT_EQ(result, WMError::WM_OK);
+    EXPECT_EQ(profileInfo, mockProfileInfo);
+    
+    // Test with bundleMgr_ returning true (failure)
+    EXPECT_CALL(*bundleMgrMocker, GetJsonProfile(_, _, _, _, _))
+        .WillOnce(Return(true));
+    profileInfo.clear();
+    result = ssm_->GetJsonProfile(profileType, bundleName, moduleName, userId, profileInfo);
+    EXPECT_EQ(result, WMError::WM_ERROR_SYSTEM_ABNORMALLY);
+    
+    ssm_->bundleMgr_ = originalBundleMgr;
+}
+
+/**
+ * @tc.name: GetJsonProfile01
+ * @tc.desc: SceneSessionManager GetJsonProfile with empty bundleName
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, GetJsonProfile01, TestSize.Level1)
+{
+    AppExecFwk::ProfileType profileType = AppExecFwk::ProfileType::JSON_PROFILE_TYPE_APP;
+    std::string bundleName = "";
+    std::string moduleName = "test.module";
+    int32_t userId = 100;
+    std::string profileInfo;
+    
+    sptr<IBundleMgrMocker> bundleMgrMocker = sptr<IBundleMgrMocker>::MakeSptr();
+    EXPECT_CALL(*bundleMgrMocker, GetJsonProfile(_, _, _, _, _))
+        .WillOnce(Return(false));
+    sptr<AppExecFwk::IBundleMgr> originalBundleMgr = ssm_->bundleMgr_;
+    ssm_->bundleMgr_ = bundleMgrMocker;
+    
+    WMError result = ssm_->GetJsonProfile(profileType, bundleName, moduleName, userId, profileInfo);
+    EXPECT_EQ(result, WMError::WM_OK);
+    
+    ssm_->bundleMgr_ = originalBundleMgr;
+}
+
+/**
+ * @tc.name: GetJsonProfile02
+ * @tc.desc: SceneSessionManager GetJsonProfile with different profile types
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, GetJsonProfile02, TestSize.Level1)
+{
+    AppExecFwk::ProfileType profileType = AppExecFwk::ProfileType::JSON_PROFILE_TYPE_MODULE;
+    std::string bundleName = "test.bundle";
+    std::string moduleName = "test.module";
+    int32_t userId = 200;
+    std::string profileInfo;
+    
+    sptr<IBundleMgrMocker> bundleMgrMocker = sptr<IBundleMgrMocker>::MakeSptr();
+    EXPECT_CALL(*bundleMgrMocker, GetJsonProfile(_, _, _, _, _))
+        .WillOnce(Return(false));
+    sptr<AppExecFwk::IBundleMgr> originalBundleMgr = ssm_->bundleMgr_;
+    ssm_->bundleMgr_ = bundleMgrMocker;
+    
+    WMError result = ssm_->GetJsonProfile(profileType, bundleName, moduleName, userId, profileInfo);
+    EXPECT_EQ(result, WMError::WM_OK);
+    
+    ssm_->bundleMgr_ = originalBundleMgr;
+}
+
+>>>>>>> 901fc7bca3 (add TDDS)
 } // namespace
 } // namespace Rosen
 } // namespace OHOS
