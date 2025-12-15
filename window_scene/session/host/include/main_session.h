@@ -33,6 +33,8 @@ public:
     void NotifyForegroundInteractiveStatus(bool interactive) override;
     WSError TransferKeyEvent(const std::shared_ptr<MMI::KeyEvent>& keyEvent) override;
     void RectCheck(uint32_t curWidth, uint32_t curHeight) override;
+    WMError GetAppForceLandscapeConfigEnable(bool& enableForceSplit) override;
+    WMError NotifyAppForceLandscapeConfigEnableUpdated() override;
 
     /*
      * Window Hierarchy

@@ -679,6 +679,11 @@ public:
         return WSError::WS_OK;
     }
     
+    virtual WMError NotifyAppForceLandscapeConfigEnableUpdated()
+    {
+        return WMError::WM_OK;
+    }
+    
     /*
      * Window event
      */

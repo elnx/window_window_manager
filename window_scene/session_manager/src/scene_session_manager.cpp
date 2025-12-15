@@ -16842,7 +16842,7 @@ void SceneSessionManager::RegisterConstrainedModalUIExtInfoListener()
 }
 
 bool SceneSessionManager::IsSameForceSplitConfig(const AppForceLandscapeConfig& preconfig,
-    const AppForceLandscapeConfig& config) const
+    const AppForceLandscapeConfig& config)
 {
     if (preconfig.mode_ != config.mode_ ||
         preconfig.supportSplit_ != config.supportSplit_ ||
@@ -16882,7 +16882,7 @@ WSError SceneSessionManager::SetAppForceLandscapeConfig(const std::string& bundl
         } else {
             preConfig = {};
         }
-        config.hasChanged_ = !IsSameForceSplitConfig(preConfig, config);
+        config.hasChanged_ = !SceneSessionManager::IsSameForceSplitConfig(preConfig, config);
         appForceLandscapeMap_[bundleName] = config;
     }
 
@@ -16922,22 +16922,27 @@ WSError SceneSessionManager::SetAppForceLandscapeConfigEnable(const std::string&
         TLOGE(WmsLogTag::DEFAULT, "bundle name is empty");
         return WSError::WS_ERROR_NULLPTR;
     }
-    std::unique_lock<std::shared_mutex> lock(appForceLandscapeMutex_);
 
     AppForceLandscapeConfig config;
-    if (appForceLandscapeMap_.count(bundleName)) {
-        config = appForceLandscapeMap_[bundleName];
-    } else {
-        TLOGE(WmsLogTag::DEFAULT, "app: %{public}s, config not find", bundleName.c_str());
-        return WSError::WS_ERROR_INVALID_PARAM;
+    {
+        std::unique_lock<std::shared_mutex> lock(appForceLandscapeMutex_);
+        if (appForceLandscapeMap_.count(bundleName)) {
+            config = appForceLandscapeMap_[bundleName];
+        } else {
+            TLOGE(WmsLogTag::DEFAULT, "app: %{public}s, config not find", bundleName.c_str());
+            config = {};
+        }
+        config.configEnable_ = enableForceSplit;
+        appForceLandscapeMap_[bundleName] = config;
     }
-    config.configEnable_ = enableForceSplit;
-    appForceLandscapeMap_[bundleName] = config;
-
-    for (const auto& iter : sceneSessionMap_) {
-        auto& session = iter.second;
-        if (session && session->GetSessionInfo().bundleName_ == bundleName) {
-            session->NotifyAppForceLandscapeConfigEnableUpdated();
+    {
+        std::shared_lock<std::shared_mutex> lock(sceneSessionMapMutex_);
+        for (const auto& iter : sceneSessionMap_) {
+            auto& session = iter.second;
+            if (session && session->GetSessionInfo().bundleName_ == bundleName &&
+                SessionHelper::IsMainWindow(session->GetWindowType())) {
+                session->NotifyAppForceLandscapeConfigEnableUpdated();
+            }
         }
     }
     TLOGI(WmsLogTag::DEFAULT, "bundleName:%{public}s, enable:%{public}d", bundleName.c_str(), enableForceSplit);

@@ -230,7 +230,7 @@ public:
      */
     WSError NotifyIsFullScreenInForceSplitMode(bool isFullScreen) override;
     WSError NotifyCompatibleModeChange(CompatibleStyleMode mode) override;
-
+    WMError NotifyAppForceLandscapeConfigEnableUpdated() override;
     /**
      * Restart app
      */
