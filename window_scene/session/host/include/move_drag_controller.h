@@ -23,7 +23,7 @@
 #include <struct_multimodal.h>
 
 #include "common/include/window_session_property.h"
-#include "move_resampler.h"
+#include "move_resampler_v2.h"
 #include "property/rs_properties_def.h"
 #include "screen_manager.h"
 #include "window.h"
@@ -681,7 +681,7 @@ private:
      * Resampling computes a vsync-aligned position to produce smoother, more
      * stable motion.
      */
-    MoveResampler moveResampler_;
+    MoveResamplerV2 moveResampler_;
 
     /**
      * @brief Whether move-resample is enabled for window moving.

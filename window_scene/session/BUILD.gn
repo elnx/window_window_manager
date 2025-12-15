@@ -107,6 +107,7 @@ ohos_shared_library("scene_session") {
     "host/src/main_session.cpp",
     "host/src/move_drag_controller.cpp",
     "host/src/move_resampler.cpp",
+    "host/src/move_resampler_v2.cpp",
     "host/src/multi_instance_manager.cpp",
     "host/src/pc_fold_screen_controller.cpp",
     "host/src/pc_fold_screen_manager.cpp",

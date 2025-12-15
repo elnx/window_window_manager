@@ -93,6 +93,7 @@ void MoveResampler::PushEvent(int64_t timeUs, int32_t posX, int32_t posY)
 
 MoveEvent MoveResampler::ResampleAt(int64_t targetTimeUs)
 {
+    // TODO: 如何针对 120 帧率进行优化？
     auto [rawX, rawY] = ResampleRaw(targetTimeUs);
     auto filteredX = filterX_.Filter(targetTimeUs, rawX);
     auto filteredY = filterY_.Filter(targetTimeUs, rawY);
