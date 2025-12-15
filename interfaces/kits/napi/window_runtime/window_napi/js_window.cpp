@@ -9830,11 +9830,6 @@ napi_value JsWindow::OnRestoreMainWindow(napi_env env, napi_callback_info info)
     napi_value argv[ONE_PARAMS_SIZE] = { nullptr };
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
 
-    if (windowToken_->GetType() != WindowType::WINDOW_TYPE_FLOAT) {
-        TLOGE(WmsLogTag::WMS_LIFE, "only TYPE_FLOAT can use interface, type:%{public}u", windowToken_->GetType());
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING, "Unauthorized operation.");
-    }
-
     AAFwk::WantParams wantParams;
     if (argc > ARG_COUNT_ZERO) {
         napi_value wantValue = argv[INDEX_ZERO];
@@ -9845,30 +9840,34 @@ napi_value JsWindow::OnRestoreMainWindow(napi_env env, napi_callback_info info)
         }
     }
 
-    TLOGI(WmsLogTag::WMS_LIFE, "wantParameters=%{public}s", wantParams.ToString().c_str());
-
-    const char* const where = __func__;
-    napi_value result = nullptr;
-    std::shared_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, nullptr, &result);
     std::shared_ptr<AAFwk::WantParams> parameters = std::make_shared<AAFwk::WantParams>(wantParams);
-    auto asyncTask = [windowToken = wptr<Window>(windowToken_), env, task = napiAsyncTask, where, parameters] {
-        auto window = windowToken.promote();
-        if (window == nullptr) {
-            TLOGE(WmsLogTag::WMS_LIFE, "%{public}s window is nullptr", where);
-            task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY));
+    wptr<Window> windowToken(windowToken_);
+    NapiAsyncTask::ExecuteCallback execute = [windowToken, errCodePtr, parameters] {
+        if (errCodePtr == nullptr || parameters == nullptr) {
             return;
         }
-        WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(window->RestoreMainWindow(parameters));
-        if (ret == WmErrorCode::WM_OK) {
-            task->Resolve(env, NapiGetUndefined(env));
-        } else {
-            task->Reject(env, JsErrUtils::CreateJsError(env, ret, "Window restore failed"));
+        auto window = windowToken.promote();
+        if (window == nullptr) {
+            *errCodePtr = WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
+            return;
         }
+        *errCodePtr = ConvertErrorToCode(window->RestoreMainWindow(parameters));
     };
-    if (napi_send_event(env, asyncTask, napi_eprio_immediate, "OnRestoreMainWindow") != napi_status::napi_ok) {
-        napiAsyncTask->Reject(env, CreateJsError(env,
-            static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY), "send event failed"));
-    }
+    NapiAsyncTask::CompleteCallback complete =
+        [errCodePtr, parameters](napi_env env, NapiAsyncTask& task, int32_t status) {
+            if (errCodePtr == nullptr || parameters == nullptr) {
+                task.Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY));
+                return;
+            }
+            if (*errCodePtr == WmErrorCode::WM_OK) {
+                task.Resolve(env, NapiGetUndefined(env));
+            } else {
+                task.Reject(env, JsErrUtils::CreateJsError(env, *errCodePtr, "Window restore failed."));
+            }
+        };
+    napi_value result = nullptr;
+    NapiAsyncTask::Schedule("JsWindow::OnRestoreMainWindow",
+        env, CreateAsyncTaskWithLastParam(env, nullptr, std::move(execute), std::move(complete), &result));
     return result;
 }
 
