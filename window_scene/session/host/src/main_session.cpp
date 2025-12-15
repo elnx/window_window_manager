@@ -666,4 +666,9 @@ WMError MainSession::NotifyAppForceLandscapeConfigEnableUpdated()
     }
     return sessionStage_->NotifyAppForceLandscapeConfigEnableUpdated();
 }
+
+void MainSession::RegisterForceSplitEnableListener(NotifyForceSplitEnableFunc& func)
+{
+    forceSplitEnableFunc_ = std::move(func);
+}
 } // namespace OHOS::Rosen

@@ -601,7 +601,6 @@ public:
     void NotifySessionForeground(uint32_t reason, bool withAnimation);
     void NotifySessionBackground(uint32_t reason, bool withAnimation, bool isFromInnerkits);
     void RegisterForceSplitListener(const NotifyForceSplitFunc& func);
-    void RegisterForceSplitEnableListener(const NotifyForceSplitEnableFunc& func);
 
     /*
      * Dialog Window
@@ -1091,7 +1090,6 @@ protected:
      * PiP Window
      */
     NotifyPrepareClosePiPSessionFunc onPrepareClosePiPSession_;
-    NotifyForceSplitEnableFunc forceSplitEnableFunc_;
 
     /*
      * Window Layout

@@ -2559,9 +2559,6 @@ sptr<SceneSession> SceneSessionManager::CreateSceneSession(const SessionInfo& se
         sceneSession->RegisterForceSplitListener([this](const std::string& bundleName) {
             return this->GetAppForceLandscapeConfig(bundleName);
         });
-        sceneSession->RegisterForceSplitEnableListener([this](const std::string& bundleName) {
-            return this->GetAppForceLandscapeConfigEnable(bundleName);
-        });
         sceneSession->RegisterAppHookWindowInfoFunc([this](const std::string& bundleName) {
             return this->GetAppHookWindowInfo(bundleName);
         });
@@ -2610,6 +2607,15 @@ sptr<SceneSession> SceneSessionManager::CreateSceneSession(const SessionInfo& se
         sceneSession->RegisterForceSplitFullScreenChangeCallback([this](uint32_t uid, bool isFullScreen) {
             this->NotifyIsFullScreenInForceSplitMode(uid, isFullScreen);
         });
+        if (SessionHelper::IsMainWindow(sceneSession->GetWindowType())) {
+            MainSession* mainSessionPtr = static_cast<MainSession*>(sceneSession.GetRefPtr());
+            if (mainSessionPtr != nullptr) {
+                sptr<MainSession> mainSession = mainSessionPtr;
+                mainSession->RegisterForceSplitEnableListener([this](const std::string& bundleName) {
+                    return this->GetAppForceLandscapeConfigEnable(bundleName);
+                });
+            }
+        }
         DragResizeType dragResizeType = DragResizeType::RESIZE_TYPE_UNDEFINED;
         GetAppDragResizeType(sessionInfo.bundleName_, dragResizeType);
         sceneSession->SetAppDragResizeType(dragResizeType);
@@ -16935,14 +16941,16 @@ WSError SceneSessionManager::SetAppForceLandscapeConfigEnable(const std::string&
         config.configEnable_ = enableForceSplit;
         appForceLandscapeMap_[bundleName] = config;
     }
+    std::map<int32_t, sptr<SceneSession>> sceneSessionMapCopy;
     {
         std::shared_lock<std::shared_mutex> lock(sceneSessionMapMutex_);
-        for (const auto& iter : sceneSessionMap_) {
-            auto& session = iter.second;
-            if (session && session->GetSessionInfo().bundleName_ == bundleName &&
-                SessionHelper::IsMainWindow(session->GetWindowType())) {
-                session->NotifyAppForceLandscapeConfigEnableUpdated();
-            }
+        sceneSessionMapCopy = sceneSessionMap_;
+    }
+    for (const auto& iter : sceneSessionMapCopy) {
+        auto& session = iter.second;
+        if (session && session->GetSessionInfo().bundleName_ == bundleName &&
+            SessionHelper::IsMainWindow(session->GetWindowType())) {
+            session->NotifyAppForceLandscapeConfigEnableUpdated();
         }
     }
     TLOGI(WmsLogTag::DEFAULT, "bundleName:%{public}s, enable:%{public}d", bundleName.c_str(), enableForceSplit);

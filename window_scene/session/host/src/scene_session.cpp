@@ -8052,11 +8052,6 @@ void SceneSession::RegisterForceSplitListener(const NotifyForceSplitFunc& func)
     forceSplitFunc_ = func;
 }
 
-void SceneSession::RegisterForceSplitEnableListener(const NotifyForceSplitEnableFunc& func)
-{
-    forceSplitEnableFunc_ = func;
-}
-
 void SceneSession::RegisterAppHookWindowInfoFunc(GetHookWindowInfoFunc&& func)
 {
     if (!func) {
