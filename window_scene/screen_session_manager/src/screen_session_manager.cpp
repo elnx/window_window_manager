@@ -2269,8 +2269,10 @@ void ScreenSessionManager::HandleRotationCorrectionExemption(sptr<DisplayInfo>& 
     if (!CORRECTION_ENABLE) {
         return;
     }
+    if (!needReinstallExemptionList_) {
+        return;
+    }
     std::vector<std::string> rotationCorrectionExemptionList;
-    GetRotationCorrectionExemptionListFromDatabase();
     {
         std::shared_lock<std::shared_mutex> lock(rotationCorrectionExemptionMutex_);
         rotationCorrectionExemptionList = rotationCorrectionExemptionList_;
@@ -13277,6 +13279,10 @@ void ScreenSessionManager::SetFirstSCBConnect(bool firstSCBConnect)
 
 DMError ScreenSessionManager::SyncScreenPropertyChangedToServer(ScreenId screenId, const ScreenProperty& screenProperty)
 {
+    if (!SessionPermission::IsSystemCalling()) {
+        TLOGE(WmsLogTag::DMS, "SetResolution permission denied! calling pid: %{public}d", IPCSkeleton::GetCallingPid());
+        return DMError::DM_ERROR_NOT_SYSTEM_APP;
+    }
     auto bounds = screenProperty.GetBounds();
     TLOGI(WmsLogTag::DMS, "SyncScreenPropertyChangedToServer screenId: %{public}" PRIu64
         ", rotation:%{public}f, width:%{public}f, height:%{public}f", screenId,
