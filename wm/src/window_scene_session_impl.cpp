@@ -7715,8 +7715,10 @@ WSError WindowSceneSessionImpl::NotifyAppForceLandscapeConfigUpdated()
 WSError WindowSceneSessionImpl::NotifyAppForceLandscapeConfigEnableUpdated()
 {
     TLOGI(WmsLogTag::DEFAULT, "in");
+    WindowType winType = GetType();
     bool enableForceSplit = false;
-    if (GetAppForceLandscapeConfigEnable(enableForceSplit) == WMError::WM_OK) {
+    if (WindowHelper::IsMainWindow(winType) &&
+        GetAppForceLandscapeConfigEnable(enableForceSplit) == WMError::WM_OK) {
         SetForceSplitConfigEnable(enableForceSplit);
         return WSError::WS_OK;
     }
