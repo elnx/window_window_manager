@@ -152,7 +152,10 @@ if (!ispreview) {
     ]
 
     if (!build_ohos_sdk && !is_mingw) {
-      external_deps += [ "ability_runtime:ability_manager" ]
+      external_deps += [
+        "ability_runtime:ability_manager",
+        "ability_runtime:napi_common",
+      ]
     }
 
     cflags_cc = [ "-DWINDOW_PREVIEW" ]
