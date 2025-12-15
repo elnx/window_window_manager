@@ -131,8 +131,6 @@ Session::Session(const SessionInfo& info) : sessionInfo_(info)
 Session::~Session()
 {
     TLOGI(WmsLogTag::WMS_LIFE, "id:%{public}d", GetPersistentId());
-    DeletePersistentImageFit();
-    DeleteHasSnapshot();
     if (mainHandler_) {
         mainHandler_->PostTask([surfaceNode = std::move(surfaceNode_),
                                 shadowSurfaceNode = std::move(shadowSurfaceNode_),
@@ -2906,7 +2904,7 @@ bool Session::CheckSurfaceNodeForSnapshot(std::shared_ptr<RSSurfaceNode> surface
     if (scenePersistence_ == nullptr) {
         return false;
     }
-    if (IsPersistentImageFit()) {
+    if (isPersistentImageFit_.load()) {
         return false;
     }
     auto key = GetSessionSnapshotStatus();
@@ -2929,7 +2927,7 @@ void Session::UpdateAppLockSnapshot(ControlAppType type, ControlInfo controlInfo
     TLOGI(WmsLogTag::WMS_PATTERN, "id: %{public}d, isAppLock: %{public}d", persistentId_, controlInfo.isNeedControl);
     isAppLockControl_.store(controlInfo.isNeedControl);
     if (controlInfo.isNeedControl) {
-        if (IsPersistentImageFit()) {
+        if (isPersistentImageFit_.load()) {
             NotifyAddSnapshot(false, false, false);
             return;
         }
@@ -3075,14 +3073,14 @@ void Session::SaveSnapshot(bool useFfrt, bool needPersist, std::shared_ptr<Media
     snapshotFfrtHelper->SubmitTask(std::move(task), taskName);
 }
 
-std::string Session::GetSnapshotPersistentKey()
+std::string Session::GetSnapshotPersistentKey(int32_t id)
 {
-    return "Snapshot_" + sessionInfo_.bundleName_ + "_" + std::to_string(persistentId_);
+    return "Snapshot_" + sessionInfo_.bundleName_ + "_" + std::to_string(id);
 }
 
-std::string Session::GetSnapshotPersistentKey(SnapshotStatus key)
+std::string Session::GetSnapshotPersistentKey(int32_t id, SnapshotStatus key)
 {
-    return "Snapshot_" + sessionInfo_.bundleName_ + "_"+ std::to_string(persistentId_) + "_" + std::to_string(key);
+    return "Snapshot_" + sessionInfo_.bundleName_ + "_"+ std::to_string(id) + "_" + std::to_string(key);
 }
 
 void Session::SetHasSnapshot(SnapshotStatus key, DisplayOrientation rotate)
@@ -3093,11 +3091,11 @@ void Session::SetHasSnapshot(SnapshotStatus key, DisplayOrientation rotate)
     }
     if (freeMultiWindow_.load()) {
         scenePersistence_->SetHasSnapshotFreeMultiWindow(true);
-        ScenePersistentStorage::Insert(GetSnapshotPersistentKey(), EncodeSnapShotRecoverValue(rotate),
+        ScenePersistentStorage::Insert(GetSnapshotPersistentKey(persistentId_), EncodeSnapShotRecoverValue(rotate),
             ScenePersistentStorageType::MAXIMIZE_STATE);
     } else {
         scenePersistence_->SetHasSnapshot(true, key);
-        ScenePersistentStorage::Insert(GetSnapshotPersistentKey(key),
+        ScenePersistentStorage::Insert(GetSnapshotPersistentKey(persistentId_, key),
             EncodeSnapShotRecoverValue(rotate), ScenePersistentStorageType::MAXIMIZE_STATE);
     }
 }
@@ -3239,16 +3237,9 @@ void Session::InitSnapshotCapacity()
     }
 }
 
-bool Session::IsPersistentImageFit() const
-{
-    auto isPersistentImageFit = Rosen::ScenePersistentStorage::HasKey(
-        "SetImageForRecent_" + std::to_string(GetPersistentId()), Rosen::ScenePersistentStorageType::MAXIMIZE_STATE);
-    return isPersistentImageFit;
-}
-
 bool Session::SupportSnapshotAllSessionStatus() const
 {
-    return (!IsPersistentImageFit() && (capacity_ != defaultCapacity));
+    return (!isPersistentImageFit_.load() && (capacity_ != defaultCapacity));
 }
 
 SnapshotStatus Session::GetScreenSnapshotStatus() const
@@ -5280,12 +5271,37 @@ void Session::DeletePersistentImageFit()
         "SetImageForRecent_" + std::to_string(GetPersistentId()), Rosen::ScenePersistentStorageType::MAXIMIZE_STATE);
     if (isPersistentImageFit) {
         TLOGI(WmsLogTag::WMS_PATTERN, "delete persistent ImageFit");
+        isPersistentImageFit_.store(false);
         Rosen::ScenePersistentStorage::Delete("SetImageForRecent_" + std::to_string(GetPersistentId()),
             Rosen::ScenePersistentStorageType::MAXIMIZE_STATE);
     }
-    if (scenePersistence_) {
-        scenePersistence_->ClearSnapshotPath();
+}
+
+void Session::RecoverImageForRecent()
+{
+    auto isPersistentImageFit = ScenePersistentStorage::HasKey("SetImageForRecent_" +
+        std::to_string(persistentId_), ScenePersistentStorageType::MAXIMIZE_STATE);
+    if (isPersistentImageFit && scenePersistence_) {
+        TLOGI(WmsLogTag::WMS_PATTERN, "%{public}d", persistentId_);
+        isPersistentImageFit_.store(true);
     }
+    return;
+}
+
+bool Session::GetPersistentImageFit(int32_t& imageFit) const
+{
+    if (isPersistentImageFit_.load()) {
+        ScenePersistentStorage::Get("SetImageForRecent_" + std::to_string(persistentId_),
+            imageFit, ScenePersistentStorageType::MAXIMIZE_STATE);
+        return true;
+    }
+    return false;
+}
+
+void Session::SetPersistentImageFit(int32_t imageFit)
+{
+    persistentImageFit_ = imageFit;
+    isPersistentImageFit_.store(true);
 }
 
 void Session::SetGlobalDisplayRect(const WSRect& rect)
