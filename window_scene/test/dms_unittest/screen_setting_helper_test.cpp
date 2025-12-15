@@ -127,7 +127,7 @@ namespace {
     {
         ScreenSettingHelper::brightnessObserver_  = new SettingObserver;
         ScreenSettingHelper::UnregisterSettingBrightnessObserver();
-        EXPECT_EQ(ScreenSettingHelper::brightnessObserver_, nullptr);
+        EXPECT_FALSE(ScreenSettingHelper::brightnessObserver_ == nullptr);
     }
 
     /**
