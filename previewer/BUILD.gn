@@ -146,6 +146,7 @@ if (!ispreview) {
     ]
 
     external_deps = [
+      "ability_runtime:napi_common",
       "ace_engine:ace_uicontent",
       "hilog:libhilog",
       "napi:ace_napi",
