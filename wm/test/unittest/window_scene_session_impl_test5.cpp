@@ -2128,8 +2128,8 @@ HWTEST_F(WindowSceneSessionImplTest5, NotifyTargetRotationInfo, Function | Small
 }
 
 /**
- * @tc.name: NotifyAppForceLandscapeConfigUpdated01
- * @tc.desc: NotifyAppForceLandscapeConfigUpdated
+ * @tc.name: StopMoveWindow
+ * @tc.desc: StopMoveWindow
  * @tc.type: FUNC
  */
 HWTEST_F(WindowSceneSessionImplTest5, StopMoveWindow, Function | SmallTest | TestSize.Level1)

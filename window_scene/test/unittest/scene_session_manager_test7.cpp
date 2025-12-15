@@ -2076,6 +2076,187 @@ HWTEST_F(SceneSessionManagerTest7, ConfigSupportFunctionType, Function | SmallTe
     EXPECT_EQ(SupportFunctionType::ALLOW_KEYBOARD_WILL_ANIMATION_NOTIFICATION,
         (ssm_->systemConfig_.supportFunctionType_ & SupportFunctionType::ALLOW_KEYBOARD_WILL_ANIMATION_NOTIFICATION));
 }
+
+/**
+ * @tc.name: IsSameForceSplitConfig01
+ * @tc.desc: IsSameForceSplitConfig when mode_ is different
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, IsSameForceSplitConfig01, TestSize.Level1)
+{
+    AppForceLandscapeConfig preConfig = { 0, -1, false, "", "", "", false, false, false, false };
+    AppForceLandscapeConfig config = { 5, -1, false, "", "", "", false, false, false, false };
+    ASSERT_FALSE(SceneSessionManager::IsSameForceSplitConfig(preConfig, config));
+}
+
+/**
+ * @tc.name: IsSameForceSplitConfig02
+ * @tc.desc: IsSameForceSplitConfig when supportSplit_ is different
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, IsSameForceSplitConfig02, TestSize.Level1)
+{
+    AppForceLandscapeConfig preConfig = { 5, -1, false, "", "", "", false, false, false, false };
+    AppForceLandscapeConfig config = { 5, 5, false, "", "", "", false, false, false, false };
+    ASSERT_FALSE(SceneSessionManager::IsSameForceSplitConfig(preConfig, config));
+}
+
+/**
+ * @tc.name: IsSameForceSplitConfig03
+ * @tc.desc: IsSameForceSplitConfig when ignoreOrientation_ is different
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, IsSameForceSplitConfig03, TestSize.Level1)
+{
+    AppForceLandscapeConfig preConfig = { 5, 5, false, "", "", "", false, false, false, false };
+    AppForceLandscapeConfig config = { 5, 5, true, "", "", "", false, false, false, false };
+    ASSERT_FALSE(SceneSessionManager::IsSameForceSplitConfig(preConfig, config));
+}
+
+/**
+ * @tc.name: IsSameForceSplitConfig04
+ * @tc.desc: IsSameForceSplitConfig when containsSysConfig_ is different
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, IsSameForceSplitConfig04, TestSize.Level1)
+{
+    AppForceLandscapeConfig preConfig = { 5, 5, false, "", "", "", false, false, false, false };
+    AppForceLandscapeConfig config = { 5, 5, false, "", "", "", false, false, true, false };
+    ASSERT_FALSE(SceneSessionManager::IsSameForceSplitConfig(preConfig, config));
+}
+
+/**
+ * @tc.name: IsSameForceSplitConfig05
+ * @tc.desc: IsSameForceSplitConfig when containsAppConfig_ is different
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, IsSameForceSplitConfig05, TestSize.Level1)
+{
+    AppForceLandscapeConfig preConfig = { 5, 5, false, "", "", "", false, false, false, false };
+    AppForceLandscapeConfig config = { 5, 5, false, "", "", "", false, false, false, true };
+    ASSERT_FALSE(SceneSessionManager::IsSameForceSplitConfig(preConfig, config));
+}
+
+/**
+ * @tc.name: IsSameForceSplitConfig06
+ * @tc.desc: IsSameForceSplitConfig when isSysRouter_ is different
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, IsSameForceSplitConfig06, TestSize.Level1)
+{
+    AppForceLandscapeConfig preConfig = { 5, 5, false, "", "", "", false, false, true, false };
+    preConfig.isSysRouter_ = false;
+    AppForceLandscapeConfig config = { 5, 5, false, "", "", "", false, false, true, false };
+    config.isSysRouter_ = true;
+    ASSERT_FALSE(SceneSessionManager::IsSameForceSplitConfig(preConfig, config));
+}
+
+/**
+ * @tc.name: IsSameForceSplitConfig07
+ * @tc.desc: IsSameForceSplitConfig when sysHomePage_ is different
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, IsSameForceSplitConfig07, TestSize.Level1)
+{
+    AppForceLandscapeConfig preConfig = { 5, 5, false, "", "", "home1", false, false, true, false };
+    AppForceLandscapeConfig config = { 5, 5, false, "", "", "home2", false, false, true, false };
+    ASSERT_FALSE(SceneSessionManager::IsSameForceSplitConfig(preConfig, config));
+}
+
+/**
+ * @tc.name: IsSameForceSplitConfig08
+ * @tc.desc: IsSameForceSplitConfig when sysConfigJsonStr_ is different
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, IsSameForceSplitConfig08, TestSize.Level1)
+{
+    AppForceLandscapeConfig preConfig = { 5, 5, false, "json1", "", "", false, false, true, false };
+    AppForceLandscapeConfig config = { 5, 5, false, "json2", "", "", false, false, true, false };
+    ASSERT_FALSE(SceneSessionManager::IsSameForceSplitConfig(preConfig, config));
+}
+
+/**
+ * @tc.name: IsSameForceSplitConfig09
+ * @tc.desc: IsSameForceSplitConfig when isAppRouter_ is different
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, IsSameForceSplitConfig09, TestSize.Level1)
+{
+    AppForceLandscapeConfig preConfig = { 5, 5, false, "", "", "", false, false, false, true };
+    preConfig.isAppRouter_ = false;
+    AppForceLandscapeConfig config = { 5, 5, false, "", "", "", false, false, false, true };
+    config.isAppRouter_ = true;
+    ASSERT_FALSE(SceneSessionManager::IsSameForceSplitConfig(preConfig, config));
+}
+
+/**
+ * @tc.name: IsSameForceSplitConfig10
+ * @tc.desc: IsSameForceSplitConfig when appConfigJsonStr_ is different
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, IsSameForceSplitConfig10, TestSize.Level1)
+{
+    AppForceLandscapeConfig preConfig = { 5, 5, false, "", "appJson1", "", false, false, false, true };
+    AppForceLandscapeConfig config = { 5, 5, false, "", "appJson2", "", false, false, false, true };
+    ASSERT_FALSE(SceneSessionManager::IsSameForceSplitConfig(preConfig, config));
+}
+
+/**
+ * @tc.name: IsSameForceSplitConfig11
+ * @tc.desc: IsSameForceSplitConfig when all fields including sysConfig are same
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, IsSameForceSplitConfig11, TestSize.Level1)
+{
+    AppForceLandscapeConfig preConfig = { 5, 5, false, "sysJson", "", "homePage", false, false, true, false };
+    preConfig.isSysRouter_ = true;
+    AppForceLandscapeConfig config = { 5, 5, false, "sysJson", "", "homePage", false, false, true, false };
+    config.isSysRouter_ = true;
+    ASSERT_TRUE(SceneSessionManager::IsSameForceSplitConfig(preConfig, config));
+}
+
+/**
+ * @tc.name: IsSameForceSplitConfig12
+ * @tc.desc: IsSameForceSplitConfig when all fields including appConfig are same
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, IsSameForceSplitConfig12, TestSize.Level1)
+{
+    AppForceLandscapeConfig preConfig = { 5, 5, false, "", "appJson", "", false, false, false, true };
+    preConfig.isAppRouter_ = true;
+    AppForceLandscapeConfig config = { 5, 5, false, "", "appJson", "", false, false, false, true };
+    config.isAppRouter_ = true;
+    ASSERT_TRUE(SceneSessionManager::IsSameForceSplitConfig(preConfig, config));
+}
+
+/**
+ * @tc.name: IsSameForceSplitConfig13
+ * @tc.desc: IsSameForceSplitConfig when containsSysConfig_ is false, sysConfig fields are ignored
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, IsSameForceSplitConfig13, TestSize.Level1)
+{
+    AppForceLandscapeConfig preConfig = { 5, 5, false, "json1", "", "home1", false, false, false, false };
+    preConfig.isSysRouter_ = false;
+    AppForceLandscapeConfig config = { 5, 5, false, "json2", "", "home2", false, false, false, false };
+    config.isSysRouter_ = true;
+    ASSERT_TRUE(SceneSessionManager::IsSameForceSplitConfig(preConfig, config));
+}
+
+/**
+ * @tc.name: IsSameForceSplitConfig14
+ * @tc.desc: IsSameForceSplitConfig when containsAppConfig_ is false, appConfig fields are ignored
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, IsSameForceSplitConfig14, TestSize.Level1)
+{
+    AppForceLandscapeConfig preConfig = { 5, 5, false, "", "appJson1", "", false, false, false, false };
+    preConfig.isAppRouter_ = false;
+    AppForceLandscapeConfig config = { 5, 5, false, "", "appJson2", "", false, false, false, false };
+    config.isAppRouter_ = true;
+    ASSERT_TRUE(SceneSessionManager::IsSameForceSplitConfig(preConfig, config));
+}
+
 } // namespace
 } // namespace Rosen
 } // namespace OHOS

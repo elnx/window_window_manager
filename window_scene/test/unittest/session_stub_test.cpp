@@ -832,21 +832,6 @@ HWTEST_F(SessionStubTest, HandleNotifyExtensionTimeout014, TestSize.Level1)
 }
 
 /**
- * @tc.name: HandleGetAppForceLandscapeConfig
- * @tc.desc: sessionStub sessionStubTest
- * @tc.type: FUNC
- * @tc.require: #I6JLSI
- */
-HWTEST_F(SessionStubTest, HandleGetAppForceLandscapeConfig, TestSize.Level1)
-{
-    MessageParcel data;
-    MessageParcel reply;
-    ASSERT_NE(session_, nullptr);
-    auto res = session_->HandleGetAppForceLandscapeConfig(data, reply);
-    ASSERT_EQ(ERR_NONE, res);
-}
-
-/**
  * @tc.name: HandleSetDialogSessionBackGestureEnabled01
  * @tc.desc: sessionStub sessionStubTest
  * @tc.type: FUNC
@@ -2421,6 +2406,65 @@ HWTEST_F(SessionStubTest, TestHandleSessionEventWithValidInputs02, TestSize.Leve
         uint32_t errCode = reply.ReadUint32();
         EXPECT_EQ(errCode, static_cast<uint32_t>(WSError::WS_OK));
     }
+}
+/**
+ * @tc.name: HandleGetAppForceLandscapeConfig
+ * @tc.desc: HandleGetAppForceLandscapeConfig01
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStubTest, HandleGetAppForceLandscapeConfig01, TestSize.Level1)
+{
+    ASSERT_TRUE(session_ != nullptr);
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option = { MessageOption::TF_SYNC };
+    uint32_t code = static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_GET_FORCE_LANDSCAPE_CONFIG);
+    auto res = session_->ProcessRemoteRequest(code, data, reply, option);
+    EXPECT_EQ(ERR_NONE, res);
+}
+ 
+ /**
+  * @tc.name: HandleGetAppForceLandscapeConfig
+  * @tc.desc: HandleGetAppForceLandscapeConfig02
+  * @tc.type: FUNC
+  */
+HWTEST_F(SessionStubTest, HandleGetAppForceLandscapeConfig02, TestSize.Level1)
+{
+    ASSERT_TRUE(session_ != nullptr);
+    MessageParcel data;
+    MessageParcel reply;
+    auto res = session_->HandleGetAppForceLandscapeConfig(data, reply);
+    EXPECT_EQ(res, ERR_NONE);
+}
+
+/**
+ * @tc.name: HandleGetAppForceLandscapeConfigEnable
+ * @tc.desc: HandleGetAppForceLandscapeConfigEnable01
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStubTest, HandleGetAppForceLandscapeConfigEnable01, TestSize.Level1)
+{
+    ASSERT_TRUE(session_ != nullptr);
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option = { MessageOption::TF_SYNC };
+    uint32_t code = static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_GET_FORCE_LANDSCAPE_CONFIG_ENABLE);
+    auto res = session_->ProcessRemoteRequest(code, data, reply, option);
+    EXPECT_EQ(ERR_NONE, res);
+}
+
+/**
+ * @tc.name: HandleGetAppForceLandscapeConfigEnable
+ * @tc.desc: HandleGetAppForceLandscapeConfigEnable02
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStubTest, HandleGetAppForceLandscapeConfigEnable02, TestSize.Level1)
+{
+    ASSERT_TRUE(session_ != nullptr);
+    MessageParcel data;
+    MessageParcel reply;
+    auto res = session_->HandleGetAppForceLandscapeConfigEnable(data, reply);
+    EXPECT_EQ(res, ERR_NONE);
 }
 } // namespace
 } // namespace Rosen

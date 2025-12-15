@@ -742,6 +742,64 @@ HWTEST_F(SessionProxyTest, GetAppForceLandscapeConfig, TestSize.Level1)
 }
 
 /**
+ * @tc.name: GetAppForceLandscapeConfig
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+ HWTEST_F(SessionProxyTest, GetAppForceLandscapeConfig, TestSize.Level1)
+ {
+     GTEST_LOG_(INFO) << "SessionProxyTest: GetAppForceLandscapeConfig start";
+     auto iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
+     ASSERT_NE(iRemoteObjectMocker, nullptr);
+     auto sProxy = sptr<SessionProxy>::MakeSptr(iRemoteObjectMocker);
+     ASSERT_NE(sProxy, nullptr);
+     AppForceLandscapeConfig config = {};
+     auto res = sProxy->GetAppForceLandscapeConfig(config);
+     ASSERT_EQ(res, WMError::WM_OK);
+     GTEST_LOG_(INFO) << "SessionProxyTest: GetAppForceLandscapeConfig end";
+ }
+ 
+ /**
+  * @tc.name: GetAppForceLandscapeConfigEnable
+  * @tc.desc: normal function
+  * @tc.type: FUNC
+  */
+ HWTEST_F(SessionProxyTest, GetAppForceLandscapeConfigEnable, TestSize.Level1)
+ {
+     GTEST_LOG_(INFO) << "SessionProxyTest: GetAppForceLandscapeConfigEnable start";
+     auto mockRemote = sptr<MockIRemoteObject>::MakeSptr();
+     auto sProxy = sptr<SessionProxy>::MakeSptr(mockRemote);
+     MockMessageParcel::ClearAllErrorFlag();
+     bool enableForceSplit = false;
+ 
+     // Case 1: Failed to write interface token
+     MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+     EXPECT_EQ(WMError::WM_ERROR_IPC_FAILED, sProxy->GetAppForceLandscapeConfigEnable(enableForceSplit));
+     MockMessageParcel::SetWriteInterfaceTokenErrorFlag(false);
+ 
+     // Case 2: remote is nullptr
+     sptr<SessionProxy> nullProxy = sptr<SessionProxy>::MakeSptr(nullptr);
+     EXPECT_EQ(WMError::WM_ERROR_IPC_FAILED, nullProxy->GetAppForceLandscapeConfigEnable(enableForceSplit));
+ 
+     // Case 3: Failed to send request
+     mockRemote->SetRequestResult(ERR_TRANSACTION_FAILED);
+     sptr<SessionProxy> failSendRequestProxy = sptr<SessionProxy>::MakeSptr(mockRemote);
+     EXPECT_EQ(WMError::WM_ERROR_IPC_FAILED, failSendRequestProxy->GetAppForceLandscapeConfigEnable(enableForceSplit));
+     mockRemote->SetRequestResult(ERR_NONE);
+ 
+     // Case 4: Failed to read enableForceSplit
+     MockMessageParcel::SetReadBoolErrorFlag(true);
+     EXPECT_EQ(WMError::WM_ERROR_IPC_FAILED, sProxy->GetAppForceLandscapeConfigEnable(enableForceSplit));
+     MockMessageParcel::SetReadBoolErrorFlag(false);
+ 
+     // Case 5: Success
+     sptr<SessionProxy> okProxy = sptr<SessionProxy>::MakeSptr(mockRemote);
+     EXPECT_EQ(WMError::WM_OK, okProxy->GetAppForceLandscapeConfigEnable(enableForceSplit));
+     MockMessageParcel::ClearAllErrorFlag();
+     GTEST_LOG_(INFO) << "SessionProxyTest: GetAppForceLandscapeConfigEnable end";
+ }
+
+/**
  * @tc.name: NotifyExtensionEventAsync
  * @tc.desc: NotifyExtensionEventAsync test
  * @tc.type: FUNC
@@ -2392,6 +2450,31 @@ HWTEST_F(SessionProxyTest, RestartApp, TestSize.Level3)
     sptr<SessionProxy> okProxy = sptr<SessionProxy>::MakeSptr(mockRemote);
     EXPECT_EQ(WSError::WS_OK, okProxy->RestartApp(want));
     MockMessageParcel::ClearAllErrorFlag();
+}
+/**
+ * @tc.name: NotifyAppForceLandscapeConfigEnableUpdated
+ * @tc.desc: NotifyAppForceLandscapeConfigEnableUpdated
+ * @tc.type: FUNC
+ */
+ HWTEST_F(SessionProxyTest, NotifyAppForceLandscapeConfigEnableUpdated, Function | SmallTest | Level2)
+ {
+     auto iRemoteObjectMocker = sptr<MockIRemoteObject>::MakeSptr();
+     ASSERT_NE(iRemoteObjectMocker, nullptr);
+     auto sProxy = sptr<SessionProxy>::MakeSptr(iRemoteObjectMocker);
+     ASSERT_NE(sProxy, nullptr);
+ 
+     MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+     sProxy->NotifyAppForceLandscapeConfigEnableUpdated();
+     MockMessageParcel::SetWriteInterfaceTokenErrorFlag(false);
+ 
+     sProxy->NotifyAppForceLandscapeConfigEnableUpdated();
+ 
+     sProxy = sptr<SessionProxy>::MakeSptr(nullptr);
+     sProxy->NotifyAppForceLandscapeConfigEnableUpdated();
+ 
+     iRemoteObjectMocker->sendRequestResult_ = 1;
+     sProxy = sptr<SessionProxy>::MakeSptr(iRemoteObjectMocker);
+     sProxy->NotifyAppForceLandscapeConfigEnableUpdated();
 }
 } // namespace
 } // namespace Rosen
