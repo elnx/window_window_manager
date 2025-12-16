@@ -102,7 +102,7 @@ __attribute__((no_sanitize("cfi"))) bool StopAod(int32_t status)
         TLOGI(WmsLogTag::DMS, "dlsym %{public}s, retry cnt: %{public}d", PLUGIN_AOD_SO_PATH.c_str(), cnt);
         usleep(SLEEP_TIME_US);
     } while (!g_stopAodFunc && cnt < retryTimes);
-    return g_stopAodFunc();
+    return g_stopAodFunc(status);
 }
 }
 }
