@@ -2744,6 +2744,48 @@ HWTEST_F(DisplayManagerTest, ShouldReturnNullptrWhenScreenshotCaptureFailes, Tes
 }
 
 /**
+ * @tc.name: GetScreenshotWithOption_GetScreenshotWithOption_one
+ * @tc.desc: Test screenshot capture failure
+ * @tc.type: FUNC
+ */
+HWTEST_F(DisplayManagerTest, GetScreenshotWithOption_GetScreenshotWithOption_one, TestSize.Level1)
+{
+    CaptureOption captureOption;
+    Media::Rect rect = { 0, 0, 100, 100 };
+    Media::Size size = { 50, 50 };
+    int rotation = 0;
+    captureOption.displayId_ = 0;
+    captureOption.isCaptureFullOfScreen_ = false;
+    captureOption.isNeedNotify_ = false;
+    DmErrorCode errorCode;
+
+    auto result =
+        DisplayManager::GetInstance().GetScreenshotWithOption(captureOption, rect, size, rotation, &errorCode);
+    ASSERT_NE(result, nullptr);
+}
+
+/**
+ * @tc.name: GetScreenshotWithOption_GetScreenshotWithOption_two
+ * @tc.desc: Test screenshot capture failure
+ * @tc.type: FUNC
+ */
+HWTEST_F(DisplayManagerTest, GetScreenshotWithOption_GetScreenshotWithOption_two, TestSize.Level1)
+{
+    CaptureOption captureOption;
+    Media::Rect rect = { 0, 0, 0, 0 };
+    Media::Size size = { 50, 50 };
+    int rotation = 0;
+    captureOption.displayId_ = 0;
+    captureOption.isCaptureFullOfScreen_ = false;
+    captureOption.isNeedNotify_ = false;
+    DmErrorCode errorCode;
+
+    auto result =
+        DisplayManager::GetInstance().GetScreenshotWithOption(captureOption, rect, size, rotation, &errorCode);
+    ASSERT_NE(result, nullptr);
+}
+
+/**
  * @tc.name: GetScreenHDRshotWithOption_ShouldReturnNull_WhenDisplayIdInvalid
  * @tc.desc: Test GetScreenHDRshotWithOption function when display is idInvalid
  * @tc.type: FUNC
