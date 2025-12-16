@@ -193,8 +193,13 @@ public:
 
     std::vector<ScreenId> GetAllScreenIds() const;
     const std::shared_ptr<RSDisplayNode> GetRSDisplayNodeByScreenId(ScreenId smsScreenId) const;
-    std::shared_ptr<Media::PixelMap> GetScreenSnapshot(DisplayId displayId, bool isUseDma = false,
-        bool isCaptureFullOfScreen = false, const std::vector<NodeId>& surfaceNodesList = {});
+    std::shared_ptr<Media::PixelMap> GetScreenSnapshot(DisplayId displayId,
+                                                       bool isUseDma = false,
+                                                       bool isCaptureFullOfScreen = false,
+                                                       const std::vector<NodeId>& surfaceNodesList = {},
+                                                       float scaleX = 1.0f,
+                                                       float scaleY = 1.0f,
+                                                       Drawing::Rect rect = {});
 
     sptr<ScreenSession> InitVirtualScreen(ScreenId smsScreenId, ScreenId rsId, VirtualScreenOption option);
     sptr<ScreenSession> InitAndGetScreen(ScreenId rsScreenId);

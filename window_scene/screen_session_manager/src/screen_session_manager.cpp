@@ -7620,8 +7620,13 @@ bool ScreenSessionManager::IsFakeDisplayExist()
     return false;
 }
 
-std::shared_ptr<Media::PixelMap> ScreenSessionManager::GetScreenSnapshot(DisplayId displayId, bool isUseDma,
-    bool isCaptureFullOfScreen, const std::vector<NodeId>& surfaceNodesList)
+std::shared_ptr<Media::PixelMap> ScreenSessionManager::GetScreenSnapshot(DisplayId displayId,
+                                                                         bool isUseDma,
+                                                                         bool isCaptureFullOfScreen,
+                                                                         const std::vector<NodeId>& surfaceNodesList,
+                                                                         float scaleX,
+                                                                         float scaleY,
+                                                                         Drawing::Rect rect)
 {
     DisplayId realDisplayId = displayId;
     if (FoldScreenStateInternel::IsSuperFoldDisplayDevice() && displayId == DISPLAY_ID_FAKE) {
@@ -7641,6 +7646,9 @@ std::shared_ptr<Media::PixelMap> ScreenSessionManager::GetScreenSnapshot(Display
     RSSurfaceCaptureConfig config;
     config.isHdrCapture = false;
     config.useDma = isUseDma;
+    config.scaleX = scaleX;
+    config.scaleY = scaleY;
+    config.mainScreenRect = rect;
 #ifdef FOLD_ABILITY_ENABLE
     if (FoldScreenStateInternel::IsSuperFoldDisplayDevice() &&
         SuperFoldPolicy::GetInstance().IsNeedSetSnapshotRect(displayId)) {
@@ -7747,7 +7755,17 @@ std::shared_ptr<Media::PixelMap> ScreenSessionManager::GetDisplaySnapshot(Displa
     if ((Permission::IsSystemCalling() && (Permission::CheckCallingPermission(SCREEN_CAPTURE_PERMISSION) ||
         Permission::CheckCallingPermission(CUSTOM_SCREEN_RECORDING_PERMISSION))) || SessionPermission::IsShellCall()) {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "ssm:GetDisplaySnapshot(%" PRIu64")", displayId);
-        auto res = GetScreenSnapshot(displayId, isUseDma, isCaptureFullOfScreen);
+        Drawing::Rect rect = { static_cast<float>(option.left_),
+                               static_cast<float>(option.top_),
+                               static_cast<float>(option.left_ + option.width_),
+                               static_cast<float>(option.top_ + option.height_) };
+        auto res = GetScreenSnapshot(option.displayId_,
+                                     true,
+                                     option.isCaptureFullOfScreen_,
+                                     option.surfaceNodesList_,
+                                     option.scaleX_,
+                                     option.scaleY_,
+                                     rect);
         if (res != nullptr) {
             NotifyScreenshot(displayId);
             if (SessionPermission::IsBetaVersion()) {
