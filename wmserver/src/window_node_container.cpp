@@ -1441,6 +1441,7 @@ void WindowNodeContainer::NotifyIfKeyboardRegionChanged(const sptr<WindowNode>& 
         }
         if (callingWindow->GetWindowType() == WindowType::WINDOW_TYPE_DESKTOP) {
             avoidAreas = {};
+            WLOGFI("desktop window do not need avoid area info");
         }
         if (isAnimateTransactionEnabled_) {
             auto rsTransaction = RSSyncTransactionAdapter::GetRSTransaction(node->GetRSUIContext());
