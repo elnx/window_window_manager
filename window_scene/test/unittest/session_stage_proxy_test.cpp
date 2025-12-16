@@ -1285,6 +1285,7 @@ HWTEST_F(SessionStageProxyTest, UpdateIsShowDecorInFreeMultiWindow, TestSize.Lev
 }
 
 /**
+<<<<<<< HEAD
  * @tc.name: NotifyAppForceLandscapeConfigEnableUpdated
  * @tc.desc: test function : NotifyAppForceLandscapeConfigEnableUpdated
  * @tc.type: FUNC
@@ -1322,6 +1323,33 @@ HWTEST_F(SessionStageProxyTest, NotifyAppForceLandscapeConfigEnableUpdated02, Te
     ASSERT_EQ(WSError::WS_ERROR_IPC_FAILED, res);
 }
 
+/**
+ * @tc.name: UpdateBrightness
+ * @tc.desc: Test UpdateBrightness
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStageProxyTest, UpdateBrightness, TestSize.Level1)
+{
+    ASSERT_TRUE(sessionStage_ != nullptr);
+    float brightness = 1.0f;
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, sessionStage_->UpdateBrightness(brightness));
+
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(false);
+
+    EXPECT_EQ(WSError::WS_OK, sessionStage_->UpdateBrightness(brightness));
+    sptr<SessionStageProxy> sProxy = sptr<SessionStageProxy>::MakeSptr(nullptr);
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, sProxy->UpdateBrightness(brightness));
+
+    auto remoteMocker = sptr<MockIRemoteObject>::MakeSptr();
+    remoteMocker->sendRequestResult_ = 1;
+    sptr<SessionStageProxy> sessionStage = sptr<SessionStageProxy>::MakeSptr(remoteMocker);
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, sessionStage->UpdateBrightness(brightness));
+
+    MockMessageParcel::SetWriteFloatErrorFlag(true);
+    ASSERT_EQ(WSError::WS_ERROR_IPC_FAILED, sessionStage_->UpdateBrightness(brightness));
+    MockMessageParcel::ClearAllErrorFlag();
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS
