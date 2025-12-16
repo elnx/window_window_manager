@@ -254,7 +254,11 @@ public:
      * @param missionIds mission ids.
      * @return DM_OK means add success, others means add failed.
      */
+<<<<<<< HEAD
     DMError AddVirtualScreenWhiteList(ScreenId screenId, const std::vector<uint64_t>& missionIds);
+=======
+    DMError AddVirtualScreenWhiteList(ScreenId screenId, const std::vector<uint_64_t>& missionIds);
+>>>>>>> a75ae6b17834d4247fd53c288bb7c28b73758c39
 
     /**
      * @brief Remove virtual screen whitelist.
@@ -263,7 +267,11 @@ public:
      * @param missionIds mission ids.
      * @return DM_OK means remove success, others means remove failed.
      */
+<<<<<<< HEAD
     DMError RemoveVirtualScreenWhiteList(ScreenId screenId, const std::vector<uint64_t>& missionIds);
+=======
+    DMError RemoveVirtualScreenWhiteList(ScreenId screenId, const std::vector<uint_64_t>& missionIds);
+>>>>>>> a75ae6b17834d4247fd53c288bb7c28b73758c39
 
     /**
      * @brief Create virtual screen.
