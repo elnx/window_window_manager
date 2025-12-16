@@ -661,6 +661,12 @@ struct CaptureOption {
     bool isCaptureFullOfScreen_ = false;
     std::vector<NodeId> surfaceNodesList_ = {}; // exclude surfacenodes in screenshot
     std::vector<NodeId> blackWindowIdList_ = {};
+    float scaleX_ = 1.0f;
+    float scaleY_ = 1.0f;
+    int32_t left_ = 0;
+    int32_t top_ = 0;
+    int32_t width_ = 0;
+    int32_t height_ = 0;
 };
 
 struct ExpandOption {
