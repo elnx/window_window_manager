@@ -1659,6 +1659,12 @@ void ScreenSessionManagerStub::ProcGetDisplaySnapshotWithOption(MessageParcel& d
         return;
     }
     option.isCaptureFullOfScreen_ = static_cast<bool>(data.ReadBool());
+    option.scaleX_ = static_cast<float>(data.ReadFloat());
+    option.scaleY_ = static_cast<float>(data.ReadFloat());
+    option.rect.posX_ = static_cast<int32_t>(data.ReadInt32());
+    option.rect.posY_ = static_cast<int32_t>(data.ReadInt32());
+    option.rect.width_ = static_cast<uint32_t>(data.ReadUint32());
+    option.rect.height_ = static_cast<uint32_t>(data.ReadUint32());
     DmErrorCode errCode = DmErrorCode::DM_OK;
     std::shared_ptr<Media::PixelMap> capture = GetDisplaySnapshotWithOption(option, &errCode);
     reply.WriteParcelable(capture == nullptr ? nullptr : capture.get());
