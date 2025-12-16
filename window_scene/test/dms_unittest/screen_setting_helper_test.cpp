@@ -128,7 +128,7 @@ namespace {
         };
         ScreenSettingHelper::castObserver_ = new SettingObserver;
         ScreenSettingHelper::RegisterSettingCastObserver(func);
-        ASSERT_NE(ScreenSettingHelper::castObserver_, nullptr);
+        EXPECT_FALSE(ScreenSettingHelper::brightnessObserver_ == nullptr);
     }
 
     /**
