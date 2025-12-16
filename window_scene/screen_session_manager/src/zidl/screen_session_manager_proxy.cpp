@@ -4563,6 +4563,12 @@ std::shared_ptr<Media::PixelMap> ScreenSessionManagerProxy::GetDisplaySnapshotWi
         TLOGE(WmsLogTag::DMS, "Write displayId or isNeedNotify or isNeedPointer failed");
         return nullptr;
     }
+    if (!data.WriteFloat(captureOption.scaleX_) || !data.WriteFloat(captureOption.scaleY_) ||
+        !data.WriteFloat(captureOption.rect.posX_) || !data.WriteFloat(captureOption.rect.posY_) ||
+        !data.WriteFloat(captureOption.rect.width_) || !data.WriteFloat(captureOption.rect.height_)) {
+        TLOGE(WmsLogTag::DMS, "Write scale or rect failed");
+        return nullptr;   
+    }
     if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_GET_DISPLAY_SNAPSHOT_WITH_OPTION),
         data, reply, option) != ERR_NONE) {
         TLOGW(WmsLogTag::DMS, "SendRequest failed");

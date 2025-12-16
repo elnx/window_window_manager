@@ -36,6 +36,7 @@ const static uint32_t SCB_GET_DISPLAY_INTERVAL_US = 5000;
 const static uint32_t APP_GET_DISPLAY_INTERVAL_US = 25000;
 const static float INVALID_DEFAULT_DENSITY = 1.0f;
 const static uint32_t PIXMAP_VECTOR_SIZE = 2;
+const static float DEFAULT_SNAPSHOT_SCALE = 1.0f;
 std::atomic<bool> g_dmIsDestroyed = false;
 std::mutex snapBypickerMutex;
 
@@ -2649,39 +2650,58 @@ std::shared_ptr<Media::PixelMap> DisplayManager::GetScreenshotWithOption(const C
     return screenShot;
 }
 
+std::pair<float, float> CalculateScale(int32_t targetWidth, int32_t targetHeight, int32_t srcWidth, int32_t srcHeight)
+{
+    if (srcWidth <= 0 || srcHeight <= 0) {
+        return{ DEFAULT_SNAPSHOT_SCALE,DEFAULT_SNAPSHOT_SCALE };
+    }
+    return
+    {
+        static_cast<float>(targetWidth) / static_cast<float>(srcWidth),
+        static_cast<float>(targetHeight) / static_cast<float>(srcHeight)
+    };
+}
+
 std::shared_ptr<Media::PixelMap> DisplayManager::GetScreenshotWithOption(const CaptureOption& captureOption,
     const Media::Rect &rect, const Media::Size &size, int rotation, DmErrorCode* errorCode)
 {
-    std::shared_ptr<Media::PixelMap> screenShot = GetScreenshotWithOption(captureOption, errorCode);
-    if (screenShot == nullptr) {
-        TLOGE(WmsLogTag::DMS, "set snapshot with option failed!");
+    if (captureOption.displayId_ == DISPLAY_ID_INVALID) {
+        TLOGE(WmsLogTag::DMS, "displayId invalid!");
+        return nullptr;
+    }
+    sptr<DisplayInfo> displayInfo =
+        SingletonContainer::Get<DisplayManagerAdapter>().GetDisplayInfo(captureOption.displayId_);
+    if (displayInfo == nullptr) {
+        TLOGW(WmsLogTag::DMS, "display null id : %{public}" PRIu64 " ", captureOption.displayId_);
         return nullptr;
     }
     // check parameters
-    int32_t oriHeight = screenShot->GetHeight();
-    int32_t oriWidth = screenShot->GetWidth();
+    int32_t oriHeight = displayInfo->GetHeight();
+    int32_t oriWidth = displayInfo->GetWidth();
     if (!pImpl_->CheckRectValid(rect, oriHeight, oriWidth)) {
         TLOGE(WmsLogTag::DMS, "rect invalid! left %{public}d, top %{public}d, w %{public}d, h %{public}d",
             rect.left, rect.top, rect.width, rect.height);
         return nullptr;
     }
     if (!pImpl_->CheckSizeValid(size, oriHeight, oriWidth)) {
-        TLOGE(WmsLogTag::DMS, "size invalid! w %{public}d, h %{public}d", rect.width, rect.height);
+        TLOGE(WmsLogTag::DMS, "size invalid! w %{public}d, h %{public}d", size.width, size.height);
         return nullptr;
     }
-    // create crop dest pixelmap
-    Media::InitializationOptions opt;
-    opt.size.width = size.width;
-    opt.size.height = size.height;
-    opt.scaleMode = Media::ScaleMode::FIT_TARGET_SIZE;
-    opt.editable = false;
-    auto pixelMap = Media::PixelMap::Create(*screenShot, rect, opt);
-    if (pixelMap == nullptr) {
-        TLOGE(WmsLogTag::DMS, "Media::PixelMap::Create failed!");
-        return nullptr;
+    CaptureOption& captureOptionTmp = const_cast<CaptureOption&>(captureOption);
+    captureOptionTmp.rect.posX_ = rect.left;
+    captureOptionTmp.rect.posY_ = rect.top;
+    captureOptionTmp.rect.width_ = rect.width;
+    captureOptionTmp.rect.height_ = rect.height;
+    auto [scaleX, scaleY] = (rect.width > 0 && rect.height > 0)
+                                ? CalculateScale(size.width, size.height, rect.width, rect.height)
+                                : CalculateScale(size.width, size.height, oriWidth, oriHeight);
+    captureOptionTmp.scaleX_ = scaleX;
+    captureOptionTmp.scaleY_ = scaleY;
+    std::shared_ptr<Media::PixelMap> screenShot = GetScreenshotWithOption(captureOption, errorCode);
+    if (screenShot == nullptr) {
+        TLOGE(WmsLogTag::DMS, "set snapshot with option failed!");
     }
-    std::shared_ptr<Media::PixelMap> dstScreenshot(pixelMap.release());
-    return dstScreenshot;
+    return screenShot;
 }
 
 std::vector<std::shared_ptr<Media::PixelMap>> DisplayManager::GetScreenHDRshotWithOption(
