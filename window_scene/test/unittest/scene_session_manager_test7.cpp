@@ -2492,7 +2492,460 @@ HWTEST_F(SceneSessionManagerTest7, GetJsonProfile02, TestSize.Level1)
     ssm_->bundleMgr_ = originalBundleMgr;
 }
 
->>>>>>> 901fc7bca3 (add TDDS)
+/**
+ * @tc.name: SetAppForceLandscapeConfig05
+ * @tc.desc: SetAppForceLandscapeConfig with preConfig.mode_ == FORCE_SPLIT_MODE to trigger notification
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, SetAppForceLandscapeConfig05, TestSize.Level1)
+{
+    std::string bundleName = "SetAppForceLandscapeConfig05";
+    AppForceLandscapeConfig preConfig;
+    preConfig.mode_ = 5; // FORCE_SPLIT_MODE
+    preConfig.supportSplit_ = 5;
+    ssm_->appForceLandscapeMap_[bundleName] = preConfig;
+
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = bundleName;
+    sessionInfo.abilityName_ = "TestAbility";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession));
+
+    AppForceLandscapeConfig config;
+    config.mode_ = 5; // FORCE_SPLIT_MODE
+    config.supportSplit_ = 5;
+
+    WSError result = ssm_->SetAppForceLandscapeConfig(bundleName, config);
+    EXPECT_EQ(result, WSError::WS_OK);
+}
+
+/**
+ * @tc.name: SetAppForceLandscapeConfig06
+ * @tc.desc: SetAppForceLandscapeConfig with config.mode_ == FORCE_SPLIT_MODE to trigger notification
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, SetAppForceLandscapeConfig06, TestSize.Level1)
+{
+    std::string bundleName = "SetAppForceLandscapeConfig06";
+    AppForceLandscapeConfig preConfig;
+    preConfig.mode_ = 0;
+    ssm_->appForceLandscapeMap_[bundleName] = preConfig;
+
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = bundleName;
+    sessionInfo.abilityName_ = "TestAbility";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    ssm_->sceneSessionMap_.insert(std::make_pair(2, sceneSession));
+
+    AppForceLandscapeConfig config;
+    config.mode_ = 5; // FORCE_SPLIT_MODE
+    config.supportSplit_ = 5;
+
+    WSError result = ssm_->SetAppForceLandscapeConfig(bundleName, config);
+    EXPECT_EQ(result, WSError::WS_OK);
+}
+
+/**
+ * @tc.name: SetAppForceLandscapeConfig07
+ * @tc.desc: SetAppForceLandscapeConfig with preConfig.mode_ == NAV_FORCE_SPLIT_MODE to trigger notification
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, SetAppForceLandscapeConfig07, TestSize.Level1)
+{
+    std::string bundleName = "SetAppForceLandscapeConfig07";
+    AppForceLandscapeConfig preConfig;
+    preConfig.mode_ = 6; // NAV_FORCE_SPLIT_MODE
+    preConfig.supportSplit_ = 5;
+    ssm_->appForceLandscapeMap_[bundleName] = preConfig;
+
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = bundleName;
+    sessionInfo.abilityName_ = "TestAbility";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    ssm_->sceneSessionMap_.insert(std::make_pair(3, sceneSession));
+
+    AppForceLandscapeConfig config;
+    config.mode_ = 0;
+    config.supportSplit_ = -1;
+
+    WSError result = ssm_->SetAppForceLandscapeConfig(bundleName, config);
+    EXPECT_EQ(result, WSError::WS_OK);
+}
+
+/**
+ * @tc.name: SetAppForceLandscapeConfig08
+ * @tc.desc: SetAppForceLandscapeConfig with config.mode_ == NAV_FORCE_SPLIT_MODE to trigger notification
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, SetAppForceLandscapeConfig08, TestSize.Level1)
+{
+    std::string bundleName = "SetAppForceLandscapeConfig08";
+    AppForceLandscapeConfig preConfig;
+    preConfig.mode_ = 0;
+    ssm_->appForceLandscapeMap_[bundleName] = preConfig;
+
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = bundleName;
+    sessionInfo.abilityName_ = "TestAbility";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    ssm_->sceneSessionMap_.insert(std::make_pair(4, sceneSession));
+
+    AppForceLandscapeConfig config;
+    config.mode_ = 6; // NAV_FORCE_SPLIT_MODE
+    config.supportSplit_ = 5;
+
+    WSError result = ssm_->SetAppForceLandscapeConfig(bundleName, config);
+    EXPECT_EQ(result, WSError::WS_OK);
+}
+
+/**
+ * @tc.name: SetAppForceLandscapeConfig09
+ * @tc.desc: SetAppForceLandscapeConfig without triggering notification (mode not FORCE_SPLIT_MODE or NAV_FORCE_SPLIT_MODE)
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, SetAppForceLandscapeConfig09, TestSize.Level1)
+{
+    std::string bundleName = "SetAppForceLandscapeConfig09";
+    AppForceLandscapeConfig preConfig;
+    preConfig.mode_ = 0;
+    ssm_->appForceLandscapeMap_[bundleName] = preConfig;
+
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = bundleName;
+    sessionInfo.abilityName_ = "TestAbility";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    ssm_->sceneSessionMap_.insert(std::make_pair(5, sceneSession));
+
+    AppForceLandscapeConfig config;
+    config.mode_ = 1;
+    config.supportSplit_ = -1;
+
+    WSError result = ssm_->SetAppForceLandscapeConfig(bundleName, config);
+    EXPECT_EQ(result, WSError::WS_OK);
+}
+
+/**
+ * @tc.name: SetAppForceLandscapeConfig10
+ * @tc.desc: SetAppForceLandscapeConfig with config not exist in map (count == 0 branch)
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, SetAppForceLandscapeConfig10, TestSize.Level1)
+{
+    std::string bundleName = "SetAppForceLandscapeConfig10";
+    // Ensure bundleName is not in map
+    ssm_->appForceLandscapeMap_.clear();
+
+    AppForceLandscapeConfig config;
+    config.mode_ = 5; // FORCE_SPLIT_MODE
+    config.supportSplit_ = 5;
+
+    WSError result = ssm_->SetAppForceLandscapeConfig(bundleName, config);
+    EXPECT_EQ(result, WSError::WS_OK);
+    EXPECT_EQ(ssm_->appForceLandscapeMap_[bundleName].mode_, 5);
+}
+
+/**
+ * @tc.name: GetAppForceLandscapeConfig01
+ * @tc.desc: GetAppForceLandscapeConfig with config exists in map
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, GetAppForceLandscapeConfig01, TestSize.Level1)
+{
+    std::string bundleName = "GetAppForceLandscapeConfig01";
+    AppForceLandscapeConfig config;
+    config.mode_ = 5;
+    config.supportSplit_ = 5;
+    config.ignoreOrientation_ = true;
+    ssm_->appForceLandscapeMap_[bundleName] = config;
+
+    AppForceLandscapeConfig result = ssm_->GetAppForceLandscapeConfig(bundleName);
+    EXPECT_EQ(result.mode_, 5);
+    EXPECT_EQ(result.supportSplit_, 5);
+    EXPECT_EQ(result.ignoreOrientation_, true);
+}
+
+/**
+ * @tc.name: GetAppForceLandscapeConfig02
+ * @tc.desc: GetAppForceLandscapeConfig with empty map
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, GetAppForceLandscapeConfig02, TestSize.Level1)
+{
+    std::string bundleName = "GetAppForceLandscapeConfig02";
+    ssm_->appForceLandscapeMap_.clear();
+
+    AppForceLandscapeConfig result = ssm_->GetAppForceLandscapeConfig(bundleName);
+    EXPECT_EQ(result.mode_, 0);
+    EXPECT_EQ(result.supportSplit_, -1);
+}
+
+/**
+ * @tc.name: GetAppForceLandscapeConfig03
+ * @tc.desc: GetAppForceLandscapeConfig with bundleName not in map
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, GetAppForceLandscapeConfig03, TestSize.Level1)
+{
+    std::string bundleName = "GetAppForceLandscapeConfig03";
+    std::string otherBundleName = "other.bundle";
+    AppForceLandscapeConfig config;
+    config.mode_ = 5;
+    ssm_->appForceLandscapeMap_[otherBundleName] = config;
+
+    AppForceLandscapeConfig result = ssm_->GetAppForceLandscapeConfig(bundleName);
+    EXPECT_EQ(result.mode_, 0);
+    EXPECT_EQ(result.supportSplit_, -1);
+}
+
+/**
+ * @tc.name: SetAppForceLandscapeConfigEnable03
+ * @tc.desc: SetAppForceLandscapeConfigEnable with config exists in map
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, SetAppForceLandscapeConfigEnable03, TestSize.Level1)
+{
+    std::string bundleName = "SetAppForceLandscapeConfigEnable03";
+    AppForceLandscapeConfig config;
+    config.mode_ = 5;
+    config.configEnable_ = false;
+    ssm_->appForceLandscapeMap_[bundleName] = config;
+
+    bool enableForceSplit = true;
+    WSError result = ssm_->SetAppForceLandscapeConfigEnable(bundleName, enableForceSplit);
+    EXPECT_EQ(result, WSError::WS_OK);
+    EXPECT_EQ(ssm_->appForceLandscapeMap_[bundleName].configEnable_, true);
+}
+
+/**
+ * @tc.name: SetAppForceLandscapeConfigEnable04
+ * @tc.desc: SetAppForceLandscapeConfigEnable with MainWindow session to trigger notification
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, SetAppForceLandscapeConfigEnable04, TestSize.Level1)
+{
+    std::string bundleName = "SetAppForceLandscapeConfigEnable04";
+    AppForceLandscapeConfig config;
+    config.mode_ = 5;
+    config.configEnable_ = false;
+    ssm_->appForceLandscapeMap_[bundleName] = config;
+
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = bundleName;
+    sessionInfo.abilityName_ = "TestAbility";
+    sessionInfo.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    ssm_->sceneSessionMap_.insert(std::make_pair(6, sceneSession));
+
+    bool enableForceSplit = true;
+    WSError result = ssm_->SetAppForceLandscapeConfigEnable(bundleName, enableForceSplit);
+    EXPECT_EQ(result, WSError::WS_OK);
+}
+
+/**
+ * @tc.name: SetAppForceLandscapeConfigEnable05
+ * @tc.desc: SetAppForceLandscapeConfigEnable with non-MainWindow session (should not trigger notification)
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, SetAppForceLandscapeConfigEnable05, TestSize.Level1)
+{
+    std::string bundleName = "SetAppForceLandscapeConfigEnable05";
+    AppForceLandscapeConfig config;
+    config.mode_ = 5;
+    ssm_->appForceLandscapeMap_[bundleName] = config;
+
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = bundleName;
+    sessionInfo.abilityName_ = "TestAbility";
+    sessionInfo.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    ssm_->sceneSessionMap_.insert(std::make_pair(7, sceneSession));
+
+    bool enableForceSplit = false;
+    WSError result = ssm_->SetAppForceLandscapeConfigEnable(bundleName, enableForceSplit);
+    EXPECT_EQ(result, WSError::WS_OK);
+}
+
+/**
+ * @tc.name: SetAppForceLandscapeConfigEnable06
+ * @tc.desc: SetAppForceLandscapeConfigEnable with session bundleName mismatch (should not trigger notification)
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, SetAppForceLandscapeConfigEnable06, TestSize.Level1)
+{
+    std::string bundleName = "SetAppForceLandscapeConfigEnable06";
+    AppForceLandscapeConfig config;
+    config.mode_ = 5;
+    ssm_->appForceLandscapeMap_[bundleName] = config;
+
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "different.bundle";
+    sessionInfo.abilityName_ = "TestAbility";
+    sessionInfo.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    ssm_->sceneSessionMap_.insert(std::make_pair(8, sceneSession));
+
+    bool enableForceSplit = true;
+    WSError result = ssm_->SetAppForceLandscapeConfigEnable(bundleName, enableForceSplit);
+    EXPECT_EQ(result, WSError::WS_OK);
+}
+
+/**
+ * @tc.name: GetAppForceLandscapeConfigEnable02
+ * @tc.desc: GetAppForceLandscapeConfigEnable with config exists and configEnable_ is true
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, GetAppForceLandscapeConfigEnable02, TestSize.Level1)
+{
+    std::string bundleName = "GetAppForceLandscapeConfigEnable02";
+    AppForceLandscapeConfig config;
+    config.mode_ = 5;
+    config.configEnable_ = true;
+    ssm_->appForceLandscapeMap_[bundleName] = config;
+
+    bool result = ssm_->GetAppForceLandscapeConfigEnable(bundleName);
+    EXPECT_TRUE(result);
+}
+
+/**
+ * @tc.name: GetAppForceLandscapeConfigEnable03
+ * @tc.desc: GetAppForceLandscapeConfigEnable with config exists and configEnable_ is false
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, GetAppForceLandscapeConfigEnable03, TestSize.Level1)
+{
+    std::string bundleName = "GetAppForceLandscapeConfigEnable03";
+    AppForceLandscapeConfig config;
+    config.mode_ = 5;
+    config.configEnable_ = false;
+    ssm_->appForceLandscapeMap_[bundleName] = config;
+
+    bool result = ssm_->GetAppForceLandscapeConfigEnable(bundleName);
+    EXPECT_FALSE(result);
+}
+
+/**
+ * @tc.name: GetAppForceLandscapeConfigEnable04
+ * @tc.desc: GetAppForceLandscapeConfigEnable with empty map
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, GetAppForceLandscapeConfigEnable04, TestSize.Level1)
+{
+    std::string bundleName = "GetAppForceLandscapeConfigEnable04";
+    ssm_->appForceLandscapeMap_.clear();
+
+    bool result = ssm_->GetAppForceLandscapeConfigEnable(bundleName);
+    EXPECT_FALSE(result);
+}
+
+/**
+ * @tc.name: GetAppForceLandscapeConfigEnable05
+ * @tc.desc: GetAppForceLandscapeConfigEnable with bundleName not in map
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, GetAppForceLandscapeConfigEnable05, TestSize.Level1)
+{
+    std::string bundleName = "GetAppForceLandscapeConfigEnable05";
+    std::string otherBundleName = "other.bundle";
+    AppForceLandscapeConfig config;
+    config.configEnable_ = true;
+    ssm_->appForceLandscapeMap_[otherBundleName] = config;
+
+    bool result = ssm_->GetAppForceLandscapeConfigEnable(bundleName);
+    EXPECT_FALSE(result);
+}
+
+/**
+ * @tc.name: GetAllJsonProfile02
+ * @tc.desc: GetAllJsonProfile with empty jsonProfileInfos
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, GetAllJsonProfile02, TestSize.Level1)
+{
+    AppExecFwk::ProfileType profileType = AppExecFwk::ProfileType::JSON_PROFILE_TYPE_APP;
+    int32_t userId = 100;
+    std::vector<AppExecFwk::JsonProfileInfo> jsonProfileInfos;
+    
+    sptr<IBundleMgrMocker> bundleMgrMocker = sptr<IBundleMgrMocker>::MakeSptr();
+    std::vector<AppExecFwk::JsonProfileInfo> emptyProfiles;
+    EXPECT_CALL(*bundleMgrMocker, GetAllJsonProfile(_, _, _))
+        .WillOnce(DoAll(SetArgReferee<2>(emptyProfiles), Return(false)));
+    sptr<AppExecFwk::IBundleMgr> originalBundleMgr = ssm_->bundleMgr_;
+    ssm_->bundleMgr_ = bundleMgrMocker;
+    
+    WMError result = ssm_->GetAllJsonProfile(profileType, userId, jsonProfileInfos);
+    EXPECT_EQ(result, WMError::WM_OK);
+    EXPECT_EQ(jsonProfileInfos.size(), 0);
+    
+    ssm_->bundleMgr_ = originalBundleMgr;
+}
+
+/**
+ * @tc.name: GetAllJsonProfile03
+ * @tc.desc: GetAllJsonProfile with multiple JsonProfileInfo items
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, GetAllJsonProfile03, TestSize.Level1)
+{
+    AppExecFwk::ProfileType profileType = AppExecFwk::ProfileType::JSON_PROFILE_TYPE_APP;
+    int32_t userId = 100;
+    std::vector<AppExecFwk::JsonProfileInfo> jsonProfileInfos;
+    
+    sptr<IBundleMgrMocker> bundleMgrMocker = sptr<IBundleMgrMocker>::MakeSptr();
+    AppExecFwk::JsonProfileInfo profileInfo1;
+    profileInfo1.bundleName = "test.bundle1";
+    profileInfo1.moduleName = "test.module1";
+    AppExecFwk::JsonProfileInfo profileInfo2;
+    profileInfo2.bundleName = "test.bundle2";
+    profileInfo2.moduleName = "test.module2";
+    std::vector<AppExecFwk::JsonProfileInfo> mockProfiles = { profileInfo1, profileInfo2 };
+    EXPECT_CALL(*bundleMgrMocker, GetAllJsonProfile(_, _, _))
+        .WillOnce(DoAll(SetArgReferee<2>(mockProfiles), Return(false)));
+    sptr<AppExecFwk::IBundleMgr> originalBundleMgr = ssm_->bundleMgr_;
+    ssm_->bundleMgr_ = bundleMgrMocker;
+    
+    WMError result = ssm_->GetAllJsonProfile(profileType, userId, jsonProfileInfos);
+    EXPECT_EQ(result, WMError::WM_OK);
+    EXPECT_EQ(jsonProfileInfos.size(), 2);
+    EXPECT_EQ(jsonProfileInfos[0].bundleName, "test.bundle1");
+    EXPECT_EQ(jsonProfileInfos[1].bundleName, "test.bundle2");
+    
+    ssm_->bundleMgr_ = originalBundleMgr;
+}
+
+/**
+ * @tc.name: GetJsonProfile03
+ * @tc.desc: GetJsonProfile with empty moduleName
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, GetJsonProfile03, TestSize.Level1)
+{
+    AppExecFwk::ProfileType profileType = AppExecFwk::ProfileType::JSON_PROFILE_TYPE_APP;
+    std::string bundleName = "test.bundle";
+    std::string moduleName = "";
+    int32_t userId = 100;
+    std::string profileInfo;
+    
+    sptr<IBundleMgrMocker> bundleMgrMocker = sptr<IBundleMgrMocker>::MakeSptr();
+    std::string mockProfileInfo = "{\"test\": \"data\"}";
+    EXPECT_CALL(*bundleMgrMocker, GetJsonProfile(_, _, _, _, _))
+        .WillOnce(DoAll(SetArgReferee<3>(mockProfileInfo), Return(false)));
+    sptr<AppExecFwk::IBundleMgr> originalBundleMgr = ssm_->bundleMgr_;
+    ssm_->bundleMgr_ = bundleMgrMocker;
+    
+    WMError result = ssm_->GetJsonProfile(profileType, bundleName, moduleName, userId, profileInfo);
+    EXPECT_EQ(result, WMError::WM_OK);
+    EXPECT_EQ(profileInfo, mockProfileInfo);
+    
+    ssm_->bundleMgr_ = originalBundleMgr;
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS

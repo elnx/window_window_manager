@@ -659,15 +659,15 @@ WMError MainSession::GetAppForceLandscapeConfigEnable(bool& enableForceSplit)
     return WMError::WM_OK;
 }
 
-WMError MainSession::NotifyAppForceLandscapeConfigEnableUpdated()
+WSError MainSession::NotifyAppForceLandscapeConfigEnableUpdated()
 {
     if (!sessionStage_) {
-        return WMError::WM_ERROR_NULLPTR;
+        return WSError::WS_ERROR_NULLPTR;
     }
     return sessionStage_->NotifyAppForceLandscapeConfigEnableUpdated();
 }
 
-void MainSession::RegisterForceSplitEnableListener(NotifyForceSplitEnableFunc& func)
+void MainSession::RegisterForceSplitEnableListener(NotifyForceSplitEnableFunc&& func)
 {
     forceSplitEnableFunc_ = std::move(func);
 }
