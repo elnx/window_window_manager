@@ -98,6 +98,12 @@ napi_value JsWindowManager::MinimizeAll(napi_env env, napi_callback_info info)
     return nullptr;
 }
 
+napi_value JsWindowManager::MinimizeAllWithExclusion(napi_env env, napi_callback_info info)
+{
+    WLOGI("mock: MinimizeAllWithExclusion");
+    return nullptr;
+}
+
 napi_value JsWindowManager::ToggleShownStateForAllAppWindows(napi_env env, napi_callback_info info)
 {
     WLOGI("mock: ToggleShownStateForAllAppWindows");
