@@ -256,6 +256,7 @@ public:
      */
     DMError AddVirtualScreenWhiteList(ScreenId screenId, const std::vector<uint64_t>& missionIds);
 
+
     /**
      * @brief Remove virtual screen whitelist.
      *
