@@ -179,7 +179,7 @@ HWTEST_F(ScreenManagerTest, MakeExpand_002, TestSize.Level1)
     std::vector<ExpandOption> options = {};
     ScreenId expansionId = SCREEN_ID_INVALID;
     ScreenManager::GetInstance().MakeExpand(options, expansionId);
-    ASSERT_TRUE(g_logMsg.find("make expand  failed") == std::string::npos);
+    ASSERT_TRUE(g_logMsg.find("make expand failed") != std::string::npos);
 }
 
 /**
