@@ -1285,6 +1285,45 @@ HWTEST_F(SessionStageProxyTest, UpdateIsShowDecorInFreeMultiWindow, TestSize.Lev
 }
 
 /**
+<<<<<<< HEAD
+ * @tc.name: NotifyAppForceLandscapeConfigEnableUpdated
+ * @tc.desc: test function : NotifyAppForceLandscapeConfigEnableUpdated
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStageProxyTest, NotifyAppForceLandscapeConfigEnableUpdated, TestSize.Level1)
+{
+    ASSERT_TRUE((sessionStage_ != nullptr));
+    WSError res = sessionStage_->NotifyAppForceLandscapeConfigEnableUpdated();
+    EXPECT_EQ(WSError::WS_OK, res);
+}
+
+/**
+ * @tc.name: NotifyAppForceLandscapeConfigEnableUpdated01
+ * @tc.desc: NotifyAppForceLandscapeConfigEnableUpdated_ShouldReturnIpcFailed_WhenWriteInterfaceTokenFails
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStageProxyTest, NotifyAppForceLandscapeConfigEnableUpdated01, TestSize.Level1)
+{
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+    ASSERT_TRUE((sessionStage_ != nullptr));
+    WSError res = sessionStage_->NotifyAppForceLandscapeConfigEnableUpdated();
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, res);
+    MockMessageParcel::ClearAllErrorFlag();
+}
+
+/**
+ * @tc.name: NotifyAppForceLandscapeConfigEnableUpdated02
+ * @tc.desc: NotifyAppForceLandscapeConfigEnableUpdated_ShouldReturnIpcFailed_WhenSessionStageIsNull
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStageProxyTest, NotifyAppForceLandscapeConfigEnableUpdated02, TestSize.Level1)
+{
+    sptr<SessionStageProxy> sessionStage = sptr<SessionStageProxy>::MakeSptr(nullptr);
+    WSError res = sessionStage->NotifyAppForceLandscapeConfigEnableUpdated();
+    ASSERT_EQ(WSError::WS_ERROR_IPC_FAILED, res);
+}
+
+/**
  * @tc.name: UpdateBrightness
  * @tc.desc: Test UpdateBrightness
  * @tc.type: FUNC

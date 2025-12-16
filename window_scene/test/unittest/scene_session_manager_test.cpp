@@ -2291,6 +2291,147 @@ HWTEST_F(SceneSessionManagerTest, NotifySupportRotationRegistered, TestSize.Leve
     ret = ssm_->NotifySupportRotationRegistered();
     EXPECT_EQ(ret, WMError::WM_OK);
 }
-} // namespace
+
+/**
+ * @tc.name: SetAppForceLandscapeConfig
+ * @tc.desc: SetAppForceLandscapeConfig
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest, SetAppForceLandscapeConfig, TestSize.Level1)
+{
+    std::string bundleName = "SetAppForceLandscapeConfig";
+    AppForceLandscapeConfig config = { 5, 5, true, "", "", "", false, false, false, false };
+    WSError result = ssm_->SetAppForceLandscapeConfig(bundleName, config);
+    ASSERT_EQ(result, WSError::WS_OK);
+}
+
+/**
+ * @tc.name: SetAppForceLandscapeConfig01
+ * @tc.desc: SetAppForceLandscapeConfig
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest, SetAppForceLandscapeConfig01, TestSize.Level1)
+{
+    std::string bundleName = "";
+    AppForceLandscapeConfig config;
+    WSError result = ssm_->SetAppForceLandscapeConfig(bundleName, config);
+    EXPECT_EQ(result, WSError::WS_ERROR_NULLPTR);
+}
+
+/**
+ * @tc.name: SetAppForceLandscapeConfig02
+ * @tc.desc: SetAppForceLandscapeConfig
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest, SetAppForceLandscapeConfig02, TestSize.Level1)
+{
+    std::string bundleName = "com.example.app";
+    AppForceLandscapeConfig config;
+    config.mode_ = 5;
+    config.supportSplit_ = 5;
+    WSError result = ssm_->SetAppForceLandscapeConfig(bundleName, config);
+    EXPECT_EQ(result, WSError::WS_OK);
+    EXPECT_EQ(ssm_->appForceLandscapeMap_[bundleName].mode_, 5);
+    EXPECT_EQ(ssm_->appForceLandscapeMap_[bundleName].supportSplit_, 5);
+}
+
+/**
+ * @tc.name: SetAppForceLandscapeConfig03
+ * @tc.desc: SetAppForceLandscapeConfig
+ * @tc.type: FUNC
+ */
+ HWTEST_F(SceneSessionManagerTest, SetAppForceLandscapeConfig03, TestSize.Level1)
+ {
+     std::string bundleName = "com.example.app";
+     AppForceLandscapeConfig preConfig;
+     preConfig.mode_ = 0;
+     preConfig.supportSplit_ = -1;
+     ssm_->appForceLandscapeMap_[bundleName] = preConfig;
+     AppForceLandscapeConfig config;
+     config.mode_ = 5;
+     config.supportSplit_ = 5;
+
+     WSError result = ssm_->SetAppForceLandscapeConfig(bundleName, config);
+     EXPECT_EQ(result, WSError::WS_OK);
+     EXPECT_EQ(ssm_->appForceLandscapeMap_[bundleName].mode_, 5);
+     EXPECT_EQ(ssm_->appForceLandscapeMap_[bundleName].supportSplit_, 5);
+ }
+
+/**
+ * @tc.name: GetAppForceLandscapeConfig
+ * @tc.desc: GetAppForceLandscapeConfig
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest, GetAppForceLandscapeConfig, TestSize.Level1)
+{
+    std::string bundleName = "GetAppForceLandscapeConfig";
+    AppForceLandscapeConfig config = ssm_->GetAppForceLandscapeConfig(bundleName);
+    EXPECT_EQ(config.mode_, 0);
+    EXPECT_EQ(config.supportSplit_, -1);
+}
+
+/**
+ * @tc.name: SetAppForceLandscapeConfigEnable
+ * @tc.desc: SetAppForceLandscapeConfigEnable
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest, SetAppForceLandscapeConfigEnable, TestSize.Level1)
+{
+    std::string bundleName = "com.example.app";
+    bool enableForceSplit = true;
+    WSError result = ssm_->SetAppForceLandscapeConfigEnable(bundleName, enableForceSplit);
+    ASSERT_EQ(result, WSError::WS_OK);
+}
+
+/**
+ * @tc.name: SetAppForceLandscapeConfigEnable01
+ * @tc.desc: SetAppForceLandscapeConfigEnable
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest, SetAppForceLandscapeConfigEnable01, TestSize.Level1)
+{
+    std::string bundleName = "";
+    bool enableForceSplit = true;
+    WSError result = ssm_->SetAppForceLandscapeConfigEnable(bundleName, enableForceSplit);
+    EXPECT_EQ(result, WSError::WS_ERROR_NULLPTR);
+}
+
+/**
+ * @tc.name: SetAppForceLandscapeConfigEnable02
+ * @tc.desc: SetAppForceLandscapeConfigEnable
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest, SetAppForceLandscapeConfigEnable02, TestSize.Level1)
+{
+    std::string bundleName = "SetAppForceLandscapeConfigEnable02";
+    bool enableForceSplit = true;
+    WSError result = ssm_->SetAppForceLandscapeConfigEnable(bundleName, enableForceSplit);
+    EXPECT_EQ(result, WSError::WS_OK);
+}
+
+/**
+ * @tc.name: GetAppForceLandscapeConfigEnable
+ * @tc.desc: GetAppForceLandscapeConfigEnable
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest, GetAppForceLandscapeConfigEnable, TestSize.Level1)
+{
+    std::string bundleName = "GetAppForceLandscapeConfigEnable";
+    ASSERT_FALSE(ssm_->GetAppForceLandscapeConfigEnable(bundleName));
+    bundleName = "com.example.app";
+    ASSERT_TRUE(ssm_->GetAppForceLandscapeConfigEnable(bundleName));
+}
+
+/**
+ * @tc.name: GetAppForceLandscapeConfigEnable01
+ * @tc.desc: GetAppForceLandscapeConfigEnable
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest, GetAppForceLandscapeConfigEnable01, TestSize.Level1)
+{
+    std::string bundleName = "";
+    ASSERT_FALSE(ssm_->GetAppForceLandscapeConfigEnable(bundleName));
+}
+}
 } // namespace Rosen
 } // namespace OHOS
