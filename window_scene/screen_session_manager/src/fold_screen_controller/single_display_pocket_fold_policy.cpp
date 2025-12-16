@@ -533,6 +533,9 @@ void SingleDisplayPocketFoldPolicy::SendPropertyChangeResult(sptr<ScreenSession>
         
         screenSession->PropertyChange(screenSession->GetScreenProperty(), reason);
 
+        // To avoid the app get an incorrect and unready property after a display mode change notification, we
+        // temporarily modify the rotation value. The rotation will be corrected to its accurate value after SCB's
+        // property change.
         screenSession->SetRotationAndScreenRotationOnly(Rotation::ROTATION_0);
         TLOGI(WmsLogTag::DMS, "screenBounds : width_= %{public}f, height_= %{public}f",
             screenSession->GetScreenProperty().GetBounds().rect_.width_,
