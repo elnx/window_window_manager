@@ -5556,6 +5556,8 @@ void ScreenSessionManager::UpdateScreenDirectionInfo(ScreenId screenId, const Sc
     float screenComponentRotation = directionInfo.screenRotation_;
     float rotation = directionInfo.rotation_;
     float phyRotation = directionInfo.phyRotation_;
+
+    std::lock_guard<std::recursive_mutex> lock_info(displayInfoMutex_)
     screenSession->SetPhysicalRotation(phyRotation);
     screenSession->SetScreenComponentRotation(screenComponentRotation);
     screenSession->UpdateRotationOrientation(rotation, GetFoldDisplayMode(), bounds);
@@ -9427,6 +9429,16 @@ void ScreenSessionManager::OnFoldPropertyChange(ScreenId screenId, const ScreenP
         return;
     }
     screenSession->UpdateScbScreenPropertyToServer(midProperty);
+
+    // Temporarily set screen property for app while property change is in progress
+    // SuperFoldDisplayDevice notify app when property is ready,so no need to modify
+    if (!FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
+        Rotation rotation = Rotation::ROTATION_0;
+        screenSession->AddRotationCorrection(rotation, displayMode);
+        screenSession->SetRotationAndScreenRotationOnly(rotation);
+        screenSession->SetOrientationMatchRotation(rotation, displayMode);
+        TLOGD(WmsLogTag::DMS, "init rotation= %{public}u", rotation);
+    }
 }
 
 void ScreenSessionManager::OnPowerStatusChange(DisplayPowerEvent event, EventStatus status,
