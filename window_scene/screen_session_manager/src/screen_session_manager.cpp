@@ -5556,6 +5556,8 @@ void ScreenSessionManager::UpdateScreenDirectionInfo(ScreenId screenId, const Sc
     float screenComponentRotation = directionInfo.screenRotation_;
     float rotation = directionInfo.rotation_;
     float phyRotation = directionInfo.phyRotation_;
+
+    std::lock_guard<std::recursive_mutex> lock_info(displayInfoMutex_)
     screenSession->SetPhysicalRotation(phyRotation);
     screenSession->SetScreenComponentRotation(screenComponentRotation);
     screenSession->UpdateRotationOrientation(rotation, GetFoldDisplayMode(), bounds);
