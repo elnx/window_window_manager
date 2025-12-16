@@ -2604,7 +2604,7 @@ HWTEST_F(SceneSessionManagerTest7, SetAppForceLandscapeConfig08, TestSize.Level1
 
 /**
  * @tc.name: SetAppForceLandscapeConfig09
- * @tc.desc: SetAppForceLandscapeConfig without triggering notification (mode not FORCE_SPLIT_MODE or NAV_FORCE_SPLIT_MODE)
+ * @tc.desc: SetAppForceLandscapeConfig without triggering notification
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest7, SetAppForceLandscapeConfig09, TestSize.Level1)

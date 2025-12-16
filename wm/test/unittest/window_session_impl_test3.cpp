@@ -176,7 +176,8 @@ HWTEST_F(WindowSessionImplTest3, SetForceSplitConfig, TestSize.Level1)
     ASSERT_NE(window_, nullptr);
 
     int32_t FORCE_SPLIT_MODE = 5;
-    AppForceLandscapeConfig config = { FORCE_SPLIT_MODE, FORCE_SPLIT_MODE, true, "", "", "", false, false, false, false };
+    AppForceLandscapeConfig config = { FORCE_SPLIT_MODE, FORCE_SPLIT_MODE, 
+       true, "", "", "", false, false, false, false };
     config.hasChanged_ = false;
     window_->SetForceSplitConfig(config);
 
@@ -192,20 +193,21 @@ HWTEST_F(WindowSessionImplTest3, SetForceSplitConfig, TestSize.Level1)
  */
  HWTEST_F(WindowSessionImplTest3, SetForceSplitConfig01, TestSize.Level1)
  {
-     GTEST_LOG_(INFO) << "WindowSessionImplTest3: SetForceSplitConfig start";
-     logMsg.clear();
-     LOG_SetCallback(MyLogCallback);
-     window_ = GetTestWindowImpl("SetForceSplitConfig");
-     ASSERT_NE(window_, nullptr);
- 
-     int32_t FORCE_SPLIT_MODE = 5;
-     AppForceLandscapeConfig config = { FORCE_SPLIT_MODE, FORCE_SPLIT_MODE, true, "", "", "", false, false, false, false };
-     config.hasChanged_ = true;
-     window_->SetForceSplitConfig(config);
- 
-     EXPECT_TRUE(logMsg.find("uiContent is null!") != std::string::npos);
-     LOG_SetCallback(nullptr);
-     GTEST_LOG_(INFO) << "WindowSessionImplTest3: SetForceSplitConfig end";
+    GTEST_LOG_(INFO) << "WindowSessionImplTest3: SetForceSplitConfig start";
+    logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
+    window_ = GetTestWindowImpl("SetForceSplitConfig");
+    ASSERT_NE(window_, nullptr);
+
+    int32_t FORCE_SPLIT_MODE = 5;
+    AppForceLandscapeConfig config = { FORCE_SPLIT_MODE, FORCE_SPLIT_MODE,
+        true, "", "", "", false, false, false, false };
+    config.hasChanged_ = true;
+    window_->SetForceSplitConfig(config);
+
+    EXPECT_TRUE(logMsg.find("uiContent is null!") != std::string::npos);
+    LOG_SetCallback(nullptr);
+    GTEST_LOG_(INFO) << "WindowSessionImplTest3: SetForceSplitConfig end";
  }
  
 /**
@@ -215,20 +217,21 @@ HWTEST_F(WindowSessionImplTest3, SetForceSplitConfig, TestSize.Level1)
  */
  HWTEST_F(WindowSessionImplTest3, SetForceSplitConfig02, TestSize.Level1)
  {
-     GTEST_LOG_(INFO) << "WindowSessionImplTest3: SetForceSplitConfig start";
-     logMsg.clear();
-     LOG_SetCallback(MyLogCallback);
-     window_ = GetTestWindowImpl("SetForceSplitConfig");
-     ASSERT_NE(window_, nullptr);
- 
-     int32_t FORCE_SPLIT_MODE = 5;
-     AppForceLandscapeConfig config = { FORCE_SPLIT_MODE, FORCE_SPLIT_MODE, true, "", "", "", false, false, true, false };
-     config.hasChanged_ = true;
-     window_->SetForceSplitConfig(config);
- 
-     EXPECT_TRUE(logMsg.find("uiContent is null!") != std::string::npos);
-     LOG_SetCallback(nullptr);
-     GTEST_LOG_(INFO) << "WindowSessionImplTest3: SetForceSplitConfig end";
+    GTEST_LOG_(INFO) << "WindowSessionImplTest3: SetForceSplitConfig start";
+    logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
+    window_ = GetTestWindowImpl("SetForceSplitConfig");
+    ASSERT_NE(window_, nullptr);
+
+    int32_t FORCE_SPLIT_MODE = 5;
+    AppForceLandscapeConfig config = { FORCE_SPLIT_MODE, FORCE_SPLIT_MODE, 
+    true, "", "", "", false, false, true, false };
+    config.hasChanged_ = true;
+    window_->SetForceSplitConfig(config);
+
+    EXPECT_TRUE(logMsg.find("uiContent is null!") != std::string::npos);
+    LOG_SetCallback(nullptr);
+    GTEST_LOG_(INFO) << "WindowSessionImplTest3: SetForceSplitConfig end";
  }
 
 /**
@@ -238,20 +241,21 @@ HWTEST_F(WindowSessionImplTest3, SetForceSplitConfig, TestSize.Level1)
  */
  HWTEST_F(WindowSessionImplTest3, SetForceSplitConfig03, TestSize.Level1)
  {
-     GTEST_LOG_(INFO) << "WindowSessionImplTest3: SetForceSplitConfig start";
-     logMsg.clear();
-     LOG_SetCallback(MyLogCallback);
-     window_ = GetTestWindowImpl("SetForceSplitConfig");
-     ASSERT_NE(window_, nullptr);
- 
-     int32_t FORCE_SPLIT_MODE = 5;
-     AppForceLandscapeConfig config = { FORCE_SPLIT_MODE, FORCE_SPLIT_MODE, true, "", "", "", false, false, false, true };
-     config.hasChanged_ = true;
-     window_->SetForceSplitConfig(config);
- 
-     EXPECT_TRUE(logMsg.find("uiContent is null!") != std::string::npos);
-     LOG_SetCallback(nullptr);
-     GTEST_LOG_(INFO) << "WindowSessionImplTest3: SetForceSplitConfig end";
+    GTEST_LOG_(INFO) << "WindowSessionImplTest3: SetForceSplitConfig start";
+    logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
+    window_ = GetTestWindowImpl("SetForceSplitConfig");
+    ASSERT_NE(window_, nullptr);
+
+    int32_t FORCE_SPLIT_MODE = 5;
+    AppForceLandscapeConfig config = { FORCE_SPLIT_MODE, FORCE_SPLIT_MODE,
+        true, "", "", "", false, false, false, true };
+    config.hasChanged_ = true;
+    window_->SetForceSplitConfig(config);
+
+    EXPECT_TRUE(logMsg.find("uiContent is null!") != std::string::npos);
+    LOG_SetCallback(nullptr);
+    GTEST_LOG_(INFO) << "WindowSessionImplTest3: SetForceSplitConfig end";
  }
 
 /**
@@ -261,20 +265,21 @@ HWTEST_F(WindowSessionImplTest3, SetForceSplitConfig, TestSize.Level1)
  */
  HWTEST_F(WindowSessionImplTest3, SetForceSplitConfig04, TestSize.Level1)
  {
-     GTEST_LOG_(INFO) << "WindowSessionImplTest3: SetForceSplitConfig start";
-     logMsg.clear();
-     LOG_SetCallback(MyLogCallback);
-     window_ = GetTestWindowImpl("SetForceSplitConfig");
-     ASSERT_NE(window_, nullptr);
- 
-     int32_t FORCE_SPLIT_MODE = 5;
-     AppForceLandscapeConfig config = { FORCE_SPLIT_MODE, FORCE_SPLIT_MODE, true, "", "", "", false, false, true, true };
-     config.hasChanged_ = true;
-     window_->SetForceSplitConfig(config);
- 
-     EXPECT_TRUE(logMsg.find("uiContent is null!") != std::string::npos);
-     LOG_SetCallback(nullptr);
-     GTEST_LOG_(INFO) << "WindowSessionImplTest3: SetForceSplitConfig end";
+    GTEST_LOG_(INFO) << "WindowSessionImplTest3: SetForceSplitConfig start";
+    logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
+    window_ = GetTestWindowImpl("SetForceSplitConfig");
+    ASSERT_NE(window_, nullptr);
+
+    int32_t FORCE_SPLIT_MODE = 5;
+    AppForceLandscapeConfig config = { FORCE_SPLIT_MODE, FORCE_SPLIT_MODE,
+        true, "", "", "", false, false, true, true };
+    config.hasChanged_ = true;
+    window_->SetForceSplitConfig(config);
+
+    EXPECT_TRUE(logMsg.find("uiContent is null!") != std::string::npos);
+    LOG_SetCallback(nullptr);
+    GTEST_LOG_(INFO) << "WindowSessionImplTest3: SetForceSplitConfig end";
  }
 
 /**
@@ -284,16 +289,16 @@ HWTEST_F(WindowSessionImplTest3, SetForceSplitConfig, TestSize.Level1)
  */
  HWTEST_F(WindowSessionImplTest3, SetForceSplitConfigEnable, TestSize.Level1)
  {
-     GTEST_LOG_(INFO) << "WindowSessionImplTest3: SetForceSplitConfigEnable start";
-     logMsg.clear();
-     LOG_SetCallback(MyLogCallback);
-     window_ = GetTestWindowImpl("SetForceSplitConfig");
-     ASSERT_NE(window_, nullptr);
-     window_->SetForceSplitConfigEnable(true);
- 
-     EXPECT_TRUE(logMsg.find("uiContent is null!") != std::string::npos);
-     LOG_SetCallback(nullptr);
-     GTEST_LOG_(INFO) << "WindowSessionImplTest3: SetForceSplitConfigEnable end";
+    GTEST_LOG_(INFO) << "WindowSessionImplTest3: SetForceSplitConfigEnable start";
+    logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
+    window_ = GetTestWindowImpl("SetForceSplitConfig");
+    ASSERT_NE(window_, nullptr);
+    window_->SetForceSplitConfigEnable(true);
+
+    EXPECT_TRUE(logMsg.find("uiContent is null!") != std::string::npos);
+    LOG_SetCallback(nullptr);
+    GTEST_LOG_(INFO) << "WindowSessionImplTest3: SetForceSplitConfigEnable end";
  }
 
 /**
@@ -303,16 +308,16 @@ HWTEST_F(WindowSessionImplTest3, SetForceSplitConfig, TestSize.Level1)
  */
  HWTEST_F(WindowSessionImplTest3, SetForceSplitConfigEnable01, TestSize.Level1)
  {
-     GTEST_LOG_(INFO) << "WindowSessionImplTest3: SetForceSplitConfigEnable start";
-     logMsg.clear();
-     LOG_SetCallback(MyLogCallback);
-     window_ = GetTestWindowImpl("SetForceSplitConfigEnable");
-     ASSERT_NE(window_, nullptr);
-     window_->SetForceSplitConfigEnable(false);
- 
-     EXPECT_TRUE(logMsg.find("uiContent is null!") != std::string::npos);
-     LOG_SetCallback(nullptr);
-     GTEST_LOG_(INFO) << "WindowSessionImplTest3: SetForceSplitConfigEnable end";
+    GTEST_LOG_(INFO) << "WindowSessionImplTest3: SetForceSplitConfigEnable start";
+    logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
+    window_ = GetTestWindowImpl("SetForceSplitConfigEnable");
+    ASSERT_NE(window_, nullptr);
+    window_->SetForceSplitConfigEnable(false);
+
+    EXPECT_TRUE(logMsg.find("uiContent is null!") != std::string::npos);
+    LOG_SetCallback(nullptr);
+    GTEST_LOG_(INFO) << "WindowSessionImplTest3: SetForceSplitConfigEnable end";
  }
  
 /**
