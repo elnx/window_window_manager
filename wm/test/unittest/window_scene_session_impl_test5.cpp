@@ -2334,8 +2334,8 @@ HWTEST_F(WindowSceneSessionImplTest5, UpdateDecorEnable, TestSize.Level1)
  * @tc.desc: GetAppForceLandscapeConfig
  * @tc.type: FUNC
  */
- HWTEST_F(WindowSceneSessionImplTest5, GetAppForceLandscapeConfig01, TestSize.Level1)
- {
+HWTEST_F(WindowSceneSessionImplTest5, GetAppForceLandscapeConfig01, TestSize.Level1)
+{
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
     SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
@@ -2351,15 +2351,15 @@ HWTEST_F(WindowSceneSessionImplTest5, UpdateDecorEnable, TestSize.Level1)
         EXPECT_EQ(config.mode_, 0);
         EXPECT_EQ(config.supportSplit_, -1);
     }
- }
+}
  
  /**
   * @tc.name: GetAppForceLandscapeConfig02
   * @tc.desc: GetAppForceLandscapeConfig
   * @tc.type: FUNC
   */
- HWTEST_F(WindowSceneSessionImplTest5, GetAppForceLandscapeConfig02, TestSize.Level1)
- {
+HWTEST_F(WindowSceneSessionImplTest5, GetAppForceLandscapeConfig02, TestSize.Level1)
+{
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
     window->property_->SetPersistentId(1);
@@ -2372,83 +2372,83 @@ HWTEST_F(WindowSceneSessionImplTest5, UpdateDecorEnable, TestSize.Level1)
         EXPECT_EQ(config.mode_, 0);
         EXPECT_EQ(config.supportSplit_, -1);
     }
- }
+}
  
- /**
-  * @tc.name: NotifyAppForceLandscapeConfigUpdated01
-  * @tc.desc: NotifyAppForceLandscapeConfigUpdated
-  * @tc.type: FUNC
-  */
- HWTEST_F(WindowSceneSessionImplTest5, NotifyAppForceLandscapeConfigUpdated01, TestSize.Level1)
- {
-     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-     sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
-     window->property_->SetPersistentId(1);
-     window->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
-     SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
-     sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
-     window->hostSession_ = session;
- 
-     WSError res = window->NotifyAppForceLandscapeConfigUpdated();
-     EXPECT_EQ(res, WSError::WS_DO_NOTHING);
- }
+/**
+* @tc.name: NotifyAppForceLandscapeConfigUpdated01
+* @tc.desc: NotifyAppForceLandscapeConfigUpdated
+* @tc.type: FUNC
+*/
+HWTEST_F(WindowSceneSessionImplTest5, NotifyAppForceLandscapeConfigUpdated01, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(1);
+    window->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
+    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->hostSession_ = session;
+
+    WSError res = window->NotifyAppForceLandscapeConfigUpdated();
+    EXPECT_EQ(res, WSError::WS_DO_NOTHING);
+}
  
  /**
   * @tc.name: NotifyAppForceLandscapeConfigUpdated02
   * @tc.desc: NotifyAppForceLandscapeConfigUpdated
   * @tc.type: FUNC
   */
- HWTEST_F(WindowSceneSessionImplTest5, NotifyAppForceLandscapeConfigUpdated02, TestSize.Level1)
- {
-     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-     sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
-     window->property_->SetPersistentId(1);
-     window->property_->SetWindowType(WindowType::WINDOW_TYPE_FLOAT);
-     SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
-     sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
-     window->hostSession_ = session;
+HWTEST_F(WindowSceneSessionImplTest5, NotifyAppForceLandscapeConfigUpdated02, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(1);
+    window->property_->SetWindowType(WindowType::WINDOW_TYPE_FLOAT);
+    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->hostSession_ = session;
+
+    WSError res = window->NotifyAppForceLandscapeConfigUpdated();
+    EXPECT_EQ(res, WSError::WS_DO_NOTHING);
+}
  
-     WSError res = window->NotifyAppForceLandscapeConfigUpdated();
-     EXPECT_EQ(res, WSError::WS_DO_NOTHING);
- }
- 
+/**
+* @tc.name: NotifyAppForceLandscapeConfigEnableUpdated01
+* @tc.desc: NotifyAppForceLandscapeConfigEnableUpdated
+* @tc.type: FUNC
+*/
+HWTEST_F(WindowSceneSessionImplTest5, NotifyAppForceLandscapeConfigEnableUpdated01, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(1);
+    window->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
+    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->hostSession_ = session;
+
+    WSError res = window->NotifyAppForceLandscapeConfigEnableUpdated();
+    EXPECT_EQ(res, WSError::WS_DO_NOTHING);
+}
+  
  /**
-  * @tc.name: NotifyAppForceLandscapeConfigEnableUpdated01
+  * @tc.name: NotifyAppForceLandscapeConfigEnableUpdated02
   * @tc.desc: NotifyAppForceLandscapeConfigEnableUpdated
   * @tc.type: FUNC
   */
-  HWTEST_F(WindowSceneSessionImplTest5, NotifyAppForceLandscapeConfigEnableUpdated01, TestSize.Level1)
-  {
-      sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-      sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
-      window->property_->SetPersistentId(1);
-      window->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
-      SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
-      sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
-      window->hostSession_ = session;
-  
-      WSError res = window->NotifyAppForceLandscapeConfigEnableUpdated();
-      EXPECT_EQ(res, WSError::WS_DO_NOTHING);
-  }
-  
-  /**
-   * @tc.name: NotifyAppForceLandscapeConfigEnableUpdated02
-   * @tc.desc: NotifyAppForceLandscapeConfigEnableUpdated
-   * @tc.type: FUNC
-   */
-  HWTEST_F(WindowSceneSessionImplTest5, NotifyAppForceLandscapeConfigEnableUpdated02, TestSize.Level1)
-  {
-      sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-      sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
-      window->property_->SetPersistentId(1);
-      window->property_->SetWindowType(WindowType::WINDOW_TYPE_FLOAT);
-      SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
-      sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
-      window->hostSession_ = session;
-  
-      WSError res = window->NotifyAppForceLandscapeConfigEnableUpdated();
-      EXPECT_EQ(res, WSError::WS_DO_NOTHING);
-  }
+HWTEST_F(WindowSceneSessionImplTest5, NotifyAppForceLandscapeConfigEnableUpdated02, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(1);
+    window->property_->SetWindowType(WindowType::WINDOW_TYPE_FLOAT);
+    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->hostSession_ = session;
+
+    WSError res = window->NotifyAppForceLandscapeConfigEnableUpdated();
+    EXPECT_EQ(res, WSError::WS_DO_NOTHING);
+}
  
 /**
  * @tc.name: TestMoveWindowToGlobalDisplay

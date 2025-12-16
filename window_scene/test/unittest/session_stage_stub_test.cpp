@@ -1566,14 +1566,14 @@ HWTEST_F(SessionStageStubTest, HandleUpdateIsShowDecorInFreeMultiWindow02, TestS
  */
  HWTEST_F(SessionStageStubTest, HandleNotifyAppForceLandscapeConfigEnableUpdated, TestSize.Level1)
  {
-     MessageParcel data;
-     MessageParcel reply;
-     MessageOption option;
-     data.WriteInterfaceToken(SessionStageStub::GetDescriptor());
-     uint32_t code =
-         static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_APP_FORCE_LANDSCAPE_ENABLE_UPDATED);
-     ASSERT_TRUE(sessionStageStub_ != nullptr);
-     EXPECT_EQ(ERR_NONE, sessionStageStub_->OnRemoteRequest(code, data, reply, option));
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+    data.WriteInterfaceToken(SessionStageStub::GetDescriptor());
+    uint32_t code =
+        static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_APP_FORCE_LANDSCAPE_ENABLE_UPDATED);
+    ASSERT_TRUE(sessionStageStub_ != nullptr);
+    EXPECT_EQ(ERR_NONE, sessionStageStub_->OnRemoteRequest(code, data, reply, option));
  }
 
 /**

@@ -746,8 +746,8 @@ HWTEST_F(SessionProxyTest, GetAppForceLandscapeConfig, TestSize.Level1)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
- HWTEST_F(SessionProxyTest, GetAppForceLandscapeConfig, TestSize.Level1)
- {
+HWTEST_F(SessionProxyTest, GetAppForceLandscapeConfig, TestSize.Level1)
+{
     GTEST_LOG_(INFO) << "SessionProxyTest: GetAppForceLandscapeConfig start";
     auto iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
     ASSERT_NE(iRemoteObjectMocker, nullptr);
@@ -757,47 +757,47 @@ HWTEST_F(SessionProxyTest, GetAppForceLandscapeConfig, TestSize.Level1)
     auto res = sProxy->GetAppForceLandscapeConfig(config);
     ASSERT_EQ(res, WMError::WM_OK);
     GTEST_LOG_(INFO) << "SessionProxyTest: GetAppForceLandscapeConfig end";
- }
+}
  
  /**
   * @tc.name: GetAppForceLandscapeConfigEnable
   * @tc.desc: normal function
   * @tc.type: FUNC
   */
- HWTEST_F(SessionProxyTest, GetAppForceLandscapeConfigEnable, TestSize.Level1)
- {
-     GTEST_LOG_(INFO) << "SessionProxyTest: GetAppForceLandscapeConfigEnable start";
-     auto mockRemote = sptr<MockIRemoteObject>::MakeSptr();
-     auto sProxy = sptr<SessionProxy>::MakeSptr(mockRemote);
-     MockMessageParcel::ClearAllErrorFlag();
-     bool enableForceSplit = false;
- 
-     // Case 1: Failed to write interface token
-     MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
-     EXPECT_EQ(WMError::WM_ERROR_IPC_FAILED, sProxy->GetAppForceLandscapeConfigEnable(enableForceSplit));
-     MockMessageParcel::SetWriteInterfaceTokenErrorFlag(false);
- 
-     // Case 2: remote is nullptr
-     sptr<SessionProxy> nullProxy = sptr<SessionProxy>::MakeSptr(nullptr);
-     EXPECT_EQ(WMError::WM_ERROR_IPC_FAILED, nullProxy->GetAppForceLandscapeConfigEnable(enableForceSplit));
- 
-     // Case 3: Failed to send request
-     mockRemote->SetRequestResult(ERR_TRANSACTION_FAILED);
-     sptr<SessionProxy> failSendRequestProxy = sptr<SessionProxy>::MakeSptr(mockRemote);
-     EXPECT_EQ(WMError::WM_ERROR_IPC_FAILED, failSendRequestProxy->GetAppForceLandscapeConfigEnable(enableForceSplit));
-     mockRemote->SetRequestResult(ERR_NONE);
- 
-     // Case 4: Failed to read enableForceSplit
-     MockMessageParcel::SetReadBoolErrorFlag(true);
-     EXPECT_EQ(WMError::WM_ERROR_IPC_FAILED, sProxy->GetAppForceLandscapeConfigEnable(enableForceSplit));
-     MockMessageParcel::SetReadBoolErrorFlag(false);
- 
-     // Case 5: Success
-     sptr<SessionProxy> okProxy = sptr<SessionProxy>::MakeSptr(mockRemote);
-     EXPECT_EQ(WMError::WM_OK, okProxy->GetAppForceLandscapeConfigEnable(enableForceSplit));
-     MockMessageParcel::ClearAllErrorFlag();
-     GTEST_LOG_(INFO) << "SessionProxyTest: GetAppForceLandscapeConfigEnable end";
- }
+HWTEST_F(SessionProxyTest, GetAppForceLandscapeConfigEnable, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "SessionProxyTest: GetAppForceLandscapeConfigEnable start";
+    auto mockRemote = sptr<MockIRemoteObject>::MakeSptr();
+    auto sProxy = sptr<SessionProxy>::MakeSptr(mockRemote);
+    MockMessageParcel::ClearAllErrorFlag();
+    bool enableForceSplit = false;
+
+    // Case 1: Failed to write interface token
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+    EXPECT_EQ(WMError::WM_ERROR_IPC_FAILED, sProxy->GetAppForceLandscapeConfigEnable(enableForceSplit));
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(false);
+
+    // Case 2: remote is nullptr
+    sptr<SessionProxy> nullProxy = sptr<SessionProxy>::MakeSptr(nullptr);
+    EXPECT_EQ(WMError::WM_ERROR_IPC_FAILED, nullProxy->GetAppForceLandscapeConfigEnable(enableForceSplit));
+
+    // Case 3: Failed to send request
+    mockRemote->SetRequestResult(ERR_TRANSACTION_FAILED);
+    sptr<SessionProxy> failSendRequestProxy = sptr<SessionProxy>::MakeSptr(mockRemote);
+    EXPECT_EQ(WMError::WM_ERROR_IPC_FAILED, failSendRequestProxy->GetAppForceLandscapeConfigEnable(enableForceSplit));
+    mockRemote->SetRequestResult(ERR_NONE);
+
+    // Case 4: Failed to read enableForceSplit
+    MockMessageParcel::SetReadBoolErrorFlag(true);
+    EXPECT_EQ(WMError::WM_ERROR_IPC_FAILED, sProxy->GetAppForceLandscapeConfigEnable(enableForceSplit));
+    MockMessageParcel::SetReadBoolErrorFlag(false);
+
+    // Case 5: Success
+    sptr<SessionProxy> okProxy = sptr<SessionProxy>::MakeSptr(mockRemote);
+    EXPECT_EQ(WMError::WM_OK, okProxy->GetAppForceLandscapeConfigEnable(enableForceSplit));
+    MockMessageParcel::ClearAllErrorFlag();
+    GTEST_LOG_(INFO) << "SessionProxyTest: GetAppForceLandscapeConfigEnable end";
+}
 
 /**
  * @tc.name: NotifyExtensionEventAsync
