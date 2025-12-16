@@ -890,5 +890,12 @@ struct RotationOption {
     Rotation rotation_ = Rotation::ROTATION_0;
     bool needSetRotation_ = false;
 };
+
+enum class DisplayModeChangeReason : uint32_t {
+    DEFAULT = 0,
+    RECOVER,
+    INVALID,
+    SETMODE,
+};
 }
 #endif // OHOS_ROSEN_DM_COMMON_H
