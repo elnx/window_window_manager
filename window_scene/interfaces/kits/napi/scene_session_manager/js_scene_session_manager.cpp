@@ -5794,7 +5794,7 @@ napi_value JsSceneSessionManager::OnGetAllJsonProfile(napi_env env, napi_callbac
         napi_create_object(env, &jsProfileInfo);
         if (jsProfileInfo == nullptr) {
             TLOGE(WmsLogTag::WMS_SCB, "Object is null!");
-            return jsProfileInfo;
+            return NapiGetUndefined(env);
         }
         napi_set_named_property(env, jsProfileInfo, "profileType", CreateJsValue(env, profileInfos[i].profileType));
         napi_set_named_property(env, jsProfileInfo, "bundleName", CreateJsValue(env, profileInfos[i].bundleName));
