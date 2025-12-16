@@ -6190,6 +6190,104 @@ DMError ScreenSessionManager::RemoveVirtualScreenBlockList(const std::vector<int
     return DMError::DM_OK;
 }
 
+DMError ScreenSessionManager::AddVirtualScreenWhiteList(ScreenId screenId, const std::vector<uint64_t>& missionIds)
+{
+    if (screenId == INVALID_SCREEN_ID) {
+        TLOGE(WmsLogTag::DMS, "AddWhiteList::screenId is null");
+        return DMError::DM_ERROR_INVALID_PARAM;
+    }
+    if (missionIds.empty()) {
+        TLOGE(WmsLogTag::DMS, "AddWhiteList::missionIds is empty");
+        return DMError::DM_ERROR_INVALID_PARAM;
+    }
+    TLOGI(WmsLogTag::DMS, "AddWhiteList::screeId:%{public}" PRIu64, screenId);
+    auto rsId = screenIdManager_.ConvertToRsScreenId(screeId);
+    TLOGI(WmsLogTag::DMS, "AddWhiteList::rsID:%{public}" PRIu64, rsID);
+
+    std::ostringstream oss;
+    oss.str("");
+    oss << "AddWhiteList::Get from ScreenRecord: missionIds[" << screenId << "]: ";
+    for (auto val : missionIds) {
+        oss << val << " ";
+    }
+    TLOGI(WmsLogTag::DMS, "%{public}s", oss.str().c_str());
+    std::vector<uint64_t>& surfaceNodeIds = ProcessMissionIdsToSurfaceNodeIds(missionIds);
+
+    oss.str("");
+    oss << "AddWhiteList::Transfer to RS: surfaceNodeIds[" << screenId << "]: ";
+    for (auto val : surfaceNodeIds) {
+        oss << val << " ";
+    }
+    TLOGI(WmsLogTag::DMS, "%{public}s", oss.str().c_str());
+
+    TLOGI(WmsLogTag::DMS, "AddWhiteList::surfaceNodeIds size Add: %{public}ud", static_cast<uint32_t(surfaceNodeIds.size()));
+    int32_t rsErrCode = rsInterface_.AddVirtualScreenWhiteList(rsId, surfaceNodeIds);
+    TLOGI(WmsLogTag::DMS, "AddWhiteList::rsErrorCode:%{public}d", rsErrorCode);
+    if (rsErrorCode != static_cast<int32_t>(DMError::DM_OK)) {
+        return DMError::DM_ERROR_INVALID_PARAM;
+    }
+    return DMError:DM_OK;
+}
+
+DMError ScreenSessionManager::RemoveVirtualScreenWhiteList(ScreenId screenId, const std::vector<uint64_t>& missionIds)
+{
+    if (screenId == INVALID_SCREEN_ID) {
+        TLOGE(WmsLogTag::DMS, "RemoveWhitelist::screenId is null");
+        return DMError::DM_ERROR_INVALID_PARAM;
+    }
+    if (missionIds.empty()) {
+        TLOGE(WmsLogTag::DMS, "RemoveWhitelist::missionIds is empty");
+        return DMError::DM_ERROR_INVALID_PARAM;
+    }
+    TLOGI(WmsLogTag::DMS, "RemoveWhitelist::screeId:%{public}" PRIu64, screenId);
+    auto rsId = screenIdManager_.ConvertToRsScreenId(screeId);
+    TLOGI(WmsLogTag::DMS, "RemoveWhitelist::rsID:%{public}" PRIu64, rsID);
+
+    std::ostringstream oss;
+    oss.str("");
+    oss << "RemoveWhitelist::Get from ScreenRecord: missionIds[" << screenId << "]: ";
+    for (auto val : missionIds) {
+        oss << val << " ";
+    }
+    TLOGI(WmsLogTag::DMS, "%{public}s", oss.str().c_str());
+
+    std::vector<uint64_t>& surfaceNodeIds = ProcessMissionIdsToSurfaceNodeIds(missionIds);
+
+    oss.str("");
+    oss << "RemoveWhitelist::Transfer to RS: surfaceNodeIds[" << screenId << "]: ";
+    for (auto val : surfaceNodeIds) {
+        oss << val << " ";
+    }
+    TLOGI(WmsLogTag::DMS, "%{public}s", oss.str().c_str());
+
+    TLOGI(WmsLogTag::DMS, "surfaceNodeIds size Remove: %{public}ud", static_cast<uint32_t(surfaceNodeIds.size()));
+    int32_t rsErrCode = rsInterface_.RemoveVirtualScreenWhiteList(rsId, surfaceNodeIds);
+    TLOGI(WmsLogTag::DMS, "RemoveWhitelist::rsErrorCode:%{public}d", rsErrorCode);
+    if (rsErrorCode != static_cast<int32_t>(DMError::DM_OK)) {
+        return DMError::DM_ERROR_INVALID_PARAM;
+    }
+    return DMError:DM_OK;
+}
+
+std::vector<uint64_t> ScreenSessionManager::ProcessMissionIdsToSurfaceNodeIds(const std::vector<uint64_t>& missionIds)
+{
+    if (missionIds.empty() {
+        return {};
+    })
+    auto clientProxy = GetClientProxy();
+    if (clientProxy) {
+        std::vector<uint64_t> surfaceNodeIds;
+        std::vector<uint64_t> missionIdsCopy = missionIds;
+        clientProxy->OnGetSurfaceNodeIdsFromMissionIdsChanged(missionIdsCopy, surfaceNodeIds);
+    }
+    return surfaceNodeIds;
+}
+
+DMError ScreenSessionManager::RemoveVirtualScreenWhiteList(ScreenId screenId, const std::vector<uint64_t>& missionIds)
+{
+
+}
+
 DMError ScreenSessionManager::SetScreenPrivacyMaskImage(ScreenId screenId,
     const std::shared_ptr<Media::PixelMap>& privacyMaskImg)
 {
