@@ -91,6 +91,26 @@ void FoldScreenBaseController::LockDisplayStatus(bool locked)
     FoldScreenBasePolicy::GetInstance().LockDisplayStatus(locked);
 }
 
+DMError FoldScreenBaseController::ForceSetFoldStatusAndLock(FoldStatus targetFoldStatus)
+{
+    return FoldScreenBasePolicy::GetInstance().ForceSetFoldStatusAndLock(targetFoldStatus);
+}
+
+DMError FoldScreenBaseController::RestorePhysicalFoldStatus()
+{
+    return FoldScreenBasePolicy::GetInstance().RestorePhysicalFoldStatus();
+}
+
+bool FoldScreenBaseController::GetPhysicalFoldLockFlag() const
+{
+    return FoldScreenBasePolicy::GetInstance().GetPhysicalFoldLockFlag();
+}
+
+FoldStatus FoldScreenBaseController::GetPhysicalFoldStatus() const
+{
+    return FoldScreenBasePolicy::GetInstance().GetPhysicalFoldStatus();
+}
+
 FoldDisplayMode FoldScreenBaseController::GetDisplayMode()
 {
     return FoldScreenBasePolicy::GetInstance().GetScreenDisplayMode();
@@ -103,7 +123,14 @@ bool FoldScreenBaseController::IsFoldable()
 
 FoldStatus FoldScreenBaseController::GetFoldStatus()
 {
-    return FoldScreenBasePolicy::GetInstance().GetFoldStatus();
+    if (FoldScreenBasePolicy::GetInstance().GetPhysicalFoldLockFlag()) {
+        FoldStatus lockFoldStatus = FoldScreenBasePolicy::GetInstance().GetForceFoldStatus();
+        TLOGI(WmsLogTag::DMS,
+            "GetFoldStatus: foldScreenPolicy_ lock fold status, return force lock fold status: %{public}d",
+            lockFoldStatus);
+        return lockFoldStatus;
+    }
+    return FoldScreenBasePolicy::GetInstance().GetPhysicalFoldStatus();
 }
 
 void FoldScreenBaseController::SetFoldStatus(FoldStatus foldStatus)
