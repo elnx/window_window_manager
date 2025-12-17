@@ -3345,7 +3345,7 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest155_1, TestSize.Level1)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest155_3, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest155_2, TestSize.Level1)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -3369,7 +3369,6 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest156, TestSize.Level1)
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
-
     data.WriteInterfaceToken(ScreenSessionManagerStub::GetDescriptor());
     data.WriteUint64(0);
     uint32_t code = static_cast<uint32_t>(
@@ -3388,7 +3387,6 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest157, TestSize.Level1)
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
-
     data.WriteInterfaceToken(ScreenSessionManagerStub::GetDescriptor());
     data.WriteUint64(0);
     uint32_t code = static_cast<uint32_t>(
