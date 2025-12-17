@@ -679,10 +679,10 @@ void SystemSession::SetRestoreFloatMainWindowCallback(NotifyRestoreFloatMainWind
 WMError SystemSession::RestoreFloatMainWindow(const std::shared_ptr<AAFwk::WantParams>& wantParameters)
 {
     int32_t callingPid = IPCSkeleton::GetCallingPid();
-    // if (!SessionPermission::VerifyCallingPermission(PermissionConstants::PERMISSION_FLOATING_BALL)) {
-    //     TLOGNE(WmsLogTag::WMS_SYSTEM, "Check floating ball permission failed");
-    //     return WMError::WM_ERROR_INVALID_PERMISSION;
-    // }
+    if (GetWindowType() != WindowType::WINDOW_TYPE_FLOAT) {
+        TLOGNE(WmsLogTag::WMS_SYSTEM, "Check window type failed");
+        return WMError::WM_ERROR_INVALID_CALLING;
+    }
     return PostSyncTask([weakThis = wptr(this), callingPid, wantParameters, where = __func__, state = state_.load()]() {
         auto session = weakThis.promote();
         if (!session) {
@@ -710,7 +710,7 @@ WMError SystemSession::RestoreFloatMainWindow(const std::shared_ptr<AAFwk::WantP
             return WMError::WM_ERROR_INVALID_CALLING;
         }
         TLOGI(WmsLogTag::WMS_SYSTEM, "%{public}s restore float main window", where);
-        session->NotifyRestoreFloatMainWindow(*wantParameters);
+        session->NotifyRestoreFloatMainWindow(wantParameters);
         session->floatWindowDownEventCnt_.store(0);
         return WMError::WM_OK;
     });
