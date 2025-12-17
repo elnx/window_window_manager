@@ -20,6 +20,7 @@
 #include <mutex>
 
 #include "dm_common.h"
+#include "window_manager_hilog.h"
 #include "session/screen/include/screen_property.h"
 #include "fold_screen_info.h"
 
@@ -35,7 +36,7 @@ public:
     FoldScreenPolicy();
     virtual ~FoldScreenPolicy();
 
-    virtual void ChangeScreenDisplayMode(FoldDisplayMode displayMode,
+    virtual bool ChangeScreenDisplayMode(FoldDisplayMode displayMode,
         DisplayModeChangeReason reason = DisplayModeChangeReason::DEFAULT);
     virtual void SendSensorResult(FoldStatus foldStatus);
     virtual ScreenId GetCurrentScreenId();
@@ -47,6 +48,7 @@ public:
     virtual void ExitCoordination();
     virtual void AddOrRemoveDisplayNodeToTree(ScreenId screenId, int32_t command);
     virtual FoldDisplayMode GetModeMatchStatus() { return FoldDisplayMode::UNKNOWN; }
+    virtual FoldDisplayMode GetTargetModeMatchStatus(FoldStatus targetFoldStatus) { return FoldDisplayMode::UNKNOWN }
     virtual void BootAnimationFinishPowerInit() {};
     virtual void ChangeOnTentMode(FoldStatus currentState);
     virtual void ChangeOffTentMode();
@@ -54,14 +56,26 @@ public:
     virtual void SetMainScreenRegion(DMRect& mainScreenRegion);
     virtual void SetIsClearingBootAnimation(bool isClearingBootAnimation);
     virtual void GetAllCreaseRegion(std::vector<FoldCreaseRegionItem>& foldCreaseRegionItems) const;
-    void ClearState();
+    virtual const std::unordered_set<FoldStatus>& GetSupportedFoldStatus() const;
+    virtual bool GetPhysicalFoldLockFlag() const;
+    virtual FoldStatus GetForcedFoldStatus() const;
+    virtual DMError ForceSetFoldStatusAndLock(FoldStatus targetFoldStatus);
+    virtual DMError RestorePhysicalFoldStatus();
+    virtual void SetPhysicalFoldLockFlag(bool physicalFoldLockFlag);
+    virtual void SetForcedFoldStatus(FoldStatus targetFoldStatus);
+    virtual bool IsFoldStatusSupported(const std::unordered_set<FoldStatus>& suppoeredFoldStatus,
+        FoldStatus targetFoldStatus) const;
+    DMError ManageScreenDisplayModeChange(FoldDisplayMode displayMode,
+        DisplayModeChangeReason reason = DisplayModeChangeReason::DEFAULT)
     FoldDisplayMode GetScreenDisplayMode();
     FoldStatus GetFoldStatus();
-    void SetFoldStatus(FoldStatus foldStatus);
+    FoldStatus GetPhysicalFoldStatus();
     std::chrono::steady_clock::time_point GetStartTimePoint();
-    bool GetIsFirstFrameCommitReported();
+    void ClearState();
+    void SetFoldStatus(FoldStatus foldStatus);
     void SetIsFirstFrameCommitReported(bool isFirstFrameCommitReported);
-    
+    bool GetIsFirstFrameCommitReported();
+
     ScreenId screenId_ { SCREEN_ID_INVALID };
     ScreenProperty screenProperty_;
     mutable std::recursive_mutex displayModeMutex_;
@@ -73,6 +87,8 @@ public:
     sptr<FoldCreaseRegion> currentFoldCreaseRegion_ = nullptr;
     FoldCreaseRegion liveCreaseRegion_ = FoldCreaseRegion(0, {});
     bool lockDisplayStatus_ = false;
+    std::atomic<bool> physicalFoldLockFlag_ = false;
+    std::atomic<FoldStatus> forceFoldStatus_ = FoldStatus::UNKNOWN;
     bool onBootAnimation_ = false;
     std::atomic<bool> isClearingBootAnimation_ = false;
     bool isFirstFrameCommitReported_ = false;

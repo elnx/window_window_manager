@@ -95,6 +95,8 @@ public:
     void SetDisplayScale(ScreenId screenId, float scaleX, float scaleY, float pivotX, float pivotY);
     void SetFoldStatusLocked(bool locked);
     DMError SetFoldStatusLockedFromJs(bool locked);
+    DMError ForceSetFoldStatusAndLock(FoldStatus targetFoldstatus);
+    DMError RestorePhysicalFoldStatus();
     sptr<FoldCreaseRegion> GetCurrentFoldCreaseRegion();
     DMError RegisterDisplayListener(sptr<IDisplayListener> listener);
     DMError UnregisterDisplayListener(sptr<IDisplayListener> listener);
@@ -1255,6 +1257,36 @@ void DisplayManager::Impl::SetFoldStatusLocked(bool locked)
 DMError DisplayManager::Impl::SetFoldStatusLockedFromJs(bool locked)
 {
     return SingletonContainer::Get<DisplayManagerAdapter>().SetFoldStatusLockedFromJs(locked);
+}
+
+DMError DisplayManager::ForceSetFoldStatusAndLock(FoldStatus targetFoldstatus)
+{
+    auto callerId = IPCSkeleton::GetFirstTokenID();
+    if (callerId == 0) {
+        callerId = IPCSkeleton::GetCallingTokenID();
+        TLOGI(WmsLogTog::DMS, "Get calling token ID: %{public}d, callerId");
+    }
+    return pImpl_->ForceSetFoldStatusAndLock(targetFoldstatus);
+}
+
+DMError DisplayManager::Impl::ForceSetFoldStatusAndLock(FoldStatus targetFoldstatus)
+{
+    return SingletonContainer::Get<DisplayManagerAdapter>().ForceSetFoldStatusAndLock(targetFoldstatus);
+}
+
+DMError DisplayManager::RestorePhysicalFoldStatus()
+{
+    auto callerId = IPCSkeleton::GetFirstTokenID();
+    if (callerId == 0) {
+        callerId = IPCSkeleton::GetCallingTokenID();
+        TLOGI(WmsLogTog::DMS, "Get calling token ID: %{public}d, callerId");
+    }
+    return pImpl_->RestorePhysicalFoldStatus();
+}
+
+DMError DisplayManager::Impl::RestorePhysicalFoldStatus()
+{
+    return SingletonContainer::Get<DisplayManagerAdapter>().RestorePhysicalFoldStatus();
 }
 
 sptr<FoldCreaseRegion> DisplayManager::GetCurrentFoldCreaseRegion()

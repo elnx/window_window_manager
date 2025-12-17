@@ -706,7 +706,7 @@ public:
     /**
      * @brief Get the current fold status of the foldable device.
      *
-     * @return fold status of device.
+     * @return locked fold status if set; otherwise, return the current(actual) fold status.
      */
     FoldStatus GetFoldStatus();
 
@@ -764,6 +764,21 @@ public:
      * @param mode locked fold status is locked.
      */
     void SetFoldStatusLocked(bool locked);
+
+    /**
+     * @brief Locked fold status from js.
+     *
+     * @param locked locked fold status is locked.
+     * @return DM_OK means set success, others means set failed.
+     */
+    DMError SetFoldStatusLockedFromJs(bool locked);
+
+    /**
+     * @brief Unlock fold status and restore display mode to actual physical fold status
+     *
+     * @return DM_OK means set success, others means set failed
+     */
+    DMError RestorePhysicalFoldStatus();
 
     /**
      * @brief Locked fold status from js.

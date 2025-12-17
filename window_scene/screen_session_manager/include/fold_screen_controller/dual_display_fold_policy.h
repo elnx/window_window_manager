@@ -29,7 +29,7 @@ public:
     DualDisplayFoldPolicy(std::recursive_mutex& displayInfoMutex,
         std::shared_ptr<TaskScheduler> screenPowerTaskScheduler);
     ~DualDisplayFoldPolicy() = default;
-    void ChangeScreenDisplayMode(FoldDisplayMode displayMode,
+    bool ChangeScreenDisplayMode(FoldDisplayMode displayMode,
         DisplayModeChangeReason reason = DisplayModeChangeReason::DEFAULT) override;
     void SendSensorResult(FoldStatus foldStatus) override;
     sptr<FoldCreaseRegion> GetCurrentFoldCreaseRegion() override;
@@ -40,9 +40,13 @@ public:
     void ExitCoordination() override;
     void AddOrRemoveDisplayNodeToTree(ScreenId screenId, int32_t command) override;
     FoldDisplayMode GetModeMatchStatus() override;
+    FoldDisplayMode GetModeMatchStatus(FoldStatus targetFoldStatus);
+    FoldDisplayMode GetTargetModeMatchStatus(FoldStatus targetFoldStatus) override;
     void GetAllCreaseRegion(std::vector<FoldCreaseRegionItem>& foldCreaseRegionItems) const override;
+    const std::unorder_set<FoldStatus>& GetSupportedFoldStates() const override;
 
 private:
+    static const std::unorder_set<FoldStatus> supportFoldStatus_;
     bool CheckDisplayMode(FoldDisplayMode displayMode);
     void ChangeScreenDisplayModeInner(sptr<ScreenSession> screenSession, ScreenId offScreenId, ScreenId onScreenId);
     void ChangeScreenDisplayModeOnBootAnimation(sptr<ScreenSession> screenSession, ScreenId screenId);

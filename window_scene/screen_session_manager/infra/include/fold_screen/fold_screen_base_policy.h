@@ -75,7 +75,7 @@ public:
     bool CheckDisplayModeChange(FoldDisplayMode displayMode, bool isForce);
     void ChangeScreenDisplayMode(FoldDisplayMode displayMode, bool isForce,
         DisplayModeChangeReason reason = DisplayModeChangeReason::DEFAULT);
-    void ChangeScreenDisplayMode(FoldDisplayMode displayMode,
+    bool ChangeScreenDisplayMode(FoldDisplayMode displayMode,
         DisplayModeChangeReason reason = DisplayModeChangeReason::DEFAULT);
     void SendSensorResult(FoldStatus foldStatus);
     void UpdateDeviceStatus(FoldDisplayMode displayMode);
@@ -96,6 +96,7 @@ public:
     // common
     void LockDisplayStatus(bool locked);
     FoldDisplayMode GetModeMatchStatus();
+    FoldDisplayMode GetModeMatchStatus(FoldStatus targetFoldStatus);
     // FoldCreaseRegion
     sptr<FoldCreaseRegion> GetCurrentFoldCreaseRegion();
     FoldCreaseRegion GetLiveCreaseRegion() const;
@@ -103,6 +104,20 @@ public:
     virtual void SetMainScreenRegion(DMRect& mainScreenRegion) {};
     bool GetLockDisplayStatus() const;
     void SetCurrentDisplayMode(FoldDisplayMode mode);
+    // Lock target fold status
+    FoldDisplayMode GetTargetModeMatchStatus(FoldStatus targetFoldStatus);
+    const std::unordered_set<FoldStatus>& GetSupportedFoldStatus() const;
+    bool GetPhysicalFoldLockFlag() const;
+    FoldStatus GetForcedFoldStatus() const;
+    DMError ForceSetFoldStatusAndLock(FoldStatus targetFoldStatus);
+    DMError RestorePhysicalFoldStatus();
+    void SetPhysicalFoldLockFlag(bool physicalFoldLockFlag);
+    void SetForcedFoldStatus(FoldStatus targetFoldStatus);
+    bool IsFoldStatusSupported(const std::unordered_set<FoldStatus>& suppoeredFoldStatus,
+        FoldStatus targetFoldStatus) const;
+    DMError ManageScreenDisplayModeChange(FoldDisplayMode displayMode,
+        DisplayModeChangeReason reason = DisplayModeChangeReason::DEFAULT);
+    FoldStatus GetPhysicalFoldStatus();
 
 protected:
     FoldScreenBasePolicy();
@@ -116,6 +131,10 @@ protected:
     std::chrono::steady_clock::time_point endTimePoint_ = std::chrono::steady_clock::now();
     void SetLastCacheDisplayMode(FoldDisplayMode mode);
     int64_t getFoldingElapsedMs();
+
+    std::atomic<bool> physicalFoldLockFlag_ = false;
+    std::atomic<FoldStatus> forceFoldStatus_ = FoldStatus::UNKNOWN;
+    static const std::unordered_set<FoldStatus> supportedFoldStatus_;
 
     std::mutex coordinationMutex_;
     std::shared_ptr<TaskScheduler> screenPowerTaskScheduler_;
