@@ -1113,16 +1113,16 @@ HWTEST_F(SystemSessionTest, NotifyRestoreFloatMainWindowCallback, Function | Sma
         sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     sptr<SystemSession> systemSession = sptr<SystemSession>::MakeSptr(info, specificCallback);
 
-    AAFwk::WantParams wantParams;
-    wantParams.SetParam("NotifyRestoreFloatMainWindowCallback", OHOS::AAFwk::String::Box("100"));
+    std::shared_ptr<AAFwk::WantParams> wantParams = std::make_shared<AAFwk::WantParams>();
+    wantParams->SetParam("NotifyRestoreFloatMainWindowCallback", OHOS::AAFwk::String::Box("100"));
     
     systemSession->SetRestoreFloatMainWindowCallback(nullptr);
     EXPECT_EQ(systemSession->restoreFloatMainWindowFunc_, nullptr);
     systemSession->NotifyRestoreFloatMainWindow(wantParams);
 
     string res;
-    auto func_ = [&res] (const AAFwk::WantParams& wantParams) {
-        res = wantParams.ToString();
+    auto func_ = [&res] (const std::shared_ptr<AAFwk::WantParams>& wantParameters) {
+        res = wantParameters->ToString();
     };
     systemSession->SetRestoreFloatMainWindowCallback(func_);
     systemSession->NotifyRestoreFloatMainWindow(wantParams);
