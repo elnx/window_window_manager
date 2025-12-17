@@ -381,6 +381,12 @@ enum class StartWindowType : uint32_t {
     REMOVE_NODE_INVISIBLE,
 };
 
+enum class SpecifiedReason : int32_t {
+    DEFAULT = 0,
+    BY_SCB,
+    FROM_RENCENT,
+};
+
 struct AtomicServiceInfo {
     std::string appNameInfo_ = "";
     std::string eyelashRingIcon_ = "";
@@ -468,6 +474,7 @@ struct SessionInfo {
     std::string label_ = "";
     StartWindowType startWindowType_ = StartWindowType::DEFAULT;
     bool isSetStartWindowType_ = false;
+    SpecifiedReason specifiedReason_ = SpecifiedReason::DEFAULT;
     int32_t scenarios = 0;
     bool isPrelaunch_ = false;
 
