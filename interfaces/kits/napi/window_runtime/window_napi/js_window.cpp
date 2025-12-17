@@ -60,6 +60,7 @@ constexpr size_t ARG_COUNT_TWO = 2;
 constexpr double MIN_GRAY_SCALE = 0.0;
 constexpr double MAX_GRAY_SCALE = 1.0;
 constexpr uint32_t DEFAULT_WINDOW_MAX_WIDTH = 3840;
+constexpr std::array<float, 4> OrientationAndRotationValueList = {0.0f, 1.0f, 2.0f, 3.0f};
 }
 
 static thread_local std::map<std::string, std::shared_ptr<NativeReference>> g_jsWindowMap;
@@ -4175,6 +4176,16 @@ napi_value JsWindow::OnGetPreferredOrientation(napi_env env, napi_callback_info 
     return CreateJsValue(env, static_cast<uint32_t>(apiOrientation));
 }
 
+static bool IsNearEqualToOrientationAndRotationValues(float floatValue)
+{
+    for (float value : OrientationAndRotationValueList) {
+        if (MathHelper::NearEqual(value, floatValue)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 napi_value JsWindow::OnConvertOrientationAndRotation(napi_env env, napi_callback_info info)
 {
     size_t argc = FOUR_PARAMS_SIZE;
@@ -4216,18 +4227,24 @@ napi_value JsWindow::OnConvertOrientationAndRotation(napi_env env, napi_callback
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][convertOrientationAndRotation]msg: Invalid to RotationInfoType");
     }
-    int32_t value = 0;
-    if (!ConvertFromJsValue(env, argv[INDEX_TWO], value)) {
+    double doubleValue = 0.0;
+    if (!ConvertFromJsValue(env, argv[INDEX_TWO], doubleValue)) {
         TLOGE(WmsLogTag::WMS_ROTATION, "Failed to convert parameter to RotationInfoValue");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "[window][convertOrientationAndRotation]msg: Failed to convert parameter to RotationInfoValue");
     }
+    float floatValue = static_cast<float>(doubleValue);
+    if (!IsNearEqualToOrientationAndRotationValues(floatValue)) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "Invalid floatValue is : %{public}f", floatValue);
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][convertOrientationAndRotation]msg: Invalid floatValue");
+    }
     int32_t convertedValue = 0;
-    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(
-        windowToken_->ConvertOrientationAndRotation(fromRotationInfoType, toRotationInfoType, value, convertedValue));
+    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->ConvertOrientationAndRotation(
+        fromRotationInfoType, toRotationInfoType, static_cast<int32_t>(floatValue), convertedValue));
     if (ret != WmErrorCode::WM_OK) {
         return NapiThrowError(env, ret,
-            "[window][convertOrientationAndRotation]msg: Failed to convert Orientation adn Rotation");
+            "[window][convertOrientationAndRotation]msg: Failed to convert Orientation and Rotation");
     }
     TLOGD(WmsLogTag::WMS_ROTATION, "end, convertRotationValue : %{public}d", convertedValue);
     return CreateJsValue(env, convertedValue);
