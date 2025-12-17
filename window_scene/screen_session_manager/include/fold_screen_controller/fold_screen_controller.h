@@ -54,6 +54,10 @@ public:
     FoldCreaseRegion GetLiveCreaseRegion() const;
     ScreenId GetCurrentScreenId();
     void LockDisplayStatus(bool locked);
+    DMError ForceSetFoldStatusAndLock(FoldStatus targetFoldStatus) override;
+    DMError RestorePhysicalFoldStatus() override;
+    bool GetPhysicalFoldLockFlag() const override;
+    FoldStatus GetPhysicalFoldStatus() const override;
     void SetOnBootAnimation(bool onBootAnimation);
     void UpdateForPhyScreenPropertyChange();
     void ExitCoordination();

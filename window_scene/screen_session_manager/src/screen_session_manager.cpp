@@ -8769,6 +8769,70 @@ DMError ScreenSessionManager::SetFoldStatusLockedFromJs(bool locked)
     return DMError::DM_OK;
 }
 
+DMError ScreenSessionManager::ForceSetFoldStatusAndLock(FoldStatus targetFoldStatus)
+{
+#ifdef FOLD_ABILITY_ENABLE
+    TLOGD(WmsLogTag::DMS, "Entry ForceSetFoldStatusAndLock");
+    if (foldScreenController_ == nullptr) {
+        TLOGE(WmsLogTag::DMS, "foldScreenController_ is null");
+        return DMError::DM_ERROR_NULLPTR;
+    }
+    if (!SessionPermission::IsSystemCalling()) {
+        TLOGE(WmsLogTag::DMS, "Permission Denied! clientName: %{public}s, pid: %{public}d",
+            SysCapUtil::GetClientName().c_str(), IPCSkelenton::GetCallingPid());
+        return DMError::DM_ERROR_NOT_SYSTEM_APP;
+    }
+    return foldScreenController_->ForceSetFoldStatusAndLock(targetFoldStatus);
+#else
+    return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
+#endif
+}
+
+DMError ScreenSessionManager::RestorePhysicalFoldStatus()
+{
+#ifdef FOLD_ABILITY_ENABLE
+    TLOGD(WmsLogTag::DMS, "Entry ForceSetFoldStatusAndLock");
+    if (foldScreenController_ == nullptr) {
+        TLOGE(WmsLogTag::DMS, "foldScreenController_ is null");
+        return DMError::DM_ERROR_NULLPTR;
+    }
+    if (!SessionPermission::IsSystemCalling()) {
+        TLOGE(WmsLogTag::DMS, "Permission Denied! clientName: %{public}s, pid: %{public}d",
+            SysCapUtil::GetClientName().c_str(), IPCSkelenton::GetCallingPid());
+        return DMError::DM_ERROR_NOT_SYSTEM_APP;
+    }
+    return foldScreenController_->RestorePhysicalFoldStatus();
+#else
+    return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
+#endif
+}
+
+bool ScreenSessionManager::GetPhysicalFoldLockFlag()
+{
+#ifdef FOLD_ABILITY_ENABLE
+    if (foldScreenController_ == nullptr) {
+        TLOGE(WmsLogTag::DMS, "foldScreenController_ is null");
+        return false
+    }
+    return foldScreenController_->GetPhysicalFoldLockFlag();
+#else
+    return false;
+#endif
+}
+
+FoldStatus ScreenSessionManager::GetPhysicalFoldStatus()
+{
+#ifdef FOLD_ABILITY_ENABLE
+    if (foldScreenController_ == nullptr) {
+        TLOGE(WmsLogTag::DMS, "foldScreenController_ is null");
+        return FoldStatus::UNKNOWN;
+    }
+    return foldScreenController_->GetPhysicalFoldStatus();
+#else
+    return FoldStatus::UNKNOWN;
+#endif
+}
+
 FoldDisplayMode ScreenSessionManager::GetFoldDisplayMode()
 {
 #ifdef FOLD_ABILITY_ENABLE
