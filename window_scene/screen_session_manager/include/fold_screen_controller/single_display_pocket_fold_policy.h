@@ -29,7 +29,7 @@ public:
     SingleDisplayPocketFoldPolicy(std::recursive_mutex& displayInfoMutex,
         std::shared_ptr<TaskScheduler> screenPowerTaskScheduler);
     ~SingleDisplayPocketFoldPolicy() = default;
-    void ChangeScreenDisplayMode(FoldDisplayMode displayMode,
+    bool ChangeScreenDisplayMode(FoldDisplayMode displayMode,
         DisplayModeChangeReason reason = DisplayModeChangeReason::DEFAULT) override;
     void SendSensorResult(FoldStatus foldStatus) override;
     sptr<FoldCreaseRegion> GetCurrentFoldCreaseRegion() override;
@@ -40,9 +40,13 @@ public:
     void ExitCoordination() override;
     void AddOrRemoveDisplayNodeToTree(ScreenId screenId, int32_t command) override;
     FoldDisplayMode GetModeMatchStatus() override;
+    FoldDisplayMode GetModeMatchStatus(FoldStatus targetFoldStatus);
+    FoldDisplayMode GetTargetModeMatchStatus(FoldStatus targetFoldStatus) override;
     void BootAnimationFinishPowerInit() override;
     void GetAllCreaseRegion(std::vector<FoldCreaseRegionItem>& foldCreaseRegionItems) const override;
+    const std::unordered_set<FoldStatus>& GetSupportedFoldStatus() const override;
 private:
+    static const std::unordered_set<FoldStatus> supportedFoldStatus_;
     void ChangeScreenDisplayModeToMain(sptr<ScreenSession> screenSession,
         DisplayModeChangeReason reason = DisplayModeChangeReason::DEFAULT);
     void ChangeScreenDisplayModeToFull(sptr<ScreenSession> screenSession,

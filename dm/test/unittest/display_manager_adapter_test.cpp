@@ -774,6 +774,38 @@ HWTEST_F(DisplayManagerAdapterTest, SetDisplayScale, TestSize.Level1)
 }
 
 /**
+ * @tc.name: ForceSetFoldStatusAndLock
+ * @tc.desc: ForceSetFoldStatusAndLock test
+ * @tc.type: FUNC
+ */
+HWTEST_F(DisplayManagerAdapterTest, ForceSetFoldStatusAndLock, TestSize.Level1)
+{
+    sptr<IScreenSessionManager> screenSessionManagerServiceProxyTmp =
+        SingletonContainer::Get<DisplayManagerAdapter>().screenSessionManagerServiceProxy_;
+    SingletonContainer::Get<DisplayManagerAdapter>().screenSessionManagerServiceProxy_ = nullptr;
+    DMError ret = SingletonContainer::Get<DisplayManagerAdapter>().ForceSetFoldStatusAndLock(FoldStatus::FOLDED);
+    EXPECT_EQ(ret, DMError::DM_OK);
+    SingletonContainer::Get<DisplayManagerAdapter>().screenSessionManagerServiceProxy_ =
+        screenSessionManagerServiceProxyTmp;
+}
+
+/**
+ * @tc.name: ReStorePhysicalFoldStatus
+ * @tc.desc: ReStorePhysicalFoldStatus test
+ * @tc.type: FUNC
+ */
+HWTEST_F(DisplayManagerAdapterTest, ReStorePhysicalFoldStatus, TestSize.Level1)
+{
+    sptr<IScreenSessionManager> screenSessionManagerServiceProxyTmp =
+        SingletonContainer::Get<DisplayManagerAdapter>().screenSessionManagerServiceProxy_;
+    SingletonContainer::Get<DisplayManagerAdapter>().screenSessionManagerServiceProxy_ = nullptr;
+    DMError ret = SingletonContainer::Get<DisplayManagerAdapter>().ReStorePhysicalFoldStatus();
+    EXPECT_EQ(ret, DMError::DM_OK);
+    SingletonContainer::Get<DisplayManagerAdapter>().screenSessionManagerServiceProxy_ =
+        screenSessionManagerServiceProxyTmp;
+}
+
+/**
  * @tc.name: GetPrimaryDisplayInfo
  * @tc.desc: GetPrimaryDisplayInfo test
  * @tc.type: FUNC
