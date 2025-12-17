@@ -2537,6 +2537,27 @@ HWTEST_F(DisplayManagerTest, GetCallingAbilityDisplayId_shouldReturnInvalid_When
 }
 
 /**
+ * @tc.name: ForceSetAndRestoreFoldStatus
+ * @tc.desc: ForceSetAndRestoreFoldStatus
+ * @tc.type: FUNC
+ */
+HWTEST_F(DisplayManagerTest, ForceSetAndRestoreFoldStatus, TestSize.Level1)
+{
+    DisplayManager displayManager;
+    FoldStatus wasFoldStatus = displayManager.GetFoldStatus();
+    DMError ret = displayManager.ForceSetFoldStatusAndLock(FoldStatus::FOLDED);
+    FoldStatus newFoldStatus = displayManager.GetFoldStatus();
+    if (ret == DMError::DM_OK) {
+        EXPECT_EQ(newFoldStatus, FoldStatus::FOLDED);
+    } else {
+        EXPECT_EQ(newFoldStatus, wasFoldStatus);
+    }
+    displayManager.RestorePhysicalFoldStatus();
+    newFoldStatus = displayManager.GetFoldStatus();
+    EXPECT_EQ(newFoldStatus, wasFoldStatus);
+}
+
+/**
  * @tc.name: ShouldReturnUNKNOWN
  * @tc.desc: GetFoldDisplayMode returns UNKNOWN
  * @tc.type: FUNC
