@@ -53,6 +53,12 @@ const std::string FULL_TP_OFF = "0.1";
 #endif
 } // namespace
 
+const std::unordered_set<FoldStatus> SingleDisplayPocketFoldPolicy::supportedFoldStatus_ = {
+    FoldStatus::EXPAND,
+    FoldStatus::FOLDED,
+    FoldStatus::HALF_FOLD
+};
+
 SingleDisplayPocketFoldPolicy::SingleDisplayPocketFoldPolicy(std::recursive_mutex& displayInfoMutex,
     std::shared_ptr<TaskScheduler> screenPowerTaskScheduler)
     : displayInfoMutex_(displayInfoMutex), screenPowerTaskScheduler_(screenPowerTaskScheduler)
@@ -142,28 +148,29 @@ void SingleDisplayPocketFoldPolicy::SetdisplayModeChangeStatus(bool status, bool
     }
 }
 
-void SingleDisplayPocketFoldPolicy::ChangeScreenDisplayMode(FoldDisplayMode displayMode,
+bool SingleDisplayPocketFoldPolicy::ChangeScreenDisplayMode(FoldDisplayMode displayMode,
     DisplayModeChangeReason reason)
 {
     SetLastCacheDisplayMode(displayMode);
     if (GetModeChangeRunningStatus()) {
         TLOGW(WmsLogTag::DMS, "last process not complete, skip mode: %{public}d", displayMode);
-        return;
+        return false;
     }
-    TLOGI(WmsLogTag::DMS, "start change displaymode: %{public}d, lastElapsedMs: %{public}" PRId64 "ms",
-        displayMode, getFoldingElapsedMs());
-    
+    TLOGI(WmsLogTag::DMS,
+        "start change displaymode: %{public}d, reason: %{public}d, lastElapsedMs: %{public}" PRId64 "ms",
+        displayMode, reason, getFoldingElapsedMs());
+
     sptr<ScreenSession> screenSession = ScreenSessionManager::GetInstance().GetScreenSession(SCREEN_ID_FULL);
     if (screenSession == nullptr) {
         TLOGE(WmsLogTag::DMS, "default screenSession is null");
-        return;
+        return false;
     }
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "ssm:ChangeScreenDisplayMode(displayMode = %" PRIu64")", displayMode);
     {
         std::lock_guard<std::recursive_mutex> lock_mode(displayModeMutex_);
         if (currentDisplayMode_ == displayMode) {
             TLOGW(WmsLogTag::DMS, "ChangeScreenDisplayMode already in displayMode %{public}d", displayMode);
-            return;
+            return false;
         }
     }
     ReportFoldDisplayModeChange(displayMode);
@@ -191,6 +198,8 @@ void SingleDisplayPocketFoldPolicy::ChangeScreenDisplayMode(FoldDisplayMode disp
     }
     ScreenSessionManager::GetInstance().NotifyDisplayModeChanged(displayMode);
     ScreenSessionManager::GetInstance().SwitchScrollParam(displayMode);
+    TLOGD(WmsLogTag::DMS, "end change displaymode: %{public}d, reason: %{public}d", displayMode, reason);
+    return true;
 }
 
 void SingleDisplayPocketFoldPolicy::ChangeScreenDisplayModeProc(sptr<ScreenSession> screenSession,
@@ -233,7 +242,10 @@ void SingleDisplayPocketFoldPolicy::SendSensorResult(FoldStatus foldStatus)
     FoldDisplayMode displayMode = GetModeMatchStatus();
     if (!(currentDisplayMode_ == FoldDisplayMode::COORDINATION &&
         displayMode == FoldDisplayMode::FULL)) {
-        ChangeScreenDisplayMode(displayMode);
+        DMError ret = ManageScreenDisplayModeChange(displayMode);
+        if (ret == DMError::DM_ERROR_FOLDSTATUS_LOCKED) {
+            TLOGW(WmsLogTag::DMS, "fold status locked, unsupport change display mode");
+        }
     }
 }
 
@@ -310,14 +322,22 @@ void SingleDisplayPocketFoldPolicy::UpdateForPhyScreenPropertyChange()
     TLOGI(WmsLogTag::DMS, "CurrentScreen(%{public}" PRIu64 ")", screenId_);
     FoldDisplayMode displayMode = GetModeMatchStatus();
     if (currentDisplayMode_ != displayMode) {
-        ChangeScreenDisplayMode(displayMode);
+        DMError ret = ManageScreenDisplayModeChange(displayMode);
+        if (ret == DMError::DM_ERROR_FOLDSTATUS_LOCKED) {
+            TLOGW(WmsLogTag::DMS, "Fold status locked, unsupport change display mode");
+        }
     }
 }
 
 FoldDisplayMode SingleDisplayPocketFoldPolicy::GetModeMatchStatus()
 {
+    return GetModeMatchStatus(currentFoldStatus_);
+}
+
+FoldDisplayMode SingleDisplayPocketFoldPolicy::GetModeMatchStatus(FoldStatus targetFoldStatus)
+{
     FoldDisplayMode displayMode = FoldDisplayMode::UNKNOWN;
-    switch (currentFoldStatus_) {
+    switch (targetFoldStatus) {
         case FoldStatus::EXPAND: {
             displayMode = FoldDisplayMode::FULL;
             break;
@@ -335,6 +355,11 @@ FoldDisplayMode SingleDisplayPocketFoldPolicy::GetModeMatchStatus()
         }
     }
     return displayMode;
+}
+
+FoldDisplayMode SingleDisplayPocketFoldPolicy::GetTargetModeMatchStatus(FoldStatus targetFoldStatus)
+{
+    return GetModeMatchStatus(targetFoldStatus);
 }
 
 void SingleDisplayPocketFoldPolicy::ReportFoldDisplayModeChange(FoldDisplayMode displayMode)
@@ -701,6 +726,11 @@ void SingleDisplayPocketFoldPolicy::GetAllCreaseRegion(std::vector<FoldCreaseReg
     foldCreaseRegionItems.push_back(FLandCreaseItem);
     foldCreaseRegionItems.push_back(CPorCreaseItem);
     foldCreaseRegionItems.push_back(CLandCreaseItem);
+}
+
+const std::unordered_set<FoldStatus>& SingleDisplayPocketFoldPolicy::GetSupportedFoldStatus() const
+{
+    return supportedFoldStatus_;
 }
 
 void SingleDisplayPocketFoldPolicy::ExitCoordination()

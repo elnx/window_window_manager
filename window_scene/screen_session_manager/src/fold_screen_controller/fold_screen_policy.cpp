@@ -15,18 +15,65 @@
 
 #include "fold_screen_controller/fold_screen_policy.h"
 #include "window_manager_hilog.h"
+#include "screen_session_manager.h"
 
 namespace OHOS::Rosen {
 const uint32_t MODE_CHANGE_TIMEOUT_MS = 2000;
 FoldScreenPolicy::FoldScreenPolicy() = default;
 FoldScreenPolicy::~FoldScreenPolicy() = default;
 
-void FoldScreenPolicy::ChangeScreenDisplayMode(FoldDisplayMode displayMode, DisplayModeChangeReason reason) {}
+bool FoldScreenPolicy::ChangeScreenDisplayMode(FoldDisplayMode displayMode, DisplayModeChangeReason reason)
+    { return false; }
 
 void FoldScreenPolicy::LockDisplayStatus(bool locked)
 {
     lockDisplayStatus_ = locked;
 }
+
+DMError FoldScreenPolicy::ManageScreenDisplayModeChange(FoldDisplayMode displayMode, DisplayModeChangeReason reason)
+{
+    if (reason == DisplayModeChangeReason::FORCE_LOCKED || reason == DisplayModeChangeReason::UNLOCKED_TO_PHYSICAL) {
+        if (ChangeScreenDisplayMode(displayMode, reason)) {
+            TLOGI(WmsLogTag::DMS,
+                "Lock or Unlock to displayMode: %{public}d with reason: %{public}d success!", displayMode, reason);
+            return DMError::DM_OK;
+        } else {
+            TLOGI(WmsLogTag::DMS,
+                "Lock or Unlock to displayMode: %{public}d with reason: %{public}d failed!", displayMode, reason);
+            return DMError::DM_ERROR_UNKNOWN;
+        }
+    }
+
+    if (!GetPhysicalFoldLockFlag()) {
+        TLOGI(WmsLogTag::DMS, "Change screen display mode: %{public}d with default reason", displayMode);
+        ChangeScreenDisplayMode(displayMode);
+        return DMError::DM_OK;
+    } else {
+        TLOGW(WmsLogTag::DMS,
+            "Locked in display mode: %{public}d, currentDisplayMode_: %{public}d,"
+            "can't change to display mode: %{public}d",
+            GetTargetModeMatchStatus(GetForceFoldStatus()), currentDisplayMode_, displayMode);
+        return DMError::DM_ERROR_FOLDSTATUS_LOCKED;
+    }
+}
+
+bool FoldScreenPolicy::IsFoldStatusSupported(const std::unordered_set<FoldStatus>& supportedFoldStatus,
+    FoldStatus targetFoldStatus) const
+{
+    return supportedFoldStatus_.find(targetFoldStatus) != supportedFoldStatus_.end();
+}
+
+bool FoldScreenPolicy::GetPhysicalFoldLockFlag() const
+{
+    return physicalFoldLockFlag_.load(std::memory_order_relaxed);
+}
+
+void FoldScreenPolicy::SetPhysicalFoldLockFlag(bool physicalFoldLockFlag)
+{
+    TLOGI(WmsLogTag::DMS, "Set physicalFoldLockFlag_ as %{public}d", physicalFoldLockFlag);
+    physicalFoldLockFlag_.store(physicalFoldLockFlag, std::memory_order_relaxed);
+}
+
 void FoldScreenPolicy::SendSensorResult(FoldStatus foldStatus) {}
 
 ScreenId FoldScreenPolicy::GetCurrentScreenId()
@@ -57,9 +104,87 @@ FoldDisplayMode FoldScreenPolicy::GetScreenDisplayMode()
     return lastDisplayMode_;
 }
 
-FoldStatus FoldScreenPolicy::GetFoldStatus()
+bool FoldScreenPolicy::GetPhysicalFoldStatus() const
 {
     return lastFoldStatus_;
+}
+
+FoldStatus FoldScreenPolicy::GetForceFoldStatus() const
+{
+    return forceFoldStatus_.load(std::memory_order_relaxed);
+}
+
+void FoldScreenPolicy::SetForceFoldStatus(FoldStatus targetFoldStatus)
+{
+    TLOGI(WmsLogTag::DMS, "Set forceFoldStatus_ as %{public}d", targetFoldStatus);
+    forceFoldStatus_.store(targetFoldStatus, std::memory_order_relaxed);
+}
+
+DMError FoldScreenPolicy::ForceSetFoldStatusAndLock(FoldStatus targetFoldStatus)
+{
+    if (!IsFoldStatusSupported(GetSupportedFoldStatus(), targetFoldStatus)) {
+        TLOGE(WmsLogTag::DMS, "current device does not support this fold status: %{public}d", targetFoldStatus);
+        return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+    bool wasFoldStatusLocked = GetPhysicalFoldLockFlag();
+    FoldStatus previousForceFoldStatus = GetForceFoldStatus();
+    if (!wasFoldStatusLocked) {
+        SetPhysicalFoldLockFlag(true);
+    }
+    SetForceFoldStatus(targetFoldStatus);
+    FoldDisplayMode targetDisplayMode = GetTargetModeMatchStatus(targetFoldStatus);
+    if (currentDisplayMode_ == targetDisplayMode) {
+        TLOGI(WmsLogTag::DMS, "Already in target displayMode: %{public}d. No mode change needed, but status is updated",
+            targetDisplayMode);
+        if (previousForceFoldStatus != targetFoldStatus) {
+            ScreenSessionManager::GetInstance().NotifyFoldStatusChanged(targetFoldStatus);
+        }
+        return DMError::DM_OK;
+    }
+    TLOGI(WmsLogTag::DMS, "Current displaymode %{public}d is different from target: %{public}d, attempting mode change",
+        currentDisplayMode_, targetDisplayMode);
+    DMError ret = ManageScreenDisplayModeChange(targetDisplayMode, DisplayModeChangeReason::FORCE_LOCKED);
+    if (ret == DMError::DM_OK) {
+        TLOGI(WmsLogTag::DMS, "Force to set fold status: %{public}d success!", targetFoldStatus);
+        ScreenSessionManager::GetInstance().NotifyFoldStatusChanged(targetFoldStatus);
+    } else {
+        TLOGW(WmsLogTag::DMS, "Force to set fold status: %{public}d failed, return previous status", targetFoldStatus);
+        SetPhysicalFoldLockFlag(wasFoldStatusLocked);
+        SetForceFoldStatus(previousForceFoldStatus);
+    }
+    return ret;
+}
+
+DMError FoldScreenPolicy::RestorePhysicalFoldStatus()
+{
+    if (!GetPhysicalFoldLockFlag()) {
+        TLOGW(WmsLogTag::DMS, "physicalFoldLockFlag_ already been false");
+        return DMError::DM_ERROR_FOLDSTATUS_UNLOCKED;
+    }
+    bool wasFoldStatusLocked = GetPhysicalFoldLockFlag();
+    FoldStatus previousForceFoldStatus = GetForceFoldStatus();
+    SetPhysicalFoldLockFlag(false);
+    SetForceFoldStatus(FoldStatus::UNKNOWN);
+    FoldStatus lastFoldStatus = GetPhysicalFoldStatus();
+    FoldDisplayMode targetDisplayMode = GetModeMatchStatus();
+    if (currentDisplayMode_ == targetDisplayMode) {
+        TLOGI(WmsLogTag::DMS, "Already in target displayMode: %{public}d. No mode change needed, but status is updated",
+            targetDisplayMode);
+        ScreenSessionManager::GetInstance().NotifyFoldStatusChanged(lastFoldStatus);
+        return DMError::DM_OK;
+    }
+    TLOGI(WmsLogTag::DMS, "Current displaymode %{public}d is different from target: %{public}d, attempting mode change",
+        currentDisplayMode_, targetDisplayMode);
+    DMError ret = ManageScreenDisplayModeChange(targetDisplayMode, DisplayModeChangeReason::UNLOCKED_TO_PHYSICAL);
+    if (ret == DMError::DM_OK) {
+        TLOGI(WmsLogTag::DMS, "Restore to set fold status: %{public}d success!", lastFoldStatus);
+        ScreenSessionManager::GetInstance().NotifyFoldStatusChanged(lastFoldStatus);
+    } else {
+        TLOGW(WmsLogTag::DMS, "Restore to set fold status: %{public}d failed, return previous status", lastFoldStatus);
+        SetPhysicalFoldLockFlag(wasFoldStatusLocked);
+        SetForceFoldStatus(previousForceFoldStatus);
+    }
+    return ret;
 }
 
 void FoldScreenPolicy::SetFoldStatus(FoldStatus foldStatus)
@@ -146,4 +271,12 @@ void FoldScreenPolicy::SetMainScreenRegion(DMRect& mainScreenRegion) {}
 void FoldScreenPolicy::SetIsClearingBootAnimation(bool isClearingBootAnimation) {}
 
 void FoldScreenPolicy::GetAllCreaseRegion(std::vector<FoldCreaseRegionItem>& foldCreaseRegionItems) const {}
+
+const std::unordered_set<FoldStatus>& FoldScreenPolicy::GetSupportedFoldStatus() const
+{
+    static const std::unordered_set<FoldStatus> supportedStatus = {
+        FoldStatus::UNKNOWN
+    };
+    return supportedStatus;
+}
 } // namespace OHOS::Rosen

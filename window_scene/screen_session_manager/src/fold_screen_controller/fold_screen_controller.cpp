@@ -149,7 +149,10 @@ void FoldScreenController::SetDisplayMode(const FoldDisplayMode displayMode)
         TLOGW(WmsLogTag::DMS, "foldScreenPolicy_ is null");
         return;
     }
-    foldScreenPolicy_->ChangeScreenDisplayMode(displayMode);
+    DMError ret = foldScreenPolicy_->ManageScreenDisplayModeChange(displayMode);
+    if (ret == DMError::DM_ERROR_FOLDSTATUS_LOCKED) {
+        TLOGW(WmsLogTag::DMS, "Fold status locked, unsupport set display mode");
+    }
 }
 
 void FoldScreenController::RecoverDisplayMode()
@@ -173,7 +176,46 @@ void FoldScreenController::RecoverDisplayMode()
         return;
     }
     TLOGI(WmsLogTag::DMS, "%{public}d -> %{public}d", currentDisplayMode, displayMode);
-    foldScreenPolicy_->ChangeScreenDisplayMode(displayMode, DisplayModeChangeReason::RECOVER);
+    DMError ret = foldScreenPolicy_->ManageScreenDisplayModeChange(displayMode, DisplayModeChangeReason::RECOVER);
+    if (ret == DMError::DM_ERROR_FOLDSTATUS_LOCKED) {
+        TLOGW(WmsLogTag::DMS, "Fold status locked, unsupport set display mode");
+    }
+}
+
+DMError FoldScreenController::ForceSetFoldStatusAndLock(FoldStatus targetFoldStatus)
+{
+    if (foldScreenPolicy_ == nullptr) {
+        TLOGW(WmsLogTag::DMS, "foldScreenPolicy_ is null");
+        return DMError::DM_ERROR_NULLPTR;
+    }
+    return foldScreenPolicy_->ForceSetFoldStatusAndLock(targetFoldStatus);
+}
+
+DMError FoldScreenController::RestorePhysicalFoldStatus()
+{
+    if (foldScreenPolicy_ == nullptr) {
+        TLOGW(WmsLogTag::DMS, "foldScreenPolicy_ is null");
+        return DMError::DM_ERROR_NULLPTR;
+    }
+    return foldScreenPolicy_->RestorePhysicalFoldStatus();
+}
+
+bool FoldScreenController::GetPhysicalFoldLockFlag() const
+{
+    if (foldScreenPolicy_ == nullptr) {
+        TLOGW(WmsLogTag::DMS, "foldScreenPolicy_ is null");
+        return DMError::DM_ERROR_NULLPTR;
+    }
+    return foldScreenPolicy_->GetPhysicalFoldLockFlag();
+}
+
+FoldStatus FoldScreenController::GetPhysicalFoldStatus() const
+{
+    if (foldScreenPolicy_ == nullptr) {
+        TLOGW(WmsLogTag::DMS, "foldScreenPolicy_ is null");
+        return DMError::DM_ERROR_NULLPTR;
+    }
+    return foldScreenPolicy_->GetPhysicalFoldStatus();
 }
 
 void FoldScreenController::LockDisplayStatus(bool locked)
@@ -205,7 +247,13 @@ FoldStatus FoldScreenController::GetFoldStatus()
         TLOGW(WmsLogTag::DMS, "foldScreenPolicy_ is null");
         return FoldStatus::UNKNOWN;
     }
-    return foldScreenPolicy_->GetFoldStatus();
+    if (foldScreenPolicy_->GetPhysicalFoldLockFlag()) {
+        FoldStatus lockFoldStatus = foldScreenPolicy_->GetForceFoldStatus();
+        TLOGI(WmsLogTag::DMS,
+            "foldScreenPolicy_ lock fold status, return force lock fold status: %{public}d", lockFoldStatus);
+        return lockFoldStatus;
+    }
+    return foldScreenPolicy_->GetPhysicalFoldStatus();
 }
 
 void FoldScreenController::SetFoldStatus(FoldStatus foldStatus)
