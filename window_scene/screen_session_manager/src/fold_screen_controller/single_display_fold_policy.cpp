@@ -48,6 +48,12 @@ const std::string FULL_TP_OFF = "0,1";
 #endif
 } // namespace
 
+const std::unordered_set<FoldStatus> SingleDisplayFoldPolicy::supportedFoldStatus_ = {
+    FoldStatus::EXPAND,
+    FoldStatus::FOLDED,
+    FoldStatus::HALF_FOLD
+};
+
 SingleDisplayFoldPolicy::SingleDisplayFoldPolicy(std::recursive_mutex& displayInfoMutex,
     std::shared_ptr<TaskScheduler> screenPowerTaskScheduler)
     : displayInfoMutex_(displayInfoMutex), screenPowerTaskScheduler_(screenPowerTaskScheduler)
@@ -161,14 +167,17 @@ bool SingleDisplayFoldPolicy::CheckDisplayModeChange(FoldDisplayMode displayMode
     return true;
 }
 
-void SingleDisplayFoldPolicy::ChangeScreenDisplayMode(FoldDisplayMode displayMode, DisplayModeChangeReason reason)
+bool SingleDisplayFoldPolicy::ChangeScreenDisplayMode(FoldDisplayMode displayMode, DisplayModeChangeReason reason)
 {
     if (!CheckDisplayModeChange(displayMode, false)) {
-        return;
+        return false;
     }
+    TLOGI(WmsLogTag::DMS, "start change displaymode: %{public}d, reason: %{public}d", displayMode, reason);
     ChangeScreenDisplayModeInner(displayMode, reason);
     ScreenSessionManager::GetInstance().NotifyDisplayModeChanged(displayMode);
     ScreenSessionManager::GetInstance().SwitchScrollParam(displayMode);
+    TLOGD(WmsLogTag::DMS, "end change displaymode: %{public}d, reason: %{public}d", displayMode, reason);
+    return true;
 }
 
 void SingleDisplayFoldPolicy::ChangeScreenDisplayMode(FoldDisplayMode displayMode, bool isForce,
@@ -223,7 +232,10 @@ void SingleDisplayFoldPolicy::SendSensorResult(FoldStatus foldStatus)
 {
     TLOGI(WmsLogTag::DMS, "SendSensorResult FoldStatus: %{public}d", foldStatus);
     FoldDisplayMode displayMode = GetModeMatchStatus();
-    ChangeScreenDisplayMode(displayMode);
+    DMError ret = ManageScreenDisplayModeChange(displayMode);
+    if (ret == DMError::DM_ERROR_FOLDSTATUS_LOCKED) {
+        TLOGW(WmsLogTag::DMS, "fold status locked, unsupport change display mode");
+    }
 }
 
 sptr<FoldCreaseRegion> SingleDisplayFoldPolicy::GetCurrentFoldCreaseRegion()
@@ -279,6 +291,11 @@ void SingleDisplayFoldPolicy::GetAllCreaseRegion(std::vector<FoldCreaseRegionIte
     foldCreaseRegionItems.push_back(FLandCreaseItem);
 }
 
+const std::unordered_set<FoldStatus>& SingleDisplayFoldPolicy::GetSupportedFoldStatus() const
+{
+    return supportedFoldStatus_;
+}
+
 void SingleDisplayFoldPolicy::LockDisplayStatus(bool locked)
 {
     TLOGI(WmsLogTag::DMS, "LockDisplayStatus locked: %{public}d", locked);
@@ -307,14 +324,22 @@ void SingleDisplayFoldPolicy::UpdateForPhyScreenPropertyChange()
     TLOGI(WmsLogTag::DMS, "CurrentScreen(%{public}" PRIu64 ")", screenId_);
     FoldDisplayMode displayMode = GetModeMatchStatus();
     if (currentDisplayMode_ != displayMode) {
-        ChangeScreenDisplayMode(displayMode);
+        DMError ret = ManageScreenDisplayModeChange(displayMode);
+        if (ret == DMError::DM_ERROR_FOLDSTATUS_LOCKED) {
+            TLOGW(WmsLogTag::DMS, "Fold status locked, unsupport change display mode");
+        }
     }
 }
 
 FoldDisplayMode SingleDisplayFoldPolicy::GetModeMatchStatus()
 {
+    return GetModeMatchStatus(currentFoldStatus_);
+}
+
+FoldDisplayMode SingleDisplayFoldPolicy::GetModeMatchStatus(FoldStatus targetFoldStatus)
+{
     FoldDisplayMode displayMode = FoldDisplayMode::UNKNOWN;
-    switch (currentFoldStatus_) {
+    switch (targetFoldStatus) {
         case FoldStatus::EXPAND: {
             displayMode = FoldDisplayMode::FULL;
             break;
@@ -332,6 +357,11 @@ FoldDisplayMode SingleDisplayFoldPolicy::GetModeMatchStatus()
         }
     }
     return displayMode;
+}
+
+FoldDisplayMode SingleDisplayFoldPolicy::GetTargetModeMatchStatus(FoldStatus targetFoldStatus)
+{
+    return GetModeMatchStatus(targetFoldStatus);
 }
 
 void SingleDisplayFoldPolicy::ReportFoldDisplayModeChange(FoldDisplayMode displayMode)
