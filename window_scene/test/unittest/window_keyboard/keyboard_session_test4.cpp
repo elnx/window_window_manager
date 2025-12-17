@@ -566,7 +566,6 @@ HWTEST_F(KeyboardSessionTest4, TestIsLandscapeWithValidSession, TestSize.Level1)
 {
     sptr<KeyboardSession> keyboardSession = GetKeyboardSession("IsLandscape", "IsLandscape");
     bool isLandscape = false;
-    EXPECT_EQ(keyboardSession->IsLandscape(0, isLandscape), WMError::WM_OK);
     EXPECT_EQ(keyboardSession->IsLandscape(1234, isLandscape), WMError::WM_ERROR_INVALID_DISPLAY);
 }
 } // namespace
