@@ -731,6 +731,35 @@ HWTEST_F(SessionStubTest, HandleSetPipParentWindowId, Function | SmallTest | Lev
 }
 
 /**
+ * @tc.name: HandleIsPiPActive
+ * @tc.desc: sessionStub HandleIsPiPActive
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStubTest, HandleIsPiPActive, Function | SmallTest | Level2)
+{
+    ASSERT_NE(session_, nullptr);
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option(MessageOption::TF_SYNC);
+
+    uint32_t code = static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_IS_PIP_ACTIVE);
+    data.WriteInterfaceToken(SessionStub::GetDescriptor());
+    ASSERT_EQ(session_->OnRemoteRequest(code, data, reply, option), ERR_NONE);
+
+    MessageParcel data1;
+    data1.WriteInterfaceToken(SessionStub::GetDescriptor());
+    MockMessageParcel::SetWriteInt32ErrorFlag(true);
+    ASSERT_EQ(session_->OnRemoteRequest(code, data, reply, option), ERR_INVALID_DATA);
+    MockMessageParcel::SetWriteInt32ErrorFlag(false);
+
+    MessageParcel data2;
+    data2.WriteInterfaceToken(SessionStub::GetDescriptor());
+    MockMessageParcel::SetWriteBoolErrorFlag(true);
+    ASSERT_EQ(session_->OnRemoteRequest(code, data, reply, option), ERR_INVALID_DATA);
+    MockMessageParcel::SetWriteBoolErrorFlag(false);
+}
+
+/**
  * @tc.name: HandleSetWindowTransitionAnimation
  * @tc.desc: sessionStub sessionStubTest
  * @tc.type: FUNC
