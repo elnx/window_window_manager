@@ -87,7 +87,8 @@ void OneEuroFilter::Reset()
 
 void MoveResampler::PushEvent(int64_t timeUs, int32_t posX, int32_t posY)
 {
-    events_.push_back({ timeUs, posX, posY });
+    lastRawEvent_ = { timeUs, posX, posY };
+    events_.push_back(lastRawEvent_);
     CleanupOldEvents(timeUs);
 }
 
@@ -106,6 +107,7 @@ MoveEvent MoveResampler::ResampleAt(int64_t targetTimeUs)
 void MoveResampler::Reset()
 {
     events_.clear();
+    lastRawEvent_ = {};
     filterX_.Reset();
     filterY_.Reset();
 }
@@ -116,7 +118,7 @@ std::pair<double, double> MoveResampler::ResampleRaw(int64_t targetTimeUs)
     CleanupOldEvents(targetTimeUs);
 
     if (events_.empty()) {
-        return { 0.0, 0.0 };
+        return { static_cast<double>(lastRawEvent_.posX), static_cast<double>(lastRawEvent_.posY) };
     }
 
     // Only one event available → no sampling, direct value return;
@@ -154,7 +156,7 @@ size_t MoveResampler::FindSegmentIndex(int64_t targetTimeUs) const
 std::pair<double, double> MoveResampler::LinearFitAt(size_t startIdx, size_t endIdx, int64_t targetTimeUs) const
 {
     if (events_.empty()) {
-        return { 0.0, 0.0 };
+        return { static_cast<double>(lastRawEvent_.posX), static_cast<double>(lastRawEvent_.posY) };
     }
 
     if (startIdx > endIdx || endIdx >= events_.size()) {
@@ -215,7 +217,7 @@ std::pair<double, double> MoveResampler::LinearFitAt(size_t startIdx, size_t end
 std::pair<double, double> MoveResampler::InterpolateLinear(int64_t targetTimeUs) const
 {
     if (events_.empty()) {
-        return { 0.0, 0.0 };
+        return { static_cast<double>(lastRawEvent_.posX), static_cast<double>(lastRawEvent_.posY) };
     }
 
     if (events_.size() == 1) {
@@ -254,7 +256,7 @@ std::pair<double, double> MoveResampler::InterpolateLinear(int64_t targetTimeUs)
 std::pair<double, double> MoveResampler::ExtrapolateFit(int64_t targetTimeUs) const
 {
     if (events_.empty()) {
-        return { 0.0, 0.0 };
+        return { static_cast<double>(lastRawEvent_.posX), static_cast<double>(lastRawEvent_.posY) };
     }
     size_t nEvents = events_.size();
     size_t startIdx = (nEvents > 5) ? (nEvents - 5) : 0; // 5: using up to last 5 points

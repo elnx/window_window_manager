@@ -313,6 +313,8 @@ void MoveDragController::InitMoveDragProperty()
 
     // Sync properties from SceneSession
     SyncPropertiesFromSceneSession();
+
+    moveResampler_.Reset();
 }
 
 void MoveDragController::InitCrossDisplayProperty(DisplayId displayId, uint64_t initParentNodeId)
