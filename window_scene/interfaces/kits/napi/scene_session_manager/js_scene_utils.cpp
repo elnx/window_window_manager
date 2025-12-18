@@ -412,7 +412,7 @@ bool IsJsSpecifiedReasonUndefined(napi_env env, napi_value jsSpecifiedReason, Se
     if (GetType(env, jsSpecifiedReason) != napi_undefined) {
         int32_t specifiedReason = static_cast<int32_t>(SpecifiedReason::BY_SCB);
         if (!ConvertFromJsValue(env, jsSpecifiedReason, specifiedReason)) {
-            WLOGFE("Failed to convert parameter to specifiedReason");
+            TLOGE(WmsLogTag::WMS_LIFE, "Failed to convert parameter to specifiedReason");
             return false;
         }
         sessionInfo.specifiedReason_ = static_cast<SpecifiedReason>(specifiedReason);
