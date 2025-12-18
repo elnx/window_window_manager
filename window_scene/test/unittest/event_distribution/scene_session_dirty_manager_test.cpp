@@ -1236,6 +1236,23 @@ HWTEST_F(SceneSessionDirtyManagerTest, CalTransformTest_04, TestSize.Level1)
         .Scale(scale, sceneSession->GetPivotX(), sceneSession->GetPivotY()).Inverse());
     ScreenSessionManagerClient::GetInstance().screenSessionMap_.erase(screenId);
     ScreenSessionManagerClient::GetInstance().OnUpdateFoldDisplayMode(displayMode);
+
+    ScreenSessionManagerClient::GetInstance().OnUpdateFoldDisplayMode(FoldDisplayMode::UNKNOWN);
+    screenSession->GetScreenProperty().SetPhysicalRotation(180.0f);
+    screenSession->GetScreenProperty().SetScreenComponentRotation(180.0f);
+    manager_->CalTransform(sceneSession, transform, testSingleHandData);
+
+    sceneSession->sessionInfo_.isSystem_ = false;
+    manager_->CalTransform(sceneSession, transform, testSingleHandData);
+
+    sceneSession->sessionInfo_.isSystem_ = true;
+    sceneSession->sessionInfo_.bundleName_ = "CalTransformTest_SCBDesktop_04";
+    manager_->CalTransform(sceneSession, transform, testSingleHandData);
+
+    sceneSession->sessionInfo_.bundleName_ = "CalTransformTest_SCBScreenLock_04";
+    screenSession->GetScreenProperty().SetPhysicalRotation(180.0f);
+    screenSession->GetScreenProperty().SetScreenComponentRotation(90.0f);
+    manager_->CalTransform(sceneSession, transform, testSingleHandData);
 }
 
 /**
