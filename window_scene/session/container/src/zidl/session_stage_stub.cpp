@@ -1381,4 +1381,5 @@ int SessionStageStub::HandleUpdateBrightness(MessageParcel& data, MessageParcel&
     }
     return ERR_NONE;
 }
+// TODO
 } // namespace OHOS::Rosen

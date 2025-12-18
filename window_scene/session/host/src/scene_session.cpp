@@ -9257,6 +9257,7 @@ void SceneSession::SetColorSpace(ColorSpace colorSpace)
 
 void SceneSession::AddSidebarBlur()
 {
+    // TODO
     auto surfaceNode = GetSurfaceNode();
     if (!surfaceNode) {
         TLOGE(WmsLogTag::WMS_PC, "surfaceNode is null");
@@ -9570,6 +9571,7 @@ std::map<Rosen::WindowType, Rosen::SystemBarProperty>& SceneSession::GetCurrentS
 
 void SceneSession::AddRSNodeModifier(bool isDark, const std::shared_ptr<RSBaseNode>& rsNode)
 {
+    // TODO
     if (!rsNode) {
         TLOGE(WmsLogTag::WMS_PC, "rsNode is nullptr");
         return;
@@ -9605,6 +9607,7 @@ void SceneSession::AddRSNodeModifier(bool isDark, const std::shared_ptr<RSBaseNo
 
 void SceneSession::SetSidebarBlur(bool isDefaultSidebarBlur, bool isNeedAnimation)
 {
+    // TODO
     TLOGI(WmsLogTag::WMS_PC, "isDefaultSidebarBlur: %{public}d, isNeedAnimation: %{public}d",
         isDefaultSidebarBlur, isNeedAnimation);
     auto surfaceNode = GetSurfaceNode();
@@ -9635,6 +9638,7 @@ void SceneSession::SetSidebarBlur(bool isDefaultSidebarBlur, bool isNeedAnimatio
 
 void SceneSession::ModifyRSAnimatableProperty(bool isDefaultSidebarBlur, bool isDark, bool isNeedAnimation)
 {
+    // TODO
     TLOGI(WmsLogTag::WMS_PC, "isDefaultSidebarBlur: %{public}d, isDark: %{public}d, isNeedAnimation: %{public}d",
         isDefaultSidebarBlur, isDark, isNeedAnimation);
     // sidebar animation duration
@@ -9927,6 +9931,7 @@ void SceneSession::HookSceneSessionActivation(NotifyHookSceneSessionActivationFu
 
 void SceneSession::SetSidebarBlurMaximize(bool isMaximize)
 {
+    // TODO
     TLOGI(WmsLogTag::WMS_PC, "isMaximize: %{public}d", isMaximize);
     auto surfaceNode = GetSurfaceNode();
     if (!surfaceNode) {
@@ -9956,6 +9961,7 @@ void SceneSession::SetSidebarBlurMaximize(bool isMaximize)
 
 void SceneSession::ModifyRSAnimatablePropertyMaximize(bool isMaximize, bool isDark)
 {
+    // TODO
     TLOGI(WmsLogTag::WMS_PC, "isMaximize: %{public}d, isDark: %{public}d", isMaximize, isDark);
     // sidebar maximize animation duration
     constexpr int32_t duration = 150;

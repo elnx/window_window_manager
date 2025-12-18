@@ -198,6 +198,7 @@ public:
     WMError SetFollowParentMultiScreenPolicy(bool enabled) override;
     WMError UseImplicitAnimation(bool useImplicit) override;
     bool IsHitHotAreas(std::shared_ptr<MMI::PointerEvent>& pointerEvent) override;
+    // TODO
 
     /*
      * PC Window Layout
@@ -626,6 +627,8 @@ private:
      * Window Decor
      */
     WMError GrayOutMaximizeButton(bool isGrayOut);
+
+    // TODO
 };
 } // namespace Rosen
 } // namespace OHOS

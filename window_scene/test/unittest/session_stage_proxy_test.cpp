@@ -1311,6 +1311,7 @@ HWTEST_F(SessionStageProxyTest, UpdateBrightness, TestSize.Level1)
     ASSERT_EQ(WSError::WS_ERROR_IPC_FAILED, sessionStage_->UpdateBrightness(brightness));
     MockMessageParcel::ClearAllErrorFlag();
 }
+// TODO
 } // namespace
 } // namespace Rosen
 } // namespace OHOS

@@ -7962,5 +7962,7 @@ bool WindowSceneSessionImpl::IsHitHotAreas(std::shared_ptr<MMI::PointerEvent>& p
     }
     return false;
 }
+
+// TODO
 } // namespace Rosen
 } // namespace OHOS

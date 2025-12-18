@@ -2500,4 +2500,5 @@ WSError SessionStageProxy::UpdateBrightness(float brightness)
     int32_t ret = reply.ReadInt32();
     return static_cast<WSError>(ret);
 }
+// TODO
 } // namespace OHOS::Rosen

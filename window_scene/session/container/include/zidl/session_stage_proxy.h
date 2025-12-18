@@ -125,6 +125,7 @@ public:
     // Window Property
     WSError UpdateBrightness(float brightness) override;
     void UpdateDensity() override;
+    // TODO
 
 private:
     static inline BrokerDelegator<SessionStageProxy> delegator_;

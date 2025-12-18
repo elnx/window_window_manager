@@ -108,6 +108,7 @@ enum class SessionStageInterfaceCode {
     TRANS_ID_ACTIVE_STATUS_CHANGE,
     // Brightness
     TRANS_ID_UPDATE_BRIGHTNESS,
+    // TODO
 };
 }   // namespace Rosen
 }   // namespace OHOS

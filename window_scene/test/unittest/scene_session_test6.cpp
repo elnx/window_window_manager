@@ -2043,6 +2043,7 @@ HWTEST_F(SceneSessionTest6, TestRequestMoveResampleOnNextVsync, TestSize.Level1)
     session->RequestMoveResampleOnNextVsync(false, false);
     EXPECT_FALSE(called);
 }
+// TODO
 } // namespace
 } // namespace Rosen
 } // namespace OHOS

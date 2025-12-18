@@ -1572,6 +1572,7 @@ HWTEST_F(SessionStageStubTest, HandleUpdateBrightness, TestSize.Level1)
     ASSERT_TRUE(sessionStageStub_ != nullptr);
     EXPECT_EQ(ERR_NONE, sessionStageStub_->HandleUpdateBrightness(data, reply));
 }
+// TODO
 } // namespace
 } // namespace Rosen
 } // namespace OHOS

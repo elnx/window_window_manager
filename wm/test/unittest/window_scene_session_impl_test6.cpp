@@ -116,6 +116,7 @@ HWTEST_F(WindowSceneSessionImplTest6, MaximizeEvent, TestSize.Level1)
     window->MaximizeEvent(window->hostSession_);
     EXPECT_EQ(window->property_->GetIsShowDecorInFreeMultiWindow(), false);
 }
+// TODO
 }
 } // namespace Rosen
 } // namespace OHOS
