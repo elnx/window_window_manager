@@ -23,6 +23,7 @@
 #include "key_event.h"
 #include "mock/mock_session_stage.h"
 #include "mock/mock_accesstoken_kit.h"
+#include "mock/mock_vsync_station.h"
 #include "screen_manager.h"
 #include "screen_session_manager_client/include/screen_session_manager_client.h"
 #include "session/host/include/sub_session.h"
@@ -1510,29 +1511,47 @@ HWTEST_F(SceneSessionTest6, TestRunAfterNVsyncs, TestSize.Level1)
 {
     SessionInfo info;
     auto session = sptr<SceneSession>::MakeSptr(info, nullptr);
-    bool taskExecuted = false;
+    auto mockVsyncStation = std::make_shared<MockVsyncStation>();
+    session->SetVsyncStation(mockVsyncStation);
 
     // Case 1: vsyncCount = 1
-    session->requestNextVsyncFunc_ = [](const std::shared_ptr<VsyncCallback>& cb) {
-        cb->onCallback(0, 0);
-    };
-    session->RunAfterNVsyncs(1, [&](int64_t, int64_t) { taskExecuted = true; });
-    EXPECT_TRUE(taskExecuted);
+    {
+        bool taskExecuted = false;
+
+        EXPECT_CALL(*mockVsyncStation, RequestVsync(_))
+            .WillRepeatedly(Invoke([](const std::shared_ptr<VsyncCallback>& cb) {
+                ASSERT_NE(cb, nullptr);
+                cb->onCallback(0, 0);
+            }));
+
+        session->RunAfterNVsyncs(1, [&](int64_t, int64_t) { taskExecuted = true; });
+        EXPECT_TRUE(taskExecuted);
+    }
 
     // Case 2: vsyncCount = 3
-    taskExecuted = false;
-    session->requestNextVsyncFunc_ = [](const std::shared_ptr<VsyncCallback>& cb) {
-        static int times = 0;
-        if (++times <= 3) cb->onCallback(0, 0);
-    };
-    session->RunAfterNVsyncs(3, [&](int64_t, int64_t) { taskExecuted = true; });
-    EXPECT_TRUE(taskExecuted);
+    {
+        bool taskExecuted = false;
+        int vsyncTimes = 0;
 
-    // Case 3: requestNextVsyncFunc_ = nullptr
-    taskExecuted = false;
-    session->requestNextVsyncFunc_ = nullptr;
-    session->RunAfterNVsyncs(1, [&](int64_t, int64_t) { taskExecuted = true; });
-    EXPECT_FALSE(taskExecuted);
+        EXPECT_CALL(*mockVsyncStation, RequestVsync(_))
+            .WillRepeatedly(Invoke([&](const std::shared_ptr<VsyncCallback>& cb) {
+                ASSERT_NE(cb, nullptr);
+                if (++vsyncTimes <= 3) {
+                    cb->onCallback(0, 0);
+                }
+            }));
+
+        session->RunAfterNVsyncs(3, [&](int64_t, int64_t) { taskExecuted = true; });
+        EXPECT_TRUE(taskExecuted);
+    }
+
+    // Case 3: VsyncStation is null
+    {
+        bool taskExecuted = false;
+        session->SetVsyncStation(nullptr);
+        session->RunAfterNVsyncs(1, [&](int64_t, int64_t) { taskExecuted = true; });
+        EXPECT_FALSE(taskExecuted);
+    }
 
     // Case 4: RestoreGravityWhenDragEnd will not crash
     session->RestoreGravityWhenDragEnd();
@@ -2014,34 +2033,30 @@ HWTEST_F(SceneSessionTest6, TestRequestMoveResampleOnNextVsync, TestSize.Level1)
     auto session = sptr<SceneSession>::MakeSptr(info, nullptr);
     session->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(session));
 
+    auto mockVsyncStation = std::make_shared<MockVsyncStation>();
+    session->SetVsyncStation(mockVsyncStation);
+
+
     // Force PostTask to execute immediately
     session->handler_ = nullptr;
 
     bool called = false;
-    session->requestNextVsyncFunc_ = [&](auto cb) {
-        cb->onCallback(100000, 0);
-        called = true;
-    };
+    EXPECT_CALL(*mockVsyncStation, RequestVsync(_))
+        .WillRepeatedly(Invoke([&](const std::shared_ptr<VsyncCallback>& cb) {
+            ASSERT_NE(cb, nullptr);
+            cb->onCallback(100000, 0);
+            called = true;
+        }));
 
     // Case 1: Normal call → should run callback
-    session->canRequestMoveResampleVsync_ = true;
     session->moveDragController_->isStartMove_ = false;
-    session->RequestMoveResampleOnNextVsync(true, true);
+    session->RequestMoveResampleOnNextVsync();
     EXPECT_TRUE(called);
 
     called = false;
-    session->canRequestMoveResampleVsync_ = true;
     session->moveDragController_->isStartMove_ = true;
-    session->RequestMoveResampleOnNextVsync(true, true);
+    session->RequestMoveResampleOnNextVsync();
     EXPECT_TRUE(called);
-
-    // Case 2: Multiple requests before next vsync → ignored
-    called = false;
-    session->canRequestMoveResampleVsync_ = true;
-    session->requestNextVsyncFunc_ = [&](auto cb) {};
-    session->RequestMoveResampleOnNextVsync(false, false);
-    session->RequestMoveResampleOnNextVsync(false, false);
-    EXPECT_FALSE(called);
 }
 } // namespace
 } // namespace Rosen
