@@ -92,6 +92,9 @@ public:
 void ScreenSessionManagerClientTest::SetUp()
 {
     screenSessionManagerClient_ = &ScreenSessionManagerClient::GetInstance();
+    {
+        std::lock_guard<
+    }
 }
 
 void ScreenSessionManagerClientTest::TearDown()
