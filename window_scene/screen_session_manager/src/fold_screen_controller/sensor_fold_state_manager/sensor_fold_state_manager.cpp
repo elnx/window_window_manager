@@ -71,6 +71,7 @@ void SensorFoldStateManager::HandleSensorChange(FoldStatus nextState, float angl
         }
     };
     taskProcessor_.PushToQueue(task);
+    taskProcessor_.Notify();
 }
 
 void SensorFoldStateManager::HandleSensorChange(FoldStatus nextState, const std::vector<float> &angles,
@@ -133,6 +134,7 @@ void SensorFoldStateManager::HandleSensorChange(FoldStatus nextState, const std:
         }
     };
     taskProcessor_.PushToQueue(task);
+    taskProcessor_.Notify();
 }
 
 void SensorFoldStateManager::FinishTaskSequence()
