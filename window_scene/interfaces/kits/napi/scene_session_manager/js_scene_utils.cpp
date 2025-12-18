@@ -621,7 +621,7 @@ bool ConvertSessionInfoName(napi_env env, napi_value jsObject, SessionInfo& sess
         !IsJsWindowInputTypeUndefind(env, jsWindowInputType, sessionInfo) ||
         !IsJsIsAbilityHookUndefind(env, jsIsAbilityHook, sessionInfo) ||
         !IsJsRequestIdUndefind(env, jsRequestId, sessionInfo) ||
-        !IsJsSpecifiedReasonUndefined(env, jsSpecifiedReason, sessionInfo)) || 
+        !IsJsSpecifiedReasonUndefined(env, jsSpecifiedReason, sessionInfo) ||
         !IsJsIsAncoApplicationUndefind(env, jsIsAncoApplication, sessionInfo)) {
         return false;
     }
