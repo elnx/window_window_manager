@@ -487,10 +487,7 @@ void MockSessionManagerService::ResetSpecificWindowZIndex(int32_t clientUserId, 
         TLOGE(WmsLogTag::WMS_FOCUS, "sessionManagerServiceProxy is nullptr");
         return;
     }
-    WSError ret = sceneSessionManagerProxy->ResetSpecificWindowZIndex(pid);
-    if (ret != WSError::WS_OK) {
-        TLOGD(WmsLogTag::WMS_FOCUS, "reset failed, result: %{public}d", ret);
-    }
+    sceneSessionManagerProxy->ResetSpecificWindowZIndex(pid);
 }
 
 ErrCode MockSessionManagerService::NotifySceneBoardAvailable()
