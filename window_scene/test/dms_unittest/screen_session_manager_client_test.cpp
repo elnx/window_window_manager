@@ -212,7 +212,7 @@ HWTEST_F(ScreenSessionManagerClientTest, GetScreenSessionExtra, TestSize.Level1)
  * @tc.type: FUNC
  */
 HWTEST_F(ScreenSessionManagerClientTest, OnScreenConnectionChanged01, TestSize.Level1)
-    {
+{
     sptr<IRemoteObject> iRemoteObjectMocker = new IRemoteObjectMocker();
     screenSessionManagerClient_->screenSessionManager_ = new ScreenSessionManagerProxy(iRemoteObjectMocker);
     EXPECT_NE(screenSessionManagerClient_->screenSessionManager_, nullptr);
@@ -240,7 +240,6 @@ HWTEST_F(ScreenSessionManagerClientTest, OnScreenConnectionChanged01, TestSize.L
 HWTEST_F(ScreenSessionManagerClientTest, OnScreenConnectionChanged02, TestSize.Level1)
 {
     EXPECT_NE(screenSessionManagerClient_->screenSessionManager_, nullptr);
- 
     ScreenEvent screenEvent = ScreenEvent::DISCONNECTED;
     SessionOption option = {
         .rsId_ = 0,
