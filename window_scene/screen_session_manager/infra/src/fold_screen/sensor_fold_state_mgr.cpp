@@ -216,6 +216,7 @@ void SensorFoldStateMgr::HandleSensorChange(FoldStatus nextStatus)
         }
     };
     taskProcessor_.PushToQueue(task);
+    taskProcessor_.Notify();
 }
 
 void SensorFoldStateMgr::FinishTaskSequence()
