@@ -792,7 +792,7 @@ void Session::UpdateSessionTouchable(bool touchable)
 
 WSError Session::SetFocusable(bool isFocusable)
 {
-    WLOGFI("SetFocusable id: %{public}d, focusable: %{public}d", GetPersistentId(), isFocusable);
+    TLOGI(WmsLogTag::WMS_FOCUS, "id: %{public}d, focusable: %{public}d", GetPersistentId(), isFocusable);
     GetSessionProperty()->SetFocusable(isFocusable);
     if (isFocused_ && !GetFocusable()) {
         FocusChangeReason reason = FocusChangeReason::FOCUSABLE;
@@ -2433,14 +2433,6 @@ WSError Session::NotifyAppForceLandscapeConfigUpdated()
         return WSError::WS_ERROR_NULLPTR;
     }
     return sessionStage_->NotifyAppForceLandscapeConfigUpdated();
-}
-
-WSError Session::NotifyAppForceLandscapeConfigEnableUpdated()
-{
-    if (!sessionStage_) {
-        return WSError::WS_ERROR_NULLPTR;
-    }
-    return sessionStage_->NotifyAppForceLandscapeConfigEnableUpdated();
 }
 
 WSError Session::NotifyAppHookWindowInfoUpdated()

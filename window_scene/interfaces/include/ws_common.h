@@ -475,6 +475,8 @@ struct SessionInfo {
     StartWindowType startWindowType_ = StartWindowType::DEFAULT;
     bool isSetStartWindowType_ = false;
     SpecifiedReason specifiedReason_ = SpecifiedReason::DEFAULT;
+    // only init when requestSceneSession from SCB
+    bool isAncoApplication_ = false;
     int32_t scenarios = 0;
     bool isPrelaunch_ = false;
 
