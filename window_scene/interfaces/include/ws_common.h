@@ -413,7 +413,6 @@ struct SessionInfo {
     sptr<IRemoteObject> rootToken_ = nullptr;
     uint64_t screenId_ = -1;
     bool isPersistentRecover_ = false;
-    bool isFromIcon_ = false;
     AtomicServiceInfo atomicServiceInfo_;
 
     mutable std::shared_ptr<AAFwk::Want> want = nullptr; // want for ability start
