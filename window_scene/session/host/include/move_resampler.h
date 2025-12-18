@@ -203,10 +203,38 @@ private:
      */
     void CleanupOldEvents(int64_t currentTimeUs);
 
+    /**
+     * @brief Buffered raw move events used for interpolation and fitting.
+     * Cleared by time pruning; may become empty during idle periods.
+     */
     std::deque<MoveEvent> events_;
+
+    /**
+     * @brief Maximum time window (in microseconds) for retaining events_.
+     * Older events are pruned to keep the history fresh and stable.
+     */
     int64_t maxEventIntervalUs_;
+
+    /**
+     * @brief One Euro filter for smoothing X coordinates during resampling.
+     */
     OneEuroFilter filterX_;
+
+    /**
+     * @brief One Euro filter for smoothing Y coordinates during resampling.
+     */
     OneEuroFilter filterY_;
+
+    /**
+     * @brief Last raw pointer event (non-resampled and unfiltered).
+     *
+     * When the pointer stops moving but remains down, maybe no new events
+     * will arrive, and the buffered events can be cleared by time pruning.
+     * This stored raw event preserves the true last position to avoid jumps
+     * during resampling. Using the raw value prevents recursive filtering
+     * and keeps the state stable during idle periods.
+     */
+    MoveEvent lastRawEvent_;
 };
 } // namespace Rosen
 } // namespace OHOS
