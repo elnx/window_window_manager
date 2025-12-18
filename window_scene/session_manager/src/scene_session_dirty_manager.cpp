@@ -263,11 +263,6 @@ void SceneSessionDirtyManager::CalTransform(const sptr<SceneSession>& sceneSessi
 
     if (isRotate || !isSystem || displayModeIsFull || displayModeIsGlobalFull ||
         (displayModeIsMain && foldScreenStateInternel) || displayModeIsCoordination) {
-        if (isScreenLockWindow && isRotateWindow && ((displayModeIsMain && foldScreenStateInternel) ||
-            (displayModeIsFull && FoldScreenStateInternel::IsSingleDisplayPocketFoldDevice()))) {
-            CalSpecialNotRotateTransform(sceneSession, screenProperty, transform, useUIExtension);
-            return;
-        }
         Vector2f scale(sceneSession->GetScaleX(), sceneSession->GetScaleY());
         Vector2f translate = sceneSession->GetSessionGlobalPosition(useUIExtension);
         if (useUIExtension && UpdateModalExtensionInCompatStatus(sceneSession, transform)) {
@@ -278,6 +273,10 @@ void SceneSessionDirtyManager::CalTransform(const sptr<SceneSession>& sceneSessi
                              .Scale(scale, sceneSession->GetPivotX(), sceneSession->GetPivotY()).Inverse();
         return;
     }
+    if (isScreenLockWindow && isRotateWindow && isSystem) {
+            CalSpecialNotRotateTransform(sceneSession, screenProperty, transform, useUIExtension);
+            return;
+        }
     CalNotRotateTransform(sceneSession, transform, useUIExtension);
 }
 
