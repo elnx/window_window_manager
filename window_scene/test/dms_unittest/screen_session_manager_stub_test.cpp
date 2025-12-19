@@ -3545,6 +3545,42 @@ HWTEST_F(ScreenSessionManagerStubTest, SyncScreenPowerState, TestSize.Level3)
         EXPECT_EQ(res, ERR_NONE);
     }
 }
+
+/**
+ * @tc.name: ProcGetDisplaySnapshotWithOption01
+ * @tc.desc: normal function, ProcGetDisplaySnapshotWithOption test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerStubTest, ProcGetDisplaySnapshotWithOption01, TestSize.Level1)
+{
+    {
+        MessageParcel data;
+        MessageParcel reply;
+        MessageOption option;
+        uint32_t code = static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_GET_DISPLAY_SNAPSHOT_WITH_OPTION);
+        int res = stub_->OnRemoteRequest(code, data, reply, option);
+        EXPECT_EQ(res, ERR_TRANSACTION_FAILED);
+    }
+    {
+        MessageParcel data;
+        MessageParcel reply;
+        MessageOption option;
+        uint32_t code = static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_GET_DISPLAY_SNAPSHOT_WITH_OPTION);
+        data.WriteInterfaceToken(ScreenSessionManagerStub::GetDescriptor());
+        data.WriteUint64(0);
+        data.WriteBool(false);
+        data.WriteBool(false);
+        data.WriteBool(false);
+        data.WriteFloat(0.5f);
+        data.WriteFloat(0.5f);
+        data.WriteInt32(200);
+        data.WriteInt32(200);
+        data.WriteUint32(200);
+        data.WriteUint32(200);
+        int res = stub_->OnRemoteRequest(code, data, reply, option);
+        EXPECT_EQ(res, ERR_NONE);
+    }
+}
 }
 }
 }
