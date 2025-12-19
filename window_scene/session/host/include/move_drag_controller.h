@@ -288,6 +288,7 @@ private:
     struct MoveTempProperty {
         int32_t pointerId_ = -1;
         int32_t pointerType_ = -1;
+        int64_t lastPointerActionTimeUs_ = -1;
         int32_t lastDownPointerPosX_ = -1;
         int32_t lastDownPointerPosY_ = -1;
         int32_t lastDownPointerWindowX_ = -1;

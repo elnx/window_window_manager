@@ -54,6 +54,11 @@ struct FilterParam {
 const FilterParam DEFAULT_FILTER_PARAM = { 0.8, 0.005, 1.0 };
 
 /**
+ * @brief One Euro Filter parameters for startup phase (smoother but more laggy).
+ */
+const FilterParam STARTUP_FILTER_PARAM = { 0.1, 0.005, 1.0 };
+
+/**
  * @brief One Euro Filter implementation for smoothing input signals.
  */
 class OneEuroFilter {
@@ -74,6 +79,26 @@ public:
      * @return The filtered output value.
      */
     double Filter(int64_t curTimeUs, double curValue);
+
+    /**
+     * @brief Sets new filter parameters.
+     *
+     * @param param New parameters for the filter.
+     */
+    void SetParam(const FilterParam& param)
+    {
+        filterParam_ = param;
+    }
+
+    /**
+     * @brief Gets the current filter parameters.
+     *
+     * @return The current filter parameters.
+     */
+    const FilterParam& GetParam() const
+    {
+        return filterParam_;
+    }
 
     /**
      * @brief Resets the filter state.
@@ -129,7 +154,10 @@ public:
      */
     explicit MoveResampler(int64_t maxEventIntervalUs = DEFAULT_MAX_EVENT_INTERVAL_US,
                            const FilterParam& filterParam = DEFAULT_FILTER_PARAM)
-        : maxEventIntervalUs_(maxEventIntervalUs), filterX_(filterParam), filterY_(filterParam) {}
+        : maxEventIntervalUs_(maxEventIntervalUs), filterX_(filterParam), filterY_(filterParam) {
+        startupParam_ = STARTUP_FILTER_PARAM;
+        normalParam_ = filterParam;
+    }
 
     /**
      * @brief Pushs a new input event to the buffer and discards outdated events.
@@ -148,6 +176,16 @@ public:
      * @return The resampled MoveEvent at the target time.
      */
     MoveEvent ResampleAt(int64_t targetTimeUs);
+
+    /**
+     * @brief Enable startup smoothing (stronger filtering that fades out).
+     * Call this when drag begins.
+     */
+    void BeginStartup(int64_t startupTimeUs)
+    {
+        startupPhase_ = true;
+        startupTimeUs_ = startupTimeUs;
+    }
 
     /**
      * @brief Resets the resampler state, clearing all buffered events and filter states.
@@ -235,6 +273,32 @@ private:
      * and keeps the state stable during idle periods.
      */
     MoveEvent lastRawEvent_;
+
+    /**
+     * @brief Duration of startup smoothing (microseconds).
+     */
+    static constexpr int64_t STARTUP_DURATION_US = 120'000; // 120ms
+
+    /**
+     * @brief Whether the resampler is in the initial drag startup phase.
+     * During startup, stronger smoothing is applied and gradually relaxed.
+     */
+    bool startupPhase_ = false;
+
+    /**
+     * @brief Timestamp when startup phase began.
+     */
+    int64_t startupTimeUs_ = 0;
+
+    /**
+     * @brief Temporary filter parameters used during startup.
+     */
+    FilterParam startupParam_ = STARTUP_FILTER_PARAM;
+
+    /**
+     * @brief Regular filter parameters (copied from user config).
+     */
+    FilterParam normalParam_ = DEFAULT_FILTER_PARAM;
 };
 } // namespace Rosen
 } // namespace OHOS
