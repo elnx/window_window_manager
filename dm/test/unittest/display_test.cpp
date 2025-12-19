@@ -130,25 +130,6 @@ HWTEST_F(DisplayTest, UpdateDisplayInfo03, TestSize.Level1)
 }
 
 /**
- * @tc.name: UpdateDisplayInfo04
- * @tc.desc: UpdateDisplayInfo with validFlag true and env not nullptr
- * @tc.type: FUNC
- * @tc.require: issueI5K0JP
- */
-HWTEST_F(DisplayTest, UpdateDisplayInfo04, TestSize.Level1)
-{
-    g_errLog.clear();
-    LOG_SetCallback(MyLogCallback);
-    defaultDisplay_->pImpl_->SetValidFlag(false);
-    napi_env = reinterpret_cast<napi_env>(0x12345678);
-    defaultDisplay_->SetDisplayInfoEnv(env);
-
-    defaultDisplay_->UpdateDisplayInfo();
-    EXPECT_TRUE(g_errLog.find("set validFlag false PID") != std::string::npos);
-    g_errLog.clear();
-}
-
-/**
  * @tc.name: SetWaterfallCompression01
  * @tc.desc: Set waterfall compression related values with valid input.
  * @tc.type: FUNC

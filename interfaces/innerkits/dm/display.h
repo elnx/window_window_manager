@@ -195,7 +195,7 @@ public:
 
     void SetDisplayInfoEnv(napi_env env);
 
-    void SetDisplayUptateTime(std::chrono::steady_clock::time_poin currentTime);
+    void SetDisplayUptateTime(std::chrono::steady_clock::time_point currentTime);
 
     std::chrono::steady_clock::time_poin GetDisplayUptateTime();
 
