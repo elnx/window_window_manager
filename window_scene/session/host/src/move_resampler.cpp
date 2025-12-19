@@ -22,15 +22,8 @@ namespace OHOS {
 namespace Rosen {
 double OneEuroFilter::Filter(int64_t curTimeUs, double curValue)
 {
-    constexpr int64_t RESET_TIME_US = 50 * 1000; // 50ms
-
-    // Reset state on first input, timestamp reversal, or large time jump
-    if (!initialized || curTimeUs <= preTimeUs || (curTimeUs - preTimeUs) > RESET_TIME_US) {
-        initialized = true;
-        preValue = useInitialValue_ ? initialValue_ : curValue;
-        preTimeUs = curTimeUs;
-        preDeriv = 0;
-        return curValue;
+    if (auto initValue = InitializeIfNeeded(curTimeUs, curValue)) {
+        return *initValue;
     }
 
     // Calculate time delta in seconds
@@ -61,6 +54,31 @@ double OneEuroFilter::Filter(int64_t curTimeUs, double curValue)
     return filteredValue;
 }
 
+std::optional<double> OneEuroFilter::InitializeIfNeeded(int64_t curTimeUs, double curValue)
+{
+    constexpr int64_t MAX_SAMPLE_GAP_US  = 50'000; // 50ms
+
+    // Init state on first input, timestamp reversal, or large time jump
+    const bool needInit = (!initialized || curTimeUs <= preTimeUs || (curTimeUs - preTimeUs) > MAX_SAMPLE_GAP_US);
+
+    if (!needInit) {
+        return std::nullopt;
+    }
+
+    // If this is the first frame (not yet initialized) and the caller
+    // has provided an explicit initial baseline (useInitialValue_),
+    // initialize the internal state using initialValue_. This supports
+    // soft-start smoothing at drag begin.
+    // For all later resets (initialized == true), the filter always
+    // initializes from the incoming curValue to avoid unwanted jumps.
+    preValue = (!initialized && useInitialValue_) ? initialValue_ : curValue;
+
+    preTimeUs = curTimeUs;
+    preDeriv = 0.0;
+    initialized = true;
+    return preValue;
+}
+
 double OneEuroFilter::Alpha(double cutoff, double dt) const
 {
     constexpr double MIN_VALUE = 1e-6;
@@ -81,19 +99,15 @@ void OneEuroFilter::Reset()
 {
     initialized = false;
     preTimeUs = 0;
-    preValue = 0;
-    preDeriv = 0;
+    preValue = 0.0;
+    preDeriv = 0.0;
 }
 
 void MoveResampler::PushEvent(int64_t timeUs, int32_t posX, int32_t posY)
 {
-    // Auto-startup when the first event arrives
-    if (events_.empty() && !startupPhase_) {
-        startupPhase_ = true;
-        startupTimeUs_ = timeUs;
-        filterX_.SetInitialValue(0.0);
-        filterY_.SetInitialValue(0.0);
-    }
+    // Initialize startup phase on first event, using zero initial
+    // position instead of first event position to avoid large jumps
+    BeginStartup(timeUs, 0.0, 0.0);
 
     lastRawEvent_ = { timeUs, posX, posY };
     events_.push_back(lastRawEvent_);
@@ -102,31 +116,10 @@ void MoveResampler::PushEvent(int64_t timeUs, int32_t posX, int32_t posY)
 
 MoveEvent MoveResampler::ResampleAt(int64_t targetTimeUs)
 {
+    // Apply startup smoothing if in startup phase
+    ApplyStartupSmoothing(targetTimeUs);
+
     auto [rawX, rawY] = ResampleRaw(targetTimeUs);
-
-    // [Added] Handle startup smoothing
-    if (startupPhase_) {
-        int64_t dt = targetTimeUs - startupTimeUs_;
-        if (dt < STARTUP_DURATION_US) {
-            double t = static_cast<double>(dt) / STARTUP_DURATION_US;
-
-            // Linearly blend minCutoff from startup to normal
-            FilterParam blended;
-            blended.minCutoff = startupParam_.minCutoff +
-                                (normalParam_.minCutoff - startupParam_.minCutoff) * t;
-            blended.beta = normalParam_.beta;       // beta unchanged
-            blended.dCutoff = normalParam_.dCutoff; // same
-
-            filterX_.SetParam(blended);
-            filterY_.SetParam(blended);
-        } else {
-            // Startup finished → use normal filter params
-            startupPhase_ = false;
-            filterX_.SetParam(normalParam_);
-            filterY_.SetParam(normalParam_);
-        }
-    }
-
     auto filteredX = filterX_.Filter(targetTimeUs, rawX);
     auto filteredY = filterY_.Filter(targetTimeUs, rawY);
     return {
@@ -143,8 +136,49 @@ void MoveResampler::Reset()
     filterX_.Reset();
     filterY_.Reset();
 
+    startupInitialized_ = false;
     startupPhase_ = false;
     startupTimeUs_ = 0;
+}
+
+void MoveResampler::BeginStartup(int64_t startupTimeUs, double initialX, double initialY)
+{
+    if (startupInitialized_) {
+        return;
+    }
+
+    startupInitialized_ = true;
+    startupPhase_ = true;
+    startupTimeUs_ = startupTimeUs;
+    filterX_.SetInitialValue(initialX);
+    filterY_.SetInitialValue(initialY);
+}
+
+void MoveResampler::ApplyStartupSmoothing(int64_t targetTimeUs)
+{
+    if (!startupPhase_) {
+        return;
+    }
+
+    int64_t dt = targetTimeUs - startupTimeUs_;
+    if (dt < startupDurationUs_) {
+        double t = static_cast<double>(dt) / startupDurationUs_;
+
+        // Blend only the minCutoff parameter from "very smooth" → "normal smooth".
+        // beta and dCutoff remain unchanged to preserve derivative behavior.
+        FilterParam blended;
+        blended.minCutoff = startupParam_.minCutoff + (normalParam_.minCutoff - startupParam_.minCutoff) * t;
+        blended.beta = normalParam_.beta;
+        blended.dCutoff = normalParam_.dCutoff;
+
+        filterX_.SetParam(blended);
+        filterY_.SetParam(blended);
+    } else {
+        // Startup finished → use normal filter params
+        startupPhase_ = false;
+        filterX_.SetParam(normalParam_);
+        filterY_.SetParam(normalParam_);
+    }
 }
 
 std::pair<double, double> MoveResampler::ResampleRaw(int64_t targetTimeUs)
