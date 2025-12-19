@@ -19,8 +19,8 @@
 #include <string>
 #include "dm_common.h"
 #include "noncopyable.h"
+typedef struct napi_env__* api_env;
 
-typedef struct napi_env_* napi_env;
 
 namespace OHOS::Rosen {
 class DisplayInfo;
@@ -193,11 +193,24 @@ public:
      */
     DMError GetLiveCreaseRegion(FoldCreaseRegion& region) const;
 
-    void SetDisplayInfoEnv(napi_env env);
+    /**
+     * @brief Set the env
+     * @param { env } the napi_env
+     */
+    void SetDisplayInfoEnv(api_env env);
 
-    void SetDisplayUptateTime(std::chrono::steady_clock::time_poin currentTime);
+    /**
+     * @brief Set the displayuptatetime
+     * @param { currentTime } the uptatetime
+     */
+    void SetDisplayUptateTime(std::chrono::steady_clock::time_point currentTime);
 
-    std::chrono::steady_clock::time_poin GetDisplayUptateTime();
+    /**
+     * @brief Get the displayuptatetime
+     * 
+     * @return displayuptatetime
+     */
+    std::chrono::steady_clock::time_point GetDisplayUptateTime();
 
 protected:
     // No more methods or variables can be defined here.

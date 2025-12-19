@@ -49,12 +49,12 @@ public:
         displayInfo_ = value;
     }
 
-    void SetDisplayInfoEnv(napi_env env)
+    void SetDisplayInfoEnv(api_env env)
     {
         env_ = env;
     }
 
-    napi_env GetDisplayInfoEnv()
+    api_env GetDisplayInfoEnv()
     {
         return env_;
     }
@@ -69,7 +69,7 @@ public:
         return validFlag_;
     }
 
-    void SetDisplayUptateTime(std::chrono::steady_clock::time_poin currentTime)
+    void SetDisplayUptateTime(std::chrono::steady_clock::time_point currentTime)
     {
         displayUptateTime_ = currentTime;
     }
@@ -80,15 +80,13 @@ public:
     }
 
 private:
-    static thread_local sptr<DisplayInfo> displayInfo_;
-    static thread_local bool validFlag_;
-    static thread_local napi_env env_;
+    sptr<DisplayInfo> displayInfo_;
+    bool validFlag_;
+    static thread_local api_env env_;
     std::chrono::steady_clock::time_point displayUptateTime_;
     std::mutex displayInfoMutex_;
 };
-thread_local sptr<DisplayInfo> displayInfo_;
-thread_local bool validFlag_ = false;
-thread_local napi_env env_ = nullptr;
+thread_local api_env env_ = nullptr;
 Display::Display(const std::string& name, sptr<DisplayInfo> info)
     : pImpl_(new Impl(name, info))
 {
@@ -222,9 +220,10 @@ void Display::UpdateDisplayInfo(sptr<DisplayInfo> displayInfo) const
         return;
     }
     pImpl_->SetDisplayInfo(displayInfo);
+    pImpl_->SetValidFlag(true);
 }
 
-void Display::SetDisplayInfoEnv(napi_env env)
+void Display::SetDisplayInfoEnv(api_env env)
 {
     if (pImpl_ == nullptr) {
         TLOGE(WmsLogTag::DMS, "pImpl_ is nullptr");
@@ -249,26 +248,26 @@ std::chrono::steady_clock::time_poin Display::GetDisplayUptateTime()
 
 void Display::UpdateDisplayInfo() const
 {
-    napi_env env = pImpl_->GetDisplayInfoEnv();
+    api_env env = pImpl_->GetDisplayInfoEnv();
     if (!pImpl_->GetValidFlag()) {
         auto displayInfo = SingletonContainer::Get<DisplayManagerAdapter>().GetDisplayInfo(GetId());
     }
     UpdateDisplayInfo(displayInfo);
-    pImpl_->SetValidFlag(true);
-    pid_t pid = getpid();
-    pid_t tid = gettid();
-    TLOGI(WmsLogTag::DMS, "set validFlag ture PID %{pubilc}d TID %{pubilc}d", pid, tid);
+    TLOGD(WmsLogTag::DMS, "set validFlag ture PID %{pubilc}d TID %{pubilc}d ENV %{public}p", getpid(), gettid(), env);
     if (env != nullptr) {
         auto asyncTask = [this]() {
             pImpl_->SetValidFlag(false);
             pid_t asyncpid = getpid();
             pid_t asynctid = gettid();
-            TLOGI(WmsLogTag::DMS, "set validFlag ture PID %{pubilc}d TID %{pubilc}d", asyncpid, asynctid);
+            TLOGD(WmsLogTag::DMS, "set validFlag false PID %{pubilc}d TID %{pubilc}d ENV{public}p",
+                getpid(), gettid(), env);
         };
-        napi_send_event(env,asyncTask,napi_eprio_vip,"UpdateDisplayValid");
+        napi_send_event(env, asyncTask, napi_eprio_vip, "UpdateDisplayValid");
     }
     else {
         pImpl_->SetValidFlag(false);
+        TLOGD(WmsLogTag::DMS, "set validFlag false PID %{pubilc}d TID %{pubilc}d ENV %{public}p",
+            getpid(), gettid(), env);
     }
 }
 
@@ -309,6 +308,10 @@ sptr<DisplayInfo> Display::GetDisplayInfoWithCache() const
 sptr<CutoutInfo> Display::GetCutoutInfo() const
 {
     auto displayInfo = GetDisplayInfo();
+    if (displayInfo == nullptr) {
+        TLOGE(WmsLogTag::DMS, "get display info failed, display id : %{public}" PRIu64, GetId());
+        RETURN DmError::DM_ERROR_NULLPTR;
+    }
     return SingletonContainer::Get<DisplayManagerAdapter>().GetCutoutInfo(GetId(), displayInfo->GetWidth(),
                                                                           displayInfo->GetHeight(),
                                                                           displayInfo->GetOriginRotation());
