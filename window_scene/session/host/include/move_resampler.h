@@ -43,20 +43,41 @@ struct MoveEvent {
  * @brief Parameters for One Euro Filter.
  */
 struct FilterParam {
+    /**
+     * @brief Baseline cutoff value for the low-pass filter.
+     *
+     * Represents the minimum smoothing strength. Larger values reduce smoothing
+     * and smaller values increase smoothing. This value does not correspond to
+     * a physical frequency; it is a normalized parameter commonly tuned empirically.
+     */
     double minCutoff;
+
+    /**
+     * @brief Speed coefficient controlling how much the cutoff increases with motion.
+     *
+     * Higher beta makes the filter more responsive to fast motion. This is also
+     * a normalized, unit-less empirical parameter.
+     */
     double beta;
+
+    /**
+     * @brief Cutoff used for smoothing the derivative term.
+     *
+     * This controls how aggressively the derivative (dx/dt) is low-pass filtered
+     * before being used for adaptive adjustment. Also a normalized parameter.
+     */
     double dCutoff;
 };
 
 /**
  * @brief Recommended One Euro Filter parameters
  */
-const FilterParam DEFAULT_FILTER_PARAM = { 0.8, 0.005, 1.0 };
+constexpr FilterParam DEFAULT_FILTER_PARAM = { 0.8, 0.005, 1.0 };
 
 /**
  * @brief One Euro Filter parameters for startup phase (smoother but more laggy).
  */
-const FilterParam STARTUP_FILTER_PARAM = { 0.1, 0.005, 1.0 };
+constexpr FilterParam STARTUP_FILTER_PARAM = { 0.1, 0.005, 1.0 };
 
 /**
  * @brief One Euro Filter implementation for smoothing input signals.
@@ -91,16 +112,6 @@ public:
     }
 
     /**
-     * @brief Gets the current filter parameters.
-     *
-     * @return The current filter parameters.
-     */
-    const FilterParam& GetParam() const
-    {
-        return filterParam_;
-    }
-
-    /**
      * @brief Sets an initial value for the filter.
      *
      * @param initialValue The initial value to use on the first input.
@@ -117,6 +128,23 @@ public:
     void Reset();
 
 private:
+    /**
+     * @brief Initializes the filter state if required for the current sample.
+     *
+     * Initialization occurs when:
+     *   - the filter has not been initialized yet (first frame),
+     *   - the timestamp goes backward,
+     *   - or the gap between samples is too large.
+     *
+     * On the first initialization, an explicit initialValue_ may be used.
+     * Later initializations always use curValue.
+     *
+     * @return std::optional<double>
+     *         Contains the initialized value if initialization occurred,
+     *         otherwise std::nullopt.
+     */
+    std::optional<double> InitializeIfNeeded(int64_t curTimeUs, double curValue);
+
     /**
      * @brief Computes the smoothing factor α for a given cutoff frequency.
      *
@@ -138,17 +166,45 @@ private:
 
     FilterParam filterParam_;
     bool initialized = false;
-    bool useInitialValue_ = false;
-    double initialValue_ = 0.0;
     int64_t preTimeUs = 0;
     double preValue = 0.0;
     double preDeriv = 0.0;
+
+    /**
+     * @brief Indicates whether an explicit initial filter value is provided.
+     *
+     * When true, the filter’s internal state (preValue_) will be initialized
+     * using initialValue_ on the first frame. When false, the first frame
+     * initializes preValue_ using the incoming curValue.
+     *
+     * This mechanism allows the filter to start from a controlled baseline
+     * instead of the raw input, enabling soft-start smoothing during drag
+     * initialization.
+     */
+    bool useInitialValue_ = false;
+
+    /**
+     * @brief Explicit starting value used for initializing the internal filter state.
+     *
+     * On the first frame (or after a reset), the filter returns this value directly
+     * if useInitialValue_ is true. This forces the smoothing process to begin from
+     * a predefined baseline and prevents an abrupt jump from the first input sample.
+     *
+     * Subsequent frames will transition smoothly from this baseline toward the
+     * actual incoming values according to One Euro filtering rules.
+     */
+    double initialValue_ = 0.0;
 };
 
 /**
  * @brief Default maximum event retention time in microseconds.
  */
-constexpr int64_t DEFAULT_MAX_EVENT_INTERVAL_US = 60 * 1000; // 60ms
+constexpr int64_t DEFAULT_MAX_EVENT_INTERVAL_US = 60'000; // 60ms
+
+/**
+ * @brief Duration of startup smoothing (microseconds).
+ */
+constexpr int64_t STARTUP_DURATION_US = 120'000; // 120ms
 
 /**
  * @brief Move resampler that buffers input events and produces smooth positions
@@ -163,14 +219,18 @@ public:
      * @brief Creates a MoveResampler with the given event retention time and filter parameters.
      *
      * @param maxEventIntervalUs Maximum age of events to keep, in microseconds.
-     * @param filterParam        Parameters for the One Euro Filter.
+     * @param startupDurationUs Duration of the startup phase, in microseconds.
+     * @param startupParam Filter parameters to use during startup phase.
+     * @param normalParam Filter parameters to use during normal operation.
      */
     explicit MoveResampler(int64_t maxEventIntervalUs = DEFAULT_MAX_EVENT_INTERVAL_US,
-                           const FilterParam& filterParam = DEFAULT_FILTER_PARAM)
-        : maxEventIntervalUs_(maxEventIntervalUs), filterX_(filterParam), filterY_(filterParam) {
-        startupParam_ = STARTUP_FILTER_PARAM;
-        normalParam_ = filterParam;
-    }
+                           int64_t startupDurationUs = STARTUP_DURATION_US,
+                           const FilterParam& startupParam = STARTUP_FILTER_PARAM,
+                           const FilterParam& normalParam = DEFAULT_FILTER_PARAM) :
+                           maxEventIntervalUs_(maxEventIntervalUs),
+                           startupDurationUs_(startupDurationUs),
+                           startupParam_(startupParam),
+                           normalParam_(normalParam) {}
 
     /**
      * @brief Pushs a new input event to the buffer and discards outdated events.
@@ -196,6 +256,27 @@ public:
     void Reset();
 
 private:
+    /**
+     * @brief Begins the startup phase for stronger smoothing.
+     *
+     * @param startupTimeUs The timestamp when startup begins (in microseconds).
+     * @param initialX The initial X position for the filter.
+     * @param initialY The initial Y position for the filter.
+     */
+    void BeginStartup(int64_t startupTimeUs, double initialX, double initialY);
+
+    /**
+     * @brief Gradually transitions filter parameters from the startup profile
+     *        to the normal profile based on elapsed time since startup began.
+     *
+     * This method is called on every resampling request during the startup
+     * phase. As time progresses, the filter becomes progressively less smooth
+     * and more responsive, avoiding sudden jumps at the beginning of a move.
+     *
+     * @param targetTimeUs The target timestamp to sample at (in microseconds).
+     */
+    void ApplyStartupSmoothing(int64_t targetTimeUs);
+
     /**
      * @brief Computes an unfiltered sample at the given timestamp using
      *        interpolation or extrapolation.
@@ -245,6 +326,17 @@ private:
     void CleanupOldEvents(int64_t currentTimeUs);
 
     /**
+     * @brief Last raw pointer event (non-resampled and unfiltered).
+     *
+     * When the pointer stops moving but remains down, maybe no new events
+     * will arrive, and the buffered events can be cleared by time pruning.
+     * This stored raw event preserves the true last position to avoid jumps
+     * during resampling. Using the raw value prevents recursive filtering
+     * and keeps the state stable during idle periods.
+     */
+    MoveEvent lastRawEvent_;
+
+    /**
      * @brief Buffered raw move events used for interpolation and fitting.
      * Cleared by time pruning; may become empty during idle periods.
      */
@@ -257,34 +349,18 @@ private:
     int64_t maxEventIntervalUs_;
 
     /**
-     * @brief One Euro filter for smoothing X coordinates during resampling.
-     */
-    OneEuroFilter filterX_;
-
-    /**
-     * @brief One Euro filter for smoothing Y coordinates during resampling.
-     */
-    OneEuroFilter filterY_;
-
-    /**
-     * @brief Last raw pointer event (non-resampled and unfiltered).
+     * @brief Indicates whether the startup phase has been activated.
      *
-     * When the pointer stops moving but remains down, maybe no new events
-     * will arrive, and the buffered events can be cleared by time pruning.
-     * This stored raw event preserves the true last position to avoid jumps
-     * during resampling. Using the raw value prevents recursive filtering
-     * and keeps the state stable during idle periods.
+     * This flag prevents BeginStartup() from being invoked multiple times
+     * during a single move sequence.
      */
-    MoveEvent lastRawEvent_;
+    bool startupInitialized_ = false;
 
     /**
-     * @brief Duration of startup smoothing (microseconds).
-     */
-    static constexpr int64_t STARTUP_DURATION_US = 120'000; // 120ms
-
-    /**
-     * @brief Whether the resampler is in the initial drag startup phase.
-     * During startup, stronger smoothing is applied and gradually relaxed.
+     * @brief Indicates whether the resampler is actively in the startup phase.
+     *
+     * During this phase, filter parameters gradually transition from
+     * a heavily-smoothed profile to the normal profile.
      */
     bool startupPhase_ = false;
 
@@ -294,14 +370,33 @@ private:
     int64_t startupTimeUs_ = 0;
 
     /**
-     * @brief Temporary filter parameters used during startup.
+     * @brief Duration (in microseconds) of the startup smoothing phase.
+     *
+     * A value of zero disables the startup phase entirely:
+     * no transitional smoothing will be applied, and the filter
+     * will immediately use the normal filter parameters.
      */
-    FilterParam startupParam_ = STARTUP_FILTER_PARAM;
+    int64_t startupDurationUs_ = 0;
 
     /**
-     * @brief Regular filter parameters (copied from user config).
+     * @brief Filter parameters used for the initial smoothing during startup.
      */
-    FilterParam normalParam_ = DEFAULT_FILTER_PARAM;
+    FilterParam startupParam_;
+
+    /**
+     * @brief Steady-state filter parameters used after startup completes.
+     */
+    FilterParam normalParam_;
+
+    /**
+     * @brief One Euro filter for smoothing X coordinates during resampling.
+     */
+    OneEuroFilter filterX_;
+
+    /**
+     * @brief One Euro filter for smoothing Y coordinates during resampling.
+     */
+    OneEuroFilter filterY_;
 };
 } // namespace Rosen
 } // namespace OHOS

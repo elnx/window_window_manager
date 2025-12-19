@@ -1489,7 +1489,6 @@ WSError MoveDragController::UpdateMoveTempProperty(const std::shared_ptr<MMI::Po
         case MMI::PointerEvent::POINTER_ACTION_DOWN:
             moveTempProperty_.pointerId_ = pointerItem.GetOriginPointerId();
             moveTempProperty_.pointerType_ = pointerEvent->GetSourceType();
-            moveTempProperty_.lastPointerActionTimeUs_ = pointerEvent->GetActionTime();
             moveTempProperty_.lastDownPointerPosX_ = pointerItem.GetDisplayX();
             moveTempProperty_.lastDownPointerPosY_ = pointerItem.GetDisplayY();
             moveTempProperty_.lastMovePointerPosX_ = pointerItem.GetDisplayX();
@@ -1502,7 +1501,6 @@ WSError MoveDragController::UpdateMoveTempProperty(const std::shared_ptr<MMI::Po
                 TLOGW(WmsLogTag::WMS_LAYOUT, "Ignoring pointer event, pointer ID or type mismatch");
                 return WSError::WS_DO_NOTHING;
             }
-            moveTempProperty_.lastPointerActionTimeUs_ = pointerEvent->GetActionTime();
             moveTempProperty_.lastMovePointerPosX_ = pointerItem.GetDisplayX();
             moveTempProperty_.lastMovePointerPosY_ = pointerItem.GetDisplayY();
             break;
