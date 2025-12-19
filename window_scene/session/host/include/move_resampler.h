@@ -245,6 +245,13 @@ private:
     void CleanupOldEvents(int64_t currentTimeUs);
 
     /**
+     * @brief Begins the startup phase for stronger smoothing.
+     *
+     * @param startTimeUs The timestamp when startup begins (in microseconds).
+     */
+    void BeginStartup(int64_t startTimeUs);
+
+    /**
      * @brief Buffered raw move events used for interpolation and fitting.
      * Cleared by time pruning; may become empty during idle periods.
      */
@@ -281,6 +288,12 @@ private:
      * @brief Duration of startup smoothing (microseconds).
      */
     static constexpr int64_t STARTUP_DURATION_US = 120'000; // 120ms
+
+
+    /**
+     * @brief Whether the startup phase has been initialized.
+     */
+    bool startupInitialized_ = false;
 
     /**
      * @brief Whether the resampler is in the initial drag startup phase.

@@ -88,11 +88,8 @@ void OneEuroFilter::Reset()
 void MoveResampler::PushEvent(int64_t timeUs, int32_t posX, int32_t posY)
 {
     // Auto-startup when the first event arrives
-    if (events_.empty() && !startupPhase_) {
-        startupPhase_ = true;
-        startupTimeUs_ = timeUs;
-        filterX_.SetInitialValue(0.0);
-        filterY_.SetInitialValue(0.0);
+    if (events_.empty()) {
+        BeginStartup(timeUs);
     }
 
     lastRawEvent_ = { timeUs, posX, posY };
@@ -143,6 +140,7 @@ void MoveResampler::Reset()
     filterX_.Reset();
     filterY_.Reset();
 
+    startupInitialized_ = false;
     startupPhase_ = false;
     startupTimeUs_ = 0;
 }
@@ -305,6 +303,18 @@ void MoveResampler::CleanupOldEvents(int64_t currentTimeUs)
     while (!events_.empty() && events_.front().timeUs < threshold) {
         events_.pop_front();
     }
+}
+
+void MoveResampler::BeginStartup(int64_t startTimeUs)
+{
+    if (startupInitialized_) {
+        return;
+    }
+    startupInitialized_ = true;
+    startupPhase_ = true;
+    startupTimeUs_ = startTimeUs;
+    filterX_.SetInitialValue(0.0);
+    filterY_.SetInitialValue(0.0);
 }
 } // namespace Rosen
 } // namespace OHOS
