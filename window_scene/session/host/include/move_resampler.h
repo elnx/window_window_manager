@@ -101,6 +101,17 @@ public:
     }
 
     /**
+     * @brief Sets an initial value for the filter.
+     *
+     * @param initialValue The initial value to use on the first input.
+     */
+    void SetInitialValue(double initialValue)
+    {
+        useInitialValue_ = true;
+        initialValue_ = initialValue;
+    }
+
+    /**
      * @brief Resets the filter state.
      */
     void Reset();
@@ -127,9 +138,11 @@ private:
 
     FilterParam filterParam_;
     bool initialized = false;
+    bool useInitialValue_ = false;
+    double initialValue_ = 0.0;
     int64_t preTimeUs = 0;
-    double preValue = 0;
-    double preDeriv = 0;
+    double preValue = 0.0;
+    double preDeriv = 0.0;
 };
 
 /**
@@ -176,16 +189,6 @@ public:
      * @return The resampled MoveEvent at the target time.
      */
     MoveEvent ResampleAt(int64_t targetTimeUs);
-
-    /**
-     * @brief Enable startup smoothing (stronger filtering that fades out).
-     * Call this when drag begins.
-     */
-    void BeginStartup(int64_t startupTimeUs)
-    {
-        startupPhase_ = true;
-        startupTimeUs_ = startupTimeUs;
-    }
 
     /**
      * @brief Resets the resampler state, clearing all buffered events and filter states.

@@ -1582,7 +1582,6 @@ void MoveDragController::CalcFirstMoveTargetRect(const WSRect& windowRect, bool 
     int32_t offsetX = moveTempProperty_.lastMovePointerPosX_ - moveTempProperty_.lastDownPointerPosX_;
     int32_t offsetY = moveTempProperty_.lastMovePointerPosY_ - moveTempProperty_.lastDownPointerPosY_;
     WSRect targetRect = originalRect.WithOffset(offsetX, offsetY);
-    moveResampler_.PushEvent(moveTempProperty_.lastPointerActionTimeUs_, offsetX, offsetY);
     bool isSpecifyMoveStart = false;
     {
         std::lock_guard<std::mutex> lock(specifyMoveStartMutex_);
@@ -1602,7 +1601,6 @@ void MoveDragController::CalcFirstMoveTargetRect(const WSRect& windowRect, bool 
         persistentId_, targetRect.ToString().c_str());
     moveDragProperty_.targetRect_ = targetRect;
     isAdaptToProportionalScale_ = useWindowRect;
-    moveResampler_.BeginStartup(moveTempProperty_.lastPointerActionTimeUs_);
     OnMoveDragCallback(SizeChangeReason::DRAG_MOVE, TargetRectUpdateState::UPDATED_DIRECTLY);
 }
 

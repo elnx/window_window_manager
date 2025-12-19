@@ -27,7 +27,7 @@ double OneEuroFilter::Filter(int64_t curTimeUs, double curValue)
     // Reset state on first input, timestamp reversal, or large time jump
     if (!initialized || curTimeUs <= preTimeUs || (curTimeUs - preTimeUs) > RESET_TIME_US) {
         initialized = true;
-        preValue = curValue;
+        preValue = useInitialValue_ ? initialValue_ : curValue;
         preTimeUs = curTimeUs;
         preDeriv = 0;
         return curValue;
@@ -87,6 +87,14 @@ void OneEuroFilter::Reset()
 
 void MoveResampler::PushEvent(int64_t timeUs, int32_t posX, int32_t posY)
 {
+    // Auto-startup when the first event arrives
+    if (events_.empty() && !startupPhase_) {
+        startupPhase_ = true;
+        startupTimeUs_ = timeUs;
+        filterX_.SetInitialValue(0.0);
+        filterY_.SetInitialValue(0.0);
+    }
+
     lastRawEvent_ = { timeUs, posX, posY };
     events_.push_back(lastRawEvent_);
     CleanupOldEvents(timeUs);
@@ -134,6 +142,9 @@ void MoveResampler::Reset()
     lastRawEvent_ = {};
     filterX_.Reset();
     filterY_.Reset();
+
+    startupPhase_ = false;
+    startupTimeUs_ = 0;
 }
 
 std::pair<double, double> MoveResampler::ResampleRaw(int64_t targetTimeUs)
