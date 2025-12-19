@@ -85,6 +85,7 @@ HWTEST_F(SceneSessionManagerTest, IsPcSceneSessionLifecycle1, Function | SmallTe
  */
 HWTEST_F(SceneSessionManagerTest, IsPcSceneSessionLifecycle2, Function | SmallTest | Level3)
 {
+    
     ASSERT_NE(nullptr, ssm_);
     ssm_->systemConfig_.backgroundswitch = false;
     SessionInfo info;
