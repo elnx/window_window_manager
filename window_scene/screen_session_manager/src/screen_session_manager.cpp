@@ -2269,12 +2269,13 @@ void ScreenSessionManager::HandleRotationCorrectionExemption(sptr<DisplayInfo>& 
     if (!CORRECTION_ENABLE) {
         return;
     }
-    if (!needReinstallExemptionList_) {
-        return;
-    }
     std::vector<std::string> rotationCorrectionExemptionList;
     {
         std::shared_lock<std::shared_mutex> lock(rotationCorrectionExemptionMutex_);
+        if (rotationCorrectionExemptionList_.empty()) {
+            TLOGI(WmsLogTag::DMS, "rotationCorrectionExemptionList empty, return");
+            return;
+        }
         rotationCorrectionExemptionList = rotationCorrectionExemptionList_;
     }
     std::string bundleName = SysCapUtil::GetBundleName();
