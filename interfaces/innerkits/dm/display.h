@@ -19,8 +19,8 @@
 #include <string>
 #include "dm_common.h"
 #include "noncopyable.h"
+typedef struct napi_env__* napi_env;
 
-typedef struct napi_env_* napi_env;
 
 namespace OHOS::Rosen {
 class DisplayInfo;
@@ -195,9 +195,9 @@ public:
 
     void SetDisplayInfoEnv(napi_env env);
 
-    void SetDisplayUptateTime(std::chrono::steady_clock::time_poin currentTime);
+    void SetDisplayUptateTime(std::chrono::steady_clock::time_point currentTime);
 
-    std::chrono::steady_clock::time_poin GetDisplayUptateTime();
+    std::chrono::steady_clock::time_point GetDisplayUptateTime();
 
 protected:
     // No more methods or variables can be defined here.
