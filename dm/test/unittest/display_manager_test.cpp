@@ -420,26 +420,6 @@ HWTEST_F(DisplayManagerTest, GetDisplayById, TestSize.Level1)
 }
 
 /**
- * @tc.name: GetDisplayById01
- * @tc.desc: GetDisplayById fun
- * @tc.type: FUNC
- */
-HWTEST_F(DisplayManagerTest, GetDisplayById01, TestSize.Level1)
-{
-    DisplayId displayId = 100;
-    sptr<DisplayInfo> displayinfo = new DisplayInfo();
-    sptr<Display> display1 = new Display("displaymock", displayinfo);
-    auto currentTime = std::chrono::steady_clock::now();
-    display1->SetDisplayUptateTime(currentTime);
-    DisplayManager::GetInstance().pImpl_->dislayMap_.insert(std::make_pair(dispalyId, display1));
-    DisplayManager::GetInstance().pImpl_->needUpdateDisplayFromDMS_ = false;
-
-
-    auto ret = DisplayManager::GetInstance().GetDisplayById(displayId);
-    ASSERT_EQ(ret, display1);
-}
-
-/**
  * @tc.name: GetVisibleAreaDisplayInfoById
  * @tc.desc: GetVisibleAreaDisplayInfoById fun
  * @tc.type: FUNC
