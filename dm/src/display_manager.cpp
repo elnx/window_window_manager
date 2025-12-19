@@ -713,19 +713,19 @@ sptr<Display> DisplayManager::Impl::GetDisplayById(DisplayId displayId)
 {
     TLOGD(WmsLogTag::DMS, "GetDisplayById start, displayId: %{public}" PRIu64" ", displayId);
     auto currentTime = std::chrono::steady_clock::now();
-    {
-        std::lock_guard<std::recursive_mutex> lock(mutex_);
-        auto iter = displayMap_.find(displayId);
-        if (iter != displayMap_.end() && displayId != DISPLAY_ID_INVALID) {
-            auto lastRequestIter = iter->second->GetDisplayUptateTime();
-            static uint32_t getDisplayIntervalUs_ = (std::string(program_invocation_name) != "com.ohos.sceneboard")
-             ? APP_GET_DISPLAY_INTERVAL_US : SCB_GET_DISPLAY_INTERVAL_US;
-            auto interval = std::chrono::duration_cast<std::chrono::microseconds>(currentTime - lastRequestIter->second)
-                .count();
-            if (interval < getDisplayIntervalUs_ && !needUpdateDisplayFromDMS_) {
-                return iter->second;
+    if (displayId != DISPLAY_ID_INVALID) {
+            std::lock_guard<std::recursive_mutex> lock(mutex_);
+            auto iter = displayMap_.find(displayId);
+            if (iter != displayMap_.end()) {
+                auto lastRequestIter = iter->second->GetDisplayUptateTime();
+                static uint32_t getDisplayIntervalUs_ = (std::string(program_invocation_name) != "com.ohos.sceneboard")
+                ? APP_GET_DISPLAY_INTERVAL_US : SCB_GET_DISPLAY_INTERVAL_US;
+                auto interval = std::chrono::duration_cast<std::chrono::microseconds>(currentTime - lastRequestIter->second)
+                    .count();
+                if (interval < getDisplayIntervalUs_ && !needUpdateDisplayFromDMS_) {
+                    return iter->second;
+                }
             }
-        }
     }
     sptr<DisplayInfo> displayInfo = SingletonContainer::Get<DisplayManagerAdapter>().GetDisplayInfo(displayId);
     if (displayInfo == nullptr) {
