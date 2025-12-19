@@ -287,12 +287,8 @@ DMError MultiScreenPowerChangeManager::HandleInnerMainExternalExtendChange(sptr<
             ScreenPowerStatus::POWER_STATUS_OFF);
         CallRsSetScreenPowerStatusSyncToOn(innerScreenId);
     };
-    auto powerTaskScheduler = ScreenSessionManager::GetInstance().GetPowerTaskScheduler();
-    if (powerTaskScheduler != nullptr) {
-        powerTaskScheduler->PostTask(rsSetScreenPowerStatustask, "rsInterface_.SetScreenPowerStatus task");
-    } else {
-        rsSetScreenPowerStatustask();
-    }
+    ScreenSessionManager::GetInstance().GetPowerTaskScheduler()->PostTask(rsSetScreenPowerStatustask,
+        "rsInterface_.SetScreenPowerStatus task");
     TLOGW(WmsLogTag::DMS, "inner main and external extend to external main end.");
     return DMError::DM_OK;
 }
