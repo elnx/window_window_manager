@@ -1489,6 +1489,7 @@ WSError MoveDragController::UpdateMoveTempProperty(const std::shared_ptr<MMI::Po
         case MMI::PointerEvent::POINTER_ACTION_DOWN:
             moveTempProperty_.pointerId_ = pointerItem.GetOriginPointerId();
             moveTempProperty_.pointerType_ = pointerEvent->GetSourceType();
+            moveTempProperty_.lastPointerActionTimeUs_ = pointerEvent->GetActionTime();
             moveTempProperty_.lastDownPointerPosX_ = pointerItem.GetDisplayX();
             moveTempProperty_.lastDownPointerPosY_ = pointerItem.GetDisplayY();
             moveTempProperty_.lastMovePointerPosX_ = pointerItem.GetDisplayX();
@@ -1501,13 +1502,14 @@ WSError MoveDragController::UpdateMoveTempProperty(const std::shared_ptr<MMI::Po
                 TLOGW(WmsLogTag::WMS_LAYOUT, "Ignoring pointer event, pointer ID or type mismatch");
                 return WSError::WS_DO_NOTHING;
             }
+            moveTempProperty_.lastPointerActionTimeUs_ = pointerEvent->GetActionTime();
             moveTempProperty_.lastMovePointerPosX_ = pointerItem.GetDisplayX();
             moveTempProperty_.lastMovePointerPosY_ = pointerItem.GetDisplayY();
             break;
         case MMI::PointerEvent::POINTER_ACTION_UP:
         case MMI::PointerEvent::POINTER_ACTION_BUTTON_UP:
         case MMI::PointerEvent::POINTER_ACTION_CANCEL: {
-            moveTempProperty_ = {-1, -1, -1, -1, -1, -1, -1, -1};
+            moveTempProperty_.Clear();
             break;
         }
         default:
@@ -1580,6 +1582,7 @@ void MoveDragController::CalcFirstMoveTargetRect(const WSRect& windowRect, bool 
     int32_t offsetX = moveTempProperty_.lastMovePointerPosX_ - moveTempProperty_.lastDownPointerPosX_;
     int32_t offsetY = moveTempProperty_.lastMovePointerPosY_ - moveTempProperty_.lastDownPointerPosY_;
     WSRect targetRect = originalRect.WithOffset(offsetX, offsetY);
+    moveResampler_.PushEvent(moveTempProperty_.lastPointerActionTimeUs_, offsetX, offsetY);
     bool isSpecifyMoveStart = false;
     {
         std::lock_guard<std::mutex> lock(specifyMoveStartMutex_);
@@ -1599,6 +1602,7 @@ void MoveDragController::CalcFirstMoveTargetRect(const WSRect& windowRect, bool 
         persistentId_, targetRect.ToString().c_str());
     moveDragProperty_.targetRect_ = targetRect;
     isAdaptToProportionalScale_ = useWindowRect;
+    moveResampler_.BeginStartup(moveTempProperty_.lastPointerActionTimeUs_);
     OnMoveDragCallback(SizeChangeReason::DRAG_MOVE, TargetRectUpdateState::UPDATED_DIRECTLY);
 }
 

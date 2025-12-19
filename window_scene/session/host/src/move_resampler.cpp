@@ -95,6 +95,30 @@ void MoveResampler::PushEvent(int64_t timeUs, int32_t posX, int32_t posY)
 MoveEvent MoveResampler::ResampleAt(int64_t targetTimeUs)
 {
     auto [rawX, rawY] = ResampleRaw(targetTimeUs);
+
+    // [Added] Handle startup smoothing
+    if (startupPhase_) {
+        int64_t dt = targetTimeUs - startupTimeUs_;
+        if (dt < STARTUP_DURATION_US) {
+            double t = static_cast<double>(dt) / STARTUP_DURATION_US;
+
+            // Linearly blend minCutoff from startup to normal
+            FilterParam blended;
+            blended.minCutoff = startupParam_.minCutoff +
+                                (normalParam_.minCutoff - startupParam_.minCutoff) * t;
+            blended.beta = normalParam_.beta;       // beta unchanged
+            blended.dCutoff = normalParam_.dCutoff; // same
+
+            filterX_.SetParam(blended);
+            filterY_.SetParam(blended);
+        } else {
+            // Startup finished → use normal filter params
+            startupPhase_ = false;
+            filterX_.SetParam(normalParam_);
+            filterY_.SetParam(normalParam_);
+        }
+    }
+
     auto filteredX = filterX_.Filter(targetTimeUs, rawX);
     auto filteredY = filterY_.Filter(targetTimeUs, rawY);
     return {
