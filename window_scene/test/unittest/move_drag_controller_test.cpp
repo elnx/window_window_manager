@@ -329,7 +329,7 @@ HWTEST_F(MoveDragControllerTest, CalcMoveInputBarRect, TestSize.Level1)
                                                pointerWindowX,
                                                pointerWindowY,
                                                originalRect);
-    moveDragController->CalcMoveInputBarRect(pointerEvent, originalRect);
+    moveDragController->CalcMoveInputBarRect(pointerEvent, originalRect, SizeChangeReason::DRAG_MOVE);
 
     ASSERT_EQ(90, moveDragController->moveDragProperty_.targetRect_.posX_);
     ASSERT_EQ(190, moveDragController->moveDragProperty_.targetRect_.posY_);
@@ -1676,14 +1676,14 @@ HWTEST_F(MoveDragControllerTest, TestUpdateTargetRectOnDragEvent, TestSize.Level
     moveDragController->moveDragProperty_.targetRect_ = WSRect::EMPTY_RECT;
     moveDragController->supportCrossDisplay_ = false;
     moveDragController->moveDragStartDisplayId_ = 1;
-    moveDragController->UpdateTargetRectOnDragEvent(pointerEvent);
+    moveDragController->UpdateTargetRectOnDragEvent(pointerEvent, SizeChangeReason::DRAG);
     EXPECT_EQ(moveDragController->moveDragProperty_.targetRect_, WSRect::EMPTY_RECT);
 
     // Case 2: Cross-display enabled but aspect ratio is 0
     moveDragController->moveDragProperty_.targetRect_ = WSRect::EMPTY_RECT;
     moveDragController->supportCrossDisplay_ = true;
     moveDragController->aspectRatio_ = 0.0f;
-    moveDragController->UpdateTargetRectOnDragEvent(pointerEvent);
+    moveDragController->UpdateTargetRectOnDragEvent(pointerEvent, SizeChangeReason::DRAG);
     EXPECT_NE(moveDragController->moveDragProperty_.targetRect_, WSRect::EMPTY_RECT);
 
     // Case 3: PointerEvent‘s displayId equals moveDragStartDisplayId and aspect ratio is not 0
@@ -1691,7 +1691,7 @@ HWTEST_F(MoveDragControllerTest, TestUpdateTargetRectOnDragEvent, TestSize.Level
     pointerEvent->SetTargetDisplayId(0);
     moveDragController->moveDragStartDisplayId_ = 0;
     moveDragController->aspectRatio_ = 1.0f;
-    moveDragController->UpdateTargetRectOnDragEvent(pointerEvent);
+    moveDragController->UpdateTargetRectOnDragEvent(pointerEvent, SizeChangeReason::DRAG);
     EXPECT_NE(moveDragController->moveDragProperty_.targetRect_, WSRect::EMPTY_RECT);
 }
 
@@ -2008,11 +2008,11 @@ HWTEST_F(MoveDragControllerTest, TestComputeOffsetFromStart, TestSize.Level1)
 }
 
 /**
- * @tc.name: TestShouldResampleMoveEvent
+ * @tc.name: TestShouldOpenMoveResample
  * @tc.desc: Verify the decision logic for move-event resampling
  * @tc.type: FUNC
  */
-HWTEST_F(MoveDragControllerTest, TestShouldResampleMoveEvent, TestSize.Level1)
+HWTEST_F(MoveDragControllerTest, TestShouldOpenMoveResample, TestSize.Level1)
 {
     std::shared_ptr<MMI::PointerEvent> pointerEvent = MMI::PointerEvent::Create();
 
@@ -2022,37 +2022,35 @@ HWTEST_F(MoveDragControllerTest, TestShouldResampleMoveEvent, TestSize.Level1)
         pointerEvent->SetSourceType(MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN);
         pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_MOVE);
 
-        bool ret = moveDragController->ShouldResampleMoveEvent(pointerEvent);
+        bool ret = moveDragController->ShouldOpenMoveResample(pointerEvent);
         EXPECT_FALSE(ret);
     }
 
-    // Case 2: Resample enabled but not touchscreen → false
+    // Case 2: Resample enabled but is input window → false
     {
         moveDragController->enableMoveResample_ = true;
+        moveDragController->winType_ = WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT;
+
+        bool ret = moveDragController->ShouldOpenMoveResample(pointerEvent);
+        EXPECT_FALSE(ret);
+    }
+
+    // Case 2: Resample enabled and not input window but not touchscreen → false
+    {
+        moveDragController->enableMoveResample_ = true;
+        moveDragController->winType_ = WindowType::APP_WINDOW_BASE;
         pointerEvent->SetSourceType(MMI::PointerEvent::SOURCE_TYPE_MOUSE);
-        pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_MOVE);
 
-        bool ret = moveDragController->ShouldResampleMoveEvent(pointerEvent);
+        bool ret = moveDragController->ShouldOpenMoveResample(pointerEvent);
         EXPECT_FALSE(ret);
     }
 
-    // Case 3: Resample enabled, touchscreen, but action != MOVE → false
+    // Case 4: Resample enabled, not input window, touchscreen → true
     {
         moveDragController->enableMoveResample_ = true;
         pointerEvent->SetSourceType(MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN);
-        pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_BUTTON_DOWN);
 
-        bool ret = moveDragController->ShouldResampleMoveEvent(pointerEvent);
-        EXPECT_FALSE(ret);
-    }
-
-    // Case 4: Resample enabled, touchscreen, action == MOVE → true
-    {
-        moveDragController->enableMoveResample_ = true;
-        pointerEvent->SetSourceType(MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN);
-        pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_MOVE);
-
-        bool ret = moveDragController->ShouldResampleMoveEvent(pointerEvent);
+        bool ret = moveDragController->ShouldOpenMoveResample(pointerEvent);
         EXPECT_TRUE(ret);
     }
 }
@@ -2097,32 +2095,35 @@ HWTEST_F(MoveDragControllerTest, TestUpdateTargetRectOnMoveEvent, TestSize.Level
         moveDragController->supportCrossDisplay_ = false; // Disable cross-display
         pointerEvent->SetTargetDisplayId(1);              // Different display → block
 
-        auto state = moveDragController->UpdateTargetRectOnMoveEvent(pointerEvent);
-        EXPECT_EQ(state, TargetRectUpdateState::UNCHANGED);
+        auto state = moveDragController->UpdateTargetRectOnMoveEvent(pointerEvent, SizeChangeReason::DRAG_MOVE);
+        EXPECT_EQ(state, TargetRectUpdateMode::NONE);
     }
 
-    // Case 2: Resample required → RESAMPLE_REQUIRED
+    // Case 2: Resample required → RESAMPLE_SCHEDULED
     {
         moveDragController->moveDragStartDisplayId_ = 0;
         moveDragController->supportCrossDisplay_ = true; // Not blocked now
         pointerEvent->SetTargetDisplayId(0);             // Same display
         moveDragController->enableMoveResample_ = true;  // Enable resample
         pointerEvent->SetSourceType(MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN);
-        pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_MOVE);
 
-        auto state = moveDragController->UpdateTargetRectOnMoveEvent(pointerEvent);
-        EXPECT_EQ(state, TargetRectUpdateState::RESAMPLE_REQUIRED);
+        auto state = moveDragController->UpdateTargetRectOnMoveEvent(pointerEvent, SizeChangeReason::DRAG_MOVE);
+        EXPECT_EQ(state, TargetRectUpdateMode::RESAMPLE_SCHEDULED);
     }
 
-    // Case 3: Direct update → UPDATED_DIRECTLY
+    // Case 3: Direct update → UPDATED_IMMEDIATELY
     {
         moveDragController->moveDragStartDisplayId_ = 0;
         moveDragController->supportCrossDisplay_ = true; // Allowed
         moveDragController->enableMoveResample_ = false; // Disable resample
         pointerEvent->SetTargetDisplayId(0);             // Same display
 
-        auto state = moveDragController->UpdateTargetRectOnMoveEvent(pointerEvent);
-        EXPECT_EQ(state, TargetRectUpdateState::UPDATED_DIRECTLY);
+        auto state = moveDragController->UpdateTargetRectOnMoveEvent(pointerEvent, SizeChangeReason::DRAG_MOVE);
+        EXPECT_EQ(state, TargetRectUpdateMode::UPDATED_IMMEDIATELY);
+
+        moveDragController->enableMoveResample_ = true; // Enable resample but reason is DRAG_END
+        state = moveDragController->UpdateTargetRectOnMoveEvent(pointerEvent, SizeChangeReason::DRAG_END);
+        EXPECT_EQ(state, TargetRectUpdateMode::UPDATED_IMMEDIATELY);
     }
 }
 } // namespace

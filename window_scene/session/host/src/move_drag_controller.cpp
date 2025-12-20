@@ -240,9 +240,16 @@ bool MoveDragController::GetMovable() const
     return isMovable_;
 }
 
-void MoveDragController::SetTargetRect(const WSRect& rect)
+void MoveDragController::UpdateTargetRect(SizeChangeReason reason, std::optional<WSRect> rectOpt)
 {
-    moveDragProperty_.targetRect_ = rect;
+    moveDragProperty_.targetRectChangeReason_ = reason;
+    if (rectOpt) {
+        moveDragProperty_.targetRect_ = *rectOpt;
+        TLOGD(WmsLogTag::WMS_LAYOUT, "Update targetRect: %{public}s, reason: %{public}u",
+              moveDragProperty_.targetRect_.ToString().c_str(), static_cast<uint32_t>(reason));
+    } else {
+        TLOGD(WmsLogTag::WMS_LAYOUT, "Only update reason: %{public}u", static_cast<uint32_t>(reason));
+    }
 }
 
 WSRect MoveDragController::GetTargetRect(TargetRectCoordinate coordinate) const
@@ -342,7 +349,7 @@ void MoveDragController::InitCrossDisplayProperty(DisplayId displayId, uint64_t 
 /** @note @window.drag */
 void MoveDragController::ResetCrossMoveDragProperty()
 {
-    moveDragProperty_ = {-1, -1, -1, -1, -1, -1, 1.0f, 1.0f, {0, 0, 0, 0}, {0, 0, 0, 0}};
+    moveDragProperty_.Reset();
     DMError error = ScreenManager::GetInstance().UnregisterScreenListener(this);
     if (error != DMError::DM_OK) {
         TLOGW(WmsLogTag::WMS_LAYOUT,
@@ -429,9 +436,9 @@ void MoveDragController::ProcessMoveRectUpdate(const std::shared_ptr<MMI::Pointe
 {
     auto originalRect = GetMoveRectForWindowDrag();
     // NOTE: Special handling for input windows; Intrusive modification, should be optimized.
-    if (WindowHelper::IsInputWindow(winType_) && CalcMoveInputBarRect(pointerEvent, originalRect)) {
+    if (WindowHelper::IsInputWindow(winType_) && CalcMoveInputBarRect(pointerEvent, originalRect, reason)) {
         ModifyWindowCoordinates(pointerEvent);
-        OnMoveDragCallback(reason);
+        OnMoveDragCallback(reason, TargetRectUpdateMode::UPDATED_IMMEDIATELY);
         return;
     }
 
@@ -442,9 +449,9 @@ void MoveDragController::ProcessMoveRectUpdate(const std::shared_ptr<MMI::Pointe
     }
 
     // Regular update process
-    auto state = UpdateTargetRectOnMoveEvent(pointerEvent);
+    auto mode = UpdateTargetRectOnMoveEvent(pointerEvent, reason);
     ModifyWindowCoordinates(pointerEvent);
-    OnMoveDragCallback(reason, state);
+    OnMoveDragCallback(reason, mode);
 }
 
 bool MoveDragController::HandleMoving(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
@@ -587,20 +594,21 @@ bool MoveDragController::ShouldBlockCrossDisplay(const std::shared_ptr<MMI::Poin
 }
 
 /** @note @window.drag */
-TargetRectUpdateState MoveDragController::UpdateTargetRectOnDragEvent(
-    const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
+TargetRectUpdateMode MoveDragController::UpdateTargetRectOnDragEvent(
+    const std::shared_ptr<MMI::PointerEvent>& pointerEvent, SizeChangeReason reason)
 {
     if (ShouldBlockCrossDisplay(pointerEvent)) {
-        return TargetRectUpdateState::UNCHANGED;
+        return TargetRectUpdateMode::NONE;
     }
+
     const auto [offsetX, offsetY] = ComputeOffsetFromStart(pointerEvent);
-    moveDragProperty_.targetRect_ = !MathHelper::NearZero(aspectRatio_) ?
+    TLOGD(WmsLogTag::WMS_LAYOUT, "offsetX: %{public}d, offsetY: %{public}d", offsetX, offsetY);
+
+    auto targetRect = !MathHelper::NearZero(aspectRatio_) ?
         CalcFixedAspectRatioTargetRect(type_, offsetX, offsetY, aspectRatio_, moveDragProperty_.originalRect_) :
         CalcFreeformTargetRect(type_, offsetX, offsetY, moveDragProperty_.originalRect_);
-    TLOGD(WmsLogTag::WMS_LAYOUT,
-          "targetRect: %{public}s, offsetX: %{public}d, offsetY: %{public}d",
-          moveDragProperty_.targetRect_.ToString().c_str(), offsetX, offsetY);
-    return TargetRectUpdateState::UPDATED_DIRECTLY;
+    UpdateTargetRect(reason, targetRect);
+    return TargetRectUpdateMode::UPDATED_IMMEDIATELY;
 }
 
 Gravity MoveDragController::GetGravity() const
@@ -699,8 +707,8 @@ bool MoveDragController::HandleDragStart(const std::shared_ptr<MMI::PointerEvent
     TLOGD(WmsLogTag::WMS_LAYOUT, "Drag start, originalRect: %{public}s",
           moveDragProperty_.originalRect_.ToString().c_str());
 
-    UpdateTargetRectOnDragEvent(pointerEvent);
-    OnMoveDragCallback(SizeChangeReason::DRAG_START);
+    UpdateTargetRectOnDragEvent(pointerEvent, SizeChangeReason::DRAG_START);
+    OnMoveDragCallback(SizeChangeReason::DRAG_START, TargetRectUpdateMode::UPDATED_IMMEDIATELY);
     return true;
 }
 
@@ -711,8 +719,8 @@ bool MoveDragController::HandleDragging(const std::shared_ptr<MMI::PointerEvent>
         return true;
     }
 
-    UpdateTargetRectOnDragEvent(pointerEvent);
-    OnMoveDragCallback(SizeChangeReason::DRAG);
+    UpdateTargetRectOnDragEvent(pointerEvent, SizeChangeReason::DRAG);
+    OnMoveDragCallback(SizeChangeReason::DRAG, TargetRectUpdateMode::UPDATED_IMMEDIATELY);
     return true;
 }
 
@@ -740,8 +748,8 @@ bool MoveDragController::HandleDragEnd(const std::shared_ptr<MMI::PointerEvent>&
     ResSchedReportData(OHOS::ResourceSchedule::ResType::RES_TYPE_RESIZE_WINDOW, false);
     NotifyWindowInputPidChange(isStartDrag_);
 
-    UpdateTargetRectOnDragEvent(pointerEvent);
-    OnMoveDragCallback(SizeChangeReason::DRAG_END);
+    UpdateTargetRectOnDragEvent(pointerEvent, SizeChangeReason::DRAG_END);
+    OnMoveDragCallback(SizeChangeReason::DRAG_END, TargetRectUpdateMode::UPDATED_IMMEDIATELY);
     return true;
 }
 
@@ -761,9 +769,11 @@ void MoveDragController::MoveDragInterrupted(bool resetPosition)
     };
     if (resetPosition) {
         moveDragEndDisplayId_ = moveDragStartDisplayId_;
-        moveDragProperty_.targetRect_ = moveDragProperty_.originalRect_;
+        UpdateTargetRect(reason, moveDragProperty_.originalRect_);
+    } else {
+        UpdateTargetRect(reason);
     }
-    OnMoveDragCallback(reason);
+    OnMoveDragCallback(reason, TargetRectUpdateMode::UPDATED_IMMEDIATELY);
 }
 
 void MoveDragController::StopMoving()
@@ -775,7 +785,8 @@ void MoveDragController::StopMoving()
         SetStartMoveFlag(false);
         ProcessWindowDragHotAreaFunc(windowDragHotAreaType_ != WINDOW_HOT_AREA_TYPE_UNDEFINED, reason);
     };
-    OnMoveDragCallback(reason);
+    UpdateTargetRect(reason);
+    OnMoveDragCallback(reason, TargetRectUpdateMode::UPDATED_IMMEDIATELY);
 }
 
 WSRect MoveDragController::GetScreenRectById(DisplayId displayId)
@@ -1080,7 +1091,8 @@ void MoveDragController::CalcMoveForSameDisplay(const std::shared_ptr<MMI::Point
 }
 
 bool MoveDragController::CalcMoveInputBarRect(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
-                                              const WSRect& originalRect)
+                                              const WSRect& originalRect,
+                                              SizeChangeReason reason)
 {
     if (!CheckAndInitializeMoveDragProperty(pointerEvent, originalRect)) {
         return false;
@@ -1128,31 +1140,31 @@ bool MoveDragController::CalcMoveInputBarRect(const std::shared_ptr<MMI::Pointer
                 break;
         }
     }
-    moveDragProperty_.targetRect_ = { moveDragFinalX, moveDragFinalY, originalRect.width_, originalRect.height_ };
+    WSRect targetRect = { moveDragFinalX, moveDragFinalY, originalRect.width_, originalRect.height_ };
+    UpdateTargetRect(reason, targetRect);
     TLOGD(WmsLogTag::WMS_KEYBOARD, "move rect: %{public}s", moveDragProperty_.targetRect_.ToString().c_str());
     return true;
 }
 
-void MoveDragController::UpdateTargetRectWithOffset(int32_t offsetX, int32_t offsetY)
+void MoveDragController::UpdateTargetRectWithOffset(int32_t offsetX, int32_t offsetY, SizeChangeReason reason)
 {
     // The position is updated relative to the move start offset, while the size
     // must be refreshed because the window may resize during movement.
     auto curRect = GetMoveRectForWindowDrag();
-    moveDragProperty_.targetRect_ = {
+    WSRect targetRect = {
         moveDragProperty_.originalRect_.posX_ + offsetX,
         moveDragProperty_.originalRect_.posY_ + offsetY,
         curRect.width_,
         curRect.height_
     };
-    TLOGD(WmsLogTag::WMS_LAYOUT, "targetRect: %{public}s",
-          moveDragProperty_.targetRect_.ToString().c_str());
+    UpdateTargetRect(reason, targetRect);
 }
 
-TargetRectUpdateState MoveDragController::UpdateTargetRectOnMoveEvent(
-    const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
+TargetRectUpdateMode MoveDragController::UpdateTargetRectOnMoveEvent(
+    const std::shared_ptr<MMI::PointerEvent>& pointerEvent, SizeChangeReason reason)
 {
     if (ShouldBlockCrossDisplay(pointerEvent)) {
-        return TargetRectUpdateState::UNCHANGED;
+        return TargetRectUpdateMode::NONE;
     }
 
     const auto [offsetX, offsetY] = ComputeOffsetFromStart(pointerEvent);
@@ -1160,33 +1172,38 @@ TargetRectUpdateState MoveDragController::UpdateTargetRectOnMoveEvent(
     // If resampling is necessary, do not update targetRect here. Instead, push
     // the event into moveResampler so that targetRect can be updated on the next
     // vsync using resampled data.
-    if (ShouldResampleMoveEvent(pointerEvent)) {
+    if (ShouldOpenMoveResample(pointerEvent) && reason != SizeChangeReason::DRAG_END) {
         const int64_t eventTimeUs = pointerEvent->GetActionTime();
         moveResampler_.PushEvent(eventTimeUs, offsetX, offsetY);
         TLOGD(WmsLogTag::WMS_LAYOUT,
               "eventTimeUs: %{public}" PRId64 ", offsetX: %{public}d, offsetY: %{public}d",
               eventTimeUs, offsetX, offsetY);
-        return TargetRectUpdateState::RESAMPLE_REQUIRED;
+        return TargetRectUpdateMode::RESAMPLE_SCHEDULED;
     }
 
     // Otherwise, update targetRect with offset directly.
-    UpdateTargetRectWithOffset(offsetX, offsetY);
-    return TargetRectUpdateState::UPDATED_DIRECTLY;
+    UpdateTargetRectWithOffset(offsetX, offsetY, reason);
+    return TargetRectUpdateMode::UPDATED_IMMEDIATELY;
 }
 
-TargetRectUpdateState MoveDragController::ComputeResampledTargetRectOnVsync(int64_t vsyncTimeUs)
+std::pair<TargetRectUpdateMode, WSRect> MoveDragController::ResampleTargetRectOnVsync(int64_t vsyncTimeUs)
 {
-    // If not in moving state, skip the resampled targetRect update.
+    // Skip when move has already ended or not started.
     if (!GetStartMoveFlag()) {
         TLOGW(WmsLogTag::WMS_LAYOUT, "Not in moving state, skip resampled targetRect update.");
-        return TargetRectUpdateState::UNCHANGED;
+        return { TargetRectUpdateMode::NONE, WSRect::EMPTY_RECT };
     }
 
+    // Compute pointer position at this vsync via resampling.
     auto sample = moveResampler_.ResampleAt(vsyncTimeUs);
-    // NOTE: When the drag ends on a different display, the screen offset should
-    // be applied. To be optimized later.
-    UpdateTargetRectWithOffset(sample.posX, sample.posY);
-    return TargetRectUpdateState::UPDATED_DIRECTLY;
+
+    // Update internal targetRect_ using the resampled offset.
+    UpdateTargetRectWithOffset(sample.posX, sample.posY, moveDragProperty_.targetRectChangeReason_);
+
+    // Resampling occurs only during DRAG_MOVE. The returned rectangle is always
+    // expressed in the legacy global (unified) coordinate system.
+    auto rect = GetTargetRect(MoveDragController::TargetRectCoordinate::GLOBAL);
+    return { TargetRectUpdateMode::UPDATED_IMMEDIATELY, rect };
 }
 
 /** @note @window.drag */
@@ -1507,7 +1524,7 @@ WSError MoveDragController::UpdateMoveTempProperty(const std::shared_ptr<MMI::Po
         case MMI::PointerEvent::POINTER_ACTION_UP:
         case MMI::PointerEvent::POINTER_ACTION_BUTTON_UP:
         case MMI::PointerEvent::POINTER_ACTION_CANCEL: {
-            moveTempProperty_.Clear();
+            moveTempProperty_.Reset();
             break;
         }
         default:
@@ -1545,10 +1562,10 @@ void MoveDragController::HandleStartMovingWithCoordinate(const MoveCoordinatePro
     WSRect targetRect = MapRectFromTargetToStart(property.winRect, property.displayId);
     TLOGI(WmsLogTag::WMS_LAYOUT_PC, "displayId:%{public}" PRIu64 " targetRect: %{public}s",
         property.displayId, targetRect.ToString().c_str());
-    moveDragProperty_.targetRect_ = targetRect;
+    UpdateTargetRect(SizeChangeReason::DRAG_MOVE, targetRect);
     moveDragEndDisplayId_ = property.displayId;
     if (isMovable) {
-        OnMoveDragCallback(SizeChangeReason::DRAG_MOVE, TargetRectUpdateState::UPDATED_DIRECTLY);
+        OnMoveDragCallback(SizeChangeReason::DRAG_MOVE, TargetRectUpdateMode::UPDATED_IMMEDIATELY);
     }
 }
 
@@ -1595,11 +1612,13 @@ void MoveDragController::CalcFirstMoveTargetRect(const WSRect& windowRect, bool 
         targetRect.posY_ = moveDragProperty_.originalRect_.posY_ + offsetY;
         targetRect = MapRectFromTargetToStart(targetRect, specifyMoveStartDisplayId_);
     }
-    TLOGI(WmsLogTag::WMS_LAYOUT, "id:%{public}d, first move rect: %{public}s",
-        persistentId_, targetRect.ToString().c_str());
-    moveDragProperty_.targetRect_ = targetRect;
+    UpdateTargetRect(SizeChangeReason::DRAG_MOVE, targetRect);
     isAdaptToProportionalScale_ = useWindowRect;
-    OnMoveDragCallback(SizeChangeReason::DRAG_MOVE, TargetRectUpdateState::UPDATED_DIRECTLY);
+    bool openResample = ShouldOpenMoveResample(moveTempProperty_.pointerType_);
+    auto mode = openResample ? TargetRectUpdateMode::RESAMPLE_ACTIVATED : TargetRectUpdateMode::UPDATED_IMMEDIATELY;
+    OnMoveDragCallback(SizeChangeReason::DRAG_MOVE, mode);
+    TLOGI(WmsLogTag::WMS_LAYOUT, "id: %{public}d, first move rect: %{public}s, openResample: %{public}d",
+          persistentId_, targetRect.ToString().c_str(), openResample);
 }
 
 /** @note @window.drag */
@@ -1730,20 +1749,28 @@ WSRect MoveDragController::GetMoveRectForWindowDrag() const
     return CallWithSceneSession(&SceneSession::GetMoveRectForWindowDrag, WSRect::EMPTY_RECT);
 }
 
-void MoveDragController::OnMoveDragCallback(SizeChangeReason reason, TargetRectUpdateState state)
+void MoveDragController::OnMoveDragCallback(SizeChangeReason reason, TargetRectUpdateMode mode)
 {
-    CallVoidFuncWithSceneSession(&SceneSession::OnMoveDragCallback, reason, state);
+    CallVoidFuncWithSceneSession(&SceneSession::OnMoveDragCallback, reason, mode);
 }
 
-bool MoveDragController::ShouldResampleMoveEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) const
+bool MoveDragController::ShouldOpenMoveResample(int32_t pointerType) const
 {
     if (!enableMoveResample_) {
         return false;
     }
+    // Currently, input windows do not support move resample
+    if (WindowHelper::IsInputWindow(winType_)) {
+        return false;
+    }
+    // Only touchscreen events support move resample
+    return pointerType == MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN;
+}
+
+bool MoveDragController::ShouldOpenMoveResample(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) const
+{
     RETURN_IF_NULL(pointerEvent, false);
-    // Currently, only touchscreen move events support move resample
-    return pointerEvent->GetSourceType() == MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN &&
-           pointerEvent->GetPointerAction() == MMI::PointerEvent::POINTER_ACTION_MOVE;
+    return ShouldOpenMoveResample(pointerEvent->GetSourceType());
 }
 
 bool MoveDragController::IsInvalidMouseEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) const
