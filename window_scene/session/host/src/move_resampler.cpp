@@ -56,11 +56,8 @@ double OneEuroFilter::Filter(int64_t curTimeUs, double curValue)
 
 std::optional<double> OneEuroFilter::InitializeIfNeeded(int64_t curTimeUs, double curValue)
 {
-    constexpr int64_t MAX_SAMPLE_GAP_US  = 50'000; // 50ms
-
-    // Init state on first input, timestamp reversal, or large time jump
-    const bool needInit = (!initialized || curTimeUs <= preTimeUs || (curTimeUs - preTimeUs) > MAX_SAMPLE_GAP_US);
-
+    // Init state on first input, timestamp reversal
+    const bool needInit = (!initialized || curTimeUs <= preTimeUs);
     if (!needInit) {
         return std::nullopt;
     }

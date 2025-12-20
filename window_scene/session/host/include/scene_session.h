@@ -860,28 +860,21 @@ public:
     /**
      * @brief Request a move-resample operation to run on the next vsync.
      *
-     * @param isGlobal Whether to compute the target rect in global coordinates.
-     * @param needFlush Whether a surface flush is required.
+     * This registers a vsync callback and posts the resample work to the
+     * SSM thread, forming one iteration of the move-resample loop.
      */
-    void RequestMoveResampleOnNextVsync(bool isGlobal, bool needFlush);
+    void RequestMoveResampleOnNextVsync();
 
     /**
-     * @brief Handle a move-resample triggered by a vsync event.
+     * @brief Perform one move-resample iteration for the given vsync timestamp.
      *
-     * @param vsyncTimeUs Vsync timestamp in microseconds.
-     * @param isGlobal Whether to compute the target rect in global coordinates.
-     * @param needFlush Whether a surface flush is required.
-     */
-    void OnVsyncMoveResample(int64_t vsyncTimeUs, bool isGlobal, bool needFlush);
-
-    /**
-     * @brief Perform move-resample and apply the updated target rect.
+     * This method resamples the moving position at the specified vsync moment,
+     * updates the target rectangle, applies the new surface bounds, and then
+     * schedules the next resample iteration.
      *
-     * @param vsyncTimeUs Vsync timestamp in microseconds.
-     * @param isGlobal Whether to compute the target rect in global coordinates.
-     * @param needFlush Whether a surface flush is required.
+     * @param vsyncTimeUs  Vsync timestamp in microseconds.
      */
-    void ApplyMoveResample(int64_t vsyncTimeUs, bool isGlobal, bool needFlush);
+    void PerformMoveResampleOnVsync(int64_t vsyncTimeUs);
 
     void RegisterLayoutFullScreenChangeCallback(NotifyLayoutFullScreenChangeFunc&& callback);
     bool SetFrameGravity(Gravity gravity);
@@ -1104,7 +1097,6 @@ protected:
 
     friend class MoveDragController;
     sptr<MoveDragController> moveDragController_ = nullptr;
-    std::atomic<bool> canRequestMoveResampleVsync_ = true;
 
     std::mutex displayIdSetDuringMoveToMutex_;
     std::set<uint64_t> displayIdSetDuringMoveTo_;
@@ -1231,14 +1223,14 @@ private:
      */
     virtual void HandleMoveDragSurfaceNode(SizeChangeReason reason);
     void OnMoveDragCallback(SizeChangeReason reason,
-                            TargetRectUpdateState state = TargetRectUpdateState::UPDATED_DIRECTLY);
+                            TargetRectUpdateMode mode = TargetRectUpdateMode::UPDATED_IMMEDIATELY);
     bool DragResizeWhenEndFilter(SizeChangeReason reason);
     void HandleMoveDragEvent(SizeChangeReason reason);
     bool IsDragResizeScale(SizeChangeReason reason);
     void InitializeCrossMoveDrag();
     WSError InitializeMoveInputBar();
     void HandleMoveDragSurfaceBounds(WSRect& rect, WSRect& globalRect, SizeChangeReason reason,
-                                     TargetRectUpdateState state = TargetRectUpdateState::UPDATED_DIRECTLY);
+                                     TargetRectUpdateMode mode = TargetRectUpdateMode::UPDATED_IMMEDIATELY);
     void HandleMoveDragEnd(WSRect& rect, SizeChangeReason reason);
     void WindowScaleTransfer(WSRect& rect, float scaleX, float scaleY);
     bool IsCompatibilityModeScale(float scaleX, float scaleY);
