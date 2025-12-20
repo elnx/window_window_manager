@@ -2554,7 +2554,7 @@ bool DisplayManager::IsOnboardDisplay(DisplayId displayId)
         TLOGE(WmsLogTag::DMS, "fail");
         return false;
     }
-    return SingletonContainer:::Get<DisplayManagerAdapter>().IsOnboardDisplay(displayId);
+    return SingletonContainer::Get<DisplayManagerAdapter>().IsOnboardDisplay(displayId);
 }
 
 void DisplayManager::DisablePowerOffRenderControl(ScreenId screenId)

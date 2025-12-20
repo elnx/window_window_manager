@@ -6305,7 +6305,7 @@ std::vector<uint64_t> ScreenSessionManager::ProcessMissionIdsToSurfaceNodeIds(co
 
 bool ScreenSessionManager::IsOnboardDisplay(DisplayId displayId)
 {
-    TLOGI(WmsLogTag::DMS, "displayID is %{public}" PRIu64, displayId);
+    TLOGI(WmsLogTag::DMS, "displayId is %{public}" PRIu64, displayId);
     ScreenId boardId;
     auto displayInfo = GetDisplayInfoById(displayId);
     if (displayInfo == nullptr) {
@@ -6313,7 +6313,7 @@ bool ScreenSessionManager::IsOnboardDisplay(DisplayId displayId)
         return false;
     }
     if (g_isPcDevice) {
-        if (!screenIdManager_.ConvertToRsScreenId(displayinfo->GetScreenId(), boardId) {
+        if (!screenIdManager_.ConvertToRsScreenId(displayinfo->GetScreenId(), boardId)) {
             TLOGE(WmsLogTag::DMS, "no rsid");
             return false;
         }
@@ -6321,7 +6321,7 @@ bool ScreenSessionManager::IsOnboardDisplay(DisplayId displayId)
         boardId = displayinfo->GetScreenId();
     }
     TLOGI(WmsLogTag::DMS, "boardId %{public}" PRIu64, boardId);
-    const auto& boardList = DMS::ProductConfig::GetInstanc().GetBoardList(); 
+    const auto& boardList = DMS::ProductConfig::GetInstance().GetBoardList();
     bool isBoardListExist = (std::find(boardList.begin(), boardList.end(), boardId) != boardList.end());
     std::ostringstream oss;
     oss << "boardList";

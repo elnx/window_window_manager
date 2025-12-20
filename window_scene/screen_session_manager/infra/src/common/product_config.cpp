@@ -20,7 +20,7 @@
 namespace OHOS {
 namespace Rosen {
 namespace DMS {
-static const std::string BOARDLIST_CCM = OHOS::system::GetParameter("const.product.buildin_screenid_list", "0")
+static const std::string BOARDLIST_CCM = OHOS::system::GetParameter("const.product.buildin_screenid_list", "0");
 WM_IMPLEMENT_SINGLE_INSTANCE(ProductConfig)
 
 bool ProductConfig::IsDualDisplayFoldDevice()
@@ -52,11 +52,10 @@ std::vector<std::string> ProductConfig::StringSplit(const std::string& str, char
 {
     std::size_t previous = 0;
     std::size_t current = str.find(delim);
-    std::vector<str::string> elems;
-    while (current != str::string::npos)
-    {
+    std::vector<std::string> elems;
+    while (current != std::string::npos) {
         if (current > previous) {
-            elems.push_back(str.substr(previous, current - previous))
+            elems.push_back(str.substr(previous, current - previous));
         }
         previous = current + 1;
         current = str.find(delim, previous);
@@ -67,20 +66,20 @@ std::vector<std::string> ProductConfig::StringSplit(const std::string& str, char
     return elems;
 }
 
-std::vector<std::unit64_t> ProductConfig::ConvertToUnit64Vector(const srt::string& inputStr)
+std::vector<unit64_t> ProductConfig::ConvertToUint64Vector(const std::string& inputStr)
 {
-    std::vector<str::string> strList = StringSplit(inputStr, ',');
-    std::vector<unit64_t> result;
+    std::vector<std::string> strList = StringSplit(inputStr, ',');
+    std::vector<uint64_t> result;
     result.reserve(strList.size());
 
     for (const auto& str : strList) {
-        unit64_t num = 0;
-        atuo [ptr, ec] = std::from_chars(str.data(), str.data() + str.size(), num);
+        uint64_t num = 0;
+        auto [ptr, ec] = std::from_chars(str.data(), str.data() + str.size(), num);
         if (ec == std::errc() && (ptr == str.data() + str.size())) {
             result.push_back(num);
         }
     }
-    return result.empty() ? std::vector<unit64_t>{0} : result;
+    return result.empty() ? std::vector<uint64_t>{0} : result;
 }
 
 bool ProductConfig::IsValidBoardList(const std::string& boardListStr)
@@ -89,11 +88,11 @@ bool ProductConfig::IsValidBoardList(const std::string& boardListStr)
     return std::regex_match(boardListStr, REG_EXPR);
 }
 
-std::vector<std::unit64_t> ProductConfig::GetBoardList()
+std::vector<unit64_t> ProductConfig::GetBoardList()
 {
     std::lock_guard<std::mutex> lock(boardListMutex_);
     if (boardList_.empty()) {
-        boardList_ = IsValidBoardList(BOARDLIST_CCM) ? ConvertToUnit64Vector(BOARDLIST_CCM) : std::vector<unit64_t>{0};
+        boardList_ = IsValidBoardList(BOARDLIST_CCM) ? ConvertToUint64Vector(BOARDLIST_CCM) : std::vector<uint64_t>{0};
     }
     return boardList_;
 }

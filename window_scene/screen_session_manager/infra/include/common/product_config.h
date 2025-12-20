@@ -36,10 +36,10 @@ private:
     ProductConfig() = default;
     virtual ~ProductConfig() = default;
     std::vector<std::string> StringSplit(const std::string& str, char delim);
-    std::vector<uint64_t> ConvertToUnit64Vector(const srt::string& inputStr);
+    std::vector<uint64_t> ConvertToUint64Vector(const std::string& inputStr);
     bool IsValidBoardList(const std::string& boardListStr);
 
-    std::vector<unit64_t> boardList_;
+    std::vector<uint64_t> boardList_;
     std::mutex boardListMutex_;
 };
 
