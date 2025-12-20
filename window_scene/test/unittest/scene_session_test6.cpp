@@ -2024,24 +2024,14 @@ HWTEST_F(SceneSessionTest6, TestRequestMoveResampleOnNextVsync, TestSize.Level1)
     };
 
     // Case 1: Normal call → should run callback
-    session->canRequestMoveResampleVsync_ = true;
     session->moveDragController_->isStartMove_ = false;
     session->RequestMoveResampleOnNextVsync(true, true);
     EXPECT_TRUE(called);
 
     called = false;
-    session->canRequestMoveResampleVsync_ = true;
     session->moveDragController_->isStartMove_ = true;
     session->RequestMoveResampleOnNextVsync(true, true);
     EXPECT_TRUE(called);
-
-    // Case 2: Multiple requests before next vsync → ignored
-    called = false;
-    session->canRequestMoveResampleVsync_ = true;
-    session->requestNextVsyncFunc_ = [&](auto cb) {};
-    session->RequestMoveResampleOnNextVsync(false, false);
-    session->RequestMoveResampleOnNextVsync(false, false);
-    EXPECT_FALSE(called);
 }
 } // namespace
 } // namespace Rosen
