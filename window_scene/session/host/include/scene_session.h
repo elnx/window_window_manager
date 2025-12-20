@@ -859,29 +859,15 @@ public:
 
     /**
      * @brief Request a move-resample operation to run on the next vsync.
-     *
-     * @param isGlobal Whether to compute the target rect in global coordinates.
-     * @param needFlush Whether a surface flush is required.
      */
-    void RequestMoveResampleOnNextVsync(bool isGlobal, bool needFlush);
-
-    /**
-     * @brief Handle a move-resample triggered by a vsync event.
-     *
-     * @param vsyncTimeUs Vsync timestamp in microseconds.
-     * @param isGlobal Whether to compute the target rect in global coordinates.
-     * @param needFlush Whether a surface flush is required.
-     */
-    void OnVsyncMoveResample(int64_t vsyncTimeUs, bool isGlobal, bool needFlush);
+    void RequestMoveResampleOnNextVsync();
 
     /**
      * @brief Perform move-resample and apply the updated target rect.
      *
      * @param vsyncTimeUs Vsync timestamp in microseconds.
-     * @param isGlobal Whether to compute the target rect in global coordinates.
-     * @param needFlush Whether a surface flush is required.
      */
-    void ApplyMoveResample(int64_t vsyncTimeUs, bool isGlobal, bool needFlush);
+    void HandleMoveResample(int64_t vsyncTimeUs);
 
     void RegisterLayoutFullScreenChangeCallback(NotifyLayoutFullScreenChangeFunc&& callback);
     bool SetFrameGravity(Gravity gravity);
@@ -1104,7 +1090,6 @@ protected:
 
     friend class MoveDragController;
     sptr<MoveDragController> moveDragController_ = nullptr;
-    std::atomic<bool> canRequestMoveResampleVsync_ = true;
 
     std::mutex displayIdSetDuringMoveToMutex_;
     std::set<uint64_t> displayIdSetDuringMoveTo_;
@@ -1231,14 +1216,14 @@ private:
      */
     virtual void HandleMoveDragSurfaceNode(SizeChangeReason reason);
     void OnMoveDragCallback(SizeChangeReason reason,
-                            TargetRectUpdateState state = TargetRectUpdateState::UPDATED_DIRECTLY);
+                            TargetRectUpdateMode mode = TargetRectUpdateMode::UPDATED_IMMEDIATELY);
     bool DragResizeWhenEndFilter(SizeChangeReason reason);
     void HandleMoveDragEvent(SizeChangeReason reason);
     bool IsDragResizeScale(SizeChangeReason reason);
     void InitializeCrossMoveDrag();
     WSError InitializeMoveInputBar();
     void HandleMoveDragSurfaceBounds(WSRect& rect, WSRect& globalRect, SizeChangeReason reason,
-                                     TargetRectUpdateState state = TargetRectUpdateState::UPDATED_DIRECTLY);
+                                     TargetRectUpdateMode mode = TargetRectUpdateMode::UPDATED_IMMEDIATELY);
     void HandleMoveDragEnd(WSRect& rect, SizeChangeReason reason);
     void WindowScaleTransfer(WSRect& rect, float scaleX, float scaleY);
     bool IsCompatibilityModeScale(float scaleX, float scaleY);

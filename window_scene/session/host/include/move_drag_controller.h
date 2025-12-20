@@ -52,18 +52,30 @@ enum class MoveDirection : uint32_t {
 };
 
 /**
- * @brief Describes how the targetRect (in MoveDragProperty) was (or will be)
- *        updated in response to a event during dragging or moving.
+ * @brief Defines how the targetRect (in MoveDragProperty) should be updated
+ *        during a drag/move operation.
  */
-enum class TargetRectUpdateState {
-    // No change was applied to the targetRect.
-    UNCHANGED,
+enum class TargetRectUpdateMode {
+    /**
+     * @brief No update is applied.
+     */
+    NONE,
 
-    // The targetRect will be updated later on the next vsync using resampled data.
-    RESAMPLE_REQUIRED,
+    /**
+     * @brief Resampling becomes active starting from now.
+     */
+    RESAMPLE_ACTIVATED,
 
-    // The targetRect has been updated immediately.
-    UPDATED_DIRECTLY
+    /**
+     * @brief An update is required and will be applied on the next vsync
+     *        using resampled data.
+     */
+    RESAMPLE_SCHEDULED,
+
+    /**
+     * @brief The targetRect has been updated immediately.
+     */
+    UPDATED_IMMEDIATELY
 };
 
 class MoveDragController : public ScreenManager::IScreenListener {
@@ -89,7 +101,13 @@ public:
     bool GetMovable() const;
     void SetNotifyWindowPidChangeCallback(const NotifyWindowPidChangeCallback& callback);
 
-    void SetTargetRect(const WSRect& rect);
+    /**
+     * @brief Update targetRectChangeReason_ and optionally targetRect_ (all in MoveDragProperty).
+     *
+     * @param reason   Change reason.
+     * @param rectOpt  New rect if provided; std::nullopt keeps the current rect.
+     */
+    void UpdateTargetRect(SizeChangeReason reason, std::optional<WSRect> rectOpt = std::nullopt);
 
     /**
      * @brief Gets the targetRect stored in MoveDragProperty.
@@ -142,15 +160,17 @@ public:
     WSRect MapRectFromTargetToStart(const WSRect& relativeTargetRect, DisplayId targetDisplayId) const;
 
     /**
-     * @brief Compute the resampled target rectangle at the given vsync timestamp.
+     * @brief Resample the moving position for the given vsync timestamp and update
+     *        the target rectangle.
      *
-     * Performs a move-resample step using the provided vsync time and returns
-     * the resulting update state.
+     * If moving is inactive, no update is performed. Otherwise the resampled
+     * position is applied and the resulting rectangle is returned in legacy
+     * global (unified) coordinates.
      *
-     * @param vsyncTimeUs Timestamp of the vsync event, in microseconds.
-     * @return TargetRectUpdateState Resulting state after resample computation.
+     * @param vsyncTimeUs  Timestamp of the vsync event, in microseconds.
+     * @return Pair of update mode and the resulting target rectangle.
      */
-    TargetRectUpdateState ComputeResampledTargetRectOnVsync(int64_t vsyncTimeUs);
+    std::pair<TargetRectUpdateMode, WSRect> ResampleTargetRectOnVsync(int64_t vsyncTimeUs);
 
     void InitMoveDragProperty();
     void SetOriginalMoveDragPos(int32_t pointerId, int32_t pointerType, int32_t pointerPosX,
@@ -278,10 +298,27 @@ private:
         float scaleY_ = 1.0f;
         WSRect originalRect_ = { 0, 0, 0, 0 };
         WSRect targetRect_ = { 0, 0, 0, 0 };
+        // The last reason for updating targetRect_
+        SizeChangeReason targetRectChangeReason_ = SizeChangeReason::UNDEFINED;
 
         bool isEmpty() const
         {
             return (pointerId_ == -1 && originalPointerPosX_ == -1 && originalPointerPosY_ == -1);
+        }
+
+        void Reset()
+        {
+            pointerId_ = -1;
+            pointerType_ = -1;
+            originalPointerPosX_ = -1;
+            originalPointerPosY_ = -1;
+            originalPointerWindowX_ = -1;
+            originalPointerWindowY_ = -1;
+            scaleX_ = 1.0f;
+            scaleY_ = 1.0f;
+            originalRect_ = { 0, 0, 0, 0 };
+            targetRect_ = { 0, 0, 0, 0 };
+            targetRectChangeReason_ = SizeChangeReason::UNDEFINED;
         }
     };
 
@@ -300,7 +337,7 @@ private:
             return (pointerId_ == -1 && lastDownPointerPosX_ == -1 && lastDownPointerPosY_ == -1);
         }
 
-        void Clear()
+        void Reset()
         {
             pointerId_ = -1;
             pointerType_ = -1;
@@ -369,23 +406,23 @@ private:
      * @param offsetX X offset from the move start.
      * @param offsetY Y offset from the move start.
      */
-    void UpdateTargetRectWithOffset(int32_t offsetX, int32_t offsetY);
+    void UpdateTargetRectWithOffset(int32_t offsetX, int32_t offsetY, SizeChangeReason reason);
 
     /**
      * @brief Process a pointer event during window moving and update targetRect accordingly.
      *
     * @param pointerEvent The current pointer event.
-    * @return TargetRectUpdateState The state indicating how targetRect was (or will be) updated.
+    * @return TargetRectUpdateMode The mode indicating how targetRect was (or will be) updated.
      */
-    TargetRectUpdateState UpdateTargetRectOnMoveEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
+    TargetRectUpdateMode UpdateTargetRectOnMoveEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent, SizeChangeReason reason);
 
     /**
      * @brief Process a pointer event during window dragging and update targetRect accordingly.
      *
     * @param pointerEvent The current pointer event.
-    * @return TargetRectUpdateState The state indicating how targetRect was (or will be) updated.
+    * @return TargetRectUpdateMode The mode indicating how targetRect was (or will be) updated.
      */
-    TargetRectUpdateState UpdateTargetRectOnDragEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
+    TargetRectUpdateMode UpdateTargetRectOnDragEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent, SizeChangeReason reason);
 
     bool EventDownInit(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
     bool CalcMoveInputBarRect(const std::shared_ptr<MMI::PointerEvent>& pointerEvent, const WSRect& originalRect);
@@ -554,13 +591,21 @@ private:
      * @brief Invoked after a move/drag operation updates the target rectangle.
      *
      * The callback provides the reason for the size or position change and the
-     * resulting update state of targetRect (unchanged, resample-required, or updated directly).
+     * resulting update mode of targetRect.
      *
      * @param reason The reason for the size or position change.
-     * @param state  The targetRect update state.
+     * @param mode  The targetRect update mode.
      */
     void OnMoveDragCallback(
-        SizeChangeReason reason, TargetRectUpdateState state = TargetRectUpdateState::UPDATED_DIRECTLY);
+        SizeChangeReason reason, TargetRectUpdateMode mode = TargetRectUpdateMode::UPDATED_IMMEDIATELY);
+
+    /**
+     * @brief Determines whether resampling operations should be performed for the given pointer type.
+     *
+     * @param pointerType MMI pointer type.
+     * @return True if resampling is allowed; false otherwise.
+     */
+    bool ShouldOpenMoveResample(int32_t pointerType) const;
 
     /**
      * @brief Determines whether resampling operations should be performed for the given event.
@@ -568,7 +613,7 @@ private:
      * @param pointerEvent MMI input event.
      * @return True if resampling is allowed; false otherwise.
      */
-    bool ShouldResampleMoveEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) const;
+    bool ShouldOpenMoveResample(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) const;
 
     /**
      * @brief Check whether the pointer event is an invalid mouse event.
@@ -699,7 +744,7 @@ private:
      * @brief Whether move-resample is enabled for window moving.
      *
      * Note that even when this flag is true, resampling only
-     * occurs if @ref ShouldResampleMoveEvent also returns true.
+     * occurs if @ref ShouldOpenMoveResample also returns true.
      */
     bool enableMoveResample_ = false;
 };

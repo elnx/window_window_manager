@@ -76,13 +76,15 @@
 #include <power_mgr_client.h>
 #endif
 
-#define RETURN_IF_NULL(param, ...)                                       \
-    do {                                                                 \
-        if (!param) {                                                    \
-            TLOGE(WmsLogTag::DEFAULT, "The %{public}s is null", #param); \
-            return __VA_ARGS__;                                          \
-        }                                                                \
-    } while (false)                                                      \
+#define RETURN_IF_NULL_EX(param, funcName, ...)                                             \
+    do {                                                                                    \
+        if (!param) {                                                                       \
+            TLOGNE(WmsLogTag::DEFAULT, "%{public}s: %{public}s is null", funcName, #param); \
+            return __VA_ARGS__;                                                             \
+        }                                                                                   \
+    } while (0)
+
+#define RETURN_IF_NULL(param, ...) RETURN_IF_NULL_EX(param, __func__, __VA_ARGS__)
 
 namespace OHOS::Rosen {
 namespace {
@@ -3937,7 +3939,7 @@ void SceneSession::InitializeCrossMoveDrag()
 
 /** @note @window.drag */
 void SceneSession::HandleMoveDragSurfaceBounds(
-    WSRect& rect, WSRect& globalRect, SizeChangeReason reason, TargetRectUpdateState state)
+    WSRect& rect, WSRect& globalRect, SizeChangeReason reason, TargetRectUpdateMode mode)
 {
     // NOTE: This method currently mixes multiple responsibilities (drag state
     // handling, slip animation logic, vsync scheduling, and resample dispatch).
@@ -3971,7 +3973,7 @@ void SceneSession::HandleMoveDragSurfaceBounds(
     } else if (reason == SizeChangeReason::DRAG_START) {
         TLOGD(WmsLogTag::WMS_LAYOUT, "Drag-start event doesn't set surface bounds");
     } else {
-        if (state != TargetRectUpdateState::RESAMPLE_REQUIRED &&
+        if (mode != TargetRectUpdateMode::RESAMPLE_SCHEDULED &&
             (reason != SizeChangeReason::DRAG || GetKeyFramePolicy().running_)) {
             SetSurfaceBounds(globalRect, isGlobal, needFlush);
         } else {
@@ -3985,8 +3987,8 @@ void SceneSession::HandleMoveDragSurfaceBounds(
     }
 
     // Request resample on next vsync if needed.
-    if (state == TargetRectUpdateState::RESAMPLE_REQUIRED) {
-        RequestMoveResampleOnNextVsync(isGlobal, needFlush);
+    if (mode == TargetRectUpdateMode::RESAMPLE_ACTIVATED) {
+        RequestMoveResampleOnNextVsync();
     }
 }
 
@@ -3996,10 +3998,7 @@ void SceneSession::RequestNextVsyncWhenDrag(
     RunOnNextVsync([weakThis = wptr(this), globalRect, isGlobal,
                     needFlush, needSetBoundsNextVsync, where = __func__](int64_t, int64_t) {
         auto session = weakThis.promote();
-        if (!session) {
-            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s: session is null", where);
-            return;
-        }
+        RETURN_IF_NULL_EX(session, where);
         session->OnNextVsyncReceivedWhenDrag(globalRect, isGlobal, needFlush, needSetBoundsNextVsync);
     });
 }
@@ -4009,10 +4008,7 @@ void SceneSession::OnNextVsyncReceivedWhenDrag(
 {
     PostTask([weakThis = wptr(this), globalRect, isGlobal, needFlush, needSetBoundsNextVsync, where = __func__] {
         auto session = weakThis.promote();
-        if (!session) {
-            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s: session is null", where);
-            return;
-        }
+        RETURN_IF_NULL_EX(session, where);
         if (session->IsDirtyDragWindow()) {
             WSRect winRect = session->GetSessionRect();
             HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER,
@@ -4032,53 +4028,29 @@ void SceneSession::OnNextVsyncReceivedWhenDrag(
     });
 }
 
-void SceneSession::RequestMoveResampleOnNextVsync(bool isGlobal, bool needFlush)
+void SceneSession::RequestMoveResampleOnNextVsync()
 {
-    if (!canRequestMoveResampleVsync_) {
-        return;
-    }
-    // Prevent multiple requests before next vsync arrives.
-    canRequestMoveResampleVsync_ = false;
-
-    RunOnNextVsync([weakThis = wptr(this),
-                    isGlobal, needFlush,
-                    where = __func__](int64_t timestamp, int64_t /*frameCount*/) {
+    RunOnNextVsync([weakThis = wptr(this), where = __func__](int64_t timestamp, int64_t /*frameCount*/) {
         auto session = weakThis.promote();
-        if (!session) {
-            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s: session is null", where);
-            return;
-        }
-        int64_t vsyncTimeUs = timestamp / 1000; // ns to us
-        session->OnVsyncMoveResample(vsyncTimeUs, isGlobal, needFlush);
+        RETURN_IF_NULL_EX(session, where);
+
+        session->PostTask([weakThis, vsyncTimeUs = timestamp / 1000 /* ns to us */, where] {
+            auto session = weakThis.promote();
+            RETURN_IF_NULL_EX(session, where);
+            session->HandleMoveResample(vsyncTimeUs);
+        }, where);
     });
 }
 
-void SceneSession::OnVsyncMoveResample(int64_t vsyncTimeUs, bool isGlobal, bool needFlush)
-{
-    // Allow next resample request.
-    canRequestMoveResampleVsync_ = true;
-
-    PostTask([weakThis = wptr(this), vsyncTimeUs, isGlobal, needFlush, where = __func__] {
-        auto session = weakThis.promote();
-        if (!session) {
-            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s: session is null", where);
-            return;
-        }
-        session->ApplyMoveResample(vsyncTimeUs, isGlobal, needFlush);
-    }, __func__);
-}
-
-void SceneSession::ApplyMoveResample(int64_t vsyncTimeUs, bool isGlobal, bool needFlush)
+void SceneSession::HandleMoveResample(int64_t vsyncTimeUs)
 {
     RETURN_IF_NULL(moveDragController_);
-    auto state = moveDragController_->ComputeResampledTargetRectOnVsync(vsyncTimeUs);
-    // Only update bounds when the result is ready.
-    if (state == TargetRectUpdateState::UPDATED_DIRECTLY) {
-        WSRect globalRect = moveDragController_->GetTargetRect(
-            isGlobal ? MoveDragController::TargetRectCoordinate::GLOBAL :
-                       MoveDragController::TargetRectCoordinate::RELATED_TO_END_DISPLAY);
-        SetSurfaceBounds(globalRect, isGlobal, needFlush);
+    auto [mode, rect] = moveDragController_->ResampleTargetRectOnVsync(vsyncTimeUs);
+    if (mode != TargetRectUpdateMode::UPDATED_IMMEDIATELY) {
+        return;
     }
+    SetSurfaceBounds(rect, true, true);
+    RequestMoveResampleOnNextVsync();
 }
 
 /** @note @window.drag */
@@ -4366,7 +4338,7 @@ void SceneSession::ThrowSlipDirectly(ThrowSlipMode throwSlipMode, const WSRectF&
 }
 
 /** @note @window.drag */
-void SceneSession::OnMoveDragCallback(SizeChangeReason reason, TargetRectUpdateState state)
+void SceneSession::OnMoveDragCallback(SizeChangeReason reason, TargetRectUpdateMode mode)
 {
     RETURN_IF_NULL(moveDragController_);
     auto property = GetSessionProperty();
@@ -4385,7 +4357,7 @@ void SceneSession::OnMoveDragCallback(SizeChangeReason reason, TargetRectUpdateS
         }
     }
     HandleSubSessionCrossNode(reason);
-    moveDragController_->SetTargetRect(rect);
+    moveDragController_->UpdateTargetRect(reason, rect);
     if (DragResizeWhenEndFilter(reason)) {
         return;
     }
@@ -4398,7 +4370,7 @@ void SceneSession::OnMoveDragCallback(SizeChangeReason reason, TargetRectUpdateS
         MoveDragController::TargetRectCoordinate::RELATED_TO_END_DISPLAY :
         MoveDragController::TargetRectCoordinate::GLOBAL);
     HandleMoveDragSurfaceNode(reason);
-    HandleMoveDragSurfaceBounds(relativeRect, globalRect, reason, state);
+    HandleMoveDragSurfaceBounds(relativeRect, globalRect, reason, mode);
     if (reason == SizeChangeReason::DRAG_END) {
         HandleMoveDragEnd(relativeRect, reason);
         SetUIFirstSwitch(RSUIFirstSwitch::NONE);
