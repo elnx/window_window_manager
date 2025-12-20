@@ -300,6 +300,8 @@ private:
         WSRect targetRect_ = { 0, 0, 0, 0 };
         // The last reason for updating targetRect_
         SizeChangeReason targetRectChangeReason_ = SizeChangeReason::UNDEFINED;
+        // Indicates whether move resampling is currently active
+        bool moveResampleActivated_ = false;
 
         bool isEmpty() const
         {
@@ -319,6 +321,7 @@ private:
             originalRect_ = { 0, 0, 0, 0 };
             targetRect_ = { 0, 0, 0, 0 };
             targetRectChangeReason_ = SizeChangeReason::UNDEFINED;
+            moveResampleActivated_ = false;
         }
     };
 

@@ -2099,13 +2099,12 @@ HWTEST_F(MoveDragControllerTest, TestUpdateTargetRectOnMoveEvent, TestSize.Level
         EXPECT_EQ(state, TargetRectUpdateMode::NONE);
     }
 
-    // Case 2: Resample required → RESAMPLE_SCHEDULED
+    // Case 2: Move resample activated → RESAMPLE_SCHEDULED
     {
         moveDragController->moveDragStartDisplayId_ = 0;
         moveDragController->supportCrossDisplay_ = true; // Not blocked now
         pointerEvent->SetTargetDisplayId(0);             // Same display
-        moveDragController->enableMoveResample_ = true;  // Enable resample
-        pointerEvent->SetSourceType(MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN);
+        moveDragController->moveDragProperty_.moveResampleActivated_ = true;  // Enable resample
 
         auto state = moveDragController->UpdateTargetRectOnMoveEvent(pointerEvent, SizeChangeReason::DRAG_MOVE);
         EXPECT_EQ(state, TargetRectUpdateMode::RESAMPLE_SCHEDULED);
@@ -2115,13 +2114,13 @@ HWTEST_F(MoveDragControllerTest, TestUpdateTargetRectOnMoveEvent, TestSize.Level
     {
         moveDragController->moveDragStartDisplayId_ = 0;
         moveDragController->supportCrossDisplay_ = true; // Allowed
-        moveDragController->enableMoveResample_ = false; // Disable resample
+        moveDragController->moveDragProperty_.moveResampleActivated_ = false; // Disable resample
         pointerEvent->SetTargetDisplayId(0);             // Same display
 
         auto state = moveDragController->UpdateTargetRectOnMoveEvent(pointerEvent, SizeChangeReason::DRAG_MOVE);
         EXPECT_EQ(state, TargetRectUpdateMode::UPDATED_IMMEDIATELY);
 
-        moveDragController->enableMoveResample_ = true; // Enable resample but reason is DRAG_END
+        moveDragController->moveDragProperty_.moveResampleActivated_ = true; // Enable resample but reason is DRAG_END
         state = moveDragController->UpdateTargetRectOnMoveEvent(pointerEvent, SizeChangeReason::DRAG_END);
         EXPECT_EQ(state, TargetRectUpdateMode::UPDATED_IMMEDIATELY);
     }

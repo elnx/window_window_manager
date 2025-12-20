@@ -315,13 +315,16 @@ void MoveDragController::UpdateSubWindowGravityWhenFollow(const sptr<MoveDragCon
 /** @note @window.drag */
 void MoveDragController::InitMoveDragProperty()
 {
-    moveDragProperty_ = {
-        -1, -1, -1, -1, -1, -1, moveDragProperty_.scaleX_, moveDragProperty_.scaleY_, {0, 0, 0, 0}, {0, 0, 0, 0}};
+    auto lastScaleX = moveDragProperty_.scaleX_;
+    auto lastScaleY = moveDragProperty_.scaleY_;
+    moveDragProperty_.Reset();
+    moveDragProperty_.scaleX_ = lastScaleX;
+    moveDragProperty_.scaleY_ = lastScaleY;
+
+    moveResampler_.Reset();
 
     // Sync properties from SceneSession
     SyncPropertiesFromSceneSession();
-
-    moveResampler_.Reset();
 }
 
 void MoveDragController::InitCrossDisplayProperty(DisplayId displayId, uint64_t initParentNodeId)
@@ -1172,7 +1175,7 @@ TargetRectUpdateMode MoveDragController::UpdateTargetRectOnMoveEvent(
     // If resampling is necessary, do not update targetRect here. Instead, push
     // the event into moveResampler so that targetRect can be updated on the next
     // vsync using resampled data.
-    if (ShouldOpenMoveResample(pointerEvent) && reason != SizeChangeReason::DRAG_END) {
+    if (moveDragProperty_.moveResampleActivated_ && reason != SizeChangeReason::DRAG_END) {
         const int64_t eventTimeUs = pointerEvent->GetActionTime();
         moveResampler_.PushEvent(eventTimeUs, offsetX, offsetY);
         TLOGD(WmsLogTag::WMS_LAYOUT,
@@ -1614,11 +1617,12 @@ void MoveDragController::CalcFirstMoveTargetRect(const WSRect& windowRect, bool 
     }
     UpdateTargetRect(SizeChangeReason::DRAG_MOVE, targetRect);
     isAdaptToProportionalScale_ = useWindowRect;
-    bool openResample = ShouldOpenMoveResample(moveTempProperty_.pointerType_);
-    TLOGI(WmsLogTag::WMS_LAYOUT, "id: %{public}d, first move rect: %{public}s, openResample: %{public}d",
-          persistentId_, targetRect.ToString().c_str(), openResample);
+    bool resampleActivated = ShouldOpenMoveResample(moveTempProperty_.pointerType_);
+    moveDragProperty_.moveResampleActivated_ = resampleActivated;
+    TLOGI(WmsLogTag::WMS_LAYOUT, "id: %{public}d, first move rect: %{public}s, resampleActivated: %{public}d",
+          persistentId_, targetRect.ToString().c_str(), resampleActivated);
 
-    auto mode = openResample ? TargetRectUpdateMode::RESAMPLE_ACTIVATED : TargetRectUpdateMode::UPDATED_IMMEDIATELY;
+    auto mode = resampleActivated ? TargetRectUpdateMode::RESAMPLE_ACTIVATED : TargetRectUpdateMode::UPDATED_IMMEDIATELY;
     OnMoveDragCallback(SizeChangeReason::DRAG_MOVE, mode);
 }
 
