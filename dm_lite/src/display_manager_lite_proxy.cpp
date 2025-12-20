@@ -1090,7 +1090,7 @@ bool DisplayManagerLiteProxy::IsOnboardDisplay(DisplayId displayId)
         return false;
     }
     bool res = reply.ReadBool();
-    TLOGI(WmsLogTag::DMS, "res %{public}s", res);
+    TLOGI(WmsLogTag::DMS, "res %{public}s", res  ? "ture" : "false");
     return res;
 }
 

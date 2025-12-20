@@ -1313,9 +1313,9 @@ bool ScreenSessionManagerProxy::IsOnboardDisplay(DisplayId displayId)
         TLOGE(WmsLogTag::DMS, "send request failed");
         return false;
     }
-    bool res = reply.ReadBool();
-    TLOGI(WmsLogTag::DMS, "res %{public}s", res);
-    return res;
+    bool result = reply.ReadBool();
+    TLOGI(WmsLogTag::DMS, "res %{public}s", result ? "ture" : "false");
+    return result;
 }
 
 DMError ScreenSessionManagerProxy::SetScreenPrivacyMaskImage(ScreenId screenId,
