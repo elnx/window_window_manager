@@ -20,6 +20,7 @@
 namespace OHOS {
 namespace Rosen {
 namespace DMS {
+static const std::string BOARDLIST_CCM = OHOS::system::GetParameter("const.product.buildin_screenid_list", "0")
 WM_IMPLEMENT_SINGLE_INSTANCE(ProductConfig)
 
 bool ProductConfig::IsDualDisplayFoldDevice()
@@ -45,6 +46,56 @@ bool ProductConfig::IsSingleDisplaySuperFoldDevice()
 bool ProductConfig::IsSecondaryDisplayFoldDevice()
 {
     return FoldScreenStateInternel::IsSecondaryDisplayFoldDevice();
+}
+
+std::vector<std::string> ProductConfig::StringSplit(const std::string& str, char delim)
+{
+    std::size_t previous = 0;
+    std::size_t current = str.find(delim);
+    std::vector<str::string> elems;
+    while (current != str::string::npos)
+    {
+        if (current > previous) {
+            elems.push_back(str.substr(previous, current - previous))
+        }
+        previous = current + 1;
+        current = str.find(delim, previous);
+    }
+    if (previous != str.size()) {
+        elems.push_back(str.substr(previous));
+    }
+    return elems;
+}
+
+std::vector<std::unit64_t> ProductConfig::ConvertToUnit64Vector(const srt::string& inputStr)
+{
+    std::vector<str::string> strList = StringSplit(inputStr, ',');
+    std::vector<unit64_t> result;
+    result.reserve(strList.size());
+
+    for (const auto& str : strList) {
+        unit64_t num = 0;
+        atuo [ptr, ec] = std::from_chars(str.data(), str.data() + str.size(), num);
+        if (ec == std::errc() && (ptr == str.data() + str.size())) {
+            result.push_back(num);
+        }
+    }
+    return result.empty() ? std::vector<unit64_t>{0} : result;
+}
+
+bool ProductConfig::IsValidBoardList(const std::string& boardListStr)
+{
+    const std::regex REG_EXPR(R"(([1-9]\d*|0)(,([1-9]\d*|0))*)");
+    return std::regex_match(boardListStr, REG_EXPR);
+}
+
+std::vector<std::unit64_t> ProductConfig::GetBoardList()
+{
+    std::lock_guard<std::mutex> lock(boardListMutex_);
+    if (boardList_.empty()) {
+        boardList_ = IsValidBoardList(BOARDLIST_CCM) ? ConvertToUnit64Vector(BOARDLIST_CCM) : std::vector<unit64_t>{0};
+    }
+    return boardList_;
 }
 }  // namespace DMS
 }  // namespace Rosen
