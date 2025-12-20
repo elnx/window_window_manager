@@ -711,7 +711,7 @@ HWTEST_F(SceneSessionTest5, OnMoveDragCallback03, TestSize.Level1)
     specificCallback->onGetSceneSessionVectorByTypeAndDisplayId_ = func;
     compatibleModeProperty->SetIsAdaptToDragScale(true);
     session->property_->SetCompatibleModeProperty(compatibleModeProperty);
-    session->moveDragController_->SetTargetRect(windowRect);
+    session->moveDragController_->UpdateTargetRect(reason, windowRect);
     session->GetLayoutController()->SetSessionRect(systemBarRect);
     session->OnMoveDragCallback(reason);
     WSRect newRect = session->moveDragController_->GetTargetRect(
@@ -721,7 +721,7 @@ HWTEST_F(SceneSessionTest5, OnMoveDragCallback03, TestSize.Level1)
 
     compatibleModeProperty->SetIsAdaptToDragScale(false);
     session->property_->SetCompatibleModeProperty(compatibleModeProperty);
-    session->moveDragController_->SetTargetRect(windowRect);
+    session->moveDragController_->UpdateTargetRect(reason, windowRect);
     session->GetLayoutController()->SetSessionRect(systemBarRect);
     session->OnMoveDragCallback(reason);
     newRect = session->moveDragController_->GetTargetRect(
