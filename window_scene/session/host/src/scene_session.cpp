@@ -3937,7 +3937,7 @@ void SceneSession::InitializeCrossMoveDrag()
 
 /** @note @window.drag */
 void SceneSession::HandleMoveDragSurfaceBounds(
-    WSRect& rect, WSRect& globalRect, SizeChangeReason reason, TargetRectUpdateState state)
+    WSRect& rect, WSRect& globalRect, SizeChangeReason reason, TargetRectUpdateMode mode)
 {
     // NOTE: This method currently mixes multiple responsibilities (drag state
     // handling, slip animation logic, vsync scheduling, and resample dispatch).
@@ -3971,7 +3971,7 @@ void SceneSession::HandleMoveDragSurfaceBounds(
     } else if (reason == SizeChangeReason::DRAG_START) {
         TLOGD(WmsLogTag::WMS_LAYOUT, "Drag-start event doesn't set surface bounds");
     } else {
-        if (state != TargetRectUpdateState::RESAMPLE_REQUIRED &&
+        if (mode != TargetRectUpdateMode::RESAMPLE_SCHEDULED &&
             (reason != SizeChangeReason::DRAG || GetKeyFramePolicy().running_)) {
             SetSurfaceBounds(globalRect, isGlobal, needFlush);
         } else {
@@ -3985,7 +3985,8 @@ void SceneSession::HandleMoveDragSurfaceBounds(
     }
 
     // Request resample on next vsync if needed.
-    if (state == TargetRectUpdateState::RESAMPLE_REQUIRED) {
+    if (mode == TargetRectUpdateMode::RESAMPLE_ACTIVATED) {
+        // TODO: 怎么处理 isGlobal 和 needFlush 参数？
         RequestMoveResampleOnNextVsync(isGlobal, needFlush);
     }
 }
@@ -4034,12 +4035,6 @@ void SceneSession::OnNextVsyncReceivedWhenDrag(
 
 void SceneSession::RequestMoveResampleOnNextVsync(bool isGlobal, bool needFlush)
 {
-    if (!canRequestMoveResampleVsync_) {
-        return;
-    }
-    // Prevent multiple requests before next vsync arrives.
-    canRequestMoveResampleVsync_ = false;
-
     RunOnNextVsync([weakThis = wptr(this),
                     isGlobal, needFlush,
                     where = __func__](int64_t timestamp, int64_t /*frameCount*/) {
@@ -4055,9 +4050,6 @@ void SceneSession::RequestMoveResampleOnNextVsync(bool isGlobal, bool needFlush)
 
 void SceneSession::OnVsyncMoveResample(int64_t vsyncTimeUs, bool isGlobal, bool needFlush)
 {
-    // Allow next resample request.
-    canRequestMoveResampleVsync_ = true;
-
     PostTask([weakThis = wptr(this), vsyncTimeUs, isGlobal, needFlush, where = __func__] {
         auto session = weakThis.promote();
         if (!session) {
@@ -4071,9 +4063,9 @@ void SceneSession::OnVsyncMoveResample(int64_t vsyncTimeUs, bool isGlobal, bool 
 void SceneSession::ApplyMoveResample(int64_t vsyncTimeUs, bool isGlobal, bool needFlush)
 {
     RETURN_IF_NULL(moveDragController_);
-    auto state = moveDragController_->ComputeResampledTargetRectOnVsync(vsyncTimeUs);
+    auto mode = moveDragController_->ComputeResampledTargetRectOnVsync(vsyncTimeUs);
     // Only update bounds when the result is ready.
-    if (state == TargetRectUpdateState::UPDATED_DIRECTLY) {
+    if (mode == TargetRectUpdateMode::UPDATED_IMMEDIATELY) {
         WSRect globalRect = moveDragController_->GetTargetRect(
             isGlobal ? MoveDragController::TargetRectCoordinate::GLOBAL :
                        MoveDragController::TargetRectCoordinate::RELATED_TO_END_DISPLAY);
@@ -4366,7 +4358,7 @@ void SceneSession::ThrowSlipDirectly(ThrowSlipMode throwSlipMode, const WSRectF&
 }
 
 /** @note @window.drag */
-void SceneSession::OnMoveDragCallback(SizeChangeReason reason, TargetRectUpdateState state)
+void SceneSession::OnMoveDragCallback(SizeChangeReason reason, TargetRectUpdateMode mode)
 {
     RETURN_IF_NULL(moveDragController_);
     auto property = GetSessionProperty();
@@ -4398,7 +4390,7 @@ void SceneSession::OnMoveDragCallback(SizeChangeReason reason, TargetRectUpdateS
         MoveDragController::TargetRectCoordinate::RELATED_TO_END_DISPLAY :
         MoveDragController::TargetRectCoordinate::GLOBAL);
     HandleMoveDragSurfaceNode(reason);
-    HandleMoveDragSurfaceBounds(relativeRect, globalRect, reason, state);
+    HandleMoveDragSurfaceBounds(relativeRect, globalRect, reason, mode);
     if (reason == SizeChangeReason::DRAG_END) {
         HandleMoveDragEnd(relativeRect, reason);
         SetUIFirstSwitch(RSUIFirstSwitch::NONE);

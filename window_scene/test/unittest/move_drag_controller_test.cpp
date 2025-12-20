@@ -2008,11 +2008,11 @@ HWTEST_F(MoveDragControllerTest, TestComputeOffsetFromStart, TestSize.Level1)
 }
 
 /**
- * @tc.name: TestShouldResampleMoveEvent
+ * @tc.name: TestShouldOpenMoveResample
  * @tc.desc: Verify the decision logic for move-event resampling
  * @tc.type: FUNC
  */
-HWTEST_F(MoveDragControllerTest, TestShouldResampleMoveEvent, TestSize.Level1)
+HWTEST_F(MoveDragControllerTest, TestShouldOpenMoveResample, TestSize.Level1)
 {
     std::shared_ptr<MMI::PointerEvent> pointerEvent = MMI::PointerEvent::Create();
 
@@ -2022,7 +2022,7 @@ HWTEST_F(MoveDragControllerTest, TestShouldResampleMoveEvent, TestSize.Level1)
         pointerEvent->SetSourceType(MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN);
         pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_MOVE);
 
-        bool ret = moveDragController->ShouldResampleMoveEvent(pointerEvent);
+        bool ret = moveDragController->ShouldOpenMoveResample(pointerEvent);
         EXPECT_FALSE(ret);
     }
 
@@ -2032,7 +2032,7 @@ HWTEST_F(MoveDragControllerTest, TestShouldResampleMoveEvent, TestSize.Level1)
         pointerEvent->SetSourceType(MMI::PointerEvent::SOURCE_TYPE_MOUSE);
         pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_MOVE);
 
-        bool ret = moveDragController->ShouldResampleMoveEvent(pointerEvent);
+        bool ret = moveDragController->ShouldOpenMoveResample(pointerEvent);
         EXPECT_FALSE(ret);
     }
 
@@ -2042,7 +2042,7 @@ HWTEST_F(MoveDragControllerTest, TestShouldResampleMoveEvent, TestSize.Level1)
         pointerEvent->SetSourceType(MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN);
         pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_BUTTON_DOWN);
 
-        bool ret = moveDragController->ShouldResampleMoveEvent(pointerEvent);
+        bool ret = moveDragController->ShouldOpenMoveResample(pointerEvent);
         EXPECT_FALSE(ret);
     }
 
@@ -2052,7 +2052,7 @@ HWTEST_F(MoveDragControllerTest, TestShouldResampleMoveEvent, TestSize.Level1)
         pointerEvent->SetSourceType(MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN);
         pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_MOVE);
 
-        bool ret = moveDragController->ShouldResampleMoveEvent(pointerEvent);
+        bool ret = moveDragController->ShouldOpenMoveResample(pointerEvent);
         EXPECT_TRUE(ret);
     }
 }
@@ -2098,10 +2098,10 @@ HWTEST_F(MoveDragControllerTest, TestUpdateTargetRectOnMoveEvent, TestSize.Level
         pointerEvent->SetTargetDisplayId(1);              // Different display → block
 
         auto state = moveDragController->UpdateTargetRectOnMoveEvent(pointerEvent);
-        EXPECT_EQ(state, TargetRectUpdateState::UNCHANGED);
+        EXPECT_EQ(state, TargetRectUpdateMode::NONE);
     }
 
-    // Case 2: Resample required → RESAMPLE_REQUIRED
+    // Case 2: Resample required → RESAMPLE_SCHEDULED
     {
         moveDragController->moveDragStartDisplayId_ = 0;
         moveDragController->supportCrossDisplay_ = true; // Not blocked now
@@ -2111,10 +2111,10 @@ HWTEST_F(MoveDragControllerTest, TestUpdateTargetRectOnMoveEvent, TestSize.Level
         pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_MOVE);
 
         auto state = moveDragController->UpdateTargetRectOnMoveEvent(pointerEvent);
-        EXPECT_EQ(state, TargetRectUpdateState::RESAMPLE_REQUIRED);
+        EXPECT_EQ(state, TargetRectUpdateMode::RESAMPLE_SCHEDULED);
     }
 
-    // Case 3: Direct update → UPDATED_DIRECTLY
+    // Case 3: Direct update → UPDATED_IMMEDIATELY
     {
         moveDragController->moveDragStartDisplayId_ = 0;
         moveDragController->supportCrossDisplay_ = true; // Allowed
@@ -2122,7 +2122,7 @@ HWTEST_F(MoveDragControllerTest, TestUpdateTargetRectOnMoveEvent, TestSize.Level
         pointerEvent->SetTargetDisplayId(0);             // Same display
 
         auto state = moveDragController->UpdateTargetRectOnMoveEvent(pointerEvent);
-        EXPECT_EQ(state, TargetRectUpdateState::UPDATED_DIRECTLY);
+        EXPECT_EQ(state, TargetRectUpdateMode::UPDATED_IMMEDIATELY);
     }
 }
 } // namespace
