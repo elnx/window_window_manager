@@ -125,7 +125,7 @@ std::array g_functions = {
     ani_native_function {"getAllMainWindowInfo", "l:C{std.core.Array}",
         reinterpret_cast<void *>(AniWindowManager::GetAllMainWindowInfo)},
     ani_native_function {"getMainWindowSnapshot",
-        "lC{escompat.Array}C{@ohos.window.window.WindowSnapshotConfiguration}:C{std.core.Array}",
+        "lC{std.core.Array}C{@ohos.window.window.WindowSnapshotConfiguration}:C{std.core.Array}",
         reinterpret_cast<void *>(AniWindowManager::GetMainWindowSnapshot)},
     ani_native_function {"createWindowSync",
         "lC{@ohos.window.window.Configuration}:C{@ohos.window.window.Window}",
