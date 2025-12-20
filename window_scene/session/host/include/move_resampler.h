@@ -131,14 +131,6 @@ private:
     /**
      * @brief Initializes the filter state if required for the current sample.
      *
-     * Initialization occurs when:
-     *   - the filter has not been initialized yet (first frame),
-     *   - the timestamp goes backward,
-     *   - or the gap between samples is too large.
-     *
-     * On the first initialization, an explicit initialValue_ may be used.
-     * Later initializations always use curValue.
-     *
      * @return std::optional<double>
      *         Contains the initialized value if initialization occurred,
      *         otherwise std::nullopt.
