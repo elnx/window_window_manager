@@ -587,11 +587,11 @@ bool MoveDragController::ShouldBlockCrossDisplay(const std::shared_ptr<MMI::Poin
 }
 
 /** @note @window.drag */
-TargetRectUpdateState MoveDragController::UpdateTargetRectOnDragEvent(
+TargetRectUpdateMode MoveDragController::UpdateTargetRectOnDragEvent(
     const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
 {
     if (ShouldBlockCrossDisplay(pointerEvent)) {
-        return TargetRectUpdateState::UNCHANGED;
+        return TargetRectUpdateMode::NONE;
     }
     const auto [offsetX, offsetY] = ComputeOffsetFromStart(pointerEvent);
     moveDragProperty_.targetRect_ = !MathHelper::NearZero(aspectRatio_) ?
@@ -600,7 +600,7 @@ TargetRectUpdateState MoveDragController::UpdateTargetRectOnDragEvent(
     TLOGD(WmsLogTag::WMS_LAYOUT,
           "targetRect: %{public}s, offsetX: %{public}d, offsetY: %{public}d",
           moveDragProperty_.targetRect_.ToString().c_str(), offsetX, offsetY);
-    return TargetRectUpdateState::UPDATED_DIRECTLY;
+    return TargetRectUpdateMode::UPDATED_IMMEDIATELY;
 }
 
 Gravity MoveDragController::GetGravity() const
@@ -1148,11 +1148,11 @@ void MoveDragController::UpdateTargetRectWithOffset(int32_t offsetX, int32_t off
           moveDragProperty_.targetRect_.ToString().c_str());
 }
 
-TargetRectUpdateState MoveDragController::UpdateTargetRectOnMoveEvent(
+TargetRectUpdateMode MoveDragController::UpdateTargetRectOnMoveEvent(
     const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
 {
     if (ShouldBlockCrossDisplay(pointerEvent)) {
-        return TargetRectUpdateState::UNCHANGED;
+        return TargetRectUpdateMode::NONE;
     }
 
     const auto [offsetX, offsetY] = ComputeOffsetFromStart(pointerEvent);
@@ -1160,33 +1160,33 @@ TargetRectUpdateState MoveDragController::UpdateTargetRectOnMoveEvent(
     // If resampling is necessary, do not update targetRect here. Instead, push
     // the event into moveResampler so that targetRect can be updated on the next
     // vsync using resampled data.
-    if (ShouldResampleMoveEvent(pointerEvent)) {
+    if (ShouldOpenMoveResample(pointerEvent)) {
         const int64_t eventTimeUs = pointerEvent->GetActionTime();
         moveResampler_.PushEvent(eventTimeUs, offsetX, offsetY);
         TLOGD(WmsLogTag::WMS_LAYOUT,
               "eventTimeUs: %{public}" PRId64 ", offsetX: %{public}d, offsetY: %{public}d",
               eventTimeUs, offsetX, offsetY);
-        return TargetRectUpdateState::RESAMPLE_REQUIRED;
+        return TargetRectUpdateMode::RESAMPLE_SCHEDULED;
     }
 
     // Otherwise, update targetRect with offset directly.
     UpdateTargetRectWithOffset(offsetX, offsetY);
-    return TargetRectUpdateState::UPDATED_DIRECTLY;
+    return TargetRectUpdateMode::UPDATED_IMMEDIATELY;
 }
 
-TargetRectUpdateState MoveDragController::ComputeResampledTargetRectOnVsync(int64_t vsyncTimeUs)
+TargetRectUpdateMode MoveDragController::ComputeResampledTargetRectOnVsync(int64_t vsyncTimeUs)
 {
     // If not in moving state, skip the resampled targetRect update.
     if (!GetStartMoveFlag()) {
         TLOGW(WmsLogTag::WMS_LAYOUT, "Not in moving state, skip resampled targetRect update.");
-        return TargetRectUpdateState::UNCHANGED;
+        return TargetRectUpdateMode::NONE;
     }
 
     auto sample = moveResampler_.ResampleAt(vsyncTimeUs);
     // NOTE: When the drag ends on a different display, the screen offset should
     // be applied. To be optimized later.
     UpdateTargetRectWithOffset(sample.posX, sample.posY);
-    return TargetRectUpdateState::UPDATED_DIRECTLY;
+    return TargetRectUpdateMode::UPDATED_IMMEDIATELY;
 }
 
 /** @note @window.drag */
@@ -1548,7 +1548,7 @@ void MoveDragController::HandleStartMovingWithCoordinate(const MoveCoordinatePro
     moveDragProperty_.targetRect_ = targetRect;
     moveDragEndDisplayId_ = property.displayId;
     if (isMovable) {
-        OnMoveDragCallback(SizeChangeReason::DRAG_MOVE, TargetRectUpdateState::UPDATED_DIRECTLY);
+        OnMoveDragCallback(SizeChangeReason::DRAG_MOVE, TargetRectUpdateMode::UPDATED_IMMEDIATELY);
     }
 }
 
@@ -1599,7 +1599,9 @@ void MoveDragController::CalcFirstMoveTargetRect(const WSRect& windowRect, bool 
         persistentId_, targetRect.ToString().c_str());
     moveDragProperty_.targetRect_ = targetRect;
     isAdaptToProportionalScale_ = useWindowRect;
-    OnMoveDragCallback(SizeChangeReason::DRAG_MOVE, TargetRectUpdateState::UPDATED_DIRECTLY);
+    auto mode = ShouldOpenMoveResample(moveTempProperty_.pointerType_) ?
+        TargetRectUpdateMode::RESAMPLE_ACTIVATED : TargetRectUpdateMode::UPDATED_IMMEDIATELY;
+    OnMoveDragCallback(SizeChangeReason::DRAG_MOVE, mode);
 }
 
 /** @note @window.drag */
@@ -1730,20 +1732,24 @@ WSRect MoveDragController::GetMoveRectForWindowDrag() const
     return CallWithSceneSession(&SceneSession::GetMoveRectForWindowDrag, WSRect::EMPTY_RECT);
 }
 
-void MoveDragController::OnMoveDragCallback(SizeChangeReason reason, TargetRectUpdateState state)
+void MoveDragController::OnMoveDragCallback(SizeChangeReason reason, TargetRectUpdateMode mode)
 {
-    CallVoidFuncWithSceneSession(&SceneSession::OnMoveDragCallback, reason, state);
+    CallVoidFuncWithSceneSession(&SceneSession::OnMoveDragCallback, reason, mode);
 }
 
-bool MoveDragController::ShouldResampleMoveEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) const
+bool MoveDragController::ShouldOpenMoveResample(int32_t pointerType) const
 {
     if (!enableMoveResample_) {
         return false;
     }
+    // Currently, only touchscreen events support move resample
+    return pointerType == MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN;
+}
+
+bool MoveDragController::ShouldOpenMoveResample(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) const
+{
     RETURN_IF_NULL(pointerEvent, false);
-    // Currently, only touchscreen move events support move resample
-    return pointerEvent->GetSourceType() == MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN &&
-           pointerEvent->GetPointerAction() == MMI::PointerEvent::POINTER_ACTION_MOVE;
+    return ShouldOpenMoveResample(pointerEvent->GetSourceType());
 }
 
 bool MoveDragController::IsInvalidMouseEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) const
