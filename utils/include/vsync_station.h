@@ -38,11 +38,11 @@ class VsyncStation : public std::enable_shared_from_this<VsyncStation> {
 public:
     explicit VsyncStation(NodeId nodeId,
         const std::shared_ptr<AppExecFwk::EventHandler>& vsyncHandler = nullptr);
-    ~VsyncStation();
+    virtual ~VsyncStation();
 
     bool HasRequestedVsync() const { return hasRequestedVsync_; }
     bool IsVsyncReceiverCreated();
-    void RequestVsync(const std::shared_ptr<VsyncCallback>& vsyncCallback);
+    virtual void RequestVsync(const std::shared_ptr<VsyncCallback>& vsyncCallback);
     int64_t GetVSyncPeriod();
     void RemoveCallback();
     void Destroy();

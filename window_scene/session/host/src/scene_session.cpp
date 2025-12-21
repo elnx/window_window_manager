@@ -76,13 +76,19 @@
 #include <power_mgr_client.h>
 #endif
 
-#define RETURN_IF_NULL_EX(param, funcName, ...)                                             \
-    do {                                                                                    \
-        if (!param) {                                                                       \
-            TLOGNE(WmsLogTag::DEFAULT, "%{public}s: %{public}s is null", funcName, #param); \
-            return __VA_ARGS__;                                                             \
-        }                                                                                   \
+#define RETURN_IF_NULL_WITH_TAG_EX(param, logTag, funcName, ...)                \
+    do {                                                                        \
+        if (!(param)) {                                                         \
+            TLOGNE(logTag, "%{public}s: %{public}s is null", funcName, #param); \
+            return __VA_ARGS__;                                                 \
+        }                                                                       \
     } while (0)
+
+#define RETURN_IF_NULL_WITH_TAG(param, logTag, ...) \
+    RETURN_IF_NULL_WITH_TAG_EX(param, logTag, __func__, __VA_ARGS__)
+
+#define RETURN_IF_NULL_EX(param, funcName, ...) \
+    RETURN_IF_NULL_WITH_TAG_EX(param, WmsLogTag::DEFAULT, funcName, __VA_ARGS__)
 
 #define RETURN_IF_NULL(param, ...) RETURN_IF_NULL_EX(param, __func__, __VA_ARGS__)
 
@@ -427,15 +433,6 @@ WSError SceneSession::Foreground(
         }
     }
     return ForegroundTask(property);
-}
-
-void SceneSession::SetRequestNextVsyncFunc(RequestVsyncFunc&& func)
-{
-    if (func == nullptr) {
-        TLOGI(WmsLogTag::DEFAULT, "func is nullptr");
-        return;
-    }
-    requestNextVsyncFunc_ = std::move(func);
 }
 
 WSError SceneSession::ForegroundTask(const sptr<WindowSessionProperty>& property)
@@ -3992,6 +3989,12 @@ void SceneSession::HandleMoveDragSurfaceBounds(
     }
 }
 
+void SceneSession::SetVsyncStation(const std::shared_ptr<VsyncStation>& vsyncStation)
+{
+    RETURN_IF_NULL(vsyncStation);
+    vsyncStation_ = vsyncStation;
+}
+
 void SceneSession::RequestNextVsyncWhenDrag(
     const WSRect& globalRect, bool isGlobal, bool needFlush, bool needSetBoundsNextVsync)
 {
@@ -4051,7 +4054,7 @@ void SceneSession::PerformMoveResampleOnVsync(int64_t vsyncTimeUs)
     }
     SetSurfaceBounds(rect, true, true);
 
-    // Continue the move-resample loop by scheduling the next vsync iteration.
+    // Continue the move resampling loop by scheduling the next vsync iteration.
     RequestMoveResampleOnNextVsync();
 }
 
@@ -4438,8 +4441,7 @@ void SceneSession::HandleMoveDragEvent(SizeChangeReason reason)
         return;
     }
     compatibleDragScaleFlags_ = true;
-    std::shared_ptr<VsyncCallback> nextVsyncDragCallback = std::make_shared<VsyncCallback>();
-    nextVsyncDragCallback->onCallback = [weakThis = wptr(this), where = __func__](int64_t, int64_t) {
+    RunOnNextVsync([weakThis = wptr(this), where = __func__](int64_t, int64_t) {
         auto session = weakThis.promote();
         if (!session) {
             TLOGNE(WmsLogTag::WMS_COMPAT, "%{public}s: session is null", where);
@@ -4449,12 +4451,7 @@ void SceneSession::HandleMoveDragEvent(SizeChangeReason reason)
             session->OnSessionEvent(SessionEvent::EVENT_DRAG);
             session->ResetCompatibleModeDragScaleFlags();
         }
-    };
-    if (requestNextVsyncFunc_) {
-        requestNextVsyncFunc_(nextVsyncDragCallback);
-    } else {
-        TLOGE(WmsLogTag::WMS_COMPAT, "Func is null, could not request vsync");
-    }
+    });
 }
 
 bool SceneSession::IsDragResizeScale(SizeChangeReason reason)
@@ -4602,21 +4599,15 @@ void SceneSession::InitKeyFrameState(const WSRect& rect)
 
 void SceneSession::RequestKeyFrameNextVsync(uint64_t requestStamp, uint64_t count)
 {
-    std::shared_ptr<VsyncCallback> callback = std::make_shared<VsyncCallback>();
-    const char* const where = __func__;
-    callback->onCallback = [weakThis = wptr(this), requestStamp, count, where](int64_t, int64_t) {
-        auto session = weakThis.promote();
-        if (!session) {
-            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s: session is nullptr", where);
-            return;
-        }
-        session->OnKeyFrameNextVsync(count);
-        session->RequestKeyFrameNextVsync(requestStamp, count + 1);
-    };
-    if (GetKeyFramePolicy().running_ && requestNextVsyncFunc_ && requestStamp == keyFrameVsyncRequestStamp_) {
-        requestNextVsyncFunc_(callback);
+    if (GetKeyFramePolicy().running_ && requestStamp == keyFrameVsyncRequestStamp_) {
+        RunOnNextVsync([weakThis = wptr(this), requestStamp, count, where = __func__](int64_t, int64_t) {
+            auto session = weakThis.promote();
+            RETURN_IF_NULL_EX(session, where);
+            session->OnKeyFrameNextVsync(count);
+            session->RequestKeyFrameNextVsync(requestStamp, count + 1);
+        });
     } else {
-        TLOGI(WmsLogTag::WMS_LAYOUT, "%{public}s stop", where);
+        TLOGI(WmsLogTag::WMS_LAYOUT, "stop");
     }
 }
 
@@ -10186,8 +10177,8 @@ void SceneSession::SetFindScenePanelRsNodeByZOrderFunc(FindScenePanelRsNodeByZOr
 void SceneSession::RequestNextVsync(std::shared_ptr<VsyncCallback> vsyncCallback)
 {
     RETURN_IF_NULL(vsyncCallback);
-    RETURN_IF_NULL(requestNextVsyncFunc_);
-    requestNextVsyncFunc_(vsyncCallback);
+    RETURN_IF_NULL(vsyncStation_);
+    vsyncStation_->RequestVsync(vsyncCallback);
 }
 
 void SceneSession::RunOnNextVsync(OnCallback&& callback)
@@ -10256,22 +10247,12 @@ void SceneSession::RestoreGravityWhenDragEnd()
     constexpr uint32_t gravityUpdateDelayVsyncs = 2;
     RunAfterNVsyncs(gravityUpdateDelayVsyncs, [weakSession = wptr(this), where = __func__](int64_t, int64_t) {
         auto session = weakSession.promote();
-        if (!session) {
-            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s: session is null", where);
-            return;
-        }
+        RETURN_IF_NULL_EX(session, where);
 
         session->PostTask([weakSession, where] {
             auto session = weakSession.promote();
-            if (!session) {
-                TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s: session is null", where);
-                return;
-            }
-
-            if (!session->moveDragController_) {
-                TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s: moveDragController is null", where);
-                return;
-            }
+            RETURN_IF_NULL_EX(session, where);
+            RETURN_IF_NULL_EX(session->moveDragController_, where);
 
             session->moveDragController_->RestoreToPreDragGravity(session->GetSurfaceNode());
             TLOGNI(WmsLogTag::WMS_LAYOUT, "%{public}s: Restore gravity completed, windowId: %{public}d",
