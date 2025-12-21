@@ -21,6 +21,7 @@
 
 #include "hitrace_meter.h"
 #include "input_manager.h"
+#include "parameters.h"
 #include "pointer_event.h"
 #include "transaction/rs_transaction.h"
 #include "ui/rs_surface_node.h"
@@ -41,15 +42,23 @@
 #include "window_manager_hilog.h"
 #include "wm_common_inner.h"
 
-#define RETURN_IF_NULL(param, ...)                                          \
-    do {                                                                    \
-        if (!param) {                                                       \
-            TLOGE(WmsLogTag::WMS_LAYOUT, "The %{public}s is null", #param); \
-            return __VA_ARGS__;                                             \
-        }                                                                   \
-    } while (false)                                                         \
+#define RETURN_IF_NULL_EX(param, funcName, ...)                                                \
+    do {                                                                                       \
+        if (!param) {                                                                          \
+            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s: %{public}s is null", funcName, #param); \
+            return __VA_ARGS__;                                                                \
+        }                                                                                      \
+    } while (0)
+
+#define RETURN_IF_NULL(param, ...) RETURN_IF_NULL_EX(param, __func__, __VA_ARGS__)
 
 namespace OHOS::Rosen {
+namespace {
+// The system parameter keys for move resampling configuration.
+constexpr const char* MOVE_RESAMPLE_ENABLE_PARAM_KEY = "persist.windowlayout.moveresample.enable";
+constexpr const char* MOVE_RESAMPLE_MIN_FPS_PARAM_KEY = "persist.windowlayout.moveresample.minfps";
+constexpr const char* MOVE_RESAMPLE_MAX_FPS_PARAM_KEY = "persist.windowlayout.moveresample.maxfps";
+}
 
 /**
  * @brief Get the display's offset in the legacy global coordinate system
@@ -134,7 +143,7 @@ MoveDragController::MoveDragController(wptr<SceneSession> sceneSession) : sceneS
     }
 
     // Move Resample
-    enableMoveResample_ = SessionUtils::IsMoveResampleEnabled();
+    std::tie(enableMoveResample_, resampleMinFps_, resampleMaxFps_) = MoveDragController::GetMoveResampleSystemConfig();
 }
 
 void MoveDragController::OnConnect(ScreenId id)
@@ -437,7 +446,7 @@ bool MoveDragController::IsValidMoveEvent(const std::shared_ptr<MMI::PointerEven
 void MoveDragController::ProcessMoveRectUpdate(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
                                                SizeChangeReason reason)
 {
-    auto originalRect = GetMoveRectForWindowDrag();
+    auto originalRect = CallWithSceneSession(&SceneSession::GetMoveRectForWindowDrag, WSRect::EMPTY_RECT);
     // NOTE: Special handling for input windows; Intrusive modification, should be optimized.
     if (WindowHelper::IsInputWindow(winType_) && CalcMoveInputBarRect(pointerEvent, originalRect, reason)) {
         ModifyWindowCoordinates(pointerEvent);
@@ -883,10 +892,7 @@ std::pair<int32_t, int32_t> MoveDragController::ComputeOffsetFromStart(
     const auto& pointerItem = *pointerItemOpt;
 
     auto offset = GetLegacyGlobalDisplayOffset(static_cast<DisplayId>(pointerEvent->GetTargetDisplayId()));
-    if (!offset) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "Screen offset is null, cannot calculate unified translate.");
-        return { 0, 0 };
-    }
+    RETURN_IF_NULL(offset, { 0, 0 });
     const auto [curDisplayOffsetX, curDisplayOffsetY] = *offset;
 
     // The current position of the pointer in the unified coordinate system
@@ -1153,7 +1159,7 @@ void MoveDragController::UpdateTargetRectWithOffset(int32_t offsetX, int32_t off
 {
     // The position is updated relative to the move start offset, while the size
     // must be refreshed because the window may resize during movement.
-    auto curRect = GetMoveRectForWindowDrag();
+    auto curRect = CallWithSceneSession(&SceneSession::GetMoveRectForWindowDrag, WSRect::EMPTY_RECT);
     WSRect targetRect = {
         moveDragProperty_.originalRect_.posX_ + offsetX,
         moveDragProperty_.originalRect_.posY_ + offsetY,
@@ -1225,7 +1231,7 @@ bool MoveDragController::EventDownInit(const std::shared_ptr<MMI::PointerEvent>&
 
     InitMoveDragProperty();
     hasPointDown_ = true;
-    auto originalRect = GetGlobalOrWinRect();
+    auto originalRect = CallWithSceneSession(&SceneSession::GetGlobalOrWinRect, WSRect::EMPTY_RECT);
     moveDragProperty_.originalRect_ = originalRect;
     auto display = DisplayManager::GetInstance().GetDisplayById(
         static_cast<uint64_t>(pointerEvent->GetTargetDisplayId()));
@@ -1246,7 +1252,7 @@ bool MoveDragController::EventDownInit(const std::shared_ptr<MMI::PointerEvent>&
     if (type_ == AreaType::UNDEFINED) {
         return false;
     }
-    if (auto property = GetSessionProperty()) {
+    if (auto property = CallWithSceneSession(&SceneSession::GetSessionProperty, nullptr)) {
         isAdaptToDragScale_ = property->IsAdaptToDragScale();
     }
     moveDragProperty_.pointerId_ = pointerItem.GetOriginPointerId();
@@ -1739,43 +1745,99 @@ void MoveDragController::CallVoidFuncWithSceneSession(Func func, Args&& ...args)
     TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to get sceneSession, windowId: %{public}d", persistentId_);
 }
 
-sptr<WindowSessionProperty> MoveDragController::GetSessionProperty() const
-{
-    return CallWithSceneSession(&SceneSession::GetSessionProperty, sptr<WindowSessionProperty>(nullptr));
-}
-
-WSRect MoveDragController::GetGlobalOrWinRect() const
-{
-    return CallWithSceneSession(&SceneSession::GetGlobalOrWinRect, WSRect::EMPTY_RECT);
-}
-
-WSRect MoveDragController::GetMoveRectForWindowDrag() const
-{
-    return CallWithSceneSession(&SceneSession::GetMoveRectForWindowDrag, WSRect::EMPTY_RECT);
-}
-
 void MoveDragController::OnMoveDragCallback(SizeChangeReason reason, TargetRectUpdateMode mode)
 {
     CallVoidFuncWithSceneSession(&SceneSession::OnMoveDragCallback, reason, mode);
 }
 
+void MoveDragController::SetMoveResampleSystemConfig(
+    bool enable, std::optional<uint32_t> minFps, std::optional<uint32_t> maxFps)
+{
+    system::SetParameter(MOVE_RESAMPLE_ENABLE_PARAM_KEY, enable ? "true" : "false");
+    std::string minFpsStr = minFps ? std::to_string(*minFps) : ""; // empty value means unlimited
+    std::string maxFpsStr = maxFps ? std::to_string(*maxFps) : "";
+    system::SetParameter(MOVE_RESAMPLE_MIN_FPS_PARAM_KEY, minFpsStr);
+    system::SetParameter(MOVE_RESAMPLE_MAX_FPS_PARAM_KEY, maxFpsStr);
+    TLOGI(WmsLogTag::WMS_LAYOUT, "enable: %{public}d, minFps: %{public}s, maxFps: %{public}s",
+          enable, minFpsStr.c_str(), maxFpsStr.c_str());
+}
+
+std::tuple<bool, std::optional<uint32_t>, std::optional<uint32_t>> MoveDragController::GetMoveResampleSystemConfig()
+{
+    bool enable = system::GetBoolParameter(MOVE_RESAMPLE_ENABLE_PARAM_KEY, false);
+    std::optional<uint32_t> minFps;
+    std::optional<uint32_t> maxFps;
+    std::string minFpsStr = system::GetParameter(MOVE_RESAMPLE_MIN_FPS_PARAM_KEY, "");
+    std::string maxFpsStr = system::GetParameter(MOVE_RESAMPLE_MAX_FPS_PARAM_KEY, "");
+
+    auto parseOptionalUint32 = [](const std::string& str) -> std::optional<uint32_t> {
+        // Empty string means "not set / unlimited"
+        if (str.empty()) {
+            return std::nullopt;
+        }
+        uint32_t value = 0;
+        auto [_, ec] = std::from_chars(str.data(), str.data() + str.size(), value);
+        if (ec != std::errc{}) {
+            return std::nullopt;
+        }
+        return value;
+    };
+    minFps = parseOptionalUint32(minFpsStr);
+    maxFps = parseOptionalUint32(maxFpsStr);
+    TLOGD(WmsLogTag::WMS_LAYOUT,
+          "enable: %{public}d, minFps: %{public}s, maxFps: %{public}s",
+          enable,
+          minFps ? std::to_string(*minFps).c_str() : "unlimited",
+          maxFps ? std::to_string(*maxFps).c_str() : "unlimited");
+    return { enable, minFps, maxFps };
+}
+
 bool MoveDragController::ShouldOpenMoveResample(int32_t pointerType) const
 {
+    // Global enable switch
     if (!enableMoveResample_) {
         return false;
     }
-    // Currently, input windows do not support move resample
+
+    // Only touchscreen events support move resampling.
+    //
+    // For other pointer types (e.g. mouse input), we prefer immediate
+    // responsiveness over additional smoothing. Mouse events are typically
+    // delivered at high frequency with fine-grained movement, and applying
+    // resampling may introduce unnecessary latency and reduce perceived
+    // precision.
+    if (pointerType != MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN) {
+        return false;
+    }
+
+    // Currently, input windows do not support move resampling.
     if (WindowHelper::IsInputWindow(winType_)) {
         return false;
     }
-    // Only touchscreen events support move resample
-    return pointerType == MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN;
-}
 
-bool MoveDragController::ShouldOpenMoveResample(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) const
-{
-    RETURN_IF_NULL(pointerEvent, false);
-    return ShouldOpenMoveResample(pointerEvent->GetSourceType());
+    // Check current vsync FPS against configured limits.
+    //
+    // Resampling is enabled only within a suitable FPS range:
+    // - At low FPS, the benefit of smoothing diminishes while additional
+    //   filtering introduces noticeable latency, hurting drag responsiveness.
+    // - At very high FPS, some devices may not finish rendering within one
+    //   vsync period. When frames are skipped, resampling (which updates
+    //   positions on every vsync) can advance the target position faster
+    //   than frames are actually presented, amplifying visible jumps.
+    //
+    // Therefore, move resampling is restricted to a configurable FPS window
+    // where the rendering pipeline is expected to be stable and smoothing
+    // provides a net visual benefit.
+    std::optional<uint32_t> curFps =
+        CallWithSceneSession(&SceneSession::GetVsyncFps, std::nullopt);
+    if (!curFps) {
+        return false;
+    }
+    if ((resampleMinFps_ && *curFps < *resampleMinFps_) ||
+        (resampleMaxFps_ && *curFps > *resampleMaxFps_)) {
+        return false;
+    }
+    return true;
 }
 
 bool MoveDragController::IsInvalidMouseEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) const
@@ -1788,10 +1850,7 @@ bool MoveDragController::IsInvalidMouseEvent(const std::shared_ptr<MMI::PointerE
 bool MoveDragController::SyncPropertiesFromSceneSession()
 {
     auto session = sceneSession_.promote();
-    if (!session) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to get sceneSession, windowId: %{public}d", persistentId_);
-        return false;
-    }
+    RETURN_IF_NULL(session, false);
 
     aspectRatio_ = session->GetAspectRatio();
     limits_ = session->GetWindowLimits();
