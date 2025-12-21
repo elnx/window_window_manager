@@ -134,7 +134,7 @@ MoveDragController::MoveDragController(wptr<SceneSession> sceneSession) : sceneS
     }
 
     // Move Resample
-    enableMoveResample_ = SessionUtils::IsMoveResampleEnabled();
+    std::tie(enableMoveResample_, resampleMinFps_, resampleMaxFps_) = SessionUtils::GetMoveResampleConfig();
 }
 
 void MoveDragController::OnConnect(ScreenId id)

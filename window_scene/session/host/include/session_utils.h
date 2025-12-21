@@ -108,32 +108,34 @@ WSRect AdjustRectByAspectRatio(const WSRect& rect,
                                int tolerancePx = 2);
 
 /**
- * @brief Enable or disable move event resampling.
+ * @brief Set the move resampling configuration.
  *
- * Updates the persisted parameter `persist.windowlayout.enablemoveresample`
- * to indicate whether resampling is enabled; actual behavior is decided by
- * MoveDragController.
+ * The configuration is stored in system parameters to allow easy inspection
+ * and quick adjustment at runtime (e.g. for debugging or performance tuning),
+ * without requiring a rebuild or restart.
  *
- * @param enable True to enable resampling, false to disable.
+ * Note that this function only updates persisted configuration values;
+ * the actual resampling behavior is determined by MoveDragController
+ * at runtime based on these parameters.
+ *
+ * @param enable   True to enable move resampling, false to disable.
+ * @param minFps   Optional minimum FPS threshold to enable resampling;
+ *                 std::nullopt means no minimum limit.
+ * @param maxFps   Optional maximum FPS threshold to enable resampling;
+ *                 std::nullopt means no maximum limit.
  */
-void SetMoveResampleEnabled(bool enable);
-
-/**
- * @brief Check if move event resampling is enabled.
- *
- * Reads the persisted parameter `persist.windowlayout.enablemoveresample`
- * to get the configuration setting; actual behavior during move operations
- * is determined by MoveDragController.
- *
- * @return True if resampling is enabled, false otherwise.
- */
-bool IsMoveResampleEnabled();
-
 void SetMoveResampleConfig(
     bool enable, std::optional<uint32_t> minFps, std::optional<uint32_t> maxFps);
 
+/**
+ * @brief Get the current move resampling configuration.
+ *
+ * Reads the persisted parameters to get the configuration setting; actual
+ * behavior during move operations is determined by MoveDragController.
+ *
+ * @return A tuple of (enabled, minFps, maxFps).
+ */
 std::tuple<bool, std::optional<uint32_t>, std::optional<uint32_t>> GetMoveResampleConfig();
-
 } // namespace SessionUtils
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_SESSION_UTILS_H

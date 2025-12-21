@@ -750,12 +750,28 @@ private:
     MoveResampler moveResampler_;
 
     /**
-     * @brief Whether move-resample is enabled for window moving.
+     * @brief Whether move resampling is enabled for window moving.
      *
      * Note that even when this flag is true, resampling only
      * occurs if @ref ShouldOpenMoveResample also returns true.
      */
     bool enableMoveResample_ = false;
+
+    /**
+     * @brief Optional minimum FPS threshold for move resampling.
+     *
+     * Move resampling is enabled only when the current frame rate is greater
+     * than or equal to this value. std::nullopt means no minimum FPS limit.
+     */
+    std::optional<uint32_t> resampleMinFps_ = std::nullopt;
+
+    /**
+     * @brief Optional maximum FPS threshold for move resampling.
+     *
+     * Move resampling is enabled only when the current frame rate is less
+     * than or equal to this value. std::nullopt means no maximum FPS limit.
+     */
+    std::optional<uint32_t> resampleMaxFps_ = std::nullopt;
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_MOVE_DRAG_CONTROLLER_H

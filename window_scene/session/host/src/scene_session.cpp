@@ -4051,7 +4051,7 @@ void SceneSession::PerformMoveResampleOnVsync(int64_t vsyncTimeUs)
     }
     SetSurfaceBounds(rect, true, true);
 
-    // Continue the move-resample loop by scheduling the next vsync iteration.
+    // Continue the move resampling loop by scheduling the next vsync iteration.
     RequestMoveResampleOnNextVsync();
 }
 
