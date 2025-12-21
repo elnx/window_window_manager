@@ -858,15 +858,15 @@ public:
         const WSRect& globalRect, bool isGlobal, bool needFlush, bool needSetBoundsNextVsync);
 
     /**
-     * @brief Request a move-resample operation to run on the next vsync.
+     * @brief Request a move resampling operation to run on the next vsync.
      *
      * This registers a vsync callback and posts the resample work to the
-     * SSM thread, forming one iteration of the move-resample loop.
+     * SSM thread, forming one iteration of the move resampling loop.
      */
     void RequestMoveResampleOnNextVsync();
 
     /**
-     * @brief Perform one move-resample iteration for the given vsync timestamp.
+     * @brief Perform one move resampling iteration for the given vsync timestamp.
      *
      * This method resamples the moving position at the specified vsync moment,
      * updates the target rectangle, applies the new surface bounds, and then
