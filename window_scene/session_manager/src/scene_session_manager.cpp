@@ -72,6 +72,7 @@
 #include "screen_session_manager_client/include/screen_session_manager_client.h"
 #include "session/host/include/ability_info_manager.h"
 #include "session/host/include/main_session.h"
+#include "session/host/include/move_drag_controller.h"
 #include "session/host/include/multi_instance_manager.h"
 #include "session/host/include/scb_system_session.h"
 #include "session/host/include/scene_persistent_storage.h"
@@ -1616,19 +1617,19 @@ bool SceneSessionManager::ConfigMoveResample(const WindowSceneConfig::ConfigItem
     if (!resampleFpsRangeConfig.IsInts() || !resampleFpsRangeConfig.intsValue_) {
         TLOGW(WmsLogTag::WMS_LAYOUT,
               "The resampleFpsRange config is invalid (not int array), fallback to default.");
-        SessionUtils::SetMoveResampleConfig(enable, std::nullopt, std::nullopt);
+        MoveDragController::SetMoveResampleSystemConfig(enable, std::nullopt, std::nullopt);
         return true;
     }
     auto fpsRange = *resampleFpsRangeConfig.intsValue_;
     if (fpsRange.size() != 2) { // 2: only contain minFps and maxFps
         TLOGW(WmsLogTag::WMS_LAYOUT,
               "The resampleFpsRange config size is invalid (expect 2), fallback to default.");
-        SessionUtils::SetMoveResampleConfig(enable, std::nullopt, std::nullopt);
+        MoveDragController::SetMoveResampleSystemConfig(enable, std::nullopt, std::nullopt);
         return true;
     }
     int minVal = std::min(fpsRange[0], fpsRange[1]);
     int maxVal = std::max(fpsRange[0], fpsRange[1]);
-    SessionUtils::SetMoveResampleConfig(
+    MoveDragController::SetMoveResampleSystemConfig(
         enable, static_cast<uint32_t>(minVal), static_cast<uint32_t>(maxVal));
     return true;
 }
@@ -7296,6 +7297,15 @@ void SceneSessionManager::RegisterRequestVsyncFunc(const sptr<SceneSession>& sce
     sceneSession->SetRequestNextVsyncFunc([this](const std::shared_ptr<VsyncCallback>& callback) {
         vsyncStation_->RequestVsync(callback);
     });
+}
+
+void SceneSessionManager::BindVsyncStation(const sptr<SceneSession>& sceneSession)
+{
+    if (sceneSession == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "sceneSession is nullptr");
+        return;
+    }
+    sceneSession->SetVsyncStation(vsyncStation_);
 }
 
 void SceneSessionManager::RegisterAcquireRotateAnimationConfigFunc(const sptr<SceneSession>& sceneSession)
