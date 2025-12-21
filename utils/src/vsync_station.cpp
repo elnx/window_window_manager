@@ -171,6 +171,18 @@ int64_t VsyncStation::GetVSyncPeriod()
     return period;
 }
 
+std::optional<uint32_t> VsyncStation::GetVsyncFps()
+{
+    int64_t periodNs = GetVSyncPeriod();
+    if (periodNs <= 0) {
+        return std::nullopt;
+    }
+
+    constexpr int64_t NS_PER_SEC = 1'000'000'000;
+    // Round to nearest integer FPS.
+    return static_cast<uint32_t>((NS_PER_SEC + periodNs / 2) / periodNs);
+}
+
 void VsyncStation::RemoveCallback()
 {
     TLOGI(WmsLogTag::WMS_MAIN, "in");
