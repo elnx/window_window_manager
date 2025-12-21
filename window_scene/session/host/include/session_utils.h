@@ -16,6 +16,8 @@
 #ifndef OHOS_ROSEN_WINDOW_SCENE_SESSION_UTILS_H
 #define OHOS_ROSEN_WINDOW_SCENE_SESSION_UTILS_H
 
+#include <tuple>
+
 #include "wm_common_inner.h"
 #include "ws_common.h"
 
@@ -126,6 +128,12 @@ void SetMoveResampleEnabled(bool enable);
  * @return True if resampling is enabled, false otherwise.
  */
 bool IsMoveResampleEnabled();
+
+void SetMoveResampleConfig(
+    bool enable, std::optional<uint32_t> minFps, std::optional<uint32_t> maxFps);
+
+std::tuple<bool, std::optional<uint32_t>, std::optional<uint32_t>> GetMoveResampleConfig();
+
 } // namespace SessionUtils
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_SESSION_UTILS_H
