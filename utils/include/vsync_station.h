@@ -18,6 +18,7 @@
 
 #include <atomic>
 #include <memory>
+#include <optional>
 #include <unordered_set>
 
 #include <event_handler.h>
@@ -38,12 +39,23 @@ class VsyncStation : public std::enable_shared_from_this<VsyncStation> {
 public:
     explicit VsyncStation(NodeId nodeId,
         const std::shared_ptr<AppExecFwk::EventHandler>& vsyncHandler = nullptr);
-    ~VsyncStation();
+    virtual ~VsyncStation();
 
     bool HasRequestedVsync() const { return hasRequestedVsync_; }
     bool IsVsyncReceiverCreated();
-    void RequestVsync(const std::shared_ptr<VsyncCallback>& vsyncCallback);
+    virtual void RequestVsync(const std::shared_ptr<VsyncCallback>& vsyncCallback);
     int64_t GetVSyncPeriod();
+
+    /**
+     * @brief Get the current display refresh rate in FPS.
+     *
+     * The FPS is derived from the vsync period. Returns std::nullopt
+     * if vsync timing information is unavailable.
+     *
+     * @return Optional FPS value.
+     */
+    virtual std::optional<uint32_t> GetVsyncFps();
+
     void RemoveCallback();
     void Destroy();
 
