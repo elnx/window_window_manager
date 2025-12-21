@@ -18,6 +18,7 @@
 
 #include <cstdint>
 #include <deque>
+#include <optional>
 #include <sstream>
 #include <string>
 
@@ -321,7 +322,7 @@ private:
      * @brief Last raw pointer event (non-resampled and unfiltered).
      *
      * When the pointer stops moving but remains down, maybe no new events
-     * will arrive, and the buffered events can be cleared by time pruning.
+     * will arrive, and the buffered events would be cleared by time pruning.
      * This stored raw event preserves the true last position to avoid jumps
      * during resampling. Using the raw value prevents recursive filtering
      * and keeps the state stable during idle periods.
