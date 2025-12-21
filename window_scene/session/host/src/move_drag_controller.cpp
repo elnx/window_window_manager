@@ -21,6 +21,7 @@
 
 #include "hitrace_meter.h"
 #include "input_manager.h"
+#include "parameters.h"
 #include "pointer_event.h"
 #include "transaction/rs_transaction.h"
 #include "ui/rs_surface_node.h"
@@ -50,6 +51,12 @@
     } while (false)                                                         \
 
 namespace OHOS::Rosen {
+namespace {
+// The system parameter keys for move resampling configuration.
+constexpr const char* MOVE_RESAMPLE_ENABLE_PARAM_KEY = "persist.windowlayout.moveresample.enable";
+constexpr const char* MOVE_RESAMPLE_MIN_FPS_PARAM_KEY = "persist.windowlayout.moveresample.minfps";
+constexpr const char* MOVE_RESAMPLE_MAX_FPS_PARAM_KEY = "persist.windowlayout.moveresample.maxfps";
+}
 
 /**
  * @brief Get the display's offset in the legacy global coordinate system
@@ -134,7 +141,7 @@ MoveDragController::MoveDragController(wptr<SceneSession> sceneSession) : sceneS
     }
 
     // Move Resample
-    enableMoveResample_ = SessionUtils::IsMoveResampleEnabled();
+    std::tie(enableMoveResample_, resampleMinFps_, resampleMaxFps_) = MoveDragController::GetMoveResampleSystemConfig();
 }
 
 void MoveDragController::OnConnect(ScreenId id)
@@ -1757,6 +1764,50 @@ WSRect MoveDragController::GetMoveRectForWindowDrag() const
 void MoveDragController::OnMoveDragCallback(SizeChangeReason reason, TargetRectUpdateMode mode)
 {
     CallVoidFuncWithSceneSession(&SceneSession::OnMoveDragCallback, reason, mode);
+}
+
+void MoveDragController::SetMoveResampleSystemConfig(
+    bool enable, std::optional<uint32_t> minFps, std::optional<uint32_t> maxFps)
+{
+    system::SetParameter(MOVE_RESAMPLE_ENABLE_PARAM_KEY, enable ? "true" : "false");
+    std::string minFpsStr = minFps ? std::to_string(*minFps) : ""; // empty value means unlimited
+    std::string maxFpsStr = maxFps ? std::to_string(*maxFps) : "";
+    system::SetParameter(MOVE_RESAMPLE_MIN_FPS_PARAM_KEY, minFpsStr);
+    system::SetParameter(MOVE_RESAMPLE_MAX_FPS_PARAM_KEY, maxFpsStr);
+    TLOGI(WmsLogTag::WMS_LAYOUT, "enable: %{public}d, minFps: %{public}s, maxFps: %{public}s",
+          enable, minFpsStr.c_str(), maxFpsStr.c_str());
+}
+
+std::tuple<bool, std::optional<uint32_t>, std::optional<uint32_t>> MoveDragController::GetMoveResampleSystemConfig()
+{
+    bool enable = system::GetBoolParameter(MOVE_RESAMPLE_ENABLE_PARAM_KEY, false);
+    std::optional<uint32_t> minFps;
+    std::optional<uint32_t> maxFps;
+    std::string minFpsStr = system::GetParameter(MOVE_RESAMPLE_MIN_FPS_PARAM_KEY, "");
+    std::string maxFpsStr = system::GetParameter(MOVE_RESAMPLE_MAX_FPS_PARAM_KEY, "");
+
+    auto parseOptionalUint32 = [](const std::string& str) -> std::optional<uint32_t> {
+        // Empty string means "not set / unlimited"
+        if (str.empty()) {
+            return std::nullopt;
+        }
+        uint32_t value = 0;
+        const char* begin = str.data();
+        const char* end = begin + str.size();
+        auto [ptr, ec] = std::from_chars(begin, end, value);
+        if (ec != std::errc{} || ptr != end) {
+            return std::nullopt;
+        }
+        return value;
+    };
+    minFps = parseOptionalUint32(minFpsStr);
+    maxFps = parseOptionalUint32(maxFpsStr);
+    TLOGD(WmsLogTag::WMS_LAYOUT,
+          "enable: %{public}d, minFps: %{public}s, maxFps: %{public}s",
+          enable,
+          minFps ? std::to_string(*minFps).c_str() : "unlimited",
+          maxFps ? std::to_string(*maxFps).c_str() : "unlimited");
+    return { enable, minFps, maxFps };
 }
 
 bool MoveDragController::ShouldOpenMoveResample(int32_t pointerType) const
