@@ -833,7 +833,22 @@ public:
     bool IsDirtyDragWindow();
     void ResetDirtyDragFlags();
     void ResetSizeChangeReasonIfDirty();
-    void SetRequestNextVsyncFunc(RequestVsyncFunc&& func);
+
+    /**
+     * @brief Set the VsyncStation used by the session.
+     *
+     * @param vsyncStation Shared pointer to the VsyncStation instance.
+     */
+    void SetVsyncStation(const std::shared_ptr<VsyncStation>& vsyncStation);
+
+    /**
+     * @brief Get the current VSync FPS for this session.
+     *
+     * This method queries the VsyncStation to retrieve the current FPS value.
+     *
+     * @return Optional FPS value; std::nullopt if unavailable.
+     */
+    std::optional<uint32_t> GetVsyncFps() const;
 
     /**
      * @brief Request a vsync event for drag operation.
@@ -858,15 +873,15 @@ public:
         const WSRect& globalRect, bool isGlobal, bool needFlush, bool needSetBoundsNextVsync);
 
     /**
-     * @brief Request a move-resample operation to run on the next vsync.
+     * @brief Request a move resampling operation to run on the next vsync.
      *
      * This registers a vsync callback and posts the resample work to the
-     * SSM thread, forming one iteration of the move-resample loop.
+     * SSM thread, forming one iteration of the move resampling loop.
      */
     void RequestMoveResampleOnNextVsync();
 
     /**
-     * @brief Perform one move-resample iteration for the given vsync timestamp.
+     * @brief Perform one move resampling iteration for the given vsync timestamp.
      *
      * This method resamples the moving position at the specified vsync moment,
      * updates the target rectangle, applies the new surface bounds, and then
@@ -1433,6 +1448,12 @@ private:
     bool ShouldNotifyWindowStatusChange(SessionEvent event) const;
     void ExecuteWindowStatusChangeNotification(const char* where);
     WindowLimits GetWindowLimits() const;
+
+    /**
+     * @brief Vsync service entry used to schedule callbacks on vsync and
+     *        query display vsync information (e.g. VSync period or fps).
+     */
+    std::shared_ptr<VsyncStation> vsyncStation_ = nullptr;
 
     /*
      * Window Decor
