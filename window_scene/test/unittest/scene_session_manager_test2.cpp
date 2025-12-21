@@ -26,6 +26,7 @@
 #include "session/host/include/scene_session.h"
 #include "session/host/include/session_utils.h"
 #include "session/host/include/main_session.h"
+#include "session/host/include/move_drag_controller.h"
 #include "window_manager_agent.h"
 #include "window_manager_hilog.h"
 #include "session_manager.h"
@@ -311,7 +312,7 @@ HWTEST_F(SceneSessionManagerTest2, ConfigMoveResampleFpsRangeFallback, TestSize.
 
         EXPECT_TRUE(ssm_->ConfigMoveResample(moveResample));
 
-        auto [enable, minFps, maxFps] = SessionUtils::GetMoveResampleConfig();
+        auto [enable, minFps, maxFps] = MoveDragController::GetMoveResampleSystemConfig();
         EXPECT_TRUE(enable);
         EXPECT_FALSE(minFps.has_value());
         EXPECT_FALSE(maxFps.has_value());
@@ -328,7 +329,7 @@ HWTEST_F(SceneSessionManagerTest2, ConfigMoveResampleFpsRangeFallback, TestSize.
 
         EXPECT_TRUE(ssm_->ConfigMoveResample(moveResample));
 
-        auto [enable, minFps, maxFps] = SessionUtils::GetMoveResampleConfig();
+        auto [enable, minFps, maxFps] = MoveDragController::GetMoveResampleSystemConfig();
         EXPECT_TRUE(enable);
         EXPECT_FALSE(minFps.has_value());
         EXPECT_FALSE(maxFps.has_value());
@@ -355,7 +356,7 @@ HWTEST_F(SceneSessionManagerTest2, ConfigMoveResampleFpsRangeValid, TestSize.Lev
 
     EXPECT_TRUE(ssm_->ConfigMoveResample(moveResample));
 
-    auto [enable, minFps, maxFps] = SessionUtils::GetMoveResampleConfig();
+    auto [enable, minFps, maxFps] = MoveDragController::GetMoveResampleSystemConfig();
     EXPECT_TRUE(enable);
     ASSERT_TRUE(minFps.has_value());
     ASSERT_TRUE(maxFps.has_value());

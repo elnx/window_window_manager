@@ -282,6 +282,36 @@ public:
     void SetLastDragEndRect(const WSRect& rect) { lastDragEndRect_ = rect; }
     WSRect GetLastDragEndRect() const { return lastDragEndRect_; }
 
+    /**
+     * @brief Set the move resampling configuration.
+     *
+     * The configuration is stored in system parameters to allow easy inspection
+     * and quick adjustment at runtime (e.g. for debugging or performance tuning),
+     * without requiring a rebuild or restart.
+     *
+     * Note that this function only updates persisted configuration values;
+     * the actual resampling behavior is determined by ShouldOpenMoveResample
+     * at runtime based on these parameters.
+     *
+     * @param enable   True to enable move resampling, false to disable.
+     * @param minFps   Optional minimum FPS threshold to enable resampling;
+     *                 std::nullopt means no minimum limit.
+     * @param maxFps   Optional maximum FPS threshold to enable resampling;
+     *                 std::nullopt means no maximum limit.
+     */
+    static void SetMoveResampleSystemConfig(
+        bool enable, std::optional<uint32_t> minFps, std::optional<uint32_t> maxFps);
+
+    /**
+     * @brief Get the current move resampling configuration.
+     *
+     * Reads the persisted parameters to get the configuration setting; actual
+     * behavior during move operations is determined by ShouldOpenMoveResample.
+     *
+     * @return A tuple of (enabled, minFps, maxFps).
+     */
+    static std::tuple<bool, std::optional<uint32_t>, std::optional<uint32_t>> GetMoveResampleSystemConfig();
+
 private:
     struct MoveDragProperty {
         int32_t pointerId_ = -1;
@@ -576,34 +606,13 @@ private:
     void CallVoidFuncWithSceneSession(Func func, Args&& ...args) const;
 
     /**
-     * @brief Gets the SessionProperty from the SceneSession.
-     *
-     * @return The SessionProperty; nullptr if session is null.
-     */
-    sptr<WindowSessionProperty> GetSessionProperty() const;
-
-    /**
-     * @brief Gets the global or window rect from the SceneSession.
-     *
-     * @return The global or window rect; empty rect if session is null.
-     */
-    WSRect GetGlobalOrWinRect() const;
-
-    /**
-     * @brief Gets the move rectangle for window drag from the SceneSession.
-     *
-     * @return The move rectangle; empty rect if session is null.
-     */
-    WSRect GetMoveRectForWindowDrag() const;
-
-    /**
      * @brief Invoked after a move/drag operation updates the target rectangle.
      *
      * The callback provides the reason for the size or position change and the
      * resulting update mode of targetRect.
      *
      * @param reason The reason for the size or position change.
-     * @param mode  The targetRect update mode.
+     * @param mode   The targetRect update mode.
      */
     void OnMoveDragCallback(
         SizeChangeReason reason, TargetRectUpdateMode mode = TargetRectUpdateMode::UPDATED_IMMEDIATELY);
@@ -615,14 +624,6 @@ private:
      * @return True if resampling is allowed; false otherwise.
      */
     bool ShouldOpenMoveResample(int32_t pointerType) const;
-
-    /**
-     * @brief Determines whether resampling operations should be performed for the given event.
-     *
-     * @param pointerEvent MMI input event.
-     * @return True if resampling is allowed; false otherwise.
-     */
-    bool ShouldOpenMoveResample(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) const;
 
     /**
      * @brief Check whether the pointer event is an invalid mouse event.
@@ -750,12 +751,28 @@ private:
     MoveResampler moveResampler_;
 
     /**
-     * @brief Whether move-resample is enabled for window moving.
+     * @brief Whether move resampling is enabled for window moving.
      *
      * Note that even when this flag is true, resampling only
      * occurs if @ref ShouldOpenMoveResample also returns true.
      */
     bool enableMoveResample_ = false;
+
+    /**
+     * @brief Optional minimum FPS threshold for move resampling.
+     *
+     * Move resampling is enabled only when the current frame rate is greater
+     * than or equal to this value. std::nullopt means no minimum FPS limit.
+     */
+    std::optional<uint32_t> resampleMinFps_ = std::nullopt;
+
+    /**
+     * @brief Optional maximum FPS threshold for move resampling.
+     *
+     * Move resampling is enabled only when the current frame rate is less
+     * than or equal to this value. std::nullopt means no maximum FPS limit.
+     */
+    std::optional<uint32_t> resampleMaxFps_ = std::nullopt;
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_MOVE_DRAG_CONTROLLER_H

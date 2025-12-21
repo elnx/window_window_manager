@@ -13,19 +13,22 @@
  * limitations under the License.
  */
 
+#include "move_drag_controller.h"
+
 #include <gtest/gtest.h>
 #include <memory>
 
-#include <pointer_event.h>
-#include "session/host/include/move_drag_controller.h"
-#include "session/host/include/session.h"
+#include "pointer_event.h"
 #include "ui/rs_surface_node.h"
-#include "window_manager_hilog.h"
-#include "session/host/include/scene_session.h"
-#include "session/screen/include/screen_session.h"
-#include "screen_session_manager_client/include/screen_session_manager_client.h"
-#include "screen_manager.h"
+
+#include "mock/mock_vsync_station.h"
 #include "scene_board_judgement.h"
+#include "scene_session.h"
+#include "screen_manager.h"
+#include "screen_session_manager_client/include/screen_session_manager_client.h"
+#include "session.h"
+#include "session/screen/include/screen_session.h"
+#include "window_manager_hilog.h"
 #include "window_scene.h"
 
 using namespace testing;
@@ -41,6 +44,7 @@ public:
     void TearDown() override;
     sptr<MoveDragController> moveDragController;
     sptr<SceneSession> session_;
+    std::shared_ptr<MockVsyncStation> mockVsyncStation_;
 };
 
 void MoveDragControllerTest::SetUpTestCase() {}
@@ -56,6 +60,10 @@ void MoveDragControllerTest::SetUp()
     info.moduleName_ = "testSession2";
     info.bundleName_ = "testSession3";
     session_ = sptr<SceneSession>::MakeSptr(info, nullptr);
+
+    mockVsyncStation_ = std::make_shared<MockVsyncStation>();
+    session_->SetVsyncStation(mockVsyncStation_);
+
     moveDragController = sptr<MoveDragController>::MakeSptr(wptr(session_));
 }
 
@@ -63,6 +71,7 @@ void MoveDragControllerTest::TearDown()
 {
     session_ = nullptr;
     moveDragController = nullptr;
+    mockVsyncStation_ = nullptr;
 }
 
 namespace {
@@ -2008,51 +2017,57 @@ HWTEST_F(MoveDragControllerTest, TestComputeOffsetFromStart, TestSize.Level1)
 }
 
 /**
- * @tc.name: TestShouldOpenMoveResample
- * @tc.desc: Verify the decision logic for move-event resampling
+ * @tc.name: TestShouldOpenMoveResampleAllBranches
+ * @tc.desc: Verify all decision branches of ShouldOpenMoveResample
  * @tc.type: FUNC
  */
-HWTEST_F(MoveDragControllerTest, TestShouldOpenMoveResample, TestSize.Level1)
+HWTEST_F(MoveDragControllerTest, TestShouldOpenMoveResampleAllBranches, TestSize.Level1)
 {
-    std::shared_ptr<MMI::PointerEvent> pointerEvent = MMI::PointerEvent::Create();
+    constexpr uint32_t FPS_30  = 30;
+    constexpr uint32_t FPS_60  = 60;
+    constexpr uint32_t FPS_120 = 120;
 
-    // Case 1: Resample disabled → always false
-    {
-        moveDragController->enableMoveResample_ = false;
-        pointerEvent->SetSourceType(MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN);
-        pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_MOVE);
+    // Use a single expectation and drive return value by a variable.
+    std::optional<uint32_t> fps = FPS_60;
+    EXPECT_CALL(*mockVsyncStation_, GetVsyncFps())
+        .WillRepeatedly(::testing::InvokeWithoutArgs([&fps]() { return fps; }));
 
-        bool ret = moveDragController->ShouldOpenMoveResample(pointerEvent);
-        EXPECT_FALSE(ret);
-    }
+    // Case 1: Global enable switch disabled → false
+    moveDragController->enableMoveResample_ = false;
+    EXPECT_FALSE(moveDragController->ShouldOpenMoveResample(MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN));
+    moveDragController->enableMoveResample_ = true;
 
-    // Case 2: Resample enabled but is input window → false
-    {
-        moveDragController->enableMoveResample_ = true;
-        moveDragController->winType_ = WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT;
+    // Case 2: Pointer type is not touchscreen → false
+    EXPECT_FALSE(moveDragController->ShouldOpenMoveResample(MMI::PointerEvent::SOURCE_TYPE_MOUSE));
 
-        bool ret = moveDragController->ShouldOpenMoveResample(pointerEvent);
-        EXPECT_FALSE(ret);
-    }
+    // Case 3: Input window does not support move resample → false
+    moveDragController->winType_ = WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT;
+    EXPECT_FALSE(moveDragController->ShouldOpenMoveResample(MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN));
+    moveDragController->winType_ = WindowType::APP_WINDOW_BASE;
 
-    // Case 2: Resample enabled and not input window but not touchscreen → false
-    {
-        moveDragController->enableMoveResample_ = true;
-        moveDragController->winType_ = WindowType::APP_WINDOW_BASE;
-        pointerEvent->SetSourceType(MMI::PointerEvent::SOURCE_TYPE_MOUSE);
+    // Case 4: Failed to get vsync FPS → false
+    fps = std::nullopt;
+    EXPECT_FALSE(moveDragController->ShouldOpenMoveResample(MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN));
 
-        bool ret = moveDragController->ShouldOpenMoveResample(pointerEvent);
-        EXPECT_FALSE(ret);
-    }
+    // Case 5: Current FPS below minimum threshold → false
+    moveDragController->resampleMinFps_ = FPS_60;
+    fps = FPS_30;
+    EXPECT_FALSE(moveDragController->ShouldOpenMoveResample(MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN));
+    moveDragController->resampleMinFps_.reset();
 
-    // Case 4: Resample enabled, not input window, touchscreen → true
-    {
-        moveDragController->enableMoveResample_ = true;
-        pointerEvent->SetSourceType(MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN);
+    // Case 6: Current FPS above maximum threshold → false
+    moveDragController->resampleMaxFps_ = FPS_60;
+    fps = FPS_120;
+    EXPECT_FALSE(moveDragController->ShouldOpenMoveResample(MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN));
+    moveDragController->resampleMaxFps_.reset();
 
-        bool ret = moveDragController->ShouldOpenMoveResample(pointerEvent);
-        EXPECT_TRUE(ret);
-    }
+    // Case 7: All conditions satisfied → true
+    fps = FPS_60;
+    EXPECT_TRUE(moveDragController->ShouldOpenMoveResample(MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN));
+
+    moveDragController->resampleMinFps_ = FPS_30;
+    moveDragController->resampleMaxFps_ = FPS_120;
+    EXPECT_TRUE(moveDragController->ShouldOpenMoveResample(MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN));
 }
 
 /**
