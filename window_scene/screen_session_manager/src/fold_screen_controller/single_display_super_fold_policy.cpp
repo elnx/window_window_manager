@@ -218,7 +218,6 @@ void SingleDisplaySuperFoldPolicy::ChangeScreenDisplayModeInner(FoldDisplayMode 
             if (currentDisplayMode_ == FoldDisplayMode::COORDINATION) {
                 CloseCoordinationScreen();
             }
-            SetdisplayModeChangeStatus(true);
             ChangeScreenDisplayModeToMain(screenSession);
             break;
         }
@@ -226,11 +225,9 @@ void SingleDisplaySuperFoldPolicy::ChangeScreenDisplayModeInner(FoldDisplayMode 
             if (currentDisplayMode_ == FoldDisplayMode::COORDINATION) {
                 CloseCoordinationScreen();
                 if (GetModeMatchStatus() != displayMode) {
-                    SetdisplayModeChangeStatus(true);
                     ChangeScreenDisplayModeToFull(screenSession, reason);
                 }
             } else {
-                SetdisplayModeChangeStatus(true);
                 ChangeScreenDisplayModeToFull(screenSession, reason);
             }
             break;
@@ -255,10 +252,6 @@ void SingleDisplaySuperFoldPolicy::ChangeScreenDisplayModeToCoordination()
     std::lock_guard<std::mutex> lock(coordinationMutex_);
     if (ScreenSessionManager::GetInstance().GetCoordinationFlag()) {
         TLOGW(WmsLogTag::DMS, "change displaymode to coordination skipped, current coordination flag is true");
-        return;
-    }
-    if (GetScreenDisplayMode() != FoldDisplayMode::FULL) {
-        TLOGW(WmsLogTag::DMS, "current display mode is not full");
         return;
     }
     TLOGI(WmsLogTag::DMS, "change displaymode to coordination current mode=%{public}d", currentDisplayMode_);
@@ -579,6 +572,7 @@ void SingleDisplaySuperFoldPolicy::ChangeScreenDisplayModeToMainWhenFoldScreenOf
 void SingleDisplaySuperFoldPolicy::ChangeScreenDisplayModeToMain(sptr<ScreenSession> screenSession,
     DisplayModeChangeReason reason)
 {
+    SetdisplayModeChangeStatus(true);
     if (onBootAnimation_) {
         SetdisplayModeChangeStatus(true, true);
         ChangeScreenDisplayModeToMainOnBootAnimation(screenSession);
@@ -649,6 +643,7 @@ void SingleDisplaySuperFoldPolicy::ChangeScreenDisplayModeToFullWhenFoldScreenOf
 void SingleDisplaySuperFoldPolicy::ChangeScreenDisplayModeToFull(sptr<ScreenSession> screenSession,
     DisplayModeChangeReason reason)
 {
+    SetdisplayModeChangeStatus(true);
     if (onBootAnimation_) {
         SetdisplayModeChangeStatus(true, true);
         ChangeScreenDisplayModeToFullOnBootAnimation(screenSession);
