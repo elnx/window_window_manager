@@ -267,11 +267,18 @@ void ScreenSceneConfig::ParseNodeConfig(const xmlNodePtr& currNode)
 
 uint64_t ScreenSceneConfig::ParseStrToUll(const std::string& contentStr)
 {
-    uint64_t num = 0;
-    if (!contentStr.empty() && std::all_of(contentStr.begin(), contentStr.end(), ::isdigit)) {
-        num = std::stoull(contentStr);
-    } else {
+    if (contentStr.empty()) {
         TLOGE(WmsLogTag::DMS, "Invalid value: %{public}s", contentStr.c_str());
+        return 0;
+    }
+    uint64_t num;
+    auto result = std::from_chars(contentStr.data(), contentStr.data() + contentStr.size(), num);
+    if (result.ec == std::errec::invalid_argument) {
+        TLOGE(WmsLogTag::DMS, "Invalid value: %{public}s", contentStr.c_str());
+        return 0;
+    } else if (result.ec == std::errec::result_out_of_range) {
+        TLOGE(WmsLogTag::DMS, "Value out of range: %{public}s", contentStr.c_str());
+        return 0;
     }
     return num;
 }
