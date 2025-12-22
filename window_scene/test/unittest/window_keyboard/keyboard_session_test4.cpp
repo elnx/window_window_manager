@@ -224,16 +224,17 @@ HWTEST_F(KeyboardSessionTest4, OpenKeyboardSyncTransaction, TestSize.Level1)
     WSRect keyboardPanelRect = { 0, 0, 0, 0 };
     bool isKeyboardShow = true;
     WindowAnimationInfo animationInfo;
+    LuoShuStateInfoData luoShuStateInfoData;
 
     // isKeyBoardSyncTransactionOpen_ is false
-    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, isKeyboardShow, animationInfo);
+    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, isKeyboardShow, animationInfo, luoShuStateInfoData);
     keyboardSession->OpenKeyboardSyncTransaction();
 
     // isKeyBoardSyncTransactionOpen_ is true
-    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, isKeyboardShow, animationInfo);
+    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, isKeyboardShow, animationInfo, luoShuStateInfoData);
     keyboardSession->OpenKeyboardSyncTransaction();
     ASSERT_EQ(keyboardSession->isKeyboardSyncTransactionOpen_, true);
-    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, isKeyboardShow, animationInfo);
+    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, isKeyboardShow, animationInfo, luoShuStateInfoData);
     ASSERT_EQ(keyboardSession->isKeyboardSyncTransactionOpen_, false);
 }
 
@@ -255,8 +256,9 @@ HWTEST_F(KeyboardSessionTest4, OpenKeyboardSyncTransaction01, TestSize.Level1)
     keyboardSession->OpenKeyboardSyncTransaction();
     WSRect keyboardPanelRect = {0, 0, 0, 0};
     WindowAnimationInfo animationInfo;
-    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, true, animationInfo);
-    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, false, animationInfo);
+    LuoShuStateInfoData luoShuStateInfoData;
+    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, true, animationInfo, luoShuStateInfoData);
+    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, false, animationInfo, luoShuStateInfoData);
 }
 
 /**
@@ -274,11 +276,12 @@ HWTEST_F(KeyboardSessionTest4, CloseKeyBoardSyncTransaction01, TestSize.Level1)
     WSRect keyboardPanelRect;
     bool isKeyboardShow = true;
     WindowAnimationInfo animationInfo;
+    LuoShuStateInfoData luoShuStateInfoData;
 
     keyboardSession->specificCallback_->onUpdateAvoidArea_ = [](uint32_t callingSessionId) {};
     keyboardSession->isKeyboardSyncTransactionOpen_ = true;
     // isKeyBoardSyncTransactionOpen_ is true
-    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, isKeyboardShow, animationInfo);
+    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, isKeyboardShow, animationInfo, luoShuStateInfoData);
     usleep(WAIT_ASYNC_US);
     ASSERT_EQ(keyboardSession->isKeyboardSyncTransactionOpen_, false);
 
@@ -291,7 +294,7 @@ HWTEST_F(KeyboardSessionTest4, CloseKeyBoardSyncTransaction01, TestSize.Level1)
         callingSession->persistentId_ = persistentId;
         return callingSession;
     };
-    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, isKeyboardShow, animationInfo);
+    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, isKeyboardShow, animationInfo, luoShuStateInfoData);
     ASSERT_NE(keyboardSession->GetSceneSession(animationInfo.callingId), nullptr);
 }
 
@@ -308,14 +311,15 @@ HWTEST_F(KeyboardSessionTest4, CloseKeyboardSyncTransaction02, TestSize.Level1)
     ASSERT_NE(keyboardSession, nullptr);
     WSRect keyboardPanelRect = { 0, 0, 0, 0 };
     WindowAnimationInfo animationInfo;
+    LuoShuStateInfoData luoShuStateInfoData;
 
     keyboardSession->isKeyboardSyncTransactionOpen_ = false;
     ASSERT_NE(keyboardSession->property_, nullptr);
-    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, false, animationInfo);
+    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, false, animationInfo, luoShuStateInfoData);
     usleep(WAIT_ASYNC_US);
     keyboardSession->isKeyboardSyncTransactionOpen_ = true;
     keyboardSession->property_->SetCallingSessionId(1);
-    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, false, animationInfo);
+    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, false, animationInfo, luoShuStateInfoData);
     usleep(WAIT_ASYNC_US);
     auto callingSessionId = keyboardSession->property_->GetCallingSessionId();
     ASSERT_EQ(callingSessionId, INVALID_WINDOW_ID);
@@ -335,6 +339,7 @@ HWTEST_F(KeyboardSessionTest4, CloseKeyboardSyncTransaction03, TestSize.Level1)
     WSRect keyboardPanelRect = { 0, 0, 0, 0 };
     WindowAnimationInfo animationInfo;
     animationInfo.callingId = 3;
+    LuoShuStateInfoData luoShuStateInfoData;
     sptr<KeyboardSession::KeyboardSessionCallback> keyboardCallback =
         new (std::nothrow) KeyboardSession::KeyboardSessionCallback();
     keyboardSession->keyboardCallback_ = keyboardCallback;
@@ -342,33 +347,33 @@ HWTEST_F(KeyboardSessionTest4, CloseKeyboardSyncTransaction03, TestSize.Level1)
     ASSERT_NE(keyboardSession->GetSessionProperty(), nullptr);
     keyboardSession->GetSessionProperty()->SetCallingSessionId(1);
     animationInfo.isGravityChanged = true;
-    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, false, animationInfo);
+    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, false, animationInfo, luoShuStateInfoData);
     EXPECT_EQ(keyboardSession->GetSessionProperty()->GetCallingSessionId(), 1);
 
     animationInfo.isGravityChanged = false;
     keyboardSession->keyboardCallback_->isLastFrameLayoutFinished = []() { return true; };
     keyboardSession->state_ = SessionState::STATE_ACTIVE;
-    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, true, animationInfo);
+    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, true, animationInfo, luoShuStateInfoData);
     EXPECT_EQ(keyboardSession->GetSessionProperty()->GetCallingSessionId(), 1);
 
-    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, false, animationInfo);
+    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, false, animationInfo, luoShuStateInfoData);
     EXPECT_EQ(keyboardSession->GetSessionProperty()->GetCallingSessionId(), INVALID_WINDOW_ID);
 
     animationInfo.isGravityChanged = true;
     keyboardSession->state_ = SessionState::STATE_ACTIVE;
     keyboardSession->GetSessionProperty()->SetCallingSessionId(2);
     keyboardSession->keyboardCallback_->isLastFrameLayoutFinished = []() { return false; };
-    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, true, animationInfo);
+    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, true, animationInfo, luoShuStateInfoData);
     EXPECT_EQ(keyboardSession->GetSessionProperty()->GetCallingSessionId(), 2);
 
     animationInfo.isGravityChanged = false;
     keyboardSession->state_ = SessionState::STATE_BACKGROUND;
-    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, true, animationInfo);
+    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, true, animationInfo, luoShuStateInfoData);
     EXPECT_EQ(keyboardSession->GetSessionProperty()->GetCallingSessionId(), 2);
 
     keyboardSession->state_ = SessionState::STATE_ACTIVE;
     keyboardSession->GetSessionProperty()->SetCallingSessionId(INVALID_WINDOW_ID);
-    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, true, animationInfo);
+    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, true, animationInfo, luoShuStateInfoData);
     EXPECT_EQ(keyboardSession->GetSessionProperty()->GetCallingSessionId(), 3);
 }
 
@@ -385,23 +390,48 @@ HWTEST_F(KeyboardSessionTest4, CloseKeyboardSyncTransaction04, TestSize.Level1)
     WSRect keyboardPanelRect = { 0, 0, 0, 0 };
     WindowAnimationInfo animationInfo;
     animationInfo.callingId = 3;
+    LuoShuStateInfoData luoShuStateInfoData;
     sptr<KeyboardSession::KeyboardSessionCallback> keyboardCallback =
         new (std::nothrow) KeyboardSession::KeyboardSessionCallback();
     keyboardSession->keyboardCallback_ = keyboardCallback;
 
     animationInfo.isGravityChanged = false;
     keyboardSession->keyboardCallback_->isLastFrameLayoutFinished = []() { return true; };
-    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, true, animationInfo);
+    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, true, animationInfo, luoShuStateInfoData);
     EXPECT_EQ(false, keyboardSession->stateChanged_);
 
     keyboardSession->keyboardCallback_->isLastFrameLayoutFinished = []() { return false; };
-    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, true, animationInfo);
+    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, true, animationInfo, luoShuStateInfoData);
     EXPECT_EQ(true, keyboardSession->stateChanged_);
 
     keyboardSession->stateChanged_ = false;
     animationInfo.isGravityChanged = true;
-    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, true, animationInfo);
+    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, true, animationInfo, luoShuStateInfoData);
     EXPECT_EQ(false, keyboardSession->stateChanged_);
+}
+
+/**
+ * @tc.name: LuoShuStateChange
+ * @tc.desc: test function: LuoShuStateChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(KeyboardSessionTest4, LuoShuStateChange, TestSize.Level1)
+{
+    std::string abilityName = "LuoShuStateChange";
+    std::string bundleName = "LuoShuStateChange";
+    sptr<KeyboardSession> keyboardSession = GetKeyboardSession(abilityName, bundleName);
+    LuoShuStateInfoData luoShuStateInfoData;
+    luoShuStateInfoData.luoShuState = LuoShuState::EXIT_SMALL_LUO_SHU_FLOW;
+    keyboardSession->LuoShuStateChange(luoShuStateInfoData);
+    EXPECT_EQ(LuoShuState::EXIT_SMALL_LUO_SHU_FLOW, keyboardSession->luoShuStateInfoData_.luoShuState);
+
+    luoShuStateInfoData.scaleX = 2;
+    keyboardSession->LuoShuStateChange(luoShuStateInfoData);
+    EXPECT_TRUE(std::abs(keyboardSession->luoShuStateInfoData_.scaleX - 2) < 0.001f);
+
+    luoShuStateInfoData.scaleY = 2;
+    keyboardSession->LuoShuStateChange(luoShuStateInfoData);
+    EXPECT_TRUE(std::abs(keyboardSession->luoShuStateInfoData_.scaleY - 2) < 0.001f);
 }
 
 /**
@@ -441,30 +471,30 @@ HWTEST_F(KeyboardSessionTest4, EnableCallingSessionAvoidArea01, TestSize.Level1)
 }
 
 /**
- * @tc.name: CalculateScaledRect01
- * @tc.desc: test function: CalculateScaledRect
+ * @tc.name: CalculateCenterScaledRect
+ * @tc.desc: test function: CalculateCenterScaledRect
  * @tc.type: FUNC
  */
-HWTEST_F(KeyboardSessionTest4, CalculateScaledRect01, TestSize.Level1)
+HWTEST_F(KeyboardSessionTest4, CalculateCenterScaledRect, TestSize.Level1)
 {
-    std::string abilityName = "CalculateScaledRect01";
-    std::string bundleName = "CalculateScaledRect01";
+    std::string abilityName = "CalculateCenterScaledRect";
+    std::string bundleName = "CalculateCenterScaledRect";
     sptr<KeyboardSession> keyboardSession = GetKeyboardSession(abilityName, bundleName);
 
     WSRect rect = {500, 500, 2000, 2000};
-    WSRect scaledRect = keyboardSession->CalculateScaledRect(rect, 1, 1);
+    WSRect scaledRect = keyboardSession->CalculateCenterScaledRect(rect, 1, 1);
     EXPECT_TRUE(scaledRect == rect);
 
-    scaledRect = keyboardSession->CalculateScaledRect(rect, 1, 1.5);
+    scaledRect = keyboardSession->CalculateCenterScaledRect(rect, 1, 1.5);
     WSRect result = {500, 0, 2000, 3000};
     EXPECT_TRUE(scaledRect == result);
 
-    scaledRect = keyboardSession->CalculateScaledRect(rect, 1.5, 1);
+    scaledRect = keyboardSession->CalculateCenterScaledRect(rect, 1.5, 1);
     result = {0, 500, 3000, 2000};
     EXPECT_TRUE(scaledRect == result);
 
     rect = {922, 277, 1274, 1387};
-    scaledRect = keyboardSession->CalculateScaledRect(rect, 1.399529, 1.399423);
+    scaledRect = keyboardSession->CalculateCenterScaledRect(rect, 1.399529, 1.399423);
     result = {667, 0, 1783, 1941};
     EXPECT_TRUE(scaledRect == result);
 }

@@ -893,6 +893,41 @@ struct WindowAnimationInfo {
     bool isGravityChanged { false };
 };
 
+/**
+ * @brief Luoshu state
+ */
+enum class LuoShuState : int32_t {
+    INVALID_STATE = -1,
+    NON_LUO_SHU = 0,
+    ENTER_SMALL_LUO_SHU_FLOW = 1,
+    EXIT_SMALL_LUO_SHU_FLOW = 2,
+    SMALL_LUO_SHU = 3,
+    ENTER_BIG_LUO_SHU_FLOW = 4,
+    EXIT_BIG_LUO_SHU_FLOW = 5,
+    BIG_LUO_SHU = 6,
+    APP_SIMPLE_LUO_SHU = 7,
+    NON_APP_SIMPLE_LUO_SHU = 8
+};
+
+struct KeyboardBaseInfo {
+    uint32_t callingId { 0 };
+    bool isGravityChanged { false };
+    bool isKeyboardShow { false };
+    WSRect keyboardPanelRect { 0, 0, 0, 0 };
+};
+
+struct KeyboardAnimationRectConfig {
+    WSRect beginRect { 0, 0, 0, 0 };
+    WSRect endRect { 0, 0, 0, 0 };
+    bool animated { false };
+};
+
+struct LuoShuStateInfoData {
+    LuoShuState luoShuState = LuoShuState::INVALID_STATE;
+    double scaleX = 1;
+    double scaleY = 1;
+};
+
 struct WindowShadowConfig {
     float offsetX_ = 0.0f;
     float offsetY_ = 0.0f;
