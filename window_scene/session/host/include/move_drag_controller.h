@@ -328,10 +328,28 @@ private:
         float scaleY_ = 1.0f;
         WSRect originalRect_ = { 0, 0, 0, 0 };
         WSRect targetRect_ = { 0, 0, 0, 0 };
-        // The last reason for updating targetRect_
+
+        /**
+         * @brief The last reason for updating targetRect_.
+         */
         SizeChangeReason targetRectChangeReason_ = SizeChangeReason::UNDEFINED;
-        // Indicates whether move resampling is currently active
+
+        /**
+         * @brief Indicates whether move resampling is activated for the current
+         *        drag-move operation.
+         */
         bool moveResampleActivated_ = false;
+
+        /**
+         * @brief Indicates whether the resample FPS range has been checked for the
+         *        current drag-move operation.
+         *
+         * The FPS range check is performed only once at the start of a drag-move
+         * (on the first move event) and is only meaningful when
+         * moveResampleActivated_ is true. During an ongoing drag-move, the display
+         * refresh rate is assumed to remain unchanged.
+         */
+        bool isResampleFpsRangeChecked_ = false;
 
         bool isEmpty() const
         {
@@ -352,6 +370,7 @@ private:
             targetRect_ = { 0, 0, 0, 0 };
             targetRectChangeReason_ = SizeChangeReason::UNDEFINED;
             moveResampleActivated_ = false;
+            isResampleFpsRangeChecked_ = false;
         }
     };
 
@@ -642,6 +661,30 @@ private:
      * @return true if synchronization is successful; false otherwise.
      */
     bool SyncPropertiesFromSceneSession();
+
+    /**
+     * @brief Updates the move resampling activation state based on the current FPS.
+     *
+     * The display refresh rate during a drag-move operation may differ from the
+     * steady-state refresh rate observed under normal conditions. Therefore, the
+     * FPS range check is performed at most once per drag-move operation, during
+     * the first move resampling callback (i.e. the first resampling execution on
+     * vsync), when the effective drag-time FPS can be reliably observed.
+     *
+     * Move resampling is enabled only within a suitable FPS range:
+     * - At low FPS, the benefit of smoothing diminishes while additional filtering
+     *   introduces noticeable latency, hurting drag responsiveness.
+     * - At very high FPS, some devices may not finish rendering within a single
+     *   vsync period. When frames are skipped, resampling (which updates positions
+     *   on every vsync) can advance the target position faster than frames are
+     *   actually presented, amplifying visible jumps.
+     *
+     * If the FPS is outside the configured range, move resampling will be
+     * deactivated. During an ongoing drag-move, the display refresh rate is
+     * assumed to remain unchanged.
+     */
+    void UpdateResampleActivationByFps();
+
 
     // Weak reference to the owning SceneSession.
     wptr<SceneSession> sceneSession_ = nullptr;

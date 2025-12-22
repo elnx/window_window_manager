@@ -2045,7 +2045,7 @@ HWTEST_F(MoveDragControllerTest, TestShouldOpenMoveResampleAllBranches, TestSize
     EXPECT_FALSE(moveDragController->ShouldOpenMoveResample(MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN));
     moveDragController->winType_ = WindowType::APP_WINDOW_BASE;
 
-    // Case 4: Failed to get vsync FPS → false
+    // Case 4: Failed to get FPS → false
     fps = std::nullopt;
     EXPECT_FALSE(moveDragController->ShouldOpenMoveResample(MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN));
 
