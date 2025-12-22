@@ -2023,15 +2023,6 @@ HWTEST_F(MoveDragControllerTest, TestComputeOffsetFromStart, TestSize.Level1)
  */
 HWTEST_F(MoveDragControllerTest, TestShouldOpenMoveResampleAllBranches, TestSize.Level1)
 {
-    constexpr uint32_t FPS_30  = 30;
-    constexpr uint32_t FPS_60  = 60;
-    constexpr uint32_t FPS_120 = 120;
-
-    // Use a single expectation and drive return value by a variable.
-    std::optional<uint32_t> fps = FPS_60;
-    EXPECT_CALL(*mockVsyncStation_, GetVsyncFps())
-        .WillRepeatedly(::testing::InvokeWithoutArgs([&fps]() { return fps; }));
-
     // Case 1: Global enable switch disabled → false
     moveDragController->enableMoveResample_ = false;
     EXPECT_FALSE(moveDragController->ShouldOpenMoveResample(MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN));
@@ -2043,30 +2034,9 @@ HWTEST_F(MoveDragControllerTest, TestShouldOpenMoveResampleAllBranches, TestSize
     // Case 3: Input window does not support move resample → false
     moveDragController->winType_ = WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT;
     EXPECT_FALSE(moveDragController->ShouldOpenMoveResample(MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN));
-    moveDragController->winType_ = WindowType::APP_WINDOW_BASE;
-
-    // Case 4: Failed to get vsync FPS → false
-    fps = std::nullopt;
-    EXPECT_FALSE(moveDragController->ShouldOpenMoveResample(MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN));
-
-    // Case 5: Current FPS below minimum threshold → false
-    moveDragController->resampleMinFps_ = FPS_60;
-    fps = FPS_30;
-    EXPECT_FALSE(moveDragController->ShouldOpenMoveResample(MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN));
-    moveDragController->resampleMinFps_.reset();
-
-    // Case 6: Current FPS above maximum threshold → false
-    moveDragController->resampleMaxFps_ = FPS_60;
-    fps = FPS_120;
-    EXPECT_FALSE(moveDragController->ShouldOpenMoveResample(MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN));
-    moveDragController->resampleMaxFps_.reset();
 
     // Case 7: All conditions satisfied → true
-    fps = FPS_60;
-    EXPECT_TRUE(moveDragController->ShouldOpenMoveResample(MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN));
-
-    moveDragController->resampleMinFps_ = FPS_30;
-    moveDragController->resampleMaxFps_ = FPS_120;
+    moveDragController->winType_ = WindowType::APP_WINDOW_BASE;
     EXPECT_TRUE(moveDragController->ShouldOpenMoveResample(MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN));
 }
 
@@ -2139,6 +2109,94 @@ HWTEST_F(MoveDragControllerTest, TestUpdateTargetRectOnMoveEvent, TestSize.Level
         state = moveDragController->UpdateTargetRectOnMoveEvent(pointerEvent, SizeChangeReason::DRAG_END);
         EXPECT_EQ(state, TargetRectUpdateMode::UPDATED_IMMEDIATELY);
     }
+}
+
+/**
+ * @tc.name: TestUpdateResampleActivationByFpsNoOp
+ * @tc.desc: Verify no-op branches of UpdateResampleActivationByFps
+ * @tc.type: FUNC
+ */
+HWTEST_F(MoveDragControllerTest, TestUpdateResampleActivationByFpsNoOp, TestSize.Level1)
+{
+    auto& prop = moveDragController->moveDragProperty_;
+
+    // Case 1: move resample not activated → no-op
+    prop.moveResampleActivated_ = false;
+    prop.isResampleFpsRangeChecked_ = false;
+    moveDragController->UpdateResampleActivationByFps();
+    EXPECT_FALSE(prop.moveResampleActivated_);
+    EXPECT_FALSE(prop.isResampleFpsRangeChecked_);
+
+    // Case 2: FPS range already checked → no-op
+    prop.moveResampleActivated_ = true;
+    prop.isResampleFpsRangeChecked_ = true;
+    moveDragController->UpdateResampleActivationByFps();
+    EXPECT_TRUE(prop.moveResampleActivated_);
+    EXPECT_TRUE(prop.isResampleFpsRangeChecked_);
+}
+
+/**
+ * @tc.name: TestUpdateResampleActivationByFpsRangeCheck
+ * @tc.desc: Verify FPS range validation behavior of UpdateResampleActivationByFps
+ * @tc.type: FUNC
+ */
+HWTEST_F(MoveDragControllerTest, TestUpdateResampleActivationByFpsRangeCheck, TestSize.Level1)
+{
+    constexpr uint32_t FPS_30  = 30;
+    constexpr uint32_t FPS_60  = 60;
+    constexpr uint32_t FPS_120 = 120;
+
+    std::optional<uint32_t> fps = FPS_60;
+    EXPECT_CALL(*mockSceneSession_, GetVsyncFps())
+        .WillRepeatedly(::testing::InvokeWithoutArgs([&fps]() { return fps; }));
+
+    auto& prop = moveDragController->moveDragProperty_;
+
+    // Case 1: failed to get FPS → disable
+    prop.moveResampleActivated_ = true;
+    prop.isResampleFpsRangeChecked_ = false;
+    fps = std::nullopt;
+    moveDragController->UpdateResampleActivationByFps();
+    EXPECT_FALSE(prop.moveResampleActivated_);
+    EXPECT_TRUE(prop.isResampleFpsRangeChecked_);
+
+    // Case 2: FPS below minimum threshold → disable
+    prop.moveResampleActivated_ = true;
+    prop.isResampleFpsRangeChecked_ = false;
+    moveDragController->resampleMinFps_ = FPS_60;
+    fps = FPS_30;
+    moveDragController->UpdateResampleActivationByFps();
+    EXPECT_FALSE(prop.moveResampleActivated_);
+    EXPECT_TRUE(prop.isResampleFpsRangeChecked_);
+    moveDragController->resampleMinFps_.reset();
+
+    // Case 3: FPS above maximum threshold → disable
+    prop.moveResampleActivated_ = true;
+    prop.isResampleFpsRangeChecked_ = false;
+    moveDragController->resampleMaxFps_ = FPS_60;
+    fps = FPS_120;
+    moveDragController->UpdateResampleActivationByFps();
+    EXPECT_FALSE(prop.moveResampleActivated_);
+    EXPECT_TRUE(prop.isResampleFpsRangeChecked_);
+    moveDragController->resampleMaxFps_.reset();
+
+    // Case 4: FPS within range → keep activated
+    prop.moveResampleActivated_ = true;
+    prop.isResampleFpsRangeChecked_ = false;
+    fps = FPS_60;
+    moveDragController->UpdateResampleActivationByFps();
+    EXPECT_TRUE(prop.moveResampleActivated_);
+    EXPECT_TRUE(prop.isResampleFpsRangeChecked_);
+
+    // Case 5: explicit min/max range and FPS inside → keep activated
+    prop.moveResampleActivated_ = true;
+    prop.isResampleFpsRangeChecked_ = false;
+    moveDragController->resampleMinFps_ = FPS_30;
+    moveDragController->resampleMaxFps_ = FPS_120;
+    fps = FPS_60;
+    moveDragController->UpdateResampleActivationByFps();
+    EXPECT_TRUE(prop.moveResampleActivated_);
+    EXPECT_TRUE(prop.isResampleFpsRangeChecked_);
 }
 } // namespace
 } // namespace Rosen
