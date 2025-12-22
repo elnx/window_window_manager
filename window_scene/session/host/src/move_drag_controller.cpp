@@ -1203,6 +1203,15 @@ std::pair<TargetRectUpdateMode, WSRect> MoveDragController::ResampleTargetRectOn
         return { TargetRectUpdateMode::NONE, WSRect::EMPTY_RECT };
     }
 
+    if (!moveDragProperty_.moveResampleActivated_) {
+        TLOGW(WmsLogTag::WMS_LAYOUT, "Move-resample not activated, skip resampled targetRect update.");
+        return { TargetRectUpdateMode::NONE, WSRect::EMPTY_RECT };
+    }
+
+    // Update move-resample activation based on the effective FPS observed
+    // on the first resample vsync during a drag-move.
+    UpdateResampleActivationByFps();
+
     // Compute pointer position at this vsync via resampling.
     auto sample = moveResampler_.ResampleAt(vsyncTimeUs);
 
@@ -1817,28 +1826,15 @@ bool MoveDragController::ShouldOpenMoveResample(int32_t pointerType) const
         return false;
     }
 
-    // Check current vsync FPS against configured limits.
-    //
-    // Resampling is enabled only within a suitable FPS range:
-    // - At low FPS, the benefit of smoothing diminishes while additional
-    //   filtering introduces noticeable latency, hurting drag responsiveness.
-    // - At very high FPS, some devices may not finish rendering within one
-    //   vsync period. When frames are skipped, resampling (which updates
-    //   positions on every vsync) can advance the target position faster
-    //   than frames are actually presented, amplifying visible jumps.
-    //
-    // Therefore, move resampling is restricted to a configurable FPS window
-    // where the rendering pipeline is expected to be stable and smoothing
-    // provides a net visual benefit.
-    std::optional<uint32_t> curFps =
-        CallWithSceneSession(&SceneSession::GetVsyncFps, std::optional<uint32_t>(std::nullopt));
-    if (!curFps) {
-        return false;
-    }
-    if ((resampleMinFps_ && *curFps < *resampleMinFps_) ||
-        (resampleMaxFps_ && *curFps > *resampleMaxFps_)) {
-        return false;
-    }
+    // std::optional<uint32_t> curFps =
+    //     CallWithSceneSession(&SceneSession::GetVsyncFps, std::optional<uint32_t>(std::nullopt));
+    // if (!curFps) {
+    //     return false;
+    // }
+    // if ((resampleMinFps_ && *curFps < *resampleMinFps_) ||
+    //     (resampleMaxFps_ && *curFps > *resampleMaxFps_)) {
+    //     return false;
+    // }
     return true;
 }
 
@@ -1866,5 +1862,34 @@ bool MoveDragController::SyncPropertiesFromSceneSession()
           limits_.ToString().c_str(), decoration_.ToString().c_str(),
           supportCrossDisplay_);
     return true;
+}
+
+void MoveDragController::UpdateResampleActivationByFps()
+{
+    // FPS range validation is only applicable when move resampling is active.
+    if (!moveDragProperty_.moveResampleActivated_) {
+        return;
+    }
+
+    // Perform the FPS range check at most once per drag-move operation.
+    if (moveDragProperty_.isResampleFpsRangeChecked_) {
+        return;
+    }
+    moveDragProperty_.isResampleFpsRangeChecked_ = true;
+
+    // Query the effective display FPS during drag-move and disable move
+    // resampling if it falls outside the configured range.
+    std::optional<uint32_t> curFps =
+        CallWithSceneSession(&SceneSession::GetVsyncFps, std::optional<uint32_t>(std::nullopt));
+    if (!curFps) {
+        moveDragProperty_.moveResampleActivated_ = false;
+        return;
+    }
+
+    if ((resampleMinFps_ && *curFps < *resampleMinFps_) ||
+        (resampleMaxFps_ && *curFps > *resampleMaxFps_)) {
+        moveDragProperty_.moveResampleActivated_ = false;
+        return;
+    }
 }
 } // namespace OHOS::Rosen
