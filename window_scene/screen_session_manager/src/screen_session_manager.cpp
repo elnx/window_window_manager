@@ -652,6 +652,28 @@ DMError ScreenSessionManager::RegisterDisplayManagerAgent(
         displayManagerAgent, type) ? DMError::DM_OK : DMError::DM_ERROR_NULLPTR;
 }
 
+DMError ScreenSessionManager::RegisterDisplayAttributeAgent(std::vector<std::string>& attributes,
+    const sptr<IDisplayManagerAgent>& displayManagerAgent)
+{
+    TLOGI(WmsLogTag::DMS, "cpcpcp called");
+    if ((displayManagerAgent == nullptr) || (displayManagerAgent->AsObject() == nullptr)) {
+        TLOGE(WmsLogTag::DMS, "displayManagerAgent invalid");
+        return DMError::DM_ERROR_NULLPTR;
+    }
+    if (attributes.size() <= 0 ) {
+        TLOGE(WmsLogTag::DMS, "attributes size less than 0");
+        return DMError::DM_ERROR_INVALID_PARAM;
+    }
+    uintptr_t key = reinterpret_cast<uintptr_t>(displayManagerAgent->AsObject().GetRefPtr());
+    bool ret = ScreenSessionManagerAdapter::GetInstance().dmAttributeAgentContainer_.RegisterAttributeAgent(key,
+        displayManagerAgent, attributes);
+    if (!ret) {
+        TLOGE(WmsLogTag::DMS, "register attributes agent failed");
+        return DMError::DM_ERROR_NULLPTR;
+    }
+    return DMError::DM_OK;
+}
+
 DMError ScreenSessionManager::UnregisterDisplayManagerAgent(
     const sptr<IDisplayManagerAgent>& displayManagerAgent, DisplayManagerAgentType type)
 {
@@ -662,6 +684,12 @@ DMError ScreenSessionManager::UnregisterDisplayManagerAgent(
     if (ret != DMError::DM_OK) {
         TLOGE(WmsLogTag::DMS, "call CheckDisplayMangerAgentTypeAndPermission fail!");
         return ret;
+    }
+    if (type == DisplayManagerAgentType::DISPLAY_ATTRIBUTE_CHANGED_LISTENER) {
+        uintptr_t key = reinterpret_cast<uintptr_t>(displayManagerAgent->AsObject().GetRefPtr());
+        auto ret = ScreenSessionManagerAdapter::GetInstance().dmAttributeAgentContainer_.UnregisterAllAttributeAgent(
+            key, displayManagerAgent);
+        return ret ? DMError::DM_OK : DMError::DM_ERROR_NULLPTR;
     }
     auto res = ScreenSessionManagerAdapter::GetInstance().dmAgentContainer_.UnregisterAgent(displayManagerAgent, type);
     if (type == DisplayManagerAgentType::BRIGHTNESS_INFO_CHANGED_LISTENER &&
@@ -5693,10 +5721,84 @@ void ScreenSessionManager::UpdateScreenRotationPropertyForRs(sptr<ScreenSession>
 
 void ScreenSessionManager::NotifyDisplayChanged(sptr<DisplayInfo> displayInfo, DisplayChangeEvent event)
 {
+    CheckAttributeChange(displayInfo);
     auto task = [=] {
         ScreenSessionManagerAdapter::GetInstance().OnDisplayChange(displayInfo, event);
     };
     taskScheduler_->PostAsyncTask(task, "NotifyDisplayChanged");
+}
+
+void ScreenSessionManager::CheckAttributeChange(sptr<DisplayInfo> displayInfo)
+{
+    std::vector<std::string> attributes;
+    std::lock_guard<std::mutex> lock(lastDisplayInfoMutex_);
+    if (lastDisplayInfo_ != nullptr) {
+        TLOGI(WmsLogTag::DMS, "Last displayInfo refresh rate:%{public}u", lastDisplayInfo_->GetRefreshRate());
+    }
+    if (lastDisplayInfo_ != nullptr) {
+        TLOGI(WmsLogTag::DMS, "current displayInfo refresh rate:%{public}u", displayInfo->GetRefreshRate());
+    }
+    GetChangedListenableAttribute(lastDisplayInfo_, displayInfo, attributes);
+    if (attributes.size() <= 0) {
+        TLOGW(WmsLogTag::DMS, "No attribute changed");
+        return;
+    }
+    TLOGI(WmsLogTag::DMS, "has %{public}d attributes changed", (int32_t)attributes.size());
+
+    std::ostringstream oss;
+    oss << "current changed attributes:[";
+    for (const auto attribute : attributes) {
+        oss << attribute << ",";
+    }
+    TLOGD(WmsLogTag::DMS, "%{public}s]", oss.str().c_str());
+
+    NotifyDisplayAttributeChanged(displayInfo, attributes);
+    lastDisplayInfo_ = displayInfo;
+}
+ 
+void ScreenSessionManager::GetChangedListenableAttribute(sptr<DisplayInfo> displayInfo1, sptr<DisplayInfo> displayInfo2,
+    std::vector<std::string>& attributes)
+{
+    if (displayInfo1 == nullptr || displayInfo2 == nullptr) {
+        return;
+    }
+    if (displayInfo1->GetDisplayId() != displayInfo2->GetDisplayId()) attributes.push_back("id");
+    if (displayInfo1->GetName() != displayInfo2->GetName()) attributes.push_back("name");
+    if (displayInfo1->GetAliveStatus() != displayInfo2->GetAliveStatus()) attributes.push_back("alive");
+    if (displayInfo1->GetDisplayState() != displayInfo2->GetDisplayState()) attributes.push_back("state");
+    if (displayInfo1->GetRefreshRate() != displayInfo2->GetRefreshRate()) attributes.push_back("refreshRate");
+    if (displayInfo1->GetRotation() != displayInfo2->GetRotation()) attributes.push_back("rotation");
+    if (displayInfo1->GetWidth() != displayInfo2->GetWidth()) attributes.push_back("width");
+    if (displayInfo1->GetHeight() != displayInfo2->GetHeight()) attributes.push_back("height");
+    if (displayInfo1->GetVirtualPixelRatio() != displayInfo2->GetVirtualPixelRatio()) {
+        attributes.push_back("densityDPI");
+        attributes.push_back("densityPixels");
+        attributes.push_back("scaledDensity");
+    }
+    if (displayInfo1->GetDisplayOrientation() != displayInfo2->GetDisplayOrientation()) attributes.push_back("orientation");
+    if (displayInfo1->GetXDpi() != displayInfo2->GetXDpi()) attributes.push_back("xDPI");
+    if (displayInfo1->GetYDpi() != displayInfo2->GetYDpi()) attributes.push_back("yDPI");
+    if (displayInfo1->GetColorSpaces() != displayInfo2->GetColorSpaces()) attributes.push_back("colorSpaces");
+    if (displayInfo1->GetHdrFormats() != displayInfo2->GetHdrFormats()) attributes.push_back("hdrFormats");
+    if (displayInfo1->GetAvailableWidth() != displayInfo2->GetAvailableWidth()) attributes.push_back("availableWidth");
+    if (displayInfo1->GetAvailableHeight() != displayInfo2->GetAvailableHeight()) attributes.push_back("availableHeight");
+    if (displayInfo1->GetScreenShape() != displayInfo2->GetScreenShape()) attributes.push_back("screenShape");
+    if (displayInfo1->GetX() != displayInfo2->GetX()) attributes.push_back("x");
+    if (displayInfo1->GetY() != displayInfo2->GetY()) attributes.push_back("y");
+    if (displayInfo1->GetDisplaySourceMode() != displayInfo2->GetDisplaySourceMode()) attributes.push_back("sourceMode");
+    if (displayInfo1->GetSupportedRefreshRate() != displayInfo2->GetSupportedRefreshRate()) {
+        attributes.push_back("supportedRefreshRates");
+    }
+}
+ 
+void ScreenSessionManager::NotifyDisplayAttributeChanged(sptr<DisplayInfo> displayInfo,
+    const std::vector<std::string>& attributes)
+{
+    TLOGI(WmsLogTag::DMS, "called");
+    auto task = [=] {
+        ScreenSessionManagerAdapter::GetInstance().OnDisplayAttributeChange(displayInfo, attributes);
+    };
+    taskScheduler_->PostAsyncTask(task, "NotifyDisplayAttributeChanged");
 }
 
 DMError ScreenSessionManager::SetOrientation(ScreenId screenId, Orientation orientation, bool isFromNapi)

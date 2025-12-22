@@ -56,6 +56,10 @@ public:
     void OnDestroy(DisplayId) override {}
     void OnChange(DisplayId) override {}
 };
+
+class DmMockDisplayAttributeListener : public DisplayManager::IDisplayAttributeListener {
+    void OnAttributeChange(DisplayId displayId, const std::vector<std::string>& attributes) override {}
+};
 class DmMockDisplayPowerEventListener : public IDisplayPowerEventListener {
 public:
     void OnDisplayPowerEvent(DisplayPowerEvent, EventStatus) override {}
@@ -3331,6 +3335,116 @@ HWTEST_F(DisplayManagerTest, UpdateDisplayIdFromAms_Success, TestSize.Level1)
     displayManager.UpdateDisplayIdFromAms(displayId2, abilityToken);
     EXPECT_EQ(displayManager.GetCallingAbilityDisplayId(), displayId2);
     g_errLog.clear();
+}
+
+/**
+ * @tc.name: OnDisplayAttributeChange
+ * @tc.desc: OnDisplayAttributeChange test
+ * @tc.type: FUNC
+ */
+HWTEST_F(DisplayManagerTest, OnDisplayAttributeChange, Function | SmallTest | Level1)
+{
+    std::unique_ptr<Mocker> m = std::make_unique<Mocker>();
+    EXPECT_CALL(m->Mock(), RegisterDisplayAttributeAgent(_, _)).Times(1).WillOnce(Return(DMError::DM_OK));
+    sptr<DisplayManager::IDisplayAttributeListener> listener = new DmMockDisplayAttributeListener();
+    std::vector<std::string> attributes = {"rotation"};
+    DisplayManager::GetInstance().RegisterDisplayAttributeListener(attributes, listener);
+    auto displayAttributeListener = DisplayManager::GetInstance().pImpl_->displayAttributeListeners_;
+    ASSERT_NE(displayAttributeListener, nullptr);
+    displayAttributeListener->OnDisplayAttributeChange(nullptr, attributes);
+
+    sptr<DisplayInfo> displayInfo = new DisplayInfo();
+    displayInfo->SetDisplayId(DISPLAY_ID_INVALID);
+    displayAttributeListener->OnDisplayAttributeChange(displayInfo, attributes);
+
+    attributes = {};
+    displayAttributeListener->OnDisplayAttributeChange(displayInfo, attributes);
+
+    displayInfo->SetDisplayId(0);
+    attributes = {"rotation"};
+    displayAttributeListener->OnDisplayAttributeChange(displayInfo, attributes);
+
+    ASSERT_NE(displayAttributeListener->pImpl_, nullptr);
+    displayAttributeListener->pImpl_ = nullptr;
+    displayAttributeListener->OnDisplayAttributeChange(displayInfo, attributes);
+    DisplayManager::GetInstance().pImpl_->displayManagerListener_ = nullptr;
+}
+
+/**
+ * @tc.name: RegisterDisplayAttributeListener
+ * @tc.desc: RegisterDisplayAttributeListener test
+ * @tc.type: FUNC
+ */
+HWTEST_F(DisplayManagerTest, RegisterDisplayAttributeListener, TestSize.Level1)
+{
+    sptr<DisplayManager::IDisplayAttributeListener> listener;
+    std::vector<std::string> attributes = ["rotation"];
+    auto ret = DisplayManager::GetInstance().RegisterDisplayAttributeListener(attributes, listener);
+    ASSERT_EQ(ret, DMError::DM_ERROR_NULLPTR);
+    listener = new DisplayManager::IDisplayAttributeListener();
+    ret = DisplayManager::GetInstance().RegisterDisplayAttributeListener(attributes, listener);
+    ASSERT_EQ(ret, DisplayManager::GetInstance().pImpl_->RegisterDisplayAttributeListener(attributes, listener));
+    listener.clear();
+}
+
+/**
+ * @tc.name: ImplRegisterDisplayAttributeListener
+ * @tc.desc: ImplRegisterDisplayAttributeListener test
+ * @tc.type: FUNC
+ */
+HWTEST_F(DisplayManagerTest, ImplRegisterDisplayAttributeListener01, TestSize.Level1)
+{
+    std::recursive_mutex mutex;
+    sptr<DisplayManager::Impl> impl_;
+    sptr<DisplayManager::IDisplayAttributeListener> listener;
+    DisplayManager::GetInstance().pImpl_->displayManagerAttributeAgent_  = nullptr;
+    sptr<DisplayManager::Impl::DisplayManagerAttributeAgent> displayManagerAttributeAgent =
+        new DisplayManager::Impl::DisplayManagerAttributeAgent(impl_);
+    std::vector<std::string> attributes{};
+    auto ret = DisplayManager::GetInstance().pImpl_->RegisterDisplayAttributeListener(attributes, listener);
+    std::vector<std::string> attributes = ["rotation"];
+    ret = DisplayManager::GetInstance().pImpl_->RegisterDisplayAttributeListener(attributes, listener);
+    ASSERT_EQ(ret, SingletonContainer::Get<DisplayManagerAdapter>().RegisterDisplayAttributeAgent(
+            attributes, displayManagerAttributeAgent));
+    listener = nullptr;
+    displayManagerAttributeAgent.clear();
+}
+
+/**
+ * @tc.name: UnregisterDisplayAttributeListener
+ * @tc.desc: UnregisterDisplayAttributeListener test
+ * @tc.type: FUNC
+ */
+HWTEST_F(DisplayManagerTest, UnregisterDisplayAttributeListener, TestSize.Level1)
+{
+    sptr<DisplayManager::IDisplayAttributeListener> listener;
+    auto ret = DisplayManager::GetInstance().UnregisterDisplayAttributeListener(listener);
+    ASSERT_EQ(ret, DMError::DM_ERROR_NULLPTR);
+    listener = new DisplayManager::IDisplayAttributeListener();
+    ret = DisplayManager::GetInstance().UnregisterDisplayAttributeListener(listener);
+    ASSERT_EQ(ret, DisplayManager::GetInstance().pImpl_->UnregisterDisplayAttributeListener(listener));
+    listener.clear();
+}
+
+/**
+ * @tc.name: UnregisterDisplayAttributeListener
+ * @tc.desc: UnregisterDisplayAttributeListener test
+ * @tc.type: FUNC
+ */
+HWTEST_F(DisplayManagerTest, UnregisterDisplayAttributeListener, TestSize.Level1)
+{
+    std::recursive_mutex mutex;
+    DisplayManager::Impl impl(mutex);
+    sptr<DisplayManager::IDisplayAttributeListener> listener;
+    auto ret = impl.UnregisterDisplayAttributeListener(listener);
+    ASSERT_EQ(ret, DMError::DM_ERROR_NULLPTR);
+
+    std::vector<std::string> attributes = ["rotation"];
+    DisplayManager::GetInstance().pImpl_->RegisterDisplayAttributeListener(attributes, listener);
+    ret = impl.UnregisterDisplayAttributeListener(listener);
+    auto displayAttributeListener = DisplayManager::GetInstance().pImpl_->displayAttributeListeners_;
+    EXPECT_TRUE(std::find(displayAttributeListener.begin(), displayAttributeListener.end(), listener) ==
+        displayAttributeListener.end());
 }
 }
 } // namespace Rosen
