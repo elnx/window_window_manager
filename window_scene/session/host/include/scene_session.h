@@ -848,7 +848,7 @@ public:
      *
      * @return Optional FPS value; std::nullopt if unavailable.
      */
-    std::optional<uint32_t> GetVsyncFps() const;
+    std::optional<uint32_t> GetFpsFromVsync() const;
 
     /**
      * @brief Request a vsync event for drag operation.

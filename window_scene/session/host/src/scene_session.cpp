@@ -3995,10 +3995,10 @@ void SceneSession::SetVsyncStation(const std::shared_ptr<VsyncStation>& vsyncSta
     vsyncStation_ = vsyncStation;
 }
 
-std::optional<uint32_t> SceneSession::GetVsyncFps() const
+std::optional<uint32_t> SceneSession::GetFpsFromVsync() const
 {
     RETURN_IF_NULL(vsyncStation_, std::nullopt);
-    return vsyncStation_->GetVsyncFps();
+    return vsyncStation_->GetFps();
 }
 
 void SceneSession::RequestNextVsyncWhenDrag(

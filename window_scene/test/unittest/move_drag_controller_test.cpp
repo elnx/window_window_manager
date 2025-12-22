@@ -2147,7 +2147,7 @@ HWTEST_F(MoveDragControllerTest, TestUpdateResampleActivationByFpsRangeCheck, Te
     constexpr uint32_t FPS_120 = 120;
 
     std::optional<uint32_t> fps = FPS_60;
-    EXPECT_CALL(*mockVsyncStation_, GetVsyncFps())
+    EXPECT_CALL(*mockVsyncStation_, GetFps())
         .WillRepeatedly(InvokeWithoutArgs([&fps]() { return fps; }));
 
     auto& prop = moveDragController->moveDragProperty_;

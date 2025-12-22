@@ -1869,7 +1869,7 @@ void MoveDragController::UpdateResampleActivationByFps()
     // Query the effective display FPS during drag-move and disable move
     // resampling if it falls outside the configured range.
     std::optional<uint32_t> curFps =
-        CallWithSceneSession(&SceneSession::GetVsyncFps, std::optional<uint32_t>(std::nullopt));
+        CallWithSceneSession(&SceneSession::GetFpsFromVsync, std::optional<uint32_t>(std::nullopt));
     if (!curFps) {
         moveDragProperty_.moveResampleActivated_ = false;
         TLOGW(WmsLogTag::WMS_LAYOUT, "Failed to get current FPS, disabling move resampling.");
