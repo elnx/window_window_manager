@@ -2886,7 +2886,7 @@ DMError ScreenSessionManagerProxy::ForceSetFoldStatusAndLock(FoldStatus targetFo
         TLOGE(WmsLogTag::DMS, "Failed to read error code from reply");
         return DMError::DM_ERROR_IPC_FAILED;
     }
-    DMError ret = static_cast<DMError>(reply.ReadInt32());
+    DMError ret = static_cast<DMError>(errCode);
     return ret;
 }
 
@@ -2915,7 +2915,7 @@ DMError ScreenSessionManagerProxy::RestorePhysicalFoldStatus()
         TLOGE(WmsLogTag::DMS, "Failed to read error code from reply");
         return DMError::DM_ERROR_IPC_FAILED;
     }
-    DMError ret = static_cast<DMError>(reply.ReadInt32());
+    DMError ret = static_cast<DMError>(errCode);
     return ret;
 }
 

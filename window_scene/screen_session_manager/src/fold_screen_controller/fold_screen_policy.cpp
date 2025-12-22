@@ -117,7 +117,7 @@ DMError FoldScreenPolicy::SetFoldStatusAndLockControl(bool isLocked, FoldStatus 
     if (currentFoldStatus == changeFoldStatus) {
         TLOGW(WmsLogTag::DMS,
             "current fold status: %{public}d equal to change fold status, no need to change", currentFoldStatus);
-        return DMError::DM_OK;
+        return DMError::DM_ERROR_FOLDSTATUS_UNLOCKED;
     }
     TLOGI(WmsLogTag::DMS, "Change fold status from %{public}d to %{public}d", currentFoldStatus, changeFoldStatus);
     ScreenSessionManager::GetInstance().NotifyFoldStatusChanged(changeFoldStatus);
