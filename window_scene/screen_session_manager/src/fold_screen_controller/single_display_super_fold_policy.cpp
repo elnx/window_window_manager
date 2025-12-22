@@ -225,6 +225,7 @@ void SingleDisplaySuperFoldPolicy::ChangeScreenDisplayModeInner(FoldDisplayMode 
             if (currentDisplayMode_ == FoldDisplayMode::COORDINATION) {
                 CloseCoordinationScreen();
                 if (GetModeMatchStatus() != displayMode) {
+                    TLOGI(WmsLogTag::DMS, "Exit coordination and recover full");
                     ChangeScreenDisplayModeToFull(screenSession, reason);
                 }
             } else {
