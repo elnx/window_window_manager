@@ -27,7 +27,7 @@ public:
     ~MockVsyncStation() override = default;
 
     MOCK_METHOD(void, RequestVsync, (const std::shared_ptr<VsyncCallback>& vsyncCallback), (override));
-    MOCK_METHOD(std::optional<uint32_t>, GetVsyncFps, (), (override));
+    MOCK_METHOD(std::optional<uint32_t>, GetFps, (), (override));
 };
 } // namespace Rosen
 } // namespace OHOS

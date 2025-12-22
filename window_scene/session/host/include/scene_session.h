@@ -842,13 +842,13 @@ public:
     void SetVsyncStation(const std::shared_ptr<VsyncStation>& vsyncStation);
 
     /**
-     * @brief Get the current VSync FPS for this session.
+     * @brief Get the current FPS for this session.
      *
      * This method queries the VsyncStation to retrieve the current FPS value.
      *
      * @return Optional FPS value; std::nullopt if unavailable.
      */
-    std::optional<uint32_t> GetVsyncFps() const;
+    std::optional<uint32_t> GetFpsFromVsync() const;
 
     /**
      * @brief Request a vsync event for drag operation.

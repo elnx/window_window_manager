@@ -171,7 +171,7 @@ int64_t VsyncStation::GetVSyncPeriod()
     return period;
 }
 
-std::optional<uint32_t> VsyncStation::GetVsyncFps()
+std::optional<uint32_t> VsyncStation::GetFps()
 {
     int64_t periodNs = GetVSyncPeriod();
     if (periodNs <= 0) {

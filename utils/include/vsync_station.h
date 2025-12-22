@@ -54,7 +54,7 @@ public:
      *
      * @return Optional FPS value.
      */
-    virtual std::optional<uint32_t> GetVsyncFps();
+    virtual std::optional<uint32_t> GetFps();
 
     void RemoveCallback();
     void Destroy();
