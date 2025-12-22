@@ -90,3 +90,11 @@ sptr<IRemoteObject> SessionManagerService::GetSceneSessionManagerLite()
     return sceneSessionManagerLiteObj_;
 }
 } // namesapce OHOS::Rosen
+
+
+
+
+
+
+
+21222
