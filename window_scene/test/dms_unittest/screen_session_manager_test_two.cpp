@@ -3292,6 +3292,27 @@ HWTEST_F(ScreenSessionManagerTest, CheckNeedNotifyTest, TestSize.Level1)
 }
 
 /*
+ * @tc.name: AddVirtualScreenWhiteList_systemCall
+ * @tc.desc: AddVirtualScreenWhiteList systemCall
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, AddVirtualScreenWhiteList_systemCall, Function | SmallTest | Level3)
+{
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+    ScreenId screenId = 0;
+    const std::vector<uint64_t> missionIds = {5, 10, 15, 20, 25};
+
+    MockAccesstokenKit::MockIsSACalling(false);
+    MockAccesstokenKit::MockIsSystemApp(false);
+    DMError result = ssm_->AddVirtualScreenWhiteList(screenId, missionIds);
+    EXPECT_TRUE(g_errLog.find("Permission Denied") != std::string::npos);
+    LOG_SetCallback(nullptr);
+    MockAccesstokenKit::MockIsSACalling(true);
+    MockAccesstokenKit::MockIsSystemApp(true);
+}
+
+/*
  * @tc.name: AddVirtualScreenWhiteList01
  * @tc.desc: Add valid missionIds to whitelist
  * @tc.type: FUNC
@@ -3341,6 +3362,27 @@ HWTEST_F(ScreenSessionManagerTest, AddVirtualScreenWhiteList03, TestSize.Level1)
 
     EXPECT_EQ(result, DMError::DM_ERROR_INVALID_PARAM);
     ssm_->DestroyVirtualScreen(virtualScreenId);
+}
+
+/*
+ * @tc.name: RemoveVirtualScreenWhiteList_systemCall
+ * @tc.desc: RemoveVirtualScreenWhiteList systemCall
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, RemoveVirtualScreenWhiteList_systemCall, Function | SmallTest | Level3)
+{
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+    ScreenId screenId = 0;
+    const std::vector<uint64_t> missionIds = {5, 10, 15, 20, 25};
+
+    MockAccesstokenKit::MockIsSACalling(false);
+    MockAccesstokenKit::MockIsSystemApp(false);
+    DMError result = ssm_->RemoveVirtualScreenWhiteList(screenId, missionIds);
+    EXPECT_TRUE(g_errLog.find("Permission Denied") != std::string::npos);
+    LOG_SetCallback(nullptr);
+    MockAccesstokenKit::MockIsSACalling(true);
+    MockAccesstokenKit::MockIsSystemApp(true);
 }
 
 /*
