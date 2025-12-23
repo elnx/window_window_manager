@@ -144,7 +144,7 @@ public:
     static ani_boolean GetRotationLocked(ani_env* env, ani_object obj, ani_long nativeObj);
     static ani_boolean IsInFreeWindowMode(ani_env* env, ani_object obj, ani_long nativeObj);
     static void SetRelativePositionToParentWindowEnabled(ani_env* env, ani_object obj, ani_long nativeObj,
-        ani_boolean enabled, ani_int anchor, ani_int offsetX, ani_int offsetY);
+        ani_boolean enabled, ani_object anchor, ani_object offsetX, ani_object offsetY);
     static void SetWindowDelayRaiseOnDrag(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean isEnabled);
     static void SetDefaultDensityEnabled(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean enabled);
     static void SetWindowContainerColor(ani_env* env, ani_object obj, ani_long nativeObj,
@@ -317,7 +317,7 @@ private:
     bool OnIsInFreeWindowMode(ani_env* env);
     void OnSetWindowDelayRaiseOnDrag(ani_env* env, ani_boolean isEnabled);
     void OnSetRelativePositionToParentWindowEnabled(ani_env* env, ani_boolean enabled,
-        ani_int anchor, ani_int offsetX, ani_int offsetY);
+        ani_object anchor, ani_object offsetX, ani_object offsetY);
     void OnSetDefaultDensityEnabled(ani_env* env, ani_boolean enabled);
     void OnSetWindowContainerColor(ani_env* env, ani_string activeColor, ani_string inactiveColor);
     void OnSetWindowContainerModalColor(ani_env* env, ani_string activeColor, ani_string inactiveColor);
