@@ -25,13 +25,8 @@ RateLimitedLogger& RateLimitedLogger::getInstance()
     return instance_;
 }
 
-bool RateLimitedLogger::logFunction(const std::string& functionName, int32_t timeWindowMs, int32_t maxCount)
+bool RateLimitedLogger::logFunction(const std::string& functionName, uint32_t timeWindowMs, uint32_t maxCount)
 {
-    // Parameter abnormality
-    if (timeWindowMs <= 0 || maxCount <= 0) {
-        return false;
-    }
-
     // Disable log rate limiting, always print logs
     if (!enabled_) {
         return true;

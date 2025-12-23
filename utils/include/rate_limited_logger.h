@@ -95,7 +95,8 @@ public:
 
 #define TLOGI_LMT(timeWindowMs, maxCount, tag, fmt, ...)                                          \
     do {                                                                                          \
-        if (RateLimitedLogger::getInstance().logFunction(__FUNCTION__, timeWindowMs, maxCount)) { \
+        if (RateLimitedLogger::getInstance().logFunction(__FUNCTION__ + std::to_string(__LINE__), \
+            timeWindowMs, maxCount)) {                                                            \
             TLOGI(tag, fmt, ##__VA_ARGS__);                                                       \
         }                                                                                         \
     } while (0)
