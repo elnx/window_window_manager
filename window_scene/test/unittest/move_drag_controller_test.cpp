@@ -2089,7 +2089,7 @@ HWTEST_F(MoveDragControllerTest, TestUpdateTargetRectOnMoveEvent, TestSize.Level
         moveDragController->moveDragStartDisplayId_ = 0;
         moveDragController->supportCrossDisplay_ = true; // Not blocked now
         pointerEvent->SetTargetDisplayId(0);             // Same display
-        moveDragController->moveDragProperty_.moveResampleActivated_ = true;  // Enable resample
+        moveDragController->moveDragProperty_.isMoveResampleActive_ = true;  // Enable resample
 
         auto state = moveDragController->UpdateTargetRectOnMoveEvent(pointerEvent, SizeChangeReason::DRAG_MOVE);
         EXPECT_EQ(state, TargetRectUpdateMode::RESAMPLE_SCHEDULED);
@@ -2099,13 +2099,13 @@ HWTEST_F(MoveDragControllerTest, TestUpdateTargetRectOnMoveEvent, TestSize.Level
     {
         moveDragController->moveDragStartDisplayId_ = 0;
         moveDragController->supportCrossDisplay_ = true; // Allowed
-        moveDragController->moveDragProperty_.moveResampleActivated_ = false; // Disable resample
+        moveDragController->moveDragProperty_.isMoveResampleActive_ = false; // Disable resample
         pointerEvent->SetTargetDisplayId(0);             // Same display
 
         auto state = moveDragController->UpdateTargetRectOnMoveEvent(pointerEvent, SizeChangeReason::DRAG_MOVE);
         EXPECT_EQ(state, TargetRectUpdateMode::UPDATED_IMMEDIATELY);
 
-        moveDragController->moveDragProperty_.moveResampleActivated_ = true; // Enable resample but reason is DRAG_END
+        moveDragController->moveDragProperty_.isMoveResampleActive_ = true; // Enable resample but reason is DRAG_END
         state = moveDragController->UpdateTargetRectOnMoveEvent(pointerEvent, SizeChangeReason::DRAG_END);
         EXPECT_EQ(state, TargetRectUpdateMode::UPDATED_IMMEDIATELY);
     }
@@ -2121,17 +2121,17 @@ HWTEST_F(MoveDragControllerTest, TestUpdateResampleActivationByFpsNoOp, TestSize
     auto& prop = moveDragController->moveDragProperty_;
 
     // Case 1: move resample not activated → no-op
-    prop.moveResampleActivated_ = false;
+    prop.isMoveResampleActive_ = false;
     prop.isResampleFpsRangeChecked_ = false;
     moveDragController->UpdateResampleActivationByFps();
-    EXPECT_FALSE(prop.moveResampleActivated_);
+    EXPECT_FALSE(prop.isMoveResampleActive_);
     EXPECT_FALSE(prop.isResampleFpsRangeChecked_);
 
     // Case 2: FPS range already checked → no-op
-    prop.moveResampleActivated_ = true;
+    prop.isMoveResampleActive_ = true;
     prop.isResampleFpsRangeChecked_ = true;
     moveDragController->UpdateResampleActivationByFps();
-    EXPECT_TRUE(prop.moveResampleActivated_);
+    EXPECT_TRUE(prop.isMoveResampleActive_);
     EXPECT_TRUE(prop.isResampleFpsRangeChecked_);
 }
 
@@ -2153,49 +2153,49 @@ HWTEST_F(MoveDragControllerTest, TestUpdateResampleActivationByFpsRangeCheck, Te
     auto& prop = moveDragController->moveDragProperty_;
 
     // Case 1: failed to get FPS → disable
-    prop.moveResampleActivated_ = true;
+    prop.isMoveResampleActive_ = true;
     prop.isResampleFpsRangeChecked_ = false;
     fps = std::nullopt;
     moveDragController->UpdateResampleActivationByFps();
-    EXPECT_FALSE(prop.moveResampleActivated_);
+    EXPECT_FALSE(prop.isMoveResampleActive_);
     EXPECT_TRUE(prop.isResampleFpsRangeChecked_);
 
     // Case 2: FPS below minimum threshold → disable
-    prop.moveResampleActivated_ = true;
+    prop.isMoveResampleActive_ = true;
     prop.isResampleFpsRangeChecked_ = false;
     moveDragController->resampleMinFps_ = FPS_60;
     fps = FPS_30;
     moveDragController->UpdateResampleActivationByFps();
-    EXPECT_FALSE(prop.moveResampleActivated_);
+    EXPECT_FALSE(prop.isMoveResampleActive_);
     EXPECT_TRUE(prop.isResampleFpsRangeChecked_);
     moveDragController->resampleMinFps_.reset();
 
     // Case 3: FPS above maximum threshold → disable
-    prop.moveResampleActivated_ = true;
+    prop.isMoveResampleActive_ = true;
     prop.isResampleFpsRangeChecked_ = false;
     moveDragController->resampleMaxFps_ = FPS_60;
     fps = FPS_120;
     moveDragController->UpdateResampleActivationByFps();
-    EXPECT_FALSE(prop.moveResampleActivated_);
+    EXPECT_FALSE(prop.isMoveResampleActive_);
     EXPECT_TRUE(prop.isResampleFpsRangeChecked_);
     moveDragController->resampleMaxFps_.reset();
 
     // Case 4: FPS within range → keep activated
-    prop.moveResampleActivated_ = true;
+    prop.isMoveResampleActive_ = true;
     prop.isResampleFpsRangeChecked_ = false;
     fps = FPS_60;
     moveDragController->UpdateResampleActivationByFps();
-    EXPECT_TRUE(prop.moveResampleActivated_);
+    EXPECT_TRUE(prop.isMoveResampleActive_);
     EXPECT_TRUE(prop.isResampleFpsRangeChecked_);
 
     // Case 5: explicit min/max range and FPS inside → keep activated
-    prop.moveResampleActivated_ = true;
+    prop.isMoveResampleActive_ = true;
     prop.isResampleFpsRangeChecked_ = false;
     moveDragController->resampleMinFps_ = FPS_30;
     moveDragController->resampleMaxFps_ = FPS_120;
     fps = FPS_60;
     moveDragController->UpdateResampleActivationByFps();
-    EXPECT_TRUE(prop.moveResampleActivated_);
+    EXPECT_TRUE(prop.isMoveResampleActive_);
     EXPECT_TRUE(prop.isResampleFpsRangeChecked_);
 }
 } // namespace

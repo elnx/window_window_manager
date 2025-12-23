@@ -835,22 +835,6 @@ public:
     void ResetSizeChangeReasonIfDirty();
 
     /**
-     * @brief Set the VsyncStation used by the session.
-     *
-     * @param vsyncStation Shared pointer to the VsyncStation instance.
-     */
-    void SetVsyncStation(const std::shared_ptr<VsyncStation>& vsyncStation);
-
-    /**
-     * @brief Get the current FPS for this session.
-     *
-     * This method queries the VsyncStation to retrieve the current FPS value.
-     *
-     * @return Optional FPS value; std::nullopt if unavailable.
-     */
-    std::optional<uint32_t> GetFpsFromVsync() const;
-
-    /**
      * @brief Request a vsync event for drag operation.
      *
      * @param globalRect The global rectangle of the window.
@@ -887,7 +871,7 @@ public:
      * updates the target rectangle, applies the new surface bounds, and then
      * schedules the next resample iteration.
      *
-     * @param vsyncTimeUs  Vsync timestamp in microseconds.
+     * @param vsyncTimeUs Vsync timestamp in microseconds.
      */
     void PerformMoveResampleOnVsync(int64_t vsyncTimeUs);
 
@@ -1261,6 +1245,22 @@ private:
     void HandleSubSessionCrossNode(SizeChangeReason reason);
 
     /**
+     * @brief Set the VsyncStation used by the session.
+     *
+     * @param vsyncStation Shared pointer to the VsyncStation instance.
+     */
+    void SetVsyncStation(const std::shared_ptr<VsyncStation>& vsyncStation);
+
+    /**
+     * @brief Get the current FPS for this session.
+     *
+     * This method queries the VsyncStation to retrieve the current FPS value.
+     *
+     * @return Optional FPS value; std::nullopt if unavailable.
+     */
+    std::optional<uint32_t> GetFpsFromVsync() const;
+
+    /**
      * @brief Request a one-shot vsync callback.
      *
      * Schedules the specified VsyncCallback to be invoked on the next vsync signal.
@@ -1448,12 +1448,6 @@ private:
     bool ShouldNotifyWindowStatusChange(SessionEvent event) const;
     void ExecuteWindowStatusChangeNotification(const char* where);
     WindowLimits GetWindowLimits() const;
-
-    /**
-     * @brief Vsync service entry used to schedule callbacks on vsync and
-     *        query display vsync information (e.g. VSync period or fps).
-     */
-    std::shared_ptr<VsyncStation> vsyncStation_ = nullptr;
 
     /*
      * Window Decor
