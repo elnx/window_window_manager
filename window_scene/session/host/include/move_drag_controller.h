@@ -291,13 +291,13 @@ public:
      *
      * Note that this function only updates persisted configuration values;
      * the actual resampling behavior is determined by ShouldOpenMoveResample
-     * at runtime based on these parameters.
+     * and UpdateResampleActivationByFps at runtime based on these parameters.
      *
-     * @param enable   True to enable move resampling, false to disable.
-     * @param minFps   Optional minimum FPS threshold to enable resampling;
-     *                 std::nullopt means no minimum limit.
-     * @param maxFps   Optional maximum FPS threshold to enable resampling;
-     *                 std::nullopt means no maximum limit.
+     * @param enable  True to enable move resampling, false to disable.
+     * @param minFps  Optional minimum FPS threshold to enable resampling;
+     *                std::nullopt means no minimum limit.
+     * @param maxFps  Optional maximum FPS threshold to enable resampling;
+     *                std::nullopt means no maximum limit.
      */
     static void SetMoveResampleSystemConfig(
         bool enable, std::optional<uint32_t> minFps, std::optional<uint32_t> maxFps);
@@ -306,7 +306,8 @@ public:
      * @brief Get the current move resampling configuration.
      *
      * Reads the persisted parameters to get the configuration setting; actual
-     * behavior during move operations is determined by ShouldOpenMoveResample.
+     * behavior during move operations is determined by ShouldOpenMoveResample
+     * and UpdateResampleActivationByFps.
      *
      * @return A tuple of (enabled, minFps, maxFps).
      */
@@ -335,17 +336,17 @@ private:
         SizeChangeReason targetRectChangeReason_ = SizeChangeReason::UNDEFINED;
 
         /**
-         * @brief Indicates whether move resampling is activated for the current
-         *        drag-move operation.
+         * @brief Indicates whether move resampling is currently active
+         *        for the ongoing drag-move operation.
          */
-        bool moveResampleActivated_ = false;
+        bool isMoveResampleActive_ = false;
 
         /**
          * @brief Indicates whether the resample FPS range has been checked for the
          *        current drag-move operation.
          *
          * The FPS range check is performed only once at the start of a drag-move
-         * and is only meaningful when moveResampleActivated_ is true. During an
+         * and is only meaningful when isMoveResampleActive_ is true. During an
          * ongoing drag-move, the display refresh rate is assumed to remain unchanged.
          */
         bool isResampleFpsRangeChecked_ = false;
@@ -368,7 +369,7 @@ private:
             originalRect_ = { 0, 0, 0, 0 };
             targetRect_ = { 0, 0, 0, 0 };
             targetRectChangeReason_ = SizeChangeReason::UNDEFINED;
-            moveResampleActivated_ = false;
+            isMoveResampleActive_ = false;
             isResampleFpsRangeChecked_ = false;
         }
     };
@@ -607,7 +608,7 @@ private:
      * @return Ret          Function result or `defaultValue`
      */
     template <typename Ret, typename Func, typename... Args>
-    Ret CallWithSceneSession(Func func, Ret defaultValue, Args&& ...args) const;
+    Ret CallSceneSession(Func func, Ret defaultValue, Args&& ...args) const;
 
     /**
      * @brief Calls a SceneSession method if available.
@@ -621,7 +622,7 @@ private:
      * @param  args Arguments for the member function
      */
     template <typename Func, typename... Args>
-    void CallVoidFuncWithSceneSession(Func func, Args&& ...args) const;
+    void CallSceneSessionVoid(Func func, Args&& ...args) const;
 
     /**
      * @brief Invoked after a move/drag operation updates the target rectangle.
@@ -634,14 +635,6 @@ private:
      */
     void OnMoveDragCallback(
         SizeChangeReason reason, TargetRectUpdateMode mode = TargetRectUpdateMode::UPDATED_IMMEDIATELY);
-
-    /**
-     * @brief Determines whether resampling operations should be performed for the given pointer type.
-     *
-     * @param pointerType MMI pointer type.
-     * @return True if resampling is allowed; false otherwise.
-     */
-    bool ShouldOpenMoveResample(int32_t pointerType) const;
 
     /**
      * @brief Check whether the pointer event is an invalid mouse event.
@@ -660,6 +653,14 @@ private:
      * @return true if synchronization is successful; false otherwise.
      */
     bool SyncPropertiesFromSceneSession();
+
+    /**
+     * @brief Determines whether resampling operations should be performed for the given pointer type.
+     *
+     * @param pointerType MMI pointer type.
+     * @return True if resampling is allowed; false otherwise.
+     */
+    bool ShouldOpenMoveResample(int32_t pointerType) const;
 
     /**
      * @brief Updates the move resampling activation state based on the current FPS.
@@ -795,7 +796,7 @@ private:
      * @brief Whether move resampling is enabled for window moving.
      *
      * Note that even when this flag is true, resampling only
-     * occurs if @ref ShouldOpenMoveResample also returns true.
+     * occurs if ShouldOpenMoveResample also returns true.
      */
     bool enableMoveResample_ = false;
 

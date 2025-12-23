@@ -12,6 +12,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+#ifndef OHOS_ROSEN_WINDOW_SCENE_MOCK_VSYNC_STATION_H
+#define OHOS_ROSEN_WINDOW_SCENE_MOCK_VSYNC_STATION_H
 
 #include "vsync_station.h"
 
@@ -21,9 +23,9 @@ namespace OHOS {
 namespace Rosen {
 class MockVsyncStation : public VsyncStation {
 public:
-    explicit MockVsyncStation(
-        NodeId nodeId = 0, const std::shared_ptr<AppExecFwk::EventHandler>& vsyncHandler = nullptr) :
-        VsyncStation(nodeId, vsyncHandler) {}
+    explicit MockVsyncStation(NodeId nodeId = 0,
+                              const std::shared_ptr<AppExecFwk::EventHandler>& vsyncHandler = nullptr)
+        : VsyncStation(nodeId, vsyncHandler) {}
     ~MockVsyncStation() override = default;
 
     MOCK_METHOD(void, RequestVsync, (const std::shared_ptr<VsyncCallback>& vsyncCallback), (override));
@@ -31,3 +33,5 @@ public:
 };
 } // namespace Rosen
 } // namespace OHOS
+
+#endif // OHOS_ROSEN_WINDOW_SCENE_MOCK_VSYNC_STATION_H

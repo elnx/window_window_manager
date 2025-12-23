@@ -48,16 +48,14 @@ struct FilterParam {
      * @brief Baseline cutoff value for the low-pass filter.
      *
      * Represents the minimum smoothing strength. Larger values reduce smoothing
-     * and smaller values increase smoothing. This value does not correspond to
-     * a physical frequency; it is a normalized parameter commonly tuned empirically.
+     * and smaller values increase smoothing.
      */
     double minCutoff;
 
     /**
      * @brief Speed coefficient controlling how much the cutoff increases with motion.
      *
-     * Higher beta makes the filter more responsive to fast motion. This is also
-     * a normalized, unit-less empirical parameter.
+     * Higher beta makes the filter more responsive to fast motion.
      */
     double beta;
 
@@ -65,7 +63,7 @@ struct FilterParam {
      * @brief Cutoff used for smoothing the derivative term.
      *
      * This controls how aggressively the derivative (dx/dt) is low-pass filtered
-     * before being used for adaptive adjustment. Also a normalized parameter.
+     * before being used for adaptive adjustment.
      */
     double dCutoff;
 };
@@ -219,11 +217,11 @@ public:
     explicit MoveResampler(int64_t maxEventIntervalUs = DEFAULT_MAX_EVENT_INTERVAL_US,
                            int64_t startupDurationUs = STARTUP_DURATION_US,
                            const FilterParam& startupParam = STARTUP_FILTER_PARAM,
-                           const FilterParam& normalParam = DEFAULT_FILTER_PARAM) :
-                           maxEventIntervalUs_(maxEventIntervalUs),
-                           startupDurationUs_(startupDurationUs),
-                           startupParam_(startupParam),
-                           normalParam_(normalParam) {}
+                           const FilterParam& normalParam = DEFAULT_FILTER_PARAM)
+        : maxEventIntervalUs_(maxEventIntervalUs),
+          startupDurationUs_(startupDurationUs),
+          startupParam_(startupParam),
+          normalParam_(normalParam) {}
 
     /**
      * @brief Pushs a new input event to the buffer and discards outdated events.

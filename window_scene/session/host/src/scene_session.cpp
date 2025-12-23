@@ -3989,18 +3989,6 @@ void SceneSession::HandleMoveDragSurfaceBounds(
     }
 }
 
-void SceneSession::SetVsyncStation(const std::shared_ptr<VsyncStation>& vsyncStation)
-{
-    RETURN_IF_NULL(vsyncStation);
-    vsyncStation_ = vsyncStation;
-}
-
-std::optional<uint32_t> SceneSession::GetFpsFromVsync() const
-{
-    RETURN_IF_NULL(vsyncStation_, std::nullopt);
-    return vsyncStation_->GetFps();
-}
-
 void SceneSession::RequestNextVsyncWhenDrag(
     const WSRect& globalRect, bool isGlobal, bool needFlush, bool needSetBoundsNextVsync)
 {
@@ -10175,6 +10163,18 @@ WSError SceneSession::SetFrameRectForPartialZoomInInner(const Rect& frameRect)
 void SceneSession::SetFindScenePanelRsNodeByZOrderFunc(FindScenePanelRsNodeByZOrderFunc&& func)
 {
     findScenePanelRsNodeByZOrderFunc_ = std::move(func);
+}
+
+void SceneSession::SetVsyncStation(const std::shared_ptr<VsyncStation>& vsyncStation)
+{
+    RETURN_IF_NULL(vsyncStation);
+    vsyncStation_ = vsyncStation;
+}
+
+std::optional<uint32_t> SceneSession::GetFpsFromVsync() const
+{
+    RETURN_IF_NULL(vsyncStation_, std::nullopt);
+    return vsyncStation_->GetFps();
 }
 
 void SceneSession::RequestNextVsync(std::shared_ptr<VsyncCallback> vsyncCallback)

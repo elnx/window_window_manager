@@ -56,7 +56,6 @@ double OneEuroFilter::Filter(int64_t curTimeUs, double curValue)
 
 std::optional<double> OneEuroFilter::InitializeIfNeeded(int64_t curTimeUs, double curValue)
 {
-    // Init state on first input, timestamp reversal
     const bool needInit = (!initialized || curTimeUs <= preTimeUs);
     if (!needInit) {
         return std::nullopt;
@@ -89,6 +88,7 @@ double OneEuroFilter::Alpha(double cutoff, double dt) const
 
 double OneEuroFilter::Lowpass(double prev, double curr, double alpha) const
 {
+    alpha = std::clamp(alpha, 0.0, 1.0);
     return alpha * curr + (1.0 - alpha) * prev;
 }
 
