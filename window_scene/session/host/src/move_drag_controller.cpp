@@ -889,13 +889,13 @@ std::pair<int32_t, int32_t> MoveDragController::ComputeOffsetFromStart(
 {
     auto pointerItemOpt = GetPointerItem(pointerEvent);
     RETURN_IF_NULL(pointerItemOpt, { 0, 0 });
-    const auto& pointerItem = *pointerItemOpt;
 
-    auto offset = GetLegacyGlobalDisplayOffset(static_cast<DisplayId>(pointerEvent->GetTargetDisplayId()));
-    RETURN_IF_NULL(offset, { 0, 0 });
-    const auto [curDisplayOffsetX, curDisplayOffsetY] = *offset;
+    auto displayOffset = GetLegacyGlobalDisplayOffset(static_cast<DisplayId>(pointerEvent->GetTargetDisplayId()));
+    RETURN_IF_NULL(displayOffset, { 0, 0 });
 
     // The current position of the pointer in the unified coordinate system
+    const auto& pointerItem = *pointerItemOpt;
+    const auto [curDisplayOffsetX, curDisplayOffsetY] = *displayOffset;
     const int32_t curUnifiedX = curDisplayOffsetX + pointerItem.GetDisplayX();
     const int32_t curUnifiedY = curDisplayOffsetY + pointerItem.GetDisplayY();
 
@@ -1802,31 +1802,6 @@ std::tuple<bool, std::optional<uint32_t>, std::optional<uint32_t>> MoveDragContr
     return { enable, minFps, maxFps };
 }
 
-bool MoveDragController::ShouldOpenMoveResample(int32_t pointerType) const
-{
-    // Global enable switch
-    if (!enableMoveResample_) {
-        return false;
-    }
-
-    // Only touchscreen events support move resampling.
-    //
-    // For other pointer types (e.g. mouse input), we prefer immediate
-    // responsiveness over additional smoothing. Mouse events are typically
-    // delivered at high frequency with fine-grained movement, and applying
-    // resampling may introduce unnecessary latency and reduce perceived
-    // precision.
-    if (pointerType != MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN) {
-        return false;
-    }
-
-    // Currently, input windows do not support move resampling.
-    if (WindowHelper::IsInputWindow(winType_)) {
-        return false;
-    }
-    return true;
-}
-
 bool MoveDragController::IsInvalidMouseEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) const
 {
     RETURN_IF_NULL(pointerEvent, false);
@@ -1850,6 +1825,31 @@ bool MoveDragController::SyncPropertiesFromSceneSession()
           persistentId_, aspectRatio_,
           limits_.ToString().c_str(), decoration_.ToString().c_str(),
           supportCrossDisplay_);
+    return true;
+}
+
+bool MoveDragController::ShouldOpenMoveResample(int32_t pointerType) const
+{
+    // Global enable switch
+    if (!enableMoveResample_) {
+        return false;
+    }
+
+    // Only touchscreen events support move resampling.
+    //
+    // For other pointer types (e.g. mouse input), we prefer immediate
+    // responsiveness over additional smoothing. Mouse events are typically
+    // delivered at high frequency with fine-grained movement, and applying
+    // resampling may introduce unnecessary latency and reduce perceived
+    // precision.
+    if (pointerType != MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN) {
+        return false;
+    }
+
+    // Currently, input windows do not support move resampling.
+    if (WindowHelper::IsInputWindow(winType_)) {
+        return false;
+    }
     return true;
 }
 

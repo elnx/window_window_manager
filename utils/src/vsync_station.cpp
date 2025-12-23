@@ -179,7 +179,7 @@ std::optional<uint32_t> VsyncStation::GetFps()
     }
 
     constexpr int64_t NS_PER_SEC = 1'000'000'000;
-    return static_cast<uint32_t>((NS_PER_SEC + periodNs / 2) / periodNs); // 2: round to nearest integer FPS.
+    return static_cast<uint32_t>((NS_PER_SEC + periodNs / 2) / periodNs); // 2: round to nearest FPS.
 }
 
 void VsyncStation::RemoveCallback()
