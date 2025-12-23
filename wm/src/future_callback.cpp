@@ -23,7 +23,8 @@ namespace Rosen {
 WSError FutureCallback::OnUpdateSessionRect(const Rect& rect, WindowSizeChangeReason reason,
     int32_t persistentId)
 {
-    TLOGI_LMT(TEN_SECONDS, RECORD_100_TIMES, WmsLogTag::WMS_LAYOUT,
+    uintptr_t functionAddress = GET_PACKED_ADDR_LINE();
+    TLOGI_LMT(functionAddress, TEN_SECONDS, RECORD_100_TIMES, WmsLogTag::WMS_LAYOUT,
         "Id:%{public}d, rect:%{public}s, reason:%{public}u", persistentId, rect.ToString().c_str(), reason);
     switch (reason) {
         case WindowSizeChangeReason::MOVE:
