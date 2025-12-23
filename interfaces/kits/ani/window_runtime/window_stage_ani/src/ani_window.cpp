@@ -5048,14 +5048,12 @@ void AniWindow::OnSetRelativePositionToParentWindowEnabled(ani_env* env, ani_boo
     int32_t offsetXValue = 0;
     aniRet = AniWindowUtils::GetIntInObject(env, offsetX, offsetXValue);
     if (aniRet != ANI_OK && aniRet != ANI_INVALID_ARGS) {
-        TLOGE(WmsLogTag::WMS_SUB, "[ANI] get offsetX failed");
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
         return;
     }
     int32_t offsetYValue = 0;
     aniRet = AniWindowUtils::GetIntInObject(env, offsetY, offsetYValue);
     if (aniRet != ANI_OK && aniRet != ANI_INVALID_ARGS) {
-        TLOGE(WmsLogTag::WMS_SUB, "[ANI] get offsetY failed");
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
         return;
     }
