@@ -3710,7 +3710,7 @@ WMError WindowSceneSessionImpl::SetWindowTitle(const std::string& title)
     }
     std::shared_ptr<Ace::UIContent> uiContent = GetUIContentSharedPtr();
     if (uiContent == nullptr) {
-        TLOGE(WmsLogTag::WMS_LAYOUT_PC, "uicontent is empty");
+        TLOGE(WmsLogTag::WMS_DECOR, "uicontent is empty");
         return WMError::WM_ERROR_NULLPTR;
     }
     if (!IsDecorEnable()) {

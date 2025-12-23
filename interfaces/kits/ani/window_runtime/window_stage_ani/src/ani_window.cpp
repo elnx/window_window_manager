@@ -5032,14 +5032,14 @@ void AniWindow::OnSetRelativePositionToParentWindowEnabled(ani_env* env, ani_boo
     ani_boolean isUndefined;
     ani_status aniRet = env->Reference_IsUndefined(anchor, &isUndefined);
     if (aniRet != ANI_OK) {
-        TLOGE(WmsLogTag::DEFAULT, "[ANI] Check enum_object isUndefined fail");
+        TLOGE(WmsLogTag::WMS_SUB, "[ANI] Check enum_object isUndefined fail");
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
         return;
     }
     if (!isUndefined) {
         ani_int aniAnchorValue;
         if (ANI_OK != env->EnumItem_GetValue_Int(static_cast<ani_enum_item>(anchor), &aniAnchorValue)) {
-            TLOGE(WmsLogTag::DEFAULT, "[ANI] EnumItem_GetValue_Int anchor Failed");
+            TLOGE(WmsLogTag::WMS_SUB, "[ANI] EnumItem_GetValue_Int anchor Failed");
             AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
             return;
         }
@@ -5048,14 +5048,14 @@ void AniWindow::OnSetRelativePositionToParentWindowEnabled(ani_env* env, ani_boo
     int32_t offsetXValue = 0;
     aniRet = AniWindowUtils::GetIntInObject(env, offsetX, offsetXValue);
     if (aniRet != ANI_OK && aniRet != ANI_INVALID_ARGS) {
-        TLOGE(WmsLogTag::WMS_ANIMATION, "[ANI] get offsetX failed");
+        TLOGE(WmsLogTag::WMS_SUB, "[ANI] get offsetX failed");
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
         return;
     }
     int32_t offsetYValue = 0;
     aniRet = AniWindowUtils::GetIntInObject(env, offsetY, offsetYValue);
     if (aniRet != ANI_OK && aniRet != ANI_INVALID_ARGS) {
-        TLOGE(WmsLogTag::WMS_ANIMATION, "[ANI] get offsetY failed");
+        TLOGE(WmsLogTag::WMS_SUB, "[ANI] get offsetY failed");
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
         return;
     }
