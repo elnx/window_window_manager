@@ -455,15 +455,16 @@ bool PictureInPictureController::IsPullPiPAndHandleNavigation()
         return false;
     }
     std::string navId = pipOption_->GetNavigationId();
-    handleId_ = pipOption_->GetHandleId();
+    int32_t pipOptionHandleId = pipOption_->GetHandleId();
     auto navController = GetNavigationController(navId);
     if (navController == nullptr) {
         TLOGE(WmsLogTag::WMS_PIP, "Get navController error");
         return false;
     }
 
-    if (handleId_ != INVALID_HANDLE_ID) {
-        navController->SetInPIPMode(handleId_);
+    if (pipOptionHandleId != INVALID_HANDLE_ID) {
+        navController->SetInPIPMode(pipOptionHandleId);
+        handleId_ = pipOptionHandleId;
         TLOGI(WmsLogTag::WMS_PIP, "SetInPIPMode handleId_: %{public}d, top result: %{public}d",
             handleId_, navController->GetTopHandle());
         return true;
