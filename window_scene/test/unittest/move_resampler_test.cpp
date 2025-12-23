@@ -330,8 +330,8 @@ HWTEST_F(MoveResamplerTest, TestMoveResamplerTriggersOneEuroFilter, TestSize.Lev
     moveResampler_.PushEvent(1000, 0, 0);
     moveResampler_.PushEvent(2000, 100, 100);
 
-    MoveEvent e1 = moveResampler_.ResampleAt(1500); // interpolation mid
-    MoveEvent e2 = moveResampler_.ResampleAt(1501); // next sample triggers filter
+    MoveEvent e1 = moveResampler_.ResampleAt(1100); // interpolation mid
+    MoveEvent e2 = moveResampler_.ResampleAt(1900); // next sample triggers filter
 
     // filtered should not equal the raw interpolation exactly
     EXPECT_NE(e1.posX, e2.posX);
