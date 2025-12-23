@@ -6237,33 +6237,22 @@ DMError ValidateParameters(ScreenId screenId, const std::vector<uint64_t>& missi
     return DMError::DM_OK;
 }
 
-void LogMissionIds(ScreenId screenId, const std::vector<uint64_t>& ids, const char* prefix)
-{
-    std::ostringstream oss;
-    oss << prefix << "[" << screenId << "]: ";
-    for (auto val : ids) {
-        oss << val << " ";
-    }
-    TLOGI(WmsLogTag::DMS, "%{public}s", oss.str().c_str());
-}
-
 DMError ScreenSessionManager::AddVirtualScreenWhiteList(ScreenId screenId, const std::vector<uint64_t>& missionIds)
 {
+    if (!Permission::IsSystemCalling()) {
+        TLOGE(WmsLogTag::DMS, "Permission Denied! calling clientName: %{public}s, calling pid: %{public}d",
+            SysCapUtil::GetClientName().c_str(), IPCSkeleton::GetCallingPid());
+        return DMError::DM_ERROR_NOT_SYSTEM_APP;
+    }
     auto err = ValidateParameters(screenId, missionIds, "AddWhiteList");
     if (err != DMError::DM_OK) {
         return err;
     }
     auto rsId = screenIdManager_.ConvertToRsScreenId(screenId);
-    TLOGI(WmsLogTag::DMS, "AddWhiteList::rsId:%{public}" PRIu64, rsId);
-
-    LogMissionIds(screenId, missionIds, "AddWhiteList::Get from ScreenRecord: missionIds");
     std::vector<uint64_t> surfaceNodeIds = ProcessMissionIdsToSurfaceNodeIds(missionIds);
-    LogMissionIds(screenId, surfaceNodeIds, "AddWhiteList::Transfer to RS: surfaceNodeIds");
     if (surfaceNodeIds.empty()) {
         TLOGE(WmsLogTag::DMS, "AddWhiteList::surfaceNodeIds is empty");
     }
-    TLOGI(WmsLogTag::DMS, "AddWhiteList::surfaceNodeIds size Add: %{public}ud", static_cast<uint32_t>(surfaceNodeIds.size()));
-
     int32_t rsErrCode = rsInterface_.AddVirtualScreenWhiteList(rsId, surfaceNodeIds);
     TLOGI(WmsLogTag::DMS, "AddWhiteList::rsErrCode:%{public}d", rsErrCode);
     return (rsErrCode == static_cast<int32_t>(DMError::DM_OK)) ? DMError::DM_OK : DMError::DM_ERROR_INVALID_PARAM;
@@ -6271,21 +6260,20 @@ DMError ScreenSessionManager::AddVirtualScreenWhiteList(ScreenId screenId, const
 
 DMError ScreenSessionManager::RemoveVirtualScreenWhiteList(ScreenId screenId, const std::vector<uint64_t>& missionIds)
 {
+    if (!Permission::IsSystemCalling()) {
+        TLOGE(WmsLogTag::DMS, "Permission Denied! calling clientName: %{public}s, calling pid: %{public}d",
+            SysCapUtil::GetClientName().c_str(), IPCSkeleton::GetCallingPid());
+        return DMError::DM_ERROR_NOT_SYSTEM_APP;
+    }
     auto err = ValidateParameters(screenId, missionIds, "RemoveWhiteList");
     if (err != DMError::DM_OK) {
         return err;
     }
     auto rsId = screenIdManager_.ConvertToRsScreenId(screenId);
-    TLOGI(WmsLogTag::DMS, "RemoveWhiteList::rsId:%{public}" PRIu64, rsId);
-    LogMissionIds(screenId, missionIds, "RemoveWhiteList::Get from ScreenRecord: missionIds");
-
     std::vector<uint64_t> surfaceNodeIds = ProcessMissionIdsToSurfaceNodeIds(missionIds);
-    LogMissionIds(screenId, surfaceNodeIds, "RemoveWhiteList::Transfer to RS: surfaceNodeIds");
     if (surfaceNodeIds.empty()) {
-        TLOGE(WmsLogTag::DMS, "AddWhiteList::surfaceNodeIds is empty");
+        TLOGE(WmsLogTag::DMS, "RemoveWhiteList::surfaceNodeIds is empty");
     }
-
-    TLOGI(WmsLogTag::DMS, "surfaceNodeIds size Remove: %{public}ud", static_cast<uint32_t>(surfaceNodeIds.size()));
     int32_t rsErrCode = rsInterface_.RemoveVirtualScreenWhiteList(rsId, surfaceNodeIds);
     TLOGI(WmsLogTag::DMS, "RemoveWhiteList::rsErrCode:%{public}d", rsErrCode);
     return (rsErrCode == static_cast<int32_t>(DMError::DM_OK)) ? DMError::DM_OK : DMError::DM_ERROR_INVALID_PARAM;
