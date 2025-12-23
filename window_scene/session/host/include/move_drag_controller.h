@@ -291,13 +291,13 @@ public:
      *
      * Note that this function only updates persisted configuration values;
      * the actual resampling behavior is determined by ShouldOpenMoveResample
-     * at runtime based on these parameters.
+     * and UpdateResampleActivationByFps at runtime based on these parameters.
      *
-     * @param enable   True to enable move resampling, false to disable.
-     * @param minFps   Optional minimum FPS threshold to enable resampling;
-     *                 std::nullopt means no minimum limit.
-     * @param maxFps   Optional maximum FPS threshold to enable resampling;
-     *                 std::nullopt means no maximum limit.
+     * @param enable True to enable move resampling, false to disable.
+     * @param minFps Optional minimum FPS threshold to enable resampling;
+     *               std::nullopt means no minimum limit.
+     * @param maxFps Optional maximum FPS threshold to enable resampling;
+     *               std::nullopt means no maximum limit.
      */
     static void SetMoveResampleSystemConfig(
         bool enable, std::optional<uint32_t> minFps, std::optional<uint32_t> maxFps);
@@ -306,7 +306,8 @@ public:
      * @brief Get the current move resampling configuration.
      *
      * Reads the persisted parameters to get the configuration setting; actual
-     * behavior during move operations is determined by ShouldOpenMoveResample.
+     * behavior during move operations is determined by ShouldOpenMoveResample
+     * and UpdateResampleActivationByFps.
      *
      * @return A tuple of (enabled, minFps, maxFps).
      */
@@ -636,14 +637,6 @@ private:
         SizeChangeReason reason, TargetRectUpdateMode mode = TargetRectUpdateMode::UPDATED_IMMEDIATELY);
 
     /**
-     * @brief Determines whether resampling operations should be performed for the given pointer type.
-     *
-     * @param pointerType MMI pointer type.
-     * @return True if resampling is allowed; false otherwise.
-     */
-    bool ShouldOpenMoveResample(int32_t pointerType) const;
-
-    /**
      * @brief Check whether the pointer event is an invalid mouse event.
      *
      * A mouse event is considered invalid if it is from a mouse source but
@@ -660,6 +653,14 @@ private:
      * @return true if synchronization is successful; false otherwise.
      */
     bool SyncPropertiesFromSceneSession();
+
+    /**
+     * @brief Determines whether resampling operations should be performed for the given pointer type.
+     *
+     * @param pointerType MMI pointer type.
+     * @return True if resampling is allowed; false otherwise.
+     */
+    bool ShouldOpenMoveResample(int32_t pointerType) const;
 
     /**
      * @brief Updates the move resampling activation state based on the current FPS.
