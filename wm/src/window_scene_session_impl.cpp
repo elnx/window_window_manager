@@ -26,6 +26,7 @@
 #include <transaction/rs_transaction.h>
 #include <hitrace_meter.h>
 #include <hisysevent.h>
+#include "ui_effect/property/include/rs_ui_filter_base.h"
 
 #include <application_context.h>
 #include "color_parser.h"
@@ -5338,7 +5339,7 @@ WMError WindowSceneSessionImpl::SetBackdropBlur(float radius)
 
     radius = ConvertRadiusToSigma(radius);
     WLOGFI("Set window %{public}s backdrop blur radius after conversion %{public}f", GetWindowName().c_str(), radius);
-    surfaceNode_->SetBackgroundFilter(RSFilter::CreateBlurFilter(radius, radius));
+    surfaceNode_->SetBackgroundNGFilter(RSNGFilterBase::CreateNGBlurFilter(radius, radius));
     RSTransactionAdapter::FlushImplicitTransaction(surfaceNode_);
     return WMError::WM_OK;
 }
@@ -5356,7 +5357,7 @@ WMError WindowSceneSessionImpl::SetBackdropBlurStyle(WindowBlurStyle blurStyle)
     }
 
     if (blurStyle == WindowBlurStyle::WINDOW_BLUR_OFF) {
-        surfaceNode_->SetBackgroundFilter(nullptr);
+        surfaceNode_->SetBackgroundNGFilter(nullptr);
     } else {
         auto display = SingletonContainer::IsDestroyed() ? nullptr :
             SingletonContainer::Get<DisplayManager>().GetDisplayById(property_->GetDisplayId());
@@ -5369,8 +5370,19 @@ WMError WindowSceneSessionImpl::SetBackdropBlurStyle(WindowBlurStyle blurStyle)
             WLOGFE("get displayInfo failed displayId:%{public}" PRIu64, property_->GetDisplayId());
             return WMError::WM_ERROR_INVALID_PARAM;
         }
-        surfaceNode_->SetBackgroundFilter(RSFilter::CreateMaterialFilter(
-            static_cast<int>(blurStyle), GetVirtualPixelRatio(displayInfo)));
+        // surfaceNode_->SetBackgroundNGFilter(RSNGFilterBase::CreateNGMaterialFilter(
+        //     static_cast<int>(blurStyle), GetVirtualPixelRatio(displayInfo)));
+        auto filter = std::static_point_cast<Rosen::RSMaterialFilter>(
+            Rosen::RSFilter::CreateMaterialFilter(static_cast<int>(blurStyle), GetVirtualPixelRatio(displayInfo)));
+        auto backFilter = std::static_point_cast<Rosen::RSNGMaterialBlurFilter>(
+            Rosen::RSNGFilterBase::Create(Rosen::RSNGEffectType::MATERIAL_BLUR));
+        backFilter->Setter<Rosen::MaterialBlurRadiusTag>(staic_cast<float>(filter->GetRadius()));
+        backFilter->Setter<Rosen::MaterialBlurSaturationTag>(staic_cast<float>(filter->GetSaturation()));
+        backFilter->Setter<Rosen::MaterialBlurBrightnessTag>(staic_cast<float>(filter->GetBrightness()));
+        backFilter->Setter<Rosen::MaterialBlurColorModeTag>(filter->GetMaskColor());
+        backFilter->Setter<Rosen::MaterialBlurMaskColorTag>(staic_cast<float>(filter->GetColorMode()));
+        backFilter->Setter<Rosen::MaterialBlurDisableSystemAdaptationTag>(filter->GetDisableSystemAdaptation()); 
+    
     }
 
     RSTransactionAdapter::FlushImplicitTransaction(surfaceNode_);
@@ -7784,6 +7796,40 @@ WMError WindowSceneSessionImpl::SetSubWindowSource(SubWindowSource source)
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
     return ret != WSError::WS_OK ? WMError::WM_ERROR_SYSTEM_ABNORMALLY : WMError::WM_OK;
+}
+
+WMError WindowSceneSessionImpl::RestoreMainWindow(const std::shared_ptr<AAFwk::WantParams>& wantParams)
+{
+    TLOGI(WmsLogTag::WMS_LIFE, "restore float main window id: %{public}d", GetPersistentId());
+    if (GetType() != WindowType::WINDOW_TYPE_FLOAT) {
+        TLOGE(WmsLogTag::WMS_LIFE, "only TYPE_FLOAT can use interface, type:%{public}u", GetType());
+        return WMError::WM_ERROR_INVALID_CALLING;
+    }
+    auto parentWindow = FindWindowById(property_->GetParentPersistentId());
+    if (parentWindow == nullptr) {
+        TLOGE(WmsLogTag::WMS_LIFE, "parentWindow is invalid");
+        return WMError::WM_ERROR_INVALID_PARAM;
+    }
+    if (IsWindowSessionInvalid()) {
+        TLOGE(WmsLogTag::WMS_LIFE, "session is invalid");
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    if (state_ != WindowState::STATE_SHOWN) {
+        TLOGE(WmsLogTag::WMS_LIFE, "window is not foreground showing");
+        return WMError::WM_ERROR_INVALID_CALLING;
+    }
+    
+    auto hostSession = GetHostSession();
+    if (!hostSession) {
+        TLOGI(WmsLogTag::WMS_LIFE, "session is nullptr");
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    WMError ret = hostSession->RestoreFloatMainWindow(wantParams);
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_LIFE, "RestoreFloatMainWindow result is: %{public}d", static_cast<int32_t>(ret));
+        return ret;
+    }
+    return WMError::WM_OK;
 }
 
 WSError WindowSceneSessionImpl::CloseSpecificScene()
