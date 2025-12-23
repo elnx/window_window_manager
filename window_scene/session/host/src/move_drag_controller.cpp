@@ -142,7 +142,7 @@ MoveDragController::MoveDragController(wptr<SceneSession> sceneSession) : sceneS
         winType_ = session->GetWindowType();
     }
 
-    // Move Resample
+    // Move Resampling System Config
     std::tie(enableMoveResample_, resampleMinFps_, resampleMaxFps_) = MoveDragController::GetMoveResampleSystemConfig();
 }
 
@@ -446,7 +446,7 @@ bool MoveDragController::IsValidMoveEvent(const std::shared_ptr<MMI::PointerEven
 void MoveDragController::ProcessMoveRectUpdate(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
                                                SizeChangeReason reason)
 {
-    auto originalRect = CallWithSceneSession(&SceneSession::GetMoveRectForWindowDrag, WSRect::EMPTY_RECT);
+    auto originalRect = CallSceneSession(&SceneSession::GetMoveRectForWindowDrag, WSRect::EMPTY_RECT);
     // NOTE: Special handling for input windows; Intrusive modification, should be optimized.
     if (WindowHelper::IsInputWindow(winType_) && CalcMoveInputBarRect(pointerEvent, originalRect, reason)) {
         ModifyWindowCoordinates(pointerEvent);
@@ -454,13 +454,11 @@ void MoveDragController::ProcessMoveRectUpdate(const std::shared_ptr<MMI::Pointe
         return;
     }
 
-    // Move drag property not initialized
     if (moveDragProperty_.isEmpty()) {
         InitializeMoveDragPropertyNotValid(pointerEvent, originalRect);
         return;
     }
 
-    // Regular update process
     auto mode = UpdateTargetRectOnMoveEvent(pointerEvent, reason);
     ModifyWindowCoordinates(pointerEvent);
     OnMoveDragCallback(reason, mode);
@@ -889,13 +887,13 @@ std::pair<int32_t, int32_t> MoveDragController::ComputeOffsetFromStart(
 {
     auto pointerItemOpt = GetPointerItem(pointerEvent);
     RETURN_IF_NULL(pointerItemOpt, { 0, 0 });
-    const auto& pointerItem = *pointerItemOpt;
 
-    auto offset = GetLegacyGlobalDisplayOffset(static_cast<DisplayId>(pointerEvent->GetTargetDisplayId()));
-    RETURN_IF_NULL(offset, { 0, 0 });
-    const auto [curDisplayOffsetX, curDisplayOffsetY] = *offset;
+    auto displayOffset = GetLegacyGlobalDisplayOffset(static_cast<DisplayId>(pointerEvent->GetTargetDisplayId()));
+    RETURN_IF_NULL(displayOffset, { 0, 0 });
 
     // The current position of the pointer in the unified coordinate system
+    const auto& pointerItem = *pointerItemOpt;
+    const auto [curDisplayOffsetX, curDisplayOffsetY] = *displayOffset;
     const int32_t curUnifiedX = curDisplayOffsetX + pointerItem.GetDisplayX();
     const int32_t curUnifiedY = curDisplayOffsetY + pointerItem.GetDisplayY();
 
@@ -1099,9 +1097,8 @@ void MoveDragController::CalcMoveForSameDisplay(const std::shared_ptr<MMI::Point
     AdjustTargetPositionByAvailableArea(moveDragFinalX, moveDragFinalY);
 }
 
-bool MoveDragController::CalcMoveInputBarRect(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
-                                              const WSRect& originalRect,
-                                              SizeChangeReason reason)
+bool MoveDragController::CalcMoveInputBarRect(
+    const std::shared_ptr<MMI::PointerEvent>& pointerEvent,  const WSRect& originalRect, SizeChangeReason reason)
 {
     if (!CheckAndInitializeMoveDragProperty(pointerEvent, originalRect)) {
         return false;
@@ -1159,7 +1156,7 @@ void MoveDragController::UpdateTargetRectWithOffset(int32_t offsetX, int32_t off
 {
     // The position is updated relative to the move start offset, while the size
     // must be refreshed because the window may resize during movement.
-    auto curRect = CallWithSceneSession(&SceneSession::GetMoveRectForWindowDrag, WSRect::EMPTY_RECT);
+    auto curRect = CallSceneSession(&SceneSession::GetMoveRectForWindowDrag, WSRect::EMPTY_RECT);
     WSRect targetRect = {
         moveDragProperty_.originalRect_.posX_ + offsetX,
         moveDragProperty_.originalRect_.posY_ + offsetY,
@@ -1178,32 +1175,36 @@ TargetRectUpdateMode MoveDragController::UpdateTargetRectOnMoveEvent(
 
     const auto [offsetX, offsetY] = ComputeOffsetFromStart(pointerEvent);
 
-    // If resampling is necessary, do not update targetRect here. Instead, push
-    // the event into moveResampler so that targetRect can be updated on the next
-    // vsync using resampled data.
-    if (moveDragProperty_.moveResampleActivated_ && reason != SizeChangeReason::DRAG_END) {
+    // If move resampling is active and the drag operation has not ended yet,
+    // do not update targetRect immediately. Instead, push the move event into
+    // moveResampler so that the target rect can be updated on the next vsync
+    // using resampled data.
+    //
+    // Note:
+    // - When reason is DRAG_END, it indicates that the drag-move operation
+    //   has finished. In this case, isStartMove_ will be set to false and
+    //   move resampling must be stopped.
+    // - No further events should be pushed into moveResampler after DRAG_END.
+    // - The final position at DRAG_END should be applied to the window
+    //   immediately, without resampling.
+    if (moveDragProperty_.isMoveResampleActive_ && reason != SizeChangeReason::DRAG_END) {
         const int64_t eventTimeUs = pointerEvent->GetActionTime();
         moveResampler_.PushEvent(eventTimeUs, offsetX, offsetY);
-        TLOGD(WmsLogTag::WMS_LAYOUT,
-              "eventTimeUs: %{public}" PRId64 ", offsetX: %{public}d, offsetY: %{public}d",
-              eventTimeUs, offsetX, offsetY);
         return TargetRectUpdateMode::RESAMPLE_SCHEDULED;
     }
 
-    // Otherwise, update targetRect with offset directly.
     UpdateTargetRectWithOffset(offsetX, offsetY, reason);
     return TargetRectUpdateMode::UPDATED_IMMEDIATELY;
 }
 
 std::pair<TargetRectUpdateMode, WSRect> MoveDragController::ResampleTargetRectOnVsync(int64_t vsyncTimeUs)
 {
-    // Skip when move has already ended or not started.
     if (!GetStartMoveFlag()) {
         TLOGW(WmsLogTag::WMS_LAYOUT, "Not in moving state, skip resampled targetRect update.");
         return { TargetRectUpdateMode::NONE, WSRect::EMPTY_RECT };
     }
 
-    if (!moveDragProperty_.moveResampleActivated_) {
+    if (!moveDragProperty_.isMoveResampleActive_) {
         TLOGW(WmsLogTag::WMS_LAYOUT, "Move resampling not activated, skip resampled targetRect update.");
         return { TargetRectUpdateMode::NONE, WSRect::EMPTY_RECT };
     }
@@ -1240,7 +1241,7 @@ bool MoveDragController::EventDownInit(const std::shared_ptr<MMI::PointerEvent>&
 
     InitMoveDragProperty();
     hasPointDown_ = true;
-    auto originalRect = CallWithSceneSession(&SceneSession::GetGlobalOrWinRect, WSRect::EMPTY_RECT);
+    auto originalRect = CallSceneSession(&SceneSession::GetGlobalOrWinRect, WSRect::EMPTY_RECT);
     moveDragProperty_.originalRect_ = originalRect;
     auto display = DisplayManager::GetInstance().GetDisplayById(
         static_cast<uint64_t>(pointerEvent->GetTargetDisplayId()));
@@ -1261,7 +1262,8 @@ bool MoveDragController::EventDownInit(const std::shared_ptr<MMI::PointerEvent>&
     if (type_ == AreaType::UNDEFINED) {
         return false;
     }
-    auto property = CallWithSceneSession(&SceneSession::GetSessionProperty, sptr<WindowSessionProperty>(nullptr);
+    auto property =
+        CallSceneSession(&SceneSession::GetSessionProperty, sptr<WindowSessionProperty>(nullptr));
     if (property) {
         isAdaptToDragScale_ = property->IsAdaptToDragScale();
     }
@@ -1634,7 +1636,7 @@ void MoveDragController::CalcFirstMoveTargetRect(const WSRect& windowRect, bool 
     UpdateTargetRect(SizeChangeReason::DRAG_MOVE, targetRect);
     isAdaptToProportionalScale_ = useWindowRect;
     bool resampleActivated = ShouldOpenMoveResample(moveTempProperty_.pointerType_);
-    moveDragProperty_.moveResampleActivated_ = resampleActivated;
+    moveDragProperty_.isMoveResampleActive_ = resampleActivated;
     TLOGI(WmsLogTag::WMS_LAYOUT, "id: %{public}d, first move rect: %{public}s, resampleActivated: %{public}d",
           persistentId_, targetRect.ToString().c_str(), resampleActivated);
 
@@ -1736,7 +1738,7 @@ void MoveDragController::ResSchedReportData(int32_t type, bool onOffTag)
 }
 
 template <typename Ret, typename Func, typename... Args>
-Ret MoveDragController::CallWithSceneSession(Func func, Ret defaultValue, Args&& ...args) const
+Ret MoveDragController::CallSceneSession(Func func, Ret defaultValue, Args&& ...args) const
 {
     if (auto session = sceneSession_.promote()) {
         return (session->*func)(std::forward<Args>(args)...);
@@ -1747,7 +1749,7 @@ Ret MoveDragController::CallWithSceneSession(Func func, Ret defaultValue, Args&&
 }
 
 template <typename Func, typename... Args>
-void MoveDragController::CallVoidFuncWithSceneSession(Func func, Args&& ...args) const
+void MoveDragController::CallSceneSessionVoid(Func func, Args&& ...args) const
 {
     if (auto session = sceneSession_.promote()) {
         (session->*func)(std::forward<Args>(args)...);
@@ -1758,7 +1760,7 @@ void MoveDragController::CallVoidFuncWithSceneSession(Func func, Args&& ...args)
 
 void MoveDragController::OnMoveDragCallback(SizeChangeReason reason, TargetRectUpdateMode mode)
 {
-    CallVoidFuncWithSceneSession(&SceneSession::OnMoveDragCallback, reason, mode);
+    CallSceneSessionVoid(&SceneSession::OnMoveDragCallback, reason, mode);
 }
 
 void MoveDragController::SetMoveResampleSystemConfig(
@@ -1802,31 +1804,6 @@ std::tuple<bool, std::optional<uint32_t>, std::optional<uint32_t>> MoveDragContr
     return { enable, minFps, maxFps };
 }
 
-bool MoveDragController::ShouldOpenMoveResample(int32_t pointerType) const
-{
-    // Global enable switch
-    if (!enableMoveResample_) {
-        return false;
-    }
-
-    // Only touchscreen events support move resampling.
-    //
-    // For other pointer types (e.g. mouse input), we prefer immediate
-    // responsiveness over additional smoothing. Mouse events are typically
-    // delivered at high frequency with fine-grained movement, and applying
-    // resampling may introduce unnecessary latency and reduce perceived
-    // precision.
-    if (pointerType != MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN) {
-        return false;
-    }
-
-    // Currently, input windows do not support move resampling.
-    if (WindowHelper::IsInputWindow(winType_)) {
-        return false;
-    }
-    return true;
-}
-
 bool MoveDragController::IsInvalidMouseEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) const
 {
     RETURN_IF_NULL(pointerEvent, false);
@@ -1853,10 +1830,34 @@ bool MoveDragController::SyncPropertiesFromSceneSession()
     return true;
 }
 
+bool MoveDragController::ShouldOpenMoveResample(int32_t pointerType) const
+{
+    // Global enable switch
+    if (!enableMoveResample_) {
+        return false;
+    }
+
+    // Only touchscreen events support move resampling.
+    // For other pointer types (e.g. mouse input), we prefer immediate
+    // responsiveness over additional smoothing. Mouse events are typically
+    // delivered at high frequency with fine-grained movement, and applying
+    // resampling may introduce unnecessary latency and reduce perceived
+    // precision.
+    if (pointerType != MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN) {
+        return false;
+    }
+
+    // Input windows do not support move resampling. To be optimized later.
+    if (WindowHelper::IsInputWindow(winType_)) {
+        return false;
+    }
+    return true;
+}
+
 void MoveDragController::UpdateResampleActivationByFps()
 {
     // FPS range validation is only applicable when move resampling is active.
-    if (!moveDragProperty_.moveResampleActivated_) {
+    if (!moveDragProperty_.isMoveResampleActive_) {
         return;
     }
 
@@ -1869,15 +1870,15 @@ void MoveDragController::UpdateResampleActivationByFps()
     // Query the effective display FPS during drag-move and disable move
     // resampling if it falls outside the configured range.
     std::optional<uint32_t> curFps =
-        CallWithSceneSession(&SceneSession::GetFpsFromVsync, std::optional<uint32_t>(std::nullopt));
+        CallSceneSession(&SceneSession::GetFpsFromVsync, std::optional<uint32_t>(std::nullopt));
     if (!curFps) {
-        moveDragProperty_.moveResampleActivated_ = false;
+        moveDragProperty_.isMoveResampleActive_ = false;
         TLOGW(WmsLogTag::WMS_LAYOUT, "Failed to get current FPS, disabling move resampling.");
         return;
     }
 
     if ((resampleMinFps_ && *curFps < *resampleMinFps_) || (resampleMaxFps_ && *curFps > *resampleMaxFps_)) {
-        moveDragProperty_.moveResampleActivated_ = false;
+        moveDragProperty_.isMoveResampleActive_ = false;
         TLOGI(WmsLogTag::WMS_LAYOUT,
               "Current FPS %{public}u is outside resample range [%{public}s, %{public}s], "
               "disabling move resampling.",
