@@ -1201,17 +1201,17 @@ HWTEST_F(DisplayManagerAdapterTest, AddVirtualScreenWhiteList_proxyIsNull, TestS
 }
 
 /**
- * @tc.name: AddVirtualScreenWhiteList_proxyNotNull
+ * @tc.name: RemoveVirtualScreenWhiteList_proxyNotNull
  * @tc.desc: test screenSessionManagerServiceProxy_ is not nullptr
  * @tc.type: FUNC
  */
-HWTEST_F(DisplayManagerAdapterTest, AddVirtualScreenWhiteList_proxyNotNull, TestSize.Level1)
+HWTEST_F(DisplayManagerAdapterTest, RemoveVirtualScreenWhiteList_proxyNotNull, TestSize.Level1)
 {
     g_errLog.clear();
     LOG_SetCallback(MyLogCallback);
     ScreenId screenId = 1;
     std::vector<uint64_t> missionIds = {5, 10};
-    SingletonContainer::Get<ScreenManagerAdapter>().AddVirtualScreenWhiteList(screenId, missionIds);
+    SingletonContainer::Get<ScreenManagerAdapter>().RemoveVirtualScreenWhiteList(screenId, missionIds);
     EXPECT_TRUE(g_errLog.find("Device not support") == std::string::npos);
     LOG_SetCallback(nullptr);
 }
