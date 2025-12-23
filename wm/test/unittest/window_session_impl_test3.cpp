@@ -163,34 +163,34 @@ HWTEST_F(WindowSessionImplTest3, RegisterWindowNoInteractionListener01, TestSize
 }
 
 /**
- * @tc.name: SetForceSplitEnable
- * @tc.desc: SetForceSplitEnable
+ * @tc.name: SetForceSplitConfig
+ * @tc.desc: SetForceSplitConfig
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest3, SetForceSplitEnable, TestSize.Level1)
+HWTEST_F(WindowSessionImplTest3, SetForceSplitConfig, TestSize.Level1)
 {
-    GTEST_LOG_(INFO) << "WindowSessionImplTest3: SetForceSplitEnable start";
+    GTEST_LOG_(INFO) << "WindowSessionImplTest3: SetForceSplitConfig start";
     logMsg.clear();
     LOG_SetCallback(MyLogCallback);
-    window_ = GetTestWindowImpl("SetForceSplitEnable");
+    window_ = GetTestWindowImpl("SetForceSplitConfig");
     ASSERT_NE(window_, nullptr);
 
     int32_t FORCE_SPLIT_MODE = 5;
     int32_t NAV_FORCE_SPLIT_MODE = 6;
-    AppForceLandscapeConfig config = { FORCE_SPLIT_MODE, "MainPage", true, "ArkuiOptions", false };
-    window_->SetForceSplitEnable(config);
+    AppForceLandscapeConfig config = { FORCE_SPLIT_MODE, true, false, {}, {}, {}, false, false, false, false };
+    window_->SetForceSplitConfig(config);
 
-    config = { FORCE_SPLIT_MODE, "MainPage", false, "ArkuiOptions", false };
-    window_->SetForceSplitEnable(config);
+    config = { FORCE_SPLIT_MODE, false, false, {}, {}, {}, false, false, false, false };
+    window_->SetForceSplitConfig(config);
 
-    config = { NAV_FORCE_SPLIT_MODE, "MainPage", true, "ArkuiOptions", false };
-    window_->SetForceSplitEnable(config);
+    config = { NAV_FORCE_SPLIT_MODE, true, false, {}, {}, {}, false, false, false, false };
+    window_->SetForceSplitConfig(config);
 
-    config = { NAV_FORCE_SPLIT_MODE, "MainPage", false, "ArkuiOptions", false };
-    window_->SetForceSplitEnable(config);
+    config = { NAV_FORCE_SPLIT_MODE, false, false, {}, {}, {}, false, false, false, false };
+    window_->SetForceSplitConfig(config);
     EXPECT_TRUE(logMsg.find("uiContent is null!") != std::string::npos);
     LOG_SetCallback(nullptr);
-    GTEST_LOG_(INFO) << "WindowSessionImplTest3: SetForceSplitEnable end";
+    GTEST_LOG_(INFO) << "WindowSessionImplTest3: SetForceSplitConfig end";
 }
 
 /**
@@ -408,13 +408,8 @@ HWTEST_F(WindowSessionImplTest3, RegisterMainWindowCloseListeners, TestSize.Leve
     ASSERT_EQ(ret, WMError::WM_ERROR_INVALID_CALLING);
 
     window_->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
-    window_->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
     ret = window_->RegisterMainWindowCloseListeners(listener);
     ASSERT_EQ(ret, WMError::WM_OK);
-
-    window_->windowSystemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
-    ret = window_->RegisterMainWindowCloseListeners(listener);
-    ASSERT_EQ(ret, WMError::WM_ERROR_DEVICE_NOT_SUPPORT);
     GTEST_LOG_(INFO) << "WindowSessionImplTest: RegisterMainWindowCloseListeners end";
 }
 
@@ -436,7 +431,6 @@ HWTEST_F(WindowSessionImplTest3, UnregisterMainWindowCloseListeners, TestSize.Le
 
     window_->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_END);
     window_->property_->SetPersistentId(1);
-    window_->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
     window_->state_ = WindowState::STATE_CREATED;
     ret = window_->UnregisterMainWindowCloseListeners(listener);
     ASSERT_EQ(ret, WMError::WM_ERROR_INVALID_CALLING);
@@ -444,10 +438,6 @@ HWTEST_F(WindowSessionImplTest3, UnregisterMainWindowCloseListeners, TestSize.Le
     window_->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
     ret = window_->UnregisterMainWindowCloseListeners(listener);
     ASSERT_EQ(ret, WMError::WM_OK);
-
-    window_->windowSystemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
-    ret = window_->UnregisterMainWindowCloseListeners(listener);
-    ASSERT_EQ(ret, WMError::WM_ERROR_DEVICE_NOT_SUPPORT);
     GTEST_LOG_(INFO) << "WindowSessionImplTest: UnregisterMainWindowCloseListeners end";
 }
 
@@ -468,11 +458,6 @@ HWTEST_F(WindowSessionImplTest3, RegisterWindowWillCloseListeners, TestSize.Leve
 
     window_->property_->SetPersistentId(1);
     window_->state_ = WindowState::STATE_CREATED;
-    window_->windowSystemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
-    ret = window_->RegisterWindowWillCloseListeners(listener);
-    ASSERT_EQ(ret, WMError::WM_ERROR_DEVICE_NOT_SUPPORT);
-
-    window_->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
     window_->property_->SetWindowType(WindowType::WINDOW_TYPE_FLOAT);
     ret = window_->RegisterWindowWillCloseListeners(listener);
     ASSERT_EQ(ret, WMError::WM_ERROR_INVALID_CALLING);
@@ -500,11 +485,6 @@ HWTEST_F(WindowSessionImplTest3, UnRegisterWindowWillCloseListeners, TestSize.Le
 
     window_->property_->SetPersistentId(1);
     window_->state_ = WindowState::STATE_CREATED;
-    window_->windowSystemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
-    ret = window_->UnRegisterWindowWillCloseListeners(listener);
-    ASSERT_EQ(ret, WMError::WM_ERROR_DEVICE_NOT_SUPPORT);
-
-    window_->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
     window_->property_->SetWindowType(WindowType::WINDOW_TYPE_FLOAT);
     ret = window_->UnRegisterWindowWillCloseListeners(listener);
     ASSERT_EQ(ret, WMError::WM_ERROR_INVALID_CALLING);

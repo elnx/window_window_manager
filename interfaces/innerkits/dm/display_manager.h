@@ -706,7 +706,7 @@ public:
     /**
      * @brief Get the current fold status of the foldable device.
      *
-     * @return fold status of device.
+     * @return locked fold status if set; otherwise, return the current(actual) fold status.
      */
     FoldStatus GetFoldStatus();
 
@@ -772,6 +772,21 @@ public:
      * @return DM_OK means set success, others means set failed.
      */
     DMError SetFoldStatusLockedFromJs(bool locked);
+
+    /**
+     * @brief Locked fold and set to target fold status
+     *
+     * @param foldstatus specify fold status to switch to
+     * @return DM_OK means set success, others means set failed
+     */
+    DMError ForceSetFoldStatusAndLock(FoldStatus targetFoldStatus);
+
+    /**
+     * @brief Unlock fold status and restore display mode to actual physical fold status
+     *
+     * @return DM_OK means set success, others means set failed
+     */
+    DMError RestorePhysicalFoldStatus();
 
     /**
      * @brief Get the fold crease region in the current display mode.
@@ -991,6 +1006,24 @@ public:
      */
     DMError ConvertGlobalCoordinateToRelativeWithDisplayId(const Position& globalPosition, DisplayId displayId,
         RelativePosition& relativePosition);
+    
+    /**
+     * @brief Get supportsInput of display
+     *
+     * @param DisplayId displayId.
+     * @param bool supportsInput.
+     * @return DM_OK means the get operation succeeds.
+     */
+    DMError GetSupportsInput(DisplayId displayId, bool& supportsInput);
+
+    /**
+     * @brief Set supportsInput of display
+     *
+     * @param DisplayId displayId.
+     * @param bool supportsInput.
+     * @return DM_OK means the set operation succeeds.
+     */
+    DMError SetSupportsInput(DisplayId displayId, bool supportsInput);
 
 private:
     DisplayManager();
@@ -1001,7 +1034,9 @@ private:
     std::mutex displayOperateMutex_;
     DisplayId GetCallingAbilityDisplayId();
     std::vector<std::pair<wptr<IRemoteObject>, DisplayId>> displayIdList_ {};
-
+    bool CheckUseGpuScreenshotWithOption(const Media::Rect &rect, const Media::Size &size);
+    std::shared_ptr<Media::PixelMap> GetScreenshotWithOptionUseGpu(const CaptureOption& captureOption,
+        const Media::Rect &rect, const Media::Size &size, int rotation, DmErrorCode* errorCode = nullptr);
     class Impl;
     std::recursive_mutex mutex_;
     sptr<Impl> pImpl_;

@@ -1393,9 +1393,10 @@ HWTEST_F(SceneSessionManagerTest3, SetGestureNavigationEnabled02, TestSize.Level
  */
 HWTEST_F(SceneSessionManagerTest3, SetFocusedSessionId, TestSize.Level1)
 {
-    int32_t focusedSession = ssm_->GetFocusedSessionId();
+    int32_t focusedSession = ssm_->GetFocusedSessionId(DISPLAY_ID_INVALID);
     EXPECT_EQ(focusedSession, INVALID_SESSION_ID);
     int32_t persistentId = INVALID_SESSION_ID;
+    ssm_->SetFocusedSessionId(persistentId, DEFAULT_DISPLAY_ID);
     WSError result01 = ssm_->SetFocusedSessionId(persistentId, DEFAULT_DISPLAY_ID);
     EXPECT_EQ(result01, WSError::WS_DO_NOTHING);
     persistentId = 10086;
@@ -1609,7 +1610,7 @@ HWTEST_F(SceneSessionManagerTest3, UpdatePrivateStateAndNotify, TestSize.Level1)
     auto displayId = sceneSession->GetSessionProperty()->GetDisplayId();
     std::unordered_map<DisplayId, std::unordered_set<std::string>> privacyBundleList;
     ssm_->GetSceneSessionPrivacyModeBundles(displayId, privacyBundleList);
-    EXPECT_EQ(privacyBundleList.size(), 0);
+    EXPECT_EQ(privacyBundleList[displayId].size(), 0);
 }
 
 /**
@@ -1628,7 +1629,7 @@ HWTEST_F(SceneSessionManagerTest3, UpdatePrivateStateAndNotifyForAllScreens, Tes
     auto displayId = sceneSession->GetSessionProperty()->GetDisplayId();
     std::unordered_map<DisplayId, std::unordered_set<std::string>> privacyBundleList;
     ssm_->GetSceneSessionPrivacyModeBundles(displayId, privacyBundleList);
-    EXPECT_EQ(privacyBundleList.size(), 0);
+    EXPECT_EQ(privacyBundleList[displayId].size(), 0);
 }
 
 /**
@@ -1653,23 +1654,23 @@ HWTEST_F(SceneSessionManagerTest3, GerPrivacyBundleListOneWindow, TestSize.Level
     sceneSession->GetSessionProperty()->isPrivacyMode_ = false;
     privacyBundleList.clear();
     ssm_->GetSceneSessionPrivacyModeBundles(0, privacyBundleList);
-    EXPECT_EQ(privacyBundleList.size(), 0);
+    EXPECT_EQ(privacyBundleList[0].size(), 0);
 
     sceneSession->GetSessionProperty()->isPrivacyMode_ = true;
     sceneSession->state_ = SessionState::STATE_BACKGROUND;
     privacyBundleList.clear();
     ssm_->GetSceneSessionPrivacyModeBundles(0, privacyBundleList);
-    EXPECT_EQ(privacyBundleList.size(), 0);
+    EXPECT_EQ(privacyBundleList[0].size(), 0);
 
     sceneSession->GetSessionProperty()->isPrivacyMode_ = true;
     sceneSession->state_ = SessionState::STATE_FOREGROUND;
     privacyBundleList.clear();
     ssm_->GetSceneSessionPrivacyModeBundles(0, privacyBundleList);
-    EXPECT_EQ(privacyBundleList.size(), 1);
+    EXPECT_EQ(privacyBundleList[0].size(), 1);
 
     privacyBundleList.clear();
     ssm_->GetSceneSessionPrivacyModeBundles(1, privacyBundleList);
-    EXPECT_EQ(privacyBundleList.size(), 0);
+    EXPECT_EQ(privacyBundleList[1].size(), 0);
 }
 
 /**
@@ -1941,25 +1942,6 @@ HWTEST_F(SceneSessionManagerTest3, ConfigSingleHandCompatibleMode, TestSize.Leve
 }
 
 /**
- * @tc.name: UpdateRootSceneAvoidArea
- * @tc.desc: call UpdateRootSceneAvoidArea
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest3, UpdateRootSceneAvoidArea, TestSize.Level1)
-{
-    EXPECT_NE(ssm_, nullptr);
-    SessionInfo sessionInfo;
-    sessionInfo.bundleName_ = "testbundleName";
-    sessionInfo.abilityName_ = "testabilityName";
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
-    sceneSession->GetSessionProperty()->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
-    ssm_->rootSceneSession_->specificCallback_ = nullptr;
-    ssm_->UpdateRootSceneAvoidArea();
-    auto res = ssm_->rootSceneSession_->GetPersistentId();
-    EXPECT_NE(res, 0);
-}
-
-/**
  * @tc.name: NotifySessionTouchOutside
  * @tc.desc: call NotifySessionTouchOutside02
  * @tc.type: FUNC
@@ -2012,6 +1994,99 @@ HWTEST_F(SceneSessionManagerTest3, NotifySessionTouchOutside02, TestSize.Level1)
     EXPECT_EQ(WSError::WS_OK, sceneSession02->ProcessPointDownSession(3, 4));
     ssm->sceneSessionMap_.erase(1);
     ssm->sceneSessionMap_.erase(2);
+}
+
+/**
+ * @tc.name: SchedulePcAppInPadLifecycle
+ * @tc.desc: call SchedulePcAppInPadLifecycle
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest3, SchedulePcAppInPadLifecycle, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "test1";
+    info.bundleName_ = "test2";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    sceneSession->GetSessionProperty()->SetIsPcAppInPad(true);
+    sceneSession->SetSessionState(SessionState::STATE_FOREGROUND);
+    SessionInfo info1;
+    info1.abilityName_ = "test3";
+    info1.bundleName_ = "test4";
+    sptr<SceneSession> sceneSession2 = sptr<SceneSession>::MakeSptr(info1, nullptr);
+    sceneSession2->GetSessionProperty()->SetIsPcAppInPad(false);
+    sceneSession2->SetSessionState(SessionState::STATE_FOREGROUND);
+    SessionInfo info2;
+    info2.abilityName_ = "test5";
+    info2.bundleName_ = "test6";
+    sptr<SceneSession> sceneSession3 = sptr<SceneSession>::MakeSptr(info2, nullptr);
+    sceneSession3->GetSessionProperty()->SetIsPcAppInPad(true);
+    sceneSession3->SetSessionState(SessionState::STATE_FOREGROUND);
+    sceneSession3->property_->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
+    auto trayAppListOld = ssm_->trayAppList_;
+    ssm_->SchedulePcAppInPadLifecycle(true);
+    ssm_->sceneSessionMap_.insert({1, sceneSession});
+    ssm_->sceneSessionMap_.insert({2, sceneSession2});
+    ssm_->sceneSessionMap_.insert({3, sceneSession3});
+    ssm_->sceneSessionMap_.insert({4, nullptr});
+    std::vector<std::string> trayAppList;
+    trayAppList.push_back("test2");
+    ssm_->SetTrayAppList(std::move(trayAppList));
+    ssm_->SchedulePcAppInPadLifecycle(true);
+    usleep(WAIT_SYNC_IN_NS);
+    EXPECT_EQ(SessionState::STATE_FOREGROUND, sceneSession->GetSessionState());
+    EXPECT_EQ(SessionState::STATE_FOREGROUND, sceneSession2->GetSessionState());
+    ssm_->SchedulePcAppInPadLifecycle(false);
+    usleep(WAIT_SYNC_IN_NS);
+    EXPECT_EQ(SessionState::STATE_FOREGROUND, sceneSession->GetSessionState());
+    EXPECT_EQ(SessionState::STATE_FOREGROUND, sceneSession2->GetSessionState());
+    ssm_->sceneSessionMap_.erase(1);
+    ssm_->sceneSessionMap_.erase(2);
+    ssm_->sceneSessionMap_.erase(3);
+    ssm_->sceneSessionMap_.erase(4);
+    ssm_->SetTrayAppList(std::move(trayAppListOld));
+}
+ 
+/**
+ * @tc.name: StartOrMinimizePcAppInPadUIAbilityBySCB
+ * @tc.desc: call StartOrMinimizePcAppInPadUIAbilityBySCB
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest3, StartOrMinimizePcAppInPadUIAbilityBySCB, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "test1";
+    info.bundleName_ = "test2";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ASSERT_NE(sceneSession, nullptr);
+    sceneSession->GetSessionProperty()->SetIsPcAppInPad(true);
+    sceneSession->SetSessionState(SessionState::STATE_FOREGROUND);
+
+    SessionInfo info1;
+    info1.abilityName_ = "test3";
+    info1.bundleName_ = "test4";
+    sptr<SceneSession> sceneSession2 = sptr<SceneSession>::MakeSptr(info1, nullptr);
+    ASSERT_NE(sceneSession2, nullptr);
+    sceneSession2->GetSessionProperty()->SetIsPcAppInPad(true);
+    sceneSession2->SetSessionState(SessionState::STATE_DISCONNECT);
+    SessionInfo info2;
+    info2.abilityName_ = "test5";
+    info2.bundleName_ = "test6";
+    sptr<SceneSession> sceneSession3 = sptr<SceneSession>::MakeSptr(info2, nullptr);
+    ASSERT_NE(sceneSession3, nullptr);
+    sceneSession3->GetSessionProperty()->SetIsPcAppInPad(true);
+    sceneSession3->SetSessionState(SessionState::STATE_FOREGROUND);
+
+    auto trayAppListOld = ssm_->trayAppList_;
+    std::vector<std::string> trayAppList;
+    trayAppList.push_back("test2");
+    ssm_->SetTrayAppList(std::move(trayAppList));
+    EXPECT_EQ(WSError::WS_DO_NOTHING, ssm_->StartOrMinimizePcAppInPadUIAbilityBySCB(sceneSession, true));
+    EXPECT_EQ(WSError::WS_DO_NOTHING, ssm_->StartOrMinimizePcAppInPadUIAbilityBySCB(sceneSession, false));
+    EXPECT_EQ(WSError::WS_DO_NOTHING, ssm_->StartOrMinimizePcAppInPadUIAbilityBySCB(sceneSession2, true));
+    EXPECT_EQ(WSError::WS_DO_NOTHING, ssm_->StartOrMinimizePcAppInPadUIAbilityBySCB(sceneSession2, false));
+    EXPECT_EQ(WSError::WS_OK, ssm_->StartOrMinimizePcAppInPadUIAbilityBySCB(sceneSession3, true));
+    EXPECT_EQ(WSError::WS_OK, ssm_->StartOrMinimizePcAppInPadUIAbilityBySCB(sceneSession3, false));
+    ssm_->SetTrayAppList(std::move(trayAppListOld));
 }
 } // namespace
 } // namespace Rosen

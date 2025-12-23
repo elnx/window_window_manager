@@ -48,6 +48,7 @@ private:
     int HandleRecoverWindowPropertyChangeFlag(MessageParcel& data, MessageParcel& reply);
     int HandleUnregisterWindowManagerAgent(MessageParcel& data, MessageParcel& reply);
     int HandleGetFocusSessionInfo(MessageParcel& data, MessageParcel& reply);
+    int HandleGetFocusWindowInfoByAbilityToken(MessageParcel& data, MessageParcel& reply);
     int HandleSetSessionLabel(MessageParcel& data, MessageParcel& reply);
     int HandleSetSessionIcon(MessageParcel& data, MessageParcel& reply);
     int HandleIsValidSessionIds(MessageParcel& data, MessageParcel& reply);
@@ -131,7 +132,6 @@ private:
     int HandleAddSkipSelfWhenShowOnVirtualScreenList(MessageParcel& data, MessageParcel& reply);
     int HandleRemoveSkipSelfWhenShowOnVirtualScreenList(MessageParcel& data, MessageParcel& reply);
     int HandleSetScreenPrivacyWindowTagSwitch(MessageParcel& data, MessageParcel& reply);
-    int HandleNotifyBrightnessModeChange(MessageParcel& data, MessageParcel& reply);
     int HandleIsPcWindow(MessageParcel& data, MessageParcel& reply);
     int HandleIsFreeMultiWindow(MessageParcel& data, MessageParcel& reply);
     int HandleIsPcOrPadFreeMultiWindowMode(MessageParcel& data, MessageParcel& reply);
@@ -158,6 +158,7 @@ private:
     int HandleAddSessionBlackList(MessageParcel& data, MessageParcel& reply);
     int HandleRemoveSessionBlackList(MessageParcel& data, MessageParcel& reply);
     int HandleGetPiPSettingSwitchStatus(MessageParcel& data, MessageParcel& reply);
+    int HandleGetIsPipEnabled(MessageParcel& data, MessageParcel& reply);
     int HandleMinimizeAllAppWindows(MessageParcel& data, MessageParcel& reply);
     int HandleUpdateOutline(MessageParcel& data, MessageParcel& reply);
     int HandleSetSpecificWindowZIndex(MessageParcel& data, MessageParcel& reply);

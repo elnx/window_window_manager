@@ -1007,6 +1007,15 @@ void WindowAdapter::GetFocusWindowInfo(FocusChangeInfo& focusInfo, DisplayId dis
     }
 }
 
+void WindowAdapter::GetFocusWindowInfoByAbilityToken(FocusChangeInfo& focusInfo,
+    const sptr<IRemoteObject>& abilityToken)
+{
+    INIT_PROXY_CHECK_RETURN();
+    auto wmsProxy = GetWindowManagerServiceProxy();
+    CHECK_PROXY_RETURN_IF_NULL(wmsProxy);
+    wmsProxy->GetFocusWindowInfoByAbilityToken(focusInfo, abilityToken);
+}
+
 WMError WindowAdapter::UpdateSessionAvoidAreaListener(int32_t persistentId, bool haveListener)
 {
     INIT_PROXY_CHECK_RETURN(WMError::WM_DO_NOTHING);
@@ -1543,6 +1552,14 @@ WMError WindowAdapter::GetPiPSettingSwitchStatus(bool& switchStatus)
     auto wmsProxy = GetWindowManagerServiceProxy();
     CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
     return wmsProxy->GetPiPSettingSwitchStatus(switchStatus);
+}
+
+WMError WindowAdapter::GetIsPipEnabled(bool& isPipEnabled)
+{
+    INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
+    auto wmsProxy = GetWindowManagerServiceProxy();
+    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
+    return wmsProxy->GetIsPipEnabled(isPipEnabled);
 }
 
 WMError WindowAdapter::AddSessionBlackList(

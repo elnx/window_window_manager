@@ -894,7 +894,8 @@ WMError WindowExtensionSessionImpl::SetUIContentInner(const std::string& content
         uiContent->SetHostParams(extensionConfig_);
         if (initByName) {
             if (envType == EnvironmentType::ANI) {
-                uiContent->InitializeByNameWithAniStorage(this, contentInfo, static_cast<ani_object>(storage));
+                uiContent->InitializeByNameWithAniStorage(this, contentInfo, static_cast<ani_object>(storage),
+                    property_->GetParentId());
             } else {
                 uiContent->InitializeByName(this, contentInfo, static_cast<napi_value>(storage),
                     property_->GetParentId());
@@ -1261,6 +1262,7 @@ WSError WindowExtensionSessionImpl::UpdateSessionViewportConfigInner(const Sessi
         TLOGW(WmsLogTag::WMS_UIEXT, "uiContent is null!");
         return WSError::WS_ERROR_NULLPTR;
     }
+    virtualPixelRatio_ = config.density_;
     uiContent->UpdateViewportConfig(viewportConfig, WindowSizeChangeReason::UNDEFINED, nullptr, lastAvoidAreaMap_);
     return WSError::WS_OK;
 }
@@ -1760,9 +1762,7 @@ WMError WindowExtensionSessionImpl::SetStatusBarColorForExtension(uint32_t color
     TLOGI(WmsLogTag::WMS_UIEXT, "id=%{public}d", GetPersistentId());
     WMError ret = SetStatusBarColorForExtensionInner(color);
     if (ret == WMError::WM_OK) {
-        SystemBarProperty statusBarProp = GetSystemBarPropertyByType(WindowType::WINDOW_TYPE_STATUS_BAR);
-        statusBarProp.settingFlag_ |= SystemBarSettingFlag::COLOR_SETTING;
-        property_->SetSystemBarProperty(WindowType::WINDOW_TYPE_STATUS_BAR, statusBarProp);
+        systemBarSettingFlag_ = SystemBarSettingFlag::COLOR_SETTING;
     }
     return ret;
 }

@@ -121,13 +121,44 @@ void DisplayAniUtils::ConvertDisplayPhysicalResolution(std::vector<DisplayPhysic
 
     for (uint32_t i = 0; i < displayPhysicalArray.size() && i < static_cast<uint32_t>(arrayObjLen); i++) {
         ani_ref obj;
-        env->Object_CallMethodByName_Ref(arrayObj, "$_get", "I:Lstd/core/Object;", &obj, (ani_int)i);
+        env->Object_CallMethodByName_Ref(arrayObj, "$_get", "i:C{std.core.Object}", &obj, (ani_int)i);
         env->Object_SetFieldByName_Int(static_cast<ani_object>(obj), "foldDisplayMode_",
             static_cast<ani_int>(displayPhysicalArray[i].foldDisplayMode_));
         env->Object_SetFieldByName_Long(static_cast<ani_object>(obj), "<property>physicalWidth",
             displayPhysicalArray[i].physicalWidth_);
         env->Object_SetFieldByName_Long(static_cast<ani_object>(obj), "<property>physicalHeight",
             displayPhysicalArray[i].physicalHeight_);
+    }
+}
+
+void DisplayAniUtils::ConvertRoundedCorner(const std::vector<RoundedCorner>& roundedCornerArray,
+    ani_object arrayObj, ani_env *env)
+{
+    ani_int arrayObjLen;
+    env->Object_GetPropertyByName_Int(arrayObj, "length", &arrayObjLen);
+    for (uint32_t i = 0; i < roundedCornerArray.size() && i < static_cast<uint32_t>(arrayObjLen); i++) {
+        ani_ref obj;
+        env->Object_CallMethodByName_Ref(arrayObj, "$_get", "I:Lstd/core/Object;", &obj, (ani_int)i);
+        env->Object_SetFieldByName_Ref(static_cast<ani_object>(obj), "<property>type",
+            DisplayAniUtils::CreateAniEnum(env, "@ohos.display.display.CornerType",
+            static_cast<ani_size>(roundedCornerArray[i].type)));
+
+        ani_object positionObj = CreatePositionObject(env);
+        if (positionObj == nullptr) {
+            TLOGE(WmsLogTag::DMS, "[ANI] Create position object failed");
+            return;
+        }
+        if (ANI_OK != env->Object_SetFieldByName_Long(positionObj, "<property>x", roundedCornerArray[i].position.x)) {
+            return;
+        }
+        if (ANI_OK != env->Object_SetFieldByName_Long(positionObj, "<property>y", roundedCornerArray[i].position.y)) {
+            return;
+        }
+        if (ANI_OK != env->Object_SetFieldByName_Ref(static_cast<ani_object>(obj), "<property>position", positionObj)) {
+            return;
+        }
+        env->Object_SetFieldByName_Int(static_cast<ani_object>(obj), "<property>radius",
+            roundedCornerArray[i].radius);
     }
 }
 
@@ -547,7 +578,7 @@ ani_object DisplayAniUtils::CreatePositionObject(ani_env* env)
         return nullptr;
     }
     ani_method aniCtor;
-    auto ret = env->Class_FindMethod(aniClass, "<ctor>", ":V", &aniCtor);
+    auto ret = env->Class_FindMethod(aniClass, "<ctor>", ":", &aniCtor);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DMS, "[ANI] Class_FindMethod failed");
         return nullptr;
@@ -570,7 +601,7 @@ ani_object DisplayAniUtils::CreateRelativePostionObject(ani_env* env)
         return nullptr;
     }
     ani_method aniCtor;
-    auto ret = env->Class_FindMethod(aniClass, "<ctor>", ":V", &aniCtor);
+    auto ret = env->Class_FindMethod(aniClass, "<ctor>", ":", &aniCtor);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DMS, "[ANI] Class_FindMethod failed");
         return nullptr;
@@ -691,7 +722,7 @@ void DisplayAniUtils::SetFoldCreaseRegion(ani_env* env, FoldCreaseRegion& region
     for (int i = 0; i < std::min(int(length), static_cast<int>(rects.size())); i++) {
         ani_ref currentCrease;
         if (ANI_OK != env->Object_CallMethodByName_Ref(static_cast<ani_object>(creaseRectsObj),
-            "$_get", "I:Lstd/core/Object;", &currentCrease, (ani_int)i)) {
+            "$_get", "i:C{std.core.Object}", &currentCrease, (ani_int)i)) {
             TLOGE(WmsLogTag::DMS, "[ANI] get ani_array index %{public}u fail", (ani_int)i);
         }
         TLOGI(WmsLogTag::DMS, "current i: %{public}d", i);
@@ -751,7 +782,7 @@ ani_object DisplayAniUtils::CreateBrightnessInfoObject(ani_env* env)
         return nullptr;
     }
     ani_method aniCtor;
-    auto ret = env->Class_FindMethod(aniClass, "<ctor>", ":V", &aniCtor);
+    auto ret = env->Class_FindMethod(aniClass, "<ctor>", ":", &aniCtor);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DMS, "[ANI] Class_FindMethod failed");
         return nullptr;
