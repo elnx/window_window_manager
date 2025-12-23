@@ -293,11 +293,11 @@ public:
      * the actual resampling behavior is determined by ShouldOpenMoveResample
      * at runtime based on these parameters.
      *
-     * @param enable   True to enable move resampling, false to disable.
-     * @param minFps   Optional minimum FPS threshold to enable resampling;
-     *                 std::nullopt means no minimum limit.
-     * @param maxFps   Optional maximum FPS threshold to enable resampling;
-     *                 std::nullopt means no maximum limit.
+     * @param enable True to enable move resampling, false to disable.
+     * @param minFps Optional minimum FPS threshold to enable resampling;
+     *               std::nullopt means no minimum limit.
+     * @param maxFps Optional maximum FPS threshold to enable resampling;
+     *               std::nullopt means no maximum limit.
      */
     static void SetMoveResampleSystemConfig(
         bool enable, std::optional<uint32_t> minFps, std::optional<uint32_t> maxFps);
@@ -306,7 +306,8 @@ public:
      * @brief Get the current move resampling configuration.
      *
      * Reads the persisted parameters to get the configuration setting; actual
-     * behavior during move operations is determined by ShouldOpenMoveResample.
+     * behavior during move operations is determined by ShouldOpenMoveResample
+     * and UpdateResampleActivationByFps.
      *
      * @return A tuple of (enabled, minFps, maxFps).
      */
