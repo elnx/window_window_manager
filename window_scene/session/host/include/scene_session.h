@@ -887,7 +887,7 @@ public:
      * updates the target rectangle, applies the new surface bounds, and then
      * schedules the next resample iteration.
      *
-     * @param vsyncTimeUs  Vsync timestamp in microseconds.
+     * @param vsyncTimeUs Vsync timestamp in microseconds.
      */
     void PerformMoveResampleOnVsync(int64_t vsyncTimeUs);
 
