@@ -23,8 +23,9 @@
 #include <sstream>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include "window_manager_hilog.h"
-
+1111
 namespace OHOS {
 namespace Rosen {
 namespace {
@@ -45,9 +46,10 @@ private:
         std::chrono::steady_clock::time_point startTime;  // Time window start
     };
 
-    std::unordered_map<std::string, FunctionRecord> functionRecords_;
+    std::unordered_map<std::uintptr_t, FunctionRecord> functionRecords_;
     std::mutex functionRecordsMutex_;
     bool enabled_;
+    std::unordered_set<std::string> tagWhiteList = {"WMS_LAYOUT"};
 
     // Private constructor for singleton
     RateLimitedLogger()
@@ -66,13 +68,13 @@ public:
 
     /**
      * Log a message for a function with rate limiting
-     * @param functionName Name of the function logging the message
+     * @param functionAddress address and line of the function logging the message
      * @param timeWindowMs Time window in milliseconds
      * @param maxCount Maximum allowed logs in the time window
      * @param message The log message content
      * @return true if message was logged, false if rate limited
      */
-    bool logFunction(const std::string& functionName, int32_t timeWindowMs, int32_t maxCount);
+    bool logFunction(const std::uintptr_t& functionAddress, uint32_t timeWindowMs, uint32_t maxCount);
 
     /**
      * Enable or disable all logging
@@ -93,27 +95,40 @@ public:
     int32_t getCurrentCount(const std::string& functionName);
 };
 
-#define TLOGI_LMT(timeWindowMs, maxCount, tag, fmt, ...)                                          \
-    do {                                                                                          \
-        if (RateLimitedLogger::getInstance().logFunction(__FUNCTION__, timeWindowMs, maxCount)) { \
-            TLOGI(tag, fmt, ##__VA_ARGS__);                                                       \
-        }                                                                                         \
-    } while (0)
+#define GET_PACKED_ADDR_LINE()                                                                    \
+    ([]() -> uintptr_t {                                                                          \
+        void* __addr = &&__current_label__;                                                       \
+        uint32_t __line = __LINE__;                                                               \
+    __current_label__:                                                                            \
+        return (reinterpret_cast<uintptr_t>(__addr) << 32) | __line;                              \
+    })()
 
-#define TLOGI_LMTKEY(timeWindowMs, maxCount, customKey, tag, fmt, ...)                            \
-    do {                                                                                          \
-        if (RateLimitedLogger::getInstance().logFunction(customKey, timeWindowMs, maxCount)) {    \
-            TLOGI(tag, fmt, ##__VA_ARGS__);                                                       \
-        }                                                                                         \
-    } while (0)
 
-#define TLOGI_LMTBYID(timeWindowMs, maxCount, wid, tag, fmt, ...)                                 \
+#define TLOGI_LMT(functionAddress, timeWindowMs, maxCount, tag, fmt, ...)                         \
     do {                                                                                          \
-        if (RateLimitedLogger::getInstance().logFunction(__FUNCTION__ + std::to_string(wid),      \
+        if (tagWhiteList.find(tag) != tagSet.end() &&                                             \
+            RateLimitedLogger::getInstance().logFunction(functionAddress,                         \
             timeWindowMs, maxCount)) {                                                            \
             TLOGI(tag, fmt, ##__VA_ARGS__);                                                       \
         }                                                                                         \
+    } while (0)                                                                                   \
+
+#define TLOGI_LMTKEY(functionAddress, timeWindowMs, maxCount, customKey, tag, fmt, ...)           \
+    do {                                                                                          \
+        if (tagWhiteList.find(tag) != tagSet.end() &&                                             \
+            RateLimitedLogger::getInstance().logFunction(customKey, timeWindowMs, maxCount)) {    \
+            TLOGI(tag, fmt, ##__VA_ARGS__);                                                       \
+        }                                                                                         \
     } while (0)
+
+#define TLOGI_LMTBYID(functionAddress, timeWindowMs, maxCount, wid, tag, fmt, ...)                \
+    do {                                                                                          \
+        if (tagWhiteList.find(tag) != tagSet.end() &&                                             \
+            RateLimitedLogger::getInstance().logFunction(functionAddress,                         \
+            timeWindowMs, maxCount)) {                                                            \
+            TLOGI(tag, fmt, ##__VA_ARGS__);                                                       \
+        }                                                                                         \
+    } while (0)                                                                                   \
 
 } // namespace Rosen
 } // namespace OHOS
