@@ -3135,6 +3135,18 @@ HWTEST_F(ScreenSessionManagerTest, SetSupportsInput, TestSize.Level1)
 }
 
 /**
+ * @tc.name: SetBundleName
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, SetBundleName, TestSize.Level1)
+{
+    std::string bundleName = "";
+    auto ret = ssm_->SetBundleName(0, supportInput);
+    EXPECT_EQ(ret, DMError::DM_ERROR_ILLEGAL_PARAM);
+}
+
+/**
  * @tc.name: MockFoldDisplayModeAfterRotation
  * @tc.desc: test get and set foldDisplayModeAfterRotation
  * @tc.type: FUNC
