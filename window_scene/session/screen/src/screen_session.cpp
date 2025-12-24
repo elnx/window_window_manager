@@ -3379,6 +3379,16 @@ void ScreenSession::SetSupportsInput(bool input)
     supportsInput_.store(input);
 }
 
+std::string ScreenSession::GetBundleName() const
+{
+    return bundleName_;
+}
+
+void ScreenSession::SetBundleName(std::string bundleName)
+{
+    bundleName_ = bundleName;
+}
+
 bool ScreenSession::GetUniqueRotationLock() const
 {
     return isUniqueRotationLocked_;
