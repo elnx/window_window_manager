@@ -26,6 +26,7 @@
 #include <transaction/rs_transaction.h>
 #include <hitrace_meter.h>
 #include <hisysevent.h>
+#include <ui_effect/property/include/rs_ui_filter_base.h>
 
 #include <application_context.h>
 #include "color_parser.h"
@@ -5319,7 +5320,7 @@ WMError WindowSceneSessionImpl::SetBlur(float radius)
 
     radius = ConvertRadiusToSigma(radius);
     WLOGFI("Set window %{public}s blur radius after conversion %{public}f", GetWindowName().c_str(), radius);
-    surfaceNode_->SetFilter(RSFilter::CreateBlurFilter(radius, radius));
+    surfaceNode_->SetCompositingNGFilter(RSNGFilterBase::CreateNGBlurFilter(radius, radius));
     RSTransactionAdapter::FlushImplicitTransaction(surfaceNode_);
     return WMError::WM_OK;
 }
