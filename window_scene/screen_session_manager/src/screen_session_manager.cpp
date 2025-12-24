@@ -7754,10 +7754,10 @@ std::shared_ptr<Media::PixelMap> ScreenSessionManager::GetScreenSnapshot(Display
     RSSurfaceCaptureConfig config;
     config.isHdrCapture = false;
     config.useDma = isUseDma;
+#ifdef FOLD_ABILITY_ENABLE
     config.scaleX = scaleInfo.scaleX;
     config.scaleY = scaleInfo.scaleY;
     config.mainScreenRect = scaleInfo.rect;
-#ifdef FOLD_ABILITY_ENABLE
     if (FoldScreenStateInternel::IsSuperFoldDisplayDevice() &&
         SuperFoldPolicy::GetInstance().IsNeedSetSnapshotRect(displayId)) {
         config.mainScreenRect = SuperFoldPolicy::GetInstance().GetSnapshotRect(displayId, isCaptureFullOfScreen);
@@ -7942,6 +7942,12 @@ std::shared_ptr<Media::PixelMap> ScreenSessionManager::GetDisplaySnapshotWithOpt
     if ((Permission::IsSystemCalling() && (Permission::CheckCallingPermission(SCREEN_CAPTURE_PERMISSION) ||
         Permission::CheckCallingPermission(CUSTOM_SCREEN_RECORDING_PERMISSION))) || SessionPermission::IsShellCall()) {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "ssm:GetDisplaySnapshot(%" PRIu64")", option.displayId_);
+#ifdef FOLD_ABILITY_ENABLE
+        if (FoldScreenStateInternel::IsSuperFoldDisplayDevice() && option.rect.width_ > 0 && option.rect.height_ > 0) {
+            // Super fold do not support rect screenshots by GPU.
+            return nullptr;
+        }
+#endif
         Drawing::Rect rect = { static_cast<float>(option.rect.posX_), static_cast<float>(option.rect.posY_),
             static_cast<float>(option.rect.posX_ + option.rect.width_),
             static_cast<float>(option.rect.posY_ + option.rect.height_) };
