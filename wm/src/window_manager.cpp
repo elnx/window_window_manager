@@ -982,6 +982,78 @@ WMError WindowManager::UnregisterVisibilityChangedListener(const sptr<IVisibilit
     return ret;
 }
 
+template<typename ListenerVec>
+WMError WindowManager::RegisterPropertyListener(WindowInfoKey key, ListenerVec& listenerVec,
+    const sptr<IWindowInfoChangedListener>& listener)
+{
+    if (listener == nullptr) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Key: %{public}d, listener is null", static<int32_t>(key));
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
+    if (pImpl_->windowPropertyChangeAgent_ == nullptr) {
+        pImpl_->windowPropertyChangeAgent_ = sptr<WindowManagerAgent>::MakeSptr();
+    }
+
+    uint32_t interestInfo = 0;
+    for (auto windowInfoKey : listener->GetInterestInfo()) {
+        interestInfoMap_[windowInfoKey]++;
+        interestInfo |= static_cast<uint32_t>(windowInfoKey);
+    }
+
+    if (std::find(listenerVec.begin(), listenerVec.end(), listener) != listenerVec.end()) {
+        TLOGW(WmsLogTag::WMS_ATTRIBUTE, "Key: %{public}d, listener is already registered.", static<int32_t>(key));
+        return WMError::WM_OK;
+    }
+
+    auto ret = WindowAdapter::GetInstance(userId_).RegisterWindowPropertyChangeAgent(
+        key, interestInfo, pImpl_->windowPropertyChangeAgent_);
+    if (ret != WMError::WM_OK) {
+        ActiveFaultAgentReregister(WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_PROPERTY,
+            pImpl_->windowPropertyChangeAgent_, ret);
+        if (ret != WMError::WM_OK) {
+            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Key: %{public}d, registe failed!", static<int32_t>(key));
+            pImpl_->windowPropertyChangeAgent_ = nullptr;
+            return ret;
+        }
+    }
+    listenerVec.emplace_back(listener);
+    return ret;
+}
+
+template<typename ListenerVec>
+WMError WindowManager::UnregisterPropertyListener(WindowInfoKey key, ListenerVec& listenerVec,
+    const sptr<IWindowInfoChangedListener>& listener)
+{
+    if (listener == nullptr) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Key: %{public}d, listener is null", static<int32_t>(key));
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
+    listenerVec.erase(std::remove(listenerVec.begin(), listenerVec.end(), listener), listenerVec.end());
+
+    uint32_t interestInfo = 0;
+    for (auto windowInfoKey : listener->GetInterestInfo()) {
+        auto it = interestInfoMap_.find(windowInfoKey);
+        if (it == interestInfoMap_.end()) continue;
+        if (--it->second == 0) {
+            interestInfoMap_.erase(it);
+            interestInfo |= static_cast<uint32_t>(windowInfoKey);
+        }
+    }
+
+    WMError ret = WMError::WM_OK;
+    if (listenerVec.empty() && pImpl_->windowPropertyChangeAgent_ != nullptr) {
+        ret = WindowAdapter::GetInstance(userId_).UnregisterWindowPropertyChangeAgent(
+            key, interestInfo, pImpl_->windowPropertyChangeAgent_);
+        if (ret == WMError::WM_OK) {
+            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Key: %{public}d, unregiste failed!", static<int32_t>(key));
+            pImpl_->windowPropertyChangeAgent_ = nullptr;
+        }
+    }
+    return ret;
+}
+
 WMError WindowManager::RegisterDisplayIdChangedListener(const sptr<IWindowInfoChangedListener>& listener)
 {
     if (listener == nullptr) {
@@ -1016,7 +1088,7 @@ WMError WindowManager::RegisterDisplayIdChangedListener(const sptr<IWindowInfoCh
             pImpl_->windowDisplayIdChangeListeners_.end(), listener);
         if (iter != pImpl_->windowDisplayIdChangeListeners_.end()) {
             TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Listener is already registered.");
-            return WMError::WM_OK;
+            return WMError::WM_OK; 
         }
         pImpl_->windowDisplayIdChangeListeners_.emplace_back(listener);
     }
