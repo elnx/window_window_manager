@@ -20,6 +20,50 @@ namespace OHOS {
 namespace Rosen {
 namespace {
 constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "WindowZorderPolicy"};
+
+const std::map<WindowType, int32_t> windowPriorityMap_ {
+    // sub-windows types
+    { WindowType::WINDOW_TYPE_MEDIA,                 -1 },
+    { WindowType::WINDOW_TYPE_APP_SUB_WINDOW,         2 },
+    { WindowType::WINDOW_TYPE_SYSTEM_SUB_WINDOW,      2 },
+    { WindowType::WINDOW_TYPE_APP_COMPONENT,          2 },
+
+    // main window
+    { WindowType::WINDOW_TYPE_APP_MAIN_WINDOW,        1 },
+
+    // system-specific window
+    { WindowType::WINDOW_TYPE_WALLPAPER,            0 },
+    { WindowType::WINDOW_TYPE_DESKTOP,              1 },
+    { WindowType::WINDOW_TYPE_DIALOG,               3 },
+    { WindowType::WINDOW_TYPE_APP_LAUNCHING,        101 },
+    { WindowType::WINDOW_TYPE_DOCK_SLICE,           1 },
+    { WindowType::WINDOW_TYPE_PLACEHOLDER,          1 },
+    { WindowType::WINDOW_TYPE_LAUNCHER_RECENT,      102 },
+    { WindowType::WINDOW_TYPE_LAUNCHER_DOCK,        103 },
+    { WindowType::WINDOW_TYPE_INCOMING_CALL,        104 },
+    { WindowType::WINDOW_TYPE_SEARCHING_BAR,        105 },
+    { WindowType::WINDOW_TYPE_SYSTEM_ALARM_WINDOW,  106 },
+    { WindowType::WINDOW_TYPE_FLOAT,                107 },
+    { WindowType::WINDOW_TYPE_SYSTEM_FLOAT,         107 },
+    { WindowType::WINDOW_TYPE_GLOBAL_SEARCH,        107 },
+    { WindowType::WINDOW_TYPE_FLOAT_CAMERA,         107 },
+    { WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT,   108 },
+    { WindowType::WINDOW_TYPE_TOAST,                109 },
+    { WindowType::WINDOW_TYPE_STATUS_BAR,           110 },
+    { WindowType::WINDOW_TYPE_PANEL,                111 },
+    { WindowType::WINDOW_TYPE_VOLUME_OVERLAY,       112 },
+    { WindowType::WINDOW_TYPE_NAVIGATION_BAR,       113 },
+    { WindowType::WINDOW_TYPE_KEYGUARD,             114 },
+    // reserve 115 for app window above keyguard, 116 for input method window above keyguard
+    { WindowType::WINDOW_TYPE_SCREENSHOT,           117 },
+    { WindowType::WINDOW_TYPE_VOICE_INTERACTION,    117 },
+    { WindowType::WINDOW_TYPE_DRAGGING_EFFECT,      118 },
+    { WindowType::WINDOW_TYPE_SYSTEM_TOAST,         119 },
+    { WindowType::WINDOW_TYPE_POINTER,              120 },
+    { WindowType::WINDOW_TYPE_BOOT_ANIMATION,       121 },
+    { WindowType::WINDOW_TYPE_FREEZE_DISPLAY,       122 },
+    { WindowType::WINDOW_TYPE_SCREEN_CONTROL,       123 },
+};
 }
 
 int32_t WindowZorderPolicy::GetWindowPriority(WindowType type) const
