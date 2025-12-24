@@ -2777,6 +2777,7 @@ HWTEST_F(DisplayManagerTest, GetScreenshotWithOption_GetScreenshotWithOption_001
     EXPECT_EQ(checkResult, false);
     auto result =
         DisplayManager::GetInstance().GetScreenshotWithOption(captureOption, rect, size, rotation, &errorCode);
+    ASSERT_NE(result, nullptr);
     EXPECT_EQ(result->GetWidth(), size.width);
     EXPECT_EQ(result->GetHeight(), size.height);
 }
@@ -2800,6 +2801,7 @@ HWTEST_F(DisplayManagerTest, GetScreenshotWithOption_GetScreenshotWithOption_002
     EXPECT_EQ(checkResult, false);
     auto result =
         DisplayManager::GetInstance().GetScreenshotWithOption(captureOption, rect, size, rotation, &errorCode);
+    ASSERT_NE(result, nullptr);
     EXPECT_EQ(result->GetWidth(), size.width);
     EXPECT_EQ(result->GetHeight(), size.height);
 }
@@ -2823,6 +2825,7 @@ HWTEST_F(DisplayManagerTest, GetScreenshotWithOption_GetScreenshotWithOption_003
     EXPECT_EQ(checkResult, true);
     auto result =
         DisplayManager::GetInstance().GetScreenshotWithOption(captureOption, rect, size, rotation, &errorCode);
+    ASSERT_NE(result, nullptr);
     EXPECT_EQ(result->GetWidth(), size.width);
     EXPECT_EQ(result->GetHeight(), size.height);
 }
@@ -2942,6 +2945,7 @@ HWTEST_F(DisplayManagerTest, GetScreenshotWithOption_GetScreenshotWithOption_008
 
     auto result =
         DisplayManager::GetInstance().GetScreenshotWithOption(captureOption, rect, size, rotation, &errorCode);
+    ASSERT_NE(result, nullptr);
     EXPECT_EQ(result->GetWidth(), size.width);
     EXPECT_EQ(result->GetHeight(), size.height);
 }
@@ -3000,6 +3004,7 @@ HWTEST_F(DisplayManagerTest, GetScreenshotWithOptionUseGpu_GetScreenshotWithOpti
 
     auto result =
         DisplayManager::GetInstance().GetScreenshotWithOptionUseGpu(captureOption, rect, size, rotation, &errorCode);
+    ASSERT_NE(result, nullptr);
     EXPECT_EQ(result->GetWidth(), size.width);
     EXPECT_EQ(result->GetHeight(), size.height);
 }
@@ -3026,16 +3031,19 @@ HWTEST_F(DisplayManagerTest, GetScreenshotWithOptionUseGpu_GetScreenshotWithOpti
     rect = { -1, 10, 800, 800 };
     result =
         DisplayManager::GetInstance().GetScreenshotWithOptionUseGpu(captureOption, rect, size, rotation, &errorCode);
+    ASSERT_NE(result, nullptr);
     EXPECT_EQ(result->GetWidth(), size.width);
     EXPECT_EQ(result->GetHeight(), size.height);
     rect = { 10, -1, 800, 800 };
     result =
         DisplayManager::GetInstance().GetScreenshotWithOptionUseGpu(captureOption, rect, size, rotation, &errorCode);
+    ASSERT_NE(result, nullptr);
     EXPECT_EQ(result->GetWidth(), size.width);
     EXPECT_EQ(result->GetHeight(), size.height);
     rect = { -1, -1, 800, 800 };
     result =
         DisplayManager::GetInstance().GetScreenshotWithOptionUseGpu(captureOption, rect, size, rotation, &errorCode);
+    ASSERT_NE(result, nullptr);
     EXPECT_EQ(result->GetWidth(), size.width);
     EXPECT_EQ(result->GetHeight(), size.height);
 }
