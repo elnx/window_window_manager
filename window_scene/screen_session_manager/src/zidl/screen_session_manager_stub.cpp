@@ -289,6 +289,15 @@ int32_t ScreenSessionManagerStub::OnRemoteRequestInner(uint32_t code, MessagePar
             }
             break;
         }
+        case DisplayManagerMessage::TRANS_ID_SCREEN_SET_BUNDLE_NAME: {
+            DisplayId displayId = static_cast<DisplayId>(data.ReadUint64());
+            std::string bundleName = data.ReadString();
+            DMError ret = SetBundleName(displayId, bundleName);
+            if (!reply.WriteInt32(static_cast<int32_t>(ret))) {
+                TLOGE(WmsLogTag::DMS, "write ret failed!");
+            }
+            break;
+        }
         case DisplayManagerMessage::TRANS_ID_GET_ROUNDED_CORNER: {
             DisplayId displayId = static_cast<DisplayId>(data.ReadUint64());
             int radius = 0;

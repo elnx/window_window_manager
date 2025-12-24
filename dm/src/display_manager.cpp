@@ -143,6 +143,7 @@ public:
     DMError GetBrightnessInfo(DisplayId dispalyId, ScreenBrightnessInfo& brightnessInfo);
     DMError GetSupportsInput(DisplayId displayId, bool& supportsInput);
     DMError SetSupportsInput(DisplayId displayId, bool supportsInput);
+    DMError SetBundleName(DisplayId displayId, std::string bundleName);
     DMError ConvertRelativeCoordinateToGlobal(const RelativePosition& relativePosition, Position& position);
     DMError ConvertGlobalCoordinateToRelative(const Position& globalPosition, RelativePosition& relativePosition);
     DMError ConvertGlobalCoordinateToRelativeWithDisplayId(const Position& globalPosition, DisplayId displayId,
@@ -2832,6 +2833,16 @@ DMError DisplayManager::SetSupportsInput(DisplayId displayId, bool supportsInput
 DMError DisplayManager::Impl::SetSupportsInput(DisplayId displayId, bool supportsInput)
 {
     return SingletonContainer::Get<DisplayManagerAdapter>().SetSupportsInput(displayId, supportsInput);
+}
+
+DMError DisplayManager::SetBundleName(DisplayId displayId, std::string bundleName)
+{
+    return pImpl_->SetBundleName(displayId, bundleName);
+}
+
+DMError DisplayManager::Impl::SetBundleName(DisplayId displayId, std::string bundleName)
+{
+    return SingletonContainer::Get<DisplayManagerAdapter>().SetBundleName(displayId, bundleName);
 }
 
 DMError DisplayManager::ConvertRelativeCoordinateToGlobal(const RelativePosition& relativePosition, Position& position)
