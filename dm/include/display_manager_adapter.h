@@ -129,6 +129,7 @@ public:
     virtual DMError SetSupportsInput(DisplayId displayId, bool supportsInput);
     virtual DMError GetRoundedCorner(std::vector<RoundedCorner>& roundedCorner, DisplayId displayId,
         int32_t width, int32_t height);
+    virtual DMError GetBundleName(DisplayId displayId, std::string& bundleName);
     
 private:
     static inline SingletonDelegator<DisplayManagerAdapter> delegator;

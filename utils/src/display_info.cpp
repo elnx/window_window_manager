@@ -46,8 +46,7 @@ bool DisplayInfo::Marshalling(Parcel &parcel) const
         parcel.WriteInt32(x_) && parcel.WriteInt32(y_) &&
         parcel.WriteUint32(static_cast<uint32_t>(displaySourceMode_)) &&
         parcel.WriteUInt32Vector(supportedRefreshRate_) &&
-        parcel.WriteBool(supportsFocus_) &&
-        parcel.WriteBool(supportsInput_);
+        parcel.WriteBool(supportsFocus_) && parcel.WriteBool(supportsInput_);
 }
 
 DisplayInfo *DisplayInfo::Unmarshalling(Parcel &parcel)
