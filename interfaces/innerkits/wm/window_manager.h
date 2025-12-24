@@ -1535,8 +1535,8 @@ private:
         const sptr<IWindowInfoChangedListener>& listener);
     WMError RegisterVisibilityStateChangedListener(const sptr<IWindowInfoChangedListener>& listener);
     WMError UnregisterVisibilityStateChangedListener(const sptr<IWindowInfoChangedListener>& listener);
-    WMError RegisterDisplayIdChangedListener(const sptr<IWindowInfoChangedListener>& listener);
-    WMError UnregisterDisplayIdChangedListener(const sptr<IWindowInfoChangedListener>& listener);
+    WMError RegisterPropertyListener(WindowInfoKey key, const sptr<IWindowInfoChangedListener>& listener);
+    WMError UnregisterDisplayIdChangedListener(WindowInfoKey key, const sptr<IWindowInfoChangedListener>& listener);
     WMError RegisterRectChangedListener(const sptr<IWindowInfoChangedListener>& listener);
     WMError UnregisterRectChangedListener(const sptr<IWindowInfoChangedListener>& listener);
     WMError RegisterGlobalRectChangedListener(const sptr<IWindowInfoChangedListener>& listener);

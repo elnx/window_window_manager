@@ -1021,9 +1021,7 @@ WMError WindowManager::RegisterPropertyListener(WindowInfoKey key, const sptr<IW
     return ret;
 }
 
-template<typename ListenerVec>
-WMError WindowManager::UnregisterPropertyListener(WindowInfoKey key, ListenerVec& listenerVec,
-    const sptr<IWindowInfoChangedListener>& listener)
+WMError WindowManager::UnregisterPropertyListener(WindowInfoKey key, const sptr<IWindowInfoChangedListener>& listener)
 {
     if (listener == nullptr) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Key: %{public}d, listener is null", static_cast<int32_t>(key));
