@@ -53,14 +53,6 @@ constexpr uint32_t TOUCH_HOT_AREA_MAX_NUM = 50;
 constexpr float MASKING_SURFACE_NODE_Z_ORDER = 9999;
 }
 
-const std::map<DragType, uint32_t> STYLEID_MAP = {
-    {DragType::DRAG_UNDEFINED, MMI::MOUSE_ICON::DEFAULT},
-    {DragType::DRAG_BOTTOM_OR_TOP, MMI::MOUSE_ICON::NORTH_SOUTH},
-    {DragType::DRAG_LEFT_OR_RIGHT, MMI::MOUSE_ICON::WEST_EAST},
-    {DragType::DRAG_LEFT_TOP_CORNER, MMI::MOUSE_ICON::NORTH_WEST_SOUTH_EAST},
-    {DragType::DRAG_RIGHT_TOP_CORNER, MMI::MOUSE_ICON::NORTH_EAST_SOUTH_WEST}
-};
-
 uint32_t WindowController::GenWindowId()
 {
     return ++windowId_;

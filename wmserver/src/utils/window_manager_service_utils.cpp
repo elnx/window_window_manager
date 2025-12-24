@@ -18,13 +18,6 @@
 namespace OHOS {
 namespace Rosen {
 
-const std::map<Orientation, DisplayOrientation> WINDOW_TO_DISPLAY_ORIENTATION_MAP {
-    {Orientation::VERTICAL,            DisplayOrientation::PORTRAIT   },
-    {Orientation::HORIZONTAL,          DisplayOrientation::LANDSCAPE   },
-    {Orientation::REVERSE_VERTICAL,    DisplayOrientation::PORTRAIT_INVERTED   },
-    {Orientation::REVERSE_HORIZONTAL,  DisplayOrientation::LANDSCAPE_INVERTED   },
-};
-
 bool WmsUtils::IsFixedOrientation(Orientation orientation, WindowMode mode, uint32_t flags)
 {
     if (!FIX_ORIENTATION_ENABLE) {
