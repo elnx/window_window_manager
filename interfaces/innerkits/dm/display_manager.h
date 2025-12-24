@@ -1025,6 +1025,15 @@ public:
      */
     DMError SetSupportsInput(DisplayId displayId, bool supportsInput);
 
+    /**
+     * @brief Set bundleName of display
+     *
+     * @param DisplayId displayId.
+     * @param std::string bundleName.
+     * @return DM_OK means the set operation succeeds.
+     */
+    DMError SetBundleName(DisplayId displayId, std::string bundleName);
+
 private:
     DisplayManager();
     ~DisplayManager();
