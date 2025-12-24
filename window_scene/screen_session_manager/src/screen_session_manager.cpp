@@ -4101,6 +4101,18 @@ DMError ScreenSessionManager::SetSupportsInput(DisplayId displayId, bool support
     return DMError::DM_OK;
 }
 
+DMError ScreenSessionManager::GetBundleName(DisplayId displayId, std::string& bundleName)
+{
+    TLOGI(WmsLogTag::DMS, "start");
+    sptr<ScreenSession> screenSession = GetScreenSession(displayId);
+    if (screenSession == nullptr) {
+        TLOGE(WmsLogTag::DMS, "GetScreenSession failed");
+        return DMError::DM_ERROR_ILLEGAL_PARAM;
+    }
+    bundleName = screenSession->GetBundleName();
+    return DMError::DM_OK;
+}
+
 static std::vector<int> GetDeviceRadiusFormConfig(float dpi)
 {
     std::vector<int> result;
