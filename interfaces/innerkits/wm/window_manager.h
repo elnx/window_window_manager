@@ -1536,15 +1536,9 @@ private:
     WMError RegisterVisibilityStateChangedListener(const sptr<IWindowInfoChangedListener>& listener);
     WMError UnregisterVisibilityStateChangedListener(const sptr<IWindowInfoChangedListener>& listener);
     WMError RegisterPropertyListener(WindowInfoKey key, const sptr<IWindowInfoChangedListener>& listener);
-    WMError UnregisterDisplayIdChangedListener(WindowInfoKey key, const sptr<IWindowInfoChangedListener>& listener);
-    WMError RegisterRectChangedListener(const sptr<IWindowInfoChangedListener>& listener);
-    WMError UnregisterRectChangedListener(const sptr<IWindowInfoChangedListener>& listener);
+    WMError UnregisterPropertyListener(WindowInfoKey key, const sptr<IWindowInfoChangedListener>& listener);
     WMError RegisterGlobalRectChangedListener(const sptr<IWindowInfoChangedListener>& listener);
     WMError UnregisterGlobalRectChangedListener(const sptr<IWindowInfoChangedListener>& listener);
-    WMError RegisterWindowModeChangedListenerForPropertyChange(const sptr<IWindowInfoChangedListener>& listener);
-    WMError UnregisterWindowModeChangedListenerForPropertyChange(const sptr<IWindowInfoChangedListener>& listener);
-    WMError RegisterFloatingScaleChangedListener(const sptr<IWindowInfoChangedListener>& listener);
-    WMError UnregisterFloatingScaleChangedListener(const sptr<IWindowInfoChangedListener>& listener);
     WMError RegisterMidSceneChangedListener(const sptr<IWindowInfoChangedListener>& listener);
     WMError UnregisterMidSceneChangedListener(const sptr<IWindowInfoChangedListener>& listener);
     void SetIsModuleHookOffToSet(const std::string& moduleName);

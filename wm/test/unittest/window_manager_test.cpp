@@ -2074,67 +2074,6 @@ HWTEST_F(WindowManagerTest, UnregisterVisibilityStateChangedListener, Function |
 }
 
 /**
- * @tc.name: RegisterDisplayIdChangedListener
- * @tc.desc: check RegisterDisplayIdChangedListener
- * @tc.type: FUNC
- */
-HWTEST_F(WindowManagerTest, RegisterDisplayIdChangedListener, Function | SmallTest | Level2)
-{
-    WMError ret;
-    sptr<IWindowInfoChangedListener> listener = nullptr;
-
-    // branch 1
-    ret = instance_->RegisterDisplayIdChangedListener(listener);
-    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
-
-    // branch 2: use ActiveFaultAgentReregister and return ok.
-    listener = sptr<MockWindowInfoChangedListener>::MakeSptr();
-    windowAdapter->isProxyValid_ = true; // skip InitSSMProxy
-    windowAdapter->windowManagerServiceProxy_ = nullptr;
-    ret = instance_->RegisterDisplayIdChangedListener(listener);
-    EXPECT_EQ(WMError::WM_OK, ret);
-
-    // branch 3: use mock and return ok
-    ret = mockInstance_->RegisterDisplayIdChangedListener(listener);
-    EXPECT_EQ(WMError::WM_OK, ret);
-}
-
-/**
- * @tc.name: UnregisterDisplayIdChangedListener01
- * @tc.desc: check UnregisterDisplayIdChangedListener
- * @tc.type: FUNC
- */
-HWTEST_F(WindowManagerTest, UnregisterDisplayIdChangedListener01, Function | SmallTest | Level2)
-{
-    ASSERT_NE(nullptr, instance_);
-    auto oldWindowManagerAgent = instance_->pImpl_->WindowDisplayIdChangeListenerAgent_;
-    auto oldListeners = instance_->pImpl_->windowDisplayIdChangeListeners_;
-    instance_->pImpl_->WindowDisplayIdChangeListenerAgent_ = sptr<WindowManagerAgent>::MakeSptr();
-    instance_->pImpl_->windowDisplayIdChangeListeners_.clear();
-
-    // check nullpter
-    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, instance_->UnregisterDisplayIdChangedListener(nullptr));
-
-    sptr<TestWindowDisplayIdChangeListener> listener1 = sptr<TestWindowDisplayIdChangeListener>::MakeSptr();
-    sptr<TestWindowDisplayIdChangeListener> listener2 = sptr<TestWindowDisplayIdChangeListener>::MakeSptr();
-    instance_->UnregisterDisplayIdChangedListener(listener1);
-
-    instance_->RegisterVisibilityStateChangedListener(listener1);
-    instance_->RegisterVisibilityStateChangedListener(listener2);
-
-    EXPECT_EQ(WMError::WM_OK, instance_->UnregisterDisplayIdChangedListener(listener1));
-    EXPECT_EQ(WMError::WM_OK, instance_->UnregisterDisplayIdChangedListener(listener2));
-    EXPECT_EQ(0, instance_->pImpl_->windowDisplayIdChangeListeners_.size());
-
-    instance_->pImpl_->windowDisplayIdChangeListeners_.emplace_back(listener1);
-    EXPECT_EQ(WMError::WM_OK, instance_->UnregisterDisplayIdChangedListener(listener1));
-    EXPECT_EQ(0, instance_->pImpl_->windowDisplayIdChangeListeners_.size());
-
-    instance_->pImpl_->WindowDisplayIdChangeListenerAgent_ = oldWindowManagerAgent;
-    instance_->pImpl_->windowDisplayIdChangeListeners_ = oldListeners;
-}
-
-/**
  * @tc.name: RegisterWindowSystemBarPropertyChangedListener
  * @tc.desc: check RegisterWindowSystemBarPropertyChangedListener
  * @tc.type: FUNC
@@ -2215,62 +2154,6 @@ HWTEST_F(WindowManagerTest, NotifyWindowSystemBarPropertyChange, TestSize.Level1
         WindowType::WINDOW_TYPE_STATUS_BAR, systemBarProperty);
     EXPECT_EQ(1, listener->count_);
     windowManager.pImpl_->windowSystemBarPropertyChangedListeners_ = oldListeners;
-}
-
-/**
- * @tc.name: RegisterFloatingScaleChangedListener
- * @tc.desc: check RegisterFloatingScaleChangedListener
- * @tc.type: FUNC
- */
-HWTEST_F(WindowManagerTest, RegisterFloatingScaleChangedListener, Function | SmallTest | Level2)
-{
-    WMError ret;
-    sptr<IWindowInfoChangedListener> listener = nullptr;
-
-    // branch 1
-    ret = instance_->RegisterFloatingScaleChangedListener(listener);
-    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
-
-    // branch 2: enter ActiveFaultAgentReregister and return ok
-    listener = sptr<MockWindowInfoChangedListener>::MakeSptr();
-    windowAdapter->isProxyValid_ = true; // skip iniSSMProxy
-    windowAdapter->windowManagerServiceProxy_ = nullptr;
-    ret = instance_->RegisterFloatingScaleChangedListener(listener);
-    EXPECT_EQ(WMError::WM_OK, ret);
-
-    // branch 3: use mock and return ok.
-    ret = mockInstance_->RegisterFloatingScaleChangedListener(listener);
-    EXPECT_EQ(WMError::WM_OK, ret);
-}
-
-/**
- * @tc.name: UnregisterFloatingScaleChangedListener
- * @tc.desc: check UnregisterFloatingScaleChangedListener
- * @tc.type: FUNC
- */
-HWTEST_F(WindowManagerTest, UnregisterFloatingScaleChangedListener, Function | SmallTest | Level2)
-{
-    WMError ret;
-    sptr<IWindowInfoChangedListener> listener = nullptr;
-
-    // branch 1
-    ret = instance_->UnregisterFloatingScaleChangedListener(listener);
-    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
-
-    // branch 2: return failed
-    listener = sptr<MockWindowInfoChangedListener>::MakeSptr();
-    instance_->pImpl_->floatingScaleChangeListeners_.clear();
-    instance_->pImpl_->windowPropertyChangeAgent_ = sptr<WindowManagerAgent>::MakeSptr();
-    windowAdapter->isProxyValid_ = true;
-    windowAdapter->windowManagerServiceProxy_ = nullptr;
-    ret = instance_->UnregisterFloatingScaleChangedListener(listener);
-    EXPECT_NE(WMError::WM_OK, ret);
-
-    // branch 3: use mock and return ok
-    mockInstance_->pImpl_->floatingScaleChangeListeners_.clear();
-    mockInstance_->pImpl_->windowPropertyChangeAgent_ = sptr<WindowManagerAgent>::MakeSptr();
-    ret = mockInstance_->UnregisterFloatingScaleChangedListener(listener);
-    EXPECT_EQ(WMError::WM_OK, ret);
 }
 
 /**
@@ -2398,60 +2281,6 @@ HWTEST_F(WindowManagerTest, NotifyMidSceneStatusChange01, TestSize.Level1)
 }
 
 /**
- * @tc.name: RegisterWindowModeChangedListenerForPropertyChange
- * @tc.desc: check RegisterWindowModeChangedListenerForPropertyChange
- * @tc.type: FUNC
- */
-HWTEST_F(WindowManagerTest, RegisterWindowModeChangedListenerForPropertyChange, Function | SmallTest | Level2)
-{
-    WMError ret;
-    sptr<IWindowInfoChangedListener> listener = nullptr;
-
-    // branch 1
-    ret = instance_->RegisterWindowModeChangedListenerForPropertyChange(listener);
-    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
-
-    // branch 2: enter ActiveFaultAgentReregister and return ok
-    listener = sptr<MockWindowInfoChangedListener>::MakeSptr();
-    windowAdapter->isProxyValid_ = true; // skip iniSSMProxy
-    windowAdapter->windowManagerServiceProxy_ = nullptr;
-    ret = instance_->RegisterWindowModeChangedListenerForPropertyChange(listener);
-    EXPECT_EQ(WMError::WM_OK, ret);
-
-    // branch 3: use mock and return ok.
-    ret = mockInstance_->RegisterWindowModeChangedListenerForPropertyChange(listener);
-    EXPECT_EQ(WMError::WM_OK, ret);
-}
-
-/**
- * @tc.name: UnregisterWindowModeChangedListenerForPropertyChange
- * @tc.desc: check UnregisterWindowModeChangedListenerForPropertyChange
- * @tc.type: FUNC
- */
-HWTEST_F(WindowManagerTest, UnregisterWindowModeChangedListenerForPropertyChange, Function | SmallTest | Level2)
-{
-    WMError ret;
-    sptr<IWindowInfoChangedListener> listener = nullptr;
-
-    // branch 1
-    ret = instance_->UnregisterFloatingScaleChangedListener(listener);
-    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
-
-    // branch 2: return failed
-    listener = sptr<MockWindowInfoChangedListener>::MakeSptr();
-    instance_->pImpl_->windowPropertyChangeAgent_ = sptr<WindowManagerAgent>::MakeSptr();
-    windowAdapter->isProxyValid_ = true;
-    windowAdapter->windowManagerServiceProxy_ = nullptr;
-    ret = instance_->UnregisterWindowModeChangedListenerForPropertyChange(listener);
-    EXPECT_NE(WMError::WM_OK, ret);
-
-    // branch 3: use mock and return ok
-    mockInstance_->pImpl_->windowPropertyChangeAgent_ = sptr<WindowManagerAgent>::MakeSptr();
-    ret = mockInstance_->UnregisterFloatingScaleChangedListener(listener);
-    EXPECT_EQ(WMError::WM_OK, ret);
-}
-
-/**
  * @tc.name: NotifyWindowModeChangeForPropertyChange
  * @tc.desc: check NotifyWindowModeChangeForPropertyChange
  * @tc.type: FUNC
@@ -2517,60 +2346,6 @@ HWTEST_F(WindowManagerTest, NotifyDisplayIdChange, TestSize.Level1)
     listener->SetInterestWindowIds({ 9 });
     windowManager.pImpl_->NotifyDisplayIdChange(windowInfoList);
     EXPECT_EQ(listener->count_, 1);
-}
-
-/**
- * @tc.name: RegisterRectChangedListener
- * @tc.desc: check RegisterRectChangedListener
- * @tc.type: FUNC
- */
-HWTEST_F(WindowManagerTest, RegisterRectChangedListener, Function | SmallTest | Level2)
-{
-    WMError ret;
-    sptr<IWindowInfoChangedListener> listener = nullptr;
-
-    // branch 1
-    ret = instance_->RegisterRectChangedListener(listener);
-    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
-
-    // branch 2: return ok
-    listener = sptr<MockWindowInfoChangedListener>::MakeSptr();
-    windowAdapter->isProxyValid_ = true; // skip iniSSMProxy
-    windowAdapter->windowManagerServiceProxy_ = nullptr;
-    ret = instance_->RegisterRectChangedListener(listener);
-    EXPECT_EQ(WMError::WM_OK, ret);
-
-    // branch 3: use mock and return ok.
-    ret = mockInstance_->RegisterRectChangedListener(listener);
-    EXPECT_EQ(WMError::WM_OK, ret);
-}
-
-/**
- * @tc.name: UnregisterRectChangedListener
- * @tc.desc: check UnregisterRectChangedListener
- * @tc.type: FUNC
- */
-HWTEST_F(WindowManagerTest, UnregisterRectChangedListener, Function | SmallTest | Level2)
-{
-    WMError ret;
-    sptr<IWindowInfoChangedListener> listener = nullptr;
-
-    // branch 1
-    ret = instance_->UnregisterRectChangedListener(listener);
-    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
-
-    // branch 2: return failed
-    listener = sptr<MockWindowInfoChangedListener>::MakeSptr();
-    instance_->pImpl_->windowPropertyChangeAgent_ = sptr<WindowManagerAgent>::MakeSptr();
-    windowAdapter->isProxyValid_ = true;
-    windowAdapter->windowManagerServiceProxy_ = nullptr;
-    ret = instance_->UnregisterRectChangedListener(listener);
-    EXPECT_NE(WMError::WM_OK, ret);
-
-    // branch 3: use mock and return ok
-    mockInstance_->pImpl_->windowPropertyChangeAgent_ = sptr<WindowManagerAgent>::MakeSptr();
-    ret = mockInstance_->UnregisterRectChangedListener(listener);
-    EXPECT_EQ(WMError::WM_OK, ret);
 }
 
 /**
