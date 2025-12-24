@@ -4712,7 +4712,7 @@ WMError WindowImpl::SetBackdropBlur(float radius)
     }
     radius = ConvertRadiusToSigma(radius);
     WLOGFI("[Client] Window %{public}s set backdrop blur radius after conversion %{public}f", name_.c_str(), radius);
-    surfaceNode_->SetBackgroundFilter(RSFilter::CreateBlurFilter(radius, radius));
+    surfaceNode_->SetBackgroundNGFilter(RSNGFilterBase::CreateNGBlurFilter(radius, radius));
     RSTransactionAdapter::FlushImplicitTransaction(surfaceNode_);
     return WMError::WM_OK;
 }
@@ -4729,7 +4729,7 @@ WMError WindowImpl::SetBackdropBlurStyle(WindowBlurStyle blurStyle)
     }
 
     if (blurStyle == WindowBlurStyle::WINDOW_BLUR_OFF) {
-        surfaceNode_->SetBackgroundFilter(nullptr);
+        surfaceNode_->SetBackgroundNGFilter(nullptr);
     } else {
         auto display = SingletonContainer::IsDestroyed() ? nullptr :
             SingletonContainer::Get<DisplayManager>().GetDisplayById(property_->GetDisplayId());
@@ -4738,7 +4738,7 @@ WMError WindowImpl::SetBackdropBlurStyle(WindowBlurStyle blurStyle)
                 property_->GetWindowId());
             return WMError::WM_ERROR_INVALID_PARAM;
         }
-        surfaceNode_->SetBackgroundFilter(RSFilter::CreateMaterialFilter(static_cast<int>(blurStyle),
+        surfaceNode_->SetBackgroundNGFilter(RSNGFilterBase::CreateNGMaterialFilter(static_cast<int>(blurStyle),
                                                                          display->GetVirtualPixelRatio()));
     }
     RSTransactionAdapter::FlushImplicitTransaction(surfaceNode_);
