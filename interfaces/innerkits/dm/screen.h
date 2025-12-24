@@ -42,6 +42,7 @@ struct VirtualScreenOption {
     VirtualScreenFlag virtualScreenFlag_ {VirtualScreenFlag::DEFAULT};
     bool supportsFocus_ {true};
     bool supportsInput_ {true};
+    std::string bundleName_;
 };
 
 class Screen : public RefBase {
