@@ -3400,6 +3400,118 @@ HWTEST_F(ScreenSessionManagerTest, RemoveVirtualScreenWhiteList03, TestSize.Leve
     EXPECT_EQ(removeResult, DMError::DM_ERROR_INVALID_PARAM);
     ssm_->DestroyVirtualScreen(virtualScreenId);
 }
+
+/*
+ * @tc.name: GetDisplaySnapshotWithOption01
+ * @tc.desc: ScreenSessionManager screen shot with option
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, GetDisplaySnapshotWithOption01, TestSize.Level1)
+{
+    CaptureOption captureOption = {
+        .displayId_ = DEFAULT_DISPLAY,
+        .isNeedNotify_ = false,
+        .isNeedPointer_ = false,
+        .isCaptureFullOfScreen_ = false,
+        .surfaceNodeList_ = {},
+        .scaleX_ = 1.0f,
+        .scaleY_ = 1.0f,
+        .rect = { 0, 0, 100, 100 }
+    };
+    DmErrorCode* errorCode = nullptr;
+
+    MockAccesstokenKit::MockIsSACalling(true);
+    MockAccesstokenKit::MockIsSystemApp(true);
+    if(!FoldScreenStateInternel::IsSuperFoldDisplayDevice()){
+        GTEST_SKIP();
+    }
+    std::shared_ptr<Media::PixelMap> result = ssm_->GetDisplaySnapshotWithOption(captureOption, errorCode);
+    EXPECT_EQ(result, nullptr);
+}
+
+/*
+ * @tc.name: GetDisplaySnapshotWithOption02
+ * @tc.desc: ScreenSessionManager screen shot with option
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, GetDisplaySnapshotWithOption02, TestSize.Level1)
+{
+    CaptureOption captureOption = {
+        .displayId_ = DEFAULT_DISPLAY,
+        .isNeedNotify_ = false,
+        .isNeedPointer_ = false,
+        .isCaptureFullOfScreen_ = false,
+        .surfaceNodeList_ = {},
+        .scaleX_ = 1.0f,
+        .scaleY_ = 1.0f,
+        .rect = { 0, 0, 0, 100 }
+    };
+    DmErrorCode* errorCode = nullptr;
+
+    MockAccesstokenKit::MockIsSACalling(true);
+    MockAccesstokenKit::MockIsSystemApp(true);
+    if(!FoldScreenStateInternel::IsSuperFoldDisplayDevice()){
+        GTEST_SKIP();
+    }
+    std::shared_ptr<Media::PixelMap> result = ssm_->GetDisplaySnapshotWithOption(captureOption, errorCode);
+    EXPECT_EQ(result, nullptr);
+}
+
+/*
+ * @tc.name: GetDisplaySnapshotWithOption03
+ * @tc.desc: ScreenSessionManager screen shot with option
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, GetDisplaySnapshotWithOption03, TestSize.Level1)
+{
+    CaptureOption captureOption = {
+        .displayId_ = DEFAULT_DISPLAY,
+        .isNeedNotify_ = false,
+        .isNeedPointer_ = false,
+        .isCaptureFullOfScreen_ = false,
+        .surfaceNodeList_ = {},
+        .scaleX_ = 1.0f,
+        .scaleY_ = 1.0f,
+        .rect = { 0, 0, 100, 0 }
+    };
+    DmErrorCode* errorCode = nullptr;
+
+    MockAccesstokenKit::MockIsSACalling(true);
+    MockAccesstokenKit::MockIsSystemApp(true);
+    if(!FoldScreenStateInternel::IsSuperFoldDisplayDevice()){
+        GTEST_SKIP();
+    }
+    std::shared_ptr<Media::PixelMap> result = ssm_->GetDisplaySnapshotWithOption(captureOption, errorCode);
+    EXPECT_EQ(result, nullptr);
+}
+
+/*
+ * @tc.name: GetDisplaySnapshotWithOption04
+ * @tc.desc: ScreenSessionManager screen shot with option
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, GetDisplaySnapshotWithOption04, TestSize.Level1)
+{
+    CaptureOption captureOption = {
+        .displayId_ = DEFAULT_DISPLAY,
+        .isNeedNotify_ = false,
+        .isNeedPointer_ = false,
+        .isCaptureFullOfScreen_ = false,
+        .surfaceNodeList_ = {},
+        .scaleX_ = 1.0f,
+        .scaleY_ = 1.0f,
+        .rect = { 0, 0, 0, 0 }
+    };
+    DmErrorCode* errorCode = nullptr;
+
+    MockAccesstokenKit::MockIsSACalling(true);
+    MockAccesstokenKit::MockIsSystemApp(true);
+    if(!FoldScreenStateInternel::IsSuperFoldDisplayDevice()){
+        GTEST_SKIP();
+    }
+    std::shared_ptr<Media::PixelMap> result = ssm_->GetDisplaySnapshotWithOption(captureOption, errorCode);
+    EXPECT_EQ(result, nullptr);
+}
 }
 }
 }
