@@ -2699,7 +2699,10 @@ std::shared_ptr<Media::PixelMap> DisplayManager::GetScreenshotWithOption(const C
         return nullptr;
     }
     if (CheckUseGpuScreenshotWithOption(rect, size)) {
-        return GetScreenshotWithOptionUseGpu(captureOption, rect, size, rotation, errorCode);
+        if(GetScreenshotWithOptionUseGpu(captureOption, rect, size, rotation, errorCode) !== nullptr){
+            retrun GetScreenshotWithOptionUseGpu(captureOption, rect, size, rotation, errorCode);
+        }
+        TLOGI(WmsLogTag::DMS, "set snapshot with option by gpu failed, try to use cpu!");
     }
     std::shared_ptr<Media::PixelMap> screenShot = GetScreenshotWithOption(captureOption, errorCode);
     if (screenShot == nullptr) {
@@ -2743,11 +2746,7 @@ std::shared_ptr<Media::PixelMap> DisplayManager::GetScreenshotWithOptionUseGpu(c
         captureOptionTmp.scaleX_ = static_cast<float>(size.width) / static_cast<float>(rect.width);
         captureOptionTmp.scaleY_ = static_cast<float>(size.height) / static_cast<float>(rect.height);
     }
-    std::shared_ptr<Media::PixelMap> screenShot = GetScreenshotWithOption(captureOptionTmp, errorCode);
-    if (screenShot == nullptr) {
-        TLOGE(WmsLogTag::DMS, "set snapshot with option failed!");
-    }
-    return screenShot;
+    return GetScreenshotWithOption(captureOptionTmp, errorCode);
 }
 
 std::vector<std::shared_ptr<Media::PixelMap>> DisplayManager::GetScreenHDRshotWithOption(
