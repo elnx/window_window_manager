@@ -96,7 +96,17 @@ private:
     bool IsDeveloperModeCommand();
     void ShowCurrentLcdStatus(ScreenId screenId);
 private:
-    extern const std::map<FoldStatus, std::string> statusMap_;
+    const std::map<FoldStatus, std::string> statusMap_ = {
+        {FoldStatus::EXPAND, "EXPAND"},
+        {FoldStatus::FOLDED, "FOLDED"},
+        {FoldStatus::HALF_FOLD, "HALF_FOLD"},
+        {FoldStatus::FOLD_STATE_EXPAND_WITH_SECOND_EXPAND, "FOLD_STATE_EXPAND_WITH_SECOND_EXPAND"},
+        {FoldStatus::FOLD_STATE_EXPAND_WITH_SECOND_HALF_FOLDED, "FOLD_STATE_EXPAND_WITH_SECOND_HALF_FOLDED"},
+        {FoldStatus::FOLD_STATE_FOLDED_WITH_SECOND_EXPAND, "FOLD_STATE_FOLDED_WITH_SECOND_EXPAND"},
+        {FoldStatus::FOLD_STATE_FOLDED_WITH_SECOND_HALF_FOLDED, "FOLD_STATE_FOLDED_WITH_SECOND_HALF_FOLDED"},
+        {FoldStatus::FOLD_STATE_HALF_FOLDED_WITH_SECOND_EXPAND, "FOLD_STATE_HALF_FOLDED_WITH_SECOND_EXPAND"},
+        {FoldStatus::FOLD_STATE_HALF_FOLDED_WITH_SECOND_HALF_FOLDED, "FOLD_STATE_HALF_FOLDED_WITH_SECOND_HALF_FOLDED"}
+    };
     int fd_;
     std::vector<std::string> params_;
     std::string dumpInfo_;
