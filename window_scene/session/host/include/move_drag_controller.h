@@ -624,7 +624,6 @@ private:
     NotifyWindowPidChangeCallback pidChangeCallback_;
 
     std::optional<Gravity> preDragGravity_ = std::nullopt;
-    extern const std::map<AreaType, Gravity> GRAVITY_MAP;
 
     /*
      * Cross Display Move Drag
