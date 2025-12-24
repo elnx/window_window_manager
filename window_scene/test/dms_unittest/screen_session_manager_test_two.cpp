@@ -3356,7 +3356,7 @@ HWTEST_F(ScreenSessionManagerTest, AddVirtualScreenWhiteList02, TestSize.Level1)
  */
 HWTEST_F(ScreenSessionManagerTest, AddVirtualScreenWhiteList03, TestSize.Level1)
 {
-    ScreenId virtualScreenId = SCREEN_ID_FULL;
+    ScreenId virtualScreenId = INVALID_SCREEN_ID;
     const std::vector<uint64_t> testMissionIds = {5, 10, 15, 20, 25};
     DMError result = ssm_->AddVirtualScreenWhiteList(virtualScreenId, testMissionIds);
 
@@ -3416,7 +3416,7 @@ HWTEST_F(ScreenSessionManagerTest, RemoveVirtualScreenWhiteList01, TestSize.Leve
 HWTEST_F(ScreenSessionManagerTest, RemoveVirtualScreenWhiteList02, TestSize.Level1)
 {
     const std::vector<uint64_t> removeMissionIds = {5, 15};
-    DMError removeResult = ssm_->RemoveVirtualScreenWhiteList(SCREEN_ID_FULL, removeMissionIds);
+    DMError removeResult = ssm_->RemoveVirtualScreenWhiteList(INVALID_SCREEN_ID, removeMissionIds);
     EXPECT_EQ(removeResult, DMError::DM_ERROR_INVALID_PARAM);
 }
 

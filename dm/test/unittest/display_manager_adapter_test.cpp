@@ -49,6 +49,7 @@ void MyLogCallback(const LogType type, const LogLevel level, const unsigned int 
 {
     g_errLog += msg;
 }
+
 static constexpr DisplayId DEFAULT_DISPLAY = 1ULL;
 static const int32_t PIXELMAP_SIZE = 2;
 static const int32_t SDR_PIXELMAP = 0;
