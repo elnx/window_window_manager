@@ -3708,8 +3708,7 @@ WMError WindowSceneSessionImpl::SetWindowTitle(const std::string& title)
         TLOGE(WmsLogTag::WMS_DECOR, "Session is invalid");
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
-    std::shared_ptr<Ace::UIContent> uiContent = GetUIContentSharedPtr();
-    if (uiContent == nullptr) {
+    if (GetUIContentSharedPtr() == nullptr) {
         TLOGE(WmsLogTag::WMS_DECOR, "uicontent is empty");
         return WMError::WM_ERROR_NULLPTR;
     }
