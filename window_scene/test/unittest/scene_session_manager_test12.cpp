@@ -3384,7 +3384,7 @@ HWTEST_F(SceneSessionManagerTest12, NotifySessionPropertyChangeFromSession, Func
  */
 HWTEST_F(SceneSessionManagerTest12, NotifyWindowPropertyChange, Function | SmallTest | Level2)
 {
-     g_logMsg.clear();
+    g_logMsg.clear();
     LOG_SetCallback(MyLogCallback);
     ScreenId screenId = 0;
     

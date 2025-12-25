@@ -3092,9 +3092,9 @@ HWTEST_F(SceneSessionTest5, SetSkipSelfWhenShowOnVirtualScreen, TestSize.Level1)
     property->SetWindowType(WindowType::WINDOW_TYPE_PIP);
     session->SetSessionProperty(property);
 
-    sptr<SceneSession::SpecificSessionCallback> specificCallBack = 
+    sptr<SceneSession::SpecificSessionCallback> specificCallBack =
         sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    specificCallBack->onSetSkipSelfWhenShowOnVirtualScreen_ = 
+    specificCallBack->onSetSkipSelfWhenShowOnVirtualScreen_ =
         [](uint64_t id, bool isSkip) {};
     session->specificSessionCallback_ = specificCallBack;
     
@@ -3115,20 +3115,20 @@ HWTEST_F(SceneSessionTest5, SetSkipSelfWhenShowOnVirtualScreen, TestSize.Level1)
  */
 HWTEST_F(SceneSessionTest5, SetSkipEventOnCastPlus, TestSize.Level1)
 {
-     SessionInfo info;
+    SessionInfo info;
     info.abilityName_ = "SetSkipEventOnCastPlus";
     info.bundleName_ = "SetSkipEventOnCastPlus";
     sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(session, nullptr);
     
-    sptr<SceneSession::SpecificSessionCallback> specificCallback = 
+    sptr<SceneSession::SpecificSessionCallback> specificCallback =
         sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     specificCallback->onGetSceneSessionVectorByTypeAndDisplayId_ = nullptr;
     session->specificSessionCallback_ = specificCallback;
     session->SetSkipEventOnCastPlus(true);
     usleep(10000);
 
-    specificCallback->onSetSkipEventOnCastPlus_ = 
+    specificCallback->onSetSkipEventOnCastPlus_ =
         [](uint32_t persistentId, bool isSkip) {};
     session->specificSessionCallback_ = specificCallback;
     session->SetSkipEventOnCastPlus(false);
