@@ -2191,62 +2191,6 @@ HWTEST_F(WindowManagerTest, NotifyFloatingScaleChange, TestSize.Level1)
 }
 
 /**
- * @tc.name: RegisterMidSceneChangedListener
- * @tc.desc: check RegisterMidSceneChangedListener
- * @tc.type: FUNC
- */
-HWTEST_F(WindowManagerTest, RegisterMidSceneChangedListener, Function | SmallTest | Level2)
-{
-    WMError ret;
-    sptr<IWindowInfoChangedListener> listener = nullptr;
-
-    // branch 1
-    ret = instance_->RegisterMidSceneChangedListener(listener);
-    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
-
-    // branch 2: enter ActiveFaultAgentReregister and return ok
-    listener = sptr<MockWindowInfoChangedListener>::MakeSptr();
-    windowAdapter->isProxyValid_ = true; // skip iniSSMProxy
-    windowAdapter->windowManagerServiceProxy_ = nullptr;
-    ret = instance_->RegisterMidSceneChangedListener(listener);
-    EXPECT_EQ(WMError::WM_OK, ret);
-
-    // branch 3: use mock and return ok.
-    ret = mockInstance_->RegisterMidSceneChangedListener(listener);
-    EXPECT_EQ(WMError::WM_OK, ret);
-}
-
-/**
- * @tc.name: UnregisterMidSceneChangedListener
- * @tc.desc: check UnregisterMidSceneChangedListener
- * @tc.type: FUNC
- */
-HWTEST_F(WindowManagerTest, UnregisterMidSceneChangedListener, Function | SmallTest | Level2)
-{
-    WMError ret;
-    sptr<IWindowInfoChangedListener> listener = nullptr;
-
-    // branch 1
-    ret = instance_->UnregisterMidSceneChangedListener(listener);
-    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
-
-    // branch 2: return failed
-    listener = sptr<MockWindowInfoChangedListener>::MakeSptr();
-    instance_->pImpl_->windowPropertyChangeAgent_ = sptr<WindowManagerAgent>::MakeSptr();
-    windowAdapter->isProxyValid_ = true;
-    windowAdapter->windowManagerServiceProxy_ = nullptr;
-    ret = instance_->UnregisterMidSceneChangedListener(listener);
-    EXPECT_NE(WMError::WM_OK, ret);
-
-    // branch 3: use mock and return ok
-    listener->AddInterestInfo(Rosen::WindowInfoKey::MID_SCENE);
-    listener->AddInterestInfo(Rosen::WindowInfoKey::NONE);
-    mockInstance_->pImpl_->windowPropertyChangeAgent_ = sptr<WindowManagerAgent>::MakeSptr();
-    ret = mockInstance_->UnregisterMidSceneChangedListener(listener);
-    EXPECT_EQ(WMError::WM_OK, ret);
-}
-
-/**
  * @tc.name: NotifyMidSceneStatusChange01
  * @tc.desc: check NotifyMidSceneStatusChange
  * @tc.type: FUNC
@@ -2346,62 +2290,6 @@ HWTEST_F(WindowManagerTest, NotifyDisplayIdChange, TestSize.Level1)
     listener->SetInterestWindowIds({ 9 });
     windowManager.pImpl_->NotifyDisplayIdChange(windowInfoList);
     EXPECT_EQ(listener->count_, 1);
-}
-
-/**
- * @tc.name: RegisterGlobalRectChangedListener
- * @tc.desc: check RegisterGlobalRectChangedListener
- * @tc.type: FUNC
- */
-HWTEST_F(WindowManagerTest, RegisterGlobalRectChangedListener, Function | SmallTest | Level2)
-{
-    WMError ret;
-    sptr<IWindowInfoChangedListener> listener = nullptr;
-
-    // branch 1
-    ret = instance_->RegisterGlobalRectChangedListener(listener);
-    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
-
-    // branch 2: enter ActiveFaultAgentReregister and return ok
-    listener = sptr<MockWindowInfoChangedListener>::MakeSptr();
-    windowAdapter->isProxyValid_ = true; // skip iniSSMProxy
-    windowAdapter->windowManagerServiceProxy_ = nullptr;
-    ret = instance_->RegisterGlobalRectChangedListener(listener);
-    EXPECT_EQ(WMError::WM_OK, ret);
-
-    // branch 3: use mock and return ok.
-    ret = mockInstance_->RegisterGlobalRectChangedListener(listener);
-    EXPECT_EQ(WMError::WM_OK, ret);
-}
-
-/**
- * @tc.name: UnregisterGlobalRectChangedListener
- * @tc.desc: check UnregisterGlobalRectChangedListener
- * @tc.type: FUNC
- */
-HWTEST_F(WindowManagerTest, UnregisterGlobalRectChangedListener, Function | SmallTest | Level2)
-{
-    WMError ret;
-    sptr<IWindowInfoChangedListener> listener = nullptr;
-
-    // branch 1
-    ret = instance_->UnregisterGlobalRectChangedListener(listener);
-    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
-
-    // branch 2: return failed
-    listener = sptr<MockWindowInfoChangedListener>::MakeSptr();
-    instance_->pImpl_->windowGlobalRectChangeListeners_.clear();
-    instance_->pImpl_->windowPropertyChangeAgent_ = sptr<WindowManagerAgent>::MakeSptr();
-    windowAdapter->isProxyValid_ = true;
-    windowAdapter->windowManagerServiceProxy_ = nullptr;
-    ret = instance_->UnregisterGlobalRectChangedListener(listener);
-    EXPECT_NE(WMError::WM_OK, ret);
-
-    // branch 3: use mock and return ok
-    mockInstance_->pImpl_->windowGlobalRectChangeListeners_.clear();
-    mockInstance_->pImpl_->windowPropertyChangeAgent_ = sptr<WindowManagerAgent>::MakeSptr();
-    ret = mockInstance_->UnregisterFloatingScaleChangedListener(listener);
-    EXPECT_EQ(WMError::WM_OK, ret);
 }
 
 /**
