@@ -1000,8 +1000,8 @@ WMError WindowManager::RegisterPropertyListener(WindowInfoKey key, const sptr<IW
         interestInfo |= static_cast<uint32_t>(windowInfoKey);
     }
 
-    if (std::find(windowInfoChangeListeners_[key].begin(),
-        windowInfoChangeListeners_[key].end(), listener) != windowInfoChangeListeners_[key].end()) {
+    if (std::find(pImpl_->windowInfoChangeListeners_[key].begin(),
+        pImpl_->windowInfoChangeListeners_[key].end(), listener) != pImpl_->windowInfoChangeListeners_[key].end()) {
         TLOGW(WmsLogTag::WMS_ATTRIBUTE, "Key: %{public}d, listener is already registered.", static_cast<int32_t>(key));
         return WMError::WM_OK;
     }
@@ -1017,7 +1017,7 @@ WMError WindowManager::RegisterPropertyListener(WindowInfoKey key, const sptr<IW
             return ret;
         }
     }
-    windowInfoChangeListeners_[key].emplace_back(listener);
+    pImpl_->windowInfoChangeListeners_[key].emplace_back(listener);
     return ret;
 }
 
@@ -1028,12 +1028,12 @@ WMError WindowManager::UnregisterPropertyListener(WindowInfoKey key, const sptr<
         return WMError::WM_ERROR_NULLPTR;
     }
     std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-    if (windowInfoChangeListeners_.find(key) == windowInfoChangeListeners_.end()) {
+    if (pImpl_->windowInfoChangeListeners_.find(key) == pImpl_->windowInfoChangeListeners_.end()) {
         TLOGW(WmsLogTag::WMS_ATTRIBUTE, "Key: %{public}d, listener is not registered", static_cast<int32_t>(key));
         return WMError::WM_OK;
     }
-    windowInfoChangeListeners_[key].erase(std::remove(windowInfoChangeListeners_[key].begin(),
-        windowInfoChangeListeners_[key].end(), listener), windowInfoChangeListeners_[key].end());
+    pImpl_->windowInfoChangeListeners_[key].erase(std::remove(pImpl_->windowInfoChangeListeners_[key].begin(),
+        pImpl_->windowInfoChangeListeners_[key].end(), listener), pImpl_->windowInfoChangeListeners_[key].end());
 
     uint32_t interestInfo = 0;
     for (auto windowInfoKey : listener->GetInterestInfo()) {
@@ -1046,8 +1046,8 @@ WMError WindowManager::UnregisterPropertyListener(WindowInfoKey key, const sptr<
     }
 
     WMError ret = WMError::WM_OK;
-    if (windowInfoChangeListeners_[key].empty()) {
-        windowInfoChangeListeners_.erase(key);
+    if (pImpl_->windowInfoChangeListeners_[key].empty()) {
+        pImpl_->windowInfoChangeListeners_.erase(key);
         if (pImpl_->windowPropertyChangeAgent_ != nullptr) {
             ret = WindowAdapter::GetInstance(userId_).UnregisterWindowPropertyChangeAgent(
                 key, interestInfo, pImpl_->windowPropertyChangeAgent_);
@@ -1055,157 +1055,6 @@ WMError WindowManager::UnregisterPropertyListener(WindowInfoKey key, const sptr<
                 TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Key: %{public}d, unregiste failed!", static_cast<int32_t>(key));
                 pImpl_->windowPropertyChangeAgent_ = nullptr;
             }
-        }
-    }
-    return ret;
-}
-
-WMError WindowManager::RegisterGlobalRectChangedListener(const sptr<IWindowInfoChangedListener>& listener)
-{
-    if (listener == nullptr) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "listener is null");
-        return WMError::WM_ERROR_NULLPTR;
-    }
-    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-    WMError ret = WMError::WM_OK;
-    if (pImpl_->windowPropertyChangeAgent_ == nullptr) {
-        pImpl_->windowPropertyChangeAgent_ = sptr<WindowManagerAgent>::MakeSptr();
-    }
-    uint32_t interestInfo = 0;
-    for (auto windowInfoKey : listener->GetInterestInfo()) {
-        if (interestInfoMap_.find(windowInfoKey) == interestInfoMap_.end()) {
-            interestInfoMap_[windowInfoKey] = 1;
-        } else {
-            interestInfoMap_[windowInfoKey]++;
-        }
-        interestInfo |= static_cast<uint32_t>(windowInfoKey);
-    }
-    ret = WindowAdapter::GetInstance(userId_).RegisterWindowPropertyChangeAgent(
-        WindowInfoKey::WINDOW_GLOBAL_RECT, interestInfo, pImpl_->windowPropertyChangeAgent_);
-    if (ret != WMError::WM_OK) {
-        auto agentType = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_PROPERTY;
-        ActiveFaultAgentReregister(agentType, pImpl_->windowPropertyChangeAgent_, ret);
-    }
-    if (ret != WMError::WM_OK) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "RegisterWindowPropertyChangeAgent failed!");
-        pImpl_->windowPropertyChangeAgent_ = nullptr;
-    } else {
-        auto iter = std::find(pImpl_->windowGlobalRectChangeListeners_.begin(),
-            pImpl_->windowGlobalRectChangeListeners_.end(), listener);
-        if (iter != pImpl_->windowGlobalRectChangeListeners_.end()) {
-            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Listener is already registered.");
-            return WMError::WM_OK;
-        }
-        pImpl_->windowGlobalRectChangeListeners_.emplace_back(listener);
-    }
-    return ret;
-}
-
-WMError WindowManager::UnregisterGlobalRectChangedListener(const sptr<IWindowInfoChangedListener>& listener)
-{
-    if (listener == nullptr) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "listener is null");
-        return WMError::WM_ERROR_NULLPTR;
-    }
-    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-    pImpl_->windowGlobalRectChangeListeners_.erase(std::remove_if(pImpl_->windowGlobalRectChangeListeners_.begin(),
-        pImpl_->windowGlobalRectChangeListeners_.end(),
-        [listener](sptr<IWindowInfoChangedListener> registeredListener) {
-            return registeredListener == listener;
-        }), pImpl_->windowGlobalRectChangeListeners_.end());
-    uint32_t interestInfo = 0;
-    for (auto windowInfoKey : listener->GetInterestInfo()) {
-        if (interestInfoMap_.find(windowInfoKey) == interestInfoMap_.end()) {
-            continue;
-        } else if (interestInfoMap_[windowInfoKey] == 1) {
-            interestInfoMap_.erase(windowInfoKey);
-            interestInfo |= static_cast<uint32_t>(windowInfoKey);
-        } else {
-            interestInfoMap_[windowInfoKey]--;
-        }
-    }
-    WMError ret = WMError::WM_OK;
-    if (pImpl_->windowGlobalRectChangeListeners_.empty() && pImpl_->windowPropertyChangeAgent_ != nullptr) {
-        ret = WindowAdapter::GetInstance(userId_).UnregisterWindowPropertyChangeAgent(
-            WindowInfoKey::WINDOW_GLOBAL_RECT, interestInfo, pImpl_->windowPropertyChangeAgent_);
-        if (ret == WMError::WM_OK) {
-            pImpl_->windowPropertyChangeAgent_ = nullptr;
-        }
-    }
-    return ret;
-}
-
-WMError WindowManager::RegisterMidSceneChangedListener(const sptr<IWindowInfoChangedListener>& listener)
-{
-    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "in");
-    if (listener == nullptr) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "listener is null");
-        return WMError::WM_ERROR_NULLPTR;
-    }
-    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-    WMError ret = WMError::WM_OK;
-    if (pImpl_->windowPropertyChangeAgent_ == nullptr) {
-        pImpl_->windowPropertyChangeAgent_ = sptr<WindowManagerAgent>::MakeSptr();
-    }
-    uint32_t interestInfo = 0;
-    for (auto windowInfoKey : listener->GetInterestInfo()) {
-        if (interestInfoMap_.find(windowInfoKey) == interestInfoMap_.end()) {
-            interestInfoMap_[windowInfoKey] = 1;
-        } else {
-            interestInfoMap_[windowInfoKey]++;
-        }
-        interestInfo |= static_cast<uint32_t>(windowInfoKey);
-    }
-    ret = WindowAdapter::GetInstance(userId_).RegisterWindowPropertyChangeAgent(
-        WindowInfoKey::MID_SCENE, interestInfo, pImpl_->windowPropertyChangeAgent_);
-    if (ret != WMError::WM_OK) {
-        auto agentType = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_PROPERTY;
-        ActiveFaultAgentReregister(agentType, pImpl_->windowPropertyChangeAgent_, ret);
-    }
-    if (ret != WMError::WM_OK) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "RegisterWindowPropertyChangeAgent failed!");
-        pImpl_->windowPropertyChangeAgent_ = nullptr;
-    } else {
-        auto iter = std::find(pImpl_->midSceneStatusChangeListeners_.begin(),
-            pImpl_->midSceneStatusChangeListeners_.end(), listener);
-        if (iter != pImpl_->midSceneStatusChangeListeners_.end()) {
-            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Listener is already registered.");
-            return WMError::WM_OK;
-        }
-        pImpl_->midSceneStatusChangeListeners_.emplace_back(listener);
-    }
-    return ret;
-}
-
-WMError WindowManager::UnregisterMidSceneChangedListener(const sptr<IWindowInfoChangedListener>& listener)
-{
-    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "in");
-    if (listener == nullptr) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "listener is null");
-        return WMError::WM_ERROR_NULLPTR;
-    }
-    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-    pImpl_->midSceneStatusChangeListeners_.erase(std::remove_if(pImpl_->midSceneStatusChangeListeners_.begin(),
-        pImpl_->midSceneStatusChangeListeners_.end(), [listener](sptr<IWindowInfoChangedListener> registeredListener) {
-            return registeredListener == listener;
-        }), pImpl_->midSceneStatusChangeListeners_.end());
-    uint32_t interestInfo = 0;
-    for (auto windowInfoKey : listener->GetInterestInfo()) {
-        if (interestInfoMap_.find(windowInfoKey) == interestInfoMap_.end()) {
-            continue;
-        } else if (interestInfoMap_[windowInfoKey] == 1) {
-            interestInfoMap_.erase(windowInfoKey);
-            interestInfo |= static_cast<uint32_t>(windowInfoKey);
-        } else {
-            interestInfoMap_[windowInfoKey]--;
-        }
-    }
-    WMError ret = WMError::WM_OK;
-    if (pImpl_->midSceneStatusChangeListeners_.empty() && pImpl_->windowPropertyChangeAgent_ != nullptr) {
-        ret = WindowAdapter::GetInstance(userId_).UnregisterWindowPropertyChangeAgent(
-            WindowInfoKey::MID_SCENE, interestInfo, pImpl_->windowPropertyChangeAgent_);
-        if (ret == WMError::WM_OK) {
-            pImpl_->windowPropertyChangeAgent_ = nullptr;
         }
     }
     return ret;
