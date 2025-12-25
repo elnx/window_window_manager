@@ -61,7 +61,7 @@ public:
     void NotifyGestureNavigationEnabledResult(bool enable);
     void NotifyDisplayInfoChanged(const sptr<IRemoteObject>& token, DisplayId displayId,
         float density, DisplayOrientation orientation);
-    void NotifyDisplayIdChange(const WindowInfoList& windowInfoList);
+    void NotifywindowInfoChange(WindowInfoKey windowInfoKey, const WindowInfoList& windowInfoList);
     void NotifyWindowModeChangeForPropertyChange(const WindowInfoList& windowInfoList);
     void NotifyFloatingScaleChange(const WindowInfoList& windowInfoList);
     void NotifyMidSceneStatusChange(const WindowInfoList& windowInfoList);
@@ -445,15 +445,15 @@ void WindowManager::Impl::NotifyMidSceneStatusChange(const WindowInfoList& windo
     }
 }
 
-void WindowManager::Impl::NotifyDisplayIdChange(const WindowInfoList& windowInfoList)
+void WindowManager::Impl::NotifywindowInfoChange(WindowInfoKey windowInfoKey, const WindowInfoList& windowInfoList)
 {
-    std::vector<sptr<IWindowInfoChangedListener>> windowDisplayIdChangeListeners;
+    std::vector<sptr<IWindowInfoChangedListener>> windowInfoChangeListeners;
     {
         std::unique_lock<std::shared_mutex> lock(listenerMutex_);
-        windowDisplayIdChangeListeners = windowDisplayIdChangeListeners_;
+        windowInfoChangeListeners = windowInfoChangeListeners_[windowInfoKey];
     }
 
-    for (auto &listener : windowDisplayIdChangeListeners) {
+    for (auto &listener : windowInfoChangeListeners_) {
         WindowInfoList windowInfoListForNotify = GetWindowInfoListByInterestWindowIds(listener, windowInfoList);
         if (listener != nullptr && !windowInfoListForNotify.empty()) {
             listener->OnWindowInfoChanged(windowInfoListForNotify);
@@ -2356,22 +2356,22 @@ bool WindowManager::IsModuleHookOff(bool isModuleAbilityHookEnd, const std::stri
 void WindowManager::NotifyWindowPropertyChange(uint32_t propertyDirtyFlags, const WindowInfoList& windowInfoList)
 {
     if (propertyDirtyFlags & static_cast<int32_t>(WindowInfoKey::WINDOW_RECT)) {
-        pImpl_->NotifyWindowRectChange(windowInfoList);
+        pImpl_->NotifywindowInfoChange(WindowInfoKey::WINDOW_RECT, windowInfoList);
     }
     if (propertyDirtyFlags & static_cast<int32_t>(WindowInfoKey::DISPLAY_ID)) {
-        pImpl_->NotifyDisplayIdChange(windowInfoList);
+        pImpl_->NotifywindowInfoChange(WindowInfoKey::DISPLAY_ID, windowInfoList);
     }
     if (propertyDirtyFlags & static_cast<int32_t>(WindowInfoKey::WINDOW_MODE)) {
-        pImpl_->NotifyWindowModeChangeForPropertyChange(windowInfoList);
+        pImpl_->NotifywindowInfoChange(WindowInfoKey::WINDOW_MODE, windowInfoList);
     }
     if (propertyDirtyFlags & static_cast<int32_t>(WindowInfoKey::FLOATING_SCALE)) {
-        pImpl_->NotifyFloatingScaleChange(windowInfoList);
+        pImpl_->NotifywindowInfoChange(WindowInfoKey::FLOATING_SCALE, windowInfoList);
     }
     if (propertyDirtyFlags & static_cast<int32_t>(WindowInfoKey::MID_SCENE)) {
-        pImpl_->NotifyMidSceneStatusChange(windowInfoList);
+        pImpl_->NotifywindowInfoChange(WindowInfoKey::MID_SCENE, windowInfoList);
     }
     if (propertyDirtyFlags & static_cast<int32_t>(WindowInfoKey::WINDOW_GLOBAL_RECT)) {
-        pImpl_->NotifyWindowGlobalRectChange(windowInfoList);
+        pImpl_->NotifywindowInfoChange(WindowInfoKey::WINDOW_GLOBAL_RECT, windowInfoList);
     }
 }
 
