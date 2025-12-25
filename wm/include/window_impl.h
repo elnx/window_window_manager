@@ -559,7 +559,6 @@ private:
     bool isIgnoreSafeArea_ = false;
     bool needDefaultAnimation_ = true;
     bool postTaskDone_ = false;
-    extern const std::map<DragType, uint32_t> STYLEID_MAP;
     static float ConvertRadiusToSigma(float radius)
     {
         constexpr float BlurSigmaScale = 0.57735f;

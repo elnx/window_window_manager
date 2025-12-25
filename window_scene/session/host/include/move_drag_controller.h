@@ -613,7 +613,6 @@ private:
         DRAG_LEFT_TOP_CORNER,
         DRAG_RIGHT_TOP_CORNER,
     };
-    extern const std::map<DragType, uint32_t> STYLEID_MAP;
     Rect parentRect_ { 0, 0, 0, 0};
     MoveTempProperty moveTempProperty_;
 
