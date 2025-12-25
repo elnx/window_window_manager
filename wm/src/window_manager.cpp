@@ -62,16 +62,11 @@ public:
     void NotifyDisplayInfoChanged(const sptr<IRemoteObject>& token, DisplayId displayId,
         float density, DisplayOrientation orientation);
     void NotifywindowInfoChange(WindowInfoKey windowInfoKey, const WindowInfoList& windowInfoList);
-    void NotifyWindowModeChangeForPropertyChange(const WindowInfoList& windowInfoList);
-    void NotifyFloatingScaleChange(const WindowInfoList& windowInfoList);
-    void NotifyMidSceneStatusChange(const WindowInfoList& windowInfoList);
     WindowInfoList GetWindowInfoListByInterestWindowIds(
         const sptr<IWindowInfoChangedListener>& listener, const WindowInfoList& windowInfoList);
     void NotifyWindowStyleChange(WindowStyleType type);
     void NotifyWindowSystemBarPropertyChange(WindowType type, const SystemBarProperty& systemBarProperty);
     void NotifyWindowPidVisibilityChanged(const sptr<WindowPidVisibilityInfo>& info);
-    void NotifyWindowRectChange(const WindowInfoList& windowInfoList);
-    void NotifyWindowGlobalRectChange(const WindowInfoList& windowInfoList);
     void NotifyWMSWindowDestroyed(const WindowLifeCycleInfo& lifeCycleInfo, void* jsWindowNapiValue);
     void NotifySupportRotationChange(const SupportRotationInfo& supportRotationInfo);
 
@@ -398,53 +393,6 @@ void WindowManager::Impl::NotifyDisplayInfoChanged(const sptr<IRemoteObject>& to
     }
 }
 
-void WindowManager::Impl::NotifyWindowModeChangeForPropertyChange(const WindowInfoList& windowInfoList)
-{
-    std::vector<sptr<IWindowInfoChangedListener>> windowModeChangeListeners;
-    {
-        std::unique_lock<std::shared_mutex> lock(listenerMutex_);
-        windowModeChangeListeners = windowModeChangeListeners_;
-    }
-
-    for (auto &listener : windowModeChangeListeners) {
-        WindowInfoList windowInfoListForNotify = GetWindowInfoListByInterestWindowIds(listener, windowInfoList);
-        if (listener != nullptr && !windowInfoListForNotify.empty()) {
-            listener->OnWindowInfoChanged(windowInfoListForNotify);
-        }
-    }
-}
-
-void WindowManager::Impl::NotifyFloatingScaleChange(const WindowInfoList& windowInfoList)
-{
-    std::vector<sptr<IWindowInfoChangedListener>> floatingScaleChangeListeners;
-    {
-        std::unique_lock<std::shared_mutex> lock(listenerMutex_);
-        floatingScaleChangeListeners = floatingScaleChangeListeners_;
-    }
-
-    for (auto &listener : floatingScaleChangeListeners) {
-        WindowInfoList windowInfoListForNotify = GetWindowInfoListByInterestWindowIds(listener, windowInfoList);
-        if (listener != nullptr && !windowInfoListForNotify.empty()) {
-            listener->OnWindowInfoChanged(windowInfoListForNotify);
-        }
-    }
-}
-
-void WindowManager::Impl::NotifyMidSceneStatusChange(const WindowInfoList& windowInfoList)
-{
-    std::vector<sptr<IWindowInfoChangedListener>> midSceneStatusChangeListeners;
-    {
-        std::unique_lock<std::shared_mutex> lock(listenerMutex_);
-        midSceneStatusChangeListeners = midSceneStatusChangeListeners_;
-    }
-    for (auto& listener : midSceneStatusChangeListeners) {
-        WindowInfoList windowInfoListForNotify = GetWindowInfoListByInterestWindowIds(listener, windowInfoList);
-        if (listener != nullptr && !windowInfoListForNotify.empty()) {
-            listener->OnWindowInfoChanged(windowInfoListForNotify);
-        }
-    }
-}
-
 void WindowManager::Impl::NotifywindowInfoChange(WindowInfoKey windowInfoKey, const WindowInfoList& windowInfoList)
 {
     std::vector<sptr<IWindowInfoChangedListener>> windowInfoChangeListeners;
@@ -511,34 +459,6 @@ void WindowManager::Impl::NotifyWindowPidVisibilityChanged(
     for (auto &listener : windowPidVisibilityListeners) {
         if (listener != nullptr) {
             listener->NotifyWindowPidVisibilityChanged(info);
-        }
-    }
-}
-
-void WindowManager::Impl::NotifyWindowRectChange(const WindowInfoList& windowInfoList)
-{
-    std::vector<sptr<IWindowInfoChangedListener>> windowRectChangeListeners;
-    {
-        std::unique_lock<std::shared_mutex> lock(listenerMutex_);
-        windowRectChangeListeners = windowRectChangeListeners_;
-    }
-    for (auto &listener : windowRectChangeListeners) {
-        if (listener != nullptr) {
-            listener->OnWindowInfoChanged(windowInfoList);
-        }
-    }
-}
-
-void WindowManager::Impl::NotifyWindowGlobalRectChange(const WindowInfoList& windowInfoList)
-{
-    std::vector<sptr<IWindowInfoChangedListener>> windowGlobalRectChangeListeners;
-    {
-        std::unique_lock<std::shared_mutex> lock(listenerMutex_);
-        windowGlobalRectChangeListeners = windowGlobalRectChangeListeners_;
-    }
-    for (auto &listener : windowGlobalRectChangeListeners) {
-        if (listener != nullptr) {
-            listener->OnWindowInfoChanged(windowInfoList);
         }
     }
 }
