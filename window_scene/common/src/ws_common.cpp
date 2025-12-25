@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
- #include "../../interfaces/include/ws_common.h"
+#include "../../interfaces/include/ws_common.h"
 
 namespace OHOS::Rosen {
 
