@@ -256,6 +256,33 @@ HWTEST_F(VsyncStationTest, TestRunOnceAfterNVsyncsMultiple, TestSize.Level1)
     EXPECT_TRUE(callbackCalled);
     EXPECT_EQ(vsyncCount, 3);
 }
+
+/**
+ * @tc.name: TestRunOnceAfterNVsyncsStationDestroyed
+ * @tc.desc: Verify no crash when VsyncStation is destroyed before completion
+ * @tc.type: FUNC
+ */
+HWTEST_F(VsyncStationTest, TestRunOnceAfterNVsyncsStationDestroyed, TestSize.Level1)
+{
+    bool callbackCalled = false;
+    std::shared_ptr<VsyncCallback> savedCallback;
+
+    {
+        auto station = std::make_shared<MockVsyncStation>();
+
+        EXPECT_CALL(*station, RequestVsync(_))
+            .WillOnce(Invoke([&](const std::shared_ptr<VsyncCallback>& cb) {
+                savedCallback = cb;
+            }));
+
+        station->RunOnceAfterNVsyncs(2, [&](int64_t, int64_t) { callbackCalled = true; });
+    } // station destroyed here
+
+    ASSERT_NE(savedCallback, nullptr);
+    savedCallback->onCallback(0, 1); // remaining -> 1, weakThis.lock() == null
+
+    EXPECT_FALSE(callbackCalled);
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS
