@@ -21,7 +21,7 @@
 #include "input_event.h"
 #include "key_event.h"
 #include "mock/mock_session_stage.h"
-#include "mock/mock_vsync_station.h"
+#include "mock_vsync_station.h"
 #include "pointer_event.h"
 #include "session/host/include/main_session.h"
 #include "session/host/include/scene_session.h"
