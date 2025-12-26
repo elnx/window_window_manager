@@ -23,6 +23,7 @@
 #include "key_event.h"
 #include "mock/mock_session_stage.h"
 #include "mock/mock_accesstoken_kit.h"
+#include "mock/mock_scene_session.h"
 #include "mock_vsync_station.h"
 #include "screen_manager.h"
 #include "screen_session_manager_client/include/screen_session_manager_client.h"
@@ -2023,40 +2024,98 @@ HWTEST_F(SceneSessionTest6, TestIsCrossDisplayDragSupported, TestSize.Level1)
 }
 
 /**
- * @tc.name: TestRequestMoveResampleOnNextVsync
- * @tc.desc: Covers all branches of RequestMoveResampleOnNextVsync
+ * @tc.name: TestRequestMoveResampleOnNextVsyncNotStartMove
+ * @tc.desc: Skip resample when drag not started
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest6, TestRequestMoveResampleOnNextVsync, TestSize.Level1)
+HWTEST_F(SceneSessionTest6, TestRequestMoveResampleOnNextVsyncNotStartMove, TestSize.Level1)
 {
     SessionInfo info;
-    auto session = sptr<SceneSession>::MakeSptr(info, nullptr);
+    auto session = sptr<SceneSessionMocker>::MakeSptr(info, nullptr);
+
     session->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(session));
+
+    // Simulate move not started
+    session->moveDragController_->isStartMove_ = false;
 
     auto mockVsyncStation = std::make_shared<MockVsyncStation>();
     session->SetVsyncStation(mockVsyncStation);
 
-
     // Force PostTask to execute immediately
     session->handler_ = nullptr;
 
-    bool called = false;
-    EXPECT_CALL(*mockVsyncStation, RequestVsync(_))
-        .WillRepeatedly(Invoke([&](const std::shared_ptr<VsyncCallback>& cb) {
-            ASSERT_NE(cb, nullptr);
-            cb->onCallback(100000, 0);
-            called = true;
+    EXPECT_CALL(*mockVsyncStation, RunOnceOnNextVsync(_))
+        .WillRepeatedly(Invoke([](OnCallback&& callback) {
+            callback(0, 0);
         }));
 
-    // Case 1: Normal call → should run callback
-    session->moveDragController_->isStartMove_ = false;
-    session->RequestMoveResampleOnNextVsync();
-    EXPECT_TRUE(called);
+    EXPECT_CALL(*session, SetSurfaceBounds(_, _, _)).Times(0);
 
-    called = false;
-    session->moveDragController_->isStartMove_ = true;
     session->RequestMoveResampleOnNextVsync();
-    EXPECT_TRUE(called);
+}
+
+/**
+ * @tc.name: TestRequestMoveResampleOnNextVsyncResampleInactive
+ * @tc.desc: Skip resample when move resample is inactive
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, TestRequestMoveResampleOnNextVsyncResampleInactive, TestSize.Level1)
+{
+    SessionInfo info;
+    auto session = sptr<SceneSessionMocker>::MakeSptr(info, nullptr);
+
+    session->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(session));
+
+    // Simulate move started but resample inactive
+    session->moveDragController_->isStartMove_ = true;
+    session->moveDragController_->moveDragProperty_.isMoveResampleActive_ = false;
+
+    auto mockVsyncStation = std::make_shared<MockVsyncStation>();
+    session->SetVsyncStation(mockVsyncStation);
+    session->handler_ = nullptr;
+
+    EXPECT_CALL(*mockVsyncStation, RunOnceOnNextVsync(_))
+        .WillRepeatedly(Invoke([](OnCallback&& callback) {
+            callback(0, 0);
+        }));
+
+    EXPECT_CALL(*session, SetSurfaceBounds(_, _, _)).Times(0);
+
+    session->RequestMoveResampleOnNextVsync();
+}
+
+/**
+ * @tc.name: TestRequestMoveResampleOnNextVsyncResampleActive
+ * @tc.desc: Resample updates target rect and schedules next vsync
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, TestRequestMoveResampleOnNextVsyncResampleActive, TestSize.Level1)
+{
+    SessionInfo info;
+    auto session = sptr<SceneSessionMocker>::MakeSptr(info, nullptr);
+
+    session->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(session));
+    session->moveDragController_->isStartMove_ = true;
+    session->moveDragController_->moveDragProperty_.isMoveResampleActive_ = true;
+    session->moveDragController_->moveDragProperty_.isResampleFpsRangeChecked_ = true;
+
+    auto mockVsyncStation = std::make_shared<MockVsyncStation>();
+    session->SetVsyncStation(mockVsyncStation);
+    session->handler_ = nullptr;
+
+    int vsyncCount = 0;
+    EXPECT_CALL(*mockVsyncStation, RunOnceOnNextVsync(_))
+        .WillRepeatedly(Invoke([&](OnCallback&& callback) {
+            if (++vsyncCount <= 2) {
+                callback(0, 0);
+            }
+        }));
+
+    EXPECT_CALL(*session, SetSurfaceBounds(_, true, true)).AtLeast(1);
+
+    session->RequestMoveResampleOnNextVsync();
+
+    EXPECT_GE(vsyncCount, 2);
 }
 } // namespace
 } // namespace Rosen
