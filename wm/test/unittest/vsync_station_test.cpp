@@ -16,6 +16,8 @@
 #include <gtest/gtest.h>
 #include <vsync_station.h>
 
+#include "mock_vsync_station.h"
+
 using namespace testing;
 using namespace testing::ext;
 

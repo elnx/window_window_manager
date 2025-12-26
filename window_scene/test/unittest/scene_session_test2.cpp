@@ -26,7 +26,7 @@
 #include "session/host/include/main_session.h"
 #include "wm_common.h"
 #include "mock/mock_session_stage.h"
-#include "mock/mock_vsync_station.h"
+#include "mock_vsync_station.h"
 #include "input_event.h"
 #include <pointer_event.h>
 #include "ui/rs_surface_node.h"
