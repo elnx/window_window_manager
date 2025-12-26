@@ -1204,14 +1204,14 @@ std::pair<TargetRectUpdateMode, WSRect> MoveDragController::ResampleTargetRectOn
         return { TargetRectUpdateMode::NONE, WSRect::EMPTY_RECT };
     }
 
+    // Update move resampling activation based on the effective FPS observed
+    // on the first resample vsync during a drag-move.
+    UpdateResampleActivationByFps();
+
     if (!moveDragProperty_.isMoveResampleActive_) {
         TLOGW(WmsLogTag::WMS_LAYOUT, "Move resampling not activated, skip resampled targetRect update.");
         return { TargetRectUpdateMode::NONE, WSRect::EMPTY_RECT };
     }
-
-    // Update move resampling activation based on the effective FPS observed
-    // on the first resample vsync during a drag-move.
-    UpdateResampleActivationByFps();
 
     // Compute pointer position at this vsync via resampling.
     auto sample = moveResampler_.ResampleAt(vsyncTimeUs);
