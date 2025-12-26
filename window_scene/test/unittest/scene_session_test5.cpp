@@ -24,7 +24,7 @@
 
 #include "mock/mock_session_stage.h"
 #include "mock/mock_scene_session.h"
-#include "mock/mock_vsync_station.h"
+#include "mock_vsync_station.h"
 #include "pointer_event.h"
 
 #include "screen_manager.h"
