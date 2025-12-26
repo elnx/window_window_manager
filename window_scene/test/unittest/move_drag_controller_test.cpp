@@ -21,7 +21,7 @@
 #include "pointer_event.h"
 #include "ui/rs_surface_node.h"
 
-#include "mock/mock_vsync_station.h"
+#include "mock_vsync_station.h"
 #include "scene_board_judgement.h"
 #include "scene_session.h"
 #include "screen_manager.h"
