@@ -175,7 +175,7 @@ int32_t ScreenSessionAbilityConnectionStub::SendMessageSyncBlock(int32_t transCo
             TLOGE(WmsLogTag::DMS, "remoteObject is nullptr");
             return RES_FAILURE;
         }
-        TLOGE(
+        TLOGW(
             WmsLogTag::DMS, "snapshot token: %{public}s", Str16ToStr8(remoteObject_->GetInterfaceDescriptor()).c_str());
         if (!data.WriteInterfaceToken(remoteObject_->GetInterfaceDescriptor())) {
             TLOGE(WmsLogTag::DMS, "WriteInterfaceToken failed");
