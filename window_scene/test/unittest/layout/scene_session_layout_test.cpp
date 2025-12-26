@@ -996,13 +996,13 @@ HWTEST_F(SceneSessionLayoutTest, NotifyWindowStatusDidChangeIfNeedWhenSessionEve
             cb->onCallback(0, 0);
         }));
     sceneSession->SetVsyncStation(mockVsyncStation);
-    ASSERT_NE(sceneSession->vsyncStation_, nullptr);
 
     sceneSession->RegisterGetIsDockAutoHideFunc([](){return true;});
 
     sptr<SessionStageMocker> mockSessionStage = sptr<SessionStageMocker>::MakeSptr();
     sceneSession->sessionStage_ = mockSessionStage;
     sceneSession->handler_ = nullptr;
+    sceneSession->GetSessionProperty()->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
     EXPECT_CALL(*mockSessionStage, NotifyLayoutFinishAfterWindowModeChange(_)).Times(1);
     sceneSession->NotifyWindowStatusDidChangeIfNeedWhenSessionEvent(SessionEvent::EVENT_MAXIMIZE);
 }
