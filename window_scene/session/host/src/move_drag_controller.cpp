@@ -979,8 +979,8 @@ void MoveDragController::SetInputBarCrossAttr(MoveDirection moveDirection, Displ
         UpdateMoveAvailableArea(targetDisplayId);
     }
     moveInputBarStartDisplayId_ = targetDisplayId;
-    originalDisplayOffsetX_ = screenSizeProperty_.currentDisplayStartX;
-    originalDisplayOffsetY_ = screenSizeProperty_.currentDisplayStartY;
+    originalDisplayOffsetX_ = static_cast<int32_t>(screenSizeProperty_.currentDisplayStartX);
+    originalDisplayOffsetY_ = static_cast<int32_t>(screenSizeProperty_.currentDisplayStartY);
     screenSizeProperty_.Reset();
 }
 

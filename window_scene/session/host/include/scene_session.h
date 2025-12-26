@@ -1261,15 +1261,6 @@ private:
     std::optional<uint32_t> GetFpsFromVsync() const;
 
     /**
-     * @brief Request a one-shot vsync callback.
-     *
-     * Schedules the specified VsyncCallback to be invoked on the next vsync signal.
-     *
-     * @param vsyncCallback Callback object to be invoked on the next vsync.
-     */
-    void RequestNextVsync(std::shared_ptr<VsyncCallback> vsyncCallback);
-
-    /**
      * @brief Run the given callback on the next vsync.
      *
      * Wraps the provided function into a VsyncCallback and schedules it
@@ -1280,15 +1271,12 @@ private:
     void RunOnNextVsync(OnCallback&& callback);
 
     /**
-     * @brief Run the given callback after a specified number of vsync signals.
+     * @brief Run the given callback once after a specified number of vsyncs.
      *
-     * The callback is invoked on the N-th vsync following this call.
-     * Equivalent to @ref RunOnNextVsync when @p vsyncCount is 1.
-     *
-     * @param vsyncCount Number of vsync intervals to wait before invoking the callback.
-     * @param callback Callable object to be executed on the N-th vsync.
+     * @param delayVsyncCount Number of vsyncs to wait before executing the callback.
+     * @param callback        Callback to be executed after the specified vsync delay.
      */
-    void RunAfterNVsyncs(uint32_t vsyncCount, OnCallback&& callback);
+    void RunAfterNVsyncs(uint32_t delayVsyncCount, OnCallback&& callback);
 
     void RestoreGravityWhenDragEnd();
 
