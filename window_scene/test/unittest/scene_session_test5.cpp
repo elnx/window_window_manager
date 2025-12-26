@@ -969,12 +969,15 @@ HWTEST_F(SceneSessionTest5, RequestKeyFrameNextVsync, Function | SmallTest | Lev
     uint64_t requestStamp = 0;
     uint64_t count = 0;
 
-    session->RequestKeyFrameNextVsync(requestStamp, count);
-    session->keyFramePolicy_.running_ = true;
-    session->RequestKeyFrameNextVsync(requestStamp, count);
     auto mockVsyncStation = std::make_shared<MockVsyncStation>();
     session->SetVsyncStation(mockVsyncStation);
-    EXPECT_NE(nullptr, session->vsyncStation_);
+    EXPECT_CALL(*mockVsyncStation, RunOnceOnNextVsync(_))
+        .WillRepeatedly(Invoke([&](OnCallback&& callback) {
+            callback(0, 0);
+        }));
+
+    session->RequestKeyFrameNextVsync(requestStamp, count);
+    session->keyFramePolicy_.running_ = true;
     session->RequestKeyFrameNextVsync(requestStamp, count);
     session->keyFrameVsyncRequestStamp_ = requestStamp;
     session->RequestKeyFrameNextVsync(requestStamp, count);
