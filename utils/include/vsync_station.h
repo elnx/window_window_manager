@@ -43,7 +43,35 @@ public:
 
     bool HasRequestedVsync() const { return hasRequestedVsync_; }
     bool IsVsyncReceiverCreated();
+
     virtual void RequestVsync(const std::shared_ptr<VsyncCallback>& vsyncCallback);
+
+    /**
+     * @brief Run a callback once on the next vsync.
+     *
+     * Schedules the given callback to be executed exactly once when the next
+     * vsync occurs. This is a convenience wrapper that internally creates a
+     * VsyncCallback and requests a one-shot vsync.
+     *
+     * @param callback Callback to be executed on the next vsync.
+     */
+    virtual void RunOnceOnNextVsync(OnCallback&& callback);
+
+    /**
+     * @brief Run a callback once after a specified number of vsyncs.
+     *
+     * Schedules the given callback to be executed exactly once after the specified
+     * number of upcoming vsyncs have occurred, relative to the time this method
+     * is called.
+     *
+     * For example, a delayVsyncCount of 1 is equivalent to executing the callback
+     * on the next vsync.
+     *
+     * @param delayVsyncCount Number of vsyncs to wait before executing the callback.
+     * @param callback        Callback to be executed after the specified vsync delay.
+     */
+    virtual void RunOnceAfterNVsyncs(uint32_t delayVsyncCount, OnCallback&& callback);
+
     int64_t GetVSyncPeriod();
 
     /**

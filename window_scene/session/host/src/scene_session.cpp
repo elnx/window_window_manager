@@ -76,21 +76,21 @@
 #include <power_mgr_client.h>
 #endif
 
-#define RETURN_IF_NULL_WITH_TAG_EX(param, logTag, funcName, ...)                \
-    do {                                                                        \
-        if (!(param)) {                                                         \
-            TLOGNE(logTag, "%{public}s: %{public}s is null", funcName, #param); \
-            return __VA_ARGS__;                                                 \
-        }                                                                       \
+#define RETURN_IF_NULL_IMPL(param, tag, fn, ...)                       \
+    do {                                                               \
+        if (!(param)) {                                                \
+            TLOGNE(tag, "%{public}s: %{public}s is null", fn, #param); \
+            return __VA_ARGS__;                                        \
+        }                                                              \
     } while (0)
 
 #define RETURN_IF_NULL_WITH_TAG(param, logTag, ...) \
-    RETURN_IF_NULL_WITH_TAG_EX(param, logTag, __func__, __VA_ARGS__)
+    RETURN_IF_NULL_IMPL(param, logTag, __func__, __VA_ARGS__)
 
-#define RETURN_IF_NULL_EX(param, funcName, ...) \
-    RETURN_IF_NULL_WITH_TAG_EX(param, WmsLogTag::DEFAULT, funcName, __VA_ARGS__)
+#define RETURN_IF_NULL_WITH_FUNC(param, funcName, ...) \
+    RETURN_IF_NULL_IMPL(param, WmsLogTag::DEFAULT, funcName, __VA_ARGS__)
 
-#define RETURN_IF_NULL(param, ...) RETURN_IF_NULL_EX(param, __func__, __VA_ARGS__)
+#define RETURN_IF_NULL(param, ...) RETURN_IF_NULL_WITH_FUNC(param, __func__, __VA_ARGS__)
 
 namespace OHOS::Rosen {
 namespace {
@@ -3995,7 +3995,7 @@ void SceneSession::RequestNextVsyncWhenDrag(
     RunOnNextVsync([weakThis = wptr(this), globalRect, isGlobal,
                     needFlush, needSetBoundsNextVsync, where = __func__](int64_t, int64_t) {
         auto session = weakThis.promote();
-        RETURN_IF_NULL_EX(session, where);
+        RETURN_IF_NULL_IMPL(session, WmsLogTag::WMS_LAYOUT, where);
         session->OnNextVsyncReceivedWhenDrag(globalRect, isGlobal, needFlush, needSetBoundsNextVsync);
     });
 }
@@ -4005,7 +4005,7 @@ void SceneSession::OnNextVsyncReceivedWhenDrag(
 {
     PostTask([weakThis = wptr(this), globalRect, isGlobal, needFlush, needSetBoundsNextVsync, where = __func__] {
         auto session = weakThis.promote();
-        RETURN_IF_NULL_EX(session, where);
+        RETURN_IF_NULL_IMPL(session, WmsLogTag::WMS_LAYOUT, where);
         if (session->IsDirtyDragWindow()) {
             WSRect winRect = session->GetSessionRect();
             HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER,
@@ -4029,11 +4029,13 @@ void SceneSession::RequestMoveResampleOnNextVsync()
 {
     RunOnNextVsync([weakThis = wptr(this), where = __func__](int64_t timestamp, int64_t /*frameCount*/) {
         auto session = weakThis.promote();
-        RETURN_IF_NULL_EX(session, where);
+        RETURN_IF_NULL_IMPL(session, WmsLogTag::WMS_LAYOUT, where);
 
-        session->PostTask([weakThis, vsyncTimeUs = timestamp / 1000 /* ns to us */, where] {
+        int64_t vsyncTimeUs = timestamp / 1000; // ns to us
+        session->PostTask([weakThis, vsyncTimeUs, where] {
             auto session = weakThis.promote();
-            RETURN_IF_NULL_EX(session, where);
+            RETURN_IF_NULL_IMPL(session, WmsLogTag::WMS_LAYOUT, where);
+
             session->PerformMoveResampleOnVsync(vsyncTimeUs);
         }, where);
     });
@@ -4041,7 +4043,7 @@ void SceneSession::RequestMoveResampleOnNextVsync()
 
 void SceneSession::PerformMoveResampleOnVsync(int64_t vsyncTimeUs)
 {
-    RETURN_IF_NULL(moveDragController_);
+    RETURN_IF_NULL_WITH_TAG(moveDragController_, WmsLogTag::WMS_LAYOUT);
     auto [mode, rect] = moveDragController_->ResampleTargetRectOnVsync(vsyncTimeUs);
     if (mode != TargetRectUpdateMode::UPDATED_IMMEDIATELY) {
         return;
@@ -4339,9 +4341,7 @@ void SceneSession::ThrowSlipDirectly(ThrowSlipMode throwSlipMode, const WSRectF&
 /** @note @window.drag */
 void SceneSession::OnMoveDragCallback(SizeChangeReason reason, TargetRectUpdateMode mode)
 {
-    RETURN_IF_NULL(moveDragController_);
-    auto property = GetSessionProperty();
-    RETURN_IF_NULL(property);
+    RETURN_IF_NULL_WITH_TAG(moveDragController_, WmsLogTag::WMS_LAYOUT);
     if (reason == SizeChangeReason::DRAG_START) {
         InitializeCrossMoveDrag();
     }
@@ -4351,7 +4351,8 @@ void SceneSession::OnMoveDragCallback(SizeChangeReason reason, TargetRectUpdateM
         "SceneSession::OnMoveDragCallback id:%d [%d, %d, %d, %d] reason:%u", GetPersistentId(), rect.posX_, rect.posY_,
         rect.width_, rect.height_, reason);
     if (reason == SizeChangeReason::DRAG || reason == SizeChangeReason::DRAG_END) {
-        if (!property->IsAdaptToDragScale()) {
+        auto property = GetSessionProperty();
+        if (property && !property->IsAdaptToDragScale()) {
             UpdateWinRectForSystemBar(rect);
         }
     }
@@ -4437,7 +4438,7 @@ void SceneSession::HandleMoveDragEvent(SizeChangeReason reason)
     compatibleDragScaleFlags_ = true;
     RunOnNextVsync([weakThis = wptr(this), where = __func__](int64_t, int64_t) {
         auto session = weakThis.promote();
-        RETURN_IF_NULL_WITH_TAG(session, WmsLogTag::WMS_COMPAT);
+        RETURN_IF_NULL_IMPL(session, WmsLogTag::WMS_LAYOUT, where);
         if (session->IsCompatibleModeDirtyDragScaleWindow()) {
             session->OnSessionEvent(SessionEvent::EVENT_DRAG);
             session->ResetCompatibleModeDragScaleFlags();
@@ -4593,7 +4594,7 @@ void SceneSession::RequestKeyFrameNextVsync(uint64_t requestStamp, uint64_t coun
     if (GetKeyFramePolicy().running_ && requestStamp == keyFrameVsyncRequestStamp_) {
         RunOnNextVsync([weakThis = wptr(this), requestStamp, count, where = __func__](int64_t, int64_t) {
             auto session = weakThis.promote();
-            RETURN_IF_NULL_EX(session, where);
+            RETURN_IF_NULL_IMPL(session, WmsLogTag::WMS_LAYOUT, where);
             session->OnKeyFrameNextVsync(count);
             session->RequestKeyFrameNextVsync(requestStamp, count + 1);
         });
@@ -10177,50 +10178,16 @@ std::optional<uint32_t> SceneSession::GetFpsFromVsync() const
     return vsyncStation_->GetFps();
 }
 
-void SceneSession::RequestNextVsync(std::shared_ptr<VsyncCallback> vsyncCallback)
-{
-    RETURN_IF_NULL(vsyncCallback);
-    RETURN_IF_NULL(vsyncStation_);
-    vsyncStation_->RequestVsync(vsyncCallback);
-}
-
 void SceneSession::RunOnNextVsync(OnCallback&& callback)
 {
-    auto vsyncCallback = std::make_shared<VsyncCallback>();
-    vsyncCallback->onCallback = std::move(callback);
-    RequestNextVsync(vsyncCallback);
+    RETURN_IF_NULL(vsyncStation_);
+    vsyncStation_->RunOnceOnNextVsync(std::move(callback));
 }
 
-void SceneSession::RunAfterNVsyncs(uint32_t vsyncCount, OnCallback&& callback)
+void SceneSession::RunAfterNVsyncs(uint32_t delayVsyncCount, OnCallback&& callback)
 {
-    // Shared counter state, to count number of vsyncs occurred
-    auto counter = std::make_shared<std::atomic<uint32_t>>(0);
-
-    // Use weak_ptr to avoid cyclic reference
-    auto vsyncCallback = std::make_shared<VsyncCallback>();
-    std::weak_ptr<VsyncCallback> weakVsyncCallback = vsyncCallback;
-
-    vsyncCallback->onCallback = [weakSession = wptr(this),
-                                 weakVsyncCallback,
-                                 vsyncCount, counter,
-                                 callback = std::move(callback),
-                                 where = __func__](int64_t timestamp, int64_t frameCount) mutable {
-        // If reached the target vsync count, invoke the user callback
-        if (++(*counter) >= vsyncCount) {
-            callback(timestamp, frameCount);
-            return;
-        }
-
-        // Otherwise, request the next vsync
-        if (auto session = weakSession.promote()) {
-            session->RequestNextVsync(weakVsyncCallback.lock());
-        } else {
-            TLOGNE(WmsLogTag::DEFAULT, "%{public}s: Failed to request next vsync, session is null", where);
-        }
-    };
-
-    // Initial request
-    RequestNextVsync(vsyncCallback);
+    RETURN_IF_NULL(vsyncStation_);
+    vsyncStation_->RunOnceAfterNVsyncs(delayVsyncCount, std::move(callback));
 }
 
 void SceneSession::SetSecurityLayerWhenEnterForeground()
@@ -10250,12 +10217,12 @@ void SceneSession::RestoreGravityWhenDragEnd()
     constexpr uint32_t gravityUpdateDelayVsyncs = 2;
     RunAfterNVsyncs(gravityUpdateDelayVsyncs, [weakSession = wptr(this), where = __func__](int64_t, int64_t) {
         auto session = weakSession.promote();
-        RETURN_IF_NULL_EX(session, where);
+        RETURN_IF_NULL_IMPL(session, WmsLogTag::WMS_LAYOUT, where);
 
         session->PostTask([weakSession, where] {
             auto session = weakSession.promote();
-            RETURN_IF_NULL_EX(session, where);
-            RETURN_IF_NULL_EX(session->moveDragController_, where);
+            RETURN_IF_NULL_IMPL(session, WmsLogTag::WMS_LAYOUT, where);
+            RETURN_IF_NULL_IMPL(session->moveDragController_, WmsLogTag::WMS_LAYOUT, where);
 
             session->moveDragController_->RestoreToPreDragGravity(session->GetSurfaceNode());
             TLOGNI(WmsLogTag::WMS_LAYOUT, "%{public}s: Restore gravity completed, windowId: %{public}d",
