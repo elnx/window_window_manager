@@ -63,7 +63,7 @@ public:
      *
      * @param callback Callback to be executed on the next vsync.
      */
-    virtual void RunOnceOnNextVsync(OnCallback&& callback);
+    void RunOnceOnNextVsync(OnCallback&& callback);
 
     /**
      * @brief Run a callback once after a specified number of vsyncs.
@@ -78,7 +78,7 @@ public:
      * @param delayVsyncCount Number of vsyncs to wait before executing the callback.
      * @param callback        Callback to be executed after the specified vsync delay.
      */
-    virtual void RunOnceAfterNVsyncs(uint32_t delayVsyncCount, OnCallback&& callback);
+    void RunOnceAfterNVsyncs(uint32_t delayVsyncCount, OnCallback&& callback);
 
     /**
      * @brief Get the vsync period.

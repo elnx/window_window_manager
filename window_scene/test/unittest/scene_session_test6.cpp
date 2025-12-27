@@ -2070,9 +2070,10 @@ HWTEST_F(SceneSessionTest6, TestRequestMoveResampleOnNextVsyncNotStartMove, Test
     // Force PostTask to execute immediately
     session->handler_ = nullptr;
 
-    EXPECT_CALL(*mockVsyncStation, RunOnceOnNextVsync(_))
-        .WillRepeatedly(Invoke([](OnCallback&& callback) {
-            callback(0, 0);
+    EXPECT_CALL(*mockVsyncStation, RequestVsync(_))
+        .WillRepeatedly(Invoke([&](const std::shared_ptr<VsyncCallback>& cb) {
+            ASSERT_NE(cb, nullptr);
+            cb->onCallback(0, 0);
         }));
 
     EXPECT_CALL(*session, SetSurfaceBounds(_, _, _)).Times(0);
@@ -2100,9 +2101,10 @@ HWTEST_F(SceneSessionTest6, TestRequestMoveResampleOnNextVsyncResampleInactive, 
     session->SetVsyncStation(mockVsyncStation);
     session->handler_ = nullptr;
 
-    EXPECT_CALL(*mockVsyncStation, RunOnceOnNextVsync(_))
-        .WillRepeatedly(Invoke([](OnCallback&& callback) {
-            callback(0, 0);
+    EXPECT_CALL(*mockVsyncStation, RequestVsync(_))
+        .WillRepeatedly(Invoke([&](const std::shared_ptr<VsyncCallback>& cb) {
+            ASSERT_NE(cb, nullptr);
+            cb->onCallback(0, 0);
         }));
 
     EXPECT_CALL(*session, SetSurfaceBounds(_, _, _)).Times(0);
@@ -2130,10 +2132,11 @@ HWTEST_F(SceneSessionTest6, TestRequestMoveResampleOnNextVsyncResampleActive, Te
     session->handler_ = nullptr;
 
     int vsyncCount = 0;
-    EXPECT_CALL(*mockVsyncStation, RunOnceOnNextVsync(_))
-        .WillRepeatedly(Invoke([&](OnCallback&& callback) {
+    EXPECT_CALL(*mockVsyncStation, RequestVsync(_))
+        .WillRepeatedly(Invoke([&](const std::shared_ptr<VsyncCallback>& cb) {
+            ASSERT_NE(cb, nullptr);
             if (++vsyncCount <= 2) {
-                callback(0, 0);
+                cb->onCallback(0, 0);
             }
         }));
 
