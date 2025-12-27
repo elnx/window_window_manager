@@ -207,15 +207,11 @@ Orientation Display::GetOrientation() const
 
 void Display::UpdateDisplayInfo(sptr<DisplayInfo> displayInfo) const
 {
-    if (displayInfo == nullptr) {
-        TLOGE(WmsLogTag::DMS, "displayInfo is invalid");
+    if (displayInfo == nullptr || pImpl_ == nullptr) {
+        TLOGE(WmsLogTag::DMS, "displayInfo or pImpl_ is nullptr");
         return;
     }
 
-    if (pImpl_ == nullptr) {
-        TLOGE(WmsLogTag::DMS, "pImpl_ is nullptr");
-        return;
-    }
     pImpl_->SetDisplayInfo(displayInfo);
 }
 
@@ -325,8 +321,12 @@ sptr<CutoutInfo> Display::GetCutoutInfo() const
 
 DMError Display::GetRoundedCorner(std::vector<RoundedCorner>& roundedCorner) const
 {
+    auto displayInfo = GetDisplayInfo();
+    if (displayInfo == nullptr) {
+        return DMError::DM_ERROR_NULLPTR;
+    }
     return SingletonContainer::Get<DisplayManagerAdapter>().GetRoundedCorner(roundedCorner,
-        GetId(), GetWidth(), GetHeight());
+        GetId(), displayInfo->GetWidth(), displayInfo->GetHeight());
 }
 
 DMError Display::HasImmersiveWindow(bool& immersive)

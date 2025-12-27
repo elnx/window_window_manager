@@ -50,6 +50,10 @@ void DisplayAni::GetCutoutInfo(ani_env* env, ani_object obj, ani_object cutoutIn
         AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_INVALID_SCREEN, "");
         return;
     }
+    napi_env napiEnv = {};
+    if (arkts_napi_scope_open(env, &napiEnv)) {
+        display->SetDisplayInfoEnv(napiEnv);
+    }
     sptr<CutoutInfo> cutoutInfo = display->GetCutoutInfo();
     if (cutoutInfo == nullptr) {
         AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_INVALID_SCREEN, "");
@@ -96,6 +100,10 @@ void DisplayAni::GetRoundedCorner(ani_env* env, ani_object obj, ani_object round
         return;
     }
     std::vector<RoundedCorner> roundedCorner;
+    napi_env napiEnv = {};
+    if (arkts_napi_scope_open(env, &napiEnv)) {
+        display->SetDisplayInfoEnv(napiEnv);
+    }
     auto errCode = display->GetRoundedCorner(roundedCorner);
     if (errCode != DMError::DM_OK) {
         TLOGE(WmsLogTag::DMS, "[ANI] Display get rounded corner failed.");
@@ -173,6 +181,10 @@ void DisplayAni::GetLiveCreaseRegion(ani_env* env, ani_object obj, ani_object fo
             "JsDisplay::GetAvailableArea failed, can not find display.");
         return;
     }
+    napi_env napiEnv = {};
+    if (arkts_napi_scope_open(env, &napiEnv)) {
+        display->SetDisplayInfoEnv(napiEnv);
+    }
     FoldCreaseRegion region;
     DMError nativeErrorCode = display->GetLiveCreaseRegion(region);
     auto errorCodeMapping = DM_JS_TO_ERROR_CODE_MAP.find(nativeErrorCode);
@@ -196,6 +208,10 @@ ani_boolean DisplayAni::HasImmersiveWindow(ani_env* env, ani_object obj)
         AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_INVALID_SCREEN,
             "can not find display.");
         return false;
+    }
+    napi_env napiEnv = {};
+    if (arkts_napi_scope_open(env, &napiEnv)) {
+        display->SetDisplayInfoEnv(napiEnv);
     }
     bool immersive = false;
     DmErrorCode ret = DM_JS_TO_ERROR_CODE_MAP.at(display->HasImmersiveWindow(immersive));
@@ -416,6 +432,10 @@ void DisplayAni::CreateDisplayAni(sptr<Display> display, ani_object displayObj, 
     if (ANI_OK != env->Object_SetFieldByName_Long(static_cast<ani_object>(displayObj),
         "displayRef", reinterpret_cast<ani_long>(displayAni.get()))) {
         TLOGE(WmsLogTag::DMS, "[ANI] set displayAni ref fail");
+    }
+    napi_env napiEnv = {};
+    if (arkts_napi_scope_open(env, &napiEnv)) {
+        display->SetDisplayInfoEnv(napiEnv);
     }
 }
 
