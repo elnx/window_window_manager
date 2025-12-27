@@ -27,7 +27,7 @@ double OneEuroFilter::Filter(int64_t curTimeUs, double curValue)
     }
 
     // Calculate time delta in seconds
-    double dt = (curTimeUs - preTimeUs) / 1e6; // us to s
+    double dt = (curTimeUs - preTimeUs_) / 1e6; // us to s
     // Protect against extremely small time deltas leading to huge noise
     constexpr double MIN_DT = 1e-4;
     if (dt < MIN_DT) {
@@ -37,42 +37,42 @@ double OneEuroFilter::Filter(int64_t curTimeUs, double curValue)
     const auto& [minCutoff, beta, dCutoff] = filterParam_;
 
     // Use previously filtered value for derivative estimation to reduce noise
-    double rawDeriv = (curValue - preValue) / dt;
+    double rawDeriv = (curValue - preValue_) / dt;
 
     // First-stage low-pass filter for derivative
-    double filteredDeriv = Lowpass(preDeriv, rawDeriv, Alpha(dCutoff, dt));
+    double filteredDeriv = Lowpass(preDeriv_, rawDeriv, Alpha(dCutoff, dt));
 
     // Adaptive cutoff adjusts smoothing intensity based on motion speed
     double adaptiveCutoff = minCutoff + beta * std::fabs(filteredDeriv);
 
     // Second-stage low-pass filter for the actual value
-    double filteredValue = Lowpass(preValue, curValue, Alpha(adaptiveCutoff, dt));
+    double filteredValue = Lowpass(preValue_, curValue, Alpha(adaptiveCutoff, dt));
 
-    preValue = filteredValue;
-    preDeriv = filteredDeriv;
-    preTimeUs = curTimeUs;
+    preValue_ = filteredValue;
+    preDeriv_ = filteredDeriv;
+    preTimeUs_ = curTimeUs;
     return filteredValue;
 }
 
 std::optional<double> OneEuroFilter::InitializeIfNeeded(int64_t curTimeUs, double curValue)
 {
-    const bool needInit = (!initialized || curTimeUs <= preTimeUs);
+    const bool needInit = (!initialized_ || curTimeUs <= preTimeUs_);
     if (!needInit) {
         return std::nullopt;
     }
 
-    // If this is the first frame (not yet initialized) and the caller
+    // If this is the first frame (not yet initialized_) and the caller
     // has provided an explicit initial baseline (useInitialValue_),
     // initialize the internal state using initialValue_. This supports
     // soft-start smoothing at drag begin.
-    // For all later resets (initialized == true), the filter always
+    // For all later resets (initialized_ == true), the filter always
     // initializes from the incoming curValue to avoid unwanted jumps.
-    preValue = (!initialized && useInitialValue_) ? initialValue_ : curValue;
+    preValue_ = (!initialized_ && useInitialValue_) ? initialValue_ : curValue;
 
-    preTimeUs = curTimeUs;
-    preDeriv = 0.0;
-    initialized = true;
-    return preValue;
+    preTimeUs_ = curTimeUs;
+    preDeriv_ = 0.0;
+    initialized_ = true;
+    return preValue_;
 }
 
 double OneEuroFilter::Alpha(double cutoff, double dt) const
@@ -94,10 +94,10 @@ double OneEuroFilter::Lowpass(double prev, double curr, double alpha) const
 
 void OneEuroFilter::Reset()
 {
-    initialized = false;
-    preTimeUs = 0;
-    preValue = 0.0;
-    preDeriv = 0.0;
+    initialized_ = false;
+    preTimeUs_ = 0;
+    preValue_ = 0.0;
+    preDeriv_ = 0.0;
 
     useInitialValue_ = false;
     initialValue_ = 0.0;
