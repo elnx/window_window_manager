@@ -55,6 +55,7 @@ void UnloadIntentionEvent(void)
         dlclose(g_handle);
         g_handle = nullptr;
     }
+    g_createAndEnableInputEventListenerFunc = nullptr;
 }
 
 __attribute__((no_sanitize("cfi"))) bool EnableInputEventListener(
@@ -72,7 +73,7 @@ __attribute__((no_sanitize("cfi"))) bool EnableInputEventListener(
         TLOGE(WmsLogTag::WMS_EVENT, "dlsym error: %{public}s", dlsymError);
         return false;
     }
-    return func(uiContent, eventHandler, window);
+    return g_createAndEnableInputEventListenerFunc(uiContent, eventHandler, window);
 }
 } // namespace Rosen
 } // namespace OHOS
