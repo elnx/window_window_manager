@@ -971,9 +971,10 @@ HWTEST_F(SceneSessionTest5, RequestKeyFrameNextVsync, Function | SmallTest | Lev
 
     auto mockVsyncStation = std::make_shared<MockVsyncStation>();
     session->SetVsyncStation(mockVsyncStation);
-    EXPECT_CALL(*mockVsyncStation, RunOnceOnNextVsync(_))
-        .WillRepeatedly(Invoke([&](OnCallback&& callback) {
-            callback(0, 0);
+    EXPECT_CALL(*mockVsyncStation, RequestVsync(_))
+        .WillRepeatedly(Invoke([&](const std::shared_ptr<VsyncCallback>& cb) {
+            ASSERT_NE(cb, nullptr);
+            cb->onCallback(0, 0);
         }));
 
     session->RequestKeyFrameNextVsync(requestStamp, count);
