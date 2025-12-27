@@ -104,45 +104,6 @@ namespace {
     }
 
     /**
-     * @tc.name: RegisterSettingBrightnessObserver
-     * @tc.desc: RegisterSettingBrightnessObserver
-     * @tc.type: FUNC
-     */
-    HWTEST_F(ScreenSettingHelperTest, RegisterSettingBrightnessObserver, TestSize.Level1)
-    {
-        auto func = [] (const std::string&) {
-            TLOGI(WmsLogTag::DMS, "UT test");
-        };
-        ScreenSettingHelper::RegisterSettingBrightnessObserver(func);
-        ScreenSettingHelper::brightnessObserver_  = nullptr;
-        EXPECT_EQ(ScreenSettingHelper::brightnessObserver_, nullptr);
-    }
-
-    /**
-     * @tc.name: UnregisterSettingBrightnessObserver01
-     * @tc.desc: UnregisterSettingBrightnessObserver01
-     * @tc.type: FUNC
-     */
-    HWTEST_F(ScreenSettingHelperTest, UnregisterSettingBrightnessObserver01, TestSize.Level1)
-    {
-        ScreenSettingHelper::brightnessObserver_  = new SettingObserver;
-        ScreenSettingHelper::UnregisterSettingBrightnessObserver();
-        EXPECT_EQ(ScreenSettingHelper::brightnessObserver_, nullptr);
-    }
-
-    /**
-     * @tc.name: UnregisterSettingBrightnessObserver02
-     * @tc.desc: UnregisterSettingBrightnessObserver02
-     * @tc.type: FUNC
-     */
-    HWTEST_F(ScreenSettingHelperTest, UnregisterSettingBrightnessObserver02, TestSize.Level1)
-    {
-        ScreenSettingHelper::brightnessObserver_  = nullptr;
-        ScreenSettingHelper::UnregisterSettingBrightnessObserver();
-        ASSERT_EQ(ScreenSettingHelper::brightnessObserver_, nullptr);
-    }
-
-    /**
      * @tc.name: GetSettingDpi01
      * @tc.desc: GetSettingDpi01
      * @tc.type: FUNC
@@ -1012,6 +973,50 @@ namespace {
         LOG_SetCallback(MyLogCallback);
         ScreenSettingHelper::UnregisterSettingDuringCallStateObserver();
         EXPECT_TRUE(g_errLog.find("duringCallStateObserver_ is nullptr") != std::string::npos);
+        LOG_SetCallback(nullptr);
+    }
+
+    /**
+     * @tc.name: RegisterSettingBorderingAreaPercentObserver
+     * @tc.desc: RegisterSettingBorderingAreaPercentObserver
+     * @tc.type: FUNC
+     */
+    HWTEST_F(ScreenSettingHelperTest, RegisterSettingBorderingAreaPercentObserver, TestSize.Level1)
+    {
+        bool flag = false;
+        auto func = [&flag] (const std::string&) {
+            TLOGI(WmsLogTag::DMS, "UT test");
+            flag = true;
+        };
+        ScreenSettingHelper::RegisterSettingBorderingAreaPercentObserver(func);
+        ASSERT_EQ(ScreenSettingHelper::borderingAreaPercentObserver_, nullptr);
+
+        g_errLog.clear();
+        LOG_SetCallback(MyLogCallback);
+        bool flag1 = false;
+        auto func1 = [&flag1] (const std::string&) {
+            TLOGI(WmsLogTag::DMS, "UT test");
+            flag1 = true;
+        };
+        ScreenSettingHelper::RegisterSettingBorderingAreaPercentObserver(func1);
+        EXPECT_FALSE(g_errLog.find("setting bordering area percent observer is registered") != std::string::npos);
+        LOG_SetCallback(nullptr);
+    }
+
+    /**
+     * @tc.name: UnregisterSettingBorderingAreaPercentObserver
+     * @tc.desc: UnregisterSettingBorderingAreaPercentObserver
+     * @tc.type: FUNC
+     */
+    HWTEST_F(ScreenSettingHelperTest, UnregisterSettingBorderingAreaPercentObserver, TestSize.Level1)
+    {
+        ScreenSettingHelper::UnregisterSettingBorderingAreaPercentObserver();
+        ASSERT_EQ(ScreenSettingHelper::duringCallStateObserver_, nullptr);
+
+        g_errLog.clear();
+        LOG_SetCallback(MyLogCallback);
+        ScreenSettingHelper::UnregisterSettingBorderingAreaPercentObserver();
+        EXPECT_TRUE(g_errLog.find("setting observer is nullptr") != std::string::npos);
         LOG_SetCallback(nullptr);
     }
 

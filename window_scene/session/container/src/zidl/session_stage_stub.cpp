@@ -248,6 +248,12 @@ int SessionStageStub::OnRemoteRequest(uint32_t code, MessageParcel& data, Messag
             return HandleUpdateIsShowDecorInFreeMultiWindow(data, reply);
         case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_UPDATE_ANIMATION_SPEED):
             return HandleUpdateAnimationSpeed(data, reply);
+        case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_UPDATE_BRIGHTNESS):
+            return HandleUpdateBrightness(data, reply);
+        case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_ADD_SIDEBAR_BLUR):
+            return HandleAddSidebarBlur(data, reply);
+        case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_SET_SIDEBAR_BLUR_STYLE):
+            return HandleSetSidebarBlurStyleWithType(data, reply);
         default:
             WLOGFE("Failed to find function handler!");
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
@@ -1021,12 +1027,7 @@ int SessionStageStub::HandleExtensionHostData(MessageParcel& data, MessageParcel
 int SessionStageStub::HandleLinkKeyFrameNode(MessageParcel& data, MessageParcel& reply)
 {
     TLOGD(WmsLogTag::WMS_LAYOUT, "in");
-    auto rsKeyFrameNode = RSWindowKeyFrameNode::ReadFromParcel(data);
-    if (!rsKeyFrameNode) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "fail get rsKeyFrameNode");
-        return ERR_INVALID_DATA;
-    }
-    LinkKeyFrameNode(rsKeyFrameNode);
+    LinkKeyFrameNode();
     return ERR_NONE;
 }
 
@@ -1366,6 +1367,42 @@ int SessionStageStub::HandleUpdateIsShowDecorInFreeMultiWindow(MessageParcel& da
     if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
         return ERR_INVALID_DATA;
     }
+    return ERR_NONE;
+}
+
+int SessionStageStub::HandleUpdateBrightness(MessageParcel& data, MessageParcel& reply)
+{
+    TLOGD(WmsLogTag::WMS_ATTRIBUTE, "in");
+    float brightness;
+    if (!data.ReadFloat(brightness)) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Read brightness failed");
+        return ERR_INVALID_VALUE;
+    }
+    WSError errCode = UpdateBrightness(brightness);
+    if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Write errCode failed");
+        return ERR_TRANSACTION_FAILED;
+    }
+    return ERR_NONE;
+}
+
+int SessionStageStub::HandleAddSidebarBlur(MessageParcel& data, MessageParcel& reply)
+{
+    TLOGD(WmsLogTag::WMS_PC, "in");
+    AddSidebarBlur();
+    return ERR_NONE;
+}
+
+int SessionStageStub::HandleSetSidebarBlurStyleWithType(MessageParcel& data, MessageParcel& reply)
+{
+    TLOGD(WmsLogTag::WMS_DECOR, "called!");
+    uint32_t typeValue = 0;
+    if (!data.ReadUint32(typeValue) || typeValue >= static_cast<uint32_t>(SidebarBlurType::END)) {
+        TLOGE(WmsLogTag::WMS_PC, "read reasonType failed");
+        return ERR_INVALID_DATA;
+    }
+    SidebarBlurType type = static_cast<SidebarBlurType>(typeValue);
+    SetSidebarBlurStyleWithType(type);
     return ERR_NONE;
 }
 } // namespace OHOS::Rosen

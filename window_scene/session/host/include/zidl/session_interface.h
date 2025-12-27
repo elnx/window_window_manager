@@ -127,6 +127,8 @@ public:
      * @return Returns WSError::WS_OK if called success, otherwise failed.
      */
     virtual WSError OnRestoreMainWindow() { return WSError::WS_OK; }
+    virtual WMError RestoreFloatMainWindow(
+        const std::shared_ptr<AAFwk::WantParams>& wantParams) { return WMError::WM_OK; }
 
     /**
      * @brief Raise the application subwindow to the top layer of the application.
@@ -149,6 +151,7 @@ public:
         bool isFromMoveToGlobal = false, const MoveConfiguration& moveConfiguration = {},
         const RectAnimationConfig& rectAnimationConfig = {}) { return WSError::WS_OK; }
     virtual WSError UpdateClientRect(const WSRect& rect) { return WSError::WS_OK; }
+    virtual void NotifyWindowStatusDidChangeAfterShowWindow() {}
 
     /**
      * @brief Updates the window's rectangle in global coordinates from client-side state.
@@ -376,6 +379,13 @@ public:
     {
         return WSError::WS_OK;
     }
+
+    /**
+     * @brief get is pip active
+     *
+     * @return WSError
+     */
+    virtual WMError IsPiPActive(bool& status) { return WMError::WM_OK; }
 
     virtual WSError ProcessPointDownSession(int32_t posX, int32_t posY) { return WSError::WS_OK; }
     virtual WSError SendPointEventForMoveDrag(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
@@ -675,6 +685,11 @@ public:
     }
 
     virtual WSError RestartApp(const std::shared_ptr<AAFwk::Want>& want)
+    {
+        return WSError::WS_OK;
+    }
+    
+    virtual WSError NotifyAppForceLandscapeConfigEnableUpdated()
     {
         return WSError::WS_OK;
     }

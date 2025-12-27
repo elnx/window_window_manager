@@ -866,44 +866,6 @@ HWTEST_F(SceneSessionManagerTest, UpdateSessionWindowVisibilityListener, TestSiz
 }
 
 /**
- * @tc.name: GetSessionSnapshotPixelMap01
- * @tc.desc: SceneSesionManager get session snapshot pixelmap
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest, GetSessionSnapshotPixelMap01, TestSize.Level1)
-{
-    SessionInfo info;
-    info.abilityName_ = "GetPixelMap";
-    info.bundleName_ = "GetPixelMap1";
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    sceneSession->SetSessionState(SessionState::STATE_ACTIVE);
-
-    int32_t persistentId = 65535;
-    float scaleValue = 0.5f;
-    auto pixelMap = ssm_->GetSessionSnapshotPixelMap(persistentId, scaleValue);
-    EXPECT_EQ(pixelMap, nullptr);
-}
-
-/**
- * @tc.name: GetSessionSnapshotPixelMap02
- * @tc.desc: SceneSesionManager get session snapshot pixelmap
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest, GetSessionSnapshotPixelMap02, TestSize.Level1)
-{
-    SessionInfo info;
-    info.abilityName_ = "GetPixelMap";
-    info.bundleName_ = "GetPixelMap1";
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    sceneSession->SetSessionState(SessionState::STATE_ACTIVE);
-
-    float scaleValue = 0.5f;
-    int32_t persistentId = 1;
-    auto pixelMap = ssm_->GetSessionSnapshotPixelMap(persistentId, scaleValue);
-    EXPECT_EQ(pixelMap, nullptr);
-}
-
-/**
  * @tc.name: GetSessionSnapshotById
  * @tc.desc: test GetSessionSnapshotById
  * @tc.type: FUNC
@@ -961,9 +923,13 @@ HWTEST_F(SceneSessionManagerTest, GetRootUIContentRemoteObjInner, TestSize.Level
     EXPECT_EQ(ssm_->GetRootUIContentRemoteObjInner(displayId, remoteObj), WMError::WM_ERROR_INVALID_WINDOW);
     auto specificCb = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     ssm_->rootSceneSession_ = sptr<RootSceneSession>::MakeSptr(specificCb);
+    auto oldFoldStatus = PcFoldScreenManager::GetInstance().screenFoldStatus_;
+    auto oldDisplayId = PcFoldScreenManager::GetInstance().displayId_;
     PcFoldScreenManager::GetInstance().screenFoldStatus_ = SuperFoldStatus::HALF_FOLDED;
     PcFoldScreenManager::GetInstance().displayId_ = displayId;
     EXPECT_EQ(ssm_->GetRootUIContentRemoteObjInner(displayId, remoteObj), WMError::WM_ERROR_NULLPTR);
+    PcFoldScreenManager::GetInstance().screenFoldStatus_ = oldFoldStatus;
+    PcFoldScreenManager::GetInstance().displayId_ = oldDisplayId;
     ssm_->rootSceneSession_ = oldRootSession;
 }
 

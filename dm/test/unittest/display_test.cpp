@@ -156,7 +156,6 @@ HWTEST_F(DisplayTest, SetWaterfallCompression01, TestSize.Level1)
 HWTEST_F(DisplayTest, SetWaterfallCompression02, TestSize.Level1)
 {
     DisplayCutoutController::SetIsWaterfallDisplay(true);
-    bool isCompressionEnableOrigin = DisplayCutoutController::IsWaterfallAreaCompressionEnableWhenHorizontal();
     DisplayCutoutController::SetWaterfallAreaCompressionEnableWhenHorzontal(true);
 
     DisplayCutoutController::SetIsWaterfallDisplay(false);
@@ -173,9 +172,6 @@ HWTEST_F(DisplayTest, SetWaterfallCompression02, TestSize.Level1)
     DisplayCutoutController::SetWaterfallAreaCompressionEnableWhenHorzontal(false);
     DisplayCutoutController::SetWaterfallAreaCompressionSizeWhenHorizontal(testSize);
     ASSERT_EQ(0, DisplayCutoutController::GetWaterfallAreaCompressionSizeWhenHorizontal());
-
-    DisplayCutoutController::SetWaterfallAreaCompressionEnableWhenHorzontal(isCompressionEnableOrigin);
-    ASSERT_EQ(isCompressionEnableOrigin, DisplayCutoutController::IsWaterfallAreaCompressionEnableWhenHorizontal());
 }
 
 /**
@@ -334,6 +330,18 @@ HWTEST_F(DisplayTest, GetLiveCreaseRegion, TestSize.Level1)
         ret = disPlay->GetLiveCreaseRegion(region);
         EXPECT_EQ(ret, DMError::DM_OK);
     }
+}
+
+/**
+ * @tc.name: GetRoundedCorner
+ * @tc.desc: test GetRoundedCorner
+ * @tc.type: FUNC
+ */
+HWTEST_F(DisplayTest, GetRoundedCorner, TestSize.Level1)
+{
+    std::vector<RoundedCorner> roundedCorner;
+    auto ret = defaultDisplay_->GetRoundedCorner(roundedCorner);
+    EXPECT_EQ(ret, DMError::DM_ERROR_DEVICE_NOT_SUPPORT);
 }
 
 /**

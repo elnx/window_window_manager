@@ -150,19 +150,6 @@ HWTEST_F(SceneSessionManagerTest6, UpdateSecSurfaceInfo, TestSize.Level1)
 }
 
 /**
- * @tc.name: SetBehindWindowFilterEnabled
- * @tc.desc: SetBehindWindowFilterEnabled
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest6, SetBehindWindowFilterEnabled, TestSize.Level1)
-{
-    int ret = 0;
-    ssm_->SetBehindWindowFilterEnabled(true);
-    ssm_->SetBehindWindowFilterEnabled(false);
-    ASSERT_EQ(ret, 0);
-}
-
-/**
  * @tc.name: GetWindowLayerChangeInfo
  * @tc.desc: Simulate window Layer change
  * @tc.type: FUNC
@@ -340,6 +327,8 @@ HWTEST_F(SceneSessionManagerTest6, DealwithVisibilityChange01, TestSize.Level0)
     ssm_->DealwithVisibilityChange(visibilityChangeInfos, currVisibleData);
     ASSERT_EQ(sceneSession1->GetRSVisible(), true);
     ASSERT_EQ(sceneSession2->GetRSVisible(), false);
+    ssm_->taskScheduler_ ->PostAsyncTaskToExportHandler([]() {}, "testNotifyMemMgr");
+    ssm_->taskScheduler_ ->PostAsyncTaskToExportHandler([]() {}, "testNotifyMemMgr", 100);
 }
 
 /**
@@ -525,6 +514,9 @@ HWTEST_F(SceneSessionManagerTest6, RecoverWatermarkImageForApp, TestSize.Level1)
     ASSERT_NE(nullptr, ssm_);
     std::string watermarkName = "watermark#1";
     EXPECT_EQ(ssm_->RecoverWatermarkImageForApp(watermarkName), WMError::WM_OK);
+    EXPECT_EQ(ssm_->RecoverWatermarkImageForApp(""), WMError::WM_OK);
+    EXPECT_EQ(ssm_->RecoverWatermarkImageForApp(watermarkName), WMError::WM_OK);
+    ssm_->appWatermarkPidMap_.clear();
 }
 
 /**

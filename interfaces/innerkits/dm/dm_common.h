@@ -63,6 +63,7 @@ constexpr uint32_t DISPLAY_A_HEIGHT = 3296;
 constexpr uint32_t DISPLAY_B_HEIGHT = 1608;
 }
 constexpr uint32_t DISPLAY_A_WIDTH = 2472;
+constexpr float DEFAULT_SNAPSHOT_SCALE = 1.0f;
 
 /**
  * @struct HookInfo.
@@ -125,6 +126,7 @@ enum class PowerStateChangeReason : uint32_t {
     STATE_CHANGE_REASON_START_DREAM = 49,
     STATE_CHANGE_REASON_END_DREAM = 50,
     STATE_CHANGE_REASON_SYNCHRONIZE_POWER_STATE = 51,
+    STATE_CHANGE_REASON_APPCAST = 52,
     STATE_CHANGE_REASON_REMOTE = 100,
     STATE_CHANGE_REASON_UNKNOWN = 1000,
 };
@@ -225,6 +227,7 @@ enum class DMError : int32_t {
     DM_ERROR_INVALID_CALLING = 200,
     DM_ERROR_INVALID_PERMISSION = 201,
     DM_ERROR_NOT_SYSTEM_APP = 202,
+    DM_ERROR_DISPLAY_MODE_SWITCH_PENDING = 210,
     DM_ERROR_DEVICE_NOT_SUPPORT = 801,
     DM_ERROR_NOT_SUPPORT_COOR_WHEN_WIRED_CASTING = 100001,
     DM_ERROR_NOT_SUPPORT_COOR_WHEN_WIRLESS_CASTING = 100002,
@@ -420,7 +423,7 @@ enum class RotationInfoType : uint32_t {
 };
 
 /**
- * @brief Window Orientaion
+ * @brief Window Orientation
  */
 enum class WindowOrientation : uint32_t {
     PORTRAIT = 0,
@@ -544,7 +547,7 @@ enum class SuperFoldStatusChangeEvents : uint32_t {
     KEYBOARD_OFF,
     SYSTEM_KEYBOARD_ON,
     SYSTEM_KEYBOARD_OFF,
-    RESOLUITION_EFFECT_CHANGE,
+    RESOLUTION_EFFECT_CHANGE,
     INVALID,
 };
 
@@ -654,6 +657,42 @@ struct SupportedScreenModes : public RefBase {
     uint32_t refreshRate_;
 };
 
+/**
+ * @brief displayRect
+ */
+struct DMRect {
+    int32_t posX_;
+    int32_t posY_;
+    uint32_t width_;
+    uint32_t height_;
+
+    bool operator==(const DMRect& a) const
+    {
+        return (posX_ == a.posX_ && posY_ == a.posY_ && width_ == a.width_ && height_ == a.height_);
+    }
+
+    bool operator!=(const DMRect& a) const
+    {
+        return !this->operator==(a);
+    }
+
+    bool IsUninitializedRect() const
+    {
+        return (posX_ == 0 && posY_ == 0 && width_ == 0 && height_ == 0);
+    }
+
+    bool IsInsideOf(const DMRect& a) const
+    {
+        return (posX_ >= a.posX_ && posY_ >= a.posY_ &&
+            posX_ + width_ <= a.posX_ + a.width_ && posY_ + height_ <= a.posY_ + a.height_);
+    }
+
+    static DMRect NONE()
+    {
+        return {0, 0, 0, 0};
+    }
+};
+
 struct CaptureOption {
     DisplayId displayId_ = DISPLAY_ID_INVALID;
     bool isNeedNotify_ = true;
@@ -661,6 +700,9 @@ struct CaptureOption {
     bool isCaptureFullOfScreen_ = false;
     std::vector<NodeId> surfaceNodesList_ = {}; // exclude surfacenodes in screenshot
     std::vector<NodeId> blackWindowIdList_ = {};
+    float scaleX_ = DEFAULT_SNAPSHOT_SCALE;
+    float scaleY_ = DEFAULT_SNAPSHOT_SCALE;
+    DMRect rect = DMRect::NONE();
 };
 
 struct ExpandOption {
@@ -762,41 +804,6 @@ struct ScreenDirectionInfo {
 };
 
 /**
- * @brief displayRect
- */
-struct DMRect {
-    int32_t posX_;
-    int32_t posY_;
-    uint32_t width_;
-    uint32_t height_;
-
-    bool operator==(const DMRect& a) const
-    {
-        return (posX_ == a.posX_ && posY_ == a.posY_ && width_ == a.width_ && height_ == a.height_);
-    }
-
-    bool operator!=(const DMRect& a) const
-    {
-        return !this->operator==(a);
-    }
-
-    bool IsUninitializedRect() const
-    {
-        return (posX_ == 0 && posY_ == 0 && width_ == 0 && height_ == 0);
-    }
-
-    bool IsInsideOf(const DMRect& a) const
-    {
-        return (posX_ >= a.posX_ && posY_ >= a.posY_ &&
-            posX_ + width_ <= a.posX_ + a.width_ && posY_ + height_ <= a.posY_ + a.height_);
-    }
-    static DMRect NONE()
-    {
-        return {0, 0, 0, 0};
-    }
-};
-
-/**
  * @brief Session option when connect
  */
 struct SessionOption {
@@ -889,6 +896,33 @@ struct RelativePosition {
 struct RotationOption {
     Rotation rotation_ = Rotation::ROTATION_0;
     bool needSetRotation_ = false;
+};
+
+/**
+ * @brief Corner type
+ */
+enum class CornerType : int32_t {
+    TOP_LEFT = 0,
+    TOP_RIGHT = 1,
+    BOTTOM_RIGHT = 2,
+    BOTTOM_LEFT = 3
+};
+
+/**
+ * @brief Rounded corner
+ */
+struct RoundedCorner {
+    CornerType type;
+    Position position;
+    int radius;
+};
+
+enum class DisplayModeChangeReason : uint32_t {
+    DEFAULT = 0,
+    RECOVER,
+    INVALID,
+    SETMODE,
+    FORCE_SET
 };
 }
 #endif // OHOS_ROSEN_DM_COMMON_H

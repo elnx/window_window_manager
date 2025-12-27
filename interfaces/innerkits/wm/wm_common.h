@@ -615,6 +615,7 @@ enum class WindowSizeChangeReason : uint32_t {
     ROOT_SCENE_CHANGE,
     SNAPSHOT_ROTATION = 37,
     SCENE_WITH_ANIMATION,
+    LS_STATE_CHANGE,
     FULL_SCREEN_IN_FORCE_SPLIT,
     END,
 };
@@ -1736,6 +1737,19 @@ enum class PiPControlType : uint32_t {
     CAMERA_SWITCH = 7,
     MUTE_SWITCH = 8,
     END,
+};
+
+/**
+ * @brief Enumerates picture in picture state change reason.
+ */
+enum class PiPStateChangeReason : int32_t {
+    REQUEST_START = 0,
+    AUTO_START = 1,
+    REQUEST_DELETE = 2,
+    PANEL_ACTION_DELETE = 3,
+    DRAG_DELETE = 4,
+    PANEL_ACTION_RESTORE = 5,
+    OTHER = 6,
 };
 
 struct PiPControlStatusInfo {

@@ -129,6 +129,7 @@ public:
     Rotation GetRotation() const;
     void SetRotation(Rotation rotation);
     void SetRotationAndScreenRotationOnly(Rotation rotation);
+    void SetOrientationMatchRotation(Rotation rotation, FoldDisplayMode displayMode);
     void SetScreenRequestedOrientation(Orientation orientation);
     Orientation GetScreenRequestedOrientation() const;
     void SetUpdateToInputManagerCallback(std::function<void(float)> updateToInputManagerCallback);
@@ -177,6 +178,7 @@ public:
     void SetDisplayNodeSecurity();
     void InitRSDisplayNode(RSDisplayNodeConfig& config, Point& startPoint, bool isExtend = false,
         float positionX = 0, float positionY = 0);
+    void ConvertBScreenHeight(uint32_t& height);
 
     DMError GetScreenSupportedColorGamuts(std::vector<ScreenColorGamut>& colorGamuts);
     DMError GetScreenColorGamut(ScreenColorGamut& colorGamut);
@@ -234,6 +236,8 @@ public:
     void SetSupportedRefreshRate(std::vector<uint32_t>&& supportedRefreshRate);
     std::vector<uint32_t> GetSupportedRefreshRate() const;
     void SetForceCloseHdr(bool isForceCloseHdr);
+    void SetBorderingAreaPercent(uint32_t borderingAreaPercent);
+    uint32_t GetBorderingAreaPercent() const;
 
     VirtualScreenFlag GetVirtualScreenFlag();
     void SetVirtualScreenFlag(VirtualScreenFlag screenFlag);
@@ -272,6 +276,7 @@ public:
     void SetValidWidth(uint32_t validWidth);
     uint32_t GetValidHeight() const;
     uint32_t GetValidWidth() const;
+    float GetVirtualPixelRatio() const;
     void SetRealHeight(uint32_t realHeight) { property_.SetScreenRealHeight(realHeight); }
     void SetRealWidth(uint32_t realWidth) { property_.SetScreenRealWidth(realWidth); }
 
@@ -294,6 +299,7 @@ public:
     NodeId nodeId_ {};
 
     int32_t activeIdx_ { 0 };
+    uint32_t borderingAreaPercent_ { 0 };
     std::vector<sptr<SupportedScreenModes>> modes_ = {};
 
     bool isScreenGroup_ { false };
@@ -512,8 +518,8 @@ private:
     /*
      * Create Unique Screen Locked Rotation Parameters
      */
-    bool isUniqueRotationLocked_;
-    int32_t uniqueRotation_;
+    bool isUniqueRotationLocked_ { false };
+    int32_t uniqueRotation_ { 0 };
     std::map<int32_t, int32_t> uniqueRotationOrientationMap_;
 
     /*
