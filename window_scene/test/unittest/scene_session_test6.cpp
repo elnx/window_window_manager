@@ -1584,6 +1584,41 @@ HWTEST_F(SceneSessionTest6, TestRunAfterNVsyncsWithNullVsyncStation, TestSize.Le
 }
 
 /**
+ * @tc.name: TestRestoreGravityWhenDragEndNormal
+ * @tc.desc: Verify RestoreGravityWhenDragEnd triggers RestoreToPreDragGravity after delayed vsyncs
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, TestRestoreGravityWhenDragEndNormal, TestSize.Level1)
+{
+    SessionInfo info;
+    auto session = sptr<SceneSession>::MakeSptr(info, nullptr);
+    // Force PostTask to execute immediately
+    session->handler_ = nullptr;
+
+    auto moveDragController = sptr<MoveDragController>::MakeSptr(wptr(session));
+    moveDragController->preDragGravity_ = Gravity::BOTTOM_RIGHT;
+    session->moveDragController_ = moveDragController;
+
+    struct RSSurfaceNodeConfig config;
+    auto surfaceNode = RSSurfaceNode::Create(config);
+    session->surfaceNode_ = surfaceNode;
+
+    auto mockVsyncStation = std::make_shared<MockVsyncStation>();
+    EXPECT_CALL(*mockVsyncStation, RequestVsync(_))
+        .WillRepeatedly(Invoke([&](const std::shared_ptr<VsyncCallback>& cb) {
+            ASSERT_NE(cb, nullptr);
+            cb->onCallback(0, 0);
+        }));
+    session->SetVsyncStation(mockVsyncStation);
+
+    session->RestoreGravityWhenDragEnd();
+
+    Gravity gravity = surfaceNode->GetStagingProperties().GetFrameGravity();
+    EXPECT_EQ(gravity, Gravity::BOTTOM_RIGHT);
+    EXPECT_EQ(moveDragController->preDragGravity_, std::nullopt);
+}
+
+/**
  * @tc.name: DisableUIFirstIfNeed
  * @tc.desc: DisableUIFirstIfNeed function
  * @tc.type: FUNC

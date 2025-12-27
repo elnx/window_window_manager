@@ -2112,6 +2112,56 @@ HWTEST_F(MoveDragControllerTest, TestUpdateTargetRectOnMoveEvent, TestSize.Level
 }
 
 /**
+ * @tc.name: TestResampleTargetRectOnVsyncNotInMove
+ * @tc.desc: Verify ResampleTargetRectOnVsync returns NONE when not in moving state
+ * @tc.type: FUNC
+ */
+HWTEST_F(MoveDragControllerTest, TestResampleTargetRectOnVsyncNotInMove, TestSize.Level1)
+{
+    // Not in move state
+    moveDragController->isStartMove_ = false;
+
+    auto [mode, _] = moveDragController->ResampleTargetRectOnVsync(1000);
+
+    EXPECT_EQ(mode, TargetRectUpdateMode::NONE);
+}
+
+/**
+ * @tc.name: TestResampleTargetRectOnVsyncResampleInactive
+ * @tc.desc: Verify ResampleTargetRectOnVsync returns NONE when move resample is inactive
+ * @tc.type: FUNC
+ */
+HWTEST_F(MoveDragControllerTest, TestResampleTargetRectOnVsyncResampleInactive, TestSize.Level1)
+{
+    moveDragController->isStartMove_ = true;
+    auto& prop = moveDragController->moveDragProperty_;
+    prop.isMoveResampleActive_ = false;
+    // Skip FPS logic
+    prop.isResampleFpsRangeChecked_ = true;
+
+    auto [mode, _] = moveDragController->ResampleTargetRectOnVsync(1000);
+
+    EXPECT_EQ(mode, TargetRectUpdateMode::NONE);
+}
+
+/**
+ * @tc.name: TestResampleTargetRectOnVsyncSuccess
+ * @tc.desc: Verify ResampleTargetRectOnVsync updates target rect immediately when resampling is active
+ * @tc.type: FUNC
+ */
+HWTEST_F(MoveDragControllerTest, TestResampleTargetRectOnVsyncSuccess, TestSize.Level1)
+{
+    moveDragController->isStartMove_ = true;
+    auto& prop = moveDragController->moveDragProperty_;
+    prop.isMoveResampleActive_ = true;
+    prop.isResampleFpsRangeChecked_ = true;
+
+    auto [mode, _] = moveDragController->ResampleTargetRectOnVsync(1000);
+
+    EXPECT_EQ(mode, TargetRectUpdateMode::UPDATED_IMMEDIATELY);
+}
+
+/**
  * @tc.name: TestUpdateResampleActivationByFpsNoOp
  * @tc.desc: Verify no-op branches of UpdateResampleActivationByFps
  * @tc.type: FUNC
