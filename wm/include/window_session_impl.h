@@ -792,6 +792,7 @@ protected:
     float compatScaleX_ = 1.0f;
     float compatScaleY_ = 1.0f;
     std::atomic_bool isFullScreenInForceSplit_ { false };
+    std::shared_mutex uiContentCreateListenersMutex_;
     std::vector<sptr<IUIContentCreateListener>> uiContentCreateListeners_;
 
     /*

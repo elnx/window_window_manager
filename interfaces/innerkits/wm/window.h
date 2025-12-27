@@ -937,7 +937,7 @@ public:
      *
      * @param uiContent created UIContent object.
      */
-    virtual void OnUIContentCreate(std::weak_ptr<Ace::UIContent> uiContent) {}
+    virtual void OnUIContentCreate(const std::weak_ptr<Ace::UIContent> uiContent) {}
 };
 
 static WMError DefaultCreateErrCode = WMError::WM_OK;
