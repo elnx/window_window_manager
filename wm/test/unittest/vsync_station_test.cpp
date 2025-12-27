@@ -177,6 +177,11 @@ HWTEST_F(VsyncStationTest, TestRunOnceOnNextVsync, TestSize.Level1)
             cb->onCallback(100, 1);
         }));
 
+    // Call the real method, otherwise the mock will not execute the logic
+    EXPECT_CALL(*station, RunOnceOnNextVsync(_))
+        .WillOnce(Invoke(
+            station.get(), &VsyncStation::RunOnceOnNextVsync));
+
     station->RunOnceOnNextVsync([&](int64_t timestamp, int64_t frameCount) {
         callbackCalled = true;
         EXPECT_EQ(timestamp, 100);
@@ -198,6 +203,10 @@ HWTEST_F(VsyncStationTest, TestRunOnceAfterNVsyncsDelayZero, TestSize.Level1)
 
     EXPECT_CALL(*station, RequestVsync(_)).Times(0);
 
+    // Call the real method, otherwise the mock will not execute the logic
+    EXPECT_CALL(*station, RunOnceAfterNVsyncs(_))
+        .WillOnce(Invoke(station.get(), &VsyncStation::RunOnceAfterNVsyncs));
+
     station->RunOnceAfterNVsyncs(0, [&](int64_t, int64_t) { callbackCalled = true; });
 
     EXPECT_FALSE(callbackCalled);
@@ -218,6 +227,10 @@ HWTEST_F(VsyncStationTest, TestRunOnceAfterNVsyncsDelayOne, TestSize.Level1)
             ASSERT_NE(cb, nullptr);
             cb->onCallback(200, 2);
         }));
+
+    // Call the real method, otherwise the mock will not execute the logic
+    EXPECT_CALL(*station, RunOnceOnNextVsync(_))
+        .WillOnce(Invoke(station.get(), &VsyncStation::RunOnceOnNextVsync));
 
     station->RunOnceAfterNVsyncs(1, [&](int64_t timestamp, int64_t frameCount) {
         callbackCalled = true;
@@ -247,6 +260,10 @@ HWTEST_F(VsyncStationTest, TestRunOnceAfterNVsyncsMultiple, TestSize.Level1)
             cb->onCallback(1000 + vsyncCount, vsyncCount);
         }));
 
+    // Call the real method, otherwise the mock will not execute the logic
+    EXPECT_CALL(*station, RunOnceAfterNVsyncs(_))
+        .WillOnce(Invoke(station.get(), &VsyncStation::RunOnceAfterNVsyncs));
+
     station->RunOnceAfterNVsyncs(3, [&](int64_t timestamp, int64_t frameCount) {
         callbackCalled = true;
         EXPECT_EQ(frameCount, 3);
@@ -274,6 +291,10 @@ HWTEST_F(VsyncStationTest, TestRunOnceAfterNVsyncsStationDestroyed, TestSize.Lev
             .WillOnce(Invoke([&](const std::shared_ptr<VsyncCallback>& cb) {
                 savedCallback = cb;
             }));
+
+        // Call the real method, otherwise the mock will not execute the logic
+        EXPECT_CALL(*station, RunOnceAfterNVsyncs(_))
+            .WillOnce(Invoke(station.get(), &VsyncStation::RunOnceAfterNVsyncs));
 
         station->RunOnceAfterNVsyncs(2, [&](int64_t, int64_t) { callbackCalled = true; });
     } // station destroyed here
