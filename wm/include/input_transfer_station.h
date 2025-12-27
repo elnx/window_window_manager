@@ -39,6 +39,7 @@ public:
     void RemoveInputWindow(uint32_t windowId);
     void InjectTouchEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
     void LoadTouchPredictor();
+    void LoadTicketTouchHelper();
     void MarkRegisterToMMI()
     {
         isRegisteredMMI_ = true;
@@ -71,6 +72,8 @@ private:
     void LoadGameController();
 
     static inline bool isTouchPredictorLoaded_ {false};
+
+    static inline bool isTicketTouchHelperLoaded_ {false};
 };
 
 class InputEventListener : public MMI::IInputEventConsumer {
