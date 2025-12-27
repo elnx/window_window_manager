@@ -21,21 +21,29 @@
 
 namespace OHOS {
 namespace Rosen {
-class BaseMockVsyncStation : public VsyncStation {
+class MockVsyncStation : public VsyncStation {
 public:
-    explicit BaseMockVsyncStation(NodeId nodeId = 0,
+    explicit MockVsyncStation(NodeId nodeId = 0,
                               const std::shared_ptr<AppExecFwk::EventHandler>& vsyncHandler = nullptr)
         : VsyncStation(nodeId, vsyncHandler) {}
 
+    // NOTE: Do NOT mock RunOnceOnNextVsync / RunOnceAfterNVsyncs.
+    //
+    // These methods take rvalue-reference parameters (e.g. OnCallback&&) and
+    // are "consuming" APIs by design. When such methods are mocked, gMock
+    // will first take ownership of the rvalue argument for matching/actions,
+    // which effectively moves from it before any Invoke() action is executed.
+    //
+    // As a result, attempting to partial-mock these methods (e.g. via
+    // Invoke(&VsyncStation::RunOnceOnNextVsync)) will pass a moved-from
+    // callback into the base implementation, causing the real logic to be
+    // skipped or behave incorrectly.
+    //
+    // Therefore, for internal logic testing, these methods must use the real
+    // implementation and should not be mocked.
     MOCK_METHOD(void, RequestVsync, (const std::shared_ptr<VsyncCallback>& vsyncCallback), (override));
     MOCK_METHOD(int64_t, GetVSyncPeriod, (), (override));
     MOCK_METHOD(std::optional<uint32_t>, GetFps, (), (override));
-};
-
-class MockVsyncStation : public BaseMockVsyncStation {
-public:
-    MOCK_METHOD(void, RunOnceOnNextVsync, (OnCallback&& callback), (override));
-    MOCK_METHOD(void, RunOnceAfterNVsyncs, (uint32_t delayVsyncCount, OnCallback&& callback), (override));
 };
 } // namespace Rosen
 } // namespace OHOS
