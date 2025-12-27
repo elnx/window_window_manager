@@ -35,6 +35,7 @@ constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "InputTr
 
 const std::string GAME_CONTROLLER_SO_PATH = "/system/lib64/libgamecontroller_event.z.so";
 const std::string TOUCH_PREDICTOR_SO_PATH = "/system/lib64/libtouch_predictor.so";
+const std::string TICKET_TOUCH_HELPER_SO_PATH = "/system/lib64/libticket_touch_helper.so";
 
 static std::unique_ptr<void, void(*)(void*)> gameControllerHandle_{nullptr, [](void* handle) {
     if (handle) {
@@ -49,6 +50,14 @@ static std::unique_ptr<void, void(*)(void*)> touchPredictorHandle_{nullptr, [](v
         TLOGI(WmsLogTag::WMS_EVENT, "[dlclose] TouchPredictor unloaded");
     }
 }};
+
+static std::unique_ptr<void, void(*)(void*)> ticketTouchHelperHandle_{nullptr, [](void* handle) {
+    if (handle) {
+        dlclose(handle);
+        TLOGI(WmsLogTag::WMS_EVENT, "[dlclose] TicketTouchHelper unloaded");
+    }
+}};
+
 
 WM_IMPLEMENT_SINGLE_INSTANCE(InputTransferStation)
 
@@ -154,6 +163,22 @@ void InputEventListener::OnInputEvent(std::shared_ptr<MMI::PointerEvent> pointer
 }
 
 void InputTransferStation::LoadTouchPredictor()
+{
+    if (isTouchPredictorLoaded_) {
+        return;
+    }
+    TLOGI(WmsLogTag::WMS_EVENT, "in");
+    isTouchPredictorLoaded_ = true;
+    void* handle = dlopen(TICKET_TOUCH_HELPER_SO_PATH.c_str(), RTLD_LAZY | RTLD_GLOBAL);
+    if (handle) {
+        TLOGI(WmsLogTag::WMS_EVENT, "dlopen TicketTouchHelper success");
+        touchPredictorHandle_.reset(handle);
+    } else {
+        TLOGW(WmsLogTag::WMS_EVENT, "dlopen %{public}s", dlerror());
+    }
+}
+
+void InputTransferStation::LoadTicketTouchHelper()
 {
     if (isTouchPredictorLoaded_) {
         return;

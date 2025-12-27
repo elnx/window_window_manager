@@ -22,10 +22,12 @@ namespace OHOS::Rosen {
 namespace {
 constexpr int32_t PUBLISHER_UID = 7800;
 const std::string TOUCH_PREDICT_ENABLE = "touch.events.touchpredict";
+const std::string TICKET_TOUCH_HELPER_ENABLE = "touch.events.tickettouchhelper";
 } // namespace
 
 void WindowEventSubscribeProxy::SubscribeEvent()
 {
+    TLOGI(WmsLogTag::WMS_EVENT, "Subscribe %{public}s Event", TICKET_TOUCH_HELPER_ENABLE.c_str());
     TLOGI(WmsLogTag::WMS_EVENT, "Subscribe %{public}s Event", TOUCH_PREDICT_ENABLE.c_str());
     std::lock_guard<std::mutex> lock(mutex_);
     if (windowEventReceiver_ == nullptr) {
@@ -33,8 +35,8 @@ void WindowEventSubscribeProxy::SubscribeEvent()
         MatchingSkills matchingSkills;
         // add common events
         matchingSkills.AddEvent(TOUCH_PREDICT_ENABLE);
+        matchingSkills.AddEvent(TICKET_TOUCH_HELPER_ENABLE);
         CommonEventSubscribeInfo subscribeInfo(matchingSkills);
-        subscribeInfo.SetPublisherUid(PUBLISHER_UID);
         subscribeInfo.SetThreadMode(EventFwk::CommonEventSubscribeInfo::ThreadMode::HANDLER);
 
         // init Receiver
@@ -73,6 +75,10 @@ void WindowEventSubscriber::OnReceiveEvent(const CommonEventData& data)
         TLOGI(WmsLogTag::WMS_EVENT, "OnReceiveEvent received %{public}s", action.c_str());
         InputTransferStation::GetInstance().LoadTouchPredictor();
         return;
+    }
+    if (action == TICKET_TOUCH_HELPER_ENABLE) {
+        TLOGI(WmsLogTag::WMS_EVENT,"OnReceiveEvent received%{public}s", action.c_str());
+        InputTransferStation::GetInstance().LoadTicketTouchHelper();
     }
 }
 
