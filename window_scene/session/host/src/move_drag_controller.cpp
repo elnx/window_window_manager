@@ -42,7 +42,7 @@
 #include "window_manager_hilog.h"
 #include "wm_common_inner.h"
 
-#define RETURN_IF_NULL_EX(param, funcName, ...)                                                \
+#define RETURN_IF_NULL_WITH_FUNC(param, funcName, ...)                                         \
     do {                                                                                       \
         if (!param) {                                                                          \
             TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s: %{public}s is null", funcName, #param); \
@@ -50,7 +50,7 @@
         }                                                                                      \
     } while (0)
 
-#define RETURN_IF_NULL(param, ...) RETURN_IF_NULL_EX(param, __func__, __VA_ARGS__)
+#define RETURN_IF_NULL(param, ...) RETURN_IF_NULL_WITH_FUNC(param, __func__, __VA_ARGS__)
 
 namespace OHOS::Rosen {
 namespace {
