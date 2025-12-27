@@ -2112,6 +2112,44 @@ HWTEST_F(MoveDragControllerTest, TestUpdateTargetRectOnMoveEvent, TestSize.Level
 }
 
 /**
+ * @tc.name: TestResampleTargetRectOnVsyncAllBranches
+ * @tc.desc: Verify ResampleTargetRectOnVsync behavior under different move/resample states
+ * @tc.type: FUNC
+ */
+HWTEST_F(MoveDragControllerTest, TestResampleTargetRectOnVsyncAllBranches, TestSize.Level1)
+{
+    constexpr int64_t VSYNC_TIME = 1000;
+    auto& prop = moveDragController->moveDragProperty_;
+
+    // Case 1: Drag not started
+    moveDragController->isStartMove_ = false;
+
+    {
+        auto [mode, _] = moveDragController->ResampleTargetRectOnVsync(VSYNC_TIME);
+        EXPECT_EQ(mode, TargetRectUpdateMode::NONE);
+    }
+
+    // Case 2: Drag started but move resample is inactive
+    moveDragController->isStartMove_ = true;
+    prop.isMoveResampleActive_ = false;
+    prop.isResampleFpsRangeChecked_ = true; // Skip FPS logic
+
+    {
+        auto [mode, _] = moveDragController->ResampleTargetRectOnVsync(VSYNC_TIME);
+        EXPECT_EQ(mode, TargetRectUpdateMode::NONE);
+    }
+
+    // Case 3: Drag started and move resample is active
+    prop.isMoveResampleActive_ = true;
+    prop.isResampleFpsRangeChecked_ = true;
+
+    {
+        auto [mode, _] = moveDragController->ResampleTargetRectOnVsync(VSYNC_TIME);
+        EXPECT_EQ(mode, TargetRectUpdateMode::UPDATED_IMMEDIATELY);
+    }
+}
+
+/**
  * @tc.name: TestUpdateResampleActivationByFpsNoOp
  * @tc.desc: Verify no-op branches of UpdateResampleActivationByFps
  * @tc.type: FUNC
