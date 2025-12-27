@@ -969,12 +969,16 @@ HWTEST_F(SceneSessionTest5, RequestKeyFrameNextVsync, Function | SmallTest | Lev
     session->handler_ = nullptr;
     uint64_t requestStamp = 0;
     uint64_t count = 0;
+    uint32_t triggerCount = 0;
 
     auto mockVsyncStation = std::make_shared<MockVsyncStation>();
     EXPECT_CALL(*mockVsyncStation, RequestVsync(_))
         .WillRepeatedly(Invoke([&](const std::shared_ptr<VsyncCallback>& cb) {
             ASSERT_NE(cb, nullptr);
-            cb->onCallback(0, 0);
+            // Trigger the vsync callback only once to avoid recursive re-entry in tests.
+            if (++triggerCount <= 1) {
+                cb->onCallback(0, 0);
+            }
         }));
     session->SetVsyncStation(mockVsyncStation);
 
