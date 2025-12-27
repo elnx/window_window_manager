@@ -144,7 +144,7 @@ ohos_unittest("ws_scene_session_event_test") {
     "${window_base_path}/window_scene/test/mock/",
   ]
 
-  sources = [ 
+  sources = [
     "${window_base_path}/window_scene/test/mock/mock_accesstoken_kit.cpp",
     "scene_session_event_test.cpp",
   ]
