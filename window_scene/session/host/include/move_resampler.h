@@ -156,10 +156,10 @@ private:
     double Lowpass(double prev, double curr, double alpha) const;
 
     FilterParam filterParam_;
-    bool initialized = false;
-    int64_t preTimeUs = 0;
-    double preValue = 0.0;
-    double preDeriv = 0.0;
+    bool initialized_ = false;
+    int64_t preTimeUs_ = 0;
+    double preValue_ = 0.0;
+    double preDeriv_ = 0.0;
 
     /**
      * @brief Indicates whether an explicit initial filter value is provided.
