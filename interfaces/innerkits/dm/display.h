@@ -19,6 +19,7 @@
 #include <string>
 #include "dm_common.h"
 #include "noncopyable.h"
+#include "display_info.h"
 typedef struct napi_env__* display_napi_env;
 
 
@@ -146,7 +147,7 @@ public:
      *
      * @return Cutout info of the display.
      */
-    sptr<CutoutInfo> GetCutoutInfo() const;
+    sptr<CutoutInfo> GetCutoutInfo(sptr<DisplayInfo> displayinfo = nullptr) const;
 
     /**
      * @brief Get rounded corner of the display.
@@ -201,9 +202,9 @@ public:
     DMError GetLiveCreaseRegion(FoldCreaseRegion& region) const;
 
     /**
-     * @brief Set the display info 
+     * @brief Set the display info
      * @param env display_napi_env of the display
-     * @return 
+     * @return
      */
     void SetDisplayInfoEnv(display_napi_env env);
 
