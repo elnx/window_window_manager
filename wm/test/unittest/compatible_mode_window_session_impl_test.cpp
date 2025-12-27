@@ -140,6 +140,23 @@ HWTEST_F(CompatibleModeWindowSessionImplTest, UnregisterUIContentCreateListenerW
 
 /**
  * @tc.name: UpdateCompatibleStyleMode
+ * @tc.desc: UpdateCompatibleStyleModeWithInvalidMode
+ * @tc.type: FUNC
+ */
+HWTEST_F(CompatibleModeWindowSessionImplTest, UpdateCompatibleStyleModeWithInvalidMode, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "UpdateCompatibleStyleModeWithInvalidMode test start";
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    auto ret = window->UpdateCompatibleStyleMode(CompatibleStyleMode::LANDSCAPE_SPLIT);
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_PARAM);
+    ret = window->UpdateCompatibleStyleMode(static_cast<CompatibleStyleMode>(-2));
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_PARAM);
+    GTEST_LOG_(INFO) << "UpdateCompatibleStyleModeWithInvalidMode test end";
+}
+
+/**
+ * @tc.name: UpdateCompatibleStyleMode
  * @tc.desc: UpdateCompatibleStyleModeWithNullSession
  * @tc.type: FUNC
  */
@@ -162,7 +179,7 @@ HWTEST_F(CompatibleModeWindowSessionImplTest, UpdateCompatibleStyleModeWithNullS
  */
 HWTEST_F(CompatibleModeWindowSessionImplTest, UpdateCompatibleStyleMode, TestSize.Level1)
 {
-    GTEST_LOG_(INFO) << "UpdateCompatibleStyleModeWithNullSession test start";
+    GTEST_LOG_(INFO) << "UpdateCompatibleStyleMode test start";
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
     window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
@@ -170,7 +187,7 @@ HWTEST_F(CompatibleModeWindowSessionImplTest, UpdateCompatibleStyleMode, TestSiz
     window->hostSession_ = sptr<SessionMocker>::MakeSptr(sessionInfo);
     auto ret = window->UpdateCompatibleStyleMode(CompatibleStyleMode::LANDSCAPE_18_9);
     EXPECT_EQ(ret, WMError::WM_OK);
-    GTEST_LOG_(INFO) << "UpdateCompatibleStyleModeWithNullSession test end";
+    GTEST_LOG_(INFO) << "UpdateCompatibleStyleMode test end";
 }
 } // namespace
 } // namespace Rosen

@@ -2296,11 +2296,15 @@ WMError WindowSessionImpl::InitUIContent(const std::string& contentInfo, void* e
             uiContent_->SetContainerModalTitleVisible(false, true);
             uiContent_->EnableContainerModalCustomGesture(true);
         }
-        for (auto& listener : uiContentCreateListeners_) {
-            listener->OnUIContentCreate(std::weak_ptr<Ace::UIContent>(uiContent_));
-        }
         TLOGI(WmsLogTag::DEFAULT, "[%{public}d, %{public}d]",
             uiContent_->IsUIExtensionSubWindow(), uiContent_->IsUIExtensionAbilityProcess());
+    }
+    {
+        const std::weak_ptr<Ace::UIContent> weakUIContent = std::weak_ptr<Ace::UIContent>(GetUIContentSharedPtr());
+        std::shared_lock<std::shared_mutex> lock(uiContentCreateListenersMutex_);
+        for (const auto& listener : uiContentCreateListeners_) {
+            listener->OnUIContentCreate(weakUIContent);
+        }
     }
     RegisterUIContenCallback();
     return WMError::WM_OK;
@@ -9138,7 +9142,7 @@ WMError WindowSessionImpl::RegisterUIContentCreateListener(const sptr<IUIContent
         return WMError::WM_ERROR_NULLPTR;
     }
     TLOGI(WmsLogTag::WMS_COMPAT, "id: %{public}d", GetParentId());
-    std::unique_lock<std::shared_mutex> lock(uiContentMutex_);
+    std::unique_lock<std::shared_mutex> lock(uiContentCreateListenersMutex_);
     uiContentCreateListeners_.emplace_back(listener);
     return WMError::WM_OK;
 }
@@ -9150,7 +9154,7 @@ WMError WindowSessionImpl::UnregisterUIContentCreateListener(const sptr<IUIConte
         return WMError::WM_ERROR_NULLPTR;
     }
     TLOGI(WmsLogTag::WMS_COMPAT, "id: %{public}d", GetParentId());
-    std::unique_lock<std::shared_mutex> lock(uiContentMutex_);
+    std::unique_lock<std::shared_mutex> lock(uiContentCreateListenersMutex_);
     auto iter = std::find(uiContentCreateListeners_.begin(), uiContentCreateListeners_.end(), listener);
     if (iter != uiContentCreateListeners_.end()) {
         uiContentCreateListeners_.erase(iter);
@@ -9163,6 +9167,11 @@ WMError WindowSessionImpl::UnregisterUIContentCreateListener(const sptr<IUIConte
 WMError WindowSessionImpl::UpdateCompatibleStyleMode(CompatibleStyleMode mode)
 {
     TLOGI(WmsLogTag::WMS_COMPAT, "id:%{public}d mode:%{public}d", GetParentId(), static_cast<int32_t>(mode));
+    if (static_cast<int32_t>(mode) < static_cast<int32_t>(CompatibleStyleMode::INVALID_VALUE) ||
+        static_cast<int32_t>(mode) >= static_cast<int32_t>(CompatibleStyleMode::LANDSCAPE_SPLIT)) {
+        TLOGE(WmsLogTag::WMS_COMPAT, "invalid mode:%{public}d", static_cast<int32_t>(mode));
+        return WMError::WM_ERROR_INVALID_PARAM;
+    }
     auto hostSession = GetHostSession();
     if (!hostSession) {
         TLOGNE(WmsLogTag::WMS_COMPAT, "hostSession is null");
