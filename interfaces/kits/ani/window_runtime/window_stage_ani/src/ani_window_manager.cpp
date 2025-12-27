@@ -737,7 +737,8 @@ void AniWindowManager::SetWindowLayoutMode(ani_env* env, ani_long nativeObj, ani
         aniWindowManager->OnSetWindowLayoutMode(env, mode);
     } else {
         TLOGE(WmsLogTag::WMS_LAYOUT, "[ANI] aniWindowManager is nullptr");
-        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
+            "[window][setWindowLayoutMode]msg: aniWindowManager is nullptr");
     }
 }
 
