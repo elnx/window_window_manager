@@ -207,20 +207,16 @@ Orientation Display::GetOrientation() const
 
 void Display::UpdateDisplayInfo(sptr<DisplayInfo> displayInfo) const
 {
-    if (displayInfo == nullptr) {
-        TLOGE(WmsLogTag::DMS, "displayInfo is invalid");
+    if (displayInfo == nullptr || pImpl_ == nullptr) {
+        TLOGE(WmsLogTag::DMS, "displayInfo or pImpl_ is nullptr");
         return;
     }
 
-    if (pImpl_ == nullptr) {
-        TLOGE(WmsLogTag::DMS, "pImpl_ is nullptr");
-        return;
-    }
     pImpl_->SetDisplayInfo(displayInfo);
 }
 
-//per display info on thread which is presented for env
-//env is used to update display info
+// per display info on thread which is presented for env
+// env is used to update display info
 void Display::SetDisplayInfoEnv(display_napi_env env)
 {
     if (pImpl_ == nullptr) {
@@ -255,7 +251,7 @@ void Display::UpdateDisplayInfo() const
     }
 
     auto displayInfo = SingletonContainer::Get<DisplayManagerAdapter>().GetDisplayInfo(GetId());
-    if (displayInfo == nullptr || pImpl_ == nullptr) {
+    if (displayInfo == nullptr) {
             return;
     }
     UpdateDisplayInfo(displayInfo);
@@ -265,8 +261,8 @@ void Display::UpdateDisplayInfo() const
         pImpl_->SetValidFlag(true);
         TLOGD(WmsLogTag::DMS, "set validFlag true PID %{public}d TID %{public}d", getpid(), gettid());
 
-        //post task to current thread, the task will be executed after current task
-        //the task is used to presented current task is finish
+        // post task to current thread, the task will be executed after current task
+        // the task is used to presented current task is finish
         auto asyncTask = [this]() {
             pImpl_->SetValidFlag(false);
             TLOGD(WmsLogTag::DMS, "set validFlag false PID %{public}d TID %{public}d", getpid(), gettid());
@@ -274,7 +270,7 @@ void Display::UpdateDisplayInfo() const
         napi_status ret = napi_send_event(env, asyncTask, napi_eprio_vip, "UpdateDisplayValid");
         if (ret != napi_status::napi_ok) {
             pImpl_->SetValidFlag(false);
-            TLOGE(WmsLogTag::DMS, "Failed to SendEvent");
+            TLOGD(WmsLogTag::DMS, "Failed to SendEvent");
         }
     }
 }
@@ -313,20 +309,26 @@ sptr<DisplayInfo> Display::GetDisplayInfoWithCache() const
     return pImpl_->GetDisplayInfo();
 }
 
-sptr<CutoutInfo> Display::GetCutoutInfo() const
+sptr<CutoutInfo> Display::GetCutoutInfo(sptr<DisplayInfo> displayInfo) const
 {
-    auto displayInfo = GetDisplayInfo();
     if (displayInfo == nullptr) {
+        displayInfo = GetDisplayInfo();
+        if (displayInfo == nullptr) {
         return nullptr;
+        }
     }
-    return SingletonContainer::Get<DisplayManagerAdapter>().GetCutoutInfo(
-        GetId(), displayInfo->GetWidth(), displayInfo->GetHeight(), displayInfo->GetOriginRotation());
+    return SingletonContainer::Get<DisplayManagerAdapter>().GetCutoutInfo(displayInfo->GetDisplayId(),
+        displayInfo->GetWidth(), displayInfo->GetHeight(), displayInfo->GetOriginRotation());
 }
 
 DMError Display::GetRoundedCorner(std::vector<RoundedCorner>& roundedCorner) const
 {
+    auto displayInfo = GetDisplayInfo();
+    if (displayInfo == nullptr) {
+        return DMError::DM_ERROR_NULLPTR;
+    }
     return SingletonContainer::Get<DisplayManagerAdapter>().GetRoundedCorner(roundedCorner,
-        GetId(), GetWidth(), GetHeight());
+        displayInfo->GetDisplayId(), displayInfo->GetWidth(), displayInfo->GetHeight());
 }
 
 DMError Display::HasImmersiveWindow(bool& immersive)

@@ -448,10 +448,11 @@ napi_value JsDisplay::OnGetCutoutInfo(napi_env env, napi_callback_info info)
     if (argc >= ARGC_ONE && argv[ARGC_ONE - 1] != nullptr && GetType(env, argv[ARGC_ONE - 1]) == napi_function) {
         lastParam = argv[ARGC_ONE - 1];
     }
+    sptr<DisplayInfo> displayinfo = display_->GetDisplayInfo();
     std::unique_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, lastParam, &result);
-    auto asyncTask = [this, env, task = napiAsyncTask.get()]() {
+    auto asyncTask = [this, env, task = napiAsyncTask.get(), displayinfo]() {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsDisplay::OnGetCutoutInfo");
-        sptr<CutoutInfo> cutoutInfo = display_->GetCutoutInfo();
+        sptr<CutoutInfo> cutoutInfo = display_->GetCutoutInfo(displayinfo);
         if (cutoutInfo != nullptr) {
             task->Resolve(env, CreateJsCutoutInfoObject(env, cutoutInfo));
             TLOGND(WmsLogTag::DMS, "JsDisplay::OnGetCutoutInfo success");
