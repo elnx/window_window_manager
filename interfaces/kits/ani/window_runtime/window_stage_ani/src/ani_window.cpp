@@ -4563,6 +4563,12 @@ void AniWindow::EnableDrag(ani_env* env, ani_boolean enable)
         return;
     }
 
+    if (WindowHelper::IsInputWindow(window->GetType())) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "is not allowed since input window");
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING);
+        return;
+    }
+
     bool dragEnabled = static_cast<bool>(enable);
     const WMError ret = windowToken_->EnableDrag(dragEnabled);
     const WmErrorCode errorCode = AniWindowUtils::ToErrorCode(ret);
