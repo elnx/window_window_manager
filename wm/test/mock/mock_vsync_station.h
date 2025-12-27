@@ -21,7 +21,7 @@
 
 namespace OHOS {
 namespace Rosen {
-class MockVsyncStation : public VsyncStation {
+class BaseMockVsyncStation : public VsyncStation {
 public:
     explicit MockVsyncStation(NodeId nodeId = 0,
                               const std::shared_ptr<AppExecFwk::EventHandler>& vsyncHandler = nullptr)
@@ -29,10 +29,14 @@ public:
     ~MockVsyncStation() override = default;
 
     MOCK_METHOD(void, RequestVsync, (const std::shared_ptr<VsyncCallback>& vsyncCallback), (override));
-    MOCK_METHOD(void, RunOnceOnNextVsync, (OnCallback&& callback), (override));
-    MOCK_METHOD(void, RunOnceAfterNVsyncs, (uint32_t delayVsyncCount, OnCallback&& callback), (override));
     MOCK_METHOD(int64_t, GetVSyncPeriod, (), (override));
     MOCK_METHOD(std::optional<uint32_t>, GetFps, (), (override));
+};
+
+class MockVsyncStation : public BaseMockVsyncStation {
+public:
+    MOCK_METHOD(void, RunOnceOnNextVsync, (OnCallback && callback), (override));
+    MOCK_METHOD(void, RunOnceAfterNVsyncs, (uint32_t delayVsyncCount, OnCallback&& callback), (override));
 };
 } // namespace Rosen
 } // namespace OHOS

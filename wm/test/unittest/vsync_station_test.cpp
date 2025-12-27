@@ -168,7 +168,7 @@ HWTEST_F(VsyncStationTest, DecreaseRequestVsyncTimes, TestSize.Level1)
  */
 HWTEST_F(VsyncStationTest, TestRunOnceOnNextVsync, TestSize.Level1)
 {
-    auto station = std::make_shared<MockVsyncStation>();
+    auto station = std::make_shared<BaseMockVsyncStation>();
     bool callbackCalled = false;
 
     EXPECT_CALL(*station, RequestVsync(_))
@@ -198,7 +198,7 @@ HWTEST_F(VsyncStationTest, TestRunOnceOnNextVsync, TestSize.Level1)
  */
 HWTEST_F(VsyncStationTest, TestRunOnceAfterNVsyncsDelayZero, TestSize.Level1)
 {
-    auto station = std::make_shared<MockVsyncStation>();
+    auto station = std::make_shared<BaseMockVsyncStation>();
     bool callbackCalled = false;
 
     EXPECT_CALL(*station, RequestVsync(_)).Times(0);
@@ -219,7 +219,7 @@ HWTEST_F(VsyncStationTest, TestRunOnceAfterNVsyncsDelayZero, TestSize.Level1)
  */
 HWTEST_F(VsyncStationTest, TestRunOnceAfterNVsyncsDelayOne, TestSize.Level1)
 {
-    auto station = std::make_shared<MockVsyncStation>();
+    auto station = std::make_shared<BaseMockVsyncStation>();
     bool callbackCalled = false;
 
     EXPECT_CALL(*station, RequestVsync(_))
@@ -250,7 +250,7 @@ HWTEST_F(VsyncStationTest, TestRunOnceAfterNVsyncsDelayOne, TestSize.Level1)
  */
 HWTEST_F(VsyncStationTest, TestRunOnceAfterNVsyncsMultiple, TestSize.Level1)
 {
-    auto station = std::make_shared<MockVsyncStation>();
+    auto station = std::make_shared<BaseMockVsyncStation>();
 
     bool callbackCalled = false;
     int vsyncCount = 0;
@@ -287,7 +287,7 @@ HWTEST_F(VsyncStationTest, TestRunOnceAfterNVsyncsStationDestroyed, TestSize.Lev
     std::shared_ptr<VsyncCallback> savedCallback;
 
     {
-        auto station = std::make_shared<MockVsyncStation>();
+        auto station = std::make_shared<BaseMockVsyncStation>();
 
         EXPECT_CALL(*station, RequestVsync(_))
             .WillOnce(Invoke([&](const std::shared_ptr<VsyncCallback>& cb) {
