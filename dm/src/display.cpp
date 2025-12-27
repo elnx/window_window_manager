@@ -26,6 +26,8 @@
 #include "singleton_container.h"
 #include "window_manager_hilog.h"
 #include "pixel_map_napi.h"
+#include "ani.h"
+#include "concurrency_helpers.h"
 
 namespace OHOS::Rosen {
 class Display::Impl : public RefBase {
@@ -50,14 +52,20 @@ public:
         displayUpdateTime_ = std::chrono::steady_clock::now();
     }
 
-    void SetDisplayInfoEnv(display_napi_env env)
+    void SetDisplayInfoEnv(void* env, EnvType type)
     {
         env_ = env;
+        envType_ = type;
     }
 
-    display_napi_env GetDisplayInfoEnv()
+    void* GetDisplayInfoEnv()
     {
         return env_;
+    }
+
+    EnvType GetEnvType()
+    {
+        return envType_;
     }
 
     void SetValidFlag(bool validFlag)
@@ -78,7 +86,7 @@ public:
 private:
     sptr<DisplayInfo> displayInfo_;
     bool validFlag_ = false;
-    display_napi_env env_ = nullptr;
+    void* env = EnvType::NONE;
     std::chrono::steady_clock::time_point displayUpdateTime_{};
     std::mutex displayInfoMutex_;
 };
@@ -207,28 +215,24 @@ Orientation Display::GetOrientation() const
 
 void Display::UpdateDisplayInfo(sptr<DisplayInfo> displayInfo) const
 {
-    if (displayInfo == nullptr) {
-        TLOGE(WmsLogTag::DMS, "displayInfo is invalid");
+    if (displayInfo == nullptr || pImpl_ == nullptr) {
+        TLOGE(WmsLogTag::DMS, "displayInfo or pImpl_ is nullptr");
         return;
     }
 
-    if (pImpl_ == nullptr) {
-        TLOGE(WmsLogTag::DMS, "pImpl_ is nullptr");
-        return;
-    }
     pImpl_->SetDisplayInfo(displayInfo);
 }
 
-//per display info on thread which is presented for env
-//env is used to update display info
-void Display::SetDisplayInfoEnv(display_napi_env env)
+// per display info on thread which is presented for env
+// env is used to update display info
+void Display::SetDisplayInfoEnv(void* env, EnvType type)
 {
     if (pImpl_ == nullptr) {
         TLOGE(WmsLogTag::DMS, "pImpl_ is nullptr");
         return;
     }
 
-    pImpl_->SetDisplayInfoEnv(env);
+    pImpl_->SetDisplayInfoEnv(env, type);
 }
 
 uint32_t Display::GetDisplayInfoLifeTime()
@@ -255,18 +259,19 @@ void Display::UpdateDisplayInfo() const
     }
 
     auto displayInfo = SingletonContainer::Get<DisplayManagerAdapter>().GetDisplayInfo(GetId());
-    if (displayInfo == nullptr || pImpl_ == nullptr) {
+    if (displayInfo == nullptr) {
             return;
     }
     UpdateDisplayInfo(displayInfo);
-    
-    display_napi_env env = pImpl_->GetDisplayInfoEnv();
-    if (env != nullptr) {
+    EnvType type = pImpl_->GetEnvType();
+    void* env = pImpl_->GetDisplayInfoEnv();
+    if (type == EnvType::NAPI) {
+        display_napi_env env = static_cast<display_napi_env>(env);
         pImpl_->SetValidFlag(true);
         TLOGD(WmsLogTag::DMS, "set validFlag true PID %{public}d TID %{public}d", getpid(), gettid());
 
-        //post task to current thread, the task will be executed after current task
-        //the task is used to presented current task is finish
+        // post task to current thread, the task will be executed after current task
+        // the task is used to presented current task is finish
         auto asyncTask = [this]() {
             pImpl_->SetValidFlag(false);
             TLOGD(WmsLogTag::DMS, "set validFlag false PID %{public}d TID %{public}d", getpid(), gettid());
@@ -274,8 +279,22 @@ void Display::UpdateDisplayInfo() const
         napi_status ret = napi_send_event(env, asyncTask, napi_eprio_vip, "UpdateDisplayValid");
         if (ret != napi_status::napi_ok) {
             pImpl_->SetValidFlag(false);
-            TLOGE(WmsLogTag::DMS, "Failed to SendEvent");
+            TLOGD(WmsLogTag::DMS, "Failed to SendEvent");
         }
+    } else if (type == EnvType::ANI){
+        display_ani_env env = static_cast<display_ani_env>(env);
+        pImpl_->SetValidFlag(true);
+        TLOGD(WmsLogTag::DMS, "set validFlag true PID %{public}d TID %{public}d", getpid(), gettid());
+        arkts::concurrency_helpers::AniWorkerId workerid = 0;
+        workerid = arkts::concurrency_helpers::GetWorkerId(env);
+        auto status = arkts::concurrency_helpers::SendEvent(env, workerid,
+        [] (void *data)) {
+            const Display *disPlay = static_cast<Display *>(data);
+            display->pImpl_->SetValidFlag(false);
+            TLOGD(WmsLogTag::DMS, "set validFlag false PID %{public}d TID %{public}d", getpid(), gettid());
+        }, const_cast<void*>(static_cast<const void*(this), 0);
+    } else {
+        TLOGD(WmsLogTag::DMS, "update without env");
     }
 }
 
@@ -313,20 +332,26 @@ sptr<DisplayInfo> Display::GetDisplayInfoWithCache() const
     return pImpl_->GetDisplayInfo();
 }
 
-sptr<CutoutInfo> Display::GetCutoutInfo() const
+sptr<CutoutInfo> Display::GetCutoutInfo(sptr<DisplayInfo> displayInfo) const
 {
-    auto displayInfo = GetDisplayInfo();
     if (displayInfo == nullptr) {
+        displayInfo = GetDisplayInfo();
+        if (displayInfo == nullptr) {
         return nullptr;
+        }
     }
-    return SingletonContainer::Get<DisplayManagerAdapter>().GetCutoutInfo(
-        GetId(), displayInfo->GetWidth(), displayInfo->GetHeight(), displayInfo->GetOriginRotation());
+    return SingletonContainer::Get<DisplayManagerAdapter>().GetCutoutInfo(displayInfo->GetDisplayId(),
+        displayInfo->GetWidth(), displayInfo->GetHeight(), displayInfo->GetOriginRotation());
 }
 
 DMError Display::GetRoundedCorner(std::vector<RoundedCorner>& roundedCorner) const
 {
+    auto displayInfo = GetDisplayInfo();
+    if (displayInfo == nullptr) {
+        return DMError::DM_ERROR_NULLPTR;
+    }
     return SingletonContainer::Get<DisplayManagerAdapter>().GetRoundedCorner(roundedCorner,
-        GetId(), GetWidth(), GetHeight());
+        displayInfo->GetDisplayId(), displayInfo->GetWidth(), displayInfo->GetHeight());
 }
 
 DMError Display::HasImmersiveWindow(bool& immersive)

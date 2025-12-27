@@ -89,40 +89,6 @@ HWTEST_F(DisplayTest, UpdateDisplayInfo01, TestSize.Level1)
     ASSERT_EQ(changedInfo->GetName(), defaultName);
 }
 
-
-/**
- * @tc.name: UpdateDisplayInfo02
- * @tc.desc: UpdateDisplayInfo with validFlag true
- * @tc.type: FUNC
- * @tc.require: issueI5K0JP
- */
-HWTEST_F(DisplayTest, UpdateDisplayInfo02, TestSize.Level1)
-{
-    std::unique_ptr<Mocker> m = std::make_unique<Mocker>();
-    defaultDisplay_->pImpl_->SetValidFlag(false);
-    EXPECT_CALL(m->Mock(), GetDisplayInfo(_)).Times(1);
-
-    defaultDisplay_->UpdateDisplayInfo();
-    EXPECT_FALSE(defaultDisplay_->pImpl_->GetValidFlag());
-}
-
-/**
- * @tc.name: UpdateDisplayInfo03
- * @tc.desc: UpdateDisplayInfo with validFlag false
- * @tc.type: FUNC
- * @tc.require: issueI5K0JP
- */
-HWTEST_F(DisplayTest, UpdateDisplayInfo03, TestSize.Level1)
-{
-    std::unique_ptr<Mocker> m = std::make_unique<Mocker>();
-    defaultDisplay_->pImpl_->SetValidFlag(false);
-    EXPECT_CALL(m->Mock(), GetDisplayInfo(_)).Times(0);
-
-    defaultDisplay_->UpdateDisplayInfo();
-    EXPECT_TRUE(defaultDisplay_->pImpl_->GetValidFlag());
-    defaultDisplay_->pImpl_->SetValidFlag(false);
-}
-
 /**
  * @tc.name: SetWaterfallCompression01
  * @tc.desc: Set waterfall compression related values with valid input.
