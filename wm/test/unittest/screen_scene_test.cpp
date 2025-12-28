@@ -262,12 +262,15 @@ HWTEST_F(ScreenSceneTest, IsAppWindow, TestSize.Level1)
 HWTEST_F(ScreenSceneTest, RegisterInputEventListener, TestSize.Level1)
 {
     ScreenScene screenScene("UNKNOWN");
+    auto prevStaticRootScene = RootScene::staticRootScene_;
 
     RootScene::staticRootScene_ = nullptr;
     screenScene.RegisterInputEventListener();
+
     RootScene::staticRootScene_ = sptr<RootScene>::MakeSptr();
     screenScene.RegisterInputEventListener();
 
+    RootScene::staticRootScene_ = prevStaticRootScene;
     ASSERT_EQ(1, screenScene.GetWindowId());
 }
 } // namespace
