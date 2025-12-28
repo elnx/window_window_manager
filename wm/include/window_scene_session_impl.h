@@ -256,6 +256,7 @@ public:
     WMError GetWindowStatus(WindowStatus& windowStatus) override;
     bool GetIsUIExtFirstSubWindow() const override;
     bool GetIsUIExtAnySubWindow() const override;
+    bool IsInFreeWindowMode() const override;
 
     /*
      * Gesture Back
@@ -359,6 +360,7 @@ public:
 
     WSError CloseSpecificScene() override;
     WMError SetSubWindowSource(SubWindowSource source) override;
+    WMError RestoreMainWindow(const std::shared_ptr<AAFwk::WantParams>& wantParams) override;
 
     /*
      * Window Event

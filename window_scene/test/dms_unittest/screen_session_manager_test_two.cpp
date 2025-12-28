@@ -1479,6 +1479,7 @@ HWTEST_F(ScreenSessionManagerTest, UpdateSuperFoldRefreshRate, TestSize.Level1)
         GTEST_SKIP();
     }
     g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
     uint32_t tempRefreshRate = 60;
     sptr<ScreenSession> screenSession = nullptr;
     ssm_->UpdateSuperFoldRefreshRate(screenSession, tempRefreshRate);
@@ -2129,7 +2130,10 @@ HWTEST_F(ScreenSessionManagerTest, LockLandExtendIfScreenInfoNull01, TestSize.Le
 #define FOLD_ABILITY_ENABLE
     if (FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
         sptr<ScreenSession> session = ssm_->GetOrCreateScreenSession(SCREENID);
-        EXPECT_NE(session, nullptr);
+        ScreenProperty property;
+        ssm_->CreateScreenProperty(SCREENID, property);
+        ssm_->phyScreenPropMap_[SCREENID] = property;
+        EXPECT_EQ(session, nullptr);
         ssm_->SetClient(nullptr);
         ASSERT_EQ(ssm_->GetClientProxy(), nullptr);
         ssm_->LockLandExtendIfScreenInfoNull(session);
@@ -3395,6 +3399,23 @@ HWTEST_F(ScreenSessionManagerTest, RemoveVirtualScreenWhiteList03, TestSize.Leve
     DMError removeResult = ssm_->RemoveVirtualScreenWhiteList(virtualScreenId, removeMissionIds);
     EXPECT_EQ(removeResult, DMError::DM_ERROR_INVALID_PARAM);
     ssm_->DestroyVirtualScreen(virtualScreenId);
+}
+
+/**
+ * @tc.name: NotifyDisplayAttributeChanged
+ * @tc.desc: NotifyDisplayAttributeChanged test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, NotifyDisplayAttributeChanged, TestSize.Level1)
+{
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+    ASSERT_NE(ssm_, nullptr);
+ 
+    auto displayInfo = ssm_->GetDefaultDisplayInfo();
+    std::vector<std::string> attributes = {"rotation", "id"};
+    ssm_->NotifyDisplayAttributeChanged(displayInfo, attributes);
+    EXPECT_TRUE(g_errLog.find("NotifyDisplayAttributeChanged") != std::string::npos);
 }
 }
 }
