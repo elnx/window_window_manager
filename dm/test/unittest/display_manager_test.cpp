@@ -3457,6 +3457,28 @@ HWTEST_F(DisplayManagerTest, UnRegisterDisplayAttributeListener02, TestSize.Leve
     auto ret = impl.UnRegisterDisplayAttributeListener(listener);
     ASSERT_EQ(ret, DMError::DM_ERROR_NULLPTR);
 }
+
+/**
+ * @tc.name: IsOnboardDisplay
+ * @tc.desc: IsOnboardDisplay
+ * @tc.type: FUNC
+ */
+HWTEST_F(DisplayManagerTest, IsOnboardDisplay, TestSize.Level1)
+{
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+
+    DisplayId displayId = DISPLAY_ID_INVALID;
+    DisplayManager::GetInstance().IsOnboardDisplay(displayId);
+    EXPECT_TRUE(g_errLog.find("id invalid") != std::string::npos);
+
+    g_errLog.clear();
+    displayId = 10;
+    DisplayManager::GetInstance().IsOnboardDisplay(displayId);
+    EXPECT_TRUE(g_errLog.find("id invalid") == std::string::npos);
+    LOG_SetCallback(nullptr);
+}
+
 }
 } // namespace Rosen
 } // namespace OHOS
