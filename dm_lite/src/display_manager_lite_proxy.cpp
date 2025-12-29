@@ -1089,7 +1089,11 @@ bool DisplayManagerLiteProxy::IsOnboardDisplay(DisplayId displayId)
         TLOGE(WmsLogTag::DMS, "send request failed");
         return false;
     }
-    bool res = reply.ReadBool();
+    bool res = false;
+    if (!reply.ReadBool(res)) {
+        TLOGE(WmsLogTag::DMS, "read result failed");
+        return false;
+    }
     TLOGI(WmsLogTag::DMS, "res %{public}s", res ? "true" : "false");
     return res;
 }
