@@ -23,6 +23,7 @@
 #include "screen_power_fsm/session_display_power_controller.h"
 #include "zidl/window_manager_agent_interface.h"
 #include "screen_session_manager/include/screen_session_manager.h"
+#include "scene_board_judgement.h"
 
 using namespace testing;
 using namespace testing::ext;

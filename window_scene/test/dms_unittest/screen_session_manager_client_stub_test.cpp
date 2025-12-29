@@ -15,7 +15,7 @@
 
 #include <gtest/gtest.h>
 #include <transaction/rs_marshalling_helper.h>
-
+#include "scene_board_judgement.h"
 #include "screen_session_manager_client.h"
 #include "screen_session_manager_client_interface.h"
 

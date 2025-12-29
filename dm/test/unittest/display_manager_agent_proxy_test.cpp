@@ -26,6 +26,7 @@
 #include "window_scene.h"
 #include "zidl/display_manager_agent_proxy.h"
 #include "test/mock/mock_message_parcel.h"
+#include "scene_board_judgement.h"
 
 using namespace testing;
 using namespace testing::ext;
