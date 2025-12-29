@@ -6635,7 +6635,13 @@ std::vector<uint64_t> ScreenSessionManager::ProcessMissionIdsToSurfaceNodeIds(co
 
 bool ScreenSessionManager::IsOnboardDisplay(DisplayId displayId)
 {
+    if (!Permission::IsSystemCalling()) {
+        TLOGE(WmsLogTag::DMS, "Permission Denied! calling: %{public}s, pid: %{public}d",
+            SysCapUtil::GetClientName().c_str(), IPCSkeleton::GetCallingPid());
+        return false;
+    }
     TLOGI(WmsLogTag::DMS, "displayID is %{public}" PRIu64, displayId);
+#ifdef FOLD_ABILITY_ENABLE
     ScreenId boardId;
     auto displayInfo = GetDisplayInfoById(displayId);
     if (displayInfo == nullptr) {
@@ -6654,12 +6660,15 @@ bool ScreenSessionManager::IsOnboardDisplay(DisplayId displayId)
     const auto& boardList = DMS::ProductConfig::GetInstance().GetBoardList();
     bool isBoardListExist = (std::find(boardList.begin(), boardList.end(), boardId) != boardList.end());
     std::ostringstream oss;
-    oss << "boardList";
+
     for (auto val : boardList) {
         oss << val << " ";
     }
-    TLOGI(WmsLogTag::DMS, "boardlist [%{public}s] isBoardListExist %{public}s", oss.str().c_str(), isBoardListExist ? "true" : "false");
+    TLOGI(WmsLogTag::DMS, "boardList [%{public}s], isBoardListExist %{public}s", oss.str().c_str(),
+        isBoardListExist ? "true" : "false");
     return isBoardListExist;
+#endif
+    return true;
 }
 
 DMError ScreenSessionManager::SetScreenPrivacyMaskImage(ScreenId screenId,

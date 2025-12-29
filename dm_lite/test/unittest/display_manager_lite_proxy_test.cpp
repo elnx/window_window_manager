@@ -480,6 +480,25 @@ HWTEST_F(DisplayManagerLiteProxyTest, SetSystemKeyboardStatus02, TestSize.Level1
 }
 
 /**
+ * @tc.name: IsOnboardDisplay
+ * @tc.desc: IsOnboardDisplay
+ * @tc.type: FUNC
+ */
+HWTEST_F(DisplayManagerLiteProxyTest, IsOnboardDisplay, Function | SmallTest | Level1)
+{
+    g_logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
+
+    DisplayId displayId = 0;
+    auto& adapter = SingletonContainer::Get<DisplayManagerAdapterLite>();
+    adapter.InitDMSProxy();
+    adapter.IsOnboardDisplay(displayId);
+
+    EXPECT_TRUE(g_logMsg.find("ret ") == std::string::npos);
+    LOG_SetCallback(nullptr);
+}
+
+/**
  * @tc.name: SetResolution
  * @tc.desc: SetResolution
  * @tc.type: FUNC

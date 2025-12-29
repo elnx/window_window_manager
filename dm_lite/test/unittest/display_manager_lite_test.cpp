@@ -795,6 +795,7 @@ HWTEST_F(DisplayManagerTest, IsOnboardDisplay, TestSize.Level1)
     displayId = 10;
     DisplayManagerLite::GetInstance().IsOnboardDisplay(displayId);
     EXPECT_TRUE(g_errLog.find("id invalid") == std::string::npos);
+    LOG_SetCallback(nullptr);
 }
 
 }

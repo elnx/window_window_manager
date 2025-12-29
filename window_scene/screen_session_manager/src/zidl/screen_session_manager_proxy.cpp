@@ -1375,28 +1375,34 @@ bool ScreenSessionManagerProxy::IsOnboardDisplay(DisplayId displayId)
 {
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        TLOGW(WmsLogTag::DMS, "remote is nullptr");
+        TLOGW(WmsLogTag::DMS, "remote is null");
         return false;
     }
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        TLOGE(WmsLogTag::DMS, "write interface token failed");
+        TLOGW(WmsLogTag::DMS, "write interface token failed");
         return false;
     }
-    if (!data.WriteUint64(displayId)) {
+    bool resWriteDisplayId = data.WriteUint64(static_cast<uint64_t>(displayId));
+    if (!resWriteDisplayId) {
         TLOGE(WmsLogTag::DMS, "write displayId failed");
         return false;
     }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_IS_ON_BOARD_DISPLAY),
-        data, reply, option) != ERR_NONE) {
-        TLOGE(WmsLogTag::DMS, "send request failed");
+    int32_t errCode = remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_IS_ON_BOARD_DISPLAY),
+        data, reply, option);
+    if (errCode != ERR_NONE) {
+        TLOGW(WmsLogTag::DMS, "send request failed");
         return false;
     }
-    bool res = reply.ReadBool();
-    TLOGI(WmsLogTag::DMS, "res %{public}s", res ? "true" : "false");
-    return res;
+    bool result = false;
+    if (!reply.ReadBool(result)) {
+        TLOGE(WmsLogTag::DMS, "read result failed");
+        return false;
+    }
+    TLOGI(WmsLogTag::DMS, "result %{public}s", result ? "true" : "false");
+    return result;
 }
 
 DMError ScreenSessionManagerProxy::SetScreenPrivacyMaskImage(ScreenId screenId,
