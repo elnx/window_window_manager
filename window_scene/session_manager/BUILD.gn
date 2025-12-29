@@ -152,6 +152,8 @@ ohos_shared_library("scene_session_manager") {
     "samgr:samgr_proxy",
   ]
 
+  version_script = "libscene_session_manager.map"
+
   defines = []
   if (window_manager_feature_support_dmsfwk) {
     sources +=[ "src/distributed_client.cpp" ]
