@@ -475,6 +475,21 @@ DmErrorCode DisplayAniUtils::GetVirtualScreenOptionFromAni(
         TLOGE(WmsLogTag::DMS, "[ANI] Failed to convert surface.");
         return DmErrorCode::DM_ERROR_INVALID_PARAM;
     }
+    ani_ref focus = nullptr;
+    if (env->Object_GetPropertyByName_Ref(virtualScreenConfigObj, "<property>supportsFocus", &focus) != ANI_OK) {
+        TLOGE(WmsLogTag::DMS, "Failed to get supportsFocus.");
+        return DmErrorCode::DM_ERROR_INVALID_PARAM;
+    }
+    ani_boolean isUndefined;
+    env->Reference_IsUndefined(focus, &isUndefined);
+    if (isUndefined) {
+        TLOGD(WmsLogTag::DMS, "supportsFocus is undefined.");
+    } else {
+        ani_boolean result;
+        env->Object_CallMethodByName_Boolean(static_cast<ani_object>(focus), "toBoolean", ":z", &result);
+        option.supportsFocus_ = static_cast<bool>(result);
+        TLOGD(WmsLogTag::DMS, "Convert supportsFocus:%{public}d", option.supportsFocus_);
+    }
     return DmErrorCode::DM_OK;
 }
 
