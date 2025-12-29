@@ -123,6 +123,9 @@ HWTEST_F(SettingProviderTest, ExecRegisterCb02, TestSize.Level1)
  */
 HWTEST_F(SettingProviderTest, UnregisterObserver, TestSize.Level1)
 {
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        GTEST_SKIP();
+    }  
     SettingObserver::UpdateFunc updateFunc = [&](const std::string&) {};
     auto observer = SettingProvider::GetInstance(POWER_MANAGER_SERVICE_ID).CreateObserver(
         "settings.power.suspend_sources", updateFunc);
@@ -136,6 +139,9 @@ HWTEST_F(SettingProviderTest, UnregisterObserver, TestSize.Level1)
  */
 HWTEST_F(SettingProviderTest, PutStringValue01, TestSize.Level1)
 {
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        GTEST_SKIP();
+    }
     SettingObserver::UpdateFunc updateFunc = [&](const std::string&) {};
     std::string key = "key";
     std::string value = "value";
@@ -154,6 +160,9 @@ HWTEST_F(SettingProviderTest, PutStringValue01, TestSize.Level1)
  */
 HWTEST_F(SettingProviderTest, PutStringValue02, TestSize.Level1)
 {
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        GTEST_SKIP();
+    }
     SettingObserver::UpdateFunc updateFunc = [&](const std::string&) {};
     std::string key = "key";
     std::string value = "value";

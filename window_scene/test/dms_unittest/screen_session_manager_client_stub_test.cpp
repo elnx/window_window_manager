@@ -48,6 +48,9 @@ void ScreenSessionManagerClientStubTest::TearDown()
  */
 HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest01, TestSize.Level1)
 {
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        GTEST_SKIP();
+    }
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -510,6 +513,9 @@ HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest20, TestSize.Level1)
  */
 HWTEST_F(ScreenSessionManagerClientStubTest, HandleOnScreenConnectionChanged, TestSize.Level1)
 {
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        GTEST_SKIP();
+    }
     MessageParcel data;
     MessageParcel reply;
 

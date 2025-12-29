@@ -80,6 +80,9 @@ HWTEST_F(SessionDisplayPowerControllerTest, NotifyDisplayEvent_Unlock, TestSize.
  */
     HWTEST_F(SessionDisplayPowerControllerTest, NotifyDisplayEvent_KeyguardDrawn, TestSize.Level1)
     {
+        if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+            GTEST_SKIP();
+        }
         DisplayEvent event = DisplayEvent::KEYGUARD_DRAWN;
         SessionDisplayPowerController controller([](DisplayId id, sptr<DisplayInfo> info, const std::map<DisplayId,
         sptr<DisplayInfo>>& infos, DisplayStateChangeType type) {

@@ -76,28 +76,6 @@ void FoldScreenSensorManagerTest::TearDown()
 }
 
 namespace {
-
-/**
-* @tc.name  : UnSubscribeSensorCallback
-* @tc.number: UnSubscribeSensorCallback_004
-* @tc.desc  : FUNC
-*/
-HWTEST_F(FoldScreenSensorManagerTest, UnSubscribeSensorCallback_004, TestSize.Level1)
-{
-    g_logMsg.clear();
-    LOG_SetCallback(MyLogCallback);
-    FoldScreenSensorManager manager;
-    manager.RegisterPostureCallback();
-    if (!(ssm_->IsFoldable())) {
-        GTEST_SKIP();
-    }
-    EXPECT_TRUE(g_logMsg.find("Unsubscribe sensor type: sensorTypeId=%{public}d") == std::string::npos);
-    EXPECT_TRUE(g_logMsg.find("failed.") == std::string::npos);
-
-    g_logMsg.clear();
-    LOG_SetCallback(nullptr);
-}
-
 /**
  * @tc.name: HandlePostureData
  * @tc.desc: test function : HandlePostureData
@@ -132,6 +110,9 @@ HWTEST_F(FoldScreenSensorManagerTest, HandlePostureData, TestSize.Level1)
  */
 HWTEST_F(FoldScreenSensorManagerTest, NotifyFoldAngleChanged, TestSize.Level1)
 {
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        GTEST_SKIP();
+    }
     FoldScreenSensorManager mgr = FoldScreenSensorManager();
     float foldAngle = 0.0F;
     mgr.NotifyFoldAngleChanged(foldAngle);

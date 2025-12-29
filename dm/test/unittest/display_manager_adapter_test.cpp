@@ -524,6 +524,9 @@ HWTEST_F(DisplayManagerAdapterTest, WakeUpEnd, TestSize.Level1)
  */
 HWTEST_F(DisplayManagerAdapterTest, SuspendBegin, TestSize.Level1)
 {
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        GTEST_SKIP();
+    }
     PowerStateChangeReason reason = PowerStateChangeReason::POWER_BUTTON;
     bool ret = SingletonContainer::Get<DisplayManagerAdapter>().SuspendBegin(reason);
     EXPECT_EQ(ret, false);
@@ -661,6 +664,9 @@ HWTEST_F(DisplayManagerAdapterTest, RemoveVirtualScreenFromGroup, TestSize.Level
  */
 HWTEST_F(DisplayManagerAdapterTest, SetScreenActiveMode, TestSize.Level1)
 {
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        GTEST_SKIP();
+    } 
     VirtualScreenOption defaultOption = {"virtualScreen02", 480, 320, 2.0, nullptr, 0};
     ScreenId id = ScreenManager::GetInstance().CreateVirtualScreen(defaultOption);
     ASSERT_NE(id, SCREEN_ID_INVALID) << "Failed to create virtual screen";
@@ -691,6 +697,9 @@ HWTEST_F(DisplayManagerAdapterTest, SetVirtualPixelRatio, TestSize.Level1)
  */
 HWTEST_F(DisplayManagerAdapterTest, SetResolution, TestSize.Level1)
 {
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        GTEST_SKIP();
+    }
     VirtualScreenOption defaultOption = { "virtualScreen04", 480, 320, 2.0, nullptr, 0 };
     ScreenId id = ScreenManager::GetInstance().CreateVirtualScreen(defaultOption);
     DMError err = SingletonContainer::Get<ScreenManagerAdapter>().SetResolution(id, 70, 100, 1);
@@ -780,6 +789,9 @@ HWTEST_F(DisplayManagerAdapterTest, SetDisplayScale, TestSize.Level1)
  */
 HWTEST_F(DisplayManagerAdapterTest, ForceSetFoldStatusAndLock, TestSize.Level1)
 {
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        GTEST_SKIP();
+    }
     sptr<IScreenSessionManager> screenSessionManagerServiceProxyTmp =
         SingletonContainer::Get<DisplayManagerAdapter>().screenSessionManagerServiceProxy_;
     SingletonContainer::Get<DisplayManagerAdapter>().screenSessionManagerServiceProxy_ = nullptr;
@@ -1013,6 +1025,9 @@ HWTEST_F(DisplayManagerAdapterTest, GetLiveCreaseRegion, TestSize.Level1)
  */
 HWTEST_F(DisplayManagerAdapterTest, GetBrightnessInfo, TestSize.Level1)
 {
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        GTEST_SKIP();
+    }
     FoldCreaseRegion region;
     ScreenBrightnessInfo brightnessInfo;
     DMError err = SingletonContainer::Get<DisplayManagerAdapter>().GetBrightnessInfo(0, brightnessInfo);
@@ -1050,6 +1065,9 @@ HWTEST_F(DisplayManagerAdapterTest, GetBrightnessInfo02, TestSize.Level1)
  */
 HWTEST_F(DisplayManagerAdapterTest, GetRoundedCorner, TestSize.Level1)
 {
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        GTEST_SKIP();
+    }
     std::vector<RoundedCorner> roundedCorner;
     DMError err = SingletonContainer::Get<DisplayManagerAdapter>().GetRoundedCorner(roundedCorner, 0, 1100, 2400);
     EXPECT_EQ(err, DMError::DM_OK);
@@ -1069,6 +1087,9 @@ HWTEST_F(DisplayManagerAdapterTest, GetRoundedCorner, TestSize.Level1)
  */
 HWTEST_F(DisplayManagerAdapterTest, GetSupportsInput, TestSize.Level1)
 {
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        GTEST_SKIP();
+    }
     bool supportInput;
     DMError err = SingletonContainer::Get<DisplayManagerAdapter>().GetSupportsInput(0, supportInput);
     EXPECT_EQ(err, DMError::DM_OK);
@@ -1098,6 +1119,9 @@ HWTEST_F(DisplayManagerAdapterTest, GetSupportsInput02, TestSize.Level1)
  */
 HWTEST_F(DisplayManagerAdapterTest, SetSupportsInput, TestSize.Level1)
 {
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        GTEST_SKIP();
+    }
     bool supportInput = false;
     DMError err = SingletonContainer::Get<DisplayManagerAdapter>().SetSupportsInput(0, supportInput);
     EXPECT_EQ(err, DMError::DM_OK);

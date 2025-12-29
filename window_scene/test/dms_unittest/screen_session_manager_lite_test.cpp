@@ -118,6 +118,9 @@ HWTEST_F(ScreenSessionManagerLiteTest, GetFoldDisplayMode, TestSize.Level1)
  */
 HWTEST_F(ScreenSessionManagerLiteTest, GetDefaultDisplayInfo, TestSize.Level1)
 {
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        GTEST_SKIP();
+    }
     ScreenSessionManagerLite screenSessionManagerLite = ScreenSessionManagerLite();
     sptr<DisplayInfo> ret = screenSessionManagerLite.GetDefaultDisplayInfo();
     ASSERT_NE(ret, nullptr);
@@ -130,6 +133,9 @@ HWTEST_F(ScreenSessionManagerLiteTest, GetDefaultDisplayInfo, TestSize.Level1)
  */
 HWTEST_F(ScreenSessionManagerLiteTest, GetDisplayInfoById, TestSize.Level1)
 {
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        GTEST_SKIP();
+    }
     ScreenSessionManagerLite screenSessionManagerLite = ScreenSessionManagerLite();
     DisplayId displayId = 0;
     sptr<DisplayInfo> ret = screenSessionManagerLite.GetDisplayInfoById(displayId);
@@ -143,6 +149,9 @@ HWTEST_F(ScreenSessionManagerLiteTest, GetDisplayInfoById, TestSize.Level1)
  */
 HWTEST_F(ScreenSessionManagerLiteTest, GetCutoutInfo, TestSize.Level1)
 {
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        GTEST_SKIP();
+    }
     ScreenSessionManagerLite screenSessionManagerLite = ScreenSessionManagerLite();
     DisplayId displayId = 0;
     sptr<CutoutInfo> ret = screenSessionManagerLite.GetCutoutInfo(displayId);

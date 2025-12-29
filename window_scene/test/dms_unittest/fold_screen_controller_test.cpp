@@ -119,7 +119,7 @@ namespace {
             GTEST_SKIP();
         }
         std::recursive_mutex mutex;
-        FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
+        FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>{});
 
         fsc_.foldScreenPolicy_ = new FoldScreenPolicy();
         ASSERT_NE(fsc_.foldScreenPolicy_, nullptr);

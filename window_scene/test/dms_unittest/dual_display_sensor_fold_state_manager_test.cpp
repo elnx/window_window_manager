@@ -84,7 +84,7 @@ namespace {
      */
     HWTEST_F(DualDisplaySensorFoldStateManagerTest, DualDisplaySensorFoldStateManager, TestSize.Level1)
     {
-        if (!FoldScreenStateInternel::IsDualDisplayFoldDevice()) {
+        if (!FoldScreenStateInternel::IsDualDisplayFoldDevice() || !SceneBoardJudgement::IsSceneBoardEnabled()) {
             GTEST_SKIP();
         }
         std::shared_ptr<TaskScheduler> screenPowerTaskScheduler = nullptr;

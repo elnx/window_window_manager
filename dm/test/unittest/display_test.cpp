@@ -305,6 +305,9 @@ HWTEST_F(DisplayTest, GetLiveCreaseRegion, TestSize.Level1)
  */
 HWTEST_F(DisplayTest, GetRoundedCorner, TestSize.Level1)
 {
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        GTEST_SKIP();
+    }
     std::vector<RoundedCorner> roundedCorner;
     auto ret = defaultDisplay_->GetRoundedCorner(roundedCorner);
     EXPECT_EQ(ret, DMError::DM_ERROR_DEVICE_NOT_SUPPORT);

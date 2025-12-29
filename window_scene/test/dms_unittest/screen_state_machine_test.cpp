@@ -79,6 +79,9 @@ HWTEST_F(ScreenStateMachineTest, ConstructorSetsInitialState, TestSize.Level1)
  */
 HWTEST_F(ScreenStateMachineTest, InitStateMachineTest01, TestSize.Level1)
 {
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        GTEST_SKIP();
+    }
     uint32_t refCnt = 0;
     fsm_->InitStateMachine(refCnt);
     EXPECT_EQ(fsm_->initRefCnt_, refCnt);

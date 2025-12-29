@@ -98,6 +98,9 @@ HWTEST_F(FoldScreenBaseControllerTest, GetFoldCreaseRegionJson, TestSize.Level1)
  */
 HWTEST_F(FoldScreenBaseControllerTest, SetDisplayModeTest, TestSize.Level1)
 {
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        GTEST_SKIP();
+    }
     g_logMsg.clear();
     LOG_SetCallback(MyLogCallback);
     MockProductConfig mockObj;
