@@ -16,7 +16,7 @@
 #include <gtest/gtest.h>
 
 #include <system_ability_definition.h>
-
+#include "scene_board_judgement.h"
 #include "screen_session_manager.h"
 #include "setting_provider.h"
 

@@ -20,6 +20,7 @@
 #include "display_manager_agent_default.h"
 #include "zidl/screen_session_manager_client_interface.h"
 #include "common_test_utils.h"
+#include "scene_board_judgement.h"
 
 using namespace testing;
 using namespace testing::ext;

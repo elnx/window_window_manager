@@ -19,6 +19,7 @@
 #include "gmock/gmock.h"
 #include <functional>
 #include "window_manager_hilog.h"
+#include "scene_board_judgement.h"
 
 #define private public
 #define protected public

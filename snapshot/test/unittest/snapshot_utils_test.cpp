@@ -19,6 +19,7 @@
 #include "display_manager.h"
 #include "snapshot_utils.h"
 #include "common_test_utils.h"
+#include "scene_board_judgement.h"
 
 using namespace testing;
 using namespace testing::ext;

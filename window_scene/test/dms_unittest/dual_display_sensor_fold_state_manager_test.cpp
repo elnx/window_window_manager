@@ -21,6 +21,7 @@
 #include "screen_session_manager/include/fold_screen_controller/sensor_fold_state_manager/dual_display_sensor_fold_state_manager.h"
 #include "screen_session_manager/include/screen_session_manager.h"
 #include "fold_screen_state_internel.h"
+#include "scene_board_judgement.h"
 
 using namespace testing;
 using namespace testing::ext;

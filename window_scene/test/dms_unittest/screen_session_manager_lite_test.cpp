@@ -18,6 +18,7 @@
 #include "screen_session_manager/include/screen_session_manager_lite.h"
 #include "window_manager_hilog.h"
 #include "display_manager_agent_default.h"
+#include "scene_board_judgement.h"
 
 using namespace testing;
 using namespace testing::ext;
