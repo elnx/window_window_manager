@@ -1,108 +1,101 @@
-#ifndef SCREEN_EVENT_MANAGER_H
-#define SCREEN_EVENT_MANAGER_H
+#ifndef SCREEN_CONNECTION_MANAGER_H
+#define SCREEN_CONNECTION_MANAGER_H
 
 #include <map>
 #include <queue>
 #include <mutex>
-#include <condition_variable>
-#include <thread>
-#include <memory>
-#include "ScreenSession.h" // 假设包含ScreenId、ScreenEvent、SessionOption等定义
-#include "IScreenSessionManagerClient.h" // 假设包含IScreenSessionManagerClient定义
+#include <functional>
+#include "task_sequence_process.h"
 
-struct ScreenEventTask {
-    ScreenId screenId;
-    SessionOption sessionOption;
-    ScreenEvent event;
-    sptr<IScreenSessionManagerClient> clientProxy;
-};
-
-class ScreenEventManager {
+namespace OHOS::Rosen {
+class ScreenConnectionManager {
 public:
-    ScreenEventManager();
-    ~ScreenEventManager();
-
-    // 添加任务到队列
-    void AddTask(ScreenId screenId, const SessionOption& option, ScreenEvent event, 
-                 const sptr<IScreenSessionManagerClient>& client);
+    static ScreenConnectionManager& GetInstance();
+    void AddScreenConnectionTask(uint32_t screenId, const std::function<void()>& task);
 
 private:
-    // 任务处理线程函数
-    void ProcessTasks();
+    ScreenConnectionManager();
+    ~ScreenConnectionManager() = default;
+    ScreenConnectionManager(const ScreenConnectionManager&) = delete;
+    ScreenConnectionManager& operator=(const ScreenConnectionManager&) = delete;
 
-    // 存储任务：key为ScreenId（自动按从小到大排序），value为任务队列（按添加顺序执行）
-    std::map<ScreenId, std::queue<ScreenEventTask>> taskMap_;
-    std::mutex taskMutex_;
-    std::condition_variable taskCond_;
-    std::thread processThread_;
-    bool isRunning_;
+    void ProcessNextTask();
+
+    std::mutex mapMutex_;
+    std::map<uint32_t, std::queue<std::function<void()>>> screenTasks_; // 按screenId排序，小的在前
+    TaskSequenceProcess taskProcessor_;
 };
+} // namespace OHOS::Rosen
 
-#endif // SCREEN_EVENT_MANAGER_H
+#endif // SCREEN_CONNECTION_MANAGER_H
+#include "screen_connection_manager.h"
+#include "window_manager_hilog.h"
 
+namespace OHOS::Rosen {
+ScreenConnectionManager::ScreenConnectionManager() : taskProcessor_(1) {}
 
-#include "ScreenEventManager.h"
-#include <TLOG.h> // 假设包含日志工具
-
-ScreenEventManager::ScreenEventManager() : isRunning_(true) {
-    // 启动任务处理线程
-    processThread_ = std::thread(&ScreenEventManager::ProcessTasks, this);
+ScreenConnectionManager& ScreenConnectionManager::GetInstance() {
+    static ScreenConnectionManager instance;
+    return instance;
 }
 
-ScreenEventManager::~ScreenEventManager() {
-    // 停止线程
-    isRunning_ = false;
-    taskCond_.notify_one();
-    if (processThread_.joinable()) {
-        processThread_.join();
-    }
+void ScreenConnectionManager::AddScreenConnectionTask(uint32_t screenId, const std::function<void()>& task) {
+    std::lock_guard<std::mutex> lock(mapMutex_);
+    // 将任务添加到对应screenId的队列
+    screenTasks_[screenId].push(task);
+    TLOGI(WmsLogTag::DMS, "Add task for screenId: %{public}u, current queue size: %{public}zu",
+          screenId, screenTasks_[screenId].size());
+    
+    // 触发任务处理
+    taskProcessor_.AddTask([this]() {
+        ProcessNextTask();
+    });
 }
 
-void ScreenEventManager::AddTask(ScreenId screenId, const SessionOption& option, ScreenEvent event,
-                                const sptr<IScreenSessionManagerClient>& client) {
-    std::lock_guard<std::mutex> lock(taskMutex_);
-    // 添加任务到对应ScreenId的队列
-    taskMap_[screenId].push({screenId, option, event, client});
-    TLOGI(WmsLogTag::DMS, "Add task, screenId: %" PRIu64 ", task count: %zu", 
-          screenId, taskMap_[screenId].size());
-    // 通知处理线程有新任务
-    taskCond_.notify_one();
-}
+void ScreenConnectionManager::ProcessNextTask() {
+    std::function<void()> currentTask;
+    uint32_t currentScreenId = 0;
+    bool hasTask = false;
 
-void ScreenEventManager::ProcessTasks() {
-    while (isRunning_) {
-        std::unique_lock<std::mutex> lock(taskMutex_);
-        // 等待任务或退出信号
-        taskCond_.wait(lock, [this]() { 
-            return !isRunning_ || !taskMap_.empty(); 
-        });
-
-        if (!isRunning_) {
-            break;
-        }
-
-        // 取出最小ScreenId的第一个任务
-        auto it = taskMap_.begin();
-        if (it == taskMap_.end()) {
-            continue;
-        }
-
-        ScreenEventTask task = it->second.front();
-        it->second.pop();
-        // 如果队列空了，移除该ScreenId的键
-        if (it->second.empty()) {
-            taskMap_.erase(it);
-        }
-
-        lock.unlock(); // 释放锁，允许添加新任务
-
-        // 执行任务
-        if (task.clientProxy) {
-            TLOGI(WmsLogTag::DMS, "Process task, screenId: %" PRIu64 ", event: %d", 
-                  task.screenId, static_cast<int>(task.event));
-            task.clientProxy->OnScreenConnectionChanged(task.sessionOption, task.event);
-        } else {
-            TLOGE(WmsLogTag::DMS, "Client proxy is null for screenId: %" PRIu64, task.screenId);
+    // 查找最小screenId的首个任务
+    {
+        std::lock_guard<std::mutex> lock(mapMutex_);
+        if (!screenTasks_.empty()) {
+            auto it = screenTasks_.begin();
+            currentScreenId = it->first;
+            if (!it->second.empty()) {
+                currentTask = it->second.front();
+                it->second.pop();
+                // 如果队列空了，移除该screenId的键
+                if (it->second.empty()) {
+                    screenTasks_.erase(it);
+                }
+                hasTask = true;
+            }
         }
     }
+
+    if (hasTask && currentTask) {
+        TLOGI(WmsLogTag::DMS, "Execute task for screenId: %{public}u", currentScreenId);
+        currentTask(); // 执行实际任务（包含clientProxy->OnScreenConnectionChanged调用）
+        
+        // 执行完毕后检查是否有下一个任务
+        taskProcessor_.FinishTask();
+    } else {
+        TLOGI(WmsLogTag::DMS, "No more tasks to process");
+        taskProcessor_.FinishTask();
+    }
 }
+} // namespace OHOS::Rosen
+使用说明
+当需要调用clientProxy->OnScreenConnectionChanged时，通过以下方式添加任务：
+cpp
+运行
+// 假设参数已准备好
+auto task = [clientProxy, screenSession, screenId, rotationOptions]() {
+    clientProxy->OnScreenConnectionChanged(
+        GetSessionOption(screenSession, screenId, rotationOptions),
+        ScreenEvent::CONNECTED
+    );
+};
+ScreenConnectionManager::GetInstance().AddScreenConnectionTask(screenId, task);
