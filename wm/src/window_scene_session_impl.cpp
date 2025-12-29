@@ -3217,6 +3217,53 @@ WMError WindowSceneSessionImpl::SetLayoutFullScreenByApiVersion(bool status)
     return WMError::WM_OK;
 }
 
+WMError WindowSceneSessionImpl::SetIgnoreViewSafeArea(bool status)
+{
+    if (IsWindowSessionInvalid()) {
+        TLOGE(WmsLogTag::WMS_IMMS, "session is invalid");
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    uint32_t version = 0;
+    auto context = GetContext();
+    if ((context != nullptr) && (context->GetApplicationInfo() != nullptr)) {
+        version = context->GetApplicationInfo()->apiCompatibleVersion;
+    }
+    // 10 ArkUI new framework support after API10
+    if (version >= 10) {
+        TLOGI(WmsLogTag::WMS_IMMS, "win %{public}u status %{public}d",
+            GetWindowId(), static_cast<int32_t>(status));
+        if (auto uiContent = GetUIContentSharedPtr()) {
+            uiContent->SetIgnoreViewSafeArea(status);
+        }
+    } else {
+        TLOGI(WmsLogTag::WMS_IMMS, "win %{public}u status %{public}d",
+            GetWindowId(), static_cast<int32_t>(status));
+        WMError ret = WMError::WM_OK;
+        if (status) {
+            ret = RemoveWindowFlag(WindowFlag::WINDOW_FLAG_NEED_AVOID);
+            if (ret != WMError::WM_OK) {
+                TLOGE(WmsLogTag::WMS_IMMS, "remove window flag, win %{public}u errCode %{public}d",
+                    GetWindowId(), static_cast<int32_t>(ret));
+                return ret;
+            }
+        } else {
+            ret = AddWindowFlag(WindowFlag::WINDOW_FLAG_NEED_AVOID);
+            if (ret != WMError::WM_OK) {
+                TLOGE(WmsLogTag::WMS_IMMS, "add window flag, win %{public}u errCode %{public}d",
+                    GetWindowId(), static_cast<int32_t>(ret));
+                return ret;
+            }
+        }
+        ret = NotifyWindowNeedAvoid(!status);
+        if (ret != WMError::WM_OK) {
+            TLOGE(WmsLogTag::WMS_IMMS, "notify window need avoid, win %{public}u errCode %{public}d",
+                GetWindowId(), static_cast<int32_t>(ret));
+            return ret;
+        }
+    }
+    return WMError::WM_OK;
+}
+
 WMError WindowSceneSessionImpl::SetLayoutFullScreen(bool status)
 {
     TLOGD(WmsLogTag::WMS_IMMS, "win [%{public}u %{public}s] status %{public}d",
@@ -3992,6 +4039,7 @@ WMError WindowSceneSessionImpl::Recover()
             enableImmersiveMode_ = false;
             property_->SetIsLayoutFullScreen(enableImmersiveMode_);
             hostSession->OnLayoutFullScreenChange(enableImmersiveMode_);
+            SetIgnoreViewSafeArea(enableImmersiveMode_);
         }
         hostSession->OnSessionEvent(SessionEvent::EVENT_RECOVER);
         SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
@@ -4062,6 +4110,7 @@ WMError WindowSceneSessionImpl::Recover(uint32_t reason)
             enableImmersiveMode_ = false;
             property_->SetIsLayoutFullScreen(enableImmersiveMode_);
             hostSession->OnLayoutFullScreenChange(enableImmersiveMode_);
+            SetIgnoreViewSafeArea(enableImmersiveMode_);
         }
         hostSession->OnSessionEvent(SessionEvent::EVENT_RECOVER);
         // need notify arkui maximize mode change
