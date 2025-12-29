@@ -7433,7 +7433,7 @@ uint32_t WindowSessionImpl::GetBackgroundColor() const
     return 0xffffffff; // means no background color been set, default color is white
 }
 
-WMError WindowSessionImpl::SetLayoutFullScreenByApiVersion(bool status)
+WMError WindowSessionImpl::SetLayoutFullScreenByApiVersion(bool status, bool needUpdateIgnoreSafeArea)
 {
     return WMError::WM_OK;
 }
