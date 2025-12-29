@@ -475,6 +475,14 @@ DmErrorCode DisplayAniUtils::GetVirtualScreenOptionFromAni(
         TLOGE(WmsLogTag::DMS, "[ANI] Failed to convert surface.");
         return DmErrorCode::DM_ERROR_INVALID_PARAM;
     }
+    ani_boolean suppoprtsFocus = true;
+    if (env->Object_GetPropertyByName_Boolean(virtualScreenConfigObj, "<property>suppoprtsFocus",
+            &suppoprtsFocus) != ANI_OK) {
+        TLOGE(WmsLogTag::DMS, "[ANI] Failed to convert parameter to suppoprtsFocus");
+        return DmErrorCode::DM_ERROR_INVALID_PARAM;
+    }
+    option.supportsFocus_ = static_cast<bool>(supportsFocus);
+    TLOGE(WmsLogTag::DMS, "yilian display suppoprtsFocus:%{public}d", option.supportsFocus_);
     return DmErrorCode::DM_OK;
 }
 
