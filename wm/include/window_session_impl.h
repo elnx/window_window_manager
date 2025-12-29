@@ -663,7 +663,7 @@ protected:
     WMError UpdateProperty(WSPropertyChangeAction action);
     WMError SetBackgroundColor(uint32_t color);
     uint32_t GetBackgroundColor() const;
-    virtual WMError SetLayoutFullScreenByApiVersion(bool status);
+    virtual WMError SetLayoutFullScreenByApiVersion(bool status, bool needUpdateIgnoreSafeArea = true);
     virtual float GetVirtualPixelRatio(const sptr<DisplayInfo>& displayInfo);
     void UpdateViewportConfig(const Rect& rect, WindowSizeChangeReason reason,
         const std::shared_ptr<RSTransaction>& rsTransaction = nullptr,

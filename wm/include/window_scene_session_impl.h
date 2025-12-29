@@ -382,7 +382,7 @@ protected:
     void UpdateFloatingWindowSizeBySizeLimits(uint32_t& width, uint32_t& height) const;
     WMError NotifyWindowSessionProperty();
     WMError NotifyWindowNeedAvoid(bool status = false);
-    WMError SetLayoutFullScreenByApiVersion(bool status) override;
+    WMError SetLayoutFullScreenByApiVersion(bool status, bool needUpdateIgnoreSafeArea = true) override;
     void UpdateWindowSizeLimits();
     // First windowLimits uses px(physical pixels), second uses vp(virtual pixels)
     std::pair<WindowLimits, WindowLimits> GetSystemSizeLimits(uint32_t displayWidth,

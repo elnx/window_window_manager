@@ -3168,7 +3168,7 @@ WMError WindowSceneSessionImpl::SetIgnoreSafeArea(bool isIgnoreSafeArea)
     return SetLayoutFullScreenByApiVersion(isIgnoreSafeArea);
 }
 
-WMError WindowSceneSessionImpl::SetLayoutFullScreenByApiVersion(bool status)
+WMError WindowSceneSessionImpl::SetLayoutFullScreenByApiVersion(bool status, bool needUpdateIgnoreSafeArea)
 {
     if (IsWindowSessionInvalid()) {
         TLOGE(WmsLogTag::WMS_IMMS, "session is invalid");
@@ -3179,8 +3179,10 @@ WMError WindowSceneSessionImpl::SetLayoutFullScreenByApiVersion(bool status)
     if ((context != nullptr) && (context->GetApplicationInfo() != nullptr)) {
         version = context->GetApplicationInfo()->apiCompatibleVersion;
     }
-    isIgnoreSafeArea_ = status;
-    isIgnoreSafeAreaNeedNotify_ = true;
+    if (needUpdateIgnoreSafeArea) {
+        isIgnoreSafeArea_ = status;
+        isIgnoreSafeAreaNeedNotify_ = true;
+    }
     // 10 ArkUI new framework support after API10
     if (version >= 10) {
         TLOGI(WmsLogTag::WMS_IMMS, "win %{public}u status %{public}d",
@@ -3992,6 +3994,7 @@ WMError WindowSceneSessionImpl::Recover()
             enableImmersiveMode_ = false;
             property_->SetIsLayoutFullScreen(enableImmersiveMode_);
             hostSession->OnLayoutFullScreenChange(enableImmersiveMode_);
+            SetLayoutFullScreenByApiVersion(enableImmersiveMode_, false);
         }
         hostSession->OnSessionEvent(SessionEvent::EVENT_RECOVER);
         SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
@@ -4062,6 +4065,7 @@ WMError WindowSceneSessionImpl::Recover(uint32_t reason)
             enableImmersiveMode_ = false;
             property_->SetIsLayoutFullScreen(enableImmersiveMode_);
             hostSession->OnLayoutFullScreenChange(enableImmersiveMode_);
+            SetLayoutFullScreenByApiVersion(enableImmersiveMode_, false);
         }
         hostSession->OnSessionEvent(SessionEvent::EVENT_RECOVER);
         // need notify arkui maximize mode change
