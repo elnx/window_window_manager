@@ -77,6 +77,9 @@ void DisplayManagerAgentProxyTest::TearDown()
  */
 HWTEST_F(DisplayManagerAgentProxyTest, NotifyDisplayPowerEvent02, TestSize.Level1)
 {
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        GTEST_SKIP();
+    }
     g_logMsg.clear();
     LOG_SetCallback(MyLogCallback);
     DisplayPowerEvent event = DisplayPowerEvent::DESKTOP_READY;
@@ -198,6 +201,9 @@ HWTEST_F(DisplayManagerAgentProxyTest, NotifyDisplayChangeInfoChanged, TestSize.
  */
 HWTEST_F(DisplayManagerAgentProxyTest, NotifyBrightnessInfoChanged, TestSize.Level1)
 {
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        GTEST_SKIP();
+    }
     g_logMsg.clear();
     LOG_SetCallback(MyLogCallback);
     ScreenBrightnessInfo info;

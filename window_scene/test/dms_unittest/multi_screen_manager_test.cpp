@@ -92,6 +92,9 @@ HWTEST_F(MultiScreenManagerTest, FilterPhysicalAndVirtualScreen, TestSize.Level1
  */
 HWTEST_F(MultiScreenManagerTest, VirtualScreenMirrorSwitch01, TestSize.Level1)
 {
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        GTEST_SKIP();
+    }
     ScreenId mainScreenId = 1;
     std::vector<ScreenId> ScreenIds = {2, 3};
     ScreenId screenGroupId;

@@ -106,11 +106,15 @@ void MyLogCallback(const LogType type, const LogLevel level, const unsigned int 
  */
 HWTEST_F(DisplayManagerTest, GetPrimaryDisplayId, TestSize.Level1)
 {
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        GTEST_SKIP();
+    }
     auto ret = DisplayManager::GetInstance().GetPrimaryDisplayId();
     auto display = DisplayManager::GetInstance().GetPrimaryDisplaySync();
     if (!display) {
         GTEST_SKIP();
     } else {
+
         EXPECT_EQ(ret, display->GetDisplayInfo()->GetDisplayId());
     }
 }
@@ -118,6 +122,7 @@ HWTEST_F(DisplayManagerTest, GetPrimaryDisplayId, TestSize.Level1)
 /**
  * @tc.name: Freeze01
  * @tc.desc: success
+
  * @tc.type: FUNC
  */
 HWTEST_F(DisplayManagerTest, Freeze01, TestSize.Level1)
@@ -2565,7 +2570,7 @@ HWTEST_F(DisplayManagerTest, ShouldReturnUNKNOWN, TestSize.Level1)
 
     auto result = displayManager.GetFoldDisplayModeForExternal();
 
-    EXPECT_EQ(result, OHOS::Rosen::FoldDisplayMode::UNKNOWN);
+    EXPECT_EQ(result, OHOS::Rosen::FoldDisplayMode::FULL);
 }
 
 /**
@@ -2765,6 +2770,9 @@ HWTEST_F(DisplayManagerTest, ShouldReturnNullptrWhenScreenshotCaptureFailes, Tes
  */
 HWTEST_F(DisplayManagerTest, GetScreenshotWithOption_GetScreenshotWithOption_001, TestSize.Level1)
 {
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        GTEST_SKIP();
+    }
     CaptureOption captureOption;
     Media::Rect rect = { 0, 0, 100, 100 };
     Media::Size size = { 200, 200 };

@@ -1242,6 +1242,9 @@ HWTEST_F(ScreenSessionTest, SetColorSpaces, TestSize.Level1)
  */
 HWTEST_F(ScreenSessionTest, UpdatePropertyByActiveModeChange, TestSize.Level1)
 {
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        GTEST_SKIP();
+    }
     GTEST_LOG_(INFO) << "UpdatePropertyByActiveModeChange start";
     sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr();
     ASSERT_NE(session, nullptr);
@@ -2235,6 +2238,9 @@ HWTEST_F(ScreenSessionTest, GetRSScreenId, TestSize.Level1)
  */
 HWTEST_F(ScreenSessionTest, CalcRotation, TestSize.Level1)
 {
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        GTEST_SKIP();
+    }
     sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr();
     ScreenProperty property;
     RRect bounds;

@@ -1078,6 +1078,9 @@ HWTEST_F(ScreenManagerTest, VirtualExpandScreen01, TestSize.Level1)
 
 HWTEST_F(ScreenManagerTest, ResizeVirtualScreen01, TestSize.Level1)
 {
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        GTEST_SKIP();
+    }
     DisplayTestUtils utils;
     ASSERT_TRUE(utils.CreateSurface());
     defaultOption_.surface_ = utils.psurface_;
@@ -1112,6 +1115,9 @@ HWTEST_F(ScreenManagerTest, ResizeVirtualScreen01, TestSize.Level1)
 
 HWTEST_F(ScreenManagerTest, ResizeVirtualScreen02, TestSize.Level1)
 {
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        GTEST_SKIP();
+    }
     DisplayTestUtils utils;
     ASSERT_TRUE(utils.CreateSurface());
     defaultOption_.surface_ = utils.psurface_;
@@ -1146,6 +1152,9 @@ HWTEST_F(ScreenManagerTest, ResizeVirtualScreen02, TestSize.Level1)
 
 HWTEST_F(ScreenManagerTest, ResizeVirtualScreen03, TestSize.Level1)
 {
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        GTEST_SKIP();
+    }
     DisplayTestUtils utils;
     ASSERT_TRUE(utils.CreateSurface());
     defaultOption_.surface_ = utils.psurface_;

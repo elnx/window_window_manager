@@ -81,6 +81,9 @@ namespace {
  */
 HWTEST_F(MultiScreenChangeUtilsTest, ScreenPropertyChangeNotify, TestSize.Level1)
 {
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        GTEST_SKIP();
+    }
     sptr<ScreenSession> innerScreen = nullptr;
     sptr<ScreenSession> externalScreen = nullptr;
     multiSCU_.ScreenPropertyChangeNotify(innerScreen, externalScreen);

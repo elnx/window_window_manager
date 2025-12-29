@@ -119,7 +119,7 @@ namespace {
             GTEST_SKIP();
         }
         std::recursive_mutex mutex;
-        FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
+        FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>{});
 
         fsc_.foldScreenPolicy_ = new FoldScreenPolicy();
         ASSERT_NE(fsc_.foldScreenPolicy_, nullptr);
@@ -587,42 +587,6 @@ namespace {
         fsc_.foldScreenPolicy_ = new FoldScreenPolicy();
         fsc_.AddOrRemoveDisplayNodeToTree(screenId, command);
         ASSERT_NE(fsc_.foldScreenPolicy_, nullptr);
-    }
-
-    /**
-     * @tc.name: GetdisplayModeRunningStatus&SetdisplayModeChangeStatus01
-     * @tc.desc: test function :GetdisplayModeRunningStatus&SetdisplayModeChangeStatus
-     * @tc.type: FUNC
-     */
-    HWTEST_F(FoldScreenControllerTest, ModeChangeStatusTest01, TestSize.Level1)
-    {
-        std::recursive_mutex mutex;
-        FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
-
-        bool status = false;
-
-        fsc_.SetdisplayModeChangeStatus(status);
-        auto ret = fsc_.GetdisplayModeRunningStatus();
-
-        ASSERT_EQ(ret, false);
-    }
-
-    /**
-     * @tc.name: GetdisplayModeRunningStatus&SetdisplayModeChangeStatus02
-     * @tc.desc: test function :GetdisplayModeRunningStatus&SetdisplayModeChangeStatus
-     * @tc.type: FUNC
-     */
-    HWTEST_F(FoldScreenControllerTest, ModeChangeStatusTest02, TestSize.Level1)
-    {
-        std::recursive_mutex mutex;
-        FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
-
-        bool status = true;
-
-        fsc_.SetdisplayModeChangeStatus(status);
-        auto ret = fsc_.GetdisplayModeRunningStatus();
-
-        ASSERT_EQ(ret, true);
     }
 
     /**

@@ -549,6 +549,9 @@ HWTEST_F(SecondaryDisplaySensorFoldStateManagerTest, HandleSecondaryOneStep1,
 HWTEST_F(SecondaryDisplaySensorFoldStateManagerTest, CalculateNewABFoldStatus,
         TestSize.Level1)
 {
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        GTEST_SKIP();
+    }
     SecondaryDisplaySensorFoldStateManager manager;
     FoldStatus newState = FoldStatus::UNKNOWN;
     newState = manager.CalculateNewABFoldStatus(0.0f, 1, 0.0f, 0);

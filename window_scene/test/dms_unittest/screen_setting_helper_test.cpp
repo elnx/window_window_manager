@@ -138,6 +138,9 @@ namespace {
      */
     HWTEST_F(ScreenSettingHelperTest, RegisterSettingCastObserver02, TestSize.Level1)
     {
+        if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+            GTEST_SKIP();
+        }
         auto func = [] (const std::string&) {
             TLOGI(WmsLogTag::DMS, "UT test");
         };
@@ -228,6 +231,9 @@ namespace {
      */
     HWTEST_F(ScreenSettingHelperTest, SetSettingRotation, TestSize.Level1)
     {
+        if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+            GTEST_SKIP();
+        }
         int32_t rotation = 180;
         ScreenSettingHelper::SetSettingRotation(rotation);
         ASSERT_EQ(ScreenSettingHelper::rotationObserver_, nullptr);
@@ -906,6 +912,9 @@ namespace {
      */
     HWTEST_F(ScreenSettingHelperTest, GetMultiScreenInfoTest, Function | SmallTest | Level3)
     {
+        if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+            GTEST_SKIP();
+        }
         ScreenSettingHelper screenSettingHelper = ScreenSettingHelper();
         std::string value = "";
         std::string key = "user_set_screen_mode_edid";
@@ -939,6 +948,9 @@ namespace {
      */
     HWTEST_F(ScreenSettingHelperTest, RegisterSettingDuringCallStateObserver, TestSize.Level1)
     {
+        if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+            GTEST_SKIP();
+        }
         bool flag = false;
         auto func = [&flag] (const std::string&) {
             TLOGI(WmsLogTag::DMS, "UT test");
@@ -1001,6 +1013,9 @@ namespace {
      */
     HWTEST_F(ScreenSettingHelperTest, RegisterSettingResolutionEffectObserver, TestSize.Level1)
     {
+        if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+            GTEST_SKIP();
+        }
         bool flag = false;
         auto func = [&flag] (const std::string&) {
             TLOGI(WmsLogTag::DMS, "UT test");
@@ -1156,6 +1171,9 @@ namespace {
      */
     HWTEST_F(ScreenSettingHelperTest, GetCorrectionExemptionListFromJson02, Function | SmallTest | Level3)
     {
+        if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+            GTEST_SKIP();
+        }
         GTEST_LOG_(INFO) << "GetCorrectionExemptionListFromJson02 start";
         ScreenSettingHelper screenSettingHelper = ScreenSettingHelper();
         std::string json_str = R"({

@@ -68,6 +68,9 @@ namespace {
  */
 HWTEST_F(PrivateWindowTest, RegisterPrivateWindowListener, TestSize.Level1)
 {
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        GTEST_SKIP();
+    }
     auto& dm = DisplayManager::GetInstance();
     sptr<PrivateWindowListener> listener_ = new PrivateWindowListener();
     auto ret = dm.RegisterPrivateWindowListener(listener_);

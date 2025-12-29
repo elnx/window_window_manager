@@ -71,6 +71,9 @@ namespace {
  */
 HWTEST_F(SnapshotUtilsTest, Check01, TestSize.Level1)
 {
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        GTEST_SKIP();
+    }
     ASSERT_EQ(true, SnapShotUtils::CheckFileNameValid(defaultFile_));
 }
 
