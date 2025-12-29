@@ -2677,6 +2677,7 @@ WMError WindowImpl::UnregisterDisplayMoveListener(sptr<IDisplayMoveListener>& li
 void WindowImpl::RegisterWindowDestroyedListener(const NotifyNativeWinDestroyFunc& func)
 {
     WLOGFD("Start register");
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
     notifyNativefunc_ = std::move(func);
 }
 

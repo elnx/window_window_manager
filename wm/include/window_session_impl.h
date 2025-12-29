@@ -743,6 +743,7 @@ protected:
 
     sptr<WindowSessionProperty> property_;
     SystemSessionConfig windowSystemConfig_;
+    std::mutex notifyNativeFuncMutex_;
     NotifyNativeWinDestroyFunc notifyNativeFunc_;
 
     std::recursive_mutex mutex_;

@@ -4993,6 +4993,7 @@ void WindowSessionImpl::ClearSwitchFreeMultiWindowListenersById(int32_t persiste
 
 void WindowSessionImpl::RegisterWindowDestroyedListener(const NotifyNativeWinDestroyFunc& func)
 {
+    std::lock_guard<std::mutex> lock(notifyNativeFuncMutex_);
     notifyNativeFunc_ = std::move(func);
 }
 
