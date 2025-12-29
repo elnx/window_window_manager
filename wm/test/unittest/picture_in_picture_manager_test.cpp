@@ -49,6 +49,42 @@ void PictureInPictureManagerTest::TearDown() {}
 
 namespace {
 
+class CounterPiPControlObserver : public IPiPControlObserver {
+public:
+    void OnControlEvent(PiPControlType controlType, PiPControlStatus status) override
+    {
+        called++;
+        lastType = controlType;
+        lastStatus = status;
+    }
+
+    int called = 0;
+    PiPControlType lastType = PiPControlType::VIDEO_PLAY_PAUSE;
+    PiPControlStatus lastStatus = PiPControlStatus::PAUSE;
+};
+
+class CounterPiPWindowSizeObserver : public IPiPWindowSize {
+public:
+    void OnPipSizeChange(const PiPWindowSize& size) override
+    {
+        called++;
+        lastSize = size;
+    }
+
+    void OnPipSizeChange(uint32_t controllerId, const PiPWindowSize& size) override
+    {
+        calledWithId++;
+        lastControllerId = controllerId;
+        lastSizeWithId = size;
+    }
+
+    int called = 0;
+    int calledWithId = 0;
+    uint32_t lastControllerId = 0;
+    PiPWindowSize lastSize {};
+    PiPWindowSize lastSizeWithId {};
+};
+
 /**
  * @tc.name: IsSupportPiP
  * @tc.desc: IsSupportPiP
@@ -485,6 +521,85 @@ HWTEST_F(PictureInPictureManagerTest, DoCloseWithReason, TestSize.Level1)
     PictureInPictureManager::DoActionCloseByRequest();
     PictureInPictureManager::DoActionCloseByPanel();
     PictureInPictureManager::DoActionCloseByDumpster();
+}
+
+/**
+ * @tc.name: DoControlEvent_NoActiveController
+ * @tc.desc: DoControlEvent should do nothing when there is no active controller.
+ * @tc.type: FUNC
+ */
+HWTEST_F(PictureInPictureManagerTest, DoControlEvent_NoActiveController, TestSize.Level1)
+{
+    PictureInPictureManager::SetActiveController(nullptr);
+    PictureInPictureManager::DoControlEvent(PiPControlType::VIDEO_NEXT, PiPControlStatus::PLAY);
+    SUCCEED();
+}
+
+/**
+ * @tc.name: DoControlEvent_ForwardToActiveController
+ * @tc.desc: DoControlEvent should forward to active controller and notify observers.
+ * @tc.type: FUNC
+ */
+HWTEST_F(PictureInPictureManagerTest, DoControlEvent_ForwardToActiveController, TestSize.Level1)
+{
+    auto option = sptr<PipOption>::MakeSptr();
+    ASSERT_NE(option, nullptr);
+    auto pipController = sptr<PictureInPictureController>::MakeSptr(option, nullptr, 100, nullptr);
+    ASSERT_NE(pipController, nullptr);
+
+    auto observer = sptr<CounterPiPControlObserver>::MakeSptr();
+    ASSERT_NE(observer, nullptr);
+    ASSERT_EQ(pipController->RegisterPiPControlObserver(observer), WMError::WM_OK);
+
+    PictureInPictureManager::SetActiveController(pipController);
+    PictureInPictureManager::DoControlEvent(PiPControlType::FAST_FORWARD, PiPControlStatus::PLAY);
+
+    ASSERT_EQ(observer->called, 1);
+    ASSERT_EQ(observer->lastType, PiPControlType::FAST_FORWARD);
+    ASSERT_EQ(observer->lastStatus, PiPControlStatus::PLAY);
+}
+
+/**
+ * @tc.name: PipSizeChange_NoActiveController
+ * @tc.desc: PipSizeChange should do nothing when there is no active controller.
+ * @tc.type: FUNC
+ */
+HWTEST_F(PictureInPictureManagerTest, PipSizeChange_NoActiveController, TestSize.Level1)
+{
+    PictureInPictureManager::SetActiveController(nullptr);
+    PictureInPictureManager::PipSizeChange(10.0, 20.0, 1.0);
+    SUCCEED();
+}
+
+/**
+ * @tc.name: PipSizeChange_ForwardToActiveController
+ * @tc.desc: PipSizeChange should forward to active controller and notify size observers.
+ * @tc.type: FUNC
+ */
+HWTEST_F(PictureInPictureManagerTest, PipSizeChange_ForwardToActiveController, TestSize.Level1)
+{
+    auto option = sptr<PipOption>::MakeSptr();
+    ASSERT_NE(option, nullptr);
+    auto pipController = sptr<PictureInPictureController>::MakeSptr(option, nullptr, 100, nullptr);
+    ASSERT_NE(pipController, nullptr);
+    pipController->SetControllerId(88);
+
+    auto observer = sptr<CounterPiPWindowSizeObserver>::MakeSptr();
+    ASSERT_NE(observer, nullptr);
+    ASSERT_EQ(pipController->RegisterPiPWindowSize(observer), WMError::WM_OK);
+
+    PictureInPictureManager::SetActiveController(pipController);
+    PictureInPictureManager::PipSizeChange(10.2, 20.8, 1.5);
+
+    ASSERT_EQ(observer->called, 1);
+    ASSERT_EQ(observer->lastSize.width, 10u);
+    ASSERT_EQ(observer->lastSize.height, 21u);
+    ASSERT_DOUBLE_EQ(observer->lastSize.scale, 1.5);
+    ASSERT_EQ(observer->calledWithId, 1);
+    ASSERT_EQ(observer->lastControllerId, 88u);
+    ASSERT_EQ(observer->lastSizeWithId.width, 10u);
+    ASSERT_EQ(observer->lastSizeWithId.height, 21u);
+    ASSERT_DOUBLE_EQ(observer->lastSizeWithId.scale, 1.5);
 }
 } // namespace
 } // namespace Rosen

@@ -31,8 +31,10 @@ group("unittest") {
     ":wm_pattern_detach_callback_proxy_test",
     ":wm_pattern_detach_callback_test",
     ":wm_picture_in_picture_controller_test",
+    ":wm_picture_in_picture_controller_base_test",
     ":wm_picture_in_picture_manager_test",
     ":wm_picture_in_picture_option_test",
+    ":wm_native_pip_window_listener_test",
     ":wm_root_scene_test",
     ":wm_screen_scene_test",
     ":wm_vsync_station_test",
@@ -72,6 +74,7 @@ group("unittest") {
       ":wm_oh_window_pip_test",
       ":wm_oh_window_test",
       ":wm_web_picture_in_picture_controller_interface_test",
+      ":wm_web_picture_in_picture_controller_interface_callback_test",
       ":wm_window_adapter_lite_test",
       ":wm_window_adapter_test",
       ":wm_window_manager_lite_test",
@@ -624,12 +627,56 @@ ohos_unittest("wm_picture_in_picture_option_test") {
   ]
 }
 
+ohos_unittest("wm_picture_in_picture_controller_base_test") {
+  module_out_path = module_out_path
+
+  sources = [ "picture_in_picture_controller_base_test.cpp" ]
+
+  deps = [ ":wm_unittest_common" ]
+
+  external_deps = test_external_deps
+  external_deps += [
+    "ability_runtime:runtime",
+    "ace_engine:ace_xcomponent_controller",
+  ]
+}
+
+ohos_unittest("wm_native_pip_window_listener_test") {
+  module_out_path = module_out_path
+
+  sources = [ "native_pip_window_listener_test.cpp" ]
+
+  deps = [ ":wm_unittest_common" ]
+
+  external_deps = test_external_deps
+}
+
 ohos_unittest("wm_web_picture_in_picture_controller_interface_test") {
   module_out_path = module_out_path
 
   include_dirs = [ "${window_base_path}/interfaces/innerkits/wm/" ]
 
   sources = [ "web_picture_in_picture_controller_interface_test.cpp" ]
+
+  deps = [
+    ":wm_unittest_common",
+    "${window_base_path}/wm:libpip_web",
+  ]
+
+  external_deps = [
+    "ability_runtime:runtime",
+    "ace_engine:ace_xcomponent_controller",
+    "c_utils:utils",
+    "hilog:libhilog",
+  ]
+}
+
+ohos_unittest("wm_web_picture_in_picture_controller_interface_callback_test") {
+  module_out_path = module_out_path
+
+  include_dirs = [ "${window_base_path}/interfaces/innerkits/wm/" ]
+
+  sources = [ "web_picture_in_picture_controller_interface_callback_test.cpp" ]
 
   deps = [
     ":wm_unittest_common",
