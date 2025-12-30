@@ -132,6 +132,8 @@ ohos_shared_library("scene_session") {
     sources += [ "host/src/atomicservice_basic_engine_plugin.cpp" ]
   }
 
+  version_script = "libsession.map"
+
   public_configs = [ ":session_public_config" ]
 
   deps = [
