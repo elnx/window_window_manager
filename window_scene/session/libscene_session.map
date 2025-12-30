@@ -533,6 +533,7 @@
             OHOS::Rosen::ScenePersistence::HasSnapshot*;
             OHOS::Rosen::ScenePersistence::HasSnapshot*;
             OHOS::Rosen::ScenePersistence::GetSnapshotSize*;
+            OHOS::Rosen::SceneSession::SetVsyncStation*;
             OHOS::Rosen::PcFoldScreenManager::IsHalfFolded*;
             OHOS::Rosen::PcFoldScreenManager::GetDisplayRects*;
             OHOS::Rosen::PcFoldScreenManager::HasSystemKeyboard*;
@@ -635,6 +636,8 @@
             OHOS::Rosen::Session::GetZOrder*;
             OHOS::Rosen::Session::IsFocused*;
             OHOS::Rosen::Session::IsVisible*;
+            OHOS::Rosen::Session::PreloadSnapshot*;
+            OHOS::Rosen::MoveDragController::SetMoveResampleSystemConfig*;
 
             VTT*SessionProxy*;
             VTT*RootSceneSession*;
