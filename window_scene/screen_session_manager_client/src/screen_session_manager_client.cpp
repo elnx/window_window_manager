@@ -312,6 +312,9 @@ bool ScreenSessionManagerClient::OnFoldPropertyChange(ScreenId screenId, const S
         return false;
     }
     screenProperty = screenSession->GetScreenProperty();
+    screenProperty.SetRotation(property.GetRotation());
+    screenProperty.SetPhyWidth(property.GetPhyWidth());
+    screenProperty.SetPhyHeight(property.GetPhyHeight());
     screenProperty.SetDpiPhyBounds(property.GetPhyWidth(), property.GetPhyHeight());
     screenProperty.SetPhyBounds(property.GetPhyBounds());
     screenProperty.SetBounds(property.GetBounds());
