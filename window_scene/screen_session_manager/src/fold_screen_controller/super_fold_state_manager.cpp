@@ -593,9 +593,44 @@ void SuperFoldStateManager::HandleDisplayNotify(SuperFoldStatusChangeEvents chan
               property.GetIsFakeInUse(),
               property.GetCurrentValidHeight(),
               isKeyboardOn_);
-
+        UpdateBScreenHalfState(screenSession, changeEvent);
         screenSession->NotifyFoldPropertyChange(
             property, ScreenPropertyChangeReason::SUPER_FOLD_STATUS_CHANGE, FoldDisplayMode::UNKNOWN);
+    }
+}
+
+void SuperFoldStateManager::UpdateBScreenHalfState(sptr& screenSession,
+    SuperFoldStatusChangeEvents changeEvent)
+{
+    switch (changeEvent) {
+        case SuperFoldStatusChangeEvents::ANGLE_CHANGE_HALF_FOLDED:
+            screenSession->SetIsBScreenHalf(true);
+            break;
+        case SuperFoldStatusChangeEvents::ANGLE_CHANGE_EXPANDED:
+            screenSession->SetIsBScreenHalf(false);
+            break;
+        case SuperFoldStatusChangeEvents::KEYBOARD_ON:
+            screenSession->SetIsBScreenHalf(true);
+            break;
+        case SuperFoldStatusChangeEvents::KEYBOARD_OFF:
+            screenSession->SetIsBScreenHalf(true);
+            break;
+        case SuperFoldStatusChangeEvents::SYSTEM_KEYBOARD_ON: {
+            SuperFoldStatus curFoldState = curState_.load();
+            if (!isKeyboardOn_ && curFoldState == SuperFoldStatus::HALF_FOLDED) {
+                screenSession->SetIsBScreenHalf(true);
+            }
+            break;
+            }
+        case SuperFoldStatusChangeEvents::SYSTEM_KEYBOARD_OFF: {
+            SuperFoldStatus curFoldStateOff = curState_.load();
+            if (!isKeyboardOn_ && curFoldStateOff == SuperFoldStatus::HALF_FOLDED) {
+                screenSession->SetIsBScreenHalf(true);
+            }
+            break;
+        }
+        default:
+            break;
     }
 }
 
