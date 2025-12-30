@@ -99,3 +99,101 @@ auto task = [clientProxy, screenSession, screenId, rotationOptions]() {
     );
 };
 ScreenConnectionManager::GetInstance().AddScreenConnectionTask(screenId, task);
+
+#include "task_sequence_process.h"
+#include <map>
+#include <queue>
+#include <mutex>
+#include <condition_variable>
+#include <atomic>
+
+namespace OHOS::Rosen {
+class ScreenTaskManager {
+public:
+    // 单例模式，确保全局唯一实例
+    static ScreenTaskManager& GetInstance() {
+        static ScreenTaskManager instance;
+        return instance;
+    }
+
+    // 添加任务到对应screenId的队列
+    void AddScreenTask(uint32_t screenId, const std::function<void()>& task) {
+        std::lock_guard<std::mutex> lock(mutex_);
+        
+        // 为screenId创建对应的任务队列（如果不存在）
+        if (screenQueues_.find(screenId) == screenQueues_.end()) {
+            screenQueues_[screenId] = std::make_unique<TaskSequenceProcess>(1); // 每个队列长度为1
+        }
+
+        // 包装任务，添加执行完成后的回调（用于触发下一个任务）
+        auto wrappedTask = [this, screenId, task]() {
+            task(); // 执行原始任务
+            OnTaskFinished(screenId); // 任务完成后通知管理器
+        };
+
+        // 添加到对应队列
+        screenQueues_[screenId]->AddTask(wrappedTask);
+
+        // 将screenId加入优先队列（去重）
+        if (std::find(pendingScreens_.begin(), pendingScreens_.end(), screenId) == pendingScreens_.end()) {
+            pendingScreens_.push(screenId);
+        }
+
+        // 如果当前没有任务在执行，立即触发执行
+        if (!isRunning_.load()) {
+            TriggerNextTask();
+        }
+    }
+
+private:
+    ScreenTaskManager() = default;
+    ~ScreenTaskManager() = default;
+
+    // 任务执行完成后触发下一个任务
+    void OnTaskFinished(uint32_t screenId) {
+        std::lock_guard<std::mutex> lock(mutex_);
+        isRunning_.store(false);
+        
+        // 检查当前screenId的队列是否还有任务
+        if (screenQueues_.count(screenId) && !screenQueues_[screenId]->IsEmpty()) { // 需要给TaskSequenceProcess添加IsEmpty方法，或通过尝试Pop判断
+            pendingScreens_.push(screenId);
+        }
+
+        // 触发下一个任务
+        TriggerNextTask();
+    }
+
+    // 触发下一个最高优先级（最小screenId）的任务
+    void TriggerNextTask() {
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (isRunning_.load() || pendingScreens_.empty()) {
+            return;
+        }
+
+        // 获取最小screenId
+        uint32_t minScreenId = pendingScreens_.top();
+        pendingScreens_.pop();
+
+        // 执行对应队列的任务
+        if (screenQueues_.count(minScreenId)) {
+            isRunning_.store(true);
+            screenQueues_[minScreenId]->ExecTask();
+        }
+    }
+
+    // 检查队列是否为空（由于不能修改原有类，这里用尝试Pop的方式判断，实际使用时可优化）
+    bool IsQueueEmpty(TaskSequenceProcess* queue) {
+        auto task = queue->PopFromQueue();
+        if (task) {
+            queue->PushToQueue(task); // 放回任务
+            return false;
+        }
+        return true;
+    }
+
+    std::mutex mutex_;
+    std::atomic<bool> isRunning_{false}; // 标记当前是否有任务在执行
+    std::map<uint32_t, std::unique_ptr<TaskSequenceProcess>> screenQueues_; // screenId到任务队列的映射
+    std::priority_queue<uint32_t, std::vector<uint32_t>, std::greater<uint32_t>> pendingScreens_; // 按screenId升序的优先队列
+};
+} // namespace OHOS::Rosen
