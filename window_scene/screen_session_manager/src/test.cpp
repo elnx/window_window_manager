@@ -281,3 +281,92 @@ public:
     void AddScreenConnectionTask(int screenId, const RotationOptions& rotationOptions);
     // ... 其他已有成员
 };
+
+
+#include <mutex>
+#include <map>
+#include <atomic>
+#include "task_sequence_process.h"
+
+class ScreenSessionManager {
+private:
+    // 保护任务管理器映射的互斥锁
+    std::mutex screenTaskMutex_;
+    // 每个screenId对应一个TaskSequenceProcess（队列长度默认1）
+    std::map<int, std::unique_ptr<TaskSequenceProcess>> screenTaskProcessors_;
+    // 标记当前是否有任务正在执行（确保全局唯一执行）
+    std::atomic<bool> isGlobalTaskRunning_{false};
+
+    // 执行下一个最小screenId的任务
+    void ExecuteNextMinScreenTask();
+
+public:
+    // 添加OnScreenConnectionChanged任务
+    void AddScreenConnectionTask(int screenId, const RotationOptions& rotationOptions);
+    // ... 其他已有成员
+};
+
+// 执行下一个最小screenId的任务
+void ScreenSessionManager::ExecuteNextMinScreenTask() {
+    std::lock_guard<std::mutex> lock(screenTaskMutex_);
+
+    // 若已有任务在执行，或无任务队列，直接返回
+    if (isGlobalTaskRunning_ || screenTaskProcessors_.empty()) {
+        return;
+    }
+
+    // 找到最小screenId的任务处理器（map默认按key升序，第一个即为最小）
+    auto it = screenTaskProcessors_.begin();
+    auto& processor = it->second;
+
+    // 尝试从该处理器中取出任务执行
+    std::function<void()> task = processor->PopFromQueue();
+    if (!task) {
+        // 任务队列为空，移除该处理器
+        screenTaskProcessors_.erase(it);
+        // 递归检查下一个最小screenId
+        return ExecuteNextMinScreenTask();
+    }
+
+    // 标记全局任务开始执行
+    isGlobalTaskRunning_ = true;
+
+    // 解锁后执行任务（避免任务执行时持有锁）
+    lock.unlock();
+
+    // 执行任务，并在任务完成后触发下一个任务
+    task();
+
+    // 任务执行完成，更新状态并检查下一个任务
+    isGlobalTaskRunning_ = false;
+    ExecuteNextMinScreenTask();
+}
+
+// 添加任务到对应screenId的队列，并触发执行
+void ScreenSessionManager::AddScreenConnectionTask(int screenId, const RotationOptions& rotationOptions) {
+    std::lock_guard<std::mutex> lock(screenTaskMutex_);
+
+    // 为当前screenId创建TaskSequenceProcess（默认队列长度1，符合需求）
+    if (screenTaskProcessors_.find(screenId) == screenTaskProcessors_.end()) {
+        screenTaskProcessors_[screenId] = std::make_unique<TaskSequenceProcess>(1); // 显式指定长度1
+    }
+    auto& processor = screenTaskProcessors_[screenId];
+
+    // 封装任务：执行OnScreenConnectionChanged，无需手动调用FinishTask（由ExecuteNextMinScreenTask链式触发）
+    auto task = [this, screenId, rotationOptions]() {
+        clientProxy->OnScreenConnectionChanged(
+            GetSessionOption(screenSession, screenId, rotationOptions), // 假设screenSession可访问
+            ScreenEvent::CONNECTED
+        );
+    };
+
+    // 将任务推入对应screenId的队列（TaskSequenceProcess会自动维护队列长度为1）
+    processor->PushToQueue(task);
+
+    // 若当前无全局任务执行，触发执行下一个任务
+    if (!isGlobalTaskRunning_) {
+        // 解锁后调用，避免嵌套锁
+        lock.unlock();
+        ExecuteNextMinScreenTask();
+    }
+}
