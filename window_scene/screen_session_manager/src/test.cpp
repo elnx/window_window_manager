@@ -258,62 +258,26 @@ void ScreenSessionManager::AddScreenConnectionTask(int screenId, const RotationO
     }
 }
 
-// 执行下一个任务（从最小screenId队列取任务）
-void ScreenSessionManager::ExecuteNextScreenTask() {
-    std::lock_guard<std::mutex> lock(screenTaskMutex_);
+#include <mutex>
+#include <map>
+#include <queue>
+#include <functional>
+#include <atomic>
 
-    // 若当前有任务执行或无任务队列，直接返回
-    if (isTaskExecuting_ || screenTaskQueues_.empty()) {
-        return;
-    }
+class ScreenSessionManager {
+private:
+    // 保护任务队列的互斥锁
+    std::mutex screenTaskMutex_;
+    // 任务队列映射：key为screenId（自动按升序排序），value为对应任务队列
+    std::map<int, std::queue<std::function<void()>>> screenTaskQueues_;
+    // 标记当前是否有任务正在执行（原子变量保证线程安全）
+    std::atomic<bool> isTaskExecuting_{false};
 
-    // 获取最小screenId的任务队列（map默认按key升序，第一个即为最小）
-    auto it = screenTaskQueues_.begin();
-    if (it->second.empty()) {
-        screenTaskQueues_.erase(it); // 清理空队列
-        return ExecuteNextScreenTask(); // 递归检查下一个队列
-    }
+    // 执行下一个任务（内部私有方法）
+    void ExecuteNextScreenTask();
 
-    // 取出队列中的第一个任务
-    std::function<void()> task = it->second.front();
-    it->second.pop();
-    // 若队列空了，移除该screenId的队列
-    if (it->second.empty()) {
-        screenTaskQueues_.erase(it);
-    }
-
-    // 标记为正在执行
-    isTaskExecuting_ = true;
-
-    // 解锁后执行任务（避免任务执行时持有锁）
-    lock.unlock();
-
-    // 执行实际任务（调用OnScreenConnectionChanged）
-    task();
-
-    // 任务执行完成，更新状态并尝试执行下一个任务
-    isTaskExecuting_ = false;
-    ExecuteNextScreenTask();
-}
-
-// 添加任务到对应screenId的队列
-void ScreenSessionManager::AddScreenConnectionTask(int screenId, const RotationOptions& rotationOptions) {
-    // 封装任务：捕获screenId和rotationOptions，执行OnScreenConnectionChanged
-    auto task = [this, screenId, rotationOptions]() {
-        clientProxy->OnScreenConnectionChanged(
-            GetSessionOption(screenSession, screenId, rotationOptions), // 假设screenSession可访问
-            ScreenEvent::CONNECTED
-        );
-    };
-
-    std::lock_guard<std::mutex> lock(screenTaskMutex_);
-    // 将任务加入对应screenId的队列（自动创建队列 if not exists）
-    screenTaskQueues_[screenId].push(task);
-
-    // 尝试执行下一个任务（若当前无任务执行，则触发执行）
-    if (!isTaskExecuting_) {
-        // 解锁后调用，避免嵌套锁
-        lock.unlock();
-        ExecuteNextScreenTask();
-    }
-}
+public:
+    // 添加屏幕连接任务到队列
+    void AddScreenConnectionTask(int screenId, const RotationOptions& rotationOptions);
+    // ... 其他已有成员
+};
