@@ -269,7 +269,7 @@ void DisplayAniListener::ProcessAttributeCallbacks(ani_env* env, const std::vect
     }
     RemoveDuplicateMethods(env, callbacks);
     for (auto callback : callbacks) {
-        DisplayAniUtils::CallAniFunctionVoid(env, "L@ohos/display/display;", "displayEventCallBack",
+        DisplayAniUtils::CallAniFunctionVoid(env, "@ohos.display.display", "displayEventCallBack",
             nullptr, callback, static_cast<ani_long>(displayId));
     }
 }
