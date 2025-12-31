@@ -852,8 +852,9 @@ void SceneSessionDirtyManager::UpdateWindowFlagsForReceiveDragEventEnabled(const
         TLOGE(WmsLogTag::WMS_EVENT, "sceneSession is null");
         return;
     }
-    if (sceneSession->GetSessionInfoAdvancedFeatureFlag(ADVANCED_FEATURE_BIT_RECEIVE_DRAG_EVENT)
-        || sceneSession->GetCallingPid() == INVALID_PID) {
+
+    if (sceneSession->GetSessionInfoAdvancedFeatureFlag(ADVANCED_FEATURE_BIT_RECEIVE_DRAG_EVENT) ||
+        !sceneSession->GetSessionInfoReceiveDragEventEnabled() || sceneSession->GetCallingPid() == INVALID_PID) {
         windowInfo.flags |= MMI::WindowInputPolicy::FLAG_DRAG_DISABLED;
     }
 }
@@ -865,7 +866,8 @@ void SceneSessionDirtyManager::UpdateWindowFlagsForWindowSeparation(const sptr<S
         TLOGE(WmsLogTag::WMS_EVENT, "sceneSession is null");
         return;
     }
-    if (sceneSession->GetSessionInfoAdvancedFeatureFlag(ADVANCED_FEATURE_BIT_WINDOW_SEPARATION_TOUCH_ENABLED)) {
+    if (sceneSession->GetSessionInfoAdvancedFeatureFlag(ADVANCED_FEATURE_BIT_WINDOW_SEPARATION_TOUCH_ENABLED) ||
+        !sceneSession->GetSessionInfoSeparationTouchEnabled()) {
         windowInfo.flags |= MMI::WindowInputPolicy::FLAG_FIRST_TOUCH_HIT;
     }
 }
@@ -986,6 +988,7 @@ std::pair<MMI::WindowInfo, std::shared_ptr<Media::PixelMap>> SceneSessionDirtyMa
         windowInfo.flags |= MMI::WindowInfo::FLAG_BIT_DISABLE_USER_ACTION;
     }
     UpdateWindowFlagsForReceiveDragEventEnabled(sceneSession, windowInfo);
+    UpdateWindowFlagsForWindowSeparation(sceneSession, windowInfo);
     UpdateWindowFlagsForLockCursor(sceneSession, windowInfo);
     UpdatePrivacyMode(sceneSession, windowInfo);
     windowInfo.uiExtentionWindowInfo = GetSecSurfaceWindowinfoList(sceneSession, windowInfo, transform);
@@ -1059,8 +1062,8 @@ std::string DumpWindowInfo(const MMI::WindowInfo& info)
 {
     std::string infoStr = "wInfo:";
     infoStr = infoStr + std::to_string(info.id) + "|" + std::to_string(info.pid) +
-        "|" + std::to_string(info.uid) + "|" + std::to_string(info.area.x) + "," +
-        std::to_string(info.area.y) + "," + std::to_string(info.area.width) + "," +
+        "|" + std::to_string(info.agentPid) + "|" + std::to_string(info.uid) + "|" + std::to_string(info.area.x) +
+        "," + std::to_string(info.area.y) + "," + std::to_string(info.area.width) + "," +
         std::to_string(info.area.height) + "|" + std::to_string(info.agentWindowId) + "|" +
         std::to_string(info.flags) + "|" + std::to_string(info.displayId) +
         "|" + std::to_string(static_cast<int>(info.action)) + "|" + std::to_string(info.zOrder) + ",";
@@ -1094,7 +1097,7 @@ MMI::WindowInfo SceneSessionDirtyManager::MakeWindowInfoFormHostWindow(const MMI
     MMI::WindowInfo windowinfo;
     windowinfo.id = hostWindowinfo.id;
     windowinfo.pid = hostWindowinfo.pid;
-    windowinfo.agentPid = hostWindowinfo.pid;
+    windowinfo.agentPid = hostWindowinfo.agentPid;
     windowinfo.uid = hostWindowinfo.uid;
     windowinfo.area = hostWindowinfo.area;
     windowinfo.agentWindowId = hostWindowinfo.agentWindowId;
@@ -1145,8 +1148,12 @@ MMI::Rect CalRectInScreen(const Matrix3f& transform, const SecRectInfo& secRectI
 
 
 MMI::WindowInfo SceneSessionDirtyManager::GetHostComponentWindowInfo(const SecSurfaceInfo& secSurfaceInfo,
-    const MMI::WindowInfo& hostWindowinfo, const Matrix3f hostTransform) const
+    const MMI::WindowInfo& hostWindowinfo, const sptr<SceneSession>& sceneSession, const Matrix3f hostTransform) const
 {
+    if (sceneSession == nullptr) {
+        TLOGE(WmsLogTag::WMS_EVENT, "sceneSession is nullptr");
+        return {};
+    }
     MMI::WindowInfo windowinfo;
     const auto& secRectInfoList = secSurfaceInfo.upperNodes;
     if (secRectInfoList.size() > 0) {
@@ -1154,7 +1161,7 @@ MMI::WindowInfo SceneSessionDirtyManager::GetHostComponentWindowInfo(const SecSu
     }
     for (const auto& secRectInfo : secRectInfoList) {
         windowinfo.pid = secSurfaceInfo.hostPid;
-        windowinfo.agentPid = secSurfaceInfo.hostPid;
+        windowinfo.agentPid = sceneSession->IsStartMoving() ? static_cast<int32_t>(getpid()) : windowinfo.pid;
         MMI::Rect hotArea = { secRectInfo.relativeCoords.GetLeft(), secRectInfo.relativeCoords.GetTop(),
             secRectInfo.relativeCoords.GetWidth(), secRectInfo.relativeCoords.GetHeight() };
         windowinfo.defaultHotAreas.emplace_back(hotArea);
@@ -1331,7 +1338,7 @@ std::vector<MMI::WindowInfo> SceneSessionDirtyManager::GetSecSurfaceWindowinfoLi
         windowinfo = GetSecComponentWindowInfo(secSurfaceInfo, hostWindowinfo, sceneSession, hostTransform);
         windowinfo.zOrder = seczOrder++;
         windowinfoList.emplace_back(windowinfo);
-        windowinfo = GetHostComponentWindowInfo(secSurfaceInfo, hostWindowinfo, hostTransform);
+        windowinfo = GetHostComponentWindowInfo(secSurfaceInfo, hostWindowinfo, sceneSession, hostTransform);
         windowinfo.zOrder = seczOrder++;
         windowinfoList.emplace_back(windowinfo);
     }
