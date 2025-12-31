@@ -987,20 +987,38 @@ HWTEST_F(SessionStubTest, HandleSyncSessionEvent, TestSize.Level1)
  */
 HWTEST_F(SessionStubTest, HandleRestoreFloatMainWindow, TestSize.Level1)
 {
-    MessageParcel data;
-    MessageParcel reply;
-
-    auto result = session_->HandleRestoreFloatMainWindow(data, reply);
-    ASSERT_EQ(result, ERR_INVALID_VALUE);
-
-    MessageParcel data1;
-    MessageParcel reply1;
-    MessageOption option;
     sptr<SessionStub> sessionStub = sptr<SessionStubMocker>::MakeSptr();
     ASSERT_NE(nullptr, sessionStub);
-    data.WriteInterfaceToken(SessionStub::GetDescriptor());
-    uint32_t code = static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_RESTORE_FLOAT_MAIN_WINDOW);
-    EXPECT_EQ(sessionStub->ProcessRemoteRequest(code, data1, reply1, option), ERR_INVALID_VALUE);
+    {
+        MessageParcel data1;
+        MessageParcel reply1;
+        MessageOption option;
+        data1.WriteInterfaceToken(SessionStub::GetDescriptor());
+        uint32_t code = static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_RESTORE_FLOAT_MAIN_WINDOW);
+        EXPECT_EQ(sessionStub->ProcessRemoteRequest(code, data1, reply1, option), ERR_INVALID_VALUE);
+    }
+    {
+        MessageParcel data2;
+        MessageParcel reply2;
+        MessageOption option;
+        std::shared_ptr<AAFwk::WantParams> wantParams = std::shared_ptr<AAFwk::WantParams>();
+        data2.WriteInterfaceToken(SessionStub::GetDescriptor());
+        data2.WriteParcelable(wantParams.get())
+        uint32_t code = static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_RESTORE_FLOAT_MAIN_WINDOW);
+        MockMessageParcel::SetWriteUint32ErrorFlag(true);
+        EXPECT_EQ(sessionStub->ProcessRemoteRequest(code, data2, reply2, option), ERR_INVALID_VALUE);
+        MockMessageParcel::SetWriteUint32ErrorFlag(false);
+    }
+    {
+        MessageParcel data3;
+        MessageParcel reply3;
+        MessageOption option;
+        std::shared_ptr<AAFwk::WantParams> wantParams = std::shared_ptr<AAFwk::WantParams>();
+        data3.WriteInterfaceToken(SessionStub::GetDescriptor());
+        data3.WriteParcelable(wantParams.get())
+        uint32_t code = static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_RESTORE_FLOAT_MAIN_WINDOW);
+        EXPECT_EQ(sessionStub->ProcessRemoteRequest(code, data3, reply3, option), ERR_NONE);
+    }
 }
 
 /**
