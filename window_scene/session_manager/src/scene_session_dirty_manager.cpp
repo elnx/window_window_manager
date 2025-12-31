@@ -853,7 +853,7 @@ void SceneSessionDirtyManager::UpdateWindowFlagsForReceiveDragEventEnabled(const
         return;
     }
     if (sceneSession->GetSessionInfoAdvancedFeatureFlag(ADVANCED_FEATURE_BIT_RECEIVE_DRAG_EVENT) ||
-        !sceneSession->GetSessionInfoReceiveDragEventEnabled()) {
+        !sceneSession->GetSessionInfoReceiveDragEventEnabled() || sceneSession->GetCallingPid() == INVALID_PID) {
         windowInfo.flags |= MMI::WindowInputPolicy::FLAG_DRAG_DISABLED;
     }
 }
