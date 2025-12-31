@@ -292,14 +292,14 @@ DMError DisplayManagerAdapterLite::SetSystemKeyboardStatus(bool isTpKeyboardOn)
     return displayManagerServiceProxy_->SetSystemKeyboardStatus(isTpKeyboardOn);
 }
 
-bool DisplayManagerAdapterLite::IsOnboardDisplay(DisplayId displayId)
+DMError DisplayManagerAdapterLite::IsOnboardDisplay(DisplayId displayId, bool& isOnboardDisplay)
 {
-    INIT_PROXY_CHECK_RETURN(false);
+    INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
     if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->IsOnboardDisplay(displayId);
+        return displayManagerServiceProxy_->IsOnboardDisplay(displayId, isOnboardDisplay);
     }
     TLOGE(WmsLogTag::DMS, "fail");
-    return false;
+    return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
 }
 
 sptr<ScreenInfo> ScreenManagerAdapterLite::GetScreenInfo(ScreenId screenId)

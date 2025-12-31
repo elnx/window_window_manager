@@ -894,24 +894,25 @@ HWTEST_F(ScreenSessionManagerProxyTest, IsOnboardDisplay, TestSize.Level1)
     LOG_SetCallback(MyLogCallback);
 
     DisplayId displayId = 0;
+    bool isOnboardDisplay = false;
     MockMessageParcel::ClearAllErrorFlag();
 
     MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
-    screenSessionManagerProxy->IsOnboardDisplay(displayId);
+    screenSessionManagerProxy->IsOnboardDisplay(displayId, isOnboardDisplay);
     EXPECT_TRUE(logMsg.find("write interface token failed") != std::string::npos);
     MockMessageParcel::SetWriteInterfaceTokenErrorFlag(false);
 
     logMsg.clear();
     MockMessageParcel::ClearAllErrorFlag();
     MockMessageParcel::SetWriteUint64ErrorFlag(true);
-    screenSessionManagerProxy->IsOnboardDisplay(displayId);
+    screenSessionManagerProxy->IsOnboardDisplay(displayId, isOnboardDisplay);
     EXPECT_TRUE(logMsg.find("write displayId failed") != std::string::npos);
     MockMessageParcel::SetWriteUint64ErrorFlag(false);
 
     logMsg.clear();
     MockMessageParcel::ClearAllErrorFlag();
     MockMessageParcel::SetReadBoolErrorFlag(true);
-    screenSessionManagerProxy->IsOnboardDisplay(displayId);
+    screenSessionManagerProxy->IsOnboardDisplay(displayId, isOnboardDisplay);
     EXPECT_TRUE(logMsg.find("read result failed") != std::string::npos);
     MockMessageParcel::SetReadBoolErrorFlag(false);
 
@@ -920,7 +921,7 @@ HWTEST_F(ScreenSessionManagerProxyTest, IsOnboardDisplay, TestSize.Level1)
     sptr<MockIRemoteObject> remoteMocker = sptr<MockIRemoteObject>::MakeSptr();
     auto proxy = sptr<ScreenSessionManagerProxy>::MakeSptr(remoteMocker);
     remoteMocker->SetRequestResult(ERR_INVALID_DATA);
-    proxy->IsOnboardDisplay(displayId);
+    proxy->IsOnboardDisplay(displayId, isOnboardDisplay);
     EXPECT_TRUE(logMsg.find("send request failed") != std::string::npos);
     remoteMocker->SetRequestResult(ERR_NONE);
 
@@ -928,7 +929,7 @@ HWTEST_F(ScreenSessionManagerProxyTest, IsOnboardDisplay, TestSize.Level1)
     MockMessageParcel::ClearAllErrorFlag();
     remoteMocker = nullptr;
     proxy = sptr<ScreenSessionManagerProxy>::MakeSptr(remoteMocker);
-    proxy->IsOnboardDisplay(displayId);
+    proxy->IsOnboardDisplay(displayId, isOnboardDisplay);
     EXPECT_TRUE(logMsg.find("remote is null") != std::string::npos);
     
     LOG_SetCallback(nullptr);

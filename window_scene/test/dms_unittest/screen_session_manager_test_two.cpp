@@ -3417,6 +3417,26 @@ HWTEST_F(ScreenSessionManagerTest, NotifyDisplayAttributeChanged, TestSize.Level
     ssm_->NotifyDisplayAttributeChanged(displayInfo, attributes);
     EXPECT_TRUE(g_errLog.find("NotifyDisplayAttributeChanged") != std::string::npos);
 }
+
+/*
+ * @tc.name: IsOnboardDisplay_systemCall
+ * @tc.desc: IsOnboardDisplay systemCall
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, IsOnboardDisplay_systemCall, Function | SmallTest | Level3)
+{
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+    DisplayId displayId = 10;
+
+    MockAccesstokenKit::MockIsSACalling(false);
+    MockAccesstokenKit::MockIsSystemApp(false);
+    ScreenSessionManager::GetInstance().IsOnboardDisplay(displayId);
+    EXPECT_TRUE(g_errLog.find("Permission Denied") != std::string::npos);
+    LOG_SetCallback(nullptr);
+    MockAccesstokenKit::MockIsSACalling(true);
+    MockAccesstokenKit::MockIsSystemApp(true);
+}
 }
 }
 }

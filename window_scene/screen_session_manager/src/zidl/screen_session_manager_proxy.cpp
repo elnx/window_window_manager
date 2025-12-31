@@ -1371,38 +1371,42 @@ DMError ScreenSessionManagerProxy::SendVirtualScreenWhiteListRequest(ScreenId sc
     return static_cast<DMError>(reply.ReadInt32());
 }
 
-bool ScreenSessionManagerProxy::IsOnboardDisplay(DisplayId displayId)
+DMError ScreenSessionManagerProxy::IsOnboardDisplay(DisplayId displayId, bool& isOnboardDisplay)
 {
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        TLOGW(WmsLogTag::DMS, "remote is null");
-        return false;
+        TLOGE(WmsLogTag::DMS, "remote is null");
+        return DMError::DM_ERROR_REMOTE_CREATE_FAILED;
     }
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        TLOGW(WmsLogTag::DMS, "write interface token failed");
-        return false;
+        TLOGE(WmsLogTag::DMS, "write interface token failed");
+        return DMError::DM_ERROR_WRITE_INTERFACE_TOKEN_FAILED;
     }
     bool resWriteDisplayId = data.WriteUint64(static_cast<uint64_t>(displayId));
     if (!resWriteDisplayId) {
         TLOGE(WmsLogTag::DMS, "write displayId failed");
-        return false;
+        return DMError::DM_ERROR_WRITE_DATA_FAILED;
     }
     int32_t errCode = remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_IS_ON_BOARD_DISPLAY),
         data, reply, option);
     if (errCode != ERR_NONE) {
         TLOGW(WmsLogTag::DMS, "send request failed");
-        return false;
+        return DMError::DM_ERROR_IPC_FAILED;
     }
-    bool result = false;
-    if (!reply.ReadBool(result)) {
+    uint32_t result;
+    if (!reply.ReadUint32(result)) {
         TLOGE(WmsLogTag::DMS, "read result failed");
-        return false;
+        return DMError::DM_ERROR_IPC_FAILED;
     }
-    TLOGI(WmsLogTag::DMS, "result %{public}s", result ? "true" : "false");
-    return result;
+    if (!reply.ReadBool(isOnboardDisplay)) {
+        TLOGE(WmsLogTag::DMS, "read isOnboardDisplay failed");
+        return DMError::DM_ERROR_IPC_FAILED;
+    }
+    TLOGI(WmsLogTag::DMS, "result %{public}u", result);
+    return static_cast<DMError>(result);
 }
 
 DMError ScreenSessionManagerProxy::SetScreenPrivacyMaskImage(ScreenId screenId,

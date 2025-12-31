@@ -75,9 +75,9 @@ public:
     {
         return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
     }
-    virtual bool IsOnboardDisplay(DisplayId displayId)
+    virtual DMError IsOnboardDisplay(DisplayId displayId, bool& isOnboardDisplay)
     {
-        return false;
+        return DMError::DM_ERROR_INVALID_PARAM;
     }
     virtual DMError SetScreenPrivacyMaskImage(ScreenId screenId,
         const std::shared_ptr<Media::PixelMap>& privacyMaskImg)

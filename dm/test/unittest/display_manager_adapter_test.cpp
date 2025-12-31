@@ -771,17 +771,20 @@ HWTEST_F(DisplayManagerAdapterTest, IsOnboardDisplay, TestSize.Level1)
     g_errLog.clear();
     LOG_SetCallback(MyLogCallback);
     DisplayId displayId = 10;
+    bool isOnboardDisplay = false;
+
     sptr<IScreenSessionManager> screenSessionManagerServiceProxyTmp =
         SingletonContainer::Get<DisplayManagerAdapter>().screenSessionManagerServiceProxy_;
     SingletonContainer::Get<DisplayManagerAdapter>().screenSessionManagerServiceProxy_ = nullptr;
 
-    SingletonContainer::Get<DisplayManagerAdapter>().IsOnboardDisplay(displayId);
+    SingletonContainer::Get<DisplayManagerAdapter>().IsOnboardDisplay(displayId, isOnboardDisplay);
     EXPECT_TRUE(g_errLog.find("fail") != std::string::npos);
 
     g_errLog.clear();
+    isOnboardDisplay = false;
     SingletonContainer::Get<DisplayManagerAdapter>().screenSessionManagerServiceProxy_ =
         screenSessionManagerServiceProxyTmp;
-    SingletonContainer::Get<DisplayManagerAdapter>().IsOnboardDisplay(displayId);
+    SingletonContainer::Get<DisplayManagerAdapter>().IsOnboardDisplay(displayId, isOnboardDisplay);
     EXPECT_TRUE(g_errLog.find("fail") == std::string::npos);
     LOG_SetCallback(nullptr);
 }
