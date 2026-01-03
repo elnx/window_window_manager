@@ -457,10 +457,10 @@ void DualDisplayFoldPolicy::ChangeScreenDisplayModeInner(sptr<ScreenSession> scr
         }
         SetdisplayModeChangeStatus(false);
     };
-    if (screenPowerTaskScheduler_ == nullptr) {
-        TLOGE(WmsLogTag::DMS, "screenPowerTaskScheduler_ is nullpter");
-        return;
-    }
+    if (screenPowerTaskScheduler_ == nullptr) {	 
+        TLOGE(WmsLogTag::DMS, "screenPowerTaskScheduler_ is nullpter");	 
+        return;	 
+    } 
     screenPowerTaskScheduler_->PostAsyncTask(taskScreenOff, "dualScreenOffOnTask");
     AddOrRemoveDisplayNodeToTree(offScreenId, REMOVE_DISPLAY_NODE);
     AddOrRemoveDisplayNodeToTree(onScreenId, ADD_DISPLAY_NODE);
@@ -486,13 +486,13 @@ void DualDisplayFoldPolicy::ChangeScreenDisplayModeToCoordination()
             PowerMgr::PowerMgrClient::GetInstance().WakeupDeviceAsync();
         }
         SetdisplayModeChangeStatus(false);
-    };
-    if (screenPowerTaskScheduler_ == nullptr) {
-        TLOGE(WmsLogTag::DMS, "screenPowerTaskScheduler_ is nullpter");
-        return;
-    }
-    screenPowerTaskScheduler_->PostAsyncTask(taskScreenOnMain, "taskScreenOnMain");
-    // on sub screen
+    }; 
+    if (screenPowerTaskScheduler_ == nullptr) { 
+        TLOGE(WmsLogTag::DMS, "screenPowerTaskScheduler_ is nullpter"); 
+        return; 
+    } 
+    screenPowerTaskScheduler_->PostAsyncTask(taskScreenOnMain, "taskScreenOnMain"); 
+    // on sub screen 
     auto taskScreenOnSub = [=] {
         TLOGNI(WmsLogTag::DMS, "ChangeScreenDisplayMode: on sub screenId");
         if (isScreenOn) {
