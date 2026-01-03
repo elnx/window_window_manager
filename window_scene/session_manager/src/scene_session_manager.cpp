@@ -13441,6 +13441,12 @@ WMError SceneSessionManager::UpdateSessionOcclusionStateListener(int32_t persist
     }, where);
 }
 
+WMError SceneSessionManager::GetWindowStateSnapshot(int32_t persistentId, WindowStateSnapshot& winStateSnapshot)
+{
+    winStateSnapshot.showInLandscapeMode_ = appWindowSceneConfig_.systemUIStatusBarConfig_.showInLandscapeMode_;
+    return WMError::WM_OK;
+}
+
 void SceneSessionManager::UpdateDarkColorModeToRS()
 {
     std::shared_ptr<AbilityRuntime::ApplicationContext> appContext = AbilityRuntime::Context::GetApplicationContext();

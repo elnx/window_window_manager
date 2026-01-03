@@ -1159,6 +1159,10 @@ struct SystemBarPropertyFlag {
     bool enableAnimationFlag = false;
 };
 
+struct WindowStateSnapshot {
+    bool showInLandscapeMode_ = false;
+};
+
 /**
  * @struct Rect
  *
