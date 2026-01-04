@@ -1323,7 +1323,7 @@ HWTEST_F(WindowAdapterTest, GetWindowStateSnapshot01, Function | SmallTest | Lev
     ASSERT_NE(wmsProxy, nullptr);
     int32_t persistentId = 1;
     WindowStateSnapshot winStateSnapshot;
-    autu expectErr = wmsProxy->GetWindowStateSnapshot(persistentId, winStateSnapshot);
+    auto expectErr = wmsProxy->GetWindowStateSnapshot(persistentId, winStateSnapshot);
     auto err = instance_->GetWindowStateSnapshot(persistentId, winStateSnapshot);
     EXPECT_EQ(err, expectErr);
 }
