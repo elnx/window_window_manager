@@ -37,6 +37,7 @@ void WindowEventSubscribeProxy::SubscribeEvent()
         matchingSkills.AddEvent(TOUCH_PREDICT_ENABLE);
         matchingSkills.AddEvent(TICKET_TOUCH_HELPER_ENABLE);
         CommonEventSubscribeInfo subscribeInfo(matchingSkills);
+        // subscribeInfo.SetPublisherUid(PUBLISHER_UID);
         subscribeInfo.SetThreadMode(EventFwk::CommonEventSubscribeInfo::ThreadMode::HANDLER);
 
         // init Receiver
