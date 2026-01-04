@@ -30,7 +30,6 @@ void WindowEventSubscribeProxy::SubscribeEvent()
     TLOGI(WmsLogTag::WMS_EVENT, "Subscribe %{public}s Event", TOUCH_PREDICT_ENABLE.c_str());
     std::lock_guard<std::mutex> lock(mutex_);
     if (windowEventReceiver_ == nullptr) {
-        // create subscribe info
         MatchingSkills matchingSkills;
         // add common events
         matchingSkills.AddEvent(TOUCH_PREDICT_ENABLE);
