@@ -26,6 +26,7 @@
 #include <transaction/rs_transaction.h>
 #include <ui/rs_node.h>
 
+#include "ui_effect/property/include/rs_ui_filter_base.h"
 #include "permission.h"
 #include "color_parser.h"
 #include "display_manager.h"
@@ -4747,7 +4748,7 @@ WMError WindowImpl::SetBackdropBlur(float radius)
     }
     radius = ConvertRadiusToSigma(radius);
     WLOGFI("[Client] Window %{public}s set backdrop blur radius after conversion %{public}f", name_.c_str(), radius);
-    surfaceNode_->SetBackgroundFilter(RSFilter::CreateBlurFilter(radius, radius));
+    surfaceNode_->SetBackgroundNGFilter(RSNGFilterBase::CreateNGBlurFilter(radius, radius));
     RSTransactionAdapter::FlushImplicitTransaction(surfaceNode_);
     return WMError::WM_OK;
 }
@@ -4764,7 +4765,7 @@ WMError WindowImpl::SetBackdropBlurStyle(WindowBlurStyle blurStyle)
     }
 
     if (blurStyle == WindowBlurStyle::WINDOW_BLUR_OFF) {
-        surfaceNode_->SetBackgroundFilter(nullptr);
+        surfaceNode_->SetBackgroundNGFilter(nullptr);
     } else {
         auto display = SingletonContainer::IsDestroyed() ? nullptr :
             SingletonContainer::Get<DisplayManager>().GetDisplayById(property_->GetDisplayId());
@@ -4773,8 +4774,15 @@ WMError WindowImpl::SetBackdropBlurStyle(WindowBlurStyle blurStyle)
                 property_->GetWindowId());
             return WMError::WM_ERROR_INVALID_PARAM;
         }
-        surfaceNode_->SetBackgroundFilter(RSFilter::CreateMaterialFilter(static_cast<int>(blurStyle),
-                                                                         display->GetVirtualPixelRatio()));
+        auto filter = std::static_pointer_cast<Rosen::RSMaterialFilter>(
+            Rosen::RSFilter::CreateMaterialFilter(static_cast<int>(blurStyle),
+            display->GetVirtualPixelRatio()));
+        MaterialParam materialparam = {static_cast<float>(filter->GetRadius()), static_cast<float>(filter->GetSaturation()),
+            static_cast<float>(filter->GetBrightness()), filter->GetMaskColor(), filter->GetDisableSystemAdaptation()};
+        auto backFilter = std::static_pointer_cast<Rosen::RSNGMaterialBlurFilter>(
+            Rosen::RSNGFilterBase::CreateNGMaterialBlurFilter(materialparam, 
+                static_cast<ONOS::Rosen::BLUR_COLOR_MODE>(filter->GetColorMode())));
+        surfaceNode_->SetBackgroundNGFilter(backFilter);
     }
     RSTransactionAdapter::FlushImplicitTransaction(surfaceNode_);
     return WMError::WM_OK;
