@@ -873,6 +873,10 @@ void SceneSessionManager::ConfigWindowSceneXml(const WindowSceneConfig::ConfigIt
     if (item.IsMap()) {
         ConfigSingleHandCompatibleMode(item);
     }
+    item = config["singleHandModeEnable"].GetProp("enable");
+    if (item.IsBool()) {
+        singleHandModeEnable_ = item.boolValue_;
+    }
 }
 
 void SceneSessionManager::ConfigWindowImmersive(const WindowSceneConfig::ConfigItem& immersiveConfig)
@@ -9302,6 +9306,11 @@ void SceneSessionManager::RegisterSingleHandContainerNode(const std::string& str
 const SingleHandCompatibleModeConfig& SceneSessionManager::GetSingleHandCompatibleModeConfig() const
 {
     return singleHandCompatibleModeConfig_;
+}
+
+bool SceneSessionManager::GetSingleHandModeEnable() const
+{
+    return singleHandModeEnable_;
 }
 
 #ifdef SECURITY_COMPONENT_MANAGER_ENABLE
