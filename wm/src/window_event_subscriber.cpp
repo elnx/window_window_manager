@@ -20,7 +20,6 @@
 
 namespace OHOS::Rosen {
 namespace {
-constexpr int32_t PUBLISHER_UID = 7800;
 const std::string TOUCH_PREDICT_ENABLE = "touch.events.touchpredict";
 const std::string TICKET_TOUCH_HELPER_ENABLE = "touch.events.tickettouchhelper";
 } // namespace
