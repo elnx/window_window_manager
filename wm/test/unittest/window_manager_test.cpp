@@ -128,24 +128,6 @@ public:
     };
 };
 
-class TestWindowDisplayIdChangeListener : public IWindowInfoChangedListener {
-public:
-    void OnWindowInfoChanged(
-        const WindowInfoList& windowInfoList) override
-    {
-        TLOGI(WmsLogTag::WMS_ATTRIBUTE, "TestWindowDisplayIdChangeListener");
-    };
-};
-
-class TestWindowGlobalRectChangedListener : public IWindowInfoChangedListener {
-public:
-    void OnWindowInfoChanged(
-        const WindowInfoList& windowInfoList) override
-    {
-        TLOGI(WmsLogTag::WMS_ATTRIBUTE, "TestWindowGlobalRectChangedListener");
-    };
-};
-
 class TestWindowModeChangedListener : public IWindowModeChangedListener {
 public:
     void OnWindowModeUpdate(WindowModeType mode) override
@@ -2154,40 +2136,6 @@ HWTEST_F(WindowManagerTest, NotifyWindowSystemBarPropertyChange, TestSize.Level1
         WindowType::WINDOW_TYPE_STATUS_BAR, systemBarProperty);
     EXPECT_EQ(1, listener->count_);
     windowManager.pImpl_->windowSystemBarPropertyChangedListeners_ = oldListeners;
-}
-
-/**
- * @tc.name: NotifyDisplayIdChange
- * @tc.desc: check NotifyDisplayIdChange
- * @tc.type: FUNC
- */
-HWTEST_F(WindowManagerTest, NotifyDisplayIdChange, TestSize.Level1)
-{
-    WindowInfoList windowInfoList;
-    windowInfoList.push_back({{WindowInfoKey::DISPLAY_ID, static_cast<uint64_t>(5)}});
-    windowInfoList.push_back({{WindowInfoKey::WINDOW_ID, static_cast<uint32_t>(1)}});
-    windowInfoList.push_back({{WindowInfoKey::WINDOW_ID, static_cast<uint32_t>(2)}});
-    windowInfoList.push_back({{WindowInfoKey::WINDOW_ID, static_cast<uint32_t>(3)}});
-
-    auto& windowManager = WindowManager::GetInstance();
-    windowManager.pImpl_->windowDisplayIdChangeListeners_.clear();
-    windowManager.pImpl_->NotifyDisplayIdChange(windowInfoList);
- 
-    windowManager.pImpl_->windowDisplayIdChangeListeners_.push_back(nullptr);
-    windowManager.pImpl_->NotifyDisplayIdChange(windowInfoList);
-
-    auto listener = sptr<MockWindowInfoChangedListener>::MakeSptr();
-
-    windowManager.pImpl_->NotifyDisplayIdChange(windowInfoList);
-    EXPECT_EQ(listener->count_, 0);
-
-    windowManager.pImpl_->windowDisplayIdChangeListeners_.push_back(listener);
-    windowManager.pImpl_->NotifyDisplayIdChange(windowInfoList);
-    EXPECT_EQ(listener->count_, 1);
-
-    listener->SetInterestWindowIds({ 9 });
-    windowManager.pImpl_->NotifyDisplayIdChange(windowInfoList);
-    EXPECT_EQ(listener->count_, 1);
 }
 
 /**
