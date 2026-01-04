@@ -3822,8 +3822,8 @@ napi_value JsWindow::OnGetWindowStateSnapshot(napi_env env, napi_callback_info i
                 "[window][getWindowStateSnapshot]msg: this window manager service works abnormally"));
             return;
         }
-        task->Resolve(env, objValue);
         TLOGNI(WmsLogTag::WMS_ATTRIBUTE, "%{public}s: winStateSnapshot=%{public}s", where, winStateSnapshot.c_str());
+        task->Resolve(env, objValue);
     };
     if (napi_send_event(env, asyncTask, napi_eprio_high, "OnGetWindowStateSnapshot") != napi_status::napi_ok) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "napi_send_event failed");
