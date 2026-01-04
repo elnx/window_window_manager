@@ -532,7 +532,7 @@ WMError WindowManagerLite::RegisterAllGroupInfoChangedListener(const sptr<IAllGr
             pImpl_->allGroupInfoChangedListenerAgent_);
     }
     if (ret != WMError::WM_OK) {
-        TLOGW(WmsLogTag::WMS_FOCUS, "register WindowManagerAgent failed");
+        TLOGW(WmsLogTag::WMS_FOCUS, "register WindowManagerAgentLite failed");
         pImpl_->allGroupInfoChangedListenerAgent_ = nullptr;
     } else {
         auto iter = std::find(pImpl_->allGroupInfoChangedListeners_.begin(),
@@ -635,7 +635,7 @@ WMError WindowManagerLite::RegisterPropertyListener(WindowInfoKey key, const spt
     }
     std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
     if (pImpl_->windowPropertyChangeAgent_ == nullptr) {
-        pImpl_->windowPropertyChangeAgent_ = sptr<WindowManagerAgent>::MakeSptr();
+        pImpl_->windowPropertyChangeAgent_ = sptr<WindowManagerAgentLite>::MakeSptr();
     }
 
     uint32_t interestInfo = 0;
@@ -650,16 +650,12 @@ WMError WindowManagerLite::RegisterPropertyListener(WindowInfoKey key, const spt
         return WMError::WM_OK;
     }
 
-    auto ret = WindowAdapter::GetInstance(userId_).RegisterWindowPropertyChangeAgent(
+    auto ret = WindowAdapterLite::GetInstance(userId_).RegisterWindowPropertyChangeAgent(
         key, interestInfo, pImpl_->windowPropertyChangeAgent_);
     if (ret != WMError::WM_OK) {
-        ActiveFaultAgentReregister(WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_PROPERTY,
-            pImpl_->windowPropertyChangeAgent_, ret);
-        if (ret != WMError::WM_OK) {
-            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Key: %{public}d, registe failed!", static_cast<int32_t>(key));
-            pImpl_->windowPropertyChangeAgent_ = nullptr;
-            return ret;
-        }
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Key: %{public}d, registe failed!", static_cast<int32_t>(key));
+        pImpl_->windowPropertyChangeAgent_ = nullptr;
+        return ret;
     }
     pImpl_->windowInfoChangeListeners_[key].emplace_back(listener);
     return ret;
@@ -693,7 +689,7 @@ WMError WindowManagerLite::UnregisterPropertyListener(WindowInfoKey key, const s
     if (pImpl_->windowInfoChangeListeners_[key].empty()) {
         pImpl_->windowInfoChangeListeners_.erase(key);
         if (pImpl_->windowPropertyChangeAgent_ != nullptr) {
-            ret = WindowAdapter::GetInstance(userId_).UnregisterWindowPropertyChangeAgent(
+            ret = WindowAdapterLite::GetInstance(userId_).UnregisterWindowPropertyChangeAgent(
                 key, interestInfo, pImpl_->windowPropertyChangeAgent_);
             if (ret == WMError::WM_OK) {
                 TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Key: %{public}d, unregiste failed!", static_cast<int32_t>(key));
@@ -1458,7 +1454,7 @@ WMError WindowManagerLite::ProcessRegisterWindowInfoChangeCallback(WindowInfoKey
         case WindowInfoKey::VISIBILITY_STATE :
             return RegisterVisibilityStateChangedListener(listener);
         case WindowInfoKey::MID_SCENE :
-            return RegisterMidSceneChangedListener(listener);
+            return RegisterPropertyListener(observedInfo, listener);
         default:
             TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Invalid observedInfo: %{public}d", static_cast<uint32_t>(observedInfo));
             return WMError::WM_ERROR_INVALID_PARAM;
@@ -1472,7 +1468,7 @@ WMError WindowManagerLite::ProcessUnregisterWindowInfoChangeCallback(WindowInfoK
         case WindowInfoKey::VISIBILITY_STATE :
             return UnregisterVisibilityStateChangedListener(listener);
         case WindowInfoKey::MID_SCENE :
-            return UnregisterMidSceneChangedListener(listener);
+            return UnregisterPropertyListener(observedInfo, listener);
         default:
             TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Invalid observedInfo: %{public}d", static_cast<uint32_t>(observedInfo));
             return WMError::WM_ERROR_INVALID_PARAM;

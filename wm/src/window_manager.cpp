@@ -401,7 +401,7 @@ void WindowManager::Impl::NotifywindowInfoChange(WindowInfoKey windowInfoKey, co
         windowInfoChangeListeners = windowInfoChangeListeners_[windowInfoKey];
     }
 
-    for (auto &listener : windowInfoChangeListeners_) {
+    for (auto &listener : windowInfoChangeListeners) {
         WindowInfoList windowInfoListForNotify = GetWindowInfoListByInterestWindowIds(listener, windowInfoList);
         if (listener != nullptr && !windowInfoListForNotify.empty()) {
             listener->OnWindowInfoChanged(windowInfoListForNotify);
