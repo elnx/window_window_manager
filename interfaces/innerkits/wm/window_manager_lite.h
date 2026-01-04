@@ -534,8 +534,8 @@ private:
         const sptr<IWindowInfoChangedListener>& listener);
     WMError RegisterVisibilityStateChangedListener(const sptr<IWindowInfoChangedListener>& listener);
     WMError UnregisterVisibilityStateChangedListener(const sptr<IWindowInfoChangedListener>& listener);
-    WMError RegisterMidSceneChangedListener(const sptr<IWindowInfoChangedListener>& listener);
-    WMError UnregisterMidSceneChangedListener(const sptr<IWindowInfoChangedListener>& listener);
+    WMError RegisterPropertyListener(WindowInfoKey key, const sptr<IWindowInfoChangedListener>& listener);
+    WMError UnregisterPropertyListener(WindowInfoKey key, const sptr<IWindowInfoChangedListener>& listener);
 };
 } // namespace Rosen
 } // namespace OHOS

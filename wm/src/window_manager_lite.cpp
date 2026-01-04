@@ -44,7 +44,7 @@ public:
     void NotifyUnfocused(const sptr<FocusChangeInfo>& focusChangeInfo);
     void NotifyWindowVisibilityInfoChanged(const std::vector<sptr<WindowVisibilityInfo>>& windowVisibilityInfos);
     void NotifyWindowVisibilityStateChanged(const std::vector<sptr<WindowVisibilityInfo>>& windowVisibilityInfos);
-    void NotifyMidSceneStatusChange(const WindowInfoList& windowInfoList);
+    void NotifywindowInfoChange(WindowInfoKey windowInfoKey, const WindowInfoList& windowInfoList);
     WindowInfoList GetWindowInfoListByInterestWindowIds(
         const sptr<IWindowInfoChangedListener>& listener, const WindowInfoList& windowInfoList);
     void PackWindowChangeInfo(const std::unordered_set<WindowInfoKey>& interestInfo,
@@ -76,8 +76,6 @@ public:
     sptr<WindowManagerAgentLite> windowVisibilityListenerAgent_;
     std::vector<sptr<IWindowInfoChangedListener>> windowVisibilityStateListeners_;
     sptr<WindowManagerAgentLite> windowVisibilityStateListenerAgent_;
-    std::vector<sptr<IWindowInfoChangedListener>> midSceneStatusChangeListeners_;
-    sptr<WindowManagerAgentLite> windowPropertyChangeAgent_;
     std::vector<sptr<IDrawingContentChangedListener>> windowDrawingContentListeners_;
     sptr<WindowManagerAgentLite> windowDrawingContentListenerAgent_;
     std::vector<sptr<IWindowModeChangedListener>> windowModeListeners_;
@@ -93,6 +91,8 @@ public:
     sptr<WindowManagerAgentLite> callingDisplayListenerAgent_;
     std::vector<sptr<IAllGroupInfoChangedListener>> allGroupInfoChangedListeners_;
     sptr<WindowManagerAgentLite> allGroupInfoChangedListenerAgent_;
+    std::map<WindowInfoKey, std::vector<sptr<IWindowInfoChangedListener>>> windowInfoChangeListeners_;
+    sptr<WindowManagerAgentLite> windowPropertyChangeAgent_;
 };
 
 void WindowManagerLite::Impl::NotifyWMSConnected(int32_t userId, int32_t screenId)
@@ -627,7 +627,7 @@ WMError WindowManagerLite::UnregisterVisibilityChangedListener(const sptr<IVisib
     return ret;
 }
 
-WMError WindowManagerLite:: (WindowInfoKey key, const sptr<IWindowInfoChangedListener>& listener)
+WMError WindowManagerLite::RegisterPropertyListener(WindowInfoKey key, const sptr<IWindowInfoChangedListener>& listener)
 {
     if (listener == nullptr) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Key: %{public}d, listener is null", static_cast<int32_t>(key));
