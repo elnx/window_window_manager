@@ -77,7 +77,7 @@ void WindowEventSubscriber::OnReceiveEvent(const CommonEventData& data)
         return;
     }
     if (action == TICKET_TOUCH_HELPER_ENABLE) {
-        TLOGI(WmsLogTag::WMS_EVENT,"OnReceiveEvent received%{public}s", action.c_str());
+        TLOGI(WmsLogTag::WMS_EVENT,"OnReceiveEvent received% {public}s", action.c_str());
         InputTransferStation::GetInstance().LoadTicketTouchHelper();
     }
 }
