@@ -20,7 +20,6 @@
 
 namespace OHOS::Rosen {
 namespace {
-constexpr int32_t PUBLISHER_UID = 7800;
 const std::string TOUCH_PREDICT_ENABLE = "touch.events.touchpredict";
 } // namespace
 
@@ -34,7 +33,6 @@ void WindowEventSubscribeProxy::SubscribeEvent()
         // add common events
         matchingSkills.AddEvent(TOUCH_PREDICT_ENABLE);
         CommonEventSubscribeInfo subscribeInfo(matchingSkills);
-        subscribeInfo.SetPublisherUid(PUBLISHER_UID);
         subscribeInfo.SetThreadMode(EventFwk::CommonEventSubscribeInfo::ThreadMode::HANDLER);
 
         // init Receiver
