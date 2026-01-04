@@ -4000,6 +4000,9 @@ WMError WindowSceneSessionImpl::Recover()
             enableImmersiveMode_ = false;
             property_->SetIsLayoutFullScreen(enableImmersiveMode_);
             hostSession->OnLayoutFullScreenChange(enableImmersiveMode_);
+            if (IsPcOrPadFreeMultiWindowMode()) {
+                SetLayoutFullScreenByApiVersion(enableImmersiveMode_);
+            }
         }
         hostSession->OnSessionEvent(SessionEvent::EVENT_RECOVER);
         SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
@@ -4070,6 +4073,7 @@ WMError WindowSceneSessionImpl::Recover(uint32_t reason)
             enableImmersiveMode_ = false;
             property_->SetIsLayoutFullScreen(enableImmersiveMode_);
             hostSession->OnLayoutFullScreenChange(enableImmersiveMode_);
+            SetLayoutFullScreenByApiVersion(enableImmersiveMode_);
         }
         hostSession->OnSessionEvent(SessionEvent::EVENT_RECOVER);
         // need notify arkui maximize mode change
