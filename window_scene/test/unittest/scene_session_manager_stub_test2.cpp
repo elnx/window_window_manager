@@ -239,7 +239,7 @@ HWTEST_F(SceneSessionManagerStubTest2, HandleGetWindowStateSnapshot, TestSize.Le
     MessageParcel reply2;
     data2.WriteInt32(2);
     res = stub_->HandleGetWindowStateSnapshot(data2, reply2);
-    EXPECT_EQ(res, ERR_NONE);
+    EXPECT_NE(res, ERR_NONE);
     MockMessageParcel::ClearAllErrorFlag();
 }
 

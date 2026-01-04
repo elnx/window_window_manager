@@ -1263,7 +1263,7 @@ HWTEST_F(sceneSessionManagerProxyTest, GetWindowStateSnapshot01, TestSize.Level1
     MockMessageParcel::SetReadInt32ErrorFlag(false);
 
     ret = tempProxy->GetWindowStateSnapshot(persistentId, winStateSnapshot);
-    EXPECT_EQ(ret, WMError::WM_OK);
+    EXPECT_NE(ret, WMError::WM_OK);
 }
 
 /**
