@@ -1312,6 +1312,23 @@ HWTEST_F(WindowAdapterTest, UnregisterWindowPropertyChangeAgent01, Function | Sm
 }
 
 /**
+ * @tc.name: GetWindowStateSnapshot01
+ * @tc.desc: WindowAdapter/GetWindowStateSnapshot
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowAdapterTest, GetWindowStateSnapshot01, Function | SmallTest | Level2)
+{
+    ASSERT_NE(instance_, nullptr);
+    auto wmsProxy = instance_->GetWindowManagerServiceProxy();
+    ASSERT_NE(wmsProxy, nullptr);
+    int32_t persistentId = 1;
+    WindowStateSnapshot winStateSnapshot;
+    autu expectErr = wmsProxy->GetWindowStateSnapshot(persistentId, winStateSnapshot);
+    auto err = instance_->GetWindowStateSnapshot(persistentId, winStateSnapshot);
+    EXPECT_EQ(err, expectErr);
+}
+
+/**
  * @tc.name: CreateUIEffectController
  * @tc.desc: WindowAdapter/CreateUIEffectController
  * @tc.type: FUNC

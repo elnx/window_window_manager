@@ -7628,10 +7628,6 @@ WMError WindowSceneSessionImpl::GetWindowPropertyInfo(WindowPropertyInfo& window
 
 WMError WindowSceneSessionImpl::GetWindowStateSnapshot(std::string& winStateSnapshotJsonStr)
 {
-    if (IsWindowSessionInvalid()) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "session is invalid");
-        return WMError::WM_ERROR_INVALID_WINDOW;
-    }
     auto persistentId = GetPersistentId();
     WindowStateSnapshot winStateSnapshot;
     auto errCode = SingletonContainer::Get<WindowAdapter>().GetWindowStateSnapshot(persistentId, winStateSnapshot);
@@ -7643,7 +7639,6 @@ WMError WindowSceneSessionImpl::GetWindowStateSnapshot(std::string& winStateSnap
     nlohmann::json winStateSnapshotJson = {
         {"isPcMode", system::GetBoolParameter("persist.sceneboard.ispcmode", false)},
         {"showInLandscapeMode", winStateSnapshot.showInLandscapeMode_},
-        //TODO:
     };
     winStateSnapshotJsonStr = winStateSnapshotJson.dump();
     TLOGD(WmsLogTag::WMS_ATTRIBUTE, "winId=%{public}d, winStateSnapshot=%{public}s",

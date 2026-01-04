@@ -1644,6 +1644,20 @@ HWTEST_F(SceneSessionManagerTest6, UpdateSessionOcclusionStateListener, TestSize
 }
 
 /**
+ * @tc.name: GetWindowStateSnapshot
+ * @tc.desc: get window state snapshot
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest6, GetWindowStateSnapshot, TestSize.Level1)
+{
+    ASSERT_NE(nullptr, ssm_);
+    int32_t persistentId = 1;
+    WindowStateSnapshot winStateSnapshot;
+    auto result = ssm_->GetWindowStateSnapshot(persistentId, winStateSnapshot);
+    EXPECT_EQ(result, WMError::WM_OK);
+}
+
+/**
  * @tc.name: SendTouchEvent
  * @tc.desc: SendTouchEvent
  * @tc.type: FUNC
