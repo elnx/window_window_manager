@@ -1656,6 +1656,84 @@ HWTEST_F(WindowManagerLiteTest, GetWindowInfoListByInterestWindowIds_FilterMatch
     EXPECT_EQ(info1, result.front());
 }
 
+/**
+ * @tc.name: NotifywindowInfoChange_FilterMatch
+ * @tc.desc: interestWindowIds hit -> only matching window is notified
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerLiteTest, NotifywindowInfoChange_FilterMatch, Function | SmallTest | Level2)
+{
+    auto listener = sptr<TestInterestWindowIdsListener>::MakeSptr();
+    listener->AddInterestInfo(WindowInfoKey::WINDOW_RECT);
+    listener->AddInterestInfo(WindowInfoKey::WINDOW_ID);
+    listener->AddInterestWindowId(1);
+    EXPECT_EQ(WMError::WM_OK,
+        instance_->RegisterPropertyListener(WindowInfoKey::WINDOW_RECT, listener));
+
+    WindowInfoList windowInfoList;
+    std::unordered_map<WindowInfoKey, WindowChangeInfoType> info1;
+    info1.emplace(WindowInfoKey::WINDOW_ID, static_cast<uint32_t>(1));
+    info1.emplace(WindowInfoKey::WINDOW_RECT, Rect{0, 0, 100, 100});
+    std::unordered_map<WindowInfoKey, WindowChangeInfoType> info2;
+    info2.emplace(WindowInfoKey::WINDOW_ID, static_cast<uint32_t>(2));
+    info2.emplace(WindowInfoKey::WINDOW_RECT, Rect{0, 0, 200, 200});
+    windowInfoList.emplace_back(info1);
+    windowInfoList.emplace_back(info2);
+
+    instance_->pImpl_->NotifywindowInfoChange(WindowInfoKey::WINDOW_RECT, windowInfoList);
+    ASSERT_EQ(1u, listener->received_.size());
+    EXPECT_EQ(info1, listener->received_.front());
+}
+
+/**
+ * @tc.name: NotifywindowInfoChange_NoFilter
+ * @tc.desc: interestWindowIds empty -> notify full list
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerLiteTest, NotifywindowInfoChange_NoFilter, Function | SmallTest | Level2)
+{
+    auto listener = sptr<TestInterestWindowIdsListener>::MakeSptr();
+    listener->AddInterestInfo(WindowInfoKey::WINDOW_RECT);
+    listener->AddInterestInfo(WindowInfoKey::WINDOW_ID);
+    EXPECT_EQ(WMError::WM_OK,
+        instance_->RegisterPropertyListener(WindowInfoKey::WINDOW_RECT, listener));
+
+    WindowInfoList windowInfoList;
+    std::unordered_map<WindowInfoKey, WindowChangeInfoType> info1;
+    info1.emplace(WindowInfoKey::WINDOW_ID, static_cast<uint32_t>(1));
+    std::unordered_map<WindowInfoKey, WindowChangeInfoType> info2;
+    info2.emplace(WindowInfoKey::WINDOW_ID, static_cast<uint32_t>(2));
+    windowInfoList.emplace_back(info1);
+    windowInfoList.emplace_back(info2);
+
+    instance_->pImpl_->NotifywindowInfoChange(WindowInfoKey::WINDOW_RECT, windowInfoList);
+    ASSERT_EQ(2u, listener->received_.size());
+    EXPECT_EQ(info1, listener->received_[0]);
+    EXPECT_EQ(info2, listener->received_[1]);
+}
+
+/**
+ * @tc.name: NotifywindowInfoChange_FilterMiss
+ * @tc.desc: interestWindowIds miss -> no callback
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerLiteTest, NotifywindowInfoChange_FilterMiss, Function | SmallTest | Level2)
+{
+    auto listener = sptr<TestInterestWindowIdsListener>::MakeSptr();
+    listener->AddInterestInfo(WindowInfoKey::WINDOW_RECT);
+    listener->AddInterestInfo(WindowInfoKey::WINDOW_ID);
+    listener->AddInterestWindowId(3);
+    EXPECT_EQ(WMError::WM_OK,
+        instance_->RegisterPropertyListener(WindowInfoKey::WINDOW_RECT, listener));
+
+    WindowInfoList windowInfoList;
+    std::unordered_map<WindowInfoKey, WindowChangeInfoType> info1;
+    info1.emplace(WindowInfoKey::WINDOW_ID, static_cast<uint32_t>(1));
+    windowInfoList.emplace_back(info1);
+
+    instance_->pImpl_->NotifywindowInfoChange(WindowInfoKey::WINDOW_RECT, windowInfoList);
+    EXPECT_TRUE(listener->received_.empty());
+}
 
 /**
  * @tc.name: GetDisplayIdByWindowId
