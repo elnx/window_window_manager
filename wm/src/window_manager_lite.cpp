@@ -661,7 +661,8 @@ WMError WindowManagerLite::RegisterPropertyListener(WindowInfoKey key, const spt
     return ret;
 }
 
-WMError WindowManagerLite::UnregisterPropertyListener(WindowInfoKey key, const sptr<IWindowInfoChangedListener>& listener)
+WMError WindowManagerLite::UnregisterPropertyListener(
+    WindowInfoKey key, const sptr<IWindowInfoChangedListener>& listener)
 {
     if (listener == nullptr) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Key: %{public}d, listener is null", static_cast<int32_t>(key));
