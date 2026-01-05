@@ -3371,7 +3371,7 @@ WMError WindowSceneSessionImpl::NotifySpecificWindowSessionProperty(WindowType t
         if (property_->IsAdaptToImmersive() && isIgnoreSafeArea_) {
             HookDecorButtonStyleInCompatibleMode(property.contentColor_);
         }
-        if (property_->GetCompatibleModeProperty() && !property_->IsAdaptToImmersive()) {
+        if (property_->GetCompatibleModeProperty()) {
             UpdateDecorEnable(true);
         }
     } else if (type == WindowType::WINDOW_TYPE_NAVIGATION_BAR) {

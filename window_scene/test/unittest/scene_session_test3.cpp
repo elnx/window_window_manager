@@ -1242,6 +1242,59 @@ HWTEST_F(SceneSessionTest3, OnSessionEvent2, TestSize.Level1)
 }
 
 /**
+ * @tc.name: OnSessionEvent3
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest3, OnSessionEvent3, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "OnSessionEvent3";
+    info.bundleName_ = "OnSessionEvent3";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    EXPECT_NE(sceneSession, nullptr);
+    sceneSession->GetSessionProperty()->SetWindowType(WindowType::WINDOW_TYPE_FLOAT);
+    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(sceneSession));
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    property->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
+    property->SetWindowModeSupportType(WindowModeSupport::WINDOW_MODE_SUPPORT_ALL);
+    sceneSession->property_ = property;
+    sptr<CompatibleModeProperty> compatibleModeProperty = sptr<CompatibleModeProperty>::MakeSptr();
+    compatibleModeProperty->SetIsAdaptToProportionalScale(true);
+    sceneSession->property_->SetCompatibleModeProperty(compatibleModeProperty);
+    sceneSession->SetMovable(true);
+    sceneSession->moveDragController_->SetStartDragFlag(false);
+    sceneSession->moveDragController_->hasPointDown_ = true;
+    auto ret = sceneSession->OnSessionEvent(SessionEvent::EVENT_START_MOVE);
+    usleep(SLEEP_TIME_US);
+    EXPECT_EQ(ret, WSError::WS_OK);
+
+    property->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
+    compatibleModeProperty->SetIsAdaptToProportionalScale(false);
+    sceneSession->moveDragController_->SetStartDragFlag(false);
+    sceneSession->moveDragController_->hasPointDown_ = true;
+    ret = sceneSession->OnSessionEvent(SessionEvent::EVENT_START_MOVE);
+    usleep(SLEEP_TIME_US);
+    EXPECT_EQ(ret, WSError::WS_OK);
+
+    property->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    compatibleModeProperty->SetIsAdaptToProportionalScale(true);
+    sceneSession->moveDragController_->SetStartDragFlag(false);
+    sceneSession->moveDragController_->hasPointDown_ = true;
+    ret = sceneSession->OnSessionEvent(SessionEvent::EVENT_START_MOVE);
+    usleep(SLEEP_TIME_US);
+    EXPECT_EQ(ret, WSError::WS_OK);
+
+    property->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    compatibleModeProperty->SetIsAdaptToProportionalScale(false);
+    sceneSession->moveDragController_->SetStartDragFlag(false);
+    sceneSession->moveDragController_->hasPointDown_ = true;
+    ret = sceneSession->OnSessionEvent(SessionEvent::EVENT_START_MOVE);
+    usleep(SLEEP_TIME_US);
+    EXPECT_EQ(ret, WSError::WS_OK);
+}
+
+/**
  * @tc.name: RegisterUpdateAppUseControlCallback
  * @tc.desc: RegisterUpdateAppUseControlCallback
  * @tc.type: FUNC

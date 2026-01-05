@@ -742,6 +742,39 @@ HWTEST_F(WindowSessionImplTest, UpdateDecorEnable, TestSize.Level1)
 }
 
 /**
+ * @tc.name: UpdateDecorEnable2
+ * @tc.desc: UpdateDecorEnable
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest, UpdateDecorEnable2, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "WindowSessionImplTest: UpdateDecorEnable2 start";
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("UpdateDecorEnable2");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+
+    WindowMode mode = WindowMode::WINDOW_MODE_FULLSCREEN;
+    sptr<CompatibleModeProperty> compatibleModeProperty = sptr<CompatibleModeProperty>::MakeSptr();
+    ASSERT_NE(compatibleModeProperty, nullptr);
+    window->property_->SetCompatibleModeProperty(compatibleModeProperty);
+    window->UpdateDecorEnable(true, mode);
+    ASSERT_EQ(window->property_->windowMode_, mode);
+    mode = WindowMode::WINDOW_MODE_FULLSCREEN;
+    window->property_->SetCompatibleModeProperty(nullptr);
+    window->UpdateDecorEnable(true, mode);
+    ASSERT_EQ(window->property_->windowMode_, mode);
+    mode = WindowMode::WINDOW_MODE_FLOATING;
+    window->property_->SetCompatibleModeProperty(nullptr);
+    window->UpdateDecorEnable(true, mode);
+    ASSERT_EQ(window->property_->windowMode_, mode);
+    mode = WindowMode::WINDOW_MODE_FLOATING;
+    window->property_->SetCompatibleModeProperty(compatibleModeProperty);
+    window->UpdateDecorEnable(true, mode);
+    ASSERT_EQ(window->property_->windowMode_, mode);
+    GTEST_LOG_(INFO) << "WindowSessionImplTest: UpdateDecorEnable2 end";
+}
+
+/**
  * @tc.name: NotifyModeChange
  * @tc.desc: NotifyModeChange
  * @tc.type: FUNC
