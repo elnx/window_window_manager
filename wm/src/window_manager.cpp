@@ -105,12 +105,6 @@ public:
     std::shared_mutex visibilityListenerAgentListenerMutex_;
     sptr<WindowManagerAgent> WindowDisplayIdChangeListenerAgent_;
     std::map<WindowInfoKey, std::vector<sptr<IWindowInfoChangedListener>>> windowInfoChangeListeners_;
-    std::vector<sptr<IWindowInfoChangedListener>> windowDisplayIdChangeListeners_;
-    std::vector<sptr<IWindowInfoChangedListener>> windowRectChangeListeners_;
-    std::vector<sptr<IWindowInfoChangedListener>> windowGlobalRectChangeListeners_;
-    std::vector<sptr<IWindowInfoChangedListener>> windowModeChangeListeners_;
-    std::vector<sptr<IWindowInfoChangedListener>> floatingScaleChangeListeners_;
-    std::vector<sptr<IWindowInfoChangedListener>> midSceneStatusChangeListeners_;
     sptr<WindowManagerAgent> windowPropertyChangeAgent_;
     sptr<WindowManagerAgent> windowSystemBarPropertyChangeAgent_;
     std::vector<sptr<IWindowSystemBarPropertyChangedListener>> windowSystemBarPropertyChangedListeners_;

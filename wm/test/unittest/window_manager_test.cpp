@@ -1865,8 +1865,8 @@ HWTEST_F(WindowManagerTest, MinimizeByWindowId, TestSize.Level1)
 }
 
 /**
- * @tc.name: ProcessRegisterWindowInfoChangeCallback
- * @tc.desc: Check ProcessRegisterWindowInfoChangeCallback
+ * @tc.name: ProcessRegisterWindowInfoChangeCallback_Nullptr
+ * @tc.desc: listener = nullptr
  * @tc.type: FUNC
  */
 HWTEST_F(WindowManagerTest, ProcessRegisterWindowInfoChangeCallback, Function | SmallTest | Level2)
@@ -1911,6 +1911,57 @@ HWTEST_F(WindowManagerTest, ProcessRegisterWindowInfoChangeCallback, Function | 
 }
 
 /**
+ * @tc.name: ProcessRegisterWindowInfoChangeCallback_NullAndInvalid
+ * @tc.desc: Null listener and invalid key
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerTest, ProcessRegisterWindowInfoChangeCallback_NullAndInvalid,
+    Function | SmallTest | Level2)
+{
+    ASSERT_NE(nullptr, mockInstance_);
+    EXPECT_EQ(WMError::WM_ERROR_NULLPTR,
+        mockInstance_->ProcessRegisterWindowInfoChangeCallback(WindowInfoKey::WINDOW_RECT, nullptr));
+    auto listener = sptr<MockWindowInfoChangedListener>::MakeSptr();
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PARAM,
+        mockInstance_->ProcessRegisterWindowInfoChangeCallback(static_cast<WindowInfoKey>(-1), listener));
+}
+
+/**
+ * @tc.name: ProcessRegisterWindowInfoChangeCallback_SuccessAndDuplicate
+ * @tc.desc: All valid keys go through, return WM_OK
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerTest, ProcessRegisterWindowInfoChangeCallback_SuccessAndDuplicate,
+    Function | SmallTest | Level2)
+{
+    ASSERT_NE(nullptr, mockInstance_);
+    auto listener = sptr<MockWindowInfoChangedListener>::MakeSptr();
+    listener->AddInterestInfo(WindowInfoKey::WINDOW_RECT); // 给 interestInfoMap_ 增加一项
+
+    //RegisterVisibilityStateChangedListener
+    EXPECT_EQ(WMError::WM_OK,
+        mockInstance_->ProcessRegisterWindowInfoChangeCallback(WindowInfoKey::VISIBILITY_STATE, listener));
+
+    //RegisterPropertyListener
+    EXPECT_EQ(WMError::WM_OK,
+        mockInstance_->ProcessRegisterWindowInfoChangeCallback(WindowInfoKey::DISPLAY_ID, listener));
+    EXPECT_EQ(WMError::WM_OK,
+        mockInstance_->ProcessRegisterWindowInfoChangeCallback(WindowInfoKey::WINDOW_RECT, listener));
+    EXPECT_EQ(WMError::WM_OK,
+        mockInstance_->ProcessRegisterWindowInfoChangeCallback(WindowInfoKey::WINDOW_MODE, listener));
+    EXPECT_EQ(WMError::WM_OK,
+        mockInstance_->ProcessRegisterWindowInfoChangeCallback(WindowInfoKey::FLOATING_SCALE, listener));
+    EXPECT_EQ(WMError::WM_OK,
+        mockInstance_->ProcessRegisterWindowInfoChangeCallback(WindowInfoKey::MID_SCENE, listener));
+    EXPECT_EQ(WMError::WM_OK,
+        mockInstance_->ProcessRegisterWindowInfoChangeCallback(WindowInfoKey::WINDOW_GLOBAL_RECT, listener));
+
+    //Multiple registration
+    EXPECT_EQ(WMError::WM_OK,
+        mockInstance_->ProcessRegisterWindowInfoChangeCallback(WindowInfoKey::WINDOW_RECT, listener));
+}
+
+/**
  * @tc.name: ProcessUnregisterWindowInfoChangeCallback01
  * @tc.desc: Check ProcessUnregisterWindowInfoChangeCallback
  * @tc.type: FUNC
@@ -1942,6 +1993,313 @@ HWTEST_F(WindowManagerTest, ProcessUnregisterWindowInfoChangeCallback01, Functio
     observedInfo = WindowInfoKey::WINDOW_GLOBAL_RECT;
     ret = WindowManager::GetInstance().ProcessUnregisterWindowInfoChangeCallback(observedInfo, listener);
     EXPECT_EQ(WMError::WM_OK, ret);
+}
+
+/**
+ * @tc.name: RegisterPropertyListener_Null
+ * @tc.desc: WM_ERROR_NULLPTR
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerTest, RegisterPropertyListener_Null, Function | SmallTest | Level2)
+{
+    ASSERT_NE(nullptr, mockInstance_);
+    EXPECT_EQ(WMError::WM_ERROR_NULLPTR,
+        mockInstance_->RegisterPropertyListener(WindowInfoKey::WINDOW_RECT, nullptr));
+}
+
+/**
+ * @tc.name: RegisterPropertyListener_SuccessAndDuplicate
+ * @tc.desc: Multiple registration
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerTest, RegisterPropertyListener_SuccessAndDuplicate, Function | SmallTest | Level2)
+{
+    ASSERT_NE(nullptr, mockInstance_);
+    auto listener = sptr<MockWindowInfoChangedListener>::MakeSptr();
+    listener->AddInterestInfo(WindowInfoKey::WINDOW_RECT);
+
+    EXPECT_EQ(WMError::WM_OK,
+        mockInstance_->RegisterPropertyListener(WindowInfoKey::WINDOW_RECT, listener));
+
+    EXPECT_EQ(WMError::WM_OK,
+        mockInstance_->RegisterPropertyListener(WindowInfoKey::WINDOW_RECT, listener));
+}
+
+/**
+ * @tc.name: RegisterPropertyListener_RegisterAgentFail
+ * @tc.desc: FailRegisterWindowAdapter
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerTest, RegisterPropertyListener_RegisterAgentFail, Function | SmallTest | Level2)
+{
+    class FailRegisterWindowAdapter : public WindowAdapter {
+    public:
+        explicit FailRegisterWindowAdapter(int32_t userId) : WindowAdapter(userId) {}
+        WMError RegisterWindowPropertyChangeAgent(WindowInfoKey, uint32_t,
+            const sptr<IWindowManagerAgent>&) override
+        {
+            return WMError::WM_ERROR_SAMGR;
+        }
+    };
+
+    int32_t failUserId = 300;
+    auto failAdapter = sptr<FailRegisterWindowAdapter>::MakeSptr(failUserId);
+    WindowAdapter::windowAdapterMap_[failUserId] = failAdapter;
+    auto failInstance = &WindowManager::GetInstance(failUserId);
+
+    auto listener = sptr<MockWindowInfoChangedListener>::MakeSptr();
+    EXPECT_EQ(WMError::WM_ERROR_SAMGR,
+        failInstance->RegisterPropertyListener(WindowInfoKey::WINDOW_RECT, listener));
+
+    WindowManager::RemoveInstanceByUserId(failUserId);
+    WindowAdapter::windowAdapterMap_.erase(failUserId);
+}
+
+/**
+ * @tc.name: NotifywindowInfoChange_FilterMatch
+ * @tc.desc: interestWindowIds 过滤命中时仅通知匹配窗口
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerTest, NotifywindowInfoChange_FilterMatch, Function | SmallTest | Level2)
+{
+    ASSERT_NE(nullptr, mockInstance_);
+    auto listener = sptr<TestInterestWindowIdsListener>::MakeSptr();
+    listener->AddInterestInfo(WindowInfoKey::WINDOW_RECT);
+    listener->AddInterestInfo(WindowInfoKey::WINDOW_ID);
+    listener->AddInterestWindowId(1);
+
+    EXPECT_EQ(WMError::WM_OK,
+        mockInstance_->RegisterPropertyListener(WindowInfoKey::WINDOW_RECT, listener));
+
+    WindowInfoList windowInfoList;
+    std::unordered_map<WindowInfoKey, WindowChangeInfoType> info1;
+    info1.emplace(WindowInfoKey::WINDOW_ID, static_cast<uint32_t>(1));
+    info1.emplace(WindowInfoKey::WINDOW_RECT, Rect{0, 0, 100, 100});
+    std::unordered_map<WindowInfoKey, WindowChangeInfoType> info2;
+    info2.emplace(WindowInfoKey::WINDOW_ID, static_cast<uint32_t>(2));
+    info2.emplace(WindowInfoKey::WINDOW_RECT, Rect{0, 0, 200, 200});
+    windowInfoList.emplace_back(info1);
+    windowInfoList.emplace_back(info2);
+
+    mockInstance_->pImpl_->NotifywindowInfoChange(WindowInfoKey::WINDOW_RECT, windowInfoList);
+    ASSERT_EQ(1u, listener->received_.size());
+    EXPECT_EQ(info1, listener->received_.front());
+}
+
+/**
+ * @tc.name: NotifywindowInfoChange_NoFilter
+ * @tc.desc: interestWindowIds 为空时不做过滤，完整通知
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerTest, NotifywindowInfoChange_NoFilter, Function | SmallTest | Level2)
+{
+    ASSERT_NE(nullptr, mockInstance_);
+    auto listener = sptr<TestInterestWindowIdsListener>::MakeSptr();
+    listener->AddInterestInfo(WindowInfoKey::WINDOW_RECT);
+    listener->AddInterestInfo(WindowInfoKey::WINDOW_ID);
+
+    EXPECT_EQ(WMError::WM_OK,
+        mockInstance_->RegisterPropertyListener(WindowInfoKey::WINDOW_RECT, listener));
+
+    WindowInfoList windowInfoList;
+    std::unordered_map<WindowInfoKey, WindowChangeInfoType> info1;
+    info1.emplace(WindowInfoKey::WINDOW_ID, static_cast<uint32_t>(1));
+    std::unordered_map<WindowInfoKey, WindowChangeInfoType> info2;
+    info2.emplace(WindowInfoKey::WINDOW_ID, static_cast<uint32_t>(2));
+    windowInfoList.emplace_back(info1);
+    windowInfoList.emplace_back(info2);
+
+    mockInstance_->pImpl_->NotifywindowInfoChange(WindowInfoKey::WINDOW_RECT, windowInfoList);
+    ASSERT_EQ(2u, listener->received_.size());
+    EXPECT_EQ(info1, listener->received_[0]);
+    EXPECT_EQ(info2, listener->received_[1]);
+}
+
+/**
+ * @tc.name: NotifywindowInfoChange_FilterMiss
+ * @tc.desc: interestWindowIds 不命中时不回调
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerTest, NotifywindowInfoChange_FilterMiss, Function | SmallTest | Level2)
+{
+    ASSERT_NE(nullptr, mockInstance_);
+    auto listener = sptr<TestInterestWindowIdsListener>::MakeSptr();
+    listener->AddInterestInfo(WindowInfoKey::WINDOW_RECT);
+    listener->AddInterestInfo(WindowInfoKey::WINDOW_ID);
+    listener->AddInterestWindowId(3);
+
+    EXPECT_EQ(WMError::WM_OK,
+        mockInstance_->RegisterPropertyListener(WindowInfoKey::WINDOW_RECT, listener));
+
+    WindowInfoList windowInfoList;
+    std::unordered_map<WindowInfoKey, WindowChangeInfoType> info1;
+    info1.emplace(WindowInfoKey::WINDOW_ID, static_cast<uint32_t>(1));
+    windowInfoList.emplace_back(info1);
+
+    mockInstance_->pImpl_->NotifywindowInfoChange(WindowInfoKey::WINDOW_RECT, windowInfoList);
+    EXPECT_TRUE(listener->received_.empty());
+}
+
+/**
+ * @tc.name: UnregisterPropertyListener_Null
+ * @tc.desc: WM_ERROR_NULLPTR
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerTest, UnregisterPropertyListener_Null, Function | SmallTest | Level2)
+{
+    ASSERT_NE(nullptr, mockInstance_);
+    EXPECT_EQ(WMError::WM_ERROR_NULLPTR,
+        mockInstance_->UnregisterPropertyListener(WindowInfoKey::WINDOW_RECT, nullptr));
+}
+
+/**
+ * @tc.name: UnregisterPropertyListener_NotRegistered
+ * @tc.desc: Return WM OK when no listener for this key has been registered
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerTest, UnregisterPropertyListener_NotRegistered, Function | SmallTest | Level2)
+{
+    ASSERT_NE(nullptr, mockInstance_);
+    auto listener = sptr<MockWindowInfoChangedListener>::MakeSptr();
+    EXPECT_EQ(WMError::WM_OK,
+        mockInstance_->UnregisterPropertyListener(WindowInfoKey::WINDOW_RECT, listener));
+}
+
+/**
+ * @tc.name: UnregisterPropertyListener_Success
+ * @tc.desc: Register first, then unregister and return to WM_OK. Uninstall again and go to the "Unregistered" branch
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerTest, UnregisterPropertyListener_Success, Function | SmallTest | Level2)
+{
+    ASSERT_NE(nullptr, mockInstance_);
+    auto listener = sptr<MockWindowInfoChangedListener>::MakeSptr();
+    listener->AddInterestInfo(WindowInfoKey::WINDOW_RECT);
+
+    EXPECT_EQ(WMError::WM_OK,
+        mockInstance_->RegisterPropertyListener(WindowInfoKey::WINDOW_RECT, listener));
+    EXPECT_EQ(WMError::WM_OK,
+        mockInstance_->UnregisterPropertyListener(WindowInfoKey::WINDOW_RECT, listener));
+    EXPECT_EQ(WMError::WM_OK,
+        mockInstance_->UnregisterPropertyListener(WindowInfoKey::WINDOW_RECT, listener));
+}
+
+/**
+ * @tc.name: UnregisterPropertyListener_UnregisterAgentFail
+ * @tc.desc: An error code is returned when the adapter fails to unregister
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerTest, UnregisterPropertyListener_UnregisterAgentFail, Function | SmallTest | Level2)
+{
+    class FailUnregisterWindowAdapter : public WindowAdapter {
+    public:
+        explicit FailUnregisterWindowAdapter(int32_t userId) : WindowAdapter(userId) {}
+        WMError UnregisterWindowPropertyChangeAgent(WindowInfoKey, uint32_t,
+            const sptr<IWindowManagerAgent>&) override
+        {
+            return WMError::WM_ERROR_SAMGR;
+        }
+    };
+
+    int32_t failUserId = 301;
+    auto failAdapter = sptr<FailUnregisterWindowAdapter>::MakeSptr(failUserId);
+    WindowAdapter::windowAdapterMap_[failUserId] = failAdapter;
+    auto failInstance = &WindowManager::GetInstance(failUserId);
+
+    auto listener = sptr<MockWindowInfoChangedListener>::MakeSptr();
+    listener->AddInterestInfo(WindowInfoKey::WINDOW_RECT);
+    EXPECT_EQ(WMError::WM_OK,
+        failInstance->RegisterPropertyListener(WindowInfoKey::WINDOW_RECT, listener));
+    EXPECT_EQ(WMError::WM_ERROR_SAMGR,
+        failInstance->UnregisterPropertyListener(WindowInfoKey::WINDOW_RECT, listener));
+
+    WindowManager::RemoveInstanceByUserId(failUserId);
+    WindowAdapter::windowAdapterMap_.erase(failUserId);
+}
+
+/**
+ * @tc.name: NotifywindowInfoChange_FilterMatch
+ * @tc.desc: FilterMatch
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerTest, NotifywindowInfoChange_FilterMatch, Function | SmallTest | Level2)
+{
+    ASSERT_NE(nullptr, mockInstance_);
+    auto listener = sptr<TestInterestWindowIdsListener>::MakeSptr();
+    listener->AddInterestInfo(WindowInfoKey::WINDOW_RECT);
+    listener->AddInterestInfo(WindowInfoKey::WINDOW_ID);
+    listener->AddInterestWindowId(1);
+
+    EXPECT_EQ(WMError::WM_OK,
+        mockInstance_->RegisterPropertyListener(WindowInfoKey::WINDOW_RECT, listener));
+
+    WindowInfoList windowInfoList;
+    std::unordered_map<WindowInfoKey, WindowChangeInfoType> info1;
+    info1.emplace(WindowInfoKey::WINDOW_ID, static_cast<uint32_t>(1));
+    info1.emplace(WindowInfoKey::WINDOW_RECT, Rect{0, 0, 100, 100});
+    std::unordered_map<WindowInfoKey, WindowChangeInfoType> info2;
+    info2.emplace(WindowInfoKey::WINDOW_ID, static_cast<uint32_t>(2));
+    info2.emplace(WindowInfoKey::WINDOW_RECT, Rect{0, 0, 200, 200});
+    windowInfoList.emplace_back(info1);
+    windowInfoList.emplace_back(info2);
+
+    mockInstance_->pImpl_->NotifywindowInfoChange(WindowInfoKey::WINDOW_RECT, windowInfoList);
+    ASSERT_EQ(1u, listener->received_.size());
+    EXPECT_EQ(info1, listener->received_.front());
+}
+
+/**
+ * @tc.name: NotifywindowInfoChange_NoFilter
+ * @tc.desc: NoFilter
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerTest, NotifywindowInfoChange_NoFilter, Function | SmallTest | Level2)
+{
+    ASSERT_NE(nullptr, mockInstance_);
+    auto listener = sptr<TestInterestWindowIdsListener>::MakeSptr();
+    listener->AddInterestInfo(WindowInfoKey::WINDOW_RECT);
+    listener->AddInterestInfo(WindowInfoKey::WINDOW_ID);
+
+    EXPECT_EQ(WMError::WM_OK,
+        mockInstance_->RegisterPropertyListener(WindowInfoKey::WINDOW_RECT, listener));
+
+    WindowInfoList windowInfoList;
+    std::unordered_map<WindowInfoKey, WindowChangeInfoType> info1;
+    info1.emplace(WindowInfoKey::WINDOW_ID, static_cast<uint32_t>(1));
+    std::unordered_map<WindowInfoKey, WindowChangeInfoType> info2;
+    info2.emplace(WindowInfoKey::WINDOW_ID, static_cast<uint32_t>(2));
+    windowInfoList.emplace_back(info1);
+    windowInfoList.emplace_back(info2);
+
+    mockInstance_->pImpl_->NotifywindowInfoChange(WindowInfoKey::WINDOW_RECT, windowInfoList);
+    ASSERT_EQ(2u, listener->received_.size());
+    EXPECT_EQ(info1, listener->received_[0]);
+    EXPECT_EQ(info2, listener->received_[1]);
+}
+
+/**
+ * @tc.name: NotifywindowInfoChange_FilterMiss
+ * @tc.desc: FilterMiss
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerTest, NotifywindowInfoChange_FilterMiss, Function | SmallTest | Level2)
+{
+    ASSERT_NE(nullptr, mockInstance_);
+    auto listener = sptr<TestInterestWindowIdsListener>::MakeSptr();
+    listener->AddInterestInfo(WindowInfoKey::WINDOW_RECT);
+    listener->AddInterestInfo(WindowInfoKey::WINDOW_ID);
+    listener->AddInterestWindowId(3);
+
+    EXPECT_EQ(WMError::WM_OK,
+        mockInstance_->RegisterPropertyListener(WindowInfoKey::WINDOW_RECT, listener));
+
+    WindowInfoList windowInfoList;
+    std::unordered_map<WindowInfoKey, WindowChangeInfoType> info1;
+    info1.emplace(WindowInfoKey::WINDOW_ID, static_cast<uint32_t>(1));
+    windowInfoList.emplace_back(info1);
+
+    mockInstance_->pImpl_->NotifywindowInfoChange(WindowInfoKey::WINDOW_RECT, windowInfoList);
+    EXPECT_TRUE(listener->received_.empty());
 }
 
 /**
