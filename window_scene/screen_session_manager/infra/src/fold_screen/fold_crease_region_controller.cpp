@@ -147,4 +147,4 @@ void FoldCreaseRegionController::GetAllCreaseRegion(std::vector<FoldCreaseRegion
     foldCreaseRegionItems.push_back(FPorCreaseItem);
     foldCreaseRegionItems.push_back(FLandCreaseItem);
 }
-} // namespace OHOS::Rosen
+} // namespace OHOS::Rosena

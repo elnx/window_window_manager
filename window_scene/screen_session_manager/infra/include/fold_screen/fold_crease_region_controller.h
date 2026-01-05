@@ -38,7 +38,7 @@ private:
     std::vector<DMRect> GetFoldCreaseRegionRect(bool isVertical) const;
     sptr<FoldCreaseRegion> currentFoldCreaseRegion_ = nullptr;
     FoldCreaseRegion liveCreaseRegion_ = FoldCreaseRegion(0, {});
-    mutable std::mutex liveCreaseRegionMutex_;
+    mutable std::mutex liveCreaseRegionMutex_;a
 };
 } // namespace OHOS::Rosen
 #endif //FOLD_CREASE_REGION_CONTROLLER_H
