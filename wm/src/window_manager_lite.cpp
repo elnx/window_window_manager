@@ -633,7 +633,7 @@ WMError WindowManagerLite::RegisterPropertyListener(WindowInfoKey key, const spt
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Key: %{public}d, listener is null", static_cast<int32_t>(key));
         return WMError::WM_ERROR_NULLPTR;
     }
-    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
+    std::lock_guard<std::recursive_mutex> lock(pImpl_->mutex_);
     if (pImpl_->windowPropertyChangeAgent_ == nullptr) {
         pImpl_->windowPropertyChangeAgent_ = sptr<WindowManagerAgentLite>::MakeSptr();
     }
@@ -667,7 +667,7 @@ WMError WindowManagerLite::UnregisterPropertyListener(WindowInfoKey key, const s
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Key: %{public}d, listener is null", static_cast<int32_t>(key));
         return WMError::WM_ERROR_NULLPTR;
     }
-    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
+    std::lock_guard<std::recursive_mutex> lock(pImpl_->mutex_);
     if (pImpl_->windowInfoChangeListeners_.find(key) == pImpl_->windowInfoChangeListeners_.end()) {
         TLOGW(WmsLogTag::WMS_ATTRIBUTE, "Key: %{public}d, listener is not registered", static_cast<int32_t>(key));
         return WMError::WM_OK;
