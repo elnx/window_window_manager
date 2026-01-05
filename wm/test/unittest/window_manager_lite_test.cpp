@@ -1736,6 +1736,95 @@ HWTEST_F(WindowManagerLiteTest, NotifywindowInfoChange_FilterMiss, Function | Sm
 }
 
 /**
+ * @tc.name: RegisterPropertyListener_Null
+ * @tc.desc: listener is null
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerLiteTest, RegisterPropertyListener_Null, Function | SmallTest | Level2)
+{
+    ASSERT_NE(nullptr, instance_);
+    EXPECT_EQ(WMError::WM_ERROR_NULLPTR,
+        instance_->RegisterPropertyListener(WindowInfoKey::WINDOW_RECT, nullptr));
+}
+
+/**
+ * @tc.name: RegisterPropertyListener_Duplicate
+ * @tc.desc: duplicate listener returns WM_OK without registering twice
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerLiteTest, RegisterPropertyListener_Duplicate, Function | SmallTest | Level2)
+{
+    ASSERT_NE(nullptr, instance_);
+    auto listener = sptr<MockWindowInfoChangedListener>::MakeSptr();
+    listener->AddInterestInfo(WindowInfoKey::WINDOW_RECT);
+
+    instance_->pImpl_->windowInfoChangeListeners_[WindowInfoKey::WINDOW_RECT].emplace_back(listener);
+    EXPECT_EQ(WMError::WM_OK,
+        instance_->RegisterPropertyListener(WindowInfoKey::WINDOW_RECT, listener));
+}
+
+/**
+ * @tc.name: RegisterPropertyListener_AdapterFail
+ * @tc.desc: adapter returns error -> propagate and clear agent
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerLiteTest, RegisterPropertyListener_AdapterFail, Function | SmallTest | Level2)
+{
+    ASSERT_NE(nullptr, instance_);
+    auto listener = sptr<MockWindowInfoChangedListener>::MakeSptr();
+    listener->AddInterestInfo(WindowInfoKey::WINDOW_RECT);
+
+    auto ret = instance_->RegisterPropertyListener(WindowInfoKey::WINDOW_RECT, listener);
+    EXPECT_EQ(WMError::WM_ERROR_SAMGR, ret);
+    EXPECT_EQ(nullptr, instance_->pImpl_->windowPropertyChangeAgent_);
+}
+
+/**
+ * @tc.name: UnregisterPropertyListener_Null
+ * @tc.desc: listener is null
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerLiteTest, UnregisterPropertyListener_Null, Function | SmallTest | Level2)
+{
+    ASSERT_NE(nullptr, instance_);
+    EXPECT_EQ(WMError::WM_ERROR_NULLPTR,
+        instance_->UnregisterPropertyListener(WindowInfoKey::WINDOW_RECT, nullptr));
+}
+
+/**
+ * @tc.name: UnregisterPropertyListener_NotRegistered
+ * @tc.desc: remove unregistered listener returns WM_OK
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerLiteTest, UnregisterPropertyListener_NotRegistered, Function | SmallTest | Level2)
+{
+    ASSERT_NE(nullptr, instance_);
+    auto listener = sptr<MockWindowInfoChangedListener>::MakeSptr();
+    EXPECT_EQ(WMError::WM_OK,
+        instance_->UnregisterPropertyListener(WindowInfoKey::WINDOW_RECT, listener));
+}
+
+/**
+ * @tc.name: UnregisterPropertyListener_AdapterFail
+ * @tc.desc: adapter unregister fails -> propagate error
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerLiteTest, UnregisterPropertyListener_AdapterFail, Function | SmallTest | Level2)
+{
+    ASSERT_NE(nullptr, instance_);
+    auto listener = sptr<MockWindowInfoChangedListener>::MakeSptr();
+    listener->AddInterestInfo(WindowInfoKey::WINDOW_RECT);
+
+    // Prepare state as if registered successfully.
+    instance_->pImpl_->windowInfoChangeListeners_[WindowInfoKey::WINDOW_RECT].emplace_back(listener);
+    instance_->pImpl_->windowPropertyChangeAgent_ = sptr<WindowManagerAgentLite>::MakeSptr();
+
+    auto ret = instance_->UnregisterPropertyListener(WindowInfoKey::WINDOW_RECT, listener);
+    EXPECT_EQ(WMError::WM_ERROR_SAMGR, ret);
+    EXPECT_TRUE(instance_->pImpl_->windowInfoChangeListeners_[WindowInfoKey::WINDOW_RECT].empty());
+}
+
+/**
  * @tc.name: GetDisplayIdByWindowId
  * @tc.desc: check GetDisplayIdByWindowId
  * @tc.type: FUNC
