@@ -175,6 +175,7 @@ using ConvertSystemConfigFunc = std::function<void(const std::string& configItem
 using NotifyVirtualPixelChangeFunc = std::function<void(float density, DisplayId displayId)>;
 using NotifySetSpecificWindowZIndexFunc = std::function<void(WindowType windowType, int32_t zIndex,
     SetSpecificZIndexReason reason)>;
+using MinimizeAllFunc = std::function<void(DisplayId displayId, int32_t excludeWindlowId)>;
 class AppAnrListener : public IRemoteStub<AppExecFwk::IAppDebugListener> {
 public:
     void OnAppDebugStarted(const std::vector<AppExecFwk::AppDebugInfo>& debugInfos) override;
@@ -865,6 +866,8 @@ public:
     bool IsAppBoundSystemTray(int32_t callingPid, uint32_t callingToken, const std::string &instanceKey);
     void UpdateAppBoundSystemTrayStatus(const std::string &key, int32_t pid, bool enabled);
     void RegisterIsAppBoundSystemTrayFunc(const sptr<SceneSession>& sceneSession);
+    void RegisterMinimizeAllCallback(MinimizeAllFunc&& func);
+    MinimizeAllFunc minimizeAllFunc_;
 
     /*
      * Window Pattern
