@@ -175,6 +175,7 @@ using ConvertSystemConfigFunc = std::function<void(const std::string& configItem
 using NotifyVirtualPixelChangeFunc = std::function<void(float density, DisplayId displayId)>;
 using NotifySetSpecificWindowZIndexFunc = std::function<void(WindowType windowType, int32_t zIndex,
     SetSpecificZIndexReason reason)>;
+using MinimizeAllFunc = std::function<void(DisplayId displayId, int32_t excludeWindlowId)>;
 class AppAnrListener : public IRemoteStub<AppExecFwk::IAppDebugListener> {
 public:
     void OnAppDebugStarted(const std::vector<AppExecFwk::AppDebugInfo>& debugInfos) override;
@@ -904,6 +905,8 @@ public:
     WMError UpdateScreenLockState(int32_t persistentId);
 
     WMError UpdateOutline(const sptr<IRemoteObject>& remoteObject, const OutlineParams& outlineParams) override;
+
+    void RegisterMinimizeAllCallback(MinimizeAllFunc&& func);
 
 protected:
     SceneSessionManager();
@@ -1890,6 +1893,8 @@ private:
     void NotifyIsFullScreenInForceSplitMode(uint32_t uid, bool isFullScreen);
     std::unordered_set<uint32_t> fullScreenInForceSplitUidSet_;
     void RegisterForceSplitEnableListenerIfMainWindow(const sptr<SceneSession>& sceneSession);
+
+    MinimizeAllFunc minimizeAllFunc_;
 };
 } // namespace OHOS::Rosen
 
