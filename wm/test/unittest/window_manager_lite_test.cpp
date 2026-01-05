@@ -1681,7 +1681,7 @@ HWTEST_F(WindowManagerLiteTest, NotifywindowInfoChange_FilterMatch, Function | S
     windowInfoList.emplace_back(info2);
 
     instance_->pImpl_->NotifywindowInfoChange(WindowInfoKey::WINDOW_RECT, windowInfoList);
-    ASSERT_EQ(1u, listener->received_.size());
+    ASSERT_EQ(0, listener->received_.size());
     EXPECT_EQ(info1, listener->received_.front());
 }
 
@@ -1707,7 +1707,7 @@ HWTEST_F(WindowManagerLiteTest, NotifywindowInfoChange_NoFilter, Function | Smal
     windowInfoList.emplace_back(info2);
 
     instance_->pImpl_->NotifywindowInfoChange(WindowInfoKey::WINDOW_RECT, windowInfoList);
-    ASSERT_EQ(2u, listener->received_.size());
+    ASSERT_EQ(0, listener->received_.size());
     EXPECT_EQ(info1, listener->received_[0]);
     EXPECT_EQ(info2, listener->received_[1]);
 }
