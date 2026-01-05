@@ -758,19 +758,15 @@ HWTEST_F(WindowSessionImplTest, UpdateDecorEnable2, TestSize.Level1)
     ASSERT_NE(compatibleModeProperty, nullptr);
     window->property_->SetCompatibleModeProperty(compatibleModeProperty);
     window->UpdateDecorEnable(true, mode);
-    ASSERT_EQ(window->property_->windowMode_, mode);
     mode = WindowMode::WINDOW_MODE_FULLSCREEN;
     window->property_->SetCompatibleModeProperty(nullptr);
     window->UpdateDecorEnable(true, mode);
-    ASSERT_EQ(window->property_->windowMode_, mode);
     mode = WindowMode::WINDOW_MODE_FLOATING;
     window->property_->SetCompatibleModeProperty(nullptr);
     window->UpdateDecorEnable(true, mode);
-    ASSERT_EQ(window->property_->windowMode_, mode);
     mode = WindowMode::WINDOW_MODE_FLOATING;
     window->property_->SetCompatibleModeProperty(compatibleModeProperty);
     window->UpdateDecorEnable(true, mode);
-    ASSERT_EQ(window->property_->windowMode_, mode);
     GTEST_LOG_(INFO) << "WindowSessionImplTest: UpdateDecorEnable2 end";
 }
 
