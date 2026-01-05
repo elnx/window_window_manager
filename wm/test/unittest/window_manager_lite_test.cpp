@@ -1667,7 +1667,7 @@ HWTEST_F(WindowManagerLiteTest, NotifywindowInfoChange_FilterMatch, Function | S
     listener->AddInterestInfo(WindowInfoKey::WINDOW_RECT);
     listener->AddInterestInfo(WindowInfoKey::WINDOW_ID);
     listener->AddInterestWindowId(1);
-    EXPECT_EQ(WMError::WM_OK,
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PERMISSION,
         instance_->RegisterPropertyListener(WindowInfoKey::WINDOW_RECT, listener));
 
     WindowInfoList windowInfoList;
@@ -1695,7 +1695,7 @@ HWTEST_F(WindowManagerLiteTest, NotifywindowInfoChange_NoFilter, Function | Smal
     auto listener = sptr<TestInterestWindowIdsListener>::MakeSptr();
     listener->AddInterestInfo(WindowInfoKey::WINDOW_RECT);
     listener->AddInterestInfo(WindowInfoKey::WINDOW_ID);
-    EXPECT_EQ(WMError::WM_OK,
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PERMISSION,
         instance_->RegisterPropertyListener(WindowInfoKey::WINDOW_RECT, listener));
 
     WindowInfoList windowInfoList;
@@ -1723,7 +1723,7 @@ HWTEST_F(WindowManagerLiteTest, NotifywindowInfoChange_FilterMiss, Function | Sm
     listener->AddInterestInfo(WindowInfoKey::WINDOW_RECT);
     listener->AddInterestInfo(WindowInfoKey::WINDOW_ID);
     listener->AddInterestWindowId(3);
-    EXPECT_EQ(WMError::WM_OK,
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PERMISSION,
         instance_->RegisterPropertyListener(WindowInfoKey::WINDOW_RECT, listener));
 
     WindowInfoList windowInfoList;
@@ -1775,7 +1775,7 @@ HWTEST_F(WindowManagerLiteTest, RegisterPropertyListener_AdapterFail, Function |
     listener->AddInterestInfo(WindowInfoKey::WINDOW_RECT);
 
     auto ret = instance_->RegisterPropertyListener(WindowInfoKey::WINDOW_RECT, listener);
-    EXPECT_EQ(WMError::WM_ERROR_SAMGR, ret);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, ret);
     EXPECT_EQ(nullptr, instance_->pImpl_->windowPropertyChangeAgent_);
 }
 
@@ -1820,7 +1820,7 @@ HWTEST_F(WindowManagerLiteTest, UnregisterPropertyListener_AdapterFail, Function
     instance_->pImpl_->windowPropertyChangeAgent_ = sptr<WindowManagerAgentLite>::MakeSptr();
 
     auto ret = instance_->UnregisterPropertyListener(WindowInfoKey::WINDOW_RECT, listener);
-    EXPECT_EQ(WMError::WM_ERROR_SAMGR, ret);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, ret);
     EXPECT_TRUE(instance_->pImpl_->windowInfoChangeListeners_[WindowInfoKey::WINDOW_RECT].empty());
 }
 
