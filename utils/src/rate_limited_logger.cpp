@@ -25,7 +25,7 @@ RateLimitedLogger& RateLimitedLogger::getInstance()
     return instance_;
 }
 
-bool RateLimitedLogger::logFunction(const std::string& functionName, uint32_t timeWindowMs, uint32_t maxCount)
+bool RateLimitedLogger::logFunction(const std::uintptr_t& functionAddress, uint32_t timeWindowMs, uint32_t maxCount)
 {
     // Disable log rate limiting, always print logs
     if (!enabled_) {
@@ -36,7 +36,7 @@ bool RateLimitedLogger::logFunction(const std::string& functionName, uint32_t ti
     auto now = std::chrono::steady_clock::now();
 
     // Find or create function record
-    auto& record = functionRecords_[functionName];
+    auto& record = functionRecords_[functionAddress];
     
     // If new record or time window expired, reset count
     if (record.count == 0 ||
@@ -65,10 +65,10 @@ void RateLimitedLogger::setEnabled(bool enabled)
     enabled_ = enabled;
 }
 
-int32_t RateLimitedLogger::getCurrentCount(const std::string& functionName)
+int32_t RateLimitedLogger::getCurrentCount(const std::uintptr_t& functionAddress)
 {
     std::lock_guard<std::mutex> lock(functionRecordsMutex_);
-    auto it = functionRecords_.find(functionName);
+    auto it = functionRecords_.find(functionAddress);
     return (it != functionRecords_.end()) ? it->second.count : 0;
 }
 } // namespace Rosen
