@@ -976,7 +976,7 @@ ohos_static_library("wm_unittest_common") {
   ]
 
   deps = [
-    "${window_base_path}/window_scene/session:scene_session",
+    "${window_base_path}/window_scene/session:scene_session_static",
   ]
 
   part_name = "window_manager"
