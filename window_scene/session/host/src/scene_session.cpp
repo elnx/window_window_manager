@@ -125,11 +125,10 @@ constexpr uint8_t MAX_DOWN_TIMES = 100;
 bool CheckIfRectElementIsTooLarge(const WSRect& rect)
 {
     int32_t largeNumber = static_cast<int32_t>(SHRT_MAX);
-    if (rect.posX_ >= largeNumber || rect.posY_ >= largeNumber ||
-        rect.width_ >= largeNumber || rect.height_ >= largeNumber) {
-        return true;
-    }
-    return false;
+    return (rect.posX_ >= largeNumber) ||
+           (rect.posY_ >= largeNumber) ||
+           (rect.width_ >= largeNumber) ||
+           (rect.height_ >= largeNumber);
 }
 
 bool CmpExtensionWidowInfoByTimeStamp(const ExtensionWindowEventInfo& a, const ExtensionWindowEventInfo& b)
