@@ -1273,6 +1273,8 @@ private:
      */
     uint64_t screenIdOfRSUIContext_ = SCREEN_ID_INVALID;
     std::shared_ptr<RSUIContext> rsUIContext_;
+    std::mutex rsUIContextMutex_;
+    // above guarded by rsUIContextMutex_
 
     /*
      * Window highligt outline
