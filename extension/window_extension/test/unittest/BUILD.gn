@@ -148,6 +148,7 @@ ohos_static_library("window_extension_unittest_common") {
   ]
 
   public_external_deps = [
+    "ability_base:want",
     "c_utils:utils",
     "googletest:gmock",
     "googletest:gtest_main",
@@ -159,7 +160,6 @@ ohos_static_library("window_extension_unittest_common") {
 
   external_deps = [
     "ability_base:configuration",
-    "ability_base:want",
     "ability_runtime:ability_context_native",
     "ability_runtime:ability_manager",
     "ability_runtime:app_context",
