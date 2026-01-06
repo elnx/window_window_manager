@@ -89,19 +89,20 @@ public:
 
     /**
      * Get current log count for a function in the current time window
-     * @param functionName Name of the function
+     * @param functionAddress address and line of the function
      * @return Current log count
      */
-    int32_t getCurrentCount(const std::string& functionName);
+    int32_t getCurrentCount(const std::uintptr_t& functionAddress);
 };
 
 #define GET_PACKED_ADDR_LINE()                                                                    \
     ([]() -> uintptr_t {                                                                          \
-        void* __addr = &&__current_label__;                                                       \
+        void* __addr = &&__current_label;                                                         \
         uint32_t __line = __LINE__;                                                               \
     __current_label__:                                                                            \
-        return (reinterpret_cast<uintptr_t>(__addr) << 32) | __line;                              \
-    })()
+        uintptr_t result = (reinterpret_cast<uintptr_t>(__addr) << 32) | __line;                  \
+        return result;                                                                            \
+    }())
 
 
 #define TLOGI_LMT(functionAddress, timeWindowMs, maxCount, tag, fmt, ...)                         \

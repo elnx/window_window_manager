@@ -46,7 +46,7 @@ bool RateLimitedLogger::logFunction(const std::uintptr_t& functionAddress, uint3
     }
 
     // Check if within limit
-    if (record.count < maxCount) {
+    if (static_cast<uint32_t>(record.count) < maxCount) {
         record.count++;
         return true;
     }
