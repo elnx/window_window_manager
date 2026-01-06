@@ -29,6 +29,7 @@
 namespace OHOS {
 namespace Rosen {
 namespace {
+const std::unordered_set<std::string> tagWhiteList = {"WMS_LAYOUT"};
 constexpr uint32_t TEN_SECONDS = 10 * 1000;
 constexpr uint32_t ONE_MINUTE  = 60 * 1000;
 constexpr uint32_t ONE_HOUR    = 60 * 60 * 1000;
@@ -49,7 +50,6 @@ private:
     std::unordered_map<std::uintptr_t, FunctionRecord> functionRecords_;
     std::mutex functionRecordsMutex_;
     bool enabled_;
-    std::unordered_set<std::string> tagWhiteList = {"WMS_LAYOUT"};
 
     // Private constructor for singleton
     RateLimitedLogger()
@@ -89,23 +89,46 @@ public:
 
     /**
      * Get current log count for a function in the current time window
-     * @param functionName Name of the function
+     * @param functionAddress address and line of the function
      * @return Current log count
      */
-    int32_t getCurrentCount(const std::string& functionName);
+    int32_t getCurrentCount(const std::uintptr_t& functionAddress);
 };
 
+/**
+ * Get the concatenation of the current function address and line number
+ */
 #define GET_PACKED_ADDR_LINE()                                                                    \
     ([]() -> uintptr_t {                                                                          \
-        void* __addr = &&__current_label__;                                                       \
+        void* __addr = &&__current_label;                                                         \
         uint32_t __line = __LINE__;                                                               \
-    __current_label__:                                                                            \
-        return (reinterpret_cast<uintptr_t>(__addr) << 32) | __line;                              \
-    })()
+    __current_label:                                                                            \
+        uintptr_t result = (static_cast<uint64_t>(reinterpret_cast<uintptr_t>(__addr)) << 32)     \
+        | static_cast<uint32_t>(__line);                                                          \
+        return result;                                                                            \
+    } ())
 
+/**
+ * Get the concatenation of the current function address, line number and window id
+ * @param wid window id
+ */
+#define GET_PACKED_ADDR_LINE_WID(wid)                                                             \
+    ([]() -> uintptr_t {                                                                          \
+        void* __addr = &&__current_label;                                                         \
+        uint32_t __line = __LINE__;                                                               \
+    __current_label:                                                                            \
+        uintptr_t result = (reinterpret_cast<uintptr_t>(__addr) << 32) |                          \
+                          ((__line & 0x0000FFFF) << 16) |                                         \
+                          (static_cast<uint32_t>(wid) & 0x0000FFFF);                              \
+        return result;                                                                            \
+    } ())
 
-#define TLOGI_LMT(functionAddress, timeWindowMs, maxCount, tag, fmt, ...)                         \
-    do {                                                                                          \
+/**
+* usually use for client-side which not need to distinguish
+*/
+#define TLOGI_LMT(timeWindowMs, maxCount, tag, fmt, ...)                                          \
+    do {                         
+        uintptr_t functionAddress = GET_PACKED_ADDR_LINE();                                       \
         if (tagWhiteList.find(tag) != tagSet.end() &&                                             \
             RateLimitedLogger::getInstance().logFunction(functionAddress,                         \
             timeWindowMs, maxCount)) {                                                            \
@@ -113,16 +136,12 @@ public:
         }                                                                                         \
     } while (0)                                                                                   \
 
-#define TLOGI_LMTKEY(functionAddress, timeWindowMs, maxCount, customKey, tag, fmt, ...)           \
-    do {                                                                                          \
-        if (tagWhiteList.find(tag) != tagSet.end() &&                                             \
-            RateLimitedLogger::getInstance().logFunction(customKey, timeWindowMs, maxCount)) {    \
-            TLOGI(tag, fmt, ##__VA_ARGS__);                                                       \
-        }                                                                                         \
-    } while (0)
-
-#define TLOGI_LMTBYID(functionAddress, timeWindowMs, maxCount, wid, tag, fmt, ...)                \
-    do {                                                                                          \
+/**
+* usually use for server-side to distinguish between different screens
+*/
+#define TLOGI_LMTBYID(timeWindowMs, maxCount, wid, tag, fmt, ...)                                 \
+    do {                      
+        uintptr_t functionAddress = GET_PACKED_ADDR_LINE_WID(wid);                                \
         if (tagWhiteList.find(tag) != tagSet.end() &&                                             \
             RateLimitedLogger::getInstance().logFunction(functionAddress,                         \
             timeWindowMs, maxCount)) {                                                            \

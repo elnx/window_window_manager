@@ -15,9 +15,9 @@
 #include "rate_limited_logger.h"
 
 #include <chrono>
+#include <cstdint>
 #include <gtest/gtest.h>
 #include <thread>
-#include <cstdint>
 
 using namespace testing;
 using namespace testing::ext;

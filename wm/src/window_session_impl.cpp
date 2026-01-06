@@ -1153,8 +1153,7 @@ WSError WindowSessionImpl::UpdateRect(const WSRect& rect, SizeChangeReason reaso
     property_->SetWindowRect(wmRect);
     property_->SetRequestRect(wmRect);
 
-    uintptr_t functionAddress = GET_PACKED_ADDR_LINE();
-    TLOGI_LMT(functionAddress, TEN_SECONDS, RECORD_100_TIMES, WmsLogTag::WMS_LAYOUT,
+    TLOGI_LMT(TEN_SECONDS, RECORD_100_TIMES, WmsLogTag::WMS_LAYOUT,
         "id:%{public}d name:%{public}s rect:%{public}s->%{public}s reason:%{public}u displayId:%{public}"
         PRIu64, GetPersistentId(), GetWindowName().c_str(), preRect.ToString().c_str(), rect.ToString().c_str(),
         wmReason, property_->GetDisplayId());
@@ -1968,8 +1967,7 @@ void WindowSessionImpl::UpdateViewportConfig(const Rect& rect, WindowSizeChangeR
             "%{public}f]", GetPersistentId(), reason, rect.ToString().c_str(), orientation,
             rotation, deviceRotation, transformHint, virtualPixelRatio_);
     } else {
-        uintptr_t functionAddress = GET_PACKED_ADDR_LINE();
-        TLOGI_LMT(functionAddress, TEN_SECONDS, RECORD_100_TIMES, WmsLogTag::WMS_LAYOUT,
+        TLOGI_LMT(TEN_SECONDS, RECORD_100_TIMES, WmsLogTag::WMS_LAYOUT,
             "Id: %{public}d, reason: %{public}d, windowRect: %{public}s, displayOrientation: %{public}d, "
             "config[%{public}u, %{public}u, %{public}u, %{public}f]", GetPersistentId(), reason,
             rect.ToString().c_str(), orientation, rotation, deviceRotation, transformHint, virtualPixelRatio_);
