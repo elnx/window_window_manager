@@ -645,6 +645,7 @@
             OHOS::Rosen::SceneSession::SetSceneSessionDestructNotificationFunc*;
             OHOS::Rosen::SceneSession::RegisterIsAppBoundSystemTrayCallback*;
             OHOS::Rosen::SceneSession::SetIsUserRequestedExit*;
+            OHOS::Rosen::SceneSession::RegisterNotifyOccupiedAreaChangeCallback*;
             OHOS::Rosen::MoveDragController::SetMoveResampleSystemConfig*;
 
             VTT*SessionProxy*;
