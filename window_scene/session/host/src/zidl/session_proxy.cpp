@@ -1087,6 +1087,7 @@ WMError SessionProxy::RestoreFloatMainWindow(const std::shared_ptr<AAFwk::WantPa
 }
 
 /** @note @window.layout */
+// fill rect update request parameters and send request to server
 WSError SessionProxy::UpdateSessionRect(const WSRect& rect, SizeChangeReason reason,
     bool isGlobal, bool isFromMoveToGlobal, const MoveConfiguration& moveConfiguration,
     const RectAnimationConfig& rectAnimationConfig)
