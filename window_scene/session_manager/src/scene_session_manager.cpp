@@ -1851,7 +1851,7 @@ void SceneSessionManager::RegisterWindowStateErrorCallbackToMMI()
         this->NotifyWindowStateErrorFromMMI(pid, persistentId);
     });
     TLOGW(WmsLogTag::WMS_EVENT, "register WindowStateError callback to MMI with ret: %{public}d", retCode);
-}    
+}
 
 sptr<RootSceneSession> SceneSessionManager::GetRootSceneSession()
 {
@@ -2434,7 +2434,7 @@ WSError SceneSessionManager::StartOrMinimizePcAppInPadUIAbilityBySCB(const sptr<
     if (isInvalidMainSession) {
         return WSError::WS_DO_NOTHING;
     }
-    bool isTrayApp = !trayAppList_.empty() && 
+    bool isTrayApp = !trayAppList_.empty() &&
                      std::find(trayAppList_.begin(), trayAppList_.end(), sceneSession->GetSessionInfo().bundleName_) !=
                      trayAppList_.end();
     if (isTrayApp) {
@@ -2825,7 +2825,7 @@ void SceneSessionManager::SetBufferAvailable(sptr<SceneSession>& sceneSession)
         type == WindowType::WINDOW_TYPE_WALLPAPER) {
         TLOGI(WmsLogTag::WMS_SCB, "enter buffer available callback");
         auto surfaceNode = sceneSession->GetSurfaceNode();
-        
+
         if (!surfaceNode) {
             TLOGE(WmsLogTag::WMS_SCB, "surface node is nullptr");
             return;
@@ -3689,7 +3689,7 @@ void SceneSessionManager::AddRequestTaskInfo(sptr<SceneSession> sceneSession, in
         "infoMap size:%{public}u, wantMap size:%{public}u",
         persistentId, requestId, requestTaskInfoMap.size(), requestIdToWantMapSize);
 }
- 
+
 void SceneSessionManager::RemoveRequestTaskInfo(int32_t persistentId, int32_t requestId) {
     if (requestId < MIN_REQUEST_ID_FROM_ABILITY || persistentId == INVALID_SESSION_ID) {
         return;
@@ -6198,7 +6198,7 @@ void SceneSessionManager::GetStartupPage(const SessionInfo& sessionInfo, Startin
         isDark = GetStartWindowColorFollowApp(sessionInfo) ? isAppDark : isSystemDark;
         CacheStartingWindowInfo(
             sessionInfo.bundleName_, sessionInfo.moduleName_, sessionInfo.abilityName_, startingWindowInfo, isDark);
-        if (startingWindowRdbMgr_ != nullptr) {	
+        if (startingWindowRdbMgr_ != nullptr) {
             StartingWindowRdbItemKey itemKey = {
                 .bundleName = sessionInfo.bundleName_,
                 .moduleName = sessionInfo.moduleName_,
@@ -12015,7 +12015,7 @@ WMError SceneSessionManager::ConvertToRelativeCoordinateExtended(const Rect& rec
         newRect.posY_ = rect.posY_ - defaultDisplayRect.height_ - foldCreaseRect.height_;
         newDisplayId = VIRTUAL_DISPLAY_ID;
         return WMError::WM_OK;
-    } 
+    }
     return WMError::WM_DO_NOTHING;
 }
 
@@ -14262,7 +14262,7 @@ WSError SceneSessionManager::SetMaximizeFullScreen(int32_t persistentId, bool is
         TLOGE(WmsLogTag::WMS_LAYOUT_PC, "session is nullptr");
         return WSError::WS_ERROR_INVALID_WINDOW;
     }
- 
+
     if (!WindowHelper::IsMainWindow(sceneSession->GetWindowType())) {
         TLOGE(WmsLogTag::WMS_LAYOUT_PC, "only main window support setMaximizeFullScreen.");
         return WSError::WS_ERROR_INVALID_WINDOW;
@@ -15450,7 +15450,7 @@ void SceneSessionManager::DestroyExtensionSession(const sptr<IRemoteObject>& rem
             return;
         }
 
-        TLOGNI(WmsLogTag::WMS_UIEXT, "%{public}s: persistentId=%{public}d, parentId=%{public}d",
+        TLOGNI(WmsLogTag::WMS_UIEXT, "%{public}s: hxptest persistentId=%{public}d, parentId=%{public}d",
             where, persistentId, parentId);
         auto sceneSession = GetSceneSession(parentId);
         if (sceneSession != nullptr) {
@@ -16745,7 +16745,7 @@ WMError SceneSessionManager::GetAllMainWindowInfo(std::vector<sptr<MainWindowInf
     }
     return WMError::WM_OK;
 }
- 
+
 WMError SceneSessionManager::GetMainWindowSnapshot(const std::vector<int32_t>& windowIds,
     const WindowSnapshotConfiguration& config, const sptr<IRemoteObject>& callback)
 {
@@ -16790,7 +16790,7 @@ WMError SceneSessionManager::GetMainWindowSnapshot(const std::vector<int32_t>& w
     }, __func__);
     return ret;
 }
- 
+
 WMError SceneSessionManager::CheckWindowIds(
     const std::vector<int32_t>& windowIds, const sptr<IRemoteObject>& callback)
 {
@@ -16977,7 +16977,7 @@ void SceneSessionManager::UpdateAppHookWindowInfoWhenSwitchFreeMultiWindow(bool 
 void SceneSessionManager::UpdateRsCmdBlockingCount(bool enable)
 {
     taskScheduler_->PostAsyncTask([this, enable, where = __func__]() {
-        if (enable) {     
+        if (enable) {
             rsCmdBlockingFlag_.count++;
             rsCmdBlockingFlag_.startTime = static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(
                 std::chrono::system_clock::now().time_since_epoch()).count());
@@ -16986,11 +16986,11 @@ void SceneSessionManager::UpdateRsCmdBlockingCount(bool enable)
         }
         TLOGNI(WmsLogTag::WMS_LAYOUT, "%{public}s, enable: %{public}d, count: %{public}d",
             where, enable, rsCmdBlockingFlag_.count);
-    }, __func__);  
+    }, __func__);
 
     if (enable) {
         // blocking 2 vsyncs to wait creating node cmd flushed
-        constexpr uint32_t rsCmdDelayVsyncs = 2; 
+        constexpr uint32_t rsCmdDelayVsyncs = 2;
         RunAfterNVsyncs(rsCmdDelayVsyncs, [this] (int64_t, int64_t) {
             taskScheduler_->PostAsyncTask([this]() {
                 TLOGNI(WmsLogTag::WMS_LAYOUT, "update rsCmdBlockingCount after vsyncs");
@@ -18494,7 +18494,7 @@ WMError SceneSessionManager::MinimizeAllAppWindows(DisplayId displayId, int32_t 
                     iter.first);
                 continue;
             }
-            if (displayId == session->GetScreenId() && WindowHelper::IsMainWindow(session->GetWindowType()) && 
+            if (displayId == session->GetScreenId() && WindowHelper::IsMainWindow(session->GetWindowType()) &&
                 iter.first != excludeWindowId) {
                 session->OnSessionEvent(SessionEvent::EVENT_MINIMIZE);
                 TLOGI(WmsLogTag::WMS_LIFE, "%{public}s Id: %{public}d has minimized window.", where,
