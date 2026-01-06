@@ -34,6 +34,14 @@ public:
     explicit MockWindowAdapter(const int32_t userId) : WindowAdapter(userId) {}
     ~MockWindowAdapter() = default;
 
+    WMError ListWindowInfo(const WindowInfoOption& windowInfoOption,
+        std::vector<sptr<WindowInfo>>& infos) override
+    {
+        listWindowInfoCalled_ = true;
+        lastWindowInfoOption_ = windowInfoOption;
+        return WMError::WM_OK;
+    }
+
     WMError RegisterWindowManagerAgent(WindowManagerAgentType type,
                                        const sptr<IWindowManagerAgent>& windowManagerAgent) override
     {
@@ -64,6 +72,9 @@ public:
     {
         return WMError::WM_OK;
     }
+
+    bool listWindowInfoCalled_ = false;
+    WindowInfoOption lastWindowInfoOption_;
 };
 
 namespace {
@@ -403,6 +414,34 @@ HWTEST_F(WindowManagerTest, GetUnreliableWindowInfo, TestSize.Level1)
     std::vector<sptr<UnreliableWindowInfo>> infos;
     ASSERT_NE(nullptr, instance_);
     instance_->GetUnreliableWindowInfo(windowId, infos);
+}
+
+/**
+ * @tc.name: ListWindowInfo
+ * @tc.desc: check ListWindowInfo behavior
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerTest, ListWindowInfo, TestSize.Level1)
+{
+    ASSERT_NE(nullptr, instance_);
+    ASSERT_NE(nullptr, windowAdapter);
+    windowAdapter->isProxyValid_ = true;
+    windowAdapter->windowManagerServiceProxy_ = nullptr;
+    WindowInfoOption option;
+    option.windowInfoFilterOption = WindowInfoFilterOption::ALL;
+    option.windowInfoTypeOption = WindowInfoTypeOption::ALL;
+    option.displayId = 123; // arbitrary display id
+    option.windowId = 456;
+    std::vector<sptr<WindowInfo>> infos;
+
+    auto ret = instance_->ListWindowInfo(option, infos);
+    EXPECT_EQ(WMError::WM_ERROR_SAMGR, ret);
+
+    ret = mockInstance_->ListWindowInfo(option, infos);
+    EXPECT_EQ(WMError::WM_OK, ret);
+    EXPECT_TRUE(mockAdapter_->listWindowInfoCalled_);
+    EXPECT_EQ(option.displayId, mockAdapter_->lastWindowInfoOption_.displayId);
+    EXPECT_EQ(option.windowId, mockAdapter_->lastWindowInfoOption_.windowId);
 }
 
 /**
