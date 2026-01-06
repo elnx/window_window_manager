@@ -145,13 +145,7 @@ ohos_static_library("scene_session_static") {
     "${window_base_path}/window_scene/session:screen_session",
   ]
 
-  public_external_deps = [
-    "ability_base:base",
-    "ability_base:session_info",
-    "ability_base:want",
-    "accessibility:accessibility_common",
-    "accessibility:accessibility_interface",
-    "input:libmmi-napi",
+  external_deps = [
     "ability_base:configuration",
     "ability_runtime:ability_manager",
     "ability_runtime:ability_start_setting",
@@ -179,10 +173,18 @@ ohos_static_library("scene_session_static") {
     "samgr:samgr_proxy",
     "zlib:shared_libz",
   ]
-
   if (!(host_os == "linux" && host_cpu == "arm64")) {
-    public_external_deps += [ "preferences:native_preferences" ]
+    external_deps += [ "preferences:native_preferences" ]
   }
+  public_external_deps = [
+    "ability_base:base",
+    "ability_base:session_info",
+    "ability_base:want",
+    "accessibility:accessibility_common",
+    "accessibility:accessibility_interface",
+    "input:libmmi-napi",
+  ]
+  
   defines = []
 
   if (defined(global_parts_info) &&
