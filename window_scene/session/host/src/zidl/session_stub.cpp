@@ -1071,7 +1071,7 @@ int SessionStub::HandleUpdateSessionRect(MessageParcel& data, MessageParcel& rep
     }
     if (changeReason < static_cast<uint32_t>(SizeChangeReason::UNDEFINED) ||
         changeReason > static_cast<uint32_t>(SizeChangeReason::END)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "Unknown reason");
+        TLOGE(WmsLogTag::WMS_LAYOUT, "unknown reason");
         return ERR_INVALID_DATA;
     }
     SizeChangeReason reason = static_cast<SizeChangeReason>(changeReason);
