@@ -101,6 +101,17 @@ public:
     };
 };
 
+class CountingVisibilityChangedListener : public IVisibilityChangedListener {
+public:
+    void OnWindowVisibilityChanged(const std::vector<sptr<WindowVisibilityInfo>>& windowVisibilityInfo) override
+    {
+        ++count_;
+        lastSize_ = windowVisibilityInfo.size();
+    }
+    int32_t count_ = 0;
+    size_t lastSize_ = 0;
+};
+
 class TestSystemBarChangedListener : public ISystemBarChangedListener {
 public:
     void OnSystemBarPropertyChange(DisplayId displayId, const SystemBarRegionTints& tints) override
@@ -155,6 +166,17 @@ public:
     {
         TLOGI(WmsLogTag::WMS_ATTRIBUTE, "TestWindowGlobalRectChangedListener");
     };
+};
+
+class TestWindowVisibilityStateListener : public IWindowInfoChangedListener {
+public:
+    void OnWindowInfoChanged(const WindowInfoList& windowInfoList) override
+    {
+        ++count_;
+        received_ = windowInfoList;
+    }
+    int32_t count_ = 0;
+    WindowInfoList received_;
 };
 
 class TestWindowModeChangedListener : public IWindowModeChangedListener {
@@ -414,6 +436,77 @@ HWTEST_F(WindowManagerTest, GetUnreliableWindowInfo, TestSize.Level1)
     std::vector<sptr<UnreliableWindowInfo>> infos;
     ASSERT_NE(nullptr, instance_);
     instance_->GetUnreliableWindowInfo(windowId, infos);
+}
+
+/**
+ * @tc.name: NotifyWindowVisibilityInfoChanged
+ * @tc.desc: check NotifyWindowVisibilityInfoChanged notifies listeners
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerTest, NotifyWindowVisibilityInfoChanged, TestSize.Level1)
+{
+    auto oldListeners = instance_->pImpl_->windowVisibilityListeners_;
+    instance_->pImpl_->windowVisibilityListeners_.clear();
+    auto listener = sptr<CountingVisibilityChangedListener>::MakeSptr();
+    instance_->pImpl_->windowVisibilityListeners_.push_back(listener);
+
+    std::vector<sptr<WindowVisibilityInfo>> windowVisibilityInfos;
+    windowVisibilityInfos.emplace_back(sptr<WindowVisibilityInfo>::MakeSptr());
+
+    instance_->pImpl_->NotifyWindowVisibilityInfoChanged(windowVisibilityInfos);
+    EXPECT_EQ(1, listener->count_);
+    EXPECT_EQ(windowVisibilityInfos.size(), listener->lastSize_);
+
+    instance_->pImpl_->windowVisibilityListeners_ = oldListeners;
+}
+
+/**
+ * @tc.name: NotifyWindowVisibilityStateChanged
+ * @tc.desc: check NotifyWindowVisibilityStateChanged handles null listener and packs interest info
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerTest, NotifyWindowVisibilityStateChanged, TestSize.Level1)
+{
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+    auto oldListeners = instance_->pImpl_->windowVisibilityStateListeners_;
+    instance_->pImpl_->windowVisibilityStateListeners_.clear();
+
+    std::vector<sptr<WindowVisibilityInfo>> windowVisibilityInfos;
+    sptr<WindowVisibilityInfo> info = sptr<WindowVisibilityInfo>::MakeSptr();
+    info->windowId_ = 101;
+    info->bundleName_ = "bundle";
+    info->abilityName_ = "ability";
+    info->appIndex_ = 7;
+    info->visibilityState_ = WindowVisibilityState::WINDOW_LAYER_DRAWING;
+    windowVisibilityInfos.emplace_back(info);
+
+    instance_->pImpl_->windowVisibilityStateListeners_.push_back(nullptr);
+    instance_->pImpl_->NotifyWindowVisibilityStateChanged(windowVisibilityInfos);
+    EXPECT_NE(std::string::npos, g_errLog.find("listener is null"));
+    g_errLog.clear();
+
+    auto listener = sptr<TestWindowVisibilityStateListener>::MakeSptr();
+    listener->AddInterestInfo(WindowInfoKey::WINDOW_ID);
+    listener->AddInterestInfo(WindowInfoKey::BUNDLE_NAME);
+    listener->AddInterestInfo(WindowInfoKey::ABILITY_NAME);
+    listener->AddInterestInfo(WindowInfoKey::APP_INDEX);
+    listener->AddInterestInfo(WindowInfoKey::VISIBILITY_STATE);
+    instance_->pImpl_->windowVisibilityStateListeners_.push_back(listener);
+
+    instance_->pImpl_->NotifyWindowVisibilityStateChanged(windowVisibilityInfos);
+    EXPECT_EQ(1, listener->count_);
+    ASSERT_EQ(1u, listener->received_.size());
+    const auto& windowChangeInfo = listener->received_.front();
+    EXPECT_EQ(info->windowId_, std::get<uint32_t>(windowChangeInfo.at(WindowInfoKey::WINDOW_ID)));
+    EXPECT_EQ(info->bundleName_, std::get<std::string>(windowChangeInfo.at(WindowInfoKey::BUNDLE_NAME)));
+    EXPECT_EQ(info->abilityName_, std::get<std::string>(windowChangeInfo.at(WindowInfoKey::ABILITY_NAME)));
+    EXPECT_EQ(info->appIndex_, std::get<int32_t>(windowChangeInfo.at(WindowInfoKey::APP_INDEX)));
+    EXPECT_EQ(static_cast<uint32_t>(info->visibilityState_),
+        std::get<uint32_t>(windowChangeInfo.at(WindowInfoKey::VISIBILITY_STATE)));
+
+    instance_->pImpl_->windowVisibilityStateListeners_ = oldListeners;
+    LOG_SetCallback(nullptr);
 }
 
 /**
