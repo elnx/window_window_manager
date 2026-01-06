@@ -1050,6 +1050,7 @@ int SessionStub::ReadOneAbilitySessionInfo(MessageParcel& data, sptr<AAFwk::Sess
 // LCOV_EXCL_STOP
 
 /** @note @window.layout */
+// receive client rect update request and parsing request parameters
 int SessionStub::HandleUpdateSessionRect(MessageParcel& data, MessageParcel& reply)
 {
     TLOGD(WmsLogTag::WMS_LAYOUT, "In");
@@ -1071,7 +1072,7 @@ int SessionStub::HandleUpdateSessionRect(MessageParcel& data, MessageParcel& rep
     }
     if (changeReason < static_cast<uint32_t>(SizeChangeReason::UNDEFINED) ||
         changeReason > static_cast<uint32_t>(SizeChangeReason::END)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "Unknown reason");
+        TLOGE(WmsLogTag::WMS_LAYOUT, "unknown reason");
         return ERR_INVALID_DATA;
     }
     SizeChangeReason reason = static_cast<SizeChangeReason>(changeReason);
