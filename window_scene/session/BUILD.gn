@@ -145,7 +145,7 @@ ohos_static_library("scene_session_static") {
     "${window_base_path}/window_scene/session:screen_session",
   ]
 
-  external_deps = [
+  public_external_deps = [
     "ability_base:base",
     "ability_base:session_info",
     "ability_base:want",
