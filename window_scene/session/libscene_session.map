@@ -637,6 +637,8 @@
             OHOS::Rosen::Session::IsFocused*;
             OHOS::Rosen::Session::IsVisible*;
             OHOS::Rosen::Session::PreloadSnapshot*;
+            OHOS::Rosen::Session::GetPreloadSnapshot*;
+            OHOS::Rosen::Session::ResetPreloadSnapshot*;
             OHOS::Rosen::Session::Session*;
             OHOS::Rosen::MoveDragController::SetMoveResampleSystemConfig*;
 
