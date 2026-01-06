@@ -579,7 +579,7 @@ std::array extensionWindowNativeMethods = {
 
 std::array extensionWindowHostNativeMethods = {
     ani_native_function {"getProperties", "lC{std.core.Object}:i", reinterpret_cast<void *>(ExtWindowGetProperties)},
-    ani_native_function {"getWindowAvoidArea", "liC{std.core.Object}:",
+    ani_native_function {"getWindowAvoidArea", "liC{std.core.Object}:i",
         reinterpret_cast<void *>(ExtWindowGetWindowAvoidArea)},
     ani_native_function {"setWaterMarkFlag", "lz:i",
         reinterpret_cast<void *>(ExtWindowSetWaterMarkFlag)},
