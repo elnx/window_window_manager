@@ -4074,6 +4074,7 @@ WMError WindowSceneSessionImpl::Recover(uint32_t reason)
             property_->SetIsLayoutFullScreen(enableImmersiveMode_);
             hostSession->OnLayoutFullScreenChange(enableImmersiveMode_);
             SetLayoutFullScreenByApiVersion(enableImmersiveMode_);
+            SetLayoutFullScreenByApiVersion(enableImmersiveMode_);
         }
         hostSession->OnSessionEvent(SessionEvent::EVENT_RECOVER);
         // need notify arkui maximize mode change
