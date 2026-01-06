@@ -142,6 +142,7 @@ private:
         std::vector<std::string>>& userIdAndBunldeNames);
 
     sptr<IRemoteObject> screenSessionManager_;
+    std::mutex screenSessionManagerMutex_;
     sptr<IRemoteObject> defaultSceneSessionManager_;
 
     /*
