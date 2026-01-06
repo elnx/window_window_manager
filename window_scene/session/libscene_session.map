@@ -641,6 +641,7 @@
             OHOS::Rosen::Session::GetPreloadSnapshot*;
             OHOS::Rosen::Session::ResetPreloadSnapshot*;
             OHOS::Rosen::Session::Session*;
+            OHOS::Rosen::Session::SetEnableAddSnapshot*;
             OHOS::Rosen::Session::SetBackgroundUpdateRectNotifyEnabled*;
             OHOS::Rosen::SceneSession::SetSceneSessionDestructNotificationFunc*;
             OHOS::Rosen::SceneSession::RegisterIsAppBoundSystemTrayCallback*;
