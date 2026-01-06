@@ -97,11 +97,12 @@ public:
 
 #define GET_PACKED_ADDR_LINE()                                                                    \
     ([]() -> uintptr_t {                                                                          \
-        void* __addr = &&__current_label__;                                                       \
-        uint32_t __line = __LINE__;                                                               \
+        void* __addr = &&__current_label                                                          \
+        uint32_tline = __LINE__;                                                                  \
     __current_label__:                                                                            \
-        return (reinterpret_cast<uintptr_t>(__addr) << 32) | __line;                              \
-    })()
+        uintptr_t result = (reinterpret_cast<uintptr_t>(__addr) << 32) | __line                   \
+        return result;                                                                            \
+    } )()
 
 
 #define TLOGI_LMT(functionAddress, timeWindowMs, maxCount, tag, fmt, ...)                         \
