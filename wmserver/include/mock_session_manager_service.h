@@ -144,6 +144,7 @@ private:
     sptr<IRemoteObject> screenSessionManager_;
     std::mutex screenSessionManagerMutex_;
     sptr<IRemoteObject> defaultSceneSessionManager_;
+    std::mutex defaultSceneSessionManagerMutex_;
 
     /*
      * Multi User
