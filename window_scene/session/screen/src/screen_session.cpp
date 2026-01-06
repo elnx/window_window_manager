@@ -1622,20 +1622,15 @@ Rotation ScreenSession::CalcRotationSystemInner(Orientation orientation, FoldDis
  
 Rotation ScreenSession::CalcRotation(Orientation orientation, FoldDisplayMode foldDisplayMode)
 {
-    Rotation deviceRotation = property_.GetDeviceRotation();
-    auto bounds = property_.GetBounds();
-    if (!IsVertical(deviceRotation)) {
-        uint32_t width = bounds.rect_.GetWidth();
-        bounds.rect_.width_ = bounds.rect_.GetHeight();
-        bounds.rect_.height_ = width;
-    }
+    RRect boundsInRotationZero = CalcBoundsInRotationZero(foldDisplayMode);
     DisplayOrientation displayOrientation = CalcOrientationToDisplayOrientation(orientation);
-    return CalcRotationByDeviceOrientation(displayOrientation, foldDisplayMode, bounds);
+    return CalcRotationByDeviceOrientation(displayOrientation, foldDisplayMode, boundsInRotationZero);
 }
 
-RRect ScreenSession::CalcBoundsInRotationZero()
+RRect ScreenSession::CalcBoundsInRotationZero(FoldDisplayMode foldDisplayMode)
 {
     Rotation deviceRotation = property_.GetDeviceRotation();
+    RemoveRotationCorrection(deviceRotation, foldDisplayMode);
     RRect bounds = property_.GetBounds();
     if (!IsVertical(deviceRotation)) {
         uint32_t width = bounds.rect_.GetWidth();
@@ -3280,6 +3275,8 @@ void ScreenSession::ProcPropertyChange(ScreenProperty& screenProperty, const Scr
         return;
     }
 
+    screenProperty.SetPhyWidth(eventPara.GetPhyWidth());
+    screenProperty.SetPhyHeight(eventPara.GetPhyHeight());
     screenProperty.SetDpiPhyBounds(eventPara.GetPhyWidth(), eventPara.GetPhyHeight());
     screenProperty.SetPhyBounds(eventPara.GetPhyBounds());
     screenProperty.SetBounds(eventPara.GetBounds());
@@ -3431,8 +3428,9 @@ void ScreenSession::SetUniqueRotation(int32_t rotation)
     uniqueRotation_ = rotation;
 }
 
-const std::map<int32_t, int32_t>& ScreenSession::GetUniqueRotationOrientationMap() const
+const std::map<int32_t, int32_t> ScreenSession::GetUniqueRotationOrientationMap() const
 {
+    std::shared_lock<std::shared_mutex> lock(rotationMapMutex_);
     return uniqueRotationOrientationMap_;
 }
 
@@ -3457,6 +3455,7 @@ bool ScreenSession::UpdateRotationOrientationMap(UniqueScreenRotationOptions& ro
 
 void ScreenSession::SetUniqueRotationOrientationMap(const std::map<int32_t, int32_t>& rotationOrientationMap)
 {
+    std::unique_lock<std::shared_mutex> lock(rotationMapMutex_);
     uniqueRotationOrientationMap_ = rotationOrientationMap;
 }
 
