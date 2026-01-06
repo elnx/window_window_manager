@@ -672,6 +672,7 @@ ohos_unittest("wm_window_adapter_test") {
     ":wm_unittest_common",
     "${window_base_path}/window_scene/interfaces/innerkits:libwsutils",
     "${window_base_path}/window_scene/session_manager:session_manager",
+    "${window_base_path}/window_scene/session:ui_effect_controller_client"
   ]
 
   external_deps = test_external_deps
@@ -877,6 +878,10 @@ ohos_static_library("wm_unittest_common") {
     "ipc:ipc_single",
     "power_manager:powermgr_client",
     "safwk:system_ability_fwk",
+  ]
+
+  deps = [
+    "${window_base_path}/window_scene/session:scene_session_static",
   ]
 
   part_name = "window_manager"
