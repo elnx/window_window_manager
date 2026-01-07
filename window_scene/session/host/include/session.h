@@ -1098,7 +1098,7 @@ protected:
     /*
      *CompatibleMode Window scale
      */
-    uint32_t compatibleDragScaleFlags_ = 0;
+    uint32_t toNotifyDragEventOnNextVsyncFlags_ = 0;
 
     /*
      * Keyboard Window
