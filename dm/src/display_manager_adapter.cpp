@@ -1631,7 +1631,7 @@ void DisplayManagerAdapter::SetVirtualScreenBlackList(ScreenId screenId, std::ve
 
 DMError DisplayManagerAdapter::IsOnboardDisplay(DisplayId displayId, bool& isOnboardDisplay)
 {
-    INIT_PROXY_CHECK_RETURN(DM_ERROR_INIT_DMS_PROXY_LOCKED);
+    INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
     if (screenSessionManagerServiceProxy_) {
         return screenSessionManagerServiceProxy_->IsOnboardDisplay(displayId, isOnboardDisplay);
     }
