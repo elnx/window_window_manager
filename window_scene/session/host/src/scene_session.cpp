@@ -4518,10 +4518,6 @@ bool SceneSession::DragResizeWhenEndFilter(SizeChangeReason reason)
 
 void SceneSession::HandleMoveDragEvent(SizeChangeReason reason)
 {
-    if (!IsDragResizeScale(reason)) {
-        OnSessionEvent(SessionEvent::EVENT_DRAG);
-        return;
-    }
     compatibleDragScaleFlags_ = true;
     RunOnNextVsync([weakThis = wptr(this), where = __func__](int64_t, int64_t) {
         auto session = weakThis.promote();
