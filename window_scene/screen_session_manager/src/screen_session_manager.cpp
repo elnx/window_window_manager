@@ -6635,25 +6635,25 @@ std::vector<uint64_t> ScreenSessionManager::ProcessMissionIdsToSurfaceNodeIds(co
     return {};
 }
 
-bool ScreenSessionManager::IsOnboardDisplay(DisplayId displayId)
+DMError ScreenSessionManager::IsOnboardDisplay(DisplayId displayId, bool& isOnboardDisplay)
 {
     if (!SessionPermission::IsSystemCalling()) {
         TLOGE(WmsLogTag::DMS, "Permission Denied! calling: %{public}s, pid: %{public}d",
             SysCapUtil::GetClientName().c_str(), IPCSkeleton::GetCallingPid());
-        return false;
+        return DMError::DM_ERROR_NOT_SYSTEM_APP;
     }
     TLOGI(WmsLogTag::DMS, "displayID is %{public}" PRIu64, displayId);
 #ifdef FOLD_ABILITY_ENABLE
     ScreenId boardId;
     auto displayInfo = GetDisplayInfoById(displayId);
     if (displayInfo == nullptr) {
-        TLOGNFE(WmsLogTag::DMS, "displayInfo is null");
-        return false;
+        TLOGE(WmsLogTag::DMS, "displayInfo is null");
+        return DMError::DM_ERROR_INVALID_PARAM;
     }
     if (g_isPcDevice) {
         if (!screenIdManager_.ConvertToRsScreenId(displayInfo->GetScreenId(), boardId)) {
-            TLOGNFE(WmsLogTag::DMS, "no rsid");
-            return false;
+            TLOGE(WmsLogTag::DMS, "no rsid");
+            return DMError::DM_ERROR_INVALID_PARAM;
         }
     } else {
         boardId = displayInfo->GetScreenId();
@@ -6661,16 +6661,17 @@ bool ScreenSessionManager::IsOnboardDisplay(DisplayId displayId)
     TLOGNFI(WmsLogTag::DMS, "boardId %{public}" PRIu64, boardId);
     const auto& boardList = DMS::ProductConfig::GetInstance().GetBoardList();
     bool isBoardListExist = (std::find(boardList.begin(), boardList.end(), boardId) != boardList.end());
-    std::ostringstream oss;
+    isOnboardDisplay = isBoardListExist;
 
+    std::ostringstream oss;
     for (auto val : boardList) {
         oss << val << " ";
     }
     TLOGI(WmsLogTag::DMS, "boardList [%{public}s], isBoardListExist %{public}s", oss.str().c_str(),
         isBoardListExist ? "true" : "false");
-    return isBoardListExist;
+    return DMError::DM_OK;
 #endif
-    return true;
+    return DMError::DM_OK;
 }
 
 DMError ScreenSessionManager::SetScreenPrivacyMaskImage(ScreenId screenId,

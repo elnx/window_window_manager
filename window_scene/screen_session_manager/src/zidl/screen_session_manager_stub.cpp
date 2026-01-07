@@ -452,12 +452,17 @@ int32_t ScreenSessionManagerStub::OnRemoteRequestInner(uint32_t code, MessagePar
             DisplayId displayId;
             if (!data.ReadUint64(displayId)) {
                 TLOGE(WmsLogTag::DMS, "read displayId fail");
-                reply.WriteBool(false);
+                reply.WriteUint32(static_cast<int32_t>(DMError::DM_ERROR_IPC_FAILED));
                 break;
             }
-            bool res = IsOnboardDisplay(displayId);
-            if (!reply.WriteBool(res)) {
+            bool tempOnboardDisplay;
+            DMError res = IsOnboardDisplay(displayId, tempOnboardDisplay);
+            if (!reply.WriteUint32(static_cast<int32_t>(res))) {
                 TLOGE(WmsLogTag::DMS, "write res failed");
+                break;
+            }
+            if (!reply.WriteBool(tempOnboardDisplay)) {
+                TLOGE(WmsLogTag::DMS, "write tempOnboardDisplay failed");
             }
             break;
         }
