@@ -353,6 +353,66 @@ HWTEST_F(SceneSessionManagerTest7, RegisterIAbilityManagerCollaborator, TestSize
 }
 
 /**
+ * @tc.name: RegisterIAbilityManagerCollaborator01
+ * @tc.desc: RegisterIAbilityManagerCollaborator01
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, RegisterIAbilityManagerCollaborator01, TestSize.Level1)
+{
+    int32_t type = 1;
+    ssm_->collaboratorMap_.clear();
+    ssm_->collaboratorDeathRecipientMap_.clear();
+    sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
+    sptr<AAFwk::IAbilityManagerCollaborator> collaborator =
+        iface_cast<AAFwk::IAbilityManagerCollaborator>(iRemoteObjectMocker);
+
+    ASSERT_NE(nullptr, ssm_);
+    MockAccesstokenKit::MockIsSACalling(true);
+    MockAccesstokenKit::MockIsSystemApp(true);
+    MockAccesstokenKit::VerifyCallingPermission(true);
+    auto ret = ssm_->RegisterIAbilityManagerCollaborator(type, nullptr);
+    EXPECT_EQ(ret, WSError::WS_ERROR_NULLPTR);
+
+    ret = ssm_->RegisterIAbilityManagerCollaborator(type, collaborator);
+    EXPECT_EQ(ret, WSError::WS_OK);
+    EXPECT_TRUE(ssm_->collaboratorMap_.size() != 0);
+    EXPECT_TRUE(ssm_->collaboratorDeathRecipientMap_.size() != 0);
+}
+
+/**
+ * @tc.name: UnregisterIAbilityManagerCollaborator01
+ * @tc.desc: UnregisterIAbilityManagerCollaborator01
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, UnregisterIAbilityManagerCollaborator01, TestSize.Level1)
+{
+    g_logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
+    ASSERT_NE(nullptr, ssm_);
+    int32_t type = 1;
+    ssm_->collaboratorMap_.clear();
+    ssm_->collaboratorDeathRecipientMap_.clear();
+    sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
+    sptr<AAFwk::IAbilityManagerCollaborator> collaborator =
+        iface_cast<AAFwk::IAbilityManagerCollaborator>(iRemoteObjectMocker);
+
+    ssm_->collaboratorMap_.insert(std::make_pair(type, collaborator));
+
+    sptr<AgentDeathRecipient> collaboratorDeathRecipient = sptr<AgentDeathRecipient>::MakeSptr(
+        [type](const sptr<IRemoteObject>& remoteObject) { ssm_->ClearCollaboratorSessionsByType(type); });
+    ssm_->collaboratorDeathRecipientMap_.insert(std::make_pair(type, collaboratorDeathRecipient));
+
+    MockAccesstokenKit::MockIsSACalling(true);
+    MockAccesstokenKit::MockIsSystemApp(true);
+    MockAccesstokenKit::VerifyCallingPermission(true);
+    auto ret = ssm_->UnregisterIAbilityManagerCollaborator(type);
+    EXPECT_TRUE(ssm_->collaboratorMap_.size() == 0);
+    EXPECT_TRUE(ssm_->collaboratorDeathRecipientMap_.size() == 0);
+    EXPECT_TRUE(g_logMsg.find("Remove collaborator death recipient") == std::string::npos);
+    LOG_SetCallback(nullptr);
+}
+
+/**
  * @tc.name: ProcessBackEvent
  * @tc.desc: ProcessBackEvent
  * @tc.type: FUNC

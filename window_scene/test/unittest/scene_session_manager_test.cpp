@@ -688,6 +688,38 @@ HWTEST_F(SceneSessionManagerTest, ClearAllCollaboratorSessions, TestSize.Level1)
 }
 
 /**
+ * @tc.name: ClearCollaboratorSessionsByType01
+ * @tc.desc: SceneSesionManager clear all collaborator sessions
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest, ClearCollaboratorSessionsByType01, TestSize.Level1)
+{
+    g_logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
+    std::string bundleName = "bundleName";
+    std::string abilityName = "abilityName";
+    int32_t persistentId = 1200;
+    SessionInfo info;
+    info.bundleName_ = bundleName;
+    info.abilityName_ = abilityName;  
+    info.persistentId_ = persistentId;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    EXPECT_NE(sceneSession, nullptr);
+    sceneSession->SetCollaboratorType(CollaboratorType::REDIRECT_TYPE);
+    sceneSession->SetTerminateSessionListenerNew(
+        [](const SessionInfo &info, bool needStartCaller, bool isFromBroker, bool isForceClean) {
+            ssm_->sceneSessionMap_.erase(info.persistentId_);
+        });
+    usleep(WAIT_SYNC_IN_NS);
+    ssm_->sceneSessionMap_.insert({persistentId, sceneSession});
+    ssm_->ClearCollaboratorSessionsByType(CollaboratorType::DEFAULT_TYPE);
+    EXPECT_FALSE(g_logMsg.find("clear session id") != std::string::npos);
+    ssm_->ClearCollaboratorSessionsByType(CollaboratorType::REDIRECT_TYPE);
+    EXPECT_TRUE(g_logMsg.find("clear session id") != std::string::npos);
+    LOG_SetCallback(nullptr);
+}
+
+/**
  * @tc.name: ClearAllCollaboratorSessions02
  * @tc.desc: SceneSesionManager clear all collaborator sessions
  * @tc.type: FUNC
