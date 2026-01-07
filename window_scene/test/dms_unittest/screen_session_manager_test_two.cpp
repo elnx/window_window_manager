@@ -3459,10 +3459,11 @@ HWTEST_F(ScreenSessionManagerTest, IsOnboardDisplay_systemCall, Function | Small
     g_errLog.clear();
     LOG_SetCallback(MyLogCallback);
     DisplayId displayId = 10;
+    bool isOnboardDisplay = false;
 
     MockAccesstokenKit::MockIsSACalling(false);
     MockAccesstokenKit::MockIsSystemApp(false);
-    ScreenSessionManager::GetInstance().IsOnboardDisplay(displayId);
+    ScreenSessionManager::GetInstance().IsOnboardDisplay(displayId, isOnboardDisplay);
     EXPECT_TRUE(g_errLog.find("Permission Denied") != std::string::npos);
     LOG_SetCallback(nullptr);
     MockAccesstokenKit::MockIsSACalling(true);
