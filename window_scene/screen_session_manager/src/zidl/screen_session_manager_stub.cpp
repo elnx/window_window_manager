@@ -20,7 +20,6 @@
 #include <ipc_skeleton.h>
 #include "transaction/rs_marshalling_helper.h"
 #include "session_manager/include/scene_session_manager.h"
-#include "dms_global_mutex.h"
 #include "marshalling_helper.h"
 
 namespace OHOS::Rosen {
@@ -40,12 +39,7 @@ const std::map<DisplayManagerMessage, EventPriority> EVENT_PRIORITY_MAP{
 int32_t ScreenSessionManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& data, MessageParcel& reply,
     MessageOption& option)
 {
-    auto it = EVENT_PRIORITY_MAP.find(static_cast<DisplayManagerMessage>(code));
-    if (it != EVENT_PRIORITY_MAP.end()) {
-        DmUtils::HoldLock callbackLock(it->second);
-    } else {
-        DmUtils::HoldLock callbackLock;
-    }
+    DmUtils::HoldLock callbackLock(GetEventPriority(code));
     int32_t result = OnRemoteRequestInner(code, data, reply, option);
     return result;
 }
@@ -1751,5 +1745,14 @@ void ScreenSessionManagerStub::ProcSetVirtualScreenAutoRotation(MessageParcel& d
     }
     DMError ret = SetVirtualScreenAutoRotation(screenId, enable);
     reply.WriteInt32(static_cast<int32_t>(ret));
+}
+
+EventPriority ScreenSessionManagerStub::GetEventPriority(uint32_t code)
+{
+    auto it = EVENT_PRIORITY_MAP.find(static_cast<DisplayManagerMessage>(code));
+    if (it == EVENT_PRIORITY_MAP.end()) {
+        return EventPriority::LOW;
+    }
+    return it->second;
 }
 } // namespace OHOS::Rosen
