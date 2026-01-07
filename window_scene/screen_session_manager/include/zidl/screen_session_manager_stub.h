@@ -22,6 +22,13 @@
 namespace OHOS {
 namespace Rosen {
 
+enum class EventPriority : uint32_t {
+    // The highest priority, skip try_lock
+    VIP = 0,
+    // The highest priority, try_lock wait 5ms
+    LOW,
+};
+
 class ScreenSessionManagerStub : public IRemoteStub<IScreenSessionManager> {
 public:
     ScreenSessionManagerStub() = default;
