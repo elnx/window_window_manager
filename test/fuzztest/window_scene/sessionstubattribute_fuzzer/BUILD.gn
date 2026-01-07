@@ -39,6 +39,7 @@ ohos_fuzztest("SessionStubAttributeFuzzTest") {
   ]
 
   external_deps = [
+    "ability_base:session_info",
     "accessibility:accessibility_common",
     "accessibility:accessibility_interface",
     "bundle_framework:appexecfwk_base",
