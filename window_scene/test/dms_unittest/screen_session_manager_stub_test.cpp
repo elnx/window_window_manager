@@ -3377,6 +3377,19 @@ HWTEST_F(ScreenSessionManagerStubTest, ProcSetPrimaryDisplaySystemDpi, Function 
 }
 
 /**
+ * @tc.name: GetEventPriority
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerStubTest, GetEventPriorityTest, TestSize.Level1)
+{
+    EventPriority eventPriority = stub_->GetEventPriority(0);
+    EXPECT_EQ(eventPriority, EventPriority::VIP);
+    eventPriority = stub_->GetEventPriority(1000);
+    EXPECT_EQ(eventPriority, EventPriority::LOW);
+}
+
+/**
  * @tc.name: GetPhysicalScreenIds
  * @tc.desc: normal function, GetPhysicalScreenIds test
  * @tc.type: FUNC

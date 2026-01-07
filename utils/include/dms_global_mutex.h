@@ -29,10 +29,10 @@
 namespace OHOS::Rosen {
 
 enum class EventPriority : uint32_t {
-    // The highest priority, skip try_lock
-    VIP = 0,
     // The highest priority, try_lock wait 5ms
-    LOW,
+    LOW = 0,
+    // The highest priority, skip try_lock
+    VIP,
 };
 
 namespace DmUtils {
@@ -46,7 +46,8 @@ public:
         if (++counter() == 1) {
             // max try lock for 2 times, 1 second
             // if lock success, execute Serial Run Mode, else roll back to Concurrent Run Mode
-            if ((resMtx.try_lock()) || (eventPriority >= EventPriority::LOW && lockStatus && resMtx.try_lock_for(TRY_LOCK_TIMEOUT))) {
+            if ((resMtx.try_lock()) || 
+                (eventPriority < EventPriority::VIP && lockStatus && resMtx.try_lock_for(TRY_LOCK_TIMEOUT))) {
                 lockStatus = true;
             } else {
                 lockStatus = false;
