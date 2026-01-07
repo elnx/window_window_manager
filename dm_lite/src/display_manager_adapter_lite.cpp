@@ -308,6 +308,7 @@ sptr<ScreenInfo> ScreenManagerAdapterLite::GetScreenInfo(ScreenId screenId)
         TLOGE(WmsLogTag::DMS, "screen id is invalid");
         return nullptr;
     }
+
     INIT_PROXY_CHECK_RETURN(nullptr);
 
     return displayManagerServiceProxy_->GetScreenInfoById(screenId);
