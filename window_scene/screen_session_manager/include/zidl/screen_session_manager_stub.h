@@ -47,6 +47,7 @@ private:
     void ProcGetScreenAreaOfDisplayArea(MessageParcel& data, MessageParcel& reply);
     void ProcSetPrimaryDisplaySystemDpi(MessageParcel& data, MessageParcel& reply);
     void ProcSetVirtualScreenAutoRotation(MessageParcel& data, MessageParcel& reply);
+    EventPriority GetEventPriority(uint32_t code);
 };
 } // namespace Rosen
 } // namespace OHOS
