@@ -386,11 +386,17 @@ bool KeyboardSession::CalculateOccupiedArea(const sptr<SceneSession>& callingSes
         return false;
     }
     // if keyboard will occupy calling, notify calling window the occupied area and safe height
-    const WSRect& safeRect = !callingSession->GetIsMidScene() ?
-        SessionHelper::GetOverlap(panelRect, CalculateScaledRect(callingSessionRect, callingSession->GetScaleX(),
-            callingSession->GetScaleY()), 0, 0) :
-        CalculateSafeRectForMidScene(callingSessionRect, panelRect,
+    WSRect safeRect;
+    if (callingSession->GetIsMidScene()) {
+        safeRect = CalculateSafeRectForMidScene(callingSessionRect, panelRect,
             callingSession->GetScaleX(), callingSession->GetScaleY());
+    } else if (callingWindowInfoData_.callingWindowState == CallingWindowState::WINDOW_IN_AI &&
+        MathHelper::GreatNotEqual(1, callingSession->GetScaleY())) {
+        safeRect = CalculateSafeRectForAIWindow(callingSessionRect, panelRect);
+    } else {
+        safeRect = SessionHelper::GetOverlap(panelRect, CalculateCenterScaledRect(callingSessionRect,
+            callingSession->GetScaleX(), callingSession->GetScaleY()), 0, 0);
+    }
     const WSRect& lastSafeRect = callingSession->GetLastSafeRect();
     if (lastSafeRect == safeRect) {
         TLOGI(WmsLogTag::WMS_KEYBOARD, "Same safeRect: %{public}s", safeRect.ToString().c_str());
@@ -528,7 +534,7 @@ bool KeyboardSession::RaiseCallingSession(const sptr<SceneSession>& callingSessi
     }
     // update panel rect for avoid area caculate
     RecalculatePanelRectForAvoidArea(panelAvoidRect);
-    if (SessionHelper::IsEmptyRect(SessionHelper::GetOverlap(panelAvoidRect, CalculateScaledRect(
+    if (SessionHelper::IsEmptyRect(SessionHelper::GetOverlap(panelAvoidRect, CalculateCenterScaledRect(
         callingSessionRect, callingSession->GetScaleX(), callingSessionScaleY), 0, 0)) &&
         oriPosYBeforeRaisedByKeyboard == 0) {
         TLOGI(WmsLogTag::WMS_KEYBOARD, "No overlap area, keyboardRect: %{public}s, callingRect: %{public}s",
@@ -571,7 +577,7 @@ bool KeyboardSession::RaiseCallingSession(const sptr<SceneSession>& callingSessi
     return occupiedAreaChanged;
 }
 
-WSRect KeyboardSession::CalculateScaledRect(WSRect sessionRect, float scaleX, float scaleY)
+WSRect KeyboardSession::CalculateCenterScaledRect(WSRect sessionRect, float scaleX, float scaleY)
 {
     if (!(MathHelper::GreatNotEqual(scaleY, 1) || MathHelper::GreatNotEqual(scaleX, 1))) {
         return sessionRect;
@@ -586,6 +592,33 @@ WSRect KeyboardSession::CalculateScaledRect(WSRect sessionRect, float scaleX, fl
     TLOGI(WmsLogTag::WMS_KEYBOARD, "scaledRect: %{public}s, scaleX: %{public}f, scaleY: %{public}f, centerX: %{public}d"
         ", centerY: %{public}d", sessionRect.ToString().c_str(), scaleX, scaleY, centerX, centerY);
     return sessionRect;
+}
+
+WSRect KeyboardSession::CalculateLeftTopScaledRect(WSRect sessionRect, float scaleX, float scaleY)
+{
+    if (MathHelper::NearEqual(scaleY, 1) && MathHelper::NearEqual(scaleX, 1)) {
+        return sessionRect;
+    }
+    TLOGD(WmsLogTag::WMS_KEYBOARD, "before scale rect: %{public}s, scaleX: %{public}f, scaleY: %{public}f",
+        sessionRect.ToString().c_str(), scaleX, scaleY);
+    sessionRect.width_ = static_cast<int32_t>(std::round(sessionRect.width_ * scaleX));
+    sessionRect.height_ = static_cast<int32_t>(std::round(sessionRect.height_ * scaleY));
+    TLOGD(WmsLogTag::WMS_KEYBOARD, "after scale rect: %{public}s, scaleX: %{public}f, scaleY: %{public}f",
+        sessionRect.ToString().c_str(), scaleX, scaleY);
+    return sessionRect;
+}
+
+WSRect KeyboardSession::CalculateSafeRectForAIWindow(WSRect callingSessionRect, const WSRect& keyboardPanelRect)
+{
+    if (MathHelper::NearEqual(callingWindowInfoData_.scaleY, 0)) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "scaleY is near 0, scaleY: %{public}f", callingWindowInfoData_.scaleY);
+        return { 0, 0, 0, 0 };
+    }
+    callingSessionRect = CalculateLeftTopScaledRect(callingSessionRect, callingWindowInfoData_.scaleX,
+        callingWindowInfoData_.scaleY);
+    WSRect safeRect = SessionHelper::GetOverlap(keyboardPanelRect, callingSessionRect, 0, 0);
+    safeRect.height_ = std::round(safeRect.height_ / callingWindowInfoData_.scaleY);
+    return safeRect;
 }
 
 void KeyboardSession::RestoreCallingSession(uint32_t callingId, const std::shared_ptr<RSTransaction>& rsTransaction)
@@ -729,18 +762,21 @@ void KeyboardSession::OpenKeyboardSyncTransaction()
     PostSyncTask(task);
 }
 
-void KeyboardSession::CloseKeyboardSyncTransaction(const WSRect& keyboardPanelRect,
-    bool isKeyboardShow, const WindowAnimationInfo& animationInfo)
+void KeyboardSession::CloseKeyboardSyncTransaction(const WSRect& keyboardPanelRect, bool isKeyboardShow,
+    const WindowAnimationInfo& animationInfo, const CallingWindowInfoData& callingWindowInfoData)
 {
-    PostTask([weakThis = wptr(this), keyboardPanelRect, isKeyboardShow, animationInfo]() {
+    PostTask([weakThis = wptr(this), keyboardPanelRect, isKeyboardShow, animationInfo, callingWindowInfoData]() {
         auto session = weakThis.promote();
         if (!session) {
             TLOGE(WmsLogTag::WMS_KEYBOARD, "Keyboard session is null");
             return WSError::WS_ERROR_DESTROYED_OBJECT;
         }
         auto callingId = animationInfo.callingId;
+        session->callingWindowInfoData_ = callingWindowInfoData;
         TLOGNI(WmsLogTag::WMS_KEYBOARD, "Close keyboard sync, callingId: %{public}d, isShow: %{public}d,"
-            " isGravityChanged: %{public}d", callingId, isKeyboardShow, animationInfo.isGravityChanged);
+            " isGravityChanged: %{public}d, callingWindowState: %{public}d, scaleY: %{public}f",
+            callingId, isKeyboardShow, animationInfo.isGravityChanged, callingWindowInfoData.callingWindowState,
+            callingWindowInfoData.scaleY);
         std::shared_ptr<RSTransaction> rsTransaction = nullptr;
         if (session->isKeyboardSyncTransactionOpen_) {
             rsTransaction = session->GetRSTransaction();
@@ -1239,5 +1275,12 @@ void KeyboardSession::PrintRectsInfo(const std::vector<Rect>& rects, const std::
         oss << "[" << rect.posX_ << "," << rect.posY_ << "," << rect.width_ << "," << rect.height_ << "]";
     }
     TLOGI(WmsLogTag::WMS_KEYBOARD, "%{public}s: %{public}s", infoTag.c_str(), oss.str().c_str());
+}
+
+void KeyboardSession::CallingWindowStateChange(const CallingWindowInfoData& callingWindowInfoData)
+{
+    callingWindowInfoData_ = callingWindowInfoData;
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "callingWindowState: %{public}d, scaleY: %{public}f",
+        callingWindowInfoData.callingWindowState, callingWindowInfoData.scaleY);
 }
 } // namespace OHOS::Rosen
