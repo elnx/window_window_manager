@@ -20,6 +20,7 @@
 
 #include "ani.h"
 #include "ani_err_utils.h"
+ #include <ani_signature_builder.h>
 #include "display.h"
 #include "display_ani.h"
 #include "display_ani_listener.h"
@@ -33,6 +34,7 @@
 
 namespace OHOS {
 namespace Rosen {
+using namespace arkts::ani_signature;
 
 DisplayManagerAni::DisplayManagerAni()
 {
