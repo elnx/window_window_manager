@@ -681,7 +681,7 @@ DmErrorCode DisplayAniUtils::GetRelativePostionFromAni(ani_env* env,
     ani_ref positionObj;
     ani_long displayId;
     if (ANI_OK != env->Object_GetFieldByName_Long(
-                      relativePositionObj, Builder::BuildPropertyName("displayId").c_str(), &displayId)) {
+        relativePositionObj, Builder::BuildPropertyName("displayId").c_str(), &displayId)) {
         TLOGE(WmsLogTag::DMS, "[ANI] get displayId failed");
         return DmErrorCode::DM_ERROR_ILLEGAL_PARAM;
     }
