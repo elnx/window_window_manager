@@ -105,7 +105,7 @@ ani_status ScreenAniUtils::ConvertScreen(ani_env *env, sptr<Screen> screen, ani_
     }
     return ANI_OK;
 }
- 
+
 ani_array ScreenAniUtils::NewNativeArray(ani_env* env, const std::string& objName, uint32_t size)
 {
     ani_array array = nullptr;
@@ -135,7 +135,7 @@ ani_object ScreenAniUtils::NewNativeObject(ani_env* env, const std::string& objN
     }
     return obj;
 }
- 
+
 void ScreenAniUtils::ConvertScreenMode(ani_env* env, sptr<SupportedScreenModes> mode, ani_object obj)
 {
     env->Object_SetFieldByName_Long(obj, Builder::BuildPropertyName("id").c_str(),
