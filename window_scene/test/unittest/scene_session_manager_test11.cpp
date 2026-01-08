@@ -1225,7 +1225,7 @@ HWTEST_F(SceneSessionManagerTest11, QueryAbilityInfoFromBMSTest02, TestSize.Leve
     const int32_t uId = 32;
     SessionInfo sessionInfo_;
     sessionInfo_.bundleName_ = "BundleName";
-    sessionInfo_.abilityName_ = "AbilityName";	 
+    sessionInfo_.abilityName_ = "AbilityName";
     sessionInfo_.moduleName_ = "ModuleName";
     sptr<IBundleMgrMocker> bundleMgrMocker = sptr<IBundleMgrMocker>::MakeSptr();
     EXPECT_CALL(*bundleMgrMocker, GetBundleInfoV9(_, _, _, _)).WillOnce(Return(1));
