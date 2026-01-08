@@ -86,7 +86,7 @@ void ScreenshotAniUtils::ConvertRect(ani_env* env, Media::Rect rect, ani_object 
     env->Object_SetFieldByName_Long(rectObj, Builder::BuildPropertyName("width").c_str(), rect.width);
     env->Object_SetFieldByName_Long(rectObj, Builder::BuildPropertyName("height").c_str(), rect.height);
 }
-
+ 
 ani_object ScreenshotAniUtils::CreateScreenshotPickInfo(ani_env* env, std::unique_ptr<Param>& param)
 {
     ani_class aniClass{};
@@ -117,7 +117,7 @@ ani_object ScreenshotAniUtils::CreateScreenshotPickInfo(ani_env* env, std::uniqu
         pickInfoObj, Builder::BuildPropertyName("pixelMap").c_str(), static_cast<ani_ref>(nativePixelMap));
     return pickInfoObj;
 }
-
+ 
 ani_status ScreenshotAniUtils::GetAniString(ani_env* env, const std::string& str, ani_string* result)
 {
     return env->String_NewUTF8(str.c_str(), static_cast<ani_size>(str.size()), result);
