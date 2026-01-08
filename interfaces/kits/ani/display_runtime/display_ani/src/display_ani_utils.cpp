@@ -20,6 +20,7 @@
 #include "ani.h"
 #include "display.h"
 #include "display_ani.h"
+#include <ani_signature_builder.h>
 #include "display_info.h"
 #include "display_manager.h"
 #include "dm_common.h"
@@ -30,6 +31,7 @@
 namespace OHOS {
 namespace Rosen {
 
+using namespace arkts::ani_signature;
 static thread_local std::map<DisplayId, std::shared_ptr<DisplayAni>> g_AniDisplayMap;
 std::recursive_mutex g_mutex;
 
