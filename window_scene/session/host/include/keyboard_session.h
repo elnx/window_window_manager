@@ -67,7 +67,8 @@ public:
     SessionGravity GetKeyboardGravity() const override;
     void OpenKeyboardSyncTransaction() override;
     void CloseKeyboardSyncTransaction(const WSRect& keyboardPanelRect, bool isKeyboardShow,
-        const WindowAnimationInfo& animationInfo) override;
+        const WindowAnimationInfo& animationInfo, const LuoShuStateInfoData& luoShuStateInfoData) override;
+    void LuoShuStateChange(const LuoShuStateInfoData& luoShuStateInfoData) override;
     bool IsVisibleForeground() const override;
     bool IsVisibleNotBackground() const override;
     uint32_t GetCallingSessionId() override;
@@ -118,7 +119,9 @@ private:
     bool isNeedProcessKeyboardOccupiedAreaInfo(
         const KeyboardLayoutParams& lastParams, const KeyboardLayoutParams& params);
     void CalculateOccupiedAreaAfterUIRefresh() override;
-    WSRect CalculateScaledRect(WSRect sessionRect, float scaleX, float scaleY);
+    WSRect CalculateCenterScaledRect(WSRect sessionRect, float scaleX, float scaleY);
+    WSRect CalculateLeftTopScaledRect(WSRect sessionRect, float scaleX, float scaleY);
+    WSRect CalculateSafeRectForLuoShu(WSRect callingSessionRect, const WSRect& keyboardPanelRect);
     WMError HandleActionUpdateKeyboardTouchHotArea(const sptr<WindowSessionProperty>& property,
         WSPropertyChangeAction action) override;
     
