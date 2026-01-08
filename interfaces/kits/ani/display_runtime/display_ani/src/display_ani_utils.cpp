@@ -713,13 +713,16 @@ DmErrorCode DisplayAniUtils::SetRelativePostionObj(
         TLOGE(WmsLogTag::DMS, "[ANI] Create position object failed");
         return DmErrorCode::DM_ERROR_ILLEGAL_PARAM;
     }
-    if (ANI_OK != env->Object_SetFieldByName_Long(PositionObj, Builder::BuildPropertyName("x").c_str(), relativePosition.position.x)) {
+    if (ANI_OK != env->Object_SetFieldByName_Long(
+        PositionObj, Builder::BuildPropertyName("x").c_str(), relativePosition.position.x)) {
         return DmErrorCode::DM_ERROR_ILLEGAL_PARAM;
     }
-    if (ANI_OK != env->Object_SetFieldByName_Long(PositionObj, Builder::BuildPropertyName("y").c_str(), relativePosition.position.y)) {
+    if (ANI_OK != env->Object_SetFieldByName_Long(
+        PositionObj, Builder::BuildPropertyName("y").c_str(), relativePosition.position.y)) {
         return DmErrorCode::DM_ERROR_ILLEGAL_PARAM;
     }
-    if (ANI_OK != env->Object_SetFieldByName_Ref(relativePositionObj, Builder::BuildPropertyName("position").c_str(), PositionObj)) {
+    if (ANI_OK != env->Object_SetFieldByName_Ref(
+        relativePositionObj, Builder::BuildPropertyName("position").c_str(), PositionObj)) {
         return DmErrorCode::DM_ERROR_ILLEGAL_PARAM;
     }
     if (ANI_OK != env->Object_SetFieldByName_Long(
