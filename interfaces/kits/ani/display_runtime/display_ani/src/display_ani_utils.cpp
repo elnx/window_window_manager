@@ -127,7 +127,7 @@ void DisplayAniUtils::ConvertDisplayPhysicalResolution(std::vector<DisplayPhysic
         env->Object_SetFieldByName_Long(static_cast<ani_object>(obj),
             Builder::BuildPropertyName("physicalWidth").c_str(), displayPhysicalArray[i].physicalWidth_);
         env->Object_SetFieldByName_Long(static_cast<ani_object>(obj),
-            Builder::BuildPropertyName("physicialHeight").c_str(), displayPhysicalArray[i].physicalHeight_);
+            Builder::BuildPropertyName("physicalHeight").c_str(), displayPhysicalArray[i].physicalHeight_);
     }
 }
 
@@ -676,8 +676,7 @@ DmErrorCode DisplayAniUtils::SetPositionObj(ani_env* env, Position& globalPositi
 }
 
 DmErrorCode DisplayAniUtils::GetRelativePostionFromAni(ani_env* env,
-                                                       RelativePosition& relativePosition,
-                                                       ani_object relativePositionObj)
+    RelativePosition& relativePosition, ani_object relativePositionObj)
 {
     ani_ref positionObj;
     ani_long displayId;
