@@ -127,7 +127,7 @@ void DisplayAniUtils::ConvertDisplayPhysicalResolution(std::vector<DisplayPhysic
         env->Object_SetFieldByName_Long(static_cast<ani_object>(obj),
             Builder::BuildPropertyName("physicalWidth").c_str(), displayPhysicalArray[i].physicalWidth_);
         env->Object_SetFieldByName_Long(static_cast<ani_object>(obj),
-        Builder::BuildPropertyName("physicialHeight").c_str(), displayPhysicalArray[i].physicalHeight_);
+            Builder::BuildPropertyName("physicialHeight").c_str(), displayPhysicalArray[i].physicalHeight_);
     }
 }
 
@@ -692,7 +692,7 @@ DmErrorCode DisplayAniUtils::GetRelativePostionFromAni(ani_env* env,
     }
     relativePosition.displayId = static_cast<DisplayId>(displayId);
     if (ANI_OK != env->Object_GetFieldByName_Ref(
-                      relativePositionObj, Builder::BuildPropertyName("position").c_str(), &positionObj)) {
+        relativePositionObj, Builder::BuildPropertyName("position").c_str(), &positionObj)) {
         TLOGE(WmsLogTag::DMS, "[ANI] get positionObj failed");
         return DmErrorCode::DM_ERROR_ILLEGAL_PARAM;
     }
@@ -742,13 +742,13 @@ void DisplayAniUtils::SetFoldCreaseRegion(ani_env* env, FoldCreaseRegion& region
         return;
     }
     if (ANI_OK != env->Object_SetFieldByName_Long(
-                      foldCreaseRegionObj, Builder::BuildPropertyName("diaplayId").c_str(), (ani_long)displayId)) {
+        foldCreaseRegionObj, Builder::BuildPropertyName("diaplayId").c_str(), (ani_long)displayId)) {
         TLOGE(WmsLogTag::DMS, "[ANI] set displayId field fail");
         return;
     }
     ani_ref creaseRectsObj{};
     if (ANI_OK != env->Object_GetFieldByName_Ref(
-                      foldCreaseRegionObj, Builder::BuildPropertyName("creaseRects").c_str(), &creaseRectsObj)) {
+        foldCreaseRegionObj, Builder::BuildPropertyName("creaseRects").c_str(), &creaseRectsObj)) {
         TLOGE(WmsLogTag::DMS, "[ANI] get ani_array len fail");
     }
     ani_int length;
@@ -759,7 +759,7 @@ void DisplayAniUtils::SetFoldCreaseRegion(ani_env* env, FoldCreaseRegion& region
     for (int i = 0; i < std::min(int(length), static_cast<int>(rects.size())); i++) {
         ani_ref currentCrease;
         if (ANI_OK != env->Object_CallMethodByName_Ref(
-                          static_cast<ani_object>(creaseRectsObj), "$_get", "i:Y", &currentCrease, (ani_int)i)) {
+            static_cast<ani_object>(creaseRectsObj), "$_get", "i:Y", &currentCrease, (ani_int)i)) {
             TLOGE(WmsLogTag::DMS, "[ANI] get ani_array index %{public}u fail", (ani_int)i);
         }
         TLOGI(WmsLogTag::DMS, "current i: %{public}d", i);
