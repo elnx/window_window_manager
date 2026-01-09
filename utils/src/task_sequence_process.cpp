@@ -17,12 +17,30 @@
 #include "window_manager_hilog.h"
 
 namespace OHOS::Rosen {
+constexpr uint64_t INVALID_TASK_SN = UINT64_MAX;
+constexpr uint32_t INVALID_QUEUE_SIZE = 0;
+constexpr uint32_t INVALID_QUEUE_NUMBER = 0;
+constexpr uint32_t DEFAULT_QUEUE_ID = 0;
+constexpr uint64_t DEFAULT_TASK_SN = 0;
+constexpr uint32_t DEFAULT_QUEUE_SIZE = 1;
+constexpr uint32_t DEFAULT_QUEUE_NUMBER = 1;
+
 TaskSequenceProcess::TaskSequenceProcess(uint32_t maxQueueSize, uint64_t maxTimeInterval, std::string timerName)
     : maxQueueSize_(maxQueueSize), maxTimeInterval_(maxTimeInterval), timerName_(timerName)
 {
-    if (maxQueueSize_ <= 0) {
-        maxQueueSize_ = 1;
+    maxQueueSize_ = std::max(DEFAULT_QUEUE_SIZE, maxQueueSize);
+    if (!CreateSysTimer()) {
+        TLOGE(WmsLogTag::DMS, "TaskSequenceProcess created fail, maxQueueSize: %{public}u", maxQueueSize_);
     }
+}
+
+TaskSequenceProcess::TaskSequenceProcess(uint32_t maxQueueSize, uint32_t maxQueueNumber, uint64_t maxTimeInterval,
+    std::string timerName)
+    : maxQueueSize_(maxQueueSize), maxQueueNumber_(maxQueueNumber),maxTimeInterval_(maxTimeInterval)
+    , timerName_(timerName)
+{
+    maxQueueSize_ = std::max(DEFAULT_QUEUE_SIZE, maxQueueSize);
+    maxQueueNumber_ = std::max(DEFAULT_QUEUE_NUMBER, maxQueueNumber);
     if (!CreateSysTimer()) {
         TLOGE(WmsLogTag::DMS, "TaskSequenceProcess created fail, maxQueueSize: %{public}u", maxQueueSize_);
     }
@@ -32,38 +50,70 @@ TaskSequenceProcess::~TaskSequenceProcess()
 {
     DestroySysTimer();
 };
-
+bool TaskSequenceProcess::FindMinSnTaskQueueId(uint64_t& minSnTaskQueueId)
+{
+    if (taskQueueMap_.empty()) {
+        return false;
+    }
+    auto pair = taskQueueMap_.begin();
+    minSnTaskQueueId = pair.first;
+    uint64_t minSn = INVALID_TASK_SN;
+    for (auto it = taskQueueMap_.begin(); it != taskQueueMap_.end(); ++it) {
+        if (it.second.empty()) {
+            continue;
+        }
+        uint64_t currentSn = it->second.front().sn;
+        if (currentSn < minSn) {
+            minSn = currentSn;
+            minSnTaskQueueId = it->first;
+        }
+    }
+    return minSn == INVALID_TASK_SN? false: true;
+}
 std::function<void()> TaskSequenceProcess::PopFromQueue()
 {
-    std::lock_guard<std::mutex> lock(queueMutex_);
-    if (taskQueue_.empty() || taskRunningFlag_.load()) {
+    std::lock_guard<std::mutex> lock(taskQueueMapMutex_);
+    uint64_t queueId = DEFAULT_QUEUE_ID;
+    if (!FindMinSnTaskQueueId(queueId)) {
+        TLOGE(WmsLogTag::DMS, "TaskSequenceProcess is empty");
+        return nullptr;
+    }
+    if (taskRunningFlag_.load()) {
         TLOGI(WmsLogTag::DMS, "TaskSequenceProcess do not pop");
         return nullptr;
     }
-    std::function<void()> task = taskQueue_.front();
+    std::function<void()> task = taskQueueMap_[queueId].front().task;
     taskRunningFlag_.store(true);
     if (!StartSysTimer()) {
         taskRunningFlag_.store(false);
         TLOGE(WmsLogTag::DMS, "TaskSequenceProcess do not StartSysTimer succ");
     }
-    taskQueue_.pop();
+    taskQueueMap_[queueId].pop();
     return task;
 }
 
-void TaskSequenceProcess::PushToQueue(const std::function<void()>& task)
+void TaskSequenceProcess::PushToQueue(uint64_t id, const TaskInfo& taskInfo)
 {
-    std::lock_guard<std::mutex> lock(queueMutex_);
-    if (taskQueue_.size() >= maxQueueSize_) {
-        taskQueue_.pop();
+    std::lock_guard<std::mutex> lock(taskQueueMapMutex_);
+    if (taskQueueMap_.size() >= maxQueueNumber_) {
+        for(auto it = taskQueueMap_.begin(); it != taskQueueMap_.end();) {
+            it = it->second.empty()? taskQueueMap_.earse(it): ++it;
+        }
     }
-    taskQueue_.push(task);
+    if (taskQueueMap_.find(id) == taskQueueMap_.end() && taskQueueMap_.size() >= maxQueueNumber_ ) {
+        TLOGW(WmsLogTag::DMS, "Task Push fail, maxQueueNumber: %{public}u", maxQueueNumber_);
+    }
+    if (taskQueueMap_[id].size() >= maxQueueSize_) {
+        taskQueueMap_.pop();
+    }
+    taskQueueMap_[id].push(TaskInfo);
 }
 
 void TaskSequenceProcess::ExecTask()
 {
     std::function<void()> task = PopFromQueue();
     if (!task) {
-        TLOGD(WmsLogTag::DMS, "TaskSequenceProcess do not execute");
+        TLOGE(WmsLogTag::DMS, "TaskSequenceProcess do not execute");
         return;
     }
     task();
@@ -71,7 +121,15 @@ void TaskSequenceProcess::ExecTask()
 
 void TaskSequenceProcess::AddTask(const std::function<void()>& task)
 {
-    PushToQueue(task);
+    PushToQueue(DEFAULT_QUEUE_ID, {DEFAULT_TASK_SN, task});
+    ExecTask();
+}
+
+void TaskSequenceProcess::AddTask(uint64_t id ,const std::function<void()>& task)
+{
+    uint64_t currentSn = sn_.fetch_add(1);
+    currentSn = (currentSn + 1) % INVALID_TASK_SN;
+    PushToQueue(DEFAULT_QUEUE_ID, {DEFAULT_TASK_SN, task});
     ExecTask();
 }
 
