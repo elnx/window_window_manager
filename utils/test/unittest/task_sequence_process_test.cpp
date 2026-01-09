@@ -116,11 +116,11 @@ HWTEST_F(TaskSequenceProcessTest, ATC_AddTask02, TestSize.Level0)
 HWTEST_F(TaskSequenceProcessTest, ATC_PopFromQueue01, TestSize.Level0)
 {
     TaskSequenceProcess process = TaskSequenceProcess(3, 3, 1000, "test1");
-    g_errlog.clear();
+    g_errLog.clear();
     LOG_SetCallback(MyLogCallback);
     process.PopFromQueue();
     EXPECT_TRUE(g_errLog.find("TaskSequenceProcess is empty") != std::string::npos);
-    g_errlog.clear();
+    g_errLog.clear();
 }
 
 /**
@@ -131,13 +131,13 @@ HWTEST_F(TaskSequenceProcessTest, ATC_PopFromQueue01, TestSize.Level0)
 HWTEST_F(TaskSequenceProcessTest, ATC_PopFromQueue02, TestSize.Level0)
 {
     TaskSequenceProcess process = TaskSequenceProcess(3, 3, 1000, "test1");
-    g_errlog.clear();
+    g_errLog.clear();
     LOG_SetCallback(MyLogCallback);
     process.taskRunningFlag_.store(true);
     process.PushToQueue(3, {1, nullptr});
     process.PopFromQueue();
     EXPECT_TRUE(g_errLog.find("TaskSequenceProcess do not pop") != std::string::npos);
-    g_errlog.clear();
+    g_errLog.clear();
 }
 
 /**
@@ -148,14 +148,14 @@ HWTEST_F(TaskSequenceProcessTest, ATC_PopFromQueue02, TestSize.Level0)
 HWTEST_F(TaskSequenceProcessTest, ATC_PopFromQueue03, TestSize.Level0)
 {
     TaskSequenceProcess process = TaskSequenceProcess(3, 3, 1000, "test1");
-    g_errlog.clear();
+    g_errLog.clear();
     LOG_SetCallback(MyLogCallback);
     process.taskRunningFlag_.store(false);
     process.PushToQueue(3, {1, nullptr});
     process.taskTimerId_ = 0;
     process.PopFromQueue();
     EXPECT_TRUE(g_errLog.find("TaskSequenceProcess do not StartSysTimer succ") != std::string::npos);
-    g_errlog.clear();
+    g_errLog.clear();
 }
 
 /**
@@ -190,7 +190,7 @@ HWTEST_F(TaskSequenceProcessTest, ATC_FindMinSnTaskQueueId01, TestSize.Level0)
  */
 HWTEST_F(TaskSequenceProcessTest, ATC_PushToQueue01, TestSize.Level0)
 {
-    g_errlog.clear();
+    g_errLog.clear();
     LOG_SetCallback(MyLogCallback);
     TaskSequenceProcess process = TaskSequenceProcess(1, 1, 1000, "test1");
     process.PushToQueue(0, {0, nullptr});
@@ -198,7 +198,7 @@ HWTEST_F(TaskSequenceProcessTest, ATC_PushToQueue01, TestSize.Level0)
     EXPECT_TRUE(g_errLog.find("Task Push fail, maxQueueNumber:") != std::string::npos);
     process.pushToQueue(0, {1, nullptr});
 
-    g_errlog.clear();
+    g_errLog.clear();
 }
 
 /**
@@ -208,13 +208,13 @@ HWTEST_F(TaskSequenceProcessTest, ATC_PushToQueue01, TestSize.Level0)
  */
 HWTEST_F(TaskSequenceProcessTest, ATC_ExecTask01, TestSize.Level0)
 {
-    g_errlog.clear();
+    g_errLog.clear();
     LOG_SetCallback(MyLogCallback);
     TaskSequenceProcess process = TaskSequenceProcess(1, 1, 1000, "test1");
     process.PushToQueue(0, {0, nullptr});
     process.ExecTask();
     EXPECT_TRUE(g_errLog.find("TaskSequenceProcess do not execute") != std::string::npos);
-    g_errlog.clear();
+    g_errLog.clear();
 }
 
 /**
@@ -241,13 +241,13 @@ HWTEST_F(TaskSequenceProcessTest, ATC_FinishTask01, TestSize.Level0)
  */
 HWTEST_F(TaskSequenceProcessTest, ATC_CreateSysTimer01, TestSize.Level0)
 {
-    g_errlog.clear();
+    g_errLog.clear();
     LOG_SetCallback(MyLogCallback);
     TaskSequenceProcess process = TaskSequenceProcess(1, 1, 1000, "test1");
     process.CreateSysTimer();
 
     EXPECT_TRUE(g_errLog.find("TaskTimerId is not zero") != std::string::npos);
-    g_errlog.clear();
+    g_errLog.clear();
 }
 
 /**
@@ -257,14 +257,14 @@ HWTEST_F(TaskSequenceProcessTest, ATC_CreateSysTimer01, TestSize.Level0)
  */
 HWTEST_F(TaskSequenceProcessTest, ATC_StartSysTimer01, TestSize.Level0)
 {
-    g_errlog.clear();
+    g_errLog.clear();
     LOG_SetCallback(MyLogCallback);
     TaskSequenceProcess process = TaskSequenceProcess(1, 1, 1000, "test1");
     auto id = process.taskTimerid_;
     process.taskTimerid_ = 0;
     process.StartSysTimer();
     EXPECT_TRUE(g_errLog.find("TaskTimerId is zero") != std::string::npos);
-    g_errlog.clear();
+    g_errLog.clear();
 
     process.taskTimerid_ = id;
     process.StartSysTimer();
@@ -277,14 +277,14 @@ HWTEST_F(TaskSequenceProcessTest, ATC_StartSysTimer01, TestSize.Level0)
  */
 HWTEST_F(TaskSequenceProcessTest, ATC_StopSysTimer01, TestSize.Level0)
 {
-    g_errlog.clear();
+    g_errLog.clear();
     LOG_SetCallback(MyLogCallback);
     TaskSequenceProcess process = TaskSequenceProcess(1, 1, 1000, "test1");
     auto id = process.taskTimerid_;
     process.taskTimerid_ = 0;
     process.StopSysTimer();
     EXPECT_TRUE(g_errLog.find("TaskSequenceProcess TaskTimerId is zero") != std::string::npos);
-    g_errlog.clear();
+    g_errLog.clear();
 
     process.taskTimerid_ = id;
     process.StopSysTimer();
