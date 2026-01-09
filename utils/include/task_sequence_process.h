@@ -23,18 +23,18 @@
 namespace OHOS::Rosen {
 struct TaskInfo {
     uint64_t sn{0};
-    std::function<void()> task;
-    TaskInfo(uint64_t sn, const std::function<void()>& task): sn(sn), task(task);
+    std::function<void()> task{nullptr};
+    TaskInfo(uint64_t sn, const std::function<void()>& task): sn(sn), task(task) {}
 };
 
 class TaskSequenceProcess {
 public:
     explicit TaskSequenceProcess(uint32_t maxQueueSize, uint64_t maxTimeInterval, std::string timerName);
     explicit TaskSequenceProcess(uint32_t maxQueueSize, uint32_t maxQueueNumber, uint64_t maxTimeInterval,
-        std::string timerName)
+        std::string timerName);
     ~TaskSequenceProcess();
     void AddTask(const std::function<void()>& task);
-    void AddTask(uint64_t id, std::function<void()>& task);
+    void AddTask(uint64_t id, const std::function<void()>& task);
     void FinishTask();
 
 private:
@@ -51,7 +51,7 @@ private:
     uint64_t maxTimeInterval_ {1000};
     uint64_t taskTimerId_ {0};
     std::string timerName_;
-    std::map<uint64_t id, std::queue<TaskInfo>> taskQueueMap_;
+    std::map<uint64_t, std::queue<TaskInfo>> taskQueueMap_;
     std::mutex taskQueueMapMutex_;
     std::mutex timerMutex_;
     std::atomic<bool> taskRunningFlag_ {false};
