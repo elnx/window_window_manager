@@ -7188,6 +7188,7 @@ WSError SceneSession::NotifySessionExceptionInner(const sptr<AAFwk::SessionInfo>
             return WSError::WS_ERROR_INVALID_PARAM;
         }
         session->isTerminating_ = true;
+        session->isDropping_ = exceptionInfo.needRemoveSession;
         SessionInfo info;
         info.abilityName_ = abilitySessionInfo->want.GetElement().GetAbilityName();
         info.bundleName_ = abilitySessionInfo->want.GetElement().GetBundleName();
