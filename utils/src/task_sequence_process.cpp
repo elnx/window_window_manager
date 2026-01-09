@@ -50,6 +50,7 @@ TaskSequenceProcess::~TaskSequenceProcess()
 {
     DestroySysTimer();
 };
+
 bool TaskSequenceProcess::FindMinSnTaskQueueId(uint64_t& minSnTaskQueueId)
 {
     if (taskQueueMap_.empty()) {
@@ -68,7 +69,7 @@ bool TaskSequenceProcess::FindMinSnTaskQueueId(uint64_t& minSnTaskQueueId)
             minSnTaskQueueId = it->first;
         }
     }
-    return minSn == INVALID_TASK_SN? false: true;
+    return minSn == INVALID_TASK_SN ? false : true;
 }
 std::function<void()> TaskSequenceProcess::PopFromQueue()
 {
@@ -100,7 +101,7 @@ void TaskSequenceProcess::PushToQueue(uint64_t id, const TaskInfo& taskInfo)
             it = it->second.empty()? taskQueueMap_.earse(it): ++it;
         }
     }
-    if (taskQueueMap_.find(id) == taskQueueMap_.end()&& taskQueueMap_.size() >= maxQueueNumber_ ) {
+    if (taskQueueMap_.find(id) == taskQueueMap_.end() && taskQueueMap_.size() >= maxQueueNumber_) {
         TLOGW(WmsLogTag::DMS, "Task Push fail, maxQueueNumber: %{public}u", maxQueueNumber_);
     }
     if (taskQueueMap_[id].size() >= maxQueueSize_) {
