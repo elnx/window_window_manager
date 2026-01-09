@@ -57,7 +57,7 @@ bool TaskSequenceProcess::FindMinSnTaskQueueId(uint64_t& minSnTaskQueueId)
         return false;
     }
     auto pair = taskQueueMap_.begin();
-    minSnTaskQueueId = pair.first;
+    minSnTaskQueueId = pair->first;
     uint64_t minSn = INVALID_TASK_SN;
     for (auto it = taskQueueMap_.begin(); it != taskQueueMap_.end(); ++it) {
         if (it.second.empty()) {
@@ -98,16 +98,16 @@ void TaskSequenceProcess::PushToQueue(uint64_t id, const TaskInfo& taskInfo)
     std::lock_guard<std::mutex> lock(taskQueueMapMutex_);
     if (taskQueueMap_.size() >= maxQueueNumber_) {
         for (auto it = taskQueueMap_.begin(); it != taskQueueMap_.end();) {
-            it = it->second.empty()? taskQueueMap_.earse(it): ++it;
+            it = it->second.empty() ? taskQueueMap_.erase(it) : ++it;
         }
     }
     if (taskQueueMap_.find(id) == taskQueueMap_.end() && taskQueueMap_.size() >= maxQueueNumber_) {
         TLOGW(WmsLogTag::DMS, "Task Push fail, maxQueueNumber: %{public}u", maxQueueNumber_);
     }
     if (taskQueueMap_[id].size() >= maxQueueSize_) {
-        taskQueueMap_.pop();
+        taskQueueMap_[id].pop();
     }
-    taskQueueMap_[id].push(TaskInfo);
+    taskQueueMap_[id].push(taskInfo);
 }
 
 void TaskSequenceProcess::ExecTask()
