@@ -60,7 +60,7 @@ bool TaskSequenceProcess::FindMinSnTaskQueueId(uint64_t& minSnTaskQueueId)
     minSnTaskQueueId = pair->first;
     uint64_t minSn = INVALID_TASK_SN;
     for (auto it = taskQueueMap_.begin(); it != taskQueueMap_.end(); ++it) {
-        if (it.second.empty()) {
+        if (it->second.empty()) {
             continue;
         }
         uint64_t currentSn = it->second.front().sn;
