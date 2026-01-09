@@ -538,13 +538,24 @@ WSError SceneSession::Background(bool isFromClient, const std::string& identityT
 WSError SceneSession::NotifyFrameLayoutFinishFromApp(bool notifyListener, const WSRect& rect)
 {
     TLOGI(WmsLogTag::WMS_PATTERN, "%{public}d, %{public}s", notifyListener, rect.ToString().c_str());
-    PostTask([weakThis = wptr(this), notifyListener, rect, where = __func__] {
+    bool isSaCalling = SessionPermission::IsSACalling();
+    PostTask([weakThis = wptr(this), notifyListener, rect, where = __func__, isSaCalling] {
         auto session = weakThis.promote();
         if (!session) {
             TLOGNE(WmsLogTag::WMS_MULTI_WINDOW, "%{public}s session is null", where);
             return WSError::WS_ERROR_DESTROYED_OBJECT;
         }
-        session->layoutRect_ = rect;
+        const bool isAncoSupportNotifyFrameLayoutFinish = system::GetBoolParameter("prop_to_param.support.notifyFrameLayoutFinish", false);
+        if (session->IsAnco() && isAncoSupportNotifyFrameLayoutFinish) {
+            if (!isSaCalling) {
+                TLOGND(WmsLogTag::WMS_MULTI_WINDOW, "not sa invoke, set rect and return.");
+                session->layoutRect_ = rect;
+                return WSError::WS_DO_NOTHING;
+            }
+        } else {
+            TLOGND(WmsLogTag::WMS_MULTI_WINDOW, "set rect and notifyListener.");
+            session->layoutRect_ = rect;
+        }
         session->NotifyLayoutFinished();
         if (notifyListener && session->frameLayoutFinishFunc_) {
             TLOGND(WmsLogTag::WMS_MULTI_WINDOW, "%{public}s id: %{public}d", where, session->GetPersistentId());
