@@ -2308,7 +2308,7 @@ void ScreenSessionManager::HandleRotationCorrectionExemption(sptr<DisplayInfo>& 
     {
         std::shared_lock<std::shared_mutex> lock(rotationCorrectionExemptionMutex_);
         if (rotationCorrectionExemptionList_.empty()) {
-            TLOGNFI(WmsLogTag::DMS, "rotationCorrectionExemptionList empty, return");
+            TLOGNFD(WmsLogTag::DMS, "rotationCorrectionExemptionList empty, return");
             return;
         }
         rotationCorrectionExemptionList = rotationCorrectionExemptionList_;
