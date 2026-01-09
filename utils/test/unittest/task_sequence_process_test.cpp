@@ -194,9 +194,9 @@ HWTEST_F(TaskSequenceProcessTest, ATC_PushToQueue01, TestSize.Level0)
     LOG_SetCallback(MyLogCallback);
     TaskSequenceProcess process = TaskSequenceProcess(1, 1, 1000, "test1");
     process.PushToQueue(0, {0, nullptr});
-    process.pushToQueue(1, {0, nullptr});
+    process.PushToQueue(1, {0, nullptr});
     EXPECT_TRUE(g_errLog.find("Task Push fail, maxQueueNumber:") != std::string::npos);
-    process.pushToQueue(0, {1, nullptr});
+    process.PushToQueue(0, {1, nullptr});
 
     g_errLog.clear();
 }
@@ -229,7 +229,7 @@ HWTEST_F(TaskSequenceProcessTest, ATC_FinishTask01, TestSize.Level0)
     std::function<void()> task = [&taskCallback]() {
         taskCallback =true;
     };
-    process1.PushToQueue(0, {0, task});
+    process.PushToQueue(0, {0, task});
     process.FinishTask();
     EXPECT_TRUE(taskCallback);
 }
@@ -260,13 +260,13 @@ HWTEST_F(TaskSequenceProcessTest, ATC_StartSysTimer01, TestSize.Level0)
     g_errLog.clear();
     LOG_SetCallback(MyLogCallback);
     TaskSequenceProcess process = TaskSequenceProcess(1, 1, 1000, "test1");
-    auto id = process.taskTimerid_;
-    process.taskTimerid_ = 0;
+    auto id = process.taskTimerId_;
+    process.taskTimerId_ = 0;
     process.StartSysTimer();
     EXPECT_TRUE(g_errLog.find("TaskTimerId is zero") != std::string::npos);
     g_errLog.clear();
 
-    process.taskTimerid_ = id;
+    process.taskTimerId_ = id;
     process.StartSysTimer();
 }
 
@@ -280,13 +280,13 @@ HWTEST_F(TaskSequenceProcessTest, ATC_StopSysTimer01, TestSize.Level0)
     g_errLog.clear();
     LOG_SetCallback(MyLogCallback);
     TaskSequenceProcess process = TaskSequenceProcess(1, 1, 1000, "test1");
-    auto id = process.taskTimerid_;
-    process.taskTimerid_ = 0;
+    auto id = process.taskTimerId_;
+    process.taskTimerId_ = 0;
     process.StopSysTimer();
     EXPECT_TRUE(g_errLog.find("TaskSequenceProcess TaskTimerId is zero") != std::string::npos);
     g_errLog.clear();
 
-    process.taskTimerid_ = id;
+    process.taskTimerId_ = id;
     process.StopSysTimer();
 }
 } // namespace
