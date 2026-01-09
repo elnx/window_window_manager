@@ -2115,6 +2115,21 @@ void Session::ClearLifeCycleTask()
     lifeCycleTaskQueue_.clear();
 }
 
+std::vector<sptr<SessionLifeCycleTask>> Session::GetLifeCycleTasks(LifeCycleTaskType taskType)
+{
+    std::vector<sptr<SessionLifeCycleTask>> targetTaskList;
+    std::lock_guard<std::mutex> lock(lifeCycleTaskQueueMutex_);
+    if (lifeCycleTaskQueue_.empty()) {
+        return targetTaskList;
+    }
+    for (const auto& lifeCycleTask : lifeCycleTaskQueue_) {
+        if (lifeCycleTask->type == taskType) {
+            targetTaskList.push_back(lifeCycleTask);
+        }
+    }
+    return targetTaskList;
+}
+
 void Session::PostLifeCycleTask(Task&& task, const std::string& name, const LifeCycleTaskType& taskType)
 {
     sptr<SessionLifeCycleTask> frontLifeCycleTask = nullptr;

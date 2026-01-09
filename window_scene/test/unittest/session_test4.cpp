@@ -1446,6 +1446,29 @@ HWTEST_F(WindowSessionTest4, SetLifeCycleTaskRunning, TestSize.Level1)
 }
 
 /**
+ * @tc.name: GetLifeCycleTasks
+ * @tc.desc: check func GetLifeCycleTasks
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest4, GetLifeCycleTasks, TestSize.Level1)
+{
+    ASSERT_NE(session_, nullptr);
+    session_->ClearLifeCycleTask();
+    auto ret = session_->GetLifeCycleTasks(LifeCycleTaskType::START);
+    EXPECT_EQ(ret.size(), 0);
+
+    auto task1 = [](){};
+    session_->PostLifeCycleTask(task1, "task1", LifeCycleTaskType::START);
+    ret = session_->GetLifeCycleTasks(LifeCycleTaskType::START);
+    EXPECT_EQ(ret.size(), 1);
+
+    auto task2 = [](){};
+    session_->PostLifeCycleTask(task1, "task2", LifeCycleTaskType::STOP);
+    ret = session_->GetLifeCycleTasks(LifeCycleTaskType::START);
+    EXPECT_EQ(ret.size(), 1);
+}
+
+/**
  * @tc.name: SetHidingStartingWindow
  * @tc.desc: check func SetHidingStartingWindow
  * @tc.type: FUNC

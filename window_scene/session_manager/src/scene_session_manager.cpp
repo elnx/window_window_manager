@@ -3069,14 +3069,16 @@ void SceneSessionManager::UpdateAbilityHookState(sptr<SceneSession>& sceneSessio
 }
 
 sptr<SceneSession> SceneSessionManager::RequestSceneSession(const SessionInfo& sessionInfo,
-    sptr<WindowSessionProperty> property)
+    sptr<WindowSessionProperty> property, bool isNewSession)
 {
-    auto task = [this, sessionInfo, property, where = __func__] {
-        if (auto session = GetSceneSessionBySessionInfo(sessionInfo)) {
-            UpdateSessionDisplayIdBySessionInfo(session, sessionInfo);
-            NotifySessionUpdate(sessionInfo, ActionType::SINGLE_START);
-            UpdateAbilityHookState(session, sessionInfo.isAbilityHook_);
-            return session;
+    auto task = [this, sessionInfo, property, isNewSession, where = __func__] {
+        if (!isNewSession) {
+            if (auto session = GetSceneSessionBySessionInfo(sessionInfo)) {
+                UpdateSessionDisplayIdBySessionInfo(session, sessionInfo);
+                NotifySessionUpdate(sessionInfo, ActionType::SINGLE_START);
+                UpdateAbilityHookState(session, sessionInfo.isAbilityHook_);
+                return session;
+            }
         }
         TLOGNI(WmsLogTag::WMS_LIFE, "%{public}s: appName: [%{public}s %{public}s %{public}s] "
             "appIndex %{public}d, type %{public}u system %{public}u, isPersistentRecover %{public}u",
@@ -4220,11 +4222,29 @@ void SceneSessionManager::ResetWantInfo(const sptr<SceneSession>& sceneSession)
     }
 }
 
+void SceneSessionManager::MoveStartLifeCycleTask(const sptr<SceneSession>& sceneSession)
+{
+    if (sceneSession->isDropping_) {
+        auto startTaskLists = sceneSession->GetLifeCycleTasks(LifeCycleTaskType::START);
+        if (!startTaskLists.empty()) {
+            TLOGI(WmsLogTag::LIFE, "id:%{public}d is dropping", sceneSession->GetPersistentId(), static_cast<int32_t>(startTaskLists.size()));
+            SessionInfo newSessionInfo = sceneSession->GetSessionInfo();
+            newSessionInfo.persistentId_ = INVALID_SESSION_ID;
+            sptr<SceneSession> newSession = RequestSceneSession(newSessionInfo, nullptr, true);
+            for (const auto& lifeCycleTask : startTaskLists) {
+                newSession->PostLifeCycleTask(std::move(lifeCycleTask->task), lifeCycleTask->name, LifeCycleTask::START);
+            }
+        }
+        sceneSession->isDropping_ = false;
+    }
+}
+
 WSError SceneSessionManager::RequestSceneSessionDestructionInner(sptr<SceneSession>& sceneSession,
     sptr<AAFwk::SessionInfo> sceneSessionInfo, const bool needRemoveSession, const bool isForceClean,
     bool isUserRequestedExit, LifeCycleChangeReason reason)
 {
     auto persistentId = sceneSession->GetPersistentId();
+
     TLOGI(WmsLogTag::WMS_MAIN, "[id: %{public}d] Begin CloseUIAbility, system: %{public}d",
         persistentId, sceneSession->GetSessionInfo().isSystem_);
     if (isForceClean) {
