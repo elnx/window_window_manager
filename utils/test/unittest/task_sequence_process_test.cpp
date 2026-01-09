@@ -147,7 +147,7 @@ HWTEST_F(TaskSequenceProcessTest, ATC_PopFromQueue02, TestSize.Level0)
  */
 HWTEST_F(TaskSequenceProcessTest, ATC_PopFromQueue03, TestSize.Level0)
 {
-    TaskSequenceProcess process = TaskSequenceProcess(3, 3,1000, "test1");
+    TaskSequenceProcess process = TaskSequenceProcess(3, 3, 1000, "test1");
     g_errlog.clear();
     LOG_SetCallback(MyLogCallback);
     process.taskRunningFlag_.store(false);
