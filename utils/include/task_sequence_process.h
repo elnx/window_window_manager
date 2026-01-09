@@ -21,6 +21,7 @@
 #include "window_system_timer.h"
 
 namespace OHOS::Rosen {
+
 struct TaskInfo {
     uint64_t sn{0};
     std::function<void()> task{nullptr};
@@ -40,7 +41,7 @@ public:
 private:
     bool FindMinSnTaskQueueId(uint64_t& minSnTaskQueueId);
     std::function<void()> PopFromQueue();
-    void PushToQueue(uint64_t sn, const TaskInfo& taskinfo);
+    void PushToQueue(uint64_t sn, const TaskInfo& taskInfo);
     void ExecTask();
     bool CreateSysTimer();
     void DestroySysTimer();

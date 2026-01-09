@@ -20,7 +20,7 @@ namespace OHOS::Rosen {
 constexpr uint64_t INVALID_TASK_SN = UINT64_MAX;
 constexpr uint32_t INVALID_QUEUE_SIZE = 0;
 constexpr uint32_t INVALID_QUEUE_NUMBER = 0;
-constexpr uint32_t DEFAULT_QUEUE_ID = 0;
+constexpr uint64_t DEFAULT_QUEUE_ID = 0;
 constexpr uint64_t DEFAULT_TASK_SN = 0;
 constexpr uint32_t DEFAULT_QUEUE_SIZE = 1;
 constexpr uint32_t DEFAULT_QUEUE_NUMBER = 1;
@@ -71,6 +71,7 @@ bool TaskSequenceProcess::FindMinSnTaskQueueId(uint64_t& minSnTaskQueueId)
     }
     return minSn == INVALID_TASK_SN ? false : true;
 }
+
 std::function<void()> TaskSequenceProcess::PopFromQueue()
 {
     std::lock_guard<std::mutex> lock(taskQueueMapMutex_);
@@ -102,7 +103,8 @@ void TaskSequenceProcess::PushToQueue(uint64_t id, const TaskInfo& taskInfo)
         }
     }
     if (taskQueueMap_.find(id) == taskQueueMap_.end() && taskQueueMap_.size() >= maxQueueNumber_) {
-        TLOGW(WmsLogTag::DMS, "Task Push fail, maxQueueNumber: %{public}u", maxQueueNumber_);
+        TLOGW(WmsLogTag::DMS, "Task push fail, maxQueueNumber: %{public}u", maxQueueNumber_);
+        return;
     }
     if (taskQueueMap_[id].size() >= maxQueueSize_) {
         taskQueueMap_[id].pop();
