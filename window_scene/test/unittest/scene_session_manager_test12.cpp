@@ -2059,6 +2059,25 @@ HWTEST_F(SceneSessionManagerTest12, GetHookedSessionByModuleName, Function | Sma
  * @tc.desc: test function : RequestSceneSession
  * @tc.type: FUNC
  */
+HWTEST_F(SceneSessionManagerTest12, RequestSceneSessionNewSession, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    info.bundleName_ = "testBundleName1";
+    info.moduleName_ = "testModuleName1";
+    info.abilityName_ = "testAbilityName1";
+    sptr<SceneSessionMocker> sceneSession = sptr<SceneSessionMocker>::MakeSptr(info, nullptr);
+    ASSERT_NE(sceneSession, nullptr);
+
+    auto result = ssm_->RequestSceneSession(info, nullptr, true);
+    ASSERT_NE(result, nullptr);
+    EXPECT_EQ(result->GetSessionInfo().moduleName_, info.moduleName_);
+}
+
+/**
+ * @tc.name: RequestSceneSession
+ * @tc.desc: test function : RequestSceneSession
+ * @tc.type: FUNC
+ */
 HWTEST_F(SceneSessionManagerTest12, RequestSceneSession, Function | SmallTest | Level2)
 {
     SessionInfo info;
