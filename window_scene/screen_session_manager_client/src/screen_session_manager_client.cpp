@@ -133,7 +133,6 @@ void ScreenSessionManagerClient::OnScreenConnectionChanged(SessionOption option,
     TLOGI(WmsLogTag::DMS,
         "sId: %{public}" PRIu64 " sEvent: %{public}d rsId: %{public}" PRIu64 " name: %{public}s iName: %{public}s",
         option.screenId_, static_cast<int>(screenEvent), option.rsId_, option.name_.c_str(), option.innerName_.c_str());
-    std::unique_lock<std::mutex> lock(screenEventMutex_);
     auto iter = connectedScreenSet_.find(option.screenId_);
     if (iter == connectedScreenSet_.end()) {
         if (screenEvent == ScreenEvent::DISCONNECTED) {
@@ -1150,6 +1149,7 @@ bool ScreenSessionManagerClient::HandleScreenDisconnection(SessionOption option)
 {
     auto screenSession = GetScreenSession(option.screenId_);
     if (!screenSession) {
+        screenSessionManager_->NotifyExtendScreenDestroyFinish();
         TLOGE(WmsLogTag::DMS, "screenSession is null");
         return false;
     }

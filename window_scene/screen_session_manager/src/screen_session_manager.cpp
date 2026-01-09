@@ -88,9 +88,17 @@
 #include "wm_common.h"
 #include "screen_sensor_mgr.h"
 #include "fold_screen_base_controller.h"
+#include "task_sequence_process.h"
 
 namespace OHOS::Rosen {
 namespace {
+constexpr uint32_t MAX_SCREEN_CONNECT_TASK_QUEUE_SIZE = 3;
+constexpr uint32_t MAX_SCREEN_CONNECT_TASK_GROUP_SIZE = 10;
+constexpr uint64_t MAX_TIME_INTERVAL_MS = 1500;
+constexpr int32_t SCREEN_CONNECT_TASK_STAGE_START = 1;
+constexpr int32_t SCREEN_CONNECT_TASK_STAGE_FINISH = 0;
+TaskSequenceProcess g_SCREEN_CONNECT_TASK_GROUP(MAX_SCREEN_CONNECT_TASK_QUEUE_SIZE, MAX_SCREEN_CONNECT_TASK_GROUP_SIZE
+    ,MAX_TIME_INTERVAL_MS, "g_SCREEN_CONNECT_TASK_GROUP");
 #if (defined(__aarch64__) || defined(__x86_64__))
 const std::string EXT_PLUGIN_SO_PATH = "/system/lib64/libdm_extension.z.so";
 #else
@@ -1116,8 +1124,29 @@ ScreenId ScreenSessionManager::GenerateSmsScreenId(ScreenId rsScreenId)
 
 void ScreenSessionManager::OnScreenChange(ScreenId screenId, ScreenEvent screenEvent, ScreenChangeReason reason)
 {
+    if (screenEvent == ScreenEvent::DISCONNECTED) {
+        auto screenSession = GetScreenSessionByRsId(screenId);
+        if ( screenSession != nullptr && screenSession->GetScreenCombination() == ScreenCombination::SCREEN_MIRROR) {
+            OnScreenChangeInner(screenId, screenEvent, reason);
+            return;
+        }
+    }
+    if (screenId == SCREEN_ID_DEFAULT) {
+        OnScreenChangeInner(screenId, screenEvent, reason);
+        return;
+    }
+    auto task = [=] {
+        screenConnectTaskStage_ = SCREEN_CONNECT_TASK_STAGE_START;
+        OnScreenChangeInner(screenId, screenEvent, reason);
+    };
+    g_SCREEN_CONNECT_TASK_GROUP.AddTask(task);
+}
+
+void ScreenSessionManager::OnScreenChangeInner(ScreenId screenId, ScreenEvent screenEvent, ScreenChangeReason reason)
+{
     if (reason == ScreenChangeReason::HWCDEAD && screenEvent == ScreenEvent::DISCONNECTED) {
         TLOGNFW(WmsLogTag::DMS, "composer dead, ignore");
+        g_SCREEN_CONNECT_TASK_GROUP.FinishTask();
         return;
     }
     if (reason == ScreenChangeReason::HWCDEAD && GetScreenSession(GenerateSmsScreenId(screenId))) {
@@ -1128,6 +1157,7 @@ void ScreenSessionManager::OnScreenChange(ScreenId screenId, ScreenEvent screenE
             TLOGNFW(WmsLogTag::DMS, "screenId: %{public}" PRIu64 " ScreenChangeReason: %{public}d",
                 screenId, static_cast<int>(reason));
         }
+        g_SCREEN_CONNECT_TASK_GROUP.FinishTask();
         return;
     }
     OnScreenChangeDefault(screenId, screenEvent, reason);
@@ -1145,12 +1175,14 @@ void ScreenSessionManager::OnScreenChangeDefault(ScreenId screenId, ScreenEvent 
     auto screenSession = GetOrCreateScreenSession(screenId);
     if (!screenSession) {
         TLOGNFE(WmsLogTag::DMS, "screenSession is nullptr");
+        g_SCREEN_CONNECT_TASK_GROUP.FinishTask();
         return;
     }
     if (g_isPcDevice) {
         auto physicalScreenSession = GetOrCreatePhysicalScreenSession(screenId);
         if (!physicalScreenSession) {
             TLOGNFE(WmsLogTag::DMS, "physicalScreenSession is nullptr");
+            g_SCREEN_CONNECT_TASK_GROUP.FinishTask();
             return;
         }
     }
@@ -1438,6 +1470,7 @@ bool ScreenSessionManager::RecoverRestoredMultiScreenMode(sptr<ScreenSession> sc
     }
     auto info = multiScreenInfoMap[serialNumber];
     if (info.outerOnly) {
+        screenConnectTaskStage_ ++;
         SetIsOuterOnlyMode(true);
         RecoverScreenActiveMode(info.secondaryScreenOption.screenId_);
         MultiScreenModeChange(SCREEN_ID_OUTER_ONLY, SCREEN_ID_OUTER_ONLY, "off");
@@ -1460,6 +1493,7 @@ bool ScreenSessionManager::RecoverRestoredMultiScreenMode(sptr<ScreenSession> sc
         RecoverScreenActiveMode(info.secondaryScreenOption.screenId_);
     }
     if (info.multiScreenMode == MultiScreenMode::SCREEN_MIRROR) {
+        screenConnectTaskStage_ ++;
         SetMultiScreenMode(info.mainScreenOption.screenId_, info.secondaryScreenOption.screenId_, info.multiScreenMode);
         TLOGNFW(WmsLogTag::DMS, "mirror, return befor OnScreenConnectionChanged");
         ReportHandleScreenEvent(ScreenEvent::CONNECTED, ScreenCombination::SCREEN_MIRROR);
@@ -13007,6 +13041,10 @@ sptr<ScreenSession> ScreenSessionManager::GetPhysicalScreenSession(ScreenId scre
 
 void ScreenSessionManager::NotifyExtendScreenCreateFinish()
 {
+    screenConnectTaskStage_ --;
+    if (screenConnectTaskStage_ == SCREEN_CONNECT_TASK_STAGE_FINISH) {
+        g_SCREEN_CONNECT_TASK_GROUP.FinishTask();
+    }
     if (!SessionPermission::IsSystemCalling()) {
         TLOGNFE(WmsLogTag::DMS, "permission denied!");
         return;
@@ -13103,6 +13141,10 @@ void ScreenSessionManager::NotifyCreatedScreen(sptr<ScreenSession> screenSession
 
 void ScreenSessionManager::NotifyExtendScreenDestroyFinish()
 {
+    screenConnectTaskStage_ --;
+    if (screenConnectTaskStage_ == SCREEN_CONNECT_TASK_STAGE_FINISH) {
+        g_SCREEN_CONNECT_TASK_GROUP.FinishTask();
+    }
     if (!SessionPermission::IsSystemCalling()) {
         TLOGNFE(WmsLogTag::DMS, "permission denied!");
         return;

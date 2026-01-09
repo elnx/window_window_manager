@@ -36,8 +36,8 @@ TaskSequenceProcess::TaskSequenceProcess(uint32_t maxQueueSize, uint64_t maxTime
 
 TaskSequenceProcess::TaskSequenceProcess(uint32_t maxQueueSize, uint32_t maxQueueNumber, uint64_t maxTimeInterval,
     std::string timerName)
-    : maxQueueSize_(maxQueueSize), maxQueueNumber_(maxQueueNumber),maxTimeInterval_(maxTimeInterval)
-    , timerName_(timerName)
+    : maxQueueSize_(maxQueueSize), maxQueueNumber_(maxQueueNumber), maxTimeInterval_(maxTimeInterval),
+    timerName_(timerName)
 {
     maxQueueSize_ = std::max(DEFAULT_QUEUE_SIZE, maxQueueSize);
     maxQueueNumber_ = std::max(DEFAULT_QUEUE_NUMBER, maxQueueNumber);
@@ -96,11 +96,11 @@ void TaskSequenceProcess::PushToQueue(uint64_t id, const TaskInfo& taskInfo)
 {
     std::lock_guard<std::mutex> lock(taskQueueMapMutex_);
     if (taskQueueMap_.size() >= maxQueueNumber_) {
-        for(auto it = taskQueueMap_.begin(); it != taskQueueMap_.end();) {
+        for (auto it = taskQueueMap_.begin(); it != taskQueueMap_.end();) {
             it = it->second.empty()? taskQueueMap_.earse(it): ++it;
         }
     }
-    if (taskQueueMap_.find(id) == taskQueueMap_.end() && taskQueueMap_.size() >= maxQueueNumber_ ) {
+    if (taskQueueMap_.find(id) == taskQueueMap_.end()&& taskQueueMap_.size() >= maxQueueNumber_ ) {
         TLOGW(WmsLogTag::DMS, "Task Push fail, maxQueueNumber: %{public}u", maxQueueNumber_);
     }
     if (taskQueueMap_[id].size() >= maxQueueSize_) {
@@ -125,11 +125,11 @@ void TaskSequenceProcess::AddTask(const std::function<void()>& task)
     ExecTask();
 }
 
-void TaskSequenceProcess::AddTask(uint64_t id ,const std::function<void()>& task)
+void TaskSequenceProcess::AddTask(uint64_t id, const std::function<void()>& task)
 {
     uint64_t currentSn = sn_.fetch_add(1);
     currentSn = (currentSn + 1) % INVALID_TASK_SN;
-    PushToQueue(DEFAULT_QUEUE_ID, {DEFAULT_TASK_SN, task});
+    PushToQueue(id, {currentSn, task});
     ExecTask();
 }
 
@@ -150,7 +150,10 @@ bool TaskSequenceProcess::CreateSysTimer()
         return false;
     }
     std::shared_ptr<WindowSysTimer> taskSysTimer = std::make_unique<WindowSysTimer>(false, maxTimeInterval_, false);
-    std::function<void()> callback = [this]() { taskRunningFlag_.store(false); };
+    std::function<void()> callback = [this]() {
+        taskRunningFlag_.store(false);
+        ExecTask();
+    };
     taskSysTimer->SetCallbackInfo(callback);
     taskSysTimer->SetName(timerName_);
     taskTimerId_ = MiscServices::TimeServiceClient::GetInstance()->CreateTimer(taskSysTimer);
