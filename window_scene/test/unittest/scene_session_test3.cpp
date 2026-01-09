@@ -1281,6 +1281,26 @@ HWTEST_F(SceneSessionTest3, OnSessionEvent3, TestSize.Level1)
     ret = sceneSession->OnSessionEvent(SessionEvent::EVENT_START_MOVE);
     usleep(SLEEP_TIME_US);
     EXPECT_EQ(ret, WSError::WS_OK);
+}
+
+/**
+ * @tc.name: OnSessionEvent4
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest3, OnSessionEvent4, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "OnSessionEvent3";
+    info.bundleName_ = "OnSessionEvent3";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    EXPECT_NE(sceneSession, nullptr);
+    sceneSession->GetSessionProperty()->SetWindowType(WindowType::WINDOW_TYPE_FLOAT);
+    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(sceneSession));
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    property->SetWindowModeSupportType(WindowModeSupport::WINDOW_MODE_SUPPORT_ALL);
+    sceneSession->property_ = property;
+    sptr<CompatibleModeProperty> compatibleModeProperty = sptr<CompatibleModeProperty>::MakeSptr();
 
     property->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
     compatibleModeProperty->SetIsAdaptToProportionalScale(true);
