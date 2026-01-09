@@ -7290,6 +7290,9 @@ WSError SceneSession::OnContainerModalEvent(const std::string& eventName, const 
         } else {
             ThrowSlipDirectly(ThrowSlipMode::BUTTON, VELOCITY_RELOCATION_TO_BOTTOM);
         }
+        if (IsLayoutFullScreen()) {
+            UpdateTitleInTargetPos(false, 0);
+        }
     }
     return WSError::WS_OK;
 }
