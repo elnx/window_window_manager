@@ -1579,6 +1579,21 @@ HWTEST_F(SceneSessionManagerTest, TestNotifyEnterRecentTask, TestSize.Level1)
 }
 
 /**
+ * @tc.name: TestNotifyScenePanelStateChange
+ * @tc.desc: Test whether the scenePanelState_ is set correctly;
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest, TestNotifyScenePanelStateChange, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "SceneSessionManagerTest: TestNotifyEnterRecentTask start";
+    sptr<SceneSessionManager> sceneSessionManager = sptr<SceneSessionManager>::MakeSptr();
+    ASSERT_NE(nullptr, sceneSessionManager);
+
+    EXPECT_EQ(sceneSessionManager->NotifyScenePanelStateChange(4), WMError::WM_OK);
+    EXPECT_EQ(sceneSessionManager->scenePanelState_.load(), 4);
+}
+
+/**
  * @tc.name: TestIsEnablePiPCreate
  * @tc.desc: Test if pip window can be created;
  * @tc.type: FUNC
