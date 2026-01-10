@@ -949,6 +949,7 @@ HWTEST_F(WindowSceneSessionImplTest6, ModifySidebarBlurProperty10, TestSize.Leve
     EXPECT_NEAR(SIDEBAR_DEFAULT_BRIGHTNESS_LIGHT, window->blurBrightnessValue_->Get(), 0.00001f);
     EXPECT_EQ(SIDEBAR_DEFAULT_MASKCOLOR_LIGHT, window->blurMaskColorValue_->Get().AsArgbInt());
 }
+//
 }
 } // namespace Rosen
 } // namespace OHOS
