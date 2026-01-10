@@ -131,27 +131,27 @@ static inline uintptr_t GET_PACKED_ADDR_LINE_WID(uint32_t wid) {
 * usually use for client-side which not need to distinguish
 */
 #define TLOGI_LMT(timeWindowMs, maxCount, tag, fmt, ...)                                          \
-    do {
+    do {                                                                                          \
         uintptr_t functionAddress = GET_PACKED_ADDR_LINE();                                       \
         if (tagWhiteList.find(tag) != tagSet.end() &&                                             \
             RateLimitedLogger::getInstance().logFunction(functionAddress,                         \
             timeWindowMs, maxCount)) {                                                            \
             TLOGI(tag, fmt, ##__VA_ARGS__);                                                       \
         }                                                                                         \
-    } while (0)                                                                                   \
+    } while (0)
 
 /**
 * usually use for server-side to distinguish between different screens
 */
 #define TLOGI_LMTBYID(timeWindowMs, maxCount, wid, tag, fmt, ...)                                 \
-    do {
+    do {                                                                                          \
         uintptr_t functionAddress = GET_PACKED_ADDR_LINE_WID(wid);                                \
         if (tagWhiteList.find(tag) != tagSet.end() &&                                             \
             RateLimitedLogger::getInstance().logFunction(functionAddress,                         \
             timeWindowMs, maxCount)) {                                                            \
             TLOGI(tag, fmt, ##__VA_ARGS__);                                                       \
         }                                                                                         \
-    } while (0)                                                                                   \
+    } while (0)
 
 } // namespace Rosen
 } // namespace OHOS
