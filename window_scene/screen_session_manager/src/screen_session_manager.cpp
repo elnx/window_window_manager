@@ -5971,8 +5971,13 @@ void ScreenSessionManager::NotifyDisplayChanged(sptr<DisplayInfo> displayInfo, D
 void ScreenSessionManager::CheckAttributeChange(sptr<DisplayInfo> displayInfo)
 {
     std::vector<std::string> attributes;
-    std::lock_guard<std::mutex> lock(lastDisplayInfoMutex_);
-    GetChangedListenableAttribute(lastDisplayInfo_, displayInfo, attributes);
+    std::lock_guard<std::mutex> lock(lastDisplayInfoMapMutex_);
+    DisplayId displayId = displayInfo->GetDisplayId();
+    auto iter = lastDisplayInfoMap_.find(displayId);
+    if (iter == lastDisplayInfoMap_.end()) {
+        lastDisplayInfoMap_.insert({displayId, std::move(new DisplayInfo())});
+    }
+    GetChangedListenableAttribute(lastDisplayInfoMap_[displayId], displayInfo, attributes);
     if (attributes.empty()) {
         TLOGNFW(WmsLogTag::DMS, "No attribute changed");
         return;
@@ -5981,13 +5986,13 @@ void ScreenSessionManager::CheckAttributeChange(sptr<DisplayInfo> displayInfo)
 
     std::ostringstream oss;
     oss << "current changed attributes:[";
-    for (const auto attribute : attributes) {
+    for (const auto& attribute : attributes) {
         oss << attribute << ",";
     }
     TLOGD(WmsLogTag::DMS, "%{public}s]", oss.str().c_str());
 
     NotifyDisplayAttributeChanged(displayInfo, attributes);
-    lastDisplayInfo_ = displayInfo;
+    lastDisplayInfoMap_[displayId] = displayInfo;
 }
  
 void ScreenSessionManager::GetChangedListenableAttribute(sptr<DisplayInfo> displayInfo1, sptr<DisplayInfo> displayInfo2,
@@ -11083,6 +11088,23 @@ int ScreenSessionManager::NotifyFoldStatusChanged(const std::string& statusParam
 void ScreenSessionManager::NotifyAvailableAreaChanged(DMRect area, DisplayId displayId)
 {
     ScreenSessionManagerAdapter::GetInstance().NotifyAvailableAreaChanged(area, displayId);
+    NotifyAvailableAttributeChanged(area, displayId);
+}
+
+void ScreenSessionManager::NotifyAvailableAttributeChanged(const DMRect& area, DisplayId displayId)
+{
+    std::vector<std::string> attributes;
+    if (area.width_ != lastDisplayInfoMap_[displayId]->GetAvailableWidth()) {
+        attributes.push_back("availableWidth");
+    }
+    if (area.height_ != lastDisplayInfoMap_[displayId]->GetAvailableHeight()) {
+        attributes.push_back("availableHeight");
+    }
+    
+    sptr<DisplayInfo> displayInfo = GetDisplayInfoById(displayId);
+    if (!attributes.empty()) {
+        NotifyDisplayAttributeChanged(displayInfo, attributes);
+    }
 }
 
 DMError ScreenSessionManager::GetAvailableArea(DisplayId displayId, DMRect& area)
