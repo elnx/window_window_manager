@@ -26,6 +26,7 @@
 #include <unordered_set>
 #include "window_manager_hilog.h"
 
+
 namespace OHOS {
 namespace Rosen {
 namespace {
@@ -90,16 +91,22 @@ public:
     /**
      * Get current log count for a function in the current time window
      * @param functionAddress address and line of the function
+     * @param functionAddress address and line of the function
      * @return Current log count
      */
+    int32_t getCurrentCount(const std::uintptr_t& functionAddress);
     int32_t getCurrentCount(const std::uintptr_t& functionAddress);
 };
 
 /**
  * Get the concatenation of the current function address and line number
  */
+/**
+ * Get the concatenation of the current function address and line number
+ */
 #define GET_PACKED_ADDR_LINE()                                                                    \
     ([]() -> uintptr_t {                                                                          \
+        void* __addr = &&__current_label;                                                         \
         void* __addr = &&__current_label;                                                         \
         uint32_t __line = __LINE__;                                                               \
     __current_label:                                                                            \
@@ -136,6 +143,12 @@ public:
         }                                                                                         \
     } while (0)                                                                                   \
 
+/**
+* usually use for server-side to distinguish between different screens
+*/
+#define TLOGI_LMTBYID(timeWindowMs, maxCount, wid, tag, fmt, ...)                                 \
+    do {                      
+        uintptr_t functionAddress = GET_PACKED_ADDR_LINE_WID(wid);                                \
 /**
 * usually use for server-side to distinguish between different screens
 */
