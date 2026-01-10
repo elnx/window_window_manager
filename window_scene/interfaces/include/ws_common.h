@@ -219,6 +219,19 @@ enum class WsPiPControlType : uint32_t {
     END,
 };
 
+/**
+ * @brief Enumerator
+ */
+enum class WsScenePanelState: uint32_t {
+    HOME = 0,
+    FULLSCENE,
+    SPLIT,
+    FLOAT_SCENE,
+    RECENT,
+    QUICK_SWITCH,
+    APP_CENTER,
+};
+
 enum class FocusChangeReason {
     /**
      * default focus change reason
