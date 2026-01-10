@@ -101,24 +101,12 @@ public:
  */
 static inline uintptr_t GET_PACKED_ADDR_LINE()
 {
-    void* addr = nullptr;
-    uint32_t line = 0;
-    __asm__ __volatile__(
-        "1:\n"
-        "mov $1b, %0\n"
-        : "=r" (addr)
-    );
-
-    line = __LINE__;
-    if constexpr (sizeof(uintptr_t) == 8) {
-        uint64_t addr64 = reinterpret_cast<uint64_t>(addr);
-        return (static_cast<uintptr_t>(addr64) << 32) | line;
-    } else {
-        uint32_t addr32 = reinterpret_cast<uint32_t>(addr);
-        return ((addr32 & 0xFFFF) << 16) | (line & 0xFFFF);
-    }
-
-    return result;
+    void* addr;
+    __asm__("1:\n mov $1b, %0" : "=r"(addr));
+    
+    return (sizeof(void*) == 8) 
+        ? (reinterpret_cast<uintptr_t>(addr) << 32) | __LINE__
+        : ((reinterpret_cast<uintptr_t>(addr) & 0xFFFF) << 16) | (__LINE__ & 0xFFFF);
 }
 
 /**
@@ -128,20 +116,11 @@ static inline uintptr_t GET_PACKED_ADDR_LINE()
 static inline uintptr_t GET_PACKED_ADDR_LINE_WID(uint32_t wid)
 {
     void* addr = __builtin_return_address(0);
-    uint32_t line = __LINE__;
-    if constexpr (sizeof(uintptr_t) == 8) {
-        uint64_t addr64 = reinterpret_cast<uint64_t>(addr);
-        return (static_cast<uintptr_t>(addr64) << 32) | 
-               ((line & 0xFFFF) << 16) | 
-               (wid & 0xFFFF);
-    } else {
-        uint32_t addr32 = reinterpret_cast<uint32_t>(addr);
-        return ((addr32 & 0xFF) << 24) | 
-               ((line & 0xFF) << 16) | 
-               (wid & 0xFFFF);
-    }
+    uintptr_t addr_int = reinterpret_cast<uintptr_t>(addr);
     
-    return result;
+    return (sizeof(void*) == 8) 
+        ? (addr_int << 32) | ((__LINE__ & 0xFFFF) << 16) | (wid & 0xFFFF)
+        : ((addr_int & 0xFF) << 24) | ((__LINE__ & 0xFF) << 16) | (wid & 0xFFFF);
 }
 
 /**
