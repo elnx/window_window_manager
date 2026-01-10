@@ -99,7 +99,8 @@ public:
 /**
  * Get the concatenation of the current function address and line number
  */
-static inline uintptr_t GET_PACKED_ADDR_LINE() {
+static inline uintptr_t GET_PACKED_ADDR_LINE()
+{
     void* addr = nullptr;
     uint32_t line = 0;
     __asm__ __volatile__(
@@ -117,7 +118,8 @@ static inline uintptr_t GET_PACKED_ADDR_LINE() {
  * Get the concatenation of the current function address, line number and window id
  * @param wid window id
  */
-static inline uintptr_t GET_PACKED_ADDR_LINE_WID(uint32_t wid) {
+static inline uintptr_t GET_PACKED_ADDR_LINE_WID(uint32_t wid)
+{
     void* addr = __builtin_return_address(0);
     uint32_t line = __LINE__;
     uintptr_t result = (reinterpret_cast<uintptr_t>(addr) << 32) |
