@@ -698,11 +698,11 @@ WMError SystemSession::RestoreFloatMainWindow(const std::shared_ptr<AAFwk::WantP
             TLOGE(WmsLogTag::WMS_SYSTEM, "%{public}s window state is not at foreground or active", where);
             return WMError::WM_ERROR_INVALID_CALLING;
         }
-        if (!session->getSCBEnterRecentFunc_) {
+        if (!session->getSCBScenePanelStateFunc_) {
             TLOGE(WmsLogTag::WMS_SYSTEM, "cannot get recent func");
             return WMError::WM_ERROR_SYSTEM_ABNORMALLY;
         }
-        if (session->getSCBEnterRecentFunc_()) {
+        if (session->getSCBScenePanelStateFunc_() == static_cast<uint8_t>(WsScenePanelState::RECENT)) {
             TLOGE(WmsLogTag::WMS_SYSTEM, "current window is at recent state");
             return WMError::WM_ERROR_START_ABILITY_FAILED;
         }
@@ -739,9 +739,9 @@ void SystemSession::NotifyRestoreFloatMainWindow(const std::shared_ptr<AAFwk::Wa
         }, __func__);
 }
 
-void SystemSession::RegisterGetSCBEnterRecentFunc(GetSCBEnterRecentFunc&& callback)
+void SystemSession::RegisterGetSCBEnterRecentFunc(GetSCBScenePanelStateFunc&& callback)
 {
-    getSCBEnterRecentFunc_ = std::move(callback);
+    getSCBScenePanelStateFunc_ = std::move(callback);
 }
 
 void SystemSession::RegisterGetFbPanelWindowIdFunc(GetFbPanelWindowIdFunc&& callback)
