@@ -39,6 +39,17 @@ constexpr uint32_t RECORD_ONCE      = 1;
 constexpr uint32_t RECORD_10_TIMES  = 10;
 constexpr uint32_t RECORD_100_TIMES = 100;
 constexpr uint32_t RECORD_200_TIMES = 200;
+
+constexpr uint32_t BITS_PER_BYTE = 8;
+constexpr uint32_t ADDR_SHIFT_64 = 32;
+constexpr uint32_t ADDR_MASK_32 = 0xFFFF;
+constexpr uint32_t LINE_MASK_32 = 0xFFFF;
+constexpr uint32_t ADDR_MASK_32_WID = 0xFF;
+constexpr uint32_t LINE_MASK_32_WID = 0xFF;
+constexpr uint32_t WID_MASK = 0xFFFF;
+constexpr uint32_t LINE_SHIFT_16 = 16;
+constexpr uint32_t ADDR_SHIFT_32_WID = 24;
+constexpr uint32_t LINE_SHIFT_32_WID = 16;
 }
 
 class RateLimitedLogger {
@@ -104,9 +115,9 @@ static inline uintptr_t GET_PACKED_ADDR_LINE()
     void* addr;
     __asm__("1:\n mov $1b, %0" : "=r"(addr));
     
-    return (sizeof(void*) == 8) 
-        ? (reinterpret_cast<uintptr_t>(addr) << 32) | __LINE__
-        : ((reinterpret_cast<uintptr_t>(addr) & 0xFFFF) << 16) | (__LINE__ & 0xFFFF);
+    return (sizeof(void*) == BITS_PER_BYTE)
+        ? (reinterpret_cast<uintptr_t>(addr) << ADDR_SHIFT_64) | __LINE__
+        : ((reinterpret_cast<uintptr_t>(addr) & ADDR_MASK_32) << LINE_SHIFT_16) | (__LINE__ & LINE_MASK_32);
 }
 
 /**
@@ -118,9 +129,9 @@ static inline uintptr_t GET_PACKED_ADDR_LINE_WID(uint32_t wid)
     void* addr = __builtin_return_address(0);
     uintptr_t addr_int = reinterpret_cast<uintptr_t>(addr);
     
-    return (sizeof(void*) == 8) 
-        ? (addr_int << 32) | ((__LINE__ & 0xFFFF) << 16) | (wid & 0xFFFF)
-        : ((addr_int & 0xFF) << 24) | ((__LINE__ & 0xFF) << 16) | (wid & 0xFFFF);
+    return (sizeof(void*) == BITS_PER_BYTE)
+        ? (addr_int << ADDR_SHIFT_64) | ((__LINE__ & LINE_MASK_32) << LINE_SHIFT_16) | (wid & WID_MASK)
+        : ((addr_int & ADDR_MASK_32_WID) << ADDR_SHIFT_32_WID) | ((__LINE__ & LINE_MASK_32_WID) << LINE_SHIFT_32_WID) | (wid & WID_MASK);
 }
 
 /**
