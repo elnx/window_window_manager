@@ -100,16 +100,16 @@ public:
  * Get the concatenation of the current function address and line number
  */
 static inline uintptr_t GET_PACKED_ADDR_LINE() {
-    void* __addr = nullptr;
-    uint32_t __line = 0;
+    void* addr = nullptr;
+    uint32_t line = 0;
     __asm__ __volatile__(
         "1:\n"
         "mov $1b, %0\n"
-        : "=r" (__addr)
+        : "=r" (addr)
     );
 
-    __line = __LINE__;
-    uintptr_t result = (reinterpret_cast<uintptr_t>(__addr) << 32) | __line;
+    line = __LINE__;
+    uintptr_t result = (reinterpret_cast<uintptr_t>(addr) << 32) | static_cast<uintptr_t>(line);
     return result;
 }
 
@@ -118,10 +118,10 @@ static inline uintptr_t GET_PACKED_ADDR_LINE() {
  * @param wid window id
  */
 static inline uintptr_t GET_PACKED_ADDR_LINE_WID(uint32_t wid) {
-    void* __addr = __builtin_return_address(0);
-    uint32_t __line = __LINE__;
-    uintptr_t result = (reinterpret_cast<uintptr_t>(__addr) << 32) |
-                      ((__line & 0x0000FFFF) << 16) |
+    void* addr = __builtin_return_address(0);
+    uint32_t line = __LINE__;
+    uintptr_t result = (reinterpret_cast<uintptr_t>(addr) << 32) |
+                      ((line & 0x0000FFFF) << 16) |
                       (wid & 0x0000FFFF);
     
     return result;
@@ -131,7 +131,7 @@ static inline uintptr_t GET_PACKED_ADDR_LINE_WID(uint32_t wid) {
 * usually use for client-side which not need to distinguish
 */
 #define TLOGI_LMT(timeWindowMs, maxCount, tag, fmt, ...)                                          \
-    do {                         
+    do {
         uintptr_t functionAddress = GET_PACKED_ADDR_LINE();                                       \
         if (tagWhiteList.find(tag) != tagSet.end() &&                                             \
             RateLimitedLogger::getInstance().logFunction(functionAddress,                         \
@@ -144,7 +144,7 @@ static inline uintptr_t GET_PACKED_ADDR_LINE_WID(uint32_t wid) {
 * usually use for server-side to distinguish between different screens
 */
 #define TLOGI_LMTBYID(timeWindowMs, maxCount, wid, tag, fmt, ...)                                 \
-    do {                      
+    do {
         uintptr_t functionAddress = GET_PACKED_ADDR_LINE_WID(wid);                                \
         if (tagWhiteList.find(tag) != tagSet.end() &&                                             \
             RateLimitedLogger::getInstance().logFunction(functionAddress,                         \
