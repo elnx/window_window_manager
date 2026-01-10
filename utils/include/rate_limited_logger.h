@@ -26,6 +26,7 @@
 #include <unordered_set>
 #include "window_manager_hilog.h"
 
+
 namespace OHOS {
 namespace Rosen {
 namespace {
@@ -98,30 +99,33 @@ public:
 /**
  * Get the concatenation of the current function address and line number
  */
-#define GET_PACKED_ADDR_LINE()                                                                    \
-    ([]() -> uintptr_t {                                                                          \
-        void* __addr = &&__current_label;                                                         \
-        uint32_t __line = __LINE__;                                                               \
-    __current_label:                                                                            \
-        uintptr_t result = (static_cast<uint64_t>(reinterpret_cast<uintptr_t>(__addr)) << 32)     \
-        | static_cast<uint32_t>(__line);                                                          \
-        return result;                                                                            \
-    } ())
+static inline uintptr_t GET_PACKED_ADDR_LINE() {
+    void* __addr = nullptr;
+    uint32_t __line = 0;
+    __asm__ __volatile__(
+        "1:\n"
+        "mov $1b, %0\n"
+        : "=r" (__addr)
+    );
+
+    __line = __LINE__;
+    uintptr_t result = (reinterpret_cast<uintptr_t>(__addr) << 32) | __line;
+    return result;
+}
 
 /**
  * Get the concatenation of the current function address, line number and window id
  * @param wid window id
  */
-#define GET_PACKED_ADDR_LINE_WID(wid)                                                             \
-    ([]() -> uintptr_t {                                                                          \
-        void* __addr = &&__current_label;                                                         \
-        uint32_t __line = __LINE__;                                                               \
-    __current_label:                                                                            \
-        uintptr_t result = (reinterpret_cast<uintptr_t>(__addr) << 32) |                          \
-                          ((__line & 0x0000FFFF) << 16) |                                         \
-                          (static_cast<uint32_t>(wid) & 0x0000FFFF);                              \
-        return result;                                                                            \
-    } ())
+static inline uintptr_t GET_PACKED_ADDR_LINE_WID(uint32_t wid) {
+    void* __addr = __builtin_return_address(0);
+    uint32_t __line = __LINE__;
+    uintptr_t result = (reinterpret_cast<uintptr_t>(__addr) << 32) |
+                      ((__line & 0x0000FFFF) << 16) |
+                      (wid & 0x0000FFFF);
+    
+    return result;
+}
 
 /**
 * usually use for client-side which not need to distinguish
