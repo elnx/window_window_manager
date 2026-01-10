@@ -2787,7 +2787,7 @@ sptr<SceneSession> SceneSessionManager::CreateSceneSession(const SessionInfo& se
             this->NotifyIsFullScreenInForceSplitMode(uid, isFullScreen);
         });
         sceneSession->RegisterGetSCBEnterRecentFunc([this]() {
-            return this->enterRecent_.load();
+            return this->scbIsRecent_.load();
         });
 
         sceneSession->RegisterNotifyOccupiedAreaChangeCallback([this](DisplayId displayId) {
@@ -16523,6 +16523,13 @@ WSError SceneSessionManager::NotifyEnterRecentTask(bool enterRecent)
     };
     taskScheduler_->PostAsyncTask(task, "UpdateGestureBackEnabledTask");
     return WSError::WS_OK;
+}
+
+WMError SceneSessionManager::NotifySCBRecentStateChange(bool isRecent)
+{
+    TLOGI(WmsLogTag::WMS_MAIN, "isRecent update %{public}u", isRecent);
+    scbIsRecent_.store(isRecent);
+    return WMError::WM_OK;
 }
 
 WMError SceneSessionManager::GetMainWindowInfos(int32_t topNum, std::vector<MainWindowInfo>& topNInfo)

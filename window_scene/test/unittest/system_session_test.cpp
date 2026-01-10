@@ -1160,11 +1160,11 @@ HWTEST_F(SystemSessionTest, RestoreFloatMainWindow, Function | SmallTest | Level
     systemSession->state_.store(SessionState::STATE_ACTIVE);
     EXPECT_EQ(systemSession->RestoreFloatMainWindow(wantParams), WMError::WM_ERROR_SYSTEM_ABNORMALLY);
     systemSession->RegisterGetSCBEnterRecentFunc([]() {
-        return true;
+        return 4;
     });
     EXPECT_EQ(systemSession->RestoreFloatMainWindow(wantParams), WMError::WM_ERROR_START_ABILITY_FAILED);
     systemSession->RegisterGetSCBEnterRecentFunc([]() {
-        return false;
+        return 1;
     });
 
     systemSession->floatWindowDownEventCnt_ = 0;
@@ -1186,13 +1186,13 @@ HWTEST_F(SystemSessionTest, RestoreFloatMainWindowGetIsAtRecent, TestSize.Level1
     sptr<SystemSession> systemSession = sptr<SystemSession>::MakeSptr(info, nullptr);
     ASSERT_NE(systemSession, nullptr);
 
-    EXPECT_EQ(systemSession->getSCBEnterRecentFunc_, nullptr);
+    EXPECT_EQ(systemSession->getIsRecentStateFunc_, nullptr);
 
     auto func = []() {
         return true;
     };
     systemSession->RegisterGetSCBEnterRecentFunc(func);
-    EXPECT_EQ(systemSession->getSCBEnterRecentFunc_(), true);
+    EXPECT_EQ(systemSession->getIsRecentStateFunc_(), true);
 }
 } // namespace
 } // namespace Rosen
