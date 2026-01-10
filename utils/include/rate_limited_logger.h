@@ -110,7 +110,14 @@ static inline uintptr_t GET_PACKED_ADDR_LINE()
     );
 
     line = __LINE__;
-    uintptr_t result = (reinterpret_cast<uintptr_t>(addr) << 32) | static_cast<uintptr_t>(line);
+    
+    if constexpr (sizeof(uintptr_t) == 8) {
+        uint64_t addr64 = reinterpret_cast<uint64_t>(addr);
+        return (static_cast<uintptr_t>(addr64) << 32) | line;
+    } else {
+        uint32_t addr32 = reinterpret_cast<uint32_t>(addr);
+        return ((addr32 & 0xFFFF) << 16) | (line & 0xFFFF);
+    }
     return result;
 }
 
@@ -122,9 +129,18 @@ static inline uintptr_t GET_PACKED_ADDR_LINE_WID(uint32_t wid)
 {
     void* addr = __builtin_return_address(0);
     uint32_t line = __LINE__;
-    uintptr_t result = (reinterpret_cast<uintptr_t>(addr) << 32) |
-                      ((line & 0x0000FFFF) << 16) |
-                      (wid & 0x0000FFFF);
+    
+    if constexpr (sizeof(uintptr_t) == 8) {
+        uint64_t addr64 = reinterpret_cast<uint64_t>(addr);
+        return (static_cast<uintptr_t>(addr64) << 32) | 
+               ((line & 0xFFFF) << 16) | 
+               (wid & 0xFFFF);
+    } else {
+        uint32_t addr32 = reinterpret_cast<uint32_t>(addr);
+        return ((addr32 & 0xFF) << 24) | 
+               ((line & 0xFF) << 16) | 
+               (wid & 0xFFFF);
+    }
     
     return result;
 }
