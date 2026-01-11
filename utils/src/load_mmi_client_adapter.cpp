@@ -26,8 +26,8 @@ using IsHoverDownFunc =  bool (*)(const std::shared_ptr<MMI::PointerEvent>&);
 using PointerEventWriteToParcelFunc =  bool (*)(const std::shared_ptr<MMI::PointerEvent>& pointerEvent, Parcel& data);
 
 static void *g_handle = nullptr;
-static IsHoverDownFunc *g_isHoverDownFunc = nullptr;
-static PointerEventWriteToParcelFunc *g_pointerEventWriteToParcelFunc = nullptr;
+static IsHoverDownFunc g_isHoverDownFunc = nullptr;
+static PointerEventWriteToParcelFunc g_pointerEventWriteToParcelFunc = nullptr;
 
 bool LoadMMIClientAdapter(void)
 {
@@ -85,7 +85,7 @@ __attribute__((no_sanitize("cfi"))) bool IsHoverDown(const std::shared_ptr<MMI::
 }
 
 __attribute__((no_sanitize("cfi"))) bool PointerEventWriteToParcel(
-    const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
+    const std::shared_ptr<MMI::PointerEvent>& pointerEvent, Parcel& data)
 {
     if (g_handle == nullptr) {
         TLOGE(WmsLogTag::WMS_EVENT, "g_handle is nullptr");
@@ -104,7 +104,7 @@ __attribute__((no_sanitize("cfi"))) bool PointerEventWriteToParcel(
     if (g_pointerEventWriteToParcelFunc == nullptr) {
         return false;
     }
-    return g_pointerEventWriteToParcelFunc(pointerEvent);
+    return g_pointerEventWriteToParcelFunc(pointerEvent, data);
 }
 } // namespace Rosen
 } // namespace OHOS

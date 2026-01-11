@@ -651,7 +651,7 @@ ohos_shared_library("libpip_ndk") {
   subsystem_name = "window"
 }
 
-## Build libmmi_client_adapter.so
+## Build libmmi_client_adapter.z.so
 ohos_shared_library("libmmi_client_adapter") {
   branch_protector_ret = "pac_ret"
   sanitize = {

@@ -17,10 +17,6 @@
 #include "pointer_event.h"
 #include "window_manager_hilog.h"
 
-namespace OHOS::MMI {
-class PointerEvent;
-}
-
 namespace OHOS {
 namespace Rosen {
 bool IsHoverDown(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
