@@ -18,11 +18,7 @@
 
 #include <dlfcn.h>
 #include <unistd.h>
-
 #include <string>
-#include <stdio.h>
-#include <stdlib.h>
-
 #include <memory>
 #include "marshalling_helper.h"
 #include "window_manager_hilog.h"
