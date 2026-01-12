@@ -9085,6 +9085,7 @@ WMError WindowSessionImpl::UnregisterUIContentCreateListener(const sptr<IUIConte
         TLOGE(WmsLogTag::WMS_COMPAT, "listener not found");
     }
     return WMError::WM_OK;
+
 }
 
 WMError WindowSessionImpl::UpdateCompatibleStyleMode(CompatibleStyleMode mode)
@@ -9099,6 +9100,5 @@ WMError WindowSessionImpl::UpdateCompatibleStyleMode(CompatibleStyleMode mode)
     hostSession->NotifyCompatibleModeChange(mode);
     return WMError::WM_OK;
 }
-
 } // namespace Rosen
 } // namespace OHOS
