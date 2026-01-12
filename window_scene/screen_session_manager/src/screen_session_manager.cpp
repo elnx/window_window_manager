@@ -3504,9 +3504,7 @@ void ScreenSessionManager::SetInternalScreenResolutionEffect(const sptr<ScreenSe
         newProperty.SetSuperFoldStatusChangeEvent(SuperFoldStatusChangeEvents::RESOLUTION_EFFECT_CHANGE);
     }
     internalSession->PropertyChange(newProperty, ScreenPropertyChangeReason::CHANGE_MODE);
-    newProperty.SetPropertyChangeReason(ScreenPropertyChangeReason::UNDEFINED);
-    newProperty.SetSuperFoldStatusChangeEvent(SuperFoldStatusChangeEvents::UNDEFINED);
-    internalSession->SetScreenProperty(newProperty);
+    internalSession->ClearPropertyChangeReasonAndEvent();
     if (oldProperty.GetScreenAreaWidth() != targetRect.width_ ||
         oldProperty.GetScreenAreaHeight() != targetRect.height_) {
         NotifyScreenChanged(internalSession->ConvertToScreenInfo(), ScreenChangeEvent::CHANGE_MODE);
@@ -6659,35 +6657,6 @@ std::vector<uint64_t> ScreenSessionManager::ProcessMissionIdsToSurfaceNodeIds(co
     return {};
 }
 
-bool ScreenSessionManager::IsOnboardDisplay(DisplayId displayId)
-{
-    TLOGNFI(WmsLogTag::DMS, "displayID is %{public}" PRIu64, displayId);
-    ScreenId boardId;
-    auto displayInfo = GetDisplayInfoById(displayId);
-    if (displayInfo == nullptr) {
-        TLOGNFE(WmsLogTag::DMS, "displayInfo is null");
-        return false;
-    }
-    if (g_isPcDevice) {
-        if (!screenIdManager_.ConvertToRsScreenId(displayInfo->GetScreenId(), boardId)) {
-            TLOGNFE(WmsLogTag::DMS, "no rsid");
-            return false;
-        }
-    } else {
-        boardId = displayInfo->GetScreenId();
-    }
-    TLOGNFI(WmsLogTag::DMS, "boardId %{public}" PRIu64, boardId);
-    const auto& boardList = DMS::ProductConfig::GetInstance().GetBoardList();
-    bool isBoardListExist = (std::find(boardList.begin(), boardList.end(), boardId) != boardList.end());
-    std::ostringstream oss;
-    oss << "boardList";
-    for (auto val : boardList) {
-        oss << val << " ";
-    }
-    TLOGNFI(WmsLogTag::DMS, "boardlist [%{public}s] isBoardListExist %{public}s", oss.str().c_str(), isBoardListExist ? "true" : "false");
-    return isBoardListExist;
-}
-
 DMError ScreenSessionManager::SetScreenPrivacyMaskImage(ScreenId screenId,
     const std::shared_ptr<Media::PixelMap>& privacyMaskImg)
 {
@@ -6725,6 +6694,45 @@ DMError ScreenSessionManager::SetScreenPrivacyMaskImage(ScreenId screenId,
         TLOGNFE(WmsLogTag::DMS, "Fail to set privacy mask image in RenderService");
         return DMError::DM_ERROR_RENDER_SERVICE_FAILED;
     }
+    return DMError::DM_OK;
+}
+
+DMError ScreenSessionManager::IsOnboardDisplay(DisplayId displayId, bool& isOnboardDisplay)
+{
+    if (!SessionPermission::IsSystemCalling()) {
+        TLOGE(WmsLogTag::DMS, "Permission Denied! calling: %{public}s, pid: %{public}d",
+            SysCapUtil::GetClientName().c_str(), IPCSkeleton::GetCallingPid());
+        return DMError::DM_ERROR_NOT_SYSTEM_APP;
+    }
+    TLOGI(WmsLogTag::DMS, "displayID is %{public}" PRIu64, displayId);
+#ifdef FOLD_ABILITY_ENABLE
+    ScreenId boardId;
+    auto displayInfo = GetDisplayInfoById(displayId);
+    if (displayInfo == nullptr) {
+        TLOGE(WmsLogTag::DMS, "displayInfo is null");
+        return DMError::DM_ERROR_INVALID_PARAM;
+    }
+    if (g_isPcDevice) {
+        if (!screenIdManager_.ConvertToRsScreenId(displayInfo->GetScreenId(), boardId)) {
+            TLOGE(WmsLogTag::DMS, "no rsid");
+            return DMError::DM_ERROR_INVALID_PARAM;
+        }
+    } else {
+        boardId = displayInfo->GetScreenId();
+    }
+    TLOGNFI(WmsLogTag::DMS, "boardId %{public}" PRIu64, boardId);
+    const auto& boardList = DMS::ProductConfig::GetInstance().GetBoardList();
+    bool isBoardListExist = (std::find(boardList.begin(), boardList.end(), boardId) != boardList.end());
+    isOnboardDisplay = isBoardListExist;
+
+    std::ostringstream oss;
+    for (auto val : boardList) {
+        oss << val << " ";
+    }
+    TLOGI(WmsLogTag::DMS, "boardList [%{public}s], isBoardListExist %{public}s", oss.str().c_str(),
+        isBoardListExist ? "true" : "false");
+    return DMError::DM_OK;
+#endif
     return DMError::DM_OK;
 }
 
@@ -6810,13 +6818,20 @@ DMError ScreenSessionManager::ResizeVirtualScreen(ScreenId screenId, uint32_t wi
     return DMError::DM_OK;
 }
 
-DMError ScreenSessionManager::DestroyVirtualScreen(ScreenId screenId)
+DMError ScreenSessionManager::DestroyVirtualScreen(ScreenId screenId, bool isCallingByThirdParty)
 {
-    bool isCallingByThirdParty = Permission::CheckCallingPermission(ACCESS_VIRTUAL_SCREEN_PERMISSION);
-    if (!SessionPermission::IsSystemCalling() && !isCallingByThirdParty) {
-        TLOGNFE(WmsLogTag::DMS, "Permission Denied! calling: %{public}s, pid: %{public}d",
-            SysCapUtil::GetClientName().c_str(), IPCSkeleton::GetCallingPid());
-        return DMError::DM_ERROR_NOT_SYSTEM_APP;
+    if (isCallingByThirdParty) {
+        if (!Permission::CheckCallingPermission(ACCESS_VIRTUAL_SCREEN_PERMISSION)) {
+            TLOGNFE(WmsLogTag::DMS, "Permission Denied! calling: %{public}s, pid: %{public}d",
+                SysCapUtil::GetClientName().c_str(), IPCSkeleton::GetCallingPid());
+            return DMError::DM_ERROR_INVALID_PERMISSION;
+        }
+    } else {
+        if (!SessionPermission::IsSystemCalling()) {
+            TLOGNFE(WmsLogTag::DMS, "Permission Denied! calling: %{public}s, pid: %{public}d",
+                SysCapUtil::GetClientName().c_str(), IPCSkeleton::GetCallingPid());
+            return DMError::DM_ERROR_NOT_SYSTEM_APP;
+        }
     }
     if (static_cast<uint64_t>(screenId) < static_cast<uint64_t>(MINIMUM_VIRTUAL_SCREEN_ID)) {
         TLOGNFE(WmsLogTag::DMS, "virtual screenId is invalid, id: %{public}" PRIu64"", static_cast<uint64_t>(screenId));
@@ -13164,6 +13179,10 @@ bool ScreenSessionManager::SetRSScreenPowerStatusExt(ScreenId screenId, ScreenPo
 #ifdef FOLD_ABILITY_ENABLE
 void ScreenSessionManager::CheckAnotherScreenStatus(ScreenId screenId, ScreenPowerStatus status,
     bool& isNeedToCancelSetScreenStatus) {
+    if (IsDefaultMirrorMode(screenId)) {
+        TLOGNFI(WmsLogTag::DMS, "Current screen: %{public}" PRIu64 " is not need to check", screenId);
+        return;
+    }
     if (!isCoordinationFlag_ && status == ScreenPowerStatus::POWER_STATUS_ON) {
         WaitAodOpNotify();
         ScreenId secondScreenId = screenId == SCREEN_ID_MAIN ? SCREEN_ID_FULL : SCREEN_ID_MAIN;
