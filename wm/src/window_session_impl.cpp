@@ -2626,7 +2626,7 @@ void WindowSessionImpl::UpdateDecorEnable(bool needNotify, WindowMode mode)
     if (needNotify) {
         if (auto uiContent = GetUIContentSharedPtr()) {
             bool isCompatibleFullScreen = mode == WindowMode::WINDOW_MODE_FULLSCREEN &&
-                property_->IsSupportRotateFullScreen() && !IsAnco() && windowSystemConfig_.isPcOrPcMode();
+                property_->IsSupportRotateFullScreen() && !IsAnco() && windowSystemConfig_.IsPcOrPcMode();
             bool decorVisible = mode == WindowMode::WINDOW_MODE_FLOATING ||
                 mode == WindowMode::WINDOW_MODE_SPLIT_PRIMARY || mode == WindowMode::WINDOW_MODE_SPLIT_SECONDARY ||
                 (mode == WindowMode::WINDOW_MODE_FULLSCREEN && !property_->IsLayoutFullScreen() && !(IsAnco() &&
