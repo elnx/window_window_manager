@@ -1149,7 +1149,9 @@ bool ScreenSessionManagerClient::HandleScreenDisconnection(SessionOption option)
 {
     auto screenSession = GetScreenSession(option.screenId_);
     if (!screenSession) {
-        screenSessionManager_->NotifyExtendScreenDestroyFinish();
+        if (screenSessionManager_) {
+            screenSessionManager_->NotifyExtendScreenDestroyFinish();
+        }
         TLOGE(WmsLogTag::DMS, "screenSession is null");
         return false;
     }
