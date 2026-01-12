@@ -2644,7 +2644,7 @@ void WindowSessionImpl::UpdateDecorEnable(bool needNotify, WindowMode mode)
  	            TLOGI(WmsLogTag::WMS_COMPAT, "compat fullscreen statusBar:%{public}d,immersiveTitle:%{public}d",
  	                statusBarProperty.enable_, property_->IsAdaptToImmersive());
  	            decorVisible = windowSystemConfig_.IsPcWindow() &&
-                    statusBarProperty.enable_ || property_->IsAdaptToImmersive();
+                    (statusBarProperty.enable_ || property_->IsAdaptToImmersive());
             }
             TLOGI(WmsLogTag::WMS_DECOR, "decorVisible:%{public}d, id: %{public}d", decorVisible, GetPersistentId());
             uiContent->UpdateDecorVisible(decorVisible, IsDecorEnable());
