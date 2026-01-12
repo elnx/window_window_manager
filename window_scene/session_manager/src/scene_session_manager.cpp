@@ -12626,6 +12626,34 @@ WSError SceneSessionManager::NotifyAppUseControlList(
     return WSError::WS_OK;
 }
 
+WSError NotifyAppUseControlDisplay(DisplayId displayId, bool useControl)
+{
+    TLOGI(WmsLogTag::WMS_LIFE,"displayId: %{public}" PRIu64 ", useControl: %{public}d", displayId, useControl);
+    if (!SessionPermission::IsSACalling()) {
+        TLOGW(WmsLogTag::WMS_LIFE, "The caller is not system-app, can not use system-api");
+        return WSError::WS_ERROR_INVALID_PERMISSION;
+    }
+    
+    if (currentUserId_ != userId) {
+        if (currentUserId_ != DEFAULT_USERID) {
+            TLOGW(WmsLogTag::WMS_LIFE, "invalid userId, currentUserId_:%{public}d userId:%{public}d",
+                currentUserId_.load(), userId);
+            return WSError::WS_ERROR_INVALID_OPERATION;
+        }
+        int32_t userIdByUid = GetUserIdByUid(getuid());
+        if (userId != userIdByUid) {
+            TLOGW(WmsLogTag::WMS_LIFE,
+                "invalid userId, currentUserId_:%{public}d userId:%{public}d GetUserIdByUid:%{public}d",
+                currentUserId_.load(), userId, userIdByUid);
+            return WSError::WS_ERROR_INVALID_OPERATION;
+        }
+    }
+    taskScheduler_->PostAsyncTask([this, type, userId, controlList] {
+        NotifyAppUseControlListInner(type, userId, controlList);
+    }, __func__);
+    return WSError::WS_OK;
+}
+
 void SceneSessionManager::NotifyAppUseControlListInner(
     ControlAppType type, int32_t userId, const std::vector<AppUseControlInfo>& controlList)
 {

@@ -337,6 +337,11 @@ WSError SceneSessionManagerLite::NotifyAppUseControlList(
     return SceneSessionManager::GetInstance().NotifyAppUseControlList(type, userId, controlList);
 }
 
+WSError SceneSessionManagerLite::NotifyAppUseControlDisplay(DisplayId displayId, bool useControl)
+{
+    return SceneSessionManager::GetInstance().NotifyAppUseControlList(displayId, useControl);
+}
+
 WMError SceneSessionManagerLite::MinimizeMainSession(const std::string& bundleName, int32_t appIndex, int32_t userId)
 {
     return SceneSessionManager::GetInstance().MinimizeMainSession(bundleName, appIndex, userId);

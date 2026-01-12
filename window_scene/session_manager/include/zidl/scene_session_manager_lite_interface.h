@@ -98,6 +98,7 @@ public:
         TRANS_ID_GET_ROOT_MAIN_WINDOW_ID,
         TRANS_ID_UI_EXTENSION_CREATION_CHECK,
         TRANS_ID_NOTIFY_APP_USE_CONTROL_LIST,
+        TRANS_ID_NOTIFY_APP_USE_CONTROL_DISPLAY,
         TRANS_ID_MINIMIZE_MAIN_SESSION,
         TRANS_ID_LOCK_SESSION_BY_ABILITY_INFO,
         TRANS_ID_HAS_FLOAT_FOREGROUND,
@@ -204,6 +205,8 @@ public:
      */
     virtual WSError NotifyAppUseControlList(
         ControlAppType type, int32_t userId, const std::vector<AppUseControlInfo>& controlList) = 0;
+
+    virtual WMError NotifyAppUseControlDisplay(DisplayId displayId = DEFAULT_DISPLAY_ID, bool useControl = true) = 0;
 
     /**
      * @brief Obtains main window state list by pid

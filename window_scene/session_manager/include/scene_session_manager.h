@@ -773,6 +773,7 @@ public:
         const std::string& bundleName, int32_t appIndex, std::vector<sptr<SceneSession>>& mainSessions);
     WSError NotifyAppUseControlList(
         ControlAppType type, int32_t userId, const std::vector<AppUseControlInfo>& controlList);
+    WSError NotifyAppUseControlDisplay(DisplayId displayId = DEFAULT_DISPLAY_ID, bool useControl = true);
     void NotifyAppUseControlListInner(
         ControlAppType type, int32_t userId, const std::vector<AppUseControlInfo>& controlList);
     sptr<SceneSession> GetSessionForAppUseControl(const AppUseControlInfo& appUseControlInfo);
