@@ -3397,7 +3397,7 @@ WMError WindowSceneSessionImpl::NotifySpecificWindowSessionProperty(WindowType t
             HookDecorButtonStyleInCompatibleMode(property.contentColor_);
         }
         bool isCompatibleFullScreen = GetWindowMode() == WindowMode::WINDOW_MODE_FULLSCREEN &&
-            property_->IsSupportRotateFullScreen() && !IsAnco() && windowSystemConfig_.IsPcwindow();
+            property_->IsSupportRotateFullScreen() && !IsAnco() && windowSystemConfig_.IsPcWindow();
         if (isCompatibleFullScreen) {
             UpdateDecorEnable(true);
         }
