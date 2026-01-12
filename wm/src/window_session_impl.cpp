@@ -9159,5 +9159,6 @@ WMError WindowSessionImpl::UpdateCompatibleStyleMode(CompatibleStyleMode mode)
     hostSession->NotifyCompatibleModeChange(mode);
     return WMError::WM_OK;
 }
+
 } // namespace Rosen
 } // namespace OHOS
