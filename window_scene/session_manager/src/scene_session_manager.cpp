@@ -15888,10 +15888,19 @@ WSError SceneSessionManager::UpdateExtWindowFlags(const sptr<IRemoteObject>& tok
 
 WSError SceneSessionManager::GetHostWindowRect(int32_t hostWindowId, Rect& rect)
 {
+    return GetHostWindowRectInner(hostWindowId, rect, nullptr);
+}
+
+WSError SceneSessionManager::GetHostWindowRectInner(int32_t hostWindowId, Rect& rect, const sptr<IRemoteObject>& token)
+{
     TLOGI(WmsLogTag::WMS_UIEXT, "hostWindowId:%{public}d", hostWindowId);
     if (!SessionPermission::IsSystemCalling()) {
-        TLOGE(WmsLogTag::WMS_UIEXT, "permission denied!");
-        return WSError::WS_ERROR_NOT_SYSTEM_APP;
+        if (token == nullptr || extSessionInfoMap_.find(token) == extSessionInfoMap_.end() ||
+            extSessionInfoMap_[token].parentId != hostWindowId){
+            TLOGE(WmsLogTag::WMS_UIEXT, "permission denied!");
+            return WSError::WS_ERROR_NOT_SYSTEM_APP;
+        }
+        TLOGI(WmsLogTag::WMS_UIEXT, "The UEA is going to get HostWindowRec!");
     }
     auto task = [this, hostWindowId, &rect]() {
         auto sceneSession = GetSceneSession(hostWindowId);
@@ -15914,7 +15923,7 @@ WSError SceneSessionManager::GetHostWindowRect(int32_t hostWindowId, Rect& rect)
         rect = {hostRect.posX_, hostRect.posY_, hostRect.width_, hostRect.height_};
         return WSError::WS_OK;
     };
-    taskScheduler_->PostSyncTask(task, "GetHostWindowRect");
+    taskScheduler_->PostSyncTask(task, "GetHostWindowRectInner");
     return WSError::WS_OK;
 }
 
