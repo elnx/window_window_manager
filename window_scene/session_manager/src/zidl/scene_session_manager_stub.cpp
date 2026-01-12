@@ -1778,7 +1778,8 @@ int SceneSessionManagerStub::HandleGetHostWindowRect(MessageParcel& data, Messag
         return ERR_INVALID_DATA;
     }
     Rect rect;
-    WSError ret = GetHostWindowRect(hostWindowId, rect);
+    sptr<IRemoteObject> token = data.ReadRemoteObject();
+    WSError ret = GetHostWindowRectInner(hostWindowId, rect, token);
     reply.WriteInt32(rect.posX_);
     reply.WriteInt32(rect.posY_);
     reply.WriteUint32(rect.width_);

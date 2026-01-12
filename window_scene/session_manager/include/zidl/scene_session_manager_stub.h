@@ -30,6 +30,10 @@ public:
     virtual ~SceneSessionManagerStub() = default;
 
     int OnRemoteRequest(uint32_t code, MessageParcel& data, MessageParcel& reply, MessageOption& option) override;
+    virtual WSError GetHostWindowRectInner(int32_t hostWindowId, Rect& rect, const sptr<IRemoteObject>& token)
+    {
+        return WSError::WS_DO_NOTHING;
+    }
 
 private:
     int HandleGetAccessibilityWindowInfo(MessageParcel& data, MessageParcel& reply);
