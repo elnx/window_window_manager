@@ -1519,6 +1519,39 @@ void WindowSessionImpl::FlushLayoutSize(int32_t width, int32_t height)
     }
 }
 
+void WindowSessionImpl::FlushVsync()
+{
+    if (!WindowHelper::IsMainWindow(GetType())) {
+        return;
+    }
+
+    if (!property_->IsPrelaunch()) {
+        TLOGD(WmsLogTag::WMS_PATTERN, "prelaunch is false");
+        return;
+    }
+
+    if (property_->GetFrameNum() == 0) {
+        TLOGD(WmsLogTag::WMS_PATTERN, "prelaunch frameNum is 0");
+        return;
+    }
+
+    if (hasNotifyPrelaunchStartingwindow_) {
+        TLOGD(WmsLogTag::WMS_PATTERN, "prelaunch startingwindow has notify");
+        return;
+    }
+
+    vsyncCount_++;
+    TLOGI(WmsLogTag::WMS_PATTERN, "prelaunch frameNum:%{public}d, vsyncCount:%{public}d",
+        property_->GetFrameNum(), vsyncCount_);
+
+    if (vsyncCount_ >= property_->GetFrameNum()) {
+        if (auto session = GetHostSession()) {
+            session->NotifyRemovePrelaunchStartingWindow();
+            hasNotifyPrelaunchStartingwindow_ = true;
+        }
+    }
+}
+
 WMError WindowSessionImpl::NotifySnapshotUpdate()
 {
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "NotifySnapshotUpdate, id: %u", GetWindowId());
@@ -2247,7 +2280,9 @@ WMError WindowSessionImpl::InitUIContent(const std::string& contentInfo, void* e
             uiContent_->SetContainerModalTitleVisible(false, true);
             uiContent_->EnableContainerModalCustomGesture(true);
         }
-        RegisterNavigateCallbackForPageCompatibleModeIfNeed();
+        for (auto& listener : uiContentCreateListeners_) {
+            listener->OnUIContentCreate(std::weak_ptr<Ace::UIContent>(uiContent_));
+        }
         TLOGI(WmsLogTag::DEFAULT, "[%{public}d, %{public}d]",
             uiContent_->IsUIExtensionSubWindow(), uiContent_->IsUIExtensionAbilityProcess());
     }
@@ -2931,7 +2966,7 @@ WMError WindowSessionImpl::SetTouchable(bool isTouchable)
 WMError WindowSessionImpl::SetTopmost(bool topmost)
 {
     TLOGD(WmsLogTag::WMS_HIERARCHY, "%{public}d", topmost);
-    if (!windowSystemConfig_.IsPcWindow()) {
+    if (!IsPcOrPadFreeMultiWindowMode()) {
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
     }
     if (IsWindowSessionInvalid()) {
@@ -3237,6 +3272,7 @@ void WindowSessionImpl::SetRequestedOrientation(Orientation orientation, bool ne
         property_->SetRequestedOrientation(requestedOrientation, needAnimation);
     } else {
         property_->SetRequestedOrientation(orientation, needAnimation);
+        property_->SetIsSpecificSessionRequestOrientation(true);
     }
     UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_ORIENTATION);
 }
@@ -5365,6 +5401,11 @@ static void RequestInputMethodCloseKeyboard(bool isNeedKeyboard, bool keepKeyboa
         auto inputMethodController = MiscServices::InputMethodController::GetInstance();
         if (inputMethodController) {
             inputMethodController->RequestHideInput(static_cast<uint32_t>(hostWindowId));
+            MiscServices::ClientType clientType = MiscServices::CLIENT_TYPE_END;
+            if (inputMethodController->GetClientType(clientType) == MiscServices::ErrorCode::NO_ERROR
+                && clientType == MiscServices::INNER_KIT_ARKUI) {
+                inputMethodController->Close();
+            }
             TLOGD(WmsLogTag::WMS_KEYBOARD, "Notify InputMethod framework close keyboard end.");
         }
 #endif
@@ -5447,7 +5488,7 @@ void WindowSessionImpl::NotifyUIContentHighlightStatus(bool isHighlighted)
     }
 }
 
-void WindowSessionImpl::NotifyBeforeDestroy(std::string windowName)
+void WindowSessionImpl::NotifyUIContentDestroy()
 {
     auto task = [this]() {
         if (auto uiContent = GetUIContentSharedPtr()) {
@@ -5468,6 +5509,13 @@ void WindowSessionImpl::NotifyBeforeDestroy(std::string windowName)
         task();
     }
     TLOGI(WmsLogTag::WMS_LIFE, "Release uicontent successfully, id: %{public}d.", GetPersistentId());
+}
+
+void WindowSessionImpl::NotifyBeforeDestroy(const std::string& windowName)
+{
+    if (!isAttachedOnFrameNode_ || (!WindowHelper::IsSubWindow(GetType()) || property_->GetIsUIExtFirstSubWindow())) {
+        NotifyUIContentDestroy();
+    }
     if (notifyNativeFunc_) {
         notifyNativeFunc_(windowName);
     }
@@ -5781,6 +5829,7 @@ void WindowSessionImpl::NotifyDisplayMove(DisplayId from, DisplayId to)
             }
         }
     }
+    NotifyDmsDisplayMove(to);
 }
  
 void WindowSessionImpl::NotifyDmsDisplayMove(DisplayId to)
@@ -8476,6 +8525,7 @@ WMError WindowSessionImpl::UpdateCompatScaleInfo(const Transform& transform)
     want.SetParam(Extension::COMPAT_IS_PROPORTION_SCALE_FIELD, IsAdaptToProportionalScale());
     want.SetParam(Extension::COMPAT_SCALE_X_FIELD, compatScaleX_);
     want.SetParam(Extension::COMPAT_SCALE_Y_FIELD, compatScaleY_);
+    NotifyTitleChange(true, 0);
     if (auto uiContent = GetUIContentSharedPtr()) {
         uiContent->SendUIExtProprty(static_cast<uint32_t>(Extension::Businesscode::SYNC_COMPAT_INFO),
             want, static_cast<uint8_t>(SubSystemId::WM_UIEXT));
@@ -8994,10 +9044,8 @@ void WindowSessionImpl::SwitchSystemWindow(bool freeMultiWindowEnable, int32_t p
 
 void WindowSessionImpl::SetNotifySizeChangeFlag(bool flag)
 {
+    // Support for all system windows
     if (flag) {
-        if (GetType() != WindowType::WINDOW_TYPE_FLOAT_NAVIGATION) {
-            return;
-        }
         if (GetRect() == GetRequestRect()) {
             return;
         }
@@ -9056,41 +9104,46 @@ void WindowSessionImpl::NotifyFreeWindowModeChange(bool isInFreeWindowMode)
     }
 }
 
-void WindowSessionImpl::RegisterNavigateCallbackForPageCompatibleModeIfNeed()
+WMError WindowSessionImpl::RegisterUIContentCreateListener(const sptr<IUIContentCreateListener>& listener)
 {
-    const std::string compatibleModePage = property_->GetCompatibleModePage();
-    if (!uiContent_ || compatibleModePage.empty()) {
-        TLOGI(WmsLogTag::WMS_COMPAT, "content is nullptr or page is empty");
-        return;
+    if (!listener) {
+        TLOGE(WmsLogTag::WMS_COMPAT, "listener is nullptr");
+        return WMError::WM_ERROR_NULLPTR;
     }
-    uiContent_->RegisterNavigateChangeCallback(
-        [weakThis = wptr(this), where = __func__](const OHOS::Ace::NavigateChangeInfo& fromPage,
-            const OHOS::Ace::NavigateChangeInfo& toPage) {
-        auto window = weakThis.promote();
-        if (!window) {
-            TLOGNE(WmsLogTag::WMS_COMPAT, "%{public}s window is null", where);
-            return;
-        }
-        window->HandleNavigateCallbackForPageCompatibleMode(fromPage.name, toPage.name);
-    });
+    TLOGI(WmsLogTag::WMS_COMPAT, "id: %{public}d", GetParentId());
+    std::unique_lock<std::shared_mutex> lock(uiContentMutex_);
+    uiContentCreateListeners_.emplace_back(listener);
+    return WMError::WM_OK;
 }
 
-void WindowSessionImpl::HandleNavigateCallbackForPageCompatibleMode(
-    const std::string& fromPage, const std::string& toPage)
+WMError WindowSessionImpl::UnregisterUIContentCreateListener(const sptr<IUIContentCreateListener>& listener)
 {
-    const std::string compatibleModePage = property_->GetCompatibleModePage();
-    if ((fromPage == compatibleModePage && toPage == compatibleModePage) ||
-        (fromPage != compatibleModePage && toPage != compatibleModePage)) {
-        return;
+    if (!listener) {
+        TLOGE(WmsLogTag::WMS_COMPAT, "listener is nullptr");
+        return WMError::WM_ERROR_NULLPTR;
     }
+    TLOGI(WmsLogTag::WMS_COMPAT, "id: %{public}d", GetParentId());
+    std::unique_lock<std::shared_mutex> lock(uiContentMutex_);
+    auto iter = std::find(uiContentCreateListeners_.begin(), uiContentCreateListeners_.end(), listener);
+    if (iter != uiContentCreateListeners_.end()) {
+        uiContentCreateListeners_.erase(iter);
+    } else {
+        TLOGE(WmsLogTag::WMS_COMPAT, "listener not found");
+    }
+    return WMError::WM_OK;
+}
+
+WMError WindowSessionImpl::UpdateCompatibleStyleMode(CompatibleStyleMode mode)
+{
+    TLOGI(WmsLogTag::WMS_COMPAT, "id:%{public}d mode:%{public}d", GetParentId(), static_cast<int32_t>(mode));
     auto hostSession = GetHostSession();
     if (!hostSession) {
         TLOGNE(WmsLogTag::WMS_COMPAT, "hostSession is null");
-        return;
+        return WMError::WM_ERROR_NULLPTR;
     }
-    auto mode = toPage == compatibleModePage ? CompatibleStyleMode::LANDSCAPE_18_9 : CompatibleStyleMode::INVALID_VALUE;
     property_->SetPageCompatibleMode(mode);
     hostSession->NotifyCompatibleModeChange(mode);
+    return WMError::WM_OK;
 }
 } // namespace Rosen
 } // namespace OHOS

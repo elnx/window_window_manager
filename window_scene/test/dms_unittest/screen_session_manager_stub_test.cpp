@@ -3379,6 +3379,25 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest155_3, TestSize.Level1)
 }
 
 /**
+ * @tc.name: OnRemoteRequest155_4
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest155_4, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+
+    data.WriteInterfaceToken(ScreenSessionManagerStub::GetDescriptor());
+    data.WriteUint64(0);
+    uint32_t code = static_cast<uint32_t>(
+        DisplayManagerMessage::TRANS_ID_SCREEN_GET_BUNDLE_NAME);
+    int res = stub_->OnRemoteRequest(code, data, reply, option);
+    EXPECT_EQ(res, 0);
+}
+
+/**
  * @tc.name: OnRemoteRequest156
  * @tc.desc: normal function
  * @tc.type: FUNC
@@ -3431,6 +3450,19 @@ HWTEST_F(ScreenSessionManagerStubTest, ProcSetPrimaryDisplaySystemDpi, Function 
     uint32_t code = static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_SET_PRIMARY_DISPLAY_SYSTEM_DPI);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+}
+
+/**
+ * @tc.name: GetIPCPriority
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerStubTest, GetIPCPriorityTest, TestSize.Level1)
+{
+    IPCPriority IPCPriority = stub_->GetIPCPriority(0);
+    EXPECT_EQ(IPCPriority, IPCPriority::VIP);
+    IPCPriority = stub_->GetIPCPriority(1000);
+    EXPECT_EQ(IPCPriority, IPCPriority::LOW);
 }
 
 /**
@@ -3689,6 +3721,29 @@ HWTEST_F(ScreenSessionManagerStubTest, ProcGetDisplaySnapshotWithOption05, TestS
         int res = stub_->OnRemoteRequest(code, data, reply, option);
         EXPECT_EQ(res, 0);
     }
+}
+
+/**
+ * @tc.name: IsOnboardDisplay
+ * @tc.desc: IsOnboardDisplay
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerStubTest, IsOnboardDisplay, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+    uint32_t code = static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_IS_ON_BOARD_DISPLAY);
+    DisplayId displayId = 0;
+
+    g_logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
+
+    data.WriteInterfaceToken(ScreenSessionManagerStub::GetDescriptor());
+    data.WriteUint64(displayId);
+    stub_->OnRemoteRequest(code, data, reply, option);
+    EXPECT_TRUE(g_logMsg.find("write res failed") == std::string::npos);
+    LOG_SetCallback(nullptr);
 }
 }
 }
