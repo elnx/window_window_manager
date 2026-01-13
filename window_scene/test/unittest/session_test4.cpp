@@ -1798,6 +1798,7 @@ HWTEST_F(WindowSessionTest4, GetIsMidScene_SubSession, TestSize.Level1)
     result = subSession->GetIsMidScene(isMidScene);
     EXPECT_EQ(result, WSError::WS_OK);
     EXPECT_EQ(isMidScene, true);
+    
 }
 } // namespace
 } // namespace Rosen

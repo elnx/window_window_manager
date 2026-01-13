@@ -1,0 +1,10 @@
+diff a/window_scene/test/unittest/session_test3.cpp b/window_scene/test/unittest/session_test3.cpp	(rejected hunks)
+@@ -1263,6 +1263,39 @@ HWTEST_F(WindowSessionTest3, GetIsMidScene, TestSize.Level1)
+     ASSERT_EQ(result, WSError::WS_OK);
+ }
+ 
+
++
+ /**
+  * @tc.name: GetIsHighlighted
+  * @tc.desc: GetIsHighlighted Test
