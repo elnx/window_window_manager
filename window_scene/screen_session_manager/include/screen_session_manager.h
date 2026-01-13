@@ -1078,6 +1078,7 @@ private:
     mutable std::recursive_mutex userDisplayNodeMapMutex_;
     std::map<int32_t, std::map<ScreenId, std::shared_ptr<RSDisplayNode>>> userDisplayNodeMap_;
     std::map<uint64_t, int32_t> displayNodePidMap_; // share the mutex with userDisplayNodeMap_;
+    std::vector<std::shared_ptr<RSDisplayNode>> removeFromTreeDisplayNodeList_;
     mutable std::recursive_mutex userPidMapMutex_;
     std::map<int32_t, int32_t> userPidMap_;
     std::condition_variable switchUserDisplayNodeCV_;
@@ -1087,13 +1088,13 @@ private:
     std::mutex aodOpCompleteMutex_;
     std::condition_variable aodOpCompleteCV_;
 
-    void CheckPidAndClearModifiers(int32_t userId, std::shared_ptr<RSDisplayNode>& displayNode);
     void AddOrUpdateUserDisplayNode(int32_t userId, ScreenId screenId, std::shared_ptr<RSDisplayNode>& displayNode);
     void RemoveUserDisplayNode(int32_t userId, ScreenId screenId);
     std::map<ScreenId, std::shared_ptr<RSDisplayNode>> GetUserDisplayNodeMap(int32_t userId);
     void SwitchUserDealUserDisplayNode(int32_t newUserId);
+    void CreateDisplayNodeForScreen(const sptr<ScreenSession>& screenSession, int32_t userId);
     void AddUserDisplayNodeOnTree(int32_t userId);
-    void RemoveUserDisplayNodeFromTree(int32_t userId);
+    void RemoveUserDisplayNodeFromTree(int32_t oldUserId, int32_t newUserId);
     bool CheckUserIsForeground(int32_t userId);
     void SetUserDisplayNodePositionZ(int32_t userId, float positionZ);
     void HandleNewUserDisplayNode(int32_t newUserId, bool coldBoot);
