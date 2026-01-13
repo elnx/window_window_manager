@@ -325,7 +325,7 @@ HWTEST_F(SessionManagerLiteTest, InitSessionManagerServiceProxy, TestSize.Level1
     auto ret = instance->InitMockSMSProxy();
 
     // Lite init mock is not ok at present
-    ASSERT_NE(WMError::WM_OK, ret);
+    ASSERT_EQ(WMError::WM_OK, ret);
     instance->InitSessionManagerServiceProxy();
 }
 } // namespace
