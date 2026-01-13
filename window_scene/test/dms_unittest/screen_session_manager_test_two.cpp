@@ -2496,7 +2496,7 @@ HWTEST_F(ScreenSessionManagerTest, RemoveUserDisplayNodeFromTree, TestSize.Level
     ssm_->userDisplayNodeMap_[userId].insert_or_assign(screenId2, node2);
     ssm_->AddUserDisplayNodeOnTree(userId);
     g_errLog.clear();
-    ssm_->RemoveUserDisplayNodeFromTree(userId);
+    ssm_->RemoveUserDisplayNodeFromTree(userId, userId);
     EXPECT_TRUE(g_errLog.find("userId: ") != std::string::npos);
     g_errLog.clear();
 }
