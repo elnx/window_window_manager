@@ -23,6 +23,7 @@
             OHOS::Rosen::WindowAccessibilityController*;
             OHOS::Rosen::RootScene*;
             OHOS::Rosen::WindowPrepareTerminateHandler*;
+            OHOS::Rosen::ScenePersistence::ScenePersistence*;
 
             VTT*FocusChangeInfo*;
             VTT*WindowVisibilityInfo*;
