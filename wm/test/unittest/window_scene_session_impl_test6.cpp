@@ -949,6 +949,33 @@ HWTEST_F(WindowSceneSessionImplTest6, ModifySidebarBlurProperty10, TestSize.Leve
     EXPECT_NEAR(SIDEBAR_DEFAULT_BRIGHTNESS_LIGHT, window->blurBrightnessValue_->Get(), 0.00001f);
     EXPECT_EQ(SIDEBAR_DEFAULT_MASKCOLOR_LIGHT, window->blurMaskColorValue_->Get().AsArgbInt());
 }
+
+/**
+ * @tc.name: SwitchFreeMultiWindow01
+ * @tc.desc: SwitchFreeMultiWindow
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest5, SwitchFreeMultiWindow01, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(nullptr, option);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ASSERT_NE(nullptr, window);
+    auto ref = window->SwitchFreeMultiWindow(false);
+    ASSERT_EQ(WSError::WS_ERROR_INVALID_WINDOW, ref);
+
+    window->property_->SetPersistentId(1);
+    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->hostSession_ = session;
+    window->property_->SetWindowName("SwitchFreeMultiWindow01");
+    window->windowSystemConfig_.freeMultiWindowSupport_ = false;
+    window->windowSystemConfig_.freeMultiWindowEnable_ = true;
+    window->property_->SetWindowModeSupportType(1);
+    window->state_ = WindowState::STATE_SHOWN;
+    maximizeWhenSwitchMultiWindowIfOnlySupportFullScreen();
+    EXPECT_EQ(window->IsLayoutFullScreen(), true);
+}
 }
 } // namespace Rosen
 } // namespace OHOS
