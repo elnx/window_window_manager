@@ -539,6 +539,7 @@ int32_t WindowSessionImpl::GetParentId() const
 
 bool WindowSessionImpl::IsWindowSessionInvalid() const
 {
+    TLOGI(WmsLogTag::DEFAULT, "[ani][wm]start");
     bool res = ((GetHostSession() == nullptr) || (GetPersistentId() == INVALID_SESSION_ID) ||
         (state_ == WindowState::STATE_DESTROYED));
     if (res) {
@@ -2180,6 +2181,14 @@ WMError WindowSessionImpl::SetUIContentByAbc(
 {
     return SetUIContentInner(contentInfo, env, storage, WindowSetUIContentType::BY_ABC,
         BackupAndRestoreType::NONE, ability);
+}
+
+WMError WindowSessionImpl::AniSetUIContentByAbc(
+    const std::string& contentInfo, ani_env* env, ani_object storage, AppExecFwk::Ability* ability)
+{
+    TLOGI(WmsLogTag::WMS_LIFE, "[ANI][wm]AniSetUIContentByAbc.");
+    return SetUIContentInner(contentInfo, env, storage, WindowSetUIContentType::BY_ABC,
+        BackupAndRestoreType::NONE, ability, 1);
 }
 
 void WindowSessionImpl::DestroyExistUIContent()

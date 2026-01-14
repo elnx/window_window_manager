@@ -1,0 +1,279 @@
+/*
+ * Copyright (c) 2025-2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+import common from '@ohos.app.ability.common';
+import { XComponentController } from 'arkui.component.xcomponent';
+import { LocalStorage } from '@ohos.arkui.stateManagement';
+import { typeNode } from 'arkui.FrameNode';
+import { NodeController } from '@ohos.arkui.node';
+import { BusinessError } from '@ohos.base';
+
+export type Callback<T> = (data: T) => void;
+export type CallbackState = (state: int) => void;
+export type OnCallback = Callback<typeNode.XComponent> | CallbackState;
+
+export namespace PiPWindow {
+  static { loadLibrary('pipwindowani_kit.z') };
+  console.info('[ani][ets]PiPWindow load pipwindowani_kit.z finish');
+
+  // PictureInPictureManager::GetPipEnabled() → true
+  export native function isPiPEnabled(): boolean;
+
+  export interface PiPController {
+    startPiP(): Promise<void>;
+    stopPiP(): Promise<void>;
+    // setAutoStartEnabled(enable: boolean): void;
+    // updateContentSize(width: int, height: int): void;
+    // updatePiPControlStatus(controlType: PiPControlType, status: PiPControlStatus): void;
+    // updateContentNode(contentNode: typeNode.XComponent): Promise<void>;
+    // setPiPControlEnabled(controlType: PiPControlType, enabled: boolean): void;
+    // getPiPWindowInfo(): Promise<PiPWindowInfo>;
+    // getPiPSettingSwitch(): Promise<boolean>;
+    // isPiPActive(): Promise<boolean>;
+    // onStateChange(callback: (state: PiPState, reason: string) => void): void;
+    // offStateChange(): void;
+    // onControlPanelActionEvent(callback: ControlPanelActionEventCallback): void;
+    // offControlPanelActionEvent(): void;
+    // onControlEvent(callback: Callback<ControlEventParam>): void;
+    // offControlEvent(callback?: Callback<ControlEventParam>): void;
+    // onPipWindowSizeChange(callback: Callback<PiPWindowSize>): void;
+    // offPipWindowSizeChange(callback?: Callback<PiPWindowSize>): void;
+    // PictureInPictureManager::IsSupportPiP() → "/etc/sceneboard.config"
+    isPiPSupported(): boolean;
+  }
+
+  let nativeObj: long;
+  export function setNativeObj(nativeObject: long): void {
+    nativeObj = nativeObject;
+  }
+  
+  type ControlPanelActionEventCallback = (event: PiPActionEventType, status?: int) => void;
+
+  export type PiPControlGroup = VideoPlayControlGroup | VideoCallControlGroup | VideoMeetingControlGroup | VideoLiveControlGroup;
+
+  export enum PiPTemplateType {
+    VIDEO_PLAY,
+    VIDEO_CALL,
+    VIDEO_MEETING,
+    VIDEO_LIVE,
+  }
+
+  export enum VideoPlayControlGroup {
+    VIDEO_PREVIOUS_NEXT = 101,
+    FAST_FORWARD_BACKWARD = 102,
+  }
+
+  export enum VideoCallControlGroup {
+    MICROPHONE_SWITCH = 201,
+    HANG_UP_BUTTON = 202,
+    CAMERA_SWITCH = 203,
+    MUTE_SWITCH = 204,
+  }
+
+  export enum VideoMeetingControlGroup {
+    HANG_UP_BUTTON = 301,
+    CAMERA_SWITCH = 302,
+    MUTE_SWITCH = 303,
+    MICROPHONE_SWITCH = 304,
+  }
+
+  export enum VideoLiveControlGroup {
+    VIDEO_PLAY_PAUSE = 401,
+    MUTE_SWITCH = 402,
+  }
+
+  export interface PiPWindowSize {
+    width: int;
+    height: int;
+    scale: float;
+  }
+
+  export interface PiPWindowInfo {
+    windowId: int;
+    size: PiPWindowSize;
+  }
+
+  export enum PiPState {
+    ABOUT_TO_START = 1,
+    STARTED = 2,
+    ABOUT_TO_STOP = 3,
+    STOPPED = 4,
+    ABOUT_TO_RESTORE = 5,
+    ERROR = 6,
+  }
+
+  export enum PiPControlStatus {
+    PLAY = 1,
+    PAUSE = 0,
+    OPEN = 1,
+    CLOSE = 0,
+  }
+
+  export enum PiPControlType {
+    VIDEO_PLAY_PAUSE = 0,
+    VIDEO_PREVIOUS = 1,
+    VIDEO_NEXT = 2,
+    FAST_FORWARD = 3,
+    FAST_BACKWARD = 4,
+    HANG_UP_BUTTON = 5,
+    MICROPHONE_SWITCH = 6,
+    CAMERA_SWITCH = 7,
+    MUTE_SWITCH = 8,
+  }
+
+  type PiPActionEventType = PiPVideoActionEvent | PiPCallActionEvent | PiPMeetingActionEvent | PiPLiveActionEvent;
+  type PiPVideoActionEvent = 'playbackStateChanged' | 'nextVideo' | 'previousVideo' | 'fastForward' | 'fastBackward';
+  type PiPCallActionEvent = 'hangUp' | 'micStateChanged' | 'videoStateChanged' | 'voiceStateChanged';
+  type PiPMeetingActionEvent = 'hangUp' | 'voiceStateChanged' | 'videoStateChanged' | 'micStateChanged';
+  type PiPLiveActionEvent = 'playbackStateChanged' | 'voiceStateChanged';
+
+  export interface ControlEventParam {
+    controlType: PiPControlType;
+    status?: PiPControlStatus;
+  }
+
+  export interface PiPConfiguration {
+    context: common.BaseContext;
+    componentController: XComponentController;
+    navigationId?: string;
+    templateType?: PiPTemplateType;
+    contentWidth?: int;
+    contentHeight?: int;
+    controlGroups?: Array<PiPControlGroup>;
+    customUIController?: NodeController;
+    localStorage?: LocalStorage;
+    defaultWindowSizeType?: int;
+  }
+  
+  export native function createSync(nativeObj: long, config: PiPConfiguration, contentNode?: typeNode.XComponent): PiPController;
+
+  function create(config: PiPConfiguration): Promise<PiPController> {
+    return new Promise<PiPController>((resolve: (value: PiPController) => void, reject: (error: BusinessError) => void ) => {
+        taskpool.execute((): PiPController => {
+            return createSync(nativeObj, config, undefined);
+        }).then((ret: Any) => {
+            resolve(ret as PiPController);
+        }).catch((err: Any) => {
+            reject(err as BusinessError);
+        });
+    });
+  }
+
+  function create(config: PiPConfiguration, contentNode: typeNode.XComponent): Promise<PiPController> {
+    return new Promise<PiPController>((resolve: (value: PiPController) => void, reject: (error: BusinessError) => void ) => {
+        taskpool.execute((): PiPController => {
+            return createSync(nativeObj, config, contentNode);
+        }).then((ret: Any) => {
+            resolve(ret as PiPController);
+        }).catch((err: Any) => {
+            reject(err as BusinessError);
+        });
+    });
+  }
+
+  export native function pipControllerFinalizerCallback(nativeObj: long): void;
+  let pipControllerFinalizerRegister = new FinalizationRegistry<long>(pipControllerFinalizerCallback);
+
+  export class PiPControllerInternal implements PiPController {
+
+    private nativeObj: long = 0;
+    public setNativeObj(nativeObject: long): void {
+      if (this.nativeObj) {
+        pipControllerFinalizerRegister.unregister(this);
+      }
+      pipControllerFinalizerRegister.register(this, nativeObj, this);
+      this.nativeObj = nativeObject;
+    }
+
+    native isPiPSupportedNative(nativeObj: long): boolean;
+    public isPiPSupported(): boolean {
+      return this.isPiPSupportedNative(this.nativeObj);
+    }
+
+    native startPiPNative(nativeObj: long): void;
+    public startPiP(): Promise<void> {
+        return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+            taskpool.execute((): void => {
+                this.startPiPNative(this.nativeObj);
+            }).then((ret: Any) :void => {
+                resolve(undefined);
+            }).catch((err: Any) :void => {
+                reject(err as BusinessError);
+            });
+        });
+    }
+
+    native stopPiPNative(nativeObj: long): void;
+    public stopPiP(): Promise<void> {
+        return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+            taskpool.execute((): void => {
+                this.stopPiPNative(this.nativeObj);
+            }).then((ret: Any) :void => {
+                resolve(undefined);
+            }).catch((err: Any) :void => {
+                reject(err as BusinessError);
+            });
+        });
+    }
+  }  // class PiPControllerInternal
+}  // namespace PiPWindow
+
+
+// use for PiPContent.ets only
+export namespace PiPManager {
+  static { loadLibrary('pipwindowani_kit.z') };
+  console.info('[ani][ets]PiPManager load pipwindowani_kit.z finish');
+
+  let nativeObj: long;
+  export function setNativeObj(nativeObject: long): void {
+    nativeObj = nativeObject;
+  }
+
+  export native function InitXComponentController(nativeObj: long, xComponentController: XComponentController): void;
+  export native function GetCustomUIController(nativeObj: long): NodeController;
+  export native function GetTypeNode(nativeObj: long): typeNode.XComponent;
+  export native function RegisterCallback(nativeObj: long, type: string, callback: OnCallback): void;
+  export native function UnregisterCallback(nativeObj: long, type: string): void;
+  export native function SetTypeNodeEnabled(nativeObj: long): void;
+  export native function SetPipNodeType(nativeObj: long, typeNode: typeNode.XComponent, markPip: boolean): void;
+
+  export function initXComponentController(xComponentController: XComponentController): void {
+    return InitXComponentController(nativeObj, xComponentController);
+  }
+
+  export function getCustomUIController(): NodeController {
+    return GetCustomUIController(nativeObj);
+  }
+
+  export function getTypeNode(): typeNode.XComponent {
+    return GetTypeNode(nativeObj);
+  }
+
+  export function setTypeNodeEnabled(): void {
+    return SetTypeNodeEnabled(nativeObj);
+  }
+
+  export function setPipNodeType(typeNode: typeNode.XComponent, markPip: boolean): void {
+    return SetPipNodeType(nativeObj, typeNode, markPip);
+  }
+
+  export function on(type: string, callback: OnCallback): void {
+    return RegisterCallback(nativeObj, type, callback);
+  }
+
+  export function off(type: string): void {
+    return UnregisterCallback(nativeObj, type);
+  }
+}  // namespace PiPManager

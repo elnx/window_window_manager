@@ -7561,6 +7561,7 @@ WMError WindowSceneSessionImpl::SetFollowParentWindowLayoutEnabled(bool isFollow
 
 WMError WindowSceneSessionImpl::IsTransitionAnimationSupported() const
 {
+    TLOGI(WmsLogTag::WMS_ANIMATION, "[ani][wm]IsTransitionAnimationSupported start");
     if (IsWindowSessionInvalid()) {
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
