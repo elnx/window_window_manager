@@ -34,9 +34,7 @@ group("unittest") {
     ":ws_setting_observer_test",
   ]
 
-  if (!window_manager_use_sceneboard) {
-    deps += [ ":ws_screen_session_manager_proxy_ut_test" ]
-  } else {
+  if (window_manager_use_sceneboard) {
     deps += [
       ":ws_screen_session_manager_proxy_test",
       ":ws_screen_session_manager_client_test",
@@ -57,6 +55,7 @@ group("unittest") {
       ":ws_screen_session_manager_lite_test",
       ":ws_screen_state_machine_test",
       ":ws_screen_session_manager_client_proxy_test",
+      ":ws_screen_session_manager_proxy_ut_test"
     ]
   }
 
