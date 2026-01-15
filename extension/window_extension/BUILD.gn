@@ -55,7 +55,7 @@ ohos_shared_library("libwindow_extension") {
 
   deps = [
     "${window_base_path}/utils:libwmutil",
-    "../../interfaces/kits/napi/window_runtime:window_native_kit",
+    "../../interfaces/kits/napi/window_runtime:window_native_kit_static",
     "../../utils:libwmutil_base",
     "../../window_scene/interfaces/innerkits:libwsutils",
     "../../wm:libwm",
