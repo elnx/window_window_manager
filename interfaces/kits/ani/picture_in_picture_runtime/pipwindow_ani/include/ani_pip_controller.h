@@ -18,34 +18,48 @@
 
 #include <map>
 #include <unordered_map>
+#include <mutex>
+#include <string>
+#include <utility>
+#include <vector>
 
+#include "ani.h"
 #include <refbase.h>
-#include "pip_window_controller.h"
-#include "pip_window_manager.h"
+
 #include "wm_common.h"
 #include "window_manager_hilog.h"
+#include "pip_window_controller.h"
+#include "pip_window_manager.h"
+#include "ani_pip_listener.h"
+
 
 namespace OHOS {
 namespace Rosen {
+ani_status ANI_Controller_Constructor(ani_vm *vm, uint32_t *result);
 ani_ref CreateAniPiPControllerObject(ani_env* env, sptr<PiPWindowController>& pipController);
+
 class AniPipController {
 public:
     explicit AniPipController(const sptr<PiPWindowController>& pipController);
     ~AniPipController();
+
     static void Finalizer(ani_env* env, ani_long nativeObj);
-    sptr<PiPWindowController> GetPiPWindowController() {
-        if (pipController_ == nullptr) {
-            TLOGI(WmsLogTag::WMS_PIP, "[ANI]pipController_ is null");
-        } else {
-            TLOGI(WmsLogTag::WMS_PIP, "[ANI]pipController_ is not null");
-        }
-        return pipController_;
-    }
-    ani_ref GetAniRef() { return aniRef_; }
+    sptr<PiPWindowController> GetPiPWindowController();
     void SetAniRef(const ani_ref& aniRef) { aniRef_ = aniRef; }
+    ani_ref GetAniRef() { return aniRef_; }
+
     static void StartPiPAni(ani_env* env, ani_object obj, ani_long nativeObj);
     static void StopPiPAni(ani_env* env, ani_object obj, ani_long nativeObj);
     static ani_boolean IsPiPSupportedAni(ani_env* env, ani_object obj, ani_long nativeObj);
+
+    static void SetAutoStartEnabledAni(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean enable);
+    static void UpdateContentSizeAni(ani_env* env, ani_object obj, ani_long nativeObj, ani_int width, ani_int height);
+    static void UpdatePiPControlStatusAni(ani_env* env, ani_object obj, ani_long nativeObj, ani_int controlType, ani_int status);
+    static void SetPiPControlEnabledAni(ani_env* env, ani_object obj, ani_long nativeObj, ani_int controlType, ani_boolean enabled);
+    static void UpdateContentNodeAni(ani_env* env, ani_object obj, ani_long nativeObj, ani_object node);
+    static ani_boolean GetPiPSettingSwitchAni(ani_env* env, ani_object obj, ani_long nativeObj);
+    static ani_boolean IsPiPActiveAni(ani_env* env, ani_object obj, ani_long nativeObj);
+    
 
 private:
     enum class AniListenerType : uint32_t {
@@ -55,15 +69,17 @@ private:
         SIZE_CHANGE_CB,
     };
 
-    void OnstartPiPAni(ani_env* env);
-    void OnstopPiPAni(ani_env* env);
-
     sptr<PiPWindowController> pipController_ = nullptr;
     ani_ref aniRef_ = nullptr;
-    std::map<std::string, AniListenerType> listenerCodeMap_;
+    static inline std::mutex mtxListener_;
+    
+    void OnstartPiPAni(ani_env* env);
+    void OnstopPiPAni(ani_env* env);
+    bool IsCallbackRegistered(ani_env* env, AniListenerType t, ani_ref callback);
+    WMError RegisterListenerLocked(AniListenerType t, const sptr<AniPiPWindowListener>& listener);
+    WMError UnregisterListenerLocked(AniListenerType t, const sptr<AniPiPWindowListener>& listener);
 };
 
-ani_status ANI_Controller_Constructor(ani_vm *vm, uint32_t *result);
 } // namespace Rosen
 } // namespace OHOS
 

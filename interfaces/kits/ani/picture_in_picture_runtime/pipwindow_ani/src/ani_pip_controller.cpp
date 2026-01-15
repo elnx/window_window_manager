@@ -12,7 +12,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
+#include <memory>
+#include <unordered_map>
 
 #include "ani_pip_controller.h"
 #include "ani_pip_utils.h"
@@ -52,6 +53,16 @@ void AniPipController::Finalizer(ani_env* env, ani_long nativeObj)
 {
     TLOGI(WmsLogTag::WMS_PIP, "Finalizer");
     std::unique_ptr<AniPipController>(reinterpret_cast<AniPipController*>(nativeObj));
+}
+
+sptr<PiPWindowController> AniPipController::GetPiPWindowController() 
+{
+    if (pipController_ == nullptr) {
+        TLOGI(WmsLogTag::WMS_PIP, "[ANI]pipController_ is null");
+    } else {
+        TLOGI(WmsLogTag::WMS_PIP, "[ANI]pipController_ is not null");
+    }
+    return pipController_;
 }
 
 ani_ref CreateAniPiPControllerObject(ani_env* env, sptr<PiPWindowController>& pipController)
@@ -200,6 +211,24 @@ ani_status OHOS::Rosen::ANI_Controller_Constructor(ani_vm *vm, uint32_t *result)
         ani_native_function {"stopPiPNative", "l:", reinterpret_cast<void*>(AniPipController::StopPiPAni)},
         ani_native_function {"isPiPSupportedNative", "l:z",
             reinterpret_cast<void*>(AniPipController::IsPiPSupportedAni)},
+        ani_native_function { "setAutoStartEnabledNative", "lz:",
+            reinterpret_cast<void*>(AniPipController::SetAutoStartEnabledAni) },
+        ani_native_function { "updateContentSizeNative", "lii:",
+            reinterpret_cast<void*>(AniPipController::UpdateContentSizeAni) },
+        ani_native_function { "updatePiPControlStatusNative", "lii:",
+            reinterpret_cast<void*>(AniPipController::UpdatePiPControlStatusAni) },
+        ani_native_function { "setPiPControlEnabledNative", "liz:",
+            reinterpret_cast<void*>(AniPipController::SetPiPControlEnabledAni) },
+        ani_native_function { "updateContentNodeNative", "lo:",
+            reinterpret_cast<void*>(AniPipController::UpdateContentNodeAni) },
+        ani_native_function { "getPiPSettingSwitchNative", "l:z",
+            reinterpret_cast<void*>(AniPipController::GetPiPSettingSwitchAni) },
+        ani_native_function { "isPiPActiveNative", "l:z",
+            reinterpret_cast<void*>(AniPipController::IsPiPActiveAni) },
+        ani_native_function {"onStateChangeNative", nullptr,
+            reinterpret_cast<void*>(AniPipController::RegisterOnStateChangeCallback)},
+        ani_native_function {"offStateChangeNative", nullptr,
+            reinterpret_cast<void*>(AniPipController::UnRegisterOnStateChangeCallback)},
     };
 
     for (auto method: methods) {

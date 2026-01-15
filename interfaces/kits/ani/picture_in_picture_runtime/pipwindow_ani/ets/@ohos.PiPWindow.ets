@@ -34,23 +34,23 @@ export namespace PiPWindow {
   export interface PiPController {
     startPiP(): Promise<void>;
     stopPiP(): Promise<void>;
-    // setAutoStartEnabled(enable: boolean): void;
-    // updateContentSize(width: int, height: int): void;
-    // updatePiPControlStatus(controlType: PiPControlType, status: PiPControlStatus): void;
-    // updateContentNode(contentNode: typeNode.XComponent): Promise<void>;
-    // setPiPControlEnabled(controlType: PiPControlType, enabled: boolean): void;
-    // getPiPWindowInfo(): Promise<PiPWindowInfo>;
-    // getPiPSettingSwitch(): Promise<boolean>;
-    // isPiPActive(): Promise<boolean>;
-    // onStateChange(callback: (state: PiPState, reason: string) => void): void;
-    // offStateChange(): void;
-    // onControlPanelActionEvent(callback: ControlPanelActionEventCallback): void;
-    // offControlPanelActionEvent(): void;
-    // onControlEvent(callback: Callback<ControlEventParam>): void;
-    // offControlEvent(callback?: Callback<ControlEventParam>): void;
-    // onPipWindowSizeChange(callback: Callback<PiPWindowSize>): void;
-    // offPipWindowSizeChange(callback?: Callback<PiPWindowSize>): void;
-    // PictureInPictureManager::IsSupportPiP() → "/etc/sceneboard.config"
+    setAutoStartEnabled(enable: boolean): void;
+    updateContentSize(width: int, height: int): void;
+    updatePiPControlStatus(controlType: PiPControlType, status: PiPControlStatus): void;
+    updateContentNode(contentNode: typeNode.XComponent): Promise<void>;
+    setPiPControlEnabled(controlType: PiPControlType, enabled: boolean): void;
+    getPiPWindowInfo(): Promise<PiPWindowInfo>;
+    getPiPSettingSwitch(): Promise<boolean>;
+    isPiPActive(): Promise<boolean>;
+    onStateChange(callback: (state: PiPState, reason: string) => void): void;
+    offStateChange(): void;
+    onControlPanelActionEvent(callback: ControlPanelActionEventCallback): void;
+    offControlPanelActionEvent(): void;
+    onControlEvent(callback: Callback<ControlEventParam>): void;
+    offControlEvent(callback?: Callback<ControlEventParam>): void;
+    onPipWindowSizeChange(callback: Callback<PiPWindowSize>): void;
+    offPipWindowSizeChange(callback?: Callback<PiPWindowSize>): void;
+    PictureInPictureManager::IsSupportPiP() → "/etc/sceneboard.config"
     isPiPSupported(): boolean;
   }
 
@@ -227,6 +227,15 @@ export namespace PiPWindow {
             });
         });
     }
+
+    native onStateChangeNative(nativeObj: long, callback: Object): void;
+    public onStateChange(callback: Callback<FloatingBallState>): void {
+      if (!this.nativeObj || !callback) {
+        return;
+      }
+      this.onStateChangeNative(this.nativeObj, callback);
+    }
+    
   }  // class PiPControllerInternal
 }  // namespace PiPWindow
 
