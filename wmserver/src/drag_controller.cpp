@@ -190,7 +190,7 @@ void MoveDragController::SetInputEventConsumer()
         return;
     }
     MMI::InputManager::GetInstance()->SetWindowInputEventConsumer(inputListener_, inputEventHandler_);
-    WLOGFI("MoveDragController SetWindowInputEventConsumer success, wid:%{public}u", windowId);
+    WLOGFI("MoveDragController SetWindowInputEventConsumer success");
 }
 
 void MoveDragController::SetWindowRoot(const sptr<WindowRoot>& windowRoot)
