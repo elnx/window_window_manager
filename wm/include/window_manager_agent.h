@@ -23,7 +23,7 @@ namespace OHOS {
 namespace Rosen {
 class WindowManagerAgent : public WindowManagerAgentStub {
 public:
-    WindowManagerAgent() = default;
+    WindowManagerAgent(const int32_t userId = INVALID_USER_ID);
     ~WindowManagerAgent() = default;
 
     void UpdateFocusChangeInfo(const sptr<FocusChangeInfo>& focusChangeInfo, bool focused) override;
@@ -47,6 +47,10 @@ public:
     void UpdatePiPWindowStateChanged(const std::string& bundleName, bool isForeground) override {}
     void NotifyWindowPropertyChange(uint32_t propertyDirtyFlags, const WindowInfoList& windowInfoList) override;
     void NotifySupportRotationChange(const SupportRotationInfo& supportRotationInfo) override;
+
+private:
+    // For multi user and multi screen.
+    int32_t userId_;
 };
 } // namespace Rosen
 } // namespace OHOS
