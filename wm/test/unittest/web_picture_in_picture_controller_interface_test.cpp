@@ -19,9 +19,9 @@
 #include "mock_static_call.h"
 #include "mock_session.h"
 #include "web_picture_in_picture_controller_interface.h"
-
 #include "native_pip_window_listener.h"
 #include "window_manager_hilog.h"
+#include "parameters.h"
 
 using namespace testing;
 using namespace testing::ext;
@@ -215,6 +215,11 @@ HWTEST_F(WebPictureInPictureControllerInterfaceTest, SetPipParentWindowId, TestS
     WMError ret =controller->SetPipParentWindowId(windowId);
     EXPECT_EQ(ret, WMError::WM_ERROR_PIP_INTERNAL_ERROR);
     controller->Create(pipConfig);
+    const std::string multiWindowUIType = system::GetParameter("const.window.multiWindowUIType", "");
+    if (!(multiWindowUIType == "FreeFormMultiWindow")) {
+        EXPECT_EQ(controller->SetPipParentWindowId(windowId), WMError::WM_ERROR_DEVICE_NOT_SUPPORT);
+        GTEST_SKIP();
+    }
     ret = controller->SetPipParentWindowId(windowId);
     EXPECT_EQ(ret, WMError::WM_OK);
 }

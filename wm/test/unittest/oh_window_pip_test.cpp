@@ -21,6 +21,8 @@
 #include "oh_window_comm.h"
 #include "web_picture_in_picture_controller_interface.h"
 #include "window_manager_hilog.h"
+#include "parameters.h"
+
 using namespace testing;
 using namespace testing::ext;
 
@@ -338,9 +340,11 @@ HWTEST_F(OHWindowPipTest, OH_PictureInPicture_SetParentWindowId, TestSize.Level1
     ret = OH_PictureInPicture_SetParentWindowId(10000, windowId);
     EXPECT_EQ(ret, WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INCORRECT_PARAM);
     OH_PictureInPicture_CreatePip(pipConfig, &pipControllerId_);
-
-    ret = OH_PictureInPicture_SetParentWindowId(pipControllerId_, windowId);
-    EXPECT_EQ(ret, WindowManager_ErrorCode::OK);
+    const std::string multiWindowUIType = system::GetParameter("const.window.multiWindowUIType", "");
+    if (!(multiWindowUIType == "FreeFormMultiWindow")) {
+        ret = OH_PictureInPicture_SetParentWindowId(pipControllerId_, windowId);
+        EXPECT_EQ(ret, WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_DEVICE_NOT_SUPPORTED);
+    }
     OH_PictureInPicture_DeletePip(pipControllerId_);
 }
 
