@@ -62,7 +62,6 @@ group("unittest") {
   ]
   if (!window_manager_use_sceneboard) {
     deps += [
-      
     ]
   }
   if (window_manager_use_sceneboard) {
