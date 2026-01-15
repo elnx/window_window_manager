@@ -112,6 +112,8 @@ ohos_shared_library("window_native_kit") {
   if (build_variant == "user") {
     defines += [ "IS_RELEASE_VERSION" ]
   }
+
+  version_script = "libwindow_native_kit.map"
 }
 
 ohos_shared_library("window_napi") {
