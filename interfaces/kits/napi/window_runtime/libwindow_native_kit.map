@@ -386,6 +386,14 @@
             OHOS::Rosen::WsNapiAsyncTask::*WsNapiAsyncTask*;
             OHOS::Rosen::WsNapiAsyncTask::Reject*;
             OHOS::Rosen::WsNapiAsyncTask::Resolve*;
+
+            OHOS::Rosen::JS_SIZE_CHANGE_REASON;
+            OHOS::Rosen::JS_TO_NATIVE_ORIENTATION_MAP;
+            OHOS::Rosen::JS_TO_NATIVE_WINDOW_MODE_MAP;
+            OHOS::Rosen::JS_TO_NATIVE_WINDOW_TYPE_MAP;
+            OHOS::Rosen::NATIVE_JS_TO_WINDOW_TYPE_MAP;
+            OHOS::Rosen::NATIVE_TO_JS_ORIENTATION_MAP;
+            OHOS::Rosen::NATIVE_TO_JS_WINDOW_MODE_MAP;
         };
     local:
     *;
