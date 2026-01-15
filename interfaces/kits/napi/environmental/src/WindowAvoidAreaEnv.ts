@@ -63,10 +63,12 @@ class WindowAvoidAreaPxEnv implements IEnvironmentValue<UIEnvAvoidArea> {
   constructor(context: UIContext) {
     try {
       this.#win = window.findWindow(context.getWindowName());
-      this.statusBar = this.#win.getWindowAvoidArea(AvoidAreaType.TYPE_SYSTEM);
-      this.cutout = this.#win.getWindowAvoidArea(AvoidAreaType.TYPE_CUTOUT);
+      const isImmersive = this.#win.isImmersiveLayout();
+      this.statusBar = isImmersive ? this.#win.getWindowAvoidArea(AvoidAreaType.TYPE_SYSTEM) : createEmptyAvoidArea();
+      this.cutout = isImmersive ? this.#win.getWindowAvoidArea(AvoidAreaType.TYPE_CUTOUT) : createEmptyAvoidArea();
       this.keyboard = this.#win.getWindowAvoidArea(AvoidAreaType.TYPE_KEYBOARD);
-      this.navigationIndicator = this.#win.getWindowAvoidArea(AvoidAreaType.TYPE_NAVIGATION_INDICATOR);
+      this.navigationIndicator = isImmersive ?
+        this.#win.getWindowAvoidArea(AvoidAreaType.TYPE_NAVIGATION_INDICATOR) : createEmptyAvoidArea();
       this.#win.on('avoidAreaChange', this.#avoidAreaChangeCallback);
     } catch (error) {
       hilog.error(HILOG_DOMAIN, HILOG_TAG, `[env] px env constructor failed, ${error.message}`);
@@ -74,18 +76,25 @@ class WindowAvoidAreaPxEnv implements IEnvironmentValue<UIEnvAvoidArea> {
   }
 
   #avoidAreaChangeCallback = ({ type, area }: window.AvoidAreaOptions) => {
+    const empty = createEmptyAvoidArea();
+    let isImmersive = false;
+    try {
+      isImmersive = this.#win.isImmersiveLayout();
+    } catch (error) {
+      hilog.error(HILOG_DOMAIN, HILOG_TAG, `[env] px env get immersive state failed, ${error.message}`);
+    }
     switch (type) {
       case AvoidAreaType.TYPE_SYSTEM:
-        this.statusBar = area;
+        this.statusBar = isImmersive ? area : empty;
         break;
       case AvoidAreaType.TYPE_CUTOUT:
-        this.cutout = area;
+        this.cutout = isImmersive ? area : empty;
         break;
       case AvoidAreaType.TYPE_KEYBOARD:
         this.keyboard = area;
         break;
       case AvoidAreaType.TYPE_NAVIGATION_INDICATOR:
-        this.navigationIndicator = area;
+        this.navigationIndicator = isImmersive ? area : empty;
         break;
     }
   };
@@ -152,18 +161,25 @@ class WindowAvoidAreaVpEnv implements IEnvironmentValue<UIEnvAvoidArea> {
 
   #avoidAreaChangeCallback = ({ type, area }: window.AvoidAreaOptions) => {
     this.#areaInPx.set(type, area);
+    const empty = createEmptyAvoidArea();
+    let isImmersive = false;
+    try {
+      isImmersive = this.#win.isImmersiveLayout();
+    } catch (error) {
+      hilog.error(HILOG_DOMAIN, HILOG_TAG, `[env] vp env get immersive state failed, ${error.message}`);
+    }
     switch (type) {
       case AvoidAreaType.TYPE_SYSTEM:
-        this.statusBar = this.#translateAvoidAreaToVp(area);
+        this.statusBar = isImmersive ? this.#translateAvoidAreaToVp(area) : empty;
         break;
       case AvoidAreaType.TYPE_CUTOUT:
-        this.cutout = this.#translateAvoidAreaToVp(area);
+        this.cutout = isImmersive ? this.#translateAvoidAreaToVp(area) : empty;
         break;
       case AvoidAreaType.TYPE_KEYBOARD:
         this.keyboard = this.#translateAvoidAreaToVp(area);
         break;
       case AvoidAreaType.TYPE_NAVIGATION_INDICATOR:
-        this.navigationIndicator = this.#translateAvoidAreaToVp(area);
+        this.navigationIndicator = isImmersive ? this.#translateAvoidAreaToVp(area) : empty;
         break;
     }
   };
@@ -176,20 +192,27 @@ class WindowAvoidAreaVpEnv implements IEnvironmentValue<UIEnvAvoidArea> {
     if (!this.#context) {
       return;
     }
+    const empty = createEmptyAvoidArea();
+    let isImmersive = false;
+    try {
+      isImmersive = this.#win.isImmersiveLayout();
+    } catch (error) {
+      hilog.error(HILOG_DOMAIN, HILOG_TAG, `[env] vp env get immersive state failed, ${error.message}`);
+    }
 
     if (this.#areaInPx.has(AvoidAreaType.TYPE_SYSTEM)) {
-      this.statusBar = this.#translateAvoidAreaToVp(this.#areaInPx.get(AvoidAreaType.TYPE_SYSTEM));
+      this.statusBar = isImmersive ?
+        this.#translateAvoidAreaToVp(this.#areaInPx.get(AvoidAreaType.TYPE_SYSTEM)) : empty;
     }
     if (this.#areaInPx.has(AvoidAreaType.TYPE_CUTOUT)) {
-      this.cutout = this.#translateAvoidAreaToVp(this.#areaInPx.get(AvoidAreaType.TYPE_CUTOUT));
+      this.cutout = isImmersive ? this.#translateAvoidAreaToVp(this.#areaInPx.get(AvoidAreaType.TYPE_CUTOUT)) : empty;
     }
     if (this.#areaInPx.has(AvoidAreaType.TYPE_KEYBOARD)) {
       this.keyboard = this.#translateAvoidAreaToVp(this.#areaInPx.get(AvoidAreaType.TYPE_KEYBOARD));
     }
     if (this.#areaInPx.has(AvoidAreaType.TYPE_NAVIGATION_INDICATOR)) {
-      this.navigationIndicator = this.#translateAvoidAreaToVp(
-        this.#areaInPx.get(AvoidAreaType.TYPE_NAVIGATION_INDICATOR)
-      );
+      this.navigationIndicator = isImmersive ?
+        this.#translateAvoidAreaToVp(this.#areaInPx.get(AvoidAreaType.TYPE_NAVIGATION_INDICATOR)) : empty;
     }
   }
 
