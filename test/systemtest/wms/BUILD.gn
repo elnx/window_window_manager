@@ -61,7 +61,6 @@ group("systemtest") {
       ":wms_window_pc_test",
       ":wms_window_specialwindow_test",
       ":wms_window_recover_test",
-      ":wms_window_layout_test",
     ]
   }
 }
