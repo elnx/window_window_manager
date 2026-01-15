@@ -92,7 +92,7 @@ bool IntentionEventManager::EnableInputEventListener(Ace::UIContent* uiContent,
     auto listener =
         std::make_shared<IntentionEventManager::InputEventListener>(uiContent, eventHandler, window);
     MMI::InputManager::GetInstance()->SetWindowInputEventConsumer(listener, eventHandler);
-    TLOGI(WmsLogTag::WMS_EVENT, "SetWindowInputEventConsumer success");
+    TLOGI(WmsLogTag::WMS_EVENT, "EnableInputEventListener SetWindowInputEventConsumer success");
 
     if (IS_BETA) {
         // Xcollie's SetTimerCounter task is set with the params to record count and time of the input down event
