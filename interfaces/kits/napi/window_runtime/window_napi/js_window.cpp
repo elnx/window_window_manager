@@ -9736,8 +9736,10 @@ napi_value JsWindow::OnSetReceiveDragEventEnabled(napi_env env, napi_callback_in
             task.Resolve(env, NapiGetUndefined(env));
         } else {
             TLOGNE(WmsLogTag::WMS_EVENT, "%{public}s set failed, result: %{public}d", where, *errCodePtr);
+            std::string errReasonMsg = (*errCodePtr == WmErrorCode::WM_ERROR_STATE_ABNORMALLY) ?
+            "Possible cause: The window is not created or destroyed." : "Possible cause: IPC error.";
             task.Reject(env, JsErrUtils::CreateJsError(env, *errCodePtr,
-                "[window][setReceiveDragEventEnabled]msg: set window receive drag failed"));
+                "[window][setReceiveDragEventEnabled]msg: set window receive drag failed;" + errReasonMsg));
         }
     };
     napi_value result = nullptr;
@@ -9750,8 +9752,10 @@ napi_value JsWindow::OnIsReceiveDragEventEnabled(napi_env env, napi_callback_inf
 {
     if (windowToken_ == nullptr){
         TLOGE(WmsLogTag::WMS_EVENT, "IsReceiveDragEventEnabled");
+        std::string errReasonMsg = (*errCodePtr == WmErrorCode::WM_ERROR_STATE_ABNORMALLY) ?
+            "Possible cause: The window is not created or destroyed." : "";
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, 
-            "[window][isReceiveDragEventEnabled]msg: IsReceiveDragEventEnabled");
+            "[window][isReceiveDragEventEnabled]msg: IsReceiveDragEventEnabled;" + errReasonMsg);
     }
 
     bool isReceiveDragEventEnabled = windowToken_->IsReceiveDragEventEnabled();
@@ -9792,8 +9796,10 @@ napi_value JsWindow::OnSetSeparationTouchEnabled(napi_env env, napi_callback_inf
             task.Resolve(env, NapiGetUndefined(env));
         } else {
             TLOGNE(WmsLogTag::WMS_EVENT, "%{public}s set failed, result: %{public}d", where, *errCodePtr);
+            std::string errReasonMsg = (*errCodePtr == WmErrorCode::WM_ERROR_STATE_ABNORMALLY) ?
+            "Possible cause: The window is not created or destroyed." : "Possible cause: IPC error.";
             task.Reject(env, JsErrUtils::CreateJsError(env, *errCodePtr,
-                "[window][setSeparationTouchEnabled]msg: set window receive drag failed"));
+                "[window][setSeparationTouchEnabled]msg: set window receive drag failed;" + errReasonMsg));
         }
     };
     napi_value result = nullptr;
@@ -9806,8 +9812,10 @@ napi_value JsWindow::OnIsSeparationTouchEnabled(napi_env env, napi_callback_info
 {
     if (windowToken_ == nullptr){
         TLOGE(WmsLogTag::WMS_EVENT, "IsSeparationTouchEnabled");
+        std::string errReasonMsg = (*errCodePtr == WmErrorCode::WM_ERROR_STATE_ABNORMALLY) ?
+            "Possible cause: The window is not created or destroyed." : "";
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, 
-            "[window][isSeparationTouchEnabled]msg: isSeparationTouchEnabled");
+            "[window][isSeparationTouchEnabled]msg: isSeparationTouchEnabled;" + errReasonMsg);
     }
 
     bool isSeparationTouchEnabled = windowToken_->IsSeparationTouchEnabled();
