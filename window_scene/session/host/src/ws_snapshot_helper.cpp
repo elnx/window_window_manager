@@ -92,7 +92,7 @@ uint32_t WSSnapshotHelper::GetWindowRotation() const
     return rotation;
 }
 
-bool WSSnapshotHelper::IsSnapshotNeedCorrect(SnapshotStatus key)
+bool WSSnapshotHelper::IsSnapshotNeedCorrect(SnapshotStatus key) const
 {
     return CORRECTION_ENABLE && (key == 0 || (FoldScreenStateInternel::IsSingleDisplaySuperFoldDevice() && key == 1));
 }
