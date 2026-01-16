@@ -9737,7 +9737,8 @@ napi_value JsWindow::OnSetReceiveDragEventEnabled(napi_env env, napi_callback_in
         } else {
             TLOGNE(WmsLogTag::WMS_EVENT, "%{public}s set failed, result: %{public}d", where, *errCodePtr);
             task.Reject(env, JsErrUtils::CreateJsError(env, *errCodePtr,
-                "[window][setReceiveDragEventEnabled]msg: set window receive drag failed"));
+                "[window][setReceiveDragEventEnabled]msg: set window receive drag failed;" \
+                "Possible cause: The window is not created or destroyed"));
         }
     };
     napi_value result = nullptr;
@@ -9751,7 +9752,8 @@ napi_value JsWindow::OnIsReceiveDragEventEnabled(napi_env env, napi_callback_inf
     if (windowToken_ == nullptr){
         TLOGE(WmsLogTag::WMS_EVENT, "IsReceiveDragEventEnabled");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, 
-            "[window][isReceiveDragEventEnabled]msg: IsReceiveDragEventEnabled");
+            "[window][isReceiveDragEventEnabled]msg: IsReceiveDragEventEnabled;Possible cause:" \
+            "The window is not created or destroyed.");
     }
 
     bool isReceiveDragEventEnabled = windowToken_->IsReceiveDragEventEnabled();
@@ -9793,7 +9795,8 @@ napi_value JsWindow::OnSetSeparationTouchEnabled(napi_env env, napi_callback_inf
         } else {
             TLOGNE(WmsLogTag::WMS_EVENT, "%{public}s set failed, result: %{public}d", where, *errCodePtr);
             task.Reject(env, JsErrUtils::CreateJsError(env, *errCodePtr,
-                "[window][setSeparationTouchEnabled]msg: set window receive drag failed"));
+                "[window][setSeparationTouchEnabled]msg: set window receive drag failed;" \
+                "Possible cause: The window is not created or destroyed."));
         }
     };
     napi_value result = nullptr;
@@ -9807,7 +9810,8 @@ napi_value JsWindow::OnIsSeparationTouchEnabled(napi_env env, napi_callback_info
     if (windowToken_ == nullptr){
         TLOGE(WmsLogTag::WMS_EVENT, "IsSeparationTouchEnabled");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, 
-            "[window][isSeparationTouchEnabled]msg: isSeparationTouchEnabled");
+            "[window][isSeparationTouchEnabled]msg: isSeparationTouchEnabled;" \
+            "Possible cause: The window is not created or destroyed.");
     }
 
     bool isSeparationTouchEnabled = windowToken_->IsSeparationTouchEnabled();
