@@ -15,22 +15,22 @@
 
 #include <gtest/gtest.h>
 
-#include <bundlemgr/launcher_service.h>
+#include "common/include/task_scheduler.h"
 #include "interfaces/include/ws_common.h"
 #include "iremote_object_mocker.h"
 #include "mock/mock_accesstoken_kit.h"
-#include "session_manager/include/scene_session_manager.h"
-#include "session_info.h"
-#include "session/host/include/scene_session.h"
-#include "session_manager.h"
-#include "session/host/include/scene_session.h"
-#include "session/host/include/main_session.h"
 #include "mock/mock_ibundle_mgr.h"
-#include "common/include/task_scheduler.h"
+#include "pointer_event.h"
+#include "session/host/include/main_session.h"
 #include "session/host/include/multi_instance_manager.h"
+#include "session/host/include/scene_session.h"
+#include "session/host/include/scene_session.h"
+#include "session_info.h"
+#include "session_manager.h"
+#include "session_manager/include/scene_session_manager.h"
 #include "test/mock/mock_session_stage.h"
 #include "test/mock/mock_window_event_channel.h"
-#include "pointer_event.h"
+#include <bundlemgr/launcher_service.h>
 
 using namespace testing;
 using namespace testing::ext;
