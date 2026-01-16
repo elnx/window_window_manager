@@ -1826,7 +1826,12 @@ WMError WindowSceneSessionImpl::Show(uint32_t reason, bool withAnimation, bool w
         return WMError::WM_ERROR_NULLPTR;
     }
     float density = GetVirtualPixelRatio(displayInfo);
-    if (!MathHelper::NearZero(virtualPixelRatio_ - density) ||
+    float virtualPixelRatioCopy;
+    {
+        std::lock_guard<std::mutex> lock(virtualPixelRatioMutex_);
+        virtualPixelRatioCopy = virtualPixelRatio_;
+    }
+    if (!MathHelper::NearZero(virtualPixelRatioCopy - density) ||
         !MathHelper::NearZero(property_->GetLastLimitsVpr() - density)) {
         UpdateDensityInner(displayInfo);
     }
@@ -2866,7 +2871,10 @@ Ace::ViewportConfig WindowSceneSessionImpl::FillTargetOrientationConfig(
     auto deviceRotation = static_cast<uint32_t>(displayInfo->GetDefaultDeviceRotationOffset());
     uint32_t transformHint = (targetRotation * ONE_FOURTH_FULL_CIRCLE_DEGREE + deviceRotation) % FULL_CIRCLE_DEGREE;
     float density = GetVirtualPixelRatio(displayInfo);
-    virtualPixelRatio_ = density;
+    {
+        std::lock_guard<std::mutex> lock(virtualPixelRatioMutex_);
+        virtualPixelRatio_ = density;
+    }
     config.SetSize(targetRect.width_, targetRect.height_);
     config.SetPosition(targetRect.posX_, targetRect.posY_);
     config.SetDensity(density);
