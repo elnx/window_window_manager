@@ -5053,7 +5053,7 @@ bool ScreenSessionManager::DoSetScreenPowerForAll(ScreenPowerState state, PowerS
         isDeviceShutDown_ = false;
     }
     gotScreenOffNotify_  = false;
-    keyguardDrawnDone_ = false;
+    SetKeyguardDrawnDoneFlag(false);
     TLOGNFI(WmsLogTag::DMS, "keyguardDrawnDone_ is false");
     prePowerStateChangeReason_ = reason;
     return SetScreenPower(status, reason);
@@ -5677,7 +5677,7 @@ void ScreenSessionManager::NotifyDisplayEvent(DisplayEvent event)
     }
     sessionDisplayPowerController_->NotifyDisplayEvent(event);
     if (event == DisplayEvent::KEYGUARD_DRAWN) {
-        keyguardDrawnDone_ = true;
+        SetKeyguardDrawnDoneFlag(true);
         TLOGNFI(WmsLogTag::DMS, "[UL_POWER]keyguardDrawnDone_ is true");
         if (needScreenOnWhenKeyguardNotify_) {
             std::unique_lock <std::mutex> lock(screenOnMutex_);
@@ -6456,6 +6456,7 @@ void ScreenSessionManager::AddVirtualScreenDeathRecipient(const sptr<IRemoteObje
     ScreenId smsScreenId)
 {
     if (deathRecipient_ == nullptr) {
+        std::lock_guard<std::mutex> lock(deathRecipientMutex_);
         TLOGNFW(WmsLogTag::DMS, "Create deathRecipient");
         deathRecipient_ =
             new(std::nothrow) AgentDeathRecipient([this](const sptr<IRemoteObject>& agent) { OnRemoteDied(agent); });
@@ -8286,7 +8287,10 @@ std::shared_ptr<Media::PixelMap> ScreenSessionManager::GetDisplaySnapshot(Displa
                 CheckAndSendHiSysEvent("GET_DISPLAY_SNAPSHOT", "hmos.screenshot");
             }
         }
-        isScreenShot_ = true;
+        {
+            std::lock_guard<std::mutex> lock(isScreenShotMutex_);
+            isScreenShot_ = true;
+        }
         NotifyCaptureStatusChanged();
         return res;
     } else if (errorCode) {
@@ -8326,7 +8330,10 @@ std::vector<std::shared_ptr<Media::PixelMap>> ScreenSessionManager::GetDisplayHD
         } else {
             TLOGNFE(WmsLogTag::DMS, "GetScreenHDRSnapshot get PixelMap vector failed");
         }
-        isScreenShot_ = true;
+        {
+            std::lock_guard<std::mutex> lock(isScreenShotMutex_);
+            isScreenShot_ = true;
+        }
         NotifyCaptureStatusChanged();
         return res;
     } else {
@@ -8370,7 +8377,10 @@ std::shared_ptr<Media::PixelMap> ScreenSessionManager::GetDisplaySnapshotWithOpt
             }
             TLOGNFI(WmsLogTag::DMS, "isNeedNotify_:%{public}d", option.isNeedNotify_);
             if (option.isNeedNotify_) {
-                isScreenShot_ = true;
+                {
+                    std::lock_guard<std::mutex> lock(isScreenShotMutex_);
+                    isScreenShot_ = true;
+                }
                 NotifyScreenshot(option.displayId_);
                 NotifyCaptureStatusChanged();
             }
@@ -8413,7 +8423,10 @@ std::vector<std::shared_ptr<Media::PixelMap>> ScreenSessionManager::GetDisplayHD
             }
             TLOGNI(WmsLogTag::DMS, "isNeedNotify_:%{public}d", option.isNeedNotify_);
             if (option.isNeedNotify_) {
-                isScreenShot_ = true;
+                {
+                    std::lock_guard<std::mutex> lock(isScreenShotMutex_);
+                    isScreenShot_ = true;
+                }
                 NotifyScreenshot(option.displayId_);
                 NotifyCaptureStatusChanged();
             }
@@ -8457,7 +8470,10 @@ std::shared_ptr<Media::PixelMap> ScreenSessionManager::GetSnapshotByPicker(Media
     if (pixelMap != nullptr && SessionPermission::IsBetaVersion()) {
         CheckAndSendHiSysEvent("GET_DISPLAY_SNAPSHOT", "hmos.screenshot");
     }
-    isScreenShot_ = true;
+    {
+        std::lock_guard<std::mutex> lock(isScreenShotMutex_);
+        isScreenShot_ = true;
+    }
     NotifyCaptureStatusChanged();
     *errorCode = DmErrorCode::DM_OK;
     return pixelMap;
@@ -10250,7 +10266,10 @@ void ScreenSessionManager::SetDefaultMultiScreenModeWhenSwitchUser()
         TLOGNFE(WmsLogTag::DMS, "screen session is null.");
         return;
     }
-    userSwitching_ = true;
+    {
+        std::unique_lock<std::mutex> lock(switchUserMutex_);
+        userSwitching_ = true;
+    }
     std::ostringstream oss;
     oss << "innerScreen screenId: " << innerSession->GetScreenId()
         << ", rsId: " << innerSession->GetRSScreenId()
@@ -10265,7 +10284,10 @@ void ScreenSessionManager::SetDefaultMultiScreenModeWhenSwitchUser()
             ExitOuterOnlyMode(innerSession->GetRSScreenId(), externalSession->GetRSScreenId(),
                 MultiScreenMode::SCREEN_MIRROR);
             switchUserCV_.notify_all();
-            userSwitching_ = false;
+            {
+                std::unique_lock<std::mutex> lock(switchUserMutex_);
+                userSwitching_ = false;
+            }
         } else {
             TLOGNFI(WmsLogTag::DMS, "change to mirror.");
             SetIsOuterOnlyMode(false);
@@ -10274,7 +10296,10 @@ void ScreenSessionManager::SetDefaultMultiScreenModeWhenSwitchUser()
     } else {
         TLOGNFI(WmsLogTag::DMS, "already mirror.");
         switchUserCV_.notify_all();
-        userSwitching_ = false;
+        {
+            std::unique_lock<std::mutex> lock(switchUserMutex_);
+            userSwitching_ = false;
+        }
     }
 #endif
 }
@@ -12488,7 +12513,10 @@ std::shared_ptr<Media::PixelMap> ScreenSessionManager::GetScreenCapture(const Ca
         CheckAndSendHiSysEvent("GET_DISPLAY_SNAPSHOT", "hmos.screenshot");
     }
     *errorCode = DmErrorCode::DM_OK;
-    isScreenShot_ = true;
+    {
+        std::lock_guard<std::mutex> lock(isScreenShotMutex_);
+        isScreenShot_ = true;
+    }
     /* notify scb to do toast */
     OnScreenCaptureNotify(GetDefaultScreenId(), IPCSkeleton::GetCallingUid(), SysCapUtil::GetClientName());
     /* notify application capture happend */
@@ -13235,7 +13263,10 @@ void ScreenSessionManager::NotifyExtendScreenDestroyFinish()
     }
     TLOGNFI(WmsLogTag::DMS, "destroy finish, notify block");
     switchUserCV_.notify_all();
-    userSwitching_ = false;
+    {
+        std::unique_lock<std::mutex> lock(switchUserMutex_);
+        userSwitching_ = false;
+    }
 }
 
 void ScreenSessionManager::SetRSScreenPowerStatus(ScreenId screenId, ScreenPowerStatus status, ScreenPowerEvent event)

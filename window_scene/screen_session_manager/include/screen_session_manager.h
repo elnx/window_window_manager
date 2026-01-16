@@ -794,6 +794,8 @@ private:
     bool IsExtendMode();
     DMError CanEnterCoordination();
     void SetPcStatus(bool isPc);
+    std::mutex isScreenShotMutex_;
+    std::mutex deathRecipientMutex_;
     const std::set<std::string> g_packageNames_ {};
 
     /**
