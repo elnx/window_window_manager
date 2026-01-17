@@ -195,6 +195,19 @@ bool ScreenStateMachine::DoAodExitAndSetPowerAllOff(ScreenPowerEvent event, cons
     return true;
 }
 
+bool ScreenStateMachine::DosetScreenFoldPowerFunc(ScreenPowerEvent event, const ScreenPowerInfoType& type)
+{
+    auto* switchScreenCallback = std::get_if<SwitchScreenCallback>(&type);
+    if (switchScreenCallback) {
+        TLOGD(WmsLogTag::DMS, "[ScreenPower FSM] success");
+        (*switchScreenCallback)();
+        return true;
+    }
+    TLOGE(WmsLogTag::DMS, "[ScreenPower FSM] switchScreenCallback is null");
+    return false;
+}
+
+
 bool ScreenStateMachine::ActionScreenPowerOff(ScreenPowerEvent event, const ScreenPowerInfoType& type)
 {
     bool ret = DoSetScreenPower(event, type);
@@ -249,6 +262,8 @@ void ScreenStateMachine::InitStateMachineTbl()
         ScreenTransitionState::SCREEN_ON, &ScreenStateMachine::DoSetScreenPower};
     stateMachine_[{ScreenTransitionState::WAIT_SCREEN_ON_READY, ScreenPowerEvent::SYNC_POWER_ON}] = {
         ScreenTransitionState::SCREEN_ON, &ScreenStateMachine::DoRecordTransNormal};
+    stateMachine_[{ScreenTransitionState::WAIT_SCREEN_ON_READY, ScreenPowerEvent::FOLD_SCREEN_SET_POWER}] = {
+        ScreenTransitionState::WAIT_SCREEN_ON_READY, &ScreenStateMachine::DosetScreenFoldPowerFunc};
 
     stateMachine_[{ScreenTransitionState::SCREEN_ON, ScreenPowerEvent::WAKEUP_BEGIN}] = {
         ScreenTransitionState::WAIT_SCREEN_ON_READY, &ScreenStateMachine::DoWakeUpBegin};
@@ -274,6 +289,8 @@ void ScreenStateMachine::InitStateMachineTbl()
     stateMachine_[{ScreenTransitionState::WAIT_LOCK_SCREEN_IND, ScreenPowerEvent::DMS_POWER_CB_END}] = {
         ScreenTransitionState::WAIT_SCREEN_CTRL_RSP, &ScreenStateMachine::DoRecordTransNormal,
         SCREEN_STATE_AOD_TIMEOUT_MS, &ScreenStateMachine::DoAodExitAndSetPowerAllOff};
+    stateMachine_[{ScreenTransitionState::WAIT_LOCK_SCREEN_IND, ScreenPowerEvent::FOLD_SCREEN_SET_POWER}] = {
+        ScreenTransitionState::WAIT_LOCK_SCREEN_IND, &ScreenStateMachine::DosetScreenFoldPowerFunc};
 
     stateMachine_[{ScreenTransitionState::WAIT_SCREEN_CTRL_RSP, ScreenPowerEvent::POWER_ON_DIRECTLY}] = {
         ScreenTransitionState::SCREEN_ON, &ScreenStateMachine::DoAodExitAndSetPowerOn};
@@ -323,6 +340,8 @@ void ScreenStateMachine::InitStateMachineTbl()
         ScreenTransitionState::SCREEN_OFF, &ScreenStateMachine::DoSetDisplayState};
     stateMachine_[{ScreenTransitionState::SCREEN_DOZE, ScreenPowerEvent::SET_DISPLAY_STATE_DOZE_SUSPEND}] = {
         ScreenTransitionState::SCREEN_DOZE_SUSPEND, &ScreenStateMachine::DoSetDisplayState};
+    stateMachine_[{ScreenTransitionState::SCREEN_DOZE, ScreenPowerEvent::FOLD_SCREEN_SET_POWER}] = {
+        ScreenTransitionState::SCREEN_DOZE, &ScreenStateMachine::DosetScreenFoldPowerFunc};
 
     stateMachine_[{ScreenTransitionState::SCREEN_DOZE_SUSPEND, ScreenPowerEvent::E_DOZE}] = {
         ScreenTransitionState::SCREEN_DOZE, &ScreenStateMachine::DoSetScreenPower};
@@ -333,6 +352,8 @@ void ScreenStateMachine::InitStateMachineTbl()
         ScreenTransitionState::SCREEN_OFF, &ScreenStateMachine::DoSetDisplayState};
     stateMachine_[{ScreenTransitionState::SCREEN_DOZE_SUSPEND, ScreenPowerEvent::SET_DISPLAY_STATE_DOZE}] = {
         ScreenTransitionState::SCREEN_DOZE, &ScreenStateMachine::DoSetDisplayState};
+    stateMachine_[{ScreenTransitionState::SCREEN_DOZE_SUSPEND, ScreenPowerEvent::FOLD_SCREEN_SET_POWER}] = {
+        ScreenTransitionState::SCREEN_DOZE_SUSPEND, &ScreenStateMachine::DosetScreenFoldPowerFunc};
 
     stateMachine_[{ScreenTransitionState::WAIT_SCREEN_ADVANCED_ON_READY,
         ScreenPowerEvent::SET_SCREEN_POWER_FOR_ALL_POWER_ON}] = {

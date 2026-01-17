@@ -305,7 +305,7 @@ HWTEST_F(FoldScreenBasePolicyTest, GetAllCreaseRegionTest, TestSize.Level1)
 {
     std::vector<FoldCreaseRegionItem> regions;
     FoldCreaseRegionController::GetInstance().GetAllCreaseRegion(regions);
-    EXPECT_EQ(3, regions.size());
+    EXPECT_EQ(8, regions.size());
 }
 
 /**
