@@ -341,6 +341,47 @@ enum class FoldDisplayMode: uint32_t {
     MAIN = 2,
     SUB = 3,
     COORDINATION = 4,
+    GLOBAL_FULL = 5,
+};
+
+const std::unordered_map<std::string, FoldDisplayMode> STRING_TO_FOLD_DISPLAY_MODE = {
+    {"0", FoldDisplayMode::UNKNOWN},
+    {"1", FoldDisplayMode::FULL},
+    {"2", FoldDisplayMode::MAIN},
+    {"3", FoldDisplayMode::SUB},
+    {"4", FoldDisplayMode::COORDINATION},
+    {"5", FoldDisplayMode::GLOBAL_FULL}
+};
+
+struct RotationCorrectionWhiteConfig {
+    std::string appName;
+    std::map<FoldDisplayMode, int32_t> useLogicCamera;  // 使用FoldDisplayMode枚举作为键
+    std::map<FoldDisplayMode, int32_t> customLogicDirection;
+
+    // 便捷访问函数
+    int getXxxxValue(FoldDisplayMode key, int32_t defaultValue = 0) const {
+        auto it = useLogicCamera.find(key);
+        if (it != useLogicCamera.end()) {
+            return it->second;
+        }
+        return defaultValue;
+    }
+
+    int getYyyyValue(FoldDisplayMode key, int32_t defaultValue = 0) const {
+        auto it = customLogicDirection.find(key);
+        if (it != customLogicDirection.end()) {
+            return it->second;
+        }
+        return defaultValue;
+    }
+
+    bool hasXxxxKey(FoldDisplayMode key) const {
+        return useLogicCamera.find(key) != useLogicCamera.end();
+    }
+
+    bool hasYyyyKey(FoldDisplayMode key) const {
+        return customLogicDirection.find(key) != customLogicDirection.end();
+    }
 };
 
 /**
