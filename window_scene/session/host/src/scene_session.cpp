@@ -339,6 +339,16 @@ void SceneSession::RemoveExtensionTokenInfo(const sptr<IRemoteObject>& abilityTo
     extensionTokenInfos_.erase(itr, extensionTokenInfos_.end());
 }
 
+bool SceneSession::HasExtensionTokenInfoWithTokenID(unit32_t callingTokenId)
+{
+    for (const auto& tokenInfo : extensionTokenInfos_) {
+        if (tokenInfo.callingTokenId == callingTokenId) {
+            return true;
+        }
+    }
+    return false;
+}
+
 void SceneSession::OnNotifyAboveLockScreen()
 {
     CheckExtensionOnLockScreenToClose();
