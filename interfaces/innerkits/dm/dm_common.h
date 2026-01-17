@@ -488,6 +488,26 @@ enum class FoldDisplayMode: uint32_t {
     GLOBAL_FULL = 5,
 };
 
+const std::unordered_map<std::string, FoldDisplayMode> STRING_TO_FOLD_DISPLAY_MODE = {
+    {"0", FoldDisplayMode::UNKNOWN},
+    {"1", FoldDisplayMode::FULL},
+    {"2", FoldDisplayMode::MAIN},
+    {"3", FoldDisplayMode::SUB},
+    {"4", FoldDisplayMode::COORDINATION},
+    {"5", FoldDisplayMode::GLOBAL_FULL}
+};
+
+void ConvertStringToFoldDisplayModeSafely(const std::string& str)
+{
+    auto it = STRING_TO_FOLD_DISPLAY_MODE.find(str);
+    if (it != STRING_TO_FOLD_DISPLAY_MODE.end()) {
+        return it->second;
+    }
+    TLOGW(WmsLogTag::DEFAULT, "[DMS] Unknown str: %{public}s", str.c_str());
+    return FoldDisplayMode::UNKNOWN;
+    }
+}
+
 /**
  * @brief Enumerates the super fold state change events.
  */

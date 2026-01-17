@@ -21,6 +21,7 @@
 #include <mutex>
 #include <condition_variable>
 #include <pixel_map.h>
+#include <tuple>
 
 #include "common/include/task_scheduler.h"
 #include "dm_common.h"
@@ -805,6 +806,15 @@ private:
      */
     bool ActiveUser(int32_t newUserId, int32_t& oldUserId, int32_t newScbPid);
     DisplayId GetUserDisplayId(int32_t targetUserId) const;
+
+    void GetRotationCorrectionWhiteListFromDatabase(bool isForce = false);
+    void RegisterRotationCorrectionWhiteListObserver();
+    std::shared_mutex rotationCorrectionWhiteMutex_;
+    std::vector<std::string> rotationCorrectionWhiteList_;
+    std::vector<std::tuple<std::string,
+                           std::unordered_map<FoldDisplayMode, bool>,
+                           std::unordered_map<FoldDisplayMode, uint32_t>>> rotationCorrectionWhiteList_;
+    std::atomic<bool> needReLoadWhiteList_ = true;
 
     void HandleSuperFoldDisplayInfoWhenKeyboardOn(const sptr<ScreenSession>& screenSession,
         sptr<DisplayInfo>& displayInfo);

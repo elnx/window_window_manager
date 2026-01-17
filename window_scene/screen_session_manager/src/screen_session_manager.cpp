@@ -2371,6 +2371,46 @@ void ScreenSessionManager::RegisterRotationCorrectionExemptionListObserver()
     ScreenSettingHelper::RegisterRotationCorrectionExemptionListObserver(updateFunc);
 }
 
+void ScreenSessionManager::GetRotationCorrectionWhiteListFromDatabase(bool isForce)
+{
+    {
+        std::shared_lock<std::shared_mutex> lock(rotationCorrectionWhiteMutex_);
+        if (!isForce && !(rotationCorrectionWhiteList_.empty() && needReLoadWhiteList_.load())) {
+            TLOGD(WmsLogTag::DMS, "no need query databese. needReinstall: %{public}d, whiteListIsempty: %{public}d",
+                rotationCorrectionWhiteList_.empty(), needReLoadWhiteList_.load());
+            return;
+        }
+    }
+    std::vector<std::string> rotationCorrectionWhiteList;
+    bool ret = ScreenSettingHelper::GetRotationCorrectionWhiteList(rotationCorrectionWhiteList);
+    if (!ret) {
+        TLOGNFE(WmsLogTag::DMS, "get correction White list failed");
+        needReLoadWhiteList_.store(true);
+        return;
+    }
+    if (rotationCorrectionWhiteList.size() == 0) {
+        TLOGNFE(WmsLogTag::DMS, "rotationCorrectionWhiteList is empty");
+        needReLoadWhiteList_.store(false);
+        return;
+    }
+    {
+        std::unique_lock<std::shared_mutex> lock(rotationCorrectionWhiteMutex_);
+        rotationCorrectionWhiteList_ = rotationCorrectionWhiteList;
+    }
+    TLOGNFI(WmsLogTag::DMS, "success");
+}
+
+void ScreenSessionManager::RegisterRotationCorrectionWhiteListObserver()
+{
+    if (!CORRECTION_ENABLE) {
+        TLOGD(WmsLogTag::DMS, "no need register");
+        return;
+    }
+    TLOGNFI(WmsLogTag::DMS, "register start");
+    SettingObserver::UpdateFunc updateFunc = [&](const std::string& key) { GetRotationCorrectionWhiteListFromDatabase(); };
+    ScreenSettingHelper::RegisterRotationCorrectionWhiteListObserver(updateFunc);
+}
+
 sptr<DisplayInfo> ScreenSessionManager::GetVisibleAreaDisplayInfoById(DisplayId displayId)
 {
     TLOGD(WmsLogTag::DMS, "enter, displayId: %{public}" PRIu64" ", displayId);
@@ -5490,6 +5530,7 @@ void ScreenSessionManager::BootFinishedCallback(const char *key, const char *val
         that.RegisterSettingDpiObserver();
         that.RegisterSettingExtendScreenDpiObserver();
         that.RegisterRotationCorrectionExemptionListObserver();
+        that.RegisterRotationCorrectionWhiteListObserver();
         that.RegisterSettingBorderingAreaPercentObserver();
         if (FoldScreenStateInternel::IsDualDisplayFoldDevice()) {
             that.RegisterSettingDuringCallStateObserver();
