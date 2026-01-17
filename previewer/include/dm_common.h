@@ -341,6 +341,16 @@ enum class FoldDisplayMode: uint32_t {
     MAIN = 2,
     SUB = 3,
     COORDINATION = 4,
+    GLOBAL_FULL = 5,
+};
+
+const std::unordered_map<std::string, FoldDisplayMode> STRING_TO_FOLD_DISPLAY_MODE = {
+    {"0", FoldDisplayMode::UNKNOWN},
+    {"1", FoldDisplayMode::FULL},
+    {"2", FoldDisplayMode::MAIN},
+    {"3", FoldDisplayMode::SUB},
+    {"4", FoldDisplayMode::COORDINATION},
+    {"5", FoldDisplayMode::GLOBAL_FULL}
 };
 
 /**

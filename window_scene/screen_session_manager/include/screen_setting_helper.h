@@ -22,6 +22,7 @@
 #include <sstream>
 #include <cinttypes>
 #include <set>
+#include <tuple>
 
 #include "screen_edid_parse.h"
 #include "setting_observer.h"
@@ -86,6 +87,12 @@ public:
         const std::string& key = SETTING_COMPATIBLE_APP_STRATEGY_KEY);
     static void GetCorrectionExemptionListFromJson(const std::string& exemptionListJsonStr,
         std::vector<std::string>& exemptionApps);
+    static void RegisterRotationCorrectionWhiteListObserver(SettingObserver::UpdateFunc func);
+    static void UnregisterRotationCorrectionWhiteListObserver();
+    static bool GetRotationCorrectionWhiteList(std::vector<RotationCorrectionWhiteConfig>& appConfigs,
+        const std::string& key = SETTING_ROTATION_CORRECT_KEY);
+    static void GetCorrectionWhiteListFromJson(const std::string& whiteListJsonStr,
+        std::vector<RotationCorrectionWhiteConfig>& appConfigs);
     template<typename T>
     static bool GetJsonValue(const nlohmann::json& payload, const std::string& key, T& result)
     {
@@ -120,6 +127,7 @@ private:
     static const constexpr char* SETTING_DURING_CALL_KEY {"during_call_state"};
     static const constexpr char* SETTING_RESOLUTION_EFFECT_KEY {"user_set_resolution_effect_select"};
     static const constexpr char* SETTING_COMPATIBLE_APP_STRATEGY_KEY {"COMPATIBLE_APP_STRATEGY"};
+    static const constexpr char* SETTING_ROTATION_CORRECT_KEY {"TODO"};
     static const constexpr char* SETTING_SCREEN_RESOLUTION_MODE_KEY {"user_set_resolution_mode"};
     static const constexpr char* SETTING_SCREEN_BORDERING_AREA_PERCENT_KEY {"bordering_area_percent"};
     static const constexpr uint32_t BASE_TEN = 10;
@@ -131,7 +139,51 @@ private:
     static sptr<SettingObserver> duringCallStateObserver_;
     static sptr<SettingObserver> resolutionEffectObserver_;
     static sptr<SettingObserver> correctionExemptionListObserver_;
+    static sptr<SettingObserver> correctionWhiteListObserver_;
     static sptr<SettingObserver> borderingAreaPercentObserver_;
+};
+
+struct RotationCorrectionWhiteConfig {
+    std::string appName;
+    std::map<FoldDisplayMode, int32_t> useLogicCamera;  // 使用FoldDisplayMode枚举作为键
+    std::map<FoldDisplayMode, int32_t> customLogicDirection;
+
+    // 便捷访问函数
+    int getXxxxValue(FoldDisplayMode key, int32_t defaultValue = 0) const {
+        auto it = xxxx.find(key);
+        if (it != xxxx.end()) {
+            return it->second;
+        }
+        return defaultValue;
+    }
+
+    int getYyyyValue(FoldDisplayMode key, int32_t defaultValue = 0) const {
+        auto it = yyyy.find(key);
+        if (it != yyyy.end()) {
+            return it->second;
+        }
+        return defaultValue;
+    }
+
+    void setXxxxValue(FoldDisplayMode key, int value) {
+        if (FoldDisplayModeConverter::isValidKey(key)) {
+            xxxx[key] = value;
+        }
+    }
+
+    void setYyyyValue(FoldDisplayMode key, int value) {
+        if (FoldDisplayModeConverter::isValidKey(key)) {
+            yyyy[key] = value;
+        }
+    }
+
+    bool hasXxxxKey(FoldDisplayMode key) const {
+        return xxxx.find(key) != xxxx.end();
+    }
+
+    bool hasYyyyKey(FoldDisplayMode key) const {
+        return yyyy.find(key) != yyyy.end();
+    }
 };
 } // namespace Rosen
 } // namespace OHOS

@@ -35,6 +35,7 @@ sptr<SettingObserver> ScreenSettingHelper::extendScreenDpiObserver_;
 sptr<SettingObserver> ScreenSettingHelper::duringCallStateObserver_;
 sptr<SettingObserver> ScreenSettingHelper::resolutionEffectObserver_;
 sptr<SettingObserver> ScreenSettingHelper::correctionExemptionListObserver_;
+sptr<SettingObserver> ScreenSettingHelper::correctionWhiteListObserver_;
 sptr<SettingObserver> ScreenSettingHelper::borderingAreaPercentObserver_;
 constexpr int32_t PARAM_NUM_TEN = 10;
 constexpr uint32_t EXPECT_ACTIVE_MODE_SIZE = 4;
@@ -999,6 +1000,116 @@ void ScreenSettingHelper::GetCorrectionExemptionListFromJson(const std::string& 
             exemptionApps.emplace_back(name);
         }
     }
+}
+
+void ScreenSettingHelper::RegisterRotationCorrectionWhiteListObserver(SettingObserver::UpdateFunc func)
+{
+    if (correctionWhiteListObserver_ != nullptr) {
+        TLOGI(WmsLogTag::DMS, "observer is registered");
+        return;
+    }
+    SettingProvider& settingProvider = SettingProvider::GetInstance(DISPLAY_MANAGER_SERVICE_SA_ID);
+    correctionWhiteListObserver_ = settingProvider.CreateObserver(SETTING_ROTATION_CORRECT_KEY, func);
+    if (correctionWhiteListObserver_ == nullptr) {
+        TLOGE(WmsLogTag::DMS, "create observer failed");
+        return;
+    }
+    ErrCode ret = settingProvider.RegisterObserver(correctionWhiteListObserver_);
+    if (ret != ERR_OK) {
+        TLOGE(WmsLogTag::DMS, "failed, ret:%{public}d", ret);
+        correctionWhiteListObserver_ = nullptr;
+    }
+}
+
+void ScreenSettingHelper::UnregisterRotationCorrectionWhiteListObserver()
+{
+    if (correctionWhiteListObserver_ == nullptr) {
+        TLOGI(WmsLogTag::DMS, "observer is nullptr");
+        return;
+    }
+    SettingProvider& settingProvider = SettingProvider::GetInstance(DISPLAY_MANAGER_SERVICE_SA_ID);
+    ErrCode ret = settingProvider.UnregisterObserver(correctionWhiteListObserver_);
+    if (ret != ERR_OK) {
+        TLOGE(WmsLogTag::DMS, "failed, ret:%{public}d", ret);
+    }
+    correctionWhiteListObserver_ = nullptr;
+}
+
+bool ScreenSettingHelper::GetRotationCorrectionWhiteList(std::vector<RotationCorrectionWhiteConfig>& appConfigs,
+    const std::string& key)
+{
+    apps.clear();
+    std::string value = "";
+    SettingProvider& settingProvider = SettingProvider::GetInstance(DISPLAY_MANAGER_SERVICE_SA_ID);
+    ErrCode ret = settingProvider.GetStringValue(key, value);
+    if (ret != ERR_OK) {
+        TLOGE(WmsLogTag::DMS, "failed, ret=%{public}d", ret);
+        return false;
+    }
+    GetCorrectionWhiteListFromJson(value, apps);
+    return true;
+}
+
+void ScreenSettingHelper::GetCorrectionWhiteListFromJson(const std::string& whiteListJsonStr,
+    std::vector<RotationCorrectionWhiteConfig>& appConfigs)
+{
+    nlohmann::json whiteListJson = nlohmann::json::parse(whiteListJsonStr, nullptr, false);
+    if (whiteListJson.is_discarded()) {
+        TLOGE(WmsLogTag::DMS, "parse json failed");
+        return;
+    }
+    for (auto it = whiteListJson.begin(); it != whiteListJson.end(); ++it) {
+        const nlohmann::json& value = it.value();
+        std::string name = "";
+        bool exemptNaturalDirectionCorrect = false;
+        GetJsonValue(value, "name", name);
+        if (name.empty()) {
+            continue;
+        }
+        GetJsonValue(value, "exemptNaturalDirectionCorrect", exemptNaturalDirectionCorrect);
+        if (exemptNaturalDirectionCorrect) {
+            apps.emplace_back(name);
+        }
+    }
+}
+
+bool fromJson(const nlohmann::json& j, RotationCorrectionWhiteConfig& config) {
+    if (j.is_null() || !j.is_object()) {
+        TLOGE(WmsLogTag::DMS, "invalid json object");
+        return false;
+    }
+
+    // 获取name字段
+    if (!j.contains("name") || !j["name"].is_string()) {
+        TLOGE(WmsLogTag::DMS, "failed to parse app name");
+        return false;
+    }
+
+    std::string nameStr;
+    nameStr = j["name"].get<std::string>();
+
+    if (nameStr.empty()) {
+        TLOGE(WmsLogTag::DMS, "app name is empty");
+        return false;
+    }
+
+    config.appName = std::move(nameStr);
+
+    // 解析xxxx对象
+    if (j.contains("xxxx")) {
+        if (!parseJsonObjectToEnumMap(j["xxxx"], config.xxxx)) {
+            std::cerr << "警告: 解析xxxx对象失败" << std::endl;
+        }
+    }
+
+    // 解析yyyy对象
+    if (j.contains("yyyy")) {
+        if (!parseJsonObjectToEnumMap(j["yyyy"], config.yyyy)) {
+            std::cerr << "警告: 解析yyyy对象失败" << std::endl;
+        }
+    }
+
+    return true;
 }
 // LCOV_EXCL_STOP
 } // namespace Rosen
