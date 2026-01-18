@@ -832,6 +832,7 @@ ohos_static_library("wm_unittest_common") {
     "special_window:*",
     "ui_extension:*",
     "window_recover:*",
+    "window_pattern:*",
   ]
 
   testonly = true
