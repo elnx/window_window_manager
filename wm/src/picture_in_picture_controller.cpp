@@ -29,6 +29,7 @@ namespace {
 PictureInPictureController::PictureInPictureController(sptr<PipOption> pipOption, sptr<Window> mainWindow,
     uint32_t windowId, napi_env env)
 {
+    TLOGW(WmsLogTag::WMS_PIP, "PictureInPictureController constructor");
     pipOption_ = pipOption;
     mainWindow_ = mainWindow;
     mainWindowId_ = windowId;
@@ -42,7 +43,7 @@ PictureInPictureController::~PictureInPictureController()
     if (!isAutoStartEnabled_) {
         return;
     }
-    PictureInPictureManager::DetachAutoStartController(handleId_, weakRef_);
+    PictureInPictureManager::DetachAutoStartController(handleId_, weakRef_, mainWindowId_);
 }
 
 WMError PictureInPictureController::CreatePictureInPictureWindow(StartPipType startType)
@@ -56,8 +57,8 @@ WMError PictureInPictureController::CreatePictureInPictureWindow(StartPipType st
         TLOGE(WmsLogTag::WMS_PIP, "mainWindowXComponentController or mainWindow is nullptr");
         return WMError::WM_ERROR_PIP_CREATE_FAILED;
     }
-    TLOGI(WmsLogTag::WMS_PIP, "mainWindow:%{public}u, mainWindowState:%{public}u",
-        mainWindowId_, mainWindow_->GetWindowState());
+    TLOGI(WmsLogTag::WMS_PIP, "mainWindow:%{public}u, mainWindowState:%{public}u, controllerId:%{public}u ",
+        mainWindowId_, mainWindow_->GetWindowState(), controllerId_);
     mainWindowLifeCycleListener_ = sptr<PictureInPictureController::WindowLifeCycleListener>::MakeSptr();
     mainWindow_->RegisterLifeCycleListener(mainWindowLifeCycleListener_);
     if (startType != StartPipType::AUTO_START && mainWindow_->GetWindowState() != WindowState::STATE_SHOWN) {
@@ -96,51 +97,66 @@ WMError PictureInPictureController::StartPictureInPicture(StartPipType startType
         TLOGE(WmsLogTag::WMS_PIP, "pipOption is null or Get PictureInPictureOption failed");
         return WMError::WM_ERROR_PIP_CREATE_FAILED;
     }
+    auto templateType = pipOption_->GetPipTemplate();
     if (curState_ == PiPWindowState::STATE_STARTING || curState_ == PiPWindowState::STATE_STARTED) {
         TLOGW(WmsLogTag::WMS_PIP, "pipWindow is starting, state: %{public}u, id: %{public}u, mainWindow: %{public}u",
             curState_, (window_ == nullptr) ? INVALID_WINDOW_ID : window_->GetWindowId(), mainWindowId_);
         SingletonContainer::Get<PiPReporter>().ReportPiPStartWindow(static_cast<int32_t>(startType),
-            pipOption_->GetPipTemplate(), PipConst::FAILED, "Pip window is starting");
+            templateType, PipConst::FAILED, "Pip window is starting");
         return WMError::WM_ERROR_PIP_REPEAT_OPERATION;
     }
     if (!IsPullPiPAndHandleNavigation()) {
         TLOGE(WmsLogTag::WMS_PIP, "Navigation operate failed");
         return WMError::WM_ERROR_PIP_CREATE_FAILED;
     }
+    std::lock_guard<std::mutex> lock(PictureInPictureControllerBase::activeMutex_);
     curState_ = PiPWindowState::STATE_STARTING;
-    if (PictureInPictureManager::HasActiveController() && !PictureInPictureManager::IsActiveController(weakRef_)) {
-        // if current controller is not the active one, but belongs to the same mainWindow, reserve pipWindow
-        if (PictureInPictureManager::IsAttachedToSameWindow(mainWindowId_)) {
-            window_ = PictureInPictureManager::GetCurrentWindow();
-            if (window_ == nullptr) {
-                TLOGE(WmsLogTag::WMS_PIP, "Reuse pipWindow failed");
-                curState_ = PiPWindowState::STATE_UNDEFINED;
-                return WMError::WM_ERROR_PIP_CREATE_FAILED;
-            }
-            TLOGI(WmsLogTag::WMS_PIP, "Reuse pipWindow: %{public}u as attached to the same mainWindow: %{public}u",
-                window_->GetWindowId(), mainWindowId_);
-            PictureInPictureManager::DoClose(false, false);
-            mainWindowXComponentController_ = IsTypeNodeEnabled() ? nullptr : pipOption_->GetXComponentController();
-            UpdateWinRectByComponent();
-            UpdateContentSize(windowRect_.width_, windowRect_.height_);
-            PictureInPictureManager::PutPipControllerInfo(window_->GetWindowId(), this);
-            WMError err = ShowPictureInPictureWindow(startType);
-            if (err != WMError::WM_OK) {
-                curState_ = PiPWindowState::STATE_UNDEFINED;
-            } else {
-                curState_ = PiPWindowState::STATE_STARTED;
-            }
+    PictureInPictureManager::AddActiveController(this);
+    if (PictureInPictureManager::isExceedLimitCount(templateType) &&
+        !PictureInPictureManager::IsActiveController(weakRef_)) {
+        auto err = Resume(startType, templateType);
+        if (err != WMError::WM_OK) {
+            PictureInPictureManager::RemoveActiveController(this);
             return err;
         }
-        // otherwise, stop the previous one
-        PictureInPictureManager::DoClose(true, true);
     }
-
     WMError errCode = StartPictureInPictureInner(startType);
     if (errCode != WMError::WM_OK) {
+        PictureInPictureManager::RemoveActiveController(this);
         DeletePIPMode();
     }
     return errCode;
+}
+
+WMError PictureInPictureController::Resume(StartPipType startType, uint32_t type)
+{    // get first same template group window
+    auto window = PictureInPictureManager::GetFirstWindow(type);
+    if (window == nullptr) {
+        TLOGE(WmsLogTag::WMS_PIP, "Reuse pipWindow failed");
+        curState_ = PiPWindowState::STATE_UNDEFINED;
+        return WMError::WM_ERROR_PIP_CREATE_FAILED;
+    }
+    auto windowId = window->GetWindowId();
+    // if current controller is not the active one, but belongs to the same mainWindow, reserve pipWindow
+    if (PictureInPictureManager::IsAttachedToSameWindow(mainWindowId_)) {
+        TLOGI(WmsLogTag::WMS_PIP, "Reuse pipWindow: %{public}u as attached to the same mainWindow: %{public}u",
+            windowId, mainWindowId_);
+        PictureInPictureManager::DoClose(false, false, windowId);
+        mainWindowXComponentController_ = IsTypeNodeEnabled() ? nullptr : pipOption_->GetXComponentController();
+        UpdateWinRectByComponent();
+        UpdateContentSize(windowRect_.width_, windowRect_.height_);
+        PictureInPictureManager::PutPipControllerInfo(windowId, this);
+        WMError err = ShowPictureInPictureWindow(startType);
+        if (err != WMError::WM_OK) {
+            curState_ = PiPWindowState::STATE_UNDEFINED;
+        } else {
+            curState_ = PiPWindowState::STATE_STARTED;
+        }
+        return err;
+    }
+    // otherwise, stop the previous one
+    PictureInPictureManager::DoClose(true, true, windowId);
+    return WMError::WM_OK;
 }
 
 void PictureInPictureController::SetAutoStartEnabled(bool enable)
@@ -163,14 +179,14 @@ void PictureInPictureController::SetAutoStartEnabled(bool enable)
         if (!IsPullPiPAndHandleNavigation()) {
             TLOGE(WmsLogTag::WMS_PIP, "Navigation operate failed");
             isAutoStartEnabled_ = false;
-            mainWindow_->SetAutoStartPiP(false, priority, contentWidth, contentHeight);
+            TrySetWindowAutoStartPip(false, priority, contentWidth, contentHeight);
             return;
         }
         mainWindow_->SetAutoStartPiP(true, priority, contentWidth, contentHeight);
-        PictureInPictureManager::AttachAutoStartController(handleId_, weakRef_);
+        PictureInPictureManager::AttachAutoStartController(handleId_, weakRef_, mainWindow_->GetWindowId());
     } else {
-        mainWindow_->SetAutoStartPiP(false, priority, contentWidth, contentHeight);
-        PictureInPictureManager::DetachAutoStartController(handleId_, weakRef_);
+        PictureInPictureManager::DetachAutoStartController(handleId_, weakRef_, mainWindow_->GetWindowId());
+        TrySetWindowAutoStartPip(false, priority, contentWidth, contentHeight);
         if (IsTypeNodeEnabled()) {
             TLOGI(WmsLogTag::WMS_PIP, "typeNode enabled");
             return;
@@ -184,6 +200,17 @@ void PictureInPictureController::SetAutoStartEnabled(bool enable)
             }
         }
     }
+}
+
+void PictureInPictureController::TrySetWindowAutoStartPip(const bool &enable, const uint32_t &priority,
+    const uint32_t &contentWidth, const uint32_t &contentHeight)
+{
+    if (!enable && PictureInPictureManager::IsAutoStartControllerEmplty()) {
+        TLOGI(WmsLogTag::WMS_PIP, "auto start controller empty, disable pip auto start.");
+        mainWindow_->SetAutoStartPiP(false, priority, contentWidth, contentHeight);
+        return;
+    }
+    TLOGI(WmsLogTag::WMS_PIP, "try disable but has other auto start controller.");
 }
 
 void PictureInPictureController::IsAutoStartEnabled(bool& enable) const
@@ -425,6 +452,9 @@ WMError PictureInPictureController::SetXComponentController(std::shared_ptr<XCom
         TLOGE(WmsLogTag::WMS_PIP, "error when setXController, one of the xComponentController is null");
         return WMError::WM_ERROR_PIP_STATE_ABNORMALLY;
     }
+    // XComponentController cc = mainWindowXComponentController_.get();
+    TLOGI(WmsLogTag::WMS_PIP, "lytest SetExtController mainWindowXComponentController_  ");
+        // (std::shared_ptr<XComponentController>)mainWindowXComponentController_, (std::shared_ptr<XComponentController>)pipXComponentController_);
     XComponentControllerErrorCode errorCode =
         mainWindowXComponentController_->SetExtController(pipXComponentController_);
     if (errorCode != XComponentControllerErrorCode::XCOMPONENT_CONTROLLER_NO_ERROR) {

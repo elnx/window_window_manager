@@ -27,6 +27,7 @@ public:
     PictureInPictureController(sptr<PipOption> pipOption, sptr<Window> mainWindow, uint32_t mainWindowId, napi_env env);
     ~PictureInPictureController();
     WMError StartPictureInPicture(StartPipType startType) override;
+    WMError Resume(StartPipType startType, uint32_t type);
     void SetAutoStartEnabled(bool enable) override;
     void IsAutoStartEnabled(bool& enable) const override;
     void UpdateContentSize(int32_t width, int32_t height) override;
@@ -47,6 +48,9 @@ protected:
     void UpdatePiPSourceRect() const override;
     void SetUIContent() const override;
     void ResetExtController() override;
+    void TrySetWindowAutoStartPip(const bool &enable, const uint32_t &priority,
++        const uint32_t &contentWidth, const uint32_t &contentHeight) override;
+
     wptr<PictureInPictureController> weakRef_ = nullptr;
     std::shared_ptr<XComponentController> mainWindowXComponentController_ = nullptr;
     int32_t firstHandleId_ = -1;

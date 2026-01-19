@@ -26,6 +26,7 @@ using namespace Ace;
 namespace {
     constexpr int32_t NUMBER_ONE = 1;
     constexpr int32_t NUMBER_TWO = 2;
+    constexpr int32_t NUMBER_THREE = 3;
     constexpr int32_t NUMBER_FOUR = 4;
     const std::string STATE_CHANGE_CB = "stateChange";
     const std::string UPDATE_TYPE_CB = "nodeUpdate";
@@ -93,7 +94,7 @@ JsPipManager::~JsPipManager()
 
 void JsPipManager::Finalizer(napi_env env, void* data, void* hint)
 {
-    TLOGD(WmsLogTag::WMS_PIP, "[NAPI]");
+    TLOGI(WmsLogTag::WMS_PIP, "[NAPI]");
     std::unique_ptr<JsPipManager>(static_cast<JsPipManager*>(data));
 }
 
@@ -105,29 +106,32 @@ napi_value JsPipManager::InitXComponentController(napi_env env, napi_callback_in
 
 napi_value JsPipManager::OnInitXComponentController(napi_env env, napi_callback_info info)
 {
-    TLOGD(WmsLogTag::WMS_PIP, "[NAPI]");
+    TLOGI(WmsLogTag::WMS_PIP, "[NAPI]");
     size_t argc = 4;
     napi_value argv[4] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
-    if (argc < NUMBER_ONE) {
+    if (argc < NUMBER_TWO) {
         TLOGE(WmsLogTag::WMS_PIP, "Argc count is invalid: %{public}zu", argc);
         return NapiThrowInvalidParam(env);
     }
     napi_value xComponentController = argv[0];
     std::shared_ptr<XComponentController> xComponentControllerResult =
         XComponentController::GetXComponentControllerFromNapiValue(env, xComponentController);
-    sptr<Window> pipWindow = Window::Find(PIP_WINDOW_NAME);
+    napi_value napiWindowId = argv[1];
+    uint32_t windowId = 0;
+    ConvertFromJsValue(env, napiWindowId, windowId);
+    TLOGW(WmsLogTag::WMS_PIP, "windowId id is %{public}d", windowId);
+    sptr<Window> pipWindow = Window::GetWindowWithId(windowId);
     if (pipWindow == nullptr) {
         TLOGE(WmsLogTag::WMS_PIP, "Failed to find pip window");
         return NapiGetUndefined(env);
     }
-    int32_t windowId = static_cast<int32_t>(pipWindow->GetWindowId());
     sptr<PictureInPictureControllerBase> pipController = PictureInPictureManager::GetPipControllerInfo(windowId);
     if (pipController == nullptr) {
         TLOGE(WmsLogTag::WMS_PIP, "Failed to get pictureInPictureController");
         return NapiGetUndefined(env);
     }
-    TLOGI(WmsLogTag::WMS_PIP, "set xComponentController to window: %{public}u", windowId);
+    TLOGI(WmsLogTag::WMS_PIP, "lytest set xComponentController to window: %{public}u pipController %{public}p", windowId, (void *)pipController);
     WMError errCode = pipController->SetXComponentController(xComponentControllerResult);
     if (errCode != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_PIP, "Failed to set xComponentController");
@@ -143,7 +147,7 @@ napi_value JsPipManager::InitWebXComponentController(napi_env env, napi_callback
 
 napi_value JsPipManager::OnInitWebXComponentController(napi_env env, napi_callback_info info)
 {
-    TLOGD(WmsLogTag::WMS_PIP, "[NAPI]");
+    TLOGI(WmsLogTag::WMS_PIP, "[NAPI]");
     size_t argc = 4;
     napi_value argv[4] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
@@ -183,13 +187,23 @@ napi_value JsPipManager::GetCustomUIController(napi_env env, napi_callback_info 
 
 napi_value JsPipManager::OnGetCustomUIController(napi_env env, napi_callback_info info)
 {
-    TLOGD(WmsLogTag::WMS_PIP, "[NAPI]");
-    sptr<Window> pipWindow = Window::Find(PIP_WINDOW_NAME);
+    TLOGI(WmsLogTag::WMS_PIP, "[NAPI]");
+    size_t argc = 4;
+    napi_value argv[4] = {nullptr};
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    if (argc < NUMBER_ONE) {
+        TLOGE(WmsLogTag::WMS_PIP, "Argc count is invalid: %{public}zu", argc);
+        return NapiThrowInvalidParam(env);
+    }
+    napi_value napiWindowId = argv[0];
+    uint32_t windowId = 0;
+    ConvertFromJsValue(env, napiWindowId, windowId);
+    TLOGW(WmsLogTag::WMS_PIP, "windowId id is %{public}d", windowId);
+    sptr<Window> pipWindow = Window::GetWindowWithId(windowId);
     if (pipWindow == nullptr) {
         TLOGE(WmsLogTag::WMS_PIP, "Failed to find pip window");
         return NapiGetUndefined(env);
     }
-    int32_t windowId = static_cast<int32_t>(pipWindow->GetWindowId());
     TLOGI(WmsLogTag::WMS_PIP, "winId: %{public}u", windowId);
     sptr<PictureInPictureControllerBase> pipController =
         PictureInPictureManager::GetPipControllerInfo(windowId);
@@ -215,14 +229,23 @@ napi_value JsPipManager::GetTypeNode(napi_env env, napi_callback_info info)
 
 napi_value JsPipManager::OnGetTypeNode(napi_env env, napi_callback_info info)
 {
-    TLOGD(WmsLogTag::WMS_PIP, "[NAPI]");
-    sptr<Window> pipWindow = Window::Find(PIP_WINDOW_NAME);
+    TLOGI(WmsLogTag::WMS_PIP, "[NAPI]");
+    size_t argc = NUMBER_FOUR;
+    napi_value argv[NUMBER_FOUR] = {nullptr};
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    if (argc != NUMBER_ONE) {
+        TLOGE(WmsLogTag::WMS_PIP, "Params count not match:%{public}zu", argc);
+        return NapiThrowInvalidParam(env);
+    }
+    napi_value napiWindowId = argv[0];
+    uint32_t windowId = 0;
+    ConvertFromJsValue(env, napiWindowId, windowId);
+    TLOGW(WmsLogTag::WMS_PIP, "windowId id is %{public}d", windowId);
+    sptr<Window> pipWindow = Window::GetWindowWithId(windowId);
     if (pipWindow == nullptr) {
         TLOGE(WmsLogTag::WMS_PIP, "Failed to find pip window");
         return NapiGetUndefined(env);
     }
-    int32_t windowId = static_cast<int32_t>(pipWindow->GetWindowId());
-    TLOGI(WmsLogTag::WMS_PIP, "winId: %{public}u", windowId);
     sptr<PictureInPictureControllerBase> pipController = PictureInPictureManager::GetPipControllerInfo(windowId);
     if (pipController == nullptr) {
         TLOGE(WmsLogTag::WMS_PIP, "Failed to get pictureInPictureController");
@@ -246,14 +269,23 @@ napi_value JsPipManager::SetTypeNodeEnabled(napi_env env, napi_callback_info inf
 
 napi_value JsPipManager::OnSetTypeNodeEnabled(napi_env env, napi_callback_info info)
 {
-    TLOGD(WmsLogTag::WMS_PIP, "[NAPI]");
-    sptr<Window> pipWindow = Window::Find(PIP_WINDOW_NAME);
+    TLOGI(WmsLogTag::WMS_PIP, "[NAPI]");
+    size_t argc = NUMBER_FOUR;
+    napi_value argv[NUMBER_FOUR] = {nullptr};
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    if (argc != NUMBER_ONE) {
+        TLOGE(WmsLogTag::WMS_PIP, "Params count not match:%{public}zu", argc);
+        return NapiThrowInvalidParam(env);
+    }
+    napi_value napiWindowId = argv[0];
+    uint32_t windowId = 0;
+    ConvertFromJsValue(env, napiWindowId, windowId);
+    TLOGW(WmsLogTag::WMS_PIP, "windowId id is %{public}d", windowId);
+    sptr<Window> pipWindow = Window::GetWindowWithId(windowId);
     if (pipWindow == nullptr) {
         TLOGE(WmsLogTag::WMS_PIP, "Failed to find pip window");
         return NapiGetUndefined(env);
     }
-    int32_t windowId = static_cast<int32_t>(pipWindow->GetWindowId());
-    TLOGI(WmsLogTag::WMS_PIP, "winId: %{public}u", windowId);
     sptr<PictureInPictureControllerBase> pipController = PictureInPictureManager::GetPipControllerInfo(windowId);
     if (pipController == nullptr) {
         TLOGE(WmsLogTag::WMS_PIP, "Failed to get pictureInPictureController");
@@ -271,7 +303,7 @@ napi_value JsPipManager::SetPipNodeType(napi_env env, napi_callback_info info)
 
 napi_value JsPipManager::OnSetPipNodeType(napi_env env, napi_callback_info info)
 {
-    TLOGD(WmsLogTag::WMS_PIP, "[NAPI]");
+    TLOGI(WmsLogTag::WMS_PIP, "[NAPI]");
     size_t argc = NUMBER_FOUR;
     napi_value argv[NUMBER_FOUR] = { nullptr };
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
@@ -314,7 +346,7 @@ napi_value JsPipManager::OnRegisterCallback(napi_env env, napi_callback_info inf
     size_t argc = NUMBER_FOUR;
     napi_value argv[NUMBER_FOUR] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
-    if (argc < NUMBER_TWO) {
+    if (argc < NUMBER_THREE) {
         TLOGE(WmsLogTag::WMS_PIP, "Params count not match: %{public}zu", argc);
         return NapiThrowInvalidParam(env);
     }
@@ -328,7 +360,11 @@ napi_value JsPipManager::OnRegisterCallback(napi_env env, napi_callback_info inf
         TLOGE(WmsLogTag::WMS_PIP, "Callback is null or not callable");
         return NapiThrowInvalidParam(env);
     }
-    WmErrorCode errCode = RegisterListenerWithType(env, cbType, value);
+    napi_value napiWindowId = argv[2];
+    uint32_t windowId = 0;
+    ConvertFromJsValue(env, napiWindowId, windowId);
+    TLOGW(WmsLogTag::WMS_PIP, "windowId id is %{public}d", windowId);
+    WmErrorCode errCode = RegisterListenerWithType(env, cbType, value, windowId);
     if (errCode != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::WMS_PIP, "Failed to registerCallback");
         return NapiGetUndefined(env);
@@ -337,7 +373,8 @@ napi_value JsPipManager::OnRegisterCallback(napi_env env, napi_callback_info inf
     return NapiGetUndefined(env);
 }
 
-WmErrorCode JsPipManager::RegisterListenerWithType(napi_env env, const std::string& type, napi_value value)
+WmErrorCode JsPipManager::RegisterListenerWithType(napi_env env, const std::string& type,
+    napi_value value, uint32_t windowId)
 {
     if (IfCallbackRegistered(env, type, value)) {
         TLOGE(WmsLogTag::WMS_PIP, "Callback already registered!");
@@ -352,7 +389,7 @@ WmErrorCode JsPipManager::RegisterListenerWithType(napi_env env, const std::stri
         TLOGE(WmsLogTag::WMS_PIP, "New JsPiPWindowListener failed");
         return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
     }
-    WmErrorCode ret = RegisterListener(type, pipWindowListener);
+    WmErrorCode ret = RegisterListener(type, pipWindowListener, windowId);
     if (ret != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::WMS_PIP, "Register type %{public}s failed", type.c_str());
         return ret;
@@ -363,9 +400,9 @@ WmErrorCode JsPipManager::RegisterListenerWithType(napi_env env, const std::stri
 }
 
 WmErrorCode JsPipManager::RegisterListener(const std::string& type,
-                                           const sptr<JsPiPWindowListener>& pipWindowListener)
+                                           const sptr<JsPiPWindowListener>& pipWindowListener, uint32_t windowId)
 {
-    sptr<Window> pipWindow = Window::Find(PIP_WINDOW_NAME);
+    sptr<Window> pipWindow = Window::GetWindowWithId(windowId);
     if (pipWindow == nullptr) {
         TLOGE(WmsLogTag::WMS_PIP, "Failed to find pip window");
         return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
@@ -424,7 +461,7 @@ napi_value JsPipManager::OnUnregisterCallback(napi_env env, napi_callback_info i
     size_t argc = NUMBER_FOUR;
     napi_value argv[NUMBER_FOUR] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
-    if (argc != NUMBER_TWO) {
+    if (argc != NUMBER_THREE) {
         TLOGE(WmsLogTag::WMS_PIP, "Params count not match:%{public}zu", argc);
         return NapiThrowInvalidParam(env);
     }
@@ -438,7 +475,11 @@ napi_value JsPipManager::OnUnregisterCallback(napi_env env, napi_callback_info i
         TLOGE(WmsLogTag::WMS_PIP, "Callback is null or not callable");
         return NapiThrowInvalidParam(env);
     }
-    WmErrorCode errCode = UnRegisterListenerWithType(env, cbType, value);
+    napi_value napiWindowId = argv[1];
+    uint32_t windowId = 0;
+    ConvertFromJsValue(env, napiWindowId, windowId);
+    TLOGI(WmsLogTag::WMS_PIP, "windowId id is %{public}u", windowId);
+    WmErrorCode errCode = UnRegisterListenerWithType(env, cbType, value, windowId);
     if (errCode != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::WMS_PIP, "Failed to set UnRegisterPipContentListenerWithType");
         return NapiGetUndefined(env);
@@ -447,12 +488,9 @@ napi_value JsPipManager::OnUnregisterCallback(napi_env env, napi_callback_info i
     return NapiGetUndefined(env);
 }
 
-WmErrorCode JsPipManager::UnRegisterListenerWithType(napi_env env, const std::string& type, napi_value value)
+WmErrorCode JsPipManager::UnRegisterListenerWithType(napi_env env, const std::string& type,
+    napi_value value, uint32_t windowId)
 {
-    if (jsCbMap_.empty() || jsCbMap_.find(type) == jsCbMap_.end()) {
-        TLOGI(WmsLogTag::WMS_PIP, "methodName %{public}s not registered!", type.c_str());
-        return WmErrorCode::WM_ERROR_INVALID_CALLING;
-    }
     bool foundCallbackValue = false;
     for (auto& listener : jsCbMap_[type]) {
         bool isEquals = false;
@@ -514,7 +552,7 @@ WmErrorCode JsPipManager::UnRegisterListener(const std::string& type,
 
 napi_value JsPipManagerInit(napi_env env, napi_value exportObj)
 {
-    TLOGD(WmsLogTag::WMS_PIP, "[NAPI]");
+    TLOGI(WmsLogTag::WMS_PIP, "[NAPI]");
     if (env == nullptr || exportObj == nullptr) {
         TLOGE(WmsLogTag::WMS_PIP, "JsPipManagerInit failed, env or exportObj is null");
         return nullptr;
