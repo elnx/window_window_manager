@@ -359,6 +359,7 @@ ErrCode MockSessionManagerService::RegisterSMSRecoverListener(const sptr<IRemote
     }
     // When SYSTEM_USERID calling, userId = INVALID_USER_ID, set userId to defaultWMSUserId_
     if (clientUserId == SYSTEM_USERID && userId == INVALID_USER_ID) {
+        std::lock_guard<std::mutex> lock(defaultWMSUserIdMutex_);
         userId = defaultWMSUserId_;
     }
     if (clientUserId == SYSTEM_USERID && userId != INVALID_USER_ID) {
