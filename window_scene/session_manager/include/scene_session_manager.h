@@ -260,6 +260,7 @@ public:
         std::vector<AppExecFwk::JsonProfileInfo>& jsonProfileInfos);
     WMError GetJsonProfile(AppExecFwk::ProfileType profileType, const std::string& bundleName,
         const std::string& moduleName, int32_t userId, std::string& profileInfo);
+    static bool IsSameForceSplitConfig(const AppForceLandscapeConfig& preconfig, const AppForceLandscapeConfig& config);
 
     /*
      * Window Recover
@@ -722,6 +723,7 @@ public:
     WMError UnsetPipEnableByScreenId(int32_t screenId);
     WMError RegisterPipChgListenerByScreenId(int32_t screenId, const sptr<IPipChangeListener>& listener);
     WMError UnregisterPipChgListenerByScreenId(int32_t screenId);
+    WMError SetPipConfig(const PipConfig &pipConfig);
 
     /*
      * Window Rotation
@@ -1237,7 +1239,6 @@ private:
     void GetOrientationFromResourceManager(AppExecFwk::AbilityInfo& abilityInfo);
     void UpdatePrivateStateAndNotifyForAllScreens();
 
-    void ClosePipWindowIfExist(WindowType type);
     void NotifySessionAINavigationBarChange(int32_t persistentId);
     void ReportWindowProfileInfos();
     std::string FillWindowProfileInfo(const OHOS::sptr<OHOS::Rosen::SceneSession>& currSession, int32_t focusWindowId);
@@ -1375,6 +1376,7 @@ private:
      * PiP Window
      */
     NotifyStartPiPFailedFunc startPiPFailedFunc_;
+    std::mutex pipWindowCountMutex_;
 
     SystemSessionConfig systemConfig_;
     float snapshotScale_ = 0.5;
@@ -1511,12 +1513,16 @@ private:
     std::shared_mutex pipChgListenerMapMutex_;
     std::map<int32_t, sptr<IPipChangeListener>> pipChgListenerMap_;
     bool CheckPiPPriority(const PiPTemplateInfo& pipTemplateInfo, DisplayId displayId = 0);
+    bool TryCloseLowPriorityPipWindow(const PiPTemplateInfo& pipTemplateInfo, DisplayId displayId = 0);
     std::string GetScreenName(int32_t persistentId);
     bool IsEnablePiPCreate(const sptr<WindowSessionProperty>& property);
-    bool IsPiPForbidden(const sptr<WindowSessionProperty>& property, const WindowType& type);
+    WSError CheckAndNotifyPiPForbidden(const sptr<WindowSessionProperty>& property);
     bool IsLastPiPWindowVisible(uint64_t surfaceId, WindowVisibilityState lastVisibilityState);
     void NotifyPiPWindowVisibleChange(bool isScreenLocked);
     void NotifyMulScreenPipStart(const sptr<WindowSessionProperty>& property, WindowType type);
+    WSError PipWindowPreCheck(const sptr<WindowSessionProperty>& property);
+    void SetPipWindowCreateInfo(const sptr<SceneSession>& newSession);
+    void DestroyPipWindow(const sptr<SceneSession>& sceneSession);
 
     /*
      * Floating ball

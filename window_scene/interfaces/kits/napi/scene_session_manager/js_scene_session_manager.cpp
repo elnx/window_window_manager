@@ -364,6 +364,8 @@ napi_value JsSceneSessionManager::Init(napi_env env, napi_value exportObj)
         JsSceneSessionManager::GetAllJsonProfile);
     BindNativeFunction(env, exportObj, "getJsonProfile", moduleName,
         JsSceneSessionManager::GetJsonProfile);
+    BindNativeFunction(env, exportObj, "setPipConfig", moduleName,
+        JsSceneSessionManager::SetPipConfig);
     return NapiGetUndefined(env);
 }
 
@@ -1580,6 +1582,53 @@ napi_value JsSceneSessionManager::OnApplyFeatureConfig(napi_env env, napi_callba
         return NapiGetUndefined(env);
     }
     SceneSessionManager::GetInstance().ApplyFeatureConfig(configMap);
+    return NapiGetUndefined(env);
+}
+
+napi_value JsSceneSessionManager::SetPipConfig(napi_env env, napi_callback_info info)
+{
+    TLOGI(WmsLogTag::WMS_MAIN, "[NAPI]");
+    JsSceneSessionManager* me = CheckParamsAndGetThis<JsSceneSessionManager>(env, info);
+    return (me != nullptr) ? me->OnSetPipConfig(env, info) : nullptr;
+}
+
+napi_value JsSceneSessionManager::OnSetPipConfig(napi_env env, napi_callback_info info)
+{
+    size_t argc = ARGC_ONE;
+    napi_value argv[ARGC_ONE] = { nullptr };
+    PipConfig config;
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    if (argc < ARGC_ONE) {
+        TLOGW(WmsLogTag::WMS_PIP, "Argc is invalid");
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+            "Input parameter is missing or invalid"));
+        return NapiGetUndefined(env);
+    }
+    if (!ConverPipConfigFromJs(env, argv[ARG_INDEX_ZERO], config)) {
+        TLOGE(WmsLogTag::WMS_PIP, "Failed to convert parameter to config");
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+            "Input parameter is missing or invalid"));
+        return NapiGetUndefined(env);
+    }
+
+    // 校验是否重复
+    std::unordered_set<uint32_t> checkSet {};
+    size_t totalSize = 0;
+    for (auto &templateConfig : config.pipTemplateConfigs_) {
+        auto &templates = templateConfig->templates_;
+        totalSize += templates.size();
+        for (const auto& templateType : templates) {
+            checkSet.insert(templateType);
+        }
+        if (totalSize != checkSet.size()) {
+            TLOGE(WmsLogTag::WMS_MAIN, "Repeat template in different config");
+            napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+                "Repeat template in different config"));
+            return NapiGetUndefined(env);
+        }
+    }
+
+    SceneSessionManager::GetInstance().SetPipConfig(config);
     return NapiGetUndefined(env);
 }
 

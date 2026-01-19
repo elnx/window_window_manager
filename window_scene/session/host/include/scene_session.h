@@ -372,6 +372,7 @@ public:
     WMError NotifyRemovePrelaunchStartingWindow() override;
     void SetForegroundInteractiveStatus(bool interactive) override;
     WSError SetLandscapeMultiWindow(bool isLandscapeMultiWindow) override;
+    uint64_t createTime_ {};
 
     /*
      * Floating Ball Window
