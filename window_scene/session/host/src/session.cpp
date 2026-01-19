@@ -45,7 +45,6 @@
 #include "perform_reporter.h"
 #include "session/host/include/scene_persistent_storage.h"
 #include "screen_manager.h"
-#include "ws_common.h"
 
 namespace OHOS::Rosen {
 namespace {
@@ -1621,7 +1620,7 @@ WSError Session::Foreground(sptr<WindowSessionProperty> property, bool isFromCli
             OHOS::HiviewDFX::HiSysEvent::Domain::WINDOW_MANAGER,
             "WINDOW_LIFECYCLE_CONTROL_ERROR",
             OHOS::HiviewDFX::HiSysEvent::EventType::FAULT,
-            "PID", getPid(),
+            "PID", getpid(),
             "UID", getuid(),
             "MSG", info);
         if (ret != 0) {
