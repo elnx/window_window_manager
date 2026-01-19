@@ -706,6 +706,18 @@ WMError SystemSession::RestoreFloatMainWindow(const std::shared_ptr<AAFwk::WantP
             TLOGE(WmsLogTag::WMS_SYSTEM, "current window is at recent state");
             return WMError::WM_ERROR_START_ABILITY_FAILED;
         }
+        auto parentSession = session->GetParentSession();
+        if (parentSession == nullptr) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "cannot find parent session");
+            return WMError::WM_ERROR_INVALID_CALLING;
+        }    
+        auto parentSessionState = parentSession->GetSessionState();
+        if ((parentSessionState == SessionState::STATE_FOREGROUND ||
+            parentSessionState == SessionState::STATE_ACTIVE) &&
+            !parentSession->GetForegroundInteractiveStatus()){
+            TLOGE(WmsLogTag::WMS_SYSTEM, "parent window is at foreground but not interactive");
+            return WMError::WM_ERROR_START_ABILITY_FAILED;
+        }
         {
             std::lock_guard<std::mutex> lock(session->floatWindowDownEventMutex_);
             if (session->floatWindowDownEventCnt_ == 0) {
