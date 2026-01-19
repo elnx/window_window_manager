@@ -99,10 +99,6 @@ napi_value JsPipController::StartPictureInPicture(napi_env env, napi_callback_in
 napi_value JsPipController::OnStartPictureInPicture(napi_env env, napi_callback_info info)
 {
     TLOGI(WmsLogTag::WMS_PIP, "OnStartPictureInPicture is called");
-    if (PictureInPictureManager::ShouldAbortPipStart()) {
-        TLOGI(WmsLogTag::WMS_PIP, "OnStartPictureInPicture abort");
-        return NapiGetUndefined(env);
-    }
 
     napi_value result = nullptr;
     std::shared_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, nullptr, &result);
@@ -116,6 +112,7 @@ napi_value JsPipController::OnStartPictureInPicture(napi_env env, napi_callback_
         }
         pipController->SetStateChangeReason(PiPStateChangeReason::REQUEST_START);
         WMError errCode = pipController->StartPictureInPicture(StartPipType::USER_START);
+        TLOGI(WmsLogTag::WMS_PIP, "lytest OnStartPictureInPicture: %{public}p", (void *)pipController);
         if (errCode != WMError::WM_OK) {
             task->Reject(env, CreateJsError(env, static_cast<int32_t>(WM_JS_TO_ERROR_CODE_MAP.at(errCode)),
                 "JsPipController::OnStartPictureInPicture failed."));
@@ -191,6 +188,7 @@ napi_value JsPipController::OnSetAutoStartEnabled(napi_env env, napi_callback_in
         return NapiGetUndefined(env);
     }
     pipController_->SetAutoStartEnabled(enable);
+    TLOGI(WmsLogTag::WMS_PIP, "lytest OnSetAutoStartEnabled: %{public}p", (void *)pipController_);
     return NapiGetUndefined(env);
 }
 
@@ -324,6 +322,7 @@ napi_value JsPipController::OnUpdatePiPControlStatus(napi_env env, napi_callback
         return NapiThrowInvalidParam(env, errMsg);
     }
     pipController_->UpdatePiPControlStatus(controlType, status);
+    TLOGI(WmsLogTag::WMS_PIP, "lytest OnUpdatePiPControlStatus: %{public}p", (void *)pipController_);
     return NapiGetUndefined(env);
 }
 
@@ -364,6 +363,7 @@ napi_value JsPipController::OnSetPiPControlEnabled(napi_env env, napi_callback_i
     }
     pipController_->UpdatePiPControlStatus(controlType, enabled ?
         PiPControlStatus::ENABLED : PiPControlStatus::DISABLED);
+    TLOGI(WmsLogTag::WMS_PIP, "lytest OnSetPiPControlEnabled: %{public}p", (void *)pipController_);
     return NapiGetUndefined(env);
 }
 
@@ -562,6 +562,7 @@ WmErrorCode JsPipController::RegisterListenerWithType(napi_env env, const std::s
     }
     TLOGI(WmsLogTag::WMS_PIP, "Register type %{public}s success! callback map size: %{public}zu",
         type.c_str(), jsCbMap_[type].size());
+    TLOGI(WmsLogTag::WMS_PIP, "lytest RegisterListenerWithType: %{public}p", (void *)pipController_);
     return WmErrorCode::WM_OK;
 }
 

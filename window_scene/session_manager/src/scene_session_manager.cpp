@@ -4407,9 +4407,11 @@ WSError SceneSessionManager::CreateAndConnectSpecificSession(const sptr<ISession
             TLOGNE(WmsLogTag::WMS_LIFE, "property is nullptr");
             return WSError::WS_ERROR_NULLPTR;
         }
-        if (property->GetWindowType() == WindowType::WINDOW_TYPE_PIP && !IsEnablePiPCreate(property)) {
-            TLOGNE(WmsLogTag::WMS_PIP, "pip window is not enable to create.");
-            return WSError::WS_DO_NOTHING;
+        if (property->GetWindowType() == WindowType::WINDOW_TYPE_PIP) {
+            auto code = PipWindowPreCheck(property);
+            if (code != WSError::WS_OK) {
+                return code;
+            }
         }
         const auto type = property->GetWindowType();
         // create specific session
@@ -4420,12 +4422,11 @@ WSError SceneSessionManager::CreateAndConnectSpecificSession(const sptr<ISession
         info.moduleName_ = property->GetSessionInfo().moduleName_;
         info.screenId_ = property->GetDisplayId();
 
-        if (IsPiPForbidden(property, type)) {
+        if (CheckAndNotifyPiPForbidden(property)) {
             TLOGNE(WmsLogTag::WMS_PIP, "forbid pip");
             NotifyMulScreenPipStart(property, type);
             return WSError::WS_ERROR_INVALID_PERMISSION;
         }
-        ClosePipWindowIfExist(type);
         sptr<SceneSession> newSession = RequestSceneSession(info, property);
         if (newSession == nullptr) {
             TLOGNE(WmsLogTag::WMS_LIFE, "session is nullptr");
@@ -4447,6 +4448,10 @@ WSError SceneSessionManager::CreateAndConnectSpecificSession(const sptr<ISession
             CheckFloatWindowIsAnco(pid, newSession);
         }
 
+        if (type == WindowType::WINDOW_TYPE_PIP) {
+            SetPipWindowCreateInfo(newSession);
+        }
+
         UpdateSubSessionBlackList(newSession);
         TLOGNI(WmsLogTag::WMS_LIFE, "create specific session success, id: %{public}d, "
             "parentId: %{public}d, type: %{public}d",
@@ -4455,6 +4460,65 @@ WSError SceneSessionManager::CreateAndConnectSpecificSession(const sptr<ISession
     };
 
     return taskScheduler_->PostSyncTask(task, "CreateAndConnectSpecificSession");
+}
+
+WSError SceneSessionManager::PipWindowPreCheck(const sptr<WindowSessionProperty>& property)
+{
+    if (property->GetWindowType() != WindowType::WINDOW_TYPE_PIP) {
+        return WSError::WS_OK;
+    }
+    if (!IsEnablePiPCreate(property)) {
+        TLOGNE(WmsLogTag::WMS_PIP, "pip window is not enable to create.");
+        return WSError::WS_DO_NOTHING;
+    }
+
+    if (CheckAndNotifyPiPForbidden(*property) != WSError::WS_OK) {
+        TLOGNE(WmsLogTag::WMS_PIP, "forbid pip");
+        return WSError::WS_ERROR_INVALID_PERMISSION;
+    }
+
+    // if current exceed limit
+    std::lock_guard<std::mutex> lock(pipWindowCountMutex_);
+    auto pipConfig = systemConfig_.pipConfig_;
+    auto templateType = property->GetPiPTemplateInfo().pipTemplateType;
+    auto templateConfig = pipConfig.FindTemplateConfig(templateType);
+    if (templateConfig == nullptr) {
+        TLOGNE(WmsLogTag::WMS_PIP, "can not find template config of %{public}u.", templateType);
+        return WSError::WS_DO_NOTHING;
+    }
+    TLOGNI(WmsLogTag::WMS_PIP, "templateType %{public}u config count %{public}u, already count %{public}u",
+        templateType, templateConfig->count_, templateConfig->createCount_);
+    if (templateConfig->createCount_ < templateConfig->count_) {
+        templateConfig->createCount_++;
+        return WSError::WS_OK;
+    }
+    if (!TryCloseLowPriorityPipWindow(property->GetPiPTemplateInfo(), property->GetDisplayId())) {
+        TLOGW(WmsLogTag::WMS_PIP, "skip create pip window by priority");
+        return WSError::WS_DO_NOTHING;
+    }
+    templateConfig->createCount_++;
+    return WSError::WS_OK;
+}
+
+void SceneSessionManager::DestroyPipWindow(const sptr<SceneSession>& sceneSession)
+{
+    std::lock_guard<std::mutex> lock(pipWindowCountMutex_);
+    auto pipConfig = systemConfig_.pipConfig_;
+    auto templateType = sceneSession->GetPiPTemplateInfo().pipTemplateType;
+    auto templateConfig = pipConfig.FindTemplateConfig(templateType);
+    if (templateConfig == nullptr) {
+        TLOGNE(WmsLogTag::WMS_PIP, "can not find template config of %{public}u.", templateType);
+        return;
+    }
+    templateConfig->createCount_--;
+    TLOGNI(WmsLogTag::WMS_PIP, "destory templateType %{public}u config count %{public}u, already count %{public}u",
+        templateType, templateConfig->count_, templateConfig->createCount_);
+}
+
+void SceneSessionManager::SetPipWindowCreateInfo(const sptr<SceneSession>& newSession)
+{
+    newSession->createTime_ = static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(
+            std::chrono::system_clock::now().time_since_epoch()).count());
 }
 
 WSError SceneSessionManager::CheckSubSessionStartedByExtension(const sptr<IRemoteObject>& token,
@@ -4550,34 +4614,37 @@ void SceneSessionManager::CheckFloatWindowIsAnco(pid_t pid, const sptr<SceneSess
     }
 }
 
-void SceneSessionManager::ClosePipWindowIfExist(WindowType type)
+bool SceneSessionManager::TryCloseLowPriorityPipWindow(const PiPTemplateInfo& pipTemplateInfo, DisplayId displayId)
 {
-    if (type != WindowType::WINDOW_TYPE_PIP) {
-        return;
-    }
+    auto templateType = pipTemplateInfo.pipTemplateType;
     std::shared_lock<std::shared_mutex> lock(sceneSessionMapMutex_);
+    sptr<SceneSession> firstCreateSession = nullptr;
     for (const auto& [_, session] : sceneSessionMap_) {
-        if (session && session->GetWindowType() == WindowType::WINDOW_TYPE_PIP) {
-            session->NotifyCloseExistPipWindow();
-            break;
+        if (!session || session->GetWindowMode() != WindowMode::WINDOW_MODE_PIP) {
+            continue;
         }
-    }
-}
-
-bool SceneSessionManager::CheckPiPPriority(const PiPTemplateInfo& pipTemplateInfo, DisplayId displayId)
-{
-    std::shared_lock<std::shared_mutex> lock(sceneSessionMapMutex_);
-    for (const auto& [_, session] : sceneSessionMap_) {
-        if (session && session->GetWindowMode() == WindowMode::WINDOW_MODE_PIP &&
-            pipTemplateInfo.priority < session->GetPiPTemplateInfo().priority &&
+        // priorty not match
+        if (pipTemplateInfo.priority < session->GetPiPTemplateInfo().priority &&
             session->IsSessionForeground()) {
-            if (startPiPFailedFunc_) {
-                startPiPFailedFunc_(displayId);
-            }
-            TLOGE(WmsLogTag::WMS_PIP, "create pip window failed, reason: low priority.");
-            return false;
+            continue;
+        }
+        // priority ok, find first create one
+        if (firstCreateSession == nullptr) {
+            firstCreateSession = session;
+        } else {
+            firstCreateSession = firstCreateSession->createTime_ < session->createTime_ ? firstCreateSession : session;
         }
     }
+    // no session to instead
+    if (firstCreateSession == nullptr) {
+        if (startPiPFailedFunc_) {
+            startPiPFailedFunc_(displayId);
+        }
+        TLOGE(WmsLogTag::WMS_PIP, "create pip window failed, reason: low priority.");
+        return false;
+    }
+    // close target session
+    firstCreateSession->NotifyCloseExistPipWindow();
     return true;
 }
 
@@ -4618,10 +4685,6 @@ bool SceneSessionManager::IsEnablePiPCreate(const sptr<WindowSessionProperty>& p
         TLOGI(WmsLogTag::WMS_PIP, "pip rect is invalid.");
         return false;
     }
-    if (!CheckPiPPriority(property->GetPiPTemplateInfo(), property->GetDisplayId())) {
-        TLOGI(WmsLogTag::WMS_PIP, "skip create pip window by priority");
-        return false;
-    }
     auto parentSession = GetSceneSession(property->GetParentPersistentId());
     if (parentSession == nullptr || parentSession->GetSessionState() == SessionState::STATE_DISCONNECT) {
         TLOGI(WmsLogTag::WMS_PIP, "skip create pip window, maybe parentSession is null or disconnected");
@@ -4630,38 +4693,40 @@ bool SceneSessionManager::IsEnablePiPCreate(const sptr<WindowSessionProperty>& p
     return true;
 }
 
-bool SceneSessionManager::IsPiPForbidden(const sptr<WindowSessionProperty>& property, const WindowType& type)
+WSError SceneSessionManager::CheckAndNotifyPiPForbidden(const sptr<WindowSessionProperty>& property)
 {
+    auto type = property.GetWindowType();
     sptr<SceneSession> parentSession = GetSceneSession(property->GetParentPersistentId());
     if (parentSession == nullptr) {
         TLOGE(WmsLogTag::WMS_PIP, "invalid parentSession");
-        return false;
+        return WSError::WS_OK;
     }
     sptr<WindowSessionProperty> parentProperty = parentSession->GetSessionProperty();
     if (parentProperty == nullptr) {
         TLOGE(WmsLogTag::WMS_PIP, "invalid parentProperty");
-        return false;
+        return WSError::WS_OK;
     }
     DisplayId screenId = parentProperty->GetDisplayId();
     if (screenId == SCREEN_ID_INVALID) {
         TLOGE(WmsLogTag::WMS_PIP, "invalid screenId");
-        return false;
+        return WSError::WS_OK;
     }
     sptr<ScreenSession> screenSession = ScreenSessionManagerClient::GetInstance().GetScreenSession(screenId);
     if (screenSession == nullptr) {
         TLOGE(WmsLogTag::WMS_PIP, "invalid screenSession");
-        return false;
+        return WSError::WS_OK;
     }
     std::string screenName = screenSession->GetName();
     if (type == WindowType::WINDOW_TYPE_PIP && PIP_SCENE_FORBID_LIST.find(screenName) != PIP_SCENE_FORBID_LIST.end()) {
         TLOGI(WmsLogTag::WMS_PIP, "screen name %{public}s", screenName.c_str());
-        return true;
+        return WSError::WS_ERROR_INVALID_PERMISSION;
     }
 
     if (type == WindowType::WINDOW_TYPE_PIP && !GetPipDeviceCollaborationPolicy(screenId)) {
-        return true;
+        NotifyMulScreenPipStart(property, type);
+        return WSError::WS_ERROR_INVALID_PERMISSION
     }
-    return false;
+    return WSError::WS_OK;
 }
 
 void SceneSessionManager::NotifyMulScreenPipStart(const sptr<WindowSessionProperty>& property, WindowType type)
@@ -4931,7 +4996,10 @@ WSError SceneSessionManager::RecoverAndConnectSpecificSession(const sptr<ISessio
         sessionRecoverStateChangeFunc_(SessionRecoverState::SESSION_START_RECONNECT, property);
         SessionInfo info = property->GetSessionInfo();
         TLOGNI(WmsLogTag::WMS_RECOVER, "callingWindowId=%{public}" PRIu32, property->GetCallingSessionId());
-        ClosePipWindowIfExist(property->GetWindowType());
+        auto code = PipWindowPreCheck(property);
+        if (code != WSError::WS_OK) {
+            return code;
+        }
         sptr<SceneSession> sceneSession = RequestSceneSession(info, property);
         if (sceneSession == nullptr) {
             TLOGNE(WmsLogTag::WMS_RECOVER, "RequestSceneSession failed");
@@ -5517,6 +5585,9 @@ WSError SceneSessionManager::DestroyAndDisconnectSpecificSessionInner(const int3
         }
     } else if (windowType == WindowType::WINDOW_TYPE_FLOAT) {
         DestroySubSession(sceneSession);
+    }
+    if (windowType == WindowType::WINDOW_TYPE_PIP) {
+        DestroyPipWindow(sceneSession);
     }
     ret = sceneSession->Disconnect();
     sceneSession->ClearSpecificSessionCbMap();
@@ -12149,6 +12220,16 @@ void SceneSessionManager::ApplyFeatureConfig(const std::unordered_map<std::strin
         return WMError::WM_OK;
     };
     taskScheduler_->PostSyncTask(task, "ApplyFeatureConfig");
+}
+
+WMError SceneSessionManager::SetPipConfig(const PipConfig &pipConfig)
+{
+    auto task = [this, where = __func__, &pipConfig] {
+        systemConfig_.pipConfig_ = pipConfig;
+        return WMError::WM_OK;
+    };
+    taskScheduler_->PostSyncTask(task, "SetPipConfig");
+    return WMError::WM_OK;
 }
 
 WMError SceneSessionManager::GetUnreliableWindowInfo(int32_t windowId,

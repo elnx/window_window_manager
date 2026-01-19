@@ -20,7 +20,8 @@
 namespace OHOS {
 namespace Rosen {
 constexpr uint32_t PIP_LOW_PRIORITY = 0;
-constexpr uint32_t PIP_HIGH_PRIORITY = 1;
+constexpr uint32_t PIP_MEDIUM_PRIORITY = 5;
+constexpr uint32_t PIP_HIGH_PRIORITY = 10;
 PipOption::PipOption()
 {
 }
@@ -217,12 +218,14 @@ uint32_t PipOption::GetPipPriority(uint32_t pipTemplateType) const
         TLOGE(WmsLogTag::WMS_PIP, "param invalid, pipTemplateType is %{public}d", pipTemplateType);
         return PIP_LOW_PRIORITY;
     }
-    if (pipTemplateType == static_cast<uint32_t>(PiPTemplateType::VIDEO_PLAY) ||
-        pipTemplateType == static_cast<uint32_t>(PiPTemplateType::VIDEO_LIVE)) {
-        return PIP_LOW_PRIORITY;
-    } else {
+    if (pipTemplateType == static_cast<uint32_t>(PiPTemplateType::VIDEO_CALL) ||
+        pipTemplateType == static_cast<uint32_t>(PiPTemplateType::VIDEO_MEETING)) {
+        return PIP_MEDIUM_PRIORITY;
+    }
+    if (pipTemplateType == static_cast<uint32_t>(PiPTemplateType::VIDEO_DRIVE)) {
         return PIP_HIGH_PRIORITY;
     }
+    return PIP_LOW_PRIORITY;
 }
 
 // LCOV_EXCL_START

@@ -91,7 +91,19 @@ WMError WebPictureInPictureController::StartPictureInPicture(StartPipType startT
         return WMError::WM_ERROR_PIP_REPEAT_OPERATION;
     }
     curState_ = PiPWindowState::STATE_STARTING;
-    PictureInPictureManager::DoClose(true, true);
+    std::lock_guard<std::mutex> lock(PictureInPictureControllerBase::activeMutex_);
+    // if exceed limit, destroy first one
+    if (PictureInPictureManager::isExceedLimitCount(pipOption_->GetPipTemplate()) &&
+        !PictureInPictureManager::IsActiveController(weakRef_)) {
+        auto window = PictureInPictureManager::GetFirstWindow(pipOption_->GetPipTemplate());
+        if (window == nullptr) {
+            TLOGE(WmsLogTag::WMS_PIP, "Reuse pipWindow failed");
+            curState_ = PiPWindowState::STATE_UNDEFINED;
+            return WMError::WM_ERROR_PIP_CREATE_FAILED;
+        }
+        PictureInPictureManager::DoClose(true, true, window->GetWindowId());
+    }
+    PictureInPictureManager::AddActiveController(this);
     return StartPictureInPictureInner(startType);
 }
 

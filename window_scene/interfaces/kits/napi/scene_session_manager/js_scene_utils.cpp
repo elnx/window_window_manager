@@ -3141,4 +3141,77 @@ bool convertAnimConfigFromJs(napi_env env, napi_value jsObject, SceneAnimationCo
     }
     return true;
 }
+
+bool ConverPipConfigFromJs(napi_env env, napi_value jsObject, PipConfig &config)
+{
+    bool isArray = false;
+    if (napi_is_array(env, jsObject, &isArray) != napi_ok || !isArray) {
+        TLOGE(WmsLogTag::DEFAULT, "Params is not array");
+        return false;
+    }
+    uint32_t length = 0;
+    napi_get_array_length(env, jsObject, &length);
+    if (length == 0) {
+        return false;
+    }
+    for (uint32_t i = 0; i < length; i++) {
+        napi_value elementVal = nullptr;
+        napi_get_element(env, jsObject, i, &elementVal);
+        if (elementVal == nullptr) {
+            return false;
+        }
+        auto templateConfig = std::make_shared<PipTemplateConfig>();
+        if (!ConverSinglePipConfigFromJs(env, jsObject, templateConfig)) {
+            return false;
+        }
+        config.pipTemplateConfigs_.emplace_back(templateConfig);
+    }
+    return true;
+}
+
+bool ConverSinglePipConfigFromJs(napi_env env, napi_value jsObject, std::shared_ptr<PipTemplateConfig>& templateConfig)
+{
+    bool hasProperty = false;
+    napi_has_named_property(env, jsObject, "templates", &hasProperty);
+    if (!hasProperty) {
+        return false;
+    }
+    napi_value templates = nullptr;
+    napi_get_named_property(env, jsObject, "templates", &templates);
+    bool isArray = false;
+    if (napi_is_array(env, templates, &isArray) != napi_ok || !isArray) {
+        TLOGE(WmsLogTag::DEFAULT, "tempaltes is not set");
+        return false;
+    }
+    uint32_t length = 0;
+    if (length == 0) {
+        return false;
+    }
+    napi_get_array_length(env, templates, &length);
+    for (uint32_t i = 0; i < length; i++) {
+        napi_value elementVal = nullptr;
+        napi_get_element(env, templates, i, &elementVal);
+        if (elementVal == nullptr) {
+            return false;
+        }
+        uint32_t templateType = 0;
+        if (!ConvertFromJsValue(env, elementVal, templateType)) {
+            return false;
+        }
+        templateConfig->templates_.insert(templateType);
+    }
+
+    napi_has_named_property(env, jsObject, "count", &hasProperty);
+    if (!hasProperty) {
+        return false;
+    }
+    napi_value countJsValue = nullptr;
+    napi_get_named_property(env, jsObject, "count", &countJsValue);
+    uint32_t count;
+    if (!ConvertFromJsValue(env, countJsValue, count)) {
+        return false;
+    }
+    templateConfig->count_ = count;
+    return true;
+}
 } // namespace OHOS::Rosen
