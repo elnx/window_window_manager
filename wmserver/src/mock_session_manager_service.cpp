@@ -359,6 +359,7 @@ ErrCode MockSessionManagerService::RegisterSMSRecoverListener(const sptr<IRemote
     }
     // When SYSTEM_USERID calling, userId = INVALID_USER_ID, set userId to defaultWMSUserId_
     if (clientUserId == SYSTEM_USERID && userId == INVALID_USER_ID) {
+        std::lock_guard<std::mutex> lock(defaultWMSUserIdMutex_);
         userId = defaultWMSUserId_;
     }
     if (clientUserId == SYSTEM_USERID && userId != INVALID_USER_ID) {
@@ -427,14 +428,14 @@ ErrCode MockSessionManagerService::UnregisterSMSRecoverListener(int32_t userId, 
         TLOGE(WmsLogTag::WMS_RECOVER, "illegal clientUserId: %{public}d", clientUserId);
         return ERR_INVALID_VALUE;
     }
-
     DisplayId displayId = DISPLAY_ID_INVALID;
-    // SYSTEM_USERID calling and userId is INVALID_USER_ID, set userId to defaultWMSUserId_
-    if (clientUserId == SYSTEM_USERID && userId == INVALID_USER_ID) {
-        userId = defaultWMSUserId_;
-        TLOGI(WmsLogTag::WMS_MULTI_USER, "use defaultWMSUserId_, userId: %{public}d", userId);
-    }
-    if (clientUserId == SYSTEM_USERID && userId != INVALID_USER_ID) {
+    if (clientUserId == SYSTEM_USERID) {
+        // When SYSTEM_USERID calling and userId is INVALID_USER_ID, set userId to defaultWMSUserId_
+        if (userId == INVALID_USER_ID) {
+            std::lock_guard<std::mutex> lock(defaultSceneSessionManagerMutex_);
+            userId = defaultWMSUserId_;
+            TLOGI(WmsLogTag::WMS_MULTI_USER, "use default wmsUserId: %{public}d", userId);
+        }
         auto ret = GetForegroundOsAccountDisplayId(userId, displayId);
         if (ret != ERR_OK) {
             return ret;
@@ -442,6 +443,7 @@ ErrCode MockSessionManagerService::UnregisterSMSRecoverListener(int32_t userId, 
     } else {
         displayId = DEFAULT_SCREEN_ID;
     }
+
     int32_t pid = IPCSkeleton::GetCallingRealPid();
     UnregisterSMSRecoverListenerInner(clientUserId, displayId, pid, isLite);
     return ERR_OK;
@@ -681,7 +683,12 @@ void MockSessionManagerService::ShowIllegalArgsInfo(std::string& dumpInfo)
 
 sptr<IRemoteObject> MockSessionManagerService::GetSceneSessionManager()
 {
-    auto sessionManagerService = GetSessionManagerServiceInner(defaultWMSUserId_);
+    int32_t defaultWMSUserId;
+    {
+        std::lock_guard<std::mutex> lock(defaultWMSUserIdMutex_);
+        defaultWMSUserId = defaultWMSUserId_;
+    }
+    auto sessionManagerService = GetSessionManagerServiceInner(defaultWMSUserId);
     if (sessionManagerService == nullptr) {
         WLOGFE("SessionManagerService is null");
         return nullptr;
@@ -696,7 +703,7 @@ sptr<IRemoteObject> MockSessionManagerService::GetSceneSessionManager()
         WLOGFW("Get scene session manager proxy failed, scene session manager service is null");
         return sptr<IRemoteObject>(nullptr);
     }
-    UpdateSceneSessionManagerFromCache(defaultWMSUserId_, false, remoteObject);
+    UpdateSceneSessionManagerFromCache(defaultWMSUserId, false, remoteObject);
 
     std::lock_guard<std::mutex> lock(defaultSceneSessionManagerMutex_);
     defaultSceneSessionManager_ = remoteObject;
@@ -708,20 +715,29 @@ int MockSessionManagerService::DumpSessionInfo(const std::vector<std::string>& a
     if (args.empty()) {
         return -1;  // WMError::WM_ERROR_INVALID_PARAM;
     }
-    auto sessionManagerService = GetSessionManagerServiceInner(defaultWMSUserId_);
+    int32_t defaultWMSUserId;
+    {
+        std::lock_guard<std::mutex> lock(defaultWMSUserIdMutex_);
+        defaultWMSUserId = defaultWMSUserId_;
+    }
+    auto sessionManagerService = GetSessionManagerServiceInner(defaultWMSUserId);
     if (sessionManagerService == nullptr) {
         WLOGFE("sessionManagerService is nullptr");
         return -1;
     }
-    if (!defaultSceneSessionManager_) {
-        WLOGFW("Get scene session manager ...");
-        GetSceneSessionManager();
-        if (!defaultSceneSessionManager_) {
-            WLOGFW("Get scene session manager proxy failed, nullptr");
+    sptr<IRemoteObject> defaultSSMRemote = nullptr;
+    {
+        std::lock_guard<std::mutex> lock(defaultSceneSessionManagerMutex_);
+        defaultSSMRemote = defaultSceneSessionManager_;
+    }
+    if (!defaultSSMRemote) {
+        defaultSSMRemote = GetSceneSessionManager();
+        if (!defaultSSMRemote) {
+            TLOGE(WmsLogTag::WMS_DEFAULT, "Get scene session manager remote failed");
             return -1;
         }
     }
-    sptr<ISceneSessionManager> sceneSessionManagerProxy = iface_cast<ISceneSessionManager>(defaultSceneSessionManager_);
+    sptr<ISceneSessionManager> sceneSessionManagerProxy = iface_cast<ISceneSessionManager>(defaultSSMRemote);
     if (sceneSessionManagerProxy == nullptr) {
         WLOGFW("sessionManagerServiceProxy is nullptr");
         return -1;
@@ -800,16 +816,25 @@ bool MockSessionManagerService::SMSDeathRecipient::IsSceneBoardTestMode()
 void MockSessionManagerService::GetProcessSurfaceNodeIdByPersistentId(const int32_t pid,
     const std::vector<uint64_t>& windowIdList, std::vector<uint64_t>& surfaceNodeIds)
 {
-    auto sessionManagerService = GetSessionManagerServiceInner(defaultWMSUserId_);
+    int32_t defaultUserId;
+    {
+        std::lock_guard<std::mutex> lock(defaultSceneSessionManagerMutex_);
+        defaultUserId = defaultWMSUserId_;
+    }
+    auto sessionManagerService = GetSessionManagerServiceInner(defaultUserId);
     if (sessionManagerService == nullptr) {
         WLOGFE("sessionManagerService is nullptr");
         return;
     }
-    if (!defaultSceneSessionManager_) {
-        WLOGFW("Get scene session manager ...");
-        GetSceneSessionManager();
-        if (!defaultSceneSessionManager_) {
-            WLOGFW("Get scene session manager proxy failed, nullptr");
+    sptr<IRemoteObject> defaultSSMRemote = nullptr;
+    {
+        std::lock_guard<std::mutex> lock(defaultSceneSessionManagerMutex_);
+        defaultSSMRemote = defaultSceneSessionManager_;
+    }
+    if (!defaultSSMRemote) {
+        defaultSSMRemote = GetSceneSessionManager();
+        if (!defaultSSMRemote) {
+            TLOGE(WmsLogTag::WMS_DEFAULT, "Get scene session manager remote failed");
             return;
         }
     }
@@ -820,7 +845,7 @@ void MockSessionManagerService::GetProcessSurfaceNodeIdByPersistentId(const int3
     std::vector<int32_t> persistentIds(windowIdList.size());
     std::transform(windowIdList.begin(), windowIdList.end(),
         persistentIds.begin(), [](uint64_t id) { return static_cast<int32_t>(id); });
-    sptr<ISceneSessionManager> sceneSessionManagerProxy = iface_cast<ISceneSessionManager>(defaultSceneSessionManager_);
+    sptr<ISceneSessionManager> sceneSessionManagerProxy = iface_cast<ISceneSessionManager>(defaultSSMRemote);
     if (sceneSessionManagerProxy == nullptr) {
         WLOGFW("sessionManagerServiceProxy is nullptr");
         return;
@@ -877,19 +902,29 @@ void MockSessionManagerService::SetScreenPrivacyWindowTagSwitch(
         TLOGI(WmsLogTag::WMS_ATTRIBUTE, "PrivacyWindowTags is empty");
         return;
     }
-    auto sessionManagerService = GetSessionManagerServiceInner(defaultWMSUserId_);
+    int32_t defaultUserId;
+    {
+        std::lock_guard<std::mutex> lock(defaultSceneSessionManagerMutex_);
+        defaultUserId = defaultWMSUserId_;
+    }
+    auto sessionManagerService = GetSessionManagerServiceInner(defaultUserId);
     if (sessionManagerService == nullptr) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "sessionManagerService is nullptr");
         return;
     }
-    if (!defaultSceneSessionManager_) {
-        GetSceneSessionManager();
-        if (!defaultSceneSessionManager_) {
-            TLOGW(WmsLogTag::WMS_ATTRIBUTE, "get scene session manager proxy failed, nullptr");
+    sptr<IRemoteObject> defaultSSMRemote = nullptr;
+    {
+        std::lock_guard<std::mutex> lock(defaultSceneSessionManagerMutex_);
+        defaultSSMRemote = defaultSceneSessionManager_;
+    }
+    if (!defaultSSMRemote) {
+        defaultSSMRemote = GetSceneSessionManager();
+        if (!defaultSSMRemote) {
+            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Get scene session manager remote failed");
             return;
         }
     }
-    sptr<ISceneSessionManager> sceneSessionManagerProxy = iface_cast<ISceneSessionManager>(defaultSceneSessionManager_);
+    sptr<ISceneSessionManager> sceneSessionManagerProxy = iface_cast<ISceneSessionManager>(defaultSSMRemote);
     if (sceneSessionManagerProxy == nullptr) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "sessionManagerServiceProxy is nullptr");
         return;
