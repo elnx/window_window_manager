@@ -1478,23 +1478,33 @@ HWTEST_F(WindowManagerLiteTest, RegisterWindowInfoChangeCallback, Function | Sma
 }
 
 /**
- * @tc.name: UnregisterWindowInfoChangeCallback01
+ * @tc.name: UnregisterWindowInfoChangeCallback
  * @tc.desc: Check UnregisterWindowInfoChangeCallback
  * @tc.type: FUNC
  */
-HWTEST_F(WindowManagerLiteTest, UnregisterWindowInfoChangeCallback01, Function | SmallTest | Level2)
+HWTEST_F(WindowManagerLiteTest, UnregisterWindowInfoChangeCallback, Function | SmallTest | Level2)
 {
-    sptr<TestWindowVisibilityStateListener> listener = sptr<TestWindowVisibilityStateListener>::MakeSptr();
-    auto interestInfoSizeOld = listener->GetInterestInfo().size();
+    WMError ret;
     std::unordered_set<WindowInfoKey> observedInfo;
+    sptr<IWindowInfoChangedListener> listener = nullptr;
+
+    // branch 1: null listener
+    ret = instance_->UnregisterWindowInfoChangeCallback(observedInfo, listener);
+    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+
+    // branch 2
+    listener = sptr<TestWindowVisibilityStateListener>::MakeSptr();
+    auto interestInfoSizeOld = listener->GetInterestInfo().size();
     observedInfo.insert(WindowInfoKey::VISIBILITY_STATE);
-    auto ret = instance_->UnregisterWindowInfoChangeCallback(observedInfo, listener);
-    ASSERT_EQ(WMError::WM_OK, ret);
-    ASSERT_EQ(interestInfoSizeOld + 1, listener->GetInterestInfo().size());
+    ret = instance_->UnregisterWindowInfoChangeCallback(observedInfo, listener);
+    EXPECT_EQ(WMError::WM_OK, ret);
+    EXPECT_EQ(interestInfoSizeOld + 1, listener->GetInterestInfo().size());
+
+    // branch 3
     std::unordered_set<WindowInfoKey> observedInfo1;
     observedInfo1.insert(WindowInfoKey::BUNDLE_NAME);
     ret = instance_->UnregisterWindowInfoChangeCallback(observedInfo1, listener);
-    ASSERT_EQ(WMError::WM_ERROR_INVALID_PARAM, ret);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PARAM, ret);
 }
 
 /**
