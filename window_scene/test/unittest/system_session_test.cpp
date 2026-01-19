@@ -1167,6 +1167,19 @@ HWTEST_F(SystemSessionTest, RestoreFloatMainWindow, Function | SmallTest | Level
         return false;
     });
 
+    EXPECT_EQ(systemSession->RestoreFloatMainWindow(wantParams), WMError::WM_ERROR_INVALID_CALLING);
+    SessionInfo info1;
+    info1.abilityName_ = "floatWindowParentWindow";
+    info1.bundleName_ = "floatWindowParentWindow";
+    sptr<Session> parentSession = sptr<Session>::MakeSptr(info1);
+    parentSession->SetForegroundInteractiveStatus(false);
+    parentSession->state_.store(SessionState::STATE_FOREGROUND);
+    systemSession->SetParentSession(parentSession);
+    EXPECT_EQ(systemSession->RestoreFloatMainWindow(wantParams), WMError::WM_ERROR_START_ABILITY_FAILED);
+    parentSession->state_.store(SessionState::STATE_ACTIVE);
+    EXPECT_EQ(systemSession->RestoreFloatMainWindow(wantParams), WMError::WM_ERROR_START_ABILITY_FAILED);
+    parentSession->SetForegroundInteractiveStatus(true);
+
     systemSession->floatWindowDownEventCnt_ = 0;
     EXPECT_EQ(systemSession->RestoreFloatMainWindow(wantParams), WMError::WM_ERROR_INVALID_CALLING);
     systemSession->floatWindowDownEventCnt_ = 2;
