@@ -1691,6 +1691,7 @@ enum class PiPTemplateType : uint32_t {
     VIDEO_CALL = 1,
     VIDEO_MEETING = 2,
     VIDEO_LIVE = 3,
+    VIDEO_DRIVE = 4,
     END,
 };
 
@@ -1785,6 +1786,108 @@ struct PiPControlStatusInfo {
 struct PiPControlEnableInfo {
     PiPControlType controlType;
     PiPControlStatus enabled;
+};
+
+struct PipTemplateConfig {
+    std::unordered_set<uint32_t> templates_ {};
+    uint32_t count_ { 0 };
+    uint32_t createCount_ { 0 };
+};
+
+struct PipConfig : public Parcelable {
+    std::vector<std::shared_ptr<PipTemplateConfig>> pipTemplateConfigs_ {};
+
+    PipConfig(bool defaultConfig = false)
+    {
+        if (defaultConfig) {
+            auto config = std::make_shared<PipTemplateConfig>();
+            config->templates_.insert(static_cast<int32_t>(PiPTemplateType::VIDEO_PLAY));
+            config->templates_.insert(static_cast<int32_t>(PiPTemplateType::VIDEO_CALL));
+            config->templates_.insert(static_cast<int32_t>(PiPTemplateType::VIDEO_MEETING));
+            config->templates_.insert(static_cast<int32_t>(PiPTemplateType::VIDEO_LIVE));
+            config->count_ = 1;
+            pipTemplateConfigs_ = { config };
+        }
+    }
+
+    std::shared_ptr<PipTemplateConfig> FindTemplateConfig(uint32_t type)
+    {
+        for (auto &templateConfig : pipTemplateConfigs_) {
+            auto &templates = templateConfig->templates_;
+            if (templates.find(type) != templates.end()) {
+                return templateConfig;
+            }
+        }
+        return nullptr;
+    }
+
+    bool isSameGroup(uint32_t type, uint32_t otherType)
+    {
+        for (auto &templateConfig : pipTemplateConfigs_) {
+            auto &templates = templateConfig->templates_;
+            if (templates.find(type) != templates.end() && templates.find(otherType) != templates.end()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    bool Marshalling(Parcel& parcel) const override
+    {
+        if (!parcel.WriteUint32(static_cast<uint32_t>(pipTemplateConfigs_.size()))) {
+            return false;
+        }
+        for (const auto& pipTemplateConfig : pipTemplateConfigs_) {
+            if (!parcel.WriteUint32(static_cast<uint32_t>(pipTemplateConfig->templates_.size()))) {
+                return false;
+            }
+            for (const auto& templateType : pipTemplateConfig->templates_) {
+                if (!parcel.WriteUint32(static_cast<uint32_t>(templateType))) {
+                    return false;
+                }
+            }
+            if (!parcel.WriteUint32(pipTemplateConfig->count_)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    static PipConfig* Unmarshalling(Parcel& parcel)
+    {
+        auto* pipConfig  = new PipConfig();
+
+        uint32_t templateConfigCount;
+        if (!parcel.ReadUint32(templateConfigCount)) {
+            delete pipConfig;
+            return nullptr;
+        }
+
+        for (uint32_t i = 0; i < templateConfigCount; i++) {
+            auto pipTemplateConfig = std::make_shared<PipTemplateConfig>();
+            uint32_t templateCount;
+            if (!parcel.ReadUint32(templateCount)) {
+                delete pipConfig;
+                return nullptr;
+            }
+            for (uint32_t j = 0; j < templateCount; j++) {
+                uint32_t templateTypeValue;
+                if (!parcel.ReadUint32(templateTypeValue)) {
+                    delete pipConfig;
+                    return nullptr;
+                }
+                pipTemplateConfig->templates_.insert(templateTypeValue);
+            }
+
+            if (!parcel.ReadUint32(pipTemplateConfig->count_)) {
+                delete pipConfig;
+                return nullptr;
+            }
+            pipConfig->pipTemplateConfigs_.emplace_back(pipTemplateConfig);
+        }
+
+        return pipConfig;
+    }
 };
 
 struct PiPTemplateInfo : public Parcelable {

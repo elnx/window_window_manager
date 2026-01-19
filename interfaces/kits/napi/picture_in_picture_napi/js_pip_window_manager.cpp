@@ -110,8 +110,7 @@ static int32_t checkOptionParams(PipOption& option)
         return -1;
     }
     uint32_t pipTemplateType = option.GetPipTemplate();
-    if (TEMPLATE_CONTROL_MAP.find(static_cast<PiPTemplateType>(pipTemplateType)) ==
-        TEMPLATE_CONTROL_MAP.end()) {
+    if (!PictureInPictureManager::isTypeSupported(pipTemplateType)) {
         TLOGE(WmsLogTag::WMS_PIP, "pipOption param error, pipTemplateType not exists.");
         return -1;
     }
