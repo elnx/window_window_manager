@@ -39,10 +39,11 @@ public:
     static napi_value SetTypeNodeEnabled(napi_env env, napi_callback_info info);
     static napi_value SetPipNodeType(napi_env env, napi_callback_info info);
     bool IfCallbackRegistered(napi_env env, const std::string& type, napi_value jsListenerObject);
-    WmErrorCode RegisterListener(const std::string &type, const sptr<JsPiPWindowListener> &pipWindowListener);
-    WmErrorCode RegisterListenerWithType(napi_env env, const std::string& type, napi_value value);
+    WmErrorCode RegisterListener(const std::string &type,
+        const sptr<JsPiPWindowListener> &pipWindowListener, uint32_t windowId);
+    WmErrorCode RegisterListenerWithType(napi_env env, const std::string& type, napi_value value, uint32_t windowId);
     WmErrorCode UnRegisterListener(const std::string &type, const sptr<JsPiPWindowListener> &pipWindowListener);
-    WmErrorCode UnRegisterListenerWithType(napi_env env, const std::string& type, napi_value value);
+    WmErrorCode UnRegisterListenerWithType(napi_env env, const std::string& type, napi_value value, uint32_t windowId);
 private:
     enum class ListenerType : uint32_t {
         STATE_CHANGE_CB,

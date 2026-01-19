@@ -61,7 +61,8 @@ class PiPContent extends ViewPU {
         this.__nodeChange = new ObservedPropertySimplePU(false, this, 'nodeChange');
         this.xComponent = null;
         this.xComponentId = 'pipContent';
-        this.xComponentType = 'surface';
+        this.xComponentType = XComponentType.SURFACE;
+        this.windowId = undefined;
         this.nodeUpdateListener = (y1) => {
             console.info(TAG, `nodeUpdate`);
             if (!this.validateNode(y1)) {
@@ -114,6 +115,9 @@ class PiPContent extends ViewPU {
         if (e2.xComponentType !== undefined) {
             this.xComponentType = e2.xComponentType;
         }
+        if (e2.windowId !== undefined) {
+            this.windowId = e2.windowId;
+        }
     }
     updateStateVars(d2) {
     }
@@ -155,7 +159,7 @@ class PiPContent extends ViewPU {
         return true;
     }
     registerUpdateNodeListener() {
-        pip.on('nodeUpdate', this.nodeUpdateListener);
+        pip.on('nodeUpdate', this.nodeUpdateListener, this.windowId);
     }
     updatePipNodeType(c) {
         let d = c.getParent();
@@ -168,13 +172,15 @@ class PiPContent extends ViewPU {
         }
     }
     registerStateChangeListener() {
-        pip.on('stateChange', this.stateChangeListener);
+        pip.on('stateChange', this.stateChangeListener, this.windowId);
     }
     aboutToAppear() {
         try {
-            this.nodeController = pip.getCustomUIController();
+            this.windowId = this.getUIContext().getWindowId();
+            console.log(TAG, `window id is ${this.windowId}`);
+            this.nodeController = pip.getCustomUIController(this.windowId);
             this.registerUpdateNodeListener();
-            this.xComponent = pip.getTypeNode();
+            this.xComponent = pip.getTypeNode(this.windowId);
             if (!this.validateNode(this.xComponent)) {
                 return;
             }
@@ -184,7 +190,7 @@ class PiPContent extends ViewPU {
             }
             this.useNode = true;
             this.updatePipNodeType(this.xComponent);
-            pip.setTypeNodeEnabled();
+            pip.setTypeNodeEnabled(this.windowId);
             this.mXCNodeController = new XCNodeController(this.xComponent);
             console.info(TAG, 'use Node Controller');
             this.registerStateChangeListener();
@@ -206,8 +212,8 @@ class PiPContent extends ViewPU {
 
     aboutToDisappear() {
         try {
-            pip.off('stateChange', this.stateChangeListener);
-            pip.off('nodeUpdate', this.nodeUpdateListener);
+            pip.off('stateChange', this.stateChangeListener, this.windowId);
+            pip.off('nodeUpdate', this.nodeUpdateListener, this.windowId);
         } catch (a) {
             console.log(`aboutToDisappear failed`);
         }
@@ -261,7 +267,7 @@ class PiPContent extends ViewPU {
                 controller: this.xComponentController
             }, 'pipContent_XComponent');
             XComponent.onLoad((() => {
-                pip.initXComponentController(this.xComponentController);
+                pip.initXComponentController(this.xComponentController, this.windowId);
                 console.info(TAG, 'XComponent onLoad done');
             }));
             XComponent.size({ width: '100%', height: '100%' });
