@@ -690,6 +690,11 @@ WMError SystemSession::RestoreFloatMainWindow(const std::shared_ptr<AAFwk::WantP
             TLOGE(WmsLogTag::WMS_SYSTEM, "%{public}s session is null", where);
             return WMError::WM_ERROR_INVALID_OPERATION;
         }
+        auto parentSession = session->GetParentSession();
+        if (parentSession == nullptr) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "cannot find parent session");
+            return WMError::WM_ERROR_INVALID_CALLING;
+        }
         if (callingPid != session->GetCallingPid()) {
             TLOGE(WmsLogTag::WMS_SYSTEM, "%{public}s permission denied, not call by the same process", where);
             return WMError::WM_ERROR_INVALID_CALLING;
@@ -702,8 +707,11 @@ WMError SystemSession::RestoreFloatMainWindow(const std::shared_ptr<AAFwk::WantP
             TLOGE(WmsLogTag::WMS_SYSTEM, "cannot get recent func");
             return WMError::WM_ERROR_SYSTEM_ABNORMALLY;
         }
-        if (session->getIsRecentStateFunc_()) {
-            TLOGE(WmsLogTag::WMS_SYSTEM, "current window is at recent state");
+        auto parentSessionState = parentSession->GetSessionState();
+        if ((parentSessionState == SessionState::STATE_FOREGROUND ||
+            parentSessionState == SessionState::STATE_ACTIVE) &&
+            !parentSession->GetForegroundInteractiveStatus() || session->getIsRecentStateFunc_()) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "parent window is at foreground but not interactive");
             return WMError::WM_ERROR_START_ABILITY_FAILED;
         }
         {
