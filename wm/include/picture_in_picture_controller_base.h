@@ -109,6 +109,7 @@ public:
     void SetStateChangeReason(PiPStateChangeReason reason);
     PiPStateChangeReason GetStateChangeReason() const;
     WMError IsPiPActive(bool& status);
+    uint32_t GetTemplateType();
 
     // diffrent between normal and web
     virtual WMError StartPictureInPicture(StartPipType startType) = 0;
@@ -167,6 +168,7 @@ protected:
     int32_t handleId_ = -1;
     uint64_t surfaceId_ = 0;
     PiPStateChangeReason stateChangeReason_ = PiPStateChangeReason::OTHER;
+    static inline std::mutex activeMutex_ {};
 
     // diffrent between normal and web
     virtual WMError CreatePictureInPictureWindow(StartPipType startType) = 0;
@@ -177,6 +179,9 @@ protected:
     // normal
     virtual void ResetExtController() {};
     virtual void NotifyNodeUpdate(napi_ref nodeRef) {};
+
+    virtual void TrySetWindowAutoStartPip(const bool &enable, const uint32_t &priority,
+        const uint32_t &contentWidth, const uint32_t &contentHeight) {};
 
     // web
     virtual WMError SetPipParentWindowId(uint32_t windowId) { return WMError::WM_ERROR_PIP_INTERNAL_ERROR; };

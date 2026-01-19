@@ -14,6 +14,7 @@
  */
 
 import pip from '@ohos.pip';
+import { window } from '@kit.ArkUI';
 
 const TAG: string = 'WebPiPContent';
 
@@ -23,6 +24,12 @@ struct WebPiPContent {
   private xComponentController: XComponentController = new XComponentController();
   xComponentId: string = 'webPipContent';
   xComponentType: XComponentType = XComponentType.SURFACE;
+  windowId: number | undefined;
+
+  aboutToAppear(): void {
+    this.windowId = this.getUIContext().getWindowId();
+    console.log(TAG, `window id is ${this.windowId}`);
+  }
 
   build() {
     Stack() {
@@ -37,7 +44,7 @@ struct WebPiPContent {
       .onLoad(() => {
         try {
           pip.initWebXComponentController(this.xComponentController,
-            this.xComponentController.getXComponentSurfaceId());
+            this.xComponentController.getXComponentSurfaceId(), this.windowId);
           console.debug(TAG, 'WebXComponent onLoad done');
         } catch (error) {
           console.error(TAG, 'WebXComponent onLoad failed');
