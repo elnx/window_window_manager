@@ -342,6 +342,10 @@ WSError MainSession::OnRestoreMainWindow()
         TLOGE(WmsLogTag::WMS_LAYOUT_PC, "The application is not bound to the system tray.");
         return WSError::WS_ERROR_INVALID_CALLING;
     }
+    if (this->isScreenLockedCallback_ && this->isScreenLockedCallback_()) {
+        TLOGE(WmsLogTag::WMS_LAYOUT_PC, "Cannot restore when the screen is locked.");
+        return WSError::WS_ERROR_INVALID_CALLING;
+    }
     PostTask([weakThis = wptr(this), isAppSupportPhoneInPc, callingPid, callingToken] {
         auto session = weakThis.promote();
         if (!session) {

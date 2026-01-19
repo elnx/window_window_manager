@@ -1074,6 +1074,7 @@ protected:
     mutable std::mutex pointerEventMutex_;
     mutable std::shared_mutex keyEventMutex_;
     bool rectChangeListenerRegistered_ = false;
+    std::function<bool()> isScreenLockedCallback_;
 
     /*
      * Window Hierarchy
@@ -1164,7 +1165,6 @@ private:
     std::vector<std::shared_ptr<ILifecycleListener>> lifecycleListeners_;
     std::shared_ptr<AppExecFwk::EventHandler> handler_;
     std::shared_ptr<AppExecFwk::EventHandler> exportHandler_;
-    std::function<bool()> isScreenLockedCallback_;
 
     sptr<WindowSessionProperty> property_;
 
