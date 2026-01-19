@@ -80,6 +80,15 @@ uint32_t PictureInPictureControllerBase::GetControllerId() const
     return controllerId_;
 }
 
+std::string PictureInPictureControllerBase::GetPipWindowName()
+{
+    auto time = std::to_string(static_cast<uint64_t>(
+        std::chrono::duration_cast<std::chrono::milliseconds>(
+            std::chrono::system_clock::now().time_since_epoch()
+        ).count()));
+    return "pip_window_" + time;
+}
+
 WMError PictureInPictureControllerBase::ShowPictureInPictureWindow(StartPipType startType)
 {
     TLOGI(WmsLogTag::WMS_PIP, "startType:%{public}u", startType);
@@ -120,7 +129,7 @@ WMError PictureInPictureControllerBase::ShowPictureInPictureWindow(StartPipType 
     } else {
         window_->UpdatePiPRect(windowRect_, reason);
     }
-    PictureInPictureManager::SetActiveController(this);
+    PictureInPictureManager::AddActiveController(this);
     SingletonContainer::Get<PiPReporter>().ReportPiPStartWindow(static_cast<int32_t>(startType),
         pipOption_->GetPipTemplate(), PipConst::PIP_SUCCESS, "show pip success");
     isStoppedFromClient_ = false;
@@ -149,6 +158,7 @@ WMError PictureInPictureControllerBase::StartPictureInPictureInner(StartPipType 
             pipOption_->GetPipTemplate(), PipConst::FAILED, "Show pip window failed");
         return errCode;
     }
+    TLOGW(WmsLogTag::WMS_PIP, "pip window status change to started");
     curState_ = PiPWindowState::STATE_STARTED;
     SingletonContainer::Get<PiPReporter>().ReportPiPStartWindow(static_cast<int32_t>(type),
         pipOption_->GetPipTemplate(), PipConst::PIP_SUCCESS, "start pip success");
@@ -342,8 +352,8 @@ bool PictureInPictureControllerBase::IsContentSizeChanged(float width, float hei
 
 void PictureInPictureControllerBase::WindowLifeCycleListener::AfterDestroyed()
 {
-    TLOGI(WmsLogTag::WMS_PIP, "stop picture_in_picture when attached window destroy");
-    PictureInPictureManager::DoClose(true, true);
+    TLOGI(WmsLogTag::WMS_PIP, "stop picture_in_picture when attached main window destroy");
+    PictureInPictureManager::DoClose(true, true, 0, true); // close所有窗口
 }
 
 void PictureInPictureControllerBase::DoActionEvent(const std::string& actionName, int32_t status)
@@ -668,6 +678,14 @@ WMError PictureInPictureControllerBase::IsPiPActive(bool& status)
     }
     TLOGI(WmsLogTag::WMS_PIP, "active status: %{public}d", status);
     return WMError::WM_OK;
+}
+
+uint32_t PictureInPictureControllerBase::GetTemplateType()
+{
+    if (pipOption_ == nullptr) {
+        return static_cast<uint32_t>(PiPTemplateType::END);
+    }
+    return pipOption_->GetPipTemplate();
 }
 // LCOV_EXCL_STOP
 } // namespace Rosen
