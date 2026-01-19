@@ -732,6 +732,7 @@ WMError WindowSessionImpl::Connect()
     if (IsInCompatScaleMode() || WindowHelper::IsUIExtensionWindow(GetType())) {
         RegisterWindowScaleCallback();
     }
+    PictureInPictureManager::SetPipConfig(windowSystemConfig_.pipConfig_);
     return static_cast<WMError>(ret);
 }
 
@@ -5860,8 +5861,9 @@ void WindowSessionImpl::NotifyDmsDisplayMove(DisplayId to)
 WSError WindowSessionImpl::NotifyCloseExistPipWindow()
 {
     TLOGI(WmsLogTag::WMS_PIP, "in");
-    auto task = []() {
-        PictureInPictureManager::DoClose(true, true);
+    uint32_t windowId = GetWindowId();
+    auto task = [windowId]() {
+        PictureInPictureManager::DoClose(true, true, windowId);
     };
     handler_->PostTask(task, "WMS_WindowSessionImpl_NotifyCloseExistPipWindow");
     return WSError::WS_OK;
@@ -6251,9 +6253,12 @@ WSError WindowSessionImpl::UpdateAvoidArea(const sptr<AvoidArea>& avoidArea, Avo
 
 WSError WindowSessionImpl::SetPipActionEvent(const std::string& action, int32_t status)
 {
-    TLOGI(WmsLogTag::WMS_PIP, "action: %{public}s, status: %{public}d", action.c_str(), status);
-    auto task = [action, status]() {
-        PictureInPictureManager::DoActionEvent(action, status);
+    std::string windowName = GetWindowName();
+    auto windowId = GetWindowId();
+    TLOGI(WmsLogTag::WMS_PIP, "action: %{public}s, status: %{public}d, windowName: %{public}s, windowId %{public}u",
+        action.c_str(), status, windowName.c_str(), windowId);
+    auto task = [action, status, windowId]() {
+        PictureInPictureManager::DoActionEvent(action, status, windowId);
     };
     handler_->PostTask(task, "WMS_WindowSessionImpl_SetPipActionEvent");
     return WSError::WS_OK;
@@ -6261,10 +6266,12 @@ WSError WindowSessionImpl::SetPipActionEvent(const std::string& action, int32_t 
 
 WSError WindowSessionImpl::SetPiPControlEvent(WsPiPControlType controlType, WsPiPControlStatus status)
 {
-    TLOGI(WmsLogTag::WMS_PIP, "controlType:%{public}u, enabled:%{public}d", controlType, status);
-    auto task = [controlType, status]() {
+    auto windowId = GetWindowId();
+    TLOGI(WmsLogTag::WMS_PIP, "controlType:%{public}u, enabled:%{public}d, windowId %{public}u",
+        controlType, status, windowId);
+    auto task = [controlType, status, windowId]() {
         PictureInPictureManager::DoControlEvent(static_cast<PiPControlType>(controlType),
-            static_cast<PiPControlStatus>(status));
+            static_cast<PiPControlStatus>(status), windowId);
     };
     handler_->PostTask(task, "WMS_WindowSessionImpl_SetPiPControlEvent");
     return WSError::WS_OK;
@@ -6272,9 +6279,11 @@ WSError WindowSessionImpl::SetPiPControlEvent(WsPiPControlType controlType, WsPi
 
 WSError WindowSessionImpl::NotifyPipWindowSizeChange(double width, double height, double scale)
 {
-    TLOGI(WmsLogTag::WMS_PIP, "width: %{public}f, height: %{public}f scale: %{public}f", width, height, scale);
-    auto task = [width, height, scale]() {
-        PictureInPictureManager::PipSizeChange(width, height, scale);
+    auto windowId = GetWindowId();
+    TLOGI(WmsLogTag::WMS_PIP, "width: %{public}f, height: %{public}f scale: %{public}f, windowId %{public}u",
+        width, height, scale, windowId);
+    auto task = [width, height, scale, windowId]() {
+        PictureInPictureManager::PipSizeChange(width, height, scale, windowId);
     };
     handler_->PostTask(task, "WMS_WindowSessionImpl_NotifyPipWindowSizeChange");
     return WSError::WS_OK;
@@ -6282,9 +6291,10 @@ WSError WindowSessionImpl::NotifyPipWindowSizeChange(double width, double height
 
 WSError WindowSessionImpl::NotifyPiPActiveStatusChange(bool status)
 {
-    TLOGI(WmsLogTag::WMS_PIP, "status=%{public}u", status);
-    auto task = [status]() {
-        PictureInPictureManager::DoActiveStatusChangeEvent(status);
+    auto windowId = GetWindowId();
+    TLOGI(WmsLogTag::WMS_PIP, "status=%{public}u, windowId %{public}u", status, windowId);
+    auto task = [status, windowId]() {
+        PictureInPictureManager::DoActiveStatusChangeEvent(status, windowId);
     };
     handler_->PostTask(task, "WMS_WindowSessionImpl_NotifyPiPActiveStatusChange");
     return WSError::WS_OK;

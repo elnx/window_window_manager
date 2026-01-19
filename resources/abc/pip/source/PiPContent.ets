@@ -14,7 +14,7 @@
  */
 
 import pip from '@ohos.pip';
-import { NodeController, FrameNode, UIContext, typeNode } from '@kit.ArkUI';
+import { NodeController, FrameNode, UIContext, typeNode, window } from '@kit.ArkUI';
 
 const TAG: string = 'PiPContent';
 const ABOUT_TO_STOP = 3;
@@ -31,9 +31,9 @@ class XCNodeController extends NodeController {
   makeNode(uiContext: UIContext): FrameNode | null {
     this.node = new FrameNode(uiContext);
     try {
-        this.node.appendChild(this.mXComponent);
+      this.node.appendChild(this.mXComponent);
     } catch (err) {
-        console.error('appendChild failed');
+      console.error('appendChild failed');
     }
     return this.node;
   }
@@ -62,7 +62,8 @@ struct PiPContent {
   @State nodeChange: boolean = false;
   private xComponent: typeNode.XComponent | null = null;
   xComponentId: string = 'pipContent';
-  xComponentType: string = 'surface';
+  xComponentType: XComponentType = XComponentType.SURFACE;
+  windowId: number | undefined;
 
   validateNode(node: typeNode.XComponent | null): boolean {
     if (node === null || node === undefined) {
@@ -78,7 +79,7 @@ struct PiPContent {
   }
 
   private registerUpdateNodeListener() {
-    pip.on('nodeUpdate', this.nodeUpdateListener);
+    pip.on('nodeUpdate', this.nodeUpdateListener, this.windowId);
   }
 
   private updatePipNodeType(newNode: typeNode.XComponent) {
@@ -92,7 +93,7 @@ struct PiPContent {
   }
 
   private registerStateChangeListener() {
-    pip.on('stateChange', this.stateChangeListener)
+    pip.on('stateChange', this.stateChangeListener, this.windowId)
   }
 
   private nodeUpdateListener = (newNode: typeNode.XComponent) => {
@@ -123,9 +124,11 @@ struct PiPContent {
 
   aboutToAppear(): void {
     try {
-      this.nodeController = pip.getCustomUIController();
+      this.windowId = this.getUIContext().getWindowId();
+      console.log(TAG, `window id is ${this.windowId}`);
+      this.nodeController = pip.getCustomUIController(this.windowId);
       this.registerUpdateNodeListener();
-      this.xComponent = pip.getTypeNode();
+      this.xComponent = pip.getTypeNode(this.windowId);
       if (!this.validateNode(this.xComponent)) {
         return;
       }
@@ -135,7 +138,7 @@ struct PiPContent {
       }
       this.useNode = true;
       this.updatePipNodeType(this.xComponent);
-      pip.setTypeNodeEnabled();
+      pip.setTypeNodeEnabled(this.windowId);
       this.mXCNodeController = new XCNodeController(this.xComponent);
       console.info(TAG, 'use Node Controller');
       this.registerStateChangeListener();
@@ -146,8 +149,8 @@ struct PiPContent {
 
   aboutToDisappear(): void {
     try {
-      pip.off('stateChange', this.stateChangeListener);
-      pip.off('nodeUpdate', this.nodeUpdateListener);
+      pip.off('stateChange', this.stateChangeListener, this.windowId);
+      pip.off('nodeUpdate', this.nodeUpdateListener, this.windowId);
     } catch (err) {
       console.log(`aboutToDisappear failed`);
     }
@@ -175,9 +178,9 @@ struct PiPContent {
 
   @Builder
   buildXComponent() {
-    XComponent({ id: this.xComponentId, type: this.xComponentType, controller: this.xComponentController })
+    XComponent({ type: this.xComponentType, controller: this.xComponentController })
       .onLoad(() => {
-        pip.initXComponentController(this.xComponentController);
+        pip.initXComponentController(this.xComponentController, this.windowId);
         console.debug(TAG, 'XComponent onLoad done');
       })
       .size({ width: '100%', height: '100%' })

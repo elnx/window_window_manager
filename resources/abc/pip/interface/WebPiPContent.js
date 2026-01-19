@@ -26,6 +26,7 @@ class WebPiPContent extends ViewPU {
         this.xComponentId = 'webPipContent';
         this.xComponentType = XComponentType.SURFACE;
         this.setInitiallyProvidedValue(s);
+        this.windowId = undefined;
     }
     setInitiallyProvidedValue(q) {
         if (q.xComponentController !== undefined) {
@@ -36,6 +37,9 @@ class WebPiPContent extends ViewPU {
         }
         if (q.xComponentType !== undefined) {
             this.xComponentType = q.xComponentType;
+        }
+        if (q.windowId !== undefined) {
+            this.windowId = q.windowId;
         }
     }
     updateStateVars(p) {
@@ -54,6 +58,10 @@ class WebPiPContent extends ViewPU {
         this.buildXComponent.bind(this)();
         Stack.pop();
     }
+    aboutToAppear() {
+        this.windowId = this.getUIContext().getWindowId();
+        console.log(TAG, `window id is ${this.windowId}`);
+    }
     buildXComponent(j = null) {
         this.observeComponentCreation2((k, l) => {
             XComponent.create({
@@ -62,7 +70,8 @@ class WebPiPContent extends ViewPU {
                 controller: this.xComponentController
             }, 'webPipContent_XComponent');
             XComponent.onLoad(() => {
-                pip.initWebXComponentController(this.xComponentController, this.xComponentController.getXComponentSurfaceId());
+                pip.initWebXComponentController(this.xComponentController, this.xComponentController.getXComponentSurfaceId(),
+                    this.windowId);
                 console.debug(TAG, 'WebXComponent onLoad done');
             });
             XComponent.size({ width: '100%', height: '100%' });

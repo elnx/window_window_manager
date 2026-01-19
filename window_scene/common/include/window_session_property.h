@@ -946,6 +946,8 @@ struct SystemSessionConfig : public Parcelable {
     bool supportCreateFloatWindow_ = false;
     float defaultCornerRadius_ = 0.0f; // default corner radius of window set by system config
     bool supportUIExtensionSubWindow_ = false;
+    // pip config with default value
+    PipConfig pipConfig_ = PipConfig(true) ;
 
     void ConvertSupportUIExtensionSubWindow(const std::string& itemValue);
 
@@ -1018,6 +1020,9 @@ struct SystemSessionConfig : public Parcelable {
         if (!parcel.WriteFloat(defaultCornerRadius_)) {
             return false;
         }
+        if (!parcel.WriteParcelable(&pipConfig_)) {
+            return false;
+        }
         return true;
     }
 
@@ -1075,6 +1080,12 @@ struct SystemSessionConfig : public Parcelable {
             delete config;
             return nullptr;
         }
+        sptr<PipConfig> pipConfig = parcel.ReadParcelable<PipConfig>();
+        if (pipConfig == nullptr) {
+            delete config;
+            return nullptr;
+        }
+        config->pipConfig_ = *pipConfig;
         return config;
     }
 
