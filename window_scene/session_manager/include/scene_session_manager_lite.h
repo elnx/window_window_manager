@@ -131,6 +131,7 @@ public:
     WMError UnregisterPipChgListenerByScreenId(int32_t screenId) override;
     WMError GetDisplayIdByWindowId(const std::vector<uint64_t>& windowIds,
         std::unordered_map<uint64_t, DisplayId>& windowDisplayIdMap) override;
+    WSError NotifyAppUseControlDisplay(DisplayId displayId, bool useControl) override;
 };
 } // namespace OHOS::Rosen
 
