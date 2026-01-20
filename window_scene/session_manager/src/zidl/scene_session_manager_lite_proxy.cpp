@@ -2376,10 +2376,13 @@ WMError SceneSessionManagerLiteProxy::ListWindowInfo(const WindowInfoOption& win
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "remote is null");
         return WMError::WM_ERROR_IPC_FAILED;
     }
-    if (remote->SendRequest(static_cast<uint32_t>(
-        SceneSessionManagerLiteMessage::TRANS_ID_LIST_WINDOW_INFO), data, reply, option) != ERR_NONE) {
+    int32_t ret = remote->SendRequest(static_cast<uint32_t>(SceneSessionManagerLiteMessage::TRANS_ID_LIST_WINDOW_INFO),
+        data, reply, option)
+    if ( != ERR_NONE) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Send request failed, ret:%{public}d", ret);
         return WMError::WM_ERROR_IPC_FAILED;
     }
+
     if (!MarshallingHelper::UnmarshallingVectorParcelableObj<WindowInfo>(reply, infos)) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "read window info failed");
         return WMError::WM_ERROR_IPC_FAILED;
