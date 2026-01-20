@@ -226,6 +226,8 @@
             OHOS::Rosen::SceneSession::AnimateTo*;
             OHOS::Rosen::SceneSession::SceneSession*;
             OHOS::Rosen::SessionUtils::SetMoveResampleEnabled*;
+            OHOS::Rosen::SessionUtils::RegisterGetAppUseControlDisplayMapFunc*;
+            OHOS::Rosen::SessionUtils::NotifyRemoveApplockSnapshot*;
             OHOS::Rosen::SystemSession::SystemSession*;
             OHOS::Rosen::KeyboardSession::KeyboardSession*;
             OHOS::Rosen::RootSceneSession::LoadContent*;
