@@ -8395,34 +8395,12 @@ DMRect ScreenSessionManager::CalcRectsWithRotation(DisplayId displayId, const DM
         TLOGE(WmsLogTag::DMS, "can not get display!");
         return DMRect::NONE();
     }
-    std::vector<std::string> phyOffsets = FoldScreenStateInternel::GetPhyRotationOffset();
-    int32_t rotationOffset = 0;
-    int32_t boundaryOffset = 0;
     FoldDisplayMode displayMode = GetFoldDisplayMode();
-    if (phyOffsets.size() > 0) {
-        if (!ScreenSettingHelper::ConvertStrToInt32(phyOffsets[0], rotationOffset)) {
-            TLOGNFE(WmsLogTag::DMS, "CalcRectsWithRotation transfer PhyRotationOffset[0] failed: %{public}s",
-                phyOffsets[0].c_str());
-        }
+    int32_t boundaryOffset = 0;
+    if (FoldScreenStateInternel::IsSecondaryDisplayFoldDevice() && displayMode == FoldDisplayMode::FULL) {
+        boundaryOffset = static_cast<int32_t>(screenParams_[FULL_STATUS_OFFSET_X]);
     }
-    if (g_foldScreenFlag) {
-        if (phyOffsets.size() > 1 && displayMode == FoldDisplayMode::FULL) {
-            if (!ScreenSettingHelper::ConvertStrToInt32(phyOffsets[1], rotationOffset)) {
-                TLOGNFE(WmsLogTag::DMS, "CalcRectsWithRotation transfer PhyRotationOffset[1] failed: %{public}s",
-                    phyOffsets[1].c_str());
-            }
-        }
-        if (FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()) {
-            rotationOffset = ROTATION_270_INT;
-            if (displayMode == FoldDisplayMode::FULL) {
-                boundaryOffset = static_cast<int32_t>(screenParams_[FULL_STATUS_OFFSET_X]);
-            }
-        }
-    }
-    Rotation rotation = RemoveRotationCorrection(displayInfo->GetRotation(), displayMode);
-    rotation = static_cast<Rotation>(
-        (static_cast<uint32_t>(rotation) + static_cast<uint32_t>(rotationOffset) / 90) %
-        ROTATION_MOD);
+    Rotation rotation = CalcPhysicalRotation(displayInfo->GetRotation(), displayMode);
     int32_t screenWidth = displayInfo->GetWidth();
     int32_t screenHeigth = displayInfo->GetHeight();
     DMRect calRect = rect;
@@ -8449,6 +8427,27 @@ DMRect ScreenSessionManager::CalcRectsWithRotation(DisplayId displayId, const DM
             break;
     }
     return calRect;
+}
+
+Rotation ScreenSessionManager::CalcPhysicalRotation(Rotation orgRotation, FoldDisplayMode displayMode)
+{
+    std::vector<std::string> phyOffsets = FoldScreenStateInternel::GetPhyRotationOffset();
+    int32_t rotaionOffset = 0;
+    if (!phyOffsets.empty()) {
+        int index = 0;
+        if (g_foldScreenFlag && phyOffsets.size() > 1 &&
+            (displayMode == FoldDisplayMode::FULL || FoldScreenStateInternel::IsSecondaryDisplayFoldDevice())) {
+            index = 1;
+        }
+        if (!ScreenSettingHelper::ConvertStrToInt32(phyOffsets[index], rotationOffset)) {
+            TLOGNFE(WmsLogTag::DMS,
+                    "CalcRectsWithRotation transfer PhyRotationOffset[%d] failed: %{public}s",
+                    index, phyOffsets[index].c_str());
+        }
+    }
+    Rotation rotation = RemoveRotationCorrection(orgRotation, displayMode);
+    return static_cast<Rotation>((static_cast<uint32_t>(rotation) + static_cast<uint32_t>(rotationOffset) / 90) %
+        ROTATION_MOD);
 }
 
 std::vector<std::shared_ptr<Media::PixelMap>> ScreenSessionManager::GetDisplayHDRSnapshotWithOption(
