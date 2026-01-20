@@ -525,6 +525,26 @@ HWTEST_F(MainSessionTest, OnRestoreMainWindow03, TestSize.Level1)
 }
 
 /**
+ * @tc.name: OnRestoreMainWindow04
+ * @tc.desc: check func OnRestoreMainWindow
+ * @tc.type: FUNC
+ */
+HWTEST_F(MainSessionTest, OnRestoreMainWindow03, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "OnRestoreMainWindow04";
+    info.bundleName_ = "OnRestoreMainWindow04";
+    sptr<SceneSession> subSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    sptr<MainSession> sceneSession = sptr<MainSession>::MakeSptr(info, nullptr);
+    ASSERT_NE(sceneSession, nullptr);
+
+    sceneSession->property_->SetIsAppSupportPhoneInPc(false);
+    sceneSession->RegisterIsScreenLockedCallback([]() { return true; });
+    WSError result = sceneSession->OnRestoreMainWindow();
+    EXPECT_EQ(result, WSError::WS_ERROR_INVALID_CALLING);
+}
+
+/**
  * @tc.name: OnSetWindowRectAutoSave
  * @tc.desc: OnSetWindowRectAutoSave
  * @tc.type: FUNC
