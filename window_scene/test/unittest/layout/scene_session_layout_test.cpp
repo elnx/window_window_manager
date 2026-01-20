@@ -156,6 +156,50 @@ HWTEST_F(SceneSessionLayoutTest, UpdateRect03, TestSize.Level0)
 }
 
 /**
+ * @tc.name: UpdateRect04
+ * @tc.desc: UpdateRect
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionLayoutTest, UpdateRect04, TestSize.Level0)
+{
+    SessionInfo info;
+    info.abilityName_ = "UpdateRect04";
+    info.bundleName_ = "UpdateRect04";
+    info.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
+    session->handler_ = nullptr;
+    SizeChangeReason reason = SizeChangeReason::RESIZE;
+
+    WSRect sessionRect = { 200, 200, 200, 200 };
+    WSRect requestRect = { 100, 100, 800, 800 };
+    session->GetLayoutController()->SetSessionRect(sessionRect);
+    session->SetClientRect(sessionRect);
+    EXPECT_EQ(session->UpdateRect(requestRect, reason, "SceneSessionLayoutTest"), WSError::WS_OK);
+}
+
+/**
+ * @tc.name: UpdateRect05
+ * @tc.desc: UpdateRect
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionLayoutTest, UpdateRect05, TestSize.Level0)
+{
+    SessionInfo info;
+    info.abilityName_ = "UpdateRect05";
+    info.bundleName_ = "UpdateRect05";
+    info.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
+    session->handler_ = nullptr;
+    SizeChangeReason reason = SizeChangeReason::DRAG_END;
+
+    WSRect sessionRect = { 200, 200, 200, 200 };
+    WSRect requestRect = { 200, 200, 200, 200 };
+    session->GetLayoutController()->SetSessionRect(sessionRect);
+    session->SetClientRect(sessionRect);
+    EXPECT_EQ(session->UpdateRect(requestRect, reason, "SceneSessionLayoutTest"), WSError::WS_OK);
+}
+
+/**
  * @tc.name: NotifyClientToUpdateRect01
  * @tc.desc: NotifyClientToUpdateRect
  * @tc.type: FUNC
