@@ -117,6 +117,7 @@ private:
     int HandleRegisterPipChgListener(MessageParcel& data, MessageParcel& reply);
     int HandleUnRegisterPipChgListener(MessageParcel& data, MessageParcel& reply);
     int HandleGetDisplayIdByWindowId(MessageParcel& data, MessageParcel& reply);
+    int HandleNotifyAppUseControlDisplay(MessageParcel& data, MessageParcel& reply);
 
     int ProcessRemoteRequest(uint32_t code, MessageParcel& data, MessageParcel& reply, MessageOption& option);
 };

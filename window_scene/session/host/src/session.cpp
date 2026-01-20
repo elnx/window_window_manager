@@ -2979,6 +2979,9 @@ void Session::UpdateAppLockSnapshot(ControlAppType type, ControlInfo controlInfo
     if (type != ControlAppType::APP_LOCK) {
         return;
     }
+    if (!IsSupportAppLockSnapshot()) {
+        return;
+    }
     bool isAppUseControl = controlInfo.isNeedControl && !controlInfo.isControlRecentOnly;
     TLOGI(WmsLogTag::WMS_PATTERN, "id: %{public}d, isAppLock: %{public}d", persistentId_, isAppUseControl);
     isAppLockControl_.store(isAppUseControl);
@@ -2999,6 +3002,24 @@ void Session::UpdateAppLockSnapshot(ControlAppType type, ControlInfo controlInfo
         SaveSnapshot(true, true, nullptr, true);
     }
 }
+
+bool Session::IsSupportAppLockSnapshot() const
+{
+    if (!onGetAppUseControlDisplayMapFunc_) {
+        TLOGI(WmsLogTag::WMS_PATTERN, "id: %{public}d not support", persistentId_);
+        return false;
+    }
+    auto& appUseControlDisplayMap = onGetAppUseControlDisplayMapFunc_();
+    auto displayId = GetSessionProperty()->GetDisplayId();
+    if (appUseControlDisplayMap.find(displayId) != appUseControlDisplayMap.end() &&
+        !appUseControlDisplayMap[displayId]) {
+        TLOGI(WmsLogTag::WMS_PATTERN, "id: %{public}d, displayId: %{public}d not support", persistentId_, displayId);
+        return false;
+    }
+    return true;
+}
+
+void Notify
 
 bool Session::GetSnapshotPrivacyMode() const
 {
