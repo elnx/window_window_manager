@@ -769,7 +769,7 @@ protected:
     std::shared_ptr<VsyncStation> vsyncStation_ = nullptr;
     std::shared_ptr<IInputEventConsumer> inputEventConsumer_;
     bool useUniqueDensity_ { false };
-    float virtualPixelRatio_ { 1.0f };
+    std::atomic<float> virtualPixelRatio_ = 1.0f;
     bool escKeyEventTriggered_ = false;
     bool escKeyHasDown_ { false };
     // Check whether the UIExtensionAbility process is started
@@ -915,7 +915,6 @@ protected:
      */
     int16_t rotationAnimationCount_ { 0 };
     void NotifyRotationAnimationEnd();
-    mutable std::mutex virtualPixelRatioMutex_;
 
     /*
      * Keyboard

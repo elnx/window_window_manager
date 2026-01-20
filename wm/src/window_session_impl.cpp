@@ -1193,10 +1193,7 @@ void WindowSessionImpl::UpdateVirtualPixelRatio(const sptr<Display>& display)
         TLOGE(WmsLogTag::WMS_LAYOUT, "displayInfo is null when rotation!");
         return;
     }
-    {
-        std::lock_guard<std::mutex> lock(virtualPixelRatioMutex_);
-        virtualPixelRatio_ = GetVirtualPixelRatio(displayInfo);
-    }
+    virtualPixelRatio_ = GetVirtualPixelRatio(displayInfo);
     TLOGD(WmsLogTag::WMS_LAYOUT, "virtualPixelRatio: %{public}f", virtualPixelRatio_);
 }
 
@@ -1601,22 +1598,14 @@ void WindowSessionImpl::UpdateDensity()
 
 void WindowSessionImpl::SetUniqueVirtualPixelRatio(bool useUniqueDensity, float virtualPixelRatio)
 {
-    float virtualPixelRatioCopy;
-    {
-        std::lock_guard<std::mutex> lock(virtualPixelRatioMutex_);
-        virtualPixelRatioCopy = virtualPixelRatio_;
-    }
     TLOGI(WmsLogTag::WMS_ATTRIBUTE, "old {useUniqueDensity: %{public}d, virtualPixelRatio: %{public}f}, "
         "new {useUniqueDensity: %{public}d, virtualPixelRatio: %{public}f}",
-        useUniqueDensity_, virtualPixelRatioCopy, useUniqueDensity, virtualPixelRatio);
+        useUniqueDensity_, virtualPixelRatio_, useUniqueDensity, virtualPixelRatio);
     bool oldUseUniqueDensity = useUniqueDensity_;
     useUniqueDensity_ = useUniqueDensity;
     if (useUniqueDensity_) {
         float oldVirtualPixelRatio = virtualPixelRatio_;
-        {
-            std::lock_guard<std::mutex> lock(virtualPixelRatioMutex_);
-            virtualPixelRatio_ = virtualPixelRatio;
-        }
+        virtualPixelRatio_ = virtualPixelRatio;
         if (!MathHelper::NearZero(oldVirtualPixelRatio - virtualPixelRatio)) {
             UpdateDensity();
             SetUniqueVirtualPixelRatioForSub(useUniqueDensity, virtualPixelRatio);
@@ -1667,10 +1656,7 @@ void WindowSessionImpl::CopyUniqueDensityParameter(sptr<WindowSessionImpl> paren
 {
     if (parentWindow) {
         useUniqueDensity_ = parentWindow->useUniqueDensity_;
-        {
-            std::lock_guard<std::mutex> lock(virtualPixelRatioMutex_);
-            virtualPixelRatio_ = parentWindow->virtualPixelRatio_;
-        }
+        virtualPixelRatio_ = parentWindow->virtualPixelRatio_;
     }
 }
 
@@ -1909,14 +1895,12 @@ WSError WindowSessionImpl::UpdateWindowMode(WindowMode mode)
 float WindowSessionImpl::GetVirtualPixelRatio()
 {
     TLOGD(WmsLogTag::WMS_LAYOUT, "virtualPixelRatio: %{public}f", virtualPixelRatio_);
-    std::lock_guard<std::mutex> lock(virtualPixelRatioMutex_);
     return virtualPixelRatio_;
 }
 
 float WindowSessionImpl::GetVirtualPixelRatio(const sptr<DisplayInfo>& displayInfo)
 {
     if (useUniqueDensity_) {
-        std::lock_guard<std::mutex> lock(virtualPixelRatioMutex_);
         return virtualPixelRatio_;
     }
     return displayInfo->GetVirtualPixelRatio();
@@ -2000,10 +1984,7 @@ void WindowSessionImpl::UpdateViewportConfig(const Rect& rect, WindowSizeChangeR
     float density = GetVirtualPixelRatio(displayInfo);
     UpdateCurrentWindowOrientation(displayInfo->GetDisplayOrientation());
     int32_t orientation = static_cast<int32_t>(displayInfo->GetDisplayOrientation());
-    {
-        std::lock_guard<std::mutex> lock(virtualPixelRatioMutex_);
-        virtualPixelRatio_ = density;
-    }
+    virtualPixelRatio_ = density;
     auto config = FillViewportConfig(rect, density, orientation, transformHint, GetDisplayId());
     if (reason == WindowSizeChangeReason::DRAG_END && keyFramePolicy_.stopping_) {
         TLOGI(WmsLogTag::WMS_LAYOUT, "key frame stop");
@@ -2026,21 +2007,16 @@ void WindowSessionImpl::UpdateViewportConfig(const Rect& rect, WindowSizeChangeR
     } else {
         uiContent->UpdateViewportConfig(config, reason, rsTransaction, lastAvoidAreaMap_, occupiedAreaInfo_);
     }
-    float virtualPixelRatioCopy;
-    {
-        std::lock_guard<std::mutex> lock(virtualPixelRatioMutex_);
-        virtualPixelRatioCopy = virtualPixelRatio_;
-    }
     if (WindowHelper::IsUIExtensionWindow(GetType())) {
         TLOGD(WmsLogTag::WMS_LAYOUT, "Id: %{public}d, reason: %{public}d, windowRect: %{public}s, "
             "displayOrientation: %{public}d, config[%{public}u, %{public}u, %{public}u, "
             "%{public}f]", GetPersistentId(), reason, rect.ToString().c_str(), orientation,
-            rotation, deviceRotation, transformHint, virtualPixelRatioCopy);
+            rotation, deviceRotation, transformHint, virtualPixelRatio_);
     } else {
         TLOGI_LMT(TEN_SECONDS, RECORD_100_TIMES, WmsLogTag::WMS_LAYOUT,
             "Id: %{public}d, reason: %{public}d, windowRect: %{public}s, displayOrientation: %{public}d, "
             "config[%{public}u, %{public}u, %{public}u, %{public}f]", GetPersistentId(), reason,
-            rect.ToString().c_str(), orientation, rotation, deviceRotation, transformHint, virtualPixelRatioCopy);
+            rect.ToString().c_str(), orientation, rotation, deviceRotation, transformHint, virtualPixelRatio_);
     }
 }
 
