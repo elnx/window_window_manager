@@ -529,7 +529,7 @@ HWTEST_F(MainSessionTest, OnRestoreMainWindow03, TestSize.Level1)
  * @tc.desc: check func OnRestoreMainWindow
  * @tc.type: FUNC
  */
-HWTEST_F(MainSessionTest, OnRestoreMainWindow03, TestSize.Level1)
+HWTEST_F(MainSessionTest, OnRestoreMainWindow04, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "OnRestoreMainWindow04";
