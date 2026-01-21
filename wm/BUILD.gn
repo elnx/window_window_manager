@@ -397,6 +397,7 @@ ohos_shared_library("libwm_lite") {
     "hilog:libhilog",
     "image_framework:image_native",
     "init:libbegetutil",
+    "input:libmmi-client",
     "ipc:ipc_single",
     "samgr:samgr_proxy",
   ]
