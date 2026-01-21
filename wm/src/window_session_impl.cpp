@@ -2607,6 +2607,8 @@ void WindowSessionImpl::UpdateDecorEnableToAce(bool isDecorEnable)
 {
     if (auto uiContent = GetUIContentSharedPtr()) {
         WindowMode mode = GetWindowMode();
+        bool isCompatibleFullScreen = mode == WindowMode::WINDOW_MODE_FULLSCREEN &&
+ 	        property_->IsSupportRotateFullScreen() && !IsAnco() && windowSystemConfig_.IsPcOrPcMode();
         bool decorVisible = mode == WindowMode::WINDOW_MODE_FLOATING ||
             mode == WindowMode::WINDOW_MODE_SPLIT_PRIMARY || mode == WindowMode::WINDOW_MODE_SPLIT_SECONDARY ||
             (mode == WindowMode::WINDOW_MODE_FULLSCREEN && !property_->IsLayoutFullScreen() && !(IsAnco() &&
@@ -2620,6 +2622,12 @@ void WindowSessionImpl::UpdateDecorEnableToAce(bool isDecorEnable)
         }
         if (mode == WindowMode::WINDOW_MODE_FULLSCREEN && property_->IsDecorFullscreenDisabled()) {
             decorVisible = false;
+        } else if (isCompatibleFullScreen) {
+            SystemBarProperty statusBarProperty = GetSystemBarPropertyByType(WindowType::WINDOW_TYPE_STATUS_BAR);
+            TLOGI(WmsLogTag::WMS_COMPAT, "compat fullscreen statusBar:%{public}d,immersiveTitle:%{public}d",
+                statusBarProperty.enable_, property_->IsAdaptToImmersive());
+            decorVisible = windowSystemConfig_.IsPcWindow() &&
+                (statusBarProperty.enable_ || property_->IsAdaptToImmersive());
         }
         uiContent->UpdateDecorVisible(decorVisible, isDecorEnable);
         return;
@@ -2641,6 +2649,8 @@ void WindowSessionImpl::UpdateDecorEnable(bool needNotify, WindowMode mode)
     }
     if (needNotify) {
         if (auto uiContent = GetUIContentSharedPtr()) {
+            bool isCompatibleFullScreen = mode == WindowMode::WINDOW_MODE_FULLSCREEN &&
+ 	            property_->IsSupportRotateFullScreen() && !IsAnco() && windowSystemConfig_.IsPcOrPcMode();
             bool decorVisible = mode == WindowMode::WINDOW_MODE_FLOATING ||
                 mode == WindowMode::WINDOW_MODE_SPLIT_PRIMARY || mode == WindowMode::WINDOW_MODE_SPLIT_SECONDARY ||
                 (mode == WindowMode::WINDOW_MODE_FULLSCREEN && !property_->IsLayoutFullScreen() && !(IsAnco() &&
@@ -2653,6 +2663,12 @@ void WindowSessionImpl::UpdateDecorEnable(bool needNotify, WindowMode mode)
             }
             if (GetWindowMode() == WindowMode::WINDOW_MODE_FULLSCREEN && property_->IsDecorFullscreenDisabled()) {
                 decorVisible = false;
+            } else if (isCompatibleFullScreen) {
+                SystemBarProperty statusBarProperty = GetSystemBarPropertyByType(WindowType::WINDOW_TYPE_STATUS_BAR);
+                TLOGI(WmsLogTag::WMS_COMPAT, "compat fullscreen statusBar:%{public}d,immersiveTitle:%{public}d",
+                    statusBarProperty.enable_, property_->IsAdaptToImmersive());
+                decorVisible = windowSystemConfig_.IsPcWindow() &&
+                    (statusBarProperty.enable_ || property_->IsAdaptToImmersive());
             }
             TLOGI(WmsLogTag::WMS_DECOR, "decorVisible:%{public}d, id: %{public}d", decorVisible, GetPersistentId());
             uiContent->UpdateDecorVisible(decorVisible, IsDecorEnable());

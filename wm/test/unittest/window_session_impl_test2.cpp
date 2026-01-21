@@ -1483,6 +1483,28 @@ HWTEST_F(WindowSessionImplTest2, UpdateDecorEnableToAce02, TestSize.Level1)
 }
 
 /**
+ * @tc.name: UpdateDecorEnableToAce03
+ * @tc.desc: UpdateDecorEnableToAce03
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest2, UpdateDecorEnableToAce03, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "WindowSessionImpl: UpdateDecorEnableToAce03 start";
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("UpdateDecorEnableToAce03");
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    window->property_->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
+    window->property_->SetCollaboratorType(static_cast<int32_t>(CollaboratorType::DEFAULT_TYPE));
+    sptr<CompatibleModeProperty> compatibleModeProperty = sptr<CompatibleModeProperty>::MakeSptr();
+    ASSERT_NE(compatibleModeProperty, nullptr);
+    compatibleModeProperty->SetIsSupportRotateFullScreen(true);
+    window->property_->SetCompatibleModeProperty(compatibleModeProperty);
+    window->UpdateDecorEnableToAce(true);
+}
+
+/**
  * @tc.name: UpdateDecorEnable
  * @tc.desc: UpdateDecorEnable
  * @tc.type: FUNC
