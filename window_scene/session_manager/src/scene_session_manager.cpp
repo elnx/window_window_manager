@@ -35,6 +35,7 @@
 #include "resource_manager.h"
 #include "session/host/include/pc_fold_screen_manager.h"
 #include "wm_common.h"
+#include "uea_list_config.h"
 
 #ifdef POWERMGR_DISPLAY_MANAGER_ENABLE
 #include <display_power_mgr_client.h>
@@ -311,6 +312,19 @@ bool IsUIExtCanShowOnLockScreen(const AppExecFwk::ElementName& element, uint32_t
 
     if (extensionAbilityTypeWhitelist.find(extensionAbilityType) != extensionAbilityTypeWhitelist.end()) {
         TLOGI(WmsLogTag::WMS_UIEXT, "ability in white list");
+        return true;
+    }
+
+    // check uea whitelist from ccm
+    static const std::vector<std::tuple<std::string, std::string, std::string>> elementNameWhitelistFromCcm = []() {
+        UeaListConfig ueaListConfig;
+        return ueaListConfig.GetUeaWhitelistFromCcm();
+    }();
+    auto foundIt = std::find_if(elementNameWhitelistFromCcm.begin(), elementNameWhitelistFromCcm.end(), [&element](const auto& item) {
+        auto& [bundleName, abilityName, _] = item;
+        return (element.GetBundleName() == bundleName && element.GetAbilityName() == abilityName);
+    });
+    if (foundIt != elementNameWhitelistFromCcm.end()) {
         return true;
     }
 
