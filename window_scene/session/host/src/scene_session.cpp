@@ -320,23 +320,35 @@ bool SceneSession::IsShowOnLockScreen(uint32_t lockScreenZOrder)
 
 void SceneSession::AddExtensionTokenInfo(const UIExtensionTokenInfo& tokenInfo)
 {
-    extensionTokenInfos_.push_back(tokenInfo);
+    {
+        std::lock_guard<std::mutex> lock(extensionTokenInfosMutex_);
+        extensionTokenInfos_.push_back(tokenInfo);
+    }
     TLOGD(WmsLogTag::WMS_UIEXT, "can show:%{public}u, id: %{public}d",
         tokenInfo.canShowOnLockScreen, GetPersistentId());
 }
 
 void SceneSession::RemoveExtensionTokenInfo(const sptr<IRemoteObject>& abilityToken)
 {
+    std::lock_guard<std::mutex> lock(extensionTokenInfosMutex_);
     auto persistentId = GetPersistentId();
     auto itr = std::remove_if(
         extensionTokenInfos_.begin(), extensionTokenInfos_.end(),
-        [&abilityToken, persistentId, where = __func__](const auto& tokenInfo) {
-            TLOGND(WmsLogTag::WMS_UIEXT,
-                "%{public}s UIExtOnLock: need remove, token: %{public}u, persistentId: %{public}d",
-                where, tokenInfo.callingTokenId, persistentId);
+        [&abilityToken, persistentId](const auto& tokenInfo) {
             return tokenInfo.abilityToken == abilityToken;
         });
     extensionTokenInfos_.erase(itr, extensionTokenInfos_.end());
+}
+
+bool SceneSession::HasExtensionTokenInfoWithTokenID(uint32_t callingTokenId)
+{
+    std::lock_guard<std::mutex> lock(extensionTokenInfosMutex_);
+    for (const auto& tokenInfo : extensionTokenInfos_) {
+        if (tokenInfo.callingTokenId == callingTokenId) {
+            return true;
+        }
+    }
+    return false;
 }
 
 void SceneSession::OnNotifyAboveLockScreen()
@@ -359,11 +371,14 @@ void SceneSession::CheckExtensionOnLockScreenToClose()
 
     // 2. check self permission
     std::vector<UIExtensionTokenInfo> tokenInfosToClose;
-    for (auto& tokenInfo : extensionTokenInfos_) {
-        if (tokenInfo.canShowOnLockScreen) {
-            continue;
+    {
+        std::lock_guard<std::mutex> lock(extensionTokenInfosMutex_);
+        for (auto& tokenInfo : extensionTokenInfos_) {
+            if (tokenInfo.canShowOnLockScreen) {
+                continue;
+            }
+            tokenInfosToClose.push_back(tokenInfo);
         }
-        tokenInfosToClose.push_back(tokenInfo);
     }
 
     // 3. close ui extension without lock screen permisson
@@ -1704,7 +1719,7 @@ WSError SceneSession::UpdateRect(const WSRect& rect, SizeChangeReason reason,
             session->GetPersistentId(), rect.posX_, rect.posY_, rect.width_, rect.height_);
         session->SetWinRectWhenUpdateRect(rect);
         // check whether to notify the client rect update
-        if (session->ShouldSkipUpdateRectNotify(rect)) {
+        if (!session->ShouldSkipUpdateRectNotify(rect)) {
             session->NotifyClientToUpdateRect(updateReason, rsTransaction);
         }
         session->dirtyFlags_ |= static_cast<uint32_t>(SessionUIDirtyFlag::RECT);
@@ -2781,28 +2796,42 @@ void SceneSession::CalculateAvoidAreaByType(AvoidAreaType type,
 {
     auto displayId = GetSessionProperty()->GetDisplayId();
     PrintAvoidAreaInfo(displayId, type, winRect, avoidRect);
-    CalculateAvoidAreaRect(winRect, avoidRect, avoidArea);
-    lastAvoidAreaInputParamtersMap_[type] = std::make_tuple(displayId, winRect, avoidRect);
+    float scaleX = 1;
+    float scaleY = 1;
+    if (GetScaleInLSState(scaleX, scaleY) == WSError::WS_OK) {
+        auto globalRect = GetSessionGlobalRect();
+        WSRectF winRectF = { globalRect.posX_, globalRect.posY_,
+            globalRect.width_ * scaleX, globalRect.height_ * scaleY };
+        WSRectF avoidRectF = { avoidRect.posX_, avoidRect.posY_, avoidRect.width_, avoidRect.height_ };
+        TLOGI(WmsLogTag::WMS_IMMS, "win %{public}d display %{public}" PRIu64 ""
+            "type %{public}d globalRect %{public}s bar %{public}s, [%{public}f, %{public}f]",
+            GetPersistentId(), displayId, type, winRectF.ToString().c_str(),
+            avoidRect.ToString().c_str(), scaleX, scaleY);
+        CalculateAvoidAreaRect(winRectF, avoidRectF, avoidArea);
+    } else {
+        CalculateAvoidAreaRect(winRect, avoidRect, avoidArea);
+    }
 }
 
-void SceneSession::CalculateAvoidAreaRect(const WSRect& rect, const WSRect& avoidRect, AvoidArea& avoidArea) const
+template<typename T>
+void SceneSession::CalculateAvoidAreaRect(
+    const WSRectT<T>& rect, const WSRectT<T>& avoidRect, AvoidArea& avoidArea) const
 {
-    if (SessionHelper::IsEmptyRect(rect) || SessionHelper::IsEmptyRect(avoidRect)) {
+    if (rect.IsEmpty() || avoidRect.IsEmpty()) {
         return;
     }
-    Rect avoidAreaRect = SessionHelper::TransferToRect(
-        SessionHelper::GetOverlap(rect, avoidRect, rect.posX_, rect.posY_));
-    if (WindowHelper::IsEmptyRect(avoidAreaRect)) {
+    WSRectT<T> avoidAreaWSRect = SessionHelper::GetOverlap(rect, avoidRect, rect.posX_, rect.posY_);
+    if (avoidAreaWSRect.IsEmpty()) {
         return;
     }
 
-    uint32_t avoidAreaCenterX = static_cast<uint32_t>(avoidAreaRect.posX_) + (avoidAreaRect.width_ >> 1);
-    uint32_t avoidAreaCenterY = static_cast<uint32_t>(avoidAreaRect.posY_) + (avoidAreaRect.height_ >> 1);
+    T avoidAreaCenterX = avoidAreaWSRect.posX_ + avoidAreaWSRect.width_ / 2;
+    T avoidAreaCenterY = avoidAreaWSRect.posY_ + avoidAreaWSRect.height_ / 2;
     float res1 = float(avoidAreaCenterY) - float(rect.height_) / float(rect.width_) *
         float(avoidAreaCenterX);
     float res2 = float(avoidAreaCenterY) + float(rect.height_) / float(rect.width_) *
         float(avoidAreaCenterX) - float(rect.height_);
-    CalculateAvoidAreaByScale(avoidAreaRect);
+    Rect avoidAreaRect = CalculateAvoidAreaByScale(avoidAreaWSRect);
     if (res1 < 0) {
         if (res2 < 0) {
             avoidArea.topRect_ = avoidAreaRect;
@@ -3281,10 +3310,26 @@ int32_t SceneSession::GetUIExtPersistentIdBySurfaceNodeId(uint64_t surfaceNodeId
     return ret->second;
 }
 
+bool SceneSession::IsInLSState() const
+{
+    auto windowType = GetWindowType();
+    if (WindowHelper::IsMainWindow(windowType)) {
+        if (GetWindowMode() != WindowMode::WINDOW_MODE_FULLSCREEN || GetIsMidScene() ||
+            !specificCallback_ || !specificCallback_->onGetLSState_ || !specificCallback_->onGetLSState_()) {
+            return false;
+        }
+    } else if (WindowHelper::IsSubWindow(windowType) || WindowHelper::IsSystemWindow(windowType)) {
+        if (auto parentSession = GetParentSession()) {
+            return parentSession->IsInLSState();
+        }
+        return false;
+    }
+    return true;
+}
+
 WSError SceneSession::GetScaleInLSState(float& scaleX, float& scaleY) const
 {
-    if (GetWindowMode() != WindowMode::WINDOW_MODE_FULLSCREEN || GetIsMidScene() ||
-        !specificCallback_ || !specificCallback_->onGetLSState_ || !specificCallback_->onGetLSState_()) {
+    if (!IsInLSState()) {
         TLOGD(WmsLogTag::WMS_IMMS, "win: %{public}d, not in LS state", GetPersistentId());
         return WSError::WS_DO_NOTHING;
     }
@@ -3298,28 +3343,23 @@ WSError SceneSession::GetScaleInLSState(float& scaleX, float& scaleY) const
     return WSError::WS_OK;
 }
 
-void SceneSession::CalculateWindowRectByScale(WSRect& winRect)
+template<typename T>
+Rect SceneSession::CalculateAvoidAreaByScale(WSRectT<T>& avoidAreaRect) const
 {
     float scaleX = 1;
     float scaleY = 1;
+    Rect avoidArea = { avoidAreaRect.posX_, avoidAreaRect.posY_, avoidAreaRect.width_, avoidAreaRect.height_ };
     if (GetScaleInLSState(scaleX, scaleY) != WSError::WS_OK) {
-        return;
+        return avoidArea;
     }
-    winRect.width_ *= scaleX;
-    winRect.height_ *= scaleY;
-}
-
-void SceneSession::CalculateAvoidAreaByScale(Rect& avoidAreaRect) const
-{
-    float scaleX = 1;
-    float scaleY = 1;
-    if (GetScaleInLSState(scaleX, scaleY) != WSError::WS_OK) {
-        return;
-    }
-    avoidAreaRect.posX_ = std::ceil(avoidAreaRect.posX_ / scaleX);
-    avoidAreaRect.posY_ = std::ceil(avoidAreaRect.posY_ / scaleY);
-    avoidAreaRect.width_ = std::ceil(avoidAreaRect.width_ / scaleX);
-    avoidAreaRect.height_ = std::ceil(avoidAreaRect.height_ / scaleY);
+    avoidArea.posX_ = std::floor(avoidAreaRect.posX_ / scaleX);
+    avoidArea.posY_ = std::floor(avoidAreaRect.posY_ / scaleY);
+    avoidArea.width_ = std::ceil(avoidAreaRect.width_ / scaleX);
+    avoidArea.height_ = std::ceil(avoidAreaRect.height_ / scaleY);
+    TLOGI(WmsLogTag::WMS_IMMS, "win: %{public}d avoidArea:[%{public}d,"
+        " %{public}d, %{public}d, %{public}d], scale[%{public}f, %{public}f]",
+        GetPersistentId(), avoidArea.posX_, avoidArea.posY_, avoidArea.width_, avoidArea.height_, scaleX, scaleY);
+    return avoidArea;
 }
 
 AvoidArea SceneSession::GetAvoidAreaByTypeInner(AvoidAreaType type, const WSRect& rect, bool ignoreVisibility)
@@ -3330,7 +3370,6 @@ AvoidArea SceneSession::GetAvoidAreaByTypeInner(AvoidAreaType type, const WSRect
 
     AvoidArea avoidArea;
     WSRect sessionRect = rect.IsEmpty() ? GetSessionRect() : rect;
-    CalculateWindowRectByScale(sessionRect);
     switch (type) {
         case AvoidAreaType::TYPE_SYSTEM: {
             GetSystemAvoidArea(sessionRect, avoidArea, ignoreVisibility);
@@ -5216,8 +5255,8 @@ void SceneSession::UpdateNativeVisibility(bool visible)
             .logTag_ = WmsLogTag::WMS_ATTRIBUTE,
         };
         SessionChangeRecorder::GetInstance().RecordSceneSessionChange(RecordType::VISIBLE_RECORD, changeInfo);
-        bool oldVisibleState = session->isVisible_;
-        session->isVisible_ = visible;
+        bool oldVisibleState = session->isVisible_.load();
+        session->isVisible_.store(visible);
         if (session->visibilityChangedDetectFunc_) {
             session->visibilityChangedDetectFunc_(session->GetCallingPid(), oldVisibleState, visible);
         }
@@ -6012,6 +6051,10 @@ static SessionInfo MakeSessionInfoDuringPendingActivation(const sptr<AAFwk::Sess
     info.isFoundationCall_ = isFoundationCall;
     info.specifiedFlag_ = abilitySessionInfo->specifiedFlag;
     info.reuseDelegatorWindow = abilitySessionInfo->reuseDelegatorWindow;
+    info.isTargetPlugin = abilitySessionInfo->isTargetPlugin;
+    info.hostBundleName = abilitySessionInfo->hostBundleName;
+    info.hostAppIndex = session->GetSessionInfo().appIndex_;
+    info.hostAppInstanceKey = session->GetAppInstanceKey();
     if (session->IsPcOrPadEnableActivation()) {
         info.startWindowOption = abilitySessionInfo->startWindowOption;
         int32_t maxWindowWidth = abilitySessionInfo->want.GetIntParam(AAFwk::Want::PARAM_RESV_MAX_WINDOW_WIDTH, 0);
@@ -6059,14 +6102,16 @@ static SessionInfo MakeSessionInfoDuringPendingActivation(const sptr<AAFwk::Sess
         "needClearInNotShowRecent:%{public}u, appInstanceKey: %{public}s,"
         "supportedWindowModes.size:%{public}zu, requestId:%{public}d,"
         "maxWindowWidth:%{public}d, minWindowWidth:%{public}d, maxWindowHeight:%{public}d, minWindowHeight:%{public}d,"
-        "reuseDelegatorWindow:%{public}d, startWindowType:%{public}d, isPrelaunch:%{public}d, frameNum:%{public}d",
+        "reuseDelegatorWindow:%{public}d, startWindowType:%{public}d, isPrelaunch:%{public}d, frameNum:%{public}d,"
+        "isTargetPlugin:%{public}d, hostBundleName:%{public}s",
         info.bundleName_.c_str(), info.moduleName_.c_str(), info.abilityName_.c_str(), info.appIndex_,
         info.sessionAffinity.c_str(), info.callState_, info.persistentId_, info.uiAbilityId_, info.windowMode,
         info.callerPersistentId_, info.needClearInNotShowRecent_, info.appInstanceKey_.c_str(),
         info.supportedWindowModes.size(), info.requestId,
         info.windowSizeLimits.maxWindowWidth, info.windowSizeLimits.minWindowWidth,
         info.windowSizeLimits.maxWindowHeight, info.windowSizeLimits.minWindowHeight,
-        info.reuseDelegatorWindow, info.startWindowType_, info.isPrelaunch_, info.frameNum_);
+        info.reuseDelegatorWindow, info.startWindowType_, info.isPrelaunch_, info.frameNum_,
+        info.isTargetPlugin, info.hostBundleName.c_str());
     return info;
 }
 
@@ -8714,15 +8759,15 @@ uint32_t SceneSession::UpdateUIParam()
 
 bool SceneSession::UpdateVisibilityInner(bool visibility)
 {
-    if (isVisible_ == visibility) {
+    if (isVisible_.load() == visibility) {
         return false;
     }
-    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "id: %{public}d, visibility: %{public}u -> %{public}u",
-        GetPersistentId(), isVisible_, visibility);
+    TLOGI(WmsLogTag::WMS_PIPELINE, "id: %{public}d, visibility: %{public}u -> %{public}u",
+        GetPersistentId(), isVisible_.load(), visibility);
     if (visibilityChangedDetectFunc_) {
-        visibilityChangedDetectFunc_(GetCallingPid(), isVisible_, visibility);
+        visibilityChangedDetectFunc_(GetCallingPid(), isVisible_.load(), visibility);
     }
-    isVisible_ = visibility;
+    isVisible_.store(visibility);
     if (updatePrivateStateAndNotifyFunc_ != nullptr) {
         updatePrivateStateAndNotifyFunc_(GetPersistentId());
     }
@@ -8862,7 +8907,7 @@ void SceneSession::PostProcessNotifyAvoidArea()
 bool SceneSession::PipelineNeedNotifyClientToUpdateAvoidArea(uint32_t dirty) const
 {
     return ((dirty & static_cast<uint32_t>(SessionUIDirtyFlag::VISIBLE)) && IsImmersiveType()) ||
-        ((dirty & static_cast<uint32_t>(SessionUIDirtyFlag::AVOID_AREA)) && isVisible_);
+        ((dirty & static_cast<uint32_t>(SessionUIDirtyFlag::AVOID_AREA)) && isVisible_.load());
 }
 
 void SceneSession::NotifyClientToUpdateAvoidArea()

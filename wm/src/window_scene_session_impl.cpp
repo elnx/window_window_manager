@@ -1003,6 +1003,8 @@ void WindowSceneSessionImpl::UpdateDefaultStatusBarColor()
         static_cast<uint32_t>(SystemBarSettingFlag::FOLLOW_SETTING));
     SystemBarPropertyFlag systemBarPropertyFlag = { false, false, true, false };
     property_->SetSystemBarProperty(WindowType::WINDOW_TYPE_STATUS_BAR, statusBarProp);
+    UpdateStatusBarColorHistory(StatusBarColorChangeReason::WINDOW_CONFIGURATION,
+        std::optional<uint32_t>(statusBarProp.contentColor_));
     if (!isAtomicServiceUseColor_) {
         UpdateSystemBarPropertyForPage(WindowType::WINDOW_TYPE_STATUS_BAR, statusBarProp, systemBarPropertyFlag);
     }
@@ -3564,6 +3566,7 @@ WMError WindowSceneSessionImpl::SetSystemBarProperties(const std::map<WindowType
         auto iter = nowsystemBarPropertyMap_.find(type);
         if (iter == nowsystemBarPropertyMap_.end()) {
             nowsystemBarPropertyMap_[type] = GetSystemBarPropertyByType(type);
+            iter = nowsystemBarPropertyMap_.find(type);
         }
         auto flagIter = propertyFlags.find(type);
         auto propertyIter = properties.find(type);
@@ -7750,8 +7753,16 @@ WMError WindowSceneSessionImpl::GetWindowStateSnapshot(std::string& winStateSnap
     auto persistentId = GetPersistentId();
     nlohmann::json winStateSnapshotJson = {
         {"isPcMode", system::GetBoolParameter("persist.sceneboard.ispcmode", false)},
+        {"isSupportFreeWindowMode", windowSystemConfig_.freeMultiWindowSupport_ || windowSystemConfig_.IsPcWindow()},
     };
     winStateSnapshotJsonStr = winStateSnapshotJson.dump();
+    auto errCode = SingletonContainer::Get<WindowAdapter>().GetWindowStateSnapshot(persistentId,
+        winStateSnapshotJsonStr);
+    if (errCode != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "ipc failed: winId=%{public}d, retCode=%{public}d",
+            persistentId, static_cast<int32_t>(errCode));
+        return WMError::WM_ERROR_SYSTEM_ABNORMALLY;
+    }
     TLOGD(WmsLogTag::WMS_ATTRIBUTE, "winId=%{public}d, winStateSnapshot=%{public}s",
         persistentId, winStateSnapshotJsonStr.c_str());
     return WMError::WM_OK;

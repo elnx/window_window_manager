@@ -23,7 +23,6 @@ group("unittest") {
     ":wm_floating_ball_manager_new_test",
     ":wm_floating_ball_manager_test",
     ":wm_gtx_input_event_sender_test",
-    ":wm_input_transfer_station_new_test",
     ":wm_load_intention_event_test",
     ":wm_picture_in_picture_option_test",
     ":wm_screen_scene_test",
@@ -40,11 +39,6 @@ group("unittest") {
     "rotation:wm_window_session_impl_rotation_test",
     "window_recover:wm_window_recover_manager_test",
   ]
-  if (!window_manager_use_sceneboard) {
-    deps += [
-      ":wm_window_proxy_test",
-    ]
-  }
   if (window_manager_use_sceneboard) {
     deps += [
       ":wm_compatible_mode_window_session_impl_test",
@@ -75,6 +69,7 @@ group("unittest") {
       ":wm_window_manager_agent_proxy_test",
       ":wm_window_manager_lite_test",
       ":wm_window_manager_test",
+      ":wm_window_manager_agent_lite_test",
       ":wm_window_scene_effect_test",
       ":wm_window_scene_session_impl_test",
       ":wm_window_scene_session_impl_test2",
@@ -90,14 +85,18 @@ group("unittest") {
       ":wm_window_session_impl_test5",
       ":wm_window_test",
       "animation:wm_window_scene_session_impl_animation_test",
+      "attribute:wm_window_scene_session_impl_attribute_test",
+      "attribute:wm_window_manager_attribute_test",
       "event_distribution:wm_oh_window_event_test",
       "event_distribution:wm_window_impl_event_test",
       "event_distribution:wm_window_scene_session_impl_event_test",
       "event_distribution:wm_window_session_impl_event_test",
+      "immersive:wm_immersive_test",
       "layout:wm_layout_test",
       "special_window:window_scene_session_impl_special_window_test",
       "ui_extension:wm_extension_window_impl_test",
       "ui_extension:wm_window_extension_session_impl_test",
+      ":wm_input_transfer_station_new_test",
     ]
   }
 }
@@ -135,6 +134,18 @@ ohos_unittest("wm_window_manager_lite_test") {
 
   include_dirs = [ "${window_base_path}/wm/src" ]
   sources = [ "window_manager_lite_test.cpp" ]
+  deps = [
+    ":wm_unittest_common",
+    "${window_base_path}/wm:libwm_lite",
+  ]
+  external_deps = test_external_deps
+}
+
+ohos_unittest("wm_window_manager_agent_lite_test") {
+  module_out_path = module_out_path
+
+  include_dirs = [ "${window_base_path}/wm/src" ]
+  sources = [ "window_manager_agent_lite_test.cpp" ]
   deps = [
     ":wm_unittest_common",
     "${window_base_path}/wm:libwm_lite",
@@ -825,7 +836,9 @@ ohos_static_library("wm_unittest_common") {
   visibility = [
     ":*",
     "animation:*",
+    "attribute:*",
     "event_distribution:*",
+    "immersive:*",
     "layout:*",
     "rotation:*",
     "special_window:*",

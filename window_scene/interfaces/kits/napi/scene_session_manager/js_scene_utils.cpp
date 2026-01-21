@@ -1860,8 +1860,20 @@ napi_value CreateJsSessionInfo(napi_env env, const SessionInfo& sessionInfo,
             TLOGE(WmsLogTag::WMS_ANIMATION, "Failed to set startAnimationSystemOptions");
         }
     }
+    if (sessionInfo.windowCreateParams && sessionInfo.windowCreateParams->needAnimation) {
+        napi_set_named_property(env, objValue, "needAnimation",
+            CreateJsValue(env, *(sessionInfo.windowCreateParams->needAnimation)));
+    }
     napi_set_named_property(env, objValue, "atomicServiceInfo",
         CreateJsAtomicServiceInfo(env, sessionInfo.atomicServiceInfo_));
+    napi_set_named_property(env, objValue, "isTargetPlugin",
+        CreateJsValue(env, sessionInfo.isTargetPlugin));
+    napi_set_named_property(env, objValue, "hostBundleName",
+        CreateJsValue(env, sessionInfo.hostBundleName));
+    napi_set_named_property(env, objValue, "hostAppIndex",
+        CreateJsValue(env, sessionInfo.hostAppIndex));
+    napi_set_named_property(env, objValue, "hostAppInstanceKey",
+        CreateJsValue(env, sessionInfo.hostAppInstanceKey));
     return objValue;
 }
 
