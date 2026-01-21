@@ -442,22 +442,6 @@ HWTEST_F(WindowSessionTest4, SetFocusable03, TestSize.Level1)
 }
 
 /**
- * @tc.name: GetFocused
- * @tc.desc: GetFocused Test
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSessionTest4, GetFocused, TestSize.Level1)
-{
-    ASSERT_NE(session_, nullptr);
-    bool result = session_->GetFocused();
-    ASSERT_EQ(result, false);
-
-    session_->isFocused_ = true;
-    bool result2 = session_->GetFocused();
-    ASSERT_EQ(result2, true);
-}
-
-/**
  * @tc.name: UpdatePointerArea
  * @tc.desc: UpdatePointerArea Test
  * @tc.type: FUNC
@@ -468,7 +452,6 @@ HWTEST_F(WindowSessionTest4, UpdatePointerArea, TestSize.Level1)
     WSRect rect = { 0, 0, 0, 0 };
     session_->preRect_ = rect;
     session_->UpdatePointerArea(rect);
-    ASSERT_EQ(session_->GetFocused(), false);
 }
 
 /**
@@ -1443,6 +1426,24 @@ HWTEST_F(WindowSessionTest4, SetLifeCycleTaskRunning, TestSize.Level1)
     sptr<Session::SessionLifeCycleTask> lifeCycleNullTask = nullptr;
     ret = session_->SetLifeCycleTaskRunning(lifeCycleNullTask);
     EXPECT_FALSE(ret);
+}
+
+/**
+ * @tc.name: GetLastLifeCycleTask
+ * @tc.desc: check func GetLastLifeCycleTask
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest4, GetLastLifeCycleTask, TestSize.Level1)
+{
+    ASSERT_NE(session_, nullptr);
+    session_->ClearLifeCycleTask();
+    auto ret = session_->GetLastLifeCycleTask();
+    EXPECT_EQ(ret, nullptr);
+
+    auto task1 = [](){};
+    session_->PostLifeCycleTask(task1, "task1", LifeCycleTaskType::START);
+    ret = session_->GetLastLifeCycleTask();
+    EXPECT_NE(ret, nullptr);
 }
 
 /**

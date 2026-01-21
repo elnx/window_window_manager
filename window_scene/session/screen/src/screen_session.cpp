@@ -394,6 +394,7 @@ sptr<DisplayInfo> ScreenSession::ConvertToDisplayInfo()
     displayInfo->SetSupportedRefreshRate(GetSupportedRefreshRate());
     displayInfo->SetSupportsFocus(GetSupportsFocus());
     displayInfo->SetSupportsInput(GetSupportsInput());
+    displayInfo->SetBundleName(GetBundleName());
     return displayInfo;
 }
 
@@ -1303,7 +1304,7 @@ void ScreenSession::ConvertBScreenHeight(uint32_t& height)
     if (isBScreenHalf_) {
         DMRect creaseRect = property_.GetCreaseRect();
         if (creaseRect.posY_ > 0) {
-            height = creaseRect.posY_;
+            height = static_cast<uint32_t>(creaseRect.posY_);
         } else {
             height = property_.GetBounds().rect_.GetHeight() / HALF_SCREEN_PARAM;
         }
@@ -3489,5 +3490,11 @@ void ScreenSession::SetCurrentRotationCorrection(Rotation currentRotationCorrect
 Rotation ScreenSession::GetCurrentRotationCorrection() const
 {
     return currentRotationCorrection_.load();
+}
+
+void ScreenSession::ClearPropertyChangeReasonAndEvent()
+{
+    property_.SetPropertyChangeReason(ScreenPropertyChangeReason::UNDEFINED);
+    property_.SetSuperFoldStatusChangeEvent(SuperFoldStatusChangeEvents::UNDEFINED);
 }
 } // namespace OHOS::Rosen

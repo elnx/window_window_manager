@@ -1087,9 +1087,9 @@ HWTEST_F(WindowSceneSessionImplTest5, UpdateStatusBarColorHistory, TestSize.Leve
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("UpdateStatusBarColorHistory");
     sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
-    auto reason = WindowSceneSessionImpl::StatusBarColorChangeReason::WINDOW_CONFIGURATION;
+    auto reason = StatusBarColorChangeReason::WINDOW_CONFIGURATION;
     EXPECT_EQ(window->UpdateStatusBarColorHistory(reason, std::optional<uint32_t>(1)), 1);
-    reason = WindowSceneSessionImpl::StatusBarColorChangeReason::NAVIGATION_CONFIGURATION;
+    reason = StatusBarColorChangeReason::NAVIGATION_CONFIGURATION;
     std::optional<uint32_t> op;
     EXPECT_EQ(window->UpdateStatusBarColorHistory(reason, op), 1);
     EXPECT_EQ(window->UpdateStatusBarColorHistory(reason, std::optional<uint32_t>(1)), 1);
@@ -1153,13 +1153,13 @@ HWTEST_F(WindowSceneSessionImplTest5, SetStatusBarColorForPage, Function | Small
     window->isAtomicServiceUseColor_ = true;
     window->isNavigationUseColor_ = true;
     window->statusBarColorHistory_.push(
-        std::pair<WindowSceneSessionImpl::StatusBarColorChangeReason,
-        uint32_t>(WindowSceneSessionImpl::StatusBarColorChangeReason::NAVIGATION_CONFIGURATION, 1));
+        std::pair<StatusBarColorChangeReason,
+        uint32_t>(StatusBarColorChangeReason::NAVIGATION_CONFIGURATION, 1));
     EXPECT_EQ(WMError::WM_OK, window->SetStatusBarColorForPage(color));
     window->isAtomicServiceUseColor_ = true;
     window->statusBarColorHistory_.push(
-        std::pair<WindowSceneSessionImpl::StatusBarColorChangeReason,
-        uint32_t>(WindowSceneSessionImpl::StatusBarColorChangeReason::ATOMICSERVICE_CONFIGURATION, 1));
+        std::pair<StatusBarColorChangeReason,
+        uint32_t>(StatusBarColorChangeReason::ATOMICSERVICE_CONFIGURATION, 1));
     EXPECT_EQ(WMError::WM_OK, window->SetStatusBarColorForPage(color));
     EXPECT_EQ(WMError::WM_OK, window->SetStatusBarColorForPage(std::optional<uint32_t>(0x00FFFFFF)));
 }
@@ -1182,6 +1182,8 @@ HWTEST_F(WindowSceneSessionImplTest5, SetSystemBarProperties, TestSize.Level1)
     propertyFlags[type].contentColorFlag = true;
     EXPECT_EQ(window->SetSystemBarProperties(properties, propertyFlags), WMError::WM_OK);
     properties[type] = SystemBarProperty();
+    window->nowsystemBarPropertyMap_.clear();
+    EXPECT_EQ(window->SetSystemBarProperties(properties, propertyFlags), WMError::WM_OK);
     window->nowsystemBarPropertyMap_[type] = SystemBarProperty();
     EXPECT_EQ(window->SetSystemBarProperties(properties, propertyFlags), WMError::WM_OK);
     window->nowsystemBarPropertyMap_[type].contentColor_ = 0;
@@ -2720,6 +2722,43 @@ HWTEST_F(WindowSceneSessionImplTest5, UpdateImmersiveBySwitchMode, TestSize.Leve
     window->hostSession_ = mockHostSession;
     window->UpdateImmersiveBySwitchMode(false);
     EXPECT_EQ(window->enableImmersiveMode_, true);
+}
+
+/**
+ * @tc.name: UpdateImmersiveBySwitchMode2
+ * @tc.desc: Test UpdateImmersiveBySwitchMode2
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest5, UpdateImmersiveBySwitchMode2, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    SessionInfo sessionInfo;
+    sptr<SessionMocker> mockHostSession = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    auto property = window->GetProperty();
+
+    property->SetPersistentId(123);
+
+    window->cacheEnableImmersiveMode_ = false;
+    window->maximizeLayoutFullScreen_ = true;
+    window->isIgnoreSafeArea_ = true;
+    window->hostSession_ = mockHostSession;
+    window->UpdateImmersiveBySwitchMode(false);
+    EXPECT_EQ(window->isIgnoreSafeArea_, false);
+
+    window->cacheEnableImmersiveMode_ = true;
+    window->maximizeLayoutFullScreen_ = true;
+    window->isIgnoreSafeArea_ = true;
+    window->hostSession_ = mockHostSession;
+    window->UpdateImmersiveBySwitchMode(false);
+    EXPECT_EQ(window->isIgnoreSafeArea_, true);
+
+    window->cacheEnableImmersiveMode_ = true;
+    window->maximizeLayoutFullScreen_ = false;
+    window->isIgnoreSafeArea_ = false;
+    window->hostSession_ = mockHostSession;
+    window->UpdateImmersiveBySwitchMode(false);
+    EXPECT_EQ(window->isIgnoreSafeArea_, true);
 }
 
 /**

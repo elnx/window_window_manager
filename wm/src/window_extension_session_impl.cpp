@@ -1764,8 +1764,16 @@ WMError WindowExtensionSessionImpl::GetWindowStateSnapshot(std::string& winState
         {"isPcMode", system::GetBoolParameter("persist.sceneboard.ispcmode", false)},
     };
     winStateSnapshotJsonStr = winStateSnapshotJson.dump();
-    TLOGD(WmsLogTag::WMS_ATTRIBUTE, "ext winId=%{public}d, winStateSnapshot=%{public}s",
-        persistentId, winStateSnapshotJsonStr.c_str());
+    auto hostWinId = property_->GetParentId();
+    auto errCode = SingletonContainer::Get<WindowAdapter>().GetWindowStateSnapshot(hostWinId,
+        winStateSnapshotJsonStr);
+    if (errCode != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "ipc failed: winId=%{public}d, hostWinId=%{public}d, retCode=%{public}d",
+            persistentId, hostWinId, static_cast<int32_t>(errCode));
+        return WMError::WM_ERROR_SYSTEM_ABNORMALLY;
+    }
+    TLOGD(WmsLogTag::WMS_ATTRIBUTE, "ext winId=%{public}d, hostWinId=%{public}d, winStateSnapshot=%{public}s",
+        persistentId, hostWinId, winStateSnapshotJsonStr.c_str());
     return WMError::WM_OK;
 }
 
@@ -2157,7 +2165,10 @@ WMError WindowExtensionSessionImpl::HandleRegisterHostWindowRectChangeListener(u
     if (ret != WMError::WM_OK) {
         return ret;
     }
-    rectChangeUIExtListenerIds_.emplace(persistentId);
+    {
+        std::lock_guard<std::mutex> lockListener(hostWindowRectChangeListenerMutex_);
+        rectChangeUIExtListenerIds_.emplace(persistentId);
+    }
     return WMError::WM_OK;
 }
 
@@ -2167,9 +2178,9 @@ WMError WindowExtensionSessionImpl::HandleUnregisterHostWindowRectChangeListener
     TLOGD(WmsLogTag::WMS_UIEXT, "businessCode: %{public}u", code);
     bool isHostWindowRectChangeListenerEmpty = false;
     size_t hostWindowRectChangeListenerSize = 0;
-    rectChangeUIExtListenerIds_.erase(persistentId);
     {
         std::lock_guard<std::mutex> lockListener(hostWindowRectChangeListenerMutex_);
+        rectChangeUIExtListenerIds_.erase(persistentId);
         isHostWindowRectChangeListenerEmpty = hostWindowRectChangeListener_.empty();
         hostWindowRectChangeListenerSize = hostWindowRectChangeListener_.size();
     }
@@ -2190,7 +2201,10 @@ WMError WindowExtensionSessionImpl::HandleRegisterHostRectChangeInGlobalDisplayL
     if (ret != WMError::WM_OK) {
         return ret;
     }
-    rectChangeInGlobalDisplayUIExtListenerIds_.emplace(persistentId);
+    {
+        std::lock_guard<std::mutex> lockListener(hostRectChangeInGlobalDisplayListenerMutex_);
+        rectChangeInGlobalDisplayUIExtListenerIds_.emplace(persistentId);
+    }
     return WMError::WM_OK;
 }
 
@@ -2199,9 +2213,9 @@ WMError WindowExtensionSessionImpl::HandleUnregisterHostRectChangeInGlobalDispla
 {
     TLOGD(WmsLogTag::WMS_UIEXT, "businessCode: %{public}u", code);
     bool needNotifyHost = false;
-    rectChangeInGlobalDisplayUIExtListenerIds_.erase(persistentId);
     {
         std::lock_guard<std::mutex> lockListener(hostRectChangeInGlobalDisplayListenerMutex_);
+        rectChangeInGlobalDisplayUIExtListenerIds_.erase(persistentId);
         needNotifyHost = hostRectChangeInGlobalDisplayListenerList_.empty() &&
             rectChangeInGlobalDisplayUIExtListenerIds_.empty();
     }
@@ -2373,12 +2387,10 @@ WMError WindowExtensionSessionImpl::OnHostRectChangeInGlobalDisplay(AAFwk::Want&
     Rect rect {rectX, rectY, rectWidth, rectHeight};
     TLOGI(WmsLogTag::WMS_UIEXT, "Host rect change in global display: %{public}s, reason: %{public}u",
         rect.ToString().c_str(), reason);
-    {
-        std::lock_guard<std::mutex> lockListener(hostRectChangeInGlobalDisplayListenerMutex_);
-        for (const auto& listener : hostRectChangeInGlobalDisplayListenerList_) {
-            if (listener != nullptr) {
-                listener->OnRectChangeInGlobalDisplay(rect, reason);
-            }
+    std::lock_guard<std::mutex> lockListener(hostRectChangeInGlobalDisplayListenerMutex_);
+    for (const auto& listener : hostRectChangeInGlobalDisplayListenerList_) {
+        if (listener != nullptr) {
+            listener->OnRectChangeInGlobalDisplay(rect, reason);
         }
     }
     auto uiContent = GetUIContentSharedPtr();
@@ -2539,10 +2551,13 @@ WMError WindowExtensionSessionImpl::SetCompatInfo(const AAFwk::WantParams& confi
     }
     compatibleModeProperty->SetIsAdaptToSimulationScale(isAdaptToSimulationScale);
     compatibleModeProperty->SetIsAdaptToProportionalScale(isAdaptToProportionalScale);
-    compatScaleX_ = GetFloatParam(Extension::COMPAT_SCALE_X_FIELD, configParam);
-    compatScaleY_ = GetFloatParam(Extension::COMPAT_SCALE_Y_FIELD, configParam);
-    TLOGI(WmsLogTag::WMS_COMPAT, "id:%{public}d compatScaleX:%{public}f compatScaleY:%{public}f",
-        GetPersistentId(), compatScaleX_, compatScaleY_);
+    {
+        std::lock_guard<std::mutex> lockListener(compatScaleListenerMutex_);
+        compatScaleX_ = GetFloatParam(Extension::COMPAT_SCALE_X_FIELD, configParam);
+        compatScaleY_ = GetFloatParam(Extension::COMPAT_SCALE_Y_FIELD, configParam);
+        TLOGI(WmsLogTag::WMS_COMPAT, "id:%{public}d compatScaleX:%{public}f compatScaleY:%{public}f",
+            GetPersistentId(), compatScaleX_, compatScaleY_);
+    }
     return WMError::WM_OK;
 }
 
@@ -2562,10 +2577,13 @@ WMError WindowExtensionSessionImpl::OnHostWindowCompatInfoChange(AAFwk::Want&& d
     }
     compatibleModeProperty->SetIsAdaptToSimulationScale(isAdaptToSimulationScale);
     compatibleModeProperty->SetIsAdaptToProportionalScale(isAdaptToProportionalScale);
-    compatScaleX_ = data.GetFloatParam(Extension::COMPAT_SCALE_X_FIELD, 1.0f);
-    compatScaleY_ = data.GetFloatParam(Extension::COMPAT_SCALE_Y_FIELD, 1.0f);
-    TLOGI(WmsLogTag::WMS_COMPAT, "id:%{public}d compatScaleX:%{public}f compatScaleY:%{public}f",
-        GetPersistentId(), compatScaleX_, compatScaleY_);
+    {
+        std::lock_guard<std::mutex> lockListener(compatScaleListenerMutex_);
+        compatScaleX_ = data.GetFloatParam(Extension::COMPAT_SCALE_X_FIELD, 1.0f);
+        compatScaleY_ = data.GetFloatParam(Extension::COMPAT_SCALE_Y_FIELD, 1.0f);
+        TLOGI(WmsLogTag::WMS_COMPAT, "id:%{public}d compatScaleX:%{public}f compatScaleY:%{public}f",
+            GetPersistentId(), compatScaleX_, compatScaleY_);
+    }
     if (auto uiContent = GetUIContentSharedPtr()) {
         TLOGD(WmsLogTag::WMS_COMPAT, "send uiext winId: %{public}u", GetWindowId());
         uiContent->SendUIExtProprty(static_cast<uint32_t>(Extension::Businesscode::SYNC_COMPAT_INFO),

@@ -461,14 +461,6 @@ int32_t ScreenSessionManagerStub::OnRemoteRequestInner(uint32_t code, MessagePar
             }
             break;
         }
-        case DisplayManagerMessage::TRANS_ID_IS_ON_BOARD_DISPLAY: {
-            DisplayId displayId = data.ReadUint64();
-            bool res = IsOnboardDisplay(displayId);
-            if (!reply.WriteBool(res)) {
-                TLOGE(WmsLogTag::DMS, "write res failed");
-            }
-            break;
-        }
         case DisplayManagerMessage::TRANS_ID_SET_SCREEN_PRIVACY_MASKIMAGE: {
             ScreenId screenId = static_cast<ScreenId>(data.ReadUint64());
             std::shared_ptr<Media::PixelMap> privacyMaskImg{nullptr};
@@ -490,6 +482,24 @@ int32_t ScreenSessionManagerStub::OnRemoteRequestInner(uint32_t code, MessagePar
             static_cast<void>(reply.WriteInt32(static_cast<int32_t>(result)));
             break;
         }
+        case DisplayManagerMessage::TRANS_ID_IS_ON_BOARD_DISPLAY: {
+            DisplayId displayId;
+            if (!data.ReadUint64(displayId)) {
+                TLOGE(WmsLogTag::DMS, "read displayId fail");
+                reply.WriteUint32(static_cast<int32_t>(DMError::DM_ERROR_IPC_FAILED));
+                break;
+            }
+            bool tempOnboardDisplay;
+            DMError res = IsOnboardDisplay(displayId, tempOnboardDisplay);
+            if (!reply.WriteUint32(static_cast<int32_t>(res))) {
+                TLOGE(WmsLogTag::DMS, "write res failed");
+                break;
+            }
+            if (!reply.WriteBool(tempOnboardDisplay)) {
+                TLOGE(WmsLogTag::DMS, "write tempOnboardDisplay failed");
+            }
+            break;
+        }
         case DisplayManagerMessage::TRANS_ID_SET_VIRTUAL_SCREEN_SCALE_MODE: {
             ScreenId screenId = static_cast<ScreenId>(data.ReadUint64());
             ScreenScaleMode scaleMode = static_cast<ScreenScaleMode>(data.ReadUint32());
@@ -499,7 +509,8 @@ int32_t ScreenSessionManagerStub::OnRemoteRequestInner(uint32_t code, MessagePar
         }
         case DisplayManagerMessage::TRANS_ID_DESTROY_VIRTUAL_SCREEN: {
             ScreenId screenId = static_cast<ScreenId>(data.ReadUint64());
-            DMError result = DestroyVirtualScreen(screenId);
+            bool isCallingByThirdParty = data.ReadBool();
+            DMError result = DestroyVirtualScreen(screenId, isCallingByThirdParty);
             static_cast<void>(reply.WriteInt32(static_cast<int32_t>(result)));
             break;
         }
@@ -1291,6 +1302,15 @@ int32_t ScreenSessionManagerStub::OnRemoteRequestInner(uint32_t code, MessagePar
                 return ERR_INVALID_DATA;
             }
             NotifyAodOpCompletion(static_cast<AodOP>(op), result);
+            break;
+        }
+        case DisplayManagerMessage::TRANS_ID_SET_POWER_STATE_AOD: {
+            uint32_t state;
+            if (!data.ReadUint32(state)) {
+                TLOGE(WmsLogTag::DMS, "Read state failed");
+                return ERR_INVALID_DATA;
+            }
+            SetPowerStateForAod(static_cast<ScreenPowerState>(state));
             break;
         }
         case DisplayManagerMessage::TRANS_ID_GET_VIRTUAL_SCREEN_FLAG: {

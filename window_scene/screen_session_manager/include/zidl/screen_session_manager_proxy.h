@@ -81,7 +81,7 @@ public:
         const sptr<IRemoteObject>& displayManagerAgent) override;
     virtual bool RegisterClientDeathListener(sptr<IRemoteObject> reverseDeathObject) override;
 
-    virtual DMError DestroyVirtualScreen(ScreenId screenId) override;
+    virtual DMError DestroyVirtualScreen(ScreenId screenId, bool isCallingByThirdParty = false) override;
 
     virtual DMError SetVirtualScreenSurface(ScreenId screenId, sptr<IBufferProducer> surface) override;
 
@@ -96,10 +96,10 @@ public:
 
     DMError RemoveVirtualScreenWhiteList(ScreenId screenId, const std::vector<uint64_t>& missionIds) override;
 
-    bool IsOnboardDisplay(DisplayId displayId) override;
-
     virtual DMError SetScreenPrivacyMaskImage(ScreenId screenId,
         const std::shared_ptr<Media::PixelMap>& privacyMaskImg) override;
+
+    DMError IsOnboardDisplay(DisplayId displayId, bool& isOnboardDisplay) override;
 
     virtual DMError ResizeVirtualScreen(ScreenId screenId, uint32_t width, uint32_t height) override;
 
@@ -222,6 +222,7 @@ public:
     void NotifyFoldToExpandCompletion(bool foldToExpand) override;
     void NotifyScreenConnectCompletion(ScreenId screenId) override;
     void NotifyAodOpCompletion(AodOP op, int32_t result) override;
+    void SetPowerStateForAod(ScreenPowerState state) override;
     void RecordEventFromScb(std::string description, bool needRecordEvent) override;
     void SwitchUser() override;
 

@@ -327,38 +327,6 @@ HWTEST_F(SceneSessionTest3, GetBufferAvailableCallbackEnable, TestSize.Level1)
 }
 
 /**
- * @tc.name: NotifyClientToUpdateAvoidArea
- * @tc.desc: check func NotifyClientToUpdateAvoidArea
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionTest3, NotifyClientToUpdateAvoidArea, TestSize.Level1)
-{
-    SessionInfo info;
-    info.abilityName_ = "NotifyClientToUpdateAvoidArea";
-    info.bundleName_ = "NotifyClientToUpdateAvoidArea";
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(nullptr, sceneSession);
-
-    sceneSession->NotifyClientToUpdateAvoidArea();
-    EXPECT_EQ(nullptr, sceneSession->specificCallback_);
-
-    sptr<SceneSession::SpecificSessionCallback> callback = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    sceneSession = sptr<SceneSession>::MakeSptr(info, callback);
-    EXPECT_NE(nullptr, sceneSession);
-    sceneSession->persistentId_ = 6;
-    callback->onUpdateAvoidArea_ = nullptr;
-    sceneSession->NotifyClientToUpdateAvoidArea();
-
-    UpdateAvoidAreaCallback callbackFun = [&sceneSession](int32_t persistentId) {
-        sceneSession->RemoveToastSession(persistentId);
-        return;
-    };
-    callback->onUpdateAvoidArea_ = callbackFun;
-    sceneSession->NotifyClientToUpdateAvoidArea();
-    EXPECT_EQ(6, sceneSession->GetPersistentId());
-}
-
-/**
  * @tc.name: UpdateScaleInner
  * @tc.desc: check func UpdateScaleInner
  * @tc.type: FUNC
@@ -855,6 +823,28 @@ HWTEST_F(SceneSessionTest3, UpdateFullScreenWaterfallMode, TestSize.Level1)
 }
 
 /**
+ * @tc.name: OnWaterfallButtonChange
+ * @tc.desc: OnWaterfallButtonChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest3, OnWaterfallButtonChange, TestSize.Level1)
+{
+    bool isShow = true;
+    SessionInfo info;
+    info.abilityName_ = "OnWaterfallButtonChange";
+    info.bundleName_ = "OnWaterfallButtonChange";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    sceneSession->pcFoldScreenController_ = sptr<PcFoldScreenController>::MakeSptr(wptr(sceneSession),
+        sceneSession->GetPersistentId());
+    sceneSession->OnWaterfallButtonChange(isShow);
+    EXPECT_NE(sceneSession, nullptr);
+
+    sceneSession->pcFoldScreenController_ = nullptr;
+    sceneSession->OnWaterfallButtonChange(isShow);
+    EXPECT_EQ(sceneSession->pcFoldScreenController_, nullptr);
+}
+
+/**
  * @tc.name: RegisterFullScreenWaterfallModeChangeCallback
  * @tc.desc: RegisterFullScreenWaterfallModeChangeCallback
  * @tc.type: FUNC
@@ -981,6 +971,10 @@ HWTEST_F(SceneSessionTest3, SendContainerModalEvent, TestSize.Level1)
 
     auto res = sceneSession->SendContainerModalEvent(eventName, eventValue);
     EXPECT_EQ(res, sceneSession->sessionStage_->SendContainerModalEvent(eventName, eventValue));
+
+    eventName = "win_change_water_fall_button";
+    eventValue = "win_water_fall_button_show";
+    EXPECT_EQ(WSError::WS_OK, sceneSession->SendContainerModalEvent(eventName, eventValue));
 }
 
 /**

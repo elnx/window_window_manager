@@ -120,26 +120,6 @@ HWTEST_F(DisplayManagerTest, GetPrimaryDisplayId, TestSize.Level1)
 }
 
 /**
- * @tc.name: IsOnboardDisplay
- * @tc.desc: IsOnboardDisplay fail and succeed
- * @tc.type: FUNC
- */
-HWTEST_F(DisplayManagerTest, IsOnboardDisplay, TestSize.Level1)
-{
-    g_errLog.clear();
-    LOG_SetCallback(MyLogCallback);
-
-    DisplayId displayId = DISPLAY_ID_INVALID;
-    DisplayManager::GetInstance().IsOnboardDisplay(displayId);
-    EXPECT_TRUE(g_errLog.find("fail") != std::string::npos);
-
-    g_errLog.clear();
-    displayId = 10;
-    DisplayManager::GetInstance().IsOnboardDisplay(displayId);
-    EXPECT_TRUE(g_errLog.find("fail") == std::string::npos);
-}
-
-/**
  * @tc.name: Freeze01
  * @tc.desc: success
  * @tc.type: FUNC
@@ -1940,8 +1920,7 @@ HWTEST_F(DisplayManagerTest, ConvertRelativeCoordinateToGlobalOverflow, TestSize
     sptr<Display> display1 = new Display("displayMock", displayInfo);
     DisplayManager::GetInstance().pImpl_->displayMap_.insert(std::make_pair(displayId, display1));
     DisplayManager::GetInstance().pImpl_->needUpdateDisplayFromDMS_ = false;
-    auto currentTime = std::chrono::steady_clock::now();
-    DisplayManager::GetInstance().pImpl_->displayUptateTimeMap_[displayId] = currentTime;
+    
     DMError errorCode = DisplayManager::GetInstance().pImpl_->ConvertRelativeCoordinateToGlobal(relativePosition,
         globalPosition);
     EXPECT_EQ(errorCode, DMError::DM_ERROR_ILLEGAL_PARAM);
@@ -1955,8 +1934,7 @@ HWTEST_F(DisplayManagerTest, ConvertRelativeCoordinateToGlobalOverflow, TestSize
     sptr<Display> display2 = new Display("displayMock", displayInfo);
     DisplayManager::GetInstance().pImpl_->displayMap_.insert(std::make_pair(displayId, display2));
     DisplayManager::GetInstance().pImpl_->needUpdateDisplayFromDMS_ = false;
-    currentTime = std::chrono::steady_clock::now();
-    DisplayManager::GetInstance().pImpl_->displayUptateTimeMap_[displayId] = currentTime;
+    
     errorCode = DisplayManager::GetInstance().pImpl_->ConvertRelativeCoordinateToGlobal(relativePosition,
         globalPosition);
     EXPECT_EQ(errorCode, DMError::DM_ERROR_ILLEGAL_PARAM);
@@ -1970,8 +1948,7 @@ HWTEST_F(DisplayManagerTest, ConvertRelativeCoordinateToGlobalOverflow, TestSize
     sptr<Display> display3 = new Display("displayMock", displayInfo);
     DisplayManager::GetInstance().pImpl_->displayMap_.insert(std::make_pair(displayId, display3));
     DisplayManager::GetInstance().pImpl_->needUpdateDisplayFromDMS_ = false;
-    currentTime = std::chrono::steady_clock::now();
-    DisplayManager::GetInstance().pImpl_->displayUptateTimeMap_[displayId] = currentTime;
+    
     errorCode = DisplayManager::GetInstance().pImpl_->ConvertRelativeCoordinateToGlobal(relativePosition,
         globalPosition);
     EXPECT_EQ(errorCode, DMError::DM_ERROR_ILLEGAL_PARAM);
@@ -1985,8 +1962,7 @@ HWTEST_F(DisplayManagerTest, ConvertRelativeCoordinateToGlobalOverflow, TestSize
     sptr<Display> display4 = new Display("displayMock", displayInfo);
     DisplayManager::GetInstance().pImpl_->displayMap_.insert(std::make_pair(displayId, display4));
     DisplayManager::GetInstance().pImpl_->needUpdateDisplayFromDMS_ = false;
-    currentTime = std::chrono::steady_clock::now();
-    DisplayManager::GetInstance().pImpl_->displayUptateTimeMap_[displayId] = currentTime;
+    
     errorCode = DisplayManager::GetInstance().pImpl_->ConvertRelativeCoordinateToGlobal(relativePosition,
         globalPosition);
     EXPECT_EQ(errorCode, DMError::DM_ERROR_ILLEGAL_PARAM);
@@ -2011,8 +1987,7 @@ HWTEST_F(DisplayManagerTest, ConvertRelativeCoordinateToGlobalNotMainMod, TestSi
 
     DisplayManager::GetInstance().pImpl_->displayMap_.insert(std::make_pair(displayId, display1));
     DisplayManager::GetInstance().pImpl_->needUpdateDisplayFromDMS_ = false;
-    auto currentTime = std::chrono::steady_clock::now();
-    DisplayManager::GetInstance().pImpl_->displayUptateTimeMap_[displayId] = currentTime;
+    
     std::cout << "start convert" << std::endl;
     DMError errorCode = DisplayManager::GetInstance().pImpl_->ConvertRelativeCoordinateToGlobal(relativePosition,
         globalPosition);
@@ -2094,8 +2069,7 @@ HWTEST_F(DisplayManagerTest, ConvertGlobalCoordinateToRelativeNotMainMode, TestS
         GetAllDisplayIds(defaultUserId)).Times(1).WillOnce(Return(std::vector<DisplayId>{displayId}));
     DisplayManager::GetInstance().pImpl_->displayMap_.insert(std::make_pair(displayId, display1));
     DisplayManager::GetInstance().pImpl_->needUpdateDisplayFromDMS_ = false;
-    auto currentTime = std::chrono::steady_clock::now();
-    DisplayManager::GetInstance().pImpl_->displayUptateTimeMap_[displayId] = currentTime;
+    
     DMError errorCode = DisplayManager::GetInstance().pImpl_->ConvertGlobalCoordinateToRelative(globalPosition,
         relativePosition);
     EXPECT_EQ(errorCode, DMError::DM_OK);
@@ -2177,8 +2151,7 @@ HWTEST_F(DisplayManagerTest, ConvertGlobalCoordinateToRelativeWithDisplayIdOverf
 
     DisplayManager::GetInstance().pImpl_->displayMap_.insert(std::make_pair(displayId, display1));
     DisplayManager::GetInstance().pImpl_->needUpdateDisplayFromDMS_ = false;
-    auto currentTime = std::chrono::steady_clock::now();
-    DisplayManager::GetInstance().pImpl_->displayUptateTimeMap_[displayId] = currentTime;
+    
     DMError errorCode = DisplayManager::GetInstance().pImpl_->ConvertGlobalCoordinateToRelativeWithDisplayId(
         globalPosition, displayId, relativePosition);
     EXPECT_EQ(errorCode, DMError::DM_ERROR_ILLEGAL_PARAM);
@@ -2192,8 +2165,7 @@ HWTEST_F(DisplayManagerTest, ConvertGlobalCoordinateToRelativeWithDisplayIdOverf
 
     DisplayManager::GetInstance().pImpl_->displayMap_.insert(std::make_pair(displayId, display2));
     DisplayManager::GetInstance().pImpl_->needUpdateDisplayFromDMS_ = false;
-    currentTime = std::chrono::steady_clock::now();
-    DisplayManager::GetInstance().pImpl_->displayUptateTimeMap_[displayId] = currentTime;
+    
     errorCode = DisplayManager::GetInstance().pImpl_->ConvertGlobalCoordinateToRelativeWithDisplayId(globalPosition,
         displayId, relativePosition);
     EXPECT_EQ(errorCode, DMError::DM_ERROR_ILLEGAL_PARAM);
@@ -2218,8 +2190,7 @@ HWTEST_F(DisplayManagerTest, ConvertGlobalCoordinateToRelativeWithDisplayIdNotMa
 
     DisplayManager::GetInstance().pImpl_->displayMap_.insert(std::make_pair(displayId, display1));
     DisplayManager::GetInstance().pImpl_->needUpdateDisplayFromDMS_ = false;
-    auto currentTime = std::chrono::steady_clock::now();
-    DisplayManager::GetInstance().pImpl_->displayUptateTimeMap_[displayId] = currentTime;
+    
     DMError errorCode =
         DisplayManager::GetInstance().pImpl_->ConvertGlobalCoordinateToRelativeWithDisplayId(globalPosition,
             displayId, relativePosition);
@@ -3469,6 +3440,29 @@ HWTEST_F(DisplayManagerTest, UnRegisterDisplayAttributeListener02, TestSize.Leve
     sptr<DisplayManager::IDisplayAttributeListener> listener;
     auto ret = impl.UnRegisterDisplayAttributeListener(listener);
     ASSERT_EQ(ret, DMError::DM_ERROR_NULLPTR);
+}
+
+/**
+ * @tc.name: IsOnboardDisplay
+ * @tc.desc: IsOnboardDisplay
+ * @tc.type: FUNC
+ */
+HWTEST_F(DisplayManagerTest, IsOnboardDisplay, TestSize.Level1)
+{
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+
+    DisplayId displayId = DISPLAY_ID_INVALID;
+    bool isOnboardDisplay = false;
+    DisplayManager::GetInstance().IsOnboardDisplay(displayId, isOnboardDisplay);
+    EXPECT_TRUE(g_errLog.find("fail") != std::string::npos);
+
+    g_errLog.clear();
+    displayId = 10;
+    isOnboardDisplay = false;
+    DisplayManager::GetInstance().IsOnboardDisplay(displayId, isOnboardDisplay);
+    EXPECT_TRUE(g_errLog.find("fail") == std::string::npos);
+    LOG_SetCallback(nullptr);
 }
 }
 } // namespace Rosen
