@@ -35,6 +35,10 @@
 #include "resource_manager.h"
 #include "session/host/include/pc_fold_screen_manager.h"
 #include "wm_common.h"
+#include <fstream>
+#include <sstream>
+#include <optional>
+#include "config_policy_utils.h"
 
 #ifdef POWERMGR_DISPLAY_MANAGER_ENABLE
 #include <display_power_mgr_client.h>
@@ -177,6 +181,7 @@ constexpr int32_t FLUSH_WINDOW_INFO_MAX_COUNT = 3;
 constexpr int32_t FLUSH_WINDOW_INFO_DELAY_INTERVAL = 2000;
 constexpr int32_t FLUSH_WINDOW_INFO_START_DELAY_INTERVAL = 1000;
 const std::string FLUSH_WINDOW_INFO_TASK_NAME = "DelayedFlushWindowInfoToMMITask";
+constexpr int32_t MAX_FILE_SIZE = 2097152;
 
 const std::map<std::string, OHOS::AppExecFwk::DisplayOrientation> STRING_TO_DISPLAY_ORIENTATION_MAP = {
     {"unspecified",                         OHOS::AppExecFwk::DisplayOrientation::UNSPECIFIED},
@@ -269,6 +274,92 @@ bool GetEnableRemoveStartingWindowFromBMS(const std::shared_ptr<AppExecFwk::Abil
     return false;
 }
 
+std::optional<std::string> GenUeaWhiteListConfigPath() {
+    char buf[MAX_PATH_LEN] = {0};
+    char *configPath = GetOneCfgFile("etc/window/uea_whitelist.json", buf, MAX_PATH_LEN);
+    if (configPath == nullptr || configPath[0] == '\0' || strlen(configPath) > MAX_PATH_LEN) {
+        TLOGE(WmsLogTag::WMS_UIEXT, "Failed to get UEA whitelist configuration file path");
+        return std::nullopt;
+    }
+    TLOGI(WmsLogTag::WMS_UIEXT, "Read the UEA whitelist configuration file path succeeded.");
+    return std::string(configPath);
+}
+
+std::optional<std::string> ReadUeaWhiteListConfigFile(std::string& path) {
+    std::error_code ec;
+    bool exists = std::filesystem::exists(path, ec);
+    // check file permission
+    if (ec) {
+        TLOGE(WmsLogTag::WMS_UIEXT, "No permission to read the UEA whitelist configuration file.");
+        return std::nullopt;
+    }
+    if (!exists) {
+        TLOGE(WmsLogTag::WMS_UIEXT, "The UEA whitelist configuration file does not exists.");
+        return std::nullopt;
+    }
+    // check file size
+    auto file_size = std::filesystem::file_size(path, ec);
+    if (ec) {
+        TLOGE(WmsLogTag::WMS_UIEXT, "No permission to read the UEA whitelist configuration file size.");
+        return std::nullopt;
+    }
+    if (file_size > MAX_FILE_SIZE) {
+        TLOGE(WmsLogTag::WMS_UIEXT, "UEA whitelist configuration file is too large.");
+        return std::nullopt;
+    }
+    // read the file content into a string
+    std::ifstream file(path, std::ios::binary);
+    if (!file) {
+        TLOGE(WmsLogTag::WMS_UIEXT, "Failed to open the UEA whitelist configuration file.");
+        return std::nullopt;
+    }
+    std::string content(file_size, '\0');
+    if (!file.read(content.data(), file_size)) {
+        // check if file read completely
+        if (file.gcount() != file_size) {
+            TLOGE(WmsLogTag::WMS_UIEXT, "Imcomplete read: expected %{public}d, got %{public}d.", static_cast<int>(file_size), static_cast<int>(file.gcount()));
+            return std::nullopt;
+        }
+    }
+    TLOGI(WmsLogTag::WMS_UIEXT, "Read the UEA whitelist configuration file succeeded.");
+    return content;
+}
+
+std::optional<nlohmann::json> ParseUeaWhiteListConfig(std::string& jsonStr) {
+    nlohmann::json jsonArr = nlohmann::json::parse(jsonStr, nullptr, false);
+    if (jsonArr.is_discarded() || !jsonArr.is_array()) {
+        TLOGE(WmsLogTag::WMS_UIEXT, "Failed to parse the UEA whitelist configuration file. Please check the file format. error: %{public}s", jsonArr.dump().c_str());
+        return std::nullopt;
+    }
+    TLOGI(WmsLogTag::WMS_UIEXT, "Parse the UEA whitelist configuration file succeeded. with %{public}d elements", static_cast<int>(jsonArr.size()));
+    return jsonArr;
+}
+
+std::vector<std::tuple<std::string, std::string, std::string>> GetUeaWhitelistFromCcm() {
+    std::vector<std::tuple<std::string, std::string, std::string>> whitelist;
+    auto path = GenUeaWhiteListConfigPath();
+    if (!path.has_value()) {
+        return whitelist;
+    }
+    auto jsonStr = ReadUeaWhiteListConfigFile(path.value());
+    if (!jsonStr.has_value()) {
+        return whitelist;
+    }
+    auto jsonArr = ParseUeaWhiteListConfig(jsonStr.value());
+    if (!jsonArr.has_value()) {
+        return whitelist;
+    }
+    for (const auto& item : jsonArr.value()) {
+        // check field necessary
+        if (!item.contains("bundleName") || !item.contains("abilityName") || !item.contains("moduleName")) {
+            continue;
+        }
+        whitelist.push_back({item["bundleName"].get<std::string>(), item["abilityName"].get<std::string>(), item["moduleName"].get<std::string>()});
+    }
+    TLOGI(WmsLogTag::WMS_UIEXT, "Load the UEA whitelist configuration file succeeded. with %{public}d elements", static_cast<int>(whitelist.size()));
+    return whitelist;
+}
+
 bool IsUIExtCanShowOnLockScreen(const AppExecFwk::ElementName& element, uint32_t callingTokenId,
     AppExecFwk::ExtensionAbilityType extensionAbilityType)
 {
@@ -311,6 +402,16 @@ bool IsUIExtCanShowOnLockScreen(const AppExecFwk::ElementName& element, uint32_t
 
     if (extensionAbilityTypeWhitelist.find(extensionAbilityType) != extensionAbilityTypeWhitelist.end()) {
         TLOGI(WmsLogTag::WMS_UIEXT, "ability in white list");
+        return true;
+    }
+
+    // check uea whitelist from ccm
+    static const std::vector<std::tuple<std::string, std::string, std::string>> elementNameWhitelistFromCcm = GetUeaWhitelistFromCcm();
+    auto foundIt = std::find_if(elementNameWhitelistFromCcm.begin(), elementNameWhitelistFromCcm.end(), [&element](const auto& item) {
+        auto& [bundleName, abilityName, _] = item;
+        return (element.GetBundleName() == bundleName && element.GetAbilityName() == abilityName);
+    });
+    if (foundIt != elementNameWhitelistFromCcm.end()) {
         return true;
     }
 
