@@ -39,13 +39,14 @@ public:
         DisplayManagerAgentType type);
     virtual void Clear();
 protected:
-    bool InitDMSProxy();
+    virtual bool InitDMSProxy();
     std::recursive_mutex mutex_;
     sptr<IScreenSessionManager> screenSessionManagerServiceProxy_ = nullptr;
     sptr<IDisplayManager> displayManagerServiceProxy_ = nullptr;
     sptr<IRemoteObject::DeathRecipient> dmsDeath_ = nullptr;
     bool isProxyValid_ = false;
     static inline DMError ConvertToDMError(ErrCode errCode, int32_t dmError);
+    sptr<ReverseDeathStub> reverseDeathStub_ = nullptr;
 };
 
 class DMSDeathRecipient : public IRemoteObject::DeathRecipient {
@@ -135,8 +136,10 @@ public:
         const sptr<IDisplayManagerAgent> displayManagerAgent);
     virtual DMError UnRegisterDisplayAttribute(const std::vector<std::string>& attributes,
         const sptr<IDisplayManagerAgent> displayManagerAgent);
-    
+protected:
+    bool InitDMSProxy() override;
 private:
+    bool RegisterClientDeathListener();
     static inline SingletonDelegator<DisplayManagerAdapter> delegator;
 };
 

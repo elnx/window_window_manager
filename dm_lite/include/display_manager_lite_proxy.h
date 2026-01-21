@@ -72,6 +72,7 @@ public:
     DisplayState GetDisplayState(DisplayId displayId);
     bool TryToCancelScreenOff();
     bool SetScreenBrightness(uint64_t screenId, uint32_t level);
+    bool RegisterClientDeathListener(sptr<IRemoteObject> reverseDeathObject);
     uint32_t GetScreenBrightness(uint64_t screenId);
     std::vector<DisplayId> GetAllDisplayIds(int32_t userId = CONCURRENT_USER_ID_DEFAULT);
     DMError GetPhysicalScreenIds(std::vector<ScreenId>& screenIds);

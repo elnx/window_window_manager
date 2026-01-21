@@ -181,6 +181,7 @@ ohos_unittest("dm_display_manager_test") {
   deps = [ ":dm_unittest_common" ]
 
   external_deps = [
+    "bundle_framework:appexecfwk_core",
     "c_utils:utils",
     "graphic_2d:librender_service_base",
     "hilog:libhilog",

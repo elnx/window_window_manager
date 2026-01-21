@@ -1217,6 +1217,35 @@ ScreenId ScreenSessionManagerProxy::CreateVirtualScreen(VirtualScreenOption virt
     return screenId;
 }
 
+bool ScreenSessionManagerProxy::RegisterClientDeathListener(sptr<IRemoteObject> reverseDeathObject)
+{
+    TLOGI(WmsLogTag::DMS, "ENTER");
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        TLOGW(WmsLogTag::DMS, "remote is nullptr");
+        return false;
+    }
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        TLOGE(WmsLogTag::DMS, "WriteInterfaceToken failed");
+        return false;
+    }
+    if (!data.WriteRemoteObject(reverseDeathObject)) {
+        TLOGE(WmsLogTag::DMS, "Write reverseDeathAgent failed");
+        return false;
+    }
+    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_REFRESH_BUNDLE_NAME),
+        data, reply, option) != ERR_NONE) {
+        TLOGW(WmsLogTag::DMS, "sendRequest failed");
+        return false;
+    }
+    bool res = static_cast<bool>(reply.ReadBool());
+    return res;
+}
+
 DMError ScreenSessionManagerProxy::SetVirtualScreenSurface(ScreenId screenId, sptr<IBufferProducer> surface)
 {
     TLOGW(WmsLogTag::DMS, "SCB: ENTER");

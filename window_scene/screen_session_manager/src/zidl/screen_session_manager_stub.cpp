@@ -362,6 +362,13 @@ int32_t ScreenSessionManagerStub::OnRemoteRequestInner(uint32_t code, MessagePar
             static_cast<void>(reply.WriteUint64(static_cast<uint64_t>(screenId)));
             break;
         }
+        case DisplayManagerMessage::TRANS_ID_REFRESH_BUNDLE_NAME: {
+            TLOGW(WmsLogTag::DMS, "enter!");
+            sptr<IRemoteObject> reverseDeathObject = data.ReadRemoteObject();
+            bool res = RegisterClientDeathListener(reverseDeathObject);
+            reply.WriteBool(static_cast<bool>(res));
+            break;
+        }
         case DisplayManagerMessage::TRANS_ID_SET_VIRTUAL_SCREEN_SURFACE: {
             ScreenId screenId = static_cast<ScreenId>(data.ReadUint64());
             bool isSurfaceValid = data.ReadBool();

@@ -79,6 +79,7 @@ public:
     virtual bool TryToCancelScreenOff() override;
     ScreenId CreateVirtualScreen(VirtualScreenOption option,
         const sptr<IRemoteObject>& displayManagerAgent) override;
+    virtual bool RegisterClientDeathListener(sptr<IRemoteObject> reverseDeathObject) override;
 
     virtual DMError DestroyVirtualScreen(ScreenId screenId) override;
 

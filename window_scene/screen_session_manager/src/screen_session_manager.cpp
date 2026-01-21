@@ -2304,16 +2304,33 @@ void ScreenSessionManager::HandleRotationCorrectionExemption(sptr<DisplayInfo>& 
     if (!CORRECTION_ENABLE) {
         return;
     }
+    // check need correction
+    {
+        std::unique_lock<std::shared_mutex> lock(rotationCorrectionMutex_);
+        FoldDisplayMode foldDisplayMode = GetFoldDisplayMode();
+        auto it = rotationCorrectionMap_.find(foldDisplayMode);
+        if (it != rotationCorrectionMap_.end() && it->second == 0) {
+            return;
+        }
+    }
     std::vector<std::string> rotationCorrectionExemptionList;
     {
         std::shared_lock<std::shared_mutex> lock(rotationCorrectionExemptionMutex_);
         if (rotationCorrectionExemptionList_.empty()) {
-            TLOGNFI(WmsLogTag::DMS, "rotationCorrectionExemptionList empty, return");
+            TLOGD(WmsLogTag::DMS, "rotationCorrectionExemptionList empty, return");
             return;
         }
         rotationCorrectionExemptionList = rotationCorrectionExemptionList_;
     }
-    std::string bundleName = SysCapUtil::GetBundleName();
+    std::string bundleName;
+    auto pid = IPCSkeleton::GetCallingPid();
+    auto bundleInfo = SysCapUtil::GetBundleInfo(pid);
+    if (bundleInfo != nullptr) {
+        bundleName = bundleInfo->name_;
+    } else {
+        TLOGD(WmsLogTag::DMS, "bundleInfo null, called by SA");
+        return;
+    }
     if (std::find(rotationCorrectionExemptionList.begin(), rotationCorrectionExemptionList.end(), bundleName) !=
         rotationCorrectionExemptionList.end()) {
         FoldDisplayMode foldDisplayMode = GetFoldDisplayMode();
@@ -6508,6 +6525,26 @@ ScreenId ScreenSessionManager::CreateVirtualScreen(VirtualScreenOption option,
     NotifyCaptureStatusChanged();
     SetOptionConfig(smsScreenId, option);
     return smsScreenId;
+}
+
+bool ScreenSessionManager::RegisterClientDeathListener(sptr<IRemoteObject> reverseDeathAgent)
+{
+    int32_t pid = IPCSkeleton::GetCallingPid();
+    if (SessionPermission::IsSACalling()) {
+        TLOGI(WmsLogTag::DMS, "pid: %{public}d is SA calling, return", pid);
+        return true;
+    }
+    // add death callback
+    auto reverDeathRecipient = new(std::nothrow) AgentDeathRecipient(
+        [this, reverseDeathAgent](const sptr<IRemoteObject>& agent)
+        { SysCapUtil::RemoveBundleInfo(reverseDeathAgent); });
+    if (SysCapUtil::UpdateBundleInfo(pid, reverseDeathAgent) != nullptr) {
+        bool result = reverseDeathAgent->AddDeathRecipient(reverDeathRecipient);
+        TLOGI(WmsLogTag::DMS, "pid: %{public}u, bundle name: %{public}s",
+            pid, SysCapUtil::GetBundleInfo(pid)->name_.c_str());
+        return true;
+    }
+    return false;
 }
 
 DMError ScreenSessionManager::SetVirtualScreenSurface(ScreenId screenId, sptr<IBufferProducer> surface)

@@ -36,11 +36,12 @@ public:
     virtual void Clear();
     virtual bool IsScreenLessDevice();
 protected:
-    bool InitDMSProxy();
+    virtual bool InitDMSProxy();
     std::recursive_mutex mutex_;
     sptr<DisplayManagerLiteProxy> displayManagerServiceProxy_ = nullptr;
     sptr<IRemoteObject::DeathRecipient> dmsDeath_ = nullptr;
     bool isProxyValid_ { false };
+    sptr<ReverseDeathStub> reverseDeathStub_ = nullptr;
 };
 
 class DMSDeathRecipientLite : public IRemoteObject::DeathRecipient {
@@ -81,7 +82,10 @@ public:
     virtual uint32_t GetScreenBrightness(uint64_t screenId);
     virtual DMError SetSystemKeyboardStatus(bool isTpKeyboardOn = false);
     virtual bool IsOnboardDisplay(DisplayId displayId);
+protected:
+    bool InitDMSProxy() override;
 private:
+    bool RegisterClientDeathListener();
     static inline SingletonDelegator<DisplayManagerAdapterLite> delegator;
 };
 
