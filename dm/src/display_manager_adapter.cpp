@@ -864,6 +864,29 @@ bool BaseAdapter::InitDMSProxy()
     return true;
 }
 
+bool DisplayManagerAdapter::InitDMSProxy()
+{
+    return BaseAdapter::InitDMSProxy() && RegisterClientDeathListener();
+}
+ 
+bool DisplayManagerAdapter::RegisterClientDeathListener()
+{
+    if (reverseDeathStub_) {
+        return true;
+    }
+    if (screenSessionManagerServiceProxy_ != nullptr) {
+        TLOGW(WmsLogTag::DMS, "regis reverse death");
+        reverseDeathStub_ = new ReverseDeathStub();
+        if (screenSessionManagerServiceProxy_->
+            RegisterClientDeathListener(reverseDeathStub_->AsObject()) == false) {
+            reverseDeathStub_ = nullptr;
+            return false;
+        }
+        return true;
+    }
+    return false;
+}
+
 DMSDeathRecipient::DMSDeathRecipient(BaseAdapter& adapter) : adapter_(adapter)
 {
 }
@@ -898,6 +921,7 @@ BaseAdapter::~BaseAdapter()
     Clear();
     screenSessionManagerServiceProxy_ = nullptr;
     displayManagerServiceProxy_ = nullptr;
+    reverseDeathStub_ = nullptr;
 }
 
 void BaseAdapter::Clear()

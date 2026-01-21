@@ -208,6 +208,7 @@ public:
     {
         return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
     }
+    virtual bool RegisterClientDeathListener(sptr<IRemoteObject> reverseDeathObject) { return false; }
     virtual void NotifyDisplayEvent(DisplayEvent event) {}
     virtual bool SetFreeze(std::vector<DisplayId> displayIds, bool isFreeze) { return false; }
     virtual sptr<ScreenInfo> GetScreenInfoById(ScreenId screenId) { return nullptr; }

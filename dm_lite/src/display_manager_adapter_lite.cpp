@@ -90,6 +90,29 @@ bool BaseAdapterLite::InitDMSProxy()
     return true;
 }
 
+bool DisplayManagerAdapterLite::InitDMSProxy()
+{
+    return BaseAdapterLite::InitDMSProxy() && RegisterClientDeathListener();
+}
+ 
+bool DisplayManagerAdapterLite::RegisterClientDeathListener()
+{
+    if (reverseDeathStub_) {
+        return true;
+    }
+    if (displayManagerServiceProxy_ != nullptr) {
+        TLOGW(WmsLogTag::DMS, "regis reverse death");
+        reverseDeathStub_ = new ReverseDeathStub();
+        if (displayManagerServiceProxy_->
+            RegisterClientDeathListener(reverseDeathStub_->AsObject()) == false) {
+            reverseDeathStub_ = nullptr;
+            return false;
+        }
+        return true;
+    }
+    return false;
+}
+
 sptr<DisplayInfo> DisplayManagerAdapterLite::GetDefaultDisplayInfo(int32_t userId)
 {
     INIT_PROXY_CHECK_RETURN(nullptr);
