@@ -470,6 +470,7 @@ void SceneSessionManager::Init()
     openDebugTrace_ = std::atoi((system::GetParameter("persist.sys.graphic.openDebugTrace", "0")).c_str()) != 0;
     isKeyboardPanelEnabled_ = system::GetParameter("persist.sceneboard.keyboardPanel.enabled", "1")  == "1";
     isTrayAppForeground_ = system::GetParameter("persist.window.tray_foreground", "") == "true";
+    supportPcAppInPhone_ = system::GetParameter("const.window.device_feature_support_type", "0") == "1";
 
     // window recover
     RegisterSessionRecoverStateChangeListener();
@@ -2427,6 +2428,27 @@ void SceneSessionManager::ConfigDockAutoHide(bool isDockAutoHide) {
     return taskScheduler_->PostAsyncTask(task, "SchedulePcAppInPadLifecycle");
 }
 
+void SceneSessionManager::SchedulePcAppInPadLifecycleByPersistentId(bool isBackground, int32_t persistentId)
+{
+    auto task = [this, isBackground, persistentId] {
+        std::shared_lock<std::shared_mutex> lock(sceneSessionMapMutex_);
+        auto sceneSession = GetSceneSession(persistentId);
+        if (sceneSession == nullptr) {
+            TLOGE(WmsLogTag::WMS_LIFE, "session is null");
+            return;
+        }
+        if (!WindowHelper::IsMainWindow(sceneSession->GetWindowType())) {
+            return;
+        }
+        bool isPcAppInPad = sceneSession->GetSessionProperty()->GetIsPcAppInPad();
+        if (!isPcAppInPad) {
+            return;
+        }
+        StartOrMinimizePcAppInPadUIAbilityBySCB(sceneSession, isBackground);
+    };
+    return taskScheduler_->PostAsyncTask(task, "SchedulePcAppInPadLifecycleByPersistentId");
+}
+
 WSError SceneSessionManager::StartOrMinimizePcAppInPadUIAbilityBySCB(const sptr<SceneSession>& sceneSession, bool isBackground)
 {
     auto sessionState = sceneSession->GetSessionState();
@@ -3772,7 +3794,7 @@ bool SceneSessionManager::IsPcSceneSessionLifecycle(const sptr<SceneSession>& sc
         (isPcAppInLargeScreenDevice && !isScreenLock && !systemConfig_.IsPhoneWindow())) {
         return true;
     }
-    if (isTrayAppForeground_ && isPcAppInLargeScreenDevice) {
+    if ((isTrayAppForeground_ || supportPcAppInPhone_) && isPcAppInLargeScreenDevice) {
         TLOGI(WmsLogTag::WMS_PC, "isPcAppInPad check trayApp success");
         return true;
     }

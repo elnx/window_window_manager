@@ -203,6 +203,8 @@
             OHOS::Rosen::SceneSessionManager::UpdateWindowMode*;
             OHOS::Rosen::SceneSessionManager::VisitSnapshotFromCache*;
             OHOS::Rosen::SceneSessionManager::RegisterMinimizeAllCallback*;
+            OHOS::Rosen::SceneSessionManager::SchedulePcAppInPadLifecycle*;
+            OHOS::Rosen::SceneSessionManager::SchedulePcAppInPadLifecycleByPersistentId*;
             OHOS::Rosen::SceneSessionManagerLite::GetInstance*;
             OHOS::Rosen::SessionLifecycleListenerStub::OnRemoteRequest*;
             OHOS::Rosen::SessionRouterStackListenerStub::OnRemoteRequest*;

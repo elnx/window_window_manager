@@ -1922,6 +1922,34 @@ HWTEST_F(SceneSessionManagerTest3, SchedulePcAppInPadLifecycle, TestSize.Level1)
     ssm_->sceneSessionMap_.erase(4);
     ssm_->SetTrayAppList(std::move(trayAppListOld));
 }
+
+/**
+ * @tc.name: SchedulePcAppInPadLifecycle
+ * @tc.desc: call SchedulePcAppInPadLifecycle
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest3, SchedulePcAppInPadLifecycleByPersistentId, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "test1";
+    info.bundleName_ = "test2";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    sceneSession->GetSessionProperty()->SetIsPcAppInPad(true);
+    sceneSession->GetSessionProperty()->SetIsPcAppInPad(true);
+    sceneSession->SetSessionState(SessionState::STATE_FOREGROUND);
+    auto persistentId = sceneSession->GetPersistentId();
+    ssm_->SchedulePcAppInPadLifecycleByPersistentId(true, -1);
+    EXPECT_EQ(SessionState::STATE_FOREGROUND, sceneSession->GetSessionState());
+    ssm_->SchedulePcAppInPadLifecycleByPersistentId(true, persistentId);
+    EXPECT_EQ(SessionState::STATE_FOREGROUND, sceneSession->GetSessionState());
+    sceneSession->GetSessionProperty()->SetIsPcAppInPad(false);
+    ssm_->SchedulePcAppInPadLifecycleByPersistentId(true, persistentId);
+    EXPECT_EQ(SessionState::STATE_FOREGROUND, sceneSession->GetSessionState());
+    sceneSession->GetSessionProperty()->SetIsPcAppInPad(true);
+    sceneSession->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_END);
+    ssm_->SchedulePcAppInPadLifecycleByPersistentId(true, persistentId);
+    EXPECT_EQ(SessionState::STATE_FOREGROUND, sceneSession->GetSessionState());
+}
  
 /**
  * @tc.name: StartOrMinimizePcAppInPadUIAbilityBySCB
