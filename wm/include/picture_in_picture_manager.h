@@ -22,6 +22,13 @@
 
 namespace OHOS {
 namespace Rosen {
+
+struct PiPGroupConfig {
+    uint32_t groupId;
+    std::vector<PiPTemplateType> types;
+    uint32_t maxCount;
+};
+
 class PictureInPictureManager {
 public:
     PictureInPictureManager();
@@ -30,8 +37,6 @@ public:
     static bool IsSupportPiP();
     static void PutPipControllerInfo(int32_t windowId, sptr<PictureInPictureControllerBase> pipController);
     static void RemovePipControllerInfo(int32_t windowId);
-    static void AttachActivePipController(sptr<PictureInPictureControllerBase> pipController);
-    static void DetachActivePipController(sptr<PictureInPictureControllerBase> pipController);
     static sptr<PictureInPictureControllerBase> GetPipControllerInfo(int32_t windowId);
 
     static bool HasActiveController();
@@ -41,37 +46,42 @@ public:
     static void AttachAutoStartController(int32_t handleId, wptr<PictureInPictureController> pipController);
     static void DetachAutoStartController(int32_t handleId, wptr<PictureInPictureController> pipController);
     static bool IsAttachedToSameWindow(uint32_t windowId);
+    static sptr<Window> GetGetCurrentWindowByMainWindowId(uint32_t windowId);
     static sptr<Window> GetCurrentWindow();
 
-    static void DoPreRestore();
-    static void DoRestore();
-    static void DoClose(bool destroyWindow, bool needAnim);
-    static void DoCloseWithReason(bool destroyWindow, bool needAnim, PiPStateChangeReason reason);
-    static void DoActionCloseByRequest();
-    static void DoActionCloseByPanel();
-    static void DoActionCloseByDumpster();
-    static void DoActionClose();
-    static void DoPrepareSource();
-    static void DoLocateSource();
-    static void DoActionEvent(const std::string& actionName, int32_t status);
-    static void DoControlEvent(PiPControlType controlType, PiPControlStatus status);
-    static void PipSizeChange(double width, double height, double scale);
-    static void DoActiveStatusChangeEvent(bool status);
-    static void AutoStartPipWindow();
-    static void DoDestroy();
+    static void DoPreRestore(int32_t windowId);
+    static void DoRestore(int32_t windowId);
+    static void DoClose(int32_t windowId, bool destroyWindow, bool needAnim);
+    static void DoCloseWithReason(int32_t windowId, bool destroyWindow, bool needAnim, PiPStateChangeReason reason);
+    static void DoActionCloseByRequest(int32_t windowId);
+    static void DoActionCloseByPanel(int32_t windowId);
+    static void DoActionCloseByDumpster(int32_t windowId);
+    static void DoActionClose(int32_t windowId);
+    static void DoPrepareSource(int32_t windowId);
+    static void DoLocateSource(int32_t windowId);
+    static void DoActionEvent(int32_t windowId, const std::string& actionName, int32_t status);
+    static void DoControlEvent(int32_t windowId, PiPControlType controlType, PiPControlStatus status);
+    static void PipSizeChange(int32_t windowId, double width, double height, double scale);
+    static void DoActiveStatusChangeEvent(int32_t windowId, bool status);
+    static void AutoStartPipWindow(int32_t windowId);
+    static void DoDestroy(int32_t windowId);
     static bool GetPipEnabled();
+    static void SetMultiPipConfig(const std::string& config);
+    static const std::vector<PiPGroupConfig>& GetMultiPipConfig();
     static std::shared_ptr<NativeReference> innerCallbackRef_;
 
 private:
-    static sptr<PictureInPictureControllerBase> GetActiveController() { return activeController_; }
+    static sptr<PictureInPictureControllerBase> GetActiveController() { return nullptr; }
 
-    // controller in use
-    static sptr<PictureInPictureControllerBase> activeController_;
     static wptr<PictureInPictureController> autoStartController_;
     // controllers enable auto start
     static std::map<int32_t, wptr<PictureInPictureController>> autoStartControllerMap_;
+    static std::map<uint32_t, std::vector<wptr<PictureInPictureController>>> mainWindowToAutoStartControllersMap_;
 
     static std::map<int32_t, sptr<PictureInPictureControllerBase>> windowToControllerMap_;
+    static std::mutex controllerMapMutex_;
+
+    static std::vector<PiPGroupConfig> pipMultiConfig_;
 };
 } // namespace Rosen
 } // namespace OHOS

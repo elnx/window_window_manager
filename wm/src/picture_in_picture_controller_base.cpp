@@ -15,6 +15,7 @@
 
 #include "picture_in_picture_controller_base.h"
 
+#include <chrono>
 #include <transaction/rs_sync_transaction_controller.h>
 #include "parameters.h"
 #include "picture_in_picture_manager.h"
@@ -44,6 +45,11 @@ PictureInPictureControllerBase::PictureInPictureControllerBase(sptr<PipOption> p
     : pipOption_(pipOption), mainWindow_(mainWindow), mainWindowId_(windowId), env_(env), weakRef_(this)
 {
     curState_ = PiPWindowState::STATE_UNDEFINED;
+    createTimestamp_ = std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::system_clock::now().time_since_epoch()).count();
+    if (pipOption_ != nullptr) {
+        pipOption_->SetCreateTimestamp(createTimestamp_);
+    }
 }
 
 PictureInPictureControllerBase::~PictureInPictureControllerBase()
@@ -443,6 +449,11 @@ void PictureInPictureControllerBase::SetStateChangeReason(PiPStateChangeReason r
 PiPStateChangeReason PictureInPictureControllerBase::GetStateChangeReason() const
 {
     return stateChangeReason_;
+}
+
+int64_t PictureInPictureControllerBase::GetCreateTimestamp() const
+{
+    return createTimestamp_;
 }
 
 void PictureInPictureControllerBase::ActiveStatusChange(bool status)

@@ -2866,6 +2866,11 @@ void SystemSessionConfig::ConvertSupportUIExtensionSubWindow(const std::string& 
     supportUIExtensionSubWindow_ = StringUtil::ConvertStringToBool(itemValue);
 }
 
+void SystemSessionConfig::ConvertPipMultiConfig(const std::string& itemValue)
+{
+    pipMultiConfig_ = itemValue;
+}
+
 void WindowSessionProperty::SetIsShowDecorInFreeMultiWindow(bool isShow)
 {
     isShowDecorInFreeMultiWindow_ = isShow;

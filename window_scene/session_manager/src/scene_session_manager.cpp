@@ -4555,29 +4555,91 @@ void SceneSessionManager::ClosePipWindowIfExist(WindowType type)
     if (type != WindowType::WINDOW_TYPE_PIP) {
         return;
     }
-    std::shared_lock<std::shared_mutex> lock(sceneSessionMapMutex_);
-    for (const auto& [_, session] : sceneSessionMap_) {
-        if (session && session->GetWindowType() == WindowType::WINDOW_TYPE_PIP) {
-            session->NotifyCloseExistPipWindow();
-            break;
-        }
-    }
+    // In multi-instance mode, we don't close all PiP windows automatically.
+    // Eviction is handled in CheckPiPPriority.
+    TLOGI(WmsLogTag::WMS_PIP, "Skip一刀切关闭 for PiP window");
 }
 
 bool SceneSessionManager::CheckPiPPriority(const PiPTemplateInfo& pipTemplateInfo, DisplayId displayId)
 {
-    std::shared_lock<std::shared_mutex> lock(sceneSessionMapMutex_);
-    for (const auto& [_, session] : sceneSessionMap_) {
-        if (session && session->GetWindowMode() == WindowMode::WINDOW_MODE_PIP &&
-            pipTemplateInfo.priority < session->GetPiPTemplateInfo().priority &&
-            session->IsSessionForeground()) {
-            if (startPiPFailedFunc_) {
-                startPiPFailedFunc_(displayId);
+    std::vector<PiPGroupConfig> groupConfigs = DEFAULT_PIP_MULTI_CONFIG;
+    if (!systemConfig_.pipMultiConfig_.empty()) {
+        try {
+            nlohmann::json root = nlohmann::json::parse(systemConfig_.pipMultiConfig_, nullptr, false);
+            if (!root.is_discarded() && root.contains("groups") && root["groups"].is_array()) {
+                std::vector<PiPGroupConfig> newConfigs;
+                for (auto& group : root["groups"]) {
+                    PiPGroupConfig groupConfig;
+                    groupConfig.groupId = group.value("groupId", 0u);
+                    groupConfig.maxCount = group.value("maxCount", 1u);
+                    if (group.contains("types") && group["types"].is_array()) {
+                        for (auto& type : group["types"]) {
+                            groupConfig.types.push_back(static_cast<PiPTemplateType>(type.get<uint32_t>()));
+                        }
+                    }
+                    newConfigs.push_back(groupConfig);
+                }
+                if (!newConfigs.empty()) {
+                    groupConfigs = newConfigs;
+                }
             }
-            TLOGE(WmsLogTag::WMS_PIP, "create pip window failed, reason: low priority.");
-            return false;
+        } catch (...) {
+            TLOGE(WmsLogTag::WMS_PIP, "json parse exception");
         }
     }
+
+    PiPGroupConfig targetGroup;
+    bool foundGroup = false;
+    for (auto& group : groupConfigs) {
+        if (std::find(group.types.begin(), group.types.end(),
+            static_cast<PiPTemplateType>(pipTemplateInfo.pipTemplateType)) != group.types.end()) {
+            targetGroup = group;
+            foundGroup = true;
+            break;
+        }
+    }
+    if (!foundGroup) {
+        TLOGE(WmsLogTag::WMS_PIP, "no group config for type %{public}u", pipTemplateInfo.pipTemplateType);
+        return true;
+    }
+
+    std::vector<sptr<SceneSession>> sameGroupSessions;
+    {
+        std::shared_lock<std::shared_mutex> lock(sceneSessionMapMutex_);
+        for (const auto& [_, session] : sceneSessionMap_) {
+            if (session && session->GetWindowMode() == WindowMode::WINDOW_MODE_PIP &&
+                session->IsSessionForeground()) {
+                PiPTemplateType type = static_cast<PiPTemplateType>(session->GetPiPTemplateInfo().pipTemplateType);
+                if (std::find(targetGroup.types.begin(), targetGroup.types.end(), type) != targetGroup.types.end()) {
+                    sameGroupSessions.push_back(session);
+                }
+            }
+        }
+    }
+
+    if (sameGroupSessions.size() < targetGroup.maxCount) {
+        return true;
+    }
+
+    // Sort by priority DESC, then by createTimestamp ASC (FIFO)
+    std::sort(sameGroupSessions.begin(), sameGroupSessions.end(), [](const sptr<SceneSession>& a, const sptr<SceneSession>& b) {
+        if (a->GetPiPTemplateInfo().priority != b->GetPiPTemplateInfo().priority) {
+            return a->GetPiPTemplateInfo().priority < b->GetPiPTemplateInfo().priority; // Lowest priority first
+        }
+        return a->createTimestamp_ < b->createTimestamp_; // Oldest first
+    });
+
+    auto victim = sameGroupSessions.front();
+    if (pipTemplateInfo.priority < victim->GetPiPTemplateInfo().priority) {
+        if (startPiPFailedFunc_) {
+            startPiPFailedFunc_(displayId);
+        }
+        TLOGE(WmsLogTag::WMS_PIP, "create pip window failed, reason: low priority.");
+        return false;
+    }
+
+    TLOGI(WmsLogTag::WMS_PIP, "evict pip window, persistentId: %{public}d", victim->GetPersistentId());
+    victim->NotifyCloseExistPipWindow();
     return true;
 }
 
@@ -12139,6 +12201,8 @@ void SceneSessionManager::ApplyFeatureConfig(const std::unordered_map<std::strin
         if (convertConfigMap_.empty()) {
             convertConfigMap_ = {
                 {"supportUIExtensionSubWindow", std::bind(&SystemSessionConfig::ConvertSupportUIExtensionSubWindow,
+                    &systemConfig_, std::placeholders::_1)},
+                {"pipMultiConfig", std::bind(&SystemSessionConfig::ConvertPipMultiConfig,
                     &systemConfig_, std::placeholders::_1)},
             };
         }

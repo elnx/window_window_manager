@@ -1691,6 +1691,7 @@ enum class PiPTemplateType : uint32_t {
     VIDEO_CALL = 1,
     VIDEO_MEETING = 2,
     VIDEO_LIVE = 3,
+    VIDEO_DRIVE = 4,
     END,
 };
 
@@ -1795,6 +1796,7 @@ struct PiPTemplateInfo : public Parcelable {
     std::vector<PiPControlEnableInfo> pipControlEnableInfoList;
     uint32_t defaultWindowSizeType{0};
     bool cornerAdsorptionEnabled{true};
+    int64_t createTimestamp{0};
 
     PiPTemplateInfo() {}
 
@@ -1830,6 +1832,9 @@ struct PiPTemplateInfo : public Parcelable {
             return false;
         }
         if (!parcel.WriteBool(cornerAdsorptionEnabled)) {
+            return false;
+        }
+        if (!parcel.WriteInt64(createTimestamp)) {
             return false;
         }
         return true;
@@ -1881,6 +1886,10 @@ struct PiPTemplateInfo : public Parcelable {
             return nullptr;
         }
         if (!parcel.ReadBool(pipTemplateInfo->cornerAdsorptionEnabled)) {
+            delete pipTemplateInfo;
+            return nullptr;
+        }
+        if (!parcel.ReadInt64(pipTemplateInfo->createTimestamp)) {
             delete pipTemplateInfo;
             return nullptr;
         }

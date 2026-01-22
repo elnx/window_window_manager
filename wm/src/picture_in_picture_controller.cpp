@@ -108,18 +108,13 @@ WMError PictureInPictureController::StartPictureInPicture(StartPipType startType
         return WMError::WM_ERROR_PIP_CREATE_FAILED;
     }
     curState_ = PiPWindowState::STATE_STARTING;
-    if (PictureInPictureManager::HasActiveController() && !PictureInPictureManager::IsActiveController(weakRef_)) {
+    if (PictureInPictureManager::HasActiveController()) {
         // if current controller is not the active one, but belongs to the same mainWindow, reserve pipWindow
-        if (PictureInPictureManager::IsAttachedToSameWindow(mainWindowId_)) {
-            window_ = PictureInPictureManager::GetCurrentWindow();
-            if (window_ == nullptr) {
-                TLOGE(WmsLogTag::WMS_PIP, "Reuse pipWindow failed");
-                curState_ = PiPWindowState::STATE_UNDEFINED;
-                return WMError::WM_ERROR_PIP_CREATE_FAILED;
-            }
+        window_ = PictureInPictureManager::GetGetCurrentWindowByMainWindowId(mainWindowId_);
+        if (window_ != nullptr) {
             TLOGI(WmsLogTag::WMS_PIP, "Reuse pipWindow: %{public}u as attached to the same mainWindow: %{public}u",
                 window_->GetWindowId(), mainWindowId_);
-            PictureInPictureManager::DoClose(false, false);
+            PictureInPictureManager::DoClose(window_->GetWindowId(), false, false);
             mainWindowXComponentController_ = IsTypeNodeEnabled() ? nullptr : pipOption_->GetXComponentController();
             UpdateWinRectByComponent();
             UpdateContentSize(windowRect_.width_, windowRect_.height_);
@@ -132,8 +127,6 @@ WMError PictureInPictureController::StartPictureInPicture(StartPipType startType
             }
             return err;
         }
-        // otherwise, stop the previous one
-        PictureInPictureManager::DoClose(true, true);
     }
 
     WMError errCode = StartPictureInPictureInner(startType);

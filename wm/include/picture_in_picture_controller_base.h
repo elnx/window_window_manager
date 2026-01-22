@@ -108,6 +108,7 @@ public:
     bool isWeb_ = false;
     void SetStateChangeReason(PiPStateChangeReason reason);
     PiPStateChangeReason GetStateChangeReason() const;
+    int64_t GetCreateTimestamp() const;
     WMError IsPiPActive(bool& status);
 
     // diffrent between normal and web
@@ -167,6 +168,7 @@ protected:
     int32_t handleId_ = -1;
     uint64_t surfaceId_ = 0;
     PiPStateChangeReason stateChangeReason_ = PiPStateChangeReason::OTHER;
+    int64_t createTimestamp_ = 0;
 
     // diffrent between normal and web
     virtual WMError CreatePictureInPictureWindow(StartPipType startType) = 0;

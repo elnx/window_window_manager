@@ -217,12 +217,24 @@ uint32_t PipOption::GetPipPriority(uint32_t pipTemplateType) const
         TLOGE(WmsLogTag::WMS_PIP, "param invalid, pipTemplateType is %{public}d", pipTemplateType);
         return PIP_LOW_PRIORITY;
     }
-    if (pipTemplateType == static_cast<uint32_t>(PiPTemplateType::VIDEO_PLAY) ||
-        pipTemplateType == static_cast<uint32_t>(PiPTemplateType::VIDEO_LIVE)) {
-        return PIP_LOW_PRIORITY;
+    if (pipTemplateType == static_cast<uint32_t>(PiPTemplateType::VIDEO_DRIVE)) {
+        return 2; // High
+    } else if (pipTemplateType == static_cast<uint32_t>(PiPTemplateType::VIDEO_CALL) ||
+        pipTemplateType == static_cast<uint32_t>(PiPTemplateType::VIDEO_MEETING)) {
+        return 1; // Medium
     } else {
-        return PIP_HIGH_PRIORITY;
+        return 0; // Low
     }
+}
+
+void PipOption::SetCreateTimestamp(int64_t createTimestamp)
+{
+    createTimestamp_ = createTimestamp;
+}
+
+int64_t PipOption::GetCreateTimestamp() const
+{
+    return createTimestamp_;
 }
 
 // LCOV_EXCL_START
@@ -235,6 +247,7 @@ void PipOption::GetPiPTemplateInfo(PiPTemplateInfo& pipTemplateInfo)
     pipTemplateInfo.pipControlStatusInfoList = pipControlStatusInfoList_;
     pipTemplateInfo.pipControlEnableInfoList = pipControlEnableInfoList_;
     pipTemplateInfo.cornerAdsorptionEnabled = cornerAdsorptionEnabled_;
+    pipTemplateInfo.createTimestamp = createTimestamp_;
 }
 // LCOV_EXCL_STOP
 } // namespace Rosen
