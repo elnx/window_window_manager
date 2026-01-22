@@ -2673,25 +2673,6 @@ HWTEST_F(SceneSessionManagerTest2, ConfigSystemUIStatusBar02, TestSize.Level1)
 }
 
 /**
- * @tc.name: ClosePipWindowIfExist
- * @tc.desc: ClosePipWindowIfExist
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest2, ClosePipWindowIfExist, TestSize.Level1)
-{
-    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(property, nullptr);
-    ssm_->ClosePipWindowIfExist(WindowType::WINDOW_TYPE_PIP);
-
-    SessionInfo info;
-    info.sessionState_ = { 1 };
-    Rect reqRect = { 0, 0, 10, 10 };
-    property->SetRequestRect(reqRect);
-    property->SetWindowMode(WindowMode::WINDOW_MODE_PIP);
-    ASSERT_EQ(false, ssm_->IsEnablePiPCreate(property));
-}
-
-/**
  * @tc.name: RecoverAndConnectSpecificSession
  * @tc.desc: RecoverAndConnectSpecificSession
  * @tc.type: FUNC

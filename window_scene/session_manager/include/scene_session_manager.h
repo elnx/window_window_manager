@@ -19,6 +19,7 @@
 #include <cstdint>
 #include <unordered_map>
 #include <mutex>
+#include <optional>
 #include <shared_mutex>
 
 #ifndef OHOS_BUILD_ENABLE_SECURITY_COMPONENT // pointer_envent.h
@@ -1238,7 +1239,20 @@ private:
     void GetOrientationFromResourceManager(AppExecFwk::AbilityInfo& abilityInfo);
     void UpdatePrivateStateAndNotifyForAllScreens();
 
-    void ClosePipWindowIfExist(WindowType type);
+    enum class PiPCreateCheckResult : uint8_t {
+        OK = 0,
+        DISABLED = 1,
+        FORBIDDEN = 2,
+    };
+    PiPCreateCheckResult CheckPiPCreate(const sptr<WindowSessionProperty>& property, const WindowType& type);
+    std::vector<PiPGroupConfig> ParsePipMultiConfig();
+    bool FindTargetGroup(const std::vector<PiPGroupConfig>& groupConfigs, const PiPTemplateInfo& pipTemplateInfo, PiPGroupConfig& targetGroup);
+    std::vector<sptr<SceneSession>> CollectSameGroupSessions(const PiPGroupConfig& targetGroup);
+    void SortSessionsByPriority(std::vector<sptr<SceneSession>>& sessions);
+    bool CheckAndEvictSessions(const PiPTemplateInfo& pipTemplateInfo, DisplayId displayId, const PiPGroupConfig& targetGroup, std::vector<sptr<SceneSession>>& sameGroupSessions);
+    bool GetPipGroupConfig(PiPTemplateType type, PiPGroupConfig& group) const;
+    std::vector<sptr<SceneSession>> GetForegroundPipSessionsInGroup(const PiPGroupConfig& group) const;
+    sptr<SceneSession> PickPipEvictionCandidate(std::vector<sptr<SceneSession>>& sessions) const;
     void NotifySessionAINavigationBarChange(int32_t persistentId);
     void ReportWindowProfileInfos();
     std::string FillWindowProfileInfo(const OHOS::sptr<OHOS::Rosen::SceneSession>& currSession, int32_t focusWindowId);
@@ -1512,6 +1526,8 @@ private:
     std::shared_mutex pipChgListenerMapMutex_;
     std::map<int32_t, sptr<IPipChangeListener>> pipChgListenerMap_;
     bool CheckPiPPriority(const PiPTemplateInfo& pipTemplateInfo, DisplayId displayId = 0);
+    bool GetPipGroupConfig(PiPTemplateType type, PiPGroupConfig& group) const;
+    std::vector<sptr<SceneSession>> GetForegroundPipSessionsInGroup(const PiPGroupConfig& group) const;
     std::string GetScreenName(int32_t persistentId);
     bool IsEnablePiPCreate(const sptr<WindowSessionProperty>& property);
     bool IsPiPForbidden(const sptr<WindowSessionProperty>& property, const WindowType& type);

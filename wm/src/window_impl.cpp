@@ -1434,6 +1434,8 @@ void WindowImpl::SetSystemConfig()
                 property_->SetLastWindowMode(windowSystemConfig_.defaultWindowMode_);
             }
         }
+        // Set pip multi config to PictureInPictureManager
+        PictureInPictureManager::SetMultiPipConfig(windowSystemConfig_.pipMultiConfig_);
     }
 }
 

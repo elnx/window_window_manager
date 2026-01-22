@@ -54,7 +54,8 @@ WMError WebPictureInPictureController::CreatePictureInPictureWindow(StartPipType
     }
     UpdateWinRectByComponent();
     auto windowOption = sptr<WindowOption>::MakeSptr();
-    windowOption->SetWindowName(PIP_WINDOW_NAME);
+    std::string uniqueWindowName = std::string(PIP_WINDOW_NAME) + "_" + std::to_string(createTimestamp_);
+    windowOption->SetWindowName(uniqueWindowName);
     windowOption->SetWindowType(WindowType::WINDOW_TYPE_PIP);
     windowOption->SetWindowMode(WindowMode::WINDOW_MODE_PIP);
     windowOption->SetWindowRect(windowRect_);
