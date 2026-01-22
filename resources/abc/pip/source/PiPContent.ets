@@ -63,6 +63,7 @@ struct PiPContent {
   private xComponent: typeNode.XComponent | null = null;
   xComponentId: string = 'pipContent';
   xComponentType: string = 'surface';
+  private windowId: number = 0;
 
   validateNode(node: typeNode.XComponent | null): boolean {
     if (node === null || node === undefined) {
@@ -78,7 +79,7 @@ struct PiPContent {
   }
 
   private registerUpdateNodeListener() {
-    pip.on('nodeUpdate', this.nodeUpdateListener);
+    pip.on(this.windowId, 'nodeUpdate', this.nodeUpdateListener);
   }
 
   private updatePipNodeType(newNode: typeNode.XComponent) {
@@ -92,7 +93,7 @@ struct PiPContent {
   }
 
   private registerStateChangeListener() {
-    pip.on('stateChange', this.stateChangeListener)
+    pip.on(this.windowId, 'stateChange', this.stateChangeListener)
   }
 
   private nodeUpdateListener = (newNode: typeNode.XComponent) => {
@@ -123,9 +124,10 @@ struct PiPContent {
 
   aboutToAppear(): void {
     try {
-      this.nodeController = pip.getCustomUIController();
+      this.windowId = this.getUIContext().getWindowId();
+      this.nodeController = pip.getCustomUIController(this.windowId);
       this.registerUpdateNodeListener();
-      this.xComponent = pip.getTypeNode();
+      this.xComponent = pip.getTypeNode(this.windowId);
       if (!this.validateNode(this.xComponent)) {
         return;
       }
@@ -135,7 +137,7 @@ struct PiPContent {
       }
       this.useNode = true;
       this.updatePipNodeType(this.xComponent);
-      pip.setTypeNodeEnabled();
+      pip.setTypeNodeEnabled(this.windowId);
       this.mXCNodeController = new XCNodeController(this.xComponent);
       console.info(TAG, 'use Node Controller');
       this.registerStateChangeListener();
@@ -146,8 +148,8 @@ struct PiPContent {
 
   aboutToDisappear(): void {
     try {
-      pip.off('stateChange', this.stateChangeListener);
-      pip.off('nodeUpdate', this.nodeUpdateListener);
+      pip.off(this.windowId, 'stateChange', this.stateChangeListener);
+      pip.off(this.windowId, 'nodeUpdate', this.nodeUpdateListener);
     } catch (err) {
       console.log(`aboutToDisappear failed`);
     }
@@ -177,7 +179,7 @@ struct PiPContent {
   buildXComponent() {
     XComponent({ id: this.xComponentId, type: this.xComponentType, controller: this.xComponentController })
       .onLoad(() => {
-        pip.initXComponentController(this.xComponentController);
+        pip.initXComponentController(this.windowId, this.xComponentController);
         console.debug(TAG, 'XComponent onLoad done');
       })
       .size({ width: '100%', height: '100%' })

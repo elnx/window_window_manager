@@ -38,11 +38,13 @@ public:
     static napi_value UnregisterCallback(napi_env env, napi_callback_info info);
     static napi_value SetTypeNodeEnabled(napi_env env, napi_callback_info info);
     static napi_value SetPipNodeType(napi_env env, napi_callback_info info);
-    bool IfCallbackRegistered(napi_env env, const std::string& type, napi_value jsListenerObject);
-    WmErrorCode RegisterListener(const std::string &type, const sptr<JsPiPWindowListener> &pipWindowListener);
-    WmErrorCode RegisterListenerWithType(napi_env env, const std::string& type, napi_value value);
-    WmErrorCode UnRegisterListener(const std::string &type, const sptr<JsPiPWindowListener> &pipWindowListener);
-    WmErrorCode UnRegisterListenerWithType(napi_env env, const std::string& type, napi_value value);
+    bool IfCallbackRegistered(napi_env env, uint32_t windowId, const std::string& type, napi_value jsListenerObject);
+    WmErrorCode RegisterListener(uint32_t windowId, const std::string& type,
+        const sptr<JsPiPWindowListener>& pipWindowListener);
+    WmErrorCode RegisterListenerWithType(napi_env env, uint32_t windowId, const std::string& type, napi_value value);
+    WmErrorCode UnRegisterListener(uint32_t windowId, const std::string& type,
+        const sptr<JsPiPWindowListener>& pipWindowListener);
+    WmErrorCode UnRegisterListenerWithType(napi_env env, uint32_t windowId, const std::string& type, napi_value value);
 private:
     enum class ListenerType : uint32_t {
         STATE_CHANGE_CB,
@@ -57,7 +59,7 @@ private:
     napi_value OnSetTypeNodeEnabled(napi_env env, napi_callback_info info);
     napi_value OnSetPipNodeType(napi_env env, napi_callback_info info);
     std::map<std::string, ListenerType> listenerCodeMap_;
-    std::unordered_map<std::string, std::set<sptr<JsPiPWindowListener>>> jsCbMap_;
+    std::unordered_map<uint32_t, std::unordered_map<std::string, std::set<sptr<JsPiPWindowListener>>>> jsCbMap_;
 };
 } // namespace Rosen
 } // namespace OHOS

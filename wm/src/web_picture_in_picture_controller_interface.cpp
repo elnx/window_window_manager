@@ -17,6 +17,7 @@
 
 #include "native_pip_window_listener.h"
 #include "window_manager_hilog.h"
+#include "picture_in_picture_manager.h"
 
 namespace OHOS {
 namespace Rosen {
@@ -47,16 +48,22 @@ namespace {
         PiPControlGroup::VIDEO_PLAY_PAUSE,
         PiPControlGroup::VIDEO_LIVE_MUTE_SWITCH,
     };
+    const std::set<PiPControlGroup> VIDEO_DRIVE_CONTROLS {};
     const std::map<PiPTemplateType, std::set<PiPControlGroup>> TEMPLATE_CONTROL_MAP {
         {PiPTemplateType::VIDEO_PLAY, VIDEO_PLAY_CONTROLS},
         {PiPTemplateType::VIDEO_CALL, VIDEO_CALL_CONTROLS},
         {PiPTemplateType::VIDEO_MEETING, VIDEO_MEETING_CONTROLS},
         {PiPTemplateType::VIDEO_LIVE, VIDEO_LIVE_CONTROLS},
+        {PiPTemplateType::VIDEO_DRIVE, VIDEO_DRIVE_CONTROLS},
     };
 }
 
 static int32_t checkControlsRules(uint32_t pipTemplateType, const std::vector<std::uint32_t>& controlGroups)
 {
+    if (!PictureInPictureManager::IsTemplateTypeSupported(static_cast<PiPTemplateType>(pipTemplateType))) {
+        TLOGE(WmsLogTag::WMS_PIP, "createPip param error, unsupported pipTemplateType: %{public}u", pipTemplateType);
+        return -1;
+    }
     auto iter = TEMPLATE_CONTROL_MAP.find(static_cast<PiPTemplateType>(pipTemplateType));
     if (iter == TEMPLATE_CONTROL_MAP.end()) {
         TLOGE(WmsLogTag::WMS_PIP, "createPip param error, pipTemplateType not exists");
