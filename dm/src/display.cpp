@@ -305,6 +305,7 @@ void Display::UpdateDisplayInfo() const
         eventHandler->PostTask(asyncTask, 0);
     } else {
         TLOGD(WmsLogTag::DMS, "update without env");
+        TLOGD(WmsLogTag::DMS, "update without env");
     }
 }
 
