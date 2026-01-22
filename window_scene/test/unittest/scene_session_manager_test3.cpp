@@ -1932,7 +1932,7 @@ HWTEST_F(SceneSessionManagerTest3, SchedulePcAppInPadLifecycleByPersistentId, Te
 {
     SessionInfo info;
     info.abilityName_ = "test1";
-    info.bundleName_ = "test2";
+    info.bundleName_ = "test21";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     sceneSession->GetSessionProperty()->SetIsPcAppInPad(true);
     sceneSession->GetSessionProperty()->SetIsPcAppInPad(true);
