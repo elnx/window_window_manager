@@ -1611,7 +1611,7 @@ WSError Session::Foreground(sptr<WindowSessionProperty> property, bool isFromCli
         SessionHelper::IsMainWindow(GetWindowType())) {
         TLOGE(WmsLogTag::WMS_LIFE, "Main window foreground error! state:%{public}u", state);
         std::ostringstream oss;
-        oss << "[Evenet]lifecycle to:" << static_cast<uint32_t>(SessionState::STATE_FOREGROUND)
+        oss << "[Event]lifecycle to:" << static_cast<uint32_t>(SessionState::STATE_FOREGROUND)
             << ", id:" << GetWindowId()
             << ", name:" << GetWindowName().c_str()
             << "[Msg]foreground from client error, when server closed.";
