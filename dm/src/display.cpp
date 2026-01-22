@@ -304,7 +304,7 @@ void Display::UpdateDisplayInfo() const
         std::shared_ptr<OHOS::AppExecFwk::EventHandler> eventHandler = GetMainEventHandler();
         eventHandler->PostTask(asyncTask, 0);
     } else {
-        TLOGD(WmsLogTag::DMS, "update without env");
+        TLOGI(WmsLogTag::DMS, "update without env");
     }
 }
 
