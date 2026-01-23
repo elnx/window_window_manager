@@ -366,6 +366,15 @@ WMError SubSession::NotifySetParentSession(int32_t oldParentWindowId, int32_t ne
     }, __func__);
 }
 
+int32_t SubSession::GetSubWindowZLevel() const
+{
+    int32_t zLevel = 0;
+    auto sessionProperty = GetSessionProperty();
+    zLevel = sessionProperty->GetSubWindowZLevel();
+    TLOGI(WmsLogTag::WMS_HIERARCHY, "zLevel: %{public}d", zLevel);
+    return zLevel;
+}
+
 void SubSession::HandleCrossMoveToSurfaceNode(WSRect& globalRect)
 {
     auto movedSurfaceNode = GetSurfaceNodeForMoveDrag();
@@ -396,9 +405,9 @@ void SubSession::HandleCrossMoveToSurfaceNode(WSRect& globalRect)
         }
         movedSurfaceNode->SetPositionZ(GetZOrder());
         movedSurfaceNode->SetIsCrossNode(true);
-        RSTransactionAdapter::FlushImplicitTransaction(movedSurfaceNode->GetRSUIContext());
+        RSTransactionAdapter::FlushImplicitTransaction(movedSurfaceNode);
         {
-            AutoRSTransaction trans(dragMoveMountedNode->GetRSUIContext());
+            AutoRSTransaction trans(dragMoveMountedNode);
             dragMoveMountedNode->AddCrossScreenChild(movedSurfaceNode, SUFFIX_INDEX, true);
         }
         cloneNodeCount_++;
@@ -465,9 +474,9 @@ void SubSession::AddSurfaceNodeToScreen(DisplayId draggingOrMovingParentDisplayI
         }
         currSurfacedNode->SetPositionZ(GetZOrder());
         currSurfacedNode->SetIsCrossNode(true);
-        RSTransactionAdapter::FlushImplicitTransaction(currSurfacedNode->GetRSUIContext());
+        RSTransactionAdapter::FlushImplicitTransaction(currSurfacedNode);
         {
-            AutoRSTransaction trans(dragMoveMountedNode->GetRSUIContext());
+            AutoRSTransaction trans(dragMoveMountedNode);
             dragMoveMountedNode->AddCrossScreenChild(currSurfacedNode, SUFFIX_INDEX, true);
         }
         cloneNodeCount_++;
