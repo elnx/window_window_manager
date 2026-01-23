@@ -13948,7 +13948,9 @@ void ScreenSessionManager::WaitSwitchUserAnimateFinish(int32_t newUserId, bool i
         return;
     }
     clientProxy->OnAnimationFinish();
-    SetUserDisplayNodePositionZ(newUserId, POSITION_Z_HIGH);
+    if (newUserId != oldUserId) {
+        SetUserDisplayNodePositionZ(newUserId, POSITION_Z_HIGH);
+    }
     RemoveUserDisplayNodeFromTree(currentUserId_);
     TLOGNFI(WmsLogTag::DMS, "success");
 }
