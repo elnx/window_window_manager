@@ -94,6 +94,7 @@ group("unittest") {
       "immersive:wm_immersive_test",
       "layout:wm_layout_test",
       "special_window:window_scene_session_impl_special_window_test",
+      "pattern:window_scene_session_impl_pattern_test",
       "ui_extension:wm_extension_window_impl_test",
       "ui_extension:wm_window_extension_session_impl_test",
       ":wm_input_transfer_station_new_test",
@@ -842,6 +843,7 @@ ohos_static_library("wm_unittest_common") {
     "layout:*",
     "rotation:*",
     "special_window:*",
+    "pattern:*",
     "ui_extension:*",
     "window_recover:*",
   ]
