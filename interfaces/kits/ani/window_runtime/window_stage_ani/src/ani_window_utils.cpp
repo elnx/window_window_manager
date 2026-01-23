@@ -211,7 +211,7 @@ ani_status AniWindowUtils::GetStdStringVector(ani_env* env, ani_object ary, std:
     }
     for (int32_t i = 0; i< static_cast<int32_t>(length); i++) {
         ani_ref stringRef;
-        ret = env->Object_CallMethodByName_Ref(ary, "$_get", "I:Lstd/core/Object;", &stringRef, ani_int(i));
+        ret = env->Object_CallMethodByName_Ref(ary, "$_get", "i:C{std.core.Object}", &stringRef, ani_int(i));
         if (ret != ANI_OK) {
             return ret;
         }
@@ -870,7 +870,7 @@ ani_object AniWindowUtils::CreateAniWindowLimits(ani_env* env, const WindowLimit
         return AniWindowUtils::CreateAniUndefined(env);
     }
     ani_enum pixelUnit;
-    ret = env->FindEnum("L@ohos/window/window/PixelUnit;", &pixelUnit);
+    ret = env->FindEnum("C{@ohos.window.window.PixelUnit}", &pixelUnit);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] fail to FindEnum");
         return AniWindowUtils::CreateAniUndefined(env);
@@ -902,7 +902,7 @@ ani_object AniWindowUtils::CreateAniAvoidArea(ani_env* env, const AvoidArea& avo
 {
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     ani_class aniClass;
-    ani_status ret = env->FindClass("L@ohos/window/window/AvoidAreaInternal;", &aniClass);
+    ani_status ret = env->FindClass("C{@ohos.window.window.AvoidAreaInternal}", &aniClass);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found");
         return AniWindowUtils::CreateAniUndefined(env);
@@ -1104,7 +1104,7 @@ ani_object AniWindowUtils::CreateAniSystemBarTintState(ani_env* env, DisplayId d
 {
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     ani_class aniClass;
-    if (env->FindClass("L@ohos/window/window/SystemBarTintStateInternal;", &aniClass) != ANI_OK) {
+    if (env->FindClass("C{@ohos.window.window.SystemBarTintStateInternal}", &aniClass) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found");
         return AniWindowUtils::CreateAniUndefined(env);
     }
@@ -1121,7 +1121,7 @@ ani_object AniWindowUtils::CreateAniSystemBarTintState(ani_env* env, DisplayId d
     CallAniMethodVoid(env, state, aniClass, "<set>displayId", nullptr, static_cast<ani_long>(displayId));
     ani_array_ref regionTintArray = nullptr;
     ani_class regionTintCls;
-    if (env->FindClass("L@ohos/window/window/SystemBarRegionTintInternal;", &regionTintCls) != ANI_OK) {
+    if (env->FindClass("C{@ohos.window.window.SystemBarRegionTintInternal}", &regionTintCls) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found");
         return AniWindowUtils::CreateAniUndefined(env);
     }
@@ -1142,7 +1142,7 @@ ani_object AniWindowUtils::CreateAniSystemBarTintState(ani_env* env, DisplayId d
 ani_object AniWindowUtils::CreateAniSystemBarRegionTint(ani_env* env, const SystemBarRegionTint& tint)
 {
     ani_class regionTintCls;
-    if (env->FindClass("L@ohos/window/window/SystemBarRegionTintInternal;", &regionTintCls) != ANI_OK) {
+    if (env->FindClass("C{@ohos.window.window.SystemBarRegionTintInternal}", &regionTintCls) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found");
         return AniWindowUtils::CreateAniUndefined(env);
     }
@@ -1183,7 +1183,7 @@ ani_object AniWindowUtils::CreateAniFrameMetrics(ani_env* env, const FrameMetric
 {
     TLOGI(WmsLogTag::WMS_ATTRIBUTE, "[ANI]");
     ani_class aniClass;
-    ani_status ret = env->FindClass("L@ohos/window/window/FrameMetricsInternal;", &aniClass);
+    ani_status ret = env->FindClass("C{@ohos.window.window.FrameMetricsInternal}", &aniClass);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] class not found");
         return AniWindowUtils::CreateAniUndefined(env);
@@ -1231,7 +1231,7 @@ ani_object AniWindowUtils::CreateAniRotationChangeInfo(ani_env* env, const Rotat
 {
     TLOGI(WmsLogTag::WMS_ROTATION, "[ANI]");
     ani_class aniClass;
-    ani_status ret = env->FindClass("L@ohos/window/window/RotationChangeInfoInternal;", &aniClass);
+    ani_status ret = env->FindClass("C{@ohos.window.window.RotationChangeInfoInternal}", &aniClass);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::WMS_ROTATION, "[ANI] class not found");
         return AniWindowUtils::CreateAniUndefined(env);
@@ -1249,7 +1249,7 @@ ani_object AniWindowUtils::CreateAniRotationChangeInfo(ani_env* env, const Rotat
         return AniWindowUtils::CreateAniUndefined(env);
     }
     ani_enum rotationChangeType;
-    ret = env->FindEnum("L@ohos/window/window/RotationChangeType;", &rotationChangeType);
+    ret = env->FindEnum("C{@ohos.window.window.RotationChangeType}", &rotationChangeType);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::WMS_ROTATION, "[ANI] failed to FindEnum");
         return AniWindowUtils::CreateAniUndefined(env);
@@ -1312,7 +1312,7 @@ ani_object AniWindowUtils::CreateAniKeyboardInfo(ani_env* env, const KeyboardPan
 {
     TLOGI(WmsLogTag::WMS_KEYBOARD, "[ANI]");
     ani_class aniClass;
-    ani_status ret = env->FindClass("L@ohos/window/window/KeyboardInfoInternal;", &aniClass);
+    ani_status ret = env->FindClass("C{@ohos.window.window.KeyboardInfoInternal}", &aniClass);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "[ANI] class not found");
         return AniWindowUtils::CreateAniUndefined(env);
@@ -1348,7 +1348,7 @@ ani_object AniWindowUtils::CreateAniAnimationConfig(ani_env* env, const Keyboard
 {
     TLOGI(WmsLogTag::WMS_KEYBOARD, "[ANI]");
     ani_class aniClass;
-    ani_status ret = env->FindClass("L@ohos/window/window/WindowAnimationConfigInternal;", &aniClass);
+    ani_status ret = env->FindClass("C{@ohos.window.window.WindowAnimationConfigInternal}", &aniClass);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "[ANI] class not found");
         return AniWindowUtils::CreateAniUndefined(env);
@@ -1422,7 +1422,7 @@ ani_object AniWindowUtils::CreateAniAnimationInfo(ani_env* env, const KeyboardAn
 {
     TLOGI(WmsLogTag::WMS_KEYBOARD, "[ANI]");
     ani_class aniClass;
-    ani_status ret = env->FindClass("L@ohos/window/window/KeyboardInfoInternal;", &aniClass);
+    ani_status ret = env->FindClass("C{@ohos.window.window.KeyboardInfoInternal}", &aniClass);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "[ANI] class not found");
         return AniWindowUtils::CreateAniUndefined(env);
@@ -1566,7 +1566,7 @@ ani_status AniWindowUtils::GetAniString(ani_env* env, const std::string& str, an
 
 ani_object AniWindowUtils::CreateAniRectObject(ani_env* env, const Rect& rect)
 {
-    return InitAniObjectByCreator(env, "L@ohos/window/window/RectInternal;", "iiii:",
+    return InitAniObjectByCreator(env, "C{@ohos.window.window.RectInternal}", "iiii:",
         ani_int(rect.posX_), ani_int(rect.posY_),
         ani_int(rect.width_), ani_int(rect.height_));
 }
@@ -1583,8 +1583,8 @@ ani_object AniWindowUtils::CreateWindowsProperties(ani_env* env, const WindowPro
     }
     ani_string aniWindowName;
     GetAniString(env, windowPropertyInfo.name, &aniWindowName);
-    ani_object aniWindowsProperties = InitAniObjectByCreator(env, "L@ohos/window/window/WindowPropertiesInternal;",
-        "L@ohos/window/window/Rect;L@ohos/window/window/Rect;ZZZZDDZZZZIIJLstd/core/String;:V",
+    ani_object aniWindowsProperties = InitAniObjectByCreator(env, "C{@ohos.window.window.WindowPropertiesInternal}",
+        "C{@ohos.window.window.Rect}C{@ohos.window.window.Rect}zzzzddzzzziilC{std.core.String}:",
         aniRect, aniDrawableRect, ani_boolean(windowPropertyInfo.isFullScreen),
         ani_boolean(windowPropertyInfo.isLayoutFullScreen), ani_boolean(windowPropertyInfo.isFocusable),
         ani_boolean(windowPropertyInfo.isTouchable), ani_float(windowPropertyInfo.brightness), ani_float(0),
@@ -1676,7 +1676,7 @@ ani_object AniWindowUtils::CreateAniPixelMapArray(ani_env* env,
     const std::vector<std::shared_ptr<Media::PixelMap>>& pixelMaps)
 {
     ani_class cls;
-    if (env->FindClass("L@ohos/multimedia/image/image/PixelMap;", &cls) != ANI_OK) {
+    if (env->FindClass("C{@ohos.multimedia.image.image.PixelMap}", &cls) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_LIFE, "[ANI] class not found");
         return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY);
     }
