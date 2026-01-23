@@ -83,7 +83,7 @@ std::array g_methods = {
         nullptr, reinterpret_cast<void *>(AniWindowStage::SetShowOnLockScreen)},
     ani_native_function {"setWindowModal", "lz:",
         reinterpret_cast<void *>(AniWindowStage::SetWindowModal)},
-    ani_native_function {"getMainWindowSync", "J:L@ohos/window/window/Window;",
+    ani_native_function {"getMainWindowSync", "l:C{@ohos.window.window.Window}",
         reinterpret_cast<void *>(WindowGetMainWindow)},
     ani_native_function {"createSubWindowSync", "lC{std.core.String}:C{@ohos.window.window.Window}",
         reinterpret_cast<void *>(CreateSubWindow)},
@@ -96,9 +96,9 @@ std::array g_methods = {
         reinterpret_cast<void *>(AniWindowStage::RegisterWindowCallback)},
     ani_native_function {"offSync", nullptr,
         reinterpret_cast<void *>(AniWindowStage::UnregisterWindowCallback)},
-    ani_native_function {"nativeTransferStatic", "Lstd/interop/ESValue;:Lstd/core/Object;",
+    ani_native_function {"nativeTransferStatic", "C{std.interop.ESValue}:C{std.core.Object}",
         reinterpret_cast<void *>(AniWindowStage::NativeTransferStatic)},
-    ani_native_function {"nativeTransferDynamic", "J:Lstd/interop/ESValue;",
+    ani_native_function {"nativeTransferDynamic", "l:C{std.interop.ESValue}",
         reinterpret_cast<void *>(AniWindowStage::NativeTransferDynamic)},
     ani_native_function {"setImageForRecentSync", "lX{C{std.core.Long}C{@ohos.multimedia.image.image.PixelMap}}i:",
         reinterpret_cast<void *>(AniWindowStage::SetImageForRecent)},
@@ -117,12 +117,12 @@ std::array g_methods = {
 };
 
 std::array g_functions = {
-    ani_native_function {"CreateWindowStage", "J:L@ohos/window/window/WindowStageInternal;",
+    ani_native_function {"CreateWindowStage", "l:C{@ohos.window.window.WindowStageInternal}",
         reinterpret_cast<void *>(WindowStageCreate)},
     ani_native_function {"getLastWindowSync", nullptr, reinterpret_cast<void *>(AniWindowManager::GetLastWindow)},
-    ani_native_function {"shiftAppWindowFocusSync", "JII:V",
+    ani_native_function {"shiftAppWindowFocusSync", "lii:",
         reinterpret_cast<void *>(AniWindowManager::ShiftAppWindowFocus)},
-    ani_native_function {"getAllMainWindowInfo", "J:Lescompat/Array;",
+    ani_native_function {"getAllMainWindowInfo", "l:C{escompat.Array}",
         reinterpret_cast<void *>(AniWindowManager::GetAllMainWindowInfo)},
     ani_native_function {"getMainWindowSnapshot",
         "JLescompat/Array;L@ohos/window/window/WindowSnapshotConfiguration;:Lescompat/Array;",
@@ -133,7 +133,7 @@ std::array g_functions = {
     ani_native_function {"findWindowSync",
         "JLstd/core/String;:L@ohos/window/window/Window;",
         reinterpret_cast<void *>(AniWindowManager::FindWindow)},
-    ani_native_function {"minimizeAllSync", "JJ:V", reinterpret_cast<void *>(AniWindowManager::MinimizeAll)},
+    ani_native_function {"minimizeAllSync", "ll:", reinterpret_cast<void *>(AniWindowManager::MinimizeAll)},
     ani_native_function {"destroyAniExtConfig", nullptr, reinterpret_cast<void *>(AniExtensionWindowConfig::Finalizer)},
 };
 
