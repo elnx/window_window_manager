@@ -200,6 +200,7 @@ private:
     static napi_value OpenKeyboardSyncTransaction(napi_env env, napi_callback_info info);
     static napi_value CloseKeyboardSyncTransaction(napi_env env, napi_callback_info info);
     static napi_value NotifyKeyboardAnimationCompleted(napi_env env, napi_callback_info info);
+    static napi_value NotifyKeyboardAnimationWillBegin(napi_env env, napi_callback_info info);
     static napi_value CallingWindowStateChange(napi_env env, napi_callback_info info);
     static napi_value SetScale(napi_env env, napi_callback_info info);
     static napi_value SetWindowLastSafeRect(napi_env env, napi_callback_info info);
@@ -578,7 +579,7 @@ private:
 
     bool HandleCloseKeyboardSyncTransactionKeyboardBaseInfo(napi_env env,
         napi_value argv[], int index, KeyboardBaseInfo& keyboardBaseInfo);
-    bool HandleCloseKeyboardSyncTransactionKeyboardAnimationRectConfig(napi_env env,
+    bool HandleKeyboardAnimationRectConfig(napi_env env,
         napi_value argv[], int index, KeyboardAnimationRectConfig& keyboardAnimationRectConfig);
     bool HandleCallingWindowInfoData(napi_env env,
         napi_value argv[], int index, CallingWindowInfoData& callingWindowInfoData);
