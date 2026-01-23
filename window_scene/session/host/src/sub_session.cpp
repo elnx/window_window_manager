@@ -396,9 +396,9 @@ void SubSession::HandleCrossMoveToSurfaceNode(WSRect& globalRect)
         }
         movedSurfaceNode->SetPositionZ(GetZOrder());
         movedSurfaceNode->SetIsCrossNode(true);
-        RSTransactionAdapter::FlushImplicitTransaction(movedSurfaceNode->GetRSUIContext());
+        RSTransactionAdapter::FlushImplicitTransaction(movedSurfaceNode);
         {
-            AutoRSTransaction trans(dragMoveMountedNode->GetRSUIContext());
+            AutoRSTransaction trans(dragMoveMountedNode);
             dragMoveMountedNode->AddCrossScreenChild(movedSurfaceNode, SUFFIX_INDEX, true);
         }
         cloneNodeCount_++;
@@ -465,9 +465,9 @@ void SubSession::AddSurfaceNodeToScreen(DisplayId draggingOrMovingParentDisplayI
         }
         currSurfacedNode->SetPositionZ(GetZOrder());
         currSurfacedNode->SetIsCrossNode(true);
-        RSTransactionAdapter::FlushImplicitTransaction(currSurfacedNode->GetRSUIContext());
+        RSTransactionAdapter::FlushImplicitTransaction(currSurfacedNode);
         {
-            AutoRSTransaction trans(dragMoveMountedNode->GetRSUIContext());
+            AutoRSTransaction trans(dragMoveMountedNode);
             dragMoveMountedNode->AddCrossScreenChild(currSurfacedNode, SUFFIX_INDEX, true);
         }
         cloneNodeCount_++;
