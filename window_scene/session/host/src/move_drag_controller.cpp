@@ -887,6 +887,13 @@ void MoveDragController::SetMoveInputBarStartDisplayId(DisplayId displayId)
     moveInputBarStartDisplayId_ = displayId;
 }
 
+bool MoveDragController::IsWindowCrossScreenOnDragEnd() const
+{
+    return moveDragStartDisplayId_ != DISPLAY_ID_INVALID &&
+           moveDragEndDisplayId_ != DISPLAY_ID_INVALID &&
+           moveDragEndDisplayId_ != moveDragStartDisplayId_;
+}
+
 void MoveDragController::SetCurrentScreenProperty(DisplayId targetDisplayId)
 {
     sptr<ScreenSession> currentScreenSession =
