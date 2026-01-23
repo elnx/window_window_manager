@@ -29,26 +29,16 @@ public:
     static void TearDownTestCase();
     void SetUp() override;
     void TearDown() override;
-
-private:
-    int32_t userId_ = 100;
-    sptr<WindowAdapter> instance_ = nullptr;
 };
 
 void WindowManagerPatternTest::SetUpTestCase() {}
 
 void WindowManagerPatternTest::TearDownTestCase() {}
 
-void WindowManagerPatternTest::SetUp()
-{
-    instance_ = &WindowAdapter::GetInstance(userId_);
-}
+void WindowManagerPatternTest::SetUp() {}
 
-void WindowManagerPatternTest::TearDown()
-{
-    instance_ = nullptr;
-    WindowAdapter::windowAdapterMap_.clear();
-}
+void WindowManagerPatternTest::TearDown() {}
+
 
 namespace {
 
