@@ -14,10 +14,10 @@
 import("//build/test.gni")
 import("//foundation/window/window_manager/windowmanager_aafwk.gni")
 import("../wm_test_external_deps.gni")
- 	 
+
 module_out_path = "window_manager/window_manager/wm/wm_pattern"
 wm_unittest_common = "../:wm_unittest_common"
- 	 
+
 ohos_unittest("window_manager_pattern_test") {
   module_out_path = module_out_path
   sources = [ "window_manager_pattern_test.cpp" ]
