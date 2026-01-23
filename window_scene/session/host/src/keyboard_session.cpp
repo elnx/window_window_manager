@@ -971,6 +971,10 @@ bool KeyboardSession::IsNeedRaiseSubWindow(const sptr<SceneSession>& callingSess
 
 void KeyboardSession::HandleCrossScreenChild(bool isMoveOrDrag)
 {
+    RETURN_IF_PARAM_IS_NULL(keyboardPanelSession_);
+    auto keyboardPanelSurfaceNode = keyboardPanelSession_->GetSurfaceNode();
+    RETURN_IF_PARAM_IS_NULL(keyboardPanelSurfaceNode);
+    auto shadowSurfaceNodeWrapper = keyboardPanelSession_->GetShadowSurfaceNodeWrapper();
     RETURN_IF_PARAM_IS_NULL(moveDragController_);
     auto displayIds = isMoveOrDrag ?
         moveDragController_->GetNewAddedDisplayIdsDuringMoveDrag() :
@@ -988,9 +992,6 @@ void KeyboardSession::HandleCrossScreenChild(bool isMoveOrDrag)
             TLOGI(WmsLogTag::WMS_KEYBOARD, "virtual screen, no need to add cross parent child");
             continue;
         }
-        RETURN_IF_PARAM_IS_NULL(keyboardPanelSession_);
-        auto keyboardPanelSurfaceNode = keyboardPanelSession_->GetSurfaceNode();
-        RETURN_IF_PARAM_IS_NULL(keyboardPanelSurfaceNode);
         auto dragMoveMountedNode = GetWindowDragMoveMountedNode(displayId, this->GetZOrder());
         if (dragMoveMountedNode == nullptr) {
             TLOGE(WmsLogTag::WMS_KEYBOARD, "dragMoveMountedNode is null");
@@ -998,12 +999,12 @@ void KeyboardSession::HandleCrossScreenChild(bool isMoveOrDrag)
         }
         if (isMoveOrDrag) {
             {
-                AutoRSTransaction trans(keyboardPanelSurfaceNode->GetRSUIContext());
-                keyboardPanelSurfaceNode->SetPositionZ(MOVE_DRAG_POSITION_Z);
-                keyboardPanelSurfaceNode->SetIsCrossNode(true);
+                AutoRSTransaction trans(shadowSurfaceNodeWrapper);
+                shadowSurfaceNodeWrapper->SetPositionZ(MOVE_DRAG_POSITION_Z);
+                shadowSurfaceNodeWrapper->SetIsCrossNode(true);
             }
             {
-                AutoRSTransaction trans(dragMoveMountedNode->GetRSUIContext());
+                AutoRSTransaction trans(dragMoveMountedNode);
                 dragMoveMountedNode->AddCrossScreenChild(keyboardPanelSurfaceNode, INSERT_TO_THE_END, true);
             }
             TLOGI(WmsLogTag::WMS_KEYBOARD, "Add window: %{public}d to display: %{public}" PRIu64,
@@ -1062,17 +1063,17 @@ void KeyboardSession::SetSurfaceBounds(const WSRect& rect, bool isGlobal, bool n
         GetPersistentId(), rect.posX_, rect.posY_, rect.width_, rect.height_, GetSizeChangeReason());
     TLOGD(WmsLogTag::WMS_KEYBOARD, "id: %{public}d, rect: %{public}s isGlobal: %{public}d needFlush: %{public}d",
         GetPersistentId(), rect.ToString().c_str(), isGlobal, needFlush);
+    if (keyboardPanelSession_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "keyboard panel session is null");
+        return;
+    }
+    auto surfaceNode = keyboardPanelSession_->GetSurfaceNode();
+    if (surfaceNode == nullptr) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "keyboard panel surfacenode is null");
+        return;
+    }
     {
-        AutoRSTransaction trans(GetRSUIContext(), needFlush);
-        if (keyboardPanelSession_ == nullptr) {
-            TLOGE(WmsLogTag::WMS_KEYBOARD, "keyboard panel session is null");
-            return;
-        }
-        auto surfaceNode = keyboardPanelSession_->GetSurfaceNode();
-        if (surfaceNode == nullptr) {
-            TLOGE(WmsLogTag::WMS_KEYBOARD, "keyboard panel surfacenode is null");
-            return;
-        }
+        AutoRSTransaction trans(surfaceNode, needFlush);
         surfaceNode->SetGlobalPositionEnabled(isGlobal);
         surfaceNode->SetBounds(rect.posX_, rect.posY_, rect.width_, rect.height_);
         surfaceNode->SetFrame(rect.posX_, rect.posY_, rect.width_, rect.height_);
