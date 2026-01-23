@@ -178,6 +178,10 @@ constexpr int32_t FLUSH_WINDOW_INFO_DELAY_INTERVAL = 2000;
 constexpr int32_t FLUSH_WINDOW_INFO_START_DELAY_INTERVAL = 1000;
 const std::string FLUSH_WINDOW_INFO_TASK_NAME = "DelayedFlushWindowInfoToMMITask";
 
+const std::vector<std::tuple<std::string, std::string>> scbSubWindowBlackList = {
+    std::make_tuple("com.huawei.hmos.trustedring", "TRSExtension")
+};
+
 const std::map<std::string, OHOS::AppExecFwk::DisplayOrientation> STRING_TO_DISPLAY_ORIENTATION_MAP = {
     {"unspecified",                         OHOS::AppExecFwk::DisplayOrientation::UNSPECIFIED},
     {"landscape",                           OHOS::AppExecFwk::DisplayOrientation::LANDSCAPE},
@@ -4352,7 +4356,13 @@ WSError SceneSessionManager::CreateAndConnectSpecificSession(const sptr<ISession
         property->SetSubWindowLevel(parentProperty->GetSubWindowLevel() + 1);
         if (parentSession->GetSessionInfo().isSystem_ && property->GetIsUIExtFirstSubWindow() &&
             systemConfig_.supportUIExtensionSubWindow_) {
-            property->SetWindowType(WindowType::WINDOW_TYPE_SCB_SUB_WINDOW);
+            AAFwk::UIExtensionSessionInfo info;
+            AAFwk::AbilityManagerClient::GetInstance()->GetUIExtensionSessionInfo(token, info);
+            auto bundleInfoTuple = std::make_tuple(info.elementName().GetBundleName(), info.elementName().GetAbilityName());
+            if (std::find(scbSubWindowBlackList.begin(), scbSubWindowBlackList.end(), bundleInfoTuple) ==
+                scbSubWindowBlackList.end()) {
+                property->SetWindowType(WindowType::WINDOW_TYPE_SCB_SUB_WINDOW);
+            }
         }
     }
     auto initClientDisplayId = UpdateSpecificSessionClientDisplayId(property);
