@@ -38,7 +38,6 @@ group("unittest") {
     "rotation:wm_window_extension_session_impl_rotation_test",
     "rotation:wm_window_session_impl_rotation_test",
     "window_recover:wm_window_recover_manager_test",
-    "wm_pattern:window_manager_pattern_test",
   ]
   if (window_manager_use_sceneboard) {
     deps += [
@@ -98,6 +97,7 @@ group("unittest") {
       "ui_extension:wm_extension_window_impl_test",
       "ui_extension:wm_window_extension_session_impl_test",
       ":wm_input_transfer_station_new_test",
+      "wm_pattern:window_manager_pattern_test",
     ]
   }
 }
