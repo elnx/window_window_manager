@@ -3055,6 +3055,10 @@ MainThreadScheduler::MainThreadScheduler(napi_env env)
 {
     GetMainEventHandler();
     envChecker_ = std::make_shared<int>(0);
+    auto nativeEngine = reinterpret_cast<NativeEngine*>(env);
+    if (!nativeEngine->isMainThread()) {
+        TLOGE(WmsLogTag::DEFAULT, "only support main thread env");
+    }
 }
 
 inline void MainThreadScheduler::GetMainEventHandler()
