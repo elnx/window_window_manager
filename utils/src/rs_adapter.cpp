@@ -211,12 +211,6 @@ AutoRSTransaction::AutoRSTransaction(const std::shared_ptr<RSUIContext>& rsUICon
     }
 }
 
-AutoRSTransaction::AutoRSTransaction(const std::shared_ptr<RSNode>& rsNode, bool enable) :
-    AutoRSTransaction(rsNode ? rsNode->GetRSUIContext() : nullptr, enable)
-{
-    TLOGD(WmsLogTag::WMS_SCB, "%{public}s", RSAdapterUtil::RSNodeToStr(rsNode).c_str());
-}
-
 AutoRSTransaction::AutoRSTransaction(const std::shared_ptr<RSTransactionAdapter>& rsTransAdapter, bool enable)
 {
     if (rsTransAdapter != nullptr && enable) {
