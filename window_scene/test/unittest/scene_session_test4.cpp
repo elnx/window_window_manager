@@ -268,20 +268,20 @@ HWTEST_F(SceneSessionTest4, SetSkipDraw, TestSize.Level1)
     std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Create(config);
     session->SetSurfaceNode(surfaceNode);
     session->SetLeashWinSurfaceNode(surfaceNode);
-    EXPECT_TRUE(session->GetShadowSurfaceNode());
-    EXPECT_TRUE(session->GetLeashWinShadowSurfaceNode());
+    EXPECT_TRUE(session->GetShadowSurfaceNodeWrapper());
+    EXPECT_TRUE(session->GetLeashWinShadowSurfaceNodeWrapper());
     session->SetSkipDraw(true);
-    EXPECT_TRUE(session->GetShadowSurfaceNode()->GetSkipDraw());
+    EXPECT_TRUE(session->GetShadowSurfaceNodeWrapper()->GetSkipDraw());
     session->SetSkipDraw(false);
-    EXPECT_FALSE(session->GetShadowSurfaceNode()->GetSkipDraw());
+    EXPECT_FALSE(session->GetShadowSurfaceNodeWrapper()->GetSkipDraw());
 
     session->SetLeashWinSurfaceNode(nullptr);
     session->SetSkipDraw(true);
-    EXPECT_FALSE(session->GetLeashWinShadowSurfaceNode());
+    EXPECT_FALSE(session->GetLeashWinShadowSurfaceNodeWrapper());
 
     session->SetSurfaceNode(nullptr);
     session->SetSkipDraw(true);
-    EXPECT_FALSE(session->GetShadowSurfaceNode());
+    EXPECT_FALSE(session->GetShadowSurfaceNodeWrapper());
 }
 
 /**
@@ -337,14 +337,14 @@ HWTEST_F(SceneSessionTest4, RequestSessionBack, TestSize.Level1)
     };
     session->backPressedFunc_ = func;
     session->SetLeashWinSurfaceNode(nullptr);
-    EXPECT_EQ(nullptr, session->GetLeashWinShadowSurfaceNode());
+    EXPECT_EQ(nullptr, session->GetLeashWinShadowSurfaceNodeWrapper());
     EXPECT_EQ(WSError::WS_OK, session->RequestSessionBack(true));
 
     struct RSSurfaceNodeConfig config;
     std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Create(config);
     EXPECT_NE(nullptr, surfaceNode);
     session->SetLeashWinSurfaceNode(surfaceNode);
-    EXPECT_NE(nullptr, session->GetLeashWinShadowSurfaceNode());
+    EXPECT_NE(nullptr, session->GetLeashWinShadowSurfaceNodeWrapper());
     EXPECT_EQ(WSError::WS_OK, session->RequestSessionBack(true));
 }
 
