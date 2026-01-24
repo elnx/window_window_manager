@@ -14388,6 +14388,15 @@ void ScreenSessionManager::DoAodExitAndSetPowerAllOff()
 #endif
 }
 
+void ScreenSessionManager::SetScreenPowerWhenFoldOrExpand(ScreenId screenId, ScreenPowerStatus status)
+{
+    if (ScreenStateMachine::GetInstance().GetTransitionState() == ScreenTransitionState::WAIT_SCREEN_CTRL_RSP) {
+        DoAodExitAndSetPower(screenId, status);
+    } else {
+        SetRSScreenPowerStatusExt(screenId, status);
+    }
+}
+
 void ScreenSessionManager::SetOptionConfig(ScreenId screenId, VirtualScreenOption option)
 {
     auto screenSession = GetScreenSession(screenId);

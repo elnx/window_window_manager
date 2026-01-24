@@ -581,6 +581,7 @@ public:
     void SetPowerStateForAod(ScreenPowerState state) override;
     void DoAodExitAndSetPower(ScreenId screenId, ScreenPowerStatus status);
     void DoAodExitAndSetPowerAllOff();
+    void SetScreenPowerWhenFoldOrExpand(ScreenId screenId, ScreenPowerStatus status);
     DMError GetRoundedCorner(DisplayId displayId, int& radius) override;
     std::shared_ptr<TaskScheduler> GetScreenPowerTaskScheduler();
     bool HasSameScreenCastInfo(ScreenId screenId, ScreenId castScreenId, ScreenCombination screenCombination);
