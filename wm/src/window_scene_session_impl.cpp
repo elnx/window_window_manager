@@ -2229,6 +2229,26 @@ WMError WindowSceneSessionImpl::DestroyInner(bool needNotifyServer)
     return ret;
 }
 
+WMError WindowSceneSessionImpl::SyncSubDestroyAndDisconnectSpecificSession(int32_t persistentId)
+{
+    const int32_t THRESHOLD = 200;
+    isNotifyDestroyAndEraseSession_ = true;
+    WMError ret = WMError::WM_OK;
+    ret = SingletonContainer::Get<WindowAdapter>().DestroyAndDisconnectSpecificSession(persistentId);
+    if (ret != WMError::WM_OK) {
+        return ret;
+    }
+    auto task = [this, persistentId] {
+        TLOGI(WmsLogTag::WMS_LIFE, "Destroy window persistentId:%{public}d isNotifyDestroyAndEraseSession_:%{public}d",
+            persistentId, isNotifyDestroyAndEraseSession_);
+            if (isNotifyDestroyAndEraseSession_) {
+                NotifyDestroyAndEraseSession();
+            }
+        };
+    handler_->PostTask(std::move(task), __func__, THRESHOLD, AppExecFwk::EventQueue::Priority::IMMEDIATE);
+    return ret;
+}
+
 WMError WindowSceneSessionImpl::SyncDestroyAndDisconnectSpecificSession(int32_t persistentId)
 {
     WMError ret = WMError::WM_OK;
