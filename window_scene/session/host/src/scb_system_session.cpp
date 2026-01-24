@@ -55,6 +55,7 @@ SCBSystemSession::SCBSystemSession(const SessionInfo& info, const sptr<SpecificS
         surfaceNode_ = Rosen::RSSurfaceNode::Create(config, Rosen::RSSurfaceNodeType::APP_WINDOW_NODE);
         shadowSurfaceNode_ = RSAdapterUtil::IsClientMultiInstanceEnabled() && surfaceNode_ ?
             surfaceNode_->CreateShadowSurfaceNode() : nullptr;
+        shadowSurfaceNodeWrapper_ = std::make_shared<RSShadowSurfaceNodeWrapper>(surfaceNode_, shadowSurfaceNode_);
         RSAdapterUtil::SetRSUIContext(surfaceNode_, GetRSUIContext(), true);
         TLOGD(WmsLogTag::WMS_SCB, "Create RSSurfaceNode: %{public}s, name: %{public}s",
               RSAdapterUtil::RSNodeToStr(surfaceNode_).c_str(), name.c_str());

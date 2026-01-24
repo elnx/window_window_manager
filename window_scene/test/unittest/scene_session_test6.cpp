@@ -1426,14 +1426,14 @@ HWTEST_F(SceneSessionTest6, SetSecurityLayerWhenEnterForeground, TestSize.Level1
     info.abilityName_ = "SetSecurityLayerWhenEnterForeground";
     info.bundleName_ = "SetSecurityLayerWhenEnterForeground";
     sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_EQ(nullptr, session->GetLeashWinShadowSurfaceNode());
+    EXPECT_EQ(nullptr, session->GetLeashWinShadowSurfaceNodeWrapper());
     session->SetSecurityLayerWhenEnterForeground();
 
     struct RSSurfaceNodeConfig config;
     std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Create(config);
     EXPECT_NE(nullptr, surfaceNode);
     session->SetLeashWinSurfaceNode(surfaceNode);
-    EXPECT_NE(nullptr, session->GetLeashWinShadowSurfaceNode());
+    EXPECT_NE(nullptr, session->GetLeashWinShadowSurfaceNodeWrapper());
     session->SetSecurityLayerWhenEnterForeground();
 }
 
@@ -1630,13 +1630,13 @@ HWTEST_F(SceneSessionTest6, DisableUIFirstIfNeed, TestSize.Level1)
     info.bundleName_ = "DisableUIFirstIfNeed";
     sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_EQ(false, session->isUIFirstEnabled_);
-    EXPECT_EQ(nullptr, session->GetLeashWinShadowSurfaceNode());
+    EXPECT_EQ(nullptr, session->GetLeashWinShadowSurfaceNodeWrapper());
     session->DisableUIFirstIfNeed();
     EXPECT_EQ(false, session->isUIFirstEnabled_);
 
     session->isUIFirstEnabled_ = true;
     EXPECT_EQ(true, session->isUIFirstEnabled_);
-    EXPECT_EQ(nullptr, session->GetLeashWinShadowSurfaceNode());
+    EXPECT_EQ(nullptr, session->GetLeashWinShadowSurfaceNodeWrapper());
     session->DisableUIFirstIfNeed();
     EXPECT_EQ(true, session->isUIFirstEnabled_);
 
@@ -1646,7 +1646,7 @@ HWTEST_F(SceneSessionTest6, DisableUIFirstIfNeed, TestSize.Level1)
     std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Create(config);
     EXPECT_NE(nullptr, surfaceNode);
     session->SetLeashWinSurfaceNode(surfaceNode);
-    EXPECT_NE(nullptr, session->GetLeashWinShadowSurfaceNode());
+    EXPECT_NE(nullptr, session->GetLeashWinShadowSurfaceNodeWrapper());
     session->DisableUIFirstIfNeed();
     EXPECT_EQ(false, session->isUIFirstEnabled_);
 }
