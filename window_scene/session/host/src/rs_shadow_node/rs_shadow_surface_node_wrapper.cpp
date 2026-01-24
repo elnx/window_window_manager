@@ -1,0 +1,202 @@
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+#include "rs_shadow_surface_node_wrapper.h"
+
+#include "rs_adapter.h"
+
+#define RETURN_IF_NULL(param, ...)                                   \
+    do {                                                             \
+        if (!(param)) {                                              \
+            TLOGE(WmsLogTag::DEFAULT, "%{public}s is null", #param); \
+            return __VA_ARGS__;                                      \
+        }                                                            \
+    } while (0)
+
+namespace OHOS {
+namespace Rosen {
+
+RSShadowSurfaceNodeWrapper::RSShadowSurfaceNodeWrapper(std::shared_ptr<RSSurfaceNode> surfaceNode)
+    : surfaceNode_(surfaceNode)
+{
+    // Shadow node dependends on RS client multi-instance solution
+    if (surfaceNode_ != nullptr && RSAdapterUtil::IsClientMultiInstanceEnabled()) {
+        shadowSurfaceNode_ = surfaceNode_->CreateShadowSurfaceNode();
+    }
+}
+
+std::shared_ptr<RSUIContext> RSShadowSurfaceNodeWrapper::GetRSUIContext() const
+{
+    RETURN_IF_RS_CLIENT_MULTI_INSTANCE_DISABLED(nullptr);
+    return shadowSurfaceNode_ != nullptr ? shadowSurfaceNode_->GetRSUIContext() : nullptr;
+}
+
+std::shared_ptr<RSSurfaceNode> RSShadowSurfaceNodeWrapper::GetTargetSurfaceNode() const
+{
+    RETURN_IF_RS_CLIENT_MULTI_INSTANCE_DISABLED(surfaceNode_);
+    return shadowSurfaceNode_;
+}
+
+void RSShadowSurfaceNodeWrapper::SetColorSpace(GraphicColorGamut colorSpace)
+{
+    auto node = GetTargetSurfaceNode();
+    RETURN_IF_NULL(node);
+    node->SetColorSpace(colorSpace);
+}
+
+void RSShadowSurfaceNodeWrapper::SetSecurityLayer(bool isSecurityLayer)
+{
+    auto node = GetTargetSurfaceNode();
+    RETURN_IF_NULL(node);
+    node->SetSecurityLayer(isSecurityLayer);
+}
+
+void RSShadowSurfaceNodeWrapper::SetSkipDraw(bool skip)
+{
+    auto node = GetTargetSurfaceNode();
+    RETURN_IF_NULL(node);
+    node->SetSkipDraw(skip);
+}
+
+void RSShadowSurfaceNodeWrapper::SetSkipLayer(bool isSkipLayer)
+{
+    auto node = GetTargetSurfaceNode();
+    RETURN_IF_NULL(node);
+    node->SetSkipLayer(isSkipLayer);
+}
+
+void RSShadowSurfaceNodeWrapper::SetForceUIFirst(bool forceUIFirst)
+{
+    auto node = GetTargetSurfaceNode();
+    RETURN_IF_NULL(node);
+    node->SetForceUIFirst(forceUIFirst);
+}
+
+void RSShadowSurfaceNodeWrapper::SetWatermarkEnabled(const std::string& name, bool isEnabled)
+{
+    auto node = GetTargetSurfaceNode();
+    RETURN_IF_NULL(node);
+    node->SetWatermarkEnabled(name, isEnabled);
+}
+
+void RSShadowSurfaceNodeWrapper::SetBounds(float posX, float posY, float width, float height)
+{
+    if (RSAdapterUtil::IsClientMultiInstanceEnabled()) {
+        InitBoundsModifier();
+        RETURN_IF_NULL(boundsModifier_);
+        boundsModifier_->SetBounds({ posX, posY, width, height });
+    } else {
+        RETURN_IF_NULL(surfaceNode_);
+        surfaceNode_->SetBounds(posX, posY, width, height);
+    }
+}
+
+void RSShadowSurfaceNodeWrapper::SetFrame(float posX, float posY, float width, float height)
+{
+    if (RSAdapterUtil::IsClientMultiInstanceEnabled()) {
+        InitFrameModifier();
+        RETURN_IF_NULL(frameModifier_);
+        frameModifier_->SetFrame({ posX, posY, width, height });
+    } else {
+        RETURN_IF_NULL(surfaceNode_);
+        surfaceNode_->SetFrame(posX, posY, width, height);
+    }
+}
+
+void RSShadowSurfaceNodeWrapper::SyncAllProperty(bool needCommit)
+{
+    RETURN_IF_RS_CLIENT_MULTI_INSTANCE_DISABLED();
+    AutoRSTransaction trans(shadowSurfaceNode_, needCommit);
+    SyncGlobalPositionEnabled();
+    SyncBounds();
+    SyncFrame();
+}
+
+void RSShadowSurfaceNodeWrapper::SyncGlobalPositionEnabled(bool needCommit)
+{
+    SyncProperty(
+        shadowSurfaceNode_,
+        needCommit,
+        [surfaceNode_] { return surfaceNode_->GetGlobalPositionEnabled(); },
+        [shadowSurfaceNode_](bool val) { shadowSurfaceNode_->SetGlobalPositionEnabled(val); });
+}
+
+void RSShadowSurfaceNodeWrapper::SyncBounds(bool needCommit)
+{
+    SyncProperty(
+        boundsModifier_.get(),
+        needCommit,
+        [surfaceNode_] { return surfaceNode_->GetStagingProperties().GetBounds(); },
+        [boundsModifier_](const Vector4f& val) { boundsModifier_->SetBounds(val); });
+}
+
+void RSShadowSurfaceNodeWrapper::SyncFrame(bool needCommit)
+{
+    SyncProperty(
+        frameModifier_.get(),
+        needCommit,
+        [surfaceNode_] { return surfaceNode_->GetStagingProperties().GetFrame(); },
+        [frameModifier_](const Vector4f& val) { frameModifier_->SetFrame(val); });
+}
+
+template <typename T, typename Getter, typename Setter>
+void RSShadowSurfaceNodeWrapper::SyncProperty(T* target, bool needCommit, Getter getter, Setter setter)
+{
+    RETURN_IF_RS_CLIENT_MULTI_INSTANCE_DISABLED();
+    RETURN_IF_NULL(surfaceNode_);
+    RETURN_IF_NULL(target);
+
+    auto value = getter();
+    AutoRSTransaction trans(shadowSurfaceNode_, needCommit);
+    setter(value);
+}
+
+template <typename ModifierImplType>
+void RSShadowSurfaceNodeWrapper::InitModifierWithAnimatableProperty(std::shared_ptr<ModifierImplType>& modifierImpl,
+                                                                    ModifierNG::RSModifierType modifierType,
+                                                                    ModifierNG::RSPropertyType propertyType)
+{
+    RETURN_IF_RS_CLIENT_MULTI_INSTANCE_DISABLED();
+    if (modifierImpl) {
+        return;
+    }
+
+    RETURN_IF_NULL(surfaceNode_);
+    RETURN_IF_NULL(shadowSurfaceNode_);
+
+    auto modifier = surfaceNode_->GetModifierByType(modifierType);
+    auto property = modifier->GetProperty(propertyType);
+    auto propertyImpl = std::make_shared<RSAnimatablePropertyImpl<Vector4f>>(property->GetId());
+
+    modifierImpl = std::make_shared<ModifierImplType>(modifier->GetId());
+    modifierImpl->AttachProperty(propertyType, propertyImpl);
+
+    AutoRSTransaction trans(shadowSurfaceNode_, true);
+    shadowSurfaceNode_->AddModifier(modifierImpl);
+}
+
+void RSShadowSurfaceNodeWrapper::InitBoundsModifier()
+{
+    InitModifierWithAnimatableProperty<RSBoundsModifierImpl>(
+        boundsModifier_, ModifierNG::RSModifierType::BOUNDS, ModifierNG::RSPropertyType::BOUNDS);
+}
+
+void RSShadowSurfaceNodeWrapper::InitFrameModifier()
+{
+    InitModifierWithAnimatableProperty<RSFrameModifierImpl>(
+        frameModifier_, ModifierNG::RSModifierType::FRAME, ModifierNG::RSPropertyType::FRAME);
+}
+} // namespace Rosen
+} // namespace OHOS
