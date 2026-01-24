@@ -16,6 +16,12 @@
 #include <gtest/gtest.h>
 
 #include "window_adapter.h"
+#include "iremote_object_mocker.h"
+#include "scene_board_judgement.h"
+#include "window_manager.cpp"
+#include "window_manager.h"
+#include "window_manager_hilog.h"
+
 
 
 using namespace testing;
@@ -49,7 +55,7 @@ namespace {
  */
 HWTEST_F(WindowManagerPatternTest, SetStartWindowBackgroundColor, TestSize.Level1)
 {
-    WindowManagerPatternTest windowAdapter;
+    WindowAdapter windowAdapter;
     windowAdapter.isProxyValid_ = true;
     windowAdapter.windowManagerServiceProxy_ = nullptr;
     const std::string& moduleName = "testModuleName";
