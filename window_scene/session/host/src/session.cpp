@@ -192,6 +192,9 @@ void Session::SetSurfaceNode(const std::shared_ptr<RSSurfaceNode>& surfaceNode)
     surfaceNode_ = surfaceNode;
     shadowSurfaceNode_ = RSAdapterUtil::IsClientMultiInstanceEnabled() && surfaceNode_ ?
         surfaceNode_->CreateShadowSurfaceNode() : nullptr;
+    if (shadowSurfaceNode_ != nullptr) {
+        shadowSurfaceNodeWrapper_ = std::make_shared<RSShadowSurfaceNodeWrapper>(surfaceNode_, shadowSurfaceNode_);
+    }
 }
 
 std::shared_ptr<RSSurfaceNode> Session::GetSurfaceNode() const
