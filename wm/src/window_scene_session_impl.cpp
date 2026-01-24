@@ -2209,9 +2209,7 @@ WMError WindowSceneSessionImpl::DestroyInner(bool needNotifyServer)
             if (parentSession == nullptr || parentSession->GetHostSession() == nullptr) {
                 return WMError::WM_ERROR_NULLPTR;
             }
-            ret = SingletonContainer::Get<WindowAdapter>().DestroyAndDisconnectSpecificSession(
-                property_->GetPersistentId());
-            ReleaseUIContentTimeoutCheck();
+            ret = SyncSubDestroyAndDisconnectSpecificSession(property_->GetPersistentId());
         } else if (property_->GetIsUIExtFirstSubWindow()) {
             ret = SyncDestroyAndDisconnectSpecificSession(property_->GetPersistentId());
         }
@@ -2226,6 +2224,26 @@ WMError WindowSceneSessionImpl::DestroyInner(bool needNotifyServer)
             ret = static_cast<WMError>(hostSession->Disconnect(true, identityToken_));
         }
     }
+    return ret;
+}
+
+WMError WindowSceneSessionImpl::SyncSubDestroyAndDisconnectSpecificSession(int32_t persistentId)
+{
+    const int32_t THRESHOLD = 200;
+    isNotifyDestroyAndEraseSession_ = true;
+    WMError ret = WMError::WM_OK;
+    ret = SingletonContainer::Get<WindowAdapter>().DestroyAndDisconnectSpecificSession(persistentId);
+    if (ret != WMError::WM_OK) {
+        return ret;
+    }
+    auto task = [this, persistentId] {
+        TLOGI(WmsLogTag::WMS_LIFE, "Destroy window persistentId:%{public}d isNotifyDestroyAndEraseSession_:%{public}d",
+            persistentId, isNotifyDestroyAndEraseSession_);
+            if (isNotifyDestroyAndEraseSession_) {
+                NotifyDestroyAndEraseSession();
+            }
+        };
+    handler_->PostTask(std::move(task), __func__, THRESHOLD, AppExecFwk::EventQueue::Priority::IMMEDIATE);
     return ret;
 }
 
@@ -2352,6 +2370,11 @@ WMError WindowSceneSessionImpl::Destroy(bool needNotifyServer, bool needClearLis
     surfaceNode_ = nullptr;
     TLOGI(WmsLogTag::WMS_LIFE, "Destroy success, id: %{public}d", property_->GetPersistentId());
     return WMError::WM_OK;
+}
+
+void WindowSceneSessionImpl::notify()
+{
+    
 }
 
 /** @note @window.layout */
