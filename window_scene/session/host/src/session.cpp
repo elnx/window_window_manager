@@ -5615,32 +5615,6 @@ std::shared_ptr<RSUIContext> Session::GetRSUIContext(const char* caller)
     return rsUIContext_;
 }
 
-std::shared_ptr<RSUIContext> Session::GetRSShadowContext()
-{
-    std::lock_guard<std::mutex> lock(surfaceNodeMutex_);
-    if (RSAdapterUtil::IsClientMultiInstanceEnabled()) {
-        if (!shadowSurfaceNode_) {
-            TLOGE(WmsLogTag::WMS_SCB, "Shadow surface node is nullptr, id: %{public}d.", GetPersistentId());
-            return nullptr;
-        }
-        return shadowSurfaceNode_->GetRSUIContext();
-    }
-    return GetRSUIContext();
-}
-
-std::shared_ptr<RSUIContext> Session::GetRSLeashWinShadowContext()
-{
-    std::lock_guard<std::mutex> lock(leashWinSurfaceNodeMutex_);
-    if (RSAdapterUtil::IsClientMultiInstanceEnabled()) {
-        if (!leashWinShadowSurfaceNode_) {
-            TLOGE(WmsLogTag::WMS_SCB, "Leash win shadow surface node is nullptr, id: %{public}d.", GetPersistentId());
-            return nullptr;
-        }
-        return leashWinShadowSurfaceNode_->GetRSUIContext();
-    }
-    return GetRSUIContext();
-}
-
 WSError Session::SetIsShowDecorInFreeMultiWindow(bool isShow)
 {
     if (!IsSessionValid()) {
