@@ -192,6 +192,7 @@ void Session::SetSurfaceNode(const std::shared_ptr<RSSurfaceNode>& surfaceNode)
     surfaceNode_ = surfaceNode;
     shadowSurfaceNode_ = RSAdapterUtil::IsClientMultiInstanceEnabled() && surfaceNode_ ?
         surfaceNode_->CreateShadowSurfaceNode() : nullptr;
+    shadowSurfaceNodeWrapper_ = std::make_shared<RSShadowSurfaceNodeWrapper>(surfaceNode_, shadowSurfaceNode_);
 }
 
 std::shared_ptr<RSSurfaceNode> Session::GetSurfaceNode() const
@@ -216,10 +217,10 @@ std::shared_ptr<RSSurfaceNode> Session::GetSurfaceNode(bool isUpdateContextBefor
     return surfaceNode_;
 }
 
-std::shared_ptr<RSSurfaceNode> Session::GetShadowSurfaceNode() const
+std::shared_ptr<RSShadowSurfaceNodeWrapper> Session::GetShadowSurfaceNodeWrapper() const
 {
     std::lock_guard<std::mutex> lock(surfaceNodeMutex_);
-    return RSAdapterUtil::IsClientMultiInstanceEnabled() ? shadowSurfaceNode_ : surfaceNode_;
+    return shadowSurfaceNodeWrapper_;
 }
 
 std::optional<NodeId> Session::GetSurfaceNodeId() const
@@ -245,6 +246,8 @@ void Session::SetLeashWinSurfaceNode(std::shared_ptr<RSSurfaceNode> leashWinSurf
     leashWinSurfaceNode_ = leashWinSurfaceNode;
     leashWinShadowSurfaceNode_ = RSAdapterUtil::IsClientMultiInstanceEnabled() && leashWinSurfaceNode_ ?
         leashWinSurfaceNode_->CreateShadowSurfaceNode() : nullptr;
+    leashWinShadowSurfaceNodeWrapper_ = std::make_shared<RSShadowSurfaceNodeWrapper>(
+        leashWinSurfaceNode_, leashWinShadowSurfaceNode_);
 }
 
 void Session::SetFrameLayoutFinishListener(const NotifyFrameLayoutFinishFunc& func)

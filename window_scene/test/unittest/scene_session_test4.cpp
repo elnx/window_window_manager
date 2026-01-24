@@ -268,12 +268,12 @@ HWTEST_F(SceneSessionTest4, SetSkipDraw, TestSize.Level1)
     std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Create(config);
     session->SetSurfaceNode(surfaceNode);
     session->SetLeashWinSurfaceNode(surfaceNode);
-    EXPECT_TRUE(session->GetShadowSurfaceNode());
+    EXPECT_TRUE(session->GetShadowSurfaceNodeWrapper());
     EXPECT_TRUE(session->GetLeashWinShadowSurfaceNode());
     session->SetSkipDraw(true);
-    EXPECT_TRUE(session->GetShadowSurfaceNode()->GetSkipDraw());
+    EXPECT_TRUE(session->GetShadowSurfaceNodeWrapper()->GetSkipDraw());
     session->SetSkipDraw(false);
-    EXPECT_FALSE(session->GetShadowSurfaceNode()->GetSkipDraw());
+    EXPECT_FALSE(session->GetShadowSurfaceNodeWrapper()->GetSkipDraw());
 
     session->SetLeashWinSurfaceNode(nullptr);
     session->SetSkipDraw(true);
@@ -281,7 +281,7 @@ HWTEST_F(SceneSessionTest4, SetSkipDraw, TestSize.Level1)
 
     session->SetSurfaceNode(nullptr);
     session->SetSkipDraw(true);
-    EXPECT_FALSE(session->GetShadowSurfaceNode());
+    EXPECT_FALSE(session->GetShadowSurfaceNodeWrapper());
 }
 
 /**
