@@ -937,6 +937,7 @@ protected:
     mutable std::mutex surfaceNodeMutex_;
     std::shared_ptr<RSSurfaceNode> surfaceNode_;
     std::shared_ptr<RSSurfaceNode> shadowSurfaceNode_;
+    std::shared_ptr<RSShadowSurfaceNodeWrapper> shadowSurfaceNodeWrapper_;
     mutable std::mutex preloadSnapshotMutex_;
     std::shared_ptr<Media::PixelMap> preloadSnapshot_;
     mutable std::mutex snapshotMutex_;
@@ -1226,6 +1227,7 @@ private:
 
     std::shared_ptr<RSSurfaceNode> leashWinSurfaceNode_;
     std::shared_ptr<RSSurfaceNode> leashWinShadowSurfaceNode_;
+    std::shared_ptr<RSShadowSurfaceNodeWrapper> leashWinShadowSurfaceNodeWrapper_;
     mutable std::mutex leashWinSurfaceNodeMutex_;
     DetectTaskInfo detectTaskInfo_;
     mutable std::shared_mutex detectTaskInfoMutex_;

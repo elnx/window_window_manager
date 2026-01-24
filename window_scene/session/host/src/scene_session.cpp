@@ -5172,7 +5172,7 @@ void SceneSession::SetSurfaceBounds(const WSRect& rect, bool isGlobal, bool need
         TLOGW(WmsLogTag::WMS_LAYOUT, "creating node, stop commit");
         return;
     }
-    AutoRSTransaction trans(GetRSUIContext(), needFlush);
+    AutoRSTransaction trans(leashWinShadowSurfaceNodeWrapper, needFlush);
     auto surfaceNode = GetSurfaceNode();
     RETURN_IF_NULL(surfaceNode);
 
@@ -5181,11 +5181,11 @@ void SceneSession::SetSurfaceBounds(const WSRect& rect, bool isGlobal, bool need
     SetSubWindowBoundsDuringCross(rect, isGlobal, needFlush);
     if (leashWinSurfaceNode) {
         // TODO: 使用克隆节点进行提交
-        leashWinSurfaceNode->SetGlobalPositionEnabled(isGlobal);
-        leashWinSurfaceNode->SetBounds(rect.posX_, rect.posY_, rect.width_, rect.height_);
-        leashWinSurfaceNode->SetFrame(rect.posX_, rect.posY_, rect.width_, rect.height_);
-        surfaceNode->SetBounds(0, 0, rect.width_, rect.height_);
-        surfaceNode->SetFrame(0, 0, rect.width_, rect.height_);
+        leashWinShadowSurfaceNodeWrapper->SetGlobalPositionEnabled(isGlobal);
+        leashWinShadowSurfaceNodeWrapper->SetBounds(rect.posX_, rect.posY_, rect.width_, rect.height_);
+        leashWinShadowSurfaceNodeWrapper->SetFrame(rect.posX_, rect.posY_, rect.width_, rect.height_);
+        shadowSurfaceNodeWrapper->SetBounds(0, 0, rect.width_, rect.height_);
+        shadowSurfaceNodeWrapper->SetFrame(0, 0, rect.width_, rect.height_);
     } else if (WindowHelper::IsPipWindow(GetWindowType()) ||
                WindowHelper::IsSubWindow(GetWindowType()) ||
                WindowHelper::IsDialogWindow(GetWindowType()) ||
