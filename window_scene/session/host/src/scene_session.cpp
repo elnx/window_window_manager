@@ -501,17 +501,15 @@ void SceneSession::DisableUIFirstIfNeed()
         TLOGI(WmsLogTag::WMS_ANIMATION, "UIFirst is disabled, id: %{public}d.", GetPersistentId());
         return;
     }
-    auto leashWinShadowSurfaceNode = GetLeashWinShadowSurfaceNode();
+    auto leashWinShadowSurfaceNode = GetLeashWinShadowSurfaceNodeWrapper();
     if (!leashWinShadowSurfaceNode) {
         TLOGE(WmsLogTag::WMS_ANIMATION, "leashWinShadowSurfaceNode is null, id:%{public}d.", GetPersistentId());
         return;
     }
-    if (RSAdapterUtil::IsClientMultiInstanceEnabled()) {
-        // If client multi instance is enabled，use the shadowSurfaceNode's commit flush SetForceUIFirst command.
-        AutoRSTransaction trans(leashWinShadowSurfaceNode);
-        leashWinShadowSurfaceNode->SetForceUIFirst(false);
-    } else {
-        // If client multi instance is disabled，reuse the arkUI's commit flush SetForceUIFirst command.
+    {
+        // In RS client multi-instance mode, commit SetForceUIFirst via shadowSurfaceNode's flush;
+        // otherwise, reuse ArkUI's flush to commit SetForceUIFirst.
+        AutoRSTransaction trans(leashWinShadowSurfaceNode, RSAdapterUtil::IsClientMultiInstanceEnabled());
         leashWinShadowSurfaceNode->SetForceUIFirst(false);
     }
     isUIFirstEnabled_ = false;
@@ -4062,7 +4060,7 @@ WSError SceneSession::RequestSessionBack(bool needMoveToBackground)
             return WSError::WS_DO_NOTHING;
         }
         if (g_enableForceUIFirst) {
-            auto leashWinShadowSurfaceNode = session->GetLeashWinShadowSurfaceNode();
+            auto leashWinShadowSurfaceNode = session->GetLeashWinShadowSurfaceNodeWrapper();
             if (leashWinShadowSurfaceNode) {
                 AutoRSTransaction trans(leashWinShadowSurfaceNode);
                 leashWinShadowSurfaceNode->SetForceUIFirst(true);
@@ -5172,20 +5170,21 @@ void SceneSession::SetSurfaceBounds(const WSRect& rect, bool isGlobal, bool need
         TLOGW(WmsLogTag::WMS_LAYOUT, "creating node, stop commit");
         return;
     }
-    AutoRSTransaction trans(GetRSUIContext(), needFlush);
+    NotifySubAndDialogFollowRectChange(rect, isGlobal, needFlush);
+    SetSubWindowBoundsDuringCross(rect, isGlobal, needFlush);
+
+    AutoRSTransaction trans(leashWinShadowSurfaceNodeWrapper, needFlush);
     auto surfaceNode = GetSurfaceNode();
     RETURN_IF_NULL(surfaceNode);
 
     auto leashWinSurfaceNode = GetLeashWinSurfaceNode();
-    NotifySubAndDialogFollowRectChange(rect, isGlobal, needFlush);
-    SetSubWindowBoundsDuringCross(rect, isGlobal, needFlush);
     if (leashWinSurfaceNode) {
         // TODO: 使用克隆节点进行提交
-        leashWinSurfaceNode->SetGlobalPositionEnabled(isGlobal);
-        leashWinSurfaceNode->SetBounds(rect.posX_, rect.posY_, rect.width_, rect.height_);
-        leashWinSurfaceNode->SetFrame(rect.posX_, rect.posY_, rect.width_, rect.height_);
-        surfaceNode->SetBounds(0, 0, rect.width_, rect.height_);
-        surfaceNode->SetFrame(0, 0, rect.width_, rect.height_);
+        leashWinShadowSurfaceNodeWrapper->SetGlobalPositionEnabled(isGlobal);
+        leashWinShadowSurfaceNodeWrapper->SetBounds(rect.posX_, rect.posY_, rect.width_, rect.height_);
+        leashWinShadowSurfaceNodeWrapper->SetFrame(rect.posX_, rect.posY_, rect.width_, rect.height_);
+        shadowSurfaceNodeWrapper->SetBounds(0, 0, rect.width_, rect.height_);
+        shadowSurfaceNodeWrapper->SetFrame(0, 0, rect.width_, rect.height_);
     } else if (WindowHelper::IsPipWindow(GetWindowType()) ||
                WindowHelper::IsSubWindow(GetWindowType()) ||
                WindowHelper::IsDialogWindow(GetWindowType()) ||
@@ -5395,7 +5394,7 @@ void SceneSession::SetPrivacyMode(bool isPrivacy)
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "property is null");
         return;
     }
-    auto surfaceNode = GetShadowSurfaceNode();
+    auto surfaceNode = GetShadowSurfaceNodeWrapper();
     if (!surfaceNode) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "surfaceNode_ is null");
         return;
@@ -5411,7 +5410,7 @@ void SceneSession::SetPrivacyMode(bool isPrivacy)
     {
         AutoRSTransaction trans(surfaceNode);
         surfaceNode->SetSecurityLayer(isPrivacy);
-        auto leashWinSurfaceNode = GetLeashWinShadowSurfaceNode();
+        auto leashWinSurfaceNode = GetLeashWinShadowSurfaceNodeWrapper();
         if (leashWinSurfaceNode != nullptr) {
             AutoRSTransaction leashTrans(leashWinSurfaceNode);
             leashWinSurfaceNode->SetSecurityLayer(isPrivacy);
@@ -5461,7 +5460,7 @@ WMError SceneSession::SetSnapshotSkip(bool isSkip)
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "property is null");
         return WMError::WM_ERROR_DESTROYED_OBJECT;
     }
-    auto surfaceNode = GetShadowSurfaceNode();
+    auto surfaceNode = GetShadowSurfaceNodeWrapper();
     if (!surfaceNode) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "surfaceNode_ is null");
         return WMError::WM_ERROR_DESTROYED_OBJECT;
@@ -5477,7 +5476,7 @@ WMError SceneSession::SetSnapshotSkip(bool isSkip)
     {
         AutoRSTransaction trans(surfaceNode);
         surfaceNode->SetSkipLayer(isSkip);
-        auto leashWinSurfaceNode = GetLeashWinShadowSurfaceNode();
+        auto leashWinSurfaceNode = GetLeashWinShadowSurfaceNodeWrapper();
         if (leashWinSurfaceNode != nullptr) {
             AutoRSTransaction leashTrans(leashWinSurfaceNode);
             leashWinSurfaceNode->SetSkipLayer(isSkip);
@@ -5488,7 +5487,7 @@ WMError SceneSession::SetSnapshotSkip(bool isSkip)
 
 void SceneSession::SetWatermarkEnabled(const std::string& watermarkName, bool isEnabled)
 {
-    auto surfaceNode = GetShadowSurfaceNode();
+    auto surfaceNode = GetShadowSurfaceNodeWrapper();
     if (!surfaceNode) {
         TLOGE(WmsLogTag::DEFAULT, "surfaceNode is null");
         return;
@@ -5498,7 +5497,7 @@ void SceneSession::SetWatermarkEnabled(const std::string& watermarkName, bool is
     {
         AutoRSTransaction trans(surfaceNode);
         surfaceNode->SetWatermarkEnabled(watermarkName, isEnabled);
-        if (auto leashWinSurfaceNode = GetLeashWinShadowSurfaceNode()) {
+        if (auto leashWinSurfaceNode = GetLeashWinShadowSurfaceNodeWrapper()) {
             AutoRSTransaction leashTrans(leashWinSurfaceNode);
             leashWinSurfaceNode->SetWatermarkEnabled(watermarkName, isEnabled);
         }
@@ -8186,7 +8185,7 @@ bool SceneSession::IsTemporarilyShowWhenLocked() const
 
 void SceneSession::SetSkipDraw(bool skip)
 {
-    auto shadowSurfaceNode = GetShadowSurfaceNode();
+    auto shadowSurfaceNode = GetShadowSurfaceNodeWrapper();
     if (!shadowSurfaceNode) {
         WLOGFE("shadowSurfaceNode is null");
         return;
@@ -8195,7 +8194,7 @@ void SceneSession::SetSkipDraw(bool skip)
         AutoRSTransaction trans(shadowSurfaceNode);
         shadowSurfaceNode->SetSkipDraw(skip);
     }
-    if (auto leashShadowSurfaceNode = GetLeashWinShadowSurfaceNode()) {
+    if (auto leashShadowSurfaceNode = GetLeashWinShadowSurfaceNodeWrapper()) {
         AutoRSTransaction trans(leashShadowSurfaceNode);
         leashShadowSurfaceNode->SetSkipDraw(skip);
     }
@@ -9510,7 +9509,7 @@ uint32_t SceneSession::GetMaxSubWindowLevel() const
 
 void SceneSession::SetColorSpace(ColorSpace colorSpace)
 {
-    auto surfaceNode = GetShadowSurfaceNode();
+    auto surfaceNode = GetShadowSurfaceNodeWrapper();
     if (!surfaceNode) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "surfaceNode is invalid");
         return;
@@ -10330,7 +10329,7 @@ void SceneSession::RunAfterNVsyncs(uint32_t delayVsyncCount, OnCallback&& callba
 
 void SceneSession::SetSecurityLayerWhenEnterForeground()
 {
-    auto leashWinSurfaceNode = GetLeashWinShadowSurfaceNode();
+    auto leashWinSurfaceNode = GetLeashWinShadowSurfaceNodeWrapper();
     if (leashWinSurfaceNode == nullptr) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "leash node is null, win=[%{public}d, %{public}s]", GetWindowId(),
             GetWindowName().c_str());
@@ -10341,10 +10340,8 @@ void SceneSession::SetSecurityLayerWhenEnterForeground()
     bool multiInstanceEnabled = RSAdapterUtil::IsClientMultiInstanceEnabled();
     TLOGD(WmsLogTag::WMS_ATTRIBUTE, "win=[%{public}d, %{public}s], isMultiInstance=%{public}d, isPrivacy=%{public}d",
         GetWindowId(), GetWindowName().c_str(), multiInstanceEnabled, lastPrivacyMode);
-    if (multiInstanceEnabled) {
-        AutoRSTransaction trans(leashWinSurfaceNode);
-        leashWinSurfaceNode->SetSecurityLayer(lastPrivacyMode);
-    } else {
+    {
+        AutoRSTransaction trans(leashWinSurfaceNode, multiInstanceEnabled);
         leashWinSurfaceNode->SetSecurityLayer(lastPrivacyMode);
     }
 }
