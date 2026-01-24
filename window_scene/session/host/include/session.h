@@ -927,8 +927,8 @@ protected:
     /*
      * Window shadow surfaceNode
      */
-    std::shared_ptr<RSSurfaceNode> GetShadowSurfaceNode() const;
-    std::shared_ptr<RSSurfaceNode> GetLeashWinShadowSurfaceNode() const;
+    std::shared_ptr<RSShadowSurfaceNodeWrapper> GetShadowSurfaceNodeWrapper() const;
+    std::shared_ptr<RSShadowSurfaceNodeWrapper> GetLeashWinShadowSurfaceNodeWrapper() const;
 
     static std::shared_ptr<AppExecFwk::EventHandler> mainHandler_;
     int32_t persistentId_ = INVALID_SESSION_ID;
@@ -937,7 +937,7 @@ protected:
     std::recursive_mutex sessionInfoMutex_;
     mutable std::mutex surfaceNodeMutex_;
     std::shared_ptr<RSSurfaceNode> surfaceNode_;
-    std::shared_ptr<RSSurfaceNode> shadowSurfaceNode_;
+    std::shared_ptr<RSShadowSurfaceNodeWrapper> shadowSurfaceNodeWrapper_;
     mutable std::mutex preloadSnapshotMutex_;
     std::shared_ptr<Media::PixelMap> preloadSnapshot_;
     mutable std::mutex snapshotMutex_;
@@ -1222,7 +1222,7 @@ private:
     sptr<IPatternDetachCallback> detachCallback_ = nullptr;
 
     std::shared_ptr<RSSurfaceNode> leashWinSurfaceNode_;
-    std::shared_ptr<RSSurfaceNode> leashWinShadowSurfaceNode_;
+    std::shared_ptr<RSShadowSurfaceNodeWrapper> leashWinShadowSurfaceNodeWrapper_;
     mutable std::mutex leashWinSurfaceNodeMutex_;
     DetectTaskInfo detectTaskInfo_;
     mutable std::shared_mutex detectTaskInfoMutex_;
