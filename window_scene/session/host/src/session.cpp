@@ -978,13 +978,13 @@ void Session::SetSystemActive(bool systemActive)
 
 WSError Session::SetRSVisible(bool isVisible)
 {
-    isRSVisible_ = isVisible;
+    isRSVisible_.store(isVisible);
     return WSError::WS_OK;
 }
 
 bool Session::GetRSVisible() const
 {
-    return isRSVisible_;
+    return isRSVisible_.load();
 }
 
 WSError Session::SetVisibilityState(WindowVisibilityState state)

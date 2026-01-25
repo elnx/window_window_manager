@@ -1206,7 +1206,7 @@ private:
     int32_t callingUid_ = -1;
     int32_t appIndex_ = { 0 };
     std::string callingBundleName_ { "unknown" };
-    bool isRSVisible_ {false};
+    std::atomic_bool isRSVisible_ = false;
     WindowVisibilityState visibilityState_ { WINDOW_LAYER_STATE_MAX};
     bool needNotify_ {true};
     bool isRSDrawing_ {false};
