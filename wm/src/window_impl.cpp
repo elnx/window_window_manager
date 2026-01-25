@@ -633,6 +633,7 @@ WMError WindowImpl::SetWindowFlags(uint32_t flags)
 void WindowImpl::OnNewWant(const AAFwk::Want& want)
 {
     WLOGI("Window [name:%{public}s, id:%{public}u]", name_.c_str(), property_->GetWindowId());
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
     if (uiContent_ != nullptr) {
         uiContent_->OnNewWant(want);
     }
@@ -742,8 +743,11 @@ WMError WindowImpl::SetUIContentInner(const std::string& contentInfo, void* env,
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
     WLOGFD("NapiSetUIContent: %{public}s", contentInfo.c_str());
-    if (uiContent_) {
-        uiContent_->Destroy();
+    {
+        std::lock_guard<std::recursive_mutex> lock(mutex_);
+        if (uiContent_) {
+            uiContent_->Destroy();
+        }
     }
     std::unique_ptr<Ace::UIContent> uiContent = UIContentCreate(ability, (void*)env, isAni);
     if (uiContent == nullptr) {
@@ -786,11 +790,8 @@ WMError WindowImpl::SetUIContentInner(const std::string& contentInfo, void* env,
             break;
     }
     // make uiContent available after Initialize/Restore
-    {
-        std::lock_guard<std::recursive_mutex> lock(mutex_);
-        uiContent_ = std::move(uiContent);
-    }
-
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    uiContent_ = std::move(uiContent);
     if (isIgnoreSafeAreaNeedNotify_) {
         uiContent_->SetIgnoreViewSafeArea(isIgnoreSafeArea_);
     }
@@ -867,6 +868,7 @@ std::shared_ptr<std::vector<uint8_t>> WindowImpl::GetAbcContent(const std::strin
 
 Ace::UIContent* WindowImpl::GetUIContent() const
 {
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
     return uiContent_.get();
 }
 
@@ -882,6 +884,7 @@ std::string WindowImpl::GetContentInfo(BackupAndRestoreType type)
         return "";
     }
 
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
     if (uiContent_ == nullptr) {
         WLOGFE("fail to GetContentInfo id: %{public}u", property_->GetWindowId());
         return "";
@@ -988,8 +991,11 @@ void WindowImpl::DumpInfo(const std::vector<std::string>& params, std::vector<st
         return;
     }
     WLOGFD("ArkUI:DumpInfo");
-    if (uiContent_ != nullptr) {
-        uiContent_->DumpInfo(params, info);
+    {
+        std::lock_guard<std::recursive_mutex> lock(mutex_);
+        if (uiContent_ != nullptr) {
+            uiContent_->DumpInfo(params, info);
+        }
     }
     SingletonContainer::Get<WindowAdapter>().NotifyDumpInfoResult(info);
 }
@@ -1167,6 +1173,7 @@ WMError WindowImpl::SetLayoutFullScreen(bool status)
     isIgnoreSafeArea_ = status;
     // 10 ArkUI new framework support after API10
     if (version >= 10) {
+        std::lock_guard<std::recursive_mutex> lock(mutex_);
         if (uiContent_ != nullptr) {
             uiContent_->SetIgnoreViewSafeArea(status);
         }
@@ -1380,6 +1387,7 @@ void WindowImpl::GetConfigurationFromAbilityInfo()
 void WindowImpl::UpdateTitleButtonVisibility()
 {
     WLOGFD("[Client] UpdateTitleButtonVisibility");
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
     if (uiContent_ == nullptr || !IsDecorEnable()) {
         return;
     }
@@ -1609,6 +1617,7 @@ WMError WindowImpl::GetWindowTypeForArkUI(WindowType parentWindowType, WindowTyp
 
 bool WindowImpl::PreNotifyKeyEvent(const std::shared_ptr<MMI::KeyEvent>& keyEvent)
 {
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
     if (uiContent_ != nullptr) {
         return uiContent_->ProcessKeyEvent(keyEvent, true);
     }
@@ -2186,9 +2195,12 @@ WMError WindowImpl::SetBackgroundColor(uint32_t color)
             abilityInfo.abilityName_);
     }
 
-    if (uiContent_ != nullptr) {
-        uiContent_->SetBackgroundColor(color);
-        return WMError::WM_OK;
+    {
+        std::lock_guard<std::recursive_mutex> lock(mutex_);
+        if (uiContent_ != nullptr) {
+            uiContent_->SetBackgroundColor(color);
+            return WMError::WM_OK;
+        }
     }
     WLOGI("ace is null, Id: %{public}u", GetWindowId());
     if (aceAbilityHandler_ != nullptr) {
@@ -2201,8 +2213,11 @@ WMError WindowImpl::SetBackgroundColor(uint32_t color)
 
 uint32_t WindowImpl::GetBackgroundColor() const
 {
-    if (uiContent_ != nullptr) {
-        return uiContent_->GetBackgroundColor();
+    {
+        std::lock_guard<std::recursive_mutex> lock(mutex_);
+        if (uiContent_ != nullptr) {
+            return uiContent_->GetBackgroundColor();
+        }
     }
     WLOGD("uiContent is nullptr, windowId: %{public}u, use FA mode", GetWindowId());
     if (aceAbilityHandler_ != nullptr) {
@@ -2766,6 +2781,7 @@ WMError WindowImpl::RegisterAnimationTransitionController(const sptr<IAnimationT
     }
     wptr<WindowProperty> propertyToken(property_);
     wptr<IAnimationTransitionController> animationTransitionControllerToken(listener);
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
     if (uiContent_) {
         uiContent_->SetNextFrameLayoutCallback([propertyToken, animationTransitionControllerToken]() {
             auto property = propertyToken.promote();
@@ -3139,6 +3155,7 @@ void WindowImpl::HandleBackKeyPressedEvent(const std::shared_ptr<MMI::KeyEvent>&
     SingletonContainer::Get<WindowInfoReporter>().ReportBackButtonInfoImmediately();
 
     bool isConsumed = false;
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
     if (inputEventConsumer != nullptr) {
         WLOGD("Transfer back key event to inputEventConsumer");
         isConsumed = inputEventConsumer->OnInputEvent(keyEvent);
@@ -3203,10 +3220,8 @@ void WindowImpl::ConsumeKeyEvent(std::shared_ptr<MMI::KeyEvent>& keyEvent)
         HandleBackKeyPressedEvent(keyEvent);
     } else {
         std::shared_ptr<IInputEventConsumer> inputEventConsumer;
-        {
-            std::lock_guard<std::recursive_mutex> lock(mutex_);
-            inputEventConsumer = inputEventConsumer_;
-        }
+        std::lock_guard<std::recursive_mutex> lock(mutex_);
+        inputEventConsumer = inputEventConsumer_;
         if (inputEventConsumer != nullptr) {
             WLOGD("Transfer key event to inputEventConsumer");
             (void)inputEventConsumer->OnInputEvent(keyEvent);
@@ -3514,10 +3529,8 @@ void WindowImpl::TransferPointerEvent(const std::shared_ptr<MMI::PointerEvent>& 
         UpdatePointerEventForStretchableWindow(pointerEvent);
     }
     std::shared_ptr<IInputEventConsumer> inputEventConsumer;
-    {
-        std::lock_guard<std::recursive_mutex> lock(mutex_);
-        inputEventConsumer = inputEventConsumer_;
-    }
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    inputEventConsumer = inputEventConsumer_;
     if (inputEventConsumer != nullptr) {
         WLOGFD("Transfer pointer event to inputEventConsumer");
         if (!(inputEventConsumer->OnInputEvent(pointerEvent))) {
@@ -3735,13 +3748,16 @@ bool WindowImpl::IsFocused() const
 
 void WindowImpl::UpdateConfiguration(const std::shared_ptr<AppExecFwk::Configuration>& configuration)
 {
-    if (uiContent_ != nullptr) {
-        TLOGI(WmsLogTag::WMS_ATTRIBUTE, "notify ace impl win=%{public}u, display=%{public}" PRIu64,
-            GetWindowId(), GetDisplayId());
-        uiContent_->UpdateConfiguration(configuration);
-    } else {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "uiContent null, impl win=%{public}u, display=%{public}" PRIu64,
-            GetWindowId(), GetDisplayId());
+    {
+        std::lock_guard<std::recursive_mutex> lock(mutex_);
+        if (uiContent_ != nullptr) {
+            TLOGI(WmsLogTag::WMS_ATTRIBUTE, "notify ace impl win=%{public}u, display=%{public}" PRIu64,
+                GetWindowId(), GetDisplayId());
+            uiContent_->UpdateConfiguration(configuration);
+        } else {
+            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "uiContent null, impl win=%{public}u, display=%{public}" PRIu64,
+                GetWindowId(), GetDisplayId());
+        }
     }
     TLOGD(WmsLogTag::WMS_ATTRIBUTE, "impl win=%{public}u, subWinSize=%{public}u, display=%{public}" PRIu64,
         GetWindowId(), static_cast<uint32_t>(subWindowMap_.size()), GetDisplayId());
@@ -3762,13 +3778,16 @@ void WindowImpl::UpdateConfiguration(const std::shared_ptr<AppExecFwk::Configura
 void WindowImpl::UpdateConfigurationForSpecified(const std::shared_ptr<AppExecFwk::Configuration>& configuration,
     const std::shared_ptr<Global::Resource::ResourceManager>& resourceManager)
 {
-    if (uiContent_ != nullptr) {
-        TLOGI(WmsLogTag::WMS_ATTRIBUTE, "notify ace impl win=%{public}u, display=%{public}" PRIu64,
-            GetWindowId(), GetDisplayId());
-        uiContent_->UpdateConfiguration(configuration, resourceManager);
-    } else {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "uiContent null, impl win=%{public}u, display=%{public}" PRIu64,
-            GetWindowId(), GetDisplayId());
+    {
+        std::lock_guard<std::recursive_mutex> lock(mutex_);
+        if (uiContent_ != nullptr) {
+            TLOGI(WmsLogTag::WMS_ATTRIBUTE, "notify ace impl win=%{public}u, display=%{public}" PRIu64,
+                GetWindowId(), GetDisplayId());
+            uiContent_->UpdateConfiguration(configuration, resourceManager);
+        } else {
+            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "uiContent null, impl win=%{public}u, display=%{public}" PRIu64,
+                GetWindowId(), GetDisplayId());
+        }
     }
     TLOGD(WmsLogTag::WMS_ATTRIBUTE, "impl win=%{public}u, subWinSize=%{public}u, display=%{public}" PRIu64,
         GetWindowId(), static_cast<uint32_t>(subWindowMap_.size()), GetDisplayId());
@@ -3788,13 +3807,16 @@ void WindowImpl::UpdateConfigurationForSpecified(const std::shared_ptr<AppExecFw
 
 void WindowImpl::UpdateConfigurationSync(const std::shared_ptr<AppExecFwk::Configuration>& configuration)
 {
-    if (uiContent_ != nullptr) {
-        TLOGI(WmsLogTag::WMS_ATTRIBUTE, "notify ace impl win=%{public}u, display=%{public}" PRIu64,
-            GetWindowId(), GetDisplayId());
-        uiContent_->UpdateConfigurationSyncForAll(configuration);
-    } else {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "uiContent null, impl win=%{public}u, display=%{public}" PRIu64,
-            GetWindowId(), GetDisplayId());
+    {
+        std::lock_guard<std::recursive_mutex> lock(mutex_);
+        if (uiContent_ != nullptr) {
+            TLOGI(WmsLogTag::WMS_ATTRIBUTE, "notify ace impl win=%{public}u, display=%{public}" PRIu64,
+                GetWindowId(), GetDisplayId());
+            uiContent_->UpdateConfigurationSyncForAll(configuration);
+        } else {
+            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "uiContent null, impl win=%{public}u, display=%{public}" PRIu64,
+                GetWindowId(), GetDisplayId());
+        }
     }
     TLOGD(WmsLogTag::WMS_ATTRIBUTE, "impl win=%{public}u, subWinSize=%{public}u, display=%{public}" PRIu64,
         GetWindowId(), static_cast<uint32_t>(subWindowMap_.size()), GetDisplayId());
@@ -3873,9 +3895,12 @@ void WindowImpl::UpdateDecorEnable(bool needNotify)
         property_->SetDecorEnable(false);
     }
     if (needNotify) {
-        if (uiContent_ != nullptr) {
-            uiContent_->UpdateWindowMode(GetWindowMode(), property_->GetDecorEnable());
-            WLOGFD("Notify uiContent window mode change end");
+        {
+            std::lock_guard<std::recursive_mutex> lock(mutex_);
+            if (uiContent_ != nullptr) {
+                uiContent_->UpdateWindowMode(GetWindowMode(), property_->GetDecorEnable());
+                WLOGFD("Notify uiContent window mode change end");
+            }
         }
         NotifyModeChange(GetWindowMode(), property_->GetDecorEnable());
     }
@@ -4615,6 +4640,7 @@ void WindowImpl::GetRequestedTouchHotAreas(std::vector<Rect>& rects) const
 
 WMError WindowImpl::SetAPPWindowLabel(const std::string& label)
 {
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
     if (uiContent_ == nullptr) {
         WLOGFE("uicontent is empty");
         return WMError::WM_ERROR_NULLPTR;
@@ -4630,6 +4656,7 @@ WMError WindowImpl::SetAPPWindowIcon(const std::shared_ptr<Media::PixelMap>& ico
         WLOGFE("window icon is empty");
         return WMError::WM_ERROR_NULLPTR;
     }
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
     if (uiContent_ == nullptr) {
         WLOGFE("uicontent is empty");
         return WMError::WM_ERROR_NULLPTR;
