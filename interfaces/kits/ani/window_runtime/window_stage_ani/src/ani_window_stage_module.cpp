@@ -120,7 +120,7 @@ std::array g_functions = {
     ani_native_function {"CreateWindowStage", "lC{@ohos.window.window.WindowStageInternal}",
         reinterpret_cast<void *>(WindowStageCreate)},
     ani_native_function {"getLastWindowSync", nullptr, reinterpret_cast<void *>(AniWindowManager::GetLastWindow)},
-    ani_native_function {"shiftAppWindowFocusSync", "jii:",
+    ani_native_function {"shiftAppWindowFocusSync", "lii:",
         reinterpret_cast<void *>(AniWindowManager::ShiftAppWindowFocus)},
     ani_native_function {"getAllMainWindowInfo", "j:C{escompat.Array}",
         reinterpret_cast<void *>(AniWindowManager::GetAllMainWindowInfo)},
@@ -133,7 +133,7 @@ std::array g_functions = {
     ani_native_function {"findWindowSync",
         "lC{std.core.String}:C{@ohos.window.window.Window}",
         reinterpret_cast<void *>(AniWindowManager::FindWindow)},
-    ani_native_function {"minimizeAllSync", "jj:", reinterpret_cast<void *>(AniWindowManager::MinimizeAll)},
+    ani_native_function {"minimizeAllSync", "ll:", reinterpret_cast<void *>(AniWindowManager::MinimizeAll)},
     ani_native_function {"destroyAniExtConfig", nullptr, reinterpret_cast<void *>(AniExtensionWindowConfig::Finalizer)},
 };
 
