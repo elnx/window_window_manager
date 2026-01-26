@@ -1127,6 +1127,7 @@ protected:
      * PiP Window
      */
     NotifyPrepareClosePiPSessionFunc onPrepareClosePiPSession_;
+    NotifyForceSplitEnableFunc forceSplitEnableFunc_;
     std::atomic<bool> pipActiveStatus_{true};
 
     /*
