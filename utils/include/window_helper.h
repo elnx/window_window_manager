@@ -48,6 +48,11 @@ public:
         return (type >= WindowType::APP_SUB_WINDOW_BASE && type < WindowType::APP_SUB_WINDOW_END);
     }
 
+    static inline bool IsDialogOrSubWindow(WindowType type)
+    {
+        return IsSubWindow(type) || IsDialogWindow(type);
+    }
+
     static inline bool IsNormalSubWindow(WindowType type, uint32_t windowFlags)
     {
         const uint32_t mask = static_cast<uint32_t>(WindowFlag::WINDOW_FLAG_IS_MODAL) |
