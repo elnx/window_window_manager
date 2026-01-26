@@ -312,7 +312,7 @@ ani_status AniWindowUtils::GetPropertyBoolObject(ani_env* env, const char* prope
     }
 
     ani_boolean bool_value;
-    ret = env->Object_CallMethodByName_Boolean(static_cast<ani_object>(bool_ref), "unboxed", ":Z", &bool_value);
+    ret = env->Object_CallMethodByName_Boolean(static_cast<ani_object>(bool_ref), "unboxed", ":z", &bool_value);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] Object_GetPropertyByName_Ref %{public}s Failed", propertyName);
         return ret;
@@ -345,7 +345,7 @@ ani_status AniWindowUtils::GetPropertyLongObject(ani_env* env, const char* prope
         return ANI_ERROR;
     }
     ani_long long_value;
-    ret = env->Object_CallMethodByName_Long(static_cast<ani_object>(long_ref), "unboxed", ":J", &long_value);
+    ret = env->Object_CallMethodByName_Long(static_cast<ani_object>(long_ref), "unboxed", ":l", &long_value);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] Object_CallMethodByName_Long %{public}s failed, ret : %{public}d",
             propertyName, static_cast<int32_t>(ret));
