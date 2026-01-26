@@ -63,7 +63,7 @@ ani_object CreatAniSubWindowOptions(ani_env* env, const std::shared_ptr<Extensio
         return AniWindowUtils::CreateAniUndefined(env);
     }
     ani_method setObjFunc = nullptr;
-    if ((ret = env->Class_FindMethod(aniClass, "setNativeObj", "J:", &setObjFunc)) != ANI_OK) {
+    if ((ret = env->Class_FindMethod(aniClass, "setNativeObj", "l:", &setObjFunc)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_UIEXT, "[ANI]Find method failed, ret: %{public}u", ret);
         return AniWindowUtils::CreateAniUndefined(env);
     }
@@ -143,7 +143,7 @@ ani_object CreatAniSystemWindowOptions(ani_env* env,
         return AniWindowUtils::CreateAniUndefined(env);
     }
     ani_method setObjFunc = nullptr;
-    if ((ret = env->Class_FindMethod(aniClass, "setNativeObj", "J:", &setObjFunc)) != ANI_OK) {
+    if ((ret = env->Class_FindMethod(aniClass, "setNativeObj", "l:", &setObjFunc)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_UIEXT, "[ANI]Find method failed, ret: %{public}u", ret);
         return AniWindowUtils::CreateAniUndefined(env);
     }
@@ -200,7 +200,7 @@ ani_object CreatAniRect(ani_env* env, const std::shared_ptr<ExtensionWindowConfi
         return AniWindowUtils::CreateAniUndefined(env);
     }
     ani_method setObjFunc = nullptr;
-    if ((ret = env->Class_FindMethod(aniClass, "setNativeObj", "J:", &setObjFunc)) != ANI_OK) {
+    if ((ret = env->Class_FindMethod(aniClass, "setNativeObj", "l:", &setObjFunc)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_UIEXT, "[ANI]Find method failed, ret: %{public}u", ret);
         return AniWindowUtils::CreateAniUndefined(env);
     }
@@ -243,7 +243,7 @@ ani_object CreateAniExtensionWindowConfig(ani_env* env,
     std::unique_ptr<AniExtensionWindowConfig> config =
         std::make_unique<AniExtensionWindowConfig>(extensionWindowConfig);
     ani_method setObjFunc = nullptr;
-    if ((ret = env->Class_FindMethod(aniClass, "setNativeObj", "J:", &setObjFunc)) != ANI_OK) {
+    if ((ret = env->Class_FindMethod(aniClass, "setNativeObj", "l:", &setObjFunc)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_UIEXT, "[ANI]Find method failed, ret: %{public}u", ret);
         return AniWindowUtils::CreateAniUndefined(env);
     }
