@@ -863,25 +863,25 @@ std::array extensionWindowConfigNativeMethods = {
     };
 
 std::array extConfigRectMethods = {
-    ani_native_function {"getLeft", "J:I", reinterpret_cast<void *>(GetWindowRectLeft)},
-    ani_native_function {"getTop", "J:I", reinterpret_cast<void *>(GetWindowRectTop)},
-    ani_native_function {"getWidth", "J:I", reinterpret_cast<void *>(GetWindowRectWidth)},
-    ani_native_function {"getHeight", "J:I", reinterpret_cast<void *>(GetWindowRectHeight)},
-    ani_native_function {"setLeft", "JI:V", reinterpret_cast<void *>(SetWindowRectLeft)},
-    ani_native_function {"setTop", "JI:V", reinterpret_cast<void *>(SetWindowRectTop)},
-    ani_native_function {"setWidth", "JI:V", reinterpret_cast<void *>(SetWindowRectWidth)},
-    ani_native_function {"setHeight", "JI:V", reinterpret_cast<void *>(SetWindowRectHeight)},
+    ani_native_function {"getLeft", "j:i", reinterpret_cast<void *>(GetWindowRectLeft)},
+    ani_native_function {"getTop", "j:i", reinterpret_cast<void *>(GetWindowRectTop)},
+    ani_native_function {"getWidth", "j:i", reinterpret_cast<void *>(GetWindowRectWidth)},
+    ani_native_function {"getHeight", "j:i", reinterpret_cast<void *>(GetWindowRectHeight)},
+    ani_native_function {"setLeft", "ji:", reinterpret_cast<void *>(SetWindowRectLeft)},
+    ani_native_function {"setTop", "ji:", reinterpret_cast<void *>(SetWindowRectTop)},
+    ani_native_function {"setWidth", "ji:", reinterpret_cast<void *>(SetWindowRectWidth)},
+    ani_native_function {"setHeight", "ji:", reinterpret_cast<void *>(SetWindowRectHeight)},
     };
 
 std::array extConfigSubWindowOptionsMethods = {
     ani_native_function {"getTitle", "l:C{std.core.String}", reinterpret_cast<void *>(GetSubWindowOptionsTitle)},
-    ani_native_function {"getDecorEnabled", "J:Z", reinterpret_cast<void *>(GetSubWindowOptionsDecorEnabled)},
-    ani_native_function {"getIsModal", "J:Z", reinterpret_cast<void *>(GetSubWindowOptionsIsModal)},
-    ani_native_function {"getIsTopmost", "J:Z", reinterpret_cast<void *>(GetSubWindowOptionsIsTopmost)},
+    ani_native_function {"getDecorEnabled", "j:z", reinterpret_cast<void *>(GetSubWindowOptionsDecorEnabled)},
+    ani_native_function {"getIsModal", "j:z", reinterpret_cast<void *>(GetSubWindowOptionsIsModal)},
+    ani_native_function {"getIsTopmost", "j:z", reinterpret_cast<void *>(GetSubWindowOptionsIsTopmost)},
     ani_native_function {"setTitle", "lC{std.core.String}:", reinterpret_cast<void *>(SetSubWindowOptionsTitle)},
-    ani_native_function {"setDecorEnabled", "JZ:V", reinterpret_cast<void *>(SetSubWindowOptionsDecorEnabled)},
-    ani_native_function {"setIsModal", "JZ:V", reinterpret_cast<void *>(SetSubWindowOptionsIsModal)},
-    ani_native_function {"setIsTopmost", "JZ:V", reinterpret_cast<void *>(SetSubWindowOptionsIsTopmost)},
+    ani_native_function {"setDecorEnabled", "jz:", reinterpret_cast<void *>(SetSubWindowOptionsDecorEnabled)},
+    ani_native_function {"setIsModal", "jz:", reinterpret_cast<void *>(SetSubWindowOptionsIsModal)},
+    ani_native_function {"setIsTopmost", "jz:", reinterpret_cast<void *>(SetSubWindowOptionsIsTopmost)},
     };
 
 std::array extConfigSystemWindowOptionsMethods = {

@@ -568,7 +568,7 @@ std::array extensionWindowNativeMethods = {
     ani_native_function {"createSubWindowWithOptions",
         "lC{std.core.String}C{@ohos.window.window.SubWindowOptions}z:C{@ohos.window.window.Window}",
         reinterpret_cast<void *>(ExtWindowCreateSubWindowWithOptions)},
-    ani_native_function {"occupyEvents", "JI:V", reinterpret_cast<void *>(ExtWindowOccupyEvents)},
+    ani_native_function {"occupyEvents", "ji:", reinterpret_cast<void *>(ExtWindowOccupyEvents)},
     ani_native_function {"onSync", "lC{std.core.String}C{std.core.Object}:",
         reinterpret_cast<void *>(RegisterExtWindowCallback)},
     ani_native_function {"offSync", "lC{std.core.String}C{std.core.Object}:",
