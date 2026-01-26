@@ -1575,7 +1575,7 @@ private:
     NotifyIsCustomAnimationPlayingCallback onIsCustomAnimationPlaying_;
     NotifyWindowAnimationFlagChangeFunc onWindowAnimationFlagChange_;
     NotifyAnimateToFunc onAnimateTo_;
-    std:atomic<bool> isUIFirstEnabled_ = false;
+    std::atomic<bool> isUIFirstEnabled_ = false;
     void DisableUIFirstIfNeed();
 
     /*
