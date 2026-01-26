@@ -1262,13 +1262,7 @@ bool MoveDragController::EventDownInit(const std::shared_ptr<MMI::PointerEvent>&
     hasPointDown_ = true;
     auto originalRect = CallSceneSession(&SceneSession::GetGlobalOrWinRect, WSRect::EMPTY_RECT);
     moveDragProperty_.originalRect_ = originalRect;
-    auto display = DisplayManager::GetInstance().GetDisplayById(
-        static_cast<uint64_t>(pointerEvent->GetTargetDisplayId()));
-    if (display) {
-        vpr_ = display->GetVirtualPixelRatio();
-    } else {
-        vpr_ = 1.5f;  // 1.5f: default virtual pixel ratio
-    }
+    vpr_ = GetVirtualPixelRatio(pointerEvent);
     const auto sourceType = pointerEvent->GetSourceType();
     int outside = (sourceType == MMI::PointerEvent::SOURCE_TYPE_MOUSE) ? HOTZONE_POINTER * vpr_ : HOTZONE_TOUCH * vpr_;
     type_ = SessionHelper::GetAreaType(pointerItem.GetWindowX(), pointerItem.GetWindowY(), sourceType, outside, vpr_,
@@ -1301,8 +1295,15 @@ bool MoveDragController::EventDownInit(const std::shared_ptr<MMI::PointerEvent>&
     return true;
 }
 
+float MoveDragController::GetVirtualPixelRatio(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) const
+{
+    auto display = DisplayManager::GetInstance().GetDisplayById(
+        static_cast<uint64_t>(pointerEvent->GetTargetDisplayId()));
+    return display ? display->GetVirtualPixelRatio() : 1.5f;
+}
+
 /** @note @window.drag */
-WSRect MoveDragController::CalcFirstOriginalRectPos(WSRect windowRect)
+WSRect MoveDragController::CalcFirstOriginalRectPos(const WSRect& windowRect)
 {
     WSRect originalRect;
     if (winType_ != WindowType::WINDOW_TYPE_FLOAT) {
