@@ -494,7 +494,18 @@ bool PictureInPictureController::IsPullPiPAndHandleNavigation()
     return true;
 }
 
-std::string PictureInPictureController::GetPiPNavigationId()
+void PictureInPictureController::NotifyStateChangeInner(PiPState state)
+{
+    NotifyStateChangeInner(env_, state);
+}
+
+void PictureInPictureController::NotifyStateChangeInner(napi_env env, PiPState state)
+{
+    std::shared_ptr<NativeReference> innerCallbackRef = GetPipContentCallbackRef(STATE_CHANGE);
+    return true;
+}
+
+std::string PictureInPictureController::GetPiPNavigationId() const
 {
     return (pipOption_ != nullptr && !IsTypeNodeEnabled()) ? pipOption_->GetNavigationId() : "";
 }

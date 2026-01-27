@@ -19,8 +19,6 @@
 
 namespace OHOS {
 namespace Rosen {
-constexpr uint32_t PIP_LOW_PRIORITY = 0;
-constexpr uint32_t PIP_HIGH_PRIORITY = 1;
 PipOption::PipOption()
 {
 }

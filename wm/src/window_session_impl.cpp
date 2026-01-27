@@ -104,6 +104,7 @@ const std::string SCB_COMPATIBLE_MAXIMIZE_VISIBILITY = "scb_compatible_maximize_
 const std::string SCB_COMPATIBLE_MAXIMIZE_BTN_RES = "scb_compatible_maximize_btn_res";
 const std::string SCB_COMPATIBLE_MENU_VISIBILITY = "scb_set_compatible_menu";
 const std::string SCB_GET_COMPATIBLE_PRIMARY_MODE = "scb_get_compatible_primary_mode";
+const std::string PIP_CONTENT_ETS_FILE_NAME = "PiPContent";
 
 Ace::ContentInfoType GetAceContentInfoType(BackupAndRestoreType type)
 {
@@ -2184,6 +2185,14 @@ WMError WindowSessionImpl::SetUIContentByAbc(
         BackupAndRestoreType::NONE, ability);
 }
 
+WMError WindowSessionImpl::AniSetUIContentByAbc(
+    const std::string& contentInfo, ani_env* env, ani_object storage, AppExecFwk::Ability* ability)
+{
+    TLOGI(WmsLogTag::WMS_LIFE, "[ANI][wm]AniSetUIContentByAbc.");
+    return SetUIContentInner(contentInfo, env, storage, WindowSetUIContentType::BY_ABC,
+        BackupAndRestoreType::NONE, ability, 1);
+}
+
 void WindowSessionImpl::DestroyExistUIContent()
 {
     if (auto uiContent = GetUIContentSharedPtr()) {
@@ -2219,6 +2228,18 @@ Ace::UIContentErrorCode WindowSessionImpl::UIContentInit(Ace::UIContent* uiConte
         return uiContent->InitializeWithAniStorage(this, contentInfo, (ani_object)storage);
     } else {
         return uiContent->Initialize(this, contentInfo, (napi_value)storage);
+    }
+}
+
+template<typename T>
+Ace::UIContentErrorCode WindowSessionImpl::UIContentInit(Ace::UIContent* uiContent, T contentInfo,
+    void* storage, const std::string& contentName, int isAni)
+{
+    if (isAni) {
+        TLOGNI(WmsLogTag::WMS_LIFE, "[ANI][wm]WindowSessionImpl::UIContentInit start");
+        return uiContent->InitializeWithAniStorage(this, contentInfo, (ani_object)storage, contentName);
+    } else {
+        return uiContent->Initialize(this, contentInfo, (napi_value)storage, contentName);
     }
 }
 
@@ -2284,7 +2305,12 @@ WMError WindowSessionImpl::InitUIContent(const std::string& contentInfo, void* e
             navDestinationInfo_ = "";
             break;
         case WindowSetUIContentType::BY_ABC:
-            aceRet = UIContentInit(uiContent.get(), GetAbcContent(contentInfo), storage, isAni);
+            TLOGNI(WmsLogTag::WMS_LIFE, "[ANI][wm]WindowSetUIContentType::BY_ABC start");
+            if (isAni) {
+                aceRet = UIContentInit(uiContent.get(), GetAbcContent(contentInfo), storage, PIP_CONTENT_ETS_FILE_NAME, isAni);
+            } else {
+                aceRet = UIContentInit(uiContent.get(), GetAbcContent(contentInfo), storage, isAni);
+            }
             break;
     }
     // make uiContent available after Initialize/Restore
