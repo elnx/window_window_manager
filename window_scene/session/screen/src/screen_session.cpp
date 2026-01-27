@@ -2871,7 +2871,7 @@ void ScreenSession::ScreenModeChange(ScreenModeChangeEvent screenModeChangeEvent
     }
 }
 
-void ScreenSession::FreezeScreen(bool isFreeze)
+void ScreenSession::FreezeScreen(bool isFreeze, bool needSync)
 {
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "ss:FreezeScreen");
     std::shared_lock<std::shared_mutex> displayNodeLock(displayNodeMutex_);
@@ -2879,7 +2879,7 @@ void ScreenSession::FreezeScreen(bool isFreeze)
         TLOGE(WmsLogTag::DMS, "displayNode is null");
         return;
     }
-    RSInterfaces::GetInstance().FreezeScreen(displayNode_, isFreeze);
+    RSInterfaces::GetInstance().FreezeScreen(displayNode_, isFreeze, needSync);
 }
 
 std::shared_ptr<Media::PixelMap> ScreenSession::GetScreenSnapshotWithAllWindows(float scaleX, float scaleY,

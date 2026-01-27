@@ -3479,10 +3479,10 @@ DMError ScreenSessionManager::SetResolution(ScreenId screenId, uint32_t width, u
         TLOGNFE(WmsLogTag::DMS, "Get ScreenSession failed");
         return DMError::DM_ERROR_NULLPTR;
     }
-    screenSession->FreezeScreen(true);
+    screenSession->FreezeScreen(true, true);
     if (rsInterface_.SetRogScreenResolution(screenId, width, height) != 0) {
         TLOGNFE(WmsLogTag::DMS, "Failed to SetRogScreenResolution");
-        screenSession->FreezeScreen(false);
+        screenSession->FreezeScreen(false, true);
         rsInterface_.ForceRefreshOneFrameWithNextVSync();
         return DMError::DM_ERROR_IPC_FAILED;
     }
@@ -14840,7 +14840,7 @@ void ScreenSessionManager::BootFinishedUnfreezeCallback(const char *key, const c
             return;
         }
         screenSession->PropertyChange(screenSession->GetScreenProperty(), ScreenPropertyChangeReason::CHANGE_MODE);
-        screenSession->FreezeScreen(false);
+        screenSession->FreezeScreen(false, true);
         that.rsInterface_.ForceRefreshOneFrameWithNextVSync();
     }
 }
@@ -14854,13 +14854,13 @@ void ScreenSessionManager::AddScreenUnfreezeTask(const sptr<ScreenSession>& scre
     // maximum boot time can reach 5 minutes, 300s = 150 * 2s
     if (freezeCount >= FREEZE_SCREEN_MAX_COUNT) {
         TLOGNFE(WmsLogTag::DMS, "boot error and freeze screen over 5 minutes");
-        screenSession->FreezeScreen(false);
+        screenSession->FreezeScreen(false, true);
         rsInterface_.ForceRefreshOneFrameWithNextVSync();
         return;
     }
     if (system::GetBoolParameter(BOOTEVENT_BOOT_COMPLETED, false)) {
         auto unfreezeTask = [this, screenSession]() {
-            screenSession->FreezeScreen(false);
+            screenSession->FreezeScreen(false, true);
             rsInterface_.ForceRefreshOneFrameWithNextVSync();
         };
         // delay 2000ms to wait app layout and send to display completed
@@ -14868,7 +14868,7 @@ void ScreenSessionManager::AddScreenUnfreezeTask(const sptr<ScreenSession>& scre
         return;
     }
     freezeCount++;
-    screenSession->FreezeScreen(true);
+    screenSession->FreezeScreen(true, true);
     auto task = [this, screenSession, freezeCount]() {
         AddScreenUnfreezeTask(screenSession, freezeCount);
     };
