@@ -5049,7 +5049,7 @@ void ScreenSessionManagerProxy::NotifyExtendScreenCreateFinish()
 
     MessageParcel reply;
     MessageParcel data;
-    MessageOption option(MessageOption::TF_SYNC);
+    MessageOption option(MessageOption::TF_ASYNC);
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         TLOGE(WmsLogTag::DMS, "WriteInterfaceToken failed");
         return;
@@ -5071,7 +5071,7 @@ void ScreenSessionManagerProxy::NotifyExtendScreenDestroyFinish()
 
     MessageParcel reply;
     MessageParcel data;
-    MessageOption option(MessageOption::TF_SYNC);
+    MessageOption option(MessageOption::TF_ASYNC);
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         TLOGE(WmsLogTag::DMS, "WriteInterfaceToken failed");
         return;
