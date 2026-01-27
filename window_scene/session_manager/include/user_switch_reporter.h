@@ -22,7 +22,7 @@ namespace OHOS {
 namespace Rosen {
 class UserSwitchReporter {
 public:
-    explicit UserSwitchReporter(bool isUserActive);
+    UserSwitchReporter(bool isUserActive);
     ~UserSwitchReporter();
 
 private:
