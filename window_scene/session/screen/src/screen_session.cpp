@@ -1125,7 +1125,7 @@ void ScreenSession::SensorRotationChange(float sensorRotation, bool isSwitchUser
 
 float ScreenSession::GetValidSensorRotation()
 {
-    return currentValidSensorRotation_.load();
+    return currentValidSensorRotation_;
 }
 
 void ScreenSession::HandleHoverStatusChange(int32_t hoverStatus, bool needRotate)
@@ -1427,8 +1427,8 @@ void ScreenSession::UpdateRotationAfterBoot(bool foldToExpand)
 
 void ScreenSession::UpdateValidRotationToScb()
 {
-    TLOGI(WmsLogTag::DMS, "Rotation: %{public}f", currentValidSensorRotation_.load());
-    SensorRotationChange(currentValidSensorRotation_.load(), true);
+    TLOGI(WmsLogTag::DMS, "Rotation: %{public}f", currentValidSensorRotation_);
+    SensorRotationChange(currentValidSensorRotation_, true);
 }
 
 sptr<SupportedScreenModes> ScreenSession::GetActiveScreenMode() const
@@ -3042,39 +3042,6 @@ void ScreenSession::SetScreenOffScreenRendering()
         TLOGD(WmsLogTag::DMS, "screen mirror change.");
         offWidth = GetScreenProperty().GetScreenRealWidth();
         offHeight = GetScreenProperty().GetScreenRealHeight();
-    }
-    int32_t res = RSInterfaces::GetInstance().SetPhysicalScreenResolution(rsId_, offWidth, offHeight);
-    if (GetScreenCombination() == ScreenCombination::SCREEN_MIRROR) {
-        SetFrameGravity(Rosen::Gravity::TOP_LEFT);
-    } else {
-        SetFrameGravity(Rosen::Gravity::RESIZE);
-        PropertyChange(GetScreenProperty(), ScreenPropertyChangeReason::UNDEFINED);
-    }
-    std::string offScreenResult = (res == StatusCode::SUCCESS) ? "success" : "failed";
-    TLOGW(WmsLogTag::DMS, "rsId=%{public}" PRIu64" offScreen width=%{public}u height=%{public}u %{public}s",
-        rsId_, offWidth, offHeight, offScreenResult.c_str());
-}
-
-void ScreenSession::SetExtendPhysicalScreenResolution(bool offScreenRenderValue)
-{
-    TLOGD(WmsLogTag::DMS, "screen extend Physical Screen Resolution come in.");
-    if (GetIsInternal()) {
-        TLOGW(WmsLogTag::DMS, "screen is internal");
-        return;
-    }
-    uint32_t offWidth = 0;
-    uint32_t offHeight = 0;
-    if (offScreenRenderValue) {
-        offWidth = property_.GetBounds().rect_.GetWidth();
-        offHeight = property_.GetBounds().rect_.GetHeight();
-    } else {
-        offWidth = property_.GetPhyBounds().rect_.GetWidth();
-        offHeight = property_.GetPhyBounds().rect_.GetHeight();
-    }
-    if (GetScreenCombination() == ScreenCombination::SCREEN_MIRROR) {
-        TLOGD(WmsLogTag::DMS, "screen mirror change.");
-        offWidth = property_.GetScreenRealWidth();
-        offHeight = property_.GetScreenRealHeight();
     }
     int32_t res = RSInterfaces::GetInstance().SetPhysicalScreenResolution(rsId_, offWidth, offHeight);
     if (GetScreenCombination() == ScreenCombination::SCREEN_MIRROR) {

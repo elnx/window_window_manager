@@ -140,7 +140,6 @@ constexpr int32_t REMOVE_DISPLAY_MODE = 0;
 const uint32_t SCREEN_STATE_AOD_OP_TIMEOUT_MS = 300;
 #endif
 const unsigned int XCOLLIE_TIMEOUT_10S = 10;
-const unsigned int XCOLLIE_TIMEOUT_30S = 30;
 constexpr int32_t CAST_WIRED_PROJECTION_START = 1005;
 constexpr int32_t CAST_WIRED_PROJECTION_STOP = 1007;
 constexpr uint32_t SLEEP_TIME_US = 10000;
@@ -172,9 +171,9 @@ constexpr float SECONDARY_ROTATION_270 = 270.0F;
 static const constexpr char* SET_SETTING_DPI_KEY {"default_display_dpi"};
 static bool g_offScreenRenderValue = true;
 std::vector<float> extendScreenDpiOptions {};
-constexpr int32_t EXTEND_SCREEN_DPI_OPTIONS_COUNT { 16 }; // The number of supported independent dpi
-constexpr float EXTEND_SCREEN_DPI_MIN_VALUE { 136.0f }; // Minimum value supported by independent dpi
-constexpr float EXTEND_SCREEN_DPI_INCREASE_STEP { 24.0f }; // The difference in adjacent gears supported by independent dpi
+constexpr int32_t EXTEND_SCREEN_DPI_OPTIONS_COUNT { 16 };
+constexpr float EXTEND_SCREEN_DPI_MIN_VALUE { 136.0f };
+constexpr float EXTEND_SCREEN_DPI_INCREASE_STEP { 24.0f };
 constexpr float EXTEND_SCREEN_DPI_BASELINE { 160.0f };
 const bool SUPPORT_COMPATIBLE_MODE =
     (system::GetIntParameter<int32_t>("const.settings.extend_display_function_list", 0) & 0x4) == 4;
@@ -313,8 +312,7 @@ WM_IMPLEMENT_SINGLE_INSTANCE(ScreenSessionManager)
 void ScreenSessionManager::InitExtendScreenDpiOptions()
 {
     for (int i = 0; i < EXTEND_SCREEN_DPI_OPTIONS_COUNT; ++i) {
-        extendScreenDpiOptions.push_back(EXTEND_SCREEN_DPI_MIN_VALUE
-            + EXTEND_SCREEN_DPI_INCREASE_STEP * static_cast<float>(i));
+        extendScreenDpiOptions.push_back(EXTEND_SCREEN_DPI_MIN_VALUE + EXTEND_SCREEN_DPI_INCREASE_STEP * i);
     }
 }
 
@@ -582,10 +580,7 @@ void ScreenSessionManager::Init()
     }
     AodLibInit();
     RegisterScreenChangeListener();
-    if(FoldScreenStateInternel::IsSecondaryDisplayFoldDevice() ||
-        FoldScreenStateInternel::IsSingleDisplaySuperFoldDevice() ||
-        FoldScreenStateInternel::IsSingleDisplayPocketFoldDevice() ||
-        FoldScreenStateInternel::IsSingleDisplayFoldDevice()) {
+    if(FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()) {
         RegisterFoldNotSwitchingListener();
     }
     if (!ScreenSceneConfig::IsSupportRotateWithSensor()) {
@@ -1187,7 +1182,7 @@ void ScreenSessionManager::SetScreenCorrection()
         screenRotation = ConvertOffsetToCorrectRotation(phyOffset);
     }
     auto correctionRet = rsInterface_.SetLogicalCameraRotationCorrection(screenId,
-        static_cast<ScreenRotation>(GetCurrentConfigCorrection()));
+        static_cast<ScreenRotation>(GetConfigCorrectionByDisplayMode(GetFoldDisplayMode())));
     auto ret = rsInterface_.SetScreenCorrection(screenId, screenRotation);
     oss << "screenRotation: " << static_cast<int32_t>(screenRotation) << " ret value: " << ret;
     oss << "correctionRet:" << correctionRet;
@@ -1852,7 +1847,7 @@ void ScreenSessionManager::HandleScreenConnectEvent(sptr<ScreenSession> screenSe
     screenConnectTaskStage_ = SCREEN_CONNECT_STAGE_ONE;
     InitRotationCorrectionMap(DISPLAYMODE_CORRECTION);
     {
-        std::shared_lock<std::shared_mutex> lock(ssmRotationCorrectionMutex_);
+        std::shared_lock<std::shared_mutex> lock(rotationCorrectionMutex_);
         screenSession->SetRotationCorrectionMap(rotationCorrectionMap_);
     }
     bool phyMirrorEnable = IsDefaultMirrorMode(screenId);
@@ -2498,7 +2493,7 @@ void ScreenSessionManager::HandleRotationCorrectionExemption(sptr<DisplayInfo>& 
         foldDisplayMode = foldDisplayModeAfterRotation;
     }
     {
-        std::shared_lock<std::shared_mutex> lock(ssmRotationCorrectionMutex_);
+        std::shared_lock<std::shared_mutex> lock(rotationCorrectionMutex_);
         auto it = rotationCorrectionMap_.find(foldDisplayMode);
         if (it != rotationCorrectionMap_.end() && it->second == 0 &&
             !IsSupportRotationCorrectionByWhiteList(foldDisplayMode)) {
@@ -2525,9 +2520,9 @@ void ScreenSessionManager::HandleRotationCorrectionExemption(sptr<DisplayInfo>& 
     RotationCorrectionWhiteConfig config;
     if (GetRotationCorrectionWhiteConfigByBundleName(bundleName, config)) {
         Rotation rotation = CorrectionRotationByWhiteConfig(config, displayInfo->GetRotation(), foldDisplayMode);
+        TLOGNFI(WmsLogTag::DMS, "correct rotation by white config, old:%{public}d, new:%{public}d, bundleName:"
+            "%{public}s", displayInfo->GetRotation(), rotation, bundleName.c_str());
         displayInfo->SetRotation(rotation);
-        TLOGNFI(WmsLogTag::DMS, "correct by white config, rotation: %{public}d, bundleName: %{public}s",
-            rotation, bundleName.c_str());
     }
 }
  
@@ -2622,9 +2617,9 @@ void ScreenSessionManager::GetRotationCorrectionWhiteListFromDatabase()
         return;
     }
     TLOGI(WmsLogTag::DMS, "success, list size:%{public}zu", rotationCorrectionWhiteList.size());
+    InitRotationCorrectionWhiteModeByWhiteList(rotationCorrectionWhiteList);
     {
         std::unique_lock<std::shared_mutex> lock(rotationCorrectionWhiteMutex_);
-        InitRotationCorrectionWhiteModeByWhiteList(rotationCorrectionWhiteList);
         rotationCorrectionWhiteList_ = std::move(rotationCorrectionWhiteList);
     }
 }
@@ -3034,7 +3029,6 @@ void ScreenSessionManager::CalculateStartWhenTransferState(sptr<ScreenSession> s
         ScreenPropertyChangeReason::RELATIVE_POSITION_CHANGE);
     dynamicSession->PropertyChange(dynamicSession->GetScreenProperty(),
         ScreenPropertyChangeReason::RELATIVE_POSITION_CHANGE);
-    NotifyScreenModeChange();
 }
 
 void ScreenSessionManager::HandleStaticOnLeft(MultiScreenPositionOptions& staticScreenOptions,
@@ -3639,8 +3633,6 @@ void ScreenSessionManager::HandleResolutionEffectChangeWhenRotate()
     }
     if (!IsVertical(internalSession->GetRotation())) {
         HandleResolutionEffectChange();
-    } else {
-        RecoveryResolutionEffect();
     }
 #endif
 }
@@ -3773,7 +3765,8 @@ bool ScreenSessionManager::RecoveryResolutionEffect()
      * orientation and keyboard state. This state does not normally exist, and it is expected that the logic for
      * ResolutionEffect should not be applied. Therefore, a status check for SuperFoldStatus needs to be added.
      */
-    if (FoldScreenStateInternel::IsSuperFoldDisplayDevice() && GetSuperFoldStatus() == SuperFoldStatus::KEYBOARD){
+    if (FoldScreenStateInternel::IsSuperFoldDisplayDevice() && (IsVertical(internalSession->GetRotation()) ||
+        GetSuperFoldStatus() != SuperFoldStatus::EXPANDED)){
         TLOGNFI(WmsLogTag::DMS, "SuperFoldDisplayDevice status not support");
         return false;
     }
@@ -4437,9 +4430,9 @@ void ScreenSessionManager::SetInnerScreenFallbackPlan(sptr<ScreenSession> screen
 float ScreenSessionManager::CalDefaultExtendScreenDensity(ScreenProperty& property)
 {
     float PPI = property.GetScreenRealPPI();
-    if (PPI > EPSILON && EXTEND_SCREEN_DPI_BASELINE > EPSILON) {
+    if (PPI > EPSILON) {
         float defaultExtendScreenDPI = std::ceil(PPI * PHYSICAL_MASS);
-        return defaultExtendScreenDPI / EXTEND_SCREEN_DPI_BASELINE;
+        return defaultExtendScreenDPI / BASELINE_DENSITY;
     } else {
         return densityDpi_;
     }
@@ -4448,9 +4441,6 @@ float ScreenSessionManager::CalDefaultExtendScreenDensity(ScreenProperty& proper
 float ScreenSessionManager::GetOptionalDpi(const float dpi) {
     if (dpi <= EXTEND_SCREEN_DPI_BASELINE + EPSILON) {
         return EXTEND_SCREEN_DPI_BASELINE;
-    }
-    if (extendScreenDpiOptions.empty()) {
-        return dpi;
     }
     auto it = std::lower_bound(extendScreenDpiOptions.begin(), extendScreenDpiOptions.end(), dpi);
     if (it == extendScreenDpiOptions.end()) {
@@ -4467,31 +4457,22 @@ float ScreenSessionManager::GetOptionalDpi(const float dpi) {
 void ScreenSessionManager::GetOrCalExtendScreenDefaultDensity(const sptr<ScreenSession> session,
     ScreenProperty& property, float& extendDensity)
 {
-    if (!SUPPORT_COMPATIBLE_MODE) {
-        TLOGNFI(WmsLogTag::DMS, "Not Support.");
+    if (g_offScreenRenderValue) {
         return;
     }
-    const std::map<std::string, std::string>& dpiMap = ScreenSettingHelper::GetDpiMode();
+    std::map<std::string, std::string> dpiMap = ScreenSettingHelper::GetDpiMode();
     std::string serialNumber = session->GetSerialNumber();
     auto it = dpiMap.find(serialNumber);
     if (it == dpiMap.end()) {
         float density_ = CalDefaultExtendScreenDensity(property);
-        float dpi = GetOptionalDpi(density_ * EXTEND_SCREEN_DPI_BASELINE);
-        extendDefaultDensity_ = dpi / EXTEND_SCREEN_DPI_BASELINE;
-        if (g_offScreenRenderValue) {
-            return;
-        }
+        float dpi = GetOptionalDpi(density_ * BASELINE_DENSITY);
+        extendDefaultDensity_ = dpi / BASELINE_DENSITY;
         extendDensity = extendDefaultDensity_;
         g_extendScreenDpiCoef = EXTEND_SCREEN_DPI_DEFAULT_PARAMETER;
-        TLOGNFW(WmsLogTag::DMS, "get setting dpi fail, use extend screen default dpi: "
-        "%{public}f", extendDensity);
+        TLOGNFW(WmsLogTag::DMS, "get setting dpi fail, use extend screen default dpi");
     } else {
-        if (g_offScreenRenderValue) {
-            return;
-        }
-        g_extendScreenDpiCoef = std::stof(it->second) / EXTEND_SCREEN_DPI_BASELINE;
+        g_extendScreenDpiCoef = std::stof(dpiMap[serialNumber]) / BASELINE_DENSITY;
         extendDensity = EXTEND_SCREEN_DPI_DEFAULT_PARAMETER;
-        TLOGNFI(WmsLogTag::DMS, "get setting dpi: %{public}f", g_extendScreenDpiCoef);
     }
 }
 
@@ -4984,33 +4965,6 @@ void ScreenSessionManager::GetInternalAndExternalSession(sptr<ScreenSession>& in
     }
 }
 
-sptr<ScreenSession> ScreenSessionManager::GetExternalSession()
-{
-    std::map<ScreenId, sptr<ScreenSession>> screenSessionMap;
-    {
-        std::lock_guard<std::recursive_mutex> lock(screenSessionMapMutex_);
-        screenSessionMap = screenSessionMap_;
-    }
-    for (const auto& sessionIt : screenSessionMap) {
-        auto screenSession = sessionIt.second;
-        if (screenSession == nullptr) {
-            TLOGNFE(WmsLogTag::DMS, "screenSession is nullptr!");
-            continue;
-        }
-        if (!screenSession->GetIsCurrentInUse()) {
-            TLOGNFE(WmsLogTag::DMS, "screenSession not in use!");
-            continue;
-        }
-        if (screenSession->GetScreenProperty().GetScreenType() != ScreenType::REAL ||
-            screenSession->isInternal_) {
-            continue;
-        }
-        TLOGNFI(WmsLogTag::DMS, "external screenId = %{public}" PRIu64, sessionIt.first);
-        return screenSession;
-    }
-    return nullptr;
-}
-
 bool ScreenSessionManager::SetScreenPowerById(ScreenId screenId, ScreenPowerState state,
     PowerStateChangeReason reason)
 {
@@ -5153,7 +5107,6 @@ bool ScreenSessionManager::SetDisplayState(DisplayState state)
         return false;
     }
     TLOGNFI(WmsLogTag::DMS, "[UL_POWER]state: %{public}d", state);
-    DmsXcollie dmsXcollie("DMS:SetScreenOffDelayTime", XCOLLIE_TIMEOUT_30S);
     if (!sessionDisplayPowerController_) {
         TLOGNFE(WmsLogTag::DMS, "[UL_POWER]sessionDisplayPowerController_ is null");
         return false;
@@ -5552,10 +5505,12 @@ void ScreenSessionManager::TryToRecoverFoldDisplayMode(ScreenPowerStatus status)
 #endif
 }
 
+#ifdef FOLD_ABILITY_ENABLE
 bool ScreenSessionManager::IsInRecoveringProcess()
 {
     return isRecoveringDisplayMode_;
 }
+#endif
 
 bool ScreenSessionManager::SetScreenPower(ScreenPowerStatus status, PowerStateChangeReason reason)
 {
@@ -5992,8 +5947,9 @@ bool ScreenSessionManager::GetWaitingForCoordinationReady() const
     return isWaitingForCoordinationReady_.load();
 }
 
-void ScreenSessionManager::WaitForCoordinationReady(std::unique_lock<std::mutex>& lock)
+void ScreenSessionManager::WaitForCoordinationReady()
 {
+    std::unique_lock<std::mutex> lock(coordinationReadyMutex_);
     SetWaitingForCoordinationReady(true);
     bool isCoordinationReady = isCoordinationReady_.load();
     TLOGI(WmsLogTag::DMS, "begin wait coordination ready. need wait: %{public}d", isCoordinationReady);
@@ -6051,33 +6007,35 @@ void ScreenSessionManager::SetExtendScreenDpiFromSettingData()
     }
     ScreenSettingHelper::GetSettingOffScreenRenderValue(g_offScreenRenderValue,
         SETTING_OFF_SCREEN_RENDERING_SWITCH_KEY); 
-    sptr<ScreenSession> externalSession = GetExternalSession();
-    if (externalSession == nullptr) {
-        TLOGNFE(WmsLogTag::DMS, "extend screen session is null.");
+    sptr<ScreenSession> innerSession = nullptr;
+    sptr<ScreenSession> externalSession = nullptr;
+    GetInternalAndExternalSession(innerSession, externalSession);
+    if (!innerSession || !externalSession) {
+        TLOGNFE(WmsLogTag::DMS, "screen session is null.");
         return;
     }
-    auto externalScreenProperty = externalSession->GetScreenProperty();
-    RRect previousScreenBounds = externalScreenProperty.GetBounds();
+    RRect previousScreenBounds = externalSession->GetScreenProperty().GetBounds();
     sptr<ScreenSession> phyScreenSession = GetPhysicalScreenSession(externalSession->GetRSScreenId());
+    auto externalScreenProperty = externalSession->GetScreenProperty();
     if (g_offScreenRenderValue) {
+        SetExtendScreenDpi();
         InitExtendScreenProperty(phyScreenSession->GetScreenId(), phyScreenSession,
             phyScreenSession->GetScreenProperty());
         InitExtendScreenProperty(externalSession->GetScreenId(), externalSession, externalScreenProperty);
-        SetExtendScreenDpi();
-    } else {      
+    } else {            
         auto externalphyBounds = externalScreenProperty.GetPhyBounds();
-        externalSession->SetExtendProperty(externalphyBounds, false);
-        phyScreenSession->SetExtendProperty(externalphyBounds, false);
-        uint32_t screenWidth = externalphyBounds.rect_.GetWidth();
-        uint32_t screenHeight = externalphyBounds.rect_.GetHeight();
-        externalSession->SetAvailableArea({0, 0, screenWidth, screenHeight});
-        externalSession->SetValidWidth(screenWidth);
-        externalSession->SetValidHeight(screenHeight);
+        externalSession->SetExtendProperty(externalphyBounds, g_offScreenRenderValue);
+        phyScreenSession->SetExtendProperty(externalphyBounds, g_offScreenRenderValue);
+        uint32_t offWidth = externalphyBounds.rect_.GetWidth();
+        uint32_t offHeight = externalphyBounds.rect_.GetHeight();
+        int32_t res = RSInterfaces::GetInstance().SetPhysicalScreenResolution(
+            externalSession->GetRSScreenId(), offWidth, offHeight);
+        std::string offScreenResult = (res == StatusCode::SUCCESS) ? "success" : "failed";
+        TLOGNFW(WmsLogTag::DMS, "rsId=%{public}" PRIu64" offScreen width=%{public}u height=%{public}u %{public}s",
+            externalSession->GetRSScreenId(), offWidth, offHeight, offScreenResult.c_str());
         SetExtendScreenIndepDpi();
-        TLOGNFI(WmsLogTag::DMS, "set extend property, width: %{public}u, height: %{public}u",
-            screenWidth, screenHeight);
     }
-    externalSession->SetExtendPhysicalScreenResolution(g_offScreenRenderValue);
+    externalSession->SetScreenOffScreenRendering();
     CheckAndNotifyChangeMode(previousScreenBounds, externalSession);
     OnScreenModeChange(ScreenModeChangeEvent::END);
 #endif
@@ -6429,13 +6387,10 @@ void ScreenSessionManager::UpdateScreenRotationProperty(ScreenId screenId, const
     }
     if (g_isPcDevice) {
         sptr<ScreenSession> physicalScreen = GetPhysicalScreenSession(screenSession->GetRSScreenId());
-        if (FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
-           if (isSwitchUser) {
-                screenSession->SetPointerActiveWidth(0);
-                screenSession->SetPointerActiveHeight(0);
-           }
-            GetStaticAndDynamicSession();
+        if (physicalScreen) {
+            physicalScreen->UpdatePropertyAfterRotation(bounds, rotation, GetFoldDisplayMode());
         }
+        GetStaticAndDynamicSession();
         NotifyScreenModeChange();
     }
     SetFoldDisplayModeAfterRotation(GetFoldDisplayMode());
@@ -7373,40 +7328,31 @@ DMError ScreenSessionManager::SetVirtualMirrorScreenCanvasRotation(ScreenId scre
     return DMError::DM_OK;
 }
 
-DMError ScreenSessionManager::ResizeVirtualScreen(ScreenId screenId, uint32_t width, uint32_t height)
-{
-    if (!SessionPermission::IsSystemCalling()) {
-        TLOGNFE(WmsLogTag::DMS, "Permission Denied! calling: %{public}s, pid: %{public}d",
-            SysCapUtil::GetClientName().c_str(), IPCSkeleton::GetCallingPid());
-        return DMError::DM_ERROR_NOT_SYSTEM_APP;
-    }
-    TLOGNFW(WmsLogTag::DMS, "screenId: %{public}" PRIu64", width: %{public}u, height: %{public}u.",
-        screenId, width, height);
-    sptr<ScreenSession> screenSession = GetScreenSession(screenId);
-    if (screenSession == nullptr || screenSession->GetScreenProperty().GetScreenType() != ScreenType::VIRTUAL) {
-        TLOGNFE(WmsLogTag::DMS, "No such screen or not virtual screen.");
-        return DMError::DM_ERROR_NULLPTR;
-    }
-    if (screenSession->GetActiveScreenMode()->width_ == width &&
-        screenSession->GetActiveScreenMode()->height_ == height) {
-        TLOGNFE(WmsLogTag::DMS, "Target width and height of the screen are the same as the current values");
-        return DMError::DM_ERROR_NULLPTR;
-    }
-    ScreenId rsScreenId;
-    if (!screenIdManager_.ConvertToRsScreenId(screenId, rsScreenId)) {
-        TLOGNFE(WmsLogTag::DMS, "No corresponding rsId");
-        return DMError::DM_ERROR_NULLPTR;
-    }
-    int32_t rsRet = rsInterface_.ResizeVirtualScreen(rsScreenId, width, height);
-    if (rsRet != RSERROR_SUCCESS) {
-        TLOGNFE(WmsLogTag::DMS, "RS side failed in resizing virtual screen, rsRet: %{public}d", rsRet);
-        return DMError::DM_ERROR_RENDER_SERVICE_FAILED;
-    }
-    screenSession->Resize(width, height);
-    screenSession->PropertyChange(screenSession->GetScreenProperty(),
-        ScreenPropertyChangeReason::VIRTUAL_SCREEN_RESIZE);
-    return DMError::DM_OK;
-}
+ DMError ScreenSessionManager::ResizeVirtualScreen(ScreenId screenId, uint32_t width, uint32_t height)
+ {
+     if (!SessionPermission::IsSystemCalling()) {
+         TLOGNFE(WmsLogTag::DMS, "Permission Denied! calling: %{public}s, pid: %{public}d",
+             SysCapUtil::GetClientName().c_str(), IPCSkeleton::GetCallingPid());
+         return DMError::DM_ERROR_NOT_SYSTEM_APP;
+     }
+     TLOGNFW(WmsLogTag::DMS, "screenId: %{public}" PRIu64", width: %{public}u, height: %{public}u.",
+         screenId, width, height);
+     sptr<ScreenSession> screenSession = GetScreenSession(screenId);
+     if (screenSession == nullptr) {
+         TLOGNFE(WmsLogTag::DMS, "No such screen.");
+         return DMError::DM_ERROR_INVALID_PARAM;
+     }
+     ScreenId rsScreenId;
+     if (!screenIdManager_.ConvertToRsScreenId(screenId, rsScreenId)) {
+         TLOGNFE(WmsLogTag::DMS, "No corresponding rsId");
+         return DMError::DM_ERROR_INVALID_PARAM;
+     }
+     rsInterface_.ResizeVirtualScreen(rsScreenId, width, height);
+     screenSession->Resize(width, height);
+     screenSession->PropertyChange(screenSession->GetScreenProperty(),
+         ScreenPropertyChangeReason::VIRTUAL_SCREEN_RESIZE);
+     return DMError::DM_OK;
+ }
 
 DMError ScreenSessionManager::DestroyVirtualScreen(ScreenId screenId, bool isCallingByThirdParty)
 {
@@ -7579,11 +7525,6 @@ DMError ScreenSessionManager::MakeMirrorForRecord(const std::vector<ScreenId>& m
     std::vector<ScreenId>& mirrorScreenIds, ScreenId& screenGroupId)
 {
 #ifdef FOLD_ABILITY_ENABLE
-    if (!SessionPermission::IsSystemCalling()) {
-        TLOGNFE(WmsLogTag::DMS, "Permission Denied! calling: %{public}s, pid: %{public}d",
-            SysCapUtil::GetClientName().c_str(), IPCSkeleton::GetCallingPid());
-        return DMError::DM_ERROR_NOT_SYSTEM_APP;
-    }
     auto realScreenId = SuperFoldPolicy::GetInstance().GetRealScreenId(mainScreenIds);
     TLOGNFI(WmsLogTag::DMS, "realScreenId: %{public}llu", static_cast<uint64_t>(realScreenId));
     if (FoldScreenStateInternel::IsSuperFoldDisplayDevice() && realScreenId != SCREEN_ID_INVALID) {
@@ -10939,7 +10880,10 @@ void ScreenSessionManager::SetDefaultMultiScreenModeWhenSwitchUser()
         TLOGNFE(WmsLogTag::DMS, "screen session is null.");
         return;
     }
-    UpdateSwitchUser(true);
+    {
+        std::unique_lock<std::mutex> lock(switchUserMutex_);
+        userSwitching_ = true;
+    }
     std::ostringstream oss;
     oss << "innerScreen screenId: " << innerSession->GetScreenId()
         << ", rsId: " << innerSession->GetRSScreenId()
@@ -10954,7 +10898,10 @@ void ScreenSessionManager::SetDefaultMultiScreenModeWhenSwitchUser()
             ExitOuterOnlyMode(innerSession->GetRSScreenId(), externalSession->GetRSScreenId(),
                 MultiScreenMode::SCREEN_MIRROR);
             switchUserCV_.notify_all();
-            UpdateSwitchUser(false);
+            {
+                std::unique_lock<std::mutex> lock(switchUserMutex_);
+                userSwitching_ = false;
+            }
         } else {
             TLOGNFI(WmsLogTag::DMS, "change to mirror.");
             SetIsOuterOnlyMode(false);
@@ -10963,7 +10910,10 @@ void ScreenSessionManager::SetDefaultMultiScreenModeWhenSwitchUser()
     } else {
         TLOGNFI(WmsLogTag::DMS, "already mirror.");
         switchUserCV_.notify_all();
-        UpdateSwitchUser(false);
+        {
+            std::unique_lock<std::mutex> lock(switchUserMutex_);
+            userSwitching_ = false;
+        }
     }
 #endif
 }
@@ -13704,12 +13654,14 @@ void ScreenSessionManager::SetExtendScreenDpi()
 
 void ScreenSessionManager::SetExtendScreenIndepDpi()
 {
-    sptr<ScreenSession> externalSession = GetExternalSession();
-    if (!externalSession) {
-        TLOGNFE(WmsLogTag::DMS, "extend screen session is null.");
+    sptr<ScreenSession> innerSession = nullptr;
+    sptr<ScreenSession> externalSession = nullptr;
+    GetInternalAndExternalSession(innerSession, externalSession);
+    if (!innerSession || !externalSession) {
+        TLOGNFE(WmsLogTag::DMS, "screen session is null.");
         return;
     }
-    const std::map<std::string, std::string>& dpiMap = ScreenSettingHelper::GetDpiMode();
+    std::map<std::string, std::string> dpiMap = ScreenSettingHelper::GetDpiMode();
     std::string serialNumber = externalSession->GetSerialNumber();
     ScreenId screenId = externalSession->GetScreenId();
     auto it = dpiMap.find(serialNumber);
@@ -13718,7 +13670,7 @@ void ScreenSessionManager::SetExtendScreenIndepDpi()
             "use default density: %{public}f", extendDefaultDensity_);
         SetVirtualPixelRatio(screenId, extendDefaultDensity_);
     } else {
-        float density_ = std::stof(it->second) / EXTEND_SCREEN_DPI_BASELINE;
+        float density_ = std::stof(dpiMap[serialNumber]) / BASELINE_DENSITY;
         SetVirtualPixelRatio(screenId, density_);
         TLOGNFI(WmsLogTag::DMS, "get setting extend screen density: %{public}f", density_);
     }
@@ -14783,7 +14735,7 @@ Rotation ScreenSessionManager::GetConfigCorrectionByDisplayMode(FoldDisplayMode 
         return Rotation::ROTATION_0;
     }
     InitRotationCorrectionMap(DISPLAYMODE_CORRECTION);
-    std::shared_lock<std::shared_mutex> lock(ssmRotationCorrectionMutex_);
+    std::shared_lock<std::shared_mutex> lock(rotationCorrectionMutex_);
     auto iter = rotationCorrectionMap_.find(displayMode);
     if (iter == rotationCorrectionMap_.end()) {
         return Rotation::ROTATION_0;
@@ -14794,10 +14746,10 @@ Rotation ScreenSessionManager::GetConfigCorrectionByDisplayMode(FoldDisplayMode 
  
 void ScreenSessionManager::InitRotationCorrectionMap(std::string displayModeCorrectionConfig)
 {
-    std::unique_lock<std::shared_mutex> lock(ssmRotationCorrectionMutex_);
     if (!rotationCorrectionMap_.empty()) {
         return;
     }
+    std::unique_lock<std::shared_mutex> lock(rotationCorrectionMutex_);
     rotationCorrectionMap_.clear();
     std::vector<std::string> displayModeCorrections = {};
     bool splitSuccess = ScreenSettingHelper::SplitString(displayModeCorrections, displayModeCorrectionConfig, ';');
@@ -15192,12 +15144,6 @@ void ScreenSessionManager::ClearScreenPowerStatus(ScreenId rsScreenId)
 {
     std::lock_guard<std::mutex> lock(screenPowerStatusMapMutex_);
     screenPowerStatusMap_.erase(rsScreenId);
-}
-
-void ScreenSessionManager::UpdateSwitchUser(bool userSwitching)
-{
-    std::unique_lock<std::mutex> lock(switchUserMutex_);
-    userSwitching_ = userSwitching;
 }
 // LCOV_EXCL_STOP
 } // namespace OHOS::Rosen

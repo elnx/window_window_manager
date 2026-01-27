@@ -36,7 +36,6 @@ using HandlWritePropertyFunc = bool (WindowSessionProperty::*)(Parcel& parcel);
 using HandlReadPropertyFunc = void (WindowSessionProperty::*)(Parcel& parcel);
 using TransitionAnimationMapType = std::unordered_map<WindowTransitionType, std::shared_ptr<TransitionAnimation>>;
 constexpr float WINDOW_CORNER_RADIUS_INVALID = -1.0f;
-constexpr float WINDOW_SHADOW_RADIUS_INVALID = -1.0f;
 
 class WindowSessionProperty : public Parcelable {
 public:
@@ -730,8 +729,6 @@ public:
     bool Marshalling(Parcel& parcel) const override;
     static CompatibleModeProperty* Unmarshalling(Parcel& parcel);
 
-    void CopyFrom(const sptr<CompatibleModeProperty>& property);
-
     std::string ToString() const
     {
         std::stringstream ss;
@@ -1103,7 +1100,7 @@ struct SystemSessionConfig : public Parcelable {
         return IsPcWindow() || (IsPadWindow() && IsFreeMultiWindowMode());
     }
 
-    bool IsSupportPCMode() const
+    bool isSupportPCMode() const
     {
         return IsPcWindow() || IsFreeMultiWindowMode();
     }

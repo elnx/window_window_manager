@@ -335,6 +335,50 @@ namespace window {
     bottomRect: Rect;
   }
 
+  export interface UIEnvAvoidAreaVP {
+    visible: boolean;
+    leftRect: RectInVP;
+    topRect: RectInVP;
+    rightRect: RectInVP;
+    bottomRect: RectInVP;
+  }
+
+  export class UIEnvAvoidAreaVPInternal implements UIEnvAvoidAreaVP {
+    visible: boolean;
+    leftRect: RectInVP;
+    topRect: RectInVP;
+    rightRect: RectInVP;
+    bottomRect: RectInVP;
+  }
+
+  export interface UIEnvWindowAvoidAreaInfoPX {
+    statusBar: AvoidArea;
+    cutout: AvoidArea;
+    keyboard: AvoidArea;
+    navigationIndicator: AvoidArea;
+  }
+
+  export class UIEnvWindowAvoidAreaInfoPXInternal implements UIEnvWindowAvoidAreaInfoPX {
+    statusBar: AvoidArea;
+    cutout: AvoidArea;
+    keyboard: AvoidArea;
+    navigationIndicator: AvoidArea;
+  }
+
+  export interface UIEnvWindowAvoidAreaInfoVP {
+    statusBar: UIEnvAvoidAreaVP;
+    cutout: UIEnvAvoidAreaVP;
+    keyboard: UIEnvAvoidAreaVP;
+    navigationIndicator: UIEnvAvoidAreaVP;
+  }
+
+  export class UIEnvWindowAvoidAreaInfoVPInternal implements UIEnvWindowAvoidAreaInfoVP {
+    statusBar: UIEnvAvoidAreaVP;
+    cutout: UIEnvAvoidAreaVP;
+    keyboard: UIEnvAvoidAreaVP;
+    navigationIndicator: UIEnvAvoidAreaVP;
+  }
+
   /**
    * System bar tint of region
    *
@@ -357,7 +401,7 @@ namespace window {
     /**
      * The visibility of system bar
      *
-     * @type { ?boolean }
+     * @type { boolean }
      * @syscap SystemCapability.WindowManager.WindowManager.Core
      * @systemapi Hide this for inner system use.
      * @since 8
@@ -367,7 +411,7 @@ namespace window {
     /**
      * The region of system bar
      *
-     * @type { ?Rect }
+     * @type { Rect }
      * @syscap SystemCapability.WindowManager.WindowManager.Core
      * @systemapi Hide this for inner system use.
      * @since 8
@@ -377,7 +421,7 @@ namespace window {
     /**
      * The background color of the system bar.
      *
-     * @type { ?string }
+     * @type { string }
      * @syscap SystemCapability.WindowManager.WindowManager.Core
      * @systemapi Hide this for inner system use.
      * @since 8
@@ -387,7 +431,7 @@ namespace window {
     /**
      * The content color of the system bar.
      *
-     * @type { ?string }
+     * @type { string }
      * @syscap SystemCapability.WindowManager.WindowManager.Core
      * @systemapi Hide this for inner system use.
      * @since 8
@@ -625,6 +669,20 @@ namespace window {
     }
   }
 
+  export interface RectInVP {
+    left: double;
+    top: double;
+    width: double;
+    height: double;
+  }
+
+  export class RectInVPInternal implements RectInVP {
+    left: double;
+    top: double;
+    width: double;
+    height: double;
+  }
+
   export interface RectChangeOptions {
     rect: Rect;
     reason: RectChangeReason;
@@ -633,6 +691,16 @@ namespace window {
   export class SizeInternal implements Size {
     width: int;
     height: int;
+  }
+
+  export interface SizeInVP {
+    width: double;
+    height: double;
+  }
+
+  export class SizeInVPInternal implements SizeInVP {
+    width: double;
+    height: double;
   }
 
   export interface Position {
@@ -824,11 +892,11 @@ export enum WindowEventType {
     WINDOW_DESTROYED = 7
 }
 
-export enum WindowStageLifecycleEventType {
-    SHOWN = 1,
+export enum WindowStageLifeCycleEventType {
+    FOREGROUND = 1,
     RESUMED = 2,
     PAUSED = 3,
-    HIDDEN = 4,
+    BACKGROUND = 4,
 }
 
 export enum WindowMode {
@@ -2463,7 +2531,6 @@ export class WindowStageInternal implements WindowStage {
     private static native nativeTransferDynamic(nativeObj: long): ESValue;
     public native loadContentSync(nativeObj: long, path: string, storage?: LocalStorage): void;
     public native loadContentByNameSync(nativeObj: long, path: string, storage?: LocalStorage): void;
-    public native releaseUIContentSync(nativeObj: long): void;
     public native disableWindowDecorSync(nativeObj:long): void;
     public native setShowOnLockScreenSync(nativeObj:long, showOnLockScreen: boolean): void;
     public native setWindowModal(nativeObj: long, isModal: boolean): void;
@@ -2544,17 +2611,6 @@ export class WindowStageInternal implements WindowStage {
       } catch (err: Error) {
         callback(err as BusinessError, undefined);
       }
-    }
-
-    public releaseUIContent(): Promise<void> {
-      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
-        try {
-          this.releaseUIContentSync(this.nativeObj);
-          resolve(undefined);
-        } catch (err: Error) {
-          reject(err as BusinessError);
-        }
-      });
     }
 
     public disableWindowDecor(): void {
@@ -2815,14 +2871,6 @@ export class WindowStageInternal implements WindowStage {
     public offWindowStageEvent(callback?: Callback<WindowStageEventType>): void {
       this.offSync(this.nativeObj, 'windowStageEvent', callback);
     }
-
-    public onWindowStageLifecycleEvent(callback: Callback<WindowStageLifecycleEventType>): void {
-      this.onSync(this.nativeObj, 'windowStageLifecycleEvent', callback);
-    }
-
-    public offWindowStageLifecycleEvent(callback?: Callback<WindowStageLifecycleEventType>): void {
-      this.offSync(this.nativeObj, 'windowStageLifecycleEvent', callback);
-    }
 }
 
 export interface WindowStage {
@@ -2832,7 +2880,6 @@ export interface WindowStage {
     loadContentByName(name: string, storage: LocalStorage, callback: AsyncCallback<void>): void;
     loadContentByName(name: string, storage?: LocalStorage): Promise<void>;
     loadContentByName(name: string, callback: AsyncCallback<void>): void;
-    releaseUIContent(): Promise<void>;
     getMainWindowSync(): Window;
     getMainWindow(): Promise<Window>;
     getMainWindow(callback: AsyncCallback<Window>): void;
@@ -2863,8 +2910,6 @@ export interface WindowStage {
     off<T>(eventType: string, callback?: Callback<T>): void;
     onWindowStageEvent(callback: Callback<WindowStageEventType>): void;
     offWindowStageEvent(callback?: Callback<WindowStageEventType>): void;
-    onWindowStageLifecycleEvent(callback: Callback<WindowStageLifecycleEventType>): void;
-    offWindowStageLifecycleEvent(callback?: Callback<WindowStageLifecycleEventType>): void;
 }
 
 export class WindowInternal implements Window {
@@ -2947,7 +2992,6 @@ export class WindowInternal implements Window {
     private native setWindowTouchableSync(nativeObj: long, isTouchable: boolean): void;
     private native setDialogBackGestureEnabledSync(nativeObj: long, enabled: boolean): void;
     private native setWindowMaskSync(nativeObj: long, windowMask: Array<Array<long>>): void;
-    private native clearWindowMaskSync(nativeObj: long): void;
     private native getUIContextSync(nativeObj: long): UIContext;
     private native getWindowAvoidAreaSync(nativeObj: long, type: int): AvoidArea;
     private native setWindowBrightness(nativeObj: long, brightness: double): void;
@@ -3039,8 +3083,6 @@ export class WindowInternal implements Window {
     private native setWindowShadowEnabledSync(nativeObj: long, enable: boolean): void;
     private native isImmersiveLayoutSync(nativeObj: long): boolean;
     private native keepKeyboardOnFocusSync(nativeObj: long, enable: boolean): void;
-    private native enableLandscapeMultiWindow(nativeObj: long): void;
-    private native disableLandscapeMultiWindow(nativeObj: long): void;
 
     private native setWindowTransitionAnimation(nativeObj: long, transitionType: WindowTransitionType,
         animation: TransitionAnimation): void;
@@ -3886,18 +3928,6 @@ export class WindowInternal implements Window {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
         taskpool.execute((): void => {
           this.setWindowMaskSync(this.nativeObj, windowMask);
-        }).then((ret: Any) => {
-          resolve(undefined);
-        }).catch((err: Any) => {
-          reject(err as BusinessError);
-        });
-      });
-    }
-
-    public clearWindowMask(): Promise<void> {
-      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
-        taskpool.execute((): void => {
-          this.clearWindowMaskSync(this.nativeObj);
         }).then((ret: Any) => {
           resolve(undefined);
         }).catch((err: Any) => {
@@ -4846,30 +4876,6 @@ export class WindowInternal implements Window {
       });
     }
 
-    public enableLandscapeMultiWindow(): Promise<void> {
-      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
-        taskpool.execute(() => {
-          this.enableLandscapeMultiWindow(this.nativeObj);
-        }).then((ret: Any) => {
-          resolve(undefined);
-        }).catch((err: Any) => {
-          reject(err as BusinessError);
-        });
-      });
-    }
-
-    public disableLandscapeMultiWindow(): Promise<void> {
-      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
-        taskpool.execute(() => {
-          this.disableLandscapeMultiWindow(this.nativeObj);
-        }).then((ret: Any) => {
-          resolve(undefined);
-        }).catch((err: Any) => {
-          reject(err as BusinessError);
-        });
-      });
-    }
-
     public setResizeByDragEnabled(enable: boolean, callback: AsyncCallback<void>) {
       taskpool.execute(() => {
         this.setResizeByDragEnabled(this.nativeObj, enable);
@@ -5232,7 +5238,6 @@ export interface Window {
     setWindowTouchable(isTouchable: boolean, callback: AsyncCallback<void>): void;
     setDialogBackGestureEnabled(enabled: boolean): Promise<void>;
     setWindowMask(windowMask: Array<Array<long>>): Promise<void>;
-    clearWindowMask(): Promise<void>;
     setTouchableAreas(rects: Array<Rect>): void;
     getUIContext(): UIContext;
     getWindowAvoidArea(type: AvoidAreaType): AvoidArea;
@@ -5367,8 +5372,6 @@ export interface Window {
     startMoving(): Promise<void>;
     startMoving(offsetX: int, offsetY: int): Promise<void>;
     stopMoving(): Promise<void>;
-    enableLandscapeMultiWindow(): Promise<void>;
-    disableLandscapeMultiWindow(): Promise<void>;
     setResizeByDragEnabled(enable: boolean, callback: AsyncCallback<void>): void;
     setResizeByDragEnabled(enable: boolean): Promise<void>;
     enableDrag(enable: boolean): Promise<void>;
@@ -5922,8 +5925,8 @@ function runAvoidAreaChangeCallback(cb: object, area: object, type: int): void {
 }
 
 function runWindowStageLifecycleEventCallback(cb: object, cbArg: int): void {
-    const func = cb as (cbArg: WindowStageLifecycleEventType) => void;
-    func(cbArg as WindowStageLifecycleEventType);
+    const func = cb as (cbArg: WindowStageLifeCycleEventType) => void;
+    func(cbArg as WindowStageLifeCycleEventType);
 }
 
 function runWindowEventCallback(cb: object, cbArg: int): void {

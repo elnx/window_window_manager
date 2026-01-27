@@ -122,7 +122,6 @@ const std::string CALLING_SESSION_ID_CHANGE_CB = "callingWindowIdChange";
 const std::string ROTATION_LOCK_CHANGE_CB = "rotationLockChange";
 const std::string SNAPSHOT_SKIP_CHANGE_CB = "snapshotSkipChange";
 const std::string COMPATIBLE_MODE_CHANGE_CB = "compatibleModeChange";
-const std::string RECOVER_WINDOW_EFFECT_CB = "recoverWindowEffect";
 
 constexpr int ARG_COUNT_1 = 1;
 constexpr int ARG_COUNT_2 = 2;
@@ -237,7 +236,6 @@ const std::map<std::string, ListenerFuncType> ListenerFuncMap {
     {ROTATION_LOCK_CHANGE_CB,               ListenerFuncType::ROTATION_LOCK_CHANGE_CB},
     {SNAPSHOT_SKIP_CHANGE_CB,               ListenerFuncType::SNAPSHOT_SKIP_CHANGE_CB},
     {COMPATIBLE_MODE_CHANGE_CB,             ListenerFuncType::COMPATIBLE_MODE_CHANGE_CB},
-    {RECOVER_WINDOW_EFFECT_CB,              ListenerFuncType::RECOVER_WINDOW_EFFECT_CB},
 };
 
 const std::vector<std::string> g_syncGlobalPositionPermission {
@@ -645,6 +643,7 @@ void JsSceneSession::BindNativeMethodForFocus(napi_env env, napi_value objValue,
 {
     BindNativeFunction(env, objValue, "setFocusable", moduleName, JsSceneSession::SetFocusable);
     BindNativeFunction(env, objValue, "setFocusableOnShow", moduleName, JsSceneSession::SetFocusableOnShow);
+    BindNativeFunction(env, objValue, "setSystemFocusable", moduleName, JsSceneSession::SetSystemFocusable);
     BindNativeFunction(env, objValue, "setSystemSceneBlockingFocus", moduleName,
         JsSceneSession::SetSystemSceneBlockingFocus);
     BindNativeFunction(env, objValue, "setExclusivelyHighlighted", moduleName,
@@ -741,7 +740,7 @@ void JsSceneSession::ProcessWindowDragHotAreaRegister()
             TLOGE(WmsLogTag::WMS_LIFE, "ProcessWindowDragHotAreaRegister jsSceneSession is null");
             return;
         }
-        jsSceneSession->OnWindowDragHotArea(type, reason, displayId);
+        jsSceneSession->OnWindowDragHotArea(displayId, type, reason);
     };
     auto session = weakSession_.promote();
     if (session == nullptr) {
@@ -751,7 +750,7 @@ void JsSceneSession::ProcessWindowDragHotAreaRegister()
     session->SetWindowDragHotAreaListener(func);
 }
 
-void JsSceneSession::OnWindowDragHotArea(uint32_t type, SizeChangeReason reason, DisplayId displayId)
+void JsSceneSession::OnWindowDragHotArea(DisplayId displayId, uint32_t type, SizeChangeReason reason)
 {
     TLOGD(WmsLogTag::DEFAULT, "[NAPI]");
 
@@ -772,33 +771,33 @@ void JsSceneSession::OnWindowDragHotArea(uint32_t type, SizeChangeReason reason,
         }
         auto jsCallBack = jsSceneSession->GetJSCallback(WINDOW_DRAG_HOT_AREA_CB);
         if (!jsCallBack) {
-            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s: jsCallBack is nullptr", where);
+            TLOGNE(WmsLogTag::WMS_LAYOUT, "jsCallBack is nullptr");
             return;
         }
         napi_value jsHotAreaDisplayId = CreateJsValue(env, static_cast<int64_t>(displayId));
         if (jsHotAreaDisplayId == nullptr) {
-            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s: jsHotAreaDisplayId is nullptr", where);
+            TLOGNE(WmsLogTag::WMS_LAYOUT, "jsHotAreaDisplayId is nullptr");
             return;
         }
         napi_value jsHotAreaType = CreateJsValue(env, type);
         if (jsHotAreaType == nullptr) {
-            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s: jsHotAreaType is nullptr", where);
+            TLOGNE(WmsLogTag::WMS_LAYOUT, "jsHotAreaType is nullptr");
             return;
         }
         napi_value jsHotAreaReason = CreateJsValue(env, reason);
         if (jsHotAreaReason == nullptr) {
-            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s: jsHotAreaReason is nullptr", where);
+            TLOGNE(WmsLogTag::WMS_LAYOUT, "jsHotAreaReason is nullptr");
             return;
         }
         napi_value jsHotAreaRect = CreateJsSessionRect(env, rect);
         if (jsHotAreaRect == nullptr) {
-            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s: jsHotAreaRect is nullptr", where);
+            TLOGNE(WmsLogTag::WMS_LAYOUT, "jsHotAreaRect is nullptr");
             return;
         }
         napi_value argv[] = {jsHotAreaDisplayId, jsHotAreaType, jsHotAreaReason, jsHotAreaRect};
         napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
     };
-    taskScheduler_->PostMainThreadTask(task, where);
+    taskScheduler_->PostMainThreadTask(task, "OnWindowDragHotArea");
 }
 
 void JsSceneSession::ProcessSessionInfoLockedStateChangeRegister()
@@ -3395,9 +3394,6 @@ void JsSceneSession::ProcessRegisterCallback(ListenerFuncType listenerFuncType)
         case static_cast<uint32_t>(ListenerFuncType::COMPATIBLE_MODE_CHANGE_CB):
             ProcessCompatibleModeChangeRegister();
             break;
-        case static_cast<uint32_t>(ListenerFuncType::RECOVER_WINDOW_EFFECT_CB):
-            ProcessRecoverWindowEffectRegister();
-            break;
         default:
             break;
     }
@@ -4242,7 +4238,7 @@ void JsSceneSession::OnSessionRectChange(const WSRect& rect, SizeChangeReason re
         }
         napi_value jsSessionRect = CreateJsSessionRect(env, rect);
         napi_value jsSizeChangeReason = CreateJsValue(env, static_cast<int32_t>(reason));
-        napi_value jsDisplayId = CreateJsValue(env, static_cast<int64_t>(displayId));
+        napi_value jsDisplayId = CreateJsValue(env, static_cast<int32_t>(displayId));
         napi_value argv[] = {jsSessionRect, jsSizeChangeReason, jsDisplayId};
         napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
     };
@@ -7029,7 +7025,7 @@ napi_value JsSceneSession::OnSetPcAppInpadSpecificSystemBarInvisible(napi_env en
     }
     bool isPcAppInpadSpecificSystemBarInvisible = false;
     if (!ConvertFromJsValue(env, argv[0], isPcAppInpadSpecificSystemBarInvisible)) {
-        TLOGE(WmsLogTag::WMS_SCB, "Failed to convert parameter to enable");
+        TLOGE(WmsLogTag::WMS_SCB, "Failed to convert parameter to isPcAppInpadSpecificSystemBarInvisible");
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
                                       "Input parameter is missing or invalid"));
         return NapiGetUndefined(env);
@@ -8180,51 +8176,6 @@ void JsSceneSession::OnSetWindowShadows(const ShadowsInfo& shadowsInfo)
         }
         napi_value jsShadowsInfoObj = CreateJsShadowsInfo(env, shadowsInfo);
         napi_value argv[] = { jsShadowsInfoObj };
-        napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
-    }, __func__);
-}
-
-void JsSceneSession::ProcessRecoverWindowEffectRegister()
-{
-    auto session = weakSession_.promote();
-    if (session == nullptr) {
-        TLOGE(WmsLogTag::WMS_PC, "session is nullptr, id:%{public}d", persistentId_);
-        return;
-    }
-    const char* const where = __func__;
-    session->RegisterRecoverWindowEffectCallback([weakThis = wptr(this), where](bool recoverCorner,
-        bool recoverShadow) {
-        auto jsSceneSession = weakThis.promote();
-        if (!jsSceneSession) {
-            TLOGNE(WmsLogTag::WMS_PC, "%{public}s: jsSceneSession is null", where);
-            return;
-        }
-        jsSceneSession->OnRecoverWindowEffect(recoverCorner, recoverShadow);
-    });
-    TLOGD(WmsLogTag::WMS_PC, "success");
-}
-
-void JsSceneSession::OnRecoverWindowEffect(bool recoverCorner, bool recoverShadow)
-{
-    const char* const where = __func__;
-    taskScheduler_->PostMainThreadTask([weakThis = wptr(this), persistentId = persistentId_,
-        recoverCorner, recoverShadow, env = env_, where] {
-        auto jsSceneSession = weakThis.promote();
-        if (!jsSceneSession || jsSceneSessionMap_.find(persistentId) == jsSceneSessionMap_.end()) {
-            TLOGNE(WmsLogTag::WMS_PC, "%{public}s: jsSceneSession id:%{public}d has been destroyed",
-                where, persistentId);
-            return;
-        }
-        TLOGND(WmsLogTag::WMS_PC, "%{public}s: recoverCorner: %{public}d, recoverShadow: %{public}d", where,
-            recoverCorner, recoverShadow);
-        auto jsCallBack = jsSceneSession->GetJSCallback(RECOVER_WINDOW_EFFECT_CB);
-        if (!jsCallBack) {
-            TLOGNE(WmsLogTag::WMS_PC, "%{public}s: jsCallBack is nullptr", where);
-            return;
-        }
-        napi_value jsRecoverCorner = CreateJsValue(env, recoverCorner);
-        napi_value jsRecoverShadow = CreateJsValue(env, recoverShadow);
-        napi_value argv[] = { jsRecoverCorner, jsRecoverShadow };
         napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
     }, __func__);
 }

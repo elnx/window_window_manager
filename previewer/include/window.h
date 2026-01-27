@@ -110,10 +110,6 @@ public:
     virtual void AnimationForShown() = 0;
     virtual void AnimationForHidden() = 0;
 };
-class ISystemBarPropertyListener : virtual public RefBase {
-public:
-    virtual void OnSystemBarPropertyUpdate(WindowType type, const SystemBarProperty& property) {}
-};
 class IScreenshotListener : virtual public RefBase {
 };
 class IScreenshotAppEventListener : virtual public RefBase {
@@ -564,10 +560,7 @@ public:
      * @param isModal bool.
      * @return WMError
      */
-    virtual WMError SetWindowModal(bool isModal)
-    {
-        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
-    }
+    virtual WMError SetWindowModal(bool isModal) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
 
     /**
      * @brief Set the modality of sub window.
@@ -603,17 +596,6 @@ public:
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
     }
 
-    /**
-     * @brief Raise main window above another.
-     *
-     * @param targetId Indicates the id of the target main window.
-     * @return WM_OK means raise success, others means raise failed.
-     */
-    virtual WMError RaiseMainWindowAboveTarget(int32_t targetId)
-    {
-        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
-    }
-
     virtual WMError Recover(uint32_t reason = 0) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
 
     virtual WMError Maximize(MaximizePresentation present) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
@@ -631,16 +613,6 @@ public:
     }
 
     virtual WMError SetWindowMask(const std::vector<std::vector<uint32_t>>& windowMask)
-    {
-        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
-    }
-
-    /**
-     * @brief Clear the window mask of window.
-     *
-     * @return WM_OK means set success, others means failed.
-     */
-    virtual WMError ClearWindowMask()
     {
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
     }
@@ -767,36 +739,6 @@ public:
      * @param WindowType of the root host window.
      */
     virtual void SetRootHostWindowType(WindowType& rootHostWindowType) {}
-
-    /**
-     * @brief Register SystemBarProperty listener.
-     *
-     * @param listener ISystemBarPropertyListener.
-     * @return WM_OK means register success, others means register failed.
-     */
-    virtual WMError RegisterSystemBarPropertyListener(const sptr<ISystemBarPropertyListener>& listener)
-    {
-        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
-    }
-
-    /**
-     * @brief Unregister SystemBarProperty listener.
-     *
-     * @param listener ISystemBarPropertyListener.
-     * @return WM_OK means unregister success, others means unregister failed.
-     */
-    virtual WMError UnregisterSystemBarPropertyListener(const sptr<ISystemBarPropertyListener>& listener)
-    {
-        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
-    }
-
-    /**
-     * @brief Notify SystemBarProperty listener.
-     *
-     * @param type The WindowType.
-     * @param property new property value setted by developer.
-     */
-    virtual void NotifySystemBarPropertyUpdate(WindowType type, const SystemBarProperty& property) {}
 
     /**
      * @brief Get window state snapshot.
@@ -926,6 +868,17 @@ public:
     virtual WMError SetSubWindowSource(SubWindowSource source) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
 
     /**
+     * @brief Raise main window above another.
+     *
+     * @param targetId Indicates the id of the target main window.
+     * @return WM_OK means raise success, others means raise failed.
+     */
+    virtual WMError RaiseMainWindowAboveTarget(int32_t targetId)
+    {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+
+    /**
      * @brief Set whether this window limits screen rotation when this window is shown.
      *
      * @param locked Screen rotation lock status to set.
@@ -996,11 +949,6 @@ public:
      * @brief Flush vsync for prelaunch.
      */
     virtual void FlushVsync() {}
-
-    /**
-     * @brief Destroy window ui content
-     */
-    virtual void ReleaseUIContent() {}
 };
 }
 }
