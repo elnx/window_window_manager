@@ -1043,36 +1043,33 @@ static napi_value GetTopWindowTask(napi_value nativeContext, napi_env env, napi_
         napi_unwrap(env, nativeContext, &contextPtr);
     }
     NapiAsyncTask::ExecuteCallback execute = [lists, isOldApi, newApi, contextPtr, ctxRef]() {
-        if (lists == nullptr) {
-            return;
-        }
         if (isOldApi) {
             if (lists->ability->GetWindow() == nullptr) {
                 lists->errorCode = newApi ? static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY) :
                     static_cast<int32_t>(WMError::WM_ERROR_NULLPTR);
-                lists->errMsg = "[window][getLatsWindow]msg: FA mode can not get ability window";
+                lists->errMsg = "[window][getLastWindow]msg: FA mode can not get ability window";
                 return;
             }
             lists->window = Window::GetTopWindowWithId(lists->ability->GetWindow()->GetWindowId());
-        } else {
-            auto context = static_cast<std::weak_ptr<AbilityRuntime::Context>*>(contextPtr);
-            if (contextPtr == nullptr || context == nullptr) {
-                lists->errorCode = newApi ? static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY) :
-                    static_cast<int32_t>(WMError::WM_ERROR_NULLPTR);
-                lists->errMsg = "[window][getLatsWindow]msg: Stage mode without context";
-                return;
-            }
-            lists->window = Window::GetTopWindowWithContext(context->lock());
+            return;
         }
+        auto context = static_cast<std::weak_ptr<AbilityRuntime::Context>*>(contextPtr);
+        if (contextPtr == nullptr || context == nullptr) {
+            lists->errorCode = newApi ? static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY) :
+                static_cast<int32_t>(WMError::WM_ERROR_NULLPTR);
+            lists->errMsg = "[window][getLastWindow]msg: Stage mode without context";
+            return;
+        }
+        lists->window = Window::GetTopWindowWithContext(context->lock());
     };
     NapiAsyncTask::CompleteCallback complete = [lists, newApi](napi_env env, NapiAsyncTask& task, int32_t status) {
         if (lists == nullptr) {
             if (newApi) {
                 task.Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-                    "[window][getLatsWindow]msg: NAPI abnormal"));
+                    "[window][getLastWindow]msg: NAPI abnormal"));
             } else {
                 task.Reject(env, JsErrUtils::CreateJsError(env, WMError::WM_ERROR_NULLPTR,
-                    "[window][getLatsWindow]msg: NAPI abnormal"));
+                    "[window][getLastWindow]msg: NAPI abnormal"));
             }
             return;
         }
@@ -1090,22 +1087,22 @@ static napi_value GetTopWindowTask(napi_value nativeContext, napi_env env, napi_
         if (lists->window == nullptr || lists->window->GetWindowState() == WindowState::STATE_DESTROYED) {
             if (newApi) {
                 task.Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-                    "[window][getLatsWindow]msg: Get top window failed"));
+                    "[window][getLastWindow]msg: Get top window failed"));
             } else {
                 task.Reject(env, JsErrUtils::CreateJsError(env, WMError::WM_ERROR_NULLPTR,
-                    "[window][getLatsWindow]msg: Get top window failed"));
+                    "[window][getLastWindow]msg: Get top window failed"));
             }
             return;
         }
         task.Resolve(env, CreateJsWindowObject(env, lists->window));
         WLOGD("Get top window success");
     };
-    napi_value result = nullptr;
-    auto asyncTask = CreateAsyncTask(env, callback,
-        std::make_unique<NapiAsyncTask::ExecuteCallback>(std::move(execute)),
-        std::make_unique<NapiAsyncTask::CompleteCallback>(std::move(complete)), &result);
-    NapiAsyncTask::Schedule("JsWindowManager::OnGetTopWindow", env, std::move(asyncTask));
-    return result;
+     napi_value result = nullptr;
+     auto asyncTask = CreateAsyncTask(env, callback,
+         std::make_unique<NapiAsyncTask::ExecuteCallback>(std::move(execute)),
+         std::make_unique<NapiAsyncTask::CompleteCallback>(std::move(complete)), &result);
+     NapiAsyncTask::Schedule("JsWindowManager::OnGetTopWindow", env, std::move(asyncTask));
+     return result;
 }
 
 napi_value JsWindowManager::OnGetTopWindow(napi_env env, napi_callback_info info)
