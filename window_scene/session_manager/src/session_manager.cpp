@@ -90,15 +90,9 @@ void SessionManagerServiceRecoverListener::OnWMSConnectionChanged(int32_t wmsUse
 SessionManager::~SessionManager()
 {
     UnregisterSMSRecoverListener();
-    sptr<IRemoteObject> remoteObject = nullptr;
-    if (mockSessionManagerServiceProxy_) {
-        remoteObject = mockSessionManagerServiceProxy_->AsObject();
-    }
-    if (remoteObject) {
-        remoteObject->RemoveDeathRecipient(foundationDeath_);
-    }
+    RemoveMockFoundationDeathRecipient();
     RemoveSSMDeathRecipient();
-    TLOGI(WmsLogTag::WMS_SCB, "destroyed, userId: %{public}d", userId_);
+    TLOGI(WmsLogTag::WMS_SCB, "session manager destroyed, userId: %{public}d", userId_);
 }
 
 SessionManager::SessionManager(const int32_t userId) : userId_(userId) {}
@@ -416,6 +410,21 @@ void SessionManager::RemoveSSMDeathRecipient()
     }
     if (remoteObject) {
         remoteObject->RemoveDeathRecipient(sceneSessionManagerDeath_);
+    }
+    TLOGI(WmsLogTag::WMS_SCB, "removed");
+}
+
+void SessionManager::RemoveMockFoundationDeathRecipient()
+{
+    sptr<IRemoteObject> remoteObject = nullptr;
+    {
+        std::lock_guard<std::mutex> lock(mockSessionManagerServiceMutex_);
+        if (mockSessionManagerServiceProxy_) {
+            remoteObject = mockSessionManagerServiceProxy_->AsObject();
+        }
+    }
+    if (remoteObject) {
+        remoteObject->RemoveDeathRecipient(foundationDeath_);
     }
     TLOGI(WmsLogTag::WMS_SCB, "removed");
 }
