@@ -3006,8 +3006,8 @@ WMError SceneSessionManagerProxy::ConvertToRelativeCoordinateExtended(
         TLOGE(WmsLogTag::WMS_LAYOUT, "Write interface token failed.");
         return WMError::WM_ERROR_IPC_FAILED;
     }
-    if (!data.WriteInt32(rect.posX_) || !data.WriteInt32(rect.posY_) ||
-        !data.WriteUint32(rect.width_) || !data.WriteUint32(rect.height_) ||
+    if (!data.WriteInt32(rect.posX_) || !data.WriteInt32(rect.posY_) || !data.WriteUint32(rect.width_) ||
+        !data.WriteUint32(rect.height_) ||
         !data.WriteUint64(newDisplayId)) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to write rect");
         return WMError::WM_ERROR_IPC_FAILED;
@@ -3022,7 +3022,7 @@ WMError SceneSessionManagerProxy::ConvertToRelativeCoordinateExtended(
         data, reply, option);
     if (sendRet != ERR_NONE) {
         TLOGE(WmsLogTag::WMS_MULTI_WINDOW,
-            "SendRequest ConvertToRelativeCoordinateExtended failed, code: %{public}d", sendRet);
+            "SendRequest failed, code: %{public}d", sendRet);
         return WMError::WM_ERROR_IPC_FAILED;
     }
     int32_t posX = 0;
