@@ -1924,8 +1924,8 @@ HWTEST_F(SceneSessionManagerTest3, SchedulePcAppInPadLifecycle, TestSize.Level1)
 }
 
 /**
- * @tc.name: SchedulePcAppInPadLifecycle
- * @tc.desc: call SchedulePcAppInPadLifecycle
+ * @tc.name: SchedulePcAppInPadLifecycleByPersistentId
+ * @tc.desc: call SchedulePcAppInPadLifecycleByPersistentId
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest3, SchedulePcAppInPadLifecycleByPersistentId, TestSize.Level1)
