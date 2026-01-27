@@ -386,6 +386,7 @@ public:
     SessionInfo& EditSessionInfo();
     DisplayId GetScreenId() const;
     virtual void SetScreenId(uint64_t screenId);
+    void SetScreenIdOnServer(uint64_t screenId);
     WindowType GetWindowType() const;
     float GetAspectRatio() const;
     WSError SetAspectRatio(float ratio) override;
@@ -663,6 +664,7 @@ public:
         return !this->operator==(session);
     }
 
+    virtual void HandleStyleEvent(MMI::WindowArea area) {};
     const char* DumpPointerWindowArea(MMI::WindowArea area) const;
     WSRectF UpdateHotRect(const WSRect& rect);
     WSError RaiseToAppTopForPointDown();
@@ -679,10 +681,10 @@ public:
     /*
      * Window Lifecycle
      */
-    bool GetIsPendingToBackgroundState() const;
-    void SetIsPendingToBackgroundState(bool isPendingToBackgroundState);
     bool IsActivatedAfterScreenLocked() const;
     void SetIsActivatedAfterScreenLocked(bool isActivatedAfterScreenLocked);
+    bool GetIsPendingToBackgroundState() const;
+    void SetIsPendingToBackgroundState(bool isPendingToBackgroundState);
     void SetAttachState(bool isAttach, WindowMode windowMode = WindowMode::WINDOW_MODE_UNDEFINED);
     bool GetAttachState() const;
     void RegisterDetachCallback(const sptr<IPatternDetachCallback>& callback);
@@ -711,8 +713,8 @@ public:
     bool GetUIStateDirty() const;
     static bool IsScbCoreEnabled();
     static void SetScbCoreEnabled(bool enabled);
-    bool IsVisible() const;
     virtual bool IsNeedSyncScenePanelGlobalPosition() { return true; }
+    bool IsVisible() const;
     void SetAppInstanceKey(const std::string& appInstanceKey);
     std::string GetAppInstanceKey() const;
     std::shared_ptr<AppExecFwk::AbilityInfo> GetSessionInfoAbilityInfo();
@@ -730,12 +732,6 @@ public:
     void SetHidingStartingWindow(bool hidingStartWindow);
     bool GetHidingStartingWindow() const;
     WSError SetLeashWindowAlpha(bool hidingStartWindow);
-
-    /*
-     * Window Hierarchy
-     */
-    void ProcessClickModalWindowOutside(int32_t posX, int32_t posY);
-    void SetClickModalWindowOutsideListener(NotifyClickModalWindowOutsideFunc&& func);
 
     /*
      * Window Layout
@@ -782,6 +778,12 @@ public:
      * Screen Lock
      */
     bool IsScreenLockWindow() const;
+
+    /*
+     * Window Hierarchy
+     */
+    void ProcessClickModalWindowOutside(int32_t posX, int32_t posY);
+    void SetClickModalWindowOutsideListener(NotifyClickModalWindowOutsideFunc&& func);
 
     /*
      * Free Multi Window
@@ -1085,6 +1087,21 @@ protected:
     bool rectChangeListenerRegistered_ = false;
 
     /*
+     * Window Pipeline
+     */
+    uint32_t dirtyFlags_ = 0; // only accessed on SSM thread
+    bool isNeedSyncSessionRect_ { true }; // where need sync to session rect,  currently use in split drag
+    bool isStarting_ = false;   // when start app, session is starting state until foreground
+    std::atomic_bool mainUIStateDirty_ = false;
+    static bool isScbCoreEnabled_;
+
+    /*
+     * CompatibleMode Window Scale
+     * Resize When DragEnd
+     */
+    std::atomic_bool needNotifyDragEventOnNextVsync_ = false;
+
+    /*
      * Window Hierarchy
      */
     NotifyRaiseMainWindowAboveTargetFunc onRaiseMainWindowAboveTarget_;
@@ -1099,20 +1116,6 @@ protected:
     std::atomic<bool> needNotifyAttachState_ = { false };
     int32_t lastSnapshotScreen_ = SCREEN_UNKNOWN;
     SnapshotStatus capacity_ = defaultCapacity;
-
-    /*
-     * Window Pipeline
-     */
-    uint32_t dirtyFlags_ = 0; // only accessed on SSM thread
-    bool isNeedSyncSessionRect_ { true }; // where need sync to session rect,  currently use in split drag
-    bool isStarting_ = false;   // when start app, session is starting state until foreground
-    std::atomic_bool mainUIStateDirty_ = false;
-    static bool isScbCoreEnabled_;
-
-    /*
-     *CompatibleMode Window scale
-     */
-    uint32_t needNotifyDragEventOnNextVsync_ = 0;
 
     /*
      * Keyboard Window
