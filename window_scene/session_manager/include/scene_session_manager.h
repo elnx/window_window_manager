@@ -730,12 +730,13 @@ public:
      * Window Rotation
      */
     void SetSupportRotationRegisteredListener(NotifySupportRotationRegisteredFunc&& func);
+
     WMError NotifyRotationProperty(int32_t persistentId, uint32_t rotation, uint32_t width, uint32_t height);
 
      /*
      * FloatingBall Window
      */
-    WMError GetFbPanelWindowId(uint32_t& windowId);
+    WMError GetFbPanelWindowId(uint32_t& windowId);window_scene/test/unittest/rotation/session_proxy_rotation_test.cpp
 
     /*
      * Window Watermark
