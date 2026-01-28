@@ -5331,8 +5331,12 @@ bool Session::GetIsMidScene() const
 
 void Session::SetTouchHotAreas(const std::vector<Rect>& touchHotAreas)
 {
+    auto property = GetSessionProperty();
+    if (property == nullptr) {
+        return;
+    }
     std::vector<Rect> lastTouchHotAreas;
-    GetSessionProperty()->GetTouchHotAreas(lastTouchHotAreas);
+    property->GetTouchHotAreas(lastTouchHotAreas);
     if (touchHotAreas == lastTouchHotAreas) {
         return;
     }
