@@ -67,7 +67,7 @@ std::function<void()> TaskSequenceProcess::PopFromQueue()
     auto now = std::chrono::system_clock::now();
     uint64_t startTimeMs = std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count();
     std::lock_guard<std::mutex> lock(taskQueueMapMutex_);
-    if (taskRunningFlag_.load() && startTimeMs > currentTimeMs_ + maxTimeInterval_) {
+    if (taskRunningFlag_.load() && startTimeMs > currentTimeMs_ + maxTimeInterval_ * 2) {
         taskRunningFlag_.store(false);
         if (cacheTimer_ != nullptr) {
             cacheTimer_->StopTimer();
