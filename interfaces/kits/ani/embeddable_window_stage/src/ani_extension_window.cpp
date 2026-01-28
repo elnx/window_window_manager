@@ -29,9 +29,9 @@ namespace Rosen {
 namespace {
 static std::map<ani_ref, AniExtensionWindow*> localObjs;
 constexpr const char* ETS_UIEXTENSION_HOST_CLASS_DESCRIPTOR =
-    "L@ohos/uiExtensionHost/uiExtensionHost/UIExtensionHostInternal;";
+    "@ohos.uiExtensionHost.uiExtensionHost.UIExtensionHostInternal";
 constexpr const char* ETS_UIEXTENSION_CLASS_DESCRIPTOR =
-    "L@ohos/arkui/uiExtension/uiExtension/UIExtensionInternal;";
+    "@ohos.arkui.uiExtension.uiExtension.UIExtensionInternal";
 }
 AniExtensionWindow::AniExtensionWindow(
     const std::shared_ptr<Rosen::ExtensionWindow> extensionWindow, int32_t hostWindowId)
@@ -104,7 +104,7 @@ ani_object AniExtensionWindow::CreateAniExtensionWindow(ani_env* env, sptr<Rosen
         return nullptr;
     }
     ani_method setObjFunc = nullptr;
-    if ((ret = env->Class_FindMethod(cls, "setNativeObj", "J:V", &setObjFunc)) != ANI_OK) {
+    if ((ret = env->Class_FindMethod(cls, "setNativeObj", "l:", &setObjFunc)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_UIEXT, "[ANI]Find method failed, ret: %{public}u", ret);
         return nullptr;
     }

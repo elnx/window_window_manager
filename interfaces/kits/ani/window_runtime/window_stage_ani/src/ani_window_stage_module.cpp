@@ -117,7 +117,7 @@ std::array g_methods = {
 };
 
 std::array g_functions = {
-    ani_native_function {"CreateWindowStage", "J:L@ohos/window/window/WindowStageInternal;",
+    ani_native_function {"CreateWindowStage", "J:@ohos.window.window.WindowStageInternal",
         reinterpret_cast<void *>(WindowStageCreate)},
     ani_native_function {"getLastWindowSync", nullptr, reinterpret_cast<void *>(AniWindowManager::GetLastWindow)},
     ani_native_function {"shiftAppWindowFocusSync", "JII:V",
@@ -147,7 +147,7 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
     }
 
     ani_class cls = nullptr;
-    if ((ret = env->FindClass("L@ohos/window/window/WindowStageInternal;", &cls)) != ANI_OK) {
+    if ((ret = env->FindClass("@ohos.window.window.WindowStageInternal", &cls)) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] can't find class %{public}u", ret);
         return ANI_NOT_FOUND;
     }
