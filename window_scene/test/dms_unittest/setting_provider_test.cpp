@@ -17,6 +17,7 @@
 
 #include <system_ability_definition.h>
 
+#include "previewer/include/dm_common.h"
 #include "screen_session_manager.h"
 #include "setting_provider.h"
 
@@ -163,6 +164,31 @@ HWTEST_F(SettingProviderTest, PutStringValue02, TestSize.Level1)
     EXPECT_EQ(
         SettingProvider::GetInstance(POWER_MANAGER_SERVICE_ID).PutStringValue(key, value, needNotify),
         ERR_NO_INIT);
+}
+
+/**
+ * @tc.name: RotationCorrectionWhiteConfig
+ * @tc.desc: RotationCorrectionWhiteConfig test
+ * @tc.type: FUNC
+ */
+HWTEST_F(SettingProviderTest, RotationCorrectionWhiteConfig, TestSize.Level1)
+{
+    RotationCorrectionWhiteConfig config;
+    config.useLogicCamera.insert(std::make_pair(FoldDisplayMode::FULL, 1));
+    config.customLogicDirection.insert(
+        std::make_pair(FoldDisplayMode::FULL, static_cast<int32_t>(Rotation::ROTATION_180)));
+
+    // Case1: useLogicCamera
+    int32_t ret = config->GetUseLogicCamera(FoldDisplayMode::FULL);
+    EXPECT_EQ(ret, 1);
+    ret = config->GetUseLogicCamera(FoldDisplayMode::GLOBAL_FULL);
+    EXPECT_EQ(ret, 0);
+
+    // Case2: customLogicDirection
+    ret = config->GetCustomLogicDirection(FoldDisplayMode::FULL);
+    EXPECT_EQ(ret, static_cast<int32_t>(Rotation::ROTATION_180));
+    ret = config->GetCustomLogicDirection(FoldDisplayMode::GLOBAL_FULL);
+    EXPECT_EQ(ret, static_cast<int32_t>(Rotation::ROTATION_0));
 }
 
 /**
