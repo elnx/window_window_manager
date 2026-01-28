@@ -844,11 +844,11 @@ static void SetSystemWindowOptionsWindowType(ani_env* env, ani_object obj, ani_l
 extern "C" {
 using namespace OHOS::Rosen;
 std::array extensionWindowConfigNativeMethods = {
-    ani_native_function {"getWindowName", "J:Lstd/core/String;", reinterpret_cast<void *>(GetWindowName)},
-    ani_native_function {"getWindowAttribute", "J:L@ohos/window/window/ExtensionWindowAttribute;",
+    ani_native_function {"getWindowName", "l:C{std.core.String}", reinterpret_cast<void *>(GetWindowName)},
+    ani_native_function {"getWindowAttribute", "l:C{@ohos.window.window.ExtensionWindowAttribute}",
         reinterpret_cast<void *>(GetWindowAttribute)},
-    ani_native_function {"getWindowRect", "J:L@ohos/window/window/Rect;", reinterpret_cast<void *>(GetWindowRect)},
-    ani_native_function {"getSubWindowOptions", "J:L@ohos/window/window/SubWindowOptions;",
+    ani_native_function {"getWindowRect", "l:C{@ohos.window.window.Rect}", reinterpret_cast<void *>(GetWindowRect)},
+    ani_native_function {"getSubWindowOptions", "l:C{@ohos.window.window.SubWindowOptions}",
         reinterpret_cast<void *>(GetSubWindowOptions)},
     ani_native_function {"getSystemWindowOptions", "l:C{@ohos.window.window.SystemWindowOptions}",
         reinterpret_cast<void *>(GetSystemWindowOptions)},
