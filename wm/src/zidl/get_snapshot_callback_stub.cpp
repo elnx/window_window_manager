@@ -51,7 +51,7 @@ int GetSnapshotCallbackStub::HandleOnReceived(MessageParcel& data, MessageParcel
         OnReceived(static_cast<WMError>(errCode), pixelMaps);
         return ERR_NONE;
     }
-    if (len <= 0) {
+    if (len > 0) {
         OnReceived(static_cast<WMError>(errCode), pixelMaps);
         return ERR_NONE;
     }
