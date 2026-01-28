@@ -543,6 +543,25 @@ HWTEST_F(WindowSessionImplTest5, IsDeviceFeatureCapableFor, Function | SmallTest
 }
 
 /**
+ * @tc.name: IsDeviceTypeCapableFor
+ * @tc.desc: IsDeviceTypeCapableFor
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest5, IsDeviceTypeCapableFor, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("IsDeviceTypeCapableFor");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    auto context = std::make_shared<MockAbilityContextImpl>();
+    window->context_ = context;
+    context->hapModuleInfo_ = std::make_shared<AppExecFwk::HapModuleInfo>();
+    context->hapModuleInfo_->deviceTypes = {"tablet"};
+    EXPECT_EQ(window->IsDeviceTypeCapableFor(), false);
+    context->hapModuleInfo_->deviceTypes = {"2in1"};
+    EXPECT_EQ(window->IsDeviceTypeCapableFor(), true);
+}
+
+/**
  * @tc.name: IsDeviceFeatureCapableForFreeMultiWindow
  * @tc.desc: IsDeviceFeatureCapableForFreeMultiWindow
  * @tc.type: FUNC
@@ -562,6 +581,42 @@ HWTEST_F(WindowSessionImplTest5, IsDeviceFeatureCapableForFreeMultiWindow, Funct
     context->hapModuleInfo_->requiredDeviceFeatures = {{deviceType, {feature}}};
     EXPECT_EQ(window->IsDeviceFeatureCapableForFreeMultiWindow(),
         system::GetParameter("const.window.device_feature_support_type", "0") == "1");
+}
+
+/**
+ * @tc.name: GetDeviceFeatureCapableForCustomDensity
+ * @tc.desc: GetDeviceFeatureCapableForCustomDensity
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest5, GetDeviceFeatureCapableForCustomDensity, Function | SmallTest | Level2)
+{
+    const std::string feature = "large";
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("GetDeviceFeatureCapableForCustomDensity");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    auto context = std::make_shared<MockAbilityContextImpl>();
+    window->context_ = context;
+    context->hapModuleInfo_ = std::make_shared<AppExecFwk::HapModuleInfo>();
+    EXPECT_FLOAT_EQ(window->GetDeviceFeatureCapableForCustomDensity(), 0);
+    std::string deviceType = system::GetParameter("const.product.devicetype", "");
+    context->hapModuleInfo_->requiredDeviceFeatures = {{deviceType, {feature}}};
+    window->property_->SetDisplayId(-1);
+    EXPECT_FLOAT_EQ(window->GetDeviceFeatureCapableForCustomDensity(), 0);
+    window->property_->SetDisplayId(0);
+    auto display = SingletonContainer::Get<DisplayManager>().GetDisplayById(window->property_->GetDisplayId());
+    auto displayInfo =  display->GetDisplayInfo();
+    displayInfo->SetVirtualPixelRatio(2.75f);
+    displayInfo->SetDefaultVirtualPixelRatio(2.5f);
+    EXPECT_FLOAT_EQ(window->GetDeviceFeatureCapableForCustomDensity(), 0);
+    displayInfo->SetDefaultVirtualPixelRatio(2.75f);
+    std::string customDensity = system::GetParameter("const.window.appDensityScale", "");
+    system::SetParameter("const.window.appDensityScale", "0.1");
+    EXPECT_FLOAT_EQ(window->GetDeviceFeatureCapableForCustomDensity(), 0);
+    system::SetParameter("const.window.appDensityScale", "5.0");
+    EXPECT_FLOAT_EQ(window->GetDeviceFeatureCapableForCustomDensity(), 0);
+    system::SetParameter("const.window.appDensityScale", "");
+    EXPECT_FLOAT_EQ(window->GetDeviceFeatureCapableForCustomDensity(), 0);
+    system::SetParameter("const.window.appDensityScale", customDensity);
 }
 
 /**

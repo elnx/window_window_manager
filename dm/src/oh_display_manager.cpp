@@ -897,6 +897,15 @@ static void NativeDisplayManager_SetDisplayInfo(NativeDisplayManager_DisplayInfo
     displayInfo->xDPI = info->GetXDpi();
     displayInfo->yDPI = info->GetYDpi();
     displayInfo->isAlive = info->GetAliveStatus();
+    if (DisplayManager::GetInstance().deviceFeatureCallback) {
+        auto pixelRatio = DisplayManager::GetInstance().ExecuteDeviceFeatureCallback();
+        if (pixelRatio != 0) {
+            displayInfo->densityDPI = pixelRatio * DOT_PER_INCH;
+            displayInfo->densityPixels = pixelRatio;
+            displayInfo->scaledDensity = pixelRatio;
+            TLOGD(WmsLogTag::DMS, "Use customDensity success, pixelRatio is %{public}f", pixelRatio);
+        }
+    }
     if (DM_NATIVE_TO_NDK_DISPLAY_STATE_MAP.find(info->GetDisplayState()) != DM_NATIVE_TO_NDK_DISPLAY_STATE_MAP.end()) {
         displayInfo->state = static_cast<NativeDisplayManager_DisplayState>(
             DM_NATIVE_TO_NDK_DISPLAY_STATE_MAP.at(info->GetDisplayState()));
