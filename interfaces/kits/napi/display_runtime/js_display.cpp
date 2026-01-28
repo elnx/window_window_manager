@@ -937,6 +937,16 @@ void NapiSetNamedProperty(napi_env env, napi_value objValue, sptr<DisplayInfo> i
     napi_set_named_property(env, objValue, "availableWidth", CreateJsValue(env, info->GetAvailableWidth()));
     napi_set_named_property(env, objValue, "availableHeight", CreateJsValue(env, info->GetAvailableHeight()));
     napi_set_named_property(env, objValue, "screenShape", CreateJsValue(env, info->GetScreenShape()));
+    if (DisplayManager::GetInstance().deviceFeatureCallback) {
+        auto pixelRatio = DisplayManager::GetInstance().ExecuteDeviceFeatureCallback();
+        if (pixelRatio != 0) {
+            napi_set_named_property(env, objValue, "densityDPI",
+                CreateJsValue(env, pixelRatio * DOT_PER_INCH));
+            napi_set_named_property(env, objValue, "densityPixels", CreateJsValue(env, pixelRatio));
+            napi_set_named_property(env, objValue, "scaledDensity", CreateJsValue(env, pixelRatio));
+            TLOGD(WmsLogTag::DMS, "NAPI Use customDensity success, pixelRatio is %{public}f", pixelRatio);
+        }
+    }
     if (info->GetDisplaySourceMode() == DisplaySourceMode::MAIN ||
         info->GetDisplaySourceMode() == DisplaySourceMode::EXTEND) {
         napi_set_named_property(env, objValue, "x", CreateJsValue(env, info->GetX()));

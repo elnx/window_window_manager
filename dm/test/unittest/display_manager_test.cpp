@@ -3464,6 +3464,23 @@ HWTEST_F(DisplayManagerTest, IsOnboardDisplay, TestSize.Level1)
     EXPECT_TRUE(g_errLog.find("fail") == std::string::npos);
     LOG_SetCallback(nullptr);
 }
+
+/**
+ * @tc.name: DeviceFeatureCallback
+ * @tc.desc: DeviceFeatureCallback test
+ * @tc.type: FUNC
+ */
+HWTEST_F(DisplayManagerTest, DeviceFeatureCallback, TestSize.Level1)
+{
+    auto callback = []() -> float {
+        return 3.14f;
+    };
+    EXPECT_FLOAT_EQ(DisplayManager::GetInstance().ExecuteDeviceFeatureCallback(), 0);
+    DisplayManager::GetInstance().RegisterDeviceFeatureCallback(callback);
+    EXPECT_FLOAT_EQ(DisplayManager::GetInstance().ExecuteDeviceFeatureCallback(), 3.14f);
+    DisplayManager::GetInstance().UnregisterDeviceFeatureCallback();
+    EXPECT_FLOAT_EQ(DisplayManager::GetInstance().ExecuteDeviceFeatureCallback(), 0);
+}
 }
 } // namespace Rosen
 } // namespace OHOS

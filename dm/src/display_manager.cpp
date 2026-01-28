@@ -3095,5 +3095,23 @@ DMError DisplayManager::Impl::UnRegisterDisplayAttribute(const std::vector<std::
     return SingletonContainer::Get<DisplayManagerAdapter>().UnRegisterDisplayAttribute(attributesNotListened,
         displayManagerAttributeAgent_);
 }
+ 
+void DisplayManager::RegisterDeviceFeatureCallback(const std::function<float()>& callback)
+{
+    deviceFeatureCallback = callback;
+}
+ 
+void DisplayManager::UnregisterDeviceFeatureCallback()
+{
+    deviceFeatureCallback = nullptr;
+}
+ 
+float DisplayManager::ExecuteDeviceFeatureCallback()
+{
+    if (deviceFeatureCallback != nullptr) {
+        return deviceFeatureCallback();
+    }
+    return 0;
+}
 } // namespace OHOS::Rosen
 
