@@ -154,6 +154,9 @@ constexpr int32_t API_VERSION_18 = 18;
 constexpr uint32_t SNAPSHOT_TIMEOUT = 2000; // MS
 constexpr uint32_t REASON_MAXIMIZE_MODE_CHANGE = 1;
 constexpr int32_t SIDEBAR_BLUR_ANIMATION_DURATION = 150;
+const std::string CUSTOM_DENSITY = system::GetParameter("const.window.appDensityScale", "");
+const std::string DEVICE_FEATURE_LARGE_SCREEN = "large_screen";
+int32_t g_callbackCount = 0;
 
 bool IsValueInRange(double value, double lowerBound, double upperBound)
 {
@@ -687,6 +690,17 @@ void WindowSceneSessionImpl::UpdateWindowState()
     }
 }
 
+void WindowSceneSessionImpl::initDeviceFeatureCallback()
+{
+    // Registration when conditions are met,reference counting increases.
+    if (!CUSTOM_DENSITY.empty() && IsDeviceFeatureCapableFor(DEVICE_FEATURE_LARGE_SCREEN)) {
+        DisplayManager::GetInstance().RegisterDeviceFeatureCallback(
+            std::bind(&WindowSessionImpl::GetDeviceFeatureCapableForCustomDensity, this));
+        g_callbackCount++;
+        TLOGI(WmsLogTag::DEFAULT, "InitDeviceFeatureCallback success, g_callbackCount is %{public}d", g_callbackCount);
+    }
+}
+
 WMError WindowSceneSessionImpl::Create(const std::shared_ptr<AbilityRuntime::Context>& context,
     const sptr<Rosen::ISession>& iSession, const std::string& identityToken, bool isModuleAbilityHookEnd)
 {
@@ -777,6 +791,7 @@ WMError WindowSceneSessionImpl::Create(const std::shared_ptr<AbilityRuntime::Con
         RegisterListenerForKeyboard();
     }
     UpdateAnimationSpeedIfEnabled();
+    initDeviceFeatureCallback();
     TLOGI(WmsLogTag::WMS_LIFE, "Window Create success [name:%{public}s, id:%{public}d], state:%{public}u, "
         "mode:%{public}u, enableDefaultDensity:%{public}d, displayId:%{public}" PRIu64,
         property_->GetWindowName().c_str(), property_->GetPersistentId(), state_, GetWindowMode(),
@@ -2297,6 +2312,18 @@ WindowLifeCycleInfo WindowSceneSessionImpl::GetWindowLifecycleInfo() const
     return lifeCycleInfo;
 }
 
+void WindowSceneSessionImpl::UnregisterDeviceFeatureCallback()
+{
+    // If g_callbackCount is zero, deviceFeatureCallback can be canceled
+    if (!CUSTOM_DENSITY.empty() && IsDeviceFeatureCapableFor(DEVICE_FEATURE_LARGE_SCREEN)) {
+        g_callbackCount--;
+        if (g_callbackCount == 0) {
+            DisplayManager::GetInstance().UnregisterDeviceFeatureCallback();
+            TLOGI(WmsLogTag::DEFAULT, "UnregisterDeviceFeatureCallback success");
+        }
+    }
+}
+
 WMError WindowSceneSessionImpl::Destroy(bool needNotifyServer, bool needClearListener, uint32_t reason)
 {
     TLOGI(WmsLogTag::WMS_LIFE, "Destroy start, id:%{public}d, state:%{public}u, needNotifyServer:%{public}d, "
@@ -2310,6 +2337,7 @@ WMError WindowSceneSessionImpl::Destroy(bool needNotifyServer, bool needClearLis
         TLOGE(WmsLogTag::WMS_LIFE, "session invalid, id: %{public}d", GetPersistentId());
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
+    UnregisterDeviceFeatureCallback();
     WindowInspector::GetInstance().UnregisterGetWMSWindowListCallback(GetWindowId());
     SingletonContainer::Get<WindowAdapter>().UnregisterSessionRecoverCallbackFunc(property_->GetPersistentId());
 
@@ -6625,6 +6653,10 @@ float WindowSceneSessionImpl::GetVirtualPixelRatio(const sptr<DisplayInfo>& disp
     if (displayInfo == nullptr) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "displayInfo is nullptr");
         return INVALID_DEFAULT_DENSITY;
+    }
+    float customDensity = GetDeviceFeatureCapableForCustomDensity();
+    if (customDensity != 0) {
+        return customDensity;
     }
     if (IsDefaultDensityEnabled()) {
         return displayInfo->GetDefaultVirtualPixelRatio();
