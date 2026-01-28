@@ -53,6 +53,7 @@ public:
     bool IsStartMoving() override;
     WindowMode GetWindowMode() const override;
     WMError SetHookTargetElementInfo(const AppExecFwk::ElementName& elementName) override;
+    void initDeviceFeatureCallback();
     class WindowScreenListener : public ScreenManager::IScreenListener {
     public:
         void OnConnect(ScreenId screenId) override {};

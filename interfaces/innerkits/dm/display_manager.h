@@ -1074,6 +1074,30 @@ public:
      * @return DM_OK means unregister success, others means unregister failed.
      */
     DMError UnRegisterDisplayAttribute(const std::vector<std::string>& attributesNotListened);
+    
+    /**
+    * @brief Callback function for device features, of type std::function<float()>, initialized to nullptr.
+    */
+    std::function<float()> deviceFeatureCallback = nullptr;
+
+    /**
+    * @brief Register a callback function for device features.
+    *
+    * @param callback The callback function to be registered, returns float.
+    */
+    void RegisterDeviceFeatureCallback(const std::function<float()>& callback);
+
+    /**
+    * @brief Unregister the callback function for device features.
+    */
+    void UnregisterDeviceFeatureCallback();
+
+    /**
+    * @brief Execute the registered device feature callback function.
+    *
+    * @return Returns the customDensity, zero means invalid.
+    */
+    float ExecuteDeviceFeatureCallback();
 
 private:
     DisplayManager();

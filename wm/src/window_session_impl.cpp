@@ -104,6 +104,10 @@ const std::string SCB_COMPATIBLE_MAXIMIZE_VISIBILITY = "scb_compatible_maximize_
 const std::string SCB_COMPATIBLE_MAXIMIZE_BTN_RES = "scb_compatible_maximize_btn_res";
 const std::string SCB_COMPATIBLE_MENU_VISIBILITY = "scb_set_compatible_menu";
 const std::string SCB_GET_COMPATIBLE_PRIMARY_MODE = "scb_get_compatible_primary_mode";
+const std::string CUSTOM_DENSITY = system::GetParameter("const.window.appDensityScale", "");
+const std::string DEVICE_FEATURE_LARGE_SCREEN = "large_screen";
+const float MIN_DENSITY = 0.5;
+const float MAX_DENSITY = 4.0;
 
 Ace::ContentInfoType GetAceContentInfoType(BackupAndRestoreType type)
 {
@@ -8517,6 +8521,16 @@ bool WindowSessionImpl::IsDeviceFeatureCapableForFreeMultiWindow() const
         && system::GetParameter("const.window.device_feature_support_type", "0") == "1";
 }
 
+bool WindowSessionImpl::IsDeviceTypeCapableFor() const
+{
+    if (context_ == nullptr || context_->GetHapModuleInfo() == nullptr) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "window [%{public}d] context is nullptr", GetPersistentId());
+        return false;
+    }
+    std::vector<std::string>& deviceTypes = context_->GetHapModuleInfo()->deviceTypes;
+    return std::find(deviceTypes.begin(), deviceTypes.end(), "2in1") != deviceTypes.end();
+}
+
 void WindowSessionImpl::SetLayoutTransform(const Transform& transform)
 {
     std::lock_guard<std::recursive_mutex> lock(transformMutex_);
@@ -9171,6 +9185,47 @@ WMError WindowSessionImpl::UpdateCompatibleStyleMode(CompatibleStyleMode mode)
     property_->SetPageCompatibleMode(mode);
     hostSession->NotifyCompatibleModeChange(mode);
     return WMError::WM_OK;
+}
+
+float WindowSessionImpl::GetDeviceFeatureCapableForCustomDensity()
+{
+    if (CUSTOM_DENSITY.empty()) {
+        TLOGD(WmsLogTag::DEFAULT, "CustomDensity is empty");
+        return 0;
+    }
+    // Change only at the default density
+    auto display = SingletonContainer::Get<DisplayManager>().GetDisplayById(property_->GetDisplayId());
+    sptr<DisplayInfo> displayInfo = display ? display->GetDisplayInfo() : nullptr;
+    if (displayInfo == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "DisplayInfo is nullptr");
+        return 0;
+    }
+    auto systemDensity = displayInfo->GetVirtualPixelRatio();
+    auto defaultDensity = displayInfo->GetDefaultVirtualPixelRatio();
+    if (systemDensity != defaultDensity) {
+        TLOGD(WmsLogTag::DEFAULT, "SystemDensity is not equal defaultDensity");
+        return 0;
+    }
+    if (!IsDeviceFeatureCapableFor(DEVICE_FEATURE_LARGE_SCREEN)) {
+        TLOGD(WmsLogTag::DEFAULT, "Device features do not have largeScreen");
+        return 0;
+    }
+    if (!IsDeviceTypeCapableFor()) {
+        TLOGD(WmsLogTag::DEFAULT, "Device types do not have 2in1");
+        return 0;
+    }
+    char* endPtr;
+    float customDensity = std::strtof(CUSTOM_DENSITY.c_str(), &endPtr);
+    if (*endPtr != '\0') {
+        TLOGW(WmsLogTag::DEFAULT, "CustomDensity is unable to convert float");
+        return 0;
+    }
+    if (customDensity < MIN_DENSITY || customDensity > MAX_DENSITY) {
+        TLOGW(WmsLogTag::DEFAULT, "CustomDensity is an invalid value.");
+        return 0;
+    }
+    TLOGD(WmsLogTag::DEFAULT, "CustomDensity is valid, the number is %{public}f", customDensity);
+    return customDensity;
 }
 } // namespace Rosen
 } // namespace OHOS

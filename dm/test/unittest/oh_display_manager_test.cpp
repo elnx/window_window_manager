@@ -14,6 +14,12 @@
  */
 
 #include <gtest/gtest.h>
+#define private public
+#define protected public
+#include "display_manager.cpp"
+#include "display_manager.h"
+#undef private
+#undef protected
 #include "display.h"
 #include "display_info.h"
 #include "oh_display_capture.h"
@@ -472,6 +478,23 @@ HWTEST_F(OHDisplayManagerTest, CreatePrimaryDisplay, TestSize.Level1)
     NativeDisplayManager_DisplayInfo *testPtr = nullptr;
     NativeDisplayManager_ErrorCode ret = OH_NativeDisplayManager_CreatePrimaryDisplay(&testPtr);
     EXPECT_EQ(ret, NativeDisplayManager_ErrorCode::DISPLAY_MANAGER_OK);
+}
+
+/**
+ * @tc.name: CreatePrimaryDisplay
+ * @tc.desc: CreatePrimaryDisplay
+ * @tc.type: FUNC
+ */
+HWTEST_F(OHDisplayManagerTest, CreatePrimaryDisplay02, TestSize.Level1)
+{
+    NativeDisplayManager_DisplayInfo *testPtr = nullptr;
+    auto callback = []() -> float {
+        return 3.14f;
+    };
+    DisplayManager::GetInstance().RegisterDeviceFeatureCallback(callback);
+    NativeDisplayManager_ErrorCode ret = OH_NativeDisplayManager_CreatePrimaryDisplay(&testPtr);
+    EXPECT_EQ(ret, NativeDisplayManager_ErrorCode::DISPLAY_MANAGER_OK);
+    DisplayManager::GetInstance().UnregisterDeviceFeatureCallback();
 }
 
 /**
