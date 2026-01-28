@@ -817,7 +817,12 @@ void Session::UpdateSessionState(SessionState state)
 
 void Session::UpdateSessionTouchable(bool touchable)
 {
-    GetSessionProperty()->SetTouchable(touchable);
+    auto property = GetSessionProperty();
+    if (property == nullptr) {
+        TLOGE(WmsLogTag::WMS_EVENT, "property is null");
+        return;
+    }
+    property->SetTouchable(touchable);
     NotifySessionTouchableChange(touchable);
 }
 
@@ -859,7 +864,12 @@ WSError Session::SetFocusableOnShow(bool isFocusableOnShow)
 
 bool Session::GetFocusable() const
 {
-    return GetSessionProperty()->GetFocusable();
+    auto property = GetSessionProperty();
+    if (property) {
+        return property->GetFocusable();
+    }
+    WLOGFD("property is null");
+    return true;
 }
 
 bool Session::GetSystemFocusable() const
@@ -927,7 +937,12 @@ WSError Session::SetTouchable(bool touchable)
 
 bool Session::GetTouchable() const
 {
-    return GetSessionProperty()->GetTouchable();
+    auto property = GetSessionProperty();
+    if (property) {
+        return property->GetTouchable();
+    }
+    TLOGE(WmsLogTag::WMS_EVENT, "property is null");
+    return true;
 }
 
 void Session::SetForceTouchable(bool forceTouchable)
@@ -1058,13 +1073,21 @@ WSError Session::UpdateBrightness(float brightness)
 
 WSError Session::SetBrightness(float brightness)
 {
-    GetSessionProperty()->SetBrightness(brightness);
+    auto property = GetSessionProperty();
+    if (!property) {
+        return WSError::WS_ERROR_NULLPTR;
+    }
+    property->SetBrightness(brightness);
     return WSError::WS_OK;
 }
 
 float Session::GetBrightness() const
 {
-    return GetSessionProperty()->GetBrightness();
+    auto property = GetSessionProperty();
+    if (!property) {
+        return UNDEFINED_BRIGHTNESS;
+    }
+    return property->GetBrightness();
 }
 
 bool Session::IsSessionValid() const
@@ -1101,6 +1124,14 @@ bool Session::IsSessionForeground() const
 bool Session::IsSessionNotBackground() const
 {
     return state_ >= SessionState::STATE_DISCONNECT && state_ <= SessionState::STATE_ACTIVE;
+}
+
+WSError Session::SetPointerStyle(MMI::WindowArea area)
+{
+    WLOGFI("Information to be set: pid:%{public}d, windowId:%{public}d, MMI::WindowArea:%{public}s",
+        callingPid_, persistentId_, DumpPointerWindowArea(area));
+    MMI::InputManager::GetInstance()->SetWindowPointerStyle(area, callingPid_, persistentId_);
+    return WSError::WS_OK;
 }
 
 WSRectF Session::UpdateTopBottomArea(const WSRectF& rect, MMI::WindowArea area)
@@ -1346,7 +1377,6 @@ bool Session::SessionIsSingleHandMode()
     return singleHandModeFlag_;
 }
 
-
 WSError Session::UpdateRect(const WSRect& rect, SizeChangeReason reason,
     const std::string& updateReason, const std::shared_ptr<RSTransaction>& rsTransaction)
 {
@@ -1418,14 +1448,14 @@ WSError Session::UpdateDensity()
 
 WSError Session::UpdateOrientation()
 {
-    TLOGD(WmsLogTag::DMS, "id: %{public}d.", GetPersistentId());
+    TLOGD(WmsLogTag::DMS, "update orientation: id: %{public}d.", GetPersistentId());
     if (!IsSessionValid()) {
-        TLOGE(WmsLogTag::DMS, "session is invalid, id=%{public}d.",
+        TLOGE(WmsLogTag::DMS, "update orientation failed because of session is invalid, id=%{public}d.",
             GetPersistentId());
         return WSError::WS_ERROR_INVALID_SESSION;
     }
     if (sessionStage_ == nullptr) {
-        TLOGE(WmsLogTag::DMS, "sessionStage_ is nullptr, id=%{public}d.",
+        TLOGE(WmsLogTag::DMS, "update orientation failed because of sessionStage_ is nullptr, id=%{public}d.",
             GetPersistentId());
         return WSError::WS_ERROR_NULLPTR;
     }
