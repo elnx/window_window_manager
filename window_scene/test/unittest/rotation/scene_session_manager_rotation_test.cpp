@@ -14,14 +14,31 @@
  */
 
 #include <gtest/gtest.h>
+#include <regex>
+#include <bundle_mgr_interface.h>
+#include <bundlemgr/launcher_service.h>
+#include <parameters.h>
 
+#include "common_test_utils.h"
+#include "context.h"
 #include "interfaces/include/ws_common.h"
 #include "iremote_object_mocker.h"
+#include "mock/mock_accesstoken_kit.h"
+#include "mock/mock_session_stage.h"
+#include "mock/mock_scene_session.h"
+#include "mock/mock_window_event_channel.h"
+#include "mock/mock_window_manager_agent_lite.h"
 #include "session_manager/include/scene_session_manager.h"
+#include "session_manager/include/session_manager_agent_controller.h"
+#include "session_manager/include/zidl/session_router_stack_listener_stub.h"
 #include "session_info.h"
 #include "session/host/include/scene_session.h"
+#include "session/host/include/main_session.h"
 #include "session_manager.h"
 #include "screen_session_manager_client/include/screen_session_manager_client.h"
+#include "window_manager_agent.h"
+#include "window_manager_hilog.h"
+#include "zidl/window_manager_agent_interface.h"
 
 using namespace testing;
 using namespace testing::ext;
@@ -41,7 +58,7 @@ public:
     static sptr<SceneSessionManager> ssm_;
 
 private:
-    static constexpr uint32_t WAIT_SYNC_IN_NS = 200000;
+    // static constexpr uint32_t WAIT_SYNC_IN_NS = 200000;
 };
 
 sptr<SceneSessionManager> SceneSessionManagerAnimationTest::ssm_ = nullptr;
@@ -168,6 +185,24 @@ HWTEST_F(SceneSessionManagerAnimationTest, TestUpdateRotateAnimationConfig_02, T
     ssm_->UpdateRotateAnimationConfig(config);
     usleep(WAIT_SYNC_IN_NS);
     ASSERT_EQ(ssm_->rotateAnimationConfig_.duration_, 600);
+}
+
+/**
+ * @tc.name: GetActiveSceneSessionCopy
+ * @tc.desc: test function : GetActiveSceneSessionCopy
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerAnimationTest, GetActiveSceneSessionCopy, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    info.abilityName_ = "GetActiveSceneSessionCopy";
+    info.bundleName_ = "GetActiveSceneSessionCopy";
+    info.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    sptr<SceneSessionMocker> sceneSession = sptr<SceneSessionMocker>::MakeSptr(info, nullptr);
+    sceneSession->state_ = SessionState::STATE_FOREGROUND;
+    ssm_->sceneSessionMap_.insert({ sceneSession->GetPersistentId(), sceneSession });
+    std::vector<sptr<SceneSession>> activeSession = ssm_->GetActiveSceneSessionCopy();
+    EXPECT_EQ(activeSession.empty(), false);
 }
 } // namespace
 } // namespace Rosen
