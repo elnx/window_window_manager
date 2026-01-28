@@ -1566,7 +1566,7 @@ ani_status AniWindowUtils::GetAniString(ani_env* env, const std::string& str, an
 
 ani_object AniWindowUtils::CreateAniRectObject(ani_env* env, const Rect& rect)
 {
-    return InitAniObjectByCreator(env, "L@ohos/window/window/RectInternal;", "iiii:",
+    return InitAniObjectByCreator(env, "@ohos.window.window.RectInternal", "iiii:",
         ani_int(rect.posX_), ani_int(rect.posY_),
         ani_int(rect.width_), ani_int(rect.height_));
 }
@@ -1583,8 +1583,8 @@ ani_object AniWindowUtils::CreateWindowsProperties(ani_env* env, const WindowPro
     }
     ani_string aniWindowName;
     GetAniString(env, windowPropertyInfo.name, &aniWindowName);
-    ani_object aniWindowsProperties = InitAniObjectByCreator(env, "L@ohos/window/window/WindowPropertiesInternal;",
-        "L@ohos/window/window/Rect;L@ohos/window/window/Rect;ZZZZDDZZZZIIJLstd/core/String;:V",
+    ani_object aniWindowsProperties = InitAniObjectByCreator(env, "@ohos.window.window.WindowPropertiesInternal",
+        "C{@ohos.window.window.Rect}C{@ohos.window.window.Rect}zzzzddzzzziilC{std.core.String}:",
         aniRect, aniDrawableRect, ani_boolean(windowPropertyInfo.isFullScreen),
         ani_boolean(windowPropertyInfo.isLayoutFullScreen), ani_boolean(windowPropertyInfo.isFocusable),
         ani_boolean(windowPropertyInfo.isTouchable), ani_float(windowPropertyInfo.brightness), ani_float(0),
