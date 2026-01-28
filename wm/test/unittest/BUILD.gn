@@ -36,6 +36,7 @@ group("unittest") {
     ":wm_window_stub_test",
     "event_distribution:wm_window_option_event_test",
     "rotation:wm_window_extension_session_impl_rotation_test",
+    "rotation:wm_window_scene_session_impl_rotation_test",
     "rotation:wm_window_session_impl_rotation_test",
     "window_recover:wm_window_recover_manager_test",
   ]
