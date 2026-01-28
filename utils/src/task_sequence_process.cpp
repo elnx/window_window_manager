@@ -25,7 +25,7 @@ constexpr uint64_t DEFAULT_QUEUE_ID = 0;
 constexpr uint64_t DEFAULT_TASK_SN = 0;
 constexpr uint32_t DEFAULT_QUEUE_SIZE = 1;
 constexpr uint32_t DEFAULT_QUEUE_NUMBER = 1;
-
+constexpr uint64_t FALLBACK_TIMEOUT_INTERVAL_MULTIPLIER = 2
 TaskSequenceProcess::TaskSequenceProcess(uint32_t maxQueueSize, uint64_t maxTimeInterval)
     : maxQueueSize_(maxQueueSize), maxTimeInterval_(maxTimeInterval)
 {
@@ -67,7 +67,8 @@ std::function<void()> TaskSequenceProcess::PopFromQueue()
     auto now = std::chrono::system_clock::now();
     uint64_t startTimeMs = std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count();
     std::lock_guard<std::mutex> lock(taskQueueMapMutex_);
-    if (taskRunningFlag_.load() && startTimeMs > currentTimeMs_ + maxTimeInterval_ * 2) {
+    uint64_t fallbackTimeoutMs = currentTimeMs_ + maxTimeInterval_ * FALLBACK_TIMEOUT_INTERVAL_MULTIPLIER;
+    if (taskRunningFlag_.load() && startTimeMs > fallbackTimeoutMs) {
         taskRunningFlag_.store(false);
         if (cacheTimer_ != nullptr) {
             cacheTimer_->StopTimer();
