@@ -97,7 +97,6 @@ void SceneSessionManagerTest::TearDown()
     MockAccesstokenKit::ChangeMockStateToInit();
     usleep(WAIT_SYNC_IN_NS);
     ssm_->sceneSessionMap_.clear();
-    ssm_->screenPipEnabledMap_.clear();
 }
 
 void SceneSessionManagerTest::SetVisibleForAccessibility(sptr<SceneSession>& sceneSession)
