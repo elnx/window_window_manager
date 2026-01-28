@@ -92,7 +92,6 @@ namespace {
             TLOGI(WmsLogTag::DMS, "UT test");
         };
         ScreenSettingHelper::RegisterSettingDpiObserver(func);
-
         EXPECT_TRUE(g_errLog.find("failed, ret=") != std::string::npos);
         EXPECT_EQ(ScreenSettingHelper::dpiObserver_, nullptr);
         LOG_SetCallback(nullptr);
