@@ -31,7 +31,8 @@
 #include "wm_common_inner.h"
 #include "window_scene_session_impl.h"
 #include "window_session_impl.h"
- 
+#include "mock_ability_context_impl.h"
+
 using namespace testing;
 using namespace testing::ext;
  
@@ -948,6 +949,30 @@ HWTEST_F(WindowSceneSessionImplTest6, ModifySidebarBlurProperty10, TestSize.Leve
     EXPECT_NEAR(SIDEBAR_DEFAULT_SATURATION_LIGHT, window->blurSaturationValue_->Get(), 0.00001f);
     EXPECT_NEAR(SIDEBAR_DEFAULT_BRIGHTNESS_LIGHT, window->blurBrightnessValue_->Get(), 0.00001f);
     EXPECT_EQ(SIDEBAR_DEFAULT_MASKCOLOR_LIGHT, window->blurMaskColorValue_->Get().AsArgbInt());
+}
+
+/**
+ * @tc.name: initDeviceFeatureCallback
+ * @tc.desc: Test initDeviceFeatureCallback function
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest6, initDeviceFeatureCallback, TestSize.Level0) {
+    const std::string feature = "large";
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("initDeviceFeatureCallback");
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    auto context = std::make_shared<MockAbilityContextImpl>();
+    window->context_ = context;
+    window->initDeviceFeatureCallback();
+    EXPECT_EQ(DisplayManager::GetInstance().deviceFeatureCallback == nullptr, true);
+    context->hapModuleInfo_ = std::make_shared<AppExecFwk::HapModuleInfo>();
+    std::string deviceType = system::GetParameter("const.product.devicetype", "");
+    context->hapModuleInfo_->requiredDeviceFeatures = {{deviceType, {feature}}};
+    window->initDeviceFeatureCallback();
+    std::string customDensity = system::GetParameter("const.window.appDensityScale", "");
+    EXPECT_EQ(DisplayManager::GetInstance().deviceFeatureCallback == nullptr, true);
 }
 }
 } // namespace Rosen

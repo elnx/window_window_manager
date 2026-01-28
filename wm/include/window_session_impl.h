@@ -559,6 +559,8 @@ public:
     WSError NotifyScreenshotAppEvent(ScreenshotEventType type) override;
     bool IsDeviceFeatureCapableFor(const std::string& feature) const override;
     bool IsDeviceFeatureCapableForFreeMultiWindow() const override;
+    bool IsDeviceTypeCapableFor() const;
+    float GetDeviceFeatureCapableForCustomDensity();
     bool IsAnco() const override;
 
     /*
