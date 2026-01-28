@@ -46,7 +46,7 @@ MainSession::~MainSession()
     // exclude when user deletes session in recent.
     if (SessionHelper::IsMainWindow(GetWindowType()) && notifySceneSessionDestructFunc_ && !isUserRequestedExit_) {
         notifySceneSessionDestructFunc_(GetPersistentId());
-    } 
+    }
 }
 
 void MainSession::OnFirstStrongRef(const void* objectId)
@@ -605,7 +605,8 @@ void MainSession::SetSceneSessionDestructNotificationFunc(NotifySceneSessionDest
     notifySceneSessionDestructFunc_ = std::move(func);
 }
 
-void MainSession::SetIsUseRequestedExit(bool isUserRequestedExit){
+void MainSession::SetIsUseRequestedExit(bool isUserRequestedExit)
+{
     isUserRequestedExit_ = isUserRequestedExit;
 }
 
