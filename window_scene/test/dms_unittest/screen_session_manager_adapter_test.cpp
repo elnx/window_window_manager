@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
- #include <gtest/gtest.h>
- #include "screen_session_manager_adapter.h"
+#include <gtest/gtest.h>
+#include "screen_session_manager_adapter.h"
 
 namespace OHOS {
 namespace Rosen {

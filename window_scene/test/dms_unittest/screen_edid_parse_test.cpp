@@ -24,15 +24,6 @@
 using namespace testing;
 using namespace testing::ext;
 
-namespace {
-    std::string logMsg;
-    void MyLogCallback(const LogType type, const LogLevel level, const unsigned int domain, const char *tag,
-        const char *msg)
-    {
-        logMsg = msg;
-    }
-}
-
 namespace OHOS {
 namespace Rosen {
 constexpr uint32_t CHECK_INDEX_BEGIN = 0x8;
