@@ -3150,7 +3150,6 @@ HWTEST_F(WindowSceneSessionImplTest, Destroy01, TestSize.Level0)
 
     EXPECT_CALL(*session, Disconnect(_, _)).WillOnce(Return(WSError::WS_ERROR_IPC_FAILED));
     EXPECT_EQ(WMError::WM_OK, window->Destroy(false));
-
 }
 
 /**
@@ -3172,7 +3171,6 @@ HWTEST_F(WindowSceneSessionImplTest, Destroy02, TestSize.Level0)
 
     EXPECT_CALL(*session, Disconnect(_, _)).Times(Atleast(1)).WillOnce(Return(WSError::WS_ERROR_INVALID_SESSION));
     EXPECT_EQ(WMError::WM_ERROR_INVALID_SESSION, window->Destroy(false));
-
 }
 } // namespace
 } // namespace Rosen
