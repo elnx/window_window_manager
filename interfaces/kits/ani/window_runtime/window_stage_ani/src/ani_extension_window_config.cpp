@@ -885,7 +885,7 @@ std::array extConfigSubWindowOptionsMethods = {
     };
 
 std::array extConfigSystemWindowOptionsMethods = {
-    ani_native_function {"getWindowType", "J:@ohos.window.window.WindowType",
+    ani_native_function {"getWindowType", "l:E{@ohos.window.window.WindowType}",
         reinterpret_cast<void *>(GetSystemWindowOptionsWindowType)},
     ani_native_function {"setWindowType", "l:C{@ohos.window.window.WindowType}:",
         reinterpret_cast<void *>(SetSystemWindowOptionsWindowType)},
