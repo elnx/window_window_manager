@@ -16,6 +16,9 @@
 #include <gtest/gtest.h>
 #include "screen_session_manager_adapter.h"
 
+using namespace testing;
+using namespace testing::ext;
+
 namespace OHOS {
 namespace Rosen {
 namespace {
