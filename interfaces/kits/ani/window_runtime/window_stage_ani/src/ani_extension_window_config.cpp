@@ -867,10 +867,10 @@ std::array extConfigRectMethods = {
     ani_native_function {"getTop", "l:i", reinterpret_cast<void *>(GetWindowRectTop)},
     ani_native_function {"getWidth", "l:i", reinterpret_cast<void *>(GetWindowRectWidth)},
     ani_native_function {"getHeight", "l:i", reinterpret_cast<void *>(GetWindowRectHeight)},
-    ani_native_function {"setLeft", "ji:", reinterpret_cast<void *>(SetWindowRectLeft)},
-    ani_native_function {"setTop", "ji:", reinterpret_cast<void *>(SetWindowRectTop)},
-    ani_native_function {"setWidth", "ji:", reinterpret_cast<void *>(SetWindowRectWidth)},
-    ani_native_function {"setHeight", "ji:", reinterpret_cast<void *>(SetWindowRectHeight)},
+    ani_native_function {"setLeft", "li:", reinterpret_cast<void *>(SetWindowRectLeft)},
+    ani_native_function {"setTop", "li:", reinterpret_cast<void *>(SetWindowRectTop)},
+    ani_native_function {"setWidth", "li:", reinterpret_cast<void *>(SetWindowRectWidth)},
+    ani_native_function {"setHeight", "li:", reinterpret_cast<void *>(SetWindowRectHeight)},
     };
 
 std::array extConfigSubWindowOptionsMethods = {
