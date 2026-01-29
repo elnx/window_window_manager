@@ -209,7 +209,7 @@ ani_object ScreenshotAniUtils::CreateArrayPixelMap(
 {
     TLOGI(WmsLogTag::DMS, "[ANI] begin");
     ani_class cls;
-    if (env->FindClass("L@ohos/multimedia/image/image/PixelMap;", &cls) != ANI_OK) {
+    if (env->FindClass("C{@ohos.multimedia.image.image.PixelMap}", &cls) != ANI_OK) {
         TLOGE(WmsLogTag::DMS, "[ANI] class not found");
         return nullptr;
     }
