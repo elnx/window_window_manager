@@ -28,6 +28,7 @@
 #include "mock_session_stub.h"
 #include "mock_uicontent.h"
 #include "mock_window.h"
+#include "mock_window_session_impl.h"
 #include "mock_window_session_property.h"
 #include "parameters.h"
 #include "window_helper.h"
@@ -2369,7 +2370,9 @@ HWTEST_F(WindowSessionImplTest, GetStatusBarHeight, TestSize.Level1)
 HWTEST_F(GetWindowStatusInnerTest01, GetWindowStatusInner, TestSize.Level1)
 {
     WindowMode mode = WindowMode::WINDOW_MODE_UNDEFINED;
-    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr();
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("GetWindowStatusInner");
+    sptr<MockWindowSessionImpl> window = sptr<MockWindowSessionImpl>::MakeSptr(option);
     sptr<WindowSessionProperty> property_ = sptr<WindowSessionProperty>::MakeSptr();
 
     //case:mode == WindowMode::WINDOW_MODE_FLOATING && property_->GetMaximizeMode() == MaximizeMode::MODE_AVOID_SYSTEM_BAR
@@ -2408,6 +2411,9 @@ HWTEST_F(GetWindowStatusInnerTest01, GetWindowStatusInner, TestSize.Level1)
     EXPECT_EQ(result, WindowStatus::WINDOW_STATUS_FULLSCREEN);
 
     // case3:IsPcOrPadFreeMultiWindowMode() && GetTargetAPIVersion() >= 14
+    EXPECT_CALL(*window, GetImmersiveModeEnabledState())
+    .Times(1)
+    .WillRepeatedly(Return(true));
     window->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
     window->SetTargetAPIVersion(14);
     window->SetImmersiveModeEnabledState(true);
@@ -2415,6 +2421,9 @@ HWTEST_F(GetWindowStatusInnerTest01, GetWindowStatusInner, TestSize.Level1)
     EXPECT_EQ(result, WindowStatus::WINDOW_STATUS_FULLSCREEN);
 
     // case4:IsPcOrPadFreeMultiWindowMode() && GetTargetAPIVersion() >= 14
+    EXPECT_CALL(*window, GetImmersiveModeEnabledState())
+    .Times(1)
+    .WillRepeatedly(Return(false));
     window->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
     window->SetTargetAPIVersion(14);
     window->SetImmersiveModeEnabledState(false);
