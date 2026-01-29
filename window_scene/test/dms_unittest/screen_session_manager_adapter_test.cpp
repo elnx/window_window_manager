@@ -31,15 +31,13 @@ namespace {
 }
 class ScreenSessionManagerAdapterTest : public testing::Test {
 public:
-    static void SetUpTestCase();
-    static void TearDownTestCase();
     void SetUp() override;
     void TearDown() override;
 };
 void ScreenSessionManagerAdapterTest::SetUp()
 {
     g_errLog.clear();
-    LOG_SetCallback(nullptr);
+    LOG_SetCallback(MyLogCallback);
 }
 void ScreenSessionManagerAdapterTest::TearDown()
 {
@@ -56,7 +54,6 @@ HWTEST_F(ScreenSessionManagerAdapterTest, OnDisplayChange01_DisplayInfo_Nullptr,
     sptr<DisplayInfo> displayInfo = nullptr;
     DisplayChangeEvent event = DisplayChangeEvent::UNKNOWN;
     int32_t uid = 1000;
-
     ScreenSessionManagerAdapter adapter;
     adapter.OnDisplayChange(displayInfo, event, uid);
     EXPECT_TRUE(g_errLog.find("Invalid display info") != std::string::npos);
@@ -72,7 +69,6 @@ HWTEST_F(ScreenSessionManagerAdapterTest, OnDisplayChange01_Agents_Null, TestSiz
     sptr<DisplayInfo> displayInfo = new DisplayInfo();
     DisplayChangeEvent event = DisplayChangeEvent::UNKNOWN;
     int32_t uid = 1000;
-
     ScreenSessionManagerAdapter adapter;
     adapter.OnDisplayChange(displayInfo, event, uid);
     EXPECT_TRUE(g_errLog.find("agents is empty") != std::string::npos);
@@ -87,7 +83,6 @@ HWTEST_F(ScreenSessionManagerAdapterTest, OnDisplayChange02_DisplayInfo_Nullptr,
 {
     sptr<DisplayInfo> displayInfo = nullptr;
     DisplayChangeEvent event = DisplayChangeEvent::UNKNOWN;
-
     ScreenSessionManagerAdapter adapter;
     adapter.OnDisplayChange(displayInfo, event);
     EXPECT_TRUE(g_errLog.find("Invalid display info") != std::string::npos);
@@ -102,7 +97,6 @@ HWTEST_F(ScreenSessionManagerAdapterTest, OnDisplayChange02_Agents_Null_UNKNOWN,
 {
     sptr<DisplayInfo> displayInfo = new DisplayInfo();
     DisplayChangeEvent event = DisplayChangeEvent::UNKNOWN;
-
     ScreenSessionManagerAdapter adapter;
     adapter.OnDisplayChange(displayInfo, event);
     EXPECT_TRUE(g_errLog.find("agent size: 0") != std::string::npos);
@@ -118,7 +112,6 @@ HWTEST_F(ScreenSessionManagerAdapterTest, OnDisplayChange02_Agents_UPDATE_REFRES
 {
     sptr<DisplayInfo> displayInfo = new DisplayInfo();
     DisplayChangeEvent event = DisplayChangeEvent::UPDATE_REFRESHRATE;
-
     ScreenSessionManagerAdapter adapter;
     adapter.OnDisplayChange(displayInfo, event);
     EXPECT_TRUE(g_errLog.find("agent size: 0") == std::string::npos);  // can't record TLOGND log
@@ -134,7 +127,6 @@ HWTEST_F(ScreenSessionManagerAdapterTest, OnDisplayAttributeChange_DisplayInfo_N
 {
     sptr<DisplayInfo> displayInfo = nullptr;
     std::vector<std::string> attributes = {};
-
     ScreenSessionManagerAdapter adapter;
     adapter.OnDisplayAttributeChange(displayInfo, attributes);
     EXPECT_TRUE(g_errLog.find("attributes is empty") != std::string::npos);
@@ -149,7 +141,6 @@ HWTEST_F(ScreenSessionManagerAdapterTest, IsAgentListenedAttributes_ContainsAttr
 {
     std::set<std::string> listenedAttributes = {"brightness", "rotation", "dpi"};
     std::vector<std::string> attributes = {"rotation", "refresh_rate"};
-
     ScreenSessionManagerAdapter adapter;
     bool result = adapter.IsAgentListenedAttributes(listenedAttributes, attributes);
     EXPECT_TRUE(result);
@@ -164,7 +155,6 @@ HWTEST_F(ScreenSessionManagerAdapterTest, IsAgentListenedAttributes_NotContainsA
 {
     std::set<std::string> listenedAttributes = {"dpi", "density"};
     std::vector<std::string> attributes = {"rotation", "refresh_rate"};
-
     ScreenSessionManagerAdapter adapter;
     bool result = adapter.IsAgentListenedAttributes(listenedAttributes, attributes);
     EXPECT_FALSE(result);
@@ -178,7 +168,6 @@ HWTEST_F(ScreenSessionManagerAdapterTest, IsAgentListenedAttributes_NotContainsA
 HWTEST_F(ScreenSessionManagerAdapterTest, NotifyScreenModeChange_ScreenInfos_Empty, TestSize.Level1)
 {
     std::vector<sptr<ScreenInfo>> screenInfos = {};
-
     ScreenSessionManagerAdapter adapter;
     adapter.NotifyScreenModeChange(screenInfos);
     EXPECT_TRUE(g_errLog.find("Empty screen info vector received") != std::string::npos);
@@ -192,7 +181,6 @@ HWTEST_F(ScreenSessionManagerAdapterTest, NotifyScreenModeChange_ScreenInfos_Emp
 HWTEST_F(ScreenSessionManagerAdapterTest, NotifyScreenModeChange_ScreenInfos_NotEmpty, TestSize.Level1)
 {
     std::vector<sptr<ScreenInfo>> screenInfos = { new ScreenInfo() };
-
     ScreenSessionManagerAdapter adapter;
     adapter.NotifyScreenModeChange(screenInfos);
     EXPECT_TRUE(g_errLog.find("agent is null") != std::string::npos);
@@ -207,7 +195,6 @@ HWTEST_F(ScreenSessionManagerAdapterTest, OnScreenChange_ScreenInfos_Nullptr, Te
 {
     sptr<ScreenInfo> screenInfo = nullptr;
     ScreenChangeEvent event = ScreenChangeEvent::UPDATE_ORIENTATION;
-
     ScreenSessionManagerAdapter adapter;
     adapter.OnScreenChange(screenInfo, event);
     EXPECT_TRUE(g_errLog.find("error, screenInfo is nullptr") != std::string::npos);
@@ -221,7 +208,6 @@ HWTEST_F(ScreenSessionManagerAdapterTest, OnScreenChange_ScreenInfos_Nullptr, Te
 HWTEST_F(ScreenSessionManagerAdapterTest, OnDisplayCreate_DisplayInfo_Nullptr, TestSize.Level1)
 {
     sptr<DisplayInfo> displayInfo = nullptr;
-
     ScreenSessionManagerAdapter adapter;
     adapter.OnDisplayCreate(displayInfo);
     EXPECT_TRUE(g_errLog.find("displayInfo nullptr") != std::string::npos);
@@ -235,7 +221,6 @@ HWTEST_F(ScreenSessionManagerAdapterTest, OnDisplayCreate_DisplayInfo_Nullptr, T
 HWTEST_F(ScreenSessionManagerAdapterTest, OnScreenConnect_ScreenInfos_Nullptr, TestSize.Level1)
 {
     sptr<ScreenInfo> screenInfo = nullptr;
-
     ScreenSessionManagerAdapter adapter;
     adapter.OnScreenConnect(screenInfo);
     EXPECT_TRUE(g_errLog.find("screenInfo nullptr") != std::string::npos);
@@ -249,7 +234,6 @@ HWTEST_F(ScreenSessionManagerAdapterTest, OnScreenConnect_ScreenInfos_Nullptr, T
 HWTEST_F(ScreenSessionManagerAdapterTest, NotifyFoldAngleChanged_FoldAngles_Empty, TestSize.Level1)
 {
     std::vector<float> foldAngles = {0.0f, 90.0f, 180.0f};
-
     ScreenSessionManagerAdapter adapter;
     adapter.NotifyFoldAngleChanged(foldAngles);
     EXPECT_TRUE(g_errLog.find("agent is null") != std::string::npos);
@@ -263,7 +247,6 @@ HWTEST_F(ScreenSessionManagerAdapterTest, NotifyFoldAngleChanged_FoldAngles_Empt
 HWTEST_F(ScreenSessionManagerAdapterTest, NotifyCaptureStatusChanged_Agent_Empty, TestSize.Level1)
 {
     bool isCapture = false;
-
     ScreenSessionManagerAdapter adapter;
     adapter.NotifyCaptureStatusChanged(isCapture);
     EXPECT_TRUE(g_errLog.find("agent is null") != std::string::npos);
@@ -277,7 +260,6 @@ HWTEST_F(ScreenSessionManagerAdapterTest, NotifyCaptureStatusChanged_Agent_Empty
 HWTEST_F(ScreenSessionManagerAdapterTest, NotifyDisplayChangeInfoChanged_Agent_Empty, TestSize.Level1)
 {
     sptr<DisplayChangeInfo> info = new DisplayChangeInfo();
-
     ScreenSessionManagerAdapter adapter;
     adapter.NotifyDisplayChangeInfoChanged(info);
     EXPECT_TRUE(g_errLog.find("agent is null") != std::string::npos);
@@ -291,7 +273,6 @@ HWTEST_F(ScreenSessionManagerAdapterTest, NotifyDisplayChangeInfoChanged_Agent_E
 HWTEST_F(ScreenSessionManagerAdapterTest, OnScreenshot_ScreenshotInfo_Nullptr, TestSize.Level1)
 {
     sptr<ScreenshotInfo> info = nullptr;
-
     ScreenSessionManagerAdapter adapter;
     adapter.OnScreenshot(info);
     EXPECT_TRUE(g_errLog.find("info is null") != std::string::npos);
@@ -305,7 +286,6 @@ HWTEST_F(ScreenSessionManagerAdapterTest, OnScreenshot_ScreenshotInfo_Nullptr, T
 HWTEST_F(ScreenSessionManagerAdapterTest, NotifyAbnormalScreenConnectChange_Agent_Empty, TestSize.Level1)
 {
     ScreenId screenId = 0;
-
     ScreenSessionManagerAdapter adapter;
     adapter.NotifyAbnormalScreenConnectChange(screenId);
     EXPECT_TRUE(g_errLog.find("agent is null") != std::string::npos);
