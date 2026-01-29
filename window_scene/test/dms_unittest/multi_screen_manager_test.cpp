@@ -2376,6 +2376,24 @@ HWTEST_F(MultiScreenManagerTest, AreScreensTouching08, TestSize.Level1)
         mainScreenOptions, secondScreenOption);
     ASSERT_EQ(ret, false);
 }
+
+/**
+ * @tc.name: DoFirstMirrorChange_SCBClient_Nullptr
+ * @tc.desc: DoFirstMirrorChange_SCBClient_Nullptr
+ * @tc.type: FUNC
+ */
+HWTEST_F(MultiScreenManagerTest, DoFirstMirrorChange_SCBClient_Nullptr, TestSize.Level1)
+{
+    sptr<ScreenSession> firstSession = new ScreenSession();
+    sptr<ScreenSession> secondarySession = new ScreenSession();
+
+    g_logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
+    ScreenSessionManager::GetInstance().clientProxy_ = nullptr;
+    MultiScreenManager::GetInstance().DoFirstMirrorChange(firstSession, secondarySession, "test");
+    EXPECT_TRUE(g_logMsg.find("scbClient null") != std::string::npos);
+    LOG_SetCallback(nullptr);
+}
 }
 } // namespace Rosen
 } // namespace OHOS
