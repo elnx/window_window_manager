@@ -14,10 +14,6 @@
  */
 
 #include <vector>
-#include <cstring>
-#include <dlfcn.h>
-#include <unistd.h>
-#include <functional>
 #include "gtest/gtest.h"
 #include "screen_edid_parse.h"
 
@@ -37,7 +33,6 @@ public:
     void SetUp() override;
     void TearDown() override;
 };
-
 void ScreenEdidParseTest::SetUp()
 {
     g_libHandle = nullptr;

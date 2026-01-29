@@ -28,7 +28,6 @@ namespace {
         g_logMsg = msg;
     }
 }
-
 namespace OHOS {
 namespace Rosen {
 class ScreenPowerUtilsTest : public testing::Test {

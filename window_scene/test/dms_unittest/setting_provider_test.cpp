@@ -239,18 +239,16 @@ HWTEST_F(SettingProviderTest, AssembleUriMultiUser, TestSize.Level1)
 HWTEST_F(SettingProviderTest, CreateDataShareHelperMultiUser, TestSize.Level1)
 {
     int32_t saveSettings = ScreenSessionManager::GetInstance().currentUserIdForSettings_;
-
     g_logMsg.clear();
     LOG_SetCallback(MyLogCallback);
-    // userId > 0
-    ScreenSessionManager::GetInstance().currentUserIdForSettings_ = 1;
+
+    ScreenSessionManager::GetInstance().currentUserIdForSettings_ = 1;  // userId > 0
     auto res = SettingProvider::GetInstance(POWER_MANAGER_SERVICE_ID).CreateDataShareHelperMultiUser();
     EXPECT_TRUE(g_logMsg.find("current userId") != std::string::npos);
     EXPECT_EQ(res, nullptr);
     g_logMsg.clear();
 
-    // userId = 0
-    ScreenSessionManager::GetInstance().currentUserIdForSettings_ = 0;
+    ScreenSessionManager::GetInstance().currentUserIdForSettings_ = 0;  // userId = 0
     res = SettingProvider::GetInstance(POWER_MANAGER_SERVICE_ID).CreateDataShareHelperMultiUser();
     EXPECT_TRUE(g_logMsg.find("invalid userId") != std::string::npos);
     EXPECT_EQ(res, nullptr);
@@ -271,8 +269,7 @@ HWTEST_F(SettingProviderTest, CreateDataShareHelperMultiUserByTable, TestSize.Le
 
     g_logMsg.clear();
     LOG_SetCallback(MyLogCallback);
-    // userId = 0
-    ScreenSessionManager::GetInstance().currentUserIdForSettings_ = 0;
+    ScreenSessionManager::GetInstance().currentUserIdForSettings_ = 0;  // userId = 0
     auto res = SettingProvider::GetInstance(POWER_MANAGER_SERVICE_ID).CreateDataShareHelperMultiUserByTable(tableName);
     EXPECT_TRUE(g_logMsg.find("invalid userId") != std::string::npos);
     EXPECT_EQ(res, nullptr);
@@ -295,8 +292,7 @@ HWTEST_F(SettingProviderTest, AssembleUriMultiUserByTable, TestSize.Level1)
 
     g_logMsg.clear();
     LOG_SetCallback(MyLogCallback);
-    // userId = 0
-    ScreenSessionManager::GetInstance().currentUserIdForSettings_ = 0;
+    ScreenSessionManager::GetInstance().currentUserIdForSettings_ = 0;  // userId = 0
     SettingProvider::GetInstance(POWER_MANAGER_SERVICE_ID).AssembleUriMultiUserByTable(key, tableName);
     EXPECT_TRUE(g_logMsg.find("invalid userId") != std::string::npos);
     g_logMsg.clear();
