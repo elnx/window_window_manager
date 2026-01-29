@@ -26,14 +26,12 @@ namespace {
         g_errLog = msg;
     }
 }
-
 class ScreenSessionManagerAdapterTest : public testing::Test {
 public:
     static void SetUpTestCase();
     static void TearDownTestCase();
     void SetUp() override;
     void TearDown() override;
-    static ScreenSessionManager& ssm_;
 };
 void ScreenSessionManagerAdapterTest::SetUp()
 {
@@ -44,7 +42,6 @@ void ScreenSessionManagerAdapterTest::TearDown()
 {
     LOG_SetCallback(nullptr);
 }
-
 namespace {
 /**
  * @tc.name: OnDisplayChange01_DisplayInfo_Nullptr
