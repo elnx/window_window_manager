@@ -260,7 +260,7 @@ WMError SessionManager::InitMockSMSProxy()
 
 __attribute__((no_sanitize("cfi"))) void SessionManager::InitSceneSessionManagerProxy()
 {
-    TLOGI(WmsLogTag::WMS_SCB, "init ssm proxy");
+    TLOGI(WmsLogTag::WMS_SCB, "enter");
     {
         std::lock_guard<std::mutex> lock(sceneSessionManagerMutex_);
         if (sceneSessionManagerProxy_) {
@@ -271,7 +271,7 @@ __attribute__((no_sanitize("cfi"))) void SessionManager::InitSceneSessionManager
     {
         std::lock_guard<std::mutex> lock(sessionManagerServiceMutex_);
         if (sessionManagerServiceProxy_ == nullptr) {
-            TLOGE(WmsLogTag::WMS_SCB, "get sms proxy failed");
+            TLOGE(WmsLogTag::WMS_SCB, "sms proxy is null");
             return;
         }
         remoteObject = sessionManagerServiceProxy_->GetSceneSessionManager();
@@ -280,7 +280,9 @@ __attribute__((no_sanitize("cfi"))) void SessionManager::InitSceneSessionManager
             return;
         }
     }
-    sceneSessionManagerDeath_ = sptr<SSMDeathRecipient>::MakeSptr(userId_);
+    if (!sceneSessionManagerDeath_) {
+        sceneSessionManagerDeath_ = sptr<SSMDeathRecipient>::MakeSptr(userId_);
+    }
     {
         std::lock_guard<std::mutex> lock(sceneSessionManagerMutex_);
         sceneSessionManagerProxy_ = iface_cast<ISceneSessionManager>(remoteObject);
@@ -316,7 +318,7 @@ void SessionManager::RegisterSMSRecoverListener()
         }
         mockProxy = mockSessionManagerServiceProxy_;
     }
-    mockProxy->RegisterSMSRecoverListener(smsRecoverListener_, userId_, false);
+    mockProxy->RegisterSMSRecoverListener(userId_, false, smsRecoverListener_);
     {
         std::lock_guard<std::mutex> lock(recoverListenerMutex_);
         isRecoverListenerRegistered_ = true;
