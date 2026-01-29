@@ -130,3 +130,4 @@ HWTEST_F(ScreenEdidParseTest, GetEdid_LoadPluginFailed, TestSize.Level1)
     EXPECT_FALSE(result);
 }
 }
+}
