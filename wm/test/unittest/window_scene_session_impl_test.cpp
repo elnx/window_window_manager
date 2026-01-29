@@ -3136,14 +3136,14 @@ HWTEST_F(WindowSceneSessionImplTest, VerifySubWindowLevel, TestSize.Level1)
  * @tc.desc: Destroy window
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSceneSessionImplTest, Destroy01, TestSize.Level1)
+HWTEST_F(WindowSceneSessionImplTest, Destroy01, TestSize.Level0)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("Destroy01");
     sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
 
-    windowSceneSession->property_->SetPersistentId(9527);
-    windowSceneSession->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    window->property_->SetPersistentId(9527);
+    window->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
     sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
     window->hostSession_ = session;
@@ -3158,14 +3158,14 @@ HWTEST_F(WindowSceneSessionImplTest, Destroy01, TestSize.Level1)
  * @tc.desc: Destroy window
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSceneSessionImplTest, Destroy02, TestSize.Level1)
+HWTEST_F(WindowSceneSessionImplTest, Destroy02, TestSize.Level0)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("Destroy02");
     sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
 
-    windowSceneSession->property_->SetPersistentId(9528);
-    windowSceneSession->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    window->property_->SetPersistentId(9528);
+    window->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
     sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
     window->hostSession_ = session;
