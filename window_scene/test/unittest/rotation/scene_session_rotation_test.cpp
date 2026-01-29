@@ -13,32 +13,40 @@
  * limitations under the License.
  */
 
-#include <gtest/gtest.h>
-
-#include "application_context.h"
-#include "input_event.h"
-#include "key_event.h"
-#include "mock/mock_session_stage.h"
+#include "window_helper.h"
+#include "display_manager.h"
 #include "pointer_event.h"
 
-#include "session/host/include/main_session.h"
-#include "session/host/include/keyboard_session.h"
-#define PRIVATE public
-#define PROTECTED public
+#include <gtest/gtest.h>
+#include "key_event.h"
 #include "session/host/include/scene_session.h"
-#undef PRIVATE
-#undef PROTECTED
 #include "session/host/include/sub_session.h"
 #include "session/host/include/system_session.h"
-#include "ui/rs_surface_node.h"
-#include "window_helper.h"
+#include "session/host/include/main_session.h"
 #include "wm_common.h"
+#include "mock/mock_session_stage.h"
+#include "mock/mock_accesstoken_kit.h"
+#include "input_event.h"
+#include <pointer_event.h>
+#include <ui/rs_surface_node.h>
 
 using namespace testing;
 using namespace testing::ext;
 namespace OHOS {
 namespace Rosen {
-class SceneSessionRotationTest : public testing::Test {
+namespace {
+std::string logMsg;
+void SceneSessionLogCallback(const LogType type,
+                             const LogLevel level,
+                             const unsigned int domain,
+                             const char* tag,
+                             const char* msg)
+{
+    logMsg = msg;
+}
+} // namespace
+constexpr int WAIT_ASYNC_US = 1000000;
+class SceneSessionTest : public testing::Test {
 public:
     static void SetUpTestCase();
     static void TearDownTestCase();
@@ -46,13 +54,13 @@ public:
     void TearDown() override;
 };
 
-void SceneSessionRotationTest::SetUpTestCase() {}
+void SceneSessionTest::SetUpTestCase() {}
 
-void SceneSessionRotationTest::TearDownTestCase() {}
+void SceneSessionTest::TearDownTestCase() {}
 
-void SceneSessionRotationTest::SetUp() {}
+void SceneSessionTest::SetUp() {}
 
-void SceneSessionRotationTest::TearDown() {}
+void SceneSessionTest::TearDown() {}
 
 namespace {
 /**
@@ -96,6 +104,48 @@ HWTEST_F(SceneSessionRotationTest, SetDefaultRequestedOrientation, TestSize.Leve
     sceneSession->SetDefaultRequestedOrientation(orientation);
     ret = sceneSession->GetRequestedOrientation();
     ASSERT_EQ(orientation, ret);
+}
+
+/**
+ * @tc.name: SetRequestedOrientation
+ * @tc.desc: SetRequestedOrientation
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest, SetRequestedOrientation01, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "SetRequestedOrientation01";
+    info.bundleName_ = "SetRequestedOrientation01";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    EXPECT_NE(sceneSession, nullptr);
+    Orientation ori = Orientation::UNSPECIFIED;
+    sceneSession->SetRequestedOrientation(ori);
+    Orientation ret = sceneSession->GetRequestedOrientation();
+    ASSERT_EQ(ori, ret);
+
+    sceneSession->SetRequestedOrientation(Orientation::AUTO_ROTATION_UNSPECIFIED);
+    Orientation ret1 = sceneSession->GetRequestedOrientation();
+    ASSERT_EQ(ret1, Orientation::AUTO_ROTATION_UNSPECIFIED);
+
+    sceneSession->SetRequestedOrientation(Orientation::USER_ROTATION_PORTRAIT);
+    Orientation ret2 = sceneSession->GetRequestedOrientation();
+    ASSERT_EQ(ret2, Orientation::USER_ROTATION_PORTRAIT);
+
+    sceneSession->SetRequestedOrientation(Orientation::USER_ROTATION_LANDSCAPE);
+    Orientation ret3 = sceneSession->GetRequestedOrientation();
+    ASSERT_EQ(ret3, Orientation::USER_ROTATION_LANDSCAPE);
+
+    sceneSession->SetRequestedOrientation(Orientation::USER_ROTATION_PORTRAIT_INVERTED);
+    Orientation ret4 = sceneSession->GetRequestedOrientation();
+    ASSERT_EQ(ret4, Orientation::USER_ROTATION_PORTRAIT_INVERTED);
+
+    sceneSession->SetRequestedOrientation(Orientation::USER_ROTATION_LANDSCAPE_INVERTED);
+    Orientation ret5 = sceneSession->GetRequestedOrientation();
+    ASSERT_EQ(ret5, Orientation::USER_ROTATION_LANDSCAPE_INVERTED);
+
+    sceneSession->SetRequestedOrientation(Orientation::FOLLOW_DESKTOP);
+    Orientation ret6 = sceneSession->GetRequestedOrientation();
+    ASSERT_EQ(ret6, Orientation::FOLLOW_DESKTOP);
 }
 } // namespace
 } // namespace Rosen
