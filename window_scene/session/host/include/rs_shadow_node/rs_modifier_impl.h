@@ -17,8 +17,8 @@
 #define OHOS_ROSEN_RS_MODIFIER_IMPL_H
 
 #include "modifier/rs_property.h"
-#include "modifier_ng/rs_bounds_modifier.h"
-#include "modifier_ng/rs_frame_modifier.h"
+#include "modifier_ng/geometry/rs_bounds_modifier.h"
+#include "modifier_ng/geometry/rs_frame_modifier.h"
 
 namespace OHOS {
 namespace Rosen {

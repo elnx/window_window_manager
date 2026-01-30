@@ -13,7 +13,8 @@
  * limitations under the License.
  */
 
-#include "rs_shadow_surface_node_wrapper.h"
+#include "rs_shadow_node/rs_modifier_impl.h"
+#include "rs_shadow_node/rs_shadow_surface_node_wrapper.h"
 
 #include "rs_adapter.h"
 
@@ -89,6 +90,13 @@ void RSShadowSurfaceNodeWrapper::SetWatermarkEnabled(const std::string& name, bo
     auto node = GetTargetSurfaceNode();
     RETURN_IF_NULL(node);
     node->SetWatermarkEnabled(name, isEnabled);
+}
+
+void RSShadowSurfaceNodeWrapper::SetGlobalPositionEnabled(bool isEnabled)
+{
+    auto node = GetTargetSurfaceNode();
+    RETURN_IF_NULL(node);
+    node->SetGlobalPositionEnabled(isEnabled);
 }
 
 void RSShadowSurfaceNodeWrapper::SetBounds(float posX, float posY, float width, float height)

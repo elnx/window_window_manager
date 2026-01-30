@@ -28,6 +28,7 @@
 #include "layout_controller.h"
 #include "occupied_area_change_info.h"
 #include "pattern_detach_callback_interface.h"
+#include "rs_shadow_node/rs_shadow_surface_node_wrapper.h"
 #include "session/container/include/zidl/session_stage_interface.h"
 #include "session/host/include/zidl/session_stub.h"
 #include "session/host/include/scene_persistence.h"
