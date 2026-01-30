@@ -14342,7 +14342,7 @@ void ScreenSessionManager::SwitchUserDealUserDisplayNode(int32_t newUserId, int3
                 TLOGI(WmsLogTag::DMS, "add to removeList:%{public}" PRIu64, oldDisplayNode->GetId());
                 removeFromTreeDisplayNodeList_.emplace_back(oldDisplayNode);
             } else {
-                CheckPidAndClearModifiers();
+                CheckPidAndClearModifiers(newUserId, oldDisplayNode);
                 screenSession->SetDisplayNode(oldDisplayNode);
                 RSTransactionAdapter::FlushImplicitTransaction(screenSession->GetRSUIContext());
             }

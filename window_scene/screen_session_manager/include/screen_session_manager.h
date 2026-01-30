@@ -511,7 +511,7 @@ public:
      */
     void SwitchUser() override;
     void SetDefaultMultiScreenModeWhenSwitchUser() override;
-    void SwitchScbNodeHandle(int32_t newUserId, int32_t newScbPid, bool coldBoot);
+    void SwitchScbNodeHandle(int32_t newUserId, int32_t oldUserId, int32_t newScbPid, bool coldBoot);
     void HotSwitch(int32_t newUserId, int32_t newScbPid);
     void AddScbClientDeathRecipient(const sptr<IScreenSessionManagerClient>& scbClient, int32_t scbPid);
     void ScbClientDeathCallback(int32_t deathScbPid);
@@ -1159,7 +1159,7 @@ private:
     void RemoveUserDisplayNodeFromTree(int32_t userId);
     bool CheckUserIsForeground(int32_t userId);
     void SetUserDisplayNodePositionZ(int32_t userId, float positionZ);
-    void HandleNewUserDisplayNode(int32_t newUserId, bool coldBoot);
+    void HandleNewUserDisplayNode(int32_t newUserId, int32_t oldUserId, bool coldBoot);
     void WaitSwitchUserAnimateFinish(int32_t newUserId, bool isColdSwitch);
     void MakeMirrorAfterSwitchUser();
 
