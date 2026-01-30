@@ -130,6 +130,18 @@ void RSShadowSurfaceNodeWrapper::SetFrame(float posX, float posY, float width, f
     }
 }
 
+void SetPositionZ(float positionZ)
+{
+    if (RSAdapterUtil::IsClientMultiInstanceEnabled()) {
+        InitFrameModifier();
+        RETURN_IF_NULL(transformModifier_);
+        transformModifier_->SetPositionZ(positionZ);
+    } else {
+        RETURN_IF_NULL(surfaceNode_);
+        surfaceNode_->SetPositionZ(positionZ);
+    }
+}
+
 void RSShadowSurfaceNodeWrapper::SyncAllProperty(bool needCommit)
 {
     RETURN_IF_RS_CLIENT_MULTI_INSTANCE_DISABLED();
@@ -197,7 +209,7 @@ void RSShadowSurfaceNodeWrapper::SyncProperty(bool needCommit, Getter getter, Se
     setter(value);
 }
 
-template <typename ModifierImplType>
+template <typename ModifierImplType, typename PropertyValueType>
 void RSShadowSurfaceNodeWrapper::InitModifierWithAnimatableProperty(std::shared_ptr<ModifierImplType>& modifierImpl,
                                                                     ModifierNG::RSModifierType modifierType,
                                                                     ModifierNG::RSPropertyType propertyType)
@@ -212,7 +224,7 @@ void RSShadowSurfaceNodeWrapper::InitModifierWithAnimatableProperty(std::shared_
 
     auto modifier = surfaceNode_->GetModifierByType(modifierType);
     auto property = modifier->GetProperty(propertyType);
-    auto propertyImpl = std::make_shared<RSAnimatablePropertyImpl<Vector4f>>();
+    auto propertyImpl = std::make_shared<RSAnimatablePropertyImpl<PropertyValueType>>();
     propertyImpl->SetPropertyId(property->GetId());
 
     modifierImpl = std::make_shared<ModifierImplType>();
@@ -225,14 +237,20 @@ void RSShadowSurfaceNodeWrapper::InitModifierWithAnimatableProperty(std::shared_
 
 void RSShadowSurfaceNodeWrapper::InitBoundsModifier()
 {
-    InitModifierWithAnimatableProperty<RSBoundsModifierImpl>(
+    InitModifierWithAnimatableProperty<RSBoundsModifierImpl, Vector4f>(
         boundsModifier_, ModifierNG::RSModifierType::BOUNDS, ModifierNG::RSPropertyType::BOUNDS);
 }
 
 void RSShadowSurfaceNodeWrapper::InitFrameModifier()
 {
-    InitModifierWithAnimatableProperty<RSFrameModifierImpl>(
+    InitModifierWithAnimatableProperty<RSFrameModifierImpl, Vector4f>(
         frameModifier_, ModifierNG::RSModifierType::FRAME, ModifierNG::RSPropertyType::FRAME);
+}
+
+void RSShadowSurfaceNodeWrapper::InitTransformModifier()
+{
+    InitModifierWithAnimatableProperty<RSTransformModifier, float>(
+        transformModifier_, ModifierNG::RSModifierType::TRANSFORM, ModifierNG::RSPropertyType::POSITION_Z);
 }
 } // namespace Rosen
 } // namespace OHOS
