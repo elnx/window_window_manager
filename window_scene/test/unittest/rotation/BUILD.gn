@@ -53,7 +53,7 @@ ohos_unittest("ws_scene_session_rotation_test") {
 
   cflags_cc = [ "-Wno-thread-safety" ]
 
-  deps = [ ws_unittest_common ]
+  deps = [ ":ws_unittest_common" ]
 
   external_deps = test_external_deps
   external_deps += [
@@ -71,7 +71,7 @@ ohos_unittest("ws_session_stage_proxy_rotation_test") {
 
   include_dirs = [ "${window_base_path}/window_scene/test/mock" ]
 
-  deps = [ ws_unittest_common ]
+  deps = [ ":ws_unittest_common" ]
 
   external_deps = [
     "ability_base:base",
@@ -93,7 +93,7 @@ ohos_unittest("ws_session_stage_stub_rotation_test") {
 
   sources = [ "session_stage_stub_rotation_test.cpp" ]
 
-  deps = [ ws_unittest_common ]
+  deps = [ ":ws_unittest_common" ]
 
   external_deps = [
     "ability_runtime:ability_manager",
@@ -115,7 +115,7 @@ ohos_unittest("ws_window_session_property_rotation_test") {
 
   sources = [ "window_session_property_rotation_test.cpp" ]
 
-  deps = [ ws_unittest_common ]
+  deps = [ ":ws_unittest_common" ]
 
   external_deps = [
     "c_utils:utils",
@@ -129,7 +129,7 @@ ohos_unittest("ws_scene_session_manager_rotation_test") {
 
   sources = [ "scene_session_manager_rotation_test.cpp" ]
 
-  deps = [ ws_unittest_common ]
+  deps = [ ":ws_unittest_common" ]
 
   external_deps = [
     "ability_base:configuration",
