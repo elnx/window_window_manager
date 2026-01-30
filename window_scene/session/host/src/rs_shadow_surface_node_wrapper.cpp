@@ -71,6 +71,13 @@ void RSShadowSurfaceNodeWrapper::SetSkipDraw(bool skip)
     node->SetSkipDraw(skip);
 }
 
+bool RSShadowSurfaceNodeWrapper::GetSkipDraw() const
+{
+    auto node = GetTargetSurfaceNode();
+    RETURN_IF_NULL(node, false);
+    return node->GetSkipDraw();
+}
+
 void RSShadowSurfaceNodeWrapper::SetSkipLayer(bool isSkipLayer)
 {
     auto node = GetTargetSurfaceNode();
