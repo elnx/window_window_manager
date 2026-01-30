@@ -44,6 +44,9 @@ public:
     void SyncBounds(bool needCommit = false);
     void SyncFrame(bool needCommit = false);
 
+    void SetNeedSyncProperties(bool needSync) { needSyncProperties_ = needSync; }
+    bool CheckAndSyncAllProperty(bool needCommit = false);
+
 private:
     std::shared_ptr<RSSurfaceNode> GetTargetSurfaceNode() const;
 
@@ -57,6 +60,7 @@ private:
     void InitBoundsModifier();
     void InitFrameModifier();
 
+    bool needSyncProperties_ = true;
     std::shared_ptr<RSSurfaceNode> surfaceNode_;
     std::shared_ptr<RSSurfaceNode> shadowSurfaceNode_;
     std::shared_ptr<RSBoundsModifierImpl> boundsModifier_;

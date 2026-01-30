@@ -25,19 +25,16 @@ namespace Rosen {
 template<typename T>
 class RSAnimatablePropertyImpl : public RSAnimatableProperty<T> {
 public:
-    explicit RSAnimatablePropertyImpl(PropertyId id): id_(id) {}
-    void SetPropertyId(PropertyId id) { id_ = id; }
+    void SetPropertyId(PropertyId id) { this->id_ = id; }
 };
 
 class RSBoundsModifierImpl : public ModifierNG::RSBoundsModifier {
 public:
-    explicit RSBoundsModifierImpl(ModifierId id): id_(id) {}
     void SetModifierId(ModifierId id) { id_ = id; }
 };
 
 class RSFrameModifierImpl : public ModifierNG::RSFrameModifier {
 public:
-    explicit RSFrameModifierImpl(ModifierId id): id_(id) {}
     void SetModifierId(ModifierId id) { id_ = id; }
 };
 } // namespace Rosen
