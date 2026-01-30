@@ -31,6 +31,7 @@
 #include "window_helper.h"
 #include "wm_common.h"
 #include "ui/rs_surface_node.h"
+#include "session/host/include/rs_shadow_surface_node_wrapper.h"
 
 
 using namespace testing;

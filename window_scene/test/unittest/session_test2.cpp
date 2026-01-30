@@ -32,6 +32,7 @@
 #include "wm_common.h"
 #include "window_manager_hilog.h"
 #include "accessibility_event_info.h"
+#include "session/host/include/rs_shadow_surface_node_wrapper.h"
 
 using namespace testing;
 using namespace testing::ext;
