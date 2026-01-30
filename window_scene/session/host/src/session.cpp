@@ -45,6 +45,7 @@
 #include "perform_reporter.h"
 #include "session/host/include/scene_persistent_storage.h"
 #include "screen_manager.h"
+#include "rs_shadow_node/rs_shadow_surface_node_wrapper.h"
 
 namespace OHOS::Rosen {
 namespace {
