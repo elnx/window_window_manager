@@ -1225,19 +1225,8 @@ HWTEST_F(MultiScreenManagerTest, DoFirstMirrorChange04, TestSize.Level1)
  */
 HWTEST_F(MultiScreenManagerTest, DoFirstExtendChange01, TestSize.Level1)
 {
-    sptr<IDisplayManagerAgent> displayManagerAgent = new(std::nothrow) DisplayManagerAgentDefault();
-    VirtualScreenOption virtualOption;
-    virtualOption.name_ = "createVirtualOption";
-    auto screenId = ScreenSessionManager::GetInstance().CreateVirtualScreen(
-        virtualOption, displayManagerAgent->AsObject());
-    auto firstSession = ScreenSessionManager::GetInstance().GetScreenSession(screenId);
-
-    sptr<IDisplayManagerAgent> displayManagerAgent1 = new(std::nothrow) DisplayManagerAgentDefault();
-    VirtualScreenOption virtualOption1;
-    virtualOption1.name_ = "createVirtualOption";
-    auto screenId1 = ScreenSessionManager::GetInstance().CreateVirtualScreen(
-        virtualOption1, displayManagerAgent1->AsObject());
-    auto secondarySession = ScreenSessionManager::GetInstance().GetScreenSession(screenId1);
+    sptr<ScreenSession> firstSession = new ScreenSession();
+    sptr<ScreenSession> secondarySession = new ScreenSession();
 
     g_logMsg.clear();
     LOG_SetCallback(MyLogCallback);
