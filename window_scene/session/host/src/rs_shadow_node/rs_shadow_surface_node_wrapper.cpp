@@ -13,7 +13,8 @@
  * limitations under the License.
  */
 
-#include "rs_shadow_surface_node_wrapper.h"
+#include "rs_shadow_node/rs_modifier_impl.h"
+#include "rs_shadow_node/rs_shadow_surface_node_wrapper.h"
 
 #include "rs_adapter.h"
 

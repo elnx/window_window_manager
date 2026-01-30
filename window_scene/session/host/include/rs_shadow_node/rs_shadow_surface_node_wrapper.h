@@ -16,11 +16,12 @@
 #ifndef OHOS_ROSEN_RS_SHADOW_SURFACE_NODE_WRAPPER_H
 #define OHOS_ROSEN_RS_SHADOW_SURFACE_NODE_WRAPPER_H
 
-#include "rs_modifier_impl.h"
 #include "ui/rs_surface_node.h"
 
 namespace OHOS {
 namespace Rosen {
+class RSBoundsModifierImpl;
+class RSFrameModifierImpl;
 class RSShadowSurfaceNodeWrapper {
 public:
     explicit RSShadowSurfaceNodeWrapper(std::shared_ptr<RSSurfaceNode> surfaceNode);
