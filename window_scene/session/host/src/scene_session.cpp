@@ -5032,7 +5032,7 @@ void SceneSession::HandleMoveDragSurfaceNode(SizeChangeReason reason)
                 continue;
             }
             {
-                AutoRSTransaction trans(movedSurfaceNode->GetRSUIContext());
+                AutoRSTransaction trans(movedSurfaceNode);
                 // In cross-display drag scenarios, SetIsCrossNode(true) creates a clone node.
                 // The clone node uses global position, so GlobalPosition must be enabled, and
                 // Bounds / Frame must be updated synchronously. Otherwise, if deferred to a
@@ -5046,7 +5046,7 @@ void SceneSession::HandleMoveDragSurfaceNode(SizeChangeReason reason)
             }
 
             {
-                AutoRSTransaction trans(dragMoveMountedNode->GetRSUIContext());
+                AutoRSTransaction trans(dragMoveMountedNode);
                 // input parameter -1 means inserting to the end of childList
                 dragMoveMountedNode->AddCrossScreenChild(movedSurfaceNode, -1, true);
             }
@@ -5598,7 +5598,7 @@ void SceneSession::SetSystemSceneOcclusionAlpha(double alpha)
     uint8_t alpha8bit = static_cast<uint8_t>(alpha * 255);
     WLOGFI("SetAbilityBGAlpha alpha8bit=%{public}u.", alpha8bit);
     {
-        AutoRSTransaction trans(GetRSUIContext());
+        AutoRSTransaction trans(surfaceNode);
         surfaceNode->SetAbilityBGAlpha(alpha8bit);
     }
 }
@@ -5614,7 +5614,7 @@ void SceneSession::ResetOcclusionAlpha()
     uint8_t alpha8bit = GetSessionProperty()->GetBackgroundAlpha();
     TLOGI(WmsLogTag::WMS_ATTRIBUTE, "alpha8bit=%{public}u, windowId=%{public}d", alpha8bit, GetPersistentId());
     {
-        AutoRSTransaction trans(GetRSUIContext());
+        AutoRSTransaction trans(surfaceNode);
         surfaceNode->SetAbilityBGAlpha(alpha8bit);
     }
 }

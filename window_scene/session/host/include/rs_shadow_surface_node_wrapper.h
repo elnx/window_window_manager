@@ -19,6 +19,7 @@
 #include "modifier/rs_property.h"
 #include "modifier_ng/geometry/rs_bounds_modifier.h"
 #include "modifier_ng/geometry/rs_frame_modifier.h"
+#include "modifier_ng/geometry/rs_transform_modifier.h"
 #include "ui/rs_surface_node.h"
 
 namespace OHOS {
@@ -34,6 +35,11 @@ public:
 };
 
 class RSFrameModifierImpl : public ModifierNG::RSFrameModifier {
+public:
+    void SetModifierId(ModifierId id) { id_ = id; }
+};
+
+class RSTransformModifier : public ModifierNG::RSTransformModifier {
 public:
     void SetModifierId(ModifierId id) { id_ = id; }
 };
@@ -56,6 +62,7 @@ public:
     void SetGlobalPositionEnabled(bool isEnabled);
     void SetBounds(float posX, float posY, float width, float height);
     void SetFrame(float posX, float posY, float width, float height);
+    void SetPositionZ(float positionZ);
     void SyncAllProperty(bool needCommit = false);
     void SyncGlobalPositionEnabled(bool needCommit = false);
     void SyncBounds(bool needCommit = false);
@@ -76,12 +83,14 @@ private:
                                             ModifierNG::RSPropertyType propertyType);
     void InitBoundsModifier();
     void InitFrameModifier();
+    void InitTransformModifier();
 
     bool needSyncProperties_ = true;
     std::shared_ptr<RSSurfaceNode> surfaceNode_;
     std::shared_ptr<RSSurfaceNode> shadowSurfaceNode_;
     std::shared_ptr<RSBoundsModifierImpl> boundsModifier_;
     std::shared_ptr<RSFrameModifierImpl> frameModifier_;
+    std::shared_ptr<RSTransformModifier> transformModifier_;
 };
 } // namespace Rosen
 } // namespace OHOS
