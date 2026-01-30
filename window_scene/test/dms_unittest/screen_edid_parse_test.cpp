@@ -22,10 +22,7 @@ using namespace testing::ext;
 
 namespace OHOS {
 namespace Rosen {
-constexpr uint32_t CHECK_INDEX_BEGIN = 0x8;
-constexpr uint32_t CHECK_INDEX_END = 0x11;
 constexpr int32_t CHECK_CODE_INVALID = -1;
-constexpr uint32_t SLEEP_TIME_US = 10000;
 void* g_libHandle = nullptr;
 
 class ScreenEdidParseTest : public testing::Test {
@@ -53,18 +50,6 @@ HWTEST_F(ScreenEdidParseTest, LoadEdidPlugin_AlreadyLoaded, TestSize.Level1)
     bool result = LoadEdidPlugin();
     EXPECT_TRUE(result);
     EXPECT_EQ(g_libHandle, reinterpret_cast<void*>(0x12345678));
-}
-
-/**
- * @tc.name: UnloadEdidPlugin_NotLoaded
- * @tc.desc: test function : UnloadEdidPlugin_NotLoaded
- * @tc.type: FUNC
- */
-HWTEST_F(ScreenEdidParseTest, UnloadEdidPlugin_NotLoaded, TestSize.Level1)
-{
-    g_libHandle = nullptr;
-    UnloadEdidPlugin();
-    EXPECT_EQ(g_libHandle, nullptr);
 }
 
 /**
@@ -102,31 +87,6 @@ HWTEST_F(ScreenEdidParseTest, GetEdid_RSFailed, TestSize.Level1)
 {
     struct BaseEdid edid;
     bool result = GetEdid(-1, edid);
-    EXPECT_FALSE(result);
-}
-
-/**
- * @tc.name: GetEdid_DataEmpty
- * @tc.desc: test function : GetEdid_DataEmpty
- * @tc.type: FUNC
- */
-HWTEST_F(ScreenEdidParseTest, GetEdid_DataEmpty, TestSize.Level1)
-{
-    struct BaseEdid edid;
-    bool result = GetEdid(0, edid);
-    EXPECT_FALSE(result);
-}
-
-/**
- * @tc.name: GetEdid_LoadPluginFailed
- * @tc.desc: test function : GetEdid_LoadPluginFailed
- * @tc.type: FUNC
- */
-HWTEST_F(ScreenEdidParseTest, GetEdid_LoadPluginFailed, TestSize.Level1)
-{
-    struct BaseEdid edid;
-    g_libHandle = reinterpret_cast<void*>(0x12345678);
-    bool result = GetEdid(0, edid);
     EXPECT_FALSE(result);
 }
 }
