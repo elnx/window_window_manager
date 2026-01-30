@@ -1234,9 +1234,6 @@ HWTEST_F(MultiScreenManagerTest, DoFirstExtendChange01, TestSize.Level1)
     EXPECT_TRUE(g_logMsg.find("param error") != std::string::npos);
     g_logMsg.clear();
     LOG_SetCallback(nullptr);
-
-    ScreenSessionManager::GetInstance().DestroyVirtualScreen(screenId);
-    ScreenSessionManager::GetInstance().DestroyVirtualScreen(screenId1);
 }
 
 /**
