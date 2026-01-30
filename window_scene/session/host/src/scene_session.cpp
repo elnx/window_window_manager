@@ -5208,13 +5208,24 @@ void SceneSession::SetSurfaceBounds(const WSRect& rect, bool isGlobal, bool need
         node->SetFrame(0.0f, 0.0f, width, height);
     };
 
+    auto shadowSurfaceNodeWrapper = GetShadowSurfaceNodeWrapper();
+    auto leashWinShadowSurfaceNodeWrapper = GetLeashWinShadowSurfaceNodeWrapper();
+
     if (auto leashWinSurfaceNode = GetLeashWinSurfaceNode()) {
         if (needFlush) {
-            updateSizeOnly(GetShadowSurfaceNodeWrapper());
-            updatePosAndSize(GetLeashWinShadowSurfaceNodeWrapper());
+            if (shadowSurfaceNodeWrapper) {
+                shadowSurfaceNodeWrapper->CheckAndSyncAllProperty();
+            }
+            updateSizeOnly(shadowSurfaceNodeWrapper);
+            if (leashWinShadowSurfaceNodeWrapper) {
+                leashWinShadowSurfaceNodeWrapper->CheckAndSyncAllProperty();
+            }
+            updatePosAndSize(leashWinShadowSurfaceNodeWrapper);
         } else {
             updateSizeOnly(surfaceNode);
+            shadowSurfaceNodeWrapper->SetNeedSyncProperties(true);
             updatePosAndSize(leashWinSurfaceNode);
+            leashWinShadowSurfaceNodeWrapper->SetNeedSyncProperties(true);
         }
         return;
     }
@@ -5224,9 +5235,13 @@ void SceneSession::SetSurfaceBounds(const WSRect& rect, bool isGlobal, bool need
                            WindowHelper::IsDialogWindow(windowType) || WindowHelper::IsSystemWindow(windowType);
     if (isSpecialWindow) {
         if (needFlush) {
-            updatePosAndSize(GetShadowSurfaceNodeWrapper());
+            if (shadowSurfaceNodeWrapper) {
+                shadowSurfaceNodeWrapper->CheckAndSyncAllProperty();
+            }
+            updatePosAndSize(shadowSurfaceNodeWrapper);
         } else {
             updatePosAndSize(surfaceNode);
+            shadowSurfaceNodeWrapper->SetNeedSyncProperties(true);
         }
     }
 }
