@@ -228,6 +228,7 @@ HWTEST_F(SettingProviderTest, AssembleUriMultiUser, TestSize.Level1)
     key = "wallpaperAodDisplay";
     res = SettingProvider::GetInstance(POWER_MANAGER_SERVICE_ID).AssembleUriMultiUser(key);
     EXPECT_TRUE(res.ToString().find("wallpaperAodDisplay") != std::string::npos);
+
     ScreenSessionManager::GetInstance().currentUserIdForSettings_ = saveSettings;
 }
 
