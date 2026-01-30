@@ -135,7 +135,7 @@ Session::~Session()
     if (mainHandler_) {
         mainHandler_->PostTask([surfaceNode = std::move(surfaceNode_),
                                 shadowSurfaceNodeWrapper = std::move(shadowSurfaceNodeWrapper_),
-                                leashWinShadowSurfaceNodeWrapper = std::move(leashWinShadowSurfaceNodeWrapper)]() {
+                                leashWinShadowSurfaceNodeWrapper = std::move(leashWinShadowSurfaceNodeWrapper_)]() {
             // do nothing
         });
     }
@@ -256,7 +256,7 @@ std::shared_ptr<RSSurfaceNode> Session::GetLeashWinSurfaceNode() const
     return leashWinSurfaceNode_;
 }
 
-std::shared_ptr<RShadowSurfaceNodeWrapper> Session::GetLeashWinShadowSurfaceNodeWrapper() const
+std::shared_ptr<RSShadowSurfaceNodeWrapper> Session::GetLeashWinShadowSurfaceNodeWrapper() const
 {
     std::lock_guard<std::mutex> lock(leashWinSurfaceNodeMutex_);
     return leashWinShadowSurfaceNodeWrapper_;
@@ -1746,7 +1746,7 @@ WSError Session::Disconnect(bool isFromClient, const std::string& identityToken)
     isNeedSyncSessionRect_ = true;
     if (mainHandler_) {
         std::shared_ptr<RSSurfaceNode> surfaceNode;
-        std::shared_ptr<RShadowSurfaceNodeWrapper> shadowSurfaceNodeWrapper;
+        std::shared_ptr<RSShadowSurfaceNodeWrapper> shadowSurfaceNodeWrapper;
         {
             std::lock_guard<std::mutex> lock(surfaceNodeMutex_);
             surfaceNode_.swap(surfaceNode);
