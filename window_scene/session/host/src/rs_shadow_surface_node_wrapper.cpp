@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 
-#include "rs_shadow_node/rs_modifier_impl.h"
-#include "rs_shadow_node/rs_shadow_surface_node_wrapper.h"
+#include "rs_shadow_surface_node_wrapper.h"
 
 #include "rs_adapter.h"
+#include "window_manager_hilog.h"
 
 #define RETURN_IF_NULL(param, ...)                                   \
     do {                                                             \
@@ -130,41 +130,60 @@ void RSShadowSurfaceNodeWrapper::SyncAllProperty(bool needCommit)
     SyncGlobalPositionEnabled();
     SyncBounds();
     SyncFrame();
+    TLOGI(WmsLogTag::DEFAULT, "needCommit: %{public}d", needCommit);
 }
 
 void RSShadowSurfaceNodeWrapper::SyncGlobalPositionEnabled(bool needCommit)
 {
     SyncProperty(
-        shadowSurfaceNode_,
         needCommit,
-        [surfaceNode_] { return surfaceNode_->GetGlobalPositionEnabled(); },
-        [shadowSurfaceNode_](bool val) { shadowSurfaceNode_->SetGlobalPositionEnabled(val); });
+        [&] { return surfaceNode_->GetGlobalPositionEnabled(); },
+        [&](bool val) {
+            RETURN_IF_NULL(shadowSurfaceNode_);
+            shadowSurfaceNode_->SetGlobalPositionEnabled(val);
+        });
 }
 
 void RSShadowSurfaceNodeWrapper::SyncBounds(bool needCommit)
 {
     SyncProperty(
-        boundsModifier_.get(),
         needCommit,
-        [surfaceNode_] { return surfaceNode_->GetStagingProperties().GetBounds(); },
-        [boundsModifier_](const Vector4f& val) { boundsModifier_->SetBounds(val); });
+        [&] { return surfaceNode_->GetStagingProperties().GetBounds(); },
+        [&](const Vector4f& val) {
+            InitBoundsModifier();
+            RETURN_IF_NULL(boundsModifier_);
+            boundsModifier_->SetBounds(val);
+        });
 }
 
 void RSShadowSurfaceNodeWrapper::SyncFrame(bool needCommit)
 {
     SyncProperty(
-        frameModifier_.get(),
         needCommit,
-        [surfaceNode_] { return surfaceNode_->GetStagingProperties().GetFrame(); },
-        [frameModifier_](const Vector4f& val) { frameModifier_->SetFrame(val); });
+        [&] { return surfaceNode_->GetStagingProperties().GetFrame(); },
+        [&](const Vector4f& val) {
+            InitFrameModifier();
+            RETURN_IF_NULL(frameModifier_);
+            frameModifier_->SetFrame(val);
+        });
+}
+
+bool RSShadowSurfaceNodeWrapper::CheckAndSyncAllProperty(bool needCommit)
+{
+    RETURN_IF_RS_CLIENT_MULTI_INSTANCE_DISABLED(false);
+    if (!needSyncProperties_) {
+        return false;
+    }
+    needSyncProperties_ = false;
+    SyncAllProperty(needCommit);
+    return true;
 }
 
 template <typename T, typename Getter, typename Setter>
-void RSShadowSurfaceNodeWrapper::SyncProperty(T* target, bool needCommit, Getter getter, Setter setter)
+void RSShadowSurfaceNodeWrapper::SyncProperty(bool needCommit, Getter getter, Setter setter)
 {
     RETURN_IF_RS_CLIENT_MULTI_INSTANCE_DISABLED();
     RETURN_IF_NULL(surfaceNode_);
-    RETURN_IF_NULL(target);
 
     auto value = getter();
     AutoRSTransaction trans(shadowSurfaceNode_, needCommit);
@@ -186,9 +205,11 @@ void RSShadowSurfaceNodeWrapper::InitModifierWithAnimatableProperty(std::shared_
 
     auto modifier = surfaceNode_->GetModifierByType(modifierType);
     auto property = modifier->GetProperty(propertyType);
-    auto propertyImpl = std::make_shared<RSAnimatablePropertyImpl<Vector4f>>(property->GetId());
+    auto propertyImpl = std::make_shared<RSAnimatablePropertyImpl<Vector4f>>();
+    propertyImpl->SetPropertyId(property->GetId());
 
-    modifierImpl = std::make_shared<ModifierImplType>(modifier->GetId());
+    modifierImpl = std::make_shared<ModifierImplType>();
+    modifierImpl->SetModifierId(modifier->GetId());
     modifierImpl->AttachProperty(propertyType, propertyImpl);
 
     AutoRSTransaction trans(shadowSurfaceNode_, true);
