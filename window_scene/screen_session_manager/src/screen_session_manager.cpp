@@ -11211,7 +11211,6 @@ void ScreenSessionManager::SetClient(const sptr<IScreenSessionManagerClient>& cl
     {
         std::unique_lock<std::mutex> lock(oldScbPidsMutex_);
         SetClientProxy(client);
-        SwitchModeHandleExternalScreen(isPcMode);
         auto userId = GetUserIdByCallingUid();
         auto newScbPid = IPCSkeleton::GetCallingPid();
         {
@@ -11239,10 +11238,12 @@ void ScreenSessionManager::SetClient(const sptr<IScreenSessionManagerClient>& cl
                 TLOGNFE(WmsLogTag::DMS, "get invalid display id, user: %{public}d", userId);
             }
         }
+        SwitchUserDealUserDisplayNode(userId, oldUserId);
+        SwitchModeHandleExternalScreen(isPcMode);
         MockSessionManagerService::GetInstance().NotifyWMSConnected(userId, defaultId, true);
         NotifyClientProxyUpdateFoldDisplayMode(GetFoldDisplayMode());
         SetClientInner(userId, client);
-        SwitchScbNodeHandle(userId, newScbPid, true);
+        SwitchScbNodeHandle(userId, oldUserId, newScbPid, true);
     }
     AddScbClientDeathRecipient(client, IPCSkeleton::GetCallingPid());
 }
@@ -11275,7 +11276,7 @@ void ScreenSessionManager::HandleResolutionEffectAfterSwitchUser() {
     RecoveryResolutionEffect();
 }
 
-void ScreenSessionManager::SwitchScbNodeHandle(int32_t newUserId, int32_t newScbPid, bool coldBoot)
+void ScreenSessionManager::SwitchScbNodeHandle(int32_t newUserId, int32_t oldUserId, int32_t newScbPid, bool coldBoot)
 {
 #ifdef WM_MULTI_USR_ABILITY_ENABLE
     std::ostringstream oss;
@@ -11288,7 +11289,7 @@ void ScreenSessionManager::SwitchScbNodeHandle(int32_t newUserId, int32_t newScb
     screenEventTracker_.RecordEvent(oss.str());
 
     if (currentUserId_ != newUserId) {
-        HandleNewUserDisplayNode(newUserId, coldBoot);
+        HandleNewUserDisplayNode(newUserId, oldUserId, coldBoot);
     }
 
     if (currentScbPId_ != INVALID_SCB_PID) {
@@ -11397,7 +11398,6 @@ void ScreenSessionManager::SetClientInner(int32_t newUserId, const sptr<IScreenS
         TLOGNFE(WmsLogTag::DMS, "clientProxy is null");
         return;
     }
-    SwitchUserDealUserDisplayNode(newUserId);
     std::lock_guard<std::recursive_mutex> lock(screenSessionMapMutex_);
     DisplayId targetDisplay = GetUserDisplayId(newUserId);
     bool isSuperFoldDeviceBootUp = FoldScreenStateInternel::IsSuperFoldDisplayDevice() && GetFirstSCBConnect();
@@ -14292,20 +14292,21 @@ std::map<ScreenId, std::shared_ptr<RSDisplayNode>> ScreenSessionManager::GetUser
     return iter->second;
 }
 
-void ScreenSessionManager::SwitchUserDealUserDisplayNode(int32_t newUserId)
+void ScreenSessionManager::SwitchUserDealUserDisplayNode(int32_t newUserId, int32_t oldUserId)
 {
-    SetUserDisplayNodePositionZ(currentUserId_, POSITION_Z_DEFAULT);
-    auto newUserDisplayNodeMap = GetUserDisplayNodeMap(newUserId);
-    std::ostringstream oss;
-    for (auto sessionIt : newUserDisplayNodeMap) {
-        oss << sessionIt.first << ",";
+    TLOGNFI(WmsLogTag::DMS, "oldUserId: %{public}d, newUserId: %{public}d", oldUserId, newUserId);
+    if (newUserId != oldUserId) {
+        SetUserDisplayNodePositionZ(currentUserId_, POSITION_Z_DEFAULT);
     }
+    auto newUserDisplayNodeMap = GetUserDisplayNodeMap(newUserId);
+    auto oldUserDisplayNodeMap = GetUserDisplayNodeMap(oldUserId);
     std::vector<ScreenId> phyScreenIds;
     std::map<ScreenId, sptr<ScreenSession>> screenSessionMapCopy;
     {
         std::lock_guard<std::recursive_mutex> lock(screenSessionMapMutex_);
         screenSessionMapCopy = screenSessionMap_;
     }
+    DisplayId targetDisplay = GetUserDisplayId(newUserId);
     for (auto sessionIt : screenSessionMapCopy) {
         auto screenSession = sessionIt.second;
         if (screenSession == nullptr) {
@@ -14315,29 +14316,36 @@ void ScreenSessionManager::SwitchUserDealUserDisplayNode(int32_t newUserId)
         if (!screenSession->GetIsRealScreen()) {
             continue;
         }
+        if (IsConcurrentUser()) {
+            if (targetDisplay != DISPLAY_ID_INVALID && targetDisplay != sessionIt.first) {
+                continue;
+            }
+        }
         TLOGNFI(WmsLogTag::DMS, "start set new user displayNode, newUserId: %{public}d", newUserId);
         auto screenId = screenSession->GetScreenId();
+        if (oldUserId > 0 && oldUserDisplayNodeMap.find(screenId) == oldUserDisplayNodeMap.end()) {
+            AddOrUpdateUserDisplayNode(oldUserId, screenId, screenSession->GetDisplayNode());
+        }
         phyScreenIds.emplace_back(screenId);
-        if (newUserDisplayNodeMap.find(screenId) == newUserDisplayNodeMap.end()) {
-            Rosen::RSDisplayNodeConfig rsConfig;
-            rsConfig.screenId = screenId;
-            screenSession->CreateDisplayNode(rsConfig);
-            std::shared_ptr<RSDisplayNode> displayNode = screenSession->GetDisplayNode();
-            if (displayNode == nullptr) {
-                TLOGNFI(WmsLogTag::DMS, "displayNode is null");
-                continue;
-            }
-            TLOGNFI(WmsLogTag::DMS, "screen id %{public}" PRIu64 "", screenId);
-            AddOrUpdateUserDisplayNode(newUserId, screenId, displayNode);
+        if (oldUserId <= 0) {
+            AddOrUpdateUserDisplayNode(newUserId, screenId, screenSession->GetDisplayNode());
+            continue;
+        }
+        auto it = newUserDisplayNodeMap.find(screenId);
+        if (it == newUserDisplayNodeMap.end() || it->second == nullptr) {
+            CreateDisplayNodeForScreen(screenSession, newUserId);
         } else {
-            auto displayNode = newUserDisplayNodeMap[screenId];
-            if (displayNode == nullptr) {
-                TLOGNFE(WmsLogTag::DMS, "displayNode in map is nullptr");
-                continue;
+            std::shared_ptr<RSDisplayNode> oldDisplayNode = newUserDisplayNodeMap[screenId];
+            if (oldUserId == newUserId) {
+                CreateDisplayNodeForScreen(screenSession, newUserId);
+                std::lock_guard<std::recursive_mutex> lock(userDisplayNodeMapMutex_);
+                TLOGI(WmsLogTag::DMS, "add to removeList:%{public}" PRIu64, oldDisplayNode->GetId());
+                removeFromTreeDisplayNodeList_.emplace_back(oldDisplayNode);
+            } else {
+                CheckPidAndClearModifiers();
+                screenSession->SetDisplayNode(oldDisplayNode);
+                RSTransactionAdapter::FlushImplicitTransaction(screenSession->GetRSUIContext());
             }
-            CheckPidAndClearModifiers(newUserId, displayNode);
-            screenSession->SetDisplayNode(displayNode);
-            RSTransactionAdapter::FlushImplicitTransaction(screenSession->GetRSUIContext());
         }
     }
     for (auto newUserMapIt : newUserDisplayNodeMap) {
@@ -14435,13 +14443,13 @@ void ScreenSessionManager::SetUserDisplayNodePositionZ(int32_t userId, float pos
     RSTransactionAdapter::FlushImplicitTransaction(rsUIContexts);
 }
 
-void ScreenSessionManager::HandleNewUserDisplayNode(int32_t newUserId, bool coldBoot)
+void ScreenSessionManager::HandleNewUserDisplayNode(int32_t newUserId, int32_t oldUserId, bool coldBoot)
 {
     std::unique_lock<std::mutex> lock(switchUserDisplayNodeMutex_);
     TLOGNFI(WmsLogTag::DMS, "newUserId: %{public}d, coldBoot: %{public}d", newUserId, coldBoot);
     if (!coldBoot) {
         TLOGNFI(WmsLogTag::DMS, "deal with userDisplayNode");
-        SwitchUserDealUserDisplayNode(newUserId);
+        SwitchUserDealUserDisplayNode(newUserId, oldUserId);
     }
     AddUserDisplayNodeOnTree(newUserId);
 }

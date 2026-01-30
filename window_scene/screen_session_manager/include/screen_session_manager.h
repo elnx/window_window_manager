@@ -1154,7 +1154,7 @@ private:
     void AddOrUpdateUserDisplayNode(int32_t userId, ScreenId screenId, std::shared_ptr<RSDisplayNode>& displayNode);
     void RemoveUserDisplayNode(int32_t userId, ScreenId screenId);
     std::map<ScreenId, std::shared_ptr<RSDisplayNode>> GetUserDisplayNodeMap(int32_t userId);
-    void SwitchUserDealUserDisplayNode(int32_t newUserId);
+    void SwitchUserDealUserDisplayNode(int32_t newUserId, int32_t oldUserId);
     void AddUserDisplayNodeOnTree(int32_t userId);
     void RemoveUserDisplayNodeFromTree(int32_t userId);
     bool CheckUserIsForeground(int32_t userId);
