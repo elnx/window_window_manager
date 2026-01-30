@@ -5193,7 +5193,7 @@ void SceneSession::SetSurfaceBounds(const WSRect& rect, bool isGlobal, bool need
     const float width = static_cast<float>(rect.width_);
     const float height = static_cast<float>(rect.height_);
 
-    auto updatePosAndSize = [&](auto& node) {
+    auto updatePosAndSize = [&, where = __func__](auto& node) {
         RETURN_IF_NULL_WITH_FUNC(node, where);
         AutoRSTransaction trans(node, needFlush);
         node->SetGlobalPositionEnabled(isGlobal);
