@@ -44,11 +44,14 @@ public:
     void SyncBounds(bool needCommit = false);
     void SyncFrame(bool needCommit = false);
 
+    void SetNeedSyncProperties(bool needSync) { needSyncProperties_ = needSync; }
+    bool CheckAndSyncAllProperty(bool needCommit = false);
+
 private:
     std::shared_ptr<RSSurfaceNode> GetTargetSurfaceNode() const;
 
-    template <typename T, typename Getter, typename Setter>
-    void SyncProperty(T* target, bool needCommit, Getter getter, Setter setter);
+    template <typename Getter, typename Setter>
+    void SyncProperty(bool needCommit, Getter getter, Setter setter);
 
     template <typename ModifierImplType>
     void InitModifierWithAnimatableProperty(std::shared_ptr<ModifierImplType>& modifierImpl,
@@ -57,6 +60,7 @@ private:
     void InitBoundsModifier();
     void InitFrameModifier();
 
+    bool needSyncProperties_ = true;
     std::shared_ptr<RSSurfaceNode> surfaceNode_;
     std::shared_ptr<RSSurfaceNode> shadowSurfaceNode_;
     std::shared_ptr<RSBoundsModifierImpl> boundsModifier_;
