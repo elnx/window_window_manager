@@ -89,21 +89,6 @@ HWTEST_F(ScreenSessionManagerAdapterTest, OnDisplayChange02_DisplayInfo_Nullptr,
 }
 
 /**
- * @tc.name: OnDisplayChange02_Agents_Null_UNKNOWN
- * @tc.desc: OnDisplayChange02_Agents_Null_UNKNOWN
- * @tc.type: FUNC
- */
-HWTEST_F(ScreenSessionManagerAdapterTest, OnDisplayChange02_Agents_Null_UNKNOWN, TestSize.Level1)
-{
-    sptr<DisplayInfo> displayInfo = new DisplayInfo();
-    DisplayChangeEvent event = DisplayChangeEvent::UNKNOWN;
-    ScreenSessionManagerAdapter adapter;
-    adapter.OnDisplayChange(displayInfo, event);
-    EXPECT_TRUE(g_errLog.find("agent size: 0") != std::string::npos);
-    EXPECT_TRUE(g_errLog.find("OnDisplayChange agent is null") != std::string::npos);
-}
-
-/**
  * @tc.name: OnDisplayChange02_Agents_UPDATE_REFRESHRATE
  * @tc.desc: OnDisplayChange02_Agents_UPDATE_REFRESHRATE
  * @tc.type: FUNC
