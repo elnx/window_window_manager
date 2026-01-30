@@ -5185,36 +5185,38 @@ void SceneSession::SetSurfaceBounds(const WSRect& rect, bool isGlobal, bool need
     NotifySubAndDialogFollowRectChange(rect, isGlobal, needFlush);
     SetSubWindowBoundsDuringCross(rect, isGlobal, needFlush);
 
-    auto surfaceNode = GetSurfaceNode();
-    RETURN_IF_NULL(surfaceNode);
-
-    const float posX = static_cast<float>(rect.posX_);
-    const float posY = static_cast<float>(rect.posY_);
-    const float width = static_cast<float>(rect.width_);
-    const float height = static_cast<float>(rect.height_);
-
     auto updatePosAndSize = [&, where = __func__](auto& node) {
-        RETURN_IF_NULL_WITH_FUNC(node, where);
         AutoRSTransaction trans(node, needFlush);
         node->SetGlobalPositionEnabled(isGlobal);
-        node->SetBounds(posX, posY, width, height);
-        node->SetFrame(posX, posY, width, height);
+        node->SetBounds(rect.posX_, rect.posY_, rect.width_, rect.height_);
+        node->SetFrame(rect.posX_, rect.posY_, rect.width_, rect.height_);
     };
 
     auto updateSizeOnly = [&, where = __func__](auto& node) {
-        RETURN_IF_NULL_WITH_FUNC(node, where);
         AutoRSTransaction trans(node, needFlush);
-        node->SetBounds(0.0f, 0.0f, width, height);
-        node->SetFrame(0.0f, 0.0f, width, height);
+        node->SetBounds(0.0f, 0.0f, rect.width_, rect.height_);
+        node->SetFrame(0.0f, 0.0f, rect.width_, rect.height_);
     };
 
+    auto surfaceNode = GetSurfaceNode();
+    RETURN_IF_NULL(surfaceNode);
+    auto shadowSurfaceNodeWrapper = GetShadowSurfaceNodeWrapper();
+    RETURN_IF_NULL(shadowSurfaceNodeWrapper);
+
     if (auto leashWinSurfaceNode = GetLeashWinSurfaceNode()) {
+        auto leashWinShadowSurfaceNodeWrapper = GetLeashWinShadowSurfaceNodeWrapper();
+        RETURN_IF_NULL(leashWinShadowSurfaceNodeWrapper);
+
         if (needFlush) {
-            updateSizeOnly(GetShadowSurfaceNodeWrapper());
-            updatePosAndSize(GetLeashWinShadowSurfaceNodeWrapper());
+            shadowSurfaceNodeWrapper->CheckAndSyncAllProperty();
+            updateSizeOnly(shadowSurfaceNodeWrapper);
+            leashWinShadowSurfaceNodeWrapper->CheckAndSyncAllProperty();
+            updatePosAndSize(leashWinShadowSurfaceNodeWrapper);
         } else {
             updateSizeOnly(surfaceNode);
+            shadowSurfaceNodeWrapper->SetNeedSyncProperties(true);
             updatePosAndSize(leashWinSurfaceNode);
+            leashWinShadowSurfaceNodeWrapper->SetNeedSyncProperties(true);
         }
         return;
     }
@@ -5224,9 +5226,11 @@ void SceneSession::SetSurfaceBounds(const WSRect& rect, bool isGlobal, bool need
                            WindowHelper::IsDialogWindow(windowType) || WindowHelper::IsSystemWindow(windowType);
     if (isSpecialWindow) {
         if (needFlush) {
-            updatePosAndSize(GetShadowSurfaceNodeWrapper());
+            shadowSurfaceNodeWrapper->CheckAndSyncAllProperty();
+            updatePosAndSize(shadowSurfaceNodeWrapper);
         } else {
             updatePosAndSize(surfaceNode);
+            shadowSurfaceNodeWrapper->SetNeedSyncProperties(true);
         }
     }
 }
