@@ -27,7 +27,7 @@ static std::map<ani_ref, AniExtensionWindowConfig*> localObjs;
 ani_enum_item GetAniModalityType(ani_env* env, ModalityType enumObj)
 {
     ani_enum enumType;
-    if (ANI_OK != env->FindEnum("@ohos.window.window.ModalityType", &enumType)) {
+    if (ANI_OK != env->FindEnum("E{@ohos.window.window.ModalityType}", &enumType)) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] ModalityType not found");
         return nullptr;
     }
@@ -106,7 +106,7 @@ ani_enum_item GetAniWindowType(ani_env* env, int32_t apiType)
     }
 
     ani_enum enumType;
-    if (ANI_OK != env->FindEnum("@ohos.window.window.WindowType", &enumType)) {
+    if (ANI_OK != env->FindEnum("E{@ohos.window.window.WindowType}", &enumType)) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] WindowType not found");
         return nullptr;
     }
@@ -845,20 +845,20 @@ extern "C" {
 using namespace OHOS::Rosen;
 std::array extensionWindowConfigNativeMethods = {
     ani_native_function {"getWindowName", "l:C{std.core.String}", reinterpret_cast<void *>(GetWindowName)},
-    ani_native_function {"getWindowAttribute", "l:C{@ohos.window.window.ExtensionWindowAttribute}",
+    ani_native_function {"getWindowAttribute", "l:E{@ohos.window.window.ExtensionWindowAttribute}",
         reinterpret_cast<void *>(GetWindowAttribute)},
     ani_native_function {"getWindowRect", "l:C{@ohos.window.window.Rect}", reinterpret_cast<void *>(GetWindowRect)},
     ani_native_function {"getSubWindowOptions", "l:C{@ohos.window.window.SubWindowOptions}",
         reinterpret_cast<void *>(GetSubWindowOptions)},
     ani_native_function {"getSystemWindowOptions", "l:C{@ohos.window.window.SystemWindowOptions}",
         reinterpret_cast<void *>(GetSystemWindowOptions)},
-    ani_native_function {"setWindowName", "l:C{std.core.String}:", reinterpret_cast<void *>(SetWindowName)},
-    ani_native_function {"setWindowAttribute", "l:C{@ohos.window.window.ExtensionWindowAttribute}:",
+    ani_native_function {"setWindowName", "lC{std.core.String}:", reinterpret_cast<void *>(SetWindowName)},
+    ani_native_function {"setWindowAttribute", "lE{@ohos.window.window.ExtensionWindowAttribute}:",
         reinterpret_cast<void *>(SetWindowAttribute)},
-    ani_native_function {"setWindowRect", "l:C{@ohos.window.window.Rect}:", reinterpret_cast<void *>(SetWindowRect)},
-    ani_native_function {"setSubWindowOptions", "l:C{@ohos.window.window.SubWindowOptions}:",
+    ani_native_function {"setWindowRect", "lC{@ohos.window.window.Rect}:", reinterpret_cast<void *>(SetWindowRect)},
+    ani_native_function {"setSubWindowOptions", "lC{@ohos.window.window.SubWindowOptions}:",
         reinterpret_cast<void *>(SetSubWindowOptions)},
-    ani_native_function {"setSystemWindowOptions", "l:C{@ohos.window.window.SystemWindowOptions}:",
+    ani_native_function {"setSystemWindowOptions", "lC{@ohos.window.window.SystemWindowOptions}:",
         reinterpret_cast<void *>(SetSystemWindowOptions)},
     };
 
@@ -878,7 +878,7 @@ std::array extConfigSubWindowOptionsMethods = {
     ani_native_function {"getDecorEnabled", "l:z", reinterpret_cast<void *>(GetSubWindowOptionsDecorEnabled)},
     ani_native_function {"getIsModal", "l:z", reinterpret_cast<void *>(GetSubWindowOptionsIsModal)},
     ani_native_function {"getIsTopmost", "l:z", reinterpret_cast<void *>(GetSubWindowOptionsIsTopmost)},
-    ani_native_function {"setTitle", "l:C{std.core.String}:", reinterpret_cast<void *>(SetSubWindowOptionsTitle)},
+    ani_native_function {"setTitle", "lC{std.core.String}:", reinterpret_cast<void *>(SetSubWindowOptionsTitle)},
     ani_native_function {"setDecorEnabled", "lz:", reinterpret_cast<void *>(SetSubWindowOptionsDecorEnabled)},
     ani_native_function {"setIsModal", "lz:", reinterpret_cast<void *>(SetSubWindowOptionsIsModal)},
     ani_native_function {"setIsTopmost", "lz:", reinterpret_cast<void *>(SetSubWindowOptionsIsTopmost)},
@@ -887,7 +887,7 @@ std::array extConfigSubWindowOptionsMethods = {
 std::array extConfigSystemWindowOptionsMethods = {
     ani_native_function {"getWindowType", "l:E{@ohos.window.window.WindowType}",
         reinterpret_cast<void *>(GetSystemWindowOptionsWindowType)},
-    ani_native_function {"setWindowType", "l:C{@ohos.window.window.WindowType}:",
+    ani_native_function {"setWindowType", "lE{@ohos.window.window.WindowType}:",
         reinterpret_cast<void *>(SetSystemWindowOptionsWindowType)},
     };
 
