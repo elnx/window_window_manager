@@ -16,12 +16,28 @@
 #ifndef OHOS_ROSEN_RS_SHADOW_SURFACE_NODE_WRAPPER_H
 #define OHOS_ROSEN_RS_SHADOW_SURFACE_NODE_WRAPPER_H
 
+#include "modifier/rs_property.h"
+#include "modifier_ng/geometry/rs_bounds_modifier.h"
+#include "modifier_ng/geometry/rs_frame_modifier.h"
 #include "ui/rs_surface_node.h"
 
 namespace OHOS {
 namespace Rosen {
-class RSBoundsModifierImpl;
-class RSFrameModifierImpl;
+template <typename T> class RSAnimatablePropertyImpl : public RSAnimatableProperty<T> {
+public:
+    void SetPropertyId(PropertyId id) { this->id_ = id; }
+};
+
+class RSBoundsModifierImpl : public ModifierNG::RSBoundsModifier {
+public:
+    void SetModifierId(ModifierId id) { id_ = id; }
+};
+
+class RSFrameModifierImpl : public ModifierNG::RSFrameModifier {
+public:
+    void SetModifierId(ModifierId id) { id_ = id; }
+};
+
 class RSShadowSurfaceNodeWrapper {
 public:
     explicit RSShadowSurfaceNodeWrapper(std::shared_ptr<RSSurfaceNode> surfaceNode);
@@ -44,11 +60,14 @@ public:
     void SyncBounds(bool needCommit = false);
     void SyncFrame(bool needCommit = false);
 
+    void SetNeedSyncProperties(bool needSync) { needSyncProperties_ = needSync; }
+    bool CheckAndSyncAllProperty(bool needCommit = false);
+
 private:
     std::shared_ptr<RSSurfaceNode> GetTargetSurfaceNode() const;
 
-    template <typename T, typename Getter, typename Setter>
-    void SyncProperty(T* target, bool needCommit, Getter getter, Setter setter);
+    template <typename Getter, typename Setter>
+    void SyncProperty(bool needCommit, Getter getter, Setter setter);
 
     template <typename ModifierImplType>
     void InitModifierWithAnimatableProperty(std::shared_ptr<ModifierImplType>& modifierImpl,
@@ -57,6 +76,7 @@ private:
     void InitBoundsModifier();
     void InitFrameModifier();
 
+    bool needSyncProperties_ = true;
     std::shared_ptr<RSSurfaceNode> surfaceNode_;
     std::shared_ptr<RSSurfaceNode> shadowSurfaceNode_;
     std::shared_ptr<RSBoundsModifierImpl> boundsModifier_;
