@@ -571,6 +571,7 @@ HWTEST_F(MultiScreenChangeUtilsTest, SetScreenNotifyFlag, TestSize.Level1)
 {
     g_logMsg.clear();
     LOG_SetCallback(MyLogCallback);
+
     sptr<ScreenSession> innerScreen = nullptr;
     sptr<ScreenSession> externalScreen = nullptr;
     multiSCU_.SetScreenNotifyFlag(innerScreen, externalScreen);
