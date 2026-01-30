@@ -17,6 +17,7 @@ import("../../windowmanager_aafwk.gni")
 config("session_public_config") {
   include_dirs = [
     "host/include",
+    "host/include/rs_shadow_node",
     "${window_base_path}/window_scene",
     "${window_base_path}/window_scene/screen_session_manager_client/include",
     "${window_base_path}/window_scene/intention_event/service/anr_manager/include",
@@ -256,6 +257,7 @@ ohos_shared_library("scene_session") {
     "host/src/pc_fold_screen_controller.cpp",
     "host/src/pc_fold_screen_manager.cpp",
     "host/src/root_scene_session.cpp",
+    "host/src/rs_shadow_node/rs_shadow_surface_node_wrapper.cpp",
     "host/src/scb_system_session.cpp",
     "host/src/scene_persistence.cpp",
     "host/src/scene_persistent_storage.cpp",
