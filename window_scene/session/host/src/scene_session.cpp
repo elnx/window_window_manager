@@ -5065,16 +5065,16 @@ void SceneSession::HandleMoveDragSurfaceNode(SizeChangeReason reason)
                 continue;
             }
             movedSurfaceNode->SetPositionZ(moveDragController_->GetOriginalPositionZ());
+            movedSurfaceNode->SetIsCrossNode(false);
             dragMoveMountedNode->RemoveCrossScreenChild(movedSurfaceNode);
             // When the drag-to-move or drag-to-scale operation ends, if the window's current screen
             // is the same as the starting screen, the cloned node is removed immediately. Otherwise,
             // the removal of the cloned node is submitted along with the vsync refresh.
             if (!moveDragController_->IsWindowCrossScreenOnDragEnd()) {
                 TLOGD(WmsLogTag::WMS_LAYOUT, "Cloned node removed immediately");
-                RSTransactionAdapter::FlushImplicitTransaction(dragMoveMountedNode->GetRSUIContext());
+                RSTransactionAdapter::FlushImplicitTransaction(dragMoveMountedNode);
+                RSTransactionAdapter::FlushImplicitTransaction(movedSurfaceNode);
             }
-
-            movedSurfaceNode->SetIsCrossNode(false);
             HandleSubSessionSurfaceNodeByWindowAnchor(reason, displayId);
             TLOGI(WmsLogTag::WMS_LAYOUT, "Remove window from display: %{public}" PRIu64 "persistentId: %{public}d",
                 displayId, GetPersistentId());
@@ -5240,6 +5240,7 @@ void SceneSession::SetSurfaceBounds(const WSRect& rect, bool isGlobal, bool need
             updatePosAndSize(shadowSurfaceNodeWrapper);
         } else {
             updatePosAndSize(surfaceNode);
+            // 解释下为什么标记需要同步属性
             shadowSurfaceNodeWrapper->SetNeedSyncProperties(true);
         }
     }
