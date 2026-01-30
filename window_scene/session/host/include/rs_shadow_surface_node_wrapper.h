@@ -49,6 +49,7 @@ public:
     void SetColorSpace(GraphicColorGamut colorSpace);
     void SetSecurityLayer(bool isSecurityLayer);
     void SetSkipDraw(bool skip);
+    bool GetSkipDraw() const;
     void SetSkipLayer(bool isSkipLayer);
     void SetForceUIFirst(bool forceUIFirst);
     void SetWatermarkEnabled(const std::string& name, bool isEnabled);
