@@ -94,7 +94,6 @@ ohos_unittest("ws_session_stage_stub_rotation_test") {
   sources = [ "session_stage_stub_rotation_test.cpp" ]
 
   deps = [ ws_unittest_common ]
-
   external_deps = [
     "ability_runtime:ability_manager",
     "ability_runtime:app_manager",
