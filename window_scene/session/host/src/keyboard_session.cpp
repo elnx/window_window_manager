@@ -971,6 +971,10 @@ bool KeyboardSession::IsNeedRaiseSubWindow(const sptr<SceneSession>& callingSess
 
 void KeyboardSession::HandleCrossScreenChild(bool isMoveOrDrag)
 {
+    RETURN_IF_PARAM_IS_NULL(keyboardPanelSession_);
+    auto keyboardPanelSurfaceNode = keyboardPanelSession_->GetSurfaceNode();
+    RETURN_IF_PARAM_IS_NULL(keyboardPanelSurfaceNode);
+    auto shadowSurfaceNodeWrapper = keyboardPanelSession_->GetShadowSurfaceNodeWrapper();
     RETURN_IF_PARAM_IS_NULL(moveDragController_);
     auto displayIds = isMoveOrDrag ?
         moveDragController_->GetNewAddedDisplayIdsDuringMoveDrag() :
@@ -988,9 +992,6 @@ void KeyboardSession::HandleCrossScreenChild(bool isMoveOrDrag)
             TLOGI(WmsLogTag::WMS_KEYBOARD, "virtual screen, no need to add cross parent child");
             continue;
         }
-        RETURN_IF_PARAM_IS_NULL(keyboardPanelSession_);
-        auto keyboardPanelSurfaceNode = keyboardPanelSession_->GetSurfaceNode();
-        RETURN_IF_PARAM_IS_NULL(keyboardPanelSurfaceNode);
         auto dragMoveMountedNode = GetWindowDragMoveMountedNode(displayId, this->GetZOrder());
         if (dragMoveMountedNode == nullptr) {
             TLOGE(WmsLogTag::WMS_KEYBOARD, "dragMoveMountedNode is null");
@@ -998,9 +999,9 @@ void KeyboardSession::HandleCrossScreenChild(bool isMoveOrDrag)
         }
         if (isMoveOrDrag) {
             {
-                AutoRSTransaction trans(keyboardPanelSurfaceNode);
-                keyboardPanelSurfaceNode->SetPositionZ(MOVE_DRAG_POSITION_Z);
-                keyboardPanelSurfaceNode->SetIsCrossNode(true);
+                AutoRSTransaction trans(shadowSurfaceNodeWrapper);
+                shadowSurfaceNodeWrapper->SetPositionZ(MOVE_DRAG_POSITION_Z);
+                shadowSurfaceNodeWrapper->SetIsCrossNode(true);
             }
             {
                 AutoRSTransaction trans(dragMoveMountedNode);
