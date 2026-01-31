@@ -41,7 +41,8 @@ RSShadowSurfaceNodeWrapper::RSShadowSurfaceNodeWrapper(std::shared_ptr<RSSurface
 std::shared_ptr<RSUIContext> RSShadowSurfaceNodeWrapper::GetRSUIContext() const
 {
     RETURN_IF_RS_CLIENT_MULTI_INSTANCE_DISABLED(nullptr);
-    return shadowSurfaceNode_ != nullptr ? shadowSurfaceNode_->GetRSUIContext() : nullptr;
+    RETURN_IF_NULL(shadowSurfaceNode_, nullptr);
+    return shadowSurfaceNode_->GetRSUIContext();
 }
 
 std::shared_ptr<RSSurfaceNode> RSShadowSurfaceNodeWrapper::GetTargetSurfaceNode() const
