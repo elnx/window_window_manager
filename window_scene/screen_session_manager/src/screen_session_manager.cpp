@@ -4447,7 +4447,7 @@ float ScreenSessionManager::GetOptionalDpi(const float dpi) {
         return EXTEND_SCREEN_DPI_BASELINE;
     }
     auto it = std::lower_bound(extendScreenDpiOptions.begin(), extendScreenDpiOptions.end(), dpi);
-    if (it == extendScreenDpiOptions.end()) {
+    if (it == extendScreenDpiOptions.end() && !extendScreenDpiOptions.empty()) {
         return extendScreenDpiOptions.back();
     } else {
         float optionDpi_ = *it;
@@ -4461,7 +4461,8 @@ float ScreenSessionManager::GetOptionalDpi(const float dpi) {
 void ScreenSessionManager::GetOrCalExtendScreenDefaultDensity(const sptr<ScreenSession> session,
     ScreenProperty& property, float& extendDensity)
 {
-    if (g_offScreenRenderValue) {
+    if (g_offScreenRenderValue || !SUPPORT_COMPATIBLE_MODE) {
+        TLOGNFI(WmsLogTag::DMS, "Not Support.");
         return;
     }
     std::map<std::string, std::string> dpiMap = ScreenSettingHelper::GetDpiMode();
