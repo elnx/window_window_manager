@@ -1129,6 +1129,7 @@ protected:
      */
     NotifyPrepareClosePiPSessionFunc onPrepareClosePiPSession_;
     std::atomic<bool> pipActiveStatus_{true};
+    int64_t createTimestamp_ = 0;
 
     /*
      * Window Layout

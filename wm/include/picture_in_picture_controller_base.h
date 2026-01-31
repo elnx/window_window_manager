@@ -19,6 +19,7 @@
 #define PIP_WINDOW_NAME "pip_window"
 
 #include <ability_context.h>
+#include <string>
 #include <refbase.h>
 #include "navigation_controller.h"
 #include "picture_in_picture_interface.h"
@@ -52,13 +53,17 @@ namespace PipConst {
     const int DEFAULT_ASPECT_RATIOS[] = {16, 9};
 }
 
+inline std::string MakePipWindowName(int64_t createTimestamp)
+{
+    return std::string(PIP_WINDOW_NAME) + "_" + std::to_string(createTimestamp);
+}
+
 using namespace Ace;
 class PictureInPictureControllerBase : public RefBase {
 public:
     PictureInPictureControllerBase() { weakRef_ = this; }
     PictureInPictureControllerBase(sptr<PipOption> pipOption, sptr<Window> mainWindow, uint32_t windowId, napi_env env);
     virtual ~PictureInPictureControllerBase();
-    static napi_value CallJsFunction(napi_env env, napi_value method, napi_value const * argv, size_t argc);
     WMError StopPictureInPicture(bool destroyWindow, StopPipType stopPipType, bool withAnim = true);
     WMError StopPictureInPictureFromClient();
     WMError DestroyPictureInPictureWindow();
@@ -80,12 +85,14 @@ public:
     WMError RegisterPiPActionObserver(const sptr<IPiPActionObserver>& listener);
     WMError RegisterPiPControlObserver(const sptr<IPiPControlObserver>& listener);
     WMError RegisterPiPWindowSize(const sptr<IPiPWindowSize>& listener);
+    WMError RegisterPiPTypeNodeChange(const sptr<IPiPTypeNodeObserver>& listener);
     WMError RegisterPiPStart(const sptr<IPiPStartObserver>& listener);
     WMError RegisterPiPActiveStatusChange(const sptr<IPiPActiveStatusObserver>& listener);
     WMError UnregisterPiPLifecycle(const sptr<IPiPLifeCycle>& listener);
     WMError UnregisterPiPActionObserver(const sptr<IPiPActionObserver>& listener);
     WMError UnregisterPiPControlObserver(const sptr<IPiPControlObserver>& listener);
     WMError UnregisterPiPWindowSize(const sptr<IPiPWindowSize>& listener);
+    WMError UnRegisterPiPTypeNodeChange(const sptr<IPiPTypeNodeObserver>& listener);
     WMError UnregisterPiPStart(const sptr<IPiPStartObserver>& listener);
     WMError UnregisterPiPActiveStatusChange(const sptr<IPiPActiveStatusObserver>& listener);
     void UnregisterAllPiPLifecycle();
@@ -104,10 +111,12 @@ public:
     uint64_t GetSurfaceId() const;
     bool GetPipSettingSwitchStatusEnabled();
     bool GetPiPSettingSwitchStatus();
-    WMError IsPiPActive(bool& status);
     bool isWeb_ = false;
     void SetStateChangeReason(PiPStateChangeReason reason);
     PiPStateChangeReason GetStateChangeReason() const;
+    int64_t GetCreateTimestamp() const;
+    uint32_t GetPipTemplate() const;
+    WMError IsPiPActive(bool& status);
 
     // diffrent between normal and web
     virtual WMError StartPictureInPicture(StartPipType startType) = 0;
@@ -118,14 +127,10 @@ public:
     // normal
     virtual void SetAutoStartEnabled(bool enable) {}
     virtual void IsAutoStartEnabled(bool& enable) const {};
-    virtual void UpdateContentNodeRef(std::shared_ptr<NativeReference> nodeRef) {};
+    virtual void UpdateContentNodeRef(napi_ref nodeRef) {};
     virtual void PrepareSource() {};
-    virtual WMError RegisterPipContentListenerWithType(const std::string&,
-        std::shared_ptr<NativeReference> updateNodeCallbackRef) { return WMError::WM_OK; };
-    virtual WMError UnRegisterPipContentListenerWithType(const std::string&) { return WMError::WM_OK; };
-    virtual std::shared_ptr<NativeReference> GetPipContentCallbackRef(const std::string&) { return nullptr; };
-    virtual std::shared_ptr<NativeReference> GetCustomNodeController() { return nullptr; };
-    virtual std::shared_ptr<NativeReference> GetTypeNode() const { return nullptr; };
+    virtual napi_ref GetCustomNodeController() { return nullptr; };
+    virtual napi_ref GetTypeNode() const { return nullptr; };
     virtual bool IsTypeNodeEnabled() const { return false; };
 
     // web
@@ -139,6 +144,7 @@ protected:
     };
 
     void NotifyOpretationError(WMError errCode, StartPipType startType);
+    std::string GetPipWindowName() const;
     WMError ShowPictureInPictureWindow(StartPipType startType);
     WMError StartPictureInPictureInner(StartPipType startType);
     WMError StopPictureInPictureInner(StopPipType stopType, bool withAnim);
@@ -153,6 +159,7 @@ protected:
     std::vector<sptr<IPiPActionObserver>> pipActionObservers_;
     std::vector<sptr<IPiPControlObserver>> pipControlObservers_;
     std::vector<sptr<IPiPWindowSize>> pipWindowSizeListeners_;
+    std::vector<sptr<IPiPTypeNodeObserver>> pipTypeNodeObserver_;
     std::vector<sptr<IPiPStartObserver>> pipStartListeners_;
     std::vector<sptr<IPiPActiveStatusObserver>> PiPActiveStatusObserver_;
     sptr<Window> window_ = nullptr;
@@ -169,6 +176,7 @@ protected:
     int32_t handleId_ = -1;
     uint64_t surfaceId_ = 0;
     PiPStateChangeReason stateChangeReason_ = PiPStateChangeReason::OTHER;
+    int64_t createTimestamp_ = 0;
 
     // diffrent between normal and web
     virtual WMError CreatePictureInPictureWindow(StartPipType startType) = 0;
@@ -178,8 +186,7 @@ protected:
 
     // normal
     virtual void ResetExtController() {};
-    virtual void NotifyNodeUpdate(std::shared_ptr<NativeReference> nodeRef) {};
-    virtual void NotifyStateChangeInner(napi_env env, PiPState state) {};
+    virtual void NotifyNodeUpdate(napi_ref nodeRef) {};
 
     // web
     virtual WMError SetPipParentWindowId(uint32_t windowId) { return WMError::WM_ERROR_PIP_INTERNAL_ERROR; };
