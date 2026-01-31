@@ -5214,9 +5214,9 @@ void SceneSession::SetSurfaceBounds(const WSRect& rect, bool isGlobal, bool need
             updatePosAndSize(leashWinShadowSurfaceNodeWrapper);
         } else {
             updateSizeOnly(surfaceNode);
-            shadowSurfaceNodeWrapper->SetNeedSyncProperties(true);
+            shadowSurfaceNodeWrapper->SetNeedSyncProperty(true);
             updatePosAndSize(leashWinSurfaceNode);
-            leashWinShadowSurfaceNodeWrapper->SetNeedSyncProperties(true);
+            leashWinShadowSurfaceNodeWrapper->SetNeedSyncProperty(true);
         }
         return;
     }
@@ -5231,7 +5231,7 @@ void SceneSession::SetSurfaceBounds(const WSRect& rect, bool isGlobal, bool need
         } else {
             updatePosAndSize(surfaceNode);
             // 解释下为什么标记需要同步属性
-            shadowSurfaceNodeWrapper->SetNeedSyncProperties(true);
+            shadowSurfaceNodeWrapper->SetNeedSyncProperty(true);
         }
     }
 }
