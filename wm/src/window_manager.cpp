@@ -107,7 +107,6 @@ public:
         std::vector<sptr<WindowDisplayChangeAdapter>>> displayInfoChangedListeners_;
     std::vector<sptr<IWindowPidVisibilityChangedListener>> windowPidVisibilityListeners_;
     sptr<WindowManagerAgent> windowPidVisibilityListenerAgent_;
-    std::shared_mutex visibilityListenerAgentListenerMutex_;
     sptr<WindowManagerAgent> WindowDisplayIdChangeListenerAgent_;
     std::vector<sptr<IWindowInfoChangedListener>> windowDisplayIdChangeListeners_;
     sptr<WindowManagerAgent> windowPropertyChangeAgent_;
@@ -504,7 +503,7 @@ void WindowManager::Impl::NotifyWindowPidVisibilityChanged(
 {
     std::vector<sptr<IWindowPidVisibilityChangedListener>> windowPidVisibilityListeners;
     {
-        std::unique_lock<std::shared_mutex> lock(listenerMutex_);
+        std::lock_guard<std::recursive_mutex> lock(mutex_);
         windowPidVisibilityListeners = windowPidVisibilityListeners_;
     }
     for (auto &listener : windowPidVisibilityListeners) {
@@ -545,10 +544,9 @@ void WindowManager::Impl::NotifyWindowGlobalRectChange(const WindowInfoList& win
 void WindowManager::Impl::NotifyWMSWindowDestroyed(const WindowLifeCycleInfo& lifeCycleInfo, void* jsWindowNapiValue)
 {
     TLOGD(WmsLogTag::WMS_LIFE, "notify window destroyed");
-
     sptr<IWindowLifeCycleListener> wmsWindowDestroyedListener;
     {
-        std::shared_lock<std::shared_mutex> lock(listenerMutex_);
+        std::lock_guard<std::recursive_mutex> lock(mutex_);
         wmsWindowDestroyedListener = windowLifeCycleListener_;
     }
     if (wmsWindowDestroyedListener == nullptr) {
@@ -1758,23 +1756,18 @@ WMError WindowManager::RegisterWindowPidVisibilityChangedListener(
         TLOGE(WmsLogTag::WMS_LIFE, "listener could not be null");
         return WMError::WM_ERROR_NULLPTR;
     }
+    std::lock_guard<std::recursive_mutex> lock(pImpl_->mutex_);
     WMError ret = WMError::WM_OK;
-    {
-        std::unique_lock<std::shared_mutex> lock(pImpl_->visibilityListenerAgentListenerMutex_);
-        if (pImpl_->windowPidVisibilityListenerAgent_ == nullptr) {
-            pImpl_->windowPidVisibilityListenerAgent_ = sptr<WindowManagerAgent>::MakeSptr(userId_);
-        }
-    
-        ret = WindowAdapter::GetInstance(userId_).RegisterWindowManagerAgent(
-            WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_PID_VISIBILITY,
-            pImpl_->windowPidVisibilityListenerAgent_);
-        if (ret != WMError::WM_OK) {
-            TLOGE(WmsLogTag::WMS_LIFE, "RegisterWindowManagerAgent failed!");
-            pImpl_->windowPidVisibilityListenerAgent_ = nullptr;
-        }
+    if (pImpl_->windowPidVisibilityListenerAgent_ == nullptr) {
+        pImpl_->windowPidVisibilityListenerAgent_ = sptr<WindowManagerAgent>::MakeSptr(userId_);
     }
-    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-    if (ret == WMError::WM_OK) {
+    ret = WindowAdapter::GetInstance(userId_).RegisterWindowManagerAgent(
+        WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_PID_VISIBILITY,
+        pImpl_->windowPidVisibilityListenerAgent_);
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_LIFE, "RegisterWindowManagerAgent failed!");
+        pImpl_->windowPidVisibilityListenerAgent_ = nullptr;
+    } else {
         auto iter = std::find(pImpl_->windowPidVisibilityListeners_.begin(),
             pImpl_->windowPidVisibilityListeners_.end(), listener);
         if (iter != pImpl_->windowPidVisibilityListeners_.end()) {
@@ -1793,25 +1786,16 @@ WMError WindowManager::UnregisterWindowPidVisibilityChangedListener(
         TLOGE(WmsLogTag::WMS_LIFE, "listener could not be null");
         return WMError::WM_ERROR_NULLPTR;
     }
-    bool isListenEmpty = true;
-    {
-        std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-        auto iter = std::find(pImpl_->windowPidVisibilityListeners_.begin(),
-            pImpl_->windowPidVisibilityListeners_.end(), listener);
-        if (iter == pImpl_->windowPidVisibilityListeners_.end()) {
-            TLOGE(WmsLogTag::WMS_LIFE, "could not find this listener");
-            return WMError::WM_OK;
-        }
-        pImpl_->windowPidVisibilityListeners_.erase(iter);
-        isListenEmpty = pImpl_->windowPidVisibilityListeners_.empty();
+    std::lock_guard<std::recursive_mutex> lock(pImpl_->mutex_);
+    auto iter = std::find(pImpl_->windowPidVisibilityListeners_.begin(),
+        pImpl_->windowPidVisibilityListeners_.end(), listener);
+    if (iter == pImpl_->windowPidVisibilityListeners_.end()) {
+        TLOGE(WmsLogTag::WMS_LIFE, "could not find this listener");
+        return WMError::WM_OK;
     }
-    
+    pImpl_->windowPidVisibilityListeners_.erase(iter);    
     WMError ret = WMError::WM_OK;
-    if (!isListenEmpty) {
-        return ret;
-    }
-    std::unique_lock<std::shared_mutex> lock(pImpl_->visibilityListenerAgentListenerMutex_);
-    if (isListenEmpty && pImpl_->windowPidVisibilityListenerAgent_ != nullptr) {
+    if (pImpl_->windowPidVisibilityListeners_.empty() && pImpl_->windowPidVisibilityListenerAgent_ != nullptr) {
         ret = WindowAdapter::GetInstance(userId_).UnregisterWindowManagerAgent(
             WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_PID_VISIBILITY,
             pImpl_->windowPidVisibilityListenerAgent_);
@@ -2776,7 +2760,7 @@ WMError WindowManager::RegisterWindowLifeCycleCallback(const sptr<IWindowLifeCyc
     }
     TLOGI(WmsLogTag::WMS_LIFE, "Register window lifecycle listener");
     {
-        std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
+        std::lock_guard<std::recursive_mutex> lock(pImpl_->mutex_);
         if (pImpl_->windowLifeCycleListener_) {
             TLOGI(WmsLogTag::WMS_LIFE, "WindowLifeCycleListener is already registered, do nothing");
             return WMError::WM_OK;
@@ -2795,7 +2779,7 @@ WMError WindowManager::UnregisterWindowLifeCycleCallback(const sptr<IWindowLifeC
     }
     TLOGI(WmsLogTag::WMS_LIFE, "Unregister window lifecycle listener");
     {
-        std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
+        std::lock_guard<std::recursive_mutex> lock(pImpl_->mutex_);
         pImpl_->windowLifeCycleListener_ = nullptr;
     }
  
@@ -2810,7 +2794,7 @@ void WindowManager::RegisterGetJSWindowCallback(GetJSWindowObjFunc&& getJSWindow
 void WindowManager::NotifyWMSWindowDestroyed(const WindowLifeCycleInfo& lifeCycleInfo)
 {
     {
-        std::shared_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
+        std::lock_guard<std::recursive_mutex> lock(pImpl_->mutex_);
         if (pImpl_->windowLifeCycleListener_ == nullptr) {
             TLOGE(WmsLogTag::WMS_LIFE, "window destroyed listener is nullptr");
             return;
