@@ -64,6 +64,7 @@ public:
     void SetBounds(float posX, float posY, float width, float height);
     void SetFrame(float posX, float posY, float width, float height);
     void SetPositionZ(float positionZ);
+    void SetIsCrossNode(bool isCrossNode);
     void SyncAllProperty(bool needCommit = false);
     void SyncGlobalPositionEnabled(bool needCommit = false);
     void SyncBounds(bool needCommit = false);
@@ -90,6 +91,7 @@ private:
     template <ModifierNG::RSPropertyType propertyType, typename PropertyValueType>
     void InitTransformModifier();
 
+    bool inRSClientMultiInstance_ = false;
     bool needSyncProperty_ = true;
     std::shared_ptr<RSSurfaceNode> surfaceNode_;
     std::shared_ptr<RSSurfaceNode> shadowSurfaceNode_;

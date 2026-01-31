@@ -5203,6 +5203,8 @@ void SceneSession::SetSurfaceBounds(const WSRect& rect, bool isGlobal, bool need
     auto shadowSurfaceNodeWrapper = GetShadowSurfaceNodeWrapper();
     RETURN_IF_NULL(shadowSurfaceNodeWrapper);
 
+    // TODO: 拖拽结束如果没有跨屏,也应该立即刷指令给 RS
+
     if (auto leashWinSurfaceNode = GetLeashWinSurfaceNode()) {
         auto leashWinShadowSurfaceNodeWrapper = GetLeashWinShadowSurfaceNodeWrapper();
         RETURN_IF_NULL(leashWinShadowSurfaceNodeWrapper);
