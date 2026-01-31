@@ -302,6 +302,7 @@ public:
     virtual WMError SetDialogBackGestureEnabled(bool isEnabled) = 0;
     virtual WMError RaiseToAppTop() = 0;
     virtual WMError SetSnapshotSkip(bool isSkip) = 0;
+    virtual WMError SetWindowSnapshotSkip(bool isSkip) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
     virtual WMError SetCornerRadius(float cornerRadius) = 0;
     virtual WMError SetWindowCornerRadius(float radius) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
     virtual WMError GetWindowCornerRadius(float& radius) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
