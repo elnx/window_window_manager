@@ -39,7 +39,7 @@ public:
     void SetModifierId(ModifierId id) { id_ = id; }
 };
 
-class RSTransformModifier : public ModifierNG::RSTransformModifier {
+class RSTransformModifierImpl : public ModifierNG::RSTransformModifier {
 public:
     void SetModifierId(ModifierId id) { id_ = id; }
 };
@@ -67,6 +67,7 @@ public:
     void SyncGlobalPositionEnabled(bool needCommit = false);
     void SyncBounds(bool needCommit = false);
     void SyncFrame(bool needCommit = false);
+    void SyncPositionZ(bool needCommit = false);
 
     void SetNeedSyncProperties(bool needSync) { needSyncProperties_ = needSync; }
     bool CheckAndSyncAllProperty(bool needCommit = false);
@@ -77,12 +78,16 @@ private:
     template <typename Getter, typename Setter>
     void SyncProperty(bool needCommit, Getter getter, Setter setter);
 
-    template <typename ModifierImplType>
-    void InitModifierWithAnimatableProperty(std::shared_ptr<ModifierImplType>& modifierImpl,
-                                            ModifierNG::RSModifierType modifierType,
-                                            ModifierNG::RSPropertyType propertyType);
+    template <ModifierNG::RSModifierType modifierType, typename ModifierImplType>
+    void InitModifier(std::shared_ptr<ModifierImplType>& modifierImpl);
+
+    template <ModifierNG::RSPropertyType propertyType, typename PropertyValueType>
+    void AttachProperty(const std::shared_ptr<ModifierNG::RSModifier>& modifierImpl);
+
     void InitBoundsModifier();
     void InitFrameModifier();
+
+    template <ModifierNG::RSPropertyType propertyType, typename PropertyValueType>
     void InitTransformModifier();
 
     bool needSyncProperties_ = true;
@@ -90,7 +95,7 @@ private:
     std::shared_ptr<RSSurfaceNode> shadowSurfaceNode_;
     std::shared_ptr<RSBoundsModifierImpl> boundsModifier_;
     std::shared_ptr<RSFrameModifierImpl> frameModifier_;
-    std::shared_ptr<RSTransformModifier> transformModifier_;
+    std::shared_ptr<RSTransformModifierImpl> transformModifier_;
 };
 } // namespace Rosen
 } // namespace OHOS
