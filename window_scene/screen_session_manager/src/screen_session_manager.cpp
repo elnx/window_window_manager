@@ -1486,24 +1486,24 @@ bool ScreenSessionManager::RecoverRestoredMultiScreenMode(sptr<ScreenSession> sc
 #endif
 }
 
-void ScreenSessionManager::RecoverScreenActiveMode(ScreenId rsScreenId)
+bool ScreenSessionManager::RecoverScreenActiveMode(ScreenId rsScreenId)
 {
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "ssm:GetScreenPower");
     auto state = RSInterfaces::GetInstance().GetScreenPowerStatus(rsScreenId);
     if(state != ScreenPowerStatus::POWER_STATUS_ON){
         TLOGNFW(WmsLogTag::DMS,"rsid:%{public}" PRIu64",screen power is : %{public}u,on need recover",
             rsScreenId,static_cast<uint32_t>(state));
-        return;
+        return false;
     }
     sptr<ScreenSession> screenSession = GetScreenSessionByRsId(rsScreenId);
     if (!screenSession) {
         TLOGNFE(WmsLogTag::DMS, "screenSession is nullptr, rsid: %{public}" PRIu64, rsScreenId);
-        return;
+        return false;
     }
     std::vector<sptr<SupportedScreenModes>> modes = screenSession->GetScreenModes();
     if(modes.empty()) {
         TLOGNFE(WmsLogTag::DMS, "mode is empty");
-        return;
+        return false;
     }
     int32_t activeId = -1;
     std::map<std::string, SupportedScreenModes> resolutionMap = ScreenSettingHelper::GetResolutionMode();
@@ -1518,13 +1518,15 @@ void ScreenSessionManager::RecoverScreenActiveMode(ScreenId rsScreenId)
     TLOGNFI(WmsLogTag::DMS, "activeId: %{public}d", activeId);
     if(activeId < 0) {
         TLOGNFE(WmsLogTag::DMS, "no matching resolution, activeId: %{public}d", activeId);
-        return;
+        return false;
     }
     DMError ret = SetScreenActiveMode(screenSession->GetScreenId(), static_cast<uint32_t>(activeId));
     if (ret != DMError::DM_OK) {
         TLOGNFE(WmsLogTag::DMS, "recover error, rsid:%{public}"  PRIu64", activeIdx:%{public}d",
             rsScreenId, activeId);
-    }      
+        return false;
+    }
+    return true;      
 }
 
 int32_t ScreenSessionManager::GetActiveIdxInModes(const std::vector<sptr<SupportedScreenModes>>& modes,
@@ -5368,8 +5370,9 @@ void ScreenSessionManager::CallRsSetScreenPowerStatusSync(ScreenId screenId, Scr
 #ifdef WM_MULTI_SCREEN_ENABLE
     if (g_isPcDevice && status == ScreenPowerStatus::POWER_STATUS_ON && IsDefaultMirrorMode(screenId)) {
         TLOGNFI(WmsLogTag::DMS, "set screen active mode, rsScreenId:%{public}" PRId64, screenId);
-        RecoverScreenActiveMode(screenId);
-        RecoverMultiScreenRelativePosition(screenId);
+        if (RecoverScreenActiveMode(screenId)) {
+            RecoverMultiScreenRelativePosition(screenId);
+        }
     }
 #endif
 }
