@@ -1867,6 +1867,14 @@ public:
      */
     virtual WMError SetSnapshotSkip(bool isSkip) { return WMError::WM_OK; }
 
+    /**
+     * @brief Set skip flag of window snapshot.
+     *
+     * @param isSkip True means skip the snapshot, false means the opposite.
+     * @return WM_OK means set success, others means set failed.
+     */
+    virtual WMError SetWindowSnapshotSkip(bool isSkip) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
+
     // window effect
     /**
      * @brief Set corner radius of window.

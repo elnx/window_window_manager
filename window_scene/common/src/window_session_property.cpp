@@ -47,6 +47,8 @@ const std::map<uint64_t, HandlWritePropertyFunc> WindowSessionProperty::writeFun
         &WindowSessionProperty::WriteActionUpdatePrivacyMode),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_SNAPSHOT_SKIP),
         &WindowSessionProperty::WriteActionUpdateSnapshotSkip),
+    std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_SNAPSHOT_SKIP),
+        &WindowSessionProperty::WriteActionUpdateWindowSnapshotSkip),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_MAXIMIZE_STATE),
         &WindowSessionProperty::WriteActionUpdateMaximizeState),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_OTHER_PROPS),
@@ -126,6 +128,8 @@ const std::map<uint64_t, HandlReadPropertyFunc> WindowSessionProperty::readFuncM
         &WindowSessionProperty::ReadActionUpdatePrivacyMode),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_SNAPSHOT_SKIP),
         &WindowSessionProperty::ReadActionUpdateSnapshotSkip),
+    std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_SNAPSHOT_SKIP),
+        &WindowSessionProperty::ReadActionUpdateWindowSnapshotSkip),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_MAXIMIZE_STATE),
         &WindowSessionProperty::ReadActionUpdateMaximizeState),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_OTHER_PROPS),
@@ -309,6 +313,11 @@ void WindowSessionProperty::SetSnapshotSkip(bool isSkip)
     isSnapshotSkip_ = isSkip;
 }
 
+void WindowSessionProperty::SetWindowSnapshotSkip(bool isSkip)
+{
+    isWindowSnapshotSkip_ = isSkip;
+}
+
 void WindowSessionProperty::SetBrightness(float brightness)
 {
     brightness_ = brightness;
@@ -473,6 +482,11 @@ bool WindowSessionProperty::GetSystemPrivacyMode() const
 bool WindowSessionProperty::GetSnapshotSkip() const
 {
     return isSnapshotSkip_;
+}
+
+bool WindowSessionProperty::GetWindowSnapshotSkip() const
+{
+    return isWindowSnapshotSkip_;
 }
 
 float WindowSessionProperty::GetBrightness() const
@@ -1444,7 +1458,7 @@ bool WindowSessionProperty::Marshalling(Parcel& parcel) const
         parcel.WriteBool(isPrivacyMode_) && parcel.WriteBool(isSystemPrivacyMode_) &&
         parcel.WriteBool(isSnapshotSkip_) && parcel.WriteBool(windowShadowEnabled_) &&
         parcel.WriteUint64(displayId_) && parcel.WriteInt32(persistentId_) &&
-        MarshallingSessionInfo(parcel) &&
+        parcel.WriteBool(GetWindowSnapshotSkip()) && MarshallingSessionInfo(parcel) &&
         MarshallingTransitionAnimationMap(parcel) &&
         parcel.WriteInt32(parentPersistentId_) && parcel.WriteBool(isFollowParentWindowDisplayId_) &&
         parcel.WriteUint32(accessTokenId_) && parcel.WriteUint32(static_cast<uint32_t>(maximizeMode_)) &&
@@ -1534,6 +1548,7 @@ WindowSessionProperty* WindowSessionProperty::Unmarshalling(Parcel& parcel)
     property->SetWindowShadowEnabled(parcel.ReadBool());
     property->SetDisplayId(parcel.ReadUint64());
     property->SetPersistentId(parcel.ReadInt32());
+    property->SetWindowSnapshotSkip(parcel.ReadBool());
     if (!UnmarshallingSessionInfo(parcel, property)) {
         delete property;
         return nullptr;
@@ -1660,6 +1675,7 @@ void WindowSessionProperty::CopyFrom(const sptr<WindowSessionProperty>& property
     isPrivacyMode_ = property->isPrivacyMode_;
     isSystemPrivacyMode_ = property->isSystemPrivacyMode_;
     isSnapshotSkip_ = property->isSnapshotSkip_;
+    SetWindowSnapshotSkip(property->GetWindowSnapshotSkip());
     brightness_ = property->brightness_;
     displayId_ = property->displayId_;
     parentId_ = property->parentId_;
@@ -1803,6 +1819,11 @@ bool WindowSessionProperty::WriteActionUpdatePrivacyMode(Parcel& parcel)
 bool WindowSessionProperty::WriteActionUpdateSnapshotSkip(Parcel& parcel)
 {
     return parcel.WriteBool(isSnapshotSkip_);
+}
+
+bool WindowSessionProperty::WriteActionUpdateWindowSnapshotSkip(Parcel& parcel)
+{
+    return parcel.WriteBool(GetWindowSnapshotSkip());
 }
 
 bool WindowSessionProperty::WriteActionUpdateMaximizeState(Parcel& parcel)
@@ -1987,6 +2008,11 @@ void WindowSessionProperty::ReadActionUpdatePrivacyMode(Parcel& parcel)
 void WindowSessionProperty::ReadActionUpdateSnapshotSkip(Parcel& parcel)
 {
     SetSnapshotSkip(parcel.ReadBool());
+}
+
+void WindowSessionProperty::ReadActionUpdateWindowSnapshotSkip(Parcel& parcel)
+{
+    SetWindowSnapshotSkip(parcel.ReadBool());
 }
 
 void WindowSessionProperty::ReadActionUpdateMaximizeState(Parcel& parcel)

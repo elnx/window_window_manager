@@ -72,6 +72,7 @@ public:
     void SetPrivacyMode(bool isPrivate);
     void SetSystemPrivacyMode(bool isSystemPrivate);
     void SetSnapshotSkip(bool isSkip);
+    void SetWindowSnapshotSkip(bool isSkip);
     void SetBrightness(float brightness);
     void SetDisplayId(uint64_t displayId);
     void SetIsFollowParentWindowDisplayId(bool enabled);
@@ -151,6 +152,7 @@ public:
     bool GetPrivacyMode() const;
     bool GetSystemPrivacyMode() const;
     bool GetSnapshotSkip() const;
+    bool GetWindowSnapshotSkip() const;
     float GetBrightness() const;
     int32_t GetParentId() const;
     uint32_t GetWindowFlags() const;
@@ -415,6 +417,7 @@ private:
     bool WriteActionUpdateOrientation(Parcel& parcel);
     bool WriteActionUpdatePrivacyMode(Parcel& parcel);
     bool WriteActionUpdateSnapshotSkip(Parcel& parcel);
+    bool WriteActionUpdateWindowSnapshotSkip(Parcel& parcel);
     bool WriteActionUpdateMaximizeState(Parcel& parcel);
     bool WriteActionUpdateSystemBar(Parcel& parcel);
     bool WriteActionUpdateFlags(Parcel& parcel);
@@ -449,6 +452,7 @@ private:
     void ReadActionUpdateOrientation(Parcel& parcel);
     void ReadActionUpdatePrivacyMode(Parcel& parcel);
     void ReadActionUpdateSnapshotSkip(Parcel& parcel);
+    void ReadActionUpdateWindowSnapshotSkip(Parcel& parcel);
     void ReadActionUpdateMaximizeState(Parcel& parcel);
     void ReadActionUpdateSystemBar(Parcel& parcel);
     void ReadActionUpdateFlags(Parcel& parcel);
@@ -501,6 +505,7 @@ private:
     bool isPrivacyMode_ { false };
     bool isSystemPrivacyMode_ { false };
     bool isSnapshotSkip_ { false };
+    bool isWindowSnapshotSkip_ { false };
     bool isFollowScreenChange_ { false };
     float brightness_ = UNDEFINED_BRIGHTNESS;
     uint64_t displayId_ = 0;

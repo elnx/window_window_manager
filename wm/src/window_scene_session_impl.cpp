@@ -5582,6 +5582,23 @@ WMError WindowSceneSessionImpl::SetSnapshotSkip(bool isSkip)
     return resError;
 }
 
+WMError WindowSceneSessionImpl::SetWindowSnapshotSkip(bool isSkip)
+{
+    bool oldSkipValue = property_->GetWindowSnapshotSkip();
+    if (oldSkipValue == isSkip) {
+        TLOGI(WmsLogTag::WMS_ATTRIBUTE, "same: winId=%{public}d, isSkip=%{public}d", GetWindowId(), isSkip);
+        return WMError::WM_OK;
+    }
+    property_->SetWindowSnapshotSkip(isSkip);
+    auto resError = UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_SNAPSHOT_SKIP);
+    if (resError != WMError::WM_OK) {
+        property_->SetWindowSnapshotSkip(oldSkipValue);
+    }
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "winId=%{public}d, isSkip=%{public}d, ret=%{public}d",
+        GetWindowId(), isSkip, static_cast<int32_t>(resError));
+    return resError;
+}
+
 std::shared_ptr<Media::PixelMap> WindowSceneSessionImpl::Snapshot()
 {
     if (IsWindowSessionInvalid()) {
