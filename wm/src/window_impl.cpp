@@ -762,11 +762,6 @@ WMError WindowImpl::SetUIContentInner(const std::string& contentInfo, void* env,
                 TLOGI(WmsLogTag::WMS_LIFE, "Restore router stack succeed.");
                 break;
             }
-            if (!intentParam_.empty()) {
-                TLOGI(WmsLogTag::WMS_LIFE, "Default setIntentParam, isColdStart:%{public}u", isIntentColdStart_);
-                uiContent->SetIntentParam(intentParam_, std::move(loadPageCallback_), isIntentColdStart_);
-                intentParam_ = "";
-            }
             aceRet = UIContentInit(uiContent.get(), contentInfo, storage, isAni);
             break;
         }
@@ -774,11 +769,6 @@ WMError WindowImpl::SetUIContentInner(const std::string& contentInfo, void* env,
             aceRet = UIContentRestore(uiContent.get(), contentInfo, storage, GetAceContentInfoType(restoreType), isAni);
             break;
         case WindowSetUIContentType::BY_NAME:
-            if (!intentParam_.empty()) {
-                TLOGI(WmsLogTag::WMS_LIFE, "By name setIntentParam, isColdStart:%{public}u", isIntentColdStart_);
-                uiContent->SetIntentParam(intentParam_, std::move(loadPageCallback_), isIntentColdStart_);
-                intentParam_ = "";
-            }
             aceRet = UIContentInitByName(uiContent.get(), contentInfo, storage, isAni);
             break;
         case WindowSetUIContentType::BY_ABC:
@@ -1934,12 +1924,6 @@ WMError WindowImpl::Show(uint32_t reason, bool withAnimation, bool withFocus, bo
         static_cast<WindowStateChangeReason>(reason) == WindowStateChangeReason::TOGGLING) {
         state_ = WindowState::STATE_SHOWN;
         NotifyAfterForeground();
-
-        if (static_cast<WindowStateChangeReason>(reason) == WindowStateChangeReason::KEYGUARD) {
-            if (WindowHelper::IsMainWindow(property_->GetWindowType())) {
-                NotifyAfterDidForeground(reason, true);
-            }
-        }
         return WMError::WM_OK;
     }
     if (state_ == WindowState::STATE_SHOWN) {
@@ -2008,11 +1992,6 @@ WMError WindowImpl::Hide(uint32_t reason, bool withAnimation, bool isFromInnerki
         state_ = stateChangeReason == WindowStateChangeReason::KEYGUARD ?
             WindowState::STATE_FROZEN : WindowState::STATE_HIDDEN;
         NotifyAfterBackground();
-
-        if (WindowHelper::IsMainWindow(property_->GetWindowType()) &&
-            stateChangeReason == WindowStateChangeReason::KEYGUARD) {
-            NotifyAfterDidBackground(reason, true);
-        }
         return WMError::WM_OK;
     }
     if (state_ == WindowState::STATE_HIDDEN || state_ == WindowState::STATE_CREATED) {
@@ -4234,40 +4213,6 @@ void WindowImpl::NotifyAfterForeground(bool needNotifyListeners, bool needNotify
     if (needNotifyUiContent) {
         CALL_UI_CONTENT(Foreground);
     }
-    if (!intentParam_.empty()) {
-        auto uiContent = GetUIContent();
-        if (uiContent != nullptr) {
-            TLOGI(WmsLogTag::WMS_LIFE, "SetIntentParam, isColdStart:%{public}u", isIntentColdStart_);
-            uiContent->SetIntentParam(intentParam_, std::move(loadPageCallback_), isIntentColdStart_);
-            intentParam_ = "";
-        } else {
-            TLOGE(WmsLogTag::WMS_LIFE, "uiContent is nullptr.");
-        }
-    }
-}
-
-void WindowImpl::NotifyAfterDidForeground(uint32_t reason, bool forceNotify)
-{
-    TLOGI(WmsLogTag::WMS_LIFE, "reason: %{public}d, need forceNotify:%{public}d", reason, forceNotify);
-    if (reason != static_cast<uint32_t>(WindowStateChangeReason::ABILITY_CALL) && !forceNotify) {
-        TLOGI(WmsLogTag::WMS_LIFE, "reason: %{public}d no need notify did foreground", reason);
-        return;
-    }
-    if (handler_ == nullptr) {
-        TLOGE(WmsLogTag::WMS_LIFE, "handler is nullptr");
-        return;
-    }
-    const char* const where = __func__;
-    handler_->PostTask([weak = wptr(this), where] {
-        auto window = weak.promote();
-        if (window == nullptr) {
-            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s window is nullptr", where);
-            return;
-        }
-        TLOGNI(WmsLogTag::WMS_LIFE, "%{public}s execute", where);
-        auto lifecycleListeners = window->GetListeners<IWindowLifeCycle>();
-        CALL_LIFECYCLE_LISTENER(AfterDidForeground, lifecycleListeners);
-    }, where, 0, AppExecFwk::EventQueue::Priority::IMMEDIATE);
 }
 
 void WindowImpl::NotifyAfterBackground(bool needNotifyListeners, bool needNotifyUiContent)
@@ -4279,30 +4224,6 @@ void WindowImpl::NotifyAfterBackground(bool needNotifyListeners, bool needNotify
     if (needNotifyUiContent) {
         CALL_UI_CONTENT(Background);
     }
-}
-
-void WindowImpl::NotifyAfterDidBackground(uint32_t reason, bool forceNotify)
-{
-    TLOGI(WmsLogTag::WMS_LIFE, "reason: %{public}d, need forceNotify:%{public}d", reason, forceNotify);
-    if (reason != static_cast<uint32_t>(WindowStateChangeReason::ABILITY_CALL) && !forceNotify) {
-        TLOGI(WmsLogTag::WMS_LIFE, "reason: %{public}d no need notify did background", reason);
-        return;
-    }
-    if (handler_ == nullptr) {
-        TLOGE(WmsLogTag::WMS_LIFE, "handler is nullptr");
-        return;
-    }
-    const char* const where = __func__;
-    handler_->PostTask([weak = wptr(this), where] {
-        auto window = weak.promote();
-        if (window == nullptr) {
-            TLOGNI(WmsLogTag::WMS_LIFE, "%{public}s window is nullptr", where);
-            return;
-        }
-        TLOGNI(WmsLogTag::WMS_LIFE, "%{public}s execute", where);
-        auto lifecycleListeners = window->GetListeners<IWindowLifeCycle>();
-        CALL_LIFECYCLE_LISTENER(AfterDidBackground, lifecycleListeners);
-    }, where, 0, AppExecFwk::EventQueue::Priority::IMMEDIATE);
 }
 
 void WindowImpl::NotifyAfterFocused()
@@ -4888,16 +4809,6 @@ std::shared_ptr<RSUIContext> WindowImpl::GetRSUIContext() const
     TLOGD(WmsLogTag::WMS_SCB, "%{public}s, windowId: %{public}u",
           RSAdapterUtil::RSUIContextToStr(rsUIContext).c_str(), GetWindowId());
     return rsUIContext;
-}
-
-WMError WindowImpl::SetIntentParam(const std::string& intentParam,
-    const std::function<void()>& loadPageCallback, bool isColdStart)
-{
-    TLOGI(WmsLogTag::WMS_LIFE, "in");
-    intentParam_ = intentParam;
-    loadPageCallback_ = loadPageCallback;
-    isIntentColdStart_ = isColdStart;
-    return WMError::WM_OK;
 }
 } // namespace Rosen
 } // namespace OHOS
