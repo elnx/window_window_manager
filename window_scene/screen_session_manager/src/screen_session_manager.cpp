@@ -1174,10 +1174,9 @@ ScreenId ScreenSessionManager::GenerateSmsScreenId(ScreenId rsScreenId)
  	    if (screenSession != nullptr && screenSession->GetScreenCombination() == ScreenCombination::SCREEN_MIRROR) {
  	        OnScreenChangeInner(screenId, screenEvent, reason);
  	        return;
- 	    }`
+ 	    }
  	}
  	auto task = [=] {
-        TLOGD(WmsLogTag::DMS, "ScreenId: %{public}" PRIu64" connect task begin", screenId);
  	    screenConnectTaskStage_ = SCREEN_CONNECT_STAGE_DEFAULT;
  	    OnScreenChangeInner(screenId, screenEvent, reason);
         if (screenConnectTaskStage_ == SCREEN_CONNECT_STAGE_DEFAULT) {
