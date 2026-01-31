@@ -205,6 +205,7 @@ public:
         float scaleX;
         float scaleY;
         Drawing::Rect rect;
+        ImageSamplingMode samplingMode = ImageSamplingMode::DEFAULT; // Image sampling mode for capture
     };
     std::shared_ptr<Media::PixelMap> GetScreenSnapshot(DisplayId displayId, bool isUseDma = false,
         bool isCaptureFullOfScreen = false, const std::vector<NodeId>& surfaceNodesList = {},

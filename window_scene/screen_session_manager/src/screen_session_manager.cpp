@@ -8708,6 +8708,7 @@ std::shared_ptr<Media::PixelMap> ScreenSessionManager::GetScreenSnapshot(Display
     }
 #endif
     config.blackList = surfaceNodesList;
+    config.imageSamplingMode = scaleInfo.samplingMode;
     if (surfaceNodesList.size() > 0) {
         TLOGNFI(WmsLogTag::DMS, "Snapshot filtering surfaceNodesList surfaceNodes, size:%{public}ud",
             static_cast<uint32_t>(surfaceNodesList.size()));
@@ -8764,6 +8765,7 @@ std::vector<std::shared_ptr<Media::PixelMap>> ScreenSessionManager::GetScreenHDR
     }
 #endif
     config.blackList = surfaceNodesList;
+    config.imageSamplingMode = ImageSamplingMode::DEFAULT;
     if (surfaceNodesList.size() > 0) {
         TLOGNFI(WmsLogTag::DMS, "Snapshot filter, size:%{public}ud", static_cast<uint32_t>(surfaceNodesList.size()));
     }
@@ -8890,7 +8892,7 @@ std::shared_ptr<Media::PixelMap> ScreenSessionManager::GetDisplaySnapshotWithOpt
         Drawing::Rect rect = { static_cast<float>(orgRect.posX_), static_cast<float>(orgRect.posY_),
             static_cast<float>(orgRect.posX_ + orgRect.width_),
             static_cast<float>(orgRect.posY_ + orgRect.height_) };
-        SnapshotScaleInfo scaleInfo = {option.scaleX_, option.scaleY_, rect};
+        SnapshotScaleInfo scaleInfo = {option.scaleX_, option.scaleY_, rect, option.samplingMode_};
         auto res = GetScreenSnapshot(option.displayId_, true, option.isCaptureFullOfScreen_, option.surfaceNodesList_,
             scaleInfo);
         if (res != nullptr) {
