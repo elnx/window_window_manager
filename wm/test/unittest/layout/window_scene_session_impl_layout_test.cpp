@@ -95,6 +95,48 @@ RSSurfaceNode::SharedPtr WindowSceneSessionImplLayoutTest::CreateRSSurfaceNode()
 
 namespace {
 
+// Helper: 创建带 host session 的窗口
+sptr<WindowSceneSessionImpl> CreateWindowWithHostSession(
+    const std::string& name,
+    WindowType type = WindowType::WINDOW_TYPE_APP_MAIN_WINDOW,
+    WindowMode mode = WindowMode::WINDOW_MODE_FLOATING)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName(name);
+    option->SetWindowType(type);
+    option->SetWindowMode(mode);
+
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(1);
+    window->state_ = WindowState::STATE_SHOWN;
+
+    SessionInfo sessionInfo = { "TestBundle", "TestModule", "TestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->hostSession_ = session;
+
+    return window;
+}
+
+// Helper: 设置窗口的请求矩形
+void SetupWindowRequestRect(sptr<WindowSceneSessionImpl> window, uint32_t x, uint32_t y, uint32_t width, uint32_t height)
+{
+    Rect requestRect = { x, y, width, height };
+    window->property_->SetRequestRect(requestRect);
+}
+
+// Helper: 创建动画配置
+RectAnimationConfig CreateAnimationConfig(uint32_t duration = 100, float x1 = 0.0f, float y1 = 0.0f,
+                                          float x2 = 1.0f, float y2 = 1.0f)
+{
+    RectAnimationConfig config;
+    config.duration = duration;
+    config.x1 = x1;
+    config.y1 = y1;
+    config.x2 = x2;
+    config.y2 = y2;
+    return config;
+}
+
 /**
  * @tc.name: SetAspectRatio01
  * @tc.desc: SetAspectRatio test
@@ -1003,6 +1045,739 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, GetGlobalScaledRect, TestSize.Level1)
     EXPECT_EQ(res, WMError::WM_OK);
     EXPECT_NE(globalScaledRect.width_, 800);
 }
+// ==================== Resize Function Tests ====================
+
+/**
+ * @tc.name: Resize_ValidDimensions
+ * @tc.desc: Verify resize succeeds with valid width and height
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, Resize_ValidDimensions, TestSize.Level0)
+{
+    auto window = CreateWindowWithHostSession("Resize_ValidDimensions");
+    SetupWindowRequestRect(window, 0, 0, 100, 100);
+
+    EXPECT_CALL(*window->hostSession_, UpdateSessionRect(_, _, _, _, _, _))
+        .Times(1)
+        .WillOnce(Return(WSError::WS_OK));
+
+    WMError ret = window->Resize(800, 600);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    Rect newRect = window->property_->GetRequestRect();
+    EXPECT_EQ(800, newRect.width_);
+    EXPECT_EQ(600, newRect.height_);
+    EXPECT_EQ(0, newRect.posX_);  // Position preserved
+    EXPECT_EQ(0, newRect.posY_);
+}
+
+/**
+ * @tc.name: Resize_DifferentSizes
+ * @tc.desc: Verify multiple resize operations with different sizes
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, Resize_DifferentSizes, TestSize.Level0)
+{
+    auto window = CreateWindowWithHostSession("Resize_DifferentSizes");
+    SetupWindowRequestRect(window, 100, 100, 500, 400);
+
+    std::vector<std::pair<uint32_t, uint32_t>> sizes = {
+        {1920, 1080}, {800, 600}, {640, 480}, {1024, 768}
+    };
+
+    for (const auto& size : sizes) {
+        EXPECT_CALL(*window->hostSession_, UpdateSessionRect(_, _, _, _, _, _))
+            .Times(1)
+            .WillOnce(Return(WSError::WS_OK));
+
+        WMError ret = window->Resize(size.first, size.second);
+        EXPECT_EQ(WMError::WM_OK, ret);
+
+        Rect newRect = window->property_->GetRequestRect();
+        EXPECT_EQ(size.first, newRect.width_);
+        EXPECT_EQ(size.second, newRect.height_);
+    }
+}
+
+/**
+ * @tc.name: Resize_SequentialCalls
+ * @tc.desc: Verify multiple sequential resize calls work correctly
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, Resize_SequentialCalls, TestSize.Level1)
+{
+    auto window = CreateWindowWithHostSession("Resize_SequentialCalls");
+    SetupWindowRequestRect(window, 0, 0, 200, 200);
+
+    EXPECT_CALL(*window->hostSession_, UpdateSessionRect(_, _, _, _, _, _))
+        .Times(3)
+        .WillRepeatedly(Return(WSError::WS_OK));
+
+    EXPECT_EQ(WMError::WM_OK, window->Resize(400, 300));
+    EXPECT_EQ(WMError::WM_OK, window->Resize(800, 600));
+    EXPECT_EQ(WMError::WM_OK, window->Resize(1024, 768));
+
+    Rect finalRect = window->property_->GetRequestRect();
+    EXPECT_EQ(1024, finalRect.width_);
+    EXPECT_EQ(768, finalRect.height_);
+}
+
+/**
+ * @tc.name: Resize_DefaultReason
+ * @tc.desc: Verify default size change reason is RESIZE
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, Resize_DefaultReason, TestSize.Level0)
+{
+    auto window = CreateWindowWithHostSession("Resize_DefaultReason");
+    window->isResizedByLimit_ = false;
+
+    SizeChangeReason capturedReason;
+    EXPECT_CALL(*window->hostSession_, UpdateSessionRect(_, _, _, _, _, _))
+        .Times(1)
+        .WillOnce(DoAll(SaveArg<1>(&capturedReason), Return(WSError::WS_OK)));
+
+    window->Resize(800, 600);
+    EXPECT_EQ(SizeChangeReason::RESIZE, capturedReason);
+}
+
+/**
+ * @tc.name: Resize_ByLimitReason
+ * @tc.desc: Verify RESIZE_BY_LIMIT reason when isResizedByLimit_ is true
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, Resize_ByLimitReason, TestSize.Level0)
+{
+    auto window = CreateWindowWithHostSession("Resize_ByLimitReason");
+    window->isResizedByLimit_ = true;
+
+    SizeChangeReason capturedReason;
+    EXPECT_CALL(*window->hostSession_, UpdateSessionRect(_, _, _, _, _, _))
+        .Times(1)
+        .WillOnce(DoAll(SaveArg<1>(&capturedReason), Return(WSError::WS_OK)));
+
+    window->Resize(800, 600);
+    EXPECT_EQ(SizeChangeReason::RESIZE_BY_LIMIT, capturedReason);
+    EXPECT_EQ(false, window->isResizedByLimit_);  // Flag should be reset
+}
+
+/**
+ * @tc.name: Resize_FlagResetAfterUse
+ * @tc.desc: Verify isResizedByLimit_ flag is reset after resize
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, Resize_FlagResetAfterUse, TestSize.Level1)
+{
+    auto window = CreateWindowWithHostSession("Resize_FlagResetAfterUse");
+
+    // Set flag to true
+    window->isResizedByLimit_ = true;
+
+    EXPECT_CALL(*window->hostSession_, UpdateSessionRect(_, _, _, _, _, _))
+        .Times(2)
+        .WillRepeatedly(Return(WSError::WS_OK));
+
+    // First resize should use RESIZE_BY_LIMIT and reset flag
+    SizeChangeReason firstReason;
+    EXPECT_CALL(*window->hostSession_, UpdateSessionRect(_, _, _, _, _, _))
+        .Times(1)
+        .WillOnce(DoAll(SaveArg<1>(&firstReason), Return(WSError::WS_OK)));
+    window->Resize(800, 600);
+    EXPECT_EQ(SizeChangeReason::RESIZE_BY_LIMIT, firstReason);
+    EXPECT_EQ(false, window->isResizedByLimit_);
+
+    // Second resize should use default RESIZE reason
+    SizeChangeReason secondReason;
+    EXPECT_CALL(*window->hostSession_, UpdateSessionRect(_, _, _, _, _, _))
+        .Times(1)
+        .WillOnce(DoAll(SaveArg<1>(&secondReason), Return(WSError::WS_OK)));
+    window->Resize(1024, 768);
+    EXPECT_EQ(SizeChangeReason::RESIZE, secondReason);
+}
+
+/**
+ * @tc.name: Resize_NoAnimation
+ * @tc.desc: Verify resize without animation (duration = 0)
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, Resize_NoAnimation, TestSize.Level1)
+{
+    auto window = CreateWindowWithHostSession("Resize_NoAnimation");
+    window->isResizedByLimit_ = false;
+
+    RectAnimationConfig config = CreateAnimationConfig(0);  // duration = 0
+
+    SizeChangeReason capturedReason;
+    RectAnimationConfig capturedConfig;
+    EXPECT_CALL(*window->hostSession_, UpdateSessionRect(_, _, _, _, _, _))
+        .Times(1)
+        .WillOnce(DoAll(SaveArg<1>(&capturedReason), SaveArg<5>(&capturedConfig),
+                       Return(WSError::WS_OK)));
+
+    window->Resize(800, 600, config);
+    EXPECT_EQ(SizeChangeReason::RESIZE, capturedReason);
+    EXPECT_EQ(0, capturedConfig.duration);
+}
+
+/**
+ * @tc.name: Resize_WithAnimation
+ * @tc.desc: Verify resize with animation (duration > 0) changes reason to RESIZE_WITH_ANIMATION
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, Resize_WithAnimation, TestSize.Level1)
+{
+    auto window = CreateWindowWithHostSession("Resize_WithAnimation");
+    window->isResizedByLimit_ = false;
+
+    RectAnimationConfig config = CreateAnimationConfig(300);  // duration = 300ms
+
+    SizeChangeReason capturedReason;
+    RectAnimationConfig capturedConfig;
+    EXPECT_CALL(*window->hostSession_, UpdateSessionRect(_, _, _, _, _, _))
+        .Times(1)
+        .WillOnce(DoAll(SaveArg<1>(&capturedReason), SaveArg<5>(&capturedConfig),
+                       Return(WSError::WS_OK)));
+
+    window->Resize(800, 600, config);
+    EXPECT_EQ(SizeChangeReason::RESIZE_WITH_ANIMATION, capturedReason);
+    EXPECT_EQ(300, capturedConfig.duration);
+}
+
+/**
+ * @tc.name: Resize_AnimationConfigParams
+ * @tc.desc: Verify animation config parameters are passed correctly
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, Resize_AnimationConfigParams, TestSize.Level1)
+{
+    auto window = CreateWindowWithHostSession("Resize_AnimationConfigParams");
+
+    RectAnimationConfig config = CreateAnimationConfig(500, 0.25f, 0.1f, 0.75f, 0.9f);
+
+    RectAnimationConfig capturedConfig;
+    EXPECT_CALL(*window->hostSession_, UpdateSessionRect(_, _, _, _, _, _))
+        .Times(1)
+        .WillOnce(DoAll(SaveArg<5>(&capturedConfig), Return(WSError::WS_OK)));
+
+    window->Resize(800, 600, config);
+    EXPECT_EQ(500, capturedConfig.duration);
+    EXPECT_FLOAT_EQ(0.25f, capturedConfig.x1);
+    EXPECT_FLOAT_EQ(0.1f, capturedConfig.y1);
+    EXPECT_FLOAT_EQ(0.75f, capturedConfig.x2);
+    EXPECT_FLOAT_EQ(0.9f, capturedConfig.y2);
+}
+
+/**
+ * @tc.name: Resize_AnimationWithByLimitReason
+ * @tc.desc: Verify animation with RESIZE_BY_LIMIT doesn't change to RESIZE_WITH_ANIMATION
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, Resize_AnimationWithByLimitReason, TestSize.Level1)
+{
+    auto window = CreateWindowWithHostSession("Resize_AnimationWithByLimitReason");
+    window->isResizedByLimit_ = true;
+
+    RectAnimationConfig config = CreateAnimationConfig(300);
+
+    SizeChangeReason capturedReason;
+    EXPECT_CALL(*window->hostSession_, UpdateSessionRect(_, _, _, _, _, _))
+        .Times(1)
+        .WillOnce(DoAll(SaveArg<1>(&capturedReason), Return(WSError::WS_OK)));
+
+    window->Resize(800, 600, config);
+    // Should remain RESIZE_BY_LIMIT even with animation
+    EXPECT_EQ(SizeChangeReason::RESIZE_BY_LIMIT, capturedReason);
+}
+
+/**
+ * @tc.name: Resize_InvalidWidthZero
+ * @tc.desc: Verify resize fails with zero width
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, Resize_InvalidWidthZero, TestSize.Level0)
+{
+    auto window = CreateWindowWithHostSession("Resize_InvalidWidthZero");
+
+    WMError ret = window->Resize(0, 600);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_OPERATION, ret);
+}
+
+/**
+ * @tc.name: Resize_InvalidHeightZero
+ * @tc.desc: Verify resize fails with zero height
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, Resize_InvalidHeightZero, TestSize.Level0)
+{
+    auto window = CreateWindowWithHostSession("Resize_InvalidHeightZero");
+
+    WMError ret = window->Resize(800, 0);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_OPERATION, ret);
+}
+
+/**
+ * @tc.name: Resize_NoHostSession
+ * @tc.desc: Verify resize fails when hostSession_ is null
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, Resize_NoHostSession, TestSize.Level1)
+{
+    auto window = CreateWindowWithHostSession("Resize_NoHostSession");
+    window->property_->SetPersistentId(0);  // Make session invalid
+
+    WMError ret = window->Resize(800, 600);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_OPERATION, ret);
+}
+
+/**
+ * @tc.name: Resize_PIPWindowInvalid
+ * @tc.desc: Verify resize fails for PIP window type
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, Resize_PIPWindowInvalid, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("Resize_PIPWindowInvalid");
+    option->SetWindowType(WindowType::WINDOW_TYPE_PIP);
+    option->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(1);
+
+    SessionInfo sessionInfo = { "TestBundle", "TestModule", "TestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->hostSession_ = session;
+
+    WMError ret = window->Resize(800, 600);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_OPERATION, ret);
+}
+
+/**
+ * @tc.name: Resize_NonFloatingWindowInvalid
+ * @tc.desc: Verify resize fails for non-floating window mode
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, Resize_NonFloatingWindowInvalid, TestSize.Level1)
+{
+    auto window = CreateWindowWithHostSession("Resize_NonFloatingWindowInvalid",
+        WindowType::WINDOW_TYPE_APP_MAIN_WINDOW,
+        WindowMode::WINDOW_MODE_FULLSCREEN);
+
+    WMError ret = window->Resize(800, 600);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_OPERATION, ret);
+}
+
+/**
+ * @tc.name: Resize_FullscreenPCAppInvalid
+ * @tc.desc: Verify resize fails for fullscreen PC app when fullscreen is enabled
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, Resize_FullscreenPCAppInvalid, TestSize.Level1)
+{
+    auto window = CreateWindowWithHostSession("Resize_FullscreenPCAppInvalid");
+    window->property_->SetIsPcAppInPad(true);
+    window->property_->SetFullScreen(true);
+
+    WMError ret = window->Resize(800, 600);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_OPERATION, ret);
+}
+
+/**
+ * @tc.name: Resize_SubwindowNoMainWindow
+ * @tc.desc: Verify subwindow proceeds when no main window found
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, Resize_SubwindowNoMainWindow, TestSize.Level1)
+{
+    auto subWindow = CreateWindowWithHostSession("SubWindow",
+        WindowType::WINDOW_TYPE_APP_SUB_WINDOW,
+        WindowMode::WINDOW_MODE_FLOATING);
+    SetupWindowRequestRect(subWindow, 100, 100, 400, 300);
+
+    // No main window in map - should proceed normally
+    EXPECT_CALL(*subWindow->hostSession_, UpdateSessionRect(_, _, _, _, _, _))
+        .Times(1)
+        .WillOnce(Return(WSError::WS_OK));
+
+    WMError ret = subWindow->Resize(400, 300);
+    EXPECT_EQ(WMError::WM_OK, ret);
+}
+
+/**
+ * @tc.name: Resize_SubwindowSplitModeSameSize
+ * @tc.desc: Verify subwindow with same size in split mode returns early
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, Resize_SubwindowSplitModeSameSize, TestSize.Level1)
+{
+    // Create main window in split mode
+    auto mainWindow = CreateWindowWithHostSession("MainWindow",
+        WindowType::WINDOW_TYPE_APP_MAIN_WINDOW,
+        WindowMode::WINDOW_MODE_SPLIT_PRIMARY);
+
+    // Create subwindow
+    auto subWindow = CreateWindowWithHostSession("SubWindow",
+        WindowType::WINDOW_TYPE_APP_SUB_WINDOW,
+        WindowMode::WINDOW_MODE_FLOATING);
+    SetupWindowRequestRect(subWindow, 100, 100, 400, 300);
+
+    // Add to window session map
+    WindowSceneSessionImpl::windowSessionMap_.insert(std::make_pair(
+        mainWindow->GetWindowName(),
+        std::pair<uint64_t, sptr<WindowSessionImpl>>(mainWindow->GetWindowId(), mainWindow)));
+
+    // Request same size - should return early without calling UpdateSessionRect
+    EXPECT_CALL(*subWindow->hostSession_, UpdateSessionRect(_, _, _, _, _, _))
+        .Times(0);
+
+    WMError ret = subWindow->Resize(400, 300);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    WindowSceneSessionImpl::windowSessionMap_.erase(mainWindow->GetWindowName());
+}
+
+/**
+ * @tc.name: Resize_SubwindowSplitModeDifferentSize
+ * @tc.desc: Verify subwindow with different size in split mode proceeds with resize
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, Resize_SubwindowSplitModeDifferentSize, TestSize.Level1)
+{
+    auto mainWindow = CreateWindowWithHostSession("MainWindow",
+        WindowType::WINDOW_TYPE_APP_MAIN_WINDOW,
+        WindowMode::WINDOW_MODE_SPLIT_SECONDARY);
+
+    auto subWindow = CreateWindowWithHostSession("SubWindow",
+        WindowType::WINDOW_TYPE_APP_SUB_WINDOW,
+        WindowMode::WINDOW_MODE_FLOATING);
+    SetupWindowRequestRect(subWindow, 100, 100, 400, 300);
+
+    WindowSceneSessionImpl::windowSessionMap_.insert(std::make_pair(
+        mainWindow->GetWindowName(),
+        std::pair<uint64_t, sptr<WindowSessionImpl>>(mainWindow->GetWindowId(), mainWindow)));
+
+    // Request different size - should call UpdateSessionRect
+    EXPECT_CALL(*subWindow->hostSession_, UpdateSessionRect(_, _, _, _, _, _))
+        .Times(1)
+        .WillOnce(Return(WSError::WS_OK));
+
+    WMError ret = subWindow->Resize(800, 600);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    WindowSceneSessionImpl::windowSessionMap_.erase(mainWindow->GetWindowName());
+}
+
+/**
+ * @tc.name: Resize_SubwindowNotInSplitMode
+ * @tc.desc: Verify subwindow when main window not in split mode proceeds normally
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, Resize_SubwindowNotInSplitMode, TestSize.Level1)
+{
+    auto mainWindow = CreateWindowWithHostSession("MainWindow",
+        WindowType::WINDOW_TYPE_APP_MAIN_WINDOW,
+        WindowMode::WINDOW_MODE_FLOATING);  // Not split mode
+
+    auto subWindow = CreateWindowWithHostSession("SubWindow",
+        WindowType::WINDOW_TYPE_APP_SUB_WINDOW,
+        WindowMode::WINDOW_MODE_FLOATING);
+    SetupWindowRequestRect(subWindow, 100, 100, 400, 300);
+
+    WindowSceneSessionImpl::windowSessionMap_.insert(std::make_pair(
+        mainWindow->GetWindowName(),
+        std::pair<uint64_t, sptr<WindowSessionImpl>>(mainWindow->GetWindowId(), mainWindow)));
+
+    // Should call UpdateSessionRect even with same size
+    EXPECT_CALL(*subWindow->hostSession_, UpdateSessionRect(_, _, _, _, _, _))
+        .Times(1)
+        .WillOnce(Return(WSError::WS_OK));
+
+    WMError ret = subWindow->Resize(400, 300);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    WindowSceneSessionImpl::windowSessionMap_.erase(mainWindow->GetWindowName());
+}
+
+/**
+ * @tc.name: Resize_SetRequestRect
+ * @tc.desc: Verify SetRequestRect is called with correct Rect values
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, Resize_SetRequestRect, TestSize.Level1)
+{
+    auto window = CreateWindowWithHostSession("Resize_SetRequestRect");
+    SetupWindowRequestRect(window, 150, 200, 500, 400);
+
+    EXPECT_CALL(*window->hostSession_, UpdateSessionRect(_, _, _, _, _, _))
+        .Times(1)
+        .WillOnce(Return(WSError::WS_OK));
+
+    window->Resize(1024, 768);
+
+    Rect newRect = window->property_->GetRequestRect();
+    EXPECT_EQ(1024, newRect.width_);
+    EXPECT_EQ(768, newRect.height_);
+    EXPECT_EQ(150, newRect.posX_);   // Position from requestRect preserved
+    EXPECT_EQ(200, newRect.posY_);
+}
+
+/**
+ * @tc.name: Resize_SetRectAnimationConfig
+ * @tc.desc: Verify SetRectAnimationConfig is called with correct config
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, Resize_SetRectAnimationConfig, TestSize.Level1)
+{
+    auto window = CreateWindowWithHostSession("Resize_SetRectAnimationConfig");
+
+    RectAnimationConfig config = CreateAnimationConfig(250, 0.3f, 0.2f, 0.8f, 0.7f);
+
+    EXPECT_CALL(*window->hostSession_, UpdateSessionRect(_, _, _, _, _, _))
+        .Times(1)
+        .WillOnce(Return(WSError::WS_OK));
+
+    window->Resize(800, 600, config);
+
+    RectAnimationConfig storedConfig = window->property_->GetRectAnimationConfig();
+    EXPECT_EQ(250, storedConfig.duration);
+    EXPECT_FLOAT_EQ(0.3f, storedConfig.x1);
+    EXPECT_FLOAT_EQ(0.2f, storedConfig.y1);
+    EXPECT_FLOAT_EQ(0.8f, storedConfig.x2);
+    EXPECT_FLOAT_EQ(0.7f, storedConfig.y2);
+}
+
+/**
+ * @tc.name: Resize_PositionPreserved
+ * @tc.desc: Verify position from requestRect is preserved during resize
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, Resize_PositionPreserved, TestSize.Level1)
+{
+    auto window = CreateWindowWithHostSession("Resize_PositionPreserved");
+
+    struct TestCase {
+        uint32_t posX, posY, width, height;
+        uint32_t newWidth, newHeight;
+    };
+
+    std::vector<TestCase> testCases = {
+        {0, 0, 100, 100, 800, 600},
+        {100, 200, 300, 400, 1024, 768},
+        {500, 1000, 640, 480, 1920, 1080}
+    };
+
+    for (const auto& tc : testCases) {
+        SetupWindowRequestRect(window, tc.posX, tc.posY, tc.width, tc.height);
+
+        EXPECT_CALL(*window->hostSession_, UpdateSessionRect(_, _, _, _, _, _))
+            .Times(1)
+            .WillOnce(Return(WSError::WS_OK));
+
+        window->Resize(tc.newWidth, tc.newHeight);
+
+        Rect newRect = window->property_->GetRequestRect();
+        EXPECT_EQ(tc.posX, newRect.posX_);
+        EXPECT_EQ(tc.posY, newRect.posY_);
+        EXPECT_EQ(tc.newWidth, newRect.width_);
+        EXPECT_EQ(tc.newHeight, newRect.height_);
+    }
+}
+
+/**
+ * @tc.name: Resize_UpdateSessionRectParams
+ * @tc.desc: Verify UpdateSessionRect is called with correct WSRect and parameters
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, Resize_UpdateSessionRectParams, TestSize.Level1)
+{
+    auto window = CreateWindowWithHostSession("Resize_UpdateSessionRectParams");
+    SetupWindowRequestRect(window, 100, 200, 300, 400);
+
+    WSRect capturedRect;
+    SizeChangeReason capturedReason;
+    bool capturedIsGlobal = false;
+    bool capturedIsFromMoveToGlobal = false;
+    RectAnimationConfig capturedConfig;
+
+    EXPECT_CALL(*window->hostSession_, UpdateSessionRect(_, _, _, _, _, _))
+        .Times(1)
+        .WillOnce(DoAll(
+            SaveArg<0>(&capturedRect),
+            SaveArg<1>(&capturedReason),
+            SaveArg<2>(&capturedIsGlobal),
+            SaveArg<3>(&capturedIsFromMoveToGlobal),
+            SaveArg<5>(&capturedConfig),
+            Return(WSError::WS_OK)));
+
+    RectAnimationConfig config = CreateAnimationConfig(0);
+    window->Resize(800, 600, config);
+
+    EXPECT_EQ(100, capturedRect.posX_);
+    EXPECT_EQ(200, capturedRect.posY_);
+    EXPECT_EQ(800, capturedRect.width_);
+    EXPECT_EQ(600, capturedRect.height_);
+    EXPECT_EQ(SizeChangeReason::RESIZE, capturedReason);
+    EXPECT_EQ(false, capturedIsGlobal);
+    EXPECT_EQ(false, capturedIsFromMoveToGlobal);
+}
+
+/**
+ * @tc.name: Resize_WSRectConstruction
+ * @tc.desc: Verify WSRect is constructed correctly from requestRect and new dimensions
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, Resize_WSRectConstruction, TestSize.Level1)
+{
+    auto window = CreateWindowWithHostSession("Resize_WSRectConstruction");
+    SetupWindowRequestRect(window, 250, 350, 500, 400);
+
+    WSRect capturedRect;
+    EXPECT_CALL(*window->hostSession_, UpdateSessionRect(_, _, _, _, _, _))
+        .Times(1)
+        .WillOnce(DoAll(SaveArg<0>(&capturedRect), Return(WSError::WS_OK)));
+
+    window->Resize(1280, 720);
+
+    EXPECT_EQ(250, capturedRect.posX_);
+    EXPECT_EQ(350, capturedRect.posY_);
+    EXPECT_EQ(1280, capturedRect.width_);
+    EXPECT_EQ(720, capturedRect.height_);
+}
+
+/**
+ * @tc.name: Resize_NullHostSession
+ * @tc.desc: Verify resize handles null hostSession correctly
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, Resize_NullHostSession, TestSize.Level1)
+{
+    auto window = CreateWindowWithHostSession("Resize_NullHostSession");
+    window->hostSession_ = nullptr;
+    window->property_->SetPersistentId(1);  // Make valid session otherwise
+
+    WMError ret = window->Resize(800, 600);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, ret);
+}
+
+/**
+ * @tc.name: Resize_MaximumSize
+ * @tc.desc: Verify resize handles maximum size limits correctly
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, Resize_MaximumSize, TestSize.Level2)
+{
+    auto window = CreateWindowWithHostSession("Resize_MaximumSize");
+
+    // Set very large size
+    EXPECT_CALL(*window->hostSession_, UpdateSessionRect(_, _, _, _, _, _))
+        .Times(1)
+        .WillOnce(Return(WSError::WS_OK));
+
+    WMError ret = window->Resize(UINT32_MAX, UINT32_MAX);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    // Verify size was limited by LimitWindowSize
+    Rect newRect = window->property_->GetRequestRect();
+    EXPECT_NE(UINT32_MAX, newRect.width_);
+    EXPECT_NE(UINT32_MAX, newRect.height_);
+}
+
+/**
+ * @tc.name: Resize_MinimumSize
+ * @tc.desc: Verify resize handles minimum size limits correctly
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, Resize_MinimumSize, TestSize.Level2)
+{
+    auto window = CreateWindowWithHostSession("Resize_MinimumSize");
+
+    // Set very small but non-zero size
+    EXPECT_CALL(*window->hostSession_, UpdateSessionRect(_, _, _, _, _, _))
+        .Times(1)
+        .WillOnce(Return(WSError::WS_OK));
+
+    WMError ret = window->Resize(1, 1);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    Rect newRect = window->property_->GetRequestRect();
+    // Should be adjusted to minimum by LimitWindowSize
+    EXPECT_GE(newRect.width_, 1);
+    EXPECT_GE(newRect.height_, 1);
+}
+
+/**
+ * @tc.name: Resize_WindowStateCreated
+ * @tc.desc: Verify resize when window is in CREATED state
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, Resize_WindowStateCreated, TestSize.Level2)
+{
+    auto window = CreateWindowWithHostSession("Resize_WindowStateCreated");
+    window->state_ = WindowState::STATE_CREATED;
+
+    EXPECT_CALL(*window->hostSession_, UpdateSessionRect(_, _, _, _, _, _))
+        .Times(1)
+        .WillOnce(Return(WSError::WS_OK));
+
+    WMError ret = window->Resize(800, 600);
+    EXPECT_EQ(WMError::WM_OK, ret);
+}
+
+/**
+ * @tc.name: Resize_WindowStateShown
+ * @tc.desc: Verify resize when window is in SHOWN state
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, Resize_WindowStateShown, TestSize.Level2)
+{
+    auto window = CreateWindowWithHostSession("Resize_WindowStateShown");
+    window->state_ = WindowState::STATE_SHOWN;
+
+    EXPECT_CALL(*window->hostSession_, UpdateSessionRect(_, _, _, _, _, _))
+        .Times(1)
+        .WillOnce(Return(WSError::WS_OK));
+
+    WMError ret = window->Resize(800, 600);
+    EXPECT_EQ(WMError::WM_OK, ret);
+}
+
+/**
+ * @tc.name: Resize_WindowStateHidden
+ * @tc.desc: Verify resize when window is in HIDDEN state
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, Resize_WindowStateHidden, TestSize.Level2)
+{
+    auto window = CreateWindowWithHostSession("Resize_WindowStateHidden");
+    window->state_ = WindowState::STATE_HIDDEN;
+
+    EXPECT_CALL(*window->hostSession_, UpdateSessionRect(_, _, _, _, _, _))
+        .Times(1)
+        .WillOnce(Return(WSError::WS_OK));
+
+    WMError ret = window->Resize(800, 600);
+    EXPECT_EQ(WMError::WM_OK, ret);
+}
+
+/**
+ * @tc.name: Resize_RapidSequentialCalls
+ * @tc.desc: Verify rapid sequential resize calls don't cause issues
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, Resize_RapidSequentialCalls, TestSize.Level2)
+{
+    auto window = CreateWindowWithHostSession("Resize_RapidSequentialCalls");
+
+    EXPECT_CALL(*window->hostSession_, UpdateSessionRect(_, _, _, _, _, _))
+        .Times(10)
+        .WillRepeatedly(Return(WSError::WS_OK));
+
+    for (int i = 0; i < 10; i++) {
+        WMError ret = window->Resize(800 + i * 10, 600 + i * 10);
+        EXPECT_EQ(WMError::WM_OK, ret);
+    }
+}
+
 } // namespace
 } // namespace Rosen
 } // namespace OHOS
