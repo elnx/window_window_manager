@@ -33,7 +33,8 @@ RSShadowSurfaceNodeWrapper::RSShadowSurfaceNodeWrapper(std::shared_ptr<RSSurface
     : surfaceNode_(surfaceNode)
 {
     // Shadow node dependends on RS client multi-instance solution
-    if (surfaceNode_ != nullptr && RSAdapterUtil::IsClientMultiInstanceEnabled()) {
+    inRSClientMultiInstance_ = RSAdapterUtil::IsClientMultiInstanceEnabled();
+    if (inRSClientMultiInstance_ && surfaceNode_) {
         shadowSurfaceNode_ = surfaceNode_->CreateShadowSurfaceNode();
     }
 }
@@ -109,7 +110,7 @@ void RSShadowSurfaceNodeWrapper::SetGlobalPositionEnabled(bool isEnabled)
 
 void RSShadowSurfaceNodeWrapper::SetBounds(float posX, float posY, float width, float height)
 {
-    if (RSAdapterUtil::IsClientMultiInstanceEnabled()) {
+    if (inRSClientMultiInstance_) {
         InitBoundsModifier();
         RETURN_IF_NULL(boundsModifier_);
         boundsModifier_->SetBounds({ posX, posY, width, height });
@@ -121,7 +122,7 @@ void RSShadowSurfaceNodeWrapper::SetBounds(float posX, float posY, float width, 
 
 void RSShadowSurfaceNodeWrapper::SetFrame(float posX, float posY, float width, float height)
 {
-    if (RSAdapterUtil::IsClientMultiInstanceEnabled()) {
+    if (inRSClientMultiInstance_) {
         InitFrameModifier();
         RETURN_IF_NULL(frameModifier_);
         frameModifier_->SetFrame({ posX, posY, width, height });
@@ -133,7 +134,7 @@ void RSShadowSurfaceNodeWrapper::SetFrame(float posX, float posY, float width, f
 
 void RSShadowSurfaceNodeWrapper::SetPositionZ(float positionZ)
 {
-    if (RSAdapterUtil::IsClientMultiInstanceEnabled()) {
+    if (inRSClientMultiInstance_) {
         InitTransformModifier<ModifierNG::RSPropertyType::POSITION_Z, float>();
         RETURN_IF_NULL(transformModifier_);
         transformModifier_->SetPositionZ(positionZ);

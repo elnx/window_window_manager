@@ -90,6 +90,7 @@ private:
     template <ModifierNG::RSPropertyType propertyType, typename PropertyValueType>
     void InitTransformModifier();
 
+    bool inRSClientMultiInstance_ = false;
     bool needSyncProperty_ = true;
     std::shared_ptr<RSSurfaceNode> surfaceNode_;
     std::shared_ptr<RSSurfaceNode> shadowSurfaceNode_;
