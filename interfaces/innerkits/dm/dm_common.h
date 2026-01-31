@@ -705,6 +705,7 @@ struct CaptureOption {
     float scaleX_ = DEFAULT_SNAPSHOT_SCALE;
     float scaleY_ = DEFAULT_SNAPSHOT_SCALE;
     DMRect rect = DMRect::NONE();
+    ImageSamplingMode samplingMode_ = ImageSamplingMode::DEFAULT; // Image sampling mode for capture
 };
 
 struct ExpandOption {
