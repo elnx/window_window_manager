@@ -134,7 +134,7 @@ void RSShadowSurfaceNodeWrapper::SetFrame(float posX, float posY, float width, f
 void SetPositionZ(float positionZ)
 {
     if (RSAdapterUtil::IsClientMultiInstanceEnabled()) {
-        InitFrameModifier();
+        InitTransformModifier<ModifierNG::RSPropertyType::POSITION_Z, float>();
         RETURN_IF_NULL(transformModifier_);
         transformModifier_->SetPositionZ(positionZ);
     } else {
@@ -199,21 +199,8 @@ bool RSShadowSurfaceNodeWrapper::CheckAndSyncAllProperty(bool needCommit)
     return true;
 }
 
-template <typename Getter, typename Setter>
-void RSShadowSurfaceNodeWrapper::SyncProperty(bool needCommit, Getter getter, Setter setter)
-{
-    RETURN_IF_RS_CLIENT_MULTI_INSTANCE_DISABLED();
-    RETURN_IF_NULL(surfaceNode_);
-
-    auto value = getter();
-    AutoRSTransaction trans(shadowSurfaceNode_, needCommit);
-    setter(value);
-}
-
-template <typename ModifierImplType, typename PropertyValueType>
-void RSShadowSurfaceNodeWrapper::InitModifierWithAnimatableProperty(std::shared_ptr<ModifierImplType>& modifierImpl,
-                                                                    ModifierNG::RSModifierType modifierType,
-                                                                    ModifierNG::RSPropertyType propertyType)
+template <ModifierNG::RSModifierType modifierType, typename ModifierImplType>
+void RSShadowSurfaceNodeWrapper::InitModifier(std::shared_ptr<ModifierImplType>& modifierImpl)
 {
     RETURN_IF_RS_CLIENT_MULTI_INSTANCE_DISABLED();
     if (modifierImpl) {
@@ -224,34 +211,54 @@ void RSShadowSurfaceNodeWrapper::InitModifierWithAnimatableProperty(std::shared_
     RETURN_IF_NULL(shadowSurfaceNode_);
 
     auto modifier = surfaceNode_->GetModifierByType(modifierType);
-    auto property = modifier->GetProperty(propertyType);
-    auto propertyImpl = std::make_shared<RSAnimatablePropertyImpl<PropertyValueType>>();
-    propertyImpl->SetPropertyId(property->GetId());
+    RETURN_IF_NULL(modifier);
 
     modifierImpl = std::make_shared<ModifierImplType>();
     modifierImpl->SetModifierId(modifier->GetId());
-    modifierImpl->AttachProperty(propertyType, propertyImpl);
 
     AutoRSTransaction trans(shadowSurfaceNode_, true);
     shadowSurfaceNode_->AddModifier(modifierImpl);
 }
 
+template <ModifierNG::RSPropertyType propertyType, typename PropertyValueType>
+void RSShadowSurfaceNodeWrapper::AttachProperty(const std::shared_ptr<RSModifier>& modifierImpl)
+{
+    RETURN_IF_NULL(modifierImpl);
+
+    if (modifierImpl->GetProperty(propertyType) != nullptr) {
+        return;
+    }
+
+    auto modifier = surfaceNode_->GetModifierByType(modifierType);
+    RETURN_IF_NULL(modifier);
+
+    auto property = modifier->GetProperty(propertyType);
+    RETURN_IF_NULL(property);
+
+    auto propertyImpl = std::make_shared<RSAnimatablePropertyImpl<PropertyValueType>>();
+    propertyImpl->SetPropertyId(property->GetId());
+
+    AutoRSTransaction trans(shadowSurfaceNode_, true);
+    modifierImpl->AttachProperty(propertyType, propertyImpl);
+}
+
 void RSShadowSurfaceNodeWrapper::InitBoundsModifier()
 {
-    InitModifierWithAnimatableProperty<RSBoundsModifierImpl, Vector4f>(
-        boundsModifier_, ModifierNG::RSModifierType::BOUNDS, ModifierNG::RSPropertyType::BOUNDS);
+    InitModifier<ModifierNG::RSModifierType::BOUNDS, RSBoundsModifierImpl>(boundsModifier_);
+    AttachProperty<ModifierNG::RSPropertyType::BOUNDS, Vector4f>(boundsModifier_);
 }
 
 void RSShadowSurfaceNodeWrapper::InitFrameModifier()
 {
-    InitModifierWithAnimatableProperty<RSFrameModifierImpl, Vector4f>(
-        frameModifier_, ModifierNG::RSModifierType::FRAME, ModifierNG::RSPropertyType::FRAME);
+    InitModifier<ModifierNG::RSModifierType::FRAME, RSFrameModifierImpl>(frameModifier_);
+    AttachProperty<ModifierNG::RSPropertyType::FRAME, Vector4f>(frameModifier_);
 }
 
+template <ModifierNG::RSPropertyType propertyType, typename PropertyValueType>
 void RSShadowSurfaceNodeWrapper::InitTransformModifier()
 {
-    InitModifierWithAnimatableProperty<RSTransformModifier, float>(
-        transformModifier_, ModifierNG::RSModifierType::TRANSFORM, ModifierNG::RSPropertyType::POSITION_Z);
+    InitModifier<ModifierNG::RSModifierType::TRANSFORM, RSTransformModifierImpl>(transformModifier_);
+    AttachProperty<propertyType, PropertyValueType>(transformModifier_);
 }
 } // namespace Rosen
 } // namespace OHOS

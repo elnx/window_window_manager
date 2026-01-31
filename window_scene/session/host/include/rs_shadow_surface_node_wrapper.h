@@ -77,12 +77,17 @@ private:
     template <typename Getter, typename Setter>
     void SyncProperty(bool needCommit, Getter getter, Setter setter);
 
-    template <typename ModifierImplType>
-    void InitModifierWithAnimatableProperty(std::shared_ptr<ModifierImplType>& modifierImpl,
-                                            ModifierNG::RSModifierType modifierType,
-                                            ModifierNG::RSPropertyType propertyType);
+
+    template <ModifierNG::RSModifierType modifierType, typename ModifierImplType>
+    void InitModifier(std::shared_ptr<ModifierImplType>& modifierImpl);
+
+    template <ModifierNG::RSPropertyType propertyType, typename PropertyValueType>
+    void AttachProperty(const std::shared_ptr<RSModifier>& modifierImpl);
+
     void InitBoundsModifier();
     void InitFrameModifier();
+
+    template <ModifierNG::RSPropertyType propertyType, typename PropertyValueType>
     void InitTransformModifier();
 
     bool needSyncProperties_ = true;
