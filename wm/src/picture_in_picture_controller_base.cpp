@@ -15,6 +15,7 @@
 
 #include "picture_in_picture_controller_base.h"
 
+#include <chrono>
 #include <transaction/rs_sync_transaction_controller.h>
 #include "parameters.h"
 #include "picture_in_picture_manager.h"
@@ -44,10 +45,18 @@ PictureInPictureControllerBase::PictureInPictureControllerBase(sptr<PipOption> p
     : pipOption_(pipOption), mainWindow_(mainWindow), mainWindowId_(windowId), env_(env), weakRef_(this)
 {
     curState_ = PiPWindowState::STATE_UNDEFINED;
+    createTimestamp_ = std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::system_clock::now().time_since_epoch()).count();
+    if (pipOption_ != nullptr) {
+        pipOption_->SetCreateTimestamp(createTimestamp_);
+    }
 }
 
 PictureInPictureControllerBase::~PictureInPictureControllerBase()
 {
+    if (pipOption_) {
+        pipOption_->ClearNapiRefs(env_);
+    }
     TLOGI(WmsLogTag::WMS_PIP, "Destruction");
 }
 
@@ -65,28 +74,6 @@ void PictureInPictureControllerBase::NotifyOpretationError(WMError errCode, Star
     }
     SingletonContainer::Get<PiPReporter>().ReportPiPStartWindow(static_cast<int32_t>(startType),
         pipOption_->GetPipTemplate(), PipConst::FAILED, "window show failed");
-}
-
-napi_value PictureInPictureControllerBase::CallJsFunction(napi_env env, napi_value method,
-    napi_value const * argv, size_t argc)
-{
-    TLOGD(WmsLogTag::WMS_PIP, "called.");
-    if (env == nullptr || method == nullptr) {
-        TLOGE(WmsLogTag::WMS_PIP, "env nullptr or method is nullptr");
-        return nullptr;
-    }
-    napi_handle_scope scope = nullptr;
-    napi_open_handle_scope(env, &scope);
-    if (scope == nullptr) {
-        return nullptr;
-    }
-    napi_value result = nullptr;
-    napi_value callResult = nullptr;
-    napi_get_undefined(env, &result);
-    napi_get_undefined(env, &callResult);
-    napi_call_function(env, result, method, argc, argv, &callResult);
-    napi_close_handle_scope(env, scope);
-    return callResult;
 }
 
 void PictureInPictureControllerBase::SetControllerId(uint32_t controllerId)
@@ -112,7 +99,6 @@ WMError PictureInPictureControllerBase::ShowPictureInPictureWindow(StartPipType 
             pipOption_->GetPipTemplate(), PipConst::FAILED, "window is nullptr");
         return WMError::WM_ERROR_PIP_STATE_ABNORMALLY;
     }
-    NotifyStateChangeInner(env_, PiPState::ABOUT_TO_START);
     for (auto& listener : pipLifeCycleListeners_) {
         if (listener == nullptr) {
             TLOGE(WmsLogTag::WMS_PIP, "one lifecycle listener is nullptr");
@@ -140,11 +126,15 @@ WMError PictureInPictureControllerBase::ShowPictureInPictureWindow(StartPipType 
     } else {
         window_->UpdatePiPRect(windowRect_, reason);
     }
-    PictureInPictureManager::SetActiveController(this);
     SingletonContainer::Get<PiPReporter>().ReportPiPStartWindow(static_cast<int32_t>(startType),
         pipOption_->GetPipTemplate(), PipConst::PIP_SUCCESS, "show pip success");
     isStoppedFromClient_ = false;
     return WMError::WM_OK;
+}
+
+std::string PictureInPictureControllerBase::GetPipWindowName() const
+{
+    return std::string(PIP_WINDOW_NAME) + "_" + std::to_string(createTimestamp_);
 }
 
 WMError PictureInPictureControllerBase::StartPictureInPictureInner(StartPipType startType)
@@ -218,7 +208,6 @@ WMError PictureInPictureControllerBase::StopPictureInPicture(bool destroyWindow,
         return WMError::WM_ERROR_PIP_STATE_ABNORMALLY;
     }
     curState_ = PiPWindowState::STATE_STOPPING;
-    NotifyStateChangeInner(env_, PiPState::ABOUT_TO_STOP);
     for (auto& listener : pipLifeCycleListeners_) {
         if (listener == nullptr) {
             TLOGE(WmsLogTag::WMS_PIP, "one lifecycle listener is nullptr");
@@ -230,7 +219,6 @@ WMError PictureInPictureControllerBase::StopPictureInPicture(bool destroyWindow,
     if (!destroyWindow) {
         ResetExtController();
         curState_ = PiPWindowState::STATE_STOPPED;
-        NotifyStateChangeInner(env_, PiPState::STOPPED);
         for (auto& listener : pipLifeCycleListeners_) {
             if (listener == nullptr) {
             TLOGE(WmsLogTag::WMS_PIP, "one lifecycle listener is nullptr");
@@ -239,7 +227,6 @@ WMError PictureInPictureControllerBase::StopPictureInPicture(bool destroyWindow,
             listener->OnPictureInPictureStop(GetStateChangeReason());
             listener->OnPictureInPictureStop(controllerId_);
         }
-        PictureInPictureManager::RemoveActiveController(weakRef_);
         PictureInPictureManager::RemovePipControllerInfo(window_->GetWindowId());
         return WMError::WM_OK;
     }
@@ -316,8 +303,6 @@ WMError PictureInPictureControllerBase::DestroyPictureInPictureWindow()
     mainWindowLifeCycleListener_ = nullptr;
     PictureInPictureManager::RemovePipControllerInfo(window_->GetWindowId());
     window_ = nullptr;
-    NotifyStateChangeInner(env_, PiPState::STOPPED);
-    PictureInPictureManager::RemoveActiveController(this);
     return WMError::WM_OK;
 }
 
@@ -339,6 +324,11 @@ void PictureInPictureControllerBase::SetPipWindow(sptr<Window> window)
 PiPWindowState PictureInPictureControllerBase::GetControllerState() const
 {
     return curState_;
+}
+
+uint32_t PictureInPictureControllerBase::GetPipTemplate() const
+{
+    return pipOption_ != nullptr ? pipOption_->GetPipTemplate() : 0;
 }
 
 void PictureInPictureControllerBase::UpdatePiPControlStatus(PiPControlType controlType, PiPControlStatus status)
@@ -408,7 +398,6 @@ void PictureInPictureControllerBase::PreRestorePictureInPicture()
 {
     TLOGI(WmsLogTag::WMS_PIP, "called");
     curState_ = PiPWindowState::STATE_RESTORING;
-    NotifyStateChangeInner(env_, PiPState::ABOUT_TO_RESTORE);
     SetStateChangeReason(PiPStateChangeReason::PANEL_ACTION_RESTORE);
     for (auto& listener : pipLifeCycleListeners_) {
         if (listener == nullptr) {
@@ -469,13 +458,18 @@ PiPStateChangeReason PictureInPictureControllerBase::GetStateChangeReason() cons
     return stateChangeReason_;
 }
 
+int64_t PictureInPictureControllerBase::GetCreateTimestamp() const
+{
+    return createTimestamp_;
+}
+
 void PictureInPictureControllerBase::ActiveStatusChange(bool status)
 {
     TLOGI(WmsLogTag::WMS_PIP, "notify active status: %{public}u", status);
     curActiveStatus_ = status;
     for (auto& listener : PiPActiveStatusObserver_) {
         if (listener == nullptr) {
-            TLOGE(WmsLogTag::WMS_PIP, "active status listener is nullptr");
+            TLOGE(WmsLogTag::WMS_PIP, "screen active listener is nullptr");
             continue;
         }
         listener->OnActiveStatusChange(status);
@@ -484,7 +478,6 @@ void PictureInPictureControllerBase::ActiveStatusChange(bool status)
 
 void PictureInPictureControllerBase::OnPictureInPictureStart()
 {
-    NotifyStateChangeInner(env_, PiPState::STARTED);
     for (auto& listener : pipLifeCycleListeners_) {
         if (listener == nullptr) {
             TLOGE(WmsLogTag::WMS_PIP, "one lifecycle listener is nullptr");
@@ -515,6 +508,11 @@ WMError PictureInPictureControllerBase::RegisterPiPWindowSize(const sptr<IPiPWin
     return RegisterListener(pipWindowSizeListeners_, listener);
 }
 
+WMError PictureInPictureControllerBase::RegisterPiPTypeNodeChange(const sptr<IPiPTypeNodeObserver>& listener)
+{
+    return RegisterListener(pipTypeNodeObserver_, listener);
+}
+
 WMError PictureInPictureControllerBase::RegisterPiPStart(const sptr<IPiPStartObserver>& listener)
 {
     return RegisterListener(pipStartListeners_, listener);
@@ -543,6 +541,11 @@ WMError PictureInPictureControllerBase::UnregisterPiPControlObserver(const sptr<
 WMError PictureInPictureControllerBase::UnregisterPiPWindowSize(const sptr<IPiPWindowSize>& listener)
 {
     return UnregisterListener(pipWindowSizeListeners_, listener);
+}
+
+WMError PictureInPictureControllerBase::UnRegisterPiPTypeNodeChange(const sptr<IPiPTypeNodeObserver>& listener)
+{
+    return UnregisterListener(pipTypeNodeObserver_, listener);
 }
 
 WMError PictureInPictureControllerBase::UnregisterPiPStart(const sptr<IPiPStartObserver>& listener)
