@@ -471,6 +471,7 @@ void DualDisplayFoldPolicy::ChangeScreenDisplayModeToCoordination()
 #ifdef TP_FEATURE_ENABLE
     RSInterfaces::GetInstance().SetTpFeatureConfig(TP_TYPE, MAIN_TP.c_str());
 #endif
+    ScreenSessionManager::GetInstance().SetCoordinationFlag(true);
     // on main screen
     auto taskScreenOnMain = [=] {
         TLOGNI(WmsLogTag::DMS, "ChangeScreenDisplayMode: on main screenId");
@@ -486,6 +487,7 @@ void DualDisplayFoldPolicy::ChangeScreenDisplayModeToCoordination()
     };
     if (screenPowerTaskScheduler_ == nullptr) {
         TLOGE(WmsLogTag::DMS, "screenPowerTaskScheduler_ is nullpter");
+        ScreenSessionManager::GetInstance().SetCoordinationFlag(false);
         return;
     }
     screenPowerTaskScheduler_->PostAsyncTask(taskScreenOnMain, "taskScreenOnMain");
@@ -555,6 +557,7 @@ void DualDisplayFoldPolicy::ExitCoordination()
     ScreenSessionManager::GetInstance().SetScreenPowerForFold(SCREEN_ID_SUB,
         ScreenPowerStatus::POWER_STATUS_OFF);
     AddOrRemoveDisplayNodeToTree(SCREEN_ID_SUB, REMOVE_DISPLAY_NODE);
+    ScreenSessionManager::GetInstance().SetCoordinationFlag(false);
     FoldDisplayMode displayMode = GetModeMatchStatus();
     currentDisplayMode_ = displayMode;
     lastDisplayMode_ = displayMode;
