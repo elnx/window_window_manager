@@ -5154,6 +5154,65 @@ HWTEST_F(ScreenSessionTest, ProcPropertyChange, TestSize.Level1)
     session->ProcPropertyChange(screenProperty, eventPara);
     EXPECT_EQ(screenProperty.GetPropertyChangeReason(), eventPara.GetPropertyChangeReason());
 }
+
+/**
+ * @tc.name  : ASplitBySemicolon01
+ * @tc.desc  : ASplitBySemicolon01
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, ASplitBySemicolon01, TestSize.Level0)
+{
+    ScreenSession screenSession;
+    std::string str = "";
+    std::vector<std::string> result = screenSession.SplitBySemicolon(str);
+    EXPECT_TRUE(result.empty());
+}
+
+/**
+ * @tc.name  : ASplitBySemicolon02
+ * @tc.desc  : ASplitBySemicolon02
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, ASplitBySemicolon02, TestSize.Level0)
+{
+    ScreenSession screenSession;
+    std::string str = "test";
+    std::vector<std::string> result = screenSession.SplitBySemicolon(str);
+    EXPECT_EQ(result.size(), 1);
+    EXPECT_EQ(result[0], "test");
+}
+
+/**
+ * @tc.name  : ASplitBySemicolon03
+ * @tc.desc  : ASplitBySemicolon03
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, ASplitBySemicolon03, TestSize.Level0)
+{
+    ScreenSession screenSession;
+    std::string str = "test1;test2;test3";
+    std::vector<std::string> result = screenSession.SplitBySemicolon(str);
+    EXPECT_EQ(result.size(), 3);
+    EXPECT_EQ(result[0], "test1");
+    EXPECT_EQ(result[1], "test2");
+    EXPECT_EQ(result[2], "test3");
+}
+
+/**
+ * @tc.name  : ASplitBySemicolon04
+ * @tc.desc  : ASplitBySemicolon04
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, ASplitBySemicolon04, TestSize.Level0)
+{
+    ScreenSession screenSession;
+    std::string str = "test1;test2 ; test3 ";
+    std::vector<std::string> result = screenSession.SplitBySemicolon(str);
+    EXPECT_EQ(result.size(), 3);
+    EXPECT_EQ(result[0], "test1");
+    EXPECT_EQ(result[1], "test2 ");
+    EXPECT_EQ(result[2], " test3 ");
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS

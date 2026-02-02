@@ -3506,4 +3506,15 @@ void ScreenSession::ClearPropertyChangeReasonAndEvent()
     property_.SetPropertyChangeReason(ScreenPropertyChangeReason::UNDEFINED);
     property_.SetSuperFoldStatusChangeEvent(SuperFoldStatusChangeEvents::UNDEFINED);
 }
+
+std::vector<std::string> ScreenSession::SplitBySemicolon(const std::string& str)
+{
+    std::vector<std::string> result;
+    std::stringstream ss(str);
+    std::string item;
+    while (std::getline(ss, item, ';')) {
+        result.push_back(item);
+    }
+    return result;
+}
 } // namespace OHOS::Rosen
