@@ -5093,20 +5093,12 @@ WMError WindowSessionImpl::SetTitleButtonVisible(bool isMaximizeVisible, bool is
         TLOGE(WmsLogTag::WMS_DECOR, "The is PcAppInPad, not supported");
         return WMError::WM_OK;
     }
+    if (property_->GetPcAppInpadCompatibleMode() && !IsDecorEnable()) {
+        TLOGE(WmsLogTag::WMS_DECOR, "The is PcAppInPad, not supported");
+        return WMError::WM_OK;
+    }
     if (!IsPcOrFreeMultiWindowCapabilityEnabled()) {
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
-    }
-    if (GetTargetAPIVersion() < static_cast<uint32_t>(API_VERSION_23)) {
-        if (property_->GetPcAppInpadCompatibleMode() && !IsDecorEnable()) {
-            TLOGE(WmsLogTag::WMS_DECOR, "The is PcAppInPad, not supported");
-            return WMError::WM_OK;
-        }
-        if (!IsPcOrFreeMultiWindowCapabilityEnabled()) {
-            return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
-        }
-        if (!IsDecorEnable()) {
-            return WMError::WM_ERROR_INVALID_WINDOW;
-        }
     }
     if (GetUIContentSharedPtr() == nullptr) {
         return WMError::WM_ERROR_INVALID_WINDOW;
