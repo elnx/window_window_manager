@@ -114,6 +114,7 @@ public:
     void RegisterScreenChangeListener(IScreenChangeListener* screenChangeListener);
     void UnregisterScreenChangeListener(IScreenChangeListener* screenChangeListener);
     void UpdateScbScreenPropertyToServer(const ScreenProperty& screenProperty);
+    std::vector<std::string> SplitBySemicolon(const std::string& str);
 
     sptr<DisplayInfo> ConvertToDisplayInfo();
     sptr<DisplayInfo> ConvertToRealDisplayInfo();
