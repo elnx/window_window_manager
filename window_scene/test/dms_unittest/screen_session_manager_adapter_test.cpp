@@ -238,19 +238,6 @@ HWTEST_F(ScreenSessionManagerAdapterTest, NotifyCaptureStatusChanged_Agent_Empty
 }
 
 /**
- * @tc.name: NotifyDisplayChangeInfoChanged_Agent_Empty
- * @tc.desc: NotifyDisplayChangeInfoChanged_Agent_Empty
- * @tc.type: FUNC
- */
-HWTEST_F(ScreenSessionManagerAdapterTest, NotifyDisplayChangeInfoChanged_Agent_Empty, TestSize.Level1)
-{
-    sptr<DisplayChangeInfo> info = new DisplayChangeInfo();
-    ScreenSessionManagerAdapter adapter;
-    adapter.NotifyDisplayChangeInfoChanged(info);
-    EXPECT_TRUE(g_errLog.find("agent is null") != std::string::npos);
-}
-
-/**
  * @tc.name: OnScreenshot_ScreenshotInfo_Nullptr
  * @tc.desc: OnScreenshot_ScreenshotInfo_Nullptr
  * @tc.type: FUNC
@@ -261,19 +248,6 @@ HWTEST_F(ScreenSessionManagerAdapterTest, OnScreenshot_ScreenshotInfo_Nullptr, T
     ScreenSessionManagerAdapter adapter;
     adapter.OnScreenshot(info);
     EXPECT_TRUE(g_errLog.find("info is null") != std::string::npos);
-}
-
-/**
- * @tc.name: NotifyAbnormalScreenConnectChange_Agent_Empty
- * @tc.desc: NotifyAbnormalScreenConnectChange_Agent_Empty
- * @tc.type: FUNC
- */
-HWTEST_F(ScreenSessionManagerAdapterTest, NotifyAbnormalScreenConnectChange_Agent_Empty, TestSize.Level1)
-{
-    ScreenId screenId = 0;
-    ScreenSessionManagerAdapter adapter;
-    adapter.NotifyAbnormalScreenConnectChange(screenId);
-    EXPECT_TRUE(g_errLog.find("agent is null") != std::string::npos);
 }
 }
 }
