@@ -2661,13 +2661,12 @@ ani_object AniWindow::OnGetDecorButtonStyle(ani_env* env)
         return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
     }
     if (windowToken_->IsPadAndNotFreeMultiWindowCompatibleMode()) {
-        TLOGE(WmsLogTag::WMS_DECOR, "This is PcAppInPad, not support");
-        return;
+        TLOGE(WmsLogTag::WMS_DECOR, "[ANI]This is PcAppInPad, not support");
+        return AniWindowUtils::CreateAniUndefined(env);
     }
     if (!windowToken_->IsPcOrPadFreeMultiWindowMode()) {
         TLOGE(WmsLogTag::WMS_DECOR, "[ANI] device not support");
-        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT);
-        return;
+        return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT);
     }
     DecorButtonStyle decorButtonStyle;
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(window->GetDecorButtonStyle(decorButtonStyle));
@@ -2796,7 +2795,7 @@ void AniWindow::SetDecorButtonStyle(ani_env* env, ani_object decorStyle)
         return;
     }
     if (windowToken_->IsPadAndNotFreeMultiWindowCompatibleMode()) {
-        TLOGE(WmsLogTag::WMS_DECOR, "This is PcAppInPad, not support");
+        TLOGE(WmsLogTag::WMS_DECOR, "[ANI]This is PcAppInPad, not support");
         return;
     }
     if (!windowToken_->IsPcOrPadFreeMultiWindowMode()) {
