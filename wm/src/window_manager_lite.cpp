@@ -1110,7 +1110,6 @@ WMError WindowManagerLite::RegisterWMSConnectionChangedListener(const sptr<IWMSC
     return ret;
 }
 
-
 WMError WindowManagerLite::UnregisterWMSConnectionChangedListener()
 {
     WindowAdapterLite::GetInstance(userId_).UnregisterWMSConnectionChangedListener();
@@ -1121,6 +1120,7 @@ WMError WindowManagerLite::UnregisterWMSConnectionChangedListener()
     TLOGI(WmsLogTag::WMS_MULTI_USER, "Unregister success");
     return WMError::WM_OK;
 }
+
 void WindowManagerLite::OnWMSConnectionChanged(int32_t userId, int32_t screenId, bool isConnected) const
 {
     if (isConnected) {
@@ -1312,6 +1312,7 @@ WMError WindowManagerLite::UnregisterCallingWindowDisplayChangedListener(
     }
     return ret;
 }
+
 
 WindowStyleType WindowManagerLite::GetWindowStyleType()
 {
