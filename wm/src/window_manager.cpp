@@ -78,7 +78,6 @@ public:
     static inline SingletonDelegator<WindowManager> delegator_;
 
     std::shared_mutex listenerMutex_;
-    sptr<IWMSConnectionChangedListener> wmsConnectionChangedListener_;
     std::vector<sptr<IFocusChangedListener>> focusChangedListeners_;
     sptr<WindowManagerAgent> focusChangedListenerAgent_;
     std::vector<sptr<IWindowModeChangedListener>> windowModeListeners_;
@@ -121,6 +120,10 @@ public:
     sptr<IWindowLifeCycleListener> windowLifeCycleListener_;
     std::vector<sptr<IWindowSupportRotationListener>> windowSupportRotationListeners_;
     sptr<WindowManagerAgent> windowSupportRotationListenerAgent_;
+
+    // WMS connection listener
+    sptr<IWMSConnectionChangedListener> wmsConnectionChangedListener_;
+    std::mutex wmsConnectionChangedMutex_;
 };
 
 void WindowManager::Impl::NotifyWMSConnected(int32_t userId, int32_t screenId)
