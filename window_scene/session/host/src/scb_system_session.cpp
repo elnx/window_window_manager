@@ -258,6 +258,7 @@ void SCBSystemSession::SetIsUseControlSession(bool isUseControlSession)
 void SCBSystemSession::NotifyWindowSceneDetach()
 {
     TLOGI(WmsLogTag::WMS_LIFE, "id: %{public}d release surfaceNode", GetPersistentId());
+    std::lock_guard<std::mutex> lock(surfaceNodeMutex_);
     surfaceNode_ = nullptr;
     shadowSurfaceNode_ = nullptr;
 }
