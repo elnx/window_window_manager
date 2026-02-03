@@ -1799,12 +1799,21 @@ void ScreenSessionManagerStub::ProcGetDisplaySnapshotWithOption(MessageParcel& d
         TLOGE(WmsLogTag::DMS, "Read rect failed");
         return;
     }
+    // Read samplingMode_ with fallback to DEFAULT for backward compatibility
     int32_t samplingModeInt = 0;
     if (!data.ReadInt32(samplingModeInt)) {
-        TLOGE(WmsLogTag::DMS, "Read samplingMode failed");
-        return;
+        TLOGW(WmsLogTag::DMS, "Read samplingMode failed, using DEFAULT");
+        option.samplingMode_ = ImageSamplingMode::DEFAULT;
+    } else {
+        // Validate enum range: DEFAULT(0) to CATMULL_ROM(5)
+        if (samplingModeInt < static_cast<int32_t>(ImageSamplingMode::DEFAULT) ||
+            samplingModeInt > static_cast<int32_t>(ImageSamplingMode::CATMULL_ROM)) {
+            TLOGW(WmsLogTag::DMS, "Invalid samplingMode value: %{public}d, using DEFAULT", samplingModeInt);
+            option.samplingMode_ = ImageSamplingMode::DEFAULT;
+        } else {
+            option.samplingMode_ = static_cast<ImageSamplingMode>(samplingModeInt);
+        }
     }
-    option.samplingMode_ = static_cast<ImageSamplingMode>(samplingModeInt);
     DmErrorCode errCode = DmErrorCode::DM_OK;
     std::shared_ptr<Media::PixelMap> capture = GetDisplaySnapshotWithOption(option, &errCode);
     reply.WriteParcelable(capture == nullptr ? nullptr : capture.get());

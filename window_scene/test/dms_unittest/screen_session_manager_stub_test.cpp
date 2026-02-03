@@ -3809,14 +3809,13 @@ HWTEST_F(ScreenSessionManagerStubTest, ProcGetDisplaySnapshotWithOptionSamplingM
     data.WriteInt32(200);  // rect.posY_
     data.WriteUint32(200);  // rect.width_
     data.WriteUint32(200);  // rect.height_
-    // CRITICAL: Write samplingMode_ - this is what the proxy SHOULD do but currently DOESN'T
+    // Write samplingMode_ - proxy now writes this field
     data.WriteInt32(static_cast<int32_t>(ImageSamplingMode::NEAREST));  // samplingMode_
 
     uint32_t code = static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_GET_DISPLAY_SNAPSHOT_WITH_OPTION);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
 
     // The stub should successfully read all fields including samplingMode_
-    // Currently this will fail because stub doesn't read samplingMode_
     EXPECT_EQ(res, ERR_NONE);
 }
 }
