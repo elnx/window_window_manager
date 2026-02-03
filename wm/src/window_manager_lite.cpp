@@ -1091,6 +1091,7 @@ WMError WindowManagerLite::RegisterWMSConnectionChangedListener(const sptr<IWMSC
             TLOGI(WmsLogTag::WMS_MULTI_USER, "Listener already registered, skipping");
             return WMError::WM_OK;
         }
+        pImpl_->wmsConnectionChangedListener_ = listener;
     }
     auto ret = WindowAdapterLite::GetInstance(userId_).RegisterWMSConnectionChangedListener(
         [weakThis = wptr(this)](int32_t userId, int32_t screenId, bool isConnected) {
@@ -1102,11 +1103,10 @@ WMError WindowManagerLite::RegisterWMSConnectionChangedListener(const sptr<IWMSC
             wml->OnWMSConnectionChanged(userId, screenId, isConnected);
         });
     if (ret != WMError::WM_OK) {
-        TLOGE(WmsLogTag::WMS_MULTI_USER, "Register failed: error = %{public}d", static_cast<int32_t>(ret));
-        return ret;
+        TLOGE(WmsLogTag::WMS_MULTI_USER, "Register callback failed");
+        std::lock_guard<std::mutex> lock(pImpl_->wmsConnectionChangedMutex_);
+        pImpl_->wmsConnectionChangedListener_ = nullptr;
     }
-    std::lock_guard<std::mutex> lock(pImpl_->wmsConnectionChangedMutex_);
-    pImpl_->wmsConnectionChangedListener_ = listener;
     return ret;
 }
 
@@ -1312,7 +1312,6 @@ WMError WindowManagerLite::UnregisterCallingWindowDisplayChangedListener(
     }
     return ret;
 }
-
 
 WindowStyleType WindowManagerLite::GetWindowStyleType()
 {

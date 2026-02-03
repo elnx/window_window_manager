@@ -649,6 +649,7 @@ void WindowManager::ActiveFaultAgentReregister(const WindowManagerAgentType type
 
 WMError WindowManager::RegisterWMSConnectionChangedListener(const sptr<IWMSConnectionChangedListener>& listener)
 {
+    TLOGD(WmsLogTag::WMS_MULTI_USER, "enter");
     int32_t clientUserId = GetUserIdByUid(getuid());
     // only system applications or services with a userId of 0 are allowed to communicate
     // with multiple WMS-Servers and are permitted to listen for WMS connection status.
@@ -660,13 +661,13 @@ WMError WindowManager::RegisterWMSConnectionChangedListener(const sptr<IWMSConne
         TLOGE(WmsLogTag::WMS_MULTI_USER, "Register failed: listener is null");
         return WMError::WM_ERROR_NULLPTR;
     }
-    TLOGD(WmsLogTag::WMS_MULTI_USER, "Start registration");
     {
         std::lock_guard<std::mutex> lock(pImpl_->wmsConnectionChangedMutex_);
         if (pImpl_->wmsConnectionChangedListener_) {
             TLOGI(WmsLogTag::WMS_MULTI_USER, "Listener already registered, skipping");
             return WMError::WM_OK;
         }
+        pImpl_->wmsConnectionChangedListener_ = listener;
     }
     auto ret = WindowAdapter::GetInstance(userId_).RegisterWMSConnectionChangedListener(
         [weakThis = wptr(this)](int32_t userId, int32_t screenId, bool isConnected) {
@@ -678,11 +679,10 @@ WMError WindowManager::RegisterWMSConnectionChangedListener(const sptr<IWMSConne
             windowManager->OnWMSConnectionChanged(userId, screenId, isConnected);
         });
     if (ret != WMError::WM_OK) {
-        TLOGE(WmsLogTag::WMS_MULTI_USER, "Register failed: error = %{public}d", static_cast<int32_t>(ret));
-        return ret;
+        TLOGE(WmsLogTag::WMS_MULTI_USER, "Register callback failed");
+        std::lock_guard<std::mutex> lock(pImpl_->wmsConnectionChangedMutex_);
+        pImpl_->wmsConnectionChangedListener_ = nullptr;
     }
-    std::lock_guard<std::mutex> lock(pImpl_->wmsConnectionChangedMutex_);
-    pImpl_->wmsConnectionChangedListener_ = listener;
     return ret;
 }
 
