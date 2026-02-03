@@ -5544,9 +5544,25 @@ void WindowSessionImpl::NotifyUIContentDestroy()
 
 void WindowSessionImpl::NotifyBeforeDestroy(const std::string windowName)
 {
-    if (!isAttachedOnFrameNode_ || (!WindowHelper::IsSubWindow(GetType()) || property_->GetIsUIExtFirstSubWindow())) {
-        NotifyUIContentDestroy();
+    auto task = [this] {
+        if (auto uiContent = GetUIContentSharedPtr()) {
+            uiContent->Destroy();
+        }
+        {
+            std::unique_lock<std::shared_mutex> lock(uiContentMutex_);
+            if (uiContent_ != nullptr) {
+                uiContent_ = nullptr;
+                TLOGND(WmsLogTag::WMS_LIFE, "NotifyBeforeDestroy: uiContent destroy success, persistentId:%{public}d",
+                    GetPersistentId());
+            }
+        }
     }
+    if (handler_) {
+        handler_->PostSyncTask(task, "wms:NotifyBeforeDestroy");
+    } else {
+        task();
+    }
+    TLOGI(WmsLogTag::WMS_LIFE, "Release uicontent successfully, id: %{public}d.", GetPersistentId());
     if (notifyNativeFunc_) {
         notifyNativeFunc_(windowName);
     }
