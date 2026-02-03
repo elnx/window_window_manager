@@ -5542,7 +5542,7 @@ void WindowSessionImpl::NotifyUIContentDestroy()
     TLOGI(WmsLogTag::WMS_LIFE, "Release uicontent successfully, id: %{public}d.", GetPersistentId());
 }
 
-void WindowSessionImpl::NotifyBeforeDestroy(const std::string& windowName)
+void WindowSessionImpl::NotifyBeforeDestroy(const std::string windowName)
 {
     if (!isAttachedOnFrameNode_ || (!WindowHelper::IsSubWindow(GetType()) || property_->GetIsUIExtFirstSubWindow())) {
         NotifyUIContentDestroy();
