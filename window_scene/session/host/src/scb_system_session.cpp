@@ -254,4 +254,11 @@ void SCBSystemSession::SetIsUseControlSession(bool isUseControlSession)
 {
     isUseControlSession_ = isUseControlSession;
 }
+
+void SCBSystemSession::NotifyWindowSceneDetach()
+{
+    TLOGI(WmsLogTag::WMS_LIFE, "id: %{public}d release surfaceNode", GetPersistentId());
+    surfaceNode_ = nullptr;
+    shadowSurfaceNode_ = nullptr;
+}
 } // namespace OHOS::Rosen
