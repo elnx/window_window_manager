@@ -58,6 +58,9 @@ namespace {
 constexpr const char* MOVE_RESAMPLE_ENABLE_PARAM_KEY = "persist.windowlayout.moveresample.enable";
 constexpr const char* MOVE_RESAMPLE_MIN_FPS_PARAM_KEY = "persist.windowlayout.moveresample.minfps";
 constexpr const char* MOVE_RESAMPLE_MAX_FPS_PARAM_KEY = "persist.windowlayout.moveresample.maxfps";
+
+// The system parameter key for moving event throttle interval configuration.
+constexpr const char* MOVING_EVENT_THROTTLE_INTERVAL_PARAM_KEY = "persist.windowlayout.movingevent.throttleinterval";
 }
 
 const std::map<DragType, uint32_t> STYLEID_MAP = {
@@ -174,6 +177,9 @@ MoveDragController::MoveDragController(wptr<SceneSession> sceneSession) : sceneS
 
     // Move Resampling System Config
     std::tie(enableMoveResample_, resampleMinFps_, resampleMaxFps_) = MoveDragController::GetMoveResampleSystemConfig();
+
+    // Moving Event Throttle System Config
+    movingEventThrottleIntervalUs_ = MoveDragController::GetMovingEventThrottleIntervalUs();
 }
 
 void MoveDragController::OnConnect(ScreenId id)
@@ -487,12 +493,34 @@ void MoveDragController::ProcessMoveRectUpdate(const std::shared_ptr<MMI::Pointe
     OnMoveDragCallback(reason, mode);
 }
 
+bool MoveDragController::ShouldThrottleMovingEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
+{
+    if (movingEventThrottleIntervalUs_ <= 0) {
+        return false;
+    }
+
+    const int64_t curActionTimeUs = pointerEvent->GetActionTime();
+    const int64_t eventIntervalUs = curActionTimeUs - lastMovingEventActionTimeUs_;
+    if (eventIntervalUs < movingEventThrottleIntervalUs_) {
+        TLOGD(WmsLogTag::WMS_LAYOUT, "Throttle moving event, intervalUs: %{public}" PRId64, eventIntervalUs);
+        return true;
+    }
+    lastMovingEventActionTimeUs_ = curActionTimeUs;
+    return false;
+}
+
 bool MoveDragController::HandleMoving(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
 {
     if (moveDragIsInterrupted_) {
         MoveDragInterrupted();
         return true;
     }
+
+    // Throttle moving events based on time interval
+    if (ShouldThrottleMovingEvent(pointerEvent)) {
+        return true;
+    }
+
     uint32_t oldWindowDragHotAreaType = windowDragHotAreaType_;
     moveDragEndDisplayId_ = static_cast<DisplayId>(pointerEvent->GetTargetDisplayId());
     UpdateHotAreaType(pointerEvent);

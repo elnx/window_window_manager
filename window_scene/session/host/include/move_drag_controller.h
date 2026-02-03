@@ -814,6 +814,27 @@ private:
      * than or equal to this value. std::nullopt means no maximum FPS limit.
      */
     std::optional<uint32_t> resampleMaxFps_ = std::nullopt;
+
+    /**
+     * @brief Throttle interval for pointer events in the moving phase (us).
+     *
+     * Defines the minimum time interval between consecutive handling of pointer
+     * events during the moving phase of a drag operation. This is necessary when
+     * the input device reports events at a very high frequency (e.g., gaming
+     * mice at 1000 Hz), to prevent excessively frequent window position updates,
+     * reduce system load, and maintain smooth dragging behavior.
+     */
+    int64_t movingEventThrottleIntervalUs_ = 0;
+
+    /**
+     * @brief Timestamp of the last processed pointer event in the moving phase (us).
+     *
+     * Records the action time of the most recently handled pointer event during
+     * the moving phase of a drag operation. This is used in combination with
+     * `movingEventThrottleIntervalMs_` to determine whether a new event should
+     * be processed or skipped for throttling purposes.
+     */
+    int64_t lastMovingEventActionTimeUs_ = 0;
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_MOVE_DRAG_CONTROLLER_H
