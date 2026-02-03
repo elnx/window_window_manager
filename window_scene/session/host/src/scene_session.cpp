@@ -6264,7 +6264,7 @@ WSError SceneSession::PendingSessionActivation(const sptr<AAFwk::SessionInfo> ab
             return WSError::WS_ERROR_INVALID_OPERATION;
         }
         session->sessionInfo_.startMethod = StartMethod::START_CALL;
-        session->sessionInfo_.reuseDelegatorWindow = abilityInfo->reuseDelegatorWindow;
+        session->sessionInfo_.reuseDelegatorWindow = abilitySessionInfo->reuseDelegatorWindow;
         TLOGNI(WmsLogTag::WMS_LIFE, "%{public}s set reuseDelegatorWindow %{public}d", where,
             session->sessionInfo_.reuseDelegatorWindow);
         SessionInfo info = MakeSessionInfoDuringPendingActivation(abilitySessionInfo, session, isFoundationCall);
@@ -10494,10 +10494,10 @@ WSError SceneSession::RecoverWindowEffect(bool recoverCorner, bool recoverShadow
     return WSError::WS_OK;
 }
 
-void SceneSession::RegisterIsAppBoundSystemTrayCallback(
+void SceneSession::RegisterIsSessionBoundedSystemTrayCallback(
     const std::function<bool(int32_t callingPid, uint32_t callingToken, const std::string &instanceKey)>& callback)
 {
-    isAppBoundSystemTrayCallback_ = callback;
+    isSessionBoundedSystemTrayCallback_ = callback;
 }
 /*
  * Window Event end
