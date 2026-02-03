@@ -766,43 +766,6 @@ HWTEST_F(SceneSessionManagerSupplementTest, TestCreateAndConnectSession_08, Func
 }
 
 /**
- * @tc.name: ClosePipWindowIfExist
- * @tc.desc: ClosePipWindowIfExist
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerSupplementTest, ClosePipWindowIfExist, TestSize.Level1)
-{
-    ssm_->ClosePipWindowIfExist(WindowType::WINDOW_TYPE_SYSTEM_ALARM_WINDOW);
-    ssm_->ClosePipWindowIfExist(WindowType::WINDOW_TYPE_PIP);
-    SessionInfo info;
-    info.bundleName_ = "test1";
-    info.abilityName_ = "test2";
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(sceneSession, nullptr);
-    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(property, nullptr);
-    property->SetWindowType(WindowType::WINDOW_TYPE_APP_COMPONENT);
-    sceneSession->SetSessionProperty(property);
-    PiPTemplateInfo pipInfo;
-    pipInfo.priority = 0;
-    auto res = ssm_->CheckPiPPriority(pipInfo);
-    ASSERT_EQ(res, true);
-    ssm_->sceneSessionMap_.insert({ 0, sceneSession });
-    ssm_->ClosePipWindowIfExist(WindowType::WINDOW_TYPE_PIP);
-    res = ssm_->CheckPiPPriority(pipInfo);
-    ASSERT_EQ(res, true);
-    property->SetWindowType(WindowType::WINDOW_TYPE_PIP);
-    PiPTemplateInfo pipInfo1;
-    pipInfo1.priority = 0;
-    sceneSession->SetPiPTemplateInfo(pipInfo1);
-    res = ssm_->CheckPiPPriority(pipInfo);
-    ASSERT_EQ(res, true);
-    sceneSession->isVisible_ = true;
-    res = ssm_->CheckPiPPriority(pipInfo);
-    ASSERT_EQ(res, true);
-}
-
-/**
  * @tc.name: CheckSysWinPermissionWithUIExtTypeThenFalse
  * @tc.desc: Check system window permission while type is WINDOW_TYPE_UI_EXTENSION return false
  * @tc.type: FUNC

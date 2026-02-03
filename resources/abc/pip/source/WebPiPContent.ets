@@ -23,6 +23,11 @@ struct WebPiPContent {
   private xComponentController: XComponentController = new XComponentController();
   xComponentId: string = 'webPipContent';
   xComponentType: XComponentType = XComponentType.SURFACE;
+  private windowId: number = 0;
+
+  aboutToAppear(): void {
+    this.windowId = this.getUIContext().getWindowId();
+  }
 
   build() {
     Stack() {
@@ -36,7 +41,7 @@ struct WebPiPContent {
     XComponent({ id: this.xComponentId, type: this.xComponentType, controller: this.xComponentController })
       .onLoad(() => {
         try {
-          pip.initWebXComponentController(this.xComponentController,
+          pip.initWebXComponentController(this.windowId, this.xComponentController,
             this.xComponentController.getXComponentSurfaceId());
           console.debug(TAG, 'WebXComponent onLoad done');
         } catch (error) {
