@@ -4876,6 +4876,10 @@ std::shared_ptr<Media::PixelMap> ScreenSessionManagerProxy::GetDisplaySnapshotWi
         TLOGE(WmsLogTag::DMS, "Write scale or rect failed");
         return nullptr;
     }
+    if (!data.WriteInt32(static_cast<int32_t>(captureOption.samplingMode_))) {
+        TLOGE(WmsLogTag::DMS, "Write samplingMode failed");
+        return nullptr;
+    }
     if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_GET_DISPLAY_SNAPSHOT_WITH_OPTION),
         data, reply, option) != ERR_NONE) {
         TLOGW(WmsLogTag::DMS, "SendRequest failed");

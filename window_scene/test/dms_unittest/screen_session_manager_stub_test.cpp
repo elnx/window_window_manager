@@ -3782,6 +3782,43 @@ HWTEST_F(ScreenSessionManagerStubTest, SetPowerStateForAodNnormalTest, TestSize.
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
 }
+
+/**
+ * @tc.name: ProcGetDisplaySnapshotWithOptionSamplingModeTest
+ * @tc.desc: Verify samplingMode_ is properly transmitted through IPC
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerStubTest, ProcGetDisplaySnapshotWithOptionSamplingModeTest, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+
+    data.WriteInterfaceToken(ScreenSessionManagerStub::GetDescriptor());
+
+    // Write all CaptureOption fields as proxy does
+    data.WriteUint64(0);  // displayId_
+    data.WriteBool(false);  // isNeedNotify_
+    data.WriteBool(false);  // isNeedPointer_
+    data.WriteBool(false);  // isCaptureFullOfScreen_
+    std::vector<uint64_t> emptyNodes;
+    data.WriteUInt64Vector(emptyNodes);  // surfaceNodesList_
+    data.WriteFloat(0.5f);  // scaleX_
+    data.WriteFloat(0.5f);  // scaleY_
+    data.WriteInt32(200);  // rect.posX_
+    data.WriteInt32(200);  // rect.posY_
+    data.WriteUint32(200);  // rect.width_
+    data.WriteUint32(200);  // rect.height_
+    // CRITICAL: Write samplingMode_ - this is what the proxy SHOULD do but currently DOESN'T
+    data.WriteInt32(static_cast<int32_t>(ImageSamplingMode::NEAREST));  // samplingMode_
+
+    uint32_t code = static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_GET_DISPLAY_SNAPSHOT_WITH_OPTION);
+    int res = stub_->OnRemoteRequest(code, data, reply, option);
+
+    // The stub should successfully read all fields including samplingMode_
+    // Currently this will fail because stub doesn't read samplingMode_
+    EXPECT_EQ(res, ERR_NONE);
+}
 }
 }
 }

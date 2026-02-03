@@ -1799,6 +1799,12 @@ void ScreenSessionManagerStub::ProcGetDisplaySnapshotWithOption(MessageParcel& d
         TLOGE(WmsLogTag::DMS, "Read rect failed");
         return;
     }
+    int32_t samplingModeInt = 0;
+    if (!data.ReadInt32(samplingModeInt)) {
+        TLOGE(WmsLogTag::DMS, "Read samplingMode failed");
+        return;
+    }
+    option.samplingMode_ = static_cast<ImageSamplingMode>(samplingModeInt);
     DmErrorCode errCode = DmErrorCode::DM_OK;
     std::shared_ptr<Media::PixelMap> capture = GetDisplaySnapshotWithOption(option, &errCode);
     reply.WriteParcelable(capture == nullptr ? nullptr : capture.get());
