@@ -38,6 +38,7 @@ std::mutex WindowManager::windowManagerMapMutex_;
 
 class WindowManager::Impl {
 public:
+    explicit Impl(std::recursive_mutex& mutex) : mutex_(mutex) {}
     void NotifyWMSConnected(int32_t userId, int32_t screenId);
     void NotifyWMSDisconnected(int32_t userId, int32_t screenId);
     void NotifyFocused(uint32_t windowId, const sptr<IRemoteObject>& abilityToken,
@@ -77,7 +78,7 @@ public:
 
     static inline SingletonDelegator<WindowManager> delegator_;
 
-    std::shared_mutex listenerMutex_;
+    std::recursive_mutex& mutex_;
     sptr<IWMSConnectionChangedListener> wmsConnectionChangedListener_;
     std::vector<sptr<IFocusChangedListener>> focusChangedListeners_;
     sptr<WindowManagerAgent> focusChangedListenerAgent_;
