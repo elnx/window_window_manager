@@ -709,7 +709,7 @@ public:
     virtual void SetSceneSessionDestructNotificationFunc(NotifySceneSessionDestructFunc&& func) {}
     virtual void SetIsUserRequestedExit(bool isUserRequestedExit) {}
     void SetGetAllAppUseControlMapFunc(GetAllAppUseControlMapFunc&& callback);
-    void CalculatedStartWindowType(SessionInfo& sessionInfo, bool hideStartWindow);
+    void CalculateStartWindowType(SessionInfo& sessionInfo, bool hideStartWindow);
     void NotifyPendingSessionActivation(SessionInfo& info);
     bool isRemoving_ = false;
 
