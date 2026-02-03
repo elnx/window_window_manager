@@ -42,7 +42,7 @@ constexpr int32_t MAX_ABILITY_SESSION_INFOS = 4;
 int ReadBasicAbilitySessionInfo(MessageParcel& data, sptr<AAFwk::SessionInfo> abilitySessionInfo)
 {
     if (abilitySessionInfo == nullptr) {
-        TLOGE(WmsLogTag: WMS_LIFE, "abilitySessionInfo is nullptr");
+        TLOGE(WmsLogTag::WMS_LIFE, "abilitySessionInfo is nullptr");
         return ERR_INVALID_DATA;
     }
     sptr<AAFwk::Want> localWant = data.ReadParcelable<AAFwk::Want>();
