@@ -897,10 +897,6 @@ int SessionStub::HandlePendingSessionActivation(MessageParcel& data, MessageParc
     if (hasStartSetting) {
         abilitySessionInfo->startSetting.reset(data.ReadParcelable<AAFwk::AbilityStartSetting>());
     }
-    if (!data.ReadString(abilitySessionInfo->instanceKey)) {
-        TLOGE(WmsLogTag::WMS_LIFE, "Read instanceKey failed.");
-        return ERR_INVALID_DATA;
-    }
     bool hasStartWindowOption = false;
     if (!data.ReadBool(hasStartWindowOption)) {
         TLOGE(WmsLogTag::WMS_STARTUP_PAGE, "Read hasStartWindowOption failed.");
@@ -909,6 +905,10 @@ int SessionStub::HandlePendingSessionActivation(MessageParcel& data, MessageParc
     if (hasStartWindowOption) {
         auto startWindowOption = data.ReadParcelable<AAFwk::StartWindowOption>();
         abilitySessionInfo->startWindowOption.reset(startWindowOption);
+    }
+    if (!data.ReadString(abilitySessionInfo->instanceKey)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read instanceKey failed.");
+        return ERR_INVALID_VALUE;
     }
     uint32_t size = data.ReadUint32();
     if (size > 0 && size <= WINDOW_SUPPORT_MODE_MAX_SIZE) {
@@ -1111,23 +1111,7 @@ int SessionStub::HandleUpdateSessionRect(MessageParcel& data, MessageParcel& rep
     }
     MoveConfiguration moveConfiguration;
     moveConfiguration.displayId = static_cast<DisplayId>(displayId);
-    RectAnimationConfig rectAnimationConfig;
-    if (reason == SizeChangeReason::MOVE_WITH_ANIMATION || reason == SizeChangeReason::RESIZE_WITH_ANIMATION) {
-        if (!data.ReadUint32(rectAnimationConfig.duration) || !data.ReadFloat(rectAnimationConfig.x1) ||
-            !data.ReadFloat(rectAnimationConfig.y1) || !data.ReadFloat(rectAnimationConfig.x2) ||
-            !data.ReadFloat(rectAnimationConfig.y2)) {
-            TLOGE(WmsLogTag::WMS_LAYOUT, "failed to read animation config");
-            return ERR_INVALID_DATA;
-        }
-        if (reason == SizeChangeReason::MOVE_WITH_ANIMATION) {
-            moveConfiguration.rectAnimationConfig = rectAnimationConfig;
-        }
-    }
-    TLOGD(WmsLogTag::WMS_LAYOUT, "rectAnimationConfig:[%{public}u, %{public}f, %{public}f, %{public}f, %{public}f]",
-        rectAnimationConfig.duration, rectAnimationConfig.x1, rectAnimationConfig.y1, rectAnimationConfig.x2,
-        rectAnimationConfig.y2);
-    WSError errCode = UpdateSessionRect(rect, reason, isGlobal, isFromMoveToGlobal, moveConfiguration,
-        rectAnimationConfig);
+    WSError errCode = UpdateSessionRect(rect, reason, isGlobal, isFromMoveToGlobal, moveConfiguration);
     reply.WriteUint32(static_cast<uint32_t>(errCode));
     return ERR_NONE;
 }
@@ -1200,9 +1184,9 @@ int SessionStub::HandleRaiseMainWindowAboveTarget(MessageParcel& data, MessagePa
     }
     WSError errCode = RaiseMainWindowAboveTarget(targetId);
     if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
-        TLOGE(WmsLogTag::WMS_HIERARCHY, "write errCode failed");
+        TLOGE(WmsLogTag::WMS_HIERARCHY, "write errCode failed.");
         return ERR_INVALID_DATA;
-    };
+    }
     return ERR_NONE;
 }
 
@@ -2391,7 +2375,7 @@ int SessionStub::HandleGetCrossAxisState(MessageParcel& data, MessageParcel& rep
     CrossAxisState state = CrossAxisState::STATE_INVALID;
     GetCrossAxisState(state);
     if (!reply.WriteUint32(static_cast<uint32_t>(state))) {
-        TLOGE(WmsLogTag::WMS_MAIN, "write errCode fail.");
+        TLOGE(WmsLogTag::WMS_LAYOUT_PC, "write errCode fail.");
         return ERR_INVALID_DATA;
     }
     return ERR_NONE;
