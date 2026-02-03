@@ -3660,7 +3660,7 @@ WSError SceneSessionManager::RequestSceneSessionActivationInner(
     if (!systemConfig_.backgroundswitch || sceneSession->GetSessionProperty()->GetIsAppSupportPhoneInPc()) {
         TLOGI(WmsLogTag::WMS_MAIN, "[id: %{public}d] Begin StartUIAbility, system: %{public}u,"
             "reuseDelegatorWindow %{public}d isShowAbility %{public}d", persistentId,
-            static_cast<uint32_t>(sceneSession->GetSessionInfo().isSystem_)
+            static_cast<uint32_t>(sceneSession->GetSessionInfo().isSystem_),
             scenesession->GetSessionInfo().reuseDelegatorWindow, isShowAbility);
         if (sceneSession->GetSessionInfo().want != nullptr) {
             sceneSession->GetSessionInfo().want->RemoveParam("targetGrantBundleName");
