@@ -345,7 +345,7 @@
             OHOS::Rosen::SceneSession::SetIsUserRequestedExit*;
             OHOS::Rosen::SceneSession::RegisterNotifyOccupiedAreaChangeCallback*;
             OHOS::Rosen::SceneSession::RegisterRecoverWindowEffectCallback*;
-            OHOS::Rosen::MoveDragController::SetMoveResampleSystemConfig*;
+            OHOS::Rosen::MoveDragController::SaveMoveResampleSystemConfig*;
             OHOS::Rosen::SessionStub::OnRemoteRequest*;
             OHOS::Rosen::Session::*;
             OHOS::Rosen::ExtensionSession::*;
