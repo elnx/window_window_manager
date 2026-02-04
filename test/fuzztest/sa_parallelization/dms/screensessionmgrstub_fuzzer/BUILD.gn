@@ -16,7 +16,7 @@ import("//build/config/features.gni")
 import("//build/test.gni")
 import("../../../../../windowmanager_aafwk.gni")
 
-module_output_path = "window_manager/window_manager"
+module_output_path = "window_manager/window_manager/concurrent"
 
 ##############################fuzztest##########################################
 ohos_fuzztest("ScreenSessionMgrStubFuzzTest") {
