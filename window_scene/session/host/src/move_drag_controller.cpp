@@ -570,7 +570,7 @@ void MoveDragController::ModifyWindowCoordinates(const std::shared_ptr<MMI::Poin
 
 /** @note @window.drag */
 void MoveDragController::ProcessWindowDragHotAreaFunc(uint32_t oldWindowDragHotAreaType,
-    DisplayId oldHotAreaDisplayId,SizeChangeReason reason)
+    DisplayId oldHotAreaDisplayId, SizeChangeReason reason)
 {
     bool isSendHotAreaMessage = oldWindowDragHotAreaType != windowDragHotAreaType_
         || oldHotAreaDisplayId != hotAreaDisplayId_;
