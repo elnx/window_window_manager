@@ -484,8 +484,9 @@ bool MoveDragController::HandleMoving(const std::shared_ptr<MMI::PointerEvent>& 
     }
     uint32_t oldWindowDragHotAreaType = windowDragHotAreaType_;
     moveDragEndDisplayId_ = static_cast<DisplayId>(pointerEvent->GetTargetDisplayId());
+    DisplayId oldHotAreaDisplayId = hotAreaDisplayId_;
     UpdateHotAreaType(pointerEvent);
-    ProcessWindowDragHotAreaFunc(oldWindowDragHotAreaType, hotAreaDisplayId_, SizeChangeReason::DRAG_MOVE);
+    ProcessWindowDragHotAreaFunc(oldWindowDragHotAreaType, oldHotAreaDisplayId, SizeChangeReason::DRAG_MOVE);
     ProcessMoveRectUpdate(pointerEvent, SizeChangeReason::DRAG_MOVE);
     return true;
 }
@@ -570,7 +571,7 @@ void MoveDragController::ModifyWindowCoordinates(const std::shared_ptr<MMI::Poin
 
 /** @note @window.drag */
 void MoveDragController::ProcessWindowDragHotAreaFunc(uint32_t oldWindowDragHotAreaType,
-    DisplayId oldHotAreaDisplayId,SizeChangeReason reason)
+    DisplayId oldHotAreaDisplayId, SizeChangeReason reason)
 {
     bool isSendHotAreaMessage = oldWindowDragHotAreaType != windowDragHotAreaType_
         || oldHotAreaDisplayId != hotAreaDisplayId_;
