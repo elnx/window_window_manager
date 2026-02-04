@@ -3942,15 +3942,16 @@ WSError Session::SetCompatibleModeProperty(const sptr<CompatibleModeProperty> co
     if (compatibleModeProperty && compatibleModeProperty->IsDragResizeDisabled()) {
         property->SetDragEnabled(false);
     }
-    PostTask(
-        [weakThis = wptr(this), where = __func__, weakProperty = wptr(compatibleModeProperty)]() {
+    PostSyncTask(
+        [weakThis = wptr(this), weakProperty = wptr(compatibleModeProperty)] {
             auto session = weakThis.promote();
             auto property = weakProperty.promote();
             if (!session || !session->sessionStage_) {
                 TLOGNE(WmsLogTag::WMS_COMPAT, "session or sessionStage is null");
-                return;
+                return WSError::WS_ERROR_INVALID_SESSION;
             }
             session->sessionStage_->NotifyCompatibleModePropertyChange(property);
+            return WSError::WS_OK;
         }, __func__);
     return WSError::WS_OK;
 }
