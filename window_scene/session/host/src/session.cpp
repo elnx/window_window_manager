@@ -3438,6 +3438,14 @@ bool Session::HasSnapshotFreeMultiWindow()
     return hasSnapshotFreeMultiWindow;
 }
 
+bool Session::HasPersistentSnapshot()
+{
+    if (!scenePersistence_) {
+        return false;
+    }
+    return scenePersistence_->IsSavingSnapshot() || scenePersistence_->HasSnapshot() || session_->HasSnapshot();
+}
+
 bool Session::HasSnapshot()
 {
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "HasSnapshot[%d][%s]",
