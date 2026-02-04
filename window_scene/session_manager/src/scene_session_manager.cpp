@@ -7039,7 +7039,7 @@ void SceneSessionManager::HandleKeepScreenOn(const sptr<SceneSession>& sceneSess
                 "err: %{public}d]", requireLock, res);
         }
     };
-    taskScheduler_->PostSyncTaskToExportHandler(task, "HandleKeepScreenOn");
+    taskScheduler_->PostAsyncTaskToExportHandler(task, "HandleKeepScreenOn");
 #else
     TLOGD(WmsLogTag::WMS_ATTRIBUTE, "Can not found the sub system of PowerMgr");
 #endif
@@ -18085,7 +18085,7 @@ WMError SceneSessionManager::ReleaseScreenLockForApp(const std::string& bundleNa
                 sceneSession->GetPersistentId(), sceneSession->GetWindowName().c_str());
         }
     };
-    taskScheduler_->PostSyncTaskToExportHandler(std::move(task), __func__);
+    taskScheduler_->PostAsyncTaskToExportHandler(std::move(task), __func__);
     return WMError::WM_OK;
 }
 
@@ -18128,7 +18128,7 @@ WMError SceneSessionManager::RelockScreenLockForApp(const std::string& bundleNam
         }
         releasedScreenLockMap_.erase(bundleName);
     };
-    taskScheduler_->PostSyncTaskToExportHandler(std::move(task), __func__);
+    taskScheduler_->PostAsyncTaskToExportHandler(std::move(task), __func__);
     return WMError::WM_OK;
 }
 
