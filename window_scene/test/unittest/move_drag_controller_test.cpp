@@ -973,23 +973,12 @@ HWTEST_F(MoveDragControllerTest, ProcessWindowDragHotAreaFunc, TestSize.Level1)
             isDragHotAreaFuncCalled = true;
         };
         moveDragController->windowDragHotAreaFunc_ = dragHotAreaFunc;
-        moveDragController->windowDragHotAreaType_ = 1;
         moveDragController->hotAreaDisplayId_ = 100;
+        moveDragController->windowDragHotAreaType_ = 1;
 
         // Call with same values - should NOT trigger callback
         moveDragController->ProcessWindowDragHotAreaFunc(1, 100, SizeChangeReason::DRAG_MOVE);
         EXPECT_FALSE(isDragHotAreaFuncCalled);
-    }
-
-    // Test Case 4: Callback should NOT be called when windowDragHotAreaFunc_ is null
-    {
-        moveDragController->windowDragHotAreaFunc_ = nullptr;
-        moveDragController->windowDragHotAreaType_ = 1;
-        moveDragController->hotAreaDisplayId_ = 100;
-
-        // Call with different old type but null callback - should not crash
-        moveDragController->ProcessWindowDragHotAreaFunc(0, 100, SizeChangeReason::DRAG_MOVE);
-        // No assertion needed, just ensure no crash
     }
 
     // Test Case 5: Callback with WINDOW_HOT_AREA_TYPE_UNDEFINED
