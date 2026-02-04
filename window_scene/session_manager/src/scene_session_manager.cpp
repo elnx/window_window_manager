@@ -18085,7 +18085,7 @@ WMError SceneSessionManager::ReleaseScreenLockForApp(const std::string& bundleNa
                 sceneSession->GetPersistentId(), sceneSession->GetWindowName().c_str());
         }
     };
-    taskScheduler_->PostAsyncTaskToExportHandler(std::move(task), __func__);
+    taskScheduler_->PostSyncTaskToExportHandler(std::move(task), __func__);
     return WMError::WM_OK;
 }
 
@@ -18128,7 +18128,7 @@ WMError SceneSessionManager::RelockScreenLockForApp(const std::string& bundleNam
         }
         releasedScreenLockMap_.erase(bundleName);
     };
-    taskScheduler_->PostAsyncTaskToExportHandler(std::move(task), __func__);
+    taskScheduler_->PostSyncTaskToExportHandler(std::move(task), __func__);
     return WMError::WM_OK;
 }
 
