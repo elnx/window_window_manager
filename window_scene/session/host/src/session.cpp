@@ -2980,6 +2980,7 @@ bool Session::CheckSurfaceNodeForSnapshot(std::shared_ptr<RSSurfaceNode> surface
     }
     auto key = GetSessionSnapshotStatus();
     if (!surfaceNode || !surfaceNode->IsBufferAvailable()) {
+        DeleteHasSnapshot(key);
         scenePersistence_->SetHasSnapshot(false, key);
         scenePersistence_->SetHasSnapshotFreeMultiWindow(false);
         return false;
@@ -3436,6 +3437,14 @@ bool Session::HasSnapshotFreeMultiWindow()
         SetExitSplitOnBackground(isExitSplitOnBackgroundRecover);
     }
     return hasSnapshotFreeMultiWindow;
+}
+
+bool Session::HasPersistentSnapshot()
+{
+    if (!scenePersistence_) {
+        return false;
+    }
+    return scenePersistence_->IsSavingSnapshot() || scenePersistence_->HasSnapshot() || HasSnapshot();
 }
 
 bool Session::HasSnapshot()
