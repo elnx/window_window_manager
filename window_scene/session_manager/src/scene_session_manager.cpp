@@ -18084,9 +18084,9 @@ WMError SceneSessionManager::ReleaseScreenLockForApp(const std::string& bundleNa
             TLOGNI(WmsLogTag::WMS_ATTRIBUTE, "release screenlock success, window:[%{public}d, %{public}s]",
                 sceneSession->GetPersistentId(), sceneSession->GetWindowName().c_str());
         }
+        return WMError::WM_OK;
     };
-    taskScheduler_->PostSyncTaskToExportHandler(std::move(task), __func__);
-    return WMError::WM_OK;
+    return taskScheduler_->PostSyncTaskToExportHandler(std::move(task), __func__);
 }
 
 void SceneSessionManager::GetAllSessionsToReleaseScreenLock(
@@ -18105,7 +18105,7 @@ WMError SceneSessionManager::RelockScreenLockForApp(const std::string& bundleNam
         auto iter = releasedScreenLockMap_.find(bundleName);
         if (iter == releasedScreenLockMap_.end()) {
             TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "%{public}s: not found in map", bundleName.c_str());
-            return;
+            return WMError::WM_ERROR_INVALID_OPERATION;
         }
         const auto& persistentIds = iter->second;
         for (const int32_t persistentId : persistentIds) {
@@ -18127,9 +18127,9 @@ WMError SceneSessionManager::RelockScreenLockForApp(const std::string& bundleNam
             }
         }
         releasedScreenLockMap_.erase(bundleName);
+        return WMError::WM_OK;
     };
-    taskScheduler_->PostSyncTaskToExportHandler(std::move(task), __func__);
-    return WMError::WM_OK;
+    return taskScheduler_->PostSyncTaskToExportHandler(std::move(task), __func__);
 }
 
 WMError SceneSessionManager::IsPcWindow(bool& isPcWindow)

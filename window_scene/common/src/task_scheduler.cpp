@@ -44,7 +44,7 @@ void TaskScheduler::PostAsyncTaskToExportHandler(Task&& task, const std::string&
         AppExecFwk::EventQueue::Priority::IMMEDIATE);
 }
 
-void TaskScheduler::PostSyncTaskToExportHandler(Task&& task, const std::string& name)
+int32_t TaskScheduler::PostSyncTaskToExportHandler(Task&& task, const std::string& name)
 {
     if (exportHandler_ == nullptr || exportHandler_->GetEventRunner()->IsCurrentRunnerThread()) {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "ssm:%s", name.c_str());
@@ -55,7 +55,7 @@ void TaskScheduler::PostSyncTaskToExportHandler(Task&& task, const std::string& 
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "ssm:%s", name.c_str());
         task();
     };
-    exportHandler_->PostSyncTask(std::move(localTask), "wms:" + name,
+    return exportHandler_->PostSyncTask(std::move(localTask), "wms:" + name,
         AppExecFwk::EventQueue::Priority::IMMEDIATE);
 }
 
