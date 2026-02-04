@@ -16,7 +16,7 @@ import("//build/config/features.gni")
 import("//build/test.gni")
 import("../../../../../windowmanager_aafwk.gni")
 
-module_output_path = "window_manager/window_manager"
+module_output_path = "window_manager/window_manager/concurrent"
 
 ##############################fuzztest##########################################
 ohos_fuzztest("ScreenSessionMgrStubFuzzTest") {
@@ -48,18 +48,10 @@ ohos_fuzztest("ScreenSessionMgrStubFuzzTest") {
     "access_token:libnativetoken",
     "access_token:libprivacy_sdk",
     "access_token:libtoken_setproc",
-    "bundle_framework:appexecfwk_base",
-    "bundle_framework:appexecfwk_core",
     "graphic_2d:librender_service_client",
     "graphic_surface:surface",
-    "hdf_core:libhdi",
-    "hicollie:libhicollie",
     "hilog:libhilog",
-    "hisysevent:libhisysevent",
-    "hitrace:hitrace_meter",
-    "ipc:ipc_core",
     "ipc:ipc_single",
-    "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
     "window_manager:libdm",
   ]
