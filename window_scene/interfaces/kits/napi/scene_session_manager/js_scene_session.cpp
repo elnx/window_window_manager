@@ -6858,8 +6858,11 @@ napi_value JsSceneSession::OnAddSnapshot(napi_env env, napi_callback_info info)
     if (argc >= ARGC_THREE) {
         napi_value value = argv[2];
         if (value == nullptr || !NapiIsCallable(env, value)) {
-            TLOGE(WmsLogTag::WMS_PATTERN, "Failed to convert parameter to callback");
-            return NapiGetUndefined(env);
+            TLOGD(WmsLogTag::WMS_PATTERN, "Failed to convert parameter to callback");
+        } else {
+            napi_ref result = nullptr;
+            napi_create_reference(env, value, 1, &result);
+            jsCallBack.reset(reinterpret_cast<NativeReference*>(result));
         }
     }
     auto callback = [weakThis = wptr(this), persistentId = persistentId_, jsCallBack, env = env_, where = __func__] {
