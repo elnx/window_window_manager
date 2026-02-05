@@ -528,6 +528,17 @@ private:
     void ProcessMoveRectUpdate(const std::shared_ptr<MMI::PointerEvent>& pointerEvent, SizeChangeReason reason);
 
     /**
+     * @brief Determine whether the current moving event should be throttled.
+     *
+     * Compares the timestamp of the current pointer event with that of the last
+     * processed moving event according to the configured throttle interval.
+     *
+     * @param pointerEvent The pointer event to evaluate.
+     * @return true if the event should be throttled; false otherwise.
+     */
+    bool ShouldThrottleMovingEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
+
+    /**
      * @brief Handles the moving event (pointer move).
      *
      * @param pointerEvent Pointer event representing the movement.
