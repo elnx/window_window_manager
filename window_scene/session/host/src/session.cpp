@@ -3946,8 +3946,8 @@ WSError Session::SetCompatibleModeProperty(const sptr<CompatibleModeProperty> co
         [weakThis = wptr(this), weakProperty = wptr(compatibleModeProperty)] {
             auto session = weakThis.promote();
             auto property = weakProperty.promote();
-            if (!session || !session->sessionStage_) {
-                TLOGNE(WmsLogTag::WMS_COMPAT, "session or sessionStage is null");
+            if (!session || !session->sessionStage_ || !property) {
+                TLOGNE(WmsLogTag::WMS_COMPAT, "session, sessionStage or property is null");
                 return WSError::WS_ERROR_INVALID_SESSION;
             }
             session->sessionStage_->NotifyCompatibleModePropertyChange(property);
