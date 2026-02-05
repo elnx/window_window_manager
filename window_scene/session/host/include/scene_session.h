@@ -296,7 +296,6 @@ public:
     virtual bool IsNeedCrossDisplayRendering() const { return false; }
     virtual void HandleCrossSurfaceNodeByWindowAnchor(SizeChangeReason reason, DisplayId displayId) {}
     virtual void SetSurfaceBounds(const WSRect& rect, bool isGlobal, bool needFlush = true);
-    void SetSurfaceBoundsWithShadowNode(const WSRect& rect, bool isGlobal);
 
     virtual void OpenKeyboardSyncTransaction() {}
     virtual void CloseKeyboardSyncTransaction(const WSRect& keyboardPanelRect, bool isKeyboardShow,
@@ -1479,6 +1478,28 @@ private:
     WindowLimits GetWindowLimits() const;
     bool ShouldSkipUpdateRect(const WSRect& rect);
     bool ShouldSkipUpdateRectNotify(const WSRect& rect);
+
+    /**
+     * @brief Set surface bounds via the shadow surface node.
+     *
+     * This path is used for immediate RS commit to avoid flushing other pending
+     * SurfaceNode updates in the current transaction.
+     *
+     * @param rect     Window bounds to be applied.
+     * @param isGlobal Indicates whether global positioning is enabled.
+     */
+    void SetSurfaceBoundsWithShadowNode(const WSRect& rect, bool isGlobal);
+
+    /**
+     * @brief Set surface bounds via the original surface node.
+     *
+     * This path is used for normal transaction commit together with ArkUI
+     * relayout. The shadow node will be synchronized later if needed.
+     *
+     * @param rect     Window bounds to be applied.
+     * @param isGlobal Indicates whether global positioning is enabled.
+     */
+    void SetSurfaceBoundsWithOriginalNode(const WSRect& rect, bool isGlobal);
 
     /*
      * Window Decor

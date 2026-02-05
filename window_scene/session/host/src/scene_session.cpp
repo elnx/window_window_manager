@@ -5217,6 +5217,39 @@ void SceneSession::SetSurfaceBoundsWithShadowNode(const WSRect& rect, bool isGlo
     }
 }
 
+void SceneSession::SetSurfaceBoundsWithOriginalNode(const WSRect& rect, bool isGlobal)
+{
+    auto surfaceNode = GetSurfaceNode();
+    RETURN_IF_NULL(surfaceNode);
+
+    if (auto leashWinSurfaceNode = GetLeashWinSurfaceNode()) {
+        surfaceNode->SetBounds(0.0f, 0.0f, rect.width_, rect.height_);
+        surfaceNode->SetFrame(0.0f, 0.0f, rect.width_, rect.height_);
+        leashWinSurfaceNode->SetGlobalPositionEnabled(isGlobal);
+        leashWinSurfaceNode->SetBounds(rect.posX_, rect.posY_, rect.width_, rect.height_);
+        leashWinSurfaceNode->SetFrame(rect.posX_, rect.posY_, rect.width_, rect.height_);
+
+        auto shadowSurfaceNodeWrapper = GetShadowSurfaceNodeWrapper();
+        RETURN_IF_NULL(shadowSurfaceNodeWrapper);
+        shadowSurfaceNodeWrapper->SetNeedSyncProperty(true);
+        auto leashWinShadowSurfaceNodeWrapper = GetLeashWinShadowSurfaceNodeWrapper();
+        RETURN_IF_NULL(leashWinShadowSurfaceNodeWrapper);
+        leashWinShadowSurfaceNodeWrapper->SetNeedSyncProperty(true);
+        return;
+    }
+
+    const auto windowType = GetWindowType();
+    if (IsDraggableSpecialWindow(windowType)) {
+        surfaceNode->SetGlobalPositionEnabled(isGlobal);
+        surfaceNode->SetBounds(rect.posX_, rect.posY_, rect.width_, rect.height_);
+        surfaceNode->SetFrame(rect.posX_, rect.posY_, rect.width_, rect.height_);
+
+        auto shadowSurfaceNodeWrapper = GetShadowSurfaceNodeWrapper();
+        RETURN_IF_NULL(shadowSurfaceNodeWrapper);
+        shadowSurfaceNodeWrapper->SetNeedSyncProperty(true);
+    }
+}
+
 void SceneSession::SetSurfaceBounds(const WSRect& rect, bool isGlobal, bool needFlush)
 {
     const auto windowId = GetPersistentId();
@@ -5245,35 +5278,18 @@ void SceneSession::SetSurfaceBounds(const WSRect& rect, bool isGlobal, bool need
         needFlush = moveDragController_ && !moveDragController_->IsWindowCrossScreenOnDragEnd();
     }
 
+    // If the bounds update needs to be flushed to RS immediately, operate on a
+    // shadow node instead of the original one.
+    // SurfaceNode updates are recorded as RS commands and committed through the
+    // current RSTransaction. Flushing the original node may also commit other
+    // pending modifications on the same node prematurely.
+    // Using the shadow node isolates this update, ensuring that only the bounds
+    // change is flushed to RS without affecting other SurfaceNode updates.
     if (needFlush) {
         SetSurfaceBoundsWithShadowNode(rect, isGlobal);
-        return;
-    }
-
-    if (auto leashWinSurfaceNode = GetLeashWinSurfaceNode()) {
-        surfaceNode->SetBounds(0.0f, 0.0f, rect.width_, rect.height_);
-        surfaceNode->SetFrame(0.0f, 0.0f, rect.width_, rect.height_);
-        leashWinSurfaceNode->SetGlobalPositionEnabled(isGlobal);
-        leashWinSurfaceNode->SetBounds(rect.posX_, rect.posY_, rect.width_, rect.height_);
-        leashWinSurfaceNode->SetFrame(rect.posX_, rect.posY_, rect.width_, rect.height_);
-
-        auto shadowSurfaceNodeWrapper = GetShadowSurfaceNodeWrapper();
-        RETURN_IF_NULL(shadowSurfaceNodeWrapper);
-        shadowSurfaceNodeWrapper->SetNeedSyncProperty(true);
-        auto leashWinShadowSurfaceNodeWrapper = GetLeashWinShadowSurfaceNodeWrapper();
-        RETURN_IF_NULL(leashWinShadowSurfaceNodeWrapper);
-        leashWinShadowSurfaceNodeWrapper->SetNeedSyncProperty(true);
-        return;
-    }
-
-    if (IsDraggableSpecialWindow(windowType)) {
-        surfaceNode->SetGlobalPositionEnabled(isGlobal);
-        surfaceNode->SetBounds(rect.posX_, rect.posY_, rect.width_, rect.height_);
-        surfaceNode->SetFrame(rect.posX_, rect.posY_, rect.width_, rect.height_);
-
-        auto shadowSurfaceNodeWrapper = GetShadowSurfaceNodeWrapper();
-        RETURN_IF_NULL(shadowSurfaceNodeWrapper);
-        shadowSurfaceNodeWrapper->SetNeedSyncProperty(true);
+    } else {
+        // Otherwise, commit together with the next ArkUI relayout in the normal transaction.
+        SetSurfaceBoundsWithOriginalNode(rect, isGlobal);
     }
 }
 
