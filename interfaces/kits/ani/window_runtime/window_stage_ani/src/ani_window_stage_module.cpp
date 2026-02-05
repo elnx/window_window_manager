@@ -78,6 +78,8 @@ std::array g_methods = {
     ani_native_function {"createSubWindowWithOptionsSync",
         "lC{std.core.String}C{@ohos.window.window.SubWindowOptions}:C{@ohos.window.window.Window}",
         reinterpret_cast<void *>(AniWindowStage::CreateSubWindowWithOptions)},
+    ani_native_function {"releaseUIContentSync", nullptr,
+        reinterpret_cast<void *>(AniWindowStage::ReleaseUIContent)},
     ani_native_function {"disableWindowDecorSync", nullptr,
         reinterpret_cast<void *>(AniWindowStage::DisableWindowDecor)},
     ani_native_function {"setWindowRectAutoSave", "lzz:",
