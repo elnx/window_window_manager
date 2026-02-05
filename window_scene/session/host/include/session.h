@@ -721,6 +721,7 @@ public:
     void SetAppInstanceKey(const std::string& appInstanceKey);
     std::string GetAppInstanceKey() const;
     std::shared_ptr<AppExecFwk::AbilityInfo> GetSessionInfoAbilityInfo();
+    virtual void NotifyWindowSceneDetach() {};
     bool GetNeedBackgroundAfterConnect() const;
     void SetNeedBackgroundAfterConnect(bool isNeed);
     void RecordLifecycleSessionStateError(SessionState expectState, SessionState currentState) const;
@@ -1010,6 +1011,7 @@ protected:
     NotifySessionGetTargetOrientationConfigInfoFunc sessionGetTargetOrientationConfigInfoFunc_;
     NotifyClearSubSessionFunc clearSubSessionFunc_;
     NotifyRestartAppFunc restartAppFunc_;
+    bool isAlreadyDisconnect_ = false;
 
     /*
      * Window Rotate Animation
