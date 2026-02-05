@@ -5072,8 +5072,7 @@ void SceneSession::HandleMoveDragSurfaceNode(SizeChangeReason reason)
             // the removal of the cloned node is submitted along with the vsync refresh.
             if (!moveDragController_->IsWindowCrossScreenOnDragEnd()) {
                 TLOGD(WmsLogTag::WMS_LAYOUT, "Cloned node removed immediately");
-                RSTransactionAdapter::FlushImplicitTransaction(dragMoveMountedNode);
-                RSTransactionAdapter::FlushImplicitTransaction(movedSurfaceNode);
+                RSTransactionAdapter::FlushImplicitTransaction({ movedSurfaceNode, dragMoveMountedNode });
             }
             HandleSubSessionSurfaceNodeByWindowAnchor(reason, displayId);
             TLOGI(WmsLogTag::WMS_LAYOUT, "Remove window from display: %{public}" PRIu64 "persistentId: %{public}d",
@@ -5180,71 +5179,101 @@ void SceneSession::SetSurfaceBoundsWithAnimation(
         }, finishCallback);
 }
 
-void SceneSession::SetSurfaceBounds(const WSRect& rect, bool isGlobal, bool needFlush)
+bool IsDraggableSpecialWindow(WindowType windowType)
 {
-    auto persistentId = GetPersistentId();
-    auto reason = GetSizeChangeReason();
+    return WindowHelper::IsPipWindow(windowType) || WindowHelper::IsSubWindow(windowType) ||
+           WindowHelper::IsDialogWindow(windowType) || WindowHelper::IsSystemWindow(windowType);
+}
 
-    HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "SceneSession::SetSurfaceBounds id: %d [%s] reason: %u",
-                      persistentId, rect.ToString().c_str(), reason);
-
-    TLOGD(WmsLogTag::WMS_LAYOUT,
-          "id: %{public}d, rect: %{public}s, isGlobal: %{public}d, needFlush: %{public}d, reason: %{public}u",
-          persistentId, rect.ToString().c_str(), isGlobal, needFlush, reason);
-
-    NotifySubAndDialogFollowRectChange(rect, isGlobal, needFlush);
-    SetSubWindowBoundsDuringCross(rect, isGlobal, needFlush);
-
-    auto updatePosAndSize = [&, where = __func__](auto& node) {
-        AutoRSTransaction trans(node, needFlush);
-        node->SetGlobalPositionEnabled(isGlobal);
-        node->SetBounds(rect.posX_, rect.posY_, rect.width_, rect.height_);
-        node->SetFrame(rect.posX_, rect.posY_, rect.width_, rect.height_);
-    };
-
-    auto updateSizeOnly = [&, where = __func__](auto& node) {
-        AutoRSTransaction trans(node, needFlush);
-        node->SetBounds(0.0f, 0.0f, rect.width_, rect.height_);
-        node->SetFrame(0.0f, 0.0f, rect.width_, rect.height_);
-    };
-
-    auto surfaceNode = GetSurfaceNode();
-    RETURN_IF_NULL(surfaceNode);
+void SceneSession::SetSurfaceBoundsWithShadowNode(const WSRect& rect, bool isGlobal)
+{
     auto shadowSurfaceNodeWrapper = GetShadowSurfaceNodeWrapper();
     RETURN_IF_NULL(shadowSurfaceNodeWrapper);
 
-    // TODO: 拖拽结束如果没有跨屏,也应该立即刷指令给 RS
-
-    if (auto leashWinSurfaceNode = GetLeashWinSurfaceNode()) {
-        auto leashWinShadowSurfaceNodeWrapper = GetLeashWinShadowSurfaceNodeWrapper();
-        RETURN_IF_NULL(leashWinShadowSurfaceNodeWrapper);
-
-        if (needFlush) {
-            shadowSurfaceNodeWrapper->CheckAndSyncAllProperty();
-            updateSizeOnly(shadowSurfaceNodeWrapper);
-            leashWinShadowSurfaceNodeWrapper->CheckAndSyncAllProperty();
-            updatePosAndSize(leashWinShadowSurfaceNodeWrapper);
-        } else {
-            updateSizeOnly(surfaceNode);
-            shadowSurfaceNodeWrapper->SetNeedSyncProperty(true);
-            updatePosAndSize(leashWinSurfaceNode);
-            leashWinShadowSurfaceNodeWrapper->SetNeedSyncProperty(true);
+    if (auto leashWinShadowSurfaceNodeWrapper = GetLeashWinShadowSurfaceNodeWrapper()) {
+        shadowSurfaceNodeWrapper->CheckAndSyncAllProperty();
+        {
+            AutoRSTransaction trans(shadowSurfaceNodeWrapper);
+            shadowSurfaceNodeWrapper->SetBounds(0.0f, 0.0f, rect.width_, rect.height_);
+            shadowSurfaceNodeWrapper->SetFrame(0.0f, 0.0f, rect.width_, rect.height_);
+        }
+        leashWinShadowSurfaceNodeWrapper->CheckAndSyncAllProperty();
+        {
+            AutoRSTransaction trans(leashWinShadowSurfaceNodeWrapper);
+            leashWinShadowSurfaceNodeWrapper->SetGlobalPositionEnabled(isGlobal);
+            leashWinShadowSurfaceNodeWrapper->SetBounds(rect.posX_, rect.posY_, rect.width_, rect.height_);
+            leashWinShadowSurfaceNodeWrapper->SetFrame(rect.posX_, rect.posY_, rect.width_, rect.height_);
         }
         return;
     }
 
-    auto windowType = GetWindowType();
-    bool isSpecialWindow = WindowHelper::IsPipWindow(windowType) || WindowHelper::IsSubWindow(windowType) ||
-                           WindowHelper::IsDialogWindow(windowType) || WindowHelper::IsSystemWindow(windowType);
-    if (isSpecialWindow) {
-        if (needFlush) {
-            shadowSurfaceNodeWrapper->CheckAndSyncAllProperty();
-            updatePosAndSize(shadowSurfaceNodeWrapper);
-        } else {
-            updatePosAndSize(surfaceNode);
-            // 解释下为什么标记需要同步属性
-            shadowSurfaceNodeWrapper->SetNeedSyncProperty(true);
-        }
+    const auto windowType = GetWindowType();
+    if (IsDraggableSpecialWindow(windowType)) {
+        shadowSurfaceNodeWrapper->CheckAndSyncAllProperty();
+        AutoRSTransaction trans(shadowSurfaceNodeWrapper);
+        shadowSurfaceNodeWrapper->SetGlobalPositionEnabled(isGlobal);
+        shadowSurfaceNodeWrapper->SetBounds(rect.posX_, rect.posY_, rect.width_, rect.height_);
+        shadowSurfaceNodeWrapper->SetFrame(rect.posX_, rect.posY_, rect.width_, rect.height_);
+    }
+}
+
+void SceneSession::SetSurfaceBounds(const WSRect& rect, bool isGlobal, bool needFlush)
+{
+    const auto windowId = GetPersistentId();
+    const auto windowType = GetWindowType();
+
+    HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER,
+        "SceneSession::SetSurfaceBounds id:%d [%d, %d, %d, %d] reason:%u",
+        windowId, rect.posX_, rect.posY_, rect.width_, rect.height_, GetSizeChangeReason());
+
+    TLOGD(WmsLogTag::WMS_LAYOUT,
+        "id: %{public}d, type: %{public}u, rect: %{public}s, isGlobal: %{public}d, needFlush: %{public}d",
+        windowId, windowType, rect.ToString().c_str(), isGlobal, needFlush);
+
+    auto surfaceNode = GetSurfaceNode();
+    RETURN_IF_NULL(surfaceNode);
+
+    NotifySubAndDialogFollowRectChange(rect, isGlobal, needFlush);
+    SetSubWindowBoundsDuringCross(rect, isGlobal, needFlush);
+
+    // When drag ends (needFlush == false) and the window is crossing screens,
+    // surface node property changes will be committed together with the ArkUI
+    // relayout triggered on the next vsync, so no explicit flush is required here.
+    // If the window is NOT crossing screens, the changes should be flushed
+    // immediately to avoid affecting the next drag operation.
+    if (!needFlush) {
+        needFlush = moveDragController_ && !moveDragController_->IsWindowCrossScreenOnDragEnd();
+    }
+
+    if (needFlush) {
+        SetSurfaceBoundsWithShadowNode(rect, isGlobal);
+        return;
+    }
+
+    if (auto leashWinSurfaceNode = GetLeashWinSurfaceNode()) {
+        surfaceNode->SetBounds(0.0f, 0.0f, rect.width_, rect.height_);
+        surfaceNode->SetFrame(0.0f, 0.0f, rect.width_, rect.height_);
+        leashWinSurfaceNode->SetGlobalPositionEnabled(isGlobal);
+        leashWinSurfaceNode->SetBounds(rect.posX_, rect.posY_, rect.width_, rect.height_);
+        leashWinSurfaceNode->SetFrame(rect.posX_, rect.posY_, rect.width_, rect.height_);
+
+        auto shadowSurfaceNodeWrapper = GetShadowSurfaceNodeWrapper();
+        RETURN_IF_NULL(shadowSurfaceNodeWrapper);
+        shadowSurfaceNodeWrapper->SetNeedSyncProperty(true);
+        auto leashWinShadowSurfaceNodeWrapper = GetLeashWinShadowSurfaceNodeWrapper();
+        RETURN_IF_NULL(leashWinShadowSurfaceNodeWrapper);
+        leashWinShadowSurfaceNodeWrapper->SetNeedSyncProperty(true);
+        return;
+    }
+
+    if (IsDraggableSpecialWindow(windowType)) {
+        surfaceNode->SetGlobalPositionEnabled(isGlobal);
+        surfaceNode->SetBounds(rect.posX_, rect.posY_, rect.width_, rect.height_);
+        surfaceNode->SetFrame(rect.posX_, rect.posY_, rect.width_, rect.height_);
+
+        auto shadowSurfaceNodeWrapper = GetShadowSurfaceNodeWrapper();
+        RETURN_IF_NULL(shadowSurfaceNodeWrapper);
+        shadowSurfaceNodeWrapper->SetNeedSyncProperty(true);
     }
 }
 
