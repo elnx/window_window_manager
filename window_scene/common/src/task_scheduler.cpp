@@ -49,7 +49,7 @@ int32_t TaskScheduler::PostSyncTaskToExportHandler(Task&& task, const std::strin
     if (exportHandler_ == nullptr || exportHandler_->GetEventRunner()->IsCurrentRunnerThread()) {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "ssm:%s", name.c_str());
         task();
-        return;
+        return 0;
     }
     auto localTask = [this, task = std::move(task), name] {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "ssm:%s", name.c_str());

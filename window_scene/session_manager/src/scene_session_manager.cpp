@@ -18086,7 +18086,7 @@ WMError SceneSessionManager::ReleaseScreenLockForApp(const std::string& bundleNa
         }
         return WMError::WM_OK;
     };
-    return taskScheduler_->PostSyncTaskToExportHandler(std::move(task), __func__);
+    return static_cast<WMError>(taskScheduler_->PostSyncTaskToExportHandler(std::move(task), __func__));
 }
 
 void SceneSessionManager::GetAllSessionsToReleaseScreenLock(
@@ -18129,7 +18129,7 @@ WMError SceneSessionManager::RelockScreenLockForApp(const std::string& bundleNam
         releasedScreenLockMap_.erase(bundleName);
         return WMError::WM_OK;
     };
-    return taskScheduler_->PostSyncTaskToExportHandler(std::move(task), __func__);
+    return static_cast<WMError>(taskScheduler_->PostSyncTaskToExportHandler(std::move(task), __func__));
 }
 
 WMError SceneSessionManager::IsPcWindow(bool& isPcWindow)
