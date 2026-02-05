@@ -68,7 +68,7 @@ public:
         return ret;
     }
 
-    template<typename SyncTask, typename Return>
+    template<typename SyncTask, typename Return = std::invoke_result_t<SyncTask>>
     Return PostSyncTaskToExportHandler(SyncTask&& task, const std::string& name)
     {
         Return ret;
