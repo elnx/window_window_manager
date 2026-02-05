@@ -5062,8 +5062,7 @@ void SceneSession::HandleMoveDragSurfaceNode(SizeChangeReason reason)
             // the removal of the cloned node is submitted along with the vsync refresh.
             if (!moveDragController_->IsWindowCrossScreenOnDragEnd()) {
                 TLOGD(WmsLogTag::WMS_LAYOUT, "Cloned node removed immediately");
-                RSTransactionAdapter::FlushImplicitTransaction(dragMoveMountedNode);
-                RSTransactionAdapter::FlushImplicitTransaction(movedSurfaceNode);
+                RSTransactionAdapter::FlushImplicitTransaction({ movedSurfaceNode, dragMoveMountedNode });
             }
             HandleSubSessionSurfaceNodeByWindowAnchor(reason, displayId);
             TLOGI(WmsLogTag::WMS_LAYOUT, "Remove window from display: %{public}" PRIu64 "persistentId: %{public}d",
@@ -5172,18 +5171,31 @@ void SceneSession::SetSurfaceBoundsWithAnimation(
 
 void SceneSession::SetSurfaceBounds(const WSRect& rect, bool isGlobal, bool needFlush)
 {
-    auto persistentId = GetPersistentId();
-    auto reason = GetSizeChangeReason();
+    const auto windowId = GetPersistentId();
+    const auto windowType = GetWindowType();
 
-    HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "SceneSession::SetSurfaceBounds id: %d [%s] reason: %u",
-                      persistentId, rect.ToString().c_str(), reason);
+    HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER,
+        "SceneSession::SetSurfaceBounds id:%d [%d, %d, %d, %d] reason:%u",
+        windowId, rect.posX_, rect.posY_, rect.width_, rect.height_, GetSizeChangeReason());
 
     TLOGD(WmsLogTag::WMS_LAYOUT,
-          "id: %{public}d, rect: %{public}s, isGlobal: %{public}d, needFlush: %{public}d, reason: %{public}u",
-          persistentId, rect.ToString().c_str(), isGlobal, needFlush, reason);
+        "id: %{public}d, type: %{public}u, rect: %{public}s, isGlobal: %{public}d, needFlush: %{public}d",
+        windowId, windowType, rect.ToString().c_str(), isGlobal, needFlush);
+
+    auto surfaceNode = GetSurfaceNode();
+    RETURN_IF_NULL(surfaceNode);
 
     NotifySubAndDialogFollowRectChange(rect, isGlobal, needFlush);
     SetSubWindowBoundsDuringCross(rect, isGlobal, needFlush);
+
+    // When drag ends (needFlush == false) and the window is crossing screens,
+    // surface node property changes will be committed together with the ArkUI
+    // relayout triggered on the next vsync, so no explicit flush is required here.
+    // If the window is NOT crossing screens, the changes should be flushed
+    // immediately to avoid affecting the next drag operation.
+    if (!needFlush) {
+        needFlush = moveDragController_ && !moveDragController_->IsWindowCrossScreenOnDragEnd();
+    }
 
     auto updatePosAndSize = [&, where = __func__](auto& node) {
         AutoRSTransaction trans(node, needFlush);
@@ -5198,17 +5210,13 @@ void SceneSession::SetSurfaceBounds(const WSRect& rect, bool isGlobal, bool need
         node->SetFrame(0.0f, 0.0f, rect.width_, rect.height_);
     };
 
-    auto surfaceNode = GetSurfaceNode();
-    RETURN_IF_NULL(surfaceNode);
     auto shadowSurfaceNodeWrapper = GetShadowSurfaceNodeWrapper();
     RETURN_IF_NULL(shadowSurfaceNodeWrapper);
 
     // TODO: 拖拽结束如果没有跨屏,也应该立即刷指令给 RS
-
     if (auto leashWinSurfaceNode = GetLeashWinSurfaceNode()) {
         auto leashWinShadowSurfaceNodeWrapper = GetLeashWinShadowSurfaceNodeWrapper();
         RETURN_IF_NULL(leashWinShadowSurfaceNodeWrapper);
-
         if (needFlush) {
             shadowSurfaceNodeWrapper->CheckAndSyncAllProperty();
             updateSizeOnly(shadowSurfaceNodeWrapper);
@@ -5223,10 +5231,11 @@ void SceneSession::SetSurfaceBounds(const WSRect& rect, bool isGlobal, bool need
         return;
     }
 
-    auto windowType = GetWindowType();
-    bool isSpecialWindow = WindowHelper::IsPipWindow(windowType) || WindowHelper::IsSubWindow(windowType) ||
-                           WindowHelper::IsDialogWindow(windowType) || WindowHelper::IsSystemWindow(windowType);
-    if (isSpecialWindow) {
+    const bool isDraggableSpecialWindow = WindowHelper::IsPipWindow(windowType) ||
+                                          WindowHelper::IsSubWindow(windowType) ||
+                                          WindowHelper::IsDialogWindow(windowType) ||
+                                          WindowHelper::IsSystemWindow(windowType);
+    if (isDraggableSpecialWindow) {
         if (needFlush) {
             shadowSurfaceNodeWrapper->CheckAndSyncAllProperty();
             updatePosAndSize(shadowSurfaceNodeWrapper);
