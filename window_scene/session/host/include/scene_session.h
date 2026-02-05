@@ -296,7 +296,6 @@ public:
     virtual bool IsNeedCrossDisplayRendering() const { return false; }
     virtual void HandleCrossSurfaceNodeByWindowAnchor(SizeChangeReason reason, DisplayId displayId) {}
     virtual void SetSurfaceBounds(const WSRect& rect, bool isGlobal, bool needFlush = true);
-    void SetSurfaceBoundsWithShadowNode(const WSRect& rect, bool isGlobal);
 
     virtual void OpenKeyboardSyncTransaction() {}
     virtual void CloseKeyboardSyncTransaction(const WSRect& keyboardPanelRect, bool isKeyboardShow,
@@ -1479,6 +1478,8 @@ private:
     WindowLimits GetWindowLimits() const;
     bool ShouldSkipUpdateRect(const WSRect& rect);
     bool ShouldSkipUpdateRectNotify(const WSRect& rect);
+    void SetSurfaceBoundsWithShadowNode(const WSRect& rect, bool isGlobal);
+    void SetSurfaceBoundsWithOriginalNode(const WSRect& rect, bool isGlobal);
 
     /*
      * Window Decor
