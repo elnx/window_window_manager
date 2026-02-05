@@ -36,7 +36,7 @@ void TaskScheduler::PostAsyncTaskToExportHandler(Task&& task, const std::string&
         task();
         return;
     }
-    auto localTask = [this, task = std::move(task), name] {
+    auto localTask = [this, task = std::move(task), &name] {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "ssm:%s", name.c_str());
         task();
     };
@@ -44,19 +44,24 @@ void TaskScheduler::PostAsyncTaskToExportHandler(Task&& task, const std::string&
         AppExecFwk::EventQueue::Priority::IMMEDIATE);
 }
 
-int32_t TaskScheduler::PostSyncTaskToExportHandler(Task&& task, const std::string& name)
+Return TaskScheduler::PostSyncTaskToExportHandler(Task&& task, const std::string& name)
 {
+    Return ret;
     if (exportHandler_ == nullptr || exportHandler_->GetEventRunner()->IsCurrentRunnerThread()) {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "ssm:%s", name.c_str());
-        task();
-        return 0;
+        ret = task();
+        return ret;
     }
-    auto localTask = [this, task = std::move(task), name] {
+    auto localTask = [this, &ret, task = std::move(task), &name] {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "ssm:%s", name.c_str());
-        task();
+        ret = task();
     };
-    return exportHandler_->PostSyncTask(std::move(localTask), "wms:" + name,
+    bool result = exportHandler_->PostSyncTask(std::move(localTask), "wms:" + name,
         AppExecFwk::EventQueue::Priority::IMMEDIATE);
+    if (!result) {
+        TLOGE(WmsLogTag::DEFAULT, "post task failed");
+    }
+    return ret;
 }
 
 void TaskScheduler::PostAsyncTask(Task&& task, const std::string& name, int64_t delayTime)
