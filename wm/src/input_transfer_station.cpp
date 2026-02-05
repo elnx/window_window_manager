@@ -23,6 +23,7 @@
 #include "gtx_input_event_sender.h"
 #include <hitrace_meter.h>
 #include "window_input_intercept.h"
+#include "scene_board_judgement.h"
 
 namespace OHOS {
 namespace Rosen {
