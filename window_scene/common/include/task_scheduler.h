@@ -19,6 +19,7 @@
 #include <event_handler.h>
 
 #include <unistd.h>
+#include <utility>
 #include "window_manager_hilog.h"
 
 namespace OHOS::Rosen {
@@ -35,8 +36,6 @@ public:
 
     using Task = std::function<void()>;
     virtual void PostAsyncTaskToExportHandler(Task&& task, const std::string& name, int64_t delayTime = 0);
-    template<typename SyncTask, typename Return = std::invoke_result_t<SyncTask>>
-        Return PostSyncTaskToExportHandler(SyncTask&& task, const std::string& name);
     virtual void PostAsyncTask(Task&& task, const std::string& name, int64_t delayTime = 0);
     void PostTask(Task&& task, const std::string& name, int64_t delayTime = 0);
     void RemoveTask(const std::string& name);
@@ -63,6 +62,29 @@ public:
             priority = AppExecFwk::EventQueue::Priority::VIP;
         }
         bool result = handler_->PostSyncTask(std::move(syncTask), "wms:" + name, priority);
+        if (!result) {
+            TLOGE(WmsLogTag::DEFAULT, "post task failed");
+        }
+        return ret;
+    }
+
+    template<typename SyncTask, typename Return>
+    Return PostSyncTaskToExportHandler(SyncTask&& task, const std::string& name)
+    {
+        Return ret;
+        if (exportHandler_ == nullptr || exportHandler_->GetEventRunner()->IsCurrentRunnerThread()) {
+            StartTraceForSyncTask(name);
+            ret = task();
+            FinishTraceForSyncTask();
+            return ret;
+        }
+        auto localTask = [this, &ret, task = std::forward<SyncTask>(task), name] {
+            StartTraceForSyncTask(name);
+            ret = task();
+            FinishTraceForSyncTask();
+        };
+        bool result = exportHandler_->PostSyncTask(std::move(localTask), "wms:" + name,
+            AppExecFwk::EventQueue::Priority::IMMEDIATE);
         if (!result) {
             TLOGE(WmsLogTag::DEFAULT, "post task failed");
         }
