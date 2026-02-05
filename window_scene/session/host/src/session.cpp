@@ -1804,7 +1804,11 @@ WSError Session::Disconnect(bool isFromClient, const std::string& identityToken)
     isStarting_ = false;
     bufferAvailable_ = false;
     isNeedSyncSessionRect_ = true;
-    if (mainHandler_) {
+    isAlreadyDisconnect_ = true;
+    // SCBSystemSession release surfaceNode when it detach
+    if (IsSystemSession() && GetAttachState()) {
+        TLOGI(WmsLogTag::WMS_LIFE, "id: %{public}d release surfaceNode when it detach", GetPersistentId());
+    } else if (mainHandler_) {
         std::shared_ptr<RSSurfaceNode> surfaceNode;
         std::shared_ptr<RSSurfaceNode> shadowSurfaceNode;
         {
