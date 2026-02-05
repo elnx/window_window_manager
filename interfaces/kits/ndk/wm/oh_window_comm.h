@@ -234,6 +234,20 @@ typedef struct {
     bool useCache;
 } WindowManager_WindowSnapshotConfig;
 
+/**
+ * @brief Defines the window density information data structure.
+ *
+ * @since 21
+ */
+typedef struct {
+    /** Current system density (virtual pixel ratio) */
+    float systemDensity;
+    /** Default display density */
+    float defaultDensity;
+    /** Custom window density */
+    float customDensity;
+} WindowManager_DensityInfo;
+
 #ifdef __cplusplus
 }
 #endif

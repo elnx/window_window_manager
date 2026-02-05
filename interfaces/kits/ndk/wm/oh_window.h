@@ -378,6 +378,58 @@ int32_t OH_WindowManager_LockCursor(int32_t windowId, bool isCursorFollowMovemen
  */
 int32_t OH_WindowManager_UnlockCursor(int32_t windowId);
 
+/**
+ * @brief Callback interface for system density change.
+ *
+ * @param density New system density value after the change
+ * @since 21
+ */
+typedef void (*OH_WindowManager_SystemDensityChangeCallback)(float density);
+
+/**
+ * @brief Get window density information.
+ *
+ * @param windowId WindowId when window is created.
+ * @param densityInfo Indicates the pointer to a WindowManager_DensityInfo object.
+ * @return Returns the result code.
+ *         {@link OK} the function call is successful, return density info ptr in densityInfo.
+ *         {@link WINDOW_MANAGER_ERRORCODE_INVALID_PARAM} parameter error.
+ *         {@link INVAILD_WINDOW_ID} windowId is invalid.
+ *         {@link WINDOW_MANAGER_ERRORCODE_STATE_ABNORMAL} this window state is abnormal.
+ *         {@link WINDOW_MANAGER_ERRORCODE_SYSTEM_ABNORMAL} the window manager service works abnormal.
+ * @since 21
+ */
+int32_t OH_WindowManager_GetWindowDensityInfo(int32_t windowId, WindowManager_DensityInfo* densityInfo);
+
+/**
+ * @brief Register system density change callback.
+ *
+ * @param windowId WindowId when window is created.
+ * @param callback System density change callback function.
+ * @return Returns the result code.
+ *         {@link OK} the function call is successful.
+ *         {@link WINDOW_MANAGER_ERRORCODE_INVALID_PARAM} parameter error, callback is null.
+ *         {@link INVAILD_WINDOW_ID} windowId is invalid.
+ *         {@link WINDOW_MANAGER_ERRORCODE_STATE_ABNORMAL} this window state is abnormal.
+ *         {@link WINDOW_MANAGER_ERRORCODE_SYSTEM_ABNORMAL} the window manager service works abnormal.
+ * @note Only one callback can be registered per window. Registering a new callback will replace the previous one.
+ * @since 21
+ */
+int32_t OH_WindowManager_RegisterSystemDensityChangeCallback(
+    int32_t windowId, OH_WindowManager_SystemDensityChangeCallback callback);
+
+/**
+ * @brief Unregister system density change callback.
+ *
+ * @param windowId WindowId when window is created.
+ * @return Returns the result code.
+ *         {@link OK} the function call is successful.
+ *         {@link INVAILD_WINDOW_ID} windowId is invalid.
+ *         {@link WINDOW_MANAGER_ERRORCODE_SYSTEM_ABNORMAL} the window manager service works abnormal.
+ * @since 21
+ */
+int32_t OH_WindowManager_UnregisterSystemDensityChangeCallback(int32_t windowId);
+
 #ifdef __cplusplus
 }
 #endif
