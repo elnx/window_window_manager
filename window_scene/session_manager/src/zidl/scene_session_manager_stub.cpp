@@ -1314,15 +1314,28 @@ int SceneSessionManagerStub::HandleNotifyWindowExtensionVisibilityChange(Message
 
 int SceneSessionManagerStub::HandleGetTopWindowId(MessageParcel& data, MessageParcel& reply)
 {
+    std::vector<int32_t> pendingWindowIds;
+    if (!data.ReadInt32Vector(&pendingWindowIds)) {
+        TLOGE(WmsLogTag::WMS_FOCUS, "read pendingWindowIds Failed");
+        return ERR_INVALID_DATA;
+    }
     uint32_t mainWinId = 0;
     if (!data.ReadUint32(mainWinId)) {
-        TLOGE(WmsLogTag::WMS_HIERARCHY, "read mainWinId failed");
+        TLOGE(WmsLogTag::WMS_FOCUS, "read mainWinId failed");
         return ERR_INVALID_DATA;
     }
     uint32_t topWinId = 0;
-    WMError ret = GetTopWindowId(mainWinId, topWinId);
-    reply.WriteUint32(topWinId);
-    reply.WriteUint32(static_cast<uint32_t>(ret));
+    WMError ret = GetTopWindowId(mainWinId, topWinId, pendingWindowIds);
+    if (!reply.WriteUint32(topWinId)) {
+        TLOGE(WmsLogTag::WMS_FOCUS, "write topWinId failed");
+        return ERR_INVALID_DATA;
+    }
+    if (!reply.WriteUint32(static_cast<uint32_t>(ret))) {
+        TLOGE(WmsLogTag::WMS_FOCUS, "write ret failed");
+        return ERR_INVALID_DATA;
+    }
+    return ERR_NONE;
+}
     return ERR_NONE;
 }
 

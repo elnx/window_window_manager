@@ -6810,7 +6810,9 @@ static void GetTopWindowByTraverseSessionTree(const sptr<SceneSession>& session,
 }
 
 /** @note @window.hierarchy */
-WMError SceneSessionManager::GetTopWindowId(uint32_t mainWinId, uint32_t& topWinId)
+/** @note @window.hierarchy */
+WMError SceneSessionManager::GetTopWindowId(uint32_t mainWinId, uint32_t& topWinId,
+    const std::vector<int32_t>& pendingWindowIds)
 {
     const auto& callingPid = IPCSkeleton::GetCallingRealPid();
     auto task = [this, mainWinId, &topWinId, callingPid]() {

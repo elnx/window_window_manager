@@ -767,13 +767,15 @@ void WindowAdapter::ClearWindowAdapter()
     windowManagerServiceProxy_ = nullptr;
 }
 
-WMError WindowAdapter::GetTopWindowId(uint32_t mainWinId, uint32_t& topWinId)
+WMError WindowAdapter::GetTopWindowId(uint32_t mainWinId, uint32_t& topWinId,
+    const std::vector<int32_t>& pendingWindowIds)
 {
     INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
 
     auto wmsProxy = GetWindowManagerServiceProxy();
     CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
-    return wmsProxy->GetTopWindowId(mainWinId, topWinId);
+    return wmsProxy->GetTopWindowId(mainWinId, topWinId, pendingWindowIds);
+}
 }
 
 WMError WindowAdapter::GetParentMainWindowId(int32_t windowId, int32_t& mainWindowId)

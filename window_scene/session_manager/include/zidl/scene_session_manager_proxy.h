@@ -113,7 +113,8 @@ public:
         const sptr<AAFwk::IAbilityManagerCollaborator>& impl) override;
     WSError UnregisterIAbilityManagerCollaborator(int32_t type) override;
     WSError NotifyWindowExtensionVisibilityChange(int32_t pid, int32_t uid, bool visible) override;
-    WMError GetTopWindowId(uint32_t mainWinId, uint32_t& topWinId) override;
+    WMError GetTopWindowId(uint32_t mainWinId, uint32_t& topWinId,
+        const std::vector<int32_t>& pendingWindowIds) override;
     WMError NotifyWatchGestureConsumeResult(int32_t keyCode, bool isConsumed) override;
     WMError NotifyWatchFocusActiveChange(bool isActive) override;
     WMError GetParentMainWindowId(int32_t windowId, int32_t& mainWindowId) override;

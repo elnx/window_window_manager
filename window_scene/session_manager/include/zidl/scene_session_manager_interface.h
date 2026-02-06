@@ -271,7 +271,8 @@ public:
      * @return Returns WSError::WS_OK if called success, otherwise failed.
      * @permission Make sure the caller has system permission.
      */
-    WMError GetTopWindowId(uint32_t mainWinId, uint32_t& topWinId) override { return WMError::WM_OK; }
+    WMError GetTopWindowId(uint32_t mainWinId, uint32_t& topWinId,
+        const std::vector<int32_t>& pendingWindowIds) override { return WMError::WM_OK; }
     // only main window,sub window and dialog window can use
     WMError GetParentMainWindowId(int32_t windowId, int32_t& mainWindowId) override { return WMError::WM_OK; }
     void NotifyServerReadyToMoveOrDrag(uint32_t windowId, sptr<WindowProperty>& windowProperty,

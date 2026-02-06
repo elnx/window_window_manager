@@ -407,7 +407,8 @@ public:
     WSError SetSessionContinueState(const sptr<IRemoteObject>& token, const ContinueState& continueState) override;
     WSError LockSession(int32_t sessionId) override;
     WSError UnlockSession(int32_t sessionId) override;
-    WMError GetTopWindowId(uint32_t mainWinId, uint32_t& topWinId) override;
+    WMError GetTopWindowId(uint32_t mainWinId, uint32_t& topWinId,
+        const std::vector<int32_t>& pendingWindowIds) override;
     WMError GetParentMainWindowId(int32_t windowId, int32_t& mainWindowId) override;
 
     /*
