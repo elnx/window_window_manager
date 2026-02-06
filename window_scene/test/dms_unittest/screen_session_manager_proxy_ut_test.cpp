@@ -638,7 +638,8 @@ HWTEST_F(ScreenSessionManagerProxyUtTest, SetScreenHDRFormat, TestSize.Level1)
  */
 HWTEST_F(ScreenSessionManagerProxyUtTest, RegisterDisplayManagerAgent, TestSize.Level1)
 {
-    sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
+    sptr<DisplayManager::Impl> impl_;
+    sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerListener(impl_);
     DisplayManagerAgentType type = DisplayManagerAgentType::SCREEN_EVENT_LISTENER;
     if (SceneBoardJudgement::IsSceneBoardEnabled()) {
         EXPECT_EQ(DMError::DM_OK, screenSessionManagerProxy->RegisterDisplayManagerAgent(displayManagerAgent, type));
@@ -654,8 +655,8 @@ HWTEST_F(ScreenSessionManagerProxyUtTest, RegisterDisplayManagerAgent, TestSize.
  */
 HWTEST_F(ScreenSessionManagerProxyUtTest, UnregisterDisplayManagerAgent, TestSize.Level1)
 {
-    sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
-    DisplayManagerAgentType type = DisplayManagerAgentType::SCREEN_EVENT_LISTENER;
+    sptr<DisplayManager::Impl> impl_;
+    sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerListener(impl_);
     if (SceneBoardJudgement::IsSceneBoardEnabled()) {
         EXPECT_EQ(DMError::DM_OK, screenSessionManagerProxy->UnregisterDisplayManagerAgent(displayManagerAgent, type));
     } else {
