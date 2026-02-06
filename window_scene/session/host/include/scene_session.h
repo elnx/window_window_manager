@@ -914,6 +914,9 @@ public:
     void SetWindowAnchorInfoChangeFunc(NotifyWindowAnchorInfoChangeFunc&& func);
     WSError SetWindowAnchorInfo(const WindowAnchorInfo& windowAnchorInfo) override;
     WindowAnchorInfo GetWindowAnchorInfo() const { return windowAnchorInfo_; }
+    WindowAnchorInfo& GetWindowAnchorInfoRef() { return windowAnchorInfo_; }
+    void SetParentWindowSizeChangeCallback(WindowAnchorInfo::ParentWindowSizeChangeCallback&& callback);
+    void NotifyParentWindowSizeChange(const WSRect& parentRect);
     void CalcSubWindowRectByAnchor(const WSRect& parentRect, WSRect& subRect);
 
     bool IsAnyParentSessionDragMoving() const override;

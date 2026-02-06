@@ -8671,6 +8671,29 @@ void SceneSession::CalcSubWindowRectByAnchor(const WSRect& parentRect, WSRect& s
         GetPersistentId(), anchorMode, subRect.ToString().c_str());
 }
 
+void SceneSession::SetParentWindowSizeChangeCallback(WindowAnchorInfo::ParentWindowSizeChangeCallback&& callback)
+{
+    if (!callback) {
+        TLOGW(WmsLogTag::WMS_SUB, "parent window size change callback is null");
+        return;
+    }
+    PostTask([weakThis = wptr(this), callback = std::move(callback), where = __func__] {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_SUB, "%{public}s session is null", where);
+            return;
+        }
+        session->windowAnchorInfo_.parentWindowSizeChangeCallback_ = std::move(callback);
+    });
+}
+
+void SceneSession::NotifyParentWindowSizeChange(const WSRect& parentRect)
+{
+    if (windowAnchorInfo_.parentWindowSizeChangeCallback_) {
+        windowAnchorInfo_.parentWindowSizeChangeCallback_(parentRect);
+    }
+}
+
 void SceneSession::SetFollowParentRectFunc(NotifyFollowParentRectFunc&& func)
 {
     if (!func) {
