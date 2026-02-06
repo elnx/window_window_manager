@@ -36,7 +36,7 @@ void TaskScheduler::PostAsyncTaskToExportHandler(Task&& task, const std::string&
         task();
         return;
     }
-    auto localTask = [this, task = std::move(task), &name] {
+    auto localTask = [this, task = std::move(task), name] {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "ssm:%s", name.c_str());
         task();
     };
