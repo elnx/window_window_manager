@@ -16,6 +16,7 @@
 #ifndef OHOS_ROSEN_WM_COMMON_H
 #define OHOS_ROSEN_WM_COMMON_H
 
+#include <functional>
 #include <iomanip>
 #include <map>
 #include <sstream>
@@ -1451,13 +1452,21 @@ enum class WindowAnchor : uint32_t {
  * @brief Window anchor info
  */
 struct WindowAnchorInfo : public Parcelable {
+    using ParentWindowSizeChangeCallback = std::function<void(const WSRect& parentRect)>;
+
     bool isAnchorEnabled_ = false;
     WindowAnchor windowAnchor_ = WindowAnchor::TOP_START;
+    Position position_ = {0, 0};
     int32_t offsetX_ = 0;
     int32_t offsetY_ = 0;
+    std::string currentLayoutMode_ = "";
+    ParentWindowSizeChangeCallback parentWindowSizeChangeCallback_ = nullptr;
 
     WindowAnchorInfo() {}
     WindowAnchorInfo(bool isAnchorEnabled) : isAnchorEnabled_(isAnchorEnabled) {}
+    WindowAnchorInfo(WindowAnchor windowAnchor, int32_t offsetX, int32_t offsetY, std::string currentLayoutMode) :
+        windowAnchor_(windowAnchor), offsetX_(position_.x), offsetY_(position_.y),
+        currentLayoutMode_(currentLayoutMode) {}
     WindowAnchorInfo(bool isAnchorEnabled, WindowAnchor windowAnchor, int32_t offsetX,
         int32_t offsetY) : isAnchorEnabled_(isAnchorEnabled),  windowAnchor_(windowAnchor),
         offsetX_(offsetX), offsetY_(offsetY) {}
@@ -1465,7 +1474,8 @@ struct WindowAnchorInfo : public Parcelable {
     bool operator==(const WindowAnchorInfo& other) const
     {
         return isAnchorEnabled_ == other.isAnchorEnabled_ && windowAnchor_ == other.windowAnchor_ &&
-            offsetX_ == other.offsetX_ && offsetY_ == other.offsetY_;
+            offsetX_ == other.offsetX_ && offsetY_ == other.offsetY_ &&
+            currentLayoutMode_ == other.currentLayoutMode_;
     }
 
     bool operator!=(const WindowAnchorInfo& other) const
@@ -1493,6 +1503,77 @@ struct WindowAnchorInfo : public Parcelable {
         }
         windowAnchorInfo->windowAnchor_ = static_cast<WindowAnchor>(windowAnchorMode);
         return windowAnchorInfo;
+    }
+};
+
+/**
+ * @struct SubWindowAttachOptions
+ *
+ * @brief Window attach options
+ */
+struct SubWindowAttachOptions : public Parcelable {
+    using ParentWindowSizeChangeCallback = std::function<void()>;
+    using ParentWindowStatusChangeCallback = std::function<void()>;
+
+    std::string currentLayoutMode_ = "";
+    ParentWindowSizeChangeCallback parentWindowSizeChangeCallback_ = nullptr;
+    ParentWindowStatusChangeCallback parentWindowStatusChangeCallback_ = nullptr;
+
+    SubWindowAttachOptions() {}
+
+    SubWindowAttachOptions(const std::string& currentLayoutMode)
+        : currentLayoutMode_(currentLayoutMode) {}
+
+    bool operator==(const SubWindowAttachOptions& other) const
+    {
+        return currentLayoutMode_ == other.currentLayoutMode_;
+    }
+
+    bool operator!=(const SubWindowAttachOptions& other) const
+    {
+        return !(*this == other);
+    }
+
+    bool Marshalling(Parcel& parcel) const override
+    {
+        return parcel.WriteString(currentLayoutMode_);
+    }
+
+    static SubWindowAttachOptions* Unmarshalling(Parcel& parcel)
+    {
+        SubWindowAttachOptions* attachOptions = new(std::nothrow) SubWindowAttachOptions();
+        if (attachOptions == nullptr) {
+            return nullptr;
+        }
+        if (!parcel.ReadString(attachOptions->currentLayoutMode_)) {
+            delete attachOptions;
+            return nullptr;
+        }
+        return attachOptions;
+    }
+
+    void SetParentWindowSizeChangeCallback(const ParentWindowSizeChangeCallback& callback)
+    {
+        parentWindowSizeChangeCallback_ = callback;
+    }
+
+    void NotifyParentWindowSizeChange()
+    {
+        if (parentWindowSizeChangeCallback_) {
+            parentWindowSizeChangeCallback_();
+        }
+    }
+
+    void SetParentWindowStatusChangeCallback(const ParentWindowStatusChangeCallback& callback)
+    {
+        parentWindowStatusChangeCallback_ = callback;
+    }
+
+    void NotifyParentWindowStatusChange()
+    {
+        if (parentWindowStatusChangeCallback_) {
+            parentWindowStatusChangeCallback_();
+        }
     }
 };
 
