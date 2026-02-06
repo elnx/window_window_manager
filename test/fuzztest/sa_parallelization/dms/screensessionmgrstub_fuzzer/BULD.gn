@@ -16,7 +16,7 @@ import("//build/config/features.gni")
 import("//build/test.gni")
 import("../../../../../windowmanager_aafwk.gni")
 
-module_output_path = "window_manager/window_manager"
+module_output_path = "window_manager/window_manager/concurrent"
 
 ##############################fuzztest##########################################
 ohos_fuzztest("ScreenSessionMgrStubFuzzTest") {
@@ -40,6 +40,8 @@ ohos_fuzztest("ScreenSessionMgrStubFuzzTest") {
     "${window_base_path}/utils:libwmutil",
     "${window_base_path}/utils:libwmutil_base",
     "${window_base_path}/window_scene/screen_session_manager:screen_session_manager",
+    "${window_base_path}/window_scene/session_manager:session_manager",
+    "${window_base_path}/window_scene/common:window_scene_common",
   ]
 
   external_deps = [
@@ -48,20 +50,14 @@ ohos_fuzztest("ScreenSessionMgrStubFuzzTest") {
     "access_token:libnativetoken",
     "access_token:libprivacy_sdk",
     "access_token:libtoken_setproc",
-    "bundle_framework:appexecfwk_base",
-    "bundle_framework:appexecfwk_core",
     "graphic_2d:librender_service_client",
     "graphic_surface:surface",
-    "hdf_core:libhdi",
-    "hicollie:libhicollie",
     "hilog:libhilog",
-    "hisysevent:libhisysevent",
-    "hitrace:hitrace_meter",
-    "ipc:ipc_core",
     "ipc:ipc_single",
-    "safwk:system_ability_fwk",
+    "c_utils:utils",
+    "ffrt:libffrt",
+    "image_framework:image_native",
     "samgr:samgr_proxy",
-    "window_manager:libdm",
   ]
 }
 
