@@ -6786,7 +6786,7 @@ std::shared_ptr<AppExecFwk::AbilityInfo> SceneSessionManager::GetFreeInstalledAt
 }
 
 static void GetTopWindowByTraverseSessionTree(const sptr<SceneSession>& session,
-    uint32_t& topWinId, uint32_t& zOrder)
+    uint32_t& topWinId, uint32_t& zOrder, const std::vector<int32_t>& pendingWindowIds)
 {
     const auto& subVec = session->GetSubSession();
     for (const auto& subSession : subVec) {
@@ -6795,10 +6795,12 @@ static void GetTopWindowByTraverseSessionTree(const sptr<SceneSession>& session,
                 "subSession is null or subWin's callingPid is not equal to mainWin's callingPid");
             continue;
         }
-        if ((subSession->GetSessionState() == SessionState::STATE_FOREGROUND ||
+        int32_t subSessionId = subSession->GetPersistentId();
+        if (pendingWindowIds.find(subSessionId) != deletedDisplayId2GroupIdMap_.end() &&
+            (subSession->GetSessionState() == SessionState::STATE_FOREGROUND ||
              subSession->GetSessionState() == SessionState::STATE_ACTIVE) &&
             subSession->GetZOrder() > zOrder) {
-            topWinId = static_cast<uint32_t>(subSession->GetPersistentId());
+            topWinId = static_cast<uint32_t>();
             zOrder = subSession->GetZOrder();
             TLOGD(WmsLogTag::WMS_SUB, "Current zorder is larger than mainWin, mainId: %{public}d, "
                 "topWinId: %{public}d, zOrder: %{public}d", session->GetPersistentId(), topWinId, zOrder);
@@ -6809,7 +6811,6 @@ static void GetTopWindowByTraverseSessionTree(const sptr<SceneSession>& session,
     }
 }
 
-/** @note @window.hierarchy */
 /** @note @window.hierarchy */
 WMError SceneSessionManager::GetTopWindowId(uint32_t mainWinId, uint32_t& topWinId,
     const std::vector<int32_t>& pendingWindowIds)
@@ -6828,6 +6829,53 @@ WMError SceneSessionManager::GetTopWindowId(uint32_t mainWinId, uint32_t& topWin
         uint32_t zOrder = mainSession->GetZOrder();
         topWinId = mainWinId;
         GetTopWindowByTraverseSessionTree(mainSession, topWinId, zOrder);
+        TLOGNI(WmsLogTag::WMS_SUB, "[GetTopWin] Get top window, mainId: %{public}d, topWinId: %{public}d, "
+            "zOrder: %{public}d", mainWinId, topWinId, zOrder);
+        return WMError::WM_OK;
+    };
+
+    if (!Session::IsScbCoreEnabled()) {
+        return taskScheduler_->PostSyncTask(task, "GetTopWindowId");
+    }
+    bool postNow = false;
+    auto mainSession = GetSceneSession(mainWinId);
+    if (mainSession != nullptr) {
+        postNow = !(mainSession->GetUIStateDirty());
+    }
+    auto mainEventRunner = AppExecFwk::EventRunner::GetMainEventRunner();
+    if (postNow || (mainEventRunner && mainEventRunner->IsCurrentRunnerThread()) ||
+        taskScheduler_->GetEventHandler()->GetEventRunner()->IsCurrentRunnerThread()) {
+        return taskScheduler_->PostSyncTask(task, "GetTopWindowId");
+    }
+    TLOGI(WmsLogTag::WMS_PIPELINE, "wait for flush UI, id: %{public}d", mainWinId);
+    {
+        std::unique_lock<std::mutex> lock(nextFlushCompletedMutex_);
+        if (DmUtils::safe_wait_for(nextFlushCompletedCV_, lock, std::chrono::milliseconds(GET_TOP_WINDOW_DELAY)) ==
+            std::cv_status::timeout) {
+            TLOGW(WmsLogTag::WMS_PIPELINE, "wait for 100ms");
+        }
+    }
+    return taskScheduler_->PostSyncTask(task, "GetTopWindowId");
+}
+
+/** @note @window.hierarchy */
+WMError SceneSessionManager::GetTopWindowId(uint32_t mainWinId, uint32_t& topWinId,
+    const std::vector<int32_t>& pendingWindowIds)
+{
+    const auto& callingPid = IPCSkeleton::GetCallingRealPid();
+    auto task = [this, mainWinId, &topWinId, callingPid, pendingWindowIds]() {
+        const auto& mainSession = GetSceneSession(mainWinId);
+        if (mainSession == nullptr) {
+            return WMError::WM_ERROR_INVALID_WINDOW;
+        }
+
+        if (callingPid != mainSession->GetCallingPid()) {
+            TLOGNE(WmsLogTag::WMS_HIERARCHY, "Permission denied, not destroy by the same process");
+            return WMError::WM_ERROR_INVALID_PERMISSION;
+        }
+        uint32_t zOrder = mainSession->GetZOrder();
+        topWinId = mainWinId;
+        GetTopWindowByTraverseSessionTree(mainSession, topWinId, zOrder, pendingWindowIds);
         TLOGNI(WmsLogTag::WMS_SUB, "[GetTopWin] Get top window, mainId: %{public}d, topWinId: %{public}d, "
             "zOrder: %{public}d", mainWinId, topWinId, zOrder);
         return WMError::WM_OK;
