@@ -92,7 +92,7 @@ bool IntentionEventManager::EnableInputEventListener(Ace::UIContent* uiContent,
     auto listener =
         std::make_shared<IntentionEventManager::InputEventListener>(uiContent, eventHandler, window);
     MMI::InputManager::GetInstance()->SetWindowInputEventConsumer(listener, eventHandler);
-    TLOGI(WmsLogTag::WMS_EVENT, "EnableInputEventListener SetWindowInputEventConsumer success, wid:%{public}u"
+    TLOGI(WmsLogTag::WMS_EVENT, "EnableInputEventListener SetWindowInputEventConsumer success, wid:%{public}u",
         window->GetWindowId());
 
     if (IS_BETA) {
