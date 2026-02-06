@@ -6800,7 +6800,7 @@ static void GetTopWindowByTraverseSessionTree(const sptr<SceneSession>& session,
             (subSession->GetSessionState() == SessionState::STATE_FOREGROUND ||
              subSession->GetSessionState() == SessionState::STATE_ACTIVE) &&
             subSession->GetZOrder() > zOrder) {
-            topWinId = static_cast<uint32_t>();
+            topWinId = static_cast<uint32_t>(subSession->GetPersistentId());
             zOrder = subSession->GetZOrder();
             TLOGD(WmsLogTag::WMS_SUB, "Current zorder is larger than mainWin, mainId: %{public}d, "
                 "topWinId: %{public}d, zOrder: %{public}d", session->GetPersistentId(), topWinId, zOrder);

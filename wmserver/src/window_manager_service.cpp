@@ -1315,7 +1315,8 @@ WMError WindowManagerService::ToggleShownStateForAllAppWindows()
     return WMError::WM_OK;
 }
 
-WMError WindowManagerService::GetTopWindowId(uint32_t mainWinId, uint32_t& topWinId)
+WMError WindowManagerService::GetTopWindowId(uint32_t mainWinId, uint32_t& topWinId,
+    const std::vector<int32_t>& pendingWindowIds)
 {
     auto task = [this, &topWinId, mainWinId]() {
         return windowController_->GetTopWindowId(mainWinId, topWinId);
