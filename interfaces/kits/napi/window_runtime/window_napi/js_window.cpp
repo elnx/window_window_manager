@@ -998,6 +998,14 @@ napi_value JsWindow::GetWindowLimitsVP(napi_env env, napi_callback_info info)
 }
 
 /** @note @window.layout */
+napi_value JsWindow::AttachLayoutToParentWindow(napi_env env, napi_callback_info info)
+{
+    TLOGD(WmsLogTag::WMS_LAYOUT, "[NAPI]");
+    JsWindow* me = CheckParamsAndGetThis<JsWindow>(env, info);
+    return (me != nullptr) ? me->OnAttachLayoutToParentWindow(env, info) : nullptr;
+}
+
+/** @note @window.layout */
 napi_value JsWindow::SetWindowLimits(napi_env env, napi_callback_info info)
 {
     TLOGD(WmsLogTag::DEFAULT, "[NAPI]");
@@ -7781,6 +7789,147 @@ napi_value JsWindow::OnGetWindowLimitsVP(napi_env env, napi_callback_info info)
     } else {
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, "[window][getWindowLimitsVP]msg: Nullptr");
     }
+}
+
+/** @note @window.layout */
+napi_value JsWindow::OnAttachLayoutToParentWindow(napi_env env, napi_callback_info info)
+{
+    size_t argc = FOUR_PARAMS_SIZE;
+    napi_value argv[FOUR_PARAMS_SIZE] = { nullptr };
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    if (argc < INDEX_ONE) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "argc is invalid: %{public}zu", argc);
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][attachLayoutToParentWindow]msg: The number of parameters is invalid.");
+    }
+    WindowAnchorInfo acceptAnchorInfo;
+    if (argc > INDEX_ONE && !ConvertFromJsValue(env, argv[INDEX_ZERO], acceptAnchorInfo)) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to convert parameter to acceptAnchorInfo");
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][attachLayoutToParentWindow]msg: Failed to convert parameter to acceptAnchorInfo.");
+    }
+    SubWindowAttachOptions windowAttachOptions;
+    if (argc > INDEX_TWO && !ConvertFromJsValue(env, argv[INDEX_ONE], windowAttachOptions)) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to convert parameter to windowAttachOptions");
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][attachLayoutToParentWindow]msg: Failed to convert parameter to windowAttachOptions.");
+    }
+
+    // Handle parentWindowSizeChangeCallback parameter (optional third parameter)
+    std::shared_ptr<NativeReference> sizeCallbackRef = nullptr;
+    if (argc > INDEX_TWO) {
+        napi_valuetype valueType = napi_undefined;
+        napi_typeof(env, argv[INDEX_TWO], &valueType);
+        if (valueType == napi_function) {
+            napi_ref ref;
+            napi_status status = napi_create_reference(env, argv[INDEX_TWO], 1, &ref);
+            if (status == napi_ok) {
+                sizeCallbackRef = std::shared_ptr<NativeReference>(new (std::nothrow) NativeReference(env, ref),
+                    [](NativeReference* ptr) {
+                        if (ptr != nullptr) {
+                            delete ptr;
+                        }
+                    });
+            }
+        }
+    }
+
+    // Handle parentWindowStatusChangeCallback parameter (optional fourth parameter)
+    std::shared_ptr<NativeReference> statusCallbackRef = nullptr;
+    if (argc > INDEX_THREE) {
+        napi_valuetype valueType = napi_undefined;
+        napi_typeof(env, argv[INDEX_THREE], &valueType);
+        if (valueType == napi_function) {
+            napi_ref ref;
+            napi_status status = napi_create_reference(env, argv[INDEX_THREE], 1, &ref);
+            if (status == napi_ok) {
+                statusCallbackRef = std::shared_ptr<NativeReference>(new (std::nothrow) NativeReference(env, ref),
+                    [](NativeReference* ptr) {
+                        if (ptr != nullptr) {
+                            delete ptr;
+                        }
+                    });
+            }
+        }
+    }
+
+    const char* const where = __func__;
+    napi_value result = nullptr;
+    std::shared_ptr napiAsyncTask = CreateEmptyAsyncTask(env, nullptr, &result);
+    WindowAnchorInfo anchorInfo = {acceptAnchorInfo.anchorType, acceptAnchorInfo.offset.x, acceptAnchorInfo.offset.y,
+    windowAttachOptions.currentLayoutMode};
+
+    // Store callbacks in JsWindow instance and set up C++ callbacks
+    JsWindow* jsWindow = this;
+    auto asyncTask = [weakToken = wptr(windowToken_), task = napiAsyncTask, env, anchorInfo, windowAttachOptions, where,
+            jsWindow, sizeCallbackRef, statusCallbackRef] {
+        auto window = weakToken.promote();
+        if (window == nullptr) {
+            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s window is nullptr", where);
+            task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
+                "[window][attachLayoutToParentWindow]msg: Window is nullptr."));
+            return;
+        }
+        if (!WindowHelper::IsSubWindow(window->GetType())) {
+            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s only sub window is valid", where);
+            task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_CALLING,
+                "[window][attachLayoutToParentWindow]msg: Only sub window is valid."));
+            return;
+        }
+
+        // Set up the C++ callback for parent window size change
+        if (sizeCallbackRef != nullptr && jsWindow != nullptr) {
+            jsWindow->parentWindowSizeChangeCallback_ = sizeCallbackRef;
+            windowAttachOptions.SetParentWindowSizeChangeCallback([jsWindow]() {
+                if (jsWindow != nullptr && jsWindow->parentWindowSizeChangeCallback_ != nullptr) {
+                    auto callbackTask = [jsWindow]() {
+                        napi_env env = jsWindow->parentWindowSizeChangeCallback_->env();
+                        napi_value callback = jsWindow->parentWindowSizeChangeCallback_->Get();
+                        if (callback != nullptr) {
+                            napi_value global;
+                            napi_get_global(env, &global);
+                            napi_call_function(env, global, callback, 0, nullptr, nullptr);
+                        }
+                    };
+                    napi_send_event(env, callbackTask, napi_eprio_high, "ParentWindowSizeChange");
+                }
+            });
+        }
+
+        // Set up the C++ callback for parent window status change
+        if (statusCallbackRef != nullptr && jsWindow != nullptr) {
+            jsWindow->parentWindowStatusChangeCallback_ = statusCallbackRef;
+            windowAttachOptions.SetParentWindowStatusChangeCallback([jsWindow]() {
+                if (jsWindow != nullptr && jsWindow->parentWindowStatusChangeCallback_ != nullptr) {
+                    auto callbackTask = [jsWindow]() {
+                        napi_env env = jsWindow->parentWindowStatusChangeCallback_->env();
+                        napi_value callback = jsWindow->parentWindowStatusChangeCallback_->Get();
+                        if (callback != nullptr) {
+                            napi_value global;
+                            napi_get_global(env, &global);
+                            napi_call_function(env, global, callback, 0, nullptr, nullptr);
+                        }
+                    };
+                    napi_send_event(env, callbackTask, napi_eprio_high, "ParentWindowStatusChange");
+                }
+            });
+        }
+
+        WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(window->SetWindowAnchorInfo(anchorInfo));
+        if (ret == WmErrorCode::WM_OK) {
+            task->Resolve(env, NapiGetUndefined(env));
+        } else {
+            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s failed, ret %{public}d", where, ret);
+            task->Reject(env, JsErrUtils::CreateJsError(env, ret,
+                "[window][attachLayoutToParentWindow]msg: Set window anchor info failed."));
+        }
+    };
+    napi_status status = napi_send_event(env, asyncTask, napi_eprio_high, "OnAttachLayoutToParentWindow");
+    if (status != napi_status::napi_ok) {
+        napiAsyncTask->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
+            "[window][attachLayoutToParentWindow]msg: Send event failed."));
+    }
+    return result;
 }
 
 napi_value JsWindow::OnSetWindowDecorVisible(napi_env env, napi_callback_info info)

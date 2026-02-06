@@ -476,6 +476,7 @@ void MainSession::NotifySubSessionRectChangeByAnchor(const WSRect& parentRect,
 {
     for (const auto& subSession : GetSubSession()) {
         if (subSession && subSession->GetWindowAnchorInfo().isAnchorEnabled_) {
+            // 子窗感知到父窗的rect更新，调用各自的WindowAnchorInfo中的parentWindowSizeChangeCallBack,通知应用主窗的rect发生了变化
             WSRect subRect = subSession->GetSessionRect();
             subSession->CalcSubWindowRectByAnchor(parentRect, subRect);
             subSession->NotifySessionRectChange(subRect, reason, displayId);

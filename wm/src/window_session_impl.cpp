@@ -8020,12 +8020,14 @@ void WindowSessionImpl::NotifyWindowStatusChange(WindowMode mode)
         windowStatus, lastWindowStatus_.load(), windowSystemConfig_.skipRedundantWindowStatusNotifications_);
     lastWindowStatus_.store(windowStatus);
     std::lock_guard<std::recursive_mutex> lockListener(windowStatusChangeListenerMutex_);
+    NotifySubSessionStatusChangeByAnchor();
     auto windowStatusChangeListeners = GetListeners<IWindowStatusChangeListener>();
     for (auto& listener : windowStatusChangeListeners) {
         if (listener != nullptr) {
             listener->OnWindowStatusChange(windowStatus);
         }
     }
+
     if (state_ != WindowState::STATE_HIDDEN) {
         auto ret = HiSysEventWrite(
             HiviewDFX::HiSysEvent::Domain::WINDOW_MANAGER,
@@ -8035,6 +8037,19 @@ void WindowSessionImpl::NotifyWindowStatusChange(WindowMode mode)
             "WINDOW_MODE", static_cast<int32_t>(mode));
         if (ret) {
             TLOGW(WmsLogTag::WMS_FOCUS, "write event fail, WINDOW_STATUS_CHANGE, ret=%{public}d", ret);
+        }
+    }
+}
+
+/** @note @window.layout */
+void WindowSessionImpl::NotifySubSessionStatusChangeByAnchor()
+{
+    std::vector<sptr<WindowSessionImpl>> subSessions;
+    GetSubWindows(GetPersistentId(), subSessions);
+    for (const auto& subSession : subSessions) {
+        auto property = subSession->GetProperty();
+        if (property && property->GetWindowAnchorInfo().isAnchorEnabled_) {
+            // 子窗感知到父窗的rect更新，调用各自的WindowAnchorInfo中的parentWindowStatusChangeCallBack,通知应用主窗的status发生了变化
         }
     }
 }
