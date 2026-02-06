@@ -5604,7 +5604,9 @@ WSError SceneSessionManager::DestroyAndDisconnectSpecificSession(const int32_t p
         }
 
         if (callingPid != sceneSession->GetCallingPid()) {
-            TLOGNE(WmsLogTag::WMS_LIFE, "Permission denied, not destroy by the same process");
+            TLOGNE(WmsLogTag::WMS_LIFE,
+                "Permission denied, not destroy by the same process, CallingPid:%{public}d, "
+                "sceneSession callingPid:%{public}d", callingPid, SceneSession->GetCallingPid());
             return WSError::WS_ERROR_INVALID_PERMISSION;
         }
         return DestroyAndDisconnectSpecificSessionInner(persistentId);
@@ -5629,7 +5631,9 @@ WSError SceneSessionManager::DestroyAndDisconnectSpecificSessionWithDetachCallba
         }
 
         if (callingPid != sceneSession->GetCallingPid()) {
-            TLOGNE(WmsLogTag::WMS_LIFE, "Permission denied, not destroy by the same process");
+            TLOGNE(WmsLogTag::WMS_LIFE,
+                "Permission denied, not destroy by the same process CallingPid:%{public}d, "
+                "sceneSession callingPid:%{public}d", callingPid, SceneSession->GetCallingPid());
             return WSError::WS_ERROR_INVALID_PERMISSION;
         }
         sceneSession->RegisterDetachCallback(iface_cast<IPatternDetachCallback>(callback));

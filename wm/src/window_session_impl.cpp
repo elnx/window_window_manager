@@ -2221,6 +2221,8 @@ void WindowSessionImpl::ReleaseUIContent()
 void WindowSessionImpl::DestroyExistUIContent()
 {
     if (auto uiContent = GetUIContentSharedPtr()) {
+        TLOGI(WmsLogTag::WMS_LIFE, "persistentId = %{public}d , windowId = %{public}d",
+              GetPersistentId(), GetWindowId());
         uiContent->Destroy();
     }
 }
@@ -2270,6 +2272,8 @@ WMError WindowSessionImpl::InitUIContent(const std::string& contentInfo, void* e
     WindowSetUIContentType setUIContentType, BackupAndRestoreType restoreType, AppExecFwk::Ability* ability,
     OHOS::Ace::UIContentErrorCode& aceRet, int isAni)
 {
+    TLOGI(WmsLogTag::WMS_LIFE, "persistentId = %{public}d , windowId = %{public}d , intentParam = %{public}u ,
+        setUIContentType = %{public}d", GetPersistentId(), GetWindowId(), intentParam_.empty(), setUIContentType);
     DestroyExistUIContent();
     std::unique_ptr<Ace::UIContent> uiContent = UIContentCreate(ability, (void*)env, isAni);
     if (uiContent == nullptr) {
