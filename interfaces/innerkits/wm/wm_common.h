@@ -1455,9 +1455,14 @@ struct WindowAnchorInfo : public Parcelable {
     WindowAnchor windowAnchor_ = WindowAnchor::TOP_START;
     int32_t offsetX_ = 0;
     int32_t offsetY_ = 0;
+    Position position_ = {0, 0};
+    std::string currentLayoutMode_ = "";
 
     WindowAnchorInfo() {}
     WindowAnchorInfo(bool isAnchorEnabled) : isAnchorEnabled_(isAnchorEnabled) {}
+    WindowAnchorInfo(WindowAnchor windowAnchor, int32_t offsetX, int32_t offsetY, CurrentLayoutMode currentLayoutMode :
+        windowAnchor_(windowAnchor), offsetX_(position.x), offsetY_(position.y),
+        currentLayoutMode_(currentLayoutMode)) {}
     WindowAnchorInfo(bool isAnchorEnabled, WindowAnchor windowAnchor, int32_t offsetX,
         int32_t offsetY) : isAnchorEnabled_(isAnchorEnabled),  windowAnchor_(windowAnchor),
         offsetX_(offsetX), offsetY_(offsetY) {}
@@ -1493,6 +1498,48 @@ struct WindowAnchorInfo : public Parcelable {
         }
         windowAnchorInfo->windowAnchor_ = static_cast<WindowAnchor>(windowAnchorMode);
         return windowAnchorInfo;
+    }
+};
+
+/**
+ * @struct SubWindowAttachOptions
+ *
+ * @brief Window attach options
+ */
+struct SubWindowAttachOptions : public Parcelable {
+    std::string currentLayoutMode_ = "";
+
+    SubWindowAttachOptions() {}
+
+    SubWindowAttachOptions(const std::string& currentLayoutMode)
+        : currentLayoutMode_(currentLayoutMode) {}
+
+    bool operator==(const SubWindowAttachOptions& other) const
+    {
+        return currentLayoutMode_ == other.currentLayoutMode_;
+    }
+
+    bool operator!=(const SubWindowAttachOptions& other) const
+    {
+        return !(*this == other);
+    }
+
+    bool Marshalling(Parcel& parcel) const override
+    {
+        return parcel.WriteString(currentLayoutMode_);
+    }
+
+    static SubWindowAttachOptions* Unmarshalling(Parcel& parcel)
+    {
+        SubWindowAttachOptions* attachOptions = new(std::nothrow) SubWindowAttachOptions();
+        if (attachOptions == nullptr) {
+            return nullptr;
+        }
+        if (!parcel.ReadString(attachOptions->currentLayoutMode_)) {
+            delete attachOptions;
+            return nullptr;
+        }
+        return attachOptions;
     }
 };
 
