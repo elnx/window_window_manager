@@ -66,6 +66,7 @@
 #include "sys_cap_util.h"
 #include "wm_common_inner.h"
 #include "window_input_redistribute_impl.h"
+#include "page_switch_log.h"
 
 namespace OHOS::Accessibility {
 class AccessibilityEventInfo;
@@ -9233,6 +9234,16 @@ WMError WindowSessionImpl::UpdateCompatibleStyleMode(CompatibleStyleMode mode)
     property_->SetPageCompatibleMode(mode);
     hostSession->NotifyCompatibleModeChange(mode);
     return WMError::WM_OK;
+}
+
+void WindowSessionImpl::RecordWindowLifeCycleChange(const std::string& windowEvent)
+{
+    std::ostringstream oss;
+    oss << "window " << windowEvent
+        << ", name: " << GetWindowName()
+        << ", id: " << GetWindowId()
+        << ", displayId: " << GetDisplayId();
+    WritePageSwitchStr(oss.str());
 }
 } // namespace Rosen
 } // namespace OHOS

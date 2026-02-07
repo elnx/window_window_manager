@@ -638,6 +638,11 @@ public:
     void SetNavDestinationInfo(const std::string& navDestinationInfo) override;
     void NotifyUIContentDestroy();
 
+    /*
+     * Window Lifecycle Record
+     */
+    void RecordWindowLifeCycleChange(const std::string& widnowEvent);
+
     WSError UpdateIsShowDecorInFreeMultiWindow(bool isShow) override;
 
 protected:
