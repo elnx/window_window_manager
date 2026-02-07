@@ -46,6 +46,8 @@ public:
     MOCK_METHOD(sptr<IRemoteObject>, GetSessionManagerServiceInner, (int32_t), (override));
     MOCK_METHOD(ErrCode, CheckClientIsSystemUser, (), (override));
     MOCK_METHOD(sptr<IRemoteObject>, GetSceneSessionManagerInner, (int32_t, bool), (override));
+    MOCK_METHOD(ErrCode, InitDisplayIdAndUserIdByClient, (int32_t, int32_t&, DisplayId&), (override));
+    MOCK_METHOD(sptr<IRemoteObject>, GetSceneSessionManager, (), (override));
 };
 
 namespace {
@@ -152,22 +154,44 @@ HWTEST(MockSessionManagerServiceTest, RecoverSCBSnapshotSkipByUserId, TestSize.L
 }
 
 /**
- * @tc.name: SetSessionManagerServiceFailed
- * @tc.desc: test the function of SetSessionManagerServiceFailed
+ * @tc.name: SetSessionManagerService
+ * @tc.desc: test the function of SetSessionManagerService
  * @tc.type: FUNC
  */
-HWTEST(MockSessionManagerServiceTest, SetSessionManagerServiceFailed, TestSize.Level1)
+HWTEST(MockSessionManagerServiceTest, SetSessionManagerService, TestSize.Level1)
 {
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+    bool ret;
     MockMockSessionManagerService mockMockSms;
-    sptr<IRemoteObject> nullSessionManagerService = nullptr;
-    bool result = mockMockSms.SetSessionManagerService(nullSessionManagerService);
-    EXPECT_EQ(result, false);
+    // Mock SessionManagerService
+    auto service = sptr<RemoteObjectMocker>::MakeSptr();
+    EXPECT_CALL(*service, AddDeathRecipient(_)).WillRepeatedly(Return(false));
+    EXPECT_CALL(*service, IsProxyObject()).WillRepeatedly(Return(true));
 
-    sptr<IRemoteObject> mockSessionManagerService = sptr<IRemoteObjectMocker>::MakeSptr();
-    // Mock GetUserIdByCallingUid() 返回非法用户id -1
+    // branch 1: null service
+    ret = mockMockSms.SetSessionManagerService(nullptr);
+    EXPECT_EQ(false, ret);
+
+    // branch 2: mock wms userId return -1
     EXPECT_CALL(mockMockSms, GetUserIdByCallingUid()).Times(1).WillOnce(Return(-1));
-    result = mockMockSms.SetSessionManagerService(mockSessionManagerService);
-    EXPECT_EQ(result, false);
+    ret = mockMockSms.SetSessionManagerService(service);
+    EXPECT_EQ(false, ret);
+
+    // branch 3: mock wms userId return 100
+    EXPECT_CALL(mockMockSms, GetUserIdByCallingUid()).Times(1).WillOnce(Return(100));
+    mockMockSms.defaultWMSUserId_ = INVALID_USER_ID;
+    ret = mockMockSms.SetSessionManagerService(service);
+    EXPECT_TRUE(g_errLog.find("Set defaultWMSUserId_") != std::string::npos);
+    EXPECT_EQ(false, ret);
+
+    // branch 4: cover the remaining branches
+    EXPECT_CALL(mockMockSms, GetUserIdByCallingUid()).Times(1).WillOnce(Return(100));
+    mockMockSms.defaultWMSUserId_ = 100;
+    ret = mockMockSms.SetSessionManagerService(service);
+    EXPECT_EQ(false, ret);
+
+    LOG_SetCallback(nullptr);
 }
 
 /**
@@ -239,98 +263,36 @@ HWTEST(MockSessionManagerServiceTest, GetSessionManagerServiceByUserId, TestSize
  */
 HWTEST(MockSessionManagerServiceTest, RegisterSMSRecoverListener, TestSize.Level1)
 {
-    MockMockSessionManagerService mockMockSms;
+    ErrCode ret;
     int32_t userId = 100;
     bool isLite = false;
-    ErrCode ret = ERR_OK;
     sptr<IRemoteObject> listener = nullptr;
+    MockMockSessionManagerService mockMockSms;
 
-    // branch 1
+    // branch 1: nullptr
     ret = mockMockSms.RegisterSMSRecoverListener(userId, isLite, listener);
     EXPECT_EQ(ret, ERR_INVALID_VALUE);
 
-    // branch 2
+    // branch 2: clientUserId is INVALID_USER_ID
     listener = sptr<IRemoteObjectMocker>::MakeSptr();
     EXPECT_CALL(mockMockSms, GetUserIdByCallingUid()).Times(1).WillOnce(Return(-1));
     ret = mockMockSms.RegisterSMSRecoverListener(userId, isLite, listener);
     EXPECT_EQ(ret, ERR_INVALID_VALUE);
 
-    // branch 3: clientUserId == SYSTEM_USERID
-    // branch 3-1
-    EXPECT_CALL(mockMockSms, GetUserIdByCallingUid()).Times(1).WillOnce(Return(0));
-    userId = -1; // INVALID_USER_ID
-    EXPECT_CALL(mockMockSms, GetForegroundOsAccountDisplayId(_, _)).Times(1).WillOnce(Return(ERR_NONE));
-    ret = mockMockSms.RegisterSMSRecoverListener(userId, isLite, listener);
-    EXPECT_EQ(ret, ERR_NONE);
-
-    // branch 3-2
-    EXPECT_CALL(mockMockSms, GetUserIdByCallingUid()).Times(1).WillOnce(Return(0));
-    userId = 101;
-    EXPECT_CALL(mockMockSms, GetForegroundOsAccountDisplayId(_, _)).Times(1).WillOnce(Return(ERR_NONE));
-    ret = mockMockSms.RegisterSMSRecoverListener(userId, isLite, listener);
-    EXPECT_EQ(ret, ERR_NONE);
-
-    // branch 4: clientUserId != SYSTEM_USERID
-    EXPECT_CALL(mockMockSms, GetUserIdByCallingUid()).Times(1).WillOnce(Return(101));
-    userId = -1; // INVALID_USER_ID
-    ret = mockMockSms.RegisterSMSRecoverListener(userId, isLite, listener);
-    EXPECT_EQ(ret, ERR_WOULD_BLOCK);
-
-    // branch 5: NotifyWMSConnectionStatus
-    EXPECT_CALL(mockMockSms, GetUserIdByCallingUid()).Times(1).WillOnce(Return(0));
-    EXPECT_CALL(mockMockSms, GetForegroundOsAccountDisplayId(_, _)).Times(1).WillOnce(Return(ERR_OK));
-    userId = 100;
-    mockMockSms.RegisterSMSRecoverListener(userId, isLite, listener);
-}
-
-/**
- * @tc.name: RegisterSMSRecoverListener
- * @tc.desc: test the function of RegisterSMSRecoverListener
- * @tc.type: FUNC
- */
-HWTEST(MockSessionManagerServiceTest, RegisterSMSRecoverListener, TestSize.Level1)
-{
-    MockMockSessionManagerService mockMockSms;
-    int32_t userId = 100;
-    bool isLite = false;
-    ErrCode ret = ERR_OK;
-    sptr<IRemoteObject> listener = nullptr;
-
-    // branch 1
+    // branch 3: clientUserId > INVALID_USER_ID
+    // branch 3-1: InitDisplayIdAndUserIdByClient return ERR_INVALID_VALUE
+    EXPECT_CALL(mockMockSms, GetUserIdByCallingUid()).WillRepeatedly(Return(100));
+    EXPECT_CALL(mockMockSms, InitDisplayIdAndUserIdByClient(_, _, _)).Times(1).WillOnce(Return(ERR_INVALID_VALUE));
     ret = mockMockSms.RegisterSMSRecoverListener(userId, isLite, listener);
     EXPECT_EQ(ret, ERR_INVALID_VALUE);
 
-    // branch 2
-    listener = sptr<IRemoteObjectMocker>::MakeSptr();
-    EXPECT_CALL(mockMockSms, GetUserIdByCallingUid()).Times(1).WillOnce(Return(-1));
-    ret = mockMockSms.RegisterSMSRecoverListener(userId, isLite, listener);
-    EXPECT_EQ(ret, ERR_INVALID_VALUE);
-
-    // branch 3: clientUserId == SYSTEM_USERID
-    // branch 3-1
-    EXPECT_CALL(mockMockSms, GetUserIdByCallingUid()).Times(1).WillOnce(Return(0));
-    userId = -1; // INVALID_USER_ID
-    EXPECT_CALL(mockMockSms, GetForegroundOsAccountDisplayId(_, _)).Times(1).WillOnce(Return(ERR_NONE));
-    ret = mockMockSms.RegisterSMSRecoverListener(userId, isLite, listener);
-    EXPECT_EQ(ret, ERR_NONE);
-
     // branch 3-2
-    EXPECT_CALL(mockMockSms, GetUserIdByCallingUid()).Times(1).WillOnce(Return(0));
-    userId = 101;
-    EXPECT_CALL(mockMockSms, GetForegroundOsAccountDisplayId(_, _)).Times(1).WillOnce(Return(ERR_NONE));
-    ret = mockMockSms.RegisterSMSRecoverListener(userId, isLite, listener);
-    EXPECT_EQ(ret, ERR_NONE);
-
-    // branch 4: clientUserId != SYSTEM_USERID
-    EXPECT_CALL(mockMockSms, GetUserIdByCallingUid()).Times(1).WillOnce(Return(101));
-    userId = -1; // INVALID_USER_ID
+    EXPECT_CALL(mockMockSms, InitDisplayIdAndUserIdByClient(_, _, _)).WillRepeatedly(Return(ERR_OK));
     ret = mockMockSms.RegisterSMSRecoverListener(userId, isLite, listener);
     EXPECT_EQ(ret, ERR_WOULD_BLOCK);
 
-    // branch 5: NotifyWMSConnectionStatus
+    // branch 4: set clientUserId is SYSTEM_USERID and return NotifyWMSConnectionStatus
     EXPECT_CALL(mockMockSms, GetUserIdByCallingUid()).Times(1).WillOnce(Return(0));
-    EXPECT_CALL(mockMockSms, GetForegroundOsAccountDisplayId(_, _)).Times(1).WillOnce(Return(ERR_OK));
-    userId = 100;
     mockMockSms.RegisterSMSRecoverListener(userId, isLite, listener);
 }
 
@@ -351,24 +313,63 @@ HWTEST(MockSessionManagerServiceTest, UnregisterSMSRecoverListener, TestSize.Lev
     ret = mockMockSms.UnregisterSMSRecoverListener(userId, isLite);
     EXPECT_EQ(ret, ERR_INVALID_VALUE);
 
-    // branch 2-1: clientUserId == SYSTEM_USERID
-    EXPECT_CALL(mockMockSms, GetUserIdByCallingUid()).Times(1).WillOnce(Return(0));
-    EXPECT_CALL(mockMockSms, GetForegroundOsAccountDisplayId(_, _)).Times(1).WillOnce(Return(ERR_NONE));
-    userId = -1; // INVALID_USER_ID
+    // branch 2: mock InitDisplayIdAndUserIdByClient return ERR_INVALID_VALUE
+    EXPECT_CALL(mockMockSms, GetUserIdByCallingUid()).Times(2).WillOnce(Return(0));
+    EXPECT_CALL(mockMockSms, InitDisplayIdAndUserIdByClient(_, _, _)).Times(1).WillOnce(Return(ERR_INVALID_VALUE));
     ret = mockMockSms.UnregisterSMSRecoverListener(userId, isLite);
-    EXPECT_EQ(ret, ERR_NONE);
+    EXPECT_EQ(ret, ERR_INVALID_VALUE);
 
-    // branch 2-2: clientUserId == SYSTEM_USERID
-    EXPECT_CALL(mockMockSms, GetUserIdByCallingUid()).Times(1).WillOnce(Return(0));
-    EXPECT_CALL(mockMockSms, GetForegroundOsAccountDisplayId(_, _)).Times(1).WillOnce(Return(ERR_NONE));
-    userId = 101; // userId != INVALID_USER_ID
-    ret = mockMockSms.UnregisterSMSRecoverListener(userId, isLite);
-    EXPECT_EQ(ret, ERR_NONE);
-
-    // branch 3: clientUserId != SYSTEM_USERID
-    EXPECT_CALL(mockMockSms, GetUserIdByCallingUid()).Times(1).WillOnce(Return(100));
+    // branch3: cover all branches
+    EXPECT_CALL(mockMockSms, InitDisplayIdAndUserIdByClient(_, _, _)).Times(1).WillOnce(Return(ERR_OK));
     ret = mockMockSms.UnregisterSMSRecoverListener(userId, isLite);
     EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.name: UnregisterSMSRecoverListenerInner
+ * @tc.desc: test the function of UnregisterSMSRecoverListenerInner
+ * @tc.type: FUNC
+ */
+HWTEST(MockSessionManagerServiceTest, UnregisterSMSRecoverListenerInner, TestSize.Level1)
+{
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+    MockMockSessionManagerService mockMockSms;
+    int32_t clientUserId;
+    int32_t pid = 0;
+    bool isLite = false;
+    DisplayId displayId = 0;
+    auto service = sptr<IRemoteObjectMocker>::MakeSptr();
+    auto listener = iface_cast<ISessionManagerServiceRecoverListener>(service);
+
+    // branch 1: clientUserId == SYSTEM_USERID
+    // branch 1-1
+    clientUserId = 0;
+    mockMockSms.systemAppRecoverListenerMap_.clear();
+    mockMockSms.UnregisterSMSRecoverListenerInner(clientUserId, displayId, pid, isLite);
+    EXPECT_TRUE(g_errLog.find("systemAppSmsRecoverListenerMap is null") != std::string::npos);
+
+    // branch 1-2
+    g_errLog.clear();
+    mockMockSms.systemAppRecoverListenerMap_[displayId][pid] = listener;
+    mockMockSms.UnregisterSMSRecoverListenerInner(clientUserId, displayId, pid, isLite);
+    EXPECT_FALSE(g_errLog.find("systemAppSmsRecoverListenerMap is null") != std::string::npos);
+
+    // branch 2: clientUserId != SYSTEM_USERID
+    // branch 2-1
+    g_errLog.clear();
+    clientUserId = 100;
+    mockMockSms.recoverListenerMap_.clear();
+    mockMockSms.UnregisterSMSRecoverListenerInner(clientUserId, displayId, pid, isLite);
+    EXPECT_TRUE(g_errLog.find("smsRecoverListenerMap is null") != std::string::npos);
+
+    // branch 2-2
+    g_errLog.clear();
+    mockMockSms.recoverListenerMap_[clientUserId][pid] = listener;
+    mockMockSms.UnregisterSMSRecoverListenerInner(clientUserId, displayId, pid, isLite);
+    EXPECT_FALSE(g_errLog.find("smsRecoverListenerMap is null") != std::string::npos);
+
+    LOG_SetCallback(nullptr);
 }
 
 /**
@@ -500,11 +501,25 @@ HWTEST(MockSessionManagerServiceTest, NotifySceneBoardAvailableToClient, TestSiz
  */
 HWTEST(MockSessionManagerServiceTest, NotifyWMSConnected, TestSize.Level1)
 {
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
     int32_t userId = 100;
-    int32_t screenId = 0;
-    bool isColdStart = false;
+    DisplayId screenId = 0;
+    bool isColdStart = true;
     MockMockSessionManagerService mockMockSms;
+
+    // branch 1
+    mockMockSms.defaultScreenId_ = screenId;
     mockMockSms.NotifyWMSConnected(userId, screenId, isColdStart);
+    EXPECT_TRUE(g_errLog.find("Set defaultWMSUserId_") != std::string::npos);
+
+    // branch 2
+    isColdStart = false;
+    screenId = 1;
+    mockMockSms.NotifyWMSConnected(userId, screenId, isColdStart);
+    EXPECT_TRUE(g_errLog.find("User switched") != std::string::npos);
+
+    LOG_SetCallback(nullptr);
 }
 
 /**
@@ -569,15 +584,8 @@ HWTEST(MockSessionManagerServiceTest, DefaultSceneSessionManager, TestSize.Level
     ON_CALL(mockMockSms, GetSessionManagerServiceInner(_)).WillByDefault(Invoke([&mockMockSms]() {
         return mockMockSms.MockSessionManagerService::GetSessionManagerServiceInner(100);
     }));
-    std::vector<std::string> args = { "arg1" };
-    std::string info = "info";
-    std::string& dumpInfo = info;
-    mockMockSms.DumpSessionInfo(args, dumpInfo);
-    std::vector<uint64_t> windowIdList = { 111, 222 };
-    std::vector<uint64_t> surfaceNodeIds = { 111, 222 };
     std::vector<int32_t> persistentIds = { 111, 222 };
     std::vector<string> privacyWindowTags = { "tag1", "tag2" };
-    mockMockSms.GetProcessSurfaceNodeIdByPersistentId(123, windowIdList, surfaceNodeIds);
     mockMockSms.AddSkipSelfWhenShowOnVirtualScreenList(persistentIds, 100);
     mockMockSms.RemoveSkipSelfWhenShowOnVirtualScreenList(persistentIds, 100);
     mockMockSms.SetScreenPrivacyWindowTagSwitch(0, privacyWindowTags, false);
@@ -954,6 +962,172 @@ HWTEST(MockSessionManagerServiceTest, RemoveFromMap, TestSize.Level1)
     size_t initialSize = testMap_.size();
     mockMockSms.RemoveFromMap(testMap_, testMutex_, userId);
     EXPECT_EQ(testMap_.size(), initialSize);
+}
+
+/**
+ * @tc.name: RemoveSMSDeathRecipientByUserId
+ * @tc.desc: test the function of RemoveSMSDeathRecipientByUserId
+ * @tc.type: FUNC
+ */
+HWTEST(MockSessionManagerServiceTest, RemoveSMSDeathRecipientByUserId, TestSize.Level1)
+{
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+
+    MockMockSessionManagerService mockMockSms;
+    int32_t userId = 100;
+    sptr<IRemoteObject> mockObject = nullptr;
+    mockMockSms.smsDeathRecipientMap_[userId] = nullptr;
+    EXPECT_CALL(mockMockSms, GetSessionManagerServiceInner(userId)).WillOnce(Return(nullptr));
+    mockMockSms.RemoveSMSDeathRecipientByUserId(userId);
+    EXPECT_TRUE(g_errLog.find("userId:") != std::string::npos);
+
+    g_errLog.clear();
+    sptr<IRemoteObject> mockSessionManagerService = sptr<IRemoteObjectMocker>::MakeSptr();
+    EXPECT_CALL(mockMockSms, GetSessionManagerServiceInner(userId)).WillRepeatedly(Return(mockSessionManagerService));
+    mockMockSms.smsDeathRecipientMap_.clear();
+    mockMockSms.RemoveSMSDeathRecipientByUserId(userId);
+    EXPECT_TRUE(g_errLog.find("userId:") != std::string::npos);
+
+    g_errLog.clear();
+    mockMockSms.smsDeathRecipientMap_[userId] = nullptr;
+    mockMockSms.RemoveSMSDeathRecipientByUserId(userId);
+    EXPECT_TRUE(g_errLog.find("userId:") != std::string::npos);
+
+    LOG_SetCallback(nullptr);
+}
+
+/**
+ * @tc.name: DumpSessionInfo
+ * @tc.desc: test the function of DumpSessionInfo
+ * @tc.type: FUNC
+ */
+HWTEST(MockSessionManagerServiceTest, DumpSessionInfo, TestSize.Level1)
+{
+    MockMockSessionManagerService mockMockSms;
+    std::vector<std::string> args;
+    std::string info;
+    int ret;
+
+    // branch 1
+    ret = mockMockSms.DumpSessionInfo(args, info);
+    EXPECT_EQ(-1, ret);
+
+    // branch 2
+    args.emplace_back("test");
+    EXPECT_CALL(mockMockSms, GetSessionManagerServiceInner(_)).WillOnce(Return(nullptr));
+    ret = mockMockSms.DumpSessionInfo(args, info);
+    EXPECT_EQ(-1, ret);
+
+    // branch 3
+    auto mockSessionManagerService = sptr<IRemoteObjectMocker>::MakeSptr();
+    EXPECT_CALL(mockMockSms, GetSessionManagerServiceInner(_)).WillRepeatedly(Return(mockSessionManagerService));
+    EXPECT_CALL(mockMockSms, GetSceneSessionManager()).WillOnce(Return(nullptr));
+    ret = mockMockSms.DumpSessionInfo(args, info);
+    EXPECT_EQ(-1, ret);
+
+    // branch 4：set defaultSSMRemote is not null
+    auto sceneSessionManagerRemote = sptr<IRemoteObjectMocker>::MakeSptr();
+    EXPECT_CALL(mockMockSms, GetSceneSessionManager()).WillOnce(Return(sceneSessionManagerRemote));
+    ret = mockMockSms.DumpSessionInfo(args, info);
+    EXPECT_NE(-1, ret);
+}
+
+/**
+ * @tc.name: InitDisplayIdAndUserIdByClient
+ * @tc.desc: test the function of InitDisplayIdAndUserIdByClient
+ * @tc.type: FUNC
+ */
+HWTEST(MockSessionManagerServiceTest, InitDisplayIdAndUserIdByClient, TestSize.Level1)
+{
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+    ErrCode ret;
+    MockSessionManagerService mockSms;
+    int32_t clientUserId;
+    int32_t userId;
+    DisplayId displayId = 100;
+
+    // branch 1: set clientUserId is SYSTEM_USERID
+    clientUserId = SYSTEM_USERID;
+    userId = INVALID_USER_ID;
+    mockSms.InitDisplayIdAndUserIdByClient(clientUserId, userId, displayId);
+    EXPECT_TRUE(g_errLog.find("Set userId") != std::string::npos);
+
+    // branch 2: set userId is not INVALID_USER_ID
+    g_errLog.clear();
+    userId = 100;
+    ret = mockSms.InitDisplayIdAndUserIdByClient(clientUserId, userId, displayId);
+    EXPECT_FALSE(g_errLog.find("Set userId") != std::string::npos);
+
+    // branch 3
+    clientUserId = 100;
+    ret = mockSms.InitDisplayIdAndUserIdByClient(clientUserId, userId, displayId);
+    EXPECT_EQ(ERR_OK, ret);
+
+    LOG_SetCallback(nullptr);
+}
+
+/**
+ * @tc.name: GetSceneSessionManager
+ * @tc.desc: test the function of GetSceneSessionManager
+ * @tc.type: FUNC
+ */
+HWTEST(MockSessionManagerServiceTest, GetSceneSessionManager, TestSize.Level1)
+{
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+    MockSessionManagerService mockSms;
+    mockSms.defaultWMSUserId_ = 100;
+    sptr<IRemoteObject> sessionManagerService = nullptr;
+
+    // branch 1: sessionManagerService is nullptr
+    mockSms.GetSceneSessionManager();
+    EXPECT_TRUE(g_errLog.find("Get session mgr service remote failed") != std::string::npos);
+
+    // branch 2: set userId is not INVALID_USER_ID
+    g_errLog.clear();
+    sessionManagerService = sptr<IRemoteObjectMocker>::MakeSptr();
+    mockSms.sessionManagerServiceMap_[100] = sessionManagerService;
+    EXPECT_FALSE(g_errLog.find("Get session mgr service remote failed") != std::string::npos);
+
+    LOG_SetCallback(nullptr);
+}
+
+/**
+ * @tc.name: GetProcessSurfaceNodeIdByPersistentId
+ * @tc.desc: test the function of GetProcessSurfaceNodeIdByPersistentId
+ * @tc.type: FUNC
+ */
+HWTEST(MockSessionManagerServiceTest, GetProcessSurfaceNodeIdByPersistentId, TestSize.Level1)
+{
+    g_errLog.clear();
+    LOG_SetCallback(MyLogCallback);
+    MockMockSessionManagerService mockMockSms;
+    int32_t pid = 100;
+    std::vector<uint64_t> windowIdList = {1, 2, 3};
+    std::vector<uint64_t> surfaceNodeIds = {1, 2, 3};
+    auto service = sptr<IRemoteObjectMocker>::MakeSptr();;
+
+    // branch 1: mock GetSessionManagerServiceInner() return nullptr
+    EXPECT_CALL(mockMockSms, GetSessionManagerServiceInner(_)).WillOnce(Return(nullptr));
+    mockMockSms.GetProcessSurfaceNodeIdByPersistentId(pid, windowIdList, surfaceNodeIds);
+    EXPECT_TRUE(g_errLog.find("Get session manager remote failed") != std::string::npos);
+
+    // branch 2: mock GetSceneSessionManager() return nullptr
+    EXPECT_CALL(mockMockSms, GetSessionManagerServiceInner(_)).WillOnce(Return(service));
+    EXPECT_CALL(mockMockSms, GetSceneSessionManager()).WillOnce(Return(nullptr));
+    mockMockSms.GetProcessSurfaceNodeIdByPersistentId(pid, windowIdList, surfaceNodeIds);
+    EXPECT_TRUE(g_errLog.find("Get scene session manager remote failed") != std::string::npos);
+
+    // branch 3: cover the other branches
+    g_errLog.clear();
+    EXPECT_CALL(mockMockSms, GetSessionManagerServiceInner(_)).WillOnce(Return(service));
+    EXPECT_CALL(mockMockSms, GetSceneSessionManager()).WillOnce(Return(service));
+    mockMockSms.GetProcessSurfaceNodeIdByPersistentId(pid, windowIdList, surfaceNodeIds);
+    EXPECT_FALSE(g_errLog.find("Get scene session manager remote failed") != std::string::npos);
+
+    LOG_SetCallback(nullptr);
 }
 } // namespace
 } // namespace Rosen
