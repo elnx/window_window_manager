@@ -834,7 +834,6 @@ protected:
     std::string navDestinationInfo_;
     sptr<LifecycleFutureCallback> lifecycleCallback_ = nullptr;
     bool isNeedReleaseUIContent_ = false;
-    AttachState attachState_ = AttachState::DEFAULT;
 
     /*
      * Window Layout
