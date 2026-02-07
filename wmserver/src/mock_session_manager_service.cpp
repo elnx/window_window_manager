@@ -249,8 +249,8 @@ bool MockSessionManagerService::SetSessionManagerService(sptr<IRemoteObject> ses
     return true;
 }
 
-sptr<MockSessionManagerService::SMSDeathRecipient>
-    MockSessionManagerService::GetSMSDeathRecipientByUserId(int32_t userId)
+sptr<MockSessionManagerService::SMSDeathRecipient> MockSessionManagerService::GetSMSDeathRecipientByUserId(
+    int32_t userId)
 {
     std::shared_lock<std::shared_mutex> lock(smsDeathRecipientMapLock_);
     auto iter = smsDeathRecipientMap_.find(userId);
@@ -334,7 +334,7 @@ ErrCode MockSessionManagerService::InitDisplayIdAndUserIdByClient(int32_t client
         if (userId == INVALID_USER_ID) {
             // Note: When system user calling and the userId transferred from the SessionManager
             // is -1 by default, change the userId to defaultWMSUserId_ which provided by DMS.
-			std::lock_guard<std::mutex> lock(defaultWMSUserIdMutex_);
+            std::lock_guard<std::mutex> lock(defaultWMSUserIdMutex_);
             TLOGI(WmsLogTag::WMS_RECOVER, "Set userId=%{public}d", defaultWMSUserId_);
             userId = defaultWMSUserId_;
         }

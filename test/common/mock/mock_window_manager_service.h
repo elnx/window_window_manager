@@ -100,8 +100,10 @@ public:
     ~WindowManagerLiteServiceMocker() = default;
 
     // Virtual function must be wrapped with MOCK_METHOD and placed below.
-    MOCK_METHOD(WMError, RegisterWindowManagerAgent, (WindowManagerAgentType, const sptr<IWindowManagerAgent>&), (override));
-    MOCK_METHOD(WMError, UnregisterWindowManagerAgent, (WindowManagerAgentType, const sptr<IWindowManagerAgent>&), (override));
+    MOCK_METHOD(WMError, RegisterWindowManagerAgent,
+        (WindowManagerAgentType, const sptr<IWindowManagerAgent>&), (override));
+    MOCK_METHOD(WMError, UnregisterWindowManagerAgent,
+        (WindowManagerAgentType, const sptr<IWindowManagerAgent>&), (override));
     MOCK_METHOD(void, GetFocusWindowInfo, (FocusChangeInfo&, DisplayId), (override));
     MOCK_METHOD(WMError, CheckWindowId, (int32_t, int32_t&), (override));
     MOCK_METHOD(WMError, CheckUIExtensionCreation,
