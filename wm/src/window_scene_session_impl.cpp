@@ -6896,10 +6896,10 @@ WSError WindowSceneSessionImpl::NotifyWindowAttachStateChange(bool isAttach)
                 if (!window) {
                     return;
                 }
-                window->isAttachedOnFrameNode_ = isAttach;	 
-                if (window->state_ == WindowState::STATE_DESTROYED && !isAttach &&	 
-                    WindowHelper::IsSubWindow(window->GetType()) &&	 
-                    !window->property_->GetIsUIExtFirstSubWindow()) {	 
+                window->isAttachedOnFrameNode_ = isAttach;
+                if (window->state_ == WindowState::STATE_DESTROYED && !isAttach &&
+                    WindowHelper::IsSubWindow(window->GetType()) &&
+                    !window->property_->GetIsUIExtFirstSubWindow()) {
                     window->NotifyUIContentDestroy();
                 }
             }, __func__);
