@@ -521,11 +521,11 @@ void JsDisplayListener::OnBrightnessInfoChanged(DisplayId id, const ScreenBright
         napi_value argv[] = {CreateJsValue(env, static_cast<uint32_t>(id)), CreateJsBrightnessInfo(env, info)};
         thisListener->CallJsMethod(EVENT_BRIGHTNESS_INFO_CHANGED, argv, ArraySize(argv));
     };
-    
+
     if (env_ != nullptr) {
         napi_status ret = napi_send_event(env_, napiTask, napi_eprio_immediate, "OnBrightnessInfoChanged");
         if (ret != napi_status::napi_ok) {
-            TLOGE(WmsLogTag::DMS, "Failed to sendEvent.");
+            TLOGE(WmsLogTag::DMS, "Failed to SendEvent.");
         }
     } else {
         TLOGE(WmsLogTag::DMS, "env is nullptr");

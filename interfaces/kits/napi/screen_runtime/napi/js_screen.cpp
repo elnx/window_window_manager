@@ -179,6 +179,7 @@ napi_value JsScreen::OnSetScreenActiveMode(napi_env env, napi_callback_info info
         GetType(env, argv[ARGC_TWO - 1]) == napi_function) {
         lastParam = argv[ARGC_TWO - 1];
     }
+
     napi_value result = nullptr;
     std::unique_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, lastParam, &result);
     auto asyncTask = [this, modeId, env, task = napiAsyncTask.get()]() {

@@ -56,7 +56,7 @@ void CJDisplayListener::RemoveAllCallback()
 void CJDisplayListener::RemoveCallback(const std::string& type, int64_t callbackObject)
 {
     std::lock_guard<std::mutex> lock(mtx_);
-    TLOGI(WmsLogTag::DMS, "with type %{public}s", type.c_str());
+    TLOGI(WmsLogTag::DMS, "called with type %{public}s", type.c_str());
     auto it = cjCallBack_.find(type);
     if (it == cjCallBack_.end()) {
         TLOGE(WmsLogTag::DMS, "no callback to remove");
