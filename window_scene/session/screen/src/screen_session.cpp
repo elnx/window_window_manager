@@ -802,6 +802,10 @@ void ScreenSession::UpdatePropertyByResolution(uint32_t width, uint32_t height)
     screenBounds.rect_.width_ = width;
     screenBounds.rect_.height_ = height;
     property_.SetBounds(screenBounds);
+    auto phyBounds = property_.GetPhyBounds();
+    phyBounds.rect_.width_ = width;
+    phyBounds.rect_.height_ = height;
+    property_.SetPhyBounds(phyBounds);
 }
 
 void ScreenSession::UpdatePropertyByResolution(const DMRect& rect)
