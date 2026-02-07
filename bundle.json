@@ -14,7 +14,7 @@
       "subsystem": "window",
       "syscap": [
         "SystemCapability.WindowManager.WindowManager.Core",
-        "SystemCapability.Window.SessionManager = false"
+        "SystemCapability.Window.SessionManager"
       ],
       "features": [
         "window_manager_use_sceneboard",
@@ -85,8 +85,6 @@
           "security_component_manager",
           "libjpeg-turbo",
           "libxml2",
-          "selinux_adapter",
-          "cJSON",
           "bounds_checking_function",
           "device_status",
           "runtime_core",
@@ -126,7 +124,6 @@
             "//foundation/window/window_manager/wm:libwm_lite",
             "//foundation/window/window_manager/wm:libwm_ndk",
             "//foundation/window/window_manager/utils:libwmutil",
-            "//foundation/window/window_manager/utils:libwmutil_base",
             "//foundation/window/window_manager/window_scene/common:window_scene_common",
             "//foundation/window/window_manager/wm:libpip_web",
             "//foundation/window/window_manager/wm:libpip_ndk",
@@ -135,7 +132,9 @@
           "service_group": [
             "//foundation/window/window_manager/sa_profile:wms_sa_profile",
             "//foundation/window/window_manager/dmserver:libdms",
-            "//foundation/window/window_manager/wmserver:libwms"
+            "//foundation/window/window_manager/wmserver:libwms",
+            "//foundation/window/window_manager/window_scene/screen_session_manager/src/param_update:version.txt",
+            "//foundation/window/window_manager/window_scene/screen_session_manager/src/param_update:hwkey_param"
           ]
         },
         "inner_kits": [
