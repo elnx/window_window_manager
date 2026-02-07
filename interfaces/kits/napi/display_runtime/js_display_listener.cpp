@@ -525,9 +525,10 @@ void JsDisplayListener::OnBrightnessInfoChanged(DisplayId id, const ScreenBright
     if (env_ != nullptr) {
         napi_status ret = napi_send_event(env_, napiTask, napi_eprio_immediate, "OnBrightnessInfoChanged");
         if (ret != napi_status::napi_ok) {
-            TLOGE(WmsLogTag::DMS, "Failed to sendEvent.");
+            TLOGE(WmsLogTag::DMS, "Failed to SendEvent.");
         }
     } else {
+        TLOGE(WmsLogTag::DMS, "env is nullptr");
         TLOGE(WmsLogTag::DMS, "env is nullptr");
     }
 }
