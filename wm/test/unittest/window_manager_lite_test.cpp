@@ -1470,6 +1470,8 @@ HWTEST_F(WindowManagerLiteTest, NotifyCallingWindowDisplayChanged, Function | Sm
     instance_->pImpl_->callingDisplayChangedListeners_.insert(listener);
     instance_->NotifyCallingWindowDisplayChanged(callingWindowInfo);
     EXPECT_TRUE(g_errLog.find("CallingWindowDisplay changed") != std::string::npos);
+
+    LOG_SetCallback(nullptr);
 }
 
 /**
