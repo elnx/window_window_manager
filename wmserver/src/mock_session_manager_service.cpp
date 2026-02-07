@@ -800,18 +800,20 @@ bool MockSessionManagerService::SMSDeathRecipient::IsSceneBoardTestMode()
 void MockSessionManagerService::GetProcessSurfaceNodeIdByPersistentId(const int32_t pid,
     const std::vector<uint64_t>& windowIdList, std::vector<uint64_t>& surfaceNodeIds)
 {
-    auto sessionManagerService = GetSessionManagerServiceInner(defaultWMSUserId_);
+    int32_t defaultUserId;
+    {
+        std::lock_guard<std::mutex> lock(defaultWMSUserIdMutex_);
+        defaultUserId = defaultWMSUserId_;
+    }
+    auto sessionManagerService = GetSessionManagerServiceInner(defaultUserId);
     if (sessionManagerService == nullptr) {
-        WLOGFE("sessionManagerService is nullptr");
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Get session manager remote failed");
         return;
     }
-    if (!defaultSceneSessionManager_) {
-        WLOGFW("Get scene session manager ...");
-        GetSceneSessionManager();
-        if (!defaultSceneSessionManager_) {
-            WLOGFW("Get scene session manager proxy failed, nullptr");
-            return;
-        }
+    sptr<IRemoteObject> defaultSSMRemote = GetSceneSessionManager();
+    if (!defaultSSMRemote) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Get scene session manager remote failed");
+        return;
     }
     if (windowIdList.empty()) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "windowIdList is null, no need to get surfaceNodeId");
@@ -820,9 +822,9 @@ void MockSessionManagerService::GetProcessSurfaceNodeIdByPersistentId(const int3
     std::vector<int32_t> persistentIds(windowIdList.size());
     std::transform(windowIdList.begin(), windowIdList.end(),
         persistentIds.begin(), [](uint64_t id) { return static_cast<int32_t>(id); });
-    sptr<ISceneSessionManager> sceneSessionManagerProxy = iface_cast<ISceneSessionManager>(defaultSceneSessionManager_);
+    auto sceneSessionManagerProxy = iface_cast<ISceneSessionManager>(defaultSSMRemote);
     if (sceneSessionManagerProxy == nullptr) {
-        WLOGFW("sessionManagerServiceProxy is nullptr");
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Get session mgr proxy failed");
         return;
     }
     WMError ret = sceneSessionManagerProxy->GetProcessSurfaceNodeIdByPersistentId(
