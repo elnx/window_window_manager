@@ -246,6 +246,7 @@ private:
     static napi_value SetStartingWindowExitAnimationFlag(napi_env env, napi_callback_info info);
     static napi_value PcAppInPadNormalClose(napi_env env, napi_callback_info info);
     static napi_value SetWindowEnableDragBySystem(napi_env env, napi_callback_info info);
+    static napi_value SetDragDisabledHotAreas(napi_env env, napi_callback_info info);
     static napi_value SetIsPendingToBackgroundState(napi_env env, napi_callback_info info);
     static napi_value SetIsActivatedAfterScreenLocked(napi_env env, napi_callback_info info);
     static napi_value SetLabel(napi_env env, napi_callback_info info);
@@ -565,6 +566,7 @@ private:
     void OnRotationLockChange(bool locked);
     void OnSnapshotSkipChange(bool isSkip);
     void OnRecoverWindowEffect(bool recoverCorner, bool recoverShadow);
+    napi_value OnSetDragDisabledHotAreas(napi_env env, napi_callback_info info);
 
     /*
      * PC Window Layout

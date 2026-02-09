@@ -846,6 +846,20 @@ void WindowSessionProperty::SetTouchHotAreas(const std::vector<Rect>& rects)
     }
 }
 
+void WindowSessionProperty::SetDragDisabledHotAreas(const std::vector<Rect>& rects)
+{
+    std::lock_guard lock(dragDisabledHotAreasMutex_);
+    if (GetPersistentId() != 0 && rects != dragDisabledHotAreas_) {
+        std::ostringstream oss;
+        for (const auto& rect : rects) {
+            oss << "[" << rect.posX_ << "," << rect.posY_ << "," << rect.width_ << "," << rect.height_ << "]";
+        }
+        TLOGI(WmsLogTag::WMS_EVENT, "id:%{public}d dragDisabledHotAreas:%{public}s",
+            GetPersistentId(), oss.str().c_str());
+    }
+    dragDisabledHotAreas_ = rects;
+}
+
 void WindowSessionProperty::SetKeyboardTouchHotAreas(const KeyboardTouchHotAreas& keyboardTouchHotAreas)
 {
     {
@@ -869,6 +883,12 @@ void WindowSessionProperty::GetTouchHotAreas(std::vector<Rect>& rects) const
 {
     std::lock_guard lock(touchHotAreasMutex_);
     rects = touchHotAreas_;
+}
+
+void WindowSessionProperty::GetDragDisabledHotAreas(std::vector<Rect>& rects) const
+{
+    std::lock_guard lock(dragDisabledHotAreasMutex_);
+    rects = dragDisabledHotAreas_;
 }
 
 KeyboardTouchHotAreas WindowSessionProperty::GetKeyboardTouchHotAreas() const

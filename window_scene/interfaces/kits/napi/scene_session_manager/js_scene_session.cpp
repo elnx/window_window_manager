@@ -558,6 +558,8 @@ void JsSceneSession::BindNativeMethod(napi_env env, napi_value objValue, const c
         JsSceneSession::SetStartingWindowExitAnimationFlag);
     BindNativeFunction(env, objValue, "setWindowEnableDragBySystem", moduleName,
         JsSceneSession::SetWindowEnableDragBySystem);
+    BindNativeFunction(env, objValue, "setDragDisabledHotAreas", moduleName,
+        JsSceneSession::SetDragDisabledHotAreas);
     BindNativeFunction(env, objValue, "setNeedSyncSessionRect", moduleName,
         JsSceneSession::SetNeedSyncSessionRect);
     BindNativeFunction(env, objValue, "setIsPendingToBackgroundState", moduleName,
@@ -2854,6 +2856,13 @@ napi_value JsSceneSession::SetWindowEnableDragBySystem(napi_env env, napi_callba
     TLOGD(WmsLogTag::WMS_SCB, "[NAPI]");
     JsSceneSession* me = CheckParamsAndGetThis<JsSceneSession>(env, info);
     return (me != nullptr) ? me->OnSetWindowEnableDragBySystem(env, info) : nullptr;
+}
+
+napi_value JsSceneSession::SetDragDisabledHotAreas(napi_env env, napi_callback_info info)
+{
+    TLOGD(WmsLogTag::WMS_EVENT, "[NAPI]");
+    JsSceneSession* me = CheckParamsAndGetThis<JsSceneSession>(env, info);
+    return (me != nullptr) ? me->OnSetDragDisabledHotAreas(env, info) : nullptr;
 }
 
 napi_value JsSceneSession::ActivateDragBySystem(napi_env env, napi_callback_info info)
@@ -8998,5 +9007,105 @@ void JsSceneSession::OnCompatibleModeChange(CompatibleStyleMode mode)
         napi_value argv[] = { CreateJsValue(env, mode) };
         napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
     }, __func__);
+}
+
+napi_value JsSceneSession::OnSetDragDisabledHotAreas(napi_env env, napi_callback_info info)
+{
+    size_t argc = 1;
+    napi_value argv[1] = {nullptr};
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+
+    if (argc != 1) {
+        WLOGFE("Argc is invalid: %{public}zu", argc);
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+            "Input parameter is missing or invalid"));
+        return NapiGetUndefined(env);
+    }
+
+    // Check if parameter is an array
+    bool isArray = false;
+    napi_is_array(env, argv[0], &isArray);
+    if (!isArray) {
+        WLOGFE("Parameter is not an array");
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+            "Input parameter must be an array"));
+        return NapiGetUndefined(env);
+    }
+
+    // Get array length
+    uint32_t length = 0;
+    napi_get_array_length(env, argv[0], &length);
+
+    std::vector<Rect> dragDisabledHotAreas;
+    dragDisabledHotAreas.reserve(length);
+
+    // Parse each rect in the array
+    for (uint32_t i = 0; i < length; i++) {
+        napi_value rectObject = nullptr;
+        napi_get_element(env, argv[0], i, &rectObject);
+
+        if (rectObject == nullptr) {
+            WLOGFE("Failed to get rect element at index %{public}u", i);
+            continue;
+        }
+
+        // Extract rect properties
+        napi_value jsLeft = nullptr;
+        napi_value jsTop = nullptr;
+        napi_value jsWidth = nullptr;
+        napi_value jsHeight = nullptr;
+
+        napi_get_named_property(env, rectObject, "left", &jsLeft);
+        napi_get_named_property(env, rectObject, "top", &jsTop);
+        napi_get_named_property(env, rectObject, "width", &jsWidth);
+        napi_get_named_property(env, rectObject, "height", &jsHeight);
+
+        int32_t left = 0;
+        int32_t top = 0;
+        uint32_t width = 0;
+        uint32_t height = 0;
+
+        if (jsLeft != nullptr && !ConvertFromJsValue(env, jsLeft, left)) {
+            WLOGFE("Failed to convert left at index %{public}u", i);
+            continue;
+        }
+        if (jsTop != nullptr && !ConvertFromJsValue(env, jsTop, top)) {
+            WLOGFE("Failed to convert top at index %{public}u", i);
+            continue;
+        }
+        if (jsWidth != nullptr && !ConvertFromJsValue(env, jsWidth, width)) {
+            WLOGFE("Failed to convert width at index %{public}u", i);
+            continue;
+        }
+        if (jsHeight != nullptr && !ConvertFromJsValue(env, jsHeight, height)) {
+            WLOGFE("Failed to convert height at index %{public}u", i);
+            continue;
+        }
+
+        Rect rect;
+        rect.posX_ = left;
+        rect.posY_ = top;
+        rect.width_ = width;
+        rect.height_ = height;
+        dragDisabledHotAreas.push_back(rect);
+    }
+
+    auto session = weakSession_.promote();
+    if (session == nullptr) {
+        WLOGFW("session is null, id:%{public}d", persistentId_);
+        return NapiGetUndefined(env);
+    }
+
+    auto property = session->GetSessionProperty();
+    if (property == nullptr) {
+        WLOGFE("session property is null, id:%{public}d", persistentId_);
+        return NapiGetUndefined(env);
+    }
+
+    property->SetDragDisabledHotAreas(dragDisabledHotAreas);
+    TLOGI(WmsLogTag::WMS_EVENT, "Set dragDisabledHotAreas success, count: %{public}zu, id:%{public}d",
+        dragDisabledHotAreas.size(), persistentId_);
+
+    return NapiGetUndefined(env);
 }
 } // namespace OHOS::Rosen

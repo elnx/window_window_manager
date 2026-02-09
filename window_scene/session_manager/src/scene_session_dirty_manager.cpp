@@ -939,6 +939,19 @@ std::pair<MMI::WindowInfo, std::shared_ptr<Media::PixelMap>> SceneSessionDirtyMa
     std::vector<MMI::Rect> touchHotAreas;
     std::vector<MMI::Rect> pointerHotAreas;
     UpdateHotAreas(sceneSession, touchHotAreas, pointerHotAreas);
+
+    // Get drag disabled hot areas
+    std::vector<Rect> dragDisabledHotAreas = sceneSession->GetDragDisabledHotAreas();
+    std::vector<MMI::Rect> dragDisabledHotAreasMMI;
+    for (const auto& area : dragDisabledHotAreas) {
+        MMI::Rect rect;
+        rect.x = area.posX_;
+        rect.y = area.posY_;
+        rect.width = static_cast<int32_t>(area.width_);
+        rect.height = static_cast<int32_t>(area.height_);
+        dragDisabledHotAreasMMI.emplace_back(rect);
+    }
+
     int windowNameType = WINDOW_NAME_TYPE_UNKNOWN;
     std::string windowName = sceneSession->GetWindowNameAllType();
     auto startsWith = [](const std::string& str, const std::string& prefix) {
@@ -960,6 +973,7 @@ std::pair<MMI::WindowInfo, std::shared_ptr<Media::PixelMap>> SceneSessionDirtyMa
                   windowRect.width_, windowRect.height_ },
         .defaultHotAreas = std::move(touchHotAreas),
         .pointerHotAreas = std::move(pointerHotAreas),
+        .dragDisabledHotAreas = std::move(dragDisabledHotAreasMMI),
         .agentWindowId = agentWindowId,
         .action = static_cast<MMI::WINDOW_UPDATE_ACTION>(action),
         .displayId = displayId,

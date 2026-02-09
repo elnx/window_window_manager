@@ -5837,6 +5837,16 @@ std::vector<Rect> SceneSession::GetTouchHotAreas() const
     return touchHotAreas;
 }
 
+std::vector<Rect> SceneSession::GetDragDisabledHotAreas() const
+{
+    std::vector<Rect> dragDisabledHotAreas;
+    auto property = GetSessionProperty();
+    if (property) {
+        property->GetDragDisabledHotAreas(dragDisabledHotAreas);
+    }
+    return dragDisabledHotAreas;
+}
+
 PiPTemplateInfo SceneSession::GetPiPTemplateInfo() const
 {
     return pipTemplateInfo_;

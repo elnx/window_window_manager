@@ -103,6 +103,7 @@ public:
     void SetWindowModeSupportType(uint32_t windowModeSupportType);
     void SetFloatingWindowAppType(bool isAppType);
     void SetTouchHotAreas(const std::vector<Rect>& rects);
+    void SetDragDisabledHotAreas(const std::vector<Rect>& rects);
     void SetKeyboardTouchHotAreas(const KeyboardTouchHotAreas& keyboardTouchHotAreas);
     void KeepKeyboardOnFocus(bool keepKeyboardFlag);
     void SetIsNeedUpdateWindowMode(bool isNeedUpdateWindowMode);
@@ -172,6 +173,7 @@ public:
     const Transform& GetTransform() const;
     bool IsFloatingWindowAppType() const;
     void GetTouchHotAreas(std::vector<Rect>& rects) const;
+    void GetDragDisabledHotAreas(std::vector<Rect>& rects) const;
     KeyboardTouchHotAreas GetKeyboardTouchHotAreas() const;
     bool GetKeepKeyboardFlag() const;
     uint32_t GetCallingSessionId() const;
@@ -531,8 +533,10 @@ private:
     Transform trans_;
     bool isFloatingWindowAppType_ = false;
     mutable std::mutex touchHotAreasMutex_;
+    mutable std::mutex dragDisabledHotAreasMutex_;
     mutable std::mutex keyboardParamsMutex_;
     std::vector<Rect> touchHotAreas_;  // coordinates relative to window.
+    std::vector<Rect> dragDisabledHotAreas_;  // coordinates relative to window, areas where drag is disabled.
     KeyboardTouchHotAreas keyboardTouchHotAreas_;  // coordinates relative to window.
     bool hideNonSystemFloatingWindows_ = false;
     bool isSkipSelfWhenShowOnVirtualScreen_ = false;
