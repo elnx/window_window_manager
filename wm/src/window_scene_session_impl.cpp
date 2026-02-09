@@ -2349,7 +2349,7 @@ void WindowSceneSessionImpl::PostDestroy(bool needClearListener)
     DestroySubWindow();
     ClearWindowSession();
     ClearHostSession();
-    NotifyAfterDestroy(); 
+    NotifyAfterDestroy();
     if (needClearListener) {
         ClearListenersById(GetPersistentId());
     }
