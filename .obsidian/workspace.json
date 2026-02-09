@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "docs/独立辅助窗口设计文档.md",
+                "file": "docs/独立辅助窗口功能设计文档.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "独立辅助窗口设计文档"
+              "title": "独立辅助窗口功能设计文档"
             }
           }
         ]
@@ -95,7 +95,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "docs/独立辅助窗口设计文档.md",
+                "file": "docs/独立辅助窗口功能设计文档.md",
                 "collapseAll": true,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -105,7 +105,7 @@
                 "unlinkedCollapsed": false
               },
               "icon": "links-coming-in",
-              "title": "独立辅助窗口设计文档 的反向链接列表"
+              "title": "独立辅助窗口功能设计文档 的反向链接列表"
             }
           },
           {
@@ -114,12 +114,12 @@
             "state": {
               "type": "outgoing-link",
               "state": {
-                "file": "docs/独立辅助窗口设计文档.md",
+                "file": "docs/独立辅助窗口功能设计文档.md",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               },
               "icon": "links-going-out",
-              "title": "独立辅助窗口设计文档 的出链列表"
+              "title": "独立辅助窗口功能设计文档 的出链列表"
             }
           },
           {
@@ -157,13 +157,13 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "docs/独立辅助窗口设计文档.md",
+                "file": "docs/独立辅助窗口功能设计文档.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
               },
               "icon": "lucide-list",
-              "title": "独立辅助窗口设计文档 的大纲"
+              "title": "独立辅助窗口功能设计文档 的大纲"
             }
           }
         ],
@@ -186,6 +186,8 @@
   },
   "active": "940b43639d8091a1",
   "lastOpenFiles": [
+    "docs/独立辅助窗口设计文档.md",
+    "docs/独立辅助窗口功能设计文档.md",
     "docs/code_diff/phase4_ts_framework.patch",
     "docs/code_diff/phase3_session_layer.patch",
     "docs/code_diff/phase2_napi_layer.patch",
