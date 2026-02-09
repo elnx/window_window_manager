@@ -78,7 +78,7 @@ public:
             FinishTraceForSyncTask();
             return ret;
         }
-        auto localTask = [this, &ret, task = std::forward<SyncTask>(task), name] {
+        auto localTask = [&ret, task = std::forward<SyncTask>(task), name] {
             StartTraceForSyncTask(name);
             ret = task();
             FinishTraceForSyncTask();

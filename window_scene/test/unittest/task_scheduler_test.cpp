@@ -155,6 +155,42 @@ HWTEST_F(TaskSchedulerTest, ExecuteExportTask, TestSize.Level1)
     taskScheduler->ExecuteExportTask();
     ASSERT_EQ(taskScheduler->exportFuncMap_.size(), 0);
 }
+
+HWTEST_F(TaskSchedulerTest, PostSyncTaskToExportHandlerWithoutExportHandler, TestSize.Level1)
+{
+    std::string threadName = "threadName";
+    std::shared_ptr<TaskScheduler> taskScheduler = std::make_shared<TaskScheduler>(threadName);
+    ASSERT_NE(taskScheduler, nullptr);
+
+    pid_t taskTid = 0;
+    auto taskFunc = [&taskTid]() -> int32_t {
+        taskTid = gettid();
+        return 7;
+    };
+    int32_t ret = taskScheduler->PostSyncTaskToExportHandler(taskFunc, "ssmTask");
+    EXPECT_EQ(ret, 7);
+    EXPECT_EQ(taskTid, gettid());
+}
+
+HWTEST_F(TaskSchedulerTest, PostSyncTaskToExportHandlerWithExportHandler, TestSize.Level1)
+{
+    std::string exportThreadName = "exportThread";
+    auto eventRunner = AppExecFwk::EventRunner::Create(exportThreadName);
+    auto eventHandler = std::make_shared<AppExecFwk::EventHandler>(eventRunner);
+    std::string threadName = "threadName";
+    std::shared_ptr<TaskScheduler> taskScheduler = std::make_shared<TaskScheduler>(threadName);
+    ASSERT_NE(taskScheduler, nullptr);
+    taskScheduler->SetExportHandler(eventHandler);
+
+    pid_t taskTid = 0;
+    auto taskFunc = [&taskTid]() -> int32_t {
+        taskTid = gettid();
+        return 9;
+    };
+    int32_t ret = taskScheduler->PostSyncTaskToExportHandler(taskFunc, "ssmTask");
+    EXPECT_EQ(ret, 9);
+    EXPECT_NE(taskTid, 0);
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS
