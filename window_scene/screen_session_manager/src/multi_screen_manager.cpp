@@ -439,7 +439,11 @@ void MultiScreenManager::DoFirstMainChange(sptr<ScreenSession> firstSession, spt
     }
     firstSession->SetScreenCombination(ScreenCombination::SCREEN_MAIN);
     ScreenCombination secondaryCombination = secondarySession->GetScreenCombination();
-    TLOGW(WmsLogTag::DMS, "current secondary screen mode:%{public}d", secondaryCombination);
+<<<<<<< HEAD
+    TLOGI(WmsLogTag::DMS, "current secondary screen mode: %{public}d", secondaryCombination);
+=======
+    TLOGI(WmsLogTag::DMS, "current secondary screen mode:%{public}d", secondaryCombination);
+>>>>>>> 3220fe4181 (ff)
     if (operateType == SCREEN_EXTEND) {
         TLOGW(WmsLogTag::DMS, "exec switch extend");
         if (secondaryCombination == ScreenCombination::SCREEN_MIRROR) {
