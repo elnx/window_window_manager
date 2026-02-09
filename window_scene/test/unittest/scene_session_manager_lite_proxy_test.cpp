@@ -308,7 +308,7 @@ HWTEST_F(sceneSessionManagerLiteProxyTest, GetGlobalDragResizeType, TestSize.Lev
     EXPECT_EQ(errCode, WMError::WM_ERROR_IPC_FAILED);
     MockMessageParcel::ClearAllErrorFlag();
 }
-
+ 
 /**
  * @tc.name: SetAppDragResizeType
  * @tc.desc: SetAppDragResizeType
