@@ -49,6 +49,8 @@
 
 namespace OHOS {
 namespace Rosen {
+std::map<std::string, uint64_t> tempWindowSessionMap_;
+std::shared_mutex tempWindowSessionMutex_;
 namespace {
 constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "WindowImpl"};
 const std::string PARAM_DUMP_HELP = "-h";
