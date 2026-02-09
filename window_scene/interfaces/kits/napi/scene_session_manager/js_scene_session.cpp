@@ -501,6 +501,7 @@ void JsSceneSession::BindNativeMethod(napi_env env, napi_value objValue, const c
     BindNativeFunction(env, objValue, "activateDragBySystem", moduleName, JsSceneSession::ActivateDragBySystem);
     BindNativeFunction(env, objValue, "on", moduleName, JsSceneSession::RegisterCallback);
     BindNativeFunction(env, objValue, "updateNativeVisibility", moduleName, JsSceneSession::UpdateNativeVisibility);
+    //
     BindNativeFunction(env, objValue, "setShowRecent", moduleName, JsSceneSession::SetShowRecent);
     BindNativeFunction(env, objValue, "setZOrder", moduleName, JsSceneSession::SetZOrder);
     BindNativeFunction(env, objValue, "getZOrder", moduleName, JsSceneSession::GetZOrder);
@@ -2445,6 +2446,8 @@ napi_value JsSceneSession::UpdateNativeVisibility(napi_env env, napi_callback_in
     return (me != nullptr) ? me->OnUpdateNativeVisibility(env, info) : nullptr;
 }
 
+//
+
 napi_value JsSceneSession::SetPrivacyMode(napi_env env, napi_callback_info info)
 {
     TLOGD(WmsLogTag::DEFAULT, "[NAPI]");
@@ -3426,6 +3429,8 @@ napi_value JsSceneSession::OnUpdateNativeVisibility(napi_env env, napi_callback_
     TLOGD(WmsLogTag::DEFAULT, "end");
     return NapiGetUndefined(env);
 }
+
+//
 
 napi_value JsSceneSession::OnSetPrivacyMode(napi_env env, napi_callback_info info)
 {

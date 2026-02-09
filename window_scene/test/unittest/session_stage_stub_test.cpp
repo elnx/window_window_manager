@@ -1631,6 +1631,7 @@ HWTEST_F(SessionStageStubTest, HandleSetSidebarBlurStyleWithType03, TestSize.Lev
     ASSERT_TRUE(sessionStageStub_ != nullptr);
     EXPECT_EQ(ERR_INVALID_DATA, sessionStageStub_->OnRemoteRequest(code, data, reply, option));
 }
+//
 } // namespace
 } // namespace Rosen
 } // namespace OHOS

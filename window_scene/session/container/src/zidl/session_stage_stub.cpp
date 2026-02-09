@@ -255,7 +255,7 @@ int SessionStageStub::OnRemoteRequest(uint32_t code, MessageParcel& data, Messag
         case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_ADD_SIDEBAR_BLUR):
             return HandleAddSidebarBlur(data, reply);
         case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_SET_SIDEBAR_BLUR_STYLE):
-            return HandleSetSidebarBlurStyleWithType(data, reply);
+            return HandleSetSidebarBlurStyleWithType(data, reply);//
         default:
             WLOGFE("Failed to find function handler!");
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
@@ -1416,4 +1416,5 @@ int SessionStageStub::HandleSetSidebarBlurStyleWithType(MessageParcel& data, Mes
     SetSidebarBlurStyleWithType(type);
     return ERR_NONE;
 }
+//
 } // namespace OHOS::Rosen

@@ -1972,6 +1972,7 @@ HWTEST_F(SceneSessionTest6, SetSidebarBlurMaximize2, Function | SmallTest | Leve
     EXPECT_CALL(*sessionStageMocker, SetSidebarBlurStyleWithType(SidebarBlurType::DEFAULT_MAXIMIZE)).Times(1);
     session->SetSidebarBlurMaximize(true);
 }
+//
 } // namespace
 } // namespace Rosen
 } // namespace OHOS

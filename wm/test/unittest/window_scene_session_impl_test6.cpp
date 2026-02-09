@@ -973,6 +973,7 @@ HWTEST_F(WindowSceneSessionImplTest6, maximizeWhenSwitchMultiWindowIfOnlySupport
     maximizeWhenSwitchMultiWindowIfOnlySupportFullScreen();
     EXPECT_EQ(window->IsLayoutFullScreen(), true);
 }
+//
 }
 } // namespace Rosen
 } // namespace OHOS

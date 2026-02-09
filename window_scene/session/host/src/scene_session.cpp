@@ -295,6 +295,8 @@ WSError SceneSession::ReconnectInner(sptr<WindowSessionProperty> property)
     return ret;
 }
 
+//
+
 bool SceneSession::IsShowOnLockScreen(uint32_t lockScreenZOrder)
 {
     TLOGD(WmsLogTag::WMS_UIEXT, "UIExtOnLock: lockScreenZOrder: %{public}d, zOrder_: %{public}d", lockScreenZOrder,
@@ -1619,6 +1621,8 @@ void SceneSession::RegisterSnapshotSkipChangeCallback(NotifySnapshotSkipChangeFu
         session->onSnapshotSkipChangeFunc_(session->GetSessionProperty()->GetSnapshotSkip());
     }, __func__);
 }
+
+//
 
 WSError SceneSession::SetGlobalMaximizeMode(MaximizeMode mode)
 {

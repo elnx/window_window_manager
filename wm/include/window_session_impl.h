@@ -493,6 +493,7 @@ public:
     {
         return WMError::WM_ERROR_INVALID_PARAM;
     }
+    //
 
     /*
      * Multi Window

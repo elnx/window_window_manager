@@ -2574,4 +2574,5 @@ WSError SessionStageProxy::SetSidebarBlurStyleWithType(SidebarBlurType type)
     }
     return WSError::WS_OK;
 }
+//
 } // namespace OHOS::Rosen

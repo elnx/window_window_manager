@@ -1362,6 +1362,7 @@ HWTEST_F(SessionStageProxyTest, SetSidebarBlurStyleWithType, TestSize.Level1)
     sptr<SessionStageProxy> successProxy = sptr<SessionStageProxy>::MakeSptr(remoteMock);
     EXPECT_EQ(WSError::WS_OK, successProxy->SetSidebarBlurStyleWithType(type));
 }
+//
 } // namespace
 } // namespace Rosen
 } // namespace OHOS

@@ -2618,6 +2618,7 @@ HWTEST_F(WindowSessionImplTest5, ReleaseUIContentTest, TestSize.Level1)
     window->ReleaseUIContent();
     EXPECT_FALSE(window->isNeedReleaseUIContent_);
 }
+//
 } // namespace
 } // namespace Rosen
 } // namespace OHOS

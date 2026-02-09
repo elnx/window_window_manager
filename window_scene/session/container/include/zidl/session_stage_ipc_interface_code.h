@@ -112,6 +112,7 @@ enum class SessionStageInterfaceCode {
     // Side bar blur
     TRANS_ID_ADD_SIDEBAR_BLUR,
     TRANS_ID_SET_SIDEBAR_BLUR_STYLE,
+    //
 };
 }   // namespace Rosen
 }   // namespace OHOS

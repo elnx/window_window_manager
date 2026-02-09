@@ -2115,6 +2115,7 @@ HWTEST_F(WindowSessionPropertyTest, IsSameForceSplitConfig08, TestSize.Level1)
     bool result = AppForceLandscapeConfig::IsSameForceSplitConfig(preconfig, config);
     EXPECT_EQ(result, true);
 }
+//
 } // namespace
 } // namespace Rosen
 } // namespace OHOS
