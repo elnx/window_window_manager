@@ -19,22 +19,20 @@
 #include <string>
 #include <sys/stat.h>
 
+#include "wm_common.h"
 #include <ability_context.h>
 #include <ability_manager_client.h>
 #include <application_context.h>
 #include <bundlemgr/launcher_service.h>
 #include <common/rs_common_def.h>
 #include <hisysevent.h>
-#include <hitrace_meter.h>
 #include <parameters.h>
-#include <ui/rs_node.h>
+#include <hitrace_meter.h>
 #include "ffrt_serial_queue_helper.h"
 #include "parameter.h"
-#include "publish/scb_dump_subscriber.h"
-#include "resource_manager.h"
 #include "session/host/include/pc_fold_screen_manager.h"
-#include "uea_list_config.h"
-#include "wm_common.h"
+#include "publish/scb_dump_subscriber.h"
+#include <ui/rs_node.h>
 
 #ifdef POWERMGR_DISPLAY_MANAGER_ENABLE
 #include <display_power_mgr_client.h>
