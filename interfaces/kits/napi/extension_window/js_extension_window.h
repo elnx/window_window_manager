@@ -88,8 +88,12 @@ public:
     static napi_value GetStatusBarProperty(napi_env env, napi_callback_info info);
     static napi_value SetStatusBarColor(napi_env env, napi_callback_info info);
     static napi_value GetWindowStateSnapshot(napi_env env, napi_callback_info info);
+    static napi_value Snapshot(napi_env env, napi_callback_info info);
+    static napi_value SnapshotSync(napi_env env, napi_callback_info info);
+    static napi_value SnapshotIgnorePrivacy(napi_env env, napi_callback_info info);
 
 private:
+    const std::string& GetWindowName() const;
     napi_value OnGetWindowAvoidArea(napi_env env, napi_callback_info info);
     napi_value OnRegisterRectChangeCallback(napi_env env, size_t argc, napi_value* argv,
         const sptr<Window>& windowImpl);
@@ -131,6 +135,9 @@ private:
     napi_value OnGetStatusBarPropertySync(napi_env env, napi_callback_info info);
     napi_value OnGetWindowStateSnapshot(napi_env env, napi_callback_info info);
     napi_value OnSetStatusBarColor(napi_env env, napi_callback_info info);
+    napi_value OnSnapshot(napi_env env, napi_callback_info info);
+    napi_value OnSnapshotSync(napi_env env, napi_callback_info info);
+    napi_value OnSnapshotIgnorePrivacy(napi_env env, napi_callback_info info);
 
     static napi_value GetProperties(napi_env env, napi_callback_info info);
 
