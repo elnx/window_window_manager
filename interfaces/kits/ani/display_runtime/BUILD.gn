@@ -63,7 +63,7 @@ ohos_shared_library("displayani_kit") {
     "../../../../dm:libdm",
     "../../../../utils:libwmutil",
     "../../../../utils:libwmutil_base",
-    "../../../../interfaces/kits/napi/display_runtime:display_kit",
+    "../../../../interfaces/kits/napi/display_runtime:display_kit"
   ]
 
   external_deps = [
