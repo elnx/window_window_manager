@@ -10,14 +10,7 @@
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
- * limitations under the License.
- */
 
-#include "modal_system_ui_extension.h"
-
-#include <memory>
-
-#include <ability_manager_client.h>
 #include <ffrt.h>
 #include <iremote_object.h>
 #include <message_parcel.h>
