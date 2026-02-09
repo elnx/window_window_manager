@@ -47,6 +47,27 @@ const std::string PREVIEW_WINDOW_NAME_PREFIX = "PreviewWindow";
 const std::string VOICEINPUT_WINDOW_NAME_PREFIX = "__VoiceHardwareInput";
 const std::string SCREEN_LOCK_WINDOW = "SCBScreenLock";
 constexpr int32_t CURSOR_DRAG_COUNT_MAX = 1;
+
+/**
+ * @brief Convert Rect vector to MMI::Rect vector
+ * @param rects Input vector of Rect (wm_common.h)
+ * @return Converted vector of MMI::Rect
+ */
+static std::vector<MMI::Rect> ConvertToMMIRect(const std::vector<Rect>& rects)
+{
+    std::vector<MMI::Rect> mmiRects;
+    mmiRects.reserve(rects.size());
+    for (const auto& rect : rects) {
+        mmiRects.emplace_back(MMI::Rect{
+            .x = rect.posX_,
+            .y = rect.posY_,
+            .width = static_cast<int32_t>(rect.width_),
+            .height = static_cast<int32_t>(rect.height_)
+        });
+    }
+    return mmiRects;
+}
+
 } // namespace
 
 static bool operator==(const MMI::Rect left, const MMI::Rect right)
@@ -940,18 +961,8 @@ std::pair<MMI::WindowInfo, std::shared_ptr<Media::PixelMap>> SceneSessionDirtyMa
     std::vector<MMI::Rect> pointerHotAreas;
     UpdateHotAreas(sceneSession, touchHotAreas, pointerHotAreas);
 
-    // Get drag disabled hot areas
-    std::vector<Rect> dragDisabledHotAreasRect = sceneSession->GetDragDisabledHotAreas();
-    std::vector<MMI::Rect> dragDisabledHotAreas;
-    dragDisabledHotAreas.reserve(dragDisabledHotAreasRect.size());
-    for (const auto& area : dragDisabledHotAreasRect) {
-        dragDisabledHotAreas.emplace_back(MMI::Rect{
-            .x = area.posX_,
-            .y = area.posY_,
-            .width = static_cast<int32_t>(area.width_),
-            .height = static_cast<int32_t>(area.height_)
-        });
-    }
+    // Get drag disabled hot areas and convert to MMI::Rect
+    std::vector<MMI::Rect> dragDisabledHotAreas = ConvertToMMIRect(sceneSession->GetDragDisabledHotAreas());
 
     int windowNameType = WINDOW_NAME_TYPE_UNKNOWN;
     std::string windowName = sceneSession->GetWindowNameAllType();
