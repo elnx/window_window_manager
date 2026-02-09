@@ -573,8 +573,12 @@ void MoveDragController::ModifyWindowCoordinates(const std::shared_ptr<MMI::Poin
 void MoveDragController::ProcessWindowDragHotAreaFunc(uint32_t lastWindowDragHotAreaType,
     DisplayId lastHotAreaDisplayId, SizeChangeReason reason)
 {
+    // Determine whether it is necessary to notify the TS side whether the hot zone has changed
     bool isSendHotAreaMessage = lastWindowDragHotAreaType != windowDragHotAreaType_
         || lastHotAreaDisplayId != hotAreaDisplayId_;
+    TLOGI(WmsLogTag::WMS_LAYOUT, "start, isSendHotAreaMessage:%{public}u, reason:%{public}d, [%{public}d, %{public}d,
+            %{public}d, %{public}d]", isSendHotAreaMessage, reason, lastWindowDragHotAreaType,
+            windowDragHotAreaType_, lastHotAreaDisplayId, hotAreaDisplayId_);
     if (isSendHotAreaMessage) {
         TLOGI(WmsLogTag::WMS_LAYOUT, "start, isSendHotAreaMessage:%{public}u, reason:%{public}d",
             isSendHotAreaMessage, reason);
