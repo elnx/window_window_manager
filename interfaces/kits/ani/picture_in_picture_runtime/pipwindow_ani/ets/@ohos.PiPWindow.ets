@@ -222,8 +222,8 @@ export namespace PiPWindow {
 
   export function runOnControlEvent(cb: Object, controlType: int, status: int): void {
     const param: ControlEventParam = {
-      controlType: controlType as PiPControlType,
-      status: status as PiPControlStatus,
+      controlType: PiPControlType.fromValue(controlType),
+      status: PiPControlStatus.fromValue(status),
     };
     (cb as Callback<ControlEventParam>)(param);
   }
@@ -293,7 +293,7 @@ export namespace PiPWindow {
     
     native updatePiPControlStatusNative(nativeObj: long, controlType: int, status: int): void;
     public updatePiPControlStatus(controlType: PiPControlType, status: PiPControlStatus): void {
-      this.updatePiPControlStatusNative(this.nativeObj, controlType as int, status as int);
+      this.updatePiPControlStatusNative(this.nativeObj, controlType, status);
     }
 
     native updateContentNodeNative(nativeObj: long, contentNode: typeNode.XComponent): void;
