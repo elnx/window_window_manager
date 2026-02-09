@@ -1,0 +1,237 @@
+# Phase 1: SDK Layer Changes for TYPE_STANDALONE
+#
+# This patch adds the SDK layer support for TYPE_STANDALONE (independent auxiliary window)
+# Changes include:
+# 1. C++ WindowType enumeration (wm_common.h)
+# 2. Helper functions (session_helper.h)
+# 3. Error code definitions (wm_common.h)
+#
+# Design Decision: Using mapping scheme - Internal: 2000, External: 99
+#
+# ============================================================
+# File 1: interfaces/innerkits/wm/wm_common.h
+# ============================================================
+
+--- a/interfaces/innerkits/wm/wm_common.h
++++ b/interfaces/innerkits/wm/wm_common.h
+@@ -148,12 +148,20 @@ enum class WindowType : uint32_t {
+     APP_SUB_WINDOW_BASE = 1000,
+     WINDOW_TYPE_MEDIA = APP_SUB_WINDOW_BASE,
+     WINDOW_TYPE_APP_SUB_WINDOW,
+     WINDOW_TYPE_APP_COMPONENT,
+     APP_SUB_WINDOW_END,
+     APP_WINDOW_END = APP_SUB_WINDOW_END,
+
++    // App Standalone Windows (2000-2999) [NEW]
++    APP_STANDALONE_BASE = 2000,
++    WINDOW_TYPE_APP_STANDALONE = APP_STANDALONE_BASE,
++    APP_STANDALONE_END = 2999,
++
++    APP_WINDOW_END = APP_STANDALONE_END,  // Update to include standalone windows
++
+     SYSTEM_WINDOW_BASE = 3000,
+     BELOW_APP_SYSTEM_WINDOW_BASE = SYSTEM_WINDOW_BASE,
+     WINDOW_TYPE_WALLPAPER = SYSTEM_WINDOW_BASE,
+
+@@ -453,8 +461,16 @@ enum WMError {
+     WM_ERROR_FB_UPDATE_TEMPLATE_TYPE_DENIED = 1300027,
+     WM_ERROR_FB_UPDATE_STATIC_TEMPLATE_DENIED = 1300028,
+     WM_ERROR_INVALID_WINDOW_TYPE = 1300029,
++
++    // [NEW] Standalone window related error codes (1300030-1300039)
++    WM_ERROR_STANDALONE_WINDOW_LIMIT = 1300030,  // Too many standalone windows
++    WM_ERROR_INVALID_STANDALONE_NAME = 1300031,  // Invalid standalone window name
++    WM_ERROR_STANDALONE_CREATE_FAILED = 1300032, // Failed to create standalone window
+ };
+
+ /**
+
+# ============================================================
+# File 2: window_scene/common/include/session_helper.h
+# ============================================================
+
+--- a/window_scene/common/include/session_helper.h
++++ b/window_scene/common/include/session_helper.h
+@@ -108,11 +108,23 @@ class SessionHelper {
+     static inline bool IsSubWindow(WindowType type)
+     {
+         return (type >= WindowType::APP_SUB_WINDOW_BASE && type < WindowType::APP_SUB_WINDOW_END);
+     }
+
++    // [NEW] Standalone window type check
++    static inline bool IsStandaloneWindow(WindowType type)
++    {
++        return (type >= WindowType::WINDOW_TYPE_APP_STANDALONE &&
++                type < WindowType::APP_STANDALONE_END);
++    }
++
++    // [NEW] App window type check (includes Main/Sub/Standalone)
++    static inline bool IsAppWindow(WindowType type)
++    {
++        return IsMainWindow(type) || IsSubWindow(type) || IsStandaloneWindow(type);
++    }
+
+     static inline bool IsNonSecureToUIExtension(WindowType type)
+     {
+
+# ============================================================
+# File 3: docs/@ohos.window.d.ts
+# ============================================================
+
+--- a/docs/@ohos.window.d.ts
++++ b/docs/@ohos.window.d.ts
+@@ -464,6 +464,15 @@ export enum WindowType {
+   WINDOW_TYPE_LITE_SELECTOR = 1019,
+   WINDOW_TYPE_FLOAT_CAMERA = 1020,
+   WINDOW_TYPE_COLOR_PANEL = 1021,
++  /**
++   * Independent auxiliary window type.
++   *
++   * @syscap SystemCapability.Window.SessionManager
++   * @StageModelOnly
++   * @crossplatform
++   * @atomicservice
++   * @since 12
++   */
++  TYPE_STANDALONE = 99,
+ }
+
+ /**
+@@ -13346,7 +13355,20 @@ interface WindowStage {
+    createSubWindowWithOptions(name: string, options: SubWindowOptions): Promise<Window>;
+
+    /**
++   * [NEW] Create independent auxiliary window
++   *
++   * Creates an independent auxiliary window for the stage. The independent window
++   * has a lifecycle independent of the main window in terms of visibility, but is
++   * still destroyed when the main window is destroyed.
++   *
++   * @param { string } name - Name of the independent window
++   * @returns { Promise<Window> } Promise used to return the independent window created
++   * @throws { BusinessError } 401 - Parameter error. Possible cause: Incorrect parameter types.
++   * @throws { BusinessError } 1300002 - This window state is abnormal.
++   *     Possible cause: The window has not been created or has been destroyed.
++   * @throws { BusinessError } 1300005 - This window stage is abnormal.
++   * @throws { BusinessError } 1300030 - Too many standalone windows. Maximum 10 per WindowStage.
++   * @throws { BusinessError } 1300031 - Invalid standalone window name. Possible cause: Name already exists.
++   * @throws { BusinessError } 1300032 - Failed to create standalone window.
++   * @syscap SystemCapability.Window.SessionManager
++   * @StageModelOnly
++   * @crossplatform
++   * @atomicservice
++   * @since 12
++   */
++   createStandaloneWindow(name: string): Promise<Window>;
++
++   /**
++   * [NEW] Create independent auxiliary window (with options)
++   *
++   * Creates an independent auxiliary window with specified configuration.
++   *
++   * @param { string } name - Name of the independent window
++   * @param { StandaloneWindowOptions } options - Configuration options for the independent window
++   * @returns { Promise<Window> } Promise used to return the independent window created
++   * @throws { BusinessError } 401 - Parameter error. Possible cause: Incorrect parameter types.
++   * @throws { BusinessError } 1300002 - This window state is abnormal.
++   *     Possible cause: The window has not been created or has been destroyed.
++   * @throws { BusinessError } 1300005 - This window stage is abnormal.
++   * @throws { BusinessError } 1300030 - Too many standalone windows. Maximum 10 per WindowStage.
++   * @throws { BusinessError } 1300031 - Invalid standalone window name. Possible cause: Name already exists.
++   * @throws { BusinessError } 1300032 - Failed to create standalone window.
++   * @syscap SystemCapability.Window.SessionManager
++   * @StageModelOnly
++   * @crossplatform
++   * @atomicservice
++   * @since 12
++   */
++   createStandaloneWindow(name: string, options: StandaloneWindowOptions): Promise<Window>;
++
+    /**
+     * Change the parent window of a child window.
+     *
+@@ -13499,6 +13520,19 @@ interface WindowStage {
+    outlineEnabled?: boolean;
+
+ }
+
++/**
++ * [NEW] Configuration options for creating standalone windows
++ *
++ * @interface StandaloneWindowOptions
++ * @syscap SystemCapability.Window.SessionManager
++ * @StageModelOnly
++ * @crossplatform
++ * @atomicservice
++ * @since 12
++ */
++interface StandaloneWindowOptions {
++    /**
++     * Window title
++     *
++     * @type { string }
++     */
++    title: string;
++
++    /**
++     * Whether to show window decoration
++     *
++     * @type { boolean }
++     */
++    decor?: boolean;
++
++    /**
++     * Window width in vp
++     *
++     * @type { number }
++     */
++    width?: number;
++
++    /**
++     * Window height in vp
++     *
++     * @type { number }
++     */
++    height?: number;
++
++    /**
++     * Window background color
++     *
++     * @type { string }
++     */
++    backgroundColor?: string;
++
++    /**
++     * Whether to get focus when shown
++     *
++     * @type { boolean }
++     * @default true
++     */
++    focusOnShow?: boolean;
++
++    /**
++     * Initial Z-Order for the window
++     *
++     * @type { number }
++     */
++    zOrder?: number;
++}
++
+ /**
+  * WindowStage callback event type
+  *
+@@ -13148,6 +13171,14 @@ export class Window {
+   setUnwantEventUntrustedMode(): void;
+
++    /**
++   * [NEW] Check if this window is an independent auxiliary window
++   *
++   * @returns { boolean } true if this is an independent auxiliary window, false otherwise
++   * @syscap SystemCapability.Window.SessionManager
++   * @since 12
++   */
++    isStandaloneWindow(): boolean;
++
+ }
+
+ /**
