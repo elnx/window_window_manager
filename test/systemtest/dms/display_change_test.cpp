@@ -23,7 +23,7 @@
 #include "screen_manager/rs_screen_mode_info.h"
 #include "window_manager_hilog.h"
 #include "scene_board_judgement.h"
-
+ 
 using namespace testing;
 using namespace testing::ext;
 
