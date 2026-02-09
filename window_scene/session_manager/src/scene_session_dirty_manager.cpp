@@ -941,15 +941,16 @@ std::pair<MMI::WindowInfo, std::shared_ptr<Media::PixelMap>> SceneSessionDirtyMa
     UpdateHotAreas(sceneSession, touchHotAreas, pointerHotAreas);
 
     // Get drag disabled hot areas
-    std::vector<Rect> dragDisabledHotAreas = sceneSession->GetDragDisabledHotAreas();
-    std::vector<MMI::Rect> dragDisabledHotAreasMMI;
-    for (const auto& area : dragDisabledHotAreas) {
-        MMI::Rect rect;
-        rect.x = area.posX_;
-        rect.y = area.posY_;
-        rect.width = static_cast<int32_t>(area.width_);
-        rect.height = static_cast<int32_t>(area.height_);
-        dragDisabledHotAreasMMI.emplace_back(rect);
+    std::vector<Rect> dragDisabledHotAreasRect = sceneSession->GetDragDisabledHotAreas();
+    std::vector<MMI::Rect> dragDisabledHotAreas;
+    dragDisabledHotAreas.reserve(dragDisabledHotAreasRect.size());
+    for (const auto& area : dragDisabledHotAreasRect) {
+        dragDisabledHotAreas.emplace_back(MMI::Rect{
+            .x = area.posX_,
+            .y = area.posY_,
+            .width = static_cast<int32_t>(area.width_),
+            .height = static_cast<int32_t>(area.height_)
+        });
     }
 
     int windowNameType = WINDOW_NAME_TYPE_UNKNOWN;
