@@ -75,17 +75,6 @@ const std::map<int32_t, int32_t> TOUCH_ACTION_MAP = {
     { (int32_t)AceTouchType::HOVER_CANCEL, MMI::PointerEvent::POINTER_ACTION_HOVER_CANCEL }
 };
 
-const std::map<int32_t, int32_t> MOUSE_ACTION_MAP = {
-    { (int32_t)AceTouchType::DOWN, MMI::PointerEvent::POINTER_ACTION_DOWN },
-    { (int32_t)AceTouchType::UP, MMI::PointerEvent::POINTER_ACTION_UP },
-    { (int32_t)AceTouchType::MOVE, MMI::PointerEvent::POINTER_ACTION_MOVE },
-    { (int32_t)AceTouchType::CANCEL, MMI::PointerEvent::POINTER_ACTION_CANCEL },
-    { (int32_t)AceTouchType::HOVER_ENTER, MMI::PointerEvent::POINTER_ACTION_HOVER_ENTER },
-    { (int32_t)AceTouchType::HOVER_MOVE, MMI::PointerEvent::POINTER_ACTION_HOVER_MOVE },
-    { (int32_t)AceTouchType::HOVER_EXIT, MMI::PointerEvent::POINTER_ACTION_HOVER_EXIT },
-    { (int32_t)AceTouchType::HOVER_CANCEL, MMI::PointerEvent::POINTER_ACTION_HOVER_CANCEL }
-};
-
 int32_t GetMMITouchType(int32_t aceType)
 {
     auto it = TOUCH_ACTION_MAP.find(aceType);
@@ -300,6 +289,8 @@ napi_value WindowTransitionTypeInit(napi_env env)
     CHECK_NAPI_CREATE_OBJECT_RETURN_IF_NULL(env, objValue);
     napi_set_named_property(env, objValue, "DESTROY",
         CreateJsValue(env, static_cast<uint32_t>(WindowTransitionType::DESTROY)));
+    napi_set_named_property(env, objValue, "START",
+        CreateJsValue(env, static_cast<uint32_t>(WindowTransitionType::START)));
     return objValue;
 }
 
@@ -312,6 +303,8 @@ napi_value WindowAnimationCurveInit(napi_env env)
         CreateJsValue(env, static_cast<uint32_t>(WindowAnimationCurve::LINEAR)));
     napi_set_named_property(env, objValue, "INTERPOLATION_SPRING",
         CreateJsValue(env, static_cast<uint32_t>(WindowAnimationCurve::INTERPOLATION_SPRING)));
+    napi_set_named_property(env, objValue, "CUBIC_BEZIER",
+        CreateJsValue(env, static_cast<uint32_t>(WindowAnimationCurve::CUBIC_BEZIER)));
     return objValue;
 }
 
@@ -1074,53 +1067,54 @@ bool ConvertHookInfoFromJs(napi_env env, napi_value jsObject, HookInfo& hookInfo
     napi_get_named_property(env, jsObject, "enableHookDisplayOrientation", &jsEnableHookDisplayOrientation);
 
     uint32_t width = 0;
-    if (!ConvertFromJsValue(env, jsWidth, width)) {
+    if (jsWidth == nullptr || !ConvertFromJsValue(env, jsWidth, width)) {
         TLOGE(WmsLogTag::WMS_COMPAT, "Failed to convert parameter to width");
         return false;
     }
     hookInfo.width_ = width;
 
     uint32_t height = 0;
-    if (!ConvertFromJsValue(env, jsHeight, height)) {
+    if (jsHeight == nullptr || !ConvertFromJsValue(env, jsHeight, height)) {
         TLOGE(WmsLogTag::WMS_COMPAT, "Failed to convert parameter to height");
         return false;
     }
     hookInfo.height_ = height;
 
     double_t density = 1.0;
-    if (!ConvertFromJsValue(env, jsDensity, density)) {
+    if (jsDensity == nullptr || !ConvertFromJsValue(env, jsDensity, density)) {
         TLOGE(WmsLogTag::WMS_COMPAT, "Failed to convert parameter to density");
         return false;
     }
     hookInfo.density_ = static_cast<float_t>(density);
 
     uint32_t rotation = 0;
-    if (!ConvertFromJsValue(env, jsRotation, rotation)) {
+    if (jsRotation == nullptr || !ConvertFromJsValue(env, jsRotation, rotation)) {
         TLOGE(WmsLogTag::WMS_COMPAT, "Failed to convert parameter to rotation");
         return false;
     }
     hookInfo.rotation_ = rotation;
 
     bool enableHookRotation = false;
-    if (!ConvertFromJsValue(env, jsEnableHookRotation, enableHookRotation)) {
-        TLOGE(WmsLogTag::WMS_COMPAT, "Failed to convert parameter to enableHookRotation");
-        return false;
+    if (jsEnableHookRotation == nullptr || !ConvertFromJsValue(env, jsEnableHookRotation, enableHookRotation)) {
+        hookInfo.enableHookRotation_ = enableHookRotation;
+    } else {
+        hookInfo.enableHookRotation_ = false;
     }
-    hookInfo.enableHookRotation_ = enableHookRotation;
 
     uint32_t displayOrientation = 0;
-    if (!ConvertFromJsValue(env, jsDisplayOrientation, displayOrientation)) {
+    if (jsDisplayOrientation == nullptr || !ConvertFromJsValue(env, jsDisplayOrientation, displayOrientation)) {
         TLOGE(WmsLogTag::WMS_COMPAT, "Failed to convert parameter to displayOrientation");
         return false;
     }
     hookInfo.displayOrientation_ = displayOrientation;
 
     bool enableHookDisplayOrientation = false;
-    if (!ConvertFromJsValue(env, jsEnableHookDisplayOrientation, enableHookDisplayOrientation)) {
-        TLOGE(WmsLogTag::WMS_COMPAT, "Failed to convert parameter to enableHookDisplayOrientation");
-        return false;
+    if (jsEnableHookDisplayOrientation != nullptr &&
+        ConvertFromJsValue(env, jsEnableHookDisplayOrientation, enableHookDisplayOrientation)) {
+        hookInfo.enableHookDisplayOrientation_ = enableHookDisplayOrientation;
+    } else {
+        hookInfo.enableHookDisplayOrientation_ = false;
     }
-    hookInfo.enableHookDisplayOrientation_ = enableHookDisplayOrientation;
     return true;
 }
 
@@ -1448,7 +1442,7 @@ bool ConvertRectFromJsValue(napi_env env, napi_value jsObject, Rect& displayRect
     napi_get_named_property(env, jsObject, "width_", &jsWidth_);
     napi_get_named_property(env, jsObject, "height_", &jsHeight_);
     if (GetType(env, jsPosX_) != napi_undefined) {
-        int32_t posX;
+        int32_t posX = 0;
         if (!ConvertFromJsValue(env, jsPosX_, posX)) {
             TLOGE(WmsLogTag::WMS_ROTATION, "Failed to convert parameter to posX_");
             return false;
@@ -1456,7 +1450,7 @@ bool ConvertRectFromJsValue(napi_env env, napi_value jsObject, Rect& displayRect
         displayRect.posX_ = posX;
     }
     if (GetType(env, jsPosY_) != napi_undefined) {
-        int32_t posY;
+        int32_t posY = 0;
         if (!ConvertFromJsValue(env, jsPosY_, posY)) {
             TLOGE(WmsLogTag::WMS_ROTATION, "Failed to convert parameter to posY_");
             return false;
@@ -1493,7 +1487,7 @@ bool ConvertInfoFromJsValue(napi_env env, napi_value jsObject, RotationChangeInf
     napi_get_named_property(env, jsObject, "displayId", &jsDisplayId);
     napi_get_named_property(env, jsObject, "displayRect", &jsDisplayRect);
     if (GetType(env, jsType) != napi_undefined) {
-        uint32_t type;
+        uint32_t type = 0;
         if (!ConvertFromJsValue(env, jsType, type)) {
             TLOGE(WmsLogTag::WMS_ROTATION, "Failed to convert parameter to type");
             return false;
@@ -1501,7 +1495,7 @@ bool ConvertInfoFromJsValue(napi_env env, napi_value jsObject, RotationChangeInf
         rotationChangeInfo.type_ = static_cast<RotationChangeType>(type);
     }
     if (GetType(env, jsOrientation) != napi_undefined) {
-        uint32_t orientation;
+        uint32_t orientation = 0;
         if (!ConvertFromJsValue(env, jsOrientation, orientation)) {
             TLOGE(WmsLogTag::WMS_ROTATION, "Failed to convert parameter to orientation");
             return false;
@@ -1509,7 +1503,7 @@ bool ConvertInfoFromJsValue(napi_env env, napi_value jsObject, RotationChangeInf
         rotationChangeInfo.orientation_ = orientation;
     }
     if (GetType(env, jsDisplayId) != napi_undefined) {
-        int32_t displayId;
+        int32_t displayId = 0;
         if (!ConvertFromJsValue(env, jsDisplayId, displayId)) {
             TLOGE(WmsLogTag::WMS_ROTATION, "Failed to convert parameter to displayId");
             return false;
@@ -1517,7 +1511,7 @@ bool ConvertInfoFromJsValue(napi_env env, napi_value jsObject, RotationChangeInf
         rotationChangeInfo.displayId_ = static_cast<uint64_t>(displayId);
     }
     if (GetType(env, jsDisplayRect) != napi_undefined) {
-        Rect displayRect;
+        Rect displayRect = { 0, 0, 0, 0};
         if (!ConvertRectFromJsValue(env, jsDisplayRect, displayRect)) {
             TLOGE(WmsLogTag::WMS_ROTATION, "Failed to convert parameter to displayRect");
             return false;
@@ -2633,6 +2627,8 @@ napi_value ConvertResultToJsValue(napi_env env, RotationChangeResult& rotationCh
 napi_value CreateJsRotationChangeResultMapObject(napi_env env, const int32_t persistentId,
     const RotationChangeResult& rotationChangeResult)
 {
+    TLOGD(WmsLogTag::WMS_ROTATION, "CreateJsRotationChangeResultMapObject persistentId %{public}d, "
+        "rejectType: %{public}d", persistentId, rotationChangeResult.rectType_);
     napi_value objValue = nullptr;
     napi_create_object(env, &objValue);
     if (objValue == nullptr) {

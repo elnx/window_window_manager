@@ -704,6 +704,13 @@ WSError MainSession::NotifyAppForceLandscapeConfigEnableUpdated()
     return sessionStage_->NotifyAppForceLandscapeConfigEnableUpdated();
 }
 
+bool MainSession::GetSessionBoundedSystemTray(
+    int32_t callingPid, uint32_t callingToken, const std::string &instanceKey) const
+{
+    return (isSessionBoundedSystemTrayCallback_ &&
+            isSessionBoundedSystemTrayCallback_(callingPid, callingToken, instanceKey));
+}
+
 void MainSession::RegisterForceSplitEnableListener(NotifyForceSplitEnableFunc&& func)
 {
     forceSplitEnableFunc_ = std::move(func);
