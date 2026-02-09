@@ -5199,7 +5199,11 @@ napi_value JsSceneSessionManager::OnSetIsWindowRectAutoSave(napi_env env, napi_c
     }
     std::string abilityKey;
     if (!ConvertFromJsValue(env, argv[ARG_INDEX_TWO], abilityKey)) {
+<<<<<<< HEAD
         TLOGE(WmsLogTag::WMS_MAIN, "[NAPI]Failed to convert key to %{public}s", abilityKey.c_str());
+=======
+        TLOGE(WmsLogTag::WMS_MAIN, "[NAPI]Failed to convert Key to %{public}s", abilityKey.c_str());
+>>>>>>> b9b7e0022b... fix
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
             "Input parameter is missing or invalid"));
         return NapiGetUndefined(env);
