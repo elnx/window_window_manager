@@ -167,7 +167,7 @@ void DisplayAniListener::OnDestroy(DisplayId id)
         }
         ani_boolean undefRes = 0;
         env_->Reference_IsUndefined(oneAniCallback, &undefRes);
-        if (undefRes) {
+        if (undefRes != 0) {
             TLOGE(WmsLogTag::DMS, "[ANI] oneAniCallback is undefRes or null");
             continue;
         }
@@ -283,7 +283,7 @@ void DisplayAniListener::ProcessAttributeCallbacks(ani_env* env, const std::vect
     }
     RemoveDuplicateMethods(env, callbacks);
     for (auto callback : callbacks) {
-        DisplayAniUtils::CallAniFunctionVoid(env, "@ohos.display.display;", "displayEventCallBack",
+        DisplayAniUtils::CallAniFunctionVoid(env, "@ohos.display.display", "displayEventCallBack",
             nullptr, callback, static_cast<ani_long>(displayId));
     }
 }
@@ -402,7 +402,7 @@ void DisplayAniListener::OnFoldAngleChanged(std::vector<float> foldAngles)
     if (env_ != nullptr) {
         auto it = aniCallback_.find(ANI_EVENT_FOLD_ANGLE_CHANGED);
         for (auto oneAniCallback : it->second) {
-            auto task = [self = weakRef_, oneAniCallback, foldAngles] () {
+            auto task = [self = weakRef_, env = env_, oneAniCallback, foldAngles] () {
                 ani_array cbArray;
                 DisplayAniUtils::CreateAniArrayDouble(env, foldAngles.size(), &cbArray, foldAngles);
                 DisplayAniUtils::CallAniFunctionVoid(env, "@ohos.display.display", "foldAngleChangeCallback",
@@ -439,7 +439,7 @@ void DisplayAniListener::OnCaptureStatusChanged(bool isCapture)
     if (env_ != nullptr) {
         auto it = aniCallback_.find(ANI_EVENT_CAPTURE_STATUS_CHANGED);
         for (auto oneAniCallback : it->second) {
-            auto task = [self = weakRef_, oneAniCallback, isCapture] () {
+            auto task = [self = weakRef_, env = env_, oneAniCallback, isCapture] () {
                 DisplayAniUtils::CallAniFunctionVoid(env, "@ohos.display.display", "captureStatusChangedCallback",
                     nullptr, oneAniCallback, isCapture);
             };
@@ -475,7 +475,7 @@ void DisplayAniListener::OnDisplayModeChanged(FoldDisplayMode foldDisplayMode)
     if (env_ != nullptr) {
         auto it = aniCallback_.find(ANI_EVENT_DISPLAY_MODE_CHANGED);
         for (auto oneAniCallback : it->second) {
-            auto task = [self = weakRef_, oneAniCallback, foldDisplayMode] () {
+            auto task = [self = weakRef_, env = env_, oneAniCallback, foldDisplayMode] () {
                 DisplayAniUtils::CallAniFunctionVoid(env, "@ohos.display.display", "foldDisplayModeCallback",
                     nullptr, oneAniCallback, static_cast<ani_int>(foldDisplayMode));
             };
@@ -566,13 +566,9 @@ void DisplayAniListener::OnBrightnessInfoChanged(DisplayId id, const ScreenBrigh
         TLOGE(WmsLogTag::DMS, "[ANI] brightnessInfoChang not register!");
         return;
     }
-    if (env_ == nullptr) {
-        TLOGE(WmsLogTag::DMS, "[ANI] env is nullptr");
-        return;
-    }
     auto it = aniCallback_.find(ANI_EVENT_BRIGHTNESS_INFO_CHANGED);
     if (it == aniCallback_.end()) {
-        TLOGE(WmsLogTag::DMS, "[ANI] brightnessInfoChang not this event, return");
+        TLOGE(WmsLogTag::DMS, "[ANI] brightnessInfoChange not this event, return");
         return;
     }
     for (auto oneAniCallback : it->second) {
