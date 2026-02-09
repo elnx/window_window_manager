@@ -2178,6 +2178,46 @@ WMError SceneSessionManagerProxy::GetTopWindowId(uint32_t mainWinId, uint32_t& t
     }
     return static_cast<WMError>(ret);
 }
+
+WMError SceneSessionManagerProxy::GetTopWindowIdWithoutDestroy(const std::vector<int32_t>& pendingWindowIds,
+    uint32_t mainWinId, uint32_t& topWinId)
+{
+    TLOGI("[GetTopWin] mainId: %{public}d", mainWinId);
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        TLOGE(WmsLogTag::WMS_FOCUS, "write interface token failed.");
+        return WMError::WM_ERROR_IPC_FAILED;
+    }
+    if (!data.WriteInt32Vector(pendingWindowIds)) {
+        TLOGE(WmsLogTag::WMS_FOCUS, "write pendingWindowIds failed.");
+        return WMError::WS_ERROR_INVALID_PARAM;
+    }
+    if (!data.WriteUint32(mainWinId)) {
+        TLOGE(WmsLogTag::WMS_FOCUS, "write mainWinId failed");
+        return WMError::WM_ERROR_IPC_FAILED;
+    }
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        TLOGE(WmsLogTag::WMS_FOCUS, "remote is null");
+        return WMError::WM_ERROR_IPC_FAILED;
+    }
+    if (remote->SendRequest(static_cast<uint32_t>(
+        SceneSessionManagerMessage::TRANS_ID_GET_TOP_WINDOW_ID_WITHOUT_DESTROY), data, reply, option) != ERR_NONE) {
+        WLOGFE("SendRequest failed");
+        return WMError::WM_ERROR_IPC_FAILED;
+    }
+    uint32_t topWinId;
+    if (!reply.ReadUint32(topWinId)) {
+        TLOGE(WmsLogTag::WMS_FOCUS, "read topWinId failed");
+        return WMError::WM_ERROR_IPC_FAILED;
+    }
+    int32_t ret = 0;
+    if (!reply.ReadInt32(ret)) {
+        TLOGE(WmsLogTag::WMS_FOCUS, "read ret failed");
+        return WMError::WM_ERROR_IPC_FAILED;
+    }
     return static_cast<WMError>(ret);
 }
 

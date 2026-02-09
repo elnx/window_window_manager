@@ -5115,7 +5115,7 @@ sptr<Window> WindowSceneSessionImpl::GetTopWindowWithContext(const std::shared_p
         return nullptr;
     }
     uint32_t topWinId = INVALID_WINDOW_ID;
-    WMError ret = SingletonContainer::Get<WindowAdapter>().GetTopWindowId(mainWinId, topWinId);
+    WMError ret = SingletonContainer::Get<WindowAdapter>().GetTopWindowIdWithoutDestroy(mainWinId, topWinId, pendingWindowIds);
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_HIERARCHY, "failed with errCode:%{public}d", static_cast<int32_t>(ret));
         return nullptr;

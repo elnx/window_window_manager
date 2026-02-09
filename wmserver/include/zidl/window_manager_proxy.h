@@ -39,7 +39,8 @@ public:
     WMError DestroyWindow(uint32_t windowId, bool onlySelf = false) override;
     WMError RequestFocus(uint32_t windowId) override;
     AvoidArea GetAvoidAreaByType(uint32_t windowId, AvoidAreaType type, const Rect& rect = Rect::EMPTY_RECT) override;
-    WMError GetTopWindowId(uint32_t mainWinId, uint32_t& topWinId) override;
+    WMError GetTopWindowId(uint32_t mainWinId, uint32_t& topWinId,
+        const std::vector<int32_t>& pendingWindowIds) override;
     void NotifyServerReadyToMoveOrDrag(uint32_t windowId, sptr<WindowProperty>& windowProperty,
         sptr<MoveDragProperty>& moveDragProperty) override;
     void ProcessPointDown(uint32_t windowId, bool isPointDown) override;

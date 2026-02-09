@@ -149,6 +149,8 @@ int SceneSessionManagerStub::ProcessRemoteRequest(uint32_t code, MessageParcel& 
             return HandleRaiseWindowToTop(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GET_TOP_WINDOW_ID):
             return HandleGetTopWindowId(data, reply);
+        case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GET_TOP_WINDOW_ID_WITHOUT_DESTROY):
+            return HandleGetTopWindowIdWithoutDestroy(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GET_PARENT_MAIN_WINDOW_ID):
             return HandleGetParentMainWindowId(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_NOTIFY_WINDOW_EXTENSION_VISIBILITY_CHANGE):
@@ -1336,6 +1338,29 @@ int SceneSessionManagerStub::HandleGetTopWindowId(MessageParcel& data, MessagePa
     }
     return ERR_NONE;
 }
+
+int SceneSessionManagerStub::HandleGetTopWindowIdWithoutDestroy(MessageParcel& data, MessageParcel& reply)
+{
+    std::vector<int32_t> pendingWindowIds;
+    if (!data.ReadInt32Vector(&pendingWindowIds)) {
+        TLOGE(WmsLogTag::WMS_FOCUS, "read pendingWindowIds Failed");
+        return ERR_INVALID_DATA;
+    }
+    uint32_t mainWinId = 0;
+    if (!data.ReadUint32(mainWinId)) {
+        TLOGE(WmsLogTag::WMS_FOCUS, "read mainWinId failed");
+        return ERR_INVALID_DATA;
+    }
+    uint32_t topWinId = 0;
+    WMError ret = GetTopWindowIdWithoutDestroy(mainWinId, topWinId, pendingWindowIds);
+    if (!reply.WriteUint32(topWinId)) {
+        TLOGE(WmsLogTag::WMS_FOCUS, "write topWinId failed");
+        return ERR_INVALID_DATA;
+    }
+    if (!reply.WriteUint32(static_cast<uint32_t>(ret))) {
+        TLOGE(WmsLogTag::WMS_FOCUS, "write ret failed");
+        return ERR_INVALID_DATA;
+    }
     return ERR_NONE;
 }
 
