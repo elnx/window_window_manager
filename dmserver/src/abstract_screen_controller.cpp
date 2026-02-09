@@ -748,7 +748,7 @@ void AbstractScreenController::SetBuildInDefaultOrientation(Orientation orientat
 DMError AbstractScreenController::SetOrientation(ScreenId screenId, Orientation newOrientation,
     bool isFromWindow, bool withAnimation)
 {
-    TLOGD(WmsLogTag::DMS, "set orientation. screen %{public}" PRIu64" orientation %{public}u", screenId, newOrientation);
+    TLOGD(WmsLogTag::DMS, "screen %{public}" PRIu64" orientation %{public}u", screenId, newOrientation);
     auto screen = GetAbstractScreen(screenId);
     if (screen == nullptr) {
         TLOGE(WmsLogTag::DMS, "fail to set orientation, cannot find screen %{public}" PRIu64"", screenId);

@@ -864,12 +864,12 @@ bool BaseAdapter::InitDMSProxy()
     return true;
 }
 
-bool BaseAdapter::RegisterClientDeathListener():
+bool BaseAdapter::RegisterClientDeathListener()
 {
     return true;
 }
 
-bool DisplayManagerAdapter::RegisterClientDeathListener():
+bool DisplayManagerAdapter::RegisterClientDeathListener()
 {
     if (reverseDeathStub_) {
         return true;
@@ -1526,7 +1526,7 @@ DMError ScreenManagerAdapter::ResizeVirtualScreen(ScreenId screenId, uint32_t wi
         return screenSessionManagerServiceProxy_->ResizeVirtualScreen(screenId, width, height);
     }
 
-    return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
+    return DMError::DM_OK;
 }
 
 DMError ScreenManagerAdapter::MakeUniqueScreen(const std::vector<ScreenId>& screenIds,

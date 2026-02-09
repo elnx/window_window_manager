@@ -49,10 +49,10 @@ public:
     virtual void NotifyScreenMagneticStateChanged(bool isMagneticState) override;
     virtual void NotifyScreenModeChange(const std::vector<sptr<ScreenInfo>>& screenInfos) override;
     virtual void NotifyAbnormalScreenConnectChange(ScreenId screenId) override;
-    virtual void NotifyRecordingDisplayChanged(const std::vector<DisplayId>& displayIds) override;
+    virtual void NotifyBrightnessInfoChanged(ScreenId screenId, const ScreenBrightnessInfo& info) override;
     virtual void OnDisplayAttributeChange(sptr<DisplayInfo> displayInfo, const std::vector<std::string>& attributes)
         override;
-    virtual void NotifyBrightnessInfoChanged(ScreenId screenId, const ScreenBrightnessInfo& info) override;
+    virtual void NotifyRecordingDisplayChanged(const std::vector<DisplayId>& displayIds) override;
 private:
     static inline BrokerDelegator<DisplayManagerAgentProxy> delegator_;
 };
