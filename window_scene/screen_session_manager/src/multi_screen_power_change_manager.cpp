@@ -364,7 +364,7 @@ DMError MultiScreenPowerChangeManager::HandleInnerExtendExternalMainChange(sptr<
         TLOGE(WmsLogTag::DMS, "ssmClient null");
         return DMError::DM_ERROR_NULLPTR;
     }
-    std::string trackInfo = "inner extend and external main to external main";
+    std::string trackInfo = "inner main and external main to external main";
     TLOGW(WmsLogTag::DMS, "%{public}s start.", trackInfo.c_str());
     MultiScreenChangeUtils::SetMultiScreenModeChangeTracker(trackInfo);
 
@@ -395,7 +395,7 @@ DMError MultiScreenPowerChangeManager::HandleInnerMirrorExternalMainChange(sptr<
         TLOGE(WmsLogTag::DMS, "ssmClient null");
         return DMError::DM_ERROR_NULLPTR;
     }
-    std::string trackInfo = "inner mirror and external main to external main";
+    std::string trackInfo = "inner main and external main to external main";
     TLOGW(WmsLogTag::DMS, "%{public}s start.", trackInfo.c_str());
     MultiScreenChangeUtils::SetMultiScreenModeChangeTracker(trackInfo);
 
