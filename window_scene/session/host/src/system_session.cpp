@@ -15,6 +15,7 @@
 
 #include "session/host/include/system_session.h"
 
+#include <hisysevent.h>
 #include "common/include/session_permission.h"
 #include "key_event.h"
 #include "window_helper.h"
@@ -400,6 +401,16 @@ int32_t SystemSession::GetSubWindowZLevel() const
         onSubSessionZLevelChange_(zLevel);
     }
     return zLevel;
+}
+
+void SystemSession::NotifyKeyboardPanelNodeDuplicate()
+{
+    int32_t eventRet = HiSysEventWrite(
+        OHOS::HiviewDFX::HiSysEvent::Domain::WINDOW_MANAGER,
+        "KEYBOARD_PANEL_NODE_DUPLICATE",
+        OHOS::HiviewDFX::HiSysEvent::EventType::FAULT,
+        "PERSISTENT_ID", GetPersistentId());
+    TLOGE(WmsLogTag::WMS_PATTERN, "persistentId: %{public}d, eventRet: %{public}d", GetPersistentId(), eventRet);
 }
 
 WMError SystemSession::UpdateFloatingBall(const FloatingBallTemplateInfo& fbTemplateInfo)

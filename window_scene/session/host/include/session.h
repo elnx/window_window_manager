@@ -535,6 +535,7 @@ public:
     void NotifySessionInfoLockedStateChange(bool lockedState);
     void SetContextTransparentFunc(const NotifyContextTransparentFunc& func);
     void NotifyContextTransparent();
+    virtual void NotifyKeyboardPanelNodeDuplicate() {};
     bool NeedCheckContextTransparent() const;
 
     /*
