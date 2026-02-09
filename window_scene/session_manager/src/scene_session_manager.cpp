@@ -17157,6 +17157,10 @@ WMError SceneSessionManager::UpdateAppHookDisplayInfo(int32_t uid, const HookInf
     dmHookInfo.enableHookRotation_ = hookInfo.enableHookRotation_;
     dmHookInfo.displayOrientation_ = hookInfo.displayOrientation_;
     dmHookInfo.enableHookDisplayOrientation_ = hookInfo.enableHookDisplayOrientation_;
+    dmHookInfo.containerScaleX_ = hookInfo.containerScaleX_;
+    dmHookInfo.containerScaleY_ = hookInfo.containerScaleY_;
+    dmHookInfo.containerLeft_ = hookInfo.containerLeft_;
+    dmHookInfo.containerTop_ = hookInfo.containerTop_;
     {
         std::shared_lock lock(appHookWindowInfoMapMutex_);
         dmHookInfo.isFullScreenInForceSplit_ = fullScreenInForceSplitUidSet_.find(uid) != fullScreenInForceSplitUidSet_.end();
