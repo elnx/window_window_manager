@@ -252,7 +252,6 @@ DMError MultiScreenPowerChangeManager::HandleInnerMainExternalExtendChange(sptr<
 
     /* step1: change display Node */
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "powerChange[%s]", trackInfo.c_str());
-    MultiScreenChangeUtils::SetMultiScreenModeChangeTracker("InnerMainExternalExtendChange");
     ScreenId innerScreenId = innerScreen->GetScreenId();
     ScreenId externalScreenId = externalScreen->GetScreenId();
     bool changeRet = ssmClient->OnExtendDisplayNodeChange(innerScreenId, externalScreenId);
@@ -365,7 +364,7 @@ DMError MultiScreenPowerChangeManager::HandleInnerExtendExternalMainChange(sptr<
         TLOGE(WmsLogTag::DMS, "ssmClient null");
         return DMError::DM_ERROR_NULLPTR;
     }
-    std::string trackInfo = "inner main and external main to external main";
+    std::string trackInfo = "inner extend and external main to external main";
     TLOGW(WmsLogTag::DMS, "%{public}s start.", trackInfo.c_str());
     MultiScreenChangeUtils::SetMultiScreenModeChangeTracker(trackInfo);
 
@@ -396,7 +395,7 @@ DMError MultiScreenPowerChangeManager::HandleInnerMirrorExternalMainChange(sptr<
         TLOGE(WmsLogTag::DMS, "ssmClient null");
         return DMError::DM_ERROR_NULLPTR;
     }
-    std::string trackInfo = "inner main and external main to external main";
+    std::string trackInfo = "inner mirror and external main to external main";
     TLOGW(WmsLogTag::DMS, "%{public}s start.", trackInfo.c_str());
     MultiScreenChangeUtils::SetMultiScreenModeChangeTracker(trackInfo);
 
@@ -538,6 +537,7 @@ DMError MultiScreenPowerChangeManager::HandleRecoveryInnerMainExternalMirrorChan
         << ", externalScreen screenId: " << externalScreen->GetScreenId()
         << ", rsId: " << externalScreen->GetRSScreenId();
     oss << std::endl;
+    TLOGW(WmsLogTag::DMS, "%{public}s", oss.str().c_str());
 
     /* step1: create external screen mirror displayNode */
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "powerChange[%s]", trackInfo.c_str());
@@ -619,6 +619,7 @@ DMError MultiScreenPowerChangeManager::HandleRecoveryInnerExtendExternalMainChan
 
     /* step6: inner screen power on */
     CallRsSetScreenPowerStatusSyncToOn(SCREEN_ID_FULL);
+
     TLOGW(WmsLogTag::DMS, "recovery external main to inner extend and external main end.");
     return DMError::DM_OK;
 }
@@ -638,7 +639,7 @@ DMError MultiScreenPowerChangeManager::HandleRecoveryInnerMirrorExternalMainChan
     /* step2: set screen combination */
     MultiScreenChangeUtils::ScreenCombinationChange(externalScreen, innerScreen, ScreenCombination::SCREEN_MIRROR);
 
-    /* step3: set inner screen unavailable. */
+    /* step3: set inner screen available. */
     MultiScreenChangeUtils::SetScreenAvailableStatus(innerScreen, true);
 
     /* step4: inner screen power on */
@@ -659,10 +660,10 @@ void MultiScreenPowerChangeManager::SetInnerAndExternalCombination(ScreenCombina
 void MultiScreenPowerChangeManager::CallRsSetScreenPowerStatusSyncToOn(ScreenId screenId)
 {
     if (!PowerMgr::PowerMgrClient::GetInstance().IsFoldScreenOn()) {
-        TLOGI(WmsLogTag::DMS, "Power State IsFoldScreenOn is false");
+        TLOGI(WmsLogTag::DMS, "Power State  IsFoldScreenOn is false");
         return;
     }
-    TLOGI(WmsLogTag::DMS, "Power State IsFoldScreenOn is true");
+    TLOGI(WmsLogTag::DMS, "Power State  IsFoldScreenOn is true");
     ScreenSessionManager::GetInstance().CallRsSetScreenPowerStatusSync(screenId,
         ScreenPowerStatus::POWER_STATUS_ON);
 }
