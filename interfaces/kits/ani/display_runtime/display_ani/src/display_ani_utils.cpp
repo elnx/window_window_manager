@@ -447,7 +447,7 @@ static DmErrorCode GetFocusFromAni(ani_env* env, ani_object virtualScreenObj, Vi
 {
     ani_ref supportsFocus = nullptr;
     if (env->Object_GetPropertyByName_Ref(virtualScreenObj, "%%property-supportsFocus", &supportsFocus) != ANI_OK) {
-        TLOGE(WmsLogTag::DMS, "[ANI]Failed to get supportsFocus.");
+        TLOGE(WmsLogTag::DMS, "[ANI]Failed to get supportsFocus");
         return DmErrorCode::DM_ERROR_INVALID_PARAM;
     }
     ani_boolean isUndefined;

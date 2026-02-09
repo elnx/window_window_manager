@@ -671,16 +671,15 @@ void DisplayManagerAni::UnRegisterAllAttributeListener()
         for (auto it = itAttribute->second.begin(); it != itAttribute->second.end();) {
             sptr<DisplayManager::IDisplayAttributeListener> thisListener(it->second);
             auto ret = SingletonContainer::Get<DisplayManager>().UnRegisterDisplayAttributeListener(thisListener);
-            it = itAttribute->second.erase(it++);
+            it = itAttribute->second.erase(it);
             TLOGI(WmsLogTag::DMS, "attribute %{public}s  ret: %{public}u", itAttribute->first.c_str(), ret);
         }
-        itAttribute = jsAttributeCbMap_.erase(itAttribute++);
+        itAttribute = jsAttributeCbMap_.erase(itAttribute);
     }
 }
 
 DMError DisplayManagerAni::UnregisterAllDisplayListenerWithType(std::string type)
 {
-    TLOGI(WmsLogTag::DMS, "[ANI] begin");
     if (type == ANI_EVENT_CHANGE) {
         UnRegisterAllAttributeListener();
     }

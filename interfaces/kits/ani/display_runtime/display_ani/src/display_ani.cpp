@@ -123,7 +123,7 @@ void DisplayAni::GetRoundedCorner(ani_env* env, ani_object obj, ani_object round
 void DisplayAni::GetDisplayInfoRef(ani_env* env, ani_object displayObj)
 {
     ani_long displayRef = 0;
-    if (env->Object_GetFieldByName_Long(displayObj, "displayRef", &displayRef)) {
+    if (env->Object_GetFieldByName_Long(displayObj, "displayRef", &displayInfoRef)) {
         TLOGI(WmsLogTag::DMS, "[ANI] GetCutoutInfo begin %{public}ld", displayInfoRef);
     }
     DisplayAni* displayAni = reinterpret_cast<DisplayAni*>(displayRef);
