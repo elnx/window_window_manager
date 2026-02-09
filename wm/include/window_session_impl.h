@@ -639,9 +639,9 @@ public:
     void NotifyUIContentDestroy();
 
     /*
-     * Window Lifecycle Record
+     * Window Lifecycle and mode Record
      */
-    void RecordWindowLifeCycleChange(const std::string& widnowEvent);
+    void RecordWindowLifecycleChange(const std::string& widnowEvent);
 
     WSError UpdateIsShowDecorInFreeMultiWindow(bool isShow) override;
 

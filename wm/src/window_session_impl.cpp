@@ -8097,6 +8097,9 @@ void WindowSessionImpl::NotifyWindowStatusDidChange(WindowMode mode)
             listener->OnWindowStatusDidChange(windowStatus);
         }
     }
+    std::ostringstream oss;
+    oss << "mode: " << static_cast<uint32_t>(windowStatus);
+    RecordWindowLifecycleChange(oss.str());
 }
 
 void WindowSessionImpl::NotifyFirstValidLayoutUpdate(const Rect& preRect, const Rect& newRect)
@@ -9236,7 +9239,7 @@ WMError WindowSessionImpl::UpdateCompatibleStyleMode(CompatibleStyleMode mode)
     return WMError::WM_OK;
 }
 
-void WindowSessionImpl::RecordWindowLifeCycleChange(const std::string& windowEvent)
+void WindowSessionImpl::RecordWindowLifecycleChange(const std::string& windowEvent)
 {
     std::ostringstream oss;
     oss << "window " << windowEvent
