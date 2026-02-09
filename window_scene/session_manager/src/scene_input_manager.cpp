@@ -31,7 +31,7 @@ const std::string SCENE_INPUT_MANAGER_THREAD = "SceneInputManager";
 const std::string FLUSH_DISPLAY_INFO_THREAD = "OS_FlushDisplayInfoThread";
 
 constexpr int MAX_WINDOWINFO_NUM = 15;
-constexpr int DEFALUT_DISPLAYID = 0;
+constexpr int DEFAULT_DISPLAY_ID = 0;
 constexpr int EMPTY_FOCUS_WINDOW_ID = -1;
 constexpr int INVALID_PERSISTENT_ID = 0;
 constexpr int DEFAULT_SCREEN_POS = 0;
@@ -150,7 +150,7 @@ bool operator==(const MMI::WindowInfo& a, const MMI::WindowInfo& b)
     if (a.transform != b.transform) {
         return false;
     }
-    if (!IsEqualUiExtentionWindowInfo(a.uiExtentionWindowInfo, b.uiExtentionWindowInfo)) {
+    if (!IsEqualUiExtentionWindowInfo(a.uiExtensionWindowInfo, b.uiExtensionWindowInfo)) {
         return false;
     }
     return true;
@@ -392,7 +392,7 @@ void SceneInputManager::FlushFullInfoToMMI(const std::vector<MMI::ScreenInfo>& s
     };
     MMI::InputManager::GetInstance()->UpdateDisplayInfo(userScreenInfo);
 
-    for (auto groupInfo : displayGroupInfos) {
+    for (const auto& groupInfo : displayGroupInfos) {
         TLOGD(WmsLogTag::WMS_EVENT, "[EventDispatch] - displayGroupId: %{public}d", groupInfo.id);
         for (const auto& displayInfo : groupInfo.displaysInfo) {
             TLOGD(WmsLogTag::WMS_EVENT, "[EventDispatch] - %{public}s", DumpDisplayInfo(displayInfo).c_str());
@@ -440,20 +440,20 @@ void SceneInputManager::NotifyWindowInfoChange(const sptr<SceneSession>& sceneSe
 
 void SceneInputManager::NotifyMMIWindowPidChange(const sptr<SceneSession>& sceneSession, const bool startMoving)
 {
+    if (sceneSession == nullptr) {
+        return;
+    }
     if (sceneSessionDirty_) {
         sceneSessionDirty_->NotifyWindowInfoChange(sceneSession,
             WindowUpdateType::WINDOW_UPDATE_PROPERTY, startMoving);
-        if (sceneSession == nullptr) {
-            return;
-        }
         sceneSession->SetIsStartMoving(startMoving);
     }
 }
 
-void SceneInputManager::NotifyWindowInfoChangeFromSession(const sptr<SceneSession>& sceneSesion)
+void SceneInputManager::NotifyWindowInfoChangeFromSession(const sptr<SceneSession>& sceneSession)
 {
     if (sceneSessionDirty_) {
-        sceneSessionDirty_->NotifyWindowInfoChange(sceneSesion, WindowUpdateType::WINDOW_UPDATE_PROPERTY);
+        sceneSessionDirty_->NotifyWindowInfoChange(sceneSession, WindowUpdateType::WINDOW_UPDATE_PROPERTY);
     } else {
         TLOGD(WmsLogTag::WMS_EVENT, "sceneSessionDirty is nullptr");
     }
@@ -535,7 +535,7 @@ void SceneInputManager::UpdateFocusedSessionId(int32_t focusedSessionId)
     }
 }
 
-void DumpUIExtentionWindowInfo(const MMI::WindowInfo& windowInfo)
+void DumpUIExtensionWindowInfo(const MMI::WindowInfo& windowInfo)
 {
     auto sceneSession = SceneSessionManager::GetInstance().GetSceneSession(windowInfo.id);
     if (sceneSession == nullptr) {
@@ -550,8 +550,8 @@ void DumpUIExtentionWindowInfo(const MMI::WindowInfo& windowInfo)
     auto surfaceId = surfaceNode->GetId();
     std::ostringstream dumpUecWindowInfo;
     dumpUecWindowInfo << "DumpUecWindowInfo:" << windowInfo.id << ";"<< surfaceId;
-    dumpUecWindowInfo << ";" << windowInfo.uiExtentionWindowInfo.size();
-    for (const auto& uiExtWindowInfo : windowInfo.uiExtentionWindowInfo) {
+    dumpUecWindowInfo << ";" << windowInfo.uiExtensionWindowInfo.size();
+    for (const auto& uiExtWindowInfo : windowInfo.uiExtensionWindowInfo) {
         auto str = DumpWindowInfo(uiExtWindowInfo);
         str = "sec:" + std::to_string(uiExtWindowInfo.privacyUIFlag) + " " + str;
         dumpUecWindowInfo << ";{" << str << "}";
@@ -576,33 +576,33 @@ void SceneInputManager::PrintWindowInfo(const std::vector<MMI::WindowInfo>& wind
     std::unordered_map<int32_t, MMI::Rect> currWindowDefaultHotArea;
     static std::unordered_map<int32_t, MMI::Rect> lastWindowDefaultHotArea;
     MMI::WindowInfo focusedWindow;
-    for (auto& e : windowInfoList) {
-        idListStream << e.id << "|" << e.displayId << "|" << e.flags << "|" << e.zOrder << "|"
-                     << e.pid << "|" << e.agentPid << "|" << e.defaultHotAreas.size();
+    for (auto& windowInfo : windowInfoList) {
+        idListStream << windowInfo.id << "|" << windowInfo.displayId << "|" << windowInfo.flags << "|" << windowInfo.zOrder << "|"
+                     << windowInfo.pid << "|" << windowInfo.agentPid << "|" << windowInfo.defaultHotAreas.size();
 
-        if (e.defaultHotAreas.size() > 0) {
-            auto iter = lastWindowDefaultHotArea.find(e.id);
-            if (iter == lastWindowDefaultHotArea.end() || iter->second != e.defaultHotAreas[0]) {
-                idListStream << "|" << e.defaultHotAreas[0].x << "," << e.defaultHotAreas[0].y
-                             << "," << e.defaultHotAreas[0].width << "," << e.defaultHotAreas[0].height;
+        if (!windowInfo.defaultHotAreas.empty()) {
+            auto iter = lastWindowDefaultHotArea.find(windowInfo.id);
+            if (iter == lastWindowDefaultHotArea.end() || iter->second != windowInfo.defaultHotAreas[0]) {
+                idListStream << "|" << windowInfo.defaultHotAreas[0].x << "," << windowInfo.defaultHotAreas[0].y
+                             << "," << windowInfo.defaultHotAreas[0].width << "," << windowInfo.defaultHotAreas[0].height;
             }
-            currWindowDefaultHotArea.insert({e.id, e.defaultHotAreas[0]});
+            currWindowDefaultHotArea.insert({windowInfo.id, windowInfo.defaultHotAreas[0]});
         }
         idListStream << ";";
-        if ((focusedSessionId_ == e.id) && (e.id == e.agentWindowId)) {
-            focusedWindow = e;
+        if ((focusedSessionId_ == windowInfo.id) && (windowInfo.id == windowInfo.agentWindowId)) {
+            focusedWindow = windowInfo;
             UpdateFocusedSessionId(focusedSessionId_);
         }
-        if (e.uiExtentionWindowInfo.size() > 0) {
-            DumpUIExtentionWindowInfo(e);
+        if (!windowInfo.uiExtensionWindowInfo.empty()) {
+            DumpUIExtensionWindowInfo(windowInfo);
         }
-        ConstructDumpWindowInfo(e, dumpWindowListStream);
+        ConstructDumpWindowInfo(windowInfo, dumpWindowListStream);
     }
     lastWindowDefaultHotArea = currWindowDefaultHotArea;
     SingleHandTransform transform = SceneSessionManager::GetInstance().GetNormalSingleHandTransform();
     idListStream << focusedSessionId_ << "|" << transform.posX << "," << transform.posY
         << "|" << transform.scaleX << "," << transform.scaleY;
-    if (focusedWindow.defaultHotAreas.size() > 0) {
+    if (!focusedWindow.defaultHotAreas.empty()) {
         idListStream << "|" << focusedWindow.defaultHotAreas[0].x << "," << focusedWindow.defaultHotAreas[0].y << ","
                      << focusedWindow.defaultHotAreas[0].width << "," << focusedWindow.defaultHotAreas[0].height;
     }
@@ -700,7 +700,7 @@ void SceneInputManager::UpdateDisplayAndWindowInfo(const std::vector<MMI::Screen
     std::map<DisplayGroupId, MMI::DisplayGroupInfo>& displayGroupMap,
     std::vector<MMI::WindowInfo> windowInfoList)
 {
-    if (windowInfoList.size() == 0) {
+    if (windowInfoList.empty()) {
         FlushFullInfoToMMI(screenInfos, displayGroupMap, windowInfoList);
         return;
     }
@@ -739,7 +739,7 @@ void SceneInputManager::UpdateDisplayAndWindowInfo(const std::vector<MMI::Screen
             iterNext = std::next(iterNewBegin, windowBatchSize);
         }
         std::map<uint64_t, std::vector<MMI::WindowInfo>> screenToWindowInfoList;
-        screenToWindowInfoList.emplace(DEFALUT_DISPLAYID, std::vector<MMI::WindowInfo>(iterNewBegin, iterNext));
+        screenToWindowInfoList.emplace(DEFAULT_DISPLAY_ID, std::vector<MMI::WindowInfo>(iterNewBegin, iterNext));
         FlushChangeInfoToMMI(screenToWindowInfoList);
     }
 }
