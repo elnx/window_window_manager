@@ -271,6 +271,27 @@ void MockSessionManagerService::RemoveSMSDeathRecipientByUserId(int32_t userId)
     }
 }
 
+ErrCode MockSessionManagerService::GetSessionManagerService(sptr<IRemoteObject>& sessionManagerService)
+{
+    int32_t clientUserId = GetUserIdByCallingUid();
+    if (clientUserId <= INVALID_USER_ID) {
+        TLOGE(WmsLogTag::WMS_MULTI_USER, "userId is illegal: %{public}d", clientUserId);
+        return ERR_INVALID_VALUE;
+    }
+    if (clientUserId == SYSTEM_USERID) {
+        std::lock_guard<std::mutex> lock(defaultWMSUserIdMutex_);
+        clientUserId = defaultWMSUserId_;
+        TLOGI(WmsLogTag::WMS_MULTI_USER,
+            "System user, use current default session mgr service, userId=%{public}d", clientUserId);
+    }
+    sessionManagerService = GetSessionManagerServiceInner(clientUserId);
+    if (!sessionManagerService) {
+        TLOGE(WmsLogTag::WMS_MULTI_USER, "sessionManagerService is null");
+        return ERR_INVALID_VALUE;
+    }
+    return ERR_OK;
+}
+
 ErrCode MockSessionManagerService::GetSessionManagerServiceByUserId(int32_t userId,
                                                                     sptr<IRemoteObject>& sessionManagerService)
 {
@@ -422,19 +443,11 @@ ErrCode MockSessionManagerService::UnregisterSMSRecoverListener(int32_t userId, 
         TLOGE(WmsLogTag::WMS_RECOVER, "illegal clientUserId: %{public}d", clientUserId);
         return ERR_INVALID_VALUE;
     }
-    DisplayId displayId = DISPLAY_ID_INVALID;
-    if (clientUserId == SYSTEM_USERID) {
-        // When SYSTEM_USERID calling and userId is INVALID_USER_ID, set userId to defaultWMSUserId_
-        if (userId == INVALID_USER_ID) {
-            TLOGI(WmsLogTag::WMS_MULTI_USER, "use default wmsUserId: %{public}d", defaultWMSUserId_);
-            userId = defaultWMSUserId_;
-        }
-        auto ret = GetForegroundOsAccountDisplayId(userId, displayId);
-        if (ret != ERR_OK) {
-            return ret;
-        }
-    } else {
-        displayId = DEFAULT_SCREEN_ID;
+    DisplayId displayId;
+    auto ret = InitDisplayIdAndUserIdByClient(clientUserId, userId, displayId);
+    if (ret != ERR_OK) {
+        TLOGE(WmsLogTag::WMS_RECOVER, "Init display id failed");
+        return ret;
     }
 
     int32_t pid = IPCSkeleton::GetCallingRealPid();
@@ -700,20 +713,20 @@ sptr<IRemoteObject> MockSessionManagerService::GetSceneSessionManager()
         std::lock_guard<std::mutex> lock(defaultWMSUserIdMutex_);
         defaultWMSUserId = defaultWMSUserId_;
     }
-    TLOGI(WmsLogTag::WMS_SCB, "defaultWMSUserId=%{public}d", defaultWMSUserId);
+    TLOGI(WmsLogTag::DEFAULT, "defaultWMSUserId=%{public}d", defaultWMSUserId);
     auto sessionManagerService = GetSessionManagerServiceInner(defaultWMSUserId);
     if (sessionManagerService == nullptr) {
-        TLOGE(WmsLogTag::WMS_SCB, "Get session mgr service remote failed");
+        TLOGE(WmsLogTag::DEFAULT, "Get session mgr service remote failed");
         return nullptr;
     }
     auto sessionManagerServiceProxy = iface_cast<ISessionManagerService>(sessionManagerService);
     if (!sessionManagerServiceProxy) {
-        TLOGE(WmsLogTag::WMS_SCB, "Get session mgr service proxy failed");
+        TLOGE(WmsLogTag::DEFAULT, "Get session mgr service proxy failed");
         return nullptr;
     }
     sptr<IRemoteObject> remoteObject = sessionManagerServiceProxy->GetSceneSessionManager();
     if (!remoteObject) {
-        TLOGE(WmsLogTag::WMS_SCB, "Get scene session mgr remote failed");
+        TLOGE(WmsLogTag::DEFAULT, "Get scene session mgr remote failed");
         return nullptr;
     }
     UpdateSceneSessionManagerFromCache(defaultWMSUserId, false, remoteObject);
