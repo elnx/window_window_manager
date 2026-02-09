@@ -69,7 +69,6 @@ public:
     MOCK_METHOD2(SetPiPControlEvent, WSError(WsPiPControlType controlType, WsPiPControlStatus status));
     MOCK_METHOD2(NotifyDisplayMove, void(DisplayId from, DisplayId to));
     MOCK_METHOD1(SwitchFreeMultiWindow, WSError(bool enable));
-    //
     MOCK_METHOD2(SetUniqueVirtualPixelRatio, void(bool useUniqueDensity, float virtualPixelRatio));
     MOCK_METHOD1(UpdateAnimationSpeed, void(float speed));
     MOCK_METHOD0(PcAppInPadNormalClose, WSError(void));
@@ -103,6 +102,8 @@ public:
     MOCK_METHOD1(UpdateBrightness, WSError(float brightness));
     MOCK_METHOD0(AddSidebarBlur, WSError(void));
     MOCK_METHOD1(SetSidebarBlurStyleWithType, WSError(SidebarBlurType type));
+    MOCK_METHOD1(UpdateWindowUIType, WSError(WindowUIType windowUIType));
+    MOCK_METHOD1(UpdatePropertyWhenTriggerMode, WSError(sptr<WindowSessionProperty> property));
 };
 } // namespace Rosen
 } // namespace OHOS
