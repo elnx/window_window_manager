@@ -2349,7 +2349,7 @@ void WindowSceneSessionImpl::PostDestroy(bool needClearListener)
     DestroySubWindow();
     ClearWindowSession();
     ClearHostSession();
-    NotifyAfterDestroy();                   
+    NotifyAfterDestroy(); 
     if (needClearListener) {
         ClearListenersById(GetPersistentId());
     }
@@ -2447,7 +2447,7 @@ void WindowSceneSessionImpl::SubWindowDestroyTimeoutCheck()
                     "surfaceNode is already destroy.", where, window->GetProperty()->GetPersistentId());
                 return;
             }
-            TLOGI(WmsLogTag::WMS_LIFE, "%{public}s Destroy window timeout, id:{public}d", 
+            TLOGI(WmsLogTag::WMS_LIFE, "%{public}s Destroy window timeout, id:{public}d",
                 where, window->GetProperty()->GetPersistentId());
             window->NotifySubWindowDestroy();
         }, __func__, WINDOW_DETACH_TIMEOUT);
