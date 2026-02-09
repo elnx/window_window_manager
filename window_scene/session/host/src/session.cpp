@@ -2999,7 +2999,7 @@ std::shared_ptr<Media::PixelMap> Session::Snapshot(bool runInFfrt, float scalePa
     return nullptr;
 }
 
-bool Session::CropSnapshotPixelMap(const std::shared_ptr<Media::PixelMap>& pixelMap, const WSRect& rect,
+bool Session::CropSnapshotPixelMap(std::shared_ptr<Media::PixelMap> pixelMap, const WSRect& rect,
     float scaleValue) const
 {
     if (pixelMap == nullptr) {
