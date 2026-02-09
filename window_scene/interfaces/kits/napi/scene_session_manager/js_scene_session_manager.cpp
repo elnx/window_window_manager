@@ -3597,7 +3597,7 @@ napi_value JsSceneSessionManager::OnHandlePcAppStatus(napi_env env, napi_callbac
     }
     int32_t persistentId = 0;
     if (argc > ARGC_ONE && !ConvertFromJsValue(env, argv[1], persistentId)) {
-        TLOGE(WmsLogTag::WMS_IMMS, "Failed to convert parameter to persistentId");
+        TLOGE(WmsLogTag::WMS_LIFE, "Failed to convert parameter to persistentId");
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
             "Input parameter is missing or invalid"));
         return NapiGetUndefined(env);
