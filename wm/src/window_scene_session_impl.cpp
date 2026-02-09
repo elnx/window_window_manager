@@ -66,6 +66,8 @@
 
 namespace OHOS {
 namespace Rosen {
+std::map<std::string, uint64_t> tempWindowSessionMap_;
+std::shared_mutex tempWindowSessionMutex_;
 union WSColorParam {
 #if defined(BIG_ENDIANNESS) && BIG_ENDIANNESS
     struct {
@@ -2215,7 +2217,9 @@ WMError WindowSceneSessionImpl::DestroyInner(bool needNotifyServer)
             if (parentSession == nullptr || parentSession->GetHostSession() == nullptr) {
                 return WMError::WM_ERROR_NULLPTR;
             }
-            ret = SyncDestroyAndDisconnectSpecificSession(property_->GetPersistentId());
+            ret = SingletonContainer::Get<WindowAdapter>().DestroyAndDisconnectSpecificSession(
+                property_->GetPersistentId());
+            SubWindowDestroyTimeoutCheck();
         } else if (property_->GetIsUIExtFirstSubWindow()) {
             ret = SyncDestroyAndDisconnectSpecificSession(property_->GetPersistentId());
         }
@@ -2329,24 +2333,23 @@ WMError WindowSceneSessionImpl::Destroy(bool needNotifyServer, bool needClearLis
     WindowLifeCycleInfo windowLifeCycleInfo = GetWindowLifecycleInfo();
     SingletonContainer::Get<WindowManager>().NotifyWMSWindowDestroyed(windowLifeCycleInfo);
 
-    // delete after replace WSError with WMError
-    NotifyBeforeDestroy(GetWindowName());
-    {
-        std::lock_guard<std::recursive_mutex> lock(mutex_);
-        state_ = WindowState::STATE_DESTROYED;
-        requestState_ = WindowState::STATE_DESTROYED;
+    if ((!WindowHelper::IsSubWindow(GetType()) || property_->GetIsUIExtFirstSubWindow())) {
+        PostDestroy(needClearListener);
+    } else {
+        PostDestroyForSubWindow(needClearListener);
     }
+    return WMError::WM_OK;
+}
+
+void WindowSceneSessionImpl::PostDestroy(bool needClearListener)
+{
+    NotifyBeforeDestroy(GetWindowName());
+    SetDestroyedState();
 
     DestroySubWindow();
-    {
-        std::unique_lock<std::shared_mutex> lock(windowSessionMutex_);
-        windowSessionMap_.erase(property_->GetWindowName());
-    }
-    {
-        std::lock_guard<std::mutex> lock(hostSessionMutex_);
-        hostSession_ = nullptr;
-    }
-    NotifyAfterDestroy();
+    ClearWindowSession();
+    ClearHostSession();
+    NotifyAfterDestroy();                   
     if (needClearListener) {
         ClearListenersById(GetPersistentId());
     }
@@ -2359,7 +2362,95 @@ WMError WindowSceneSessionImpl::Destroy(bool needNotifyServer, bool needClearLis
     surfaceNode_ = nullptr;
     RSTransactionAdapter::FlushImplicitTransaction(GetRSUIContext());
     TLOGI(WmsLogTag::WMS_LIFE, "Destroy success, id: %{public}d", property_->GetPersistentId());
-    return WMError::WM_OK;
+}
+
+void WindowSceneSessionImpl::PostDestroyForSubWindow(bool needClearListener)
+{
+    if (attachState_ != AttachState::ATTACH) {
+        TLOGI(WmsLogTag::WMS_LIFE, "PostDestroyForSubWindow for no attach, id: %{public}d",
+            property_->GetPersistentId());
+        PostDestroy(needClearListener);
+        return;
+    }
+    SetDestroyedState();
+
+    DestroySubWindow();
+    CacheSessionInTempMap();
+    ClearWindowSession();
+    NotifyAfterDestroy();
+    if (needClearListener) {
+        ClearListenersById(GetPersistentId());
+    }
+    auto context = GetContext();
+    if (context) {
+        context.reset();
+    }
+    SetUIContentComplete();
+    TLOGI(WmsLogTag::WMS_LIFE, "SubWindow Destroy success, id: %{public}d", property_->GetPersistentId());
+}
+
+void WindowSceneSessionImpl::SetDestroyedState()
+{
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    state_ = WindowState::STATE_DESTROYED;
+    requestState_ = WindowState::STATE_DESTROYED;
+}
+
+void WindowSceneSessionImpl::ClearWindowSession()
+{
+    std::unique_lock<std::shared_mutex> lock(windowSessionMutex_);
+    windowSessionMap_.erase(property_->GetWindowName());
+}
+
+void WindowSceneSessionImpl::ClearHostSession()
+{
+    std::lock_guard<std::mutex> lock(hostSessionMutex_);
+    hostSession_ = nullptr;
+}
+
+void WindowSceneSessionImpl::NotifySubWindowDestroy()
+{
+    NotifyBeforeDestroy(GetWindowName());
+    ClearHostSession();
+    ClearVsyncStation();
+    surfaceNode_ = nullptr;
+    RSTransactionAdapter::FlushImplicitTransaction(GetRSUIContext());
+    ClearSessionInTempMap();
+    TLOGI(WmsLogTag::WMS_LIFE, "Notify SubWindow Destroy success, id: %{public}d", property_->GetPersistentId());
+}
+
+void WindowSceneSessionImpl::CacheSessionInTempMap()
+{
+    std::unique_lock<std::shared_mutex> lock(tempWindowSessionMutex_);
+    tempWindowSessionMap_.insert(std::make_pair(property_->GetWindowName(), property_->GetPersistentId()));
+}
+
+void WindowSceneSessionImpl::ClearSessionInTempMap()
+{
+    std::unique_lock<std::shared_mutex> lock(tempWindowSessionMutex_);
+    tempWindowSessionMap_.erase(property_->GetWindowName());
+}
+
+void WindowSceneSessionImpl::SubWindowDestroyTimeoutCheck()
+{
+    handler_->PostTask(
+        [weakThis = wptr(this), where = __func__] {
+            auto window = weakThis.promote();
+            if (!window) {
+                TLOGE(WmsLogTag::WMS_LIFE, "%{public}s window is nullptr", where);
+                return;
+            }
+            auto uiContent = window->GetUIContentSharedPtr();
+            auto surfaceNode = window->GetSurfaceNode();
+            if (uiContent == nullptr && surfaceNode == nullptr) {
+                TLOGI(WmsLogTag::WMS_LIFE, "%{public}s id:%{public}d, uiContent is already destroy"
+                    "surfaceNode is already destroy.", where, window->GetProperty()->GetPersistentId());
+                return;
+            }
+            TLOGI(WmsLogTag::WMS_LIFE, "%{public}s Destroy window timeout, id:{public}d", 
+                where, window->GetProperty()->GetPersistentId());
+            window->NotifySubWindowDestroy();
+        }, __func__, WINDOW_DETACH_TIMEOUT);
 }
 
 /** @note @window.layout */
@@ -6989,6 +7080,11 @@ WSError WindowSceneSessionImpl::NotifyWindowAttachStateChange(bool isAttach)
                 if (!isAttach && window->isNeedReleaseUIContent_) {
                     window->DestroyExistUIContent();
                     window->isNeedReleaseUIContent_ = false;
+                }
+                if (window->state_ == WindowState::STATE_DESTROYED && !isAttach &&
+                    WindowHelper::IsSubWindow(window->GetType()) &&
+                    !window->property_->GetIsUIExtFirstSubWindow()) {
+                    window->NotifySubWindowDestroy();
                 }
             }, __func__);
     }

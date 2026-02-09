@@ -31,6 +31,8 @@
 
 namespace OHOS {
 namespace Rosen {
+extern std::map<std::string, uint64_t> tempWindowSessionMap_;
+extern std::shared_mutex tempWindowSessionMutex_;
 napi_value CreateJsWindowObject(napi_env env, sptr<Window>& window);
 napi_value CreateJsWindowArrayObject(napi_env env, const std::vector<sptr<Window>>& windows);
 std::shared_ptr<NativeReference> FindJsWindowObject(const std::string& windowName);
