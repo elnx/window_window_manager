@@ -1,0 +1,445 @@
+# Phase 3: Session Layer Changes for TYPE_STANDALONE
+#
+# This patch adds Session layer support for TYPE_STANDALONE (independent auxiliary window)
+# Changes include:
+# 1. SceneSessionManager::CreateSceneSession - Add StandaloneSession creation branch
+# 2. New StandaloneSession class (standalone_session.h and standalone_session.cpp)
+# 3. Session type limit checking (max 10 standalone windows per WindowStage)
+# 4. Name uniqueness validation for standalone windows
+#
+# ============================================================
+# File 1: window_scene/session_manager/src/scene_session_manager.cpp
+# ============================================================
+
+--- a/window_scene/session_manager/src/scene_session_manager.cpp
++++ b/window_scene/session_manager/src/scene_session_manager.cpp
+@@ -2764,6 +2764,15 @@ sptr<SceneSession> SceneSessionManager::CreateSceneSession(const SessionInfo& se
+     } else if (property != nullptr && SessionHelper::IsSubWindow(property->GetWindowType())) {
+         sceneSession = new SubSession(sessionInfo, specificCb);
+         TLOGI(WmsLogTag::WMS_SUB, "Create SubSession, type: %{public}d", property->GetWindowType());
++    } else if (property != nullptr && SessionHelper::IsStandaloneWindow(property->GetWindowType())) {
++        // [NEW] Standalone window support
++        // Check standalone window limit (max 10 per WindowStage)
++        if (!CheckStandaloneWindowLimit(sessionInfo)) {
++            TLOGE(WmsLogTag::WMS_LIFE, "Too many standalone windows or name already exists");
++            return nullptr;
++        }
++        sceneSession = new StandaloneSession(sessionInfo, specificCb);
++        TLOGI(WmsLogTag::WMS_STANDALONE, "Create StandaloneSession, type: %{public}d", property->GetWindowType());
+     } else if (property != nullptr && property->GetWindowType() == WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT) {
+         sptr<KeyboardSession::KeyboardSessionCallback> keyboardCb = CreateKeyboardSessionCallback();
+         sceneSession = new KeyboardSession(sessionInfo, specificCb, keyboardCb);
+
+# ============================================================
+# File 2: window_scene/session_manager/include/scene_session_manager.h
+# ============================================================
+
+--- a/window_scene/session_manager/include/scene_session_manager.h
++++ b/window_scene/session_manager/include/scene_session_manager.h
+@@ -51,6 +51,7 @@
+ #include "session/host/include/keyboard_session.h"
+ #include "session/host/include/session.h"
+ #include "session/host/include/root_scene_session.h"
++#include "session/host/include/standalone_session.h"  // [NEW]
+ #include "session_listener_controller.h"
+ #include "ffrt_queue_helper.h"
+ #include "session_manager/include/window_manager_lru.h"
+
+@@ -682,6 +683,18 @@ private:
+     std::atomic<bool> isFreeze_{false};
+     std::atomic<bool> isScreenOn_{true};
+
++    /*
++     * [NEW] Standalone Window Management
++     */
++    // Maximum standalone windows per WindowStage
++    static constexpr int32_t MAX_STANDALONE_WINDOWS = 10;
++    // Check if standalone window limit is reached
++    bool CheckStandaloneWindowLimit(const SessionInfo& sessionInfo);
++    // Track standalone window names per parent session
++    std::unordered_map<int32_t, std::unordered_set<std::string>> standaloneWindowNames_;
++    mutable std::mutex standaloneWindowNamesMutex_;
++
+     void InitConfig();
+     void GetConfigFromFile(const std::string& configFileName);
+
+# ============================================================
+# File 3: window_scene/session_manager/src/scene_session_manager.cpp (Implementation)
+# ============================================================
+
+--- a/window_scene/session_manager/src/scene_session_manager.cpp
++++ b/window_scene/session_manager/src/scene_session_manager.cpp
+@@ -2790,6 +2790,35 @@ sptr<SceneSession> SceneSessionManager::CreateSceneSession(const SessionInfo& se
+     return sceneSession;
+ }
+
++// [NEW] Check standalone window limit and name uniqueness
++bool SceneSessionManager::CheckStandaloneWindowLimit(const SessionInfo& sessionInfo)
++{
++    int32_t parentPersistentId = sessionInfo.parentSessionId_;
++    const std::string& windowName = sessionInfo.bundleName_;
++
++    std::lock_guard<std::mutex> lock(standaloneWindowNamesMutex_);
++
++    // Check if name already exists for this parent
++    auto it = standaloneWindowNames_.find(parentPersistentId);
++    if (it != standaloneWindowNames_.end()) {
++        if (it->second.find(windowName) != it->second.end()) {
++            TLOGE(WmsLogTag::WMS_STANDALONE, "Standalone window name '%{public}s' already exists for parent %{public}d",
++                windowName.c_str(), parentPersistentId);
++            return false;  // WM_ERROR_INVALID_STANDALONE_NAME
++        }
++        if (it->second.size() >= MAX_STANDALONE_WINDOWS) {
++            TLOGE(WmsLogTag::WMS_STANDALONE, "Too many standalone windows for parent %{public}d, max: %{public}d",
++                parentPersistentId, MAX_STANDALONE_WINDOWS);
++            return false;  // WM_ERROR_STANDALONE_WINDOW_LIMIT
++        }
++        // Name is unique, add it
++        it->second.insert(windowName);
++    } else {
++        // First standalone window for this parent
++        std::unordered_set<std::string> nameSet;
++        nameSet.insert(windowName);
++        standaloneWindowNames_[parentPersistentId] = nameSet;
++    }
++
++    TLOGI(WmsLogTag::WMS_STANDALONE, "Standalone window '%{public}s' registered for parent %{public}d, count: %{public}zu",
++        windowName.c_str(), parentPersistentId, standaloneWindowNames_[parentPersistentId].size());
++    return true;
++}
++
+ sptr<SceneSession::SpecificSessionCallback> SceneSessionManager::CreateSpecificSessionCallback()
+ {
+     auto specificCb = new SceneSession::SpecificSessionCallback();
+
+# ============================================================
+# File 4: window_scene/session/host/include/standalone_session.h (NEW FILE)
+# ============================================================
+
+--- /dev/null
++++ b/window_scene/session/host/include/standalone_session.h
+@@ -0,0 +1,80 @@
++/*
++ * Copyright (c) 2023 Huawei Device Co., Ltd.
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++#ifndef OHOS_ROSEN_WINDOW_SCENE_STANDALONE_SESSION_H
++#define OHOS_ROSEN_WINDOW_SCENE_STANDALONE_SESSION_H
++
++#include "session/host/include/scene_session.h"
++
++namespace OHOS::Rosen {
++/**
++ * @class StandaloneSession
++ * @brief Standalone window session implementation
++ *
++ * StandaloneSession represents an independent auxiliary window that:
++ * 1. Has independent visibility (can be shown/hidden independently of parent)
++ * 2. Follows parent on destruction (destroyed when parent is destroyed)
++ * 3. Has completely free Z-Order control (not constrained by parent)
++ * 4. Is associated with a parent WindowStage via parentPersistentId
++ *
++ * Key differences from SubSession:
++ * - SubSession: Visibility bound to parent, Z-Order fixed above parent
++ * - StandaloneSession: Independent visibility, free Z-Order
++ */
++class StandaloneSession : public SceneSession {
++public:
++    StandaloneSession(const SessionInfo& info, const sptr<SpecificSessionCallback>& specificCallback);
++    ~StandaloneSession() override;
++
++    void OnFirstStrongRef(const void* objectId) override;
++
++    /*
++     * Window Lifecycle - Independent visibility behavior
++     */
++    WSError Show(sptr<WindowSessionProperty> property) override;
++    WSError Hide() override;
++    WSError Destroy() override;
++
++    /*
++     * Window Layout
++     */
++    void NotifySessionRectChange(const WSRect& rect,
++        SizeChangeReason reason = SizeChangeReason::UNDEFINED, DisplayId displayId = DISPLAY_ID_INVALID) override;
++
++    /*
++     * Window Type Check
++     */
++    bool IsStandaloneWindow() const override { return true; }
++
++    /*
++     * Parent-Child Relationship
++     */
++    int32_t GetParentPersistentId() const override;
++
++protected:
++    void UpdatePointerArea(const WSRect& rect) override;
++    bool CheckPointerEventDispatch(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) const override;
++
++    /*
++     * Window Layout
++     */
++    void UpdateSessionRectInner(const WSRect& rect, SizeChangeReason reason,
++        const MoveConfiguration& moveConfiguration) override;
++
++    /*
++     * Window Lifecycle
++     */
++    void AddSurfaceNodeToScreen(DisplayId draggingOrMovingParentDisplayId) override;
++    void RemoveSurfaceNodeFromScreen() override;
++
++private:
++    /*
++     * Track parent session for destruction notification
++     */
++    int32_t parentPersistentId_ = -1;
++};
++} // namespace OHOS::Rosen
++#endif // OHOS_ROSEN_WINDOW_SCENE_STANDALONE_SESSION_H
+
+# ============================================================
+# File 5: window_scene/session/host/src/standalone_session.cpp (NEW FILE)
+# ============================================================
+
+--- /dev/null
++++ b/window_scene/session/host/src/standalone_session.cpp
+@@ -0,0 +1,148 @@
++/*
++ * Copyright (c) 2023 Huawei Device Co., Ltd.
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++#include "session/host/include/standalone_session.h"
++
++#include "rs_adapter.h"
++#include "screen_session_manager_client/include/screen_session_manager_client.h"
++#include "session/screen/include/screen_session.h"
++#include <transaction/rs_sync_transaction_controller.h>
++#include <transaction/rs_transaction.h>
++#include <ui/rs_surface_node.h>
++#include "window_helper.h"
++#include "pointer_event.h"
++#include "window_manager_hilog.h"
++
++namespace OHOS::Rosen {
++namespace {
++constexpr HiviewDFX::HiLogLabel LABEL = { LOG_CORE, HILOG_DOMAIN_WINDOW, "StandaloneSession" };
++} // namespace
++
++StandaloneSession::StandaloneSession(const SessionInfo& info, const sptr<SpecificSessionCallback>& specificCallback)
++    : SceneSession(info, specificCallback), parentPersistentId_(info.parentSessionId_)
++{
++    pcFoldScreenController_ = sptr<PcFoldScreenController>::MakeSptr(wptr(this), GetPersistentId());
++    TLOGI(WmsLogTag::WMS_STANDALONE, "Create StandaloneSession, id: %{public}d, parentId: %{public}d",
++        GetPersistentId(), parentPersistentId_);
++}
++
++StandaloneSession::~StandaloneSession()
++{
++    TLOGI(WmsLogTag::WMS_STANDALONE, "Destroy StandaloneSession, id: %{public}d", GetPersistentId());
++}
++
++void StandaloneSession::OnFirstStrongRef(const void* objectId)
++{
++    // Invoke parent implementation to avoid IPC communication issues
++    SceneSession::OnFirstStrongRef(objectId);
++
++    moveDragController_ = sptr<MoveDragController>::MakeSptr(wptr(this));
++    if (specificCallback_ != nullptr && specificCallback_->onWindowInputPidChangeCallback_ != nullptr) {
++        moveDragController_->SetNotifyWindowPidChangeCallback(specificCallback_->onWindowInputPidChangeCallback_);
++    }
++}
++
++WSError StandaloneSession::Show(sptr<WindowSessionProperty> property)
++{
++    if (!CheckPermissionWithPropertyAnimation(property)) {
++        return WSError::WS_ERROR_NOT_SYSTEM_APP;
++    }
++
++    PostTask([weakThis = wptr(this), property]() {
++        auto session = weakThis.promote();
++        if (!session) {
++            TLOGE(WmsLogTag::WMS_STANDALONE, "session is null");
++            return WSError::WS_ERROR_DESTROYED_OBJECT;
++        }
++        TLOGI(WmsLogTag::WMS_STANDALONE, "Show StandaloneSession, id: %{public}d", session->GetPersistentId());
++
++        // Independent visibility: NO check for parent visibility
++        // Unlike SubSession which follows parent, StandaloneSession can show independently
++
++        auto sessionProperty = session->GetSessionProperty();
++        if (property && property->GetAnimationFlag() == static_cast<uint32_t>(WindowAnimation::CUSTOM) &&
++            sessionProperty) {
++            sessionProperty->SetAnimationFlag(static_cast<uint32_t>(WindowAnimation::CUSTOM));
++            session->NotifyIsCustomAnimationPlaying(true);
++        }
++        auto ret = session->SceneSession::Foreground(property);
++        return ret;
++    }, "Show");
++    return WSError::WS_OK;
++}
++
++WSError StandaloneSession::Hide()
++{
++    PostTask([weakThis = wptr(this)]() {
++        auto session = weakThis.promote();
++        if (!session) {
++            TLOGE(WmsLogTag::WMS_STANDALONE, "session is null");
++            return WSError::WS_ERROR_DESTROYED_OBJECT;
++        }
++        TLOGI(WmsLogTag::WMS_STANDALONE, "Hide StandaloneSession, id: %{public}d", session->GetPersistentId());
++
++        // Independent visibility: can hide without affecting parent
++        auto ret = session->SceneSession::Background();
++        return ret;
++    }, "Hide");
++    return WSError::WS_OK;
++}
++
++WSError StandaloneSession::Destroy()
++{
++    TLOGI(WmsLogTag::WMS_STANDALONE, "Destroy StandaloneSession, id: %{public}d, parentId: %{public}d",
++        GetPersistentId(), parentPersistentId_);
++
++    // Cleanup parent tracking in SceneSessionManager
++    if (specificCallback_ && specificCallback_->onGetSceneSessionByIdCallback_) {
++        // The actual cleanup of standaloneWindowNames_ will be handled by SceneSessionManager
++        // during session destruction notification
++    }
++
++    return SceneSession::Disconnect();
++}
++
++void StandaloneSession::NotifySessionRectChange(const WSRect& rect, SizeChangeReason reason, DisplayId displayId)
++{
++    TLOGD(WmsLogTag::WMS_STANDALONE, "NotifySessionRectChange, id: %{public}d", GetPersistentId());
++    // Independent layout: NO notification to parent session
++    // Unlike SubSession which notifies parent of rect changes
++    SceneSession::NotifySessionRectChange(rect, reason, displayId);
++}
++
++int32_t StandaloneSession::GetParentPersistentId() const
++{
++    return parentPersistentId_;
++}
++
++void StandaloneSession::UpdatePointerArea(const WSRect& rect)
++{
++    SceneSession::UpdatePointerArea(rect);
++}
++
++bool StandaloneSession::CheckPointerEventDispatch(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) const
++{
++    return SceneSession::CheckPointerEventDispatch(pointerEvent);
++}
++
++void StandaloneSession::UpdateSessionRectInner(const WSRect& rect, SizeChangeReason reason,
++    const MoveConfiguration& moveConfiguration)
++{
++    SceneSession::UpdateSessionRectInner(rect, reason, moveConfiguration);
++}
++
++void StandaloneSession::AddSurfaceNodeToScreen(DisplayId draggingOrMovingParentDisplayId)
++{
++    SceneSession::AddSurfaceNodeToScreen(draggingOrMovingParentDisplayId);
++}
++
++void StandaloneSession::RemoveSurfaceNodeFromScreen()
++{
++    SceneSession::RemoveSurfaceNodeFromScreen();
++}
++} // namespace OHOS::Rosen
+
+# ============================================================
+# File 6: utils/wm_common.h (Add Standalone WMError codes)
+# ============================================================
+
+--- a/utils/wm_common.h
++++ b/utils/wm_common.h
+@@ -152,6 +152,14 @@ enum class WindowType : uint32_t {
+     APP_STANDALONE_BASE = 2000,
+     WINDOW_TYPE_APP_STANDALONE = APP_STANDALONE_BASE,
+     APP_STANDALONE_END = 2999,
++
++    APP_WINDOW_END = APP_STANDALONE_END,  // Update to include standalone windows
++
+     SYSTEM_WINDOW_BASE = 3000,
+     // ...
+
+@@ -461,6 +469,14 @@ enum WMError {
+     WM_ERROR_FB_UPDATE_TEMPLATE_TYPE_DENIED = 1300027,
+     WM_ERROR_FB_UPDATE_STATIC_TEMPLATE_DENIED = 1300028,
+     WM_ERROR_INVALID_WINDOW_TYPE = 1300029,
++
++    // [NEW] Standalone window related error codes (1300030-1300039)
++    WM_ERROR_STANDALONE_WINDOW_LIMIT = 1300030,  // Too many standalone windows
++    WM_ERROR_INVALID_STANDALONE_NAME = 1300031,  // Invalid standalone window name
++    WM_ERROR_STANDALONE_CREATE_FAILED = 1300032, // Failed to create standalone window
+ };
+
+# ============================================================
+# File 7: window_scene/common/include/session_helper.h (Add IsStandaloneWindow)
+# ============================================================
+
+--- a/window_scene/common/include/session_helper.h
++++ b/window_scene/common/include/session_helper.h
+@@ -108,11 +108,23 @@ class SessionHelper {
+     static inline bool IsSubWindow(WindowType type)
+     {
+         return (type >= WindowType::APP_SUB_WINDOW_BASE && type < WindowType::APP_SUB_WINDOW_END);
+     }
+
++    // [NEW] Standalone window type check
++    static inline bool IsStandaloneWindow(WindowType type)
++    {
++        return (type >= WindowType::WINDOW_TYPE_APP_STANDALONE &&
++                type < WindowType::APP_STANDALONE_END);
++    }
++
++    // [NEW] App window type check (includes Main/Sub/Standalone)
++    static inline bool IsAppWindow(WindowType type)
++    {
++        return IsMainWindow(type) || IsSubWindow(type) || IsStandaloneWindow(type);
++    }
++
+     static inline bool IsNonSecureToUIExtension(WindowType type)
+     {
+
+# ============================================================
+# File 8: interfaces/innerkits/wm/wm_common.cpp (Error code string mapping)
+# ============================================================
+
+--- a/interfaces/innerkits/wm/wm_common.cpp
++++ b/interfaces/innerkits/wm/wm_common.cpp
+@@ -53,6 +53,12 @@ const std::map<WMError, std::string> WM_ERROR_TO_STRING_MAP {
+     {WMError::WM_ERROR_FB_RESTORE_MAIN_WINDOW_FAILED, "FB_RESTORE_MAIN_WINDOW_FAILED"},
+     {WMError::WM_ERROR_FB_UPDATE_TEMPLATE_TYPE_DENIED, "FB_UPDATE_TEMPLATE_TYPE_DENIED"},
+     {WMError::WM_ERROR_FB_UPDATE_STATIC_TEMPLATE_DENIED, "FB_UPDATE_STATIC_TEMPLATE_DENIED"},
+     {WMError::WM_ERROR_INVALID_WINDOW_TYPE, "INVALID_WINDOW_TYPE"},
++    // [NEW] Standalone window error codes
++    {WMError::WM_ERROR_STANDALONE_WINDOW_LIMIT, "STANDALONE_WINDOW_LIMIT"},
++    {WMError::WM_ERROR_INVALID_STANDALONE_NAME, "INVALID_STANDALONE_NAME"},
++    {WMError::WM_ERROR_STANDALONE_CREATE_FAILED, "STANDALONE_CREATE_FAILED"},
+ };

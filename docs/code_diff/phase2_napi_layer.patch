@@ -1,0 +1,249 @@
+# Phase 2: NAPI Layer Changes for TYPE_STANDALONE
+#
+# This patch adds NAPI binding support for TYPE_STANDALONE (independent auxiliary window)
+# Changes include:
+# 1. JsWindowStage::CreateStandaloneWindow implementation
+# 2. ParseStandaloneWindowOptions implementation
+# 3. Type mapping extensions (JS: 99 ↔ Native: 2000)
+#
+# ============================================================
+# File 1: interfaces/kits/napi/window_runtime/window_stage_napi/js_window_stage.h
+# ============================================================
+
+--- a/interfaces/kits/napi/window_runtime/window_stage_napi/js_window_stage.h
++++ b/interfaces/kits/napi/window_runtime/window_stage_napi/js_window_stage.h
+@@ -47,12 +47,16 @@ class JsWindowStage {
+     static napi_value GetSubWindow(napi_env env, napi_callback_info info);
+     static napi_value SetShowOnLockScreen(napi_env env, napi_callback_info info);
+     static napi_value DisableWindowDecor(napi_env env, napi_callback_info info);
+     static napi_value SetDefaultDensityEnabled(napi_env env, napi_callback_info info);
+     static napi_value SetCustomDensity(napi_env env, napi_callback_info info);
+
++    /*
++     * [NEW] Standalone Window
++     */
++    static napi_value CreateStandaloneWindow(napi_env env, napi_callback_info info);
++
+     /*
+      * PC Window
+      */
+
+@@ -86,6 +90,10 @@ private:
+     napi_value OnCreateSubWindow(napi_env env, napi_callback_info info);
+     napi_value OnCreateSubWindowWithOptions(napi_env env, napi_callback_info info);
+     napi_value OnGetSubWindow(napi_env env, napi_callback_info info);
++    napi_value OnCreateStandaloneWindow(napi_env env, napi_callback_info info);
+     napi_value OnSetShowOnLockScreen(napi_env env, napi_callback_info info);
+     napi_value OnDisableWindowDecor(napi_env env, napi_callback_info info);
+     napi_value OnSetDefaultDensityEnabled(napi_env env, napi_callback_info info);
+
+# ============================================================
+# File 2: interfaces/kits/napi/window_runtime/window_stage_napi/js_window_stage.cpp
+# ============================================================
+
+--- a/interfaces/kits/napi/window_runtime/window_stage_napi/js_window_stage.cpp
++++ b/interfaces/kits/napi/window_runtime/window_stage_napi/js_window_stage.cpp
+@@ -570,6 +570,50 @@ napi_value JsWindowStage::CreateSubWindow(napi_env env, napi_callback_info info)
+     return result;
+ }
+
++// [NEW] NAPI callback entry for CreateStandaloneWindow
++napi_value JsWindowStage::CreateStandaloneWindow(napi_env env, napi_callback_info info)
++{
++    WLOGFD("[NAPI]");
++    JsWindowStage* me = CheckParamsAndGetThis<JsWindowStage>(env, info);
++    return (me != nullptr) ? me->OnCreateStandaloneWindow(env, info) : nullptr;
++}
++
+ napi_value JsWindowStage::OnCreateSubWindowWithOptions(napi_env env, napi_callback_info info)
+ {
+     std::string windowName;
+     size_t argc = 4;
+@@ -727,6 +777,63 @@ napi_value JsWindowStage::OnSetWindowModal(napi_env env, napi_callback_info info)
+     return result;
+ }
+
++// [NEW] Implementation of CreateStandaloneWindow
++napi_value JsWindowStage::OnCreateStandaloneWindow(napi_env env, napi_callback_info info)
++{
++    // 1. Parse parameters: name and optional options
++    std::string windowName;
++    size_t argc = 4;
++    napi_value argv[4] = {nullptr};
++    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
++
++    if (!ConvertFromJsValue(env, argv[0], windowName)) {
++        TLOGE(WmsLogTag::WMS_LIFE, "Failed to convert parameter to windowName");
++        napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
++            "[window][createStandaloneWindow]msg: Failed to convert parameter to windowName."));
++        return NapiGetUndefined(env);
++    }
++
++    // 2. Parse StandaloneWindowOptions (if provided)
++    sptr<WindowOption> windowOption = new WindowOption();
++    if (argc >= 2 && argv[1] != nullptr) {
++        if (!ParseStandaloneWindowOptions(env, argv[1], windowOption)) {
++            TLOGE(WmsLogTag::WMS_LIFE, "Failed to parse StandaloneWindowOptions");
++            napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
++                "[window][createStandaloneWindow]msg: Failed to convert parameter to options."));
++            return NapiGetUndefined(env);
++        }
++    }
++
++    // 3. Set window type for standalone window
++    windowOption->SetWindowType(WindowType::WINDOW_TYPE_APP_STANDALONE);
++    windowOption->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
++    windowOption->SetOnlySupportSceneBoard(true);
++
++    // 4. Create async task (supports both Promise and AsyncCallback)
++    napi_value callback = (argv[1] != nullptr && GetType(env, argv[1]) == napi_function)
++        ? argv[1] : nullptr;
++    if (argc == 2 && argv[1] != nullptr && GetType(env, argv[1]) != napi_function) {
++        // Second parameter is options, not callback
++        callback = (argc >= 3 && argv[2] != nullptr && GetType(env, argv[2]) == napi_function)
++            ? argv[2] : nullptr;
++    }
++
++    napi_value result = nullptr;
++    std::shared_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, callback, &result);
++
++    // 5. Define async task execution logic
++    const char* const where = __func__;
++    auto asyncTask = [where, weak = windowScene_, windowName = std::move(windowName),
++        windowOption, env, task = napiAsyncTask]() mutable {
++        auto weakScene = weak.lock();
++        if (weakScene == nullptr) {
++            TLOGNE(WmsLogTag::WMS_LIFE, "Window scene is null");
++            task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
++                "[window][createStandaloneWindow]msg: The window is not created or destroyed."));
++            return;
++        }
++
++        // Call native layer to create standalone window
++        auto window = weakScene->CreateWindow(windowName, windowOption);
++        if (window == nullptr) {
++            TLOGNE(WmsLogTag::WMS_LIFE, "Create standalone window failed");
++            task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STANDALONE_CREATE_FAILED,
++                "[window][createStandaloneWindow]msg: Failed to create standalone window."));
++            return;
++        }
++
++        // Success: create JS object and return
++        task->Resolve(env, CreateJsWindowObject(env, window));
++        TLOGNI(WmsLogTag::WMS_LIFE, "Create standalone window %{public}s end", windowName.c_str());
++    };
++
++    // 6. Send async event
++    if (napi_send_event(env, asyncTask, napi_eprio_high, "OnCreateStandaloneWindow") != napi_status::napi_ok) {
++        TLOGE(WmsLogTag::WMS_LIFE, "napi send event failed, window state is abnormal");
++    }
++
++    return result;
++}
++
+ static napi_value CreateJsSubWindowArrayObject(napi_env env,
+     std::vector<sptr<Window>> subWinVec)
+ {
+
+# ============================================================
+# File 3: interfaces/kits/napi/window_runtime/window_napi/js_window_utils.h
+# ============================================================
+
+--- a/interfaces/kits/napi/window_runtime/window_napi/js_window_utils.h
++++ b/interfaces/kits/napi/window_runtime/window_napi/js_window_utils.h
+@@ -128,6 +128,11 @@ class JsWindowUtils {
+     static std::string GetAniSystemParamsStr(const napi_value& windowConfig, int32_t windowAnimationType);
+     static bool IsSystemWindowCalling();
+     static void SetSystemCalling(bool isSystemCalling);
++    // [NEW] Parse standalone window options
++    static bool ParseStandaloneWindowOptions(napi_env env, napi_value jsObject,
++        const sptr<WindowOption>& windowOption);
++
+     template<typename T>
+     static void* CreateNativeReference(napi_env env, napi_value object, const std::string& name);
+
+# ============================================================
+# File 4: interfaces/kits/napi/window_runtime/window_napi/js_window_utils.cpp
+# ============================================================
+
+--- a/interfaces/kits/napi/window_runtime/window_napi/js_window_utils.cpp
++++ b/interfaces/kits/napi/window_runtime/window_napi/js_window_utils.cpp
+@@ -1920,6 +1920,50 @@ bool ParseSubWindowOptions(napi_env env, napi_value jsObject, const sptr<WindowOp
+     return true;
+ }
+
++// [NEW] Parse standalone window options
++bool ParseStandaloneWindowOptions(napi_env env, napi_value jsObject,
++    const sptr<WindowOption>& windowOption)
++{
++    if (jsObject == nullptr || windowOption == nullptr) {
++        TLOGE(WmsLogTag::WMS_SUB, "jsObject or windowOption is null");
++        return false;
++    }
++
++    // Parse title
++    std::string title;
++    if (ParseJsValueOrGetDefault(jsObject, env, "title", title, "")) {
++        windowOption->SetWindowTitle(title);
++    }
++
++    // Parse decor
++    bool decorEnabled = false;
++    if (ParseJsValueOrGetDefault(jsObject, env, "decor", decorEnabled, false)) {
++        windowOption->SetDecorEnable(decorEnabled);
++    }
++
++    // Parse width
++    uint32_t width = 0;
++    if (ParseJsValueOrGetDefault(jsObject, env, "width", width, 0u)) {
++        windowOption->SetWidth(width);
++    }
++
++    // Parse height
++    uint32_t height = 0;
++    if (ParseJsValueOrGetDefault(jsObject, env, "height", height, 0u)) {
++        windowOption->SetHeight(height);
++    }
++
++    // Parse backgroundColor
++    std::string backgroundColor;
++    if (ParseJsValueOrGetDefault(jsObject, env, "backgroundColor", backgroundColor, "")) {
++        windowOption->SetBackgroundColor(backgroundColor);
++    }
++
++    // Parse focusOnShow
++    bool focusOnShow = true;
++    if (ParseJsValueOrGetDefault(jsObject, env, "focusOnShow", focusOnShow, true)) {
++        windowOption->SetFocusable(focusOnShow);
++    }
++
++    // Parse zOrder
++    uint32_t zOrder = 0;
++    if (ParseJsValueOrGetDefault(jsObject, env, "zOrder", zOrder, 0u)) {
++        windowOption->SetZOrder(zOrder);
++    }
++
++    TLOGD(WmsLogTag::WMS_SUB, "ParseStandaloneWindowOptions success");
++    return true;
++}
++
+ bool GetSystemConfigByType(napi_env env, napi_value value, SystemConfigType type)
+ {
+     std::string key;
+
+# ============================================================
+# File 5: utils/wm_common.cpp (Error code mapping)
+# ============================================================
+
+--- a/utils/wm_common.cpp
++++ b/utils/wm_common.cpp
+@@ -53,6 +53,12 @@ const std::map<WMError, WmErrorCode> WM_JS_TO_ERROR_CODE_MAP {
+     {WMError::WM_ERROR_FB_RESTORE_MAIN_WINDOW_FAILED, WmErrorCode::WM_ERROR_STATE_ABNORMALLY},
+     {WMError::WM_ERROR_FB_UPDATE_TEMPLATE_TYPE_DENIED, WmErrorCode::WM_ERROR_STATE_ABNORMALLY},
+     {WMError::WM_ERROR_FB_UPDATE_STATIC_TEMPLATE_DENIED, WmErrorCode::WM_ERROR_STATE_ABNORMALLY},
+     {WMError::WM_ERROR_INVALID_WINDOW_TYPE, WmErrorCode::WM_ERROR_INVALID_WINDOW_TYPE},
++    // [NEW] Standalone window error codes
++    {WMError::WM_ERROR_STANDALONE_WINDOW_LIMIT, WmErrorCode::WM_ERROR_STANDALONE_WINDOW_LIMIT},
++    {WMError::WM_ERROR_INVALID_STANDALONE_NAME, WmErrorCode::WM_ERROR_INVALID_STANDALONE_NAME},
++    {WMError::WM_ERROR_STANDALONE_CREATE_FAILED, WmErrorCode::WM_ERROR_STANDALONE_CREATE_FAILED},
+ };

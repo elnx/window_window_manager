@@ -1,0 +1,457 @@
+# Phase 4: TS-side Framework Changes for TYPE_STANDALONE
+#
+# This patch adds TypeScript/ArkTS framework support for TYPE_STANDALONE (independent auxiliary window)
+# Changes include:
+# 1. WindowStage interface - Add createStandaloneWindow method declarations
+# 2. WindowStageInternal class - Add native method declarations and implementations
+# 3. Window interface - Add isStandaloneWindow method
+# 4. WindowType enum - Add TYPE_STANDALONE value
+# 5. StandaloneWindowOptions interface definition
+#
+# ============================================================
+# File 1: interfaces/kits/ani/window_runtime/window_stage_ani/ets/@ohos.window.ets
+# ============================================================
+
+--- a/interfaces/kits/ani/window_runtime/window_stage_ani/ets/@ohos.window.ets
++++ b/interfaces/kits/ani/window_runtime/window_stage_ani/ets/@ohos.window.ets
+@@ -456,6 +456,15 @@ namespace window {
+   export enum WindowType {
+     WINDOW_TYPE_LITE_SELECTOR = 1019,
+     WINDOW_TYPE_FLOAT_CAMERA = 1020,
+     WINDOW_TYPE_COLOR_PANEL = 1021,
++    /**
++     * Independent auxiliary window type.
++     *
++     * @syscap SystemCapability.Window.SessionManager
++     * @StageModelOnly
++     * @crossplatform
++     * @atomicservice
++     * @since 12
++     */
++    TYPE_STANDALONE = 99,
+   }
+
+@@ -1168,6 +1177,43 @@ export interface SubWindowOptions {
+     outlineEnabled?: boolean;
+ }
+
++/**
++ * [NEW] Configuration options for creating standalone windows
++ *
++ * @interface StandaloneWindowOptions
++ * @syscap SystemCapability.Window.SessionManager
++ * @StageModelOnly
++ * @crossplatform
++ * @atomicservice
++ * @since 12
++ */
++export interface StandaloneWindowOptions {
++    /**
++     * Window title
++     *
++     * @type { string }
++     */
++    title: string;
++
++    /**
++     * Whether to show window decoration
++     *
++     * @type { boolean }
++     */
++    decor?: boolean;
++
++    /**
++     * Window width in vp
++     *
++     * @type { number }
++     */
++    width?: number;
++
++    /**
++     * Window height in vp
++     *
++     * @type { number }
++     */
++    height?: number;
++
++    /**
++     * Window background color
++     *
++     * @type { string }
++     */
++    backgroundColor?: string;
++
++    /**
++     * Whether to get focus when shown
++     *
++     * @type { boolean }
++     * @default true
++     */
++    focusOnShow?: boolean;
++
++    /**
++     * Initial Z-Order for the window
++     *
++     * @type { number }
++     */
++    zOrder?: number;
++}
++
+ export interface WindowSizeChangeOptions {
+   /**
+    * Indicates the width of the window.
+
+@@ -2913,6 +2961,20 @@ export interface WindowStage {
+     setCustomDensity(density: double, applyToSubWindow?: boolean): void;
+     setDefaultDensityEnabled(enabled: boolean): void;
+     removeStartingWindow(): Promise<void>;
+     createSubWindow(name: string): Promise<Window>;
+     createSubWindow(name: string, callback: AsyncCallback<Window>): void;
++
++    /**
++     * [NEW] Create independent auxiliary window
++     *
++     * Creates an independent auxiliary window for the stage. The independent window
++     * has a lifecycle independent of the main window in terms of visibility, but is
++     * still destroyed when the main window is destroyed.
++     *
++     * @param { string } name - Name of the independent window
++     * @returns { Promise<Window> } Promise used to return the independent window created
++     * @throws { BusinessError } 401 - Parameter error. Possible cause: Incorrect parameter types.
++     * @throws { BusinessError } 1300002 - This window state is abnormal.
++     * @throws { BusinessError } 1300030 - Too many standalone windows. Maximum 10 per WindowStage.
++     * @throws { BusinessError } 1300031 - Invalid standalone window name. Possible cause: Name already exists.
++     * @throws { BusinessError } 1300032 - Failed to create standalone window.
++     * @syscap SystemCapability.Window.SessionManager
++     * @StageModelOnly
++     * @crossplatform
++     * @atomicservice
++     * @since 12
++     */
++    createStandaloneWindow(name: string): Promise<Window>;
++    createStandaloneWindow(name: string, callback: AsyncCallback<Window>): void;
++
++    /**
++     * [NEW] Create independent auxiliary window (with options)
++     *
++     * Creates an independent auxiliary window with specified configuration.
++     *
++     * @param { string } name - Name of the independent window
++     * @param { StandaloneWindowOptions } options - Configuration options for the independent window
++     * @returns { Promise<Window> } Promise used to return the independent window created
++     * @throws { BusinessError } 401 - Parameter error. Possible cause: Incorrect parameter types.
++     * @throws { BusinessError } 1300002 - This window state is abnormal.
++     * @throws { BusinessError } 1300030 - Too many standalone windows. Maximum 10 per WindowStage.
++     * @throws { BusinessError } 1300031 - Invalid standalone window name. Possible cause: Name already exists.
++     * @throws { BusinessError } 1300032 - Failed to create standalone window.
++     * @syscap SystemCapability.Window.SessionManager
++     * @StageModelOnly
++     * @crossplatform
++     * @atomicservice
++     * @since 12
++     */
++    createStandaloneWindow(name: string, options: StandaloneWindowOptions): Promise<Window>;
+     setWindowRectAutoSave(enabled: boolean): Promise<void>;
+     setWindowRectAutoSave(enabled: boolean, isSaveBySpecifiedFlag: boolean): Promise<void>;
+
+@@ -5210,6 +5284,14 @@ export interface Window {
+     hide(callback: AsyncCallback<void>): void;
+     createSubWindowWithOptions(name: string, options: SubWindowOptions): Promise<Window>;
++    /**
++     * [NEW] Check if this window is an independent auxiliary window
++     *
++     * @returns { boolean } true if this is an independent auxiliary window, false otherwise
++     * @syscap SystemCapability.Window.SessionManager
++     * @since 12
++     */
++    isStandaloneWindow(): boolean;
+     restore(): Promise<void>;
+     restoreMainWindow(wantParameters?: Record<string, object>): Promise<void>;
+
+# ============================================================
+# File 2: WindowStageInternal native method declarations
+# ============================================================
+
+--- a/interfaces/kits/ani/window_runtime/window_stage_ani/ets/@ohos.window.ets
++++ b/interfaces/kits/ani/window_runtime/window_stage_ani/ets/@ohos.window.ets
+@@ -2538,6 +2538,9 @@ export class WindowStageInternal implements WindowStage {
+     public native getMainWindowSync(nativeObj: long): Window;
+     public native createSubWindowSync(nativeObj: long, name: String): Window;
++    // [NEW] Native method declarations for standalone window
++    public native createStandaloneWindowSync(nativeObj: long, name: string): Window;
++    public native createStandaloneWindowWithOptionsSync(nativeObj: long, name: string, options: StandaloneWindowOptions): Window;
+     public native setWindowRectAutoSave(nativeObj: long, enabled: boolean): void;
+     public native setWindowRectAutoSave(nativeObj: long, enabled: boolean, isSaveBySpecifiedFlag: boolean): void;
+
+# ============================================================
+# File 3: WindowStageInternal createStandaloneWindow implementations
+# ============================================================
+
+--- a/interfaces/kits/ani/window_runtime/window_stage_ani/ets/@ohos.window.ets
++++ b/interfaces/kits/ani/window_runtime/window_stage_ani/ets/@ohos.window.ets
+@@ -2695,6 +2698,35 @@ export class WindowStageInternal implements WindowStage {
+         });
+     }
+
++    // [NEW] createStandaloneWindow with name only
++    public createStandaloneWindow(name: string): Promise<Window> {
++        return new Promise<Window>((resolve: (value: Window) => void, reject: (error: BusinessError) => void) => {
++            taskpool.execute((): Window => {
++                let window = this.createStandaloneWindowSync(this.nativeObj, name);
++                return window;
++            }).then((ret: Any) => {
++                resolve(ret as Window);
++            }).catch((err: Any) => {
++                reject(err as BusinessError);
++            });
++        });
++    }
++
++    public createStandaloneWindow(name: string, callback: AsyncCallback<Window>): void {
++        taskpool.execute((): Window => {
++            let res = this.createStandaloneWindowSync(this.nativeObj, name);
++            return res;
++        }).then((ret: Any) => {
++            callback(new BusinessError(), ret as Window);
++        }).catch((err: Any) => {
++            // Error handling
++        });
++    }
++
++    // [NEW] createStandaloneWindow with options
++    public createStandaloneWindow(name: string, options: StandaloneWindowOptions): Promise<Window> {
++        return new Promise<Window>((resolve: (value: Window) => void, reject: (error: BusinessError) => void) => {
++            taskpool.execute((): Window => {
++                return this.createStandaloneWindowWithOptionsSync(this.nativeObj, name, options);
++            }).then((ret: Any) => {
++                resolve(ret as Window);
++            }).catch((err: Any) => {
++                reject(err as BusinessError);
++            });
++        });
++    }
++
+     public setWindowRectAutoSave(enabled: boolean): Promise<void> {
+
+# ============================================================
+# File 4: WindowInternal native method declaration for isStandaloneWindow
+# ============================================================
+
+--- a/interfaces/kits/ani/window_runtime/window_stage_ani/ets/@ohos.window.ets
++++ b/interfaces/kits/ani/window_runtime/window_stage_ani/ets/@ohos.window.ets
+@@ -2518,6 +2518,7 @@ export class WindowInternal implements Window {
+     public native setWindowType(nativeObj: long, value: WindowType): void;
+     public native getWindowType(nativeObj: long): WindowType;
++    public native isStandaloneWindow(nativeObj: long): boolean;
+ }
+
+# ============================================================
+# File 5: WindowInternal isStandaloneWindow implementation
+# ============================================================
+
+--- a/interfaces/kits/ani/window_runtime/window_stage_ani/ets/@ohos.window.ets
++++ b/interfaces/kits/ani/window_runtime/window_stage_ani/ets/@ohos.window.ets
+@@ -4620,6 +4623,12 @@ export class WindowInternal implements Window {
+         });
+     }
+
++    // [NEW] Check if this is a standalone window
++    public isStandaloneWindow(): boolean {
++        return this.isStandaloneWindow(this.nativeObj);
++    }
++
+     public setWindowType(type: WindowType): Promise<void> {
+
+# ============================================================
+# File 6: C++ ANI (Ark Native Interface) binding implementation
+# File: interfaces/kits/ani/window_runtime/window_stage_ani/src/window_stage_ani.cpp
+# ============================================================
+
+--- a/interfaces/kits/ani/window_runtime/window_stage_ani/src/window_stage_ani.cpp
++++ b/interfaces/kits/ani/window_runtime/window_stage_ani/src/window_stage_ani.cpp
+@@ -200,6 +200,26 @@ ArkUINativeModuleValue WindowStageModule::CreateSubWindow(
+     return CreateJsWindowObject(env, session, windowName);
+ }
+
++// [NEW] ANI binding for createStandaloneWindow
++ArkUINativeModuleValue WindowStageModule::CreateStandaloneWindow(
++    ArkUINativeModuleEnv* env, ArkUINativeModuleValue thisObj,
++    int32_t argc, ArkUINativeModuleValue* argv)
++{
++    WLOGFD("[ANI]");
++    // Parse parameters: name (string)
++    if (argc < 1 || ArkTSUtils::GetArkUIModuleValueByUrl(env, argv[0]) == nullptr) {
++        WLOGE("Invalid parameters for CreateStandaloneWindow");
++        return CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
++    }
++
++    std::string windowName = ArkTSUtils::GetStringFromArkUIModuleValue(env, argv[0]);
++
++    // Get WindowStage
++    auto windowStage = GetWindowStageFromThisObj(env, thisObj);
++    if (windowStage == nullptr) {
++        WLOGE("WindowStage is null");
++        return CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
++    }
++
++    // Call native layer to create standalone window
++    auto session = windowStage->CreateWindow(windowName, nullptr);
++    if (session == nullptr) {
++        WLOGE("Create standalone window failed");
++        return CreateJsError(env, WmErrorCode::WM_ERROR_STANDALONE_CREATE_FAILED);
++    }
++
++    return CreateJsWindowObject(env, session, windowName);
++}
++
++// [NEW] ANI binding for createStandaloneWindowWithOptions
++ArkUINativeModuleValue WindowStageModule::CreateStandaloneWindowWithOptions(
++    ArkUINativeModuleEnv* env, ArkUINativeModuleValue thisObj,
++    int32_t argc, ArkUINativeModuleValue* argv)
++{
++    WLOGFD("[ANI]");
++    // Parse parameters: name (string), options (StandaloneWindowOptions object)
++    if (argc < 2 || ArkTSUtils::GetArkUIModuleValueByUrl(env, argv[0]) == nullptr) {
++        WLOGE("Invalid parameters for CreateStandaloneWindowWithOptions");
++        return CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
++    }
++
++    std::string windowName = ArkTSUtils::GetStringFromArkUIModuleValue(env, argv[0]);
++
++    // Parse StandaloneWindowOptions
++    auto option = new WindowOption();
++    if (!ParseStandaloneWindowOptionsFromAni(env, argv[1], option)) {
++        WLOGE("Failed to parse StandaloneWindowOptions");
++        return CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
++    }
++
++    option->SetWindowType(WindowType::WINDOW_TYPE_APP_STANDALONE);
++    option->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
++    option->SetOnlySupportSceneBoard(true);
++
++    // Get WindowStage
++    auto windowStage = GetWindowStageFromThisObj(env, thisObj);
++    if (windowStage == nullptr) {
++        WLOGE("WindowStage is null");
++        return CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
++    }
++
++    // Call native layer to create standalone window
++    auto session = windowStage->CreateWindow(windowName, option);
++    if (session == nullptr) {
++        WLOGE("Create standalone window with options failed");
++        return CreateJsError(env, WmErrorCode::WM_ERROR_STANDALONE_CREATE_FAILED);
++    }
++
++    return CreateJsWindowObject(env, session, windowName);
++}
++
++// [NEW] Parse StandaloneWindowOptions from ANI object
++bool WindowStageModule::ParseStandaloneWindowOptionsFromAni(
++    ArkUINativeModuleEnv* env, ArkUINativeModuleValue jsObject,
++    const sptr<WindowOption>& windowOption)
++{
++    if (jsObject == nullptr || windowOption == nullptr) {
++        WLOGE("jsObject or windowOption is null");
++        return false;
++    }
++
++    // Parse title
++    std::string title;
++    if (ArkTSUtils::GetStringPropertyFromArkUIModuleValue(env, jsObject, "title", title)) {
++        windowOption->SetWindowTitle(title);
++    }
++
++    // Parse decor
++    bool decorEnabled = false;
++    if (ArkTSUtils::GetBooleanPropertyFromArkUIModuleValue(env, jsObject, "decor", decorEnabled)) {
++        windowOption->SetDecorEnable(decorEnabled);
++    }
++
++    // Parse width
++    int32_t width = 0;
++    if (ArkTSUtils::GetIntPropertyFromArkUIModuleValue(env, jsObject, "width", width)) {
++        windowOption->SetWidth(width);
++    }
++
++    // Parse height
++    int32_t height = 0;
++    if (ArkTSUtils::GetIntPropertyFromArkUIModuleValue(env, jsObject, "height", height)) {
++        windowOption->SetHeight(height);
++    }
++
++    // Parse backgroundColor
++    std::string backgroundColor;
++    if (ArkTSUtils::GetStringPropertyFromArkUIModuleValue(env, jsObject, "backgroundColor", backgroundColor)) {
++        windowOption->SetBackgroundColor(backgroundColor);
++    }
++
++    // Parse focusOnShow
++    bool focusOnShow = true;
++    if (ArkTSUtils::GetBooleanPropertyFromArkUIModuleValue(env, jsObject, "focusOnShow", focusOnShow)) {
++        windowOption->SetFocusable(focusOnShow);
++    }
++
++    // Parse zOrder
++    int32_t zOrder = 0;
++    if (ArkTSUtils::GetIntPropertyFromArkUIModuleValue(env, jsObject, "zOrder", zOrder)) {
++        windowOption->SetZOrder(zOrder);
++    }
++
++    WLOGD("ParseStandaloneWindowOptionsFromAni success");
++    return true;
++}
++
+
+# ============================================================
+# File 7: C++ ANI binding registration
+# File: interfaces/kits/ani/window_runtime/window_stage_ani/src/window_stage_ani.cpp
+# ============================================================
+
+--- a/interfaces/kits/ani/window_runtime/window_stage_ani/src/window_stage_ani.cpp
++++ b/interfaces/kits/ani/window_runtime/window_stage_ani/src/window_stage_ani.cpp
+@@ -100,6 +100,8 @@ static ArkUINativeModule g_WindowStageModule[] = {
+     EXPORT_API(CreateSubWindow),
+     EXPORT_API(CreateSubWindowWithOptions),
++    // [NEW] Standalone window APIs
++    EXPORT_API(CreateStandaloneWindow),
++    EXPORT_API(CreateStandaloneWindowWithOptions),
+     EXPORT_API(SetWindowRectAutoSave),
+
+# ============================================================
+# File 8: Window ANI isStandaloneWindow binding
+# File: interfaces/kits/ani/window_runtime/window_stage_ani/src/window_ani.cpp
+# ============================================================
+
+--- a/interfaces/kits/ani/window_runtime/window_stage_ani/src/window_ani.cpp
++++ b/interfaces/kits/ani/window_runtime/window_stage_ani/src/window_ani.cpp
+@@ -XXX,6 +XXX,15 @@ ArkUINativeModuleValue WindowModule::IsSubWindow(
+     return CreateJsBoolean(env, ret);
+ }
+
++// [NEW] Check if window is standalone window
++ArkUINativeModuleValue WindowModule::IsStandaloneWindow(
++    ArkUINativeModuleEnv* env, ArkUINativeModuleValue thisObj,
++    int32_t argc, ArkUINativeModuleValue* argv)
++{
++    auto window = GetWindowFromThisObj(env, thisObj);
++    if (window == nullptr) {
++        return CreateJsBoolean(env, false);
++    }
++    bool ret = (window->GetType() == WindowType::WINDOW_TYPE_APP_STANDALONE);
++    return CreateJsBoolean(env, ret);
++}
++
+
+# ============================================================
+# File 9: Window ANI method registration
+# File: interfaces/kits/ani/window_runtime/window_stage_ani/src/window_ani.cpp
+# ============================================================
+
+--- a/interfaces/kits/ani/window_runtime/window_stage_ani/src/window_ani.cpp
++++ b/interfaces/kits/ani/window_runtime/window_stage_ani/src/window_ani.cpp
+@@ -XXX,6 +XXX,7 @@ static ArkUINativeModule g_WindowModule[] = {
+     EXPORT_API(IsSubWindow),
++    // [NEW] Standalone window type check
++    EXPORT_API(IsStandaloneWindow),
+     EXPORT_API(SetWindowType),

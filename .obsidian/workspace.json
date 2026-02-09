@@ -186,6 +186,9 @@
   },
   "active": "940b43639d8091a1",
   "lastOpenFiles": [
+    "docs/code_diff/phase4_ts_framework.patch",
+    "docs/code_diff/phase3_session_layer.patch",
+    "docs/code_diff/phase2_napi_layer.patch",
     "docs/code_diff/phase1_sdk_layer.patch",
     "docs/code_diff"
   ]
