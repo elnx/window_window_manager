@@ -69,7 +69,7 @@ public:
     }
 
     template<typename SyncTask, typename Return = std::invoke_result_t<SyncTask>>
-    Return PostSyncTaskToExportHandler(SyncTask&& task, const std::string& name)   
+    Return PostSyncTaskToExportHandler(SyncTask&& task, const std::string& name)
     {
         Return ret;
         if (exportHandler_ == nullptr || exportHandler_->GetEventRunner()->IsCurrentRunnerThread()) {
