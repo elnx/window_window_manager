@@ -40,6 +40,7 @@ public:
     void RectCheck(uint32_t curWidth, uint32_t curHeight) override;
     WSError SetDialogSessionBackGestureEnabled(bool isEnabled) override;
     int32_t GetSubWindowZLevel() const override;
+    void NotifyKeyboardPanelNodeDuplicate() override;
 
     bool IsVisibleForeground() const override;
     bool IsVisibleNotBackground() const override;
