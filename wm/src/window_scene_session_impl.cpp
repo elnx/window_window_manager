@@ -66,6 +66,8 @@
 
 namespace OHOS {
 namespace Rosen {
+std::map<std::string, uint64_t> tempWindowSessionMap_;
+std::shared_mutex tempWindowSessionMutex_;
 union WSColorParam {
 #if defined(BIG_ENDIANNESS) && BIG_ENDIANNESS
     struct {
