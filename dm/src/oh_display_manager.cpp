@@ -747,7 +747,7 @@ NativeDisplayManager_ErrorCode OH_NativeDisplayManager_RegisterDisplayChangeList
     static std::atomic<uint32_t> registerCount = 1;
     DMError ret = DisplayManager::GetInstance().RegisterDisplayListener(displayListener);
     if (ret != DMError::DM_OK) {
-        TLOGE(WmsLogTag::DMS, "[DMNDK]failed ret=%{public}d.", ret);
+        TLOGE(WmsLogTag::DMS, "[DMNDK]failed ret=%{public}d", ret);
         return NativeDisplayManager_ErrorCode::DISPLAY_MANAGER_ERROR_SYSTEM_ABNORMAL;
     }
     *listenerIndex = registerCount++;
@@ -1331,7 +1331,7 @@ NativeDisplayManager_ErrorCode OH_NativeDisplayManager_CreateAvailableArea(
 
     DMRect displayAvailableArea = DMRect::NONE();
     display->GetAvailableArea(displayAvailableArea);
-    TLOGI(WmsLogTag::DMS, "[DMNDK] posX_ = %{public}d posY_ = %{public}d width_ = %{public}d height_ = %{public}d",
+    TLOGI(WmsLogTag::DMS, "[DMNDK] posX_ = %{public}d posY_ = %{public}d width_ = %{public}d  height_ = %{public}d",
         displayAvailableArea.posX_, displayAvailableArea.posY_,
         displayAvailableArea.width_, displayAvailableArea.height_);
     OH_SetDisplayRect(displayAvailableArea, availableAreaInfo);

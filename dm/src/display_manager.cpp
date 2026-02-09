@@ -1622,7 +1622,7 @@ DMError DisplayManager::Impl::UnregisterDisplayPowerEventListener(sptr<IDisplayP
             DisplayManagerAgentType::DISPLAY_POWER_EVENT_LISTENER);
         powerEventListenerAgent_ = nullptr;
     }
-    TLOGD(WmsLogTag::DMS, "RegisterDisplayPowerEventListener end");
+    TLOGD(WmsLogTag::DMS, "UnregisterDisplayPowerEventListener end");
     return ret;
 }
 

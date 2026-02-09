@@ -164,7 +164,7 @@ public:
 
     void NotifyRecordingDisplayChanged(const std::vector<DisplayId>& displayIds)
     {
-        std::string displayIdString = "";
+        std::string displayIdsString = "";
         if (StringUtil::VectorToString(displayIds, displayIdsString)) {
             TLOGW(WmsLogTag::DMS, "displayIds: %{public}s", displayIdsString.c_str());
         }

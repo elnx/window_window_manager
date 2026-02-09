@@ -523,10 +523,8 @@ ani_object ScreenManagerAni::MakeUnique(ani_env* env, ani_object uniqueScreenIds
     return ScreenAniUtils::CreateDisplayIdVectorAniObject(env, displayIds);
 }
 
-ani_long ScreenManagerAni::MakeMirrorWithRegion(ani_env* env,
-                                                ani_long mainScreen,
-                                                ani_object mirrorScreen,
-                                                ani_object mainScreenRegionAni)
+ani_long ScreenManagerAni::MakeMirrorWithRegion(ani_env* env, ani_long mainScreen, ani_object mirrorScreen,
+    ani_object mainScreenRegionAni)
 {
     TLOGI(WmsLogTag::DMS, "[ANI] start");
     if (env == nullptr) {

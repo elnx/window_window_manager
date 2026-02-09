@@ -105,7 +105,7 @@ bool DisplayManagerLiteProxy::RegisterClientDeathListener(sptr<IRemoteObject> re
     }
     if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_REGISTER_DEATH_LISTENER),
         data, reply, option) != ERR_NONE) {
-        TLOGW(WmsLogTag::DMS, "SendRequest failed");
+        TLOGW(WmsLogTag::DMS, "sendRequest failed");
         return false;
     }
     bool res = static_cast<bool>(reply.ReadBool());

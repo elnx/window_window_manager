@@ -554,7 +554,7 @@ ani_status DisplayAniListener::CallAniMethodVoid(ani_object object, const char* 
 
 void DisplayAniListener::OnBrightnessInfoChanged(DisplayId id, const ScreenBrightnessInfo& brightnessInfo)
 {
-    TLOGI(WmsLogTag::DMS, "[ANI] brightnessInfoChange is called, displayId: %{public}u",
+    TLOGI(WmsLogTag::DMS, "[ANI] brightnessInfoChang is called, displayId: %{public}u",
         static_cast<uint32_t>(id));
     auto thisListener = weakRef_.promote();
     if (thisListener == nullptr || vm_ == nullptr) {
@@ -568,7 +568,7 @@ void DisplayAniListener::OnBrightnessInfoChanged(DisplayId id, const ScreenBrigh
     }
     auto it = aniCallback_.find(ANI_EVENT_BRIGHTNESS_INFO_CHANGED);
     if (it == aniCallback_.end()) {
-        TLOGE(WmsLogTag::DMS, "[ANI] brightnessInfoChange not this event, return");
+        TLOGE(WmsLogTag::DMS, "[ANI] brightnessInfoChang not this event, return");
         return;
     }
     for (auto oneAniCallback : it->second) {

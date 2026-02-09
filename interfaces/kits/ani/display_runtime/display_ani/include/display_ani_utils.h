@@ -123,7 +123,7 @@ public:
             return nullptr;
         }
         ani_env* env = nullptr;
-        auto ret = vm_->GetAniEnv(ANI_VERSION_1, &env);
+        auto ret = vm_->GetEnv(ANI_VERSION_1, &env);
         if (ret != ANI_OK || env == nullptr) {
             ret = vm_->AttachCurrentThread(nullptr, ANI_VERSION_1, &env);
             needDetach_ = (ret == ANI_OK && env != nullptr);

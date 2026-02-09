@@ -864,12 +864,12 @@ bool BaseAdapter::InitDMSProxy()
     return true;
 }
 
-bool BaseAdapter::RegisterClientDeathListener():
+bool BaseAdapter::RegisterClientDeathListener()
 {
     return true;
 }
 
-bool DisplayManagerAdapter::RegisterClientDeathListener():
+bool DisplayManagerAdapter::RegisterClientDeathListener()
 {
     if (reverseDeathStub_) {
         return true;
