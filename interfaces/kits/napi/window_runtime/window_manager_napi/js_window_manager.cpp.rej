@@ -1,0 +1,14 @@
+diff a/interfaces/kits/napi/window_runtime/window_manager_napi/js_window_manager.cpp b/interfaces/kits/napi/window_runtime/window_manager_napi/js_window_manager.cpp	(rejected hunks)
+@@ -1081,10 +1081,10 @@ static napi_value GetTopWindowTask(napi_value nativeContext, napi_env env, napi_
+         if (lists->window == nullptr || lists->window->GetWindowState() == WindowState::STATE_DESTROYED) {
+             if (newApi) {
+                 task.Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
+-                    "[window][getLastWindow]msg: Get top window failed"));
++                    "[window][getLatsWindow]msg: Get top window failed"));
+             } else {
+                 task.Reject(env, JsErrUtils::CreateJsError(env, WMError::WM_ERROR_NULLPTR,
+-                    "[window][getLastWindow]msg: Get top window failed"));
++                    "[window][getLatsWindow]msg: Get top window failed"));
+             }
+             return;
+         }

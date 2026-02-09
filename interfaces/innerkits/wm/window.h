@@ -2606,13 +2606,6 @@ public:
     }
 
     /**
-     * @brief Get requested orientation.
-     *
-     * @return Orientation screen orientation.
-     */
-    virtual Orientation GetRequestedOrientation() { return Orientation::UNSPECIFIED; }
-
-    /**
      * @brief Set requested mode support info.
      *
      * @param windowModeSupportType Mode of window supported.

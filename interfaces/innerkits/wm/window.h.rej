@@ -1,0 +1,15 @@
+diff a/interfaces/innerkits/wm/window.h b/interfaces/innerkits/wm/window.h	(rejected hunks)
+@@ -2555,6 +2555,13 @@ public:
+      */
+     virtual bool isNeededForciblySetOrientation(Orientation orientation) { return false; }
+ 
++    /** 
++      * @brief Get requested orientation. 
++      * 
++      * @return Orientation screen orientation. 
++      */ 
++     virtual Orientation GetRequestedOrientation() { return Orientation::UNSPECIFIED; }
++
+     /**
+      * @brief Convert orientation and rotation between window and display
+      *
