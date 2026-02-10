@@ -33,16 +33,28 @@ public:
 class RSBoundsModifierImpl : public ModifierNG::RSBoundsModifier {
 public:
     void SetModifierId(ModifierId id) { id_ = id; }
+    void SetProperty(std::shared_ptr<RSAnimatablePropertyImpl<Vector4f>> property) { boundsProperty_ = property; }
+
+private:
+    std::shared_ptr<RSAnimatablePropertyImpl<Vector4f>> boundsProperty_;
 };
 
 class RSFrameModifierImpl : public ModifierNG::RSFrameModifier {
 public:
     void SetModifierId(ModifierId id) { id_ = id; }
+    void SetProperty(std::shared_ptr<RSAnimatablePropertyImpl<Vector4f>> property) { frameProperty_ = property; }
+
+private:
+    std::shared_ptr<RSAnimatablePropertyImpl<Vector4f>> frameProperty_;
 };
 
-class RSTransformModifierImpl : public ModifierNG::RSTransformModifier {
+class RSPositionZModifierImpl : public ModifierNG::RSTransformModifier {
 public:
     void SetModifierId(ModifierId id) { id_ = id; }
+    void SetProperty(std::shared_ptr<RSAnimatablePropertyImpl<float>> property) { positionZProperty_ = property; }
+
+private:
+    std::shared_ptr<RSAnimatablePropertyImpl<float>> positionZProperty_;
 };
 
 class RSShadowSurfaceNodeWrapper {
@@ -65,39 +77,28 @@ public:
     void SetFrame(float posX, float posY, float width, float height);
     void SetPositionZ(float positionZ);
     void SetIsCrossNode(bool isCrossNode);
-    void SyncAllProperty(bool needCommit = false);
-    void SyncGlobalPositionEnabled(bool needCommit = false);
-    void SyncBounds(bool needCommit = false);
-    void SyncFrame(bool needCommit = false);
-    void SyncPositionZ(bool needCommit = false);
-    void SetNeedSyncProperty(bool needSync) { needSyncProperty_ = needSync; }
-    bool CheckAndSyncAllProperty(bool needCommit = false);
 
 private:
     std::shared_ptr<RSSurfaceNode> GetTargetSurfaceNode() const;
 
-    template <typename Getter, typename Setter>
-    void SyncProperty(bool needCommit, Getter getter, Setter setter);
-
     template <ModifierNG::RSModifierType modifierType, typename ModifierImplType>
     void InitModifier(std::shared_ptr<ModifierImplType>& modifierImpl);
 
-    template <ModifierNG::RSPropertyType propertyType, typename PropertyValueType>
-    void AttachProperty(const std::shared_ptr<ModifierNG::RSModifier>& modifierImpl);
+    template <typename ModifierImplType, ModifierNG::RSPropertyType propertyType, typename PropertyValueType>
+    void AttachProperty(const std::shared_ptr<ModifierImplType>& modifierImpl);
 
     void InitBoundsModifier();
     void InitFrameModifier();
-
-    template <ModifierNG::RSPropertyType propertyType, typename PropertyValueType>
-    void InitTransformModifier();
+    void InitPositionZModifier();
 
     bool inRSClientMultiInstance_ = false;
-    bool needSyncProperty_ = true;
+
     std::shared_ptr<RSSurfaceNode> surfaceNode_;
     std::shared_ptr<RSSurfaceNode> shadowSurfaceNode_;
+
     std::shared_ptr<RSBoundsModifierImpl> boundsModifier_;
     std::shared_ptr<RSFrameModifierImpl> frameModifier_;
-    std::shared_ptr<RSTransformModifierImpl> transformModifier_;
+    std::shared_ptr<RSPositionZModifierImpl> positionZModifier_;
 };
 } // namespace Rosen
 } // namespace OHOS

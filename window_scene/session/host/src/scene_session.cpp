@@ -5203,13 +5203,11 @@ void SceneSession::SetSurfaceBoundsWithShadowNode(const WSRect& rect, bool isGlo
     RETURN_IF_NULL(shadowSurfaceNodeWrapper);
 
     if (auto leashWinShadowSurfaceNodeWrapper = GetLeashWinShadowSurfaceNodeWrapper()) {
-        shadowSurfaceNodeWrapper->CheckAndSyncAllProperty();
         {
             AutoRSTransaction trans(shadowSurfaceNodeWrapper);
             shadowSurfaceNodeWrapper->SetBounds(0.0f, 0.0f, rect.width_, rect.height_);
             shadowSurfaceNodeWrapper->SetFrame(0.0f, 0.0f, rect.width_, rect.height_);
         }
-        leashWinShadowSurfaceNodeWrapper->CheckAndSyncAllProperty();
         {
             AutoRSTransaction trans(leashWinShadowSurfaceNodeWrapper);
             leashWinShadowSurfaceNodeWrapper->SetGlobalPositionEnabled(isGlobal);
@@ -5221,7 +5219,6 @@ void SceneSession::SetSurfaceBoundsWithShadowNode(const WSRect& rect, bool isGlo
 
     // NOTE: This judgment might be redundant and can be removed later.
     if (IsDraggableSpecialWindow()) {
-        shadowSurfaceNodeWrapper->CheckAndSyncAllProperty();
         AutoRSTransaction trans(shadowSurfaceNodeWrapper);
         shadowSurfaceNodeWrapper->SetGlobalPositionEnabled(isGlobal);
         shadowSurfaceNodeWrapper->SetBounds(rect.posX_, rect.posY_, rect.width_, rect.height_);
@@ -5240,13 +5237,6 @@ void SceneSession::SetSurfaceBoundsWithOriginalNode(const WSRect& rect, bool isG
         leashWinSurfaceNode->SetGlobalPositionEnabled(isGlobal);
         leashWinSurfaceNode->SetBounds(rect.posX_, rect.posY_, rect.width_, rect.height_);
         leashWinSurfaceNode->SetFrame(rect.posX_, rect.posY_, rect.width_, rect.height_);
-
-        auto shadowSurfaceNodeWrapper = GetShadowSurfaceNodeWrapper();
-        RETURN_IF_NULL(shadowSurfaceNodeWrapper);
-        shadowSurfaceNodeWrapper->SetNeedSyncProperty(true);
-        auto leashWinShadowSurfaceNodeWrapper = GetLeashWinShadowSurfaceNodeWrapper();
-        RETURN_IF_NULL(leashWinShadowSurfaceNodeWrapper);
-        leashWinShadowSurfaceNodeWrapper->SetNeedSyncProperty(true);
         return;
     }
 
@@ -5255,10 +5245,6 @@ void SceneSession::SetSurfaceBoundsWithOriginalNode(const WSRect& rect, bool isG
         surfaceNode->SetGlobalPositionEnabled(isGlobal);
         surfaceNode->SetBounds(rect.posX_, rect.posY_, rect.width_, rect.height_);
         surfaceNode->SetFrame(rect.posX_, rect.posY_, rect.width_, rect.height_);
-
-        auto shadowSurfaceNodeWrapper = GetShadowSurfaceNodeWrapper();
-        RETURN_IF_NULL(shadowSurfaceNodeWrapper);
-        shadowSurfaceNodeWrapper->SetNeedSyncProperty(true);
     }
 }
 

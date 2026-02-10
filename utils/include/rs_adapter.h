@@ -87,15 +87,15 @@ public:
     explicit AutoRSTransaction(const std::shared_ptr<RSTransactionAdapter>& rsTransAdapter, bool enable = true);
 
     /**
-     * SFINAE helper: enables templates only if `T` has a GetRSUIContext()`
-     * method returning `std::shared_ptr<RSUIContext>`.
+     * @brief SFINAE helper: enables templates only if `T` has a GetRSUIContext()`
+     *        method returning `std::shared_ptr<RSUIContext>`.
      */
     template <typename T>
     using HasGetRSUIContext =
         std::enable_if_t<std::is_invocable_r_v<std::shared_ptr<RSUIContext>, decltype(&T::GetRSUIContext), T*>>;
 
     /**
-     * Generic constructor for any type that provides a `GetRSUIContext()` method.
+     * @brief Generic constructor for any type that provides a `GetRSUIContext()` method.
      *
      * This constructor accepts objects like `RSNode`, `RSUIDirector`,
      * `ShadowNodeWrapper`, or any custom wrapper that exposes `GetRSUIContext()`.
