@@ -5203,17 +5203,20 @@ void SceneSession::SetSurfaceBoundsWithShadowNode(const WSRect& rect, bool isGlo
     RETURN_IF_NULL(shadowSurfaceNodeWrapper);
 
     if (auto leashWinShadowSurfaceNodeWrapper = GetLeashWinShadowSurfaceNodeWrapper()) {
-        shadowSurfaceNodeWrapper->CheckAndSyncAllProperty();
         {
             AutoRSTransaction trans(shadowSurfaceNodeWrapper);
+            shadowSurfaceNodeWrapper->SyncBounds();
             shadowSurfaceNodeWrapper->SetBounds(0.0f, 0.0f, rect.width_, rect.height_);
+            shadowSurfaceNodeWrapper->SyncFrame();
             shadowSurfaceNodeWrapper->SetFrame(0.0f, 0.0f, rect.width_, rect.height_);
         }
-        leashWinShadowSurfaceNodeWrapper->CheckAndSyncAllProperty();
         {
             AutoRSTransaction trans(leashWinShadowSurfaceNodeWrapper);
+            leashWinShadowSurfaceNodeWrapper->SyncGlobalPositionEnabled();
             leashWinShadowSurfaceNodeWrapper->SetGlobalPositionEnabled(isGlobal);
+            leashWinShadowSurfaceNodeWrapper->SyncBounds();
             leashWinShadowSurfaceNodeWrapper->SetBounds(rect.posX_, rect.posY_, rect.width_, rect.height_);
+            leashWinShadowSurfaceNodeWrapper->SyncFrame();
             leashWinShadowSurfaceNodeWrapper->SetFrame(rect.posX_, rect.posY_, rect.width_, rect.height_);
         }
         return;
@@ -5221,10 +5224,12 @@ void SceneSession::SetSurfaceBoundsWithShadowNode(const WSRect& rect, bool isGlo
 
     // NOTE: This judgment might be redundant and can be removed later.
     if (IsDraggableSpecialWindow()) {
-        shadowSurfaceNodeWrapper->CheckAndSyncAllProperty();
         AutoRSTransaction trans(shadowSurfaceNodeWrapper);
+        shadowSurfaceNodeWrapper->SyncGlobalPositionEnabled();
         shadowSurfaceNodeWrapper->SetGlobalPositionEnabled(isGlobal);
+        shadowSurfaceNodeWrapper->SyncBounds();
         shadowSurfaceNodeWrapper->SetBounds(rect.posX_, rect.posY_, rect.width_, rect.height_);
+        shadowSurfaceNodeWrapper->SyncFrame();
         shadowSurfaceNodeWrapper->SetFrame(rect.posX_, rect.posY_, rect.width_, rect.height_);
     }
 }
@@ -5243,10 +5248,22 @@ void SceneSession::SetSurfaceBoundsWithOriginalNode(const WSRect& rect, bool isG
 
         auto shadowSurfaceNodeWrapper = GetShadowSurfaceNodeWrapper();
         RETURN_IF_NULL(shadowSurfaceNodeWrapper);
-        shadowSurfaceNodeWrapper->SetNeedSyncProperty(true);
+        shadowSurfaceNodeWrapper->SetNeedSyncBounds(true);
+        shadowSurfaceNodeWrapper->SetNeedSyncFrame(true);
+
         auto leashWinShadowSurfaceNodeWrapper = GetLeashWinShadowSurfaceNodeWrapper();
         RETURN_IF_NULL(leashWinShadowSurfaceNodeWrapper);
-        leashWinShadowSurfaceNodeWrapper->SetNeedSyncProperty(true);
+        leashWinShadowSurfaceNodeWrapper->SetNeedSyncGlobalPositionEnabled(true);
+
+        auto shadowSurfaceNodeWrapper = GetShadowSurfaceNodeWrapper();
+        RETURN_IF_NULL(shadowSurfaceNodeWrapper);
+        shadowSurfaceNodeWrapper->SetNeedSyncBounds(true);
+        shadowSurfaceNodeWrapper->SetNeedSyncFrame(true);
+        auto leashWinShadowSurfaceNodeWrapper = GetLeashWinShadowSurfaceNodeWrapper();
+        RETURN_IF_NULL(leashWinShadowSurfaceNodeWrapper);
+        leashWinShadowSurfaceNodeWrapper->SetNeedSyncGlobalPositionEnabled(true);
+        leashWinShadowSurfaceNodeWrapper->SetNeedSyncBounds(true);
+        leashWinShadowSurfaceNodeWrapper->SetNeedSyncFrame(true);
         return;
     }
 
@@ -5258,7 +5275,9 @@ void SceneSession::SetSurfaceBoundsWithOriginalNode(const WSRect& rect, bool isG
 
         auto shadowSurfaceNodeWrapper = GetShadowSurfaceNodeWrapper();
         RETURN_IF_NULL(shadowSurfaceNodeWrapper);
-        shadowSurfaceNodeWrapper->SetNeedSyncProperty(true);
+        shadowSurfaceNodeWrapper->SetNeedSyncGlobalPositionEnabled(true);
+        shadowSurfaceNodeWrapper->SetNeedSyncBounds(true);
+        shadowSurfaceNodeWrapper->SetNeedSyncFrame(true);
     }
 }
 
