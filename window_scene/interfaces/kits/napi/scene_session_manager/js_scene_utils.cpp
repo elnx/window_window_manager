@@ -1072,7 +1072,7 @@ bool ConvertHookInfoFromJs(napi_env env, napi_value jsObject, HookInfo& hookInfo
     napi_value jsContainerLeft = nullptr;
     napi_get_named_property(env, jsObject, "containerLeft", &jsContainerLeft);
     napi_value jsContainerTop = nullptr;
-    napi_get_named_property(env, jsObject, "containerTop", &jsContainerTop);  
+    napi_get_named_property(env, jsObject, "containerTop", &jsContainerTop);
     uint32_t width = 0;
     if (jsWidth == nullptr || !ConvertFromJsValue(env, jsWidth, width)) {
         TLOGE(WmsLogTag::WMS_COMPAT, "Failed to convert parameter to width");
@@ -1135,21 +1135,21 @@ bool ConvertHookInfoFromJs(napi_env env, napi_value jsObject, HookInfo& hookInfo
         TLOGE(WmsLogTag::WMS_COMPAT, "Failed to convert parameter to containerScaleY");
         return false;
     }
-    hookInfo.containerScaleY_ = static_cast<float_t>(containerScaleY);;
+    hookInfo.containerScaleY_ = static_cast<float_t>(containerScaleY);
     
-    double_t containerLeft = 0;
+    uint32_t containerLeft = 0;
     if (jsContainerLeft == nullptr || !ConvertFromJsValue(env, jsContainerLeft, containerLeft)) {
         TLOGE(WmsLogTag::WMS_COMPAT, "Failed to convert parameter to containerLeft");
         return false;
     }
-    hookInfo.containerLeft_ = static_cast<float_t>(containerLeft);
+    hookInfo.containerLeft_ = containerLeft;
 
-    double_t containerTop = 0;
+    uint32_t containerTop = 0;
     if (jsContainerTop == nullptr || !ConvertFromJsValue(env, jsContainerTop, containerTop)) {
         TLOGE(WmsLogTag::WMS_COMPAT, "Failed to convert parameter to containerTop");
         return false;
     }
-    hookInfo.containerTop_ = static_cast<float_t>(containerTop);
+    hookInfo.containerTop_ = containerTop;
     return true;
 }
 
