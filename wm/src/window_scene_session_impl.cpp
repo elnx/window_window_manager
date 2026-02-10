@@ -66,8 +66,6 @@
 
 namespace OHOS {
 namespace Rosen {
-std::map<std::string, uint64_t> removingWindowSessionMap_;
-std::shared_mutex removingWindowSessionMutex_;
 union WSColorParam {
 #if defined(BIG_ENDIANNESS) && BIG_ENDIANNESS
     struct {
@@ -2429,11 +2427,6 @@ void WindowSceneSessionImpl::ClearSessionInTempMap()
 {
     std::unique_lock<std::shared_mutex> lock(removingWindowSessionMutex_);
     removingWindowSessionMap_.erase(property_->GetWindowName());
-}
-
-std::map<std::string, uint64_t> WindowSceneSessionImpl::getRemoveinWindowSessionMap() const
-{
-    return removingWindowSessionMap_;
 }
 
 void WindowSceneSessionImpl::SubWindowDestroyTimeoutCheck()

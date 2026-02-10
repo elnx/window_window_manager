@@ -932,6 +932,9 @@ public:
 static WMError DefaultCreateErrCode = WMError::WM_OK;
 class Window : virtual public RefBase {
 public:
+    static std::map<std::string, std::pair<uint64_t, sptr<Window>>> removingWindowSessionMap_;
+    static std::shared_mutex removingWindowSessionMutex_;
+
     /**
      * @brief create window, include main_window/sub_window/system_window
      *
@@ -1090,13 +1093,6 @@ public:
      * @return Ability context from AbilityRuntime
      */
     virtual const std::shared_ptr<AbilityRuntime::Context> GetContext() const { return nullptr; }
-
-    /**
-     * @brief Get removeing window session map
-     * 
-     * @return Removeing window session map
-     */
-    virtual std::map<std::string, uint64_t> getRemoveinWindowSessionMap() const { return std::map<std::string, uint64_t>(); };
 
     /**
      * @brief Get the window show rect
