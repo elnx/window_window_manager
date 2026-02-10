@@ -1061,14 +1061,8 @@ bool ConvertHookInfoFromJs(napi_env env, napi_value jsObject, HookInfo& hookInfo
     napi_get_named_property(env, jsObject, "displayOrientation", &jsDisplayOrientation);
     napi_value jsEnableHookDisplayOrientation = nullptr;
     napi_get_named_property(env, jsObject, "enableHookDisplayOrientation", &jsEnableHookDisplayOrientation);
-    napi_value jsContainerScaleX = nullptr;
-    napi_get_named_property(env, jsObject, "containerScaleX", &jsContainerScaleX);
-    napi_value jsContainerScaleY = nullptr;
-    napi_get_named_property(env, jsObject, "containerScaleY", &jsContainerScaleY);
-    napi_value jsContainerLeft = nullptr;
-    napi_get_named_property(env, jsObject, "containerLeft", &jsContainerLeft);
-    napi_value jsContainerTop = nullptr;
-    napi_get_named_property(env, jsObject, "containerTop", &jsContainerTop);
+    napi_value jsActualRect = nullptr;
+    napi_get_named_property(env, jsObject, "actualRect", &jsActualRect);
 
     uint32_t width = 0;
     if (jsWidth == nullptr || !ConvertFromJsValue(env, jsWidth, width)) {
@@ -1120,33 +1114,12 @@ bool ConvertHookInfoFromJs(napi_env env, napi_value jsObject, HookInfo& hookInfo
         hookInfo.enableHookDisplayOrientation_ = false;
     }
 
-    double containerScaleX = 1.0;
-    if (jsContainerScaleX == nullptr || !ConvertFromJsValue(env, jsContainerScaleX, containerScaleX)) {
-        TLOGE(WmsLogTag::WMS_COMPAT, "Failed to convert parameter to containerScaleX");
+    Rect actualRect;
+    if (!ConvertRectFFromJs(env, jsActualRect, actualRect)) {
+        TLOGE(WmsLogTag::WMS_COMPAT, "Failed to convert parameter to actualRect");
         return false;
     }
-    hookInfo.containerScaleX_ = static_cast<float_t>(containerScaleX);
-
-    double containerScaleY = 1.0;
-    if (jsContainerScaleY == nullptr || !ConvertFromJsValue(env, jsContainerScaleY, containerScaleY)) {
-        TLOGE(WmsLogTag::WMS_COMPAT, "Failed to convert parameter to containerScaleY");
-        return false;
-    }
-    hookInfo.containerScaleY_ = static_cast<float_t>(containerScaleY);
-
-    int32_t containerLeft = 0;
-    if (jsContainerLeft == nullptr || !ConvertFromJsValue(env, jsContainerLeft, containerLeft)) {
-        TLOGE(WmsLogTag::WMS_COMPAT, "Failed to convert parameter to containerLeft");
-        return false;
-    }
-    hookInfo.containerLeft_ = containerLeft;
-
-    int32_t containerTop = 0;
-    if (jsContainerTop == nullptr || !ConvertFromJsValue(env, jsContainerTop, containerTop)) {
-        TLOGE(WmsLogTag::WMS_COMPAT, "Failed to convert parameter to containerTop");
-        return false;
-    }
-    hookInfo.containerTop_ = containerTop;
+    hookInfo.actualRect_ = actualRect;
     return true;
 }
 
