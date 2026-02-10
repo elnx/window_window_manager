@@ -1092,6 +1092,13 @@ public:
     virtual const std::shared_ptr<AbilityRuntime::Context> GetContext() const { return nullptr; }
 
     /**
+     * @brief Get removeing window session map
+     * 
+     * @return Removeing window session map
+     */
+    virtual std::map<std::string, uint64_t> getRemoveinWindowSessionMap() const { return std::map<std::string, uint64_t>(); };
+
+    /**
      * @brief Get the window show rect
      *
      * @return Rect of window

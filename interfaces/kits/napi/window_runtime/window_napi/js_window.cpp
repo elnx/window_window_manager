@@ -7480,8 +7480,9 @@ std::shared_ptr<NativeReference> FindJsWindowObject(const std::string& windowNam
         WLOGFD("Can not find window %{public}s in g_jsWindowMap", windowName.c_str());
         return nullptr;
     }
-    if (tempWindowSessionMap_.find(windowName) != tempWindowSessionMap_.end()) {
-        TLOGI(WmsLogTag::WMS_LIFE, "find window %{public}s in tempWindowSessionMap_", windowName.c_str());
+    std::map<std::string, uint64_t> removingWindowSessionMap = getRemoveinWindowSessionMap();
+    if (removingWindowSessionMap.find(windowName) != removingWindowSessionMap.end()) {
+        TLOGI(WmsLogTag::WMS_LIFE, "window: %{public}s is removing", windowName.c_str());
         return nullptr;
     }
     return g_jsWindowMap[windowName];

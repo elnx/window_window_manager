@@ -66,8 +66,8 @@
 
 namespace OHOS {
 namespace Rosen {
-std::map<std::string, uint64_t> tempWindowSessionMap_;
-std::shared_mutex tempWindowSessionMutex_;
+std::map<std::string, uint64_t> removingWindowSessionMap_;
+std::shared_mutex removingWindowSessionMutex_;
 union WSColorParam {
 #if defined(BIG_ENDIANNESS) && BIG_ENDIANNESS
     struct {
@@ -2421,14 +2421,19 @@ void WindowSceneSessionImpl::NotifySubWindowDestroy()
 
 void WindowSceneSessionImpl::CacheSessionInTempMap()
 {
-    std::unique_lock<std::shared_mutex> lock(tempWindowSessionMutex_);
-    tempWindowSessionMap_.insert(std::make_pair(property_->GetWindowName(), property_->GetPersistentId()));
+    std::unique_lock<std::shared_mutex> lock(removingWindowSessionMutex_);
+    removingWindowSessionMap_.insert(std::make_pair(property_->GetWindowName(), property_->GetPersistentId()));
 }
 
 void WindowSceneSessionImpl::ClearSessionInTempMap()
 {
-    std::unique_lock<std::shared_mutex> lock(tempWindowSessionMutex_);
-    tempWindowSessionMap_.erase(property_->GetWindowName());
+    std::unique_lock<std::shared_mutex> lock(removingWindowSessionMutex_);
+    removingWindowSessionMap_.erase(property_->GetWindowName());
+}
+
+std::map<std::string, uint64_t> WindowSceneSessionImpl::getRemoveinWindowSessionMap() const
+{
+    return removingWindowSessionMap_;
 }
 
 void WindowSceneSessionImpl::SubWindowDestroyTimeoutCheck()

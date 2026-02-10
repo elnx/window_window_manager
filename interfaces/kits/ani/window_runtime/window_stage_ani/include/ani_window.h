@@ -25,8 +25,6 @@
 
 namespace OHOS {
 namespace Rosen {
-extern std::map<std::string, uint64_t> tempWindowSessionMap_;
-extern std::shared_mutex tempWindowSessionMutex_;
 #ifdef _WIN32
 #define WINDOW_EXPORT __attribute__((dllexport))
 #else
