@@ -135,9 +135,9 @@ void RSShadowSurfaceNodeWrapper::SetFrame(float posX, float posY, float width, f
 void RSShadowSurfaceNodeWrapper::SetPositionZ(float positionZ)
 {
     if (inRSClientMultiInstance_) {
-        InitTransformModifier<ModifierNG::RSPropertyType::POSITION_Z, float>();
-        RETURN_IF_NULL(transformModifier_);
-        transformModifier_->SetPositionZ(positionZ);
+        InitPositionZModifier<ModifierNG::RSPropertyType::POSITION_Z, float>();
+        RETURN_IF_NULL(positionZModifier_);
+        positionZModifier_->SetPositionZ(positionZ);
     } else {
         RETURN_IF_NULL(surfaceNode_);
         surfaceNode_->SetPositionZ(positionZ);
@@ -151,19 +151,12 @@ void RSShadowSurfaceNodeWrapper::SetIsCrossNode(bool isCrossNode)
     node->SetIsCrossNode(isCrossNode);
 }
 
-void RSShadowSurfaceNodeWrapper::SyncAllProperty(bool needCommit)
-{
-    RETURN_IF_RS_CLIENT_MULTI_INSTANCE_DISABLED();
-    AutoRSTransaction trans(shadowSurfaceNode_, needCommit);
-    SyncGlobalPositionEnabled();
-    SyncBounds();
-    SyncFrame();
-    SyncPositionZ();
-    TLOGI(WmsLogTag::DEFAULT, "needCommit: %{public}d", needCommit);
-}
-
 void RSShadowSurfaceNodeWrapper::SyncGlobalPositionEnabled(bool needCommit)
 {
+    if (!needSyncGlobalPositionEnabled_) {
+        return;
+    }
+    needSyncGlobalPositionEnabled_ = false;
     SyncProperty(
         needCommit,
         [&] { return surfaceNode_->GetGlobalPositionEnabled(); },
@@ -175,49 +168,50 @@ void RSShadowSurfaceNodeWrapper::SyncGlobalPositionEnabled(bool needCommit)
 
 void RSShadowSurfaceNodeWrapper::SyncBounds(bool needCommit)
 {
+    if (!needSyncBounds_) {
+        return;
+    }
+    needSyncBounds_ = false;
     SyncProperty(
         needCommit,
         [&] { return surfaceNode_->GetStagingProperties().GetBounds(); },
         [&](const Vector4f& val) {
             InitBoundsModifier();
             RETURN_IF_NULL(boundsModifier_);
-            boundsModifier_->SetBounds(val);
+            boundsModifier_->SetBoundsPropertyValue(val);
         });
 }
 
 void RSShadowSurfaceNodeWrapper::SyncFrame(bool needCommit)
 {
+    if (!needSyncFrame_) {
+        return;
+    }
+    needSyncFrame_ = false;
     SyncProperty(
         needCommit,
         [&] { return surfaceNode_->GetStagingProperties().GetFrame(); },
         [&](const Vector4f& val) {
             InitFrameModifier();
             RETURN_IF_NULL(frameModifier_);
-            frameModifier_->SetFrame(val);
+            frameModifier_->SetFramePropertyValue(val);
         });
 }
 
 void RSShadowSurfaceNodeWrapper::SyncPositionZ(bool needCommit)
 {
+    if (!needSyncPositionZ_) {
+        return;
+    }
+    needSyncPositionZ_ = false;
     SyncProperty(
         needCommit,
         [&] { return surfaceNode_->GetStagingProperties().GetPositionZ(); },
         [&](float val) {
-            InitTransformModifier<ModifierNG::RSPropertyType::POSITION_Z, float>();
-            RETURN_IF_NULL(transformModifier_);
-            transformModifier_->SetPositionZ(val);
+            InitPositionZModifier<ModifierNG::RSPropertyType::POSITION_Z, float>();
+            RETURN_IF_NULL(positionZModifier_);
+            positionZModifier_->SetPositionZPropertyValue(val);
         });
-}
-
-bool RSShadowSurfaceNodeWrapper::CheckAndSyncAllProperty(bool needCommit)
-{
-    RETURN_IF_RS_CLIENT_MULTI_INSTANCE_DISABLED(false);
-    if (!needSyncProperty_) {
-        return false;
-    }
-    needSyncProperty_ = false;
-    SyncAllProperty(needCommit);
-    return true;
 }
 
 template <typename Getter, typename Setter>
@@ -252,8 +246,8 @@ void RSShadowSurfaceNodeWrapper::InitModifier(std::shared_ptr<ModifierImplType>&
     shadowSurfaceNode_->AddModifier(modifierImpl);
 }
 
-template <ModifierNG::RSPropertyType propertyType, typename PropertyValueType>
-void RSShadowSurfaceNodeWrapper::AttachProperty(const std::shared_ptr<ModifierNG::RSModifier>& modifierImpl)
+template <typename ModifierImplType, ModifierNG::RSPropertyType propertyType, typename PropertyValueType>
+void RSShadowSurfaceNodeWrapper::AttachProperty(const std::shared_ptr<ModifierImplType>& modifierImpl)
 {
     RETURN_IF_NULL(modifierImpl);
 
@@ -269,6 +263,7 @@ void RSShadowSurfaceNodeWrapper::AttachProperty(const std::shared_ptr<ModifierNG
 
     auto propertyImpl = std::make_shared<RSAnimatablePropertyImpl<PropertyValueType>>();
     propertyImpl->SetPropertyId(property->GetId());
+    modifierImpl->SetProperty(propertyImpl);
 
     AutoRSTransaction trans(shadowSurfaceNode_);
     modifierImpl->AttachProperty(propertyType, propertyImpl);
@@ -286,11 +281,11 @@ void RSShadowSurfaceNodeWrapper::InitFrameModifier()
     AttachProperty<ModifierNG::RSPropertyType::FRAME, Vector4f>(frameModifier_);
 }
 
-template <ModifierNG::RSPropertyType propertyType, typename PropertyValueType>
-void RSShadowSurfaceNodeWrapper::InitTransformModifier()
+void RSShadowSurfaceNodeWrapper::InitPositionZModifier()
 {
-    InitModifier<ModifierNG::RSModifierType::TRANSFORM>(transformModifier_);
-    AttachProperty<propertyType, PropertyValueType>(transformModifier_);
+    InitModifier<ModifierNG::RSModifierType::TRANSFORM>(positionZModifier_);
+    AttachProperty<ModifierNG::RSPropertyType::POSITION_Z, float>(positionZModifier_);
 }
+
 } // namespace Rosen
 } // namespace OHOS
