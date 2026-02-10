@@ -932,7 +932,7 @@ public:
 static WMError DefaultCreateErrCode = WMError::WM_OK;
 class Window : virtual public RefBase {
 public:
-    static std::map<std::string, std::pair<uint64_t, sptr<Window>>> removingWindowSessionMap_;
+    static std::map<std::string, std::pair<int32_t, sptr<Window>>> removingWindowSessionMap_;
     static std::shared_mutex removingWindowSessionMutex_;
 
     /**

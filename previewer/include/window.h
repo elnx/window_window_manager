@@ -133,7 +133,7 @@ using IWindowNoInteractionListenerSptr = sptr<IWindowNoInteractionListener>;
 static WMError DefaultCreateErrCode = WMError::WM_OK;
 class WINDOW_EXPORT Window : public RefBase {
 public:
-    static std::map<std::string, std::pair<uint64_t, sptr<Window>>> removingWindowSessionMap_;
+    static std::map<std::string, std::pair<int32_t, sptr<Window>>> removingWindowSessionMap_;
     static std::shared_mutex removingWindowSessionMutex_;
 
     static sptr<Window> Create(const std::string& windowName,
