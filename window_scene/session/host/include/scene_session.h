@@ -1006,6 +1006,8 @@ public:
      */
     bool IsSameMainSession(const sptr<SceneSession>& prevSession);
     void SetHighlightChangeNotifyFunc(const NotifyHighlightChangeFunc& func);
+    WSError OnTitleAndDockHoverShowChange(bool isTitleHoverShown = true,
+        bool isDockHoverShown = true) override;
     bool IsDelayFocusChange();
 
     /*
@@ -1634,7 +1636,6 @@ private:
     // Set true if either sessionProperty privacyMode or combinedExtWindowFlags_ privacyModeFlag is true.
     bool isPrivacyMode_ { false };
     bool isAncoForFloatingWindow_ = false;
-    bool subWindowOutlineEnabled_ = false;
     std::atomic_bool isRegisterAcrossDisplaysChanged_ = false;
     std::string colorMode_;
     bool hasDarkRes_ = false;
@@ -1643,6 +1644,7 @@ private:
     NotifyWindowShadowEnableChangeFunc onWindowShadowEnableChangeFunc_;
     void NotifyPrivacyModeChange();
     UpdateScreenshotAppEventRegisteredFunc updateScreenshotAppEventRegisteredFunc_;
+    bool subWindowOutlineEnabled_ = false;
     NotifySnapshotSkipChangeFunc onSnapshotSkipChangeFunc_;
     NotifyRecoverWindowEffectFunc onRecoverWindowEffectFunc_;
 
