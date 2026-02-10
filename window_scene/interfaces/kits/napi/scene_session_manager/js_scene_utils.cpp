@@ -1115,7 +1115,7 @@ bool ConvertHookInfoFromJs(napi_env env, napi_value jsObject, HookInfo& hookInfo
     }
 
     Rect actualRect;
-    if (!ConvertRectFFromJs(env, jsActualRect, actualRect)) {
+    if (!ConvertRectFromJsValue(env, jsActualRect, actualRect)) {
         TLOGE(WmsLogTag::WMS_COMPAT, "Failed to convert parameter to actualRect");
         return false;
     }
