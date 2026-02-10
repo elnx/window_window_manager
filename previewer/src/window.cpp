@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-#include <shared_mutex>
 #include "window.h"
 
 #include "window_impl.h"

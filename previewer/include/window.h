@@ -21,6 +21,7 @@
 #include <pixel_map.h>
 #include <iremote_object.h>
 #include <optional>
+#include <shared_mutex>
 
 #include "wm_common.h"
 #include "window_option.h"
@@ -134,7 +135,7 @@ class WINDOW_EXPORT Window : public RefBase {
 public:
     static std::map<std::string, std::pair<uint64_t, sptr<Window>>> removingWindowSessionMap_;
     static std::shared_mutex removingWindowSessionMutex_;
-    
+
     static sptr<Window> Create(const std::string& windowName,
     sptr<WindowOption>& option, const std::shared_ptr<AbilityRuntime::Context>& context = nullptr,
     WMError& errCode = DefaultCreateErrCode, const std::shared_ptr<RSUIContext>& rsUIContext = nullptr);
