@@ -1383,6 +1383,10 @@ int32_t ScreenSessionManagerStub::OnRemoteRequestInner(uint32_t code, MessagePar
             hookInfo.displayOrientation_ = data.ReadUint32();
             hookInfo.enableHookDisplayOrientation_ = data.ReadBool();
             hookInfo.isFullScreenInForceSplit_ = data.ReadBool();
+            hookInfo.containerScaleX_ = data.ReadFloat();
+            hookInfo.containerScaleY_ = data.ReadFloat();
+            hookInfo.containerLeft_ = data.ReadUint32();
+            hookInfo.containerTop_ = data.ReadUint32();
             UpdateDisplayHookInfo(uid, enable, hookInfo);
             break;
         }

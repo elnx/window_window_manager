@@ -240,6 +240,10 @@ struct HookInfo {
     bool enableHookRotation_;
     uint32_t displayOrientation_;
     bool enableHookDisplayOrientation_;
+    float_t containerScaleX_;
+    float_t containerScaleY_;
+    uint32_t containerLeft_;
+    uint32_t containerTop_;
 
     std::string ToString() const
     {
@@ -248,7 +252,9 @@ struct HookInfo {
             << ", rotation: " << rotation_
             << ", enableHookRotation: " << (enableHookRotation_ ? "true" : "false")
             << ", orientation: " << displayOrientation_
-            << ", enableHookOrientation: " << (enableHookDisplayOrientation_ ? "true" : "false");
+            << ", enableHookDisplayOrientation: " << (enableHookDisplayOrientation_ ? "true" : "false")
+            << ", containerScaleX: " << containerScaleX_ << ", containerScaleY: " << containerScaleY_
+            << ", containerLeft: " << containerLeft_ << ", containerTop :" << containerTop_;
         return oss.str();
     }
 };

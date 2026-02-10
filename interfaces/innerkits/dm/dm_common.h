@@ -75,6 +75,10 @@ struct DMHookInfo {
     bool enableHookRotation_;
     uint32_t displayOrientation_;
     bool enableHookDisplayOrientation_;
+    float_t containerScaleX_;
+    float_t containerScaleY_;
+    uint32_t containerLeft_;
+    uint32_t containerTop_;
     bool isFullScreenInForceSplit_;
 };
 
