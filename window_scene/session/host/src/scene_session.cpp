@@ -10093,6 +10093,24 @@ void SceneSession::HookSceneSessionActivation(NotifyHookSceneSessionActivationFu
     }, where);
 }
 
+WSError SceneSession::OnTitleAndDockHoverShowChange(bool isTitleHoverShown, bool isDockHoverShown)
+{
+    const char* const funcName = __func__;
+    PostTask([weakThis = wptr(this), isTitleHoverShown, isDockHoverShown, funcName] {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGI(WmsLogTag::WMS_LAYOUT, "%{public}s session is null", funcName);
+            return;
+        }
+        TLOGI(WmsLogTag::WMS_LAYOUT, "%{public}s isTitleHoverShown: %{public}d, isDockHoverShown: %{public}d",
+            funcName, isTitleHoverShown, isDockHoverShown);
+        if (session->onTitleAndDockHoverShowChangeFunc_) {
+            session->onTitleAndDockHoverShowChangeFunc_(isTitleHoverShown, isDockHoverShown);
+        }
+        }, funcName);
+    return WSError::WS_OK;
+}
+
 void SceneSession::NotifyWindowAttachStateListenerRegistered(bool registered)
 {
     needNotifyAttachState_.store(registered);
