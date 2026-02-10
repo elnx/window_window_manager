@@ -129,6 +129,19 @@ public:
 
     void SetCollaboratorType(int32_t collaboratorType) { collaboratorType_ = collaboratorType; }
 
+    void SetDisplayId() const
+    {
+        if(sceneSession->IsPcFoldDevice() && PcFoldDisplayManager::GetInstance().IsHalfFolded(session->GetDisplayId())) {
+            displayId_ = sceneSession->GetClientDisplayId();
+        } else {
+            displayId_ = session->GetDisplayId();
+        }
+    }
+
+    int32_t GetDisplayId() const { return displayId_; }
+
+   
+
     uint32_t windowId_ { INVALID_WINDOW_ID };
     int32_t pid_ { 0 };
     int32_t uid_ { 0 };
