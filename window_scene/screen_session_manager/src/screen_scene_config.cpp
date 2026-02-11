@@ -77,6 +77,7 @@ enum XmlNodeElement {
     POSTURE_SIZE,
     HALL_SIZE,
     WAIT_COORDINATION_READY_MAX_TIME,
+    ROG_RESOLUTION,
 };
 }
 
@@ -97,6 +98,7 @@ bool ScreenSceneConfig::isSupportOffScreenRendering_ = false;
 bool ScreenSceneConfig::isConcurrentUser_ = false;
 uint32_t ScreenSceneConfig::curvedAreaInLandscape_ = 0;
 uint32_t ScreenSceneConfig::offScreenPPIThreshold_ = 0;
+RogResolution ScreenSceneConfig::rogResolution_ = {0, 0};
 std::map<int32_t, std::string> ScreenSceneConfig::xmlNodeMap_ = {
     {DPI, "dpi"},
     {SUB_DPI, "subDpi"},
@@ -135,6 +137,7 @@ std::map<int32_t, std::string> ScreenSceneConfig::xmlNodeMap_ = {
     {POSTURE_SIZE, "postureSize"},
     {HALL_SIZE, "hallSize"},
     {WAIT_COORDINATION_READY_MAX_TIME, "waitCoordinationReadyMaxTime"},
+    {ROG_RESOLUTION, "rogResolution"},
 };
 
 std::vector<std::string> ScreenSceneConfig::Split(std::string str, std::string pattern)
@@ -264,6 +267,8 @@ void ScreenSceneConfig::ParseNodeConfig(const xmlNodePtr& currNode)
         ReadPhysicalDisplayConfigInfo(currNode);
     } else if (xmlNodeMap_[SCROLLABLE_PARAM] == nodeName) {
         ReadScrollableParam(currNode);
+    } else if (xmlNodeMap_[ROG_RESOLUTION] == nodeName) {
+        ReadRogResolutionConfigInfo(currNode);
     } else {
         TLOGI(WmsLogTag::DMS, "xml config node name is not match, nodeName:%{public}s", nodeName.c_str());
     }
@@ -506,6 +511,38 @@ void ScreenSceneConfig::ReadScrollableParam(const xmlNodePtr& currNode)
 std::map<FoldDisplayMode, ScrollableParam> ScreenSceneConfig::GetAllScrollableParam()
 {
     return scrollableParams_;
+}
+
+void ScreenSceneConfig::ReadRogResolutionConfigInfo(const xmlNodePtr& currNode)
+{
+    xmlChar* context = xmlNodeGetContent(currNode);
+    if (context == nullptr) {
+        TLOGE(WmsLogTag::DMS, "read xml node error: nodeName:(%{public}s)", currNode->name);
+        return;
+    }
+    std::string rogResolutionStr = reinterpret_cast<const char*>(context);
+    if (rogResolutionStr.empty()) {
+        xmlFree(context);
+        return;
+    }
+    auto rogResolutionArray = Split(rogResolutionStr, ":");
+    if (rogResolutionArray.size() != DISPLAY_PHYSICAL_SIZE) {
+        TLOGE(WmsLogTag::DMS, "rogResolution format error: %{public}s", rogResolutionStr.c_str());
+        xmlFree(context);
+        return;
+    }
+    if (IsNumber(rogResolutionArray[0]) && IsNumber(rogResolutionArray[1])) {
+        rogResolution_.width = static_cast<uint32_t>(std::stoi(rogResolutionArray[0]));
+        rogResolution_.height = static_cast<uint32_t>(std::stoi(rogResolutionArray[1]));
+        TLOGI(WmsLogTag::DMS, "rogResolution - width: %{public}u, height: %{public}u",
+              rogResolution_.width, rogResolution_.height);
+    }
+    xmlFree(context);
+}
+
+RogResolution ScreenSceneConfig::GetRogResolution()
+{
+    return rogResolution_;
 }
 // LCOV_EXCL_STOP
 
