@@ -954,9 +954,9 @@ public:
     virtual void FlushVsync() {}
 
     /**
- 	 * @brief Destroy window ui content
- 	 */
- 	virtual void ReleaseUIContent() {}
+     * @brief Destroy window ui content
+     */
+    virtual void ReleaseUIContent() {}
 };
 }
 }
