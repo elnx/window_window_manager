@@ -34,8 +34,8 @@ namespace {
 constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "Window"};
 }
 
-static std::map<std::string, std::pair<int32_t, sptr<Window>>> Window::removingWindowSessionMap_;
-static std::shared_mutex Window::removingWindowSessionMutex_;
+std::map<std::string, std::pair<int32_t, sptr<Window>>> Window::removingWindowSessionMap_;
+std::shared_mutex Window::removingWindowSessionMutex_;
 
 static sptr<Window> CreateWindowWithSession(sptr<WindowOption>& option,
     const std::shared_ptr<OHOS::AbilityRuntime::Context>& context, WMError& errCode,
