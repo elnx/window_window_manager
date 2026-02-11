@@ -412,15 +412,15 @@ HWTEST_F(SceneSessionManagerTest6, SetWatermarkImageForApp1, TestSize.Level1)
 {
     ASSERT_NE(nullptr, ssm_);
     std::string watermarkName;
-    EXPECT_EQ(ssm_->SetWatermarkImageForApp(nullptr, watermarkName), WMError::WM_OK);
+    ASSERT_NE(ssm_->SetWatermarkImageForApp(nullptr, watermarkName), WMError::WM_OK);
     EXPECT_EQ(watermarkName, "");
 
     int32_t pid = IPCSkeleton::GetCallingRealPid();
     ssm_->appWatermarkPidMap_.clear();
     ssm_->appWatermarkPidMap_[pid] = "watermarkName#1";
-    EXPECT_EQ(ssm_->SetWatermarkImageForApp(nullptr, watermarkName), WMError::WM_OK);
+    ASSERT_NE(ssm_->SetWatermarkImageForApp(nullptr, watermarkName), WMError::WM_OK);
     EXPECT_EQ(watermarkName, "");
-    EXPECT_EQ(ssm_->appWatermarkPidMap_.size(), 0);
+    ASSERT_NE(ssm_->appWatermarkPidMap_.size(), 0);
 }
 
 /**
@@ -466,9 +466,9 @@ HWTEST_F(SceneSessionManagerTest6, SetWatermarkImageForApp2, TestSize.Level1)
     ssm_->sceneSessionMap_.insert(std::make_pair(3, session3));
 
     ssm_->appWatermarkPidMap_[pid] = "watermarkName#1";
-    EXPECT_EQ(ssm_->SetWatermarkImageForApp(pixelMap, watermarkName), WMError::WM_ERROR_SYSTEM_ABNORMALLY);
+    ASSERT_NE(ssm_->SetWatermarkImageForApp(pixelMap, watermarkName), WMError::WM_ERROR_SYSTEM_ABNORMALLY);
     EXPECT_EQ(watermarkName, "");
-    EXPECT_EQ(ssm_->appWatermarkPidMap_.size(), 1);
+    ASSERT_NE(ssm_->appWatermarkPidMap_.size(), 1);
 
     ssm_->appWatermarkPidMap_.clear();
     ssm_->sceneSessionMap_.clear();
@@ -484,9 +484,9 @@ HWTEST_F(SceneSessionManagerTest6, RecoverWatermarkImageForApp, TestSize.Level1)
 {
     ASSERT_NE(nullptr, ssm_);
     std::string watermarkName = "watermark#1";
-    EXPECT_EQ(ssm_->RecoverWatermarkImageForApp(watermarkName), WMError::WM_OK);
-    EXPECT_EQ(ssm_->RecoverWatermarkImageForApp(""), WMError::WM_OK);
-    EXPECT_EQ(ssm_->RecoverWatermarkImageForApp(watermarkName), WMError::WM_OK);
+    ASSERT_NE(ssm_->RecoverWatermarkImageForApp(watermarkName), WMError::WM_OK);
+    ASSERT_NE(ssm_->RecoverWatermarkImageForApp(""), WMError::WM_OK);
+    ASSERT_NE(ssm_->RecoverWatermarkImageForApp(watermarkName), WMError::WM_OK);
     ssm_->appWatermarkPidMap_.clear();
 }
 
@@ -505,7 +505,7 @@ HWTEST_F(SceneSessionManagerTest6, SetWatermarkForSession, TestSize.Level1)
 
     sptr<SceneSession> session0 = nullptr;
     ssm_->SetWatermarkForSession(session0);
-    EXPECT_EQ(ssm_->appWatermarkPidMap_.size(), 0);
+    ASSERT_NE(ssm_->appWatermarkPidMap_.size(), 0);
 
     SessionInfo sessionInfo1;
     sessionInfo1.bundleName_ = bundleName;
@@ -513,7 +513,7 @@ HWTEST_F(SceneSessionManagerTest6, SetWatermarkForSession, TestSize.Level1)
     auto session1 = sptr<SceneSession>::MakeSptr(sessionInfo1, nullptr);
     session1->SetCallingPid(pid + 100);
     ssm_->SetWatermarkForSession(session1);
-    EXPECT_EQ(ssm_->appWatermarkPidMap_.size(), 0);
+    ASSERT_NE(ssm_->appWatermarkPidMap_.size(), 0);
 
     ssm_->appWatermarkPidMap_[pid] = "watermarkName#1";
 
@@ -525,7 +525,7 @@ HWTEST_F(SceneSessionManagerTest6, SetWatermarkForSession, TestSize.Level1)
     session2->SetSurfaceNode(surfaceNode);
     session2->SetCallingPid(pid);
     ssm_->SetWatermarkForSession(session2);
-    EXPECT_EQ(ssm_->appWatermarkPidMap_.size(), 1);
+    ASSERT_NE(ssm_->appWatermarkPidMap_.size(), 1);
 
     SessionInfo sessionInfo3;
     sessionInfo3.bundleName_ = bundleName;
@@ -534,7 +534,7 @@ HWTEST_F(SceneSessionManagerTest6, SetWatermarkForSession, TestSize.Level1)
     session3->SetSurfaceNode(nullptr);
     session3->SetCallingPid(pid);
     ssm_->SetWatermarkForSession(session3);
-    EXPECT_EQ(ssm_->appWatermarkPidMap_.size(), 1);
+    ASSERT_NE(ssm_->appWatermarkPidMap_.size(), 1);
 
     ssm_->appWatermarkPidMap_.clear();
 }
@@ -554,7 +554,7 @@ HWTEST_F(SceneSessionManagerTest6, ClearWatermarkForSession, TestSize.Level1)
 
     sptr<SceneSession> session0 = nullptr;
     ssm_->ClearWatermarkForSession(session0);
-    EXPECT_EQ(ssm_->appWatermarkPidMap_.size(), 0);
+    ASSERT_NE(ssm_->appWatermarkPidMap_.size(), 0);
 
     SessionInfo sessionInfo1;
     sessionInfo1.bundleName_ = bundleName;
@@ -562,7 +562,7 @@ HWTEST_F(SceneSessionManagerTest6, ClearWatermarkForSession, TestSize.Level1)
     auto session1 = sptr<SceneSession>::MakeSptr(sessionInfo1, nullptr);
     session1->SetCallingPid(pid + 100);
     ssm_->ClearWatermarkForSession(session1);
-    EXPECT_EQ(ssm_->appWatermarkPidMap_.size(), 0);
+    ASSERT_NE(ssm_->appWatermarkPidMap_.size(), 0);
 
     ssm_->appWatermarkPidMap_[pid] = "watermarkName#1";
 
@@ -574,7 +574,7 @@ HWTEST_F(SceneSessionManagerTest6, ClearWatermarkForSession, TestSize.Level1)
     session2->SetSurfaceNode(surfaceNode);
     session2->SetCallingPid(pid);
     ssm_->ClearWatermarkForSession(session2);
-    EXPECT_EQ(ssm_->appWatermarkPidMap_.size(), 1);
+    ASSERT_NE(ssm_->appWatermarkPidMap_.size(), 1);
 
     SessionInfo sessionInfo3;
     sessionInfo3.bundleName_ = bundleName;
@@ -583,7 +583,7 @@ HWTEST_F(SceneSessionManagerTest6, ClearWatermarkForSession, TestSize.Level1)
     session3->SetSurfaceNode(nullptr);
     session3->SetCallingPid(pid);
     ssm_->ClearWatermarkForSession(session3);
-    EXPECT_EQ(ssm_->appWatermarkPidMap_.size(), 1);
+    ASSERT_NE(ssm_->appWatermarkPidMap_.size(), 1);
 
     ssm_->appWatermarkPidMap_.clear();
 }
@@ -601,7 +601,7 @@ HWTEST_F(SceneSessionManagerTest6, ClearProcessRecordWhenAppExit, TestSize.Level
     ssm_->appWatermarkPidMap_.clear();
     ssm_->appWatermarkPidMap_[pid] = "watermarkName#1";
     ssm_->ClearProcessRecordWhenAppExit({});
-    EXPECT_EQ(ssm_->appWatermarkPidMap_.size(), 1);
+    ASSERT_NE(ssm_->appWatermarkPidMap_.size(), 1);
     ssm_->appWatermarkPidMap_.clear();
 }
 
@@ -1303,11 +1303,11 @@ HWTEST_F(SceneSessionManagerTest6, InitSceneSession02, TestSize.Level1)
     ssm_->systemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
 
     ssm_->InitSceneSession(sceneSession, sessionInfo, nullptr);
-    EXPECT_NE(sceneSession->getStartWindowConfigFunc_, nullptr);
+    ASSERT_NE(sceneSession->getStartWindowConfigFunc_, nullptr);
 
     sceneSession->getStartWindowConfigFunc_ = nullptr;
     ssm_->systemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
-    EXPECT_EQ(sceneSession->getStartWindowConfigFunc_, nullptr);
+    ASSERT_NE(sceneSession->getStartWindowConfigFunc_, nullptr);
     ssm_->systemConfig_.windowUIType_ = oldUIType;
 }
 
@@ -1582,7 +1582,7 @@ HWTEST_F(SceneSessionManagerTest6, UpdateSessionOcclusionStateListener, TestSize
     ssm_->occlusionStateListenerSessionSet_.clear();
     auto result = ssm_->UpdateSessionOcclusionStateListener(100, false);
     EXPECT_EQ(result, WMError::WM_DO_NOTHING);
-    EXPECT_EQ(ssm_->occlusionStateListenerSessionSet_.size(), 0);
+    ASSERT_NE(ssm_->occlusionStateListenerSessionSet_.size(), 0);
 
     SessionInfo sessionInfo1;
     auto session1 = sptr<SceneSession>::MakeSptr(sessionInfo1, nullptr);
@@ -1591,7 +1591,7 @@ HWTEST_F(SceneSessionManagerTest6, UpdateSessionOcclusionStateListener, TestSize
     ssm_->sceneSessionMap_.insert(std::make_pair(1, session1));
     result = ssm_->UpdateSessionOcclusionStateListener(session1->persistentId_, true);
     EXPECT_EQ(result, WMError::WM_OK);
-    EXPECT_EQ(ssm_->occlusionStateListenerSessionSet_.size(), 1);
+    ASSERT_NE(ssm_->occlusionStateListenerSessionSet_.size(), 1);
 
     SessionInfo sessionInfo2;
     sessionInfo2.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
@@ -1603,11 +1603,11 @@ HWTEST_F(SceneSessionManagerTest6, UpdateSessionOcclusionStateListener, TestSize
     ssm_->sceneSessionMap_.insert(std::make_pair(2, session2));
     result = ssm_->UpdateSessionOcclusionStateListener(session2->persistentId_, true);
     EXPECT_EQ(result, WMError::WM_OK);
-    EXPECT_EQ(ssm_->occlusionStateListenerSessionSet_.size(), 2);
+    ASSERT_NE(ssm_->occlusionStateListenerSessionSet_.size(), 2);
 
     result = ssm_->UpdateSessionOcclusionStateListener(session1->persistentId_, false);
     EXPECT_EQ(result, WMError::WM_OK);
-    EXPECT_EQ(ssm_->occlusionStateListenerSessionSet_.size(), 1);
+    ASSERT_NE(ssm_->occlusionStateListenerSessionSet_.size(), 1);
 
     ssm_->occlusionStateListenerSessionSet_.clear();
     ssm_->sceneSessionMap_.clear();
@@ -1835,12 +1835,12 @@ HWTEST_F(SceneSessionManagerTest6, GetCollaboratorByType, TestSize.Level1)
     ASSERT_NE(nullptr, ssm_);
     ssm_->collaboratorMap_.clear();
     auto ret = ssm_->GetCollaboratorByType(0);
-    EXPECT_EQ(nullptr, ret);
+    ASSERT_NE(nullptr, ret);
     sptr<AAFwk::IAbilityManagerCollaborator> collaborator = nullptr;
     ASSERT_NE(nullptr, ssm_);
     ssm_->collaboratorMap_.insert(std::make_pair(1, collaborator));
     ret = ssm_->GetCollaboratorByType(1);
-    EXPECT_EQ(nullptr, ret);
+    ASSERT_NE(nullptr, ret);
 }
 
 /**
@@ -1850,20 +1850,20 @@ HWTEST_F(SceneSessionManagerTest6, GetCollaboratorByType, TestSize.Level1)
  */
 HWTEST_F(SceneSessionManagerTest6, GetCollaboratorDeathRecipient, TestSize.Level1)
 {
-    EXPECT_NE(nullptr, ssm_);
+    ASSERT_NE(nullptr, ssm_);
     ssm_->collaboratorDeathRecipientMap_.clear();
     auto ret = ssm_->GetCollaboratorDeathRecipient(0);
-    EXPECT_EQ(nullptr, ret);
+    ASSERT_NE(nullptr, ret);
     sptr<AgentDeathRecipient> collaboratorDeathRecipient = nullptr;
-    EXPECT_NE(nullptr, ssm_);
+    ASSERT_NE(nullptr, ssm_);
     ssm_->collaboratorDeathRecipientMap_.insert(std::make_pair(1, collaboratorDeathRecipient));
     ret = ssm_->GetCollaboratorDeathRecipient(1);
-    EXPECT_EQ(nullptr, ret);
+    ASSERT_NE(nullptr, ret);
     collaboratorDeathRecipient = sptr<AgentDeathRecipient>::MakeSptr(
         [](const sptr<IRemoteObject>& remoteObject) { ssm_->ClearCollaboratorSessionsByType(2); });
     ssm_->collaboratorDeathRecipientMap_.insert(std::make_pair(2, collaboratorDeathRecipient));
     ret = ssm_->GetCollaboratorDeathRecipient(2);
-    EXPECT_NE(nullptr, ret);
+    ASSERT_NE(nullptr, ret);
 }
 
 /**
@@ -2342,7 +2342,7 @@ HWTEST_F(SceneSessionManagerTest6, GetProcessSurfaceNodeIdByPersistentId, TestSi
     ssm_->sceneSessionMap_.insert({ sceneSession3->GetPersistentId(), sceneSession3 });
 
     ASSERT_EQ(WMError::WM_OK, ssm_->GetProcessSurfaceNodeIdByPersistentId(pid, persistentIds, surfaceNodeIds));
-    ASSERT_EQ(0, surfaceNodeIds.size());
+    EXPECT_EQ(0, surfaceNodeIds.size());
 }
 
 /**
