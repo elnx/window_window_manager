@@ -34,7 +34,7 @@ public:
     virtual ~ClientAgentContainer() = default;
 
     bool RegisterAgent(const sptr<T1>& agent, T2 type);
-    bool RegisterAttributeAgent(uintptr_t key, const sptr<T1>& agent, std::vector<T2>& attributes);
+    bool RegisterAttributeAgent(uintptr_t key, const sptr<T1>& agent, const std::vector<T2>& attributes);
     bool UnregisterAgent(const sptr<T1>& agent, T2 type);
     bool UnRegisterAllAttributeAgent(uintptr_t key, const sptr<T1>& agent);
     bool UnRegisterAttribute(uintptr_t key, const sptr<T1>& agent, const std::vector<T2>& attributesOff);

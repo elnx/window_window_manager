@@ -66,7 +66,6 @@
 #include "connection/screen_snapshot_picker_connection.h"
 #include "connection/screen_cast_connection.h"
 #include "publish/screen_session_publish.h"
-#include "param_update/param_update_helper.h"
 #include "dms_xcollie.h"
 #include "screen_scene_config.h"
 #include "screen_sensor_plugin.h"
@@ -6997,7 +6996,7 @@ DMError ScreenSessionManager::AddVirtualScreenWhiteList(ScreenId screenId, const
     }
     sptr<ScreenSession> screenSession = GetScreenSession(screenId);
     if (screenSession == nullptr) {
-		TLOGE(WmsLogTag::DMS, "screensession is nullptr");
+        TLOGE(WmsLogTag::DMS, "screensession is nullptr");
         return DMError::DM_ERROR_INVALID_PARAM;
     }
     if (screenSession->GetScreenCombination() != ScreenCombination::SCREEN_MIRROR) {
@@ -7023,7 +7022,7 @@ DMError ScreenSessionManager::RemoveVirtualScreenWhiteList(ScreenId screenId, co
     }
     sptr<ScreenSession> screenSession = GetScreenSession(screenId);
     if (screenSession == nullptr) {
-		TLOGE(WmsLogTag::DMS, "screensession is nullptr");
+        TLOGE(WmsLogTag::DMS, "screensession is nullptr");
         return DMError::DM_ERROR_INVALID_PARAM;
     }
     if (screenSession->GetScreenCombination() != ScreenCombination::SCREEN_MIRROR) {
@@ -9990,7 +9989,7 @@ SuperFoldStatus ScreenSessionManager::GetSuperFoldStatus()
 float ScreenSessionManager::GetSuperRotation()
 {
     if (!SessionPermission::IsSystemCalling() && !SessionPermission::IsStartByHdcd()) {
-		std::string clientName = SysCapUtil::GetClientName();
+        std::string clientName = SysCapUtil::GetClientName();
         TLOGNFE(WmsLogTag::DMS, "Permission denied! calling: %{public}s, pid: %{public}d",
             clientName.c_str(), IPCSkeleton::GetCallingPid());
         return -1.f;
@@ -11975,7 +11974,7 @@ void ScreenSessionManager::NotifyUnfreezedAttributeAgents(const int32_t& pid, co
             continue;
         }
         agent->OnDisplayAttributeChange(displayInfo, attributes);
-		pidAgentTypeMap_[pid].erase(DisplayManagerAgentType::DISPLAY_ATTRIBUTE_CHANGED_LISTENER);
+        pidAgentTypeMap_[pid].erase(DisplayManagerAgentType::DISPLAY_ATTRIBUTE_CHANGED_LISTENER);
         std::lock_guard<std::mutex> lock(lastDisplayInfoMapMutex_);
         lastDisplayInfoMap_[displayId] = displayInfo;
     }
@@ -13909,7 +13908,7 @@ bool ScreenSessionManager::SetRSScreenPowerStatusExt(ScreenId screenId, ScreenPo
             rsScreenId = screenId;
        }
     }
-	DoSetScreenPowerStatus(rsScreenId, status);
+    DoSetScreenPowerStatus(rsScreenId, status);
     if (status == ScreenPowerStatus::POWER_STATUS_ON) {
 #ifdef POWERMGR_DISPLAY_MANAGER_ENABLE
         int32_t ret = DisplayPowerMgr::DisplayPowerMgrClient::GetInstance().NotifyBrightnessManagerScreenPowerStatus(
