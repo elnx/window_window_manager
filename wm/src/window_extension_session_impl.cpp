@@ -156,7 +156,7 @@ WMError WindowExtensionSessionImpl::Create(const std::shared_ptr<AbilityRuntime:
     TLOGI(WmsLogTag::WMS_LIFE, "Created name:%{public}s %{public}d success.",
         property_->GetWindowName().c_str(), GetPersistentId());
     AddSetUIContentTimeoutCheck();
-    RecordWindowLifecycleChange("Create");
+    RecordWindowLifecycleChange("create");
     return WMError::WM_OK;
 }
 
@@ -345,7 +345,7 @@ WMError WindowExtensionSessionImpl::Destroy(bool needNotifyServer, bool needClea
     RemoveExtensionWindowStageFromSCB(property_->IsConstrainedModal());
     dataHandler_->SetRemoteProxyObject(nullptr);
     TLOGI(WmsLogTag::WMS_LIFE, "Destroyed success, id: %{public}d.", GetPersistentId());
-    RecordWindowLifecycleChange("Destroy");
+    RecordWindowLifecycleChange("destroy");
     return WMError::WM_OK;
 }
 
@@ -1375,7 +1375,7 @@ WMError WindowExtensionSessionImpl::Show(uint32_t reason, bool withAnimation, bo
     UpdateSystemViewportConfig();
     WMError ret = WindowSessionImpl::Show(reason, withAnimation, withFocus, waitAttach);
     if (ret == WMError::WM_OK) {
-        RecordWindowLifecycleChange("Show");
+        RecordWindowLifecycleChange("show");
     }
     return ret;
 }
@@ -1411,7 +1411,7 @@ WMError WindowExtensionSessionImpl::Hide(uint32_t reason, bool withAnimation, bo
         state_ = WindowState::STATE_HIDDEN;
         requestState_ = WindowState::STATE_HIDDEN;
         NotifyAfterBackground();
-        RecordWindowLifecycleChange("Hide");
+        RecordWindowLifecycleChange("hide");
     } else {
         TLOGD(WmsLogTag::WMS_LIFE, "window extension session Hide to Background error");
     }
