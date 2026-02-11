@@ -2414,11 +2414,11 @@ public:
     }
 
     /**
- 	      * @brief destroy window ui content
- 	      *
- 	      * @return void
- 	      */
- 	     virtual void ReleaseUIContent() {}
+     * @brief destroy window ui content
+     *
+     * @return void
+     */
+    virtual void ReleaseUIContent() {}
 
     /**
      * @brief Get ui content info.
