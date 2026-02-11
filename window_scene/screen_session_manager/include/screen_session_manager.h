@@ -625,7 +625,7 @@ public:
         uint32_t staticWidth, uint32_t dynamicHeight);
     void GetStaticAndDynamicSession();
 
-    bool GetStoredPidFromUid(int32_t uid, int32_t& agentPid) const;
+    bool GetStoredPidFromUid(int32_t uid, int32_t& agentPid);
     bool isScreenShot_ = false;
     static bool GetScreenSessionMngSystemAbility();
     bool IsFreezed(const int32_t& agentPid, const DisplayManagerAgentType& agentType);
