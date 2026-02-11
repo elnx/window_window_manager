@@ -8071,6 +8071,28 @@ void WindowSessionImpl::NotifyWindowStatusChange(WindowMode mode)
     }
 }
 
+namespace {
+std::string WindowStatusToString(WindowStatus status)
+{
+    switch (status) {
+        case WindowStatus::WINDOW_STATUS_UNDEFINED:
+            return "UNDEFINED";
+        case WindowStatus::WINDOW_STATUS_FULLSCREEN:
+            return "FULLSCREEN";
+        case WindowStatus::WINDOW_STATUS_MAXIMIZE:
+            return "MAXIMIZE";
+        case WindowStatus::WINDOW_STATUS_MINIMIZE:
+            return "MINIMIZE";
+        case WindowStatus::WINDOW_STATUS_FLOATING:
+            return "FLOATING";
+        case WindowStatus::WINDOW_STATUS_SPLITSCREEN:
+            return "SPLITSCREEN";
+        default:
+            return "UNKNOWN";
+    }
+}
+}
+
 /** @note @window.layout */
 void WindowSessionImpl::NotifyWindowStatusDidChange(WindowMode mode)
 {
@@ -8098,7 +8120,7 @@ void WindowSessionImpl::NotifyWindowStatusDidChange(WindowMode mode)
         }
     }
     std::ostringstream oss;
-    oss << "mode:" << static_cast<uint32_t>(windowStatus);
+    oss << "status:" << WindowStatusToString(windowStatus);
     RecordWindowLifecycleChange(oss.str());
 }
 
