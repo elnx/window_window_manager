@@ -591,8 +591,11 @@ void MoveDragController::ModifyWindowCoordinates(const std::shared_ptr<MMI::Poin
 void MoveDragController::ProcessWindowDragHotAreaFunc(uint32_t lastWindowDragHotAreaType,
     DisplayId lastHotAreaDisplayId, SizeChangeReason reason)
 {
-    bool isSendHotAreaMessage = lastWindowDragHotAreaType != windowDragHotAreaType_
-        || lastHotAreaDisplayId != hotAreaDisplayId_;
+    bool isSendHotAreaMessage = lastWindowDragHotAreaType != windowDragHotAreaType_ ||
+        lastHotAreaDisplayId != hotAreaDisplayId_;
+    TLOGI(WmsLogTag::WMS_LAYOUT, "start, isSendHotAreaMessage:%{public}u, reason:%{public}d, [%{public}d, %{public}d,"
+        "%{public}lu, %{public}lu]", isSendHotAreaMessage, reason, lastWindowDragHotAreaType, windowDragHotAreaType_,
+        lastHotAreaDisplayId, hotAreaDisplayId_);
     if (isSendHotAreaMessage) {
         TLOGI(WmsLogTag::WMS_LAYOUT, "start, isSendHotAreaMessage:%{public}u, reason:%{public}d",
             isSendHotAreaMessage, reason);
