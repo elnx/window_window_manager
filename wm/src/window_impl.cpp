@@ -1367,6 +1367,9 @@ void WindowImpl::GetConfigurationFromAbilityInfo()
     sizeLimits.minHeight_ = abilityInfo->minWindowHeight;
     sizeLimits.maxRatio_ = static_cast<float>(abilityInfo->maxWindowRatio);
     sizeLimits.minRatio_ = static_cast<float>(abilityInfo->minWindowRatio);
+    TLOGE(WmsLogTag::WMS_LAYOUT, "winId: %{public}u, WindowLimits: max[%{public}u, %{public}u] min[%{public}u, "
+        "%{public}u]ratio [%{public}f, %{public}f]", GetWindowId(), sizeLimits.maxWidth_, sizeLimits.maxHeight_,
+        sizeLimits.minWidth_, sizeLimits.minHeight_, sizeLimits.maxRatio_, sizeLimits.minRatio_);
     property_->SetSizeLimits(sizeLimits);
 
     // get orientation configuration
