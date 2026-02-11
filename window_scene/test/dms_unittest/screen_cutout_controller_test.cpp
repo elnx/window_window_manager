@@ -418,10 +418,10 @@ HWTEST_F(ScreenCutoutControllerTest, HookCutOutInfo001, TestSize.Level1)
     ssm_.displayHookMap_[uid] = dmHookInfo;
     controller->HookCutOutInfo(hookWidth, hookHeight, boundaryRects, displayInfo);
     EXPECT_EQ(boundaryRects, boundaryRects);
-    displayInfo->SetContainerScaleX(0);
-    displayInfo->SetContainerScaleY(0);
-    displayInfo->SetContainerLeft(0);
-    displayInfo->SetContainerTop(0);
+    displayInfo->SetActualPosX(0);
+    displayInfo->SetActualPosY(0);
+    displayInfo->SetActualWidth(0);
+    displayInfo->SetActualHeight(0);
     controller->HookCutOutInfo(hookWidth, hookHeight, boundaryRects, displayInfo);
     EXPECT_EQ(boundaryRects, boundaryRects);
 }
@@ -448,10 +448,10 @@ HWTEST_F(ScreenCutoutControllerTest, HookCutOutInfo002, TestSize.Level1)
     DMHookInfo dmHookInfo = CreateDefaultHookInfo();
     ssm_.displayHookMap_[uid] = dmHookInfo;
     EXPECT_EQ(boundaryRects, boundaryRects);
-    displayInfo->SetContainerScaleX(0.5f);
-    displayInfo->SetContainerScaleY(0.5f);
-    displayInfo->SetContainerLeft(0);
-    displayInfo->SetContainerTop(0);
+    displayInfo->SetActualPosX(0.5f);
+    displayInfo->SetActualPosY(0.5f);
+    displayInfo->SetActualWidth(100);
+    displayInfo->SetActualHeight(100);
     controller->HookCutOutInfo(hookWidth, hookHeight, boundaryRects, displayInfo);
     EXPECT_EQ(boundaryRects[0], emptyRect2);
     DMRect emptyRect3 = {200, 200, 1, 1};
@@ -481,22 +481,22 @@ HWTEST_F(ScreenCutoutControllerTest, HookCutOutInfo002, TestSize.Level1)
     uint32_t uid = getuid();
     DMHookInfo dmHookInfo = CreateDefaultHookInfo();
     ssm_.displayHookMap_[uid] = dmHookInfo;
-    displayInfo->SetContainerScaleX(0.5f);
-    displayInfo->SetContainerScaleY(0.5f);
-    displayInfo->SetContainerLeft(1000);
-    displayInfo->SetContainerTop(0);
+    displayInfo->SetActualPosX(0.5f);
+    displayInfo->SetActualPosY(0.5f);
+    displayInfo->SetActualWidth(1000);
+    displayInfo->SetActualHeight(0);
     std::vector<DMRect> boundaryRects1 = {emptyRect1};
     controller->HookCutOutInfo(hookWidth, hookHeight, boundaryRects1, displayInfo);
     std::vector<DMRect> testboundaryRects1;
     EXPECT_EQ(testboundaryRects1, testboundaryRects1);
-    displayInfo->SetContainerLeft(0);
-    displayInfo->SetContainerTop(1000)
+    displayInfo->SetActualPosX(0);
+    displayInfo->SetActualPosY(1000)
     boundaryRects1 = {emptyRect1};
     controller->HookCutOutInfo(hookWidth, hookHeight, boundaryRects1, displayInfo);
     EXPECT_EQ(boundaryRects1, testboundaryRects1);
     emptyRect1 = {1000, 1000, 1, 1};
-    displayInfo->SetContainerLeft(0);
-    displayInfo->SetContainerTop(0);
+    displayInfo->SetActualPosX(0);
+    displayInfo->SetActualPosY(0);
     boundaryRects1 = {emptyRect1};
     controller->HookCutOutInfo(hookWidth, hookHeight, boundaryRects1, displayInfo);
     EXPECT_EQ(boundaryRects1, testboundaryRects1);

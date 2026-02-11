@@ -228,38 +228,6 @@ struct RealTimeSwitchInfo {
 };
 
 /**
- * @struct HookInfo.
- *
- * @brief hook diaplayinfo deepending on the window size.
- */
-struct HookInfo {
-    uint32_t width_;
-    uint32_t height_;
-    float_t density_;
-    uint32_t rotation_;
-    bool enableHookRotation_;
-    uint32_t displayOrientation_;
-    bool enableHookDisplayOrientation_;
-    float_t containerScaleX_;
-    float_t containerScaleY_;
-    uint32_t containerLeft_;
-    uint32_t containerTop_;
-
-    std::string ToString() const
-    {
-        std::ostringstream oss;
-        oss << "width: " << width_ << ", height: " << height_ << ", density: " << density_
-            << ", rotation: " << rotation_
-            << ", enableHookRotation: " << (enableHookRotation_ ? "true" : "false")
-            << ", orientation: " << displayOrientation_
-            << ", enableHookDisplayOrientation: " << (enableHookDisplayOrientation_ ? "true" : "false")
-            << ", containerScaleX: " << containerScaleX_ << ", containerScaleY: " << containerScaleY_
-            << ", containerLeft: " << containerLeft_ << ", containerTop :" << containerTop_;
-        return oss.str();
-    }
-};
-
-/**
  * @brief Enumerates mode of window.
  */
 enum class WindowMode : uint32_t {
@@ -1287,6 +1255,38 @@ struct Rect {
 };
 
 inline constexpr Rect Rect::EMPTY_RECT { 0, 0, 0, 0 };
+
+/**
+ * @struct HookInfo.
+ *
+ * @brief hook diaplayinfo deepending on the window size.
+ */
+struct HookInfo {
+    uint32_t width_;
+    uint32_t height_;
+    float_t density_;
+    uint32_t rotation_;
+    bool enableHookRotation_;
+    uint32_t displayOrientation_;
+    bool enableHookDisplayOrientation_;
+    float_t containerScaleX_;
+    float_t containerScaleY_;
+    uint32_t containerLeft_;
+    uint32_t containerTop_;
+
+    std::string ToString() const
+    {
+        std::ostringstream oss;
+        oss << "width: " << width_ << ", height: " << height_ << ", density: " << density_
+            << ", rotation: " << rotation_
+            << ", enableHookRotation: " << (enableHookRotation_ ? "true" : "false")
+            << ", orientation: " << displayOrientation_
+            << ", enableHookDisplayOrientation: " << (enableHookDisplayOrientation_ ? "true" : "false")
+            << ", containerScaleX: " << containerScaleX_ << ", containerScaleY: " << containerScaleY_
+            << ", containerLeft: " << containerLeft_ << ", containerTop :" << containerTop_;
+        return oss.str();
+    }
+};
 
 /**
  * @brief UIExtension usage

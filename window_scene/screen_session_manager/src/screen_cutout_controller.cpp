@@ -47,9 +47,9 @@ sptr<CutoutInfo> ScreenCutoutController::GetScreenCutoutInfo(DisplayId displayId
     uint32_t height, Rotation rotation, sptr<DisplayInfo> displayInfo) const
 {
     if (displayInfo == nullptr) {
-        sptr<DisplayInfo> displayInfo = ScreenSessionManager::GetInstance().GetDisplayInfoById(displayId);
+        displayInfo = ScreenSessionManager::GetInstance().GetDisplayInfoById(displayId);
     }
-    if (!dislayInfo) {
+    if (displayInfo == nullptr) {
         TLOGE(WmsLogTag::dms, "displayinfo invaild");
     }
     std::vector<DMRect> boundaryRects;
@@ -95,13 +95,17 @@ void ScreenCutoutController::HookCutoutInfo(uint32_t& hookWidth, uint32_t& hookH
         TLOGD(WmsLogTag::DMS, "no need hook");
         return;
     }
-    float scalex = displayInfo->GetContainerScaleX();
-    float scaley = displayInfo->GetContainerScaleY();
-    uint32_t hookLeft = displayInfo->GetContainerLeft();
-    uint32_t hookTop = displayInfo->GetContainerTop();
-    if (std::fabs(scalex - 0) <= FLT_EPSILON || std::fabs(scaley - 0) <= FLT_EPSILON) {
-        TLOGW(WmsLogTag::DMS, "is zero");
+    if (hookWidth == 0 || hookHeight == 0) {
+        TLOGW(WmsLogTag::DMS, "hook is zero");
         return;
+    }
+    float scalex = static_cast<float>(displayInfo->GetActualWidth()) / hookWidth;
+    float scaley = static_cast<float>(displayInfo->GetActualHeight()) / hookHeight;
+    uint32_t hookLeft = displayInfo->GetActualPosX();
+    uint32_t hookTop = displayInfo->GetActualPosY();
+    if (std::fabs(scalex - 0) < FLT_EPSILON || std::fabs(scaleY - 0) < FLT_EPSILON) {
+        TLOGW(WmsLogTag::DMS, "scale is zero");
+        return; 
     }
     std::vector<DMRect> newBoundaryRects;
     for (const DMRect& rect : boundaryRects) {
@@ -121,9 +125,10 @@ void ScreenCutoutController::HookCutoutInfo(uint32_t& hookWidth, uint32_t& hookH
             )
         }
         TLOGI(WmsLogTag::DMS, " hook boundary:[hBx: %{public}f, hBY: %{public}f, hBW: %{public}f, hBH: %{public}f],"
-            "hook display:[hL: %{public}f, hT: %{public}f, hW: %{public}f, hH: %{public}f]",
+            "hook display:[hL: %{public}f, hT: %{public}f, hW: %{public}f, hH: %{public}f],"
+            "sx: %{public}f, sy: %{public}f",
             hookBoundaryPosX, hookBoundaryPosY, hookBoundaryWidth, hookBoundaryHeight,
-            hookLeft, hookTop, hookWidth, hookHeight);
+            hookLeft, hookTop, hookWidth, hookHeight, scalex, scaley);
     }
     boundaryRects = newBoundaryRects;
 }

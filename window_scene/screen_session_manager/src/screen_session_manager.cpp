@@ -2366,6 +2366,7 @@ bool ScreenSessionManager::IsHook(int32_t uid)
     {
         std::shared_lock<std::shared_mutex> lock(hookInfoMutex_);
         if (displayHookMap_.find(uid) != displayHookMap_.end()) {
+            TLOGNFI(WmsLogTag::DMS, "is true");
             return true;
         }
     }
@@ -2389,14 +2390,13 @@ sptr<DisplayInfo> ScreenSessionManager::HookDisplayInfoByUid(sptr<DisplayInfo> d
         oss << "hW: " << info.width_ << ", hH: " << info.height_ << ", hD: " << info.density_
             << ", hR: " << info.rotation_ << ", hER: " << info.enableHookRotation_
             << " hO: " << info.displayOrientation_ << ", hEO: " << info.enableHookDisplayOrientation_
-            << " , hSX: " << info.containerScaleX_ << ", hSY: " << info.containerScaleY_
-            << " , hLeft: " << info.containerLeft_ << ", hTop: " << info.containerTop_
+            << " , hAX: " << info.actualRect_.posX_ << ", hAY: " << info.actualRect_.posY_
+            << " , hAW: " << info.actualRect_.width_ << ", hAH: " << info.actualRect_.height_
             << ", dW: " << displayInfo->GetHeight() << ", dH: " << displayInfo->GetHeight()
             << ", dR: " << static_cast<uint32_t>(displayInfo->GetRotation())
             << ", dO: " << static_cast<uint32_t>(displayInfo->GetDisplayOrientation());
         std::regex pattern("%");
         TLOGNFI(WmsLogTag::DMS, "%{public}s", std::regex_replace(oss.str(), pattern, "%%").c_str());
-
         displayInfo->SetWidth(info.width_);
         displayInfo->SetHeight(info.height_);
         displayInfo->SetVirtualPixelRatio(info.density_);
@@ -2417,10 +2417,10 @@ sptr<DisplayInfo> ScreenSessionManager::HookDisplayInfoByUid(sptr<DisplayInfo> d
             info.displayOrientation_ < static_cast<uint32_t>(DisplayOrientation::UNKNOWN)) {
             displayInfo->SetDisplayOrientation(static_cast<DisplayOrientation>(info.displayOrientation_));
         }
-        displayInfo->SetContainerScaleX(info.containerScaleX_);
-        displayInfo->SetContainerScaleY(info.containerScaleY_);
-        displayInfo->SetContainerLeft(info.containerLeft_);
-        displayInfo->SetContainerTop(info.containerTop_);
+        displayInfo->SetActualPosX(info.actualRect_.posX_);
+        displayInfo->SetActualPosY(info.actualRect_.posY_);
+        displayInfo->SetActualWidth(info.actualRect_.width_);
+        displayInfo->SetActualHeight(info.actualRect_.height_);
     }
     return displayInfo;
 }
@@ -3302,6 +3302,14 @@ void ScreenSessionManager::UpdateDisplayHookInfo(int32_t uid, bool enable, const
         if (enable) {
             if (uid != 0) {
                 displayHookMap_[uid] = hookInfo;
+                std::ostringstream oss;
+                oss << "hW: " << info.width_ << ", hH: " << info.height_ << ", hD: " << info.density_
+                    << ", hR: " << info.rotation_ << ", hER: " << info.enableHookRotation_
+                    << " hO: " << info.displayOrientation_ << ", hEO: " << info.enableHookDisplayOrientation_
+                    << " , hAX: " << info.actualRect_.posX_ << ", hAY: " << info.actualRect_.posY_
+                    << " , hAW: " << info.actualRect_.width_ << ", hAH: " << info.actualRect_.height_
+                std::regex pattern("%");
+                TLOGD(WmsLogTag::DMS, "%{public}s", std::regex_replace(oss.str(), pattern, "%%").c_str());
             }
         } else {
             displayHookMap_.erase(uid);
@@ -4782,7 +4790,7 @@ DMError ScreenSessionManager::GetRoundedCorner(DisplayId displayId, int& radius)
 
 void ScreenSessionManager::HookRadius(DisplayId displayId, int& radius)
 {
-    if (!FoldScreenStateInternel::IsSingleDisplaySuperFoldDevice() || IsHook()) {
+    if (!FoldScreenStateInternel::IsSingleDisplaySuperFoldDevice() || !IsHook()) {
         return;
     }
     sptr<DisplayInfo> displayInfo = GetDisplayInfoById(displayId);
@@ -4790,8 +4798,14 @@ void ScreenSessionManager::HookRadius(DisplayId displayId, int& radius)
         TLOGE(WmsLogTag::DMS, "displayInfo invaild");
         return;
     }
-    float scalex = displayInfo->GetContainerScaleX();
-    float scaley = displayInfo->GetContainerSCaleY();
+    uint32_t hookWidth = displayInfo->GetWidth();
+    uint32_t hookHeight = displayInfo->GetHeight();
+    if (hookWidth == 0 || hookHeight == 0) {
+        TLOGE(WmsLogTag::DMS, "is zero");
+        return;
+    }
+    float scalex = static_cast<float>(displayInfo->GetActualWidth()) / hookWidth;
+    float scaley = static_cast<float>(displayInfo->GetActualHeight()) / hookHeight;
     float scalexy = (scalex + scaley) / 2;
     radius = static_cast<int>(radius / scalexy);
     TLOGNFI(WmsLogTag::DMS, "radius: %{public}d", radius);

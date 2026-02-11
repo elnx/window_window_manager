@@ -62,25 +62,6 @@ constexpr int32_t DEFAULT_CUSTOM_LOGIC_DIRECTION = 0;
 constexpr uint32_t DISPLAY_A_WIDTH = 2472;
 constexpr float DEFAULT_SNAPSHOT_SCALE = 1.0f;
 
-/**
- * @struct HookInfo.
- *
- * @brief hook diaplayinfo deepending on the window size.
- */
-struct DMHookInfo {
-    uint32_t width_;
-    uint32_t height_;
-    float_t density_;
-    uint32_t rotation_;
-    bool enableHookRotation_;
-    uint32_t displayOrientation_;
-    bool enableHookDisplayOrientation_;
-    float_t containerScaleX_;
-    float_t containerScaleY_;
-    uint32_t containerLeft_;
-    uint32_t containerTop_;
-    bool isFullScreenInForceSplit_;
-};
 
 /**
  * @brief Power state change reason.
@@ -688,6 +669,26 @@ struct DMRect {
     {
         return {0, 0, 0, 0};
     }
+};
+
+/**
+ * @struct HookInfo.
+ *
+ * @brief hook diaplayinfo deepending on the window size.
+ */
+struct DMHookInfo {
+    uint32_t width_;
+    uint32_t height_;
+    float_t density_;
+    uint32_t rotation_;
+    bool enableHookRotation_;
+    uint32_t displayOrientation_;
+    bool enableHookDisplayOrientation_;
+    float_t containerScaleX_;
+    float_t containerScaleY_;
+    uint32_t containerLeft_;
+    uint32_t containerTop_;
+    bool isFullScreenInForceSplit_;
 };
 
 struct CaptureOption {
