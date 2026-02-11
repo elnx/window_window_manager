@@ -143,6 +143,8 @@ if (!ispreview) {
       ":previewer_window",
       "${graphic_base_path}/graphic_2d/rosen/modules/platform:eventhandler",
       "${graphic_base_path}/graphic_2d/rosen/modules/platform:utils",
+      "{window_base_path}/utils:libwmutil",
+      "{window_base_path}/utils:libwmutil_base",
     ]
 
     external_deps = [
