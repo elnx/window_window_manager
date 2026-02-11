@@ -2420,7 +2420,7 @@ void WindowSceneSessionImpl::NotifySubWindowDestroy()
 void WindowSceneSessionImpl::CacheSessionInTempMap()
 {
     std::unique_lock<std::shared_mutex> lock(removingWindowSessionMutex_);
-    removingWindowSessionMap_.insert(std::make_pair(property_->GetWindowName(), 
+    removingWindowSessionMap_.insert(std::make_pair(property_->GetWindowName(),
         std::pair<uint64_t, sptr<Window>>(property_->GetPersistentId(), this)));
 }
 
