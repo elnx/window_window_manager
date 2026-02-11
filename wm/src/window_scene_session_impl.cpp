@@ -5613,6 +5613,22 @@ bool WindowSceneSessionImpl::IsViewKeepScreenOn() const
     return property_->IsViewKeepScreenOn();
 }
 
+bool WindowSceneSessionImpl::GetWindowKeepScreenOn() const
+{
+    if (!IsWindowValid()) {
+        return false;
+    }
+    
+    // 获取当前窗口的常亮状态
+    bool windowKeepScreenOn = property_->IsKeepScreenOn();
+    
+    // 检查是否有视图级别的常亮设置
+    bool viewKeepScreenOn = property_->IsViewKeepScreenOn();
+    
+    // 只要窗口级别或视图级别有一个设置为常亮，则整个屏幕保持常亮
+    return windowKeepScreenOn || viewKeepScreenOn;
+}
+
 WMError WindowSceneSessionImpl::SetWindowShadowEnabled(bool isEnabled)
 {
     if (property_->GetPcAppInpadCompatibleMode()) {

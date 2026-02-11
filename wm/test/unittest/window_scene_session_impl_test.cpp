@@ -2237,6 +2237,55 @@ HWTEST_F(WindowSceneSessionImplTest, SetViewKeepScreenOn02, TestSize.Level1)
 }
 
 /**
+ * @tc.name: GetWindowKeepScreenOn01
+ * @tc.desc: GetWindowKeepScreenOn 获取当前屏幕是否保持常亮
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest, GetWindowKeepScreenOn01, TestSize.Level1)
+{
+    window->property_->SetWindowName("GetWindowKeepScreenOn");
+    ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->SetKeepScreenOn(false));
+    ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->SetKeepScreenOn(true));
+    
+    // 测试GetWindowKeepScreenOn在窗口无效时返回false
+    ASSERT_FALSE(window->GetWindowKeepScreenOn());
+}
+
+/**
+ * @tc.name: GetWindowKeepScreenOn02
+ * @tc.desc: GetWindowKeepScreenOn 在有效窗口上测试
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest, GetWindowKeepScreenOn02, TestSize.Level1)
+{
+    window->property_->SetWindowName("GetWindowKeepScreenOn");
+    ASSERT_EQ(WMError::WM_OK, window->Create(nullptr));
+    
+    // 测试默认状态下GetWindowKeepScreenOn返回false
+    ASSERT_FALSE(window->GetWindowKeepScreenOn());
+    
+    // 设置窗口级别常亮
+    ASSERT_EQ(WMError::WM_OK, window->SetKeepScreenOn(true));
+    ASSERT_TRUE(window->GetWindowKeepScreenOn());
+    
+    // 关闭窗口级别常亮，设置视图级别常亮
+    ASSERT_EQ(WMError::WM_OK, window->SetKeepScreenOn(false));
+    ASSERT_FALSE(window->GetWindowKeepScreenOn());
+    
+    ASSERT_EQ(WMError::WM_OK, window->SetViewKeepScreenOn(true));
+    ASSERT_TRUE(window->GetWindowKeepScreenOn());
+    
+    // 同时设置窗口级别和视图级别常亮
+    ASSERT_EQ(WMError::WM_OK, window->SetKeepScreenOn(true));
+    ASSERT_TRUE(window->GetWindowKeepScreenOn());
+    
+    // 关闭所有常亮设置
+    ASSERT_EQ(WMError::WM_OK, window->SetKeepScreenOn(false));
+    ASSERT_EQ(WMError::WM_OK, window->SetViewKeepScreenOn(false));
+    ASSERT_FALSE(window->GetWindowKeepScreenOn());
+}
+
+/**
  * @tc.name: SetWindowShadowEnabled01
  * @tc.desc: Window is Invalid
  * @tc.type: FUNC

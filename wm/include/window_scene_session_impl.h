@@ -139,6 +139,7 @@ public:
     virtual bool IsTurnScreenOn() const override;
     virtual bool IsKeepScreenOn() const override;
     virtual bool IsViewKeepScreenOn() const override;
+    virtual bool GetWindowKeepScreenOn() const override;
     virtual bool GetWindowShadowEnabled() const override;
     virtual bool IsPrivacyMode() const override;
     virtual bool IsLayoutFullScreen() const override;

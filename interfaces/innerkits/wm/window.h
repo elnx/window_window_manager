@@ -1722,9 +1722,16 @@ public:
     /**
      * @brief Get the screen is always on or not.
      *
-     * @return True means screen is always on, false means the opposite.
+     * @return True means screen is always on, false means is not.
      */
     virtual bool IsKeepScreenOn() const { return false; }
+
+    /**
+     * @brief 获取当前屏幕是否保持常亮
+     * 
+     * @return true表示屏幕保持常亮，false表示屏幕不保持常亮
+     */
+    virtual bool GetWindowKeepScreenOn() const { return false; }
 
     /**
      * @brief Set the view screen always on or not.
@@ -1801,6 +1808,15 @@ public:
      * @return Brightness value of window.
      */
     virtual float GetBrightness() const { return 0.0f; }
+
+    /**
+     * @brief Set brightness value of sub window.
+     *
+     * @param windowId Target sub window id.
+     * @param brightness Brightness of sub window, value is between 0.0 ~ 1.0.
+     * @return WM_OK means set success, others means set failed.
+     */
+    virtual WMError SetSubWindowBrightness(uint32_t windowId, float brightness) { return WMError::WM_OK; }
 
     /**
      * @brief Change calling window id.

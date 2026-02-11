@@ -721,6 +721,19 @@ HWTEST_F(WindowTest, IsKeepScreenOn, TestSize.Level1)
 }
 
 /**
+ * @tc.name: GetWindowKeepScreenOn
+ * @tc.desc: GetWindowKeepScreenOn 获取当前屏幕是否保持常亮
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowTest, GetWindowKeepScreenOn, TestSize.Level1)
+{
+    sptr<Window> window = sptr<Window>::MakeSptr();
+    auto ret = window->GetWindowKeepScreenOn();
+    ASSERT_EQ(false, ret);
+    ASSERT_EQ(WMError::WM_OK, window->Destroy());
+}
+
+/**
  * @tc.name: SetTurnScreenOn
  * @tc.desc: get
  * @tc.type: FUNC

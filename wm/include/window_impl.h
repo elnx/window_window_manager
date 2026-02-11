@@ -184,6 +184,7 @@ public:
     virtual WMError SetWindowGravity(WindowGravity gravity, uint32_t percent) override;
     virtual WMError SetKeepScreenOn(bool keepScreenOn) override;
     virtual bool IsKeepScreenOn() const override;
+    virtual bool GetWindowKeepScreenOn() const override;
     virtual WMError SetTurnScreenOn(bool turnScreenOn) override;
     virtual bool IsTurnScreenOn() const override;
     virtual WMError SetBackgroundColor(const std::string& color) override;
@@ -191,6 +192,7 @@ public:
     virtual bool IsTransparent() const override;
     virtual WMError SetBrightness(float brightness) override;
     virtual float GetBrightness() const override;
+    virtual WMError SetSubWindowBrightness(uint32_t windowId, float brightness) override;
     virtual WMError ChangeCallingWindowId(uint32_t windowId) override;
     virtual WMError SetPrivacyMode(bool isPrivacyMode) override;
     virtual bool IsPrivacyMode() const override;

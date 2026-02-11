@@ -2151,6 +2151,22 @@ bool WindowImpl::IsKeepScreenOn() const
     return property_->IsKeepScreenOn();
 }
 
+bool WindowImpl::GetWindowKeepScreenOn() const
+{
+    if (!IsWindowValid()) {
+        return false;
+    }
+    
+    // 获取当前窗口的常亮状态
+    bool windowKeepScreenOn = property_->IsKeepScreenOn();
+    
+    // 检查是否有视图级别的常亮设置
+    bool viewKeepScreenOn = property_->IsViewKeepScreenOn();
+    
+    // 只要窗口级别或视图级别有一个设置为常亮，则整个屏幕保持常亮
+    return windowKeepScreenOn || viewKeepScreenOn;
+}
+
 WMError WindowImpl::SetTurnScreenOn(bool turnScreenOn)
 {
     if (!IsWindowValid()) {
@@ -2279,6 +2295,33 @@ WMError WindowImpl::SetBrightness(float brightness)
 float WindowImpl::GetBrightness() const
 {
     return property_->GetBrightness();
+}
+
+WMError WindowImpl::SetSubWindowBrightness(uint32_t windowId, float brightness)
+{
+    if (!IsWindowValid()) {
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    if ((brightness < MINIMUM_BRIGHTNESS &&
+         std::fabs(brightness - UNDEFINED_BRIGHTNESS) >= std::numeric_limits<float>::min()) ||
+         brightness > MAXIMUM_BRIGHTNESS) {
+        WLOGFE("invalid brightness value: %{public}f", brightness);
+        return WMError::WM_ERROR_INVALID_PARAM;
+    }
+    
+    // Find the target sub window by windowId
+    auto subWindows = GetSubWindow(GetWindowId());
+    for (auto& subWindow : subWindows) {
+        if (subWindow != nullptr && subWindow->GetWindowId() == windowId) {
+            auto subWindowImpl = std::static_pointer_cast<WindowImpl>(subWindow);
+            if (subWindowImpl != nullptr) {
+                return subWindowImpl->SetBrightness(brightness);
+            }
+        }
+    }
+    
+    WLOGFE("sub window not found with id: %{public}u", windowId);
+    return WMError::WM_ERROR_INVALID_WINDOW;
 }
 
 WMError WindowImpl::ChangeCallingWindowId(uint32_t windowId)
