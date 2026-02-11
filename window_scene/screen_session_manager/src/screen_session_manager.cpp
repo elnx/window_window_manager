@@ -66,7 +66,6 @@
 #include "connection/screen_snapshot_picker_connection.h"
 #include "connection/screen_cast_connection.h"
 #include "publish/screen_session_publish.h"
-#include "param_update/param_update_helper.h"
 #include "dms_xcollie.h"
 #include "screen_scene_config.h"
 #include "screen_sensor_plugin.h"

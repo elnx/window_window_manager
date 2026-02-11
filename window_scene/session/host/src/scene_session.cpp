@@ -6605,7 +6605,7 @@ void SceneSession::OnWaterfallButtonChange(bool isShow)
         if (session->pcFoldScreenController_ == nullptr) {
             return;
         }
-        session->pcFoldScreenController_->UpdateSupportEnterWaterfallMode(isShow);
+        session->pcFoldScreenController_->UpdateSupportEnterWaterfallMode();
     }, __func__);
 }
 
