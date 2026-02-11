@@ -8120,7 +8120,7 @@ void WindowSessionImpl::NotifyWindowStatusDidChange(WindowMode mode)
         }
     }
     std::ostringstream oss;
-    oss << "mode:" << WindowStatusToString(windowStatus);
+    oss << "status: " << WindowStatusToString(windowStatus);
     RecordWindowLifecycleChange(oss.str());
 }
 
@@ -9265,9 +9265,9 @@ void WindowSessionImpl::RecordWindowLifecycleChange(const std::string& windowEve
 {
     std::ostringstream oss;
     oss << "window " << windowEvent
-        << ", name:" << GetWindowName()
-        << ", id:" << GetWindowId()
-        << ", displayId:" << GetDisplayId();
+        << ", name: " << GetWindowName()
+        << ", id: " << GetWindowId()
+        << ", displayId: " << GetDisplayId();
     // WritePageSwitchStr return values, 1: Success, -1: Failure
     constexpr int WRITE_PAGE_SWITCH_SUCCESS = 1;
     int ret = WritePageSwitchStr(oss.str());
