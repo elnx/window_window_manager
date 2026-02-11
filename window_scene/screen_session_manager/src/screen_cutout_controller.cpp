@@ -89,7 +89,7 @@ void ScreenCutoutController::RecoverDisplayInfo(uint32_t& dwidth, uint32_t& dhei
 }
 
 void ScreenCutoutController::HookCutoutInfo(uint32_t& hookWidth, uint32_t& hookHeight,
-    std::vector<DMRect>& boundaryRects,sptr<DisplayInfo> displayInfo) const
+    std::vector<DMRect>& boundaryRects, sptr<DisplayInfo> displayInfo) const
 {
     if (!FoldScreenStateInternel::IsSingleDisplaySuperFoldDevice() || ScreenSessionManager::GetInstance().IsHook()) {
         TLOGD(WmsLogTag::DMS, "no need hook");
