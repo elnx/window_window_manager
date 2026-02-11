@@ -1421,12 +1421,17 @@ void WindowSceneSessionImpl::GetConfigurationFromAbilityInfo()
     if (abilityInfo != nullptr) {
         WindowSizeLimits windowSizeLimits = property_->GetWindowSizeLimits();
         GetWindowSizeLimits(abilityInfo, windowSizeLimits);
+        TLOGI(WmsLogTag::WMS_LAYOUT, "GetWindowSizeLimits: maxWindowWidth=%{public}u, maxWindowHeight=%{public}u, "
+                "minWindowWidth=%{public}u, minWindowHeight=%{public}u",
+                windowSizeLimits.maxWindowWidth, windowSizeLimits.maxWindowHeight,
+                windowSizeLimits.minWindowWidth, windowSizeLimits.minWindowHeight);
         property_->SetConfigWindowLimitsVP({
             windowSizeLimits.maxWindowWidth, windowSizeLimits.maxWindowHeight,
             windowSizeLimits.minWindowWidth, windowSizeLimits.minWindowHeight,
             static_cast<float>(abilityInfo->maxWindowRatio), static_cast<float>(abilityInfo->minWindowRatio),
             1.0f, PixelUnit::VP
         });
+
         UpdateWindowSizeLimits();
         UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_LIMITS);
         // get support modes configuration
