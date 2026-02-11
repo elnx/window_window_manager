@@ -381,6 +381,239 @@ HWTEST_F(DisplayTest, GetEnvType, TestSize.Level1)
     display->SetDisplayInfoEnv(nullptr, Display::EnvType::NONE);
 }
 
+/**
+ * @tc.name: UpdateDisplayInfoWithNullpImpl
+ * @tc.desc: UpdateDisplayInfo with pImpl_ is nullptr
+ * @tc.type: FUNC
+ * @tc.require: issueI5K0JP
+ */
+HWTEST_F(DisplayTest, UpdateDisplayInfoWithNullpImpl, TestSize.Level1)
+{
+    sptr<DisplayInfo> baseInfo = sptr<DisplayInfo>::MakeSptr();
+    sptr<Display> display = sptr<Display>::MakeSptr("", baseInfo);
+    display->pImpl_ = nullptr;
+    // Should not crash, just return early
+    display->UpdateDisplayInfo();
+    ASSERT_EQ(display->pImpl_, nullptr);
+}
+
+/**
+ * @tc.name: UpdateDisplayInfoWithValidFlagTrue
+ * @tc.desc: UpdateDisplayInfo with validFlag_ is true, should not update
+ * @tc.type: FUNC
+ * @tc.require: issueI5K0JP
+ */
+HWTEST_F(DisplayTest, UpdateDisplayInfoWithValidFlagTrue, TestSize.Level1)
+{
+    sptr<DisplayInfo> baseInfo = sptr<DisplayInfo>::MakeSptr();
+    baseInfo->SetWidth(100);
+    baseInfo->SetHeight(200);
+    sptr<Display> display = sptr<Display>::MakeSptr("", baseInfo);
+
+    // Set valid flag to true
+    display->pImpl_->SetValidFlag(true);
+
+    // GetDisplayInfo should not be called due to validFlag_
+    auto widthBefore = display->GetWidth();
+    auto heightBefore = display->GetHeight();
+
+    // Update should not change anything since validFlag is true
+    display->UpdateDisplayInfo();
+
+    auto widthAfter = display->GetWidth();
+    auto heightAfter = display->GetHeight();
+
+    ASSERT_EQ(widthBefore, widthAfter);
+    ASSERT_EQ(heightBefore, heightAfter);
+}
+
+/**
+ * @tc.name: UpdateDisplayInfoWithNullDisplayInfoFromAdapter
+ * @tc.desc: UpdateDisplayInfo when GetDisplayInfo returns nullptr
+ * @tc.type: FUNC
+ * @tc.require: issueI5K0JP
+ */
+HWTEST_F(DisplayTest, UpdateDisplayInfoWithNullDisplayInfoFromAdapter, TestSize.Level1)
+{
+    sptr<DisplayInfo> baseInfo = sptr<DisplayInfo>::MakeSptr();
+    baseInfo->SetWidth(100);
+    baseInfo->SetHeight(200);
+    baseInfo->SetDisplayId(1);
+    sptr<Display> display = sptr<Display>::MakeSptr("", baseInfo);
+
+    std::unique_ptr<Mocker> m = std::make_unique<Mocker>();
+    EXPECT_CALL(m->Mock(), GetDisplayInfo(_)).Times(1).WillOnce(Return(nullptr));
+
+    // Should not crash, just return early
+    display->UpdateDisplayInfo();
+
+    // Values should remain unchanged
+    ASSERT_EQ(display->GetWidth(), 100);
+    ASSERT_EQ(display->GetHeight(), 200);
+}
+
+/**
+ * @tc.name: UpdateDisplayInfoWithValidDisplayInfo
+ * @tc.desc: UpdateDisplayInfo with valid DisplayInfo returned from adapter
+ * @tc.type: FUNC
+ * @tc.require: issueI5K0JP
+ */
+HWTEST_F(DisplayTest, UpdateDisplayInfoWithValidDisplayInfo, TestSize.Level1)
+{
+    sptr<DisplayInfo> baseInfo = sptr<DisplayInfo>::MakeSptr();
+    baseInfo->SetWidth(100);
+    baseInfo->SetHeight(200);
+    baseInfo->SetDisplayId(1);
+    sptr<Display> display = sptr<Display>::MakeSptr("", baseInfo);
+
+    // Create new display info to be returned by mock
+    sptr<DisplayInfo> newInfo = sptr<DisplayInfo>::MakeSptr();
+    newInfo->SetWidth(300);
+    newInfo->SetHeight(400);
+    newInfo->SetDisplayId(1);
+
+    std::unique_ptr<Mocker> m = std::make_unique<Mocker>();
+    EXPECT_CALL(m->Mock(), GetDisplayInfo(_)).Times(1).WillOnce(Return(newInfo));
+
+    display->UpdateDisplayInfo();
+
+    // Values should be updated
+    ASSERT_EQ(display->GetWidth(), 300);
+    ASSERT_EQ(display->GetHeight(), 400);
+}
+
+/**
+ * @tc.name: UpdateDisplayInfoWithNapiEnv
+ * @tc.desc: UpdateDisplayInfo with NAPI environment type
+ * @tc.type: FUNC
+ * @tc.require: issueI5K0JP
+ */
+HWTEST_F(DisplayTest, UpdateDisplayInfoWithNapiEnv, TestSize.Level1)
+{
+    sptr<DisplayInfo> baseInfo = sptr<DisplayInfo>::MakeSptr();
+    baseInfo->SetWidth(100);
+    baseInfo->SetHeight(200);
+    baseInfo->SetDisplayId(1);
+    sptr<Display> display = sptr<Display>::MakeSptr("", baseInfo);
+
+    // Set NAPI environment
+    int envData = 0;
+    void* env = reinterpret_cast<void*>(&envData);
+    display->SetDisplayInfoEnv(env, Display::EnvType::NAPI);
+
+    sptr<DisplayInfo> newInfo = sptr<DisplayInfo>::MakeSptr();
+    newInfo->SetWidth(300);
+    newInfo->SetHeight(400);
+    newInfo->SetDisplayId(1);
+
+    std::unique_ptr<Mocker> m = std::make_unique<Mocker>();
+    EXPECT_CALL(m->Mock(), GetDisplayInfo(_)).Times(1).WillOnce(Return(newInfo));
+
+    display->UpdateDisplayInfo();
+
+    // Valid flag should be set to true (though it may be reset asynchronously)
+    ASSERT_EQ(display->pImpl_->GetEnvType(), Display::EnvType::NAPI);
+    ASSERT_EQ(display->GetWidth(), 300);
+    ASSERT_EQ(display->GetHeight(), 400);
+}
+
+/**
+ * @tc.name: UpdateDisplayInfoWithAniEnv
+ * @tc.desc: UpdateDisplayInfo with ANI environment type
+ * @tc.type: FUNC
+ * @tc.require: issueI5K0JP
+ */
+HWTEST_F(DisplayTest, UpdateDisplayInfoWithAniEnv, TestSize.Level1)
+{
+    sptr<DisplayInfo> baseInfo = sptr<DisplayInfo>::MakeSptr();
+    baseInfo->SetWidth(100);
+    baseInfo->SetHeight(200);
+    baseInfo->SetDisplayId(1);
+    sptr<Display> display = sptr<Display>::MakeSptr("", baseInfo);
+
+    // Set ANI environment
+    int envData = 0;
+    void* env = reinterpret_cast<void*>(&envData);
+    display->SetDisplayInfoEnv(env, Display::EnvType::ANI);
+
+    sptr<DisplayInfo> newInfo = sptr<DisplayInfo>::MakeSptr();
+    newInfo->SetWidth(300);
+    newInfo->SetHeight(400);
+    newInfo->SetDisplayId(1);
+
+    std::unique_ptr<Mocker> m = std::make_unique<Mocker>();
+    EXPECT_CALL(m->Mock(), GetDisplayInfo(_)).Times(1).WillOnce(Return(newInfo));
+
+    display->UpdateDisplayInfo();
+
+    // Valid flag should be set to true (though it may be reset asynchronously)
+    ASSERT_EQ(display->pImpl_->GetEnvType(), Display::EnvType::ANI);
+    ASSERT_EQ(display->GetWidth(), 300);
+    ASSERT_EQ(display->GetHeight(), 400);
+}
+
+/**
+ * @tc.name: UpdateDisplayInfoWithNoneEnv
+ * @tc.desc: UpdateDisplayInfo with NONE environment type
+ * @tc.type: FUNC
+ * @tc.require: issueI5K0JP
+ */
+HWTEST_F(DisplayTest, UpdateDisplayInfoWithNoneEnv, TestSize.Level1)
+{
+    sptr<DisplayInfo> baseInfo = sptr<DisplayInfo>::MakeSptr();
+    baseInfo->SetWidth(100);
+    baseInfo->SetHeight(200);
+    baseInfo->SetDisplayId(1);
+    sptr<Display> display = sptr<Display>::MakeSptr("", baseInfo);
+
+    // Set NONE environment
+    display->SetDisplayInfoEnv(nullptr, Display::EnvType::NONE);
+
+    sptr<DisplayInfo> newInfo = sptr<DisplayInfo>::MakeSptr();
+    newInfo->SetWidth(300);
+    newInfo->SetHeight(400);
+    newInfo->SetDisplayId(1);
+
+    std::unique_ptr<Mocker> m = std::make_unique<Mocker>();
+    EXPECT_CALL(m->Mock(), GetDisplayInfo(_)).Times(1).WillOnce(Return(newInfo));
+
+    display->UpdateDisplayInfo();
+
+    // Should update without setting validFlag
+    ASSERT_EQ(display->pImpl_->GetEnvType(), Display::EnvType::NONE);
+    ASSERT_EQ(display->GetWidth(), 300);
+    ASSERT_EQ(display->GetHeight(), 400);
+}
+
+/**
+ * @tc.name: UpdateDisplayInfoUpdatesTimestamp
+ * @tc.desc: UpdateDisplayInfo should update displayUpdateTime_
+ * @tc.type: FUNC
+ * @tc.require: issueI5K0JP
+ */
+HWTEST_F(DisplayTest, UpdateDisplayInfoUpdatesTimestamp, TestSize.Level1)
+{
+    sptr<DisplayInfo> baseInfo = sptr<DisplayInfo>::MakeSptr();
+    baseInfo->SetDisplayId(1);
+    sptr<Display> display = sptr<Display>::MakeSptr("", baseInfo);
+
+    // Get initial lifetime
+    uint32_t lifetimeBefore = display->GetDisplayInfoLifeTime();
+    std::this_thread::sleep_for(std::chrono::milliseconds(10));
+
+    sptr<DisplayInfo> newInfo = sptr<DisplayInfo>::MakeSptr();
+    newInfo->SetDisplayId(1);
+
+    std::unique_ptr<Mocker> m = std::make_unique<Mocker>();
+    EXPECT_CALL(m->Mock(), GetDisplayInfo(_)).Times(1).WillOnce(Return(newInfo));
+
+    display->UpdateDisplayInfo();
+
+    // Lifetime should be reset (smaller than before)
+    uint32_t lifetimeAfter = display->GetDisplayInfoLifeTime();
+    ASSERT_LT(lifetimeAfter, lifetimeBefore);
+}
+
 }
 } // namespace Rosen
 } // namespace OHOS
