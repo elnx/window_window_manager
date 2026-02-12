@@ -48,10 +48,10 @@ bool DisplayInfo::Marshalling(Parcel &parcel) const
         parcel.WriteUInt32Vector(supportedRefreshRate_) &&
         parcel.WriteBool(supportsFocus_) &&
         parcel.WriteBool(supportsInput_) &&parcel.WriteString(bundleName_) &&
-        parcel.WriteUint32(displayInfo->actualScaleX_) &&
-        parcel.WriteUint32(displayInfo->actualScaleY_) &&
-        parcel.WriteUint32(displayInfo->actualWidth_) &&
-        parcel.WriteUint32(displayInfo->actualHeight_);
+        parcel.WriteUint32(actualScaleX_) &&
+        parcel.WriteUint32(actualScaleY_) &&
+        parcel.WriteUint32(actualWidth_) &&
+        parcel.WriteUint32(actualHeight_);
 }
 
 DisplayInfo *DisplayInfo::Unmarshalling(Parcel &parcel)
