@@ -84,8 +84,30 @@ private:
 class AutoRSTransaction {
 public:
     explicit AutoRSTransaction(const std::shared_ptr<RSUIContext>& rsUIContext, bool enable = true);
-    explicit AutoRSTransaction(const std::shared_ptr<RSNode>& rsNode, bool enable = true);
     explicit AutoRSTransaction(const std::shared_ptr<RSTransactionAdapter>& rsTransAdapter, bool enable = true);
+
+    /**
+     * @brief SFINAE helper: enables templates only if `T` has a GetRSUIContext()`
+     *        method returning `std::shared_ptr<RSUIContext>`.
+     */
+    template <typename T>
+    using HasGetRSUIContext =
+        std::enable_if_t<std::is_invocable_r_v<std::shared_ptr<RSUIContext>, decltype(&T::GetRSUIContext), T*>>;
+
+    /**
+     * @brief Generic constructor for any type that provides a `GetRSUIContext()` method.
+     *
+     * This constructor accepts objects like `RSNode`, `RSUIDirector`,
+     * `ShadowNodeWrapper`, or any custom wrapper that exposes `GetRSUIContext()`.
+     *
+     * @tparam T Type that defines `std::shared_ptr<RSUIContext> GetRSUIContext()`
+     * @param uiContextHolder Shared pointer to an object of type `T`
+     * @param enable Optional flag to enable the transaction (default: true)
+     */
+    template <typename T, typename = HasGetRSUIContext<T>>
+    AutoRSTransaction(const std::shared_ptr<T>& uiContextHolder, bool enable = true) :
+        AutoRSTransaction(uiContextHolder ? uiContextHolder->GetRSUIContext() : nullptr, enable) {}
+
     ~AutoRSTransaction();
     AutoRSTransaction(const AutoRSTransaction&) = delete;
     AutoRSTransaction& operator=(const AutoRSTransaction&) = delete;
