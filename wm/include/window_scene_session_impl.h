@@ -268,13 +268,6 @@ public:
     WMError GetGestureBackEnabled(bool& enable) const override;
 
     /*
-     * PC Fold Screen
-     */
-    WSError SetFullScreenWaterfallMode(bool isWaterfallMode) override;
-    WSError SetSupportEnterWaterfallMode(bool isSupportEnter) override;
-    WMError OnContainerModalEvent(const std::string& eventName, const std::string& value) override;
-
-    /*
      * Window Property
      */
     WMError SetCornerRadius(float cornerRadius) override;
@@ -310,6 +303,17 @@ public:
     bool IsDecorEnable() const override;
     WMError Close() override;
     WMError CloseDirectly() override;
+
+    /*
+     * PC Fold Screen
+     */
+    WSError SetFullScreenWaterfallMode(bool isWaterfallMode) override;
+    WSError SetSupportEnterWaterfallMode(bool isSupportEnter) override;
+
+    /*
+     * PC Screen Manager
+     */
+    WMError OnContainerModalEvent(const std::string& eventName, const std::string& value) override;
 
     /*
      * Starting Window

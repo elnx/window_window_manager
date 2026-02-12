@@ -10512,6 +10512,7 @@ WMError SceneSession::SetSeparationTouchEnabled(const std::vector<int32_t>& para
     }
     bool enabled = static_cast<bool>(parameters[1]);
     SetSessionInfoSeparationTouchEnabled(enabled);
+    TLOGI(WmsLogTag::WMS_EVENT, "set sessionInfo advancedfeatureflag");
     SetSessionInfoAdvancedFeatureFlag(OHOS::Rosen::ADVANCED_FEATURE_BIT_WINDOW_SEPARATION_TOUCH_ENABLED, !enabled);
     NotifySessionInfoChange();
     return WMError::WM_OK;

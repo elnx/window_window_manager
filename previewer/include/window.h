@@ -856,7 +856,7 @@ public:
      *  3. default value
      *
      * @param keyFramePolicy param of key frame
-     * @return WM_OK means get success, others means failed.
+     * @return WM_ERROR_DEVICE_NOT_SUPPORT means get success, others means failed.
      */
     virtual WMError SetDragKeyFramePolicy(const KeyFramePolicy& keyFramePolicy)
     {
