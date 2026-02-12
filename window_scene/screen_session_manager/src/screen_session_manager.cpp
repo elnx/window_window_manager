@@ -1226,16 +1226,16 @@ ScreenId ScreenSessionManager::GenerateSmsScreenId(ScreenId rsScreenId)
 }
  void ScreenSessionManager::OnScreenChange(ScreenId screenId, ScreenEvent screenEvent, ScreenChangeReason reason)
 {
- 	if (screenEvent == ScreenEvent::DISCONNECTED) {
+ 	if (!IsDefaultMirrorMode(screenId)|| !g_isPcDevice) {
+ 	    OnScreenChangeInner(screenId, screenEvent, reason);
+ 	    return;
+ 	}
+    if (screenEvent == ScreenEvent::DISCONNECTED) {
  	    auto screenSession = GetScreenSessionByRsId(screenId);
  	    if (screenSession != nullptr && screenSession->GetScreenCombination() == ScreenCombination::SCREEN_MIRROR) {
  	        OnScreenChangeInner(screenId, screenEvent, reason);
  	        return;
  	    }
- 	}
- 	if (!IsDefaultMirrorMode(screenId)) {
- 	    OnScreenChangeInner(screenId, screenEvent, reason);
- 	    return;
  	}
  	auto task = [=] {
  	    screenConnectTaskStage_ = SCREEN_CONNECT_STAGE_DEFAULT;
@@ -13924,10 +13924,6 @@ sptr<ScreenSession> ScreenSessionManager::GetPhysicalScreenSession(ScreenId scre
 
 void ScreenSessionManager::NotifyExtendScreenCreateFinish()
 {
-    screenConnectTaskStage_ --;
-    if (screenConnectTaskStage_ == SCREEN_CONNECT_FINISH) {
-        screenConnectTaskGroup_->FinishTask();
-    }
     if (!SessionPermission::IsSystemCalling()) {
         TLOGNFE(WmsLogTag::DMS, "permission denied!");
         return;
@@ -13966,6 +13962,10 @@ void ScreenSessionManager::NotifyExtendScreenCreateFinish()
         return;
     }
     NotifyCreatedScreen(extendScreen);
+    screenConnectTaskStage_ --;
+    if (screenConnectTaskStage_ == SCREEN_CONNECT_FINISH) {
+        screenConnectTaskGroup_->FinishTask();
+    }
 }
 
 void ScreenSessionManager::UpdateScreenIdManager(sptr<ScreenSession>& innerScreen,
@@ -14024,10 +14024,6 @@ void ScreenSessionManager::NotifyCreatedScreen(sptr<ScreenSession> screenSession
 
 void ScreenSessionManager::NotifyExtendScreenDestroyFinish()
 {
-    screenConnectTaskStage_ --;
-    if (screenConnectTaskStage_ == SCREEN_CONNECT_FINISH) {
-        screenConnectTaskGroup_->FinishTask();
-    }
     if (!SessionPermission::IsSystemCalling()) {
         TLOGNFE(WmsLogTag::DMS, "permission denied!");
         return;
@@ -14039,6 +14035,10 @@ void ScreenSessionManager::NotifyExtendScreenDestroyFinish()
     TLOGNFI(WmsLogTag::DMS, "destroy finish, notify block");
     switchUserCV_.notify_all();
     userSwitching_ = false;
+    screenConnectTaskStage_ --;
+    if (screenConnectTaskStage_ == SCREEN_CONNECT_FINISH) {
+        screenConnectTaskGroup_->FinishTask();
+    }
 }
 
 void ScreenSessionManager::SetRSScreenPowerStatus(ScreenId screenId, ScreenPowerStatus status, ScreenPowerEvent event)
