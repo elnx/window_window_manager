@@ -3305,13 +3305,13 @@ void ScreenSessionManager::UpdateDisplayHookInfo(int32_t uid, bool enable, const
                 displayHookMap_[uid] = hookInfo;
                 displayHookMap_[uid] = hookInfo;
                 std::ostringstream oss;
-                oss << "hW: " << info.width_ << ", hH: " << info.height_ << ", hD: " << info.density_
-                    << ", hR: " << info.rotation_ << ", hER: " << info.enableHookRotation_
-                    << " hO: " << info.displayOrientation_ << ", hEO: " << info.enableHookDisplayOrientation_
-                    << " , hAX: " << info.actualRect_.posX_ << ", hAY: " << info.actualRect_.posY_
-                    << " , hAW: " << info.actualRect_.width_
-                    << ", hAH: " << info.actualRect_.height_ std::regex pattern("%");
-                TLOGD(WmsLogTag::DMS, "%{public}s", std::regex_replace(oss.str(), pattern, "%%").c_str());
+                oss << "hW: " << hookInfo.width_ << ", hH: " << hookInfo.height_ << ", hD: " << hookInfo.density_
+                    << ", hR: " << hookInfo.rotation_ << ", hER: " << hookInfo.enableHookRotation_
+                    << " hO: " << hookInfo.displayOrientation_ << ", hEO: " << hookInfo.enableHookDisplayOrientation_
+                    << " , hAX: " << hookInfo.actualRect_.posX_ << ", hAY: " << hookInfo.actualRect_.posY_
+                    << " , hAW: " << hookInfo.actualRect_.width_<< ", hAH: " << hookInfo.actualRect_.height_;
+                std::regex pattern("%");
+                TLOGD(WmsLogTag::DMS, "update hookinfo %{public}s", std::regex_replace(oss.str(), pattern, "%%").c_str());
             }
         } else {
             displayHookMap_.erase(uid);
