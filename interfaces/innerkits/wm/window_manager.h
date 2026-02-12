@@ -437,7 +437,7 @@ struct AbilityInfoBase : public Parcelable {
                parcel.WriteString(abilityName) &&
                parcel.WriteInt32(appIndex);
     }
-
+ 
     /**
      * @brief Unmarshalling AbilityInfoBase.
      *
@@ -456,17 +456,17 @@ struct AbilityInfoBase : public Parcelable {
         }
         return info;
     }
-
+ 
     bool IsValid() const
     {
         return !bundleName.empty() && !moduleName.empty() && !abilityName.empty() && appIndex >= 0;
     }
-
+ 
     std::string ToKeyString() const
     {
         return bundleName + "_" + moduleName + "_" + abilityName + "_" + std::to_string(appIndex);
     }
-
+ 
     std::string bundleName;
     std::string moduleName;
     std::string abilityName;
@@ -1497,10 +1497,10 @@ private:
      * multi user and multi screen
      */
     friend class sptr<WindowManager>;
-    WindowManager(const int32_t userId = INVALID_USER_ID);
+    explicit WindowManager(const int32_t userId = INVALID_USER_ID);
     ~WindowManager() override;
 
-    int32_t userId_;
+    const int32_t userId_;
     static std::unordered_map<int32_t, sptr<WindowManager>> windowManagerMap_;
     static std::mutex windowManagerMapMutex_;
 

@@ -105,7 +105,8 @@ void SessionListenerController::NotifySessionDestroyed(int32_t persistentId)
 
 void SessionListenerController::NotifySessionBackground(int32_t persistentId)
 {
-    if (persistentId == -1) {
+    if (persistentId <= INVALID_SESSION_ID) {
+        TLOGE(WmsLogTag::WMS_LIFE, "invalid persistentId!");
         return;
     }
     TLOGI(WmsLogTag::WMS_LIFE, "Id:%{public}d", persistentId);
@@ -334,7 +335,7 @@ WMError SessionListenerController::RegisterSessionLifecycleListener(const sptr<I
     }
     if (bundleNameList.empty()) {
         listenersOfAllBundles_.emplace_back(listener);
-        TLOGI(WmsLogTag::WMS_LIFE, "Register SessionLifecycleListener By All Bundles Finished.");
+        TLOGI(WmsLogTag::WMS_LIFE, "register sessionLifecycleListener by all bundles finished.");
         return WMError::WM_OK;
     }
     for (const std::string& bundleName : bundleNameList) {
@@ -355,7 +356,7 @@ WMError SessionListenerController::RegisterSessionLifecycleListener(const sptr<I
             listenerMapByBundle_.emplace(bundleName, newListenerList);
         }
     }
-    TLOGI(WmsLogTag::WMS_LIFE, "Register SessionLifecycleListener By Bundle Finished.");
+    TLOGI(WmsLogTag::WMS_LIFE, "register sessionLifecycleListener by bundle finished.");
     return WMError::WM_OK;
 }
 
@@ -371,7 +372,7 @@ WMError SessionListenerController::UnregisterSessionLifecycleListener(const sptr
         return WMError::WM_ERROR_INVALID_PARAM;
     }
     RemoveSessionLifecycleListener(target);
-    TLOGI(WmsLogTag::WMS_LIFE, "Session Lifecycle Listener Unregister Finished.");
+    TLOGI(WmsLogTag::WMS_LIFE, "session lifecycle listener unregister finished.");
     return WMError::WM_OK;
 }
 
@@ -422,7 +423,7 @@ void SessionListenerController::NotifySessionLifecycleEvent(ISessionLifecycleLis
         [weakThis = weak_from_this(), event, payload, bundleName, persistentId, where = __func__] {
             auto controller = weakThis.lock();
             if (controller == nullptr) {
-                TLOGE(WmsLogTag::WMS_LIFE, "controller is null.");
+                TLOGNE(WmsLogTag::WMS_LIFE, "controller is null.");
                 return;
             }
             TLOGI(WmsLogTag::WMS_LIFE, "start notify listeners, bundleName:%{public}s, Id:%{public}d, event:%{public}d"
