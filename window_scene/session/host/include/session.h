@@ -49,6 +49,7 @@ class PixelMap;
 } // namespace OHOS::Media
 
 namespace OHOS::Rosen {
+class RSShadowSurfaceNodeWrapper;
 class RSSurfaceNode;
 class RSUIContext;
 class RSTransaction;
@@ -288,6 +289,7 @@ public:
      * Cross Display Move Drag
      */
     std::shared_ptr<RSSurfaceNode> GetSurfaceNodeForMoveDrag() const;
+    std::shared_ptr<RSShadowSurfaceNodeWrapper> GetSurfaceNodeWrapperForMoveDrag() const;
 
     virtual WSError TransferPointerEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
         bool needNotifyClient = true, bool isExecuteDelayRaise = false);
@@ -934,7 +936,9 @@ protected:
      * Window shadow surfaceNode
      */
     std::shared_ptr<RSSurfaceNode> GetShadowSurfaceNode() const;
+    std::shared_ptr<RSShadowSurfaceNodeWrapper> GetShadowSurfaceNodeWrapper() const;
     std::shared_ptr<RSSurfaceNode> GetLeashWinShadowSurfaceNode() const;
+    std::shared_ptr<RSShadowSurfaceNodeWrapper> GetLeashWinShadowSurfaceNodeWrapper() const;
     std::shared_ptr<RSUIContext> GetRSShadowContext();
     std::shared_ptr<RSUIContext> GetRSLeashWinShadowContext();
 
@@ -946,6 +950,7 @@ protected:
     mutable std::mutex surfaceNodeMutex_;
     std::shared_ptr<RSSurfaceNode> surfaceNode_;
     std::shared_ptr<RSSurfaceNode> shadowSurfaceNode_;
+    std::shared_ptr<RSShadowSurfaceNodeWrapper> shadowSurfaceNodeWrapper_;
     mutable std::mutex preloadSnapshotMutex_;
     std::shared_ptr<Media::PixelMap> preloadSnapshot_;
     mutable std::mutex snapshotMutex_;
@@ -1231,6 +1236,7 @@ private:
 
     std::shared_ptr<RSSurfaceNode> leashWinSurfaceNode_;
     std::shared_ptr<RSSurfaceNode> leashWinShadowSurfaceNode_;
+    std::shared_ptr<RSShadowSurfaceNodeWrapper> leashWinShadowSurfaceNodeWrapper_;
     mutable std::mutex leashWinSurfaceNodeMutex_;
     DetectTaskInfo detectTaskInfo_;
     mutable std::shared_mutex detectTaskInfoMutex_;
