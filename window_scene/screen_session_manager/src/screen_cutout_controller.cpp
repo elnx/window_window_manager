@@ -50,7 +50,7 @@ sptr<CutoutInfo> ScreenCutoutController::GetScreenCutoutInfo(DisplayId displayId
         displayInfo = ScreenSessionManager::GetInstance().GetDisplayInfoById(displayId);
     }
     if (displayInfo == nullptr) {
-        TLOGE(WmsLogTag::dms, "displayinfo invaild");
+        TLOGE(WmsLogTag::DMS, "displayinfo invaild");
     }
     std::vector<DMRect> boundaryRects;
     uint32_t dwidth = width;

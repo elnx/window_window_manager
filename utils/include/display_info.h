@@ -87,8 +87,8 @@ public:
     DEFINE_VAR_DEFAULT_FUNC_GET_SET(std::string, BundleName, bundleName, "");
     DEFINE_VAR_DEFAULT_FUNC_GET_SET(uint32_t, ActualScaleX, actualScaleX, 1.0f);
     DEFINE_VAR_DEFAULT_FUNC_GET_SET(uint32_t, ActualScaleY, actualScaleY, 1.0f);
-    DEFINE_VAR_DEFAULT_FUNC_GET_SET(uint32_t, containerLeft, containerLeft, 0);
-    DEFINE_VAR_DEFAULT_FUNC_GET_SET(uint32_t, containerTop, containerTop, 0);
+    DEFINE_VAR_DEFAULT_FUNC_GET_SET(uint32_t, ActualWidth, actualWidth, 0);
+    DEFINE_VAR_DEFAULT_FUNC_GET_SET(uint32_t, ActualHeight, actualHeight, 0);
 };
 } // namespace OHOS::Rosen
 #endif // FOUNDATION_DMSERVER_DISPLAY_INFO_H
