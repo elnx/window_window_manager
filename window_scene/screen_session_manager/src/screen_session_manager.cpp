@@ -2702,7 +2702,7 @@ void ScreenSessionManager::HandleSuperFoldDisplayInfoWhenKeyboardOn(
 {
 #ifdef FOLD_ABILITY_ENABLE
     if (screenSession == nullptr || !screenSession->GetIsInternal()) {
-        TLOGNFI(WmsLogTag::DMS, "screenSession is nullptr");
+        TLOGNFI(WmsLogTag::DMS, "screenSession is nullptr or is not internal");
         return;
     }
     if (displayInfo == nullptr) {
