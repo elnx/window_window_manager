@@ -287,10 +287,8 @@ private:
     sptr<WMSDeathRecipient> wmsDeath_ = nullptr;
     bool isProxyValid_ = false;
     bool recoverInitialized_ = false;
-    // above guarded by wmsProxyMutex_
-
-    std::unordered_map<int32_t, SessionRecoverCallbackFunc> sessionRecoverCallbackFuncMap_;
-    std::mutex sessionRecoverCallbackMapMutex_;
+    std::map<int32_t, SessionRecoverCallbackFunc> sessionRecoverCallbackFuncMap_;
+    // above guarded by mutex_
 
     // Note: Currently, sptr does not support unordered_map<T, unordered_set<sptr<T>>>.
     std::map<WindowManagerAgentType, std::set<sptr<IWindowManagerAgent>>> windowManagerAgentMap_;
@@ -299,7 +297,7 @@ private:
     // Agent map both locked by wmAgentMapMutex_
 
     std::mutex effectMutex_;
-    std::unordered_map<int32_t, UIEffectRecoverCallbackFunc> uiEffectRecoverCallbackFuncMap_;
+    std::map<int32_t, UIEffectRecoverCallbackFunc> uiEffectRecoverCallbackFuncMap_;
 
     std::mutex outlineMutex_;
     OutlineRecoverCallbackFunc outlineRecoverCallbackFunc_;

@@ -121,7 +121,6 @@ enum class ListenerFuncType : uint32_t {
     ROTATION_LOCK_CHANGE_CB,
     SNAPSHOT_SKIP_CHANGE_CB,
     COMPATIBLE_MODE_CHANGE_CB,
-    RECOVER_WINDOW_EFFECT_CB,
 };
 
 class SceneSession;
@@ -464,7 +463,6 @@ private:
     void ProcessSetWindowShadowsRegister();
     void ProcessRotationLockChangeRegister();
     void ProcessSnapshotSkipChangeRegister();
-    void ProcessRecoverWindowEffectRegister();
 
     /*
      * PC Window Layout
@@ -487,10 +485,10 @@ private:
     void OnSessionRectChange(const WSRect& rect,
         SizeChangeReason reason = SizeChangeReason::UNDEFINED, DisplayId displayId = DISPLAY_ID_INVALID);
     void OnSessionWindowLimitsChange(const WindowLimits& windowlimits);
+    void OnSessionDisplayIdChange(uint64_t displayId);
     void OnFloatingBallUpdate(const FloatingBallTemplateInfo& fbTemplateInfo);
     void OnFloatingBallStop();
     void OnFloatingBallRestoreMainWindow(const std::shared_ptr<AAFwk::Want>& want);
-    void OnSessionDisplayIdChange(uint64_t displayId);
     void OnSessionPiPControlStatusChange(WsPiPControlType controlType, WsPiPControlStatus status);
     void OnAutoStartPiPStatusChange(bool isAutoStart, uint32_t priority, uint32_t width, uint32_t height);
     void OnRaiseToTop();
@@ -564,7 +562,6 @@ private:
     void OnSetWindowShadows(const ShadowsInfo& shadowsInfo);
     void OnRotationLockChange(bool locked);
     void OnSnapshotSkipChange(bool isSkip);
-    void OnRecoverWindowEffect(bool recoverCorner, bool recoverShadow);
 
     /*
      * PC Window Layout

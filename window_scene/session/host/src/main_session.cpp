@@ -328,7 +328,7 @@ WSError MainSession::OnRestoreMainWindow()
     int32_t callingPid = IPCSkeleton::GetCallingPid();
     uint32_t callingToken = IPCSkeleton::GetCallingTokenID();
     std::string appInstanceKey = GetSessionProperty()->GetAppInstanceKey();
-    bool isSessionBoundSystemTray = GetSessionBoundedSystemTray(callingPid, callingToken, appInstanceKey);
+    bool isAppBoundSystemTray = GetSessionBoundedSystemTray(callingPid, callingToken, appInstanceKey);
     TLOGI(WmsLogTag::WMS_MAIN,
         "isAppSupportPhoneInPc: %{public}d callingPid: %{public}d callingTokenId: %{public}u appInstanceKey: "
         "%{public}s isSessionBoundSystemTray: %{public}d",

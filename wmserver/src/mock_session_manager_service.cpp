@@ -346,44 +346,33 @@ void MockSessionManagerService::RemoveFromMap(std::map<int32_t, sptr<IRemoteObje
     }
 }
 
-// Adapt to multi user and multi screen.
-ErrCode MockSessionManagerService::InitDisplayIdAndUserIdByClient(int32_t clientUserId,
-    int32_t& userId, DisplayId& displayId)
-{
-    if (clientUserId == SYSTEM_USERID) {
-        if (userId == INVALID_USER_ID) {
-            // Note: When system user calling and the userId transferred from the SessionManager
-            // is -1 by default, change the userId to defaultWMSUserId_ which provided by DMS.
-            std::lock_guard<std::mutex> lock(defaultWMSUserIdMutex_);
-            TLOGI(WmsLogTag::WMS_RECOVER, "Set userId=%{public}d", defaultWMSUserId_);
-            userId = defaultWMSUserId_;
-        }
-        return GetForegroundOsAccountDisplayId(userId, displayId);
-    }
-    displayId = DEFAULT_SCREEN_ID;
-    return ERR_OK;
-}
-
 ErrCode MockSessionManagerService::RegisterSMSRecoverListener(int32_t userId,
-    bool isLite, const sptr<IRemoteObject>& listener)
+                                                              bool isLite,
+                                                              const sptr<IRemoteObject>& listener)
 {
     if (listener == nullptr) {
         TLOGE(WmsLogTag::WMS_RECOVER, "listener is null");
         return ERR_INVALID_VALUE;
     }
+    DisplayId displayId = DISPLAY_ID_INVALID;
     int32_t clientUserId = GetUserIdByCallingUid();
     if (clientUserId <= INVALID_USER_ID) {
         TLOGE(WmsLogTag::WMS_RECOVER, "illegal clientUserId: %{public}d", clientUserId);
         return ERR_INVALID_VALUE;
     }
-    // Adapt to multi user and multi screen, init displayId.
-    DisplayId displayId;
-    auto ret = InitDisplayIdAndUserIdByClient(clientUserId, userId, displayId);
-    if (ret != ERR_OK) {
-        TLOGE(WmsLogTag::WMS_RECOVER, "Init display id failed");
-        return ret;
+    if (clientUserId == SYSTEM_USERID) {
+        if (userId == INVALID_USER_ID) {
+            std::lock_guard<std::mutex> lock(defaultWMSUserIdMutex_);
+            userId = defaultWMSUserId_;
+        }
+        auto ret = GetForegroundOsAccountDisplayId(userId, displayId);
+        if (ret != ERR_OK) {
+            return ret;
+        }
+    } else {
+        displayId = DEFAULT_SCREEN_ID;
     }
-    // Init session manager service listener.
+
     int32_t pid = IPCSkeleton::GetCallingRealPid();
     auto clientDeathListener = sptr<ClientListenerDeathRecipient>::MakeSptr(clientUserId, displayId, pid, isLite);
     if (listener->IsProxyObject() && !listener->AddDeathRecipient(clientDeathListener)) {
@@ -391,10 +380,6 @@ ErrCode MockSessionManagerService::RegisterSMSRecoverListener(int32_t userId,
         return ERR_INVALID_VALUE;
     }
     auto smsListener = iface_cast<ISessionManagerServiceRecoverListener>(listener);
-    if (!smsListener) {
-        TLOGE(WmsLogTag::WMS_RECOVER, "IPC convert failed");
-        return ERR_INVALID_VALUE;
-    }
 
     TLOGI(WmsLogTag::WMS_RECOVER, "clientUserId: %{public}d, userId: %{public}d, pid: %{public}d,"
         "isLite: %{public}d, displayId: %{public}" PRIu64, clientUserId, userId, pid, isLite, displayId);
@@ -442,11 +427,19 @@ ErrCode MockSessionManagerService::UnregisterSMSRecoverListener(int32_t userId, 
         TLOGE(WmsLogTag::WMS_RECOVER, "illegal clientUserId: %{public}d", clientUserId);
         return ERR_INVALID_VALUE;
     }
-    DisplayId displayId;
-    auto ret = InitDisplayIdAndUserIdByClient(clientUserId, userId, displayId);
-    if (ret != ERR_OK) {
-        TLOGE(WmsLogTag::WMS_RECOVER, "Init display id failed");
-        return ret;
+    DisplayId displayId = DISPLAY_ID_INVALID;
+    if (clientUserId == SYSTEM_USERID) {
+        // When SYSTEM_USERID calling and userId is INVALID_USER_ID, set userId to defaultWMSUserId_
+        if (userId == INVALID_USER_ID) {
+            TLOGI(WmsLogTag::WMS_MULTI_USER, "use default wmsUserId: %{public}d", defaultWMSUserId_);
+            userId = defaultWMSUserId_;
+        }
+        auto ret = GetForegroundOsAccountDisplayId(userId, displayId);
+        if (ret != ERR_OK) {
+            return ret;
+        }
+    } else {
+        displayId = DEFAULT_SCREEN_ID;
     }
 
     int32_t pid = IPCSkeleton::GetCallingRealPid();
@@ -619,8 +612,6 @@ void MockSessionManagerService::NotifyWMSConnected(int32_t userId, DisplayId scr
     TLOGI(WmsLogTag::WMS_MULTI_USER, "userId: %{public}d, screenId: [%{public}" PRIu64"], isColdStart: %{public}d",
         userId, screenId, isColdStart);
     if (screenId == defaultScreenId_) {
-        // Note: Adapt to multi user and multi screen. When default screen notified by DMS,
-        // set defaultWMSUserId_ to current sceneboard wms userId.
         std::lock_guard<std::mutex> lock(defaultWMSUserIdMutex_);
         defaultWMSUserId_ = userId;
         TLOGI(WmsLogTag::WMS_MULTI_USER, "Set defaultWMSUserId_=%{public}d", defaultWMSUserId_);
