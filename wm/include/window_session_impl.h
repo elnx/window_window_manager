@@ -643,6 +643,11 @@ public:
      */
     void RecordWindowLifecycleChange(const std::string& widnowEvent);
 
+    /*
+     * Convert WindowStatus enum to string
+     */
+    static std::string WindowStatusToString(WindowStatus status);
+
     WSError UpdateIsShowDecorInFreeMultiWindow(bool isShow) override;
 
 protected:
