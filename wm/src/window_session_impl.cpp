@@ -9268,9 +9268,9 @@ void WindowSessionImpl::RecordWindowLifecycleChange(const std::string& windowEve
         << ", name: " << GetWindowName()
         << ", id: " << GetWindowId()
         << ", displayId: " << GetDisplayId();
-    // WritePageSwitchStr return values, 1: Success, -1: Failure
-    constexpr int WRITE_PAGE_SWITCH_SUCCESS = 1;
-    int ret = WritePageSwitchStr(oss.str());
+    // WritePageSwitchStr return values, 0: Success, -1: Failure
+    constexpr int WRITE_PAGE_SWITCH_SUCCESS = 0;
+    int ret = HiviewDFX::WritePageSwitchStr(oss.str());
     if (ret != WRITE_PAGE_SWITCH_SUCCESS) {
         TLOGE(WmsLogTag::WMS_MAIN, "failed, ret: %{public}d, event: %{public}s",
             ret, windowEvent.c_str());
