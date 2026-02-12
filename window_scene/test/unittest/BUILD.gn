@@ -27,6 +27,7 @@ group("unittest") {
     ":ws_dfx_hisysevent_test",
     ":ws_ffrt_helper_test",
     ":ws_root_scene_session_test",
+    ":ws_rs_shadow_surface_node_wrapper_test",
     ":ws_scb_system_session_test",
     ":ws_scene_board_judgement_test",
     ":ws_scene_persistence_test",
@@ -1803,5 +1804,22 @@ ohos_unittest("ws_collaborator_dll_manager_test") {
   "ipc:ipc_single",
   "c_utils:utils",
   ]
+}
+
+ohos_unittest("ws_rs_shadow_surface_node_wrapper_test") {
+  module_out_path = module_out_path
+
+  include_dirs = [
+    "${window_base_path}/window_scene/session/host/include",
+    "${window_base_path}/wm/test/mock"
+  ]
+
+  sources = [ "rs_shadow_surface_node_wrapper_test.cpp" ]
+
+  cflags_cc = [ "-Wno-thread-safety" ]
+
+  deps = [ ":ws_unittest_common" ]
+
+  external_deps = test_external_deps
 }
 ## Build ws_unittest_common.a }}}
