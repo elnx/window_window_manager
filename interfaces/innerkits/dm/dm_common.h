@@ -676,14 +676,14 @@ struct DMRect {
 */
 struct DMHookInfo {
     uint32_t width_;
-   uint32_t height_;
-   float_t density_;
-   uint32_t rotation_;
-   bool enableHookRotation_;
-   uint32_t displayOrientation_;
-   bool enableHookDisplayOrientation_;
-   DMRect actualRect_ = {0, 0, 0, 0};
-   bool isFullScreenInForceSplit_;
+    uint32_t height_;
+    float_t density_;
+    uint32_t rotation_;
+    bool enableHookRotation_;
+    uint32_t displayOrientation_;
+    bool enableHookDisplayOrientation_;
+    DMRect actualRect_ = {0, 0, 0, 0};
+    bool isFullScreenInForceSplit_;
 };
 
 struct CaptureOption {
