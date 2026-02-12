@@ -105,7 +105,7 @@ void ScreenCutoutController::HookCutoutInfo(uint32_t& hookWidth, uint32_t& hookH
     float scaleY = static_cast<float>(displayInfo->GetActualHeight()) / hookHeight;
     uint32_t hookLeft = displayInfo->GetActualPosX();
     uint32_t hookTop = displayInfo->GetActualPosY();
-    if (std::fabs(scalex - 0) < FLT_EPSILON || std::fabs(scaleY - 0) < FLT_EPSILON) {
+    if (std::fabs(scaleX - 0) < FLT_EPSILON || std::fabs(scaleY - 0) < FLT_EPSILON) {
         TLOGW(WmsLogTag::DMS, "scale is zero");
         return;
     }
