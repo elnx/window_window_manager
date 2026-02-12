@@ -139,8 +139,8 @@ void ScreenCutoutController::GetCutoutArea(DisplayId displayId,
 {
     FoldDisplayMode displayMode = ScreenSceneConfig::GetFoldDisplayMode(width, height);
 
-     TLOGW(WmsLogTag::DMS, "display:[ID: %{public}" PRIu64 ", W: %{public}u, H: %{public}u, R: %{public}u]"
- 	        "Mode: %{public}u", displayId, width, height, rotation, displayMode)
+    TLOGW(WmsLogTag::DMS, "display:[ID: %{public}" PRIu64 ", W: %{public}u, H: %{public}u, R: %{public}u]"
+ 	    "Mode: %{public}u", displayId, width, height, rotation, displayMode)
 
     std::vector<DMRect> boundaryRects;
     if (ScreenSessionManager::GetInstance().IsFoldable() &&

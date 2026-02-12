@@ -1262,27 +1262,26 @@ inline constexpr Rect Rect::EMPTY_RECT { 0, 0, 0, 0 };
 * @brief hook diaplayinfo deepending on the window size.
 */
 struct HookInfo {
- 	uint32_t width_;
- 	uint32_t height_;
- 	float_t density_;
- 	uint32_t rotation_;
- 	bool enableHookRotation_;
- 	uint32_t displayOrientation_;
- 	bool enableHookDisplayOrientation_;
-    Rect actualRect_ = {0, 0, 0, 0};  
- 	 
- 	std::string ToString() const
- 	{
- 	    std::ostringstream oss;
- 	    oss << "width: " << width_ << ", height: " << height_ << ", density: " << density_
- 	        << ", rotation: " << rotation_
- 	        << ", enableHookRotation: " << (enableHookRotation_ ? "true" : "false")
- 	        << ", orientation: " << displayOrientation_
- 	        << ", enableHookDisplayOrientation: " << (enableHookDisplayOrientation_ ? "true" : "false")
- 	        << ", actualPosX: " << actualRect_.posX_ << ", actualPosY: " << actualRect_.posY_
- 	        << ", actualWidth: " << actualRect_.width_ << ", actualHeight :" << actualRect_.height_;
- 	    return oss.str();
- 	}
+    uint32_t width_;
+    uint32_t height_;
+    float_t density_;
+    uint32_t rotation_;
+    bool enableHookRotation_;
+    uint32_t displayOrientation_;
+    bool enableHookDisplayOrientation_;
+    Rect actualRect_ = {0, 0, 0, 0};
+
+    std::string ToString() const
+    {
+        std::ostringstream oss;
+        oss << "width: " << width_ << ", height: " << height_ << ", density: " << density_
+            << ", rotation: " << rotation_ << ", enableHookRotation: " << (enableHookRotation_ ? "true" : "false")
+            << ", orientation: " << displayOrientation_
+            << ", enableHookDisplayOrientation: " << (enableHookDisplayOrientation_ ? "true" : "false")
+            << ", actualPosX: " << actualRect_.posX_ << ", actualPosY: " << actualRect_.posY_
+            << ", actualWidth: " << actualRect_.width_ << ", actualHeight :" << actualRect_.height_;
+        return oss.str();
+    }
 };
 
 /**

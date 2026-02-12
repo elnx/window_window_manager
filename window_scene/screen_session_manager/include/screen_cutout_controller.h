@@ -28,8 +28,8 @@ public:
     ScreenCutoutController() = default;
     sptr<CutoutInfo> GetScreenCutoutInfo(DisplayId displayId) const;
      sptr<CutoutInfo> GetScreenCutoutInfo(DisplayId displayId, uint32_t width,
- 	                                     uint32_t height, Rotation rotation,
- 	                                     sptr<DisplayInfo> displayInfo = nullptr) const;
+                                         uint32_t height, Rotation rotation,
+                                         sptr<DisplayInfo> displayInfo = nullptr) const;
     void GetCutoutArea(DisplayId displayId, uint32_t width, uint32_t height, Rotation rotation,
                        std::vector<DMRect>& cutoutArea) const;
     void GetWaterfallArea(uint32_t width, uint32_t height, Rotation rotation,
@@ -37,8 +37,8 @@ public:
 
 private:
     void RecoverDisplayInfo(uint32_t& dwidth, uint32_t& dheight, sptr<DisplayInfo> displayInfo, Rotation rotation)const;
- 	void HookCutoutInfo(uint32_t& hookWidth, uint32_t& hookHeight, std::vector<DMRect>& boundaryRects,
- 	    sptr<DisplayInfo> displayInfo) const;
+    void HookCutoutInfo(uint32_t& hookWidth, uint32_t& hookHeight, std::vector<DMRect>& boundaryRects,
+        sptr<DisplayInfo> displayInfo) const;
     void CalcWaterfallRects(const std::vector<int>& numberVec, uint32_t displayWidth, uint32_t displayHeight,
                             Rotation rotation, WaterfallDisplayAreaRects& waterfallArea) const;
     void CalcCutoutRects(const std::vector<DMRect>& boundaryRects, uint32_t width, uint32_t height,

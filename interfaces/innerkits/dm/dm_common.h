@@ -675,7 +675,7 @@ struct DMRect {
 * @brief hook diaplayinfo deepending on the window size.
 */
 struct DMHookInfo {
- 	uint32_t width_;
+    uint32_t width_;
  	uint32_t height_;
  	float_t density_;
  	uint32_t rotation_;

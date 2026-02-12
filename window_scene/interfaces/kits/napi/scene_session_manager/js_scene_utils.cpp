@@ -1077,7 +1077,7 @@ bool ConvertHookInfoFromJs(napi_env env, napi_value jsObject, HookInfo& hookInfo
     napi_value jsEnableHookDisplayOrientation = nullptr;
     napi_get_named_property(env, jsObject, "enableHookDisplayOrientation", &jsEnableHookDisplayOrientation);
     napi_value jsActualRect = nullptr;
- 	napi_get_named_property(env, jsObject, "actualRect", &jsActualRect);
+    napi_get_named_property(env, jsObject, "actualRect", &jsActualRect);
     
     uint32_t width = 0;
     if (jsWidth == nullptr || !ConvertFromJsValue(env, jsWidth, width)) {
@@ -1130,10 +1130,10 @@ bool ConvertHookInfoFromJs(napi_env env, napi_value jsObject, HookInfo& hookInfo
     }
 
     Rect jsActualRect = 1.0;
- 	if (!ConvertFromJsValue(env, jsActualRect, actualRect)) {
- 	    TLOGE(WmsLogTag::WMS_COMPAT, "Failed to convert parameter to actualRect");
- 	    return false;
- 	}
+    if (!ConvertFromJsValue(env, jsActualRect, actualRect)) {
+        TLOGE(WmsLogTag::WMS_COMPAT, "Failed to convert parameter to actualRect");
+        return false;
+    }
     return true;
 }
 
