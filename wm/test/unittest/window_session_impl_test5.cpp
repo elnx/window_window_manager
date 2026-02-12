@@ -2765,17 +2765,17 @@ HWTEST_F(WindowSessionImplTest5, RecordWindowLifecycleChange, TestSize.Level1)
 HWTEST_F(WindowSessionImplTest5, WindowStatusToString, TestSize.Level1)
 {
     // Test all WindowStatus enum values return correct strings
-    EXPECT_EQ(WindowStatusToString(WindowStatus::WINDOW_STATUS_UNDEFINED), "UNDEFINED");
-    EXPECT_EQ(WindowStatusToString(WindowStatus::WINDOW_STATUS_FULLSCREEN), "FULLSCREEN");
-    EXPECT_EQ(WindowStatusToString(WindowStatus::WINDOW_STATUS_MAXIMIZE), "MAXIMIZE");
-    EXPECT_EQ(WindowStatusToString(WindowStatus::WINDOW_STATUS_MINIMIZE), "MINIMIZE");
-    EXPECT_EQ(WindowStatusToString(WindowStatus::WINDOW_STATUS_FLOATING), "FLOATING");
-    EXPECT_EQ(WindowStatusToString(WindowStatus::WINDOW_STATUS_SPLITSCREEN), "SPLITSCREEN");
+    EXPECT_EQ(WindowSessionImpl::WindowStatusToString(WindowStatus::WINDOW_STATUS_UNDEFINED), "UNDEFINED");
+    EXPECT_EQ(WindowSessionImpl::WindowStatusToString(WindowStatus::WINDOW_STATUS_FULLSCREEN), "FULLSCREEN");
+    EXPECT_EQ(WindowSessionImpl::WindowStatusToString(WindowStatus::WINDOW_STATUS_MAXIMIZE), "MAXIMIZE");
+    EXPECT_EQ(WindowSessionImpl::WindowStatusToString(WindowStatus::WINDOW_STATUS_MINIMIZE), "MINIMIZE");
+    EXPECT_EQ(WindowSessionImpl::WindowStatusToString(WindowStatus::WINDOW_STATUS_FLOATING), "FLOATING");
+    EXPECT_EQ(WindowSessionImpl::WindowStatusToString(WindowStatus::WINDOW_STATUS_SPLITSCREEN), "SPLITSCREEN");
 
     // Test default branch - invalid enum value
     // Cast a value outside the valid enum range to trigger default case
     WindowStatus invalidStatus = static_cast<WindowStatus>(999);
-    EXPECT_EQ(WindowStatusToString(invalidStatus), "UNKNOWN");
+    EXPECT_EQ(WindowSessionImpl::WindowStatusToString(invalidStatus), "UNKNOWN");
 }
 } // namespace
 } // namespace Rosen
