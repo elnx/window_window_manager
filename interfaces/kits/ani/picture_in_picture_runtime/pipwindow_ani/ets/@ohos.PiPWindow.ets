@@ -30,7 +30,7 @@ export type OnCallback = Callback<typeNode.XComponent> | CallbackState;
 
 export namespace PiPWindow {
   static { loadLibrary('pipwindowani_kit.z') };
-  hilog.info(DOMAIN, TAG, 'PiPWindow load pipwindowani_kit.z finish ');
+  hilog.info(DOMAIN, TAG, 'PiPWindow load pipwindowani_kit.z finish');
   
   export native function isPiPEnabled(): boolean;
 
