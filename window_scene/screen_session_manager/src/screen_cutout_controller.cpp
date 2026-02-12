@@ -123,7 +123,11 @@ void ScreenCutoutController::HookCutoutInfo(uint32_t& hookWidth, uint32_t& hookH
         if (hookBoundaryPosX >= hookLeft && hookBoundaryPosY >= hookTop && absHookBoundaryWidth <= absHookWidth &&
             absHookBoundaryHeight <= absHookHeight) {
             newBoundaryRects.emplace_back(
+<<<<<<< HEAD
                 DMRect{ hookBoundaryPosX, hookBoundaryPosY, hookBoundaryWidth, hookBoundaryHeight});
+=======
+                DMRect{hookBoundaryPosX, hookBoundaryPosY, hookBoundaryWidth, hookBoundaryHeight});
+>>>>>>> c8fe7a18a8033954b7c8c6aac625a9532d36552a
         }
         TLOGI(WmsLogTag::DMS,
               " hook boundary:[hBx: %{public}f, hBY: %{public}f, hBW: %{public}f, hBH: %{public}f],"
@@ -141,6 +145,10 @@ void ScreenCutoutController::GetCutoutArea(DisplayId displayId,
 
     TLOGW(WmsLogTag::DMS, "display:[ID: %{public}" PRIu64 ", W: %{public}u, H: %{public}u, R: %{public}u]"
        "Mode: %{public}u", displayId, width, height, rotation, displayMode);
+<<<<<<< HEAD
+=======
+    
+>>>>>>> c8fe7a18a8033954b7c8c6aac625a9532d36552a
     std::vector<DMRect> boundaryRects;
     if (ScreenSessionManager::GetInstance().IsFoldable() &&
         (displayMode == FoldDisplayMode::MAIN || displayMode == FoldDisplayMode::GLOBAL_FULL)) {
