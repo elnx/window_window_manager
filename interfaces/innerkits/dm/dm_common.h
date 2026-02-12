@@ -682,7 +682,7 @@ struct DMHookInfo {
    bool enableHookRotation_;
    uint32_t displayOrientation_;
    bool enableHookDisplayOrientation_;
-    DMRect actualRect_ = {0, 0 , 0, 0};
+   DMRect actualRect_ = {0, 0, 0, 0};
    bool isFullScreenInForceSplit_;
 };
 
