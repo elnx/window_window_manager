@@ -27,7 +27,7 @@ class ScreenCutoutController : public RefBase {
 public:
     ScreenCutoutController() = default;
     sptr<CutoutInfo> GetScreenCutoutInfo(DisplayId displayId) const;
-     sptr<CutoutInfo> GetScreenCutoutInfo(DisplayId displayId, uint32_t width,
+    sptr<CutoutInfo> GetScreenCutoutInfo(DisplayId displayId, uint32_t width,
                                          uint32_t height, Rotation rotation,
                                          sptr<DisplayInfo> displayInfo = nullptr) const;
     void GetCutoutArea(DisplayId displayId, uint32_t width, uint32_t height, Rotation rotation,

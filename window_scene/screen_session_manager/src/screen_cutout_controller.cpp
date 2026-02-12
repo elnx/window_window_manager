@@ -86,7 +86,7 @@ void ScreenCutoutController::RecoverDisplayInfo(uint32_t& dwidth, uint32_t& dhei
     dwidth = phyWidth;
     dheight = phyHeight;
     TLOGI(WmsLogTag::DMS,"id: %{public}" PRIu64 ", pw: %{public}u, ph: %{public}u, W: %{public}u,"
-        "H: %{public}u", displayInfo->GetDisplayId(), phyWidth,phyHeight, dwidth, dheight);
+        "H: %{public}u", displayInfo->GetDisplayId(), phyWidth, phyHeight, dwidth, dheight);
 }
 
 void ScreenCutoutController::HookCutoutInfo(uint32_t& hookWidth, uint32_t& hookHeight,
@@ -140,7 +140,7 @@ void ScreenCutoutController::GetCutoutArea(DisplayId displayId,
     FoldDisplayMode displayMode = ScreenSceneConfig::GetFoldDisplayMode(width, height);
 
     TLOGW(WmsLogTag::DMS, "display:[ID: %{public}" PRIu64 ", W: %{public}u, H: %{public}u, R: %{public}u]"
- 	    "Mode: %{public}u", displayId, width, height, rotation, displayMode)
+       "Mode: %{public}u", displayId, width, height, rotation, displayMode)
 
     std::vector<DMRect> boundaryRects;
     if (ScreenSessionManager::GetInstance().IsFoldable() &&
