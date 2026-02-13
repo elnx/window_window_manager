@@ -289,7 +289,7 @@ public:
      * Cross Display Move Drag
      */
     std::shared_ptr<RSSurfaceNode> GetSurfaceNodeForMoveDrag() const;
-    std::shared_ptr<RSShadowSurfaceNodeWrapper> GetSurfaceNodeWrapperForMoveDrag();
+    std::shared_ptr<RSShadowSurfaceNodeWrapper> GetSurfaceNodeWrapperForMoveDrag() const;
 
     virtual WSError TransferPointerEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
         bool needNotifyClient = true, bool isExecuteDelayRaise = false);

@@ -287,20 +287,14 @@ std::shared_ptr<RSShadowSurfaceNodeWrapper> Session::GetLeashWinShadowSurfaceNod
 
 std::shared_ptr<RSSurfaceNode> Session::GetSurfaceNodeForMoveDrag() const
 {
-    auto movedSurfaceNode = GetLeashWinSurfaceNode();
-    if (!movedSurfaceNode) {
-        movedSurfaceNode = GetSurfaceNode();
-    }
-    return movedSurfaceNode;
+    auto leashSurfaceNode = GetLeashWinSurfaceNode();
+    return leashSurfaceNode ? leashSurfaceNode : GetSurfaceNode();
 }
 
-std::shared_ptr<RSShadowSurfaceNodeWrapper> Session::GetSurfaceNodeWrapperForMoveDrag()
+std::shared_ptr<RSShadowSurfaceNodeWrapper> Session::GetSurfaceNodeWrapperForMoveDrag() const
 {
-    auto movedSurfaceNodeWrapper = GetLeashWinShadowSurfaceNodeWrapper();
-    if (!movedSurfaceNodeWrapper) {
-        movedSurfaceNodeWrapper = GetShadowSurfaceNodeWrapper();
-    }
-    return movedSurfaceNodeWrapper;
+    auto leashSurfaceNodeWrapper = GetLeashWinShadowSurfaceNodeWrapper();
+    return leashSurfaceNodeWrapper ? leashSurfaceNodeWrapper : GetShadowSurfaceNodeWrapper();
 }
 
 std::shared_ptr<Media::PixelMap> Session::GetSnapshot() const
