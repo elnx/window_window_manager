@@ -236,21 +236,21 @@ HWTEST_F(SceneSessionTest2, TransferPointerEvent01, TestSize.Level1)
 
     std::shared_ptr<MMI::PointerEvent> pointerEvent_ = MMI::PointerEvent::Create();
     pointerEvent_->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_ENTER_WINDOW);
-    ASSERT_EQ(sceneSession->TransferPointerEvent(pointerEvent_), WSError::WS_OK);
+    EXPECT_EQ(sceneSession->TransferPointerEvent(pointerEvent_), WSError::WS_OK);
 
     sceneSession->sessionInfo_.isSystem_ = true;
     pointerEvent_->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_BUTTON_DOWN);
-    ASSERT_EQ(sceneSession->TransferPointerEvent(pointerEvent_), WSError::WS_OK);
+    EXPECT_EQ(sceneSession->TransferPointerEvent(pointerEvent_), WSError::WS_OK);
 
     pointerEvent_->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_ENTER_WINDOW);
-    ASSERT_EQ(sceneSession->TransferPointerEvent(pointerEvent_), WSError::WS_OK);
+    EXPECT_EQ(sceneSession->TransferPointerEvent(pointerEvent_), WSError::WS_OK);
 
     sceneSession->sessionInfo_.isSystem_ = false;
     pointerEvent_->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_BUTTON_DOWN);
-    ASSERT_EQ(sceneSession->TransferPointerEvent(pointerEvent_), WSError::WS_OK);
+    EXPECT_EQ(sceneSession->TransferPointerEvent(pointerEvent_), WSError::WS_OK);
 
     pointerEvent_->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_ENTER_WINDOW);
-    ASSERT_EQ(sceneSession->TransferPointerEvent(pointerEvent_), WSError::WS_OK);
+    EXPECT_EQ(sceneSession->TransferPointerEvent(pointerEvent_), WSError::WS_OK);
 }
 
 /**
