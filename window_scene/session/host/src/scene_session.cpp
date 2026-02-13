@@ -5280,7 +5280,6 @@ void SceneSession::SetSurfaceBoundsWithOriginalNode(const WSRect& rect, bool isG
         surfaceNode->SetFrame(rect.posX_, rect.posY_, rect.width_, rect.height_);
     }
 }
-
 void SceneSession::SetSurfaceBounds(const WSRect& rect, bool isGlobal, bool needFlush)
 {
     const auto windowId = GetPersistentId();
@@ -5321,6 +5320,7 @@ void SceneSession::SetSurfaceBounds(const WSRect& rect, bool isGlobal, bool need
         SetSurfaceBoundsWithOriginalNode(rect, isGlobal);
     }
 }
+
 
 void SceneSession::SetZOrder(uint32_t zOrder)
 {
