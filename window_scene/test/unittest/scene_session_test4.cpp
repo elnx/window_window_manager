@@ -363,7 +363,7 @@ HWTEST_F(SceneSessionTest4, SetSurfaceBounds, TestSize.Level1)
     WSRect rect;
     struct RSSurfaceNodeConfig config;
     std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Create(config);
-    session->surfaceNode_ = surfaceNode;
+    session->SetSurfaceNode(surfaceNode);
     session->SetSurfaceBounds(rect, false);
     session->SetLeashWinSurfaceNode(surfaceNode);
     session->SetSurfaceBounds(rect, false);
