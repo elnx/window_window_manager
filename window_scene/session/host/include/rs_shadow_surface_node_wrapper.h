@@ -71,13 +71,13 @@ class RSShadowSurfaceNodeWrapper {
 public:
     /**
      * @brief Construct wrapper with a surface node.
-     * @param surfaceNode Target surface node.
+     * @param surfaceNode Original surface node.
      */
     explicit RSShadowSurfaceNodeWrapper(std::shared_ptr<RSSurfaceNode> surfaceNode);
 
     /**
      * @brief Construct wrapper with surface node and shadow surface node.
-     * @param surfaceNode Target surface node.
+     * @param surfaceNode       Original surface node.
      * @param shadowSurfaceNode Shadow surface node.
      */
     RSShadowSurfaceNodeWrapper(std::shared_ptr<RSSurfaceNode> surfaceNode,
@@ -94,25 +94,25 @@ public:
      * @brief Enable or disable global position.
      * @param isEnabled Whether global position is enabled.
      */
-    void SetGlobalPositionEnabled(bool isEnabled);
+    virtual void SetGlobalPositionEnabled(bool isEnabled);
 
     /**
-     * @brief Set bounds of the surface node.
-     * @param posX X position.
-     * @param posY Y position.
-     * @param width Width.
-     * @param height Height.
+     * @brief Sets the bounds of the node.
+     * @param positionX The X coordinate of the new bounds.
+     * @param positionY The Y coordinate of the new bounds.
+     * @param width     The width of the new bounds.
+     * @param height    The height of the new bounds.
      */
-    void SetBounds(float posX, float posY, float width, float height);
+    virtual void SetBounds(float positionX, float positionY, float width, float height);
 
     /**
-     * @brief Set frame of the surface node.
-     * @param posX X position.
-     * @param posY Y position.
-     * @param width Width.
-     * @param height Height.
+     * @brief Sets the frame of the node.
+     * @param positionX The X coordinate of the frame.
+     * @param positionY The Y coordinate of the frame.
+     * @param width     The width of the frame.
+     * @param height    The height of the frame.
      */
-    void SetFrame(float posX, float posY, float width, float height);
+    virtual void SetFrame(float positionX, float positionY, float width, float height);
 
 private:
     /**
@@ -123,21 +123,19 @@ private:
 
     /**
      * @brief Attach animatable property from original modifier to shadow modifier.
-     *
-     * @tparam ModifierImplType Modifier implementation type.
-     * @tparam propertyType Property type.
+     * @tparam ModifierImplType  Modifier implementation type.
+     * @tparam propertyType      Property type.
      * @tparam PropertyValueType Property value type.
-     * @param modifierImpl Shadow modifier implementation.
+     * @param  modifierImpl      Shadow modifier implementation.
      */
     template <typename ModifierImplType, ModifierNG::RSPropertyType propertyType, typename PropertyValueType>
     void AttachProperty(const std::shared_ptr<ModifierImplType>& modifierImpl);
 
     /**
      * @brief Initialize shadow modifier based on original surface node modifier.
-     *
-     * @tparam modifierType Modifier type.
+     * @tparam modifierType     Modifier type.
      * @tparam ModifierImplType Modifier implementation type.
-     * @param modifierImpl Shadow modifier implementation.
+     * @param  modifierImpl     Shadow modifier implementation.
      */
     template <ModifierNG::RSModifierType modifierType, typename ModifierImplType>
     void InitModifier(std::shared_ptr<ModifierImplType>& modifierImpl);
