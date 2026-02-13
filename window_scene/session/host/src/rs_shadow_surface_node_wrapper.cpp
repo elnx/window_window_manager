@@ -58,27 +58,27 @@ void RSShadowSurfaceNodeWrapper::SetGlobalPositionEnabled(bool isEnabled)
     node->SetGlobalPositionEnabled(isEnabled);
 }
 
-void RSShadowSurfaceNodeWrapper::SetBounds(float posX, float posY, float width, float height)
+void RSShadowSurfaceNodeWrapper::SetBounds(float positionX, float positionY, float width, float height)
 {
     if (RSAdapterUtil::IsClientMultiInstanceEnabled()) {
         InitBoundsModifier();
         RETURN_IF_NULL(boundsModifier_);
-        boundsModifier_->SetBounds({ posX, posY, width, height });
+        boundsModifier_->SetBounds({ positionX, positionY, width, height });
     } else {
         RETURN_IF_NULL(surfaceNode_);
-        surfaceNode_->SetBounds(posX, posY, width, height);
+        surfaceNode_->SetBounds(positionX, positionY, width, height);
     }
 }
 
-void RSShadowSurfaceNodeWrapper::SetFrame(float posX, float posY, float width, float height)
+void RSShadowSurfaceNodeWrapper::SetFrame(float positionX, float positionY, float width, float height)
 {
     if (RSAdapterUtil::IsClientMultiInstanceEnabled()) {
         InitFrameModifier();
         RETURN_IF_NULL(frameModifier_);
-        frameModifier_->SetFrame({ posX, posY, width, height });
+        frameModifier_->SetFrame({ positionX, positionY, width, height });
     } else {
         RETURN_IF_NULL(surfaceNode_);
-        surfaceNode_->SetFrame(posX, posY, width, height);
+        surfaceNode_->SetFrame(positionX, positionY, width, height);
     }
 }
 
