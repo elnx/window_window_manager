@@ -55,20 +55,17 @@ public:
 private:
     std::shared_ptr<RSSurfaceNode> GetTargetSurfaceNode() const;
 
-    template <ModifierNG::RSModifierType modifierType, typename ModifierImplType>
-    void InitModifier(std::shared_ptr<ModifierImplType>& modifierImpl);
-
     template <typename ModifierImplType, ModifierNG::RSPropertyType propertyType, typename PropertyValueType>
     void AttachProperty(const std::shared_ptr<ModifierImplType>& modifierImpl);
 
+    template <ModifierNG::RSModifierType modifierType, typename ModifierImplType>
+    void InitModifier(std::shared_ptr<ModifierImplType>& modifierImpl);
     void InitBoundsModifier();
     void InitFrameModifier();
 
     bool inRSClientMultiInstance_ = false;
-
     std::shared_ptr<RSSurfaceNode> surfaceNode_;
     std::shared_ptr<RSSurfaceNode> shadowSurfaceNode_;
-
     std::shared_ptr<RSBoundsModifierImpl> boundsModifier_;
     std::shared_ptr<RSFrameModifierImpl> frameModifier_;
 };
