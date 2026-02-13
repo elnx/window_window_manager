@@ -202,9 +202,9 @@ HWTEST_F(SceneSessionTest2, GetSystemAvoidArea, TestSize.Level1)
     WSRect rect({ 1, 1, 1, 1 });
     AvoidArea avoidArea;
     sceneSession->GetSystemAvoidArea(rect, avoidArea);
-    ASSERT_EQ(p, 10);
+    EXPECT_EQ(p, 10);
     sceneSession->GetSystemAvoidArea(rect, avoidArea, true);
-    ASSERT_EQ(p, 10);
+    EXPECT_EQ(p, 10);
 }
 
 /**
