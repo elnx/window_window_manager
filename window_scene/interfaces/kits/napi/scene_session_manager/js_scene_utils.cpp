@@ -1129,7 +1129,7 @@ bool ConvertHookInfoFromJs(napi_env env, napi_value jsObject, HookInfo& hookInfo
         hookInfo.enableHookDisplayOrientation_ = false;
     }
 
-    DMRect actualRect;
+    Rect actualRect;
     if (jsActualRect == nullptr || !ConvertFromJsValue(env, jsActualRect, actualRect)) {
         TLOGE(WmsLogTag::WMS_COMPAT, "Failed to convert parameter to actualRect");
         return false;
