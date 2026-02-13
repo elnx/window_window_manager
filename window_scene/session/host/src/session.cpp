@@ -32,6 +32,7 @@
 #include "fold_screen_state_internel.h"
 #include "image_source.h"
 #include "rs_adapter.h"
+#include "rs_shadow_surface_node_wrapper.h"
 #include "session_coordinate_helper.h"
 #include "session_helper.h"
 #include "surface_capture_future.h"
@@ -45,7 +46,6 @@
 #include "perform_reporter.h"
 #include "session/host/include/scene_persistent_storage.h"
 #include "screen_manager.h"
-#include "rs_shadow_surface_node_wrapper.h"
 
 namespace OHOS::Rosen {
 namespace {
@@ -287,20 +287,14 @@ std::shared_ptr<RSShadowSurfaceNodeWrapper> Session::GetLeashWinShadowSurfaceNod
 
 std::shared_ptr<RSSurfaceNode> Session::GetSurfaceNodeForMoveDrag() const
 {
-    auto movedSurfaceNode = GetLeashWinSurfaceNode();
-    if (!movedSurfaceNode) {
-        movedSurfaceNode = GetSurfaceNode();
-    }
-    return movedSurfaceNode;
+    auto leashSurfaceNode = GetLeashWinSurfaceNode();
+    return leashSurfaceNode ? leashSurfaceNode : GetSurfaceNode();
 }
 
-std::shared_ptr<RSShadowSurfaceNodeWrapper> Session::GetSurfaceNodeWrapperForMoveDrag()
+std::shared_ptr<RSShadowSurfaceNodeWrapper> Session::GetSurfaceNodeWrapperForMoveDrag() const
 {
-    auto movedSurfaceNodeWrapper = GetLeashWinShadowSurfaceNodeWrapper();
-    if (!movedSurfaceNodeWrapper) {
-        movedSurfaceNodeWrapper = GetShadowSurfaceNodeWrapper();
-    }
-    return movedSurfaceNodeWrapper;
+    auto leashSurfaceNodeWrapper = GetLeashWinShadowSurfaceNodeWrapper();
+    return leashSurfaceNodeWrapper ? leashSurfaceNodeWrapper : GetShadowSurfaceNodeWrapper();
 }
 
 std::shared_ptr<Media::PixelMap> Session::GetSnapshot() const

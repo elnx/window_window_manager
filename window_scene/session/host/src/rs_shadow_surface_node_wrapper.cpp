@@ -33,8 +33,7 @@ RSShadowSurfaceNodeWrapper::RSShadowSurfaceNodeWrapper(std::shared_ptr<RSSurface
     : surfaceNode_(surfaceNode)
 {
     // Shadow node dependends on RS client multi-instance solution
-    inRSClientMultiInstance_ = RSAdapterUtil::IsClientMultiInstanceEnabled();
-    if (inRSClientMultiInstance_ && surfaceNode_) {
+    if (RSAdapterUtil::IsClientMultiInstanceEnabled() && surfaceNode_) {
         shadowSurfaceNode_ = surfaceNode_->CreateShadowSurfaceNode();
     }
 }
@@ -61,7 +60,7 @@ void RSShadowSurfaceNodeWrapper::SetGlobalPositionEnabled(bool isEnabled)
 
 void RSShadowSurfaceNodeWrapper::SetBounds(float posX, float posY, float width, float height)
 {
-    if (inRSClientMultiInstance_) {
+    if (RSAdapterUtil::IsClientMultiInstanceEnabled()) {
         InitBoundsModifier();
         RETURN_IF_NULL(boundsModifier_);
         boundsModifier_->SetBounds({ posX, posY, width, height });
@@ -73,7 +72,7 @@ void RSShadowSurfaceNodeWrapper::SetBounds(float posX, float posY, float width, 
 
 void RSShadowSurfaceNodeWrapper::SetFrame(float posX, float posY, float width, float height)
 {
-    if (inRSClientMultiInstance_) {
+    if (RSAdapterUtil::IsClientMultiInstanceEnabled()) {
         InitFrameModifier();
         RETURN_IF_NULL(frameModifier_);
         frameModifier_->SetFrame({ posX, posY, width, height });
@@ -81,6 +80,28 @@ void RSShadowSurfaceNodeWrapper::SetFrame(float posX, float posY, float width, f
         RETURN_IF_NULL(surfaceNode_);
         surfaceNode_->SetFrame(posX, posY, width, height);
     }
+}
+
+template <typename ModifierImplType, ModifierNG::RSPropertyType propertyType, typename PropertyValueType>
+void RSShadowSurfaceNodeWrapper::AttachProperty(const std::shared_ptr<ModifierImplType>& modifierImpl)
+{
+    RETURN_IF_NULL(modifierImpl);
+
+    if (modifierImpl->GetProperty(propertyType) != nullptr) {
+        return;
+    }
+
+    auto modifier = surfaceNode_->GetModifierByType(modifierImpl->GetType());
+    RETURN_IF_NULL(modifier);
+
+    auto property = modifier->GetProperty(propertyType);
+    RETURN_IF_NULL(property);
+
+    auto propertyImpl = std::make_shared<RSAnimatablePropertyImpl<PropertyValueType>>();
+    propertyImpl->SetPropertyId(property->GetId());
+
+    AutoRSTransaction trans(shadowSurfaceNode_);
+    modifierImpl->AttachProperty(propertyType, propertyImpl);
 }
 
 template <ModifierNG::RSModifierType modifierType, typename ModifierImplType>
@@ -104,28 +125,6 @@ void RSShadowSurfaceNodeWrapper::InitModifier(std::shared_ptr<ModifierImplType>&
 
     AutoRSTransaction trans(shadowSurfaceNode_);
     shadowSurfaceNode_->AddModifier(modifierImpl);
-}
-
-template <typename ModifierImplType, ModifierNG::RSPropertyType propertyType, typename PropertyValueType>
-void RSShadowSurfaceNodeWrapper::AttachProperty(const std::shared_ptr<ModifierImplType>& modifierImpl)
-{
-    RETURN_IF_NULL(modifierImpl);
-
-    if (modifierImpl->GetProperty(propertyType) != nullptr) {
-        return;
-    }
-
-    auto modifier = surfaceNode_->GetModifierByType(modifierImpl->GetType());
-    RETURN_IF_NULL(modifier);
-
-    auto property = modifier->GetProperty(propertyType);
-    RETURN_IF_NULL(property);
-
-    auto propertyImpl = std::make_shared<RSAnimatablePropertyImpl<PropertyValueType>>();
-    propertyImpl->SetPropertyId(property->GetId());
-
-    AutoRSTransaction trans(shadowSurfaceNode_);
-    modifierImpl->AttachProperty(propertyType, propertyImpl);
 }
 
 void RSShadowSurfaceNodeWrapper::InitBoundsModifier()
