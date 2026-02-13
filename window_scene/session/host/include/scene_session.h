@@ -1497,7 +1497,7 @@ private:
      * @param rect     Window bounds to be applied.
      * @param isGlobal Indicates whether global positioning is enabled.
      */
-    void SetSurfaceBoundsWithShadowNode(const WSRect& rect, bool isGlobal);
+    virtual void SetSurfaceBoundsWithShadowNode(const WSRect& rect, bool isGlobal);
 
     /**
      * @brief Set surface bounds via the original surface node.
@@ -1508,7 +1508,7 @@ private:
      * @param rect     Window bounds to be applied.
      * @param isGlobal Indicates whether global positioning is enabled.
      */
-    void SetSurfaceBoundsWithOriginalNode(const WSRect& rect, bool isGlobal);
+    virtual void SetSurfaceBoundsWithOriginalNode(const WSRect& rect, bool isGlobal);
 
     /*
      * Window Decor
