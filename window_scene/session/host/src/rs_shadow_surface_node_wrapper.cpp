@@ -83,6 +83,28 @@ void RSShadowSurfaceNodeWrapper::SetFrame(float posX, float posY, float width, f
     }
 }
 
+template <typename ModifierImplType, ModifierNG::RSPropertyType propertyType, typename PropertyValueType>
+void RSShadowSurfaceNodeWrapper::AttachProperty(const std::shared_ptr<ModifierImplType>& modifierImpl)
+{
+    RETURN_IF_NULL(modifierImpl);
+
+    if (modifierImpl->GetProperty(propertyType) != nullptr) {
+        return;
+    }
+
+    auto modifier = surfaceNode_->GetModifierByType(modifierImpl->GetType());
+    RETURN_IF_NULL(modifier);
+
+    auto property = modifier->GetProperty(propertyType);
+    RETURN_IF_NULL(property);
+
+    auto propertyImpl = std::make_shared<RSAnimatablePropertyImpl<PropertyValueType>>();
+    propertyImpl->SetPropertyId(property->GetId());
+
+    AutoRSTransaction trans(shadowSurfaceNode_);
+    modifierImpl->AttachProperty(propertyType, propertyImpl);
+}
+
 template <ModifierNG::RSModifierType modifierType, typename ModifierImplType>
 void RSShadowSurfaceNodeWrapper::InitModifier(std::shared_ptr<ModifierImplType>& modifierImpl)
 {
@@ -104,28 +126,6 @@ void RSShadowSurfaceNodeWrapper::InitModifier(std::shared_ptr<ModifierImplType>&
 
     AutoRSTransaction trans(shadowSurfaceNode_);
     shadowSurfaceNode_->AddModifier(modifierImpl);
-}
-
-template <typename ModifierImplType, ModifierNG::RSPropertyType propertyType, typename PropertyValueType>
-void RSShadowSurfaceNodeWrapper::AttachProperty(const std::shared_ptr<ModifierImplType>& modifierImpl)
-{
-    RETURN_IF_NULL(modifierImpl);
-
-    if (modifierImpl->GetProperty(propertyType) != nullptr) {
-        return;
-    }
-
-    auto modifier = surfaceNode_->GetModifierByType(modifierImpl->GetType());
-    RETURN_IF_NULL(modifier);
-
-    auto property = modifier->GetProperty(propertyType);
-    RETURN_IF_NULL(property);
-
-    auto propertyImpl = std::make_shared<RSAnimatablePropertyImpl<PropertyValueType>>();
-    propertyImpl->SetPropertyId(property->GetId());
-
-    AutoRSTransaction trans(shadowSurfaceNode_);
-    modifierImpl->AttachProperty(propertyType, propertyImpl);
 }
 
 void RSShadowSurfaceNodeWrapper::InitBoundsModifier()
