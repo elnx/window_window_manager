@@ -1256,11 +1256,11 @@ struct Rect {
 
 inline constexpr Rect Rect::EMPTY_RECT { 0, 0, 0, 0 };
 
- /**
-* @struct HookInfo.
-*
-* @brief hook diaplayinfo deepending on the window size.
-*/
+/**
+ * @struct HookInfo.
+ *
+ * @brief hook diaplayinfo deepending on the window size.
+ */
 struct HookInfo {
     uint32_t width_;
     uint32_t height_;
@@ -1269,7 +1269,7 @@ struct HookInfo {
     bool enableHookRotation_;
     uint32_t displayOrientation_;
     bool enableHookDisplayOrientation_;
-    DMRect actualRect_ = {0, 0, 0, 0};
+    Rect actualRect_ = { 0, 0, 0, 0};
 
     std::string ToString() const
     {
