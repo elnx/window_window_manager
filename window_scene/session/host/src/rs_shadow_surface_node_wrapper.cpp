@@ -29,26 +29,59 @@
 
 namespace OHOS {
 namespace Rosen {
-RSShadowSurfaceNodeWrapper::RSShadowSurfaceNodeWrapper(std::shared_ptr<RSSurfaceNode> surfaceNode)
-    : surfaceNode_(surfaceNode)
+RSShadowSurfaceNodeWrapper::RSShadowSurfaceNodeWrapper(std::shared_ptr<RSSurfaceNode> surfaceNode,
+                                                       std::unique_ptr<RSClientModeProvider> modeProvider) :
+                                                       surfaceNode_(surfaceNode), modeProvider_(std::move(modeProvider))
 {
-    // Shadow node dependends on RS client multi-instance solution
-    if (RSAdapterUtil::IsClientMultiInstanceEnabled() && surfaceNode_) {
-        shadowSurfaceNode_ = surfaceNode_->CreateShadowSurfaceNode();
+    if (IsMultiInstanceMode()) {
+        shadowSurfaceNode_ = surfaceNode_ && surfaceNode_->CreateShadowSurfaceNode();
+        TLOGD(WmsLogTag::WMS_LAYOUT,
+              "RS client multi-instance mode enabled, "
+              "create shadow surface node: %{public}s for surface node: %{public}s",
+              RSAdapterUtil::RSSurfaceNodeToStr(shadowSurfaceNode_).c_str(),
+              RSAdapterUtil::RSSurfaceNodeToStr(surfaceNode_).c_str());
+    } else {
+        TLOGD(WmsLogTag::WMS_LAYOUT,
+              "RS client multi-instance mode disabled, use original surface node: %{public}s",
+              RSAdapterUtil::RSSurfaceNodeToStr(surfaceNode_).c_str());
     }
+}
+
+RSShadowSurfaceNodeWrapper::RSShadowSurfaceNodeWrapper(std::shared_ptr<RSSurfaceNode> surfaceNode,
+                                                       std::shared_ptr<RSSurfaceNode> shadowSurfaceNode,
+                                                       std::unique_ptr<RSClientModeProvider> modeProvider) :
+                                                       surfaceNode_(surfaceNode), modeProvider_(std::move(modeProvider))
+{
+    if (IsMultiInstanceMode()) {
+        shadowSurfaceNode_ = shadowSurfaceNode;
+        TLOGD(WmsLogTag::WMS_LAYOUT,
+              "RS client multi-instance mode is enabled, "
+              "use provided shadow surface node: %{public}s for surface node: %{public}s",
+              RSAdapterUtil::RSSurfaceNodeToStr(shadowSurfaceNode_).c_str(),
+              RSAdapterUtil::RSSurfaceNodeToStr(surfaceNode_).c_str());
+    } else {
+        TLOGD(WmsLogTag::WMS_LAYOUT,
+              "RS client multi-instance mode is disabled, use original surface node: %{public}s",
+              RSAdapterUtil::RSSurfaceNodeToStr(surfaceNode_).c_str());
+    }
+}
+
+bool RSShadowSurfaceNodeWrapper::IsMultiInstanceMode() const
+{
+    return modeProvider_ ? modeProvider_->IsMultiInstanceMode() : false;
 }
 
 std::shared_ptr<RSUIContext> RSShadowSurfaceNodeWrapper::GetRSUIContext() const
 {
-    RETURN_IF_RS_CLIENT_MULTI_INSTANCE_DISABLED(nullptr);
-    RETURN_IF_NULL(shadowSurfaceNode_, nullptr);
-    return shadowSurfaceNode_->GetRSUIContext();
+    if (!IsMultiInstanceMode()) {
+        return nullptr;
+    }
+    return shadowSurfaceNode_ ? shadowSurfaceNode_->GetRSUIContext() : nullptr;
 }
 
 std::shared_ptr<RSSurfaceNode> RSShadowSurfaceNodeWrapper::GetTargetSurfaceNode() const
 {
-    RETURN_IF_RS_CLIENT_MULTI_INSTANCE_DISABLED(surfaceNode_);
-    return shadowSurfaceNode_;
+    return IsMultiInstanceMode() ? shadowSurfaceNode_ : surfaceNode_;
 }
 
 void RSShadowSurfaceNodeWrapper::SetGlobalPositionEnabled(bool isEnabled)
@@ -58,27 +91,27 @@ void RSShadowSurfaceNodeWrapper::SetGlobalPositionEnabled(bool isEnabled)
     node->SetGlobalPositionEnabled(isEnabled);
 }
 
-void RSShadowSurfaceNodeWrapper::SetBounds(float posX, float posY, float width, float height)
+void RSShadowSurfaceNodeWrapper::SetBounds(float positionX, float positionY, float width, float height)
 {
-    if (RSAdapterUtil::IsClientMultiInstanceEnabled()) {
+    if (IsMultiInstanceMode()) {
         InitBoundsModifier();
         RETURN_IF_NULL(boundsModifier_);
-        boundsModifier_->SetBounds({ posX, posY, width, height });
+        boundsModifier_->SetBounds({ positionX, positionY, width, height });
     } else {
         RETURN_IF_NULL(surfaceNode_);
-        surfaceNode_->SetBounds(posX, posY, width, height);
+        surfaceNode_->SetBounds(positionX, positionY, width, height);
     }
 }
 
-void RSShadowSurfaceNodeWrapper::SetFrame(float posX, float posY, float width, float height)
+void RSShadowSurfaceNodeWrapper::SetFrame(float positionX, float positionY, float width, float height)
 {
-    if (RSAdapterUtil::IsClientMultiInstanceEnabled()) {
+    if (IsMultiInstanceMode()) {
         InitFrameModifier();
         RETURN_IF_NULL(frameModifier_);
-        frameModifier_->SetFrame({ posX, posY, width, height });
+        frameModifier_->SetFrame({ positionX, positionY, width, height });
     } else {
         RETURN_IF_NULL(surfaceNode_);
-        surfaceNode_->SetFrame(posX, posY, width, height);
+        surfaceNode_->SetFrame(positionX, positionY, width, height);
     }
 }
 
@@ -107,7 +140,6 @@ void RSShadowSurfaceNodeWrapper::AttachProperty(const std::shared_ptr<ModifierIm
 template <ModifierNG::RSModifierType modifierType, typename ModifierImplType>
 void RSShadowSurfaceNodeWrapper::InitModifier(std::shared_ptr<ModifierImplType>& modifierImpl)
 {
-    RETURN_IF_RS_CLIENT_MULTI_INSTANCE_DISABLED();
     if (modifierImpl) {
         return;
     }
