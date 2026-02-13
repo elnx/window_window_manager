@@ -4515,7 +4515,7 @@ void OHOS::Rosen::ScreenSessionManagerProxy::UpdateDisplayHookInfo(int32_t uid, 
         !data.WriteBool(hookInfo.enableHookRotation_) || !data.WriteUint32(hookInfo.displayOrientation_) ||
         !data.WriteBool(hookInfo.enableHookDisplayOrientation_) ||
         !data.WriteBool(hookInfo.isFullScreenInForceSplit_) ||
-        !data.WriteUint32(hookInfo.actualRect_.posX_) || !data.WriteUint32(hookInfo.actualRect_.posY_) ||
+        !data.WriteInt32(hookInfo.actualRect_.posX_) || !data.WriteInt32(hookInfo.actualRect_.posY_) ||
         !data.WriteUint32(hookInfo.actualRect_.width_) ||!data.WriteUint32(hookInfo.actualRect_.height_)) {
         TLOGE(WmsLogTag::DMS, "Write hookInfo failed");
         return;
