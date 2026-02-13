@@ -50,6 +50,7 @@
 #include "process_options.h"
 #include "rate_limited_logger.h"
 #include "rs_adapter.h"
+#include "rs_shadow_surface_node_wrapper.h"
 #include "session_coordinate_helper.h"
 #include "session/screen/include/screen_session.h"
 #include "screen_session_manager_client/include/screen_session_manager_client.h"
@@ -70,7 +71,6 @@
 #include "session/host/include/atomicservice_basic_engine_plugin.h"
 #include "session/host/include/multi_instance_manager.h"
 #include "session/host/include/pc_fold_screen_controller.h"
-#include "rs_shadow_surface_node_wrapper.h"
 
 #ifdef POWER_MANAGER_ENABLE
 #include <power_mgr_client.h>
@@ -5238,13 +5238,6 @@ void SceneSession::SetSurfaceBoundsWithAnimation(
         }, finishCallback);
 }
 
-bool SceneSession::IsDraggableSpecialWindow() const
-{
-    const auto windowType = GetWindowType();
-    return WindowHelper::IsPipWindow(windowType) || WindowHelper::IsSubWindow(windowType) ||
-           WindowHelper::IsDialogWindow(windowType) || WindowHelper::IsSystemWindow(windowType);
-}
-
 void SceneSession::SetSurfaceBoundsWithShadowNode(const WSRect& rect, bool isGlobal)
 {
     auto shadowSurfaceNodeWrapper = GetShadowSurfaceNodeWrapper();
@@ -5262,11 +5255,7 @@ void SceneSession::SetSurfaceBoundsWithShadowNode(const WSRect& rect, bool isGlo
             leashWinShadowSurfaceNodeWrapper->SetBounds(rect.posX_, rect.posY_, rect.width_, rect.height_);
             leashWinShadowSurfaceNodeWrapper->SetFrame(rect.posX_, rect.posY_, rect.width_, rect.height_);
         }
-        return;
-    }
-
-    // NOTE: This judgment might be redundant and can be removed later.
-    if (IsDraggableSpecialWindow()) {
+    } else {
         AutoRSTransaction trans(shadowSurfaceNodeWrapper);
         shadowSurfaceNodeWrapper->SetGlobalPositionEnabled(isGlobal);
         shadowSurfaceNodeWrapper->SetBounds(rect.posX_, rect.posY_, rect.width_, rect.height_);
@@ -5285,11 +5274,7 @@ void SceneSession::SetSurfaceBoundsWithOriginalNode(const WSRect& rect, bool isG
         leashWinSurfaceNode->SetGlobalPositionEnabled(isGlobal);
         leashWinSurfaceNode->SetBounds(rect.posX_, rect.posY_, rect.width_, rect.height_);
         leashWinSurfaceNode->SetFrame(rect.posX_, rect.posY_, rect.width_, rect.height_);
-        return;
-    }
-
-    // NOTE: This judgment might be redundant and can be removed later.
-    if (IsDraggableSpecialWindow()) {
+    } else {
         surfaceNode->SetGlobalPositionEnabled(isGlobal);
         surfaceNode->SetBounds(rect.posX_, rect.posY_, rect.width_, rect.height_);
         surfaceNode->SetFrame(rect.posX_, rect.posY_, rect.width_, rect.height_);
@@ -5322,6 +5307,7 @@ void SceneSession::SetSurfaceBounds(const WSRect& rect, bool isGlobal, bool need
     // immediately to avoid affecting the next drag operation.
     if (!needFlush) {
         needFlush = moveDragController_ && !moveDragController_->IsWindowCrossScreenOnDragEnd();
+        TLOGD(WmsLogTag::WMS_KEYBOARD, "On drag end, needFlush: %{public}d", needFlush);
     }
 
     // If the bounds update needs to be flushed to RS immediately, operate on a

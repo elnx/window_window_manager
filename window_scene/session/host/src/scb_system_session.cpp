@@ -17,10 +17,11 @@
 
 #include <hisysevent.h>
 #include "pointer_event.h"
-#include "rs_adapter.h"
 #include <ui/rs_surface_node.h>
-#include "window_manager_hilog.h"
+
+#include "rs_adapter.h"
 #include "rs_shadow_surface_node_wrapper.h"
+#include "window_manager_hilog.h"
 
 namespace OHOS::Rosen {
 namespace {

@@ -1482,13 +1482,6 @@ private:
     bool ShouldSkipUpdateRectNotify(const WSRect& rect);
 
     /**
-     * @brief Determine if the window is a special draggable type.
-     *
-     * @return True if the window is a draggable special window; false otherwise.
-     */
-    bool IsDraggableSpecialWindow() const;
-
-    /**
      * @brief Set surface bounds via the shadow surface node.
      *
      * This path is used for immediate RS commit to avoid flushing other pending
@@ -1497,18 +1490,17 @@ private:
      * @param rect     Window bounds to be applied.
      * @param isGlobal Indicates whether global positioning is enabled.
      */
-    void SetSurfaceBoundsWithShadowNode(const WSRect& rect, bool isGlobal);
+    virtual void SetSurfaceBoundsWithShadowNode(const WSRect& rect, bool isGlobal);
 
     /**
      * @brief Set surface bounds via the original surface node.
      *
-     * This path is used for normal transaction commit together with ArkUI
-     * relayout. The shadow node will be synchronized later if needed.
+     * This path is used for normal transaction commit together with ArkUI relayout.
      *
      * @param rect     Window bounds to be applied.
      * @param isGlobal Indicates whether global positioning is enabled.
      */
-    void SetSurfaceBoundsWithOriginalNode(const WSRect& rect, bool isGlobal);
+    virtual void SetSurfaceBoundsWithOriginalNode(const WSRect& rect, bool isGlobal);
 
     /*
      * Window Decor
