@@ -71,18 +71,20 @@ class RSShadowSurfaceNodeWrapper {
 public:
     /**
      * @brief Construct wrapper with a surface node.
-     * @param surfaceNode Target surface node.
+     * @param surfaceNode Original surface node.
      */
     explicit RSShadowSurfaceNodeWrapper(std::shared_ptr<RSSurfaceNode> surfaceNode);
 
     /**
      * @brief Construct wrapper with surface node and shadow surface node.
-     * @param surfaceNode Target surface node.
+     * @param surfaceNode Original surface node.
      * @param shadowSurfaceNode Shadow surface node.
      */
     RSShadowSurfaceNodeWrapper(std::shared_ptr<RSSurfaceNode> surfaceNode,
                                std::shared_ptr<RSSurfaceNode> shadowSurfaceNode) :
                                surfaceNode_(surfaceNode), shadowSurfaceNode_(shadowSurfaceNode) {}
+
+    virtual ~RSShadowSurfaceNodeWrapper() = default;
 
     /**
      * @brief Get RSUIContext from shadow surface node.
@@ -94,7 +96,7 @@ public:
      * @brief Enable or disable global position.
      * @param isEnabled Whether global position is enabled.
      */
-    void SetGlobalPositionEnabled(bool isEnabled);
+    virtual void SetGlobalPositionEnabled(bool isEnabled);
 
     /**
      * @brief Set bounds of the surface node.
@@ -103,7 +105,7 @@ public:
      * @param width Width.
      * @param height Height.
      */
-    void SetBounds(float posX, float posY, float width, float height);
+    virtual void SetBounds(float posX, float posY, float width, float height);
 
     /**
      * @brief Set frame of the surface node.
@@ -112,7 +114,7 @@ public:
      * @param width Width.
      * @param height Height.
      */
-    void SetFrame(float posX, float posY, float width, float height);
+    virtual void SetFrame(float posX, float posY, float width, float height);
 
 private:
     /**
