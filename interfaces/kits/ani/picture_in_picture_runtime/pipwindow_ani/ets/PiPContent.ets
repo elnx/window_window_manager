@@ -85,6 +85,7 @@ struct PiPContent {
   private xComponent: typeNode.XComponent | null | undefined = undefined;
 
   validateNode(node: typeNode.XComponent | null | undefined): boolean {
+    hilog.info(DOMAIN, TAG, 'validateNode start');  // debug
     if (node === null || node === undefined) {
       hilog.info(DOMAIN, TAG, 'validateNode node is null or undefined');  // debug
       return false;
