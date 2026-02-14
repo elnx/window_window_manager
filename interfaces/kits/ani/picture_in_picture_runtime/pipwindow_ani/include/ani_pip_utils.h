@@ -24,13 +24,21 @@
 
 namespace OHOS {
 namespace Rosen {
-ani_ref AniGetUndefined(ani_env* env);
-ani_ref AniThrowError(ani_env* env, WMError error, std::string msg = "");
-std::string GetErrorMsg(WmErrorCode errorCode);
-ani_status GetStdString(ani_env *env, ani_string ani_str, std::string &result);
-void* GetAbilityContext(ani_env *env, ani_object aniObj);
-ani_status CallAniFunctionVoid(ani_env* env, const char* ns, const char* fn, const char* signature, ...);
-ani_status GetAniString(ani_env* env, const std::string& str, ani_string* result);
+class AniPipUtils {
+public:
+    AniPipUtils() = default;
+    ~AniPipUtils() = default;
+    static ani_object AniGetUndefined(ani_env* env);
+    static ani_ref AniThrowError(ani_env* env, WMError error, std::string msg = "");
+    static std::string GetErrorMsg(WmErrorCode errorCode);
+    static ani_status GetStdString(ani_env *env, ani_string ani_str, std::string &result);
+    static void* GetAbilityContext(ani_env *env, ani_object aniObj);
+    static ani_status CallAniFunctionVoid(ani_env* env, const char* ns, const char* fn, const char* signature, ...);
+    static ani_status GetAniString(ani_env* env, const std::string& str, ani_string* result);
+private:
+    static ani_status CreateBusinessError(ani_env* env, int32_t error, std::string message, ani_object* err);
+};
+
 } // Rosen
 } // OHOS
 #endif // ANI_PIP_UTILS_H
