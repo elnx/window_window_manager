@@ -74,7 +74,7 @@ ani_status AniPiPWindow::Init(ani_env* env, ani_namespace nsp)
         TLOGE(WmsLogTag::WMS_PIP, "call setNativeObj func failed: %{public}u", ret);
         return ret;
     }
-    return ret;
+    return ANI_OK;
 }
 
 ani_ref AniPiPWindow::CreateAniPiPControllerObject(ani_env* env, sptr<PictureInPictureControllerAni>& pipController)
@@ -85,30 +85,30 @@ ani_ref AniPiPWindow::CreateAniPiPControllerObject(ani_env* env, sptr<PictureInP
     ani_status ret;
     if ((ret = env->FindClass("@ohos.PiPWindow.PiPWindow.PiPControllerInternal", &cls)) != ANI_OK) {
         TLOGD(WmsLogTag::WMS_PIP, "failed to find class PiPControllerInternal %{public}u", ret);
-        return AniGetUndefined(env);
+        return AniPipUtils::AniGetUndefined(env);
     }
     std::unique_ptr<AniPipController> aniPiPController = std::make_unique<AniPipController>(pipController);
 
     ani_method initFunc = nullptr;
     if ((ret = env->Class_FindMethod(cls, "<ctor>", ":", &initFunc)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_PIP, "get ctor fail %{public}u", ret);
-        return AniGetUndefined(env);
+        return AniPipUtils::AniGetUndefined(env);
     }
     ani_object obj = nullptr;
     if ((ret = env->Object_New(cls, initFunc, &obj)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_PIP, "failed to create ani obj %{public}u", ret);
-        return AniGetUndefined(env);
+        return AniPipUtils::AniGetUndefined(env);
     }
     ani_method setObjFunc = nullptr;
     if ((ret = env->Class_FindMethod(cls, "setNativeObj", "l:", &setObjFunc)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_PIP, "get setNativeObj fail %{public}u", ret);
-        return AniGetUndefined(env);
+        return AniPipUtils::AniGetUndefined(env);
     }
 
     ret = env->Object_CallMethod_Void(obj, setObjFunc, reinterpret_cast<ani_long>(aniPiPController.get()));
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::WMS_PIP, "set setNativeObj failed %{public}u", ret);
-        return AniGetUndefined(env);
+        return AniPipUtils::AniGetUndefined(env);
     }
 
     AddAniPiPControllerObj(aniPiPController.release(), obj);
@@ -126,14 +126,14 @@ ani_status AniPiPWindow::DelAniPiPControllerObj(AniPipController* aniPipControll
 {
     std::lock_guard<std::mutex> lock(mtxLocalObjs_);
     auto it = localObjs.find(aniPipController);
-    if (it != localObjs.end()) {
-        TLOGI(WmsLogTag::WMS_SYSTEM, "del aniPipController success");
-        delete aniPipController;
-        localObjs.erase(it);
-        return ANI_OK;
+    if (it == localObjs.end()) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "del aniPipController failed, no such aniPipController");
+        return ANI_ERROR;
     }
-    TLOGE(WmsLogTag::WMS_SYSTEM, "del aniPipController failed");
-    return ANI_ERROR;
+    delete aniPipController;
+    localObjs.erase(it);
+    TLOGI(WmsLogTag::WMS_SYSTEM, "del aniPipController success");
+    return ANI_OK;
 }
 
 void AniPiPWindow::Finalizer(ani_env* env, ani_long nativeObj)
@@ -141,7 +141,7 @@ void AniPiPWindow::Finalizer(ani_env* env, ani_long nativeObj)
     TLOGI(WmsLogTag::WMS_PIP, "start");
     AniPipController* aniPipController = reinterpret_cast<AniPipController*>(nativeObj);
     if (!aniPipController) {
-        AniThrowError(env, WMError::WM_ERROR_NULLPTR, "aniPipController is nullptr, skip");
+        AniPipUtils::AniThrowError(env, WMError::WM_ERROR_NULLPTR, "aniPipController is nullptr, skip");
         return;
     }
     AniPipController::DelListener(env);
@@ -151,7 +151,7 @@ void AniPiPWindow::Finalizer(ani_env* env, ani_long nativeObj)
     }
 }
 
-static bool checkControlsRules(uint32_t pipTemplateType, std::vector<std::uint32_t> controlGroups)
+bool AniPiPWindow::checkControlsRules(uint32_t pipTemplateType, std::vector<std::uint32_t> controlGroups)
 {
     TLOGI(WmsLogTag::WMS_PIP, "start");
     auto iter = TEMPLATE_CONTROL_MAP.find(static_cast<PiPTemplateType>(pipTemplateType));
@@ -182,7 +182,7 @@ static bool checkControlsRules(uint32_t pipTemplateType, std::vector<std::uint32
     return true;
 }
 
-static bool checkOptionParams(PipOptionAni& option)
+bool AniPiPWindow::checkOptionParams(PipOptionAni& option)
 {
     TLOGI(WmsLogTag::WMS_PIP, "start");
     if (option.GetContext() == nullptr) {
@@ -210,12 +210,9 @@ static bool checkOptionParams(PipOptionAni& option)
     return checkControlsRules(pipTemplateType, option.GetControlGroup());
 }
 
-static bool GetControlGroupFromJs(ani_env* env, ani_ref controlGroup, std::vector<std::uint32_t>& controls)
+bool AniPiPWindow::GetControlGroupFromJs(ani_env* env, ani_ref controlGroup, std::vector<std::uint32_t>& controls)
 {
     TLOGI(WmsLogTag::WMS_PIP, "start");
-    if (controlGroup == nullptr) {
-        return false;
-    }
 
     ani_size length = 0;
     auto array = static_cast<ani_array>(controlGroup);
@@ -238,149 +235,179 @@ static bool GetControlGroupFromJs(ani_env* env, ani_ref controlGroup, std::vecto
     return true;
 }
 
-bool OptionSetContext(ani_env* env, ani_object optionObject, PipOptionAni& option)
+bool AniPiPWindow::OptionSetContext(ani_env* env, ani_object optionObject, PipOptionAni& option)
 {
+    ani_status result;
     ani_ref contextPtrValue;
-    env->Object_GetPropertyByName_Ref(optionObject, "context", &contextPtrValue);
+    result = env->Object_GetPropertyByName_Ref(optionObject, "context", &contextPtrValue);
     ani_boolean isContextUndefined = false;
     env->Reference_IsUndefined(contextPtrValue, &isContextUndefined);
     void* contextPtr = nullptr;
-    if (!isContextUndefined) {
-        TLOGI(WmsLogTag::WMS_PIP, "[GetPiPOption]begin");
-        ani_object aniContextPtr = reinterpret_cast<ani_object>(contextPtrValue);
-        contextPtr = GetAbilityContext(env, aniContextPtr);
-        auto context = static_cast<std::weak_ptr<AbilityRuntime::Context>*>(contextPtr);
-        if (context == nullptr) {
-            TLOGE(WmsLogTag::WMS_PIP, "context is nullptr");
-            return false;
-        }
-        option.SetContext(contextPtr);
-        return true;
+    if (isContextUndefined || result != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_PIP, "context is invalid");
+        return false;
     }
-    return false;
+    TLOGI(WmsLogTag::WMS_PIP, "[GetPiPOption]set context begin");
+    ani_object aniContextPtr = reinterpret_cast<ani_object>(contextPtrValue);
+    contextPtr = AniPipUtils::GetAbilityContext(env, aniContextPtr);
+    auto context = static_cast<std::weak_ptr<AbilityRuntime::Context>*>(contextPtr);
+    if (context == nullptr) {
+        TLOGE(WmsLogTag::WMS_PIP, "context is nullptr");
+        return false;
+    }
+    option.SetContext(contextPtr);
+    return true;
 }
 
-bool OptionSetXComponentController(ani_env* env, ani_object optionObject, PipOptionAni& option)
+bool AniPiPWindow::OptionSetXComponentController(ani_env* env, ani_object optionObject, PipOptionAni& option)
 {
     ani_status result;
     ani_ref xComponentControllerRef = nullptr;
     result = env->Object_GetPropertyByName_Ref(optionObject, "componentController", &xComponentControllerRef);
     ani_boolean isComponentControllerUndefined = false;
     env->Reference_IsUndefined(xComponentControllerRef, &isComponentControllerUndefined);
-    if (!isComponentControllerUndefined && result == ANI_OK) {
-        TLOGI(WmsLogTag::WMS_PIP, "[GetPiPOption]set xComponentControllerResult begin");
-        ani_object xComponentControllerValue = static_cast<ani_object>(xComponentControllerRef);
-        std::shared_ptr<XComponentController> xComponentControllerResult =
-            XComponentController::GetXComponentControllerFromAniValue(env, xComponentControllerValue);
-        option.SetXComponentController(xComponentControllerResult);
-        return true;
+    if (isComponentControllerUndefined || result != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_PIP, "componentController is invalid");
+        return false;
     }
-    return false;
+    TLOGI(WmsLogTag::WMS_PIP, "[GetPiPOption]set xComponentControllerResult begin");
+    ani_object xComponentControllerValue = static_cast<ani_object>(xComponentControllerRef);
+    std::shared_ptr<XComponentController> xComponentControllerResult =
+        XComponentController::GetXComponentControllerFromAniValue(env, xComponentControllerValue);
+    option.SetXComponentController(xComponentControllerResult);
+    return true;
 }
 
-void OptionSetNavigationIdValue(ani_env* env, ani_object optionObject, PipOptionAni& option)
+void AniPiPWindow::OptionSetNavigationIdValue(ani_env* env, ani_object optionObject, PipOptionAni& option)
 {
+    ani_status result;
     ani_ref navigationIdValue;
-    env->Object_GetPropertyByName_Ref(optionObject, "navigationId", &navigationIdValue);
+    result = env->Object_GetPropertyByName_Ref(optionObject, "navigationId", &navigationIdValue);
     ani_boolean isNavigationIdValueUndefined = false;
     env->Reference_IsUndefined(navigationIdValue, &isNavigationIdValueUndefined);
-    if (!isNavigationIdValueUndefined) {
-        TLOGI(WmsLogTag::WMS_PIP, "[GetPiPOption]begin");
-        ani_string aniNavigationIdValue = reinterpret_cast<ani_string>(navigationIdValue);
-        std::string navigationId;
-        GetStdString(env, aniNavigationIdValue, navigationId);
-        TLOGI(WmsLogTag::WMS_PIP, "[GetPiPOption]navigationId: %{public}s", navigationId.c_str());
-        option.SetNavigationId(navigationId);
+    if (isNavigationIdValueUndefined || result != ANI_OK) {
+        return;
     }
+    TLOGI(WmsLogTag::WMS_PIP, "[GetPiPOption]set navigationId begin");
+    ani_string aniNavigationIdValue = reinterpret_cast<ani_string>(navigationIdValue);
+    std::string navigationId;
+    AniPipUtils::GetStdString(env, aniNavigationIdValue, navigationId);
+    TLOGI(WmsLogTag::WMS_PIP, "[GetPiPOption]navigationId: %{public}s", navigationId.c_str());
+    option.SetNavigationId(navigationId);
 }
 
-void OptionSetContentSize(ani_env* env, ani_object optionObject, PipOptionAni& option)
+void AniPiPWindow::GetWidthFromAniObject(ani_env* env, ani_object optionObject, uint32_t& width)
 {
     ani_ref widthRef;
     ani_status rets;
     if ((rets = env->Object_GetPropertyByName_Ref(optionObject, "contentWidth", &widthRef)) != ANI_OK) {
-        TLOGE(WmsLogTag::WMS_PIP, "contentWidth get fail %{public}u", rets);
         return;
-    };
-
+    }
     ani_boolean isWidthRefUndefined = false;
     env->Reference_IsUndefined(widthRef, &isWidthRefUndefined);
-    if (!widthRef || isWidthRefUndefined) {return;}
-
+    if (isWidthRefUndefined) {
+        return;
+    }
     ani_int widthValue;
     rets = env->Object_CallMethodByName_Int(static_cast<ani_object>(widthRef), "toInt", ":i", &widthValue);
     if (rets != ANI_OK) {
-        TLOGE(WmsLogTag::WMS_PIP, "contentWidth get fail %{public}u", rets);
+        TLOGI(WmsLogTag::WMS_PIP, "get widthValue failed");
         return;
     }
-    uint32_t width = static_cast<uint32_t>(widthValue);
+    width = static_cast<uint32_t>(widthValue);
     TLOGI(WmsLogTag::WMS_PIP, "[GetPiPOption]get width: %{public}d", width);
+}
 
+void AniPiPWindow::GetHeightFromAniObject(ani_env* env, ani_object optionObject, uint32_t& height)
+{
     ani_ref heightRef;
+    ani_status rets;
     if ((rets = env->Object_GetPropertyByName_Ref(optionObject, "contentHeight", &heightRef)) != ANI_OK) {
-        TLOGE(WmsLogTag::WMS_PIP, "contentHeight get fail %{public}u", rets);
         return;
-    };
-
+    }
     ani_boolean isHeightRefUndefined = false;
     env->Reference_IsUndefined(heightRef, &isHeightRefUndefined);
-    if (!heightRef || isHeightRefUndefined) {return;}
-
+    if (isHeightRefUndefined) {
+        return;
+    }
     ani_int heightValue;
     rets = env->Object_CallMethodByName_Int(static_cast<ani_object>(heightRef), "toInt", ":i", &heightValue);
     if (rets != ANI_OK) {
-        TLOGE(WmsLogTag::WMS_PIP, "contentHeight get fail %{public}u", rets);
+        TLOGI(WmsLogTag::WMS_PIP, "get heightValue failed");
         return;
     }
-    uint32_t height = static_cast<uint32_t>(heightValue);
+    height = static_cast<uint32_t>(heightValue);
     TLOGI(WmsLogTag::WMS_PIP, "[GetPiPOption]get height: %{public}d", height);
+}
 
+void AniPiPWindow::OptionSetContentSize(ani_env* env, ani_object optionObject, PipOptionAni& option)
+{
+    uint32_t width = 0;
+    uint32_t height = 0;
+    GetWidthFromAniObject(env, optionObject, width);
+    GetHeightFromAniObject(env, optionObject, height);
     option.SetContentSize(width, height);
 }
 
-void OptionSetPipTemplate(ani_env* env, ani_object optionObject, PipOptionAni& option)
+void AniPiPWindow::OptionSetPipTemplate(ani_env* env, ani_object optionObject, PipOptionAni& option)
 {
     ani_ref templateTypeValue;
     env->Object_GetPropertyByName_Ref(optionObject, "templateType", &templateTypeValue);
-    
     ani_boolean isTemplateTypeValueUndefined = false;
     env->Reference_IsUndefined(templateTypeValue, &isTemplateTypeValueUndefined);
-    if (!templateTypeValue || isTemplateTypeValueUndefined) {return;}
-
-    ani_int ret;
-    env->EnumItem_GetValue_Int(static_cast<ani_enum_item>(templateTypeValue), &ret);
-    uint32_t templateType = static_cast<uint32_t>(ret);
+    if (!templateTypeValue || isTemplateTypeValueUndefined) {
+        return;
+    }
+    TLOGI(WmsLogTag::WMS_PIP, "[GetPiPOption]set templateType begin");
+    ani_int pipTemplateValue;
+    if (env->EnumItem_GetValue_Int(static_cast<ani_enum_item>(templateTypeValue), &pipTemplateValue) != ANI_OK) {
+        TLOGI(WmsLogTag::WMS_PIP, "pipTemplateValue failed");
+        return;
+    }
+    uint32_t templateType = static_cast<uint32_t>(pipTemplateValue);
     option.SetPipTemplate(templateType);
 }
 
-void OptionSetControlGroup(ani_env* env, ani_object optionObject, PipOptionAni& option)
+void AniPiPWindow::OptionSetControlGroup(ani_env* env, ani_object optionObject, PipOptionAni& option)
 {
-    ani_ref controlGroup;
-    std::vector<std::uint32_t> controls;
-    if (ANI_OK != env->Object_GetPropertyByName_Ref(optionObject, "controlGroups", &controlGroup) &&
-        option.GetPipTemplate() == static_cast<uint32_t>(PiPTemplateType::VIDEO_LIVE)) {
-        TLOGI(WmsLogTag::WMS_PIP, "controls is undefined");
-        controls.push_back(static_cast<uint32_t>(PiPControlGroup::VIDEO_PLAY_PAUSE));
+    ani_ref controlGroup = nullptr;
+    ani_status ret = env->Object_GetPropertyByName_Ref(optionObject, "controlGroups", &controlGroup);
+    if (ret != ANI_OK) {
+        return;
     }
+    ani_boolean iscontrolGroupUndefined = false;
+    env->Reference_IsUndefined(controlGroup, &iscontrolGroupUndefined);
+    std::vector<std::uint32_t> controls {};
+    if (iscontrolGroupUndefined && option.GetPipTemplate() == static_cast<uint32_t>(PiPTemplateType::VIDEO_LIVE)) {
+        TLOGI(WmsLogTag::WMS_PIP, "controls is undefined and templateType is VIDEO_LIVE, use VIDEO_PLAY_PAUSE");
+        controls.push_back(static_cast<uint32_t>(PiPControlGroup::VIDEO_PLAY_PAUSE));
+        option.SetControlGroup(controls);
+        return;
+    }
+    if (!controlGroup || iscontrolGroupUndefined) {
+        return;
+    }
+    TLOGI(WmsLogTag::WMS_PIP, "[GetPiPOption]set controlGroup begin");
     GetControlGroupFromJs(env, controlGroup, controls);
     option.SetControlGroup(controls);
 }
 
-void OptionSetCustomUIController(ani_env* env, ani_object optionObject, PipOptionAni& option)
+void AniPiPWindow::OptionSetCustomUIController(ani_env* env, ani_object optionObject, PipOptionAni& option)
 {
     ani_ref nodeController = nullptr;
     ani_status result = env->Object_GetPropertyByName_Ref(optionObject, "customUIController", &nodeController);
     ani_boolean isNodeControllerUndefined = false;
     env->Reference_IsUndefined(nodeController, &isNodeControllerUndefined);
-    if (!isNodeControllerUndefined && result == ANI_OK) {
-        TLOGI(WmsLogTag::WMS_PIP, "[GetPiPOption]set customUIController begin");
-        ani_ref nodeControllerRef = nullptr;
-        env->GlobalReference_Create(nodeController, &nodeControllerRef);
-        option.SetNodeControllerRef(nodeControllerRef);
+    if (isNodeControllerUndefined || result != ANI_OK) {
+        return;
     }
+    TLOGI(WmsLogTag::WMS_PIP, "[GetPiPOption]set customUIController begin");
+    ani_ref nodeControllerRef = nullptr;
+    env->GlobalReference_Create(nodeController, &nodeControllerRef);
+    option.SetNodeControllerRef(nodeControllerRef);
 }
 
-void SetDefaultWindowSizeType(ani_env* env, ani_object optionObject, PipOptionAni& option)
+void AniPiPWindow::OptionSetDefaultWindowSizeType(ani_env* env, ani_object optionObject, PipOptionAni& option)
 {
     ani_status rets;
     ani_ref defaultWindowSizeTypeRef;
@@ -388,41 +415,79 @@ void SetDefaultWindowSizeType(ani_env* env, ani_object optionObject, PipOptionAn
     ani_boolean isDefaultWindowSizeTypeRefUndefined = false;
     env->Reference_IsUndefined(defaultWindowSizeTypeRef, &isDefaultWindowSizeTypeRefUndefined);
     if (rets != ANI_OK || isDefaultWindowSizeTypeRefUndefined) {
-        TLOGE(WmsLogTag::WMS_PIP, "defaultWindowSizeType get fail %{public}u", rets);
         return;
-    };
+    }
     ani_int defaultWindowSizeTypeValue;
     rets = env->Object_CallMethodByName_Int(static_cast<ani_object>(defaultWindowSizeTypeRef),
         "toInt", ":i", &defaultWindowSizeTypeValue);
     if (rets != ANI_OK) {
-        TLOGE(WmsLogTag::WMS_PIP, "contentWidth get fail %{public}u", rets);
+        TLOGI(WmsLogTag::WMS_PIP, "defaultWindowSizeType get fail %{public}u", rets);
         return;
     }
+    TLOGI(WmsLogTag::WMS_PIP, "[GetPiPOption]set defaultWindowSizeType begin");
     uint32_t defaultWindowSizeType = static_cast<uint32_t>(defaultWindowSizeTypeValue);
     option.SetDefaultWindowSizeType(defaultWindowSizeType);
 }
 
-void SetSetStorage(ani_env* env, ani_object optionObject, PipOptionAni& option)
+void AniPiPWindow::OptionSetStorage(ani_env* env, ani_object optionObject, PipOptionAni& option)
 {
     ani_ref storageValue;
     ani_status result = env->Object_GetPropertyByName_Ref(optionObject, "localStorage", &storageValue);
-    if (result == ANI_OK) {TLOGI(WmsLogTag::WMS_PIP, "[GetPiPOption]Object_GetPropertyByName_Ref localStorage ok");}
-    TLOGI(WmsLogTag::WMS_PIP, "[GetPiPOption]get localStorage result: %{public}u", result);
     ani_boolean isStorageValueUndefined = false;
     env->Reference_IsUndefined(storageValue, &isStorageValueUndefined);
-    if (!isStorageValueUndefined && result == ANI_OK) {
-        TLOGI(WmsLogTag::WMS_PIP, "[GetPiPOption]set storageRef begin");
-        ani_ref storageRef;
-        env->GlobalReference_Create(storageValue, &storageRef);
-        option.SetStorageRef(storageRef);
-        TLOGI(WmsLogTag::WMS_PIP, "[GetPiPOption]localStorage is set");
-        ani_boolean isStorageRefUndefined = false;
-        env->Reference_IsUndefined(storageRef, &isStorageRefUndefined);
-        if (isStorageRefUndefined) { TLOGE(WmsLogTag::WMS_PIP, "[GetPiPOption]storageRef is undefined"); }
+    if (isStorageValueUndefined || result != ANI_OK) {
+        return;
     }
+    TLOGI(WmsLogTag::WMS_PIP, "[GetPiPOption]set storageRef begin");
+    ani_ref storageRef;
+    env->GlobalReference_Create(storageValue, &storageRef);
+    option.SetStorageRef(storageRef);
 }
 
-bool GetPiPOption(ani_env* env, ani_object optionObject, PipOptionAni& option)
+void AniPiPWindow::OptionSetHandleId(ani_env* env, ani_object optionObject, PipOptionAni& option)
+{
+    ani_status rets;
+    ani_ref handleIdRef;
+    rets = env->Object_GetPropertyByName_Ref(optionObject, "handleId", &handleIdRef);
+    ani_boolean isHandleIdRefUndefined = false;
+    env->Reference_IsUndefined(handleIdRef, &isHandleIdRefUndefined);
+    if (rets != ANI_OK || isHandleIdRefUndefined) {
+        return;
+    }
+    ani_int handleIdValue;
+    rets = env->Object_CallMethodByName_Int(static_cast<ani_object>(handleIdRef), "toInt", ":i", &handleIdValue);
+    if (rets != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_PIP, "handleIdValue get fail %{public}u", rets);
+        return;
+    }
+    TLOGI(WmsLogTag::WMS_PIP, "[GetPiPOption]set handleId begin");
+    int32_t handleId = static_cast<int32_t>(handleIdValue);
+    option.SetHandleId(handleId);
+}
+
+void AniPiPWindow::OptionSetCornerAdsorptionEnabled(ani_env* env, ani_object optionObject, PipOptionAni& option)
+{
+    ani_status rets;
+    ani_ref CornerAdsorptionEnabledRef;
+    rets = env->Object_GetPropertyByName_Ref(optionObject, "cornerAdsorptionEnabled", &CornerAdsorptionEnabledRef);
+    ani_boolean isCornerAdsorptionEnabledRefUndefined = false;
+    env->Reference_IsUndefined(CornerAdsorptionEnabledRef, &isCornerAdsorptionEnabledRefUndefined);
+    if (rets != ANI_OK || isCornerAdsorptionEnabledRefUndefined) {
+        TLOGI(WmsLogTag::WMS_PIP, "CornerAdsorptionEnabledRef get fail %{public}u", rets);
+        return;
+    }
+    ani_boolean CornerAdsorptionEnabled;
+    rets = env->Object_CallMethodByName_Boolean(static_cast<ani_object>(CornerAdsorptionEnabledRef),
+                                                "toBoolean", ":z", &CornerAdsorptionEnabled);
+    if (rets != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_PIP, "CornerAdsorptionEnabled get fail %{public}u", rets);
+        return;
+    }
+    TLOGI(WmsLogTag::WMS_PIP, "[GetPiPOption]set CornerAdsorptionEnabled begin");
+    option.SetCornerAdsorptionEnabled(static_cast<bool>(CornerAdsorptionEnabled));
+}
+
+bool AniPiPWindow::GetPiPOption(ani_env* env, ani_object optionObject, PipOptionAni& option)
 {
     if (!OptionSetContext(env, optionObject, option) || !OptionSetXComponentController(env, optionObject, option)) {
         return false;
@@ -432,8 +497,10 @@ bool GetPiPOption(ani_env* env, ani_object optionObject, PipOptionAni& option)
     OptionSetPipTemplate(env, optionObject, option);
     OptionSetControlGroup(env, optionObject, option);
     OptionSetCustomUIController(env, optionObject, option);
-    SetDefaultWindowSizeType(env, optionObject, option);
-    SetSetStorage(env, optionObject, option);
+    OptionSetDefaultWindowSizeType(env, optionObject, option);
+    OptionSetStorage(env, optionObject, option);
+    OptionSetHandleId(env, optionObject, option);
+    OptionSetCornerAdsorptionEnabled(env, optionObject, option);
     return checkOptionParams(option);
 }
 
@@ -441,16 +508,16 @@ ani_ref AniPiPWindow::CreatePiPController(ani_env* env, PipOptionAni pipOption)
 {
     TLOGI(WmsLogTag::WMS_PIP, "start");
     if (!PictureInPictureManager::IsSupportPiP()) {
-        return AniThrowError(env, WMError::WM_ERROR_DEVICE_NOT_SUPPORT, "device not support pip");
+        return AniPipUtils::AniThrowError(env, WMError::WM_ERROR_DEVICE_NOT_SUPPORT, "device not support pip");
     }
     sptr<PipOptionAni> pipOptionPtr = new PipOptionAni(pipOption);
     auto context = static_cast<std::weak_ptr<AbilityRuntime::Context>*>(pipOptionPtr->GetContext());
     if (context == nullptr) {
-        return AniThrowError(env, WMError::WM_ERROR_PIP_INTERNAL_ERROR, "Invalid context");
+        return AniPipUtils::AniThrowError(env, WMError::WM_ERROR_PIP_INTERNAL_ERROR, "Invalid context");
     }
     sptr<Window> mainWindow = Window::GetMainWindowWithContext(context->lock());
     if (mainWindow == nullptr) {
-        return AniThrowError(env, WMError::WM_ERROR_PIP_INTERNAL_ERROR, "Invalid mainWindow");
+        return AniPipUtils::AniThrowError(env, WMError::WM_ERROR_PIP_INTERNAL_ERROR, "Invalid mainWindow");
     }
     sptr<PictureInPictureControllerAni> pipController =
             new PictureInPictureControllerAni(pipOptionPtr, mainWindow, mainWindow->GetWindowId(), env);
@@ -479,7 +546,7 @@ ani_ref AniPiPWindow::OnCreate(ani_env* env, ani_object configuration, ani_objec
     env->Reference_IsUndefined(configuration, &isConfigurationUndefined);
     if (!configuration || isConfigurationUndefined) {
         TLOGE(WmsLogTag::WMS_PIP, "config is null or undefined");
-        return AniThrowError(env, WMError::WM_ERROR_INVALID_PARAM,
+        return AniPipUtils::AniThrowError(env, WMError::WM_ERROR_INVALID_PARAM,
             "Failed to convert object to pipConfiguration or pipConfiguration is null");
     }
     PipOptionAni pipOption;
@@ -487,22 +554,21 @@ ani_ref AniPiPWindow::OnCreate(ani_env* env, ani_object configuration, ani_objec
         std::string errMsg = "nvalid parameters in config, please check if context/xComponentController is null,"
             "or controlGroup mismatch the corresponding pipTemplateType, or defaultWindowSizeType is invalid";
         TLOGE(WmsLogTag::WMS_PIP, "%{public}s", errMsg.c_str());
-        return AniThrowError(env, WMError::WM_ERROR_INVALID_PARAM, errMsg);
+        return AniPipUtils::AniThrowError(env, WMError::WM_ERROR_INVALID_PARAM, errMsg);
     }
     ani_ref nativeTypeNodeRef = nullptr;
     ani_boolean isnativeXComponentUndefined = false;
     env->Reference_IsUndefined(nativeXComponent, &isnativeXComponentUndefined);
-    if (nativeXComponent && !isnativeXComponentUndefined) {
-        TLOGI(WmsLogTag::WMS_PIP, "nativeXComponent enabled");
-        pipOption.SetTypeNodeEnabled(true);
-        env->GlobalReference_Create(nativeXComponent, &nativeTypeNodeRef);
-        pipOption.SetTypeNodeRef(nativeTypeNodeRef);
-    } else {
+    if (!nativeXComponent || isnativeXComponentUndefined) {
         TLOGW(WmsLogTag::WMS_PIP, "nativeXComponent is nullptr or undefined");
         pipOption.SetTypeNodeEnabled(false);
         pipOption.SetTypeNodeRef(nullptr);
+        return AniPiPWindow::CreatePiPController(env, pipOption);
     }
-
+    TLOGI(WmsLogTag::WMS_PIP, "nativeXComponent enabled");
+    pipOption.SetTypeNodeEnabled(true);
+    env->GlobalReference_Create(nativeXComponent, &nativeTypeNodeRef);
+    pipOption.SetTypeNodeRef(nativeTypeNodeRef);
     return AniPiPWindow::CreatePiPController(env, pipOption);
 }
 
