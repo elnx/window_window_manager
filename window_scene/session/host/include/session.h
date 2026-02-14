@@ -422,6 +422,8 @@ public:
     WMError GetGlobalScaledRect(Rect& globalScaledRect) override;
     void SetSessionGlobalRect(const WSRect& rect);
     void SetSessionRequestRect(const WSRect& rect);
+    void SetLayerPartRender(bool isLayerPartRender);
+    bool GetLayerPartRender() const;
     WSRect GetSessionRequestRect() const;
     std::string GetWindowName() const;
     WSRect GetLastLayoutRect() const;
@@ -1296,6 +1298,7 @@ private:
     SaveStartWindowFunc saveStartWindowCallback_;
     float blurRadius_ = 0.0f;
     uint32_t blurBackgroundColor_ = 0x00000000;
+    bool isLayerPartRender_ = false;
 
     /*
      * Specific Window
