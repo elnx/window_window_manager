@@ -184,6 +184,8 @@ export namespace PiPWindow {
     customUIController?: NodeController;
     localStorage?: LocalStorage;
     defaultWindowSizeType?: int;
+    handleId?: int;
+    cornerAdsorptionEnabled?: boolean;
   }
   
   export native function createSync(nativeObj: long, config: PiPConfiguration, contentNode?: typeNode.XComponent): PiPController;
