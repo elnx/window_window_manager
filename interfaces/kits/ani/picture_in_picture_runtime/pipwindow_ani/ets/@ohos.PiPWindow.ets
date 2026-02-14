@@ -30,7 +30,7 @@ export type OnCallback = Callback<typeNode.XComponent> | CallbackState;
 
 export namespace PiPWindow {
   static { loadLibrary('pipwindowani_kit.z') };
-  hilog.info(DOMAIN, TAG, 'PiPWindow load pipwindowani_kit.z finish ');
+  hilog.info(DOMAIN, TAG, 'PiPWindow load pipwindowani_kit.z finish');
   
   export native function isPiPEnabled(): boolean;
 
@@ -184,6 +184,8 @@ export namespace PiPWindow {
     customUIController?: NodeController;
     localStorage?: LocalStorage;
     defaultWindowSizeType?: int;
+    handleId?: int;
+    cornerAdsorptionEnabled?: boolean;
   }
   
   export native function createSync(nativeObj: long, config: PiPConfiguration, contentNode?: typeNode.XComponent): PiPController;

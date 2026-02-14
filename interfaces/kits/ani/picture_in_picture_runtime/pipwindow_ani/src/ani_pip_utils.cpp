@@ -70,14 +70,14 @@ static std::map<WmErrorCode, const char*> WM_ERROR_CODE_TO_ERROR_MSG_MAP {
     {WmErrorCode::WM_ERROR_INVALID_OP_IN_CUR_STATUS,  WM_ERROR_CODE_MSG_INVALID_OP_IN_CUR_STATUS },
 };
 
-ani_ref AniGetUndefined(ani_env* env)
+ani_object AniPipUtils::AniGetUndefined(ani_env* env)
 {
     ani_ref res;
     env->GetUndefined(&res);
     return static_cast<ani_object>(res);
 }
 
-ani_status CreateBusinessError(ani_env* env, int32_t error, std::string message, ani_object* err)
+ani_status AniPipUtils::CreateBusinessError(ani_env* env, int32_t error, std::string message, ani_object* err)
 {
     TLOGI(WmsLogTag::WMS_PIP, "start");
     ani_class aniClass;
@@ -108,20 +108,24 @@ ani_status CreateBusinessError(ani_env* env, int32_t error, std::string message,
     return ANI_OK;
 }
 
-ani_ref AniThrowError(ani_env* env, WMError error, std::string msg)
+ani_ref AniPipUtils::AniThrowError(ani_env* env, WMError error, std::string msg)
 {
     TLOGI(WmsLogTag::WMS_PIP, "start");
      // WMError → WmErrorCode
     WmErrorCode errorCode = WM_JS_TO_ERROR_CODE_MAP.at(error);
     std::string errorMessage = msg.empty() ? GetErrorMsg(errorCode) : msg;
     ani_object aniError;
-    CreateBusinessError(env, static_cast<int32_t>(errorCode), errorMessage, &aniError);
+    ani_status status = CreateBusinessError(env, static_cast<int32_t>(errorCode), errorMessage, &aniError);
+    if (status != ANI_OK) {
+        TLOGE(WmsLogTag::WMS_PIP, "CreateBusinessError failed, status:%{public}d", status);
+        return AniGetUndefined(env);
+    }
     env->ThrowError(static_cast<ani_error>(aniError));
     TLOGI(WmsLogTag::WMS_PIP, "finish");
     return AniGetUndefined(env);
 }
 
-std::string GetErrorMsg(WmErrorCode errorCode)
+std::string AniPipUtils::GetErrorMsg(WmErrorCode errorCode)
 {
     auto it = WM_ERROR_CODE_TO_ERROR_MSG_MAP.find(errorCode);
     if (it == WM_ERROR_CODE_TO_ERROR_MSG_MAP.end()) {
@@ -130,7 +134,7 @@ std::string GetErrorMsg(WmErrorCode errorCode)
     return it->second;
 }
 
-ani_status GetStdString(ani_env *env, ani_string ani_str, std::string &result)
+ani_status AniPipUtils::GetStdString(ani_env *env, ani_string ani_str, std::string &result)
 {
     TLOGI(WmsLogTag::WMS_PIP, "start");
     ani_size strSize;
@@ -150,7 +154,7 @@ ani_status GetStdString(ani_env *env, ani_string ani_str, std::string &result)
     return ret;
 }
 
-void* GetAbilityContext(ani_env *env, ani_object aniObj)
+void* AniPipUtils::GetAbilityContext(ani_env *env, ani_object aniObj)
 {
     ani_long nativeContextLong;
     ani_class cls = nullptr;
@@ -171,7 +175,7 @@ void* GetAbilityContext(ani_env *env, ani_object aniObj)
     return (void*)nativeContextLong;
 }
 
-ani_status CallAniFunctionVoid(ani_env *env, const char* ns, const char* fn, const char* signature, ...)
+ani_status AniPipUtils::CallAniFunctionVoid(ani_env *env, const char* ns, const char* fn, const char* signature, ...)
 {
     ani_status ret = ANI_OK;
     ani_namespace aniNamespace{};
@@ -195,7 +199,7 @@ ani_status CallAniFunctionVoid(ani_env *env, const char* ns, const char* fn, con
     return ret;
 }
 
-ani_status GetAniString(ani_env* env, const std::string& str, ani_string* result)
+ani_status AniPipUtils::GetAniString(ani_env* env, const std::string& str, ani_string* result)
 {
     return env->String_NewUTF8(str.c_str(), static_cast<ani_size>(str.size()), result);
 }
