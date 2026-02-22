@@ -53,6 +53,7 @@ group("unittest") {
       ":wm_pattern_detach_callback_proxy_test",
       ":wm_pattern_detach_callback_test",
       ":wm_picture_in_picture_controller_test",
+      ":wm_picture_in_picture_controller_ani_test",
       ":wm_picture_in_picture_manager_test",
       ":wm_root_scene_test",
       ":wm_web_picture_in_picture_controller_interface_test",
@@ -560,6 +561,16 @@ ohos_unittest("wm_picture_in_picture_controller_test") {
   module_out_path = module_out_path
 
   sources = [ "picture_in_picture_controller_test.cpp" ]
+
+  deps = [ ":wm_unittest_common" ]
+
+  external_deps = test_external_deps
+}
+
+ohos_unittest("wm_picture_in_picture_controller_ani_test") {
+  module_out_path = module_out_path
+
+  sources = [ "picture_in_picture_controller_ani_test.cpp" ]
 
   deps = [ ":wm_unittest_common" ]
 
