@@ -54,9 +54,9 @@ namespace {
 HWTEST_F(PictureInPictureOptionAniTest, Context, TestSize.Level1)
 {
     void* contextPtr = nullptr;
-    sptr<PipOption> option = new PipOption();
+    sptr<PipOptionAni> option = new PipOptionAni();
     option->SetContext(contextPtr);
-    ASSERT_EQ(contextPtr, option->GetContext());/*  */
+    ASSERT_EQ(contextPtr, option->GetContext());
 }
 
 /**
@@ -66,7 +66,7 @@ HWTEST_F(PictureInPictureOptionAniTest, Context, TestSize.Level1)
  */
 HWTEST_F(PictureInPictureOptionAniTest, PipTemplate, TestSize.Level1)
 {
-    sptr<PipOption> option = new PipOption();
+    sptr<PipOptionAni> option = new PipOptionAni();
     option->SetPipTemplate(100);
     ASSERT_EQ(100, option->GetPipTemplate());
 }
@@ -78,7 +78,7 @@ HWTEST_F(PictureInPictureOptionAniTest, PipTemplate, TestSize.Level1)
  */
 HWTEST_F(PictureInPictureOptionAniTest, DefaultWindowSizeType, Function | SmallTest | Level2)
 {
-    sptr<PipOption> option = new PipOption();
+    sptr<PipOptionAni> option = new PipOptionAni();
     option->SetDefaultWindowSizeType(100);
     ASSERT_EQ(100, option->GetDefaultWindowSizeType());
 }
@@ -90,14 +90,14 @@ HWTEST_F(PictureInPictureOptionAniTest, DefaultWindowSizeType, Function | SmallT
  */
 HWTEST_F(PictureInPictureOptionAniTest, SetPiPControlStatus, TestSize.Level1)
 {
-    auto option = sptr<PipOption>::MakeSptr();
+    auto option = sptr<PipOptionAni>::MakeSptr();
     ASSERT_NE(nullptr, option);
     auto controlType = PiPControlType::VIDEO_PLAY_PAUSE;
     auto status = PiPControlStatus::PLAY;
     option->SetPiPControlStatus(controlType, status);
     controlType = PiPControlType::END;
     option->SetPiPControlStatus(controlType, status);
-    ASSERT_NE(0, option->GetControlStatus().size());
+    ASSERT_EQ(2, option->GetControlStatus().size());
 }
 
 /**
@@ -107,14 +107,14 @@ HWTEST_F(PictureInPictureOptionAniTest, SetPiPControlStatus, TestSize.Level1)
  */
 HWTEST_F(PictureInPictureOptionAniTest, SetPiPControlEnabled, TestSize.Level1)
 {
-    auto option = sptr<PipOption>::MakeSptr();
+    auto option = sptr<PipOptionAni>::MakeSptr();
     ASSERT_NE(nullptr, option);
     auto controlType = PiPControlType::VIDEO_PLAY_PAUSE;
     auto enabled = PiPControlStatus::ENABLED;
     option->SetPiPControlEnabled(controlType, enabled);
     controlType = PiPControlType::END;
     option->SetPiPControlEnabled(controlType, enabled);
-    ASSERT_NE(0, option->GetControlEnable().size());
+    ASSERT_EQ(2, option->GetControlEnable().size());
 }
 
 /**
@@ -124,7 +124,7 @@ HWTEST_F(PictureInPictureOptionAniTest, SetPiPControlEnabled, TestSize.Level1)
  */
 HWTEST_F(PictureInPictureOptionAniTest, NavigationId, TestSize.Level1)
 {
-    sptr<PipOption> option = new PipOption();
+    sptr<PipOptionAni> option = new PipOptionAni();
     std::string navigationId = "abc";
     option->SetNavigationId(navigationId);
     ASSERT_EQ(navigationId, option->GetNavigationId());
@@ -137,13 +137,13 @@ HWTEST_F(PictureInPictureOptionAniTest, NavigationId, TestSize.Level1)
  */
 HWTEST_F(PictureInPictureOptionAniTest, SetGetControlGroupTest, TestSize.Level1)
 {
-    sptr<PipOption> option = new PipOption();
+    sptr<PipOptionAni> option = new PipOptionAni();
     std::vector<std::uint32_t> controlGroup;
     controlGroup.push_back(static_cast<uint32_t>(PiPControlGroup::VIDEO_CALL_MICROPHONE_SWITCH));
     controlGroup.push_back(static_cast<uint32_t>(PiPControlGroup::VIDEO_CALL_HANG_UP_BUTTON));
     controlGroup.push_back(static_cast<uint32_t>(PiPControlGroup::VIDEO_CALL_CAMERA_SWITCH));
     option->SetControlGroup(controlGroup);
-    ASSERT_NE(option->GetControlGroup().size(), 0);
+    ASSERT_EQ(option->GetControlGroup().size(), 3);
 }
 
 /**
@@ -153,7 +153,7 @@ HWTEST_F(PictureInPictureOptionAniTest, SetGetControlGroupTest, TestSize.Level1)
  */
 HWTEST_F(PictureInPictureOptionAniTest, ContentSize, TestSize.Level1)
 {
-    sptr<PipOption> option = new PipOption();
+    sptr<PipOptionAni> option = new PipOptionAni();
     uint32_t width = 800;
     uint32_t height = 600;
     option->SetContentSize(width, height);
@@ -171,7 +171,7 @@ HWTEST_F(PictureInPictureOptionAniTest, ContentSize, TestSize.Level1)
  */
 HWTEST_F(PictureInPictureOptionAniTest, NodeController, TestSize.Level1)
 {
-    sptr<PipOption> option = sptr<PipOption>::MakeSptr();
+    sptr<PipOptionAni> option = sptr<PipOptionAni>::MakeSptr();
     option->SetNodeControllerRef(nullptr);
     ASSERT_EQ(option->GetNodeControllerRef(), nullptr);
 }
@@ -183,7 +183,7 @@ HWTEST_F(PictureInPictureOptionAniTest, NodeController, TestSize.Level1)
  */
 HWTEST_F(PictureInPictureOptionAniTest, TypeNodeRef, TestSize.Level1)
 {
-    sptr<PipOption> option = sptr<PipOption>::MakeSptr();
+    sptr<PipOptionAni> option = sptr<PipOptionAni>::MakeSptr();
     option->SetTypeNodeRef(nullptr);
     ASSERT_EQ(option->GetTypeNodeRef(), nullptr);
 }
@@ -195,22 +195,35 @@ HWTEST_F(PictureInPictureOptionAniTest, TypeNodeRef, TestSize.Level1)
  */
 HWTEST_F(PictureInPictureOptionAniTest, StorageRef, Function | SmallTest | Level2)
 {
-    std::shared_ptr<NativeReference> ref = nullptr;
-    sptr<PipOption> option = sptr<PipOption>::MakeSptr();
+    ani_ref ref = nullptr;
+    sptr<PipOptionAni> option = sptr<PipOptionAni>::MakeSptr();
     option->SetStorageRef(ref);
     ASSERT_EQ(option->GetStorageRef(), ref);
 }
 
 /**
- * @tc.name: GetPipContentCallbackRef
- * @tc.desc: RegisterPipContentListenerWithType/GetPipContentCallbackRef
+ * @tc.name: GetANIPipContentCallbackRef
+ * @tc.desc: RegisterPipContentListenerWithType/GetANIPipContentCallbackRef
  * @tc.type: FUNC
  */
-HWTEST_F(PictureInPictureOptionAniTest, GetPipContentCallbackRef, TestSize.Level1)
+HWTEST_F(PictureInPictureOptionAniTest, GetANIPipContentCallbackRef, TestSize.Level1)
 {
-    sptr<PipOption> option = sptr<PipOption>::MakeSptr();
+    sptr<PipOptionAni> option = sptr<PipOptionAni>::MakeSptr();
     option->RegisterPipContentListenerWithType("nodeUpdate", nullptr);
-    ASSERT_EQ(option->GetPipContentCallbackRef("nodeUpdate"), nullptr);
+    ASSERT_EQ(option->GetANIPipContentCallbackRef("nodeUpdate"), nullptr);
+}
+
+/**
+ * @tc.name: UnRegisterPipContentListenerWithType
+ * @tc.desc: RegisterPipContentListenerWithType/UnRegisterPipContentListenerWithType
+ * @tc.type: FUNC
+ */
+HWTEST_F(PictureInPictureOptionAniTest, UnRegisterPipContentListenerWithType, TestSize.Level1)
+{
+    sptr<PipOptionAni> option = sptr<PipOptionAni>::MakeSptr();
+    option->RegisterPipContentListenerWithType("testCallback", nullptr);
+    option->UnRegisterPipContentListenerWithType("testCallback");
+    ASSERT_EQ(option->GetANIPipContentCallbackRef("testCallback"), nullptr);
 }
 
 /**
@@ -220,11 +233,11 @@ HWTEST_F(PictureInPictureOptionAniTest, GetPipContentCallbackRef, TestSize.Level
  */
 HWTEST_F(PictureInPictureOptionAniTest, TypeNodeEnabled, TestSize.Level1)
 {
-    sptr<PipOption> option = sptr<PipOption>::MakeSptr();
+    sptr<PipOptionAni> option = sptr<PipOptionAni>::MakeSptr();
     option->SetTypeNodeEnabled(true);
     ASSERT_TRUE(option->IsTypeNodeEnabled());
     option->SetTypeNodeEnabled(false);
-    ASSERT_TRUE(!option->IsTypeNodeEnabled());
+    ASSERT_FALSE(option->IsTypeNodeEnabled());
 }
 
 /**
@@ -234,7 +247,7 @@ HWTEST_F(PictureInPictureOptionAniTest, TypeNodeEnabled, TestSize.Level1)
  */
 HWTEST_F(PictureInPictureOptionAniTest, CornerAdsorptionEnabled, TestSize.Level1)
 {
-    sptr<PipOption> option = sptr<PipOption>::MakeSptr();
+    sptr<PipOptionAni> option = sptr<PipOptionAni>::MakeSptr();
     option->SetCornerAdsorptionEnabled(true);
     ASSERT_TRUE(option->GetCornerAdsorptionEnabled());
     option->SetCornerAdsorptionEnabled(false);
@@ -248,7 +261,7 @@ HWTEST_F(PictureInPictureOptionAniTest, CornerAdsorptionEnabled, TestSize.Level1
  */
 HWTEST_F(PictureInPictureOptionAniTest, GetPiPTemplateInfo, TestSize.Level1)
 {
-    sptr<PipOption> option = new PipOption();
+    sptr<PipOptionAni> option = new PipOptionAni();
     uint32_t pipTypeTemplate = 5;
     uint32_t testValue = 0;
     ASSERT_EQ(testValue, option->GetPipPriority(pipTypeTemplate));
@@ -262,31 +275,47 @@ HWTEST_F(PictureInPictureOptionAniTest, GetPiPTemplateInfo, TestSize.Level1)
 }
 
 /**
- * @tc.name: SetHandleId
- * @tc.desc: SetHandleId
+ * @tc.name: HandleId
+ * @tc.desc: GetHandleId/SetHandleId
  * @tc.type: FUNC
  */
-HWTEST_F(PictureInPictureOptionAniTest, SetHandleId, TestSize.Level1)
+HWTEST_F(PictureInPictureOptionAniTest, GetHandleId, TestSize.Level1)
 {
-    sptr<PipOption> option = sptr<PipOption>::MakeSptr();
-    int handleId = 10;
+    sptr<PipOptionAni> option = sptr<PipOptionAni>::MakeSptr();
+    EXPECT_EQ(-1, option->GetHandleId());
+    int handleId = 8;
     option->SetHandleId(handleId);
     EXPECT_EQ(handleId, option->GetHandleId());
 }
 
 /**
- * @tc.name: GetHandleId
- * @tc.desc: GetHandleId
+ * @tc.name: ClearAniRefs
+ * @tc.desc: ClearAniRefs
  * @tc.type: FUNC
  */
-HWTEST_F(PictureInPictureOptionAniTest, GetHandleId, TestSize.Level1)
+HWTEST_F(PictureInPictureOptionAniTest, ClearAniRefs, TestSize.Level1)
 {
-    sptr<PipOption> option = sptr<PipOption>::MakeSptr();
-    EXPECT_EQ(-1, option->GetHandleId());
+    sptr<PipOptionAni> option = sptr<PipOptionAni>::MakeSptr();
+    option->SetNodeControllerRef({nullptr});
+    option->SetTypeNodeRef(nullptr);
+    option->SetStorageRef(nullptr);
+    option->ClearAniRefs(nullptr);
+    ASSERT_EQ(option->GetNodeControllerRef(), nullptr);
+    ASSERT_EQ(option->GetTypeNodeRef(), nullptr);
+    ASSERT_EQ(option->GetStorageRef(), nullptr);
+}
 
-    int handleId = 8;
-    option->SetHandleId(handleId);
-    EXPECT_EQ(handleId, option->GetHandleId());
+/**
+ * @tc.name: XComponentController
+ * @tc.desc: SetXComponentController/GetXComponentController
+ * @tc.type: FUNC
+ */
+HWTEST_F(PictureInPictureOptionAniTest, XComponentController, TestSize.Level1)
+{
+    std::shared_ptr<XComponentController> xComponentController = nullptr;
+    sptr<PipOptionAni> option = sptr<PipOptionAni>::MakeSptr();
+    option->SetXComponentController(xComponentController);
+    ASSERT_EQ(option->GetXComponentController(), xComponentController);
 }
 } // namespace
 } // namespace Rosen
