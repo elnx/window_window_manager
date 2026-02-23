@@ -296,7 +296,7 @@ HWTEST_F(PictureInPictureOptionAniTest, GetHandleId, TestSize.Level1)
 HWTEST_F(PictureInPictureOptionAniTest, ClearAniRefs, TestSize.Level1)
 {
     sptr<PipOptionAni> option = sptr<PipOptionAni>::MakeSptr();
-    option->SetNodeControllerRef({nullptr});
+    option->SetNodeControllerRef(nullptr);
     option->SetTypeNodeRef(nullptr);
     option->SetStorageRef(nullptr);
     option->ClearAniRefs(nullptr);
