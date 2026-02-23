@@ -161,12 +161,6 @@ static napi_value MakeUnique(napi_env env, napi_callback_info info)
     return (me != nullptr) ? me->OnMakeUnique(env, info) : nullptr;
 }
 
-static napi_value ResizeVirtualScreen(napi_env env, napi_callback_info info)
-{
-    JsScreenManager* me = CheckParamsAndGetThis<JsScreenManager>(env, info);
-    return (me != nullptr) ? me->OnResizeVirtualScreen(env, info) : nullptr;
-}
-
 private:
 std::map<std::string, std::map<std::unique_ptr<NativeReference>, sptr<JsScreenListener>>> jsCbMap_;
 std::mutex mtx_;
@@ -1073,13 +1067,6 @@ DmErrorCode GetVirtualScreenOptionFromJs(napi_env env, napi_value optionObject, 
     if (!ConvertFromJsValue(env, supportsFocus, option.supportsFocus_)) {
         TLOGE(WmsLogTag::DMS, "No supportsFocus parameter to convert");
     }
-    napi_value userIdNapiValue = nullptr;
-    if (napi_get_named_property(env, optionObject, "userId", &userIdNapiValue) == napi_ok) {
-        if (!ConvertFromJsValue(env, userIdNapiValue, option.userId_)) {
-            TLOGE(WmsLogTag::DMS, "No userId parameter to convert");
-            return DmErrorCode::DM_ERROR_INVALID_PARAM;
-        }
-    }
     return DmErrorCode::DM_OK;
 }
 
@@ -1575,7 +1562,6 @@ napi_value JsScreenManagerInit(napi_env env, napi_value exportObj)
     BindNativeFunction(env, exportObj, "isScreenRotationLocked", moduleName,
         JsScreenManager::IsScreenRotationLocked);
     BindNativeFunction(env, exportObj, "makeUnique", moduleName, JsScreenManager::MakeUnique);
-    BindNativeFunction(env, exportObj, "resizeVirtualScreen", moduleName, JsScreenManager::ResizeVirtualScreen);
     return NapiGetUndefined(env);
 }
 }  // namespace Rosen
