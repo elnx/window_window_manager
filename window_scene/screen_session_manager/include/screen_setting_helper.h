@@ -75,8 +75,8 @@ public:
     static void UnregisterSettingWireCastObserver();
     static void RegisterSettingBorderingAreaPercentObserver(SettingObserver::UpdateFunc func);
     static void UnregisterSettingBorderingAreaPercentObserver();
-    static void RegisterSettingWiredScreenGamutOberserver(SettingObserver::UpdateFunc func);
-    static void UnRegisterSettingWiredScreenGamutOberserver();
+    static void RegisterSettingWiredScreenGamutObserver(SettingObserver::UpdateFunc func);
+    static void UnregisterSettingWiredScreenGamutObserver();
     static void RegisterSettingExtendScreenDpiObserver(SettingObserver::UpdateFunc func);
     static void UnRegisterSettingExtendScreenDpiObserver();
     static void RegisterSettingExtendScreenIndepDpiObserver(SettingObserver::UpdateFunc func);
@@ -153,7 +153,7 @@ private:
     static const constexpr char* SETTING_SCREEN_RESOLUTION_MODE_KEY {"user_set_resolution_mode"};
     static const constexpr char* SETTING_SCREEN_BORDERING_AREA_PERCENT_KEY {"bordering_area_percent"};
     static const constexpr char* SETTING_DUAL_DISPLAY_READY_KEY {"settings.display.dual_display_ready"};
-    static const constexpr char* SETTING_DUAL_DISPLAY_READY_KEY {"settings.display.wired_screen_gamut"};
+    static const constexpr char* SETTING_DISPLAY_WIRED_SCREEN_GAMUT {"settings.display.wired_screen_gamut"};
     static sptr<SettingObserver> dpiObserver_;
     static sptr<SettingObserver> offScreenRenderObserver_;
     static sptr<SettingObserver> castObserver_;
@@ -168,7 +168,7 @@ private:
     static sptr<SettingObserver> correctionWhiteListObserver_;
     static sptr<SettingObserver> borderingAreaPercentObserver_;
     static sptr<SettingObserver> coordinationReadyObserver_;
-    static sptr<SettingObserver> wiredScreenGamutObserver;
+    static sptr<SettingObserver> wiredScreenGamutObserver_;
 };
 } // namespace Rosen
 } // namespace OHOS

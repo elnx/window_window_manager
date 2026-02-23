@@ -429,7 +429,7 @@ void DualDisplayFoldPolicy::ChangeScreenDisplayModeInner(sptr<ScreenSession> scr
         ScreenSessionManager::GetInstance().GetScreenPowerTaskScheduler()->
             PostAsyncTask(taskScreenOff, __func__);
     };
-    if (!ScreenSessionManager::GetInstance().IsInRecoveringProcess()) {
+    if (!ScreenSessionManager::GetInstance().IsInRecoveryProcess()) {
         ScreenStateMachine::GetInstance().HandlePowerStateChange(ScreenPowerEvent::FOLD_SCREEN_SET_POWER, task);
     } else {
         task();
@@ -472,7 +472,7 @@ void DualDisplayFoldPolicy::ChangeScreenDisplayModeToCoordination()
         ScreenSessionManager::GetInstance().GetScreenPowerTaskScheduler()->
             PostAsyncTask(taskScreenOnMainOnSub, __func__);
     };
-    if (!ScreenSessionManager::GetInstance().IsInRecoveringProcess()) {
+    if (!ScreenSessionManager::GetInstance().IsInRecoveryProcess()) {
         ScreenStateMachine::GetInstance().HandlePowerStateChange(ScreenPowerEvent::FOLD_SCREEN_SET_POWER, task);
     } else {
         task();
