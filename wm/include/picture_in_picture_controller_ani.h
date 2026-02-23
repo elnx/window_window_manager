@@ -51,6 +51,7 @@ public:
 protected:
     sptr<PipOptionAni> pipOption_ = nullptr;
     ani_vm* vm_ = nullptr;
+    ani_env* env_ = nullptr;
     
     ani_env* GetEnv() const;
     WMError CreatePictureInPictureWindow(StartPipType startType) override;

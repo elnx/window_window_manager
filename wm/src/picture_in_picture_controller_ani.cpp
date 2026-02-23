@@ -46,6 +46,7 @@ PictureInPictureControllerAni::PictureInPictureControllerAni(sptr<PipOptionAni> 
     if (env->GetVM(&vm_) != ANI_OK || !vm_) {
         TLOGE(WmsLogTag::WMS_PIP, "PictureInPictureControllerAni Get VM failed");
     }
+    env_ = env;
     weakRef_ = this;
     TLOGI(WmsLogTag::WMS_PIP, "PictureInPictureControllerAni created");
 }
@@ -221,7 +222,7 @@ void PictureInPictureControllerAni::SetUIContent() const
     if (storage) {
         TLOGI(WmsLogTag::WMS_PIP, "startPiP with localStorage");
     }
-    ani_env* env_ = GetEnv();
+    // ani_env* env_ = GetEnv();
     window_->AniSetUIContentByAbc(PIP_CONTENT_PATH, env_, storage, nullptr);
 }
 
@@ -305,7 +306,7 @@ void PictureInPictureControllerAni::UpdateContentNodeRef(ani_ref nodeRef)
 void PictureInPictureControllerAni::NotifyNodeUpdate(ani_ref nodeRef)
 {
     TLOGI(WmsLogTag::WMS_PIP, "start");
-    ani_env* env_ = GetEnv();
+    // ani_env* env_ = GetEnv();
 
     if (!nodeRef) {
         TLOGE(WmsLogTag::WMS_PIP, "invalid nodeRef");
@@ -516,7 +517,7 @@ ani_ref PictureInPictureControllerAni::GetANIPipContentCallbackRef(const std::st
 
 void PictureInPictureControllerAni::NotifyStateChangeInner(PiPState state)
 {
-    ani_env* env_ = GetEnv();
+    // ani_env* env_ = GetEnv();
     NotifyStateChangeInner(env_, state);
 }
 
