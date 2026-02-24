@@ -1463,6 +1463,7 @@ void WindowSceneSessionImpl::GetConfigurationFromAbilityInfo()
         UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_LIMITS);
         // get support modes configuration
         uint32_t windowModeSupportType = GetSupportedWindowModesConfiguration(abilityInfo);
+        windowModeSupportType = 
         property_->SetWindowModeSupportType(windowModeSupportType);
         // anco support multiWindow config
         const bool isAncoSupportMultiWindow =
@@ -1487,6 +1488,7 @@ void WindowSceneSessionImpl::GetConfigurationFromAbilityInfo()
                 onlySupportFullScreen, property_->GetFullScreenStart());
             Maximize(MaximizePresentation::ENTER_IMMERSIVE);
         }
+        //
     }
 }
 
@@ -6301,10 +6303,10 @@ WSError WindowSceneSessionImpl::SwitchFreeMultiWindow(bool enable)
         UpdateSupportWindowModesWhenSwitchFreeMultiWindow();
         return WSError::WS_ERROR_REPEAT_OPERATION;
     }
-    NotifySwitchFreeMultiWindow(enable);
-    NotifyFreeWindowModeChange(enable);
     // Switch process finish, update system config
     SetFreeMultiWindowMode(enable);
+    NotifySwitchFreeMultiWindow(enable);
+    NotifyFreeWindowModeChange(enable);
     if (!(IsAnco() && windowSystemConfig_.IsPadWindow())) {
         UpdateSupportWindowModesWhenSwitchFreeMultiWindow();
     }
@@ -6320,8 +6322,7 @@ WSError WindowSceneSessionImpl::SwitchFreeMultiWindow(bool enable)
         WindowMode::WINDOW_MODE_FULLSCREEN)) {
         UpdateDecorEnable(true);
     }
-    if (WindowHelper::IsWindowModeSupported(property_->GetWindowModeSupportType(), WindowMode::WINDOW_MODE_FLOATING) &&
-        !(IsAnco() && windowSystemConfig_.IsPhoneWindow())) {
+    if (!IsAnco()) {
         UpdateImmersiveBySwitchMode(enable);
     }
     SwitchSubWindow(enable, GetPersistentId());
@@ -8478,5 +8479,7 @@ bool WindowSceneSessionImpl::IsInFreeWindowMode() const
 {
     return IsPcOrPadFreeMultiWindowMode();
 }
+
+bool
 } // namespace Rosen
 } // namespace OHOS

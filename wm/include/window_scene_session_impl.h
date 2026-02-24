@@ -602,6 +602,7 @@ private:
      */
     bool isExecuteDelayRaise_ = false;
     bool IsFullScreenEnable() const;
+    lastwindow
 
     /*
      * PC Window UE report
