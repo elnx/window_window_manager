@@ -6304,6 +6304,26 @@ static SessionInfo MakeSessionInfoDuringPendingActivation(const sptr<AAFwk::Sess
     info.scenarios = abilitySessionInfo->scenarios;
     session->CalculateStartWindowType(info, abilitySessionInfo->hideStartWindow);
     info.windowCreateParams = abilitySessionInfo->windowCreateParams;
+
+    bool withAnimationTrue = abilitySessionInfo->want.GetBoolParam(AAFwk::Want::PARAM_RESV_WITH_ANIMATION, true);
+    bool withAnimationFalse = abilitySessionInfo->want.GetBoolParam(AAFwk::Want::PARAM_RESV_WITH_ANIMATION, false);
+    bool hasWithAnimation = abilitySessionInfo->want.HasParameter(AAFwk::Want::PARAM_RESV_WITH_ANIMATION);
+    bool hasWindowCreateParams = (info.windowCreateParams != nullptr);
+    bool hasNeedAnimation = hasWindowCreateParams && (info.windowCreateParams->needAnimation != nullptr);
+    TLOGI(WmsLogTag::WMS_LIFE, "withAnimation diag: HasParameter=%{public}d, "
+        "GetBoolParam(true)=%{public}d, GetBoolParam(false)=%{public}d, "
+        "hasWindowCreateParams=%{public}d, hasNeedAnimation=%{public}d",
+        hasWithAnimation, withAnimationTrue, withAnimationFalse, hasWindowCreateParams, hasNeedAnimation);
+    if (withAnimationTrue == withAnimationFalse &&
+        (info.windowCreateParams == nullptr || info.windowCreateParams->needAnimation == nullptr)) {
+        bool withAnimation = withAnimationTrue;
+        if (info.windowCreateParams == nullptr) {
+            info.windowCreateParams = std::make_shared<WindowCreateParams>();
+        }
+        info.windowCreateParams->needAnimation = std::make_shared<bool>(withAnimation);
+        TLOGI(WmsLogTag::WMS_LIFE, "want withAnimation=%{public}d", withAnimation);
+    }
+
     TLOGI(WmsLogTag::WMS_LIFE, "bundleName:%{public}s, moduleName:%{public}s, abilityName:%{public}s,"
         "appIndex:%{public}d, affinity:%{public}s. callState:%{public}d, want persistentId:%{public}d,"
         "uiAbilityId:%{public}" PRIu64 ", windowMode:%{public}d, callerId:%{public}d,"
