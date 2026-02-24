@@ -1463,15 +1463,10 @@ void WindowSceneSessionImpl::GetConfigurationFromAbilityInfo()
         UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_LIMITS);
         // get support modes configuration
         uint32_t windowModeSupportType = GetSupportedWindowModesConfiguration(abilityInfo);
-        windowModeSupportType = 
+        windowModeSupportType = SetSupportedWindowModesForAncoInFreeWindow(windowModeSupportType);
         property_->SetWindowModeSupportType(windowModeSupportType);
-        // anco support multiWindow config
-        const bool isAncoSupportMultiWindow =
-            system::GetIntParameter("hmos_fusion.container.pc.freemode.captionbar", 0) == 1;
-        bool isAncoInPcOrPcMode = IsAnco() && windowSystemConfig_.IsPcOrPcMode();
         TLOGI(WmsLogTag::WMS_LAYOUT, "windowId: %{public}u, windowModeSupportType: %{public}u, "
-            "isAncoSupportMultiWindow: %{public}d, isAncoInPcOrPcMode:%{public}d",
-            GetWindowId(), windowModeSupportType, isAncoSupportMultiWindow, isAncoInPcOrPcMode);
+            "isAncoSupportFreeWindow: %{public}d", GetWindowId(), windowModeSupportType, IsAncoSupportFreeWindow());
         // update windowModeSupportType to server
         UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_MODE_SUPPORT_INFO);
         bool isWindowModeSupportFullscreen = GetTargetAPIVersion() < 15 ? // 15: isolated version
@@ -1480,15 +1475,17 @@ void WindowSceneSessionImpl::GetConfigurationFromAbilityInfo()
             !WindowHelper::IsWindowModeSupported(windowModeSupportType, WindowMode::WINDOW_MODE_FLOATING));
         bool isAncoInPhoneFreeMultiWindowMode = IsAnco() && IsFreeMultiWindowMode() &&
             windowSystemConfig_.IsPhoneWindow();
-        bool onlySupportFullScreen = (isWindowModeSupportFullscreen ||
-            (isAncoInPcOrPcMode && !isAncoSupportMultiWindow)) || isAncoInPhoneFreeMultiWindowMode;
+        bool onlySupportFullScreen = isWindowModeSupportFullscreen || isAncoInPhoneFreeMultiWindowMode ||
+            (IsAnco() && !IsAncoSupportFreeWindow());
         bool compatibleDisableFullScreen = property_->IsFullScreenDisabled();
         if ((onlySupportFullScreen || property_->GetFullScreenStart()) && !compatibleDisableFullScreen) {
             TLOGI(WmsLogTag::WMS_LAYOUT_PC, "onlySupportFullScreen:%{public}d fullScreenStart:%{public}d",
                 onlySupportFullScreen, property_->GetFullScreenStart());
             Maximize(MaximizePresentation::ENTER_IMMERSIVE);
         }
-        //
+        if (!onlySupportFullScreen && IsAnco() && IsAncoSupportFreeWindow()) {
+            MaximizeForCompatibleMode();
+        }
     }
 }
 
@@ -6307,7 +6304,14 @@ WSError WindowSceneSessionImpl::SwitchFreeMultiWindow(bool enable)
     SetFreeMultiWindowMode(enable);
     NotifySwitchFreeMultiWindow(enable);
     NotifyFreeWindowModeChange(enable);
-    if (!(IsAnco() && windowSystemConfig_.IsPadWindow())) {
+    if (IsAnco() && windowSystemConfig_.IsPadWindow()) {
+        if (!IsAncoSupportFreeWindow()) {
+            uint32_t tempWindowModeSupportType = property_->GetWindowModeSupportType();
+            property_->SetWindowModeSupportType(lastWindowModeSupportType_);
+            lastWindowModeSupportType_ = tempWindowModeSupportType;
+            UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_MODE_SUPPORT_INFO);
+        }
+    } else {
         UpdateSupportWindowModesWhenSwitchFreeMultiWindow();
     }
     if (enable) {
@@ -8480,6 +8484,34 @@ bool WindowSceneSessionImpl::IsInFreeWindowMode() const
     return IsPcOrPadFreeMultiWindowMode();
 }
 
-bool
+bool WindowSceneSessionImpl::IsAncoSupportFreeWindow() const
+{
+    static const bool isAncoSupportFreeWindow = system::GetIntParameter(IS_ANCO_SUPPORT_FREE_WINDOW, 0) == 1;
+    return isAncoSupportFreeWindow && (windowSystemConfig_.IsPcWindow() || windowSystemConfig_.IsPadWindow());
+}
+
+uint32_t WindowSceneSessionImpl::SetSupportedWindowModesForAncoInFreeWindow(uint32_t windowModeSupportType)
+{
+    if (!IsAnco() || !(windowSystemConfig_.IsPcWindow() || windowSystemConfig_.IsPadWindow())) {
+        TLOGI(WmsLogTag::WMS_MAIN, "is not anco app, need not update support window mode.");
+        return windowModeSupportType;
+    }
+
+    if (IsAncoSupportFreeWindow()) {
+        TLOGI(WmsLogTag::WMS_MAIN, "anco app support free window, need not update support window mode.");
+        return windowModeSupportType;
+    }
+
+    // if anco not support free window, delete floating and save last support window mode.
+    // when switch free window mode, recover support window mode by lastWindowModeSupportType_
+    if (windowSystemConfig_.IsPcOrPcMode()) {
+        lastWindowModeSupportType_ = windowModeSupportType;
+        windowModeSupportType = windowModeSupportType & (~WindowModeSupport::WINDOW_MODE_SUPPORT_FLOATING);
+        return windowModeSupportType;
+    }
+
+    lastWindowModeSupportType_ = windowModeSupportType & (~WindowModeSupport::WINDOW_MODE_SUPPORT_FLOATING);
+    return windowModeSupportType;
+}
 } // namespace Rosen
 } // namespace OHOS
