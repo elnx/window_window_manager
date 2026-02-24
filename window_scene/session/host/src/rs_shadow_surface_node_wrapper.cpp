@@ -37,13 +37,13 @@ RSShadowSurfaceNodeWrapper::RSShadowSurfaceNodeWrapper(
     if (IsMultiInstanceMode()) {
         shadowSurfaceNode_ = surfaceNode_ ? surfaceNode_->CreateShadowSurfaceNode() : nullptr;
         TLOGD(WmsLogTag::WMS_LAYOUT,
-              "RS client multi-instance mode enabled, "
+              "RS client multi-instance mode is enabled, "
               "create shadow surface node: %{public}s for surface node: %{public}s",
               RSAdapterUtil::RSNodeToStr(shadowSurfaceNode_).c_str(),
               RSAdapterUtil::RSNodeToStr(surfaceNode_).c_str());
     } else {
         TLOGD(WmsLogTag::WMS_LAYOUT,
-              "RS client multi-instance mode disabled, use original surface node: %{public}s",
+              "RS client multi-instance mode is disabled, use original surface node: %{public}s",
               RSAdapterUtil::RSNodeToStr(surfaceNode_).c_str());
     }
 }

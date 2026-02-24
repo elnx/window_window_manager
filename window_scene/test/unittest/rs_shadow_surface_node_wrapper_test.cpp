@@ -75,7 +75,6 @@ HWTEST_F(RSShadowSurfaceNodeWrapperTest, TestCtorInSingleInstance, TestSize.Leve
  */
 HWTEST_F(RSShadowSurfaceNodeWrapperTest, TestCtorInMultiInstance, TestSize.Level1)
 {
-
     EXPECT_CALL(*mockModeProvider_, IsMultiInstanceMode()).WillRepeatedly(Return(true));
 
     RSShadowSurfaceNodeWrapper wrapper(mockSurfaceNode_, mockModeProvider_);

@@ -72,10 +72,6 @@ public:
 
     /**
      * @brief Check whether the RS client is running in multi-instance mode.
-     *
-     * Returns true if the current RS client operates in multi-instance mode;
-     * otherwise, returns false (single-instance mode).
-     *
      * @return true if multi-instance mode is enabled, false otherwise.
      */
     virtual bool IsMultiInstanceMode() const { return RSAdapterUtil::IsClientMultiInstanceEnabled(); }
@@ -111,10 +107,6 @@ public:
 
     /**
      * @brief Check whether the RS client is running in multi-instance mode.
-     *
-     * Returns true if the current RS client operates in multi-instance mode;
-     * otherwise, returns false (single-instance mode).
-     *
      * @return true if multi-instance mode is enabled, false otherwise.
      */
     bool IsMultiInstanceMode() const;
