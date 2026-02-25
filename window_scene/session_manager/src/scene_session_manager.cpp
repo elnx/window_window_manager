@@ -15623,8 +15623,11 @@ WMError SceneSessionManager::GetVisibilityWindowInfo(std::vector<sptr<WindowVisi
                 displayId = session->GetClientDisplayId();
             }
             windowVisibilityInfo->SetDisplayId(displayId);
-            TLOGD(WmsLogTag::WMS_ATTRIBUTE, "%{public}s: wid=%{public}d, globalDisplayRect=%{public}s",
-                where, static_cast<int32_t>(session->GetPersistentId()), globalDisplayRect.ToString().c_str());
+            TLOGD(WmsLogTag::WMS_ATTRIBUTE,
+                "%{public}s: wid=%{public}d, zOrder=%{public}u, displayId=%{public}" PRIu64
+                ", globalRect=%{public}s",
+                where, static_cast<int32_t>(session->GetPersistentId()), session->GetZOrder(), displayId,
+                globalDisplayRect.ToString().c_str());
             HookWindowInfo hookWindowInfo = GetAppHookWindowInfo(session->GetSessionInfo().bundleName_);
             if (hookWindowInfo.enableHookWindow && !session->IsFullScreenInForceSplit() &&
                 WindowHelper::IsMainWindow(session->GetWindowType()) &&
