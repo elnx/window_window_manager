@@ -169,7 +169,7 @@ JsScreenSessionManager::~JsScreenSessionManager()
     TLOGI(WmsLogTag::DMS, "Destroy instance");
 }
 
-void JsScreenSessionManager::Finalizer([[maybe_unused]]napi_env env, void* data, [[maybe_unused]]void* hint)
+void JsScreenSessionManager::Finalizer([[maybe_unused]]napi_env env, void* data)
 {
     if (data == nullptr) {
         TLOGE(WmsLogTag::DMS, "data is nullptr");

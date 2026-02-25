@@ -34,7 +34,7 @@ public:
     ~JsScreenSessionManager();
 
     static napi_value Init(napi_env env, napi_value exportObj);
-    static void Finalizer(napi_env env, void* data, void* hint);
+    static void Finalizer(napi_env env, void* data);
 
     void OnScreenConnected(const sptr<ScreenSession>& screenSession) override;
     void OnScreenDisconnected(const sptr<ScreenSession>& screenSession) override;
