@@ -1478,7 +1478,8 @@ WMError WindowImpl::WindowCreateCheck(uint32_t parentId)
         return WMError::WM_OK;
     }
 
-    if (property_->GetWindowType() == WindowType::WINDOW_TYPE_APP_COMPONENT) {
+    if (property_->GetWindowType() == WindowType::WINDOW_TYPE_APP_COMPONENT ||
+        property_->GetWindowType() == WindowType::WINDOW_TYPE_TOAST) {
         property_->SetParentId(parentId);
     } else {
         sptr<Window> parentWindow = nullptr;
