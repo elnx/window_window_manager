@@ -419,6 +419,13 @@ private:
     bool IsValidSystemWindowType(const WindowType& type);
     WMError CheckParmAndPermission();
     void TransformSurfaceNode(const Transform& trans);
+    WMError ValidateSetWindowLimitsInput(const WindowLimits& windowLimits);
+    WindowLimits ProcessWindowLimits(const WindowLimits& inputLimits, bool isForcible);
+    WindowLimits GetAppropriateDefaultLimits(const WindowLimits& inputLimits) const;
+    WindowLimits MergeUserAndDefaultLimits(const WindowLimits& userLimits,
+                                         const WindowLimits& defaultLimits) const;
+    WMError ApplyWindowLimits(const WindowLimits& limits);
+    void UpdateDependentComponents();
     void AdjustWindowAnimationFlag(bool withAnimation = false);
     WMError UpdateAnimationFlagProperty(bool withAnimation);
     WMError UpdateWindowModeImmediately(WindowMode mode);

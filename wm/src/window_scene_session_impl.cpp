@@ -6575,49 +6575,28 @@ WMError WindowSceneSessionImpl::SetWindowLimits(WindowLimits& windowLimits, bool
         "maxW:%{public}u, maxH:%{public}u, pixelUnit:%{public}u, isForcible:%{public}u", GetWindowId(),
         windowLimits.minWidth_, windowLimits.minHeight_, windowLimits.maxWidth_, windowLimits.maxHeight_,
         windowLimits.pixelUnit_, isForcible);
-    if (IsWindowSessionInvalid()) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "session is invalid");
-        return WMError::WM_ERROR_INVALID_WINDOW;
+
+    // 1. 验证输入参数和会话状态
+    WMError validateResult = ValidateSetWindowLimitsInput(windowLimits);
+    if (validateResult != WMError::WM_OK) {
+        return validateResult;
     }
 
-    WindowType windowType = GetType();
-    bool isDraggableSystemWin = WindowHelper::IsSystemWindow(windowType) && IsWindowDraggable();
-    if (!WindowHelper::IsMainWindow(windowType) && !WindowHelper::IsSubWindow(windowType) &&
-        windowType != WindowType::WINDOW_TYPE_DIALOG && !isDraggableSystemWin) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "type not support. Id:%{public}u, type:%{public}u",
-            GetWindowId(), static_cast<uint32_t>(windowType));
-        return WMError::WM_ERROR_INVALID_CALLING;
+    // 2. 处理窗口限制值
+    WindowLimits processedLimits = ProcessWindowLimits(windowLimits, isForcible);
+
+    // 3. 应用窗口限制
+    WMError setResult = ApplyWindowLimits(processedLimits);
+    if (setResult != WMError::WM_OK) {
+        return setResult;
     }
 
-    WindowLimits customizedLimits;
-    if (windowLimits.pixelUnit_ == PixelUnit::VP) {
-        customizedLimits = property_->GetWindowLimitsVP();
-        forceLimits_ = false;
-    } else {
-        customizedLimits = property_->GetWindowLimits();
-        forceLimits_ = isForcible;
-    }
-    userLimitsSet_ = true;
+    // 4. 更新依赖组件
+    UpdateDependentComponents();
 
-    uint32_t minWidth = windowLimits.minWidth_ ? windowLimits.minWidth_ : customizedLimits.minWidth_;
-    uint32_t minHeight = windowLimits.minHeight_ ? windowLimits.minHeight_ : customizedLimits.minHeight_;
-    uint32_t maxWidth = windowLimits.maxWidth_ ? windowLimits.maxWidth_ : customizedLimits.maxWidth_;
-    uint32_t maxHeight = windowLimits.maxHeight_ ? windowLimits.maxHeight_ : customizedLimits.maxHeight_;
-
-    property_->SetUserWindowLimits({
-        maxWidth, maxHeight, minWidth, minHeight, customizedLimits.maxRatio_, customizedLimits.minRatio_,
-        customizedLimits.vpRatio_, windowLimits.pixelUnit_
-    });
-
-    UpdateWindowSizeLimits();
-    WMError ret = UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_LIMITS);
-    if (ret != WMError::WM_OK) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "update window proeprty failed! id: %{public}u.", GetWindowId());
-        return ret;
-    }
-    UpdateNewSize();
-
+    // 5. 返回最终窗口限制
     FillWindowLimits(windowLimits, windowLimits.pixelUnit_);
+
     return WMError::WM_OK;
 }
 
@@ -6637,6 +6616,87 @@ void WindowSceneSessionImpl::FillWindowLimits(WindowLimits& windowLimits, PixelU
     TLOGI(WmsLogTag::WMS_LAYOUT, "success! Id:%{public}u, minW:%{public}u, minH:%{public}u, "
         "maxW:%{public}u, maxH:%{public}u, pixelUnit:%{public}u", GetWindowId(), windowLimits.minWidth_,
         windowLimits.minHeight_, windowLimits.maxWidth_, windowLimits.maxHeight_, windowLimits.pixelUnit_);
+}
+
+WMError WindowSceneSessionImpl::ValidateSetWindowLimitsInput(const WindowLimits& windowLimits)
+{
+    if (IsWindowSessionInvalid()) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "session is invalid");
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+
+    WindowType windowType = GetType();
+    bool isDraggableSystemWin = WindowHelper::IsSystemWindow(windowType) && IsWindowDraggable();
+    if (!WindowHelper::IsMainWindow(windowType) && !WindowHelper::IsSubWindow(windowType) &&
+        windowType != WindowType::WINDOW_TYPE_DIALOG && !isDraggableSystemWin) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "type not support. Id:%{public}u, type:%{public}u",
+            GetWindowId(), static_cast<uint32_t>(windowType));
+        return WMError::WM_ERROR_INVALID_CALLING;
+    }
+
+    return WMError::WM_OK;
+}
+
+WindowLimits WindowSceneSessionImpl::ProcessWindowLimits(const WindowLimits& inputLimits, bool isForcible)
+{
+    // 获取默认限制值
+    WindowLimits defaultLimits = GetAppropriateDefaultLimits(inputLimits);
+
+    // 合并用户提供的限制值和默认值
+    WindowLimits mergedLimits = MergeUserAndDefaultLimits(inputLimits, defaultLimits);
+
+    // 设置强制标志和用户限制标记
+    if (inputLimits.pixelUnit_ == PixelUnit::VP) {
+        forceLimits_ = false;
+    } else {
+        forceLimits_ = isForcible;
+    }
+    userLimitsSet_ = true;
+
+    return mergedLimits;
+}
+
+WindowLimits WindowSceneSessionImpl::GetAppropriateDefaultLimits(const WindowLimits& inputLimits) const
+{
+    if (inputLimits.pixelUnit_ == PixelUnit::VP) {
+        return property_->GetWindowLimitsVP();
+    } else {
+        return property_->GetWindowLimits();
+    }
+}
+
+WindowLimits WindowSceneSessionImpl::MergeUserAndDefaultLimits(const WindowLimits& userLimits,
+                                                           const WindowLimits& defaultLimits) const
+{
+    return WindowLimits(
+        userLimits.maxWidth_ ? userLimits.maxWidth_ : defaultLimits.maxWidth_,
+        userLimits.maxHeight_ ? userLimits.maxHeight_ : defaultLimits.maxHeight_,
+        userLimits.minWidth_ ? userLimits.minWidth_ : defaultLimits.minWidth_,
+        userLimits.minHeight_ ? userLimits.minHeight_ : defaultLimits.minHeight_,
+        defaultLimits.maxRatio_,
+        defaultLimits.minRatio_,
+        defaultLimits.vpRatio_,
+        userLimits.pixelUnit_
+    );
+}
+
+WMError WindowSceneSessionImpl::ApplyWindowLimits(const WindowLimits& limits)
+{
+    property_->SetUserWindowLimits(limits);
+
+    UpdateWindowSizeLimits();
+    WMError ret = UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_LIMITS);
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "update window property failed! id: %{public}u.", GetWindowId());
+        return ret;
+    }
+
+    return WMError::WM_OK;
+}
+
+void WindowSceneSessionImpl::UpdateDependentComponents()
+{
+    UpdateNewSize();
 }
 
 WSError WindowSceneSessionImpl::NotifyDialogStateChange(bool isForeground)
