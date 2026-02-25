@@ -121,6 +121,10 @@ public:
 
     Rect GetGlobalDisplayRect() const { return globalDisplayRect_; }
 
+    void SetGlobalRect(const Rect& globalRect) { globalRect_ = globalRect; }
+
+    Rect GetGlobalRect() const { return globalRect_; }
+
     int32_t GetCallingPid() const { return callingPid_; }
 
     void SetCallingPid(int32_t callingPid) { callingPid_ = callingPid; }
@@ -141,6 +145,7 @@ public:
     WindowStatus windowStatus_ = WindowStatus::WINDOW_STATUS_UNDEFINED;
     Rect rect_ = {0, 0, 0, 0};
     Rect globalDisplayRect_ { 0, 0, 0, 0 };
+    Rect globalRect_ { 0, 0, 0, 0 };
     std::string bundleName_;
     std::string abilityName_;
     bool isFocused_ = false;
