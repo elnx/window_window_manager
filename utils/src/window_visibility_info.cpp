@@ -32,7 +32,8 @@ bool WindowVisibilityInfo::Marshalling(Parcel& parcel) const
            parcel.WriteInt32(appIndex_) && parcel.WriteBool(isSystem_) && parcel.WriteUint32(zOrder_) &&
            parcel.WriteInt32(callingPid_) && parcel.WriteInt32(globalDisplayRect_.posX_) &&
            parcel.WriteInt32(globalDisplayRect_.posY_) && parcel.WriteUint32(globalDisplayRect_.width_) &&
-           parcel.WriteUint32(globalDisplayRect_.height_) && parcel.WriteInt32(collaboratorType_);
+           parcel.WriteUint32(globalDisplayRect_.height_) && parcel.WriteInt32(collaboratorType_) &&
+           parcel.WriteUint64(displayId_);
 }
 
 WindowVisibilityInfo* WindowVisibilityInfo::Unmarshalling(Parcel& parcel)
@@ -64,6 +65,7 @@ WindowVisibilityInfo* WindowVisibilityInfo::Unmarshalling(Parcel& parcel)
     windowVisibilityInfo->globalDisplayRect_ = { parcel.ReadInt32(), parcel.ReadInt32(),
         parcel.ReadUint32(), parcel.ReadUint32() };
     windowVisibilityInfo->collaboratorType_ = parcel.ReadInt32();
+    windowVisibilityInfo->displayId_ = parcel.ReadUint64();
     return windowVisibilityInfo;
 }
 } // namespace OHOS::Rosen

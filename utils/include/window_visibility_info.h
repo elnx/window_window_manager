@@ -129,18 +129,9 @@ public:
 
     void SetCollaboratorType(int32_t collaboratorType) { collaboratorType_ = collaboratorType; }
 
-    void SetDisplayId() const
-    {
-        if(sceneSession->IsPcFoldDevice() && PcFoldDisplayManager::GetInstance().IsHalfFolded(session->GetDisplayId())) {
-            displayId_ = sceneSession->GetClientDisplayId();
-        } else {
-            displayId_ = session->GetDisplayId();
-        }
-    }
+    void SetDisplayId(DisplayId displayId) { displayId_ = displayId; }
 
-    int32_t GetDisplayId() const { return displayId_; }
-
-   
+    DisplayId GetDisplayId() const { return displayId_; }
 
     uint32_t windowId_ { INVALID_WINDOW_ID };
     int32_t pid_ { 0 };
@@ -158,6 +149,7 @@ public:
     uint32_t zOrder_ { 0 };
     int32_t callingPid_ { -1 };
     int32_t collaboratorType_ = 0;
+    DisplayId displayId_ { DISPLAY_ID_INVALID };
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_VISIBILITY_INFO_H
