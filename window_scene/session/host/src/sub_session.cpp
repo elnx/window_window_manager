@@ -211,8 +211,7 @@ WSError SubSession::ProcessPointDownSession(int32_t posX, int32_t posY)
     if (sessionProperty && sessionProperty->GetRaiseEnabled()) {
         if (!isModal) {
             RaiseToAppTopForPointDown();
-        }
-        if (auto mainSession = GetMainSession()) {
+        } else if (auto mainSession = GetMainSession()) {
             mainSession->NotifyClick(false);
         }
     }
