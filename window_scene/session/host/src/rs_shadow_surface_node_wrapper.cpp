@@ -31,25 +31,6 @@ namespace OHOS {
 namespace Rosen {
 RSShadowSurfaceNodeWrapper::RSShadowSurfaceNodeWrapper(
     std::shared_ptr<RSSurfaceNode> surfaceNode,
-    std::shared_ptr<RSClientModeProvider> modeProvider) :
-    modeProvider_(modeProvider), surfaceNode_(surfaceNode)
-{
-    if (IsMultiInstanceMode()) {
-        shadowSurfaceNode_ = surfaceNode_ ? surfaceNode_->CreateShadowSurfaceNode() : nullptr;
-        TLOGD(WmsLogTag::WMS_LAYOUT,
-              "RS client multi-instance mode is enabled, "
-              "create shadow surface node: %{public}s for surface node: %{public}s",
-              RSAdapterUtil::RSNodeToStr(shadowSurfaceNode_).c_str(),
-              RSAdapterUtil::RSNodeToStr(surfaceNode_).c_str());
-    } else {
-        TLOGD(WmsLogTag::WMS_LAYOUT,
-              "RS client multi-instance mode is disabled, use original surface node: %{public}s",
-              RSAdapterUtil::RSNodeToStr(surfaceNode_).c_str());
-    }
-}
-
-RSShadowSurfaceNodeWrapper::RSShadowSurfaceNodeWrapper(
-    std::shared_ptr<RSSurfaceNode> surfaceNode,
     std::shared_ptr<RSSurfaceNode> shadowSurfaceNode,
     std::shared_ptr<RSClientModeProvider> modeProvider) :
     modeProvider_(modeProvider), surfaceNode_(surfaceNode)

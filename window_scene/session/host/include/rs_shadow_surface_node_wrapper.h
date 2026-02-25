@@ -86,14 +86,6 @@ public:
 class RSShadowSurfaceNodeWrapper {
 public:
     /**
-     * @brief Construct wrapper with a surface node.
-     * @param surfaceNode Original surface node.
-     */
-    explicit RSShadowSurfaceNodeWrapper(
-        std::shared_ptr<RSSurfaceNode> surfaceNode,
-        std::shared_ptr<RSClientModeProvider> modeProvider = std::make_shared<RSClientModeProvider>());
-
-    /**
      * @brief Construct wrapper with surface node and shadow surface node.
      * @param surfaceNode       Original surface node.
      * @param shadowSurfaceNode Shadow surface node.
