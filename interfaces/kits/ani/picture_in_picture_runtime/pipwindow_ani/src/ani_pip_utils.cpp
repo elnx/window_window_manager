@@ -22,6 +22,9 @@
 #include "window.h"
 #include "wm_common.h"
 #include "window_manager_hilog.h"
+#include "interop_js/hybridgref_ani.h"
+#include "interop_js/hybridgref_napi.h"
+#include "interop_js/arkts_interop_js_api.h"
 
 namespace OHOS {
 namespace Rosen {
@@ -204,8 +207,144 @@ ani_status AniPipUtils::GetAniString(ani_env* env, const std::string& str, ani_s
     return env->String_NewUTF8(str.c_str(), static_cast<ani_size>(str.size()), result);
 }
 
-AniPipUtils::TransferToPipOptionAni(env, pipOption, pipOptionAni)
+AniPipUtils::TransferToPipOptionAni(ani_env* env, const sptr<PipOption>& pipOption, sptr<PipOptionAni>& pipOptionAni)
 {
+    TLOGI(WmsLogTag::WMS_PIP, "TransferToPipOptionAni start");
+    if (env == nullptr || pipOption == nullptr || pipOptionAni == nullptr) {
+        TLOGE(WmsLogTag::WMS_PIP, "invalid param");
+        return false;
+    }
+
+    // copy simple fields
+    pipOptionAni->SetContext(pipOption->GetContext());
+    pipOptionAni->SetXComponentController(pipOption->GetXComponentController());
+    pipOptionAni->SetNavigationId(pipOption->GetNavigationId());
+    pipOptionAni->SetPipTemplate(pipOption->GetPipTemplate());
+    pipOptionAni->SetDefaultWindowSizeType(pipOption->GetDefaultWindowSizeType());
+    {
+        uint32_t w = 0, h = 0;
+        pipOption->GetContentSize(w, h);
+        pipOptionAni->SetContentSize(w, h);
+    }
+    pipOptionAni->SetControlGroup(pipOption->GetControlGroup());
+    // copy control status and enable lists
+    for (const auto& statusInfo : pipOption->GetControlStatus()) {
+        pipOptionAni->SetPiPControlStatus(statusInfo.controlType, statusInfo.status);
+    }
+    for (const auto& enableInfo : pipOption->GetControlEnable()) {
+        pipOptionAni->SetPiPControlEnabled(enableInfo.controlType, enableInfo.enabled);
+    }
+    pipOptionAni->SetHandleId(pipOption->GetHandleId());
+    pipOptionAni->SetCornerAdsorptionEnabled(pipOption->GetCornerAdsorptionEnabled());
+    pipOptionAni->SetTypeNodeEnabled(pipOption->IsTypeNodeEnabled());
+
+    // prepare napi scope once for conversions
+    napi_env napiEnv = nullptr;
+    bool napiScopeOpened = arkts_napi_scope_open(env, &napiEnv);
+    if (!napiScopeOpened) {
+        TLOGW(WmsLogTag::WMS_PIP, "arkts_napi_scope_open failed, will still try to copy non-napi fields");
+    }
+
+    auto convertNativeRefToAniRef = [&](std::shared_ptr<NativeReference> nativeRef, ani_ref& outAniRef) -> bool {
+        outAniRef = nullptr;
+        if (nativeRef == nullptr) {
+            return true;
+        }
+        if (!napiScopeOpened || napiEnv == nullptr) {
+            TLOGE(WmsLogTag::WMS_PIP, "cannot open napi scope to convert NativeReference");
+            return false;
+        }
+        napi_value value = nativeRef->GetNapiValue();
+        if (value == nullptr) {
+            TLOGW(WmsLogTag::WMS_PIP, "NativeReference has null napi value");
+            return true;
+        }
+        hybridgref ref {};
+        if (!hybridgref_create_from_napi(napiEnv, value, &ref)) {
+            TLOGE(WmsLogTag::WMS_PIP, "hybridgref_create_from_napi failed");
+            return false;
+        }
+        ani_object esValue = nullptr;
+        if (!hybridgref_get_esvalue(env, ref, &esValue)) {
+            TLOGE(WmsLogTag::WMS_PIP, "hybridgref_get_esvalue failed");
+            hybridgref_delete_from_napi(napiEnv, ref);
+            return false;
+        }
+        ani_status st = env->GlobalReference_Create(esValue, &outAniRef);
+        if (st != ANI_OK) {
+            TLOGE(WmsLogTag::WMS_PIP, "GlobalReference_Create failed: %{public}d", static_cast<int32_t>(st));
+            hybridgref_delete_from_napi(napiEnv, ref);
+            return false;
+        }
+        if (!hybridgref_delete_from_napi(napiEnv, ref)) {
+            TLOGW(WmsLogTag::WMS_PIP, "hybridgref_delete_from_napi failed");
+        }
+        return true;
+    };
+
+    // convert node controller, type node and storage
+    ani_ref nodeAni = nullptr;
+    if (!convertNativeRefToAniRef(pipOption->GetNodeControllerRef(), nodeAni)) {
+        pipOptionAni->ClearAniRefs(env);
+        if (napiScopeOpened) {
+            arkts_napi_scope_close_n(napiEnv, 0, nullptr, nullptr);
+        }
+        return false;
+    }
+    if (nodeAni) {
+        pipOptionAni->SetNodeControllerRef(nodeAni);
+    }
+
+    ani_ref typeAni = nullptr;
+    if (!convertNativeRefToAniRef(pipOption->GetTypeNodeRef(), typeAni)) {
+        pipOptionAni->ClearAniRefs(env);
+        if (napiScopeOpened) {
+            arkts_napi_scope_close_n(napiEnv, 0, nullptr, nullptr);
+        }
+        return false;
+    }
+    if (typeAni) {
+        pipOptionAni->SetTypeNodeRef(typeAni);
+    }
+
+    ani_ref storageAni = nullptr;
+    if (!convertNativeRefToAniRef(pipOption->GetStorageRef(), storageAni)) {
+        pipOptionAni->ClearAniRefs(env);
+        if (napiScopeOpened) {
+            arkts_napi_scope_close_n(napiEnv, 0, nullptr, nullptr);
+        }
+        return false;
+    }
+    if (storageAni) {
+        pipOptionAni->SetStorageRef(storageAni);
+    }
+
+    // transfer known pip content listeners (common types)
+    const std::vector<std::string> knownTypes = {"nodeUpdate", "stateChange"};
+    for (const auto& type : knownTypes) {
+        auto cbRef = pipOption->GetPipContentCallbackRef(type);
+        if (cbRef != nullptr) {
+            ani_ref listenerAni = nullptr;
+            if (!convertNativeRefToAniRef(cbRef, listenerAni)) {
+                pipOptionAni->ClearAniRefs(env);
+                if (napiScopeOpened) {
+                    arkts_napi_scope_close_n(napiEnv, 0, nullptr, nullptr);
+                }
+                return false;
+            }
+            if (listenerAni) {
+                pipOptionAni->RegisterPipContentListenerWithType(type, listenerAni);
+            }
+        }
+    }
+
+    if (napiScopeOpened) {
+        if (!arkts_napi_scope_close_n(napiEnv, 0, nullptr, nullptr)) {
+            TLOGW(WmsLogTag::WMS_PIP, "arkts_napi_scope_close_n failed");
+        }
+    }
+
+    TLOGI(WmsLogTag::WMS_PIP, "TransferToPipOptionAni finish");
     return true;
 }
 } // Rosen
