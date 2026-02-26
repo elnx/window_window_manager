@@ -1213,6 +1213,10 @@ HWTEST_F(WindowExtensionSessionImplTest, NapiSetUIContent, Function | SmallTest 
     window_->property_->SetUIExtensionUsage(UIExtensionUsage::UIEXTENSION_USAGE_END);
     ASSERT_EQ(WMError::WM_OK,
         window_->NapiSetUIContent(contentInfo, env, storage, BackupAndRestoreType::NONE, token, nullptr));
+    // set Ability Transparent
+    window_->transparentAbilityFlag_ = true;
+    ASSERT_EQ(WMError::WM_OK,
+        window_->NapiSetUIContent(contentInfo, env, storage, BackupAndRestoreType::NONE, token, nullptr));
 }
 
 /**
@@ -3805,6 +3809,19 @@ HWTEST_F(WindowExtensionSessionImplTest, SetStatusBarColorForExtension, TestSize
     window_->property_->SetPersistentId(1);
     EXPECT_CALL(*session, TransferExtensionData).WillOnce(Return(ERR_NONE));
     EXPECT_EQ(WMError::WM_OK, window_->SetStatusBarColorForExtension(255));
+}
+
+/**
+ * @tc.name: SetAbilityTransparent
+ * @tc.desc: SetAbilityTransparent Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowExtensionSessionImplTest, SetAbilityTransparent, TestSize.Level1)
+{
+    window_->property_->SetPersistentId(1);
+    EXPECT_EQ(WSError::WS_OK, window_->SetAbilityTransparent());
+    window_->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    EXPECT_EQ(WSError::WS_OK, window_->SetAbilityTransparent());
 }
 }
 } // namespace Rosen
