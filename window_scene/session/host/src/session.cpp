@@ -5327,15 +5327,15 @@ void Session::SetIsNeedRemoveSnapShot(bool isNeedRemoveSnapShot)
     PostTask([weakThis = wptr(this), isNeedRemoveSnapShot] {
         auto session = weakThis.promote();
         if (session == nullptr) {
-            TLOGI(WmsLogTag::WMS_MULTI_WINDOW, "session is null");
+            TLOGW(WmsLogTag::WMS_MULTI_WINDOW, "session is null");
             return;
         }
         if (session->isNeedRemoveSnapShot_.load() != isNeedRemoveSnapShot) {
-            TLOGI(WmsLogTag::WMS_MULTI_WINDOW, "persistentId:%{public}d, isNeedRemoveSnapShot:%{public}d",
+            TLOGW(WmsLogTag::WMS_MULTI_WINDOW, "persistentId:%{public}d, isNeedRemoveSnapShot:%{public}d",
                 session->GetPersistentId(), isNeedRemoveSnapShot);
             session->isNeedRemoveSnapShot_.store(isNeedRemoveSnapShot);
         }
-    }, "SetIsNeedRemoveSnapShot");
+    }, __func__);
 }
 
 bool Session::GetIsMidScene() const
