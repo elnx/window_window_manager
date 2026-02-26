@@ -933,6 +933,17 @@ std::pair<MMI::WindowInfo, std::shared_ptr<Media::PixelMap>> SceneSessionDirtyMa
     std::vector<MMI::Rect> touchHotAreas;
     std::vector<MMI::Rect> pointerHotAreas;
     UpdateHotAreas(sceneSession, touchHotAreas, pointerHotAreas);
+    std::vector<Rect> dragDisabledAreas;
+    sceneSession->GetSessionProperty()->GetDragDisabledAreas(dragDisabledAreas);
+    std::vector<MMI::Rect> dragDisabledAreasMMI;
+    for (const auto& area : dragDisabledAreas) {
+        MMI::Rect rect;
+        rect.x = area.posX_;
+        rect.y = area.posY_;
+        rect.width = static_cast<int32_t>(area.width_);
+        rect.height = static_cast<int32_t>(area.height_);
+        dragDisabledAreasMMI.emplace_back(rect);
+    }
     int windowNameType = WINDOW_NAME_TYPE_UNKNOWN;
     std::string windowName = sceneSession->GetWindowNameAllType();
     auto startsWith = [](const std::string& str, const std::string& prefix) {
@@ -967,6 +978,7 @@ std::pair<MMI::WindowInfo, std::shared_ptr<Media::PixelMap>> SceneSessionDirtyMa
         .isSkipSelfWhenShowOnVirtualScreen = sceneSession->GetSessionProperty()->GetSkipEventOnCastPlus(),
         .windowNameType = windowNameType,
         .agentPid = sceneSession->IsStartMoving() ? static_cast<int32_t>(getpid()) : pid,
+        .dragDisabledAreas = std::move(dragDisabledAreasMMI),
     };
     UpdateWindowFlags(displayId, sceneSession, windowInfo);
     if (windowSessionProperty->GetWindowFlags() & static_cast<uint32_t>(WindowFlag::WINDOW_FLAG_HANDWRITING)) {

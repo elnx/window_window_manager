@@ -499,6 +499,7 @@ void JsSceneSession::BindNativeMethod(napi_env env, napi_value objValue, const c
     BindNativeFunction(env, objValue, "setZOrder", moduleName, JsSceneSession::SetZOrder);
     BindNativeFunction(env, objValue, "getZOrder", moduleName, JsSceneSession::GetZOrder);
     BindNativeFunction(env, objValue, "setTouchable", moduleName, JsSceneSession::SetTouchable);
+    BindNativeFunction(env, objValue, "setDragDisabledAreas", moduleName, JsSceneSession::SetDragDisabledAreas);
     BindNativeFunction(env, objValue, "setWindowInputType", moduleName, JsSceneSession::SetWindowInputType);
     BindNativeFunction(env, objValue, "setExpandInputFlag", moduleName, JsSceneSession::SetExpandInputFlag);
     BindNativeFunction(env, objValue, "setSystemActive", moduleName, JsSceneSession::SetSystemActive);
@@ -5898,6 +5899,79 @@ napi_value JsSceneSession::OnSetTouchable(napi_env env, napi_callback_info info)
     }
 
     session->SetSystemTouchable(touchable);
+    return NapiGetUndefined(env);
+}
+
+napi_value JsSceneSession::SetDragDisabledAreas(napi_env env, napi_callback_info info)
+{
+    auto me = JsSceneSession::GetJsSceneSession(env, info);
+    return (me != nullptr) ? me->OnSetDragDisabledAreas(env, info) : nullptr;
+}
+
+napi_value JsSceneSession::OnSetDragDisabledAreas(napi_env env, napi_callback_info info)
+{
+    auto session = weakSession_.promote();
+    if (session == nullptr) {
+        WLOGFE("session is null, id:%{public}d", persistentId_);
+        return NapiGetUndefined(env);
+    }
+
+    size_t argc = 4;
+    napi_value argv[4] = { nullptr };
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    if (argc != 1) {
+        WLOGFE("Argc is invalid: %{public}zu", argc);
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+            "Input Parameter is missing or invalid"));
+        return NapiGetUndefined(env);
+    }
+
+    if (GetType(env, argv[0]) != napi_object) {
+        WLOGFE("GetType error");
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+            "Input parameter is missing or invalid"));
+        return NapiGetUndefined(env);
+    }
+
+    napi_value nativeArray = argv[0];
+    if (nativeArray == nullptr) {
+        WLOGFE("Failed to convert parameter");
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+            "Input parameter is missing or invalid"));
+        return NapiGetUndefined(env);
+    }
+
+    uint32_t size = 0;
+    napi_get_array_length(env, nativeArray, &size);
+    if (size > MAX_TOUCHABLE_AREAS) {
+        WLOGFE("Exceeded maximum limit");
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+            "Exceeded maximum limit"));
+        return NapiGetUndefined(env);
+    }
+
+    std::vector<Rect> dragDisabledAreas;
+    for (uint32_t i = 0; i < size; i++) {
+        napi_value getElementValue = nullptr;
+        napi_get_element(env, nativeArray, i, &getElementValue);
+        if (getElementValue == nullptr) {
+            WLOGFE("Failed to get element");
+            napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+                "Input parameter is missing or invalid"));
+            return NapiGetUndefined(env);
+        }
+        Rect dragDisabledArea;
+        if (ParseAndCheckRect(env, getElementValue, dragDisabledArea)) {
+            dragDisabledAreas.emplace_back(dragDisabledArea);
+        } else {
+            WLOGFE("Failed to parse rect");
+            napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+                "Input parameter is missing or invalid"));
+            return NapiGetUndefined(env);
+        }
+    }
+
+    session->SetDragDisabledAreas(dragDisabledAreas);
     return NapiGetUndefined(env);
 }
 

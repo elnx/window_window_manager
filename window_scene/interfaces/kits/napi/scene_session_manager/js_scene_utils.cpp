@@ -1490,7 +1490,38 @@ bool ParseBoolArrayValueFromJsValue(napi_env env, napi_value array, std::vector<
             WLOGFW("Failed to ConvertFromJsValue, index: %{public}u", i);
             return false;
         }
-        vector.emplace_back(std::move(strItem));
+    vector.emplace_back(std::move(strItem));
+    }
+    return true;
+}
+
+bool ParseAndCheckRect(napi_env env, napi_value jsObject, Rect& rect)
+{
+    int32_t data = 0;
+    if (ParseJsValue(jsObject, env, "left", data)) {
+        rect.posX_ = data;
+    } else {
+        WLOGFE("Failed to convert object:left");
+        return false;
+    }
+    if (ParseJsValue(jsObject, env, "top", data)) {
+        rect.posY_ = data;
+    } else {
+        WLOGFE("Failed to convert object:top");
+        return false;
+    }
+    uint32_t udata = 0;
+    if (ParseJsValue(jsObject, env, "width", udata)) {
+        rect.width_ = udata;
+    } else {
+        WLOGFE("Failed to convert object:width");
+        return false;
+    }
+    if (ParseJsValue(jsObject, env, "height", udata)) {
+        rect.height_ = udata;
+    } else {
+        WLOGFE("Failed to convert object:height");
+        return false;
     }
     return true;
 }

@@ -295,6 +295,7 @@ bool convertAnimConfigFromJs(napi_env env, napi_value value, SceneAnimationConfi
 bool ConvertSupportRotationInfoFromJsValue(napi_env env, napi_value jsObject,
     SupportRotationInfo& suppoortRotationInfo);
 bool ParseBoolArrayValueFromJsValue(napi_env env, napi_value array, std::vector<bool>& vector);
+bool ParseAndCheckRect(napi_env env, napi_value jsObject, Rect& rect);
 template<class T>
 bool ParseJsValue(napi_env env, napi_value jsObject, const std::string& name, T& data)
 {

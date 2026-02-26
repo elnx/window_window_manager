@@ -618,6 +618,7 @@ public:
     }
 
     virtual void SetTouchHotAreas(const std::vector<Rect>& touchHotAreas);
+    virtual void SetDragDisabledAreas(const std::vector<Rect>& dragDisabledAreas);
 
     void SetVpr(float vpr)
     {

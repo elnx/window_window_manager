@@ -4940,6 +4940,23 @@ void Session::SetTouchHotAreas(const std::vector<Rect>& touchHotAreas)
     GetSessionProperty()->SetTouchHotAreas(touchHotAreas);
 }
 
+void Session::SetDragDisabledAreas(const std::vector<Rect>& dragDisabledAreas)
+{
+    std::vector<Rect> lastDragDisabledAreas;
+    GetSessionProperty()->GetDragDisabledAreas(lastDragDisabledAreas);
+    if (dragDisabledAreas == lastDragDisabledAreas) {
+        return;
+    }
+
+    dirtyFlags_ |= static_cast<uint32_t>(SessionUIDirtyFlag::TOUCH_HOT_AREA);
+    std::string rectStr;
+    for (const auto& rect : dragDisabledAreas) {
+        rectStr = rectStr + " " + rect.ToString();
+    }
+    TLOGI(WmsLogTag::WMS_EVENT, "id:%{public}d dragDisabledAreas:%{public}s", GetPersistentId(), rectStr.c_str());
+    GetSessionProperty()->SetDragDisabledAreas(dragDisabledAreas);
+}
+
 std::shared_ptr<Media::PixelMap> Session::GetSnapshotPixelMap(const float oriScale, const float newScale)
 {
     TLOGI(WmsLogTag::WMS_MAIN, "id %{public}d", GetPersistentId());

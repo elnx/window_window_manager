@@ -879,6 +879,24 @@ KeyboardTouchHotAreas WindowSessionProperty::GetKeyboardTouchHotAreas() const
     return keyboardTouchHotAreas_;
 }
 
+void WindowSessionProperty::SetDragDisabledAreas(const std::vector<Rect>& rects)
+{
+    {
+        std::lock_guard lock(touchHotAreasMutex_);
+        setTouchHotAreasInner(rects, dragDisabledAreas_);
+    }
+    if (touchHotAreasChangeCallback_) {
+        touchHotAreasChangeCallback_();
+    }
+}
+
+void WindowSessionProperty::GetDragDisabledAreas(std::vector<Rect>& rects) const
+{
+    std::lock_guard lock(touchHotAreasMutex_);
+    rects = dragDisabledAreas_;
+}
+}
+
 void WindowSessionProperty::KeepKeyboardOnFocus(bool keepKeyboardFlag)
 {
     keepKeyboardFlag_ = keepKeyboardFlag;

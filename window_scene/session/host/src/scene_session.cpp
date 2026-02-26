@@ -6754,6 +6754,19 @@ WMError SceneSession::HandleActionUpdateTouchHotArea(const sptr<WindowSessionPro
     return WMError::WM_OK;
 }
 
+WMError SceneSession::HandleActionUpdateDragDisabledAreas(const sptr<WindowSessionProperty>& property,
+    WSPropertyChangeAction action)
+{
+    std::vector<Rect> dragDisabledAreas;
+    property->GetDragDisabledAreas(dragDisabledAreas);
+    GetSessionProperty()->SetDragDisabledAreas(dragDisabledAreas);
+    if (specificCallback_ != nullptr && specificCallback_->onWindowInfoUpdate_ != nullptr) {
+        TLOGD(WmsLogTag::WMS_ATTRIBUTE, "id=%{public}d", GetPersistentId());
+        specificCallback_->onWindowInfoUpdate_(GetPersistentId(), WindowUpdateType::WINDOW_UPDATE_PROPERTY);
+    }
+    return WMError::WM_OK;
+}
+
 WMError SceneSession::HandleActionUpdateDecorEnable(const sptr<WindowSessionProperty>& property,
     WSPropertyChangeAction action)
 {
