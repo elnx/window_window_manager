@@ -606,24 +606,25 @@ ani_object AniPiPWindow::NativeTransferStatic(ani_env* aniEnv, ani_class cls, an
 
     // get PictureInPictureController
     sptr<PictureInPictureController> pipController = JsPipController->pipController_;
-    // get PipOption, Window, WindowId, ControllerState
-    sptr<PipOption> pipOption = pipController->pipOption;
-    sptr<Window> mainWindow = pipController->GetPipWindow();
-    uint32_t mainWindowId = pipController->GetMainWindowId();
-    curState = pipController->GetControllerState();
 
-    // transfer PipOption to PipOptionAni
+    // get PipOption, transfer to PipOptionAni
+    sptr<PipOption> pipOption = pipController->pipOption;
     sptr<PipOptionAni> pipOptionAni = new PipOptionAni();
     if (!AniPipUtils::TransferToPipOptionAni(env, pipOption, pipOptionAni)) {
         TLOGE(WmsLogTag::WMS_PIP, "fail to transfer PipOption to PipOptionAni");
         return AniPipUtils::AniThrowError(aniEnv, WmErrorCode::WM_ERROR_INVALID_PARAM);
     }
 
-    // transfer pipController_ to pipControllerAni_
+    // get pipControllerAni_
+    sptr<Window> mainWindow = pipController->GetPipWindow();
+    uint32_t mainWindowId = pipController->GetMainWindowId();
     sptr<PictureInPictureControllerAni> pipControllerAni =
             new PictureInPictureControllerAni(pipOptionAni, mainWindow, mainWindowId, aniEnv);
-    pipControllerAni_->curState_ = curState;
 
+    // pipControllerAni_ get attributes from pipController
+    AniPipUtils::TransferToPipControllerAni(pipController, pipControllerAni);
+
+    // Create AniPiPControllerObject 
     return CreateAniPiPControllerObject(aniEnv, pipControllerAni_);
 }
 

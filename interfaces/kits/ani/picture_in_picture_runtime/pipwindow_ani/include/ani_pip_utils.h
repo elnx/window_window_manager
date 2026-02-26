@@ -37,6 +37,8 @@ public:
     static ani_status GetAniString(ani_env* env, const std::string& str, ani_string* result);
     static bool TransferToPipOptionAni(ani_env* env, const sptr<PipOption>& pipOption,
         sptr<PipOptionAni>& pipOptionAni);
+    static void TransferToPipControllerAni(sptr<PictureInPictureController>& pipController,
+                                           sptr<PictureInPictureControllerAni>& pipControllerAni);
 private:
     static ani_status CreateBusinessError(ani_env* env, int32_t error, std::string message, ani_object* err);
 };

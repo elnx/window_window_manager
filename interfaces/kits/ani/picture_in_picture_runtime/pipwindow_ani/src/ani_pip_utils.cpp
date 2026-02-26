@@ -207,9 +207,9 @@ ani_status AniPipUtils::GetAniString(ani_env* env, const std::string& str, ani_s
     return env->String_NewUTF8(str.c_str(), static_cast<ani_size>(str.size()), result);
 }
 
-AniPipUtils::TransferToPipOptionAni(ani_env* env, const sptr<PipOption>& pipOption, sptr<PipOptionAni>& pipOptionAni)
+bool AniPipUtils::TransferToPipOptionAni(ani_env* env, const sptr<PipOption>& pipOption, sptr<PipOptionAni>& pipOptionAni)
 {
-    TLOGI(WmsLogTag::WMS_PIP, "TransferToPipOptionAni start");
+    TLOGI(WmsLogTag::WMS_PIP, "start");
     if (env == nullptr || pipOption == nullptr || pipOptionAni == nullptr) {
         TLOGE(WmsLogTag::WMS_PIP, "invalid param");
         return false;
@@ -344,8 +344,32 @@ AniPipUtils::TransferToPipOptionAni(ani_env* env, const sptr<PipOption>& pipOpti
         }
     }
 
-    TLOGI(WmsLogTag::WMS_PIP, "TransferToPipOptionAni finish");
+    TLOGI(WmsLogTag::WMS_PIP, "finish");
     return true;
 }
+
+void AniPipUtils::TransferToPipControllerAni(sptr<PictureInPictureController>& pipController,
+                                             sptr<PictureInPictureControllerAni>& pipControllerAni)
+{
+    TLOGI(WmsLogTag::WMS_PIP, "start");
+    if (pipController == nullptr || pipControllerAni == nullptr) {
+        TLOGE(WmsLogTag::WMS_PIP, "null pipController or null pipControllerAni");
+        return;
+    }
+    pipControllerAni->SetPipWindow(pipController->GetPipWindow());
+    pipControllerAni->setControllerId(pipController->GetControllerId());
+    pipControllerAni->SetSurfaceId(pipController->GetSurfaceId());
+    pipControllerAni->SetStateChangeReason(pipController->GetStateChangeReason());
+    pipControllerAni->curState_ = pipController->GetControllerState();
+    pipControllerAni->mainWindowLifeCycleListener_ = pipController->mainWindowLifeCycleListener_;
+    pipControllerAni->windowRect_ = pipController->windowRect_;
+    pipControllerAni->isAutoStartEnabled_ = pipController->isAutoStartEnabled_;
+    pipControllerAni->curActiveStatus_ = pipController->curActiveStatus_;
+    pipControllerAni->pipXComponentController_ = pipController->pipXComponentController_;
+    pipControllerAni->isStoppedFromClient_ = pipController->isStoppedFromClient_;
+    pipControllerAni->handleId_ = pipController->handleId_;
+    TLOGI(WmsLogTag::WMS_PIP, "finish");
+}
+
 } // Rosen
 } // OHOS
