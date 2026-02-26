@@ -828,7 +828,6 @@ HWTEST_F(SubSessionTest, ProcessPointDownSession02, TestSize.Level1)
     SessionInfo mainInfo;
     mainInfo.abilityName_ = "ProcessPointDownSession02_main";
     mainInfo.bundleName_ = "ProcessPointDownSession02_main";
-    mainInfo.windowType_ = WindowType::WINDOW_TYPE_APP_MAIN_WINDOW;
     sptr<MainSession> mainSession = sptr<MainSession>::MakeSptr(mainInfo, nullptr);
     subSession->SetParentSession(mainSession);
 
