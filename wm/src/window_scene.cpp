@@ -24,6 +24,7 @@
 #include "window_manager.h"
 #include "window_manager_hilog.h"
 #include "wm_common_inner.h"
+#include "hitrace_meter.h"
 
 namespace OHOS {
 namespace Rosen {
@@ -58,6 +59,7 @@ void WindowScene::OnLastStrongRef(const void *)
 WMError WindowScene::Init(DisplayId displayId, const std::shared_ptr<AbilityRuntime::Context>& context,
     sptr<IWindowLifeCycle>& listener, sptr<WindowOption> option)
 {
+    HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "aahe_Init");
     TLOGI(WmsLogTag::WMS_MAIN, "WindowScene init with normal option!");
     if (option == nullptr) {
         option = sptr<WindowOption>::MakeSptr();

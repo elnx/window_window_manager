@@ -146,10 +146,11 @@ WindowImpl::WindowImpl(const sptr<WindowOption>& option)
         }
     }
     name_ = option->GetWindowName();
-
+    WLOGFI("aahe before createSurfaceNode");
     RSAdapterUtil::InitRSUIDirector(rsUIDirector_, true, true);
-
+    HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "aahe_windowimpl_createSurfaceNode");
     surfaceNode_ = CreateSurfaceNode(property_->GetWindowName(), option->GetWindowType());
+    WLOGFI("aahe after createSurfaceNode");
     if (surfaceNode_ != nullptr) {
         vsyncStation_ = std::make_shared<VsyncStation>(surfaceNode_->GetId());
     }
@@ -158,7 +159,7 @@ WindowImpl::WindowImpl(const sptr<WindowOption>& option)
     if (moveDragProperty_ == nullptr) {
         WLOGFE("MoveDragProperty is null");
     }
-    WLOGFD("g_constructorCnt: %{public}d name: %{public}s",
+    WLOGFI("g_constructorCnt: %{public}d name: %{public}s",
         ++g_constructorCnt, property_->GetWindowName().c_str());
 }
 
@@ -1478,8 +1479,7 @@ WMError WindowImpl::WindowCreateCheck(uint32_t parentId)
         return WMError::WM_OK;
     }
 
-    if (property_->GetWindowType() == WindowType::WINDOW_TYPE_APP_COMPONENT ||
-        property_->GetWindowType() == WindowType::WINDOW_TYPE_TOAST) {
+    if (property_->GetWindowType() == WindowType::WINDOW_TYPE_APP_COMPONENT) {
         property_->SetParentId(parentId);
     } else {
         sptr<Window> parentWindow = nullptr;
@@ -1541,7 +1541,8 @@ void WindowImpl::SetDefaultDisplayIdIfNeed()
 
 WMError WindowImpl::Create(uint32_t parentId, const std::shared_ptr<AbilityRuntime::Context>& context)
 {
-    WLOGFD("Window[%{public}s] Create", name_.c_str());
+    WLOGFI("Window[%{public}s] Create aahe", name_.c_str());
+    HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "aahe_create");
     WMError ret = WindowCreateCheck(parentId);
     if (ret != WMError::WM_OK) {
         return ret;
