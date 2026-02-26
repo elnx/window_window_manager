@@ -34,6 +34,8 @@ public:
     void SetPiPController(sptr<PictureInPictureControllerAni> pipControllerToken);
     static ani_ref Create(ani_env* env, ani_long nativeObj, ani_object pipconfiguration, ani_object nativeXComponent);
     static ani_boolean IsPiPEnabledAni(ani_env* env);
+    static ani_object NativeTransferStatic(ani_env* aniEnv, ani_class cls, ani_object input);
+    static ani_object NativeTransferDynamic(ani_env* aniEnv, ani_class cls, ani_long nativeObj);
 
 private:
     ani_ref CreateAniPiPControllerObject(ani_env* env, sptr<PictureInPictureControllerAni>& pipController);

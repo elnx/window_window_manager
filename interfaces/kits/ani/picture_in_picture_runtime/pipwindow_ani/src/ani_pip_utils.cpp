@@ -204,5 +204,9 @@ ani_status AniPipUtils::GetAniString(ani_env* env, const std::string& str, ani_s
     return env->String_NewUTF8(str.c_str(), static_cast<ani_size>(str.size()), result);
 }
 
+AniPipUtils::TransferToPipOptionAni(env, pipOption, pipOptionAni)
+{
+    return true;
+}
 } // Rosen
 } // OHOS

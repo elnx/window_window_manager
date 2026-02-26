@@ -23,6 +23,7 @@ import hilog from '@ohos.hilog';
 
 const DOMAIN = 0x420E;
 const TAG = '[ANI]';
+const WM_ERROR_INVALID_PARAM = 401;
 
 export type Callback<T> = (data: T) => void;
 export type CallbackState = (state: int) => void;
@@ -435,8 +436,27 @@ export namespace PiPWindow {
       }
       this.offActiveStatusChangeNative(this.nativeObj, callback);
     }
-
   }  // class PiPControllerInternal
+
+  export class Transfer {
+    private static native nativeTransferStatic(input: ESValue): Object;
+    public static transferStatic(input: Any): Object {
+      if (!input) {
+        throw new BusinessError(WM_ERROR_INVALID_PARAM, new Error('TransferStatic get invalid input'));
+      }
+      hilog.info(DOMAIN, TAG, 'tranTransferStatic, input is ok');
+      return PiPControllerInternal.nativeTransferStatic(ESValue.wrap(input));
+    }
+
+    private static native nativeTransferDynamic(nativeObj: long): ESValue;
+    public static transferDynamic(input: Object): Any {
+      if (!input) {
+        throw new BusinessError(WM_ERROR_INVALID_PARAM, new Error('TransferDynamic get invalid input'));
+      }
+      hilog.info(DOMAIN, TAG, 'transferDynamic, input is ok');
+      return PiPControllerInternal.nativeTransferDynamic((input as PiPControllerInternal).nativeObj).unwrap();
+    }
+  }  // class Transfer
 }  // namespace PiPWindow
 
 

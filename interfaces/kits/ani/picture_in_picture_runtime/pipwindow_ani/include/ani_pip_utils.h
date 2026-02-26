@@ -35,6 +35,8 @@ public:
     static void* GetAbilityContext(ani_env *env, ani_object aniObj);
     static ani_status CallAniFunctionVoid(ani_env* env, const char* ns, const char* fn, const char* signature, ...);
     static ani_status GetAniString(ani_env* env, const std::string& str, ani_string* result);
+    static bool TransferToPipOptionAni(ani_env* env, const sptr<PipOption>& pipOption,
+        sptr<PipOptionAni>& pipOptionAni);
 private:
     static ani_status CreateBusinessError(ani_env* env, int32_t error, std::string message, ani_object* err);
 };
