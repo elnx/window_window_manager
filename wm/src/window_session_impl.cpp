@@ -85,6 +85,7 @@ constexpr int32_t WINDOW_CONNECT_TIMEOUT = 1000;
 constexpr int32_t WINDOW_LIFECYCLE_TIMEOUT = 100;
 constexpr int32_t MIN_ROTATION_VALUE = 0;
 constexpr int32_t MAX_ROTATION_VALUE = 3;
+constexpr int32_t DISPLAY_ID_C = 999;
 
 /*
  * DFX
@@ -4508,7 +4509,7 @@ template<typename T>
 EnableIfSame<T, IWindowTitleChangeListener, std::vector<sptr<IWindowTitleChangeListener>>> WindowSessionImpl::GetListeners()
 {
     std::vector<sptr<IWindowTitleChangeListener>> windowTitleChangeListeners;
-    std::lock_guard<std::mutex> lockRectListener(windowTitleChangeListenerMutex_);
+    std::lock_guard<std::mutex> lockListener(windowTitleChangeListenerMutex_);
     for (auto& listener : windowTitleChangeListeners_[GetPersistentId()]) {
         windowTitleChangeListeners.push_back(listener);
     }
@@ -4752,12 +4753,30 @@ bool WindowSessionImpl::IsHitTitleBar(std::shared_ptr<MMI::PointerEvent>& pointe
     Rect windowRect = property_->GetWindowRect();
     int32_t decorHeight = uiContent->GetContainerModalTitleHeight();
     int32_t statusBarHeight = property_->GetStatusBarHeightInImmersive();
+    int32_t foldCreaseRegionHeight = 0;
+    int32_t displayHeight = 0;
     MMI::PointerEvent::PointerItem pointerItem;
     bool isValidPointItem = pointerEvent->GetPointerItem(pointerEvent->GetPointerId(), pointerItem);
-    bool isHitTitleBarX = pointerItem.GetDisplayX() > windowRect.posX_
-        && pointerItem.GetDisplayX() < windowRect.posX_ + windowRect.width_;
-    bool isHitTitleBarY = pointerItem.GetDisplayY() > windowRect.posY_ + statusBarHeight
-        && pointerItem.GetDisplayY() < windowRect.posY_ + decorHeight + statusBarHeight;
+    auto foldCreaseRegion = DisplayManager::GetInstance().GetCurrentFoldCreaseRegion();
+    if (foldCreaseRegion != nullptr) {
+        const auto& creaseRects = foldCreaseRegion->GetCreaseRects();
+        if (!creaseRects.empty()) {
+            foldCreaseRegionHeight = creaseRects.front().height_;
+        }
+    }
+    auto display = SingletonContainer::Get<DisplayManager>().GetDisplayById(property_->GetDisplayId());
+    if (display != nullptr) {
+        displayHeight = display->GetHeight();
+    }
+    int32_t displayX = pointerItem.GetDisplayX();
+    int32_t displayY = pointerItem.GetDisplayY();
+    if (property_->GetDisplayId() == DISPLAY_ID_C) {
+        displayY -= (displayHeight + foldCreaseRegionHeight);
+    }
+    bool isHitTitleBarX = displayX > windowRect.posX_
+        && displayX < windowRect.posX_ + static_cast<int32_t>(windowRect.width_);
+    bool isHitTitleBarY = displayY > windowRect.posY_ + statusBarHeight
+        && displayY < windowRect.posY_ + decorHeight + statusBarHeight;
     bool isHitTitleBar = isValidPointItem && isHitTitleBarX && isHitTitleBarY;
     if (isHitTitleBar) {
         TLOGI(WmsLogTag::WMS_DECOR, "hitTitleBar success");
@@ -6208,9 +6227,16 @@ std::vector<Rect> WindowSessionImpl::GetAncoWindowHotAreas()
     int32_t posY = property_->GetWindowRect().posY_;
     int32_t decorHeight = uiContent->GetContainerModalTitleHeight();
     int32_t statusBarHeight = property_->GetStatusBarHeightInImmersive();
- 
+    bool isFullScreen = mode == WindowMode::WINDOW_MODE_FULLSCREEN;
+
+    if (isFullScreen && !isTitleShowInFullScreen_) {
+        return rectAreas;
+    }
     Rect titleRect = {posX, posY + statusBarHeight, width * compatScaleX_, decorHeight * compatScaleY_};
     rectAreas.push_back(titleRect);
+    if (isFullScreen) {
+        return rectAreas;
+    }
     Rect rectTop = {posX - outsideArea * compatScaleX_, posY - outsideArea * compatScaleY_,
         (width + outsideArea * 2) * compatScaleX_, (outsideArea + insideArea) * compatScaleY_};
     rectAreas.push_back(rectTop);

@@ -952,6 +952,7 @@ protected:
      */
     bool grayOutMaximizeButton_ = false;
     void NotifyTitleChange(bool isShow, int32_t height);
+    bool isTitleShowInFullScreen_ = false;
     
 private:
     void InitPropertyFromOption(const sptr<WindowOption>& option);
