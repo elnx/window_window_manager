@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -23,9 +23,6 @@
 #include "window_manager_hilog.h"
 
 namespace OHOS::Rosen {
-namespace {
-constexpr HiviewDFX::HiLogLabel LABEL = { LOG_CORE, HILOG_DOMAIN_DISPLAY, "SessionManagerLite" };
-}
 std::unordered_map<int32_t, sptr<SessionManagerLite>> SessionManagerLite::sessionManagerLiteMap_ = {};
 std::mutex SessionManagerLite::sessionManagerLiteMapMutex_;
 
@@ -74,7 +71,7 @@ int32_t SessionManagerServiceLiteRecoverListener::OnRemoteRequest(uint32_t code,
 void SessionManagerServiceLiteRecoverListener::OnSessionManagerServiceRecover(
     const sptr<IRemoteObject>& sessionManagerService)
 {
-    SessionManagerLite::GetInstance(userId_).Clear();
+    SessionManagerLite::GetInstance(userId_).RemoveSSMDeathRecipient();
     SessionManagerLite::GetInstance(userId_).ClearSessionManagerProxy();
 
     auto sms = iface_cast<ISessionManagerService>(sessionManagerService);
@@ -119,6 +116,8 @@ public:
     }
 
 private:
+    // Note: iface_cast<ISceneSessionManagerLite> will use it, and sceneSessionManagerLiteProxy_
+    // is the instance of the SceneSessionManagerLiteProxyMock.
     static inline BrokerDelegator<SceneSessionManagerLiteProxyMock> delegator_;
 };
 
@@ -154,41 +153,70 @@ SessionManagerLite::~SessionManagerLite()
         remoteObject = mockSessionManagerServiceProxy_->AsObject();
     }
     if (remoteObject) {
-        remoteObject->RemoveDeathRecipient(foundationDeath_);
+        remoteObject->RemoveDeathRecipient(mockFoundationDeathRecipient_);
+        TLOGD(WmsLogTag::DEFAULT, "Remove death recipient success");
     }
-    TLOGI(WmsLogTag::WMS_SCB, "destroyed, userId: %{public}d", userId_);
+    TLOGI(WmsLogTag::DEFAULT, "Destroyed, userId=%{public}d", userId_);
 }
 
 void SessionManagerLite::ClearSessionManagerProxy()
 {
-    WLOGFI("enter");
-    std::lock_guard<std::recursive_mutex> lock(mutex_);
-    sessionManagerServiceProxy_ = nullptr;
-    sceneSessionManagerLiteProxy_ = nullptr;
-    screenSessionManagerLiteProxy_ = nullptr;
+    {
+        std::lock_guard<std::mutex> lock(smsProxyMutex_);
+        sessionManagerServiceProxy_ = nullptr;
+    }
+    {
+        std::lock_guard<std::mutex> lock(ssmLiteProxyMutex_);
+        sceneSessionManagerLiteProxy_ = nullptr;
+    }
+    {
+        std::lock_guard<std::mutex> lock(screenSMLiteProxyMutex_);
+        screenSessionManagerLiteProxy_ = nullptr;
+    }
+    TLOGI(WmsLogTag::DEFAULT, "Proxy clear success");
 }
 
 sptr<ISceneSessionManagerLite> SessionManagerLite::GetSceneSessionManagerLiteProxy()
 {
-    std::lock_guard<std::recursive_mutex> lock(mutex_);
-    InitSessionManagerServiceProxy();
-    InitSceneSessionManagerLiteProxy();
+    WMError ret = InitSessionManagerServiceProxy();
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "Init session manager service proxy failed");
+        return nullptr;
+    }
+    ret = InitSceneSessionManagerLiteProxy();
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "Init scene session manager lite proxy failed");
+        return nullptr;
+    }
+    std::lock_guard<std::mutex> lock(ssmLiteProxyMutex_);
     return sceneSessionManagerLiteProxy_;
 }
 
 sptr<IScreenSessionManagerLite> SessionManagerLite::GetScreenSessionManagerLiteProxy()
 {
-    std::lock_guard<std::recursive_mutex> lock(mutex_);
-    InitSessionManagerServiceProxy();
-    InitScreenSessionManagerLiteProxy();
+    WMError ret = InitSessionManagerServiceProxy();
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "Init session manager service proxy failed");
+        return nullptr;
+    }
+    ret = InitScreenSessionManagerLiteProxy();
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "Init screen session manager lite proxy failed");
+        return nullptr;
+    }
+    std::lock_guard<std::mutex> lock(screenSMLiteProxyMutex_);
     return screenSessionManagerLiteProxy_;
 }
 
 sptr<ISessionManagerService> SessionManagerLite::GetSessionManagerServiceProxy()
 {
-    std::lock_guard<std::recursive_mutex> lock(mutex_);
-    InitSessionManagerServiceProxy();
+    WMError ret = InitSessionManagerServiceProxy();
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "Init session manager service proxy failed");
+        return nullptr;
+    }
     InitSceneSessionManagerLiteProxy();
+    std::lock_guard<std::mutex> lock(smsProxyMutex_);
     return sessionManagerServiceProxy_;
 }
 
@@ -232,7 +260,7 @@ void SessionManagerLite::DeleteAllSessionListeners()
 void SessionManagerLite::RecoverSessionManagerService(const sptr<ISessionManagerService>& sessionManagerService)
 {
     {
-        std::lock_guard<std::recursive_mutex> lock(mutex_);
+        std::lock_guard<std::mutex> lock(smsProxyMutex_);
         sessionManagerServiceProxy_ = sessionManagerService;
     }
     GetSceneSessionManagerLiteProxy();
@@ -254,7 +282,7 @@ void SessionManagerLite::ReregisterSessionListener()
 {
     sptr<ISceneSessionManagerLite> sceneSessionManagerLiteProxy = nullptr;
     {
-        std::lock_guard<std::recursive_mutex> lock(mutex_);
+        std::lock_guard<std::mutex> lock(ssmLiteProxyMutex_);
         sceneSessionManagerLiteProxy = sceneSessionManagerLiteProxy_;
     }
     if (sceneSessionManagerLiteProxy == nullptr) {
@@ -313,17 +341,20 @@ void SessionManagerLite::OnWMSConnectionChanged(
 
 void SessionManagerLite::OnUserSwitch(const sptr<ISessionManagerService>& sessionManagerService)
 {
-    TLOGD(WmsLogTag::WMS_MULTI_USER, "User switched Lite");
+    TLOGD(WmsLogTag::WMS_MULTI_USER, "enter");
+    RemoveSSMDeathRecipient();
     {
-        Clear();
-        std::lock_guard<std::recursive_mutex> lock(mutex_);
+        std::lock_guard<std::mutex> lock(smsProxyMutex_);
         sessionManagerServiceProxy_ = sessionManagerService;
+    }
+    {
+        std::lock_guard<std::mutex> lock(ssmLiteProxyMutex_);
         sceneSessionManagerLiteProxy_ = nullptr;
-        InitSceneSessionManagerLiteProxy();
-        if (!sceneSessionManagerLiteProxy_) {
-            TLOGE(WmsLogTag::WMS_MULTI_USER, "sceneSessionManagerLiteProxy is null");
-            return;
-        }
+    }
+    auto ret = InitSceneSessionManagerLiteProxy();
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_MULTI_USER, "Init scene session manager lite proxy failed");
+        return;
     }
     ReregisterSessionListener();
     UserSwitchCallbackFunc callbackFunc = nullptr;
@@ -339,80 +370,117 @@ void SessionManagerLite::OnUserSwitch(const sptr<ISessionManagerService>& sessio
     }
 }
 
-void SessionManagerLite::InitSessionManagerServiceProxy()
+WMError SessionManagerLite::InitSessionManagerServiceProxy()
 {
-    auto ret = WMError::WM_OK;
-    sptr<IRemoteObject> remoteObject = nullptr;
-    if (sessionManagerServiceProxy_) {
-        return;
+    {
+        std::lock_guard<std::mutex> lock(smsProxyMutex_);
+        if (sessionManagerServiceProxy_) {
+            return WMError::WM_OK;
+        }
     }
-    ret = InitMockSMSProxy();
+    // Begin init.
+    WMError ret = RegisterSMSRecoverListener();
     if (ret != WMError::WM_OK) {
-        TLOGE(WmsLogTag::WMS_SCB, "init mock failed");
-        return;
+        TLOGE(WmsLogTag::WMS_RECOVER, "Register recover listener failed");
+        return ret;
     }
-    RegisterSMSRecoverListener();
+    auto mockSMSProxy = GetMockSessionManagerServiceProxy();
+    if (!mockSMSProxy) {
+        TLOGE(WmsLogTag::DEFAULT, "Get mock session manager service proxy failed");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    sptr<IRemoteObject> remoteObject = nullptr;
     ret = static_cast<WMError>(
         userId_ == INVALID_USER_ID
-            ? mockSessionManagerServiceProxy_->GetSessionManagerService(remoteObject)
-            : mockSessionManagerServiceProxy_->GetSessionManagerServiceByUserId(userId_, remoteObject));
+            ? mockSMSProxy->GetSessionManagerService(remoteObject)
+            : mockSMSProxy->GetSessionManagerServiceByUserId(userId_, remoteObject));
     if (ret != WMError::WM_OK) {
-        TLOGE(WmsLogTag::WMS_SCB, "get service failed, userId: %{public}d", userId_);
-        return;
+        TLOGE(WmsLogTag::DEFAULT, "Get session manager service remote failed, userId=%{public}d", userId_);
+        return ret;
     }
+    std::lock_guard<std::mutex> lock(smsProxyMutex_);
     sessionManagerServiceProxy_ = iface_cast<ISessionManagerService>(remoteObject);
     if (!sessionManagerServiceProxy_) {
-        TLOGE(WmsLogTag::WMS_SCB, "init proxy failed");
+        TLOGE(WmsLogTag::DEFAULT, "IPC convert failed");
+        return WMError::WM_ERROR_NULLPTR;
     }
+    TLOGD(WmsLogTag::DEFAULT, "Init success");
+    return WMError::WM_OK;
 }
 
-void SessionManagerLite::InitScreenSessionManagerLiteProxy()
+WMError SessionManagerLite::InitScreenSessionManagerLiteProxy()
 {
-    if (screenSessionManagerLiteProxy_) {
-        return;
+    {
+        std::lock_guard<std::mutex> lock(screenSMLiteProxyMutex_);
+        if (screenSessionManagerLiteProxy_) {
+            return WMError::WM_OK;
+        }
     }
-    if (!mockSessionManagerServiceProxy_) {
-        WLOGFE("mockSessionManagerServiceProxy is nullptr");
-        return;
+    auto mockSMSProxy = GetMockSessionManagerServiceProxy();
+    if (!mockSMSProxy) {
+        TLOGE(WmsLogTag::DEFAULT, "Get mock session manager service proxy failed");
+        return WMError::WM_ERROR_NULLPTR;
     }
-
     sptr<IRemoteObject> remoteObject = nullptr;
-    mockSessionManagerServiceProxy_->GetScreenSessionManagerLite(remoteObject);
+    mockSMSProxy->GetScreenSessionManagerLite(remoteObject);
     if (!remoteObject) {
-        WLOGFW("Get screen session manager lite proxy failed, null");
-        return;
+        TLOGE(WmsLogTag::DEFAULT, "Get remote object failed");
+        return WMError::WM_ERROR_NULLPTR;
     }
+    std::lock_guard<std::mutex> lock(screenSMLiteProxyMutex_);
     screenSessionManagerLiteProxy_ = iface_cast<IScreenSessionManagerLite>(remoteObject);
     if (!screenSessionManagerLiteProxy_) {
-        WLOGFW("Get screen session manager lite proxy failed, iface_cast null");
+        TLOGE(WmsLogTag::DEFAULT, "IPC convert failed");
+        return WMError::WM_ERROR_NULLPTR;
     }
+    TLOGD(WmsLogTag::DEFAULT, "Init success");
+    return WMError::WM_OK;
 }
 
-void SessionManagerLite::InitSceneSessionManagerLiteProxy()
+WMError SessionManagerLite::InitSceneSessionManagerLiteProxy()
 {
-    if (sceneSessionManagerLiteProxy_) {
-        return;
-    }
-    if (!sessionManagerServiceProxy_) {
-        WLOGFE("sessionManagerServiceProxy is nullptr");
-        return;
-    }
-
-    sptr<IRemoteObject> remoteObject = sessionManagerServiceProxy_->GetSceneSessionManagerLite();
-    if (!remoteObject) {
-        WLOGFW("Get scene session manager proxy failed, null");
-        return;
-    }
-    sceneSessionManagerLiteProxy_ = iface_cast<ISceneSessionManagerLite>(remoteObject);
-    if (sceneSessionManagerLiteProxy_) {
-        ssmDeath_ = sptr<SSMDeathRecipientLite>::MakeSptr(userId_);
-        if (remoteObject->IsProxyObject() && !remoteObject->AddDeathRecipient(ssmDeath_)) {
-            WLOGFE("Failed to add death recipient");
-            return;
+    {
+        std::lock_guard<std::mutex> lock(ssmLiteProxyMutex_);
+        if (sceneSessionManagerLiteProxy_) {
+            return WMError::WM_OK;
         }
-    } else {
-        WLOGFW("Get scene session manager proxy failed, iface_cast null");
     }
+    // Begin init.
+    sptr<IRemoteObject> remoteObject = nullptr;
+    {
+        std::lock_guard<std::mutex> lock(smsProxyMutex_);
+        if (!sessionManagerServiceProxy_) {
+            TLOGE(WmsLogTag::DEFAULT, "Session manager proxy is null");
+            return WMError::WM_ERROR_NULLPTR;
+        }
+        remoteObject = sessionManagerServiceProxy_->GetSceneSessionManagerLite();
+    }
+    if (!remoteObject) {
+        TLOGE(WmsLogTag::DEFAULT, "Get remote object failed");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    // Covert to get proxy and add death recipient.
+    sptr<SSMDeathRecipientLite> deathRecipient = nullptr;
+    {
+        std::lock_guard<std::mutex> lock(ssmLiteProxyMutex_);
+        sceneSessionManagerLiteProxy_ = iface_cast<ISceneSessionManagerLite>(remoteObject);
+        if (!sceneSessionManagerLiteProxy_) {
+            TLOGE(WmsLogTag::DEFAULT, "IPC convert failed");
+            return WMError::WM_ERROR_NULLPTR;
+        }
+        if (!ssmLiteDeathRecipient_) {
+            ssmLiteDeathRecipient_ = sptr<SSMDeathRecipientLite>::MakeSptr(userId_);
+        }
+        deathRecipient = ssmLiteDeathRecipient_;
+    }
+    if (remoteObject->IsProxyObject() && !remoteObject->AddDeathRecipient(deathRecipient)) {
+        TLOGE(WmsLogTag::DEFAULT, "Failed to add death recipient");
+        std::lock_guard<std::mutex> lock(ssmLiteProxyMutex_);
+        sceneSessionManagerLiteProxy_ = nullptr;
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    TLOGD(WmsLogTag::DEFAULT, "Init success");
+    return WMError::WM_OK;
 }
 
 void SessionManagerLite::Clear()
