@@ -111,6 +111,12 @@ HWTEST_F(WindowSessionImplLayoutTest, UpdateRect_LargeRectDifference, TestSize.L
     SizeChangeReason reason = SizeChangeReason::UNDEFINED;
     WSError res = window->UpdateRect(rect, reason);
     ASSERT_EQ(res, WSError::WS_OK);
+
+    Rect nowRect = window->property_->GetWindowRect();
+    EXPECT_EQ(nowRect.posX_, rect.posX_);
+    EXPECT_EQ(nowRect.posY_, rect.posY_);
+    EXPECT_EQ(nowRect.width_, rect.width_);
+    EXPECT_EQ(nowRect.height_, rect.height_);
     GTEST_LOG_(INFO) << "WindowSessionImplLayoutTest: UpdateRect_LargeRectDifference end";
 }
 
@@ -142,6 +148,12 @@ HWTEST_F(WindowSessionImplLayoutTest, UpdateRect_SameHeight, TestSize.Level0)
     SizeChangeReason reason = SizeChangeReason::UNDEFINED;
     WSError res = window->UpdateRect(rect, reason);
     ASSERT_EQ(res, WSError::WS_OK);
+
+    Rect nowRect = window->property_->GetWindowRect();
+    EXPECT_EQ(nowRect.posX_, rect.posX_);
+    EXPECT_EQ(nowRect.posY_, rect.posY_);
+    EXPECT_EQ(nowRect.width_, rect.width_);
+    EXPECT_EQ(nowRect.height_, rect.height_);
     GTEST_LOG_(INFO) << "WindowSessionImplLayoutTest: UpdateRect_SameHeight end";
 }
 
@@ -352,27 +364,6 @@ HWTEST_F(WindowSessionImplLayoutTest, SetResizeByDragEnabled_SystemSubWindow, Te
 }
 
 /**
- * @tc.name: SetResizeByDragEnabled02
- * @tc.desc: SetResizeByDragEnabled and check the retCode
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSessionImplLayoutTest, SetResizeByDragEnabled02, TestSize.Level0)
-{
-    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    option->SetWindowName("SetResizeByDragEnabled02");
-    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
-    window->property_->SetPersistentId(1);
-    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
-    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
-    window->hostSession_ = session;
-    window->state_ = WindowState::STATE_CREATED;
-    ASSERT_FALSE(window->IsWindowSessionInvalid());
-    WMError retCode = window->SetResizeByDragEnabled(true);
-    ASSERT_EQ(retCode, WMError::WM_OK);
-    ASSERT_EQ(true, window->property_->GetDragEnabled());
-}
-
-/**
  * @tc.name: SetResizeByDragEnabled03
  * @tc.desc: SetResizeByDragEnabled and check the retCode
  * @tc.type: FUNC
@@ -499,7 +490,9 @@ HWTEST_F(WindowSessionImplLayoutTest, UpdateViewportConfig_WithDisplayInfo, Test
     WindowSizeChangeReason reason = WindowSizeChangeReason::UNDEFINED;
     sptr<DisplayInfo> displayInfo = sptr<DisplayInfo>::MakeSptr();
     window->UpdateViewportConfig(rectW, reason, nullptr, displayInfo);
-    ASSERT_NE(window, nullptr);
+    Rect resultRect = window->property_->GetWindowRect();
+    EXPECT_EQ(resultRect.posX_, rectW.posX_);
+    EXPECT_EQ(resultRect.posY_, rectW.posY_);
 }
 
 /**
@@ -520,7 +513,8 @@ HWTEST_F(WindowSessionImplLayoutTest, UpdateViewportConfig_WithWidthOnly, TestSi
     WindowSizeChangeReason reason = WindowSizeChangeReason::UNDEFINED;
     sptr<DisplayInfo> displayInfo = sptr<DisplayInfo>::MakeSptr();
     window->UpdateViewportConfig(rectW, reason, nullptr, displayInfo);
-    ASSERT_NE(window, nullptr);
+    Rect resultRect = window->property_->GetWindowRect();
+    EXPECT_EQ(resultRect.width_, rectW.width_);
 }
 
 /**
@@ -541,7 +535,9 @@ HWTEST_F(WindowSessionImplLayoutTest, UpdateViewportConfig_WithValidRect, TestSi
     WindowSizeChangeReason reason = WindowSizeChangeReason::UNDEFINED;
     sptr<DisplayInfo> displayInfo = sptr<DisplayInfo>::MakeSptr();
     window->UpdateViewportConfig(rectW, reason, nullptr, displayInfo);
-    ASSERT_NE(window, nullptr);
+    Rect resultRect = window->property_->GetWindowRect();
+    EXPECT_EQ(resultRect.width_, rectW.width_);
+    EXPECT_EQ(resultRect.height_, rectW.height_);
 }
 
 /**
@@ -624,8 +620,9 @@ HWTEST_F(WindowSessionImplLayoutTest, NotifyWindowStatusDidChange, TestSize.Leve
     EXPECT_NE(listeners.size(), 0);
     listeners.insert(listeners.begin(), nullptr);
     window->windowStatusDidChangeListeners_.insert({ window->GetPersistentId(), listeners });
+    window->lastStatusWhenNotifyWindowStatusDidChange_.store(WindowStatus::WINDOW_STATUS_UNDEFINED);
     window->NotifyWindowStatusDidChange(WindowMode::WINDOW_MODE_FLOATING);
-    EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->Destroy());
+    EXPECT_EQ(window->lastStatusWhenNotifyWindowStatusDidChange_, WindowStatus::WINDOW_STATUS_FLOATING);
     GTEST_LOG_(INFO) << "WindowSessionImplLayoutTest: NotifyWindowStatusDidChange end";
 }
 
@@ -990,8 +987,11 @@ HWTEST_F(WindowSessionImplLayoutTest, UpdateDensity, TestSize.Level1)
     option->SetWindowName("UpdateDensity");
     sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
 
+    window->useUniqueDensity_ = true;
+    window->virtualPixelRatio_ = 2.0f;
     window->UpdateDensity();
-    EXPECT_NE(window, nullptr);
+    EXPECT_EQ(window->useUniqueDensity_, true);
+    EXPECT_EQ(window->virtualPixelRatio_, 2.0f);
     GTEST_LOG_(INFO) << "WindowSessionImplLayoutTest: UpdateDensity end";
 }
 
@@ -1093,7 +1093,9 @@ HWTEST_F(WindowSessionImplLayoutTest, SetNotifySizeChangeFlag, TestSize.Level1)
     sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
 
     window->SetNotifySizeChangeFlag(true);
-    EXPECT_NE(window, nullptr);
+    EXPECT_EQ(window->notifySizeChangeFlag_, true);
+    window->SetNotifySizeChangeFlag(false);
+    EXPECT_EQ(window->notifySizeChangeFlag_, false);
     GTEST_LOG_(INFO) << "WindowSessionImplLayoutTest: SetNotifySizeChangeFlag end";
 }
 
@@ -1136,6 +1138,224 @@ HWTEST_F(WindowSessionImplLayoutTest, GetAppHookWindowInfo, TestSize.Level1)
     EXPECT_EQ(result.enableHookWindow, hookWindowInfo.enableHookWindow);
     EXPECT_EQ(result.widthHookRatio, hookWindowInfo.widthHookRatio);
     GTEST_LOG_(INFO) << "WindowSessionImplLayoutTest: GetAppHookWindowInfo end";
+}
+
+/**
+ * @tc.name: UpdateRect_NegativeCoordinates
+ * @tc.desc: Test UpdateRect with negative coordinates
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplLayoutTest, UpdateRect_NegativeCoordinates, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "WindowSessionImplLayoutTest: UpdateRect_NegativeCoordinates start";
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("UpdateRect_NegativeCoordinates");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+
+    WSRect rect;
+    rect.posX_ = -100;
+    rect.posY_ = -50;
+    rect.height_ = 200;
+    rect.width_ = 300;
+
+    Rect rectW;
+    rectW.posX_ = 0;
+    rectW.posY_ = 0;
+    rectW.height_ = 100;
+    rectW.width_ = 100;
+
+    window->property_->SetWindowRect(rectW);
+    SizeChangeReason reason = SizeChangeReason::UNDEFINED;
+    WSError res = window->UpdateRect(rect, reason);
+    ASSERT_EQ(res, WSError::WS_OK);
+
+    Rect nowRect = window->property_->GetWindowRect();
+    EXPECT_EQ(nowRect.posX_, rect.posX_);
+    EXPECT_EQ(nowRect.posY_, rect.posY_);
+    EXPECT_EQ(nowRect.width_, rect.width_);
+    EXPECT_EQ(nowRect.height_, rect.height_);
+    GTEST_LOG_(INFO) << "WindowSessionImplLayoutTest: UpdateRect_NegativeCoordinates end";
+}
+
+/**
+ * @tc.name: UpdateRect_LargeValues
+ * @tc.desc: Test UpdateRect with large coordinate values
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplLayoutTest, UpdateRect_LargeValues, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "WindowSessionImplLayoutTest: UpdateRect_LargeValues start";
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("UpdateRect_LargeValues");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+
+    WSRect rect;
+    rect.posX_ = 10000;
+    rect.posY_ = 10000;
+    rect.height_ = 4000;
+    rect.width_ = 4000;
+
+    Rect rectW;
+    rectW.posX_ = 0;
+    rectW.posY_ = 0;
+    rectW.height_ = 100;
+    rectW.width_ = 100;
+
+    window->property_->SetWindowRect(rectW);
+    SizeChangeReason reason = SizeChangeReason::UNDEFINED;
+    WSError res = window->UpdateRect(rect, reason);
+    ASSERT_EQ(res, WSError::WS_OK);
+
+    Rect nowRect = window->property_->GetWindowRect();
+    EXPECT_EQ(nowRect.posX_, rect.posX_);
+    EXPECT_EQ(nowRect.posY_, rect.posY_);
+    EXPECT_EQ(nowRect.width_, rect.width_);
+    EXPECT_EQ(nowRect.height_, rect.height_);
+    GTEST_LOG_(INFO) << "WindowSessionImplLayoutTest: UpdateRect_LargeValues end";
+}
+
+/**
+ * @tc.name: HookWindowSizeByHookWindowInfo_ZeroRatio
+ * @tc.desc: Test HookWindowSizeByHookWindowInfo with zero ratio
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplLayoutTest, HookWindowSizeByHookWindowInfo_ZeroRatio, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "WindowSessionImplLayoutTest: HookWindowSizeByHookWindowInfo_ZeroRatio start";
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("HookWindowSizeByHookWindowInfo_ZeroRatio");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(2025);
+
+    HookWindowInfo hookWindowInfo;
+    hookWindowInfo.enableHookWindow = true;
+    hookWindowInfo.widthHookRatio = 0.0f;
+    window->SetAppHookWindowInfo(hookWindowInfo);
+    window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    const uint32_t defaultSize = 800;
+    Rect rect = { 0, 0, defaultSize, defaultSize };
+    window->HookWindowSizeByHookWindowInfo(rect);
+    EXPECT_EQ(rect.width_, 0);
+    EXPECT_EQ(rect.height_, 0);
+    GTEST_LOG_(INFO) << "WindowSessionImplLayoutTest: HookWindowSizeByHookWindowInfo_ZeroRatio end";
+}
+
+/**
+ * @tc.name: HookWindowSizeByHookWindowInfo_NegativeRatio
+ * @tc.desc: Test HookWindowSizeByHookWindowInfo with negative ratio
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplLayoutTest, HookWindowSizeByHookWindowInfo_NegativeRatio, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "WindowSessionImplLayoutTest: HookWindowSizeByHookWindowInfo_NegativeRatio start";
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("HookWindowSizeByHookWindowInfo_NegativeRatio");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(2025);
+
+    HookWindowInfo hookWindowInfo;
+    hookWindowInfo.enableHookWindow = true;
+    hookWindowInfo.widthHookRatio = -0.5f;
+    window->SetAppHookWindowInfo(hookWindowInfo);
+    window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    const uint32_t defaultSize = 800;
+    Rect rect = { 0, 0, defaultSize, defaultSize };
+    window->HookWindowSizeByHookWindowInfo(rect);
+    EXPECT_EQ(rect.width_, 0);
+    EXPECT_EQ(rect.height_, 0);
+    GTEST_LOG_(INFO) << "WindowSessionImplLayoutTest: HookWindowSizeByHookWindowInfo_NegativeRatio end";
+}
+
+/**
+ * @tc.name: HookWindowSizeByHookWindowInfo_LargeRatio
+ * @tc.desc: Test HookWindowSizeByHookWindowInfo with ratio greater than 1
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplLayoutTest, HookWindowSizeByHookWindowInfo_LargeRatio, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "WindowSessionImplLayoutTest: HookWindowSizeByHookWindowInfo_LargeRatio start";
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("HookWindowSizeByHookWindowInfo_LargeRatio");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(2025);
+
+    HookWindowInfo hookWindowInfo;
+    hookWindowInfo.enableHookWindow = true;
+    hookWindowInfo.widthHookRatio = 2.0f;
+    window->SetAppHookWindowInfo(hookWindowInfo);
+    window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    const uint32_t defaultSize = 800;
+    Rect rect = { 0, 0, defaultSize, defaultSize };
+    window->HookWindowSizeByHookWindowInfo(rect);
+    EXPECT_EQ(rect.width_, 1600);
+    EXPECT_EQ(rect.height_, 1600);
+    GTEST_LOG_(INFO) << "WindowSessionImplLayoutTest: HookWindowSizeByHookWindowInfo_LargeRatio end";
+}
+
+/**
+ * @tc.name: SetLayoutTransform_ZeroScale
+ * @tc.desc: Test SetLayoutTransform with zero scale
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplLayoutTest, SetLayoutTransform_ZeroScale, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "WindowSessionImplLayoutTest: SetLayoutTransform_ZeroScale start";
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("SetLayoutTransform_ZeroScale");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+
+    Transform transform;
+    transform.scaleX_ = 0.0f;
+    transform.scaleY_ = 0.0f;
+    window->SetLayoutTransform(transform);
+    Transform result = window->GetLayoutTransform();
+    EXPECT_EQ(result.scaleX_, 0.0f);
+    EXPECT_EQ(result.scaleY_, 0.0f);
+    GTEST_LOG_(INFO) << "WindowSessionImplLayoutTest: SetLayoutTransform_ZeroScale end";
+}
+
+/**
+ * @tc.name: SetLayoutTransform_NegativeScale
+ * @tc.desc: Test SetLayoutTransform with negative scale
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplLayoutTest, SetLayoutTransform_NegativeScale, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "WindowSessionImplLayoutTest: SetLayoutTransform_NegativeScale start";
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("SetLayoutTransform_NegativeScale");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+
+    Transform transform;
+    transform.scaleX_ = -1.5f;
+    transform.scaleY_ = -2.0f;
+    window->SetLayoutTransform(transform);
+    Transform result = window->GetLayoutTransform();
+    EXPECT_EQ(result.scaleX_, -1.5f);
+    EXPECT_EQ(result.scaleY_, -2.0f);
+    GTEST_LOG_(INFO) << "WindowSessionImplLayoutTest: SetLayoutTransform_NegativeScale end";
+}
+
+/**
+ * @tc.name: SetLayoutTransform_LargeScale
+ * @tc.desc: Test SetLayoutTransform with large scale values
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplLayoutTest, SetLayoutTransform_LargeScale, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "WindowSessionImplLayoutTest: SetLayoutTransform_LargeScale start";
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("SetLayoutTransform_LargeScale");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+
+    Transform transform;
+    transform.scaleX_ = 100.0f;
+    transform.scaleY_ = 100.0f;
+    window->SetLayoutTransform(transform);
+    Transform result = window->GetLayoutTransform();
+    EXPECT_EQ(result.scaleX_, 100.0f);
+    EXPECT_EQ(result.scaleY_, 100.0f);
+    GTEST_LOG_(INFO) << "WindowSessionImplLayoutTest: SetLayoutTransform_LargeScale end";
 }
 }
 } // namespace Rosen
