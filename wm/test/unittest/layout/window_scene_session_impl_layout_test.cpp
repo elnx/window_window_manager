@@ -602,15 +602,27 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, CalculateNewLimitsByRatio01, TestSize
     WindowLimits newLimitsVP = WindowLimits::DEFAULT_VP_LIMITS();
     WindowLimits customizedLimits = { 3, 3, 3, 3, 0.0, 0.0 };
     windowSceneSessionImpl->CalculateNewLimitsByRatio(newLimits, newLimitsVP, customizedLimits);
+    EXPECT_EQ(newLimits.maxWidth_, 0);
+    EXPECT_EQ(newLimits.maxHeight_, 0);
+    EXPECT_EQ(newLimits.minWidth_, 0);
+    EXPECT_EQ(newLimits.minHeight_, 0);
 
     // Test: calculate limits with ratio 2.0
     newLimits = { 500, 500, 500, 500, 0.0, 0.0 };
     customizedLimits = { 3, 3, 3, 3, 2.0, 2.0 };
     windowSceneSessionImpl->CalculateNewLimitsByRatio(newLimits, newLimitsVP, customizedLimits);
+    EXPECT_EQ(newLimits.maxWidth_, 1000);
+    EXPECT_EQ(newLimits.maxHeight_, 1000);
+    EXPECT_EQ(newLimits.minWidth_, 6);
+    EXPECT_EQ(newLimits.minHeight_, 6);
 
     // Test: calculate limits with ratio 1.0
     customizedLimits = { 3, 3, 3, 3, 1.0, 1.0 };
     windowSceneSessionImpl->CalculateNewLimitsByRatio(newLimits, newLimitsVP, customizedLimits);
+    EXPECT_EQ(newLimits.maxWidth_, 500);
+    EXPECT_EQ(newLimits.maxHeight_, 500);
+    EXPECT_EQ(newLimits.minWidth_, 3);
+    EXPECT_EQ(newLimits.minHeight_, 3);
 
     // Test: UpdateAnimationFlagProperty for BELOW_APP_SYSTEM_WINDOW_END type
     windowSceneSessionImpl->property_->SetWindowType(WindowType::BELOW_APP_SYSTEM_WINDOW_END);
@@ -634,15 +646,27 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, CalculateNewLimitsByRatio02, TestSize
     WindowLimits newLimitsVP = WindowLimits::DEFAULT_VP_LIMITS();
     WindowLimits customizedLimits = { 3, 3, 3, 3, 0.0, 0.0 };
     windowSceneSessionImpl->CalculateNewLimitsByRatio(newLimits, newLimitsVP, customizedLimits);
+    EXPECT_EQ(newLimits.maxWidth_, 0);
+    EXPECT_EQ(newLimits.maxHeight_, 0);
+    EXPECT_EQ(newLimits.minWidth_, 0);
+    EXPECT_EQ(newLimits.minHeight_, 0);
 
     // Test: calculate limits with ratio 2.0
     newLimits = { 500, 500, 500, 500, 0.0, 0.0 };
     customizedLimits = { 3, 3, 3, 3, 2.0, 2.0 };
     windowSceneSessionImpl->CalculateNewLimitsByRatio(newLimits, newLimitsVP, customizedLimits);
+    EXPECT_EQ(newLimits.maxWidth_, 1000);
+    EXPECT_EQ(newLimits.maxHeight_, 1000);
+    EXPECT_EQ(newLimits.minWidth_, 6);
+    EXPECT_EQ(newLimits.minHeight_, 6);
 
     // Test: calculate limits with ratio 1.0
     customizedLimits = { 3, 3, 3, 3, 1.0, 1.0 };
     windowSceneSessionImpl->CalculateNewLimitsByRatio(newLimits, newLimitsVP, customizedLimits);
+    EXPECT_EQ(newLimits.maxWidth_, 500);
+    EXPECT_EQ(newLimits.maxHeight_, 500);
+    EXPECT_EQ(newLimits.minWidth_, 3);
+    EXPECT_EQ(newLimits.minHeight_, 3);
 
     // Test: UpdateAnimationFlagProperty for BELOW_APP_SYSTEM_WINDOW_BASE type returns error
     windowSceneSessionImpl->property_->SetWindowType(WindowType::BELOW_APP_SYSTEM_WINDOW_BASE);
@@ -1028,9 +1052,11 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, GetAppHookWindowInfoFromServer, TestS
     window->hostSession_ = session;
     HookWindowInfo hookWindowInfo;
 
-    // Test: should not return WM_ERROR_INVALID_WINDOW with valid session
+    // Test: successful call should return WM_OK
+    EXPECT_CALL(*session, GetAppHookWindowInfoFromServer(_))
+        .Times(1).WillOnce(Return(WMError::WM_OK));
     WMError res = window->GetAppHookWindowInfoFromServer(hookWindowInfo);
-    EXPECT_NE(res, WMError::WM_ERROR_INVALID_WINDOW);
+    EXPECT_EQ(res, WMError::WM_OK);
 }
 
 /**
@@ -1178,6 +1204,162 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, SetMinimumDimensions_UIExtension, Tes
     EXPECT_EQ(systemLimits.minHeight_, static_cast<uint32_t>(MIN_FLOATING_HEIGHT * virtualPixelRatio));
     EXPECT_EQ(systemLimitsVP.minWidth_, MIN_FLOATING_WIDTH);
     EXPECT_EQ(systemLimitsVP.minHeight_, MIN_FLOATING_HEIGHT);
+}
+
+/**
+ * @tc.name: SetAspectRatio_Boundary01
+ * @tc.desc: Test SetAspectRatio with negative ratio value.
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, SetAspectRatio_Boundary01, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("SetAspectRatio_Boundary01");
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->hostSession_ = session;
+    window->property_->SetPersistentId(1);
+
+    // Test: negative ratio value should be treated as invalid
+    auto ret = window->SetAspectRatio(-1.0f);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PARAM, ret);
+
+    ret = window->SetAspectRatio(-0.1f);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PARAM, ret);
+}
+
+/**
+ * @tc.name: SetAspectRatio_Boundary02
+ * @tc.desc: Test SetAspectRatio with very large ratio value.
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, SetAspectRatio_Boundary02, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("SetAspectRatio_Boundary02");
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->hostSession_ = session;
+    window->property_->SetPersistentId(1);
+
+    // Test: very large ratio value should be accepted (no upper limit defined)
+    auto ret = window->SetAspectRatio(10000.0f);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    ret = window->SetAspectRatio(100000.0f);
+    EXPECT_EQ(WMError::WM_OK, ret);
+}
+
+/**
+ * @tc.name: SetAspectRatio_Boundary03
+ * @tc.desc: Test SetAspectRatio with very small positive ratio values.
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, SetAspectRatio_Boundary03, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("SetAspectRatio_Boundary03");
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->hostSession_ = session;
+    window->property_->SetPersistentId(1);
+
+    // Test: very small positive ratio should be accepted (not zero)
+    auto ret = window->SetAspectRatio(0.001f);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    ret = window->SetAspectRatio(0.0001f);
+    EXPECT_EQ(WMError::WM_OK, ret);
+}
+
+/**
+ * @tc.name: SetWindowLimits_Boundary01
+ * @tc.desc: Test SetWindowLimits with empty/min limits (all zeros).
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, SetWindowLimits_Boundary01, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("SetWindowLimits_Boundary01");
+    option->SetDisplayId(0);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(1);
+    window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    window->state_ = WindowState::STATE_FROZEN;
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->hostSession_ = session;
+    window->useUniqueDensity_ = true;
+    window->virtualPixelRatio_ = 1.9;
+
+    // Test: zero limits should be clamped to system minimum values
+    WindowLimits windowLimits = { 0, 0, 0, 0, 0.0f, 0.0f };
+    EXPECT_EQ(WMError::WM_OK, window->SetWindowLimits(windowLimits, false));
+    WindowLimits resultLimits = window->property_->GetWindowLimits();
+    EXPECT_NE(resultLimits.maxWidth_, 0);
+    EXPECT_NE(resultLimits.maxHeight_, 0);
+    EXPECT_NE(resultLimits.minWidth_, 0);
+    EXPECT_NE(resultLimits.minHeight_, 0);
+}
+
+/**
+ * @tc.name: SetWindowLimits_Boundary02
+ * @tc.desc: Test SetWindowLimits with min greater than max (invalid configuration).
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, SetWindowLimits_Boundary02, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("SetWindowLimits_Boundary02");
+    option->SetDisplayId(0);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(1);
+    window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    window->state_ = WindowState::STATE_FROZEN;
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->hostSession_ = session;
+    window->useUniqueDensity_ = true;
+    window->virtualPixelRatio_ = 1.9;
+
+    // Test: min > max should be handled (either clamped or swapped)
+    WindowLimits windowLimits = { 100, 100, 1000, 1000, 0.0f, 0.0f };
+    EXPECT_EQ(WMError::WM_OK, window->SetWindowLimits(windowLimits, false));
+    WindowLimits resultLimits = window->property_->GetWindowLimits();
+    // min should not exceed max after processing
+    EXPECT_LE(resultLimits.minWidth_, resultLimits.maxWidth_);
+    EXPECT_LE(resultLimits.minHeight_, resultLimits.maxHeight_);
+}
+
+/**
+ * @tc.name: SetWindowLimits_Boundary03
+ * @tc.desc: Test SetWindowLimits with very large limit values.
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, SetWindowLimits_Boundary03, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("SetWindowLimits_Boundary03");
+    option->SetDisplayId(0);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(1);
+    window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    window->state_ = WindowState::STATE_FROZEN;
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->hostSession_ = session;
+    window->useUniqueDensity_ = true;
+    window->virtualPixelRatio_ = 1.9;
+
+    // Test: very large values should be clamped to system maximum
+    WindowLimits windowLimits = { UINT32_MAX, UINT32_MAX, UINT32_MAX, UINT32_MAX, 0.0f, 0.0f };
+    EXPECT_EQ(WMError::WM_OK, window->SetWindowLimits(windowLimits, false));
+    WindowLimits resultLimits = window->property_->GetWindowLimits();
+    EXPECT_NE(resultLimits.maxWidth_, UINT32_MAX);
+    EXPECT_NE(resultLimits.maxHeight_, UINT32_MAX);
 }
 } // namespace
 } // namespace Rosen
