@@ -15398,6 +15398,7 @@ void ScreenSessionManager::SetOnBootAnimation(const bool onBootAnimation)
 
 bool ScreenSessionManager::IsOnBootAnimation() const
 {
+    
     return onBootAnimation_.load();
 }
 // LCOV_EXCL_STOP
