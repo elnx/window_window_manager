@@ -591,7 +591,6 @@ public:
     WMError Snapshot(std::shared_ptr<Media::PixelMap>& pixelMap) override;
     WMError SnapshotIgnorePrivacy(std::shared_ptr<Media::PixelMap>& pixelMap) override;
 
-
     /*
      * PC Fold Screen
      */
