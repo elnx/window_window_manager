@@ -83,13 +83,19 @@ bool IsInvalidListener(const std::string& type)
 JsExtensionWindow::JsExtensionWindow(
     const std::shared_ptr<Rosen::ExtensionWindow> extensionWindow,
     int32_t hostWindowId)
-    : extensionWindow_(extensionWindow), hostWindowId_(hostWindowId),
+    : extensionWindow_(extensionWindow),
+    windowToken_(extensionWindow != nullptr ? extensionWindow->GetWindow() : nullptr),
+    windowName_(windowToken_ != nullptr ? windowToken_->GetWindowName() : ""),
+    hostWindowId_(hostWindowId),
     extensionRegisterManager_(std::make_unique<JsExtensionWindowRegisterManager>()) {
 }
 
 JsExtensionWindow::JsExtensionWindow(const std::shared_ptr<Rosen::ExtensionWindow> extensionWindow,
     sptr<AAFwk::SessionInfo> sessionInfo)
-    : extensionWindow_(extensionWindow), hostWindowId_(-1), sessionInfo_(sessionInfo),
+    : extensionWindow_(extensionWindow),
+    windowToken_(extensionWindow != nullptr ? extensionWindow->GetWindow() : nullptr),
+    windowName_(windowToken_ != nullptr ? windowToken_->GetWindowName() : ""),
+    hostWindowId_(-1), sessionInfo_(sessionInfo),
     extensionRegisterManager_(std::make_unique<JsExtensionWindowRegisterManager>()) {
 }
 
