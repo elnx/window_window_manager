@@ -21,7 +21,7 @@
 #include "sys_cap_util.h"
 #include <cstdint>
 
-constexpr uint32_t API_VERSION_23 = 23;
+constexpr uint32_t API_VERSION_24 = 24;
 
 namespace OHOS {
 namespace Rosen {
@@ -878,7 +878,7 @@ WmErrorCode AniWindowRegisterManager::ProcessWindowRotationChangeRegister(const 
     WmErrorCode ret = WmErrorCode::WM_OK;
     if (window->IsPcWindow()) {
         uint32_t apiVersion = SysCapUtil::GetApiCompatibleVersion();
-        if (apiVersion < API_VERSION_23) {
+        if (apiVersion < API_VERSION_24) {
             TLOGE(WmsLogTag::WMS_ROTATION, "rotationChange not support on pc, api%{public}u", apiVersion);
             return WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT;
         }
