@@ -855,6 +855,7 @@ public:
     bool IsDirtyDragWindow();
     void ResetDirtyDragFlags();
     void ResetSizeChangeReasonIfDirty();
+    bool IsCrossAxisOfLayout() const { return isCrossAxisOfLayout_; }
 
     /**
      * @brief Set the VsyncStation used by the session.

@@ -1855,7 +1855,6 @@ WSError SceneSession::UpdateRect(const WSRect& rect, SizeChangeReason reason,
 {
     PostTask([weakThis = wptr(this), rect, reason, rsTransaction, updateReason, where = __func__] {
         auto session = weakThis.promote();
-        int32_t persistentId = session->GetPersistentId();
         if (!session) {
             TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s: session is null", where);
             return;
@@ -1866,6 +1865,7 @@ WSError SceneSession::UpdateRect(const WSRect& rect, SizeChangeReason reason,
             return;
         }
 
+        int32_t persistentId = session->GetPersistentId();
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "SceneSession::UpdateRect %d [%d, %d, %u, %u]",
             persistentId, rect.posX_, rect.posY_, rect.width_, rect.height_);
         // check whether to notify the client rect update
@@ -2438,8 +2438,13 @@ void SceneSession::UpdatePrivateStateOfLayout(const WSRect &rect)
 void SceneSession::UpdateCrossAxisOfLayout(const WSRect& rect)
 {
     const int FOLD_CREASE_TYPE = 2;
-    isCrossAxisOfLayout_ = rect.IsOverlap(std::get<FOLD_CREASE_TYPE>(
-        PcFoldScreenManager::GetInstance().GetDisplayRects()));
+    auto parentSession = GetParentSession();
+    if (parentSession && Session::IsCompatibilityModeSubWin()) {
+        isCrossAxisOfLayout_ = parentSession->IsCrossAxisOfLayout();
+    } else {
+        isCrossAxisOfLayout_ = rect.IsOverlap(std::get<FOLD_CREASE_TYPE>(
+            PcFoldScreenManager::GetInstance().GetDisplayRects()));
+    }
     UpdateCrossAxis();
 }
 
