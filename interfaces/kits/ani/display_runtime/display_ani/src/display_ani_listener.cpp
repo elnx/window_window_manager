@@ -86,8 +86,10 @@ void DisplayAniListener::RemoveAllCallback()
     std::lock_guard<std::mutex> lock(aniCallbackMtx_);
     for (const auto& [typeString, callbacks] : aniCallback_) {
         for (auto callback : callbacks) {
-            if (env_) {
-                env_->GlobalReference_Delete(callback);
+            auto aniVm = AniVm(vm_);
+            auto env = aniVm.GetAniEnv();
+            if (env) {
+                env->GlobalReference_Delete(callback);
             }
         }
     }
