@@ -110,7 +110,12 @@ void SessionListenerController::NotifySessionBackground(int32_t persistentId)
         return;
     }
     TLOGI(WmsLogTag::WMS_LIFE, "Id:%{public}d", persistentId);
-    CallListeners(&ISessionListener::OnMissionMovedToBackground, persistentId);
+    const std::shared_ptr<FfrtQueueHelper>& ffrtQueue = SceneSessionManager::GetInstance().GetFfrtQueueHelper();
+    if (ffrtQueue != nullptr) {
+        ffrtQueue->SubmitTask([persistentId]() 
+            { CallListeners(&ISessionListener::OnMissionMovedToBackground, persistentId); });
+    } else {
+        CallListeners(&ISessionListener::OnMissionMovedToBackground, persistentId);
 }
 
 void SessionListenerController::HandleUnInstallApp(const std::list<int32_t>& sessions)
