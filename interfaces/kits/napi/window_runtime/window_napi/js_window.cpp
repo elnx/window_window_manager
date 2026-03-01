@@ -58,6 +58,7 @@ constexpr size_t FOUR_PARAMS_SIZE = 4;
 constexpr size_t ARG_COUNT_ZERO = 0;
 constexpr size_t ARG_COUNT_ONE = 1;
 constexpr size_t ARG_COUNT_TWO = 2;
+constexpr size_t ARG_COUNT_THREE = 3;
 constexpr double MIN_GRAY_SCALE = 0.0;
 constexpr double MAX_GRAY_SCALE = 1.0;
 constexpr uint32_t DEFAULT_WINDOW_MAX_WIDTH = 3840;
@@ -1261,6 +1262,13 @@ napi_value JsWindow::CreateSubWindowWithOptions(napi_env env, napi_callback_info
     TLOGD(WmsLogTag::WMS_SUB, "[NAPI]");
     JsWindow* me = CheckParamsAndGetThis<JsWindow>(env, info);
     return (me != nullptr) ? me->OnCreateSubWindowWithOptions(env, info) : nullptr;
+}
+
+napi_value JsWindow::CreateSubWindowWithParent(napi_env env, napi_callback_info info)
+{
+    TLOGD(WmsLogTag::WMS_SUB, "[NAPI]");
+    JsWindow* me = CheckParamsAndGetThis<JsWindow>(env, info);
+    return (me != nullptr) ? me->OnCreateSubWindowWithParent(env, info) : nullptr;
 }
 
 napi_value JsWindow::SetParentWindow(napi_env env, napi_callback_info info)
@@ -9179,6 +9187,144 @@ napi_value JsWindow::OnCreateSubWindowWithOptions(napi_env env, napi_callback_in
     return result;
 }
 
+napi_value JsWindow::OnCreateSubWindowWithParent(napi_env env, napi_callback_info info)
+{
+    TLOGI(WmsLogTag::WMS_SUB, "CreateSubWindowWithParent called");
+
+    if (windowToken_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_SUB, "window is null");
+        napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
+            "[window][createSubWindowWithParent]msg: The window is not created or destroyed."));
+        return NapiGetUndefined(env);
+    }
+
+    if (!windowToken_->IsPcOrFreeMultiWindowCapabilityEnabled()) {
+        TLOGE(WmsLogTag::WMS_SUB, "device not support");
+        return NapiGetUndefined(env);
+    }
+
+    size_t argc = FOUR_PARAMS_SIZE;
+    napi_value argv[FOUR_PARAMS_SIZE] = { nullptr };
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+
+    if (argc < ARG_COUNT_THREE) { // 3: minimum params num
+        TLOGE(WmsLogTag::WMS_SUB, "Argc is invalid: %{public}zu", argc);
+        napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][createSubWindowWithParent]msg: Incorrect number of parameters."));
+        return NapiGetUndefined(env);
+    }
+
+    // 1. 检查系统应用权限
+    if (!Permission::IsSystemCalling() && !Permission::IsStartByHdcd()) {
+        TLOGE(WmsLogTag::WMS_SUB, "Not system app, permission denied");
+        napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_NOT_SYSTEM_APP,
+            "[window][createSubWindowWithParent]msg: Only system app can create cross-process sub window."));
+        return NapiGetUndefined(env);
+    }
+
+    // 2. 解析参数：windowName
+    std::string windowName;
+    if (!ConvertFromJsValue(env, argv[INDEX_ZERO], windowName)) {
+        TLOGE(WmsLogTag::WMS_SUB, "Failed to convert parameter to windowName");
+        napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][createSubWindowWithParent]msg: Failed to convert parameter to windowName."));
+        return NapiGetUndefined(env);
+    }
+
+    // 3. 解析参数：parentWindowId
+    int32_t parentWindowId;
+    if (!ConvertFromJsValue(env, argv[INDEX_ONE], parentWindowId) || parentWindowId <= 0) {
+        TLOGE(WmsLogTag::WMS_SUB, "Failed to convert parameter to parentWindowId");
+        napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][createSubWindowWithParent]msg: Invalid parentWindowId."));
+        return NapiGetUndefined(env);
+    }
+
+    // 4. 验证回调是函数类型
+    if (GetType(env, argv[INDEX_TWO]) != napi_function) {
+        TLOGE(WmsLogTag::WMS_SUB, "Callback is not a function");
+        napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][createSubWindowWithParent]msg: Callback must be a function."));
+        return NapiGetUndefined(env);
+    }
+
+    // 5. 检查窗口名是否已存在
+    if (FindJsWindowObject(windowName) != nullptr) {
+        TLOGE(WmsLogTag::WMS_SUB, "Window name already exists: %{public}s", windowName.c_str());
+        napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][createSubWindowWithParent]msg: Window name already exists."));
+        return NapiGetUndefined(env);
+    }
+
+    // 6. 保存回调引用
+    auto callbackRef = std::make_shared<NativeReference>();
+    napi_value callback = argv[INDEX_TWO];
+    napi_status status = napi_create_reference(env, callback, 1, &callbackRef->env_, &callbackRef->ref_);
+    if (status != napi_ok) {
+        TLOGE(WmsLogTag::WMS_SUB, "Failed to create callback reference");
+        napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_CALLING,
+            "[window][createSubWindowWithParent]msg: Failed to create callback reference."));
+        return NapiGetUndefined(env);
+    }
+
+    napi_value result = nullptr;
+    std::shared_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, nullptr, &result);
+    const char* const where = __func__;
+
+    auto asyncTask = [windowToken = wptr<Window>(windowToken_), windowName = std::move(windowName),
+        parentWindowId, callbackRef, env, task = napiAsyncTask, where]() mutable {
+        auto window = windowToken.promote();
+        if (window == nullptr) {
+            TLOGNE(WmsLogTag::WMS_SUB, "%{public}s window is nullptr", where);
+            task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
+                "[window][createSubWindowWithParent]msg: Window is nullptr on asyncTask."));
+            return;
+        }
+
+        if (!WindowHelper::IsFloatOrSubWindow(window->GetType()) &&
+            !WindowHelper::IsMainWindow(window->GetType())) {
+            TLOGNE(WmsLogTag::WMS_SUB, "%{public}s invalid window type: %{public}d", where, window->GetType());
+            task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_CALLING,
+                "[window][createSubWindowWithParent]msg: Invalid window type"));
+            return;
+        }
+
+        // 7. 创建 WindowOption 并设置相关属性
+        sptr<WindowOption> windowOption = new WindowOption();
+        windowOption->SetWindowName(windowName);
+        windowOption->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+        windowOption->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+        windowOption->SetOnlySupportSceneBoard(true);
+        windowOption->SetParentId(window->GetWindowId());
+        windowOption->SetParentPersistentId(parentWindowId); // 设置跨进程父窗口ID
+        windowOption->SetWindowTag(WindowTag::SUB_WINDOW);
+        windowOption->SetCrossProcessParent(true); // 标记为跨进程子窗口
+
+        auto subWindow = Window::Create(windowName, windowOption, window->GetContext());
+        if (subWindow == nullptr) {
+            TLOGNE(WmsLogTag::WMS_SUB, "%{public}s create sub window failed.", where);
+            task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
+                "[window][createSubWindowWithParent]msg: Create sub window failed."));
+            return;
+        }
+
+        // 8. 将回调注册到子窗口
+        // 注意：这里需要 Window 层支持 RegisterParentLifecycleCallback
+        // 后续实现 Window::RegisterParentLifecycleCallback 方法
+        // subWindow->RegisterParentLifecycleCallback(callbackRef);
+
+        task->Resolve(env, CreateJsWindowObject(env, subWindow));
+        TLOGNI(WmsLogTag::WMS_SUB, "%{public}s create sub window %{public}s end", where, windowName.c_str());
+    };
+
+    if (napi_send_event(env, std::move(asyncTask), napi_eprio_vip, "OnCreateSubWindowWithParent") != napi_status::napi_ok) {
+        napiAsyncTask->Reject(env, CreateJsError(env, static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY),
+            "[window][createSubWindowWithParent]msg: Send event failed."));
+    }
+
+    return result;
+}
+
 napi_value JsWindow::OnSetParentWindow(napi_env env, napi_callback_info info)
 {
     size_t argc = FOUR_PARAMS_SIZE;
@@ -10142,6 +10288,7 @@ void BindFunctions(napi_env env, napi_value object, const char* moduleName)
     BindNativeFunction(env, object, "isFocused", moduleName, JsWindow::IsFocused);
     BindNativeFunction(env, object, "requestFocus", moduleName, JsWindow::RequestFocus);
     BindNativeFunction(env, object, "createSubWindowWithOptions", moduleName, JsWindow::CreateSubWindowWithOptions);
+    BindNativeFunction(env, object, "createSubWindowWithParent", moduleName, JsWindow::CreateSubWindowWithParent);
     BindNativeFunction(env, object, "setParentWindow", moduleName, JsWindow::SetParentWindow);
     BindNativeFunction(env, object, "getParentWindow", moduleName, JsWindow::GetParentWindow);
     BindNativeFunction(env, object, "setGestureBackEnabled", moduleName, JsWindow::SetGestureBackEnabled);

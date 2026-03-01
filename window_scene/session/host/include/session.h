@@ -273,6 +273,7 @@ public:
     void NotifyUpdateSnapshotWindow();
     void NotifyPreLoadStartingWindowFinished();
     void NotifyRestart();
+    void NotifyParentLifecycleEvent(const std::string& event);
     void NotifyExtensionDied() override;
     void NotifyExtensionTimeout(int32_t errorCode) override;
     void NotifyTransferAccessibilityEvent(const Accessibility::AccessibilityEventInfo& info,
@@ -1319,6 +1320,12 @@ private:
     bool isOutlineEnabled_ = false;
     OutlineStyleParams outlineStyleParams_;
     OutlineParamsChangeCallbackFunc outlineParamsChangeCallback_;
+
+    /*
+     * Cross-process Parent Window Lifecycle Callback
+     */
+    std::shared_ptr<NativeReference> parentLifecycleCallback_;
+    std::function<void(const std::string&)> parentLifecycleCallbackFunc_;
 };
 } // namespace OHOS::Rosen
 

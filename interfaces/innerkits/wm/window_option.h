@@ -90,6 +90,20 @@ public:
     void SetParentId(uint32_t parentId);
 
     /**
+     * @brief Set parent persistent id for cross-process sub window.
+     *
+     * @param persistentId The parent window persistent id for cross-process.
+     */
+    void SetParentPersistentId(int32_t persistentId);
+
+    /**
+     * @brief Set cross-process parent flag.
+     *
+     * @param crossProcessParent true means cross-process sub window.
+     */
+    void SetCrossProcessParent(bool crossProcessParent);
+
+    /**
      * @brief Set window name.
      *
      * @param windowName The window name.
@@ -377,6 +391,20 @@ public:
      * @return Return parent window id.
      */
     uint32_t GetParentId() const;
+
+    /**
+     * @brief Get parent persistent id for cross-process sub window.
+     *
+     * @return Return parent window persistent id for cross-process.
+     */
+    int32_t GetParentPersistentId() const;
+
+    /**
+     * @brief Get cross-process parent flag.
+     *
+     * @return Return true means cross-process sub window.
+     */
+    bool GetCrossProcessParent() const;
 
     /**
      * @brief Get window name.
@@ -670,6 +698,8 @@ private:
     bool touchable_ { true };
     DisplayId displayId_ { DISPLAY_ID_INVALID };
     uint32_t parentId_ = INVALID_WINDOW_ID;
+    int32_t parentPersistentId_ = INVALID_WINDOW_ID;
+    bool crossProcessParent_ = false;
     std::string windowName_ { "" };
     std::string bundleName_ { "" };
     uint32_t flags_ { 0 };

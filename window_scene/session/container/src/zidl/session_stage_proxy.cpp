@@ -2650,4 +2650,34 @@ WSError SessionStageProxy::UpdatePropertyWhenTriggerMode(const sptr<WindowSessio
     }
     return WSError::WS_OK;
 }
+
+WSError SessionStageProxy::NotifyParentLifecycleEvent(const std::string& event)
+{
+    if (remote_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Remote is nullptr");
+        return WSError::WS_ERROR_NULLPTR;
+    }
+
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option(MessageOption::TF_ASYNC);
+
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        TLOGE(WmsLogTag::WMS_LIFE, "WriteInterfaceToken failed");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
+    if (!data.WriteString(event)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "WriteString failed");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
+
+    if (remote_->SendRequest(
+        static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_PARENT_LIFECYCLE_EVENT),
+        data, reply, option) != ERR_NONE) {
+        TLOGE(WmsLogTag::WMS_LIFE, "SendRequest failed, event: %{public}s", event.c_str());
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
+
+    return WSError::WS_OK;
+}
 } // namespace OHOS::Rosen
