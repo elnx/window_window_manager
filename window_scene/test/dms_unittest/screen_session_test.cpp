@@ -5231,6 +5231,29 @@ HWTEST_F(ScreenSessionTest, UpdatePropertyByResolution2, TestSize.Level1)
     bounds = screenSession->GetScreenProperty().GetBounds();
     EXPECT_EQ(bounds.rect_.width_, 2080);
 }
+
+/**
+ * @tc.name: GetBoundsWithRotation
+ * @tc.desc: GetBoundsWithRotation
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, GetBoundsWithRotation, TestSize.Level1)
+{
+    ScreenId screenId = 10000;
+    ScreenProperty property = ScreenProperty();
+    property.UpdateDeviceRotation(Rotation::ROTATION_0);
+    auto bounds = property.GetBounds();
+    bounds.rect_.width_ = 100;
+    bounds.rect_.height_ = 200;
+    property.SetBounds(bounds);
+    sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr(screenId, property, screenId);
+    RRect boundsAfter = session->GetBoundsWithRotation(Rotation::ROTATION_0);
+    EXPECT_EQ(boundsAfter.rect_.width_, 100);
+    EXPECT_EQ(boundsAfter.rect_.height_, 200);
+    boundsAfter = session->GetBoundsWithRotation(Rotation::ROTATION_90);
+    EXPECT_EQ(boundsAfter.rect_.width_, 200);
+    EXPECT_EQ(boundsAfter.rect_.height_, 100);
+}`
 } // namespace
 } // namespace Rosen
 } // namespace OHOS

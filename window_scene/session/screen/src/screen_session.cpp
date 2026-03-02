@@ -3557,4 +3557,15 @@ bool ScreenSession::IsBootingConnect() const
 {
     return bootingConnect_.load();
 }
+
+RRect ScreenSession::GetBoundsWithRotation(const Rotation& rotation)
+{
+    auto bounds = property_.GetBounds();
+    Rotation currentRotation = property_.GetDeviceRotation();
+    if (IsVertical(currentRotation) != IsVertical(rotation)) {
+        bounds = RRect({ bounds.rect_.GetTop(), bounds.rect_.GetLeft(),
+            bounds.rect_.height_, bounds.rect_.width_}, 0.0f, 0.0f);
+    }
+    return bounds;
+}
 } // namespace OHOS::Rosen

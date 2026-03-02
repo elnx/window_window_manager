@@ -2514,7 +2514,8 @@ sptr<DisplayInfo> ScreenSessionManager::GetDisplayInfoById(DisplayId displayId)
     return nullptr;
 }
 
-void ScreenSessionManager::HandleRotationCorrectionExemption(sptr<DisplayInfo>& displayInfo)
+void ScreenSessionManager::HandleRotationCorrectionExemption(sptr<DisplayInfo>& displayInfo,
+    const std::string& targetBundleName)
 {
     if (!CORRECTION_ENABLE || SessionPermission::IsSACalling()) {
         return;
@@ -2538,7 +2539,10 @@ void ScreenSessionManager::HandleRotationCorrectionExemption(sptr<DisplayInfo>& 
         }
         rotationCorrectionExemptionList = rotationCorrectionExemptionList_;
     }
-    std::string bundleName = SysCapUtil::GetBundleName();
+    std::string bundleName = targetBundleName;
+    if (bundleName.empty()) {
+        bundleName = SysCapUtil::GetBundleName();
+    }
     if (std::find(rotationCorrectionExemptionList.begin(), rotationCorrectionExemptionList.end(), bundleName) !=
         rotationCorrectionExemptionList.end()) {
         Rotation rotation = RemoveRotationCorrection(displayInfo->GetRotation(), foldDisplayMode);
@@ -10881,8 +10885,8 @@ void ScreenSessionManager::OnFoldPropertyChange(ScreenId screenId, const ScreenP
         Rotation rotation = midProperty.GetDeviceRotation();
         rotation = RemoveRotationCorrection(rotation, currentDisplayMode);
         if (rotation == Rotation::ROTATION_90 || rotation == Rotation::ROTATION_270) {
-            RRect afterBounds = RRect({ midProperty.GetBounds().rect_.GetLeft(),
-                midProperty.GetBounds().rect_.GetTop(),
+            RRect afterBounds = RRect({ midProperty.GetBounds().rect_.GetTop(),
+                midProperty.GetBounds().rect_.GetLeft(),
                 midProperty.GetBounds().rect_.height_,
                 midProperty.GetBounds().rect_.width_},
                 0.0f, 0.0f);
@@ -15403,6 +15407,41 @@ void ScreenSessionManager::SetOnBootAnimation(const bool onBootAnimation)
 bool ScreenSessionManager::IsOnBootAnimation() const
 {
     return onBootAnimation_.load();
+}
+
+DMError ScreenSessionManager::GetRotationAndOrientationMap(const std::string& bundleName,
+    ScreenId screenId, std::map<Rotation, DisplayOrientation>& rotationOrientationMap)
+{
+    auto screenSession = GetScreenSession(screenId);
+    if (screenSession == nullptr) {
+        TLOGNFE(WmsLogTag::DMS, "screenSession is null, screenId: %{public}" PRIu64, screenId);
+        return DMError::DM_ERROR_NULLPTR;
+    }
+    AddRotationAndOrientationMapWithRotation(Rotation::ROTATION_0, screenSession, bundleName, rotationOrientationMap);
+    AddRotationAndOrientationMapWithRotation(Rotation::ROTATION_90, screenSession, bundleName, rotationOrientationMap);
+    AddRotationAndOrientationMapWithRotation(Rotation::ROTATION_180, screenSession, bundleName, rotationOrientationMap);
+    AddRotationAndOrientationMapWithRotation(Rotation::ROTATION_270, screenSession, bundleName, rotationOrientationMap);
+    return DMError::DM_OK;
+}
+
+void ScreenSessionManager::AddRotationAndOrientationMapWithRotation(Rotation rotation, sptr<ScreenSession>& screenSession,
+    const std::string& bundleName, std::map<Rotation, DisplayOrientation>& rotationOrientationMap)
+{
+    auto displayInfo = screenSession->ConvertToDisplayInfo();
+    if (displayInfo == nullptr) {
+        TLOGNFE(WmsLogTag::DMS, "displayInfo is null");
+        return;
+    }
+    displayInfo->SetRotation(rotation);
+    std::string bundleNameTemp = bundleName;
+    HandleRotationCorrectionExemption(displayInfo, bundleNameTemp);
+    Rotation displayRotation = displayInfo->GetRotation();
+    auto bounds = screenSession->GetBoundsWithRotation(rotation);
+    DisplayOrientation displayOrientation = screenSession->CalcDeviceOrientationWithBounds(rotation,
+        GetFoldDisplayMode(), bounds);
+    TLOGNFI(WmsLogTag::DMS, "rotation:%{public}d, displayRotation:%{public}d, displayOrientation:%{public}d",
+        rotation, displayRotation, displayOrientation);
+    rotationOrientationMap.insert(std::make_pair(displayRotation, displayOrientation));
 }
 // LCOV_EXCL_STOP
 } // namespace OHOS::Rosen

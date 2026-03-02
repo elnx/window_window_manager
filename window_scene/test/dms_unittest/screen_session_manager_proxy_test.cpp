@@ -2840,5 +2840,93 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetOrientation02, TestSize.Level1)
     EXPECT_FALSE(logMsg.find("SendRequest failed") != std::string::npos);
     LOG_SetCallback(nullptr);
 }
+
+/**
+ * @tc.name: GetRotationAndOrientationMapMockRemoteNullptr
+ * @tc.desc: mock remote nullptr
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerProxyTest2, GetRotationAndOrientationMapMockRemoteNullptr, TestSize.Level1)
+{
+    g_logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
+ 
+    const std::string bundleName = "testBundleName";
+    ScreenId screenId = 9999;
+    std::map<Rotation, DisplayOrientation> rotationOrientationMap;
+    sptr<MockIRemoteObject> remoteMocker = nullptr;
+    auto proxy = sptr<ScreenSessionManagerProxy>::MakeSptr(remoteMocker);
+    proxy->GetRotationAndOrientationMap(bundleName, screenId, rotationOrientationMap);
+    EXPECT_TRUE(g_logMsg.find("remote is null") != std::string::npos);
+    LOG_SetCallback(nullptr);
+}
+ 
+/**
+ * @tc.name: GetRotationAndOrientationMapMockSendRequestFail
+ * @tc.desc: mock
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerProxyTest2, GetRotationAndOrientationMapMockSendRequestFail, TestSize.Level1)
+{
+    g_logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
+    // SendRequest failed
+    const std::string bundleName = "testBundleName";
+    ScreenId screenId = 0;
+    std::map<Rotation, DisplayOrientation> rotationOrientationMap;
+    sptr<MockIRemoteObject> remoteMocker = sptr<MockIRemoteObject>::MakeSptr();
+    auto proxy = sptr<ScreenSessionManagerProxy>::MakeSptr(remoteMocker);
+    remoteMocker->SetRequestResult(ERR_INVALID_DATA);
+    proxy->GetRotationAndOrientationMap(bundleName, screenId, rotationOrientationMap);
+    EXPECT_TRUE(g_logMsg.find("SendRequest failed") != std::string::npos);
+    // all success
+    g_logMsg.clear();
+    remoteMocker = sptr<MockIRemoteObject>::MakeSptr();
+    proxy = sptr<ScreenSessionManagerProxy>::MakeSptr(remoteMocker);
+    MockMessageParcel::ClearAllErrorFlag();
+    ASSERT_NE(proxy, nullptr);
+    auto ret = proxy->GetRotationAndOrientationMap(bundleName, screenId, rotationOrientationMap);
+    EXPECT_EQ(ret, DMError::DM_OK);
+    // write token failed
+    g_logMsg.clear();
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+    proxy->GetRotationAndOrientationMap(bundleName, screenId, rotationOrientationMap);
+    EXPECT_TRUE(g_logMsg.find("WriteInterfaceToken failed") != std::string::npos);
+    MockMessageParcel::ClearAllErrorFlag();
+    LOG_SetCallback(nullptr);
+}
+ 
+/**
+ * @tc.name: GetRotationAndOrientationMapMockWriteParamFail
+ * @tc.desc: mock write uint32 param fail
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerProxyTest2, GetRotationAndOrientationMapMockWriteParamFail, TestSize.Level1)
+{
+    g_logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
+    sptr<MockIRemoteObject> remoteMocker = sptr<MockIRemoteObject>::MakeSptr();
+    auto proxy = sptr<ScreenSessionManagerProxy>::MakeSptr(remoteMocker);
+
+    const std::string bundleName = "testBundleName";
+    ScreenId screenId = 9999;
+    std::map<Rotation, DisplayOrientation> rotationOrientationMap;
+    // Write bundleName failed
+    MockMessageParcel::SetWriteStringErrorFlag(true);
+    proxy->GetRotationAndOrientationMap(bundleName, screenId, rotationOrientationMap);
+    EXPECT_TRUE(g_logMsg.find("Write bundleName failed") != std::string::npos);
+    MockMessageParcel::ClearAllErrorFlag();
+    // Write screenId failed
+    MockMessageParcel::SetWriteUint64ErrorFlag(true);
+    proxy->GetRotationAndOrientationMap(bundleName, screenId, rotationOrientationMap);
+    EXPECT_TRUE(g_logMsg.find("Write screenId failed") != std::string::npos);
+    MockMessageParcel::ClearAllErrorFlag();
+    // Read size failed
+    MockMessageParcel::SetReadUint64ErrorFlag(true);
+    auto ret = proxy->GetRotationAndOrientationMap(bundleName, screenId, rotationOrientationMap);
+    EXPECT_EQ(ret, DMError::DM_ERROR_IPC_FAILED);
+    MockMessageParcel::ClearAllErrorFlag();
+    LOG_SetCallback(nullptr);
+}
 }
 }

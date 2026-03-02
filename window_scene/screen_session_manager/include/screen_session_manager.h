@@ -641,6 +641,9 @@ public:
     void SetOnBootAnimation(const bool onBootAnimation);
     bool IsOnBootAnimation() const;
 
+    DMError GetRotationAndOrientationMap(const std::string& bundleName, ScreenId screenId,
+        std::map<Rotation, DisplayOrientation>& rotationOrientationMap) override;
+
 protected:
     ScreenSessionManager();
     virtual ~ScreenSessionManager() = default;
@@ -860,7 +863,7 @@ private:
 
     void HandleSuperFoldDisplayInfoWhenKeyboardOn(const sptr<ScreenSession>& screenSession,
         sptr<DisplayInfo>& displayInfo);
-    void HandleRotationCorrectionExemption(sptr<DisplayInfo>& displayInfo);
+    void HandleRotationCorrectionExemption(sptr<DisplayInfo>& displayInfo, const std::string& targetBundleName = "");
     void GetRotationCorrectionExemptionListFromDatabase(bool isForce = false);
     void RegisterRotationCorrectionExemptionListObserver();
     static void BootFinishedUnfreezeCallback(const char *key, const char *value, void *context);
@@ -1194,6 +1197,9 @@ private:
     void SetOptionConfig(ScreenId screenId, VirtualScreenOption option);
     void DoSetScreenPowerStatus(ScreenId rsScreenId, ScreenPowerStatus status);
     void ClearScreenPowerStatus(ScreenId rsScreenId);
+
+    void AddRotationAndOrientationMapWithRotation(Rotation rotation, sptr<ScreenSession>& screenSession,
+        const std::string& bundleName, std::map<Rotation, DisplayOrientation>& rotationAndOrientationMap);
 
     std::map<ScreenId, ScreenPowerStatus> screenPowerStatusMap_;
     std::mutex screenPowerStatusMapMutex_;

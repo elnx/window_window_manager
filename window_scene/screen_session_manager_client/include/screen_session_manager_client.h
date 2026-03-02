@@ -152,6 +152,9 @@ public:
     std::shared_ptr<RSUIContext> GetRSUIContext(ScreenId screenId);
     bool GetSupportsFocus(DisplayId displayId);
 
+    DMError GetRotationAndOrientationMap(const std::string& bundleName, ScreenId screenId,
+        std::map<Rotation, DisplayOrientation>& rotationOrientationMap);
+
 protected:
     ScreenSessionManagerClient() = default;
     virtual ~ScreenSessionManagerClient() = default;

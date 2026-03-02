@@ -461,6 +461,9 @@ public:
     void SetBootingConnect(const bool bootingConnect);
     bool IsBootingConnect() const;
 
+    RRect GetBoundsWithRotation(const Rotation& rotation);
+
+
 private:
     bool IsVertical(Rotation rotation) const;
     Orientation CalcDisplayOrientationToOrientation(DisplayOrientation displayOrientation) const;

@@ -1583,4 +1583,14 @@ bool ScreenSessionManagerClient::GetSupportsFocus(DisplayId displayId)
     TLOGD(WmsLogTag::DMS, "displayId:%{public}" PRIu64", supportsFocus:%{public}d", displayId, supportsFocus);
     return supportsFocus;
 }
+
+DMError ScreenSessionManagerClient::GetRotationAndOrientationMap(const std::string& bundleName,
+    ScreenId screenId, std::map<Rotation, DisplayOrientation>& rotationOrientationMap)
+{
+    if (screenSessionManager_ == nullptr) {
+        TLOGE(WmsLogTag::DMS, "screenSessionManager is null");
+        return DMError::DM_ERROR_NULLPTR;
+    }
+    return screenSessionManager_->GetRotationAndOrientationMap(bundleName, screenId, rotationOrientationMap);
+}
 } // namespace OHOS::Rosen

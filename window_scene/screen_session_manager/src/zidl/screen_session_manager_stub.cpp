@@ -31,6 +31,7 @@ const static float INVALID_DEFAULT_DENSITY = 1.0f;
 const static uint32_t PIXMAP_VECTOR_SIZE = 2;
 constexpr uint32_t  MAX_CREASE_REGION_SIZE = 20;
 constexpr uint32_t MAP_SIZE_MAX_NUM = 100;
+constexpr uint64_t  MAX_ROTATION_ORIENTATION_MAP_SIZE = 4;
 const std::map<DisplayManagerMessage, IPCPriority> EVENT_PRIORITY_MAP{
     { DisplayManagerMessage::TRANS_ID_GET_DEFAULT_DISPLAY_INFO,  IPCPriority::VIP },
 };
@@ -1670,6 +1671,34 @@ int32_t ScreenSessionManagerStub::OnRemoteRequestInner(uint32_t code, MessagePar
  
             DMError ret = UnRegisterDisplayAttribute(attributes, agent);
             reply.WriteInt32(static_cast<int32_t>(ret));
+            break;
+        }
+        case DisplayManagerMessage::TRANS_ID_GET_ROTATION_AND_ORIENTATION_MAP: {
+            std::string bundleName = "";
+            if (!data.ReadString(bundleName)) {
+                TLOGE(WmsLogTag::DMS, "Read bundleName failed");
+                return ERR_INVALID_DATA;
+            }
+            ScreenId screenId = SCREEN_ID_INVALID;
+            if (!data.ReadUint64(screenId)) {
+                TLOGE(WmsLogTag::DMS, "Read screenId failed");
+                return ERR_INVALID_DATA;
+            }
+            std::map<Rotation, DisplayOrientation> rotationOrientationMap;
+            auto ret = GetRotationAndOrientationMap(bundleName, screenId, rotationOrientationMap);
+            if (ret != DMError::DM_OK) {
+                return ERR_INVALID_DATA;
+            }
+            uint64_t size = static_cast<uint64_t>(rotationOrientationMap.size());
+            if (size > MAX_ROTATION_ORIENTATION_MAP_SIZE) {
+                TLOGE(WmsLogTag::DMS, "size exceeds max limit");
+                return ERR_INVALID_DATA;
+            }
+            reply.WriteUint64(size);
+            for (const auto& it : rotationOrientationMap) {
+                reply.WriteUint32(static_cast<uint32_t>(it.first));
+                reply.WriteUint32(static_cast<uint32_t>(it.second));
+            }
             break;
         }
         default:

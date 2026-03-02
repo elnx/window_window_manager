@@ -271,6 +271,8 @@ public:
     void NotifySwitchUserAnimationFinish() override;
     DMError SyncScreenPropertyChangedToServer(ScreenId screenId, const ScreenProperty& screenProperty) override;
     DMError GetRoundedCorner(DisplayId displayId, int& radius) override;
+    DMError GetRotationAndOrientationMap(const std::string& bundleName, ScreenId screenId,
+        std::map<Rotation, DisplayOrientation>& rotationOrientationMap) override;
 
 private:
     static inline BrokerDelegator<ScreenSessionManagerProxy> delegator_;

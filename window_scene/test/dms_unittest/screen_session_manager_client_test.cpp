@@ -2542,5 +2542,32 @@ HWTEST_F(ScreenSessionManagerClientTest, SetPhysicalVisibleMaskToDisplayNode04, 
     logMsg.clear();
     LOG_SetCallback(nullptr);
 }
+
+/**
+ * @tc.name: GetRotationAndOrientationMap
+ * @tc.desc: GetRotationAndOrientationMap test, normal test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerClientTest, GetRotationAndOrientationMap, TestSize.Level1)
+{
+    logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
+    ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
+    const std::string bundleName = "testBundleName";
+    ScreenId screenId = 9999;
+    std::map<Rotation, DisplayOrientation> rotationOrientationMap;
+    screenSessionManagerClient_->GetRotationAndOrientationMap(bundleName, screenId, rotationOrientationMap);
+    EXPECT_TRUE(logMsg.find("screenSessionManager is null") != std::string::npos);
+    logMsg.clear();
+
+    sptr<IRemoteObject> iRemoteObjectMocker = new IRemoteObjectMocker();
+    screenSessionManagerClient_->screenSessionManager_ = new ScreenSessionManagerProxy(iRemoteObjectMocker);
+    EXPECT_NE(screenSessionManagerClient_->screenSessionManager_, nullptr);
+    screenSessionManagerClient_->GetRotationAndOrientationMap(bundleName, screenId, rotationOrientationMap);
+    EXPECT_FALSE(logMsg.find("screenSessionManager is null") != std::string::npos);
+    logMsg.clear();
+    screenSessionManagerClient_->screenSessionManager_ = nullptr;
+    LOG_SetCallback(nullptr);
+}
 } // namespace Rosen
 } // namespace OHOS

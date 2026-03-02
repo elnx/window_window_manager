@@ -9732,42 +9732,44 @@ WSError SceneSession::ConvertWindowOrientationToDisplayOrientation(const int32_t
 
 WSError SceneSession::ConvertDisplayRotationToDisplayOrientation(const int32_t rotation, int32_t& orientation)
 {
-    sptr<ScreenSession> screenSession =
-        ScreenSessionManagerClient::GetInstance().GetScreenSessionById(GetSessionProperty()->GetDisplayId());
-    if (screenSession == nullptr) {
-        TLOGW(WmsLogTag::WMS_ROTATION, "Screen session is null");
+    std::string bundleName = sessionInfo_.bundleName_;
+    std::map<Rotation, DisplayOrientation> rotationAndOrientationMap;
+    DisplayId disPlayId = GetSessionProperty()->GetDisplayId();
+    DMError ret = ScreenSessionManagerClient::GetInstance().GetRotationAndOrientationMap(
+        bundleName, disPlayId, rotationAndOrientationMap);
+    if (ret != DMError::DM_OK) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "Failed to get Rotation And Orientation Map, ret: %{public}d", ret);
         return WSError::WS_ERROR_INVALID_DISPLAY;
     }
-    FoldDisplayMode foldDisplayMode = ScreenSessionManagerClient::GetInstance().GetFoldDisplayMode();
-    Rotation targetRotation = static_cast<Rotation>(rotation);
-    RRect bounds = screenSession->CalcBoundsByRotation(targetRotation);
-    DisplayOrientation displayOrientation =
-        screenSession->CalcDeviceOrientationWithBounds(targetRotation, foldDisplayMode, bounds);
-    orientation = static_cast<int32_t>(displayOrientation);
-    TLOGI(WmsLogTag::WMS_ROTATION,
-        "rotation: %{public}d, width: %{public}f, height: %{public}f, orientation: %{public}d",
-        rotation, bounds.rect_.width_, bounds.rect_.height_, orientation);
-    return WSError::WS_OK;
+    auto it = rotationAndOrientationMap.find(static_cast<Rotation>(rotation));
+    if (it != rotationAndOrientationMap.end()) {
+        orientation = static_cast<int32_t>(it->second);  // 返回对应的 orientation
+        TLOGI(WmsLogTag::WMS_ROTATION, "rotation: %{public}d, orientation: %{public}d", rotation, orientation);
+        return WSError::WS_OK;
+    }
+    return WSError::WS_ERROR_INVALID_PARAM;
 }
 
 WSError SceneSession::ConvertDisplayOrientationToDisplayRotation(const int32_t orientation, int32_t& rotation)
 {
-    sptr<ScreenSession> screenSession =
-        ScreenSessionManagerClient::GetInstance().GetScreenSessionById(GetSessionProperty()->GetDisplayId());
-    if (screenSession == nullptr) {
-        TLOGW(WmsLogTag::WMS_ROTATION, "Screen session is null");
+    std::string bundleName = sessionInfo_.bundleName_;
+    std::map<Rotation, DisplayOrientation> rotationAndOrientationMap;
+    DisplayId disPlayId = GetSessionProperty()->GetDisplayId();
+    DMError ret = ScreenSessionManagerClient::GetInstance().GetRotationAndOrientationMap(
+        bundleName, disPlayId, rotationAndOrientationMap);
+    if (ret != DMError::DM_OK) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "Failed to get Rotation And Orientation Map, ret: %{public}d", ret);
         return WSError::WS_ERROR_INVALID_DISPLAY;
     }
-    FoldDisplayMode foldDisplayMode = ScreenSessionManagerClient::GetInstance().GetFoldDisplayMode();
-    DisplayOrientation displayOrientation = static_cast<DisplayOrientation>(orientation);
-    RRect bounds = screenSession->CalcBoundsInRotationZero(foldDisplayMode);
-    Rotation targetRotation =
-        screenSession->CalcRotationByDeviceOrientation(displayOrientation, foldDisplayMode, bounds);
-    rotation = static_cast<int32_t>(targetRotation);
-    TLOGI(WmsLogTag::WMS_ROTATION,
-        "rotation: %{public}d, width: %{public}f, height: %{public}f, orientation: %{public}d",
-        rotation, bounds.rect_.width_, bounds.rect_.height_, orientation);
-    return WSError::WS_OK;
+    for (const auto& rotationAndOrientationPair : rotationAndOrientationMap) {
+        if (rotationAndOrientationPair.second == static_cast<DisplayOrientation>(orientation)) {
+            rotation = static_cast<int32_t>(rotationAndOrientationPair.first);  // 返回对应的 rotation
+            TLOGI(WmsLogTag::WMS_ROTATION,
+            "rotation: %{public}d, orientation: %{public}d", rotation, orientation);
+            return WSError::WS_OK;
+        }
+    }
+    return WSError::WS_ERROR_INVALID_PARAM;
 }
 
 WSError SceneSession::ConvertDisplayRotationToWindowOrientation(const int32_t value, int32_t& convertedValue)

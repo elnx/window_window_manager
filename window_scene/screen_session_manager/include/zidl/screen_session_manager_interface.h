@@ -430,6 +430,8 @@ public:
     }
     virtual DMError GetRoundedCorner(DisplayId displayId, int& radius) { return DMError::DM_OK; }
     virtual DMError GetBundleName(DisplayId displayId, std::string& bundleName) { return DMError::DM_OK; }
+    virtual DMError GetRotationAndOrientationMap(const std::string& bundleName, ScreenId screenId,
+        std::map<Rotation, DisplayOrientation>& rotationOrientationMap) { return DMError::DM_OK; }
 };
 } // namespace Rosen
 } // namespace OHOS

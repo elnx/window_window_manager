@@ -21,6 +21,7 @@
 namespace OHOS::Rosen {
 namespace {
 constexpr uint32_t  MAX_CREASE_REGION_SIZE = 20;
+constexpr uint64_t  MAX_ROTATION_ORIENTATION_MAP_SIZE = 4;
 }
 
 sptr<DisplayInfo> OHOS::Rosen::ScreenSessionManagerProxy::GetDefaultDisplayInfo(int32_t userId)
@@ -5329,5 +5330,55 @@ DMError ScreenSessionManagerProxy::SyncScreenPropertyChangedToServer(ScreenId sc
         return DMError::DM_ERROR_IPC_FAILED;
     }
     return static_cast<DMError>(ret);
+}
+
+DMError ScreenSessionManagerProxy::GetRotationAndOrientationMap(const std::string& bundleName,
+    ScreenId screenId, std::map<Rotation, DisplayOrientation>& rotationOrientationMap)
+{
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        TLOGE(WmsLogTag::DMS, "remote is null");
+        return DMError::DM_ERROR_IPC_FAILED;
+    }
+    MessageParcel reply;
+    MessageParcel data;
+    MessageOption option;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        TLOGE(WmsLogTag::DMS, "WriteInterfaceToken failed");
+        return DMError::DM_ERROR_WRITE_INTERFACE_TOKEN_FAILED;
+    }
+    if (!data.WriteString(bundleName)) {
+        TLOGE(WmsLogTag::DMS, "Write bundleName failed");
+        return DMError::DM_ERROR_WRITE_DATA_FAILED;
+    }
+    if (!data.WriteUint64(static_cast<uint64_t>(screenId))) {
+        TLOGE(WmsLogTag::DMS, "Write screenId failed");
+        return DMError::DM_ERROR_WRITE_DATA_FAILED;
+    }
+    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_GET_ROTATION_AND_ORIENTATION_MAP),
+        data, reply, option) != ERR_NONE) {
+        TLOGE(WmsLogTag::DMS, "SendRequest failed");
+        return DMError::DM_ERROR_IPC_FAILED;
+    }
+    uint64_t vectorSize = 0;
+    if (!reply.ReadUint64(vectorSize)) {
+        return DMError::DM_ERROR_IPC_FAILED;
+    }
+    if (vectorSize > MAX_ROTATION_ORIENTATION_MAP_SIZE) {
+        return DMError::DM_ERROR_IPC_FAILED;
+    }
+    for (uint64_t i = 0; i < vectorSize; i++) {
+        uint32_t rotation = 0;
+        if (!reply.ReadUint32(rotation)) {
+            return DMError::DM_ERROR_IPC_FAILED;
+        }
+        uint32_t orientation = 0;
+        if (!reply.ReadUint32(orientation)) {
+            return DMError::DM_ERROR_IPC_FAILED;
+        }
+        rotationOrientationMap.insert(std::make_pair(static_cast<Rotation>(rotation),
+            static_cast<DisplayOrientation>(orientation)));
+    }
+    return DMError::DM_OK;
 }
 } // namespace OHOS::Rosen

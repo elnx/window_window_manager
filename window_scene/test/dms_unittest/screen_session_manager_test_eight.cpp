@@ -1624,6 +1624,26 @@ HWTEST_F(ScreenSessionManagerTest, SetOnBootAnimation, TestSize.Level1)
     ssm_->SetOnBootAnimation(true);
     EXPECT_TRUE(ssm_->IsOnBootAnimation());
 }
+
+/**
+ * @tc.name: GetRotationAndOrientationMap
+ * @tc.desc: GetRotationAndOrientationMap
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, GetRotationAndOrientationMap, TestSize.Level1)
+{
+    const std::string bundleName = "testBundleName";
+    ScreenId screenId = 99999;
+    std::map<Rotation, DisplayOrientation> rotationOrientationMap;
+    auto ret = ssm_->GetRotationAndOrientationMap(bundleName, screenId, rotationOrientationMap);
+    EXPECT_EQ(ret, DMError::DM_ERROR_NULLPTR);
+    screenId = 666;
+    sptr<ScreenSession> staticSession = sptr<ScreenSession>::MakeSptr(screenId, ScreenProperty(), 0);
+    ssm_->screenSessionMap_.insert(std::make_pair(screenId, staticSession));
+    ret = ssm_->GetRotationAndOrientationMap(bundleName, screenId, rotationOrientationMap);
+    EXPECT_EQ(ret, DMError::DM_OK);
+    ssm_->screenSessionMap_.erase(screenId);
+}
 }
 } // namespace Rosen
 } // namespace OHOS
