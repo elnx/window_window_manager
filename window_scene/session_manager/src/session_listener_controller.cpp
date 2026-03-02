@@ -118,7 +118,8 @@ void SessionListenerController::NotifySessionBackground(int32_t persistentId)
                 TLOGNE(WmsLogTag::WMS_LIFE, "NotifySessionBackground controller is null.");
                 return;
             }
-            controller->CallListeners(&ISessionListener::OnMissionMovedToBackground, persistentId);});
+            controller->CallListeners(&ISessionListener::OnMissionMovedToBackground, persistentId);
+        });
     } else {
         CallListeners(&ISessionListener::OnMissionMovedToBackground, persistentId);
     }
