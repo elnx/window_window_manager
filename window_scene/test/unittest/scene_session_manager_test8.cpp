@@ -1887,6 +1887,75 @@ HWTEST_F(SceneSessionManagerTest8, RemoveSessionFromBlackListInfoSet01, TestSize
     ssm_->sessionRSBlackListConfigSet_.clear();
     ssm_->sessionBlackListInfoMap_.clear();
 }
+
+/**
+ * @tc.name: GetHostWindowRect
+ * @tc.desc: test function : GetHostWindowRect with system calling
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest8, GetHostWindowRect, TestSize.Level1)
+{
+    ASSERT_NE(nullptr, ssm_);
+
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "GetHostWindowRect";
+    sessionInfo.abilityName_ = "GetHostWindowRect";
+    sessionInfo.persistentId_ = 100;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    sceneSession->property_ = sptr<WindowSessionProperty>::MakeSptr();
+    sceneSession->property_->SetWindowType(WindowType::APP_WINDOW_BASE);
+
+    ssm_->sceneSessionMap_.emplace(100, sceneSession);
+
+    Rect rect = {0, 0, 0, 0};
+    auto ret = ssm_->GetHostWindowRect(100, rect);
+    EXPECT_EQ(WSError::WS_OK, ret);
+
+    ssm_->sceneSessionMap_.clear();
+}
+
+/**
+ * @tc.name: GetHostWindowRect01
+ * @tc.desc: test function : GetHostWindowRect with session not found
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest8, GetHostWindowRect01, TestSize.Level1)
+{
+    ASSERT_NE(nullptr, ssm_);
+
+    ssm_->sceneSessionMap_.clear();
+    Rect rect = {0, 0, 0, 0};
+    auto ret = ssm_->GetHostWindowRect(999, rect);
+    EXPECT_EQ(WSError::WS_OK, ret);
+}
+
+/**
+ * @tc.name: GetHostWindowRect02
+ * @tc.desc: test function : GetHostWindowRect without extension token
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest8, GetHostWindowRect02, TestSize.Level1)
+{
+    ASSERT_NE(nullptr, ssm_);
+
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "GetHostWindowRect02";
+    sessionInfo.abilityName_ = "GetHostWindowRect02";
+    sessionInfo.persistentId_ = 200;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    sceneSession->property_ = sptr<WindowSessionProperty>::MakeSptr();
+    sceneSession->property_->SetWindowType(WindowType::APP_WINDOW_BASE);
+
+    ssm_->sceneSessionMap_.emplace(200, sceneSession);
+
+    Rect rect = {0, 0, 0, 0};
+    auto ret = ssm_->GetHostWindowRect(200, rect);
+    EXPECT_EQ(WSError::WS_ERROR_NOT_SYSTEM_APP, ret);
+
+    ssm_->sceneSessionMap_.clear();
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS
