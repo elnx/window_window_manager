@@ -1285,6 +1285,20 @@ napi_value JsWindow::GetParentWindow(napi_env env, napi_callback_info info)
     return (me != nullptr) ? me->OnGetParentWindow(env, info) : nullptr;
 }
 
+napi_value JsWindow::RegisterParentLifecycleCallback(napi_env env, napi_callback_info info)
+{
+    TLOGD(WmsLogTag::WMS_SUB, "[NAPI]");
+    JsWindow* me = CheckParamsAndGetThis<JsWindow>(env, info);
+    return (me != nullptr) ? me->OnRegisterParentLifecycleCallback(env, info) : nullptr;
+}
+
+napi_value JsWindow::UnregisterParentLifecycleCallback(napi_env env, napi_callback_info info)
+{
+    TLOGD(WmsLogTag::WMS_SUB, "[NAPI]");
+    JsWindow* me = CheckParamsAndGetThis<JsWindow>(env, info);
+    return (me != nullptr) ? me->OnUnregisterParentLifecycleCallback(env, info) : nullptr;
+}
+
 napi_value JsWindow::SetGestureBackEnabled(napi_env env, napi_callback_info info)
 {
     TLOGD(WmsLogTag::WMS_IMMS, "[NAPI]");
@@ -9309,9 +9323,15 @@ napi_value JsWindow::OnCreateSubWindowWithParent(napi_env env, napi_callback_inf
         }
 
         // 8. 将回调注册到子窗口
-        // 注意：这里需要 Window 层支持 RegisterParentLifecycleCallback
-        // 后续实现 Window::RegisterParentLifecycleCallback 方法
-        // subWindow->RegisterParentLifecycleCallback(callbackRef);
+        WmErrorCode ret = registerManager_->RegisterListener(subWindow, PARENT_LIFECYCLE_EVENT_CB,
+            CaseType::CASE_WINDOW, env, callback);
+        if (ret != WmErrorCode::WM_OK) {
+            TLOGE(WmsLogTag::WMS_SUB, "Register parent lifecycle callback failed: %{public}d", ret);
+            subWindow->Destroy();
+            task->Reject(env, JsErrUtils::CreateJsError(env, ret,
+                "[window][createSubWindowWithParent]msg: Register parent lifecycle callback failed."));
+            return;
+        }
 
         task->Resolve(env, CreateJsWindowObject(env, subWindow));
         TLOGNI(WmsLogTag::WMS_SUB, "%{public}s create sub window %{public}s end", where, windowName.c_str());
@@ -9394,6 +9414,48 @@ napi_value JsWindow::OnGetParentWindow(napi_env env, napi_callback_info info)
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
             "[window][getParentWindow]msg: Create js window object failed.");
     }
+
+napi_value JsWindow::OnRegisterParentLifecycleCallback(napi_env env, napi_callback_info info)
+{
+    if (windowToken_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_SUB, "windowToken is nullptr");
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
+            "[window][registerParentLifecycleCallback]msg: The window is not created or destroyed.");
+    }
+
+    size_t argc = 1;
+    napi_value argv[1] = { nullptr };
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+
+    if (argc < 1 || !NapiIsCallable(env, argv[0])) {
+        TLOGE(WmsLogTag::WMS_SUB, "Invalid parameter");
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][registerParentLifecycleCallback]msg: Incorrect parameter types");
+    }
+
+    WmErrorCode ret = registerManager_->RegisterListener(windowToken_, PARENT_LIFECYCLE_EVENT_CB, CaseType::CASE_WINDOW, env, argv[0]);
+    if (ret != WmErrorCode::WM_OK) {
+        return NapiThrowError(env, ret, "[window][registerParentLifecycleCallback]msg: Register parent lifecycle callback failed.");
+    }
+
+    return NapiGetUndefined(env);
+}
+
+napi_value JsWindow::OnUnregisterParentLifecycleCallback(napi_env env, napi_callback_info info)
+{
+    if (windowToken_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_SUB, "windowToken is nullptr");
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
+            "[window][unregisterParentLifecycleCallback]msg: The window is not created or destroyed.");
+    }
+
+    WmErrorCode ret = registerManager_->UnregisterListener(windowToken_, PARENT_LIFECYCLE_EVENT_CB, CaseType::CASE_WINDOW, env, nullptr);
+    if (ret != WmErrorCode::WM_OK) {
+        return NapiThrowError(env, ret, "[window][unregisterParentLifecycleCallback]msg: Unregister parent lifecycle callback failed.");
+    }
+
+    return NapiGetUndefined(env);
+}
     TLOGI(WmsLogTag::WMS_SUB, "window id: %{public}u set parent window id: %{public}u end",
         windowToken_->GetWindowId(), parentWindow->GetWindowId());
     return objValue;
@@ -10291,6 +10353,8 @@ void BindFunctions(napi_env env, napi_value object, const char* moduleName)
     BindNativeFunction(env, object, "createSubWindowWithParent", moduleName, JsWindow::CreateSubWindowWithParent);
     BindNativeFunction(env, object, "setParentWindow", moduleName, JsWindow::SetParentWindow);
     BindNativeFunction(env, object, "getParentWindow", moduleName, JsWindow::GetParentWindow);
+    BindNativeFunction(env, object, "registerParentLifecycleCallback", moduleName, JsWindow::RegisterParentLifecycleCallback);
+    BindNativeFunction(env, object, "unregisterParentLifecycleCallback", moduleName, JsWindow::UnregisterParentLifecycleCallback);
     BindNativeFunction(env, object, "setGestureBackEnabled", moduleName, JsWindow::SetGestureBackEnabled);
     BindNativeFunction(env, object, "isGestureBackEnabled", moduleName, JsWindow::GetGestureBackEnabled);
     BindNativeFunction(env, object, "getWindowDensityInfo", moduleName, JsWindow::GetWindowDensityInfo);

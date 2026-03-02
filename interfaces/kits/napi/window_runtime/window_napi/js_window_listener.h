@@ -69,6 +69,7 @@ extern const std::string WINDOW_HIGHLIGHT_CHANGE_CB;
 extern const std::string WINDOW_WILL_CLOSE_CB;
 extern const std::string WINDOW_ROTATION_CHANGE_CB;
 extern const std::string FREE_WINDOW_MODE_CHANGE_CB;
+extern const std::string PARENT_LIFECYCLE_EVENT_CB;
 
 class JsWindowListener : public IWindowChangeListener,
                          public ISystemBarChangedListener,
@@ -105,8 +106,11 @@ class JsWindowListener : public IWindowChangeListener,
                          public IKeyboardWillHideListener,
                          public IKeyboardDidShowListener,
                          public IKeyboardDidHideListener,
-                         public IFreeWindowModeChangeListener {
+                         public IFreeWindowModeChangeListener,
+                         public IParentLifecycleEventListener {
 public:
+    // [新增] 父窗口生命周期事件通知
+    void OnParentLifecycleEvent(const std::string& event) override;
     JsWindowListener(napi_env env, std::shared_ptr<NativeReference> callback, CaseType caseType)
         : env_(env), jsCallBack_(callback), caseType_(caseType), weakRef_(wptr<JsWindowListener> (this)) {}
     ~JsWindowListener();

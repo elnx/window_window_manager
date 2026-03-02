@@ -7039,6 +7039,109 @@ WMError WindowSceneSessionImpl::UnregisterWindowAttachStateChangeListener()
     return WMError::WM_OK;
 }
 
+WMError WindowSceneSessionImpl::UnregisterParentLifecycleCallback()
+{
+    TLOGD(WmsLogTag::WMS_LIFE, "id: %{public}d unregister parent lifecycle callback", GetPersistentId());
+    parentLifecycleCallback_.reset();
+    return WMError::WM_OK;
+}
+
+WMError WindowSceneSessionImpl::RegisterParentLifecycleCallback(std::shared_ptr<NativeReference> callback)
+{
+    if (callback == nullptr) {
+        TLOGE(WmsLogTag::WMS_LIFE, "id: %{public}d, callback is null", GetPersistentId());
+        return WMError::WM_ERROR_NULLPTR;
+    }
+
+    TLOGD(WmsLogTag::WMS_LIFE, "id: %{public}d register parent lifecycle callback", GetPersistentId());
+    parentLifecycleCallback_ = callback;
+    return WMError::WM_OK;
+}
+
+WMError WindowSceneSessionImpl::RegisterParentLifecycleEventListener(const sptr<IParentLifecycleEventListener>& listener)
+{
+    if (listener == nullptr) {
+        TLOGE(WmsLogTag::WMS_LIFE, "id: %{public}d, listener is null", GetPersistentId());
+        return WMError::WM_ERROR_NULLPTR;
+    }
+
+    TLOGD(WmsLogTag::WMS_LIFE, "id: %{public}d register parent lifecycle event listener", GetPersistentId());
+    parentLifecycleEventListener_ = listener;
+    return WMError::WM_OK;
+}
+
+WMError WindowSceneSessionImpl::UnregisterParentLifecycleEventListener()
+{
+    TLOGD(WmsLogTag::WMS_LIFE, "id: %{public}d unregister parent lifecycle event listener", GetPersistentId());
+    parentLifecycleEventListener_ = nullptr;
+    return WMError::WM_OK;
+}
+
+WSError WindowSceneSessionImpl::NotifyParentLifecycleEvent(const std::string& event)
+{
+    TLOGD(WmsLogTag::WMS_LIFE, "id: %{public}d notify parent lifecycle event: %{public}s",
+        GetPersistentId(), event.c_str());
+
+    if (parentLifecycleEventListener_) {
+        parentLifecycleEventListener_->OnParentLifecycleEvent(event);
+    }
+
+    if (parentLifecycleCallback_ == nullptr) {
+        TLOGW(WmsLogTag::WMS_LIFE, "id: %{public}d, parent lifecycle callback is null", GetPersistentId());
+        return WSError::WS_OK;
+    }
+
+    // 异步执行回调，避免阻塞主线程
+    if (handler_) {
+        handler_->PostTask([weakThis = wptr(this), event]() {
+            auto window = weakThis.promote();
+            if (!window) {
+                TLOGE(WmsLogTag::WMS_LIFE, "window is null");
+                return;
+            }
+
+            if (window->parentLifecycleCallback_ == nullptr) {
+                TLOGE(WmsLogTag::WMS_LIFE, "parent lifecycle callback is null");
+                return;
+            }
+
+            // 从 NativeReference 中获取 JavaScript 回调函数
+            napi_env env = window->parentLifecycleCallback_->env_;
+            napi_handle_scope scope(env);
+
+            napi_value jsCallback = nullptr;
+            napi_get_reference_value(env, window->parentLifecycleCallback_->ref_, &jsCallback);
+
+            if (jsCallback == nullptr) {
+                TLOGE(WmsLogTag::WMS_LIFE, "failed to get js callback");
+                return;
+            }
+
+            // 创建事件字符串参数
+            napi_value jsEvent = nullptr;
+            napi_create_string_utf8(env, event.c_str(), event.length(), &jsEvent);
+
+            if (jsEvent == nullptr) {
+                TLOGE(WmsLogTag::WMS_LIFE, "failed to create event string");
+                return;
+            }
+
+            // 调用 JavaScript 回调函数
+            napi_value undefined = nullptr;
+            napi_get_undefined(env, &undefined);
+
+            napi_value result = nullptr;
+            napi_call_function(env, undefined, jsCallback, 1, &jsEvent, &result);
+
+            if (napi_is_error(env, result)) {
+                TLOGE(WmsLogTag::WMS_LIFE, "failed to call js callback");
+            }
+        }, "NotifyParentLifecycleEvent");
+    }
+
+    return WSError::WS_OK;
+}
+
 WSError WindowSceneSessionImpl::NotifyWindowAttachStateChange(bool isAttach)
 {
     TLOGI(WmsLogTag::WMS_SUB, "id: %{public}d, isAttach:%{public}u.", GetPersistentId(), isAttach);

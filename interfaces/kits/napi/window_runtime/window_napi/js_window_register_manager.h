@@ -65,6 +65,7 @@ enum class RegisterListenerType : uint32_t {
     WINDOW_HIGHLIGHT_CHANGE_CB,
     WINDOW_ROTATION_CHANGE_CB,
     FREE_WINDOW_MODE_CHANGE_CB,
+    PARENT_LIFECYCLE_EVENT_CB,
 };
 
 class JsWindowRegisterManager {
