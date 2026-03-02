@@ -52,10 +52,6 @@ const std::unordered_set<std::string> g_emptyListener = {
     "rotationChange",
     "touchOutside",
 };
-const std::string& JsExtensionWindow::GetWindowName() const
-{
-    return windowName_;
-}
 const std::unordered_set<std::string> g_unsupportListener = {
     "windowWillClose",
     "windowHighlightChange",
@@ -79,6 +75,11 @@ bool IsInvalidListener(const std::string& type)
     return g_invalidListener.find(type) != g_invalidListener.end();
 }
 } // namespace
+
+const std::string& JsExtensionWindow::GetWindowName() const
+{
+    return windowName_;
+}
 
 JsExtensionWindow::JsExtensionWindow(
     const std::shared_ptr<Rosen::ExtensionWindow> extensionWindow,

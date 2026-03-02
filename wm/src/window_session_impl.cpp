@@ -49,6 +49,7 @@
 #include "session_helper.h"
 #include "session_permission.h"
 #include "key_event.h"
+#include "surface_capture_future.h"
 #include "session/container/include/window_event_channel.h"
 #include "session_manager/include/session_manager.h"
 #include "vsync_station.h"
@@ -84,6 +85,7 @@ constexpr int32_t WINDOW_CONNECT_TIMEOUT = 1000;
 constexpr int32_t WINDOW_LIFECYCLE_TIMEOUT = 100;
 constexpr int32_t MIN_ROTATION_VALUE = 0;
 constexpr int32_t MAX_ROTATION_VALUE = 3;
+constexpr uint32_t SNAPSHOT_TIMEOUT = 2000; // MS
 
 /*
  * DFX
