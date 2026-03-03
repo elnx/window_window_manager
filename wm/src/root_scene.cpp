@@ -309,9 +309,6 @@ void RootScene::OnFlushUIParams()
 void RootScene::OnBundleUpdated(const std::string& bundleName)
 {
     WLOGFD("bundle %{public}s updated", bundleName.c_str());
-    if (uiContent_) {
-        uiContent_->UpdateResource();
-    }
 }
 
 void RootScene::SetOnConfigurationUpdatedCallback(
