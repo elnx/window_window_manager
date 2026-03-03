@@ -1649,23 +1649,26 @@ HWTEST_F(WindowSessionImplTest3, NeedShowDecorInOtherDisplay, Function | SmallTe
     sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
     window->property_->SetPersistentId(PERSISTENT_ID_ONE);
     ASSERT_NE(window, nullptr);
-    window->UpdateDisplayId(0);
+    window->property_->SetDisplayId(0);
     auto display = SingletonContainer::Get<DisplayManager>().GetDisplayById(window->property_->GetDisplayId());
     ASSERT_NE(display, nullptr);
     sptr<DisplayInfo> displayInfo = display->GetDisplayInfo();
     ASSERT_NE(displayInfo, nullptr);
 
     displayInfo->name_ = "HiCar";
+    display->UpdateDisplayInfo(displayInfo);
     bool decorVisible = true;
     decorVisible = window->NeedShowDecorInOtherDisplay(decorVisible);
     EXPECT_FALSE(decorVisible);
  
     displayInfo->name_ = "SuperLauncher";
+    display->UpdateDisplayInfo(displayInfo);
     decorVisible = true;
     decorVisible = window->NeedShowDecorInOtherDisplay(decorVisible);
     EXPECT_FALSE(decorVisible);
  
     displayInfo->name_ = "PadWithCar";
+    display->UpdateDisplayInfo(displayInfo);
     decorVisible = true;
     decorVisible = window->NeedShowDecorInOtherDisplay(decorVisible);
     EXPECT_FALSE(decorVisible);
