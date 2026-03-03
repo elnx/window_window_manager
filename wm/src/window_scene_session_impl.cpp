@@ -8358,7 +8358,7 @@ bool WindowSceneSessionImpl::IsHitHotAreas(std::shared_ptr<MMI::PointerEvent>& p
         displayY > posY + (height - cornerArea) * scaleY &&
         displayY < posY + height * scaleY;
  
-    bool isHitHotAreas = isHitTopHotArea || isHitLeftHotArea || isHitRightHotArea || isHitBottomHotArea || 
+    bool isHitHotAreas = isHitTopHotArea || isHitLeftHotArea || isHitRightHotArea || isHitBottomHotArea ||
       isHitLeftBottomHotArea || isHitRightBottomHotArea;
     if (isValidPointItem && isHitHotAreas) {
         TLOGI(WmsLogTag::WMS_DECOR, "hitHotAreas success");
