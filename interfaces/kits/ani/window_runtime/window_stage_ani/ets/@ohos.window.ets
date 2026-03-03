@@ -5259,17 +5259,8 @@ export interface Window {
     setWindowSystemBarProperties(systemBarProperties: SystemBarProperties, callback: AsyncCallback<void>): void;
     setSpecificSystemBarEnabled(name: String, enable: boolean, enableAnimation?: boolean): Promise<void>;
     setDragKeyFramePolicy(keyFramePolicy: KeyFramePolicy): Promise<KeyFramePolicy>;
-    /**
-     * @atomicservice
-     */
     snapshot(): Promise<image.PixelMap>;
-    /**
-     * @atomicservice
-     */
     snapshot(callback: AsyncCallback<image.PixelMap | undefined>): void;
-    /**
-     * @atomicservice
-     */
     snapshotSync(): image.PixelMap;
     hideNonSystemFloatingWindows(shouldHide: boolean): Promise<void>;
     hideNonSystemFloatingWindows(shouldHide: boolean, callback: AsyncCallback<void>): void;
@@ -5319,9 +5310,6 @@ export interface Window {
     getWindowColorSpace(): ColorSpace;
     setWakeUpScreen(wakeUp: boolean): void;
     setSnapshotSkip(isSkip: boolean): void;
-    /**
-     * @atomicservice
-     */
     snapshotIgnorePrivacy(): Promise<image.PixelMap>;
     getStatusBarProperty(): StatusBarProperty;
     setStatusBarColor(color: ColorMetrics): Promise<void>;
