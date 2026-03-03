@@ -1038,38 +1038,6 @@ napi_value JsWindowManager::OnUnregisterWindowManagerCallback(napi_env env, napi
     return NapiGetUndefined(env);
 }
 
-
-TopWindowInfo DoGetTopWindow(AppExecFwk::Ability* ability, bool isOldApi, bool newApi, void* contextPtr)
-{
-    TopWindowInfo info;
-    int32_t errorCode = newApi ? static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY) :
-        static_cast<int32_t>(WMError::WM_ERROR_NULLPTR);
-    if (isOldApi) {
-        if (ability == nullptr || ability->GetWindow() == nullptr) {
-            info.errorCode = errorCode;
-            info.errMsg = "[window][getLastWindow]msg: FA mode can not get ability window";
-            return info;
-        }
-        info.window = Window::GetTopWindowWithId(ability->GetWindow()->GetWindowId());
-        return info;
-    }
-    auto contextTmp = static_cast<std::weak_ptr<AbilityRuntime::Context>*>(contextPtr);
-    if (contextPtr == nullptr || contextTmp == nullptr) {
-        info.errorCode = errorCode;
-        info.errMsg = "[window][getLastWindow]msg: Stage mode without context";
-        return info;
-    }
-    auto context = AbilityRuntime::Context::ConvertTo<AbilityRuntime::Context>(contextTmp->lock());
-    if (context == nullptr) {
-        info.errorCode = errorCode;
-        info.errMsg = "[window][getLastWindow]msg: Stage mode without context";
-        return info;
-    }
-    info.window = Window::GetTopWindowWithContext(context);
-    return info;
-}
-
-
 static napi_value GetTopWindowTask(napi_value nativeContext, napi_env env, napi_value callback, bool newApi)
 {
     struct TopWindowInfoList {
