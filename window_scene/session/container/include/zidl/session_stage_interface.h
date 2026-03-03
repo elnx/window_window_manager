@@ -369,6 +369,19 @@ public:
     {
         return WSError::WS_OK;
     }
+
+    /**
+     * @brief Notify parent lifecycle event to subwindow.
+     *
+     * Notify subwindow about parent window lifecycle changes (foreground, background, destroy).
+     *
+     * @param event Indicates the lifecycle event name (foreground/background/destroy).
+     * @return Returns WSError::WS_OK if called success, otherwise failed.
+     */
+    virtual WSError NotifyParentLifecycleEvent(const std::string& event)
+    {
+        return WSError::WS_OK;
+    }
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_WINDOW_SCENE_SESSION_STAGE_INTERFACE_H

@@ -642,6 +642,11 @@ private:
     void RecordLifeCycleExceptionEvent(LifeCycleEvent event, WMError erCode) const;
     WindowLifeCycleInfo GetWindowLifecycleInfo() const;
 
+    /*
+     * Parent Window Lifecycle
+     */
+    void NotifyParentLifecycleEvent(LifeCycleEventType eventType);
+
     /**
      * Window Transition Animation For PC
      */

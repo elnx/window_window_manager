@@ -2069,6 +2069,98 @@ napi_value JsWindowManager::OnSetSpecificSystemWindowZIndex(napi_env env, napi_c
     return result;
 }
 
+napi_value JsWindowManager::CreateSubWindowAndBindTarget(napi_env env, napi_callback_info info)
+{
+    TLOGD(WmsLogTag::WMS_LIFE, "[NAPI]");
+    JsWindowManager* me = CheckParamsAndGetThis<JsWindowManager>(env, info);
+    return (me != nullptr) ? me->OnCreateSubWindowAndBindTarget(env, info) : nullptr;
+}
+
+napi_value JsWindowManager::OnCreateSubWindowAndBindTarget(napi_env env, napi_callback_info info)
+{
+    // 解析参数
+    std::string windowName;
+    int32_t targetWindowId = INVALID_WINDOW_ID;
+    napi_value jsCallback = nullptr;
+
+    size_t argc = ARGC_THREE;
+    napi_value argv[ARGC_THREE] = {nullptr};
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+
+    // 验证参数数量
+    if (argc < ARGC_THREE) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Argc is invalid: %{public}zu", argc);
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+    }
+    // 解析窗口名称
+    if (!ConvertFromJsValue(env, argv[INDEX_ZERO], windowName)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Failed to convert parameter to windowName");
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+    }
+    // 解析目标窗口ID
+    if (!ConvertFromJsValue(env, argv[INDEX_ONE], targetWindowId)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Failed to convert parameter to targetWindowId");
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+    }
+    // 解析事件监听器
+    napi_value value = argv[INDEX_TWO];
+    if (value == nullptr || !NapiIsCallable(env, value)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Failed to parse window event listener.");
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+    }
+
+    // 异步执行创建逻辑
+    napi_value result = nullptr;
+    std::shared_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, nullptr, &result);
+    auto asyncTask = [windowName, targetWindowId, value, env, task = napiAsyncTask, where = __func__] {
+        // 1. 创建跨进程子窗口
+        sptr<WindowOption> windowOption = new(std::nothrow) WindowOption();
+        if (windowOption == nullptr) {
+            TLOGE(WmsLogTag::WMS_LIFE, "%{public}s new window option failed", where);
+            task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY,
+                "[window][createSubWindowAndBindTarget]msg: New window option failed"));
+            return;
+        }
+        windowOption->SetWindowName(windowName);
+        windowOption->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+        windowOption->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+        windowOption->SetParentId(targetWindowId);
+        windowOption->SetWindowTag(WindowTag::SUB_WINDOW);
+        windowOption->SetIsCrossProcessWindow(true); // 新增属性，标记为跨进程窗口
+
+        WMError wmError = WMError::WM_OK;
+        sptr<Window> subWindow = Window::Create(windowName, windowOption, nullptr, wmError);
+        if (subWindow == nullptr || wmError != WMError::WM_OK) {
+            TLOGE(WmsLogTag::WMS_LIFE, "%{public}s create window failed", where);
+            task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY,
+                "[window][createSubWindowAndBindTarget]msg: Failed to create cross-process sub window."));
+            return;
+        }
+
+        // 2. 绑定父窗口事件 (使用js_window_register_manager的RegisterListener)
+        WmErrorCode registerResult = registerManager_->RegisterListener(
+            subWindow, "parentLifecycleEvent", CaseType::CASE_WINDOW_MANAGER, env, value);
+
+        if (registerResult != WmErrorCode::WM_OK) {
+            TLOGE(WmsLogTag::WMS_LIFE, "%{public}s register listener failed", where);
+            task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
+                "[window][createSubWindowAndBindTarget]msg: Failed to bind target window event."));
+            return;
+        }
+
+        // 3. 创建并返回JsWindow对象
+        task->Resolve(env, CreateJsWindowObject(env, subWindow));
+        TLOGNI(WmsLogTag::WMS_LIFE, "%{public}s window created, name=%{public}s, id=%{public}u",
+            where, windowName.c_str(), subWindow->GetWindowId());
+    };
+    if (napi_send_event(env, asyncTask, napi_eprio_vip, "OnCreateSubWindowAndBindTarget") != napi_status::napi_ok) {
+        TLOGE(WmsLogTag::WMS_LIFE, "napi send event failed, window state is abnormal");
+        napiAsyncTask->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
+            "[window][createSubWindowAndBindTarget]msg: Send event failed."));
+    }
+    return result;
+}
+
 napi_value JsWindowManagerInit(napi_env env, napi_value exportObj)
 {
     WLOGFD("JsWindowManagerInit");
@@ -2112,6 +2204,7 @@ napi_value JsWindowManagerInit(napi_env env, napi_value exportObj)
     const char *moduleName = "JsWindowManager";
     BindNativeFunction(env, exportObj, "create", moduleName, JsWindowManager::Create);
     BindNativeFunction(env, exportObj, "createWindow", moduleName, JsWindowManager::CreateWindow);
+    BindNativeFunction(env, exportObj, "createSubWindowAndBindTarget", moduleName, JsWindowManager::CreateSubWindowAndBindTarget);
     BindNativeFunction(env, exportObj, "find", moduleName, JsWindowManager::FindWindow);
     BindNativeFunction(env, exportObj, "findWindow", moduleName, JsWindowManager::FindWindowSync);
     BindNativeFunction(env, exportObj, "on", moduleName, JsWindowManager::RegisterWindowManagerCallback);

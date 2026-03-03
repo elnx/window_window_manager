@@ -230,6 +230,11 @@ WindowSceneSessionImpl::WindowSceneSessionImpl(const sptr<WindowOption>& option,
     const std::shared_ptr<RSUIContext>& rsUIContext) : WindowSessionImpl(option, rsUIContext)
 {
     WLOGFI("[WMSCom] Constructor %{public}s", GetWindowName().c_str());
+
+    // 初始化跨进程窗口属性
+    if (option && option->IsCrossProcessWindow()) {
+        property_->SetIsCrossProcessWindow(true);
+    }
 }
 
 WindowSceneSessionImpl::~WindowSceneSessionImpl()
@@ -249,29 +254,71 @@ bool WindowSceneSessionImpl::IsValidSystemWindowType(const WindowType& type)
 
 sptr<WindowSessionImpl> WindowSceneSessionImpl::FindParentSessionByParentId(uint32_t parentId)
 {
-    std::shared_lock<std::shared_mutex> lock(windowSessionMutex_);
-    for (const auto& [_, pair] : windowSessionMap_) {
-        auto& window = pair.second;
-        if (window && window->GetWindowId() == parentId) {
-            if (WindowHelper::IsMainWindow(window->GetType()) || WindowHelper::IsSystemWindow(window->GetType())) {
-                TLOGD(WmsLogTag::WMS_SUB, "Find parent window [%{public}s, %{public}u, %{public}d]",
-                    window->GetProperty()->GetWindowName().c_str(), parentId,
-                    window->GetProperty()->GetPersistentId());
-                return window;
-            } else if (WindowHelper::IsSubWindow(window->GetType()) &&
-                       (IsSessionMainWindow(window->GetParentId()) ||
-                        window->GetProperty()->GetIsUIExtFirstSubWindow() ||
-                        window->GetProperty()->GetSubWindowLevel() < MAX_SUB_WINDOW_LEVEL)) {
-                // subwindow's grandparent is mainwindow or subwindow's parent is an extension subwindow
-                TLOGD(WmsLogTag::WMS_SUB, "Find parent window [%{public}s, %{public}u, %{public}d]",
-                    window->GetProperty()->GetWindowName().c_str(), parentId,
-                    window->GetProperty()->GetPersistentId());
-                return window;
+    // 1. 先在本地进程查找（保持现有逻辑）
+    {
+        std::shared_lock<std::shared_mutex> lock(windowSessionMutex_);
+        for (const auto& [_, pair] : windowSessionMap_) {
+            auto& window = pair.second;
+            if (window && window->GetWindowId() == parentId) {
+                if (WindowHelper::IsMainWindow(window->GetType()) || WindowHelper::IsSystemWindow(window->GetType())) {
+                    TLOGD(WmsLogTag::WMS_SUB, "Find parent window [%{public}s, %{public}u, %{public}d]",
+                        window->GetProperty()->GetWindowName().c_str(), parentId,
+                        window->GetProperty()->GetPersistentId());
+                    return window;
+                } else if (WindowHelper::IsSubWindow(window->GetType()) &&
+                           (IsSessionMainWindow(window->GetParentId()) ||
+                            window->GetProperty()->GetIsUIExtFirstSubWindow() ||
+                            window->GetProperty()->GetSubWindowLevel() < MAX_SUB_WINDOW_LEVEL)) {
+                    // subwindow's grandparent is mainwindow or subwindow's parent is an extension subwindow
+                    TLOGD(WmsLogTag::WMS_SUB, "Find parent window [%{public}s, %{public}u, %{public}d]",
+                        window->GetProperty()->GetWindowName().c_str(), parentId,
+                        window->GetProperty()->GetPersistentId());
+                    return window;
+                }
             }
         }
     }
+
+    // 2. 检查是否需要跨进程查找（通过isCrossProcessWindow属性）
+    if (property_->GetIsCrossProcessWindow()) {
+        WindowInfoOption infoOption;
+        infoOption.windowId = parentId;
+        infoOption.windowInfoTypeOption = WindowInfoTypeOption::WINDOW_META_INFO;
+        std::vector<sptr<WindowInfo>> infos;
+        WMError wmError = SingletonContainer::Get<WindowAdapter>().ListWindowInfo(infoOption, infos);
+
+        if (wmError == WMError::WM_OK && !infos.empty()) {
+            const auto& windowInfo = infos[0];
+
+            if (static_cast<WindowType>(windowInfo->windowLayoutInfo.windowType) == WindowType::WINDOW_TYPE_MAIN_WINDOW ||
+                WindowHelper::IsSystemWindow(static_cast<WindowType>(windowInfo->windowLayoutInfo.windowType))) {
+
+                return CreateRemoteParentSessionProxy(windowInfo);
+            }
+        }
+    }
+
     TLOGD(WmsLogTag::WMS_SUB, "Can not find parent window, id: %{public}d", parentId);
     return nullptr;
+}
+
+sptr<WindowSessionImpl> WindowSceneSessionImpl::CreateRemoteParentSessionProxy(const sptr<WindowInfo>& windowInfo)
+{
+    sptr<WindowOption> remoteOption = new WindowOption();
+    remoteOption->SetWindowName(windowInfo->windowMetaInfo.abilityName);
+    remoteOption->SetWindowType(static_cast<WindowType>(windowInfo->windowLayoutInfo.windowType));
+    remoteOption->SetWindowMode(static_cast<WindowMode>(windowInfo->windowLayoutInfo.windowMode));
+    remoteOption->SetIsCrossProcessWindow(true);
+
+    auto remoteSession = new WindowSceneSessionImpl(remoteOption);
+    remoteSession->property_->SetPersistentId(windowInfo->windowMetaInfo.persistentId);
+    remoteSession->property_->SetWindowId(windowInfo->windowMetaInfo.windowId);
+    remoteSession->property_->SetIsRemoteWindow(true);
+
+    TLOGI(WmsLogTag::WMS_SUB, "Created remote parent session proxy: %{public}u (%{public}s)",
+        windowInfo->windowMetaInfo.persistentId, windowInfo->windowMetaInfo.bundleName.c_str());
+
+    return remoteSession;
 }
 
 sptr<WindowSessionImpl> WindowSceneSessionImpl::FindParentMainSession(uint32_t parentId, const SessionMap& sessionMap)
@@ -8480,5 +8527,46 @@ bool WindowSceneSessionImpl::IsInFreeWindowMode() const
 {
     return IsPcOrPadFreeMultiWindowMode();
 }
+
+void WindowSceneSessionImpl::NotifyParentLifecycleEvent(LifeCycleEventType eventType)
+{
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    for (auto& listener : parentLifecycleListeners_) {
+        if (listener == nullptr) {
+            continue;
+        }
+
+        switch (eventType) {
+            case LifeCycleEventType::FOREGROUND:
+                listener->OnParentForeground();
+                break;
+            case LifeCycleEventType::ACTIVE:
+                listener->OnParentActive();
+                break;
+            case LifeCycleEventType::INACTIVE:
+                listener->OnParentInactive();
+                break;
+            case LifeCycleEventType::BACKGROUND:
+                listener->OnParentBackground();
+                break;
+            case LifeCycleEventType::RESUMED:
+                listener->OnParentResumed();
+                break;
+            case LifeCycleEventType::PAUSED:
+                listener->OnParentPaused();
+                break;
+            case LifeCycleEventType::DESTROYED:
+                listener->OnParentDestroyed();
+                break;
+            default:
+                TLOGE(WmsLogTag::WMS_LIFE, "Unknown event type: %{public}u", static_cast<uint32_t>(eventType));
+                break;
+        }
+    }
+
+    TLOGI(WmsLogTag::WMS_LIFE, "Parent lifecycle event notified, windowId: %{public}d, eventType: %{public}u",
+        GetWindowId(), static_cast<uint32_t>(eventType));
+}
+
 } // namespace Rosen
 } // namespace OHOS
