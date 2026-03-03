@@ -2127,7 +2127,7 @@ ani_object AniWindow::OnGetWindowAvoidAreaIgnoringVisibility(ani_env* env, ani_i
         TLOGE(WmsLogTag::WMS_IMMS, "[ANI] get failed, ret: %{public}d", ret);
         return AniWindowUtils::AniThrowError(env, ret);
     }
-    return AniWindowUtils::CreateAniAvoidArea(env, avoidArea, static_cast<AvoidAreaType>(type));
+    return AniWindowUtils::CreateAniAvoidArea(env, avoidArea, static_cast<AvoidAreaType>(type), true);
 }
 
 void DropWindowObjectByAni(ani_ref aniObj)
