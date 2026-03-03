@@ -375,6 +375,36 @@ WMError WindowImpl::NapiSetUIContent(const std::string& contentInfo, napi_env en
     return WMError::WM_OK;
 }
 
+WMError WindowImpl::AniSetUIContent(const std::string& contentInfo, ani_env* env, ani_object storage,
+    BackupAndRestoreType type, sptr<IRemoteObject> token, AppExecFwk::Ability* ability)
+{
+    if (uiContent_) {
+        uiContent_->Destroy();
+    }
+    std::unique_ptr<Ace::UIContent> uiContent;
+    uiContent = Ace::UIContent::CreateWithAniEnvAndInitialize(this, context_.get(), env, contentInfo, (ani_object)storage);
+    if (uiContent == nullptr) {
+        WLOGFE("fail to ANISetUIContent");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    uiContent_ = std::move(uiContent);
+    if (uiContent_ == nullptr) {
+        WLOGFE("uiContent_ is NULL");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    NotifySetIgnoreSafeArea(isIgnoreSafeArea_);
+    UpdateViewportConfig();
+    if (contentInfoCallback_) {
+        contentInfoCallback_(contentInfo);
+    }
+    return WMError::WM_OK;
+}
+
+WMError WindowImpl::AniSetUIContentByName(const std::string& contentName, ani_env* env, ani_object storage,
+    BackupAndRestoreType type, sptr<IRemoteObject> token, AppExecFwk::Ability* ability)
+{
+    return AniSetUIContent(contentName, env, storage, type, token, ability);
+}
 
 Ace::UIContent* WindowImpl::GetUIContent() const
 {

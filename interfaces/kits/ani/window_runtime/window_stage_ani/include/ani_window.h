@@ -19,7 +19,11 @@
 #include <functional>
 
 #include "ani.h"
+#if defined(LINUX_PREVIEW)
+#include "mock/ani_window_register_manager.h"
+#else
 #include "ani_window_register_manager.h"
+#endif
 #include "window.h"
 #include "wm_animation_common.h"
 

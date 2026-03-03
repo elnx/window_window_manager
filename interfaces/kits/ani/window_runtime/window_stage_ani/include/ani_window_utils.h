@@ -17,6 +17,7 @@
 #define OHOS_ANI_WINDOW_UTILS_H
 
 #include <map>
+#include <optional>
 
 #include "ani.h"
 #include "js_window.h"

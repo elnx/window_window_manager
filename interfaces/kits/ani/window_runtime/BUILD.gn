@@ -155,6 +155,10 @@ ohos_shared_library("windowstageani_module") {
     "runtime_core:ani_helpers",
   ]
 
+  if (is_linux) {
+    cflags_cc += [ "-DLINUX_PREVIEW" ]
+  }
+
   innerapi_tags = [ "platformsdk" ]
   part_name = "window_manager"
   subsystem_name = "window"

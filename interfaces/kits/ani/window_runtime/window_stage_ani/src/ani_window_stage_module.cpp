@@ -19,12 +19,19 @@
 
 #include "ani.h"
 #include "ani_window.h"
+#ifndef LINUX_PREVIEW
 #include "ani_window_manager.h"
 #include "ani_window_utils.h"
 #include "ani_transition_controller.h"
+#else
+#include "mock/window_manager_ani/ani_window_manager.h"
+#include "mock/ani_window_utils.h"
+#endif
 #include "permission.h"
 #include "pixel_map.h"
+#ifndef LINUX_PREVIEW
 #include "pixel_map_taihe_ani.h"
+#endif
 #include "window_manager_hilog.h"
 #include "window_scene.h"
 #include "interop_js/arkts_esvalue.h"
@@ -82,10 +89,12 @@ std::array g_methods = {
         reinterpret_cast<void *>(AniWindowStage::ReleaseUIContent)},
     ani_native_function {"disableWindowDecorSync", nullptr,
         reinterpret_cast<void *>(AniWindowStage::DisableWindowDecor)},
+#ifndef LINUX_PREVIEW
     ani_native_function {"setWindowRectAutoSave", "lzz:",
         reinterpret_cast<void *>(AniWindowStage::SetWindowRectAutoSave)},
     ani_native_function {"isWindowRectAutoSave", "l:z",
         reinterpret_cast<void *>(AniWindowStage::IsWindowRectAutoSave)},
+#endif
     ani_native_function {"setShowOnLockScreenSync",
         nullptr, reinterpret_cast<void *>(AniWindowStage::SetShowOnLockScreen)},
     ani_native_function {"setWindowModal", "lz:",
@@ -126,6 +135,7 @@ std::array g_functions = {
     ani_native_function {"getLastWindowSync", nullptr, reinterpret_cast<void *>(AniWindowManager::GetLastWindow)},
     ani_native_function {"shiftAppWindowFocusSync", "lii:",
         reinterpret_cast<void *>(AniWindowManager::ShiftAppWindowFocus)},
+#ifndef LINUX_PREVIEW
     ani_native_function {"getAllMainWindowInfo", "l:C{std.core.Array}",
         reinterpret_cast<void *>(AniWindowManager::GetAllMainWindowInfo)},
     ani_native_function {"getMainWindowSnapshot",
@@ -134,13 +144,16 @@ std::array g_functions = {
     ani_native_function {"createWindowSync",
         "lC{@ohos.window.window.Configuration}:C{@ohos.window.window.Window}",
         reinterpret_cast<void *>(AniWindowManager::CreateWindow)},
+#endif
     ani_native_function {"findWindowSync",
         "lC{std.core.String}:C{@ohos.window.window.Window}",
         reinterpret_cast<void *>(AniWindowManager::FindWindow)},
     ani_native_function {"minimizeAllSync", "ll:", reinterpret_cast<void *>(AniWindowManager::MinimizeAll)},
+#ifndef LINUX_PREVIEW
     ani_native_function {"minimizeAllWithExclusionSync", "lli:",
         reinterpret_cast<void *>(AniWindowManager::MinimizeAllWithExclusion)},
     ani_native_function {"destroyAniExtConfig", nullptr, reinterpret_cast<void *>(AniExtensionWindowConfig::Finalizer)},
+#endif
 };
 
 ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
@@ -164,6 +177,7 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
             return ANI_NOT_FOUND;
         }
     }
+#ifndef LINUX_PREVIEW
     for (auto method : s_methods) {
         if ((ret = env->Class_BindStaticNativeMethods(cls, &method, 1u)) != ANI_OK) {
             TLOGE(WmsLogTag::DEFAULT, "[ANI] bind window static method fail %{public}u, %{public}s, %{public}s",
@@ -171,6 +185,7 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
             return ANI_NOT_FOUND;
         }
     }
+#endif
     *result = ANI_VERSION_1;
 
     // just for test
@@ -186,10 +201,16 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
             return ANI_NOT_FOUND;
         }
     }
+#ifndef LINUX_PREVIEW
     AniWindowManager::AniWindowManagerInit(env, ns);
     OHOS::Rosen::ANI_Transition_Controller_Constructor(vm, result);
+#else
+    AniWindowManager::AniWindowManagerInit(env);
+#endif
     OHOS::Rosen::ANI_Window_Constructor(vm, result);
+#ifndef LINUX_PREVIEW
     ExtensionWindowConfig_ANI_Constructor(vm, result);
+#endif
     return ANI_OK;
 }
 }

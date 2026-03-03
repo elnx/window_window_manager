@@ -48,6 +48,7 @@ if (!ispreview) {
       "${graphic_base_path}/graphic_2d/rosen/modules/platform/ipc_core",
       "${graphic_base_path}/graphic_2d/rosen/modules/platform/image_native",
       "${window_base_path}/interfaces/innerkits/wm",
+      "//arkcompiler/runtime_core/static_core/plugins/ets/runtime/libani_helpers/",
     ]
   }
 
@@ -72,10 +73,12 @@ if (!ispreview) {
     ]
 
     include_dirs = [
+      ".",
       "include",
       "${arkui_path}/ace_engine/adapter/preview/external/multimodalinput",
       "${arkui_path}/ace_engine/",
       "mock",
+      "../interfaces/kits/ani/window_runtime/window_stage_ani/include",
       "../utils/include",
       "${ide_previewer_external_path}",
       "${window_base_path}/interfaces/kits/napi/window_animation",
@@ -102,8 +105,10 @@ if (!ispreview) {
     visibility = [ ":*" ]
 
     include_dirs = [
+      ".",
       "../interfaces/kits/napi/window_runtime/window_napi",
       "../interfaces/kits/napi/window_runtime/window_stage_napi",
+      "../interfaces/kits/ani/window_runtime/window_stage_ani/include",
     ]
   }
 
@@ -158,6 +163,24 @@ if (!ispreview) {
     cflags_cc = [ "-DWINDOW_PREVIEW" ]
     cflags = [ "-std=c++11" ]
 
+    if (is_linux) {
+        external_deps += [
+            "runtime_core:ani",
+        ]
+        sources += [
+         "../interfaces/kits/ani/window_runtime/window_stage_ani/src/ani_err_utils.cpp",
+         "../interfaces/kits/ani/window_runtime/window_stage_ani/src/ani_window.cpp",
+         "../interfaces/kits/ani/window_runtime/window_stage_ani/src/ani_window_stage.cpp",
+         "../interfaces/kits/ani/window_runtime/window_stage_ani/src/ani_window_stage_module.cpp",
+         "mock/ani_window_listener.cpp",
+         "mock/ani_window_register_manager.cpp",
+         "mock/ani_window_utils.cpp",
+         "mock/pixel_map_ani.cpp",
+         "mock/window_manager_ani/ani_window_manager.cpp",
+      ]
+      cflags_cc += [ "-DLINUX_PREVIEW" ]
+    }
+
     part_name = "window_manager"
     subsystem_name = "window"
   }
@@ -188,7 +211,7 @@ if (!ispreview) {
                 "/window/window_manager/libpreviewer_window" + suffix ]
     deps = [ ":previewer_window" ]
 
-    if (current_os == "mingw" || current_os == "mac") {
+    if (current_os == "mingw" || current_os == "mac" || current_os == "linux") {
       deps += [ ":window_stage_copy_modules" ]
       shared_library_path =
           get_label_info(":previewer_window_napi", "root_out_dir")

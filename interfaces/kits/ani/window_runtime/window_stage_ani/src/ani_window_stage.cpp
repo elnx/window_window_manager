@@ -23,7 +23,9 @@
 #include "ani_window_utils.h"
 #include "permission.h"
 #include "pixel_map.h"
+#ifndef LINUX_PREVIEW
 #include "pixel_map_taihe_ani.h"
+#endif
 #include "window_manager_hilog.h"
 #include "window_scene.h"
 #include "interop_js/arkts_esvalue.h"
@@ -40,8 +42,10 @@ namespace Rosen {
 namespace {
 /* used for free, ani has no destructor right now, only free when aniObj freed */
 static std::map<ani_object, AniWindowStage*> localObjs;
+#ifndef LINUX_PREVIEW
 const uint32_t MIN_RESOURCE_ID = 0x1000000;
 const uint32_t MAX_RESOURCE_ID = 0xffffffff;
+#endif
 } // namespace
 
 AniWindowStage::AniWindowStage(const std::shared_ptr<Rosen::WindowScene>& windowScene)
@@ -55,6 +59,7 @@ AniWindowStage::~AniWindowStage()
 
 ani_object AniWindowStage::NativeTransferStatic(ani_env* aniEnv, ani_class cls, ani_object input)
 {
+#ifndef LINUX_PREVIEW
     TLOGI(WmsLogTag::WMS_LIFE, "[ANI]");
     void *unwrapResult = nullptr;
     if (!arkts_esvalue_unwrap(aniEnv, input, &unwrapResult)) {
@@ -72,10 +77,15 @@ ani_object AniWindowStage::NativeTransferStatic(ani_env* aniEnv, ani_class cls, 
     }
     std::shared_ptr<WindowScene> windowScene = jsWindowStage->GetWindowScene().lock();
     return CreateAniWindowStage(aniEnv, windowScene);
+#else
+    TLOGI(WmsLogTag::WMS_LIFE, "AniWindowStage::NativeTransferStatic Not Implemented");
+    return nullptr;
+#endif
 }
 
 ani_object AniWindowStage::NativeTransferDynamic(ani_env* aniEnv, ani_class cls, ani_long nativeObj)
 {
+#ifndef LINUX_PREVIEW
     TLOGI(WmsLogTag::WMS_LIFE, "[ANI]");
     AniWindowStage* aniWindowStage = reinterpret_cast<AniWindowStage*>(nativeObj);
     if (aniWindowStage == nullptr) {
@@ -106,6 +116,10 @@ ani_object AniWindowStage::NativeTransferDynamic(ani_env* aniEnv, ani_class cls,
         return AniWindowUtils::AniThrowError(aniEnv, WmErrorCode::WM_ERROR_INVALID_PARAM);
     }
     return result;
+#else
+    TLOGI(WmsLogTag::WMS_LIFE, "AniWindowStage::NativeTransferDynamic Not Implemented");
+    return nullptr;
+#endif
 }
 
 void AniWindowStage::LoadContent(ani_env* env, ani_object obj, ani_long nativeObj, ani_string path,
@@ -175,6 +189,7 @@ void AniWindowStage::ReleaseUIContent(ani_env* env, ani_object obj, ani_long nat
 
 void AniWindowStage::OnReleaseUIContent(ani_env* env)
 {
+#ifndef LINUX_PREVIEW
     TLOGI(WmsLogTag::WMS_LIFE, "[ANI]");
     auto windowScene = GetWindowScene().lock();
     if (windowScene == nullptr) {
@@ -195,6 +210,7 @@ void AniWindowStage::OnReleaseUIContent(ani_env* env)
     if (ret != WmErrorCode::WM_OK) {
         AniWindowUtils::AniThrowError(env, ret, "Window release uIContent failed");
     }
+#endif
 }
 
 ani_object AniWindowStage::GetSubWindow(ani_env* env, ani_object obj, ani_long nativeObj)
@@ -210,6 +226,7 @@ ani_object AniWindowStage::GetSubWindow(ani_env* env, ani_object obj, ani_long n
  
 ani_object AniWindowStage::OnGetSubWindow(ani_env* env)
 {
+#ifndef LINUX_PREVIEW
     TLOGI(WmsLogTag::WMS_LIFE, "[ANI]");
     auto windowScene = GetWindowScene().lock();
     if (windowScene == nullptr) {
@@ -224,6 +241,10 @@ ani_object AniWindowStage::OnGetSubWindow(ani_env* env)
         windows[i] = CreateAniWindowObject(env, subWindowVec[i]);
     }
     return AniWindowUtils::CreateAniWindowsArray(env, windows);
+#else
+    TLOGI(WmsLogTag::WMS_LIFE, "AniWindowStage::OnGetSubWindow Not Implemented");
+    return nullptr;
+#endif
 }
  
 ani_object AniWindowStage::CreateSubWindowWithOptions(ani_env* env, ani_object obj, ani_long nativeObj,
@@ -241,6 +262,7 @@ ani_object AniWindowStage::CreateSubWindowWithOptions(ani_env* env, ani_object o
  
 ani_object AniWindowStage::OnCreateSubWindowWithOptions(ani_env* env, ani_string name, ani_object options)
 {
+#ifndef LINUX_PREVIEW
     auto windowScene = GetWindowScene().lock();
     if (windowScene == nullptr) {
         TLOGE(WmsLogTag::WMS_SUB, "WindowScene is null");
@@ -283,6 +305,10 @@ ani_object AniWindowStage::OnCreateSubWindowWithOptions(ani_env* env, ani_string
     }
     TLOGI(WmsLogTag::WMS_SUB, "Create sub window %{public}s end", windowName.c_str());
     return static_cast<ani_object>(CreateAniWindowObject(env, window));
+#else
+    TLOGI(WmsLogTag::WMS_LIFE, "AniWindowStage::OnCreateSubWindowWithOptions Not Implemented");
+    return nullptr;
+#endif
 }
 
 ani_ref AniWindowStage::GetMainWindow(ani_env* env)
@@ -475,7 +501,7 @@ ani_boolean AniWindowStage::OnIsWindowRectAutoSave(ani_env* env)
     TLOGI(WmsLogTag::DEFAULT, "[ANI] OnIsWindowRectAutoSave end!");
     return ani_boolean(enabled);
 }
-    
+
 void AniWindowStage::SetShowOnLockScreen(ani_env* env, ani_class cls, ani_long nativeObj, ani_boolean showOnLockScreen)
 {
     TLOGI(WmsLogTag::WMS_HIERARCHY, "[ANI]");
@@ -575,6 +601,7 @@ void AniWindowStage::SetImageForRecent(ani_env* env, ani_class cls, ani_long nat
 
 void AniWindowStage::OnSetImageForRecent(ani_env* env, ani_object imageResource, ani_int value)
 {
+#ifndef LINUX_PREVIEW
     auto windowScene = GetWindowScene().lock();
     if (windowScene == nullptr) {
         TLOGE(WmsLogTag::WMS_PATTERN, "[ANI]windowScene is nullptr!");
@@ -636,6 +663,9 @@ void AniWindowStage::OnSetImageForRecent(ani_env* env, ani_object imageResource,
         AniWindowUtils::AniThrowError(env, ret);
         return;
     }
+#else
+    TLOGI(WmsLogTag::WMS_LIFE, "AniWindowStage::OnSetImageForRecent Not Implemented");
+#endif
 }
 
 void AniWindowStage::ConvertImageFit(ImageFit& dst, const Ark_ImageFit& src)
@@ -671,7 +701,7 @@ void AniWindowStage::RemoveImageForRecent(ani_env* env, ani_class cls, ani_long 
         TLOGE(WmsLogTag::WMS_PATTERN, "[ANI] aniWindowStage is nullptr");
     }
 }
- 
+
 void AniWindowStage::OnRemoveImageForRecent(ani_env* env)
 {
     auto windowScene = GetWindowScene().lock();
@@ -804,6 +834,7 @@ void AniWindowStage::OnRemoveStartingWindow(ani_env* env)
 void AniWindowStage::SetSupportedWindowModes(
     ani_env* env, ani_object obj, ani_long nativeObj, ani_object aniSupportedWindowModes)
 {
+#ifndef LINUX_PREVIEW
     AniWindowStage* aniWindowStage = reinterpret_cast<AniWindowStage*>(nativeObj);
     if (aniWindowStage == nullptr) {
         TLOGE(WmsLogTag::WMS_LAYOUT_PC, "[ANI] aniWindowStage is nullptr");
@@ -811,10 +842,14 @@ void AniWindowStage::SetSupportedWindowModes(
         return;
     }
     aniWindowStage->OnSetSupportedWindowModes(env, aniSupportedWindowModes);
+#else
+    TLOGI(WmsLogTag::WMS_LIFE, "AniWindowStage::SetSupportedWindowModes Not Implemented");
+#endif
 }
 
 void AniWindowStage::OnSetSupportedWindowModes(ani_env* env, ani_object aniSupportedWindowModes)
 {
+#ifndef LINUX_PREVIEW
     auto windowScene = windowScene_.lock();
     if (windowScene == nullptr) {
         TLOGE(WmsLogTag::WMS_LAYOUT_PC, "[ANI] windowScene is nullptr");
@@ -837,12 +872,16 @@ void AniWindowStage::OnSetSupportedWindowModes(ani_env* env, ani_object aniSuppo
         return;
     }
     TLOGD(WmsLogTag::WMS_LAYOUT_PC, "[ANI] Success, windowId: %{public}u", window->GetWindowId());
+#else
+    TLOGI(WmsLogTag::WMS_LIFE, "AniWindowStage::OnSetSupportedWindowModes Not Implemented");
+#endif
 }
 
 void AniWindowStage::SetSupportedWindowModesWithGrayOutMaximizeButton(
     ani_env* env, ani_object obj, ani_long nativeObj,
     ani_object supportedWindowModes, ani_boolean grayOutMaximizeButton)
 {
+#ifndef LINUX_PREVIEW
     AniWindowStage* aniWindowStage = reinterpret_cast<AniWindowStage*>(nativeObj);
     if (aniWindowStage == nullptr) {
         TLOGE(WmsLogTag::WMS_LAYOUT_PC, "[ANI] aniWindowStage is nullptr");
@@ -851,11 +890,15 @@ void AniWindowStage::SetSupportedWindowModesWithGrayOutMaximizeButton(
     }
     aniWindowStage->OnSetSupportedWindowModesWithGrayOutMaximizeButton(
         env, supportedWindowModes, grayOutMaximizeButton);
+#else
+    TLOGI(WmsLogTag::WMS_LIFE, "AniWindowStage::SetSupportedWindowModesWithGrayOutMaximizeButton Not Implemented");
+#endif
 }
 
 void AniWindowStage::OnSetSupportedWindowModesWithGrayOutMaximizeButton(
     ani_env* env, ani_object aniSupportedWindowModes, ani_boolean grayOutMaximizeButton)
 {
+#ifndef LINUX_PREVIEW
     auto windowScene = windowScene_.lock();
     if (windowScene == nullptr) {
         TLOGE(WmsLogTag::WMS_LAYOUT_PC, "[ANI] windowScene is nullptr");
@@ -878,6 +921,9 @@ void AniWindowStage::OnSetSupportedWindowModesWithGrayOutMaximizeButton(
         return;
     }
     TLOGD(WmsLogTag::WMS_LAYOUT_PC, "[ANI] Success, windowId: %{public}u", window->GetWindowId());
+#else
+    TLOGI(WmsLogTag::WMS_LIFE, "AniWindowStage::OnSetSupportedWindowModesWithGrayOutMaximizeButton Not Implemented");
+#endif
 }
 
 ani_ref AniWindowStage::OnCreateSubWindow(ani_env* env, ani_string name)
