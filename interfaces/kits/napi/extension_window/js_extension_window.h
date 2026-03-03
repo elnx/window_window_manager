@@ -23,6 +23,7 @@
 #include "native_engine/native_reference.h"
 #include "native_engine/native_value.h"
 #include "session_info.h"
+#include <string>
 
 namespace OHOS {
 namespace Rosen {
