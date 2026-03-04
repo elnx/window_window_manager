@@ -15615,8 +15615,14 @@ WMError SceneSessionManager::GetVisibilityWindowInfo(std::vector<sptr<WindowVisi
             windowVisibilityInfo->SetAppIndex(session->GetSessionInfo().appIndex_);
             windowVisibilityInfo->SetIsSystem(session->GetSessionInfo().isSystem_);
             windowVisibilityInfo->SetZOrder(session->GetZOrder());
-            FillVisibilityGlobalRects(session, windowVisibilityInfo);
-            FillVisibilityDisplayId(session, windowVisibilityInfo);
+            Rect globalRect;
+            session->GetGlobalScaledRect(globalRect);
+            windowVisibilityInfo->SetGlobalRect(globalRect);
+            DisplayId displayId = session->GetSessionProperty()->GetDisplayId();
+            if (session->IsPcFoldDevice() && PcFoldScreenManager::GetInstance().IsHalfFolded(displayId)) {
+                displayId = session->GetClientDisplayId();
+            }
+            windowVisibilityInfo->SetDisplayId(displayId);
             HookWindowInfo hookWindowInfo = GetAppHookWindowInfo(session->GetSessionInfo().bundleName_);
             if (hookWindowInfo.enableHookWindow && !session->IsFullScreenInForceSplit() &&
                 WindowHelper::IsMainWindow(session->GetWindowType()) &&
@@ -15631,38 +15637,18 @@ WMError SceneSessionManager::GetVisibilityWindowInfo(std::vector<sptr<WindowVisi
                     "hooked globalDisplay width:%{public}u, widthHookRatio:%{public}f.", where,
                     session->GetPersistentId(), rect.width_, globalDisplayRect.width_, hookWindowInfo.widthHookRatio);
             }
+            TLOGD(WmsLogTag::WMS_ATTRIBUTE, "%{public}s: winId=%{public}d, Zorder=%{public}d, displayId=%{public}u" PRIu64
+                ",globalDisplayRect=%{public}s, globalRect=%{public}s", 
+                where, static_cast<int32_t>(session->GetPersistentId()), session->GetZOrder(),
+                windowVisibilityInfo->GetDisplayId(),
+                windowVisibilityInfo->GetGlobalDisplayRect().ToString().c_str(),
+                windowVisibilityInfo->GetGlobalRect().ToString().c_str());
             infos.emplace_back(windowVisibilityInfo);
         }
         SortVisibilityWindowInfos(infos);
         return WMError::WM_OK;
     };
     return taskScheduler_->PostSyncTask(task, "GetVisibilityWindowInfo");
-}
-
-void SceneSessionManager::FillVisibilityGlobalRects(const sptr<SceneSession>& session,
-    sptr<WindowVisibilityInfo>& info) const
-{
-    if (session == nullptr || info == nullptr) {
-        return;
-    }
-    Rect globalDisplayRect = session->GetSessionProperty()->GetGlobalDisplayRect();
-    info->SetGlobalDisplayRect(globalDisplayRect);
-    Rect globalRect;
-    session->GetGlobalScaledRect(globalRect);
-    info->SetGlobalRect(globalRect);
-}
-
-void SceneSessionManager::FillVisibilityDisplayId(const sptr<SceneSession>& session,
-    sptr<WindowVisibilityInfo>& info) const
-{
-    if (session == nullptr || info == nullptr) {
-        return;
-    }
-    DisplayId displayId = session->GetSessionProperty()->GetDisplayId();
-    if (session->IsPcFoldDevice() && PcFoldScreenManager::GetInstance().IsHalfFolded(displayId)) {
-        displayId = session->GetClientDisplayId();
-    }
-    info->SetDisplayId(displayId);
 }
 
 void SceneSessionManager::SortVisibilityWindowInfos(std::vector<sptr<WindowVisibilityInfo>>& infos) const

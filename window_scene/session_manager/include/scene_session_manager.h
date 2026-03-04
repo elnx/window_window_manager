@@ -918,8 +918,6 @@ public:
 
     void NotifyRotationBegin(bool isStopDrag);
     void SortVisibilityWindowInfos(std::vector<sptr<WindowVisibilityInfo>>& infos) const;
-    void FillVisibilityGlobalRects(const sptr<SceneSession>& session, sptr<WindowVisibilityInfo>& info) const;
-    void FillVisibilityDisplayId(const sptr<SceneSession>& session, sptr<WindowVisibilityInfo>& info) const;
 
 protected:
     SceneSessionManager();
