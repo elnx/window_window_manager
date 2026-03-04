@@ -5669,6 +5669,29 @@ export function createSubWindowAndBindTarget(windowName: string, targetWindowId:
     });
 }
 
+export function createSubWindowAndBindTarget(windowName: string, targetWindowId: number, callback: WindowEventCallback): Promise<Window> {
+  return new Promise<Window>((resolve: (value: Window) => void, reject: (error: BusinessError) => void ) => {
+      taskpool.execute((): Window => {
+          return createSubWindowAndBindTargetSync(nativeObj, windowName, targetWindowId, callback);
+      }).then((ret: Any) => {
+          resolve(ret as Window);
+      }).catch((err: Any) => {
+          reject(err as BusinessError);
+      });
+  });
+}
+
+export function createSubWindowAndBindTarget(windowName: string, targetWindowId: number, callback: WindowEventCallback,
+    asyncCallback: AsyncCallback<Window>): void {
+    taskpool.execute((): Window => {
+        return createSubWindowAndBindTargetSync(nativeObj, windowName, targetWindowId, callback);
+    }).then((ret: Any) => {
+        asyncCallback(new BusinessError(), ret as Window);
+    }).catch((err: Any) => {
+        asyncCallback(err as BusinessError, new WindowInternal());
+    });
+}
+
 export function minimizeAll(id: long): Promise<void> {
   return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
       taskpool.execute((): void => {

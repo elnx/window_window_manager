@@ -67,10 +67,12 @@ public:
     static napi_value CreateUIEffectController(napi_env env, napi_callback_info info);
     static napi_value GetAllMainWindowInfo(napi_env env, napi_callback_info info);
     static napi_value GetMainWindowSnapshot(napi_env env, napi_callback_info info);
+    static napi_value CreateSubWindowAndBindTarget(napi_env env, napi_callback_info info);
     static napi_value SetSpecificSystemWindowZIndex(napi_env env, napi_callback_info info);
     static napi_value CreateSubWindowAndBindTarget(napi_env env, napi_callback_info info);
 
 private:
+    static napi_value OnCreateSubWindowAndBindTarget(napi_env env, napi_callback_info info);
     static napi_value OnCreate(napi_env env, napi_callback_info info);
     static napi_value OnCreateWindow(napi_env env, napi_callback_info info);
     static napi_value OnFindWindow(napi_env env, napi_callback_info info);

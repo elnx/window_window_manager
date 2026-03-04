@@ -230,6 +230,11 @@ WindowSceneSessionImpl::WindowSceneSessionImpl(const sptr<WindowOption>& option,
     const std::shared_ptr<RSUIContext>& rsUIContext) : WindowSessionImpl(option, rsUIContext)
 {
     WLOGFI("[WMSCom] Constructor %{public}s", GetWindowName().c_str());
+
+    // 初始化跨进程窗口属性
+    if (option && option->IsCrossProcessWindow()) {
+        property_->SetIsCrossProcessWindow(true);
+    }
 }
 
 WindowSceneSessionImpl::~WindowSceneSessionImpl()
@@ -292,6 +297,25 @@ sptr<WindowSessionImpl> WindowSceneSessionImpl::FindParentSessionByParentId(uint
     }
     TLOGD(WmsLogTag::WMS_SUB, "Can not find parent window, id: %{public}d", parentId);
     return nullptr;
+}
+
+sptr<WindowSessionImpl> WindowSceneSessionImpl::CreateRemoteParentSessionProxy(const sptr<WindowInfo>& windowInfo)
+{
+    sptr<WindowOption> remoteOption = new WindowOption();
+    remoteOption->SetWindowName(windowInfo->windowMetaInfo.abilityName);
+    remoteOption->SetWindowType(static_cast<WindowType>(windowInfo->windowLayoutInfo.windowType));
+    remoteOption->SetWindowMode(static_cast<WindowMode>(windowInfo->windowLayoutInfo.windowMode));
+    remoteOption->SetIsCrossProcessWindow(true);
+
+    auto remoteSession = new WindowSceneSessionImpl(remoteOption);
+    remoteSession->property_->SetPersistentId(windowInfo->windowMetaInfo.persistentId);
+    remoteSession->property_->SetWindowId(windowInfo->windowMetaInfo.windowId);
+    remoteSession->property_->SetIsRemoteWindow(true);
+
+    TLOGI(WmsLogTag::WMS_SUB, "Created remote parent session proxy: %{public}u (%{public}s)",
+        windowInfo->windowMetaInfo.persistentId, windowInfo->windowMetaInfo.bundleName.c_str());
+
+    return remoteSession;
 }
 
 sptr<WindowSessionImpl> WindowSceneSessionImpl::FindParentMainSession(uint32_t parentId, const SessionMap& sessionMap)
