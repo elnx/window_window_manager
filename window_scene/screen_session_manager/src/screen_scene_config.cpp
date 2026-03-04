@@ -77,6 +77,9 @@ enum XmlNodeElement {
     POSTURE_SIZE,
     HALL_SIZE,
     WAIT_COORDINATION_READY_MAX_TIME,
+    ENABLE_ROG,
+    ROG_RESOLUTION,
+    ROG_DPI,
 };
 }
 
@@ -95,8 +98,12 @@ bool ScreenSceneConfig::isSupportCapture_ = false;
 bool ScreenSceneConfig::isScreenCompressionEnableInLandscape_ = false;
 bool ScreenSceneConfig::isSupportOffScreenRendering_ = false;
 bool ScreenSceneConfig::isConcurrentUser_ = false;
+bool ScreenSceneConfig::enableRog_ = false;
+bool ScreenSceneConfig::isSupportRog_ = system::GetIntParameter<int32_t>("persist.window.screen.isSupportRog", 0) != 0;
 uint32_t ScreenSceneConfig::curvedAreaInLandscape_ = 0;
 uint32_t ScreenSceneConfig::offScreenPPIThreshold_ = 0;
+int32_t ScreenSceneConfig::rogDpi_ = 320;
+RogResolution ScreenSceneConfig::rogResolution_ = {0, 0};
 std::map<int32_t, std::string> ScreenSceneConfig::xmlNodeMap_ = {
     {DPI, "dpi"},
     {SUB_DPI, "subDpi"},
@@ -135,6 +142,9 @@ std::map<int32_t, std::string> ScreenSceneConfig::xmlNodeMap_ = {
     {POSTURE_SIZE, "postureSize"},
     {HALL_SIZE, "hallSize"},
     {WAIT_COORDINATION_READY_MAX_TIME, "waitCoordinationReadyMaxTime"},
+    {ENABLE_ROG, "enableRog"},
+    {ROG_RESOLUTION, "rogResolution"},
+    {ROG_DPI, "rogDpi"},
 };
 
 std::vector<std::string> ScreenSceneConfig::Split(std::string str, std::string pattern)
@@ -226,7 +236,8 @@ void ScreenSceneConfig::ParseNodeConfig(const xmlNodePtr& currNode)
         (xmlNodeMap_[IS_CONCURRENT_USER] == nodeName) ||
         (xmlNodeMap_[SUPPORT_ROTATE_WITH_SCREEN] == nodeName)||
         (xmlNodeMap_[IS_SUPPORT_OFFSCREEN_RENDERING] == nodeName) ||
-        (xmlNodeMap_[SUPPORT_DURING_CALL] == nodeName);
+        (xmlNodeMap_[SUPPORT_DURING_CALL] == nodeName) ||
+        (xmlNodeMap_[ENABLE_ROG] == nodeName) ||;
     bool numberConfigCheck = (xmlNodeMap_[DPI] == nodeName) ||
         (xmlNodeMap_[SUB_DPI] == nodeName) ||
         (xmlNodeMap_[CURVED_SCREEN_BOUNDARY] == nodeName) ||
@@ -242,7 +253,8 @@ void ScreenSceneConfig::ParseNodeConfig(const xmlNodePtr& currNode)
         (xmlNodeMap_[LARGER_BOUNDARY_FOR_THRESHOLD] == nodeName) ||
         (xmlNodeMap_[POSTURE_SIZE] == nodeName) ||
         (xmlNodeMap_[HALL_SIZE] == nodeName) ||
-        (xmlNodeMap_[WAIT_COORDINATION_READY_MAX_TIME] == nodeName);
+        (xmlNodeMap_[WAIT_COORDINATION_READY_MAX_TIME] == nodeName) ||
+        (xmlNodeMap_[ROG_DPI] == nodeName) ||;
     bool stringConfigCheck = (xmlNodeMap_[DEFAULT_DISPLAY_CUTOUT_PATH] == nodeName) ||
         (xmlNodeMap_[SUB_DISPLAY_CUTOUT_PATH] == nodeName) ||
         (xmlNodeMap_[ROTATION_POLICY] == nodeName) ||
@@ -264,6 +276,8 @@ void ScreenSceneConfig::ParseNodeConfig(const xmlNodePtr& currNode)
         ReadPhysicalDisplayConfigInfo(currNode);
     } else if (xmlNodeMap_[SCROLLABLE_PARAM] == nodeName) {
         ReadScrollableParam(currNode);
+    } else if (xmlNodeMap_[ROG_RESOLUTION] == nodeName) {
+        ReadRogResolutionConfigInfo(currNode);
     } else {
         TLOGI(WmsLogTag::DMS, "xml config node name is not match, nodeName:%{public}s", nodeName.c_str());
     }
@@ -509,6 +523,44 @@ std::map<FoldDisplayMode, ScrollableParam> ScreenSceneConfig::GetAllScrollablePa
 }
 // LCOV_EXCL_STOP
 
+void ScreenSceneConfig::ReadRogResolutionConfigInfo(const xmlNodePtr& currNode)
+{
+    xmlChar* context = xmlNodeGetContent(currNode);
+    if (context == nullptr) {
+        TLOGE(WmsLogTag::DMS, "read xml node error: nodeName:(%{public}s)", currNode->name);
+        return;
+    }
+    std::string rogResolutionStr = reinterpret_cast<const char *>(context);
+    if (rogResolutionStr.empty()) {
+        xmlFree(context);
+        return;
+    }
+    auto rogResolutionArray = Split(rogResolutionStr, ":");
+    if (rogResolutionArray.size() != DISPLAY_PHYSICAL_SIZE) {
+        TLOGE(WmsLogTag::DMS, "rogResolution format error: %{public}s", rogResolutionStr.c_str());
+        xmlFree(context);
+        return;
+    }
+    if (IsNumber(rogResolutionArray[0]) && IsNumber(rogResolutionArray[1])) {
+        rogResolution_.width = static_cast<uint32_t>(std::stoi(rogResolutionArray[0]));
+        rogResolution_.height = static_cast<uint32_t>(std::stoi(rogResolutionArray[1]));
+    }
+    xmlFree(context);
+}
+
+RogResolution ScreenSceneConfig::GetRogResolution()
+{
+    int apswidth = system::GetIntParameter("persist.aps.rog.width", 0);
+    int apswidth = system::GetIntParameter("persist.aps.rog.height", 0);
+    if (isSupportRog_ && apswidth != 0 && apsheight != 0) {
+        rogResolution_.width = apswidth;
+        rogResolution_.height = apsheight;
+    }
+    TLOGI(WmsLogTag::DMS, "rogResolution Init - width: %{public}u, height: %{public}u",
+        rogResolution_.width, rogResolution_.height);
+    return rogResolution_;
+}
+
 void ScreenSceneConfig::ReadEnableConfigInfo(const xmlNodePtr& currNode)
 {
     xmlChar* enable = xmlGetProp(currNode, reinterpret_cast<const xmlChar*>("enable"));
@@ -530,6 +582,8 @@ void ScreenSceneConfig::ReadEnableConfigInfo(const xmlNodePtr& currNode)
             isSupportOffScreenRendering_ = true;
         } else if (xmlNodeMap_[IS_CONCURRENT_USER] == nodeName) {
             isConcurrentUser_ = true;
+        } else if (xmlNodeMap_[ENABLE_ROG] == nodeName) {
+            enableRog_ = true;
         }
     } else {
         enableConfig_[nodeName] = false;
@@ -722,6 +776,25 @@ bool ScreenSceneConfig::IsWaterfallDisplay()
 bool ScreenSceneConfig::IsSupportCapture()
 {
     return isSupportCapture_;
+}
+
+bool ScreenSceneConfig::IsSupportRog()
+{
+    return isSupportRog_;
+}
+
+bool ScreenSceneConfig::EnableRog()
+{
+    return enableRog_;
+}
+
+int32_t ScreenSceneConfig::GetRogDpi()
+{
+    rogDpi_ = system::GetIntParameter<int32_t>("persist.aps.rog.density", 0);
+    if (rogDpi_ == 0 && enableRog_ && intNumbersConfig_[xmlNodeMap_[ROG_DPI]].size() > 0) {
+        rogDpi_ = static_cast<int32_t>(intNumbersConfig_[xmlNodeMap_[ROG_DPI]][0]);
+    }
+    return rogDpi_;
 }
 
 void ScreenSceneConfig::SetCurvedCompressionAreaInLandscape()
