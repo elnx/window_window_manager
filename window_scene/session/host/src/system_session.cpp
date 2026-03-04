@@ -519,8 +519,10 @@ WMError SystemSession::RestoreFbMainWindow(const std::shared_ptr<AAFwk::Want>& w
         }
         {
             std::lock_guard<std::mutex> lock(session->fbClickMutex_);
-            if (session->fbClickCnt_ == 0) {
-                TLOGNE(WmsLogTag::WMS_SYSTEM, "%{public}s not click, deny", where);
+            bool canAutoRestore = 
+                SessionPermission::VerifyCallingPermission(PermissionConstants::PERMISSION_FLOATING_BALL_AUTO_RESTORE);
+            if (session->fbClickCnt_ == 0 && !canAutoRestore) {
+                TLOGNE(WmsLogTag::WMS_SYSTEM, "%{public}s not click or cannot auto restore, deny", where);
                 return WMError::WM_ERROR_FB_RESTORE_MAIN_WINDOW_FAILED;
             }
             session->fbClickCnt_--;
