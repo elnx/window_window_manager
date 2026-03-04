@@ -282,6 +282,7 @@ public:
     float GetVirtualPixelRatio() const;
     void SetRealHeight(uint32_t realHeight) { property_.SetScreenRealHeight(realHeight); }
     void SetRealWidth(uint32_t realWidth) { property_.SetScreenRealWidth(realWidth); }
+    void SetRogScreenResolution(int32_t width, int32_t height) { property_.SetRogScreenResolution(width, height); }
 
     void SetPointerActiveWidth(uint32_t pointerActiveWidth);
     uint32_t GetPointerActiveWidth();

@@ -832,6 +832,10 @@ void ScreenSessionManager::ConfigureScreenScene()
         bool isWaterfallDisplay = static_cast<bool>(enableConfig["isWaterfallDisplay"]);
         TLOGD(WmsLogTag::DMS, "isWaterfallDisplay = %{public}d", isWaterfallDisplay);
     }
+    if (enableConfig.count("enableRog") != 0) {
+        bool enableRog = static_cast<bool>(enableConfig["enableRog"]);
+        TLOGD(WmsLogTag::DMS, "enableRog = %{public}d", enableRog);
+    }
     if (numbersConfig.count("curvedScreenBoundary") != 0) {
         std::vector<int> vtBoundary = static_cast<std::vector<int>>(numbersConfig["curvedScreenBoundary"]);
         TLOGD(WmsLogTag::DMS, "vtBoundary.size=%{public}u", static_cast<uint32_t>(vtBoundary.size()));
@@ -885,6 +889,12 @@ void ScreenSessionManager::ConfigureDpi()
             defaultDpi = densityDpi;
             cachedSettingDpi_ = defaultDpi;
             densityDpi_ = static_cast<float>(densityDpi) / BASELINE_DENSITY;
+            if (ScreenSceneConfig::EnableRog() || ScreenSceneConfig::IsSupportRog()) {
+                int rogDpi = ScreenSceneConfig::GetRogDpi();
+                defaultDpi = rogDpi;
+                cachedSettingDpi_ = rogDpi;
+                rogDpi_ = static_cast<float>(rogDpi) / BASELINE_DENSITY;
+            }
         }
     }
     if (numbersConfig.count("subDpi") != 0) {
@@ -2519,7 +2529,7 @@ void ScreenSessionManager::HandleRotationCorrectionExemption(sptr<DisplayInfo>& 
     if (!CORRECTION_ENABLE || SessionPermission::IsSACalling()) {
         return;
     }
-    FoldDisplayMode foldDisplayMode = GetFoldDisplayMode();
+    FoldDisplayMode foldDisplayMode = foldScreenController_->GetCurrentDisplayMode();
     {
         std::shared_lock<std::shared_mutex> lock(ssmRotationCorrectionMutex_);
         auto it = rotationCorrectionMap_.find(foldDisplayMode);
@@ -3600,6 +3610,10 @@ DMError ScreenSessionManager::SetDefaultDensityDpi(ScreenId screenId, float virt
 
 DMError ScreenSessionManager::SetResolution(ScreenId screenId, uint32_t width, uint32_t height, float virtualPixelRatio)
 {
+    if (ScreenSceneConfig::EnableRog()) {
+        TLOGI(WmsLogTag::DMS, "skip apsROG by EnableRog in DMSconfig");
+        return DMError::DM_OK;
+    }
     TLOGNFI(WmsLogTag::DMS,
         "ScreenId: %{public}" PRIu64 ", w: %{public}u, h: %{public}u, virtualPixelRatio: %{public}f",
         screenId, width, height, virtualPixelRatio);
@@ -3632,6 +3646,7 @@ DMError ScreenSessionManager::SetResolution(ScreenId screenId, uint32_t width, u
     screenSession->SetVirtualPixelRatio(virtualPixelRatio * vprScale);
     float rogScaleRatio = virtualPixelRatio / densityDpi_;
     screenSession->SetVprScaleRatio(rogScaleRatio);
+    screenSession->SetRogScreenResolution(width, height);
     ScreenSceneConfig::UpdateCutoutBoundRect(static_cast<uint64_t>(screenId), rogScaleRatio);
 
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "ssm:SetResolution(%" PRIu64", %u, %u, %f)",
@@ -4196,8 +4211,12 @@ void ScreenSessionManager::SetupScreenDensityProperties(ScreenId screenId, Scree
             TLOGNFI(WmsLogTag::DMS, "subDensityDpi_ = %{public}f", subDensityDpi_);
             property.SetScreenDensityProperties(subDensityDpi_);
         } else {
-            TLOGNFI(WmsLogTag::DMS, "densityDpi_ = %{public}f", densityDpi_);
-            property.SetScreenDensityProperties(densityDpi_);
+            TLOGNFI(WmsLogTag::DMS, "densityDpi_ = %{public}f, rogDpi_ = %{public}f", densityDpi_, rogDpi_);
+            if (ScreenSceneConfig::EnableRog() || ScreenSceneConfig::IsSupportRog()) {
+                property.SetScreenDensityProperties(rogDpi_);
+            } else {
+                property.SetScreenDensityProperties(densityDpi_);
+            }
         }
     } else {
         property.UpdateVirtualPixelRatio(bounds);
@@ -4273,23 +4292,61 @@ const std::string ScreenSessionManager::GetScreenName(ScreenId screenId)
     return screenName;
 }
 
+uint64_t ScreenSessionManager::GetUptimeSeconds()
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return static_cast<uint64_t>(ts.tv_sec);
+}
+
+void ScreenSessionManager::VaildateRogProperty(int apsRog, RRect screenPhyBounds, ScreenProperty property)
+{
+    int threshold = system::GetIntParameter("persist.window.boot.threshold", 60);
+    system::SetParameter("persist.window.screen.isSupportRog", std::to_string(apsRog));
+    RogResolution rogsize = ScreenSceneConfig::GetRogResolution();
+    int rogdpi = ScreenSceneConfig::GetRogDpi();
+    TLOGI(WmsLogTag::DMS, "width = %{public}d, height = %{public}d, dpi = %{public}d",
+        rogsize.width, rogsize.height, rogdpi);
+    if (GetUptimeSeconds() <= threshold) {
+        if (apsRog != 0 && rogsize.width != 0 && rogsize.height != 0 && rogdpi != 0) {
+            system::SetParameter("persist.window.screen.width", std::to_string(rogsize.width));
+            system::SetParameter("persist.window.screen.height", std::to_string(rogsize.height));
+            system::SetParameter("persist.window.screen.dpi", std::to_string(rogdpi));
+            property.SetRogScreenResolution(rogsize.width, rogsize.height);
+            TLOGI(WmsLogTag::DMS, "success, save rog");
+        } else {
+            system::SetParameter("persist.window.screen.width", std::to_string(screenPhyBounds.rect_.width_));
+            system::SetParameter("persist.window.screen.height", std::to_string(screenPhyBounds.rect_.height_));
+            system::SetParameter("persist.window.screen.dpi", std::to_string(defaultDpi));
+            TLOGI(WmsLogTag::DMS, "fail, not support rog");
+        }
+    }
+}
+
 void ScreenSessionManager::InitScreenProperty(ScreenId screenId, RSScreenModeInfo& screenMode,
     RSScreenCapability& screenCapability, ScreenProperty& property)
 {
     auto screenBounds = GetScreenBounds(screenId, screenMode);
+    auto screenPhyBounds = GetPhyScreenBounds(screenId, screenMode);
+    int apsRog = system::GetIntParameter("persist.aps.rog.support", 0);
+    VaildateRogProperty(apsRog, screenPhyBounds, property);
     property.SetRotation(0.0f);
     property.SetPhyWidth(screenCapability.GetPhyWidth());
     property.SetPhyHeight(screenCapability.GetPhyHeight());
     property.SetValidWidth(screenBounds.rect_.width_);
     property.SetValidHeight(screenBounds.rect_.height_);
     property.SetDpiPhyBounds(screenCapability.GetPhyWidth(), screenCapability.GetPhyHeight());
-    property.SetPhyBounds(screenBounds);
+    property.SetPhyBounds(screenPhyBounds);
     property.SetBounds(screenBounds);
     property.SetAvailableArea({0, 0, screenMode.GetScreenWidth(), screenMode.GetScreenHeight()});
     property.SetPhysicalTouchBounds(GetCurrentConfigCorrection());
     property.SetCurrentOffScreenRendering(false);
     property.SetScreenRealWidth(property.GetBounds().rect_.GetWidth());
     property.SetScreenRealHeight(property.GetBounds().rect_.GetHeight());
+    if (ScreenSceneConfig::EnableRog() || apsRog != 0) {
+        property.SetScreenRealWidth(property.GetPhyBounds().rect_.GetWidth());
+        property.SetScreenRealHeight(property.GetPhyBounds().rect_.GetHeight());
+    }
     property.SetMirrorWidth(property.GetBounds().rect_.GetWidth());
     property.SetMirrorHeight(property.GetBounds().rect_.GetHeight());
     property.SetScreenRealPPI();
@@ -4309,6 +4366,23 @@ RRect ScreenSessionManager::GetScreenBounds(ScreenId screenId, RSScreenModeInfo&
             return RRect({ 0, 0, MAIN_STATUS_DEFAULT_WIDTH, SCREEN_DEFAULT_HEIGHT }, 0.0f, 0.0f);
         }
         return RRect({ 0, 0, screenParams_[MAIN_STATUS_WIDTH], screenParams_[MAIN_STATUS_HEIGHT] }, 0.0f, 0.0f);
+    }
+    return RRect({ 0, 0, screenMode.GetScreenWidth(), screenMode.GetScreenHeight() }, 0.0f, 0.0f);
+}
+
+RRect ScreenSessionManager::GetPhyScreenBounds(ScreenId screenId, RSScreenModeInfo& screenMode)
+{
+    if (FoldScreenStateInternel::IsSecondaryDisplayFoldDevice() &&
+        GetCoordinationFlag() && screenId == SCREEN_ID_MAIN) {
+        if (screenParams_.size() < STATUS_PARAM_VALID_INDEX) {
+            TLOGNFE(WmsLogTag::DMS, "invalid param num, use default");
+            return RRect({ 0, 0, MAIN_STATUS_DEFAULT_WIDTH, SCREEN_DEFAULT_HEIGHT }, 0.0f, 0.0f);
+        }
+        return RRect({ 0, 0, screenParams_[MAIN_STATUS_WIDTH], screenParams_[MAIN_STATUS_HEIGHT] }, 0.0f, 0.0f);
+    }
+    if (ScreenSceneConfig::EnableRog() || ScreenSceneConfig::IsSupportRog()) {
+        RogResolution rogsize = ScreenSceneConfig::GetRogResolution();
+        return RRect({ 0, 0, rogsize.width, rogsize.height }, 0.0f, 0.0f);
     }
     return RRect({ 0, 0, screenMode.GetScreenWidth(), screenMode.GetScreenHeight() }, 0.0f, 0.0f);
 }
@@ -4580,6 +4654,13 @@ sptr<ScreenSession> ScreenSessionManager::GetOrCreateScreenSession(ScreenId scre
     screenId, smsScreenId);
     ScreenProperty property;
     CreateScreenProperty(screenId, property);
+    if (ScreenSceneConfig::EnableRog() || ScreenSceneConfig::IsSupportRog()) {
+        RogResolution rogsize = ScreenSceneConfig::GetRogResolution();
+        if (rsInterface_.SetRogScreenResolution(screenId, rogsize.width, rogsize.height) != 0) {
+            TLOGNFE(WmsLogTag::DMS, "Failed to SetRogScreenResolution, retry setRog");
+            rsInterface_.SetRogScreenResolution(screenId, rogsize.width, rogsize.height);
+        }
+    }
     TLOGNFW(WmsLogTag::DMS, "call create screen property end");
     screenEventTracker_.RecordEvent("CreateScreenProperty by rsInterface success.");
     {
@@ -4608,6 +4689,13 @@ sptr<ScreenSession> ScreenSessionManager::GetOrCreateScreenSession(ScreenId scre
         SetMultiScreenFrameControl();
     }
     screenEventTracker_.RecordEvent("create screen session success.");
+    if (ScreenSceneConfig::EnableRog() || ScreenSceneConfig::IsSupportRog()) {
+        float rogScaleRatio = rogDpi_ / densityDpi_;
+        TLOGNFI(WmsLogTag::DMS, "rogDpi_  %{public}f, densityDpi_ %{public}f, rogScaleRatio %{public}f",
+            rogDpi_, densityDpi_, rogScaleRatio);
+        session->SetVprScaleRatio(rogScaleRatio);
+        ScreenSceneConfig::UpdateCutoutBoundRect(static_cast<uint64_t>(screenId), rogScaleRatio);
+    }
     SetHdrFormats(GetPhyScreenId(screenId), session);
     SetColorSpaces(GetPhyScreenId(screenId), session);
     SetSupportedRefreshRate(session);
@@ -15325,8 +15413,7 @@ DMError ScreenSessionManager::CheckSetResolutionIsValid(ScreenId screenId, uint3
         TLOGNFE(WmsLogTag::DMS, "SetResolution: Get active screenMode failed");
         return DMError::DM_ERROR_NULLPTR;
     }
-    if (width <= 0 || width > screenSessionModes->width_ ||
-        height <= 0 || height > screenSessionModes->height_ ||
+    if (width <= 0 || height <= 0 ||
         virtualPixelRatio < (static_cast<float>(DOT_PER_INCH_MINIMUM_VALUE) / DOT_PER_INCH) ||
         virtualPixelRatio > (static_cast<float>(DOT_PER_INCH_MAXIMUM_VALUE) / DOT_PER_INCH)) {
         TLOGNFE(WmsLogTag::DMS, "invalid param! w:%{public}u h:%{public}u min:%{public}f max:%{public}f",
