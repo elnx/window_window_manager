@@ -1589,6 +1589,86 @@ HWTEST_F(SceneSessionManagerTest11, GetVisibilityWindowInfo, Function | SmallTes
 }
 
 /**
+ * @tc.name: GetVisibilityWindowInfoSortAndRects
+ * @tc.desc: test zOrder desc sort and display/global rect fields
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest11, GetVisibilityWindowInfoSortAndRects, Function | SmallTest | Level2)
+{
+    auto oldVisibleData = ssm_->lastVisibleData_;
+    auto oldSessionMap = ssm_->sceneSessionMap_;
+    SessionInfo lowInfo;
+    lowInfo.bundleName_ = "lowBundle";
+    lowInfo.abilityName_ = "lowAbility";
+    sptr<SceneSession> lowSession = sptr<SceneSession>::MakeSptr(lowInfo, nullptr);
+    SessionInfo highInfo;
+    highInfo.bundleName_ = "highBundle";
+    highInfo.abilityName_ = "highAbility";
+    sptr<SceneSession> highSession = sptr<SceneSession>::MakeSptr(highInfo, nullptr);
+    ASSERT_NE(lowSession, nullptr);
+    ASSERT_NE(highSession, nullptr);
+    lowSession->persistentId_ = 1001;
+    highSession->persistentId_ = 1002;
+    lowSession->isScbCoreEnabled_ = true;
+    highSession->isScbCoreEnabled_ = true;
+    lowSession->SetZOrder(100);
+    highSession->SetZOrder(200);
+    lowSession->GetSessionProperty()->SetDisplayId(11);
+    highSession->GetSessionProperty()->SetDisplayId(22);
+    Rect lowGlobalDisplayRect = { 1, 2, 30, 40 };
+    Rect highGlobalDisplayRect = { 3, 4, 50, 60 };
+    lowSession->GetSessionProperty()->SetGlobalDisplayRect(lowGlobalDisplayRect);
+    highSession->GetSessionProperty()->SetGlobalDisplayRect(highGlobalDisplayRect);
+    lowSession->SetSessionGlobalRect({ 10, 20, 100, 200 });
+    highSession->SetSessionGlobalRect({ 30, 40, 300, 400 });
+
+    struct RSSurfaceNodeConfig lowConfig;
+    std::shared_ptr<RSSurfaceNode> lowSurface = RSSurfaceNode::Create(lowConfig, RSSurfaceNodeType::DEFAULT);
+    struct RSSurfaceNodeConfig highConfig;
+    std::shared_ptr<RSSurfaceNode> highSurface = RSSurfaceNode::Create(highConfig, RSSurfaceNodeType::DEFAULT);
+    ASSERT_NE(lowSurface, nullptr);
+    ASSERT_NE(highSurface, nullptr);
+    lowSession->SetSurfaceNode(lowSurface);
+    highSession->SetSurfaceNode(highSurface);
+
+    std::map<int32_t, sptr<SceneSession>> currSessionMap;
+    currSessionMap.insert({ lowSession->GetPersistentId(), lowSession });
+    currSessionMap.insert({ highSession->GetPersistentId(), highSession });
+    ssm_->sceneSessionMap_ = currSessionMap;
+
+    std::vector<std::pair<uint64_t, WindowVisibilityState>> currVisibleData;
+    // Insert low zOrder first to verify sort result is descending.
+    currVisibleData.emplace_back(lowSurface->GetId(), WindowVisibilityState::START);
+    currVisibleData.emplace_back(highSurface->GetId(), WindowVisibilityState::START);
+    ssm_->lastVisibleData_ = currVisibleData;
+
+    std::vector<sptr<WindowVisibilityInfo>> infos;
+    auto result = ssm_->GetVisibilityWindowInfo(infos);
+    EXPECT_EQ(result, WMError::WM_OK);
+    ASSERT_EQ(infos.size(), 2);
+    ASSERT_NE(infos[0], nullptr);
+    ASSERT_NE(infos[1], nullptr);
+    EXPECT_GT(infos[0]->GetZOrder(), infos[1]->GetZOrder());
+    EXPECT_EQ(infos[0]->GetDisplayId(), 22);
+    EXPECT_EQ(infos[1]->GetDisplayId(), 11);
+    EXPECT_EQ(infos[0]->GetGlobalDisplayRect().posX_, highGlobalDisplayRect.posX_);
+    EXPECT_EQ(infos[0]->GetGlobalDisplayRect().posY_, highGlobalDisplayRect.posY_);
+    EXPECT_EQ(infos[0]->GetGlobalDisplayRect().width_, highGlobalDisplayRect.width_);
+    EXPECT_EQ(infos[0]->GetGlobalDisplayRect().height_, highGlobalDisplayRect.height_);
+    EXPECT_EQ(infos[1]->GetGlobalDisplayRect().posX_, lowGlobalDisplayRect.posX_);
+    EXPECT_EQ(infos[1]->GetGlobalDisplayRect().posY_, lowGlobalDisplayRect.posY_);
+    EXPECT_EQ(infos[1]->GetGlobalDisplayRect().width_, lowGlobalDisplayRect.width_);
+    EXPECT_EQ(infos[1]->GetGlobalDisplayRect().height_, lowGlobalDisplayRect.height_);
+    EXPECT_EQ(infos[0]->GetGlobalRect().width_, 300);
+    EXPECT_EQ(infos[0]->GetGlobalRect().height_, 400);
+    EXPECT_EQ(infos[1]->GetGlobalRect().width_, 100);
+    EXPECT_EQ(infos[1]->GetGlobalRect().height_, 200);
+
+    ssm_->lastVisibleData_ = oldVisibleData;
+    ssm_->sceneSessionMap_ = oldSessionMap;
+}
+
+/**
  * @tc.name: SendPointerEventForHover
  * @tc.desc: SendPointerEventForHover
  * @tc.type: FUNC
