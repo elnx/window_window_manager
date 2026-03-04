@@ -2123,6 +2123,9 @@ napi_value JsExtensionWindow::OnSnapshot(napi_env env, napi_callback_info info)
         auto nativePixelMap = Media::PixelMapNapi::CreatePixelMap(env, pixelMap);
         if (nativePixelMap == nullptr) {
             WLOGFE("window snapshot get nativePixelMap is null");
+            task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
+                "[window][snapshot]msg: Create pixelMap failed"));
+            return;
         }
         task->Resolve(env, nativePixelMap);
         WLOGI("Window [%{public}u, %{public}s] OnSnapshot, WxH=%{public}dx%{public}d",
