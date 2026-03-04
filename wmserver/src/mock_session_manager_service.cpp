@@ -292,7 +292,7 @@ ErrCode MockSessionManagerService::GetSessionManagerService(sptr<IRemoteObject>&
 }
 
 ErrCode MockSessionManagerService::GetSessionManagerServiceByUserId(int32_t userId,
-                                                                    sptr<IRemoteObject>& sessionManagerService)
+    sptr<IRemoteObject>& sessionManagerService)
 {
     int32_t clientUserId = GetUserIdByCallingUid();
     if (clientUserId <= INVALID_USER_ID) {
