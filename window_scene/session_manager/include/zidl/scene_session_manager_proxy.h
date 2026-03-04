@@ -47,6 +47,7 @@ public:
     WMError RequestFocusStatusBySA(int32_t persistentId, bool isFocused = true,
         bool byForeground = true, FocusChangeReason reason = FocusChangeReason::SA_REQUEST) override;
     WSError RaiseWindowToTop(int32_t persistentId) override;
+    WSError GetCrossProcessWindowInfo(CrossProcessWindowInfo& crossProcessWindowInfo) override;
 
     /*
      * Sub Window

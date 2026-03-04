@@ -2328,6 +2328,43 @@ struct WindowInfoOption : public Parcelable {
     }
 };
 
+struct CrossProcessWindowInfo : public Parcelable {
+    uint32_t persistentId = INVALID_SESSION_ID;
+    uint64_t displayId = 0;
+    bool isPcAppInPad = false;
+    bool isPcAppInpadCompatibleMode = false;
+
+    bool Marshalling(Parcel& parcel) const override
+    {
+        if (!parcel.WriteUint32(persistentId)) {
+            return false;
+        }
+        if (!parcel.WriteUint64(displayId)) {
+            return false;
+        }
+        if (!parcel.WriteBool(isPcAppInPad)) {
+            return false;
+        }
+        if (!parcel.WriteBool(isPcAppInpadCompatibleMode)) {
+            return false;
+        }
+        return true;
+    }
+
+    static CrossProcessWindowInfo* Unmarshalling(Parcel& parcel)
+    {
+        auto info = new CrossProcessWindowInfo();
+        if (!parcel.ReadUint32(info->persistentId) ||
+            !parcel.ReadUint64(info->displayId) ||
+            !parcel.ReadBool(info->isPcAppInPad) ||
+            !parcel.ReadBool(info->isPcAppInpadCompatibleMode)) {
+            delete info;
+            return nullptr;
+        }
+        return info;
+    }
+};
+
 /**
  * Config of keyboard animation
  */

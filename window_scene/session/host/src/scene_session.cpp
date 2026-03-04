@@ -521,6 +521,7 @@ WSError SceneSession::ForegroundTask(const sptr<WindowSessionProperty>& property
             TLOGNI(WmsLogTag::WMS_LIFE, "%{public}s foreground specific callback is null", where);
         }
         session->DisableUIFirstIfNeed();
+        session->NotifyParentLifecycleEvent(LifeCycleEventType::FOREGROUND);
         if (session->GetNeedBackgroundAfterConnect()) {
             TLOGNI(WmsLogTag::WMS_LIFE, "%{public}s Need background after connect, id:%{public}d",
                 where, persistentId);
@@ -6360,6 +6361,40 @@ void SceneSession::NotifyPendingSessionActivation(SessionInfo& info)
 {
     if (pendingSessionActivationFunc_) {
         pendingSessionActivationFunc_(info);
+    }
+}
+
+void SceneSession::NotifyParentLifecycleEvent(LifeCycleEventType event)
+{
+    if (!sessionStage_) {
+        TLOGE(WmsLogTag::WMS_LIFE, "sessionStage is nullptr");
+        return;
+    }
+    sessionStage_->NotifyParentLifecycleEvent(event);
+}
+
+void SceneSession::NotifyCrossProcessChildrenLifecycle(LifeCycleEventType event)
+{
+    TLOGD(WmsLogTag::WMS_LIFE,
+          "NotifyCrossProcessChildrenLifecycle, parentId: %{public}d, event: %{public}u",
+          GetPersistentId(),
+          static_cast<uint32_t>(event));
+    // Get parent session's calling PID
+    int32_t parentPid = GetCallingPid();
+    // Iterate through all sub sessions to find cross-process children
+    const auto& subSessions = GetSubSession();
+    for (const auto& subSession : subSessions) {
+        if (subSession == nullptr) {
+            continue;
+        }
+        // Check if this is a cross-process sub window by comparing PIDs
+        if (parentPid != subSession->GetCallingPid()) {
+            TLOGD(WmsLogTag::WMS_LIFE,
+                  "Cross-process subWindow found, subId: %{public}d, event: %{public}u",
+                  subSession->GetPersistentId(),
+                  static_cast<uint32_t>(event));
+            subSession->NotifyParentLifecycleEvent(event);
+        }
     }
 }
 

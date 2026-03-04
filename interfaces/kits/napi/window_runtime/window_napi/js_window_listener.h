@@ -105,7 +105,8 @@ class JsWindowListener : public IWindowChangeListener,
                          public IKeyboardWillHideListener,
                          public IKeyboardDidShowListener,
                          public IKeyboardDidHideListener,
-                         public IFreeWindowModeChangeListener {
+                         public IFreeWindowModeChangeListener,
+                         public IParentLifecycleEventListener {
 public:
     JsWindowListener(napi_env env, std::shared_ptr<NativeReference> callback, CaseType caseType)
         : env_(env), jsCallBack_(callback), caseType_(caseType), weakRef_(wptr<JsWindowListener> (this)) {}

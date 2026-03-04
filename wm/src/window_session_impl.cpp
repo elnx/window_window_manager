@@ -199,6 +199,7 @@ std::map<int32_t, std::vector<sptr<ISwitchFreeMultiWindowListener>>> WindowSessi
 std::map<int32_t, std::vector<sptr<IWindowHighlightChangeListener>>> WindowSessionImpl::highlightChangeListeners_;
 std::map<int32_t, std::vector<sptr<IWindowRotationChangeListener>>> WindowSessionImpl::windowRotationChangeListeners_;
 std::map<int32_t, std::vector<sptr<IFreeWindowModeChangeListener>>> WindowSessionImpl::freeWindowModeChangeListeners_;
+std::map<int32_t, std::vector<sptr<IParentLifecycleEventListener>>> WindowSessionImpl::parentLifecycleEventListeners_;
 std::recursive_mutex WindowSessionImpl::lifeCycleListenerMutex_;
 std::recursive_mutex WindowSessionImpl::windowStageLifeCycleListenerMutex_;
 std::recursive_mutex WindowSessionImpl::windowChangeListenerMutex_;
@@ -237,6 +238,7 @@ std::unordered_map<int32_t, std::vector<sptr<IWaterfallModeChangeListener>>>
     WindowSessionImpl::waterfallModeChangeListeners_;
 std::mutex WindowSessionImpl::windowRotationChangeListenerMutex_;
 std::mutex WindowSessionImpl::freeWindowModeChangeListenerMutex_;
+std::mutex WindowSessionImpl::parentLifecycleEventListenerMutex_;
 std::map<std::string, std::pair<int32_t, sptr<WindowSessionImpl>>> WindowSessionImpl::windowSessionMap_;
 std::shared_mutex WindowSessionImpl::windowSessionMutex_;
 std::set<sptr<WindowSessionImpl>> g_windowExtensionSessionSet_;
@@ -353,6 +355,7 @@ void WindowSessionImpl::InitPropertyFromOption(const sptr<WindowOption>& option)
     property_->SetIsSystemKeyboard(option->IsSystemKeyboard());
     property_->SetConstrainedModal(option->IsConstrainedModal());
     property_->SetSubWindowOutlineEnabled(option->IsSubWindowOutlineEnabled());
+    property_->SetIsCrossProcessWindow(option->IsCrossProcessWindow());
     layoutCallback_ = sptr<FutureCallback>::MakeSptr();
     getTargetInfoCallback_ = sptr<FutureCallback>::MakeSptr();
     getRotationResultFuture_ = sptr<FutureCallback>::MakeSptr();
@@ -9238,6 +9241,36 @@ WMError WindowSessionImpl::UnregisterFreeWindowModeChangeListener(const sptr<IFr
     TLOGI(WmsLogTag::WMS_LAYOUT_PC, "Start unregister");
     std::lock_guard<std::mutex> lockListener(freeWindowModeChangeListenerMutex_);
     return UnregisterListener(freeWindowModeChangeListeners_[GetPersistentId()], listener);
+}
+
+template<typename T>
+EnableIfSame<T, IParentLifecycleEventListener, std::vector<sptr<IParentLifecycleEventListener>>> WindowSessionImpl::GetListeners()
+{
+    std::vector<sptr<IParentLifecycleEventListener>> parentLifecycleEventListeners;
+    for (const auto& listener : parentLifecycleEventListeners_[GetPersistentId()]) {
+        parentLifecycleEventListeners.push_back(listener);
+    }
+    return parentLifecycleEventListeners;
+}
+
+WMError WindowSessionImpl::RegisterParentLifecycleEventListener(const sptr<IParentLifecycleEventListener>& listener)
+{
+    TLOGI(WmsLogTag::WMS_LIFE, "Start register");
+    if (listener) {
+        std::lock_guard<std::mutex> lockListener(parentLifecycleEventListenerMutex_);
+        return RegisterListener(parentLifecycleEventListeners_[GetPersistentId()], listener);
+    } else {
+        TLOGE(WmsLogTag::WMS_LIFE, "id: %{public}d, listener is null", GetPersistentId());
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    return WMError::WM_OK;
+}
+ 
+WMError WindowSessionImpl::UnregisterParentLifecycleEventListener(const sptr<IParentLifecycleEventListener>& listener)
+{
+    TLOGI(WmsLogTag::WMS_LIFE, "Start unregister");
+    std::lock_guard<std::mutex> lockListener(parentLifecycleEventListenerMutex_);
+    return UnregisterListener(parentLifecycleEventListeners_[GetPersistentId()], listener);
 }
  
 void WindowSessionImpl::NotifyFreeWindowModeChange(bool isInFreeWindowMode)

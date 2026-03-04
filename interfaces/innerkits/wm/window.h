@@ -176,6 +176,59 @@ public:
 };
 
 /**
+ * @class IParentLifecycleEventListener
+ *
+ * @brief IParentLifecycleEventListener is a listener used to notify caller that lifecycle of parent window.
+ */
+class IParentLifecycleEventListener : virtual public RefBase {
+public:
+    /**
+     * @brief Notify caller that parent window is on the foreground.
+     */
+    virtual void OnParentForeground() {}
+
+    /**
+     * @brief Notify caller that parent window is on the background.
+     */
+    virtual void OnParentBackground() {}
+
+    /**
+     * @brief Notify caller that parent window is focused.
+     */
+    virtual void OnParentFocused() {}
+
+    /**
+     * @brief Notify caller that parent window is unfocused.
+     */
+    virtual void OnParentUnfocused() {}
+
+    /**
+     * @brief Notify caller that parent window is active.
+     */
+    virtual void OnParentActive() {}
+
+    /**
+     * @brief Notify caller that parent window is inactive.
+     */
+    virtual void OnParentInactive() {}
+
+    /**
+     * @brief Notify caller that parent window is resumed.
+     */
+    virtual void OnParentResumed() {}
+
+    /**
+     * @brief Notify caller that parent window is paused.
+     */
+    virtual void OnParentPaused() {}
+
+    /**
+     * @brief Notify caller that parent window is destroyed.
+     */
+    virtual void OnParentDestroyed() {}
+};
+
+/**
  * @class IWindowStageLifeCycle
  *
  * @brief IWindowStageLifeCycle is a listener used to notify caller that lifecycle of window.
@@ -5088,6 +5141,16 @@ public:
      * @return WM_OK means unregister success, others means unregister failed.
      */
     virtual WMError UnregisterFreeWindowModeChangeListener(const sptr<IFreeWindowModeChangeListener>& listener)
+    {
+        return WMError::WM_OK;
+    }
+
+    virtual WMError RegisterParentLifecycleEventListener(std::shared_ptr<NativeReference> callback)
+    {
+        return WMError::WM_OK;
+    }
+
+ 	virtual WMError UnregisterParentLifecycleEventListener()
     {
         return WMError::WM_OK;
     }

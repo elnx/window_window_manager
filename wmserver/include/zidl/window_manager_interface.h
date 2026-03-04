@@ -263,6 +263,10 @@ public:
     {
         return WSError::WS_OK;
     }
+    virtual WSError GetCrossProcessWindowInfo(CrossProcessWindowInfo& crossProcessWindowInfo)
+    {
+        return WSError::WS_OK;
+    }
     virtual WSError BindDialogSessionTarget(uint64_t persistentId, sptr<IRemoteObject> targetToken)
     {
         return WSError::WS_OK;

@@ -952,6 +952,8 @@ public:
      */
     WMError ConvertToRelativeCoordinateExtended(const Rect& rect, Rect& newRect, DisplayId& newDisplayId);
 
+    WMError GetCrossProcessWindowInfo(CrossProcessWindowInfo& crossProcessWindowInfo)
+
     /**
      * @brief Get accessibility window info.
      *

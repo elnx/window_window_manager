@@ -5497,6 +5497,7 @@ native function findWindowSync(nativeObj: long, name: string): Window;
 native function onSync(nativeObj: long, type: string, callback: object): void;
 native function offSync(nativeObj: long, type: string, callback?: object): void;
 native function createWindowSync(nativeObj: long, config: Configuration): Window;
+native function createSubWindowAndBindTargetSync(nativeObj: long, windowName: string, targetWindowId: int, callback: object): Window;
 native function getAllWindowLayoutInfo(nativeObj: long, displayId: long): Array<WindowLayoutInfo>;
 native function getSnapshot(nativeObj: long, windowId: int): image.PixelMap;
 native function getVisibleWindowInfo(nativeObj: long): Array<WindowInfoInternal>;
@@ -5642,6 +5643,29 @@ export function createWindow(config: Configuration, callback: AsyncCallback<Wind
         callback(new BusinessError(), ret as Window);
     }).catch((err: Any) => {
         callback(err as BusinessError, new WindowInternal());
+    });
+}
+
+export function createSubWindowAndBindTarget(windowName: string, targetWindowId: int, callback: WindowEventCallback): Promise<Window> {
+  return new Promise<Window>((resolve: (value: Window) => void, reject: (error: BusinessError) => void ) => {
+      taskpool.execute((): Window => {
+          return createSubWindowAndBindTargetSync(nativeObj, windowName, targetWindowId, callback);
+      }).then((ret: Any) => {
+          resolve(ret as Window);
+      }).catch((err: Any) => {
+          reject(err as BusinessError);
+      });
+  });
+}
+
+export function createSubWindowAndBindTarget(windowName: string, targetWindowId: int, callback: WindowEventCallback,
+    asyncCallback: AsyncCallback<Window>): void {
+    taskpool.execute((): Window => {
+        return createSubWindowAndBindTargetSync(nativeObj, windowName, targetWindowId, callback);
+    }).then((ret: Any) => {
+        asyncCallback(new BusinessError(), ret as Window);
+    }).catch((err: Any) => {
+        asyncCallback(err as BusinessError, new WindowInternal());
     });
 }
 

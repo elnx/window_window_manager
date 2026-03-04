@@ -4555,4 +4555,57 @@ WMError SceneSessionManagerProxy::NotifySupportRotationRegistered()
     }
     return WMError::WM_OK;
 }
+
+WSError SceneSessionManagerProxy::GetCrossProcessWindowInfo(CrossProcessWindowInfo& crossProcessWindowInfo)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        WLOGFE("WriteInterfaceToken failed");
+        return WMError::WM_ERROR_IPC_FAILED;
+    }
+
+    // 将引用转换为指针以便写入
+    if (!data.WriteStrongParcelable(&crossProcessWindowInfo)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Write crossProcessWindowInfo failed");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
+
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        WLOGFE("remote is null");
+        return WMError::WM_ERROR_IPC_FAILED;
+    }
+
+    if (remote->SendRequest(static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GET_CROSS_PROCESS_WINDOW_INFO),
+        data, reply, option) != ERR_NONE) {
+        WLOGFE("SendRequest failed");
+        return WMError::WM_ERROR_IPC_FAILED;
+    }
+
+    uint64_t displayId = 0;
+    if (!reply.ReadUint64(displayId)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read displayId failed");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
+    crossProcessWindowInfo.displayId = displayId;
+
+    bool isPcAppInPad = false;
+    if (!reply.ReadBool(isPcAppInPad)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read isPcAppInPad failed");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
+    crossProcessWindowInfo.isPcAppInPad = isPcAppInPad;
+
+    bool isPcAppInpadCompatibleMode = false;
+    if (!reply.ReadBool(isPcAppInpadCompatibleMode)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read isPcAppInpadCompatibleMode failed");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
+    crossProcessWindowInfo.isPcAppInpadCompatibleMode = isPcAppInpadCompatibleMode;
+
+    int32_t ret = reply.ReadInt32();
+    return static_cast<WSError>(ret);
+}
 } // namespace OHOS::Rosen

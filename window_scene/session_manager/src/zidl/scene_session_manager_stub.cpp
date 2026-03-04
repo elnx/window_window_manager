@@ -296,6 +296,8 @@ int SceneSessionManagerStub::ProcessRemoteRequest(uint32_t code, MessageParcel& 
             return HandleResetSpecificWindowZIndex(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_SUPPORT_ROTATION_REGISTERED):
             return HandleNotifySupportRotationRegistered(data, reply);
+        case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GET_CROSS_PROCESS_WINDOW_INFO):
+            return HandleGetCrossProcessWindowInfo(data, reply);
         default:
             WLOGFE("Failed to find function handler!");
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
@@ -2856,6 +2858,25 @@ int SceneSessionManagerStub::HandleResetSpecificWindowZIndex(MessageParcel& data
 int SceneSessionManagerStub::HandleNotifySupportRotationRegistered(MessageParcel& data, MessageParcel& reply)
 {
     NotifySupportRotationRegistered();
+    return ERR_NONE;
+}
+
+int SceneSessionManagerStub::HandleGetCrossProcessWindowInfo(MessageParcel& data, MessageParcel& reply)
+{
+    TLOGI(WmsLogTag::WMS_LIFE, "in");
+    sptr<CrossProcessWindowInfo> crossProcessWindowInfo = data.ReadStrongParcelable<CrossProcessWindowInfo>();
+    if (crossProcessWindowInfo == nullptr) {
+        TLOGE(WmsLogTag::WMS_LIFE, "crossProcessWindowInfo is nullptr");
+        return ERR_INVALID_DATA;
+    }
+    WSError ret = GetCrossProcessWindowInfo(*crossProcessWindowInfo);
+    reply.WriteUint64(crossProcessWindowInfo->displayId);
+    reply.WriteBool(crossProcessWindowInfo->isPcAppInPad);
+    reply.WriteBool(crossProcessWindowInfo->isPcAppInpadCompatibleMode);
+    if (!reply.WriteInt32(static_cast<int32_t>(ret))) {
+        TLOGE(WmsLogTag::WMS_FOCUS, "Write errCode fail");
+        return ERR_INVALID_DATA;
+    }
     return ERR_NONE;
 }
 } // namespace OHOS::Rosen
