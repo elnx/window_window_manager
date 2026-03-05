@@ -440,6 +440,7 @@ void WindowRoot::GetVisibilityWindowInfo(std::vector<sptr<WindowVisibilityInfo>>
         infos.emplace_back(new WindowVisibilityInfo(node->GetWindowId(), node->GetCallingPid(),
             node->GetCallingUid(), node->GetVisibilityState(), node->GetWindowType()));
     }
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "infos size: %{public}u", static_cast<uint32_t>(infos.size()));
 }
 
 std::vector<std::pair<uint64_t, WindowVisibilityState>> WindowRoot::GetWindowVisibilityChangeInfo(
