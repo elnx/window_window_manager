@@ -325,6 +325,14 @@ public:
     WMError UnregisterWindowAttachStateChangeListener() override;
 
     /*
+     * Parent window lifecycle callback for cross-process sub windows
+     */
+    WMError RegisterParentLifecycleCallback(std::shared_ptr<NativeReference> callback) override;
+    WMError UnregisterParentLifecycleCallback() override;
+    WMError RegisterParentLifecycleEventListener(const sptr<IParentLifecycleEventListener>& listener) override;
+    WMError UnregisterParentLifecycleEventListener() override;
+
+    /*
      * Window Immersive
      */
     WMError GetAvoidAreaByType(AvoidAreaType type, AvoidArea& avoidArea, const Rect& rect = Rect::EMPTY_RECT,
@@ -464,6 +472,11 @@ private:
     void UpdateStartRecoverProperty(bool isSpecificSession);
     void UpdateFinishRecoverProperty(bool isSpecificSession);
     NotifyWindowRecoverStateChangeFunc windowRecoverStateChangeFunc_;
+
+    /*
+     * Parent window lifecycle callback
+     */
+    std::shared_ptr<NativeReference> parentLifecycleCallback_;
 
     /*
      * Window Layout

@@ -233,6 +233,16 @@ public:
  *
  * @brief IWindowStageLifeCycle is a listener used to notify caller that lifecycle of window.
  */
+class IParentLifecycleEventListener : virtual public RefBase {
+public:
+    /**
+     * @brief Notify caller that parent window's lifecycle has changed.
+     *
+     * @param event Lifecycle event type (foreground/background/destroy)
+     */
+    virtual void OnParentLifecycleEvent(const std::string& event) {}
+};
+
 class IWindowStageLifeCycle : virtual public RefBase {
 public:
     /**
@@ -1499,6 +1509,28 @@ public:
      */
     virtual WMError GetAvoidAreaByTypeIgnoringVisibility(AvoidAreaType type, AvoidArea& avoidArea,
         const Rect& rect = Rect::EMPTY_RECT) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
+
+    /**
+     * @brief Register parent window lifecycle callback.
+     *
+     * Register a callback to receive notifications when the parent window's lifecycle changes
+     * (foreground/background/destroy) for cross-process sub windows.
+     *
+     * @param callback Shared pointer to NativeReference wrapping the JavaScript callback function.
+     * @return WM_OK means register success, others means failed.
+     */
+    virtual WMError RegisterParentLifecycleCallback(std::shared_ptr<NativeReference> callback) { return WMError::WM_OK; }
+    virtual WMError RegisterParentLifecycleEventListener(const sptr<IParentLifecycleEventListener>& listener) { return WMError::WM_OK; }
+
+    /**
+     * @brief Unregister parent window lifecycle callback.
+     *
+     * Unregister the previously registered parent window lifecycle callback.
+     *
+     * @return WM_OK means unregister success, others means failed.
+     */
+    virtual WMError UnregisterParentLifecycleCallback() { return WMError::WM_OK; }
+    virtual WMError UnregisterParentLifecycleEventListener() { return WMError::WM_OK; }
 
     /**
      * @brief Set whether the system or app sub window can obtain area

@@ -623,6 +623,11 @@ public:
     void RegisterForceSplitListener(const NotifyForceSplitFunc& func);
 
     /*
+     * Cross-process Parent Window Lifecycle Notification
+     */
+    void NotifyCrossProcessChildrenLifecycle(const std::string& event);
+
+    /*
      * Dialog Window
      */
     void RegisterBindDialogSessionCallback(const NotifyBindDialogSessionFunc& callback);

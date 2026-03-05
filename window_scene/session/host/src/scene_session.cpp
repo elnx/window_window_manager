@@ -10643,6 +10643,40 @@ void SceneSession::RegisterIsSessionBoundedSystemTrayCallback(
     isSessionBoundedSystemTrayCallback_ = callback;
 }
 /*
+ * Cross-process Parent Window Lifecycle Notification
+ */
+void SceneSession::NotifyCrossProcessChildrenLifecycle(const std::string& event)
+{
+    TLOGD(WmsLogTag::WMS_LIFE, "NotifyCrossProcessChildrenLifecycle, parentId: %{public}d, event: %{public}s",
+        GetPersistentId(), event.c_str());
+
+    // Get parent session's calling PID
+    int32_t parentPid = GetCallingPid();
+
+    // Iterate through all sub sessions to find cross-process children
+    const auto& subSessions = GetSubSession();
+    for (const auto& subSession : subSessions) {
+        if (subSession == nullptr) {
+            continue;
+        }
+
+        // Check if this is a cross-process sub window by comparing PIDs
+        if (parentPid != subSession->GetCallingPid()) {
+            TLOGD(WmsLogTag::WMS_LIFE, "Cross-process subWindow found, subId: %{public}d, event: %{public}s",
+                subSession->GetPersistentId(), event.c_str());
+
+            // Get subSession's ISessionStage interface and send lifecycle event
+            auto subSessionStage = subSession->GetSessionStage();
+            if (subSessionStage != nullptr) {
+                WSError ret = subSessionStage->NotifyParentLifecycleEvent(event);
+                if (ret != WSError::WS_OK) {
+                    TLOGE(WmsLogTag::WMS_LIFE, "NotifyParentLifecycleEvent failed, ret: %{public}d", ret);
+                }
+            }
+        }
+    }
+}
+/*
  * Window Event end
  */
 } // namespace OHOS::Rosen

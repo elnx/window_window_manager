@@ -61,6 +61,16 @@ void WindowOption::SetParentId(uint32_t parentId)
     parentId_ = parentId;
 }
 
+void WindowOption::SetParentPersistentId(int32_t persistentId)
+{
+    parentPersistentId_ = persistentId;
+}
+
+void WindowOption::SetCrossProcessParent(bool crossProcessParent)
+{
+    crossProcessParent_ = crossProcessParent;
+}
+
 void WindowOption::SetWindowName(const std::string& windowName)
 {
     windowName_ = windowName;
@@ -121,6 +131,16 @@ DisplayId WindowOption::GetDisplayId() const
 uint32_t WindowOption::GetParentId() const
 {
     return parentId_;
+}
+
+int32_t WindowOption::GetParentPersistentId() const
+{
+    return parentPersistentId_;
+}
+
+bool WindowOption::GetCrossProcessParent() const
+{
+    return crossProcessParent_;
 }
 
 const std::string& WindowOption::GetWindowName() const

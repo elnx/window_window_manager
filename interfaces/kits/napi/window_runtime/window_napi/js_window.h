@@ -181,9 +181,12 @@ public:
      * Sub Window
      */
     static napi_value CreateSubWindowWithOptions(napi_env env, napi_callback_info info);
+    static napi_value CreateSubWindowWithParent(napi_env env, napi_callback_info info);
     static napi_value SetSubWindowModal(napi_env env, napi_callback_info info);
     static napi_value SetParentWindow(napi_env env, napi_callback_info info);
     static napi_value GetParentWindow(napi_env env, napi_callback_info info);
+    static napi_value RegisterParentLifecycleCallback(napi_env env, napi_callback_info info);
+    static napi_value UnregisterParentLifecycleCallback(napi_env env, napi_callback_info info);
 
     /*
      * Gesture Back
@@ -420,9 +423,11 @@ private:
      * Sub Window
      */
     napi_value OnCreateSubWindowWithOptions(napi_env env, napi_callback_info info);
+    napi_value OnCreateSubWindowWithParent(napi_env env, napi_callback_info info);
     napi_value OnSetSubWindowModal(napi_env env, napi_callback_info info);
     napi_value OnSetParentWindow(napi_env env, napi_callback_info info);
     napi_value OnGetParentWindow(napi_env env, napi_callback_info info);
+    napi_value OnUnregisterParentLifecycleCallback(napi_env env, napi_callback_info info);
 
     /*
      * Gesture Back

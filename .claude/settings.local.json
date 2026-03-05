@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(xargs grep -l \"class Window\")",
+      "Bash(dir \"c:\\\\GitCode\\\\window_window_manager_system_api\" /s /b)",
+      "Bash(findstr /i \"js_runtime\")",
+      "Bash(powershell -Command \"Get-ChildItem -Path ''c:\\\\GitCode\\\\window_window_manager_system_api'' -Filter ''*js_runtime*'' -Recurse -ErrorAction SilentlyContinue\")",
+      "Bash(xargs grep -l \"class SessionContainer\\\\|class SessionStageImpl\")",
+      "Bash(gn gen out/debug)",
+      "Bash(ninja -C out/debug)"
+    ]
+  }
+}
