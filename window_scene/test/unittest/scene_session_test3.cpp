@@ -383,6 +383,7 @@ HWTEST_F(SceneSessionTest3, UpdateScaleInner, TestSize.Level1)
     res = sceneSession->UpdateScaleInner(10.0f, 9.0f, 10.0f, 9.0f, 10.0f, 10.0f);
     res = sceneSession->UpdateScaleInner(10.0f, 9.0f, 10.0f, 9.0f, 9.0f, 10.0f);
     res = sceneSession->UpdateScaleInner(10.0f, 9.0f, 10.0f, 9.0f, 9.0f, 9.0f);
+    
     EXPECT_EQ(true, res);
 
     sceneSession->state_ = SessionState::STATE_BACKGROUND;
