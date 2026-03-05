@@ -15615,20 +15615,13 @@ WMError SceneSessionManager::GetVisibilityWindowInfo(std::vector<sptr<WindowVisi
             windowVisibilityInfo->SetAppIndex(session->GetSessionInfo().appIndex_);
             windowVisibilityInfo->SetIsSystem(session->GetSessionInfo().isSystem_);
             windowVisibilityInfo->SetZOrder(session->GetZOrder());
-            Rect globalRect;
-            session->GetGlobalScaledRect(globalRect);
-            windowVisibilityInfo->SetGlobalRect(globalRect);
-            DisplayId displayId = session->GetSessionProperty()->GetDisplayId();
-            if (session->IsPcFoldDevice() && PcFoldScreenManager::GetInstance().IsHalfFolded(displayId)) {
-                displayId = session->GetClientDisplayId();
-            }
-            windowVisibilityInfo->SetDisplayId(displayId);
+            Rect globalDisplayRect = session->GetSessionProperty()->GetGlobalDisplayRect();
+            windowVisibilityInfo->SetGlobalDisplayRect(globalDisplayRect);
             HookWindowInfo hookWindowInfo = GetAppHookWindowInfo(session->GetSessionInfo().bundleName_);
             if (hookWindowInfo.enableHookWindow && !session->IsFullScreenInForceSplit() &&
                 WindowHelper::IsMainWindow(session->GetWindowType()) &&
                 !MathHelper::NearEqual(hookWindowInfo.widthHookRatio, HookWindowInfo::DEFAULT_WINDOW_SIZE_HOOK_RATIO)) {
                 rect.width_ = static_cast<uint32_t>(rect.width_ * hookWindowInfo.widthHookRatio);
-                Rect globalDisplayRect = windowVisibilityInfo->GetGlobalDisplayRect();
                 globalDisplayRect.width_ =
                     static_cast<uint32_t>(globalDisplayRect.width_ * hookWindowInfo.widthHookRatio);
                 windowVisibilityInfo->rect_ = rect;
@@ -15637,12 +15630,6 @@ WMError SceneSessionManager::GetVisibilityWindowInfo(std::vector<sptr<WindowVisi
                     "hooked globalDisplay width:%{public}u, widthHookRatio:%{public}f.", where,
                     session->GetPersistentId(), rect.width_, globalDisplayRect.width_, hookWindowInfo.widthHookRatio);
             }
-            TLOGD(WmsLogTag::WMS_ATTRIBUTE, "%{public}s: winId=%{public}d, Zorder=%{public}d, displayId=%{public}u" PRIu64
-                ",globalDisplayRect=%{public}s, globalRect=%{public}s", 
-                where, static_cast<int32_t>(session->GetPersistentId()), session->GetZOrder(),
-                windowVisibilityInfo->GetDisplayId(),
-                windowVisibilityInfo->GetGlobalDisplayRect().ToString().c_str(),
-                windowVisibilityInfo->GetGlobalRect().ToString().c_str());
             infos.emplace_back(windowVisibilityInfo);
         }
         SortVisibilityWindowInfos(infos);
