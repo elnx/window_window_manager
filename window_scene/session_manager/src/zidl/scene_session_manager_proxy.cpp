@@ -35,6 +35,7 @@ namespace {
 constexpr int32_t CYCLE_LIMIT = 1000;
 constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "SceneSessionManagerProxy"};
 constexpr DisplayId VIRTUAL_DISPLAY_ID = 999;
+constexpr size_t MAX_DUMP_SIZE = 10 * (1 << 20);
 }
 WSError SceneSessionManagerProxy::CreateAndConnectSpecificSession(const sptr<ISessionStage>& sessionStage,
     const sptr<IWindowEventChannel>& eventChannel, const std::shared_ptr<RSSurfaceNode>& surfaceNode,
@@ -1861,12 +1862,20 @@ void SceneSessionManagerProxy::NotifyDumpInfoResult(const std::vector<std::strin
         WLOGFE("WriteInterfaceToken pfailed");
         return;
     }
+    if (info.size() > MAX_DUMP_SIZE) {
+        WLOGFE("Exceededs max dump size");
+        return;
+    }
     uint32_t vectorSize = static_cast<uint32_t>(info.size());
     if (!data.WriteUint32(vectorSize)) {
         WLOGFE("Write vector size failed");
         return;
     }
     for (const auto& elem : info) {
+        if (elem.length() > MAX_DUMP_SIZE) {
+            WLOGFE("Exceededs max dump size");
+            return;
+        }
         uint32_t curSize = static_cast<uint32_t>(elem.length());
         WLOGFD("NotifyDumpInfoResult infoSize: %{public}u", curSize);
         if (!data.WriteUint32(curSize)) {
