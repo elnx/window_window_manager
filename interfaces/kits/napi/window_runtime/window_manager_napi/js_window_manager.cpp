@@ -1087,16 +1087,6 @@ static napi_value GetTopWindowTask(napi_value nativeContext, napi_env env, napi_
         }
     };
     NapiAsyncTask::CompleteCallback complete = [lists, newApi](napi_env env, NapiAsyncTask& task, int32_t status) {
-        if (lists == nullptr) {
-            if (newApi) {
-                task.Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-                    "[window][getLastWindow]msg: NAPI abnormal"));
-            } else {
-                task.Reject(env, JsErrUtils::CreateJsError(env, WMError::WM_ERROR_NULLPTR,
-                    "[window][getLastWindow]msg: NAPI abnormal"));
-            }
-            return;
-        }
         if (lists->errorCode != 0) {
             if (newApi) {
                 task.Reject(env, JsErrUtils::CreateJsError(env, static_cast<WmErrorCode>(lists->errorCode),
@@ -1121,11 +1111,9 @@ static napi_value GetTopWindowTask(napi_value nativeContext, napi_env env, napi_
         task.Resolve(env, CreateJsWindowObject(env, lists->window));
         WLOGD("Get top window success");
     };
-    napi_value result = nullptr;
-    auto asyncTask = CreateAsyncTask(env, callback,
-        std::make_unique<NapiAsyncTask::ExecuteCallback>(std::move(execute)),
-        std::make_unique<NapiAsyncTask::CompleteCallback>(std::move(complete)), &result);
-    NapiAsyncTask::Schedule("JsWindowManager::OnGetTopWindow", env, std::move(asyncTask));
+    napi_value result = nullptr;	 
+    NapiAsyncTask::Schedule("JsWindowManager::OnGetTopWindow",	 
+        env, CreateAsyncTaskWithLastParam(env, callback, std::move(execute), std::move(complete), &result));
     return result;
 }
 
