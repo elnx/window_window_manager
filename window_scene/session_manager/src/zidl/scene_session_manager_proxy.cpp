@@ -1862,23 +1862,15 @@ void SceneSessionManagerProxy::NotifyDumpInfoResult(const std::vector<std::strin
         WLOGFE("WriteInterfaceToken pfailed");
         return;
     }
-    if (info.size() > MAX_DUMP_SIZE) {
-        WLOGFE("Exceededs max dump size");
-        return;
-    }
-    uint32_t vectorSize = static_cast<uint32_t>(info.size());
-    if (!data.WriteUint32(vectorSize)) {
+    uint64_t vectorSize = static_cast<uint64_t>(info.size());
+    if (!data.WriteUint64(vectorSize)) {
         WLOGFE("Write vector size failed");
         return;
     }
     for (const auto& elem : info) {
-        if (elem.length() > MAX_DUMP_SIZE) {
-            WLOGFE("Exceededs max dump size");
-            return;
-        }
-        uint32_t curSize = static_cast<uint32_t>(elem.length());
+        uint64_t curSize = static_cast<uint64_t>(elem.length());
         WLOGFD("NotifyDumpInfoResult infoSize: %{public}u", curSize);
-        if (!data.WriteUint32(curSize)) {
+        if (!data.WriteUint64(curSize)) {
             WLOGFE("Write info size failed");
             return;
         }
