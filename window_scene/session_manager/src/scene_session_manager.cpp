@@ -979,6 +979,8 @@ void SceneSessionManager::LoadFreeMultiWindowConfig(bool enable)
         item = config["windowEffect"];
         if (item.IsMap()) {
             ConfigWindowEffect(item, appWindowSceneConfig_);
+        } else {
+            appWindowSceneConfig_ = AppWindowSceneConfig();
         }
     }
     systemConfig_.freeMultiWindowEnable_ = enable;

@@ -285,5 +285,26 @@ HWTEST_F(SceneSessionManagerTest, StartOrMinimizeUIAbilityBySCB2, Function | Sma
     WSError ret = ssm_->StartOrMinimizeUIAbilityBySCB(sceneSession, false);
     EXPECT_EQ(ret, WSError::WS_OK);
 }
+
+/**
+ * @tc.name: LoadFreeMultiWindowConfigWithoutWindowEffect
+ * @tc.desc: Test LoadFreeMultiWindowConfig sets appWindowSceneConfig_ to default when windowEffect is not present
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest, LoadFreeMultiWindowConfigWithoutWindowEffect, TestSize.Level1)
+{
+    ssm_->sceneSessionMap_.clear();
+    
+    AppWindowSceneConfig defaultConfig;
+    
+    ssm_->LoadFreeMultiWindowConfig(false);
+    
+    const auto& currentConfig = ssm_->GetWindowSceneConfig();
+    EXPECT_EQ(currentConfig.floatCornerRadius_, defaultConfig.floatCornerRadius_);
+    EXPECT_EQ(currentConfig.uiType_, defaultConfig.uiType_);
+    EXPECT_EQ(currentConfig.multiWindowUIType_, defaultConfig.multiWindowUIType_);
+    EXPECT_EQ(currentConfig.backgroundScreenLock_, defaultConfig.backgroundScreenLock_);
+    EXPECT_EQ(currentConfig.rotationMode_, defaultConfig.rotationMode_);
+}
 } // namespace Rosen
 } // namespace OHOS
