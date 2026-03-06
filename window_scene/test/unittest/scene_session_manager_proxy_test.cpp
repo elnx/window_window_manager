@@ -52,13 +52,13 @@ void sceneSessionManagerProxyTest::TearDown() {}
 namespace {
 /**
  * @tc.name: NotifyDumpInfoResult
- * @tc.desc: normal function
+ * @tc.desc: NotifyDumpInfoResult
  * @tc.type: FUNC
  */
 HWTEST_F(sceneSessionManagerProxyTest, NotifyDumpInfoResult, TestSize.Level1)
 {
     sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
-    EXPECT_NE(iRemoteObjectMocker, nullptr);
+    ASSERT_NE(iRemoteObjectMocker, nullptr);
     sptr<SceneSessionManagerProxy> sceneSessionManagerProxy =
         sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
 
