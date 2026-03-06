@@ -2538,6 +2538,7 @@ void ScreenSessionManager::HandleRotationCorrectionExemption(sptr<DisplayInfo>& 
         }
         rotationCorrectionExemptionList = rotationCorrectionExemptionList_;
     }
+    TLOGD(WmsLogTag::DMS, "Not supported in");
     std::string bundleName = SysCapUtil::GetBundleName();
     if (std::find(rotationCorrectionExemptionList.begin(), rotationCorrectionExemptionList.end(), bundleName) !=
         rotationCorrectionExemptionList.end()) {
