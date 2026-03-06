@@ -2008,10 +2008,10 @@ export class TitleButtonRectInternal implements TitleButtonRect {
   width: int;
   height: int;
 }
- 
+
 /**
  * The decor button style of the window.
- * 
+ *
  * @interface DecorButtonStyle
  * @syscap SystemCapability.Window.SessionManager
  * @atomicservice
@@ -2020,44 +2020,44 @@ export class TitleButtonRectInternal implements TitleButtonRect {
 export interface DecorButtonStyle {
   /**
    * color mode.
-   * 
+   *
    * @type { ?colorMode }
    * @syscap SystemCapability.Window.SessionManager
    * @atomicservice
    * @since 14
    */
   colorMode?: ConfigurationConstant.ColorMode;
- 
+
   /**
    * button background size when hover.
-   * 
+   *
    * @type { ?int }
    * @syscap SystemCapability.Window.SessionManager
    * @atomicservice
    * @since 14
    */
   buttonBackgroundSize?: int;
- 
+
   /**
    * button spacing.
-   * 
+   *
    * @type { ?int }
    * @syscap SystemCapability.Window.SessionManager
    * @atomicservice
    * @since 14
    */
   spacingBetweenButtons?: int;
- 
+
   /**
    * close button right margin.
-   * 
+   *
    * @type { ?int }
    * @syscap SystemCapability.Window.SessionManager
    * @atomicservice
    * @since 14
    */
   closeButtonRightMargin?: int;
- 
+
   /**
    * button icon size.
    *
@@ -2067,7 +2067,7 @@ export interface DecorButtonStyle {
    * @since 20
    */
   buttonIconSize?: int;
- 
+
   /**
    * corner radius of button background when hover.
    *
@@ -2078,7 +2078,7 @@ export interface DecorButtonStyle {
    */
   buttonBackgroundCornerRadius?: int;
 }
- 
+
 export class DecorButtonStyleInternal implements DecorButtonStyle {
   colorMode?: ConfigurationConstant.ColorMode;
   buttonBackgroundSize?: int;
@@ -2087,7 +2087,7 @@ export class DecorButtonStyleInternal implements DecorButtonStyle {
   buttonIconSize?: int;
   buttonBackgroundCornerRadius?: int;
 }
- 
+
 export interface WindowTitleButtonVisibleParam {
   isMaximizeButtonVisible: boolean;
   isMinimizeButtonVisible: boolean;
@@ -2096,14 +2096,14 @@ export interface WindowTitleButtonVisibleParam {
 
 /**
  * Options for subwindow creation
- * 
+ *
  * @interface SubWindowOptions
  * @syscap SystemCapability.Window.SessionManager
  * @since 11
  */
 /**
  * Options for subwindow creation
- * 
+ *
  * @interface SubWindowOptions
  * @syscap SystemCapability.Window.SessionManager
  * @atomicservice
@@ -2112,14 +2112,14 @@ export interface WindowTitleButtonVisibleParam {
 export interface SubWindowOptions {
   /**
    * Indicates subwindow title
-   * 
+   *
    * @type { string }
    * @syscap SystemCapability.Window.SessionManager
    * @since 11
    */
   /**
    * Indicates subwindow title
-   * 
+   *
    * @type { string }
    * @syscap SystemCapability.Window.SessionManager
    * @atomicservice
@@ -2128,14 +2128,14 @@ export interface SubWindowOptions {
   title: string;
   /**
    * Indicates decor of subwindow
-   * 
+   *
    * @type { boolean }
    * @syscap SystemCapability.Window.SessionManager
    * @since 11
    */
   /**
    * Indicates decor of subwindow
-   * 
+   *
    * @type { boolean }
    * @syscap SystemCapability.Window.SessionManager
    * @atomicservice
@@ -2144,7 +2144,7 @@ export interface SubWindowOptions {
   decorEnabled: boolean;
   /**
    * Indicates modality of subwindow
-   * 
+   *
    * @type { ?boolean }
    * @syscap SystemCapability.Window.SessionManager
    * @atomicservice
@@ -2153,7 +2153,7 @@ export interface SubWindowOptions {
   isModal?: boolean;
   /**
    * Indicates whether subwindow is topmost
-   * 
+   *
    * @type { ?boolean }
    * @syscap SystemCapability.Window.SessionManager
    * @systemapi Hide this for inner system use.
@@ -2162,7 +2162,7 @@ export interface SubWindowOptions {
   isTopmost?: boolean;
   /**
    * Indicates modality type of subwindow
-   * 
+   *
    * @type { ?ModalityType }
    * @syscap SystemCapability.Window.SessionManager
    * @atomicservice
@@ -2171,7 +2171,7 @@ export interface SubWindowOptions {
   modalityType?: ModalityType;
   /**
    * Indicates position and size of subwindow
-   * 
+   *
    * @type { ?Rect }
    * @syscap SystemCapability.Window.SessionManager
    * @atomicservice
@@ -2180,7 +2180,7 @@ export interface SubWindowOptions {
   windowRect?: Rect;
   /**
    * Indicates whether subwindow support fullscreen
-   * 
+   *
    * @type { ?boolean }
    * @syscap SystemCapability.Window.SessionManager
    * @atomicservice
@@ -2189,7 +2189,7 @@ export interface SubWindowOptions {
   maximizeSupported?: boolean;
   /**
    * Indicates zlevel of subwindow
-   * 
+   *
    * @type { ?int }
    * @syscap SystemCapability.Window.SessionManager
    * @atomicservice
@@ -2198,7 +2198,7 @@ export interface SubWindowOptions {
   zLevel?: int;
   /**
    * Indicates whether subwindow show outline
-   * 
+   *
    * @type { ?boolean }
    * @syscap SystemCapability.Window.SessionManager
    * @atomicservice
@@ -2398,7 +2398,7 @@ export class ExtConfigRect implements Rect {
       this.nativeObj = nativeObj;
       extConfigRegister.register(this, nativeObj);
   }
-  
+
   set left(value: int) {
     this.setLeft(this.nativeObj, value);
   }
@@ -2495,7 +2495,7 @@ export class ExtConfigSubWindowOptions implements SubWindowOptions {
   public native setIsModal(nativeObj: long, value: boolean): void;
   public native getIsModal(nativeObj: long): boolean;
   public native setIsTopmost(nativeObj: long, value: boolean): void;
-  public native getIsTopmost(nativeObj: long): boolean; 
+  public native getIsTopmost(nativeObj: long): boolean;
 }
 
 export class ExtConfigSystemWindowOptions implements SystemWindowOptions {
@@ -2773,7 +2773,7 @@ export class WindowStageInternal implements WindowStage {
           });
       });
     }
-    
+
     public on<T>(eventType: string, callback: Callback<T>): void {
       this.onSync(this.nativeObj, eventType, callback);
     }
@@ -2818,7 +2818,7 @@ export class WindowStageInternal implements WindowStage {
         });
       });
     }
- 
+
     public removeImageForRecent(): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
         try {
@@ -3141,7 +3141,7 @@ export class WindowInternal implements Window {
     public createSubWindowWithOptions(name: string, options: SubWindowOptions): Promise<Window> {
       return new Promise<Window>((resolve: (value: Window) => void, reject: (error: BusinessError) => void) => {
         taskpool.execute((): Window => {
-          return this.createSubWindowWithOptionsSync(this.nativeObj, name, options); 
+          return this.createSubWindowWithOptionsSync(this.nativeObj, name, options);
         }).then((ret: Any) => {
           resolve(ret as Window);
         }).catch((err: Any) => {
@@ -3160,7 +3160,7 @@ export class WindowInternal implements Window {
           reject(err as BusinessError);
         });
       });
-    }  
+    }
 
     public restoreMainWindow(wantParameters?: Record<string, object>): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ): void => {
@@ -3172,7 +3172,7 @@ export class WindowInternal implements Window {
           reject(err as BusinessError);
         });
       });
-    }  
+    }
 
     public static transferStatic(input: Any): Object {
       return WindowInternal.nativeTransferStatic(ESValue.wrap(input));
@@ -4371,7 +4371,7 @@ export class WindowInternal implements Window {
     public onNoInteractionDetected(timeout: long, callback: Callback<void>): void {
       this.onNoInteractionDetected(this.nativeObj, 'noInteractionDetected', timeout, callback as WindowVoidCallback);
     }
-    
+
     public onKeyboardHeightChange(callback: Callback<int>): void {
       this.onSync(this.nativeObj, "keyboardHeightChange", callback);
     }
@@ -4416,7 +4416,7 @@ export class WindowInternal implements Window {
     public offNoInteractionDetected(callback?: Callback<void>): void {
       this.offSync(this.nativeObj, 'noInteractionDetected', callback);
     }
-    
+
     public offKeyboardHeightChange(callback?: Callback<int>): void {
       this.offSync(this.nativeObj, "keyboardHeightChange", callback);
     }
@@ -4714,7 +4714,7 @@ export class WindowInternal implements Window {
       });
     }
 
-    public bindDialogTarget(token: rpc.RemoteObject, deathCallback: Callback<void>, 
+    public bindDialogTarget(token: rpc.RemoteObject, deathCallback: Callback<void>,
       callback: AsyncCallback<void>): void {
       taskpool.execute((): void => {
         this.bindDialogTargetWithRemoteObjectSync(this.nativeObj, token, deathCallback);
@@ -4737,7 +4737,7 @@ export class WindowInternal implements Window {
       });
     }
 
-    public bindDialogTarget(requestInfo: dialogRequest.RequestInfo, deathCallback: Callback<void>, 
+    public bindDialogTarget(requestInfo: dialogRequest.RequestInfo, deathCallback: Callback<void>,
       callback: AsyncCallback<void>): void {
       taskpool.execute((): void => {
         this.bindDialogTargetWithRequestInfoSync(this.nativeObj, requestInfo, deathCallback);
@@ -5610,7 +5610,7 @@ export function getLastWindow(ctx: BaseContext): Promise<Window> {
     }).catch((err: Any) => {
       reject(err as BusinessError);
     });
-  }); 
+  });
 }
 
 export function getLastWindow(ctx: BaseContext, callback: AsyncCallback<Window>): void {
@@ -5871,7 +5871,7 @@ export function setWindowLayoutMode(mode: WindowLayoutMode): Promise<void> {
       }).catch((err: Any) => {
           reject(err as BusinessError);
       });
-  }); 
+  });
 }
 
 export interface MainWindowInfo {
