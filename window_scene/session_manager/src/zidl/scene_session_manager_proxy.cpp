@@ -1868,7 +1868,7 @@ void SceneSessionManagerProxy::NotifyDumpInfoResult(const std::vector<std::strin
     }
     for (const auto& elem : info) {
         uint64_t curSize = static_cast<uint64_t>(elem.length());
-        WLOGFD("NotifyDumpInfoResult infoSize: %{public}u", curSize);
+        WLOGFD("NotifyDumpInfoResult infoSize: %{public}" PRIu64, curSize);
         if (!data.WriteUint64(curSize)) {
             WLOGFE("Write info size failed");
             return;
