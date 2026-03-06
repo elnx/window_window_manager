@@ -1047,7 +1047,7 @@ napi_value CreateJsWindowInfoObject(napi_env env, const sptr<WindowVisibilityInf
         GetRectAndConvertToJsValue(env, info->GetGlobalDisplayRect()));
     napi_set_named_property(env, objValue, "globalRect",
         GetRectAndConvertToJsValue(env, info->GetGlobalRect()));
-    napi_set_named_property(env, objValue, "displayId", CreateJsValue(env, static_cast<int64_t>(info->GetDisplayId())));
+    napi_set_named_property(env, objValue, "displayId", CreateJsValue(env, static_cast<uint64_t>(info->GetDisplayId())));
     napi_set_named_property(env, objValue, "bundleName", CreateJsValue(env, info->GetBundleName()));
     napi_set_named_property(env, objValue, "abilityName", CreateJsValue(env, info->GetAbilityName()));
     napi_set_named_property(env, objValue, "windowId", CreateJsValue(env, info->GetWindowId()));
