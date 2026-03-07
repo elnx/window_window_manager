@@ -14,6 +14,7 @@
  */
 
 #include <gtest/gtest.h>
+#include <pointer_event.h>
 #include "session_manager/include/scene_session_manager.h"
 
 using namespace testing;
