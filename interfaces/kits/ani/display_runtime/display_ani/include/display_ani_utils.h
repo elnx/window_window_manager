@@ -115,7 +115,7 @@ public:
         auto ret = vm_->DetachCurrentThread();
         TLOGD(WmsLogTag::WMS_ATTRIBUTE, "[ANI] detach: ret=%{public}d", static_cast<int32_t>(ret));
     }
-
+ 
     ani_env* GetAniEnv()
     {
         if (vm_ == nullptr) {

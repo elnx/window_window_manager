@@ -62,22 +62,8 @@ const float DEFAULT_HEADROOM = 1.0f;
 const float DEFAULT_SDR_NITS = 500.0f;
 constexpr uint32_t DISPLAY_A_WIDTH = 2472;
 constexpr float DEFAULT_SNAPSHOT_SCALE = 1.0f;
-
-/**
- * @struct HookInfo.
- *
- * @brief hook diaplayinfo deepending on the window size.
- */
-struct DMHookInfo {
-    uint32_t width_;
-    uint32_t height_;
-    float_t density_;
-    uint32_t rotation_;
-    bool enableHookRotation_;
-    uint32_t displayOrientation_;
-    bool enableHookDisplayOrientation_;
-    bool isFullScreenInForceSplit_;
-};
+constexpr uint64_t PC_WATCH_DOG_TIME_INTERVAL = 10 * 1000;
+constexpr uint64_t NON_PC_WATCH_DOG_TIME_INTERVAL = 5 * 1000;
 
 /**
  * @brief Power state change reason.
@@ -684,6 +670,23 @@ struct DMRect {
     }
 };
 
+/**
+ * @struct HookInfo.
+ *
+ * @brief hook diaplayinfo deepending on the window size.
+ */
+struct DMHookInfo {
+    uint32_t width_;
+    uint32_t height_;
+    float_t density_;
+    uint32_t rotation_;
+    bool enableHookRotation_;
+    uint32_t displayOrientation_;
+    bool enableHookDisplayOrientation_;
+    DMRect actualRect_ = { 0, 0, 0, 0};
+    bool isFullScreenInForceSplit_;
+};
+
 struct CaptureOption {
     DisplayId displayId_ = DISPLAY_ID_INVALID;
     bool isNeedNotify_ = true;
@@ -808,6 +811,7 @@ struct SessionOption {
     bool isRotationLocked_;
     int32_t rotation_;
     std::map<int32_t, int32_t> rotationOrientationMap_;
+    bool isBooting_ { false };
 };
 
 /**

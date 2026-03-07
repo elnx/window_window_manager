@@ -137,6 +137,9 @@ public:
     static bool ParseJsonObjectToEnumMap(const nlohmann::json& j,
         std::unordered_map<FoldDisplayMode, int32_t>& resultMap);
     static FoldDisplayMode ConvertStringToFoldDisplayModeSafely(const std::string& str);
+    static void RegisterSettingOsSwitchStatusObserver(SettingObserver::UpdateFunc func);
+    static void UnregisterSettingOsSwitchStatusObserver();
+    static bool GetOsSwitchStatus(std::string& status, const std::string& key = SETTING_OS_SWITCH_STATUS);
 private:
     static const constexpr char* SETTING_DPI_KEY {"user_set_dpi_value"};
     static const constexpr char* SETTING_CAST_KEY {"huaweicast.data.privacy_projection_state"};
@@ -169,6 +172,7 @@ private:
     static sptr<SettingObserver> borderingAreaPercentObserver_;
     static sptr<SettingObserver> coordinationReadyObserver_;
     static sptr<SettingObserver> wiredScreenGamutObserver_;
+    static sptr<SettingObserver> osSwitchStatusObserver_;
 };
 } // namespace Rosen
 } // namespace OHOS
