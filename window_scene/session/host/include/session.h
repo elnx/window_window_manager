@@ -423,6 +423,8 @@ public:
     void SetSessionGlobalRect(const WSRect& rect);
     void SetSessionRequestRect(const WSRect& rect);
     WSRect GetSessionRequestRect() const;
+    void SetLayerPartRender(bool isLayerPartRender);
+    bool GetLayerPartRender() const;
     std::string GetWindowName() const;
     WSRect GetLastLayoutRect() const;
     WSRect GetLayoutRect() const;
@@ -593,6 +595,8 @@ public:
     void SetIsMidScene(bool isMidScene);
     bool GetIsMidScene() const;
     WSError GetIsMidScene(bool& isMidScene) override;
+    void SetIsNeedRemoveSnapShot(bool isNeedRemoveSnapShot);
+    bool GetIsNeedRemoveSnapShot() const;
 
     /*
      * Keyboard Window
@@ -1214,6 +1218,7 @@ private:
      * Multi Window
      */
     bool isMidScene_ = false;
+    std::atomic<bool> isNeedRemoveSnapShot_ { true };
 
     WSRect preRect_;
     int32_t callingPid_ = -1;
@@ -1316,7 +1321,7 @@ private:
     bool isOutlineEnabled_ = false;
     OutlineStyleParams outlineStyleParams_;
     OutlineParamsChangeCallbackFunc outlineParamsChangeCallback_;
+    bool isLayerPartRender_ = false;
 };
 } // namespace OHOS::Rosen
-
 #endif // OHOS_ROSEN_WINDOW_SCENE_SESSION_H

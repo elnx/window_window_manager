@@ -323,10 +323,11 @@ void DisplayManagerAni::OnRegisterCallback(ani_env* env, ani_string type, ani_re
     ani_vm* vm = nullptr;
     ani_status aniRet = env->GetVM(&vm);
     if (aniRet != ANI_OK || vm == nullptr) {
-        TLOGE(WmsLogTag::DMS, "[ANI] Get vm failed, ret: %{public}u", aniRet);
+        TLOGE(WmsLogTag::DMS, "[ANI] Get vm failed, retL: %{public}u", aniRet);
+        env->GlobalReference_Delete(cbRef);
         return;
     }
-    sptr<DisplayAniListener> displayAniListener = new(std::nothrow) DisplayAniListener(env, vm);
+    sptr<DisplayAniListener> displayAniListener = sptr<DisplayAniListener>::MakeSptr(env, vm);
     if (displayAniListener == nullptr) {
         TLOGE(WmsLogTag::DMS, "[ANI]displayListener is nullptr");
         env->GlobalReference_Delete(cbRef);
@@ -426,7 +427,7 @@ void DisplayManagerAni::OnRegisterDisplayAttributeListener(ani_env* env, ani_obj
     ani_vm* vm = nullptr;
     ani_status aniRet = env->GetVM(&vm);
     if (aniRet != ANI_OK || vm == nullptr) {
-        TLOGE(WmsLogTag::DMS, "[ANI] Get vm failed, ret: %{public}u", aniRet);
+        TLOGE(WmsLogTag::DMS, "[ANI] Get vm failed, retL: %{public}u", aniRet);
         return;
     }
     TLOGI(WmsLogTag::DMS, "[ANI] OnRegisterDisplayAttributeListener");
