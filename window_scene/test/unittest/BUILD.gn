@@ -92,6 +92,7 @@ group("unittest") {
       ":ws_scene_session_manager_lifecycle_test2",
       ":ws_scene_session_manager_lite_stub_test",
       ":ws_scene_session_manager_one_test",
+      ":ws_scene_session_manager_event_test",
       ":ws_scene_session_manager_proxy_lifecycle_test",
       ":ws_scene_session_manager_proxy_test",
       ":ws_scene_session_manager_stub_test",
@@ -603,6 +604,39 @@ ohos_unittest("ws_scene_session_manager_test") {
     "bundle_framework:appexecfwk_base",
     "bundle_framework:appexecfwk_core",
     "eventhandler:libeventhandler",
+    "safwk:system_ability_fwk",
+  ]
+}
+
+ohos_unittest("ws_scene_session_manager_event_test") {
+  module_out_path = module_out_path
+
+  include_dirs = [
+    "${window_base_path}/test/common/utils/include/",
+    "${window_base_path}/window_scene/test/mock",
+  ]
+
+  sources = [
+    "${window_base_path}/window_scene/test/mock/mock_accesstoken_kit.cpp",
+    "scene_session_manager_event_test.cpp",
+  ]
+
+  cflags_cc = [ "-Wno-thread-safety" ]
+
+  deps = [ ":ws_unittest_common" ]
+
+  external_deps = test_external_deps
+  external_deps += [
+    "ability_base:configuration",
+    "ability_base:session_info",
+    "ability_runtime:ability_context_native",
+    "ability_runtime:ability_manager",
+    "ability_runtime:app_context",
+    "ability_runtime:mission_info",
+    "bundle_framework:appexecfwk_base",
+    "bundle_framework:appexecfwk_core",
+    "eventhandler:libeventhandler",
+    "input:libmmi-client",
     "safwk:system_ability_fwk",
   ]
 }
