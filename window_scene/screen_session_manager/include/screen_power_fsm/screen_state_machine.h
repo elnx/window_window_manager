@@ -72,6 +72,7 @@ enum class ScreenPowerEvent {
     SYNC_POWER_ON, //Special scenario, PMS force synchronization ON state
     SET_SCREEN_POWER_FOR_ALL_DOZE,
     SET_SCREEN_POWER_FOR_ALL_DOZE_SUSPEND,
+    SET_SCREEN_POWER_FOR_ALL_FORCE_POWER_OFF,
     SCREEN_POWER_EVENT_MAX,
 };
 
