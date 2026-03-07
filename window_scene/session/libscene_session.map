@@ -350,11 +350,11 @@
             OHOS::Rosen::SceneSession::SetIsUserRequestedExit*;
             OHOS::Rosen::SceneSession::RegisterNotifyOccupiedAreaChangeCallback*;
             OHOS::Rosen::SceneSession::RegisterRecoverWindowEffectCallback*;
-            OHOS::Rosen::MoveDragController::SetMoveResampleSystemConfig*;
+            OHOS::Rosen::MoveDragController::SaveMoveResampleSystemConfig*;
+            OHOS::Rosen::MoveDragController::SaveMovingEventThrottleSystemConfig*;
             OHOS::Rosen::SessionStub::OnRemoteRequest*;
             OHOS::Rosen::Session::*;
             OHOS::Rosen::ExtensionSession::*;
-            OHOS::Rosen::PARAM_KEY::*;
             
             virtual?thunk?to?OHOS::Rosen::Session::~Session*;
             non-virtual?thunk?to?OHOS::Rosen::Session::*;
