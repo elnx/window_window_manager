@@ -21,8 +21,8 @@
 
 #include "input_manager.h"
 #include "marshalling_helper.h"
+#include "display_manager.h"
 #include "window_adapter.h"
-#include "window_adapter_lite.h"
 #include "window_display_change_adapter.h"
 #include "window_manager_agent.h"
 #include "window_manager_hilog.h"
@@ -2021,25 +2021,18 @@ WMError WindowManager::GetAllMainWindowInfo(std::vector<sptr<MainWindowInfo>>& i
     return ret;
 }
 
-WMError WindowManager::GetMainWindowIdentityInfo(const sptr<IRemoteObject>& abilityToken,
+WMError WindowManager::GetWindowIdentityInfo(int32_t windowId,
     WindowIdentityInfo& windowInfo) const
 {
-    if (abilityToken == nullptr) {
-        TLOGE(WmsLogTag::WMS_MAIN, "abilityToken is null");
-        return WMError::WM_ERROR_NULLPTR;
+    if (windowId == INVALID_SESSION_ID) {
+        TLOGE(WmsLogTag::WMS_MAIN, "windowId is invalid");
+        return WMError::WM_ERROR_INVALID_PARAM;
     }
-    MainWindowInfo mainWindowInfo;
-    WMError ret = WindowAdapterLite::GetInstance(userId_).GetMainWindowInfoByToken(abilityToken, mainWindowInfo);
-    if (ret != WMError::WM_OK) {
-        TLOGE(WmsLogTag::WMS_MAIN, "GetMainWindowInfoByToken failed");
-        return ret;
-    }
-
     WindowInfoOption option;
-    option.windowInfoTypeOption = WindowInfoTypeOption::WINDOW_META_INFO;
-    option.windowId = mainWindowInfo.persistentId_;
+    option.windowInfoTypeOption = WindowInfoTypeOption::WINDOW_META_INFO | WindowInfoTypeOption::WINDOW_DISPLAY_INFO;
+    option.windowId = windowId;
     std::vector<sptr<WindowInfo>> infos;
-    ret = WindowAdapter::GetInstance(userId_).ListWindowInfo(option, infos);
+    WMError ret = WindowAdapter::GetInstance(userId_).ListWindowInfo(option, infos);
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_MAIN, "ListWindowInfo failed, windowId:%{public}d", option.windowId);
         return ret;
@@ -2051,6 +2044,13 @@ WMError WindowManager::GetMainWindowIdentityInfo(const sptr<IRemoteObject>& abil
 
     windowInfo.windowId = infos[0]->windowMetaInfo.windowId;
     windowInfo.windowName = infos[0]->windowMetaInfo.windowName;
+    windowInfo.displayId = infos[0]->windowDisplayInfo.displayId;
+    auto display = DisplayManager::GetInstance().GetDisplayById(windowInfo.displayId);
+    if (display == nullptr) {
+        TLOGE(WmsLogTag::WMS_MAIN, "display is null, displayId:%{public}" PRIu64, windowInfo.displayId);
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    windowInfo.displayName = display->GetName();
     return WMError::WM_OK;
 }
 

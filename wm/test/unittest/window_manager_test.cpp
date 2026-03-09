@@ -2850,16 +2850,16 @@ HWTEST_F(WindowManagerTest, GetAllMainWindowInfo, TestSize.Level1)
 }
 
 /**
- * @tc.name: GetMainWindowIdentityInfo
- * @tc.desc: check GetMainWindowIdentityInfo
+ * @tc.name: GetWindowIdentityInfo
+ * @tc.desc: check GetWindowIdentityInfo
  * @tc.type: FUNC
  */
-HWTEST_F(WindowManagerTest, GetMainWindowIdentityInfo, TestSize.Level1)
+HWTEST_F(WindowManagerTest, GetWindowIdentityInfo, TestSize.Level1)
 {
     ASSERT_NE(instance_, nullptr);
     WindowIdentityInfo info;
-    WMError ret = instance_->GetMainWindowIdentityInfo(nullptr, info);
-    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    WMError ret = instance_->GetWindowIdentityInfo(INVALID_SESSION_ID, info);
+    ASSERT_EQ(WMError::WM_ERROR_INVALID_PARAM, ret);
 }
 
 /**

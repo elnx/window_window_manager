@@ -69,6 +69,8 @@ struct WindowLifeCycleInfo {
 struct WindowIdentityInfo {
     int32_t windowId = INVALID_SESSION_ID;
     std::string windowName;
+    DisplayId displayId = DISPLAY_ID_INVALID;
+    std::string displayName;
 };
 
 /**
@@ -1041,13 +1043,13 @@ public:
     WMError GetAllMainWindowInfo(std::vector<sptr<MainWindowInfo>>& infos) const;
 
     /**
-     * @brief Get main window id and window name by ability token.
+     * @brief Get window info by window id.
      *
-     * @param abilityToken Ability token.
-     * @param windowInfo Main window id and name.
+     * @param windowId Window id.
+     * @param windowInfo Window info with display id and display name.
      * @return WM_OK means get success, others means get failed.
      */
-    WMError GetMainWindowIdentityInfo(const sptr<IRemoteObject>& abilityToken, WindowIdentityInfo& windowInfo) const;
+    WMError GetWindowIdentityInfo(int32_t windowId, WindowIdentityInfo& windowInfo) const;
 
     /**
      * @brief Get main window snap shot.
