@@ -22,6 +22,7 @@
 #include "input_manager.h"
 #include "marshalling_helper.h"
 #include "window_adapter.h"
+#include "window_adapter_lite.h"
 #include "window_display_change_adapter.h"
 #include "window_manager_agent.h"
 #include "window_manager_hilog.h"
@@ -2018,6 +2019,39 @@ WMError WindowManager::GetAllMainWindowInfo(std::vector<sptr<MainWindowInfo>>& i
         TLOGE(WmsLogTag::WMS_LIFE, "failed");
     }
     return ret;
+}
+
+WMError WindowManager::GetMainWindowIdentityInfo(const sptr<IRemoteObject>& abilityToken,
+    WindowIdentityInfo& windowInfo) const
+{
+    if (abilityToken == nullptr) {
+        TLOGE(WmsLogTag::WMS_MAIN, "abilityToken is null");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    MainWindowInfo mainWindowInfo;
+    WMError ret = WindowAdapterLite::GetInstance(userId_).GetMainWindowInfoByToken(abilityToken, mainWindowInfo);
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_MAIN, "GetMainWindowInfoByToken failed");
+        return ret;
+    }
+
+    WindowInfoOption option;
+    option.windowInfoTypeOption = WindowInfoTypeOption::WINDOW_META_INFO;
+    option.windowId = mainWindowInfo.persistentId_;
+    std::vector<sptr<WindowInfo>> infos;
+    ret = WindowAdapter::GetInstance(userId_).ListWindowInfo(option, infos);
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_MAIN, "ListWindowInfo failed, windowId:%{public}d", option.windowId);
+        return ret;
+    }
+    if (infos.empty() || infos[0] == nullptr) {
+        TLOGE(WmsLogTag::WMS_MAIN, "window info is empty, windowId:%{public}d", option.windowId);
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+
+    windowInfo.windowId = infos[0]->windowMetaInfo.windowId;
+    windowInfo.windowName = infos[0]->windowMetaInfo.windowName;
+    return WMError::WM_OK;
 }
 
 WMError WindowManager::GetMainWindowSnapshot(const std::vector<int32_t>& windowIds,

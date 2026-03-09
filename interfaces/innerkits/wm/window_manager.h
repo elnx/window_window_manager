@@ -66,6 +66,11 @@ struct WindowLifeCycleInfo {
     std::string windowName;
 };
 
+struct WindowIdentityInfo {
+    int32_t windowId = INVALID_SESSION_ID;
+    std::string windowName;
+};
+
 /**
  * @class IWMSConnectionChangedListener
  *
@@ -1034,6 +1039,15 @@ public:
      * @return WM_OK means get success, others means get failed.
      */
     WMError GetAllMainWindowInfo(std::vector<sptr<MainWindowInfo>>& infos) const;
+
+    /**
+     * @brief Get main window id and window name by ability token.
+     *
+     * @param abilityToken Ability token.
+     * @param windowInfo Main window id and name.
+     * @return WM_OK means get success, others means get failed.
+     */
+    WMError GetMainWindowIdentityInfo(const sptr<IRemoteObject>& abilityToken, WindowIdentityInfo& windowInfo) const;
 
     /**
      * @brief Get main window snap shot.

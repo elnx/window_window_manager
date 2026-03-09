@@ -2850,6 +2850,19 @@ HWTEST_F(WindowManagerTest, GetAllMainWindowInfo, TestSize.Level1)
 }
 
 /**
+ * @tc.name: GetMainWindowIdentityInfo
+ * @tc.desc: check GetMainWindowIdentityInfo
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerTest, GetMainWindowIdentityInfo, TestSize.Level1)
+{
+    ASSERT_NE(instance_, nullptr);
+    WindowIdentityInfo info;
+    WMError ret = instance_->GetMainWindowIdentityInfo(nullptr, info);
+    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+}
+
+/**
  * @tc.name: GetMainWindowSnapshot
  * @tc.desc: check GetMainWindowSnapshot
  * @tc.type: FUNC
