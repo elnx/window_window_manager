@@ -662,6 +662,10 @@ public:
      */
     bool IsFollowCreatorLifecycle() const;
 
+    void SetIsBlockSubwindow(bool isBlockSubwindow);
+
+    bool GetIsBlockSubwindow() const;
+
 private:
     Rect windowRect_ { 0, 0, 0, 0 };
     WindowType type_ { WindowType::WINDOW_TYPE_APP_MAIN_WINDOW };
@@ -713,6 +717,7 @@ private:
     bool isConstrainedModal_ = false;
     int64_t startModalExtensionTimeStamp_ = -1;
     bool followCreatorLifecycle_ = false;
+    bool isBlockSubwindow_ = false;
 };
 } // namespace Rosen
 } // namespace OHOS
