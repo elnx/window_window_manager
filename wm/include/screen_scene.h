@@ -109,6 +109,8 @@ private:
     std::shared_ptr<AppExecFwk::EventHandler> handler_ = nullptr;
     std::function<void(const std::shared_ptr<AppExecFwk::Configuration>&)> configurationUpdateCallback_;
     void RegisterInputEventListener();
+
+    virtual bool GetIsBlockSubwindow() const override { return false; }
 };
 } // namespace Rosen
 } // namespace OHOS

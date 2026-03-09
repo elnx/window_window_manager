@@ -405,12 +405,14 @@ protected:
     using SessionMap = std::map<std::string, std::pair<int32_t, sptr<WindowSessionImpl>>>;
     sptr<WindowSessionImpl> FindParentMainSession(uint32_t parentId, const SessionMap& sessionMap);
 
-    /*
-     * Window Recover
-     */
+     /*
+      * Window Recover
+      */
     WMError RecoverAndConnectSpecificSession();
     WMError RecoverAndReconnectSceneSession();
     void RegisterWindowRecoverStateChangeListener();
+
+    virtual bool GetIsBlockSubwindow() const override { return false; }
 
 private:
     WMError DestroyInner(bool needNotifyServer);

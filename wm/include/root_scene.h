@@ -195,6 +195,8 @@ private:
      * watch
      */
     NotifyWatchFocusActiveChangeCallback notifyWatchFocusActiveChangeCallback_ = nullptr;
+
+    virtual bool GetIsBlockSubwindow() const override { return false; }
 };
 } // namespace Rosen
 } // namespace OHOS

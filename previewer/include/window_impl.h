@@ -255,7 +255,9 @@ public:
      */
     static void UpdateConfigurationSyncForAll(const std::shared_ptr<AppExecFwk::Configuration>& configuration);
     void UpdateConfigurationSync(const std::shared_ptr<AppExecFwk::Configuration>& configuration) override;
-    uint32_t GetApiTargetVersion() const;
+    uint32_t_t GetApiTargetVersion() const;
+
+    virtual bool GetIsBlockSubwindow() const override { return false; }
 
 private:
     static sptr<Window> FindWindowById(uint32_t windowId);
