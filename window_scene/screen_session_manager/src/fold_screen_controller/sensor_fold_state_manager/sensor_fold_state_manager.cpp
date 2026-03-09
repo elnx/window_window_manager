@@ -20,13 +20,18 @@
 #include "fold_screen_controller/fold_screen_policy.h"
 #include "fold_screen_state_internel.h"
 #include "screen_session_manager/include/screen_session_manager.h"
+#include "task_sequence_process.h"
 #include "window_manager_hilog.h"
 #ifdef POWER_MANAGER_ENABLE
 #include <power_mgr_client.h>
 #endif
 
 namespace OHOS::Rosen {
-SensorFoldStateManager::SensorFoldStateManager() = default;
+SensorFoldStateManager::SensorFoldStateManager()
+{
+    displayModeTaskSequenceProcess_ = std::make_shared<TaskSequenceProcess>(1, 0, "secondary_fold_status_task_queue");
+}
+
 SensorFoldStateManager::~SensorFoldStateManager() = default;
 
 void SensorFoldStateManager::HandleAngleChange(float angle, int hall, sptr<FoldScreenPolicy> foldScreenPolicy) {}
@@ -131,10 +136,14 @@ void SensorFoldStateManager::HandleSensorChange(FoldStatus nextState, const std:
         }
         manager->ProcessNotifyFoldStatusChange(currentState, newState, angles, policy);
     };
-    std::shared_ptr<TaskScheduler> taskScheduler = ScreenSessionManager::GetInstance().GetPowerTaskScheduler();
-    if (taskScheduler != nullptr) {
-        taskScheduler->PostAsyncTask(task, "secondaryFoldStatusChange");
-    }
+    std::function<void()> sequenceTask = [task, this] {
+        std::shared_ptr<TaskScheduler> taskScheduler = ScreenSessionManager::GetInstance().GetPowerTaskScheduler();
+        if (taskScheduler != nullptr) {
+            taskScheduler->PostAsyncTask(task, "secondaryFoldStatusChange");
+        }
+        displayModeTaskSequenceProcess_->FinishTask();
+    };
+    displayModeTaskSequenceProcess_->AddTask(sequenceTask);
 }
 
 void SensorFoldStateManager::ProcessNotifyFoldStatusChange(FoldStatus currentStatus, FoldStatus nextStatus,

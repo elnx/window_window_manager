@@ -24,6 +24,8 @@
 #include "dm_common.h"
 #include "fold_screen_controller/fold_screen_policy.h"
 namespace OHOS::Rosen {
+class TaskSequenceProcess;
+
 enum class ReportTentModeStatus : int32_t {
     NORMAL_EXIT_TENT_MODE = 0,
     NORMAL_ENTER_TENT_MODE = 1,
@@ -57,6 +59,7 @@ protected:
     inline static bool isInOneStep_ = false;
     inline static std::condition_variable oneStep_;
     inline static std::mutex oneStepMutex_;
+    std::shared_ptr<TaskSequenceProcess> displayModeTaskSequenceProcess_ = nullptr;
 
 private:
     void ReportNotifyFoldStatusChange(int32_t currentStatus, int32_t nextStatus, float postureAngle);

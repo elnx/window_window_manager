@@ -28,6 +28,8 @@
 
 namespace OHOS::Rosen {
 
+constexpr uint64_t NO_NEED_START_TIMER = 0;
+
 struct TaskInfo {
     uint64_t sn{0};
     std::function<void()> task{nullptr};

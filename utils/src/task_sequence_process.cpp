@@ -147,6 +147,9 @@ void TaskSequenceProcess::ExecTask()
 
 void TaskSequenceProcess::StartSysTimer()
 {
+    if (maxTimeInterval_ == NO_NEED_START_TIMER) {
+        return true;
+    }
     if (taskScheduler_ == nullptr) {
         TLOGW(WmsLogTag::DMS, "taskScheduler is nullptr");
         return;
