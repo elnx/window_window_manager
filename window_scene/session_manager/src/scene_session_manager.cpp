@@ -980,7 +980,10 @@ void SceneSessionManager::LoadFreeMultiWindowConfig(bool enable)
         if (item.IsMap()) {
             ConfigWindowEffect(item, appWindowSceneConfig_);
         } else {
-            appWindowSceneConfig_ = AppWindowSceneConfig();
+            appWindowSceneConfig_.focusedShadow_ = WindowShadowConfig();
+            appWindowSceneConfig_.unfocusedShadow_ = WindowShadowConfig();
+            appWindowSceneConfig_.focusedShadowDark_ = WindowShadowConfig();
+            appWindowSceneConfig_.unfocusedShadowDark_ = WindowShadowConfig();
         }
     }
     systemConfig_.freeMultiWindowEnable_ = enable;
