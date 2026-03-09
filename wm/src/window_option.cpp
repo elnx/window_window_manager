@@ -472,6 +472,16 @@ bool WindowOption::IsFollowCreatorLifecycle() const
 {
     return followCreatorLifecycle_;
 }
+
+void WindowOption::SetIsBlockSubwindow(bool isBlockSubwindow)
+{
+    isBlockSubwindow_ = isBlockSubwindow;
+}
+
+bool WindowOption::GetIsBlockSubwindow() const
+{
+    return isBlockSubwindow_;
+}
 } // namespace Rosen
 } // namespace OHOS
 
