@@ -2556,6 +2556,7 @@ HWTEST_F(ScreenSessionManagerClientTest, GetRotationAndOrientationMap, TestSize.
     const std::string bundleName = "testBundleName";
     ScreenId screenId = 9999;
     std::map<Rotation, DisplayOrientation> rotationOrientationMap;
+    screenSessionManagerClient_->screenSessionManager_ == nullptr;
     screenSessionManagerClient_->GetRotationAndOrientationMap(bundleName, screenId, rotationOrientationMap);
     EXPECT_TRUE(logMsg.find("screenSessionManager is null") != std::string::npos);
     logMsg.clear();
