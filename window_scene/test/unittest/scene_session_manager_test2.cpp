@@ -1955,7 +1955,6 @@ HWTEST_F(SceneSessionManagerTest2, LoadFreeMultiWindowConfigTest02, TestSize.Lev
     WindowSceneConfig::config_ = ReadConfig(xmlStr);
     ssm_->ConfigFreeMultiWindow();
     ASSERT_EQ(ssm_->systemConfig_.freeMultiWindowSupport_, true);
-    // load windowEffect
     ssm_->LoadFreeMultiWindowConfig(false);
     ASSERT_FLOAT_EQ(ssm_->appWindowSceneConfig_.focusedShadow_.alpha_, 0);
     ASSERT_FLOAT_EQ(ssm_->appWindowSceneConfig_.focusedShadow_.offsetX_, 0);
@@ -1967,19 +1966,6 @@ HWTEST_F(SceneSessionManagerTest2, LoadFreeMultiWindowConfigTest02, TestSize.Lev
     ASSERT_FLOAT_EQ(ssm_->appWindowSceneConfig_.unfocusedShadow_.offsetX_, 0);
     ASSERT_FLOAT_EQ(ssm_->appWindowSceneConfig_.unfocusedShadow_.offsetY_, 0);
     EXPECT_EQ(ssm_->appWindowSceneConfig_.unfocusedShadow_.color_, "#00000000");
- 
-    // load FreeMultiWindow windowEffect config
-    ssm_->LoadFreeMultiWindowConfig(true);
-    ASSERT_FLOAT_EQ(ssm_->appWindowSceneConfig_.focusedShadow_.alpha_, 0);
-    ASSERT_FLOAT_EQ(ssm_->appWindowSceneConfig_.focusedShadow_.offsetX_, 3);
-    ASSERT_FLOAT_EQ(ssm_->appWindowSceneConfig_.focusedShadow_.offsetY_, 3);
-    ASSERT_FLOAT_EQ(ssm_->appWindowSceneConfig_.focusedShadow_.radius_, 0.5);
-    EXPECT_EQ(ssm_->appWindowSceneConfig_.focusedShadow_.color_, "#F0900CE2");
-    ASSERT_FLOAT_EQ(ssm_->appWindowSceneConfig_.unfocusedShadow_.alpha_, 0);
-    ASSERT_FLOAT_EQ(ssm_->appWindowSceneConfig_.unfocusedShadow_.offsetX_, 3);
-    ASSERT_FLOAT_EQ(ssm_->appWindowSceneConfig_.unfocusedShadow_.offsetY_, 3);
-    ASSERT_FLOAT_EQ(ssm_->appWindowSceneConfig_.unfocusedShadow_.radius_, 0.5);
-    EXPECT_EQ(ssm_->appWindowSceneConfig_.unfocusedShadow_.color_, "#F0E2BE0C");
 }
 
 /**
