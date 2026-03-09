@@ -1982,7 +1982,6 @@ HWTEST_F(SceneSessionManagerTest2, LoadFreeMultiWindowConfigTest02, TestSize.Lev
     EXPECT_EQ(ssm_->appWindowSceneConfig_.unfocusedShadow_.color_, "#F0E2BE0C");
 }
 
-
 /**
  * @tc.name: ConfigSingleHandBackgroundLayout01
  * @tc.desc: call ConfigSingleHandBackgroundLayout
