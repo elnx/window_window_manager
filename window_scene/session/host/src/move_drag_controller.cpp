@@ -293,10 +293,16 @@ void MoveDragController::UpdateTargetRect(SizeChangeReason reason, std::optional
     moveDragProperty_.targetRectChangeReason_ = reason;
     if (rectOpt) {
         moveDragProperty_.targetRect_ = *rectOpt;
-        TLOGD(WmsLogTag::WMS_LAYOUT, "Update targetRect: %{public}s, reason: %{public}u",
-              moveDragProperty_.targetRect_.ToString().c_str(), static_cast<uint32_t>(reason));
+        TLOGD(WmsLogTag::WMS_LAYOUT, "updateRect::UpdateTargetRect id:%{public}d rect:[%{public}d,%{public}d,%{public}u,%{public}u] reason:%{public}u",
+              persistentId_, moveDragProperty_.targetRect_.posX_, moveDragProperty_.targetRect_.posY_,
+              moveDragProperty_.targetRect_.width_, moveDragProperty_.targetRect_.height_, reason);
+        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER,
+            "updateRect::UpdateTargetRect id:%d [%d,%d,%u,%u] reason:%u",
+            persistentId_, moveDragProperty_.targetRect_.posX_, moveDragProperty_.targetRect_.posY_,
+            moveDragProperty_.targetRect_.width_, moveDragProperty_.targetRect_.height_, reason);
     } else {
-        TLOGD(WmsLogTag::WMS_LAYOUT, "Only update reason: %{public}u", static_cast<uint32_t>(reason));
+        TLOGD(WmsLogTag::WMS_LAYOUT, "updateRect::UpdateTargetRect id:%{public}d reason:%{public}u only update reason",
+              persistentId_, reason);
     }
 }
 
@@ -436,11 +442,12 @@ void MoveDragController::SetOriginalMoveDragPos(int32_t pointerId, int32_t point
 WSRect MoveDragController::GetFullScreenToFloatingRect(const WSRect& originalRect, const WSRect& windowRect)
 {
     if (moveTempProperty_.isEmpty()) {
-        TLOGI(WmsLogTag::WMS_LAYOUT, "move temporary property is empty");
+        TLOGI(WmsLogTag::WMS_LAYOUT, "updateRect::GetFullScreenToFloatingRect move temporary property is empty");
         return originalRect;
     }
     if (originalRect.width_ == 0) {
-        TLOGI(WmsLogTag::WMS_LAYOUT, "original rect width is zero");
+        TLOGI(WmsLogTag::WMS_LAYOUT, "updateRect::GetFullScreenToFloatingRect original rect:[%{public}d,%{public}d,%{public}u,%{public}u] width is zero",
+              originalRect.posX_, originalRect.posY_, originalRect.width_, originalRect.height_);
         return windowRect;
     }
     // Drag and drop to full screen in proportion
@@ -452,7 +459,8 @@ WSRect MoveDragController::GetFullScreenToFloatingRect(const WSRect& originalRec
         windowRect.width_,
         windowRect.height_,
     };
-    TLOGI(WmsLogTag::WMS_LAYOUT, "target rect:%{public}s", targetRect.ToString().c_str());
+    TLOGI(WmsLogTag::WMS_LAYOUT, "updateRect::GetFullScreenToFloatingRect target rect:[%{public}d,%{public}d,%{public}u,%{public}u]",
+          targetRect.posX_, targetRect.posY_, targetRect.width_, targetRect.height_);
     return targetRect;
 }
 
@@ -484,6 +492,9 @@ void MoveDragController::ProcessMoveRectUpdate(const std::shared_ptr<MMI::Pointe
                                                SizeChangeReason reason)
 {
     auto originalRect = CallSceneSession(&SceneSession::GetMoveRectForWindowDrag, WSRect::EMPTY_RECT);
+    HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER,
+        "updateRect::ProcessMoveRectUpdate id:%d [%d,%d,%u,%u] reason:%u",
+        persistentId_, originalRect.posX_, originalRect.posY_, originalRect.width_, originalRect.height_, reason);
     // NOTE: Special handling for input windows; Intrusive modification, should be optimized.
     if (WindowHelper::IsInputWindow(winType_) && CalcMoveInputBarRect(pointerEvent, originalRect, reason)) {
         ModifyWindowCoordinates(pointerEvent);
@@ -792,8 +803,9 @@ bool MoveDragController::HandleDragStart(const std::shared_ptr<MMI::PointerEvent
     moveDragProperty_.originalRect_ = SessionUtils::AdjustRectByAspectRatio(
         moveDragProperty_.originalRect_, limits_, decoration_, aspectRatio_);
 
-    TLOGD(WmsLogTag::WMS_LAYOUT, "Drag start, originalRect: %{public}s",
-          moveDragProperty_.originalRect_.ToString().c_str());
+    TLOGD(WmsLogTag::WMS_LAYOUT, "updateRect::HandleDragStart id:%{public}d originalRect:[%{public}d,%{public}d,%{public}u,%{public}u]",
+          persistentId_, moveDragProperty_.originalRect_.posX_, moveDragProperty_.originalRect_.posY_,
+          moveDragProperty_.originalRect_.width_, moveDragProperty_.originalRect_.height_);
 
     UpdateTargetRectOnDragEvent(pointerEvent, SizeChangeReason::DRAG_START);
     OnMoveDragCallback(SizeChangeReason::DRAG_START, TargetRectUpdateMode::UPDATED_IMMEDIATELY);
@@ -802,6 +814,9 @@ bool MoveDragController::HandleDragStart(const std::shared_ptr<MMI::PointerEvent
 
 bool MoveDragController::HandleDragging(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
 {
+    TLOGD(WmsLogTag::WMS_LAYOUT, "updateRect::HandleDragging id:%{public}d targetRect:[%{public}d,%{public}d,%{public}u,%{public}u] reason:DRAG",
+          persistentId_, moveDragProperty_.targetRect_.posX_, moveDragProperty_.targetRect_.posY_,
+          moveDragProperty_.targetRect_.width_, moveDragProperty_.targetRect_.height_);
     if (moveDragIsInterrupted_) {
         MoveDragInterrupted();
         return true;
@@ -835,6 +850,10 @@ bool MoveDragController::HandleDragEnd(const std::shared_ptr<MMI::PointerEvent>&
 
     ResSchedReportData(OHOS::ResourceSchedule::ResType::RES_TYPE_RESIZE_WINDOW, false);
     NotifyWindowInputPidChange(isStartDrag_);
+
+    TLOGD(WmsLogTag::WMS_LAYOUT, "updateRect::HandleDragEnd id:%{public}d targetRect:[%{public}d,%{public}d,%{public}u,%{public}u] reason:DRAG_END",
+          persistentId_, moveDragProperty_.targetRect_.posX_, moveDragProperty_.targetRect_.posY_,
+          moveDragProperty_.targetRect_.width_, moveDragProperty_.targetRect_.height_);
 
     UpdateTargetRectOnDragEvent(pointerEvent, SizeChangeReason::DRAG_END);
     OnMoveDragCallback(SizeChangeReason::DRAG_END, TargetRectUpdateMode::UPDATED_IMMEDIATELY);
@@ -1853,6 +1872,10 @@ void MoveDragController::CallSceneSessionVoid(Func func, Args&& ...args) const
 
 void MoveDragController::OnMoveDragCallback(SizeChangeReason reason, TargetRectUpdateMode mode)
 {
+    HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER,
+        "updateRect::OnMoveDragCallback id:%d [%d,%d,%u,%u] reason:%u",
+        persistentId_, moveDragProperty_.targetRect_.posX_, moveDragProperty_.targetRect_.posY_,
+        moveDragProperty_.targetRect_.width_, moveDragProperty_.targetRect_.height_, reason);
     CallSceneSessionVoid(&SceneSession::OnMoveDragCallback, reason, mode);
 }
 

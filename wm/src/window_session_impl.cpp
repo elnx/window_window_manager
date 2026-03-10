@@ -1923,8 +1923,9 @@ float WindowSessionImpl::GetVirtualPixelRatio(const sptr<DisplayInfo>& displayIn
 
 void WindowSessionImpl::NotifyGlobalScaledRectChange(const Rect& globalScaledRect)
 {
-    TLOGD(WmsLogTag::WMS_LAYOUT, "Id:%{public}d, rect:%{public}s", GetPersistentId(),
-        globalScaledRect.ToString().c_str());
+    TLOGD(WmsLogTag::WMS_LAYOUT, "updateRect::NotifyGlobalScaledRectChange id:%{public}d rect:[%{public}d,%{public}d,%{public}u,%{public}u]",
+        GetPersistentId(), globalScaledRect.posX_, globalScaledRect.posY_,
+        globalScaledRect.width_, globalScaledRect.height_);
     std::lock_guard<std::mutex> lock(globalScaledRectMutex_);
     globalScaledRect_ = globalScaledRect;
 }
@@ -2027,15 +2028,14 @@ void WindowSessionImpl::UpdateViewportConfig(const Rect& rect, WindowSizeChangeR
     }
 
     if (WindowHelper::IsUIExtensionWindow(GetType())) {
-        TLOGD(WmsLogTag::WMS_LAYOUT, "Id: %{public}d, reason: %{public}d, windowRect: %{public}s, "
-            "displayOrientation: %{public}d, config[%{public}u, %{public}u, %{public}u, "
-            "%{public}f]", GetPersistentId(), reason, rect.ToString().c_str(), orientation,
+        TLOGD(WmsLogTag::WMS_LAYOUT, "updateRect::UpdateViewportConfig id:%{public}d rect:[%{public}d,%{public}d,%{public}u,%{public}u] reason:%{public}d orientation:%{public}d config[%{public}u,%{public}u,%{public}u,%{public}f]",
+            GetPersistentId(), rect.posX_, rect.posY_, rect.width_, rect.height_, reason, orientation,
             rotation, deviceRotation, transformHint, virtualPixelRatio_);
     } else {
         TLOGI_LMT(TEN_SECONDS, RECORD_100_TIMES, WmsLogTag::WMS_LAYOUT,
-            "Id: %{public}d, reason: %{public}d, windowRect: %{public}s, displayOrientation: %{public}d, "
-            "config[%{public}u, %{public}u, %{public}u, %{public}f]", GetPersistentId(), reason,
-            rect.ToString().c_str(), orientation, rotation, deviceRotation, transformHint, virtualPixelRatio_);
+            "updateRect::UpdateViewportConfig id:%{public}d rect:[%{public}d,%{public}d,%{public}u,%{public}u] reason:%{public}d orientation:%{public}d config[%{public}u,%{public}u,%{public}u,%{public}f]",
+            GetPersistentId(), rect.posX_, rect.posY_, rect.width_, rect.height_, reason, orientation,
+            rotation, deviceRotation, transformHint, virtualPixelRatio_);
     }
 }
 
@@ -2850,8 +2850,11 @@ WMError WindowSessionImpl::GlobalDisplayToClient(const Position& inPosition, Pos
 WSError WindowSessionImpl::UpdateGlobalDisplayRectFromServer(const WSRect& rect, SizeChangeReason reason)
 {
     const uint32_t windowId = GetWindowId();
-    TLOGD(WmsLogTag::WMS_LAYOUT, "windowId: %{public}u, rect: %{public}s, reason: %{public}u",
-        windowId, rect.ToString().c_str(), reason);
+    TLOGD(WmsLogTag::WMS_LAYOUT, "updateRect::UpdateGlobalDisplayRectFromServer id:%{public}u rect:[%{public}d,%{public}d,%{public}u,%{public}u] reason:%{public}u",
+        windowId, rect.posX_, rect.posY_, rect.width_, rect.height_, reason);
+    HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER,
+        "updateRect::UpdateGlobalDisplayRectFromServer id:%u [%d,%d,%u,%u] reason:%u",
+        windowId, rect.posX_, rect.posY_, rect.width_, rect.height_, reason);
 
     // According to the drag specification, in drag-move scenarios, if the final reason is DRAG_END
     // but the last recorded reason is neither DRAG_START nor DRAG, override it to DRAG_MOVE

@@ -195,6 +195,10 @@ void PcFoldScreenController::RecordStartMoveRect(const WSRect& rect, bool isStar
 {
     TLOGI(WmsLogTag::WMS_LAYOUT_PC, "rect: %{public}s, isStartFullScreen: %{public}d",
         rect.ToString().c_str(), isStartFullScreen);
+    HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER,
+        "updateRect::RecordStartMoveRect id:%d [%d,%d,%u,%u] reason:%u",
+        persistentId_, rect.posX_, rect.posY_, rect.width_, rect.height_,
+        static_cast<uint32_t>(SizeChangeReason::MOVE));
     std::unique_lock<std::mutex> lock(moveMutex_);
     startMoveRect_ = rect;
     isStartFullScreen_ = isStartFullScreen;
@@ -235,6 +239,10 @@ bool PcFoldScreenController::IsStartFullScreen()
 
 void PcFoldScreenController::RecordMoveRects(const WSRect& rect)
 {
+    HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER,
+        "updateRect::RecordMoveRects id:%d [%d,%d,%u,%u] reason:%u",
+        persistentId_, rect.posX_, rect.posY_, rect.width_, rect.height_,
+        static_cast<uint32_t>(SizeChangeReason::DRAG_MOVE));
     auto time = std::chrono::high_resolution_clock::now();
     std::unique_lock<std::mutex> lock(moveMutex_);
     movingRectRecords_.push_back(std::make_pair(time, rect));
@@ -548,6 +556,11 @@ void PcFoldScreenController::UpdateRect()
         TLOGE(WmsLogTag::WMS_LAYOUT_PC, "session is nullptr, id: %{public}d", GetPersistentId());
         return;
     }
+    auto rect = sceneSession->GetSessionRect();
+    HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER,
+        "updateRect::UpdateRect id:%d [%d,%d,%u,%u] reason:%u",
+        GetPersistentId(), rect.posX_, rect.posY_, rect.width_, rect.height_,
+        static_cast<uint32_t>(SizeChangeReason::SCREEN_RELATIVE_POSITION_CHANGE));
     if (!PcFoldScreenManager::GetInstance().IsPcFoldScreen(GetDisplayId())) {
         TLOGE(WmsLogTag::WMS_LAYOUT_PC, "only main screen need update rect.");
         return;

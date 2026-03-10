@@ -1755,11 +1755,11 @@ WSError SceneSession::SetAspectRatio(float ratio)
         session->Session::SetAspectRatio(ratio);
         session->SaveAspectRatio(session->GetAspectRatio());
         WSRect adjustedRect = session->GetSessionRect();
-        TLOGNI(WmsLogTag::WMS_LAYOUT, "%{public}s Before adjusting, the id:%{public}d, the current rect:%{public}s, "
-            "ratio:%{public}f", where, session->GetPersistentId(), adjustedRect.ToString().c_str(), ratio);
+        TLOGNI(WmsLogTag::WMS_LAYOUT, "updateRect::SetContentAspectRatio id:%{public}d rect:[%{public}d,%{public}d,%{public}u,%{public}u] ratio:%{public}f",
+               where, session->GetPersistentId(), adjustedRect.posX_, adjustedRect.posY_, adjustedRect.width_, adjustedRect.height_, ratio);
         if (session->layoutController_->AdjustRectByAspectRatio(adjustedRect, session->IsDecorEnable())) {
-            TLOGNI(WmsLogTag::WMS_LAYOUT, "%{public}s After adjusting, the id:%{public}d, the adjusted rect:%{public}s",
-                where, session->GetPersistentId(), adjustedRect.ToString().c_str());
+            TLOGNI(WmsLogTag::WMS_LAYOUT, "updateRect::SetContentAspectRatio adjusted id:%{public}d rect:[%{public}d,%{public}d,%{public}u,%{public}u]",
+                where, session->GetPersistentId(), adjustedRect.posX_, adjustedRect.posY_, adjustedRect.width_, adjustedRect.height_);
             session->NotifySessionRectChange(adjustedRect, SizeChangeReason::RESIZE);
         }
         return WSError::WS_OK;
@@ -1812,14 +1812,14 @@ bool SceneSession::ShouldSkipUpdateRect(const WSRect& rect)
 {
     const auto persistentId = GetPersistentId();
     if (rect.IsInvalid()) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "id:%{public}d rect:%{public}s is invalid", persistentId,
-            rect.ToString().c_str());
+        TLOGE(WmsLogTag::WMS_LAYOUT, "updateRect::ShouldSkipUpdateRect id:%{public}d rect:[%{public}d,%{public}d,%{public}u,%{public}u] invalid",
+            persistentId, rect.posX_, rect.posY_, rect.width_, rect.height_);
         return true;
     }
     // to solve the problem that setBounds is frequently invoked during the drag process
     if (GetSizeChangeReason() == SizeChangeReason::DRAG) {
-        TLOGD(WmsLogTag::WMS_LAYOUT, "skip drag reason update id:%{public}d rect:%{public}s",
-            persistentId, rect.ToString().c_str());
+        TLOGD(WmsLogTag::WMS_LAYOUT, "updateRect::ShouldSkipUpdateRect id:%{public}d rect:[%{public}d,%{public}d,%{public}u,%{public}u] reason:DRAG skip",
+            persistentId, rect.posX_, rect.posY_, rect.width_, rect.height_);
         return true;
     }
     // the application can recongnize the end of the drag and perform some operations for layout refreshing
@@ -1828,13 +1828,14 @@ bool SceneSession::ShouldSkipUpdateRect(const WSRect& rect)
         GetWindowType() != WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT) {
         // the session with an empty handle is not an application window and does not have a client. Therefore, clientRect does not need to be checked.
         if (!sessionStage_) {
-            TLOGD(WmsLogTag::WMS_LAYOUT, "sessionStage is null, skip same rect update id:%{public}d rect:%{public}s",
-                persistentId, rect.ToString().c_str());
+            TLOGD(WmsLogTag::WMS_LAYOUT, "updateRect::ShouldSkipUpdateRect id:%{public}d rect:[%{public}d,%{public}d,%{public}u,%{public}u] sessionStage null skip",
+                persistentId, rect.posX_, rect.posY_, rect.width_, rect.height_);
             return true;
         }
         if (GetClientRect() == rect) {
-            TLOGD(WmsLogTag::WMS_LAYOUT, "skip same rect update id:%{public}d rect:%{public}s clientRect:%{public}s",
-                persistentId, rect.ToString().c_str(), GetClientRect().ToString().c_str());
+            TLOGD(WmsLogTag::WMS_LAYOUT, "updateRect::ShouldSkipUpdateRect id:%{public}d rect:[%{public}d,%{public}d,%{public}u,%{public}u] clientRect:[%{public}d,%{public}d,%{public}u,%{public}u] same skip",
+                persistentId, rect.posX_, rect.posY_, rect.width_, rect.height_,
+                GetClientRect().posX_, GetClientRect().posY_, GetClientRect().width_, GetClientRect().height_);
             return true;
         }
     }
@@ -1847,9 +1848,9 @@ bool SceneSession::ShouldSkipUpdateRectNotify(const WSRect& rect)
     // position change no need to notify client, since frame layout finish will notify
     if (rect.IsSizeEqual(GetSessionRect()) && (GetSizeChangeReason() != SizeChangeReason::DRAG_MOVE ||
         !rectChangeListenerRegistered_)) {
-        TLOGD(WmsLogTag::WMS_LAYOUT, "position change no need notify client id:%{public}d, "
-            "rect:%{public}s, preRect:%{public}s",
-            GetPersistentId(), rect.ToString().c_str(), GetSessionRect().ToString().c_str());
+        TLOGD(WmsLogTag::WMS_LAYOUT, "updateRect::ShouldSkipUpdateRectNotify id:%{public}d rect:[%{public}d,%{public}d,%{public}u,%{public}u] preRect:[%{public}d,%{public}d,%{public}u,%{public}u] position change skip",
+            GetPersistentId(), rect.posX_, rect.posY_, rect.width_, rect.height_,
+            GetSessionRect().posX_, GetSessionRect().posY_, GetSessionRect().width_, GetSessionRect().height_);
         return true;
     }
     return false;
@@ -1910,8 +1911,8 @@ WSError SceneSession::NotifyClientToUpdateRectTask(const std::string& updateReas
 {
     WSRect winRect = GetSessionRect();
     SizeChangeReason reason = GetSizeChangeReason();
-    TLOGD(WmsLogTag::WMS_LAYOUT, "id:%{public}d, reason:%{public}d, rect:%{public}s",
-        GetPersistentId(), reason, winRect.ToString().c_str());
+    TLOGD(WmsLogTag::WMS_LAYOUT, "updateRect::NotifyClientToUpdateRectTask id:%{public}d [%{public}d,%{public}d,%{public}u,%{public}u] reason:%{public}u",
+        GetPersistentId(), winRect.posX_, winRect.posY_, winRect.width_, winRect.height_, reason);
     bool isMoveOrDrag = moveDragController_ &&
         (moveDragController_->GetStartDragFlag() || moveDragController_->GetStartMoveFlag());
     if (isMoveOrDrag && reason == SizeChangeReason::UNDEFINED) {
@@ -2227,6 +2228,9 @@ WMError SceneSession::IsPiPActive(bool& status)
 void SceneSession::UpdateSessionRectInner(const WSRect& rect, SizeChangeReason reason,
     const MoveConfiguration& moveConfiguration)
 {
+    HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER,
+        "updateRect::UpdateSessionRectInner id:%d [%d,%d,%u,%u] reason:%u",
+        GetPersistentId(), rect.posX_, rect.posY_, rect.width_, rect.height_, reason);
     auto newWinRect = GetSessionRect();
     auto newRequestRect = GetSessionRequestRect();
     bool isScbCoreEnabled = Session::IsScbCoreEnabled();
@@ -2365,8 +2369,8 @@ WSError SceneSession::UpdateSessionRect(
 
 WSError SceneSession::UpdateGlobalDisplayRectFromClient(const WSRect& rect, SizeChangeReason reason)
 {
-    TLOGD(WmsLogTag::WMS_LAYOUT, "windowId: %{public}d, rect: %{public}s, reason: %{public}u",
-          GetPersistentId(), rect.ToString().c_str(), reason);
+    TLOGD(WmsLogTag::WMS_LAYOUT, "updateRect::UpdateGlobalDisplayRectFromClient id:%{public}d [%{public}d,%{public}d,%{public}u,%{public}u] reason:%{public}u",
+          GetPersistentId(), rect.posX_, rect.posY_, rect.width_, rect.height_, reason);
     PostTask([weakThis = wptr(this), rect, reason, where = __func__] {
         auto session = weakThis.promote();
         if (!session) {
@@ -5188,6 +5192,10 @@ void SceneSession::HandleSubSessionSurfaceNode(bool isAdd, DisplayId draggingOrM
 /** @note @window.drag */
 WSError SceneSession::UpdateRectForDrag(const WSRect& rect)
 {
+    HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER,
+        "updateRect::UpdateRectForDrag id:%d [%d,%d,%u,%u] reason:%u",
+        GetPersistentId(), rect.posX_, rect.posY_, rect.width_, rect.height_,
+        static_cast<uint32_t>(SizeChangeReason::DRAG));
     return PostSyncTask([weakThis = wptr(this), rect, where = __func__] {
         auto sceneSession = weakThis.promote();
         if (!sceneSession) {

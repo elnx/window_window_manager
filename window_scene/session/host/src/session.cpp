@@ -1457,8 +1457,8 @@ WSError Session::UpdateRectWithLayoutInfo(const WSRect& rect, SizeChangeReason r
     const std::map<AvoidAreaType, AvoidArea>& avoidAreas)
 {
     const auto persistentId = GetPersistentId();
-    TLOGD(WmsLogTag::WMS_LAYOUT, "session update rect: id: %{public}d, rect:%{public}s, "
-        "reason:%{public}u %{public}s", persistentId, rect.ToString().c_str(), reason, updateReason.c_str());
+    TLOGD(WmsLogTag::WMS_LAYOUT, "updateRect::UpdateRectWithLayoutInfo id:%{public}d rect:[%{public}d,%{public}d,%{public}u,%{public}u] reason:%{public}u updateReason:%{public}s",
+        persistentId, rect.posX_, rect.posY_, rect.width_, rect.height_, reason, updateReason.c_str());
     GetLayoutController()->SetSessionRect(rect);
     if (!IsSessionValid()) {
         TLOGD(WmsLogTag::WMS_LAYOUT, "Session is invalid, id: %{public}d state: %{public}u",
@@ -1467,9 +1467,12 @@ WSError Session::UpdateRectWithLayoutInfo(const WSRect& rect, SizeChangeReason r
     }
     WSRect updateRect = IsNeedConvertToRelativeRect(reason) ?
         GetLayoutController()->ConvertGlobalRectToRelative(rect, GetDisplayId()) : rect;
-    HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "id:[%d]rect[%d,%d,%d,%d]ConvertToRelativeRect[%d,%d,%d,%d]",
-        persistentId, rect.posX_, rect.posY_, rect.width_, rect.height_, updateRect.posX_, updateRect.posY_,
-        updateRect.width_, updateRect.height_);
+    TLOGD(WmsLogTag::WMS_LAYOUT, "updateRect::ConvertGlobalRectToRelative id:%{public}d rect:[%{public}d,%{public}d,%{public}u,%{public}u] updateRect:[%{public}d,%{public}d,%{public}u,%{public}u]",
+        persistentId, rect.posX_, rect.posY_, rect.width_, rect.height_,
+        updateRect.posX_, updateRect.posY_, updateRect.width_, updateRect.height_);
+    HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "updateRect::ConvertGlobalRectToRelative id:%d rect:[%d,%d,%u,%u] updateRect:[%d,%d,%u,%u]",
+        persistentId, rect.posX_, rect.posY_, rect.width_, rect.height_,
+        updateRect.posX_, updateRect.posY_, updateRect.width_, updateRect.height_);
 
     // Window Layout Global Coordinate System
     auto globalDisplayRect = SessionCoordinateHelper::RelativeToGlobalDisplayRect(GetScreenId(), updateRect);

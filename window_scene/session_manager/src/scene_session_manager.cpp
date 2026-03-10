@@ -15442,6 +15442,7 @@ const std::map<int32_t, sptr<SceneSession>> SceneSessionManager::GetSceneSession
 
 void SceneSessionManager::NotifyUpdateRectAfterLayout()
 {
+    HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "updateRect::NotifyUpdateRectAfterLayout");
     std::shared_ptr<RSTransaction> rsTransaction = nullptr;
     std::shared_ptr<RSUIContext> rsUIContext;
     if (auto rootSceneSession = GetRootSceneSession()) {
