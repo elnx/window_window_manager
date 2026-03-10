@@ -79,9 +79,11 @@ ohos_source_set("ui_effect_controller") {
     "host/src/ui_effect_controller_stub.cpp",
   ]
   public_configs = [ ":ui_effect_public_config" ]
-  deps = [ "${window_base_path}/utils:ui_effect_controller_common" ]
-
-  deps = [ "${window_base_path}/window_scene/common:window_scene_common" ]
+  
+  deps = [
+    "${window_base_path}/window_scene/common:window_scene_common",
+    "${window_base_path}/utils:ui_effect_controller_common"
+    ]
   part_name = "window_manager"
   subsystem_name = "window"
 }
