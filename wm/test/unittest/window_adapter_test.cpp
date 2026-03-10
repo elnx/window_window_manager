@@ -53,13 +53,12 @@ void WindowAdapterTest::TearDownTestCase() {}
 
 void WindowAdapterTest::SetUp()
 {
-    instance_ = &WindowAdapter::GetInstance(userId_);
+    instance_ = sptr<WindowAdapter>::MakeSptr(userId_);
 }
 
 void WindowAdapterTest::TearDown()
 {
     instance_ = nullptr;
-    WindowAdapter::windowAdapterMap_.clear();
 }
 
 namespace {
@@ -598,8 +597,8 @@ HWTEST_F(WindowAdapterTest, RecoverWindowPropertyChangeFlag01, TestSize.Level1)
 }
 
 /**
- * @tc.name: ReregisterWindowManagerAgent
- * @tc.desc: WindowAdapter/ReregisterWindowManagerAgent
+ * @tc.name: WindowAdapter::ReregisterWindowManagerAgent()
+ * @tc.desc: test ReregisterWindowManagerAgent
  * @tc.type: FUNC
  */
 HWTEST_F(WindowAdapterTest, ReregisterWindowManagerAgent, TestSize.Level1)
@@ -614,22 +613,28 @@ HWTEST_F(WindowAdapterTest, ReregisterWindowManagerAgent, TestSize.Level1)
     instance_->ReregisterWindowManagerAgent();
     EXPECT_TRUE(g_errLog.find("window manager proxy is nullptr") != std::string::npos);
 
-    // branch 2: send ipc failed
-    g_errLog.clear();
-    ASSERT_EQ(true, instance_->InitSSMProxy());
-    instance_->windowManagerAgentMap_[type].insert(agent);
-    instance_->ReregisterWindowManagerAgent();
-    EXPECT_TRUE(g_errLog.find("register failed due to wms proxy") != std::string::npos);
-
-    // branch 3: mock send ipc success
-    g_errLog.clear();
+    // branch 2: Use mock
     auto remoteObject = sptr<WindowManagerServiceMocker>::MakeSptr();
-    EXPECT_CALL(*remoteObject, RegisterWindowManagerAgent(_, _)).Times(1).WillOnce(Return(WMError::WM_OK));
-
     auto wmsProxy = iface_cast<IWindowManager>(remoteObject);
     instance_->windowManagerServiceProxy_ = wmsProxy;
+
+    // branch 2-1: mock wmsProxy->RegisterWindowManagerAgent return failed.
+    EXPECT_CALL(*remoteObject, RegisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_ERROR_NULLPTR));
+    instance_->windowManagerAgentMap_[type].insert(agent);
     instance_->ReregisterWindowManagerAgent();
-    EXPECT_FALSE(g_errLog.find("register failed due to wms proxy") != std::string::npos);
+    EXPECT_TRUE(g_errLog.find("Register failed due to wms proxy") != std::string::npos);
+
+    // branch 2-2: mock wmsProxy->RegisterWindowManagerAgent return ok.
+    g_errLog.clear();
+    EXPECT_CALL(*remoteObject, RegisterWindowManagerAgent(_, _)).WillRepeatedly(Return(WMError::WM_OK));
+    instance_->ReregisterWindowManagerAgent();
+    EXPECT_FALSE(g_errLog.find("Register failed due to wms proxy") != std::string::npos);
+
+    // branch 3: make windowManagerAgentFaultMap_ not empty.
+    g_errLog.clear();
+    instance_->windowManagerAgentFaultMap_[type].insert(agent);
+    instance_->ReregisterWindowManagerAgent();
+    EXPECT_FALSE(g_errLog.find("No fault agent to re-register") != std::string::npos);
 
     LOG_SetCallback(nullptr);
 }
@@ -649,7 +654,7 @@ HWTEST_F(WindowAdapterTest, UpdateProperty, TestSize.Level1)
 
     auto ret = windowAdapter.UpdateProperty(windowProperty, action);
     windowAdapter.OnUserSwitch();
-    windowAdapter.ClearWindowAdapter();
+    windowAdapter.ClearWMSProxy();
     ASSERT_EQ(WMError::WM_ERROR_SAMGR, ret);
 }
 
@@ -1280,21 +1285,44 @@ HWTEST_F(WindowAdapterTest, RegisterWindowPropertyChangeAgent, TestSize.Level1)
 }
 
 /**
- * @tc.name: UnregisterWindowPropertyChangeAgent01
- * @tc.desc: WindowAdapter/UnregisterWindowPropertyChangeAgent
+ * @tc.name: WindowAdapter::UnregisterWindowPropertyChangeAgent
+ * @tc.desc: check UnregisterWindowPropertyChangeAgent
  * @tc.type: FUNC
  */
-HWTEST_F(WindowAdapterTest, UnregisterWindowPropertyChangeAgent01, Function | SmallTest | Level2)
+HWTEST_F(WindowAdapterTest, UnregisterWindowPropertyChangeAgent, Function | SmallTest | Level2)
 {
-    WindowAdapter windowAdapter;
-    WindowInfoOption windowInfoOption;
+    WMError ret;
     WindowInfoKey windowInfoKey = WindowInfoKey::NONE;
     uint32_t interestInfo = 0;
-    sptr<IWindowManagerAgent> windowManagerAgent;
-    auto err = windowAdapter.UnregisterWindowPropertyChangeAgent(windowInfoKey, interestInfo, windowManagerAgent);
-    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, err);
-    auto ret = windowAdapter.InitWMSProxy();
-    EXPECT_EQ(ret, true);
+    auto type = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_PROPERTY;
+    auto windowManagerAgent = sptr<WindowManagerAgent>::MakeSptr();
+
+    // mock windowManagerServiceProxy_
+    auto remoteObject = sptr<WindowManagerServiceMocker>::MakeSptr();
+    auto wmsProxy = iface_cast<IWindowManager>(remoteObject);
+    instance_->windowManagerServiceProxy_ = wmsProxy;
+    instance_->isProxyValid_ = true; // jump INIT_PROXY_CHECK_RETURN
+
+    // branch 1: mock wmsProxy->UnregisterWindowPropertyChangeAgent return failed.
+    EXPECT_CALL(*remoteObject, UnregisterWindowPropertyChangeAgent(_, _, _)).WillOnce(Return(WMError::WM_ERROR_NULLPTR));
+    ret = instance_->UnregisterWindowPropertyChangeAgent(windowInfoKey, interestInfo, windowManagerAgent);
+    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+
+    // branch 2: mock wmsProxy->UnregisterWindowPropertyChangeAgent return ok.
+    EXPECT_CALL(*remoteObject, UnregisterWindowPropertyChangeAgent(_, _, _)).WillRepeatedly(Return(WMError::WM_OK));
+    ret = instance_->UnregisterWindowPropertyChangeAgent(windowInfoKey, interestInfo, windowManagerAgent);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    // branch 3: make windowManagerAgentMap_.find(type) != windowManagerAgentMap_.end()
+    auto agent2 = sptr<WindowManagerAgent>::MakeSptr();
+    instance_->windowManagerAgentMap_[type].insert(agent2);
+    ret = instance_->UnregisterWindowPropertyChangeAgent(windowInfoKey, interestInfo, windowManagerAgent);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    // branch 4: make erase agent ok.
+    instance_->windowManagerAgentMap_[type].insert(windowManagerAgent);
+    ret = instance_->UnregisterWindowPropertyChangeAgent(windowInfoKey, interestInfo, windowManagerAgent);
+    EXPECT_EQ(WMError::WM_OK, ret);
 }
 
 /**
@@ -1404,10 +1432,10 @@ HWTEST_F(WindowAdapterTest, GetPiPSettingSwitchStatus, TestSize.Level1)
 }
 
 /**
- *@tc.name: GetIsPipEnabled
- *@tc.desc: WindowAdapter/GetIsPipEnabled
- *@tc.type: FUNC
-*/
+ * @tc.name: GetIsPipEnabled
+ * @tc.desc: WindowAdapter/GetIsPipEnabled
+ * @tc.type: FUNC
+ */
 HWTEST_F(WindowAdapterTest, GetIsPipEnabled, TestSize.Level1)
 {
     WindowAdapter windowAdapter;
@@ -1549,7 +1577,7 @@ HWTEST_F(WindowAdapterTest, RegisterWindowManagerAgentWhenSCBFault, TestSize.Lev
 }
 
 /**
- * @tc.name: RegisterWindowManagerAgent
+ * @tc.name: WindowAdapter::RegisterWindowManagerAgent
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
@@ -1578,7 +1606,7 @@ HWTEST_F(WindowAdapterTest, RegisterWindowManagerAgent, TestSize.Level1)
 }
 
 /**
- * @tc.name: UnregisterWindowManagerAgent
+ * @tc.name: WindowAdapter::UnregisterWindowManagerAgent
  * @tc.desc: check UnregisterWindowManagerAgent
  * @tc.type: FUNC
  */
@@ -1594,37 +1622,37 @@ HWTEST_F(WindowAdapterTest, UnregisterWindowManagerAgent, TestSize.Level1)
 
     // mock window manager service proxy
     auto remoteObject = sptr<WindowManagerServiceMocker>::MakeSptr();
+    auto wmProxy = iface_cast<IWindowManager>(remoteObject);
     EXPECT_CALL(*remoteObject, UnregisterWindowManagerAgent(_, _)).Times(3)
         .WillOnce(Return(WMError::WM_ERROR_SAMGR))
         .WillRepeatedly(Return(WMError::WM_OK));
-    auto wmProxy = iface_cast<IWindowManager>(remoteObject);
     instance_->windowManagerServiceProxy_ = wmProxy;
 
     // branch 1: return failed
     g_errLog.clear();
     ret = instance_->UnregisterWindowManagerAgent(type, agent);
-    EXPECT_TRUE(g_errLog.find("unregister failed due to proxy") != std::string::npos);
+    EXPECT_TRUE(g_errLog.find("Unregister agent failed due to proxy") != std::string::npos);
     EXPECT_NE(WMError::WM_OK, ret);
 
     // branch 2-1: agent not found
     g_errLog.clear();
     instance_->windowManagerAgentMap_.clear();
     ret = instance_->UnregisterWindowManagerAgent(type, agent);
-    EXPECT_TRUE(g_errLog.find("agent not found") != std::string::npos);
+    EXPECT_TRUE(g_errLog.find("Agent not found") != std::string::npos);
     EXPECT_EQ(WMError::WM_OK, ret);
 
     // branch 2-2: erase success
     g_errLog.clear();
     instance_->windowManagerAgentMap_[type].insert(agent);
     ret = instance_->UnregisterWindowManagerAgent(type, agent);
-    EXPECT_TRUE(g_errLog.find("erase success") != std::string::npos);
+    EXPECT_TRUE(g_errLog.find("Unregister agent success") != std::string::npos);
     EXPECT_EQ(WMError::WM_OK, ret);
 
     LOG_SetCallback(nullptr);
 }
 
 /**
- * @tc.name: ReregisterWindowManagerFaultAgent
+ * @tc.name: WindowAdapter::ReregisterWindowManagerFaultAgent
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
@@ -1637,7 +1665,7 @@ HWTEST_F(WindowAdapterTest, ReregisterWindowManagerFaultAgent, TestSize.Level1)
     g_errLog.clear();
     instance_->windowManagerServiceProxy_ = nullptr;
     instance_->ReregisterWindowManagerFaultAgent(wmsProxy);
-    EXPECT_TRUE(g_errLog.find("proxy is null") != std::string::npos);
+    EXPECT_TRUE(g_errLog.find("WMS proxy is null") != std::string::npos);
 
     // use mock window manager service proxy
     instance_->isProxyValid_ = true;
@@ -1648,24 +1676,18 @@ HWTEST_F(WindowAdapterTest, ReregisterWindowManagerFaultAgent, TestSize.Level1)
         .WillRepeatedly(Return(WMError::WM_OK));
     wmsProxy = iface_cast<IWindowManager>(remoteObject);
 
-    // branch 2
-    g_errLog.clear();
-    instance_->windowManagerAgentFaultMap_.clear();
-    instance_->ReregisterWindowManagerFaultAgent(wmsProxy);
-    EXPECT_TRUE(g_errLog.find("no fault agent") != std::string::npos);
-
-    // branch 3: enter map, mock send ipc failed
+    // branch 2: into map, mock send ipc failed.
     g_errLog.clear();
     WindowManagerAgentType type = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_FOCUS;
     auto agent = sptr<WindowManagerAgent>::MakeSptr();
     instance_->windowManagerAgentFaultMap_[type].insert(agent);
     instance_->ReregisterWindowManagerFaultAgent(wmsProxy);
-    EXPECT_TRUE(g_errLog.find("Re-register agent failed") != std::string::npos);
+    EXPECT_TRUE(g_errLog.find("Re-register fault agent failed") != std::string::npos);
 
-    // branch 4: enter map, mock send ipc success
+    // branch 3: enter map, mock send ipc success
     g_errLog.clear();
     instance_->ReregisterWindowManagerFaultAgent(wmsProxy);
-    EXPECT_TRUE(g_errLog.find("end") != std::string::npos);
+    EXPECT_TRUE(g_errLog.find("Re-register fault agent success") != std::string::npos);
 
     LOG_SetCallback(nullptr);
 }
@@ -1679,7 +1701,7 @@ HWTEST_F(WindowAdapterTest, SetSpecificSystemWindowZIndex, TestSize.Level1)
 {
     WindowAdapter windowAdapter;
     auto ret = windowAdapter.InitWMSProxy();
-    ASSERT_EQ(ret, true);
+    EXPECT_EQ(ret, true);
 
     auto result = windowAdapter.SetSpecificWindowZIndex(
         WindowType::WINDOW_TYPE_WALLET_SWIPE_CARD, 20);
