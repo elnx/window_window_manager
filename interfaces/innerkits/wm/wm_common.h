@@ -1924,6 +1924,14 @@ enum class FloatingBallTemplate : uint32_t {
     END = 5,
 };
 
+/**
+ * @brief Enumerates floating ball update mode.
+ */
+enum class FloatingBallUpdateMode : uint32_t {
+    DEFAULT = 1,
+    VISIBLE_IN_APP = 2,
+};
+
 struct PiPWindowSize {
     uint32_t width;
     uint32_t height;
