@@ -81,7 +81,7 @@ ohos_static_library("utils_unittest_common") {
     "../../../resources/config/build:testcase_flags",
   ]
 
-  public_deps = [
+  deps = [
     "../..:libsnapshot_util",
     "../../../dm:libdm",
     "../../../test/common/utils:libtestutil",
