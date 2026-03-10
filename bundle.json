@@ -86,7 +86,6 @@
           "libjpeg-turbo",
           "libxml2",
           "selinux_adapter",
-          "cJSON",
           "bounds_checking_function",
           "device_status",
           "runtime_core",
@@ -96,6 +95,7 @@
           "time_service"
         ],
         "third_party": [
+          "cJSON"
         ]
       },
       "build": {
