@@ -60,7 +60,7 @@ ohos_source_set("ui_effect_controller_client") {
     "host/src/ui_effect_controller_proxy.cpp",
   ]
   public_configs = [ ":ui_effect_public_config" ]
-  public_deps = [ "${window_base_path}/utils:ui_effect_controller_common" ]
+  deps = [ "${window_base_path}/utils:ui_effect_controller_common" ]
   part_name = "window_manager"
   subsystem_name = "window"
 }
@@ -79,7 +79,7 @@ ohos_source_set("ui_effect_controller") {
     "host/src/ui_effect_controller_stub.cpp",
   ]
   public_configs = [ ":ui_effect_public_config" ]
-  public_deps = [ "${window_base_path}/utils:ui_effect_controller_common" ]
+  deps = [ "${window_base_path}/utils:ui_effect_controller_common" ]
 
   deps = [ "${window_base_path}/window_scene/common:window_scene_common" ]
   part_name = "window_manager"
@@ -318,6 +318,8 @@ ohos_shared_library("scene_session") {
     "ipc:ipc_single",
     "samgr:samgr_proxy",
     "zlib:shared_libz",
+    "accessibility:accessibility_common",
+    "accessibility:accessibility_interface",
   ]
   if (!(host_os == "linux" && host_cpu == "arm64")) {
     external_deps += [ "preferences:native_preferences" ]
@@ -326,8 +328,6 @@ ohos_shared_library("scene_session") {
     "ability_base:base",
     "ability_base:session_info",
     "ability_base:want",
-    "accessibility:accessibility_common",
-    "accessibility:accessibility_interface",
     "input:libmmi-napi",
   ]
   defines = []
