@@ -36,13 +36,14 @@ public:
     std::string GetContent() const;
     std::string GetBackgroundColor() const;
     std::shared_ptr<Media::PixelMap> GetIcon() const;
- 
+
     void GetFbTemplateBaseInfo(FloatingBallTemplateBaseInfo& fbTemplateBaseInfo);
 private:
     uint32_t template_ {};
     std::string title_ {};
     std::string content_ {};
     std::string backgroundColor_ {};
+    bool visibleInApp_ = false;
     std::shared_ptr<Media::PixelMap> icon_ {};
 };
 }
