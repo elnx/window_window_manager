@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -25,7 +25,6 @@
 #include "window_display_change_adapter.h"
 #include "window_manager_agent.h"
 #include "window_manager_hilog.h"
-#include "wm_common.h"
 #include "ws_common.h"
 
 namespace OHOS {
@@ -34,17 +33,13 @@ namespace {
 constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "WindowManager"};
 }
 std::unordered_map<int32_t, sptr<WindowManager>> WindowManager::windowManagerMap_ = {};
-std::mutex WindowManager::windowManagerMapMutex_;
+std::shared_mutex WindowManager::windowManagerMapMutex_;
 
 class WindowManager::Impl {
 public:
     explicit Impl(std::recursive_mutex& mutex) : mutex_(mutex) {}
     void NotifyWMSConnected(int32_t userId, int32_t screenId);
     void NotifyWMSDisconnected(int32_t userId, int32_t screenId);
-    void NotifyFocused(uint32_t windowId, const sptr<IRemoteObject>& abilityToken,
-        WindowType windowType, DisplayId displayId);
-    void NotifyUnfocused(uint32_t windowId, const sptr<IRemoteObject>& abilityToken,
-        WindowType windowType, DisplayId displayId);
     void NotifyFocused(const sptr<FocusChangeInfo>& focusChangeInfo);
     void NotifyApplicationFocusChangedResult(bool isFocused);
     void NotifyWindowModeChange(WindowModeType type);
@@ -79,53 +74,129 @@ public:
 
     static inline SingletonDelegator<WindowManager> delegator_;
 
+    // Attribute
     std::recursive_mutex& mutex_;
-    std::vector<sptr<IFocusChangedListener>> focusChangedListeners_;
-    sptr<WindowManagerAgent> focusChangedListenerAgent_;
-    std::vector<sptr<IWindowModeChangedListener>> windowModeListeners_;
-    sptr<WindowManagerAgent> windowModeListenerAgent_;
-    std::vector<sptr<ISystemBarChangedListener>> systemBarChangedListeners_;
-    sptr<WindowManagerAgent> systemBarChangedListenerAgent_;
-    std::vector<sptr<IWindowUpdateListener>> windowUpdateListeners_;
-    sptr<WindowManagerAgent> windowUpdateListenerAgent_;
-    std::vector<sptr<IVisibilityChangedListener>> windowVisibilityListeners_;
-    sptr<WindowManagerAgent> windowVisibilityListenerAgent_;
-    std::vector<sptr<IWindowInfoChangedListener>> windowVisibilityStateListeners_;
-    sptr<WindowManagerAgent> windowVisibilityStateListenerAgent_;
-    std::vector<sptr<IDrawingContentChangedListener>> windowDrawingContentListeners_;
-    sptr<WindowManagerAgent> windowDrawingContentListenerAgent_;
-    std::vector<sptr<ICameraFloatWindowChangedListener>> cameraFloatWindowChangedListeners_;
-    sptr<WindowManagerAgent> cameraFloatWindowChangedListenerAgent_;
-    std::vector<sptr<IWaterMarkFlagChangedListener>> waterMarkFlagChangeListeners_;
-    std::vector<sptr<IApplicationFocusChangedListener>> applicationFocusChangeListeners_;
-    sptr<WindowManagerAgent> waterMarkFlagChangeAgent_;
-    std::vector<sptr<IGestureNavigationEnabledChangedListener>> gestureNavigationEnabledListeners_;
-    sptr<WindowManagerAgent> gestureNavigationEnabledAgent_;
-    std::vector<sptr<IVisibleWindowNumChangedListener>> visibleWindowNumChangedListeners_;
-    sptr<WindowManagerAgent> visibleWindowNumChangedListenerAgent_;
-    std::vector<sptr<IWindowStyleChangedListener>> windowStyleListeners_;
-    sptr<WindowManagerAgent> windowStyleListenerAgent_;
-    std::map<sptr<IRemoteObject>,
-        std::vector<sptr<WindowDisplayChangeAdapter>>> displayInfoChangedListeners_;
-    std::vector<sptr<IWindowPidVisibilityChangedListener>> windowPidVisibilityListeners_;
-    sptr<WindowManagerAgent> windowPidVisibilityListenerAgent_;
-    sptr<WindowManagerAgent> WindowDisplayIdChangeListenerAgent_;
-    std::vector<sptr<IWindowInfoChangedListener>> windowDisplayIdChangeListeners_;
+    sptr<WindowManagerAgent> WindowDisplayIdChangeListenerAgent_; // can not be deleted or CI will fail
     sptr<WindowManagerAgent> windowPropertyChangeAgent_;
+    std::vector<sptr<IWindowInfoChangedListener>> windowDisplayIdChangeListeners_;
     std::vector<sptr<IWindowInfoChangedListener>> windowRectChangeListeners_;
     std::vector<sptr<IWindowInfoChangedListener>> windowGlobalRectChangeListeners_;
     std::vector<sptr<IWindowInfoChangedListener>> windowModeChangeListeners_;
     std::vector<sptr<IWindowInfoChangedListener>> floatingScaleChangeListeners_;
     std::vector<sptr<IWindowInfoChangedListener>> midSceneStatusChangeListeners_;
-    sptr<WindowManagerAgent> windowSystemBarPropertyChangeAgent_;
-    std::vector<sptr<IWindowSystemBarPropertyChangedListener>> windowSystemBarPropertyChangedListeners_;
-    sptr<IWindowLifeCycleListener> windowLifeCycleListener_;
-    std::vector<sptr<IWindowSupportRotationListener>> windowSupportRotationListeners_;
+    // Window support rotation
     sptr<WindowManagerAgent> windowSupportRotationListenerAgent_;
+    std::vector<sptr<IWindowSupportRotationListener>> windowSupportRotationListeners_;
+    // Above locked by mutex_
 
-    // WMS connection listener
-    sptr<IWMSConnectionChangedListener> wmsConnectionChangedListener_;
+    std::unordered_set<sptr<IApplicationFocusChangedListener>, SptrHash<IApplicationFocusChangedListener>>
+        applicationFocusChangedListeners_;
+    std::mutex applicationFocusChangedMutex_;
+
+    std::map<sptr<IRemoteObject>, std::vector<sptr<WindowDisplayChangeAdapter>>> displayInfoChangedListeners_;
+    std::mutex displayInfoChangedMutex_;
+
+    // Life cycle listener
+    sptr<IWindowLifeCycleListener> windowLifeCycleListener_ = nullptr;
+    std::mutex windowLifeCycleListenerMutex_;
+
+    // WMS Connection listener
+    sptr<IWMSConnectionChangedListener> wmsConnectionChangedListener_ = nullptr;
     std::mutex wmsConnectionChangedMutex_;
+
+    // --------------- Listeners and need to register agent -----------------
+    // Focus
+    std::unordered_set<sptr<IFocusChangedListener>, SptrHash<IFocusChangedListener>> focusChangedListeners_;
+    sptr<WindowManagerAgent> focusChangedListenerAgent_ = nullptr;
+    bool isFocusChangedAgentRegistered_ = false;
+    std::mutex focusChangedMutex_;
+
+    // Window mode
+    std::unordered_set<sptr<IWindowModeChangedListener>, SptrHash<IWindowModeChangedListener>> windowModeListeners_;
+    sptr<WindowManagerAgent> windowModeListenerAgent_ = nullptr;
+    bool isWindowModeAgentRegistered_ = false;
+    std::mutex windowModeMutex_;
+
+    // System bar
+    std::unordered_set<sptr<ISystemBarChangedListener>, SptrHash<ISystemBarChangedListener>> systemBarChangedListeners_;
+    sptr<WindowManagerAgent> systemBarChangedListenerAgent_ = nullptr;
+    bool isSystemBarAgentRegistered_ = false;
+    std::mutex systemBarMutex_;
+
+    // Window update
+    std::unordered_set<sptr<IWindowUpdateListener>, SptrHash<IWindowUpdateListener>> windowUpdateListeners_;
+    sptr<WindowManagerAgent> windowUpdateListenerAgent_ = nullptr;
+    bool isWindowUpdateRegistered_ = false;
+    std::mutex windowUpdateMutex_;
+
+    // Window visbility
+    std::unordered_set<sptr<IVisibilityChangedListener>, SptrHash<IVisibilityChangedListener>>
+        windowVisibilityListeners_;
+    sptr<WindowManagerAgent> windowVisibilityListenerAgent_ = nullptr;
+    bool isWindowVisibilityRegistered_ = false;
+    std::mutex windowVisibilityMutex_;
+
+    // Window visibility state
+    std::unordered_set<sptr<IWindowInfoChangedListener>, SptrHash<IWindowInfoChangedListener>>
+        windowVisibilityStateListeners_;
+    sptr<WindowManagerAgent> windowVisibilityStateListenerAgent_ = nullptr;
+    bool isWindowVisibilityStateRegistered_ = false;
+    std::mutex windowVisibilityStateMutex_;
+
+    // Window drawing content
+    std::unordered_set<sptr<IDrawingContentChangedListener>, SptrHash<IDrawingContentChangedListener>>
+        windowDrawingContentListeners_;
+    sptr<WindowManagerAgent> windowDrawingContentListenerAgent_ = nullptr;
+    bool isWindowDrawingContentRegistered_ = false;
+    std::mutex windowDrawingContentMutex_;
+
+    // Camera float window
+    std::unordered_set<sptr<ICameraFloatWindowChangedListener>, SptrHash<ICameraFloatWindowChangedListener>>
+        cameraFloatWindowChangedListeners_;
+    sptr<WindowManagerAgent> cameraFloatWindowChangedListenerAgent_ = nullptr;
+    bool isCameraFloatWindowRegistered_ = false;
+    std::mutex cameraFloatWindowMutex_;
+
+    // Water mark flag
+    std::unordered_set<sptr<IWaterMarkFlagChangedListener>, SptrHash<IWaterMarkFlagChangedListener>>
+        waterMarkFlagChangeListeners_;
+    sptr<WindowManagerAgent> waterMarkFlagChangeAgent_ = nullptr;
+    bool isWaterMarkFlagRegistered_ = false;
+    std::mutex waterMarkFlagMutex_;
+
+    // Gesture navigation enable
+    std::unordered_set<sptr<IGestureNavigationEnabledChangedListener>,
+        SptrHash<IGestureNavigationEnabledChangedListener>> gestureNavigationEnabledListeners_;
+    sptr<WindowManagerAgent> gestureNavigationEnabledAgent_ = nullptr;
+    bool isGestureNavigationEnabledRegistered_ = false;
+    std::mutex gestureNavigationEnabledMutex_;
+
+    // Visible window num
+    std::unordered_set<sptr<IVisibleWindowNumChangedListener>, SptrHash<IVisibleWindowNumChangedListener>>
+        visibleWindowNumChangedListeners_;
+    sptr<WindowManagerAgent> visibleWindowNumChangedListenerAgent_ = nullptr;
+    bool isVisibleWindowNumRegistered_ = false;
+    std::mutex visibleWindowNumMutex_;
+
+    // Window style
+    std::unordered_set<sptr<IWindowStyleChangedListener>, SptrHash<IWindowStyleChangedListener>> windowStyleListeners_;
+    sptr<WindowManagerAgent> windowStyleListenerAgent_ = nullptr;
+    bool isWindowStyleAgentRegistered_ = false;
+    std::mutex windowStyleMutex_;
+
+    // Window pid visibility
+    std::unordered_set<sptr<IWindowPidVisibilityChangedListener>, SptrHash<IWindowPidVisibilityChangedListener>>
+        windowPidVisibilityListeners_;
+    sptr<WindowManagerAgent> windowPidVisibilityListenerAgent_ = nullptr;
+    bool isWindowPidVisibilityAgentRegistered = false;
+    std::mutex windowPidVisibilityMutex_;
+
+    // Window system bar property
+    std::unordered_set<sptr<IWindowSystemBarPropertyChangedListener>, SptrHash<IWindowSystemBarPropertyChangedListener>>
+        windowSystemBarPropertyChangedListeners_;
+    sptr<WindowManagerAgent> windowSystemBarPropertyChangeAgent_ = nullptr;
+    bool isWindowSystemBarPropertyAgentRegistered = false;
+    std::mutex windowSystemBarPropertyMutex_;
 };
 
 void WindowManager::Impl::NotifyWMSConnected(int32_t userId, int32_t screenId)
@@ -167,10 +238,10 @@ void WindowManager::Impl::NotifyFocused(const sptr<FocusChangeInfo>& focusChange
         static_cast<uint32_t>(focusChangeInfo->windowType_));
     std::vector<sptr<IFocusChangedListener>> focusChangeListeners;
     {
-        std::lock_guard<std::recursive_mutex> lock(mutex_);
-        focusChangeListeners = focusChangedListeners_;
+        std::lock_guard<std::mutex> lock(focusChangedMutex_);
+        focusChangeListeners.assign(focusChangedListeners_.begin(), focusChangedListeners_.end());
     }
-    WLOGFD("NotifyFocused listeners: %{public}zu", focusChangeListeners.size());
+    TLOGD(WmsLogTag::WMS_FOCUS, "Notify focused listeners: %{public}zu", focusChangeListeners.size());
     for (auto& listener : focusChangeListeners) {
         listener->OnFocused(focusChangeInfo);
     }
@@ -183,10 +254,10 @@ void WindowManager::Impl::NotifyUnfocused(const sptr<FocusChangeInfo>& focusChan
         static_cast<uint32_t>(focusChangeInfo->windowType_));
     std::vector<sptr<IFocusChangedListener>> focusChangeListeners;
     {
-        std::lock_guard<std::recursive_mutex> lock(mutex_);
-        focusChangeListeners = focusChangedListeners_;
+        std::lock_guard<std::mutex> lock(focusChangedMutex_);
+        focusChangeListeners.assign(focusChangedListeners_.begin(), focusChangedListeners_.end());
     }
-    WLOGFD("NotifyUnfocused listeners: %{public}zu", focusChangeListeners.size());
+    TLOGD(WmsLogTag::WMS_FOCUS, "Notify unfocused listeners: %{public}zu", focusChangeListeners.size());
     for (auto& listener : focusChangeListeners) {
         listener->OnUnfocused(focusChangeInfo);
     }
@@ -198,10 +269,10 @@ void WindowManager::Impl::NotifyWindowModeChange(WindowModeType type)
         static_cast<uint8_t>(type));
     std::vector<sptr<IWindowModeChangedListener>> windowModeListeners;
     {
-        std::lock_guard<std::recursive_mutex> lock(mutex_);
-        windowModeListeners = windowModeListeners_;
+        std::lock_guard<std::mutex> lock(windowModeMutex_);
+        windowModeListeners.assign(windowModeListeners_.begin(), windowModeListeners_.end());
     }
-    for (auto &listener : windowModeListeners) {
+    for (auto& listener : windowModeListeners) {
         listener->OnWindowModeUpdate(type);
     }
 }
@@ -217,8 +288,8 @@ void WindowManager::Impl::NotifySystemBarChanged(DisplayId displayId, const Syst
     }
     std::vector<sptr<ISystemBarChangedListener>> systemBarChangeListeners;
     {
-        std::lock_guard<std::recursive_mutex> lock(mutex_);
-        systemBarChangeListeners = systemBarChangedListeners_;
+        std::lock_guard<std::mutex> lock(systemBarMutex_);
+        systemBarChangeListeners.assign(systemBarChangedListeners_.begin(), systemBarChangedListeners_.end());
     }
     for (auto& listener : systemBarChangeListeners) {
         listener->OnSystemBarPropertyChange(displayId, tints);
@@ -252,8 +323,8 @@ void WindowManager::Impl::NotifyAccessibilityWindowInfo(const std::vector<sptr<A
 
     std::vector<sptr<IWindowUpdateListener>> windowUpdateListeners;
     {
-        std::lock_guard<std::recursive_mutex> lock(mutex_);
-        windowUpdateListeners = windowUpdateListeners_;
+        std::lock_guard<std::mutex> lock(windowUpdateMutex_);
+        windowUpdateListeners.assign(windowUpdateListeners_.begin(), windowUpdateListeners_.end());
     }
     for (auto& listener : windowUpdateListeners) {
         listener->OnWindowUpdate(infos, type);
@@ -265,8 +336,8 @@ void WindowManager::Impl::NotifyWindowVisibilityInfoChanged(
 {
     std::vector<sptr<IVisibilityChangedListener>> visibilityChangeListeners;
     {
-        std::lock_guard<std::recursive_mutex> lock(mutex_);
-        visibilityChangeListeners = windowVisibilityListeners_;
+        std::lock_guard<std::mutex> lock(windowVisibilityMutex_);
+        visibilityChangeListeners.assign(windowVisibilityListeners_.begin(), windowVisibilityListeners_.end());
     }
     for (auto& listener : visibilityChangeListeners) {
         WLOGD("Notify WindowVisibilityInfo to caller");
@@ -280,8 +351,9 @@ void WindowManager::Impl::NotifyWindowVisibilityStateChanged(
     TLOGD(WmsLogTag::WMS_ATTRIBUTE, "in");
     std::vector<sptr<IWindowInfoChangedListener>> windowVisibilityStateListeners;
     {
-        std::lock_guard<std::recursive_mutex> lock(mutex_);
-        windowVisibilityStateListeners = windowVisibilityStateListeners_;
+        std::lock_guard<std::mutex> lock(windowVisibilityStateMutex_);
+        windowVisibilityStateListeners.assign(windowVisibilityStateListeners_.begin(),
+                                              windowVisibilityStateListeners_.end());
     }
     for (auto& listener : windowVisibilityStateListeners) {
         if (listener == nullptr) {
@@ -325,8 +397,9 @@ void WindowManager::Impl::NotifyWindowDrawingContentInfoChanged(
 {
     std::vector<sptr<IDrawingContentChangedListener>> windowDrawingContentChangeListeners;
     {
-        std::lock_guard<std::recursive_mutex> lock(mutex_);
-        windowDrawingContentChangeListeners = windowDrawingContentListeners_;
+        std::lock_guard<std::mutex> lock(windowDrawingContentMutex_);
+        windowDrawingContentChangeListeners.assign(windowDrawingContentListeners_.begin(),
+                                                   windowDrawingContentListeners_.end());
     }
     for (auto& listener : windowDrawingContentChangeListeners) {
         WLOGFD("Notify windowDrawingContentInfo to caller");
@@ -353,8 +426,8 @@ void WindowManager::Impl::NotifyWaterMarkFlagChangedResult(bool showWaterMark)
     TLOGI(WmsLogTag::DEFAULT, "%{public}d", showWaterMark);
     std::vector<sptr<IWaterMarkFlagChangedListener>> waterMarkFlagChangeListeners;
     {
-        std::lock_guard<std::recursive_mutex> lock(mutex_);
-        waterMarkFlagChangeListeners = waterMarkFlagChangeListeners_;
+        std::lock_guard<std::mutex> lock(waterMarkFlagMutex_);
+        waterMarkFlagChangeListeners.assign(waterMarkFlagChangeListeners_.begin(), waterMarkFlagChangeListeners_.end());
     }
     for (auto& listener : waterMarkFlagChangeListeners) {
         listener->OnWaterMarkFlagUpdate(showWaterMark);
@@ -366,8 +439,9 @@ void WindowManager::Impl::NotifyApplicationFocusChangedResult(bool isFocused)
     TLOGI(WmsLogTag::WMS_FOCUS, "%{public}d", isFocused);
     std::vector<sptr<IApplicationFocusChangedListener>> applicationFocusChangeListeners;
     {
-        std::lock_guard<std::recursive_mutex> lock(mutex_);
-        applicationFocusChangeListeners = applicationFocusChangeListeners_;
+        std::lock_guard<std::mutex> lock(applicationFocusChangedMutex_);
+        applicationFocusChangeListeners.assign(applicationFocusChangedListeners_.begin(),
+                                               applicationFocusChangedListeners_.end());
     }
     for (auto& listener : applicationFocusChangeListeners) {
         listener->OnApplicationFocusUpdate(isFocused);
@@ -379,8 +453,9 @@ void WindowManager::Impl::NotifyGestureNavigationEnabledResult(bool enable)
     WLOGFI("Notify gesture navigation enable result, enable=%{public}d", enable);
     std::vector<sptr<IGestureNavigationEnabledChangedListener>> gestureNavigationEnabledListeners;
     {
-        std::lock_guard<std::recursive_mutex> lock(mutex_);
-        gestureNavigationEnabledListeners = gestureNavigationEnabledListeners_;
+        std::lock_guard<std::mutex> lock(gestureNavigationEnabledMutex_);
+        gestureNavigationEnabledListeners.assign(gestureNavigationEnabledListeners_.begin(),
+                                                 gestureNavigationEnabledListeners_.end());
     }
     for (auto& listener : gestureNavigationEnabledListeners) {
         listener->OnGestureNavigationEnabledUpdate(enable);
@@ -392,8 +467,9 @@ void WindowManager::Impl::NotifyVisibleWindowNumChanged(
 {
     std::vector<sptr<IVisibleWindowNumChangedListener>> visibleWindowNumChangedListeners;
     {
-        std::lock_guard<std::recursive_mutex> lock(mutex_);
-        visibleWindowNumChangedListeners = visibleWindowNumChangedListeners_;
+        std::lock_guard<std::mutex> lock(visibleWindowNumMutex_);
+        visibleWindowNumChangedListeners.assign(visibleWindowNumChangedListeners_.begin(),
+                                                visibleWindowNumChangedListeners_.end());
     }
     for (auto& listener : visibleWindowNumChangedListeners) {
         if (listener == nullptr) {
@@ -406,11 +482,10 @@ void WindowManager::Impl::NotifyVisibleWindowNumChanged(
 void WindowManager::Impl::NotifyDisplayInfoChanged(const sptr<IRemoteObject>& token, DisplayId displayId,
     float density, DisplayOrientation orientation)
 {
-    auto iter = displayInfoChangedListeners_.end();
     std::vector<sptr<WindowDisplayChangeAdapter>> displayInfoChangedListeners;
     {
-        std::lock_guard<std::recursive_mutex> lock(mutex_);
-        iter = displayInfoChangedListeners_.find(token);
+        std::lock_guard<std::mutex> lock(displayInfoChangedMutex_);
+        auto iter = displayInfoChangedListeners_.find(token);
         if (iter == displayInfoChangedListeners_.end()) {
             TLOGI_LIMITN_HOUR(WmsLogTag::DMS, THREE_TIMES, "can not find token in listener list");
             return;
@@ -515,10 +590,10 @@ void WindowManager::Impl::NotifyWindowStyleChange(WindowStyleType type)
           static_cast<uint8_t>(type));
     std::vector<sptr<IWindowStyleChangedListener>> windowStyleListeners;
     {
-        std::lock_guard<std::recursive_mutex> lock(mutex_);
-        windowStyleListeners = windowStyleListeners_;
+        std::lock_guard<std::mutex> lock(windowStyleMutex_);
+        windowStyleListeners.assign(windowStyleListeners_.begin(), windowStyleListeners_.end());
     }
-    for (auto &listener : windowStyleListeners) {
+    for (auto& listener : windowStyleListeners) {
         TLOGI(WmsLogTag::WMS_MAIN, "WindowStyleChange type: %{public}d",
               static_cast<uint8_t>(type));
         listener->OnWindowStyleUpdate(type);
@@ -530,10 +605,10 @@ void WindowManager::Impl::NotifyWindowPidVisibilityChanged(
 {
     std::vector<sptr<IWindowPidVisibilityChangedListener>> windowPidVisibilityListeners;
     {
-        std::lock_guard<std::recursive_mutex> lock(mutex_);
-        windowPidVisibilityListeners = windowPidVisibilityListeners_;
+        std::lock_guard<std::mutex> lock(windowPidVisibilityMutex_);
+        windowPidVisibilityListeners.assign(windowPidVisibilityListeners_.begin(), windowPidVisibilityListeners_.end());
     }
-    for (auto &listener : windowPidVisibilityListeners) {
+    for (auto& listener : windowPidVisibilityListeners) {
         if (listener != nullptr) {
             listener->NotifyWindowPidVisibilityChanged(info);
         }
@@ -547,7 +622,7 @@ void WindowManager::Impl::NotifyWindowRectChange(const WindowInfoList& windowInf
         std::lock_guard<std::recursive_mutex> lock(mutex_);
         windowRectChangeListeners = windowRectChangeListeners_;
     }
-    for (auto &listener : windowRectChangeListeners) {
+    for (auto& listener : windowRectChangeListeners) {
         if (listener != nullptr) {
             listener->OnWindowInfoChanged(windowInfoList);
         }
@@ -573,7 +648,7 @@ void WindowManager::Impl::NotifyWMSWindowDestroyed(const WindowLifeCycleInfo& li
     TLOGD(WmsLogTag::WMS_LIFE, "notify window destroyed");
     sptr<IWindowLifeCycleListener> wmsWindowDestroyedListener;
     {
-        std::lock_guard<std::recursive_mutex> lock(mutex_);
+        std::lock_guard<std::mutex> lock(windowLifeCycleListenerMutex_);
         wmsWindowDestroyedListener = windowLifeCycleListener_;
     }
     if (wmsWindowDestroyedListener == nullptr) {
