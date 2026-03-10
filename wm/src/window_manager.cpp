@@ -413,8 +413,9 @@ void WindowManager::Impl::UpdateCameraFloatWindowStatus(uint32_t accessTokenId, 
         "Camera float window, accessTokenId=%{private}u, isShowing=%{public}u", accessTokenId, isShowing);
     std::vector<sptr<ICameraFloatWindowChangedListener>> cameraFloatWindowChangeListeners;
     {
-        std::lock_guard<std::recursive_mutex> lock(mutex_);
-        cameraFloatWindowChangeListeners = cameraFloatWindowChangedListeners_;
+        std::lock_guard<std::mutex> lock(cameraFloatWindowMutex_);
+        cameraFloatWindowChangeListeners.assign(cameraFloatWindowChangedListeners_.begin(),
+                                                cameraFloatWindowChangedListeners_.end());
     }
     for (auto& listener : cameraFloatWindowChangeListeners) {
         listener->OnCameraFloatWindowChange(accessTokenId, isShowing);
