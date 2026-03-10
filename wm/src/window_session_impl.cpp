@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Copyright (c) 2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -7961,15 +7961,17 @@ WMError WindowSessionImpl::UpdateFloatingBall(const FloatingBallTemplateBaseInfo
         return WMError::WM_ERROR_FB_STATE_ABNORMALLY;
     }
 
-    if (GetProperty()->GetFbTemplateInfo().template_ == static_cast<uint32_t>(FloatingBallTemplate::STATIC)) {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "Fb static template can't update");
-        return WMError::WM_ERROR_FB_UPDATE_STATIC_TEMPLATE_DENIED;
-    }
+    if (fbTemplateBaseInfo.updateMode_ == FloatingBallUpdateMode::DEFAULT) {
+        if (GetProperty()->GetFbTemplateInfo().template_ == static_cast<uint32_t>(FloatingBallTemplate::STATIC)) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "Fb static template can't update");
+            return WMError::WM_ERROR_FB_UPDATE_STATIC_TEMPLATE_DENIED;
+        }
 
-    if (GetProperty()->GetFbTemplateInfo().template_ != fbTemplateBaseInfo.template_) {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "Fb template type can't update %{public}d, %{public}d",
-            GetProperty()->GetFbTemplateInfo().template_, fbTemplateBaseInfo.template_);
-        return WMError::WM_ERROR_FB_UPDATE_TEMPLATE_TYPE_DENIED;
+        if (GetProperty()->GetFbTemplateInfo().template_ != fbTemplateBaseInfo.template_) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "Fb template type can't update %{public}d, %{public}d",
+                GetProperty()->GetFbTemplateInfo().template_, fbTemplateBaseInfo.template_);
+            return WMError::WM_ERROR_FB_UPDATE_TEMPLATE_TYPE_DENIED;
+        }
     }
     FloatingBallTemplateInfo fbTemplateInfo = FloatingBallTemplateInfo(fbTemplateBaseInfo, icon);
     GetProperty()->SetFbTemplateInfo(fbTemplateInfo);
