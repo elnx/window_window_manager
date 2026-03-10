@@ -69,8 +69,7 @@ test_external_deps = [
   "hilog:libhilog",
   "init:libbegetutil",
   "input:libmmi-client",
-  "preferences:native_preferences",
-  "time_service:time_client",
+  "preferences:native_preferences"
 ]
 
 ohos_unittest("utils_task_sequence_process_test") {
