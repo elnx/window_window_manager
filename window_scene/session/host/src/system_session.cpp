@@ -414,15 +414,17 @@ WMError SystemSession::UpdateFloatingBall(const FloatingBallTemplateInfo& fbTemp
         return WMError::WM_ERROR_FB_PARAM_INVALID;
     }
 
-    if (GetFbTemplateInfo().template_ == static_cast<uint32_t>(FloatingBallTemplate::STATIC)) {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "Fb static template can't update");
-        return WMError::WM_ERROR_FB_UPDATE_STATIC_TEMPLATE_DENIED;
-    }
+    if (fbTemplateInfo.updateMode_ == FloatingBallUpdateMode::DEFAULT) {
+        if (GetFbTemplateInfo().template_ == static_cast<uint32_t>(FloatingBallTemplate::STATIC)) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "Fb static template can't update");
+            return WMError::WM_ERROR_FB_UPDATE_STATIC_TEMPLATE_DENIED;
+        }
 
-    if (GetFbTemplateInfo().template_ != fbTemplateInfo.template_) {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "Fb template type can't update %{public}d, %{public}d",
-            GetFbTemplateInfo().template_, fbTemplateInfo.template_);
-        return WMError::WM_ERROR_FB_UPDATE_TEMPLATE_TYPE_DENIED;
+        if (GetFbTemplateInfo().template_ != fbTemplateInfo.template_) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "Fb template type can't update %{public}d, %{public}d",
+                GetFbTemplateInfo().template_, fbTemplateInfo.template_);
+            return WMError::WM_ERROR_FB_UPDATE_TEMPLATE_TYPE_DENIED;
+        }
     }
 
     int32_t callingPid = IPCSkeleton::GetCallingPid();
