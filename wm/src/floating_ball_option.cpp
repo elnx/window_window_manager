@@ -45,6 +45,10 @@ void FbOption::SetIcon(const std::shared_ptr<Media::PixelMap>& icon)
 {
     icon_ = icon;
 }
+void FbOption::SetInApplicationVisible(bool isVisible)
+{
+    visibleInApp_ = isVisible;
+}
 
 // LCOV_EXCL_START
 uint32_t FbOption::GetTemplate() const
@@ -71,6 +75,10 @@ std::shared_ptr<Media::PixelMap> FbOption::GetIcon() const
 {
     return icon_;
 }
+bool FbOption::GetVisible() const
+{
+    return visibleInApp_;
+}
 
 void FbOption::GetFbTemplateBaseInfo(FloatingBallTemplateBaseInfo& fbTemplateBaseInfo)
 {
@@ -78,6 +86,7 @@ void FbOption::GetFbTemplateBaseInfo(FloatingBallTemplateBaseInfo& fbTemplateBas
     fbTemplateBaseInfo.title_ = title_;
     fbTemplateBaseInfo.content_ = content_;
     fbTemplateBaseInfo.backgroundColor_ = backgroundColor_;
+    fbTemplateBaseInfo.visibleInApp_ = visibleInApp_;
 }
 // LCOV_EXCL_STOP
 

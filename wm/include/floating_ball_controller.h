@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Copyright (c) 2025-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -34,6 +34,7 @@ public:
     WMError StartFloatingBall(sptr<FbOption>& option);
     WMError StopFloatingBall();
     WMError UpdateFloatingBall(sptr<FbOption>& option);
+    WMError SetInApplicationVisible(bool isVisible);
     WMError RestoreMainWindow(const std::shared_ptr<AAFwk::Want>& want);
     WMError DestroyFloatingBallWindow();
     sptr<Window> GetFbWindow() const;
@@ -69,6 +70,7 @@ private:
     FbWindowState curState_ = FbWindowState::STATE_UNDEFINED;
     void* contextPtr_ = nullptr;
     bool stopFromClient_ = false;
+    bool visibleInApp_ = true;
  
     std::vector<sptr<IFbLifeCycle>> fbLifeCycleListeners_;
     std::vector<sptr<IFbClickObserver>> fbClickObservers_;
