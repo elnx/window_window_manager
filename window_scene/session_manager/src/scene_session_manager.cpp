@@ -537,6 +537,7 @@ void SceneSessionManager::InitWindowPattern()
     InitSnapshotCache();
     InitStartingWindow();
     InitDmaReclaimParam();
+    InitPersistentScaledSnapshotParam();
 }
 
 void SceneSessionManager::InitStartingWindow()
@@ -549,6 +550,15 @@ void SceneSessionManager::InitDmaReclaimParam()
 {
     enableDmaReclaim_ = system::GetBoolParameter("persist.resourceschedule.memmgr.superreclaim.dma.turbo", false);
     TLOGI(WmsLogTag::WMS_PATTERN, "Dma reclaim enabled: %{public}d", enableDmaReclaim_);
+}
+
+void SceneSessionManager::InitPersistentScaledSnapshotParam()
+{
+    const std::string product = system::GetParameter("const.product.model", "");
+    if (product.find("CHZ") != std::string::npos || product.find("JDY" != std::string::npos)) {
+        enablePersistentScaledSnapshot_ = true;
+        TLOGI(WmsLogTag::WMS_PATTERN, "PersistentScaledSnapshot enabled");
+    }
 }
 
 void SceneSessionManager::RegisterSessionRecoverStateChangeListener()
@@ -3303,6 +3313,7 @@ void SceneSessionManager::InitSceneSession(sptr<SceneSession>& sceneSession, con
     sceneSession->SetSystemConfig(systemConfig);
     sceneSession->InitSnapshotCapacity();
     sceneSession->SetSnapshotScale(snapshotScale_);
+    sceneSession->InitPersistentScaledSnapshotParam(enablePersistentScaledSnapshot_);
     sceneSession->SetBlurRadius(blurRadius_);
     sceneSession->SetBlurBackgroundColor(blurBackgroundColor_);
     UpdateParentSessionForDialog(sceneSession, property);
