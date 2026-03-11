@@ -31,6 +31,8 @@ public:
     std::string title_ {};
     std::string content_ {};
     std::string backgroundColor_ {};
+    bool isVisibleInApp_ = true;
+    FloatingBallUpdateMode updateMode_ = FloatingBallUpdateMode::DEFAULT;
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_FLOATING_BALL_TEMPLATE_BASE_INFO_H

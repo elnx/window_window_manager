@@ -78,6 +78,7 @@ void FbOption::GetFbTemplateBaseInfo(FloatingBallTemplateBaseInfo& fbTemplateBas
     fbTemplateBaseInfo.title_ = title_;
     fbTemplateBaseInfo.content_ = content_;
     fbTemplateBaseInfo.backgroundColor_ = backgroundColor_;
+    fbTemplateBaseInfo.visibleInApp_ = visibleInApp_;
 }
 // LCOV_EXCL_STOP
 
