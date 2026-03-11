@@ -128,6 +128,19 @@ export default namespace floatingBall {
         });
     }
 
+    public native SetInApplicationVisibleNative(nativeObj: long, params: boolean): void;
+    public setFloatingBallVisibilityInApp(params: boolean): Promise<void> {
+        return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+            taskpool.execute((): void => {
+                this.SetInApplicationVisibleNative(this.nativeObj, params);
+            }).then((ret: Any) :void => {
+                resolve(undefined);
+            }).catch((err: Any) :void => {
+                reject(err as BusinessError);
+            });
+        });
+    }
+
     public native updateFloatingBallNative(nativeObj: long, params: FloatingBallParams): void;
     public updateFloatingBall(params: FloatingBallParams): Promise<void> {
         return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {

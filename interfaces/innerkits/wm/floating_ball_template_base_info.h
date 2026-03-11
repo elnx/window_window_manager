@@ -25,6 +25,10 @@ public:
     FloatingBallTemplateBaseInfo(const uint32_t& templateType, const std::string& title,
         const std::string& content, const std::string& color) : template_(templateType), title_(title),
         content_(content), backgroundColor_(color) {};
+    FloatingBallTemplateBaseInfo(const uint32_t& templateType, const std::string& title,
+        const std::string& content, const std::string& color, const bool isVisibleInApp) : 
+        template_(templateType), title_(title), content_(content), backgroundColor_(color), 
+        isVisibleInApp_(isVisibleInApp) {};
     virtual ~FloatingBallTemplateBaseInfo() = default;
 
     uint32_t template_ {};
@@ -32,7 +36,7 @@ public:
     std::string content_ {};
     std::string backgroundColor_ {};
     bool isVisibleInApp_ = true;
-    FloatingBallUpdateMode updateMode_ = FloatingBallUpdateMode::DEFAULT;
+    uint32_t updateMode_ = static_cast<uint32_t>(FloatingBallUpdateMode::DEFAULT);
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_FLOATING_BALL_TEMPLATE_BASE_INFO_H

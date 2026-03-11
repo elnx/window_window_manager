@@ -103,14 +103,10 @@ WMError FloatingBallController::SetInApplicationVisible(bool isVisible)
     visibleInApp_ = isVisible;
     if (curState_ != FbWindowState::STATE_STARTED) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "cur state is not started, can not update visible in app instantly");
-        SingletonContainer::Get<FloatingBallReporter>().ReportFbEvent(FloatingBallEvent::EVENT_KEY_UPDATE,
-            templateType_, "cur state is not started, can not update visible in app instantly");
         return WMError::WM_OK;
     }
     if (window_ == nullptr) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "option or window is nullptr");
-        SingletonContainer::Get<FloatingBallReporter>().ReportFbEvent(FloatingBallEvent::EVENT_KEY_UPDATE,
-            templateType_, "option or window is nullptr");
         return WMError::WM_ERROR_FB_STATE_ABNORMALLY;
     }
     auto errCode = window_->UpdateFloatingBallForVisible(isVisible);
@@ -118,8 +114,6 @@ WMError FloatingBallController::SetInApplicationVisible(bool isVisible)
     std::ostringstream ss;
     errCode == WMError::WM_OK ? (ss << "") : (ss << "set floating ball window visibility failed, errCode:"
         << static_cast<uint32_t>(errCode));
-    SingletonContainer::Get<FloatingBallReporter>().ReportFbEvent(FloatingBallEvent::EVENT_KEY_UPDATE,
-        templateType_, ss.str());
     return errCode;
 }
 
