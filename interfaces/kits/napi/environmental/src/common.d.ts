@@ -64,13 +64,27 @@ declare namespace window {
     area: AvoidArea;
   }
 
+  interface FocusOptions {
+    isFocused: boolean;
+  }
+
+  interface HighlightOptions {
+    isHighlight: boolean;
+  }
+
   interface Window {
     getWindowProperties(): { windowRect: Size };
     getWindowAvoidArea(type: number): AvoidArea;
+    isFocused(): boolean;
+    isWindowHighlighted(): boolean;
     on(type: 'windowSizeChange', callback: Callback<Size>): void;
     off(type: 'windowSizeChange', callback?: Callback<Size>): void;
     on(type: 'avoidAreaChange', callback: Callback<AvoidAreaOptions>): void;
     off(type: 'avoidAreaChange', callback?: Callback<AvoidAreaOptions>): void;
+    on(type: 'focusChange', callback: Callback<FocusOptions>): void;
+    off(type: 'focusChange', callback?: Callback<FocusOptions>): void;
+    on(type: 'highlightChange', callback: Callback<HighlightOptions>): void;
+    off(type: 'highlightChange', callback?: Callback<HighlightOptions>): void;
   }
 }
 
