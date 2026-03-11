@@ -2836,6 +2836,33 @@ HWTEST_F(WindowSessionImplTest, GetAttachStateSyncResult, TestSize.Level1)
     window->GetAttachStateSyncResult(true, false);
     EXPECT_TRUE(g_errLog.find("get attach state sync result") != std::string::npos);
 }
+
+/**
+ * @tc.name: UpdateFloatingBallForVisible
+ * @tc.desc: UpdateFloatingBallForVisible
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest, UpdateFloatingBallForVisible01, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("UpdateFloatingBallForVisible01");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    EXPECT_EQ(WMError::WM_ERROR_FB_STATE_ABNORMALLY, window->UpdateFloatingBallForVisible(true));
+    EXPECT_EQ(WMError::WM_ERROR_FB_STATE_ABNORMALLY, window->UpdateFloatingBallForVisible(false));
+
+    SessionInfo sessionInfo = { "UpdateFloatingBallForVisible01", "UpdateFloatingBallForVisible01", "UpdateFloatingBallForVisible01" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->hostSession_ = session;
+    window->state_ = WindowState::STATE_CREATED;
+    EXPECT_CALL(*(session), UpdateFloatingBall(_)).WillOnce(Return(WMError::WM_OK));
+    EXPECT_EQ(WMError::WM_OK, window->UpdateFloatingBallForVisible(true));
+
+    EXPECT_CALL(*(session), UpdateFloatingBall(_)).WillOnce(Return(WMError::WM_ERROR_INTERNAL));
+    EXPECT_EQ(WMError::WM_ERROR_INTERNAL, window->UpdateFloatingBallForVisible(false));
+
+    window->hostSession_ = nullptr;
+    EXPECT_EQ(WMError::WM_ERROR_FB_STATE_ABNORMALLY, window->UpdateFloatingBallForVisible(true));
+}
 }
 } // namespace
 } // namespace Rosen

@@ -44,6 +44,7 @@ public:
         const std::shared_ptr<Media::PixelMap>& icon));
     MOCK_METHOD1(RestoreFbMainWindow, WMError(const std::shared_ptr<AAFwk::Want>& want));
     MOCK_METHOD1(GetFloatingBallWindowId, WMError(uint32_t& windowId));
+    MOCK_METHOD1(UpdateFloatingBallForVisible, WMError(bool isVisible));
     uint32_t GetWindowId() const override
     {
         return mockWindowId_;
@@ -343,6 +344,33 @@ HWTEST_F(FloatingBallControllerTest, CreateFloatingBallController, TestSize.Leve
     const std::string packageName = "FLOATING_BALL_TEST";
     SingletonContainer::Get<FloatingBallReporter>().SetCurrentPackageName(packageName);
     EXPECT_EQ(packageName, SingletonContainer::Get<FloatingBallReporter>().GetPackageName());
+}
+
+/**
+ * @tc.name: SetInApplicationVisible
+ * @tc.desc: SetInApplicationVisible
+ * @tc.type: FUNC
+ */
+HWTEST_F(FloatingBallControllerTest, SetInApplicationVisible01, TestSize.Level1)
+{
+    fbController_->curState_ = FbWindowState::STATE_STOPPED;
+    EXPECT_EQ(WMError::WM_OK, fbController_->SetInApplicationVisible(true));
+    EXPECT_EQ(WMError::WM_OK, fbController_->SetInApplicationVisible(false));
+
+    fbController_->curState_ = FbWindowState::STATE_STARTED;
+    fbController_->window_ = nullptr;
+    EXPECT_EQ(WMError::WM_ERROR_FB_STATE_ABNORMALLY, fbController_->SetInApplicationVisible(true));
+    EXPECT_EQ(WMError::WM_ERROR_FB_STATE_ABNORMALLY, fbController_->SetInApplicationVisible(false));
+
+    fbController_->window_ = mw_;
+    EXPECT_CALL(*(mw_), UpdateFloatingBallForVisible(true)).Times(1).WillOnce(Return(WMError::WM_OK));
+    EXPECT_EQ(WMError::WM_OK, fbController_->SetInApplicationVisible(true));
+
+    EXPECT_CALL(*(mw_), UpdateFloatingBallForVisible(false)).Times(1).WillOnce(Return(WMError::WM_OK));
+    EXPECT_EQ(WMError::WM_OK, fbController_->SetInApplicationVisible(false));
+
+    EXPECT_CALL(*(mw_), UpdateFloatingBallForVisible(true)).Times(1).WillOnce(Return(WMError::WM_ERROR_INTERNAL));
+    EXPECT_EQ(WMError::WM_ERROR_INTERNAL, fbController_->SetInApplicationVisible(true));
 }
 
 }
