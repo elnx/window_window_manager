@@ -664,7 +664,7 @@ public:
 
     void SetIsBlockSubwindow(bool isBlockSubwindow);
 
-    bool GetIsBlockSubwindow() const;
+    bool IsBlockSubwindow() const;
 
 private:
     Rect windowRect_ { 0, 0, 0, 0 };
