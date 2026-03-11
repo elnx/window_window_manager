@@ -478,10 +478,9 @@ void WindowOption::SetIsBlockSubwindow(bool isBlockSubwindow)
     isBlockSubwindow_ = isBlockSubwindow;
 }
 
-bool WindowOption::GetIsBlockSubwindow() const
+bool WindowOption::IsBlockSubwindow() const
 {
     return isBlockSubwindow_;
 }
 } // namespace Rosen
 } // namespace OHOS
-
