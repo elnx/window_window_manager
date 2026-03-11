@@ -48,7 +48,7 @@ void BindFunctions(napi_env env, napi_value object, const char* moduleName)
     BindNativeFunction(env, object, "on", moduleName, JsFbController::RegisterCallback);
     BindNativeFunction(env, object, "off", moduleName, JsFbController::UnregisterCallback);
     BindNativeFunction(env, object, "getFloatingBallWindowInfo", moduleName, JsFbController::GetFloatingBallWindowInfo);
-    BindNativeFunction(env, object, "setInApplicationVisible", moduleName, JsFbController::setInApplicationVisible);
+    BindNativeFunction(env, object, "setInApplicationVisible", moduleName, JsFbController::SetInApplicationVisible);
 }
 
 napi_value CreateJsFbControllerObject(napi_env env, const sptr<FloatingBallController>& fbController)
