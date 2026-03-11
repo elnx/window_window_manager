@@ -1660,6 +1660,35 @@ HWTEST_F(SceneSessionManagerTest12, GetGlobalWindowMode02, TestSize.Level0)
 }
 
 /**
+ * @tc.name: GetGlobalWindowMode03
+ * @tc.desc: test parent session is skipped when counting global window mode
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest12, GetGlobalWindowMode03, TestSize.Level0)
+{
+    SessionInfo parentInfo;
+    parentInfo.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    sptr<SceneSession> parentSession = sptr<SceneSession>::MakeSptr(parentInfo, nullptr);
+    parentSession->SetSessionState(SessionState::STATE_FOREGROUND);
+    parentSession->GetSessionProperty()->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
+    ssm_->sceneSessionMap_.insert({ parentSession->GetPersistentId(), parentSession });
+
+    SessionInfo childInfo;
+    childInfo.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    sptr<SceneSession> childSession = sptr<SceneSession>::MakeSptr(childInfo, nullptr);
+    childSession->SetSessionState(SessionState::STATE_FOREGROUND);
+    childSession->GetSessionProperty()->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    childSession->SetParentSession(parentSession);
+    ssm_->sceneSessionMap_.insert({ childSession->GetPersistentId(), childSession });
+
+    GlobalWindowMode globalWinMode = GlobalWindowMode::UNKNOWN;
+    ssm_->GetGlobalWindowMode(DEFAULT_DISPLAY_ID, globalWinMode);
+    EXPECT_EQ(globalWinMode, GlobalWindowMode::FULLSCREEN);
+
+    ssm_->sceneSessionMap_.clear();
+}
+
+/**
  * @tc.name: IsSessionInSpecificDisplay01
  * @tc.desc: test IsSessionInSpecificDisplay01
  * @tc.type: FUNC
