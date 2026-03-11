@@ -795,14 +795,12 @@ HWTEST_F(WindowSessionTest2, SetAndGetShadowSurfaceNode, TestSize.Level1)
     session_->SetSurfaceNode(nullptr);
     EXPECT_EQ(session_->GetSurfaceNode(), nullptr);
     EXPECT_EQ(session_->GetShadowSurfaceNode(), nullptr);
-    EXPECT_EQ(session_->GetRSShadowContext(), nullptr);
 
     std::shared_ptr<RSSurfaceNode> surfaceNode = WindowSessionTest2::CreateRSSurfaceNode();
     EXPECT_NE(nullptr, surfaceNode);
     session_->SetSurfaceNode(surfaceNode);
     EXPECT_NE(session_->GetSurfaceNode(), nullptr);
     EXPECT_NE(session_->GetShadowSurfaceNode(), nullptr);
-    EXPECT_NE(session_->GetRSShadowContext(), nullptr);
 }
 
 /**
@@ -816,14 +814,12 @@ HWTEST_F(WindowSessionTest2, SetAndGetLeashWinShadowSurfaceNode, TestSize.Level1
     session_->SetLeashWinSurfaceNode(nullptr);
     EXPECT_EQ(session_->GetLeashWinSurfaceNode(), nullptr);
     EXPECT_EQ(session_->GetLeashWinShadowSurfaceNode(), nullptr);
-    EXPECT_EQ(session_->GetRSLeashWinShadowContext(), nullptr);
 
     std::shared_ptr<RSSurfaceNode> leashWinSurfaceNode = WindowSessionTest2::CreateRSSurfaceNode();
     EXPECT_NE(nullptr, leashWinSurfaceNode);
     session_->SetLeashWinSurfaceNode(leashWinSurfaceNode);
     EXPECT_NE(session_->GetLeashWinSurfaceNode(), nullptr);
     EXPECT_NE(session_->GetLeashWinShadowSurfaceNode(), nullptr);
-    EXPECT_NE(session_->GetRSLeashWinShadowContext(), nullptr);
 }
 
 /**
