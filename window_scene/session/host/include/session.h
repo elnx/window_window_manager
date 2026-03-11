@@ -287,11 +287,6 @@ public:
     virtual bool IsInLSState() const { return false; }
     virtual WSError GetScaleInLSState(float& scaleX, float& scaleY) const { return WSError::WS_DO_NOTHING; }
 
-    /*
-     * Cross Display Move Drag
-     */
-    std::shared_ptr<RSSurfaceNode> GetSurfaceNodeForMoveDrag() const;
-
     virtual WSError TransferPointerEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
         bool needNotifyClient = true, bool isExecuteDelayRaise = false);
     virtual WSError TransferKeyEvent(const std::shared_ptr<MMI::KeyEvent>& keyEvent);
@@ -307,12 +302,19 @@ public:
 
     int32_t GetPersistentId() const;
     int32_t GetCurrentRotation() const;
+
     void SetSurfaceNode(const std::shared_ptr<RSSurfaceNode>& surfaceNode);
     std::shared_ptr<RSSurfaceNode> GetSurfaceNode() const;
     std::shared_ptr<RSSurfaceNode> GetSurfaceNode(bool isUpdateContextBeforeGet);
+    std::shared_ptr<RSSurfaceNode> GetShadowSurfaceNode() const;
+    std::shared_ptr<RSSurfaceNode> GetOrInitMoveDragShadowSurfaceNode();
     std::optional<NodeId> GetSurfaceNodeId() const;
     void SetLeashWinSurfaceNode(std::shared_ptr<RSSurfaceNode> leashWinSurfaceNode);
     std::shared_ptr<RSSurfaceNode> GetLeashWinSurfaceNode() const;
+    std::shared_ptr<RSSurfaceNode> GetLeashWinShadowSurfaceNode() const;
+    std::shared_ptr<RSSurfaceNode> GetOrInitMoveDragLeashWinShadowSurfaceNode();
+    std::shared_ptr<RSSurfaceNode> GetMoveDragTargetSurfaceNode() const;
+    std::shared_ptr<RSSurfaceNode> GetMoveDragTargetShadowSurfaceNode() const;
 
     /*
      * Window Scene Snapshot
@@ -951,22 +953,27 @@ protected:
         handler_->PostSyncTask(std::move(syncTask), name, AppExecFwk::EventQueue::Priority::IMMEDIATE);
         return ret;
     }
-    /*
-     * Window shadow surfaceNode
-     */
-    std::shared_ptr<RSSurfaceNode> GetShadowSurfaceNode() const;
-    std::shared_ptr<RSSurfaceNode> GetLeashWinShadowSurfaceNode() const;
-    std::shared_ptr<RSUIContext> GetRSShadowContext();
-    std::shared_ptr<RSUIContext> GetRSLeashWinShadowContext();
 
     static std::shared_ptr<AppExecFwk::EventHandler> mainHandler_;
     int32_t persistentId_ = INVALID_SESSION_ID;
     std::atomic<SessionState> state_ = SessionState::STATE_DISCONNECT;
     SessionInfo sessionInfo_;
     std::recursive_mutex sessionInfoMutex_;
+
     mutable std::mutex surfaceNodeMutex_;
     std::shared_ptr<RSSurfaceNode> surfaceNode_;
     std::shared_ptr<RSSurfaceNode> shadowSurfaceNode_;
+
+    /**
+     * @brief Shadow surface node used during window move-drag.
+     *
+     * This shadow node is lazily initialized when the window is dragged for
+     * the first time, ensuring that the necessary RSBoundsModifier and
+     * RSFrameModifier are synchronized from the original surface node.
+     */
+    std::shared_ptr<RSSurfaceNode> moveDragShadowSurfaceNode_;
+    // guarded by surfaceNodeMutex_
+
     mutable std::mutex preloadSnapshotMutex_;
     std::shared_ptr<Media::PixelMap> preloadSnapshot_;
     mutable std::mutex snapshotMutex_;
@@ -1251,9 +1258,22 @@ private:
     std::atomic<bool> isPendingToBackgroundState_ { false };
     sptr<IPatternDetachCallback> detachCallback_ = nullptr;
 
+    mutable std::mutex leashWinSurfaceNodeMutex_;
     std::shared_ptr<RSSurfaceNode> leashWinSurfaceNode_;
     std::shared_ptr<RSSurfaceNode> leashWinShadowSurfaceNode_;
-    mutable std::mutex leashWinSurfaceNodeMutex_;
+
+    /**
+     * @brief Shadow surface node used during window move-drag for the leash window.
+     *
+     * This shadow node is lazily initialized when the window is dragged for
+     * the first time. Initialization is performed only when `leashWinSurfaceNode_`
+     * exists, ensuring that the necessary RSBoundsModifier and RSFrameModifier
+     * can be synchronized from the original surface node.
+     */
+    std::shared_ptr<RSSurfaceNode> moveDragLeashWinShadowSurfaceNode_;
+    // guarded by leashWinSurfaceNodeMutex_
+
+
     DetectTaskInfo detectTaskInfo_;
     mutable std::shared_mutex detectTaskInfoMutex_;
     bool needBackgroundAfterConnect_ { false };
