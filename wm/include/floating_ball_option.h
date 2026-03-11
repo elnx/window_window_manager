@@ -43,7 +43,7 @@ private:
     std::string title_ {};
     std::string content_ {};
     std::string backgroundColor_ {};
-    bool visibleInApp_ = false;
+    bool visibleInApp_ = true;
     std::shared_ptr<Media::PixelMap> icon_ {};
 };
 }
