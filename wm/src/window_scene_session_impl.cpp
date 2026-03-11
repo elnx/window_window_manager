@@ -6058,16 +6058,6 @@ WSError WindowSceneSessionImpl::UpdateWindowMode(WindowMode mode)
         UpdateIsShowDecorInFreeMultiWindow(true);
     }
     WMError ret = UpdateWindowModeImmediately(mode);
-
-    if (windowSystemConfig_.IsPcWindow()) {
-        if (mode == WindowMode::WINDOW_MODE_FULLSCREEN) {
-            ret = SetLayoutFullScreenByApiVersion(true);
-            if (ret != WMError::WM_OK) {
-                TLOGE(WmsLogTag::WMS_IMMS, "SetLayoutFullScreenByApiVersion errCode:%{public}d winId:%{public}u",
-                    static_cast<int32_t>(ret), GetWindowId());
-            }
-        }
-    }
     return static_cast<WSError>(ret);
 }
 
