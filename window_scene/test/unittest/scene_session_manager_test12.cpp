@@ -1661,7 +1661,7 @@ HWTEST_F(SceneSessionManagerTest12, GetGlobalWindowMode02, TestSize.Level0)
 
 /**
  * @tc.name: GetGlobalWindowMode03
- * @tc.desc: test parent session is skipped when counting global window mode
+ * @tc.desc: test child session is skipped when counting global window mode
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest12, GetGlobalWindowMode03, TestSize.Level0)
