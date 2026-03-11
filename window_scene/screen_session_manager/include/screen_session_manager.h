@@ -1181,6 +1181,11 @@ private:
     void WaitSwitchUserAnimationFinishTask(int32_t newUserId, int32_t oldUserId, bool isNeedSwitchWait, bool coldBoot);
     std::string GetDownwardDisplayNodeTaskNameByUserId(int32_t userId);
 
+    void ExitCoordinationAndRecoverDisplayMode();
+    FoldDisplayMode GetCurrentDisplayMode();
+
+    void SetLockDisplayModeWhenShutDown(PowerStateChangeReason reason, bool isLock);
+
     // mirror screen
     DMError SyncScreenPropertyChangedToServer(ScreenId screenId, const ScreenProperty& screenProperty) override;
     void HandleResolutionEffectChangeWhenRotate();
