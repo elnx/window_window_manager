@@ -146,6 +146,8 @@ ScenePersistence::ScenePersistence(const std::string& bundleName, int32_t persis
         snapshotPath_[screenStatus] = snapshotDirectory_ + bundleName + UNDERLINE_SEPARATOR +
             std::to_string(persistentId) + UNDERLINE_SEPARATOR + std::to_string(screenStatus) + suffix;
     }
+    snapshotScaledPath_ = snapshotDirectory_ + bundleName + UNDERLINE_SEPARATOR +
+        std::to_string(persistentId) + UNDERLINE_SEPARATOR + "s" + suffix;
     snapshotFreeMultiWindowPath_ = snapshotDirectory_ + bundleName + UNDERLINE_SEPARATOR +
         std::to_string(persistentId) + suffix;
     updatedIconPath_ = updatedIconDirectory_ + bundleName + IMAGE_SUFFIX;
@@ -207,8 +209,10 @@ void ScenePersistence::SaveSnapshot(const std::shared_ptr<Media::PixelMap>& pixe
     SetIsSavingSnapshot(true);
     TLOGI(WmsLogTag::WMS_PATTERN, "isSavingSnapshot:%{public}d", isSavingSnapshot_.load());
     std::string path = freeMultiWindow ? snapshotFreeMultiWindowPath_ : snapshotPath_[key];
-    auto task = [weakThis = wptr(this), pixelMap, resetSnapshotCallback,
-        savingSnapshotSum = savingSnapshotSum_.load(), key, rotate, path, freeMultiWindow]() {
+    std::string ;
+    float scaleValue = snapshotScaleLow_ / snapshotScele_;
+    auto task = [weakThis = wptr(this), pixelMap, resetSnapshotCallback, savingSnapshotSum = savingSnapshotSum_.load(),
+        key, rotate, path, freeMultiWindow, scaledPath = snapshotScaledPath_, scaleValue, capacity = capacity_]() {
         auto scenePersistence = weakThis.promote();
         if (scenePersistence == nullptr || pixelMap == nullptr ||
             path.find('/') == std::string::npos) {
@@ -218,42 +222,65 @@ void ScenePersistence::SaveSnapshot(const std::shared_ptr<Media::PixelMap>& pixe
             return;
         }
 
-        TLOGNI(WmsLogTag::WMS_PATTERN, "Save snapshot begin");
-        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "SaveSnapshot %s", path.c_str());
-        OHOS::Media::ImagePacker imagePacker;
-        OHOS::Media::PackOption option;
-        const char *astcImageFormat = scenePersistence->isPcWindow_ ? ASTC_IMAGE_FORMAT_LOW : ASTC_IMAGE_FORMAT_HIGH;
-        option.format = IsAstcEnabled() ? astcImageFormat : IMAGE_FORMAT;
-        option.quality = IsAstcEnabled() ? ASTC_IMAGE_QUALITY : IMAGE_QUALITY;
-        option.numberHint = 1;
-
-        scenePersistence->SetSnapshotSize(key, freeMultiWindow, { pixelMap->GetWidth(), pixelMap->GetHeight() });
-        std::lock_guard lock(scenePersistence->savingSnapshotMutex_);
-        remove(path.c_str());
-        if (imagePacker.StartPacking(path, option)) {
-            TLOGNE(WmsLogTag::WMS_PATTERN, "Save snapshot failed, starting packing error");
+        if (!scenePersistence->PersistentSnapshot(path, pixelMap)) {
             resetSnapshotCallback();
             return;
         }
-        if (imagePacker.AddImage(*pixelMap)) {
-            TLOGNE(WmsLogTag::WMS_PATTERN, "Save snapshot failed, adding image error");
-            resetSnapshotCallback();
-            return;
-        }
-        int64_t packedSize = 0;
-        if (imagePacker.FinalizePacking(packedSize)) {
-            TLOGNE(WmsLogTag::WMS_PATTERN, "Save snapshot failed, finalizing packing error");
-            resetSnapshotCallback();
-            return;
+        scenePersistence->SetSnapshotSize(key, freeMultiWindow, false,
+            { pixelMap->GetWidth(), pixelMap->GetHeight() });
+        scenePersistence->rotate_[key] = rotate;
+        if (capacity = defaultCapacity) {
+            if (scaledPath.find('/') == std::string::npos) {
+                TLOGNE(WmsLogTag::WMS_PATTERN, "scaledPath invalid");
+                resetSnapshotCallback();
+                return;
+            }
+            pixelMap->scale(scaleValue, scaleValue);
+            if (!scenePersistence->PersistentSnapshot(scaledPath, pixelMap)) {
+                TLOGNE(WmsLogTag::WMS_PATTERN, "Save scaledSnapshot failed");
+                resetSnapshotCallback();
+                return;
+            }
+            scenePersistence->SetSnapshotSize(key, false, true, { pixelMap->GetWidth(), pixelMap->GetHeight() });
         }
         // If the current num is equals to the latest num, it is the last saveSnapshot task
         if (savingSnapshotSum == scenePersistence->savingSnapshotSum_.load()) {
             resetSnapshotCallback();
         }
-        scenePersistence->rotate_[key] = rotate;
-        TLOGNI(WmsLogTag::WMS_PATTERN, "Save snapshot end, packed size %{public}" PRIu64, packedSize);
     };
     snapshotFfrtHelper_->SubmitTask(std::move(task), "SaveSnapshot" + path);
+}
+
+bool PersistentSnapshot(std::string path, const std::shared_ptr<Media::PixelMap>& pixelMap)
+{
+    TLOGI(WmsLogTag::WMS_PATTERN, "Save snapshot begin");
+    HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "SaveSnapshot %s", path.c_str());
+    OHOS::Media::ImagePacker imagePacker;
+    OHOS::Media::PackOption option;
+    const char *astcImageFormat = isPcWindow_ ? ASTC_IMAGE_FORMAT_LOW : ASTC_IMAGE_FORMAT_HIGH;
+    option.format = IsAstcEnabled() ? astcImageFormat : IMAGE_FORMAT;
+    option.quality = IsAstcEnabled() ? ASTC_IMAGE_QUALITY : IMAGE_QUALITY;
+    option.numberHint = 1;
+
+    std::lock_guard lock(scenePersistence->savingSnapshotMutex_);
+    if (auto ret = remove(path.c_str())) {
+        TLOGD(WmsLogTag::WMS_PATTERN, "remove snapshot failed ret:%{public}d", ret);
+    }
+    if (imagePacker.StartPacking(path, option)) {
+        TLOGE(WmsLogTag::WMS_PATTERN, "Save snapshot failed, starting packing error");
+        return false;
+    }
+    if (imagePacker.AddImage(*pixelMap)) {
+        TLOGE(WmsLogTag::WMS_PATTERN, "Save snapshot failed, adding image error");
+        return false;
+    }
+    int64_t packedSize = 0;
+    if (imagePacker.FinalizePacking(packedSize)) {
+        TLOGE(WmsLogTag::WMS_PATTERN, "Save snapshot failed, finalizing packing error");
+        return false;
+    }
+    TLOGI(WmsLogTag::WMS_PATTERN, "Save snapshot end, packed size %{public}" PRIu64, packedSize);
+    return true;
 }
 
 bool ScenePersistence::IsSavingSnapshot()
@@ -418,19 +445,28 @@ void ScenePersistence::SaveIcon(const std::shared_ptr<Media::PixelMap>& pixelMap
     TLOGD(WmsLogTag::DEFAULT, "SaveIcon finished");
 }
 
-void ScenePersistence::SetSnapshotSize(SnapshotStatus key, bool freeMultiWindow, std::pair<uint32_t, uint32_t> size)
+void ScenePersistence::SetSnapshotSize(SnapshotStatus key, bool freeMultiWindow, bool isScaledSnapshot,
+    std::pair<uint32_t, uint32_t> size)
 {
     std::lock_guard lock(snapshotSizeMutex_);
+    if (isScaledSnapshot) {
+        snapshotScaledSize_ = size;
+        return;
+    }
     if (freeMultiWindow) {
         snapshotFreeMultiWindowSize_ = size;
-    } else {
-        snapshotSize_[key] = size;
+        return;
     }
+    snapshotSize_[key] = size;
 }
 
-std::pair<uint32_t, uint32_t> ScenePersistence::GetSnapshotSize(SnapshotStatus key, bool freeMultiWindow) const
+std::pair<uint32_t, uint32_t> ScenePersistence::GetSnapshotSize(SnapshotStatus key, bool freeMultiWindow,
+    bool isScaledSnapshot) const
 {
     std::lock_guard lock(snapshotSizeMutex_);
+    if (isScaledSnapshot) {
+        return snapshotScaledSize_;
+    }
     if (freeMultiWindow) {
         return snapshotFreeMultiWindowSize_;
     }
