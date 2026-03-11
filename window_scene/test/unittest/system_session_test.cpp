@@ -958,8 +958,8 @@ HWTEST_F(SystemSessionTest, RestoreFbMainWindow, Function | SmallTest | Level2)
 
     MockAccesstokenKit::MockAccessTokenKitRet(-1);
     EXPECT_EQ(systemSession->RestoreFbMainWindow(want), WMError::WM_ERROR_INVALID_PERMISSION);
-
     MockAccesstokenKit::MockAccessTokenKitRet(0);
+
     EXPECT_EQ(systemSession->RestoreFbMainWindow(want), WMError::WM_ERROR_INVALID_CALLING);
 
     LOCK_GUARD_EXPR(SCENE_GUARD, systemSession->SetCallingPid(IPCSkeleton::GetCallingPid()));
@@ -970,6 +970,11 @@ HWTEST_F(SystemSessionTest, RestoreFbMainWindow, Function | SmallTest | Level2)
     systemSession->EditSessionInfo().bundleName_ = bundle;
     EXPECT_EQ(systemSession->RestoreFbMainWindow(want), WMError::WM_ERROR_FB_RESTORE_MAIN_WINDOW_FAILED);
     
+    MockAccesstokenKit::MockIsUseTokenMap(true);
+    MockAccesstokenKit::MockTokenMap(PermissionConstants::PERMISSION_FLOATING_BALL_AUTO_RESTORE, false);
+    EXPECT_EQ(systemSession->RestoreFbMainWindow(want), WMError::WM_ERROR_FB_RESTORE_MAIN_WINDOW_FAILED);
+    MockAccesstokenKit::MockIsUseTokenMap(false);
+
     ++systemSession->fbClickCnt_;
     EXPECT_EQ(systemSession->RestoreFbMainWindow(want), WMError::WM_OK);
 }
