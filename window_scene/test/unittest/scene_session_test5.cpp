@@ -400,7 +400,7 @@ HWTEST_F(SceneSessionTest5, SetSurfaceBounds01, TestSize.Level1)
     session->SetGetRsCmdBlockingCountFunc([] {
         return 0;
     });
-    session->surfaceNode_ = surfaceNode;
+    session->SetSurfaceNode(surfaceNode);
     session->SetSurfaceBounds(rect, false, false);
     EXPECT_EQ(preRect, session->GetSessionRect());
 }
