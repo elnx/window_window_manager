@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2022-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -23,8 +23,7 @@
 using namespace testing;
 using namespace testing::ext;
 
-namespace OHOS {
-namespace Rosen {
+namespace OHOS::Rosen {
 namespace {
 std::string g_errLog;
 void MyLogCallback(const LogType type, const LogLevel level, const unsigned int domain, const char *tag,
@@ -306,7 +305,7 @@ public:
 };
 
 class TestWindowSupportRotationListener : public IWindowSupportRotationListener {
-public:
+    public:
     void OnSupportRotationChange(const SupportRotationInfo& supportRotationInfo)
     {
         listenerSupportRotationInfo.displayId_ = supportRotationInfo.displayId_;
@@ -320,12 +319,12 @@ public:
     {
         listenerSupportRotationInfo.displayId_ = 0;
         listenerSupportRotationInfo.persistentId_ = 0;
-        listenerSupportRotationInfo.containerSupportRotation_ = { false, false, false, false };
-        listenerSupportRotationInfo.sceneSupportRotation_ = { false, false, false, false };
+        listenerSupportRotationInfo.containerSupportRotation_ = {false, false, false, false};
+        listenerSupportRotationInfo.sceneSupportRotation_ = {false, false, false, false};
         listenerSupportRotationInfo.supportRotationChangeReason_ = "test";
     }
 
-    SupportRotationInfo listenerSupportRotationInfo;
+    SupportRotationInfo  listenerSupportRotationInfo;
 };
 
 class TestWMSConnectionChangedListener : public IWMSConnectionChangedListener {
@@ -394,7 +393,7 @@ void WindowManagerTest::TearDown()
     WindowAdapter::windowAdapterMap_.erase(mockUserId_);
 }
 
-namespace {
+namespace TEST_CASE {
 /**
  * @tc.name: NotifyApplicationFocusChangedResult
  * @tc.desc: NotifyApplicationFocusChangedResult
@@ -1328,7 +1327,7 @@ HWTEST_F(WindowManagerTest, MinimizeByWindowId, TestSize.Level1)
     std::vector<int32_t> windowIds;
     WMError ret_1 = windowManager.MinimizeByWindowId(windowIds);
     ASSERT_EQ(WMError::WM_ERROR_INVALID_PARAM, ret_1);
-    windowIds = { -1, 0 };
+    windowIds = {-1, 0};
     WMError ret_2 = windowManager.MinimizeByWindowId(windowIds);
     ASSERT_EQ(WMError::WM_OK, ret_2);
 }
@@ -1434,7 +1433,7 @@ HWTEST_F(WindowManagerTest, RegisterWindowInfoChangeCallback, Function | SmallTe
     ret = instance_->RegisterWindowInfoChangeCallback(observedInfo, nullptr);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    listener->SetInterestWindowIds({ 1, 2, 3 });
+    listener->SetInterestWindowIds({1, 2, 3});
     interestInfoSizeOld = listener->GetInterestInfo().size();
     ret = instance_->RegisterWindowInfoChangeCallback(observedInfo, listener);
     EXPECT_EQ(interestInfoSizeOld + 1, listener->GetInterestInfo().size());
@@ -1460,7 +1459,7 @@ HWTEST_F(WindowManagerTest, UnregisterWindowInfoChangeCallback01, Function | Sma
     EXPECT_EQ(WMError::WM_ERROR_INVALID_PARAM, ret);
     ret = WindowManager::GetInstance().UnregisterWindowInfoChangeCallback(observedInfo, nullptr);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
-    listener->SetInterestWindowIds({ 1, 2, 3 });
+    listener->SetInterestWindowIds({1, 2, 3});
     interestInfoSizeOld = listener->GetInterestInfo().size();
     ret = WindowManager::GetInstance().UnregisterWindowInfoChangeCallback(observedInfo, listener);
     EXPECT_EQ(interestInfoSizeOld + 1, listener->GetInterestInfo().size());
@@ -1811,7 +1810,7 @@ HWTEST_F(WindowManagerTest, NotifyWindowModeChangeForPropertyChange, TestSize.Le
     auto& windowManager = WindowManager::GetInstance();
     windowManager.pImpl_->windowModeChangeListeners_.clear();
     windowManager.pImpl_->NotifyWindowModeChangeForPropertyChange(windowInfoList);
-
+ 
     windowManager.pImpl_->windowModeChangeListeners_.push_back(nullptr);
     windowManager.pImpl_->NotifyWindowModeChangeForPropertyChange(windowInfoList);
 
@@ -1845,7 +1844,7 @@ HWTEST_F(WindowManagerTest, NotifyDisplayIdChange, TestSize.Level1)
     auto& windowManager = WindowManager::GetInstance();
     windowManager.pImpl_->windowDisplayIdChangeListeners_.clear();
     windowManager.pImpl_->NotifyDisplayIdChange(windowInfoList);
-
+ 
     windowManager.pImpl_->windowDisplayIdChangeListeners_.push_back(nullptr);
     windowManager.pImpl_->NotifyDisplayIdChange(windowInfoList);
 
@@ -2191,6 +2190,7 @@ HWTEST_F(WindowManagerTest, GetInstanceMultiUser, TestSize.Level1)
     LOG_SetCallback(nullptr);
 }
 
+
 /**
  * @tc.name: UpdateOutline
  * @tc.desc: normal function
@@ -2221,7 +2221,7 @@ HWTEST_F(WindowManagerTest, UpdateOutline, TestSize.Level1)
     EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_PARAM);
 
     params.outlineStyleParams_.outlineShape_ = OutlineShape::OUTLINE_SHAPE_FOUR_CORNERS;
-    params.outlineStyleParams_.outlineColor_ = 0x00ffffff + 1; // 0x00ffffff: color has no alpha byte.
+    params.outlineStyleParams_.outlineColor_ = 0x00ffffff  + 1; // 0x00ffffff: color has no alpha byte.
     ret = WindowManager::GetInstance().UpdateOutline(remoteObject, params);
     EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_PARAM);
 }
@@ -2513,14 +2513,20 @@ HWTEST_F(WindowManagerTest, RegisterFocusChangedListener, TestSize.Level1)
     ret = instance_->RegisterFocusChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
 
-    // branch 3: Use mock window manager, begin to register agent.
-    // branch 3-1: mock RegisterWindowManagerAgentListener return failed
+    // branch 3: make isAgentRegistered is true.
+    instance_->pImpl_->isFocusChangedAgentRegistered_ = true;
+    instance_->pImpl_->focusChangedListeners_.clear();
+    ret = instance_->RegisterFocusChangedListener(listener);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    // branch 4: Mock window manager, begin to register agent.
+    // branch 4-1: mock RegisterWindowManagerAgentListener return failed
     EXPECT_CALL(mockWindowManager, RegisterWindowManagerAgentListener(_, _))
         .WillOnce(Return(WMError::WM_ERROR_NULLPTR));
     ret = mockWindowManager.RegisterFocusChangedListener(listener);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 3-2: mock RegisterWindowManagerAgentListener return ok
+    // branch 4-2: mock RegisterWindowManagerAgentListener return ok
     EXPECT_CALL(mockWindowManager, RegisterWindowManagerAgentListener(_, _)).WillOnce(Return(WMError::WM_OK));
     ret = mockWindowManager.RegisterFocusChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
@@ -2541,23 +2547,32 @@ HWTEST_F(WindowManagerTest, UnregisterFocusChangedListener, TestSize.Level1)
     ret = mockInstance_->UnregisterFocusChangedListener(nullptr);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 2: listener was not registered
-    ret = mockInstance_->UnregisterFocusChangedListener(listener);
-    EXPECT_EQ(WMError::WM_OK, ret);
-
-    // branch 3: cover container.empty()
+    // branch 2: listener is not registered and container is not empty.
     mockInstance_->pImpl_->focusChangedListeners_.insert(listener);
-    mockInstance_->pImpl_->focusChangedListeners_.insert(listener2);
+    ret = mockInstance_->UnregisterFocusChangedListener(listener2);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    // branch 3: unregister wm anget
+    // branch 3-1: make isAgentRegistered is false.
+    mockInstance_->pImpl_->isFocusChangedAgentRegistered_ = false;
     ret = mockInstance_->UnregisterFocusChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
 
-    // branch 4: Begin to unregister wm agent
-    // branch 4-1: mock UnregisterWindowManagerAgent return failed
-    EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_ERROR_NULLPTR));
-    ret = mockInstance_->UnregisterFocusChangedListener(listener2);
+    // branch 3-2: make isAgentRegistered is true and agent is nullptr
+    mockInstance_->pImpl_->isFocusChangedAgentRegistered_ = true;
+    mockInstance_->pImpl_->focusChangedListenerAgent_ = nullptr;
+    mockInstance_->pImpl_->focusChangedListeners_.insert(listener);
+    ret = mockInstance_->UnregisterFocusChangedListener(listener);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 4-2: mock UnregisterWindowManagerAgent return ok
+    // branch 3-3: mock WindowAdapter::UnregisterWindowManagerAgent return failed
+    mockInstance_->pImpl_->focusChangedListenerAgent_ = sptr<WindowManagerAgent>::MakeSptr();
+    mockInstance_->pImpl_->focusChangedListeners_.insert(listener);
+    EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_ERROR_NULLPTR));
+    ret = mockInstance_->UnregisterFocusChangedListener(listener);
+    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+
+    // branch 3-4: mock WindowAdapter::UnregisterWindowManagerAgent return ok
     mockInstance_->pImpl_->focusChangedListeners_.insert(listener);
     EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_OK));
     ret = mockInstance_->UnregisterFocusChangedListener(listener);
@@ -2585,14 +2600,20 @@ HWTEST_F(WindowManagerTest, RegisterWindowModeChangedListener, TestSize.Level1)
     ret = instance_->RegisterWindowModeChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
 
-    // branch 3: Use mock window manager, begin to register agent.
-    // branch 3-1: mock RegisterWindowManagerAgentListener return failed
+    // branch 3: make isAgentRegistered is true.
+    instance_->pImpl_->isWindowModeAgentRegistered_ = true;
+    instance_->pImpl_->windowModeListeners_.clear();
+    ret = instance_->RegisterWindowModeChangedListener(listener);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    // branch 4: Use mock window manager, begin to register agent.
+    // branch 4-1: mock RegisterWindowManagerAgentListener return failed
     EXPECT_CALL(mockWindowManager, RegisterWindowManagerAgentListener(_, _))
         .WillOnce(Return(WMError::WM_ERROR_NULLPTR));
     ret = mockWindowManager.RegisterWindowModeChangedListener(listener);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 3-2: mock RegisterWindowManagerAgentListener return ok
+    // branch 4-2: mock RegisterWindowManagerAgentListener return ok
     EXPECT_CALL(mockWindowManager, RegisterWindowManagerAgentListener(_, _)).WillOnce(Return(WMError::WM_OK));
     ret = mockWindowManager.RegisterWindowModeChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
@@ -2613,23 +2634,32 @@ HWTEST_F(WindowManagerTest, UnregisterWindowModeChangedListener, TestSize.Level1
     ret = mockInstance_->UnregisterWindowModeChangedListener(nullptr);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 2: listener was not registered
-    ret = mockInstance_->UnregisterWindowModeChangedListener(listener);
-    EXPECT_EQ(WMError::WM_OK, ret);
-
-    // branch 3: cover container.empty()
+    // branch 2: listener is not registered and container is not empty.
     mockInstance_->pImpl_->windowModeListeners_.insert(listener);
-    mockInstance_->pImpl_->windowModeListeners_.insert(listener2);
+    ret = mockInstance_->UnregisterWindowModeChangedListener(listener2);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    // branch 3: unregister wm agent
+    // branch 3-1: make isAgentRegistered is false.
+    mockInstance_->pImpl_->isWindowModeAgentRegistered_ = false;
     ret = mockInstance_->UnregisterWindowModeChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
 
-    // branch 4: Begin to unregister wm agent
-    // branch 4-1: mock UnregisterWindowManagerAgent return failed
-    EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_ERROR_NULLPTR));
-    ret = mockInstance_->UnregisterWindowModeChangedListener(listener2);
+    // branch 3-2: make isAgentRegistered is true and agent is nullptr
+    mockInstance_->pImpl_->isWindowModeAgentRegistered_ = true;
+    mockInstance_->pImpl_->windowModeListenerAgent_ = nullptr;
+    mockInstance_->pImpl_->windowModeListeners_.insert(listener);
+    ret = mockInstance_->UnregisterWindowModeChangedListener(listener);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 4-2: mock UnregisterWindowManagerAgent return ok
+    // branch 3-3: mock UnregisterWindowManagerAgent return failed
+    mockInstance_->pImpl_->windowModeListenerAgent_ = sptr<WindowManagerAgent>::MakeSptr();
+    mockInstance_->pImpl_->windowModeListeners_.insert(listener);
+    EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_ERROR_NULLPTR));
+    ret = mockInstance_->UnregisterWindowModeChangedListener(listener);
+    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+
+    // branch 3-4: mock UnregisterWindowManagerAgent return ok
     mockInstance_->pImpl_->windowModeListeners_.insert(listener);
     EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_OK));
     ret = mockInstance_->UnregisterWindowModeChangedListener(listener);
@@ -2657,14 +2687,20 @@ HWTEST_F(WindowManagerTest, RegisterSystemBarChangedListener, TestSize.Level1)
     ret = instance_->RegisterSystemBarChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
 
-    // branch 3: Use mock window manager, begin to register agent.
-    // branch 3-1: mock RegisterWindowManagerAgentListener return failed
+    // branch 3: make isAgentRegistered is true.
+    instance_->pImpl_->isSystemBarAgentRegistered_ = true;
+    instance_->pImpl_->systemBarChangedListeners_.clear();
+    ret = instance_->RegisterSystemBarChangedListener(listener);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    // branch 4: Use mock window manager, begin to register agent.
+    // branch 4-1: mock RegisterWindowManagerAgentListener return failed
     EXPECT_CALL(mockWindowManager, RegisterWindowManagerAgentListener(_, _))
         .WillOnce(Return(WMError::WM_ERROR_NULLPTR));
     ret = mockWindowManager.RegisterSystemBarChangedListener(listener);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 3-2: mock RegisterWindowManagerAgentListener return ok
+    // branch 4-2: mock RegisterWindowManagerAgentListener return ok
     EXPECT_CALL(mockWindowManager, RegisterWindowManagerAgentListener(_, _)).WillOnce(Return(WMError::WM_OK));
     ret = mockWindowManager.RegisterSystemBarChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
@@ -2685,23 +2721,32 @@ HWTEST_F(WindowManagerTest, UnregisterSystemBarChangedListener, TestSize.Level1)
     ret = mockInstance_->UnregisterSystemBarChangedListener(nullptr);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 2: listener was not registered
-    ret = mockInstance_->UnregisterSystemBarChangedListener(listener);
-    EXPECT_EQ(WMError::WM_OK, ret);
-
-    // branch 3: cover container.empty()
+    // branch 2: listener is not registered and container is not empty.
     mockInstance_->pImpl_->systemBarChangedListeners_.insert(listener);
-    mockInstance_->pImpl_->systemBarChangedListeners_.insert(listener2);
+    ret = mockInstance_->UnregisterSystemBarChangedListener(listener2);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    // branch 3: unregister wm agent
+    // branch 3-1: make isAgentRegistered is false.
+    mockInstance_->pImpl_->isSystemBarAgentRegistered_ = false;
     ret = mockInstance_->UnregisterSystemBarChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
 
-    // branch 4: Begin to unregister wm agent
-    // branch 4-1: mock UnregisterWindowManagerAgent return failed
-    EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_ERROR_NULLPTR));
-    ret = mockInstance_->UnregisterSystemBarChangedListener(listener2);
+    // branch 3-2: make isAgentRegistered is true and agent is nullptr
+    mockInstance_->pImpl_->isSystemBarAgentRegistered_ = true;
+    mockInstance_->pImpl_->systemBarChangedListenerAgent_ = nullptr;
+    mockInstance_->pImpl_->systemBarChangedListeners_.insert(listener);
+    ret = mockInstance_->UnregisterSystemBarChangedListener(listener);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 4-2: mock UnregisterWindowManagerAgent return ok
+    // branch 3-3: mock UnregisterWindowManagerAgent return failed
+    mockInstance_->pImpl_->systemBarChangedListenerAgent_ = sptr<WindowManagerAgent>::MakeSptr();
+    mockInstance_->pImpl_->systemBarChangedListeners_.insert(listener);
+    EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_ERROR_NULLPTR));
+    ret = mockInstance_->UnregisterSystemBarChangedListener(listener);
+    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+
+    // branch 3-4: mock UnregisterWindowManagerAgent return ok
     mockInstance_->pImpl_->systemBarChangedListeners_.insert(listener);
     EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_OK));
     ret = mockInstance_->UnregisterSystemBarChangedListener(listener);
@@ -2729,14 +2774,20 @@ HWTEST_F(WindowManagerTest, RegisterWindowUpdateListener, TestSize.Level1)
     ret = instance_->RegisterWindowUpdateListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
 
-    // branch 3: Use mock window manager, begin to register agent.
-    // branch 3-1: mock RegisterWindowManagerAgentListener return failed
+    // branch 3: make isAgentRegistered is true.
+    instance_->pImpl_->isWindowUpdateRegistered_ = true;
+    instance_->pImpl_->windowUpdateListeners_.clear();
+    ret = instance_->RegisterWindowUpdateListener(listener);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    // branch 4: Use mock window manager, begin to register agent.
+    // branch 4-1: mock RegisterWindowManagerAgentListener return failed
     EXPECT_CALL(mockWindowManager, RegisterWindowManagerAgentListener(_, _))
         .WillOnce(Return(WMError::WM_ERROR_NULLPTR));
     ret = mockWindowManager.RegisterWindowUpdateListener(listener);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 3-2: mock RegisterWindowManagerAgentListener return ok
+    // branch 4-2: mock RegisterWindowManagerAgentListener return ok
     EXPECT_CALL(mockWindowManager, RegisterWindowManagerAgentListener(_, _)).WillOnce(Return(WMError::WM_OK));
     ret = mockWindowManager.RegisterWindowUpdateListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
@@ -2757,23 +2808,32 @@ HWTEST_F(WindowManagerTest, UnregisterWindowUpdateListener, TestSize.Level1)
     ret = mockInstance_->UnregisterWindowUpdateListener(nullptr);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 2: listener was not registered
-    ret = mockInstance_->UnregisterWindowUpdateListener(listener);
-    EXPECT_EQ(WMError::WM_OK, ret);
-
-    // branch 3: cover container.empty()
+    // branch 2: listener is not registered and container is not empty.
     mockInstance_->pImpl_->windowUpdateListeners_.insert(listener);
-    mockInstance_->pImpl_->windowUpdateListeners_.insert(listener2);
+    ret = mockInstance_->UnregisterWindowUpdateListener(listener2);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    // branch 3: unregister wm agent
+    // branch 3-1: make isAgentRegistered is false.
+    mockInstance_->pImpl_->isWindowUpdateRegistered_ = false;
     ret = mockInstance_->UnregisterWindowUpdateListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
 
-    // branch 4: Begin to unregister wm agent
-    // branch 4-1: mock UnregisterWindowManagerAgent return failed
-    EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_ERROR_NULLPTR));
-    ret = mockInstance_->UnregisterWindowUpdateListener(listener2);
+    // branch 3-2: make isAgentRegistered is true and agent is nullptr
+    mockInstance_->pImpl_->isWindowUpdateRegistered_ = true;
+    mockInstance_->pImpl_->windowUpdateListenerAgent_ = nullptr;
+    mockInstance_->pImpl_->windowUpdateListeners_.insert(listener);
+    ret = mockInstance_->UnregisterWindowUpdateListener(listener);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 4-2: mock UnregisterWindowManagerAgent return ok
+    // branch 3-3: mock UnregisterWindowManagerAgent return failed
+    mockInstance_->pImpl_->windowUpdateListenerAgent_ = sptr<WindowManagerAgent>::MakeSptr();
+    mockInstance_->pImpl_->windowUpdateListeners_.insert(listener);
+    EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_ERROR_NULLPTR));
+    ret = mockInstance_->UnregisterWindowUpdateListener(listener);
+    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+
+    // branch 3-4: mock UnregisterWindowManagerAgent return ok
     mockInstance_->pImpl_->windowUpdateListeners_.insert(listener);
     EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_OK));
     ret = mockInstance_->UnregisterWindowUpdateListener(listener);
@@ -2801,14 +2861,20 @@ HWTEST_F(WindowManagerTest, RegisterVisibilityChangedListener, TestSize.Level1)
     ret = instance_->RegisterVisibilityChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
 
-    // branch 3: Use mock window manager, begin to register agent.
-    // branch 3-1: mock RegisterWindowManagerAgentListener return failed
+    // branch 3: make isAgentRegistered is true.
+    instance_->pImpl_->isWindowVisibilityRegistered_ = true;
+    instance_->pImpl_->windowVisibilityListeners_.clear();
+    ret = instance_->RegisterVisibilityChangedListener(listener);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    // branch 4: Use mock window manager, begin to register agent.
+    // branch 4-1: mock RegisterWindowManagerAgentListener return failed
     EXPECT_CALL(mockWindowManager, RegisterWindowManagerAgentListener(_, _))
         .WillOnce(Return(WMError::WM_ERROR_NULLPTR));
     ret = mockWindowManager.RegisterVisibilityChangedListener(listener);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 3-2: mock RegisterWindowManagerAgentListener return ok
+    // branch 4-2: mock RegisterWindowManagerAgentListener return ok
     EXPECT_CALL(mockWindowManager, RegisterWindowManagerAgentListener(_, _)).WillOnce(Return(WMError::WM_OK));
     ret = mockWindowManager.RegisterVisibilityChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
@@ -2829,23 +2895,32 @@ HWTEST_F(WindowManagerTest, UnregisterVisibilityChangedListener, TestSize.Level1
     ret = mockInstance_->UnregisterVisibilityChangedListener(nullptr);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 2: listener was not registered
-    ret = mockInstance_->UnregisterVisibilityChangedListener(listener);
-    EXPECT_EQ(WMError::WM_OK, ret);
-
-    // branch 3: cover container.empty()
+    // branch 2: listener is not registered and container is not empty.
     mockInstance_->pImpl_->windowVisibilityListeners_.insert(listener);
-    mockInstance_->pImpl_->windowVisibilityListeners_.insert(listener2);
+    ret = mockInstance_->UnregisterVisibilityChangedListener(listener2);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    // branch 3: unregister wm agent
+    // branch 3-1: make isAgentRegistered is false.
+    mockInstance_->pImpl_->isWindowVisibilityRegistered_ = false;
     ret = mockInstance_->UnregisterVisibilityChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
 
-    // branch 4: Begin to unregister wm agent
-    // branch 4-1: mock UnregisterWindowManagerAgent return failed
-    EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_ERROR_NULLPTR));
-    ret = mockInstance_->UnregisterVisibilityChangedListener(listener2);
+    // branch 3-2: make isAgentRegistered is true and agent is nullptr
+    mockInstance_->pImpl_->isWindowVisibilityRegistered_ = true;
+    mockInstance_->pImpl_->windowVisibilityListenerAgent_ = nullptr;
+    mockInstance_->pImpl_->windowVisibilityListeners_.insert(listener);
+    ret = mockInstance_->UnregisterVisibilityChangedListener(listener);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 4-2: mock UnregisterWindowManagerAgent return ok
+    // branch 3-3: mock UnregisterWindowManagerAgent return failed
+    mockInstance_->pImpl_->windowVisibilityListenerAgent_ = sptr<WindowManagerAgent>::MakeSptr();
+    mockInstance_->pImpl_->windowVisibilityListeners_.insert(listener);
+    EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_ERROR_NULLPTR));
+    ret = mockInstance_->UnregisterVisibilityChangedListener(listener);
+    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+
+    // branch 3-4: mock UnregisterWindowManagerAgent return ok
     mockInstance_->pImpl_->windowVisibilityListeners_.insert(listener);
     EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_OK));
     ret = mockInstance_->UnregisterVisibilityChangedListener(listener);
@@ -2873,14 +2948,20 @@ HWTEST_F(WindowManagerTest, RegisterVisibilityStateChangedListener, TestSize.Lev
     ret = instance_->RegisterVisibilityStateChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
 
-    // branch 3: Use mock window manager, begin to register agent.
-    // branch 3-1: mock RegisterWindowManagerAgentListener return failed
+    // branch 3: make isAgentRegistered is true.
+    instance_->pImpl_->isWindowVisibilityStateRegistered_ = true;
+    instance_->pImpl_->windowVisibilityStateListeners_.clear();
+    ret = instance_->RegisterVisibilityStateChangedListener(listener);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    // branch 4: Use mock window manager, begin to register agent.
+    // branch 4-1: mock RegisterWindowManagerAgentListener return failed
     EXPECT_CALL(mockWindowManager, RegisterWindowManagerAgentListener(_, _))
         .WillOnce(Return(WMError::WM_ERROR_NULLPTR));
     ret = mockWindowManager.RegisterVisibilityStateChangedListener(listener);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 3-2: mock RegisterWindowManagerAgentListener return ok
+    // branch 4-2: mock RegisterWindowManagerAgentListener return ok
     EXPECT_CALL(mockWindowManager, RegisterWindowManagerAgentListener(_, _)).WillOnce(Return(WMError::WM_OK));
     ret = mockWindowManager.RegisterVisibilityStateChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
@@ -2901,23 +2982,32 @@ HWTEST_F(WindowManagerTest, UnregisterVisibilityStateChangedListener, TestSize.L
     ret = mockInstance_->UnregisterVisibilityStateChangedListener(nullptr);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 2: listener was not registered
-    ret = mockInstance_->UnregisterVisibilityStateChangedListener(listener);
-    EXPECT_EQ(WMError::WM_OK, ret);
-
-    // branch 3: cover container.empty()
+    // branch 2: listener is not registered and container is not empty.
     mockInstance_->pImpl_->windowVisibilityStateListeners_.insert(listener);
-    mockInstance_->pImpl_->windowVisibilityStateListeners_.insert(listener2);
+    ret = mockInstance_->UnregisterVisibilityStateChangedListener(listener2);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    // branch 3: unregister wm agent
+    // branch 3-1: make isAgentRegistered is false.
+    mockInstance_->pImpl_->isWindowVisibilityStateRegistered_ = false;
     ret = mockInstance_->UnregisterVisibilityStateChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
 
-    // branch 4: Begin to unregister wm agent
-    // branch 4-1: mock UnregisterWindowManagerAgent return failed
-    EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_ERROR_NULLPTR));
-    ret = mockInstance_->UnregisterVisibilityStateChangedListener(listener2);
+    // branch 3-2: make isAgentRegistered is true and agent is nullptr
+    mockInstance_->pImpl_->isWindowVisibilityStateRegistered_ = true;
+    mockInstance_->pImpl_->windowVisibilityStateListenerAgent_ = nullptr;
+    mockInstance_->pImpl_->windowVisibilityStateListeners_.insert(listener);
+    ret = mockInstance_->UnregisterVisibilityStateChangedListener(listener);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 4-2: mock UnregisterWindowManagerAgent return ok
+    // branch 3-3: mock UnregisterWindowManagerAgent return failed
+    mockInstance_->pImpl_->windowVisibilityStateListenerAgent_ = sptr<WindowManagerAgent>::MakeSptr();
+    mockInstance_->pImpl_->windowVisibilityStateListeners_.insert(listener);
+    EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_ERROR_NULLPTR));
+    ret = mockInstance_->UnregisterVisibilityStateChangedListener(listener);
+    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+
+    // branch 3-4: mock UnregisterWindowManagerAgent return ok
     mockInstance_->pImpl_->windowVisibilityStateListeners_.insert(listener);
     EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_OK));
     ret = mockInstance_->UnregisterVisibilityStateChangedListener(listener);
@@ -2945,14 +3035,20 @@ HWTEST_F(WindowManagerTest, RegisterDrawingContentChangedListener, TestSize.Leve
     ret = instance_->RegisterDrawingContentChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
 
-    // branch 3: Use mock window manager, begin to register agent.
-    // branch 3-1: mock RegisterWindowManagerAgentListener return failed
+    // branch 3: make isAgentRegistered is true.
+    instance_->pImpl_->isWindowDrawingContentRegistered_ = true;
+    instance_->pImpl_->windowDrawingContentListeners_.clear();
+    ret = instance_->RegisterDrawingContentChangedListener(listener);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    // branch 4: Use mock window manager, begin to register agent.
+    // branch 4-1: mock RegisterWindowManagerAgentListener return failed
     EXPECT_CALL(mockWindowManager, RegisterWindowManagerAgentListener(_, _))
         .WillOnce(Return(WMError::WM_ERROR_NULLPTR));
     ret = mockWindowManager.RegisterDrawingContentChangedListener(listener);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 3-2: mock RegisterWindowManagerAgentListener return ok
+    // branch 4-2: mock RegisterWindowManagerAgentListener return ok
     EXPECT_CALL(mockWindowManager, RegisterWindowManagerAgentListener(_, _)).WillOnce(Return(WMError::WM_OK));
     ret = mockWindowManager.RegisterDrawingContentChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
@@ -2973,23 +3069,32 @@ HWTEST_F(WindowManagerTest, UnregisterDrawingContentChangedListener, TestSize.Le
     ret = mockInstance_->UnregisterDrawingContentChangedListener(nullptr);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 2: listener was not registered
-    ret = mockInstance_->UnregisterDrawingContentChangedListener(listener);
-    EXPECT_EQ(WMError::WM_OK, ret);
-
-    // branch 3: cover container.empty()
+    // branch 2: listener is not registered and container is not empty.
     mockInstance_->pImpl_->windowDrawingContentListeners_.insert(listener);
-    mockInstance_->pImpl_->windowDrawingContentListeners_.insert(listener2);
+    ret = mockInstance_->UnregisterDrawingContentChangedListener(listener2);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    // branch 3: unregister wm agent
+    // branch 3-1: make isAgentRegistered is false.
+    mockInstance_->pImpl_->isWindowDrawingContentRegistered_ = false;
     ret = mockInstance_->UnregisterDrawingContentChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
 
-    // branch 4: Begin to unregister wm agent
-    // branch 4-1: mock UnregisterWindowManagerAgent return failed
-    EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_ERROR_NULLPTR));
-    ret = mockInstance_->UnregisterDrawingContentChangedListener(listener2);
+    // branch 3-2: make isAgentRegistered is true and agent is nullptr
+    mockInstance_->pImpl_->isWindowDrawingContentRegistered_ = true;
+    mockInstance_->pImpl_->windowDrawingContentListenerAgent_ = nullptr;
+    mockInstance_->pImpl_->windowDrawingContentListeners_.insert(listener);
+    ret = mockInstance_->UnregisterDrawingContentChangedListener(listener);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 4-2: mock UnregisterWindowManagerAgent return ok
+    // branch 3-3: mock UnregisterWindowManagerAgent return failed
+    mockInstance_->pImpl_->windowDrawingContentListenerAgent_ = sptr<WindowManagerAgent>::MakeSptr();
+    mockInstance_->pImpl_->windowDrawingContentListeners_.insert(listener);
+    EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_ERROR_NULLPTR));
+    ret = mockInstance_->UnregisterDrawingContentChangedListener(listener);
+    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+
+    // branch 3-4: mock UnregisterWindowManagerAgent return ok
     mockInstance_->pImpl_->windowDrawingContentListeners_.insert(listener);
     EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_OK));
     ret = mockInstance_->UnregisterDrawingContentChangedListener(listener);
@@ -3017,14 +3122,20 @@ HWTEST_F(WindowManagerTest, RegisterCameraFloatWindowChangedListener, TestSize.L
     ret = instance_->RegisterCameraFloatWindowChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
 
-    // branch 3: Use mock window manager, begin to register agent.
-    // branch 3-1: mock RegisterWindowManagerAgentListener return failed
+    // branch 3: make isAgentRegistered is true.
+    instance_->pImpl_->isCameraFloatWindowRegistered_ = true;
+    instance_->pImpl_->cameraFloatWindowChangedListeners_.clear();
+    ret = instance_->RegisterCameraFloatWindowChangedListener(listener);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    // branch 4: Use mock window manager, begin to register agent.
+    // branch 4-1: mock RegisterWindowManagerAgentListener return failed
     EXPECT_CALL(mockWindowManager, RegisterWindowManagerAgentListener(_, _))
         .WillOnce(Return(WMError::WM_ERROR_NULLPTR));
     ret = mockWindowManager.RegisterCameraFloatWindowChangedListener(listener);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 3-2: mock RegisterWindowManagerAgentListener return ok
+    // branch 4-2: mock RegisterWindowManagerAgentListener return ok
     EXPECT_CALL(mockWindowManager, RegisterWindowManagerAgentListener(_, _)).WillOnce(Return(WMError::WM_OK));
     ret = mockWindowManager.RegisterCameraFloatWindowChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
@@ -3045,23 +3156,32 @@ HWTEST_F(WindowManagerTest, UnregisterCameraFloatWindowChangedListener, TestSize
     ret = mockInstance_->UnregisterCameraFloatWindowChangedListener(nullptr);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 2: listener was not registered
-    ret = mockInstance_->UnregisterCameraFloatWindowChangedListener(listener);
-    EXPECT_EQ(WMError::WM_OK, ret);
-
-    // branch 3: cover container.empty()
+    // branch 2: listener is not registered and container is not empty.
     mockInstance_->pImpl_->cameraFloatWindowChangedListeners_.insert(listener);
-    mockInstance_->pImpl_->cameraFloatWindowChangedListeners_.insert(listener2);
+    ret = mockInstance_->UnregisterCameraFloatWindowChangedListener(listener2);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    // branch 3: unregister wm agent
+    // branch 3-1: make isAgentRegistered is false.
+    mockInstance_->pImpl_->isCameraFloatWindowRegistered_ = false;
     ret = mockInstance_->UnregisterCameraFloatWindowChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
 
-    // branch 4: Begin to unregister wm agent
-    // branch 4-1: mock UnregisterWindowManagerAgent return failed
-    EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_ERROR_NULLPTR));
-    ret = mockInstance_->UnregisterCameraFloatWindowChangedListener(listener2);
+    // branch 3-2: make isAgentRegistered is true and agent is nullptr
+    mockInstance_->pImpl_->isCameraFloatWindowRegistered_ = true;
+    mockInstance_->pImpl_->cameraFloatWindowChangedListenerAgent_ = nullptr;
+    mockInstance_->pImpl_->cameraFloatWindowChangedListeners_.insert(listener);
+    ret = mockInstance_->UnregisterCameraFloatWindowChangedListener(listener);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 4-2: mock UnregisterWindowManagerAgent return ok
+    // branch 3-3: mock UnregisterWindowManagerAgent return failed
+    mockInstance_->pImpl_->cameraFloatWindowChangedListenerAgent_ = sptr<WindowManagerAgent>::MakeSptr();
+    mockInstance_->pImpl_->cameraFloatWindowChangedListeners_.insert(listener);
+    EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_ERROR_NULLPTR));
+    ret = mockInstance_->UnregisterCameraFloatWindowChangedListener(listener);
+    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+
+    // branch 3-4: mock UnregisterWindowManagerAgent return ok
     mockInstance_->pImpl_->cameraFloatWindowChangedListeners_.insert(listener);
     EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_OK));
     ret = mockInstance_->UnregisterCameraFloatWindowChangedListener(listener);
@@ -3089,14 +3209,20 @@ HWTEST_F(WindowManagerTest, RegisterWaterMarkFlagChangedListener, TestSize.Level
     ret = instance_->RegisterWaterMarkFlagChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
 
-    // branch 3: Use mock window manager, begin to register agent.
-    // branch 3-1: mock RegisterWindowManagerAgentListener return failed
+    // branch 3: make isAgentRegistered is true.
+    instance_->pImpl_->isWaterMarkFlagRegistered_ = true;
+    instance_->pImpl_->waterMarkFlagChangeListeners_.clear();
+    ret = instance_->RegisterWaterMarkFlagChangedListener(listener);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    // branch 4: Use mock window manager, begin to register agent.
+    // branch 4-1: mock RegisterWindowManagerAgentListener return failed
     EXPECT_CALL(mockWindowManager, RegisterWindowManagerAgentListener(_, _))
         .WillOnce(Return(WMError::WM_ERROR_NULLPTR));
     ret = mockWindowManager.RegisterWaterMarkFlagChangedListener(listener);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 3-2: mock RegisterWindowManagerAgentListener return ok
+    // branch 4-2: mock RegisterWindowManagerAgentListener return ok
     EXPECT_CALL(mockWindowManager, RegisterWindowManagerAgentListener(_, _)).WillOnce(Return(WMError::WM_OK));
     ret = mockWindowManager.RegisterWaterMarkFlagChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
@@ -3117,23 +3243,32 @@ HWTEST_F(WindowManagerTest, UnregisterWaterMarkFlagChangedListener, TestSize.Lev
     ret = mockInstance_->UnregisterWaterMarkFlagChangedListener(nullptr);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 2: listener was not registered
-    ret = mockInstance_->UnregisterWaterMarkFlagChangedListener(listener);
-    EXPECT_EQ(WMError::WM_OK, ret);
-
-    // branch 3: cover container.empty()
+    // branch 2: listener is not registered and container is not empty.
     mockInstance_->pImpl_->waterMarkFlagChangeListeners_.insert(listener);
-    mockInstance_->pImpl_->waterMarkFlagChangeListeners_.insert(listener2);
+    ret = mockInstance_->UnregisterWaterMarkFlagChangedListener(listener2);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    // branch 3: unregister wm agent
+    // branch 3-1: make isAgentRegistered is false.
+    mockInstance_->pImpl_->isWaterMarkFlagRegistered_ = false;
     ret = mockInstance_->UnregisterWaterMarkFlagChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
 
-    // branch 4: Begin to unregister wm agent
-    // branch 4-1: mock UnregisterWindowManagerAgent return failed
-    EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_ERROR_NULLPTR));
-    ret = mockInstance_->UnregisterWaterMarkFlagChangedListener(listener2);
+    // branch 3-2: make isAgentRegistered is true and agent is nullptr
+    mockInstance_->pImpl_->isWaterMarkFlagRegistered_ = true;
+    mockInstance_->pImpl_->waterMarkFlagChangeAgent_ = nullptr;
+    mockInstance_->pImpl_->waterMarkFlagChangeListeners_.insert(listener);
+    ret = mockInstance_->UnregisterWaterMarkFlagChangedListener(listener);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 4-2: mock UnregisterWindowManagerAgent return ok
+    // branch 3-3: mock UnregisterWindowManagerAgent return failed
+    mockInstance_->pImpl_->waterMarkFlagChangeAgent_ = sptr<WindowManagerAgent>::MakeSptr();
+    mockInstance_->pImpl_->waterMarkFlagChangeListeners_.insert(listener);
+    EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_ERROR_NULLPTR));
+    ret = mockInstance_->UnregisterWaterMarkFlagChangedListener(listener);
+    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+
+    // branch 3-4: mock UnregisterWindowManagerAgent return ok
     mockInstance_->pImpl_->waterMarkFlagChangeListeners_.insert(listener);
     EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_OK));
     ret = mockInstance_->UnregisterWaterMarkFlagChangedListener(listener);
@@ -3161,14 +3296,20 @@ HWTEST_F(WindowManagerTest, RegisterGestureNavigationEnabledChangedListener, Tes
     ret = instance_->RegisterGestureNavigationEnabledChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
 
-    // branch 3: Use mock window manager, begin to register agent.
-    // branch 3-1: mock RegisterWindowManagerAgentListener return failed
+    // branch 3: make isAgentRegistered is true.
+    instance_->pImpl_->isGestureNavigationEnabledRegistered_ = true;
+    instance_->pImpl_->gestureNavigationEnabledListeners_.clear();
+    ret = instance_->RegisterGestureNavigationEnabledChangedListener(listener);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    // branch 4: Use mock window manager, begin to register agent.
+    // branch 4-1: mock RegisterWindowManagerAgentListener return failed
     EXPECT_CALL(mockWindowManager, RegisterWindowManagerAgentListener(_, _))
         .WillOnce(Return(WMError::WM_ERROR_NULLPTR));
     ret = mockWindowManager.RegisterGestureNavigationEnabledChangedListener(listener);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 3-2: mock RegisterWindowManagerAgentListener return ok
+    // branch 4-2: mock RegisterWindowManagerAgentListener return ok
     EXPECT_CALL(mockWindowManager, RegisterWindowManagerAgentListener(_, _)).WillOnce(Return(WMError::WM_OK));
     ret = mockWindowManager.RegisterGestureNavigationEnabledChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
@@ -3189,23 +3330,32 @@ HWTEST_F(WindowManagerTest, UnregisterGestureNavigationEnabledChangedListener, T
     ret = mockInstance_->UnregisterGestureNavigationEnabledChangedListener(nullptr);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 2: listener was not registered
-    ret = mockInstance_->UnregisterGestureNavigationEnabledChangedListener(listener);
-    EXPECT_EQ(WMError::WM_OK, ret);
-
-    // branch 3: cover container.empty()
+    // branch 2: listener is not registered and container is not empty.
     mockInstance_->pImpl_->gestureNavigationEnabledListeners_.insert(listener);
-    mockInstance_->pImpl_->gestureNavigationEnabledListeners_.insert(listener2);
+    ret = mockInstance_->UnregisterGestureNavigationEnabledChangedListener(listener2);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    // branch 3: unregister wm agent
+    // branch 3-1: make isAgentRegistered is false.
+    mockInstance_->pImpl_->isGestureNavigationEnabledRegistered_ = false;
     ret = mockInstance_->UnregisterGestureNavigationEnabledChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
 
-    // branch 4: Begin to unregister wm agent
-    // branch 4-1: mock UnregisterWindowManagerAgent return failed
-    EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_ERROR_NULLPTR));
-    ret = mockInstance_->UnregisterGestureNavigationEnabledChangedListener(listener2);
+    // branch 3-2: make isAgentRegistered is true and agent is nullptr
+    mockInstance_->pImpl_->isGestureNavigationEnabledRegistered_ = true;
+    mockInstance_->pImpl_->gestureNavigationEnabledAgent_ = nullptr;
+    mockInstance_->pImpl_->gestureNavigationEnabledListeners_.insert(listener);
+    ret = mockInstance_->UnregisterGestureNavigationEnabledChangedListener(listener);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 4-2: mock UnregisterWindowManagerAgent return ok
+    // branch 3-3: mock UnregisterWindowManagerAgent return failed
+    mockInstance_->pImpl_->gestureNavigationEnabledAgent_ = sptr<WindowManagerAgent>::MakeSptr();
+    mockInstance_->pImpl_->gestureNavigationEnabledListeners_.insert(listener);
+    EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_ERROR_NULLPTR));
+    ret = mockInstance_->UnregisterGestureNavigationEnabledChangedListener(listener);
+    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+
+    // branch 3-4: mock UnregisterWindowManagerAgent return ok
     mockInstance_->pImpl_->gestureNavigationEnabledListeners_.insert(listener);
     EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_OK));
     ret = mockInstance_->UnregisterGestureNavigationEnabledChangedListener(listener);
@@ -3233,14 +3383,20 @@ HWTEST_F(WindowManagerTest, RegisterVisibleWindowNumChangedListener, TestSize.Le
     ret = instance_->RegisterVisibleWindowNumChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
 
-    // branch 3: Use mock window manager, begin to register agent.
-    // branch 3-1: mock RegisterWindowManagerAgentListener return failed
+    // branch 3: make isAgentRegistered is true.
+    instance_->pImpl_->isVisibleWindowNumRegistered_ = true;
+    instance_->pImpl_->visibleWindowNumChangedListeners_.clear();
+    ret = instance_->RegisterVisibleWindowNumChangedListener(listener);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    // branch 4: Use mock window manager, begin to register agent.
+    // branch 4-1: mock RegisterWindowManagerAgentListener return failed
     EXPECT_CALL(mockWindowManager, RegisterWindowManagerAgentListener(_, _))
         .WillOnce(Return(WMError::WM_ERROR_NULLPTR));
     ret = mockWindowManager.RegisterVisibleWindowNumChangedListener(listener);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 3-2: mock RegisterWindowManagerAgentListener return ok
+    // branch 4-2: mock RegisterWindowManagerAgentListener return ok
     EXPECT_CALL(mockWindowManager, RegisterWindowManagerAgentListener(_, _)).WillOnce(Return(WMError::WM_OK));
     ret = mockWindowManager.RegisterVisibleWindowNumChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
@@ -3261,23 +3417,32 @@ HWTEST_F(WindowManagerTest, UnregisterVisibleWindowNumChangedListener, TestSize.
     ret = mockInstance_->UnregisterVisibleWindowNumChangedListener(nullptr);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 2: listener was not registered
-    ret = mockInstance_->UnregisterVisibleWindowNumChangedListener(listener);
-    EXPECT_EQ(WMError::WM_OK, ret);
-
-    // branch 3: cover container.empty()
+    // branch 2: listener is not registered and container is not empty.
     mockInstance_->pImpl_->visibleWindowNumChangedListeners_.insert(listener);
-    mockInstance_->pImpl_->visibleWindowNumChangedListeners_.insert(listener2);
+    ret = mockInstance_->UnregisterVisibleWindowNumChangedListener(listener2);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    // branch 3: unregister wm agent
+    // branch 3-1: make isAgentRegistered is false.
+    mockInstance_->pImpl_->isVisibleWindowNumRegistered_ = false;
     ret = mockInstance_->UnregisterVisibleWindowNumChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
 
-    // branch 4: Begin to unregister wm agent
-    // branch 4-1: mock UnregisterWindowManagerAgent return failed
-    EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_ERROR_NULLPTR));
-    ret = mockInstance_->UnregisterVisibleWindowNumChangedListener(listener2);
+    // branch 3-2: make isAgentRegistered is true and agent is nullptr
+    mockInstance_->pImpl_->isVisibleWindowNumRegistered_ = true;
+    mockInstance_->pImpl_->visibleWindowNumChangedListenerAgent_ = nullptr;
+    mockInstance_->pImpl_->visibleWindowNumChangedListeners_.insert(listener);
+    ret = mockInstance_->UnregisterVisibleWindowNumChangedListener(listener);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 4-2: mock UnregisterWindowManagerAgent return ok
+    // branch 3-3: mock UnregisterWindowManagerAgent return failed
+    mockInstance_->pImpl_->visibleWindowNumChangedListenerAgent_ = sptr<WindowManagerAgent>::MakeSptr();
+    mockInstance_->pImpl_->visibleWindowNumChangedListeners_.insert(listener);
+    EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_ERROR_NULLPTR));
+    ret = mockInstance_->UnregisterVisibleWindowNumChangedListener(listener);
+    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+
+    // branch 3-4: mock UnregisterWindowManagerAgent return ok
     mockInstance_->pImpl_->visibleWindowNumChangedListeners_.insert(listener);
     EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_OK));
     ret = mockInstance_->UnregisterVisibleWindowNumChangedListener(listener);
@@ -3305,14 +3470,20 @@ HWTEST_F(WindowManagerTest, RegisterWindowStyleChangedListener, TestSize.Level1)
     ret = instance_->RegisterWindowStyleChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
 
-    // branch 3: Use mock window manager, begin to register agent.
-    // branch 3-1: mock RegisterWindowManagerAgentListener return failed
+    // branch 3: make isAgentRegistered is true.
+    instance_->pImpl_->isWindowStyleAgentRegistered_ = true;
+    instance_->pImpl_->windowStyleListeners_.clear();
+    ret = instance_->RegisterWindowStyleChangedListener(listener);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    // branch 4: Use mock window manager, begin to register agent.
+    // branch 4-1: mock RegisterWindowManagerAgentListener return failed
     EXPECT_CALL(mockWindowManager, RegisterWindowManagerAgentListener(_, _))
         .WillOnce(Return(WMError::WM_ERROR_NULLPTR));
     ret = mockWindowManager.RegisterWindowStyleChangedListener(listener);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 3-2: mock RegisterWindowManagerAgentListener return ok
+    // branch 4-2: mock RegisterWindowManagerAgentListener return ok
     EXPECT_CALL(mockWindowManager, RegisterWindowManagerAgentListener(_, _)).WillOnce(Return(WMError::WM_OK));
     ret = mockWindowManager.RegisterWindowStyleChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
@@ -3333,23 +3504,32 @@ HWTEST_F(WindowManagerTest, UnregisterWindowStyleChangedListener, TestSize.Level
     ret = mockInstance_->UnregisterWindowStyleChangedListener(nullptr);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 2: listener was not registered
-    ret = mockInstance_->UnregisterWindowStyleChangedListener(listener);
-    EXPECT_EQ(WMError::WM_OK, ret);
-
-    // branch 3: cover container.empty()
+    // branch 2: listener is not registered and container is not empty.
     mockInstance_->pImpl_->windowStyleListeners_.insert(listener);
-    mockInstance_->pImpl_->windowStyleListeners_.insert(listener2);
+    ret = mockInstance_->UnregisterWindowStyleChangedListener(listener2);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    // branch 3: unregister wm agent
+    // branch 3-1: make isAgentRegistered is false.
+    mockInstance_->pImpl_->isWindowStyleAgentRegistered_ = false;
     ret = mockInstance_->UnregisterWindowStyleChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
 
-    // branch 4: Begin to unregister wm agent
-    // branch 4-1: mock UnregisterWindowManagerAgent return failed
-    EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_ERROR_NULLPTR));
-    ret = mockInstance_->UnregisterWindowStyleChangedListener(listener2);
+    // branch 3-2: make isAgentRegistered is true and agent is nullptr
+    mockInstance_->pImpl_->isWindowStyleAgentRegistered_ = true;
+    mockInstance_->pImpl_->windowStyleListenerAgent_ = nullptr;
+    mockInstance_->pImpl_->windowStyleListeners_.insert(listener);
+    ret = mockInstance_->UnregisterWindowStyleChangedListener(listener);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 4-2: mock UnregisterWindowManagerAgent return ok
+    // branch 3-3: mock UnregisterWindowManagerAgent return failed
+    mockInstance_->pImpl_->windowStyleListenerAgent_ = sptr<WindowManagerAgent>::MakeSptr();
+    mockInstance_->pImpl_->windowStyleListeners_.insert(listener);
+    EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_ERROR_NULLPTR));
+    ret = mockInstance_->UnregisterWindowStyleChangedListener(listener);
+    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+
+    // branch 3-4: mock UnregisterWindowManagerAgent return ok
     mockInstance_->pImpl_->windowStyleListeners_.insert(listener);
     EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_OK));
     ret = mockInstance_->UnregisterWindowStyleChangedListener(listener);
@@ -3377,14 +3557,20 @@ HWTEST_F(WindowManagerTest, RegisterWindowPidVisibilityChangedListener, TestSize
     ret = instance_->RegisterWindowPidVisibilityChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
 
-    // branch 3: Use mock window manager, begin to register agent.
-    // branch 3-1: mock RegisterWindowManagerAgentListener return failed
+    // branch 3: make isAgentRegistered is true.
+    instance_->pImpl_->isWindowPidVisibilityAgentRegistered = true;
+    instance_->pImpl_->windowPidVisibilityListeners_.clear();
+    ret = instance_->RegisterWindowPidVisibilityChangedListener(listener);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    // branch 4: Use mock window manager, begin to register agent.
+    // branch 4-1: mock RegisterWindowManagerAgentListener return failed
     EXPECT_CALL(mockWindowManager, RegisterWindowManagerAgentListener(_, _))
         .WillOnce(Return(WMError::WM_ERROR_NULLPTR));
     ret = mockWindowManager.RegisterWindowPidVisibilityChangedListener(listener);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 3-2: mock RegisterWindowManagerAgentListener return ok
+    // branch 4-2: mock RegisterWindowManagerAgentListener return ok
     EXPECT_CALL(mockWindowManager, RegisterWindowManagerAgentListener(_, _)).WillOnce(Return(WMError::WM_OK));
     ret = mockWindowManager.RegisterWindowPidVisibilityChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
@@ -3405,23 +3591,32 @@ HWTEST_F(WindowManagerTest, UnregisterWindowPidVisibilityChangedListener, TestSi
     ret = mockInstance_->UnregisterWindowPidVisibilityChangedListener(nullptr);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 2: listener was not registered
-    ret = mockInstance_->UnregisterWindowPidVisibilityChangedListener(listener);
-    EXPECT_EQ(WMError::WM_OK, ret);
-
-    // branch 3: cover container.empty()
+    // branch 2: listener is not registered and container is not empty.
     mockInstance_->pImpl_->windowPidVisibilityListeners_.insert(listener);
-    mockInstance_->pImpl_->windowPidVisibilityListeners_.insert(listener2);
+    ret = mockInstance_->UnregisterWindowPidVisibilityChangedListener(listener2);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    // branch 3: unregister wm agent
+    // branch 3-1: make isAgentRegistered is false.
+    mockInstance_->pImpl_->isWindowPidVisibilityAgentRegistered = false;
     ret = mockInstance_->UnregisterWindowPidVisibilityChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
 
-    // branch 4: Begin to unregister wm agent
-    // branch 4-1: mock UnregisterWindowManagerAgent return failed
-    EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_ERROR_NULLPTR));
-    ret = mockInstance_->UnregisterWindowPidVisibilityChangedListener(listener2);
+    // branch 3-2: make isAgentRegistered is true and agent is nullptr
+    mockInstance_->pImpl_->isWindowPidVisibilityAgentRegistered = true;
+    mockInstance_->pImpl_->windowPidVisibilityListenerAgent_ = nullptr;
+    mockInstance_->pImpl_->windowPidVisibilityListeners_.insert(listener);
+    ret = mockInstance_->UnregisterWindowPidVisibilityChangedListener(listener);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 4-2: mock UnregisterWindowManagerAgent return ok
+    // branch 3-3: mock UnregisterWindowManagerAgent return failed
+    mockInstance_->pImpl_->windowPidVisibilityListenerAgent_ = sptr<WindowManagerAgent>::MakeSptr();
+    mockInstance_->pImpl_->windowPidVisibilityListeners_.insert(listener);
+    EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_ERROR_NULLPTR));
+    ret = mockInstance_->UnregisterWindowPidVisibilityChangedListener(listener);
+    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+
+    // branch 3-4: mock UnregisterWindowManagerAgent return ok
     mockInstance_->pImpl_->windowPidVisibilityListeners_.insert(listener);
     EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_OK));
     ret = mockInstance_->UnregisterWindowPidVisibilityChangedListener(listener);
@@ -3449,14 +3644,20 @@ HWTEST_F(WindowManagerTest, RegisterWindowSystemBarPropertyChangedListener, Test
     ret = instance_->RegisterWindowSystemBarPropertyChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
 
-    // branch 3: Use mock window manager, begin to register agent.
-    // branch 3-1: mock RegisterWindowManagerAgentListener return failed
+    // branch 3: make isAgentRegistered is true.
+    instance_->pImpl_->isWindowSystemBarPropertyAgentRegistered = true;
+    instance_->pImpl_->windowSystemBarPropertyChangedListeners_.clear();
+    ret = instance_->RegisterWindowSystemBarPropertyChangedListener(listener);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    // branch 4: Use mock window manager, begin to register agent.
+    // branch 4-1: mock RegisterWindowManagerAgentListener return failed
     EXPECT_CALL(mockWindowManager, RegisterWindowManagerAgentListener(_, _))
         .WillOnce(Return(WMError::WM_ERROR_NULLPTR));
     ret = mockWindowManager.RegisterWindowSystemBarPropertyChangedListener(listener);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 3-2: mock RegisterWindowManagerAgentListener return ok
+    // branch 4-2: mock RegisterWindowManagerAgentListener return ok
     EXPECT_CALL(mockWindowManager, RegisterWindowManagerAgentListener(_, _)).WillOnce(Return(WMError::WM_OK));
     ret = mockWindowManager.RegisterWindowSystemBarPropertyChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
@@ -3477,30 +3678,38 @@ HWTEST_F(WindowManagerTest, UnregisterWindowSystemBarPropertyChangedListener, Te
     ret = mockInstance_->UnregisterWindowSystemBarPropertyChangedListener(nullptr);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 2: listener was not registered
-    ret = mockInstance_->UnregisterWindowSystemBarPropertyChangedListener(listener);
-    EXPECT_EQ(WMError::WM_OK, ret);
-
-    // branch 3: cover container.empty()
+    // branch 2: listener is not registered and container is not empty.
     mockInstance_->pImpl_->windowSystemBarPropertyChangedListeners_.insert(listener);
-    mockInstance_->pImpl_->windowSystemBarPropertyChangedListeners_.insert(listener2);
+    ret = mockInstance_->UnregisterWindowSystemBarPropertyChangedListener(listener2);
+    EXPECT_EQ(WMError::WM_OK, ret);
+
+    // branch 3: unregister wm agent
+    // branch 3-1: make isAgentRegistered is false.
+    mockInstance_->pImpl_->isWindowSystemBarPropertyAgentRegistered = false;
     ret = mockInstance_->UnregisterWindowSystemBarPropertyChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
 
-    // branch 4: Begin to unregister wm agent
-    // branch 4-1: mock UnregisterWindowManagerAgent return failed
-    EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_ERROR_NULLPTR));
-    ret = mockInstance_->UnregisterWindowSystemBarPropertyChangedListener(listener2);
+    // branch 3-2: make isAgentRegistered is true and agent is nullptr
+    mockInstance_->pImpl_->isWindowSystemBarPropertyAgentRegistered = true;
+    mockInstance_->pImpl_->windowSystemBarPropertyChangeAgent_ = nullptr;
+    mockInstance_->pImpl_->windowSystemBarPropertyChangedListeners_.insert(listener);
+    ret = mockInstance_->UnregisterWindowSystemBarPropertyChangedListener(listener);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 
-    // branch 4-2: mock UnregisterWindowManagerAgent return ok
+    // branch 3-3: mock UnregisterWindowManagerAgent return failed
+    mockInstance_->pImpl_->windowSystemBarPropertyChangeAgent_ = sptr<WindowManagerAgent>::MakeSptr();
+    mockInstance_->pImpl_->windowSystemBarPropertyChangedListeners_.insert(listener);
+    EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_ERROR_NULLPTR));
+    ret = mockInstance_->UnregisterWindowSystemBarPropertyChangedListener(listener);
+    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+
+    // branch 3-4: mock UnregisterWindowManagerAgent return ok
     mockInstance_->pImpl_->windowSystemBarPropertyChangedListeners_.insert(listener);
     EXPECT_CALL(*mockAdapter_, UnregisterWindowManagerAgent(_, _)).WillOnce(Return(WMError::WM_OK));
     ret = mockInstance_->UnregisterWindowSystemBarPropertyChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
 }
 } // namespace LISTENER_REGISTER_AND_UNREGISTER
+} // namespace TEST_CASE
 } // namespace
-} // namespace
-} // namespace Rosen
-} // namespace OHOS
+} // namespace OHOS::Rosen
