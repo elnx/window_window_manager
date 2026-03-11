@@ -260,26 +260,33 @@ WMError WindowAdapter::UnregisterWindowPropertyChangeAgent(WindowInfoKey windowI
     auto wmsProxy = GetWindowManagerServiceProxy();
     CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
     auto ret = wmsProxy->UnregisterWindowPropertyChangeAgent(windowInfoKey, interestInfo, windowManagerAgent);
-    if (ret != WMError::WM_OK) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Unregister agent failed due to proxy, ret: %{public}d", ret);
-        return ret;
-    }
+
     {
         std::lock_guard<std::mutex> lock(attributeFlagsMutex_);
         observedFlags_ &= ~(static_cast<uint32_t>(windowInfoKey));
         interestedFlags_ &= ~interestInfo;
     }
-    auto type = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_PROPERTY;
-    {
-        std::lock_guard<std::mutex> lock(wmAgentMapMutex_);
-        if (windowManagerAgentMap_.find(type) == windowManagerAgentMap_.end() ||
-            windowManagerAgentMap_[type].erase(windowManagerAgent) == 0) {
-            TLOGW(WmsLogTag::WMS_ATTRIBUTE, "Property agent not registered");
-        } else {
-            TLOGI(WmsLogTag::WMS_ATTRIBUTE, "Unregister property agent success");
-        }
+
+    WindowManagerAgentType type = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_PROPERTY;
+    std::lock_guard<std::mutex> lock(wmAgentMapMutex_);
+    if (windowManagerAgentMap_.find(type) == windowManagerAgentMap_.end()) {
+        TLOGW(WmsLogTag::WMS_ATTRIBUTE, "WINDOW_MANAGER_AGENT_TYPE_PROPERTY not found");
+        return ret;
     }
-    return WMError::WM_OK;
+    if (windowManagerAgentMap_[type].erase(windowManagerAgent) == 0) {
+        TLOGW(WmsLogTag::WMS_ATTRIBUTE, "Cannot find WINDOW_MANAGER_AGENT_TYPE_PROPERTY");
+        return ret;
+    }
+
+    auto& agentSet = windowManagerAgentMap_[type];
+    auto agent = std::find(agentSet.begin(), agentSet.end(), windowManagerAgent);
+    if (agent == agentSet.end()) {
+        TLOGW(WmsLogTag::WMS_ATTRIBUTE, "Cannot find WINDOW_MANAGER_AGENT_TYPE_PROPERTY");
+        return ret;
+    }
+    agentSet.erase(agent);
+
+    return ret;
 }
 
 WMError WindowAdapter::CheckWindowId(int32_t windowId, int32_t& pid)

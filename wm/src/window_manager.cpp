@@ -40,6 +40,10 @@ public:
     explicit Impl(std::recursive_mutex& mutex) : mutex_(mutex) {}
     void NotifyWMSConnected(int32_t userId, int32_t screenId);
     void NotifyWMSDisconnected(int32_t userId, int32_t screenId);
+    void NotifyFocused(uint32_t windowId, const sptr<IRemoteObject>& abilityToken,
+        WindowType windowType, DisplayId displayId);
+    void NotifyUnfocused(uint32_t windowId, const sptr<IRemoteObject>& abilityToken,
+        WindowType windowType, DisplayId displayId);
     void NotifyFocused(const sptr<FocusChangeInfo>& focusChangeInfo);
     void NotifyApplicationFocusChangedResult(bool isFocused);
     void NotifyWindowModeChange(WindowModeType type);
@@ -759,6 +763,7 @@ WMError WindowManager::RegisterListenerHelper(
         agentRegistered = isAgentRegistered;
     }
     if (!agentRegistered) {
+        // Note: window manager agent only need to be registered once.
         TLOGI(logTag, "Begin to register wm agent");
         sptr<WindowManagerAgent> agentInstance = nullptr;
         {
@@ -802,8 +807,9 @@ WMError WindowManager::UnregisterListenerHelper(
     {
         std::lock_guard<std::mutex> lock(mutex);
         if (container.erase(listener) == 0) {
-            TLOGW(WmsLogTag::WMS_FOCUS, "Listener was not registered");
-            return WMError::WM_OK;
+            TLOGW(logTag, "Listener was not registered");
+            // Note: Do not return directly here. The subsequent WindowAdapter::UnregisterWindowManagerAgent
+            // may return fail. So if container.empty() is true, trigger unregister wm agent.
         }
         if (!container.empty()) {
             return WMError::WM_OK;
@@ -811,15 +817,17 @@ WMError WindowManager::UnregisterListenerHelper(
     }
     // Only when the listeners is empty, unregister the window manager agent.
     TLOGI(logTag, "Begin to unregister wm agent");
-    {
-        std::lock_guard<std::mutex> lock(mutex);
-        if (!isAgentRegistered) {
-            TLOGW(logTag, "Agent is already unregistered");
-        }
-    }
     sptr<WindowManagerAgent> agentInstance = nullptr;
     {
         std::lock_guard<std::mutex> lock(mutex);
+        if (!isAgentRegistered) {
+            TLOGI(logTag, "Agent already has been unregistered");
+            return WMError::WM_OK;
+        }
+        if (!agent) {
+            TLOGW(logTag, "The agent is null");
+            return WMError::WM_ERROR_NULLPTR;
+        }
         agentInstance = agent;
     }
     auto ret = WindowAdapter::GetInstance(userId_).UnregisterWindowManagerAgent(agentType, agentInstance);
