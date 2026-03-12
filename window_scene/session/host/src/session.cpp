@@ -201,6 +201,7 @@ void Session::SetSurfaceNode(const std::shared_ptr<RSSurfaceNode>& surfaceNode)
     }
     shadowSurfaceNode_ = RSAdapterUtil::IsClientMultiInstanceEnabled() && surfaceNode_ ?
         surfaceNode_->CreateShadowSurfaceNode() : nullptr;
+
     // reset move drag shadow surface node when surface node changes
     moveDragShadowSurfaceNode_ = nullptr;
 }
@@ -245,10 +246,34 @@ std::shared_ptr<RSSurfaceNode> Session::GetShadowSurfaceNode() const
 std::shared_ptr<RSSurfaceNode> Session::GetOrInitMoveDragShadowSurfaceNode()
 {
     std::lock_guard<std::mutex> lock(surfaceNodeMutex_);
+
+    // When RS client multi-instance mode is disabled, directly return the
+    // original surface node without creating a shadow node.
     RETURN_IF_RS_CLIENT_MULTI_INSTANCE_DISABLED(surfaceNode_);
-    if (!moveDragShadowSurfaceNode_ && surfaceNode_) {
-        moveDragShadowSurfaceNode_ =
-            surfaceNode_->CreateShadowSurfaceNode({ ShadowPropertyType::BOUNDS, ShadowPropertyType::FRAME });
+
+    if (moveDragShadowSurfaceNode_) {
+        return moveDragShadowSurfaceNode_;
+    }
+
+    if (!surfaceNode_) {
+        TLOGE(WmsLogTag::WMS_LAYOUT,
+            "Cannot create moveDragShadowSurfaceNode, surfaceNode is nullptr");
+        return nullptr;
+    }
+
+    // Move-drag operations update the surface node's bounds and frame.
+    // The shadow node must copy RSBoundsModifier and RSFrameModifier
+    // from the original node so that subsequent drag updates can take effect.
+    //
+    // Note: If the original node has never had bounds or frame set, or the
+    // corresponding modifiers are not present, the synchronization may fail,
+    // which can lead to shadow node creation failure.
+    moveDragShadowSurfaceNode_ =
+        surfaceNode_->CreateShadowSurfaceNode(
+            { ShadowPropertyType::BOUNDS, ShadowPropertyType::FRAME });
+
+    if (!moveDragShadowSurfaceNode_) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to create moveDragShadowSurfaceNode");
     }
     return moveDragShadowSurfaceNode_;
 }
@@ -267,6 +292,7 @@ void Session::SetLeashWinSurfaceNode(std::shared_ptr<RSSurfaceNode> leashWinSurf
     leashWinSurfaceNode_ = leashWinSurfaceNode;
     leashWinShadowSurfaceNode_ = RSAdapterUtil::IsClientMultiInstanceEnabled() && leashWinSurfaceNode_ ?
         leashWinSurfaceNode_->CreateShadowSurfaceNode() : nullptr;
+
     // reset move drag shadow surface node when leash win surface node changes
     moveDragLeashWinShadowSurfaceNode_ = nullptr;
 }
@@ -286,10 +312,34 @@ std::shared_ptr<RSSurfaceNode> Session::GetLeashWinShadowSurfaceNode() const
 std::shared_ptr<RSSurfaceNode> Session::GetOrInitMoveDragLeashWinShadowSurfaceNode()
 {
     std::lock_guard<std::mutex> lock(leashWinSurfaceNodeMutex_);
+
+    // When RS client multi-instance mode is disabled, directly return the
+    // original leash window surface node without creating a shadow node.
     RETURN_IF_RS_CLIENT_MULTI_INSTANCE_DISABLED(leashWinSurfaceNode_);
-    if (!moveDragLeashWinShadowSurfaceNode_ && leashWinSurfaceNode_) {
-        moveDragLeashWinShadowSurfaceNode_ =
-            leashWinSurfaceNode_->CreateShadowSurfaceNode({ ShadowPropertyType::BOUNDS, ShadowPropertyType::FRAME });
+
+    if (moveDragLeashWinShadowSurfaceNode_) {
+        return moveDragLeashWinShadowSurfaceNode_;
+    }
+
+    if (!leashWinSurfaceNode_) {
+        TLOGE(WmsLogTag::WMS_LAYOUT,
+            "Cannot create moveDragLeashWinShadowSurfaceNode, leashWinSurfaceNode is nullptr");
+        return nullptr;
+    }
+
+    // Move-drag operations update the surface node's bounds and frame.
+    // The shadow node must copy RSBoundsModifier and RSFrameModifier
+    // from the original node so that subsequent drag updates can take effect.
+    //
+    // Note: If the original node has never had bounds or frame set, or the
+    // corresponding modifiers are not present, the synchronization may fail,
+    // which can lead to shadow node creation failure.
+    moveDragLeashWinShadowSurfaceNode_ =
+        leashWinSurfaceNode_->CreateShadowSurfaceNode(
+            { ShadowPropertyType::BOUNDS, ShadowPropertyType::FRAME });
+
+    if (!moveDragLeashWinShadowSurfaceNode_) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to create moveDragLeashWinShadowSurfaceNode");
     }
     return moveDragLeashWinShadowSurfaceNode_;
 }
