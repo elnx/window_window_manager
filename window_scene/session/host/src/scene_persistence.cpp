@@ -264,7 +264,7 @@ bool ScenePersistence::PersistentSnapshot(std::string path, const std::shared_pt
     option.quality = IsAstcEnabled() ? ASTC_IMAGE_QUALITY : IMAGE_QUALITY;
     option.numberHint = 1;
 
-    std::lock_guard lock(scenePersistence->savingSnapshotMutex_);
+    std::lock_guard lock(savingSnapshotMutex_);
     if (auto ret = remove(path.c_str())) {
         TLOGD(WmsLogTag::WMS_PATTERN, "remove snapshot failed ret:%{public}d", ret);
     }
