@@ -302,19 +302,68 @@ public:
 
     int32_t GetPersistentId() const;
     int32_t GetCurrentRotation() const;
-
     void SetSurfaceNode(const std::shared_ptr<RSSurfaceNode>& surfaceNode);
     std::shared_ptr<RSSurfaceNode> GetSurfaceNode() const;
     std::shared_ptr<RSSurfaceNode> GetSurfaceNode(bool isUpdateContextBeforeGet);
     std::optional<NodeId> GetSurfaceNodeId() const;
     std::shared_ptr<RSSurfaceNode> GetShadowSurfaceNode() const;
+
+    /**
+     * @brief Get or lazily initialize the shadow surface node used for window move-drag.
+     *
+     * When the RS client multi-instance mode is disabled, this method directly
+     * returns the original surface node without creating a shadow node.
+     *
+     * Otherwise, the shadow node is lazily initialized on the first call based on
+     * the current surface node, copying the required RSBoundsModifier and
+     * RSFrameModifier for drag operations.
+     *
+     * @return The shadow surface node used for move-drag, or the original
+     *         surface node when multi-instance mode is disabled.
+     */
     std::shared_ptr<RSSurfaceNode> GetOrInitMoveDragShadowSurfaceNode();
+
     void SetLeashWinSurfaceNode(std::shared_ptr<RSSurfaceNode> leashWinSurfaceNode);
     std::shared_ptr<RSSurfaceNode> GetLeashWinSurfaceNode() const;
     std::shared_ptr<RSSurfaceNode> GetLeashWinShadowSurfaceNode() const;
+
+    /**
+     * @brief Get or lazily initialize the leash window shadow surface node used
+     *        for window move-drag when a leash window surface node is present.
+     *
+     * When the RS client multi-instance mode is disabled, this method directly
+     * returns the leash window surface node without creating a shadow node.
+     *
+     * Otherwise, the shadow node is lazily initialized on the first call based on
+     * the current leash window surface node, copying the required RSBoundsModifier
+     * and RSFrameModifier for drag operations. Initialization is performed only
+     * when the leash window surface node exists.
+     *
+     * @return The shadow surface node used for move-drag on the leash window,
+     *         or the original leash window surface node when multi-instance
+     *         mode is disabled.
+     */
     std::shared_ptr<RSSurfaceNode> GetOrInitMoveDragLeashWinShadowSurfaceNode();
+
+    /**
+     * @brief Get the surface node used as the target for window move-drag operations.
+     *
+     * If a leash window surface node exists, it will be used as the drag target.
+     * Otherwise, the original surface node is returned.
+     *
+     * @return The surface node used as the move-drag target.
+     */
     std::shared_ptr<RSSurfaceNode> GetMoveDragTargetSurfaceNode() const;
-    std::shared_ptr<RSSurfaceNode> GetMoveDragTargetShadowSurfaceNode() const;
+
+    /**
+     * @brief Get the shadow surface node used as the target for window move-drag operations.
+     *
+     * If a leash window shadow surface node exists, it will be used as the drag target.
+     * Otherwise, the original shadow surface node is returned.
+     *
+     * @return The shadow surface node used as the move-drag target.
+     */
+    std::shared_ptr<RSSurfaceNode> GetMoveDragTargetShadowSurfaceNode();
 
     /*
      * Window Scene Snapshot
@@ -953,6 +1002,11 @@ protected:
         handler_->PostSyncTask(std::move(syncTask), name, AppExecFwk::EventQueue::Priority::IMMEDIATE);
         return ret;
     }
+    /*
+     * Window shadow surfaceNode
+     */
+    std::shared_ptr<RSUIContext> GetRSShadowContext();
+    std::shared_ptr<RSUIContext> GetRSLeashWinShadowContext();
 
     static std::shared_ptr<AppExecFwk::EventHandler> mainHandler_;
     int32_t persistentId_ = INVALID_SESSION_ID;
@@ -1272,7 +1326,6 @@ private:
      */
     std::shared_ptr<RSSurfaceNode> moveDragLeashWinShadowSurfaceNode_;
     // guarded by leashWinSurfaceNodeMutex_
-
 
     DetectTaskInfo detectTaskInfo_;
     mutable std::shared_mutex detectTaskInfoMutex_;
