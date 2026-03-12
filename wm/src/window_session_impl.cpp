@@ -7960,7 +7960,7 @@ WMError WindowSessionImpl::UpdateFloatingBallForVisible(bool isVisible)
     }
     FloatingBallTemplateInfo fbTemplateInfo = GetProperty()->GetFbTemplateInfo();
     fbTemplateInfo.isVisibleInApp_ = isVisible;
-    fbTemplateInfo.updateMode_ = FloatingBallUpdateMode::VISIBLE_IN_APP;
+    fbTemplateInfo.updateMode_ = static_cast<uint32_t>(FloatingBallUpdateMode::VISIBLE_IN_APP);
     GetProperty()->SetFbTemplateInfo(fbTemplateInfo);
     auto hostSession = GetHostSession();
     CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_FB_STATE_ABNORMALLY);
@@ -7987,7 +7987,7 @@ WMError WindowSessionImpl::UpdateFloatingBall(const FloatingBallTemplateBaseInfo
     }
     FloatingBallTemplateInfo fbTemplateInfo = FloatingBallTemplateInfo(fbTemplateBaseInfo, icon);
     GetProperty()->SetFbTemplateInfo(fbTemplateInfo);
-    fbTemplateInfo.updateMode_ = FloatingBallUpdateMode::DEFAULT;
+    fbTemplateInfo.updateMode_ = static_cast<uint32_t>(FloatingBallUpdateMode::DEFAULT);
     auto hostSession = GetHostSession();
     CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_FB_STATE_ABNORMALLY);
     return hostSession->UpdateFloatingBall(fbTemplateInfo);
