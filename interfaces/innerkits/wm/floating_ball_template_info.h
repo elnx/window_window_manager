@@ -42,7 +42,8 @@ public:
     bool Marshalling(Parcel& parcel) const override
     {
         if (!parcel.WriteUint32(template_) || !parcel.WriteString(title_) ||
-            !parcel.WriteString(content_) || !parcel.WriteString(backgroundColor_)) {
+            !parcel.WriteString(content_) || !parcel.WriteString(backgroundColor_)||
+            !parcel.WriteBool(isVisibleInApp_)|| !parcel.WriteUint32(updateMode_)) {
             return false;
         }
         bool hasIcon = icon_ ? true : false;
@@ -60,7 +61,8 @@ public:
     {
         std::unique_ptr<FloatingBallTemplateInfo> fbTemplateInfo = std::make_unique<FloatingBallTemplateInfo>();
         if (!parcel.ReadUint32(fbTemplateInfo->template_) || !parcel.ReadString(fbTemplateInfo->title_) ||
-            !parcel.ReadString(fbTemplateInfo->content_) || !parcel.ReadString(fbTemplateInfo->backgroundColor_)) {
+            !parcel.ReadString(fbTemplateInfo->content_) || !parcel.ReadString(fbTemplateInfo->backgroundColor_)||
+            !parcel.ReadBool(fbTemplateInfo->isVisibleInApp_)|| !parcel.ReadUint32(fbTemplateInfo->updateMode_)) {
             return nullptr;
         }
         bool hasIcon = false;
