@@ -540,7 +540,7 @@ void SceneSession::DisableUIFirstIfNeed()
     }
     if (RSAdapterUtil::IsClientMultiInstanceEnabled()) {
         // If client multi instance is enabled，use the shadowSurfaceNode's commit flush SetForceUIFirst command.
-        AutoRSTransaction trans(leashWinShadowSurfaceNode);
+        AutoRSTransaction trans(GetRSLeashWinShadowContext());
         leashWinShadowSurfaceNode->SetForceUIFirst(false);
     } else {
         // If client multi instance is disabled，reuse the arkUI's commit flush SetForceUIFirst command.
@@ -4168,7 +4168,7 @@ WSError SceneSession::RequestSessionBack(bool needMoveToBackground)
         if (g_enableForceUIFirst) {
             auto leashWinShadowSurfaceNode = session->GetLeashWinShadowSurfaceNode();
             if (leashWinShadowSurfaceNode) {
-                AutoRSTransaction trans(leashWinShadowSurfaceNode);
+                AutoRSTransaction trans(GetRSLeashWinShadowContext());
                 leashWinShadowSurfaceNode->SetForceUIFirst(true);
                 session->isUIFirstEnabled_ = true;
                 TLOGNI(WmsLogTag::WMS_EVENT, "%{public}s leashWinShadowSurfaceNode_ SetForceUIFirst id:%{public}u!",
@@ -5083,11 +5083,11 @@ std::shared_ptr<Rosen::RSNode> SceneSession::GetWindowDragMoveMountedNode(Displa
 /** @note @window.drag */
 void SceneSession::HandleMoveDragSurfaceNode(SizeChangeReason reason)
 {
-    auto moveDragSurfaceNode = GetMoveDragTargetSurfaceNode();
-    RETURN_IF_NULL(moveDragSurfaceNode);
+    auto targetSurfaceNode = GetMoveDragTargetSurfaceNode();
+    RETURN_IF_NULL(targetSurfaceNode);
 
-    auto moveDragShadowSurfaceNode = GetMoveDragTargetShadowSurfaceNode();
-    RETURN_IF_NULL(moveDragShadowSurfaceNode);
+    auto targetShadowSurfaceNode = GetMoveDragTargetShadowSurfaceNode();
+    RETURN_IF_NULL(targetShadowSurfaceNode);
 
     const auto startDisplayId = moveDragController_->GetMoveDragStartDisplayId();
     auto startScreenSession = ScreenSessionManagerClient::GetInstance().GetScreenSessionById(startDisplayId);
@@ -5120,27 +5120,27 @@ void SceneSession::HandleMoveDragSurfaceNode(SizeChangeReason reason)
                 continue;
             }
             {
-                AutoRSTransaction trans(moveDragShadowSurfaceNode);
+                AutoRSTransaction trans(targetShadowSurfaceNode);
                 // In cross-display drag scenarios, SetIsCrossNode(true) creates a clone node.
                 // The clone node uses global position, so GlobalPosition must be enabled, and
                 // Bounds / Frame must be updated synchronously. Otherwise, if deferred to a
                 // vsync callback, the clone node will be rendered at an incorrect position in
                 // its first frame.
-                moveDragShadowSurfaceNode->SetGlobalPositionEnabled(true);
-                moveDragShadowSurfaceNode->SetBounds(
+                targetShadowSurfaceNode->SetGlobalPositionEnabled(true);
+                targetShadowSurfaceNode->SetBounds(
                     globalRect.posX_, globalRect.posY_, globalRect.width_, globalRect.height_);
-                moveDragShadowSurfaceNode->SetFrame(
+                targetShadowSurfaceNode->SetFrame(
                     globalRect.posX_, globalRect.posY_, globalRect.width_, globalRect.height_);
             }
             {
-                AutoRSTransaction trans(moveDragSurfaceNode);
-                moveDragSurfaceNode->SetPositionZ(MOVE_DRAG_POSITION_Z);
-                moveDragSurfaceNode->SetIsCrossNode(true);
+                AutoRSTransaction trans(targetSurfaceNode);
+                targetSurfaceNode->SetPositionZ(MOVE_DRAG_POSITION_Z);
+                targetSurfaceNode->SetIsCrossNode(true);
             }
             {
                 AutoRSTransaction trans(dragMoveMountedNode);
                 // input parameter -1 means inserting to the end of childList
-                dragMoveMountedNode->AddCrossScreenChild(moveDragSurfaceNode, -1, true);
+                dragMoveMountedNode->AddCrossScreenChild(targetSurfaceNode, -1, true);
             }
             HandleSubSessionSurfaceNodeByWindowAnchor(reason, displayId);
             TLOGI(WmsLogTag::WMS_LAYOUT, "Add window to display: %{public}" PRIu64 "persistentId: %{public}d",
@@ -5156,15 +5156,15 @@ void SceneSession::HandleMoveDragSurfaceNode(SizeChangeReason reason)
                 TLOGE(WmsLogTag::WMS_LAYOUT, "dragMoveMountedNode is null");
                 continue;
             }
-            moveDragSurfaceNode->SetPositionZ(moveDragController_->GetOriginalPositionZ());
-            moveDragSurfaceNode->SetIsCrossNode(false);
-            dragMoveMountedNode->RemoveCrossScreenChild(moveDragSurfaceNode);
+            targetSurfaceNode->SetPositionZ(moveDragController_->GetOriginalPositionZ());
+            targetSurfaceNode->SetIsCrossNode(false);
+            dragMoveMountedNode->RemoveCrossScreenChild(targetSurfaceNode);
             // When the drag-to-move or drag-to-scale operation ends, if the window's current screen
             // is the same as the starting screen, the cloned node is removed immediately. Otherwise,
             // the removal of the cloned node is submitted along with the vsync refresh.
             if (!moveDragController_->IsWindowCrossScreenOnDragEnd()) {
                 TLOGD(WmsLogTag::WMS_LAYOUT, "Cloned node removed immediately");
-                RSTransactionAdapter::FlushImplicitTransaction({ moveDragSurfaceNode, dragMoveMountedNode });
+                RSTransactionAdapter::FlushImplicitTransaction({ targetSurfaceNode, dragMoveMountedNode });
             }
             HandleSubSessionSurfaceNodeByWindowAnchor(reason, displayId);
             TLOGI(WmsLogTag::WMS_LAYOUT, "Remove window from display: %{public}" PRIu64 "persistentId: %{public}d",
@@ -5273,26 +5273,26 @@ void SceneSession::SetSurfaceBoundsWithAnimation(
 
 void SceneSession::SetSurfaceBoundsWithShadowNode(const WSRect& rect, bool isGlobal)
 {
-    auto moveDragShadowSurfaceNode = GetOrInitMoveDragShadowSurfaceNode();
-    RETURN_IF_NULL(moveDragShadowSurfaceNode);
+    auto shadowSurfaceNode = GetOrInitMoveDragShadowSurfaceNode();
+    RETURN_IF_NULL(shadowSurfaceNode);
 
-    if (auto moveDragLeashWinShadowSurfaceNode = GetOrInitMoveDragLeashWinShadowSurfaceNode()) {
+    if (auto leashWinShadowSurfaceNode = GetOrInitMoveDragLeashWinShadowSurfaceNode()) {
         {
-            AutoRSTransaction trans(moveDragLeashWinShadowSurfaceNode);
-            moveDragLeashWinShadowSurfaceNode->SetGlobalPositionEnabled(isGlobal);
-            moveDragLeashWinShadowSurfaceNode->SetBounds(rect.posX_, rect.posY_, rect.width_, rect.height_);
-            moveDragLeashWinShadowSurfaceNode->SetFrame(rect.posX_, rect.posY_, rect.width_, rect.height_);
+            AutoRSTransaction trans(shadowSurfaceNode);
+            shadowSurfaceNode->SetBounds(0.0f, 0.0f, rect.width_, rect.height_);
+            shadowSurfaceNode->SetFrame(0.0f, 0.0f, rect.width_, rect.height_);
         }
         {
-            AutoRSTransaction trans(moveDragShadowSurfaceNode);
-            moveDragShadowSurfaceNode->SetBounds(0.0f, 0.0f, rect.width_, rect.height_);
-            moveDragShadowSurfaceNode->SetFrame(0.0f, 0.0f, rect.width_, rect.height_);
+            AutoRSTransaction trans(leashWinShadowSurfaceNode);
+            leashWinShadowSurfaceNode->SetGlobalPositionEnabled(isGlobal);
+            leashWinShadowSurfaceNode->SetBounds(rect.posX_, rect.posY_, rect.width_, rect.height_);
+            leashWinShadowSurfaceNode->SetFrame(rect.posX_, rect.posY_, rect.width_, rect.height_);
         }
     } else {
-        AutoRSTransaction trans(moveDragShadowSurfaceNode);
-        moveDragShadowSurfaceNode->SetGlobalPositionEnabled(isGlobal);
-        moveDragShadowSurfaceNode->SetBounds(rect.posX_, rect.posY_, rect.width_, rect.height_);
-        moveDragShadowSurfaceNode->SetFrame(rect.posX_, rect.posY_, rect.width_, rect.height_);
+        AutoRSTransaction trans(shadowSurfaceNode);
+        shadowSurfaceNode->SetGlobalPositionEnabled(isGlobal);
+        shadowSurfaceNode->SetBounds(rect.posX_, rect.posY_, rect.width_, rect.height_);
+        shadowSurfaceNode->SetFrame(rect.posX_, rect.posY_, rect.width_, rect.height_);
     }
 }
 
@@ -5302,11 +5302,11 @@ void SceneSession::SetSurfaceBoundsWithOriginalNode(const WSRect& rect, bool isG
     RETURN_IF_NULL(surfaceNode);
 
     if (auto leashWinSurfaceNode = GetLeashWinSurfaceNode()) {
+        surfaceNode->SetBounds(0.0f, 0.0f, rect.width_, rect.height_);
+        surfaceNode->SetFrame(0.0f, 0.0f, rect.width_, rect.height_);
         leashWinSurfaceNode->SetGlobalPositionEnabled(isGlobal);
         leashWinSurfaceNode->SetBounds(rect.posX_, rect.posY_, rect.width_, rect.height_);
         leashWinSurfaceNode->SetFrame(rect.posX_, rect.posY_, rect.width_, rect.height_);
-        surfaceNode->SetBounds(0.0f, 0.0f, rect.width_, rect.height_);
-        surfaceNode->SetFrame(0.0f, 0.0f, rect.width_, rect.height_);
     } else {
         surfaceNode->SetGlobalPositionEnabled(isGlobal);
         surfaceNode->SetBounds(rect.posX_, rect.posY_, rect.width_, rect.height_);
