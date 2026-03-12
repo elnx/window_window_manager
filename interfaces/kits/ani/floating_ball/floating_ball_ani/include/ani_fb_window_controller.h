@@ -55,6 +55,7 @@ public:
     void SetAniRef(const ani_ref &aniRef) {aniRef_ = aniRef;}
     static void StartFloatingBallAni(ani_env *env, ani_object obj, ani_long nativeObj, ani_object paramsInterface);
     static void UpdateFloatingBallAni(ani_env *env, ani_object obj, ani_long nativeObj, ani_object paramsInterface);
+    static void SetInApplicationVisibleAni(ani_env *env, ani_object obj, ani_long nativeObj, ani_boolean isVisible);
     static void StopFloatingBallAni(ani_env *env, ani_object obj, ani_long nativeObj);
     static ani_object GetFloatingBallWindowInfoAni(ani_env *env, ani_object obj, ani_long nativeObj);
     static void RestoreMainWindowAni(ani_env *env, ani_object, ani_long nativeObj, ani_object want);
