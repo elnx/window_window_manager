@@ -15670,12 +15670,14 @@ WMError SceneSessionManager::GetGlobalWindowMode(DisplayId displayId, GlobalWind
                 TLOGNW(WmsLogTag::WMS_ATTRIBUTE, "%{public}s: session is null", where);
                 continue;
             }
+            auto winType = session->GetWindowType();
             if (displayId != DISPLAY_ID_INVALID && !IsSessionInSpecificDisplay(session, displayId)) {
                 TLOGND(WmsLogTag::WMS_ATTRIBUTE, "%{public}s: not in display, win: [%{public}d, %{public}s]",
                     where, session->GetWindowId(), session->GetWindowName().c_str());
                 continue;
             }
-            if (session->GetParentSession() != nullptr || !session->IsSessionForeground()) {
+            if (WindowHelper::IsSubWindow(winType) || WindowHelper::IsDialogWindow(winType) ||
+                !session->IsSessionForeground()) {
                 TLOGND(WmsLogTag::WMS_ATTRIBUTE, "%{public}s: skip win=[%{public}d, %{public}s], stat: %{public}u",
                     where, session->GetWindowId(), session->GetWindowName().c_str(),
                     static_cast<uint32_t>(session->GetSessionState()));

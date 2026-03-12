@@ -1661,25 +1661,31 @@ HWTEST_F(SceneSessionManagerTest12, GetGlobalWindowMode02, TestSize.Level0)
 
 /**
  * @tc.name: GetGlobalWindowMode03
- * @tc.desc: test child session is skipped when counting global window mode
+ * @tc.desc: test subwindow and dialog are skipped when counting global window mode
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest12, GetGlobalWindowMode03, TestSize.Level0)
 {
-    SessionInfo parentInfo;
-    parentInfo.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
-    sptr<SceneSession> parentSession = sptr<SceneSession>::MakeSptr(parentInfo, nullptr);
-    parentSession->SetSessionState(SessionState::STATE_FOREGROUND);
-    parentSession->GetSessionProperty()->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
-    ssm_->sceneSessionMap_.insert({ parentSession->GetPersistentId(), parentSession });
+    SessionInfo mainInfo;
+    mainInfo.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    sptr<SceneSession> mainSession = sptr<SceneSession>::MakeSptr(mainInfo, nullptr);
+    mainSession->SetSessionState(SessionState::STATE_FOREGROUND);
+    mainSession->GetSessionProperty()->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
+    ssm_->sceneSessionMap_.insert({ mainSession->GetPersistentId(), mainSession });
 
-    SessionInfo childInfo;
-    childInfo.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
-    sptr<SceneSession> childSession = sptr<SceneSession>::MakeSptr(childInfo, nullptr);
-    childSession->SetSessionState(SessionState::STATE_FOREGROUND);
-    childSession->GetSessionProperty()->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
-    childSession->SetParentSession(parentSession);
-    ssm_->sceneSessionMap_.insert({ childSession->GetPersistentId(), childSession });
+    SessionInfo subInfo;
+    subInfo.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    sptr<SceneSession> subSession = sptr<SceneSession>::MakeSptr(subInfo, nullptr);
+    subSession->SetSessionState(SessionState::STATE_FOREGROUND);
+    subSession->GetSessionProperty()->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    ssm_->sceneSessionMap_.insert({ subSession->GetPersistentId(), subSession });
+
+    SessionInfo dialogInfo;
+    dialogInfo.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_DIALOG);
+    sptr<SceneSession> dialogSession = sptr<SceneSession>::MakeSptr(dialogInfo, nullptr);
+    dialogSession->SetSessionState(SessionState::STATE_FOREGROUND);
+    dialogSession->GetSessionProperty()->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    ssm_->sceneSessionMap_.insert({ dialogSession->GetPersistentId(), dialogSession });
 
     GlobalWindowMode globalWinMode = GlobalWindowMode::UNKNOWN;
     ssm_->GetGlobalWindowMode(DEFAULT_DISPLAY_ID, globalWinMode);
