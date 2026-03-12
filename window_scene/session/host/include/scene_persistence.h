@@ -66,7 +66,7 @@ public:
         DisplayOrientation rotate = DisplayOrientation::PORTRAIT, bool freeMultiWindow = false);
     bool PersistentSnapshot(std::string path, const std::shared_ptr<Media::PixelMap>& pixelMap);
     void SetSnapshotScale(const float snapshotScale) { snapshotScale_ = snapshotScale; };
-    void InitPersistentScaledSnapshotParam(bool enabled) { enablePersistentScaledSnapshot_ = enabled};
+    void InitPersistentScaledSnapshotParam(bool enabled) { enablePersistentScaledSnapshot_ = enabled; };
     bool IsSavingSnapshot();
     void SetIsSavingSnapshot(bool isSavingSnapshot);
     void ResetSnapshotCache();
