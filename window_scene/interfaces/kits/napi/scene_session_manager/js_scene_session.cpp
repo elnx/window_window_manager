@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Copyright (c) 2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -334,7 +334,8 @@ static napi_value CreateFbTemplateInfo(napi_env env, const FloatingBallTemplateI
         CreateJsValue(env, fbTemplateInfo.content_));
     napi_set_named_property(env, fbTemplateInfoValue, "backgroundColor",
         CreateJsValue(env, fbTemplateInfo.backgroundColor_));
-
+    napi_set_named_property(env, fbTemplateInfoValue, "isVisibleInApp",
+        CreateJsValue(env, fbTemplateInfo.isVisibleInApp_));
     if (fbTemplateInfo.icon_ != nullptr) {
         napi_value jsIcon = Media::PixelMapNapi::CreatePixelMap(env, fbTemplateInfo.icon_);
         if (jsIcon == nullptr) {
@@ -4317,6 +4318,11 @@ void JsSceneSession::OnFloatingBallUpdate(const FloatingBallTemplateInfo& fbTemp
             TLOGNE(WmsLogTag::WMS_MAIN, "icon is nullptr");
             return;
         }
+        napi_value jsVisibleInApp = CreateJsValue(env, fbTemplateInfo.isVisibleInApp_);
+        if (jsVisibleInApp == nullptr) {
+            TLOGNE(WmsLogTag::WMS_MAIN, "jsVisibleInApp is nullptr");
+            return;
+        }
         napi_value fbTemplateInfoValue = nullptr;
         napi_create_object(env, &fbTemplateInfoValue);
         napi_set_named_property(env, fbTemplateInfoValue, "template", jsTemplate);
@@ -4324,6 +4330,7 @@ void JsSceneSession::OnFloatingBallUpdate(const FloatingBallTemplateInfo& fbTemp
         napi_set_named_property(env, fbTemplateInfoValue, "content", jsContent);
         napi_set_named_property(env, fbTemplateInfoValue, "backgroundColor", jsBackgroundColor);
         napi_set_named_property(env, fbTemplateInfoValue, "icon", jsIcon);
+        napi_set_named_property(env, fbTemplateInfoValue, "isVisibleInApp", jsVisibleInApp);
         napi_value argv[] = {fbTemplateInfoValue};
         napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
     };
