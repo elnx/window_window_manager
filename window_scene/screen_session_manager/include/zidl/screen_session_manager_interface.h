@@ -430,6 +430,7 @@ public:
     }
     virtual DMError GetRoundedCorner(DisplayId displayId, int& radius) { return DMError::DM_OK; }
     virtual DMError GetBundleName(DisplayId displayId, std::string& bundleName) { return DMError::DM_OK; }
+    virtual void SetHoverBlockList(std::vector<std::string> hoverBlockList) {}
 };
 } // namespace Rosen
 } // namespace OHOS

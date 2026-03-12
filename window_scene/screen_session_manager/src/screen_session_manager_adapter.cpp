@@ -461,7 +461,12 @@ void ScreenSessionManagerAdapter::NotifyFoldStatusChanged(FoldStatus foldStatus)
         int32_t agentPid = dmAgentContainer_.GetAgentPid(agent);
         if (!ScreenSessionManager::GetInstance().IsFreezed(agentPid,
                                                            DisplayManagerAgentType::FOLD_STATUS_CHANGED_LISTENER)) {
-            agent->NotifyFoldStatusChanged(foldStatus);
+            if (ScreenSessionManager::GetInstance().IsFreezedForHover(agentPid) &&
+                foldStatus == FoldStatus::HALF_FOLD) {
+                agent->NotifyFoldStatusChanged(FoldStatus::EXPAND);
+            } else {
+                agent->NotifyFoldStatusChanged(foldStatus);
+            }
         }
     }
 }
