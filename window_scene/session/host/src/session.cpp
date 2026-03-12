@@ -245,7 +245,20 @@ std::shared_ptr<RSSurfaceNode> Session::GetShadowSurfaceNode() const
 std::shared_ptr<RSSurfaceNode> Session::GetOrInitMoveDragShadowSurfaceNode()
 {
     std::lock_guard<std::mutex> lock(surfaceNodeMutex_);
+
+    // When RS client multi-instance mode is disabled, directly return the
+    // original surface node without creating a shadow node.
     RETURN_IF_RS_CLIENT_MULTI_INSTANCE_DISABLED(surfaceNode_);
+
+    // Move-drag operations will update the surface node's bounds and frame.
+    // Therefore, when creating the shadow node, the corresponding modifiers
+    // (RSBoundsModifier and RSFrameModifier) must be synchronized from the
+    // original surface node so that subsequent updates can take effect on
+    // the shadow node.
+    //
+    // Note: If the original node has never had bounds or frame set, or the
+    // corresponding modifiers are not present, the synchronization may fail,
+    // which can lead to shadow node creation failure.
     if (!moveDragShadowSurfaceNode_ && surfaceNode_) {
         moveDragShadowSurfaceNode_ =
             surfaceNode_->CreateShadowSurfaceNode({ ShadowPropertyType::BOUNDS, ShadowPropertyType::FRAME });
@@ -286,7 +299,20 @@ std::shared_ptr<RSSurfaceNode> Session::GetLeashWinShadowSurfaceNode() const
 std::shared_ptr<RSSurfaceNode> Session::GetOrInitMoveDragLeashWinShadowSurfaceNode()
 {
     std::lock_guard<std::mutex> lock(leashWinSurfaceNodeMutex_);
+
+    // When RS client multi-instance mode is disabled, directly return the
+    // original leash window surface node without creating a shadow node.
     RETURN_IF_RS_CLIENT_MULTI_INSTANCE_DISABLED(leashWinSurfaceNode_);
+
+    // Move-drag operations will update the surface node's bounds and frame.
+    // Therefore, when creating the shadow node, the corresponding modifiers
+    // (RSBoundsModifier and RSFrameModifier) must be synchronized from the
+    // original leash window surface node so that subsequent updates can
+    // take effect on the shadow node.
+    //
+    // Note: If the original node has never had bounds or frame set, or the
+    // corresponding modifiers are not present, the synchronization may fail,
+    // which can lead to shadow node creation failure.
     if (!moveDragLeashWinShadowSurfaceNode_ && leashWinSurfaceNode_) {
         moveDragLeashWinShadowSurfaceNode_ =
             leashWinSurfaceNode_->CreateShadowSurfaceNode({ ShadowPropertyType::BOUNDS, ShadowPropertyType::FRAME });
