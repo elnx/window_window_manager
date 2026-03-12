@@ -125,6 +125,7 @@ public:
     WSError SetSidebarBlurStyleWithType(SidebarBlurType type) override;
     WSError UpdateWindowUIType(WindowUIType windowUIType) override;
     WSError UpdatePropertyWhenTriggerMode(const sptr<WindowSessionProperty>& property) override;
+    WSError NotifyParentLifecycleEvent(ParentLifecycleEvent eventType) override;
 
     // Window Property
     WSError UpdateBrightness(float brightness) override;

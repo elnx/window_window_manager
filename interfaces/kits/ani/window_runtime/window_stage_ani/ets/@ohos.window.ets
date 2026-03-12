@@ -40,6 +40,7 @@ const DOMAIN = 0x4200;
 const TAG = '[ANI]';
 const WM_ERROR_INVALID_PARAM = 401;
 declare type WindowAnimationCurveParam = Array<number>;
+declare type WindowEventListner = (windowId: int, windowEvent: window.WindowEventType) => void;
 
 namespace window {
   export interface Size {
@@ -5525,6 +5526,32 @@ native function setStartWindowBackgroundColorSync(nativeObj: long, moduleName: s
 native function notifyScreenshotEventSync(nativeObj: long, eventType: ScreenshotEventType): void;
 native function toggleShownStateForAllAppWindowsSync(nativeObj: long): void;
 native function setSpecificSystemWindowZIndexSync(nativeObj: long, windowType: WindowType, zIndex: int): void;
+native function createSubWindowAndBindTargetSync(nativeObj: long, windowName: string,
+  targetWindowId: int, ctx: BaseContext, callback: object): Window;
+
+export function createSubWindowAndBindTarget(windowName: string, targetWindowId: int, ctx: BaseContext,
+  callback: WindowEventListener): Promise<Window> {
+ 	return new Promise<Window>((resolve: (value: Window) => void, reject: (error: BusinessError) => void ) => {
+ 	  taskpool.execute((): Window => {
+ 	    return createSubWindowAndBindTargetSync(nativeObj, windowName, targetWindowId, ctx, callback);
+ 	  }).then((ret: Any) => {
+ 	    resolve(ret as Window);
+ 	  }).catch((err: Any) => {
+ 	    reject(err as BusinessError);
+ 	  });
+ 	});
+}
+
+export function createSubWindowAndBindTarget(windowName: string, targetWindowId: int, ctx: BaseContext,
+  callback: WindowEventListener, asyncCallback: AsyncCallback<Window>): void {
+ 	taskpool.execute((): Window => {
+ 	  return createSubWindowAndBindTargetSync(nativeObj, windowName, targetWindowId, ctx, callback);
+ 	}).then((ret: Any) => {
+ 	  asyncCallback(new BusinessError(), ret as Window);
+ 	}).catch((err: Any) => {
+ 	  asyncCallback(err as BusinessError, new WindowInternal());
+ 	});
+}
 
 export function toggleShownStateForAllAppWindows(callback: AsyncCallback<void>): void {
       taskpool.execute((): void => {

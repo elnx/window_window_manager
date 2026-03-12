@@ -91,6 +91,8 @@ ani_status AniWindowManager::AniWindowManagerInit(ani_env* env, ani_namespace wi
             reinterpret_cast<void *>(AniWindowManager::GetAllWindowLayoutInfo)},
         ani_native_function {"toggleShownStateForAllAppWindowsSync", "l:",
             reinterpret_cast<void *>(AniWindowManager::ToggleShownStateForAllAppWindows)},
+        ani_native_function {"CreateSubWindowAndBindTarget", nullptr,
+            reinterpret_cast<void *>(AniWindowManager::CreateSubWindowAndBindTarget)},
         ani_native_function {"getSnapshot", "li:C{@ohos.multimedia.image.image.PixelMap}",
             reinterpret_cast<void *>(AniWindowManager::GetSnapshot)},
         ani_native_function {"getVisibleWindowInfo", "l:C{std.core.Array}",
@@ -920,6 +922,63 @@ void AniWindowManager::ToggleShownStateForAllAppWindows(ani_env* env, ani_long n
     } else {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] aniWindowManager is nullptr");
     }
+}
+
+ani_ref AniWindowManager::CreateSubWindowAndBindTarget(ani_env* env, ani_long nativeObj,
+    ani_string windowName, ani_int targetWindowId, ani_object context, ani_ref callback)
+{
+    TLOGI(WmsLogTag::WMS_LIFE, "[ANI]");
+    AniWindowManager* aniWindowManager = reinterpret_cast<AniWindowManager*>(nativeObj);
+    if (aniWindowManager != nullptr) {
+        return aniWindowManager->OnCreateSubWindowAndBindTarget(env, windowName, targetWindowId, context, callback);
+    } else {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] aniWindowManager is nullptr");
+    }
+}
+
+ani_ref OnCreateSubWindowAndBindTarget(ani_env* env, ani_string name, ani_int targetWindowId,
+    ani_object aniContext, ani_ref callback)
+{
+    TLOGI(WmsLogTag::WMS_LIFE, "[ANI]");
+    std::string windowName;
+    AniWindowUtils::GetStdString(env, name, windowName);
+    auto contextPtr = AniWindowUtils::GetAbilityContext(env, aniContext);
+    auto context = static_cast<std::weak_ptr<AbilityRuntime::Context>*>(contextPtr);
+    if (context == nullptr) {
+        TLOGE(WmsLogTag::WMS_LIFE, "[ANI] context is nullptr");
+        AniWindowUtils::AniThrowError(
+            env, WMError::WM_ERROR_NULLPTR, "[window][OnCreateSubWindowAndBindTarget]msg: context is nullptr");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    sptr<WindowOption> windowOption = new (std::nothrow) WindowOption();
+    if (windowOption == nullptr) {
+        AniWindowUtils::AniThrowError(
+            env, WMError::WM_ERROR_NULLPTR, "[window][OnCreateSubWindowAndBindTarget]msg: windowOption is nullptr");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    windowOption->SetWindowName(windowName);
+    windowOption->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    windowOption->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    windowOption->SetOnlySupportSceneBoard(true);
+    windowOption->SetParentId(targetWindowId);
+    windowOption->SetWindowTag(WindowTag::SUB_WINDOW);
+    windowOption->SetIsCrossProcessWindow(true);
+
+    WMError wmError = WMError::WM_OK;
+    sptr<Window> subWindow = Window::Create(windowName, windowOption, context->lock(), wmError);
+    if (subWindow == nullptr || wmError != WMError::WM_OK) {
+        AniWindowUtils::AniThrowError(env, WM_JS_TO_ERROR_CODE_MAP.at(wmError),
+            "[window][OnCreateSubWindowAndBindTarget]msg: SubWindow create error");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    WmErrorCode ret = registerManager_->RegisterListener(subWindow, "parentLifecycleEvent", CaseType::CASE_WINDOW,
+        env, callback, ani_double(0));
+    if (ret != WmErrorCode::WM_OK) {
+        AniWindowUtils::AniThrowError(env, ret,
+            "[window][OnCreateSubWindowAndBindTarget]msg: Register listener error");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    return CreateAniWindowObject(env, subWindow);
 }
 
 ani_object AniWindowManager::GetSnapshot(ani_env* env, ani_long nativeObj, ani_int windowId)
