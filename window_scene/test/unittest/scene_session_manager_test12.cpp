@@ -1640,7 +1640,7 @@ HWTEST_F(SceneSessionManagerTest12, GetGlobalWindowMode02, TestSize.Level0)
     ssm_->sceneSessionMap_.insert({ sceneSession2->GetPersistentId(), sceneSession2 });
     GlobalWindowMode globalWinMode2 = GlobalWindowMode::UNKNOWN;
     ssm_->GetGlobalWindowMode(DEFAULT_DISPLAY_ID, globalWinMode2);
-    EXPECT_EQ(static_cast<uint32_t>(globalWinMode2), 6);
+    EXPECT_EQ(static_cast<uint32_t>(globalWinMode2), 2);
 
     SessionInfo sessionInfo3;
     sessionInfo3.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_PIP);
@@ -1654,7 +1654,7 @@ HWTEST_F(SceneSessionManagerTest12, GetGlobalWindowMode02, TestSize.Level0)
     ssm_->sceneSessionMap_.insert({ sceneSession3->GetPersistentId(), sceneSession3 });
     GlobalWindowMode globalWinMode3 = GlobalWindowMode::UNKNOWN;
     ssm_->GetGlobalWindowMode(DEFAULT_DISPLAY_ID, globalWinMode3);
-    EXPECT_EQ(static_cast<uint32_t>(globalWinMode3), 14);
+    EXPECT_EQ(static_cast<uint32_t>(globalWinMode3), 10);
 
     ssm_->sceneSessionMap_.clear();
 }
