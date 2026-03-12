@@ -129,13 +129,12 @@ int32_t OH_WindowManager_IsWindowShown(int32_t windowId, bool* isShow)
 }
 
 namespace {
-#define WINDOW_MANAGER_FREE_MEMORY(ptr) \
-    do { \
-        if ((ptr)) { \
-            free((void*)(ptr)); \
-            (ptr) = NULL; \
-        } \
-    } while (0)
+inline void WindowManagerFreeMemory(void* ptr)
+{
+    if (ptr) {
+        free(ptr);
+    }
+}
 
 /*
  * Used to map from WMError to WindowManager_ErrorCode.
@@ -210,7 +209,7 @@ void RegisterCallBackFunc(const OHOS::sptr<GetSnapshotCallback>& getSnapshotCall
                 callback(nullptr, 0);
                 return;
             }
-            const OH_PixelmapNative** pixelmapArray = new const OH_PixelmapNative* [pixelMaps.size()];
+            const OH_PixelmapNative** pixelmapArray = new const OH_PixelmapNative*[pixelMaps.size()];
             if (pixelmapArray == nullptr) {
                 TLOGNE(WmsLogTag::WMS_LIFE, "alloc failed");
                 callback(nullptr, 0);
@@ -560,7 +559,7 @@ int32_t OH_WindowManager_GetAllWindowLayoutInfoList(
             TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "%{public}s get failed, errCode: %{public}d", where, errCode);
             return;
         }
-        WindowManager_Rect* infosInner = (WindowManager_Rect*)malloc(sizeof(WindowManager_Rect) * infos.size());
+        WindowManager_Rect* infosInner = static_cast<WindowManager_Rect*>(malloc(sizeof(WindowManager_Rect) * infos.size()));
         if (infosInner == nullptr) {
             errCode = WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_SYSTEM_ABNORMAL;
             TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "%{public}s infosInner is nullptr", where);
@@ -579,7 +578,7 @@ int32_t OH_WindowManager_GetAllWindowLayoutInfoList(
 
 void OH_WindowManager_ReleaseAllWindowLayoutInfoList(WindowManager_Rect* windowLayoutInfoList)
 {
-    WINDOW_MANAGER_FREE_MEMORY(windowLayoutInfoList);
+    WindowManagerFreeMemory(windowLayoutInfoList);
 }
 
 int32_t OH_WindowManager_SetWindowFocusable(int32_t windowId, bool isFocusable)
@@ -690,7 +689,7 @@ int32_t OH_WindowManager_GetAllMainWindowInfo(
  
 void OH_WindowManager_ReleaseAllMainWindowInfo(WindowManager_MainWindowInfo* infoList)
 {
-    WINDOW_MANAGER_FREE_MEMORY(infoList);
+    WindowManagerFreeMemory(infoList);
 }
  
 int32_t OH_WindowManager_GetMainWindowSnapshot(int32_t* windowIdList, size_t windowIdListSize,
@@ -722,7 +721,7 @@ int32_t OH_WindowManager_GetMainWindowSnapshot(int32_t* windowIdList, size_t win
  
 void OH_WindowManager_ReleaseMainWindowSnapshot(const OH_PixelmapNative* snapshotPixelMapList)
 {
-    WINDOW_MANAGER_FREE_MEMORY(snapshotPixelMapList);
+    WindowManagerFreeMemory(const_cast<OH_PixelmapNative*>(snapshotPixelMapList));
 }
 
 int32_t OH_WindowManager_LockCursor(int32_t windowId, bool isCursorFollowMovement)
