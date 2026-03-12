@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Copyright (c) 2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -407,14 +407,12 @@ WMError SystemSession::UpdateFloatingBall(const FloatingBallTemplateInfo& fbTemp
     if (!WindowHelper::IsFbWindow(GetWindowType())) {
         return WMError::WM_DO_NOTHING;
     }
-
-    if (fbTemplateInfo.template_ < static_cast<uint32_t>(FloatingBallTemplate::STATIC) ||
-        fbTemplateInfo.template_ >= static_cast<uint32_t>(FloatingBallTemplate::END)) {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "Template %{public}d is invalid", fbTemplateInfo.template_);
-        return WMError::WM_ERROR_FB_PARAM_INVALID;
-    }
-
     if (fbTemplateInfo.updateMode_ == FloatingBallUpdateMode::DEFAULT) {
+        if (fbTemplateInfo.template_ < static_cast<uint32_t>(FloatingBallTemplate::STATIC) ||
+            fbTemplateInfo.template_ >= static_cast<uint32_t>(FloatingBallTemplate::END)) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "Template %{public}d is invalid", fbTemplateInfo.template_);
+            return WMError::WM_ERROR_FB_PARAM_INVALID;
+        }
         if (GetFbTemplateInfo().template_ == static_cast<uint32_t>(FloatingBallTemplate::STATIC)) {
             TLOGE(WmsLogTag::WMS_SYSTEM, "Fb static template can't update");
             return WMError::WM_ERROR_FB_UPDATE_STATIC_TEMPLATE_DENIED;
