@@ -4836,16 +4836,6 @@ public:
     }
     
     /**
-     * @brief update the floating ball visibility.
-     *
-     * @param isVisible the visibility status of the floating-ball.
-     */
-    virtual WMError UpdateFloatingBallForVisible(bool isVisible)
-    {
-        return WMError::WM_OK;
-    }
-    
-    /**
      * @brief Notify prepare to close window
      */
     virtual void NotifyPrepareCloseFloatingBall() {}
@@ -4860,6 +4850,16 @@ public:
         return WMError::WM_OK;
     }
  
+    /**
+     * @brief update the floating ball visibility.
+     *
+     * @param isVisible the visibility status of the floating-ball.
+     */
+    virtual WMError UpdateFloatingBallForVisible(bool isVisible)
+    {
+        return WMError::WM_OK;
+    }
+
     /**
      * @brief get windowId of floating-ball
      *
