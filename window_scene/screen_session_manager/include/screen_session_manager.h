@@ -507,6 +507,8 @@ public:
     void OnScreenModeChange(ScreenModeChangeEvent screenModeChangeEvent) override;
 
     void SetLastScreenMode(sptr<ScreenSession> firstSession, sptr<ScreenSession> secondarySession);
+    void SetHoverBlockList(std::vector<std::string> hoverBlockList) override;
+    bool IsFreezedForHover(const int32_t& agentPid);
     /*
      * multi user
      */
@@ -836,6 +838,9 @@ private:
     DMError CanEnterCoordination();
     void SetPcStatus(bool isPc);
     const std::set<std::string> g_packageNames_ {};
+    std::string FindCurBundleName();
+    bool IsHoverBlockApp();
+    std::vector<std::string> g_hoverBlockList_ {};
 
     /**
      * On/Off screen

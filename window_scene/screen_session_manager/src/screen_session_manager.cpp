@@ -10329,10 +10329,11 @@ FoldStatus ScreenSessionManager::GetFoldStatus()
         TLOGNFI(WmsLogTag::DMS, "foldScreenController_ is null");
         return FoldStatus::UNKNOWN;
     }
-    if (IsSpecialApp()) {
-        return FoldStatus::UNKNOWN;
+    FoldStatus CurStatus = foldScreenController_->GetFoldStatus();
+    if (IsHoverBlockApp() && CurStatus == FoldStatus::HALF_FOLD) {
+        return FoldStatus::EXPAND;
     }
-    return foldScreenController_->GetFoldStatus();
+    return CurStatus;
 #else
     return FoldStatus::UNKNOWN;
 #endif
@@ -13782,22 +13783,7 @@ bool ScreenSessionManager::IsSpecialApp()
     if (!FoldScreenStateInternel::IsSingleDisplayPocketFoldDevice()) {
         return false;
     }
-    static std::chrono::steady_clock::time_point lastRequestTime = std::chrono::steady_clock::now();
-    auto currentTime = std::chrono::steady_clock::now();
-    auto interval = std::chrono::duration_cast<std::chrono::microseconds>(currentTime - lastRequestTime).count();
-    std::string bundleName = NO_EXIST_BUNDLE_MANE;
-    int32_t currentPid = IPCSkeleton::GetCallingPid();
-    if (interval < MAX_INTERVAL_US) {
-        bundleName = g_uidVersionMap.Get(currentPid);
-    }
-    if (bundleName == NO_EXIST_BUNDLE_MANE) {
-        bundleName = SysCapUtil::GetBundleName();
-        TLOGNFI(WmsLogTag::DMS, "Get BundleName from IPC pid: %{public}d name: %{public}s",
-            currentPid, bundleName.c_str());
-        g_uidVersionMap.Set(currentPid, bundleName);
-    }
-    lastRequestTime = currentTime;
-    TLOGD(WmsLogTag::DMS, "bundleName: %{public}s", bundleName.c_str());
+    std::string bundleName = FindCurBundleName();
     auto it = g_packageNames_.find(bundleName);
     if (it != g_packageNames_.end()) {
         TLOGNFI(WmsLogTag::DMS, "Is Special App");
@@ -15562,6 +15548,67 @@ void ScreenSessionManager::ProcessVirtualScreenDestroy(ScreenId screenId, Screen
         }
         TLOGNFW(WmsLogTag::DMS, "destroy success, id: %{public}" PRIu64 ", rsId: %{public}" PRIu64, screenId, rsScreenId);
     }
+}
+
+void ScreenSessionManager::SetHoverBlockList(std::vector<std::string> hoverBlockList)
+{
+    TLOGNFI(WmsLogTag::DMS, "hoverBlockList acquired, list size before: %{public}lu, list: %{public}lu",
+        g_hoverBlockList_.size(), hoverBlockList.size());
+    for (std::string bundleName : g_hoverBlockList_) {
+        TLOGNFI(WmsLogTag::DMS, "hoverBlockList before: %{public}s", bundleName.c_str());
+    }
+    for (std::string bundleName : hoverBlockList) {
+        TLOGNFI(WmsLogTag::DMS, "hoverBlockList updated: %{public}s", bundleName.c_str());
+    }
+    g_hoverBlockList_ = hoverBlockList;
+}
+
+std::string ScreenSessionManager::FindCurBundleName()
+{
+    static std::chrono::steady_clock::time_point lastRequestTime = std::chrono::steady_clock::now();
+    auto currentTime = std::chrono::steady_clock::now();
+    auto interval = std::chrono::duration_cast<std::chrono::microseconds>(currentTime - lastRequestTime).count();
+    std::string bundleName = NO_EXIST_BUNDLE_MANE;
+    int32_t currentPid = IPCSkeleton::GetCallingPid();
+    if (interval < MAX_INTERVAL_US) {
+        bundleName = g_uidVersionMap.Get(currentPid);
+    }
+    if (bundleName == NO_EXIST_BUNDLE_MANE) {
+        bundleName = SysCapUtil::GetBundleName();
+        TLOGNFI(WmsLogTag::DMS, "Get BundleName from IPC pid: %{public}d name: %{public}s",
+            currentPid, bundleName.c_str());
+        g_uidVersionMap.Set(currentPid, bundleName);
+    }
+    lastRequestTime = currentTime;
+    TLOGD(WmsLogTag::DMS, "bundleName: %{public}s", bundleName.c_str());
+    return bundleName;
+}
+
+bool ScreenSessionManager::IsHoverBlockApp()
+{
+    if (g_hoverBlockList_.empty()) {
+        return false;
+    }
+    std::string bundleName = FindCurBundleName();
+    auto it = std::find(g_hoverBlockList_.begin(), g_hoverBlockList_.end(), bundleName);
+    return it != g_hoverBlockList_.end();
+}
+
+bool ScreenSessionManager::IsFreezedForHover(const int32_t& agentPid)
+{
+    if (g_hoverBlockList_.empty()) {
+        return false;
+    }
+    std::string bundleName = NO_EXIST_BUNDLE_MANE;
+    auto bundleInfo = SysCapUtil::GetBundleInfo(agentPid);
+    if (bundleInfo != nullptr) {
+        bundleName = bundleInfo->name_;
+    } else {
+        TLOGD(WmsLogTag::DMS, "bundleInfo null");
+        bundleName = SysCapUtil::GetBundleName();
+    }
+    auto it = std::find(g_hoverBlockList_.begin(), g_hoverBlockList_.end(), bundleName);
+    return it != g_hoverBlockList_.end();
 }
 // LCOV_EXCL_STOP
 } // namespace OHOS::Rosen
