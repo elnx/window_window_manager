@@ -101,6 +101,74 @@ HWTEST_F(SessionStageProxyLayoutTest, NotifyLayoutFinishAfterWindowModeChange, T
 }
 
 /**
+ * @tc.name: TestNotifySubWindowAfterParentSizeChange
+ * @tc.desc: Test NotifySubWindowAfterParentSizeChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStageProxyLayoutTest, TestNotifySubWindowAfterParentSizeChange, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "SessionStageProxyLayoutTest: NotifySubWindowAfterParentSizeChange start";
+    WSRect rect = { 10, 20, 100, 200 };
+    SizeChangeReason reason = SizeChangeReason::UNDEFINED;
+
+    // Case 1: Failed to write interface token
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, sessionStage_->NotifySubWindowAfterParentSizeChange(rect, reason));
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(false);
+
+    // Case 2: Failed to write rect
+    MockMessageParcel::SetWriteInt32ErrorFlag(true);
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, sessionStage_->NotifySubWindowAfterParentSizeChange(rect, reason));
+    MockMessageParcel::SetWriteInt32ErrorFlag(false);
+
+    // Case 3: remote is nullptr
+    sptr<SessionStageProxy> nullProxy = sptr<SessionStageProxy>::MakeSptr(nullptr);
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, nullProxy->NotifySubWindowAfterParentSizeChange(rect, reason));
+
+    // Case 5: Failed to send request
+    auto remoteMock = sptr<MockIRemoteObject>::MakeSptr();
+    remoteMock->sendRequestResult_ = ERR_TRANSACTION_FAILED;
+    sptr<SessionStageProxy> failSendProxy = sptr<SessionStageProxy>::MakeSptr(remoteMock);
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, failSendProxy->NotifySubWindowAfterParentSizeChange(rect, reason));
+
+    // Case 6: Success
+    remoteMock->sendRequestResult_ = ERR_NONE;
+    sptr<SessionStageProxy> successProxy = sptr<SessionStageProxy>::MakeSptr(remoteMock);
+    EXPECT_EQ(WSError::WS_OK, successProxy->NotifySubWindowAfterParentSizeChange(rect, reason));
+    GTEST_LOG_(INFO) << "SessionStageProxyLayoutTest: NotifySubWindowAfterParentSizeChange end";
+}
+
+/**
+ * @tc.name: NotifySubWindowAfterParentStatusChange
+ * @tc.desc: test function : NotifySubWindowAfterParentStatusChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStageProxyLayoutTest, NotifySubWindowAfterParentStatusChange, TestSize.Level1)
+{
+    ASSERT_TRUE((sessionStage_ != nullptr));
+    GTEST_LOG_(INFO) << "SessionStageProxyLayoutTest: NotifySubWindowAfterParentStatusChange start";
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+    auto ret = sessionStage_->NotifySubWindowAfterParentStatusChange(WindowMode::WINDOW_MODE_FULLSCREEN);
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, ret);
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(false);
+
+    MockMessageParcel::SetWriteUint32ErrorFlag(true);
+    ret = sessionStage_->NotifySubWindowAfterParentStatusChange(WindowMode::WINDOW_MODE_FULLSCREEN);
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, ret);
+    MockMessageParcel::SetWriteUint32ErrorFlag(false);
+
+    sptr<SessionStageProxy> sessionStage = sptr<SessionStageProxy>::MakeSptr(nullptr);
+    ret = sessionStage->NotifySubWindowAfterParentStatusChange(WindowMode::WINDOW_MODE_FULLSCREEN);
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, ret);
+
+    ret = sessionStage_->NotifySubWindowAfterParentStatusChange(WindowMode::WINDOW_MODE_FULLSCREEN);
+    EXPECT_EQ(WSError::WS_OK, ret);
+    MockMessageParcel::ClearAllErrorFlag();
+    GTEST_LOG_(INFO) << "SessionStageProxyLayoutTest: NotifySubWindowAfterParentStatusChange end";
+}
+
+/**
  * @tc.name: UpdateWindowModeForUITest01
  * @tc.desc: test function : UpdateWindowModeForUITest
  * @tc.type: FUNC

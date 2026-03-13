@@ -302,6 +302,39 @@ public:
 };
 
 /**
+ * @class IParentWindowSizeChangeListener
+ *
+ * @brief IParentWindowSizeChangeListener is used to observe the parent window size when parent window size changed.
+ *
+ */
+class IParentWindowSizeChangeListener : virtual public RefBase {
+public:
+    /**
+     * @brief Notify caller when parent window size changed.
+     *
+     * @param Rect rect of parent window.
+     */
+    virtual void OnParentWindowSizeChange(Rect rect) {}
+};
+
+/**
+ * @class IParentWindowStatusChangeListener
+ *
+ * @brief IParentWindowStatusChangeListener is used to observe the parent window status when
+ *        parent window status changed.
+ *
+ */
+class IParentWindowStatusChangeListener : virtual public RefBase {
+public:
+    /**
+     * @brief Notify caller when parent window status changed.
+     *
+     * @param Rect rect of parent window.
+     */
+    virtual void OnParentWindowStatusChange(WindowStatus status) {}
+};
+
+/**
  * @class IAvoidAreaChangedListener
  *
  * @brief IAvoidAreaChangedListener is used to observe the avoid area when avoid area size changed.
