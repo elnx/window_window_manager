@@ -27,6 +27,7 @@
 #include "window_manager_hilog.h"
 #include "dm_common.h"
 #include "napi/native_api.h"
+#include <napi/common.h>
 
 constexpr OHOS::HiviewDFX::HiLogLabel LABEL = { LOG_CORE, OHOS::Rosen::HILOG_DOMAIN_WINDOW,
                                                 "NapiWindowManagerCommonLayer" };
