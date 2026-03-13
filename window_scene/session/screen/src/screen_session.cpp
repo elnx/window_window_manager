@@ -2635,6 +2635,12 @@ void ScreenSession::SetHdrFormats(std::vector<uint32_t>&& hdrFormats)
     hdrFormats_ = std::move(hdrFormats);
 }
 
+void ScreenSession::AddHdrFormats(const std::vector<uint32_t>& hdrFormats)
+{
+    std::unique_lock<std::shared_mutex> lock(hdrFormatsMutex_);
+    hdrFormats_.insert(hdrFormats_.end(), hdrFormats.begin(), hdrFormats.end());
+}
+
 void ScreenSession::SetColorSpaces(std::vector<uint32_t>&& colorSpaces)
 {
     std::unique_lock<std::shared_mutex> lock(colorSpacesMutex_);
