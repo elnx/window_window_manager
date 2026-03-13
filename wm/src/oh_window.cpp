@@ -359,6 +359,7 @@ struct DensityChangeListenerNode {
 
 std::shared_mutex g_densityChangeListenerMutex;
 std::unordered_map<uint32_t, DensityChangeListenerNode> g_densityChangeListenerMap;
+std::atomic<uint32_t> g_densityChangeListenerIndex = 1;
 
 WindowManager_ErrorCode ConvertWMErrorToWindowErrorCode(WMError ret)
 {
@@ -396,6 +397,55 @@ bool CheckDensityChangeHasRegistered(int32_t windowId, OH_WindowManager_DensityC
         }
     }
     return false;
+}
+
+WindowManager_ErrorCode SaveDensityChangeListener(int32_t windowId, OH_WindowManager_DensityChangeCallback callback,
+    const sptr<OHDensityChangeListener>& densityListener, uint32_t& listenerIndex)
+{
+    std::unique_lock<std::shared_mutex> lock(g_densityChangeListenerMutex);
+    if (CheckDensityChangeHasRegistered(windowId, callback)) {
+        return WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM;
+    }
+    listenerIndex = g_densityChangeListenerIndex++;
+    DensityChangeListenerNode node { windowId, callback, densityListener };
+    g_densityChangeListenerMap.emplace(listenerIndex, node);
+    return WindowManager_ErrorCode::OK;
+}
+
+WindowManager_ErrorCode RegisterDensityChangeListenerInner(int32_t windowId,
+    OH_WindowManager_DensityChangeCallback callback, uint32_t& listenerIndex)
+{
+    auto window = Window::GetWindowWithId(windowId);
+    if (window == nullptr) {
+        TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "window is null, windowId:%{public}d", windowId);
+        return WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_STATE_ABNORMAL;
+    }
+    if (CheckDensityChangeHasRegistered(windowId, callback)) {
+        TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "density listener duplicated, windowId:%{public}d", windowId);
+        return WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM;
+    }
+    auto densityListener = sptr<OHDensityChangeListener>::MakeSptr(windowId, callback);
+    if (densityListener == nullptr) {
+        TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "create density listener failed, windowId:%{public}d", windowId);
+        return WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_SYSTEM_ABNORMAL;
+    }
+    auto ret = window->RegisterSystemDensityChangeListener(densityListener);
+    if (ret != WMError::WM_OK) {
+        return ConvertWMErrorToWindowErrorCode(ret);
+    }
+    IDisplayIdChangeListenerSptr displayIdChangeListener = densityListener;
+    ret = window->RegisterDisplayIdChangeListener(displayIdChangeListener);
+    if (ret != WMError::WM_OK) {
+        window->UnregisterSystemDensityChangeListener(densityListener);
+        return ConvertWMErrorToWindowErrorCode(ret);
+    }
+    ret = SaveDensityChangeListener(windowId, callback, densityListener, listenerIndex);
+    if (ret == WindowManager_ErrorCode::OK) {
+        return ret;
+    }
+    window->UnregisterSystemDensityChangeListener(densityListener);
+    window->UnregisterDisplayIdChangeListener(displayIdChangeListener);
+    return ret;
 }
 void TransformedToWindowManagerRect(const Rect& rect, WindowManager_Rect& wmRect)
 {
@@ -757,9 +807,11 @@ int32_t OH_WindowManager_GetDensityInfo(int32_t windowId, WindowManager_DensityI
         return WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_SYSTEM_ABNORMAL;
     }
     WindowManager_ErrorCode errCode = WindowManager_ErrorCode::OK;
-    eventHandler->PostSyncTask([windowId, densityInfo, &errCode] {
-        errCode = GetDensityInfoByWindowId(windowId, *densityInfo);
-    }, __func__);
+    eventHandler->PostSyncTask(
+        [windowId, densityInfo, &errCode] {
+            errCode = GetDensityInfoByWindowId(windowId, *densityInfo);
+        },
+        __func__);
     return errCode;
 }
 
@@ -806,58 +858,11 @@ int32_t OH_WindowManager_RegisterDensityChangeListener(
         return WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_SYSTEM_ABNORMAL;
     }
     WindowManager_ErrorCode errCode = WindowManager_ErrorCode::OK;
-    eventHandler->PostSyncTask([windowId, callback, listenerIndex, &errCode] {
-        auto window = Window::GetWindowWithId(windowId);
-        if (window == nullptr) {
-            TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "window is null, windowId:%{public}d", windowId);
-            errCode = WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_STATE_ABNORMAL;
-            return;
-        }
-        {
-            std::unique_lock<std::shared_mutex> lock(g_densityChangeListenerMutex);
-            if (CheckDensityChangeHasRegistered(windowId, callback)) {
-                TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "density listener duplicated, windowId:%{public}d", windowId);
-                errCode = WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM;
-                return;
-            }
-        }
-        auto densityListener = sptr<OHDensityChangeListener>::MakeSptr(windowId, callback);
-        if (densityListener == nullptr) {
-            TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "create density listener failed, windowId:%{public}d", windowId);
-            errCode = WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_SYSTEM_ABNORMAL;
-            return;
-        }
-        WMError ret = window->RegisterSystemDensityChangeListener(densityListener);
-        if (ret != WMError::WM_OK) {
-            errCode = ConvertWMErrorToWindowErrorCode(ret);
-            return;
-        }
-        IDisplayIdChangeListenerSptr displayIdChangeListener = densityListener;
-        ret = window->RegisterDisplayIdChangeListener(displayIdChangeListener);
-        if (ret != WMError::WM_OK) {
-            window->UnregisterSystemDensityChangeListener(densityListener);
-            errCode = ConvertWMErrorToWindowErrorCode(ret);
-            return;
-        }
-        static std::atomic<uint32_t> registerCount = 1;
-        {
-            std::unique_lock<std::shared_mutex> lock(g_densityChangeListenerMutex);
-            if (CheckDensityChangeHasRegistered(windowId, callback)) {
-                window->UnregisterSystemDensityChangeListener(densityListener);
-                IDisplayIdChangeListenerSptr displayIdChangeListener = densityListener;
-                window->UnregisterDisplayIdChangeListener(displayIdChangeListener);
-                errCode = WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM;
-                return;
-            }
-            *listenerIndex = registerCount++;
-            DensityChangeListenerNode node;
-            node.windowId = windowId;
-            node.callback = callback;
-            node.listener = densityListener;
-            g_densityChangeListenerMap.emplace(*listenerIndex, node);
-        }
-        errCode = WindowManager_ErrorCode::OK;
-    }, __func__);
+    eventHandler->PostSyncTask(
+        [windowId, callback, listenerIndex, &errCode] {
+            errCode = RegisterDensityChangeListenerInner(windowId, callback, *listenerIndex);
+        },
+        __func__);
     return errCode;
 }
 
@@ -869,33 +874,35 @@ int32_t OH_WindowManager_UnregisterDensityChangeListener(uint32_t listenerIndex)
         return WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_SYSTEM_ABNORMAL;
     }
     WindowManager_ErrorCode errCode = WindowManager_ErrorCode::OK;
-    eventHandler->PostSyncTask([listenerIndex, &errCode] {
-        DensityChangeListenerNode densityListenerNode;
-        {
-            std::unique_lock<std::shared_mutex> lock(g_densityChangeListenerMutex);
-            auto listenerIter = g_densityChangeListenerMap.find(listenerIndex);
-            if (listenerIter == g_densityChangeListenerMap.end()) {
-                errCode = WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM;
+    eventHandler->PostSyncTask(
+        [listenerIndex, &errCode] {
+            DensityChangeListenerNode densityListenerNode;
+            {
+                std::unique_lock<std::shared_mutex> lock(g_densityChangeListenerMutex);
+                auto listenerIter = g_densityChangeListenerMap.find(listenerIndex);
+                if (listenerIter == g_densityChangeListenerMap.end()) {
+                    errCode = WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM;
+                    return;
+                }
+                densityListenerNode = listenerIter->second;
+                g_densityChangeListenerMap.erase(listenerIndex);
+            }
+            if (densityListenerNode.listener == nullptr) {
+                errCode = WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_SYSTEM_ABNORMAL;
                 return;
             }
-            densityListenerNode = listenerIter->second;
-            g_densityChangeListenerMap.erase(listenerIndex);
-        }
-        if (densityListenerNode.listener == nullptr) {
-            errCode = WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_SYSTEM_ABNORMAL;
-            return;
-        }
-        auto window = Window::GetWindowWithId(densityListenerNode.windowId);
-        if (window == nullptr) {
-            errCode = WindowManager_ErrorCode::OK;
-            return;
-        }
-        WMError retSystem = window->UnregisterSystemDensityChangeListener(densityListenerNode.listener);
-        IDisplayIdChangeListenerSptr displayIdChangeListener = densityListenerNode.listener;
-        WMError retDisplayId = window->UnregisterDisplayIdChangeListener(displayIdChangeListener);
-        errCode = (retSystem == WMError::WM_OK && retDisplayId == WMError::WM_OK) ?
-            WindowManager_ErrorCode::OK : WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_SYSTEM_ABNORMAL;
-    }, __func__);
+            auto window = Window::GetWindowWithId(densityListenerNode.windowId);
+            if (window == nullptr) {
+                errCode = WindowManager_ErrorCode::OK;
+                return;
+            }
+            WMError retSystem = window->UnregisterSystemDensityChangeListener(densityListenerNode.listener);
+            IDisplayIdChangeListenerSptr displayIdChangeListener = densityListenerNode.listener;
+            WMError retDisplayId = window->UnregisterDisplayIdChangeListener(displayIdChangeListener);
+            errCode = (retSystem == WMError::WM_OK && retDisplayId == WMError::WM_OK) ?
+                WindowManager_ErrorCode::OK : WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_SYSTEM_ABNORMAL;
+        },
+        __func__);
     return errCode;
 }
 
