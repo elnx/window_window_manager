@@ -530,6 +530,8 @@ void ScreenSceneConfig::ReadEnableConfigInfo(const xmlNodePtr& currNode)
             isSupportOffScreenRendering_ = true;
         } else if (xmlNodeMap_[IS_CONCURRENT_USER] == nodeName) {
             isConcurrentUser_ = true;
+            TLOGE(WmsLogTag::DMS, "set ConcurrentUser true");
+            system::SetBoolParameter("persist.windowManager.ConcurrentUser",true);
         }
     } else {
         enableConfig_[nodeName] = false;
