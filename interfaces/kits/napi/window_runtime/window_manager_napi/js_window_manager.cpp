@@ -2150,7 +2150,7 @@ napi_value JsWindowManager::OnCreateSubWindowAndBindParent(napi_env env, napi_ca
             CaseType::CASE_WINDOW, env, callbackValue);
         if (registerResult != WmErrorCode::WM_OK) {
             TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s register listener failed", where);
-            task->Reject(env, JsErrUtils::CreateJsError(env, WM_JS_TO_ERROR_CODE_MAP.at(registerResult),
+            task->Reject(env, JsErrUtils::CreateJsError(env, registerResult,
                 "[window][CreateSubWindowAndBindParent]msg: Create window failed"));
             return;
         }
