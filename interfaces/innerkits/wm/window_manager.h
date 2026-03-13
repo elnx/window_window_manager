@@ -67,7 +67,7 @@ struct WindowLifeCycleInfo {
 };
 
 struct WindowIdentityInfo {
-    int32_t windowId = INVALID_SESSION_ID;
+    int32_t windowId = static_cast<int32_t>(INVALID_WINDOW_ID);
     std::string windowName;
     DisplayId displayId = DISPLAY_ID_INVALID;
     std::string displayName;

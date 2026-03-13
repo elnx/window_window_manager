@@ -2024,7 +2024,7 @@ WMError WindowManager::GetAllMainWindowInfo(std::vector<sptr<MainWindowInfo>>& i
 WMError WindowManager::GetWindowIdentityInfo(int32_t windowId,
     WindowIdentityInfo& windowInfo) const
 {
-    if (windowId == INVALID_SESSION_ID) {
+    if (windowId == static_cast<int32_t>(INVALID_WINDOW_ID)) {
         TLOGE(WmsLogTag::WMS_MAIN, "windowId is invalid");
         return WMError::WM_ERROR_INVALID_PARAM;
     }
