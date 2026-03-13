@@ -902,6 +902,50 @@ void AniWindowListener::OnWindowStatusDidChange(WindowStatus status)
         AppExecFwk::EventQueue::Priority::HIGH);
 }
 
+void AniWindowListener::OnParentWindowSizeChange(Rect rect)
+{
+    TLOGI(WmsLogTag::WMS_LAYOUT, "[ANI] wh: [%{public}u, %{public}u]", rect.width_, rect.height_);
+
+    auto task = [self = weakRef_, rect, vm = vm_] {
+        auto listener = self.promote();
+        RETURN_IF_NULL(listener);
+        RETURN_IF_NULL(listener->aniCallback_);
+
+        auto aniVm = AniVm(vm);
+        auto env = aniVm.GetAniEnv();
+        RETURN_IF_NULL(env);
+
+        AniWindowUtils::CallAniFunctionVoid(env, "@ohos.window.window", "runParentWindowSizeChangeCallback",
+            nullptr, listener->aniCallback_, AniWindowUtils::CreateAniSize(env, rect.width_, rect.height_));
+    };
+
+    RETURN_IF_NULL(eventHandler_);
+    eventHandler_->PostTask(task, "wms:AniWindowListener::ParentWindowSizeChangeCallback", 0,
+        AppExecFwk::EventQueue::Priority::IMMEDIATE);
+}
+
+void AniWindowListener::OnParentWindowStatusChange(WindowStatus status)
+{
+    TLOGI(WmsLogTag::WMS_LAYOUT, "[ANI] status: %{public}u", status);
+
+    auto task = [self = weakRef_, status, vm = vm_] {
+        auto listener = self.promote();
+        RETURN_IF_NULL(listener);
+        RETURN_IF_NULL(listener->aniCallback_);
+
+        auto aniVm = AniVm(vm);
+        auto env = aniVm.GetAniEnv();
+        RETURN_IF_NULL(env);
+
+        AniWindowUtils::CallAniFunctionVoid(env, "@ohos.window.window", "runParentWindowStatusChangeCallback",
+            nullptr, listener->aniCallback_, static_cast<ani_int>(status));
+    };
+
+    RETURN_IF_NULL(eventHandler_);
+    eventHandler_->PostTask(task, "wms:AniWindowListener::ParentWindowStatusChangeCallback", 0,
+        AppExecFwk::EventQueue::Priority::IMMEDIATE);
+}
+
 void AniWindowListener::OnAcrossDisplaysChanged(bool isAcrossDisplays)
 {
     TLOGD(WmsLogTag::WMS_ATTRIBUTE, "[ANI]");
