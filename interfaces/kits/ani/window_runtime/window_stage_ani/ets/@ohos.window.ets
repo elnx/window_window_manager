@@ -557,6 +557,18 @@ namespace window {
     BOTTOM_END = 8,
   }
 
+  export interface WindowAnchorInfo {
+    anchorType ?: WindowAnchor;
+    offsetX: int;
+    offsetY: int;
+  }
+
+  export interface SubWindowAttachOptions {
+    currentLayoutMode?: string;
+    parentWindowSizeChangeCallBack?:Callback<Size>;
+    parentWindowStatusChangeCallBack?:Callback<WindowStatusType>;
+  }
+
   export interface Rect {
     /**
      * The left of the Rect.
@@ -3068,6 +3080,9 @@ export class WindowInternal implements Window {
     private native setParentWindow(nativeObj: long, windowId: int): void;
     private native setContentAspectRatio(
       nativeObj: long, ratio: double, isPersistent: boolean, needUpdateRect: boolean): void;
+    private native attachLayoutToParentWindow(
+      nativeObj: long, anchorInfo: WindowAnchorInfo, attachOptions: SubWindowAttachOptions): void;
+    private native detachLayoutToParentWindow(nativeObj: long): void;
     private native onSync(nativeObj: long, type: string, callback: object): void;
     private native onNoInteractionDetected(nativeObj: long, type: string, timeout: long, callback: Object): void;
     private native offSync(nativeObj: long, type: string, callback?: object): void;
@@ -4341,6 +4356,32 @@ export class WindowInternal implements Window {
         (resolve: (value: undefined) => void, reject: (error: BusinessError) => void ): void => {
           taskpool.execute((): void => {
               this.setContentAspectRatio(this.nativeObj, ratio, isPersistent ?? true, needUpdateRect ?? true);
+          }).then((ret: Any) => {
+              resolve(undefined);
+          }).catch((err: Any) => {
+              reject(err as BusinessError);
+          });
+      });
+    }
+
+    public attachLayoutToParentWindow(nanchorInfo: WindowAnchorInfo, attachOptions: SubWindowAttachOptions): Promise<void> {
+      return new Promise<void>(
+        (resolve: (value: undefined) => void, reject: (error: BusinessError) => void ): void => {
+          taskpool.execute((): void => {
+              this.attachLayoutToParentWindow(this.nativeObj, nanchorInfo, attachOptions);
+          }).then((ret: Any) => {
+              resolve(undefined);
+          }).catch((err: Any) => {
+              reject(err as BusinessError);
+          });
+      });
+    }
+
+    public detachLayoutToParentWindow(): Promise<void> {
+      return new Promise<void>(
+        (resolve: (value: undefined) => void, reject: (error: BusinessError) => void ): void => {
+          taskpool.execute((): void => {
+              this.detachLayoutToParentWindow(this.nativeObj);
           }).then((ret: Any) => {
               resolve(undefined);
           }).catch((err: Any) => {
