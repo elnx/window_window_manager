@@ -2077,6 +2077,11 @@ napi_value JsWindowManager::CreateSubWindowAndBindParent(napi_env env, napi_call
 
 napi_value JsWindowManager::OnCreateSubWindowAndBindParent(napi_env env, napi_callback_info info)
 {
+    TLOGI(WmsLogTag::WMS_LIFE, "[NAPI]");
+    if (!Permission::IsSystemCalling()) {
+        TLOGE(WmsLogTag::WMS_LIFE, "permission denied!");
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_NOT_SYSTEM_APP);
+    }
     size_t argc = ARGC_FOUR;
     napi_value argv[ARGC_FOUR] = { nullptr };
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
