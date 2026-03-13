@@ -101,8 +101,6 @@ void FrameMetricsMeasuredCallback2(int32_t windowId, OH_WindowManager_FrameMetri
     FrameMetricsMeasuredCallback(windowId, metrics);
 }
 
-void DensityChangedCallback(int32_t, float, float) {}
-
 /**
  * @tc.name: ShowWindow01
  * @tc.desc: return OK when show window
@@ -241,61 +239,6 @@ HWTEST_F(OHWindowTest, OH_WindowManager_GetMainWindowSnapshot, TestSize.Level0)
     EXPECT_EQ(static_cast<int32_t>(WindowManager_ErrorCode::OK), ret);
     free(windowIdList);
     windowIdList = nullptr;
-}
-
-/**
- * @tc.name: OH_WindowManager_DensityQuery
- * @tc.desc: OH_WindowManager density query interfaces test
- * @tc.type: FUNC
- */
-HWTEST_F(OHWindowTest, OH_WindowManager_DensityQuery, TestSize.Level0)
-{
-    ASSERT_NE(nullptr, scene_);
-    ASSERT_NE(nullptr, scene_->GetMainWindow());
-    int32_t windowId = scene_->GetMainWindow()->GetWindowId();
-
-    auto ret = OH_WindowManager_GetDensityInfo(windowId, nullptr);
-    EXPECT_EQ(static_cast<int32_t>(WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM), ret);
-
-    ret = OH_WindowManager_GetSystemDensity(windowId, nullptr);
-    EXPECT_EQ(static_cast<int32_t>(WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM), ret);
-
-    ret = OH_WindowManager_GetWindowDensity(windowId, nullptr);
-    EXPECT_EQ(static_cast<int32_t>(WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM), ret);
-
-    WindowManager_DensityInfo densityInfo;
-    ret = OH_WindowManager_GetDensityInfo(windowId, &densityInfo);
-    EXPECT_EQ(static_cast<int32_t>(WindowManager_ErrorCode::OK), ret);
-
-    float systemDensity = 0.0f;
-    ret = OH_WindowManager_GetSystemDensity(windowId, &systemDensity);
-    EXPECT_EQ(static_cast<int32_t>(WindowManager_ErrorCode::OK), ret);
-
-    float windowDensity = 0.0f;
-    ret = OH_WindowManager_GetWindowDensity(windowId, &windowDensity);
-    EXPECT_EQ(static_cast<int32_t>(WindowManager_ErrorCode::OK), ret);
-}
-
-/**
- * @tc.name: OH_WindowManager_DensityListener
- * @tc.desc: OH_WindowManager density listener interfaces test
- * @tc.type: FUNC
- */
-HWTEST_F(OHWindowTest, OH_WindowManager_DensityListener, TestSize.Level0)
-{
-    ASSERT_NE(nullptr, scene_);
-    ASSERT_NE(nullptr, scene_->GetMainWindow());
-    int32_t windowId = scene_->GetMainWindow()->GetWindowId();
-
-    uint32_t listenerIndex = 0;
-    auto ret = OH_WindowManager_RegisterDensityChangeListener(windowId, nullptr, &listenerIndex);
-    EXPECT_EQ(static_cast<int32_t>(WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM), ret);
-
-    ret = OH_WindowManager_RegisterDensityChangeListener(windowId, DensityChangedCallback, nullptr);
-    EXPECT_EQ(static_cast<int32_t>(WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM), ret);
-
-    ret = OH_WindowManager_UnregisterDensityChangeListener(listenerIndex);
-    EXPECT_EQ(static_cast<int32_t>(WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM), ret);
 }
 
 /**
@@ -525,6 +468,63 @@ HWTEST_F(OHWindowTest, FrameMetricsGetters_ValidParam, TestSize.Level0)
     ret = OH_WindowManager_FrameMetrics_GetVsyncTimestamp(metrics, &vsyncTimestamp);
     EXPECT_EQ(static_cast<int32_t>(WindowManager_ErrorCode::OK), ret);
     EXPECT_EQ(metricsLayout.vsyncTimestamp, vsyncTimestamp);
+}
+
+void DensityChangedCallback(int32_t, float, float) {}
+
+/**
+ * @tc.name: OH_WindowManager_DensityQuery
+ * @tc.desc: OH_WindowManager density query interfaces test
+ * @tc.type: FUNC
+ */
+HWTEST_F(OHWindowTest, OH_WindowManager_DensityQuery, TestSize.Level0)
+{
+    ASSERT_NE(nullptr, scene_);
+    ASSERT_NE(nullptr, scene_->GetMainWindow());
+    int32_t windowId = scene_->GetMainWindow()->GetWindowId();
+
+    auto ret = OH_WindowManager_GetDensityInfo(windowId, nullptr);
+    EXPECT_EQ(static_cast<int32_t>(WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM), ret);
+
+    ret = OH_WindowManager_GetSystemDensity(windowId, nullptr);
+    EXPECT_EQ(static_cast<int32_t>(WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM), ret);
+
+    ret = OH_WindowManager_GetWindowDensity(windowId, nullptr);
+    EXPECT_EQ(static_cast<int32_t>(WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM), ret);
+
+    WindowManager_DensityInfo densityInfo;
+    ret = OH_WindowManager_GetDensityInfo(windowId, &densityInfo);
+    EXPECT_EQ(static_cast<int32_t>(WindowManager_ErrorCode::OK), ret);
+
+    float systemDensity = 0.0f;
+    ret = OH_WindowManager_GetSystemDensity(windowId, &systemDensity);
+    EXPECT_EQ(static_cast<int32_t>(WindowManager_ErrorCode::OK), ret);
+
+    float windowDensity = 0.0f;
+    ret = OH_WindowManager_GetWindowDensity(windowId, &windowDensity);
+    EXPECT_EQ(static_cast<int32_t>(WindowManager_ErrorCode::OK), ret);
+}
+
+/**
+ * @tc.name: OH_WindowManager_DensityListener
+ * @tc.desc: OH_WindowManager density listener interfaces test
+ * @tc.type: FUNC
+ */
+HWTEST_F(OHWindowTest, OH_WindowManager_DensityListener, TestSize.Level0)
+{
+    ASSERT_NE(nullptr, scene_);
+    ASSERT_NE(nullptr, scene_->GetMainWindow());
+    int32_t windowId = scene_->GetMainWindow()->GetWindowId();
+
+    uint32_t listenerIndex = 0;
+    auto ret = OH_WindowManager_RegisterDensityChangeListener(windowId, nullptr, &listenerIndex);
+    EXPECT_EQ(static_cast<int32_t>(WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM), ret);
+
+    ret = OH_WindowManager_RegisterDensityChangeListener(windowId, DensityChangedCallback, nullptr);
+    EXPECT_EQ(static_cast<int32_t>(WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM), ret);
+
+    ret = OH_WindowManager_UnregisterDensityChangeListener(listenerIndex);
+    EXPECT_EQ(static_cast<int32_t>(WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM), ret);
 }
 }
 } // namespace Rosen
