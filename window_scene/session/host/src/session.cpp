@@ -194,6 +194,9 @@ void Session::SetSurfaceNode(const std::shared_ptr<RSSurfaceNode>& surfaceNode)
     RSAdapterUtil::SetRSUIContext(surfaceNode, GetRSUIContext(), true);
     std::lock_guard<std::mutex> lock(surfaceNodeMutex_);
     surfaceNode_ = surfaceNode;
+    if (surfaceNode_) {
+        surfaceNode_->MarkLayerPartRender(isLayerPartRender_);
+    }
     shadowSurfaceNode_ = RSAdapterUtil::IsClientMultiInstanceEnabled() && surfaceNode_ ?
         surfaceNode_->CreateShadowSurfaceNode() : nullptr;
 }
@@ -1318,6 +1321,17 @@ DisplayId Session::TransformGlobalRectToRelativeRect(WSRect& rect) const
         PcFoldScreenManager::GetInstance().GetDisplayRects();
     int32_t lowerScreenPosY = defaultDisplayRect.height_ + foldCreaseRect.height_;
     TLOGI(WmsLogTag::WMS_LAYOUT, "lowerScreenPosY: %{public}d", lowerScreenPosY);
+    // Compatible mode sub-window display id follows the parent window
+    if (IsCompatibilityModeSubWin()) {
+        auto parentSession = GetParentSession();
+        if (parentSession) {
+            DisplayId parentClientDisplayId = parentSession->GetClientDisplayId();
+            if (parentClientDisplayId == VIRTUAL_DISPLAY_ID) {
+                rect.posY_ -= lowerScreenPosY;
+            }
+            return parentClientDisplayId;
+        }
+    }
     auto screenHeight = defaultDisplayRect.height_ + foldCreaseRect.height_ + virtualDisplayRect.height_;
     if (rect.posY_ > screenHeight) {
         rect.posY_ -= lowerScreenPosY;
@@ -1329,6 +1343,21 @@ DisplayId Session::TransformGlobalRectToRelativeRect(WSRect& rect) const
         rect.posY_ -= lowerScreenPosY;
     }
     return updatedDisplayId;
+}
+
+bool Session::IsCompatibilityModeSubWin() const
+{
+    if (!WindowHelper::IsSubWindow(GetWindowType())) {
+        return false;
+    }
+    auto parentSession = GetParentSession();
+    if (parentSession &&
+        parentSession->GetSessionProperty() &&
+        parentSession->GetSessionProperty()->IsAdaptToDragScale() &&
+        GetCallingPid() == parentSession->GetCallingPid()) {
+        return true;
+    }
+    return false;
 }
 
 void Session::TransformRelativeRectToGlobalRect(WSRect& rect) const
@@ -1778,7 +1807,7 @@ WSError Session::Background(bool isFromClient, const std::string& identityToken)
     if (state != SessionState::STATE_INACTIVE) {
         TLOGW(WmsLogTag::WMS_LIFE, "[id: %{public}d] Background state invalid! state: %{public}u",
             GetPersistentId(), state);
-        if (state == SessionState::STATE_DISCONNECT) {
+        if (state == SessionState::STATE_DISCONNECT && systemConfig_.IsPcWindow()) {
             SetNeedBackgroundAfterConnect(true);
         }
         return WSError::WS_ERROR_INVALID_SESSION;
@@ -3048,7 +3077,11 @@ bool Session::CheckSurfaceNodeForSnapshot(std::shared_ptr<RSSurfaceNode> surface
     if (IsPersistentImageFit()) {
         return false;
     }
-    if (!surfaceNode || !surfaceNode->IsBufferAvailable()) {
+    if (!surfaceNode) {
+        TLOGE(WmsLogTag::WMS_PATTERN, "surfaceNode null id: %{public}d", persistentId_);
+        return false;
+    }
+    if (!surfaceNode->IsBufferAvailable()) {
         DeleteHasSnapshot();
         scenePersistence_->ClearSnapshot();
         return false;
@@ -4460,6 +4493,25 @@ WSRect Session::GetSessionRequestRect() const
     return rect;
 }
 
+void Session::SetLayerPartRender(bool isLayerPartRender)
+{
+    HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "SetLayerPartRender id[%d] flag[%d]",
+        persistentId_, isLayerPartRender);
+    isLayerPartRender_ = isLayerPartRender;
+    TLOGI(WmsLogTag::WMS_PATTERN, "id: %{public}d, flag: %{public}d", persistentId_, isLayerPartRender);
+    auto surfaceNode = GetSurfaceNode();
+    if (surfaceNode != nullptr) {
+        surfaceNode->MarkLayerPartRender(isLayerPartRender_);
+    } else {
+        TLOGE(WmsLogTag::WMS_PATTERN, "id: %{public}d, surfaceNode nullptr", persistentId_);
+    }
+}
+
+bool Session::GetLayerPartRender() const
+{
+    return isLayerPartRender_;
+}
+
 /** @note @window.layout */
 void Session::SetClientRect(const WSRect& rect)
 {
@@ -5034,6 +5086,11 @@ void Session::SetScale(float scaleX, float scaleY, float pivotX, float pivotY)
     layoutController_->SetScale(scaleX, scaleY, pivotX, pivotY);
 }
 
+void Session::SetRsScale(float rsScaleX, float rsScaleY)
+{
+    layoutController_->SetRsScale(rsScaleX, rsScaleY);
+}
+
 void Session::SetClientScale(float scaleX, float scaleY, float pivotX, float pivotY)
 {
     layoutController_->SetClientScale(scaleX, scaleY, pivotX, pivotY);
@@ -5047,6 +5104,16 @@ float Session::GetScaleX() const
 float Session::GetScaleY() const
 {
     return layoutController_->GetScaleY();
+}
+
+float Session::GetRsScaleX() const
+{
+    return layoutController_->GetRsScaleX();
+}
+
+float Session::GetRsScaleY() const
+{
+    return layoutController_->GetRsScaleY();
 }
 
 float Session::GetPivotX() const

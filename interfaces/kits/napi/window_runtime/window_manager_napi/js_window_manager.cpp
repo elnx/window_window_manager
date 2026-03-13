@@ -135,6 +135,18 @@ napi_value JsWindowManager::UnregisterWindowMangerCallback(napi_env env, napi_ca
     return (me != nullptr) ? me->OnUnregisterWindowManagerCallback(env, info) : nullptr;
 }
 
+napi_value JsWindowManager::RegisterApplicationFocusStateChangeCallback(napi_env env, napi_callback_info info)
+{
+    JsWindowManager* me = CheckParamsAndGetThis<JsWindowManager>(env, info);
+    return (me != nullptr) ? me->OnRegisterApplicationFocusStateChangeCallback(env, info) : nullptr;
+}
+
+napi_value JsWindowManager::UnregisterApplicationFocusStateChangeCallback(napi_env env, napi_callback_info info)
+{
+    JsWindowManager* me = CheckParamsAndGetThis<JsWindowManager>(env, info);
+    return (me != nullptr) ? me->OnUnregisterApplicationFocusStateChangeCallback(env, info) : nullptr;
+}
+
 napi_value JsWindowManager::GetTopWindow(napi_env env, napi_callback_info info)
 {
     JsWindowManager* me = CheckParamsAndGetThis<JsWindowManager>(env, info);
@@ -357,6 +369,13 @@ static void CreateNewSystemWindowTask(void* contextPtr, sptr<WindowOption> windo
         WLOGFE("Context is nullptr");
         return;
     }
+    auto contextConvert = Context::ConvertTo<AbilityRuntime::Context>(context->lock());
+    if (contextConvert == nullptr) {
+        task.Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_CONTEXT_ABNORMALLY,
+            "Convert context is nullptr"));
+        TLOGE(WmsLogTag::WMS_LIFE, "Convert context is nullptr");
+        return;
+    }
     if (windowOption->GetWindowType() == WindowType::WINDOW_TYPE_FLOAT ||
         windowOption->GetWindowType() == WindowType::WINDOW_TYPE_FLOAT_CAMERA) {
         auto abilityContext = Context::ConvertTo<AbilityRuntime::AbilityContext>(context->lock());
@@ -387,6 +406,12 @@ static void CreateSystemWindowTask(void* contextPtr, std::string windowName, Win
     if (contextPtr == nullptr || context == nullptr) {
         task.Reject(env, JsErrUtils::CreateJsError(env, WMError::WM_ERROR_NULLPTR, "Context is nullptr"));
         WLOGFE("Context is nullptr");
+        return;
+    }
+    auto contextConvert = Context::ConvertTo<AbilityRuntime::Context>(context->lock());
+    if (contextConvert == nullptr) {
+        task.Reject(env, JsErrUtils::CreateJsError(env, WMError::WM_ERROR_NULLPTR, "Convert context is nullptr"));
+        TLOGE(WmsLogTag::WMS_LIFE, "Convert Context is nullptr");
         return;
     }
     if (winType == WindowType::WINDOW_TYPE_FLOAT || winType == WindowType::WINDOW_TYPE_FLOAT_CAMERA) {
@@ -1025,83 +1050,147 @@ napi_value JsWindowManager::OnUnregisterWindowManagerCallback(napi_env env, napi
     return NapiGetUndefined(env);
 }
 
-
-TopWindowInfo DoGetTopWindow(AppExecFwk::Ability* ability, bool isOldApi, bool newApi, void* contextPtr)
+napi_value JsWindowManager::OnRegisterApplicationFocusStateChangeCallback(napi_env env, napi_callback_info info)
 {
-    TopWindowInfo info;
-    int32_t errorCode = newApi ? static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY) :
-        static_cast<int32_t>(WMError::WM_ERROR_NULLPTR);
-    if (isOldApi) {
-        if (ability == nullptr || ability->GetWindow() == nullptr) {
-            info.errorCode = errorCode;
-            info.errMsg = "[window][getLastWindow]msg: FA mode can not get ability window";
-            return info;
-        }
-        info.window = Window::GetTopWindowWithId(ability->GetWindow()->GetWindowId());
-        return info;
+    TLOGD(WmsLogTag::DEFAULT, "[NAPI]");
+    size_t argc = 4;
+    napi_value argv[4] = {nullptr};
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    if (argc < 1) { // 1: params num
+        TLOGE(WmsLogTag::DEFAULT, "Argc is invalid: %{public}zu", argc);
+        napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][onApplicationFocusStateChange]msg: Argc is invalid"));
+        return NapiGetUndefined(env);
     }
-    auto contextTmp = static_cast<std::weak_ptr<AbilityRuntime::Context>*>(contextPtr);
-    if (contextPtr == nullptr || contextTmp == nullptr) {
-        info.errorCode = errorCode;
-        info.errMsg = "[window][getLastWindow]msg: Stage mode without context";
-        return info;
+    std::string cbType = APPLICATION_FOCUS_STATE_CHANGE_CB;
+    napi_value value = argv[0];
+    if (!NapiIsCallable(env, value)) {
+        TLOGE(WmsLogTag::DEFAULT, "Callback(argv[0]) is not callable");
+        napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][onApplicationFocusStateChange]msg: Callback(argv[0]) is not callable"));
+        return NapiGetUndefined(env);
     }
-    auto context = AbilityRuntime::Context::ConvertTo<AbilityRuntime::Context>(contextTmp->lock());
-    if (context == nullptr) {
-        info.errorCode = errorCode;
-        info.errMsg = "[window][getLastWindow]msg: Stage mode without context";
-        return info;
+
+    WmErrorCode ret = registerManager_->RegisterListener(nullptr, cbType, CaseType::CASE_WINDOW_MANAGER, env, value);
+    if (ret != WmErrorCode::WM_OK) {
+        napi_throw(env, JsErrUtils::CreateJsError(env, ret,
+            "[window][onApplicationFocusStateChange]msg: register " + cbType + " failed"));
+        return NapiGetUndefined(env);
     }
-    info.window = Window::GetTopWindowWithContext(context);
-    return info;
+    TLOGD(WmsLogTag::DEFAULT, "Register end, type=%{public}s", cbType.c_str());
+    return NapiGetUndefined(env);
 }
 
+napi_value JsWindowManager::OnUnregisterApplicationFocusStateChangeCallback(napi_env env, napi_callback_info info)
+{
+    TLOGD(WmsLogTag::DEFAULT, "[NAPI]");
+    size_t argc = 4;
+    napi_value argv[4] = {nullptr};
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    if (argc < 0) {
+        TLOGE(WmsLogTag::DEFAULT, "Argc is invalid: %{public}zu", argc);
+        napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][offApplicationFocusStateChange]msg: Argc is invalid"));
+        return NapiGetUndefined(env);
+    }
+    std::string cbType = APPLICATION_FOCUS_STATE_CHANGE_CB;
+    napi_value value = nullptr;
+    WmErrorCode ret = WmErrorCode::WM_OK;
+    if (argc == 0) {
+        ret = registerManager_->UnregisterListener(nullptr, cbType, CaseType::CASE_WINDOW_MANAGER, env, value);
+    } else {
+        value = argv[0];
+        if ((value == nullptr) || (!NapiIsCallable(env, value))) {
+            ret = registerManager_->UnregisterListener(nullptr, cbType, CaseType::CASE_WINDOW_MANAGER, env, nullptr);
+        } else {
+            ret = registerManager_->UnregisterListener(nullptr, cbType, CaseType::CASE_WINDOW_MANAGER, env, value);
+        }
+    }
+    if (ret != WmErrorCode::WM_OK) {
+        napi_throw(env, JsErrUtils::CreateJsError(env, ret,
+            "[window][offApplicationFocusStateChange]msg: unregister " + cbType + " failed"));
+        return NapiGetUndefined(env);
+    }
+    TLOGD(WmsLogTag::DEFAULT, "Unregister end, type=%{public}s", cbType.c_str());
+    return NapiGetUndefined(env);
+}
 
 static napi_value GetTopWindowTask(napi_value nativeContext, napi_env env, napi_value callback, bool newApi)
 {
+    struct TopWindowInfoList {
+        sptr<Window> window = nullptr;
+        AppExecFwk::Ability* ability = nullptr;
+        int32_t errorCode = 0;
+        std::string errMsg = "";
+    };
     void* contextPtr = nullptr;
     std::shared_ptr<NativeReference> ctxRef = nullptr;
-    AppExecFwk::Ability* ability = nullptr;
-    bool isOldApi = GetAPI7Ability(env, ability);
+    std::shared_ptr<TopWindowInfoList> lists = std::make_shared<TopWindowInfoList>();
+    bool isOldApi = GetAPI7Ability(env, lists->ability);
 
     if (nativeContext && !isOldApi) {
         // Note: Fix the stability problem, create context ref to ensure the lifecycle of the context.
         napi_ref tmp = nullptr;
         napi_create_reference(env, nativeContext, 1, &tmp);
         ctxRef.reset(reinterpret_cast<NativeReference*>(tmp));
+
         napi_unwrap(env, nativeContext, &contextPtr);
     }
-
-    napi_value result = nullptr;
-    std::shared_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, callback, &result);
-    auto asyncTask = [env, task = napiAsyncTask, ability, isOldApi, newApi, contextPtr, where = __func__] {
-        TopWindowInfo info = DoGetTopWindow(ability, isOldApi, newApi, contextPtr);
-        if (info.errorCode != 0) {
-            if (newApi) {
-                task->Reject(env, JsErrUtils::CreateJsError(env, static_cast<WmErrorCode>(info.errorCode),
-                    info.errMsg));
-            } else {
-                task->Reject(env, JsErrUtils::CreateJsError(env, static_cast<WMError>(info.errorCode), info.errMsg));
+    NapiAsyncTask::ExecuteCallback execute = [lists, isOldApi, newApi, contextPtr, ctxRef]() {
+        if (isOldApi) {
+            if (lists->ability->GetWindow() == nullptr) {
+                lists->errorCode = newApi ? static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY) :
+                    static_cast<int32_t>(WMError::WM_ERROR_NULLPTR);
+                lists->errMsg = "[window][getLastWindow]msg: FA mode can not get ability window";
+                return;
             }
-            return;
-        }
-        if (info.window == nullptr || info.window->GetWindowState() == WindowState::STATE_DESTROYED) {
-            if (newApi) {
-                task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-                    "[window][getLastWindow]msg: Get top window failed"));
-            } else {
-                task->Reject(env, JsErrUtils::CreateJsError(env, WMError::WM_ERROR_NULLPTR,
-                    "[window][getLastWindow]msg: Get top window failed"));
+            lists->window = Window::GetTopWindowWithId(lists->ability->GetWindow()->GetWindowId());
+        } else {
+            auto contextTmp = static_cast<std::weak_ptr<AbilityRuntime::Context>*>(contextPtr);
+            if (contextPtr == nullptr || contextTmp == nullptr) {
+                lists->errorCode = newApi ? static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY) :
+                    static_cast<int32_t>(WMError::WM_ERROR_NULLPTR);
+                lists->errMsg = "[window][getLastWindow]msg: Stage mode without context";
+                return;
             }
-            return;
+            auto context = AbilityRuntime::Context::ConvertTo<AbilityRuntime::Context>(contextTmp->lock());
+            if (context == nullptr) {
+                lists->errorCode = newApi ? static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY) :
+                    static_cast<int32_t>(WMError::WM_ERROR_NULLPTR);
+                lists->errMsg = "[window][getLastWindow]msg: Stage mode without context";
+                return;
+            }
+            lists->window = Window::GetTopWindowWithContext(context);
         }
-        task->Resolve(env, CreateJsWindowObject(env, info.window));
-        TLOGD(WmsLogTag::WMS_FOCUS, "%{public}s: Get top window success", where);
     };
-    if (napi_send_event(env, asyncTask, napi_eprio_high, "OnGetTopWindow") != napi_status::napi_ok) {
-        napiAsyncTask->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-            "[window][getLastWindow]msg: Failed to send event"));
-    }
+    NapiAsyncTask::CompleteCallback complete = [lists, newApi](napi_env env, NapiAsyncTask& task, int32_t status) {
+        if (lists->errorCode != 0) {
+            if (newApi) {
+                task.Reject(env, JsErrUtils::CreateJsError(env, static_cast<WmErrorCode>(lists->errorCode),
+                    lists->errMsg));
+            } else {
+                task.Reject(env, JsErrUtils::CreateJsError(env, static_cast<WMError>(lists->errorCode),
+                    lists->errMsg));
+            }
+            WLOGFE("%{public}s", lists->errMsg.c_str());
+            return;
+        }
+        if (lists->window == nullptr || lists->window->GetWindowState() == WindowState::STATE_DESTROYED) {
+            if (newApi) {
+                task.Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
+                    "[window][getLatsWindow]msg: Get top window failed"));
+            } else {
+                task.Reject(env, JsErrUtils::CreateJsError(env, WMError::WM_ERROR_NULLPTR,
+                    "[window][getLatsWindow]msg: Get top window failed"));
+            }
+            return;
+        }
+        task.Resolve(env, CreateJsWindowObject(env, lists->window));
+        WLOGD("Get top window success");
+    };
+    napi_value result = nullptr;
+    NapiAsyncTask::Schedule("JsWindowManager::OnGetTopWindow",
+        env, CreateAsyncTaskWithLastParam(env, callback, std::move(execute), std::move(complete), &result));
     return result;
 }
 
@@ -1734,15 +1823,15 @@ napi_value JsWindowManager::OnGetVisibleWindowInfo(napi_env env, napi_callback_i
     napi_value lastParam = argc <= 0 || GetType(env, argv[0]) != napi_function ? nullptr : argv[0];
     napi_value result = nullptr;
     std::shared_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, lastParam, &result);
-    auto asyncTask = [env, task = napiAsyncTask]() {
+    auto asyncTask = [env, apiVersion, task = napiAsyncTask, where = __func__]() {
         std::vector<sptr<WindowVisibilityInfo>> infos;
         WmErrorCode ret =
             WM_JS_TO_ERROR_CODE_MAP.at(SingletonContainer::Get<WindowManager>().GetVisibilityWindowInfo(infos));
         if (ret == WmErrorCode::WM_OK) {
             task->Resolve(env, CreateJsWindowInfoArrayObject(env, infos));
-            TLOGND(WmsLogTag::WMS_ATTRIBUTE, "OnGetVisibleWindowInfo success");
+            TLOGNI(WmsLogTag::WMS_ATTRIBUTE, "%{public}s success: api=%{public}u", where, apiVersion);
         } else {
-            TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "OnGetVisibleWindowInfo failed");
+            TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "%{public}s failed: api=%{public}u", where, apiVersion);
             task->Reject(env, JsErrUtils::CreateJsError(env, ret,
                 "[window][getVisibleWindowInfo]"));
         }
@@ -2101,6 +2190,10 @@ napi_value JsWindowManagerInit(napi_env env, napi_value exportObj)
     BindNativeFunction(env, exportObj, "findWindow", moduleName, JsWindowManager::FindWindowSync);
     BindNativeFunction(env, exportObj, "on", moduleName, JsWindowManager::RegisterWindowManagerCallback);
     BindNativeFunction(env, exportObj, "off", moduleName, JsWindowManager::UnregisterWindowMangerCallback);
+    BindNativeFunction(env, exportObj, "onApplicationFocusStateChange", moduleName,
+        JsWindowManager::RegisterApplicationFocusStateChangeCallback);
+    BindNativeFunction(env, exportObj, "offApplicationFocusStateChange", moduleName,
+        JsWindowManager::UnregisterApplicationFocusStateChangeCallback);
     BindNativeFunction(env, exportObj, "getTopWindow", moduleName, JsWindowManager::GetTopWindow);
     BindNativeFunction(env, exportObj, "getLastWindow", moduleName, JsWindowManager::GetLastWindow);
     BindNativeFunction(env, exportObj, "getSnapshot", moduleName, JsWindowManager::GetSnapshot);

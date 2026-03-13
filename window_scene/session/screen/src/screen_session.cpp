@@ -1644,6 +1644,11 @@ Rotation ScreenSession::CalcRotationSystemInner(Orientation orientation, FoldDis
  
 Rotation ScreenSession::CalcRotation(Orientation orientation, FoldDisplayMode foldDisplayMode)
 {
+    if (orientation == Orientation::UNSPECIFIED) {
+        Rotation rotation = Rotation::ROTATION_0;
+        AddRotationCorrection(rotation, foldDisplayMode);
+        return rotation;
+    }
     RRect boundsInRotationZero = CalcBoundsInRotationZero(foldDisplayMode);
     DisplayOrientation displayOrientation = CalcOrientationToDisplayOrientation(orientation);
     return CalcRotationByDeviceOrientation(displayOrientation, foldDisplayMode, boundsInRotationZero);
@@ -3401,6 +3406,8 @@ void ScreenSession::UpdateScbScreenPropertyToServer(const ScreenProperty& screen
 
     property_.SetRotation(screenProperty.GetRotation());
     property_.SetBounds(screenProperty.GetBounds());
+    property_.UpdateScreenRotation(screenProperty.GetScreenRotation());
+    property_.UpdateDeviceRotation(screenProperty.GetDeviceRotation());
     property_.SetDpiPhyBounds(screenProperty.GetPhyWidth(), screenProperty.GetPhyHeight());
     property_.SetPhyBounds(screenProperty.GetPhyBounds());
 

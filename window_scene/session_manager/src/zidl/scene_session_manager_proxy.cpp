@@ -1861,15 +1861,15 @@ void SceneSessionManagerProxy::NotifyDumpInfoResult(const std::vector<std::strin
         WLOGFE("WriteInterfaceToken pfailed");
         return;
     }
-    uint32_t vectorSize = static_cast<uint32_t>(info.size());
-    if (!data.WriteUint32(vectorSize)) {
+    uint64_t vectorSize = static_cast<uint64_t>(info.size());
+    if (!data.WriteUint64(vectorSize)) {
         WLOGFE("Write vector size failed");
         return;
     }
     for (const auto& elem : info) {
-        uint32_t curSize = static_cast<uint32_t>(elem.length());
-        WLOGFD("NotifyDumpInfoResult infoSize: %{public}u", curSize);
-        if (!data.WriteUint32(curSize)) {
+        uint64_t curSize = static_cast<uint64_t>(elem.length());
+        WLOGFD("NotifyDumpInfoResult infoSize: %{public}" PRIu64, curSize);
+        if (!data.WriteUint64(curSize)) {
             WLOGFE("Write info size failed");
             return;
         }
@@ -2113,6 +2113,10 @@ WSError SceneSessionManagerProxy::UnregisterIAbilityManagerCollaborator(int32_t 
 
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         WLOGFE("Write interface token failed.");
+        return WSError::WS_ERROR_INVALID_PARAM;
+    }
+    if (!CheckCollaboratorType(type)) {
+        TLOGE(WmsLogTag::WMS_MAIN, "type is invalid.");
         return WSError::WS_ERROR_INVALID_PARAM;
     }
     if (!data.WriteInt32(type)) {
@@ -2557,12 +2561,10 @@ WMError SceneSessionManagerProxy::GetTopNavDestinationName(int32_t windowId, std
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "send request failed, errCode: %{public}d", reqErrCode);
         return WMError::WM_ERROR_IPC_FAILED;
     }
-    const char* namePtr = nullptr;
-    auto size = reply.ReadUint32();
-    if (size != 0) {
-        namePtr = reinterpret_cast<const char*>(reply.ReadRawData(size));
+    if (!reply.ReadString(topNavDestName)) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "read topNavDestName failed");
+        return WMError::WM_ERROR_IPC_FAILED;
     }
-    topNavDestName = (namePtr != nullptr) ? std::string(namePtr, size) : "";
     int32_t errCode = 0;
     if (!reply.ReadInt32(errCode)) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "read errcode failed");
