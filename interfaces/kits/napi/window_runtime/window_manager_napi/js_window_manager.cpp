@@ -2068,14 +2068,14 @@ napi_value JsWindowManager::OnSetSpecificSystemWindowZIndex(napi_env env, napi_c
     return result;
 }
 
-napi_value JsWindowManager::CreateSubWindowAndBindTarget(napi_env env, napi_callback_info info)
+napi_value JsWindowManager::CreateSubWindowAndBindParent(napi_env env, napi_callback_info info)
 {
     TLOGD(WmsLogTag::WMS_LIFE, "[NAPI]");
     JsWindowManager* me = CheckParamsAndGetThis<JsWindowManager>(env, info);
-    return (me != nullptr) ? me->OnCreateSubWindowAndBindTarget(env, info) : nullptr;
+    return (me != nullptr) ? me->OnCreateSubWindowAndBindParent(env, info) : nullptr;
 }
 
-napi_value JsWindowManager::OnCreateSubWindowAndBindTarget(napi_env env, napi_callback_info info)
+napi_value JsWindowManager::OnCreateSubWindowAndBindParent(napi_env env, napi_callback_info info)
 {
     size_t argc = ARGC_FOUR;
     napi_value argv[ARGC_FOUR] = { nullptr };
@@ -2118,14 +2118,14 @@ napi_value JsWindowManager::OnCreateSubWindowAndBindTarget(napi_env env, napi_ca
         if (context == nullptr) {
             TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s context is nullptr", where);
             task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY,
-                "[window][createSubWindowAndBindTarget]msg: Context is nullptr"));
+                "[window][CreateSubWindowAndBindParent]msg: Context is nullptr"));
             return;
         }
         sptr<WindowOption> windowOption = new (std::nothrow) WindowOption();
         if (windowOption == nullptr) {
             TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s new window option failed", where);
             task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY,
-                "[window][createSubWindowAndBindTarget]msg: New window option failed"));
+                "[window][CreateSubWindowAndBindParent]msg: New window option failed"));
             return;
         }
         windowOption->SetWindowName(windowName);
@@ -2140,7 +2140,7 @@ napi_value JsWindowManager::OnCreateSubWindowAndBindTarget(napi_env env, napi_ca
         if (subWindow == nullptr || wmError != WMError::WM_OK) {
             TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s create window failed", where);
             task->Reject(env, JsErrUtils::CreateJsError(env, WM_JS_TO_ERROR_CODE_MAP.at(wmError),
-                "[window][createSubWindowAndBindTarget]msg: Create window failed"));
+                "[window][CreateSubWindowAndBindParent]msg: Create window failed"));
             return;
         }
 
@@ -2151,7 +2151,7 @@ napi_value JsWindowManager::OnCreateSubWindowAndBindTarget(napi_env env, napi_ca
         if (registerResult != WmErrorCode::WM_OK) {
             TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s register listener failed", where);
             task->Reject(env, JsErrUtils::CreateJsError(env, WM_JS_TO_ERROR_CODE_MAP.at(registerResult),
-                "[window][createSubWindowAndBindTarget]msg: Create window failed"));
+                "[window][CreateSubWindowAndBindParent]msg: Create window failed"));
             return;
         }
         napi_delete_reference(env, callbackRef);
@@ -2160,10 +2160,10 @@ napi_value JsWindowManager::OnCreateSubWindowAndBindTarget(napi_env env, napi_ca
         TLOGNI(WmsLogTag::WMS_LIFE, "%{public}s window created, name=%{public}s, id=%{public}u",
             where, windowName.c_str(), subWindow->GetWindowId());
     };
-    if (napi_send_event(env, asyncTask, napi_eprio_vip, "OnCreateSubWindowAndBindTarget") != napi_status::napi_ok) {
+    if (napi_send_event(env, asyncTask, napi_eprio_vip, "OnCreateSubWindowAndBindParent") != napi_status::napi_ok) {
         TLOGE(WmsLogTag::WMS_LIFE, "napi send event failed, window state is abnormal");
         napiAsyncTask->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-            "[window][createSubWindowAndBindTarget]msg: Send event failed."));
+            "[window][OnCreateSubWindowAndBindParent]msg: Send event failed."));
     }
     return result;
 }
@@ -2251,8 +2251,8 @@ napi_value JsWindowManagerInit(napi_env env, napi_value exportObj)
         JsWindowManager::CreateUIEffectController);
     BindNativeFunction(env, exportObj, "setSpecificSystemWindowZIndex", moduleName,
         JsWindowManager::SetSpecificSystemWindowZIndex);
-    BindNativeFunction(env, exportObj, "createSubWindowAndBindTarget", moduleName,
-        JsWindowManager::CreateSubWindowAndBindTarget);
+    BindNativeFunction(env, exportObj, "createSubWindowAndBindParent", moduleName,
+        JsWindowManager::CreateSubWindowAndBindParent);
     return NapiGetUndefined(env);
 }
 }  // namespace Rosen
