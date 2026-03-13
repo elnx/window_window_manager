@@ -940,21 +940,22 @@ ani_ref OnCreateSubWindowAndBindParent(ani_env* env, ani_string name, ani_int pa
     ani_object aniContext, ani_ref callback)
 {
     TLOGI(WmsLogTag::WMS_LIFE, "[ANI]");
+    if (!Permission::IsSystemCalling()) {
+        TLOGE(WmsLogTag::WMS_LIFE, "[ANI] permission denied!");
+        return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_NOT_SYSTEM_APP, "permission denied");
+    }
     std::string windowName;
     AniWindowUtils::GetStdString(env, name, windowName);
     auto contextPtr = AniWindowUtils::GetAbilityContext(env, aniContext);
     auto context = static_cast<std::weak_ptr<AbilityRuntime::Context>*>(contextPtr);
     if (context == nullptr) {
         TLOGE(WmsLogTag::WMS_LIFE, "[ANI] context is nullptr");
-        AniWindowUtils::AniThrowError(
-            env, WMError::WM_ERROR_NULLPTR, "[window][OnCreateSubWindowAndBindParent]msg: context is nullptr");
-        return AniWindowUtils::CreateAniUndefined(env);
+        return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, "context is nullptr");
     }
     sptr<WindowOption> windowOption = new (std::nothrow) WindowOption();
     if (windowOption == nullptr) {
-        AniWindowUtils::AniThrowError(
-            env, WMError::WM_ERROR_NULLPTR, "[window][OnCreateSubWindowAndBindParent]msg: windowOption is nullptr");
-        return AniWindowUtils::CreateAniUndefined(env);
+        TLOGE(WmsLogTag::WMS_LIFE, "[ANI] create window option failed");
+        return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, "create window option failed");
     }
     windowOption->SetWindowName(windowName);
     windowOption->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
@@ -967,16 +968,13 @@ ani_ref OnCreateSubWindowAndBindParent(ani_env* env, ani_string name, ani_int pa
     WMError wmError = WMError::WM_OK;
     sptr<Window> subWindow = Window::Create(windowName, windowOption, context->lock(), wmError);
     if (subWindow == nullptr || wmError != WMError::WM_OK) {
-        AniWindowUtils::AniThrowError(env, WM_JS_TO_ERROR_CODE_MAP.at(wmError),
-            "[window][OnCreateSubWindowAndBindParent]msg: SubWindow create error");
-        return AniWindowUtils::CreateAniUndefined(env);
+        TLOGE(WmsLogTag::WMS_LIFE, "[ANI] SubWindow create error");
+        return AniWindowUtils::AniThrowError(env, WM_JS_TO_ERROR_CODE_MAP.at(wmError), "SubWindow create error");
     }
     WmErrorCode ret = registerManager_->RegisterListener(subWindow, "parentLifecycleEvent", CaseType::CASE_WINDOW,
         env, callback, ani_double(0));
     if (ret != WmErrorCode::WM_OK) {
-        AniWindowUtils::AniThrowError(env, ret,
-            "[window][OnCreateSubWindowAndBindParent]msg: Register listener error");
-        return AniWindowUtils::CreateAniUndefined(env);
+        return AniWindowUtils::AniThrowError(env, ret, "Register listener error");
     }
     return CreateAniWindowObject(env, subWindow);
 }

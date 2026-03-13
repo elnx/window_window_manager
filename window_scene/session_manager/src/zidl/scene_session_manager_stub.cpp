@@ -2868,7 +2868,7 @@ int SceneSessionManagerStub::HandleGetCrossProcessWindowInfo(MessageParcel& data
     crossProcessWindowInfo.persistentId = persistentId;
     WSError ret = GetCrossProcessWindowInfo(newCrossprocessInfo);
     if (ret != WMError::WM_OK) {
-        return ERR_INVALID_DATA;
+        return static_cast<int>(ret);
     }
     reply.WriteUint64(crossProcessWindowInfo.displayId);
     reply.WriteBool(crossProcessWindowInfo.isPcAppInPad);

@@ -2079,25 +2079,33 @@ napi_value JsWindowManager::OnCreateSubWindowAndBindParent(napi_env env, napi_ca
 {
     TLOGI(WmsLogTag::WMS_LIFE, "[NAPI]");
     if (!Permission::IsSystemCalling()) {
-        TLOGE(WmsLogTag::WMS_LIFE, "permission denied!");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_NOT_SYSTEM_APP);
+        TLOGE(WmsLogTag::WMS_LIFE, "Permission denied!");
+        napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_NOT_SYSTEM_APP,
+            "[window][OnCreateSubWindowAndBindParent]msg: Permission denied."));
+        return NapiGetUndefined(env);
     }
     size_t argc = ARGC_FOUR;
     napi_value argv[ARGC_FOUR] = { nullptr };
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc < ARGC_FOUR) {
         TLOGE(WmsLogTag::WMS_LIFE, "Argc is invalid: %{public}zu", argc);
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][OnCreateSubWindowAndBindParent]msg: Argc is invalid."));
+        return NapiGetUndefined(env);
     }
     std::string windowName;
     if (!ConvertFromJsValue(env, argv[INDEX_ZERO], windowName)) {
         TLOGE(WmsLogTag::WMS_LIFE, "Failed to convert parameter to windowName");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][OnCreateSubWindowAndBindParent]msg: Failed to convert parameter to windowName."));
+        return NapiGetUndefined(env);
     }
-    int32_t targetWindowId = INVALID_WINDOW_ID;
-    if (!ConvertFromJsValue(env, argv[INDEX_ONE], targetWindowId)) {
-        TLOGE(WmsLogTag::WMS_LIFE, "Failed to convert parameter to targetWindowId");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+    int32_t parentId = INVALID_WINDOW_ID;
+    if (!ConvertFromJsValue(env, argv[INDEX_ONE], parentId)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Failed to convert parameter to parentId");
+        napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][OnCreateSubWindowAndBindParent]msg: Failed to convert parameter to parentId."));
+        return NapiGetUndefined(env);
     }
     napi_value ctx = GetType(env, argv[INDEX_TWO]) == napi_object ? argv[INDEX_TWO] : nullptr;
     void* contextPtr = nullptr;
@@ -2105,19 +2113,23 @@ napi_value JsWindowManager::OnCreateSubWindowAndBindParent(napi_env env, napi_ca
     GetNativeContext(env, ctx, contextPtr, errCode);
     if (errCode != WMError::WM_OK || contextPtr == nullptr) {
         TLOGE(WmsLogTag::WMS_LIFE, "Failed to convert parameter to contextPtr");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][OnCreateSubWindowAndBindParent]msg: Failed to convert parameter to contextPtr."));
+        return NapiGetUndefined(env);
     }
     napi_value callback = argv[INDEX_THREE];
     if (callback == nullptr || !NapiIsCallable(env, callback)) {
         TLOGE(WmsLogTag::WMS_LIFE, "Failed to parse window event listener.");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][OnCreateSubWindowAndBindParent]msg: Failed to parse window event listener."));
+        return NapiGetUndefined(env);
     }
     napi_ref callbackRef;
     napi_create_reference(env, callback, 1, &callbackRef);
 
     napi_value result = nullptr;
     std::shared_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, nullptr, &result);
-    auto asyncTask = [this, windowName, targetWindowId, contextPtr, callbackRef, env,
+    auto asyncTask = [this, windowName, parentId, contextPtr, callbackRef, env,
         task = napiAsyncTask, where = __func__] {
         auto context = static_cast<std::weak_ptr<AbilityRuntime::Context>*>(contextPtr);
         if (context == nullptr) {
@@ -2137,7 +2149,7 @@ napi_value JsWindowManager::OnCreateSubWindowAndBindParent(napi_env env, napi_ca
         windowOption->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
         windowOption->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
         windowOption->SetOnlySupportSceneBoard(true);
-        windowOption->SetParentId(targetWindowId);
+        windowOption->SetParentId(parentId);
         windowOption->SetWindowTag(WindowTag::SUB_WINDOW);
         windowOption->SetIsCrossProcessWindow(true);
         WMError wmError = WMError::WM_OK;

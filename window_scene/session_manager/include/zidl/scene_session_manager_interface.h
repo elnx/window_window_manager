@@ -311,6 +311,10 @@ public:
     {
         return WMError::WM_OK;
     }
+    WMError GetCrossProcessWindowInfo(CrossProcessWindowInfo& crossProcessWindowInfo) override
+    {
+        return WMError::WM_OK;
+    }
     WMError GetUnreliableWindowInfo(int32_t windowId, std::vector<sptr<UnreliableWindowInfo>>& infos) override
     {
         return WMError::WM_OK;

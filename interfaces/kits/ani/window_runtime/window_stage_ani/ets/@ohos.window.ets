@@ -5527,7 +5527,7 @@ native function notifyScreenshotEventSync(nativeObj: long, eventType: Screenshot
 native function toggleShownStateForAllAppWindowsSync(nativeObj: long): void;
 native function setSpecificSystemWindowZIndexSync(nativeObj: long, windowType: WindowType, zIndex: int): void;
 native function createSubWindowAndBindParentSync(nativeObj: long, name: string,
-  parentId: int, ctx: BaseContext, parentWindowEventListener: object): Window;
+  parentId: int, ctx: BaseContext, parentWindowEventListener: WindowEventListener): Window;
 
 export function createSubWindowAndBindParent(name: string, parentId: int, ctx: BaseContext,
   parentWindowEventListener: WindowEventListener): Promise<Window> {
@@ -6155,6 +6155,11 @@ function runUiExtensionSecureLimitChangeCallback(cb: object, cbArg: boolean): vo
 function runWindowStatusDidChangeCallback(cb: object, windowStatus: int): void {
   const func = cb as (windowStatus: WindowStatusType) => void;
   func(windowStatus as WindowStatusType);
+}
+
+function runParentLifecycleEventCallback(cb: object, windowId: int, event: int): void {
+  const func = cb as (windowId: int, event: WindowEventType) => void;
+  func(windowId, event as WindowEventType);
 }
 }
 

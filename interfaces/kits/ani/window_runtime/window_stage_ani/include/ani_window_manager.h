@@ -67,7 +67,7 @@ public:
     static void SetWindowLayoutMode(ani_env* env, ani_long nativeObj, ani_enum_item mode);
     static void ToggleShownStateForAllAppWindows(ani_env* env, ani_long nativeObj);
     static ani_ref CreateSubWindowAndBindParent(ani_env* env, ani_long nativeObj,
-        ani_string name, ani_int parentId, ani_object context, ani_ref callback);
+        ani_string name, ani_int parentId, ani_object aniContext, ani_ref callback);
 private:
     ani_ref OnGetLastWindow(ani_env* env, ani_object context);
     ani_ref OnFindWindow(ani_env* env, ani_string windowName);

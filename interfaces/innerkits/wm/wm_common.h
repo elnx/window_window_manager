@@ -2331,7 +2331,7 @@ struct WindowInfoOption : public Parcelable {
 
 struct CrossProcessWindowInfo : public Parcelable {
     int32_t persistentId = INVALID_SESSION_ID;
-    DisplayId displayId = DISPLAY_ID_INVALID;
+    uint64_t displayId = 0;
     bool isPcAppInPad = false;
     bool isPcAppInpadCompatibleMode = false;
 
@@ -2362,6 +2362,16 @@ struct CrossProcessWindowInfo : public Parcelable {
         }
         return info;
     }
+};
+
+enum class ParentLifecycleEventType : uint32_t {
+    FOREGROUND = 1,
+    ACTIVE,
+    INACTIVE,
+    BACKGROUND,
+    RESUMED,
+    PAUSED,
+    DESTROYED,
 };
 
 /**
