@@ -288,13 +288,13 @@ HWTEST_F(OHWindowTest, OH_WindowManager_DensityListener, TestSize.Level0)
     int32_t windowId = scene_->GetMainWindow()->GetWindowId();
 
     uint32_t listenerIndex = 0;
-    auto ret = OH_WindowManager_RegisterDensityChangeListener(windowId, nullptr, &listenerIndex);
+    auto ret = OhWindowManagerRegisterDensityChangeListener(windowId, nullptr, &listenerIndex);
     EXPECT_EQ(static_cast<int32_t>(WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM), ret);
 
-    ret = OH_WindowManager_RegisterDensityChangeListener(windowId, DensityChangedCallback, nullptr);
+    ret = OhWindowManagerRegisterDensityChangeListener(windowId, DensityChangedCallback, nullptr);
     EXPECT_EQ(static_cast<int32_t>(WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM), ret);
 
-    ret = OH_WindowManager_UnregisterDensityChangeListener(listenerIndex);
+    ret = OhWindowManagerUnregisterDensityChangeListener(listenerIndex);
     EXPECT_EQ(static_cast<int32_t>(WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM), ret);
 }
 
