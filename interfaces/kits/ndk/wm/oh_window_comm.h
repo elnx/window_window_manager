@@ -207,6 +207,18 @@ typedef struct {
 } WindowManager_WindowProperties;
 
 /**
+ * @brief Density info of the specified window.
+ *
+ * @since 22
+ */
+typedef struct {
+    /** Current system density associated with this window. */
+    float systemDensity;
+    /** Current effective window density. */
+    float windowDensity;
+} WindowManager_DensityInfo;
+
+/**
  * @brief Defines the avoid area data structure.
  *
  * @since 15
