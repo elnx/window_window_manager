@@ -1116,7 +1116,7 @@ napi_value JsWindowManager::OnGetTopWindow(napi_env env, napi_callback_info info
     if (argc > 2) { // 2: maximum params num
         WLOGFE("Argc is invalid: %{public}zu", argc);
     } else {
-        if (argc > 0 && GetType(env, argv[0]) == napi_object) { // (context, callback?)
+        if (argc > 0) { // (context, callback?)
             nativeContext = argv[0];
             nativeCallback = (argc == 1) ? nullptr :
                 (GetType(env, argv[1]) == napi_function ? argv[1] : nullptr);
