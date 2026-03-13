@@ -564,7 +564,7 @@ void ScreenSceneConfig::SetRogResolution(const RogResolution rogResolution)
 RogResolution ScreenSceneConfig::GetRogResolution(uint32_t width, uint32_t height)
 {
     bool isBoot = (GetUptimeSeconds() <= bootTimeThreshold_);
-    if (rogResolution_.isNewBoot) {
+    if (rogResolution_.notInit) {
         if (isBoot) {
             bool apsUserset = (system::GetIntParameter<int32_t>("persist.aps.rog.userset", 0) > 0);
             bool apsSupport = (system::GetIntParameter<int32_t>("persist.aps.rog.support", 0) > 0);
@@ -591,7 +591,7 @@ RogResolution ScreenSceneConfig::GetRogResolution(uint32_t width, uint32_t heigh
             TLOGNFI(WmsLogTag::DMS, "rogResolution Recover");
         }
     }
-    TLOGNFI(WmsLogTag::DMS, "rogResolution - [%{public}u, %{public}u, %{public}u, %{public}f, %{public}u]",
+    TLOGNFI(WmsLogTag::DMS, "rogResolution - [%{public}u, %{public}u, %{public}u, %{public}f, %{public}d]",
             rogResolution_.width, rogResolution_.height, rogResolution_.isSupportRog,
             rogResolution_.dpi, rogResolution_.rogMode);
     return rogResolution_;
