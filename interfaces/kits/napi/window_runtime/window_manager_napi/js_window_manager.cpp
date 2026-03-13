@@ -1116,13 +1116,12 @@ napi_value JsWindowManager::OnGetTopWindow(napi_env env, napi_callback_info info
     if (argc > 2) { // 2: maximum params num
         WLOGFE("Argc is invalid: %{public}zu", argc);
     } else {
-        if (argc > 0) { // (context, callback?)
+        if (argc == 2) { // (context, callback)
             nativeContext = argv[0];
-            nativeCallback = (argc == 1) ? nullptr :
-                (GetType(env, argv[1]) == napi_function ? argv[1] : nullptr);
-        } else { // (callback?)
-            nativeCallback = (argc == 0) ? nullptr :
-                (GetType(env, argv[0]) == napi_function ? argv[0] : nullptr);
+            nativeCallback = (GetType(env, argv[1]) == napi_function) ? argv[1] : nullptr;
+        } else if (argc == 1) { // (callback?)
+            nativeContext = (GetType(env, argv[0]) == napi_function) ? nullptr : argv[0];
+            nativeCallback = (GetType(env, argv[0]) == napi_function) ? argv[0] : nullptr;
         }
     }
     return GetTopWindowTask(nativeContext, env, nativeCallback, false);
