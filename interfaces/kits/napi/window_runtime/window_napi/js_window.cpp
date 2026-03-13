@@ -998,6 +998,22 @@ napi_value JsWindow::GetWindowLimitsVP(napi_env env, napi_callback_info info)
 }
 
 /** @note @window.layout */
+napi_value JsWindow::AttachLayoutToParentWindow(napi_env env, napi_callback_info info)
+{
+    TLOGD(WmsLogTag::WMS_LAYOUT, "[NAPI]");
+    JsWindow* me = CheckParamsAndGetThis<JsWindow>(env, info);
+    return (me != nullptr) ? me->OnAttachLayoutToParentWindow(env, info) : nullptr;
+}
+
+/** @note @window.layout */
+napi_value JsWindow::DetachLayoutToParentWindow(napi_env env, napi_callback_info info)
+{
+    TLOGD(WmsLogTag::WMS_LAYOUT, "[NAPI]");
+    JsWindow* me = CheckParamsAndGetThis<JsWindow>(env, info);
+    return (me != nullptr) ? me->OnDetachLayoutToParentWindow(env, info) : nullptr;
+}
+
+/** @note @window.layout */
 napi_value JsWindow::SetWindowLimits(napi_env env, napi_callback_info info)
 {
     TLOGD(WmsLogTag::DEFAULT, "[NAPI]");
@@ -7566,6 +7582,62 @@ bool JsWindow::ParseWindowLimits(napi_env env, napi_value jsObject, WindowLimits
     windowLimits.pixelUnit_ = pixelUnit;
     return true;
 }
+
+bool JsWindow::ParseWindowAnchorInfo(napi_env env, napi_value jsObject, WindowAnchorInfo& windowAnchorInfo)
+{
+    uint32_t data = 0;
+    uint32_t defaultValue = 0;
+    WindowAnchor windowAnchor = WindowAnchor::TOP_START;
+    if (GetType(env, jsObject) != napi_object) {
+        return false;
+    }
+    if (!ParseJsValueOrGetDefault(jsObject, env, "anchorType", windowAnchor, WindowAnchor::TOP_START)) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to convert object to pixelUnit");
+        return false;
+    }
+    windowAnchorInfo.windowAnchor_ = windowAnchor;
+    auto parseField = [&](const char* fieldName, auto& field, auto& defValue) -> bool {
+        if (!ParseJsValueOrGetDefault(jsObject, env, fieldName, data, defValue)) {
+            TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to convert object to %{public}s", fieldName);
+            return false;
+        }
+        field = data;
+        return true;
+    };
+
+    if (!parseField("offsetX", windowAnchorInfo.offsetX_, defaultValue)) {
+        return false;
+    }
+    if (!parseField("offsetY", windowAnchorInfo.offsetY_, defaultValue)) {
+        return false;
+    }
+    return true;
+}
+
+bool JsWindow::ParseWindowAttachOptions(napi_env env, napi_value jsObject,
+    WindowAnchorInfo::AttachOptions& subWindowAttachOptions)
+{
+    std::string data = "";
+    std::string defaultValue = "";
+    WindowAnchor windowAnchor = WindowAnchor::TOP_START;
+    if (GetType(env, jsObject) != napi_object) {
+        return false;
+    }
+    auto parseField = [&](const char* fieldName, auto& field, auto& defValue) -> bool {
+        if (!ParseJsValueOrGetDefault(jsObject, env, fieldName, data, defValue)) {
+            TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to convert object to %{public}s", fieldName);
+            return false;
+        }
+        field = data;
+        return true;
+    };
+
+    if (!parseField("currentLayoutMode", subWindowAttachOptions.currentLayoutMode_, defaultValue)) {
+        return false;
+    }
+    return true;
+}
+
 
 static NapiAsyncTask::ExecuteCallback GetEnableDragExecuteCallback(bool enableDrag,
     const wptr<Window>& weakToken, const std::shared_ptr<WmErrorCode>& errCodePtr)
