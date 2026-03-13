@@ -1202,13 +1202,13 @@ napi_value JsWindowManager::OnGetTopWindow(napi_env env, napi_callback_info info
     size_t argc = 4;
     napi_value argv[4] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
-    if (argc > 2) { // 2: maximum params num
+    if (argc > ARGC_TWO) { // 2: maximum params num
         WLOGFE("Argc is invalid: %{public}zu", argc);
     } else {
-        if (argc == 2) { // (context, callback)
+        if (argc == ARGC_TWO) { // (context, callback)
             nativeContext = argv[0];
             nativeCallback = (GetType(env, argv[1]) == napi_function) ? argv[1] : nullptr;
-        } else if (argc == 1) { // (callback?)
+        } else if (argc == ARGC_ONE) { // (context / callback)
             nativeContext = (GetType(env, argv[0]) == napi_function) ? nullptr : argv[0];
             nativeCallback = (GetType(env, argv[0]) == napi_function) ? argv[0] : nullptr;
         }
