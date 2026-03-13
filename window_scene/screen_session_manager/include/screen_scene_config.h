@@ -40,8 +40,8 @@ struct DisplayConfig {
 
 struct RogResolution {
     bool isSupportRog = false;
-    bool isNewBoot = true;
-    int rogMode = 0;
+    bool notInit = true;
+    int32_t rogMode = 0;
     float dpi = 0;
     uint32_t width = 0;
     uint32_t height = 0;

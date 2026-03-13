@@ -4312,7 +4312,7 @@ void ScreenSessionManager::SetRogParameter(uint32_t width, uint32_t height, floa
     system::SetParameter("persist.window.screen.isSupportRog", std::to_string(isSupportRog));
 }
 
-void ScreenSessionManager::ValidateRogProperty(RRect screenPhyBounds, ScreenProperty& property)
+void ScreenSessionManager::ValidateRogProperty(const RRect& screenPhyBounds, ScreenProperty& property)
 {
     bool isBoot = (ScreenSceneConfig::GetUptimeSeconds() <= ScreenSceneConfig::bootTimeThreshold_);
     RogResolution rogSize =
@@ -4708,7 +4708,9 @@ sptr<ScreenSession> ScreenSessionManager::GetOrCreateScreenSession(ScreenId scre
     if (rogSize.isSupportRog) {
         if (rsInterface_.SetRogScreenResolution(screenId, rogSize.width, rogSize.height) != 0) {
             TLOGNFE(WmsLogTag::DMS, "Failed to SetRogScreenResolution, retry setRog");
-            rsInterface_.SetRogScreenResolution(screenId, rogSize.width, rogSize.height);
+            if (rsInterface_.SetRogScreenResolution(screenId, rogSize.width, rogSize.height) != 0) {
+                TLOGNFE(WmsLogTag::DMS, "retry setRog failed");
+            }
         }
         float rogScaleRatio = rogDpi_ / densityDpi_;
         TLOGNFI(WmsLogTag::DMS, "rogDpi_: %{public}f, densityDpi_: %{public}f, rogScaleRatio: %{public}f", rogDpi_, densityDpi_, rogScaleRatio);
