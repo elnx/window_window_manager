@@ -1209,8 +1209,9 @@ napi_value JsWindowManager::OnGetTopWindow(napi_env env, napi_callback_info info
             nativeContext = argv[0];
             nativeCallback = (GetType(env, argv[1]) == napi_function) ? argv[1] : nullptr;
         } else if (argc == ARGC_ONE) { // (context / callback)
-            nativeContext = (GetType(env, argv[0]) == napi_function) ? nullptr : argv[0];
-            nativeCallback = (GetType(env, argv[0]) == napi_function) ? argv[0] : nullptr;
+            bool isFirstArgFunction = GetType(env, argv[0]) == napi_function;
+            nativeContext = isFirstArgFunction ? nullptr : argv[0];
+            nativeCallback = isFirstArgFunction ? argv[0] : nullptr;
         }
     }
     return GetTopWindowTask(nativeContext, env, nativeCallback, false);
