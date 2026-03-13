@@ -986,7 +986,7 @@ public:
     /**
      * @brief Obtain cross-process window information
      *
-     * @param crossProcessWindowInfo Cross-process window information 
+     * @param crossProcessWindowInfo Cross-process window information
      * @return WM_OK means get success, others means get failed.
      */
     WMError GetCrossProcessWindowInfo(CrossProcessWindowInfo& crossProcessWindowInfo)

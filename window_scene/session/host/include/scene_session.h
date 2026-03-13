@@ -717,7 +717,7 @@ public:
     void NotifyPendingSessionActivation(SessionInfo& info);
     bool isRemoving_ = false;
     void NotifyParentLifecycleEvent(ParentLifecycleEvent event);
- 	void NotifyCrossProcessChildrenLifecycle(ParentLifecycleEvent event) override;
+    void NotifyCrossProcessChildrenLifecycle(ParentLifecycleEvent event) override;
 
     void SendPointerEventToUI(std::shared_ptr<MMI::PointerEvent> pointerEvent);
     bool SendKeyEventToUI(std::shared_ptr<MMI::KeyEvent> keyEvent, bool isPreImeEvent = false);

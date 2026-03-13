@@ -397,7 +397,7 @@ public:
     bool IsAppBufferReady() const;
 
     void SetIsCrossProcessWindow(bool isCrossProcess);
- 	bool GetIsCrossProcessWindow() const;
+    bool GetIsCrossProcessWindow() const;
 
 private:
     void setTouchHotAreasInner(const std::vector<Rect>& rects, std::vector<Rect>& touchHotAreas);

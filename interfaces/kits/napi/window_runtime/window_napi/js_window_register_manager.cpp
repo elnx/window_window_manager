@@ -989,8 +989,8 @@ WmErrorCode JsWindowRegisterManager::ProcessFreeWindowModeChangeRegister(const s
     return ret;
 }
 
- WmErrorCode JsWindowRegisterManager::ProcessParentLifecycleEventRegister(sptr<JsWindowListener> listener,
- 	     sptr<Window> window, bool isRegister, napi_env env, napi_value parameter)
+WmErrorCode JsWindowRegisterManager::ProcessParentLifecycleEventRegister(sptr<JsWindowListener> listener,
+    sptr<Window> window, bool isRegister, napi_env env, napi_value parameter)
 {
     if (window == nullptr || listener == nullptr) {
         return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;

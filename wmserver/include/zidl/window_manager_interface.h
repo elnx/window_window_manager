@@ -272,9 +272,9 @@ public:
         return WSError::WS_OK;
     }
     virtual WMError GetCrossProcessWindowInfo(CrossProcessWindowInfo& crossProcessWindowInfo)
- 	{
- 	    return WSError::WS_OK;
- 	}
+    {
+        return WSError::WS_OK;
+    }
     virtual WMError RequestFocusStatus(int32_t persistentId, bool isFocused, bool byForeground = true,
         FocusChangeReason reason = FocusChangeReason::DEFAULT)
     {

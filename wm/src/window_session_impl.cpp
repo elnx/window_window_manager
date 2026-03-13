@@ -9327,7 +9327,8 @@ void WindowSessionImpl::NotifyFreeWindowModeChange(bool isInFreeWindowMode)
 }
 
 template<typename T>
-EnableIfSame<T, IParentLifecycleEventListener, std::vector<sptr<IParentLifecycleEventListener>>> WindowSessionImpl::GetListeners()
+EnableIfSame<T, IParentLifecycleEventListener,
+    std::vector<sptr<IParentLifecycleEventListener>>> WindowSessionImpl::GetListeners()
 {
     std::vector<sptr<IParentLifecycleEventListener>> parentLifecycleEventListeners;
     for (const auto& listener : parentLifecycleEventListeners_[GetPersistentId()]) {
