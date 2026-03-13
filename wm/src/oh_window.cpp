@@ -475,7 +475,6 @@ WindowManager_ErrorCode RegisterDensityChangeListenerInner(int32_t windowId,
     }
     return SaveDensityChangeListener(windowId, callback, window, densityListener, listenerIndex);
 }
-
 void TransformedToWindowManagerRect(const Rect& rect, WindowManager_Rect& wmRect)
 {
     wmRect.posX = rect.posX_;
