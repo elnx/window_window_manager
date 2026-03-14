@@ -2853,6 +2853,158 @@ HWTEST_F(WindowSessionImplTest, GetAttachStateSyncResult, TestSize.Level1)
     window->GetAttachStateSyncResult(true, false);
     EXPECT_TRUE(g_errLog.find("get attach state sync result") != std::string::npos);
 }
+
+/**
+ * @tc.name: ParentWindowSizeChangeListenerTest
+ * @tc.desc: Test Register/Unregister ParentWindowSizeChangeListener with valid listener
+ * @tc.type: FUNC
+ */
+class MockParentWindowSizeChangeListener : public IParentWindowSizeChangeListener {
+public:
+    bool onCalled_ = false;
+    Rect receivedRect_;
+    
+    void OnParentWindowSizeChange(Rect rect) override {
+        onCalled_ = true;
+        receivedRect_ = rect;
+    }
+};
+
+HWTEST_F(WindowSessionImplTest, ParentWindowSizeChangeListenerTest, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "WindowSessionImplTest: ParentWindowSizeChangeListenerTest start";
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("ParentWindowSizeChangeListenerTest");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = new (std::nothrow) SessionMocker(sessionInfo);
+    ASSERT_NE(nullptr, session);
+    ASSERT_EQ(WMError::WM_OK, window->Create(nullptr, session));
+    window->hostSession_ = session;
+    ASSERT_NE(window->property_, nullptr);
+    window->property_->SetPersistentId(1001);
+
+    // Test 1: Register valid listener
+    auto listener1 = new MockParentWindowSizeChangeListener();
+    WMError res = window->RegisterParentWindowSizeChangeListener(listener1);
+    ASSERT_EQ(res, WMError::WM_OK);
+
+    // Test 2: Register same listener again (should return OK, not error)
+    res = window->RegisterParentWindowSizeChangeListener(listener1);
+    ASSERT_EQ(res, WMError::WM_OK);
+
+    // Test 3: Register another listener
+    auto listener2 = new MockParentWindowSizeChangeListener();
+    res = window->RegisterParentWindowSizeChangeListener(listener2);
+    ASSERT_EQ(res, WMError::WM_OK);
+
+    // Test 4: Notify listeners
+    Rect testRect(100, 200, 800, 600);
+    window->NotifyParentWindowSizeChange(testRect);
+    
+    // Verify callbacks were triggered
+    EXPECT_TRUE(listener1->onCalled_);
+    EXPECT_EQ(listener1->receivedRect_.posX_, testRect.posX_);
+    EXPECT_EQ(listener1->receivedRect_.posY_, testRect.posY_);
+    EXPECT_EQ(listener1->receivedRect_.width_, testRect.width_);
+    EXPECT_EQ(listener1->receivedRect_.height_, testRect.height_);
+    
+    EXPECT_TRUE(listener2->onCalled_);
+    EXPECT_EQ(listener2->receivedRect_.posX_, testRect.posX_);
+
+    // Test 5: Unregister listener
+    res = window->UnregisterParentWindowSizeChangeListener(listener1);
+    ASSERT_EQ(res, WMError::WM_OK);
+
+    // Test 6: Unregister same listener again (should handle gracefully)
+    res = window->UnregisterParentWindowSizeChangeListener(listener1);
+    // May return error or OK depending on implementation
+
+    // Test 7: Unregister never-registered listener
+    auto listener3 = new MockParentWindowSizeChangeListener();
+    res = window->UnregisterParentWindowSizeChangeListener(listener3);
+    // Should handle gracefully
+
+    // Test 8: Notify after unregister
+    listener2->onCalled_ = false;
+    Rect testRect2(300, 400, 1024, 768);
+    window->NotifyParentWindowSizeChange(testRect2);
+    
+    // listener1 was unregistered, so its callback should not be called again
+    // listener2 should still receive the callback
+    EXPECT_TRUE(listener2->onCalled_);
+
+    ASSERT_EQ(WMError::WM_OK, window->Destroy());
+    GTEST_LOG_(INFO) << "WindowSessionImplTest: ParentWindowSizeChangeListenerTest end";
+}
+
+/**
+ * @tc.name: ParentWindowStatusChangeListenerTest
+ * @tc.desc: Test Register/Unregister ParentWindowStatusChangeListener with valid listener
+ * @tc.type: FUNC
+ */
+class MockParentWindowStatusChangeListener : public IParentWindowStatusChangeListener {
+public:
+    bool onCalled_ = false;
+    WindowStatus receivedStatus_;
+    
+    void OnParentWindowStatusChange(WindowStatus status) override {
+        onCalled_ = true;
+        receivedStatus_ = status;
+    }
+};
+
+HWTEST_F(WindowSessionImplTest, ParentWindowStatusChangeListenerTest, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "WindowSessionImplTest: ParentWindowStatusChangeListenerTest start";
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("ParentWindowStatusChangeListenerTest");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = new (std::nothrow) SessionMocker(sessionInfo);
+    ASSERT_NE(nullptr, session);
+    ASSERT_EQ(WMError::WM_OK, window->Create(nullptr, session));
+    window->hostSession_ = session;
+    ASSERT_NE(window->property_, nullptr);
+    window->property_->SetPersistentId(1002);
+
+    // Test 1: Register valid listener
+    auto listener1 = new MockParentWindowStatusChangeListener();
+    WMError res = window->RegisterParentWindowStatusChangeListener(listener1);
+    ASSERT_EQ(res, WMError::WM_OK);
+
+    // Test 2: Register same listener again
+    res = window->RegisterParentWindowStatusChangeListener(listener1);
+    ASSERT_EQ(res, WMError::WM_OK);
+
+    // Test 3: Register another listener
+    auto listener2 = new MockParentWindowStatusChangeListener();
+    res = window->RegisterParentWindowStatusChangeListener(listener2);
+    ASSERT_EQ(res, WMError::WM_OK);
+
+    // Test 4: Notify listeners
+    WindowStatus testStatus = WindowStatus::WINDOW_STATUS_FULLSCREEN;
+    window->NotifyParentWindowStatusChange(testStatus);
+    
+    // Verify callbacks were triggered
+    EXPECT_TRUE(listener1->onCalled_);
+    EXPECT_EQ(listener1->receivedStatus_, testStatus);
+    
+    EXPECT_TRUE(listener2->onCalled_);
+    EXPECT_EQ(listener2->receivedStatus_, testStatus);
+
+    // Test 5: Unregister listener
+    res = window->UnregisterParentWindowStatusChangeListener(listener1);
+    ASSERT_EQ(res, WMError::WM_OK);
+
+    // Test 6: Unregister never-registered listener
+    auto listener3 = new MockParentWindowStatusChangeListener();
+    res = window->UnregisterParentWindowStatusChangeListener(listener3);
+    // Should handle gracefully
+
+    ASSERT_EQ(WMError::WM_OK, window->Destroy());
+    GTEST_LOG_(INFO) << "WindowSessionImplTest: ParentWindowStatusChangeListenerTest end";
+}
 }
 } // namespace
 } // namespace Rosen
