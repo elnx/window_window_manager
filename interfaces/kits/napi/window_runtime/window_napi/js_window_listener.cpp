@@ -1165,11 +1165,11 @@ void JsWindowListener::OnFreeWindowModeChange(bool isInFreeWindowMode)
 
 void JsWindowListener::OnParentForeground(int32_t windowId)
 {
-    TLOGI(WmsLogTag::WMS_LIFE, "Called");
-    auto jsCallback = [self = weakRef_, windowId, env = env_] {
+    TLOGI(WmsLogTag::WMS_LIFE, "Called, window id: %{public}d", windowId);
+    auto jsCallback = [self = weakRef_, windowId, env = env_, where = __func__] {
         auto thisListener = self.promote();
         if (thisListener == nullptr || env == nullptr) {
-            TLOGNE(WmsLogTag::WMS_LIFE, "this listener or env is nullptr");
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s: this listener or env is nullptr", where);
             return;
         }
         HandleScope handleScope(env);
@@ -1186,11 +1186,11 @@ void JsWindowListener::OnParentForeground(int32_t windowId)
 
 void JsWindowListener::OnParentActive(int32_t windowId)
 {
-    TLOGI(WmsLogTag::WMS_LIFE, "Called");
-    auto jsCallback = [self = weakRef_, windowId, env = env_] {
+    TLOGI(WmsLogTag::WMS_LIFE, "Called, window id: %{public}d", windowId);
+    auto jsCallback = [self = weakRef_, windowId, env = env_, where = __func__] {
         auto thisListener = self.promote();
         if (thisListener == nullptr || env == nullptr) {
-            TLOGNE(WmsLogTag::WMS_LIFE, "this listener or env is nullptr");
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s: this listener or env is nullptr", where);
             return;
         }
         HandleScope handleScope(env);
@@ -1207,11 +1207,11 @@ void JsWindowListener::OnParentActive(int32_t windowId)
 
 void JsWindowListener::OnParentInactive(int32_t windowId)
 {
-    TLOGI(WmsLogTag::WMS_LIFE, "Called");
-    auto jsCallback = [self = weakRef_, windowId, env = env_] {
+    TLOGI(WmsLogTag::WMS_LIFE, "Called, window id: %{public}d", windowId);
+    auto jsCallback = [self = weakRef_, windowId, env = env_, where = __func__] {
         auto thisListener = self.promote();
         if (thisListener == nullptr || env == nullptr) {
-            TLOGNE(WmsLogTag::WMS_LIFE, "this listener or env is nullptr");
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s: this listener or env is nullptr", where);
             return;
         }
         HandleScope handleScope(env);
@@ -1228,11 +1228,11 @@ void JsWindowListener::OnParentInactive(int32_t windowId)
 
 void JsWindowListener::OnParentBackground(int32_t windowId)
 {
-    TLOGI(WmsLogTag::WMS_LIFE, "Called");
-    auto jsCallback = [self = weakRef_, windowId, env = env_, funcName = __func__] {
+    TLOGI(WmsLogTag::WMS_LIFE, "Called, window id: %{public}d", windowId);
+    auto jsCallback = [self = weakRef_, windowId, env = env_, where = __func__] {
         auto thisListener = self.promote();
         if (thisListener == nullptr || env == nullptr) {
-            TLOGNE(WmsLogTag::WMS_LIFE, "this listener or env is nullptr");
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s: this listener or env is nullptr", where);
             return;
         }
         HandleScope handleScope(env);
@@ -1249,11 +1249,11 @@ void JsWindowListener::OnParentBackground(int32_t windowId)
 
 void JsWindowListener::OnParentDestroyed(int32_t windowId)
 {
-    TLOGI(WmsLogTag::WMS_LIFE, "Called");
-    auto jsCallback = [self = weakRef_, windowId, env = env_] {
+    TLOGI(WmsLogTag::WMS_LIFE, "Called, window id: %{public}d", windowId);
+    auto jsCallback = [self = weakRef_, windowId, env = env_, where = __func__] {
         auto thisListener = self.promote();
         if (thisListener == nullptr || env == nullptr) {
-            TLOGNE(WmsLogTag::WMS_LIFE, "this listener or env is nullptr");
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s: this listener or env is nullptr", where);
             return;
         }
         HandleScope handleScope(env);

@@ -6399,7 +6399,7 @@ void SceneSession::NotifyParentLifecycleEvent(ParentLifeCycleEvent event)
 
 void SceneSession::NotifyCrossProcessChildrenLifecycle(ParentLifeCycleEvent event)
 {
-    TLOGI(WmsLogTag::WMS_LIFE, "NotifyCrossProcessChildrenLifecycle, parentId: %{public}d, event: %{public}u",
+    TLOGI(WmsLogTag::WMS_LIFE, "parentId: %{public}d, event: %{public}u",
         GetPersistentId(), static_cast<uint32_t>(event));
     int32_t parentPid = GetCallingPid();
     const auto& subSessions = GetSubSession();
