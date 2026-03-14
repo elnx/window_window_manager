@@ -1469,7 +1469,7 @@ int SessionStageStub::HandleNotifyParentLifecycleEvent(MessageParcel& data, Mess
         TLOGE(WmsLogTag::WMS_LIFE, "Read evet failed");
         return ERR_INVALID_DATA;
     }
-    WSError ret = NotifyParentLifecycleEvent(static_cast<ParentLifecycleEvent>(event));
+    WSError ret = NotifyParentLifecycleEvent(static_cast<ParentLifeCycleEvent>(event));
     if (ret != WSError::WS_OK) {
         TLOGE(WmsLogTag::WMS_LIFE, "NotifyParentLifecycleEvent failed, ret: %{public}d", ret);
         return static_cast<int32_t>(ret);

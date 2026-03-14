@@ -4194,7 +4194,7 @@ void SceneSessionManager::DestroySubSession(const sptr<SceneSession>& sceneSessi
             TLOGI(WmsLogTag::WMS_SUB, "id: %{public}d", persistentId);
             DestroyAndDisconnectSpecificSessionInner(persistentId);
         } else {
-            subSession->NotifyParentLifecycleEvent(ParentLifecycleEvent::DESTROYED);
+            subSession->NotifyParentLifecycleEvent(ParentLifeCycleEvent::DESTROYED);
         }
     }
 }

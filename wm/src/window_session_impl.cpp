@@ -9357,26 +9357,26 @@ WMError WindowSessionImpl::UnregisterParentLifecycleEventListener(const sptr<IPa
     return UnregisterListener(parentLifecycleEventListeners_[GetPersistentId()], listener);
 }
 
-WSError WindowSessionImpl::NotifyParentLifecycleEvent(ParentLifecycleEvent eventType)
+WSError WindowSessionImpl::NotifyParentLifecycleEvent(ParentLifeCycleEvent eventType)
 {
     std::lock_guard<std::mutex> lockListener(parentLifecycleEventListenerMutex_);
     auto parentLifecycleEventListeners = GetListeners<IParentLifecycleEventListener>();
     for (auto& listener : parentLifecycleEventListeners) {
         if (listener != nullptr) {
             switch (eventType) {
-                case ParentLifecycleEvent::FOREGROUND:
+                case ParentLifeCycleEvent::FOREGROUND:
                     listener->OnParentForeground(property_->GetParentPersistentId());
                     break;
-                case ParentLifecycleEvent::ACTIVE:
+                case ParentLifeCycleEvent::ACTIVE:
                     listener->OnParentActive(property_->GetParentPersistentId());
                     break;
-                case ParentLifecycleEvent::INACTIVE:
+                case ParentLifeCycleEvent::INACTIVE:
                     listener->OnParentInactive(property_->GetParentPersistentId());
                     break;
-                case ParentLifecycleEvent::BACKGROUND:
+                case ParentLifeCycleEvent::BACKGROUND:
                     listener->OnParentBackground(property_->GetParentPersistentId());
                     break;
-                case ParentLifecycleEvent::DESTROYED:
+                case ParentLifeCycleEvent::DESTROYED:
                     listener->OnParentDestroyed(property_->GetParentPersistentId());
                     break;
                 default:

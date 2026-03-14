@@ -989,8 +989,8 @@ WmErrorCode JsWindowRegisterManager::ProcessFreeWindowModeChangeRegister(const s
     return ret;
 }
 
-WmErrorCode JsWindowRegisterManager::ProcessParentLifecycleEventRegister(sptr<JsWindowListener> listener,
-    sptr<Window> window, bool isRegister, napi_env env, napi_value parameter)
+WmErrorCode JsWindowRegisterManager::ProcessParentLifecycleEventRegister(const sptr<JsWindowListener>& listener,
+    const sptr<Window>& window, bool isRegister, napi_env env, napi_value parameter)
 {
     if (window == nullptr || listener == nullptr) {
         return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
@@ -998,9 +998,9 @@ WmErrorCode JsWindowRegisterManager::ProcessParentLifecycleEventRegister(sptr<Js
     sptr<IParentLifecycleEventListener> thisListener(listener);
     WmErrorCode ret = WmErrorCode::WM_OK;
     if (isRegister) {
-        ret = MappingWmErrorCodeSafely(window->RegisterParentLifecycleListener(thisListener));
+        ret = MappingWmErrorCodeSafely(window->RegisterParentLifecycleEventListener(thisListener));
     } else {
-        ret = MappingWmErrorCodeSafely(window->UnregisterParentLifecycleListener(thisListener));
+        ret = MappingWmErrorCodeSafely(window->UnregisterParentLifecycleEventListener(thisListener));
     }
     return ret;
 }

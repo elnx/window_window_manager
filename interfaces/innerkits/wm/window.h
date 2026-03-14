@@ -2128,13 +2128,13 @@ public:
      */
     virtual WMError UnregisterLifeCycleListener(const sptr<IWindowLifeCycle>& listener) { return WMError::WM_OK; }
 
-        /**
+    /**
      * @brief Register parent window lifecycle listener.
      *
      * @param listener WindowLifeCycle listener.
      * @return WM_OK means register success, others means register failed.
      */
-    virtual WMError RegisterParentLifeCycleListener(const sptr<IParentLifeCycleEventListner>& listener)
+    virtual WMError RegisterParentLifecycleEventListener(const sptr<IParentLifeCycleEventListener>& listener)
     {
         return WMError::WM_OK;
     }
@@ -2145,7 +2145,7 @@ public:
      * @param listener WindowLifeCycle listener.
      * @return WM_OK means unregister success, others means unregister failed.
      */
-    virtual WMError UnregisterParentLifeCycleListener(const sptr<IParentLifeCycleEventListner>& listener)
+    virtual WMError UnregisterParentLifecycleEventListener(const sptr<IParentLifeCycleEventListener>& listener)
     {
         return WMError::WM_OK;
     }

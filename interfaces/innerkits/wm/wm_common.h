@@ -2391,7 +2391,7 @@ struct CrossProcessWindowInfo : public Parcelable {
     }
 };
 
-enum class ParentLifecycleEventType : uint32_t {
+enum class ParentLifeCycleEventType : uint32_t {
     FOREGROUND = 1,
     ACTIVE,
     INACTIVE,

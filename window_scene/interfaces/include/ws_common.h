@@ -1348,7 +1348,7 @@ enum class LifeCycleChangeReason {
     REASON_END,
 };
 
-enum class ParentLifecycleEvent : uint32_t {
+enum class ParentLifeCycleEvent : uint32_t {
     FOREGROUND = 1,
     ACTIVE,
     INACTIVE,

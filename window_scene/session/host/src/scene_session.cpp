@@ -521,7 +521,7 @@ WSError SceneSession::ForegroundTask(const sptr<WindowSessionProperty>& property
             TLOGNI(WmsLogTag::WMS_LIFE, "%{public}s foreground specific callback is null", where);
         }
         session->DisableUIFirstIfNeed();
-        session->NotifyCrossProcessChildrenLifecycle(ParentLifecycleEvent::FOREGROUND);
+        session->NotifyCrossProcessChildrenLifecycle(ParentLifeCycleEvent::FOREGROUND);
         session->SyncUISessionState();
         return WSError::WS_OK;
     }, __func__);
@@ -659,7 +659,7 @@ WSError SceneSession::BackgroundTask(const bool isSaveSnapshot, LifeCycleChangeR
             session->specificCallback_->onHandleSecureSessionShouldHide_(session);
             session->UpdateGestureBackEnabled();
         }
-        session->NotifyCrossProcessChildrenLifecycle(ParentLifecycleEvent::BACKGROUND);
+        session->NotifyCrossProcessChildrenLifecycle(ParentLifeCycleEvent::BACKGROUND);
         return WSError::WS_OK;
     }, __func__);
     return WSError::WS_OK;
@@ -6388,7 +6388,7 @@ void SceneSession::RegisterGetStartWindowConfigFunc(GetStartWindowTypeFunc&& fun
     getStartWindowConfigFunc_ = std::move(func);
 }
 
-void SceneSession::NotifyParentLifecycleEvent(ParentLifecycleEvent event)
+void SceneSession::NotifyParentLifecycleEvent(ParentLifeCycleEvent event)
 {
     if (!sessionStage_) {
         TLOGE(WmsLogTag::WMS_LIFE, "sessionStage is nullptr");
@@ -6397,9 +6397,9 @@ void SceneSession::NotifyParentLifecycleEvent(ParentLifecycleEvent event)
     sessionStage_->NotifyParentLifecycleEvent(event);
 }
 
-void SceneSession::NotifyCrossProcessChildrenLifecycle(ParentLifecycleEvent event)
+void SceneSession::NotifyCrossProcessChildrenLifecycle(ParentLifeCycleEvent event)
 {
-    TLOGD(WmsLogTag::WMS_LIFE, "NotifyCrossProcessChildrenLifecycle, parentId: %{public}d, event: %{public}u",
+    TLOGI(WmsLogTag::WMS_LIFE, "NotifyCrossProcessChildrenLifecycle, parentId: %{public}d, event: %{public}u",
         GetPersistentId(), static_cast<uint32_t>(event));
     int32_t parentPid = GetCallingPid();
     const auto& subSessions = GetSubSession();
@@ -6408,7 +6408,7 @@ void SceneSession::NotifyCrossProcessChildrenLifecycle(ParentLifecycleEvent even
             continue;
         }
         if (parentPid != subSession->GetCallingPid()) {
-            TLOGD(WmsLogTag::WMS_LIFE, "Cross-process subWindow found, subId: %{public}d, event: %{public}u",
+            TLOGI(WmsLogTag::WMS_LIFE, "Cross-process subWindow found, subId: %{public}d, event: %{public}u",
                 subSession->GetPersistentId(), static_cast<uint32_t>(event));
             subSession->NotifyParentLifecycleEvent(event);
         }

@@ -932,11 +932,12 @@ ani_ref AniWindowManager::CreateSubWindowAndBindParent(ani_env* env, ani_long na
     if (aniWindowManager != nullptr) {
         return aniWindowManager->OnCreateSubWindowAndBindParent(env, name, parentId, context, callback);
     } else {
-        TLOGE(WmsLogTag::DEFAULT, "[ANI] aniWindowManager is nullptr");
+        TLOGE(WmsLogTag::WMS_LIFE, "[ANI] aniWindowManager is nullptr");
+        return nullptr;
     }
 }
 
-ani_ref OnCreateSubWindowAndBindParent(ani_env* env, ani_string name, ani_int parentId,
+ani_ref AniWindowManager::OnCreateSubWindowAndBindParent(ani_env* env, ani_string name, ani_int parentId,
     ani_object aniContext, ani_ref callback)
 {
     TLOGI(WmsLogTag::WMS_LIFE, "[ANI]");

@@ -2887,19 +2887,19 @@ int SceneSessionManagerStub::HandleGetCrossProcessWindowInfo(MessageParcel& data
 {
     TLOGI(WmsLogTag::WMS_LIFE, "in");
     int32_t persistentId = 0;
-    if (!date.readInt32(persistentId)) {
+    if (!data.ReadInt32(persistentId)) {
         TLOGE(WmsLogTag::WMS_LIFE, "Read persistentId fail");
         return ERR_INVALID_DATA;
     }
-    CrossProcessWindowInfo crossProcessWindowInfo;
-    crossProcessWindowInfo.persistentId = persistentId;
-    WSError ret = GetCrossProcessWindowInfo(newCrossprocessInfo);
+    CrossProcessWindowInfo newCrossProcessWindowInfo;
+    newCrossProcessWindowInfo.persistentId = persistentId;
+    WMError ret = GetCrossProcessWindowInfo(newCrossProcessWindowInfo);
     if (ret != WMError::WM_OK) {
         return static_cast<int>(ret);
     }
-    reply.WriteUint64(crossProcessWindowInfo.displayId);
-    reply.WriteBool(crossProcessWindowInfo.isPcAppInPad);
-    reply.WriteBool(crossProcessWindowInfo.isPcAppInpadCompatibleMode);
+    reply.WriteUint64(newCrossProcessWindowInfo.displayId);
+    reply.WriteBool(newCrossProcessWindowInfo.isPcAppInPad);
+    reply.WriteBool(newCrossProcessWindowInfo.isPcAppInpadCompatibleMode);
     if (!reply.WriteInt32(static_cast<int32_t>(ret))) {
         TLOGE(WmsLogTag::WMS_LIFE, "Write errCode fail");
         return ERR_INVALID_DATA;

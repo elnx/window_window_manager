@@ -989,7 +989,7 @@ public:
      * @param crossProcessWindowInfo Cross-process window information
      * @return WM_OK means get success, others means get failed.
      */
-    WMError GetCrossProcessWindowInfo(CrossProcessWindowInfo& crossProcessWindowInfo)
+    WMError GetCrossProcessWindowInfo(CrossProcessWindowInfo& crossProcessWindowInfo);
 
     /**
      * @brief Get accessibility window info.

@@ -4613,7 +4613,7 @@ WMError SceneSessionManagerProxy::GetCrossProcessWindowInfo(CrossProcessWindowIn
         TLOGE(WmsLogTag::WMS_LIFE, "Remote is null");
         return WMError::WM_ERROR_IPC_FAILED;
     }
-    auto retErrorCode = emote->SendRequest(
+    auto retErrorCode = remote->SendRequest(
         static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GET_CROSS_PROCESS_WINDOW_INFO),
         data, reply, option);
     if (retErrorCode != ERR_NONE) {
@@ -4638,7 +4638,11 @@ WMError SceneSessionManagerProxy::GetCrossProcessWindowInfo(CrossProcessWindowIn
         return WMError::WM_ERROR_IPC_FAILED;
     }
     crossProcessWindowInfo.isPcAppInpadCompatibleMode = isPcAppInpadCompatibleMode;
-    int32_t ret = reply.ReadInt32();
-    return static_cast<WSError>(ret);
+    int32_t ret = 0;
+    if (!reply.ReadInt32(ret)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read reply failed.");
+        return WMError::WM_ERROR_IPC_FAILED;
+    }
+    return static_cast<WMError>(ret);
 }
 } // namespace OHOS::Rosen

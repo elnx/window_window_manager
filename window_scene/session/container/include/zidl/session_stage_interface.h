@@ -378,7 +378,7 @@ public:
     * @param eventType Indicates the lifecycle event (foreground/background/destroy).
     * @return Returns WSError::WS_OK if called success, otherwise failed.
     */
-    virtual WSError NotifyParentLifecycleEvent(ParentLifecycleEvent eventType)
+    virtual WSError NotifyParentLifecycleEvent(ParentLifeCycleEvent eventType)
     {
         return WSError::WS_OK;
     }

@@ -993,7 +993,7 @@ void AniWindowListener::OnParentForeground(int32_t windowId)
             return;
         }
         AniWindowUtils::CallAniFunctionVoid(env, "@ohos.window.window", "runParentLifecycleEventCallback", nullptr,
-            thisListener->aniCallback_, ani_int(windowId), static_cast<ani_int>(ParentLifecycleEventType::FOREGROUND));
+            thisListener->aniCallback_, ani_int(windowId), static_cast<ani_int>(ParentLifeCycleEventType::FOREGROUND));
     };
     if (!eventHandler_) {
         TLOGE(WmsLogTag::WMS_LIFE, "get main event handler failed!");
@@ -1018,7 +1018,7 @@ void AniWindowListener::OnParentActive(int32_t windowId)
             return;
         }
         AniWindowUtils::CallAniFunctionVoid(env, "@ohos.window.window", "runParentLifecycleEventCallback", nullptr,
-            thisListener->aniCallback_, ani_int(windowId), static_cast<ani_int>(ParentLifecycleEventType::ACTIVE));
+            thisListener->aniCallback_, ani_int(windowId), static_cast<ani_int>(ParentLifeCycleEventType::ACTIVE));
     };
     if (!eventHandler_) {
         TLOGE(WmsLogTag::WMS_LIFE, "get main event handler failed!");
@@ -1043,7 +1043,7 @@ void AniWindowListener::OnParentInactive(int32_t windowId)
             return;
         }
         AniWindowUtils::CallAniFunctionVoid(env, "@ohos.window.window", "runParentLifecycleEventCallback", nullptr,
-            thisListener->aniCallback_, ani_int(windowId), static_cast<ani_int>(ParentLifecycleEventType::INACTIVE));
+            thisListener->aniCallback_, ani_int(windowId), static_cast<ani_int>(ParentLifeCycleEventType::INACTIVE));
     };
     if (!eventHandler_) {
         TLOGE(WmsLogTag::WMS_LIFE, "get main event handler failed!");
@@ -1068,7 +1068,7 @@ void AniWindowListener::OnParentBackground(int32_t windowId)
             return;
         }
         AniWindowUtils::CallAniFunctionVoid(env, "@ohos.window.window", "runParentLifecycleEventCallback", nullptr,
-            thisListener->aniCallback_, ani_int(windowId), static_cast<ani_int>(ParentLifecycleEventType::BACKGROUND));
+            thisListener->aniCallback_, ani_int(windowId), static_cast<ani_int>(ParentLifeCycleEventType::BACKGROUND));
     };
     if (!eventHandler_) {
         TLOGE(WmsLogTag::WMS_LIFE, "get main event handler failed!");
@@ -1093,7 +1093,7 @@ void AniWindowListener::OnParentDestroyed(int32_t windowId)
             return;
         }
         AniWindowUtils::CallAniFunctionVoid(env, "@ohos.window.window", "runParentLifecycleEventCallback", nullptr,
-            thisListener->aniCallback_, ani_int(windowId), static_cast<ani_int>(ParentLifecycleEventType::DESTROYED));
+            thisListener->aniCallback_, ani_int(windowId), static_cast<ani_int>(ParentLifeCycleEventType::DESTROYED));
     };
     if (!eventHandler_) {
         TLOGE(WmsLogTag::WMS_LIFE, "get main event handler failed!");

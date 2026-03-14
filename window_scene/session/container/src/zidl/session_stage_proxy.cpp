@@ -2655,7 +2655,7 @@ WSError SessionStageProxy::UpdatePropertyWhenTriggerMode(const sptr<WindowSessio
     return WSError::WS_OK;
 }
 
-WSError SessionStageProxy::NotifyParentLifecycleEvent(LifeCycleEventType eventType)
+WSError SessionStageProxy::NotifyParentLifecycleEvent(ParentLifeCycleEvent eventType)
 {
     MessageParcel data;
     MessageParcel reply;

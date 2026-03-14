@@ -1013,7 +1013,7 @@ WmErrorCode AniWindowRegisterManager::ProcessFreeWindowModeChangeRegister(const 
 }
 
 WmErrorCode AniWindowRegisterManager::ProcessParentLifecycleEventRegister(const sptr<AniWindowListener>& listener,
-    const sptr<Window>& window, bool isRegister, ani_env* env);
+    const sptr<Window>& window, bool isRegister, ani_env* env)
 {
     if (window == nullptr || listener == nullptr) {
         return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
@@ -1021,9 +1021,9 @@ WmErrorCode AniWindowRegisterManager::ProcessParentLifecycleEventRegister(const 
     sptr<IParentLifecycleEventListener> thisListener(listener);
     WmErrorCode ret = WmErrorCode::WM_OK;
     if (isRegister) {
-        ret = WM_JS_TO_ERROR_CODE_MAP.at(window->RegisterParentLifecycleListener(thisListener));
+        ret = WM_JS_TO_ERROR_CODE_MAP.at(window->RegisterParentLifecycleEventListener(thisListener));
     } else {
-        ret = WM_JS_TO_ERROR_CODE_MAP.at(window->UnregisterParentLifecycleListener(thisListener));
+        ret = WM_JS_TO_ERROR_CODE_MAP.at(window->UnregisterParentLifecycleEventListener(thisListener));
     }
     return ret;
 }

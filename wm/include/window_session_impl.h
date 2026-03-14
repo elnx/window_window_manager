@@ -403,7 +403,7 @@ public:
     WSError UpdateTitleInTargetPos(bool isShow, int32_t height) override;
     WSError NotifyDialogStateChange(bool isForeground) override;
     bool IsMainHandlerAvailable() const override;
-    WSError NotifyParentLifecycleEvent(ParentLifecycleEvent eventType) override;
+    WSError NotifyParentLifecycleEvent(ParentLifeCycleEvent eventType) override;
 
     /*
      * PiP Window

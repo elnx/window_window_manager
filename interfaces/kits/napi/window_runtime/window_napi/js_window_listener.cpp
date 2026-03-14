@@ -1166,20 +1166,20 @@ void JsWindowListener::OnFreeWindowModeChange(bool isInFreeWindowMode)
 void JsWindowListener::OnParentForeground(int32_t windowId)
 {
     TLOGI(WmsLogTag::WMS_LIFE, "Called");
-    auto jsCallback = [self = weakRef_, windowId, env = env_, funcName = __func__] {
+    auto jsCallback = [self = weakRef_, windowId, env = env_] {
         auto thisListener = self.promote();
         if (thisListener == nullptr || env == nullptr) {
-            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s: this listener or env is nullptr", funcName);
+            TLOGNE(WmsLogTag::WMS_LIFE, "this listener or env is nullptr");
             return;
         }
         HandleScope handleScope(env);
         napi_value argv[] = {
             CreateJsValue(env, windowId),
-            CreateJsValue(env, static_cast<int32_t>(LifeCycleEventType::FOREGROUND))
+            CreateJsValue(env, static_cast<uint32_t>(LifeCycleEventType::FOREGROUND))
         };
         thisListener->CallJsMethod(PARENT_LIFECYCLE_EVENT_CB.c_str(), argv, ArraySize(argv));
     };
-    if (napi_send_event(env_, jsCallback, napi_eprio_immediate, "OnParentForeground") != napi_status::napi_ok) {
+    if (napi_send_event(env_, jsCallback, napi_eprio_high, "OnParentForeground") != napi_status::napi_ok) {
         TLOGE(WmsLogTag::WMS_LIFE, "Failed to send event");
     }
 }
@@ -1187,20 +1187,20 @@ void JsWindowListener::OnParentForeground(int32_t windowId)
 void JsWindowListener::OnParentActive(int32_t windowId)
 {
     TLOGI(WmsLogTag::WMS_LIFE, "Called");
-    auto jsCallback = [self = weakRef_, windowId, env = env_, funcName = __func__] {
+    auto jsCallback = [self = weakRef_, windowId, env = env_] {
         auto thisListener = self.promote();
         if (thisListener == nullptr || env == nullptr) {
-            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s: this listener or env is nullptr", funcName);
+            TLOGNE(WmsLogTag::WMS_LIFE, "this listener or env is nullptr");
             return;
         }
         HandleScope handleScope(env);
         napi_value argv[] = {
             CreateJsValue(env, windowId),
-            CreateJsValue(env, static_cast<int32_t>(LifeCycleEventType::ACTIVE))
+            CreateJsValue(env, static_cast<uint32_t>(LifeCycleEventType::ACTIVE))
         };
         thisListener->CallJsMethod(PARENT_LIFECYCLE_EVENT_CB.c_str(), argv, ArraySize(argv));
     };
-    if (napi_send_event(env_, jsCallback, napi_eprio_immediate, "OnParentActive") != napi_status::napi_ok) {
+    if (napi_send_event(env_, jsCallback, napi_eprio_high, "OnParentActive") != napi_status::napi_ok) {
         TLOGE(WmsLogTag::WMS_LIFE, "Failed to send event");
     }
 }
@@ -1208,20 +1208,20 @@ void JsWindowListener::OnParentActive(int32_t windowId)
 void JsWindowListener::OnParentInactive(int32_t windowId)
 {
     TLOGI(WmsLogTag::WMS_LIFE, "Called");
-    auto jsCallback = [self = weakRef_, windowId, env = env_, funcName = __func__] {
+    auto jsCallback = [self = weakRef_, windowId, env = env_] {
         auto thisListener = self.promote();
         if (thisListener == nullptr || env == nullptr) {
-            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s: this listener or env is nullptr", funcName);
+            TLOGNE(WmsLogTag::WMS_LIFE, "this listener or env is nullptr");
             return;
         }
         HandleScope handleScope(env);
         napi_value argv[] = {
             CreateJsValue(env, windowId),
-            CreateJsValue(env, static_cast<int32_t>(LifeCycleEventType::INACTIVE))
+            CreateJsValue(env, static_cast<uint32_t>(LifeCycleEventType::INACTIVE))
         };
         thisListener->CallJsMethod(PARENT_LIFECYCLE_EVENT_CB.c_str(), argv, ArraySize(argv));
     };
-    if (napi_send_event(env_, jsCallback, napi_eprio_immediate, "OnParentInactive") != napi_status::napi_ok) {
+    if (napi_send_event(env_, jsCallback, napi_eprio_high, "OnParentInactive") != napi_status::napi_ok) {
         TLOGE(WmsLogTag::WMS_LIFE, "Failed to send event");
     }
 }
@@ -1232,17 +1232,17 @@ void JsWindowListener::OnParentBackground(int32_t windowId)
     auto jsCallback = [self = weakRef_, windowId, env = env_, funcName = __func__] {
         auto thisListener = self.promote();
         if (thisListener == nullptr || env == nullptr) {
-            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s: this listener or env is nullptr", funcName);
+            TLOGNE(WmsLogTag::WMS_LIFE, "this listener or env is nullptr");
             return;
         }
         HandleScope handleScope(env);
         napi_value argv[] = {
             CreateJsValue(env, windowId),
-            CreateJsValue(env, static_cast<int32_t>(LifeCycleEventType::BACKGROUND))
+            CreateJsValue(env, static_cast<uint32_t>(LifeCycleEventType::BACKGROUND))
         };
         thisListener->CallJsMethod(PARENT_LIFECYCLE_EVENT_CB.c_str(), argv, ArraySize(argv));
     };
-    if (napi_send_event(env_, jsCallback, napi_eprio_immediate, "OnParentBackground") != napi_status::napi_ok) {
+    if (napi_send_event(env_, jsCallback, napi_eprio_high, "OnParentBackground") != napi_status::napi_ok) {
         TLOGE(WmsLogTag::WMS_LIFE, "Failed to send event");
     }
 }
@@ -1250,20 +1250,20 @@ void JsWindowListener::OnParentBackground(int32_t windowId)
 void JsWindowListener::OnParentDestroyed(int32_t windowId)
 {
     TLOGI(WmsLogTag::WMS_LIFE, "Called");
-    auto jsCallback = [self = weakRef_, windowId, env = env_, funcName = __func__] {
+    auto jsCallback = [self = weakRef_, windowId, env = env_] {
         auto thisListener = self.promote();
         if (thisListener == nullptr || env == nullptr) {
-            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s: this listener or env is nullptr", funcName);
+            TLOGNE(WmsLogTag::WMS_LIFE, "this listener or env is nullptr");
             return;
         }
         HandleScope handleScope(env);
         napi_value argv[] = {
             CreateJsValue(env, windowId),
-            CreateJsValue(env, static_cast<int32_t>(LifeCycleEventType::DESTROYED))
+            CreateJsValue(env, static_cast<uint32_t>(LifeCycleEventType::DESTROYED))
         };
         thisListener->CallJsMethod(PARENT_LIFECYCLE_EVENT_CB.c_str(), argv, ArraySize(argv));
     };
-    if (napi_send_event(env_, jsCallback, napi_eprio_immediate, "OnParentDestroyed") != napi_status::napi_ok) {
+    if (napi_send_event(env_, jsCallback, napi_eprio_high, "OnParentDestroyed") != napi_status::napi_ok) {
         TLOGE(WmsLogTag::WMS_LIFE, "Failed to send event");
     }
 }
