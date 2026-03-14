@@ -2237,8 +2237,8 @@ WMError WindowSceneSessionImpl::DestroyInner(bool needNotifyServer)
                 return WMError::WM_ERROR_NULLPTR;
             }
             ret = SingletonContainer::Get<WindowAdapter>().DestroyAndDisconnectSpecificSession(
- 	                 property_->GetPersistentId());
- 	        SubWindowDestroyTimeoutCheck();
+                property_->GetPersistentId());
+                SubWindowDestroyTimeoutCheck();
         } else if (property_->GetIsUIExtFirstSubWindow()) {
             ret = SyncDestroyAndDisconnectSpecificSession(property_->GetPersistentId());
         }
@@ -2353,9 +2353,9 @@ WMError WindowSceneSessionImpl::Destroy(bool needNotifyServer, bool needClearLis
     SingletonContainer::Get<WindowManager>().NotifyWMSWindowDestroyed(windowLifeCycleInfo);
     
     if ((!WindowHelper::IsSubWindow(GetType()) || property_->GetIsUIExtFirstSubWindow())) {
- 	    PostDestroy(needClearListener);
+        PostDestroy(needClearListener);
     } else {
- 	    PostDestroyForSubWindow(needClearListener);
+        PostDestroyForSubWindow(needClearListener);
  	}
     return WMError::WM_OK;
 }
@@ -2468,7 +2468,7 @@ void WindowSceneSessionImpl::ClearSessionInTempMap()
 void WindowSceneSessionImpl::SubWindowDestroyTimeoutCheck()
 {
     handler_->PostTask(
- 	    [weakThis = wptr(this), where = __func__] {
+        [weakThis = wptr(this), where = __func__] {
  	        auto window = weakThis.promote();
  	        if (!window) {
  	            TLOGE(WmsLogTag::WMS_LIFE, "%{public}s window is nullptr", where);

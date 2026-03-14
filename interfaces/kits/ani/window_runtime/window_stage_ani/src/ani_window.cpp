@@ -3505,9 +3505,9 @@ ani_ref FindAniWindowObject(const std::string& windowName)
         return nullptr;
     }
     if (Window::removingWindowSessionMap_.find(windowName) != Window::removingWindowSessionMap_.end()) {
- 	    TLOGI(WmsLogTag::WMS_LIFE, "[ANI] window: %{public}s is removing", windowName.c_str());
- 	    return nullptr;
- 	}
+        TLOGI(WmsLogTag::WMS_LIFE, "[ANI] window: %{public}s is removing", windowName.c_str());
+        return nullptr;
+    }
     return g_aniWindowMap[windowName];
 }
 
