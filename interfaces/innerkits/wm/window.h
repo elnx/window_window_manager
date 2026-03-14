@@ -90,12 +90,14 @@ using NotifyTransferComponentDataForResultFunc = std::function<AAFwk::WantParams
 using KeyEventFilterFunc = std::function<bool(const MMI::KeyEvent&)>;
 using MouseEventFilterFunc = std::function<bool(const MMI::PointerEvent&)>;
 using TouchEventFilterFunc = std::function<bool(const MMI::PointerEvent&)>;
+using NotifySubWindowDestroyCompleteFunc = std::function<void()>;
 class RSSurfaceNode;
 class RSTransaction;
 class RSUIContext;
 class RSUIDirector;
 class ISession;
 class Window;
+class SubWindowDestroyFinishedCallback;
 enum class ImageFit;
 
 /**
@@ -932,6 +934,9 @@ public:
 static WMError DefaultCreateErrCode = WMError::WM_OK;
 class Window : virtual public RefBase {
 public:
+    static std::map<std::string, std::pair<int32_t, sptr<Window>>> removingWindowSessionMap_;
+    static std::shared_mutex removingWindowSessionMutex_;
+
     /**
      * @brief create window, include main_window/sub_window/system_window
      *
@@ -2205,6 +2210,32 @@ public:
      *
      */
     virtual void UnregisterWindowDestroyedListener() {}
+
+    /**
+     * @brief Register js subwindow destroy finished callback.
+     *
+     * @param func Callback to notify subwindow destroy finished.
+     */
+    virtual void RegisterJsSubWindowDestroyFinishedCallback(const NotifySubWindowDestroyCompleteFunc& func) {}
+
+    /**
+     * @brief Unregister subwindow destroy finished callback.
+     *
+     */
+    virtual void UnregisterJsSubWindowDestroyFinishedCallback() {}
+
+    /**
+     * @brief Register ani subwindow destroy finished callback.
+     *
+     * @param func Callback to notify subwindow destroy finished.
+     */
+    virtual void RegisterAniSubWindowDestroyFinishedCallback(const sprt<SubWindowDestroyFinishedCallback> callback) {}
+
+    /**
+     * @brief Unregister subwindow destroy finished callback.
+     *
+     */
+    virtual void UnregisterAniSubWindowDestroyFinishedCallback() {}
 
     /**
      * @brief Register Occupied Area Change listener.

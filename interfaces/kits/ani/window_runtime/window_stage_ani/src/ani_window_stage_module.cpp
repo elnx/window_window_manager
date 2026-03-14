@@ -46,7 +46,7 @@ static ani_ref WindowGetMainWindow(ani_env* env, ani_object obj, ani_long native
 {
     TLOGD(WmsLogTag::DEFAULT, "[ANI]");
     AniWindowStage* windowStage = reinterpret_cast<AniWindowStage*>(nativeObj);
-    if (windowStage == nullptr || windowStage->GetWindowScene().lock() == nullptr) {
+    if (windowStage == nullptr) {
         TLOGD(WmsLogTag::DEFAULT, "[ANI] windowStage is nullptr");
         return AniWindowUtils::CreateAniUndefined(env);
     }
@@ -57,7 +57,7 @@ static ani_ref CreateSubWindow(ani_env* env, ani_object obj, ani_long nativeObj,
 {
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     AniWindowStage* windowStage = reinterpret_cast<AniWindowStage*>(nativeObj);
-    if (windowStage == nullptr || windowStage->GetWindowScene().lock() == nullptr) {
+    if (windowStage == nullptr) {
         TLOGD(WmsLogTag::DEFAULT, "[ANI] windowStage is nullptr");
         return AniWindowUtils::CreateAniUndefined(env);
     }

@@ -1646,6 +1646,10 @@ napi_value JsWindow::OnDestroy(napi_env env, napi_callback_info info)
             TLOGNE(WmsLogTag::WMS_LIFE, "window is nullptr or get invalid param");
             return;
         }
+        NotifySubWindowDestroyCompleteFunc func = [this, env_ = env, napiTask = task]() {
+            napiTask->Resolve(env_, NapiGetUndefined(env_));
+        };
+        weakWindow->RegisterJsSubWindowDestroyFinishedCallback(func);
         if (WindowHelper::IsMainWindow(weakWindow->GetType())) {
             TLOGNW(WmsLogTag::WMS_LIFE, "window Type %{public}u is not supported, [%{public}u, %{public}s]",
                 static_cast<uint32_t>(weakWindow->GetType()),
@@ -1660,8 +1664,6 @@ napi_value JsWindow::OnDestroy(napi_env env, napi_callback_info info)
             task->Reject(env, JsErrUtils::CreateJsError(env, ret, "Window destroy failed"));
             return;
         }
-        windowToken_ = nullptr; // ensure window dtor when finalizer invalid
-        task->Resolve(env, NapiGetUndefined(env));
     };
     if (napi_send_event(env, asyncTask, napi_eprio_high, "OnDestroy") != napi_status::napi_ok) {
         TLOGE(WmsLogTag::WMS_LIFE, "napi send event failed, window state is abnormal");
@@ -1703,7 +1705,6 @@ napi_value JsWindow::OnDestroyWindow(napi_env env, napi_callback_info info)
                 "[window][destroyWindow]msg: Window destroy failed."));
             return;
         }
-        windowToken_ = nullptr; // ensure window dtor when finalizer invalid
         task->Resolve(env, NapiGetUndefined(env));
     };
     if (napi_send_event(env, asyncTask, napi_eprio_high, "OnDestroyWindow") != napi_status::napi_ok) {
@@ -7478,6 +7479,10 @@ std::shared_ptr<NativeReference> FindJsWindowObject(const std::string& windowNam
         WLOGFD("Can not find window %{public}s in g_jsWindowMap", windowName.c_str());
         return nullptr;
     }
+    if (Window::removingWindowSessionMap_.find(windowName) != Window::removingWindowSessionMap_.end()) {
+ 	    TLOGI(WmsLogTag::WMS_LIFE, "window: %{public}s is removing", windowName.c_str());
+ 	    return nullptr;
+ 	}
     return g_jsWindowMap[windowName];
 }
 

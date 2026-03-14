@@ -42,6 +42,7 @@
 #include "wm_common.h"
 #include "wm_math.h"
 #include "permission.h"
+#include "sub_window_destroy_finished_callback.h"
 
 using OHOS::Rosen::WindowScene;
 
@@ -50,6 +51,7 @@ namespace Rosen {
 constexpr int32_t MIN_DECOR_HEIGHT = 37;
 constexpr int32_t MAX_DECOR_HEIGHT = 112;
 constexpr uint32_t DEFAULT_WINDOW_MAX_WIDTH = 3840;
+constexpr int32_t WINDOW_DETACH_TIMEOUT = 3000;
 namespace {
 /* used for free, ani has no destructor right now, only free when aniObj freed */
 static std::map<ani_ref, AniWindow*> g_localObjs;
@@ -2956,6 +2958,8 @@ void AniWindow::OnDestroyWindow(ani_env* env)
             window->GetWindowId(), window->GetWindowName().c_str());
         return;
     }
+    sptr<SubWindowDestroyFinishedCallback> callback = sptr<SubWindowDestroyFinishedCallback>::MakeSptr();
+    window->RegisterAniSubWindowDestroyFinishedCallback(callback);
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(window->Destroy());
     TLOGI(WmsLogTag::WMS_LIFE, "window [%{public}u, %{public}s] ret=%{public}d",
         window->GetWindowId(), window->GetWindowName().c_str(), ret);
@@ -2963,7 +2967,7 @@ void AniWindow::OnDestroyWindow(ani_env* env)
         AniWindowUtils::AniThrowError(env, ret, "Window destroy failed");
         return;
     }
-    windowToken_ = nullptr;
+    callback->GetResult(WINDOW_DETACH_TIMEOUT);
 }
 
 void AniWindow::CloseDirectly(ani_env* env, ani_object obj, ani_long nativeObj)
@@ -3500,6 +3504,10 @@ ani_ref FindAniWindowObject(const std::string& windowName)
         TLOGI(WmsLogTag::DEFAULT, "[ANI] Can not find window %{public}s in g_aniWindowMap", windowName.c_str());
         return nullptr;
     }
+    if (Window::removingWindowSessionMap_.find(windowName) != Window::removingWindowSessionMap_.end()) {
+ 	    TLOGI(WmsLogTag::WMS_LIFE, "[ANI] window: %{public}s is removing", windowName.c_str());
+ 	    return nullptr;
+ 	}
     return g_aniWindowMap[windowName];
 }
 

@@ -1820,6 +1820,14 @@ WMError WindowImpl::Destroy(bool needNotifyServer, bool needClearListener, uint3
         std::lock_guard<std::recursive_mutex> lock(mutex_);
         state_ = WindowState::STATE_DESTROYED;
     }
+    if (subWindowDestroyFunc_) {
+        subWindowDestroyFunc_();
+    }
+    UnregisterJsSubWindowDestroyFinishedCallback();
+    if (subWindowDestroyFinishedCallback_) {
+        subWindowDestroyFinishedCallback_.OnNotifyResult(property_->GetWindowId());
+    }
+    UnregisterAniSubWindowDestroyFinishedCallback();
     return ret;
 }
 
@@ -2714,6 +2722,16 @@ void WindowImpl::RegisterWindowDestroyedListener(const NotifyNativeWinDestroyFun
 {
     WLOGFD("Start register");
     notifyNativefunc_ = std::move(func);
+}
+
+void WindowImpl::RegisterJsSubWindowDestroyFinishedCallback(const NotifySubWindowDestroyCompleteFunc& func)
+{
+    subWindowDestroyFunc_ = std::move(func);
+}
+
+void WindowImpl::RegisterAniSubWindowDestroyFinishedCallback(const sprt<SubWindowDestroyFinishedCallback> callback)
+{
+    subWindowDestroyFinishedCallback_ = callback;
 }
 
 WMError WindowImpl::RegisterOccupiedAreaChangeListener(const sptr<IOccupiedAreaChangeListener>& listener)

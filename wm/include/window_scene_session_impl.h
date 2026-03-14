@@ -638,6 +638,16 @@ private:
     std::string TransferLifeCycleEventToString(LifeCycleEvent type) const;
     void RecordLifeCycleExceptionEvent(LifeCycleEvent event, WMError erCode) const;
     WindowLifeCycleInfo GetWindowLifecycleInfo() const;
+    void PostDestroy(bool needClearListener);
+ 	void PostDestroyForSubWindow(bool needClearListener);
+ 	void SetDestroyedState();
+ 	void ClearWindowSession();
+ 	void ClearHostSession();
+ 	void NotifySubWindowDestroy();
+ 	void CacheSessionInTempMap();
+ 	void ClearSessionInTempMap();
+ 	void SubWindowDestroyTimeoutCheck();
+    void NotifySubWindowDestroyFinished();
 
     /**
      * Window Transition Animation For PC

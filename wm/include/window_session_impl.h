@@ -44,6 +44,7 @@
 #include "wm_common_inner.h"
 #include "floating_ball_template_info.h"
 #include "lifecycle_future_callback.h"
+#include "sub_window_destroy_finished_callback.h"
 
 namespace OHOS {
 namespace Rosen {
@@ -329,6 +330,10 @@ public:
     WMError UnregisterFreeWindowModeChangeListener(const sptr<IFreeWindowModeChangeListener>& listener) override;
     void RegisterWindowDestroyedListener(const NotifyNativeWinDestroyFunc& func) override;
     void UnregisterWindowDestroyedListener() override { notifyNativeFunc_ = nullptr; }
+    void RegisterJsSubWindowDestroyFinishedCallback(const NotifySubWindowDestroyCompleteFunc& func) override;
+    void UnregisterJsSubWindowDestroyFinishedCallback() override { subWindowDestroyFunc_ = nullptr; }
+    void RegisterAniSubWindowDestroyFinishedCallback(const sprt<SubWindowDestroyFinishedCallback> callback) override;
+    void UnregisterAniSubWindowDestroyFinishedCallback() override { subWindowDestroyFinishedCallback_ = nullptr; }
     WMError RegisterScreenshotListener(const sptr<IScreenshotListener>& listener) override;
     WMError UnregisterScreenshotListener(const sptr<IScreenshotListener>& listener) override;
     WMError RegisterScreenshotAppEventListener(const IScreenshotAppEventListenerSptr& listener) override;
@@ -778,6 +783,8 @@ protected:
     sptr<WindowSessionProperty> property_;
     SystemSessionConfig windowSystemConfig_;
     NotifyNativeWinDestroyFunc notifyNativeFunc_;
+    NotifySubWindowDestroyCompleteFunc subWindowDestroyFunc_;
+    sptr<SubWindowDestroyFinishedCallback> subWindowDestroyFinishedCallback_;
 
     std::recursive_mutex mutex_;
     static std::map<std::string, std::pair<int32_t, sptr<WindowSessionImpl>>> windowSessionMap_;

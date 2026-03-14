@@ -37,6 +37,7 @@
 #include "window_transition_info.h"
 #include "wm_common_inner.h"
 #include "wm_common.h"
+#include "sub_window_destroy_finished_callback.h"
 
 using OHOS::AppExecFwk::DisplayOrientation;
 
@@ -237,6 +238,10 @@ public:
     virtual WMError UnregisterDisplayMoveListener(sptr<IDisplayMoveListener>& listener) override;
     virtual void RegisterWindowDestroyedListener(const NotifyNativeWinDestroyFunc& func) override;
     virtual void UnregisterWindowDestroyedListener() override { notifyNativefunc_ = nullptr; }
+    void RegisterJsSubWindowDestroyFinishedCallback(const NotifySubWindowDestroyCompleteFunc& func) override;
+    void UnregisterJsSubWindowDestroyFinishedCallback() override { subWindowDestroyFunc_ = nullptr; }
+    void RegisterAniSubWindowDestroyFinishedCallback(const sprt<SubWindowDestroyFinishedCallback> callback) override;
+    void UnregisterAniSubWindowDestroyFinishedCallback() override { subWindowDestroyFinishedCallback_ = nullptr; }
     virtual WMError RegisterOccupiedAreaChangeListener(const sptr<IOccupiedAreaChangeListener>& listener) override;
     virtual WMError UnregisterOccupiedAreaChangeListener(const sptr<IOccupiedAreaChangeListener>& listener) override;
     virtual WMError RegisterTouchOutsideListener(const sptr<ITouchOutsideListener>& listener) override;
@@ -534,6 +539,8 @@ private:
     static std::map<uint32_t, sptr<IDialogDeathRecipientListener>> dialogDeathRecipientListener_;
     std::shared_ptr<IInputEventConsumer> inputEventConsumer_;
     NotifyNativeWinDestroyFunc notifyNativefunc_;
+    NotifySubWindowDestroyCompleteFunc subWindowDestroyFunc_;
+    sptr<SubWindowDestroyFinishedCallback> subWindowDestroyFinishedCallback_;
     std::shared_ptr<RSSurfaceNode> surfaceNode_;
     std::string name_;
     std::shared_ptr<Ace::UIContent> uiContent_;

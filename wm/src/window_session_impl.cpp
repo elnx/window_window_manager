@@ -5202,6 +5202,17 @@ void WindowSessionImpl::RegisterWindowDestroyedListener(const NotifyNativeWinDes
     notifyNativeFunc_ = std::move(func);
 }
 
+void WindowSessionImpl::RegisterJsSubWindowDestroyFinishedCallback(const NotifySubWindowDestroyCompleteFunc& func)
+{
+    subWindowDestroyFunc_ = std::move(func);
+}
+
+void WindowSessionImpl::RegisterAniSubWindowDestroyFinishedCallback(
+    const sprt<SubWindowDestroyFinishedCallback> callback)
+{
+    subWindowDestroyFinishedCallback_ = callback;
+}
+
 void WindowSessionImpl::ClearVsyncStation()
 {
     if (vsyncStation_ != nullptr) {

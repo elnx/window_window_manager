@@ -21,6 +21,7 @@
 #include <pixel_map.h>
 #include <iremote_object.h>
 #include <optional>
+#include <shared_mutex>
 
 #include "wm_common.h"
 #include "window_option.h"
@@ -65,9 +66,11 @@ class RSSurfaceNode;
 class RSTransaction;
 class RSUIContext;
 class RSUIDirector;
+class SubWindowDestroyFinishedCallback;
 using NotifyNativeWinDestroyFunc = std::function<void(std::string windowName)>;
 using SendRenderDataCallback = bool (*)(const void*, const size_t, const int32_t, const int32_t, const uint64_t);
 using ContentInfoCallback = std::function<void(std::string contentInfo)>;
+using NotifySubWindowDestroyCompleteFunc = std::function<void()>;
 enum class ImageFit;
 
 class IWindowLifeCycle : virtual public RefBase {
@@ -132,6 +135,9 @@ using IWindowNoInteractionListenerSptr = sptr<IWindowNoInteractionListener>;
 static WMError DefaultCreateErrCode = WMError::WM_OK;
 class WINDOW_EXPORT Window : public RefBase {
 public:
+    static std::map<std::string, std::pair<int32_t, sptr<Window>>> removingWindowSessionMap_;
+ 	static std::shared_mutex removingWindowSessionMutex_;
+
     static sptr<Window> Create(const std::string& windowName,
     sptr<WindowOption>& option, const std::shared_ptr<AbilityRuntime::Context>& context = nullptr,
     WMError& errCode = DefaultCreateErrCode, const std::shared_ptr<RSUIContext>& rsUIContext = nullptr);
@@ -340,6 +346,10 @@ public:
     virtual WMError UnregisterDisplayMoveListener(sptr<IDisplayMoveListener>& listener) = 0;
     virtual void RegisterWindowDestroyedListener(const NotifyNativeWinDestroyFunc& func) = 0;
     virtual void UnregisterWindowDestroyedListener() {}
+    virtual void RegisterJsSubWindowDestroyFinishedCallback(const NotifySubWindowDestroyCompleteFunc& func) {}
+    virtual void UnregisterJsSubWindowDestroyFinishedCallback() {}
+    virtual void RegisterAniSubWindowDestroyFinishedCallback(const sprt<SubWindowDestroyFinishedCallback> callback) {}
+    virtual void UnregisterAniSubWindowDestroyFinishedCallback() {}
     virtual WMError RegisterOccupiedAreaChangeListener(const sptr<IOccupiedAreaChangeListener>& listener) = 0;
     virtual WMError UnregisterOccupiedAreaChangeListener(const sptr<IOccupiedAreaChangeListener>& listener) = 0;
     virtual WMError RegisterTouchOutsideListener(const sptr<ITouchOutsideListener>& listener) = 0;
