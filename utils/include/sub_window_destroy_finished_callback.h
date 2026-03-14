@@ -33,7 +33,6 @@ public:
     {
         future_.GetResult(timeOut);
     }
-
 private:
     RunnableFuture<int> future_{};
 };
