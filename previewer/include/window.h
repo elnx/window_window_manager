@@ -348,7 +348,7 @@ public:
     virtual void UnregisterWindowDestroyedListener() {}
     virtual void RegisterJsSubWindowDestroyFinishedCallback(const NotifySubWindowDestroyCompleteFunc& func) {}
     virtual void UnregisterJsSubWindowDestroyFinishedCallback() {}
-    virtual void RegisterAniSubWindowDestroyFinishedCallback(const sprt<SubWindowDestroyFinishedCallback> callback) {}
+    virtual void RegisterAniSubWindowDestroyFinishedCallback(const sptr<SubWindowDestroyFinishedCallback> callback) {}
     virtual void UnregisterAniSubWindowDestroyFinishedCallback() {}
     virtual WMError RegisterOccupiedAreaChangeListener(const sptr<IOccupiedAreaChangeListener>& listener) = 0;
     virtual WMError UnregisterOccupiedAreaChangeListener(const sptr<IOccupiedAreaChangeListener>& listener) = 0;

@@ -2729,7 +2729,7 @@ void WindowImpl::RegisterJsSubWindowDestroyFinishedCallback(const NotifySubWindo
     subWindowDestroyFunc_ = std::move(func);
 }
 
-void WindowImpl::RegisterAniSubWindowDestroyFinishedCallback(const sprt<SubWindowDestroyFinishedCallback> callback)
+void WindowImpl::RegisterAniSubWindowDestroyFinishedCallback(const sptr<SubWindowDestroyFinishedCallback> callback)
 {
     subWindowDestroyFinishedCallback_ = callback;
 }

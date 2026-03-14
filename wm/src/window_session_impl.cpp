@@ -5208,7 +5208,7 @@ void WindowSessionImpl::RegisterJsSubWindowDestroyFinishedCallback(const NotifyS
 }
 
 void WindowSessionImpl::RegisterAniSubWindowDestroyFinishedCallback(
-    const sprt<SubWindowDestroyFinishedCallback> callback)
+    const sptr<SubWindowDestroyFinishedCallback> callback)
 {
     subWindowDestroyFinishedCallback_ = callback;
 }

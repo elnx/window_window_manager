@@ -240,7 +240,7 @@ public:
     virtual void UnregisterWindowDestroyedListener() override { notifyNativefunc_ = nullptr; }
     void RegisterJsSubWindowDestroyFinishedCallback(const NotifySubWindowDestroyCompleteFunc& func) override;
     void UnregisterJsSubWindowDestroyFinishedCallback() override { subWindowDestroyFunc_ = nullptr; }
-    void RegisterAniSubWindowDestroyFinishedCallback(const sprt<SubWindowDestroyFinishedCallback> callback) override;
+    void RegisterAniSubWindowDestroyFinishedCallback(const sptr<SubWindowDestroyFinishedCallback> callback) override;
     void UnregisterAniSubWindowDestroyFinishedCallback() override { subWindowDestroyFinishedCallback_ = nullptr; }
     virtual WMError RegisterOccupiedAreaChangeListener(const sptr<IOccupiedAreaChangeListener>& listener) override;
     virtual WMError UnregisterOccupiedAreaChangeListener(const sptr<IOccupiedAreaChangeListener>& listener) override;

@@ -2229,7 +2229,7 @@ public:
      *
      * @param func Callback to notify subwindow destroy finished.
      */
-    virtual void RegisterAniSubWindowDestroyFinishedCallback(const sprt<SubWindowDestroyFinishedCallback> callback) {}
+    virtual void RegisterAniSubWindowDestroyFinishedCallback(const sptr<SubWindowDestroyFinishedCallback> callback) {}
 
     /**
      * @brief Unregister subwindow destroy finished callback.

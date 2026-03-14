@@ -332,7 +332,7 @@ public:
     void UnregisterWindowDestroyedListener() override { notifyNativeFunc_ = nullptr; }
     void RegisterJsSubWindowDestroyFinishedCallback(const NotifySubWindowDestroyCompleteFunc& func) override;
     void UnregisterJsSubWindowDestroyFinishedCallback() override { subWindowDestroyFunc_ = nullptr; }
-    void RegisterAniSubWindowDestroyFinishedCallback(const sprt<SubWindowDestroyFinishedCallback> callback) override;
+    void RegisterAniSubWindowDestroyFinishedCallback(const sptr<SubWindowDestroyFinishedCallback> callback) override;
     void UnregisterAniSubWindowDestroyFinishedCallback() override { subWindowDestroyFinishedCallback_ = nullptr; }
     WMError RegisterScreenshotListener(const sptr<IScreenshotListener>& listener) override;
     WMError UnregisterScreenshotListener(const sptr<IScreenshotListener>& listener) override;
