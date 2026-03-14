@@ -22,6 +22,11 @@
 #include "window.h"
 #include "ani.h"
 
+#include "picture_in_picture_option.h"
+#include "picture_in_picture_option_ani.h"
+#include "picture_in_picture_controller.h"
+#include "picture_in_picture_controller_ani.h"
+
 namespace OHOS {
 namespace Rosen {
 class AniPipUtils {

@@ -59,6 +59,7 @@ ohos_shared_library("pipwindowani_kit") {
   deps = [
     "${window_base_path}/wm:libwm",
     "${window_base_path}/window_scene/interfaces/innerkits:libwsutils",
+    "../../../../interfaces/kits/napi/window_runtime:pipwindow_napi",
     "../../../../utils:libwmutil_base",
   ]
 
