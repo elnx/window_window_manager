@@ -2484,7 +2484,7 @@ void WindowSceneSessionImpl::SubWindowDestroyTimeoutCheck()
  	        TLOGI(WmsLogTag::WMS_LIFE, "%{public}s Destroy window timeout, id:%{public}d",
  	            where, window->GetProperty()->GetPersistentId());
  	        window->NotifySubWindowDestroy();
- 	    }, __func__, WINDOW_DETACH_TIMEOUT);
+        }, __func__, WINDOW_DETACH_TIMEOUT);
 }
 
 /** @note @window.layout */

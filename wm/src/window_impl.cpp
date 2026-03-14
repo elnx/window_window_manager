@@ -1820,6 +1820,12 @@ WMError WindowImpl::Destroy(bool needNotifyServer, bool needClearListener, uint3
         std::lock_guard<std::recursive_mutex> lock(mutex_);
         state_ = WindowState::STATE_DESTROYED;
     }
+    NotifySubWindowDestroyFinished();
+    return ret;
+}
+
+void WindowImpl::NotifySubWindowDestroyFinished()
+{
     if (subWindowDestroyFunc_) {
         subWindowDestroyFunc_();
     }
@@ -1828,7 +1834,6 @@ WMError WindowImpl::Destroy(bool needNotifyServer, bool needClearListener, uint3
         subWindowDestroyFinishedCallback_.OnNotifyResult(property_->GetWindowId());
     }
     UnregisterAniSubWindowDestroyFinishedCallback();
-    return ret;
 }
 
 bool WindowImpl::NeedToStopShowing()

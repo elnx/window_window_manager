@@ -471,6 +471,7 @@ private:
     void SetWindowModeSupportType(uint32_t windowModeSupportType);
     uint32_t GetWindowModeSupportType() const;
     WMError PreProcessShow(uint32_t reason, bool withAnimation);
+    void NotifySubWindowDestroyFinished();
     bool NeedToStopShowing();
     void CalculateStartRectExceptHotZone(float virtualPixelRatio);
     void SetSystemConfig();

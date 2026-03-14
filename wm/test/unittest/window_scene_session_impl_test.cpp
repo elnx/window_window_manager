@@ -2575,7 +2575,7 @@ HWTEST_F(WindowSceneSessionImplTest, PostDestroyForSubWindow01, Function | Small
     window->hostSession_ = session;
     window->PostDestroyForSubWindow(true);
     window->NotifySubWindowDestroy();
-    auto uiContent = window->GetUIContentSharedPtr();    
+    auto uiContent = window->GetUIContentSharedPtr();
     auto surfaceNode = window->GetSurfaceNode();
     ASSERT_EQ(nullptr, window->hostSession_);
     ASSERT_EQ(nullptr, uiContent);
