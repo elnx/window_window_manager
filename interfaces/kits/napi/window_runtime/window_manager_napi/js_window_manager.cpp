@@ -53,6 +53,21 @@ constexpr size_t ARGC_THREE = 3;
 constexpr size_t ARGC_FOUR = 4;
 constexpr int32_t INVALID_COORDINATE = -1;
 constexpr uint32_t API_VERSION_18 = 18;
+
+napi_value CreateJsWindowIdentityInfoObject(napi_env env, const WindowIdentityInfo& info)
+{
+    napi_value objValue = nullptr;
+    napi_create_object(env, &objValue);
+    if (objValue == nullptr) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Failed to create window identity object");
+        return nullptr;
+    }
+    napi_set_named_property(env, objValue, "windowId", CreateJsValue(env, info.windowId));
+    napi_set_named_property(env, objValue, "windowName", CreateJsValue(env, info.windowName));
+    napi_set_named_property(env, objValue, "displayId", CreateJsValue(env, static_cast<int64_t>(info.displayId)));
+    napi_set_named_property(env, objValue, "displayName", CreateJsValue(env, info.displayName));
+    return objValue;
+}
 }
 
 JsWindowManager::JsWindowManager() : registerManager_(std::make_unique<JsWindowRegisterManager>())
@@ -228,6 +243,12 @@ napi_value JsWindowManager::GetVisibleWindowInfo(napi_env env, napi_callback_inf
 {
     JsWindowManager* me = CheckParamsAndGetThis<JsWindowManager>(env, info);
     return (me != nullptr) ? me->OnGetVisibleWindowInfo(env, info) : nullptr;
+}
+
+napi_value JsWindowManager::GetWindowIdentityInfoForTest(napi_env env, napi_callback_info info)
+{
+    JsWindowManager* me = CheckParamsAndGetThis<JsWindowManager>(env, info);
+    return (me != nullptr) ? me->OnGetWindowIdentityInfoForTest(env, info) : nullptr;
 }
 
 napi_value JsWindowManager::GetWindowsByCoordinate(napi_env env, napi_callback_info info)
@@ -1768,6 +1789,53 @@ napi_value JsWindowManager::OnGetVisibleWindowInfo(napi_env env, napi_callback_i
     return result;
 }
 
+napi_value JsWindowManager::OnGetWindowIdentityInfoForTest(napi_env env, napi_callback_info info)
+{
+    size_t argc = ARGC_FOUR;
+    napi_value argv[ARGC_FOUR] = {nullptr};
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    if (argc != ARGC_ONE) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Argc is invalid: %{public}zu", argc);
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][getWindowIdentityInfoForTest]msg: Mandatory parameter is left unspecified");
+    }
+    int32_t windowId = 0;
+    if (!ConvertFromJsValue(env, argv[INDEX_ZERO], windowId) || windowId < 1) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "invalid windowId value: %{public}d", windowId);
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "[window][getWindowIdentityInfoForTest]msg: WindowId has incorrect parameter types");
+    }
+    std::shared_ptr<WindowIdentityInfo> windowIdentityInfo = std::make_shared<WindowIdentityInfo>();
+    std::shared_ptr<WMError> errCodePtr = std::make_shared<WMError>(WMError::WM_OK);
+    NapiAsyncTask::ExecuteCallback execute = [windowId, windowIdentityInfo, errCodePtr, where = __func__]() {
+        *errCodePtr = SingletonContainer::Get<WindowManager>().GetWindowIdentityInfo(windowId, *windowIdentityInfo);
+        TLOGND(WmsLogTag::WMS_ATTRIBUTE, "%{public}s: windowId=%{public}d, errCode=%{public}d",
+            where, windowId, static_cast<int32_t>(*errCodePtr));
+    };
+    NapiAsyncTask::CompleteCallback complete = [windowId, windowIdentityInfo, errCodePtr, where = __func__](
+        napi_env env, NapiAsyncTask& task, int32_t status) {
+            if (*errCodePtr != WMError::WM_OK) {
+                TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "%{public}s failed, errCode: %{public}d, windowId: %{public}d",
+                    where, static_cast<int32_t>(*errCodePtr), windowId);
+                auto retErrCode = WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY;
+                if (WM_JS_TO_ERROR_CODE_MAP.count(*errCodePtr) > 0) {
+                    retErrCode = WM_JS_TO_ERROR_CODE_MAP.at(*errCodePtr);
+                }
+                task.Reject(env, JsErrUtils::CreateJsError(env, retErrCode,
+                    "[window][getWindowIdentityInfoForTest]msg: get window identity info failed"));
+                return;
+            }
+            TLOGNI(WmsLogTag::WMS_ATTRIBUTE, "%{public}s ok, windowId: %{public}d", where, windowId);
+            task.Resolve(env, CreateJsWindowIdentityInfoObject(env, *windowIdentityInfo));
+        };
+    napi_value result = nullptr;
+    auto asyncTask = CreateAsyncTask(env, nullptr,
+        std::make_unique<NapiAsyncTask::ExecuteCallback>(std::move(execute)),
+        std::make_unique<NapiAsyncTask::CompleteCallback>(std::move(complete)), &result);
+    NapiAsyncTask::Schedule("JsWindowManager::OnGetWindowIdentityInfoForTest", env, std::move(asyncTask));
+    return result;
+}
+
 napi_value JsWindowManager::OnGetWindowsByCoordinate(napi_env env, napi_callback_info info)
 {
     size_t argc = ARGC_FOUR;
@@ -2136,6 +2204,8 @@ napi_value JsWindowManagerInit(napi_env env, napi_value exportObj)
     BindNativeFunction(env, exportObj, "getTopNavDestinationName", moduleName,
         JsWindowManager::GetTopNavDestinationName);
     BindNativeFunction(env, exportObj, "getVisibleWindowInfo", moduleName, JsWindowManager::GetVisibleWindowInfo);
+    BindNativeFunction(env, exportObj, "getWindowIdentityInfoForTest", moduleName,
+        JsWindowManager::GetWindowIdentityInfoForTest);
     BindNativeFunction(env, exportObj, "getWindowsByCoordinate", moduleName, JsWindowManager::GetWindowsByCoordinate);
     BindNativeFunction(env, exportObj, "shiftAppWindowPointerEvent", moduleName,
         JsWindowManager::ShiftAppWindowPointerEvent);
