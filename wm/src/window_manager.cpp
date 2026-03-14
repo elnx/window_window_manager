@@ -654,7 +654,7 @@ WMError WindowManager::RemoveInstanceByUserId(const int32_t userId)
     return WMError::WM_OK;
 }
 
-bool WindowManagerLite::IsMultiInstanceEnabled()
+bool WindowManager::IsMultiInstanceEnabled()
 {
     static bool enabled = [] {
         bool isConcurrentUser = system::GetBoolParameter("persist.windowManager.ConcurrentUser", false);
