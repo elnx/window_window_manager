@@ -625,7 +625,7 @@ WindowManager& WindowManager::GetInstance(const int32_t userId)
         return GetInstance();
     }
 
-    if(!WindowManager::IsMultiInstanceEnabled()){
+    if (!WindowManager::IsMultiInstanceEnabled()) {
         TLOGD(WmsLogTag::WMS_MULTI_USER, "get default instance, userId: %{public}d", userId);
         return GetInstance();
     }
@@ -654,7 +654,8 @@ WMError WindowManager::RemoveInstanceByUserId(const int32_t userId)
     return WMError::WM_OK;
 }
 
-bool WindowManagerLite::IsMultiInstanceEnabled(){
+bool WindowManagerLite::IsMultiInstanceEnabled()
+{
     static bool enabled = [] {
         bool isConcurrentUser = system::GetBoolParameter("persist.windowManager.ConcurrentUser", false);
         TLOGNI(WmsLogTag::WMS_SCB, "isConcurrentUser: %{public}d", isConcurrentUser);
