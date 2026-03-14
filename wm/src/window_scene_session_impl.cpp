@@ -2354,7 +2354,7 @@ WMError WindowSceneSessionImpl::Destroy(bool needNotifyServer, bool needClearLis
     
     if ((!WindowHelper::IsSubWindow(GetType()) || property_->GetIsUIExtFirstSubWindow())) {
  	    PostDestroy(needClearListener);
- 	} else {
+    } else {
  	    PostDestroyForSubWindow(needClearListener);
  	}
     return WMError::WM_OK;
@@ -2386,58 +2386,58 @@ void WindowSceneSessionImpl::PostDestroy(bool needClearListener)
 
 void WindowSceneSessionImpl::PostDestroyForSubWindow(bool needClearListener)
 {
- 	if (attachState_ != AttachState::ATTACH) {
- 	    TLOGI(WmsLogTag::WMS_LIFE, "PostDestroyForSubWindow for no attach, id: %{public}d",
- 	        property_->GetPersistentId());
- 	    PostDestroy(needClearListener);
- 	    return;
- 	}
- 	SetDestroyedState();
- 	 
- 	DestroySubWindow();
- 	CacheSessionInTempMap();
- 	ClearWindowSession();
- 	NotifyAfterDestroy();
- 	if (needClearListener) {
- 	    ClearListenersById(GetPersistentId());
- 	}
- 	auto context = GetContext();
- 	if (context) {
- 	    context.reset();
- 	}
- 	SetUIContentComplete();
- 	TLOGI(WmsLogTag::WMS_LIFE, "SubWindow Destroy success, id: %{public}d", property_->GetPersistentId());
+    if (attachState_ != AttachState::ATTACH) {
+        TLOGI(WmsLogTag::WMS_LIFE, "PostDestroyForSubWindow for no attach, id: %{public}d",
+            property_->GetPersistentId());
+        PostDestroy(needClearListener);
+        return;
+    }
+    SetDestroyedState();
+
+    DestroySubWindow();
+    CacheSessionInTempMap();
+    ClearWindowSession();
+    NotifyAfterDestroy();
+    if (needClearListener) {
+        ClearListenersById(GetPersistentId());
+    }
+    auto context = GetContext();
+    if (context) {
+        context.reset();
+    }
+    SetUIContentComplete();
+    TLOGI(WmsLogTag::WMS_LIFE, "SubWindow Destroy success, id: %{public}d", property_->GetPersistentId());
 }
 
 void WindowSceneSessionImpl::SetDestroyedState()
 {
- 	std::lock_guard<std::recursive_mutex> lock(mutex_);
- 	state_ = WindowState::STATE_DESTROYED;
- 	requestState_ = WindowState::STATE_DESTROYED;
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    state_ = WindowState::STATE_DESTROYED;
+    requestState_ = WindowState::STATE_DESTROYED;
 }
  	 
 void WindowSceneSessionImpl::ClearWindowSession()
 {
- 	std::unique_lock<std::shared_mutex> lock(windowSessionMutex_);
- 	windowSessionMap_.erase(property_->GetWindowName());
+    std::unique_lock<std::shared_mutex> lock(windowSessionMutex_);
+    windowSessionMap_.erase(property_->GetWindowName());
 }
  	 
 void WindowSceneSessionImpl::ClearHostSession()
 {
- 	std::lock_guard<std::mutex> lock(hostSessionMutex_);
- 	hostSession_ = nullptr;
+    std::lock_guard<std::mutex> lock(hostSessionMutex_);
+    hostSession_ = nullptr;
 }
  	 
 void WindowSceneSessionImpl::NotifySubWindowDestroy()
 {
- 	NotifyBeforeDestroy(GetWindowName());
- 	ClearHostSession();
- 	ClearVsyncStation();
- 	surfaceNode_ = nullptr;
- 	RSTransactionAdapter::FlushImplicitTransaction(GetRSUIContext());
- 	ClearSessionInTempMap();
+    NotifyBeforeDestroy(GetWindowName());
+    ClearHostSession();
+    ClearVsyncStation();
+    surfaceNode_ = nullptr;
+    RSTransactionAdapter::FlushImplicitTransaction(GetRSUIContext());
+    ClearSessionInTempMap();
     NotifySubWindowDestroyFinished();
- 	TLOGI(WmsLogTag::WMS_LIFE, "Notify SubWindow Destroy success, id: %{public}d", property_->GetPersistentId());
+    TLOGI(WmsLogTag::WMS_LIFE, "Notify SubWindow Destroy success, id: %{public}d", property_->GetPersistentId());
 }
 
 void WindowSceneSessionImpl::NotifySubWindowDestroyFinished()
@@ -2454,15 +2454,15 @@ void WindowSceneSessionImpl::NotifySubWindowDestroyFinished()
  	 
 void WindowSceneSessionImpl::CacheSessionInTempMap()
 {
- 	std::unique_lock<std::shared_mutex> lock(removingWindowSessionMutex_);
- 	removingWindowSessionMap_.insert(std::make_pair(property_->GetWindowName(),
- 	std::pair<uint64_t, sptr<Window>>(property_->GetPersistentId(), this)));
+    std::unique_lock<std::shared_mutex> lock(removingWindowSessionMutex_);
+    removingWindowSessionMap_.insert(std::make_pair(property_->GetWindowName(),
+    std::pair<uint64_t, sptr<Window>>(property_->GetPersistentId(), this)));
 }
  	 
 void WindowSceneSessionImpl::ClearSessionInTempMap()
 {
     std::unique_lock<std::shared_mutex> lock(removingWindowSessionMutex_);
- 	removingWindowSessionMap_.erase(property_->GetWindowName());
+    removingWindowSessionMap_.erase(property_->GetWindowName());
 }
  	 
 void WindowSceneSessionImpl::SubWindowDestroyTimeoutCheck()
