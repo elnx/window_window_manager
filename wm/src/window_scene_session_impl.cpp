@@ -2447,7 +2447,7 @@ void WindowSceneSessionImpl::NotifySubWindowDestroyFinished()
     }
     UnregisterJsSubWindowDestroyFinishedCallback();
     if (subWindowDestroyFinishedCallback_) {
-        subWindowDestroyFinishedCallback_.OnNotifyResult(property_->GetWindowId());
+        subWindowDestroyFinishedCallback_->OnNotifyResult(property_->GetPersistentId());
     }
     UnregisterAniSubWindowDestroyFinishedCallback();
 }
