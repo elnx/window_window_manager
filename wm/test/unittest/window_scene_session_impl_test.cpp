@@ -2559,27 +2559,27 @@ HWTEST_F(WindowSceneSessionImplTest, SetViewKeepScreenOn02, TestSize.Level1)
 HWTEST_F(WindowSceneSessionImplTest, PostDestroyForSubWindow01, Function | SmallTest | Level2)
 {
     sptr<WindowOption> option = new (std::nothrow) WindowOption();
- 	ASSERT_NE(nullptr, option);
- 	option->SetWindowName("PostDestroyForSubWindow01");
- 	option->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
- 	sptr<WindowSceneSessionImpl> window = new (std::nothrow) WindowSceneSessionImpl(option);
- 	ASSERT_NE(window, nullptr);
- 	SessionInfo sessionInfo = {"PostDestroyForSubWindowBundle",
- 	    "PostDestroyForSubWindow01Module", "PostDestroyForSubWindow01Ability"};
- 	sptr<SessionMocker> session = new (std::nothrow) SessionMocker(sessionInfo);
- 	ASSERT_NE(session, nullptr);
- 	window->property_->SetPersistentId(199);
- 	window->property_->SetIsUIExtFirstSubWindow(false);
- 	window->property_->SetIsUIExtensionAbilityProcess(false);
- 	window->attachState_ = AttachState::ATTACH;
- 	window->hostSession_ = session;
- 	window->PostDestroyForSubWindow(true);
- 	window->NotifySubWindowDestroy();
- 	auto uiContent = window->GetUIContentSharedPtr();       
+    ASSERT_NE(nullptr, option);
+    option->SetWindowName("PostDestroyForSubWindow01");
+    option->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    sptr<WindowSceneSessionImpl> window = new (std::nothrow) WindowSceneSessionImpl(option);
+    ASSERT_NE(window, nullptr);
+    SessionInfo sessionInfo = {"PostDestroyForSubWindowBundle",
+        "PostDestroyForSubWindow01Module", "PostDestroyForSubWindow01Ability"};
+    sptr<SessionMocker> session = new (std::nothrow) SessionMocker(sessionInfo);
+    ASSERT_NE(session, nullptr);
+    window->property_->SetPersistentId(199);
+    window->property_->SetIsUIExtFirstSubWindow(false);
+    window->property_->SetIsUIExtensionAbilityProcess(false);
+    window->attachState_ = AttachState::ATTACH;
+    window->hostSession_ = session;
+    window->PostDestroyForSubWindow(true);
+    window->NotifySubWindowDestroy();
+    auto uiContent = window->GetUIContentSharedPtr();       
     auto surfaceNode = window->GetSurfaceNode();
- 	ASSERT_EQ(nullptr, window->hostSession_);
- 	ASSERT_EQ(nullptr, uiContent);
- 	ASSERT_EQ(nullptr, surfaceNode);
+    ASSERT_EQ(nullptr, window->hostSession_);
+    ASSERT_EQ(nullptr, uiContent);
+    ASSERT_EQ(nullptr, surfaceNode);
 }
 
 /**

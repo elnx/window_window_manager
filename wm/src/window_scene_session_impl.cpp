@@ -2461,7 +2461,7 @@ void WindowSceneSessionImpl::CacheSessionInTempMap()
  	 
 void WindowSceneSessionImpl::ClearSessionInTempMap()
 {
- 	std::unique_lock<std::shared_mutex> lock(removingWindowSessionMutex_);
+    std::unique_lock<std::shared_mutex> lock(removingWindowSessionMutex_);
  	removingWindowSessionMap_.erase(property_->GetWindowName());
 }
  	 
