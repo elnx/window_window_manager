@@ -445,7 +445,7 @@ export namespace PiPWindow {
         throw new BusinessError(WM_ERROR_INVALID_PARAM, new Error('TransferStatic get invalid input'));
       }
       hilog.info(DOMAIN, TAG, 'tranTransferStatic, input is ok');
-      return PiPControllerInternal.nativeTransferStatic(ESValue.wrap(input));
+      return Transfer.nativeTransferStatic(ESValue.wrap(input));
     }
 
     private static native nativeTransferDynamic(nativeObj: long): ESValue;
@@ -454,7 +454,7 @@ export namespace PiPWindow {
         throw new BusinessError(WM_ERROR_INVALID_PARAM, new Error('TransferDynamic get invalid input'));
       }
       hilog.info(DOMAIN, TAG, 'transferDynamic, input is ok');
-      return PiPControllerInternal.nativeTransferDynamic((input as PiPControllerInternal).nativeObj).unwrap();
+      return Transfer.nativeTransferDynamic((input as PiPControllerInternal).nativeObj).unwrap();
     }
   }  // class Transfer
 }  // namespace PiPWindow
