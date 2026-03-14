@@ -531,7 +531,7 @@ void ScreenSceneConfig::ReadEnableConfigInfo(const xmlNodePtr& currNode)
         } else if (xmlNodeMap_[IS_CONCURRENT_USER] == nodeName) {
             isConcurrentUser_ = true;
             TLOGE(WmsLogTag::DMS, "set ConcurrentUser true");
-            system::SetParameter("persist.window.ConcurrentUser", "true");
+            system::SetParameter("persist.dms.concurrentuser", "true");
         }
     } else {
         enableConfig_[nodeName] = false;

@@ -2785,7 +2785,7 @@ HWTEST_F(WindowManagerTest, GetInstanceMulti, TestSize.Level1)
     ASSERT_NE(instance, nullptr);
 
     int32_t userId = 101;
-    system::SetBoolParameter("persist.window.ConcurrentUser", true);
+    system::SetBoolParameter("persist.dms.concurrentuser", true);
     instance = &WindowManager::GetInstance(userId);
     EXPECT_EQ(instance->userId_, 101);
 }
