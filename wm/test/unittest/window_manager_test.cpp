@@ -2783,9 +2783,9 @@ HWTEST_F(WindowManagerTest, GetInstanceMulti, TestSize.Level1)
     // branch overried
     sptr<WindowManager> instance = &WindowManager::GetInstance(userId_);
     ASSERT_NE(instance, nullptr);
-    
+
     int32_t userId = 101;
-    system::SetBoolParameter("persist.windowManager.ConcurrentUser", true);
+    system::SetBoolParameter("persist.window.ConcurrentUser", true);
     instance = &WindowManager::GetInstance(userId);
     EXPECT_EQ(instance->userId_, 101);
 }
