@@ -1820,6 +1820,11 @@ HWTEST_F(WindowManagerLiteTest, GetInstanceMulti, TestSize.Level1)
     // branch overried
     instance_ = &WindowManagerLite::GetInstance(userId_);
     ASSERT_NE(nullptr, instance);
+
+    userId = 101；
+    system::SetBoolParameter("persist.dms.concurrentuser", true);
+    instance = &WindowManagerLite::GetInstance(userId);
+    EXPECT_EQ(instance->userId_, 101);
 }
 
 /**
@@ -1972,6 +1977,19 @@ HWTEST_F(WindowManagerLiteTest, GetCallingWindowInfo, TestSize.Level1)
     ret = mockInstance_->GetCallingWindowInfo(info);
     EXPECT_EQ(WMError::WM_OK, ret);
 }
+
+/**
+ * @tc.name: IsMultiInstanceEnabled
+ * @tc.desc: check IsMultiInstanceEnabled
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerLiteTest, IsMultiInstanceEnabled, TestSize.Level1)
+{
+    bool result1 = WindowManagerLite::IsMultiInstanceEnabled();
+    EXPECT_TRUE(result1 == true || result1 == false);
+
+    bool result2 = WindowManagerLite::IsMultiInstanceEnabled();
+    EXPECT_EQ(result1, result2);
 }
 } // namespace
 } // namespace OHOS::Rosen

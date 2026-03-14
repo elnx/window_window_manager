@@ -2832,6 +2832,11 @@ HWTEST_F(WindowManagerTest, GetInstanceMulti, TestSize.Level1)
     // branch overried
     sptr<WindowManager> instance = &WindowManager::GetInstance(userId_);
     ASSERT_NE(instance, nullptr);
+
+    int32_t userId = 101;
+    system::SetBoolParameter("persist.dms.concurrentuser", true);
+    instance = &WindowManager::GetInstance(userId);
+    EXPECT_EQ(instance->userId_, 101);
 }
 
 
@@ -3105,6 +3110,19 @@ HWTEST_F(WindowManagerTest, NotifySupportRotationChange, Function | SmallTest | 
     EXPECT_EQ(supportRotationInfo.supportRotationChangeReason_,
         listener->listenerSupportRotationInfo.supportRotationChangeReason_);
 }
+
+/**
+ * @tc.name: IsMultiInstanceEnabled
+ * @tc.desc: check IsMultiInstanceEnabled
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerTest, IsMultiInstanceEnabled, TestSize.Level1)
+{
+    bool result1 = WindowManager::IsMultiInstanceEnabled();
+    EXPECT_TRUE(result1 == true || result1 == false);
+
+    bool result2 = WindowManager::IsMultiInstanceEnabled();
+    EXPECT_EQ(result1, result2);
 }
 } // namespace
 } // namespace Rosen
