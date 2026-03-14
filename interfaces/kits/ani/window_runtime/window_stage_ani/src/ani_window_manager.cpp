@@ -953,7 +953,7 @@ ani_ref AniWindowManager::OnCreateSubWindowAndBindParent(ani_env* env, ani_strin
         TLOGE(WmsLogTag::WMS_LIFE, "[ANI] context is nullptr");
         return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, "context is nullptr");
     }
-    sptr<WindowOption> windowOption = new (std::nothrow) WindowOption();
+    sptr<WindowOption> windowOption = sptr<WindowOption>::MakeSptr();
     if (windowOption == nullptr) {
         TLOGE(WmsLogTag::WMS_LIFE, "[ANI] create window option failed");
         return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, "create window option failed");

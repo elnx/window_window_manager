@@ -9339,7 +9339,7 @@ EnableIfSame<T, IParentLifecycleEventListener,
 
 WMError WindowSessionImpl::RegisterParentLifecycleEventListener(const sptr<IParentLifecycleEventListener>& listener)
 {
-    TLOGI(WmsLogTag::WMS_LIFE, "Start register");
+    TLOGI(WmsLogTag::WMS_LIFE, "Start register, id: %{public}d", GetPersistentId());
     if (listener) {
         std::lock_guard<std::mutex> lockListener(parentLifecycleEventListenerMutex_);
         return RegisterListener(parentLifecycleEventListeners_[GetPersistentId()], listener);
@@ -9347,12 +9347,11 @@ WMError WindowSessionImpl::RegisterParentLifecycleEventListener(const sptr<IPare
         TLOGE(WmsLogTag::WMS_LIFE, "id: %{public}d, listener is null", GetPersistentId());
         return WMError::WM_ERROR_NULLPTR;
     }
-    return WMError::WM_OK;
 }
  	  
 WMError WindowSessionImpl::UnregisterParentLifecycleEventListener(const sptr<IParentLifecycleEventListener>& listener)
 {
-    TLOGI(WmsLogTag::WMS_LIFE, "Start unregister");
+    TLOGI(WmsLogTag::WMS_LIFE, "Start unregister, id: %{public}d", GetPersistentId());
     std::lock_guard<std::mutex> lockListener(parentLifecycleEventListenerMutex_);
     return UnregisterListener(parentLifecycleEventListeners_[GetPersistentId()], listener);
 }

@@ -2215,7 +2215,7 @@ napi_value JsWindowManager::OnCreateSubWindowAndBindParent(napi_env env, napi_ca
                 "[window][CreateSubWindowAndBindParent]msg: Context is nullptr"));
             return;
         }
-        sptr<WindowOption> windowOption = new (std::nothrow) WindowOption();
+        sptr<WindowOption> windowOption = sptr<WindowOption>::MakeSptr();
         if (windowOption == nullptr) {
             TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s new window option failed", where);
             task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY,
@@ -2261,7 +2261,6 @@ napi_value JsWindowManager::OnCreateSubWindowAndBindParent(napi_env env, napi_ca
     }
     return result;
 }
-
 
 napi_value JsWindowManagerInit(napi_env env, napi_value exportObj)
 {

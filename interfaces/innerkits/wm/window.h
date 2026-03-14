@@ -2131,7 +2131,7 @@ public:
     /**
      * @brief Register parent window lifecycle listener.
      *
-     * @param listener WindowLifeCycle listener.
+     * @param listener ParentLifeCycleListener listener.
      * @return WM_OK means register success, others means register failed.
      */
     virtual WMError RegisterParentLifecycleEventListener(const sptr<IParentLifeCycleEventListener>& listener)

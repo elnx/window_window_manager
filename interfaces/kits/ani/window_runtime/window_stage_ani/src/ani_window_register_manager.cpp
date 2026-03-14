@@ -1016,6 +1016,7 @@ WmErrorCode AniWindowRegisterManager::ProcessParentLifecycleEventRegister(const 
     const sptr<Window>& window, bool isRegister, ani_env* env)
 {
     if (window == nullptr || listener == nullptr) {
+        TLOGE(WmsLogTag::WMS_LIFE, "[ANI] window or listener is null");
         return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
     }
     sptr<IParentLifecycleEventListener> thisListener(listener);

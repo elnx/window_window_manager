@@ -979,17 +979,17 @@ void AniWindowListener::OnFreeWindowModeChange(bool isInFreeWindowMode)
 
 void AniWindowListener::OnParentForeground(int32_t windowId)
 {
-    TLOGI(WmsLogTag::WMS_LIFE, "[ANI]");
-    auto task = [self = weakRef_, vm = vm_, windowId] {
+    TLOGI(WmsLogTag::WMS_LIFE, "[ANI] window id: %{public}d", windowId);
+    auto task = [self = weakRef_, vm = vm_, windowId, where = __func__] {
         auto thisListener = self.promote();
         if (thisListener == nullptr || vm == nullptr || thisListener->aniCallback_ == nullptr) {
-            TLOGNE(WmsLogTag::WMS_LIFE, "[ANI]this listener, vm or callback is nullptr");
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s: [ANI]this listener, vm or callback is nullptr", where);
             return;
         }
         ani_env* env = nullptr;
         ani_status ret = vm->GetEnv(ANI_VERSION_1, &env);
         if (ret != ANI_OK || env == nullptr) {
-            TLOGNE(WmsLogTag::WMS_LIFE, "[ANI]get env failed, ret: %{public}u", ret);
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s: [ANI]get env failed, ret: %{public}u", where, ret);
             return;
         }
         AniWindowUtils::CallAniFunctionVoid(env, "@ohos.window.window", "runParentLifecycleEventCallback", nullptr,
@@ -1004,17 +1004,17 @@ void AniWindowListener::OnParentForeground(int32_t windowId)
 
 void AniWindowListener::OnParentActive(int32_t windowId)
 {
-    TLOGI(WmsLogTag::WMS_LIFE, "[ANI]");
-    auto task = [self = weakRef_, vm = vm_, windowId] {
+    TLOGI(WmsLogTag::WMS_LIFE, "[ANI] window id: %{public}d", windowId);
+    auto task = [self = weakRef_, vm = vm_, windowId, where = __func__] {
         auto thisListener = self.promote();
         if (thisListener == nullptr || vm == nullptr || thisListener->aniCallback_ == nullptr) {
-            TLOGNE(WmsLogTag::WMS_LIFE, "[ANI]this listener, vm or callback is nullptr");
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s: [ANI]this listener, vm or callback is nullptr", where);
             return;
         }
         ani_env* env = nullptr;
         ani_status ret = vm->GetEnv(ANI_VERSION_1, &env);
         if (ret != ANI_OK || env == nullptr) {
-            TLOGNE(WmsLogTag::WMS_LIFE, "[ANI]get env failed, ret: %{public}u", ret);
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s: [ANI]get env failed, ret: %{public}u", where, ret);
             return;
         }
         AniWindowUtils::CallAniFunctionVoid(env, "@ohos.window.window", "runParentLifecycleEventCallback", nullptr,
@@ -1029,17 +1029,17 @@ void AniWindowListener::OnParentActive(int32_t windowId)
 
 void AniWindowListener::OnParentInactive(int32_t windowId)
 {
-    TLOGI(WmsLogTag::WMS_LIFE, "[ANI]");
-    auto task = [self = weakRef_, vm = vm_, windowId] {
+    TLOGI(WmsLogTag::WMS_LIFE, "[ANI] window id: %{public}d", windowId);
+    auto task = [self = weakRef_, vm = vm_, windowId, where = __func__] {
         auto thisListener = self.promote();
         if (thisListener == nullptr || vm == nullptr || thisListener->aniCallback_ == nullptr) {
-            TLOGNE(WmsLogTag::WMS_LIFE, "[ANI]this listener, vm or callback is nullptr");
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s: [ANI]this listener, vm or callback is nullptr", where);
             return;
         }
         ani_env* env = nullptr;
         ani_status ret = vm->GetEnv(ANI_VERSION_1, &env);
         if (ret != ANI_OK || env == nullptr) {
-            TLOGNE(WmsLogTag::WMS_LIFE, "[ANI]get env failed, ret: %{public}u", ret);
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s: [ANI]get env failed, ret: %{public}u", where, ret);
             return;
         }
         AniWindowUtils::CallAniFunctionVoid(env, "@ohos.window.window", "runParentLifecycleEventCallback", nullptr,
@@ -1054,17 +1054,17 @@ void AniWindowListener::OnParentInactive(int32_t windowId)
 
 void AniWindowListener::OnParentBackground(int32_t windowId)
 {
-    TLOGI(WmsLogTag::WMS_LIFE, "[ANI]");
-    auto task = [self = weakRef_, vm = vm_, windowId] {
+    TLOGI(WmsLogTag::WMS_LIFE, "[ANI] window id: %{public}d", windowId);
+    auto task = [self = weakRef_, vm = vm_, windowId, where = __func__] {
         auto thisListener = self.promote();
         if (thisListener == nullptr || vm == nullptr || thisListener->aniCallback_ == nullptr) {
-            TLOGNE(WmsLogTag::WMS_LIFE, "[ANI]this listener, vm or callback is nullptr");
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s: [ANI]this listener, vm or callback is nullptr", where);
             return;
         }
         ani_env* env = nullptr;
         ani_status ret = vm->GetEnv(ANI_VERSION_1, &env);
         if (ret != ANI_OK || env == nullptr) {
-            TLOGNE(WmsLogTag::WMS_LIFE, "[ANI]get env failed, ret: %{public}u", ret);
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s: [ANI]get env failed, ret: %{public}u", where, ret);
             return;
         }
         AniWindowUtils::CallAniFunctionVoid(env, "@ohos.window.window", "runParentLifecycleEventCallback", nullptr,
@@ -1079,17 +1079,17 @@ void AniWindowListener::OnParentBackground(int32_t windowId)
 
 void AniWindowListener::OnParentDestroyed(int32_t windowId)
 {
-    TLOGI(WmsLogTag::WMS_LIFE, "[ANI]");
-    auto task = [self = weakRef_, vm = vm_, windowId] {
+    TLOGI(WmsLogTag::WMS_LIFE, "[ANI] window id: %{public}d", windowId);
+    auto task = [self = weakRef_, vm = vm_, windowId, where = __func__] {
         auto thisListener = self.promote();
         if (thisListener == nullptr || vm == nullptr || thisListener->aniCallback_ == nullptr) {
-            TLOGNE(WmsLogTag::WMS_LIFE, "[ANI]this listener, vm or callback is nullptr");
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s: [ANI]this listener, vm or callback is nullptr", where);
             return;
         }
         ani_env* env = nullptr;
         ani_status ret = vm->GetEnv(ANI_VERSION_1, &env);
         if (ret != ANI_OK || env == nullptr) {
-            TLOGNE(WmsLogTag::WMS_LIFE, "[ANI]get env failed, ret: %{public}u", ret);
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s: [ANI]get env failed, ret: %{public}u", where, ret);
             return;
         }
         AniWindowUtils::CallAniFunctionVoid(env, "@ohos.window.window", "runParentLifecycleEventCallback", nullptr,
