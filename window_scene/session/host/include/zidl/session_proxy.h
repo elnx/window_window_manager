@@ -241,6 +241,11 @@ public:
     WSError RestartApp(const std::shared_ptr<AAFwk::Want>& want) override;
     
     WMError SendCommonEvent(int32_t command, const std::vector<int32_t>& parameters) override;
+
+    /**
+     * Float View
+     */
+    void NotifyFloatViewPrepareClose() override;
 private:
     static inline BrokerDelegator<SessionProxy> delegator_;
 };

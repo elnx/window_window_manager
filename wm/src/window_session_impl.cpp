@@ -66,6 +66,7 @@
 #include "wm_common_inner.h"
 #include "window_input_redistribute_impl.h"
 #include "page_switch_log.h"
+#include "float_view_manager.h"
 
 namespace OHOS::Accessibility {
 class AccessibilityEventInfo;
@@ -6440,6 +6441,16 @@ WMError WindowSessionImpl::GetFloatingBallWindowId(uint32_t& windowId)
     return ret;
 }
 
+WSError WindowSessionImpl::SendFwActionEvent(const std::string& action)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "action: %{public}s", action.c_str());
+    auto task = [action]() {
+        FloatViewManager::DoActionEvent(action);
+    };
+    handler_->PostTask(task, "WMS_WindowSessionImpl_SendFwActionEvent");
+    return WSError::WS_OK;
+}
+
 WMError WindowSessionImpl::RegisterTouchOutsideListener(const sptr<ITouchOutsideListener>& listener)
 {
     bool isUpdate = false;
@@ -8057,6 +8068,18 @@ void WindowSessionImpl::NotifyPrepareCloseFloatingBall()
     auto hostSession = GetHostSession();
     CHECK_HOST_SESSION_RETURN_IF_NULL(hostSession);
     hostSession->NotifyFloatingBallPrepareClose();
+}
+
+void WindowSessionImpl::NotifyPrepareCloseFloatView()
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "NotifyPrepareCloseFloatView");
+    if (IsWindowSessionInvalid()) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "session is invalid");
+        return;
+    }
+    auto hostSession = GetHostSession();
+    CHECK_HOST_SESSION_RETURN_IF_NULL(hostSession);
+    hostSession->NotifyFloatViewPrepareClose();
 }
 
 WindowStatus WindowSessionImpl::GetWindowStatusInner(WindowMode mode)

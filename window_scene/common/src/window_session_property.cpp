@@ -924,6 +924,18 @@ FloatingBallTemplateInfo WindowSessionProperty::GetFbTemplateInfo() const
     return fbTemplateInfo_;
 }
 
+void WindowSessionProperty::SetFwTemplateInfo(const FloatViewTemplateInfo& fwTemplateInfo)
+{
+    std::lock_guard<std::mutex> lock(fwTemplateMutex_);
+    fwTemplateInfo_ = fwTemplateInfo;
+}
+
+FloatViewTemplateInfo WindowSessionProperty::GetFwTemplateInfo() const
+{
+    std::lock_guard<std::mutex> lock(fwTemplateMutex_);
+    return fwTemplateInfo_;
+}
+
 void WindowSessionProperty::SetIsNeedUpdateWindowMode(bool isNeedUpdateWindowMode)
 {
     isNeedUpdateWindowMode_ = isNeedUpdateWindowMode;
@@ -1154,6 +1166,26 @@ void WindowSessionProperty::UnmarshallingFbTemplateInfo(Parcel& parcel, WindowSe
         return;
     }
     property->SetFbTemplateInfo(*fbTemplateInfo);
+}
+
+bool WindowSessionProperty::MarshallingFwTemplateInfo(Parcel& parcel) const
+{
+    if (!WindowHelper::IsFwWindow(type_)) {
+        return true;
+    }
+    return parcel.WriteParcelable(&fwTemplateInfo_);
+}
+
+void WindowSessionProperty::UnmarshallingFwTemplateInfo(Parcel& parcel, WindowSessionProperty* property)
+{
+    if (!WindowHelper::IsFwWindow(property->GetWindowType())) {
+        return;
+    }
+    sptr<FloatViewTemplateInfo> fwTemplateInfo = parcel.ReadParcelable<FloatViewTemplateInfo>();
+    if (fwTemplateInfo == nullptr) {
+        return;
+    }
+    property->SetFwTemplateInfo(*fwTemplateInfo);
 }
 
 bool WindowSessionProperty::MarshallingWindowMask(Parcel& parcel) const
@@ -1493,7 +1525,8 @@ bool WindowSessionProperty::Marshalling(Parcel& parcel) const
         parcel.WriteBool(isRotationLock_) &&
         parcel.WriteInt32(frameNum_) &&
         parcel.WriteBool(isPrelaunch_) &&
-        parcel.WriteBool(isAppBufferReady_);
+        parcel.WriteBool(isAppBufferReady_) &&
+        MarshallingFwTemplateInfo(parcel) &&;
 }
 
 WindowSessionProperty* WindowSessionProperty::Unmarshalling(Parcel& parcel)
@@ -1617,6 +1650,7 @@ WindowSessionProperty* WindowSessionProperty::Unmarshalling(Parcel& parcel)
     property->SetFrameNum(parcel.ReadInt32());
     property->SetPrelaunch(parcel.ReadBool());
     property->SetAppBufferReady(parcel.ReadBool());
+    UnmarshallingFwTemplateInfo(parcel, property);
     return property;
 }
 

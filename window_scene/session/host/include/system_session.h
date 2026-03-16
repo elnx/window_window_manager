@@ -59,6 +59,14 @@ public:
     void SetFloatingBallRestoreMainWindowCallback(NotifyRestoreFloatingBallMainWindowFunc&& func) override;
     void RegisterGetFbPanelWindowIdFunc(GetFbPanelWindowIdFunc&& func) override;
 
+    /**
+     * Float view
+     */
+    void SetFwTemplateInfo(const FloatViewTemplateInfo& fwTemplateInfo) override;
+    WSError StopFloatView() override;
+    void SetFloatViewStopCallback(NotifyStopFloatViewFunc&& func) override;
+    WSError SendFwActionEvent(const std::string& action) override;
+
     /*
      * Float Window
      */
@@ -78,6 +86,11 @@ protected:
     void NotifyRestoreFloatingBallMainWindow(const std::shared_ptr<AAFwk::Want>& want) override;
 
     /*
+     * Float View Window
+     */
+    void NotifyStopFloatView() override;
+
+    /*
      * Float Window
      */
     void NotifyRestoreFloatMainWindow(const std::shared_ptr<AAFwk::WantParams>& wantParameters);
@@ -94,6 +107,11 @@ private:
     std::shared_mutex fbCallBackMutex_;
     bool needStopFb_ = false;
     std::shared_ptr<AAFwk::Want> fbWant_ = nullptr;
+
+    /*
+     * Float View Window
+     */
+    bool needStopFw_ = false;
 
     GetFbPanelWindowIdFunc getFbPanelWindowIdFunc_;
     GetIsRecentStateFunc getIsRecentStateFunc_;

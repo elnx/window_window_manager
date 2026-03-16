@@ -724,6 +724,21 @@ public:
     {
         return WMError::WM_OK;
     }
+
+    /**
+     * @brief Close float view window while stopFw is called.
+     *
+     * Notify system that float view window is stopping and execute animation.
+     */
+    virtual void NotifyFloatViewPrepareClose() {}
+
+    /**
+     * @brief Notify prepare to close float view window
+     */
+    virtual WSError StopFloatView()
+    {
+        return WSError::WS_OK;
+    }
 };
 } // namespace OHOS::Rosen
 

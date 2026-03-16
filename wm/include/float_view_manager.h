@@ -16,6 +16,7 @@
 #define OHOS_FLOAT_VIEW_MANAGER_H
 
 #include "window.h"
+#include "float_view_controller.h"
  
 namespace OHOS {
 namespace Rosen {
@@ -24,6 +25,18 @@ public:
     FloatViewManager() = default;
     virtual ~FloatViewManager() = default;
     static bool IsSupportFloatView();
+
+    static bool HasActiveController();
+    static bool IsActiveController(const wptr<FloatViewController>& fwController);
+    static void SetActiveController(const sptr<FloatViewController>& fwController);
+    static void RemoveActiveController(const wptr<FloatViewController>& fwController);
+
+    static void DoActionEvent(const std::string& actionName);
+private:
+    static void DoActionClose();
+
+    // controller in use
+    static sptr<FloatViewController> activeController_;
 };
 } // namespace Rosen
 } // namespace OHOS

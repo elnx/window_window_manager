@@ -3320,6 +3320,14 @@ void SceneSessionManager::InitFbWindow(const sptr<SceneSession>& sceneSession,
     }
 }
 
+void SceneSessionManager::InitFwWindow(const sptr<SceneSession>& sceneSession,
+    const sptr<WindowSessionProperty>& property)
+{
+    if (property != nullptr && WindowHelper::IsFwWindow(property->GetWindowType())) {
+        sceneSession->SetFwTemplateInfo(property->GetFwTemplateInfo());
+    }
+}
+
 void SceneSessionManager::NotifySessionUpdate(const SessionInfo& sessionInfo, ActionType action, ScreenId fromScreenId)
 {
     taskScheduler_->PostAsyncTask([abilityName = sessionInfo.abilityName_,

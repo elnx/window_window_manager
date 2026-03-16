@@ -4217,6 +4217,29 @@ void SessionProxy::NotifyFloatingBallPrepareClose()
     }
 }
 
+void SessionProxy::NotifyFloatViewPrepareClose()
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "NotifyFloatViewPrepareClose");
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option(MessageOption::TF_ASYNC);
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "writeInterfaceToken failed");
+        return;
+    }
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "remote is null");
+        return;
+    }
+    auto errCode = remote->SendRequest(
+        static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_NOTIFY_FLOAT_VIEW_PREPARE_CLOSE), data, reply, option);
+    if (errCode != ERR_NONE) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "SendRequest failed code: %{public}d", errCode);
+        return;
+    }
+}
+
 WSError SessionProxy::NotifyIsFullScreenInForceSplitMode(bool isFullScreen)
 {
     MessageParcel data;
