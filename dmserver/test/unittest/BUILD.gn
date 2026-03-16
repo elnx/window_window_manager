@@ -128,7 +128,10 @@ ohos_unittest("dmserver_display_manager_ipc_service_test") {
 ohos_unittest("dmserver_display_manager_service_test") {
   module_out_path = module_out_path
 
-  sources = [ "display_manager_service_test.cpp" ]
+  sources = [
+    "${window_base_path}/window_scene/test/mock/mock_accesstoken_kit.cpp",
+    "display_manager_service_test.cpp"
+  ]
 
   deps = [ ":dmserver_unittest_common" ]
 

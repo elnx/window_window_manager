@@ -19,6 +19,7 @@
 #include "display_manager_adapter.h"
 #include "display_manager_config.h"
 #include "display_manager_service.h"
+#include "mock_accesstoken_kit.h"
 #include "mock_rs_display_node.h"
 #include "scene_board_judgement.h"
 
@@ -333,6 +334,47 @@ HWTEST_F(DisplayManagerServiceTest, ScreenColor, TestSize.Level1)
 
     ASSERT_EQ(DMError::DM_ERROR_INVALID_PARAM, dms_->SetScreenColorTransform(SCREEN_ID_INVALID));
     ASSERT_EQ(DMError::DM_ERROR_INVALID_PARAM, dms_->SetScreenColorTransform(0));
+}
+
+/**
+ * @tc.name: SetScreenColorTransform
+ * @tc.desc: SetScreenColorTransform Permission
+ * @tc.type: FUNC
+ */
+HWTEST_F(DisplayManagerServiceTest, SetScreenColorTransform, TestSize.Level1)
+{
+    MockAccesstokenKit::MockIsSystemApp(false);
+    MockSessionPermission::MockIsStarByHdcd(true);
+    ASSERT_EQ(DMError::DM_ERROR_NOT_SYSTEM_APP, dms_->SetScreenColorTransform(0));
+
+    MockAccesstokenKit::MockIsSystemApp(true);
+    MockSessionPermission::MockIsStarByHdcd(false);
+    ASSERT_EQ(DMError::DM_ERROR_NOT_SYSTEM_APP, dms_->SetScreenColorTransform(0));
+
+    MockAccesstokenKit::MockIsSystemApp(true);
+    MockSessionPermission::MockIsStarByHdcd(true);
+    ASSERT_NE(DMError::DM_ERROR_NOT_SYSTEM_APP, dms_->SetScreenColorTransform(0));
+}
+
+/**
+ * @tc.name: SetScreenColorGamut
+ * @tc.desc: SetScreenColorGamut Permission
+ * @tc.type: FUNC
+ */
+HWTEST_F(DisplayManagerServiceTest, SetScreenColorGamut, TestSize.Level1)
+{
+    colorGamut = ScreenColorGamut::COLOR_GAMUT_SRGB;
+    MockAccesstokenKit::MockIsSystemApp(false);
+    MockSessionPermission::MockIsStarByHdcd(true);
+    ASSERT_EQ(DMError::DM_ERROR_NOT_SYSTEM_APP, dms_->SetScreenColorGamut(0, colorGamut));
+
+    MockAccesstokenKit::MockIsSystemApp(true);
+    MockSessionPermission::MockIsStarByHdcd(false);
+    ASSERT_EQ(DMError::DM_ERROR_NOT_SYSTEM_APP, dms_->SetScreenColorGamut(0, colorGamut));
+
+    MockAccesstokenKit::MockIsSystemApp(true);
+    MockSessionPermission::MockIsStarByHdcd(true);
+    ASSERT_NE(DMError::DM_ERROR_NOT_SYSTEM_APP, dms_->SetScreenColorGamut(0, colorGamut));
 }
 
 /**
