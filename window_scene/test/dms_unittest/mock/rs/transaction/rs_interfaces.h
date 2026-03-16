@@ -84,7 +84,7 @@ public:
     int32_t GetBrightnessInfo(ScreenId screenId, BrightnessInfo& brightnessInfo);
     bool TakeSurfaceCapture(std::shared_ptr<RSDisplayNode> node, std::shared_ptr<SurfaceCaptureCallback> callback,
                             RSSurfaceCaptureConfig captureConfig = {});
-    bool FreezeScreen(std::shared_ptr<RSDisplayNode> node, bool isFreeze);
+    bool FreezeScreen(std::shared_ptr<RSDisplayNode> node, bool isFreeze, bool needSync = false);
     uint32_t SetScreenActiveMode(ScreenId id, uint32_t modeId);
     int32_t SetRogScreenResolution(ScreenId id, uint32_t width, uint32_t height);
     int32_t SetPhysicalScreenResolution(ScreenId id, uint32_t width, uint32_t height);
@@ -141,6 +141,7 @@ public:
     int32_t AddVirtualScreenWhiteList(ScreenId id, const std::vector<NodeId>& whiteList);
     int32_t RemoveVirtualScreenWhiteList(ScreenId id, const std::vector<NodeId>& whiteList);
     int32_t SetLogicalCameraRotationCorrection(ScreenId id, ScreenRotation screenRotation);
+    ScreenId GetActiveScreenId();
 };
 }  // namespace Rosen
 }  // namespace OHOS
