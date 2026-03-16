@@ -728,6 +728,13 @@ HWTEST_F(SceneSessionManagerTest11, CreateAndConnectSpecificSession01, TestSize.
     result = ssm_->CreateAndConnectSpecificSession(
         sessionStage, eventChannel, node, property, persistentId, session, systemConfig, iRemoteObjectMocker);
     ASSERT_EQ(WSError::WS_OK, result);
+    sptr<SceneSession> panelSession = GetSceneSession("Fb_panel10");
+    panelSession->GetSessionProperty()->SetWindowName("Fb_panel10");
+    panelSession->GetSessionProperty()->SetWindowType(WindowType::WINDOW_TYPE_FB);
+    ssm_->sceneSessionMap_.insert({ 10, panelSession });
+    result = ssm_->CreateAndConnectSpecificSession(
+        sessionStage, eventChannel, node, property, persistentId, session, systemConfig, iRemoteObjectMocker);
+    ASSERT_EQ(WSError::WS_OK, result);
 }
 
 /**
@@ -1848,6 +1855,9 @@ HWTEST_F(SceneSessionManagerTest11, GetFbPanelWindowId, TestSize.Level1)
 {
     ASSERT_NE(nullptr, ssm_);
     uint32_t windowId = 0;
+    ssm_->needCreatePanel = true;
+    EXPECT_EQ(WMError::WM_ERROR_FB_INTERNAL_ERROR, ssm_->GetFbPanelWindowId(windowId));
+    ssm_->needCreatePanel = false;
     EXPECT_EQ(WMError::WM_ERROR_FB_INTERNAL_ERROR, ssm_->GetFbPanelWindowId(windowId));
     ssm_->sceneSessionMap_.insert({0, nullptr});
     ssm_->sceneSessionMap_.insert({1, CreateSceneSession("", WindowType::WINDOW_TYPE_PIP)});
@@ -1855,10 +1865,8 @@ HWTEST_F(SceneSessionManagerTest11, GetFbPanelWindowId, TestSize.Level1)
     sptr<SceneSession> sceneSession = CreateSceneSession("Fb_panel8", WindowType::WINDOW_TYPE_FB);
     ssm_->sceneSessionMap_.insert({3, sceneSession});
 
-    MockAccesstokenKit::MockAccessTokenKitRet(0);
     EXPECT_EQ(WMError::WM_OK, ssm_->GetFbPanelWindowId(windowId));
     EXPECT_EQ(sceneSession->GetWindowId(), windowId);
-    MockAccesstokenKit::MockAccessTokenKitRet(-1);
     ssm_->sceneSessionMap_.clear();
 }
 
