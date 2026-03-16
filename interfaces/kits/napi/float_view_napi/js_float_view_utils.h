@@ -20,6 +20,7 @@
 namespace OHOS {
 namespace Rosen {
 napi_value NapiGetUndefined(napi_env env);
+napi_status InitFwEnums(napi_env env, napi_value exports);
 } // namespace Rosen
 } // namespace OHOS
 #endif

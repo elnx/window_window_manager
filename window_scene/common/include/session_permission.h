@@ -31,6 +31,7 @@ constexpr const char* PERMISSION_VISIBLE_WINDOW_INFO = "ohos.permission.VISIBLE_
 constexpr const char* PERMISSION_WINDOW_TRANSPARENT = "ohos.permission.SET_WINDOW_TRANSPARENT";
 constexpr const char* PERMISSION_FLOATING_BALL = "ohos.permission.USE_FLOAT_BALL";
 constexpr const char* PERMISSION_FLOATING_BALL_AUTO_RESTORE = "ohos.permission.AUTO_RESTORE_MAIN_WINDOW";
+constexpr const char* PERMISSION_FLOAT_VIEW = "ohos.permission.FLOAT_VIEW";
 }
 class SessionPermission {
 public:

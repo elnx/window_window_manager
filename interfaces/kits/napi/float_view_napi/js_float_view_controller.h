@@ -27,8 +27,13 @@ public:
     explicit JsFloatViewController(const sptr<FloatViewController>& floatViewController);
     virtual ~JsFloatViewController();
     static void Finalizer(napi_env env, void* data, void* hint);
+    static napi_value Start(napi_env env, napi_callback_info info);
+    static napi_value Stop(napi_env env, napi_callback_info info);
 private:
-    sptr<FloatViewController> fvController_ = nullptr;
+    napi_value OnStartFloatView(napi_env env, napi_callback_info info);
+    napi_value OnStopFloatView(napi_env env, napi_callback_info info);
+
+    sptr<FloatViewController> fwController_ = nullptr;
 };
 } // namespace Rosen
 } // namespace OHOS

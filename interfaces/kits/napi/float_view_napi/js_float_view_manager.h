@@ -16,6 +16,7 @@
 #define OHOS_JS_FLOAT_VIEW_MANAGER_H
 
 #include "js_runtime_utils.h"
+#include "float_view_option.h"
 
 namespace OHOS {
 namespace Rosen {
@@ -29,6 +30,7 @@ public:
     static napi_value IsFloatViewEnabled(napi_env env, napi_callback_info info);
 private:
     napi_value OnCreateFloatViewController(napi_env env, napi_callback_info info);
+    std::string CheckAndGetParam(napi_env env, napi_callback_info info, FwOption& option);
     napi_value OnIsFloatViewEnabled(napi_env env, napi_callback_info info);
 };
 } // namespace Rosen

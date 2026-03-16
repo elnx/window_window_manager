@@ -382,6 +382,16 @@ public:
     {
         return WSError::WS_OK;
     }
+
+    /**
+     * @brief Send fw event to client.
+     *
+     * Send the fw event to client. Such as close events.
+     *
+     * @param action Indicates the action name.
+     * @return Returns WSError::WS_OK if called success, otherwise failed.
+     */
+    virtual WSError SendFwActionEvent(const std::string& action) = 0;
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_WINDOW_SCENE_SESSION_STAGE_INTERFACE_H

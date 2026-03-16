@@ -3322,6 +3322,14 @@ void SceneSessionManager::InitFbWindow(const sptr<SceneSession>& sceneSession,
     }
 }
 
+void SceneSessionManager::InitFwWindow(const sptr<SceneSession>& sceneSession,
+    const sptr<WindowSessionProperty>& property)
+{
+    if (property != nullptr && WindowHelper::IsFwWindow(property->GetWindowType())) {
+        sceneSession->SetFwTemplateInfo(property->GetFwTemplateInfo());
+    }
+}
+
 void SceneSessionManager::NotifySessionUpdate(const SessionInfo& sessionInfo, ActionType action, ScreenId fromScreenId)
 {
     taskScheduler_->PostAsyncTask([abilityName = sessionInfo.abilityName_,
@@ -4924,6 +4932,9 @@ bool SceneSessionManager::CheckSystemWindowPermission(const sptr<WindowSessionPr
     }
     if (type == WindowType::WINDOW_TYPE_FB) {
         return SessionPermission::VerifyCallingPermission(PermissionConstants::PERMISSION_FLOATING_BALL);
+    }
+    if (type == WindowType::WINDOW_TYPE_FW) {
+        return SessionPermission::VerifyCallingPermission(PermissionConstants::PERMISSION_FLOAT_VIEW);
     }
     if (type == WindowType::WINDOW_TYPE_FLOAT) {
         // WINDOW_TYPE_FLOAT could be created with the corresponding permission

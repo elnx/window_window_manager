@@ -15,18 +15,225 @@
 
 #include "float_view_controller.h"
 
+#include "float_view_manager.h"
 #include "window_manager_hilog.h"
 
 namespace OHOS {
 namespace Rosen {
-FloatViewController::FloatViewController()
+namespace {
+const std::string FW_WINDOW_NAME = "float_view_window";
+}
+FloatViewController::FloatViewController(const FwOption &option, napi_env env)
+    : weakRef_(this), option_(option), env_(env)
 {
-    TLOGI(WmsLogTag::WMS_SYSTEM, "FloatViewController create");
+    curState_ = FwWindowState::FW_STATE_UNDEFINED;
 }
 
 FloatViewController::~FloatViewController()
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "FloatViewController release");
+}
+
+void FloatViewController::UpdateMainWindow(const sptr<Window>& mainWindow)
+{
+    if (mainWindow == nullptr) {
+        return;
+    }
+    mainWindow_ = mainWindow;
+    mainWindowId_ = mainWindow->GetWindowId();
+}
+
+WMError FloatViewController::StartFloatView()
+{
+    {
+        std::lock_guard<std::mutex> lock(controllerMutex_);
+        if (FloatViewManager::HasActiveController() && !FloatViewManager::IsActiveController(this)) {
+            TLOGI(WmsLogTag::WMS_SYSTEM, "StartFloatView abort");
+            return WMError::WM_ERROR_FW_START_FAILED;
+        }
+        TLOGI(WmsLogTag::WMS_SYSTEM, "StartFloatView called");
+        templateType_ = option_.GetTemplate();
+        if (curState_ == FwWindowState::FW_STATE_STARTING || curState_ == FwWindowState::FW_STATE_STARTED) {
+            TLOGW(WmsLogTag::WMS_SYSTEM, "fwWindow state is: %{public}u, id: %{public}u, mainWindow: %{public}u",
+                curState_, (window_ == nullptr) ? INVALID_WINDOW_ID : window_->GetWindowId(), mainWindowId_);
+            return WMError::WM_ERROR_FW_REPEAT_OPERATION;
+        }
+        if (curState_ == FwWindowState::FW_STATE_STOPPING) {
+            TLOGW(WmsLogTag::WMS_SYSTEM, "fwWindow state is: %{public}u, id: %{public}u, mainWindow: %{public}u",
+                curState_, (window_ == nullptr) ? INVALID_WINDOW_ID : window_->GetWindowId(), mainWindowId_);
+            return WMError::WM_ERROR_FW_INVALID_STATE;
+        }
+        curState_ = FwWindowState::FW_STATE_STARTING;
+        FloatViewManager::SetActiveController(this);
+    }
+    auto errorCode = StartFloatViewInner();
+    if (errorCode != WMError::WM_OK) {
+        curState_ = FwWindowState::FW_STATE_ERROR;
+        FloatViewManager::RemoveActiveController(this);
+    }
+    return errorCode;
+}
+
+WMError FloatViewController::StartFloatViewInner()
+{
+    {
+        std::lock_guard<std::mutex> lock(optionMutex_);
+        WMError errCode = CreateFloatViewWindow();
+        if (errCode != WMError::WM_OK) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "Create fw window failed, err: %{public}u", errCode);
+            return errCode;
+        }
+        errCode = SetFloatViewContent();
+        if (errCode != WMError::WM_OK) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "Set fw window content failed, err: %{public}u", errCode);
+            (void)window_->Destroy();
+            return errCode;
+        }
+    }
+    // LCOV_EXCL_START
+    auto errCode = window_->Show(0, false);
+    if (errCode != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "Show fw window failed, err: %{public}u", errCode);
+        (void)window_->Destroy();
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    mainWindowLifeCycleListener_ = sptr<FloatViewController::WindowLifeCycleListener>::MakeSptr();
+    mainWindow_->RegisterLifeCycleListener(mainWindowLifeCycleListener_);
+    // todo: call back when sceneboard call back
+    return WMError::WM_OK;
+    // LCOV_EXCL_STOP
+}
+
+WMError FloatViewController::CreateFloatViewWindow()
+{
+    auto contextPtr = option_.GetContext();
+    if (contextPtr == nullptr || mainWindow_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "Create fw failed, invalid fwOption or mainWindow");
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    // LCOV_EXCL_START
+    auto mainWindowState = mainWindow_->GetWindowState();
+    TLOGI(WmsLogTag::WMS_SYSTEM, "mainWindow:%{public}u, mainWindowState:%{public}u",
+        mainWindowId_, mainWindowState);
+    if (mainWindowState != WindowState::STATE_SHOWN) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "mainWindow:%{public}u is not shown", mainWindowId_);
+        return WMError::WM_ERROR_FW_START_FAILED;
+    }
+    auto windowOption = sptr<WindowOption>::MakeSptr();
+    windowOption->SetWindowName(FW_WINDOW_NAME);
+    windowOption->SetWindowType(WindowType::WINDOW_TYPE_FW);
+    windowOption->SetWindowMode(WindowMode::WINDOW_MODE_FW);
+    windowOption->SetTouchable(false);
+    if (option_.IsRectValid()) {
+        windowOption->SetWindowRect(option_.GetRect());
+    }
+    FloatViewTemplateInfo fwTemplateInfo;
+    option_.GetFwTemplateInfo(fwTemplateInfo);
+    WMError errCode = WMError::WM_OK;
+    auto context = static_cast<std::weak_ptr<AbilityRuntime::Context>*>(contextPtr);
+    if (context == nullptr) {
+        TLOGW(WmsLogTag::WMS_SYSTEM, "Context is invalid when create window");
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    sptr<Window> window = Window::CreateFw(windowOption, fwTemplateInfo, context->lock(), errCode);
+    if (window == nullptr || errCode != WMError::WM_OK) {
+        TLOGW(WmsLogTag::WMS_SYSTEM, "Window create failed, reason: %{public}d", errCode);
+        return WMError::WM_ERROR_SYSTEM_ABNORMALLY;
+    }
+    window_ = window;
+    return WMError::WM_OK;
+    // LCOV_EXCL_STOP
+}
+
+WMError FloatViewController::SetFloatViewContent()
+{
+    if (window_ != nullptr && option_.IsUIPathValid()) {
+        napi_value storage = nullptr;
+        std::shared_ptr<NativeReference> storageRef = option_.GetStorage();
+        if (storageRef != nullptr) {
+            storage = storageRef->GetNapiValue();
+            TLOGI(WmsLogTag::WMS_SYSTEM, "StartFloatViewInner with localStorage");
+        }
+        auto errCode = window_->NapiSetUIContent(option_.GetUIPath(), env_, storage, BackupAndRestoreType::NONE,
+            nullptr, nullptr);
+        if (errCode != WMError::WM_OK) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "Set fw window content failed, err: %{public}u", errCode);
+            return WMError::WM_ERROR_INVALID_WINDOW;
+        }
+    }
+    return WMError::WM_OK;
+}
+
+void FloatViewController::WindowLifeCycleListener::AfterDestroyed()
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "float view AfterDestroyed");
+    // FloatViewManager::DoDestroy();
+}
+
+WMError FloatViewController::StopFloatViewFromClient()
+{
+    {
+        std::lock_guard<std::mutex> lock(controllerMutex_);
+        TLOGI(WmsLogTag::WMS_SYSTEM, "StopFloatViewFromClient");
+        if (curState_ == FwWindowState::FW_STATE_STOPPING ||
+            curState_ == FwWindowState::FW_STATE_STOPPED) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "Repeat stop request, curState: %{public}u", curState_);
+            return WMError::WM_ERROR_FW_REPEAT_OPERATION;
+        }
+        if (window_ == nullptr) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "window is nullptr when stop fw");
+            return WMError::WM_ERROR_INVALID_WINDOW;
+        }
+        stopFromClient_ = true;
+        curState_ = FwWindowState::FW_STATE_STOPPING;
+    }
+    window_->NotifyPrepareCloseFloatView();
+    return WMError::WM_OK;
+}
+
+WMError FloatViewController::StopFloatView()
+{
+    {
+        std::lock_guard<std::mutex> lock(controllerMutex_);
+        TLOGI(WmsLogTag::WMS_SYSTEM, "StopFloatView in");
+        if ((!stopFromClient_ && curState_ == FwWindowState::FW_STATE_STOPPING) ||
+            curState_ == FwWindowState::FW_STATE_STOPPED) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "Repeat stop request, curState: %{public}u", curState_);
+            return WMError::WM_ERROR_FW_REPEAT_OPERATION;
+        }
+        if (window_ == nullptr) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "window is nullptr when stop fw");
+            return WMError::WM_ERROR_INVALID_WINDOW;
+        }
+        curState_ = FwWindowState::FW_STATE_STOPPING;
+    }
+    return DestroyFloatViewWindow();
+}
+
+WMError FloatViewController::DestroyFloatViewWindow()
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "called");
+    if (window_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "window is nullptr when destroy fw");
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    // LCOV_EXCL_START
+    WMError ret = window_->Destroy();
+    if (ret != WMError::WM_OK) {
+        curState_ = FwWindowState::FW_STATE_ERROR;
+        TLOGE(WmsLogTag::WMS_SYSTEM, "window destroy failed, err:%{public}u", ret);
+        return WMError::WM_ERROR_SYSTEM_ABNORMALLY;
+    }
+    curState_ = FwWindowState::FW_STATE_STOPPED;
+    // todo: on state change
+    FloatViewManager::RemoveActiveController(weakRef_);
+    if (mainWindow_ != nullptr) {
+        mainWindow_->UnregisterLifeCycleListener(mainWindowLifeCycleListener_);
+    }
+    window_ = nullptr;
+    stopFromClient_ = false;
+    return WMError::WM_OK;
+    // LCOV_EXCL_STOP
 }
 } // namespace Rosen
 } // namespace OHOS
