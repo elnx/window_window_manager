@@ -30,6 +30,7 @@ constexpr uint32_t MIN_SYSTEM_WINDOW_WIDTH = 5;
 constexpr uint32_t MIN_SYSTEM_WINDOW_HEIGHT = 5;
 constexpr uint8_t MAX_FB_CLICK_COUNT = 8;
 const std::string FB_CLICK_EVENT = "click";
+const std::string FB_START_EVENT = "start";
 
 SystemSession::SystemSession(const SessionInfo& info, const sptr<SpecificSessionCallback>& specificCallback)
     : SceneSession(info, specificCallback)
@@ -601,6 +602,12 @@ WSError SystemSession::SendFbActionEvent(const std::string& action)
             ++fbClickCnt_;
         }
     }
+    if (action == FB_START_EVENT) {
+        if (notifyFbPanelCreateFinishedFunc_) {
+            notifyFbPanelCreateFinishedFunc_();
+            return WSError::WS_OK;
+        }
+    }
     return sessionStage_->SendFbActionEvent(action);
 }
 
@@ -765,5 +772,10 @@ void SystemSession::RegisterGetIsRecentStateFunc(GetIsRecentStateFunc&& callback
 void SystemSession::RegisterGetFbPanelWindowIdFunc(GetFbPanelWindowIdFunc&& callback)
 {
     getFbPanelWindowIdFunc_ = std::move(callback);
+}
+
+void SystemSession::RegisterNotifyFbPanelCreateFinished(std::function<void()>&& callback)
+{
+    notifyFbPanelCreateFinishedFunc_ = std::move(callback);
 }
 } // namespace OHOS::Rosen
