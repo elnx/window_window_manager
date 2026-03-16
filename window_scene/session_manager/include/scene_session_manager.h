@@ -1606,7 +1606,11 @@ private:
     /*
      * Floating ball
      */
+    std::condition_variable fbPanelCV;
+    std::mutex fbPanelCVMtx;
+    bool needCreatePanel;
     WSError IsFloatingBallValid(const sptr<SceneSession>& parentSession);
+    sptr<SceneSession> GetFbPanelWindowSession();
 
     void DestroySubSession(const sptr<SceneSession>& sceneSession);
     void DestroyToastSession(const sptr<SceneSession>& sceneSession);
