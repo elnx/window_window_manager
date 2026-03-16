@@ -79,7 +79,7 @@ bool RSInterfaces::TakeSurfaceCapture(std::shared_ptr<RSDisplayNode> node,
 {
     return true;
 }
-bool RSInterfaces::FreezeScreen(std::shared_ptr<RSDisplayNode> node, bool isFreeze)
+bool RSInterfaces::FreezeScreen(std::shared_ptr<RSDisplayNode> node, bool isFreeze, bool needSync)
 {
     return true;
 }
@@ -265,6 +265,11 @@ int32_t RSInterfaces::RemoveVirtualScreenWhiteList(ScreenId id, const std::vecto
 }
 
 int32_t RSInterfaces::SetLogicalCameraRotationCorrection(ScreenId id, ScreenRotation screenRotation)
+{
+    return 0;
+}
+
+ScreenId RSInterfaces::GetActiveScreenId()
 {
     return 0;
 }
