@@ -592,16 +592,16 @@ ani_object AniPiPWindow::NativeTransferStatic(ani_env* aniEnv, ani_class cls, an
     void *unwrapResult = nullptr;
     if (!arkts_esvalue_unwrap(aniEnv, input, &unwrapResult)) {
         TLOGE(WmsLogTag::WMS_PIP, "fail to unwrap input");
-        return AniPipUtils::AniThrowError(aniEnv, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return AniPipUtils::AniThrowError(aniEnv, WMError::WM_ERROR_INVALID_PARAM);
     }
     if (unwrapResult == nullptr) {
         TLOGE(WmsLogTag::WMS_PIP, "unwrapResult is nullptr");
-        return AniPipUtils::AniThrowError(aniEnv, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return AniPipUtils::AniThrowError(aniEnv, WMError::WM_ERROR_INVALID_PARAM);
     }
     JsPipController* JsPipController = static_cast<JsPipController*>(unwrapResult);
     if (JsPipController == nullptr) {
         TLOGE(WmsLogTag::WMS_PIP, "JsPipController is nullptr");
-        return AniPipUtils::AniThrowError(aniEnv, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return AniPipUtils::AniThrowError(aniEnv, WMError::WM_ERROR_INVALID_PARAM);
     }
 
     // get PictureInPictureController
@@ -612,7 +612,7 @@ ani_object AniPiPWindow::NativeTransferStatic(ani_env* aniEnv, ani_class cls, an
     sptr<PipOptionAni> pipOptionAni = new PipOptionAni();
     if (!AniPipUtils::TransferToPipOptionAni(env, pipOption, pipOptionAni)) {
         TLOGE(WmsLogTag::WMS_PIP, "fail to transfer PipOption to PipOptionAni");
-        return AniPipUtils::AniThrowError(aniEnv, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return AniPipUtils::AniThrowError(aniEnv, WMError::WM_ERROR_INVALID_PARAM);
     }
 
     // get pipControllerAni_
@@ -634,12 +634,12 @@ ani_object AniPiPWindow::NativeTransferDynamic(ani_env* aniEnv, ani_class cls, a
     AniPipController* aniPipController = reinterpret_cast<AniPipController*>(nativeObj);
     if (AniPipController == nullptr) {
         TLOGE(WmsLogTag::WMS_PIP, "AniPipController is nullptr");
-        return AniPipUtils::AniThrowError(aniEnv, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return AniPipUtils::AniThrowError(aniEnv, WMError::WM_ERROR_INVALID_PARAM);
     }
     napi_env napiEnv {};
     if (!arkts_napi_scope_open(aniEnv, &napiEnv)) {
         TLOGE(WmsLogTag::WMS_PIP, "napi scope open fail");
-        return AniPipUtils::AniThrowError(aniEnv, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return AniPipUtils::AniThrowError(aniEnv, WMError::WM_ERROR_INVALID_PARAM);
     }
 
     // create
@@ -648,19 +648,19 @@ ani_object AniPiPWindow::NativeTransferDynamic(ani_env* aniEnv, ani_class cls, a
     hybridgref ref {};
     if (!hybridgref_create_from_napi(napiEnv, jsWindowStage, &ref)) {
         TLOGE(WmsLogTag::WMS_PIP, "create hybridgref fail");
-        return AniPipUtils::AniThrowError(aniEnv, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return AniPipUtils::AniThrowError(aniEnv, WMError::WM_ERROR_INVALID_PARAM);
     }
     ani_object result {};
     if (!hybridgref_get_esvalue(aniEnv, ref, &result)) {
         TLOGE(WmsLogTag::WMS_PIP, "get esvalue fail");
-        return AniPipUtils::AniThrowError(aniEnv, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return AniPipUtils::AniThrowError(aniEnv, WMError::WM_ERROR_INVALID_PARAM);
     }
     if (!hybridgref_delete_from_napi(napiEnv, ref)) {
         TLOGE(WmsLogTag::WMS_PIP, "delete hybridgref fail");
     }
     if (!arkts_napi_scope_close_n(napiEnv, 0, nullptr, nullptr)) {
         TLOGE(WmsLogTag::WMS_PIP, "napi close scope fail");
-        return AniPipUtils::AniThrowError(aniEnv, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return AniPipUtils::AniThrowError(aniEnv, WMError::WM_ERROR_INVALID_PARAM);
     }
     return result;
 }

@@ -357,17 +357,17 @@ void AniPipUtils::TransferToPipControllerAni(sptr<PictureInPictureController>& p
         return;
     }
     pipControllerAni->SetPipWindow(pipController->GetPipWindow());
-    pipControllerAni->setControllerId(pipController->GetControllerId());
+    pipControllerAni->SetControllerId(pipController->GetControllerId());
     pipControllerAni->SetSurfaceId(pipController->GetSurfaceId());
     pipControllerAni->SetStateChangeReason(pipController->GetStateChangeReason());
-    pipControllerAni->curState_ = pipController->GetControllerState();
-    pipControllerAni->mainWindowLifeCycleListener_ = pipController->mainWindowLifeCycleListener_;
-    pipControllerAni->windowRect_ = pipController->windowRect_;
-    pipControllerAni->isAutoStartEnabled_ = pipController->isAutoStartEnabled_;
-    pipControllerAni->curActiveStatus_ = pipController->curActiveStatus_;
-    pipControllerAni->pipXComponentController_ = pipController->pipXComponentController_;
-    pipControllerAni->isStoppedFromClient_ = pipController->isStoppedFromClient_;
-    pipControllerAni->handleId_ = pipController->handleId_;
+    // pipControllerAni->curState_ = pipController->GetControllerState();
+    // pipControllerAni->mainWindowLifeCycleListener_ = pipController->mainWindowLifeCycleListener_;
+    // pipControllerAni->windowRect_ = pipController->windowRect_;
+    // pipControllerAni->isAutoStartEnabled_ = pipController->isAutoStartEnabled_;
+    // pipControllerAni->curActiveStatus_ = pipController->curActiveStatus_;
+    // pipControllerAni->pipXComponentController_ = pipController->pipXComponentController_;
+    // pipControllerAni->isStoppedFromClient_ = pipController->isStoppedFromClient_;
+    // pipControllerAni->handleId_ = pipController->handleId_;
     TLOGI(WmsLogTag::WMS_PIP, "finish");
 }
 
