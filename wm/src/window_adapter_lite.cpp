@@ -266,7 +266,7 @@ bool WindowAdapterLite::InitSSMProxy()
         return false;
     }
     if (!wmsDeath_) {
-        wmsDeath_ = sptr<WMSDeathRecipient>::MakeSptr(userId_);
+        wmsDeath_ = sptr<WMSDeathRecipient>::MakeSptr(screenId_);
     }
     if (remoteObject->IsProxyObject() && !remoteObject->AddDeathRecipient(wmsDeath_)) {
         TLOGE(WmsLogTag::WMS_SCB, "Failed to add death recipient");

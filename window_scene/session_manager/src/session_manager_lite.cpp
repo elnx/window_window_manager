@@ -26,7 +26,7 @@ namespace OHOS::Rosen {
 std::unordered_map<int32_t, sptr<SessionManagerLite>> SessionManagerLite::sessionManagerLiteMap_ = {};
 std::mutex SessionManagerLite::sessionManagerLiteMapMutex_;
 
-SessionManagerServiceLiteRecoverListener::SessionManagerServiceLiteRecoverListener(int32_t screenId) : userId_(screenId) {}
+SessionManagerServiceLiteRecoverListener::SessionManagerServiceLiteRecoverListener(int32_t screenId) : screenId_(screenId) {}
 
 int32_t SessionManagerServiceLiteRecoverListener::OnRemoteRequest(uint32_t code,
                                                                   MessageParcel& data,
@@ -516,7 +516,7 @@ void SessionManagerLite::RemoveSSMDeathRecipient()
     TLOGD(WmsLogTag::DEFAULT, "end");
 }
 
-SSMDeathRecipientLite::SSMDeathRecipientLite(const int32_t userId) : userId_(userId) {}
+SSMDeathRecipientLite::SSMDeathRecipientLite(const int32_t screenId) : screenId_(screenId) {}
 
 void SSMDeathRecipientLite::OnRemoteDied(const wptr<IRemoteObject>& wptrDeath)
 {
@@ -643,7 +643,7 @@ WMError SessionManagerLite::RegisterSMSRecoverListener()
     }
     std::string identity = IPCSkeleton::ResetCallingIdentity();
     // Note: No need to judge the err code, because ipc not necessarily return ERR_OK even though ipc send success.
-    mockSMSProxy->RegisterSMSRecoverListener(userId_, true, listener);
+    mockSMSProxy->RegisterSMSRecoverListener(screenId_, true, listener);
     IPCSkeleton::SetCallingIdentity(identity);
     {
         std::lock_guard<std::mutex> lock(smsRecoverListenerMutex_);
@@ -656,11 +656,11 @@ void SessionManagerLite::UnregisterSMSRecoverListener()
 {
     auto mockSMSProxy = GetMockSessionManagerServiceProxy();
     if (mockSMSProxy) {
-        mockSMSProxy->UnregisterSMSRecoverListener(userId_, true);
+        mockSMSProxy->UnregisterSMSRecoverListener(screenId_, true);
     }
     std::lock_guard<std::mutex> lock(smsRecoverListenerMutex_);
     isRecoverListenerRegistered_ = false;
-    TLOGI(WmsLogTag::WMS_RECOVER, "Unregister end, userId_=%{public}d", userId_);
+    TLOGI(WmsLogTag::WMS_RECOVER, "Unregister end, screenId_=%{public}d", screenId_);
 }
 
 void SessionManagerLite::OnWMSConnectionChangedCallback(int32_t userId, int32_t screenId, bool isConnected)
@@ -680,12 +680,12 @@ void SessionManagerLite::OnWMSConnectionChangedCallback(int32_t userId, int32_t 
     }
 }
 
-FoundationDeathRecipientLite::FoundationDeathRecipientLite(const int32_t userId) : userId_(userId) {}
+FoundationDeathRecipientLite::FoundationDeathRecipientLite(const int32_t screenId) : screenId_(screenId) {}
 
 void FoundationDeathRecipientLite::OnRemoteDied(const wptr<IRemoteObject>& wptrDeath)
 {
     TLOGI(WmsLogTag::WMS_RECOVER, "Foundation died");
-    SessionManagerLite::GetInstance(userId_).OnFoundationDied();
+    SessionManagerLite::GetInstance(screenId_).OnFoundationDied();
 }
 
 void SessionManagerLite::OnFoundationDied()
