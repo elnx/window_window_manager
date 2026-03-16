@@ -3242,6 +3242,7 @@ sptr<SceneSession> SceneSessionManager::RequestSceneSession(const SessionInfo& s
                 MultiInstanceManager::GetInstance().IncreaseInstanceKeyRefCount(sceneSession);
             }
         }
+        fbWindowInfoPromise.set_value(true);
         PerformRegisterInRequestSceneSession(sceneSession);
         NotifySessionUpdate(sessionInfo, ActionType::SINGLE_START);
         TLOGNI(WmsLogTag::WMS_LIFE, "%{public}s: id: %{public}d, type: %{public}d, instanceKey: %{public}s, "
@@ -4558,6 +4559,7 @@ WSError SceneSessionManager::CreateAndConnectSpecificSession(const sptr<ISession
         if (ret != WSError::WS_OK) {
             return ret;
         }
+        fbWindowInfoFuture = fbWindowInfoPromise.get_future();
     }
 
     TLOGI(WmsLogTag::WMS_LIFE, "create specific start, name:%{public}s, type:%{public}d, touchable:%{public}d",
@@ -18914,6 +18916,9 @@ void SceneSessionManager::ConfigSupportFunctionType(SupportFunctionType funcType
 
 WMError SceneSessionManager::GetFbPanelWindowId(uint32_t& windowId)
 {
+    if (fbWindowInfoFuture.valid()) {
+        fbWindowInfoFuture.get();
+    }
     std::shared_lock<std::shared_mutex> lock(sceneSessionMapMutex_);
     for (const auto& iter : sceneSessionMap_) {
         auto& session = iter.second;

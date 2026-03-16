@@ -20,6 +20,7 @@
 #include <unordered_map>
 #include <mutex>
 #include <shared_mutex>
+#include <future>
 
 #ifndef OHOS_BUILD_ENABLE_SECURITY_COMPONENT // pointer_envent.h
 #define OHOS_BUILD_ENABLE_SECURITY_COMPONENT
@@ -945,6 +946,8 @@ protected:
 private:
     std::atomic<bool> enterRecent_ { false };
     std::atomic<bool> scbIsRecent_ { false };
+    std::promise<bool> fbWindowInfoPromise;
+    std::future<bool> fbWindowInfoFuture;
     bool isKeyboardPanelEnabled_ = false;
     bool isTrayAppForeground_ = false;
     bool isSupportPcAppInPhone_ = false;
