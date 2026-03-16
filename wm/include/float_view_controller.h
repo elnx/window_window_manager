@@ -17,13 +17,47 @@
 #define OHOS_FLOAT_VIEW_CONTROLLER_H
 
 #include <refbase.h>
+#include "window.h"
+#include "wm_common.h"
+#include "float_view_option.h"
 
 namespace OHOS {
 namespace Rosen {
 class FloatViewController : public RefBase {
 public:
-    FloatViewController();
+    FloatViewController(const FwOption &option, napi_env env);
     virtual ~FloatViewController();
+    void UpdateMainWindow(const sptr<Window>& mainWindow);
+    WMError StartFloatView();
+    WMError StopFloatViewFromClient();
+    WMError StopFloatView();
+    WMError SetUIContext(const std::string contextUrl, const std::shared_ptr<NativeReference>& contentStorage);
+private:
+    WMError StartFloatViewInner();
+    WMError CreateFloatViewWindow();
+    WMError SetFloatViewContext();
+    WMError DestroyFloatViewWindow();
+    WMError SetUIContextInner();
+
+    wptr<FloatViewController> weakRef_ = nullptr;
+    sptr<Window> window_ = nullptr;
+    sptr<Window> mainWindow_ = nullptr;
+    uint32_t mainWindowId_ = 0;
+    uint32_t templateType_ = 0;
+    FwWindowState curState_ = FwWindowState::FW_STATE_UNDEFINED;
+    bool stopFromClient_ = false;
+    FwOption option_;
+    napi_env env_ = nullptr;
+
+    class WindowLifeCycleListener : public IWindowLifeCycle {
+    public:
+        void AfterDestroyed() override;
+    };
+
+    sptr<IWindowLifeCycle> mainWindowLifeCycleListener_ = nullptr;
+
+    std::mutex controllerMutex_;
+    std::mutex optionMutex_;
 };
 } // namespace Rosen
 } // namespace OHOS

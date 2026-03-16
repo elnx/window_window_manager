@@ -122,6 +122,7 @@ enum class ListenerFuncType : uint32_t {
     SNAPSHOT_SKIP_CHANGE_CB,
     COMPATIBLE_MODE_CHANGE_CB,
     RECOVER_WINDOW_EFFECT_CB,
+    FLOAT_VIEW_STOP_CB,
 };
 
 class SceneSession;
@@ -286,6 +287,10 @@ private:
      * PC Window
      */
     static napi_value GetZOrder(napi_env env, napi_callback_info info);
+    /*
+     * Float View Window
+     */
+    static napi_value SendFwActionEvent(napi_env env, napi_callback_info info);
 
     napi_value OnActivateDragBySystem(napi_env env, napi_callback_info info);
     napi_value OnRegisterCallback(napi_env env, napi_callback_info info);
@@ -390,6 +395,11 @@ private:
      */
     napi_value OnGetZOrder(napi_env env, napi_callback_info info);
 
+    /*
+     * Float View
+    */
+    napi_value OnSendFwActionEvent(napi_env env, napi_callback_info info);
+
     bool IsCallbackRegistered(napi_env env, const std::string& type, napi_value jsListenerObject);
     void ProcessChangeSessionVisibilityWithStatusBarRegister();
     void ProcessBufferAvailableChangeRegister();
@@ -462,6 +472,12 @@ private:
     void ProcessAnimateToTargetPropertyRegister();
     void ProcessSceneOutlineParamsChangeRegister();
     void ProcessRestartAppRegister();
+
+    /*
+     * Float View
+    */
+    void ProcessFloatViewStopRegister();
+    void OnFloatViewStop();
 
     /*
      * Window Property

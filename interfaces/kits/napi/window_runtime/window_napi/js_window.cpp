@@ -2945,6 +2945,7 @@ napi_value JsWindow::OnSetDialogBackGestureEnabled(napi_env env, napi_callback_i
 static void LoadContentTask(std::shared_ptr<NativeReference> contentStorage, std::string contextUrl,
     sptr<Window> weakWindow, napi_env env, NapiAsyncTask& task, bool isLoadedByName)
 {
+    TLOGNW(WmsLogTag::WMS_LIFE, "luo_test: LoadContentTask");
     napi_value nativeStorage =  (contentStorage == nullptr) ? nullptr : contentStorage->GetNapiValue();
     AppExecFwk::Ability* ability = nullptr;
     GetAPI7Ability(env, ability);
@@ -3067,6 +3068,7 @@ napi_value JsWindow::LoadContentScheduleNew(napi_env env, napi_callback_info inf
 
 napi_value JsWindow::OnLoadContent(napi_env env, napi_callback_info info, bool isLoadedByName)
 {
+    TLOGNW(WmsLogTag::WMS_LIFE, "luo_test: OnLoadContent");
     bool oldApi = false;
     size_t argc = 4;
     napi_value argv[4] = {nullptr};
