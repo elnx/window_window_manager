@@ -50,6 +50,7 @@ public:
     bool SetSessionManagerService(sptr<IRemoteObject> sessionManagerService);
     ErrCode GetSessionManagerService(sptr<IRemoteObject>& sessionManagerService) override;
     ErrCode GetSessionManagerServiceByUserId(int32_t userId, sptr<IRemoteObject>& sessionManagerService) override;
+    ErrCode GetSessionManagerServiceByScreenId(int32_t screenId, sptr<IRemoteObject>& sessionManagerService);
     void NotifyWMSConnected(int32_t userId, DisplayId screenId, bool isColdStart);
     ErrCode GetSceneSessionManagerLiteByClient(int32_t userId, sptr<IRemoteObject>& sceneSessionManagerLite) override;
     ErrCode GetSceneSessionManagerByClient(int32_t userId, sptr<IRemoteObject>& sceneSessionManager) override;
@@ -154,6 +155,8 @@ private:
     DisplayId defaultScreenId_;
     std::mutex userId2ScreenIdMapMutex_;
     std::map<int32_t, DisplayId> userId2ScreenIdMap_;
+    std::mutex screenId2UserIdMapMutex_;
+    std::map<int32_t, int32_t> screenId2UserIdMap_;
     std::shared_mutex smsDeathRecipientMapLock_;
     std::map<int32_t, sptr<SMSDeathRecipient>> smsDeathRecipientMap_;
     std::mutex sessionManagerServiceMapMutex_;

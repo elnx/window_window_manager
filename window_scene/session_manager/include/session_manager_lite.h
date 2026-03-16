@@ -45,26 +45,26 @@ private:
 
 class SSMDeathRecipientLite : public IRemoteObject::DeathRecipient {
 public:
-    explicit SSMDeathRecipientLite(const int32_t userId = INVALID_USER_ID);
+    explicit SSMDeathRecipientLite(const int32_t screenId = DEFAULT_SCREEN_ID);
     void OnRemoteDied(const wptr<IRemoteObject>& wptrDeath) override;
 
 private:
-    const int32_t userId_;
+    const int32_t screenId_;
 };
 
 class FoundationDeathRecipientLite : public IRemoteObject::DeathRecipient {
 public:
-    explicit FoundationDeathRecipientLite(const int32_t userId = INVALID_USER_ID);
+    explicit FoundationDeathRecipientLite(const int32_t screenId = DEFAULT_SCREEN_ID);
     void OnRemoteDied(const wptr<IRemoteObject>& wptrDeath) override;
 
 private:
-    const int32_t userId_;
+    const int32_t screenId_;
 };
 
 class SessionManagerLite : public RefBase {
     WM_DECLARE_SINGLE_INSTANCE_BASE(SessionManagerLite);
 public:
-    static SessionManagerLite& GetInstance(const int32_t userId);
+    static SessionManagerLite& GetInstance(int32_t screenId);
 
     void ClearSessionManagerProxy();
     void RemoveSSMDeathRecipient();
@@ -98,7 +98,7 @@ public:
 
 private:
     friend class sptr<SessionManagerLite>;
-    SessionManagerLite(const int32_t userId = INVALID_USER_ID);
+    SessionManagerLite(int32_t screenId = DEFAULT_SCREEN_ID);
     ~SessionManagerLite() override;
 
     virtual WMError InitSessionManagerServiceProxy();
@@ -113,7 +113,7 @@ private:
     /*
      * Multi User and multi screen
      */
-    const int32_t userId_;
+    const int32_t screenId_;
     static std::unordered_map<int32_t, sptr<SessionManagerLite>> sessionManagerLiteMap_;
     static std::mutex sessionManagerLiteMapMutex_;
     void OnUserSwitch(const sptr<ISessionManagerService>& sessionManagerService);
