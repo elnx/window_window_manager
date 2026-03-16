@@ -672,6 +672,7 @@ class WindowManager : public RefBase {
 public:
     static WindowManager& GetInstance(const int32_t userId);
     static WMError RemoveInstanceByUserId(const int32_t userId);
+    static bool IsMultiInstanceEnabled();
 
     /**
      * @brief Register WMS connection status changed listener.
@@ -982,6 +983,14 @@ public:
      * @return WM_OK means converted, others means not converted.
      */
     WMError ConvertToRelativeCoordinateExtended(const Rect& rect, Rect& newRect, DisplayId& newDisplayId);
+
+    /**
+     * @brief Obtain cross-process window information
+     *
+     * @param crossProcessWindowInfo Cross-process window information
+     * @return WM_OK means get success, others means get failed.
+     */
+    WMError GetCrossProcessWindowInfo(CrossProcessWindowInfo& crossProcessWindowInfo);
 
     /**
      * @brief Get accessibility window info.
