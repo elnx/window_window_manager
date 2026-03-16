@@ -497,6 +497,7 @@ public:
     WMError GetSurfaceNodeIdsFromSubSession(
         const sptr<SceneSession>& sceneSession, std::vector<uint64_t>& surfaceNodeIds);
     WMError UpdateSubSessionBlackList(const sptr<SceneSession>& sceneSession);
+    WSError HandleUIExtensionSubWindowType(const sptr<IRemoteObject>& token);
     WMError RemoveSessionFromBlackList(const sptr<SceneSession>& sceneSession);
     WMError SetSurfaceNodeIds(DisplayId displayId, const std::vector<uint64_t>& surfaceNodeIds);
     WMError OnVirtualScreenDisconnected(DisplayId displayId);

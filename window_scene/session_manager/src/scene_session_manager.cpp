@@ -4545,6 +4545,10 @@ WSError SceneSessionManager::CreateAndConnectSpecificSession(const sptr<ISession
         if (err != WSError::WS_OK) {
             return err;
         }
+        WSError allowSubwindow = HandleUIExtensionSubWindowType(token);
+        if (allowSubwindow != WSError::WS_OK) {
+            return allowSubwindow;
+        }
         SetExtensionSubSessionDisplayId(property, sessionStage);
     }
     // WINDOW_TYPE_SYSTEM_ALARM_WINDOW has been deprecated, will be deleted after 5 versions.
@@ -4660,6 +4664,17 @@ WSError SceneSessionManager::CheckSubSessionStartedByExtension(const sptr<IRemot
         "can't create sub window: persistentId:%{public}d, parentPersistentId:%{public}d, hostWindowId:%{public}d",
         property->GetPersistentId(), property->GetParentPersistentId(), info.hostWindowId);
     return WSError::WS_ERROR_INVALID_WINDOW;
+}
+
+WSError SceneSessionManager::HandleUIExtensionSubWindowType(const sptr<IRemoteObject>& token)
+{
+    AAFwk::UIExtensionSessionInfo info;
+    AAFwk::AbilityManagerClient::GetInstance()->GetUIExtensionSessionInfo(token, info);
+    if (info.isBlockSubwindow) {
+        TLOGE(WmsLogTag::WMS_UIEXT, "create non-secure window permission denied!");
+        return WSError::WS_ERROR_INVALID_OPERATION;
+    }
+    return WSError::WS_OK;
 }
 
 void SceneSessionManager::SetExtensionSubSessionDisplayId(const sptr<WindowSessionProperty>& property,
