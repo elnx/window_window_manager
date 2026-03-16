@@ -20,6 +20,7 @@
 namespace OHOS {
 namespace Rosen {
 napi_value NapiGetUndefined(napi_env env);
+napi_value NapiThrowInvalidParam(napi_env env, const std::string& msg);
 } // namespace Rosen
 } // namespace OHOS
 #endif

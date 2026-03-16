@@ -396,6 +396,14 @@ public:
     virtual void SetFloatingBallRestoreMainWindowCallback(NotifyRestoreFloatingBallMainWindowFunc&& func) {};
     virtual void RegisterGetFbPanelWindowIdFunc(GetFbPanelWindowIdFunc&& func) {};
 
+    /**
+     * Float view
+     */
+    virtual void SetFwTemplateInfo(const FloatViewTemplateInfo& fwTemplateInfo) {};
+    virtual FloatViewTemplateInfo GetFwTemplateInfo() const { return fwTemplateInfo_; };
+    virtual void SetFloatViewStopCallback(NotifyStopFloatViewFunc&& func) {};
+    virtual WSError SendFwActionEvent(const std::string& action) { return WSError::WS_OK; };
+
     /*
      * Float Window
      */
@@ -1188,6 +1196,11 @@ protected:
     uint8_t fbClickCnt_ {0};
     FloatingBallTemplateInfo fbTemplateInfo_ = {};
     mutable std::mutex fbTemplateMutex_;
+
+    /*
+     * Float View Window
+     */
+    virtual void NotifyStopFloatView() {};
 
     /*
      * Window Lifecycle

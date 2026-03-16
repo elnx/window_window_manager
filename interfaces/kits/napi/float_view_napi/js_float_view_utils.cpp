@@ -23,5 +23,12 @@ napi_value NapiGetUndefined(napi_env env)
     napi_get_undefined(env, &result);
     return result;
 }
+
+napi_value NapiThrowInvalidParam(napi_env env, const std::string& msg)
+{
+    napi_throw(env, AbilityRuntime::CreateJsError(env,
+        static_cast<int32_t>(WmErrorCode::WM_ERROR_FB_PARAM_INVALID), msg));
+    return NapiGetUndefined(env);
+}
 } // namespace Rosen
 } // namespace OHOS

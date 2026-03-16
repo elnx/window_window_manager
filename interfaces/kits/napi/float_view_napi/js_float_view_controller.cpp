@@ -21,6 +21,17 @@
 namespace OHOS {
 namespace Rosen {
 using namespace AbilityRuntime;
+
+namespace {
+const std::string FLOATING_BALL_PERMISSION = "ohos.permission.FLOAT_VIEW";
+}
+
+void BindFunctions(napi_env env, napi_value object, const char* moduleName)
+{
+    BindNativeFunction(env, object, "start", moduleName, JsFloatViewController::Start);
+    BindNativeFunction(env, object, "stop", moduleName, JsFloatViewController::Stop);
+}
+
 napi_value CreateJsFloatViewControllerObject(napi_env env, const sptr<FloatViewController>& floatViewController)
 {
     napi_value objValue = nullptr;
@@ -35,12 +46,12 @@ napi_value CreateJsFloatViewControllerObject(napi_env env, const sptr<FloatViewC
         std::make_unique<JsFloatViewController>(floatViewController);
     napi_wrap(env, objValue, jsFloatViewController.release(), JsFloatViewController::Finalizer, nullptr, nullptr);
 
-    // BindFunction
+    BindFunctions(env, objValue, "JsFloatViewController");
     return objValue;
 }
 
 JsFloatViewController::JsFloatViewController(const sptr<FloatViewController>& floatViewController)
-    : fvController_(floatViewController)
+    : fwController_(floatViewController)
 {
 }
 
@@ -54,5 +65,93 @@ void JsFloatViewController::Finalizer(napi_env env, void* data, void* hint)
     TLOGD(WmsLogTag::WMS_SYSTEM, "Finalizer is called");
     std::unique_ptr<JsFloatViewController>(static_cast<JsFloatViewController*>(data));
 }
+
+napi_value JsFloatViewController::Start(napi_env env, napi_callback_info info)
+{
+    JsFloatViewController* me = CheckParamsAndGetThis<JsFloatViewController>(env, info);
+    return (me != nullptr) ? me->OnStartFloatView(env, info) : nullptr;
+}
+
+napi_value JsFloatViewController::OnStartFloatView(napi_env env, napi_callback_info info)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "OnStartFloatView is called");
+    wptr<FloatViewController> weakController(fwController_);
+    std::shared_ptr<WmErrorCode> errCodePtr = std::make_shared<WmErrorCode>(WmErrorCode::WM_OK);
+    NapiAsyncTask::ExecuteCallback execute = [weakController, errCodePtr] {
+        if (errCodePtr == nullptr) {
+            return;
+        }
+        // todo: permission
+        // if (!Permission::CheckCallingPermission(FLOATING_BALL_PERMISSION)) {
+        //     *errCodePtr = WmErrorCode::WM_ERROR_NO_PERMISSION;
+        //     return;
+        // }
+        auto fwController = weakController.promote();
+        if (fwController == nullptr) {
+            *errCodePtr = WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
+            return;
+        }
+        *errCodePtr = ConvertErrorToCode(fwController->StartFloatView());
+    };
+    NapiAsyncTask::CompleteCallback complete =
+        [errCodePtr](napi_env env, NapiAsyncTask& task, int32_t status) {
+            if (errCodePtr == nullptr) {
+                task.Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY));
+                return;
+            }
+            if (*errCodePtr == WmErrorCode::WM_OK) {
+                task.Resolve(env, NapiGetUndefined(env));
+            } else {
+                task.Reject(env, JsErrUtils::CreateJsError(env, *errCodePtr,
+                    "JsFloatViewController::OnStartFloatView failed."));
+            }
+        };
+    napi_value result = nullptr;
+    NapiAsyncTask::Schedule("JsFloatViewController::OnStartFloatView",
+        env, CreateAsyncTaskWithLastParam(env, nullptr, std::move(execute), std::move(complete), &result));
+    return result;
+}
+
+napi_value JsFloatViewController::Stop(napi_env env, napi_callback_info info)
+{
+    JsFloatViewController* me = CheckParamsAndGetThis<JsFloatViewController>(env, info);
+    return (me != nullptr) ? me->OnStopFloatView(env, info) : nullptr;
+}
+
+napi_value JsFloatViewController::OnStopFloatView(napi_env env, napi_callback_info info)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "OnStopFloatView");
+    wptr<FloatViewController> weakController(fwController_);
+    std::shared_ptr<WmErrorCode> errCodePtr = std::make_shared<WmErrorCode>(WmErrorCode::WM_OK);
+    NapiAsyncTask::ExecuteCallback execute = [weakController, errCodePtr] {
+        if (errCodePtr == nullptr) {
+            return;
+        }
+        auto fbController = weakController.promote();
+        if (fbController == nullptr) {
+            *errCodePtr = WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
+            return;
+        }
+        *errCodePtr = ConvertErrorToCode(fbController->StopFloatViewFromClient());
+    };
+    NapiAsyncTask::CompleteCallback complete =
+        [errCodePtr](napi_env env, NapiAsyncTask& task, int32_t status) {
+            if (errCodePtr == nullptr) {
+                task.Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY));
+                return;
+            }
+            if (*errCodePtr == WmErrorCode::WM_OK) {
+                task.Resolve(env, NapiGetUndefined(env));
+            } else {
+                task.Reject(env, JsErrUtils::CreateJsError(env, *errCodePtr,
+                    "JsFloatViewController::OnStopFloatView failed."));
+            }
+        };
+    napi_value result = nullptr;
+    NapiAsyncTask::Schedule("JsFloatViewController::OnStopFloatView",
+        env, CreateAsyncTaskWithLastParam(env, nullptr, std::move(execute), std::move(complete), &result));
+    return result;
+}
+
 } // namespace Rosen
 } // namespace OHOS
