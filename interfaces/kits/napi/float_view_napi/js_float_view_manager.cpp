@@ -51,7 +51,9 @@ napi_value JsFloatViewManager::OnCreateFloatViewController(napi_env env, napi_ca
     FwOption option;
     auto errMsg = CheckAndGetParam(env, info, option);
     if (!errMsg.empty()) {
-        return NapiThrowInvalidParam(env, errMsg);
+        napi_throw(env, AbilityRuntime::CreateJsError(env,
+            static_cast<int32_t>(WmErrorCode::WM_ERROR_INVALID_PARAM), errMsg));
+        return NapiGetUndefined(env);
     }
     std::shared_ptr<WmErrorCode> errCodePtr = std::make_shared<WmErrorCode>(WmErrorCode::WM_OK);
     sptr<FloatViewController> floatViewController = sptr<FloatViewController>::MakeSptr(option, env);
@@ -71,7 +73,7 @@ napi_value JsFloatViewManager::OnCreateFloatViewController(napi_env env, napi_ca
             return;
         }
 
-        auto context = option.GetContext();
+        auto context = static_cast<std::weak_ptr<AbilityRuntime::Context>*>(option.GetContext());
         if (context == nullptr) {
             *errCodePtr = WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
             return;
@@ -130,11 +132,7 @@ std::string JsFloatViewManager::CheckAndGetParam(napi_env env, napi_callback_inf
     if (contextPtr == nullptr) {
         return "Context is null.";
     }
-    auto context = static_cast<std::weak_ptr<AbilityRuntime::Context>*>(contextPtr);
-    if (context == nullptr) {
-        return "Context is invalid.";
-    }
-    option.SetContext(context);
+    option.SetContext(contextPtr);
 
     napi_value templateTypeValue = nullptr;
     napi_get_named_property(env, config, "templateType", &templateTypeValue);
@@ -173,6 +171,7 @@ napi_value JsFloatViewWMInit(napi_env env, napi_value exportObj)
     const char* moduleName = "JsFloatViewManager";
     BindNativeFunction(env, exportObj, "create", moduleName, JsFloatViewManager::CreateFloatViewController);
     BindNativeFunction(env, exportObj, "isFloatViewEnabled", moduleName, JsFloatViewManager::IsFloatViewEnabled);
+    InitFwEnums(env, exportObj);
     return NapiGetUndefined(env);
 }
 } // namespace Rosen

@@ -15,7 +15,7 @@
 #include "js_float_view_controller.h"
 
 #include "js_float_view_utils.h"
-
+#include "js_err_utils.h"
 #include "window_manager_hilog.h"
 
 namespace OHOS {

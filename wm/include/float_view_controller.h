@@ -32,6 +32,8 @@ public:
     WMError StopFloatViewFromClient();
     WMError StopFloatView();
 private:
+    WMError StartFloatViewInner();
+    WMError CreateFloatViewWindow();
     WMError SetFloatViewContent();
     WMError DestroyFloatViewWindow();
 
@@ -40,9 +42,9 @@ private:
     sptr<Window> mainWindow_ = nullptr;
     uint32_t mainWindowId_ = 0;
     uint32_t templateType_ = 0;
-    FbWindowState curState_ = FbWindowState::STATE_UNDEFINED;
+    FwWindowState curState_ = FwWindowState::STATE_UNDEFINED;
     bool stopFromClient_ = false;
-    FwOption option_ = {};
+    FwOption option_;
     napi_env env_ = nullptr;
 
     class WindowLifeCycleListener : public IWindowLifeCycle {

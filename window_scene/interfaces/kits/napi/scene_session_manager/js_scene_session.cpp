@@ -362,7 +362,7 @@ static napi_value CreateFwTemplateInfo(napi_env env, const FloatViewTemplateInfo
 
     napi_value jsRect = CreateJsSessionRect(env, fwTemplateInfo.rect_);
     if (jsRect == nullptr) {
-        TLOGNE(WmsLogTag::WMS_SYSTEM, "%{public}s: jsRect is nullptr", where);
+        TLOGNE(WmsLogTag::WMS_SYSTEM, "CreateFwTemplateInfo jsRect is nullptr");
         return nullptr;
     }
     napi_set_named_property(env, fwTemplateInfoValue, "rect", jsRect);

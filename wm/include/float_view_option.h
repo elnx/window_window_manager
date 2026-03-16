@@ -20,6 +20,8 @@
 
 #include "wm_common.h"
 #include "napi/native_api.h"
+#include "native_engine/native_engine.h"
+#include "float_view_template_info.h"
 
 namespace OHOS {
 namespace Rosen {
@@ -33,26 +35,26 @@ public:
     void SetStorage(const std::shared_ptr<NativeReference> &storageRef);
     void SetRect(const Rect& rect);
     void SetVisibilityInApp(bool visible);
-    void SetContext(const std::shared_ptr<AbilityRuntime::Context>& context);
+    void SetContext(void* contextPtr);
 
     uint32_t GetTemplate() const;
     std::string GetUIPath() const;
     std::shared_ptr<NativeReference> GetStorage() const;
     Rect GetRect() const;
     bool GetVisibilityInApp() const;
-    std::weak_ptr<AbilityRuntime::Context> GetContext() const;
+    void* GetContext() const;
 
     bool IsRectValid() const;
     bool IsUIPathValid() const;
 
-    void GetFwTemplateInfo(FloatingViewTemplateInfo& fwTemplateInfo) const;
+    void GetFwTemplateInfo(FloatViewTemplateInfo& fwTemplateInfo) const;
 private:
     uint32_t template_ {};
     std::string uiPath_ {};
     std::shared_ptr<NativeReference> storage_ = nullptr;
     Rect rect_ {};
     bool visibleInApp_ {true};
-    std::weak_ptr<AbilityRuntime::Context> context_ = nullptr;
+    void* contextPtr_ = nullptr;
 };
 }
 }

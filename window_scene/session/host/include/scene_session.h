@@ -1201,6 +1201,8 @@ protected:
      * Float View Window
      */
     virtual void NotifyStopFloatView() {};
+    FloatViewTemplateInfo fwTemplateInfo_ = {};
+    mutable std::mutex fwTemplateMutex_;
 
     /*
      * Window Lifecycle

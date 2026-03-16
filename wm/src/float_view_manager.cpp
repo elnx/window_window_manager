@@ -15,6 +15,7 @@
 #include "float_view_manager.h"
 
 #include "window.h"
+#include "window_manager_hilog.h"
  
 namespace OHOS {
 namespace Rosen {
@@ -25,6 +26,9 @@ const std::map<std::string, std::function<void()>> FW_ACTION_MAP {
     {ACTION_CLOSE, FloatViewManager::DoActionClose},
 };
 }
+
+sptr<FloatViewController> FloatViewManager::activeController_ = nullptr;
+
 bool FloatViewManager::IsSupportFloatView()
 {
     return false;
@@ -71,7 +75,7 @@ void FloatViewManager::DoActionClose()
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "close in");
     if (auto controller = GetActiveController()) {
-        controller->StopFloatingBall();
+        controller->StopFloatView();
     }
 }
 } // namespace Rosen

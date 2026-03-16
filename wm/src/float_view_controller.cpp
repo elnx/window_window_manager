@@ -15,6 +15,7 @@
 
 #include "float_view_controller.h"
 
+#include "float_view_manager.h"
 #include "window_manager_hilog.h"
 
 namespace OHOS {
@@ -51,7 +52,7 @@ WMError FloatViewController::StartFloatView()
             return WMError::WM_ERROR_FW_START_FAILED;
         }
         TLOGI(WmsLogTag::WMS_SYSTEM, "StartFloatView called");
-        templateType_ = option_->GetTemplate();
+        templateType_ = option_.GetTemplate();
         if (curState_ == FwWindowState::STATE_STARTING || curState_ == FwWindowState::STATE_STARTED) {
             TLOGW(WmsLogTag::WMS_SYSTEM, "fwWindow state is: %{public}u, id: %{public}u, mainWindow: %{public}u",
                 curState_, (window_ == nullptr) ? INVALID_WINDOW_ID : window_->GetWindowId(), mainWindowId_);
@@ -63,12 +64,12 @@ WMError FloatViewController::StartFloatView()
             return WMError::WM_ERROR_FW_INVALID_STATE;
         }
         curState_ = FwWindowState::STATE_STARTING;
-        FloatingBallManager::SetActiveController(this);
+        FloatViewManager::SetActiveController(this);
     }
-    auto errorCode = StartFloatViewInner(option);
+    auto errorCode = StartFloatViewInner();
     if (errorCode != WMError::WM_OK) {
         curState_ = FwWindowState::STATE_ERROR;
-        FloatingBallManager::RemoveActiveController(this);
+        FloatViewManager::RemoveActiveController(this);
     }
     return errorCode;
 }
@@ -90,7 +91,7 @@ WMError FloatViewController::StartFloatViewInner()
         }
     }
     // LCOV_EXCL_START
-    errCode = window_->Show(0, false);
+    auto errCode = window_->Show(0, false);
     if (errCode != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "Show fw window failed, err: %{public}u", errCode);
         (void)window_->Destroy();
@@ -105,8 +106,8 @@ WMError FloatViewController::StartFloatViewInner()
 
 WMError FloatViewController::CreateFloatViewWindow()
 {
-    auto context = option_.GetContext();
-    if (context == nullptr || mainWindow_ == nullptr) {
+    auto contextPtr = option_.GetContext();
+    if (contextPtr == nullptr || mainWindow_ == nullptr) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "Create fw failed, invalid fwOption or mainWindow");
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
@@ -129,6 +130,11 @@ WMError FloatViewController::CreateFloatViewWindow()
     FloatViewTemplateInfo fwTemplateInfo;
     option_.GetFwTemplateInfo(fwTemplateInfo);
     WMError errCode = WMError::WM_OK;
+    auto context = static_cast<std::weak_ptr<AbilityRuntime::Context>*>(contextPtr);
+    if (context == nullptr) {
+        TLOGW(WmsLogTag::WMS_SYSTEM, "Context is invalid when create window");
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
     sptr<Window> window = Window::CreateFw(windowOption, fwTemplateInfo, context->lock(), errCode);
     if (window == nullptr || errCode != WMError::WM_OK) {
         TLOGW(WmsLogTag::WMS_SYSTEM, "Window create failed, reason: %{public}d", errCode);
@@ -148,7 +154,7 @@ WMError FloatViewController::SetFloatViewContent()
             storage = storageRef->GetNapiValue();
             TLOGI(WmsLogTag::WMS_SYSTEM, "StartFloatViewInner with localStorage");
         }
-        errCode = window_->NapiSetUIContent(option_.GetUIPath(), env, storage, BackupAndRestoreType::NONE,
+        auto errCode = window_->NapiSetUIContent(option_.GetUIPath(), env_, storage, BackupAndRestoreType::NONE,
             nullptr, nullptr);
         if (errCode != WMError::WM_OK) {
             TLOGE(WmsLogTag::WMS_SYSTEM, "Set fw window content failed, err: %{public}u", errCode);
@@ -161,7 +167,7 @@ WMError FloatViewController::SetFloatViewContent()
 void FloatViewController::WindowLifeCycleListener::AfterDestroyed()
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "float view AfterDestroyed");
-    // FloatingBallManager::DoDestroy();
+    // FloatViewManager::DoDestroy();
 }
 
 WMError FloatViewController::StopFloatViewFromClient()
@@ -181,7 +187,7 @@ WMError FloatViewController::StopFloatViewFromClient()
         stopFromClient_ = true;
         curState_ = FwWindowState::STATE_STOPPING;
     }
-    window_->NotifyPrepareCloseFloatingView();
+    window_->NotifyPrepareCloseFloatView();
     return WMError::WM_OK;
 }
 
@@ -220,7 +226,7 @@ WMError FloatViewController::DestroyFloatViewWindow()
     }
     curState_ = FwWindowState::STATE_STOPPED;
     // todo: on state change
-    FloatingBallManager::RemoveActiveController(weakRef_);
+    FloatViewManager::RemoveActiveController(weakRef_);
     if (mainWindow_ != nullptr) {
         mainWindow_->UnregisterLifeCycleListener(mainWindowLifeCycleListener_);
     }

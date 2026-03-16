@@ -32,9 +32,9 @@ public:
     static void RemoveActiveController(const wptr<FloatViewController>& fwController);
 
     static void DoActionEvent(const std::string& actionName);
-private:
     static void DoActionClose();
-
+private:
+    static sptr<FloatViewController> GetActiveController() { return activeController_; }
     // controller in use
     static sptr<FloatViewController> activeController_;
 };

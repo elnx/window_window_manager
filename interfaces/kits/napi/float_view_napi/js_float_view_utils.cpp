@@ -14,6 +14,9 @@
  */
 #include "js_float_view_utils.h"
 
+#include "wm_common.h"
+#include "window_manager_hilog.h"
+
 namespace OHOS {
 namespace Rosen {
 using namespace AbilityRuntime;
@@ -24,11 +27,59 @@ napi_value NapiGetUndefined(napi_env env)
     return result;
 }
 
-napi_value NapiThrowInvalidParam(napi_env env, const std::string& msg)
+static napi_status SetEnumProperty(napi_env env, napi_value& obj, const std::string& enumName, int32_t enumValue)
 {
-    napi_throw(env, AbilityRuntime::CreateJsError(env,
-        static_cast<int32_t>(WmErrorCode::WM_ERROR_FB_PARAM_INVALID), msg));
-    return NapiGetUndefined(env);
+    napi_value value = nullptr;
+    napi_status ret = napi_create_int32(env, enumValue, &value);
+    if (ret != napi_ok) {
+        return ret;
+    }
+    ret = napi_set_named_property(env, obj, enumName.c_str(), value);
+    if (ret != napi_ok) {
+        return ret;
+    }
+    return ret;
+}
+
+static napi_value ExportFloatViewState(napi_env env, napi_callback_info info)
+{
+    napi_value result = nullptr;
+    napi_create_object(env, &result);
+    if (result == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "Failed to get object");
+        return nullptr;
+    }
+    (void)SetEnumProperty(env, result, "STARTED", static_cast<int32_t>(FloatViewState::STARTED));
+    (void)SetEnumProperty(env, result, "HIDDEN", static_cast<int32_t>(FloatViewState::HIDDEN));
+    (void)SetEnumProperty(env, result, "STOPPED", static_cast<int32_t>(FloatViewState::STOPPED));
+    (void)SetEnumProperty(env, result, "IN_SIDEBAR", static_cast<int32_t>(FloatViewState::IN_SIDEBAR));
+    (void)SetEnumProperty(env, result, "IN_FLOATING_BALL", static_cast<int32_t>(FloatViewState::IN_FLOATING_BALL));
+    (void)SetEnumProperty(env, result, "ERROR", static_cast<int32_t>(FloatViewState::ERROR));
+    napi_object_freeze(env, result);
+    return result;
+}
+
+static napi_value ExportFloatViewTemplate(napi_env env, napi_callback_info info)
+{
+    napi_value result = nullptr;
+    napi_create_object(env, &result);
+    if (result == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "Failed to get object");
+        return nullptr;
+    }
+    (void)SetEnumProperty(env, result, "ROUNDED_RECTANGLE", static_cast<int32_t>(FloatViewTemplate::ROUNDED_RECTANGLE));
+    napi_object_freeze(env, result);
+    return result;
+}
+
+napi_status InitFwEnums(napi_env env, napi_value exports)
+{
+    const napi_property_descriptor properties[] = {
+        DECLARE_NAPI_GETTER("FloatViewState", ExportFloatViewState),
+        DECLARE_NAPI_GETTER("FloatViewTemplate", ExportFloatViewTemplate),
+    };
+    const size_t count = sizeof(properties) / sizeof(napi_property_descriptor);
+    return napi_define_properties(env, exports, count, properties);
 }
 } // namespace Rosen
 } // namespace OHOS

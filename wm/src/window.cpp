@@ -220,8 +220,7 @@ sptr<Window> Window::CreateFb(sptr<WindowOption>& option, const FloatingBallTemp
 }
 
 sptr<Window> Window::CreateFw(sptr<WindowOption>& option, const FloatViewTemplateInfo& fwTemplateInfo,
-    const std::shared_ptr<Media::PixelMap>& icon, const std::shared_ptr<OHOS::AbilityRuntime::Context>& context,
-    WMError& errCode)
+    const std::shared_ptr<OHOS::AbilityRuntime::Context>& context, WMError& errCode)
 {
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
         return nullptr;

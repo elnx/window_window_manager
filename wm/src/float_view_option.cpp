@@ -33,7 +33,7 @@ void FwOption::SetUIPath(const std::string& uiPath)
 
 void FwOption::SetStorage(const std::shared_ptr<NativeReference> &storageRef)
 {
-    storageRef_ = storageRef;
+    storage_ = storageRef;
 }
 
 void FwOption::SetRect(const Rect& rect)
@@ -46,9 +46,9 @@ void FwOption::SetVisibilityInApp(bool visible)
     visibleInApp_ = visible;
 }
 
-void FwOption::SetContext(const std::shared_ptr<AbilityRuntime::Context>& context)
+void FwOption::SetContext(void* contextPtr)
 {
-    context_ = context;
+    contextPtr_ = contextPtr;
 }
 
 // LCOV_EXCL_START
@@ -64,7 +64,7 @@ std::string FwOption::GetUIPath() const
 
 std::shared_ptr<NativeReference> FwOption::GetStorage() const
 {
-    return storageRef_;
+    return storage_;
 }
 
 Rect FwOption::GetRect() const
@@ -77,14 +77,14 @@ bool FwOption::GetVisibilityInApp() const
     return visibleInApp_;
 }
 
-std::weak_ptr<AbilityRuntime::Context> FwOption::GetContext() const
+void* FwOption::GetContext() const
 {
-    return context_;
+    return contextPtr_;
 }
 
 bool FwOption::IsRectValid() const  
 {
-    if (rect_.width <= 0 || rect_.height <= 0) {
+    if (rect_.width_ == 0 || rect_.height_ == 0) {
         return false;
     }
     return true;
@@ -95,7 +95,7 @@ bool FwOption::IsUIPathValid() const
     return !uiPath_.empty();
 }
 
-void FwOption::GetFwTemplateInfo(FloatingViewTemplateInfo& fwTemplateInfo) const
+void FwOption::GetFwTemplateInfo(FloatViewTemplateInfo& fwTemplateInfo) const
 {
     fwTemplateInfo.template_ = template_;
     fwTemplateInfo.visibleInApp_ = visibleInApp_;

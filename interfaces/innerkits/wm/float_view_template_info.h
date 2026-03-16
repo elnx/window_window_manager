@@ -34,7 +34,7 @@ public:
         if (!parcel.WriteUint32(template_) || !parcel.WriteBool(visibleInApp_)) {
             return false;
         }
-        if (!parcel.WriteParcelable(rect_)) {
+        if (!rect_.Marshalling(parcel)) {
             return false;
         }
         return true;
@@ -47,11 +47,9 @@ public:
         if (!parcel.ReadUint32(fwTemplateInfo->template_) || !parcel.ReadBool(fwTemplateInfo->visibleInApp_)) {
             return nullptr;
         }
-        sptr<Rect> rect = parcel.ReadParcelable<Rect>();
-        if (rect == nullptr) {
-            return nullptr;
-        }
-        fwTemplateInfo->rect_ = *rect;
+        Rect rect;
+        rect.Unmarshalling(parcel);
+        fwTemplateInfo->rect_ = rect;
         return fwTemplateInfo.release();
     }
 };
