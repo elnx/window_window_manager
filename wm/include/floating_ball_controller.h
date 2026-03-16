@@ -50,7 +50,8 @@ public:
     WMError GetFloatingBallWindowInfo(uint32_t& windowId);
 
     void UpdateMainWindow(const sptr<Window>& mainWindow);
- 
+    void NotifyFloatingBallStarted();
+
 private:
     WMError CreateFloatingBallWindow(const sptr<FbOption>& option);
     WMError StartFloatingBallInner(const sptr<FbOption>& option);
