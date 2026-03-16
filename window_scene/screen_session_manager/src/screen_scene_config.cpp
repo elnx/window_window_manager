@@ -39,6 +39,7 @@ namespace {
 constexpr uint32_t NO_WATERFALL_DISPLAY_COMPRESSION_SIZE = 0;
 constexpr uint32_t DISPLAY_PHYSICAL_SIZE = 2;
 constexpr uint32_t SCROLLABLE_PARAM_SIZE = 2;
+const std::string DEVICE_TYPE = system::GetParameter("const.product.devicetype", "unknown");
 enum XmlNodeElement {
     DPI = 0,
     SUB_DPI,
@@ -563,6 +564,11 @@ void ScreenSceneConfig::SetRogResolution(const RogResolution rogResolution)
 
 RogResolution ScreenSceneConfig::GetRogResolution(uint32_t width, uint32_t height)
 {
+    std::string deviceType = DEVICE_TYPE;
+    std::transform(deviceType.begin(), deviceType.end(), deviceType.begin(), ::tolower);
+    if (deviceType != "phone") {
+        return rogResolution_;
+    }
     if (rogResolution_.notInit) {
         bool isBoot = (GetUptimeSeconds() <= bootTimeThreshold_);
         if (isBoot) {
