@@ -31,7 +31,8 @@ public:
     static bool IsActiveController(const wptr<FloatingBallController>& fbController);
     static void SetActiveController(const sptr<FloatingBallController>& fbController);
     static void RemoveActiveController(const wptr<FloatingBallController>& fbController);
- 
+
+    static void DoActionStart();
     static void DoActionClick();
     static void DoActionClose();
     static void DoDestroy();

@@ -149,12 +149,16 @@ WMError FloatingBallController::StartFloatingBallInner(const sptr<FbOption>& opt
     }
     mainWindowLifeCycleListener_ = sptr<FloatingBallController::WindowLifeCycleListener>::MakeSptr();
     mainWindow_->RegisterLifeCycleListener(mainWindowLifeCycleListener_);
-    curState_ = FbWindowState::STATE_STARTED;
     SingletonContainer::Get<FloatingBallReporter>().ReportFbEvent(FloatingBallEvent::EVENT_KEY_START,
         templateType_, "");
-    OnFloatingBallStart();
     return WMError::WM_OK;
     // LCOV_EXCL_STOP
+}
+
+void FloatingBallController::NotifyFloatingBallStarted()
+{
+    curState_ = FbWindowState::STATE_STARTED;
+    OnFloatingBallStart();
 }
 
 void FloatingBallController::WindowLifeCycleListener::AfterDestroyed()
