@@ -133,6 +133,11 @@ test_source_common = [
   "${window_base_path}/utils/src/xml_config_base.cpp",
   "${window_base_path}/utils/src/cutout_info.cpp",
   "${window_base_path}/utils/src/rs_adapter.cpp",
+  "${window_base_path}/utils/src/ffrt_queue_helper.cpp",
+  "${window_base_path}/utils/src/task_sequence_process.cpp",
+  "${window_base_path}/utils/src/dms_xcollie.cpp",
+  "${window_base_path}/utils/src/sys_cap_util.cpp",
+  "${window_base_path}/utils/src/string_util.cpp",
 
   # common
   "${window_base_path}/window_scene/common/src/dms_task_scheduler.cpp",
@@ -147,7 +152,7 @@ test_source_common = [
   "../mock/product_mock/product_config_mock.cpp",
   "../mock/init/param_mock.cpp",
   "../mock/inner_mock/mock_screen_scene_config.cpp",
-  "../mock/inner_mock/mock_param_update_helper.cpp",
+  "../mock/inner_mock/mock_permission.cpp",
 ]
 
 ohos_unittest("ws_screen_session_manager_connect_test") {
