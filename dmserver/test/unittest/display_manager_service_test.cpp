@@ -19,6 +19,7 @@
 #include "display_manager_adapter.h"
 #include "display_manager_config.h"
 #include "display_manager_service.h"
+#include "mock_accesstoken_kit.h"
 #include "mock_rs_display_node.h"
 #include "scene_board_judgement.h"
 
