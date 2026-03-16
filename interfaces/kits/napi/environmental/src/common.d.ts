@@ -64,10 +64,6 @@ declare namespace window {
     area: AvoidArea;
   }
 
-  interface FocusOptions {
-    isFocused: boolean;
-  }
-
   enum WindowEventType {
     WINDOW_SHOWN = 1,
     WINDOW_ACTIVE = 2,
@@ -79,8 +75,6 @@ declare namespace window {
   interface Window {
     getWindowProperties(): { windowRect: Size };
     getWindowAvoidArea(type: number): AvoidArea;
-    isFocused(): boolean;
-    isWindowHighlighted(): boolean;
     on(type: 'windowSizeChange', callback: Callback<Size>): void;
     off(type: 'windowSizeChange', callback?: Callback<Size>): void;
     on(type: 'avoidAreaChange', callback: Callback<AvoidAreaOptions>): void;

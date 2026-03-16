@@ -63,7 +63,6 @@ class WindowHighlightEnv implements IEnvironmentValue<boolean> {
   constructor(context: UIContext) {
     try {
       this.#win = window.findWindow(context.getWindowName());
-      this.isHighLighted = this.#win.isWindowHighlighted();
       this.#win.on('windowHighlightChange', this.#highlightChangeCallback);
     } catch (error) {
       hilog.error(HILOG_DOMAIN, HILOG_TAG, `[env] highlight env constructor failed, ${error.message}`);
