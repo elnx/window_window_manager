@@ -50,7 +50,7 @@ public:
     bool SetSessionManagerService(sptr<IRemoteObject> sessionManagerService);
     ErrCode GetSessionManagerService(sptr<IRemoteObject>& sessionManagerService) override;
     ErrCode GetSessionManagerServiceByUserId(int32_t userId, sptr<IRemoteObject>& sessionManagerService) override;
-    ErrCode GetSessionManagerServiceByScreenId(int32_t screenId, sptr<IRemoteObject>& sessionManagerService);
+    ErrCode GetSessionManagerServiceByScreenId(int32_t screenId, sptr<IRemoteObject>& sessionManagerService) override;
     void NotifyWMSConnected(int32_t userId, DisplayId screenId, bool isColdStart);
     ErrCode GetSceneSessionManagerLiteByClient(int32_t userId, sptr<IRemoteObject>& sceneSessionManagerLite) override;
     ErrCode GetSceneSessionManagerByClient(int32_t userId, sptr<IRemoteObject>& sceneSessionManager) override;

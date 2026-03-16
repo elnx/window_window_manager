@@ -75,7 +75,7 @@ WindowAdapterLite& WindowAdapterLite::GetInstance()
 
 WindowAdapterLite& WindowAdapterLite::GetInstance(int32_t screenId)
 {
-    if (screenId <= INVALID_SCREEN_ID) {
+    if (screenId <= DEFAULT_SCREEN_ID) {
         return GetInstance();
     }
     // multi-instance mode based on screenId

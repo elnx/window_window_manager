@@ -145,7 +145,7 @@ SessionManagerLite& SessionManagerLite::GetInstance()
 
 SessionManagerLite& SessionManagerLite::GetInstance(int32_t screenId)
 {
-    if (screenId <= INVALID_SCREEN_ID) {
+    if (screenId <= DEFAULT_SCREEN_ID) {
         return GetInstance();
     }
     //multi-instance mode based on screenId
@@ -392,7 +392,7 @@ WMError SessionManagerLite::InitSessionManagerServiceProxy()
     }
     sptr<IRemoteObject> remoteObject = nullptr;
     ret = static_cast<WMError>(
-        screenId_ == INVALID_SCREEN_ID
+        screenId_ == DEFAULT_SCREEN_ID
             ? mockSMSProxy->GetSessionManagerService(remoteObject)
             : mockSMSProxy->GetSessionManagerServiceByScreenId(screenId_, remoteObject));
     if (ret != WMError::WM_OK) {

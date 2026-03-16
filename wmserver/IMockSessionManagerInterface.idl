@@ -19,10 +19,13 @@ interface_token OHOS.IMockSessionManager;
 interface OHOS.Rosen.IMockSessionManagerInterface {
     [ipccode 0] void GetSessionManagerService([out] IRemoteObject sessionManageService);
     void GetSessionManagerServiceByUserId([in] int userId, [out] IRemoteObject sessionManageService);
+    void GetSessionManagerServiceByScreenId([in] int screenId, [out] IRemoteObject sessionManageService);
     void GetScreenSessionManagerLite([out] IRemoteObject screenSessionManagerLite);
     [oneway] void NotifySceneBoardAvailable();
     void RegisterSMSRecoverListener([in] int userId, [in] boolean isLite, [in] IRemoteObject listener);
     void UnregisterSMSRecoverListener([in] int userId, [in] boolean isLite);
+    void RegisterSMSRecoverListenerByScreenId([in] int screenId, [in] boolean isLite, [in] IRemoteObject listener);
+    void UnregisterSMSRecoverListenerByScreenId([in] int screenId, [in] boolean isLite);
     void SetSnapshotSkipByUserIdAndBundleNames([in] int userId, [in] String[] bundleNameList);
     void SetSnapshotSkipByIdNamesMap([in] Map<int, String[]> userIdAndBundleNames);
     void GetSceneSessionManagerLiteByClient([in] int userId, [out] IRemoteObject sceneSessionManagerLite);

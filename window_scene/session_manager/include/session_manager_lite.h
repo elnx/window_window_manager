@@ -40,7 +40,7 @@ public:
                                 const sptr<IRemoteObject>& sessionManagerService) override;
 
 private:
-    const int32_t userId_;
+    const int32_t screenId_;
 };
 
 class SSMDeathRecipientLite : public IRemoteObject::DeathRecipient {

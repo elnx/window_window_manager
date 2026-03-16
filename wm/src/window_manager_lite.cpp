@@ -470,7 +470,7 @@ WindowManagerLite& WindowManagerLite::GetInstance(int32_t screenId)
      * with multiple WMS-Servers and are permitted to listen for WMS connection status.
      */
     int32_t clientUserId = GetUserIdByUid(getuid());
-    if (clientUserId != SYSTEM_USERID || screenId <= INVALID_SCREEN_ID) {
+    if (clientUserId != SYSTEM_USERID || screenId <= DEFAULT_SCREEN_ID) {
         return GetInstance();
     }
     if (!WindowManagerLite::IsMultiInstanceEnabled()) {
