@@ -304,7 +304,8 @@ bool SystemSession::NeedSystemPermission(WindowType type)
         type == WindowType::WINDOW_TYPE_SYSTEM_SUB_WINDOW || type == WindowType::WINDOW_TYPE_TOAST ||
         type == WindowType::WINDOW_TYPE_DRAGGING_EFFECT || type == WindowType::WINDOW_TYPE_APP_LAUNCHING ||
         type == WindowType::WINDOW_TYPE_PIP || type == WindowType::WINDOW_TYPE_FLOAT ||
-        type == WindowType::WINDOW_TYPE_FB || type == WindowType::WINDOW_TYPE_SELECTION);
+        type == WindowType::WINDOW_TYPE_FB || type == WindowType::WINDOW_TYPE_SELECTION ||
+        type == WindowType::WINDOW_TYPE_FW);
 }
 
 bool SystemSession::CheckPointerEventDispatch(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) const
@@ -725,12 +726,12 @@ WMError SystemSession::RestoreFloatMainWindow(const std::shared_ptr<AAFwk::WantP
             return WMError::WM_ERROR_START_ABILITY_FAILED;
         }
         {
-            std::lock_guard<std::mutex> lock(session->floatWindowDownEventMutex_);
-            if (session->floatWindowDownEventCnt_ == 0) {
+            std::lock_guard<std::mutex> lock(session->floatDownEventMutex_);
+            if (session->floatDownEventCnt_ == 0) {
                 TLOGE(WmsLogTag::WMS_SYSTEM, "%{public}s no enough click, deny", where);
                 return WMError::WM_ERROR_INVALID_CALLING;
             }
-            session->floatWindowDownEventCnt_ = 0;
+            session->floatDownEventCnt_ = 0;
         }
         TLOGI(WmsLogTag::WMS_SYSTEM, "%{public}s restore float main window", where);
         session->NotifyRestoreFloatMainWindow(wantParameters);
@@ -740,7 +741,7 @@ WMError SystemSession::RestoreFloatMainWindow(const std::shared_ptr<AAFwk::WantP
 
 void SystemSession::NotifyRestoreFloatMainWindow(const std::shared_ptr<AAFwk::WantParams>& wantParameters)
 {
-    TLOGI(WmsLogTag::WMS_SYSTEM, "Notify RestoreFloatingBallMainwindow");
+    TLOGI(WmsLogTag::WMS_SYSTEM, "Notify NotifyRestoreFloatMainWindow");
     PostTask(
         [weakThis = wptr(this), wantParameters, where = __func__] {
             auto session = weakThis.promote();
@@ -765,5 +766,207 @@ void SystemSession::RegisterGetIsRecentStateFunc(GetIsRecentStateFunc&& callback
 void SystemSession::RegisterGetFbPanelWindowIdFunc(GetFbPanelWindowIdFunc&& callback)
 {
     getFbPanelWindowIdFunc_ = std::move(callback);
+}
+
+void SystemSession::SetFwTemplateInfo(const FloatViewTemplateInfo& fwTemplateInfo)
+{
+    std::lock_guard<std::mutex> lock(fwTemplateMutex_);
+    fwTemplateInfo_ = fwTemplateInfo;
+}
+
+WSError SystemSession::StopFloatView()
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "session StopFloatView");
+    if (!WindowHelper::IsFwWindow(GetWindowType())) {
+        return WSError::WS_DO_NOTHING;
+    }
+    int32_t callingPid = IPCSkeleton::GetCallingPid();
+    auto task = [weakThis = wptr(this), callingPid, where = __func__] {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_SYSTEM, "%{public}s session is null", where);
+            return WSError::WS_ERROR_INVALID_OPERATION;
+        }
+        if (callingPid != session->GetCallingPid()) {
+            TLOGNW(WmsLogTag::WMS_SYSTEM, "%{public}s permission denied, not call by the same process", where);
+            return WSError::WS_ERROR_INVALID_CALLING;
+        }
+        session->NotifyStopFloatView();
+        return WSError::WS_OK;
+    };
+    PostTask(std::move(task), __func__);
+    return WSError::WS_OK;
+}
+
+void SystemSession::NotifyStopFloatView()
+{
+    TLOGI(WmsLogTag::DEFAULT, "Notify StopFloatView ");
+    PostTask([weakThis = wptr(this), where = __func__] {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_SYSTEM, "%{public}s session is null", where);
+            return;
+        }
+        if (session->stopFloatViewFunc_) {
+            TLOGI(WmsLogTag::WMS_SYSTEM, "StopFloatView Func");
+            session->stopFloatViewFunc_();
+        } else {
+            TLOGW(WmsLogTag::WMS_SYSTEM, "%{public}s StopFloatView Func is null", where);
+            session->needStopFw_ = true;
+        }
+    }, __func__);
+}
+
+void SystemSession::SetFloatViewStopCallback(NotifyStopFloatViewFunc&& func)
+{
+    PostTask([weakThis = wptr(this), func = std::move(func), where = __func__] {
+        TLOGI(WmsLogTag::WMS_SYSTEM, "Register Callback StopFloatView");
+        auto session = weakThis.promote();
+        if (!session || !func) {
+            TLOGNE(WmsLogTag::WMS_SYSTEM, "%{public}s stop float view func is null", where);
+            return;
+        }
+        session->stopFloatViewFunc_ = std::move(func);
+        if (session->needStopFw_) {
+            TLOGW(WmsLogTag::WMS_SYSTEM, "StopFloatView when register callBack");
+            session->stopFloatViewFunc_();
+            session->needStopFw_ = false;
+        }
+    }, __func__);
+}
+
+WSError SystemSession::SendFwActionEvent(const std::string& action)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "action: %{public}s", action.c_str());
+    if (!sessionStage_) {
+        return WSError::WS_ERROR_NULLPTR;
+    }
+    return sessionStage_->SendFwActionEvent(action);
+}
+
+WSError SystemSession::SyncFwWindowInfo(const FloatViewWindowInfo& windowInfo)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "SyncFwWindowInfo");
+    if (!sessionStage_) {
+        return WSError::WS_ERROR_NULLPTR;
+    }
+    return sessionStage_->SyncFwWindowInfo(windowInfo);
+}
+
+WMError SystemSession::UpdateFloatView(const FloatViewTemplateInfo& fwTemplateInfo)
+{
+    if (!WindowHelper::IsFwWindow(GetWindowType())) {
+        return WMError::WM_DO_NOTHING;
+    }
+
+    if (fwTemplateInfo.template_ >= static_cast<uint32_t>(FloatViewTemplate::END)) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "Template %{public}d is invalid", fwTemplateInfo.template_);
+        return WMError::WM_DO_NOTHING;
+    }
+
+    int32_t callingPid = IPCSkeleton::GetCallingPid();
+    auto task = [weakThis = wptr(this), fwTemplateInfo, callingPid, where = __func__] {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_SYSTEM, "%{public}s session is null", where);
+            return WMError::WM_ERROR_INVALID_OPERATION;
+        }
+        if (callingPid != session->GetCallingPid()) {
+            TLOGNW(WmsLogTag::WMS_SYSTEM, "%{public}s permission denied, not call by the same process", where);
+            return WMError::WM_ERROR_INVALID_CALLING;
+        }
+        session->NotifyUpdateFloatView(fwTemplateInfo);
+        return WMError::WM_OK;
+    };
+    PostTask(std::move(task), __func__);
+    return WMError::WM_OK;
+}
+
+WMError SystemSession::RestoreFloatViewMainWindow(const std::shared_ptr<AAFwk::WantParams>& wantParameters)
+{
+    int32_t callingPid = IPCSkeleton::GetCallingPid();
+    return PostSyncTask([weakThis = wptr(this), callingPid, wantParameters, where = __func__]() {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "%{public}s session is null", where);
+            return WMError::WM_ERROR_INVALID_OPERATION;
+        }
+        auto parentSession = session->GetParentSession();
+        if (parentSession == nullptr) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "cannot find parent session");
+            return WMError::WM_ERROR_INVALID_WINDOW;
+        }
+        if (callingPid != session->GetCallingPid()) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "%{public}s permission denied, not call by the same process", where);
+            return WMError::WM_ERROR_INVALID_OPERATION;
+        }
+        if (!session->IsSessionForeground()) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "%{public}s window state is not at foreground or active", where);
+            return WMError::WM_ERROR_FW_RESTORE_MAIN_WINDOW_FAILED;
+        }
+        if (!session->getIsRecentStateFunc_) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "cannot get recent func");
+            return WMError::WM_ERROR_SYSTEM_ABNORMALLY;
+        }
+        if ((parentSession->IsSessionForeground() && !parentSession->GetForegroundInteractiveStatus()) ||
+            session->getIsRecentStateFunc_()) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "parent window is at foreground but not interactive");
+            return WMError::WM_ERROR_FW_RESTORE_MAIN_WINDOW_FAILED;
+        }
+        {
+            std::lock_guard<std::mutex> lock(session->floatDownEventMutex_);
+            if (session->floatDownEventCnt_ == 0) {
+                TLOGE(WmsLogTag::WMS_SYSTEM, "%{public}s no enough click, deny", where);
+                return WMError::WM_ERROR_FW_RESTORE_MAIN_WINDOW_FAILED;
+            }
+            session->floatDownEventCnt_ = 0;
+        }
+        TLOGI(WmsLogTag::WMS_SYSTEM, "%{public}s restore main window", where);
+        session->NotifyRestoreFloatMainWindow(wantParameters);
+        return WMError::WM_OK;
+    });
+}
+
+void SystemSession::NotifyUpdateFloatView(const FloatViewTemplateInfo& fwTemplateInfo)
+{
+    PostTask([weakThis = wptr(this), fwTemplateInfo, where = __func__] {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s session is null", where);
+            return;
+        }
+        session->SetFwTemplateInfo(fwTemplateInfo);
+        if (session->updateFloatViewFunc_) {
+            session->updateFloatViewFunc_(fwTemplateInfo);
+        } else {
+            session->needUpdateFw_ = true;
+        }
+    }, __func__);
+}
+
+void SystemSession::SetFloatViewUpdateCallback(NotifyUpdateFloatViewFunc&& func)
+{
+    PostTask([weakThis = wptr(this), func = std::move(func), where = __func__] {
+        auto session = weakThis.promote();
+        if (!session || !func) {
+            TLOGNE(WmsLogTag::WMS_SYSTEM, "%{public}s update float view func is null", where);
+            return;
+        }
+        session->updateFloatViewFunc_ = std::move(func);
+        if (session->needUpdateFw_) {
+            TLOGW(WmsLogTag::WMS_SYSTEM, "Update float view when register callBack");
+            session->updateFloatViewFunc_(session->GetFwTemplateInfo());
+            session->needUpdateFw_ = false;
+        }
+    }, __func__);
+}
+
+WSError SystemSession::SyncFloatViewLimits(const FloatViewLimits& limits)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "SyncFloatViewLimits");
+    if (!sessionStage_) {
+        return WSError::WS_ERROR_NULLPTR;
+    }
+    return sessionStage_->SyncFwLimits(limits);
 }
 } // namespace OHOS::Rosen

@@ -32,7 +32,8 @@ public:
     // LCOV_EXCL_START
     FloatingBallTemplateInfo(const FloatingBallTemplateBaseInfo& baseInfo,
         const std::shared_ptr<Media::PixelMap>& icon) : FloatingBallTemplateBaseInfo(baseInfo.template_,
-        baseInfo.title_, baseInfo.content_, baseInfo.backgroundColor_), icon_(icon) {};
+        baseInfo.title_, baseInfo.content_, baseInfo.backgroundColor_, baseInfo.bindWithFloatView_,
+        baseInfo.bindWindowId_), icon_(icon) {};
     // LCOV_EXCL_STOP
     ~FloatingBallTemplateInfo() override = default;
 

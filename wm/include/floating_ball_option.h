@@ -38,6 +38,7 @@ public:
     std::shared_ptr<Media::PixelMap> GetIcon() const;
  
     void GetFbTemplateBaseInfo(FloatingBallTemplateBaseInfo& fbTemplateBaseInfo);
+    bool IsValid();
 private:
     uint32_t template_ {};
     std::string title_ {};

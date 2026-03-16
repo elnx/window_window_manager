@@ -122,6 +122,9 @@ public:
     void NotifyAppUseControlStatus(bool isUseControl) override;
     WMError GetRouterStackInfo(std::string& routerStackInfo) override;
     WSError SendFbActionEvent(const std::string& action) override;
+    WSError SendFwActionEvent(const std::string& action) override;
+    WSError SyncFwWindowInfo(const FloatViewWindowInfo& windowInfo) override;
+    WSError SyncFwLimits(const FloatViewLimits& limits) override;
 
     WSError UpdateIsShowDecorInFreeMultiWindow(bool isShow) override;
     WSError AddSidebarBlur() override;

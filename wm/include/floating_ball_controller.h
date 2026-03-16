@@ -32,12 +32,12 @@ public:
     FloatingBallController(const sptr<Window>& mainWindow, const uint32_t& mainWindowId, void* context);
     virtual ~FloatingBallController();
     WMError StartFloatingBall(sptr<FbOption>& option);
+    WMError StartFloatingBallSingle(const sptr<FbOption>& option);
     WMError StopFloatingBall();
     WMError UpdateFloatingBall(sptr<FbOption>& option);
     WMError RestoreMainWindow(const std::shared_ptr<AAFwk::Want>& want);
     WMError DestroyFloatingBallWindow();
     sptr<Window> GetFbWindow() const;
-    FbWindowState GetControllerState() const;
     WMError StopFloatingBallFromClient();
  
     WMError RegisterFbLifecycle(const sptr<IFbLifeCycle>& listener);
@@ -50,7 +50,12 @@ public:
     WMError GetFloatingBallWindowInfo(uint32_t& windowId);
 
     void UpdateMainWindow(const sptr<Window>& mainWindow);
- 
+    FbWindowState GetCurState();
+    void SetOption(const sptr<FbOption> &option);
+    sptr<FbOption> GetOption();
+    void SetBindState(bool isBind);
+    bool IsBind();
+    void SetBindWindowId(uint32_t windowId);
 private:
     WMError CreateFloatingBallWindow(const sptr<FbOption>& option);
     WMError StartFloatingBallInner(const sptr<FbOption>& option);
@@ -69,6 +74,9 @@ private:
     FbWindowState curState_ = FbWindowState::STATE_UNDEFINED;
     void* contextPtr_ = nullptr;
     bool stopFromClient_ = false;
+    sptr<FbOption> option_ = nullptr;
+    bool bindState_ = false;
+    uint32_t bindWindowId_ = 0;
  
     std::vector<sptr<IFbLifeCycle>> fbLifeCycleListeners_;
     std::vector<sptr<IFbClickObserver>> fbClickObservers_;

@@ -40,6 +40,8 @@ const std::string SESSION_WINDOW_LIMITS_CHANGE_CB = "sessionWindowLimitsChange";
 const std::string FLOATING_BALL_UPDATE_CB = "updateFbTemplateInfo";
 const std::string FLOATING_BALL_STOP_CB = "prepareRemoveFb";
 const std::string FLOATING_BALL_RESTORE_MAIN_WINDOW_CB = "restoreFbMainWindow";
+const std::string FLOAT_VIEW_STOP_CB = "prepareRemoveFw";
+const std::string FLOAT_VIEW_UPDATE_CB = "updateFwTemplateInfo";
 const std::string WINDOW_MOVING_CB = "windowMoving";
 const std::string SESSION_PIP_CONTROL_STATUS_CHANGE_CB = "sessionPiPControlStatusChange";
 const std::string SESSION_AUTO_START_PIP_CB = "autoStartPiP";
@@ -238,6 +240,8 @@ const std::map<std::string, ListenerFuncType> ListenerFuncMap {
     {SNAPSHOT_SKIP_CHANGE_CB,               ListenerFuncType::SNAPSHOT_SKIP_CHANGE_CB},
     {COMPATIBLE_MODE_CHANGE_CB,             ListenerFuncType::COMPATIBLE_MODE_CHANGE_CB},
     {RECOVER_WINDOW_EFFECT_CB,              ListenerFuncType::RECOVER_WINDOW_EFFECT_CB},
+    {FLOAT_VIEW_STOP_CB,                    ListenerFuncType::FLOAT_VIEW_STOP_CB},
+    {FLOAT_VIEW_UPDATE_CB,                  ListenerFuncType::FLOAT_VIEW_UPDATE_CB},
 };
 
 const std::vector<std::string> g_syncGlobalPositionPermission {
@@ -336,6 +340,10 @@ static napi_value CreateFbTemplateInfo(napi_env env, const FloatingBallTemplateI
         CreateJsValue(env, fbTemplateInfo.content_));
     napi_set_named_property(env, fbTemplateInfoValue, "backgroundColor",
         CreateJsValue(env, fbTemplateInfo.backgroundColor_));
+    napi_set_named_property(env, fbTemplateInfoValue, "bindWithFloatView",
+        CreateJsValue(env, fbTemplateInfo.bindWithFloatView_));
+    napi_set_named_property(env, fbTemplateInfoValue, "bindWindowId",
+        CreateJsValue(env, fbTemplateInfo.bindWindowId_));
 
     if (fbTemplateInfo.icon_ != nullptr) {
         napi_value jsIcon = Media::PixelMapNapi::CreatePixelMap(env, fbTemplateInfo.icon_);
@@ -346,6 +354,29 @@ static napi_value CreateFbTemplateInfo(napi_env env, const FloatingBallTemplateI
         napi_set_named_property(env, fbTemplateInfoValue, "icon", jsIcon);
     }
     return fbTemplateInfoValue;
+}
+
+static napi_value CreateFwTemplateInfo(napi_env env, const FloatViewTemplateInfo& fwTemplateInfo)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "CreateFwTemplateInfo template %{public}d", fwTemplateInfo.template_);
+    napi_value fwTemplateInfoValue = nullptr;
+    napi_create_object(env, &fwTemplateInfoValue);
+    napi_set_named_property(env, fwTemplateInfoValue, "template",
+        CreateJsValue(env, fwTemplateInfo.template_));
+    napi_set_named_property(env, fwTemplateInfoValue, "visibleInApp",
+        CreateJsValue(env, fwTemplateInfo.visibleInApp_));
+    napi_set_named_property(env, fwTemplateInfoValue, "bindWithFloatingBall",
+        CreateJsValue(env, fwTemplateInfo.bindWithFloatingBall_));
+    napi_set_named_property(env, fwTemplateInfoValue, "bindWindowId",
+        CreateJsValue(env, fwTemplateInfo.bindWindowId_));
+
+    napi_value jsRect = CreateJsSessionRect(env, fwTemplateInfo.rect_);
+    if (jsRect == nullptr) {
+        TLOGNE(WmsLogTag::WMS_SYSTEM, "CreateFwTemplateInfo jsRect is nullptr");
+        return nullptr;
+    }
+    napi_set_named_property(env, fwTemplateInfoValue, "rect", jsRect);
+    return fwTemplateInfoValue;
 }
 
 static void ParseMetadataConfiguration(napi_env env, napi_value objValue, const sptr<SceneSession>& session)
@@ -440,6 +471,8 @@ napi_value JsSceneSession::Create(napi_env env, const sptr<SceneSession>& sessio
         CreatePipTemplateInfo(env, session->GetPiPTemplateInfo()));
     napi_set_named_property(env, objValue, "fbTemplateInfo",
         CreateFbTemplateInfo(env, session->GetFbTemplateInfo()));
+    napi_set_named_property(env, objValue, "fwTemplateInfo",
+        CreateFwTemplateInfo(env, session->GetFwTemplateInfo()));
     napi_set_named_property(env, objValue, "keyboardGravity",
         CreateJsValue(env, static_cast<int32_t>(session->GetKeyboardGravity())));
     napi_set_named_property(env, objValue, "isTopmost",
@@ -610,6 +643,8 @@ void JsSceneSession::BindNativeMethod(napi_env env, napi_value objValue, const c
         moduleName, JsSceneSession::SetMobileAppInPadLayoutFullScreen);
     BindNativeFunction(env, objValue, "getSceneNodeCount", moduleName,
         JsSceneSession::GetSceneNodeCount);
+    BindNativeFunction(env, objValue, "sendFwActionEvent", moduleName, JsSceneSession::SendFwActionEvent);
+    BindNativeFunction(env, objValue, "syncFwWindowInfo", moduleName, JsSceneSession::SyncFwWindowInfo);
 }
 
 void JsSceneSession::BindNativeMethodForKeyboard(napi_env env, napi_value objValue, const char* moduleName)
@@ -1522,6 +1557,42 @@ void JsSceneSession::ProcessFloatingBallRestoreMainWindowRegister()
             return;
         }
         jsSceneSession->OnFloatingBallRestoreMainWindow(want);
+    });
+    TLOGD(WmsLogTag::WMS_LIFE, "success");
+}
+
+void JsSceneSession::ProcessFloatViewStopRegister()
+{
+    auto session = weakSession_.promote();
+    if (session == nullptr) {
+        TLOGE(WmsLogTag::WMS_LIFE, "session is nullptr, id:%{public}d", persistentId_);
+        return;
+    }
+    session->SetFloatViewStopCallback([weakThis = wptr(this)]() {
+        auto jsSceneSession = weakThis.promote();
+        if (!jsSceneSession) {
+            TLOGE(WmsLogTag::WMS_LIFE, "ProcessFloatViewStopRegister jsSceneSession is null");
+            return;
+        }
+        jsSceneSession->OnFloatViewStop();
+    });
+    TLOGD(WmsLogTag::WMS_LIFE, "success");
+}
+
+void JsSceneSession::ProcessFloatViewUpdateRegister()
+{
+    auto session = weakSession_.promote();
+    if (session == nullptr) {
+        TLOGE(WmsLogTag::WMS_LIFE, "session is nullptr, id:%{public}d", persistentId_);
+        return;
+    }
+    session->SetFloatViewUpdateCallback([weakThis = wptr(this)](const FloatViewTemplateInfo& fwTemplateInfo) {
+        auto jsSceneSession = weakThis.promote();
+        if (!jsSceneSession) {
+            TLOGE(WmsLogTag::WMS_LIFE, "ProcessFloatViewUpdateRegister jsSceneSession is null");
+            return;
+        }
+        jsSceneSession->OnFloatViewUpdate(fwTemplateInfo);
     });
     TLOGD(WmsLogTag::WMS_LIFE, "success");
 }
@@ -3043,6 +3114,20 @@ napi_value JsSceneSession::SendFbActionEvent(napi_env env, napi_callback_info in
     return (me != nullptr) ? me->OnSendFbActionEvent(env, info) : nullptr;
 }
 
+napi_value JsSceneSession::SendFwActionEvent(napi_env env, napi_callback_info info)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[NAPI]");
+    JsSceneSession* me = CheckParamsAndGetThis<JsSceneSession>(env, info);
+    return (me != nullptr) ? me->OnSendFwActionEvent(env, info) : nullptr;
+}
+
+napi_value JsSceneSession::SyncFwWindowInfo(napi_env env, napi_callback_info info)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "[NAPI]");
+    JsSceneSession* me = CheckParamsAndGetThis<JsSceneSession>(env, info);
+    return (me != nullptr) ? me->OnSyncFwWindowInfo(env, info) : nullptr;
+}
+
 napi_value JsSceneSession::SetPcAppInpadCompatibleMode(napi_env env, napi_callback_info info)
 {
     TLOGD(WmsLogTag::WMS_PC, "[NAPI]");
@@ -3430,6 +3515,12 @@ void JsSceneSession::ProcessRegisterCallback(ListenerFuncType listenerFuncType)
             break;
         case static_cast<uint32_t>(ListenerFuncType::RECOVER_WINDOW_EFFECT_CB):
             ProcessRecoverWindowEffectRegister();
+            break;
+        case static_cast<uint32_t>(ListenerFuncType::FLOAT_VIEW_STOP_CB):
+            ProcessFloatViewStopRegister();
+            break;
+        case static_cast<uint32_t>(ListenerFuncType::FLOAT_VIEW_UPDATE_CB):
+            ProcessFloatViewUpdateRegister();
             break;
         default:
             break;
@@ -4430,6 +4521,52 @@ void JsSceneSession::OnFloatingBallRestoreMainWindow(const std::shared_ptr<AAFwk
             return;
         }
         napi_value argv[] = {jsWant};
+        napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
+    };
+    taskScheduler_->PostMainThreadTask(task, __func__);
+}
+
+void JsSceneSession::OnFloatViewStop()
+{
+    TLOGND(WmsLogTag::WMS_LAYOUT, "[NAPI] OnFloatViewStop");
+    auto task = [weakThis = wptr(this), persistentId = persistentId_, env = env_] {
+        auto jsSceneSession = weakThis.promote();
+        if (!jsSceneSession || jsSceneSessionMap_.find(persistentId) == jsSceneSessionMap_.end()) {
+            TLOGNE(WmsLogTag::WMS_LAYOUT, "OnFloatViewStop jsSceneSession id:%{public}d has been destroyed",
+                persistentId);
+            return;
+        }
+        auto jsCallBack = jsSceneSession->GetJSCallback(FLOAT_VIEW_STOP_CB);
+        if (!jsCallBack) {
+            TLOGNE(WmsLogTag::WMS_LAYOUT, "jsCallBack is nullptr");
+            return;
+        }
+        napi_value argv[] = {};
+        napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), 0, argv, nullptr);
+    };
+    taskScheduler_->PostMainThreadTask(task, __func__);
+}
+
+void JsSceneSession::OnFloatViewUpdate(const FloatViewTemplateInfo& fwTemplateInfo)
+{
+    auto task = [weakThis = wptr(this), persistentId = persistentId_, fwTemplateInfo, env = env_] {
+        auto jsSceneSession = weakThis.promote();
+        if (!jsSceneSession || jsSceneSessionMap_.find(persistentId) == jsSceneSessionMap_.end()) {
+            TLOGNE(WmsLogTag::WMS_LAYOUT, "OnFloatViewUpdate jsSceneSession id:%{public}d has been destroyed",
+                persistentId);
+            return;
+        }
+        auto jsCallBack = jsSceneSession->GetJSCallback(FLOAT_VIEW_UPDATE_CB);
+        if (!jsCallBack) {
+            TLOGNE(WmsLogTag::WMS_LAYOUT, "jsCallBack is nullptr");
+            return;
+        }
+        napi_value jsFwTemplateInfo = CreateFwTemplateInfo(env, fwTemplateInfo);
+        if (jsFwTemplateInfo == nullptr) {
+            TLOGNE(WmsLogTag::WMS_LAYOUT, "float view TemplateInfo is nullptr");
+            return;
+        }
+        napi_value argv[] = {jsFwTemplateInfo};
         napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
     };
     taskScheduler_->PostMainThreadTask(task, __func__);
@@ -6432,6 +6569,82 @@ napi_value JsSceneSession::OnSendFbActionEvent(napi_env env, napi_callback_info 
         return NapiGetUndefined(env);
     }
     session->SendFbActionEvent(action);
+    return NapiGetUndefined(env);
+}
+
+napi_value JsSceneSession::OnSendFwActionEvent(napi_env env, napi_callback_info info)
+{
+    size_t argc = 1;
+    napi_value argv[1] = {nullptr};
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    if (argc < 1) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "Argc count is invalid: %{public}zu", argc);
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+                                      "Input parameter is missing or invalid"));
+        return NapiGetUndefined(env);
+    }
+    std::string action;
+    if (!ConvertFromJsValue(env, argv[0], action)) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "Failed to convert parameter to string");
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+                                      "Input parameter is missing or invalid"));
+        return NapiGetUndefined(env);
+    }
+ 
+    auto session = weakSession_.promote();
+    if (session == nullptr) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "session is nullptr, id:%{public}d", persistentId_);
+        return NapiGetUndefined(env);
+    }
+    session->SendFwActionEvent(action);
+    return NapiGetUndefined(env);
+}
+
+napi_value JsSceneSession::OnSyncFwWindowInfo(napi_env env, napi_callback_info info)
+{
+    size_t argc = 1;
+    napi_value argv[1] = {nullptr};
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    if (argc < 1) {
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+                                      "Input parameter is missing or invalid"));
+        return NapiGetUndefined(env);
+    }
+    napi_value jsWindowInfo = argv[0];
+    if (jsWindowInfo == nullptr) {
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+                                      "window info is null"));
+        return NapiGetUndefined(env);
+    }
+    FloatViewWindowInfo windowInfo;
+    bool hasProperty = false;
+    napi_has_named_property(env, jsWindowInfo, "windowRect", &hasProperty);
+    if (hasProperty) {
+        napi_value jsWindowRect = nullptr;
+        napi_get_named_property(env, jsWindowInfo, "windowRect", &jsWindowRect);
+        ConvertRectFromJsValue(env, jsWindowRect, windowInfo.windowRect_);
+    }
+    napi_has_named_property(env, jsWindowInfo, "titlebarRect", &hasProperty);
+    if (hasProperty) {
+        napi_value jsTitlebarRect = nullptr;
+        napi_get_named_property(env, jsWindowInfo, "titlebarRect", &jsTitlebarRect);
+        ConvertRectFromJsValue(env, jsTitlebarRect, windowInfo.titlebarRect_);
+    }
+    napi_has_named_property(env, jsWindowInfo, "scale", &hasProperty);
+    if (hasProperty) {
+        double scale = 1.0f;
+        napi_value jsScale = nullptr;
+        napi_get_named_property(env, jsWindowInfo, "scale", &jsScale);
+        ConvertFromJsValue(env, jsScale, scale);
+        windowInfo.scale_ = static_cast<float>(scale);
+    }
+
+    auto session = weakSession_.promote();
+    if (session == nullptr) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "session is nullptr, id:%{public}d", persistentId_);
+        return NapiGetUndefined(env);
+    }
+    session->SyncFwWindowInfo(windowInfo);
     return NapiGetUndefined(env);
 }
 

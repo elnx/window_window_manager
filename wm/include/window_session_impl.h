@@ -438,6 +438,16 @@ public:
     Transform GetLayoutTransform() const override;
 
     /*
+     *   Float View
+     */
+    void NotifyPrepareCloseFloatView() override;
+    WSError SendFwActionEvent(const std::string& action) override;
+    WSError SyncFwWindowInfo(const FloatViewWindowInfo& windowInfo) override;
+    WSError SyncFwLimits(const FloatViewLimits& limits) override;
+    WMError UpdateFloatView(const FloatViewTemplateInfo& fwTemplateInfo) override;
+    WMError RestoreFloatViewMainWindow(const std::shared_ptr<AAFwk::WantParams>& wantParams) override;
+
+    /*
      * Window Decor
      */
     WMError SetDecorVisible(bool isVisible) override;
