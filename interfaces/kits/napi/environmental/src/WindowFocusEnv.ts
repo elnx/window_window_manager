@@ -19,36 +19,32 @@ const HILOG_DOMAIN = 0x04207;
 const HILOG_TAG = 'WMSFocus';
 
 @ObservedV2
-class WindowFocusEnv implements IEnvironmentValue<window.FocusOptions> {
+class WindowFocusEnv implements IEnvironmentValue<boolean> {
   @Trace isFocused: boolean;
-
   #win: window.Window;
-  
-  get value() {
-    return {
-      isFocused: this.isFocused
-    };
-  }
+
+  #focusChangeCallback = (windowEventType: window.WindowEventType) => {
+    this.isFocused = windowEventType == window.WindowEventType.WINDOW_ACTIVE;
+  };
 
   constructor(context: UIContext) {
     try {
       this.#win = window.findWindow(context.getWindowName());
-      this.isFocused = this.#win.isFocused();
-      this.#win.on('focusChange', this.#focusChangeCallback);
+      this.#win.on('windowEvent', this.#focusChangeCallback);
     } catch (error) {
       hilog.error(HILOG_DOMAIN, HILOG_TAG, `[env] focus env constructor failed, ${error.message}`);
     }
   }
-
-  #focusChangeCallback = ({ isFocused }: window.FocusOptions) => {
-    this.isFocused = isFocused;
-  };
+  
+  get value(): boolean {
+    return this.isFocused;
+  }
 
   update() {}
 
   destroy(): void {
     try {
-      this.#win.off('focusChange', this.#focusChangeCallback);
+      this.#win.off('windowEvent', this.#focusChangeCallback);
     } catch (error) {
       hilog.error(HILOG_DOMAIN, HILOG_TAG, `[env] focus env destroy failed, ${error.message}`);
     }
@@ -56,36 +52,33 @@ class WindowFocusEnv implements IEnvironmentValue<window.FocusOptions> {
 }
 
 @ObservedV2
-class WindowHighlightEnv implements IEnvironmentValue<window.HighlightOptions> {
-  @Trace isHighLight: boolean;
-
+class WindowHighlightEnv implements IEnvironmentValue<boolean> {
+  @Trace isHighLighted: boolean;
   #win: window.Window;
-  
-  get value() {
-    return {
-      isHighlight: this.isHighLight
-    };
-  }
+
+  #highlightChangeCallback = (isHighLighted: boolean) => {
+    this.isHighLighted = isHighLighted;
+  };
 
   constructor(context: UIContext) {
     try {
       this.#win = window.findWindow(context.getWindowName());
-      this.isHighLight = this.#win.isWindowHighlighted();
-      this.#win.on('highlightChange', this.#highlightChangeCallback);
+      this.isHighLighted = this.#win.isWindowHighlighted();
+      this.#win.on('windowHighlightChange', this.#highlightChangeCallback);
     } catch (error) {
       hilog.error(HILOG_DOMAIN, HILOG_TAG, `[env] highlight env constructor failed, ${error.message}`);
     }
   }
 
-  #highlightChangeCallback = ({ isHighlight }: window.HighlightOptions) => {
-    this.isHighLight = isHighlight;
-  };
+  get value(): boolean {
+    return this.isHighLighted;
+  }
 
   update() {}
 
   destroy(): void {
     try {
-      this.#win.off('highlightChange', this.#highlightChangeCallback);
+      this.#win.off('windowHighlightChange', this.#highlightChangeCallback);
     } catch (error) {
       hilog.error(HILOG_DOMAIN, HILOG_TAG, `[env] highlight env destroy failed, ${error.message}`);
     }
