@@ -63,6 +63,9 @@ public:
     ErrCode NotifySceneBoardAvailable() override;
     ErrCode RegisterSMSRecoverListener(int32_t userId, bool isLite, const sptr<IRemoteObject>& listener) override;
     ErrCode UnregisterSMSRecoverListener(int32_t userId, bool isLite) override;
+    ErrCode RegisterSMSRecoverListenerByScreenId(int32_t screenId, bool isLite, 
+        const sptr<IRemoteObject>& listener) override;
+    ErrCode UnregisterSMSRecoverListenerByScreenId(int32_t screenId, bool isLite) override;
     void UnregisterSMSRecoverListenerInner(int32_t clientUserId, DisplayId displayId, int32_t pid, bool isLite);
     virtual ErrCode InitDisplayIdAndUserIdByClient(int32_t clientUserId, int32_t& userId, DisplayId& displayId);
 

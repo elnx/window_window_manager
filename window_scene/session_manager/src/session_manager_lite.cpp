@@ -121,14 +121,6 @@ private:
     static inline BrokerDelegator<SceneSessionManagerLiteProxyMock> delegator_;
 };
 
-SessionManagerLite& SessionManagerLite::GetInstance()
-{
-    static auto instance = sptr<SessionManagerLite>::MakeSptr();
-    return *instance;
-}
-
-
-
 SessionManagerLite::SessionManagerLite(int32_t screenId)
     : screenId_(screenId) {}
 
@@ -166,12 +158,6 @@ SessionManagerLite& SessionManagerLite::GetInstance(int32_t screenId)
     sessionManagerLiteMap_.insert({screenId, instance});
     TLOGI(WmsLogTag::WMS_MULTI_USER, "get new instance, screenId: %{public}d", screenId);
     return *sessionManagerLiteMap_[screenId];
-}
-    if (remoteObject) {
-        remoteObject->RemoveDeathRecipient(mockFoundationDeathRecipient_);
-        TLOGD(WmsLogTag::DEFAULT, "Remove death recipient success");
-    }
-    TLOGI(WmsLogTag::DEFAULT, "Destroyed, screenId=%{public}d", screenId_);
 }
 
 void SessionManagerLite::ClearSessionManagerProxy()
@@ -643,7 +629,7 @@ WMError SessionManagerLite::RegisterSMSRecoverListener()
     }
     std::string identity = IPCSkeleton::ResetCallingIdentity();
     // Note: No need to judge the err code, because ipc not necessarily return ERR_OK even though ipc send success.
-    mockSMSProxy->RegisterSMSRecoverListener(screenId_, true, listener);
+    mockSMSProxy->RegisterSMSRecoverListenerByScreenId(screenId_, true, listener);
     IPCSkeleton::SetCallingIdentity(identity);
     {
         std::lock_guard<std::mutex> lock(smsRecoverListenerMutex_);
@@ -656,7 +642,7 @@ void SessionManagerLite::UnregisterSMSRecoverListener()
 {
     auto mockSMSProxy = GetMockSessionManagerServiceProxy();
     if (mockSMSProxy) {
-        mockSMSProxy->UnregisterSMSRecoverListener(screenId_, true);
+        mockSMSProxy->UnregisterSMSRecoverListenerByScreenId(screenId_, true);
     }
     std::lock_guard<std::mutex> lock(smsRecoverListenerMutex_);
     isRecoverListenerRegistered_ = false;
