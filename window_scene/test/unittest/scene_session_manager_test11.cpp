@@ -727,6 +727,9 @@ HWTEST_F(SceneSessionManagerTest11, CreateAndConnectSpecificSession01, TestSize.
     parentSession->SetSessionState(SessionState::STATE_FOREGROUND);
     result = ssm_->CreateAndConnectSpecificSession(
         sessionStage, eventChannel, node, property, persistentId, session, systemConfig, iRemoteObjectMocker);
+    sptr<SceneSession> panelSession = GetSceneSession("Fb_panel10");
+    panelSession->GetSessionProperty()->SetWindowName("Fb_panel10");
+    ssm_->sceneSessionMap_.insert({ 10, panelSession });
     ASSERT_EQ(WSError::WS_OK, result);
 }
 
