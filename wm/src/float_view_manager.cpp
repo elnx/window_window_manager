@@ -15,12 +15,68 @@
 #include "float_view_manager.h"
 
 #include "window.h"
+#include "window_manager_hilog.h"
  
 namespace OHOS {
 namespace Rosen {
+namespace {
+const std::string ACTION_CLOSE = "close";
+
+const std::map<std::string, std::function<void()>> FW_ACTION_MAP {
+    {ACTION_CLOSE, FloatViewManager::DoActionClose},
+};
+}
+
+sptr<FloatViewController> FloatViewManager::activeController_ = nullptr;
+
 bool FloatViewManager::IsSupportFloatView()
 {
-    return false;
+    return true;
+}
+
+bool FloatViewManager::HasActiveController()
+{
+    return activeController_ != nullptr;
+}
+
+bool FloatViewManager::IsActiveController(const wptr<FloatViewController>& fwController)
+{
+    if (!HasActiveController()) {
+        return false;
+    }
+    bool res = fwController.GetRefPtr() == activeController_.GetRefPtr();
+    return res;
+}
+
+void FloatViewManager::SetActiveController(const sptr<FloatViewController>& fwController)
+{
+    activeController_ = fwController;
+}
+
+void FloatViewManager::RemoveActiveController(const wptr<FloatViewController>& fwController)
+{
+    if (HasActiveController() && fwController.GetRefPtr() == activeController_.GetRefPtr()) {
+        activeController_ = nullptr;
+    }
+}
+
+void FloatViewManager::DoActionEvent(const std::string& actionName)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "in, actionName %{public}s", actionName.c_str());
+    auto func = FW_ACTION_MAP.find(actionName);
+    if (func == FW_ACTION_MAP.end()) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "no func to process");
+        return;
+    }
+    func->second();
+}
+
+void FloatViewManager::DoActionClose()
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "close in");
+    if (auto controller = GetActiveController()) {
+        controller->StopFloatView();
+    }
 }
 } // namespace Rosen
 } // namespace OHOS

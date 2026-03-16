@@ -304,7 +304,8 @@ bool SystemSession::NeedSystemPermission(WindowType type)
         type == WindowType::WINDOW_TYPE_SYSTEM_SUB_WINDOW || type == WindowType::WINDOW_TYPE_TOAST ||
         type == WindowType::WINDOW_TYPE_DRAGGING_EFFECT || type == WindowType::WINDOW_TYPE_APP_LAUNCHING ||
         type == WindowType::WINDOW_TYPE_PIP || type == WindowType::WINDOW_TYPE_FLOAT ||
-        type == WindowType::WINDOW_TYPE_FB || type == WindowType::WINDOW_TYPE_SELECTION);
+        type == WindowType::WINDOW_TYPE_FB || type == WindowType::WINDOW_TYPE_SELECTION ||
+        type == WindowType::WINDOW_TYPE_FW);
 }
 
 bool SystemSession::CheckPointerEventDispatch(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) const
@@ -765,5 +766,81 @@ void SystemSession::RegisterGetIsRecentStateFunc(GetIsRecentStateFunc&& callback
 void SystemSession::RegisterGetFbPanelWindowIdFunc(GetFbPanelWindowIdFunc&& callback)
 {
     getFbPanelWindowIdFunc_ = std::move(callback);
+}
+
+void SystemSession::SetFwTemplateInfo(const FloatViewTemplateInfo& fwTemplateInfo)
+{
+    std::lock_guard<std::mutex> lock(fwTemplateMutex_);
+    fwTemplateInfo_ = fwTemplateInfo;
+}
+
+WSError SystemSession::StopFloatView()
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "session StopFloatView");
+    if (!WindowHelper::IsFwWindow(GetWindowType())) {
+        return WSError::WS_DO_NOTHING;
+    }
+    int32_t callingPid = IPCSkeleton::GetCallingPid();
+    auto task = [weakThis = wptr(this), callingPid, where = __func__] {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_SYSTEM, "%{public}s session is null", where);
+            return WSError::WS_ERROR_INVALID_OPERATION;
+        }
+        if (callingPid != session->GetCallingPid()) {
+            TLOGNW(WmsLogTag::WMS_SYSTEM, "%{public}s permission denied, not call by the same process", where);
+            return WSError::WS_ERROR_INVALID_CALLING;
+        }
+        session->NotifyStopFloatView();
+        return WSError::WS_OK;
+    };
+    PostTask(std::move(task), __func__);
+    return WSError::WS_OK;
+}
+
+void SystemSession::NotifyStopFloatView()
+{
+    TLOGI(WmsLogTag::DEFAULT, "Notify StopFloatView ");
+    PostTask([weakThis = wptr(this), where = __func__] {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_SYSTEM, "%{public}s session is null", where);
+            return;
+        }
+        if (session->stopFloatViewFunc_) {
+            TLOGI(WmsLogTag::WMS_SYSTEM, "StopFloatView Func");
+            session->stopFloatViewFunc_();
+        } else {
+            TLOGW(WmsLogTag::WMS_SYSTEM, "%{public}s StopFloatView Func is null", where);
+            session->needStopFw_ = true;
+        }
+    }, __func__);
+}
+
+void SystemSession::SetFloatViewStopCallback(NotifyStopFloatViewFunc&& func)
+{
+    PostTask([weakThis = wptr(this), func = std::move(func), where = __func__] {
+        TLOGI(WmsLogTag::WMS_SYSTEM, "Register Callback StopFloatView");
+        auto session = weakThis.promote();
+        if (!session || !func) {
+            TLOGNE(WmsLogTag::WMS_SYSTEM, "%{public}s stop float view func is null", where);
+            return;
+        }
+        session->stopFloatViewFunc_ = std::move(func);
+        if (session->needStopFw_) {
+            TLOGW(WmsLogTag::WMS_SYSTEM, "StopFloatView when register callBack");
+            session->stopFloatViewFunc_();
+            session->needStopFw_ = false;
+        }
+    }, __func__);
+}
+
+WSError SystemSession::SendFwActionEvent(const std::string& action)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "action: %{public}s", action.c_str());
+    if (!sessionStage_) {
+        return WSError::WS_ERROR_NULLPTR;
+    }
+    return sessionStage_->SendFwActionEvent(action);
 }
 } // namespace OHOS::Rosen

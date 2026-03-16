@@ -437,6 +437,11 @@ public:
     Transform GetLayoutTransform() const override;
 
     /*
+     *   Float View
+     */
+    void NotifyPrepareCloseFloatView() override;
+    WSError SendFwActionEvent(const std::string& action) override;
+    /*
      * Window Decor
      */
     WMError SetDecorVisible(bool isVisible) override;

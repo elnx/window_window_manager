@@ -48,12 +48,44 @@ napi_value JsFloatViewManager::CreateFloatViewController(napi_env env, napi_call
 
 napi_value JsFloatViewManager::OnCreateFloatViewController(napi_env env, napi_callback_info info)
 {
+    FwOption option;
+    auto errMsg = CheckAndGetParam(env, info, option);
+    if (!errMsg.empty()) {
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, errMsg);
+    }
     std::shared_ptr<WmErrorCode> errCodePtr = std::make_shared<WmErrorCode>(WmErrorCode::WM_OK);
-    sptr<FloatViewController> floatViewController = sptr<FloatViewController>::MakeSptr();
-    NapiAsyncTask::ExecuteCallback execute = [errCodePtr, floatViewController] {
+    sptr<FloatViewController> floatViewController = sptr<FloatViewController>::MakeSptr(option, env);
+    NapiAsyncTask::ExecuteCallback execute = [errCodePtr, floatViewController, option] {
         if (errCodePtr == nullptr) {
             return;
         }
+        if (!FloatViewManager::IsSupportFloatView()) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "Device do not support float view");
+            *errCodePtr = WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT;
+            return;
+        }
+
+        if (option.GetTemplate() >= static_cast<uint32_t>(FloatViewTemplate::END)) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "template type is invalid");
+            *errCodePtr = WmErrorCode::WM_ERROR_ILLEGAL_PARAM;
+            return;
+        }
+
+        auto context = static_cast<std::weak_ptr<AbilityRuntime::Context>*>(option.GetContext());
+        if (context == nullptr) {
+            *errCodePtr = WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
+            return;
+        }
+        sptr<Window> mainWindow = Window::GetMainWindowWithContext(context->lock());
+        if (mainWindow == nullptr) {
+            *errCodePtr = WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
+            return;
+        }
+        if (floatViewController == nullptr) {
+            *errCodePtr = WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
+            return;
+        }
+        floatViewController->UpdateMainWindow(mainWindow);
     };
     NapiAsyncTask::CompleteCallback complete =
         [errCodePtr, floatViewController](napi_env env, NapiAsyncTask& task, int32_t status) {
@@ -68,6 +100,47 @@ napi_value JsFloatViewManager::OnCreateFloatViewController(napi_env env, napi_ca
     NapiAsyncTask::Schedule("JsFloatViewManager::OnCreateFloatViewController",
         env, CreateAsyncTaskWithLastParam(env, nullptr, std::move(execute), std::move(complete), &result));
     return result;
+}
+
+std::string JsFloatViewManager::CheckAndGetParam(napi_env env, napi_callback_info info, FwOption& option)
+{
+    size_t argc = 1;
+    napi_value argv[1] = {nullptr};
+    // 解析应用传参FloatViewConfiguration对象
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    if (argc < 1) {
+        return "Missing args when creating fwController";
+    }
+
+    napi_value config = argv[0];
+    if (config == nullptr) {
+        return "Failed to convert object to fwConfiguration or fwConfiguration is null";
+    }
+    bool hasContext = false;
+    bool hasTemplate = false;
+    napi_has_named_property(env, config, "context", &hasContext);
+    napi_has_named_property(env, config, "templateType", &hasTemplate);
+    if (!hasContext || !hasTemplate) {
+        return "Missing context or templateType in configuration.";
+    }
+    napi_value contextPtrValue = nullptr;
+    napi_get_named_property(env, config, "context", &contextPtrValue);
+    void* contextPtr = nullptr;
+    napi_unwrap(env, contextPtrValue, &contextPtr);
+    if (contextPtr == nullptr) {
+        return "Context is null.";
+    }
+    option.SetContext(contextPtr);
+
+    napi_value templateTypeValue = nullptr;
+    napi_get_named_property(env, config, "templateType", &templateTypeValue);
+    if (templateTypeValue == nullptr) {
+        return "Failed to convert object to templateType or templateType is null";
+    }
+    uint32_t templateType = 0;
+    ConvertFromJsValue(env, templateTypeValue, templateType);
+    option.SetTemplate(templateType);
+    return "";
 }
 
 napi_value JsFloatViewManager::IsFloatViewEnabled(napi_env env, napi_callback_info info)
@@ -94,8 +167,9 @@ napi_value JsFloatViewWMInit(napi_env env, napi_value exportObj)
     napi_wrap(env, exportObj, jsFvManager.release(), JsFloatViewManager::Finalizer, nullptr, nullptr);
     
     const char* moduleName = "JsFloatViewManager";
-    BindNativeFunction(env, exportObj, "todo_create", moduleName, JsFloatViewManager::CreateFloatViewController);
-    BindNativeFunction(env, exportObj, "todo_isFloatViewEnabled", moduleName, JsFloatViewManager::IsFloatViewEnabled);
+    BindNativeFunction(env, exportObj, "create", moduleName, JsFloatViewManager::CreateFloatViewController);
+    BindNativeFunction(env, exportObj, "isFloatViewEnabled", moduleName, JsFloatViewManager::IsFloatViewEnabled);
+    InitFwEnums(env, exportObj);
     return NapiGetUndefined(env);
 }
 } // namespace Rosen
