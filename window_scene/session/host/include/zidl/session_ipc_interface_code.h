@@ -182,6 +182,9 @@ enum class SessionInterfaceCode {
 
     // Prelaunch Starting Window
     TRANS_ID_NOTIFY_REMOVE_PRELAUNCH_STARTING_WINDOW,
+
+    // Float View
+    TRANS_ID_NOTIFY_FLOAT_VIEW_PREPARE_CLOSE,
 };
 } // namespace Rosen
 } // namespace OHOS

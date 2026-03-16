@@ -1093,6 +1093,8 @@ void SceneSessionManager::ConfigDecor(const WindowSceneConfig::ConfigItem& decor
                     WindowModeSupport::WINDOW_MODE_SUPPORT_SPLIT_SECONDARY;
             } else if (mode == "fb") {
                 support |= WindowModeSupport::WINDOW_MODE_SUPPORT_FB;
+            } else if (mode == "fw") {
+                support |= WindowModeSupport::WINDOW_MODE_SUPPORT_FW;
             } else {
                 TLOGW(WmsLogTag::DEFAULT, "Invalid supporedMode");
                 support = WindowModeSupport::WINDOW_MODE_SUPPORT_ALL;
@@ -3347,6 +3349,14 @@ void SceneSessionManager::InitFbWindow(const sptr<SceneSession>& sceneSession,
     }
 }
 
+void SceneSessionManager::InitFwWindow(const sptr<SceneSession>& sceneSession,
+    const sptr<WindowSessionProperty>& property)
+{
+    if (property != nullptr && WindowHelper::IsFwWindow(property->GetWindowType())) {
+        sceneSession->SetFwTemplateInfo(property->GetFwTemplateInfo());
+    }
+}
+
 void SceneSessionManager::NotifySessionUpdate(const SessionInfo& sessionInfo, ActionType action, ScreenId fromScreenId)
 {
     taskScheduler_->PostAsyncTask([abilityName = sessionInfo.abilityName_,
@@ -4961,6 +4971,9 @@ bool SceneSessionManager::CheckSystemWindowPermission(const sptr<WindowSessionPr
     if (type == WindowType::WINDOW_TYPE_FB) {
         return SessionPermission::VerifyCallingPermission(PermissionConstants::PERMISSION_FLOATING_BALL);
     }
+    // if (type == WindowType::WINDOW_TYPE_FW) {
+    //     return SessionPermission::VerifyCallingPermission(PermissionConstants::PERMISSION_FLOAT_VIEW);
+    // }
     if (type == WindowType::WINDOW_TYPE_FLOAT) {
         // WINDOW_TYPE_FLOAT could be created with the corresponding permission
         if (SessionPermission::VerifyCallingPermission("ohos.permission.SYSTEM_FLOAT_WINDOW") &&

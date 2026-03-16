@@ -179,6 +179,7 @@ enum class WindowType : uint32_t {
     WINDOW_TYPE_MAGNIFICATION_MENU,
     WINDOW_TYPE_SELECTION,
     WINDOW_TYPE_FB,
+    WINDOW_TYPE_FW,
     ABOVE_APP_SYSTEM_WINDOW_END,
 
     SYSTEM_SUB_WINDOW_BASE = 2500,
@@ -212,7 +213,8 @@ enum class WindowMode : uint32_t {
     WINDOW_MODE_FLOATING,
     WINDOW_MODE_PIP,
     WINDOW_MODE_FB,
-    END = WINDOW_MODE_FB,
+    WINDOW_MODE_FW,
+    END = WINDOW_MODE_FW,
 };
 
 /**
@@ -269,6 +271,7 @@ enum WindowModeSupport : uint32_t {
     WINDOW_MODE_SUPPORT_SPLIT_SECONDARY = 1 << 3,
     WINDOW_MODE_SUPPORT_PIP = 1 << 4,
     WINDOW_MODE_SUPPORT_FB = 1 << 5,
+    WINDOW_MODE_SUPPORT_FW = 1 << 6,
     WINDOW_MODE_SUPPORT_ALL = WINDOW_MODE_SUPPORT_FULLSCREEN |
                               WINDOW_MODE_SUPPORT_SPLIT_PRIMARY |
                               WINDOW_MODE_SUPPORT_SPLIT_SECONDARY |
@@ -362,6 +365,11 @@ enum class WMError : int32_t {
     WM_ERROR_FB_UPDATE_TEMPLATE_TYPE_DENIED,
     WM_ERROR_FB_UPDATE_STATIC_TEMPLATE_DENIED,
     WM_ERROR_INVALID_WINDOW_TYPE,
+    WM_ERROR_FW_REPEAT_OPERATION,
+    WM_ERROR_FW_INVALID_STATE,
+    WM_ERROR_FW_RESTORE_MAIN_WINDOW_FAILED,
+    WM_ERROR_FW_START_FAILED,
+    WM_ERROR_FW_CONFLICT_WITH_OTHERS,
 };
 
 /**
@@ -402,6 +410,11 @@ enum class WmErrorCode : int32_t {
     WM_ERROR_FB_UPDATE_TEMPLATE_TYPE_DENIED = 1300027,
     WM_ERROR_FB_UPDATE_STATIC_TEMPLATE_DENIED = 1300028,
     WM_ERROR_INVALID_WINDOW_TYPE = 1300029,
+    WM_ERROR_FW_REPEAT_OPERATION = 1300030,
+    WM_ERROR_FW_INVALID_STATE = 1300031,
+    WM_ERROR_FW_RESTORE_MAIN_WINDOW_FAILED = 1300032,
+    WM_ERROR_FW_START_FAILED = 1300033,
+    WM_ERROR_FW_CONFLICT_WITH_OTHERS = 1300034,
 };
 
 /**
@@ -1985,6 +1998,41 @@ enum class FbWindowState : uint32_t {
     STATE_STARTED = 2,
     STATE_STOPPING = 3,
     STATE_STOPPED = 4,
+};
+
+/**
+ * @brief Enumerates float view state.
+ */
+enum class FloatViewState : uint32_t {
+    FW_STARTED = 1,
+    FW_HIDDEN = 2,
+    FW_STOPPED = 3,
+    FW_IN_SIDEBAR = 4,
+    FW_IN_FLOATING_BALL = 5,
+    FW_ERROR = 6,
+};
+ 
+/**
+ * @brief Enumerates float view template.
+ */
+enum class FloatViewTemplate : uint32_t {
+    ROUNDED_RECTANGLE = 0,
+    END = 1,
+};
+
+/**
+ * @brief Enumerates float view window state.
+ */
+enum class FwWindowState : uint32_t {
+    FW_STATE_UNDEFINED = 0,
+    FW_STATE_STARTING = 1,
+    FW_STATE_STARTED = 2,
+    FW_STATE_HIDDEN = 3,
+    FW_STATE_STOPPING = 4,
+    FW_STATE_STOPPED = 5,
+    FW_STATE_IN_SIDEBAR = 6,
+    FW_STATE_IN_FLOATING_BALL = 7,
+    FW_STATE_ERROR = 8,
 };
 
 /**
