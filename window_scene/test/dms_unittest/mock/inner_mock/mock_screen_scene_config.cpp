@@ -17,7 +17,7 @@
 
 namespace OHOS::Rosen {
 namespace {
-constexpr uint32_t NO_EARTERFALL_DISPLAY_COMPRESSION_SIZE = 0;
+constexpr uint32_t NO_WATERFALL_DISPLAY_COMPRESSION_SIZE = 0;
 constexpr uint32_t DISPLAY_PHYSICAL_SIZE = 2;
 constexpr uint32_t SCROLLABLE_PARAM_SIZE = 2;
 enum XmlNodeElement {
@@ -255,7 +255,7 @@ void ScreenSceneConfig::SetSubCutoutSvgPath(const std::string& svgPath)
 DMRect ScreenSceneConfig::CalcCutoutBoundaryRect(std::string svgPath)
 {
     DMRect emptyRect = { 0, 0, 0, 0 };
-    return cutoutMinOuterRect;
+    return emptyRect;
 }
 
 std::vector<DMRect> ScreenSceneConfig::GetCutoutBoundaryRect(uint64_t displayId)
