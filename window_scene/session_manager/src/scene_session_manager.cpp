@@ -160,6 +160,7 @@ const std::string ARG_DUMP_RECORD = "-v";
 constexpr uint64_t NANO_SECOND_PER_SEC = 1000000000; // ns
 const int32_t LOGICAL_DISPLACEMENT_32 = 32;
 constexpr int32_t GET_TOP_WINDOW_DELAY = 100;
+constexpr int32_t FB_PANEL_CREATED_TIMEOUT = 100;
 constexpr char SMALL_FOLD_PRODUCT_TYPE = '2';
 constexpr uint64_t VIRTUAL_DISPLAY_ID = 999;
 constexpr uint32_t DEFAULT_LOCK_SCREEN_ZORDER = 2000;
@@ -2892,6 +2893,11 @@ sptr<SceneSession> SceneSessionManager::CreateSceneSession(const SessionInfo& se
         sceneSession->RegisterGetIsRecentStateFunc([this]() {
             return this->scbIsRecent_.load();
         });
+        sceneSession->RegisterNotifyFbPanelCreateFinished([this]() {
+            std::lock_guard<std::mutex> lock(this->fbPanelCVMtx);
+            this->needCreatePanel = false;
+            this->fbPanelCV.notify_one();
+        })
 
         sceneSession->RegisterNotifyOccupiedAreaChangeCallback([this](DisplayId displayId) {
             auto keyboardSession = GetKeyboardSession(displayId, false);
@@ -4557,6 +4563,10 @@ WSError SceneSessionManager::CreateAndConnectSpecificSession(const sptr<ISession
         auto ret = IsFloatingBallValid(parentSession);
         if (ret != WSError::WS_OK) {
             return ret;
+        }
+        std::lock_guard<std::mutex> lock(fbPanelCVMtx);
+        if (GetFbPanelWindowSession() == nullptr) {
+            needCreatePanel = true;
         }
     }
 
@@ -18914,17 +18924,34 @@ void SceneSessionManager::ConfigSupportFunctionType(SupportFunctionType funcType
 
 WMError SceneSessionManager::GetFbPanelWindowId(uint32_t& windowId)
 {
+    auto session = GetFbPanelWindowSession();
+    {
+        std::unique_lock<std::mutex> lock(fbPanelCVMtx);
+        if (needCreatePanel && session == nullptr) {
+            fbPanelCV.wait_for(lock, std::chrono::milliseconds(FB_PANEL_CREATED_TIMEOUT),
+                [this]() { return !this->needCreatePanel; });
+        }
+    }
+    session = GetFbPanelWindowSession();
+    if (session != nullptr) {
+        windowId = static_cast<uint32_t>(session->GetWindowId());
+        return WMError::WM_OK;
+    }
+    return WMError::WM_ERROR_FB_INTERNAL_ERROR;
+}
+
+sptr<SceneSession> SceneSessionManager::GetFbPanelWindowSession()
+{
     std::shared_lock<std::shared_mutex> lock(sceneSessionMapMutex_);
     for (const auto& iter : sceneSessionMap_) {
         auto& session = iter.second;
         if (session && session->GetWindowType() == WindowType::WINDOW_TYPE_FB &&
             session->GetWindowName().find(FB_PANEL_NAME) != std::string::npos) {
-            windowId = static_cast<uint32_t>(session->GetWindowId());
-            return WMError::WM_OK;
+            return session;
         }
     }
     TLOGW(WmsLogTag::WMS_SYSTEM, "No Fb panel");
-    return WMError::WM_ERROR_FB_INTERNAL_ERROR;
+    return nullptr;
 }
 
 void SceneSessionManager::SetStatusBarAvoidHeight(DisplayId displayId, int32_t height)

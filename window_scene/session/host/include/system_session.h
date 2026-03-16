@@ -58,6 +58,7 @@ public:
     void SetFloatingBallStopCallback(NotifyStopFloatingBallFunc&& func) override;
     void SetFloatingBallRestoreMainWindowCallback(NotifyRestoreFloatingBallMainWindowFunc&& func) override;
     void RegisterGetFbPanelWindowIdFunc(GetFbPanelWindowIdFunc&& func) override;
+    void RegisterNotifyFbPanelCreateFinished(std::function<void()>&& func) override;
 
     /*
      * Float Window
@@ -97,6 +98,7 @@ private:
 
     GetFbPanelWindowIdFunc getFbPanelWindowIdFunc_;
     GetIsRecentStateFunc getIsRecentStateFunc_;
+    std::function<void()> notifyFbPanelCreateFinishedFunc_;
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_SYSTEM_SESSION_H
