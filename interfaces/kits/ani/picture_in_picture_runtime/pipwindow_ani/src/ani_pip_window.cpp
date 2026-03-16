@@ -600,15 +600,15 @@ ani_object AniPiPWindow::NativeTransferStatic(ani_env* aniEnv, ani_class cls, an
         AniPipUtils::AniThrowError(aniEnv, WMError::WM_ERROR_INVALID_PARAM);
         return AniPipUtils::AniGetUndefined(aniEnv);
     }
-    JsPipController* JsPipController = static_cast<JsPipController*>(unwrapResult);
-    if (JsPipController == nullptr) {
-        TLOGE(WmsLogTag::WMS_PIP, "JsPipController is nullptr");
+    JsPipController* jsPipController = static_cast<JsPipController*>(unwrapResult);
+    if (jsPipController == nullptr) {
+        TLOGE(WmsLogTag::WMS_PIP, "jsPipController is nullptr");
         AniPipUtils::AniThrowError(aniEnv, WMError::WM_ERROR_INVALID_PARAM);
         return AniPipUtils::AniGetUndefined(aniEnv);
     }
 
     // get PictureInPictureController
-    sptr<PictureInPictureController> pipController = JsPipController->pipController_;
+    sptr<PictureInPictureController> pipController = jsPipController->pipController_;
 
     // get PipOption, transfer to PipOptionAni
     sptr<PipOption> pipOption = pipController->pipOption;
@@ -650,7 +650,7 @@ ani_object AniPiPWindow::NativeTransferDynamic(ani_env* aniEnv, ani_class cls, a
 
     // create
 
-    // napi_value JsPipController = CreateJsWindowStage(napiEnv, aniWindowStage->GetWindowScene().lock());
+    // napi_value jsPipController = CreateJsWindowStage(napiEnv, aniWindowStage->GetWindowScene().lock());
     hybridgref ref {};
     if (!hybridgref_create_from_napi(napiEnv, jsWindowStage, &ref)) {
         TLOGE(WmsLogTag::WMS_PIP, "create hybridgref fail");
