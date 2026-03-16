@@ -145,6 +145,7 @@ SessionManagerLite& SessionManagerLite::GetInstance()
 
 SessionManagerLite& SessionManagerLite::GetInstance(int32_t screenId)
 {
+    int32_t clientUserId = GetUserIdByUid(getuid());
     if (screenId <= DEFAULT_SCREEN_ID) {
         return GetInstance();
     }
@@ -152,11 +153,14 @@ SessionManagerLite& SessionManagerLite::GetInstance(int32_t screenId)
     std::lock_guard<std::mutex> lock(sessionManagerLiteMapMutex_);
     auto iter = sessionManagerLiteMap_.find(screenId);
     if (iter != sessionManagerLiteMap_.end() && iter->second) {
+        TLOGD(WmsLogTag::WMS_MULTI_USER, "[SML] userId=%{public}d, screenId=%{public}d, action=return_existing",
+            clientUserId, screenId);
         return *iter->second;
     }
     auto instance = sptr<SessionManagerLite>::MakeSptr(screenId);
     sessionManagerLiteMap_.insert({screenId, instance});
-    TLOGI(WmsLogTag::WMS_MULTI_USER, "get new instance, screenId: %{public}d", screenId);
+    TLOGD(WmsLogTag::WMS_MULTI_USER, "[SML] userId=%{public}d, screenId=%{public}d, action=create_new",
+        clientUserId, screenId);
     return *sessionManagerLiteMap_[screenId];
 }
 
@@ -373,9 +377,12 @@ void SessionManagerLite::OnUserSwitch(const sptr<ISessionManagerService>& sessio
 
 WMError SessionManagerLite::InitSessionManagerServiceProxy()
 {
+    int32_t clientUserId = GetUserIdByUid(getuid());
     {
         std::lock_guard<std::mutex> lock(smsProxyMutex_);
         if (sessionManagerServiceProxy_) {
+            TLOGD(WmsLogTag::WMS_MULTI_USER, "[SML] userId=%{public}d, screenId=%{public}d, action=proxy_already_exists",
+                clientUserId, screenId_);
             return WMError::WM_OK;
         }
     }
@@ -395,6 +402,12 @@ WMError SessionManagerLite::InitSessionManagerServiceProxy()
         screenId_ == DEFAULT_SCREEN_ID
             ? mockSMSProxy->GetSessionManagerService(remoteObject)
             : mockSMSProxy->GetSessionManagerServiceByScreenId(screenId_, remoteObject));
+    
+    TLOGD(WmsLogTag::WMS_MULTI_USER, "[SML] userId=%{public}d, screenId=%{public}d, api=%{public}s, ret=%{public}d",
+        clientUserId, screenId_, 
+        (screenId_ == DEFAULT_SCREEN_ID) ? "GetSessionManagerService" : "GetSessionManagerServiceByScreenId",
+        static_cast<int32_t>(ret));
+    
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::DEFAULT, "Get session manager service remote failed, screenId=%{public}d", screenId_);
         return ret;
@@ -405,7 +418,8 @@ WMError SessionManagerLite::InitSessionManagerServiceProxy()
         TLOGE(WmsLogTag::DEFAULT, "IPC convert failed");
         return WMError::WM_ERROR_NULLPTR;
     }
-    TLOGI(WmsLogTag::DEFAULT, "Init success");
+    TLOGD(WmsLogTag::WMS_MULTI_USER, "[SML] userId=%{public}d, screenId=%{public}d, action=init_success",
+        clientUserId, screenId_);
     return WMError::WM_OK;
 }
 

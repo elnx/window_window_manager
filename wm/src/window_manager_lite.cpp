@@ -474,7 +474,8 @@ WindowManagerLite& WindowManagerLite::GetInstance(int32_t screenId)
         return GetInstance();
     }
     if (!WindowManagerLite::IsMultiInstanceEnabled()) {
-        TLOGD(WmsLogTag::WMS_MULTI_USER, "get default instance, screenId: %{public}d", screenId);
+        TLOGD(WmsLogTag::WMS_MULTI_USER, "[WML] userId=%{public}d, screenId=%{public}d, action=return_default",
+            clientUserId, screenId);
         return GetInstance();
     }
 
@@ -485,18 +486,21 @@ WindowManagerLite& WindowManagerLite::GetInstance(int32_t screenId)
     std::lock_guard<std::mutex> lock(windowManagerLiteMapMutex_);
     auto iter = windowManagerLiteMap_.find(screenId);
     if (iter != windowManagerLiteMap_.end() && iter->second) {
+        TLOGD(WmsLogTag::WMS_MULTI_USER, "[WML] userId=%{public}d, screenId=%{public}d, action=return_existing",
+            clientUserId, screenId);
         return *iter->second;
     }
     auto instance = sptr<WindowManagerLite>::MakeSptr(screenId);
     windowManagerLiteMap_.insert({ screenId, instance });
-    TLOGI(WmsLogTag::WMS_MULTI_USER, "get new instance, screenId: %{public}d", screenId);
+    TLOGD(WmsLogTag::WMS_MULTI_USER, "[WML] userId=%{public}d, screenId=%{public}d, action=create_new",
+        clientUserId, screenId);
     return *windowManagerLiteMap_[screenId];
 }
 
 
 WMError WindowManagerLite::RemoveInstanceByScreenId(const int32_t screenId)
 {
-    TLOGI(WmsLogTag::WMS_MULTI_USER, "remove instance screenId: %{public}d", screenId);
+    TLOGD(WmsLogTag::WMS_MULTI_USER, "[WML] screenId=%{public}d, action=remove_instance", screenId);
     std::lock_guard<std::mutex> lock(windowManagerLiteMapMutex_);
     windowManagerLiteMap_.erase(screenId);
     return WMError::WM_OK;

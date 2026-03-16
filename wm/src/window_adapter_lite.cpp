@@ -75,6 +75,7 @@ WindowAdapterLite& WindowAdapterLite::GetInstance()
 
 WindowAdapterLite& WindowAdapterLite::GetInstance(int32_t screenId)
 {
+    int32_t clientUserId = GetUserIdByUid(getuid());
     if (screenId <= DEFAULT_SCREEN_ID) {
         return GetInstance();
     }
@@ -82,11 +83,14 @@ WindowAdapterLite& WindowAdapterLite::GetInstance(int32_t screenId)
     std::lock_guard<std::mutex> lock(windowAdapterLiteMapMutex_);
     auto iter = windowAdapterLiteMap_.find(screenId);
     if (iter != windowAdapterLiteMap_.end() && iter->second) {
+        TLOGD(WmsLogTag::WMS_MULTI_USER, "[WAL] userId=%{public}d, screenId=%{public}d, action=return_existing",
+            clientUserId, screenId);
         return *iter->second;
     }
     auto instance = sptr<WindowAdapterLite>::MakeSptr(screenId);
     windowAdapterLiteMap_.insert({ screenId, instance });
-    TLOGI(WmsLogTag::WMS_MULTI_USER, "get new instance, screenId: %{public}d", screenId);
+    TLOGD(WmsLogTag::WMS_MULTI_USER, "[WAL] userId=%{public}d, screenId=%{public}d, action=create_new",
+        clientUserId, screenId);
     return *windowAdapterLiteMap_[screenId];
 }
 
@@ -250,8 +254,11 @@ WMError WindowAdapterLite::UpdateScreenLockStatusForApp(const std::string& bundl
 
 bool WindowAdapterLite::InitSSMProxy()
 {
+    int32_t clientUserId = GetUserIdByUid(getuid());
     std::lock_guard<std::mutex> lock(wmsProxyMutex_);
     if (isProxyValid_) {
+        TLOGD(WmsLogTag::WMS_MULTI_USER, "[WAL] userId=%{public}d, screenId=%{public}d, action=proxy_already_valid",
+            clientUserId, screenId_);
         return true;
     }
     windowManagerServiceProxy_ = SessionManagerLite::GetInstance(screenId_).GetSceneSessionManagerLiteProxy();
@@ -274,7 +281,6 @@ bool WindowAdapterLite::InitSSMProxy()
         return false;
     }
     // U0 system user needs to subscribe OnUserSwitch event
-    int32_t clientUserId = GetUserIdByUid(getuid());
     if (clientUserId == SYSTEM_USERID && !isRegisteredUserSwitchListener_) {
         SessionManagerLite::GetInstance(screenId_).RegisterUserSwitchListener([weakThis = wptr(this)] {
             auto windowAdapterLite = weakThis.promote();
@@ -287,6 +293,8 @@ bool WindowAdapterLite::InitSSMProxy()
         isRegisteredUserSwitchListener_ = true;
     }
     isProxyValid_ = true;
+    TLOGD(WmsLogTag::WMS_MULTI_USER, "[WAL] userId=%{public}d, screenId=%{public}d, action=init_success",
+        clientUserId, screenId_);
     return true;
 }
 
