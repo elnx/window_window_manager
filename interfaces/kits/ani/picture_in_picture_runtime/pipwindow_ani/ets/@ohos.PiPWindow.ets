@@ -244,7 +244,7 @@ export namespace PiPWindow {
   let pipControllerFinalizerRegister = new FinalizationRegistry<long>(pipControllerFinalizerCallback);
 
   export class PiPControllerInternal implements PiPController {
-    private nativeObj: long = 0;
+    public nativeObj: long = 0;
     public setNativeObj(nativeObject: long): void {
       if (this.nativeObj) {
         pipControllerFinalizerRegister.unregister(this);
