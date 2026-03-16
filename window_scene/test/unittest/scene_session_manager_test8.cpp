@@ -1210,6 +1210,10 @@ HWTEST_F(SceneSessionManagerTest8, GetFbPanelWindowId, TestSize.Level1)
     ssm_->sceneSessionMap_.insert({3, sceneSession});
 
     MockAccesstokenKit::MockAccessTokenKitRet(0);
+    ssm_->needCreatePanel = true;
+    EXPECT_EQ(WMError::WM_OK, ssm_->GetFbPanelWindowId(windowId));
+    EXPECT_EQ(sceneSession->GetWindowId(), windowId);
+    ssm_->needCreatePanel = false;
     EXPECT_EQ(WMError::WM_OK, ssm_->GetFbPanelWindowId(windowId));
     EXPECT_EQ(sceneSession->GetWindowId(), windowId);
     MockAccesstokenKit::MockAccessTokenKitRet(-1);
