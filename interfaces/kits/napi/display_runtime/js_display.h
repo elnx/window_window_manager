@@ -54,6 +54,7 @@ enum class HDRFormat : uint32_t {
     IMAGE_HDR_ISO_DUAL = 6,
     IMAGE_HDR_ISO_SINGLE = 7,
     VIDEO_AIHDR = 8,
+    XCOMPONENT_EDR = 9,
 };
 
 std::shared_ptr<NativeReference> FindJsDisplayObject(DisplayId displayId);

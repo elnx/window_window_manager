@@ -2113,6 +2113,8 @@ napi_value InitHDRFormat(napi_env env)
         CreateJsValue(env, static_cast<uint32_t>(HDRFormat::IMAGE_HDR_ISO_SINGLE)));
     napi_set_named_property(env, objValue, "VIDEO_AIHDR",
         CreateJsValue(env, static_cast<uint32_t>(HDRFormat::VIDEO_AIHDR)));
+    napi_set_named_property(env, objValue, "XCOMPONENT_EDR",
+        CreateJsValue(env, static_cast<uint32_t>(HDRFormat::XCOMPONENT_EDR)));
     return objValue;
 }
 

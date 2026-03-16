@@ -61,6 +61,7 @@ enum class DM_HDRFormat : uint32_t {
     IMAGE_HDR_ISO_DUAL = 6,
     IMAGE_HDR_ISO_SINGLE = 7,
     VIDEO_AIHDR = 8,
+    XCOMPONENT_EDR = 9,
 };
 
 enum class DM_GraphicCM_ColorSpaceType : uint32_t {
@@ -170,6 +171,7 @@ enum class DM_ScreenHDRFormat : uint32_t {
     IMAGE_HDR_ISO_DUAL,
     IMAGE_HDR_ISO_SINGLE,
     VIDEO_AIHDR,
+    XCOMPONENT_EDR,
 };
 
 #define DISPLAY_MANAGER_FREE_MEMORY(ptr) \
