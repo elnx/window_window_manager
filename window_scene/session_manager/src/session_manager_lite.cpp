@@ -26,7 +26,7 @@ namespace OHOS::Rosen {
 std::unordered_map<int32_t, sptr<SessionManagerLite>> SessionManagerLite::sessionManagerLiteMap_ = {};
 std::mutex SessionManagerLite::sessionManagerLiteMapMutex_;
 
-SessionManagerServiceLiteRecoverListener::SessionManagerServiceLiteRecoverListener(int32_t userId) : userId_(userId) {}
+SessionManagerServiceLiteRecoverListener::SessionManagerServiceLiteRecoverListener(int32_t screenId) : screenId_(screenId) {}
 
 int32_t SessionManagerServiceLiteRecoverListener::OnRemoteRequest(uint32_t code,
                                                                   MessageParcel& data,
@@ -71,12 +71,12 @@ int32_t SessionManagerServiceLiteRecoverListener::OnRemoteRequest(uint32_t code,
 void SessionManagerServiceLiteRecoverListener::OnSessionManagerServiceRecover(
     const sptr<IRemoteObject>& sessionManagerService)
 {
-    SessionManagerLite::GetInstance(userId_).RemoveSSMDeathRecipient();
-    SessionManagerLite::GetInstance(userId_).ClearSessionManagerProxy();
+    SessionManagerLite::GetInstance(screenId_).RemoveSSMDeathRecipient();
+    SessionManagerLite::GetInstance(screenId_).ClearSessionManagerProxy();
 
     auto sms = iface_cast<ISessionManagerService>(sessionManagerService);
-    SessionManagerLite::GetInstance(userId_).RecoverSessionManagerService(sms);
-}
+    SessionManagerLite::GetInstance(screenId_).RecoverSessionManagerService(sms);
+}   
 
 void SessionManagerServiceLiteRecoverListener::OnWMSConnectionChanged(int32_t wmsUserId,
                                                                       int32_t screenId,
@@ -84,7 +84,7 @@ void SessionManagerServiceLiteRecoverListener::OnWMSConnectionChanged(int32_t wm
                                                                       const sptr<IRemoteObject>& sessionManagerService)
 {
     auto sms = iface_cast<ISessionManagerService>(sessionManagerService);
-    SessionManagerLite::GetInstance(userId_).OnWMSConnectionChanged(wmsUserId, screenId, isConnected, sms);
+    SessionManagerLite::GetInstance(screenId_).OnWMSConnectionChanged(wmsUserId, screenId, isConnected, sms);
 }
 
 class SceneSessionManagerLiteProxyMock : public SceneSessionManagerLiteProxy {
@@ -121,30 +121,8 @@ private:
     static inline BrokerDelegator<SceneSessionManagerLiteProxyMock> delegator_;
 };
 
-SessionManagerLite& SessionManagerLite::GetInstance()
-{
-    static auto instance = sptr<SessionManagerLite>::MakeSptr();
-    return *instance;
-}
-
-SessionManagerLite& SessionManagerLite::GetInstance(const int32_t userId)
-{
-    if (userId <= INVALID_USER_ID) {
-        return GetInstance();
-    }
-    //multi-instance mode
-    std::lock_guard<std::mutex> lock(sessionManagerLiteMapMutex_);
-    auto iter = sessionManagerLiteMap_.find(userId);
-    if (iter != sessionManagerLiteMap_.end() && iter->second) {
-        return *iter->second;
-    }
-    auto instance = sptr<SessionManagerLite>::MakeSptr(userId);
-    sessionManagerLiteMap_.insert({userId, instance});
-    TLOGI(WmsLogTag::WMS_MULTI_USER, "get new instance, userId: %{public}d", userId);
-    return *sessionManagerLiteMap_[userId];
-}
-
-SessionManagerLite::SessionManagerLite(const int32_t userId) : userId_(userId) {}
+SessionManagerLite::SessionManagerLite(int32_t screenId)
+    : screenId_(screenId) {}
 
 SessionManagerLite::~SessionManagerLite()
 {
@@ -156,7 +134,30 @@ SessionManagerLite::~SessionManagerLite()
         remoteObject->RemoveDeathRecipient(mockFoundationDeathRecipient_);
         TLOGD(WmsLogTag::DEFAULT, "Remove death recipient success");
     }
-    TLOGI(WmsLogTag::DEFAULT, "Destroyed, userId=%{public}d", userId_);
+    TLOGI(WmsLogTag::DEFAULT, "Destroyed, screenId=%{public}d", screenId_);
+}
+
+SessionManagerLite& SessionManagerLite::GetInstance()
+{
+    static auto instance = sptr<SessionManagerLite>::MakeSptr();
+    return *instance;
+}
+
+SessionManagerLite& SessionManagerLite::GetInstance(int32_t screenId)
+{
+    if (screenId <= DEFAULT_SCREEN_ID) {
+        return GetInstance();
+    }
+    //multi-instance mode based on screenId
+    std::lock_guard<std::mutex> lock(sessionManagerLiteMapMutex_);
+    auto iter = sessionManagerLiteMap_.find(screenId);
+    if (iter != sessionManagerLiteMap_.end() && iter->second) {
+        return *iter->second;
+    }
+    auto instance = sptr<SessionManagerLite>::MakeSptr(screenId);
+    sessionManagerLiteMap_.insert({screenId, instance});
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "get new instance, screenId: %{public}d", screenId);
+    return *sessionManagerLiteMap_[screenId];
 }
 
 void SessionManagerLite::ClearSessionManagerProxy()
@@ -391,11 +392,11 @@ WMError SessionManagerLite::InitSessionManagerServiceProxy()
     }
     sptr<IRemoteObject> remoteObject = nullptr;
     ret = static_cast<WMError>(
-        userId_ == INVALID_USER_ID
+        screenId_ == DEFAULT_SCREEN_ID
             ? mockSMSProxy->GetSessionManagerService(remoteObject)
-            : mockSMSProxy->GetSessionManagerServiceByUserId(userId_, remoteObject));
+            : mockSMSProxy->GetSessionManagerServiceByScreenId(screenId_, remoteObject));
     if (ret != WMError::WM_OK) {
-        TLOGE(WmsLogTag::DEFAULT, "Get session manager service remote failed, userId=%{public}d", userId_);
+        TLOGE(WmsLogTag::DEFAULT, "Get session manager service remote failed, screenId=%{public}d", screenId_);
         return ret;
     }
     std::lock_guard<std::mutex> lock(smsProxyMutex_);
@@ -469,7 +470,7 @@ WMError SessionManagerLite::InitSceneSessionManagerLiteProxy()
             return WMError::WM_ERROR_NULLPTR;
         }
         if (!ssmLiteDeathRecipient_) {
-            ssmLiteDeathRecipient_ = sptr<SSMDeathRecipientLite>::MakeSptr(userId_);
+            ssmLiteDeathRecipient_ = sptr<SSMDeathRecipientLite>::MakeSptr(screenId_);
         }
         deathRecipient = ssmLiteDeathRecipient_;
     }
@@ -501,13 +502,13 @@ void SessionManagerLite::RemoveSSMDeathRecipient()
     TLOGD(WmsLogTag::DEFAULT, "end");
 }
 
-SSMDeathRecipientLite::SSMDeathRecipientLite(const int32_t userId) : userId_(userId) {}
+SSMDeathRecipientLite::SSMDeathRecipientLite(const int32_t screenId) : screenId_(screenId) {}
 
 void SSMDeathRecipientLite::OnRemoteDied(const wptr<IRemoteObject>& wptrDeath)
 {
     TLOGI(WmsLogTag::DEFAULT, "Scene session manager service died");
-    SessionManagerLite::GetInstance(userId_).RemoveSSMDeathRecipient();
-    SessionManagerLite::GetInstance(userId_).ClearSessionManagerProxy();
+    SessionManagerLite::GetInstance(screenId_).RemoveSSMDeathRecipient();
+    SessionManagerLite::GetInstance(screenId_).ClearSessionManagerProxy();
 }
 
 WMError SessionManagerLite::RegisterWMSConnectionChangedListener(const WMSConnectionChangedCallbackFunc& callbackFunc)
@@ -586,7 +587,7 @@ sptr<IMockSessionManagerInterface> SessionManagerLite::GetMockSessionManagerServ
     {
         std::lock_guard<std::mutex> lock(mockSMSProxyMutex_);
         if (!mockFoundationDeathRecipient_) {
-            mockFoundationDeathRecipient_ = sptr<FoundationDeathRecipientLite>::MakeSptr(userId_);
+            mockFoundationDeathRecipient_ = sptr<FoundationDeathRecipientLite>::MakeSptr(screenId_);
         }
         deathRecipient = mockFoundationDeathRecipient_;
     }
@@ -622,13 +623,13 @@ WMError SessionManagerLite::RegisterSMSRecoverListener()
     {
         std::lock_guard<std::mutex> lock(smsRecoverListenerMutex_);
         if (!smsRecoverListener_) {
-            smsRecoverListener_ = sptr<SessionManagerServiceLiteRecoverListener>::MakeSptr(userId_);
+            smsRecoverListener_ = sptr<SessionManagerServiceLiteRecoverListener>::MakeSptr(screenId_);
         }
         listener = smsRecoverListener_;
     }
     std::string identity = IPCSkeleton::ResetCallingIdentity();
     // Note: No need to judge the err code, because ipc not necessarily return ERR_OK even though ipc send success.
-    mockSMSProxy->RegisterSMSRecoverListener(userId_, true, listener);
+    mockSMSProxy->RegisterSMSRecoverListenerByScreenId(screenId_, true, listener);
     IPCSkeleton::SetCallingIdentity(identity);
     {
         std::lock_guard<std::mutex> lock(smsRecoverListenerMutex_);
@@ -641,11 +642,11 @@ void SessionManagerLite::UnregisterSMSRecoverListener()
 {
     auto mockSMSProxy = GetMockSessionManagerServiceProxy();
     if (mockSMSProxy) {
-        mockSMSProxy->UnregisterSMSRecoverListener(userId_, true);
+        mockSMSProxy->UnregisterSMSRecoverListenerByScreenId(screenId_, true);
     }
     std::lock_guard<std::mutex> lock(smsRecoverListenerMutex_);
     isRecoverListenerRegistered_ = false;
-    TLOGI(WmsLogTag::WMS_RECOVER, "Unregister end, userId_=%{public}d", userId_);
+    TLOGI(WmsLogTag::WMS_RECOVER, "Unregister end, screenId_=%{public}d", screenId_);
 }
 
 void SessionManagerLite::OnWMSConnectionChangedCallback(int32_t userId, int32_t screenId, bool isConnected)
@@ -665,12 +666,12 @@ void SessionManagerLite::OnWMSConnectionChangedCallback(int32_t userId, int32_t 
     }
 }
 
-FoundationDeathRecipientLite::FoundationDeathRecipientLite(const int32_t userId) : userId_(userId) {}
+FoundationDeathRecipientLite::FoundationDeathRecipientLite(const int32_t screenId) : screenId_(screenId) {}
 
 void FoundationDeathRecipientLite::OnRemoteDied(const wptr<IRemoteObject>& wptrDeath)
 {
     TLOGI(WmsLogTag::WMS_RECOVER, "Foundation died");
-    SessionManagerLite::GetInstance(userId_).OnFoundationDied();
+    SessionManagerLite::GetInstance(screenId_).OnFoundationDied();
 }
 
 void SessionManagerLite::OnFoundationDied()

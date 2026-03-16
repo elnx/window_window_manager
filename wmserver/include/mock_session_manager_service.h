@@ -50,6 +50,7 @@ public:
     bool SetSessionManagerService(sptr<IRemoteObject> sessionManagerService);
     ErrCode GetSessionManagerService(sptr<IRemoteObject>& sessionManagerService) override;
     ErrCode GetSessionManagerServiceByUserId(int32_t userId, sptr<IRemoteObject>& sessionManagerService) override;
+    ErrCode GetSessionManagerServiceByScreenId(int32_t screenId, sptr<IRemoteObject>& sessionManagerService) override;
     void NotifyWMSConnected(int32_t userId, DisplayId screenId, bool isColdStart);
     ErrCode GetSceneSessionManagerLiteByClient(int32_t userId, sptr<IRemoteObject>& sceneSessionManagerLite) override;
     ErrCode GetSceneSessionManagerByClient(int32_t userId, sptr<IRemoteObject>& sceneSessionManager) override;
@@ -62,6 +63,9 @@ public:
     ErrCode NotifySceneBoardAvailable() override;
     ErrCode RegisterSMSRecoverListener(int32_t userId, bool isLite, const sptr<IRemoteObject>& listener) override;
     ErrCode UnregisterSMSRecoverListener(int32_t userId, bool isLite) override;
+    ErrCode RegisterSMSRecoverListenerByScreenId(int32_t screenId, bool isLite, 
+        const sptr<IRemoteObject>& listener) override;
+    ErrCode UnregisterSMSRecoverListenerByScreenId(int32_t screenId, bool isLite) override;
     void UnregisterSMSRecoverListenerInner(int32_t clientUserId, DisplayId displayId, int32_t pid, bool isLite);
     virtual ErrCode InitDisplayIdAndUserIdByClient(int32_t clientUserId, int32_t& userId, DisplayId& displayId);
 
@@ -154,6 +158,8 @@ private:
     DisplayId defaultScreenId_;
     std::mutex userId2ScreenIdMapMutex_;
     std::map<int32_t, DisplayId> userId2ScreenIdMap_;
+    std::mutex screenId2UserIdMapMutex_;
+    std::map<int32_t, int32_t> screenId2UserIdMap_;
     std::shared_mutex smsDeathRecipientMapLock_;
     std::map<int32_t, sptr<SMSDeathRecipient>> smsDeathRecipientMap_;
     std::mutex sessionManagerServiceMapMutex_;

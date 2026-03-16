@@ -61,10 +61,11 @@ WindowAdapterLite::~WindowAdapterLite()
     if (remoteObject) {
         remoteObject->RemoveDeathRecipient(wmsDeath_);
     }
-    TLOGI(WmsLogTag::WMS_SCB, "destroyed, userId: %{public}d", userId_);
+    TLOGI(WmsLogTag::WMS_SCB, "destroyed, screenId: %{public}d", screenId_);
 }
 
-WindowAdapterLite::WindowAdapterLite(const int32_t userId) : userId_(userId) {}
+WindowAdapterLite::WindowAdapterLite(int32_t screenId)
+    : screenId_(screenId) {}
 
 WindowAdapterLite& WindowAdapterLite::GetInstance()
 {
@@ -72,21 +73,21 @@ WindowAdapterLite& WindowAdapterLite::GetInstance()
     return *instance;
 }
 
-WindowAdapterLite& WindowAdapterLite::GetInstance(const int32_t userId)
+WindowAdapterLite& WindowAdapterLite::GetInstance(int32_t screenId)
 {
-    if (userId <= INVALID_USER_ID) {
+    if (screenId <= DEFAULT_SCREEN_ID) {
         return GetInstance();
     }
-    // multi-instance mode
+    // multi-instance mode based on screenId
     std::lock_guard<std::mutex> lock(windowAdapterLiteMapMutex_);
-    auto iter = windowAdapterLiteMap_.find(userId);
+    auto iter = windowAdapterLiteMap_.find(screenId);
     if (iter != windowAdapterLiteMap_.end() && iter->second) {
         return *iter->second;
     }
-    auto instance = sptr<WindowAdapterLite>::MakeSptr(userId);
-    windowAdapterLiteMap_.insert({ userId, instance });
-    TLOGI(WmsLogTag::WMS_MULTI_USER, "get new instance, userId: %{public}d", userId);
-    return *windowAdapterLiteMap_[userId];
+    auto instance = sptr<WindowAdapterLite>::MakeSptr(screenId);
+    windowAdapterLiteMap_.insert({ screenId, instance });
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "get new instance, screenId: %{public}d", screenId);
+    return *windowAdapterLiteMap_[screenId];
 }
 
 WMError WindowAdapterLite::RegisterWindowManagerAgent(WindowManagerAgentType type,
@@ -253,7 +254,7 @@ bool WindowAdapterLite::InitSSMProxy()
     if (isProxyValid_) {
         return true;
     }
-    windowManagerServiceProxy_ = SessionManagerLite::GetInstance(userId_).GetSceneSessionManagerLiteProxy();
+    windowManagerServiceProxy_ = SessionManagerLite::GetInstance(screenId_).GetSceneSessionManagerLiteProxy();
     if (!windowManagerServiceProxy_) {
         TLOGE(WmsLogTag::WMS_SCB, "windowManagerServiceProxy_ is null");
         return false;
@@ -265,7 +266,7 @@ bool WindowAdapterLite::InitSSMProxy()
         return false;
     }
     if (!wmsDeath_) {
-        wmsDeath_ = sptr<WMSDeathRecipient>::MakeSptr(userId_);
+        wmsDeath_ = sptr<WMSDeathRecipient>::MakeSptr(screenId_);
     }
     if (remoteObject->IsProxyObject() && !remoteObject->AddDeathRecipient(wmsDeath_)) {
         TLOGE(WmsLogTag::WMS_SCB, "Failed to add death recipient");
@@ -275,7 +276,7 @@ bool WindowAdapterLite::InitSSMProxy()
     // U0 system user needs to subscribe OnUserSwitch event
     int32_t clientUserId = GetUserIdByUid(getuid());
     if (clientUserId == SYSTEM_USERID && !isRegisteredUserSwitchListener_) {
-        SessionManagerLite::GetInstance(userId_).RegisterUserSwitchListener([weakThis = wptr(this)] {
+        SessionManagerLite::GetInstance(screenId_).RegisterUserSwitchListener([weakThis = wptr(this)] {
             auto windowAdapterLite = weakThis.promote();
             if (!windowAdapterLite) {
                 TLOGE(WmsLogTag::WMS_SCB, "window adapter lite is null");
@@ -309,7 +310,7 @@ void WindowAdapterLite::ClearWMSProxy()
     TLOGI(WmsLogTag::WMS_SCB, "Clear end");
 }
 
-WMSDeathRecipient::WMSDeathRecipient(int32_t userId) : userId_(userId) {}
+WMSDeathRecipient::WMSDeathRecipient(int32_t screenId) : screenId_(screenId) {}
 
 void WMSDeathRecipient::OnRemoteDied(const wptr<IRemoteObject>& wptrDeath)
 {
@@ -323,8 +324,8 @@ void WMSDeathRecipient::OnRemoteDied(const wptr<IRemoteObject>& wptrDeath)
         return;
     }
     TLOGI(WmsLogTag::WMS_SCB, "wms lite OnRemoteDied");
-    WindowAdapterLite::GetInstance(userId_).ClearWMSProxy();
-    SessionManagerLite::GetInstance(userId_).ClearSessionManagerProxy();
+    WindowAdapterLite::GetInstance(screenId_).ClearWMSProxy();
+    SessionManagerLite::GetInstance(screenId_).ClearSessionManagerProxy();
 }
 
 void WindowAdapterLite::GetFocusWindowInfo(FocusChangeInfo& focusInfo, DisplayId displayId)
@@ -445,13 +446,13 @@ WMError WindowAdapterLite::RaiseWindowToTop(int32_t persistentId)
 WMError WindowAdapterLite::RegisterWMSConnectionChangedListener(const WMSConnectionChangedCallbackFunc& callbackFunc)
 {
     TLOGD(WmsLogTag::WMS_MULTI_USER, "register listener");
-    return SessionManagerLite::GetInstance(userId_).RegisterWMSConnectionChangedListener(callbackFunc);
+    return SessionManagerLite::GetInstance(screenId_).RegisterWMSConnectionChangedListener(callbackFunc);
 }
 
 WMError WindowAdapterLite::UnregisterWMSConnectionChangedListener()
 {
     TLOGD(WmsLogTag::WMS_MULTI_USER, "unregister wms connection changed listener");
-    return SessionManagerLite::GetInstance(userId_).UnregisterWMSConnectionChangedListener();
+    return SessionManagerLite::GetInstance(screenId_).UnregisterWMSConnectionChangedListener();
 }
 
 WMError WindowAdapterLite::GetWindowStyleType(WindowStyleType& windowStyleType)
