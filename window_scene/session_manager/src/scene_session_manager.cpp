@@ -4510,6 +4510,12 @@ WSError SceneSessionManager::CreateAndConnectSpecificSession(const sptr<ISession
         property->SetSubWindowLevel(parentProperty->GetSubWindowLevel() + 1);
         if (parentSession->GetSessionInfo().isSystem_ && property->GetIsUIExtFirstSubWindow() &&
             systemConfig_.supportUIExtensionSubWindow_) {
+            AAFwk::UIExtensionSessionInfo info;
+            AAFwk::AbilityManagerClient::GetInstance()->GetUIExtensionSessionInfo(token, info);
+            if (info.isBlockSubwindow) {
+                TLOGE(WmsLogTag::WMS_UIEXT, "create non-secure window permission denied!");
+                return WSError::WS_ERROR_INVALID_OPERATION;
+            }
             property->SetWindowType(WindowType::WINDOW_TYPE_SCB_SUB_WINDOW);
         }
     }
