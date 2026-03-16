@@ -27,6 +27,7 @@
 #include "occupied_area_change_info.h"
 #include "data_handler_interface.h"
 #include "floating_ball_template_base_info.h"
+#include "float_view_template_info.h"
 
 typedef struct napi_env__* napi_env;
 typedef struct napi_value__* napi_value;
@@ -1126,6 +1127,18 @@ public:
      * @param configuration configuration for app.
      */
     static void UpdateConfigurationSyncForAll(const std::shared_ptr<AppExecFwk::Configuration>& configuration);
+
+    /**
+     * @brief create fb window with session
+     *
+     * @param option window propertion
+     * @param fwTemplateInfo template info of fw window
+     * @param context ability context
+     * @param errCode error code of create fw window
+     * @return sptr<Window> If create fw window success, return window instance; Otherwise, return nullptr
+     */
+    static sptr<Window> CreateFw(sptr<WindowOption>& option, const FloatViewTemplateInfo& fwTemplateInfo,
+        const std::shared_ptr<OHOS::AbilityRuntime::Context>& context, WMError& errCode);
 
     /**
      * @brief Get surface node from RS
@@ -5298,6 +5311,31 @@ public:
     virtual WMError NotifyPageEnable(const std::string& action, const std::string& message)
     {
         return WMError::WM_ERROR_INVALID_WINDOW_TYPE;
+    }
+
+    /**
+     * @brief Notify prepare to close float view window
+     */
+    virtual void NotifyPrepareCloseFloatView() {}
+
+    /**
+     * @brief update float view.
+     *
+     * @param fwTemplateInfo the template info of the float view.
+     */
+    virtual WMError UpdateFloatView(const FloatViewTemplateInfo& fwTemplateInfo)
+    {
+        return WMError::WM_OK;
+    }
+
+    /**
+     * @brief restore main window of the float view.
+     *
+     * @param wantParams the info deleverd to the main window.
+     */
+    virtual WMError RestoreFloatViewMainWindow(const std::shared_ptr<AAFwk::WantParams>& wantParams)
+    {
+        return WMError::WM_OK;
     }
 };
 }

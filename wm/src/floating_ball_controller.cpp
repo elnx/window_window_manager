@@ -23,6 +23,7 @@
 #include "window_manager_hilog.h"
 #include "window_option.h"
 #include "floating_ball_manager.h"
+#include "float_bind_manager.h"
 
 namespace OHOS {
 namespace Rosen {
@@ -53,10 +54,6 @@ FloatingBallController::~FloatingBallController()
 }
 
 // LCOV_EXCL_START
-FbWindowState FloatingBallController::GetControllerState() const
-{
-    return curState_;
-}
 
 void FloatingBallController::UpdateMainWindow(const sptr<Window>& mainWindow)
 {
@@ -65,6 +62,44 @@ void FloatingBallController::UpdateMainWindow(const sptr<Window>& mainWindow)
     }
     mainWindow_ = mainWindow;
     mainWindowId_ = mainWindow->GetWindowId();
+}
+
+FbWindowState FloatingBallController::GetCurState()
+{
+    std::lock_guard<std::mutex> lock(controllerMutex_);
+    return curState_;
+}
+
+void FloatingBallController::SetOption(const sptr<FbOption> &option)
+{
+    std::lock_guard<std::mutex> lock(controllerMutex_);
+    option_ = option;
+}
+
+sptr<FbOption> FloatingBallController::GetOption()
+{
+    std::lock_guard<std::mutex> lock(controllerMutex_);
+    return option_;
+}
+
+void FloatingBallController::SetBindState(bool isBind)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "FloatingBallController SetBindState %{public}d", isBind);
+    std::lock_guard<std::mutex> lock(controllerMutex_);
+    bindState_ = isBind;
+}
+
+bool FloatingBallController::IsBind()
+{
+    std::lock_guard<std::mutex> lock(controllerMutex_);
+    return bindState_;
+}
+
+void FloatingBallController::SetBindWindowId(uint32_t windowId)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "FloatingBallController SetBindWindowId %{public}d", windowId);
+    std::lock_guard<std::mutex> lock(controllerMutex_);
+    bindWindowId_ = windowId;
 }
 // LCOV_EXCL_STOP
 
@@ -83,6 +118,7 @@ WMError FloatingBallController::UpdateFloatingBall(sptr<FbOption>& option)
             templateType_, "option or window is nullptr");
         return WMError::WM_ERROR_FB_STATE_ABNORMALLY;
     }
+    SetOption(option);
     FloatingBallTemplateBaseInfo fbTemplateBaseInfo;
     option->GetFbTemplateBaseInfo(fbTemplateBaseInfo);
     auto errCode = window_->UpdateFloatingBall(fbTemplateBaseInfo, option->GetIcon());
@@ -95,6 +131,14 @@ WMError FloatingBallController::UpdateFloatingBall(sptr<FbOption>& option)
 }
 
 WMError FloatingBallController::StartFloatingBall(sptr<FbOption>& option)
+{
+    if (IsBind()) {
+        return FloatBindManager::StartBindFloatingBall(weakRef_, option_);
+    }
+    return StartFloatingBallSingle(option);
+}
+
+WMError FloatingBallController::StartFloatingBallSingle(const sptr<FbOption>& option, bool showWhenCreate)
 {
     {
         std::lock_guard<std::mutex> lock(controllerMutex_);
@@ -124,6 +168,8 @@ WMError FloatingBallController::StartFloatingBall(sptr<FbOption>& option)
         }
         curState_ = FbWindowState::STATE_STARTING;
         FloatingBallManager::SetActiveController(this);
+        option->SetShowWhenCreate(showWhenCreate);
+        option_ = option;
     }
     auto errorCode = StartFloatingBallInner(option);
     if (errorCode != WMError::WM_OK) {
@@ -185,6 +231,7 @@ WMError FloatingBallController::CreateFloatingBallWindow(const sptr<FbOption>& o
     windowOption->SetTouchable(false);
     FloatingBallTemplateBaseInfo fbTemplateBaseInfo;
     option->GetFbTemplateBaseInfo(fbTemplateBaseInfo);
+    fbTemplateBaseInfo.bindWindowId_ = bindWindowId_;
     WMError errCode = WMError::WM_OK;
     auto context = static_cast<std::weak_ptr<AbilityRuntime::Context>*>(contextPtr_);
     sptr<Window> window = Window::CreateFb(windowOption, fbTemplateBaseInfo, option->GetIcon(),

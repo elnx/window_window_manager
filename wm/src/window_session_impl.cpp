@@ -67,6 +67,7 @@
 #include "wm_common_inner.h"
 #include "window_input_redistribute_impl.h"
 #include "page_switch_log.h"
+#include "float_view_manager.h"
 
 namespace OHOS::Accessibility {
 class AccessibilityEventInfo;
@@ -749,6 +750,7 @@ WMError WindowSessionImpl::Connect()
     if (IsInCompatScaleMode() || WindowHelper::IsUIExtensionWindow(GetType())) {
         RegisterWindowScaleCallback();
     }
+    FloatViewManager::isSupportFloatView_ = windowSystemConfig_.supportCreateFloatView_;
     return static_cast<WMError>(ret);
 }
 
@@ -6569,6 +6571,40 @@ WMError WindowSessionImpl::GetFloatingBallWindowId(uint32_t& windowId)
     return ret;
 }
 
+WSError WindowSessionImpl::SendFwActionEvent(const std::string& action)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "action: %{public}s", action.c_str());
+    auto task = [action]() {
+        FloatViewManager::DoActionEvent(action);
+    };
+    handler_->PostTask(task, "WMS_WindowSessionImpl_SendFwActionEvent");
+    return WSError::WS_OK;
+}
+
+WSError WindowSessionImpl::SyncFwWindowInfo(const FloatViewWindowInfo& windowInfo)
+{
+    auto windowId = GetWindowId();
+    TLOGI(WmsLogTag::WMS_SYSTEM, "SyncFwWindowInfo, windowId: %{public}u, windowInfo %{public}s", windowId,
+        windowInfo.ToString().c_str());
+    auto task = [windowInfo, windowId]() {
+        FloatViewManager::SyncFwWindowInfo(windowId, windowInfo);
+    };
+    handler_->PostTask(task, "WMS_WindowSessionImpl_SyncFwWindowInfo");
+    return WSError::WS_OK;
+}
+
+WSError WindowSessionImpl::SyncFwLimits(const FloatViewLimits& limits)
+{
+    auto windowId = GetWindowId();
+    TLOGI(WmsLogTag::WMS_SYSTEM, "SyncFwLimits, windowId: %{public}u, limits %{public}s", windowId,
+        limits.ToString().c_str());
+    auto task = [limits, windowId]() {
+        FloatViewManager::SyncFwLimits(windowId, limits);
+    };
+    handler_->PostTask(task, "WMS_WindowSessionImpl_SyncFwLimits");
+    return WSError::WS_OK;
+}
+
 WMError WindowSessionImpl::RegisterTouchOutsideListener(const sptr<ITouchOutsideListener>& listener)
 {
     bool isUpdate = false;
@@ -8186,6 +8222,55 @@ void WindowSessionImpl::NotifyPrepareCloseFloatingBall()
     auto hostSession = GetHostSession();
     CHECK_HOST_SESSION_RETURN_IF_NULL(hostSession);
     hostSession->NotifyFloatingBallPrepareClose();
+}
+
+void WindowSessionImpl::NotifyPrepareCloseFloatView()
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "NotifyPrepareCloseFloatView");
+    if (IsWindowSessionInvalid()) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "session is invalid");
+        return;
+    }
+    auto hostSession = GetHostSession();
+    CHECK_HOST_SESSION_RETURN_IF_NULL(hostSession);
+    hostSession->NotifyFloatViewPrepareClose();
+}
+
+WMError WindowSessionImpl::UpdateFloatView(const FloatViewTemplateInfo& fwTemplateInfo)
+{
+    if (IsWindowSessionInvalid()) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "session is invalid");
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    auto hostSession = GetHostSession();
+    CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_INVALID_WINDOW);
+    return hostSession->UpdateFloatView(fwTemplateInfo);
+}
+
+WMError WindowSessionImpl::RestoreFloatViewMainWindow(const std::shared_ptr<AAFwk::WantParams>& wantParams)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "restore float view main window id: %{public}d", GetWindowId());
+    auto parentWindow = FindWindowById(property_->GetParentPersistentId());
+    if (parentWindow == nullptr) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "parentWindow is invalid");
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    if (IsWindowSessionInvalid()) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "session is invalid");
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    
+    auto hostSession = GetHostSession();
+    if (!hostSession) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "session is nullptr");
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    WMError ret = hostSession->RestoreFloatViewMainWindow(wantParams);
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "RestoreFloatViewMainWindow result is: %{public}d", static_cast<int32_t>(ret));
+        return ret;
+    }
+    return WMError::WM_OK;
 }
 
 WindowStatus WindowSessionImpl::GetWindowStatusInner(WindowMode mode)

@@ -397,6 +397,19 @@ public:
     virtual void SetFloatingBallRestoreMainWindowCallback(NotifyRestoreFloatingBallMainWindowFunc&& func) {};
     virtual void RegisterGetFbPanelWindowIdFunc(GetFbPanelWindowIdFunc&& func) {};
 
+    /**
+     * Float view
+     */
+    virtual void SetFwTemplateInfo(const FloatViewTemplateInfo& fwTemplateInfo) {};
+    virtual FloatViewTemplateInfo GetFwTemplateInfo() const { return fwTemplateInfo_; };
+    virtual void SetFloatViewStopCallback(NotifyStopFloatViewFunc&& func) {};
+    virtual WSError SendFwActionEvent(const std::string& action) { return WSError::WS_OK; };
+    virtual WSError SyncFwWindowInfo(const FloatViewWindowInfo& windowInfo) { return WSError::WS_OK; };
+    WMError UpdateFloatView(const FloatViewTemplateInfo& fwTemplateInfo) override { return WMError::WM_OK; };
+    virtual void SetFloatViewUpdateCallback(NotifyUpdateFloatViewFunc&& func) {};
+    virtual WSError SyncFloatViewLimits(const FloatViewLimits &limits) { return WSError::WS_OK; };
+
+
     /*
      * Float Window
      */
@@ -1135,10 +1148,10 @@ protected:
     NotifyUseImplicitAnimationChangeFunc useImplicitAnimationChangeFunc_;
 
     /*
-     * Float Window
+     * Float Window and Float View
      */
-    std::mutex floatWindowDownEventMutex_;
-    uint8_t floatWindowDownEventCnt_ {0};
+    std::mutex floatDownEventMutex_;
+    uint8_t floatDownEventCnt_ {0};
 
     /*
      * PiP Window
@@ -1190,6 +1203,14 @@ protected:
     uint8_t fbClickCnt_ {0};
     FloatingBallTemplateInfo fbTemplateInfo_ = {};
     mutable std::mutex fbTemplateMutex_;
+
+    /*
+     * Float View Window
+     */
+    virtual void NotifyStopFloatView() {};
+    virtual void NotifyUpdateFloatView(const FloatViewTemplateInfo& fwTemplateInfo) {};
+    FloatViewTemplateInfo fwTemplateInfo_ = {};
+    mutable std::mutex fwTemplateMutex_;
 
     /*
      * Window Lifecycle
