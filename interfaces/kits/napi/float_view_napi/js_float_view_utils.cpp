@@ -14,6 +14,10 @@
  */
 #include "js_float_view_utils.h"
 
+#include "js_err_utils.h"
+#include "wm_common.h"
+#include "window_manager_hilog.h"
+
 namespace OHOS {
 namespace Rosen {
 using namespace AbilityRuntime;
@@ -22,6 +26,146 @@ napi_value NapiGetUndefined(napi_env env)
     napi_value result = nullptr;
     napi_get_undefined(env, &result);
     return result;
+}
+
+napi_value NapiThrowError(napi_env env, WmErrorCode errCode, const std::string& msg)
+{
+    napi_throw(env, JsErrUtils::CreateJsError(env, errCode, msg));
+    return NapiGetUndefined(env);
+}
+
+static napi_status SetEnumProperty(napi_env env, napi_value& obj, const std::string& enumName, int32_t enumValue)
+{
+    napi_value value = nullptr;
+    napi_status ret = napi_create_int32(env, enumValue, &value);
+    if (ret != napi_ok) {
+        return ret;
+    }
+    ret = napi_set_named_property(env, obj, enumName.c_str(), value);
+    if (ret != napi_ok) {
+        return ret;
+    }
+    return ret;
+}
+
+static napi_value ExportFloatViewState(napi_env env, napi_callback_info info)
+{
+    napi_value result = nullptr;
+    napi_create_object(env, &result);
+    if (result == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "Failed to get object");
+        return nullptr;
+    }
+    (void)SetEnumProperty(env, result, "STARTED", static_cast<int32_t>(FloatViewState::FW_STARTED));
+    (void)SetEnumProperty(env, result, "HIDDEN", static_cast<int32_t>(FloatViewState::FW_HIDDEN));
+    (void)SetEnumProperty(env, result, "STOPPED", static_cast<int32_t>(FloatViewState::FW_STOPPED));
+    (void)SetEnumProperty(env, result, "IN_SIDEBAR", static_cast<int32_t>(FloatViewState::FW_IN_SIDEBAR));
+    (void)SetEnumProperty(env, result, "IN_FLOATING_BALL", static_cast<int32_t>(FloatViewState::FW_IN_FLOATING_BALL));
+    (void)SetEnumProperty(env, result, "ERROR", static_cast<int32_t>(FloatViewState::FW_ERROR));
+    napi_object_freeze(env, result);
+    return result;
+}
+
+static napi_value ExportFloatViewTemplate(napi_env env, napi_callback_info info)
+{
+    napi_value result = nullptr;
+    napi_create_object(env, &result);
+    if (result == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "Failed to get object");
+        return nullptr;
+    }
+    (void)SetEnumProperty(env, result, "ROUNDED_RECTANGLE", static_cast<int32_t>(FloatViewTemplate::ROUNDED_RECTANGLE));
+    napi_object_freeze(env, result);
+    return result;
+}
+
+napi_status InitFwEnums(napi_env env, napi_value exports)
+{
+    const napi_property_descriptor properties[] = {
+        DECLARE_NAPI_GETTER("FloatViewState", ExportFloatViewState),
+        DECLARE_NAPI_GETTER("FloatViewTemplateType", ExportFloatViewTemplate),
+    };
+    const size_t count = sizeof(properties) / sizeof(napi_property_descriptor);
+    return napi_define_properties(env, exports, count, properties);
+}
+
+napi_value GetRectAndConvertToJsValue(napi_env env, const Rect& rect)
+{
+    napi_value objValue = nullptr;
+    napi_create_object(env, &objValue);
+    if (objValue == nullptr) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "Failed to get object when get rect");
+        return nullptr;
+    }
+
+    napi_set_named_property(env, objValue, "left", CreateJsValue(env, rect.posX_));
+    napi_set_named_property(env, objValue, "top", CreateJsValue(env, rect.posY_));
+    napi_set_named_property(env, objValue, "width", CreateJsValue(env, rect.width_));
+    napi_set_named_property(env, objValue, "height", CreateJsValue(env, rect.height_));
+    return objValue;
+}
+
+napi_value CreateJsFwWindowInfoObject(napi_env env, const sptr<Window>& window, FloatViewWindowInfo windowInfo,
+    const FwWindowState &state)
+{
+    napi_value objValue = nullptr;
+    napi_create_object(env, &objValue);
+    if (objValue == nullptr) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "Failed to get object");
+        return nullptr;
+    }
+    auto windowId = window->GetWindowId();
+    napi_set_named_property(env, objValue, "windowId", CreateJsValue(env, windowId));
+    auto displayId = window->GetDisplayId();
+    napi_set_named_property(env, objValue, "displayId", CreateJsValue(env, static_cast<int64_t>(displayId)));
+    napi_value windowRectObj = GetRectAndConvertToJsValue(env, windowInfo.windowRect_);
+    if (windowRectObj == nullptr) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "GetWindowRect failed!");
+    }
+    napi_set_named_property(env, objValue, "windowRect", windowRectObj);
+    napi_set_named_property(env, objValue, "windowScale", CreateJsValue(env, windowInfo.scale_));
+    napi_value titlebarRectObj = GetRectAndConvertToJsValue(env, windowInfo.titlebarRect_);
+    if (titlebarRectObj == nullptr) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "GetTitlebarRect failed!");
+    }
+    napi_set_named_property(env, objValue, "titleBarRect", titlebarRectObj);
+    bool isSidebar = state == FwWindowState::FW_STATE_IN_SIDEBAR;
+    napi_set_named_property(env, objValue, "inSidebar", CreateJsValue(env, isSidebar));
+    return objValue;
+}
+
+napi_value CreateJsFloatViewLimitsObject(napi_env env, const FloatViewLimits& limits)
+{
+    napi_value objValue = nullptr;
+    napi_create_object(env, &objValue);
+    if (objValue == nullptr) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "Failed to get object");
+        return nullptr;
+    }
+    napi_set_named_property(env, objValue, "minWidth", CreateJsValue(env, limits.minWidth_));
+    napi_set_named_property(env, objValue, "minHeight", CreateJsValue(env, limits.minHeight_));
+    napi_set_named_property(env, objValue, "maxWidth", CreateJsValue(env, limits.maxWidth_));
+    napi_set_named_property(env, objValue, "maxHeight", CreateJsValue(env, limits.maxHeight_));
+
+    napi_value ratioLimit = nullptr;
+    napi_create_array_with_length(env, limits.ratioLimits_.size(), &ratioLimit);
+    if (ratioLimit == nullptr) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "ratioLimit is null");
+        return nullptr;
+    }
+    for (size_t i = 0; i < limits.ratioLimits_.size(); i++) {
+        napi_value ratioObj = nullptr;
+        napi_create_object(env, &ratioObj);
+        if (ratioObj == nullptr) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "Failed to get ratioObj");
+            return nullptr;
+        }
+        napi_set_named_property(env, ratioObj, "minRatio", CreateJsValue(env, limits.ratioLimits_[i].first));
+        napi_set_named_property(env, ratioObj, "maxRatio", CreateJsValue(env, limits.ratioLimits_[i].second));
+        napi_set_element(env, ratioLimit, i, ratioObj);
+    }
+    napi_set_named_property(env, objValue, "ratioLimit", ratioLimit);
+    return objValue;
 }
 } // namespace Rosen
 } // namespace OHOS

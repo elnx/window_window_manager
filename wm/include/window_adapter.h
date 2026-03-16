@@ -255,6 +255,8 @@ public:
 
     sptr<IWindowManager> GetWindowManagerServiceProxy() const;
 
+    virtual WMError GetFloatViewLimits(FloatViewLimits &limits);
+
 private:
     friend class sptr<WindowAdapter>;
     ~WindowAdapter() override;
