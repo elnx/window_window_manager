@@ -19,6 +19,7 @@
 #include <cinttypes>
 #include <shared_mutex>
 
+#include "display_manager.h"
 #include "input_manager.h"
 #include "marshalling_helper.h"
 #include "window_adapter.h"
@@ -2018,6 +2019,39 @@ WMError WindowManager::GetAllMainWindowInfo(std::vector<sptr<MainWindowInfo>>& i
         TLOGE(WmsLogTag::WMS_LIFE, "failed");
     }
     return ret;
+}
+
+WMError WindowManager::GetWindowIdentityInfo(int32_t windowId,
+ 	WindowIdentityInfo& windowInfo) const
+{
+ 	if (windowId == static_cast<int32_t>(INVALID_WINDOW_ID)) {
+ 	    TLOGE(WmsLogTag::WMS_MAIN, "windowId is invalid");
+ 	    return WMError::WM_ERROR_INVALID_PARAM;
+ 	}
+ 	WindowInfoOption option;
+ 	option.windowInfoTypeOption = WindowInfoTypeOption::WINDOW_META_INFO | WindowInfoTypeOption::WINDOW_DISPLAY_INFO;
+ 	option.windowId = windowId;
+ 	std::vector<sptr<WindowInfo>> infos;
+ 	WMError ret = WindowAdapter::GetInstance(userId_).ListWindowInfo(option, infos);
+ 	if (ret != WMError::WM_OK) {
+ 	    TLOGE(WmsLogTag::WMS_MAIN, "ListWindowInfo failed, windowId:%{public}d", option.windowId);
+ 	    return ret;
+ 	}
+ 	if (infos.empty() || infos[0] == nullptr) {
+ 	    TLOGE(WmsLogTag::WMS_MAIN, "window info is empty, windowId:%{public}d", option.windowId);
+ 	    return WMError::WM_ERROR_INVALID_WINDOW;
+ 	}
+ 	 
+ 	windowInfo.windowId = infos[0]->windowMetaInfo.windowId;
+ 	windowInfo.windowName = infos[0]->windowMetaInfo.windowName;
+ 	windowInfo.displayId = infos[0]->windowDisplayInfo.displayId;
+ 	auto display = DisplayManager::GetInstance().GetDisplayById(windowInfo.displayId);
+ 	if (display == nullptr) {
+ 	    TLOGE(WmsLogTag::WMS_MAIN, "display is null, displayId:%{public}" PRIu64, windowInfo.displayId);
+ 	    return WMError::WM_ERROR_INVALID_WINDOW;
+ 	}
+ 	windowInfo.displayName = display->GetName();
+ 	return WMError::WM_OK;
 }
 
 WMError WindowManager::GetMainWindowSnapshot(const std::vector<int32_t>& windowIds,
