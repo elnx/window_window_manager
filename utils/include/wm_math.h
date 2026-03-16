@@ -50,6 +50,12 @@ inline bool LessNotEqual(double left, double right)
     return (left - right) < eps;
 }
 
+inline bool Equal(double left, double right)
+{
+    static constexpr double eps = 0.0f;
+    return (left - right) == eps;
+}
+
 inline bool GreatNotEqual(double left, double right)
 {
     static constexpr double eps = 0.001f;
