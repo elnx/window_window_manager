@@ -30,6 +30,7 @@ constexpr uint32_t MIN_SYSTEM_WINDOW_WIDTH = 5;
 constexpr uint32_t MIN_SYSTEM_WINDOW_HEIGHT = 5;
 constexpr uint8_t MAX_FB_CLICK_COUNT = 8;
 const std::string FB_CLICK_EVENT = "click";
+const std::string FB_START_EVENT = "start";
 
 SystemSession::SystemSession(const SessionInfo& info, const sptr<SpecificSessionCallback>& specificCallback)
     : SceneSession(info, specificCallback)
@@ -474,22 +475,13 @@ WMError SystemSession::GetFloatingBallWindowId(uint32_t& windowId)
     if (!WindowHelper::IsFbWindow(GetWindowType())) {
         return WMError::WM_DO_NOTHING;
     }
-    int32_t callingPid = IPCSkeleton::GetCallingPid();
-
-    return PostSyncTask([weakThis = wptr(this), callingPid, &windowId, where = __func__] {
-        auto session = weakThis.promote();
-        if (!session) {
-            TLOGNE(WmsLogTag::WMS_SYSTEM, "%{public}s session is null", where);
-            return WMError::WM_ERROR_INVALID_OPERATION;
-        }
-        if (callingPid != session->GetCallingPid()) {
-            TLOGNW(WmsLogTag::WMS_SYSTEM, "%{public}s permission denied, not call by the same process", where);
-            return WMError::WM_ERROR_INVALID_CALLING;
-        }
-        windowId = session->GetFbWindowId();
-        TLOGND(WmsLogTag::WMS_SYSTEM, "%{public}s mode: %{public}u", where, windowId);
-        return WMError::WM_OK;
-    }, __func__);
+    if (IPCSkeleton::GetCallingPid() != GetCallingPid()) {
+        TLOGNW(WmsLogTag::WMS_SYSTEM, "permission denied, not call by the same process");
+        return WMError::WM_ERROR_INVALID_CALLING;
+    }
+    windowId = GetFbWindowId();
+    TLOGI(WmsLogTag::WMS_SYSTEM, "get window id: %{public}u", windowId);
+    return WMError::WM_OK;
 }
 
 WMError SystemSession::RestoreFbMainWindow(const std::shared_ptr<AAFwk::Want>& want)
@@ -599,6 +591,12 @@ WSError SystemSession::SendFbActionEvent(const std::string& action)
         std::lock_guard<std::mutex> lock(fbClickMutex_);
         if (fbClickCnt_ < MAX_FB_CLICK_COUNT) {
             ++fbClickCnt_;
+        }
+    }
+    if (action == FB_START_EVENT) {
+        if (notifyFbPanelCreateFinishedFunc_) {
+            notifyFbPanelCreateFinishedFunc_();
+            return WSError::WS_OK;
         }
     }
     return sessionStage_->SendFbActionEvent(action);
@@ -765,5 +763,10 @@ void SystemSession::RegisterGetIsRecentStateFunc(GetIsRecentStateFunc&& callback
 void SystemSession::RegisterGetFbPanelWindowIdFunc(GetFbPanelWindowIdFunc&& callback)
 {
     getFbPanelWindowIdFunc_ = std::move(callback);
+}
+
+void SystemSession::RegisterNotifyFbPanelCreateFinished(std::function<void()>&& callback)
+{
+    notifyFbPanelCreateFinishedFunc_ = std::move(callback);
 }
 } // namespace OHOS::Rosen

@@ -1105,6 +1105,12 @@ HWTEST_F(SystemSessionTest, SendFbActionEvent, Function | SmallTest | Level2)
     auto ret = systemSession_->SendFbActionEvent("click");
     ASSERT_EQ(WSError::WS_OK, ret);
 
+    ret = systemSession_->SendFbActionEvent("start");
+    ASSERT_EQ(WSError::WS_OK, ret);
+    systemSession_->RegisterNotifyFbPanelCreateFinished([](){});
+    ret = systemSession_->SendFbActionEvent("start");
+    ASSERT_EQ(WSError::WS_OK, ret);
+
     ret = systemSession_->SendFbActionEvent("on");
     ASSERT_EQ(WSError::WS_OK, ret);
 }
