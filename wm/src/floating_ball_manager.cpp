@@ -26,6 +26,7 @@ namespace Rosen {
 namespace {
 const std::string ACTION_CLICK = "click";
 const std::string ACTION_CLOSE = "close";
+const std::string ACTION_START = "start";
 
 const std::map<std::string, std::function<void()>> FB_ACTION_MAP {
     {ACTION_CLICK, FloatingBallManager::DoActionClick},
@@ -65,6 +66,14 @@ void FloatingBallManager::RemoveActiveController(const wptr<FloatingBallControll
 }
 
 // LCOV_EXCL_START
+void FloatingBallManager::DoActionStart()
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "start in");
+    if (auto controller = GetActiveController()) {
+        controller->NotifyFloatingBallStarted();
+    }
+}
+
 void FloatingBallManager::DoActionClick()
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "click in");
