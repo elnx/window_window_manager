@@ -27,8 +27,27 @@ public:
     explicit JsFloatViewController(const sptr<FloatViewController>& floatViewController);
     virtual ~JsFloatViewController();
     static void Finalizer(napi_env env, void* data, void* hint);
+    static napi_value Start(napi_env env, napi_callback_info info);
+    static napi_value Stop(napi_env env, napi_callback_info info);
+    static napi_value SetUIContext(napi_env env, napi_callback_info info);
+    static napi_value SetFloatViewVisibilityInApp(napi_env env, napi_callback_info info);
+    static napi_value SetWindowSize(napi_env env, napi_callback_info info);
+    static napi_value GetWindowProperties(napi_env env, napi_callback_info info);
+    static napi_value RestoreMainWindow(napi_env env, napi_callback_info info);
+    sptr<FloatViewController> GetController() const;
 private:
-    sptr<FloatViewController> fvController_ = nullptr;
+    napi_value OnStartFloatView(napi_env env, napi_callback_info info);
+    napi_value OnStopFloatView(napi_env env, napi_callback_info info);
+    napi_value OnSetUIContext(napi_env env, napi_callback_info info);
+    napi_value SetUIContextTask(napi_env env, const std::string contextUrl,
+        const std::shared_ptr<NativeReference>& contentStorage);
+    napi_value OnSetFloatViewVisibilityInApp(napi_env env, napi_callback_info info);
+    napi_value OnSetWindowSize(napi_env env, napi_callback_info info);
+    napi_value OnSetWindowSizeTask(napi_env env, const Rect &rect);
+    napi_value OnGetWindowProperties(napi_env env, napi_callback_info info);
+    napi_value OnRestoreMainWindow(napi_env env, napi_callback_info info);
+
+    sptr<FloatViewController> fwController_ = nullptr;
 };
 } // namespace Rosen
 } // namespace OHOS

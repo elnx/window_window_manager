@@ -385,6 +385,36 @@ public:
     {
         return WSError::WS_OK;
     }
+
+    /**
+     * @brief Send fw event to client.
+     *
+     * Send the fw event to client. Such as close events.
+     *
+     * @param action Indicates the action name.
+     * @return Returns WSError::WS_OK if called success, otherwise failed.
+     */
+    virtual WSError SendFwActionEvent(const std::string& action) = 0;
+
+    /**
+     * @brief Sync float view window info to client.
+     *
+     * Sync float view window info to client.
+     *
+     * @param windowInfo Indicates the float view window info.
+     * @return Returns WSError::WS_OK if called success, otherwise failed.
+     */
+    virtual WSError SyncFwWindowInfo(const FloatViewWindowInfo& windowInfo) = 0;
+
+    /**
+     * @brief Sync float view limits info to client.
+     *
+     * Sync float view limits info to client.
+     *
+     * @param limits Indicates the float view limits info.
+     * @return Returns WSError::WS_OK if called success, otherwise failed.
+     */
+    virtual WSError SyncFwLimits(const FloatViewLimits& limits) = 0;
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_WINDOW_SCENE_SESSION_STAGE_INTERFACE_H
