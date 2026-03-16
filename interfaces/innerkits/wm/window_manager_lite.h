@@ -41,8 +41,8 @@ class WindowManagerLite : public RefBase {
     friend class WMSDeathRecipient;
     friend class SSMDeathRecipient;
 public:
-    static WindowManagerLite& GetInstance(const int32_t userId);
-    static WMError RemoveInstanceByUserId(const int32_t userId);
+    static WindowManagerLite& GetInstance(int32_t screenId);
+    static WMError RemoveInstanceByScreenId(const int32_t screenId);
     static bool IsMultiInstanceEnabled();
 
     /**
@@ -512,10 +512,10 @@ private:
      * Multi user and multi screen
      */
     friend class sptr<WindowManagerLite>;
-    explicit WindowManagerLite(const int32_t userId = INVALID_USER_ID);
+    explicit WindowManagerLite(int32_t screenId = DEFAULT_SCREEN_ID);
     ~WindowManagerLite() override;
 
-    const int32_t userId_;
+    const int32_t screenId_;
     static std::unordered_map<int32_t, sptr<WindowManagerLite>> windowManagerLiteMap_;
     static std::mutex windowManagerLiteMapMutex_;
 

@@ -29,16 +29,16 @@ namespace OHOS {
 namespace Rosen {
 class WMSDeathRecipient : public IRemoteObject::DeathRecipient {
 public:
-    WMSDeathRecipient(const int32_t userId = INVALID_USER_ID);
+    WMSDeathRecipient(const int32_t screenId = DEFAULT_SCREEN_ID);
     virtual void OnRemoteDied(const wptr<IRemoteObject>& wptrDeath) override;
 private:
-    const int32_t userId_;
+    const int32_t screenId_;
 };
 
 class WindowAdapterLite : public RefBase {
     WM_DECLARE_SINGLE_INSTANCE_BASE(WindowAdapterLite);
 public:
-    static WindowAdapterLite& GetInstance(const int32_t userId);
+    static WindowAdapterLite& GetInstance(int32_t screenId);
 
     using WMSConnectionChangedCallbackFunc = std::function<void(int32_t, int32_t, bool)>;
     virtual void GetFocusWindowInfo(FocusChangeInfo& focusInfo, DisplayId displayId = DEFAULT_DISPLAY_ID);
@@ -87,7 +87,7 @@ public:
 private:
     friend class sptr<WindowAdapterLite>;
     ~WindowAdapterLite() override;
-    WindowAdapterLite(const int32_t userId = INVALID_USER_ID);
+    WindowAdapterLite(int32_t screenId = DEFAULT_SCREEN_ID);
 
     static inline SingletonDelegator<WindowAdapterLite> delegator;
     bool InitSSMProxy();
@@ -102,7 +102,7 @@ private:
     /*
      * Multi user and multi screen
      */
-    const int32_t userId_;
+    const int32_t screenId_;
     static std::unordered_map<int32_t, sptr<WindowAdapterLite>> windowAdapterLiteMap_;
     static std::mutex windowAdapterLiteMapMutex_;
     void OnUserSwitch();
