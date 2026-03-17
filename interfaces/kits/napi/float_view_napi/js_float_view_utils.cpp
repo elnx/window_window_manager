@@ -88,5 +88,48 @@ napi_status InitFwEnums(napi_env env, napi_value exports)
     const size_t count = sizeof(properties) / sizeof(napi_property_descriptor);
     return napi_define_properties(env, exports, count, properties);
 }
+
+napi_value GetRectAndConvertToJsValue(napi_env env, const Rect& rect)
+{
+    napi_value objValue = nullptr;
+    napi_create_object(env, &objValue);
+    if (objValue == nullptr) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "Failed to get object when get rect");
+        return nullptr;
+    }
+
+    napi_set_named_property(env, objValue, "left", CreateJsValue(env, rect.posX_));
+    napi_set_named_property(env, objValue, "top", CreateJsValue(env, rect.posY_));
+    napi_set_named_property(env, objValue, "width", CreateJsValue(env, rect.width_));
+    napi_set_named_property(env, objValue, "height", CreateJsValue(env, rect.height_));
+    return objValue;
+}
+
+napi_value CreateJsFwWindowInfoObject(napi_env env, const sptr<Window>& window, FloatViewWindowInfo windowInfo)
+{
+    napi_value objValue = nullptr;
+    napi_create_object(env, &objValue);
+    if (objValue == nullptr) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "Failed to get object");
+        return nullptr;
+    }
+    auto windowId = window->GetWindowId();
+    napi_set_named_property(env, objValue, "windowId", CreateJsValue(env, windowId));
+    auto displayId = window->GetDisplayId();
+    napi_set_named_property(env, objValue, "displayId", CreateJsValue(env, static_cast<int64_t>(displayId)));
+    napi_value windowRectObj = GetRectAndConvertToJsValue(env, windowInfo.windowRect_);
+    if (windowRectObj == nullptr) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "GetWindowRect failed!");
+    }
+    napi_set_named_property(env, objValue, "windowRect", windowRectObj);
+    napi_set_named_property(env, objValue, "windowScale", CreateJsValue(env, windowInfo.scale_));
+    napi_value titlebarRectObj = GetRectAndConvertToJsValue(env, windowInfo.titlebarRect_);
+    if (titlebarRectObj == nullptr) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "GetTitlebarRect failed!");
+    }
+    napi_set_named_property(env, objValue, "titleBarRect", titlebarRectObj);
+    napi_set_named_property(env, objValue, "inSidebar", CreateJsValue(env, windowInfo.inSidebar_));
+    return objValue;
+}
 } // namespace Rosen
 } // namespace OHOS

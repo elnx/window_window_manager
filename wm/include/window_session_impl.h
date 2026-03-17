@@ -441,6 +441,8 @@ public:
      */
     void NotifyPrepareCloseFloatView() override;
     WSError SendFwActionEvent(const std::string& action) override;
+    WSError SyncFwWindowInfo(const FloatViewWindowInfo& windowInfo) override;
+    WMError UpdateFloatView(const FloatViewTemplateInfo& fwTemplateInfo) override;
     /*
      * Window Decor
      */

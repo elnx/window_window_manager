@@ -267,5 +267,79 @@ WMError FloatViewController::SetUIContextInner()
     }
     return WMError::WM_OK;
 }
+
+WMError FloatViewController::SetVisibilityInApp(bool visibleInApp)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "SetVisibilityInApp called");
+    std::lock_guard<std::mutex> lock(optionMutex_);
+    option_.SetVisibilityInApp(visibleInApp);
+    if (window_ == nullptr) {
+        if (STATE_HAS_WINDOW.find(curState_) != STATE_HAS_WINDOW.end()) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "window is nullptr when SetVisibilityInApp");
+            return WMError::WM_ERROR_INVALID_WINDOW;
+        }
+        TLOGI(WmsLogTag::WMS_SYSTEM, "SetVisibilityInApp when window not created, save info");
+        return WMError::WM_OK;
+    }
+    FloatViewTemplateInfo fwTemplateInfo;
+    option_.GetFwTemplateInfo(fwTemplateInfo);
+    auto errCode = window_->UpdateFloatView(fwTemplateInfo);
+    if (errCode != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "Update float view failed when set visibility in app, err: %{public}u", errCode);
+        return WMError::WM_ERROR_SYSTEM_ABNORMALLY;
+    }
+    return WMError::WM_OK;
+}
+
+WMError FloatViewController::SetWindowSize(const Rect &rect)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "SetWindowSize called");
+    std::lock_guard<std::mutex> lock(optionMutex_);
+    option_.SetRect(rect);
+    if (window_ == nullptr) {
+        if (STATE_HAS_WINDOW.find(curState_) != STATE_HAS_WINDOW.end()) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "window is nullptr when SetWindowSize");
+            return WMError::WM_ERROR_INVALID_WINDOW;
+        }
+        TLOGI(WmsLogTag::WMS_SYSTEM, "SetWindowSize when window not created, save info");
+        return WMError::WM_OK;
+    }
+    FloatViewTemplateInfo fwTemplateInfo;
+    option_.GetFwTemplateInfo(fwTemplateInfo);
+    auto errCode = window_->UpdateFloatView(fwTemplateInfo);
+    if (errCode != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "Update float view failed when set window size, err: %{public}u", errCode);
+        return WMError::WM_ERROR_SYSTEM_ABNORMALLY;
+    }
+    return WMError::WM_OK;
 } // namespace Rosen
-} // namespace OHOS
+
+void FloatViewController::SyncWindowInfo(uint32_t windowId, const FloatViewWindowInfo& windowInfo)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "SyncWindowInfo called");
+    if (window_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "window is nullptr when SyncWindowInfo");
+        return;
+    }
+    if (window_->GetWindowId() != windowId) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "window id is not matched when SyncWindowInfo, "
+           "windowId: %{public}u, infoWindowId: %{public}u", window_->GetWindowId(), windowId);
+        return;
+    }
+    windowInfo_ = windowInfo;
+    // todo: rect change 
+}
+
+FloatViewWindowInfo FloatViewController::GetWindowInfo() const
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "GetWindowInfo called");
+    return windowInfo_;
+}
+
+sptr<Window> FloatViewController::GetWindow() const
+{
+    return window_;
+}
+
+}
+}// namespace OHOS

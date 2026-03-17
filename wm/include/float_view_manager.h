@@ -33,6 +33,8 @@ public:
 
     static void DoActionEvent(const std::string& actionName);
     static void DoActionClose();
+
+    static void SyncFwWindowInfo(uint32_t windowId, const FloatViewWindowInfo& windowInfo);
 private:
     static sptr<FloatViewController> GetActiveController() { return activeController_; }
     // controller in use

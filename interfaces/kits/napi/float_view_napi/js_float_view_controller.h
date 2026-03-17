@@ -30,12 +30,19 @@ public:
     static napi_value Start(napi_env env, napi_callback_info info);
     static napi_value Stop(napi_env env, napi_callback_info info);
     static napi_value SetUIContext(napi_env env, napi_callback_info info);
+    static napi_value SetFloatViewVisibilityInApp(napi_env env, napi_callback_info info);
+    static napi_value SetWindowSize(napi_env env, napi_callback_info info);
+    static napi_value GetWindowProperties(napi_env env, napi_callback_info info);
 private:
     napi_value OnStartFloatView(napi_env env, napi_callback_info info);
     napi_value OnStopFloatView(napi_env env, napi_callback_info info);
     napi_value OnSetUIContext(napi_env env, napi_callback_info info);
     napi_value SetUIContextTask(napi_env env, const std::string contextUrl,
         const std::shared_ptr<NativeReference>& contentStorage);
+    napi_value OnSetFloatViewVisibilityInApp(napi_env env, napi_callback_info info);
+    napi_value OnSetWindowSize(napi_env env, napi_callback_info info);
+    napi_value OnSetWindowSizeTask(napi_env env, const Rect &rect);
+    napi_value OnGetWindowProperties(napi_env env, napi_callback_info info);
 
     sptr<FloatViewController> fwController_ = nullptr;
 };

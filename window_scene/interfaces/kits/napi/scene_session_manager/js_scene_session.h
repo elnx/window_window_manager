@@ -123,6 +123,7 @@ enum class ListenerFuncType : uint32_t {
     COMPATIBLE_MODE_CHANGE_CB,
     RECOVER_WINDOW_EFFECT_CB,
     FLOAT_VIEW_STOP_CB,
+    FLOAT_VIEW_UPDATE_CB,
 };
 
 class SceneSession;
@@ -291,6 +292,7 @@ private:
      * Float View Window
      */
     static napi_value SendFwActionEvent(napi_env env, napi_callback_info info);
+    static napi_value SyncFwWindowInfo(napi_env env, napi_callback_info info);
 
     napi_value OnActivateDragBySystem(napi_env env, napi_callback_info info);
     napi_value OnRegisterCallback(napi_env env, napi_callback_info info);
@@ -399,6 +401,7 @@ private:
      * Float View
     */
     napi_value OnSendFwActionEvent(napi_env env, napi_callback_info info);
+    napi_value OnSyncFwWindowInfo(napi_env env, napi_callback_info info);
 
     bool IsCallbackRegistered(napi_env env, const std::string& type, napi_value jsListenerObject);
     void ProcessChangeSessionVisibilityWithStatusBarRegister();
@@ -478,6 +481,8 @@ private:
     */
     void ProcessFloatViewStopRegister();
     void OnFloatViewStop();
+    void ProcessFloatViewUpdateRegister();
+    void OnFloatViewUpdate(const FloatViewTemplateInfo& fwTemplateInfo);
 
     /*
      * Window Property
