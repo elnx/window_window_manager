@@ -1898,6 +1898,28 @@ HWTEST_F(WindowSceneSessionImplTest, Show03, TestSize.Level0)
 }
 
 /**
+ * @tc.name: Show PcAppInPad when unlock
+ * @tc.desc: Show PcAppInPad when unlock
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest, ShowPcAppInPad, TestSize.Level0)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("ShowPcAppInPad");
+    option->SetDisplayId(0);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(1);
+    window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+
+    window->hostSession_ = session;
+    ASSERT_EQ(WMError::WM_OK, window->Show(6, false, true, true));
+    ASSERT_EQ(WMError::WM_OK, window->Destroy(false));
+}
+
+/**
  * @tc.name: GetDisplayInfo
  * @tc.desc: get DisplayInfo
  * @tc.type: FUNC
