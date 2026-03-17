@@ -1929,6 +1929,22 @@ bool MoveDragController::SyncPropertiesFromSceneSession()
     limits_ = session->GetWindowLimits();
     decoration_ = session->GetWindowDecoration();
     supportCrossDisplay_ = session->IsCrossDisplayDragSupported();
+
+    auto movedSurfaceNode = session->GetMoveDragTargetSurfaceNode();
+    if (movedSurfaceNode) {
+        auto originalPositionZ = movedSurfaceNode->GetStagingProperties().GetPositionZ();
+        moveDragController_->SetOriginalPositionZ(originalPositionZ);
+    } else {
+        TLOGW(WmsLogTag::WMS_LAYOUT, "Moved surface node is null, windowId: %{public}d", persistentId_);
+    }
+
+    auto property = session->GetSessionProperty();
+    if (property) {
+        InitCrossDisplayProperty(property->GetDisplayId());
+    } else {
+        TLOGW(WmsLogTag::WMS_LAYOUT, "Session property is null, windowId: %{public}d", persistentId_);
+    }
+
     TLOGD(WmsLogTag::WMS_LAYOUT,
           "windowId: %{public}d, aspectRatio: %{public}f, "
           "limits: %{public}s, decoration: %{public}s, "
@@ -1936,6 +1952,8 @@ bool MoveDragController::SyncPropertiesFromSceneSession()
           persistentId_, aspectRatio_,
           limits_.ToString().c_str(), decoration_.ToString().c_str(),
           supportCrossDisplay_);
+
+    // TODO: 补充 diplayId 和 positionZ 等属性
     return true;
 }
 
