@@ -375,20 +375,24 @@ ErrCode MockSessionManagerService::RegisterSMSRecoverListener(int32_t userId,
         TLOGE(WmsLogTag::WMS_RECOVER, "illegal clientUserId: %{public}d", clientUserId);
         return ERR_INVALID_VALUE;
     }
-    // Adapt to multi user and multi screen, init displayId.
+    if (clientUserId == SYSTEM_USERID) {
+        if (userId == INVALID_USER_ID) {
+            std::lock_guard<std::mutex> lock(defaultWMSUserIdMutex_);
+            TLOGI(WmsLogTag::WMS_RECOVER, "Set userId=%{public}d", defaultWMSUserId_);
+            userId = defaultWMSUserId_;
+        }
+    }
     DisplayId displayId;
-    auto ret = InitDisplayIdAndUserIdByClient(clientUserId, userId, displayId);
-    if (ret != ERR_OK) {
-        TLOGE(WmsLogTag::WMS_RECOVER, "Init display id failed");
-        return ret;
+    bool foundDisplayId = false;
+    {
+        std::lock_guard<std::mutex> lock(userId2ScreenIdMapMutex_);
+        auto iter = userId2ScreenIdMap_.find(userId);
+        if (iter != userId2ScreenIdMap_.end()) {
+            displayId = iter->second;
+            foundDisplayId = true;
+        }
     }
-    // Init session manager service listener.
     int32_t pid = IPCSkeleton::GetCallingRealPid();
-    auto clientDeathListener = sptr<ClientListenerDeathRecipient>::MakeSptr(clientUserId, displayId, pid, isLite);
-    if (listener->IsProxyObject() && !listener->AddDeathRecipient(clientDeathListener)) {
-        TLOGE(WmsLogTag::WMS_RECOVER, "failed to add death recipient");
-        return ERR_INVALID_VALUE;
-    }
     auto smsListener = iface_cast<ISessionManagerServiceRecoverListener>(listener);
     if (!smsListener) {
         TLOGE(WmsLogTag::WMS_RECOVER, "IPC convert failed");
@@ -396,22 +400,33 @@ ErrCode MockSessionManagerService::RegisterSMSRecoverListener(int32_t userId,
     }
 
     TLOGI(WmsLogTag::WMS_RECOVER, "clientUserId: %{public}d, userId: %{public}d, pid: %{public}d,"
-        "isLite: %{public}d, displayId: %{public}" PRIu64, clientUserId, userId, pid, isLite, displayId);
+        "isLite: %{public}d, displayId: %{public}" PRIu64 ", foundDisplayId: %{public}d",
+        clientUserId, userId, pid, isLite, displayId, foundDisplayId);
+    
     if (clientUserId == SYSTEM_USERID) {
-        auto& mapMutex = isLite ? liteSystemAppRecoverListenerMutex_ : systemAppRecoverListenerMutex_;
-        {
-            std::lock_guard<std::mutex> lock(mapMutex);
-            auto& map = isLite ? liteSystemAppRecoverListenerMap_ : systemAppRecoverListenerMap_;
-            map[displayId][pid] = smsListener;
+        if (foundDisplayId) {
+            auto clientDeathListener = sptr<ClientListenerDeathRecipient>::MakeSptr(clientUserId, displayId, pid, isLite);
+            if (listener->IsProxyObject() && !listener->AddDeathRecipient(clientDeathListener)) {
+                TLOGE(WmsLogTag::WMS_RECOVER, "failed to add death recipient");
+                return ERR_INVALID_VALUE;
+            }
+            RegisterListenerToMap(displayId, userId, pid, isLite, smsListener, clientUserId);
+            return NotifyWMSConnectionStatus(userId, smsListener);
+        } else {
+            TLOGI(WmsLogTag::WMS_RECOVER, "displayId not found, add to pending cache");
+            {
+                std::lock_guard<std::mutex> lock(pendingListenersMutex_);
+                pendingListenersMap_[userId].push_back({pid, isLite, smsListener});
+            }
+            return ERR_OK;
         }
-        return NotifyWMSConnectionStatus(userId, smsListener);
     } else {
-        auto& mapMutex = isLite ? liteRecoverListenerMutex_ : recoverListenerMutex_;
-        {
-            std::lock_guard<std::mutex> lock(mapMutex);
-            auto& map = isLite ? liteRecoverListenerMap_ : recoverListenerMap_;
-            map[clientUserId][pid] = smsListener;
+        auto clientDeathListener = sptr<ClientListenerDeathRecipient>::MakeSptr(clientUserId, displayId, pid, isLite);
+        if (listener->IsProxyObject() && !listener->AddDeathRecipient(clientDeathListener)) {
+            TLOGE(WmsLogTag::WMS_RECOVER, "failed to add death recipient");
+            return ERR_INVALID_VALUE;
         }
+        RegisterListenerToMap(displayId, userId, pid, isLite, smsListener, clientUserId);
         return ERR_WOULD_BLOCK;
     }
 }
@@ -441,36 +456,62 @@ ErrCode MockSessionManagerService::UnregisterSMSRecoverListener(int32_t userId, 
         TLOGE(WmsLogTag::WMS_RECOVER, "illegal clientUserId: %{public}d", clientUserId);
         return ERR_INVALID_VALUE;
     }
-    DisplayId displayId;
-    auto ret = InitDisplayIdAndUserIdByClient(clientUserId, userId, displayId);
-    if (ret != ERR_OK) {
-        TLOGE(WmsLogTag::WMS_RECOVER, "Init display id failed");
-        return ret;
+    if (clientUserId == SYSTEM_USERID) {
+        if (userId == INVALID_USER_ID) {
+            std::lock_guard<std::mutex> lock(defaultWMSUserIdMutex_);
+            userId = defaultWMSUserId_;
+        }
+    }
+    DisplayId displayId = DEFAULT_SCREEN_ID;
+    {
+        std::lock_guard<std::mutex> lock(userId2ScreenIdMapMutex_);
+        auto iter = userId2ScreenIdMap_.find(userId);
+        if (iter != userId2ScreenIdMap_.end()) {
+            displayId = iter->second;
+        }
     }
 
     int32_t pid = IPCSkeleton::GetCallingRealPid();
-    UnregisterSMSRecoverListenerInner(clientUserId, displayId, pid, isLite);
+    UnregisterSMSRecoverListenerInner(clientUserId, displayId, pid, isLite, userId);
     return ERR_OK;
 }
 
 void MockSessionManagerService::UnregisterSMSRecoverListenerInner(int32_t clientUserId,
-                                                                  DisplayId displayId,
-                                                                  int32_t pid,
-                                                                  bool isLite)
+                                                                   DisplayId displayId,
+                                                                   int32_t pid,
+                                                                   bool isLite,
+                                                                   int32_t userId)
 {
     TLOGI(WmsLogTag::WMS_RECOVER,
-        "clientUserId: %{public}d, pid: %{public}d, isLite: %{public}d, displayId: %{public}" PRIu64,
-        clientUserId, pid, isLite, displayId);
+        "clientUserId: %{public}d, userId: %{public}d, pid: %{public}d, isLite: %{public}d, displayId: %{public}" PRIu64,
+        clientUserId, userId, pid, isLite, displayId);
+    
     if (clientUserId == SYSTEM_USERID) {
-        auto& mapMutex = isLite ? liteSystemAppRecoverListenerMutex_ : systemAppRecoverListenerMutex_;
+        auto& mapMutexWithUserId = isLite ? liteSystemAppRecoverListenerMapWithUserIdMutex_ : systemAppRecoverListenerMapWithUserIdMutex_;
         {
-            std::lock_guard<std::mutex> lock(mapMutex);
-            auto systemAppSmsRecoverListenerMap = GetSystemAppSMSRecoverListenerMap(displayId, isLite);
-            if (!systemAppSmsRecoverListenerMap) {
-                TLOGE(WmsLogTag::WMS_RECOVER, "systemAppSmsRecoverListenerMap is null");
-                return;
+            std::lock_guard<std::mutex> lock(mapMutexWithUserId);
+            auto& mapWithUserId = isLite ? liteSystemAppRecoverListenerMapWithUserId_ : systemAppRecoverListenerMapWithUserId_;
+            auto displayIter = mapWithUserId.find(displayId);
+            if (displayIter != mapWithUserId.end()) {
+                auto pidIter = displayIter->second.find(pid);
+                if (pidIter != displayIter->second.end()) {
+                    pidIter->second.erase(userId);
+                    if (pidIter->second.empty()) {
+                        displayIter->second.erase(pidIter);
+                    }
+                }
+                if (displayIter->second.empty()) {
+                    mapWithUserId.erase(displayIter);
+                }
             }
-            systemAppSmsRecoverListenerMap->erase(pid);
+        }
+        auto& oldMapMutex = isLite ? liteSystemAppRecoverListenerMutex_ : systemAppRecoverListenerMutex_;
+        {
+            std::lock_guard<std::mutex> lock(oldMapMutex);
+            auto systemAppSmsRecoverListenerMap = GetSystemAppSMSRecoverListenerMap(displayId, isLite);
+            if (systemAppSmsRecoverListenerMap) {
+                systemAppSmsRecoverListenerMap->erase(pid);
+            }
         }
     } else {
         auto& mapMutex = isLite ? liteRecoverListenerMutex_ : recoverListenerMutex_;
@@ -482,6 +523,25 @@ void MockSessionManagerService::UnregisterSMSRecoverListenerInner(int32_t client
                 return;
             }
             smsRecoverListenerMap->erase(pid);
+        }
+    }
+    
+    // Clean up pending listeners
+    {
+        std::lock_guard<std::mutex> lock(pendingListenersMutex_);
+        auto pendingIter = pendingListenersMap_.find(userId);
+        if (pendingIter != pendingListenersMap_.end()) {
+            auto& pendingList = pendingIter->second;
+            pendingList.erase(
+                std::remove_if(pendingList.begin(), pendingList.end(),
+                    [pid](const PendingListenerInfo& info) {
+                        return info.pid == pid;
+                    }),
+                pendingList.end()
+            );
+            if (pendingList.empty()) {
+                pendingListenersMap_.erase(pendingIter);
+            }
         }
     }
 }
@@ -559,17 +619,29 @@ void MockSessionManagerService::NotifySceneBoardAvailableToSystemAppClient(int32
     }
 
     std::vector<std::pair<int32_t, sptr<ISessionManagerServiceRecoverListener>>> listeners;
-    auto& mapMutex = isLite ? liteSystemAppRecoverListenerMutex_ : systemAppRecoverListenerMutex_;
+    auto& mapMutexWithUserId = isLite ? liteSystemAppRecoverListenerMapWithUserIdMutex_ : systemAppRecoverListenerMapWithUserIdMutex_;
     {
-        std::lock_guard<std::mutex> lock(mapMutex);
-        auto systemAppSmsRecoverListenerMap = GetSystemAppSMSRecoverListenerMap(displayId, isLite);
-        if (!systemAppSmsRecoverListenerMap) {
-            TLOGE(WmsLogTag::WMS_RECOVER, "systemAppSmsRecoverListenerMap is null");
-            return;
+        std::lock_guard<std::mutex> lock(mapMutexWithUserId);
+        auto& mapWithUserId = isLite ? liteSystemAppRecoverListenerMapWithUserId_ : systemAppRecoverListenerMapWithUserId_;
+        auto displayIter = mapWithUserId.find(displayId);
+        if (displayIter != mapWithUserId.end()) {
+            for (auto& pidIter : displayIter->second) {
+                auto userIdIter = pidIter.second.find(userId);
+                if (userIdIter != pidIter.second.end() && userIdIter->second) {
+                    listeners.push_back({pidIter.first, userIdIter->second});
+                }
+            }
         }
-        for (auto& iter : *systemAppSmsRecoverListenerMap) {
-            if (iter.second) {
-                listeners.push_back(iter);
+    }
+    auto& oldMapMutex = isLite ? liteSystemAppRecoverListenerMutex_ : systemAppRecoverListenerMutex_;
+    {
+        std::lock_guard<std::mutex> lock(oldMapMutex);
+        auto systemAppSmsRecoverListenerMap = GetSystemAppSMSRecoverListenerMap(displayId, isLite);
+        if (systemAppSmsRecoverListenerMap) {
+            for (auto& iter : *systemAppSmsRecoverListenerMap) {
+                if (iter.second) {
+                    listeners.push_back(iter);
+                }
             }
         }
     }
@@ -638,6 +710,7 @@ void MockSessionManagerService::NotifyWMSConnected(int32_t userId, DisplayId scr
         TLOGI(WmsLogTag::WMS_MULTI_USER, "User switched");
         GetSceneSessionManager();
     }
+    ProcessPendingListeners(userId, screenId);
     NotifyWMSConnectionChanged(userId, screenId, true);
 }
 
@@ -664,17 +737,29 @@ void MockSessionManagerService::NotifyWMSConnectionChangedToClient(int32_t wmsUs
     }
 
     std::vector<std::pair<int32_t, sptr<ISessionManagerServiceRecoverListener>>> listeners;
-    auto& mapMutex = isLite ? liteSystemAppRecoverListenerMutex_ : systemAppRecoverListenerMutex_;
+    auto& mapMutexWithUserId = isLite ? liteSystemAppRecoverListenerMapWithUserIdMutex_ : systemAppRecoverListenerMapWithUserIdMutex_;
     {
-        std::lock_guard<std::mutex> lock(mapMutex);
-        auto systemAppSmsRecoverListenerMap = GetSystemAppSMSRecoverListenerMap(screenId, isLite);
-        if (!systemAppSmsRecoverListenerMap) {
-            TLOGE(WmsLogTag::WMS_MULTI_USER, "systemAppSmsRecoverListenerMap is null");
-            return;
+        std::lock_guard<std::mutex> lock(mapMutexWithUserId);
+        auto& mapWithUserId = isLite ? liteSystemAppRecoverListenerMapWithUserId_ : systemAppRecoverListenerMapWithUserId_;
+        auto displayIter = mapWithUserId.find(screenId);
+        if (displayIter != mapWithUserId.end()) {
+            for (auto& pidIter : displayIter->second) {
+                auto userIdIter = pidIter.second.find(wmsUserId);
+                if (userIdIter != pidIter.second.end() && userIdIter->second) {
+                    listeners.push_back({pidIter.first, userIdIter->second});
+                }
+            }
         }
-        for (auto& iter : *systemAppSmsRecoverListenerMap) {
-            if (iter.second) {
-                listeners.push_back(iter);
+    }
+    auto& oldMapMutex = isLite ? liteSystemAppRecoverListenerMutex_ : systemAppRecoverListenerMutex_;
+    {
+        std::lock_guard<std::mutex> lock(oldMapMutex);
+        auto systemAppSmsRecoverListenerMap = GetSystemAppSMSRecoverListenerMap(screenId, isLite);
+        if (systemAppSmsRecoverListenerMap) {
+            for (auto& iter : *systemAppSmsRecoverListenerMap) {
+                if (iter.second) {
+                    listeners.push_back(iter);
+                }
             }
         }
     }
@@ -1248,6 +1333,81 @@ ErrCode MockSessionManagerService::CheckClientIsSystemUser()
         return ERR_WOULD_BLOCK;
     }
     return ERR_OK;
+}
+
+void MockSessionManagerService::RegisterListenerToMap(DisplayId displayId, int32_t userId, int32_t pid, bool isLite,
+    const sptr<ISessionManagerServiceRecoverListener>& smsListener, int32_t clientUserId)
+{
+    if (clientUserId == SYSTEM_USERID) {
+        if (userId > INVALID_USER_ID) {
+            auto& mapMutex = isLite ? liteSystemAppRecoverListenerMapWithUserIdMutex_ : systemAppRecoverListenerMapWithUserIdMutex_;
+            {
+                std::lock_guard<std::mutex> lock(mapMutex);
+                auto& map = isLite ? liteSystemAppRecoverListenerMapWithUserId_ : systemAppRecoverListenerMapWithUserId_;
+                map[displayId][pid][userId] = smsListener;
+            }
+        } else {
+            auto& mapMutex = isLite ? liteSystemAppRecoverListenerMutex_ : systemAppRecoverListenerMutex_;
+            {
+                std::lock_guard<std::mutex> lock(mapMutex);
+                auto& map = isLite ? liteSystemAppRecoverListenerMap_ : systemAppRecoverListenerMap_;
+                map[displayId][pid] = smsListener;
+            }
+        }
+    } else {
+        auto& mapMutex = isLite ? liteRecoverListenerMutex_ : recoverListenerMutex_;
+        {
+            std::lock_guard<std::mutex> lock(mapMutex);
+            auto& map = isLite ? liteRecoverListenerMap_ : recoverListenerMap_;
+            map[clientUserId][pid] = smsListener;
+        }
+    }
+}
+
+void MockSessionManagerService::ProcessPendingListeners(int32_t userId, DisplayId displayId)
+{
+    std::vector<PendingListenerInfo> pendingListeners;
+    
+    {
+        std::lock_guard<std::mutex> lock(pendingListenersMutex_);
+        auto iter = pendingListenersMap_.find(userId);
+        if (iter != pendingListenersMap_.end()) {
+            pendingListeners = std::move(iter->second);
+            pendingListenersMap_.erase(iter);
+        }
+    }
+    
+    if (pendingListeners.empty()) {
+        return;
+    }
+    
+    TLOGI(WmsLogTag::WMS_RECOVER, "Process %{public}zu pending listeners for userId=%{public}d",
+        pendingListeners.size(), userId);
+    
+    for (const auto& info : pendingListeners) {
+        auto clientDeathListener = sptr<ClientListenerDeathRecipient>::MakeSptr(SYSTEM_USERID, displayId, info.pid, info.isLite);
+        if (info.listener->AsObject()->IsProxyObject() && 
+            !info.listener->AsObject()->AddDeathRecipient(clientDeathListener)) {
+            TLOGE(WmsLogTag::WMS_RECOVER, "failed to add death recipient for pending listener");
+            continue;
+        }
+        RegisterListenerToMap(displayId, userId, info.pid, info.isLite, info.listener, SYSTEM_USERID);
+        
+        auto sessionManagerService = GetSessionManagerServiceInner(userId);
+        if (sessionManagerService && info.listener) {
+            bool isWMSConnected = false;
+            {
+                std::lock_guard<std::mutex> lock(wmsConnectionStatusLock_);
+                auto iter = wmsConnectionStatusMap_.find(userId);
+                if (iter != wmsConnectionStatusMap_.end()) {
+                    isWMSConnected = iter->second;
+                }
+            }
+            if (isWMSConnected) {
+                info.listener->OnWMSConnectionChanged(userId, displayId, true, sessionManagerService);
+            }
+        }
+    }
 }
 } // namespace Rosen
 } // namespace OHOS

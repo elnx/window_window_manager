@@ -29,6 +29,7 @@
 namespace OHOS {
 namespace Rosen {
 using SMSRecoverListenerMap = std::unordered_map<int32_t, sptr<ISessionManagerServiceRecoverListener>>;
+using SMSRecoverListenerMapWithUserId = std::unordered_map<int32_t, sptr<ISessionManagerServiceRecoverListener>>;
 class MockSessionManagerService : public SystemAbility, public MockSessionManagerInterfaceStub {
 DECLARE_SYSTEM_ABILITY(MockSessionManagerService);
 WM_DECLARE_SINGLE_INSTANCE_BASE(MockSessionManagerService);
@@ -62,7 +63,7 @@ public:
     ErrCode NotifySceneBoardAvailable() override;
     ErrCode RegisterSMSRecoverListener(int32_t userId, bool isLite, const sptr<IRemoteObject>& listener) override;
     ErrCode UnregisterSMSRecoverListener(int32_t userId, bool isLite) override;
-    void UnregisterSMSRecoverListenerInner(int32_t clientUserId, DisplayId displayId, int32_t pid, bool isLite);
+    void UnregisterSMSRecoverListenerInner(int32_t clientUserId, DisplayId displayId, int32_t pid, bool isLite, int32_t userId);
     virtual ErrCode InitDisplayIdAndUserIdByClient(int32_t clientUserId, int32_t& userId, DisplayId& displayId);
 
     /*
@@ -116,6 +117,10 @@ private:
 
     void NotifyWMSConnectionChanged(int32_t wmsUserId, DisplayId screenId, bool isConnected);
     void NotifyWMSConnectionChangedToClient(int32_t wmsUserId, DisplayId screenId, bool isConnected, bool isLite);
+
+    void ProcessPendingListeners(int32_t userId, DisplayId displayId);
+    void RegisterListenerToMap(DisplayId displayId, int32_t userId, int32_t pid, bool isLite,
+        const sptr<ISessionManagerServiceRecoverListener>& smsListener, int32_t clientUserId);
 
     int DumpSessionInfo(const std::vector<std::string>& args, std::string& dumpInfo);
     void ShowHelpInfo(std::string& dumpInfo);
@@ -177,6 +182,19 @@ private:
     std::mutex systemAppRecoverListenerMutex_;
     std::unordered_map<DisplayId, SMSRecoverListenerMap> liteSystemAppRecoverListenerMap_;
     std::mutex liteSystemAppRecoverListenerMutex_;
+
+    std::unordered_map<DisplayId, std::unordered_map<int32_t, SMSRecoverListenerMapWithUserId>> systemAppRecoverListenerMapWithUserId_;
+    std::mutex systemAppRecoverListenerMapWithUserIdMutex_;
+    std::unordered_map<DisplayId, std::unordered_map<int32_t, SMSRecoverListenerMapWithUserId>> liteSystemAppRecoverListenerMapWithUserId_;
+    std::mutex liteSystemAppRecoverListenerMapWithUserIdMutex_;
+
+    struct PendingListenerInfo {
+        int32_t pid;
+        bool isLite;
+        sptr<ISessionManagerServiceRecoverListener> listener;
+    };
+    std::unordered_map<int32_t, std::vector<PendingListenerInfo>> pendingListenersMap_;
+    std::mutex pendingListenersMutex_;
 
     /*
      * Window Hierarchy
