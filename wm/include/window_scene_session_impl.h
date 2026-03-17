@@ -638,6 +638,7 @@ private:
     std::string TransferLifeCycleEventToString(LifeCycleEvent type) const;
     void RecordLifeCycleExceptionEvent(LifeCycleEvent event, WMError erCode) const;
     WindowLifeCycleInfo GetWindowLifecycleInfo() const;
+    bool IsNeedWindowShow(uint32_t reason);
 
     /**
      * Window Transition Animation For PC
