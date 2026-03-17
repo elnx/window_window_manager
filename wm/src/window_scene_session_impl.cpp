@@ -4139,6 +4139,7 @@ void WindowSceneSessionImpl::MaximizeEvent(const sptr<ISession> &hostSession)
             UpdateIsShowDecorInFreeMultiWindow(false);
             hostSession->OnSessionEvent(SessionEvent::EVENT_MAXIMIZE_FULLSCREEN);
         } else {
+            //
             hostSession->OnSessionEvent(SessionEvent::EVENT_MAXIMIZE);
         }
         SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);

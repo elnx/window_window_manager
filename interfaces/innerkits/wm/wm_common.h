@@ -3626,6 +3626,8 @@ struct StateChangeOption {
           withAnimation_(withAnimation), withFocus_(withFocus), waitAttach_(waitAttach),
           isFromInnerkits_(isFromInnerkits), waitDetach_(waitDetach) {}
 };
+
+//
 }
 }
 #endif // OHOS_ROSEN_WM_COMMON_H

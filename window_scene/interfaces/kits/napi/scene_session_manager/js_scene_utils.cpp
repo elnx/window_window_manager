@@ -3051,6 +3051,8 @@ napi_value CreateCompatibleStyleMode(napi_env env)
     return objValue;
 }
 
+//
+
 MainThreadScheduler::MainThreadScheduler(napi_env env)
     : env_(env)
 {
