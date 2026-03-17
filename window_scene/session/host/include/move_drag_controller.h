@@ -204,6 +204,8 @@ public:
     std::set<uint64_t> GetDisplayIdsDuringMoveDrag();
     std::set<uint64_t> GetNewAddedDisplayIdsDuringMoveDrag();
     void InitCrossDisplayProperty(DisplayId displayId);
+    WSRect GetScreenRectById(DisplayId displayId);
+    DisplayId GetMoveInputBarStartDisplayId();
     void ResetCrossMoveDragProperty();
     void SetMoveAvailableArea(const DMRect& area);
     void SetMoveInputBarStartDisplayId(DisplayId displayId);

@@ -1282,7 +1282,6 @@ private:
     bool DragResizeWhenEndFilter(SizeChangeReason reason);
     void NotifyDragEventOnNextVsync(SizeChangeReason reason);
     bool IsDragResizeScale(SizeChangeReason reason);
-    void InitializeCrossMoveDrag();
     WSError InitializeMoveInputBar();
     void HandleMoveDragSurfaceBounds(WSRect& rect, WSRect& globalRect, SizeChangeReason reason,
                                      TargetRectUpdateMode mode = TargetRectUpdateMode::UPDATED_IMMEDIATELY);

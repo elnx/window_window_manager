@@ -377,6 +377,9 @@ void MoveDragController::InitMoveDragProperty()
 
 void MoveDragController::InitCrossDisplayProperty(DisplayId displayId)
 {
+    // TODO: 这部分注册监听器的逻辑应该单独抽出来，放在一个更合适的地方
+    // 考虑是不是添加一个专门管理屏幕监听器的类，来处理注册和注销，以及相关的状态维护
+    // MoveDragController 应该有相应的生命周期和状态管理，以确保在适当的时候注册和注销监听器，避免资源泄漏和重复注册
     DMError error = ScreenManager::GetInstance().RegisterScreenListener(this);
     if (error != DMError::DM_OK) {
         TLOGW(WmsLogTag::WMS_LAYOUT,
@@ -939,6 +942,8 @@ void MoveDragController::SetCurrentScreenProperty(DisplayId targetDisplayId)
 
 void MoveDragController::SetScale(float scaleX, float scaleY)
 {
+    // TODO: scale 的初始化是不是也应该放在 syncSceneSessionProperties 里？
+    // 目前的逻辑是当做 move drag 特有的属性来处理的，但其实它也可能和窗口本身的属性相关
     if (MathHelper::NearZero(moveDragProperty_.scaleX_) || MathHelper::NearZero(moveDragProperty_.scaleY_)) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "scale ratio is 0");
         moveDragProperty_.scaleX_ = 1.0f;
@@ -1929,6 +1934,23 @@ bool MoveDragController::SyncPropertiesFromSceneSession()
     limits_ = session->GetWindowLimits();
     decoration_ = session->GetWindowDecoration();
     supportCrossDisplay_ = session->IsCrossDisplayDragSupported();
+
+    auto movedSurfaceNode = session->GetMoveDragTargetSurfaceNode();
+    if (movedSurfaceNode) {
+        auto originalPositionZ = movedSurfaceNode->GetStagingProperties().GetPositionZ();
+        moveDragController_->SetOriginalPositionZ(originalPositionZ);
+    } else {
+        TLOGW(WmsLogTag::WMS_LAYOUT, "Moved surface node is null, windowId: %{public}d", persistentId_);
+    }
+
+    auto property = session->GetSessionProperty();
+    if (property) {
+        // TODO: 这里要考虑下，目前注册的监听器的地方比以前多了
+        InitCrossDisplayProperty(property->GetDisplayId());
+    } else {
+        TLOGW(WmsLogTag::WMS_LAYOUT, "Session property is null, windowId: %{public}d", persistentId_);
+    }
+
     TLOGD(WmsLogTag::WMS_LAYOUT,
           "windowId: %{public}d, aspectRatio: %{public}f, "
           "limits: %{public}s, decoration: %{public}s, "
