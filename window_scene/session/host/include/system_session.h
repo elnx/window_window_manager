@@ -66,6 +66,9 @@ public:
     WSError StopFloatView() override;
     void SetFloatViewStopCallback(NotifyStopFloatViewFunc&& func) override;
     WSError SendFwActionEvent(const std::string& action) override;
+    WSError SyncFwWindowInfo(const FloatViewWindowInfo& windowInfo) override;
+    WMError UpdateFloatView(const FloatViewTemplateInfo& fwTemplateInfo) override;
+    void SetFloatViewUpdateCallback(NotifyUpdateFloatViewFunc&& func) override;
 
     /*
      * Float Window
@@ -94,6 +97,7 @@ protected:
      * Float Window
      */
     void NotifyRestoreFloatMainWindow(const std::shared_ptr<AAFwk::WantParams>& wantParameters);
+    void NotifyUpdateFloatView(const FloatViewTemplateInfo& fwTemplateInfo) override;
 private:
     void UpdateCameraWindowStatus(bool isShowing);
     bool NeedSystemPermission(WindowType type);
@@ -112,6 +116,7 @@ private:
      * Float View Window
      */
     bool needStopFw_ = false;
+    bool needUpdateFw_ = false;
 
     GetFbPanelWindowIdFunc getFbPanelWindowIdFunc_;
     GetIsRecentStateFunc getIsRecentStateFunc_;

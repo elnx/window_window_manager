@@ -31,6 +31,10 @@ void BindFunctions(napi_env env, napi_value object, const char* moduleName)
     BindNativeFunction(env, object, "start", moduleName, JsFloatViewController::Start);
     BindNativeFunction(env, object, "stop", moduleName, JsFloatViewController::Stop);
     BindNativeFunction(env, object, "setUIContext", moduleName, JsFloatViewController::SetUIContext);
+    BindNativeFunction(env, object, "setFloatViewVisibilityInApp", moduleName,
+        JsFloatViewController::SetFloatViewVisibilityInApp);
+    BindNativeFunction(env, object, "setWindowSize", moduleName, JsFloatViewController::SetWindowSize);
+    BindNativeFunction(env, object, "getWindowProperties", moduleName, JsFloatViewController::GetWindowProperties);
 }
 
 napi_value CreateJsFloatViewControllerObject(napi_env env, const sptr<FloatViewController>& floatViewController)
@@ -77,39 +81,27 @@ napi_value JsFloatViewController::OnStartFloatView(napi_env env, napi_callback_i
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "OnStartFloatView is called");
     wptr<FloatViewController> weakController(fwController_);
-    std::shared_ptr<WmErrorCode> errCodePtr = std::make_shared<WmErrorCode>(WmErrorCode::WM_OK);
-    NapiAsyncTask::ExecuteCallback execute = [weakController, errCodePtr] {
-        if (errCodePtr == nullptr) {
-            return;
-        }
-        // todo: permission
-        // if (!Permission::CheckCallingPermission(FLOATING_BALL_PERMISSION)) {
-        //     *errCodePtr = WmErrorCode::WM_ERROR_NO_PERMISSION;
-        //     return;
-        // }
-        auto fwController = weakController.promote();
-        if (fwController == nullptr) {
-            *errCodePtr = WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
-            return;
-        }
-        *errCodePtr = ConvertErrorToCode(fwController->StartFloatView());
-    };
-    NapiAsyncTask::CompleteCallback complete =
-        [errCodePtr](napi_env env, NapiAsyncTask& task, int32_t status) {
-            if (errCodePtr == nullptr) {
-                task.Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY));
-                return;
-            }
-            if (*errCodePtr == WmErrorCode::WM_OK) {
-                task.Resolve(env, NapiGetUndefined(env));
-            } else {
-                task.Reject(env, JsErrUtils::CreateJsError(env, *errCodePtr,
-                    "JsFloatViewController::OnStartFloatView failed."));
-            }
-        };
     napi_value result = nullptr;
-    NapiAsyncTask::Schedule("JsFloatViewController::OnStartFloatView",
-        env, CreateAsyncTaskWithLastParam(env, nullptr, std::move(execute), std::move(complete), &result));
+    std::shared_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, nullptr, &result);
+    auto asyncTask = [weakController, env, task = napiAsyncTask] {
+        auto fbController = weakController.promote();
+        if (fbController == nullptr) {
+            TLOGNE(WmsLogTag::WMS_SYSTEM, "Controller is nullptr");
+            task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
+                "The controller is nullptr."));
+            return;
+        }
+        auto errCode = ConvertErrorToCode(fbController->StartFloatView());
+        if (errCode != WmErrorCode::WM_OK) {
+            task->Reject(env, JsErrUtils::CreateJsError(env, errCode,
+                "JsFloatViewController::StartFloatView failed."));
+            return;
+        }
+        task->Resolve(env, NapiGetUndefined(env));
+    };
+    if (napi_send_event(env, asyncTask, napi_eprio_high, "StartFloatViewTask") != napi_status::napi_ok) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "napi send event failed, window state is abnormal");
+    }
     return result;
 }
 
@@ -222,6 +214,168 @@ napi_value JsFloatViewController::SetUIContextTask(napi_env env, const std::stri
         TLOGE(WmsLogTag::WMS_SYSTEM, "napi send event failed, window state is abnormal");
     }
     return result;
+}
+
+napi_value JsFloatViewController::SetFloatViewVisibilityInApp(napi_env env, napi_callback_info info)
+{
+    JsFloatViewController* me = CheckParamsAndGetThis<JsFloatViewController>(env, info);
+    return (me != nullptr) ? me->OnSetFloatViewVisibilityInApp(env, info) : nullptr;
+}
+
+napi_value JsFloatViewController::OnSetFloatViewVisibilityInApp(napi_env env, napi_callback_info info)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "OnSetFloatViewVisibilityInApp");
+    size_t argc = 1;
+    napi_value argv[1] = {nullptr};
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    if (argc < 1) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "Argc is invalid: %{public}zu", argc);
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "param num verification failed.");
+    }
+    bool visibleInApp = true;
+    if (!ConvertFromJsValue(env, argv[0], visibleInApp)) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "Failed to convert parameter to visibility");
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "Failed to convert parameter to visibility");
+    }
+    wptr<FloatViewController> weakController(fwController_);
+    std::shared_ptr<WmErrorCode> errCodePtr = std::make_shared<WmErrorCode>(WmErrorCode::WM_OK);
+    NapiAsyncTask::ExecuteCallback execute = [weakController, errCodePtr, visibleInApp] {
+        if (errCodePtr == nullptr) {
+            return;
+        }
+        auto fbController = weakController.promote();
+        if (fbController == nullptr) {
+            *errCodePtr = WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
+            return;
+        }
+        *errCodePtr = ConvertErrorToCode(fbController->SetVisibilityInApp(visibleInApp));
+    };
+    NapiAsyncTask::CompleteCallback complete =
+        [errCodePtr](napi_env env, NapiAsyncTask& task, int32_t status) {
+            if (errCodePtr == nullptr) {
+                task.Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY));
+                return;
+            }
+            if (*errCodePtr == WmErrorCode::WM_OK) {
+                task.Resolve(env, NapiGetUndefined(env));
+            } else {
+                task.Reject(env, JsErrUtils::CreateJsError(env, *errCodePtr,
+                    "JsFloatViewController::OnSetFloatViewVisibilityInApp failed."));
+            }
+        };
+    napi_value result = nullptr;
+    NapiAsyncTask::Schedule("JsFloatViewController::OnSetFloatViewVisibilityInApp",
+        env, CreateAsyncTaskWithLastParam(env, nullptr, std::move(execute), std::move(complete), &result));
+    return result;
+}
+
+napi_value JsFloatViewController::SetWindowSize(napi_env env, napi_callback_info info)
+{
+    JsFloatViewController* me = CheckParamsAndGetThis<JsFloatViewController>(env, info);
+    return (me != nullptr) ? me->OnSetWindowSize(env, info) : nullptr;
+}
+
+napi_value JsFloatViewController::OnSetWindowSize(napi_env env, napi_callback_info info)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "OnSetWindowSize");
+    size_t argc = 1;
+    napi_value argv[1] = {nullptr};
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    if (argc < 1) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "Argc is invalid: %{public}zu", argc);
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "param num verification failed.");
+    }
+    napi_value jsSize = argv[0];
+    if (jsSize == nullptr) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "jsSize is null");
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "Failed to convert object to Size or size is null");
+    }
+    napi_value jsWidth = nullptr;
+    napi_value jsHeight = nullptr;
+
+    uint32_t width = 0;
+    uint32_t height = 0;
+    bool hasProperty = false;
+    napi_has_named_property(env, optionObject, "width", &hasProperty);
+    if (hasProperty) {
+        napi_get_named_property(env, optionObject, "width", &jsWidth);
+        ConvertFromJsValue(env, jsWidth, width);
+    }
+    napi_has_named_property(env, optionObject, "height", &hasProperty);
+    if (hasProperty) {
+        napi_get_named_property(env, optionObject, "height", &jsHeight);
+        ConvertFromJsValue(env, jsHeight, height);
+    }
+    Rect rect = {0, 0, width, height};
+    OnSetWindowSizeTask(env, rect);
+}
+
+napi_value JsFloatViewController::OnSetWindowSizeTask(napi_env env, const Rect &rect)
+{
+    wptr<FloatViewController> weakController(fwController_);
+    std::shared_ptr<WmErrorCode> errCodePtr = std::make_shared<WmErrorCode>(WmErrorCode::WM_OK);
+    NapiAsyncTask::ExecuteCallback execute = [weakController, errCodePtr, rect] {
+        if (errCodePtr == nullptr) {
+            return;
+        }
+        auto fwbController = weakController.promote();
+        if (fwbController == nullptr) {
+            *errCodePtr = WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
+            return;
+        }
+        *errCodePtr = ConvertErrorToCode(fwbController->SetWindowSize(rect));
+    };
+    NapiAsyncTask::CompleteCallback complete =
+        [errCodePtr](napi_env env, NapiAsyncTask& task, int32_t status) {
+            if (errCodePtr == nullptr) {
+                task.Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY));
+                return;
+            }
+            if (*errCodePtr == WmErrorCode::WM_OK) {
+                task.Resolve(env, NapiGetUndefined(env));
+            } else {
+                task.Reject(env, JsErrUtils::CreateJsError(env, *errCodePtr,
+                    "JsFloatViewController::OnSetWindowSizeTask failed."));
+            }
+        };
+    napi_value result = nullptr;
+    NapiAsyncTask::Schedule("JsFloatViewController::OnSetWindowSizeTask",
+        env, CreateAsyncTaskWithLastParam(env, nullptr, std::move(execute), std::move(complete), &result));
+    return result;
+}
+
+napi_value JsFloatViewController::GetWindowProperties(napi_env env, napi_callback_info info)
+{
+    JsFloatViewController* me = CheckParamsAndGetThis<JsFloatViewController>(env, info);
+    return (me != nullptr) ? me->OnGetWindowProperties(env, info) : nullptr;
+}
+
+napi_value JsFloatViewController::OnGetWindowProperties(napi_env env, napi_callback_info info)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "OnGetWindowProperties");
+    wptr<FloatViewController> weakController(fwController_);
+    auto fwbController = weakController.promote();
+    if (fwbController == nullptr) {
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
+            "controller is null.");
+    }
+
+    auto fwWindow = fwbController->GetWindow();
+    if (fwWindow == nullptr) {
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
+            "window is null.");
+    }
+    auto windowInfo = fwbController->GetWindowInfo();
+    auto jsObject = CreateJsFwWindowInfoObject(env, fwWindow, windowInfo);
+    if (jsObject == nullptr) {
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
+            "Failed to create js object.");
+    }
+    return jsObject;
 }
 
 } // namespace Rosen

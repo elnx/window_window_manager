@@ -32,6 +32,11 @@ public:
     WMError StopFloatViewFromClient();
     WMError StopFloatView();
     WMError SetUIContext(const std::string contextUrl, const std::shared_ptr<NativeReference>& contentStorage);
+    WMError SetVisibilityInApp(bool visibleInApp);
+    WMError SetWindowSize(const Rect &rect);
+    void SyncWindowInfo(uint32_t windowId, const FloatViewWindowInfo& windowInfo);
+    FloatViewWindowInfo GetWindowInfo() const;
+    sptr<Window> GetWindow() const;
 private:
     WMError StartFloatViewInner();
     WMError CreateFloatViewWindow();
@@ -58,6 +63,8 @@ private:
 
     std::mutex controllerMutex_;
     std::mutex optionMutex_;
+    bool bindWithFloatingBall_ {false};
+    FloatViewWindowInfo windowInfo_ {};
 };
 } // namespace Rosen
 } // namespace OHOS

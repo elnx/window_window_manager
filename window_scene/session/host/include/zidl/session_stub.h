@@ -204,6 +204,7 @@ private:
 
     // Float View
     int HandleStopFloatView(MessageParcel& data, MessageParcel& reply);
+    int HandleUpdateFloatView(MessageParcel& data, MessageParcel& reply);
 };
 } // namespace OHOS::Rosen
 

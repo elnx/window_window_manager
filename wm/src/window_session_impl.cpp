@@ -6523,6 +6523,15 @@ WSError WindowSessionImpl::SendFwActionEvent(const std::string& action)
     return WSError::WS_OK;
 }
 
+WSError WindowSessionImpl::SyncFwWindowInfo(const FloatViewWindowInfo& windowInfo)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "SyncFwWindowInfo");
+    auto task = [windowInfo]() {
+        FloatViewManager::SyncWindowInfo(GetWindowId(), windowInfo);
+    };
+    handler_->PostTask(task, "WMS_WindowSessionImpl_SyncFwWindowInfo");
+    return WSError::WS_OK;
+
 WMError WindowSessionImpl::RegisterTouchOutsideListener(const sptr<ITouchOutsideListener>& listener)
 {
     bool isUpdate = false;
@@ -8152,6 +8161,17 @@ void WindowSessionImpl::NotifyPrepareCloseFloatView()
     auto hostSession = GetHostSession();
     CHECK_HOST_SESSION_RETURN_IF_NULL(hostSession);
     hostSession->NotifyFloatViewPrepareClose();
+}
+
+WMError WindowSessionImpl::UpdateFloatView(const FloatViewTemplateInfo& fwTemplateInfo)
+{
+    if (IsWindowSessionInvalid()) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "session is invalid");
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    auto hostSession = GetHostSession();
+    CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_INVALID_WINDOW);
+    return hostSession->UpdateFloatingBall(fwTemplateInfo);
 }
 
 WindowStatus WindowSessionImpl::GetWindowStatusInner(WindowMode mode)

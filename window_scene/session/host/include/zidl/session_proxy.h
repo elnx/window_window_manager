@@ -247,6 +247,7 @@ public:
      * Float View
      */
     void NotifyFloatViewPrepareClose() override;
+    WMError UpdateFloatView(const FloatViewTemplateInfo& fwTemplateInfo) override;
 private:
     static inline BrokerDelegator<SessionProxy> delegator_;
 };
