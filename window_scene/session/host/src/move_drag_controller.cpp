@@ -224,11 +224,6 @@ uint64_t MoveDragController::GetMoveDragEndDisplayId() const
     return moveDragEndDisplayId_;
 }
 
-uint64_t MoveDragController::GetInitParentNodeId() const
-{
-    return initParentNodeId_;
-}
-
 std::set<uint64_t> MoveDragController::GetDisplayIdsDuringMoveDrag()
 {
     std::lock_guard<std::mutex> lock(displayIdSetDuringMoveDragMutex_);
@@ -315,7 +310,7 @@ void MoveDragController::InitMoveDragProperty()
     SyncPropertiesFromSceneSession();
 }
 
-void MoveDragController::InitCrossDisplayProperty(DisplayId displayId, uint64_t initParentNodeId)
+void MoveDragController::InitCrossDisplayProperty(DisplayId displayId)
 {
     DMError error = ScreenManager::GetInstance().RegisterScreenListener(this);
     if (error != DMError::DM_OK) {
@@ -327,7 +322,6 @@ void MoveDragController::InitCrossDisplayProperty(DisplayId displayId, uint64_t 
         std::lock_guard<std::mutex> lock(displayIdSetDuringMoveDragMutex_);
         displayIdSetDuringMoveDrag_.insert(displayId);
     }
-    initParentNodeId_ = initParentNodeId;
     moveDragStartDisplayId_ = displayId;
     auto offset = GetLegacyGlobalDisplayOffset(moveDragStartDisplayId_);
     RETURN_IF_NULL(offset);
@@ -354,7 +348,6 @@ void MoveDragController::ResetCrossMoveDragProperty()
     moveDragStartDisplayId_ = DISPLAY_ID_INVALID;
     moveInputBarStartDisplayId_ = DISPLAY_ID_INVALID;
     moveDragEndDisplayId_ = DISPLAY_ID_INVALID;
-    initParentNodeId_ = -1;
     originalDisplayOffsetX_ = 0;
     originalDisplayOffsetY_ = 0;
     moveDragIsInterrupted_ = false;
@@ -1763,6 +1756,22 @@ bool MoveDragController::SyncPropertiesFromSceneSession()
     limits_ = session->GetWindowLimits();
     decoration_ = session->GetWindowDecoration();
     supportCrossDisplay_ = session->IsCrossDisplayDragSupported();
+
+    auto movedSurfaceNode = session->GetSurfaceNodeForMoveDrag();
+    if (movedSurfaceNode) {
+        auto originalPositionZ = movedSurfaceNode->GetStagingProperties().GetPositionZ();
+        moveDragController_->SetOriginalPositionZ(originalPositionZ);
+    } else {
+        TLOGW(WmsLogTag::WMS_LAYOUT, "Moved surface node is null, windowId: %{public}d", persistentId_);
+    }
+
+    auto property = session->GetSessionProperty();
+    if (property) {
+        InitCrossDisplayProperty(property->GetDisplayId());
+    } else {
+        TLOGW(WmsLogTag::WMS_LAYOUT, "Session property is null, windowId: %{public}d", persistentId_);
+    }
+
     TLOGD(WmsLogTag::WMS_LAYOUT,
           "windowId: %{public}d, aspectRatio: %{public}f, "
           "limits: %{public}s, decoration: %{public}s, "
@@ -1770,6 +1779,8 @@ bool MoveDragController::SyncPropertiesFromSceneSession()
           persistentId_, aspectRatio_,
           limits_.ToString().c_str(), decoration_.ToString().c_str(),
           supportCrossDisplay_);
+
+    // TODO: 补充 diplayId 和 positionZ 等属性
     return true;
 }
 } // namespace OHOS::Rosen

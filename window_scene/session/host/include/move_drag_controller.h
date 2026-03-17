@@ -221,10 +221,9 @@ public:
      */
     uint64_t GetMoveDragStartDisplayId() const;
     uint64_t GetMoveDragEndDisplayId() const;
-    uint64_t GetInitParentNodeId() const;
     std::set<uint64_t> GetDisplayIdsDuringMoveDrag();
     std::set<uint64_t> GetNewAddedDisplayIdsDuringMoveDrag();
-    void InitCrossDisplayProperty(DisplayId displayId, uint64_t parentNodeId);
+    void InitCrossDisplayProperty(DisplayId displayId);
     WSRect GetScreenRectById(DisplayId displayId);
     DisplayId GetMoveInputBarStartDisplayId();
     void ResetCrossMoveDragProperty();
@@ -647,7 +646,6 @@ private:
     bool moveDragIsInterrupted_ = false;
     DisplayId moveDragStartDisplayId_ = DISPLAY_ID_INVALID;
     DisplayId moveDragEndDisplayId_ = DISPLAY_ID_INVALID;
-    uint64_t initParentNodeId_ = -1ULL;
     DisplayId hotAreaDisplayId_ = 0;
     int32_t originalDisplayOffsetX_ = 0;
     int32_t originalDisplayOffsetY_ = 0;
