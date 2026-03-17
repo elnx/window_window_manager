@@ -357,6 +357,17 @@ enum class UpdateStartingWindowColorCacheResult : uint32_t {
     INFO_MAP_BUNDLE_NOT_FOUND,
     INFO_MAP_KEY_PAIR_NOT_FOUND,
 };
+
+WSError IsSessionBlockSubwindow(const sptr<IRemoteObject>& token)
+{
+    AAFwk::UIExtensionSessionInfo info;
+    AAFwk::AbilityManagerClient::GetInstance()->GetUIExtensionSessionInfo(token, info);
+    if (info.isBlockSubwindow) {
+        TLOGE(WmsLogTag::WMS_UIEXT, "create agent subwindow denied!");
+        return WSError::WS_ERROR_INVALID_OPERATION;
+    }
+    return WSError::WS_OK;
+}
 } // namespace
 
 sptr<SceneSessionManager> SceneSessionManager::CreateInstance()
@@ -4544,6 +4555,10 @@ WSError SceneSessionManager::CreateAndConnectSpecificSession(const sptr<ISession
         WSError err = CheckSubSessionStartedByExtension(token, property);
         if (err != WSError::WS_OK) {
             return err;
+        }
+        WSError allowSubwindow = IsSessionBlockSubwindow(token);
+        if (allowSubwindow != WSError::WS_OK) {
+            return allowSubwindow;
         }
         SetExtensionSubSessionDisplayId(property, sessionStage);
     }
