@@ -83,7 +83,7 @@ ani_ref AniPiPWindow::CreateAniPiPControllerObject(ani_env* env, sptr<PictureInP
 
     ani_class cls = nullptr;
     ani_status ret;
-    if ((ret = env->FindClass("@ohos.PiPWindow.PiPWindow.PiPControllerInternal", &cls)) != ANI_OK) {
+    if ((ret = env->FindClass("@ohos:PiPWindow.PiPWindow.PiPControllerInternal", &cls)) != ANI_OK) {
         TLOGD(WmsLogTag::WMS_PIP, "failed to find class PiPControllerInternal %{public}u", ret);
         return AniGetUndefined(env);
     }
@@ -531,7 +531,7 @@ ANI_EXPORT ani_status OHOS::Rosen::ANI_Constructor(ani_vm *vm, uint32_t *result)
         return ANI_NOT_FOUND;
     }
     ani_namespace nsp;
-    if ((ret = env->FindNamespace("@ohos.PiPWindow.PiPWindow", &nsp)) != ANI_OK) {
+    if ((ret = env->FindNamespace("@ohos:PiPWindow.PiPWindow", &nsp)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_PIP, "FindNamespace failed,ani_status ret is %{public}u", ret);
         return ANI_NOT_FOUND;
     }

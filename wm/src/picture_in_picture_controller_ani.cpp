@@ -23,7 +23,7 @@
 namespace OHOS {
 namespace Rosen {
 namespace {
-    const char* ETS_NS = "@ohos.PiPWindow.PiPManager";
+    const char* ETS_NS = "@ohos:PiPWindow.PiPManager";
     const char* RUN_UPDATE_NODE_CALLBACK = "runUpdateNodeCallback";
     const char* RUN_STATE_CHANGE_CALLBACK = "runStateChangeCallback";
     const std::string PIP_CONTENT_PATH = "/system/framework/pipcontent_ani.abc";

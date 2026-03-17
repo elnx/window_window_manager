@@ -69,7 +69,7 @@ void AniFbWindowListener::OnClickEvent()
             return;
         }
         // working
-        CallAniFunctionVoid(env, "@ohos.window.floatingBall.floatingBall", "runOnClickEvent",
+        CallAniFunctionVoid(env, "@ohos:window.floatingBall.floatingBall", "runOnClickEvent",
                             nullptr, thisListener->aniCallback_);
     };
     if (!eventHandler_) {
@@ -103,7 +103,7 @@ void AniFbWindowListener::OnFbListenerCallback(const FloatingBallState& state)
             return;
         }
         // working
-        CallAniFunctionVoid(env, "@ohos.window.floatingBall.floatingBall", "runOnStateChangeEvent",
+        CallAniFunctionVoid(env, "@ohos:window.floatingBall.floatingBall", "runOnStateChangeEvent",
                             nullptr, thisListener->aniCallback_, state);
     };
     if (!eventHandler_) {

@@ -60,7 +60,7 @@ ani_object ScreenshotAniUtils::CreateAniUndefined(ani_env* env)
 ani_object ScreenshotAniUtils::CreateRectObject(ani_env* env)
 {
     ani_class aniClass{};
-    ani_status status = env->FindClass("@ohos.screenshot.screenshot.RectImpl", &aniClass);
+    ani_status status = env->FindClass("@ohos:screenshot.screenshot.RectImpl", &aniClass);
     if (status != ANI_OK) {
         TLOGE(WmsLogTag::DMS, "[ANI] class not found, status:%{public}d", static_cast<int32_t>(status));
         return nullptr;
@@ -93,7 +93,7 @@ void ScreenshotAniUtils::ConvertRect(ani_env* env, Media::Rect rect, ani_object 
 ani_object ScreenshotAniUtils::CreateScreenshotPickInfo(ani_env* env, std::unique_ptr<Param>& param)
 {
     ani_class aniClass{};
-    ani_status status = env->FindClass("@ohos.screenshot.screenshot.PickInfoImpl", &aniClass);
+    ani_status status = env->FindClass("@ohos:screenshot.screenshot.PickInfoImpl", &aniClass);
     if (status != ANI_OK) {
         TLOGE(WmsLogTag::DMS, "[ANI] class not found, status:%{public}d", static_cast<int32_t>(status));
         return nullptr;
@@ -214,7 +214,7 @@ ani_object ScreenshotAniUtils::CreateArrayPixelMap(
 {
     TLOGI(WmsLogTag::DMS, "[ANI] begin");
     ani_class cls;
-    if (env->FindClass("@ohos.multimedia.image.image.PixelMap", &cls) != ANI_OK) {
+    if (env->FindClass("@ohos:multimedia.image.image.PixelMap", &cls) != ANI_OK) {
         TLOGE(WmsLogTag::DMS, "[ANI] class not found");
         return nullptr;
     }

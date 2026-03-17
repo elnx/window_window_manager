@@ -157,7 +157,7 @@ bool ParseDurationValue(ani_env* env, ani_object aniObject, ani_long& aniDuratio
 
 ani_ref CreateDouble(ani_env* env, double value)
 {
-    static constexpr const char* className = "std.core.Double";
+    static constexpr const char* className = "std:core.Double";
     ani_class doubleCls {};
     ani_status ret = env->FindClass(className, &doubleCls);
     if (ret != ANI_OK) {
@@ -206,11 +206,11 @@ template<typename T>
 const char* GetClassName()
 {
     if (std::is_same<T, int>::value) {
-        return "std.core.Int";
+        return "std:core.Int";
     } else if (std::is_same<T, double>::value) {
-        return "std.core.Double";
+        return "std:core.Double";
     } else if (std::is_same<T, long>::value) {
-        return "std.core.Long";
+        return "std:core.Long";
     } else {
         return nullptr;
     }
@@ -284,7 +284,7 @@ ani_object ConvertTransitionAnimationToAniValue(ani_env* env, std::shared_ptr<Tr
         return nullptr;
     }
     ani_class aniClass;
-    ani_status ret = env->FindClass("@ohos.window.window.TransitionAnimationInternal", &aniClass);
+    ani_status ret = env->FindClass("@ohos:window.window.TransitionAnimationInternal", &aniClass);
     CHECK_RET_RETURN_NULLPTR(ret, "[ANI] Class not found.");
     
     ani_method aniCtor;
@@ -298,11 +298,11 @@ ani_object ConvertTransitionAnimationToAniValue(ani_env* env, std::shared_ptr<Tr
     ani_object windowAnimationOption = ConvertWindowAnimationOptionToAniValue(env, transitionAnimation->config);
     CHECK_NULL_VALUE_RETURN_NULLPTR(windowAnimationOption, "[ANI] Convert window animation config value failed.");
 
-    ret = CallAniMethodVoid(env, aniTransitionAnimation, aniClass, "<set>config", nullptr,
+    ret = CallAniMethodVoid(env, aniTransitionAnimation, aniClass, "%%set-config", nullptr,
         windowAnimationOption);
     CHECK_RET_RETURN_NULLPTR(ret, "[ANI] Set config failed.");
 
-    ret = CallAniMethodVoid(env, aniTransitionAnimation, aniClass, "<set>opacity", nullptr,
+    ret = CallAniMethodVoid(env, aniTransitionAnimation, aniClass, "%%set-opacity", nullptr,
         CreateBaseTypeObject<double>(env, transitionAnimation->opacity));
     CHECK_RET_RETURN_NULLPTR(ret, "[ANI] Set opacity failed.");
 
@@ -320,7 +320,7 @@ ani_object ConvertStartAnimationOptionsToAniValue(ani_env* env,
     }
 
     ani_class aniClass;
-    ani_status ret = env->FindClass("@ohos.window.window.StartAnimationParamsInternal", &aniClass);
+    ani_status ret = env->FindClass("@ohos:window.window.StartAnimationParamsInternal", &aniClass);
     CHECK_RET_RETURN_NULLPTR(ret, "[ANI] Class not found.");
 
     ani_method aniCtor;
@@ -332,7 +332,7 @@ ani_object ConvertStartAnimationOptionsToAniValue(ani_env* env,
     CHECK_RET_RETURN_NULLPTR(ret, "[ANI] Failed to new obj.");
 
     ani_enum animationType;
-    ret = env->FindEnum("@ohos.window.window.AnimationType", &animationType);
+    ret = env->FindEnum("@ohos:window.window.AnimationType", &animationType);
     CHECK_RET_RETURN_NULLPTR(ret, "[ANI] Find enum AnimationType failed.");
 
     ani_enum_item animationTypeItem;
@@ -344,7 +344,7 @@ ani_object ConvertStartAnimationOptionsToAniValue(ani_env* env,
         return nullptr;
     }
 
-    ret = CallAniMethodVoid(env, aniStartAnimationOptions, aniClass, "<set>type", nullptr, animationTypeItem);
+    ret = CallAniMethodVoid(env, aniStartAnimationOptions, aniClass, "%%set-type", nullptr, animationTypeItem);
     CHECK_RET_RETURN_NULLPTR(ret, "[ANI] Set type failed.");
     return aniStartAnimationOptions;
 }
@@ -355,7 +355,7 @@ ani_object ConvertStartAnimationSystemOptionsToAniValue(ani_env* env,
     CHECK_NULL_VALUE_RETURN_NULLPTR(env, "[ANI] env is null");
 
     ani_class aniClass;
-    ani_status ret = env->FindClass("@ohos.window.window.StartAnimationSystemParamsInternal", &aniClass);
+    ani_status ret = env->FindClass("@ohos:window.window.StartAnimationSystemParamsInternal", &aniClass);
     CHECK_RET_RETURN_NULLPTR(ret, "[ANI] Class not found.");
 
     ani_method aniCtor;
@@ -367,7 +367,7 @@ ani_object ConvertStartAnimationSystemOptionsToAniValue(ani_env* env,
     CHECK_RET_RETURN_NULLPTR(ret, "[ANI] Failed to new obj.");
 
     ani_enum animationType;
-    ret = env->FindEnum("@ohos.window.window.AnimationType", &animationType);
+    ret = env->FindEnum("@ohos:window.window.AnimationType", &animationType);
     CHECK_RET_RETURN_NULLPTR(ret, "[ANI] Find enum AnimationType failed.");
 
     ani_enum_item animationTypeItem;
@@ -379,7 +379,7 @@ ani_object ConvertStartAnimationSystemOptionsToAniValue(ani_env* env,
         return nullptr;
     }
 
-    ret = CallAniMethodVoid(env, systemParamsObj, aniClass, "<set>type", nullptr, animationTypeItem);
+    ret = CallAniMethodVoid(env, systemParamsObj, aniClass, "%%set-type", nullptr, animationTypeItem);
     CHECK_RET_RETURN_NULLPTR(ret, "[ANI] Set type failed.");
 
     if (startAnimationSystemOptions->animationConfig != nullptr) {
@@ -387,7 +387,7 @@ ani_object ConvertStartAnimationSystemOptionsToAniValue(ani_env* env,
             *(startAnimationSystemOptions->animationConfig));
         CHECK_NULL_VALUE_RETURN_NULLPTR(configAniValue, "[ANI] Convert window animation option failed.");
 
-        ret = CallAniMethodVoid(env, systemParamsObj, aniClass, "<set>animationConfig", nullptr,
+        ret = CallAniMethodVoid(env, systemParamsObj, aniClass, "%%set-animationConfig", nullptr,
             configAniValue);
         CHECK_RET_RETURN_NULLPTR(ret, "[ANI] Set animationConfig failed.");
     }
@@ -400,7 +400,7 @@ ani_object ConvertWindowAnimationOptionToAniValue(ani_env* env,
     CHECK_NULL_VALUE_RETURN_NULLPTR(env, "[ANI] env is null");
 
     ani_class aniClass;
-    ani_status ret = env->FindClass("@ohos.window.window.WindowAnimationConfigInternal", &aniClass);
+    ani_status ret = env->FindClass("@ohos:window.window.WindowAnimationConfigInternal", &aniClass);
     CHECK_RET_RETURN_NULLPTR(ret, "[ANI] Class not found.");
 
     ani_method aniCtor;
@@ -412,7 +412,7 @@ ani_object ConvertWindowAnimationOptionToAniValue(ani_env* env,
     CHECK_RET_RETURN_NULLPTR(ret, "[ANI] Failed to new obj.");
 
     ani_enum aniAnimationCurveType;
-    ret = env->FindEnum("@ohos.window.window.WindowAnimationCurve", &aniAnimationCurveType);
+    ret = env->FindEnum("@ohos:window.window.WindowAnimationCurve", &aniAnimationCurveType);
     CHECK_RET_RETURN_NULLPTR(ret, "[ANI] Find enum AnimationType failed.");
 
     ani_enum_item animationCurveTypeItem;
@@ -423,18 +423,18 @@ ani_object ConvertWindowAnimationOptionToAniValue(ani_env* env,
             itemName.c_str(), ret);
         return nullptr;
     }
-    ret = CallAniMethodVoid(env, animationConfigObj, aniClass, "<set>curve", nullptr, animationCurveTypeItem);
+    ret = CallAniMethodVoid(env, animationConfigObj, aniClass, "%%set-curve", nullptr, animationCurveTypeItem);
     CHECK_RET_RETURN_NULLPTR(ret, "[ANI] Set curve failed.");
 
     switch (animationConfig.curve) {
         case WindowAnimationCurve::LINEAR: {
-            ret = CallAniMethodVoid(env, animationConfigObj, aniClass, "<set>duration", nullptr,
+            ret = CallAniMethodVoid(env, animationConfigObj, aniClass, "%%set-duration", nullptr,
                 CreateBaseTypeObject<long>(env, animationConfig.duration));
             CHECK_RET_RETURN_NULLPTR(ret, "[ANI] Set duration failed with LINEAR curve.");
             break;
         }
         case WindowAnimationCurve::CUBIC_BEZIER: {
-            ret = CallAniMethodVoid(env, animationConfigObj, aniClass, "<set>duration", nullptr,
+            ret = CallAniMethodVoid(env, animationConfigObj, aniClass, "%%set-duration", nullptr,
                 CreateBaseTypeObject<long>(env, animationConfig.duration));
             CHECK_RET_RETURN_NULLPTR(ret, "[ANI] Set duration failed with CUBIC_BEZIER curve.");
             [[fallthrough]];
@@ -452,7 +452,7 @@ ani_object ConvertWindowAnimationOptionToAniValue(ani_env* env,
                     return nullptr;
                 }
             }
-            ret = CallAniMethodVoid(env, animationConfigObj, aniClass, "<set>param", nullptr, params);
+            ret = CallAniMethodVoid(env, animationConfigObj, aniClass, "%%set-param", nullptr, params);
             CHECK_RET_RETURN_NULLPTR(ret, "[ANI] Set param failed with INTERPOLATION_SPRING curve.");
             break;
         }

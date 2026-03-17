@@ -327,7 +327,7 @@ ani_status OHOS::Rosen::ANI_Manager_Constructor(ani_vm *vm, uint32_t *result)
         return ANI_NOT_FOUND;
     }
     ani_namespace nsp;
-    if ((ret = env->FindNamespace("@ohos.PiPWindow.PiPManager", &nsp)) != ANI_OK) {
+    if ((ret = env->FindNamespace("@ohos:PiPWindow.PiPManager", &nsp)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_PIP, "FindNamespace failed,ani_status ret is %{public}u", ret);
         return ANI_NOT_FOUND;
     }
@@ -339,7 +339,7 @@ ani_status OHOS::Rosen::ANI_Manager_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void*>(AniPipManager::GetCustomUIController)},
         ani_native_function{"GetTypeNode", nullptr, reinterpret_cast<void*>(AniPipManager::GetTypeNode)},
         ani_native_function{"RegisterCallback", nullptr, reinterpret_cast<void*>(AniPipManager::RegisterCallback)},
-        ani_native_function{"UnregisterCallback", "lC{std.core.String}:",
+        ani_native_function{"UnregisterCallback", "lC{std:core.String}:",
             reinterpret_cast<void*>(AniPipManager::UnregisterCallback)},
         ani_native_function{"SetTypeNodeEnabled", "l:", reinterpret_cast<void*>(AniPipManager::SetTypeNodeEnabled)},
         ani_native_function{"SetPipNodeType", nullptr, reinterpret_cast<void*>(AniPipManager::SetPipNodeType)},

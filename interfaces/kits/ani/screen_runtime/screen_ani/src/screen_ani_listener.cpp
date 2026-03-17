@@ -124,8 +124,8 @@ void ScreenAniListener::OnConnect(ScreenId id)
                 TLOGE(WmsLogTag::DMS, "[ANI] env got from vm is nullptr");
                 return;
             }
-            ScreenAniUtils::CallAniFunctionVoid(env, "@ohos.screen.screen", "screenEventCallBack",
-                "C{std.core.Object}l:", oneAniCallback, static_cast<ani_long>(id));
+            ScreenAniUtils::CallAniFunctionVoid(env, "@ohos:screen.screen", "screenEventCallBack",
+                "C{std:core.Object}l:", oneAniCallback, static_cast<ani_long>(id));
         };
         if (!eventHandler_) {
             TLOGE(WmsLogTag::DMS, "[ANI] get main event handler failed!");
@@ -183,8 +183,8 @@ void ScreenAniListener::OnDisconnect(ScreenId id)
                 TLOGE(WmsLogTag::DMS, "[ANI] env got from vm is nullptr");
                 return;
             }
-            ScreenAniUtils::CallAniFunctionVoid(env, "@ohos.screen.screen", "screenEventCallBack",
-                "C{std.core.Object}l:", oneAniCallback, static_cast<ani_long>(id));
+            ScreenAniUtils::CallAniFunctionVoid(env, "@ohos:screen.screen", "screenEventCallBack",
+                "C{std:core.Object}l:", oneAniCallback, static_cast<ani_long>(id));
         };
         if (!eventHandler_) {
             TLOGE(WmsLogTag::DMS, "[ANI] get main event handler failed!");
@@ -240,8 +240,8 @@ void ScreenAniListener::OnChange(ScreenId id)
                 TLOGE(WmsLogTag::DMS, "[ANI] env got from vm is nullptr");
                 return;
             }
-            ScreenAniUtils::CallAniFunctionVoid(env, "@ohos.screen.screen", "screenEventCallBack",
-                "C{std.core.Object}l:", oneAniCallback, static_cast<ani_long>(id));
+            ScreenAniUtils::CallAniFunctionVoid(env, "@ohos:screen.screen", "screenEventCallBack",
+                "C{std:core.Object}l:", oneAniCallback, static_cast<ani_long>(id));
         };
         if (!eventHandler_) {
             TLOGE(WmsLogTag::DMS, "get main event handler failed!");

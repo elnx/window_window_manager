@@ -132,7 +132,7 @@ void DisplayAni::GetDisplayInfoRef(ani_env* env, ani_object displayObj)
         ani_status ret = ANI_OK;
         sptr<DisplayInfo> displayInfo = displayAni->GetDisplay()->GetDisplayInfo();
         ani_class displayCls = nullptr;
-        if ((ret = env->FindClass("@ohos.display.display.DisplayImpl", &displayCls)) != ANI_OK) {
+        if ((ret = env->FindClass("@ohos:display.display.DisplayImpl", &displayCls)) != ANI_OK) {
             TLOGE(WmsLogTag::DMS, "[ANI] null env %{public}u", ret);
             return;
         }
@@ -554,17 +554,17 @@ ani_status DisplayAni::NspBindNativeFunctions(ani_env* env, ani_namespace nsp)
         ani_native_function {"setFoldStatusLockedNative", nullptr,
             reinterpret_cast<void *>(DisplayManagerAni::SetFoldStatusLockedAni)},
         ani_native_function {"getFoldStatusNative", ":i", reinterpret_cast<void *>(DisplayManagerAni::GetFoldStatus)},
-        ani_native_function {"getCurrentFoldCreaseRegionNative", "C{std.core.Object}l:",
+        ani_native_function {"getCurrentFoldCreaseRegionNative", "C{std:core.Object}l:",
             reinterpret_cast<void *>(DisplayManagerAni::GetCurrentFoldCreaseRegion)},
-        ani_native_function {"getPrimaryDisplaySyncNative", "C{std.core.Object}:",
+        ani_native_function {"getPrimaryDisplaySyncNative", "C{std:core.Object}:",
             reinterpret_cast<void *>(DisplayManagerAni::GetPrimaryDisplaySyncAni)},
-        ani_native_function {"getDisplayByIdSyncNative", "C{std.core.Object}l:",
+        ani_native_function {"getDisplayByIdSyncNative", "C{std:core.Object}l:",
             reinterpret_cast<void *>(DisplayManagerAni::GetDisplayByIdSyncAni)},
-        ani_native_function {"getDefaultDisplaySyncNative", "C{std.core.Object}:",
+        ani_native_function {"getDefaultDisplaySyncNative", "C{std:core.Object}:",
             reinterpret_cast<void *>(DisplayManagerAni::GetDefaultDisplaySyncAni)},
         ani_native_function {"getBrightnessInfoNative", nullptr,
             reinterpret_cast<void *>(DisplayManagerAni::GetBrightnessInfoAni)},
-        ani_native_function {"getAllDisplaysSyncNative", "C{std.core.Array}:",
+        ani_native_function {"getAllDisplaysSyncNative", "C{std:core.Array}:",
             reinterpret_cast<void *>(DisplayManagerAni::GetAllDisplaysAni)},
         ani_native_function {"syncOn", nullptr,
             reinterpret_cast<void *>(DisplayManagerAni::RegisterCallback)},
@@ -610,11 +610,11 @@ ani_status DisplayAni::NspBindNativeFunctions(ani_env* env, ani_namespace nsp)
 ani_status DisplayAni::ClassBindNativeFunctions(ani_env* env, ani_class displayCls)
 {
     std::array methods = {
-        ani_native_function {"getCutoutInfoInternal", "C{@ohos.display.display.CutoutInfo}:",
+        ani_native_function {"getCutoutInfoInternal", "C{@ohos:display.display.CutoutInfo}:",
             reinterpret_cast<void *>(DisplayAni::GetCutoutInfo)},
         ani_native_function {"getDisplayCapabilityInternal", nullptr,
             reinterpret_cast<void *>(DisplayAni::GetDisplayCapability)},
-        ani_native_function {"getAvailableAreaInternal", "C{@ohos.display.display.Rect}:",
+        ani_native_function {"getAvailableAreaInternal", "C{@ohos:display.display.Rect}:",
             reinterpret_cast<void *>(DisplayAni::GetAvailableArea)},
         ani_native_function {"getLiveCreaseRegionInternal", nullptr,
             reinterpret_cast<void *>(DisplayAni::GetLiveCreaseRegion)},
@@ -635,9 +635,9 @@ ani_status DisplayAni::ClassBindNativeFunctions(ani_env* env, ani_class displayC
         return ANI_NOT_FOUND;
     }
     std::array staticMethods = {
-        ani_native_function {"nativeTransferStatic", "C{std.interop.ESValue}C{std.core.Object}:z",
+        ani_native_function {"nativeTransferStatic", "C{std:interop.ESValue}C{std:core.Object}:z",
             reinterpret_cast<void *>(DisplayAni::TransferStatic)},
-        ani_native_function {"nativeTransferDynamic", "l:C{std.interop.ESValue}",
+        ani_native_function {"nativeTransferDynamic", "l:C{std:interop.ESValue}",
             reinterpret_cast<void *>(DisplayAni::TransferDynamic)},
     };
     ret = env->Class_BindStaticNativeMethods(displayCls, staticMethods.data(), staticMethods.size());
@@ -659,7 +659,7 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm* vm, uint32_t* result)
         return ANI_NOT_FOUND;
     }
     ani_namespace nsp;
-    if ((ret = env->FindNamespace("@ohos.display.display", &nsp)) != ANI_OK) {
+    if ((ret = env->FindNamespace("@ohos:display.display", &nsp)) != ANI_OK) {
         TLOGE(WmsLogTag::DMS, "[ANI] null env %{public}u", ret);
         return ANI_NOT_FOUND;
     }
@@ -671,7 +671,7 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm* vm, uint32_t* result)
     }
 
     ani_class displayCls = nullptr;
-    if ((ret = env->FindClass("@ohos.display.display.DisplayImpl", &displayCls)) != ANI_OK) {
+    if ((ret = env->FindClass("@ohos:display.display.DisplayImpl", &displayCls)) != ANI_OK) {
         TLOGE(WmsLogTag::DMS, "[ANI] null env %{public}u", ret);
         return ANI_NOT_FOUND;
     }

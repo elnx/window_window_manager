@@ -145,7 +145,7 @@ void DisplayAniListener::OnCreate(DisplayId id)
                 TLOGE(WmsLogTag::DMS, "[ANI] env got from vm is nullptr");
                 return;
             }
-            DisplayAniUtils::CallAniFunctionVoid(env, "@ohos.display.display", "displayEventCallBack",
+            DisplayAniUtils::CallAniFunctionVoid(env, "@ohos:display.display", "displayEventCallBack",
                 nullptr, oneAniCallback, static_cast<ani_long>(id));
         };
         if (!eventHandler_) {
@@ -202,7 +202,7 @@ void DisplayAniListener::OnDestroy(DisplayId id)
                 TLOGE(WmsLogTag::DMS, "[ANI] env got from vm is nullptr");
                 return;
             }
-            DisplayAniUtils::CallAniFunctionVoid(env, "@ohos.display.display", "displayEventCallBack",
+            DisplayAniUtils::CallAniFunctionVoid(env, "@ohos:display.display", "displayEventCallBack",
                 nullptr, oneAniCallback, static_cast<ani_long>(id));
         };
         if (!eventHandler_) {
@@ -256,7 +256,7 @@ void DisplayAniListener::OnChange(DisplayId id)
                 TLOGE(WmsLogTag::DMS, "[ANI] env got from vm is nullptr");
                 return;
             }
-            DisplayAniUtils::CallAniFunctionVoid(env, "@ohos.display.display", "displayEventCallBack",
+            DisplayAniUtils::CallAniFunctionVoid(env, "@ohos:display.display", "displayEventCallBack",
                 nullptr, oneAniCallback, static_cast<ani_long>(id));
         };
         if (!eventHandler_) {
@@ -328,7 +328,7 @@ void DisplayAniListener::ProcessAttributeCallbacks(ani_env* env, const std::vect
     }
     RemoveDuplicateMethods(env, callbacks);
     for (auto callback : callbacks) {
-        DisplayAniUtils::CallAniFunctionVoid(env, "L@ohos/display/display;", "displayEventCallBack",
+        DisplayAniUtils::CallAniFunctionVoid(env, "@ohos:display.display", "displayEventCallBack",
             nullptr, callback, static_cast<ani_long>(displayId));
     }
 }
@@ -382,7 +382,7 @@ void DisplayAniListener::OnPrivateWindow(bool hasPrivate)
                 TLOGE(WmsLogTag::DMS, "[ANI] env got from vm is nullptr");
                 return;
             }
-            DisplayAniUtils::CallAniFunctionVoid(env, "@ohos.display.display", "captureStatusChangedCallback",
+            DisplayAniUtils::CallAniFunctionVoid(env, "@ohos:display.display", "captureStatusChangedCallback",
                 nullptr, oneAniCallback, hasPrivate);
         };
         if (!eventHandler_) {
@@ -420,7 +420,7 @@ void DisplayAniListener::OnFoldStatusChanged(FoldStatus foldStatus)
                 TLOGE(WmsLogTag::DMS, "[ANI] env got from vm is nullptr");
                 return;
             }
-            DisplayAniUtils::CallAniFunctionVoid(env, "@ohos.display.display", "foldStatusCallback",
+            DisplayAniUtils::CallAniFunctionVoid(env, "@ohos:display.display", "foldStatusCallback",
                 nullptr, oneAniCallback, static_cast<ani_int>(foldStatus));
         };
         if (!eventHandler_) {
@@ -460,7 +460,7 @@ void DisplayAniListener::OnFoldAngleChanged(std::vector<float> foldAngles)
                 }
                 ani_array cbArray;
                 DisplayAniUtils::CreateAniArrayDouble(env, foldAngles.size(), &cbArray, foldAngles);
-                DisplayAniUtils::CallAniFunctionVoid(env, "@ohos.display.display", "foldAngleChangeCallback",
+                DisplayAniUtils::CallAniFunctionVoid(env, "@ohos:display.display", "foldAngleChangeCallback",
                     nullptr, oneAniCallback, cbArray);
             };
             if (!eventHandler_) {
@@ -501,7 +501,7 @@ void DisplayAniListener::OnCaptureStatusChanged(bool isCapture)
                     TLOGE(WmsLogTag::DMS, "[ANI] env got from vm is nullptr");
                     return;
                 }
-                DisplayAniUtils::CallAniFunctionVoid(env, "@ohos.display.display", "captureStatusChangedCallback",
+                DisplayAniUtils::CallAniFunctionVoid(env, "@ohos:display.display", "captureStatusChangedCallback",
                     nullptr, oneAniCallback, isCapture);
             };
             if (!eventHandler_) {
@@ -543,7 +543,7 @@ void DisplayAniListener::OnDisplayModeChanged(FoldDisplayMode foldDisplayMode)
                     TLOGE(WmsLogTag::DMS, "[ANI] env got from vm is nullptr");
                     return;
                 }
-                DisplayAniUtils::CallAniFunctionVoid(env, "@ohos.display.display", "foldDisplayModeCallback",
+                DisplayAniUtils::CallAniFunctionVoid(env, "@ohos:display.display", "foldDisplayModeCallback",
                     nullptr, oneAniCallback, static_cast<ani_int>(foldDisplayMode));
             };
             if (!eventHandler_) {
@@ -590,7 +590,7 @@ void DisplayAniListener::OnAvailableAreaChanged(DMRect area)
                     return;
                 }
                 DisplayAniUtils::ConvertRect(area, rectObj, env);
-                DisplayAniUtils::CallAniFunctionVoid(env, "@ohos.display.display", "availableAreaChangedCallback",
+                DisplayAniUtils::CallAniFunctionVoid(env, "@ohos:display.display", "availableAreaChangedCallback",
                     nullptr, oneAniCallback, rectObj);
             };
             if (!eventHandler_) {
@@ -663,7 +663,7 @@ void DisplayAniListener::OnBrightnessInfoChanged(DisplayId id, const ScreenBrigh
             }
             ani_object obj = DisplayAniUtils::CreateBrightnessInfoObject(env);
             DisplayAniUtils::CvtBrightnessInfo(env, obj, screenBrightness);
-            DisplayAniUtils::CallAniFunctionVoid(env, "@ohos.display.display", "brightnessInfoChangeCallback",
+            DisplayAniUtils::CallAniFunctionVoid(env, "@ohos:display.display", "brightnessInfoChangeCallback",
                 nullptr, oneAniCallback, id, obj);
         };
         if (!eventHandler_) {

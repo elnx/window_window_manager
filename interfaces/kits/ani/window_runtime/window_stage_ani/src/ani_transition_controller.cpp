@@ -110,7 +110,7 @@ ani_object AniTransitionContext::CreateAniObj(ani_env* env, ani_ref aniWindowObj
 
     ani_status ret = ANI_OK;
     ani_class cls {};
-    if ((ret = env->FindClass("@ohos.window.window.TransitionContextInternal", &cls)) != ANI_OK) {
+    if ((ret = env->FindClass("@ohos:window.window.TransitionContextInternal", &cls)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_ANIMATION, "[ANI] Find class TransitionContextInternal failed %{public}u", ret);
         return nullptr;
     }
@@ -148,7 +148,7 @@ ani_status AniTransitionContext::AniTransitionContextInit(ani_env* env)
 {
     ani_status ret = ANI_OK;
     ani_namespace ns {};
-    if ((ret = env->FindNamespace("@ohos.window.window", &ns)) != ANI_OK) {
+    if ((ret = env->FindNamespace("@ohos:window.window", &ns)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_ANIMATION, "[ANI] Find ns failed. ret: %{public}u", ret);
         return ret;
     }
@@ -162,7 +162,7 @@ ani_status AniTransitionContext::AniTransitionContextInit(ani_env* env)
     }
 
     ani_class cls {};
-    if ((ret = env->FindClass("@ohos.window.window.TransitionContextInternal", &cls)) != ANI_OK) {
+    if ((ret = env->FindClass("@ohos:window.window.TransitionContextInternal", &cls)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_ANIMATION, "[ANI] Find class TransitionContextInternal failed %{public}u", ret);
         return ret;
     }
@@ -332,7 +332,7 @@ sptr<AniTransitionController> AniTransitionController::CreateAniTransitionContro
     }
     ani_status ret = ANI_OK;
     ani_class cls {};
-    if ((ret = env->FindClass("@ohos.window.window.TransitionControllerInternal", &cls)) != ANI_OK) {
+    if ((ret = env->FindClass("@ohos:window.window.TransitionControllerInternal", &cls)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_ANIMATION, "[ANI] Find class TransitionControllerInternal failed %{public}u", ret);
         return nullptr;
     }
@@ -368,7 +368,7 @@ ani_status AniTransitionController::AniTransitionControllerInit(ani_env* env)
 {
     ani_status ret = ANI_OK;
     ani_namespace ns {};
-    if ((ret = env->FindNamespace("@ohos.window.window", &ns)) != ANI_OK) {
+    if ((ret = env->FindNamespace("@ohos:window.window", &ns)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_ANIMATION, "[ANI] Find ns failed. ret: %{public}u", ret);
         return ret;
     }
@@ -382,7 +382,7 @@ ani_status AniTransitionController::AniTransitionControllerInit(ani_env* env)
     }
 
     ani_class cls {};
-    if ((ret = env->FindClass("@ohos.window.window.TransitionControllerInternal", &cls)) != ANI_OK) {
+    if ((ret = env->FindClass("@ohos:window.window.TransitionControllerInternal", &cls)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_ANIMATION, "[ANI] Find class TransitionControllerInternal failed %{public}u", ret);
         return ret;
     }

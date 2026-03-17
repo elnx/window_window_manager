@@ -140,7 +140,7 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
     }
     // find namespace from ets file
     ani_namespace nsp;
-    if ((ret = env->FindNamespace("@ohos.window.floatingBall.floatingBall", &nsp)) != ANI_OK) {
+    if ((ret = env->FindNamespace("@ohos:window.floatingBall.floatingBall", &nsp)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "[FB]ANI_Constructor failed to find namespace, %{public}u", ret);
         return ANI_NOT_FOUND;
     }

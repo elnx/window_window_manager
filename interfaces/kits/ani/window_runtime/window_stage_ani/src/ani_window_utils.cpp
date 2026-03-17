@@ -78,7 +78,7 @@ ani_status unbox<ani_double>(ani_env* env, ani_object obj, ani_double* result)
 {
     if (g_doubleCls == nullptr) {
         ani_class doubleCls {};
-        auto status = env->FindClass("std.core.Double", &doubleCls);
+        auto status = env->FindClass("std:core.Double", &doubleCls);
         if (status != ANI_OK) {
             return status;
         }
@@ -99,7 +99,7 @@ ani_status unbox<ani_boolean>(ani_env* env, ani_object obj, ani_boolean* result)
 {
     if (g_booleanCls == nullptr) {
         ani_class booleanCls {};
-        auto status = env->FindClass("std.core.Boolean", &booleanCls);
+        auto status = env->FindClass("std:core.Boolean", &booleanCls);
         if (status != ANI_OK) {
             return status;
         }
@@ -120,7 +120,7 @@ ani_status unbox<ani_int>(ani_env* env, ani_object obj, ani_int* result)
 {
     if (g_intCls == nullptr) {
         ani_class intCls {};
-        auto status = env->FindClass("std.core.Int", &intCls);
+        auto status = env->FindClass("std:core.Int", &intCls);
         if (status != ANI_OK) {
             return status;
         }
@@ -141,7 +141,7 @@ ani_status unbox<ani_long>(ani_env* env, ani_object obj, ani_long* result)
 {
     if (g_longCls == nullptr) {
         ani_class longCls {};
-        auto status = env->FindClass("std.core.Long", &longCls);
+        auto status = env->FindClass("std:core.Long", &longCls);
         if (status != ANI_OK) {
             return status;
         }
@@ -159,7 +159,7 @@ ani_status unbox<ani_long>(ani_env* env, ani_object obj, ani_long* result)
 
 ani_ref CreateDouble(ani_env* env, double value)
 {
-    static constexpr const char* className = "std.core.Double";
+    static constexpr const char* className = "std:core.Double";
     ani_class doubleCls {};
     ani_status ret = env->FindClass(className, &doubleCls);
     if (ret != ANI_OK) {
@@ -658,7 +658,7 @@ ani_object AniWindowUtils::CreateAniSize(ani_env* env, int32_t width, int32_t he
 {
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     ani_class aniClass;
-    ani_status ret = env->FindClass("@ohos.window.window.SizeInternal", &aniClass);
+    ani_status ret = env->FindClass("@ohos:window.window.SizeInternal", &aniClass);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found");
         return AniWindowUtils::CreateAniUndefined(env);
@@ -675,15 +675,15 @@ ani_object AniWindowUtils::CreateAniSize(ani_env* env, int32_t width, int32_t he
         TLOGE(WmsLogTag::DEFAULT, "[ANI] fail to new obj");
         return AniWindowUtils::CreateAniUndefined(env);
     }
-    CallAniMethodVoid(env, aniSize, aniClass, "<set>width", nullptr, ani_int(width));
-    CallAniMethodVoid(env, aniSize, aniClass, "<set>height", nullptr, ani_int(height));
+    CallAniMethodVoid(env, aniSize, aniClass, "%%set-width", nullptr, ani_int(width));
+    CallAniMethodVoid(env, aniSize, aniClass, "%%set-height", nullptr, ani_int(height));
     return aniSize;
 }
 
 ani_object AniWindowUtils::CreateAniStatusBarProperty(ani_env* env, const SystemBarProperty& prop)
 {
     ani_class cls;
-    if (env->FindClass("@ohos.window.window.StatusBarPropertyInternal", &cls) != ANI_OK) {
+    if (env->FindClass("@ohos:window.window.StatusBarPropertyInternal", &cls) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_IMMS, "[ANI] class not found");
         return AniWindowUtils::CreateAniUndefined(env);
     }
@@ -710,7 +710,7 @@ ani_object AniWindowUtils::CreateAniStatusBarProperty(ani_env* env, const System
 ani_object AniWindowUtils::CreateAniWindowDensityInfo(ani_env* env, const WindowDensityInfo& info)
 {
     ani_class cls;
-    if (env->FindClass("@ohos.window.window.WindowDensityInfoInternal", &cls) != ANI_OK) {
+    if (env->FindClass("@ohos:window.window.WindowDensityInfoInternal", &cls) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] class not found");
         return AniWindowUtils::CreateAniUndefined(env);
     }
@@ -737,7 +737,7 @@ ani_object AniWindowUtils::CreateAniWindowSystemBarProperties(ani_env* env,
     const SystemBarProperty& status, const SystemBarProperty& navi)
 {
     ani_class cls;
-    if (env->FindClass("@ohos.window.window.SystemBarPropertiesInternal", &cls) != ANI_OK) {
+    if (env->FindClass("@ohos:window.window.SystemBarPropertiesInternal", &cls) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_IMMS, "[ANI] class not found");
         return AniWindowUtils::CreateAniUndefined(env);
     }
@@ -803,7 +803,7 @@ bool AniWindowUtils::CreateNavBarColorProperties(ani_env* env, const SystemBarPr
 ani_object AniWindowUtils::CreateAniWindowLayoutInfo(ani_env* env, const WindowLayoutInfo& info)
 {
     ani_class cls;
-    if (env->FindClass("@ohos.window.window.WindowLayoutInfoInternal", &cls) != ANI_OK) {
+    if (env->FindClass("@ohos:window.window.WindowLayoutInfoInternal", &cls) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] class not found");
         return AniWindowUtils::CreateAniUndefined(env);
     }
@@ -842,7 +842,7 @@ ani_object AniWindowUtils::CreateAniWindowLayoutInfoArray(ani_env* env,
 ani_object AniWindowUtils::CreateAniWindowInfo(ani_env* env, const WindowVisibilityInfo& info)
 {
     ani_class cls;
-    if (env->FindClass("@ohos.window.window.WindowInfoInternal", &cls) != ANI_OK) {
+    if (env->FindClass("@ohos:window.window.WindowInfoInternal", &cls) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] class not found");
         return AniWindowUtils::CreateAniUndefined(env);
     }
@@ -939,7 +939,7 @@ ani_object AniWindowUtils::CreateAniRect(ani_env* env, const Rect& rect)
 {
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     ani_class aniClass;
-    ani_status ret = env->FindClass("@ohos.window.window.RectInternal", &aniClass);
+    ani_status ret = env->FindClass("@ohos:window.window.RectInternal", &aniClass);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found");
         return AniWindowUtils::CreateAniUndefined(env);
@@ -971,7 +971,7 @@ ani_object AniWindowUtils::CreateAniWindowLimits(ani_env* env, const WindowLimit
 {
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     ani_class aniClass;
-    ani_status ret = env->FindClass("@ohos.window.window.WindowLimitsInternal", &aniClass);
+    ani_status ret = env->FindClass("@ohos:window.window.WindowLimitsInternal", &aniClass);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found");
         return AniWindowUtils::CreateAniUndefined(env);
@@ -991,7 +991,7 @@ ani_object AniWindowUtils::CreateAniWindowLimits(ani_env* env, const WindowLimit
         return AniWindowUtils::CreateAniUndefined(env);
     }
     ani_enum pixelUnit;
-    ret = env->FindEnum("@ohos.window.window.PixelUnit", &pixelUnit);
+    ret = env->FindEnum("@ohos:window.window.PixelUnit", &pixelUnit);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] fail to FindEnum");
         return AniWindowUtils::CreateAniUndefined(env);
@@ -1006,15 +1006,15 @@ ani_object AniWindowUtils::CreateAniWindowLimits(ani_env* env, const WindowLimit
         return AniWindowUtils::CreateAniUndefined(env);
     }
 
-    CallAniMethodVoid(env, aniLimits, aniClass, "<set>maxWidth", nullptr,
+    CallAniMethodVoid(env, aniLimits, aniClass, "%%set-maxWidth", nullptr,
         CreateBaseTypeObject<int>(env, windowLimits.maxWidth_));
-    CallAniMethodVoid(env, aniLimits, aniClass, "<set>maxHeight", nullptr,
+    CallAniMethodVoid(env, aniLimits, aniClass, "%%set-maxHeight", nullptr,
         CreateBaseTypeObject<int>(env, windowLimits.maxHeight_));
-    CallAniMethodVoid(env, aniLimits, aniClass, "<set>minWidth", nullptr,
+    CallAniMethodVoid(env, aniLimits, aniClass, "%%set-minWidth", nullptr,
         CreateBaseTypeObject<int>(env, windowLimits.minWidth_));
-    CallAniMethodVoid(env, aniLimits, aniClass, "<set>minHeight", nullptr,
+    CallAniMethodVoid(env, aniLimits, aniClass, "%%set-minHeight", nullptr,
         CreateBaseTypeObject<int>(env, windowLimits.minHeight_));
-    CallAniMethodVoid(env, aniLimits, aniClass, "<set>pixelUnit", nullptr, pixelUnitItem);
+    CallAniMethodVoid(env, aniLimits, aniClass, "%%set-pixelUnit", nullptr, pixelUnitItem);
     return aniLimits;
 }
 
@@ -1023,7 +1023,7 @@ ani_object AniWindowUtils::CreateAniAvoidArea(ani_env* env, const AvoidArea& avo
 {
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     ani_class aniClass;
-    ani_status ret = env->FindClass("@ohos.window.window.AvoidAreaInternal", &aniClass);
+    ani_status ret = env->FindClass("@ohos:window.window.AvoidAreaInternal", &aniClass);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found");
         return AniWindowUtils::CreateAniUndefined(env);
@@ -1041,13 +1041,13 @@ ani_object AniWindowUtils::CreateAniAvoidArea(ani_env* env, const AvoidArea& avo
         return AniWindowUtils::CreateAniUndefined(env);
     }
     if (useActualVisibility) {
-        CallAniMethodVoid(env, aniAvoidArea, aniClass, "<set>visible", nullptr,
+        CallAniMethodVoid(env, aniAvoidArea, aniClass, "%%set-visible", nullptr,
             ani_boolean(!avoidArea.isEmptyAvoidArea()));
     } else {
-        CallAniMethodVoid(env, aniAvoidArea, aniClass, "<set>visible", nullptr,
+        CallAniMethodVoid(env, aniAvoidArea, aniClass, "%%set-visible", nullptr,
             ani_boolean(type != AvoidAreaType::TYPE_CUTOUT));
     }
-    CallAniMethodVoid(env, aniAvoidArea, aniClass, "<set>leftRect", nullptr,
+    CallAniMethodVoid(env, aniAvoidArea, aniClass, "%%set-leftRect", nullptr,
         CreateAniRect(env, avoidArea.leftRect_));
     CallAniMethodVoid(env, aniAvoidArea, aniClass, Builder::BuildSetterName("topRect").c_str(), nullptr,
         CreateAniRect(env, avoidArea.topRect_));
@@ -1062,7 +1062,7 @@ ani_object AniWindowUtils::CreateAniTitleButtonRect(ani_env* env, const TitleBut
 {
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     ani_class aniClass;
-    ani_status ret = env->FindClass("@ohos.window.window.TitleButtonRectInternal", &aniClass);
+    ani_status ret = env->FindClass("@ohos:window.window.TitleButtonRectInternal", &aniClass);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found");
         return AniWindowUtils::CreateAniUndefined(env);
@@ -1079,10 +1079,10 @@ ani_object AniWindowUtils::CreateAniTitleButtonRect(ani_env* env, const TitleBut
         TLOGE(WmsLogTag::DEFAULT, "[ANI] fail to new obj");
         return AniWindowUtils::CreateAniUndefined(env);
     }
-    CallAniMethodVoid(env, aniRect, aniClass, "<set>right", nullptr, ani_int(rect.posX_));
-    CallAniMethodVoid(env, aniRect, aniClass, "<set>top", nullptr, ani_int(rect.posY_));
-    CallAniMethodVoid(env, aniRect, aniClass, "<set>width", nullptr, ani_int(rect.width_));
-    CallAniMethodVoid(env, aniRect, aniClass, "<set>height", nullptr, ani_int(rect.height_));
+    CallAniMethodVoid(env, aniRect, aniClass, "%%set-right", nullptr, ani_int(rect.posX_));
+    CallAniMethodVoid(env, aniRect, aniClass, "%%set-top", nullptr, ani_int(rect.posY_));
+    CallAniMethodVoid(env, aniRect, aniClass, "%%set-width", nullptr, ani_int(rect.width_));
+    CallAniMethodVoid(env, aniRect, aniClass, "%%set-height", nullptr, ani_int(rect.height_));
     return aniRect;
 }
 
@@ -1090,7 +1090,7 @@ ani_object AniWindowUtils::CreateAniDecorButtonStyle(ani_env* env, const DecorBu
 {
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     ani_class aniClass;
-    ani_status ret = env->FindClass("@ohos.window.window.DecorButtonStyleInternal", &aniClass);
+    ani_status ret = env->FindClass("@ohos:window.window.DecorButtonStyleInternal", &aniClass);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found");
         return AniWindowUtils::CreateAniUndefined(env);
@@ -1108,7 +1108,7 @@ ani_object AniWindowUtils::CreateAniDecorButtonStyle(ani_env* env, const DecorBu
         return AniWindowUtils::CreateAniUndefined(env);
     }
     ani_enum aniColorModeType;
-    ret = env->FindEnum("@ohos.app.ability.ConfigurationConstant.ConfigurationConstant.ColorMode", &aniColorModeType);
+    ret = env->FindEnum("@ohos:app.ability.ConfigurationConstant.ConfigurationConstant.ColorMode", &aniColorModeType);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] failed to FindEnum");
         return AniWindowUtils::CreateAniUndefined(env);
@@ -1125,12 +1125,12 @@ ani_object AniWindowUtils::CreateAniDecorButtonStyle(ani_env* env, const DecorBu
         TLOGE(WmsLogTag::DEFAULT, "[ANI] Enum_GetEnumItemByName failed");
         return AniWindowUtils::CreateAniUndefined(env);
     }
-    CallAniMethodVoid(env, aniStyle, aniClass, "<set>colorMode", nullptr, aniColorMode);
-    SetOptionalFieldInt(env, aniStyle, aniClass, "<set>buttonBackgroundSize", ani_int(style.buttonBackgroundSize));
-    SetOptionalFieldInt(env, aniStyle, aniClass, "<set>spacingBetweenButtons", ani_int(style.spacingBetweenButtons));
-    SetOptionalFieldInt(env, aniStyle, aniClass, "<set>closeButtonRightMargin", ani_int(style.closeButtonRightMargin));
-    SetOptionalFieldInt(env, aniStyle, aniClass, "<set>buttonIconSize", ani_int(style.buttonIconSize));
-    SetOptionalFieldInt(env, aniStyle, aniClass, "<set>buttonBackgroundCornerRadius",
+    CallAniMethodVoid(env, aniStyle, aniClass, "%%set-colorMode", nullptr, aniColorMode);
+    SetOptionalFieldInt(env, aniStyle, aniClass, "%%set-buttonBackgroundSize", ani_int(style.buttonBackgroundSize));
+    SetOptionalFieldInt(env, aniStyle, aniClass, "%%set-spacingBetweenButtons", ani_int(style.spacingBetweenButtons));
+    SetOptionalFieldInt(env, aniStyle, aniClass, "%%set-closeButtonRightMargin", ani_int(style.closeButtonRightMargin));
+    SetOptionalFieldInt(env, aniStyle, aniClass, "%%set-buttonIconSize", ani_int(style.buttonIconSize));
+    SetOptionalFieldInt(env, aniStyle, aniClass, "%%set-buttonBackgroundCornerRadius",
         ani_int(style.buttonBackgroundCornerRadius));
     return aniStyle;
 }
@@ -1139,7 +1139,7 @@ ani_status AniWindowUtils::SetOptionalFieldInt(ani_env* env, ani_object obj,
     ani_class cls, const char* method, ani_int aniInt)
 {
     ani_class aniIntClass {};
-    ani_status ret = env->FindClass("std.core.Int", &aniIntClass);
+    ani_status ret = env->FindClass("std:core.Int", &aniIntClass);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::WMS_DECOR, "[ANI] class not found");
         return ret;
@@ -1207,7 +1207,7 @@ ani_object AniWindowUtils::CreateAniSystemBarTintState(ani_env* env, DisplayId d
 {
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     ani_class aniClass;
-    if (env->FindClass("@ohos.window.window.SystemBarTintStateInternal", &aniClass) != ANI_OK) {
+    if (env->FindClass("@ohos:window.window.SystemBarTintStateInternal", &aniClass) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found");
         return AniWindowUtils::CreateAniUndefined(env);
     }
@@ -1225,7 +1225,7 @@ ani_object AniWindowUtils::CreateAniSystemBarTintState(ani_env* env, DisplayId d
         static_cast<ani_long>(displayId));
     ani_array regionTintArray = nullptr;
     ani_class regionTintCls;
-    if (env->FindClass("@ohos.window.window.SystemBarRegionTintInternal", &regionTintCls) != ANI_OK) {
+    if (env->FindClass("@ohos:window.window.SystemBarRegionTintInternal", &regionTintCls) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found");
         return AniWindowUtils::CreateAniUndefined(env);
     }
@@ -1246,7 +1246,7 @@ ani_object AniWindowUtils::CreateAniSystemBarTintState(ani_env* env, DisplayId d
 ani_object AniWindowUtils::CreateAniSystemBarRegionTint(ani_env* env, const SystemBarRegionTint& tint)
 {
     ani_class regionTintCls;
-    if (env->FindClass("@ohos.window.window.SystemBarRegionTintInternal", &regionTintCls) != ANI_OK) {
+    if (env->FindClass("@ohos:window.window.SystemBarRegionTintInternal", &regionTintCls) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found");
         return AniWindowUtils::CreateAniUndefined(env);
     }
@@ -1292,7 +1292,7 @@ ani_object AniWindowUtils::CreateAniFrameMetrics(ani_env* env, const FrameMetric
 {
     TLOGI(WmsLogTag::WMS_ATTRIBUTE, "[ANI]");
     ani_class aniClass;
-    ani_status ret = env->FindClass("@ohos.window.window.FrameMetricsInternal", &aniClass);
+    ani_status ret = env->FindClass("@ohos:window.window.FrameMetricsInternal", &aniClass);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] class not found");
         return AniWindowUtils::CreateAniUndefined(env);
@@ -1309,25 +1309,25 @@ ani_object AniWindowUtils::CreateAniFrameMetrics(ani_env* env, const FrameMetric
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] failed to new obj");
         return AniWindowUtils::CreateAniUndefined(env);
     }
-    ret = CallAniMethodVoid(env, frameMetrics, aniClass, "<set>firstDrawFrame", nullptr,
+    ret = CallAniMethodVoid(env, frameMetrics, aniClass, "%%set-firstDrawFrame", nullptr,
         static_cast<ani_boolean>(metrics.firstDrawFrame_));
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] failed to set firstDrawFrame");
         return AniWindowUtils::CreateAniUndefined(env);
     }
-    ret = CallAniMethodVoid(env, frameMetrics, aniClass, "<set>inputHandlingDuration", nullptr,
+    ret = CallAniMethodVoid(env, frameMetrics, aniClass, "%%set-inputHandlingDuration", nullptr,
         ani_long(metrics.inputHandlingDuration_));
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] failed to set inputHandlingDuration");
         return AniWindowUtils::CreateAniUndefined(env);
     }
-    ret = CallAniMethodVoid(env, frameMetrics, aniClass, "<set>layoutMeasureDuration", nullptr,
+    ret = CallAniMethodVoid(env, frameMetrics, aniClass, "%%set-layoutMeasureDuration", nullptr,
         ani_long(metrics.layoutMeasureDuration_));
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] failed to set layoutMeasureDuration");
         return AniWindowUtils::CreateAniUndefined(env);
     }
-    ret = CallAniMethodVoid(env, frameMetrics, aniClass, "<set>vsyncTimestamp", nullptr,
+    ret = CallAniMethodVoid(env, frameMetrics, aniClass, "%%set-vsyncTimestamp", nullptr,
         ani_long(metrics.vsyncTimestamp_));
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] failed to set vsyncTimestamp");
@@ -1340,7 +1340,7 @@ ani_object AniWindowUtils::CreateAniRotationChangeInfo(ani_env* env, const Rotat
 {
     TLOGI(WmsLogTag::WMS_ROTATION, "[ANI]");
     ani_class aniClass;
-    ani_status ret = env->FindClass("@ohos.window.window.RotationChangeInfoInternal", &aniClass);
+    ani_status ret = env->FindClass("@ohos:window.window.RotationChangeInfoInternal", &aniClass);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::WMS_ROTATION, "[ANI] class not found");
         return AniWindowUtils::CreateAniUndefined(env);
@@ -1358,7 +1358,7 @@ ani_object AniWindowUtils::CreateAniRotationChangeInfo(ani_env* env, const Rotat
         return AniWindowUtils::CreateAniUndefined(env);
     }
     ani_enum rotationChangeType;
-    ret = env->FindEnum("@ohos.window.window.RotationChangeType", &rotationChangeType);
+    ret = env->FindEnum("@ohos:window.window.RotationChangeType", &rotationChangeType);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::WMS_ROTATION, "[ANI] failed to FindEnum");
         return AniWindowUtils::CreateAniUndefined(env);
@@ -1421,7 +1421,7 @@ ani_object AniWindowUtils::CreateAniKeyboardInfo(ani_env* env, const KeyboardPan
 {
     TLOGI(WmsLogTag::WMS_KEYBOARD, "[ANI]");
     ani_class aniClass;
-    ani_status ret = env->FindClass("@ohos.window.window.KeyboardInfoInternal", &aniClass);
+    ani_status ret = env->FindClass("@ohos:window.window.KeyboardInfoInternal", &aniClass);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "[ANI] class not found");
         return AniWindowUtils::CreateAniUndefined(env);
@@ -1438,13 +1438,13 @@ ani_object AniWindowUtils::CreateAniKeyboardInfo(ani_env* env, const KeyboardPan
         TLOGE(WmsLogTag::WMS_KEYBOARD, "[ANI] failed to new obj");
         return AniWindowUtils::CreateAniUndefined(env);
     }
-    ret = CallAniMethodVoid(env, keyboardInfo, aniClass, "<set>beginRect", nullptr,
+    ret = CallAniMethodVoid(env, keyboardInfo, aniClass, "%%set-beginRect", nullptr,
         CreateAniRect(env, keyboardPanelInfo.beginRect_));
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "[ANI] failed to set beginRect");
         return AniWindowUtils::CreateAniUndefined(env);
     }
-    ret = CallAniMethodVoid(env, keyboardInfo, aniClass, "<set>endRect", nullptr,
+    ret = CallAniMethodVoid(env, keyboardInfo, aniClass, "%%set-endRect", nullptr,
         CreateAniRect(env, keyboardPanelInfo.endRect_));
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "[ANI] failed to set endRect");
@@ -1457,7 +1457,7 @@ ani_object AniWindowUtils::CreateAniAnimationConfig(ani_env* env, const Keyboard
 {
     TLOGI(WmsLogTag::WMS_KEYBOARD, "[ANI]");
     ani_class aniClass;
-    ani_status ret = env->FindClass("@ohos.window.window.WindowAnimationConfigInternal", &aniClass);
+    ani_status ret = env->FindClass("@ohos:window.window.WindowAnimationConfigInternal", &aniClass);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "[ANI] class not found");
         return AniWindowUtils::CreateAniUndefined(env);
@@ -1476,7 +1476,7 @@ ani_object AniWindowUtils::CreateAniAnimationConfig(ani_env* env, const Keyboard
     }
     if (curve.curveType_ == INTERPOLATINGSPRING) {
         ani_enum aniAnimationCurveType;
-        ret = env->FindEnum("@ohos.window.window.WindowAnimationCurve", &aniAnimationCurveType);
+        ret = env->FindEnum("@ohos:window.window.WindowAnimationCurve", &aniAnimationCurveType);
         if (ret != ANI_OK) {
             TLOGE(WmsLogTag::WMS_KEYBOARD, "[ANI] Find enum animationType failed");
             return AniWindowUtils::CreateAniUndefined(env);
@@ -1489,14 +1489,14 @@ ani_object AniWindowUtils::CreateAniAnimationConfig(ani_env* env, const Keyboard
                 itemName.c_str(), ret);
             return AniWindowUtils::CreateAniUndefined(env);
         }
-        ret = CallAniMethodVoid(env, aniConfig, aniClass, "<set>curve", nullptr, animationCurveTypeItem);
+        ret = CallAniMethodVoid(env, aniConfig, aniClass, "%%set-curve", nullptr, animationCurveTypeItem);
         if (ret != ANI_OK) {
             TLOGE(WmsLogTag::WMS_KEYBOARD, "[ANI] failed to set curve");
             return AniWindowUtils::CreateAniUndefined(env);
         }
     }
 
-    ret = CallAniMethodVoid(env, aniConfig, aniClass, "<set>duration", nullptr,
+    ret = CallAniMethodVoid(env, aniConfig, aniClass, "%%set-duration", nullptr,
         CreateBaseTypeObject<long>(env, curve.duration_));
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "[ANI] failed to set duration");
@@ -1517,7 +1517,7 @@ ani_object AniWindowUtils::CreateAniAnimationConfig(ani_env* env, const Keyboard
                 return AniWindowUtils::CreateAniUndefined(env);
             }
         }
-        ret = CallAniMethodVoid(env, aniConfig, aniClass, "<set>param", nullptr, params);
+        ret = CallAniMethodVoid(env, aniConfig, aniClass, "%%set-param", nullptr, params);
         if (ret != ANI_OK) {
             TLOGE(WmsLogTag::WMS_KEYBOARD, "[ANI] failed to set param");
             return AniWindowUtils::CreateAniUndefined(env);
@@ -1531,7 +1531,7 @@ ani_object AniWindowUtils::CreateAniAnimationInfo(ani_env* env, const KeyboardAn
 {
     TLOGI(WmsLogTag::WMS_KEYBOARD, "[ANI]");
     ani_class aniClass;
-    ani_status ret = env->FindClass("@ohos.window.window.KeyboardInfoInternal", &aniClass);
+    ani_status ret = env->FindClass("@ohos:window.window.KeyboardInfoInternal", &aniClass);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "[ANI] class not found");
         return AniWindowUtils::CreateAniUndefined(env);
@@ -1549,28 +1549,28 @@ ani_object AniWindowUtils::CreateAniAnimationInfo(ani_env* env, const KeyboardAn
         return AniWindowUtils::CreateAniUndefined(env);
     }
 
-    ret = CallAniMethodVoid(env, keyboardInfo, aniClass, "<set>beginRect", nullptr,
+    ret = CallAniMethodVoid(env, keyboardInfo, aniClass, "%%set-beginRect", nullptr,
         CreateAniRect(env, keyboardAnimationInfo.beginRect));
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "[ANI] failed to set beginRect");
         return AniWindowUtils::CreateAniUndefined(env);
     }
 
-    ret = CallAniMethodVoid(env, keyboardInfo, aniClass, "<set>endRect", nullptr,
+    ret = CallAniMethodVoid(env, keyboardInfo, aniClass, "%%set-endRect", nullptr,
         CreateAniRect(env, keyboardAnimationInfo.endRect));
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "[ANI] failed to set endRect");
         return AniWindowUtils::CreateAniUndefined(env);
     }
 
-    ret = CallAniMethodVoid(env, keyboardInfo, aniClass, "<set>animated", nullptr,
+    ret = CallAniMethodVoid(env, keyboardInfo, aniClass, "%%set-animated", nullptr,
         CreateOptionalBool(env, static_cast<ani_boolean>(keyboardAnimationInfo.withAnimation)));
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "[ANI] failed to set animated");
         return AniWindowUtils::CreateAniUndefined(env);
     }
 
-    ret = CallAniMethodVoid(env, keyboardInfo, aniClass, "<set>config", nullptr,
+    ret = CallAniMethodVoid(env, keyboardInfo, aniClass, "%%set-config", nullptr,
         CreateAniAnimationConfig(env, curve));
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "[ANI] failed to set config");
@@ -1675,7 +1675,7 @@ ani_status AniWindowUtils::GetAniString(ani_env* env, const std::string& str, an
 
 ani_object AniWindowUtils::CreateAniRectObject(ani_env* env, const Rect& rect)
 {
-    return InitAniObjectByCreator(env, "@ohos.window.window.RectInternal", "iiii:",
+    return InitAniObjectByCreator(env, "@ohos:window.window.RectInternal", "iiii:",
         ani_int(rect.posX_), ani_int(rect.posY_),
         ani_int(rect.width_), ani_int(rect.height_));
 }
@@ -1693,9 +1693,9 @@ ani_object AniWindowUtils::CreateWindowsProperties(ani_env* env, const WindowPro
     }
     ani_string aniWindowName;
     GetAniString(env, windowPropertyInfo.name, &aniWindowName);
-    ani_object aniWindowsProperties = InitAniObjectByCreator(env, "@ohos.window.window.WindowPropertiesInternal",
-        "C{@ohos.window.window.Rect}C{@ohos.window.window.Rect}zzzzddzzzziilC{std.core.String}"
-        "C{@ohos.window.window.Rect}:",
+    ani_object aniWindowsProperties = InitAniObjectByCreator(env, "@ohos:window.window.WindowPropertiesInternal",
+        "C{@ohos:window.window.Rect}C{@ohos:window.window.Rect}zzzzddzzzziilC{std:core.String}"
+        "C{@ohos:window.window.Rect}:",
         aniRect, aniDrawableRect, ani_boolean(windowPropertyInfo.isFullScreen),
         ani_boolean(windowPropertyInfo.isLayoutFullScreen), ani_boolean(windowPropertyInfo.isFocusable),
         ani_boolean(windowPropertyInfo.isTouchable), ani_float(windowPropertyInfo.brightness), ani_float(0),
@@ -1787,7 +1787,7 @@ ani_object AniWindowUtils::CreateAniPixelMapArray(ani_env* env,
     const std::vector<std::shared_ptr<Media::PixelMap>>& pixelMaps)
 {
     ani_class cls;
-    if (env->FindClass("@ohos.multimedia.image.image.PixelMap", &cls) != ANI_OK) {
+    if (env->FindClass("@ohos:multimedia.image.image.PixelMap", &cls) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_LIFE, "[ANI] class not found");
         return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY);
     }
@@ -1824,7 +1824,7 @@ ani_object AniWindowUtils::CreateAniMainWindowInfoArray(ani_env* env,
     const std::vector<sptr<MainWindowInfo>>& infos)
 {
     ani_class aniClass;
-    if (env->FindClass("@ohos.window.window.MainWindowInfoInternal", &aniClass) != ANI_OK) {
+    if (env->FindClass("@ohos:window.window.MainWindowInfoInternal", &aniClass) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_LIFE, "[ANI] class not found");
         return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY);
     }
@@ -1849,7 +1849,7 @@ ani_object AniWindowUtils::CreateAniMainWindowInfoArray(ani_env* env,
 ani_object AniWindowUtils::CreateAniMainWindowInfo(ani_env* env, const MainWindowInfo& info)
 {
     ani_class aniClass;
-    if (env->FindClass("@ohos.window.window.MainWindowInfoInternal", &aniClass) != ANI_OK) {
+    if (env->FindClass("@ohos:window.window.MainWindowInfoInternal", &aniClass) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_LIFE, "[ANI] class not found");
         return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY);
     }
@@ -1868,10 +1868,10 @@ ani_object AniWindowUtils::CreateAniMainWindowInfo(ani_env* env, const MainWindo
         TLOGE(WmsLogTag::WMS_LIFE, "[ANI] create string failed");
         return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY);
     }
-    CallAniMethodVoid(env, mainWindowInfo, aniClass, "<set>displayId", nullptr, ani_long(info.displayId_));
-    CallAniMethodVoid(env, mainWindowInfo, aniClass, "<set>showing", nullptr, ani_boolean(info.showing_));
-    CallAniMethodVoid(env, mainWindowInfo, aniClass, "<set>windowId", nullptr, ani_int(info.persistentId_));
-    CallAniMethodVoid(env, mainWindowInfo, aniClass, "<set>label", nullptr, label);
+    CallAniMethodVoid(env, mainWindowInfo, aniClass, "%%set-displayId", nullptr, ani_long(info.displayId_));
+    CallAniMethodVoid(env, mainWindowInfo, aniClass, "%%set-showing", nullptr, ani_boolean(info.showing_));
+    CallAniMethodVoid(env, mainWindowInfo, aniClass, "%%set-windowId", nullptr, ani_int(info.persistentId_));
+    CallAniMethodVoid(env, mainWindowInfo, aniClass, "%%set-label", nullptr, label);
     return mainWindowInfo;
 }
 
@@ -1957,7 +1957,7 @@ bool AniWindowUtils::ParseKeyFramePolicy(ani_env* env, ani_object aniKeyFramePol
 ani_object AniWindowUtils::CreateKeyFramePolicy(ani_env* env, const KeyFramePolicy& keyFramePolicy)
 {
     ani_class aniClass;
-    if (env->FindClass("@ohos.window.window.KeyFramePolicyInternal", &aniClass) != ANI_OK) {
+    if (env->FindClass("@ohos:window.window.KeyFramePolicyInternal", &aniClass) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_LAYOUT_PC, "[ANI] class not found");
         return AniWindowUtils::CreateAniUndefined(env);
     }
@@ -1971,15 +1971,15 @@ ani_object AniWindowUtils::CreateKeyFramePolicy(ani_env* env, const KeyFramePoli
         TLOGE(WmsLogTag::WMS_LAYOUT_PC, "[ANI] fail to new obj");
         return AniWindowUtils::CreateAniUndefined(env);
     }
-    CallAniMethodVoid(env, aniKeyFramePolicy, aniClass, "<set>enable", nullptr,
+    CallAniMethodVoid(env, aniKeyFramePolicy, aniClass, "%%set-enable", nullptr,
         ani_boolean(keyFramePolicy.enabled()));
-    CallAniMethodVoid(env, aniKeyFramePolicy, aniClass, "<set>interval", nullptr,
+    CallAniMethodVoid(env, aniKeyFramePolicy, aniClass, "%%set-interval", nullptr,
         CreateBaseTypeObject<long>(env, keyFramePolicy.interval_));
-    CallAniMethodVoid(env, aniKeyFramePolicy, aniClass, "<set>distance", nullptr,
+    CallAniMethodVoid(env, aniKeyFramePolicy, aniClass, "%%set-distance", nullptr,
         CreateBaseTypeObject<int>(env, keyFramePolicy.distance_));
-    CallAniMethodVoid(env, aniKeyFramePolicy, aniClass, "<set>animationDuration", nullptr,
+    CallAniMethodVoid(env, aniKeyFramePolicy, aniClass, "%%set-animationDuration", nullptr,
         CreateBaseTypeObject<long>(env, keyFramePolicy.animationDuration_));
-    CallAniMethodVoid(env, aniKeyFramePolicy, aniClass, "<set>animationDelay", nullptr,
+    CallAniMethodVoid(env, aniKeyFramePolicy, aniClass, "%%set-animationDelay", nullptr,
         CreateBaseTypeObject<long>(env, keyFramePolicy.animationDelay_));
     return aniKeyFramePolicy;
 }
@@ -2277,7 +2277,7 @@ void* AniWindowUtils::GetAbilityContext(ani_env *env, ani_object aniObj)
     ani_class cls = nullptr;
     ani_field contextField = nullptr;
     ani_status status = ANI_ERROR;
-    if ((status = env->FindClass("application.UIAbilityContext.UIAbilityContext", &cls)) != ANI_OK) {
+    if ((status = env->FindClass("application:UIAbilityContext.UIAbilityContext", &cls)) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT,  "[ANI] find class fail, status : %{public}d", status);
         return nullptr;
     }
@@ -2348,7 +2348,7 @@ ani_object AniWindowUtils::CreateAniPosition(ani_env* env, const Position& posit
 {
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     ani_class aniClass;
-    ani_status ret = env->FindClass("@ohos.window.window.PositionInternal", &aniClass);
+    ani_status ret = env->FindClass("@ohos:window.window.PositionInternal", &aniClass);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found");
         return AniWindowUtils::CreateAniUndefined(env);
@@ -2368,8 +2368,8 @@ ani_object AniWindowUtils::CreateAniPosition(ani_env* env, const Position& posit
         return AniWindowUtils::CreateAniUndefined(env);
     }
 
-    CallAniMethodVoid(env, aniPosition, aniClass, "<set>x", nullptr, ani_int(position.x));
-    CallAniMethodVoid(env, aniPosition, aniClass, "<set>y", nullptr, ani_int(position.y));
+    CallAniMethodVoid(env, aniPosition, aniClass, "%%set-x", nullptr, ani_int(position.x));
+    CallAniMethodVoid(env, aniPosition, aniClass, "%%set-y", nullptr, ani_int(position.y));
     return aniPosition;
 }
 
@@ -2564,7 +2564,7 @@ std::vector<ani_ref> AniWindowUtils::ExtractArrayElements(ani_env* env, ani_obje
     RETURN_IF_NULL(env, result);
     RETURN_IF_NULL(arrayObj, result);
 
-    if (!IsInstanceOf(env, arrayObj, "std.core.Array")) {
+    if (!IsInstanceOf(env, arrayObj, "std:core.Array")) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] The arrayObj is not instance of std.core.Array");
         return result;
     }
@@ -2593,7 +2593,7 @@ std::vector<ani_ref> AniWindowUtils::ExtractArrayElements(ani_env* env, ani_obje
 ani_object AniWindowUtils::CreateOptionalBool(ani_env *env, ani_boolean value)
 {
     ani_class intClass;
-    ani_status ret = env->FindClass("std.core.Boolean", &intClass);
+    ani_status ret = env->FindClass("std:core.Boolean", &intClass);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found");
         return AniWindowUtils::CreateAniUndefined(env);
@@ -2616,7 +2616,7 @@ ani_object AniWindowUtils::CreateOptionalBool(ani_env *env, ani_boolean value)
 ani_object AniWindowUtils::CreateOptionalInt(ani_env *env, ani_int value)
 {
     ani_class intClass;
-    ani_status ret = env->FindClass("std.core.Int", &intClass);
+    ani_status ret = env->FindClass("std:core.Int", &intClass);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found");
         return AniWindowUtils::CreateAniUndefined(env);

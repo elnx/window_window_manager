@@ -21,7 +21,7 @@
 
 namespace OHOS {
 namespace Rosen {
-static constexpr const char* ETS_NS = "@ohos.PiPWindow.PiPWindow";
+static constexpr const char* ETS_NS = "@ohos:PiPWindow.PiPWindow";
 static const std::map<PiPStateChangeReason, std::string> PIP_STATE_CHANGE_REASON_TO_STRING_MAP = {
     { PiPStateChangeReason::REQUEST_START,           "requestStart"       },
     { PiPStateChangeReason::AUTO_START,              "autoStart"          },

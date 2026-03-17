@@ -70,15 +70,15 @@ extern "C" {
 ANI_EXPORT ani_status ExtensionWindowConfig_ANI_Constructor(ani_vm *vm, uint32_t *result);
 std::array g_methods = {
     ani_native_function {"loadContentSync",
-        "lC{std.core.String}C{arkui.stateManagement.storage.localStorage.LocalStorage}:",
+        "lC{std:core.String}C{arkui:stateManagement.storage.localStorage.LocalStorage}:",
         reinterpret_cast<void *>(AniWindowStage::LoadContent)},
     ani_native_function {"loadContentByNameSync",
-        "lC{std.core.String}C{arkui.stateManagement.storage.localStorage.LocalStorage}:",
+        "lC{std:core.String}C{arkui:stateManagement.storage.localStorage.LocalStorage}:",
         reinterpret_cast<void *>(AniWindowStage::LoadContentByName)},
-    ani_native_function {"getSubWindowSync", "l:C{std.core.Array}",
+    ani_native_function {"getSubWindowSync", "l:C{std:core.Array}",
         reinterpret_cast<void *>(AniWindowStage::GetSubWindow)},
     ani_native_function {"createSubWindowWithOptionsSync",
-        "lC{std.core.String}C{@ohos.window.window.SubWindowOptions}:C{@ohos.window.window.Window}",
+        "lC{std:core.String}C{@ohos:window.window.SubWindowOptions}:C{@ohos:window.window.Window}",
         reinterpret_cast<void *>(AniWindowStage::CreateSubWindowWithOptions)},
     ani_native_function {"releaseUIContentSync", nullptr,
         reinterpret_cast<void *>(AniWindowStage::ReleaseUIContent)},
@@ -92,15 +92,15 @@ std::array g_methods = {
         nullptr, reinterpret_cast<void *>(AniWindowStage::SetShowOnLockScreen)},
     ani_native_function {"setWindowModal", "lz:",
         reinterpret_cast<void *>(AniWindowStage::SetWindowModal)},
-    ani_native_function {"getMainWindowSync", "l:C{@ohos.window.window.Window}",
+    ani_native_function {"getMainWindowSync", "l:C{@ohos:window.window.Window}",
         reinterpret_cast<void *>(WindowGetMainWindow)},
-    ani_native_function {"createSubWindowSync", "lC{std.core.String}:C{@ohos.window.window.Window}",
+    ani_native_function {"createSubWindowSync", "lC{std:core.String}:C{@ohos:window.window.Window}",
         reinterpret_cast<void *>(CreateSubWindow)},
     ani_native_function {"onSync", nullptr,
         reinterpret_cast<void *>(AniWindowStage::RegisterWindowCallback)},
     ani_native_function {"offSync", nullptr,
         reinterpret_cast<void *>(AniWindowStage::UnregisterWindowCallback)},
-    ani_native_function {"setImageForRecentSync", "lX{C{std.core.Long}C{@ohos.multimedia.image.image.PixelMap}}i:",
+    ani_native_function {"setImageForRecentSync", "lX{C{std:core.Long}C{@ohos:multimedia.image.image.PixelMap}}i:",
         reinterpret_cast<void *>(AniWindowStage::SetImageForRecent)},
     ani_native_function {"removeImageForRecentSync", "l:",
         reinterpret_cast<void *>(AniWindowStage::RemoveImageForRecent)},
@@ -110,34 +110,34 @@ std::array g_methods = {
         reinterpret_cast<void *>(AniWindowStage::SetDefaultDensityEnabled)},
     ani_native_function {"removeStartingWindowSync", "l:",
         reinterpret_cast<void *>(AniWindowStage::RemoveStartingWindow)},
-    ani_native_function {"setSupportedWindowModes", "lC{std.core.Array}:",
+    ani_native_function {"setSupportedWindowModes", "lC{std:core.Array}:",
         reinterpret_cast<void *>(AniWindowStage::SetSupportedWindowModes)},
-    ani_native_function {"setSupportedWindowModes", "lC{std.core.Array}z:",
+    ani_native_function {"setSupportedWindowModes", "lC{std:core.Array}z:",
         reinterpret_cast<void *>(AniWindowStage::SetSupportedWindowModesWithGrayOutMaximizeButton)},
 };
 
 std::array s_methods = {
-    ani_native_function {"nativeTransferStatic", "C{std.interop.ESValue}:C{std.core.Object}",
+    ani_native_function {"nativeTransferStatic", "C{std:interop.ESValue}:C{std:core.Object}",
         reinterpret_cast<void *>(AniWindowStage::NativeTransferStatic)},
-    ani_native_function {"nativeTransferDynamic", "l:C{std.interop.ESValue}",
+    ani_native_function {"nativeTransferDynamic", "l:C{std:interop.ESValue}",
         reinterpret_cast<void *>(AniWindowStage::NativeTransferDynamic)},
 };
 std::array g_functions = {
-    ani_native_function {"CreateWindowStage", "l:C{@ohos.window.window.WindowStageInternal}",
+    ani_native_function {"CreateWindowStage", "l:C{@ohos:window.window.WindowStageInternal}",
         reinterpret_cast<void *>(WindowStageCreate)},
     ani_native_function {"getLastWindowSync", nullptr, reinterpret_cast<void *>(AniWindowManager::GetLastWindow)},
     ani_native_function {"shiftAppWindowFocusSync", "lii:",
         reinterpret_cast<void *>(AniWindowManager::ShiftAppWindowFocus)},
-    ani_native_function {"getAllMainWindowInfo", "l:C{std.core.Array}",
+    ani_native_function {"getAllMainWindowInfo", "l:C{std:core.Array}",
         reinterpret_cast<void *>(AniWindowManager::GetAllMainWindowInfo)},
     ani_native_function {"getMainWindowSnapshot",
-        "lC{std.core.Array}C{@ohos.window.window.WindowSnapshotConfiguration}:C{std.core.Array}",
+        "lC{std:core.Array}C{@ohos:window.window.WindowSnapshotConfiguration}:C{std:core.Array}",
         reinterpret_cast<void *>(AniWindowManager::GetMainWindowSnapshot)},
     ani_native_function {"createWindowSync",
-        "lC{@ohos.window.window.Configuration}:C{@ohos.window.window.Window}",
+        "lC{@ohos:window.window.Configuration}:C{@ohos:window.window.Window}",
         reinterpret_cast<void *>(AniWindowManager::CreateWindow)},
     ani_native_function {"findWindowSync",
-        "lC{std.core.String}:C{@ohos.window.window.Window}",
+        "lC{std:core.String}:C{@ohos:window.window.Window}",
         reinterpret_cast<void *>(AniWindowManager::FindWindow)},
     ani_native_function {"minimizeAllSync", "ll:", reinterpret_cast<void *>(AniWindowManager::MinimizeAll)},
     ani_native_function {"minimizeAllWithExclusionSync", "lli:",
@@ -156,7 +156,7 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
     }
 
     ani_class cls = nullptr;
-    if ((ret = env->FindClass("@ohos.window.window.WindowStageInternal", &cls)) != ANI_OK) {
+    if ((ret = env->FindClass("@ohos:window.window.WindowStageInternal", &cls)) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] can't find class %{public}u", ret);
         return ANI_NOT_FOUND;
     }
@@ -178,7 +178,7 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
 
     // just for test
     ani_namespace ns;
-    if ((ret = env->FindNamespace("@ohos.window.window", &ns)) != ANI_OK) {
+    if ((ret = env->FindNamespace("@ohos:window.window", &ns)) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] find ns %{public}u", ret);
         return ANI_NOT_FOUND;
     }

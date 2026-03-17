@@ -89,7 +89,7 @@ AniWindow* AniWindow::GetWindowObjectFromEnv(ani_env* env, ani_object obj)
 {
     ani_class cls = nullptr;
     ani_status ret;
-    if ((ret = env->FindClass("@ohos.window.window.Window", &cls)) != ANI_OK) {
+    if ((ret = env->FindClass("@ohos:window.window.Window", &cls)) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI]null env %{public}u", ret);
         return nullptr;
     }
@@ -2166,7 +2166,7 @@ __attribute__((no_sanitize("cfi")))
  
     ani_status ret;
     ani_class cls = nullptr;
-    if ((ret = env->FindClass("@ohos.window.window.WindowInternal", &cls)) != ANI_OK) {
+    if ((ret = env->FindClass("@ohos:window.window.WindowInternal", &cls)) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] null env %{public}u", ret);
         return nullptr;
     }
@@ -5061,7 +5061,7 @@ __attribute__((no_sanitize("cfi")))
 
     ani_status ret;
     ani_class cls = nullptr;
-    if ((ret = env->FindClass("@ohos.window.window.WindowInternal", &cls)) != ANI_OK) {
+    if ((ret = env->FindClass("@ohos:window.window.WindowInternal", &cls)) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] null env %{public}u", ret);
         return cls;
     }
@@ -6427,7 +6427,7 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
     }
 
     ani_class cls = nullptr;
-    if ((ret = env->FindClass("@ohos.window.window.WindowInternal", &cls)) != ANI_OK) {
+    if ((ret = env->FindClass("@ohos:window.window.WindowInternal", &cls)) != ANI_OK) {
         TLOGD(WmsLogTag::DEFAULT, "[ANI] null env %{public}u", ret);
         return ANI_NOT_FOUND;
     }
@@ -6436,11 +6436,11 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void *>(WindowResize)},
         ani_native_function {"moveWindowTo", "lii:",
             reinterpret_cast<void *>(WindowMoveWindowTo)},
-        ani_native_function {"getGlobalRect", "l:C{@ohos.window.window.Rect}",
+        ani_native_function {"getGlobalRect", "l:C{@ohos:window.window.Rect}",
             reinterpret_cast<void *>(WindowGetGlobalRect)},
         ani_native_function {"getWindowDecorHeight", "l:i",
             reinterpret_cast<void *>(WindowGetWindowDecorHeight)},
-        ani_native_function {"setWindowBackgroundColor", "lC{std.core.String}:i",
+        ani_native_function {"setWindowBackgroundColor", "lC{std:core.String}:i",
             reinterpret_cast<void *>(WindowSetWindowBackgroundColor)},
         ani_native_function {"setImmersiveModeEnabledState", "lz:i",
             reinterpret_cast<void *>(WindowSetImmersiveModeEnabledState)},
@@ -6448,28 +6448,28 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void *>(WindowSetWindowDecorVisible)},
         ani_native_function {"setWindowDecorHeight", "li:i",
             reinterpret_cast<void *>(WindowSetWindowDecorHeight)},
-        ani_native_function {"getWindowProperties", "l:C{@ohos.window.window.WindowProperties}",
+        ani_native_function {"getWindowProperties", "l:C{@ohos:window.window.WindowProperties}",
             reinterpret_cast<void *>(WindowGetWindowProperties)},
-        ani_native_function {"getProperties", "l:C{@ohos.window.window.WindowProperties}",
+        ani_native_function {"getProperties", "l:C{@ohos:window.window.WindowProperties}",
             reinterpret_cast<void *>(WindowGetWindowProperties)},
         ani_native_function {"isWindowSupportWideGamut", "l:z",
             reinterpret_cast<void *>(WindowIsWindowSupportWideGamut)},
         ani_native_function {"setWindowLayoutFullScreen", "lz:i",
             reinterpret_cast<void *>(WindowSetWindowLayoutFullScreen)},
-        ani_native_function {"setWindowSystemBarProperties", "lC{@ohos.window.window.SystemBarProperties}:i",
+        ani_native_function {"setWindowSystemBarProperties", "lC{@ohos:window.window.SystemBarProperties}:i",
             reinterpret_cast<void *>(WindowSetSystemBarProperties)},
         ani_native_function {"setRaiseByClickEnabled", "lz:i",
             reinterpret_cast<void *>(WindowSetRaiseByClickEnabled)},
         ani_native_function {"setExclusivelyHighlighted", "lz:i",
             reinterpret_cast<void *>(WindowSetExclusivelyHighlighted)},
-        ani_native_function {"setSpecificSystemBarEnabled", "lC{std.core.String}zC{std.core.Boolean}:i",
+        ani_native_function {"setSpecificSystemBarEnabled", "lC{std:core.String}zC{std:core.Boolean}:i",
             reinterpret_cast<void *>(WindowSetSpecificSystemBarEnabled)},
         ani_native_function {"setDragKeyFramePolicy",
-            "lC{@ohos.window.window.KeyFramePolicy}:C{@ohos.window.window.KeyFramePolicy}",
+            "lC{@ohos:window.window.KeyFramePolicy}:C{@ohos:window.window.KeyFramePolicy}",
             reinterpret_cast<void *>(WindowSetDragKeyFramePolicy)},
-        ani_native_function {"snapshot", "l:C{@ohos.multimedia.image.image.PixelMap}",
+        ani_native_function {"snapshot", "l:C{@ohos:multimedia.image.image.PixelMap}",
             reinterpret_cast<void *>(Snapshot)},
-        ani_native_function {"snapshotSync", "l:C{@ohos.multimedia.image.image.PixelMap}",
+        ani_native_function {"snapshotSync", "l:C{@ohos:multimedia.image.image.PixelMap}",
             reinterpret_cast<void *>(SnapshotSync)},
         ani_native_function {"hideNonSystemFloatingWindows", "lz:",
             reinterpret_cast<void *>(HideNonSystemFloatingWindows)},
@@ -6485,32 +6485,32 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void *>(AniWindow::SetWindowPrivacyMode)},
         ani_native_function {"recoverSync", "l:",
             reinterpret_cast<void *>(AniWindow::Recover)},
-        ani_native_function {"setUIContentSync", "lC{std.core.String}:",
+        ani_native_function {"setUIContentSync", "lC{std:core.String}:",
             reinterpret_cast<void *>(AniWindow::SetUIContent)},
         ani_native_function {"loadContentSync",
-            "lC{std.core.String}C{arkui.stateManagement.storage.localStorage.LocalStorage}:",
+            "lC{std:core.String}C{arkui:stateManagement.storage.localStorage.LocalStorage}:",
             reinterpret_cast<void *>(AniWindow::LoadContent)},
         ani_native_function {"loadContentByNameSync",
-            "lC{std.core.String}C{arkui.stateManagement.storage.localStorage.LocalStorage}:",
+            "lC{std:core.String}C{arkui:stateManagement.storage.localStorage.LocalStorage}:",
             reinterpret_cast<void *>(AniWindow::LoadContentByName)},
         ani_native_function {"setWindowKeepScreenOnSync", "lz:",
             reinterpret_cast<void *>(AniWindow::SetWindowKeepScreenOn)},
-        ani_native_function {"setWindowSystemBarEnableSync", "lC{std.core.Array}:",
+        ani_native_function {"setWindowSystemBarEnableSync", "lC{std:core.Array}:",
             reinterpret_cast<void *>(AniWindow::SetWindowSystemBarEnable)},
         ani_native_function {"setWindowTouchableSync", "lz:",
             reinterpret_cast<void *>(AniWindow::SetWindowTouchable)},
         ani_native_function {"setDialogBackGestureEnabledSync", "lz:",
             reinterpret_cast<void *>(AniWindow::SetDialogBackGestureEnabled)},
-        ani_native_function {"setWindowMaskSync", "lC{std.core.Array}:",
+        ani_native_function {"setWindowMaskSync", "lC{std:core.Array}:",
             reinterpret_cast<void *>(AniWindow::SetWindowMask)},
         ani_native_function {"clearWindowMaskSync", "l:", reinterpret_cast<void *>(AniWindow::ClearWindowMask)},
-        ani_native_function {"setTouchableAreas", "lC{std.core.Array}:",
+        ani_native_function {"setTouchableAreas", "lC{std:core.Array}:",
             reinterpret_cast<void *>(AniWindow::SetTouchableAreas)},
-        ani_native_function {"getUIContextSync", "l:C{@ohos.arkui.UIContext.UIContext}",
+        ani_native_function {"getUIContextSync", "l:C{@ohos:arkui.UIContext.UIContext}",
             reinterpret_cast<void *>(AniWindow::GetUIContext)},
-        ani_native_function {"getWindowAvoidAreaSync", "li:C{@ohos.window.window.AvoidArea}",
+        ani_native_function {"getWindowAvoidAreaSync", "li:C{@ohos:window.window.AvoidArea}",
             reinterpret_cast<void *>(AniWindow::GetWindowAvoidArea)},
-        ani_native_function {"getWindowAvoidAreaIgnoringVisibilitySync", "li:C{@ohos.window.window.AvoidArea}",
+        ani_native_function {"getWindowAvoidAreaIgnoringVisibilitySync", "li:C{@ohos:window.window.AvoidArea}",
             reinterpret_cast<void *>(AniWindow::GetWindowAvoidAreaIgnoringVisibility)},
         ani_native_function {"setWaterMarkFlagSync", "lz:",
             reinterpret_cast<void *>(AniWindow::SetWaterMarkFlag)},
@@ -6554,13 +6554,13 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void *>(AniWindow::SetContentAspectRatio)},
         ani_native_function {"opacity", "ld:",
             reinterpret_cast<void *>(AniWindow::Opacity)},
-        ani_native_function {"scale", "lC{@ohos.window.window.ScaleOptions}:",
+        ani_native_function {"scale", "lC{@ohos:window.window.ScaleOptions}:",
             reinterpret_cast<void *>(AniWindow::Scale)},
-        ani_native_function {"translate", "lC{@ohos.window.window.TranslateOptions}:",
+        ani_native_function {"translate", "lC{@ohos:window.window.TranslateOptions}:",
             reinterpret_cast<void *>(AniWindow::Translate)},
-        ani_native_function {"rotate", "lC{@ohos.window.window.RotateOptions}:",
+        ani_native_function {"rotate", "lC{@ohos:window.window.RotateOptions}:",
             reinterpret_cast<void *>(AniWindow::Rotate)},
-        ani_native_function {"setShadow", "ldC{std.core.String}C{std.core.Double}C{std.core.Double}:",
+        ani_native_function {"setShadow", "ldC{std:core.String}C{std:core.Double}C{std:core.Double}:",
             reinterpret_cast<void *>(AniWindow::SetShadow)},
         ani_native_function {"setCornerRadiusSync", "ld:",
             reinterpret_cast<void *>(AniWindow::SetCornerRadius)},
@@ -6578,11 +6578,11 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void *>(AniWindow::SetWindowShadowRadius)},
         ani_native_function {"onSync", nullptr,
             reinterpret_cast<void *>(AniWindow::RegisterWindowCallback)},
-        ani_native_function {"onNoInteractionDetected", "lC{std.core.String}lC{std.core.Object}:",
+        ani_native_function {"onNoInteractionDetected", "lC{std:core.String}lC{std:core.Object}:",
             reinterpret_cast<void *>(AniWindow::RegisterNoInteractionDetectedCallback)},
         ani_native_function {"offSync", nullptr,
             reinterpret_cast<void *>(AniWindow::UnregisterWindowCallback)},
-        ani_native_function {"setWindowTitle", "lC{std.core.String}:",
+        ani_native_function {"setWindowTitle", "lC{std:core.String}:",
             reinterpret_cast<void *>(AniWindow::SetWindowTitle)},
         ani_native_function {"setWindowTitleMoveEnabled", "lz:",
             reinterpret_cast<void *>(AniWindow::SetWindowTitleMoveEnabled)},
@@ -6590,23 +6590,23 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void *>(AniWindow::SetHandwritingFlag)},
         ani_native_function {"getWindowDecorVisible", "l:z",
             reinterpret_cast<void *>(AniWindow::GetWindowDecorVisible)},
-        ani_native_function {"getTitleButtonRect", "l:C{@ohos.window.window.TitleButtonRect}",
+        ani_native_function {"getTitleButtonRect", "l:C{@ohos:window.window.TitleButtonRect}",
             reinterpret_cast<void *>(AniWindow::GetTitleButtonRect)},
         ani_native_function {"setTitleButtonVisible", "lzzzz:",
             reinterpret_cast<void *>(AniWindow::SetTitleButtonVisible)},
-        ani_native_function {"setTitleAndDockHoverShown", "lC{std.core.Boolean}C{std.core.Boolean}:",
+        ani_native_function {"setTitleAndDockHoverShown", "lC{std:core.Boolean}C{std:core.Boolean}:",
             reinterpret_cast<void *>(AniWindow::SetTitleAndDockHoverShown)},
-        ani_native_function {"getDecorButtonStyle", "l:C{@ohos.window.window.DecorButtonStyle}",
+        ani_native_function {"getDecorButtonStyle", "l:C{@ohos:window.window.DecorButtonStyle}",
             reinterpret_cast<void *>(AniWindow::GetDecorButtonStyle)},
-        ani_native_function {"setDecorButtonStyle", "lC{@ohos.window.window.DecorButtonStyle}:",
+        ani_native_function {"setDecorButtonStyle", "lC{@ohos:window.window.DecorButtonStyle}:",
             reinterpret_cast<void *>(SetDecorButtonStyle)},
-        ani_native_function {"setWindowTitleButtonVisible", "lC{@ohos.window.window.WindowTitleButtonVisibleParam}:",
+        ani_native_function {"setWindowTitleButtonVisible", "lC{@ohos:window.window.WindowTitleButtonVisibleParam}:",
             reinterpret_cast<void *>(SetWindowTitleButtonVisible)},
         ani_native_function {"showWindowSync", nullptr,
             reinterpret_cast<void *>(AniWindow::ShowWindow)},
-        ani_native_function {"showWindowWithOptions", "lC{@ohos.window.window.ShowWindowOptions}:",
+        ani_native_function {"showWindowWithOptions", "lC{@ohos:window.window.ShowWindowOptions}:",
             reinterpret_cast<void *>(AniWindow::ShowWindowWithOptions)},
-        ani_native_function {"getParentWindow", "l:C{@ohos.window.window.Window}",
+        ani_native_function {"getParentWindow", "l:C{@ohos:window.window.Window}",
             reinterpret_cast<void *>(GetParentWindow)},
         ani_native_function {"setParentWindow", "li:",
             reinterpret_cast<void *>(SetParentWindow)},
@@ -6615,7 +6615,7 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
         ani_native_function {"bindDialogTargetWithRequestInfoSync", nullptr,
             reinterpret_cast<void *>(AniWindow::BindDialogTarget)},
         ani_native_function {"createSubWindowWithOptionsSync",
-            "lC{std.core.String}C{@ohos.window.window.SubWindowOptions}:C{@ohos.window.window.Window}",
+            "lC{std:core.String}C{@ohos:window.window.SubWindowOptions}:C{@ohos:window.window.Window}",
             reinterpret_cast<void *>(AniWindow::CreateSubWindowWithOptions)},
         ani_native_function {"hideSync", "l:",
             reinterpret_cast<void *>(AniWindow::Hide)},
@@ -6631,16 +6631,16 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void *>(AniWindow::HideWithAnimation)},
         ani_native_function {"showWithAnimationSync", nullptr,
             reinterpret_cast<void *>(AniWindow::ShowWithAnimation)},
-        ani_native_function {"getTransitionControllerSync", "l:C{@ohos.window.window.TransitionController}",
+        ani_native_function {"getTransitionControllerSync", "l:C{@ohos:window.window.TransitionController}",
             reinterpret_cast<void *>(AniWindow::GetTransitionController)},
         ani_native_function {"resizeAsync", "lii:",
             reinterpret_cast<void *>(WindowResizeAsync)},
         ani_native_function {"setWindowLimits",
-            "lC{@ohos.window.window.WindowLimits}C{std.core.Boolean}:C{@ohos.window.window.WindowLimits}",
+            "lC{@ohos:window.window.WindowLimits}C{std:core.Boolean}:C{@ohos:window.window.WindowLimits}",
             reinterpret_cast<void *>(WindowSetWindowLimits)},
-        ani_native_function {"getWindowLimits", "l:C{@ohos.window.window.WindowLimits}",
+        ani_native_function {"getWindowLimits", "l:C{@ohos:window.window.WindowLimits}",
             reinterpret_cast<void *>(WindowGetWindowLimits)},
-        ani_native_function {"getWindowLimitsVP", "l:C{@ohos.window.window.WindowLimits}",
+        ani_native_function {"getWindowLimitsVP", "l:C{@ohos:window.window.WindowLimits}",
             reinterpret_cast<void *>(WindowGetWindowLimitsVP)},
         ani_native_function {"setAspectRatio", "ld:",
             reinterpret_cast<void *>(WindowSetAspectRatio)},
@@ -6650,7 +6650,7 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void *>(AniWindow::GetWindowStatus)},
         ani_native_function {"minimize", "l:",
             reinterpret_cast<void *>(AniWindow::Minimize)},
-        ani_native_function {"maximize", "lC{@ohos.window.window.MaximizePresentation}C{std.core.Boolean}:",
+        ani_native_function {"maximize", "lC{@ohos:window.window.MaximizePresentation}C{std:core.Boolean}:",
             reinterpret_cast<void *>(AniWindow::Maximize)},
         ani_native_function {"startMoving", "l:",
             reinterpret_cast<void *>(AniWindow::StartMoving)},
@@ -6662,11 +6662,11 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void *>(WindowSetResizeByDragEnabled)},
         ani_native_function {"enableDrag", "lz:",
             reinterpret_cast<void *>(WindowEnableDrag)},
-        ani_native_function {"moveWindowToGlobal", "liiC{@ohos.window.window.MoveConfiguration}:",
+        ani_native_function {"moveWindowToGlobal", "liiC{@ohos:window.window.MoveConfiguration}:",
             reinterpret_cast<void *>(WindowMoveWindowToGlobal)},
-        ani_native_function {"moveWindowToAsync", "liiC{@ohos.window.window.MoveConfiguration}:",
+        ani_native_function {"moveWindowToAsync", "liiC{@ohos:window.window.MoveConfiguration}:",
             reinterpret_cast<void *>(WindowMoveWindowToAsync)},
-        ani_native_function {"setWindowMode", "lC{@ohos.window.window.WindowMode}:",
+        ani_native_function {"setWindowMode", "lC{@ohos:window.window.WindowMode}:",
             reinterpret_cast<void *>(WindowSetWindowMode)},
         ani_native_function {"setForbidSplitMove", "lz:",
             reinterpret_cast<void *>(WindowSetForbidSplitMove)},
@@ -6676,9 +6676,9 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void *>(WindowSetFollowParentMultiScreenPolicy)},
         ani_native_function {"moveWindowToGlobalDisplay", "lii:",
             reinterpret_cast<void *>(WindowMoveWindowToGlobalDisplay)},
-        ani_native_function {"clientToGlobalDisplay", "lii:C{@ohos.window.window.Position}",
+        ani_native_function {"clientToGlobalDisplay", "lii:C{@ohos:window.window.Position}",
             reinterpret_cast<void *>(WindowClientToGlobalDisplay)},
-        ani_native_function {"globalDisplayToClient", "lii:C{@ohos.window.window.Position}",
+        ani_native_function {"globalDisplayToClient", "lii:C{@ohos:window.window.Position}",
             reinterpret_cast<void *>(WindowGlobalDisplayToClient)},
         ani_native_function {"setRotationLocked", "lz:",
             reinterpret_cast<void *>(AniWindow::SetRotationLocked)},
@@ -6689,15 +6689,15 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
         ani_native_function {"setWindowDelayRaiseOnDrag", "lz:",
             reinterpret_cast<void *>(AniWindow::SetWindowDelayRaiseOnDrag)},
         ani_native_function {"setRelativePositionToParentWindowEnabled",
-            "lzC{@ohos.window.window.WindowAnchor}C{std.core.Int}C{std.core.Int}:",
+            "lzC{@ohos:window.window.WindowAnchor}C{std:core.Int}C{std:core.Int}:",
             reinterpret_cast<void *>(AniWindow::SetRelativePositionToParentWindowEnabled)},
         ani_native_function {"setDefaultDensityEnabled", "lz:",
             reinterpret_cast<void *>(AniWindow::SetDefaultDensityEnabled)},
-        ani_native_function {"setWindowContainerColor", "lC{std.core.String}C{std.core.String}:",
+        ani_native_function {"setWindowContainerColor", "lC{std:core.String}C{std:core.String}:",
             reinterpret_cast<void *>(AniWindow::SetWindowContainerColor)},
-        ani_native_function {"setWindowContainerModalColor", "lC{std.core.String}C{std.core.String}:",
+        ani_native_function {"setWindowContainerModalColor", "lC{std:core.String}C{std:core.String}:",
             reinterpret_cast<void *>(AniWindow::SetWindowContainerModalColor)},
-        ani_native_function {"getWindowStateSnapshotSync", "l:C{std.core.String}",
+        ani_native_function {"getWindowStateSnapshotSync", "l:C{std:core.String}",
             reinterpret_cast<void *>(AniWindow::GetWindowStateSnapshot)},
         ani_native_function {"isMainWindowFullScreenAcrossDisplaysSync", "l:z",
             reinterpret_cast<void *>(AniWindow::IsMainWindowFullScreenAcrossDisplays)},
@@ -6706,10 +6706,10 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
         ani_native_function {"isImmersiveLayoutSync", "l:z",
             reinterpret_cast<void *>(AniWindow::IsImmersiveLayout)},
         ani_native_function {"setWindowTransitionAnimation",
-            "lC{@ohos.window.window.WindowTransitionType}C{@ohos.window.window.TransitionAnimation}:",
+            "lC{@ohos:window.window.WindowTransitionType}C{@ohos:window.window.TransitionAnimation}:",
             reinterpret_cast<void *>(AniWindow::SetWindowTransitionAnimation)},
         ani_native_function {"getWindowTransitionAnimationSync",
-            "lC{@ohos.window.window.WindowTransitionType}:C{@ohos.window.window.TransitionAnimation}",
+            "lC{@ohos:window.window.WindowTransitionType}:C{@ohos:window.window.TransitionAnimation}",
             reinterpret_cast<void *>(AniWindow::GetWindowTransitionAnimation)},
         ani_native_function {"keepKeyboardOnFocusSync", "lz:",
             reinterpret_cast<void *>(AniWindow::KeepKeyboardOnFocus)},
@@ -6721,9 +6721,9 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void *>(SetWakeUpScreen)},
         ani_native_function {"setSnapshotSkip", "lz:",
             reinterpret_cast<void *>(SetSnapshotSkip)},
-        ani_native_function {"snapshotIgnorePrivacy", "l:C{@ohos.multimedia.image.image.PixelMap}",
+        ani_native_function {"snapshotIgnorePrivacy", "l:C{@ohos:multimedia.image.image.PixelMap}",
             reinterpret_cast<void *>(SnapshotIgnorePrivacy)},
-        ani_native_function {"getStatusBarProperty", "l:C{@ohos.window.window.StatusBarProperty}",
+        ani_native_function {"getStatusBarProperty", "l:C{@ohos:window.window.StatusBarProperty}",
             reinterpret_cast<void *>(GetStatusBarProperty)},
         ani_native_function {"setStatusBarColor", "ll:",
             reinterpret_cast<void *>(SetStatusBarColor)},
@@ -6731,13 +6731,13 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void *>(IsSystemAvoidAreaEnabled)},
         ani_native_function {"setSystemAvoidAreaEnabled", "lz:",
             reinterpret_cast<void *>(SetSystemAvoidAreaEnabled)},
-        ani_native_function {"getWindowDensityInfo", "l:C{@ohos.window.window.WindowDensityInfo}",
+        ani_native_function {"getWindowDensityInfo", "l:C{@ohos:window.window.WindowDensityInfo}",
             reinterpret_cast<void *>(GetWindowDensityInfo)},
         ani_native_function {"getImmersiveModeEnabledState", "l:z",
             reinterpret_cast<void *>(GetImmersiveModeEnabledState)},
         ani_native_function {"setWindowGrayScale", "ld:",
             reinterpret_cast<void *>(SetWindowGrayScale)},
-        ani_native_function {"getWindowSystemBarProperties", "l:C{@ohos.window.window.SystemBarProperties}",
+        ani_native_function {"getWindowSystemBarProperties", "l:C{@ohos:window.window.SystemBarProperties}",
             reinterpret_cast<void *>(GetWindowSystemBarProperties)},
         ani_native_function {"isGestureBackEnabled", "l:z",
             reinterpret_cast<void *>(IsGestureBackEnabled)},
@@ -6745,7 +6745,7 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void *>(SetGestureBackEnabled)},
         ani_native_function {"setSingleFrameComposerEnabled", "lz:",
             reinterpret_cast<void *>(SetSingleFrameComposerEnabled)},
-        ani_native_function {"restoreMainWindow", "lC{std.core.Record}:",
+        ani_native_function {"restoreMainWindow", "lC{std:core.Record}:",
             reinterpret_cast<void *>(AniWindow::RestoreMainWindow)},
         ani_native_function {"enableLandscapeMultiWindow", "l:",
             reinterpret_cast<void *>(AniWindow::EnableLandscapeMultiWindow)},
@@ -6760,9 +6760,9 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
         }
     }
     std::array staticMethods = {
-        ani_native_function {"nativeTransferStatic", "C{std.interop.ESValue}:C{std.core.Object}",
+        ani_native_function {"nativeTransferStatic", "C{std:interop.ESValue}:C{std:core.Object}",
             reinterpret_cast<void *>(AniWindow::NativeTransferStatic)},
-        ani_native_function {"nativeTransferDynamic", "l:C{std.interop.ESValue}",
+        ani_native_function {"nativeTransferDynamic", "l:C{std:interop.ESValue}",
             reinterpret_cast<void *>(AniWindow::NativeTransferDynamic)}
     };
     for (auto method : staticMethods) {
@@ -6775,12 +6775,12 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
     *result = ANI_VERSION_1;
 
     ani_namespace ns;
-    if ((ret = env->FindNamespace("@ohos.window.window", &ns)) != ANI_OK) {
+    if ((ret = env->FindNamespace("@ohos:window.window", &ns)) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] find ns %{public}u", ret);
         return ANI_NOT_FOUND;
     }
     std::array functions = {
-        ani_native_function {"CreateWindow", "l:C{@ohos.window.window.WindowInternal}",
+        ani_native_function {"CreateWindow", "l:C{@ohos:window.window.WindowInternal}",
             reinterpret_cast<void *>(WindowCreate)},
     };
     if ((ret = env->Namespace_BindNativeFunctions(ns, functions.data(), functions.size())) != ANI_OK) {

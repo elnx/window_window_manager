@@ -81,13 +81,13 @@ ani_status CreateBusinessError(ani_env* env, int32_t error, std::string message,
 {
     TLOGI(WmsLogTag::WMS_PIP, "start");
     ani_class aniClass;
-    ani_status status = env->FindClass("@ohos.base.BusinessError", &aniClass);
+    ani_status status = env->FindClass("@ohos:base.BusinessError", &aniClass);
     if (status != ANI_OK) {
         TLOGE(WmsLogTag::WMS_PIP, "class not found, status:%{public}d", static_cast<int32_t>(status));
         return status;
     }
     ani_method aniCtor;
-    status = env->Class_FindMethod(aniClass, "<ctor>", "C{std.core.String}C{escompat.ErrorOptions}:", &aniCtor);
+    status = env->Class_FindMethod(aniClass, "<ctor>", "C{std:core.String}C{escompat:ErrorOptions}:", &aniCtor);
     if (status != ANI_OK) {
         TLOGE(WmsLogTag::WMS_PIP, "ctor not found, status:%{public}d", static_cast<int32_t>(status));
         return status;
@@ -156,7 +156,7 @@ void* GetAbilityContext(ani_env *env, ani_object aniObj)
     ani_class cls = nullptr;
     ani_field contextField = nullptr;
     ani_status status = ANI_ERROR;
-    if ((status = env->FindClass("application.UIAbilityContext.UIAbilityContext", &cls)) != ANI_OK) {
+    if ((status = env->FindClass("application:UIAbilityContext.UIAbilityContext", &cls)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_PIP,  "find class fail, status : %{public}d", status);
         return nullptr;
     }

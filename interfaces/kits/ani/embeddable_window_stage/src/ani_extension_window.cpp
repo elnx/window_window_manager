@@ -33,9 +33,9 @@ using namespace arkts::ani_signature;
 namespace {
 static std::map<ani_ref, AniExtensionWindow*> localObjs;
 constexpr const char* ETS_UIEXTENSION_HOST_CLASS_DESCRIPTOR =
-    "@ohos.uiExtensionHost.uiExtensionHost.UIExtensionHostInternal";
+    "@ohos:uiExtensionHost.uiExtensionHost.UIExtensionHostInternal";
 constexpr const char* ETS_UIEXTENSION_CLASS_DESCRIPTOR =
-    "@ohos.arkui.uiExtension.uiExtension.UIExtensionInternal";
+    "@ohos:arkui.uiExtension.uiExtension.UIExtensionInternal";
 }
 AniExtensionWindow::AniExtensionWindow(
     const std::shared_ptr<Rosen::ExtensionWindow> extensionWindow, int32_t hostWindowId)
@@ -668,33 +668,33 @@ ani_object createExtensionWindow(ani_env* env, ani_long win, ani_int hostId)
 extern "C" {
 using namespace OHOS::Rosen;
 std::array extensionWindowNativeMethods = {
-    ani_native_function {"getProperties", "lC{std.core.Object}:i", reinterpret_cast<void *>(ExtWindowGetProperties)},
-    ani_native_function {"getWindowAvoidArea", "liC{std.core.Object}:i",
+    ani_native_function {"getProperties", "lC{std:core.Object}:i", reinterpret_cast<void *>(ExtWindowGetProperties)},
+    ani_native_function {"getWindowAvoidArea", "liC{std:core.Object}:i",
         reinterpret_cast<void *>(ExtWindowGetWindowAvoidArea)},
     ani_native_function {"setWaterMarkFlag", "lz:i",
         reinterpret_cast<void *>(ExtWindowSetWaterMarkFlag)},
     ani_native_function {"hideNonSecureWindows", "lz:i", reinterpret_cast<void *>(ExtWindowHideNonSecureWindows)},
     ani_native_function {"createSubWindowWithOptions",
-        "lC{std.core.String}C{@ohos.window.window.SubWindowOptions}z:C{@ohos.window.window.Window}",
+        "lC{std:core.String}C{@ohos:window.window.SubWindowOptions}z:C{@ohos:window.window.Window}",
         reinterpret_cast<void *>(ExtWindowCreateSubWindowWithOptions)},
     ani_native_function {"occupyEvents", "li:", reinterpret_cast<void *>(ExtWindowOccupyEvents)},
-    ani_native_function {"snapshot", "l:C{@ohos.multimedia.image.image.PixelMap}",
+    ani_native_function {"snapshot", "l:C{@ohos:multimedia.image.image.PixelMap}",
         reinterpret_cast<void *>(ExtWindowSnapshot)},
-    ani_native_function {"snapshotSync", "l:C{@ohos.multimedia.image.image.PixelMap}",
+    ani_native_function {"snapshotSync", "l:C{@ohos:multimedia.image.image.PixelMap}",
         reinterpret_cast<void *>(ExtWindowSnapshotSync)},
-    ani_native_function {"snapshotIgnorePrivacy", "l:C{@ohos.multimedia.image.image.PixelMap}",
+    ani_native_function {"snapshotIgnorePrivacy", "l:C{@ohos:multimedia.image.image.PixelMap}",
         reinterpret_cast<void *>(ExtWindowSnapshotIgnorePrivacy)},
-    ani_native_function {"onSync", "lC{std.core.String}C{std.core.Object}:",
+    ani_native_function {"onSync", "lC{std:core.String}C{std:core.Object}:",
         reinterpret_cast<void *>(RegisterExtWindowCallback)},
-    ani_native_function {"offSync", "lC{std.core.String}C{std.core.Object}:",
+    ani_native_function {"offSync", "lC{std:core.String}C{std:core.Object}:",
         reinterpret_cast<void *>(UnregisterExtWindowCallback)},
-    ani_native_function {"onRectChange", "liC{std.core.Object}:", reinterpret_cast<void *>(ExtWindowOnRectChange)},
-    ani_native_function {"offRectChange", "lC{std.core.Object}:", reinterpret_cast<void *>(ExtWindowOffRectChange)},
+    ani_native_function {"onRectChange", "liC{std:core.Object}:", reinterpret_cast<void *>(ExtWindowOnRectChange)},
+    ani_native_function {"offRectChange", "lC{std:core.Object}:", reinterpret_cast<void *>(ExtWindowOffRectChange)},
     };
 
 std::array extensionWindowHostNativeMethods = {
-    ani_native_function {"getProperties", "lC{std.core.Object}:i", reinterpret_cast<void *>(ExtWindowGetProperties)},
-    ani_native_function {"getWindowAvoidArea", "liC{std.core.Object}:i",
+    ani_native_function {"getProperties", "lC{std:core.Object}:i", reinterpret_cast<void *>(ExtWindowGetProperties)},
+    ani_native_function {"getWindowAvoidArea", "liC{std:core.Object}:i",
         reinterpret_cast<void *>(ExtWindowGetWindowAvoidArea)},
     ani_native_function {"setWaterMarkFlag", "lz:i",
         reinterpret_cast<void *>(ExtWindowSetWaterMarkFlag)},
@@ -702,17 +702,17 @@ std::array extensionWindowHostNativeMethods = {
         reinterpret_cast<void *>(ExtWindowHidePrivacyContentForHost)},
     ani_native_function {"hideNonSecureWindows", "lz:i", reinterpret_cast<void *>(ExtWindowHideNonSecureWindows)},
     ani_native_function {"createSubWindowWithOptions",
-        "lC{std.core.String}C{@ohos.window.window.SubWindowOptions}z:C{@ohos.window.window.Window}",
+        "lC{std:core.String}C{@ohos:window.window.SubWindowOptions}z:C{@ohos:window.window.Window}",
         reinterpret_cast<void *>(ExtWindowCreateSubWindowWithOptions)},
-    ani_native_function {"snapshot", "l:C{@ohos.multimedia.image.image.PixelMap}",
+    ani_native_function {"snapshot", "l:C{@ohos:multimedia.image.image.PixelMap}",
         reinterpret_cast<void *>(ExtWindowSnapshot)},
-    ani_native_function {"snapshotSync", "l:C{@ohos.multimedia.image.image.PixelMap}",
+    ani_native_function {"snapshotSync", "l:C{@ohos:multimedia.image.image.PixelMap}",
         reinterpret_cast<void *>(ExtWindowSnapshotSync)},
-    ani_native_function {"snapshotIgnorePrivacy", "l:C{@ohos.multimedia.image.image.PixelMap}",
+    ani_native_function {"snapshotIgnorePrivacy", "l:C{@ohos:multimedia.image.image.PixelMap}",
         reinterpret_cast<void *>(ExtWindowSnapshotIgnorePrivacy)},
-    ani_native_function {"onSync", "lC{std.core.String}C{std.core.Object}:",
+    ani_native_function {"onSync", "lC{std:core.String}C{std:core.Object}:",
         reinterpret_cast<void *>(RegisterExtWindowCallback)},
-    ani_native_function {"offSync", "lC{std.core.String}C{std.core.Object}:",
+    ani_native_function {"offSync", "lC{std:core.String}C{std:core.Object}:",
         reinterpret_cast<void *>(UnregisterExtWindowCallback)},
     };
 

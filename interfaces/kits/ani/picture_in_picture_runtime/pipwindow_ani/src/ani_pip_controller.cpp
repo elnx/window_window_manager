@@ -24,8 +24,8 @@ namespace OHOS {
 namespace Rosen {
 namespace {
     constexpr float MAX_PIP_SCALE = 1.0f;
-    constexpr const char* ETS_INFO_CLS = "@ohos.PiPWindow.PiPWindow.PiPWindowInfoInner";
-    constexpr const char* ETS_SIZE_CLS = "@ohos.PiPWindow.PiPWindow.PiPWindowSizeInner";
+    constexpr const char* ETS_INFO_CLS = "@ohos:PiPWindow.PiPWindow.PiPWindowInfoInner";
+    constexpr const char* ETS_SIZE_CLS = "@ohos:PiPWindow.PiPWindow.PiPWindowSizeInner";
 }
 
 AniPipController::AniPipController(const sptr<PictureInPictureControllerAni>& pipController)
@@ -272,7 +272,7 @@ ani_ref AniPipController::OnGetPiPWindowInfoAni(ani_env* env, const sptr<Window>
         return AniGetUndefined(env);
     }
     ani_method infoCtor{};
-    if (env->Class_FindMethod(infoCls, "<ctor>", "iC{@ohos.PiPWindow.PiPWindow.PiPWindowSize}:", &infoCtor) != ANI_OK) {
+    if (env->Class_FindMethod(infoCls, "<ctor>", "iC{@ohos:PiPWindow.PiPWindow.PiPWindowSize}:", &infoCtor) != ANI_OK) {
         AniThrowError(env, WMError::WM_ERROR_PIP_INTERNAL_ERROR, "find infoCtor failed");
         return AniGetUndefined(env);
     }
@@ -671,7 +671,7 @@ ani_status OHOS::Rosen::ANI_Controller_Constructor(ani_vm *vm, uint32_t *result)
     }
 
     ani_class cls = nullptr;
-    if ((ret = env->FindClass("@ohos.PiPWindow.PiPWindow.PiPControllerInternal", &cls)) != ANI_OK) {
+    if ((ret = env->FindClass("@ohos:PiPWindow.PiPWindow.PiPControllerInternal", &cls)) != ANI_OK) {
         TLOGD(WmsLogTag::WMS_PIP, "null env %{public}u", ret);
         return ret;
     }

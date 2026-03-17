@@ -339,7 +339,7 @@ __attribute__((no_sanitize("cfi")))
 
     ani_status ret;
     ani_class cls = nullptr;
-    if ((ret = env->FindClass("@ohos.window.window.WindowStageInternal", &cls)) != ANI_OK) {
+    if ((ret = env->FindClass("@ohos:window.window.WindowStageInternal", &cls)) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] null env %{public}u", ret);
         return cls;
     }
@@ -593,9 +593,9 @@ void AniWindowStage::OnSetImageForRecent(ani_env* env, ani_object imageResource,
         return;
     }
     ani_class longClass {};
-    env->FindClass("std.core.Long", &longClass);
+    env->FindClass("std:core.Long", &longClass);
     ani_class pixelMapClass {};
-    env->FindClass("@ohos.multimedia.image.image.PixelMap", &pixelMapClass);
+    env->FindClass("@ohos:multimedia.image.image.PixelMap", &pixelMapClass);
     ani_boolean isLong = ANI_FALSE;
     env->Object_InstanceOf(imageResource, longClass, &isLong);
     ani_boolean isPixelMap = ANI_FALSE;

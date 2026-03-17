@@ -79,7 +79,7 @@ void AniWindowListener::OnSizeChange(Rect rect, WindowSizeChangeReason reason,
         auto env = aniVm.GetAniEnv();
         RETURN_IF_NULL(env);
 
-        AniWindowUtils::CallAniFunctionVoid(env, "@ohos.window.window", "runWindowSizeCallback",
+        AniWindowUtils::CallAniFunctionVoid(env, "@ohos:window.window", "runWindowSizeCallback",
             nullptr, listener->aniCallback_, AniWindowUtils::CreateAniSize(env, rect.width_, rect.height_));
     };
 
@@ -103,7 +103,7 @@ void AniWindowListener::OnSystemBarPropertyChange(DisplayId displayId, const Sys
             TLOGE(WmsLogTag::DEFAULT, "[ANI]this listener, eng or callback is nullptr");
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos.window.window", "runSystemBarTintChangeCallback",
+        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos:window.window", "runSystemBarTintChangeCallback",
             nullptr, thisListener->aniCallback_, AniWindowUtils::CreateAniSystemBarTintState(eng, displayId, tints));
     };
     if (!eventHandler_) {
@@ -127,7 +127,7 @@ void AniWindowListener::OnAvoidAreaChanged(const AvoidArea avoidArea, AvoidAreaT
             return;
         }
         auto nativeAvoidArea = AniWindowUtils::CreateAniAvoidArea(eng, avoidArea, type);
-        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos.window.window", "runAvoidAreaChangeCallback",
+        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos:window.window", "runAvoidAreaChangeCallback",
             nullptr, thisListener->aniCallback_, nativeAvoidArea, static_cast<ani_int>(type));
     };
     if (!eventHandler_) {
@@ -149,7 +149,7 @@ void AniWindowListener::OnSystemDensityChanged(float density)
             TLOGE(WmsLogTag::DEFAULT, "[ANI]this listener, eng or callback is nullptr");
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos.window.window", "runSystemDensityChangeCallback",
+        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos:window.window", "runSystemDensityChangeCallback",
             nullptr, thisListener->aniCallback_, static_cast<ani_float>(density));
     };
     if (!eventHandler_) {
@@ -171,7 +171,7 @@ void AniWindowListener::OnDisplayIdChanged(DisplayId displayId)
             TLOGE(WmsLogTag::DEFAULT, "[ANI]this listener, eng or callback is nullptr");
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos.window.window", "runDisplayIdChangeCallback",
+        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos:window.window", "runDisplayIdChangeCallback",
             nullptr, thisListener->aniCallback_, static_cast<ani_long>(displayId));
     };
     if (!eventHandler_) {
@@ -194,7 +194,7 @@ void AniWindowListener::LifeCycleCallback(LifeCycleEventType eventType)
             TLOGE(WmsLogTag::DEFAULT, "[ANI] %{public}s: listener or env is null", where);
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(env, "@ohos.window.window",
+        AniWindowUtils::CallAniFunctionVoid(env, "@ohos:window.window",
             caseType == CaseType::CASE_STAGE ? "runWindowStageEventCallback" : "runWindowEventCallback",
             nullptr, thisListener->aniCallback_, static_cast<ani_int>(eventType));
     };
@@ -219,7 +219,7 @@ void AniWindowListener::WindowStageLifecycleCallback(WindowStageLifecycleEventTy
             TLOGE(WmsLogTag::DEFAULT, "[ANI] %{public}s: listener or env is null", where);
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(env, "@ohos.window.window", "runWindowStageLifecycleEventCallback",
+        AniWindowUtils::CallAniFunctionVoid(env, "@ohos:window.window", "runWindowStageLifecycleEventCallback",
             nullptr, thisListener->aniCallback_, static_cast<ani_int>(eventType));
     };
     if (!eventHandler_) {
@@ -300,7 +300,7 @@ void AniWindowListener::OnSizeChange(const sptr<OccupiedAreaChangeInfo>& info,
         TLOGE(WmsLogTag::WMS_KEYBOARD, "this listener or env is nullptr.");
         return;
     }
-    AniWindowUtils::CallAniFunctionVoid(env, "@ohos.window.window", "runKeyboardHeightChangeCallback",
+    AniWindowUtils::CallAniFunctionVoid(env, "@ohos:window.window", "runKeyboardHeightChangeCallback",
         nullptr, thisListener->aniCallback_, static_cast<ani_int>(info->rect_.height_));
 }
 
@@ -316,7 +316,7 @@ void AniWindowListener::OnKeyboardDidShow(const KeyboardPanelInfo& keyboardPanel
         TLOGE(WmsLogTag::WMS_KEYBOARD, "this listener or env is nullptr.");
         return;
     }
-    AniWindowUtils::CallAniFunctionVoid(env, "@ohos.window.window", "runKeyboardDidShowCallback",
+    AniWindowUtils::CallAniFunctionVoid(env, "@ohos:window.window", "runKeyboardDidShowCallback",
         nullptr, thisListener->aniCallback_, AniWindowUtils::CreateAniKeyboardInfo(env, keyboardPanelInfo));
 }
 
@@ -332,7 +332,7 @@ void AniWindowListener::OnKeyboardDidHide(const KeyboardPanelInfo& keyboardPanel
         TLOGE(WmsLogTag::WMS_KEYBOARD, "this listener or env is nullptr.");
         return;
     }
-    AniWindowUtils::CallAniFunctionVoid(env, "@ohos.window.window", "runKeyboardDidHideCallback",
+    AniWindowUtils::CallAniFunctionVoid(env, "@ohos:window.window", "runKeyboardDidHideCallback",
         nullptr, thisListener->aniCallback_, AniWindowUtils::CreateAniKeyboardInfo(env, keyboardPanelInfo));
 }
 
@@ -361,7 +361,7 @@ void AniWindowListener::KeyboardWillAnimateWithName(const KeyboardAnimationInfo&
         TLOGE(WmsLogTag::WMS_KEYBOARD, "this listener or env is nullptr.");
         return;
     }
-    AniWindowUtils::CallAniFunctionVoid(env, "@ohos.window.window", fn, nullptr,
+    AniWindowUtils::CallAniFunctionVoid(env, "@ohos:window.window", fn, nullptr,
         thisListener->aniCallback_, AniWindowUtils::CreateAniAnimationInfo(env, keyboardAnimationInfo, curve));
 }
 
@@ -376,7 +376,7 @@ void AniWindowListener::OnTouchOutside() const
             TLOGE(WmsLogTag::WMS_EVENT, "[ANI]thisListener, eng or callback is nullptr!");
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos.window.window", "runWindowTouchOutCallback",
+        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos:window.window", "runWindowTouchOutCallback",
             nullptr, thisListener->aniCallback_);
     };
     if (!eventHandler_) {
@@ -398,7 +398,7 @@ void AniWindowListener::OnDialogTargetTouch() const
             TLOGE(WmsLogTag::WMS_EVENT, "[ANI]thisListener, eng or callback is nullptr!");
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos.window.window", "runWindowDialogTargetCallback",
+        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos:window.window", "runWindowDialogTargetCallback",
             nullptr, thisListener->aniCallback_);
     };
     if (!eventHandler_) {
@@ -424,8 +424,8 @@ void AniWindowListener::OnWindowNoInteractionCallback()
             TLOGE(WmsLogTag::WMS_EVENT, "[ANI]Get env failed, ret: %{public}u", ret);
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(env, "@ohos.window.window", "runWindowNoInteractionCallback",
-            "C{std.core.Object}:", thisListener->aniCallback_);
+        AniWindowUtils::CallAniFunctionVoid(env, "@ohos:window.window", "runWindowNoInteractionCallback",
+            "C{std:core.Object}:", thisListener->aniCallback_);
     };
     if (!eventHandler_) {
         TLOGE(WmsLogTag::WMS_EVENT, "Get main event handler failed!");
@@ -446,7 +446,7 @@ void AniWindowListener::OnScreenshot()
             TLOGE(WmsLogTag::DEFAULT, "[ANI]this listener, eng or callback is nullptr");
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos.window.window", "runWindowListenerVoidArgCallback",
+        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos:window.window", "runWindowListenerVoidArgCallback",
             nullptr, thisListener->aniCallback_);
     };
     if (!eventHandler_) {
@@ -471,7 +471,7 @@ void AniWindowListener::OnGestureNavigationEnabledUpdate(bool enable)
             TLOGE(WmsLogTag::DEFAULT, "[ANI]this listener, eng or callback is nullptr");
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos.window.window", "runWindowListenerBooleanArgCallback",
+        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos:window.window", "runWindowListenerBooleanArgCallback",
             nullptr, thisListener->aniCallback_, ani_boolean(enable));
     };
     if (!eventHandler_) {
@@ -492,7 +492,7 @@ void AniWindowListener::OnWaterMarkFlagUpdate(bool showWaterMark)
             TLOGE(WmsLogTag::DEFAULT, "[ANI]this listener, eng or callback is nullptr");
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos.window.window", "runWindowListenerBooleanArgCallback",
+        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos:window.window", "runWindowListenerBooleanArgCallback",
             nullptr, thisListener->aniCallback_, ani_boolean(showWaterMark));
     };
     if (!eventHandler_) {
@@ -513,7 +513,7 @@ void AniWindowListener::OnApplicationFocusUpdate(bool isFocused)
             TLOGE(WmsLogTag::WMS_FOCUS, "[ANI]this listener, eng or callback is nullptr");
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos.window.window", "runWindowListenerBooleanArgCallback",
+        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos:window.window", "runWindowListenerBooleanArgCallback",
             nullptr, thisListener->aniCallback_, ani_boolean(isFocused));
     };
     if (!eventHandler_) {
@@ -536,7 +536,7 @@ void AniWindowListener::OnWindowStatusChange(WindowStatus windowstatus)
         auto env = aniVm.GetAniEnv();
         RETURN_IF_NULL(env);
 
-        AniWindowUtils::CallAniFunctionVoid(env, "@ohos.window.window", "runWindowStatusCallback",
+        AniWindowUtils::CallAniFunctionVoid(env, "@ohos:window.window", "runWindowStatusCallback",
             nullptr, listener->aniCallback_, static_cast<ani_int>(windowstatus));
     };
 
@@ -556,7 +556,7 @@ void AniWindowListener::OnWindowVisibilityChangedCallback(const bool isVisible)
             TLOGE(WmsLogTag::DEFAULT, "[ANI]this listener, eng or callback is nullptr");
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos.window.window", "runWindowListenerBooleanArgCallback",
+        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos:window.window", "runWindowListenerBooleanArgCallback",
             nullptr, thisListener->aniCallback_, ani_boolean(isVisible));
     };
     if (!eventHandler_) {
@@ -577,7 +577,7 @@ void AniWindowListener::OnWindowHighlightChange(bool isHighlight)
             TLOGE(WmsLogTag::DEFAULT, "[ANI]this listener, eng or callback is nullptr");
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos.window.window", "runWindowListenerBooleanArgCallback",
+        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos:window.window", "runWindowListenerBooleanArgCallback",
             nullptr, thisListener->aniCallback_, ani_boolean(isHighlight));
     };
     if (!eventHandler_) {
@@ -598,7 +598,7 @@ void AniWindowListener::OnOcclusionStateChanged(const WindowVisibilityState stat
             TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] %{public}s: listener or env is null", where);
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(env, "@ohos.window.window", "runOcclusionStateChangeCallback",
+        AniWindowUtils::CallAniFunctionVoid(env, "@ohos:window.window", "runOcclusionStateChangeCallback",
             nullptr, thisListener->aniCallback_, static_cast<ani_int>(state));
         TLOGNI(WmsLogTag::WMS_ATTRIBUTE, "[ANI] %{public}s: occlusionState=%{public}u",
             where, static_cast<uint32_t>(state));
@@ -622,7 +622,7 @@ void AniWindowListener::OnFrameMetricsChanged(const FrameMetrics& metrics)
             TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] %{public}s: listener or env is null", where);
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(env, "@ohos.window.window", "runFrameMetricsChangeCallback",
+        AniWindowUtils::CallAniFunctionVoid(env, "@ohos:window.window", "runFrameMetricsChangeCallback",
             nullptr, thisListener->aniCallback_, AniWindowUtils::CreateAniFrameMetrics(env, metrics));
         TLOGND(WmsLogTag::WMS_ATTRIBUTE, "[ANI] %{public}s: firstDrawFrame=%{public}d"
             ", inputHandlingDuration=%{public}" PRIu64 ", layoutMeasureDuration=%{public}" PRIu64
@@ -647,7 +647,7 @@ void AniWindowListener::OnWindowTitleButtonRectChanged(const TitleButtonRect& ti
             TLOGE(WmsLogTag::WMS_DECOR, "[ANI]this listener, eng or callback is nullptr");
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos.window.window", "runWindowTitleButtonRectChangedCallback",
+        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos:window.window", "runWindowTitleButtonRectChangedCallback",
             nullptr, thisListener->aniCallback_, AniWindowUtils::CreateAniTitleButtonRect(eng, titleButtonRect));
     };
     if (!eventHandler_) {
@@ -685,7 +685,7 @@ void AniWindowListener::OnRectChange(Rect rect, WindowSizeChangeReason reason)
         auto env = aniVm.GetAniEnv();
         RETURN_IF_NULL(env);
 
-        AniWindowUtils::CallAniFunctionVoid(env, "@ohos.window.window", "runWindowRectChangeCallback",
+        AniWindowUtils::CallAniFunctionVoid(env, "@ohos:window.window", "runWindowRectChangeCallback",
             nullptr, listener->aniCallback_, AniWindowUtils::CreateAniRect(env, rect),
             static_cast<ani_int>(rectChangeReason));
     };
@@ -712,7 +712,7 @@ void AniWindowListener::OnSubWindowClose(bool& terminateCloseProcess)
             TLOGE(WmsLogTag::DEFAULT, "[ANI]this listener, env or callback is nullptr");
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(env, "@ohos.window.window", "runWindowListenerBooleanArgCallback",
+        AniWindowUtils::CallAniFunctionVoid(env, "@ohos:window.window", "runWindowListenerBooleanArgCallback",
             nullptr, thisListener->aniCallback_, ani_boolean(terminateCloseProcess));
     };
     if (!eventHandler_) {
@@ -752,7 +752,7 @@ void AniWindowListener::OnWindowWillClose(sptr<Window> window)
             TLOGE(WmsLogTag::WMS_PC, "[ANI]this listener, eng or callback is nullptr");
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos.window.window", "runWindowWillCloseListenerCallback",
+        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos:window.window", "runWindowWillCloseListenerCallback",
             nullptr, thisListener->aniCallback_, AniWindow::CreateAniWindow(eng, window));
     };
     if (!eventHandler_) {
@@ -845,7 +845,7 @@ void AniWindowListener::OnRectChangeInGlobalDisplay(const Rect& rect, WindowSize
         auto env = aniVm.GetAniEnv();
         RETURN_IF_NULL(env);
 
-        AniWindowUtils::CallAniFunctionVoid(env, "@ohos.window.window", "runRectChangeInGlobalDisplayCallback",
+        AniWindowUtils::CallAniFunctionVoid(env, "@ohos:window.window", "runRectChangeInGlobalDisplayCallback",
             nullptr, listener->aniCallback_, AniWindowUtils::CreateAniRect(env, rect),
             static_cast<ani_int>(rectChangeReason));
     };
@@ -870,7 +870,7 @@ void AniWindowListener::OnSecureLimitChange(bool isLimit)
             TLOGNE(WmsLogTag::WMS_UIEXT, "[ANI]get env failed, ret:%{public}u", ret);
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(env, "@ohos.window.window", "runUiExtensionSecureLimitChangeCallback",
+        AniWindowUtils::CallAniFunctionVoid(env, "@ohos:window.window", "runUiExtensionSecureLimitChangeCallback",
             nullptr, thisListener->aniCallback_, isLimit);
     };
     if (!eventHandler_) {
@@ -893,7 +893,7 @@ void AniWindowListener::OnWindowStatusDidChange(WindowStatus status)
         auto env = aniVm.GetAniEnv();
         RETURN_IF_NULL(env);
 
-        AniWindowUtils::CallAniFunctionVoid(env, "@ohos.window.window", "runWindowStatusDidChangeCallback",
+        AniWindowUtils::CallAniFunctionVoid(env, "@ohos:window.window", "runWindowStatusDidChangeCallback",
             nullptr, listener->aniCallback_, static_cast<ani_int>(status));
     };
 
@@ -914,7 +914,7 @@ void AniWindowListener::OnAcrossDisplaysChanged(bool isAcrossDisplays)
             TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] %{public}s: listener or env is null", where);
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(env, "C{@ohos.window.window}",
+        AniWindowUtils::CallAniFunctionVoid(env, "C{@ohos:window.window}",
             "runMainWindowFullScreenAcrossDisplaysChangedCallback",
             nullptr, thisListener->aniCallback_, static_cast<ani_boolean>(isAcrossDisplays));
         TLOGNI(WmsLogTag::WMS_ATTRIBUTE, "[ANI] %{public}s: isAcrossDisplays=%{public}u",
@@ -940,7 +940,7 @@ void AniWindowListener::OnScreenshotAppEvent(ScreenshotEventType type)
             TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] %{public}s: listener or env is null", where);
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(env, "C{@ohos.window.window}",
+        AniWindowUtils::CallAniFunctionVoid(env, "C{@ohos:window.window}",
             "runScreenshotAppEvent",
             nullptr, thisListener->aniCallback_, type);
     };
@@ -967,7 +967,7 @@ void AniWindowListener::OnFreeWindowModeChange(bool isInFreeWindowMode)
             TLOGNE(WmsLogTag::WMS_PC, "[ANI]get env failed, ret: %{public}u", ret);
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(env, "@ohos.window.window", "runWindowListenerBooleanArgCallback",
+        AniWindowUtils::CallAniFunctionVoid(env, "@ohos:window.window", "runWindowListenerBooleanArgCallback",
             nullptr, thisListener->aniCallback_, ani_boolean(isInFreeWindowMode));
     };
     if (!eventHandler_) {
@@ -992,7 +992,7 @@ void AniWindowListener::OnParentForeground(int32_t windowId)
             TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s: [ANI]get env failed, ret: %{public}u", where, ret);
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(env, "@ohos.window.window", "runParentLifecycleEventCallback", nullptr,
+        AniWindowUtils::CallAniFunctionVoid(env, "@ohos:window.window", "runParentLifecycleEventCallback", nullptr,
             thisListener->aniCallback_, ani_int(windowId), static_cast<ani_int>(ParentLifeCycleEventType::FOREGROUND));
     };
     if (!eventHandler_) {
@@ -1017,7 +1017,7 @@ void AniWindowListener::OnParentActive(int32_t windowId)
             TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s: [ANI]get env failed, ret: %{public}u", where, ret);
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(env, "@ohos.window.window", "runParentLifecycleEventCallback", nullptr,
+        AniWindowUtils::CallAniFunctionVoid(env, "@ohos:window.window", "runParentLifecycleEventCallback", nullptr,
             thisListener->aniCallback_, ani_int(windowId), static_cast<ani_int>(ParentLifeCycleEventType::ACTIVE));
     };
     if (!eventHandler_) {
@@ -1042,7 +1042,7 @@ void AniWindowListener::OnParentInactive(int32_t windowId)
             TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s: [ANI]get env failed, ret: %{public}u", where, ret);
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(env, "@ohos.window.window", "runParentLifecycleEventCallback", nullptr,
+        AniWindowUtils::CallAniFunctionVoid(env, "@ohos:window.window", "runParentLifecycleEventCallback", nullptr,
             thisListener->aniCallback_, ani_int(windowId), static_cast<ani_int>(ParentLifeCycleEventType::INACTIVE));
     };
     if (!eventHandler_) {
@@ -1067,7 +1067,7 @@ void AniWindowListener::OnParentBackground(int32_t windowId)
             TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s: [ANI]get env failed, ret: %{public}u", where, ret);
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(env, "@ohos.window.window", "runParentLifecycleEventCallback", nullptr,
+        AniWindowUtils::CallAniFunctionVoid(env, "@ohos:window.window", "runParentLifecycleEventCallback", nullptr,
             thisListener->aniCallback_, ani_int(windowId), static_cast<ani_int>(ParentLifeCycleEventType::BACKGROUND));
     };
     if (!eventHandler_) {
@@ -1092,7 +1092,7 @@ void AniWindowListener::OnParentDestroyed(int32_t windowId)
             TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s: [ANI]get env failed, ret: %{public}u", where, ret);
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(env, "@ohos.window.window", "runParentLifecycleEventCallback", nullptr,
+        AniWindowUtils::CallAniFunctionVoid(env, "@ohos:window.window", "runParentLifecycleEventCallback", nullptr,
             thisListener->aniCallback_, ani_int(windowId), static_cast<ani_int>(ParentLifeCycleEventType::DESTROYED));
     };
     if (!eventHandler_) {

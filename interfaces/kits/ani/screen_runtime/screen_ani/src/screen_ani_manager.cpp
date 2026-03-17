@@ -756,10 +756,10 @@ ani_status ScreenManagerAni::ClassBindNativeFunctions(ani_env* env, ani_class sc
     }
     std::array staticMethods = {
         ani_native_function{ "nativeTransferStatic",
-                             "C{std.interop.ESValue}C{std.core.Object}:z",
+                             "C{std:interop.ESValue}C{std:core.Object}:z",
                              reinterpret_cast<void*>(ScreenAni::TransferStatic) },
         ani_native_function{
-            "nativeTransferDynamic", "l:C{std.interop.ESValue}", reinterpret_cast<void*>(ScreenAni::TransferDynamic) },
+            "nativeTransferDynamic", "l:C{std:interop.ESValue}", reinterpret_cast<void*>(ScreenAni::TransferDynamic) },
     };
     ret = env->Class_BindStaticNativeMethods(screenCls, staticMethods.data(), staticMethods.size());
     if (ret != ANI_OK) {
@@ -781,7 +781,7 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm* vm, uint32_t* result)
         return ANI_NOT_FOUND;
     }
     ani_namespace nsp;
-    if ((ret = env->FindNamespace("@ohos.screen.screen", &nsp)) != ANI_OK) {
+    if ((ret = env->FindNamespace("@ohos:screen.screen", &nsp)) != ANI_OK) {
         TLOGE(WmsLogTag::DMS, "[ANI] null env %{public}u", ret);
         return ANI_NOT_FOUND;
     }
@@ -793,7 +793,7 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm* vm, uint32_t* result)
     }
 
     ani_class screenCls = nullptr;
-    if ((ret = env->FindClass("@ohos.screen.screen.ScreenImpl", &screenCls)) != ANI_OK) {
+    if ((ret = env->FindClass("@ohos:screen.screen.ScreenImpl", &screenCls)) != ANI_OK) {
         TLOGE(WmsLogTag::DMS, "[ANI] null env %{public}u", ret);
         return ANI_NOT_FOUND;
     }

@@ -75,10 +75,10 @@ ani_status ScreenAniUtils::ConvertScreen(ani_env *env, sptr<Screen> screen, ani_
     env->Object_SetFieldByName_Long(obj, Builder::BuildPropertyName("activeModeIndex").c_str(),
         static_cast<ani_long>(info->GetModeId()));
     env->Object_SetFieldByName_Ref(obj, Builder::BuildPropertyName("orientation").c_str(),
-        ScreenAniUtils::CreateAniEnum(env, "@ohos.screen.screen.Orientation",
+        ScreenAniUtils::CreateAniEnum(env, "@ohos:screen.screen.Orientation",
         static_cast<ani_int>(info->GetOrientation())));
     env->Object_SetFieldByName_Ref(obj, Builder::BuildPropertyName("sourceMode").c_str(),
-        ScreenAniUtils::CreateAniEnum(env, "@ohos.screen.screen.ScreenSourceMode",
+        ScreenAniUtils::CreateAniEnum(env, "@ohos:screen.screen.ScreenSourceMode",
         static_cast<ani_int>(info->GetSourceMode())));
     std::unique_ptr<ScreenAni> screenAni = std::make_unique<ScreenAni>(screen);
     if (ANI_OK != env->Object_SetFieldByName_Long(obj, "screenNativeObj",
@@ -87,11 +87,11 @@ ani_status ScreenAniUtils::ConvertScreen(ani_env *env, sptr<Screen> screen, ani_
         return ANI_ERROR;
     }
     std::vector<sptr<SupportedScreenModes>> modes = info->GetModes();
-    ani_array screenModeInfos = NewNativeArray(env, "@ohos.screen.screen.ScreenModeInfoImpl",
+    ani_array screenModeInfos = NewNativeArray(env, "@ohos:screen.screen.ScreenModeInfoImpl",
         static_cast<uint32_t>(modes.size()));
     ani_size index = 0;
     for (auto mode : modes) {
-        ani_object screenModeInfo = NewNativeObject(env, "@ohos.screen.screen.ScreenModeInfoImpl");
+        ani_object screenModeInfo = NewNativeObject(env, "@ohos:screen.screen.ScreenModeInfoImpl");
         ConvertScreenMode(env, mode, screenModeInfo);
         if (ANI_OK != env->Array_Set(screenModeInfos, index, screenModeInfo)) {
             TLOGE(WmsLogTag::DMS, "[ANI] Array_Set_Ref fail");
@@ -403,7 +403,7 @@ ani_object ScreenAniUtils::CreateAniArray(ani_env* env, size_t size)
 {
     TLOGI(WmsLogTag::DMS, "[ANI] start");
     ani_class arrayCls;
-    if (env->FindClass("std.core.Array", &arrayCls) != ANI_OK) {
+    if (env->FindClass("std:core.Array", &arrayCls) != ANI_OK) {
         TLOGE(WmsLogTag::DMS, "Failed to find class std.core.Array");
         return CreateAniUndefined(env);
     }

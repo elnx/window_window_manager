@@ -71,7 +71,7 @@ ani_status unbox<ani_int>(ani_env *env, ani_object obj, ani_int *result)
 {
     if (g_intCls == nullptr) {
         ani_class intCls {};
-        auto status = env->FindClass("std.core.Int", &intCls);
+        auto status = env->FindClass("std:core.Int", &intCls);
         if (status != ANI_OK) {
             return status;
         }
@@ -143,7 +143,7 @@ void DisplayAniUtils::ConvertRoundedCorner(const std::vector<RoundedCorner>& rou
         ani_ref obj;
         env->Object_CallMethodByName_Ref(arrayObj, "$_get", "i:Y", &obj, (ani_int)i);
         env->Object_SetFieldByName_Ref(static_cast<ani_object>(obj), Builder::BuildPropertyName("type").c_str(),
-            DisplayAniUtils::CreateAniEnum(env, "@ohos.display.display.CornerType",
+            DisplayAniUtils::CreateAniEnum(env, "@ohos:display.display.CornerType",
             static_cast<ani_size>(roundedCornerArray[i].type)));
 
         ani_object positionObj = CreatePositionObject(env);
@@ -206,10 +206,10 @@ ani_status DisplayAniUtils::CvtDisplay(sptr<Display> display, ani_env* env, ani_
     env->Object_SetFieldByName_Boolean(obj, propName("alive").c_str(), info->GetAliveStatus());
     if (NATIVE_TO_JS_DISPLAY_STATE_MAP.count(info->GetDisplayState()) != 0) {
         env->Object_SetFieldByName_Ref(obj, propName("state").c_str(), DisplayAniUtils::CreateAniEnum(
-            env, "@ohos.display.display.DisplayState", static_cast<ani_size>(info->GetDisplayState())));
+            env, "@ohos:display.display.DisplayState", static_cast<ani_size>(info->GetDisplayState())));
     } else {
         env->Object_SetFieldByName_Ref(obj, propName("state").c_str(), DisplayAniUtils::CreateAniEnum(
-            env, "@ohos.display.display.DisplayState", static_cast<ani_size>(0)));
+            env, "@ohos:display.display.DisplayState", static_cast<ani_size>(0)));
     }
     env->Object_SetFieldByName_Int(obj, propName("refreshRate").c_str(), info->GetRefreshRate());
     env->Object_SetFieldByName_Int(obj, propName("rotation").c_str(), static_cast<uint32_t>(info->GetRotation()));
@@ -229,13 +229,13 @@ void DisplayAniUtils::CvtDisplayHelper(sptr<Display> display, ani_env* env, ani_
     env->Object_SetFieldByName_Long(obj, propName("availableHeight").c_str(), info->GetAvailableHeight());
     env->Object_SetFieldByName_Double(obj, propName("densityDPI").c_str(), info->GetVirtualPixelRatio() * DOT_PER_INCH);
     env->Object_SetFieldByName_Ref(obj, propName("orientation").c_str(), DisplayAniUtils::CreateAniEnum(
-        env, "@ohos.display.display.Orientation", static_cast<ani_size>(info->GetDisplayOrientation())));
+        env, "@ohos:display.display.Orientation", static_cast<ani_size>(info->GetDisplayOrientation())));
     env->Object_SetFieldByName_Double(obj, propName("densityPixels").c_str(), info->GetVirtualPixelRatio());
     env->Object_SetFieldByName_Double(obj, propName("scaledDensity").c_str(), info->GetVirtualPixelRatio());
     env->Object_SetFieldByName_Double(obj, propName("xDPI").c_str(), info->GetXDpi());
     env->Object_SetFieldByName_Double(obj, propName("yDPI").c_str(), info->GetYDpi());
     env->Object_SetFieldByName_Ref(obj, propName("screenShape").c_str(), DisplayAniUtils::CreateAniEnum(
-        env, "@ohos.display.display.ScreenShape", static_cast<ani_size>(info->GetScreenShape())));
+        env, "@ohos:display.display.ScreenShape", static_cast<ani_size>(info->GetScreenShape())));
     if (info->GetDisplaySourceMode() == DisplaySourceMode::MAIN ||
         info->GetDisplaySourceMode() == DisplaySourceMode::EXTEND) {
         env->Object_SetFieldByName_Long(obj, propName("x").c_str(), info->GetX());
@@ -245,7 +245,7 @@ void DisplayAniUtils::CvtDisplayHelper(sptr<Display> display, ani_env* env, ani_
         env->Object_SetFieldByName_Ref(obj, propName("y").c_str(), DisplayAniUtils::CreateAniUndefined(env));
     }
     env->Object_SetFieldByName_Ref(obj, propName("sourceMode").c_str(), DisplayAniUtils::CreateAniEnum(
-        env, "@ohos.display.display.DisplaySourceMode", static_cast<ani_size>(info->GetDisplaySourceMode())));
+        env, "@ohos:display.display.DisplaySourceMode", static_cast<ani_size>(info->GetDisplaySourceMode())));
     auto colorSpaces = info->GetColorSpaces();
     auto hdrFormats = info->GetHdrFormats();
     auto supportedRefreshRates = info->GetSupportedRefreshRate();
@@ -270,7 +270,7 @@ void DisplayAniUtils::CvtDisplayHelper(sptr<Display> display, ani_env* env, ani_
 ani_object DisplayAniUtils::CreateOptionalInt(ani_env *env, ani_int value)
 {
     ani_class intClass;
-    ani_status ret = env->FindClass("std.core.Int", &intClass);
+    ani_status ret = env->FindClass("std:core.Int", &intClass);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DMS, "[ANI] class not found");
         return DisplayAniUtils::CreateAniUndefined(env);
@@ -303,7 +303,7 @@ void DisplayAniUtils::CreateAniArrayInt(ani_env* env, ani_size size, ani_array *
     ani_int* aniArrayBuf = reinterpret_cast<ani_int *>(vec.data());
     ani_class intCls {};
     ani_method intCtor {};
-    if (ANI_OK != env->FindClass("std.core.Int", &intCls)) {
+    if (ANI_OK != env->FindClass("std:core.Int", &intCls)) {
         TLOGE(WmsLogTag::DMS, "[ANI] Find std.core.Int error");
         return;
     }
@@ -341,7 +341,7 @@ void DisplayAniUtils::CreateAniArrayDouble(ani_env* env, ani_size size,
     ani_double* aniArrayBuf = reinterpret_cast<ani_double *>(vecDoubles.data());
     ani_class doubleCls {};
     ani_method doubleCtor {};
-    if (ANI_OK != env->FindClass("std.core.Double", &doubleCls)) {
+    if (ANI_OK != env->FindClass("std:core.Double", &doubleCls)) {
         TLOGE(WmsLogTag::DMS, "[ANI] Find std.core.Double error");
         return;
     }
@@ -580,7 +580,7 @@ ani_status DisplayAniUtils::CallAniFunctionVoid(ani_env *env, const char* ns,
 ani_object DisplayAniUtils::CreateRectObject(ani_env *env)
 {
     ani_class aniClass{};
-    ani_status status = env->FindClass("@ohos.display.display.RectImpl", &aniClass);
+    ani_status status = env->FindClass("@ohos:display.display.RectImpl", &aniClass);
     if (status != ANI_OK) {
         TLOGE(WmsLogTag::DMS, "[ANI] class not found, status:%{public}d", static_cast<int32_t>(status));
         return nullptr;
@@ -603,7 +603,7 @@ ani_object DisplayAniUtils::CreateRectObject(ani_env *env)
 ani_object DisplayAniUtils::CreatePositionObject(ani_env* env)
 {
     ani_class aniClass{};
-    ani_status status = env->FindClass("@ohos.display.display.PositionImpl", &aniClass);
+    ani_status status = env->FindClass("@ohos:display.display.PositionImpl", &aniClass);
     if (status != ANI_OK) {
         TLOGE(WmsLogTag::DMS, "[ANI] class not found, status:%{public}d", static_cast<int32_t>(status));
         return nullptr;
@@ -626,7 +626,7 @@ ani_object DisplayAniUtils::CreatePositionObject(ani_env* env)
 ani_object DisplayAniUtils::CreateRelativePostionObject(ani_env* env)
 {
     ani_class aniClass{};
-    ani_status status = env->FindClass("@ohos.display.display.RelativePositionImpl", &aniClass);
+    ani_status status = env->FindClass("@ohos:display.display.RelativePositionImpl", &aniClass);
     if (status != ANI_OK) {
         TLOGE(WmsLogTag::DMS, "[ANI] class not found, status:%{public}d", static_cast<int32_t>(status));
         return nullptr;
@@ -818,7 +818,7 @@ ani_status DisplayAniUtils::CvtBrightnessInfo(ani_env* env, ani_object obj, Scre
 ani_object DisplayAniUtils::CreateBrightnessInfoObject(ani_env* env)
 {
     ani_class aniClass{};
-    ani_status status = env->FindClass("@ohos.display.display.ScreenBrightnessInfoImpl", &aniClass);
+    ani_status status = env->FindClass("@ohos:display.display.ScreenBrightnessInfoImpl", &aniClass);
     if (status != ANI_OK) {
         TLOGE(WmsLogTag::DMS, "[ANI] class not found, status:%{public}d", static_cast<int32_t>(status));
         return nullptr;

@@ -65,7 +65,7 @@ ani_ref CreateAniFbControllerObject(ani_env* env, const sptr<FloatingBallControl
     TLOGI(WmsLogTag::WMS_SYSTEM, "[FB]start");
     ani_class cls = nullptr;
     ani_status ret;
-    if ((ret = env->FindClass("@ohos.window.floatingBall.floatingBall.FbControllerInternal", &cls)) != ANI_OK) {
+    if ((ret = env->FindClass("@ohos:window.floatingBall.floatingBall.FbControllerInternal", &cls)) != ANI_OK) {
         TLOGD(WmsLogTag::WMS_SYSTEM, "[FB]failed to find class FbControllerInternal %{public}u", ret);
         return AniGetUndefined(env);
     }
@@ -432,7 +432,7 @@ ani_object AniFbController::CreateFloatingBallWindowInfoObject(ani_env* env, uin
     // find class of interface
     ani_class cls = nullptr;
     ani_status ret;
-    if ((ret = env->FindClass("@ohos.window.floatingBall.floatingBall.FloatingBallWindowInfoInner", &cls)) != ANI_OK) {
+    if ((ret = env->FindClass("@ohos:window.floatingBall.floatingBall.FloatingBallWindowInfoInner", &cls)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "[FB]failed to find class FloatingBallWindowInfoInner %{public}u", ret);
         return static_cast<ani_object>(AniGetUndefined(env));
     }
@@ -816,7 +816,7 @@ ani_status OHOS::Rosen::ANI_Controller_Constructor(ani_vm *vm, uint32_t *result)
     }
     // find namespace from @ohos.window.floatingBall.ets
     ani_class cls = nullptr;
-    if ((ret = env->FindClass("@ohos.window.floatingBall.floatingBall.FbControllerInternal", &cls)) != ANI_OK) {
+    if ((ret = env->FindClass("@ohos:window.floatingBall.floatingBall.FbControllerInternal", &cls)) != ANI_OK) {
         TLOGD(WmsLogTag::WMS_SYSTEM, "[FB]ANI_Controller_Constructor failed to find class, %{public}u", ret);
         return ANI_NOT_FOUND;
     }
