@@ -1152,7 +1152,6 @@ WSError SceneSession::OnSessionEvent(SessionEvent event, const SessionEventParam
             if (ret != WSError::WS_OK) {
                 return ret;
             }
-            session->InitializeCrossMoveDrag();
             session->moveDragController_->InitMoveDragProperty();
             if (session->pcFoldScreenController_) {
                 WSRect currRect;
@@ -1315,7 +1314,6 @@ WSError SceneSession::StartMovingWithCoordinate(int32_t offsetX, int32_t offsetY
             session->GetSessionRect().width_,
             session->GetSessionRect().height_
         };
-        session->InitializeCrossMoveDrag();
         session->moveDragController_->InitMoveDragProperty();
         MoveDragController::MoveCoordinateProperty property = { offsetX, offsetY, pointerPosX,
             pointerY, displayId, winRect };
@@ -4298,26 +4296,6 @@ bool SceneSession::SaveAspectRatio(float ratio)
 }
 
 /** @note @window.drag */
-void SceneSession::InitializeCrossMoveDrag()
-{
-    auto movedSurfaceNode = GetMoveDragTargetSurfaceNode();
-    if (!movedSurfaceNode) {
-        return;
-    }
-    auto parentNode = movedSurfaceNode->GetParent();
-    if (!parentNode) {
-        return;
-    }
-    auto property = GetSessionProperty();
-    if (!property) {
-        return;
-    }
-    auto originalPositionZ = movedSurfaceNode->GetStagingProperties().GetPositionZ();
-    moveDragController_->SetOriginalPositionZ(originalPositionZ);
-    moveDragController_->InitCrossDisplayProperty(property->GetDisplayId());
-}
-
-/** @note @window.drag */
 void SceneSession::HandleMoveDragSurfaceBounds(
     WSRect& rect, WSRect& globalRect, SizeChangeReason reason, TargetRectUpdateMode mode)
 {
@@ -4725,9 +4703,6 @@ void SceneSession::ThrowSlipDirectly(ThrowSlipMode throwSlipMode, const WSRectF&
 void SceneSession::OnMoveDragCallback(SizeChangeReason reason, TargetRectUpdateMode mode)
 {
     RETURN_IF_NULL_WITH_TAG(moveDragController_, WmsLogTag::WMS_LAYOUT);
-    if (reason == SizeChangeReason::DRAG_START) {
-        InitializeCrossMoveDrag();
-    }
     WSRect rect = moveDragController_->GetTargetRect(
         MoveDragController::TargetRectCoordinate::RELATED_TO_START_DISPLAY);
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER,
