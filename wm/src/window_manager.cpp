@@ -19,7 +19,6 @@
 #include <cinttypes>
 #include <shared_mutex>
 
-#include "display_manager.h"
 #include "input_manager.h"
 #include "marshalling_helper.h"
 #include "window_adapter.h"
