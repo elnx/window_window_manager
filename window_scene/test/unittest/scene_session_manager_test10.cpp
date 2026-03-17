@@ -1564,6 +1564,18 @@ HWTEST_F(SceneSessionManagerTest10, ListWindowInfo01, TestSize.Level1)
 }
 
 /**
+ * @tc.name: GetWindowIdentityInfo01
+ * @tc.desc: windowId invalid
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest10, GetWindowIdentityInfo01, TestSize.Level1)
+{
+    WindowIdentityInfo info;
+    ASSERT_EQ(ssm_->GetWindowIdentityInfo(static_cast<int32_t>(INVALID_WINDOW_ID), info),
+        WMError::WM_ERROR_INVALID_PARAM);
+}
+
+/**
  * @tc.name: FilterForListWindowInfo01
  * @tc.desc: ALL
  * @tc.type: FUNC

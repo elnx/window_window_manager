@@ -2175,6 +2175,37 @@ struct WindowDisplayInfo : public Parcelable {
 };
 
 /**
+ * @struct WindowIdentityInfo
+ *
+ * @brief Window identity info
+ */
+struct WindowIdentityInfo : public Parcelable {
+    int32_t windowId = static_cast<int32_t>(INVALID_WINDOW_ID);
+    std::string windowName;
+    DisplayId displayId = DISPLAY_ID_INVALID;
+    std::string displayName;
+
+    bool Marshalling(Parcel& parcel) const override
+    {
+        return parcel.WriteInt32(windowId) && parcel.WriteString(windowName) &&
+               parcel.WriteUint64(displayId) && parcel.WriteString(displayName);
+    }
+
+    static WindowIdentityInfo* Unmarshalling(Parcel& parcel)
+    {
+        WindowIdentityInfo* windowIdentityInfo = new WindowIdentityInfo();
+        if (!parcel.ReadInt32(windowIdentityInfo->windowId) ||
+            !parcel.ReadString(windowIdentityInfo->windowName) ||
+            !parcel.ReadUint64(windowIdentityInfo->displayId) ||
+            !parcel.ReadString(windowIdentityInfo->displayName)) {
+            delete windowIdentityInfo;
+            return nullptr;
+        }
+        return windowIdentityInfo;
+    }
+};
+
+/**
  * @struct WindowLayoutInfo
  *
  * @brief Layout info for all windows on the screen.

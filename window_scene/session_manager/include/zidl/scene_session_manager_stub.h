@@ -143,6 +143,7 @@ private:
     int HandleSetImageForRecentPixelMap(MessageParcel& data, MessageParcel& reply);
     int HandleRemoveImageForRecent(MessageParcel& data, MessageParcel& reply);
     int HandleGetDisplayIdByWindowId(MessageParcel& data, MessageParcel& reply);
+    int HandleGetWindowIdentityInfo(MessageParcel& data, MessageParcel& reply);
     int HandleSetGlobalDragResizeType(MessageParcel& data, MessageParcel& reply);
     int HandleGetGlobalDragResizeType(MessageParcel& data, MessageParcel& reply);
     int HandleSetAppDragResizeType(MessageParcel& data, MessageParcel& reply);

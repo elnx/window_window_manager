@@ -66,13 +66,6 @@ struct WindowLifeCycleInfo {
     std::string windowName;
 };
 
-struct WindowIdentityInfo {
- 	int32_t windowId = static_cast<int32_t>(INVALID_WINDOW_ID);
- 	std::string windowName;
- 	DisplayId displayId = DISPLAY_ID_INVALID;
- 	std::string displayName;
-};
-
 /**
  * @class IWMSConnectionChangedListener
  *
@@ -1041,15 +1034,6 @@ public:
      * @return WM_OK means get success, others means get failed.
      */
     WMError GetAllMainWindowInfo(std::vector<sptr<MainWindowInfo>>& infos) const;
-
-    /**
- 	* @brief Get window info by window id.
- 	*
- 	* @param windowId Window id.
- 	* @param windowInfo Window info with display id and display name.
- 	* @return WM_OK means get success, others means get failed.
- 	*/
- 	WMError GetWindowIdentityInfo(int32_t windowId, WindowIdentityInfo& windowInfo) const;
 
     /**
      * @brief Get main window snap shot.

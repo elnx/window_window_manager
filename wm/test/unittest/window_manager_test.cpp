@@ -2850,19 +2850,6 @@ HWTEST_F(WindowManagerTest, GetAllMainWindowInfo, TestSize.Level1)
 }
 
 /**
- * @tc.name: GetWindowIdentityInfo
- * @tc.desc: check GetWindowIdentityInfo
- * @tc.type: FUNC
- */
-HWTEST_F(WindowManagerTest, GetWindowIdentityInfo, TestSize.Level1)
-{
- 	ASSERT_NE(instance_, nullptr);
- 	WindowIdentityInfo info;
- 	WMError ret = instance_->GetWindowIdentityInfo(static_cast<int32_t>(INVALID_WINDOW_ID), info);
- 	ASSERT_EQ(WMError::WM_ERROR_INVALID_PARAM, ret);
-}
-
-/**
  * @tc.name: GetMainWindowSnapshot
  * @tc.desc: check GetMainWindowSnapshot
  * @tc.type: FUNC
