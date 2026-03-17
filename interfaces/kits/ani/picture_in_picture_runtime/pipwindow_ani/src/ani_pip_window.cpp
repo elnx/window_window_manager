@@ -635,7 +635,7 @@ ani_object AniPiPWindow::NativeTransferStatic(ani_env* aniEnv, ani_class cls, an
 
 ani_object AniPiPWindow::NativeTransferDynamic(ani_env* aniEnv, ani_class cls, ani_long nativeObj)
 {
-    // TLOGI(WmsLogTag::WMS_PIP, "start");
+    TLOGI(WmsLogTag::WMS_PIP, "start");
     // AniPipController* aniPipController = reinterpret_cast<AniPipController*>(nativeObj);
     // if (AniPipController == nullptr) {
     //     TLOGE(WmsLogTag::WMS_PIP, "AniPipController is nullptr");
