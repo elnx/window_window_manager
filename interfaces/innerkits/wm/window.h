@@ -5310,6 +5310,16 @@ public:
      * @brief Notify prepare to close float view window
      */
     virtual void NotifyPrepareCloseFloatView() {}
+
+    /**
+     * @brief update float view.
+     *
+     * @param fwTemplateInfo the template info of the float view.
+     */
+    virtual WMError UpdateFloatView(const FloatViewTemplateInfo& fwTemplateInfo)
+    {
+        return WMError::WM_OK;
+    }
 };
 }
 }

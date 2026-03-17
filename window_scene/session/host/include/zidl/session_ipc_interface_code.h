@@ -185,6 +185,7 @@ enum class SessionInterfaceCode {
 
     // Float View
     TRANS_ID_NOTIFY_FLOAT_VIEW_PREPARE_CLOSE,
+    TRANS_ID_UPDATE_FLOAT_VIEW,
 };
 } // namespace Rosen
 } // namespace OHOS

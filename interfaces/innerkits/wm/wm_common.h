@@ -1962,6 +1962,66 @@ struct PiPTemplateInfo : public Parcelable {
     }
 };
 
+struct FloatViewWindowInfo : public Parcelable {
+    Rect windowRect_ {};
+    Rect titlebarRect_ {};
+    float scale_ {1.0f};
+    bool inSidebar_ {false};
+
+    FloatViewWindowInfo() {}
+
+    static inline bool WriteRectParcel(Parcel& parcel, const Rect& rect)
+    {
+        return parcel.WriteInt32(rect.posX_) && parcel.WriteInt32(rect.posY_) &&
+            parcel.WriteUint32(rect.width_) && parcel.WriteUint32(rect.height_);
+    }
+
+    static inline bool ReadRectParcel(Parcel& parcel, Rect& rect)
+    {
+        return parcel.ReadInt32(rect.posX_) && parcel.ReadInt32(rect.posY_) &&
+            parcel.ReadUint32(rect.width_) && parcel.ReadUint32(rect.height_);
+    }
+
+    bool Marshalling(Parcel& parcel) const override
+    {
+        if (!WriteRectParcel(parcel, windowRect_) || !WriteRectParcel(parcel, titlebarRect_)) {
+            return false;
+        }
+        if (!parcel.WriteFloat(scale_) || !parcel.WriteBool(inSidebar_)) {
+            return false;
+        }
+        return true;
+    }
+
+    static FloatViewWindowInfo* Unmarshalling(Parcel& parcel)
+    {
+        auto* floatViewWindowInfo = new FloatViewWindowInfo();
+        if (!ReadRectParcel(parcel, floatViewWindowInfo->windowRect_) ||
+            !ReadRectParcel(parcel, floatViewWindowInfo->titlebarRect_)) {
+            delete floatViewWindowInfo;
+            return nullptr;
+        }
+        if (!parcel.ReadFloat(floatViewWindowInfo->scale_) || !parcel.ReadBool(floatViewWindowInfo->inSidebar_)) {
+            delete floatViewWindowInfo;
+            return nullptr;
+        }
+        return floatViewWindowInfo;
+    }
+
+    std::string ToString() const
+    {
+        constexpr int precision = 6; // Print float with precision of 6 decimal places.
+        std::ostringstream oss;
+        oss << "window rect [" << windowRect_.posX_ << " " << windowRect_.posY_ << " "
+            << windowRect_.width_ << " " << windowRect_.height_ << "]"
+            << " titlebar rect [" << titlebarRect_.posX_ << " " << titlebarRect_.posY_ << " "
+            << titlebarRect_.width_ << " " << titlebarRect_.height_ << "]"
+            << " scale [" << std::fixed << std::setprecision(precision) << scale_ << "]"
+            << " in sidebar [" << std::boolalpha << inSidebar_ << "]";
+        return oss.str();
+    }
+};
+
 
 /**
  * @brief Enumerates floating ball state.

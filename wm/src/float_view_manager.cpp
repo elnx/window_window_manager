@@ -78,5 +78,13 @@ void FloatViewManager::DoActionClose()
         controller->StopFloatView();
     }
 }
+
+void FloatViewManager::SyncFwWindowInfo(uint32_t windowId, const FloatViewWindowInfo& windowInfo)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "SyncFwWindowInfo in");
+    if (auto controller = GetActiveController()) {
+        controller->SyncWindowInfo(windowId, windowInfo);
+    }
+}
 } // namespace Rosen
 } // namespace OHOS

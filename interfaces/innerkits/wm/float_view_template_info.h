@@ -26,15 +26,18 @@ public:
 
     uint32_t template_ {};
     bool visibleInApp_ {false};
+    bool bindWithFloatingBall_ {false};
     Rect rect_ {};
 
     // LCOV_EXCL_START
     bool Marshalling(Parcel& parcel) const override
     {
-        if (!parcel.WriteUint32(template_) || !parcel.WriteBool(visibleInApp_)) {
+        if (!parcel.WriteUint32(template_) || !parcel.WriteBool(visibleInApp_) ||
+            !parcel.WriteBool(bindWithFloatingBall_)) {
             return false;
         }
-        if (!rect_.Marshalling(parcel)) {
+        if (!parcel.WriteInt32(rect_.posX_) || !parcel.WriteInt32(rect_.posY_) ||
+            !parcel.WriteUint32(rect_.width_) || !parcel.WriteUint32(rect_.height_)) {
             return false;
         }
         return true;
@@ -44,12 +47,14 @@ public:
     static FloatViewTemplateInfo* Unmarshalling(Parcel& parcel)
     {
         std::unique_ptr<FloatViewTemplateInfo> fwTemplateInfo = std::make_unique<FloatViewTemplateInfo>();
-        if (!parcel.ReadUint32(fwTemplateInfo->template_) || !parcel.ReadBool(fwTemplateInfo->visibleInApp_)) {
+        if (!parcel.ReadUint32(fwTemplateInfo->template_) || !parcel.ReadBool(fwTemplateInfo->visibleInApp_) ||
+            !parcel.ReadBool(fwTemplateInfo->bindWithFloatingBall_)) {
             return nullptr;
         }
-        Rect rect;
-        rect.Unmarshalling(parcel);
-        fwTemplateInfo->rect_ = rect;
+        if (!parcel.ReadInt32(fwTemplateInfo->rect_.posX_) || !parcel.ReadInt32(fwTemplateInfo->rect_.posY_) ||
+            !parcel.ReadUint32(fwTemplateInfo->rect_.width_) || !parcel.ReadUint32(fwTemplateInfo->rect_.height_)) {
+            return nullptr;
+        }
         return fwTemplateInfo.release();
     }
 };

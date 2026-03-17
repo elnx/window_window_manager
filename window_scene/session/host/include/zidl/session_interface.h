@@ -744,6 +744,16 @@ public:
     {
         return WSError::WS_OK;
     }
+
+    /**
+     * @brief update float view.
+     *
+     * @param fwTemplateInfo the template info of the float view.
+     */
+    virtual WMError UpdateFloatView(const FloatViewTemplateInfo& fwTemplateInfo)
+    {
+        return WMError::WM_OK;
+    }
 };
 } // namespace OHOS::Rosen
 

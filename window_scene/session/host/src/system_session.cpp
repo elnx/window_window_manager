@@ -843,4 +843,76 @@ WSError SystemSession::SendFwActionEvent(const std::string& action)
     }
     return sessionStage_->SendFwActionEvent(action);
 }
+
+WSError SystemSession::SyncFwWindowInfo(const FloatViewWindowInfo& windowInfo)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "SyncFwWindowInfo");
+    if (!sessionStage_) {
+        return WSError::WS_ERROR_NULLPTR;
+    }
+    return sessionStage_->SyncFwWindowInfo(windowInfo);
+}
+
+WMError SystemSession::UpdateFloatView(const FloatViewTemplateInfo& fwTemplateInfo)
+{
+    if (!WindowHelper::IsFwWindow(GetWindowType())) {
+        return WMError::WM_DO_NOTHING;
+    }
+
+    if (fwTemplateInfo.template_ >= static_cast<uint32_t>(FloatViewTemplate::END)) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "Template %{public}d is invalid", fwTemplateInfo.template_);
+        return WMError::WM_DO_NOTHING;
+    }
+
+    int32_t callingPid = IPCSkeleton::GetCallingPid();
+    auto task = [weakThis = wptr(this), fwTemplateInfo, callingPid, where = __func__] {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_SYSTEM, "%{public}s session is null", where);
+            return WMError::WM_ERROR_INVALID_OPERATION;
+        }
+        if (callingPid != session->GetCallingPid()) {
+            TLOGNW(WmsLogTag::WMS_SYSTEM, "%{public}s permission denied, not call by the same process", where);
+            return WMError::WM_ERROR_INVALID_CALLING;
+        }
+        session->NotifyUpdateFloatView(fwTemplateInfo);
+        return WMError::WM_OK;
+    };
+    PostTask(std::move(task), __func__);
+    return WMError::WM_OK;
+}
+
+void SystemSession::NotifyUpdateFloatView(const FloatViewTemplateInfo& fwTemplateInfo)
+{
+    PostTask([weakThis = wptr(this), fwTemplateInfo, where = __func__] {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s session is null", where);
+            return;
+        }
+        session->SetFwTemplateInfo(fwTemplateInfo);
+        if (session->updateFloatViewFunc_) {
+            session->updateFloatViewFunc_(fwTemplateInfo);
+        } else {
+            session->needUpdateFw_ = true;
+        }
+    }, __func__);
+}
+
+void SystemSession::SetFloatViewUpdateCallback(NotifyUpdateFloatViewFunc&& func)
+{
+    PostTask([weakThis = wptr(this), func = std::move(func), where = __func__] {
+        auto session = weakThis.promote();
+        if (!session || !func) {
+            TLOGNE(WmsLogTag::WMS_SYSTEM, "%{public}s update float view func is null", where);
+            return;
+        }
+        session->updateFloatViewFunc_ = std::move(func);
+        if (session->needUpdateFw_) {
+            TLOGW(WmsLogTag::WMS_SYSTEM, "Update float view when register callBack");
+            session->updateFloatViewFunc_(session->GetFwTemplateInfo());
+            session->needUpdateFw_ = false;
+        }
+    }, __func__);
+}
 } // namespace OHOS::Rosen

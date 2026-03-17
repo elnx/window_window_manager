@@ -404,6 +404,9 @@ public:
     virtual FloatViewTemplateInfo GetFwTemplateInfo() const { return fwTemplateInfo_; };
     virtual void SetFloatViewStopCallback(NotifyStopFloatViewFunc&& func) {};
     virtual WSError SendFwActionEvent(const std::string& action) { return WSError::WS_OK; };
+    virtual WSError SyncFwWindowInfo(const FloatViewWindowInfo& windowInfo) { return WSError::WS_OK; };
+    WMError UpdateFloatView(const FloatViewTemplateInfo& fwTemplateInfo) override { return WMError::WM_OK; };
+    virtual void SetFloatViewUpdateCallback(NotifyUpdateFloatViewFunc&& func) {};
 
     /*
      * Float Window
@@ -1203,6 +1206,7 @@ protected:
      * Float View Window
      */
     virtual void NotifyStopFloatView() {};
+    virtual void NotifyUpdateFloatView(const FloatViewTemplateInfo& fwTemplateInfo) {};
     FloatViewTemplateInfo fwTemplateInfo_ = {};
     mutable std::mutex fwTemplateMutex_;
 
