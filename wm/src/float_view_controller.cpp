@@ -51,6 +51,12 @@ void FloatViewController::UpdateMainWindow(const sptr<Window>& mainWindow)
     mainWindowId_ = mainWindow->GetWindowId();
 }
 
+FwWindowState FloatViewController::GetCurState()
+{
+    std::lock_guard<std::mutex> lock(controllerMutex_);
+    return curState_;
+}
+
 WMError FloatViewController::StartFloatView()
 {
     {
@@ -328,6 +334,21 @@ void FloatViewController::SyncWindowInfo(uint32_t windowId, const FloatViewWindo
     }
     windowInfo_ = windowInfo;
     // todo: rect change 
+}
+
+void FloatViewController::SyncLimits(uint32_t windowId, const FloatViewLimits& limits)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "SyncLimits called");
+    if (window_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "window is nullptr when SyncLimits");
+        return;
+    }
+    if (window_->GetWindowId() != windowId) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "window id is not matched when SyncLimits, "
+           "windowId: %{public}u, infoWindowId: %{public}u", window_->GetWindowId(), windowId);
+        return;
+    }
+    // todo: limits change
 }
 
 FloatViewWindowInfo FloatViewController::GetWindowInfo() const

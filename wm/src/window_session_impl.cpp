@@ -6535,6 +6535,18 @@ WSError WindowSessionImpl::SyncFwWindowInfo(const FloatViewWindowInfo& windowInf
     return WSError::WS_OK;
 }
 
+WSError WindowSessionImpl::SyncFwLimits(const FloatViewLimits& limits)
+{
+    auto windowId = GetWindowId();
+    TLOGI(WmsLogTag::WMS_SYSTEM, "SyncFwLimits, windowId: %{public}u, limits %{public}s", windowId,
+        limits.ToString().c_str());
+    auto task = [limits, windowId]() {
+        FloatViewManager::SyncFwLimits(windowId, limits);
+    };
+    handler_->PostTask(task, "WMS_WindowSessionImpl_SyncFwLimits");
+    return WSError::WS_OK;
+}
+
 WMError WindowSessionImpl::RegisterTouchOutsideListener(const sptr<ITouchOutsideListener>& listener)
 {
     bool isUpdate = false;

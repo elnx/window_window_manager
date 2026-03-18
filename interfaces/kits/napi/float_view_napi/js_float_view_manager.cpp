@@ -20,7 +20,9 @@
 #include "float_view_manager.h"
 
 #include "window_manager_hilog.h"
+#include "window_manager.h"
 #include "js_err_utils.h"
+#include "singleton_container.h"
 
 namespace OHOS {
 namespace Rosen {
@@ -53,6 +55,11 @@ napi_value JsFloatViewManager::OnCreateFloatViewController(napi_env env, napi_ca
     if (!errMsg.empty()) {
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, errMsg);
     }
+    return CreateFloatViewControllerTask(env, option);
+}
+
+napi_value JsFloatViewManager::CreateFloatViewControllerTask(napi_env env, const FwOption &option)
+{
     std::shared_ptr<WmErrorCode> errCodePtr = std::make_shared<WmErrorCode>(WmErrorCode::WM_OK);
     sptr<FloatViewController> floatViewController = sptr<FloatViewController>::MakeSptr(option, env);
     NapiAsyncTask::ExecuteCallback execute = [errCodePtr, floatViewController, option] {
@@ -156,6 +163,29 @@ napi_value JsFloatViewManager::OnIsFloatViewEnabled(napi_env env, napi_callback_
     return CreateJsValue(env, isSupportFloatView);
 }
 
+napi_value JsFloatViewManager::GetFloatViewLimits(napi_env env, napi_callback_info info)
+{
+    JsFloatViewManager* me = CheckParamsAndGetThis<JsFloatViewManager>(env, info);
+    return (me != nullptr) ? me->OnGetFloatViewLimits(env, info) : nullptr;
+}
+
+napi_value JsFloatViewManager::OnGetFloatViewLimits(napi_env env, napi_callback_info info)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "OnGetFloatViewLimits");
+    FloatViewLimits limits;
+    WMError errCode = SingletonContainer::Get<WindowManager>().GetFloatViewLimits(limits);
+    if (errCode == WMError::WM_OK) {
+       return NapiThrowError(env, WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY,
+            "Failed to get global float view limits.");
+    }
+    auto jsObject = CreateJsFloatViewLimitsObject(env, limits);
+    if (jsObject == nullptr) {
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
+            "Failed to create js object.");
+    }
+    return jsObject;
+}
+
 napi_value JsFloatViewWMInit(napi_env env, napi_value exportObj)
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "JsFloatViewWMInit");
@@ -169,6 +199,7 @@ napi_value JsFloatViewWMInit(napi_env env, napi_value exportObj)
     const char* moduleName = "JsFloatViewManager";
     BindNativeFunction(env, exportObj, "create", moduleName, JsFloatViewManager::CreateFloatViewController);
     BindNativeFunction(env, exportObj, "isFloatViewEnabled", moduleName, JsFloatViewManager::IsFloatViewEnabled);
+    BindNativeFunction(env, exportObj, "getFloatViewLimits", moduleName, JsFloatViewManager::GetFloatViewLimits);
     InitFwEnums(env, exportObj);
     return NapiGetUndefined(env);
 }
