@@ -557,6 +557,7 @@ struct SessionInfo {
         want = newWant;
     }
 
+    // TODO: 里面已经包含 isWindowLimitsForcible 字段
     std::shared_ptr<WindowCreateParams> windowCreateParams = nullptr;
 };
 
