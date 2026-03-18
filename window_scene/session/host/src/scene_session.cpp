@@ -8768,9 +8768,10 @@ WSError SceneSession::SetWindowAnchorInfo(const WindowAnchorInfo& windowAnchorIn
 {
     auto property = GetSessionProperty();
     if(windowAnchorInfo.isAnchoredByAttach_ && !SessionPermission::IsSystemCalling()) {
-        TLOGE(WmsLogTag::WMS_LIFE, "Not system app, no permission");
-        return WSError::WS_ERROR_INVALID_OPERATION;
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Not system app, no permission");
+        return WSError::WS_ERROR_INVALID_NOT_SYSTEM_APP;
     }
+    auto parentSession = GetParentSession();
     if (WindowHelper::IsMainWindow(session->parentSession_ != nullptr && session->parentSession_->GetWindowType()))
     {
         TLOGE(WmsLogTag::WMS_SUB, "parent window is valid");
