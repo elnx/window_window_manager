@@ -379,7 +379,7 @@ public:
 
     void SetIsShowDecorInFreeMultiWindow(bool isShow);
     bool GetIsShowDecorInFreeMultiWindow() const;
-    void SetIsNeedUpdateShowDecor(bool isByApi);
+    void SetIsNeedUpdateShowDecor(bool isNeed);
  	bool GetIsNeedUpdateShowDecor() const;
 
     /*
