@@ -379,6 +379,8 @@ public:
 
     void SetIsShowDecorInFreeMultiWindow(bool isShow);
     bool GetIsShowDecorInFreeMultiWindow() const;
+    void SetIsShowDecorInFreeMultiWindowByApi(bool isByApi);
+ 	bool GetIsShowDecorInFreeMultiWindowByApi() const;
 
     /*
      * Window Layout
@@ -665,6 +667,7 @@ private:
     std::unordered_map<WindowTransitionType, std::shared_ptr<TransitionAnimation>> transitionAnimationConfig_;
 
     bool isShowDecorInFreeMultiWindow_ { true };
+    bool isShowDecorInFreeMultiWindowByApi_ { false };
 
     /*
      * Window Layout
