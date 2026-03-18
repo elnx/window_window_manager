@@ -610,6 +610,20 @@ bool ConvertWindowCreateParamsFromAniValue(ani_env* env, ani_object aniObject,
     if (status == ANI_OK) {
         windowCreateParams.needAnimation = std::make_shared<bool>(isNeeded);
     }
+    // TODO: to be optimized
+    // Parse optional prop: isWindowLimitsForcible
+    ani_ref aniIsWindowLimitsForcible = nullptr;
+    status = env->Object_GetPropertyByName_Ref(aniObject, "isWindowLimitsForcible", &aniIsWindowLimitsForcible);
+    if (status == ANI_OK) {
+        ani_boolean isUndefined = ANI_FALSE;
+        env->Reference_IsUndefined(aniIsWindowLimitsForcible, &isUndefined);
+        if (!isUndefined) {
+            ani_boolean isWindowLimitsForcible = false;
+            env->Object_CallMethodByName_Boolean(
+                static_cast<ani_object>(aniIsWindowLimitsForcible), "toBoolean", ":z", &isWindowLimitsForcible);
+            windowCreateParams.isWindowLimitsForcible = static_cast<bool>(isWindowLimitsForcible);
+        }
+    }
     return true;
 }
 
