@@ -1880,6 +1880,10 @@ napi_value CreateJsSessionInfo(napi_env env, const SessionInfo& sessionInfo,
         napi_set_named_property(env, objValue, "needAnimation",
             CreateJsValue(env, *(sessionInfo.windowCreateParams->needAnimation)));
     }
+    if (sessionInfo.windowCreateParams) {
+        napi_set_named_property(env, objValue, "isWindowLimitsForcible",
+            CreateJsValue(env, sessionInfo.windowCreateParams->isWindowLimitsForcible));
+    }
     napi_set_named_property(env, objValue, "atomicServiceInfo",
         CreateJsAtomicServiceInfo(env, sessionInfo.atomicServiceInfo_));
     napi_set_named_property(env, objValue, "isTargetPlugin",
