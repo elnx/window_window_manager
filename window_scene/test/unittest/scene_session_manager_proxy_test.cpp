@@ -51,6 +51,30 @@ void sceneSessionManagerProxyTest::TearDown() {}
 
 namespace {
 /**
+ * @tc.name: NotifyDumpInfoResult
+ * @tc.desc: NotifyDumpInfoResult
+ * @tc.type: FUNC
+ */
+HWTEST_F(sceneSessionManagerProxyTest, NotifyDumpInfoResult, TestSize.Level1)
+{
+    sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
+    ASSERT_NE(iRemoteObjectMocker, nullptr);
+    sptr<SceneSessionManagerProxy> sceneSessionManagerProxy =
+        sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
+
+    std::vector<std::string> info;
+    info.push_back("test1");
+    info.push_back("test2");
+
+    MockMessageParcel::ClearAllErrorFlag();
+    sceneSessionManagerProxy->NotifyDumpInfoResult(info);
+    // WriteUint64 failed
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetWriteUint64ErrorFlag(true);
+    sceneSessionManagerProxy->NotifyDumpInfoResult(info);
+}
+
+/**
  * @tc.name: CreateAndConnectSpecificSession
  * @tc.desc: normal function
  * @tc.type: FUNC
@@ -942,6 +966,23 @@ HWTEST_F(sceneSessionManagerProxyTest, GetSnapshotByWindowId, TestSize.Level1)
     std::shared_ptr<Media::PixelMap> pixelMap = nullptr;
     WMError ret = sceneSessionManagerProxy->GetSnapshotByWindowId(windowId, pixelMap);
     ASSERT_EQ(WMError::WM_ERROR_IPC_FAILED, ret);
+}
+
+/**
+ * @tc.name: Snapshot
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(sceneSessionManagerProxyTest, Snapshot, TestSize.Level1)
+{
+    sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
+    auto sceneSessionManagerProxy = sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
+    int32_t windowId = -1;
+    std::shared_ptr<Media::PixelMap> pixelMap = nullptr;
+    SnapshotConfig config;
+    WMError ret = sceneSessionManagerProxy->Snapshot(pixelMap, windowId, config);
+    ASSERT_EQ(WMError::WM_ERROR_IPC_FAILED, ret);
+    ASSERT_EQ(nullptr, pixelMap);
 }
 
 /**
@@ -1943,6 +1984,9 @@ HWTEST_F(sceneSessionManagerProxyTest, UnregisterIAbilityManagerCollaborator, Te
 
     int32_t type = 0;
     WSError res = sceneSessionManagerProxy->UnregisterIAbilityManagerCollaborator(type);
+    ASSERT_EQ(WSError::WS_ERROR_INVALID_PARAM, res);
+    type = 1;
+    res = sceneSessionManagerProxy->UnregisterIAbilityManagerCollaborator(type);
     ASSERT_EQ(WSError::WS_OK, res);
     sceneSessionManagerProxy = sptr<SceneSessionManagerProxy>::MakeSptr(nullptr);
     res = sceneSessionManagerProxy->UnregisterIAbilityManagerCollaborator(type);

@@ -93,7 +93,6 @@
           "zlib",
           "screenlock_mgr",
           "os_account",
-          "time_service",
           "ets_frontend",
           "selinux_adapter"
         ],
