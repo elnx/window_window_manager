@@ -622,11 +622,11 @@ WindowManager& WindowManager::GetInstance(const int32_t userId)
      */
     int32_t clientUserId = GetUserIdByUid(getuid());
     if (clientUserId != SYSTEM_USERID || userId <= INVALID_USER_ID) {
+        TLOGD(WmsLogTag::WMS_MULTI_USER, "get default instance, userId: %{public}d", userId);
         return GetInstance();
     }
-
     if (!WindowManager::IsMultiInstanceEnabled()) {
-        TLOGD(WmsLogTag::WMS_MULTI_USER, "get default instance, userId: %{public}d", userId);
+        TLOGD(WmsLogTag::WMS_MULTI_USER, "get default instance in muti, userId: %{public}d", userId);
         return GetInstance();
     }
 
@@ -638,6 +638,7 @@ WindowManager& WindowManager::GetInstance(const int32_t userId)
     std::lock_guard<std::mutex> lock(windowManagerMapMutex_);
     auto iter = windowManagerMap_.find(userId);
     if (iter != windowManagerMap_.end() && iter->second) {
+        TLOGD(WmsLogTag::WMS_MULTI_USER, "get existing instance, userId: %{public}d", userId);
         return *iter->second;
     }
     TLOGI(WmsLogTag::WMS_MULTI_USER, "create new instance, userId: %{public}d", userId);

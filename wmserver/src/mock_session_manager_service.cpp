@@ -75,7 +75,7 @@ public:
     void OnRemoteDied(const wptr<IRemoteObject>& wptrDeath) override
     {
         TLOGW(WmsLogTag::WMS_RECOVER, "Client died, pid = %{public}d, isLite = %{public}d", pid_, isLite_);
-        MockSessionManagerService::GetInstance().UnregisterSMSRecoverListenerInner(userId_, displayId_, pid_, isLite_);
+        MockSessionManagerService::GetInstance().UnregisterSMSRecoverListenerInner(userId_, displayId_, pid_, isLite_, INVALID_USER_ID);
         if (!isLite_) {
             MockSessionManagerService::GetInstance().ResetSpecificWindowZIndex(userId_, pid_);
         }
@@ -626,9 +626,15 @@ void MockSessionManagerService::NotifySceneBoardAvailableToSystemAppClient(int32
         auto displayIter = mapWithUserId.find(displayId);
         if (displayIter != mapWithUserId.end()) {
             for (auto& pidIter : displayIter->second) {
-                auto userIdIter = pidIter.second.find(userId);
-                if (userIdIter != pidIter.second.end() && userIdIter->second) {
-                    listeners.push_back({pidIter.first, userIdIter->second});
+                // 只回调特定的userID
+                // auto userIdIter = pidIter.second.find(wmsUserId);  // ❌ 只查找特定 userId
+                // if (userIdIter != pidIter.second.end() && userIdIter->second) {
+                //     listeners.push_back({pidIter.first, userIdIter->second});
+                // }
+                for (auto& userIdIter : pidIter.second) {
+                    if (userIdIter.second) {
+                        listeners.push_back({pidIter.first, userIdIter.second});
+                    }
                 }
             }
         }
@@ -744,9 +750,15 @@ void MockSessionManagerService::NotifyWMSConnectionChangedToClient(int32_t wmsUs
         auto displayIter = mapWithUserId.find(screenId);
         if (displayIter != mapWithUserId.end()) {
             for (auto& pidIter : displayIter->second) {
-                auto userIdIter = pidIter.second.find(wmsUserId);
-                if (userIdIter != pidIter.second.end() && userIdIter->second) {
-                    listeners.push_back({pidIter.first, userIdIter->second});
+                // 只回调特定的userID
+                // auto userIdIter = pidIter.second.find(wmsUserId);  // ❌ 只查找特定 userId
+                // if (userIdIter != pidIter.second.end() && userIdIter->second) {
+                //     listeners.push_back({pidIter.first, userIdIter->second});
+                // }
+                for (auto& userIdIter : pidIter.second) {
+                    if (userIdIter.second) {
+                        listeners.push_back({pidIter.first, userIdIter.second});
+                    }
                 }
             }
         }
