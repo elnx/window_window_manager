@@ -1698,6 +1698,13 @@ void Session::InitSessionPropertyWhenConnect(const sptr<WindowSessionProperty>& 
         GetSessionInfo().abilityInfo->windowModes : GetSessionInfo().supportedWindowModes;
     property->SetSupportedWindowModes(supportedWindowModes);
     property->SetWindowSizeLimits(GetSessionInfo().windowSizeLimits);
+
+    auto windowCreateParams = GetSessionInfo().windowCreateParams;
+    bool isWindowLimitsForcible = windowCreateParams ? windowCreateParams->isWindowLimitsForcible : false;
+    TLOGI(WmsLogTag::WMS_LAYOUT,
+          "id: %{public}d, isWindowLimitsForcible: %{public}d", GetPersistentId(), isWindowLimitsForcible);
+    property->SetIsWindowLimitsForcible(isWindowLimitsForcible);
+
     property->SetIsAtomicService(GetSessionInfo().isAtomicService_);
     property->SetRequestedOrientation(GetSessionProperty()->GetRequestedOrientation());
     property->SetDefaultRequestedOrientation(GetSessionProperty()->GetDefaultRequestedOrientation());
