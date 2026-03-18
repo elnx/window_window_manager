@@ -912,8 +912,6 @@ void AniWindowListener::OnParentWindowSizeChange(Rect rect)
             TLOGNE(WmsLogTag::WMS_LAYOUT, "this listener, vm or callback is nullptr");
             return;
         }
-        RETURN_IF_NULL(listener);
-        RETURN_IF_NULL(listener->aniCallback_);
 
         auto aniVm = AniVm(vm);
         auto env = aniVm.GetAniEnv();
