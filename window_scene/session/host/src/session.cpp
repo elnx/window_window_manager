@@ -5983,6 +5983,8 @@ WSError Session::SetIsShowDecorInFreeMultiWindow(bool isShow)
 {
     property->SetIsShowDecorInFreeMultiWindowByApi(true);
  	property->SetIsShowDecorInFreeMultiWindow(isShow);
+    property->SetIsShowDecorInFreeMultiWindowByApi(true);
+ 	property->SetIsShowDecorInFreeMultiWindow(isShow);
     if (!IsSessionValid()) {
         TLOGE(WmsLogTag::WMS_DECOR, "Session is invalid, id: %{public}d state: %{public}u",
             GetPersistentId(), GetSessionState());
