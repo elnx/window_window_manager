@@ -638,7 +638,7 @@ void JsSceneSession::BindNativeMethod(napi_env env, napi_value objValue, const c
     BindNativeFunction(env, objValue, "getSceneNodeCount", moduleName,
         JsSceneSession::GetSceneNodeCount);
     BindNativeFunction(env, objValue, "sendFwActionEvent", moduleName, JsSceneSession::SendFwActionEvent);
-    BindNativeFunction(env, objValue, "SyncFwWindowInfo", moduleName, JsSceneSession::SyncFwWindowInfo);
+    BindNativeFunction(env, objValue, "syncFwWindowInfo", moduleName, JsSceneSession::SyncFwWindowInfo);
 }
 
 void JsSceneSession::BindNativeMethodForKeyboard(napi_env env, napi_value objValue, const char* moduleName)
@@ -6631,12 +6631,6 @@ napi_value JsSceneSession::OnSyncFwWindowInfo(napi_env env, napi_callback_info i
         napi_get_named_property(env, jsWindowInfo, "scale", &jsScale);
         ConvertFromJsValue(env, jsScale, scale);
         windowInfo.scale_ = static_cast<float>(scale);
-    }
-    napi_has_named_property(env, jsWindowInfo, "inSidebar", &hasProperty);
-    if (hasProperty) {
-        napi_value jsInSidebar = nullptr;
-        napi_get_named_property(env, jsWindowInfo, "inSidebar", &jsInSidebar);
-        ConvertFromJsValue(env, jsInSidebar, windowInfo.inSidebar_);
     }
 
     auto session = weakSession_.promote();

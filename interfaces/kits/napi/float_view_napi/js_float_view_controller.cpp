@@ -370,7 +370,8 @@ napi_value JsFloatViewController::OnGetWindowProperties(napi_env env, napi_callb
             "window is null.");
     }
     auto windowInfo = fwbController->GetWindowInfo();
-    auto jsObject = CreateJsFwWindowInfoObject(env, fwWindow, windowInfo);
+    auto state = fwbController->GetCurState();
+    auto jsObject = CreateJsFwWindowInfoObject(env, fwWindow, windowInfo, state);
     if (jsObject == nullptr) {
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
             "Failed to create js object.");

@@ -276,6 +276,8 @@ int SessionStageStub::OnRemoteRequest(uint32_t code, MessageParcel& data, Messag
             return HandleSendFwActionEvent(data, reply);
         case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_SYNC_FW_WINDOW_INFO):
             return HandleSyncFwWindowInfo(data, reply);
+        case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_SYNC_FW_LIMITS):
+            return HandleSyncFwLimits(data, reply);
         default:
             WLOGFE("Failed to find function handler!");
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
@@ -911,11 +913,27 @@ int SessionStageStub::HandleSyncFwWindowInfo(MessageParcel& data, MessageParcel&
     TLOGD(WmsLogTag::WMS_SYSTEM, "HandleSyncFwWindowInfo");
     sptr<FloatViewWindowInfo> windowInfo = data.ReadParcelable<FloatViewWindowInfo>();
     if (windowInfo == nullptr) {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "Read windowInfo failed");
+        TLOGE(WmsLogTag::WMS_SYSTEM, "Read windowInfo failed");
         reply.WriteInt32(static_cast<int32_t>(WSError::WS_ERROR_IPC_FAILED));
         return ERR_INVALID_VALUE;
     }
     auto error = SyncFwWindowInfo(*windowInfo);
+    if (!reply.WriteInt32(static_cast<int32_t>(error))) {
+        return ERR_INVALID_VALUE;
+    }
+    return ERR_NONE;
+}
+
+int SessionStageStub::HandleSyncFwLimits(MessageParcel& data, MessageParcel& reply)
+{
+    TLOGD(WmsLogTag::WMS_SYSTEM, "HandleSyncFwLimits");
+    sptr<FloatViewLimits> limits = data.ReadParcelable<FloatViewLimits>();
+    if (limits == nullptr) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "Read limits failed");
+        reply.WriteInt32(static_cast<int32_t>(WSError::WS_ERROR_IPC_FAILED));
+        return ERR_INVALID_VALUE;
+    }
+    auto error = SyncFwLimits(*limits);
     if (!reply.WriteInt32(static_cast<int32_t>(error))) {
         return ERR_INVALID_VALUE;
     }
