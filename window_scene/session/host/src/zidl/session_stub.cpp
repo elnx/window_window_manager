@@ -553,6 +553,7 @@ int SessionStub::HandleConnect(MessageParcel& data, MessageParcel& reply)
         reply.WriteParcelable(&missionInfo);
         reply.WriteBool(property->IsPrelaunch());
         reply.WriteInt32(property->GetFrameNum());
+        // TODO: 是不是应该这里补充新增参数 isWindowLimitsForcible 的序列化
     }
     reply.WriteUint32(static_cast<uint32_t>(errCode));
     return ERR_NONE;
