@@ -463,20 +463,20 @@ WindowManagerLite& WindowManagerLite::GetInstance()
 }
 
 WindowManagerLite& WindowManagerLite::GetInstance(const int32_t userId)
-{
+{ 
     /**
      * Only system applications or services with a userId of 0 are allowed to communicate
      * with multiple WMS-Servers and are permitted to listen for WMS connection status.
      */
     int32_t clientUserId = GetUserIdByUid(getuid());
     if (clientUserId != SYSTEM_USERID || userId <= INVALID_USER_ID) {
+        TLOGD(WmsLogTag::WMS_MULTI_USER, "get default instance , userId: %{public}d", userId);
         return GetInstance();
     }
     if (!WindowManagerLite::IsMultiInstanceEnabled()) {
-        TLOGD(WmsLogTag::WMS_MULTI_USER, "get default instance, userId: %{public}d", userId);
+        TLOGD(WmsLogTag::WMS_MULTI_USER, "get default instance in muti, userId: %{public}d", userId);
         return GetInstance();
     }
-
     /**
      * multi-instance mode
      * At present, the map does not have memory leak issues. In actual business scenarios,
@@ -485,6 +485,7 @@ WindowManagerLite& WindowManagerLite::GetInstance(const int32_t userId)
     std::lock_guard<std::mutex> lock(windowManagerLiteMapMutex_);
     auto iter = windowManagerLiteMap_.find(userId);
     if (iter != windowManagerLiteMap_.end() && iter->second) {
+        TLOGD(WmsLogTag::WMS_MULTI_USER, "get existing instance, userId: %{public}d", userId);
         return *iter->second;
     }
     auto instance = sptr<WindowManagerLite>::MakeSptr(userId);
