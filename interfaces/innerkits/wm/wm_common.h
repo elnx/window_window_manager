@@ -1484,6 +1484,9 @@ struct WindowAnchorInfo : public Parcelable {
         {
             std::string layoutMode = "";
             auto attachOptions = std::make_unique<AttachOptions>();
+            if (!attachOptions) {
+                return nullptr;
+            }
             if (!parcel.ReadString(layoutMode)) {
                 return nullptr;
             }
