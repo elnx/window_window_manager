@@ -380,7 +380,7 @@ public:
     void SetIsShowDecorInFreeMultiWindow(bool isShow);
     bool GetIsShowDecorInFreeMultiWindow() const;
     void SetIsNeedUpdateShowDecor(bool isNeed);
- 	bool GetIsNeedUpdateShowDecor() const;
+    bool GetIsNeedUpdateShowDecor() const;
 
     /*
      * Window Layout

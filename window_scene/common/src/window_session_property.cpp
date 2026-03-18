@@ -2851,12 +2851,12 @@ bool WindowSessionProperty::GetIsShowDecorInFreeMultiWindow() const
 
 void WindowSessionProperty::SetIsNeedUpdateShowDecor(bool isNeed)
 {
- 	isNeedUpdateShowDecor_ = isNeed;
+    isNeedUpdateShowDecor_ = isNeed;
 }
  	 
 bool WindowSessionProperty::GetIsNeedUpdateShowDecor() const
 {
- 	return isNeedUpdateShowDecor_;
+    return isNeedUpdateShowDecor_;
 }
 
 void WindowSessionProperty::SetAspectRatio(float ratio)

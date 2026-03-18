@@ -1608,15 +1608,15 @@ HWTEST_F(WindowSessionTest, SwitchFreeMultiWindow, TestSize.Level1)
  */
 HWTEST_F(WindowSessionTest, InitSessionPropertyWhenConnect2, TestSize.Level1)
 {
- 	sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
- 	ASSERT_NE(nullptr, property);
- 	     
- 	session_->InitSessionPropertyWhenConnect(property);
- 	EXPECT_EQ(true, property->GetIsShowDecorInFreeMultiWindow());
- 	 
- 	session_->SetIsShowDecorInFreeMultiWindow(false);
- 	session_->InitSessionPropertyWhenConnect(property);
- 	EXPECT_EQ(false, property->GetIsShowDecorInFreeMultiWindow());
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    ASSERT_NE(nullptr, property);
+         
+    session_->InitSessionPropertyWhenConnect(property);
+    EXPECT_EQ(true, property->GetIsShowDecorInFreeMultiWindow());
+     
+    session_->SetIsShowDecorInFreeMultiWindow(false);
+    session_->InitSessionPropertyWhenConnect(property);
+    EXPECT_EQ(false, property->GetIsShowDecorInFreeMultiWindow());
 }
 
 /**
