@@ -3074,6 +3074,41 @@ HWTEST_F(WindowSceneSessionImplTest5, NotifyAppForceLandscapeConfigEnableUpdated
     WSError res = window->NotifyAppForceLandscapeConfigEnableUpdated(false);
     EXPECT_EQ(res, WSError::WS_DO_NOTHING);
 }
+
+/**
+ * @tc.name: SetFollowParentWindowLayoutEnabledVerifyProperty
+ * @tc.desc: Test SetFollowParentWindowLayoutEnabled updates property IsFollowParentLayout when success
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest5, SetFollowParentWindowLayoutEnabledVerifyProperty, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("SetFollowParentWindowLayoutEnabledVerifyProperty");
+    option->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ASSERT_NE(window, nullptr);
+    
+    auto property = window->GetProperty();
+    ASSERT_NE(property, nullptr);
+    
+    window->windowSystemConfig_.supportFollowParentWindowLayout_ = true;
+    
+    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->hostSession_ = session;
+    property->persistentId_ = 100;
+    window->state_ = WindowState::STATE_CREATED;
+    
+    ASSERT_EQ(property->IsFollowParentLayout(), false);
+    
+    WMError ret = window->SetFollowParentWindowLayoutEnabled(true);
+    ASSERT_EQ(ret, WMError::WM_OK);
+    ASSERT_EQ(property->IsFollowParentLayout(), true);
+    
+    ret = window->SetFollowParentWindowLayoutEnabled(false);
+    ASSERT_EQ(ret, WMError::WM_OK);
+    ASSERT_EQ(property->IsFollowParentLayout(), false);
+}
 }
 } // namespace Rosen
 } // namespace OHOS

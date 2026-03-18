@@ -2129,6 +2129,63 @@ HWTEST_F(WindowSessionPropertyTest, SetAppBufferReady, TestSize.Level1)
     auto result = property->IsAppBufferReady();
     ASSERT_EQ(result, appBufferReady);
 }
+
+/**
+ * @tc.name: SetFollowParentLayoutAndIsFollowParentLayout
+ * @tc.desc: Test SetFollowParentLayout and IsFollowParentLayout
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionPropertyFollowParentLayoutTest, SetFollowParentLayoutAndIsFollowParentLayout, TestSize.Level1)
+{
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    ASSERT_NE(nullptr, property);
+
+    property->SetFollowParentLayout(true);
+    ASSERT_EQ(property->IsFollowParentLayout(), true);
+
+    property->SetFollowParentLayout(false);
+    ASSERT_EQ(property->IsFollowParentLayout(), false);
+}
+
+/**
+ * @tc.name: FollowParentLayoutMarshallingTrue
+ * @tc.desc: Test marshalling with SetFollowParentLayout(true)
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionPropertyFollowParentLayoutTest, FollowParentLayoutMarshallingTrue, TestSize.Level1)
+{
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    ASSERT_NE(nullptr, property);
+
+    property->SetFollowParentLayout(true);
+
+    MessageParcel parcel;
+    ASSERT_TRUE(property->Marshalling(parcel));
+
+    sptr<WindowSessionProperty> newProperty = property->Unmarshalling(parcel);
+    ASSERT_NE(nullptr, newProperty);
+    ASSERT_EQ(newProperty->IsFollowParentLayout(), true);
+}
+
+/**
+ * @tc.name: FollowParentLayoutUnmarshallingFalse
+ * @tc.desc: Test unmarshalling with SetFollowParentLayout(false)
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionPropertyFollowParentLayoutTest, FollowParentLayoutUnmarshallingFalse, TestSize.Level1)
+{
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    ASSERT_NE(nullptr, property);
+
+    property->SetFollowParentLayout(false);
+
+    MessageParcel parcel;
+    ASSERT_TRUE(property->Marshalling(parcel));
+
+    sptr<WindowSessionProperty> newProperty = property->Unmarshalling(parcel);
+    ASSERT_NE(nullptr, newProperty);
+    ASSERT_EQ(newProperty->IsFollowParentLayout(), false);
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS
