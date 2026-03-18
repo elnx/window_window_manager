@@ -20,6 +20,14 @@
 #include <tokenid_kit.h>
 #include "window_manager_hilog.h"
 
+#define RETURN_IF_NULL(param, ...)                                             \
+    do {                                                                       \
+        if (!param) {                                                          \
+            TLOGE(WmsLogTag::DEFAULT, "[ANI] The %{public}s is null", #param); \
+            return __VA_ARGS__;                                                \
+        }                                                                      \
+    } while (0)
+
 namespace OHOS {
 namespace Rosen {
 namespace {
@@ -87,6 +95,70 @@ ani_object CreateAniUndefined(ani_env* env)
     ani_ref aniRef;
     env->GetUndefined(&aniRef);
     return static_cast<ani_object>(aniRef);
+}
+
+/**
+ * @brief Parse an optional property from an ANI object.
+ *
+ * This function attempts to retrieve a property by name from the given object.
+ * If the property does not exist, is undefined, or an error occurs, nullptr is returned.
+ *
+ * @param env       ANI environment.
+ * @param aniObject Source ANI object.
+ * @param propName  Property name.
+ * @return ani_ref Reference to the property, or nullptr if not present/undefined/error.
+ */
+ani_ref ParseOptionalProp(ani_env* env, ani_object aniObject, const char* propName)
+{
+    RETURN_IF_NULL(env, nullptr);
+    RETURN_IF_NULL(aniObject, nullptr);
+    RETURN_IF_NULL(propName, nullptr);
+
+    ani_ref propRef = nullptr;
+    ani_status ret = env->Object_GetPropertyByName_Ref(aniObject, propName, &propRef);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Failed to get property %{public}s. ret: %{public}d", propName, ret);
+        return nullptr;
+    }
+    RETURN_IF_NULL(propRef, nullptr);
+
+    ani_boolean isUndefined = ANI_FALSE;
+    ret = env->Reference_IsUndefined(propRef, &isUndefined);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Failed to check undefined for %{public}s. ret: %{public}d", propName, ret);
+        return nullptr;
+    }
+    if (isUndefined) {
+        TLOGD(WmsLogTag::DEFAULT, "[ANI] %{public}s is undefined.", propName);
+        return nullptr;
+    }
+    return propRef;
+}
+
+/**
+ * @brief Parse an optional boolean property from an ANI object.
+ *
+ * This function retrieves a property and converts it to boolean using `toBoolean`.
+ * If the property is absent, undefined, or conversion fails, std::nullopt is returned.
+ *
+ * @param env       ANI environment.
+ * @param aniObject Source ANI object.
+ * @param propName  Property name.
+ * @return std::optional<bool> Parsed boolean value, or std::nullopt if not available.
+ */
+std::optional<bool> ParseOptionalBoolProp(ani_env* env, ani_object aniObject, const char* propName)
+{
+    ani_ref boolRef = ParseOptionalProp(env, aniObject, propName);
+    RETURN_IF_NULL(boolRef, std::nullopt);
+
+    ani_boolean boolValue = ANI_FALSE;
+    ani_status ret =
+        env->Object_CallMethodByName_Boolean(static_cast<ani_object>(boolRef), "toBoolean", ":z", &boolValue);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Failed to convert %{public}s to boolean. ret: %{public}d", propName, ret);
+        return std::nullopt;
+    }
+    return static_cast<bool>(boolValue);
 }
 
 std::string GetAnimationCurveItemName(WindowAnimationCurve curve)
@@ -594,9 +666,10 @@ bool ConvertWindowCreateParamsFromAniValue(ani_env* env, ani_object aniObject,
         TLOGW(WmsLogTag::WMS_ANIMATION, "[ANI] There is no animationParams.");
     }
 
+    bool isSystemCalling = IsSystemCalling();
     ani_ref aniAnimationSystemParams = nullptr;
     if (!CheckIsUndefinedAndGetProperty(env, aniObject, "systemAnimationParams", &aniAnimationSystemParams) &&
-        IsSystemCalling()) {
+        isSystemCalling) {
         windowCreateParams.animationSystemParams = std::make_shared<StartAnimationSystemOptions>();
         if (!ConvertStartAnimationSystemOptionsFromAniValue(env,
             static_cast<ani_object>(aniAnimationSystemParams), *(windowCreateParams.animationSystemParams))) {
@@ -620,6 +693,14 @@ bool ConvertWindowCreateParamsFromAniValue(ani_env* env, ani_object aniObject,
                 windowCreateParams.needAnimation = std::make_shared<bool>(static_cast<bool>(isNeeded));
             }
         }
+    }
+    if (isSystemCalling) {
+        windowCreateParams.isWindowLimitsForcible =
+            ParseOptionalBoolProp(env, aniObject, "isWindowLimitsForcible").value_or(false);
+    } else {
+        windowCreateParams.isWindowLimitsForcible = false;
+        TLOGW(WmsLogTag::WMS_LAYOUT,
+            "[ANI] isWindowLimitsForcible is only for system calling, set to false by default.");
     }
     return true;
 }
