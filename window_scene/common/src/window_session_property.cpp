@@ -2849,6 +2849,16 @@ bool WindowSessionProperty::GetIsShowDecorInFreeMultiWindow() const
     return isShowDecorInFreeMultiWindow_;
 }
 
+void WindowSessionProperty::SetIsShowDecorInFreeMultiWindowByApi(bool isByApi)
+{
+    isShowDecorInFreeMultiWindowByApi_ = isByApi;
+}
+
+bool WindowSessionProperty::GetIsShowDecorInFreeMultiWindowByApi() const
+{
+    return isShowDecorInFreeMultiWindowByApi_;
+}
+
 void WindowSessionProperty::SetAspectRatio(float ratio)
 {
     aspectRatio_ = ratio;
