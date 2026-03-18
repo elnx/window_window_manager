@@ -1892,6 +1892,10 @@ napi_value CreateJsSessionInfo(napi_env env, const SessionInfo& sessionInfo,
         CreateJsValue(env, sessionInfo.hostAppInstanceKey));
     napi_set_named_property(env, objValue, "hostAbilityName",
         CreateJsValue(env, sessionInfo.hostAbilityName));
+    bool isWindowLimitsForcible = sessionInfo.windowCreateParams ?
+        sessionInfo.windowCreateParams->isWindowLimitsForcible : false;
+    napi_set_named_property(env, objValue, "isWindowLimitsForcible",
+        CreateJsValue(env, isWindowLimitsForcible));
     return objValue;
 }
 
