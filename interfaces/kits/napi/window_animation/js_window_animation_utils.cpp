@@ -344,6 +344,16 @@ bool ConvertWindowCreateParamsFromJsValue(napi_env env, napi_value jsObject,
     } else {
         windowCreateParams.needAnimation = nullptr;
     }
+    napi_value jsIsWindowLimitsForcible = nullptr;
+    napi_get_named_property(env, jsObject, "isWindowLimitsForcible", &jsIsWindowLimitsForcible);
+    napi_valuetype type = napi_undefined;
+    napi_typeof(env, jsIsWindowLimitsForcible, &type);
+    if (type == napi_boolean) {
+        bool tempVal = false;
+        if (napi_get_value_bool(env, jsIsWindowLimitsForcible, &tempVal) == napi_ok) {
+            windowCreateParams.isWindowLimitsForcible = tempVal;
+        }
+    }
     return true;
 }
 
