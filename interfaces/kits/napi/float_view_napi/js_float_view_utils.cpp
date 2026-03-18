@@ -131,5 +131,39 @@ napi_value CreateJsFwWindowInfoObject(napi_env env, const sptr<Window>& window, 
     napi_set_named_property(env, objValue, "inSidebar", CreateJsValue(env, windowInfo.inSidebar_));
     return objValue;
 }
+
+napi_value CreateJsFloatViewLimitsObject(napi_env env, const FloatViewLimits& limits)
+{
+    napi_value objValue = nullptr;
+    napi_create_object(env, &objValue);
+    if (objValue == nullptr) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "Failed to get object");
+        return nullptr;
+    }
+    napi_set_named_property(env, objValue, "minWidth", CreateJsValue(env, limits.minWidth_));
+    napi_set_named_property(env, objValue, "minHeight", CreateJsValue(env, limits.minHeight_));
+    napi_set_named_property(env, objValue, "maxWidth", CreateJsValue(env, limits.maxWidth_));
+    napi_set_named_property(env, objValue, "maxHeight", CreateJsValue(env, limits.maxHeight_));
+
+    napi_value ratioLimit = nullptr;
+    napi_create_array_with_length(env, limits.ratioLimits_.size(), &ratioLimit);
+    if (ratioLimit == nullptr) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "ratioLimit is null");
+        return nullptr;
+    }
+    for (size_t i = 0; i < limits.ratioLimits_.size(); i++) {
+        napi_value ratioObj = nullptr;
+        napi_create_object(env, &ratioObj);
+        if (ratioObj == nullptr) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "Failed to get ratioObj");
+            return nullptr;
+        }
+        napi_set_named_property(env, ratioObj, "minRatio", CreateJsValue(env, limits.ratioLimits_[i].first));
+        napi_set_named_property(env, ratioObj, "maxRatio", CreateJsValue(env, limits.ratioLimits_[i].second));
+        napi_set_element(env, ratioLimit, i, ratioObj);
+    }
+    napi_set_named_property(env, objValue, "ratioLimit", ratioLimit);
+    return objValue;
+}
 } // namespace Rosen
 } // namespace OHOS

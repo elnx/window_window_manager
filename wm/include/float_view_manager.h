@@ -35,6 +35,7 @@ public:
     static void DoActionClose();
 
     static void SyncFwWindowInfo(uint32_t windowId, const FloatViewWindowInfo& windowInfo);
+    static void SyncFwLimits(uint32_t windowId, const FloatViewLimits& limits);
 private:
     static sptr<FloatViewController> GetActiveController() { return activeController_; }
     // controller in use

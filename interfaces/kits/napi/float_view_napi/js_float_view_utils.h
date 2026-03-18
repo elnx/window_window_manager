@@ -26,6 +26,7 @@ napi_value NapiGetUndefined(napi_env env);
 napi_value NapiThrowError(napi_env env, WmErrorCode errCode, const std::string& msg);
 napi_status InitFwEnums(napi_env env, napi_value exports);
 napi_value CreateJsFwWindowInfoObject(napi_env env, const sptr<Window>& window, FloatViewWindowInfo windowInfo);
+napi_value CreateJsFloatViewLimitsObject(napi_env env, const FloatViewLimits& limits);
 } // namespace Rosen
 } // namespace OHOS
 #endif

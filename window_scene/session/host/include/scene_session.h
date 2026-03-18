@@ -406,6 +406,8 @@ public:
     virtual WSError SyncFwWindowInfo(const FloatViewWindowInfo& windowInfo) { return WSError::WS_OK; };
     WMError UpdateFloatView(const FloatViewTemplateInfo& fwTemplateInfo) override { return WMError::WM_OK; };
     virtual void SetFloatViewUpdateCallback(NotifyUpdateFloatViewFunc&& func) {};
+    virtual WSError SyncFloatViewLimits(const FloatViewLimits &limits) { return WSError::WS_OK; };
+
 
     /*
      * Float Window

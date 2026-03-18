@@ -28,10 +28,12 @@ public:
     static void Finalizer(napi_env env, void* data, void* hint);
     static napi_value CreateFloatViewController(napi_env env, napi_callback_info info);
     static napi_value IsFloatViewEnabled(napi_env env, napi_callback_info info);
+    static napi_value GetFloatViewLimits(napi_env env, napi_callback_info info);
 private:
     napi_value OnCreateFloatViewController(napi_env env, napi_callback_info info);
     std::string CheckAndGetParam(napi_env env, napi_callback_info info, FwOption& option);
     napi_value OnIsFloatViewEnabled(napi_env env, napi_callback_info info);
+    napi_value OnGetFloatViewLimits(napi_env env, napi_callback_info info);
 };
 } // namespace Rosen
 } // namespace OHOS

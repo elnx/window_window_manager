@@ -1982,6 +1982,65 @@ struct FloatViewWindowInfo : public Parcelable {
 };
 
 
+struct FloatViewLimits : public Parcelable {
+    uint32_t maxWidth_ {0};
+    uint32_t maxHeight_ {0};
+    uint32_t minWidth_ {0};
+    uint32_t minHeight_ {0};
+    std::vector<std::pair<float, float>> ratioLimits_ {};
+    uint32_t ratioLimitsCount_ {0};
+    FloatViewLimits() {}
+
+    bool Marshalling(Parcel& parcel) const override
+    {
+        if (!parcel.WriteUint32(maxWidth_) || !parcel.WriteUint32(maxHeight_) ||
+            !parcel.WriteUint32(minWidth_) || !parcel.WriteUint32(minHeight_)) {
+            return false;
+        }
+        if (!parcel.WriteUint32(ratioLimits_.size())) {
+            return false;
+        }
+        for (const auto& ratioLimit : ratioLimits_) {
+            if (!parcel.WriteFloat(ratioLimit.first) || !parcel.WriteFloat(ratioLimit.second)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    static FloatViewLimits* Unmarshalling(Parcel& parcel)
+    {
+        auto* floatViewLimits = new FloatViewLimits();
+        if (!parcel.ReadUint32(floatViewLimits->maxWidth_) ||
+            !parcel.ReadUint32(floatViewLimits->maxHeight_) ||
+            !parcel.ReadUint32(floatViewLimits->minWidth_) ||
+            !parcel.ReadUint32(floatViewLimits->minHeight_)) {
+            delete floatViewLimits;
+            return nullptr;
+        }
+        if (!parcel.ReadUint32(floatViewLimits->ratioLimitsCount_)) {
+            delete floatViewLimits;
+            return nullptr;
+        }
+        floatViewLimits->ratioLimits_.resize(floatViewLimits->ratioLimitsCount_);
+        for (auto& ratioLimit : floatViewLimits->ratioLimits_) {
+            if (!parcel.ReadFloat(ratioLimit.first) || !parcel.ReadFloat(ratioLimit.second)) {
+                delete floatViewLimits;
+                return nullptr;
+            }
+        }
+        return floatViewLimits;
+    }
+
+    std::string ToString() const
+    {
+        std::ostringstream oss;
+        oss << "width limit [" << minWidth_ << " " << maxWidth_ << "]"
+            << " height limit [" << minHeight_ << " " << maxHeight_ << "]";
+        return oss.str();
+    }
+};
+
 /**
  * @brief Enumerates floating ball state.
  */
