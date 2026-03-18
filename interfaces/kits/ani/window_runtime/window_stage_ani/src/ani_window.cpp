@@ -5329,9 +5329,9 @@ void AniWindow::AttachLayoutToParentWindow(ani_env* env, ani_object Obj, ani_lon
 }
 
 static void ParseAttachOptions(sptr<Window> windowToken, ani_env* env, ani_object attachOptions,
-    std::unique_ptr<AniWindowRegisterManager>& register, WindowAnchorInfo::AttachOptions& options)
+    std::unique_ptr<AniWindowRegisterManager>& registerManager, WindowAnchorInfo::AttachOptions& options)
 {
-    auto GetPropertyAndCheckUndefined = [env](ani_object, const char* paropName,
+    auto GetPropertyAndCheckUndefined = [env](ani_object obj, const char* propName,
         ani_ref& outRef, std::string_view errorPrefix) -> bool {
             if (env->Object_GetPropertyByName_Ref(obj, propName, &outRef) != ANI_OK) {
                 TLOGE(WmsLogTag::WMS_LAYOUT, "%s: Failed to get %s.", errorPrefix.data(), propName);
@@ -5342,18 +5342,18 @@ static void ParseAttachOptions(sptr<Window> windowToken, ani_env* env, ani_objec
 
             ani_boolean isUndefined;
             if (env->Reference_IsUndefined(outRef, &isUndefined) != ANI_OK || isUndefined) {
-                TLOGE(WmsLogTag::WMS_LAYOUT, "[ANI] check %s is undefined fail.", propName);
+                TLOGE(WmsLogTag::WMS_LAYOUT, "[ANI] Check %s isUndefined fail", propName);
                 AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
                 return false;
             }
             return true;
         };
-    ani_ref nameValueRet {};
+    ani_ref nameValueRet;
     if (env->Object_GetPropertyByName_Ref(attachOptions, "currentLayoutMode", &nameValueRet) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to get currentLayoutMode.");
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
             "Failed to get currentLayoutMode.");
-        return false;
+        return;
     }
     ani_boolean isUndefinedCurrentLayoutMode;
     if (env->Reference_IsUndefined(nameValueRet, &isUndefinedCurrentLayoutMode) != ANI_OK) {
@@ -5362,18 +5362,17 @@ static void ParseAttachOptions(sptr<Window> windowToken, ani_env* env, ani_objec
         return false;
     }
     if (!isUndefinedCurrentLayoutMode) {
-        ani_string str = static_cast<ani_string>(nameValueRet);
-        std::string currentLayoutMode = AniWindowUtils::ANIStringToStdString(env, str);
-        options.currentLayoutMode_ = currentLayoutMode;
+        std::string currentLayoutMode = AniWindowUtils::ANIStringToStdString(env,
+        static_cast<ani_string>(nameValueRet));
+        options.currentLayoutMode = currentLayoutMode;
     }
 
     ani_ref parentWindowSizeChangeCallBack;
     if(!GetPropertyAndCheckUndefined(attachOptions, "parentWindowSizeChangeCallBack",
         parentWindowSizeChangeCallBack, "parentWindowSizeChangeCallBack")) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to get parentWindowSizeChangeCallBack.");
         return;
     }
-    if (parentWindowSizeChangeCallBack && registerManager_->RegisterListener(windowToken_, "parentWindowSizeChange",
+    if (parentWindowSizeChangeCallBack && registerManager->RegisterListener(windowToken, "parentWindowSizeChange",
             CaseType::CASE_WINDOW, env, parentWindowSizeChangeCallBack, 0) != WmErrorCode::WM_OK) {
             AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
             return;
@@ -5384,10 +5383,9 @@ static void ParseAttachOptions(sptr<Window> windowToken, ani_env* env, ani_objec
         parentWindowStatusChangeCallBack, "parentWindowStatusChangeCallBack")) {
         return;
     }
-    if (parentWindowStatusChangeCallBack && registerManager_->RegisterListener(windowToken_, "parentWindowStatusChange",
+    if (parentWindowStatusChangeCallBack && registerManager->RegisterListener(windowToken, "parentWindowStatusChange",
             CaseType::CASE_WINDOW, env, parentWindowStatusChangeCallBack, 0) != WmErrorCode::WM_OK) {
-            AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
-            "Failed to get parentWindowStatusChangeCallBack.");
+            AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
             return;
     }
 }
@@ -5420,11 +5418,9 @@ void AniWindow::OnAttachToParentWindow(ani_env* env, ani_object anchorInfo,
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
         return;
     }
-    if (!isUndefinedAnchorInfo) {
-        if(!AniWindowUtils::ParseWindowAnchorInfo(env, anchorInfo, acceptWindowAnchorInfo)) {
-            AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, "Failed to parse windowAnchorInfo");
-            return;
-        }
+    if (!isUndefinedAnchorInfo && !AniWindowUtils::ParseWindowAnchorInfo(env, anchorInfo, acceptWindowAnchorInfo)) {
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, "Failed to parse windowAnchorInfo");
+        return;
     }
     ani_boolean isUndefinedOptions;
     ani_status aniOptionRet = env->Reference_IsUndefined(attachOptions, &isUndefinedOptions);
@@ -5438,16 +5434,16 @@ void AniWindow::OnAttachToParentWindow(ani_env* env, ani_object anchorInfo,
     }
     WindowAnchorInfo windowAnchorInfo = { true, true, acceptWindowAnchorInfo.windowAnchor_,
         acceptWindowAnchorInfo.offsetX_, acceptWindowAnchorInfo.offsetY_};
-    windowAnchorInfo.attachOptions.currentLayoutMode_ = acceptWindowAnchorInfo.attachOptions.currentLayoutMode_;
+    windowAnchorInfo.attachOptions.currentLayoutMode = acceptWindowAnchorInfo.attachOptions.currentLayoutMode;
     TLOGI(WmsLogTag::WMS_LAYOUT, "windowAnchorInfo %{public}d, offsetX:%{public}d, offset:%{public}d currentLayoutMode:"
         "%{public}s", windowAnchorInfo.windowAnchor_, windowAnchorInfo.offsetX_, windowAnchorInfo.offsetY_,
-        windowAnchorInfo.attachOptions.currentLayoutMode_.c_str());
-    auto setWindowAnchorInfoRet = windowToken_->SetWindowAnchorInfo(windowAnchorInfo);
+        windowAnchorInfo.attachOptions.currentLayoutMode.c_str());
+    auto setWindowAnchorInfoRet = windowToken_->SetWindowAnchorInfo(windowAnchorInfo, true);
     auto it = WM_JS_TO_ERROR_CODE_MAP.find(setWindowAnchorInfoRet);
     WmErrorCode errorCode = (it != WM_JS_TO_ERROR_CODE_MAP.end()) ? it->second : WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
     if (errorCode != WmErrorCode::WM_OK) {
-        TLOGE(WmsLogTag::WMS_SUB, "[ANI] failed");
-        AniWindowUtils::AniThrowError(env, errorCode, "[ANI] set window anchor info failed.");
+        TLOGE(WmsLogTag::WMS_SUB, "[ANI] failed, errorCode:%{public}d ", errorCode);
+        AniWindowUtils::AniThrowError(env, errorCode, "[ANI] attach to parent window failed.");
         return;
     }
 }
@@ -5492,13 +5488,13 @@ void AniWindow::OnDetachLayoutToParentWindow(ani_env* env)
     }
 
     WindowAnchorInfo windowAnchorInfo = { false, false, WindowAnchor::TOP_START, 0, 0};
-    windowAnchorInfo.attachOptions.currentLayoutMode_ = "";
-    auto setWindowAnchorInfoRet = windowToken_->SetWindowAnchorInfo(windowAnchorInfo);
+    windowAnchorInfo.attachOptions.currentLayoutMode = "";
+    auto setWindowAnchorInfoRet = windowToken_->SetWindowAnchorInfo(windowAnchorInfo, true);
     auto it = WM_JS_TO_ERROR_CODE_MAP.find(setWindowAnchorInfoRet);
     WmErrorCode errorCode = (it != WM_JS_TO_ERROR_CODE_MAP.end()) ? it->second : WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
     if (errorCode != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "[ANI] failed");
-        AniWindowUtils::AniThrowError(env, errorCode, "[ANI] set window anchor info failed.");
+        AniWindowUtils::AniThrowError(env, errorCode, "[ANI] detach from parent window failed.");
         return;
     }
 }
