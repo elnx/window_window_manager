@@ -69,6 +69,7 @@ public:
     WSError SyncFwWindowInfo(const FloatViewWindowInfo& windowInfo) override;
     WMError UpdateFloatView(const FloatViewTemplateInfo& fwTemplateInfo) override;
     void SetFloatViewUpdateCallback(NotifyUpdateFloatViewFunc&& func) override;
+    WSError SyncFloatViewLimits(const FloatViewLimits &limits) override
 
     /*
      * Float Window

@@ -915,4 +915,9 @@ void SystemSession::SetFloatViewUpdateCallback(NotifyUpdateFloatViewFunc&& func)
         }
     }, __func__);
 }
+
+void SystemSession::SyncFloatViewLimits(const FloatViewLimits&& limits)
+{
+    getFbPanelWindowIdFunc_ = std::move(callback);
+}
 } // namespace OHOS::Rosen

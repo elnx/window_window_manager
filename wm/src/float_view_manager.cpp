@@ -86,5 +86,13 @@ void FloatViewManager::SyncFwWindowInfo(uint32_t windowId, const FloatViewWindow
         controller->SyncWindowInfo(windowId, windowInfo);
     }
 }
+
+void FloatViewManager::SyncFwLimits(uint32_t windowId, const FloatViewLimits& limits)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "SyncFwLimits in");
+    if (auto controller = GetActiveController()) {
+        controller->SyncLimits(windowId, limits);
+    }
+}
 } // namespace Rosen
 } // namespace OHOS

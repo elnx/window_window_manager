@@ -35,6 +35,7 @@ public:
     WMError SetVisibilityInApp(bool visibleInApp);
     WMError SetWindowSize(const Rect &rect);
     void SyncWindowInfo(uint32_t windowId, const FloatViewWindowInfo& windowInfo);
+    void SyncLimits(uint32_t windowId, const FloatViewLimits& limits);
     FloatViewWindowInfo GetWindowInfo() const;
     sptr<Window> GetWindow() const;
 private:
