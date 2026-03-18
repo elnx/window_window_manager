@@ -6516,6 +6516,7 @@ void WindowSceneSessionImpl::UpdateNewSize()
     }
 }
 
+// TODO: 这里是北向接口设置 WindowLimits 的地方
 WMError WindowSceneSessionImpl::SetWindowLimits(WindowLimits& windowLimits, bool isForcible)
 {
     TLOGI(WmsLogTag::WMS_LAYOUT, "Id:%{public}u, minW:%{public}u, minH:%{public}u, "
