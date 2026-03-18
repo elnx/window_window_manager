@@ -111,6 +111,7 @@ public:
         TRANS_ID_CREATE_NEW_INSTANCE_KEY,
         TRANS_ID_GET_ROUTER_STACK_INFO,
         TRANS_ID_GET_DISPLAYID_BY_WINDOWID,
+        TRANS_ID_GET_WINDOW_IDENTITY_INFO,
         TRANS_ID_REMOVE_INSTANCE_KEY,
         TRANS_ID_TRANSFER_SESSION_TO_TARGET_SCREEN,
         TRANS_ID_PENDING_SESSION_TO_BACKGROUND,
@@ -441,7 +442,8 @@ public:
      */
     virtual WSError SendPointerEventForHover(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
         { return WSError::WS_OK; }
-    
+    virtual WMError GetWindowIdentityInfo(int32_t windowId, WindowIdentityInfo& windowInfo)
+        { return WMError::WM_OK; }
     virtual WMError SetPipEnableByScreenId(int32_t screenId, bool enabled) { return WMError::WM_OK; }
     virtual WMError UnsetPipEnableByScreenId(int32_t screenId) { return WMError::WM_OK; }
     virtual WMError RegisterPipChgListenerByScreenId(int32_t screenId, const sptr<IPipChangeListener>& listener)

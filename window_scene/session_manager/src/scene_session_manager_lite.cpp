@@ -13,6 +13,9 @@
  * limitations under the License.
  */
 
+#include <cinttypes>
+
+#include "display_manager.h"
 #include "session_manager/include/scene_session_manager.h"
 #include "session_manager/include/scene_session_manager_lite.h"
 
@@ -486,6 +489,38 @@ WMError SceneSessionManagerLite::ExitKioskMode(const sptr<IRemoteObject>& token)
 WSError SceneSessionManagerLite::SendPointerEventForHover(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
 {
     return SceneSessionManager::GetInstance().SendPointerEventForHover(pointerEvent);
+}
+
+WMError SceneSessionManagerLite::GetWindowIdentityInfo(int32_t windowId, WindowIdentityInfo& windowInfo)
+{
+    if (windowId == static_cast<int32_t>(INVALID_WINDOW_ID)) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "windowId is invalid");
+        return WMError::WM_ERROR_INVALID_PARAM;
+    }
+    WLOGFD("in");
+    WindowInfoOption option;
+    option.windowId = windowId;
+    option.windowInfoTypeOption = WindowInfoTypeOption::WINDOW_META_INFO | WindowInfoTypeOption::WINDOW_DISPLAY_INFO;
+    std::vector<sptr<WindowInfo>> infos;
+    WMError ret = SceneSessionManager::GetInstance().ListWindowInfo(option, infos);
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "ListWindowInfo failed, windowId:%{public}d", windowId);
+        return ret;
+    }
+    if (infos.empty() || infos[0] == nullptr) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "window info is empty, windowId:%{public}d", windowId);
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    windowInfo.windowId = infos[0]->windowMetaInfo.windowId;
+    windowInfo.windowName = infos[0]->windowMetaInfo.windowName;
+    windowInfo.displayId = infos[0]->windowDisplayInfo.displayId;
+    auto display = DisplayManager::GetInstance().GetDisplayById(windowInfo.displayId);
+    if (display == nullptr) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "display is null, displayId:%{public}" PRIu64, windowInfo.displayId);
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    windowInfo.displayName = display->GetName();
+    return WMError::WM_OK;
 }
 
 WMError SceneSessionManagerLite::GetDisplayIdByWindowId(const std::vector<uint64_t>& windowIds,

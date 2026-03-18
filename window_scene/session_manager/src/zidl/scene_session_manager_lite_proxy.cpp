@@ -2885,6 +2885,38 @@ WSError SceneSessionManagerLiteProxy::SendPointerEventForHover(const std::shared
     return static_cast<WSError>(ret);
 }
 
+WMError SceneSessionManagerLiteProxy::GetWindowIdentityInfo(int32_t windowId, WindowIdentityInfo& windowInfo)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "WriteInterfaceToken failed");
+        return WMError::WM_ERROR_IPC_FAILED;
+    }
+    if (!data.WriteInt32(windowId)) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Write windowId failed");
+        return WMError::WM_ERROR_IPC_FAILED;
+    }
+    if (Remote()->SendRequest(static_cast<uint32_t>(SceneSessionManagerLiteMessage::TRANS_ID_GET_WINDOW_IDENTITY_INFO),
+        data, reply, option) != ERR_NONE) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "SendRequest failed");
+        return WMError::WM_ERROR_IPC_FAILED;
+    }
+    auto parcelableInfo = reply.ReadParcelable<WindowIdentityInfo>();
+    if (parcelableInfo == nullptr) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Read windowIdentityInfo failed");
+        return WMError::WM_ERROR_IPC_FAILED;
+    }
+    windowInfo = *parcelableInfo;
+    int32_t ret = 0;
+    if (!reply.ReadInt32(ret)) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "read ret failed");
+        return WMError::WM_ERROR_IPC_FAILED;
+    }
+    return static_cast<WMError>(ret);
+}
+
 WMError SceneSessionManagerLiteProxy::GetDisplayIdByWindowId(const std::vector<uint64_t>& windowIds,
     std::unordered_map<uint64_t, DisplayId>& windowDisplayIdMap)
 {

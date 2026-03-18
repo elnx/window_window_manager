@@ -1894,6 +1894,16 @@ HWTEST_F(SceneSessionManagerLiteStubTest, HandleGetDisplayIdByWindowId02, TestSi
     int res = sceneSessionManagerLiteStub_->HandleGetDisplayIdByWindowId(data, reply);
     EXPECT_EQ(ERR_NONE, res);
 }
+
+HWTEST_F(SceneSessionManagerLiteStubTest, HandleGetWindowIdentityInfo, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    data.WriteInt32(1);
+
+    int res = sceneSessionManagerLiteStub_->HandleGetWindowIdentityInfo(data, reply);
+    EXPECT_EQ(ERR_NONE, res);
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS

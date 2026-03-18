@@ -201,6 +201,8 @@ int SceneSessionManagerLiteStub::ProcessRemoteRequest(uint32_t code, MessageParc
             return HandleEnterKioskMode(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerLiteMessage::TRANS_ID_EXIT_KIOSK_MODE):
             return HandleExitKioskMode(data, reply);
+        case static_cast<uint32_t>(SceneSessionManagerLiteMessage::TRANS_ID_GET_WINDOW_IDENTITY_INFO):
+            return HandleGetWindowIdentityInfo(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerLiteMessage::TRANS_ID_GET_DISPLAYID_BY_WINDOWID):
             return HandleGetDisplayIdByWindowId(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerLiteMessage::TRANS_ID_UPDATE_WINDOW_MODE_BY_ID_FOR_UI_TEST):
@@ -1852,6 +1854,26 @@ int SceneSessionManagerLiteStub::HandleGetDisplayIdByWindowId(MessageParcel& dat
             TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Write displayId failed");
             return ERR_INVALID_DATA;
         }
+    }
+    if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Write errCode fail.");
+        return ERR_INVALID_DATA;
+    }
+    return ERR_NONE;
+}
+
+int SceneSessionManagerLiteStub::HandleGetWindowIdentityInfo(MessageParcel& data, MessageParcel& reply)
+{
+    int32_t windowId = 0;
+    if (!data.ReadInt32(windowId)) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Read windowId failed");
+        return ERR_INVALID_DATA;
+    }
+    WindowIdentityInfo windowInfo;
+    WMError errCode = GetWindowIdentityInfo(windowId, windowInfo);
+    if (!reply.WriteParcelable(&windowInfo)) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Write windowInfo failed");
+        return ERR_INVALID_DATA;
     }
     if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Write errCode fail.");

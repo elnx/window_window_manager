@@ -174,7 +174,6 @@ public:
         TRANS_ID_RESET_SPECIFIC_WINDOW_ZINDEX,
         TRANS_ID_SUPPORT_ROTATION_REGISTERED,
         TRANS_ID_GET_FOCUS_SESSION_INFO_BY_ABILITY_TOKEN,
-        TRANS_ID_GET_WINDOW_IDENTITY_INFO,
     };
 
     virtual WSError SetSessionLabel(const sptr<IRemoteObject>& token, const std::string& label) = 0;
@@ -465,11 +464,6 @@ public:
         
     WMError GetDisplayIdByWindowId(const std::vector<uint64_t>& windowIds,
         std::unordered_map<uint64_t, DisplayId>& windowDisplayIdMap) override { return WMError::WM_OK; }
-
-    virtual WMError GetWindowIdentityInfo(int32_t windowId, WindowIdentityInfo& windowInfo)
-    {
-        return WMError::WM_OK;
-    }
 
     WMError SetGlobalDragResizeType(DragResizeType dragResizeType) override { return WMError::WM_OK; }
     WMError GetGlobalDragResizeType(DragResizeType& dragResizeType) override { return WMError::WM_OK; }

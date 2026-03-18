@@ -769,7 +769,6 @@ public:
      */
     WMError GetDisplayIdByWindowId(const std::vector<uint64_t>& windowIds,
         std::unordered_map<uint64_t, DisplayId>& windowDisplayIdMap) override;
-    WMError GetWindowIdentityInfo(int32_t windowId, WindowIdentityInfo& windowInfo) override;
 
     /*
      * Specific Window

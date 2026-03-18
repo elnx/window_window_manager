@@ -169,6 +169,18 @@ HWTEST_F(SceneSessionManagerLiteTest, GetDisplayIdByWindowId01, TestSize.Level1)
 }
 
 /**
+ * @tc.name: GetWindowIdentityInfo01
+ * @tc.desc: test function : GetWindowIdentityInfo
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerLiteTest, GetWindowIdentityInfo01, TestSize.Level1)
+{
+    WindowIdentityInfo windowInfo;
+    EXPECT_EQ(SceneSessionManagerLite::GetInstance().GetWindowIdentityInfo(static_cast<int32_t>(INVALID_WINDOW_ID),
+        windowInfo), WMError::WM_ERROR_INVALID_PARAM);
+}
+
+/**
  * @tc.name: UnregisterPipChgListenerByScreenId
  * @tc.desc: test function : UnregisterPipChgListenerByScreenId
  * @tc.type: FUNC

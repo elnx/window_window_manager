@@ -124,6 +124,7 @@ public:
     WMError EnterKioskMode(const sptr<IRemoteObject>& token) override;
     WMError ExitKioskMode(const sptr<IRemoteObject>& token) override;
     WSError SendPointerEventForHover(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) override;
+    WMError GetWindowIdentityInfo(int32_t windowId, WindowIdentityInfo& windowInfo) override;
     WMError GetDisplayIdByWindowId(const std::vector<uint64_t>& windowIds,
         std::unordered_map<uint64_t, DisplayId>& windowDisplayIdMap) override;
     WMError SetPipEnableByScreenId(int32_t screenId, bool enabled) override;

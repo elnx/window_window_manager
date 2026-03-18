@@ -238,8 +238,6 @@ int SceneSessionManagerStub::ProcessRemoteRequest(uint32_t code, MessageParcel& 
             return HandleIsPcOrPadFreeMultiWindowMode(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GET_DISPLAYID_BY_WINDOWID):
             return HandleGetDisplayIdByWindowId(data, reply);
-        case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GET_WINDOW_IDENTITY_INFO):
-            return HandleGetWindowIdentityInfo(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_IS_WINDOW_RECT_AUTO_SAVE):
             return HandleIsWindowRectAutoSave(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_SET_GLOBAL_DRAG_RESIZE_TYPE):
@@ -2309,25 +2307,6 @@ int SceneSessionManagerStub::HandleGetDisplayIdByWindowId(MessageParcel& data, M
     return ERR_NONE;
 }
 
-int SceneSessionManagerStub::HandleGetWindowIdentityInfo(MessageParcel& data, MessageParcel& reply)
-{
-    int32_t windowId = 0;
-    if (!data.ReadInt32(windowId)) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Read windowId failed");
-        return ERR_INVALID_DATA;
-    }
-    WindowIdentityInfo windowInfo;
-    WMError errCode = GetWindowIdentityInfo(windowId, windowInfo);
-    if (!reply.WriteParcelable(&windowInfo)) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Write windowInfo failed");
-        return ERR_INVALID_DATA;
-    }
-    if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Write errCode fail.");
-        return ERR_INVALID_DATA;
-    }
-    return ERR_NONE;
-}
 // LCOV_EXCL_STOP
 
 int SceneSessionManagerStub::HandleIsWindowRectAutoSave(MessageParcel& data, MessageParcel& reply)

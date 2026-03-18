@@ -2695,21 +2695,6 @@ HWTEST_F(SceneSessionManagerStubTest, HandleGetDisplayIdByWindowId, TestSize.Lev
 }
 
 /**
- * @tc.name: HandleGetWindowIdentityInfo
- * @tc.desc: test HandleGetWindowIdentityInfo
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerStubTest, HandleGetWindowIdentityInfo, TestSize.Level1)
-{
-    MessageParcel data;
-    MessageParcel reply;
-    data.WriteInt32(1);
-
-    int res = stub_->HandleGetWindowIdentityInfo(data, reply);
-    EXPECT_EQ(res, ERR_NONE);
-}
-
-/**
  * @tc.name: HandleRegisterCollaborator
  * @tc.desc: test HandleRegisterCollaborator
  * @tc.type: FUNC

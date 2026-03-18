@@ -1726,21 +1726,6 @@ HWTEST_F(sceneSessionManagerProxyTest, GetDisplayIdByWindowId, TestSize.Level1)
 }
 
 /**
- * @tc.name: GetWindowIdentityInfo
- * @tc.desc: GetWindowIdentityInfo
- * @tc.type: FUNC
- */
-HWTEST_F(sceneSessionManagerProxyTest, GetWindowIdentityInfo, TestSize.Level1)
-{
-    sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
-    sptr<SceneSessionManagerProxy> sceneSessionManagerProxy =
-        sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
-    ASSERT_TRUE(sceneSessionManagerProxy != nullptr);
-    WindowIdentityInfo windowInfo;
-    sceneSessionManagerProxy->GetWindowIdentityInfo(1, windowInfo);
-}
-
-/**
  * @tc.name: SetGlobalDragResizeType
  * @tc.desc: SetGlobalDragResizeType
  * @tc.type: FUNC

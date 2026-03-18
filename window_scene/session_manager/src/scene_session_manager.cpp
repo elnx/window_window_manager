@@ -18506,42 +18506,6 @@ WMError SceneSessionManager::GetDisplayIdByWindowId(const std::vector<uint64_t>&
     return taskScheduler_->PostSyncTask(task, __func__);
 }
 
-WMError SceneSessionManager::GetWindowIdentityInfo(int32_t windowId, WindowIdentityInfo& windowInfo)
-{
-    if (windowId == static_cast<int32_t>(INVALID_WINDOW_ID)) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "windowId is invalid");
-        return WMError::WM_ERROR_INVALID_PARAM;
-    }
-    if (!SessionPermission::IsSACalling()) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "permission denied");
-        return WMError::WM_ERROR_INVALID_PERMISSION;
-    }
-
-    auto task = [this, windowId, &windowInfo] {
-        sptr<SceneSession> sceneSession = GetSceneSession(windowId);
-        if (sceneSession == nullptr) {
-            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "window does not exist, windowId:%{public}d", windowId);
-            return WMError::WM_ERROR_INVALID_WINDOW;
-        }
-
-        const WindowMetaInfo metaInfo = sceneSession->GetWindowMetaInfoForWindowInfo();
-        const WindowDisplayInfo displayInfo = sceneSession->GetWindowDisplayInfoForWindowInfo();
-        auto display = DisplayManager::GetInstance().GetDisplayById(displayInfo.displayId);
-        if (display == nullptr) {
-            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "display does not exist, displayId:%{public}" PRIu64,
-                displayInfo.displayId);
-            return WMError::WM_ERROR_INVALID_WINDOW;
-        }
-
-        windowInfo.windowId = metaInfo.windowId;
-        windowInfo.windowName = metaInfo.windowName;
-        windowInfo.displayId = displayInfo.displayId;
-        windowInfo.displayName = display->GetName();
-        return WMError::WM_OK;
-    };
-    return taskScheduler_->PostSyncTask(task, __func__);
-}
-
 WSError SceneSessionManager::IsLastFrameLayoutFinished(bool& isLayoutFinished)
 {
     if (isRootSceneLastFrameLayoutFinishedFunc_ == nullptr) {
