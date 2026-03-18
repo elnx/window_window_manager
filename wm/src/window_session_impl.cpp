@@ -8292,8 +8292,8 @@ void WindowSessionImpl::NotifyWindowStatusDidChange(WindowMode mode)
 /** @note @window.layout */
 void WindowSessionImpl::NotifyParentWindowSizeChange(Rect rect)
 {
-    TLOGD(WmsLogTag::WMS_LAYOUT, "NotifyParentWindowSizeChange begin, id:%{public}d, rect:[%{public}d,%{public}d,
-        %{public}u,%{public}u]", GetPersistentId(), rect.posX_, rect.posY_, rect.width_, rect.height_);
+    TLOGD(WmsLogTag::WMS_LAYOUT, "NotifyParentWindowSizeChange begin, id:%{public}d, rect:[%{public}d, %{public}d,"
+        "%{public}u,%{public}u]", GetPersistentId(), rect.posX_, rect.posY_, rect.width_, rect.height_);
     std::vector<sptr<IParentWindowSizeChangeListener>> parentWindowSizeChangeListeners;
     {
         std::lock_guard<std::recursive_mutex> lockListener(parentWindowSizeChangeListenerMutex_);
@@ -8313,7 +8313,7 @@ void WindowSessionImpl::NotifyParentWindowSizeChange(Rect rect)
 void WindowSessionImpl::NotifyParentWindowStatusChange(WindowMode mode)
 {
     auto windowStatus = GetWindowStatusInner(mode);
-    TLOGD(WmsLogTag::WMS_LAYOUT, " id:%{public}d, windowStatus:%{public}u, windowMode:%{public}u",
+    TLOGI(WmsLogTag::WMS_LAYOUT, " id:%{public}d, windowStatus:%{public}u, windowMode:%{public}u",
             GetPersistentId(), windowStatus,  mode);
     auto lastStatus = lastStatusWhenNotifyParentStatusChange_.load();
     if (lastStatus == windowStatus) {
@@ -8327,7 +8327,7 @@ void WindowSessionImpl::NotifyParentWindowStatusChange(WindowMode mode)
         std::lock_guard<std::recursive_mutex> lockListener(parentWindowStatusChangeListenerMutex_);
         parentWindowStatusChangeListeners = GetListeners<IParentWindowStatusChangeListener>();
     }
-    TLOGD(WmsLogTag::WMS_LAYOUT, "NotifyParentWindowStatusChange listener count:%{public}zu", 
+    TLOGI(WmsLogTag::WMS_LAYOUT, "NotifyParentWindowStatusChange listener count:%{public}zu", 
         parentWindowStatusChangeListeners.size());
 
     for (auto& listener : parentWindowStatusChangeListeners) {
